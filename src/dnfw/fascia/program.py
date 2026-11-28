@@ -3765,6 +3765,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     from ..contour import program as CP
     from ..spall import program as SPP
     from ..contact import program as CNP
+    from ..chorus import program as CHP
     from ..glass import program as GLP
     from ..waverider import dsp as _dsp
     if organ_tables is None:
@@ -3829,7 +3830,8 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.sti(XP.VOICE["magic"], 2, 0)             # RIFT v0.17: and PLATEAU's (a fresh instance clears its lines)
     p.sti(CP.VOICE["magic"], 2, 0)             # RIFT v0.20: and CONTOUR's
     p.sti(SPP.VOICE["magic"], 2, 0)            # RIFT v0.25: and SPALL's
-    p.sti(CNP.VOICE["magic"], 2, 0)            # RIFT: and CONTACT's (the FX machine)
+    p.sti(CNP.VOICE["magic"], 2, 0)            # RIFT: and CONTACT's (the FX machine; CHORUS's the same word)
+    assert CHP.VOICE["magic"] == CNP.VOICE["magic"]
     p.place(changed)
     PP.raw_type(p, 2)
     p.ipass(0, 2)
@@ -3868,6 +3870,10 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.iconst(12, CNP.TYPE)
     p.e("COMP(R0, R12);")
     p.jump("EQ", cnt)
+    chr_ = p.label("chr")
+    p.iconst(12, CHP.TYPE)
+    p.e("COMP(R0, R12);")
+    p.jump("EQ", chr_)
     p.iconst(12, TYPE)
     p.e("COMP(R0, R12);")
     p.jump("NE", other)
@@ -3933,6 +3939,13 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: cng.append(CNP.voice(p, CNL_)),
              grow=2, trig=TRIG_WORD, floor=G.IDLE_FLOOR, stamp=8)
     p.jump("", nxt)
+    p.place(chr_)                              # RIFT v0.33: CHORUS (type 28, dnfw.chorus.program), an FX machine
+    CHL_ = CHP.Layout(L, _dsp.CHORUS_TABLES_DDR, _dsp.CHORUS_OWN_DDR, _dsp.CHORUS_DDR)
+    chg = []
+    # as CONTACT: never stolen, its own skipped, its cost word stamped
+    G.around(p, L.C["t"], L.cost, BUFFERS, lambda: chg.append(CHP.voice(p, CHL_)),
+             grow=2, trig=TRIG_WORD, floor=G.IDLE_FLOOR, stamp=9)
+    p.jump("", nxt)
     # RIFT v0.27: the walk's one copy of the guard's "left out" (perc.guard.skipped), for all seven machines
     p.place(gskip)
     G.skipped(p, L.C["t"], L.cost, BUFFERS, rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT,
@@ -3980,6 +3993,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     cg[0].emit_rts()                           # CONTOUR's (c_render, the surfaces)
     sg2[0].emit_rts()                          # SPALL's (sp_render, sp_tick, sp_event, sp_tonal: v0.25, apart from SILT's s_render)
     cng[0].emit_rts()                          # CONTACT's (cn_render)
+    chg[0].emit_rts()                          # CHORUS's (ch_render, ch_block)
     if gg is not None:
         gg.emit_rts()                          # GLASS's (g_slot, g_bend)
     p.emit_subs()

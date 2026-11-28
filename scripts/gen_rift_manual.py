@@ -48,6 +48,7 @@ HAS_GLASS = _glass_on()                          # RIFT v0.18: the FLTR type GLA
 HAS_CONTOUR = have("dnfw.contour.machines")      # RIFT v0.19: wave terrain
 HAS_SPALL = have("dnfw.spall.machines")          # RIFT v0.25: particles
 HAS_CONTACT = have("dnfw.contact.machines")      # RIFT v0.31: the FX machine
+HAS_CHORUS = have("dnfw.chorus.machines")        # RIFT v0.33: kittito's Monomachine chorus, an FX machine
 
 
 def has_smear() -> bool:
@@ -192,6 +193,19 @@ DIGIDRUM = {
     "FLTF": "Filter base: the bottom of the band-pass window (high-pass from 0 up).",
     "FLTW": "Filter width: how wide the window is above FLTF (127 open).",
     "LEV": "Level.",
+}
+CHORUS = {
+    "SRC": "What CHORUS plays: IN (both inputs, averaged), IN L, IN R, or another track T1..T16 (that track's sound after its own filter, amp and pan), as CONTACT's. Its own track is never its source (silence).",
+    "GAIN": "The source's level going in: OFF, then -36.8 to +12 dB. 0.0 (the default) is the source as it is.",
+    "DEL": "Delay: the voices' centre delay, about 0 to 22 ms (the Monomachine's).",
+    "DEP": "Depth: how far the three voices sweep around the delay.",
+    "SPD": "Speed: the sweep's rate, slow to fast.",
+    "MIX": "Dry to wet. At 127 (the default) only the chorus: the source keeps its own dry sound on its track, so the two mix as a send.",
+    "FB": "Feedback: the voices fed back into the line (through LP), for a metallic, flanged edge.",
+    "LEV": "CHORUS's output level, before the track's own amp.",
+    "LP": "Lowpass in the feedback path: down darkens each pass of FB (the dry and first pass stay bright).",
+    "TRIG": "Trig Restart: ON (the default) restarts the sweep on each note, so every note sweeps alike; OFF lets it run free.",
+    **{f"U{j}": "Unused." for j in range(3, 9)},
 }
 CONTACT = {
     "SRC": "What CONTACT plays: IN (both inputs, averaged), IN L, IN R, or another track T1..T16 (that track's sound after its own filter, amp and pan). Its own track is never its source (silence).",
@@ -494,6 +508,9 @@ def build() -> str:
     CNM = importlib.import_module("dnfw.contact.machines") if HAS_CONTACT else None
     if CNM:
         nav.append(("contact", "CONTACT (FX)"))
+    CHM = importlib.import_module("dnfw.chorus.machines") if HAS_CHORUS else None
+    if CHM:
+        nav.append(("chorus", "CHORUS (FX)"))
     if TM:
         nav.append(("tholet", "THOLET"))
     if PM:
@@ -665,6 +682,16 @@ def build() -> str:
                    "<b>Controls that read --</b> belong to the next stage and do nothing yet."))
         s.append(table(CNM, CONTACT))
 
+    if CHM:
+        s.append("<h2 id=\"chorus\">CHORUS (an FX machine)</h2>")
+        s.append(p("The Monomachine's CHORUS as an FX machine: three voices on one sweep, the delay DEL deep by DEP, fed back through a lowpass, "
+                   "on your <b>input</b> or <b>another track</b>, then through the CHORUS track's own filter, amp, pan, sends, LFOs and p-locks. It is in MACHINE SEL's <b>FX</b> section, after CONTACT.",
+                   "<b>To use it:</b> MACHINE SEL: Chorus on a free track. Set <b>SRC</b> (the track to chorus, or the input), then give it a note: while the note sounds (a long trig, a held key, KEYBOARD HOLD) the chorus plays, so the track's AMP envelope is its gate. "
+                   "Its first 43 ms after it is picked are dry while its line fills (the Monomachine's own start-up). One chorus a track: a second note takes over. The source keeps its own dry sound, so MIX 127 (all wet) mixes with it as a send would.",
+                   "It is mono: the CHORUS track's PAN and the stock's FX sends spread it."))
+        s.append(p("<span class=\"credit\">The chorus: kittito's port of the Monomachine's CHORUS (his DN2mod line, used with his permission), bit for bit; RIFT's FX machine around it.</span>"))
+        s.append(table(CHM, CHORUS))
+
     if TM:
         s.append("<h2 id=\"tholet\">THOLET</h2>")
         s.append(p("A piano that leans toward a Rhodes: one of six real grand-piano hammer transients starts each note, two detuned sets of twelve string partials ring under it, a felt layer softens it after Nils Frahm, EP morphs it toward an electric piano, and a grain cloud (page 2) lets the note break up into grains as it fades.",
@@ -785,9 +812,8 @@ def build() -> str:
 
 
 VERSIONS = [
-    ("0.32", "HOLD", ["<b>Notes are no longer cut out</b> when the DSP is busy: a voice the guard leaves out for a moment keeps its note and comes back as soon as there is time (it is stopped only after about 43 ms left out in one note). Before, two blocks left out (about 1.3 ms) ended the note: a FASCIA hit could cut a SILT line out for good, and CONTOUR with FDBK past 2 could cut out every RIFT voice.",
-                      "The <b>CPU</b> mark lights only when a voice that had sound to make was left out; idle and finished tracks no longer light it.",
-                      "A voice left out again and again is no longer let back in on a guess of its cost that is too low (the frame could run long)."]),
+    ("0.33", "CHORUS", ["<b>CHORUS</b>, a second FX machine (MACHINE SEL's FX section): the Monomachine's chorus, ported by kittito, on your input or any track: SRC, GAIN, DEL, DEP, SPD, MIX, FB, LEV, and on page 2 LP (the feedback's lowpass) and TRIG (restart the sweep on each note).",
+                        "More room in the DSP: LIGATURE's six modes share one routine, and SILT's players are copied by a loop (the same sound, bit for bit)."]),
     ("0.31", "CONTACT", ["<b>CONTACT</b>, RIFT's FX machine (MACHINE SEL's FX section), its first stage: SRC (IN, IN L, IN R, T1..T16), GAIN (OFF, -36.8 .. +12 dB) and LEV; the source plays through the CONTACT track's own filter, amp, sends and LFOs while it has a note. One effect a track.",
                          "More room in the firmware: RIFT no longer carries the DN2 mk2 mod's PERC and Monomachine tables (about 11 KB).",
                          "The GUARD starts on <b>LOOSE</b>: SAFE left out far too many notes on ordinary patches. A GUARD you choose in RIFT SETTINGS from this version on is kept; v0.30's saved setting is not (it was written as SAFE whenever DIRECT JUMP changed), so set it again if you want SAFE or OFF.",

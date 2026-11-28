@@ -53,6 +53,8 @@ def main(argv=None) -> int:
     SPP.write_ddr_json()                    # RIFT v0.25: and SPALL (type 26)
     from dnfw.contact import program as CNP    # noqa: PLC0415
     CNP.write_ddr_json()                    # RIFT: and CONTACT (type 27, the FX machine)
+    from dnfw.chorus import program as CHP    # noqa: PLC0415
+    CHP.write_ddr_json()                    # RIFT v0.33: and CHORUS (type 28, kittito's Monomachine chorus)
     text = build()
     if not a.no_resolve:
         import sharc_resolve_jumps as R  # noqa: PLC0415  (selas)

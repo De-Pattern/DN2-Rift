@@ -160,6 +160,10 @@ SPL_SLIDE = tuple(_spl.SLOTS[c][1] for c in _spl.CONTROLS if not _spl.is_choice(
 from .contact import machines as _cnt    # noqa: E402
 CNT_TYPE = _cnt.TYPE
 CNT_SLIDE = tuple(_cnt.SLOTS[c][1] for c in _cnt.CONTROLS if not _cnt.is_choice(c))
+# RIFT v0.33: CHORUS (type 28, an FX machine): its knobs slide (SRC and TRIG, choices, do not)
+from .chorus import machines as _chr    # noqa: E402
+CHR_TYPE = _chr.TYPE
+CHR_SLIDE = tuple(_chr.SLOTS[c][1] for c in _chr.CONTROLS if not _chr.is_choice(c))
 # RIFT: DIGIDRUM (type 22): its eight knobs slide
 from .digidrum import machines as _dgd    # noqa: E402
 DGD_TYPE = _dgd.TYPE
@@ -241,4 +245,6 @@ def c_header(stock: bytes) -> str:
             f"#define SL_SPL_TYPE {SPL_TYPE}\n"
             f"static const unsigned int sl_spl[4] = {words(sum(1 << x for x in SPL_SLIDE))};\n"
             f"#define SL_CNT_TYPE {CNT_TYPE}\n"
-            f"static const unsigned int sl_cnt[4] = {words(sum(1 << x for x in CNT_SLIDE))};\n#endif\n")
+            f"static const unsigned int sl_cnt[4] = {words(sum(1 << x for x in CNT_SLIDE))};\n"
+            f"#define SL_CHR_TYPE {CHR_TYPE}\n"
+            f"static const unsigned int sl_chr[4] = {words(sum(1 << x for x in CHR_SLIDE))};\n#endif\n")
