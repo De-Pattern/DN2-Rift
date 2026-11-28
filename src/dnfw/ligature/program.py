@@ -1204,23 +1204,34 @@ class LG(OP.OG):
         self.set(c("dark"), k(1.0) - c("x2"))
         self.set(c("T0"), k(0.002) * exp2f(c("x1") * k(12.0)))
 
+        def mode():
+            # RIFT v0.32 (the DSP's room): one mode's coefficients, once in the program (a routine), its
+            # three constants from words (the same float32 the immediates were: the same arithmetic, in the
+            # same order, so the same bits), its three coefficients into words the caller moves to mc
+            self.set(c("fm"), c("base") * c("kmf"))
+            self.set(c("Tm"), c("T0") * exp2f(((-c("dark")) * k(1.2)) * c("kmr")))
+            self.set(c("rm"), expf((k(-6.9078) * k(LV.DT)) * recip(c("Tm"))))
+            self.set(c("gm"), exp2f(((-c("dark")) * k(1.5)) * c("kmk")) * k(0.5))
+            self.set(c("xm"), c("fm") * k(LV.DT))
+
+            def zero():
+                for q in range(3):
+                    self.fz(c(f"mq{q}"))
+
+            def pole():
+                self.set(c("mq0"), (k(2.0) * c("rm")) * sin_turns(c("xm") + k(0.25)))
+                self.set(c("mq1"), -(c("rm") * c("rm")))
+                self.set(c("mq2"), sin_turns(c("xm")) * c("gm"))
+            self.cmp(c("xm"), "GT", k(0.45), zero, lambda: self.cmp(c("xm"), "LE", k(0.0), zero, pole))
+
         def coefs(ty):
             for m in range(LV.NM):
-                self.set(c("fm"), c("base") * k(LV.MODES[ty][m]))
-                self.set(c("Tm"), c("T0") * exp2f(((-c("dark")) * k(1.2)) * k(LV.L2REL[ty][m])))
-                self.set(c("rm"), expf((k(-6.9078) * k(LV.DT)) * recip(c("Tm"))))
-                self.set(c("gm"), exp2f(((-c("dark")) * k(1.5)) * k(LV.L2K[m])) * k(0.5))
-                self.set(c("xm"), c("fm") * k(LV.DT))
-
-                def zero(m=m):
-                    for q in range(3):
-                        self.fz(self.a("mc", 3 * m + q))
-
-                def pole(m=m):
-                    self.set(self.a("mc", 3 * m), (k(2.0) * c("rm")) * sin_turns(c("xm") + k(0.25)))
-                    self.set(self.a("mc", 3 * m + 1), -(c("rm") * c("rm")))
-                    self.set(self.a("mc", 3 * m + 2), sin_turns(c("xm")) * c("gm"))
-                self.cmp(c("xm"), "GT", k(0.45), zero, lambda: self.cmp(c("xm"), "LE", k(0.0), zero, pole))
+                self.set(c("kmf"), k(LV.MODES[ty][m]))
+                self.set(c("kmr"), k(LV.L2REL[ty][m]))
+                self.set(c("kmk"), k(LV.L2K[m]))
+                self.rt("l_mode", mode)
+                for q in range(3):
+                    self.set(self.a("mc", 3 * m + q), c(f"mq{q}"))
         self.icmp(c("ty"), "EQ", LV.SKIN, lambda: coefs(LV.SKIN), lambda: coefs(LV.BAR))
         # the buffer = 0, then each mode adds its 32 samples
         p.ld(12, C["ybuf"])
