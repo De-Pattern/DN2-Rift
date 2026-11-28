@@ -706,10 +706,11 @@ def build() -> str:
                     "After power-on the plate needs a moment (about 12 ms) to clear its memory; it is silent meanwhile."))
     s.append("<h2 id=\"samples\">Sample machines</h2>")
     s.append(p(("ONESHOT, SMEAR (in WERP's place), STRETCH, REPITCH, GRID, SLICE and FLEX" if HAS_SMEAR else "ONESHOT, WERP, STRETCH, REPITCH, GRID, SLICE and FLEX") + ", from the Digitakt II, play samples from the project's sample list and the +Drive library (16,384 samples, in folders)."))
-    s.append(ul("<b>SAMP</b> picks a sample; turning past 127 reaches the eight FLEX buffers <b>B1..B8</b> (\"FLEX BUF n\" when one holds a take): any sample machine can play a FLEX take.",
+    s.append(ul("<b>SAMP</b> picks a sample; turning past 127 reaches the eight FLEX buffers <b>B1..B8</b> (\"FLEX BUF n\" when one holds a take; page 2 draws its waveform as it records, v0.30): any sample machine can play a FLEX take.",
                 "<b>EDIT SLICE POINTS</b> (SLICE, GRID): edits are heard 0.2 s after the knobs rest; the slice that plays is selected; ZOOM shows 128 frames of the sample itself; [FUNC] + START / END snaps to the nearest zero crossing.",
                 "<b>CREATE SLICE GRID:</b> [FUNC] + E jumps SLICES 2 / 4 / 8 / 16 / 32 / 64.",
                 "<b>GRID's ALLOCATE SLICE:</b> a lock per trig; [NO] keeps RANDOM's locks.",
+                "<b>One voice a track</b> (SLICE, GRID; v0.30): a new slice note fades out the one before it, as on the Digitakt; notes struck together all sound.",
                 "<b>The +Drive library:</b> nested folders, a file browser with marks, SELECT UNUSED, the stock NAME screen for file names."))
 
     s.append("<h2 id=\"flex\">FLEX</h2>")
@@ -741,6 +742,12 @@ def build() -> str:
             "<b>SLEN NXT</b> (v0.20, from the DN2 mk2 mod, the Analog Four's rule): SLEN's first choice and what a slide trig with no SLEN lock does: the slide lasts until the track's next trig (a note or a lock trig), round the track's length; with no other trig, the whole length. The fixed lengths (1/8 .. 64 steps) are as before."]
     if True:                                   # v0.22: always (v0.15..v0.21 showed it only with THOLET: lost from the manual since)
         perf.append("<b>KEYBOARD HOLD</b> (v0.15): hold [PTN] and press [KEYBOARD]: KB HOLD ON (again: OFF). It is the stock sustain pedal on all 16 tracks: notes already held stay on when let go, new notes held join them, MIDI notes in and the arpeggiator's keys are held too. HOLD OFF releases them all. The sequencer's notes are not held.")
+    perf.append("<b>RIFT SETTINGS: the GUARD</b> (v0.30): open the sample browser ([FUNC] + [YES] on SAMP), select <b>+DRIVE</b>, press [RIGHT], select <b>SETTINGS</b> and press [YES]. "
+                "[LEFT] / [RIGHT] (or [YES], or a knob) set the GUARD; [NO] goes back. Kept on the +Drive through power-off. "
+                "The GUARD leaves a voice out of an audio block when the DSP has no time left for it, so a heavy patch never makes the whole unit fall behind (silence until a restart, or a crash). "
+                "<b>SAFE</b> (the default) leaves a voice out when its expected cost would not fit. <b>LOOSE</b> waits until the block is nearly full: more voices on a heavy patch, a crackle sometimes. "
+                "<b>OFF</b> only stops a voice once the block's time is used up: the most voices, and a full patch crackles. Even OFF keeps the stock's own share of the frame, so the unit never falls behind. "
+                "If the CPU marker shows or notes drop on a patch you love, try LOOSE first.")
     s.append("<h2 id=\"perf\">Performance</h2>" + ul(*perf))
 
     s.append("<h2 id=\"versions\">Versions</h2><p class=\"dim\">Each build contains everything before it; flash only the newest.</p>")
@@ -753,9 +760,17 @@ def build() -> str:
 
 
 VERSIONS = [
+    ("0.30", "LEAN", ["<b>RIFT SETTINGS</b>, a menu of RIFT's own: on the sample browser's +DRIVE, [RIGHT] then SETTINGS. Its first setting is the <b>GUARD</b>: SAFE (as before), LOOSE or OFF, kept on the +Drive. LOOSE and OFF let heavy patches play more voices before the guard leaves one out; see Performance.",
+                       "DIGIDRUM (and every RIFT machine on a track that held another one before) no longer drops its first notes after it is loaded: the guard expected what the track's previous machine last cost. Now a cost counts only for the machine that measured it.",
+                      "The firmware's own machinery does less while you play: the code RIFT adds to every audio frame runs only for the features in use (no FLEX track, no MUTE SRC work; no sample track, no sample modulation pass), and the UI's checks are cheaper. A burst of keys (live recording with many keys at once) is now handled before RIFT's own checks and redraws, as on stock .",
+                      "FLEX takes land on their step: a recorder trig's take was heard a sixth of a step late (41 ms at 60 BPM, 18 at 120). It now starts a tick after the step changes, as the sequencer's notes do (from DN2 mk2 v0.76).",
+                      "A FLEX buffer on a sample machine (SAMP B1..B8) shows its waveform on page 2, drawn as the take records, instead of its name.",
+                      "TEMPO + YES on a SLICE or GRID track is stock's again: it no longer opens the slice menus (as TRIG + YES already didn't).",
+                      "SLICE and GRID play one voice a track, as on the Digitakt: a new slice note fades the one before it out in about a millisecond and takes over. Before, the previous slice kept ringing under each new one, which made sequenced slices sound late or wrong. Notes struck together (a keyboard chord of slices) still sound together.",
+                      "SMEAR's SPD runs -4.00 to +4.00 evenly (it started at -4.06) and lands on every half: 0.5, 1, 1.5, 2 and on, both ways (2.03 is 2)."]),
     ("0.29", "MONO", ["SMEAR plays one voice a track: a new note fades the one before it out (in under a millisecond) and takes its place. Held or overlapping notes no longer pile up into the drop-outs and crackle of v0.25 to v0.28.",
-                      "SMEAR's STRT and SIZE run 0.00 to 120.00, as ONESHOT's. SIZE went on to 127 before, and 121 to 127 read past the end of its table: odd loop lengths (thanks InductiveOne). A project saved with SIZE above 120 plays the whole loop.",
-                      "DIGIDRUM: the DSP's time guard expects what each drum type really costs (BD, SD BASIC and PC about half of before). A kick beside SPALL and other busy tracks is left out far less (thanks InductiveOne).",
+                      "SMEAR's STRT and SIZE run 0.00 to 120.00, as ONESHOT's. SIZE went on to 127 before, and 121 to 127 read past the end of its table: odd loop lengths . A project saved with SIZE above 120 plays the whole loop.",
+                      "DIGIDRUM: the DSP's time guard expects what each drum type really costs (BD, SD BASIC and PC about half of before). A kick beside SPALL and other busy tracks is left out far less .",
                       "The master reverb: its short lines in fast memory, the same sound bit for bit, a little less DSP time."]),
     ("0.28", "STABLE", ["RUBBER is pulled. It made voices go quiet after a few notes, crackled on FM Tone and could drop out even in an empty project. A sound saved with it loads as Multi-Mode.",
                         "The sample machines (ONESHOT, GRID, SLICE and the rest) and SMEAR drop out far less: the DSP's time guard asked every sample voice for twice what it costs, on every block. It now asks a voice for what it cost last block, and for more only on the block that starts its note (as v0.27 did for RIFT's machines).",

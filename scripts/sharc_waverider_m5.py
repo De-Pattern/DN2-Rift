@@ -693,7 +693,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,digidrum,dstress,contour,spall,mverb,glass,sanitize,rcost,smear,mstress")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,digidrum,dstress,gmode,contour,spall,mverb,glass,sanitize,rcost,smear,mstress")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -848,6 +848,8 @@ def main(argv=None):
                                 lambda: step_digidrum(warm(), sound, machines)),
                                ("dstress", "sixteen DIGIDRUM voices under the guard (RIFT)",
                                 lambda: step_dstress(warm(), sound, machines)),
+                               ("gmode", "the GUARD setting (SAFE, LOOSE, OFF) and the walk's cost stamps (RIFT v0.31)",
+                                lambda: step_gmode(warm(), sound, machines)),
                                ("contour", "CONTOUR bit-exact to live.Voice, in FASCIA's walk (RIFT v0.20)",
                                 lambda: step_contour(warm(), sound, machines)),
                                ("spall", "SPALL bit-exact to live.Voice, in FASCIA's walk (RIFT v0.25)",
@@ -1948,7 +1950,54 @@ def step_smp_chords(init, sound, machines, blocks=12, only=()) -> tuple[dict, di
                     rr["ok"] and fin and all_sound and om == 0 and sm == 0 and not same)
         nums[f"smp {name}"]["seconds"] = round(time.perf_counter() - t0)
         print(f"    smp {name}: {nums[f'smp {name}']}", flush=True)
+    if not only or "SLICE" in only:
+        _slice_one_voice(init, sound, machines, res, nums)
     return res, nums
+
+
+def _slice_one_voice(init, sound, machines, res, nums):
+    """RIFT v0.31 (the owner: SLICE "as if it lags a step behind"): SLICE, one voice a track, as the
+    DT2's. Two voices of one track (TRK_ROUTE), a note on voice 0 at block 1 (slice 0) and on voice 1 at
+    block 8 (slice 4): voice 0 sounds before, fades over the block after voice 1's note and is silent
+    from then on; voice 1 sounds. Control: the same on two tracks, both sounding. The DSP equals its
+    model throughout."""
+    typ = SM.TYPE_OF["SLICE"]
+    words = smp_words({SM.SAMP_REC: 4, SM.SLICE_REC: 0})
+    sn = ((24 + 0) << 8, (24 + 4) << 8)
+    for same in (True, False):
+        def hook(r, same=same):
+            m2.poke(r.state, SM.TRK_ROUTE, 0 if same else 1 << 16)
+
+        def fb(b):
+            f = base_frame(sound, machines, t0=typ, overrides=words, trigger=b == 1, others={1: typ})
+            if b == 8:
+                f.trigger(1)
+            for t in range(2):
+                for slot, w in words.items():
+                    f.param(t, slot, w)
+                f.header(FR.NOTE, t, sn[t])
+            return f.to_bytes()
+        rr = run_blocks(init, fb, 24, extra_hooks={m3.DISPATCH: hook})
+        rr.pop("state", None)
+        blks = rr.get("smp", [])
+
+        def pk(t, lo, hi):
+            return max((V.peak(b[t]["out"]) for b in blks[lo:hi] if t in b), default=0.0)
+        n, om, sm = smp_exact(rr) if rr["ok"] else (0, -1, -1)
+        c = {"mismatch_blocks": [(i, t, b[t]["out_mismatches"], b[t]["state_mismatches"]) for i, b in enumerate(blks)
+                                 for t in b if b[t]["out_mismatches"] or b[t]["state_mismatches"]][:8],
+             "v0_before": pk(0, 3, 8), "v0_after": pk(0, 10, 24), "v1_after": pk(1, 10, 24),
+             "model_blocks": n, "out_mismatches": om, "state_mismatches": sm}
+        exact = bool(rr["ok"]) and om == 0 and sm == 0
+        if same:
+            key = "SLICE one voice a track (v0.31): a second note on the track ends the first (faded), the second sounds; the DSP equals its model"
+            ok = exact and c["v0_before"] > 1e-4 and c["v0_after"] == 0.0 and c["v1_after"] > 1e-4
+        else:
+            key = "SLICE one voice a track (v0.31, control): the same two notes on two tracks both sound; the DSP equals its model"
+            ok = exact and c["v0_after"] > 1e-4 and c["v1_after"] > 1e-4
+        nums[key[:40] + (" same" if same else " two")] = c
+        print(f"    slice one voice ({'one track' if same else 'two tracks'}): {c}", flush=True)
+        res[key] = ok
 
 
 def _count_memory():
@@ -4797,6 +4846,109 @@ def step_dstress(init, sound, machines) -> dict:
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 
+def step_gmode(init, sound, machines) -> dict:
+    """RIFT v0.31 (the owner, 2026-11-28: "i want an option to lessen or remove it for users"): RIFT
+    SETTINGS' GUARD (voices rendered: block buffers with sound in them), as the ColdFire's two words at the WIRE area's end give it (SM.SETS_AREA, poked at
+    PERC's entry every block, as link.c's K_SETS leaves them), on dstress's load (sixteen DIGIDRUM
+    voices, CY ALLOY, a note a block, the clock made to move). No words, a wrong magic and a mode
+    that is none (3) must all be SAFE: every buffer bit for bit the run with SAFE's own words; under
+    each setting every block returns, every buffer is finite and our voices end inside the frame (OFF:
+    by 0.95 of it, the limit still kept before a voice starts). Where the setting decides (all sixteen
+    struck on one block, each slot's last cost 200,000 cycles), LOOSE leaves out fewer voices than SAFE
+    and OFF fewer than LOOSE, each running further into the frame.
+    Then the walk's cost stamps (a tester: DIGIDRUM dropping its first notes after it was loaded):
+    every slot's cost word poked to 200,000 cycles on the block that strikes all sixteen. Stamped by
+    DIGIDRUM itself (its last cost: it speaks), far more voices are left out than when stamped by
+    FASCIA (another machine's cost: none, only the floors speak) or garbage (0xFFFFFFFF); FASCIA's
+    and garbage's alike. The negative control: without the stamps the two would be the same."""
+    from dnfw.perc import guard as G
+    from dnfw.digidrum import bench as DB           # noqa: PLC0415
+    from dnfw.sampler import machines as SMg        # noqa: PLC0415
+    K, P = 2, 666_667
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    kn = DB.panel_knobs(TYPE=90, DEC=127, OVER=60, EQG=100, AMD=50, FLTF=10, FLTW=80)
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    tracks = {t: (kn, 36.0 + (t * 5) % 24) for t in range(16)}
+    nb = 24
+
+    def run(words, cost_word=None, trig_all=False):
+        b_now = {"b": 0}
+
+        def clock(r):
+            base = (b_now["b"] + 1) * P
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const((base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r):
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, (base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            for k, w in enumerate(words if words is not None else (0, 0)):
+                m2.poke(r.state, sets + 4 * k, w & 0xFFFFFFFF)
+            if cost_word is not None and b_now["b"] == 8:
+                for t in range(16):
+                    m2.poke(r.state, FSC_L.cost + 4 * t, cost_word)
+                m2.poke(r.state, G.SKIPS, 0)
+        hooks = {dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+
+        def fb(b):
+            b_now["b"] = b
+            if trig_all:
+                return dd_frame(sound, machines, tracks, trig=tuple(range(16)) if b == 8 else ())
+            return dd_frame(sound, machines, tracks, trig=(b % 16,) if b >= 2 else ())
+        rr = run_blocks(init, fb, 9 if trig_all else nb, extra_hooks=hooks)
+        st = rr.get("state")
+        out = {"ok": rr["ok"], "halt": rr.get("halt")}
+        if rr["ok"]:
+            out["skips"] = m2.word(st.state, G.SKIPS)
+            out["mode"] = m2.word(st.state, G.GMODE)
+            out["end"] = round(((m2.word(st.state, G.OURS_END) - m2.word(st.state, G.MARK0)) & 0xFFFFFFFF) / P, 3)
+            out["finite"] = all(math.isfinite(x) for blk in rr["buffers"] for t in range(16) for x in blk[t])
+            out["bits"] = [tuple(blk[t]) for blk in rr["buffers"] for t in range(16)]
+            # the voices rendered: a block's track buffer with sound in it (a voice left out is zeroed)
+            out["rendered"] = sum(1 for blk in rr["buffers"] for t in range(16) if max(abs(x) for x in blk[t]) > 1e-6)
+            out["per_block"] = [sum(1 for t in range(16) if max(abs(x) for x in blk[t]) > 1e-6) for blk in rr["buffers"]]
+        print(f"    gmode {words} {cost_word}: { {k: v for k, v in out.items() if k != 'bits'} }", flush=True)
+        return out
+    M = SMg.SETS_MAGIC
+    r = {"safe": run((M, 0)), "none": run(None), "magic": run((M ^ 1, 2)), "three": run((M, 3)),
+         "loose": run((M, 1)), "off": run((M, 2))}
+    good = all(x["ok"] and x["finite"] for x in r.values())
+    sk = {k: x.get("skips") for k, x in r.items()}
+    checks = {
+        "every block returns, every buffer finite, under each setting": good,
+        "GMODE as the words say (SAFE 0 for none, a wrong magic, a 3)":
+            good and [r[k]["mode"] for k in ("safe", "none", "magic", "three", "loose", "off")] == [0, 0, 0, 3, 1, 2],
+        "no words, a wrong magic, a 3: SAFE bit for bit": good and all(r[k]["bits"] == r["safe"]["bits"] for k in ("none", "magic", "three")),
+        "SAFE leaves voices out on this load (the control)": good and sk["safe"] > 0,
+        "our voices end inside the frame (SAFE, LOOSE by 0.8; OFF by 0.95)":
+            good and r["safe"]["end"] <= 0.8 and r["loose"]["end"] <= 0.8 and r["off"]["end"] <= 0.95,
+    }
+    # the setting where it decides: all sixteen struck on one block, each slot's cost word DIGIDRUM's own
+    # 200,000 cycles (expected 250,000), so how far into the frame a voice may start is the expected cost's
+    # (on dstress's load the limit itself binds, so every setting renders alike there)
+    own_word = (5 << G.STAMP_SHIFT) | 200_000
+    md = {k: run((M, k), own_word, True) for k in (0, 1, 2)}
+    okm = all(x["ok"] and x["finite"] for x in md.values())
+    # (a voice's first sound is the block after its strike: the strike block's measure is the voices left
+    # out on it, the skips, and how far into the frame our voices ran)
+    checks["the voices struck together: LOOSE leaves out fewer than SAFE, OFF fewer than LOOSE, each running further into the frame"] = \
+        okm and md[0]["skips"] > md[1]["skips"] > md[2]["skips"] and md[0]["end"] < md[1]["end"] < md[2]["end"]
+    checks["OFF still ends inside the frame (by 0.95) with all sixteen struck"] = okm and md[2]["end"] <= 0.95
+    own = md[0]
+    other, junk = run((M, 0), (1 << G.STAMP_SHIFT) | 200_000, True), run((M, 0), 0xFFFFFFFF, True)
+    ok2 = all(x["ok"] and x["finite"] for x in (own, other, junk))
+    checks["a cost DIGIDRUM measured speaks: more voices left out than with FASCIA's cost or garbage (none)"] = \
+        ok2 and own["skips"] > other["skips"] and own["skips"] > junk["skips"]
+    checks["FASCIA's cost and garbage alike: neither speaks for DIGIDRUM"] = ok2 and other["skips"] == junk["skips"] \
+        and other["bits"] == junk["bits"]
+    nums = {k: {kk: vv for kk, vv in x.items() if kk != "bits"} for k, x in r.items()}
+    nums.update({f"struck_{('safe', 'loose', 'off')[k]}": {kk: vv for kk, vv in x.items() if kk != "bits"} for k, x in md.items()})
+    nums.update({"stamp_fascia": {kk: vv for kk, vv in other.items() if kk != "bits"},
+                 "stamp_garbage": {kk: vv for kk, vv in junk.items() if kk != "bits"}})
+    return {"ok": all(checks.values()), "checks": checks, "numbers": nums}
+
+
 # -- RIFT v0.17: PLATEAU, the first FX machine -----------------------------------------------------
 def plt_frame(sound, machines, plts: dict, fascias: dict, trig=()) -> bytes:
     """a frame: PLTS = {t: (knobs, note, mask)} on PLATEAU, FASCIAS = {t: (panel, note, vel)} on FASCIA;
@@ -5317,7 +5469,7 @@ def step_rprof(init, sound, machines) -> dict:
             "SILT": lambda tr: sl_frame(sound, machines, {0: (SB.panel_knobs(), 55.0, 110)}, trig=tr),
             "LIGATURE": lambda tr: lg_frame(sound, machines, {0: (LB.panel_knobs(PATCH="INIT"), 55.0, 110)}, trig=tr),
             "DIGIDRUM": lambda tr: dd_frame(sound, machines, {0: (DB.panel_knobs(), 55.0)}, trig=tr),
-            # RIFT v0.29 (InductiveOne: a DIGIDRUM kick beside SPALL dropped out): every drum type
+            # RIFT v0.29 (a tester: a DIGIDRUM kick beside SPALL dropped out): every drum type
             **{f"DIGIDRUM {nm}": (lambda tr, k=k: dd_frame(sound, machines, {0: (DB.panel_knobs(TYPE=k * 128 // 6 + 5), 55.0)}, trig=tr))
                for k, nm in enumerate(("BD", "SD BASIC", "SD VINTAGE", "CP", "CY", "PC"))},
             "CONTOUR": lambda tr: ct_frame(sound, machines, {0: (_ctr_heavy(), 48.0)}, trig=tr),
@@ -5405,6 +5557,17 @@ def step_rprof(init, sound, machines) -> dict:
             if only and name not in only:
                 continue
             r_idle = rows(lambda b: fb(()), 40)                      # the machine on slot 0, no note
+            if os.environ.get("RPROF_HIST"):          # RIFT v0.30: an idle slot's instructions, blocks 30..39
+                hs = []
+                for nb_ in (30, 40):
+                    hist_pc = {}
+                    fx.PCHIST = hist_pc
+                    try:
+                        rows(lambda b: fb(()), nb_)
+                    finally:
+                        fx.PCHIST = None
+                    hs.append(hist_pc)
+                _print_hist({k: v - hs[0].get(k, 0) for k, v in hs[1].items()}, name + " no note, blocks 30..39")
             print(f"    rprof {name} no note: first {[round(x - base) for x in r_idle[:3]]}, last {[round(x - idle[min(k, 59)]) for k, x in list(enumerate(r_idle))[-3:]]} (against the idle frame's same block)", flush=True)
             pi = parts[-1]
             print(f"    rprof {name} no note parts less idle (instructions, L2, DDR): {tuple(x - y for x, y in zip(pi, ibase))}", flush=True)
@@ -5552,6 +5715,14 @@ def step_sanitize(init, sound, machines) -> dict:
     return {"ok": all(checks.values()), "checks": checks, "numbers": {"zeroed": zeroed, "kept": kept}}
 
 
+def _route_identity(r):
+    """RIFT v0.30 (QA's review of v0.29, C1): voice v plays track v, as the unit's allocator leaves a fresh
+    kit (the runner left TRK_ROUTE at zero: every voice on track 0, so SMEAR's one-voice rule faded every
+    other SMEAR voice and the several-voice cases played one at a time)"""
+    for v in range(0, 16, 2):
+        m2.poke(r.state, SM.TRK_ROUTE + 2 * v, v | (v + 1) << 16)
+
+
 def step_smear(init, sound, machines) -> dict:
     """RIFT v0.16: SMEAR's stage (smear.asm) against its program run on the DSP's own memory each
     block (dnfw.smear.stage, itself held to live.Voice by test_smear_stage), bit for bit: VOC
@@ -5569,7 +5740,8 @@ def step_smear(init, sound, machines) -> dict:
     }
     for name, (tracks, trigs) in cases.items():
         rr = run_blocks(init, lambda b, tracks=tracks, trigs=trigs: smr_frame(
-            sound, machines, tracks, trig=tuple(t for t, bs in trigs.items() if b in bs)), n)
+            sound, machines, tracks, trig=tuple(t for t, bs in trigs.items() if b in bs)), n,
+            extra_hooks={m3.DISPATCH: _route_identity})
         c = smr_check(rr)
         need = name != "an empty slot"
         c["ok"] = bool(c["ok"] and c["blocks"] >= n - 2 and c["out_mismatches"] == 0 and c["words_ok"]
@@ -5582,6 +5754,27 @@ def step_smear(init, sound, machines) -> dict:
     # the second note on block 20: the first fades out within that block (MONO), the second sounds;
     # negative control: the two voices on two tracks, both still sounding
     from dnfw.smear import stage as SG           # noqa: PLC0415
+    # RIFT v0.30 (QA's B1): two notes on one block on one track: the rule on state keeps one (the higher
+    # voice), the other silent from the block after; control: the same two on two tracks, both sounding
+    for same in (True, False):
+        def hook2(r, same=same):
+            m2.poke(r.state, SM.TRK_ROUTE, 0 if same else 1 << 16)
+        tr = {0: dict(BLND=64, SPD=90), 1: dict(BLND=64, SPD=90)}
+        rr = run_blocks(init, lambda b, tr=tr: smr_frame(sound, machines, tr, trig=(0, 1) if b == 1 else ()),
+                        20, extra_hooks={m3.DISPATCH: hook2})
+        c = smr_check(rr)
+        blocks = rr.get("smr", [])
+
+        def pk2(v, lo, hi):
+            return max((abs(V.bits_f32(x)) for b in blocks[lo:hi] if b for x in b["tracks"].get(v, {}).get("bits", [])
+                        if math.isfinite(V.bits_f32(x))), default=0.0)
+        c.update({"v0_after": pk2(0, 3, 20), "v1_after": pk2(1, 3, 20)})
+        exact = c["ok"] and c["out_mismatches"] == 0 and c["words_ok"] and c["state_mismatches"] == 0 and c["finite"]
+        key = "v0.30 MONO: two notes on one block, one track" if same else "v0.30 MONO (control): two notes on one block, two tracks"
+        ok = exact and (c["v0_after"] == 0.0 and c["v1_after"] > 1e-3 if same else c["v0_after"] > 1e-3 and c["v1_after"] > 1e-3)
+        res[key] = c
+        print(f"    smear {key}: {c}", flush=True)
+        checks[f"{key}: bit-exact; " + ("one voice left (the higher)" if same else "both sounding")] = ok
     for same in (True, False):
         def hook(r, same=same):
             # voices 0, 1 (the word's low and high halves): both track 0, or tracks 0 and 1 (the runner
@@ -5615,7 +5808,8 @@ def step_mstress(init, sound, machines) -> dict:
     every block returns, every buffer finite, the stage bit-exact to its program"""
     tracks = {t: dict(BLND=(t * 9) % 128, DENS=110, OVLP=110) for t in range(16)}
     nb = 24
-    rr = run_blocks(init, lambda b: smr_frame(sound, machines, tracks, trig=(b % 16,) if b >= 1 else ()), nb)
+    rr = run_blocks(init, lambda b: smr_frame(sound, machines, tracks, trig=(b % 16,) if b >= 1 else ()), nb,
+                    extra_hooks={m3.DISPATCH: _route_identity})   # RIFT v0.30 (QA C1): sixteen tracks, sixteen voices
     c = smr_check(rr)
     fin = rr["ok"] and all(math.isfinite(x) for blk in rr["buffers"] for t in range(16) for x in blk[t])
     out = {**c, "buffers_finite": fin, "instructions_per_block": rr.get("instructions", 0) // nb}

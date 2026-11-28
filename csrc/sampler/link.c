@@ -114,8 +114,13 @@ _Static_assert(LIBID_OFFSET >= META_PTR + 12u && LIBID_OFFSET % 4u == 0 && LIBID
 /* our RAM (the mirror's 5 MB, laid out anew in v0.16) */
 #define DIR ((u8 *)SMP_MIRROR)                                      /* the image's directory page */
 #define OVERVIEW ((u8 *)(SMP_MIRROR + 0x1000u))                     /* 128 x 100 column peaks */
+/* RIFT v0.30 (owner: a FLEX buffer on a sample machine "doesnt show any waveform"): the sixteen
+ * buffer halves' overviews, after the pool's (rec.c fills them from the recorder's peaks as a take
+ * records; rectrig.c rt_clear empties a buffer's) */
+#define BUFOV ((u8 *)(SMP_MIRROR + 0x1000u + 128u * OVERVIEW_W))
 #define SLICE_MAX 64                                                /* v0.19, SLICE: a slot's slices */
 #define SLICECOL ((u8 *)(SMP_MIRROR + 0x5000u))                     /* 128 x 64 slice starts, columns */
+_Static_assert(0x1000u + (128u + 16u) * OVERVIEW_W <= 0x5000u && POOL_SLOTS <= 128u, "the buffer halves' overviews fit before the slice columns");
 _Static_assert(0x1000u + POOL_SLOTS * OVERVIEW_W <= 0x5000u && 0x5000u + POOL_SLOTS * SLICE_MAX <= 0x10000u,
                "the overview and the slice columns fit below the stages");
 #define STAGE(k) ((u8 *)(SMP_MIRROR + 0x10000u + (u32)(k) * CHUNK))   /* 0: loading, 1: saving, 2: upload, 3: analysis */
@@ -234,15 +239,30 @@ u32 smp_command(u32 cmd, u32 src, u32 chan, u32 thres, u32 dest_frames)
     return cmd_seq;
 }
 
-/* the DSP's status from the SPI reply's tail, if it checks out: 16 halves */
+/* the DSP's status from the SPI reply's tail, if it checks out: 16 halves. RIFT v0.31 (a tester: the
+ * UI's polls): the tail changes once a period (the audio ISR), so a second read in the same period
+ * gives the first's copy and verdict, unless the tail's own words moved (the first and last halves
+ * checked), without the sum again */
+extern volatile u32 smp_periods;
+static u16 st_last[16] __attribute__((section(".data")));
+static u32 st_at __attribute__((section(".data"))) = 0;
+static int st_ok __attribute__((section(".data"))) = 0;
 int smp_status(u16 *out)
 {
+    u32 now = smp_periods | 1u;
+    if (st_at == now && REPLY_TAIL[0] == st_last[0] && REPLY_TAIL[15] == st_last[15]) {
+        for (int k = 0; k < 16; k++)
+            out[k] = st_last[k];
+        return st_ok;
+    }
     u32 sum = LINK_SEED;
     for (int k = 0; k < 16; k++)
-        out[k] = REPLY_TAIL[k];
+        out[k] = st_last[k] = REPLY_TAIL[k];
     for (int k = 0; k < 15; k++)
         sum += out[k];
-    return (out[0] & 0xFF00u) == STATUS_MAGIC && (u16)sum == out[15];
+    st_ok = (out[0] & 0xFF00u) == STATUS_MAGIC && (u16)sum == out[15];
+    st_at = now;
+    return st_ok;
 }
 
 /* -- what is being sent to the DSP: a job of pool words, from a stage ------------------------ */
@@ -326,12 +346,12 @@ int smp_dsp_load(void)
     return (int)((smp_load_peak + 5u) / 10u);      /* percent */
 }
 
+static volatile u32 smp_skip_last __attribute__((section(".data"))) = 0;   /* RIFT v0.31: the newest of smp_skip_at */
 int smp_skipped_any(void)                       /* any voice, within the last half second */
 {
-    for (int t = 0; t < 16; t++)
-        if (smp_skipped(t))
-            return 1;
-    return 0;
+    /* RIFT v0.31 (a tester: the UI's polls): the newest skip's stamp, not sixteen: the same answer
+     * (a stamp is only ever set to periods | 1, so the newest is the one still inside the window) */
+    return smp_skip_last && (int)(periods - smp_skip_last) < 750;
 }
 
 /* track T's playhead as a fraction x POS_ONE, or -1: none (nothing playing, or no news from
@@ -495,7 +515,7 @@ void smp_tdm(u32 h)
         smp_pos_in(v + 1);
         for (int t = 0; t < 16; t++)            /* v0.30: the slots the DSP's guard skipped */
             if (v[17] >> t & 1u)
-                smp_skip_at[t] = periods | 1u;
+                smp_skip_at[t] = smp_skip_last = periods | 1u;
         if (v[18] <= 1000u && v[18] != 0) {     /* v0.32: the DSP's load (permille), its peak */
             if (v[18] >= smp_load_peak || periods - smp_load_at > 750u) {   /* over half a second */
                 smp_load_peak = v[18];
@@ -603,8 +623,24 @@ const char *smp_name(int k)
 }
 
 /* slot K's waveform, OVERVIEW_W column peaks 0..255, or 0 if none has been seen */
+u8 *smp_buf_overview(u32 ix)                    /* RIFT v0.30: buffer half IX's (0..15) */
+{
+    return BUFOV + OVERVIEW_W * (ix & 15u);
+}
+
 const u8 *smp_overview(int k)
 {
+    if (k >= 128 && k < 128 + 16) {             /* RIFT v0.30: a FLEX buffer's SAMP - 1: its playing half's */
+        extern u32 rt_buf_samp(u32 b);
+        u32 h = rt_buf_samp((u32)(k - 128) / 2u);
+        if (h < 129u)
+            return 0;                           /* nothing recorded */
+        const u8 *o = BUFOV + OVERVIEW_W * (h - 129u);
+        for (int j = 0; j < OVERVIEW_W; j++)
+            if (o[j])
+                return o;
+        return 0;
+    }
     if (k < 0 || k >= POOL_SLOTS)
         return 0;
     const u8 *o = OVERVIEW + OVERVIEW_W * k;
@@ -710,7 +746,7 @@ static u16 st[16] __attribute__((section(".data")));
  * the count, so the page can name the slots, and nothing points at frames not yet there);
  * then each used slot's frames, the recorder's included, and at once that slot's entry,
  * so a slot plays as soon as it is in; last the whole directory page again. -> 0 when done */
-enum { K_BLANK, K_FRAMES, K_ENTRY, K_FULL, K_AREA, K_TABLES, K_READY, K_PREVIEW, K_HEAD, K_WIRE };
+enum { K_BLANK, K_FRAMES, K_ENTRY, K_FULL, K_AREA, K_TABLES, K_READY, K_PREVIEW, K_HEAD, K_WIRE, K_SETS };
 /* v0.38 (the testers' "new samples are silent until a restart"): the DSP plays a slot below
  * REC_FIRST only if it is below the directory's count (word 1; dnfw.sampler.program.start),
  * and only the whole page (BLANK, FULL: a power-on or a project's load) carried the count.
@@ -733,9 +769,23 @@ static int wire_magic __attribute__((section(".data"))) = 0;
 static u32 wire_bits[4] __attribute__((section(".data")));
 u32 smp_wire_sent __attribute__((section(".data"))) = 0;          /* (ranges sent: the gate reads it) */
 _Static_assert(WIRE_AREA >= TABLE_AREA + 0x20000u && WIRE_AREA + WIRE_BYTES <= TABLE_READY, "the WIRE area in the tables' room");
+/* RIFT v0.31: RIFT's settings for the DSP (SETS_MAGIC, the GUARD: jump.c's jmp_guard) to the WIRE
+ * area's end (dnfw.sampler.machines.SETS_AREA): at power-on (jump.c, once the sector is read), at
+ * a project's load (with the wirings) and when RIFT SETTINGS changes it */
+int smp_sets_due __attribute__((section(".data"))) = 0;            /* (the gate reads it) */
+u32 smp_sets_asked __attribute__((section(".data"))) = 0;
+static u32 sets_words[2] __attribute__((section(".data")));
+u32 smp_sets_sent __attribute__((section(".data"))) = 0;           /* (ranges sent: the gate reads it) */
+_Static_assert(SETS_AREA >= WIRE_AREA + 4u * LIG_WTABLE_WORDS && SETS_AREA + 8u <= WIRE_AREA + WIRE_BYTES, "the settings past the wirings");
+void smp_sets_push(void)
+{
+    smp_sets_due = 1;
+    smp_sets_asked++;
+}
 void smp_wire_push(int slot)
 {
     if (slot < 0) {
+        smp_sets_due = 1;
         wire_all = 1;
         for (int k = 0; k < 4; k++)
             wire_bits[k] = 0;
@@ -744,7 +794,7 @@ void smp_wire_push(int slot)
 }
 static int wire_due(void)
 {
-    return wire_all || wire_magic || wire_bits[0] || wire_bits[1] || wire_bits[2] || wire_bits[3];
+    return smp_sets_due || wire_all || wire_magic || wire_bits[0] || wire_bits[1] || wire_bits[2] || wire_bits[3];
 }
 static int l_area_read __attribute__((section(".data"))) = 0;   /* K_AREA from the +Drive (else from the copy) */
 int smp_area_ok(void);
@@ -988,6 +1038,16 @@ static int next_range(void)
         l_end = CMD_OFFSET;                     /* up to the command block: the DSP's */
         return 1;
     }
+    if (smp_sets_due) {                         /* RIFT v0.31: the settings' two words */
+        extern u8 jmp_guard;
+        smp_sets_due = 0;
+        put_le32((u8 *)&sets_words[0], SETS_MAGIC);
+        put_le32((u8 *)&sets_words[1], jmp_guard <= 2u ? jmp_guard : 0u);
+        l_kind = K_SETS;
+        l_off = SETS_AREA;
+        l_end = SETS_AREA + 8u;
+        return 1;
+    }
     if (wire_all && lig_wsize() <= WIRE_BYTES) {    /* RIFT v0.12: every wiring, the magic after */
         wire_all = 0;
         wire_magic = 1;
@@ -1224,7 +1284,7 @@ static void load_poll(void)
         u32 n = l_end - l_off;
         if (n > CHUNK)
             n = CHUNK;
-        if (l_kind == K_TABLES || l_kind == K_READY || l_kind == K_PREVIEW || l_kind == K_WIRE || (l_kind == K_AREA && !l_area_read))
+        if (l_kind == K_TABLES || l_kind == K_READY || l_kind == K_PREVIEW || l_kind == K_WIRE || l_kind == K_SETS || (l_kind == K_AREA && !l_area_read))
             span_drop(l_off, l_off + n);                    /* v0.38: not the image's bytes */
         if (l_kind == K_AREA) {                             /* v0.23: from the copy */
             if (l_area_read) {
@@ -1244,6 +1304,11 @@ static void load_poll(void)
             for (u32 k = 0; k < n; k++)
                 STAGE(0)[k] = w[l_off - WIRE_AREA + k];
             smp_wire_sent++;
+        } else if (l_kind == K_SETS) {                      /* RIFT v0.31: RIFT's settings */
+            const u8 *w = (const u8 *)sets_words;
+            for (u32 k = 0; k < n; k++)
+                STAGE(0)[k] = w[l_off - SETS_AREA + k];
+            smp_sets_sent++;
         } else if (l_kind == K_TABLES) {                    /* v0.26: from the ColdFire's RAM */
             for (u32 k = 0; k < n; k++)
                 STAGE(0)[k] = TBL[8 + (l_off - TABLE_AREA) + k];
@@ -3039,12 +3104,34 @@ static int mod_scale(int k, int n)              /* a stock offset (+-127) -> +-n
  * stock apply adds on top is the modulation alone. */
 #define SMOOTH_STATE(b, s) ((volatile u32 *)(0x8000DE60u + 4u * (101u * (u32)(b) + 17u + (u32)(s))))
 
-static void snap_slots(void)
+/* RIFT v0.31 (a tester: features that "interrupt even when not enabled"): the frame's sample voices
+ * (types 8..13) and FLEX voices, found in one pass; the three passes below visit only those (no
+ * sample or FLEX voice: none of them runs a voice). VOICE_SOUND does not change within the ISR */
+static u32 smp_voices __attribute__((section(".data"))) = 0;
+static u32 flex_voices __attribute__((section(".data"))) = 0;
+static void voice_kinds(void)
 {
+    u32 s = 0, f = 0;
     for (u32 b = 0; b < 16; b++) {
         u8 *snd = VOICE_SOUND(b);
-        if (!snd || snd[SOUND_TYPE] < 8 || snd[SOUND_TYPE] > 13)
+        if (!snd)
             continue;
+        u32 ty = snd[SOUND_TYPE];
+        if (ty >= 8 && ty <= 13)
+            s |= 1u << b;
+        else if (ty == BOUNCE_TYPE)
+            f |= 1u << b;
+    }
+    smp_voices = s;
+    flex_voices = f;
+}
+
+static void snap_slots(void)
+{
+    for (u32 b = 0; smp_voices >> b; b++) {
+        if (!(smp_voices >> b & 1u))
+            continue;
+        u8 *snd = VOICE_SOUND(b);
         u16 s = *TARGET_CELL(b, SAMP_SLOT);
         *MIRROR_CELL(b, SAMP_SLOT) = s;
         *SMOOTH_STATE(b, SAMP_SLOT) = (u32)s << 16;
@@ -3058,6 +3145,7 @@ static void snap_slots(void)
 
 void smp_mod_apply(void *mirror)
 {
+    voice_kinds();
     snap_slots();
     MOD_APPLY(mirror);
     extern void rt_frame(void);
@@ -3065,10 +3153,10 @@ void smp_mod_apply(void *mirror)
     /* v0.49 FLEX: each FLEX voice hears its buffer (or OFF), with or without a pool directory.
      * v0.44..v0.48 did this after the return below, so with no pool image (a unit nothing was
      * sent to) a BOUNCE voice never got its buffer: SAMP 0, silence (emu_coupled_flex) */
-    for (u32 b = 0; b < 16; b++) {
-        u8 *snd = VOICE_SOUND(b);
-        if (!snd)
+    for (u32 b = 0; (smp_voices | flex_voices) >> b; b++) {
+        if (!((smp_voices | flex_voices) >> b & 1u))
             continue;
+        u8 *snd = VOICE_SOUND(b);
         if (snd[SOUND_TYPE] >= 8 && snd[SOUND_TYPE] <= 13) {
             /* v0.55: a sample machine on a FLEX buffer (its SAMP the buffer's code, the sound's
              * or a lock's) hears the buffer's playing half, or OFF while it is empty */
@@ -3102,12 +3190,10 @@ void smp_mod_apply(void *mirror)
      * for every modulated voice, up to 4,096 checks a frame with SAMP modulated on 16) */
     u8 loaded[POOL_SLOTS];
     int nl = -1;
-    for (u32 b = 0; b < 16; b++) {
+    for (u32 b = 0; smp_voices >> b; b++) {
+        if (!(smp_voices >> b & 1u))
+            continue;                           /* not a sample machine (RIFT v0.31: voice_kinds) */
         u8 *snd = VOICE_SOUND(b);
-        if (!snd)
-            continue;
-        if (snd[SOUND_TYPE] < 8 || snd[SOUND_TYPE] > 13)
-            continue;                           /* not a sample machine */
         u32 set = *TARGET_CELL(b, SAMP_SLOT) >> 8;   /* the sound's or the lock's: 0 OFF, k: slot k - 1 */
         if (set > POOL_SLOTS)
             continue;                           /* v0.55: a FLEX buffer (above) */

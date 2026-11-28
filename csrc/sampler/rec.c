@@ -755,6 +755,29 @@ void rec_poll(void)
         if (rec_rt_take && sent_seq && rec_link == 0)
             rec_link = 1;
         rt_manual = (!rec_rt_take && (rec_state == 1 || rec_state == 2)) || rt_q_waiting();
+        /* RIFT v0.30: a buffer take's overview, as it records. While a buffer take runs (rectrig.c's
+         * rt_cur, until rt_cur_end), not by the echo's bit 15: the echo is the last command the DSP
+         * took, and the link's own commands follow the take's while it records */
+        extern int rt_cur, rt_cur_ix;
+        extern u32 rt_cur_end;
+        if (rec_state == 2 && rt_cur >= 0 && rt_cur_ix >= 0 && (int)(FRAMES - rt_cur_end) < 0) {
+            extern u32 rt_rbytes[];
+            extern u8 *smp_buf_overview(u32 ix);
+            if (rt_rbytes[rt_cur_ix]) {
+                u32 total = rt_rbytes[rt_cur_ix] / 2u, fr = rec_frames < total ? rec_frames : total - 1u;
+                u32 col = fr * 100u / total;           /* (a take is at most REC_FRAMES_MAX frames: no overflow) */
+                u8 v = (u8)(rec_peak >> 7);
+                if (!v && rec_peak)
+                    v = 1;
+                u8 *o = smp_buf_overview((u32)rt_cur_ix);
+                u32 c0 = col;                   /* the columns since the last report: the same peak */
+                while (c0 > 0 && !o[c0 - 1])
+                    c0--;
+                for (u32 c = c0; c <= col && c < 100u; c++)
+                    if (v > o[c])
+                        o[c] = v;
+            }
+        }
         /* a recording has ended: it is kept on the +Drive, as the DT2 keeps its
          * recordings, and is there again after a power cycle; DEST moves on (v0.41: a
          * buffer's take is not one: a manual take before it ended, and is saved) */
@@ -1662,6 +1685,24 @@ static void rpt_start(u32 code)
 static u32 lrpt_code __attribute__((section(".data"))) = 0;
 static u32 lrpt_next __attribute__((section(".data"))) = 0;
 static void lst_step(u32 code);
+/* RIFT v0.31: RIFT SETTINGS' GUARD set (SAFE 0, LOOSE 1, OFF 2): kept on the +Drive (jump.c) and
+ * sent to the DSP (link.c's K_SETS) */
+u32 smp_guard_sets __attribute__((section(".data"))) = 0;   /* changes made (the gate reads it) */
+static void guard_set(int v)
+{
+    extern u8 jmp_guard, jmp_dirty;
+    extern void smp_sets_push(void);
+    if (v < 0)
+        v = 0;
+    if (v > 2)
+        v = 2;
+    if (v == (int)jmp_guard)
+        return;
+    jmp_guard = (u8)v;
+    jmp_dirty = 1;
+    smp_sets_push();
+    smp_guard_sets++;
+}
 /* v0.39: one step, then (held) on by itself: the browser's every level and its action menu
  * (v0.30..v0.38 repeated only the browser's list: the two stores and the action menu, LOAD
  * TO PROJECT's among them, stepped once a press; the owner) */
@@ -1943,6 +1984,16 @@ int smp_trig_held(void)
     return 0;
 }
 u32 smp_held_hi __attribute__((section(".data"), aligned(4))) = 0;
+u32 smp_tempo_at __attribute__((section(".data"), aligned(4))) = 0;
+
+/* v0.30 (the owner, 2026-11-27: TEMPO + YES must not open a SLICE track's menus): TEMPO held
+ * now, by the same rule as a [TRIG]: down, and pressed in the last 10 s (its release may go to
+ * the TEMPO view, leaving the bit set) */
+int smp_tempo_held(void)
+{
+    u32 now = *(volatile u32 *)0x4058E8D4u;
+    return ((smp_held_lo >> 9) & 1u) && now - smp_tempo_at < 15000u;
+}
 
 int smp_knob_d __attribute__((section(".data"))) = 0;       /* v0.32: the last knob turn (fmt.c func_turn) */
 u32 smp_knob_at __attribute__((section(".data"))) = 0;
@@ -1969,6 +2020,11 @@ void kh_set(u32 on)                             /* PTN + KEYBOARD */
         SUSTAIN(t, on);
 }
 
+/* RIFT v0.30 (claude/rift-ui-latency-reading-2026-11-27.md; a tester: on the mod a press waited out a whole
+ * recording callback, 3 ms on stock, 101 ms on the mod): the UI loop's pass received a key or a knob.
+ * page.c's wr_poll leaves its polls and its redraw requests to a pass that took none, so a burst of keys
+ * is drained before our polls and a draw run between them, as stock drains it */
+u32 smp_item_new __attribute__((section(".data"))) = 0;
 u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock receive returns it */
 {
     u8 *it = kh_press;                          /* v0.64: the held-back item before stock's */
@@ -1978,6 +2034,8 @@ u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock
     kh_pend = 0;
     if (!it)
         return (u32)it;
+    if (it[0] == IT_KEY || it[0] == IT_KNOB)
+        smp_item_new = 1;                       /* RIFT v0.30: keys first (page.c wr_poll) */
     u32 code = (u32)it[4] << 24 | (u32)it[5] << 16 | (u32)it[6] << 8 | it[7];
     if (it[0] == IT_KNOB && code >= 1 && code <= 8) {           /* A..H */
         smp_knob_d = (signed char)it[8];
@@ -2010,6 +2068,8 @@ u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock
         *h = down ? *h | bit : *h & ~bit;
         if (down && code >= 25 && code <= 40)   /* v0.33: when each [TRIG] went down */
             smp_trig_at[code - 25] = *(volatile u32 *)0x4058E8D4u;
+        if (down && code == 9)                  /* v0.30: and TEMPO (TEMPO + YES is stock's) */
+            smp_tempo_at = *(volatile u32 *)0x4058E8D4u;
     }
     /* v0.64 KEYBOARD HOLD: PTN held, a fresh KEYBOARD without FUNC turns it on or off (stock:
      * KEYBOARD's own toggle, taken before any view; dropped here), KB HOLD ON / OFF on the PTN
@@ -2263,7 +2323,7 @@ u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock
         /* v0.39: ERASE MOD DATA (erase.c) under way, or its result up: the screen takes every
          * key and knob; once it has ended, YES or NO closes the browser */
         extern int smp_er_state;
-        if (smp_fb_menu >= 6 || smp_er_state != 0) {
+        if (smp_fb_menu == 6 || smp_er_state != 0) {   /* (7: RIFT SETTINGS, v0.31) */
             if (it[0] == IT_KEY) {
                 int press = (flags & F_PRESS) && !(flags & F_RELEASE);
                 if (press && code < 32)
@@ -2293,6 +2353,11 @@ u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock
                 smp_fb_mcur += d;
                 if (smp_fb_mcur < 0) smp_fb_mcur = 0;
                 if (smp_fb_mcur > last) smp_fb_mcur = last;
+            } else if (smp_fb_menu == 3 && d) {         /* RIFT v0.31: ERASE MOD DATA, SETTINGS */
+                smp_fb_mcur = d < 0 ? 0 : 1;
+            } else if (smp_fb_menu == 7 && d) {         /* RIFT v0.31: the GUARD's value */
+                extern u8 jmp_guard;
+                guard_set((int)jmp_guard + (d < 0 ? -1 : 1));
             } else if (!smp_fb_menu) {
                 smp_fb_cur += d;
                 if (smp_fb_cur < 0)
@@ -2327,6 +2392,24 @@ u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock
             int slot, f = smp_fb_item(smp_fb_cur, &slot);
             int t = (int)UI_TRACK_NOW;
             int on_folder = slot < 0 && f != -1;
+            if (smp_fb_menu == 7) {             /* RIFT v0.31: RIFT SETTINGS: the GUARD */
+                extern u8 jmp_guard;
+                if (code == K_LEFT || code == K_RIGHT)
+                    guard_set((int)jmp_guard + (code == K_LEFT ? -1 : 1));
+                else if (code == K_YES)
+                    guard_set(jmp_guard >= 2u ? 0 : (int)jmp_guard + 1);
+                else if (code == K_NO)
+                    smp_fb_menu = 3;            /* back to +DRIVE's menu, SETTINGS selected */
+                return (u32)it;
+            }
+            if (smp_fb_menu == 3 && smp_fb_mcur == 1 && (code == K_YES || code == K_RIGHT)) {
+                smp_fb_menu = 7;                /* RIFT v0.31: RIFT SETTINGS */
+                return (u32)it;
+            }
+            if (smp_fb_menu == 3 && (code == K_UP || code == K_DOWN)) {
+                lst_press(code);                /* RIFT v0.31: ERASE MOD DATA, SETTINGS */
+                return (u32)it;
+            }
             if (smp_fb_menu >= 3) {             /* v0.39: ERASE MOD DATA's menu and its two questions */
                 extern int smp_er_start(void);
                 if (code == K_YES && smp_fb_menu == 5) {
@@ -2343,7 +2426,8 @@ u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock
                 if (code == K_UP || code == K_DOWN)
                     lst_press(code);
                 else if (code == K_RIGHT && f == -4) {
-                    smp_fb_menu = 3;            /* v0.39: +DRIVE's menu: ERASE MOD DATA */
+                    smp_fb_menu = 3;            /* v0.39: +DRIVE's menu: ERASE MOD DATA (v0.31: and SETTINGS) */
+                    smp_fb_mcur = 0;
                 }
                 else if (code == K_YES && (f == -4 || f == -5)) {
                     smp_fb_store = f == -4 ? 1 : 0;
@@ -2511,6 +2595,10 @@ static void lst_step(u32 code)
 {
     if (smp_fb_open) {
         smp_overlay_dirty = 1;
+        if (smp_fb_menu == 3) {                 /* RIFT v0.31: ERASE MOD DATA, SETTINGS */
+            smp_fb_mcur = code == K_UP ? 0 : 1;
+            return;
+        }
         if (smp_fb_menu >= 2)                   /* DELETE asked, or ERASE's menu (v0.39): nothing to move */
             return;
         /* v0.39: FUNC + an arrow, a page (the menu: its first or last), as Elektron's lists */

@@ -96,6 +96,7 @@ u8 rt_pend[BUF_N] D;                    /* a take waiting for its QPLAY boundary
 u32 rt_pfrom[BUF_N] D, rt_plen[BUF_N] D;    /* .. the master steps seen when it began, its steps */
 u32 rt_pt0[BUF_N] D, rt_pfr[BUF_N] D;   /* .. FRAMES when it began, its length in FRAMES */
 int rt_cur D = -1;                      /* the buffer the recorder records into, -1 none */
+int rt_cur_ix D = -1;                   /* RIFT v0.30: .. and its half (HALF_IX), for the take's overview */
 u32 rt_cur_end D;                       /* .. FRAMES when its take is over */
 int rt_manual D = 0;                    /* rec.c: a manual take armed, recording or waiting */
 u8 rt_last_step[16] D;                  /* each track's step the last frame saw (0xFF: none) */
@@ -423,6 +424,13 @@ int rt_trig(u32 track, u32 step, u32 b)         /* -> 1: the take started */
     rt_last_bytes = frames * 2u;
     rt_last_steps = (u16)steps;
     rt_cur = (int)b;
+    rt_cur_ix = (int)ix;
+    {                                           /* RIFT v0.30: its overview starts empty (rec.c fills it) */
+        extern u8 *smp_buf_overview(u32 ix);
+        u8 *o = smp_buf_overview(ix);
+        for (int j = 0; j < 100; j++)
+            o[j] = 0;
+    }
     rt_cur_end = now + frames / 32u + 3u;
     rt_nx_room[b] = 0;                          /* used: rt_poll finds the next */
     rt_dirty = 1;
@@ -450,6 +458,14 @@ int rt_clear(u32 b)
     for (int h = 0; h < 2; h++) {
         rt_rbytes[HALF_IX(b, h)] = 0;
         rt_rsteps[HALF_IX(b, h)] = 0;
+    }
+    {                                           /* RIFT v0.30: its overviews too */
+        extern u8 *smp_buf_overview(u32 ix);
+        for (int h = 0; h < 2; h++) {
+            u8 *o = smp_buf_overview(HALF_IX(b, h));
+            for (int j = 0; j < 100; j++)
+                o[j] = 0;
+        }
     }
     rt_play[b] = 0;
     rt_pend[b] = 0;
@@ -504,12 +520,29 @@ static u8 *pat_table(void)
 /* every frame (link.c smp_mod_apply, the audio interrupt): the recorder trigs of each BOUNCE
  * track at its new step, the master steps, the QPLAY switches and the QREC start that fall
  * on this step's boundary */
+/* RIFT v0.30, from DN2 mk2 v0.76 (6928474, 3c35d60; a tester, 2026-11-25: a FLEX take played back
+ * 41 ms late at 60 BPM, 25 at 90, 18 at 120; microtime -4/24 put it right): one sequencer tick (a
+ * sixth of a step) less some 2 ms, at every tempo. A take started as the track's step (TRACK_CUR)
+ * changes is heard a tick late on playback; a recorder trig now starts its take one tick after the
+ * step changes, less the 2 ms (3 frames) the field measurements leave over, except on PLAY's own
+ * first step, whose notes go out at once. In frames (1,500 a second, 32 samples each) */
+#define LATE_LESS 3u
+static u32 rt_dl_at[16] D;                      /* when each track's waiting trig starts its take */
+static u8 rt_dl_step[16] D, rt_dl_v[16] D;
+static u16 rt_dl_on D = 0;                      /* bit t: track t's trig waits for its tick */
+u32 rt_late(void)
+{
+    u32 f = frames_a_step() / 6u / 32u;         /* a tick, in frames */
+    return f > LATE_LESS ? f - LATE_LESS : 0u;
+}
+
 void rt_frame(void)
 {
     if (rt_req && SEQ_PLAYING && QSTEPS[req_q()] == 0)   /* v0.49: Q.REC OFF: at once */
         req_fire();
     if (!SEQ_PLAYING) {
         rt_pos = -1;
+        rt_dl_on = 0;                           /* v0.30 (DN2 mk2 v0.76): a trig still waiting for its tick: dropped */
         for (int t = 0; t < 16; t++)
             rt_last_step[t] = 0xFF;             /* PLAY: the first step fires */
         if (q_gen != q_cancel && q_gen != q_fire) {   /* no clock to wait for: at once */
@@ -526,15 +559,26 @@ void rt_frame(void)
         u8 cur = TRACK_CUR[t];
         if (cur == rt_last_step[t])
             continue;
+        u8 was = rt_last_step[t];
         rt_last_step[t] = cur;
         if (!table || cur > 127 || !rt_is_bounce(t) || !fx_get(t, FX_ARM))   /* v0.51: the track's ARM */
             continue;
         u32 v = sl_lock_get(table, t, cur, 2);
-        if (v == RT_TRIG || v == RT_ONESHOT) {
-            int took = rt_trig(t, cur, rt_buf_of(t));
-            if (v == RT_ONESHOT && took)        /* recorded once: spent until YES YES (a refusal keeps it armed) */
-                sl_lock_set(table, t, cur, 2, RT_SPENT);
+        if (v == RT_TRIG || v == RT_ONESHOT) {  /* v0.30 (DN2 mk2 v0.76): started one tick on (rt_late) */
+            rt_dl_step[t] = cur;
+            rt_dl_v[t] = (u8)v;
+            rt_dl_at[t] = FRAMES + (was == 0xFF ? 0u : rt_late());
+            rt_dl_on |= (u16)(1u << t);
         }
+    }
+    for (u32 t = 0; rt_dl_on && t < 16; t++) {
+        if (!(rt_dl_on >> t & 1u) || (int)(FRAMES - rt_dl_at[t]) < 0)
+            continue;
+        rt_dl_on &= (u16)~(1u << t);
+        u32 st = rt_dl_step[t];
+        int took = rt_trig(t, st, rt_buf_of(t));
+        if (rt_dl_v[t] == RT_ONESHOT && took && table)   /* recorded once: spent until YES YES (a refusal keeps it armed) */
+            sl_lock_set(table, t, st, 2, RT_SPENT);
     }
     int p = master_pos();
     if (p < 0 || p == rt_pos)
@@ -764,6 +808,9 @@ u32 ms_playing_mask __attribute__((section(".data"))) = 0;   /* (the gate reads 
  * it); the playing itself is emu_coupled_flex --pool's, with a real take */
 u32 ms_play_force __attribute__((section(".data"))) = 0;
 
+static u32 ms_flex __attribute__((section(".data"))) = 0;     /* RIFT v0.31: the FLEX tracks, this frame */
+static u32 ms_low __attribute__((section(".data"))) = 0;      /* RIFT v0.31: voices whose gain is under 256 */
+
 static int ms_track_plays(u32 t)
 {
     volatile u16 *f = CTL_FRAME;
@@ -778,10 +825,19 @@ static u32 ms_mask_now(void)
     u32 m = 0, playing = 0;
     volatile u16 *f = CTL_FRAME;
     ms_gate = (ms_gate & ~(u32)f[FRAME_NOTE_OFF]) | f[FRAME_NOTE_ON];
-    if (!KIT_POINTER)
+    const u8 *kit = KIT_POINTER;
+    if (!kit)
         return 0;
-    for (u32 t = 0; t < 16; t++) {
-        if (!rt_is_bounce(t) || !fx_valid(t) || !fx_get(t, FX_MUTE))
+    /* RIFT v0.31 (a tester: features that "interrupt even when not enabled"): the FLEX tracks found
+     * in one pass over the kit's sound types (rt_is_bounce's test, inlined), the rest only for them */
+    u32 flex = 0;
+    const u8 *snd = kit + SOUND_BASE + SOUND_TYPE;
+    for (u32 t = 0; t < 16; t++, snd += SOUND_STRIDE)
+        if (*snd == BOUNCE_TYPE)
+            flex |= 1u << t;
+    ms_flex = flex;
+    for (u32 t = 0; flex >> t; t++) {
+        if (!(flex >> t & 1u) || !fx_valid(t) || !fx_get(t, FX_MUTE))
             continue;
         /* v0.55: no take in the track's buffer (its playing half), nothing to take over */
         if (!rt_buf_samp(rt_buf_of(t))) {
@@ -813,6 +869,12 @@ void ms_frame(void *dst, const void *src, u32 n)
     ms_frames++;
     u32 m = ms_mask_now();
     ms_mask = m;
+    /* RIFT v0.31: no FLEX track, nothing muted or fading back: nothing to do this frame (the voices'
+     * last tracks and the LEVELs FLEX's takes follow are read again from the frame a FLEX track
+     * comes in; a voice whose track is then new to it starts at its full gain, as before) */
+    if (!ms_flex && !m && !ms_low)
+        return;
+    u32 low = 0;
     for (u32 v = 0; v < 16; v++) {
         u32 t = VOICE_TRACK[v];
         u32 g = ms_gain[v];
@@ -829,11 +891,13 @@ void ms_frame(void *dst, const void *src, u32 n)
         ms_gain[v] = (u16)g;
         if (g >= 256u)
             continue;
+        low |= 1u << v;
         volatile u16 *f = CTL_FRAME;
         f[FRAME_LEVEL(v)] = (u16)((f[FRAME_LEVEL(v)] * g) >> 8);
         for (u32 s = 86; s <= 88; s++)
             f[FRAME_SLOT(v, s)] = (u16)((f[FRAME_SLOT(v, s)] * g) >> 8);
     }
+    ms_low = low;
 }
 
 int rt_q_waiting(void)                          /* a QREC take not started yet */

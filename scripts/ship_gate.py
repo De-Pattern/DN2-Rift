@@ -255,12 +255,16 @@ EMU = (("meter", "DSP load meter (ColdFire)"),
        ("thres", "THRES on both processors (coupled)"),
        ("flex", "FLEX: a recorder trig's take played by a note, on both processors (coupled)"),
        ("flexplay", "FLEX buffers played by a ONESHOT track, on both processors (coupled)"),
+       ("flexlag", "FLEX: a take plays back on the step, the sequencer's own notes, on both processors (coupled)"),
+       ("tempoyes", "TEMPO + YES on a slice track is stock's (ColdFire)"),
+       ("keystream", "keys first: a steady stream of key presses starves no poll (ColdFire)"),
        ("mute", "FLEX MUTE SRC: the SRC track out of the mix, still recorded, on both processors (coupled)"),
        ("fineswap", "STRT/LEN/LOOP fine records swapped in and out (ColdFire)"),
        ("fineknob", "STRT's knob against stock's fine FREQ (ColdFire)"),
        ("link16", "sample link (ColdFire)"),
        ("pools", "per-project pools (ColdFire)"),
        ("erase", "ERASE MOD DATA (ColdFire)"),
+       ("settings", "RIFT SETTINGS: the GUARD (ColdFire)"),
        ("engine", "engine + LOAD/SAVE"),
        ("boot", "boot from reset"),
        ("fuzz", "UI fuzz, two seeds, the audio interrupt at its real rate (ColdFire)"),
@@ -873,6 +877,31 @@ def main() -> int:
                     return good, why
                 later("erase", "ERASE MOD DATA (ColdFire)", "ERASE MOD DATA (ColdFire)",
                       [er_cmd, sorted(EMU_ENV.items())], er_body)
+
+            # 6e2. RIFT v0.31: RIFT SETTINGS (+DRIVE, RIGHT, DOWN, YES; scripts/emu_settings.py): the GUARD's
+            # keys, each change written to the settings sector (DIRECT JUMP kept) and the DSP's words asked
+            # again, nothing else written; ERASE's keys as before; a power-on on six sectors reads each right
+            if "jmp_guard" in lay:
+                se_js = work / "settings.json"
+                se_cmd = [a.venv, "-u", "scripts/emu_settings.py", "--build", bdir, "--snapshot", snap,
+                          "--json", se_js, "--png-dir", work / "settings"]
+
+                def se_body(tdir):
+                    rc, out = run("settings", se_cmd, logs, env=EMU_ENV, trace=tdir)
+                    why, good = out[-800:], False
+                    if rc == 0 and se_js.exists():
+                        r = json.loads(se_js.read_text())
+                        checks = r.get("checks", {})
+                        good = bool(r.get("ok")) and len(checks) >= 22 and all(c["ok"] for c in checks.values())
+                        why = json.dumps({k: c for k, c in checks.items() if not c["ok"]})[:800] or out[-800:]
+                        if good:
+                            why = (f"RIFT SETTINGS: +DRIVE, RIGHT, DOWN, YES; the GUARD SAFE/LOOSE/OFF by LEFT, RIGHT and YES, "
+                                   f"each change the settings sector written (DIRECT JUMP kept) and the DSP's words asked, "
+                                   f"no other write; ERASE's keys as before; {len(r.get('boot', {}))} power-ons read their "
+                                   f"sectors right; {len(checks)} checks")
+                    return good, why
+                later("settings", "RIFT SETTINGS: the GUARD (ColdFire)", "RIFT SETTINGS: the GUARD (ColdFire)",
+                      [se_cmd, sorted(EMU_ENV.items())], se_body)
 
         # 6c. the RECORDER screen (v0.22): FUNC+VOICE opens it over any page, its knobs
         # change the recorder and never the track's sound, NO closes it, and the UI keeps
@@ -1862,6 +1891,38 @@ def main() -> int:
                               "own YES still opens its menu; SAVING's and its message's keys are stock's" if good else why)
             later("question", "stock questions and held keys (ColdFire)", "stock questions and held keys (ColdFire)", [q_cmd, sorted(EMU_ENV.items())], q_body)
 
+        # 6j2. v0.30 (the owner, 2026-11-27: TEMPO + YES and TRIG + YES must not open a slice
+        # track's menus): on a GRID track's page (the same held-key test guards SLICE's menu and
+        # GRID's ALLOCATE SLICE, before either), TEMPO held + YES: no menu; let go, TEMPO is not
+        # held; a plain YES still opens the menu, NO closes it
+        if "smp_tempo_held" in lay:
+            kit = 0x4210C08C
+            H, S = lay["smp_held_lo"], lay["slc_state"]
+            # a plain YES first (the menu opens: the page is up), NO; then TEMPO + YES (no menu);
+            # let go, back on the page, YES opens it again
+            ts = (f"wait:3,poke:{kit + 52 + 0xDE:#x}:0c,wait:4,tap:2,wait:6,yes,wait:6,mem:{S:#x}:4,no,wait:6,"
+                  f"mem:{S:#x}:4,press:9,wait:2,yes,wait:4,mem:{S:#x}:4,release:9,wait:6,mem:{H:#x}:4,"
+                  f"tap:2,wait:6,yes,wait:6,mem:{S:#x}:4,no,wait:6")
+            tjs = work / "tempoyes.json"
+            t_cmd = [a.venv, "-u", "scripts/emu_waverider_menu.py", "--root", ROOT, "--build", bdir,
+                     "--snapshot", snap, "--steps", ts, "--json", tjs]
+
+            def t_body(tdir):
+                rc, out = run("tempo yes", t_cmd, logs, env=EMU_ENV, trace=tdir)
+                if rc != 0 or not tjs.exists():
+                    return False, out[-800:]
+                m = json.loads(tjs.read_text())["memory"]
+                facts = {"a plain YES opens the menu (the control), NO closes it":
+                         int(m[hex(S)], 16) != 0 and int(m[f"{hex(S)}@1"], 16) == 0,
+                         "TEMPO + YES: stock's, no menu": int(m[f"{hex(S)}@2"], 16) == 0,
+                         "let go: TEMPO not held": (int(m[hex(H)], 16) >> 9) & 1 == 0,
+                         "back on the page, a plain YES opens it again": int(m[f"{hex(S)}@4"], 16) != 0}
+                good = all(facts.values())
+                return good, ("TEMPO + YES is stock's (no slice menu); a plain YES still opens it" if good
+                              else f"{facts} mem={m}")
+            later("tempoyes", "TEMPO + YES on a slice track is stock's (ColdFire)",
+                  "TEMPO + YES on a slice track is stock's (ColdFire)", [t_cmd, sorted(EMU_ENV.items())], t_body)
+
         # 6k. v0.30: MACHINE SEL from one sample machine to another keeps SAMP (owner: the stock
         # commit resets the sound to the new machine's defaults, SAMP to OFF). Track 1 on
         # ONESHOT with SAMP 5; MACHINE SEL, DOWN, YES: the next sample machine, SAMP still 5
@@ -2051,6 +2112,11 @@ def main() -> int:
                    "no", "wait:8", f"poke:{lay['smp_samp_turned']:#x}:80000000",   # (no turn: the list stays shut)
                    f"poke:{samp0:#x}:{b1:02x}00", f"poke:{lay['smp_overlay_dirty']:#x}:00000001",
                    "wait:10", "png:page1_b1", "tap:2", "wait:10", "png:page2_b1",
+                   # RIFT v0.30: the take's overview (rec.c fills it as it records; here poked, a ramp): the
+                   # waveform page (page1_b1's, which named FLEX BUF 1) draws buffer 1's waveform
+                   "tap:2", "wait:10",
+                   f"poke:{SMp.MIRROR + 0x1000 + 128 * 100:#x}:" + "".join(f"{(8 + 2 * j) % 256:02x}" for j in range(100)),
+                   f"poke:{lay['smp_overlay_dirty']:#x}:00000001", "wait:10", "png:wave_b1", "tap:2", "wait:10",
                    f"poke:{samp0:#x}:{b2:02x}00", f"poke:{lay['smp_overlay_dirty']:#x}:00000001", "wait:10",
                    "png:page2_b2", f"mem:{lay['rt_on']:#x}:4", f"mem:{lay['rt_rbytes']:#x}:4",
                    f"poke:{snd0 + 0xDE:#x}:01", "wait:4"]
@@ -2069,14 +2135,16 @@ def main() -> int:
                     m = r["memory"]
                     lo, sp = hex(lay["smp_lst_open"]), hex(samp0)
                     sh = {n: pathlib.Path(r["screens"][n]).read_bytes() if n in r["screens"] else b""
-                          for n in ("list_b1", "list_b2", "page1_b1", "page2_b1", "page2_b2")}
+                          for n in ("list_b1", "list_b2", "page1_b1", "page2_b1", "page2_b2", "wave_b1")}
                     facts["knob D at 127, a detent right (the panel's encoder): B1, the list up on it"] = \
                         m.get(sp) == f"{b1:02x}00" and int(m.get(lo, "0"), 16) == 1
                     facts["DOWN: B2, UP: B1, UP: 127"] = [m.get(f"{sp}@2"), m.get(f"{sp}@3"), m.get(f"{sp}@4")] == \
                         [f"{b2:02x}00", f"{b1:02x}00", "7f00"]
                     facts["each view drawn, B1 and B2 told apart (FLEX BUF 1 holding its take, FLEX EMPTY 2)"] = \
-                        all(sh.values()) and len(set(sh.values())) == 5 and \
+                        all(sh.values()) and len(set(sh.values())) == 6 and \
                         m.get(hex(lay["rt_on"])) == "00000001" and m.get(hex(lay["rt_rbytes"])) == "00001000"
+                    facts["v0.30: page 2 draws buffer 1's waveform once its take has an overview (not FLEX BUF 1's name)"] = \
+                        bool(sh["wave_b1"]) and sh["wave_b1"] != sh["page1_b1"]
                     good = len(got) == len(pcases) and all(facts.values())
                     why = f"{facts} got={[hex(g) for g in got]} mem={m}"
                 return good, ("SAMP past 127 to the FLEX buffers B1..B8 by the knob and in the list, as before "
@@ -2904,7 +2972,7 @@ def main() -> int:
                             and all(float((cell(shots["k0"], i) != cell(shots["l0"], i)).mean()) < 0.002 for i in range(8) if i != 2),
                         "... and no other cell changed": all(flip[i] < 0.02 for i in range(8) if i not in locked),
                         "SYN held: the labels give way to the values": float((shots["v0"] != shots["r2"]).mean()) > 0.005,
-                        # RIFT v0.28 (franny): O1..O4 named by the drum type (TYPE at its default, BD MODERN)
+                        # RIFT v0.28 (a tester): O1..O4 named by the drum type (TYPE at its default, BD MODERN)
                         "the LFO list names each control (short), O1..O4 by TYPE": shorts[:len(named)] == [
                             FSg.OWN[FSg.TYPES[FSg.OPT_DEFAULTS["TYPE"]]][int(c[1]) - 1] if c in ("O1", "O2", "O3", "O4") else FSg.LABELS[c]
                             for c in FSg.CONTROLS],
@@ -4144,6 +4212,48 @@ def main() -> int:
             later("flexplay", "FLEX buffers played by a ONESHOT track, on both processors (coupled)",
                   "FLEX buffers played by a ONESHOT track, on both processors (coupled)",
                   [fp_cmd, sorted(EMU_ENV.items())], fp_body)
+
+        # RIFT v0.30, from DN2 mk2 v0.76 (a tester: FLEX takes a tick late on playback): a two-step
+        # pattern, track 2's note recorded by track 1's one-shot recorder trig in pass 1 and played by
+        # track 1's own note in pass 2; track 1's pass-2 audio correlated with track 2's: on time within
+        # 3 ms (scripts/emu_coupled_flexlag.py; v0.29, its negative control, a tick late)
+        if "rt_late" in lay:
+            fl_js = work / "flexlag.json"
+            fl_cmd = [a.coupled_py, "-u", "scripts/emu_coupled_flexlag.py", "--build", a.build, "--stock", a.stock,
+                      "--snapshot", snap, "--json", fl_js]
+
+            def fl_body(tdir):
+                rc, out = run("flexlag coupled", fl_cmd, logs, env=EMU_ENV, trace=tdir)
+                last = out.strip().splitlines()[-1] if out.strip() else ""
+                if rc != 0 or not last.startswith("PASS"):
+                    return False, out[-900:]
+                lag = json.loads(fl_js.read_text())["numbers"].get("lag", {}) if fl_js.exists() else {}
+                return True, (f"on the ColdFire and the DSP together: a take of track 2's note, recorded by a "
+                              f"one-shot recorder trig, plays back on the step: lag {lag.get('samples')} samples "
+                              f"({lag.get('ms')} ms), correlation {lag.get('corr')}")
+            later("flexlag", "FLEX: a take plays back on the step, the sequencer's own notes, on both processors (coupled)",
+                  "FLEX: a take plays back on the step, the sequencer's own notes, on both processors (coupled)",
+                  [fl_cmd, sorted(EMU_ENV.items())], fl_body)
+
+        # RIFT v0.30 LEAN, keys first (QA v0.29): 300 key items fed into the UI queue at a steady rate;
+        # every one is received, rec_poll and smp_er_poll keep running (at least once per 9 items:
+        # keys first skips them for at most 8 passes) and the ISR keeps its period (scripts/emu_keystream.py)
+        if "rec_poll" in lay:
+            ks_js = work / "keystream.json"
+            ks_cmd = [a.coupled_py, "-u", "scripts/emu_keystream.py", "--build", a.build, "--stock", a.stock,
+                      "--snapshot", snap, "--stream", "300", "--json", ks_js]
+
+            def ks_body(tdir):
+                rc, out = run("keystream", ks_cmd, logs, env=EMU_ENV, trace=tdir)
+                last = out.strip().splitlines()[-1] if out.strip() else ""
+                if rc != 0 or not last.startswith("PASS"):
+                    return False, out[-900:]
+                n = json.loads(ks_js.read_text()) if ks_js.exists() else {}
+                return True, (f"{n.get('sent')} key items sent, {n.get('recv')} received, {n.get('left')} left; "
+                              f"rec_poll ran {n.get('rec_poll')} times, smp_er_poll {n.get('er_poll')}; no halt")
+            later("keystream", "keys first: a steady stream of key presses starves no poll (ColdFire)",
+                  "keys first: a steady stream of key presses starves no poll (ColdFire)",
+                  [ks_cmd, sorted(EMU_ENV.items())], ks_body)
 
         # v0.52 FLEX MUTE SRC (owner, option B): knob H on REC SETUP turns it ON; a note on the SRC
         # track: its voices' frame LEVEL and FX sends 0 (the DSP's LEVEL too), the other voices' as
