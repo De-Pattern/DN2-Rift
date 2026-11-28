@@ -8,14 +8,24 @@ The ship gate (`CLAUDE.md`) decides whether a file may be flashed. This review d
 replace it, weaken it or wait on it. It looks for what the gate has no step for, and for DSP
 time to give back.
 
-## When it runs
+## When it runs: before the gate (owner, 2026-11-28)
 
-1. The build session freezes a release and starts its gate. At that moment it pushes the frozen
-   source as the branch `rc/vX.Y` (source only: firmware never leaves the `builds` branch).
+The owner, 2026-11-28: "we should be doing QA before the gate, once the fix is pushed". Through
+v0.30 the review ran beside the gate and its findings waited for the next release. Now:
+
+1. The build session finishes a release's changes (its step-by-step runs green) and pushes the
+   source as `rc/vX.Y` (source only: firmware never leaves the `builds` branch).
 2. It fires the scheduled task **RIFT release review** (`trig_01Vfv7Qs4M76ZvouHHi53GdV`) with one
    line: the version, the branch, the commit, the last released tag. If it has no tool to fire
    it, it tells the owner in one line that `rc/vX.Y` is ready for review.
-3. The build session carries on. It does not wait for the review.
+3. **It does not start the full gate yet.** It goes on with what does not need the final file
+   (the release's notes, the manual, the next release's work in another tree) until the report
+   is on `qa/vX.Y`, or 90 minutes have passed, whichever is first.
+4. It takes up the report as below, **into this release**, then runs the full gate once, on the
+   file that will ship. A report that comes after the 90 minutes is taken into the next release.
+
+The review is still advisory: the build session decides every item, and a review that is late or
+fails never holds a release past the 90 minutes.
 
 The reviewer is a fresh session each time, so it has not watched the code being written.
 
@@ -36,7 +46,7 @@ The reviewer is a fresh session each time, so it has not watched the code being 
 | | the reviewer | the build session |
 |---|---|---|
 | Review, the report, the ledger | writes them, on `qa/vX.Y` | reads them and decides, item by item |
-| Optimizations that need judgment (a cheaper engine step, a changed model) | writes the code, the model, the measurement and the renders, as finished commits on `qa/vX.Y` | judges each by its own rules, then ports the ones it accepts, one at a time, into the **next** release's tree and gates them |
+| Optimizations that need judgment (a cheaper engine step, a changed model) | writes the code, the model, the measurement and the renders, as finished commits on `qa/vX.Y` | judges each by its own rules, then ports the ones it accepts, one at a time, into **this** release's tree before its gate (the next release's, if the report came late) |
 | Simple cleanups (dead code, a duplicated routine, a missing gate step) | lists them, each with its file and line | does the ones it agrees with |
 | The trees, the full gate, `builds`, the patcher, announcements | never touches them | owns them |
 
@@ -53,7 +63,7 @@ any work:
    or read the code), is the fix right, does it fit the release's plan and the memory left, does
    an optimization's likeness and saving hold when measured again in its own tree. A reviewer's
    measurement is a claim until the build session's own run agrees.
-3. **An accepted item is ported by hand** into the next release's tree as the build session's
+3. **An accepted item is ported by hand** into this release's tree, before its gate, as the build session's
    own commit (a cherry-pick is fine when it applies cleanly and has passed the same review),
    then run step by step and through the full gate like any other change.
 4. **A declined or deferred item needs no one's leave.** One line says why.
@@ -65,12 +75,11 @@ any work:
    a unit or lose data), and the before/after renders of any sound-touching optimization that
    was taken, so he can hear it and have it reverted.
 
-Nothing from a review goes into the release under review unless the build session chooses to
-take it there.
+An item too large to take before this release's gate is deferred to a named release, not dropped.
 
 ## What the pass covers
 
-The diff between the last released tag and the frozen commit, and no more:
+**Part 1: the diff** between the last released tag and the frozen commit:
 
 1. **The code that changed**, ColdFire and DSP: state that does not start clean (v0.26: RUBBER's
    silent track), hooks that collide with stock's or each other's, the stack and the L1 / L2 / DDR
@@ -86,8 +95,47 @@ The diff between the last released tag and the frozen commit, and no more:
 5. **DSP time and memory**: the ledger's numbers for this release against the last, and where
    time can be given back.
 
-It is bounded: one session, the diff, a report. A subject too large for the pass is named in
-the report as a proposal, not started.
+**Part 2: what nobody asked (owner, 2026-11-28).** "Consider things that haven't been considered
+before ... a very strict, stringent quality assurance employee, looking for problems and areas of
+weakness ... be very hard on this firmware and every release." Two things the diff-only reviews
+of v0.27 to v0.30 did not catch, and why this part exists:
+
+- the CPU guard over-correcting for four or five builds (voices left out with time free: FLOOR
+  on every block, x 1.5, a note-less SMEAR voice never ending), which every user met;
+- our own weak naming screen for the sampler, where stock's NAME screen did the job once
+  someone asked whether it could.
+
+So every review also does these, and reports them under their own heading:
+
+1. **One subsystem, whole, from the player's seat.** Not the diff: a part of the firmware as it
+   stands, read end to end and, where the bench is up, played in the emulator. Chosen by where
+   users report trouble (the bench's `feedback/LATEST.md`), else in turn: the guard and the voice
+   budget; the sampler's pages, lists and naming; FLEX and the recorder; the link and the loader;
+   saved data and project changes; MACHINE SEL and the machine pages; then each engine. The
+   report says which was taken and which is next.
+2. **The questions.** For that subsystem and for the diff:
+   - Does stock already have this (a screen, a list, an allocator, a smoother, a setting) and
+     is ours weaker than stock's? If so, why are we not using stock's?
+   - Is every limit, floor, threshold and timeout **measured on the unit's model, or assumed**?
+     What does the player lose when it is wrong in the safe direction, and how often does it
+     trigger when it need not? A protection that triggers needlessly is a defect, graded as one,
+     with a number (blocks left out with time free, notes dropped, milliseconds waited).
+   - What does a player meet in the first five minutes with this machine: the init patch, the
+     first note, a chord, a fast run, a pattern change, a project loaded from an older version?
+   - What can never be seen: a failure with no sign on the screen (v0.27: SMEAR dropping blocks
+     with no CPU marker) is a finding even when the failure itself is by design.
+   - What was never tested because the same session that built it wrote its test?
+   - Is there a simpler way to get the same thing (less code, less memory, less time, one
+     mechanism instead of two)?
+3. **The users' reports, each with a cause.** Every complaint that recurs in the bench's feedback
+   reports for RIFT is listed with its named root cause in the source, or as **unexplained**. An
+   unexplained recurring complaint is a grade B finding by itself.
+
+**"Nothing found" has to be earned.** The report lists what was examined to say it. A pass that
+only read the diff says so and claims nothing about the rest.
+
+It is still bounded: one session, a report. A subject too large for the pass is named in the
+report as a proposal, with its size, not started.
 
 ## Optimizations: the same sound, less time
 
@@ -133,12 +181,16 @@ Short enough to read in a few minutes, most important first:
 2. **Findings**, each graded and with its file and line, what happens, and how it was seen
    (read, or run: which case):
    - **A** could harm a unit or lose data;
-   - **B** a user would meet it (a wrong value, a glitch, a dropped voice with time free);
-   - **C** untidy, slow or fragile, not visible today.
+   - **B** a player would meet it: a wrong value, a glitch, a dropped voice with time free, a
+     protection that triggers needlessly, anything that makes the instrument worse to play, a
+     recurring complaint with no cause found;
+   - **C** untidy, slow or fragile, weaker than stock's equivalent, not visible today.
 3. **Time and memory**: this release's ledger row against the last.
-4. **Optimizations**: done (commits on `qa/vX.Y`, with the three items above) and proposed.
-5. **For the build session**: the cleanup list.
-6. **Not checked**: what the pass could not reach, and why. No number that was not measured.
+4. **What nobody asked**: the subsystem taken, the questions' answers, the users' reports and
+   their causes.
+5. **Optimizations**: done (commits on `qa/vX.Y`, with the three items above) and proposed.
+6. **For the build session**: the cleanup list.
+7. **Not checked**: what the pass could not reach, and why. No number that was not measured.
 
 ## The ledger: `docs/qa/LEDGER.md`
 
