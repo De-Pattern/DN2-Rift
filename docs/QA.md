@@ -38,8 +38,13 @@ The reviewer is a fresh session each time, so it has not watched the code being 
   rewrite of a voice loop) is **proposed** in the report with its expected saving and a rough
   size (hours of session time), and is started only when the owner says so, one at a time, each
   ending in its own check-in.
-- If the pass is running long, stop at the next finding, write what is done and what is not,
-  and send the message.
+- **The gate waits 45 minutes, the review does not stop there (owner, 2026-11-28: "you can keep
+  working after that but we aren't going to hold it up for that long").** The report is on
+  `qa/vX.Y` inside 45 minutes with the most important findings first. The reviewer then goes on
+  to finish the pass (Part 2 above all) and pushes the rest as further commits; what arrives
+  after the gate has started is taken into the next release.
+- The pass still ends: one session, then the message to the owner. If it is running very long,
+  write what is done and what is not, and send the message.
 
 ## Who does what
 
