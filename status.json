@@ -1,21 +1,21 @@
 {
- "updated": "2026-11-28T21:37:43+00:00",
+ "updated": "2026-11-28T21:39:49+00:00",
  "note": "Gating on the owner's laptop runner (v0.31, source 670c5b6).",
  "gates": [
   {
    "label": "v0.31 \u00b7 full gate (laptop)",
-   "done": 30,
+   "done": 31,
    "total": 75,
-   "frac": 0.4,
+   "frac": 0.413,
    "status": "running: sharc_waverider_m5",
    "state": "run",
    "last": [
-    "LIGATURE's PATCH screen: EDIT, BLOCK, a wiring edited, pages named (ColdFire): LIGATURE's PATCH screen:",
     "DIGIDRUM: MACHINE SEL, page, p-locks, LFO names, TRK + CLEAR (ColdFire): DIGIDRUM (on FASCIA's records)",
     "CONTOUR: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): CONTOUR (on FASCIA's records):",
-    "SPALL: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): SPALL (on FASCIA's records): MAC"
+    "SPALL: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): SPALL (on FASCIA's records): MAC",
+    "CONTACT: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): CONTACT (on FASCIA's records):"
    ],
-   "log_written": "16:35"
+   "log_written": "16:39"
   }
  ]
 }
