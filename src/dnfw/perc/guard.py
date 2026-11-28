@@ -63,7 +63,8 @@ GMODE = GUARD + 0xE4             # RIFT v0.31: the GUARD setting this frame (SAF
 GSTAMP = GUARD + 0xE8            # RIFT v0.31: the shared walk's machine now (_around_shared's STAMP)
 GSHIFT = GUARD + 0xEC            # RIFT v0.31: mode()'s shift (-2 LOOSE, else -32: nothing taken off)
 GMASK = GUARD + 0xF0             # RIFT v0.31: mode()'s mask (0 OFF, else all ones)
-END = GUARD + 0xF4
+GFLAGC = GUARD + 0xF4           # RIFT v0.32: a left-out slot's last cost (skipped(): the CPU mark's test)
+END = GUARD + 0xF8
 STAMP_SHIFT = 24                 # RIFT v0.31: a shared walk's cost word: the cycles (bits 0..23), its machine's stamp above
 COST_MASK = (1 << STAMP_SHIFT) - 1
 WHERE_NONE = 0xFFFF              # the voice's delay lines held nothing non-finite (its state, input or effects did)
@@ -71,6 +72,15 @@ WHERE_DELAY = 0x8000             # | the first non-finite delay-line word's inde
 LIMIT_DEFAULT = 400_000          # until a frame has been measured: 0.6 of 666,667 (1 GHz, 1,500 frames a second)
 FLOOR = 60_000                   # what a voice is expected to cost at least
 IDLE_FLOOR = 12_000              # RIFT v0.27: and a slot no note triggers this block (around()'s TRIG)
+# RIFT v0.32 (owner, 2026-11-28: "the cpu text is always showing constantly", even on LOOSE): a slot left out is
+# flagged for the page's CPU mark only when its last block cost this much: a voice with sound to make. An idle or
+# finished slot costs about 1,000 to 3,000 cycles; the lightest sounding voice (DIGIDRUM's kick) well over 8,000
+AUDIBLE_COST = 8_000
+# RIFT v0.32 (owner: a SILT line cut out for good by a FASCIA note; the runner's mixcut: at three times the
+# instructions a struck FASCIA left CONTOUR silent to the end of its note): a voice is stolen (silent until its
+# next note) only after this many blocks left out in one note (about 43 ms), not the second: a moment's overload
+# costs a block or a few, never the rest of the note. (A voice left out keeps its state, so it resumes where it was.)
+STEAL_AT = 64
 COST_CAP = 200_000               # RIFT: a slot's cost word read as this at most (one voice's
                                  # measured worst is far below; 1.5 x this is under LIMIT_DEFAULT)
 PERIOD_MIN, PERIOD_MAX = 300_000, 3_000_000
@@ -594,6 +604,7 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
         p.iop(9, 10, "+", 9)
         p.seti(5, 9)
     p.ldi(9, 0, 5)                             # I5: the slot's cost word, still
+    p.st(GFLAGC, 9)                            # RIFT v0.32: its last cost, before the easing (the CPU mark's test)
     if stamped:                                # RIFT v0.31: the cycles eased, the stamp kept
         p.iconst(11, COST_MASK)
         p.iop(10, 9, "AND", 11)
@@ -614,6 +625,12 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
     p.e("R10 = LSHIFT R10 BY R9;")
     if p.run:
         p.setR(10, 1 << (p.r[9] & 31))
+    # RIFT v0.32: only a slot that had sound to make (its last cost AUDIBLE_COST or more; the stamp masked off)
+    p.ld(11, GFLAGC)
+    p.iconst(12, COST_MASK)
+    p.iop(11, 11, "AND", 12)
+    p.iconst(12, AUDIBLE_COST)
+    p.if_(11, "LT", 12, lambda: p.iconst(10, 0), kind="i")
     p.ld(8, SKIPMASK)
     p.iop(8, 8, "OR", 10)
     p.st(SKIPMASK, 8)

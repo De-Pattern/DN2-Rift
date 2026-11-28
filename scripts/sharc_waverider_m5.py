@@ -703,7 +703,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,digidrum,dstress,gmode,contour,spall,contact,mverb,glass,sanitize,rcost,smear,mstress")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,digidrum,dstress,gmode,contour,spall,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -860,6 +860,8 @@ def main(argv=None):
                                 lambda: step_dstress(warm(), sound, machines)),
                                ("gmode", "the GUARD setting (SAFE, LOOSE, OFF) and the walk's cost stamps (RIFT v0.31)",
                                 lambda: step_gmode(warm(), sound, machines)),
+                               ("mixcut", "SILT, FASCIA and CONTOUR with FDBK up together: who is heard (RIFT v0.32 diagnosis)",
+                                lambda: step_mixcut(warm(), sound, machines)),
                                ("contour", "CONTOUR bit-exact to live.Voice, in FASCIA's walk (RIFT v0.20)",
                                 lambda: step_contour(warm(), sound, machines)),
                                ("spall", "SPALL bit-exact to live.Voice, in FASCIA's walk (RIFT v0.25)",
@@ -5048,6 +5050,115 @@ def step_dstress(init, sound, machines) -> dict:
         "the newest note heard in most blocks (newest first)": out["newest_heard"] >= 0.8,
         "every buffer finite": out["finite"],
     }
+    return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+def step_mixcut(init, sound, machines) -> dict:
+    """RIFT v0.32 (owner, 2026-11-28: a SILT line, one note at a time; a FASCIA sound played over it cuts the SILT
+    voice out; CONTOUR's FDBK past 2 with anything else sounding cuts out all audio): SILT on track 0 struck every
+    eighth block, FASCIA on track 1 struck at block 6 and held, CONTOUR on track 2 high (above B4, its four steps a
+    sample) with FDBK stepped 0, 2, 3, 5, 10, 40 every eight blocks; the clock moved as fstress's at K x the
+    instructions (K 1, 2, 3), the GUARD at each mode. Reported a block at a time: who is heard, the voices left
+    out, our end over the frame, every buffer finite. A diagnosis step: its checks are the owner's case, each
+    voice heard while the frame has room"""
+    import numpy as np                           # noqa: PLC0415
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    from dnfw.fascia import bench as FB          # noqa: PLC0415
+    from dnfw.silt import bench as SB            # noqa: PLC0415
+    from dnfw.organ import live as OL            # noqa: PLC0415
+    from dnfw.contour import bench as CB         # noqa: PLC0415
+    P = 666_667
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    panel = fsc_audition()["20_snare_wires"][0]
+    skn = SB.panel_knobs()
+    fdbk = (0, 2, 3, 5, 10, 40)
+    nb = 8 * len(fdbk)
+
+    def frame(b):
+        ck = CB.panel_knobs(FDBK=fdbk[min(b // 8, len(fdbk) - 1)])
+        f = base_frame(sound, machines, t0=SLP.TYPE, trigger=False, others={1: FSM.TYPE, 2: CTP.TYPE})
+        for w, ride in zip(SB.knobs_words(skn), OL.RIDES):
+            f.param(0, FSM.SLOTS[ride][1], w)
+        f.header(FR.MACHINE, 0, SLP.TYPE)
+        f.header(FR.NOTE, 0, FB.note_word(48.0 + (b // 8) % 5))
+        f.header(FSP.VEL_OFFSET, 0, 100 << 8)
+        f.header(FR.MACHINE, 1, FSM.TYPE)
+        for c, word in FB.panel_words(panel).items():
+            f.param(1, FSM.SLOTS[c][1], word)
+        f.header(FR.NOTE, 1, FB.note_word(55.0))
+        f.header(FSP.VEL_OFFSET, 1, FB.vel_word(0.9))
+        f.header(FR.MACHINE, 2, CTP.TYPE)
+        for w, ride in zip(CB.knobs_words(ck), CB.RIDES):
+            f.param(2, FSM.SLOTS[ride][1], w)
+        f.header(FR.NOTE, 2, FB.note_word(74.0))
+        f.header(FSP.VEL_OFFSET, 2, 127 << 8)
+        trig = [t for t, on in ((0, b % 8 == 1), (1, b == 6), (2, b == 3)) if on]
+        offs = [0] if b % 8 == 0 and b else []
+        for t in trig:
+            if t == 1:
+                f.trigger(t)                     # (FASCIA's own, as fsc_frame)
+            else:
+                f.trigger(t, masks=(34,))
+        for t in offs:
+            f.trigger(t, masks=(36,))
+        return f.to_bytes()
+
+    out = {}
+    heard = {}
+    for K, mode in ((1, 0), (3, 0), (3, 1)):
+        if True:
+            b_now = {"b": 0}
+
+            def clock(r, K=K):
+                base = (b_now["b"] + 1) * P
+                r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+            def at_perc(r, K=K, mode=mode):
+                base = (b_now["b"] + 1) * P
+                m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+                m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+                m2.poke(r.state, sets, SMg.SETS_MAGIC)
+                m2.poke(r.state, sets + 4, mode)
+            hooks = {dsp.PERC_SW: at_perc}
+            hooks.update({s_: clock for s_ in sites})
+
+            def fb(b):
+                b_now["b"] = b
+                return frame(b)
+            rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+            st = rr.get("state")
+            skips = m2.word(st.state, G.SKIPS) if rr["ok"] else None
+            rr.pop("state", None)
+            row = []
+            for b in range(nb):
+                blk = rr["buffers"][b] if b < len(rr["buffers"]) else None
+                fv = rr["fsc"][b] if b < len(rr.get("fsc", [])) else {}
+                if blk is None:
+                    row.append("?")
+                    continue
+                h = "".join("x" if t in fv and V.peak(fv[t]["out"]) > 1e-4 else "." for t in range(3))
+                fin = all(math.isfinite(x) for t in range(16) for x in blk[t])
+                row.append(h if fin else "NaN")
+            key = f"K{K} {'SAFE' if mode == 0 else 'LOOSE'}"
+            out[key] = {"ok": rr["ok"], "skips": skips, "blocks": " ".join(row),
+                        "instructions_per_block": rr.get("instructions", 0) // nb}
+            heard[key] = row
+            print(f"    mixcut {key}: ok={rr['ok']} skips={skips}  (SILT FASCIA CONTOUR; FDBK {fdbk} every 8)", flush=True)
+            print("      " + " ".join(row), flush=True)
+    def back(key, t, after=8):
+        """track T heard again in the last 16 blocks (not silenced to the end of its note)"""
+        r = heard.get(key, [])
+        return any(len(x) == 3 and x[t] == "x" for x in r[max(after, len(r) - 16):])
+    checks = {"every block returns": all(o["ok"] for o in out.values()),
+              "every buffer finite": all("NaN" not in o["blocks"] for o in out.values()),
+              "K1: each machine heard throughout once struck (no voice left out)": out["K1 SAFE"]["skips"] == 0,
+              # RIFT v0.32: a voice left out is not stolen at the second block: at three times the instructions,
+              # with FASCIA struck over them, SILT and CONTOUR come back within the run (until v0.31, CONTOUR was
+              # silent from FASCIA's strike to the end)
+              "K3: SILT, FASCIA and CONTOUR each heard again in the last 16 blocks (none silenced for the note)":
+                  all(back("K3 SAFE", t) for t in range(3))}
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 

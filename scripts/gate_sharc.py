@@ -50,6 +50,7 @@ GROUPS = (("wipe",), ("stock",), ("garbage",), ("stress",), ("chords",), ("smp",
           ("lstress",),           # RIFT: sixteen LIGATURE voices under the guard
           ("digidrum",),          # RIFT: DIGIDRUM (type 22) bit-exact, two at once, a machine switch, a negative control
           ("dstress",),           # RIFT: sixteen DIGIDRUM voices under the guard
+          ("mixcut",),            # RIFT v0.32: SILT, FASCIA, CONTOUR with FDBK: no voice stolen at its second left-out block
           ("gmode",),             # RIFT v0.31: the GUARD setting (SAFE, LOOSE, OFF) and the walk's cost stamps
           ("contour",),           # RIFT v0.20: CONTOUR (type 25) bit-exact, every surface, two at once, a switch, a negative control
           ("spall",),             # RIFT v0.25: SPALL (type 26) bit-exact, every type and algorithm, two at once, a switch, a negative control
