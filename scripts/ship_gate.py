@@ -384,6 +384,13 @@ def own_inputs(own=None) -> dict[str, str]:
     return out
 
 
+def _mnm_offered() -> bool:
+    """RIFT v0.31: does this build's MACHINE SEL offer any Monomachine machine (dnfw.waverider.coldfire.LIST_NEW)?"""
+    from dnfw.mnm import machines as _MM        # noqa: PLC0415
+    from dnfw.waverider import coldfire as _CF  # noqa: PLC0415
+    return any(t in _CF.LIST_NEW for t in _MM.TYPES)
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0],
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -1769,7 +1776,9 @@ def main() -> int:
         # 6h. v0.28: the Monomachine machines' pages drawn as the Monomachine's (each machine its
         # own screen, none the stock grid), and their choices' detents (WPRS, two choices: four
         # detents a choice, through smp_quant as the stock setter calls it)
-        if "smp_quant" in lay:
+        # RIFT v0.31: only while MACHINE SEL offers a Monomachine machine (RIFT's offers none: v0.31 took
+        # their pages, detents and start values out with them; the machines step holds MACHINE SEL's list)
+        if "smp_quant" in lay and _mnm_offered():
             from dnfw.mnm import machines as MMx    # noqa: PLC0415
             from dnfw.perc import machines as PMx   # noqa: PLC0415
             kit = 0x4210C08C
@@ -2196,7 +2205,7 @@ def main() -> int:
         # DEFAULTS: SID on PULS, PW at the middle), not the shared records' defaults. A real
         # MACHINE SEL first (6k's: ONESHOT to the next sample machine; its commit's arguments
         # kept), then the commit called again for track 1 to SID: its eight records' words
-        if "smp_machine_commit" in lay:
+        if "smp_machine_commit" in lay and _mnm_offered():   # RIFT v0.31: as 6h
             from dnfw.mnm import machines as MMo     # noqa: PLC0415
             from dnfw.perc import machines as PMo    # noqa: PLC0415
             from dnfw.perc import live as PLo        # noqa: PLC0415
