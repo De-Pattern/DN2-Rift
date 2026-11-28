@@ -1988,10 +1988,14 @@ def main() -> int:
                      [f"poke:{lay['smp_knob_at']:#x}:80000000"]   # (half the clock away: stale)
                 r = lfo_rec if slot == lfo_slot else frid[slot] if ty == FSf.TYPE else rid[slot]   # (the setter passes the record: v0.33 reads it)
                 return s + [f"call:{lay['smp_quant']:#x}:sound0:{slot}:{value:#x}:{r}"]
+            # RIFT v0.31: PERC (5) and the Monomachine's machines are not RIFT's (MACHINE SEL offers neither,
+            # and their FUNC paths are behind WR_RIFT in fmt.c): a FUNC turn on them is stock's, the
+            # setter's value as it is, which these cases now hold (before: the DN2 mk2 mod's own steps)
+            perc_mnm = [("RIFT: PERC is not RIFT's: another control, stock's", (5, other, 0x2000, 1, 1, True, 0x7F00), 0x7F00),
+                        ("RIFT: DPRO WAVE is not RIFT's: WPRS right, stock's", (dwave, wprs, w_off << 8, 1, 1, True, 0x0000), 0x0000),
+                        ("RIFT: DPRO WAVE is not RIFT's: WPRS left, stock's", (dwave, wprs, w_on << 8, 1, -1, True, 0x7F00), 0x7F00)]
             cases = [("PERC's first control: stock's octave jump kept", (5, ptch, 0x4000, 1, 1, True, 0x4C00), 0x4C00),
-                     ("PERC, another control: it stays put", (5, other, 0x2000, 1, 1, True, 0x7F00), 0x2000),
-                     ("DPRO WAVE's WPRS, right: the next choice in one click", (dwave, wprs, w_off << 8, 1, 1, True, 0x0000), w_on << 8),
-                     ("DPRO WAVE's WPRS, left: back in one click", (dwave, wprs, w_on << 8, 1, -1, True, 0x7F00), w_off << 8),
+                     *perc_mnm,
                      ("ONESHOT's PLAY, right: the next mode in one click", (8, play, p_from << 8, 1, 1, True, 0x0000), p_to << 8),
                      ("no FUNC: as it is", (5, other, 0x2000, 0, 1, True, 0x2100), 0x2100),
                      ("a stale knob: as it is", (5, other, 0x2000, 1, 1, False, 0x2100), 0x2100),
