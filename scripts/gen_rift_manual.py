@@ -770,9 +770,9 @@ def build() -> str:
     perf.append("<b>RIFT SETTINGS: the GUARD</b> (v0.30): open the sample browser ([FUNC] + [YES] on SAMP), select <b>+DRIVE</b>, press [RIGHT], select <b>SETTINGS</b> and press [YES]. "
                 "[LEFT] / [RIGHT] (or [YES], or a knob) set the GUARD; [NO] goes back. Kept on the +Drive through power-off. "
                 "The GUARD leaves a voice out of an audio block when the DSP has no time left for it, so a heavy patch never makes the whole unit fall behind (silence until a restart, or a crash). "
-                "<b>SAFE</b> (the default) leaves a voice out when its expected cost would not fit. <b>LOOSE</b> waits until the block is nearly full: more voices on a heavy patch, a crackle sometimes. "
+                "<b>LOOSE</b> (the default from v0.31) waits until the block is nearly full: more voices on a heavy patch, a crackle sometimes. <b>SAFE</b> (the only behaviour before v0.30, and the default in v0.30) leaves a voice out when its expected cost would not fit. "
                 "<b>OFF</b> only stops a voice once the block's time is used up: the most voices, and a full patch crackles. Even OFF keeps the stock's own share of the frame, so the unit never falls behind. "
-                "If the CPU marker shows or notes drop on a patch you love, try LOOSE first.")
+                "If notes still drop on a patch you love, try OFF.")
     s.append("<h2 id=\"perf\">Performance</h2>" + ul(*perf))
 
     s.append("<h2 id=\"versions\">Versions</h2><p class=\"dim\">Each build contains everything before it; flash only the newest.</p>")
@@ -786,7 +786,8 @@ def build() -> str:
 
 VERSIONS = [
     ("0.31", "CONTACT", ["<b>CONTACT</b>, RIFT's FX machine (MACHINE SEL's FX section), its first stage: SRC (IN, IN L, IN R, T1..T16), GAIN (OFF, -36.8 .. +12 dB) and LEV; the source plays through the CONTACT track's own filter, amp, sends and LFOs while it has a note. One effect a track.",
-                         "More room in the firmware: RIFT no longer carries the DN2 mk2 mod's PERC and Monomachine tables (about 11 KB)."]),
+                         "More room in the firmware: RIFT no longer carries the DN2 mk2 mod's PERC and Monomachine tables (about 11 KB).",
+                         "The GUARD starts on <b>LOOSE</b>: SAFE left out far too many notes on ordinary patches. A GUARD you choose in RIFT SETTINGS from this version on is kept; v0.30's saved setting is not (it was written as SAFE whenever DIRECT JUMP changed), so set it again if you want SAFE or OFF."]),
     ("0.30", "LEAN", ["<b>RIFT SETTINGS</b>, a menu of RIFT's own: on the sample browser's +DRIVE, [RIGHT] then SETTINGS. Its first setting is the <b>GUARD</b>: SAFE (as before), LOOSE or OFF, kept on the +Drive. LOOSE and OFF let heavy patches play more voices before the guard leaves one out; see Performance.",
                        "DIGIDRUM (and every RIFT machine on a track that held another one before) no longer drops its first notes after it is loaded: the guard expected what the track's previous machine last cost. Now a cost counts only for the machine that measured it.",
                       "The firmware's own machinery does less while you play: the code RIFT adds to every audio frame runs only for the features in use (no FLEX track, no MUTE SRC work; no sample track, no sample modulation pass), and the UI's checks are cheaper. A burst of keys (live recording with many keys at once) is now handled before RIFT's own checks and redraws, as on stock .",

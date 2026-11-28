@@ -10,15 +10,16 @@ The owner (2026-11-28): "i want an option to lessen or remove it for users", "le
 settings". The +Drive is played by Python (emu_erase.py's harness). Checked:
 
 - **ui**: the browser opened as a person opens it, +DRIVE, RIGHT: the menu, ERASE MOD DATA selected;
-  DOWN: SETTINGS; YES: RIFT SETTINGS, the GUARD SAFE. RIGHT: LOOSE, RIGHT: OFF, RIGHT: OFF still,
-  LEFT: LOOSE, YES: OFF, YES: SAFE (round), YES: LOOSE. Each change asks the DSP's words again
+  DOWN: SETTINGS; YES: RIFT SETTINGS, the GUARD LOOSE (v0.31: the default). RIGHT: OFF, RIGHT: OFF
+  still, LEFT: LOOSE, LEFT: SAFE, LEFT: SAFE still, YES: LOOSE, YES: OFF, YES: SAFE (round), YES: LOOSE. Each change asks the DSP's words again
   (smp_sets_asked) and writes the settings sector (SET_SECTOR: 'DN2S', version 1, flags bit 0
   DIRECT JUMP kept as it was, bits 1..2 the GUARD, the check word), and nothing else is written;
   a key that changes nothing writes nothing. NO: back to the menu, SETTINGS still selected; UP,
   YES: ERASE's first question as before (v0.39's keys), NO: nothing erased; LEFT: the menu shut.
-- **boot**: a power-on on each sector: none (SAFE), LOOSE with DIRECT JUMP on (both kept), an
-  older build's (bit 0 only: SAFE, DIRECT JUMP on), bits 1..2 = 3 (not a mode: SAFE), a bad
-  check word (ignored: SAFE, DIRECT JUMP off). Each boot asks the DSP's words once the sector is
+- **boot** (v0.31: LOOSE unless a GUARD was chosen, bit 3): a power-on on each sector: none
+  (LOOSE), each mode chosen (kept), an older build's (bit 0 only: LOOSE, DIRECT JUMP on), v0.30's
+  SAFE without bit 3 (LOOSE), bits 1..2 = 3 chosen (not a mode: LOOSE), a bad check word
+  (ignored: LOOSE, DIRECT JUMP off). Each boot asks the DSP's words once the sector is
   read (smp_sets_asked, smp_sets_due), and writes nothing.
 """
 
@@ -78,7 +79,7 @@ def run_ui(a, lay, SMx):
     panel.settle(8_000_000)
     check("the browser opens on its two stores", i32("smp_fb_open") == 1 and i32("smp_fb_store") == -1,
           f"open {i32('smp_fb_open')}, store {i32('smp_fb_store')}")
-    check("the settings sector read: DIRECT JUMP on, the GUARD SAFE", u8("jmp_on") == 1 and u8("jmp_guard") == 0,
+    check("the settings sector read: DIRECT JUMP on, the GUARD LOOSE (none chosen)", u8("jmp_on") == 1 and u8("jmp_guard") == 1,
           f"jump {u8('jmp_on')}, guard {u8('jmp_guard')}")
     if i32("smp_fb_cur") != 0:
         panel.tap(UP, after=4_000_000)
@@ -92,12 +93,12 @@ def run_ui(a, lay, SMx):
     check("DOWN: SETTINGS selected", i32("smp_fb_menu") == 3 and i32("smp_fb_mcur") == 1,
           f"menu {i32('smp_fb_menu')}, row {i32('smp_fb_mcur')}")
     panel.tap(YES, after=6_000_000)
-    screens["safe"] = panel.screen("settings_safe")
-    check("YES: RIFT SETTINGS, the GUARD SAFE", i32("smp_fb_menu") == 7 and u8("jmp_guard") == 0,
+    screens["loose"] = panel.screen("settings_loose")
+    check("YES: RIFT SETTINGS, the GUARD LOOSE", i32("smp_fb_menu") == 7 and u8("jmp_guard") == 1,
           f"menu {i32('smp_fb_menu')}, guard {u8('jmp_guard')}")
 
-    steps = [(RIGHT, "RIGHT", 1), (RIGHT, "RIGHT", 2), (RIGHT, "RIGHT", 2), (LEFT, "LEFT", 1),
-             (YES, "YES", 2), (YES, "YES", 0), (YES, "YES", 1)]
+    steps = [(RIGHT, "RIGHT", 2), (RIGHT, "RIGHT", 2), (LEFT, "LEFT", 1), (LEFT, "LEFT", 0), (LEFT, "LEFT", 0),
+             (YES, "YES", 1), (YES, "YES", 2), (YES, "YES", 0), (YES, "YES", 1)]
     names = ("SAFE", "LOOSE", "OFF")
     for key, kname, want in steps:
         asked, sets, mark, was = i32("smp_sets_asked"), i32("smp_guard_sets"), len(disk.log), u8("jmp_guard")
@@ -109,7 +110,7 @@ def run_ui(a, lay, SMx):
         f = flags_of(disk)
         if changed:
             ok = (g == want and i32("smp_sets_asked") == asked + 1 and i32("smp_guard_sets") == sets + 1
-                  and writes == [("W", SET, 1)] and f == (1 | want << 1) and i32("smp_fb_menu") == 7)
+                  and writes == [("W", SET, 1)] and f == (1 | want << 1 | 8) and i32("smp_fb_menu") == 7)
         else:
             ok = g == want and i32("smp_sets_asked") == asked and not writes and i32("smp_fb_menu") == 7
         check(f"{kname}: the GUARD {names[want]}" + (", the DSP's words asked again, the sector written (DIRECT JUMP kept)"
@@ -130,7 +131,7 @@ def run_ui(a, lay, SMx):
     writes = [x for x in disk.log[mark:] if x[0] != "R"]
     check("NO: nothing erased; RIGHT, LEFT: the menu shut", i32("smp_fb_menu") == 0 and not writes
           and i32("smp_er_state") == 0 and i32("smp_er_lock") == 0, f"menu {i32('smp_fb_menu')}, writes {writes}")
-    check("the GUARD LOOSE and DIRECT JUMP on, on the +Drive", flags_of(disk) == 3, f"flags {flags_of(disk)}")
+    check("the GUARD LOOSE (chosen) and DIRECT JUMP on, on the +Drive", flags_of(disk) == 11, f"flags {flags_of(disk)}")
     check("no fault, no harness error", len(E.faults(machine)) == f0 and not st.get("errors"),
           f"faults {len(E.faults(machine)) - f0}, errors {st.get('errors')}")
     return disk
@@ -151,12 +152,15 @@ def boot_once(a, lay, disk):
 
 
 def run_boot(a, lay, after_ui):
-    cases = [("no settings sector", None, 0, 0),
-             ("LOOSE with DIRECT JUMP on", sector(1 | 1 << 1), 1, 1),
-             ("OFF", sector(2 << 1), 2, 0),
-             ("an older build's sector (bit 0 only)", sector(1), 0, 1),
-             ("GUARD bits 3 (not a mode)", sector(3 << 1), 0, 0),
-             ("a bad check word", sector(1 | 2 << 1, good=False), 0, 0),
+    cases = [("no settings sector", None, 1, 0),
+             ("LOOSE chosen, DIRECT JUMP on", sector(1 | 1 << 1 | 8), 1, 1),
+             ("OFF chosen", sector(2 << 1 | 8), 2, 0),
+             ("SAFE chosen", sector(8), 0, 0),
+             ("an older build's sector (bit 0 only)", sector(1), 1, 1),
+             ("v0.30's SAFE, none chosen (no bit 3)", sector(0), 1, 0),
+             ("v0.30's OFF, no bit 3", sector(2 << 1), 1, 0),
+             ("GUARD bits 3 chosen (not a mode)", sector(3 << 1 | 8), 1, 0),
+             ("a bad check word", sector(1 | 2 << 1 | 8, good=False), 1, 0),
              ("the ui run's +Drive", "ui", 1, 1)]
     rows = {}
     for name, sec, guard, jump in cases:

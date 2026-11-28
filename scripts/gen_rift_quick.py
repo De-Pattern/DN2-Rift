@@ -330,7 +330,7 @@ PAGES = [
                                         ("PTN+NO", "Direct Jump OFF"), ("PTN+KEYBOARD", "Sustain held keyboard notes"),
                                         ("TRIG PAGE 2", "SLD enables slides; SLEN duration"), ("SLEN NXT", "Slide until next track trig"),
                                         ("FUNC+TURN", "FASCIA: TUNE in octaves; GEOM / SHIFT snap to 0"),
-                                        ("+DRIVE RIGHT", "SETTINGS: GUARD SAFE / LOOSE / OFF"),
+                                        ("+DRIVE RIGHT", "SETTINGS: GUARD LOOSE (default) / SAFE / OFF"),
                                         ("CONTACT (FX)", "SRC IN / IN L / IN R / T1-16, GAIN, LEV; plays while a note holds")]),
                  ("kv", "TUNING + MONITOR", [("KB SETUP H", "Turn to select a tuning"), ("PUSH H", "Open tuning page"),
                                              ("USER 1-8", "Editable custom microtunings"), ("REC MON", "Knob C monitors input when armed"),
