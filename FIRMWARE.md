@@ -28,7 +28,8 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
-| **v0.29** | 2026-11-28 | SMEAR plays one voice a track; SMEAR SIZE/STRT 0.00-120.00 (the 121-127 noise); DIGIDRUM dropped far less (the guard expects each type's real cost); the plate's short lines in faster memory | `builds/v0.29-MONO/` | yes |
+| **v0.30** | 2026-11-28 | RIFT SETTINGS: the GUARD (SAFE/LOOSE/OFF); DIGIDRUM's first notes; SLICE and GRID one voice a track; leaner ISR hooks and UI polls; keys first; FLEX takes on their step; FLEX buffer waveforms; SMEAR SPD even; TEMPO + YES stock | `builds/v0.30-LEAN/` | yes |
+| v0.29 | 2026-11-28 | SMEAR plays one voice a track; SMEAR SIZE/STRT 0.00-120.00 (the 121-127 noise); DIGIDRUM dropped far less (the guard expects each type's real cost); the plate's short lines in faster memory | `builds/v0.29-MONO/` | yes |
 | v0.28 | 2026-11-26 | Stability: RUBBER pulled; the sample machines and SMEAR hold up under load (SMEAR's 30-50 s cut-outs fixed); CONTOUR with FDBK raised mid-note; the plate a third cheaper, its tail shorter; DIGIDRUM's names by type | `builds/v0.28-STABLE/` | yes |
 | v0.27 | 2026-11-26 | The time guard: no false CPU marker, several CONTOUR voices with FDBK; from DN2 mk2: live-record lag, FLEX level, the MIDI arp, arp in scale, in-key transpose | `builds/v0.27-FLOW/` | yes |
 | v0.26 | 2026-11-25 | SMEAR's VOC back, on a keyframe time stretch after heavylight's (credited); CONTOUR's FDBK as it first was; RUBBER's silent track fixed | `builds/v0.26-VOC/` | yes |
@@ -56,6 +57,44 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.30 · LEAN
+
+- **File:** `RIFT_v0.30_LEAN_OS1.11.syx` (`builds/v0.30-LEAN/`)
+- **sha256:** `0aab3b435fc5eb6057eb0abce6f9f633efc368163cc4aca3966864a3948bad86`
+- **Gated:** 2026-11-28 12:17, `CLEARED TO FLASH`
+- **Source:** `01e7a03` (this repository; frozen as `rc/v0.30`)
+
+**Changes**
+
+- **RIFT SETTINGS: the GUARD** (owner, 2026-11-28: "i want an option to lessen or remove it for users"). +DRIVE, [RIGHT], SETTINGS: SAFE / LOOSE / OFF, kept in the settings sector beside DIRECT JUMP (flags bits 1..2). link.c's K_SETS sends `SETS_MAGIC` and the mode to the WIRE area's end (`SETS_AREA`) at power-on, a project's load and each change; `guard.mode_read` takes them once a frame (no magic, or a mode not 1 or 2: SAFE) and `mode()` scales each voice's expected cost (LOOSE x 3/4, OFF 0; the limit itself kept). Gate steps settings (24 checks) and gmode (SAFE bit for bit with no words, a wrong magic or a 3; LOOSE and OFF leave out fewer voices struck together; OFF ends inside the frame).
+- **DIGIDRUM's first notes** (a tester: drops right after loading it). The walk's seven machines share each slot's cost word, so a slot switched from a heavy FASCIA patch was expected to cost FASCIA's last cost. Each cost word now carries its machine's stamp above bit 24; another machine's (or garbage) reads as none. gmode: a cost DIGIDRUM measured leaves out more voices than FASCIA's or garbage, which act alike.
+- TRK_ROUTE's emitter in `smear/route.py`, numpy-free (the ColdFire emulator's venv: the first laptop gate of v0.30 stopped at the slides step).
+- **Leaner ISR hooks** (a tester: the interrupt's work "even when not enabled"). MUTE SRC finds the FLEX tracks in one pass and returns with none; `smp_mod_apply`'s three passes visit only the frame's sample and FLEX voices. emu_cf_profile, 60 periods stopped: our code 2,850 -> 1,747 instructions a period; the ISR 20,550 -> 19,513 units (stock 18,793).
+- **Cheaper UI polls.** `smp_skipped_any` reads the newest skip's stamp (589 -> 11 instructions a period); `smp_status` reuses its period's verdict.
+- **Keys first.** A UI pass that received a key or knob item skips RIFT's polls and redraw requests (at most 8 passes running), so a burst of keys drains first, as on stock. Gate step keystream.
+- **FLEX takes on their step**, from DN2 mk2 v0.76: a recorder trig starts its take a tick less 2 ms after the step changes, at once on PLAY's first step. Gate step flexlag.
+- **FLEX buffer waveform** on a sample machine's page 2 (SAMP B1..B8), filled while the take records.
+- **SMEAR mono as a rule on state** (QA B1): a chord's notes on one block keep one voice.
+- **SLICE and GRID, one voice a track**, as the DT2's (the owner: SLICE lagging "a step behind", a slice not making its sound). Measured (emu_coupled_slicelag): each slice-locked trig reached the DSP on its own block, but on a fresh voice, with the previous slice ringing under it. A SLICE or GRID note now stamps its track (`OWNER`, `RELATCH` word 3); every other SLICE/GRID voice of that track with an older stamp from an earlier block fades out over its next block (the retrigger's fade) and ends. Notes on one block (a chord) all sound. Runner case `_slice_one_voice` (one track, and two tracks as the control); `SMP_L2_SPAN` 0x7000.
+- **SMEAR SPD -4.00..+4.00 even**, every half reached (`smear/live.py _speed`, `fmt.c f_spd`).
+- **TEMPO + YES** on a SLICE or GRID track is stock's (gate step tempoyes).
+- DIGIDRUM's heavy records 41..100 (QA C4).
+
+**Tests**
+
+1. RIFT SETTINGS: +DRIVE, RIGHT, SETTINGS: GUARD LOOSE on a heavy FASCIA patch: fewer drop-outs; OFF: the most voices, crackle when full. A power cycle keeps it.
+2. DIGIDRUM loaded on a track that played FASCIA: its first notes sound.
+3. Live recording (REC + PLAY) with many trig keys at once: time kept, every key lands.
+4. FLEX: a recorder trig's take plays on the step.
+5. SAMP B1 after a take: page 2 shows the waveform.
+6. SMEAR: a chord trig plays one voice; SPD reaches exactly 2.00 and -4.00.
+7. SLICE with a different slice locked on every step, long AMP decay: only that step's slice plays; a keyboard chord of slices still sounds whole.
+
+**Known issues**
+
+- One report (v0.27) of FASCIA silent until its patch was cleared, the CPU marker showing with one note. Not reproduced in the model.
+- CONTOUR above B4 with FDBK costs about 82,000 cycles a voice.
 
 ## v0.29 · MONO
 
