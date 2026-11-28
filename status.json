@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-28T21:12:21+00:00",
+ "updated": "2026-11-28T21:14:38+00:00",
  "note": "Gating on the owner's laptop runner (v0.31, source 670c5b6).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "FASCIA: MACHINE SEL, pages, p-locks, LFO names (ColdFire): FASCIA: MACHINE SEL's commit gives it its mo",
     "ORGAN: MACHINE SEL, pages, p-locks, LFO names (ColdFire): ORGAN (on FASCIA's records): MACHINE SEL's co"
    ],
-   "log_written": "16:12"
+   "log_written": "16:14"
   }
  ]
 }
