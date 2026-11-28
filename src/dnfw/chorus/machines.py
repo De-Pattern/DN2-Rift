@@ -41,7 +41,7 @@ OPT_DEFAULTS = {"SRC": 0, "TRIG": 1}
 # the Monomachine's start values (kittito's dnfw.mfx.pages START: DEL 64 DEP 64 SPD 64 MIX 127 FB 0 LP 127)
 KNOB_DEFAULTS = {"GAIN": 96, "DEL": 64, "DEP": 64, "SPD": 64, "MIX": 127, "FB": 0, "LEV": 100, "LP": 127,
                  **{f"U{j}": 0 for j in range(3, 9)}}
-NO_LFO = tuple(c for c in CONTROLS if RIDES[c] in FM.NO_LFO)
+NO_LFO = tuple(c for c in CONTROLS if RIDES[c] in FM.NO_LFO) + tuple(c for c in CONTROLS if c not in LIVE)   # (the unused U3..U8: named -, left out of the LFO list)
 BIPOLAR = ()
 PAGE_TITLES = tuple(PAGES)
 PAGE_SUBTITLES = tuple(f"{LONG} {t.split(' ', 1)[1].capitalize()}" for t in PAGES)
