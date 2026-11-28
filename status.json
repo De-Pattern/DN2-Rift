@@ -1,21 +1,16 @@
 {
- "updated": "2026-11-28T20:35:28+00:00",
- "note": "Gating on the owner's laptop runner (v0.31, source cae695d).",
+ "updated": "2026-11-28T20:42:49+00:00",
+ "note": "Gating on the owner's laptop runner (v0.31, source 670c5b6).",
  "gates": [
   {
    "label": "v0.31 \u00b7 full gate (laptop)",
-   "done": 21,
+   "done": 0,
    "total": 75,
-   "frac": 0.28,
-   "status": "FAILED: Monomachine pages and detents (ColdFire): {'each machine its own page, none the sto",
-   "state": "bad",
-   "last": [
-    "FUNC + turn (ColdFire): FUNC + turn: PERC's first control keeps stock's octave jumps; other controls of",
-    "FLEX buffers in every sample machine's SAMP (ColdFire): SAMP past 127 to the FLEX buffers B1..B8 by the",
-    "start-up animation, every frame: all 80 frames, each his, in order, to the intro's end; the panel showe",
-    "recorder screen (ColdFire): FUNC+VOICE opens it, knob A moves SRC four detents a choice (3: none, 12: t"
-   ],
-   "log_written": "15:35"
+   "frac": 0.0,
+   "status": "running: setting up",
+   "state": "run",
+   "last": [],
+   "log_written": "15:42"
   }
  ]
 }
