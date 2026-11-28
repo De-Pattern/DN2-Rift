@@ -1110,6 +1110,10 @@ int smp_set_samp(int track, int value)
 /* v0.30: MACHINE SEL's commit (its call at 0x4005bba0): from one sample machine to another
  * the sample stays (the owner: switching between DT2 machines lost it; the commit resets the
  * sound to the new machine's defaults, SAMP to OFF). Anything else is stock's. */
+#define VOICE_ALLOC 0x43B8u                     /* the voice allocator in the UI root (VOICE SETUP) */
+#define VOICES_SET ((void (*)(u32, u32, u32))0x40029094u)   /* stock: (allocator, track, voices), 0 = DYN */
+u32 smp_voices_set __attribute__((section(".data"))) = 0;  /* v0.32: commits that set VOICES 1 (the gate reads it) */
+
 u32 smp_machine_commit(u32 model, u32 track, u32 type, u32 a, u32 b)
 {
     int keep = 0;
@@ -1176,6 +1180,20 @@ u32 smp_machine_commit(u32 model, u32 track, u32 type, u32 a, u32 b)
     const wr_mach_t *M = track < 16 ? wr_mach_type((int)type) : 0;
     if (M && KIT && SOUND_TYPE(track) == M->type && was != M->type)
         fsc_write_defaults(M, track);
+    /* RIFT v0.32 (owner, 2026-11-28: "default some machines to 1 voice then let users increase
+     * them"): FASCIA, LIGATURE and DIGIDRUM picked in MACHINE SEL start at VOICE SETUP's VOICES 1,
+     * through stock's own setter (0x40029094: the voice allocator at UI root + 0x43B8, the track,
+     * the count, 0 DYN; it clamps to the voices free and tells the allocator), as the menu's knob
+     * does. Only when the machine is picked: a loaded kit keeps its VOICES, and the menu raises them.
+     * (The DN2 mk2 line's v0.637/v0.640, kittito's, read for the setter and the allocator.) */
+    if (track < 16 && KIT && (u32)type < 32u && (WR_ONE_VOICE >> type & 1u)
+        && SOUND_TYPE(track) == (int)type && was != (int)type) {
+        u32 root = UI_OWNER();
+        if (root) {
+            VOICES_SET(root + VOICE_ALLOC, track, 1u);
+            smp_voices_set++;
+        }
+    }
     return r;
 }
 

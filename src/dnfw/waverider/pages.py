@@ -363,13 +363,17 @@ def dgd_named() -> dict[int, tuple[str, str]]:
 # the track's type or kind): FASCIA's and ORGAN's tables behind one set of pointers
 # RIFT v0.9 (owner, 2026-11-18: "use the new guis that you made"): each control's LINE glyph (smp_page.c line_glyph)
 LINE_GLYPHS = ("ARC", "TUNE", "LEV", "DECAY", "ATTACK", "PULSE", "DOTS", "FM", "FOLD", "POS", "RAYS", "SPREAD",
-               "NOISE", "RATE", "STRC", "SINE", "PIPE", "BOW", "GAP", "CLMP", "MEM", "SIZE", "PEAK")   # v0.25: SPALL's
+               "NOISE", "RATE", "STRC", "SINE", "PIPE", "BOW", "GAP", "CLMP", "MEM", "SIZE", "PEAK",   # v0.25: SPALL's
+               "DAMP")          # v0.32: DECAY's curve turned the other way (owner: "the damping icon goes backwards")
 _LINE_OF = {
     "TUNE": ("TUNE", "MTUN", "SHIFT", "GLISS", "BEND", "FINE"),
     # CONTOUR (v0.20): RATIO RATE; SIZX SIZY SPREAD; CNTX CNTY POS; ROT RAYS; DRFT NOISE; WARP SINE; GRIT DOTS
     "LEV": ("LEV", "LEVL", "MIX", "MIXT", "HIT", "PVEL", "VSNS"),
     # THOLET: TONE FELT EP STRK GRAN GDEN GSIZ GFM GSPR REL (BRTH is NOISE's)
-    "DECAY": ("DEC", "DAMP", "PDEC", "SPEECH", "DRIFT", "REL"),
+    "DECAY": ("DEC", "PDEC", "SPEECH", "DRIFT", "REL"),
+    # v0.32 (owner, 2026-11-28: "the damping icon in fascia goes backwards"): DAMP up is a shorter
+    # ring (fascia.model: t60 from 127 - DAMP), so its curve falls faster as the knob goes up
+    "DAMP": ("DAMP",),
     "ATTACK": ("ATK", "CHIFF", "BLOM", "PERC"),
     "PULSE": ("HARD", "CLIK", "KCLK", "SNAP", "PNCH", "AMD", "STRK", "FELT"),
     "DOTS": ("DUST", "GRAIN", "DENS", "PART", "SCRAP", "WATR", "GRAN", "GDEN", "GRIT"),
@@ -583,6 +587,7 @@ def smp_c_header() -> str:
             f"#define SMP_BOUNCE_KIND {_smp.BOUNCE_TYPE - 4}\n#define SMP_BUF_ID {_smp.BUF_REC}\n"
             f"#define SMP_IDX(kind) ((kind) >= SMP_KIND0 && (kind) < SMP_KIND0 + SMP_N0 ? (kind) - SMP_KIND0 : (kind) == SMP_BOUNCE_KIND ? SMP_N0 : -1)\n"
             f"#define WR_TYPES_LAST {TYPES_LAST}\n"
+            f"#define WR_ONE_VOICE {_one_voice_mask():#x}u\n"     # v0.32: VOICES 1 when picked (rec.c)
             f"static const unsigned short smp_ids[SMP_N][8] = {{\n{ids}\n}};\n"
             f"static const unsigned short smp_werp2_ids[8] = {{{', '.join(str(r) for r, _sh, _lo in _smp.PAGES2['WERP'])}}};\n#define SMP_SIZE_ID {_smp.SMEAR_RECORDS['SIZE']}\n"
             f"#define SMR_STRT_ID {_smp.SMEAR_RECORDS['STRT']}\n#define SMR_SPRY_ID {_smp.SMEAR_RECORDS['SPRY']}\n"
@@ -1249,3 +1254,24 @@ cnt_descriptors:
 {mstrings}
     .align 2
 """
+
+
+def _one_voice_mask() -> int:
+    """v0.32 (owner, 2026-11-28: "default some machines to 1 voice then let users increase them"): the
+    machine types MACHINE SEL starts at VOICE SETUP's VOICES 1 (rec.c smp_machine_commit), a bit a type"""
+    from ..fascia import machines as _f
+    from ..ligature import machines as _l
+    from ..digidrum import machines as _d
+    m = 0
+    for t in ONE_VOICE_TYPES(_f, _l, _d):
+        assert 0 <= t < 32
+        m |= 1 << t
+    return m
+
+
+def ONE_VOICE_TYPES(_f=None, _l=None, _d=None) -> tuple:
+    if _f is None:
+        from ..fascia import machines as _f
+        from ..ligature import machines as _l
+        from ..digidrum import machines as _d
+    return (_f.TYPE, _l.TYPE, _d.TYPE)

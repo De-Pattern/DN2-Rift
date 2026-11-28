@@ -3624,6 +3624,7 @@ def main() -> int:
         # 0x40000000 by code that is not stock's fails, as does EXCEPTION (scripts/emu_machine_boot.py,
         # scripts/emu_machine_sweep.py)
         from dnfw.waverider import coldfire as _cfm     # noqa: PLC0415
+        from dnfw.waverider import pages as _pgm        # noqa: PLC0415  v0.32: VOICES 1 on these
         mb_types = sorted(_cfm.NEW_TYPES, reverse=True)
         mb_snap, mb_js, ms_js = work / "machines-boot.snap", work / "machines-boot.json", work / "machines.json"
         stock_sec = work / "stock_section_3_MAIN_OS.bin"
@@ -3632,6 +3633,7 @@ def main() -> int:
                   "--types", ",".join(map(str, mb_types)), "--out", mb_snap, "--json", mb_js]
         ms_cmd = [a.venv, "-u", "scripts/emu_machine_sweep.py", "--snapshot", mb_snap, "--stock", stock_sec,
                   "--mod-types", ",".join(map(str, mb_types)), "--list", ",".join(map(str, _cfm.LIST_NEW)),
+                  "--one-voice", ",".join(map(str, _pgm.ONE_VOICE_TYPES())),
                   "--png-dir", work / "machines", "--json", ms_js]
         MB_ENV = {**EMU_ENV, "DT2_SYX": str(pathlib.Path(a.stock).resolve())}
 
@@ -3642,7 +3644,8 @@ def main() -> int:
             rc, out = run("machines: MACHINE SEL", ms_cmd, logs, env=MB_ENV, trace=tdir)
             good = rc == 0 and "machine sweep: PASS" in out
             return good, (f"a power-on with types {mb_types} on the tracks, each track of ours drawn, and all "
-                          f"{len(_cfm.LIST_NEW)} rows of MACHINE SEL's own list picked: no read below 0x40000000 "
+                          f"{len(_cfm.LIST_NEW)} rows of MACHINE SEL's own list picked (VOICES 1 after a pick of "
+                          f"types {list(_pgm.ONE_VOICE_TYPES())}, DYN after any other): no read below 0x40000000 "
                           "by our code, no EXCEPTION" if good else out[-800:])
         later("machines", "every machine through MACHINE SEL's own list; a power-on with ours on the tracks (ColdFire)",
               "every machine, MACHINE SEL's own list (ColdFire)", [mb_cmd, ms_cmd, sorted(MB_ENV.items())], mb_body)
