@@ -238,6 +238,38 @@ def mnm_ages(p: Prog, L: M.Layout) -> None:
             p.st(keys + 4 * u, 5)
             p.st(sorts + 4 * u, 5)
         p.ifz(14, "NE", mnm, none)
+    # RIFT v0.34 (fair turns): a held voice left out last block with sound to make goes just behind this
+    # block's new notes (its sort key age 1), so it is tried early, on its real cost, and the voices left out
+    # take turns; a released one keeps its place. One loop over the slots (R9 u, R10 its bit, R11 the mask, R13 scratch)
+    from . import guard as _G   # noqa: PLC0415
+    p.iconst(9, 0)
+    p.iconst(10, 1)
+    p.ld(11, _G.LASTSKIP)
+
+    def turn():
+        p.iop(0, 11, "AND", 10)
+
+        def held():
+            p.lsh(12, 9, 2)
+            p.iconst(13, rels)
+            p.iop(12, 13, "+", 12)
+            p.seti(1, 12)
+            p.ldi(0, 0, 1)
+
+            def put():
+                p.lsh(12, 9, 2)
+                p.iconst(13, sorts)
+                p.iop(12, 13, "+", 12)
+                p.seti(1, 12)
+                p.iconst(0, 1 << 4)
+                p.iop(0, 9, "OR", 0)
+                p.sti(0, 1, 0)
+            p.ifz(0, "EQ", put)
+        p.ifz(0, "NE", held)
+        p.iconst(12, 1)
+        p.iop(9, 9, "+", 12)
+        p.iop(10, 10, "+", 10)
+    p.loop(L.md.mnm.scratch + RANK_N, 16, turn)
     # the slots in key order: slot u goes to place (how many keys are smaller)
     order = L.md.mnm.scratch + ORDER_OFF
     p.iconst(0, 0)
@@ -263,6 +295,9 @@ def mnm_ages(p: Prog, L: M.Layout) -> None:
         p.iop(9, 9, "+", 12)
         p.st(L.md.mnm.scratch + RANK_U, 9)
     p.loop(L.md.mnm.scratch + RANK_N, 16, place)
+    from . import guard as _G   # noqa: PLC0415
+    p.iconst(0, 0)
+    p.st(_G.LASTSKIP, 0)                       # RIFT v0.34: this block's left-out voices, from here on
 
 
 def _runs(types) -> list[tuple[int, int]]:

@@ -5370,7 +5370,10 @@ def step_mixcut(init, sound, machines) -> dict:
               # with FASCIA struck over them, SILT and CONTOUR come back within the run (until v0.31, CONTOUR was
               # silent from FASCIA's strike to the end)
               "K3: SILT, FASCIA and CONTOUR each heard again in the last 16 blocks (none silenced for the note)":
-                  all(back("K3 SAFE", t) for t in range(3))}
+                  all(back("K3 SAFE", t) for t in range(3)),
+              # RIFT v0.34 (fair turns): on LOOSE too (v0.32 left CONTOUR, last in the order, out to the end there)
+              "K3 LOOSE: SILT, FASCIA and CONTOUR each heard again in the last 16 blocks (fair turns)":
+                  all(back("K3 LOOSE", t) for t in range(3))}
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 

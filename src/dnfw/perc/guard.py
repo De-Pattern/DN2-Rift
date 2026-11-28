@@ -65,7 +65,11 @@ GSHIFT = GUARD + 0xEC            # RIFT v0.31: mode()'s shift (-2 LOOSE, else -3
 GMASK = GUARD + 0xF0             # RIFT v0.31: mode()'s mask (0 OFF, else all ones)
 GFLAGC = GUARD + 0xF4           # RIFT v0.32: a left-out slot's last cost (skipped(): the CPU mark's test)
 GSTRK = GUARD + 0xF8            # RIFT v0.32: skipped()'s strikes this note (0: no strikes kept: always eased)
-END = GUARD + 0xFC
+# RIFT v0.34 (fair turns: the runner's mixcut at K3 on LOOSE left CONTOUR, last in the order, out to the end):
+# bit t, slot t was left out this block with sound to make (skipped(), as SKIPMASK's); the next block's order
+# (perc.program.mnm_ages) puts it just behind the notes struck that block, then clears it
+LASTSKIP = GUARD + 0xFC
+END = GUARD + 0x100
 STAMP_SHIFT = 24                 # RIFT v0.31: a shared walk's cost word: the cycles (bits 0..23), its machine's stamp above
 COST_MASK = (1 << STAMP_SHIFT) - 1
 WHERE_NONE = 0xFFFF              # the voice's delay lines held nothing non-finite (its state, input or effects did)
@@ -672,6 +676,9 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
     p.ld(8, SKIPMASK)
     p.iop(8, 8, "OR", 10)
     p.st(SKIPMASK, 8)
+    p.ld(8, LASTSKIP)                          # RIFT v0.34: and for the next block's order
+    p.iop(8, 8, "OR", 10)
+    p.st(LASTSKIP, 8)
     p.ld(9, t_word)
     p.lsh(9, 9, 2)
     p.iconst(10, buffers)
