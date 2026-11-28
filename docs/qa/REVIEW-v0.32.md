@@ -12,6 +12,22 @@ access to the bench repository**: no gate step, no runner step, no cycle count, 
 Each item says *read*, *run* (the DSL's run mode, the model) or *measured* (from the build). Nothing here is a
 gate result.
 
+## 0. Fired a second time: which findings are in v0.31
+
+The task fired again at 23:14 UTC for the same commit (`decd41a`, "v0.32 HOLD ... v0.31 gating now"). `rc/v0.32`
+has not moved, so there is no second pass (the charter: one pass a release). One thing follows from that
+line: **`rc/v0.31` (`670c5b6`) is being gated without a review of its own, and it is inside this one.** *Read,
+on `origin/rc/v0.31`:*
+
+| finding | in `rc/v0.31`? |
+|---|---|
+| **B1** CONTACT outside the sanitizer | **yes** (`fascia/program.py:3694` there: the range ends at 26; CONTACT is in the walk) |
+| **B3** VOICES 1 stays after the machine changes | **yes** (`2cdea6c`, folded into v0.31) |
+| C2 CONTACT eased without end, C3 the GUARD of v0.30 forgotten once, C4, C5 | yes |
+| B2 the CPU mark, B4 the steal at 64, C1 | no: `b6de70a` and `decd41a` are v0.32's |
+
+So B1 and B3 apply to the file in the gate now. Whether they go into v0.31 or wait is the build session's.
+
 ## 1. Headline
 
 Nothing found that could harm a unit or lose saved data. Four grade B, all in what this release adds:
