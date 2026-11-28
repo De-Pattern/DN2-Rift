@@ -68,7 +68,7 @@ runs are green: push the source as the branch `rc/vX.Y` (source only, never firm
 the scheduled task **RIFT release review** (`trig_01Vfv7Qs4M76ZvouHHi53GdV`) with one line: the
 version, the branch, the commit and the last released tag. With no tool to fire it, tell the
 owner in one line that `rc/vX.Y` is ready for review. **Do not start the full gate until the
-report is on `qa/vX.Y` or 90 minutes have passed**, whichever is first; meanwhile do what does not
+report is on `qa/vX.Y` or 45 minutes have passed**, whichever is first; meanwhile do what does not
 need the final file. Take the report up into this release, then run the full gate once, on the
 file that ships. The review stays advisory: you decide every item, and a late review goes to the
 next release.

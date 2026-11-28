@@ -20,12 +20,12 @@ v0.30 the review ran beside the gate and its findings waited for the next releas
    it, it tells the owner in one line that `rc/vX.Y` is ready for review.
 3. **It does not start the full gate yet.** It goes on with what does not need the final file
    (the release's notes, the manual, the next release's work in another tree) until the report
-   is on `qa/vX.Y`, or 90 minutes have passed, whichever is first.
+   is on `qa/vX.Y`, or 45 minutes have passed, whichever is first.
 4. It takes up the report as below, **into this release**, then runs the full gate once, on the
-   file that will ship. A report that comes after the 90 minutes is taken into the next release.
+   file that will ship. A report that comes after the 45 minutes is taken into the next release.
 
 The review is still advisory: the build session decides every item, and a review that is late or
-fails never holds a release past the 90 minutes.
+fails never holds a release past the 45 minutes.
 
 The reviewer is a fresh session each time, so it has not watched the code being written.
 
