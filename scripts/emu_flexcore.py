@@ -547,7 +547,22 @@ def main() -> int:
         type_put(T, BOUNCE)
     # v0.47: the Monomachine's TUNE (knob H, record 240): its header text a signed knob
     # (-64..+63, 0 in tune), not stock's percentage; FUNC + turn steps by semitones (32)
-    if "smp_quant" in lay:
+    # RIFT v0.31: MACHINE SEL offers no Monomachine machine and their FUNC and text paths went with them, so
+    # there record 240's text must be stock's on every kind (the mod's checks run only while one is offered)
+    from dnfw.mnm import machines as _MM          # noqa: PLC0415
+    from dnfw.waverider import coldfire as _CF    # noqa: PLC0415
+    mnm_offered = any(t in _CF.LIST_NEW for t in _MM.TYPES)
+    if "smp_quant" in lay and not mnm_offered:
+        REC240 = 0x401F7F94 + 60 * 240
+        stock_t = machine.long(REC240 + 0x34)
+        texts = []
+        for k in (0, 1, 2):
+            call(lay["smp_formats"], k)
+            texts.append(machine.long(REC240 + 0x34))
+        call(lay["smp_formats"], 0)
+        check("RIFT: record 240's text is stock's on every kind (no Monomachine machine offered)",
+              all(t == stock_t for t in texts), f"{[hex(t) for t in texts]}, want {stock_t:#x}")
+    if "smp_quant" in lay and mnm_offered:
         REC240 = 0x401F7F94 + 60 * 240
         stock_t = machine.long(REC240 + 0x34)
         call(lay["smp_formats"], 2)                          # SID 6581 (type 6, kind 2)
