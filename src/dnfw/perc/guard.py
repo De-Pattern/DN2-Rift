@@ -64,7 +64,8 @@ GSTAMP = GUARD + 0xE8            # RIFT v0.31: the shared walk's machine now (_a
 GSHIFT = GUARD + 0xEC            # RIFT v0.31: mode()'s shift (-2 LOOSE, else -32: nothing taken off)
 GMASK = GUARD + 0xF0             # RIFT v0.31: mode()'s mask (0 OFF, else all ones)
 GFLAGC = GUARD + 0xF4           # RIFT v0.32: a left-out slot's last cost (skipped(): the CPU mark's test)
-END = GUARD + 0xF8
+GSTRK = GUARD + 0xF8            # RIFT v0.32: skipped()'s strikes this note (0: no strikes kept: always eased)
+END = GUARD + 0xFC
 STAMP_SHIFT = 24                 # RIFT v0.31: a shared walk's cost word: the cycles (bits 0..23), its machine's stamp above
 COST_MASK = (1 << STAMP_SHIFT) - 1
 WHERE_NONE = 0xFFFF              # the voice's delay lines held nothing non-finite (its state, input or effects did)
@@ -81,6 +82,11 @@ AUDIBLE_COST = 8_000
 # next note) only after this many blocks left out in one note (about 43 ms), not the second: a moment's overload
 # costs a block or a few, never the rest of the note. (A voice left out keeps its state, so it resumes where it was.)
 STEAL_AT = 64
+# RIFT v0.32 (the runner's fstress: with voices no longer stolen at the second strike, a voice left out again and
+# again had its expected cost eased toward nothing, was let in on that, and ran the frame to 0.96): a voice's
+# expected cost is eased for its first EASE_AT strikes in a note only, so it is never expected below
+# 0.75^2 x 1.25 = 0.70 of what it last cost (as it never was when the second strike stole it)
+EASE_AT = 2
 COST_CAP = 200_000               # RIFT: a slot's cost word read as this at most (one voice's
                                  # measured worst is far below; 1.5 x this is under LIMIT_DEFAULT)
 PERIOD_MIN, PERIOD_MAX = 300_000, 3_000_000
@@ -581,6 +587,7 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
             p.iconst(10, 1)
             p.iop(9, 10, "+", 9)
             p.sti(0, 4, 9)
+            p.st(GSTRK, 9)                     # RIFT v0.32: the strikes, for the easing below
             p.iconst(10, steal_at)
             p.if_(9, "GE", 10, steal, kind="i")
         p.ld(9, t_word)                        # I5 again: the slot's cost word
@@ -603,19 +610,28 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
         p.iconst(10, cost)
         p.iop(9, 10, "+", 9)
         p.seti(5, 9)
+    if rests is None or strikes is None:
+        p.iconst(9, 0)
+        p.st(GSTRK, 9)                         # (no strikes kept here: always eased, as before)
     p.ldi(9, 0, 5)                             # I5: the slot's cost word, still
     p.st(GFLAGC, 9)                            # RIFT v0.32: its last cost, before the easing (the CPU mark's test)
-    if stamped:                                # RIFT v0.31: the cycles eased, the stamp kept
-        p.iconst(11, COST_MASK)
-        p.iop(10, 9, "AND", 11)
-        p.iop(9, 9, "-", 10)
-        p.lsh(11, 10, -2)
-        p.iop(10, 10, "-", 11)
-        p.iop(9, 9, "OR", 10)
-    else:
-        p.lsh(10, 9, -2)
-        p.e("R9 = R9 - R10;")
-    p.sti(0, 5, 9)
+
+    def ease():
+        p.ldi(9, 0, 5)
+        if stamped:                            # RIFT v0.31: the cycles eased, the stamp kept
+            p.iconst(11, COST_MASK)
+            p.iop(10, 9, "AND", 11)
+            p.iop(9, 9, "-", 10)
+            p.lsh(11, 10, -2)
+            p.iop(10, 10, "-", 11)
+            p.iop(9, 9, "OR", 10)
+        else:
+            p.lsh(10, 9, -2)
+            p.e("R9 = R9 - R10;")
+        p.sti(0, 5, 9)
+    p.ld(11, GSTRK)                            # RIFT v0.32: eased for the note's first EASE_AT strikes only
+    p.iconst(12, EASE_AT)
+    p.if_(11, "LE", 12, ease, kind="i")
     p.ld(8, SKIPS)
     p.iconst(9, 1)
     p.iop(8, 8, "+", 9)

@@ -785,6 +785,9 @@ def build() -> str:
 
 
 VERSIONS = [
+    ("0.32", "HOLD", ["<b>Notes are no longer cut out</b> when the DSP is busy: a voice the guard leaves out for a moment keeps its note and comes back as soon as there is time (it is stopped only after about 43 ms left out in one note). Before, two blocks left out (about 1.3 ms) ended the note: a FASCIA hit could cut a SILT line out for good, and CONTOUR with FDBK past 2 could cut out every RIFT voice.",
+                      "The <b>CPU</b> mark lights only when a voice that had sound to make was left out; idle and finished tracks no longer light it.",
+                      "A voice left out again and again is no longer let back in on a guess of its cost that is too low (the frame could run long)."]),
     ("0.31", "CONTACT", ["<b>CONTACT</b>, RIFT's FX machine (MACHINE SEL's FX section), its first stage: SRC (IN, IN L, IN R, T1..T16), GAIN (OFF, -36.8 .. +12 dB) and LEV; the source plays through the CONTACT track's own filter, amp, sends and LFOs while it has a note. One effect a track.",
                          "More room in the firmware: RIFT no longer carries the DN2 mk2 mod's PERC and Monomachine tables (about 11 KB).",
                          "The GUARD starts on <b>LOOSE</b>: SAFE left out far too many notes on ordinary patches. A GUARD you choose in RIFT SETTINGS from this version on is kept; v0.30's saved setting is not (it was written as SAFE whenever DIRECT JUMP changed), so set it again if you want SAFE or OFF.",
