@@ -55,7 +55,9 @@ NaN, inf, -inf, 5e30 (*run*). Two ways to get there without a broken input:
 The runner's "garbage input" case (`scripts/sharc_waverider_m5.py`, `step_contact`) says "nothing non-finite
 or past 64 leaves our code" for exactly these words. By the model that cannot hold while the voice sounds, so
 either the voice is silent in that run or `rr["buffers"]` is not CONTACT's block at the walk's end. The case
-has no positive control (the same frames with clean noise must give sound). **I could not run it; the build
+has no positive control (the same frames with clean noise must give sound). `run_blocks` reads those buffers
+at the end of the whole block, after the stock filter and amp (`sharc_waverider_m5.py:493`), so what the case
+sees is not our code's output either. **I could not run it; the build
 session should, before the gate, and not take the step's green as cover.**
 
 Fix: `26` to `27` (`CNP.TYPE`, better: the largest of `dsp.FASCIA_TYPES`, so the next machine cannot be
@@ -130,8 +132,7 @@ gives LOOSE, so a player who chose OFF in v0.30 is on LOOSE after the update, wi
 the reason (v0.30 wrote SAFE on any DIRECT JUMP change). One line in the announcement would cover it.
 `:147-148`: every write sets bit 3, so a DIRECT JUMP change records the current GUARD as "chosen".
 
-**C4. The gate's skipped steps leave no trace.** *Read (the first 150 lines of the gate's diff; not all of
-it).* `scripts/ship_gate.py`, `_mnm_offered()`: two step bodies now run only while MACHINE SEL offers a
+**C4. The gate's skipped steps leave no trace.** *Read (the gate's whole diff).* `scripts/ship_gate.py`, `_mnm_offered()`: two step bodies now run only while MACHINE SEL offers a
 Monomachine machine. Right for RIFT, but the record should say "not run: no Monomachine machine offered"
 rather than nothing, so a list that loses them by accident is seen. Nothing else read as loosened.
 
@@ -146,7 +147,10 @@ when the type changed and took, the UI root checked); the page's early return in
 kind RIFT lists has a page above it; a gone kind opens as FM Tone per `docs/rift.md:72`, not checked on the
 emulator); `fmt.c`'s PERC and Monomachine paths behind `WR_RIFT`; CONTACT's fresh state (magic, cleared on a
 machine change at `program.py:3831`), one voice a track (OWN), its own track x 0; `slide.c`'s table; LG_DAMP's
-fall-through; the unit tests (99 passed, 7 skipped for a missing image).
+fall-through; the settings step's cases (`scripts/emu_settings.py`: each mode chosen and kept, v0.30's SAFE
+and OFF without bit 3, a mode that is none, a bad check word; nothing dropped from before); the gate's diff
+(two steps added to the SHARC runner, CONTACT's ColdFire step and its logo, the sweep's VOICES; nothing
+loosened but C4); the unit tests (99 passed, 7 skipped for a missing image).
 
 ## 3. Time and memory
 
@@ -258,7 +262,7 @@ session had neither.
 - `ship_gate.py`: the skipped Monomachine steps recorded as not run (C4).
 - `fmt.c:753`: the space before "0.0" (C5).
 - `csrc/sampler/rec.c:1188` (new in this release), `src/dnfw/perc/guard.py:56` and
-  `src/dnfw/fascia/program.py:3743`: comments that name a person. The v0.29 review's cleaning missed the two
+  `src/dnfw/fascia/program.py:3741`: comments that name a person. The v0.29 review's cleaning missed the two
   older ones.
 - `rc/v0.32` branches from `01e7a03` and does not have `main`'s seven later commits (`docs/QA.md`, the
   ledger, `releases/v0.25` to `v0.30`, the review's section of `CLAUDE.md`): to be merged, not overwritten.
@@ -270,6 +274,5 @@ session had neither.
   time row, the screens (CONTACT's pages and logo, DAMP's icon, the CPU mark), the settings step, the sweep.
 - B1's loop of two FX tracks through the stock filter and amp: computed from the model's gain only.
 - B3 on the emulator; whether stock's setter at `0x40029094` does anything else when called from the commit.
-- `scripts/ship_gate.py`'s diff past its first 150 lines, `scripts/emu_settings.py`, the manual and quick
-  guide generators, the site.
+- The manual and quick guide generators, the site, `scripts/gen_logos.py`.
 - How any of it sounds. B4's clicks are for the owner's ear.
