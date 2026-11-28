@@ -1194,6 +1194,21 @@ u32 smp_machine_commit(u32 model, u32 track, u32 type, u32 a, u32 b)
             smp_voices_set++;
         }
     }
+    /* RIFT v0.32 (the release review, B3): leaving one of them for a machine outside the three, VOICES
+     * back to DYN if it is still the 1 we set (a count the player chose stays theirs). The allocator's
+     * rows: a pointer at +16, five bytes a track, the count at +1 (0 = DYN) */
+    else if (track < 16 && KIT && was >= 0 && was < 32 && (WR_ONE_VOICE >> was & 1u)
+             && SOUND_TYPE(track) == (int)type && was != (int)type
+             && !((u32)type < 32u && (WR_ONE_VOICE >> type & 1u))) {
+        u32 root = UI_OWNER();
+        if (root) {
+            u32 rows = *(volatile u32 *)(root + VOICE_ALLOC + 16u);
+            if (rows && *(volatile u8 *)(rows + 5u * track + 1u) == 1u) {
+                VOICES_SET(root + VOICE_ALLOC, track, 0u);
+                smp_voices_set++;
+            }
+        }
+    }
     return r;
 }
 

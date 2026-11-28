@@ -3685,6 +3685,7 @@ def sanitize(p, L: "Layout") -> None:
     # only a slot our code wrote: a RIFT machine (18..24), SMEAR (9), or GLASS's filter (6); the stock
     # machines' blocks stay exactly as stock leaves them (the runner's stock part, bit for bit)
     from ..glass import program as _GLP
+    from ..waverider import dsp as _dsp
     p.ld(9, L.order_i)
     PP.raw_type(p, 2)
     p.ld(9, L.order_i)
@@ -3692,7 +3693,7 @@ def sanitize(p, L: "Layout") -> None:
     PP.half(p, 4, _GLP.FILTER_HDR, 10)
     p.iconst(3, 0)
     p.iconst(12, 18)
-    p.if_(2, "GE", 12, lambda: (p.iconst(12, 26), p.if_(2, "LE", 12, lambda: p.iconst(3, 1), kind="i")), kind="i")   # (v0.20: to CONTOUR's 25; v0.25: SPALL's 26)
+    p.if_(2, "GE", 12, lambda: (p.iconst(12, max(_dsp.FASCIA_TYPES)), p.if_(2, "LE", 12, lambda: p.iconst(3, 1), kind="i")), kind="i")   # (v0.20: to CONTOUR's 25; v0.25: SPALL's 26; v0.32, the release review's B1: to the walk's last type, CONTACT's 27 then, so the next machine cannot be missed)
     p.iconst(12, 9)
     p.if_(2, "EQ", 12, lambda: p.iconst(3, 1), kind="i")
     p.iconst(12, 6)
@@ -3935,7 +3936,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     # RIFT v0.27: the walk's one copy of the guard's "left out" (perc.guard.skipped), for all seven machines
     p.place(gskip)
     G.skipped(p, L.C["t"], L.cost, BUFFERS, rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT,
-              stamped=True)   # RIFT v0.31: each cost word carries its machine (guard._around_shared)
+              stamped=True, trig=TRIG_WORD)   # RIFT v0.31: each cost word carries its machine (guard._around_shared)
     p.jump("", nxt)
     p.place(notready)                          # RIFT v0.16: before the link's tables: silence
     p.ld(9, L.C["t"])

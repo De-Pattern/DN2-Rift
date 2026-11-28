@@ -26,9 +26,10 @@ does the firmware's EXCEPTION reporter, and a page or menu that does not change 
 - **sweep** (`--list`, coldfire.LIST_NEW): MACHINE SEL on the active track, the cursor walked to
   the top, then each row in order picked with YES (the track's sound+0xDE must become that
   type), NO (the menu must close), FLTR and SYN drawn.
-- **VOICES** (`--one-voice`, RIFT v0.32): before each pick the track's VOICE SETUP VOICES is put at
-  DYN (0) in stock's allocator row; after it, the machines named start at 1 (rec.c
-  smp_machine_commit) and every other stays at DYN: only a pick of those sets it.
+- **VOICES** (`--one-voice`, RIFT v0.32): the picks follow one another with no reset (the release
+  review's B3): a pick of a machine named starts at 1 (rec.c smp_machine_commit); a pick of another
+  machine after one of them puts a 1 back at DYN; any other count stays as it was. Once, before the
+  first pick that leaves a machine named, the count is put at 3 (a player's): it must stay 3.
 """
 
 from __future__ import annotations
@@ -193,13 +194,21 @@ def sweep(a, stock, order, one_voice=frozenset()) -> dict:
     r.machine_sel()
     for _ in range(len(order) + 4):           # to the top (dividers are skipped)
         r.panel.tap(UP)
+    prev_one, put3 = False, True
     for i, t in enumerate(order):
         r.step = f"pick {i} (type {t})"
         if i:
             r.machine_sel()
             r.panel.tap(DOWN)
         menu = r.frame()
-        before = r.voices(track, put=0) if one_voice else None
+        before = None
+        if one_voice:
+            if i == 0:
+                before = r.voices(track, put=0)
+            elif prev_one and t not in one_voice and put3:
+                before, put3 = r.voices(track, put=3), False
+            else:
+                before = r.voices(track)
         r.panel.tap(YES)
         r.panel.settle(10_000_000)
         got = r.types()[track]
@@ -216,7 +225,9 @@ def sweep(a, stock, order, one_voice=frozenset()) -> dict:
         row["ok"] = got == t and row["menu_closed"] and row["fltr_drawn"] and row["syn_drawn"]
         if one_voice:
             row["voices"] = (before, after)
-            row["voices_ok"] = before == 0 and after == (1 if t in one_voice else 0)
+            want = 1 if t in one_voice else (0 if prev_one and before == 1 else before)
+            row["voices_ok"] = after == want
+            prev_one = t in one_voice
             row["ok"] = row["ok"] and row["voices_ok"]
         ok = ok and row["ok"]
         picks.append(row)
