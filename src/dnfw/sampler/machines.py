@@ -206,7 +206,7 @@ REC_GAIN = 0x2E0080                        # v0.50: a FLEX take's GAIN index (0 
 # adds the input (IN_BUF, L and R) to the main mix at unity, after the MAIN tap
 REC_MON = REC_GAIN + 8
 MON_BIT = 30
-# v0.50 (impbox: FLEX takes far quieter than their source): measured on the SHARC runner
+# v0.50 (a tester: FLEX takes far quieter than their source): measured on the SHARC runner
 # (2026-11-12, step 3f flexlevel: track 0 ONESHOT looping at its defaults, each track routed to
 # its own slot, RMS past the amp envelope's attack). A take of TRK1 made with the RECORDER's
 # scaling (/ TRK_GAIN), played on the same machine at its defaults, renders at 0.0725 RMS where
@@ -224,12 +224,12 @@ TRK_UNITY = 0.1696 / 0.0725                # 2.339 (+7.4 dB): x the 1 / TRK_GAIN
 # 2026-11-19 09:30), so it is the unit's number, not the runner's. A FLEX take of a track is made
 # TRK_HW_DB louder on top of TRK_UNITY: GAIN 0 is what was +24; GAIN -24 is v0.50..v0.62's unity
 # RIFT v0.21 (the owner, 2026-11-23: the DN2 mk2 mod's v0.71 levels, "the one we need finally"):
-# NiKo's numbers on the mod's v0.67 (TRK_HW_DB 12): a slate tone peaking at -24 dBFS over USB needed
+# a tester's numbers on the mod's v0.67 (TRK_HW_DB 12): a slate tone peaking at -24 dBFS over USB needed
 # GAIN -6 on a track's take to peak at -24 too: 12 - 6 = 6. (Applied when the take is made: takes
 # recorded before stay 18 dB hot; GAIN -18 brings one back)
 TRK_HW_DB = 6
 # v0.75 (DN2 mk2, ported to RIFT 2026-11-25): a FLEX take of a track follows the source track's
-# LEVEL, (LEVEL / TRK_LEVEL_UNITY)^2 (stock's own law after the track buffer; NiKo: "a src track at
+# LEVEL, (LEVEL / TRK_LEVEL_UNITY)^2 (stock's own law after the track buffer; a tester: "a src track at
 # level 100 will be at unity gain when recording with gain 0"): TRK_HW_DB holds at LEVEL 100
 TRK_LEVEL_UNITY = 100
 # RIFT v0.14 (the owner and Error Kit, 2026-11-20: a FLEX take of MAIN too quiet, and GAIN
@@ -237,7 +237,7 @@ TRK_LEVEL_UNITY = 100
 # clamp) and played back MAIN_PLAY_DB louder; so is a take of IN (the owner, the same day: IN as
 # quiet as MAIN, at the mixer page's highest input level). The DSP's recorder marks its buffer half (the
 # directory's steps word, bit 15: MAIN_MARK); a voice on a marked half plays it that much louder
-# RIFT v0.21 (the mod's v0.71, NiKo's numbers): a MAIN take on v0.67 (12) needed GAIN -8 to peak at
+# RIFT v0.21 (the mod's v0.71, a tester's numbers): a MAIN take on v0.67 (12) needed GAIN -8 to peak at
 # its source's -24 dBFS: 12 - 8 = 4. (Applied when a marked take plays: earlier takes follow)
 MAIN_PLAY_DB = 4
 MAIN_MARK = 0x8000

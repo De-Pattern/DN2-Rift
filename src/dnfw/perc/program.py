@@ -176,7 +176,8 @@ def mnm_ages(p: Prog, L: M.Layout) -> None:
         from ..contour import machines as CTx       # RIFT v0.19: and CONTOUR (25)
         from ..spall import machines as SPx         # RIFT v0.25: and SPALL (26)
         from ..contact import machines as CNx       # RIFT: and CONTACT (27), the FX machine
-        for lo, hi in _runs(((() if RIFT else (MACHINE_TYPE,)) + (*SMx.TYPES, FSx.TYPE, OGx.TYPE, SLx.TYPE, LGx.TYPE, DGx.TYPE, PLx.TYPE, CTx.TYPE, SPx.TYPE, CNx.TYPE))):
+        from ..chorus import machines as CHx        # RIFT v0.33: and CHORUS (28), an FX machine
+        for lo, hi in _runs(((() if RIFT else (MACHINE_TYPE,)) + (*SMx.TYPES, FSx.TYPE, OGx.TYPE, SLx.TYPE, LGx.TYPE, DGx.TYPE, PLx.TYPE, CTx.TYPE, SPx.TYPE, CNx.TYPE, CHx.TYPE))):
             p.iconst(12, lo)
             if lo == hi:
                 p.if_(2, "EQ", 12, lambda: p.iconst(14, 1), kind="i")
@@ -237,6 +238,48 @@ def mnm_ages(p: Prog, L: M.Layout) -> None:
             p.st(keys + 4 * u, 5)
             p.st(sorts + 4 * u, 5)
         p.ifz(14, "NE", mnm, none)
+    from . import guard as _G0   # noqa: PLC0415
+    if _G0.FAIR_TURNS:   # (RIFT v0.35: off, the owner's choice; perc.guard.FAIR_TURNS)
+        # RIFT v0.34 (fair turns): a held voice left out last block with sound to make goes just behind this
+        # block's new notes (its sort key age 1), so it is tried early, on its real cost, and the voices left out
+        # take turns; a released one keeps its place. One loop over the slots (R9 u, R10 its bit, R11 the mask, R13 scratch)
+        from . import guard as _G   # noqa: PLC0415
+        p.iconst(9, 0)
+        p.iconst(10, 1)
+        p.ld(11, _G.LASTSKIP)
+
+        def turn():
+            p.iop(0, 11, "AND", 10)
+
+            def held():
+                p.lsh(12, 9, 2)
+                p.iconst(13, rels)
+                p.iop(12, 13, "+", 12)
+                p.seti(1, 12)
+                p.ldi(0, 0, 1)
+
+                def put():
+                    p.lsh(12, 9, 2)
+                    p.iconst(13, sorts)
+                    p.iop(12, 13, "+", 12)
+                    p.seti(1, 12)
+                    p.iconst(0, 1 << 4)
+                    p.iop(0, 9, "OR", 0)
+                    p.sti(0, 1, 0)
+                    # (the v0.34 review's B1: and in its kept key, so it ages from there: it stays ahead of the
+                    # voices that have not waited, and the turn goes round them all, not between the last two)
+                    p.lsh(12, 9, 2)
+                    p.iconst(13, keys)
+                    p.iop(12, 13, "+", 12)
+                    p.seti(1, 12)
+                    p.sti(0, 1, 0)
+                p.ifz(0, "EQ", put)
+            p.ifz(0, "NE", held)
+            p.iconst(12, 1)
+            p.iop(9, 9, "+", 12)
+            p.iop(10, 10, "+", 10)
+        # (the review's saving: nothing left out last block, no loop)
+        p.ifz(11, "NE", lambda: p.loop(L.md.mnm.scratch + RANK_N, 16, turn))
     # the slots in key order: slot u goes to place (how many keys are smaller)
     order = L.md.mnm.scratch + ORDER_OFF
     p.iconst(0, 0)
@@ -262,6 +305,10 @@ def mnm_ages(p: Prog, L: M.Layout) -> None:
         p.iop(9, 9, "+", 12)
         p.st(L.md.mnm.scratch + RANK_U, 9)
     p.loop(L.md.mnm.scratch + RANK_N, 16, place)
+    from . import guard as _G   # noqa: PLC0415
+    if _G.FAIR_TURNS:
+        p.iconst(0, 0)
+        p.st(_G.LASTSKIP, 0)                   # RIFT v0.34: this block's left-out voices, from here on
 
 
 def _runs(types) -> list[tuple[int, int]]:
@@ -766,6 +813,8 @@ def program(L: M.Layout, rings_sw: int, prefix: str = "pk") -> str:
         MDK.table_fill(p, L.md)                # the Machinedrum's sine and tables, 1024 words a block until whole (v0.24: zpack)
         from ..mnm import dpro as MNP
         MNP.build(p, L.md.mnm)                 # v0.26: then DENS's and DDRW's Digibank stand-in, 8 words a block
+    from . import guard as G0
+    G0.keep_triggers(p, TRIG_WORD)             # v0.36: a note left out on its struck block, struck again
     p.iconst(0, 0)
     p.st(L.C["mcost"], 0)                      # v0.26: no Monomachine voice rendered yet this block
     mnm_ages(p, L)                             # v0.29: the newest Monomachine voices first

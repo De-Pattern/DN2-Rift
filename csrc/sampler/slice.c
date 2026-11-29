@@ -63,7 +63,7 @@ extern const u8 *smp_frames_read(int k, u32 f0, u32 n);   /* v0.62: the sample's
 enum { S_OFF, S_MENU, S_GRID, S_WAIT, S_EDIT, S_ALLOC };   /* v0.25: ALLOC, GRID's ALLOCATE SLICE */
 int slc_state __attribute__((section(".data"))) = S_OFF;
 int slc_page_seen __attribute__((section(".data"))) = 0;   /* smp_page.c: 1 a SLICE page is up, 2 GRID's */
-/* v0.42 (NiKo, v0.40: "CREATE RANDOM LOCKS ... stays over the other layers when I'm switching
+/* v0.42 (a tester, v0.40: "CREATE RANDOM LOCKS ... stays over the other layers when I'm switching
  * to VOICES ... coming back every time I'm using the YES button, including on other tracks"):
  * slc_page_seen said which page was drawn LAST, and only a page key cleared it, so after
  * another page or track (TRACK + a trig, VOICES) YES still opened GRID's dialog, and an open
@@ -100,7 +100,7 @@ u32 slc_sl[3 * SLMAX] __attribute__((section(".data")));
 int slc_ns __attribute__((section(".data"))) = 0;
 int slc_cur __attribute__((section(".data"))) = 0;
 static int zoom __attribute__((section(".data"))) = 0;      /* 0..zmax(): the view is frames >> zoom */
-/* v0.62 (impbox: "finer zoom"): the zoom goes on until the view is 128 frames (v0.23..v0.61:
+/* v0.62 (a tester: "finer zoom"): the zoom goes on until the view is 128 frames (v0.23..v0.61:
  * a 32nd of the sample at most); once the view is FINE_MAX frames or fewer, the sample's own
  * frames are read for it and drawn above and below the middle (the fine waveform's 1,024
  * columns are coarser than the screen there) */
@@ -114,11 +114,11 @@ int slc_fv_hi[126] __attribute__((section(".data")));
 u32 slc_fine_views __attribute__((section(".data"))) = 0;      /* (the gate counts) */
 static int fine_was __attribute__((section(".data"))) = 0;
 extern int smp_overlay_dirty;
-/* v0.62 (impbox): the edit plays as it is made: two tenths of a second after the last change it
+/* v0.62 (a tester): the edit plays as it is made: two tenths of a second after the last change it
  * goes to the DSP (and the +Drive), so a trig or a key plays the slice as edited without YES */
 static u32 live_at __attribute__((section(".data"))) = 0;
 u32 slc_live_sends __attribute__((section(".data"))) = 0;
-/* v0.62 (impbox): a slice played (a trig, the keyboard) is picked in the editor: the voices of
+/* v0.62 (a tester): a slice played (a trig, the keyboard) is picked in the editor: the voices of
  * the editor's track, their notes as the frame last had them */
 #define VOICE_TRACK ((volatile u32 *)0x80005308u)
 #define CTL_FRAME ((volatile u16 *)0x80005E60u)
@@ -376,7 +376,7 @@ static int fine_view(void)                      /* (the UI loop's edit_poll, nev
     return 1;
 }
 
-/* v0.62 (impbox): FUNC + START / END: the point to the nearest zero crossing (a frame whose sign
+/* v0.62 (a tester): FUNC + START / END: the point to the nearest zero crossing (a frame whose sign
  * differs from the one before), within 512 frames either way and inside [LO, HI] -> 1 moved */
 static int snap_zero(u32 *pt, u32 lo, u32 hi)
 {
@@ -1062,7 +1062,7 @@ int slc_pop(u8 *it)
     if (slc_state == S_ALLOC) {
         if (code == K_UP || code == K_DOWN)
             menu_sel ^= 1;
-        else if (code == K_NO) {                /* v0.60 (impbox): NO exits, the locks kept, as the
+        else if (code == K_NO) {                /* v0.60 (a tester): NO exits, the locks kept, as the
                                                  * DT2's manual says ("Press [NO] to exit the menu");
                                                  * it put the old ones back, so RANDOM seemed to do nothing */
             lk_kept = 0;
@@ -1128,7 +1128,7 @@ int slc_pop(u8 *it)
 u32 slc_kb_c __attribute__((section(".data"))) = 0;
 u32 slc_keynotes(u32 kbd, u32 *vec, u32 k)
 {
-    /* v0.48 (impbox; the owner: "keep the dt2 stock behavior for slices"): every key plays
+    /* v0.48 (a tester; the owner: "keep the dt2 stock behavior for slices"): every key plays
      * its own note, as the DT2's KEYBOARD does with SLICE at NOTE ("slices play from C1 and
      * upwards, wrapping around after the last slice", its manual 8.5.2): the same slice as a
      * trig with that note (v0.26..v0.47 ranked the lit keys' notes instead, which put the

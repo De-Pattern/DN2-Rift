@@ -1893,7 +1893,7 @@ u32 smp_slot_frames(int k, int *i16)
     return n;
 }
 
-/* v0.62 (impbox): the slice editor's deep zoom and its zero-crossing snap read a few frames of
+/* v0.62 (a tester): the slice editor's deep zoom and its zero-crossing snap read a few frames of
  * the sample itself from the +Drive: frames [F0, F0 + N) of slot K (int16 only, N at most
  * FINE_MAX), at once, only while nothing else of ours reads or writes. -> the first frame's
  * bytes (little-endian int16), 0 if not now or not possible */
@@ -2517,11 +2517,26 @@ static u32 rs_addr __attribute__((section(".data"))) = 0, rs_frames __attribute_
 static u32 rs_bytes __attribute__((section(".data"))) = 0, rs_at __attribute__((section(".data"))) = 0;
 u32 smp_rs_done __attribute__((section(".data"))) = 0;        /* recordings put into RECORDED (the gate reads it) */
 int smp_rs_last __attribute__((section(".data"))) = 0;        /* 1 on the +Drive, 2 the library full, 3 not now (no library) */
+/* RIFT v0.36 (the v0.35 review's B6: SAVED was shown before the store ran, whatever it answered): the slot whose
+ * store smp_rs_last answers; a take queued sets it to that slot and the answer to 0 (not yet), so the recorder's
+ * line says SAVING until its own store ends, then SAVED, +DRV FULL or NOT SAVED */
+int smp_rs_for __attribute__((section(".data"))) = -1;
+
+static void rs_result(int k, int r)
+{
+    smp_rs_for = k;
+    smp_rs_last = r;
+}
 
 void smp_rec_store_named(int k, const char *name)   /* rec.c: recording K is named NAME */
 {
-    if (k < 0 || k >= REC_FIRST || rs_head - rs_tail >= RSQ)
+    if (k < 0 || k >= REC_FIRST)
         return;
+    if (rs_head - rs_tail >= RSQ) {
+        rs_result(k, 3);                             /* the queue full: not saved, and said */
+        return;
+    }
+    rs_result(k, 0);
     char *d = rs_nm[rs_head % RSQ];
     u32 j = 0;
     for (; j < LIB_NAME_MAX && name && name[j]; j++)
@@ -2544,6 +2559,8 @@ static void rs_poll(void)
         int k = rs_q[rs_tail % RSQ];
         if (!dir_ok || !store_ok() || smp_slot_empty(k) || le32(LIBID(k)) != 0) {
             rs_tail++;                               /* gone, or already a library sample's */
+            if (smp_rs_for == k)
+                rs_result(k, !smp_slot_empty(k) && le32(LIBID(k)) != 0 ? 1 : 3);
             return;
         }
         const u8 *e = ENTRY(k);
@@ -2551,6 +2568,8 @@ static void rs_poll(void)
         u32 bytes = frames * (fmt ? 2u : 4u);
         if (addr < SMP_POOL_DDR || addr - SMP_POOL_DDR + bytes > POOL_BYTES || !frames || fmt > 1u) {
             rs_tail++;
+            if (smp_rs_for == k)
+                rs_result(k, 3);
             return;
         }
         const char *name = rs_nm[rs_tail % RSQ];        /* as named on the naming screen */
@@ -2559,7 +2578,8 @@ static void rs_poll(void)
             return;                                  /* the computer started a send: later */
         rs_tail++;
         if (r) {
-            smp_rs_last = r == 2 ? 2 : 3;
+            if (smp_rs_for == k)
+                rs_result(k, r == 2 ? 2 : 3);
             return;
         }
         rs_slot = k;
@@ -2572,6 +2592,8 @@ static void rs_poll(void)
     const u8 *e = ENTRY(rs_slot);
     if (smp_slot_empty(rs_slot) || le32(e) != rs_addr || le32(e + 4) != rs_frames) {
         smp_lib_put_abort();                         /* the slot changed: stop */
+        if (smp_rs_for == rs_slot)
+            rs_result(rs_slot, 3);
         rs_slot = -1;
         return;
     }
@@ -2582,8 +2604,9 @@ static void rs_poll(void)
     u32 lo = src & ~511u, hi = (src + n + 511u) & ~511u;
     if (hi > POOL_BYTES || image_read(lo, hi - lo, STAGE(0)) != 0 || smp_lib_put(STAGE(0) + (src - lo), n) != 0) {
         smp_lib_put_abort();
+        if (smp_rs_for == rs_slot)
+            rs_result(rs_slot, 3);
         rs_slot = -1;
-        smp_rs_last = 3;
         return;
     }
     rs_at += n;
@@ -2595,9 +2618,10 @@ static void rs_poll(void)
         put_le32(LIBID(rs_slot), lib_id(smp_lib_sum(lk), rs_addr));   /* the slot: that sample */
         dir_due = 1;
         smp_rs_done++;
-        smp_rs_last = 1;
-    } else {
-        smp_rs_last = 3;
+        if (smp_rs_for == rs_slot)
+            rs_result(rs_slot, 1);
+    } else if (smp_rs_for == rs_slot) {
+        rs_result(rs_slot, 3);
     }
     rs_slot = -1;
 }
@@ -3173,7 +3197,7 @@ void smp_mod_apply(void *mirror)
         }
         if (snd[SOUND_TYPE] != BOUNCE_TYPE)
             continue;
-        /* v0.53 (NiKo: a BUF lock on a playback trig was ignored): the voice plays the buffer its
+        /* v0.53 (a tester: a BUF lock on a playback trig was ignored): the voice plays the buffer its
          * own BUF names (the voice's target, the step's lock applied), not the track's; FLEX REC
          * still records into the track's BUF (rt_buf_of) */
         extern u32 rt_buf_samp(u32 buf), rt_buf_value(u32 v);

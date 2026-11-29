@@ -48,6 +48,7 @@ HAS_GLASS = _glass_on()                          # RIFT v0.18: the FLTR type GLA
 HAS_CONTOUR = have("dnfw.contour.machines")      # RIFT v0.19: wave terrain
 HAS_SPALL = have("dnfw.spall.machines")          # RIFT v0.25: particles
 HAS_CONTACT = have("dnfw.contact.machines")      # RIFT v0.31: the FX machine
+HAS_CHORUS = have("dnfw.chorus.machines")        # RIFT v0.33: kittito's Monomachine chorus, an FX machine
 
 
 def has_smear() -> bool:
@@ -192,6 +193,19 @@ DIGIDRUM = {
     "FLTF": "Filter base: the bottom of the band-pass window (high-pass from 0 up).",
     "FLTW": "Filter width: how wide the window is above FLTF (127 open).",
     "LEV": "Level.",
+}
+CHORUS = {
+    "SRC": "What CHORUS plays: IN (both inputs, averaged), IN L, IN R, or another track T1..T16 (that track's sound after its own filter, amp and pan), as CONTACT's. Its own track is never its source (silence).",
+    "GAIN": "The source's level going in: OFF, then -36.8 to +12 dB. 0.0 (the default) is the source as it is.",
+    "DEL": "Delay: the voices' centre delay, about 0 to 22 ms (the Monomachine's).",
+    "DEP": "Depth: how far the three voices sweep around the delay.",
+    "SPD": "Speed: the sweep's rate, slow to fast.",
+    "MIX": "Dry to wet. At 127 (the default) only the chorus: the source keeps its own dry sound on its track, so the two mix as a send.",
+    "FB": "Feedback: the voices fed back into the line (through LP), for a metallic, flanged edge.",
+    "LEV": "CHORUS's output level, before the track's own amp.",
+    "LP": "Lowpass in the feedback path: down darkens each pass of FB (the dry and first pass stay bright).",
+    "TRIG": "Trig Restart: ON (the default) restarts the sweep on each note, so every note sweeps alike; OFF lets it run free.",
+    **{f"U{j}": "Unused." for j in range(3, 9)},
 }
 CONTACT = {
     "SRC": "What CONTACT plays: IN (both inputs, averaged), IN L, IN R, or another track T1..T16 (that track's sound after its own filter, amp and pan). Its own track is never its source (silence).",
@@ -494,6 +508,9 @@ def build() -> str:
     CNM = importlib.import_module("dnfw.contact.machines") if HAS_CONTACT else None
     if CNM:
         nav.append(("contact", "CONTACT (FX)"))
+    CHM = importlib.import_module("dnfw.chorus.machines") if HAS_CHORUS else None
+    if CHM:
+        nav.append(("chorus", "CHORUS (FX)"))
     if TM:
         nav.append(("tholet", "THOLET"))
     if PM:
@@ -665,6 +682,16 @@ def build() -> str:
                    "<b>Controls that read --</b> belong to the next stage and do nothing yet."))
         s.append(table(CNM, CONTACT))
 
+    if CHM:
+        s.append("<h2 id=\"chorus\">CHORUS (an FX machine)</h2>")
+        s.append(p("The Monomachine's CHORUS as an FX machine: three voices on one sweep, the delay DEL deep by DEP, fed back through a lowpass, "
+                   "on your <b>input</b> or <b>another track</b>, then through the CHORUS track's own filter, amp, pan, sends, LFOs and p-locks. It is in MACHINE SEL's <b>FX</b> section, after CONTACT.",
+                   "<b>To use it:</b> MACHINE SEL: Chorus on a free track. Set <b>SRC</b> (the track to chorus, or the input), then give it a note: while the note sounds (a long trig, a held key, KEYBOARD HOLD) the chorus plays, so the track's AMP envelope is its gate. "
+                   "Its first 43 ms after it is picked are dry while its line fills (the Monomachine's own start-up). One chorus a track: a second note takes over. The source keeps its own dry sound, so MIX 127 (all wet) mixes with it as a send would.",
+                   "It is mono: the CHORUS track's PAN and the stock's FX sends spread it."))
+        s.append(p("<span class=\"credit\">The chorus: kittito's port of the Monomachine's CHORUS (his DN2mod line, used with his permission), bit for bit; RIFT's FX machine around it.</span>"))
+        s.append(table(CHM, CHORUS))
+
     if TM:
         s.append("<h2 id=\"tholet\">THOLET</h2>")
         s.append(p("A piano that leans toward a Rhodes: one of six real grand-piano hammer transients starts each note, two detuned sets of twelve string partials ring under it, a felt layer softens it after Nils Frahm, EP morphs it toward an electric piano, and a grain cloud (page 2) lets the note break up into grains as it fades.",
@@ -785,6 +812,23 @@ def build() -> str:
 
 
 VERSIONS = [
+    ("0.33", "CHORUS", ["<b>CONTOUR's feedback above B3 never goes silent</b>: at C4 and up FDBK is taken from the surface's output less its own slow average, one step a sample: it keeps moving at every FDBK, stays in key, and costs about a third of the DSP time it did with FDBK up. At or below B3 nothing changed: your patches there sound exactly as before. (An EDGE patch at its defaults can still stall with feedback below B3; RATIO off 1 or DRFT up keeps it moving.)",
+                        "<b>CHORUS</b>, a second FX machine (MACHINE SEL's FX section): the Monomachine's chorus, ported by kittito, on your input or any track: SRC, GAIN, DEL, DEP, SPD, MIX, FB, LEV, and on page 2 LP (the feedback's lowpass) and TRIG (restart the sweep on each note).",
+                        "More room in the DSP: LIGATURE's six modes share one routine, and SILT's players are copied by a loop (the same sound, bit for bit).",
+                        "CONTACT and CHORUS start on one voice when you pick them (VOICE SETUP's VOICES 1): one effect a track, so a new note takes the track's voice over cleanly.",
+                        'A chorus that ever goes non-finite (a NaN reaching its feedback) starts afresh by itself instead of staying silent.',
+                        '<b>[+] and [-] together</b> (hold one transpose key, press the other) open the +Drive menu with SETTINGS selected: YES is RIFT SETTINGS. (The first key still moves the octave a step, as stock does.)',
+                        '<b>The browser\'s DELETE says what it will delete</b>: when ticked samples decide it (ticks are kept while you move between folders), the question reads "DELETE 2 / SELECTED?", with the count even for one, not a bare "DELETE?".',
+                        "One effect a block on an FX track: if two of a CHORUS or CONTACT track's voices meet on a new note, only one plays that block (no doubled chorus or source, no click).",
+                        'A CHORUS track that plays again after a pause starts with an empty delay line: no ghost of what it held before.',
+                        "Under a real DSP overload the voice last in line waits and, after about 43 ms of waiting in a row, is stopped cleanly; the others play whole (v0.34's turn-taking, which was never released, is off).",
+                        'A little more DSP room: the mono chorus skips the stereo width work it never used.',
+                        '<b>A note the DSP has no time for on its first block starts one block later</b> (0.67 ms), the same sound, instead of being lost (once: a note left out again is lost; SMEAR's notes not yet).',
+                        "<b>FLEX recorder trigs at the pattern's scale</b>: R.LEN counts the pattern's own steps at 2x, 1/2x and the rest, as the manual recorder does.",
+                        'R.LEN 1 records up to 468 BPM at 1x (234 at 2x; it was refused above 150 BPM); a take too short to keep says REC REFUSED: TOO SHORT, not NO ROOM.',
+                        "<b>The RECORDER's SAVED is the +Drive's answer</b>: SAVING until the take is written, then SAVED, +DRV FULL or NOT SAVED; IN POOL when the take was never sent to the +Drive (the RECORDER closed before its name).",
+                        "CHORUS with TRIG ON: a retrigger always restarts the sweep, whichever of the track's voices plays it.",
+                        "More DSP room: LIGATURE's per-block rows are written by loops (the same sound, bit for bit)."]),
     ("0.32", "HOLD", ["<b>Notes are no longer cut out</b> when the DSP is busy: a voice the guard leaves out for a moment keeps its note and comes back as soon as there is time (it is stopped only after about 43 ms left out in one note). Before, two blocks left out (about 1.3 ms) ended the note: a FASCIA hit could cut a SILT line out for good, and CONTOUR with FDBK past 2 could cut out every RIFT voice.",
                       "The <b>CPU</b> mark lights only when a voice that had sound to make was left out; idle and finished tracks no longer light it.",
                       "A voice left out again and again is no longer let back in on a guess of its cost that is too low (the frame could run long)."]),

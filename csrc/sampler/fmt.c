@@ -738,9 +738,9 @@ _Static_assert(sizeof spl_fns / sizeof spl_fns[0] == SPL_N, "one formatter a SPA
 CNT_F(0) CNT_F(2) CNT_F(3) CNT_F(4) CNT_F(5) CNT_F(6) CNT_F(7)   /* RIFT: CONTACT's 16 (GAIN: dB, cnt_gain) */
 CNT_F(8) CNT_F(9) CNT_F(10) CNT_F(11) CNT_F(12) CNT_F(13) CNT_F(14) CNT_F(15)
 /* RIFT: CONTACT's GAIN: 0 OFF, else (v - 96) x 12/31 dB to a tenth ("+12.0", "-36.8", "0.0") */
-static void cnt_f1(int v, char *b)
+static void gain_text(const wr_mach_t *m, int v, char *b)
 {
-    int k = fsc_kn(&wr_mach_cnt, 1, (v >> 8) & 0xFF);
+    int k = fsc_kn(m, 1, (v >> 8) & 0xFF);
     if (k <= 0) {
         b[0] = 'O'; b[1] = 'F'; b[2] = 'F'; b[3] = 0;
         return;
@@ -758,9 +758,18 @@ static void cnt_f1(int v, char *b)
     b[i++] = (char)('0' + t % 10);
     b[i] = 0;
 }
+static void cnt_f1(int v, char *b) { gain_text(&wr_mach_cnt, v, b); }
 static void (*const cnt_fns[])(int, char *) = {cnt_f0, cnt_f1, cnt_f2, cnt_f3, cnt_f4, cnt_f5, cnt_f6, cnt_f7,
     cnt_f8, cnt_f9, cnt_f10, cnt_f11, cnt_f12, cnt_f13, cnt_f14, cnt_f15};
 _Static_assert(sizeof cnt_fns / sizeof cnt_fns[0] == CNT_N, "one formatter a CONTACT control");
+/* RIFT v0.33: CHORUS's, as CONTACT's (its GAIN the same dB; its unused U3..U8 "--") */
+#define CHR_F(j) static void chr_f##j(int v, char *b) { if (!chr_live[j]) { b[0] = '-'; b[1] = '-'; b[2] = 0; } else fsc_text(&wr_mach_chr, j, v, b); }
+CHR_F(0) CHR_F(2) CHR_F(3) CHR_F(4) CHR_F(5) CHR_F(6) CHR_F(7)
+CHR_F(8) CHR_F(9) CHR_F(10) CHR_F(11) CHR_F(12) CHR_F(13) CHR_F(14) CHR_F(15)
+static void chr_f1(int v, char *b) { gain_text(&wr_mach_chr, v, b); }
+static void (*const chr_fns[])(int, char *) = {chr_f0, chr_f1, chr_f2, chr_f3, chr_f4, chr_f5, chr_f6, chr_f7,
+    chr_f8, chr_f9, chr_f10, chr_f11, chr_f12, chr_f13, chr_f14, chr_f15};
+_Static_assert(sizeof chr_fns / sizeof chr_fns[0] == CHR_N, "one formatter a CHORUS control");
 FSC_F(0) FSC_F(1) FSC_F(2) FSC_F(3) FSC_F(4) FSC_F(5) FSC_F(6) FSC_F(7)
 FSC_F(8) FSC_F(9) FSC_F(10) FSC_F(11) FSC_F(12) FSC_F(13) FSC_F(14) FSC_F(15)
 FSC_F(16) FSC_F(17) FSC_F(18) FSC_F(19) FSC_F(20) FSC_F(21) FSC_F(22) FSC_F(23)
@@ -848,9 +857,12 @@ void smp_formats(int kind)
     if (kind == CNT_KIND)                       /* RIFT: CONTACT's (FASCIA's records too) */
         for (int j = 0; j < CNT_N; j++)
             RECORD_FMT(cnt_rid[j]) = (void *)cnt_fns[j];
+    if (kind == CHR_KIND)                       /* RIFT v0.33: CHORUS's (FASCIA's records too) */
+        for (int j = 0; j < CHR_N; j++)
+            RECORD_FMT(chr_rid[j]) = (void *)chr_fns[j];
 }
 
-/* v0.48 (impbox, the owner: "exact dt2"): STRT, LEN and LOOP as the DT2's own controls.
+/* v0.48 (a tester, the owner: "exact dt2"): STRT, LEN and LOOP as the DT2's own controls.
  * Its 1.17 OS gives them fine-resolution records (range 0x7800 = 120.00, LEN's default
  * 120.00, the fine flag set), so the knob moves in 1/256 and the screen shows 0.00..120.00.
  * The DN2's own fine controls (FREQ, record 36) are the reference: while the active track is

@@ -1,0 +1,66 @@
+"""RIFT v0.34 (fair turns; the v0.34 release review's B1 and C2): perc.program.mnm_ages in the DSL's run mode,
+with a stand-in for the guard (of the slots that are ours, the last in ORDER is left out each block, room for
+all but one, its bit set in guard.LASTSKIP as guard.skipped() does). The turn goes round every held voice, not
+between the last two; without LASTSKIP (the control) the same voice is left out every block; released voices
+keep giving way first. After the review's qa/v0.34 docs/qa/v0.34/fair_turns.py."""
+import struct
+import types
+
+from dnfw.perc import dsl, guard as G, machines as M, program as PP
+
+SCR = PP.MNM_SCRATCH
+L = types.SimpleNamespace(md=types.SimpleNamespace(mnm=types.SimpleNamespace(scratch=SCR)))
+BUF = 0x300000
+
+
+def _set_type(mem, u, typ):
+    a = M.FRAME + 148 + 2 * u
+    w = mem.get(a & ~3)
+    w = (w & 0x0000FFFF) | (typ << 16) if a & 2 else (w & 0xFFFF0000) | typ
+    mem.put(a & ~3, w)
+
+
+def _run(types_, blocks, released=(), fair=True):
+    mem = dsl.Mem()
+    for u in range(16):
+        _set_type(mem, u, types_.get(u, 0))
+        mem.put(PP.BUFFERS + 4 * u, BUF + 0x100 * u)
+        for k in range(32):
+            mem.put(BUF + 0x100 * u + 4 * k, struct.unpack("<I", struct.pack("<f", 0.5))[0])
+    left = []
+    for b in range(blocks):
+        mem.put(PP.TRIG_WORD, (sum(1 << u for u in types_) << 16) if b == 0 else 0)
+        mem.put(PP.OFF_WORD, sum(1 << u for u in released) if b == 1 else 0)
+        if not fair:
+            mem.put(G.LASTSKIP, 0)
+        PP.mnm_ages(dsl.Prog("run", mem), L)
+        if G.FAIR_TURNS:
+            assert mem.get(G.LASTSKIP) == 0
+        ours = [u for u in (mem.get(SCR + PP.ORDER_OFF + 4 * i) for i in range(16)) if u in types_]
+        out = ours[-1] if b >= 2 else None
+        if out is not None:
+            mem.put(G.LASTSKIP, 1 << out)
+        left.append(out)
+    return left[2:]
+
+
+THREE = {0: 20, 1: 18, 2: 25}                     # SILT, FASCIA, CONTOUR (the runner's mixcut)
+
+
+def test_the_turn_goes_round_all_held_voices_or_the_same_one_waits():
+    """RIFT v0.35 (owner: the clean stop, not turns): with FAIR_TURNS off the same voice (the last in the order)
+    waits every block, so the guard stops it cleanly after STEAL_AT; on, the turn goes round them all"""
+    if G.FAIR_TURNS:
+        assert _run(THREE, 14) == [2, 1, 0] * 4
+        assert _run({u: 18 for u in range(5)}, 22) == [4, 3, 2, 1, 0] * 4
+    else:
+        assert _run(THREE, 14) == [2] * 12
+        assert _run({u: 18 for u in range(5)}, 22) == [4] * 20
+
+
+def test_the_control_without_turns_leaves_the_same_voice_out():
+    assert _run(THREE, 14, fair=False) == [2] * 12
+
+
+def test_released_voices_still_give_way_first():
+    assert _run(THREE, 14, released=(2,)) == [2] * 12

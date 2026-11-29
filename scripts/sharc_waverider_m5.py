@@ -83,6 +83,7 @@ from dnfw.digidrum import program as DDP                           # noqa: E402 
 from dnfw.contour import program as CTP                            # noqa: E402  (RIFT v0.20: CONTOUR's, in FASCIA's walk)
 from dnfw.spall import program as SPLP                            # noqa: E402  (RIFT v0.25: SPALL's, in FASCIA's walk)
 from dnfw.contact import program as CNP                           # noqa: E402  (RIFT: CONTACT's, the FX machine, in FASCIA's walk)
+from dnfw.chorus import program as CHP                            # noqa: E402  (RIFT v0.33: CHORUS's, an FX machine, in FASCIA's walk)
 from dnfw.plateau import program as PLP                            # noqa: E402  (RIFT v0.17: PLATEAU's, in FASCIA's walk)
 from dnfw.glass import program as GLP                              # noqa: E402  (RIFT v0.18: GLASS, at the walk's end)
 from dnfw.perc.program import RIFT as PP_RIFT                    # noqa: E402
@@ -114,6 +115,7 @@ PL_L = PLP.layout()             # RIFT v0.17: PLATEAU (type 24), in FASCIA's wal
 CT_L = CTP.layout()             # RIFT v0.20: CONTOUR (type 25), in FASCIA's walk
 SP_L = SPLP.layout()            # RIFT v0.25: SPALL (type 26), in FASCIA's walk
 CN_L = CNP.layout()             # RIFT: CONTACT (type 27), the FX machine, in FASCIA's walk
+CH_L = CHP.layout()             # RIFT v0.33: CHORUS (type 28), an FX machine, in FASCIA's walk
 GL_L = GLP.layout()             # RIFT v0.18: GLASS (filter 6), at FASCIA's walk's end
 
 
@@ -408,6 +410,13 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None):
                     tap["inb"] = [m2.word(st, SM.IN_BUF + 4 * i) or 0 for i in range(64)]
                     p_, mem = CNP.run_voice(CN_L, None, t, mem)
                     nw = CNP.VOICE_WORDS
+                elif ty == CHP.TYPE:                 # RIFT v0.33: CHORUS (dnfw.chorus.program), in the same walk;
+                    # its sources as it reads them, kept for live (as CONTACT's)
+                    tap["trk"] = [[m2.word(st, SM.TRK_BUF + SM.TRK_STRIDE * k + 4 * i) or 0 for i in range(64)]
+                                  for k in range(16)]
+                    tap["inb"] = [m2.word(st, SM.IN_BUF + 4 * i) or 0 for i in range(64)]
+                    p_, mem = CHP.run_voice(CH_L, None, t, mem)
+                    nw = CHP.VOICE_WORDS
                 elif ty == PLP.TYPE:                 # RIFT v0.17: PLATEAU (dnfw.plateau.program), in the same walk;
                     # its input, the tracks' blocks as it reads them (TRK_BUF), kept for live
                     tap["trk"] = [[m2.word(st, SM.TRK_BUF + SM.TRK_STRIDE * k + 4 * i) or 0 for i in range(64)]
@@ -527,8 +536,8 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None):
                                "out": [V.bits_f32(x) for x in got.get(t, {}).get("out", [])],
                                "bits": list(got.get(t, {}).get("out", [])),
                                "model_steps": model[t]["steps"],
-                               **({"trk": tap["trk"]} if model[t]["type"] in (PLP.TYPE, CNP.TYPE) and "trk" in tap else {}),
-                               **({"inb": tap["inb"]} if model[t]["type"] == CNP.TYPE and "inb" in tap else {})}
+                               **({"trk": tap["trk"]} if model[t]["type"] in (PLP.TYPE, CNP.TYPE, CHP.TYPE) and "trk" in tap else {}),
+                               **({"inb": tap["inb"]} if model[t]["type"] in (CNP.TYPE, CHP.TYPE) and "inb" in tap else {})}
                            for t in model})
         out["glass"].append({t: {**g_, "model": tap.get("glass_model", {}).get(t), "dsp": tap.get("glass_dsp", {}).get(t)}
                              for t, g_ in tap.get("glass_in", {}).items()})
@@ -703,7 +712,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,digidrum,dstress,gmode,contour,spall,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,digidrum,dstress,gmode,contour,spall,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -874,6 +883,10 @@ def main(argv=None):
                                 lambda: step_glass(warm(), sound, machines)),
                                ("contact", "CONTACT (the FX machine's phase 0) bit-exact, its sources, one voice a track, garbage, beside FASCIA (RIFT)",
                                 lambda: step_contact(warm(), sound, machines)),
+                               ("guardmark", "the guard's CPU mark on a struck note, its steal in a row and a left-out note kept, each with a control (RIFT v0.34, v0.36)",
+                                lambda: step_guardmark(warm(), sound, machines)),
+                               ("chorus", "CHORUS (kittito's Monomachine chorus, an FX machine) bit-exact to its model and live, its sources, moving knobs, TRIG, garbage, beside FASCIA (RIFT v0.33)",
+                                lambda: step_chorus(warm(), sound, machines)),
                                ("mverb", "the master reverb in the stock core's place, bit-exact to live.Verb (RIFT v0.21)",
                                 lambda: step_mverb(warm, sound, machines)),
                                ("rcost", "each RIFT machine's worst block on the unit's cost model; SMEAR's VOC within its guard's peak (RIFT v0.18)",
@@ -1596,7 +1609,7 @@ def step_stress(init, sound, machines) -> dict:
         return f.to_bytes()
     re_, se, ee, le = scenario("E", 16, e_frame)
     rf, sf, ef, lf = scenario("F", 20, c_frame, memory_clock=True)   # v0.34: C's worst case on the memory clock
-    # v0.49 (NiKo, v0.47: an ONESHOT kick crunchy beside SID and PERC at ~85 %): G, twelve P-I
+    # v0.49 (a tester, v0.47: an ONESHOT kick crunchy beside SID and PERC at ~85 %): G, twelve P-I
     # voices (all controls moving) and a SID on tracks 0..12, an ONESHOT (SAMP 4) on track 15,
     # the last our loop renders, on the memory clock; G0 the ONESHOT alone. The guard holds
     # the sample's time back from PERC's: its output equals G0's in every block
@@ -1690,7 +1703,7 @@ def step_rstress(init, sound, machines) -> dict:
     (4 L2 + 10 DDR), EMUCLK moved by it, so the frame guard decides as on the unit).
     C: sixteen FASCIA voices, every control random every block (choices included), a new note
     on the next track each block. E: fifteen FASCIA voices struck on block 1, track 0
-    retriggered every block. G (v0.49's, NiKo's): heavy FASCIA voices on tracks 0..12, a new
+    retriggered every block. G (v0.49's, a tester's): heavy FASCIA voices on tracks 0..12, a new
     note each block, an ONESHOT (SAMP 4) on track 15; G0 the ONESHOT alone: the guard gives the
     sample its time first, so its output is G0's, block for block. Each block must end, our
     voices done by 0.8 of the frame, voices left out and counted when time is short, every
@@ -2366,7 +2379,7 @@ def step_smp(init, sound, machines, blocks) -> dict:
     t0 = time.perf_counter()
     runs["kick"] = rb(init, frames(ONE, smp_words()), blocks)
     runs["kick_up"] = rb(init, frames(ONE, smp_words({SM.TUNE_REC: 72})), blocks)
-    # v0.51 (impbox: TUNE played whole semitones, -0.01 a semitone down, 0.5 as 0): TUNE's word with
+    # v0.51 (a tester: TUNE played whole semitones, -0.01 a semitone down, 0.5 as 0): TUNE's word with
     # a fraction, +0.50 (0x4080) and -0.01 (0x3ffd): the rate is 2^(word's semitones / 12)
     tslot = SM.RECORDS[SM.TUNE_REC][0]
     runs["kick_half"] = rb(init, frames(ONE, {**smp_words(), tslot: 0x4080}), blocks)
@@ -3000,7 +3013,7 @@ def step_rec(init, sound, machines, blocks) -> dict:
 # -- step 3f: a FLEX take's level (v0.50) ----------------------------------------------------------
 
 def step_flexlevel(init, sound, machines) -> dict:
-    """v0.50 (impbox, Error Kit, AnnKorr on v0.49: a FLEX take of a track "very quiet .. max
+    """v0.50 (a tester, Error Kit, AnnKorr on v0.49: a FLEX take of a track "very quiet .. max
     everything to hear it"). Track 0 ONESHOT on SAMP 3 looping (PLAY 80, LOOP 20) at its
     defaults; RECORD NOW from TRK1 (the engine's own bucket, 0x1c244d's: the runner's all-zero
     routing sums every track there, and only track 0 sounds) into a slot, with the channel word's
@@ -4772,6 +4785,207 @@ def step_contact(init, sound, machines) -> dict:
     return {"ok": all(checks.values()), "checks": checks, "numbers": res}
 
 
+def ch_frame(sound, machines, chs: dict, trig=(), fascias=None) -> bytes:
+    """RIFT v0.33: cn_frame's, CHS = {t: knobs} on CHORUS"""
+    from dnfw.fascia import bench as FB          # noqa: PLC0415
+    from dnfw.chorus import bench as HB          # noqa: PLC0415
+    f = base_frame(sound, machines, t0=CHP.TYPE if 0 in chs else FSM.TYPE, trigger=False)
+    for t, kn in chs.items():
+        f.header(FR.MACHINE, t, CHP.TYPE)
+        for w, ride in zip(HB.knobs_words(kn), HB.RIDES):
+            f.param(t, FSM.SLOTS[ride][1], w)
+        f.header(FR.NOTE, t, FB.note_word(60.0))
+        f.header(FSP.VEL_OFFSET, t, 127 << 8)
+    for t, (panel, note, vel) in (fascias or {}).items():
+        f.header(FR.MACHINE, t, FSM.TYPE)
+        for c, word in FB.panel_words(panel).items():
+            f.param(t, FSM.SLOTS[c][1], word)
+        f.header(FR.NOTE, t, FB.note_word(note))
+        f.header(FSP.VEL_OFFSET, t, FB.vel_word(vel))
+    for t in trig:
+        f.trigger(t, masks=(34,))
+    for t in range(16):
+        f.put(0xA5A + 2 * t, t)
+    return f.to_bytes()
+
+
+def ch_live(rr, t: int, knobs_of, on_from: int, trigs=(), skip_fade=True):
+    """live.Voice for slot T from ON_FROM on (silence before; its chorus set up on its first block), on the
+    sources the DSP read at FASCIA's entry; TRIGS the blocks a note came in"""
+    import numpy as np                           # noqa: PLC0415
+    from dnfw.chorus import bench as HB, live as HV   # noqa: PLC0415
+    v = HV.Voice()
+    out = []
+    for b, blk in enumerate(rr.get("fsc", [])):
+        e = blk.get(t, {})
+        if b < on_from or "trk" not in e:
+            out.append(np.zeros(32, np.float32))
+            continue
+        k = HB.live_knobs(HB.knobs_seen(HB.knobs_words(knobs_of(b))))
+        o = HV.option(k["SRC"], HV.NSRC)
+        words = e["inb"] if o < 3 else e["trk"][o - 3]
+        lr = np.array(words, np.uint32).view(np.float32)
+        out.append(np.asarray(v.block(k, lr[:32], lr[32:], t, b in trigs), np.float32))
+        if skip_fade:                            # as ch_skip_fade's poke, after its first block
+            v.mem.put(HV._STATE + 4 * HV.CH.S["count"], 128)
+    return out
+
+
+def ch_skip_fade(hooks: dict, tracks=(0,)) -> dict:
+    """the start-up fade (kittito's, the MnM's: the wet muted for 128 MnM blocks) skipped once a track's chorus
+    is set up, so a short run reaches the wet: its count poked to 128 at the block's start (the DSP and its
+    model read the same word); one long case runs the fade as it is"""
+    from dnfw.waverider import dsp as _d          # noqa: PLC0415
+    prev = hooks.get(dsp.PERC_SW)
+
+    def at(r):
+        if prev:
+            prev(r)
+        for t in tracks:
+            room = _d.CHORUS_DDR + CHP.STATE_STRIDE * t
+            if (m2.word(r.state, room + 4 * CHP.CH.S["kind"]) or 0) == CHP.TRACK_MAGIC:
+                m2.poke(r.state, room + 4 * CHP.CH.S["count"], 128)
+    return {**hooks, dsp.PERC_SW: at}
+
+
+def step_chorus(init, sound, machines) -> dict:
+    """RIFT v0.33 (owner, 2026-11-28: kittito's Monomachine chorus as an FX machine): CHORUS's assembled code
+    against its model (every slot, every block) and live.Voice (kittito's chorus in its own model, on the
+    sources the DSP read), bit for bit, in FASCIA's walk: every input source at GAIN off, unity and top; SRC T2
+    beside a FASCIA note on track 2; every knob moving block by block (DEL, DEP, SPD, MIX, FB, LP, LEV); TRIG ON
+    restarting its sweep on a second note, TRIG OFF not; its own track (silence); the input's garbage (NaN,
+    inf, 1e30) leaving no non-finite or runaway sample; and beside fifteen FASCIA voices under the guard, the
+    clock made to move, no more voices left out than with the sixteenth a silent FASCIA. Its cost, measured."""
+    import math                                  # noqa: PLC0415
+    import numpy as np                           # noqa: PLC0415
+    from dnfw.chorus import bench as HB          # noqa: PLC0415
+    from dnfw.perc import guard as G             # noqa: PLC0415
+    res, bad = {}, []
+    rng = np.random.default_rng(28)
+    noise = [int(x) for x in rng.uniform(-0.8, 0.8, 64).astype(np.float32).view(np.uint32)]
+
+    def poke_in(words):
+        def at(r):
+            for i, w in enumerate(words):
+                m2.poke(r.state, SM.IN_BUF + 4 * i, w)
+        return {dsp.PERC_SW: at}
+
+    def judge(name, rr, want, t=0, need_sound=True):
+        ex = fsc_exact(rr)
+        lb, dmax = fsc_vs_live(rr, t, want)
+        got = [np.array(b_, np.uint32).view(np.float32) for b_ in fsc_bits(rr, t) if b_ is not None]
+        pk = float(max((np.max(np.abs(g)) for g in got), default=0.0))
+        # (the wet reached: well past MIX 127's 1/128 of the dry, 0.0063 for this input at unity)
+        ok = bool(rr["ok"] and ex[1:] == (0, 0) and lb == 0 and (pk > 0.05 if need_sound else pk == 0.0))
+        res[name] = {"ok": ok, "model_mismatch": ex[1:], "live_blocks_differing": lb, "max_abs_diff": dmax,
+                     "peak": pk, "halt": rr.get("halt")}
+        if not ok:
+            bad.append(name)
+        print(f"    chorus {name}: {'ok' if ok else 'FAIL'} (max |dsp - live| {dmax:.3g}, peak {pk:.3g})", flush=True)
+    for o in range(3):
+        for gain in (0, 96, 127):
+            kn = HB.panel_knobs(SRC=HB.src_knob(o), GAIN=gain, DEL=6)   # (DEL 6: the line's wet within a short run)
+            rr = run_blocks(init, lambda b, kn=kn: ch_frame(sound, machines, {0: kn}, trig=(0,) if b == 1 else ()), 8,
+                            extra_hooks=ch_skip_fade(poke_in(noise)))
+            judge(f"SRC {HB.CM.SOURCES[o]}, GAIN {gain}", rr, ch_live(rr, 0, lambda b, kn=kn: kn, 1, (1,)),
+                  need_sound=gain > 0)
+    fpanel = fsc_audition()["01_tubular_bell"][0]
+    noise2 = [int(x) for x in rng.uniform(-0.6, 0.6, 64).astype(np.float32).view(np.uint32)]
+
+    def trk2(r):
+        for i, w in enumerate(noise2):
+            m2.poke(r.state, SM.TRK_BUF + SM.TRK_STRIDE * 1 + 4 * i, w)
+    k2 = HB.panel_knobs(SRC=HB.src_knob(3 + 1), DEL=6)
+    rr = run_blocks(init, lambda b: ch_frame(sound, machines, {0: k2}, trig=(0,) if b == 1 else (),
+                                            fascias={1: (fpanel, 60, 1.0)}), 8, extra_hooks=ch_skip_fade({dsp.PERC_SW: trk2}))
+    judge("SRC T2 (track 2's block, beside a FASCIA note on track 2)", rr, ch_live(rr, 0, lambda b: k2, 1, (1,)))
+    mv = np.random.default_rng(281)
+    seq = [HB.panel_knobs(SRC=HB.src_knob(0), DEL=int(mv.integers(0, 12)), **{c: int(mv.integers(0, 128)) for c in ("DEP", "SPD", "MIX", "FB", "LP", "LEV")})
+           for _ in range(14)]
+    rr = run_blocks(init, lambda b: ch_frame(sound, machines, {0: seq[b]}, trig=(0,) if b == 1 else ()), 14,
+                    extra_hooks=ch_skip_fade(poke_in(noise)))
+    judge("every knob moving, block by block", rr, ch_live(rr, 0, lambda b: seq[b], 1, (1,)))
+    for tv in (0, 1):
+        kt = HB.panel_knobs(SRC=HB.src_knob(0), TRIG=(tv * 128 + 64) // 2, SPD=100, DEP=110, DEL=6)
+        rr = run_blocks(init, lambda b, kt=kt: ch_frame(sound, machines, {0: kt}, trig=(0,) if b in (1, 6) else ()), 10,
+                        extra_hooks=ch_skip_fade(poke_in(noise)))
+        judge(f"TRIG {'ON' if tv else 'OFF'}, a second note at block 6", rr, ch_live(rr, 0, lambda b, kt=kt: kt, 1, (1, 6)))
+    ko = HB.panel_knobs(SRC=HB.src_knob(3 + 0), DEL=6)
+    rr = run_blocks(init, lambda b: ch_frame(sound, machines, {0: ko}, trig=(0,) if b == 1 else ()), 6,
+                    extra_hooks=ch_skip_fade(poke_in(noise)))
+    judge("its own track (T1 on track 1): silence", rr, ch_live(rr, 0, lambda b: ko, 1, (1,)), need_sound=False)
+    # the start-up fade as it is: the wet muted for its first 128 MnM blocks (64 here), then the chorus
+    kd = HB.panel_knobs(SRC=HB.src_knob(0))
+    rr = run_blocks(init, lambda b: ch_frame(sound, machines, {0: kd}, trig=(0,) if b == 1 else ()), 70,
+                    extra_hooks=poke_in(noise))
+    want = ch_live(rr, 0, lambda b: kd, 1, (1,), skip_fade=False)
+    judge("the start-up fade as it is (70 blocks: the wet from block 65)", rr, want)
+    late = [float(np.max(np.abs(w_))) for w_ in want[66:]]
+    early = [float(np.max(np.abs(w_))) for w_ in want[2:64]]
+    fade_ok = bool(late and early and min(late) > 10 * max(early))
+    res["the wet after the fade"] = {"ok": fade_ok, "early_peak": max(early, default=0), "late_peak": min(late, default=0)}
+    if not fade_ok:
+        bad.append("the wet after the fade")
+    print(f"    chorus the wet after the fade: {'ok' if fade_ok else 'FAIL'}", flush=True)
+    junk = [0x7FC00000, 0x7F800000, 0xFF800000, 0x7149F2CA] * 16          # NaN, inf, -inf, 1e30
+    kg = HB.panel_knobs(SRC=HB.src_knob(0), GAIN=127, LEV=127, FB=127, DEL=6)
+    rr = run_blocks(init, lambda b: ch_frame(sound, machines, {0: kg}, trig=(0,) if b == 1 else ()), 8,
+                    extra_hooks=ch_skip_fade(poke_in(junk)))
+    fin = rr["ok"] and all(math.isfinite(x) and abs(x) <= 64 for blk in rr["buffers"] for t in range(16) for x in blk[t])
+    res["garbage input"] = {"ok": bool(fin), "halt": rr.get("halt")}
+    print(f"    chorus garbage input: {'ok' if fin else 'FAIL'}", flush=True)
+    kc = HB.panel_knobs(SRC=HB.src_knob(0))
+    r_on = run_blocks(init, lambda b: ch_frame(sound, machines, {0: kc}, trig=(0,) if b == 1 else ()), 6, extra_hooks=poke_in(noise))
+    r_off = run_blocks(init, lambda b: ch_frame(sound, machines, {0: kc}, trig=()), 6, extra_hooks=poke_in(noise))
+    cost = (r_on.get("instructions", 0) - r_off.get("instructions", 0)) // 4 if r_on["ok"] and r_off["ok"] else None
+    res["cost"] = {"instructions_a_block": cost}
+    print(f"    chorus cost: {cost} instructions a block over an idle slot", flush=True)
+    K, P = 2, 666_667
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    pats = fsc_audition()
+    names = sorted(pats)
+
+    def stress(with_ch):
+        b_now = {"b": 0}
+
+        def clock(r):
+            base = (b_now["b"] + 1) * P
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const((base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r):
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, (base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            for i, w in enumerate(noise):
+                m2.poke(r.state, SM.IN_BUF + 4 * i, w)
+        hooks = {dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+        fas = {t: (pats[names[t % len(names)]][0], 48 + t, 1.0) for t in range(1, 16)}
+
+        def fb(b):
+            b_now["b"] = b
+            if with_ch:
+                return ch_frame(sound, machines, {0: kc}, trig=tuple(range(16)) if b == 2 else (), fascias=fas)
+            return ch_frame(sound, machines, {}, trig=tuple(range(1, 16)) if b == 2 else (),
+                            fascias={**fas, 0: (fpanel, 40, 0.0)})
+        rr = run_blocks(init, fb, 16, extra_hooks=hooks)
+        sk = m2.word(rr["state"].state, G.SKIPS) if rr["ok"] else None
+        fin_ = rr["ok"] and all(math.isfinite(x) for blk in rr["buffers"] for t in range(16) for x in blk[t])
+        return rr["ok"], sk, fin_
+    ok_a, sk_a, fin_a = stress(True)
+    ok_b, sk_b, fin_b = stress(False)
+    st_ok = bool(ok_a and ok_b and fin_a and fin_b and sk_a is not None and sk_b is not None and sk_a <= sk_b + 1)
+    res["beside fifteen FASCIA voices"] = {"ok": st_ok, "skips_with_chorus": sk_a, "skips_without": sk_b}
+    print(f"    chorus beside fifteen FASCIA: {'ok' if st_ok else 'FAIL'} (skips {sk_a} with, {sk_b} without)", flush=True)
+    checks = {
+        "every case bit-exact to the model and live (sources, gains, moving knobs, TRIG, its own track)": not bad,
+        "the input's garbage: nothing non-finite or past 64 leaves our code": bool(fin),
+        "beside fifteen FASCIA voices under the guard: no more than one more voice left out than without it": st_ok,
+        "its cost measured": cost is not None,
+    }
+    return {"ok": all(checks.values()), "checks": checks, "numbers": res}
+
+
 def step_contour(init, sound, machines) -> dict:
     """RIFT v0.20: CONTOUR's assembled code against live.Voice, bit for bit, in FASCIA's walk: the defaults (a
     note, a retrigger); every surface with MORPH, FOLD, GRIT, FM, FDBK, WARP, DRFT and ROT on; every knob
@@ -5158,7 +5372,10 @@ def step_mixcut(init, sound, machines) -> dict:
               # with FASCIA struck over them, SILT and CONTOUR come back within the run (until v0.31, CONTOUR was
               # silent from FASCIA's strike to the end)
               "K3: SILT, FASCIA and CONTOUR each heard again in the last 16 blocks (none silenced for the note)":
-                  all(back("K3 SAFE", t) for t in range(3))}
+                  all(back("K3 SAFE", t) for t in range(3)),
+              # RIFT v0.34 (fair turns): on LOOSE too (v0.32 left CONTOUR, last in the order, out to the end there)
+              **({"K3 LOOSE: SILT, FASCIA and CONTOUR each heard again in the last 16 blocks (fair turns)":
+                  all(back("K3 LOOSE", t) for t in range(3))} if __import__("dnfw.perc.guard", fromlist=["x"]).FAIR_TURNS else {})}
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 
@@ -5654,6 +5871,11 @@ GLASS_SLOT = 5_000                     # RIFT v0.22: GLASS's worst cost a slot a
 _GL_HEAVY = {67: 0x4000, 68: 0x7400, 66: 0x3F80, 69: 0x6400, 70: 0x7F00, 71: 0x1800, 72: 0x3000, 73: 0x1000, 74: 0x7000}
 
 
+def _chr_heavy():
+    from dnfw.chorus import bench as HB          # noqa: PLC0415
+    return HB.panel_knobs(SRC=HB.src_knob(0), DEL=127, DEP=127, FB=100, SPD=127)
+
+
 def step_rcost(init, sound, machines) -> dict:
     """RIFT v0.18 (the owner's unit went silent after a SMEAR note: the emulator counts instructions,
     the unit also waits on memory): each machine's worst block on the unit's cost model --
@@ -5693,6 +5915,7 @@ def step_rcost(init, sound, machines) -> dict:
             "SPALL (TONE, SUM: six oscillators, dense clumps)": (lambda b: sp_frame(sound, machines, {0: (_spl_heavy(), 48.0)}, trig=(0,) if b == 1 else ()), 8),
             "CONTOUR (every land control on, MORPH into EDGE)": (lambda b: ct_frame(sound, machines, {0: (_ctr_heavy(), 48.0)}, trig=(0,) if b == 1 else ()), 8),
             "CONTOUR 4 steps (the same, FDBK on, note 84)": (lambda b: ct_frame(sound, machines, {0: (_ctr_heavy(), 84.0)}, trig=(0,) if b == 1 else ()), 8),
+            "CHORUS (DEL 127, DEP 127, FB 100, the input; RIFT v0.35)": (lambda b: ch_frame(sound, machines, {0: _chr_heavy()}, trig=(0,) if b == 1 else ()), 8),
             "15 WaveTone tracks, Multi-Mode": (lambda b: glass_frame(sound, machines, {t: _GL_HEAVY for t in range(1, 16)}, {}, trig=tuple(range(1, 16)) if b == 1 else (), filt=0), 8),
             "15 WaveTone tracks on GLASS (RES high, ENV, LPG)": (lambda b: glass_frame(sound, machines, {t: _GL_HEAVY for t in range(1, 16)}, {}, trig=tuple(range(1, 16)) if b == 1 else ()), 8),
         }
@@ -6447,6 +6670,116 @@ def step_gstress(init, sound, machines) -> dict:
             out["our_end_over_P"] is not None and out["our_end_over_P"] <= 0.8,
         "every buffer finite": fin,
         "between the downbeats, at least six of the sixteen tracks heard (the clock at three times the instructions)": bool(heard) and sorted(heard)[len(heard) // 2] >= 6,   # (v0.29: 8 of 16 at K = 3, three times the instructions)
+    }
+    return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+def step_guardmark(init, sound, machines) -> dict:
+    """RIFT v0.34 (the v0.32 release review's B2, B4 and C1): the guard's CPU mark and steal, each with a
+    control, the clock made to move as fstress does.
+    MARK: sixteen FASCIA notes struck together from silence at three times the instructions: every slot left
+    out on that block is in SKIPMASK (a new note left out is lost whole: the mark must show it); the control,
+    the same sixteen tracks never struck, sets no bit (idle slots never light it).
+    STEAL: one held FASCIA note, then every block made to run out of time (the clock a frame on): after
+    STEAL_AT left-out blocks in a row it is stolen, so it stays silent once the clock is back, until its next
+    note sounds again; the control, the same note left out on every other block for as many blocks, is never
+    stolen (strikes count in a row) and is heard when the clock is back."""
+    from dnfw.perc import guard as G
+    K, P = 3, 666_667
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    pats = fsc_audition()
+    out = {}
+
+    def hooks_for(b_now, late):
+        def clock(r):
+            base = (b_now["b"] + 1) * P + (P if late(b_now["b"]) else 0)
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const((base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r):
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, (base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+        h = {dsp.PERC_SW: at_perc}
+        h.update({s_: clock for s_ in sites})
+        return h
+    panel = pats["20_snare_wires"][0]
+    tracks = {t: (panel, 48 + (t * 5) % 24, 0.9) for t in range(16)}
+    for label, struck in (("mark", True), ("mark control", False)):
+        b_now = {"b": 0}
+
+        def fb(b, struck=struck):
+            b_now["b"] = b
+            return fsc_frame(sound, machines, tracks, trig=tuple(range(16)) if struck and b == 2 else ())
+        rr = run_blocks(init, fb, 3, extra_hooks=hooks_for(b_now, lambda b: False))
+        st = rr.get("state")
+        mask = m2.word(st.state, G.SKIPMASK) if rr["ok"] else None
+        rr.pop("state", None)
+        blk = rr["fsc"][2] if rr["ok"] and len(rr["fsc"]) > 2 else {}
+        left = [t for t in range(16) if not (t in blk and V.peak(blk[t]["out"]) > 1e-6)]
+        out[label] = {"ok": rr["ok"], "skipmask": mask, "left_out_on_the_strike": left}
+        print(f"    guardmark {label}: {out[label]}", flush=True)
+    bell = {0: (pats["01_tubular_bell"][0], 60, 1.0)}
+    steal_n = G.STEAL_AT + 6
+    for label, late in (("steal", lambda b: 3 <= b < 3 + steal_n),
+                        ("steal control", lambda b: 3 <= b < 3 + 2 * steal_n and b % 2 == 1)):
+        b_now = {"b": 0}
+        span = 2 * steal_n if label == "steal control" else steal_n
+        back, renote = 3 + span + 2, 3 + span + 8
+        nb = renote + 4
+
+        def fb(b, renote=renote):
+            b_now["b"] = b
+            return fsc_frame(sound, machines, bell, trig=(0,) if b in (1, renote) else ())
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks_for(b_now, late))
+        heard = [bool(rr["ok"] and b < len(rr["fsc"]) and 0 in rr["fsc"][b] and V.peak(rr["fsc"][b][0]["out"]) > 1e-6)
+                 for b in range(nb)]
+        rr.pop("state", None)
+        out[label] = {"ok": rr["ok"], "heard_before": heard[2], "heard_when_back": any(heard[back:renote]),
+                      "heard_after_the_next_note": any(heard[renote:])}
+        print(f"    guardmark {label}: {out[label]}", flush=True)
+    # RIFT v0.36 (the v0.32 review's B2): a note left out on its struck block is kept (KEPT) and starts on the
+    # next block, the same sound one block late; the control, the same note on time, keeps nothing
+    def one(label, strike, late_b, nb):
+        b_now = {"b": 0}
+
+        def fb(b):
+            b_now["b"] = b
+            return fsc_frame(sound, machines, bell, trig=(0,) if b == strike else ())
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks_for(b_now, lambda b: b in late_b if isinstance(late_b, tuple) else b == late_b))
+        st = rr.get("state")
+        kept = m2.word(st.state, G.KEPT) if rr["ok"] and st is not None else None
+        rr.pop("state", None)
+        outs = [rr["fsc"][b][0]["out"] if rr["ok"] and b < len(rr["fsc"]) and 0 in rr["fsc"][b] else None
+                for b in range(nb)]
+        return rr["ok"], kept, outs
+    ok1, kept1, _ = one("kept after the strike", 1, 1, 2)
+    ok2, kept2, late_o = one("kept, started", 1, 1, 3)
+    ok3, kept3, ref_o = one("on time", 2, -1, 3)
+    okc, keptc, _ = one("control", 1, -1, 2)
+    # (the v0.33 re-cut's R-B2: kept once only: left out on its struck block and on the next, the note is not kept again)
+    ok4, kept4, _ = one("left out twice", 1, (1, 2), 3)
+    late_heard = [o is not None and V.peak(o) > 1e-6 for o in late_o]
+    same = bool(late_o[2] is not None and ref_o[2] is not None and list(late_o[2]) == list(ref_o[2]))
+    out["kept"] = {"ok": ok1 and ok2 and ok3 and okc and ok4, "kept_after_twice": kept4, "kept_after_strike": kept1, "kept_after_next": kept2,
+                   "kept_control": keptc, "heard": late_heard, "same_as_on_time": same}
+    print(f"    guardmark kept: {out['kept']}", flush=True)
+    m, mc, s_, sc = out["mark"], out["mark control"], out["steal"], out["steal control"]
+    checks = {
+        "every block returns": all(o["ok"] for o in out.values()),
+        "MARK: SKIPMASK is exactly the slots left out on the strike block (none that sounded), and some were": bool(
+            m["skipmask"] is not None and m["left_out_on_the_strike"]
+            and m["skipmask"] == sum(1 << t for t in m["left_out_on_the_strike"])),
+        "MARK control: idle slots never struck set no bit": mc["skipmask"] == 0,
+        "STEAL: left out STEAL_AT blocks in a row, the note is stolen (silent when time is back), the next note sounds":
+            bool(s_["heard_before"] and not s_["heard_when_back"] and s_["heard_after_the_next_note"]),
+        "STEAL control: left out on every other block as long, never stolen (heard when time is back)":
+            bool(sc["heard_before"] and sc["heard_when_back"]),
+        "KEPT: a note left out on its struck block is kept (bit set), starts on the next (heard, the bit cleared), "
+        "the same sound as the note struck on that block": bool(out["kept"]["kept_after_strike"] == 1
+            and out["kept"]["kept_after_next"] == 0 and not out["kept"]["heard"][1] and out["kept"]["heard"][2]
+            and out["kept"]["same_as_on_time"]),
+        "KEPT control: the same note on time keeps nothing": out["kept"]["kept_control"] == 0,
+        "KEPT once only (R-B2): left out on its struck block and the next, nothing is kept after": out["kept"]["kept_after_twice"] == 0,
     }
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 

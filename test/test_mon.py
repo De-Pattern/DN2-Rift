@@ -1,4 +1,4 @@
-"""v0.59 MON (owner, 2026-11-17: the RECORDER's C; niko_24956's "a monitor switch to choose if
+"""v0.59 MON (owner, 2026-11-17: the RECORDER's C; a tester's "a monitor switch to choose if
 input src can be heard or not while recording"): with MON on, SRC IN and the recorder armed or
 recording, the DSP's pvmix adds the input to the main mix at unity; otherwise the mix is untouched
 (each "otherwise" its own case, so a MON that ignored any of them fails)."""

@@ -2160,18 +2160,30 @@ class SG(OP.OG):
     def players_copy(self, out: bool) -> None:
         """the players' words between the voice (L2) and their L1 rows"""
         p, C = self.p, self.L.C
+        # RIFT v0.32 (the DSP's room): the same words, copied by runs where both sides are contiguous, a
+        # word at a time in a loop (the cnt0 word its count, R0 and R12 as before), not 96 unrolled moves
+        runs = []
+        for name in ("slp", "sbow", "sdx", "sdy", "sw", "scnt"):
+            v, r = VOICE[name], 8 * PLA.index(name)
+            if runs and runs[-1][0] + runs[-1][2] == v and runs[-1][1] + runs[-1][2] == r:
+                runs[-1][2] += 8
+            else:
+                runs.append([v, r, 8])
+        # (v0.33: I1 the voice's side, not I3: FASCIA's walk never post-modifies I0, I3 or I5, whose L may be a
+        # circular length on the unit; I3 and I4 left as the unrolled copy left them, the voice's and the rows' bases)
+        for v, r, n in runs:
+            p.ld(12, C["vba"])
+            p.iconst(0, 4 * v)
+            p.iop(12, 12, "+", 0)
+            p.seti(1, 12)
+            p.iconst(12, self.L.A["pl"] + 4 * r)
+            p.seti(4, 12)
+            src, dst = (4, 1) if out else (1, 4)
+            p.loop(C["cnt0"], n, lambda src=src, dst=dst: (p.ldpost(0, src), p.stpost(dst, 0)))
         p.ld(12, C["vba"])
         p.seti(3, 12)
         p.iconst(12, self.L.A["pl"])
         p.seti(4, 12)
-        for name in ("slp", "sbow", "sdx", "sdy", "sw", "scnt"):
-            for kk in range(8):
-                if out:
-                    p.ldi(0, 8 * PLA.index(name) + kk, 4)
-                    p.sti(VOICE[name] + kk, 3, 0)
-                else:
-                    p.ldi(0, VOICE[name] + kk, 3)
-                    p.sti(8 * PLA.index(name) + kk, 4, 0)
 
     def s_players(self) -> None:
         """the players, a sample (live: the `nsec` loop), written by hand on registers"""

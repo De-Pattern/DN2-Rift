@@ -1,4 +1,4 @@
-"""v0.62, the slice editor's requests (impbox, Discord 2026-11-17): the `slicefine` scenario of
+"""v0.62, the slice editor's requests (a tester, Discord 2026-11-17): the `slicefine` scenario of
 `emu_waverider_menu.py`'s link16 step, the +Drive and the DSP played by Python. The editor is
 driven through slc_pop (the UI queue's items) and slc_poll (each UI pass), as slicebusy drives it.
 

@@ -50,7 +50,7 @@ Earlier decisions of his that still stand (2026-11-06):
 ## 2. The honest state: what was claimed, what was proven
 
 **v0.41 (LOOP) shipped REC trigs, two buffers, QREC, QPLAY and a REC TRIGS page. It does not
-work on the unit for the owner, NiKo or depaffect, and nothing ever proved it end to end.**
+work on the unit for the owner, a tester or depaffect, and nothing ever proved it end to end.**
 
 The emulator cannot run the sequencer (`docs/emulator.md`). So `scripts/emu_rectrig.py` (the
 gate's `rectrig` step, "22/22 checks") never placed a REC lock through the real panel during
@@ -111,7 +111,7 @@ this is the confusion the owner names.
   applied, so a REC lock on an empty step does nothing and shows nothing.** `docs/rectrig.md`
   claims "a trigless lock trig records without playing a note": only true if the step is
   already a stock trigless lock trig; placing the REC lock via H does not create one. This is
-  the most likely reason the owner, depaffect and NiKo see "REC1 EMPTY" with no message.
+  the most likely reason the owner, depaffect and a tester see "REC1 EMPTY" with no message.
 - `rt_trig` (`csrc/sampler/rectrig.c` ~line 179) refuses (and sets `rt_why`, shown on page 2):
   track not armed (4, NOT ARMED); buffers off (1, BUFS OFF: a project with saved samples in
   SAMP 124..127 from v0.32 or older); a manual take running (2, MANUAL REC); under 0.1 s of room
@@ -144,7 +144,7 @@ n ON TRK t.
   the ARM control is duplicated on both pages. it could be because of how trigs are handling
   actions. but this was not implemented properly ... it should be more intuitive than this".
   Also: "we dont have a CHAN control" (it exists, unlabelled, knob B).
-- **NiKo** (Discord, v0.41/0.42): "I don't get the rec trigs thing... the track keeps
+- **a tester** (Discord, v0.41/0.42): "I don't get the rec trigs thing... the track keeps
   recording on a classic sample slot but not on rec1, which stays empty" (v0.42 added the
   refusal reasons for him).
 - **depaffect** (Discord, 2026-11-07, v0.42, a brand new project): "record screen has some

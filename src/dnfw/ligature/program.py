@@ -545,8 +545,16 @@ class LG(OP.OG):
         self.set(c("spitch"), ((V("note") + c("tune")) - k(60.0)) * k(1.0 / 48.0))
         self.set(c("slfo1"), sin_turns(V("lfo0")))
         self.set(c("slfo2"), sin_turns(V("lfo1")))
-        for j in range(BLOCK):
-            self.set(self.a("nz", j), u_nz() * k(2.0) - k(1.0))
+        # RIFT v0.36 (room): the noise row by a loop, in the same order (was 32 leaf calls inline)
+        p.iconst(0, self.L.A["nz"])
+        p.st(C["dp"], 0)
+
+        def nz_one():
+            p.ld(12, C["dp"])
+            p.seti(4, 12)
+            self.set(Mv("i", 4, 0), u_nz() * k(2.0) - k(1.0))
+            self.bump("dp", 4)
+        p.loop(C["cnt0"], BLOCK, nz_one)
         # v0.15: the tempo (the frame's header word 108: BPM x 120), TICK's clock in sixteenths
         p.iconst(10, 0)
         PP.half(p, 4, TEMPO_OFF, 10)
@@ -853,20 +861,28 @@ class LG(OP.OG):
             self.icmp(V("trig"), "NE", 0, lambda: self.set(c("tmp0"), k(1.0)))
             self.set(self.a("ain", at), c("tmp0") * c(kname))
             self.set(c("tmp1"), k(0.0) * c(kname))
-            for j in range(1, BLOCK):
-                self.set(self.a("ain", at + j), c("tmp1"))
+            self.spread(at + 1, BLOCK - 1)     # RIFT v0.36 (room): a loop, the same words
 
         def const():
             self.set(c("tmp1"), c("sval") * c(kname))
-            for j in range(BLOCK):
-                self.set(self.a("ain", at + j), c("tmp1"))
+            self.spread(at, BLOCK)
         self.icmp(c("saddr"), "EQ", -1, trigv, lambda: self.icmp(c("saddr"), "EQ", 0, const, buf))
+
+    def spread(self, at: int, n: int) -> None:
+        """RIFT v0.36 (room): ain[at .. at + n) = tmp1, by a loop (was n stores). Clobbers R5, R10..R12, I4."""
+        p, C = self.p, self.L.C
+        p.ld(5, C["tmp1"])
+        p.iconst(12, self.L.A["ain"] + 4 * at)
+        p.seti(4, 12)
+        p.loop_r(10, n, lambda: p.stpost(4, 5), one=11)
 
     def trig_row(self) -> None:
         """tg: TRIG's 32 samples (1 at the first of a trig's block)"""
-        V = self.V
-        for j in range(BLOCK):
-            self.fz(self.a("tg", j))
+        V, p = self.V, self.p
+        p.iconst(12, self.L.A["tg"])            # RIFT v0.36 (room): the zeros by a loop
+        p.seti(4, 12)
+        p.fconst(5, 0.0)
+        p.loop_r(10, BLOCK, lambda: p.stpost(4, 5), one=11)
         self.icmp(V("trig"), "NE", 0, lambda: self.set(self.a("tg", 0), k(1.0)))
 
     def dispatch(self) -> None:
@@ -1204,23 +1220,34 @@ class LG(OP.OG):
         self.set(c("dark"), k(1.0) - c("x2"))
         self.set(c("T0"), k(0.002) * exp2f(c("x1") * k(12.0)))
 
+        def mode():
+            # RIFT v0.32 (the DSP's room): one mode's coefficients, once in the program (a routine), its
+            # three constants from words (the same float32 the immediates were: the same arithmetic, in the
+            # same order, so the same bits), its three coefficients into words the caller moves to mc
+            self.set(c("fm"), c("base") * c("kmf"))
+            self.set(c("Tm"), c("T0") * exp2f(((-c("dark")) * k(1.2)) * c("kmr")))
+            self.set(c("rm"), expf((k(-6.9078) * k(LV.DT)) * recip(c("Tm"))))
+            self.set(c("gm"), exp2f(((-c("dark")) * k(1.5)) * c("kmk")) * k(0.5))
+            self.set(c("xm"), c("fm") * k(LV.DT))
+
+            def zero():
+                for q in range(3):
+                    self.fz(c(f"mq{q}"))
+
+            def pole():
+                self.set(c("mq0"), (k(2.0) * c("rm")) * sin_turns(c("xm") + k(0.25)))
+                self.set(c("mq1"), -(c("rm") * c("rm")))
+                self.set(c("mq2"), sin_turns(c("xm")) * c("gm"))
+            self.cmp(c("xm"), "GT", k(0.45), zero, lambda: self.cmp(c("xm"), "LE", k(0.0), zero, pole))
+
         def coefs(ty):
             for m in range(LV.NM):
-                self.set(c("fm"), c("base") * k(LV.MODES[ty][m]))
-                self.set(c("Tm"), c("T0") * exp2f(((-c("dark")) * k(1.2)) * k(LV.L2REL[ty][m])))
-                self.set(c("rm"), expf((k(-6.9078) * k(LV.DT)) * recip(c("Tm"))))
-                self.set(c("gm"), exp2f(((-c("dark")) * k(1.5)) * k(LV.L2K[m])) * k(0.5))
-                self.set(c("xm"), c("fm") * k(LV.DT))
-
-                def zero(m=m):
-                    for q in range(3):
-                        self.fz(self.a("mc", 3 * m + q))
-
-                def pole(m=m):
-                    self.set(self.a("mc", 3 * m), (k(2.0) * c("rm")) * sin_turns(c("xm") + k(0.25)))
-                    self.set(self.a("mc", 3 * m + 1), -(c("rm") * c("rm")))
-                    self.set(self.a("mc", 3 * m + 2), sin_turns(c("xm")) * c("gm"))
-                self.cmp(c("xm"), "GT", k(0.45), zero, lambda: self.cmp(c("xm"), "LE", k(0.0), zero, pole))
+                self.set(c("kmf"), k(LV.MODES[ty][m]))
+                self.set(c("kmr"), k(LV.L2REL[ty][m]))
+                self.set(c("kmk"), k(LV.L2K[m]))
+                self.rt("l_mode", mode)
+                for q in range(3):
+                    self.set(self.a("mc", 3 * m + q), c(f"mq{q}"))
         self.icmp(c("ty"), "EQ", LV.SKIN, lambda: coefs(LV.SKIN), lambda: coefs(LV.BAR))
         # the buffer = 0, then each mode adds its 32 samples
         p.ld(12, C["ybuf"])

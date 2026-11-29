@@ -188,7 +188,7 @@ TESTS = ["test/test_safety.py", "test/test_mods_list.py", "test/test_mods_platfo
          "test/test_mon.py", "test/test_tunings.py",
          # RIFT v0.20: the v0.17..v0.19 machines' programs (run mode = live.py) and GLASS's ColdFire side
          "test/test_plateau_program.py", "test/test_glass_program.py", "test/test_glass_coldfire.py", "test/test_rubber_pulled.py",
-         "test/test_contour_program.py", "test/test_spall_program.py", "test/test_contact_program.py",
+         "test/test_contour_program.py", "test/test_spall_program.py", "test/test_contact_program.py", "test/test_chorus_program.py", "test/test_fair_turns.py",
          "test/test_mverb_program.py"]                  # RIFT v0.21: the master reverb (run mode = live.py)                                # RIFT v0.14: MON on the RECORDER (the mod's v0.59)                  # RIFT: DIGIDRUM (run mode = live.py)
 HIT = re.compile(r"^\s+([0-9a-f]{8}):", re.M)
 
@@ -228,6 +228,7 @@ EMU = (("meter", "DSP load meter (ColdFire)"),
        ("contour", "CONTOUR: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
        ("spall", "SPALL: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
        ("contact", "CONTACT: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
+       ("chorus", "CHORUS: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
        ("smear", "SMEAR: MACHINE SEL, its start, its two pages, LFO names (ColdFire)"),
        ("logos", "MACHINE SEL's logos: RIFT's machines, DRUM and SAMP; stock's picture kept (ColdFire)"),
        ("alloc", "GRID allocate slice locks (ColdFire)"),
@@ -900,10 +901,10 @@ def main() -> int:
                     if rc == 0 and se_js.exists():
                         r = json.loads(se_js.read_text())
                         checks = r.get("checks", {})
-                        good = bool(r.get("ok")) and len(checks) >= 22 and all(c["ok"] for c in checks.values())
+                        good = bool(r.get("ok")) and len(checks) >= 27 and all(c["ok"] for c in checks.values())
                         why = json.dumps({k: c for k, c in checks.items() if not c["ok"]})[:800] or out[-800:]
                         if good:
-                            why = (f"RIFT SETTINGS: +DRIVE, RIGHT, DOWN, YES; the GUARD SAFE/LOOSE/OFF by LEFT, RIGHT and YES, "
+                            why = (f"RIFT SETTINGS: +DRIVE, RIGHT, DOWN, YES, and [-]+[+]; the GUARD SAFE/LOOSE/OFF by LEFT, RIGHT and YES, "
                                    f"each change the settings sector written (DIRECT JUMP kept) and the DSP's words asked, "
                                    f"no other write; ERASE's keys as before; {len(r.get('boot', {}))} power-ons read their "
                                    f"sectors right; {len(checks)} checks")
@@ -1106,7 +1107,7 @@ def main() -> int:
             pk = ",".join(f"poke:{kit + 52 + 1163 * t + 0xDE:#x}:0d,poke:{kit + 52 + 1163 * t + 108:#x}:0000"
                           for t in range(16))
             # v0.42: the menus poked over the SLICE track's page itself (slice.c closes a menu whose
-            # page the screen does not draw: NiKo's GRID report), not over the snapshot's page
+            # page the screen does not draw: a tester's GRID report), not over the snapshot's page
             steps = (f"wait:2,{pk},tap:2,wait:10,png:p0,poke:{g['slc_state']}:00000001,wait:6,png:m,"
                      f"poke:{g['slc_state']}:00000002,wait:6,png:g,"
                      f"poke:{hires}:{pat},poke:{g['slc_nfr']}:00023280,poke:{g['slc_ns']}:00000003,"
@@ -1199,7 +1200,7 @@ def main() -> int:
         # 6g. v0.25, GRID's ALLOCATE SLICE (YES on a GRID track's page): trigs placed on steps
         # 1, 3, 5 in GRID RECORDING; CREATE LINEAR LOCKS locks slices 1, 2, 3 on them (the
         # stock's own lock calls, read back through its GET); RANDOM twice, then NO exits with
-        # RANDOM's locks kept (v0.60, impbox: as the DT2; NO used to put the linear ones back)
+        # RANDOM's locks kept (v0.60, a tester: as the DT2; NO used to put the linear ones back)
         if "slc_alloc_n" in lay:
             from dnfw.sampler import machines as SMx    # noqa: PLC0415
             sid = SMx.SLICE_REC
@@ -1209,7 +1210,7 @@ def main() -> int:
                      f"tap:27,wait:4,tap:29,wait:4,tap:19,wait:6,yes,wait:6,png:m,yes,wait:6,"
                      f"mem:{lay['slc_alloc_n']:#x}:4,{get},yes,wait:6,down,wait:3,yes,wait:6,yes,wait:6,{get},"
                      f"no,wait:6,mem:{lay['slc_state']:#x}:4,{get}")
-            # v0.42 (NiKo, v0.40): CREATE RANDOM LOCKS stays open after its YES; another track
+            # v0.42 (a tester, v0.40): CREATE RANDOM LOCKS stays open after its YES; another track
             # (TRACK + [TRIG 2]) must close it, YES there must not open it again, and back on the
             # GRID track YES opens it, a page key (tap 5) closes it, YES there not again
             letgo = "slc_letgo" in lay
@@ -1236,7 +1237,7 @@ def main() -> int:
                     facts = {"three trigs locked": int(m[hex(lay["slc_alloc_n"])], 16) == 3,
                              "linear: slices 1, 2, 3": d0[:3] == [512, 1024, 1536],
                              "closed": sts[:1] == [0],
-                             # v0.60 (impbox): NO exits and keeps RANDOM's locks, as the DT2 does
+                             # v0.60 (a tester): NO exits and keeps RANDOM's locks, as the DT2 does
                              "RANDOM changed the locks": d0[3:6] != [512, 1024, 1536],
                              "RANDOM's locks are slices": all(v % 512 == 0 and 512 <= v <= 63 * 512 for v in d0[3:6]),
                              "NO keeps RANDOM's locks": len(d0) >= 9 and d0[6:9] == d0[3:6]}
@@ -3400,6 +3401,136 @@ def main() -> int:
                   "CONTACT: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)", [cn_cmd, sorted(EMU_ENV.items())], cn_body)
 
 
+        # 6f5e. RIFT v0.33: CHORUS (type 28, dnfw.chorus.machines, an FX machine): CHORUS's step on CHORUS's table
+        if "smp_machine_commit" in lay and "wr_lfo_mask" in lay:
+            from dnfw.chorus import machines as CTg        # noqa: PLC0415  (RIFT v0.33: CHORUS, as CHORUS's step)
+            kit = 0x4210C08C
+            snd0 = kit + 52
+            tyg = snd0 + 0xDE
+            tb0 = 0x4121898C + 97872                     # pattern 0's lock table (6i2's)
+            recs = 0x401F7F94
+            ch_hard, ch_dust = CTg.SLOTS["GAIN"][1], CTg.SLOTS["LEV"][1]
+            ch_lk1, ch_lk2 = 0x7F00, 0x7F00
+            cm = lay["smp_machine_commit"]
+            chs = [f"wait:3,poke:{tyg:#x}:01", "wait:4", "tap:2", "wait:10", "png:wt",
+                  f"poke:{tyg:#x}:08", f"poke:{snd0 + 20 + 2 * 43:#x}:0500", "wait:4", "tap:2", "wait:6",
+                  "func-src", "wait:20", "down", "wait:4", "yes", "wait:20",
+                  f"call:{cm:#x}:arg1@{cm:#x}:0:{CTg.TYPE}:arg4@{cm:#x}:arg5@{cm:#x}", "wait:10", "types"]
+            chs += [f"mem:{snd0 + 20 + 2 * CTg.SLOTS[c][1]:#x}:2" for c in CTg.CONTROLS]
+            ch_npg = len(CTg.PAGES)                         
+            chs += ["no", "wait:10", "png:p0"]
+            for k in range(1, ch_npg):
+                chs += ["tap:2", "wait:10", f"png:p{k}"]
+            chs += ["tap:2", "wait:10", "png:r0"]
+            # (as stock p-locks: RECORD on (grid recording), a trig placed on step 1, the locks
+            # written into the playing pattern's table, then [TRIG 1] held; emu_slides' way)
+            chs += ["tap:19", "wait:10", "tap:25", "wait:10", "mem:0x42c5a9a0:4",
+                   f"poke:{tb0 + 20640:#x}:" + "ff" * (101 * 16),
+                   f"poke:{tb0 + 258 * 78:#x}:{ch_hard:02x}00{ch_lk1:04x}" + "ffff" * 127,
+                   f"poke:{tb0 + 258 * 79:#x}:{ch_dust:02x}00{ch_lk2:04x}" + "ffff" * 127,
+                   f"poke:{tb0 + 20640 + ch_hard:#x}:4e", f"poke:{tb0 + 20640 + ch_dust:#x}:4f",
+                   "wait:4", "png:r1", "press:25", "wait:10", "png:l0",
+                   # RIFT v0.7 (owner, 2026-11-17): with the locked trig held, knob C turned shows
+                   # its value in its cell, as stock does (smp_page.c smp_value_shows)
+                   "spin:2:1", "wait:10", "png:k0", f"mem:{lay['smp_knob_code']:#x}:4", "release:25", "wait:10",
+                   "tap:19", "wait:10", "png:r2", "press:2", "wait:30", "png:v0", "release:2", "wait:10"]
+            ch_named = [CTg.SLOTS[c][0] for c in CTg.CONTROLS]
+            chs += [f"mem:{recs + 60 * r + 0x30:#x}:4" for r in ch_named + list(CTg.UNUSED_RECORDS)]
+            chs += [f"mem:{recs + 60 * r + 0x28:#x}:4" for r in ch_named]
+            chs += [f"call:{lay['wr_lfo_mask']:#x}:{r}" for r in ch_named + list(CTg.UNUSED_RECORDS)]
+            # RIFT v0.4: TRK + CLEAR (hooks.S fsc_clear_hook): every control's word moved off its
+            # default, then [TRK] held with [FUNC] + [PLAY] (CLEAR): the machine's defaults come back
+            # (stock's would leave WaveTone's and FM Tone's; no clear would leave the moved words)
+            ch_dwm = CTg.default_words()
+            chs += [f"poke:{snd0 + 20 + 2 * CTg.SLOTS[c][1]:#x}:{(ch_dwm[c] ^ 0x1000) & 0xFFFF:04x}" for c in CTg.CONTROLS]
+            chs += ["wait:4", "press:16", "wait:4", "press:17", "wait:4", "tap:20", "wait:10", "release:17",
+                   "wait:4", "release:16", "wait:30", "png:cleared"]
+            chs += [f"mem:{snd0 + 20 + 2 * CTg.SLOTS[c][1]:#x}:2" for c in CTg.CONTROLS]
+            chjs, chsf = work / "chorus.json", work / "chorus.steps"
+            chsf.write_text(",".join(chs))
+            ch_cmd = [a.venv, "-u", "scripts/emu_waverider_menu.py", "--root", ROOT, "--build", bdir,
+                     "--snapshot", snap, "--args-at", hex(cm), "--steps", f"@{chsf}", "--png-dir", work / "chorus",
+                     "--json", chjs]
+
+            def ch_body(tdir):
+                rc, out = run("chorus", ch_cmd, logs, env=EMU_ENV, trace=tdir)
+                why, good = out[-800:], False
+                if rc == 0 and chjs.exists():
+                    import numpy as np                     # noqa: PLC0415
+                    from PIL import Image                  # noqa: PLC0415
+                    r = json.loads(chjs.read_text())
+                    m = r["memory"]
+                    shots = {n: np.array(Image.open(f).convert("L")) > 128 for n, f in r["screens"].items()}
+                    sc = shots["p0"].shape[1] // 128
+
+                    def cell(img, i):                      # RIFT v0.9, the LINE page: cell i is columns 30 (i % 4) + 1 .. + 26,
+                        x0 = 30 * (i & 3) + 1              # screen rows 11..33 (top) and 38..60 (bottom), smp_page.c
+                        y0, h = (11, 23) if i < 4 else (38, 23)
+                        return img[y0 * sc:(y0 + h) * sc, x0 * sc:(x0 + 27) * sc]
+                    kc = f"{lay['smp_knob_code']:#x}"
+                    keys = [k for k in m if not k.startswith("types") and not k.startswith("0x42c5a9a0") and not k.startswith(kc)]
+                    words = [int(m[k], 16) for k in keys[:len(CTg.CONTROLS)]]
+                    playing = int(m.get("0x42c5a9a0", "0") or "0", 16)
+                    want = [CTg.default_words()[c] for c in CTg.CONTROLS]
+                    types = m.get("types@0") or [None]
+                    flip = [float((cell(shots["l0"], i) != cell(shots["r1"], i)).mean()) for i in range(8)]
+                    page = CTg.CONTROLS[:8]
+                    locked = {page.index("GAIN"), page.index("LEV")}
+                    vals = [int(m[k], 16) for k in keys[len(CTg.CONTROLS):]]
+                    nn = len(ch_named) + len(CTg.UNUSED_RECORDS)
+                    short_p, long_p = vals[:nn], vals[nn:nn + len(ch_named)]
+                    blobs = list(platform.runtime(sec3))
+
+                    def cstr(ptr):
+                        for va, blob in blobs:
+                            if va <= ptr < va + len(blob):
+                                end = blob.index(b"\0", ptr - va)
+                                return blob[ptr - va:end].decode("ascii", "replace")
+                        return f"<{ptr:#x}: not ours>"
+                    shorts = [cstr(x) for x in short_p]
+                    longs = [cstr(x) for x in long_p]
+                    masks = [c["d0"] for c in r["direct_calls"] if int(str(c["fn"]), 0) == lay["wr_lfo_mask"]]
+                    cleared = [int(m[k], 16) for k in keys[-len(CTg.CONTROLS):]]   # after TRK + CLEAR
+                    fasps = {
+                        "MACHINE SEL's commit to CHORUS: track 1 is CHORUS": types[0] == CTg.TYPE,
+                        f"its {len(CTg.CONTROLS)} controls at its model's DEFAULTS": words == want,
+                        f"{ch_npg} pages, each its own, none the stock grid":
+                        len({shots[f"p{k}"].tobytes() for k in range(ch_npg)}) == ch_npg
+                        and not any((shots[f"p{k}"] == shots["wt"]).all() for k in range(ch_npg)),
+                        "the last page key comes back to the first page's cells":
+                        all((cell(shots["r0"], i) == cell(shots["p0"], i)).all() for i in range(8)),
+                        "the playing pattern is the one whose table holds the locks": playing + 97872 == tb0,
+                        "[TRIG 1] held: GAIN's and LEV's cells inverted (p-locked)": all(flip[i] > 0.6 for i in locked),
+                        "[TRIG 1] held, knob C turned: its cell shows its value, no other cell changes (RIFT v0.7)":
+                            int(m.get(kc, "0") or "0", 16) == 3
+                            and float((cell(shots["k0"], 2) != cell(shots["l0"], 2)).mean()) > 0.01
+                            and all(float((cell(shots["k0"], i) != cell(shots["l0"], i)).mean()) < 0.002 for i in range(8) if i != 2),
+                        "... and no other cell changed": all(flip[i] < 0.02 for i in range(8) if i not in locked),
+                        "SYN held: the labels give way to the values": float((shots["v0"] != shots["r2"]).mean()) > 0.005,
+                        "the LFO list names each control (short)": shorts[:len(ch_named)] == [CTg.LABELS[c] for c in CTg.CONTROLS],
+                        "... and long": longs == [CTg.LONG_NAMES[c] for c in CTg.CONTROLS],
+                        "... and its unused records -": all(x == "-" for x in shorts[len(ch_named):]),
+                        "every control an LFO destination": len(masks) == nn and all((x != 0) == (c not in CTg.NO_LFO)
+                                                                for c, x in zip(CTg.CONTROLS, masks[:len(ch_named)])),
+                        "... the unused records left out": all(x == 0 for x in masks[len(ch_named):]),
+                        "TRK + CLEAR: every control back at its machine's defaults (RIFT v0.4), not stock's":
+                            cleared == want,
+                        "no fault reported, no stack freed": not r.get("fault_reports") and not r.get("stack_frees"),
+                    }
+                    good = all(fasps.values())
+                    why = (json.dumps({k: v for k, v in fasps.items() if not v}) + f" types={types[:2]} words="
+                           f"{[hex(w) for w in words]} cleared={[hex(w) for w in cleared]} flip={[round(f, 2) for f in flip]} shorts={shorts} longs={longs} masks={masks}")[:1500]
+                return good, ("CHORUS (on FASCIA's records): MACHINE SEL's commit gives it its defaults (the snapshot's list is "
+                              "v0.14's: the real list is not driven here); its "
+                              f"{ch_npg} pages drawn, each its own (labels, knobs); p-locked GAIN and LEV lit "
+                              f"as stock lights a lock, nothing else; SYN held shows values; its {len(CTg.CONTROLS)} records "
+                              "named and offered to the LFOs, the unused ones named - "
+                              "and left out" if good else why)
+            later("chorus", "CHORUS: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)",
+                  "CHORUS: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)", [ch_cmd, sorted(EMU_ENV.items())], ch_body)
+
+
+
         # 6f7. RIFT v0.16: SMEAR (type 9, in WERP's place): MACHINE SEL's commit gives it its own start
         # (rec.c smr_default: SPD +1, the loop the whole sample...), its page 1 and its own page 2 are
         # drawn (each its own, neither another machine's), its records named and offered to the LFOs
@@ -3476,7 +3607,7 @@ def main() -> int:
             from PIL import Image                   # noqa: PLC0415
             lgf = lay["lg_force"]
             ls_ = ["func-src", "wait:20", "png:s0"]
-            for t in (18, 19, 20, 21, 22, 17, 23, *((24, 9) if "plateau" in GL.ORDER else ()), *((25,) if "contour" in GL.ORDER else ()), *((4,) if "midi" in GL.ORDER else ()), *((26,) if "spall" in GL.ORDER else ()), *((27,) if "contact" in GL.ORDER else ())):
+            for t in (18, 19, 20, 21, 22, 17, 23, *((24, 9) if "plateau" in GL.ORDER else ()), *((25,) if "contour" in GL.ORDER else ()), *((4,) if "midi" in GL.ORDER else ()), *((26,) if "spall" in GL.ORDER else ()), *((27,) if "contact" in GL.ORDER else ()), *((28,) if "chorus" in GL.ORDER else ())):
                 ls_ += [f"poke:{lgf:#x}:{t:08x}", "down", "wait:4", "up", "wait:5", f"png:t{t}"]
             ls_ += [f"poke:{lgf:#x}:ffffffff", "down", "wait:4", "up", "wait:5", "png:back",
                     "down", "wait:4", "down", "wait:4", "down", "wait:4", "down", "wait:4", "down", "wait:5", "png:one",
@@ -3524,6 +3655,9 @@ def main() -> int:
                     if "contact" in GL.ORDER:           # RIFT: CONTACT, the FX machine: its own logo, and FX (as PLATEAU's)
                         facts["CONTACT: its own logo, and FX"] = same(pic("t27"), want["contact"]) and same(
                             sh["t27"][44:52, 19:30] if "t27" in sh else None, word("FX")[:, :11])
+                    if "chorus" in GL.ORDER:            # RIFT v0.33: CHORUS, an FX machine: its own logo, and FX
+                        facts["CHORUS: its own logo, and FX"] = same(pic("t28"), want["chorus"]) and same(
+                            sh["t28"][44:52, 19:30] if "t28" in sh else None, word("FX")[:, :11])
                     if "midi" in GL.ORDER:              # RIFT v0.25 (owner): the MIDI machine: a 5-pin DIN socket, MIDI
                         facts["MIDI: the DIN logo, and MIDI"] = same(pic("t4"), want["midi"]) and same(lbl("t4"), word("MIDI"))
                     facts["the synth logos keep SYN's label"] = all(same(lbl(f"t{t}"), lbl("s0")) for t in (18, 19, 20, 21))
@@ -4274,7 +4408,7 @@ def main() -> int:
             later("tunerec", "microtuning: each project's tuning record (ColdFire)",
                   "microtuning: each project's tuning record (ColdFire)", [tr_cmd, sorted(EMU_ENV.items())], tr_body)
 
-        # v0.62: the slice editor's requests (impbox; scripts/emu_slicefine.py, the +Drive and the
+        # v0.62: the slice editor's requests (a tester; scripts/emu_slicefine.py, the +Drive and the
         # DSP played by Python): an edit goes to the DSP and the +Drive 0.2 s after the knobs rest
         # (not while they move); FUNC + END lands on a zero crossing, the linked start with it
         # (END alone: no snap); ZOOM to a view of 128..255 frames, the view's own frames read and
@@ -4425,7 +4559,7 @@ def main() -> int:
                   "FLEX MUTE SRC: the SRC track out of the mix, still recorded, on both processors (coupled)",
                   [mu_cmd, sorted(EMU_ENV.items())], mu_body)
 
-        # v0.48 (impbox, the owner: "exact dt2"): STRT, LEN, LOOP's fine records (fmt.c
+        # v0.48 (a tester, the owner: "exact dt2"): STRT, LEN, LOOP's fine records (fmt.c
         # smp_fine), on the ColdFire emulator: swapped in on ONESHOT/STRETCH/REPITCH/BOUNCE,
         # every byte back on WaveTone, none on GRID/SLICE/WERP, a fresh machine's LEN 120.00
         fs_js = work / "fineswap.json"

@@ -1,6 +1,6 @@
 # In key: arp scale lock and in-key transpose (v0.70)
 
-Asked for on Discord by edtide (2026-11-06, "lock the DN2 arp to a scale"); calliomilope pointed
+Asked for on Discord by a user (2026-11-06, "lock the DN2 arp to a scale"); a user pointed
 out it already existed upstream, with in-key track transposition. The owner put it next
 (2026-11-21). Both are **w-winter's** mods from upstream (angellinares/dn2_firmware_explore,
 AGPL-3.0, pull requests #212, #214 and #278; upstream commit 5923e1b), applied inside the DN2 mk2
