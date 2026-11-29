@@ -252,6 +252,9 @@ def _track(p: Prog, S: SLayout) -> None:
             p.ld(8, G.SKIPMASK)
             p.iop(8, 8, "OR", 10)
             p.st(G.SKIPMASK, 8)
+            p.ld(8, G.LASTSKIP)                 # RIFT v0.35 (the v0.34 review's C3): and its turn, as skipped()'s
+            p.iop(8, 8, "OR", 10)
+            p.st(G.LASTSKIP, 8)
             _zero_out(p, V)
             p.place(done)
         p.ifz(0, "GT", play, lambda: _zero_out(p, V))
