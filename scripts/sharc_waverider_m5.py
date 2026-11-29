@@ -712,7 +712,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,digidrum,dstress,gmode,contour,spall,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,chorus")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,digidrum,dstress,gmode,contour,spall,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -883,6 +883,8 @@ def main(argv=None):
                                 lambda: step_glass(warm(), sound, machines)),
                                ("contact", "CONTACT (the FX machine's phase 0) bit-exact, its sources, one voice a track, garbage, beside FASCIA (RIFT)",
                                 lambda: step_contact(warm(), sound, machines)),
+                               ("guardmark", "the guard's CPU mark on a struck note and its steal in a row, each with a control (RIFT v0.34)",
+                                lambda: step_guardmark(warm(), sound, machines)),
                                ("chorus", "CHORUS (kittito's Monomachine chorus, an FX machine) bit-exact to its model and live, its sources, moving knobs, TRIG, garbage, beside FASCIA (RIFT v0.33)",
                                 lambda: step_chorus(warm(), sound, machines)),
                                ("mverb", "the master reverb in the stock core's place, bit-exact to live.Verb (RIFT v0.21)",
@@ -6662,6 +6664,84 @@ def step_gstress(init, sound, machines) -> dict:
             out["our_end_over_P"] is not None and out["our_end_over_P"] <= 0.8,
         "every buffer finite": fin,
         "between the downbeats, at least six of the sixteen tracks heard (the clock at three times the instructions)": bool(heard) and sorted(heard)[len(heard) // 2] >= 6,   # (v0.29: 8 of 16 at K = 3, three times the instructions)
+    }
+    return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+def step_guardmark(init, sound, machines) -> dict:
+    """RIFT v0.34 (the v0.32 release review's B2, B4 and C1): the guard's CPU mark and steal, each with a
+    control, the clock made to move as fstress does.
+    MARK: sixteen FASCIA notes struck together from silence at three times the instructions: every slot left
+    out on that block is in SKIPMASK (a new note left out is lost whole: the mark must show it); the control,
+    the same sixteen tracks never struck, sets no bit (idle slots never light it).
+    STEAL: one held FASCIA note, then every block made to run out of time (the clock a frame on): after
+    STEAL_AT left-out blocks in a row it is stolen, so it stays silent once the clock is back, until its next
+    note sounds again; the control, the same note left out on every other block for as many blocks, is never
+    stolen (strikes count in a row) and is heard when the clock is back."""
+    from dnfw.perc import guard as G
+    K, P = 3, 666_667
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    pats = fsc_audition()
+    out = {}
+
+    def hooks_for(b_now, late):
+        def clock(r):
+            base = (b_now["b"] + 1) * P + (P if late(b_now["b"]) else 0)
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const((base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r):
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, (base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+        h = {dsp.PERC_SW: at_perc}
+        h.update({s_: clock for s_ in sites})
+        return h
+    panel = pats["20_snare_wires"][0]
+    tracks = {t: (panel, 48 + (t * 5) % 24, 0.9) for t in range(16)}
+    for label, struck in (("mark", True), ("mark control", False)):
+        b_now = {"b": 0}
+
+        def fb(b, struck=struck):
+            b_now["b"] = b
+            return fsc_frame(sound, machines, tracks, trig=tuple(range(16)) if struck and b == 2 else ())
+        rr = run_blocks(init, fb, 3, extra_hooks=hooks_for(b_now, lambda b: False))
+        st = rr.get("state")
+        mask = m2.word(st.state, G.SKIPMASK) if rr["ok"] else None
+        rr.pop("state", None)
+        blk = rr["fsc"][2] if rr["ok"] and len(rr["fsc"]) > 2 else {}
+        left = [t for t in range(16) if not (t in blk and V.peak(blk[t]["out"]) > 1e-6)]
+        out[label] = {"ok": rr["ok"], "skipmask": mask, "left_out_on_the_strike": left}
+        print(f"    guardmark {label}: {out[label]}", flush=True)
+    bell = {0: (pats["01_tubular_bell"][0], 60, 1.0)}
+    steal_n = G.STEAL_AT + 6
+    for label, late in (("steal", lambda b: 3 <= b < 3 + steal_n),
+                        ("steal control", lambda b: 3 <= b < 3 + 2 * steal_n and b % 2 == 1)):
+        b_now = {"b": 0}
+        span = 2 * steal_n if label == "steal control" else steal_n
+        back, renote = 3 + span + 2, 3 + span + 8
+        nb = renote + 4
+
+        def fb(b, renote=renote):
+            b_now["b"] = b
+            return fsc_frame(sound, machines, bell, trig=(0,) if b in (1, renote) else ())
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks_for(b_now, late))
+        heard = [bool(rr["ok"] and b < len(rr["fsc"]) and 0 in rr["fsc"][b] and V.peak(rr["fsc"][b][0]["out"]) > 1e-6)
+                 for b in range(nb)]
+        rr.pop("state", None)
+        out[label] = {"ok": rr["ok"], "heard_before": heard[2], "heard_when_back": any(heard[back:renote]),
+                      "heard_after_the_next_note": any(heard[renote:])}
+        print(f"    guardmark {label}: {out[label]}", flush=True)
+    m, mc, s_, sc = out["mark"], out["mark control"], out["steal"], out["steal control"]
+    checks = {
+        "every block returns": all(o["ok"] for o in out.values()),
+        "MARK: every slot left out on the strike block is in SKIPMASK, and some were": bool(
+            m["skipmask"] is not None and m["left_out_on_the_strike"]
+            and all(m["skipmask"] >> t & 1 for t in m["left_out_on_the_strike"])),
+        "MARK control: idle slots never struck set no bit": mc["skipmask"] == 0,
+        "STEAL: left out STEAL_AT blocks in a row, the note is stolen (silent when time is back), the next note sounds":
+            bool(s_["heard_before"] and not s_["heard_when_back"] and s_["heard_after_the_next_note"]),
+        "STEAL control: left out on every other block as long, never stolen (heard when time is back)":
+            bool(sc["heard_before"] and sc["heard_when_back"]),
     }
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
