@@ -13,6 +13,24 @@ CONTACT's unit tests (103 passed), and the DSL's run mode and `live.Voice` on th
 repository**: no gate step, no runner step, no cycle count, no screen, no feedback report. Each item says
 *read*, *run* (the model) or *measured* (from the build). Nothing here is a gate result.
 
+## 0. Fired a second time: the same commit
+
+The task fired again at 02:11 UTC with the build session's line: v0.33, `rc/v0.33`, `8c9a77f4`, the last
+released tag `v0.30`, `rc/v0.32` at `502205c` in its gate, v0.31 folded into v0.32. `rc/v0.33` has not moved
+and is the commit this report is on, so there is no second pass (the charter: one pass a release). The line
+agrees with what the first pass took as its base. One thing follows from it, *read*: of this report's
+findings, these are also in the v0.32 file now in the gate, since they are not CHORUS's:
+
+| finding | in `rc/v0.32` (`502205c`)? |
+|---|---|
+| B1, CONTACT's half: two slots of a CONTACT track both write a block on a new note (x 2 for 32 samples) | yes (CONTACT's OWN is v0.31's) |
+| C1, first point: a never-stolen slot eased on every left-out block | yes, harmless there (CONTACT is a pass-through) |
+| B4, C7, C8, C9 (the sampler's naming, the comments) | yes, and in every release since v0.46 or earlier |
+| B1's chorus, B2, B3, C3, C5, TRIG ON | no: CHORUS is v0.33's |
+
+None could harm a unit, so none is a reason to stop v0.32's gate; whether they wait for v0.33 is the build
+session's.
+
 ## 1. Headline
 
 Nothing found that could harm a unit or lose saved data. CHORUS's DSP code is its model and kittito's chorus
