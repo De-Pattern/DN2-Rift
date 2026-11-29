@@ -63,7 +63,9 @@ GMODE = GUARD + 0xE4             # RIFT v0.31: the GUARD setting this frame (SAF
 GSTAMP = GUARD + 0xE8            # RIFT v0.31: the shared walk's machine now (_around_shared's STAMP)
 GSHIFT = GUARD + 0xEC            # RIFT v0.31: mode()'s shift (-2 LOOSE, else -32: nothing taken off)
 GMASK = GUARD + 0xF0             # RIFT v0.31: mode()'s mask (0 OFF, else all ones)
-END = GUARD + 0xF4
+GFLAGC = GUARD + 0xF4           # RIFT v0.32: a left-out slot's last cost (skipped(): the CPU mark's test)
+GSTRK = GUARD + 0xF8            # RIFT v0.32: skipped()'s strikes this note (0: no strikes kept: always eased)
+END = GUARD + 0xFC
 STAMP_SHIFT = 24                 # RIFT v0.31: a shared walk's cost word: the cycles (bits 0..23), its machine's stamp above
 COST_MASK = (1 << STAMP_SHIFT) - 1
 WHERE_NONE = 0xFFFF              # the voice's delay lines held nothing non-finite (its state, input or effects did)
@@ -71,6 +73,21 @@ WHERE_DELAY = 0x8000             # | the first non-finite delay-line word's inde
 LIMIT_DEFAULT = 400_000          # until a frame has been measured: 0.6 of 666,667 (1 GHz, 1,500 frames a second)
 FLOOR = 60_000                   # what a voice is expected to cost at least
 IDLE_FLOOR = 12_000              # RIFT v0.27: and a slot no note triggers this block (around()'s TRIG)
+# RIFT v0.32 (owner, 2026-11-28: "the cpu text is always showing constantly", even on LOOSE): a slot left out is
+# flagged for the page's CPU mark only when its last block cost this much: a voice with sound to make. An idle or
+# finished slot costs about 1,000 to 3,000 cycles; the lightest sounding voice (DIGIDRUM's kick) well over 8,000
+AUDIBLE_COST = 8_000
+# RIFT v0.32 (owner: a SILT line cut out for good by a FASCIA note; the runner's mixcut: at three times the
+# instructions a struck FASCIA left CONTOUR silent to the end of its note): a voice is stolen (silent until its
+# next note) only after this many blocks left out in one note (about 43 ms), not the second: a moment's overload
+# costs a block or a few, never the rest of the note. (A voice left out keeps its state, so it resumes where it was.)
+# (v0.32, the release review's B4: in a row: a block the voice runs clears its strikes, guard._around_shared)
+STEAL_AT = 64
+# RIFT v0.32 (the runner's fstress: with voices no longer stolen at the second strike, a voice left out again and
+# again had its expected cost eased toward nothing, was let in on that, and ran the frame to 0.96): a voice's
+# expected cost is eased for its first EASE_AT strikes in a note only, so it is never expected below
+# 0.75^2 x 1.25 = 0.70 of what it last cost (as it never was when the second strike stole it)
+EASE_AT = 2
 COST_CAP = 200_000               # RIFT: a slot's cost word read as this at most (one voice's
                                  # measured worst is far below; 1.5 x this is under LIMIT_DEFAULT)
 PERIOD_MIN, PERIOD_MAX = 300_000, 3_000_000
@@ -372,9 +389,14 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
     heard) and flagged with a quarter of the frame still free."""
     if shared is not None:
         assert stamp is not None and 1 <= stamp <= 0xFF, "a shared walk's slot names its machine (STAMP)"
-        _around_shared(p, t_word, cost, voice, limit, expect, grow, trig, floor, shared, stamp)
+        _around_shared(p, t_word, cost, voice, limit, expect, grow, trig, floor, shared, stamp, strikes)
         return
-    assert stamp is None
+    # RIFT: a walk's slot of its own call (CONTACT's: never stolen) names its machine too (STAMP), as the
+    # shared calls do, since its cost word is the walk's
+    if stamp is not None:
+        assert 1 <= stamp <= 0xFF and not p.run
+        p.iconst(9, stamp)
+        p.st(GSTAMP, 9)
     skip = p.label("gskip")
     done = p.label("gdone")
     p.e("R8 = EMUCLK;")
@@ -387,6 +409,12 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
     p.iop(9, 10, "+", 9)
     p.seti(5, 9)
     p.ldi(9, 0, 5, "this slot's last cost")
+    if stamp is not None:                      # measured by this machine, or none
+        p.lsh(10, 9, -STAMP_SHIFT)
+        p.ld(11, GSTAMP)
+        p.iconst(12, COST_MASK)
+        p.iop(9, 9, "AND", 12)
+        p.if_(10, "NE", 11, lambda: p.iconst(9, 0), kind="i")
     # RIFT (2026-11-13): a cost word no voice measured (garbage, a stale one past any voice's
     # cost) is read as COST_CAP at most and never negative: otherwise the guard could leave the
     # slot out every block, so never measure it again (fgarbage)
@@ -422,6 +450,14 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
     p.e("R8 = EMUCLK;")
     p.ld(9, START)
     p.e("R8 = R8 - R9;", "what the voice cost")
+    if stamp is not None:
+        p.iconst(10, 0)
+        p.iop(8, 8, "MAX", 10)
+        p.iconst(10, COST_MASK)
+        p.iop(8, 8, "MIN", 10)
+        p.ld(10, GSTAMP)
+        p.lsh(10, 10, STAMP_SHIFT)
+        p.iop(8, 8, "OR", 10)
     p.ld(9, t_word)
     p.lsh(9, 9, 2)
     p.iconst(10, cost)
@@ -430,12 +466,13 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
     p.sti(0, 5, 8)
     p.jump("", done)
     p.place(skip)
-    skipped(p, t_word, cost, buffers, rests, rest_blocks, strikes, steal_at, struck, stop)
+    skipped(p, t_word, cost, buffers, rests, rest_blocks, strikes, steal_at, struck, stop, stamped=stamp is not None,
+            trig=trig)
     p.place(done)
 
 
 def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: int, trig: int,
-                   floor: int, shared: str, stamp: int) -> None:
+                   floor: int, shared: str, stamp: int, strikes: int | None = None) -> None:
     """RIFT v0.27: around() for a walk whose slots all share the guard's words (FASCIA's: seven machines):
     the test before the voice and the cost after it are leaf subroutines (one copy each), and a voice left
     out goes to SHARED, the walk's one copy of skipped(), which the caller places (and which goes on to the
@@ -519,12 +556,22 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
         p.iop(9, 10, "+", 9)
         p.seti(5, 9)
         p.sti(0, 5, 8)
-    p.call("gafter", absolute(after))
+        if strikes is not None:
+            # RIFT v0.32 (the release review, B4): a block the voice ran clears its strikes, so STEAL_AT
+            # counts blocks left out in a row (about 43 ms), not scattered over a long note
+            p.ld(9, t_word)
+            p.lsh(9, 9, 2)
+            p.iconst(10, strikes)
+            p.iop(9, 10, "+", 9)
+            p.seti(5, 9)
+            p.iconst(8, 0)
+            p.sti(0, 5, 8)
+    p.call("gafter" if strikes is None else "gafters", absolute(after))
 
 
 def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, rest_blocks: int = 0,
             strikes: int | None = None, steal_at: int = 1, struck: int | None = None, stop=None,
-            stamped: bool = False) -> None:
+            stamped: bool = False, trig: int | None = None) -> None:
     """around()'s voice left out: stolen or struck, its cost eased, counted, flagged, its buffer zeroed.
     On entry I5 is the slot's cost word (around()'s), unless RESTS or STRUCK is given (they set it again)."""
     p.comment("no time left in this frame: the voice is silent this block (its state kept),")
@@ -552,6 +599,7 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
             p.iconst(10, 1)
             p.iop(9, 10, "+", 9)
             p.sti(0, 4, 9)
+            p.st(GSTRK, 9)                     # RIFT v0.32: the strikes, for the easing below
             p.iconst(10, steal_at)
             p.if_(9, "GE", 10, steal, kind="i")
         p.ld(9, t_word)                        # I5 again: the slot's cost word
@@ -574,18 +622,28 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
         p.iconst(10, cost)
         p.iop(9, 10, "+", 9)
         p.seti(5, 9)
+    if rests is None or strikes is None:
+        p.iconst(9, 0)
+        p.st(GSTRK, 9)                         # (no strikes kept here: always eased, as before)
     p.ldi(9, 0, 5)                             # I5: the slot's cost word, still
-    if stamped:                                # RIFT v0.31: the cycles eased, the stamp kept
-        p.iconst(11, COST_MASK)
-        p.iop(10, 9, "AND", 11)
-        p.iop(9, 9, "-", 10)
-        p.lsh(11, 10, -2)
-        p.iop(10, 10, "-", 11)
-        p.iop(9, 9, "OR", 10)
-    else:
-        p.lsh(10, 9, -2)
-        p.e("R9 = R9 - R10;")
-    p.sti(0, 5, 9)
+    p.st(GFLAGC, 9)                            # RIFT v0.32: its last cost, before the easing (the CPU mark's test)
+
+    def ease():
+        p.ldi(9, 0, 5)
+        if stamped:                            # RIFT v0.31: the cycles eased, the stamp kept
+            p.iconst(11, COST_MASK)
+            p.iop(10, 9, "AND", 11)
+            p.iop(9, 9, "-", 10)
+            p.lsh(11, 10, -2)
+            p.iop(10, 10, "-", 11)
+            p.iop(9, 9, "OR", 10)
+        else:
+            p.lsh(10, 9, -2)
+            p.e("R9 = R9 - R10;")
+        p.sti(0, 5, 9)
+    p.ld(11, GSTRK)                            # RIFT v0.32: eased for the note's first EASE_AT strikes only
+    p.iconst(12, EASE_AT)
+    p.if_(11, "LE", 12, ease, kind="i")
     p.ld(8, SKIPS)
     p.iconst(9, 1)
     p.iop(8, 8, "+", 9)
@@ -595,6 +653,22 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
     p.e("R10 = LSHIFT R10 BY R9;")
     if p.run:
         p.setR(10, 1 << (p.r[9] & 31))
+    # RIFT v0.32: only a slot that had sound to make (its last cost AUDIBLE_COST or more; the stamp masked off)
+    p.ld(11, GFLAGC)
+    p.iconst(12, COST_MASK)
+    p.iop(11, 11, "AND", 12)
+    p.iconst(12, AUDIBLE_COST)
+    if trig is None:
+        p.if_(11, "LT", 12, lambda: p.iconst(10, 0), kind="i")
+    else:
+        # (the release review, B2: or a note struck this block: its last cost is an idle slot's, and a
+        # new note left out is lost whole, so it is the drop the player hears most)
+        def quiet():
+            p.ld(8, trig)
+            p.lsh(8, 8, -16)
+            p.iop(8, 8, "AND", 10)
+            p.ifz(8, "EQ", lambda: p.iconst(10, 0))
+        p.if_(11, "LT", 12, quiet, kind="i")
     p.ld(8, SKIPMASK)
     p.iop(8, 8, "OR", 10)
     p.st(SKIPMASK, 8)

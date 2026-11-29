@@ -761,6 +761,9 @@ static void line_glyph(void *c, int g, int x, int r, int v)
         }
         break;
     }
+    case LG_DAMP:                               /* v0.32: DAMP up, a shorter ring: DECAY's curve, the knob turned round */
+        v = 127 - v;
+        /* fall through */
     case LG_DECAY: {
         int tau16 = 16 + v * 224 / 127, a = 8 << 8, f = 256 - 4096 / tau16;
         for (i = 0; i <= 16; i++) {

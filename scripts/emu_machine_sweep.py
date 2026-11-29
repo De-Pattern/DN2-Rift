@@ -26,6 +26,10 @@ does the firmware's EXCEPTION reporter, and a page or menu that does not change 
 - **sweep** (`--list`, coldfire.LIST_NEW): MACHINE SEL on the active track, the cursor walked to
   the top, then each row in order picked with YES (the track's sound+0xDE must become that
   type), NO (the menu must close), FLTR and SYN drawn.
+- **VOICES** (`--one-voice`, RIFT v0.32): the picks follow one another with no reset (the release
+  review's B3): a pick of a machine named starts at 1 (rec.c smp_machine_commit); a pick of another
+  machine after one of them puts a 1 back at DYN; any other count stays as it was. Once, before the
+  first pick that leaves a machine named, the count is put at 3 (a player's): it must stay 3.
 """
 
 from __future__ import annotations
@@ -49,6 +53,8 @@ KIT = 0x800052A0                            # the live kit; sound t at + 52 + 11
 SOUND_TYPE = 0xDE
 ACTIVE = 0x42431A6C                         # the UI's active track (byte)
 REDRAW = 0x4011D32A                         # the UI loop's draw of every view on its screen
+UI_ROOT = 0x446478D0                        # the UI root, 0x4018a97a's singleton (rec.c UI_OWNER)
+VOICE_ALLOC = 0x43B8                        # its voice allocator (VOICE SETUP; rec.c)
 REPORTER = 0x4011EA6A                       # the firmware's EXCEPTION reporter
 LOW_END = 0x3FFFFFFF                        # below DDR: nothing of ours may read here
 
@@ -120,6 +126,16 @@ class Run:
         self.panel.tap(key) if after is None else self.panel.tap(key, after=after)
         return self.panel.frames() - n
 
+    def voices(self, track, put=None):
+        """VOICE SETUP's VOICES of TRACK (0 DYN), as stock keeps it, read from memory (no call: a call
+        between the panel's taps left the UI dead): the UI root (0x4018a97a's singleton at
+        0x446478d0) + 0x43b8 is the allocator, its rows (its virtual +40: the word at +16) are 5 bytes
+        a track, the count at +1 (0x40029094's store). PUT first writes the count there (0 DYN)"""
+        rows = self.m.long(self.m.long(UI_ROOT) + VOICE_ALLOC + 16)
+        if put is not None:
+            self.m.write(rows + 5 * track + 1, struct.pack(">b", put))
+        return struct.unpack(">b", self.m.read(rows + 5 * track + 1, 1))[0]
+
     def machine_sel(self):
         self.panel.hold(FUNC, 3_000_000)
         self.panel.tap(SRC, after=3_000_000)
@@ -168,7 +184,7 @@ def tracks(a, stock, mod_types) -> dict:
             "faults": r.faults}
 
 
-def sweep(a, stock, order) -> dict:
+def sweep(a, stock, order, one_voice=frozenset()) -> dict:
     r = Run(a.snapshot, stock, a.png_dir)
     r.step = "settle"
     r.panel.settle(20_000_000)
@@ -178,15 +194,25 @@ def sweep(a, stock, order) -> dict:
     r.machine_sel()
     for _ in range(len(order) + 4):           # to the top (dividers are skipped)
         r.panel.tap(UP)
+    prev_one, put3 = False, True
     for i, t in enumerate(order):
         r.step = f"pick {i} (type {t})"
         if i:
             r.machine_sel()
             r.panel.tap(DOWN)
         menu = r.frame()
+        before = None
+        if one_voice:
+            if i == 0:
+                before = r.voices(track, put=0)
+            elif prev_one and t not in one_voice and put3:
+                before, put3 = r.voices(track, put=3), False
+            else:
+                before = r.voices(track)
         r.panel.tap(YES)
         r.panel.settle(10_000_000)
         got = r.types()[track]
+        after = r.voices(track) if one_voice else None
         shot = r.panel.screen(f"pick{i:02d}_{t}")
         r.panel.tap(NO)
         closed = r.frame()
@@ -197,9 +223,16 @@ def sweep(a, stock, order) -> dict:
         row = {"i": i, "want": t, "got": got, "menu_closed": closed != menu,
                "fltr_drawn": fltr != closed, "syn_drawn": syn != fltr, "screen": shot}
         row["ok"] = got == t and row["menu_closed"] and row["fltr_drawn"] and row["syn_drawn"]
+        if one_voice:
+            row["voices"] = (before, after)
+            want = 1 if t in one_voice else (0 if prev_one and before == 1 else before)
+            row["voices_ok"] = after == want
+            prev_one = t in one_voice
+            row["ok"] = row["ok"] and row["voices_ok"]
         ok = ok and row["ok"]
         picks.append(row)
         print(f"  {'ok  ' if row['ok'] else 'FAIL'}  pick {i:2d}: type {t:2d} -> track {track + 1} has {got}"
+              f"{'' if not one_voice else f'; VOICES {before} -> {after}'}"
               f"{'' if row['menu_closed'] else '; the menu did not close'}"
               f"{'' if row['fltr_drawn'] and row['syn_drawn'] else '; a page did not draw'}", flush=True)
     facts = {"every row picked, in the list's order": ok and len(picks) == len(order),
@@ -213,6 +246,7 @@ def main() -> int:
     p.add_argument("--snapshot", required=True, help="scripts/emu_machine_boot.py's saved machine (the build's own boot)")
     p.add_argument("--stock", required=True, help="stock section_3_MAIN_OS.bin (what counts as stock's code)")
     p.add_argument("--list", default="", help="MACHINE SEL's types in order (coldfire.LIST_NEW); empty: no sweep")
+    p.add_argument("--one-voice", default="", help="types MACHINE SEL starts at VOICES 1 (pages.ONE_VOICE_TYPES)")
     p.add_argument("--mod-types", default="", help="our machine types: each track holding one is drawn")
     p.add_argument("--png-dir", default="out/machine-sweep")
     p.add_argument("--json", default=None)
@@ -227,7 +261,8 @@ def main() -> int:
               + "".join(f"\n        read of {row['address']} at pc {row['pc']} during {row['step']} "
                         f"(callers {' '.join(row['callers'])})" for row in tr["low"][:2]))
     if a.list:
-        result["sweep"] = sweep(a, stock, [int(x) for x in a.list.split(",")])
+        result["sweep"] = sweep(a, stock, [int(x) for x in a.list.split(",")],
+                                frozenset(int(x) for x in a.one_voice.split(",") if x.strip()))
         s = result["sweep"]
         print(f"  {'ok  ' if s['ok'] else 'FAIL'}  MACHINE SEL sweep, {len(s['picks'])} pick(s)"
               + "".join(f"\n        read of {row['address']} at pc {row['pc']} during {row['step']} "
