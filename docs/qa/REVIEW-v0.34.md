@@ -19,6 +19,25 @@ emulator, no bench repository** (no tool to add a repository in this session, si
 runner step, no cycle count, no screen drawn, no feedback report. Each item says *read*, *run* (the model) or
 *measured*. Nothing here is a gate result.
 
+## S0. Fired a second time: the same commit
+
+The task fired again at 20:19 UTC with the build session's line: v0.34, `rc/v0.34`, `b81eee8fb`, the last released
+tag `v0.32`, v0.33 gating on the laptop from source `5b04135`. `rc/v0.34` has not moved and is the commit this
+report is on, and the line's base and diff are the ones this pass took, so there is no second pass (the charter:
+one pass a release). One thing follows from it, *read on `5b04135`*: which findings are also in the file now in
+its gate. None is new in v0.33 against a released file except CONTOUR's, and none is a reason to hold its gate.
+
+| finding | in v0.33 (`5b04135`)? |
+|---|---|
+| **S-B1** CONTOUR's init patch silent with FDBK up at or below B3 | **yes**, and in every release since v0.20 (at or below B3 the model is v0.30's) |
+| **S-B2** the seam at B3 / C4, S-C3 no test across it | **yes**: pick D is `5b04135` itself; v0.33 is the first file with the seam |
+| S-B3, S-B4, S-C1 ASSIGN's question | no (`as_confirm` is not there; ASSIGN replaces on one press, v0.33's R-B7, as known) |
+| S-B5, S-C2 the combo's hold | no (v0.33 opens on the second press with no hold, its R-B5, as known) |
+| S-C4, S-C6 FDBK's line | no (`fdbk_value` is not there) |
+| S-C7 a fresh note on the restrike block | yes for `guard.skipped()` (`KEPT_NOW` is there); SMEAR keeps no note at all there (R-B3, as known) |
+| S-C5 handles in the public tree | yes |
+| **S-B6, S-B7**, S-C8, S-C9 the loader | **yes**: `link.c` and `pools.c` are the same bytes in both, and these paths are older than RIFT's v0.32 |
+
 ## S1. Headline
 
 **Nothing found that could harm a unit or lose saved data.** No bootstrap, updater, flash or +Drive write path
