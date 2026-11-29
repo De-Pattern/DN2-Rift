@@ -901,7 +901,7 @@ def main() -> int:
                     if rc == 0 and se_js.exists():
                         r = json.loads(se_js.read_text())
                         checks = r.get("checks", {})
-                        good = bool(r.get("ok")) and len(checks) >= 25 and all(c["ok"] for c in checks.values())
+                        good = bool(r.get("ok")) and len(checks) >= 27 and all(c["ok"] for c in checks.values())
                         why = json.dumps({k: c for k, c in checks.items() if not c["ok"]})[:800] or out[-800:]
                         if good:
                             why = (f"RIFT SETTINGS: +DRIVE, RIGHT, DOWN, YES, and [-]+[+]; the GUARD SAFE/LOOSE/OFF by LEFT, RIGHT and YES, "

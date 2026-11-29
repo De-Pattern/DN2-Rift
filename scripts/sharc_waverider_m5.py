@@ -883,7 +883,7 @@ def main(argv=None):
                                 lambda: step_glass(warm(), sound, machines)),
                                ("contact", "CONTACT (the FX machine's phase 0) bit-exact, its sources, one voice a track, garbage, beside FASCIA (RIFT)",
                                 lambda: step_contact(warm(), sound, machines)),
-                               ("guardmark", "the guard's CPU mark on a struck note and its steal in a row, each with a control (RIFT v0.34)",
+                               ("guardmark", "the guard's CPU mark on a struck note, its steal in a row and a left-out note kept, each with a control (RIFT v0.34, v0.36)",
                                 lambda: step_guardmark(warm(), sound, machines)),
                                ("chorus", "CHORUS (kittito's Monomachine chorus, an FX machine) bit-exact to its model and live, its sources, moving knobs, TRIG, garbage, beside FASCIA (RIFT v0.33)",
                                 lambda: step_chorus(warm(), sound, machines)),
@@ -6737,6 +6737,30 @@ def step_guardmark(init, sound, machines) -> dict:
         out[label] = {"ok": rr["ok"], "heard_before": heard[2], "heard_when_back": any(heard[back:renote]),
                       "heard_after_the_next_note": any(heard[renote:])}
         print(f"    guardmark {label}: {out[label]}", flush=True)
+    # RIFT v0.36 (the v0.32 review's B2): a note left out on its struck block is kept (KEPT) and starts on the
+    # next block, the same sound one block late; the control, the same note on time, keeps nothing
+    def one(label, strike, late_b, nb):
+        b_now = {"b": 0}
+
+        def fb(b):
+            b_now["b"] = b
+            return fsc_frame(sound, machines, bell, trig=(0,) if b == strike else ())
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks_for(b_now, lambda b: b == late_b))
+        st = rr.get("state")
+        kept = m2.word(st.state, G.KEPT) if rr["ok"] and st is not None else None
+        rr.pop("state", None)
+        outs = [rr["fsc"][b][0]["out"] if rr["ok"] and b < len(rr["fsc"]) and 0 in rr["fsc"][b] else None
+                for b in range(nb)]
+        return rr["ok"], kept, outs
+    ok1, kept1, _ = one("kept after the strike", 1, 1, 2)
+    ok2, kept2, late_o = one("kept, started", 1, 1, 3)
+    ok3, kept3, ref_o = one("on time", 2, -1, 3)
+    okc, keptc, _ = one("control", 1, -1, 2)
+    late_heard = [o is not None and V.peak(o) > 1e-6 for o in late_o]
+    same = bool(late_o[2] is not None and ref_o[2] is not None and list(late_o[2]) == list(ref_o[2]))
+    out["kept"] = {"ok": ok1 and ok2 and ok3 and okc, "kept_after_strike": kept1, "kept_after_next": kept2,
+                   "kept_control": keptc, "heard": late_heard, "same_as_on_time": same}
+    print(f"    guardmark kept: {out['kept']}", flush=True)
     m, mc, s_, sc = out["mark"], out["mark control"], out["steal"], out["steal control"]
     checks = {
         "every block returns": all(o["ok"] for o in out.values()),
@@ -6748,6 +6772,11 @@ def step_guardmark(init, sound, machines) -> dict:
             bool(s_["heard_before"] and not s_["heard_when_back"] and s_["heard_after_the_next_note"]),
         "STEAL control: left out on every other block as long, never stolen (heard when time is back)":
             bool(sc["heard_before"] and sc["heard_when_back"]),
+        "KEPT: a note left out on its struck block is kept (bit set), starts on the next (heard, the bit cleared), "
+        "the same sound as the note struck on that block": bool(out["kept"]["kept_after_strike"] == 1
+            and out["kept"]["kept_after_next"] == 0 and not out["kept"]["heard"][1] and out["kept"]["heard"][2]
+            and out["kept"]["same_as_on_time"]),
+        "KEPT control: the same note on time keeps nothing": out["kept"]["kept_control"] == 0,
     }
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 

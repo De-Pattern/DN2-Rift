@@ -813,6 +813,8 @@ def program(L: M.Layout, rings_sw: int, prefix: str = "pk") -> str:
         MDK.table_fill(p, L.md)                # the Machinedrum's sine and tables, 1024 words a block until whole (v0.24: zpack)
         from ..mnm import dpro as MNP
         MNP.build(p, L.md.mnm)                 # v0.26: then DENS's and DDRW's Digibank stand-in, 8 words a block
+    from . import guard as G0
+    G0.keep_triggers(p, TRIG_WORD)             # v0.36: a note left out on its struck block, struck again
     p.iconst(0, 0)
     p.st(L.C["mcost"], 0)                      # v0.26: no Monomachine voice rendered yet this block
     mnm_ages(p, L)                             # v0.29: the newest Monomachine voices first

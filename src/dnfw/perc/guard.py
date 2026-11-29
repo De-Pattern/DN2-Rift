@@ -73,6 +73,11 @@ LASTSKIP = GUARD + 0xFC
 # Under a real overload the voice last in the order waits, and after STEAL_AT blocks in a row it is stopped cleanly;
 # the rest play whole (v0.33's way, which v0.34 changed and never shipped). The turns kept behind this switch.
 FAIR_TURNS = False
+# RIFT v0.36 (the v0.32 review's B2, deferred then): a note left out on the block it was struck is kept for the
+# next block, so it starts one block (0.67 ms) late instead of being lost. skipped() sets the slot's bit here when
+# its trigger bit is set; keep_triggers(), first thing at our entry, ORs these into the frame's note-on word (bits
+# 16 + t) and clears them. In the state block's zeroed tail, after idle_load's words, before PERC's state.
+KEPT = 0x2DE140
 END = GUARD + 0x100
 assert END <= 0x2DE100, "the guard's words end where idle_load's state begins (dsp.IDLE_STATE_DM)"   # (the v0.34 review's C4)
 STAMP_SHIFT = 24                 # RIFT v0.31: a shared walk's cost word: the cycles (bits 0..23), its machine's stamp above
@@ -100,6 +105,19 @@ EASE_AT = 2
 COST_CAP = 200_000               # RIFT: a slot's cost word read as this at most (one voice's
                                  # measured worst is far below; 1.5 x this is under LIMIT_DEFAULT)
 PERIOD_MIN, PERIOD_MAX = 300_000, 3_000_000
+
+
+def keep_triggers(p, trig_word: int) -> None:
+    """v0.36: first at our entry, before anything reads the note-on word: the notes left out on their struck block
+    last block (KEPT, bit t) are struck again this block, then KEPT is cleared. Clobbers R0, R1."""
+    p.comment("v0.36: a note left out on its struck block is struck again this block (KEPT)")
+    p.ld(0, KEPT)
+    p.ld(1, trig_word)
+    p.lsh(0, 0, 16)
+    p.iop(1, 1, "OR", 0)
+    p.st(trig_word, 1)
+    p.iconst(0, 0)
+    p.st(KEPT, 0)
 
 
 def entry(p) -> None:
@@ -662,6 +680,14 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
     p.e("R10 = LSHIFT R10 BY R9;")
     if p.run:
         p.setR(10, 1 << (p.r[9] & 31))
+    if trig is not None:
+        p.comment("v0.36: struck this block: kept for the next (KEPT)")
+        p.ld(8, trig)
+        p.lsh(8, 8, -16)
+        p.iop(8, 8, "AND", 10)
+        p.ld(11, KEPT)
+        p.iop(11, 11, "OR", 8)
+        p.st(KEPT, 11)
     # RIFT v0.32: only a slot that had sound to make (its last cost AUDIBLE_COST or more; the stamp masked off)
     p.ld(11, GFLAGC)
     p.iconst(12, COST_MASK)
