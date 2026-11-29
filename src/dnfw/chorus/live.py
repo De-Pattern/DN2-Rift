@@ -65,9 +65,15 @@ class Voice:
         cells = (k["DEL"], k["DEP"], k["SPD"], k["MIX"], k["FB"], 127, k["LP"], 64)
         for j, v in enumerate(cells):
             m.put(C[f"P{j}"], bits(F(float(v))))
+        # (RIFT v0.33: a state gone non-finite or past 2 sets the room up afresh, as the DSP)
+        lpw = self.mem.get(_STATE + 4 * CH.S["lpL"]) or 0
+        if ((lpw >> 23) & 0xFF) >= 128:
+            self.up = False
         if not self.up:
             for w in range(CH.STATE_WORDS):
                 m.put(_STATE + 4 * w, 0)
+            for w in range(CH.N + 4):            # the line too (the DSP's track_init clears the whole room)
+                m.put(_LINE + 4 * w, 0)
             m.put(_STATE + 4 * CH.S["c"], bits(F(-1.0)))
             m.put(_STATE + 4 * CH.S["x1"], bits(F(-1.0)))
             m.put(_STATE + 4 * CH.S["base"], bits(F(F(float(k["DEL"])) * F(-7.75 * R))))

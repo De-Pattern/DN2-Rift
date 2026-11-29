@@ -813,7 +813,9 @@ def build() -> str:
 
 VERSIONS = [
     ("0.33", "CHORUS", ["<b>CHORUS</b>, a second FX machine (MACHINE SEL's FX section): the Monomachine's chorus, ported by kittito, on your input or any track: SRC, GAIN, DEL, DEP, SPD, MIX, FB, LEV, and on page 2 LP (the feedback's lowpass) and TRIG (restart the sweep on each note).",
-                        "More room in the DSP: LIGATURE's six modes share one routine, and SILT's players are copied by a loop (the same sound, bit for bit)."]),
+                        "More room in the DSP: LIGATURE's six modes share one routine, and SILT's players are copied by a loop (the same sound, bit for bit).",
+                        "CONTACT and CHORUS start on one voice when you pick them (VOICE SETUP's VOICES 1): one effect a track, so a new note takes the track's voice over cleanly.",
+                        "A chorus that ever goes non-finite (a NaN reaching its feedback) starts afresh by itself instead of staying silent."]),
     ("0.32", "HOLD", ["<b>Notes are no longer cut out</b> when the DSP is busy: a voice the guard leaves out for a moment keeps its note and comes back as soon as there is time (it is stopped only after about 43 ms left out in one note). Before, two blocks left out (about 1.3 ms) ended the note: a FASCIA hit could cut a SILT line out for good, and CONTOUR with FDBK past 2 could cut out every RIFT voice.",
                       "The <b>CPU</b> mark lights only when a voice that had sound to make was left out; idle and finished tracks no longer light it.",
                       "A voice left out again and again is no longer let back in on a guess of its cost that is too low (the frame could run long)."]),

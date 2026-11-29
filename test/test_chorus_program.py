@@ -127,3 +127,22 @@ def test_mono_is_his_stereo_left_with_left_equal_right():
     _, st = _kittito(p, x, 2)
     _, mo = _kittito(p, x, 1)
     assert np.array_equal(st[:, 0].astype(np.float32).view(np.uint32), mo[:, 0].astype(np.float32).view(np.uint32))
+
+
+def test_a_nan_in_the_source_is_not_kept():
+    """RIFT v0.33 (the release review's B2): a NaN that reaches the feedback's low pass sets the room up afresh
+    (the DSP and live alike, bit for bit); clean input after it, the wet comes back after the start-up fade"""
+    knobs = B.panel_knobs(SRC=B.src_knob(1), DEL=6, FB=100)
+
+    def src_of(b):
+        s = _src(300 + b)
+        if b == 3:
+            s["in"] = (s["in"][0].copy(), s["in"][1].copy())
+            s["in"][0][5] = np.float32("nan")
+        return s
+    late = []
+    for b, got, want in _run(150, lambda b: knobs, lambda b: b == 0, src_of):
+        assert np.array_equal(got.view(np.uint32), want.view(np.uint32)), b
+        if b >= 140:
+            late.append(got)
+    assert all(np.all(np.isfinite(g)) for g in late) and max(float(np.max(np.abs(g))) for g in late) > 0.05

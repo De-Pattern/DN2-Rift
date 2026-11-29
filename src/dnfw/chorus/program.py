@@ -252,6 +252,15 @@ class HG(CNP.CG):
         p.iop(11, 10, "+", 12)
         p.st(CC["lineL"], 11)
         p.st(CC["lineR"], 11)                  # (mono: never read)
+        # RIFT v0.33 (the release review's B2): a NaN or a runaway that reached the feedback's low pass would
+        # stay in it for good (the line's input is held to +-1, a NaN is not): its state word read as bits, an
+        # exponent of 128 or more (|lp| >= 2, inf, NaN; the low pass is held to +-1) sets the room up afresh
+        p.ldi(0, CH.S["lpL"], 2)
+        p.lsh(0, 0, -23)
+        p.iconst(12, 0xFF)
+        p.iop(0, 0, "AND", 12)
+        p.iconst(12, 128)
+        p.if_(0, "GE", 12, lambda: (p.iconst(0, 0), p.sti(CH.S["kind"], 2, 0)), kind="i")
         # set up on its first block (power-on DDR is anything): its words zero, then kittito's start values
         p.ldi(0, CH.S["kind"], 2)
         p.iconst(1, TRACK_MAGIC)
