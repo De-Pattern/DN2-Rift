@@ -34,7 +34,8 @@ def _run(types_, blocks, released=(), fair=True):
         if not fair:
             mem.put(G.LASTSKIP, 0)
         PP.mnm_ages(dsl.Prog("run", mem), L)
-        assert mem.get(G.LASTSKIP) == 0
+        if G.FAIR_TURNS:
+            assert mem.get(G.LASTSKIP) == 0
         ours = [u for u in (mem.get(SCR + PP.ORDER_OFF + 4 * i) for i in range(16)) if u in types_]
         out = ours[-1] if b >= 2 else None
         if out is not None:
@@ -46,9 +47,15 @@ def _run(types_, blocks, released=(), fair=True):
 THREE = {0: 20, 1: 18, 2: 25}                     # SILT, FASCIA, CONTOUR (the runner's mixcut)
 
 
-def test_the_turn_goes_round_all_held_voices():
-    assert _run(THREE, 14) == [2, 1, 0] * 4
-    assert _run({u: 18 for u in range(5)}, 22) == [4, 3, 2, 1, 0] * 4
+def test_the_turn_goes_round_all_held_voices_or_the_same_one_waits():
+    """RIFT v0.35 (owner: the clean stop, not turns): with FAIR_TURNS off the same voice (the last in the order)
+    waits every block, so the guard stops it cleanly after STEAL_AT; on, the turn goes round them all"""
+    if G.FAIR_TURNS:
+        assert _run(THREE, 14) == [2, 1, 0] * 4
+        assert _run({u: 18 for u in range(5)}, 22) == [4, 3, 2, 1, 0] * 4
+    else:
+        assert _run(THREE, 14) == [2] * 12
+        assert _run({u: 18 for u in range(5)}, 22) == [4] * 20
 
 
 def test_the_control_without_turns_leaves_the_same_voice_out():

@@ -69,6 +69,10 @@ GSTRK = GUARD + 0xF8            # RIFT v0.32: skipped()'s strikes this note (0: 
 # bit t, slot t was left out this block with sound to make (skipped(), as SKIPMASK's); the next block's order
 # (perc.program.mnm_ages) puts it just behind the notes struck that block, then clears it
 LASTSKIP = GUARD + 0xFC
+# RIFT v0.35 (owner, 2026-11-28, on v0.34's fair turns: "heavy overload voices ALTERNATIVE seems better"): no turns.
+# Under a real overload the voice last in the order waits, and after STEAL_AT blocks in a row it is stopped cleanly;
+# the rest play whole (v0.33's way, which v0.34 changed and never shipped). The turns kept behind this switch.
+FAIR_TURNS = False
 END = GUARD + 0x100
 assert END <= 0x2DE100, "the guard's words end where idle_load's state begins (dsp.IDLE_STATE_DM)"   # (the v0.34 review's C4)
 STAMP_SHIFT = 24                 # RIFT v0.31: a shared walk's cost word: the cycles (bits 0..23), its machine's stamp above
@@ -677,9 +681,10 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
     p.ld(8, SKIPMASK)
     p.iop(8, 8, "OR", 10)
     p.st(SKIPMASK, 8)
-    p.ld(8, LASTSKIP)                          # RIFT v0.34: and for the next block's order
-    p.iop(8, 8, "OR", 10)
-    p.st(LASTSKIP, 8)
+    if FAIR_TURNS:
+        p.ld(8, LASTSKIP)                      # RIFT v0.34: and for the next block's order
+        p.iop(8, 8, "OR", 10)
+        p.st(LASTSKIP, 8)
     p.ld(9, t_word)
     p.lsh(9, 9, 2)
     p.iconst(10, buffers)
