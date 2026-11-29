@@ -7,10 +7,11 @@ chorus without WID (`75a64b5`), the browser's DELETE question (`570ee0a`), SMEAR
 turns switched off (`1fb1870`). Reviewed 2026-11-29 by a fresh session, started with no message: `rc/v0.35`
 was the newest `rc/*` with no review.
 
-**How it was done.** The Python side ran, with the Machinedrum and Monomachine images: the unit tests of
+**How it was done.** The Python side ran, with the stock OS 1.11, the Digitakt, Machinedrum and Monomachine
+images: the build (`dnfw mods apply`, preflight 21/21; added in this pass's second commit), the unit tests of
 CHORUS, CONTACT and fair turns (109 passed), and the DSP's programs in the DSL's run mode (the model the SHARC
 runner holds the unit's code to) for the cases in `docs/qa/v0.35/`. **No SHARC emulator, no ColdFire
-emulator, no build of the file, no access to the bench repository** (this session's GitHub scope is the public
+emulator, no access to the bench repository** (this session's GitHub scope is the public
 repository only; fourth review running): no gate or runner step, no cycle count, no screen, no feedback
 report. Each item says *read*, *run* (the model) or *measured*. Steps are the DSL's, never the unit's cycles.
 Nothing here is a gate result.
@@ -35,7 +36,8 @@ Of this release's own changes, one makes an overload worse than v0.34's did:
 - From Part 2 (FLEX and the recorder, *read*): **B4. a recorder trig's take ignores the pattern's scale**
   (v0.52 fixed the manual recorder only); **B5. R.LEN 1 above 150 BPM is refused, and the reason shown is NO
   ROOM**; B6 above.
-- DSP code as assembled: **172 bytes smaller than v0.34 as reviewed**, 56 larger than v0.33 (*measured*).
+- DSP code as assembled: **172 bytes smaller than v0.34 as reviewed**, 56 larger than v0.33; **1,135 bytes of
+  the DSP upload to spare** (v0.33: 1,191) (*measured*).
 
 ## 2. Findings
 
@@ -166,25 +168,30 @@ signed De-Pattern; no owner's name in the diff.
 
 ## 3. Time and memory
 
-No cycle count (no SHARC emulator) and no build of the file in this pass.
+No cycle count (no SHARC emulator). The file was built in scratch for its sizes only (sha256 f31d60b5...,
+**not gated**, deleted after) and checked with `dnfw preflight` (PASS, 21/21).
 
 | | v0.33 (`8c9a77f`) | v0.34 (`165d333`) | v0.35 (`1fb1870`) |
 |---|---|---|---|
 | our DSP code as assembled (`sharc_code.json`'s parcels, the ledger's count), *measured* | 190,264 | 190,492 (190,524 at `a107040`, the review's fixes in) | **190,320** (perc 9,296, smp 24,232, fascia 144,964, smear 6,848, mverb 3,712) |
 | `mnm_ages`, steps a block, nothing of ours / sixteen of ours held, *run* | 1,566 / 6,718 | (turns: +151) | **1,566 / 6,718** |
+| DSP upload, unpacked, of 1,048,575: bytes to spare, *measured* | 1,191 | not built | **1,135** (1,047,440) |
+| the image, of the 2 MiB upgrade buffer: bytes to spare, *measured* | 1,301 | not built | **1,301** (2,095,851) |
 | CHORUS, steps: a block / its first block / the block after one left out, *run* | | | 6,863 / 19,274 / **19,171** |
 
 perc and smp are v0.33's again (the turns off). fascia is 56 bytes up on v0.33 as frozen: `once_a_block`
-twice, the line's clear and v0.34's MARK and NaN changes, less WID's 254.
+twice, the line's clear and v0.34's MARK and NaN changes, less WID's 254. So the 254 bytes `75a64b5` gave back
+are spent again in the same release: the upload has 56 bytes less to spare than v0.33's, and 1,135 is about
+five of CHORUS's `once_a_block`.
 
 ## 4. What nobody asked
 
 **The subsystem: FLEX and the recorder** (next in turn after the sampler's lists; the bench could not be
 read, so not chosen by the users' reports, and "each complaint with a cause" is **not met, again**).
 **Read, nothing played, and only part of it**: `rec.c:1-360` and `:703-850` (the commands, R.LEN, THRES, the
-poll), `rectrig.c:1-175`, `:321-450`, `:529-627` (a trig's take, its refusals, the audio interrupt's step
-watch), `link.c:2510-2604` (a take's store), `smp_page.c:3121-3270` in part and `:3376-3420` (the status box).
-**Not read:** the trim and naming screens, `bn_save`, `rt_poll`'s planning of room, MUTE/BUS, the DSP's
+poll), `rectrig.c:1-175`, `:321-450`, `:529-627`, `:662-726` (a trig's take, its refusals, the audio interrupt's
+step watch, the room planned), `rec.c:520-568` (FUNC + YES), `link.c:2510-2604` (a take's store), `smp_page.c:3121-3270` in part and `:3376-3420` (the status box).
+**Not read:** the trim and naming screens, MUTE/BUS, FLEX REC's knobs, the DSP's
 recorder and FLEX's voice (`sampler/program.py`), QREC's boundaries beyond `rt_frame`. Next in turn: the rest
 of this, then the link and the loader.
 
@@ -199,8 +206,13 @@ B4, B5 and B6 above are from it. Also:
   other page a trig that did not record leaves the old take playing and no sign. What can never be seen.
 - **A second YES while the last take is still saving does nothing and says nothing** when the RECORDER was
   closed during the take and opened again (`rec.c:259-262`: a silent return; the box still offers YES).
-- **Takes are gone at a project change or a power cycle** (`rectrig.c:29-31`, by design). Whether anything
-  asks before a project change throws away buffers that were never saved was not read.
+- **Takes are gone at a project change or a power cycle** (`rectrig.c:29-31`, by design), **and nothing asks
+  first**: `rt_poll` (`rectrig.c:666-674`) empties every buffer when the project changes, and `pools.c` names
+  no routine of the buffers'. Stock asks before it discards an unsaved project; a buffer with a take that
+  was never saved (FUNC + YES) goes without a word.
+- **FUNC + YES with no empty slot, or while a take is armed or recording, says NOTHING TO SAVE**
+  (`rec.c:536-544`, `smp_page.c:3262-3263`): there is something to save; the reason is the pool or the
+  recorder. (C6.)
 
 *The questions.* **Does stock have this, and is ours weaker?** Stock has no recorder on this instrument; the
 DT2's and the Octatrack's are the measure: ours has one recorder for eight buffers, and its SAVED is not a
@@ -247,6 +259,8 @@ the model's output, not the unit's.
   that differs.
 - `dsp.py:173`, `:267`: asserts for `BLOCKS` and `CONTACT_RB_DDR` (C3).
 - A screen of "UNLOAD 127 / SELECTED?" in a gate step (C4).
+- `rec.c:536-544`: FUNC + YES's two other reasons their own words (C6); a question, or at least a line, before
+  a project change empties buffers never saved.
 - `docs/qa/TAKEN-v0.30.md` to `-v0.35.md` (C5).
 
 ## 7. Not checked
@@ -257,7 +271,7 @@ the model's output, not the unit's.
 - Anything that needs the SHARC or ColdFire emulator: every gate and runner step, cycles (B1's cost on the
   unit, CONTACT's and CHORUS's against the guard's thresholds), the guard's real choice of voice, the
   screens, B4 on `emu_rectrig`.
-- The build: not built; the upload's and the image's bytes to spare are not known here.
+- The build's file was made for its sizes and preflight only: not gated, not booted, not kept.
 - The regenerated `fascia.asm`, `perc.asm`, `smp.asm` against their programs: the runner's to say.
 - The 23 commits before `rc/v0.34` were not read again; the manual and the site beyond the v0.35 entry.
 - How it sounds on the unit.

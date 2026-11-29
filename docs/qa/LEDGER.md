@@ -33,6 +33,7 @@ A slot with no note, same run: FASCIA 900, ORGAN 860, CONTOUR 1,570, SPALL 1,640
 | v0.30 (frozen 0dc29eb) | 5,013 (1,043,562 unpacked) | 1,200 to spare (2,095,952) | the review of v0.30, 2026-11-28: `dnfw mods apply` on the stock OS 1.11 (sha256 c786acf4..., not gated here); `safety.preflight`'s lines |
 | v0.32 (frozen decd41a) | 1,967 (1,046,608 unpacked) | 3,220 to spare (2,093,932) | the review of v0.32, 2026-11-28: `dnfw mods apply` on the stock OS 1.11 (sha256 84989e76..., not gated here); `safety.preflight`'s lines |
 | v0.33 (frozen 8c9a77f) | 1,191 (1,047,384 unpacked) | 1,301 to spare (2,095,851) | the review of v0.33, 2026-11-29: `dnfw mods apply` on the stock OS 1.11 (sha256 12c0879c..., not gated here); `safety.preflight`'s lines |
+| v0.35 (frozen 1fb1870) | 1,135 (1,047,440 unpacked) | 1,301 to spare (2,095,851) | the review of v0.35, 2026-11-29: `dnfw mods apply` on the stock OS 1.11 (sha256 f31d60b5..., not gated here, not kept); `safety.preflight`'s lines. v0.34 was not built by its review |
 
 ## Our DSP code as assembled
 
