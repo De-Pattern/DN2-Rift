@@ -59,6 +59,8 @@ class Voice:
         if src >= 3 and src - 3 == own_track:
             g = F(0.0)
         x = [F(F(F(F(left[n]) * cl) + F(F(right[n]) * cr)) * g) for n in range(BLOCK)]
+        if g == F(0.0):                          # (x 0: not read at all, +0 in, as the DSP: a NaN x 0 is NaN)
+            x = [F(0.0)] * BLOCK
         m, C = self.mem, self.L.C
         cells = (k["DEL"], k["DEP"], k["SPD"], k["MIX"], k["FB"], 127, k["LP"], 64)
         for j, v in enumerate(cells):

@@ -220,6 +220,7 @@ class HG(CNP.CG):
         p.ld(5, C["cl"])
         p.ld(6, C["cr"])
         p.ld(7, C["gl"])
+        p.fconst(3, 0.0)
 
         def sample():
             p.ldi(0, 0, 1)
@@ -230,7 +231,10 @@ class HG(CNP.CG):
             p.fop(0, 0, "*", 7)
             p.stpost(4, 0)
             p.ldpost(2, 1)
-        p.loop_r(10, BLOCK, sample, one=11)
+        # a source at x 0 (GAIN OFF, its own track) is not read at all: +0 into the chorus (the source's
+        # words may be anything: a NaN x 0 is NaN, and its own track's block is its own last output)
+        p.if_(7, "EQ", 3, lambda: p.loop_r(10, BLOCK, lambda: p.stpost(4, 3), one=11),
+              lambda: p.loop_r(10, BLOCK, sample, one=11))
         # the chorus's eight cells: DEL DEP SPD MIX FB, WID (127: mono reads none of it), LP, INP (64, unread)
         for j, cn in enumerate(("DEL", "DEP", "SPD", "MIX", "FB")):
             self.set(Mv("a", CC[f"P{j}"]), e(cn))
