@@ -442,7 +442,7 @@ def test_a_loop_follows_len_loop_and_play_while_it_sounds():
 
 
 def test_v049_strt_turned_mid_note_moves_the_start_not_the_playhead():
-    # impbox, the owner: "the start indicator should move with the start knob, but the sample
+    # a tester, the owner: "the start indicator should move with the start knob, but the sample
     # playhead ... should accurately show where the playhead is on the sample as it reads it".
     # The note keeps reading where it is; the new STRT is where the next trig starts.
     n = 48000

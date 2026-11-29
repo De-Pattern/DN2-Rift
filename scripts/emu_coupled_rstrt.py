@@ -1,4 +1,4 @@
-"""v0.50 (impbox, 2026-11-10: "R.LEN 64 with R.STRT on PLAY: the take does not stop after 64
+"""v0.50 (a tester, 2026-11-10: "R.LEN 64 with R.STRT on PLAY: the take does not stop after 64
 steps"): the RECORDER armed on R.STRT PLAY with an R.LEN, through both processors (emu_coupled.py).
 
   direct: track 0 ONESHOT (smp_machine_commit), an empty pool known to the ColdFire, the
@@ -9,7 +9,7 @@ steps"): the RECORDER armed on R.STRT PLAY with an R.LEN, through both processor
   IN:     a chirp at 0.25 full scale
 
 Measured 2026-11-12 on v0.50's first build: R.LEN 1 at 81 BPM ended at 8,896 frames (8,888 asked:
-the block it ends in), and did not start again: impbox's report did not reproduce at R.LEN 1.
+the block it ends in), and did not start again: a tester's report did not reproduce at R.LEN 1.
 
 Links: 1 the RECORDER up, 2 armed (status 1), 3 the take starts on a note (status 2), 4 it
 ends (status 3 or 0) and its frames are R.LEN's (one step at the frame's tempo, within one

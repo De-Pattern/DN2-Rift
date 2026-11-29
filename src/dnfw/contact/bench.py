@@ -105,6 +105,7 @@ class Dsp:
         for a in list(self.frame):
             self.mem.w.pop(a, None)
         out = {}
+        self.mem.put(P.BLOCKS, ((self.mem.get(P.BLOCKS) or 0) + 1) & 0xFFFFFFFF)   # (block_count.asm's count)
         for t in slots:
             p, _ = P.run_voice(self.L, self._read, t, self.mem)
             self.steps = p.steps

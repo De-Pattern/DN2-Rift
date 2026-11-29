@@ -183,7 +183,7 @@ static void w_play(void *c, int x, int y, int mode)
     }
 }
 
-/* v0.51 (impbox: "the tuning display could probably also just use the WAVETONE's display"; the
+/* v0.51 (a tester: "the tuning display could probably also just use the WAVETONE's display"; the
  * owner's photos of WaveTone's Osc1 Tune, the same record 238): a ruler that scrolls under a fixed
  * centre tick, a pixel a semitone: the octave's number every 12 (-5..5), a dot every 3 between,
  * the value itself in the label while turned (7.22). v0.20..v0.50 showed the DT2's box with the
@@ -501,7 +501,7 @@ static void invert(void *c, int x0, int y0, int x1, int y1)
                 bits[x * cv[3] + (y >> 5)] ^= 0x80000000u >> (y & 31);
 }
 
-/* v0.48 (impbox: "no numbers show below [the knob] when moving or locking parameter values
+/* v0.48 (a tester: "no numbers show below [the knob] when moving or locking parameter values
  * on the sample based machines"): as stock's pages, the control a knob has just turned (a
  * value or, with a trig held, its lock) shows its value in its label's place for a second;
  * with SYN held, every control's (v0.35). CELL_I is the cell being drawn: knob A..H's place */
@@ -1245,7 +1245,7 @@ static void smp_box(void *c)
         {"#.#", "###", "###", "#.#", "#.#", "#.#"},             /* M */
         {"##.", "#.#", "#.#", "##.", "#..", "#.."},             /* P */
     };
-    /* v0.50 (impbox: "holding TRK inverts the track area, but a sample track's text is not
+    /* v0.50 (a tester: "holding TRK inverts the track area, but a sample track's text is not
      * inverted"): with TRK held stock draws the box filled and SYN cut out of it. Stock's S is
      * ours, so its first pixel (a gap in S's top row) is the box's ground: lit, the box is
      * filled and SMP is cut out of it as SYN was */
@@ -1324,7 +1324,7 @@ static void slot_name(int k, char *out, int max)   /* SAMP value K (0 OFF) */
         n = "OFF";
     else if (rt_on && k - 1 >= REC_FIRST && k - 1 < REC_FIRST + 4)
         n = "---";      /* the recorder's own slots (v0.41 named two REC 1, REC 2; since v0.55 the FLEX
-                         * buffers are B1..B8 at the list's end: NiKo, 2026-11-15) */
+                         * buffers are B1..B8 at the list's end: a tester, 2026-11-15) */
     else if (cnt >= 0 && k <= cnt && !smp_slot_empty(k - 1))
         n = smp_long_name(k - 1);
     if (k > 0 && !(n && n[0]) && !smp_slot_empty(k - 1))
@@ -2428,7 +2428,12 @@ void smp_fb_draw(void *c, int samp)
         int del = smp_fb_delete_count(slot, f);
         if (smp_fb_menu == 2) {
             const char *w = smp_fb_store == 1 ? "DELETE" : "UNLOAD";   /* v0.31: the pool's is UNLOAD */
-            if (del == 1)
+            /* RIFT v0.35 (the v0.34 review's B5): when ticks decide (they outlive the folder they were made
+             * in), the question says so, with the count, even for one: not the row the cursor is on */
+            if (smp_fb_mark_count()) {
+                TEXT(c, FONT, 95, 42, CENTRED, "%s %d", w, del);
+                TEXT(c, FONT, 95, 33, CENTRED, "%s", "SELECTED?");
+            } else if (del == 1)
                 TEXT(c, FONT, 95, 38, CENTRED, "%s?", w);
             else
                 TEXT(c, FONT, 95, 38, CENTRED, "%s %d?", w, del);
@@ -2747,7 +2752,7 @@ void smp_page_draw(void *view, void *c, int kind, int wave)
         int top, v = value(view, ids[7], &top);
         w_pill(c, CELL_X(3), 0, v, top);
     }
-    /* v0.50 (impbox: "p-locks are not visible on sample page 2"): a locked control's place on
+    /* v0.50 (a tester: "p-locks are not visible on sample page 2"): a locked control's place on
      * the bottom row inverted, as page 1's cells are (cell()); v0.20..v0.49 drew this row's
      * labels and LEV's pill without looking */
     for (int i = 4; i < 8; i++)
@@ -2990,8 +2995,14 @@ static void assign_draw(void *c)
     clear(c, 3, 18, 124, 46);
     box(c, 3, 18, 124, 46, 0);
     box(c, 5, 20, 122, 44, 0);
-    LABEL(c, 64, 35, "%s", "ASSIGN SAMPLE TO TRACK?");
-    LABEL(c, 64, 25, "%s", "TRG 1-16   NO:SKIP");
+    extern int as_confirm;
+    if (as_confirm >= 0) {                      /* RIFT v0.34 (R-B7): a non-sample track: a second press replaces it */
+        LABEL(c, 64, 35, "REPLACE TRK %d'S MACHINE?", as_confirm + 1);
+        LABEL(c, 64, 25, "%s", "SAME TRG:YES  NO:SKIP");
+    } else {
+        LABEL(c, 64, 35, "%s", "ASSIGN SAMPLE TO TRACK?");
+        LABEL(c, 64, 25, "%s", "TRG 1-16   NO:SKIP");
+    }
 }
 
 /* v0.25: NORMALIZING (and the +Drive's save before it), as the DT2 shows it */
@@ -3123,7 +3134,7 @@ static void bn_view_draw(void *c, int heard)
     extern u32 rt_count(const unsigned char *table, u32 t, u32 *trigs, u32 *oneshots, u32 *spent);
     extern u32 bn_pages(void);
     extern int rt_req_waiting(void);
-    static const char *const WHY[5] = {"", "NO BUFFERS", "MANUAL REC", "NO ROOM", "BUSY"};
+    static const char *const WHY[6] = {"", "NO BUFFERS", "MANUAL REC", "NO ROOM", "BUSY", "TOO SHORT"};
     u32 t = UI_TRACK;
     u32 b = rt_buf_of(t);
     char tl[24];
@@ -3165,7 +3176,7 @@ static void bn_view_draw(void *c, int heard)
         choice(c, 3, TOP_Y, rl, "RLEN", 0);
         choice(c, 0, BOT_Y, rt_arm ? "ON" : "OFF", "ARM", rt_arm);
         choice(c, 1, BOT_Y, rt_qname(rt_qrec), "QREC", 0);
-        /* v0.50 (impbox: takes far quieter than their source): G GAIN, the take's level in dB (0:
+        /* v0.50 (a tester: takes far quieter than their source): G GAIN, the take's level in dB (0:
          * at the FLEX track's defaults a take plays as loud as its source), set before recording
          * with H's meter: the source as the take will hold it, GAIN applied, full scale at its
          * right end */
@@ -3258,7 +3269,7 @@ static void bn_view_draw(void *c, int heard)
         LABEL_TEXT(c, LABEL_FONT, 2, y2, 0, 0, 0, "%s", "NOTHING TO SAVE");
     else if (bn_said_at && now - bn_said_at < 3000u)
         LABEL_TEXT(c, LABEL_FONT, 2, y2, 0, 0, 0, "%d ONE-SHOTS ARMED", bn_said_n);
-    else if (rt_why_at && now - rt_why_at < 4500u && rt_why_trk == t && rt_why >= 1 && rt_why <= 4)
+    else if (rt_why_at && now - rt_why_at < 4500u && rt_why_trk == t && rt_why >= 1 && rt_why <= 5)
         LABEL_TEXT(c, LABEL_FONT, 2, y2, 0, 0, 0, "REC REFUSED: %s", WHY[rt_why]);
     else if (rt_fired_at && now - rt_fired_at < 1500u && rt_fired_trk == t)
         LABEL_TEXT(c, LABEL_FONT, 2, y2, 0, 0, 0, "%s", "TRIG: RECORDING");
@@ -3401,8 +3412,14 @@ void rec_screen_draw(void *c)
         if (as_done >= 0 && rec_saved_slot >= 0)
             LABEL(c, cx, by0 + 2, "%d ON TRK %d", rec_saved_slot + 1, as_done + 1);
         else if (state == 3 && rec_saved_slot >= 0) {
-            extern int smp_rs_last;             /* v0.46: RECORDED full: the take is in the pool only */
-            LABEL(c, cx, by0 + 2, smp_rs_last == 2 ? "%d +DRV FULL" : "SAVED %d", rec_saved_slot + 1);
+            extern int smp_rs_last, smp_rs_for; /* v0.46: RECORDED full: the take is in the pool only */
+            /* RIFT v0.36 (the v0.35 review's B6): the take's own store's answer, SAVING until it has one */
+            /* (the v0.33 re-cut's R-B4: SAVING only while this take's store is queued or running; a take whose
+             * store never queued (the RECORDER closed during the take, TRIM or NAME, or the watchdog) is in the
+             * project's pool only: IN POOL, not a SAVING that never ends) */
+            int r = smp_rs_for == rec_saved_slot ? smp_rs_last : -1;
+            LABEL(c, cx, by0 + 2, r == 1 ? "SAVED %d" : r == 2 ? "%d +DRV FULL" : r == 3 ? "%d NOT SAVED"
+                  : r == 0 ? "SAVING %d" : "%d IN POOL", rec_saved_slot + 1);
         }
     }
 

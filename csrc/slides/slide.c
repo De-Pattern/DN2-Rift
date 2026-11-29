@@ -720,7 +720,7 @@ int sl_knob(u32 index, int delta)
     return 1;
 }
 
-/* v0.50 (impbox: "p-locks on SLD/SLEN cannot be cleared"): E or F pushed while the page is up
+/* v0.50 (a tester: "p-locks on SLD/SLEN cannot be cleared"): E or F pushed while the page is up
  * and a trig is held clears that lock on every held step, stock's gesture for a p-lock.
  * -> 1, taken; 0 (no trig held, another knob) leaves the push to stock */
 int sl_knob_push(u32 index)

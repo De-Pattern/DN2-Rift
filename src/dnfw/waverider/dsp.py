@@ -171,6 +171,7 @@ IDLE_DM = 0x2DEA00                           # idle_load.asm
 IDLE_SW = IDLE_DM // 2                       # 0x16f500
 IDLE_STATE_DM = 0x2DE100                     # its save area and counters (state block tail)
 COUNT_DM = 0x2DEC00                          # block_count.asm, after idle_load.asm
+BLOCKS_DM = IDLE_STATE_DM + 0x18             # block_count.asm's blocks, cumulative (CHORUS, CONTACT, the sampler read it)
 COUNT_SW = COUNT_DM // 2                     # 0x16f600: the entry JUMP's target, which goes on to PERC
 EMARK_DM = 0x2DED00                          # entry_mark.asm: EMUCLK as the handler calls 0x1c2712
 EMARK_SW = EMARK_DM // 2                     # 0x16f680
@@ -264,11 +265,13 @@ assert not _plt_types.ON_DSP, "CONTACT's OWN words are in PLATEAU's lines' room"
 # track) in the Machinedrum's former P-I delay room (RIFT ships no Machinedrum: dsp's stream leaves it out)
 CHORUS_TABLES_DDR = 0x8122E000
 CHORUS_OWN_DDR = CONTACT_DDR + 0x40
+CONTACT_RB_DDR = CONTACT_DDR + 0x80          # RIFT v0.35: CONTACT's per-track last rendered block (16 words)
 CHORUS_DDR = 0x82200000
 assert CHORUS_DDR + 16 * 0x4400 <= SILT_DELAY_DDR
 # GLASS (RIFT v0.18, the FLTR type 6, dnfw.glass.program): each slot's filter, envelope and vactrol
 # state, 64 bytes a slot (after PLATEAU's lines, in THOLET's former ring)
 GLASS_STATE_DDR = 0x82680000
+assert CONTACT_RB_DDR + 16 * 4 <= GLASS_STATE_DDR and CHORUS_OWN_DDR + 16 * 4 <= CONTACT_RB_DDR   # (the v0.35 review's C3)
 # RIFT v0.17 (owner, 2026-11-21): THOLET (v0.15, type 23) removed; its ring's DDR (0x82600000, 1 MB)
 # and its link tables' room (+0x5000) are free; SMEAR's places are kept where v0.16 put them.
 # RIFT v0.16: SMEAR (type 9, dnfw.smear, docs/smear.md): smear.asm between smp.asm and fascia.asm.

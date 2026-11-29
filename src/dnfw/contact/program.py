@@ -33,6 +33,7 @@ TRACK_OF = 0xA5A                       # the frame's slot -> track words (as PLA
 assert BLOCK == LV.BLOCK
 CTRL = LV.CONTROLS
 
+BLOCKS = 0x2DE118                       # RIFT v0.35: block_count.asm's counter (dsp.COUNT_DM's)
 VOICE = St().w("on", "pending", "fading")
 assert [VOICE[x] for x in ("on", "pending", "fading")] == [FP_.VOICE[x] for x in ("on", "pending", "fading")]
 VOICE.w("magic")
@@ -157,9 +158,24 @@ class CG(OP.OG):
             self.own_ptr()
             p.ldi(0, 0, 1)
             p.ld(9, L.t_word)
-            p.if_(0, "EQ", 9, lambda: self.rt("cn_render", self.render),
+            p.if_(0, "EQ", 9, self.once_a_block,
                   lambda: (self.iset(V("on"), 0), self.zeros()), kind="i")
         self.icmp(V("on"), "EQ", 0, self.zeros, owned)
+
+    def once_a_block(self) -> None:
+        """RIFT v0.35 (the v0.33/v0.34 reviews' B1): RB (16 DDR words, CONTACT_RB_DDR) keeps the block each
+        track last rendered (block_count.asm's counter): rendered already this block (two slots of the track,
+        the old walked first on a new note's block), this slot is silent: one copy of the source, not two"""
+        p, C = self.p, self.L.C
+        from ..waverider import dsp as _dsp
+        p.ld(9, C["mine"])
+        p.lsh(9, 9, 2)
+        p.iconst(12, _dsp.CONTACT_RB_DDR)
+        p.iop(12, 12, "+", 9)
+        p.seti(4, 12)
+        p.ldi(0, 0, 4)
+        p.ld(8, BLOCKS)
+        p.if_(0, "EQ", 8, self.zeros, lambda: (p.sti(0, 4, 8), self.rt("cn_render", self.render)), kind="i")
 
     def vbase(self) -> None:
         OP.OG.vbase(self)

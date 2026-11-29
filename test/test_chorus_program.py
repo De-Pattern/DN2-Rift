@@ -146,3 +146,108 @@ def test_a_nan_in_the_source_is_not_kept():
         if b >= 140:
             late.append(got)
     assert all(np.all(np.isfinite(g)) for g in late) and max(float(np.max(np.abs(g))) for g in late) > 0.05
+
+
+def test_two_slots_of_one_track_never_run_the_chorus_twice_in_a_block():
+    """RIFT v0.35 (the v0.33 review's B1): slot 2 holds track 5, then a note on slot 3 (track 5 too), the old
+    slot walked first: on that block the old slot renders and the new one is silent (the track's room says it
+    was rendered), so the track's sum is one chorus, not two; then the new slot carries on alone"""
+    knobs = B.panel_knobs(SRC=B.src_knob(1), DEL=6)
+    d, v = B.Dsp(), LV.Voice()
+    for b in range(12):
+        src = _src(400 + b)
+        f = B.Frame()
+        f.ch(2, B.knobs_words(knobs), b == 0, track=5)
+        f.ch(3, B.knobs_words(knobs), b == 6, track=5)
+        got = d.block(f, [2, 3], src)
+        k = B.live_knobs(B.knobs_seen(B.knobs_words(knobs)))
+        # (v0.36, the v0.35 review's B3: the new note's restart, owed by its silent slot, on the next block)
+        want = v.block(k, src["in"][0], src["in"][1], 5, b in (0, 7))
+        live_slot, other = (2, 3) if b <= 6 else (3, 2)
+        assert np.array_equal(got[live_slot].view(np.uint32), want.view(np.uint32)), b
+        assert not got[other].any(), b                      # one chorus a block, never two
+
+
+def test_a_gap_in_rendering_clears_the_line():
+    """RIFT v0.35 (the v0.33 review's B3): the voice renders, stops for 5 blocks, comes back on a note: its line
+    is cleared first (live alike), so the new note never plays what the line held"""
+    knobs = B.panel_knobs(SRC=B.src_knob(1), DEL=6, TRIG=0)
+    d, v = B.Dsp(), LV.Voice()
+    k = B.live_knobs(B.knobs_seen(B.knobs_words(knobs)))
+    for b in range(20):
+        src = _src(500 + b)
+        if 6 <= b < 11:
+            d.block(B.Frame(), [], src)            # nothing rendered: the counter moves on
+            continue
+        if b == 11:
+            LV.clear_line(v)
+        f = B.Frame()
+        f.ch(2, B.knobs_words(knobs), b in (0, 11), track=5)
+        got = d.block(f, [2], src)[2]
+        want = v.block(k, src["in"][0], src["in"][1], 5, b in (0, 11))
+        assert np.array_equal(got.view(np.uint32), want.view(np.uint32)), b
+
+
+def test_a_block_left_out_without_a_note_keeps_the_line():
+    """RIFT v0.35 (the v0.35 review's B1): a voice the guard leaves out for one block, with no note when it comes
+    back, keeps its line (live alike, never cleared): no 34 dB drop for the delay's length, no 4,100-word clear on
+    the block after an overload"""
+    knobs = B.panel_knobs(SRC=B.src_knob(1), DEL=6, TRIG=0)
+    d, v = B.Dsp(), LV.Voice()
+    k = B.live_knobs(B.knobs_seen(B.knobs_words(knobs)))
+    for b in range(20):
+        src = _src(700 + b)
+        if b == 8:
+            d.block(B.Frame(), [], src)            # left out: nothing rendered, the counter moves on
+            continue
+        f = B.Frame()
+        f.ch(2, B.knobs_words(knobs), b == 0, track=5)
+        got = d.block(f, [2], src)[2]
+        want = v.block(k, src["in"][0], src["in"][1], 5, b == 0)
+        assert np.array_equal(got.view(np.uint32), want.view(np.uint32)), b
+
+
+def test_the_block_counter_is_one_word_everywhere():
+    """RIFT v0.35 (the v0.35 review's C3): CHORUS, CONTACT and the sampler read block_count.asm's own word"""
+    import pathlib
+    from dnfw.contact import program as CTP
+    from dnfw.sampler import program as SPP
+    from dnfw.waverider import dsp as D
+    assert P.BLOCKS == CTP.BLOCKS == SPP.BLOCKS_DM == D.BLOCKS_DM
+    asm = (pathlib.Path(__file__).resolve().parents[1] / "csrc/waverider/sharc/block_count.asm").read_text()
+    assert f"DM({D.BLOCKS_DM:#x}) = R8;" in asm
+
+
+def test_a_restart_owed_needs_trig_on():
+    """RIFT v0.36 (B3's control): with TRIG OFF the silent slot's note restarts nothing, as before"""
+    knobs = B.panel_knobs(SRC=B.src_knob(1), DEL=6, TRIG=0)
+    d, v = B.Dsp(), LV.Voice()
+    for b in range(12):
+        src = _src(900 + b)
+        f = B.Frame()
+        f.ch(2, B.knobs_words(knobs), b == 0, track=5)
+        f.ch(3, B.knobs_words(knobs), b == 6, track=5)
+        got = d.block(f, [2, 3], src)
+        k = B.live_knobs(B.knobs_seen(B.knobs_words(knobs)))
+        want = v.block(k, src["in"][0], src["in"][1], 5, b == 0)
+        live_slot = 2 if b <= 6 else 3
+        assert np.array_equal(got[live_slot].view(np.uint32), want.view(np.uint32)), b
+
+
+def test_a_kept_note_after_one_block_keeps_the_line():
+    """RIFT v0.33 re-cut (its review's R-B1): a note the guard left out on its struck block comes back on the next
+    block (perc.guard.KEPT): a one-block gap with a note. The line is kept (live alike, never cleared); only a gap
+    of two blocks or more clears it"""
+    knobs = B.panel_knobs(SRC=B.src_knob(1), DEL=6, TRIG=0)
+    d, v = B.Dsp(), LV.Voice()
+    k = B.live_knobs(B.knobs_seen(B.knobs_words(knobs)))
+    for b in range(20):
+        src = _src(800 + b)
+        if b == 8:
+            d.block(B.Frame(), [], src)            # left out on the note's block
+            continue
+        f = B.Frame()
+        f.ch(2, B.knobs_words(knobs), b in (0, 9), track=5)
+        got = d.block(f, [2], src)[2]
+        want = v.block(k, src["in"][0], src["in"][1], 5, b in (0, 9))
+        assert np.array_equal(got.view(np.uint32), want.view(np.uint32)), b

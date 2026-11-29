@@ -373,7 +373,7 @@ def main() -> int:
         if not ok:
             fails.append(f"machine type {v} did not round-trip as {want}")
 
-    # v0.51 (impbox: FLEX REC's settings saved with the project): they live in the FLEX sound's
+    # v0.51 (a tester: FLEX REC's settings saved with the project): they live in the FLEX sound's
     # words (rectrig.c fx_set), so SAVE then LOAD must give every one back, its low byte too (SRC's
     # carries the mark that says the words are FLEX REC's)
     if args.fx_roundtrip:

@@ -100,8 +100,8 @@ def _held(knobs, note, blocks, dsp=None):
 
 @pytest.mark.parametrize("note", [59.0, 60.0, 66.0, 71.5, 76.0, 90.0])
 def test_v020_high_notes_with_feedback(note):
-    """v0.20 (owner: FDBK and FM out of key from about C4): above B3 a voice with feedback keytracks it
-    and takes 2 or 4 steps a sample; the DSP program is live's bit for bit there too"""
+    """v0.20 (owner: FDBK and FM out of key from about C4): above B3 a voice with feedback keytracks it (v0.33:
+    one step a sample, the feedback centred; L.CENTRED False: 2 or 4 steps); the DSP program is live's bit for bit"""
     kn = B.panel_knobs(SURF=88, FDBK=40, FM=89, SIZX=53, SIZY=47, ROT=126, DRFT=18, MORPH=78, WARP=119,
                        FOLD=58, RATIO=95, LEV=90)
     a, b = _held(kn, note, 24)
@@ -124,3 +124,77 @@ def test_v020_nothing_changes_at_or_below_b3_or_without_feedback(monkeypatch):
         old = np.concatenate([v2.block(lk, note, k == 0) for k in range(20)])
         monkeypatch.undo()
         assert np.array_equal(new.view(np.uint32), old.view(np.uint32)), note
+
+
+
+@pytest.mark.parametrize("surf", range(8))
+def test_v033_centred_feedback_never_stalls_above_b3(surf):
+    """RIFT v0.33 (the owner's pick D, 2026-11-29; the re-cut's review R-C3): above B3 the feedback is centred and no
+    surface, note or FDBK goes silent late in the note (v0.20..v0.32: EDGE silent from FDBK 4 above B3). Negative
+    control: the kept model (CENTRED False) is silent in at least one of the same cases. Live only (the DSP equals it
+    bit for bit, the tests above)"""
+    assert L.CENTRED
+
+    def tail_rms(note, fd):
+        k = dict(L.DEFAULTS)
+        k.update(SURF=surf * 16, FDBK=fd)
+        v = L.Voice()
+        out = [v.block(k, note, trig=(b == 0)) for b in range(300)]
+        tail = np.concatenate(out[200:])
+        return float(np.sqrt(np.mean(tail * tail)))
+    for note in (60.0, 84.0):
+        for fd in (4, 127):
+            assert tail_rms(note, fd) > 1e-3, (surf, note, fd)
+    if surf == 5:                                  # EDGE: the control
+        try:
+            L.CENTRED = False
+            assert tail_rms(72.0, 4) < 1e-3
+        finally:
+            L.CENTRED = True
+
+
+REF = dict(SURF=80, FDBK=4, RATIO=95, FM=89, SIZX=53, SIZY=47, CNTX=64, CNTY=64, ROT=126, DRFT=18, MORPH=78,
+           WARP=119, FOLD=58, GRIT=0)
+
+
+@pytest.mark.parametrize("note", (36.0, 48.0, 59.0))
+def test_v033_the_owners_patch_untouched_at_or_below_b3(note):
+    """RIFT v0.33 (pick D): the owner's reference patch (EDGE, FDBK 4, RATIO 95, FM 89 ...), played C2 to B3, is
+    v0.30's sample for sample, whatever CENTRED says"""
+    def render(centred):
+        L.CENTRED = centred
+        try:
+            k = dict(L.DEFAULTS)
+            k.update(REF)
+            v = L.Voice()
+            return np.concatenate([v.block(k, note, trig=(b == 0)) for b in range(120)])
+        finally:
+            L.CENTRED = True
+    assert np.array_equal(render(True).view(np.uint32), render(False).view(np.uint32))
+
+
+def test_v034_fdbk_knob_exact_to_6_then_a_line_to_64():
+    """RIFT v0.34 (owner, 2026-11-29: keep FDBK 1 to 5 as they are; curve the rest, gently): knob 0..6 give exactly
+    v0.33's value (the same float32), 7..127 a straight line to v0.33's 64, rising"""
+    for kn in range(7):
+        assert L.fdbk_value(kn) == L.F(kn)
+    vals = [float(L.fdbk_value(kn)) for kn in range(128)]
+    assert all(b > a for a, b in zip(vals, vals[1:]))
+    assert abs(vals[127] - 64.0) < 1e-4 and abs(vals[7] - 7.0) < 1e-6
+
+
+@pytest.mark.parametrize("fd", range(7))
+def test_v034_low_fdbk_sample_exact(fd):
+    """knob 0..6 on the owner's reference patch at C3: v0.33's feedback, sample for sample (its q x 0.25)"""
+    k = dict(L.DEFAULTS)
+    k.update(REF, FDBK=fd)
+    v = L.Voice()
+    got = np.concatenate([v.block(k, 48.0, trig=(b == 0)) for b in range(60)])
+    saved = L.fdbk_value
+    try:
+        L.fdbk_value = lambda kn: L.F(kn)       # v0.33's knob
+        v2 = L.Voice()
+        want = np.concatenate([v2.block(k, 48.0, trig=(b == 0)) for b in range(60)])
+    finally:
+        L.fdbk_value = saved
+    assert np.array_equal(got.view(np.uint32), want.view(np.uint32))

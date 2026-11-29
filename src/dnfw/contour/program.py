@@ -38,6 +38,7 @@ CTRL = LV.CONTROLS
 VOICE = St().w("on", "pending", "fading")
 assert [VOICE[x] for x in ("on", "pending", "fading")] == [FP_.VOICE[x] for x in ("on", "pending", "fading")]
 VOICE.w("magic", "px", "py", "pd", "z", "hold", "gc", "dcx", "dcy")
+VOICE.w("zm")                         # RIFT v0.33: z's slow mean (live.CENTRED)
 VOICE_WORDS = VOICE.n
 assert 4 * VOICE_WORDS <= STRIDE
 
@@ -78,7 +79,7 @@ def k(x) -> Kc:
 
 _SRC = pathlib.Path(__file__).read_text(encoding="utf-8")
 WORDS = tuple(sorted(set(re.findall(r'\bc\("([A-Za-z_0-9]+)"\)', _SRC))
-                     | {"trig", "nn", "vv", "k146", "cnt0", "cnt1", "krp", "kep", "vba", "outp", "s0", "s1", "nsi"}))
+                     | {"trig", "nn", "vv", "k146", "cnt0", "cnt1", "krp", "kep", "vba", "outp", "s0", "s1", "nsi", "hi"}))
 ARRAYS = {"eff": NK}
 
 
@@ -161,7 +162,7 @@ class CG(OP.OG):
         def note_on():
             self.new_note()
             self.iset(V("on"), 1)
-            for wd in ("px", "py", "z", "hold", "gc", "dcx", "dcy"):
+            for wd in ("px", "py", "z", "hold", "gc", "dcx", "dcy", "zm"):
                 self.fz(V(wd))
         p.ld(0, C["trig"])
         p.ifz(0, "NE", note_on)
@@ -320,7 +321,11 @@ class CG(OP.OG):
         self.set(c("fold"), q("FOLD") * k(3.0))
         self.set(c("fold1"), k(1.0) + c("fold"))
         self.set(c("fm"), q("FM") * k(1.5))
-        self.set(c("fb"), q("FDBK") * k(0.25))     # v0.26: FDBK's original range again (owner)
+        # v0.26: FDBK's original range again (owner); v0.34: 0..6 exact, then a line to v0.33's 64 (live.fdbk_value)
+        self.set(c("fk"), e("FDBK"))
+        self.cmp(c("fk"), "GT", k(LV.FDBK_EXACT_TO + 0.5),
+                 lambda: self.set(c("fk"), k(7.0) + (c("fk") - k(7.0)) * k(LV.FDBK_SLOPE)))
+        self.set(c("fb"), (c("fk") * k(LV.INV127)) * k(0.25))
         self.ld(0, e("GRIT"))
         p.trunc(0, 0)
         p.lsh(0, 0, -3)
@@ -359,11 +364,27 @@ class CG(OP.OG):
             self.set(c("iys"), c("iy") * c("hn"))
             self.set(c("fbs"), c("fb") * c("hn"))
             self.set(c("ids"), k(LV.ID_DRIFT) * c("hn"))
-        self.cmp(c("fb"), "GT", k(0.0), lambda: self.cmp(c("ix"), "GT", k(LV.IXREF), high))
+        if LV.CENTRED:
+            # RIFT v0.33 (live.CENTRED): above IXREF the feedback centred (hi 1, am its mean's coefficient) and scaled
+            # with the pitch; one step a sample always; at or below IXREF v0.30's step exactly
+            p.iconst(0, 0)
+            p.st(C["hi"], 0)
+            self.set(c("am"), c("ix") * k(LV.ZM_K))
+            self.cmp(c("ix"), "GT", k(LV.IXREF), lambda: (p.iconst(0, 1), p.st(C["hi"], 0)))
+            self.cmp(c("fb"), "GT", k(0.0), lambda: self.cmp(c("ix"), "GT", k(LV.IXREF),
+                                                               lambda: self.set(c("fb"), c("fb") * (c("ix") * k(LV.INV_IXREF)))))
+        else:
+            self.cmp(c("fb"), "GT", k(0.0), lambda: self.cmp(c("ix"), "GT", k(LV.IXREF), high))
 
         def step(ix, iy, fb, ids):
-            self.set(V("px"), frac(V("px") + (ix + fb * V("z"))))
-            self.set(V("py"), frac(V("py") + (iy + fb * V("z"))))
+            if LV.CENTRED:
+                self.set(c("fz"), V("z"))
+                self.icmp(Mv("a", C["hi"], isint=True), "NE", 0, lambda: self.set(c("fz"), V("z") - V("zm")))
+                fzs = c("fz")
+            else:
+                fzs = V("z")
+            self.set(V("px"), frac(V("px") + (ix + fb * fzs)))
+            self.set(V("py"), frac(V("py") + (iy + fb * fzs)))
             self.set(V("pd"), frac(V("pd") + ids))
             self.set(c("dr"), c("drft") * sin_turns(V("pd")))
             self.set(c("uy"), sin_turns((V("py") + Q) + c("dr")))
@@ -382,6 +403,9 @@ class CG(OP.OG):
             self.cmp(c("mo"), "GT", k(0.0), morph)
             self.cmp(c("fold"), "GT", k(0.0), lambda: self.set(c("zz"), sin_turns((c("zz") * c("fold1")) * Q)))
             self.set(V("z"), c("zz"))
+            if LV.CENTRED:
+                self.icmp(Mv("a", C["hi"], isint=True), "NE", 0,
+                          lambda: self.set(V("zm"), V("zm") + c("am") * (c("zz") - V("zm"))))
 
         def tail():
             self.cmp(V("gc"), "GT", k(0.0), lambda: self.set(V("gc"), V("gc") - k(1.0)),
@@ -419,7 +443,10 @@ class CG(OP.OG):
 
         def many():
             p.loop(C["cnt0"], BLOCK, lambda: (subs(), tail()))
-        self.cmp(c("nsub"), "GT", k(1.5), many, lambda: p.loop(C["cnt0"], BLOCK, one))
+        if LV.CENTRED:
+            p.loop(C["cnt0"], BLOCK, one)
+        else:
+            self.cmp(c("nsub"), "GT", k(1.5), many, lambda: p.loop(C["cnt0"], BLOCK, one))
 
 
 def voice(p, L: Layout, t: int | None = None) -> CG:
@@ -494,6 +521,8 @@ def guard_expect(t_word: int):
         PP.half(p, 4, 168 + 2 * SLOTS["FDBK"][1], 11)
         p.ifz(4, "NE", lambda: pitch(p))
 
+    if LV.CENTRED:
+        return None                            # RIFT v0.33: one step on every note: the walk's own floor and last cost
     def expect(p):
         # RIFT v0.28 (QA's review of v0.27, B1): on every block, not only the trigger block. FDBK turned up from 0
         # during a high note (the knob, a p-lock, an LFO) took the voice from 1 step to 4 on a block expected at its

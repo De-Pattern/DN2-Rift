@@ -883,7 +883,7 @@ def main(argv=None):
                                 lambda: step_glass(warm(), sound, machines)),
                                ("contact", "CONTACT (the FX machine's phase 0) bit-exact, its sources, one voice a track, garbage, beside FASCIA (RIFT)",
                                 lambda: step_contact(warm(), sound, machines)),
-                               ("guardmark", "the guard's CPU mark on a struck note and its steal in a row, each with a control (RIFT v0.34)",
+                               ("guardmark", "the guard's CPU mark on a struck note, its steal in a row and a left-out note kept, each with a control (RIFT v0.34, v0.36)",
                                 lambda: step_guardmark(warm(), sound, machines)),
                                ("chorus", "CHORUS (kittito's Monomachine chorus, an FX machine) bit-exact to its model and live, its sources, moving knobs, TRIG, garbage, beside FASCIA (RIFT v0.33)",
                                 lambda: step_chorus(warm(), sound, machines)),
@@ -1609,7 +1609,7 @@ def step_stress(init, sound, machines) -> dict:
         return f.to_bytes()
     re_, se, ee, le = scenario("E", 16, e_frame)
     rf, sf, ef, lf = scenario("F", 20, c_frame, memory_clock=True)   # v0.34: C's worst case on the memory clock
-    # v0.49 (NiKo, v0.47: an ONESHOT kick crunchy beside SID and PERC at ~85 %): G, twelve P-I
+    # v0.49 (a tester, v0.47: an ONESHOT kick crunchy beside SID and PERC at ~85 %): G, twelve P-I
     # voices (all controls moving) and a SID on tracks 0..12, an ONESHOT (SAMP 4) on track 15,
     # the last our loop renders, on the memory clock; G0 the ONESHOT alone. The guard holds
     # the sample's time back from PERC's: its output equals G0's in every block
@@ -1703,7 +1703,7 @@ def step_rstress(init, sound, machines) -> dict:
     (4 L2 + 10 DDR), EMUCLK moved by it, so the frame guard decides as on the unit).
     C: sixteen FASCIA voices, every control random every block (choices included), a new note
     on the next track each block. E: fifteen FASCIA voices struck on block 1, track 0
-    retriggered every block. G (v0.49's, NiKo's): heavy FASCIA voices on tracks 0..12, a new
+    retriggered every block. G (v0.49's, a tester's): heavy FASCIA voices on tracks 0..12, a new
     note each block, an ONESHOT (SAMP 4) on track 15; G0 the ONESHOT alone: the guard gives the
     sample its time first, so its output is G0's, block for block. Each block must end, our
     voices done by 0.8 of the frame, voices left out and counted when time is short, every
@@ -2379,7 +2379,7 @@ def step_smp(init, sound, machines, blocks) -> dict:
     t0 = time.perf_counter()
     runs["kick"] = rb(init, frames(ONE, smp_words()), blocks)
     runs["kick_up"] = rb(init, frames(ONE, smp_words({SM.TUNE_REC: 72})), blocks)
-    # v0.51 (impbox: TUNE played whole semitones, -0.01 a semitone down, 0.5 as 0): TUNE's word with
+    # v0.51 (a tester: TUNE played whole semitones, -0.01 a semitone down, 0.5 as 0): TUNE's word with
     # a fraction, +0.50 (0x4080) and -0.01 (0x3ffd): the rate is 2^(word's semitones / 12)
     tslot = SM.RECORDS[SM.TUNE_REC][0]
     runs["kick_half"] = rb(init, frames(ONE, {**smp_words(), tslot: 0x4080}), blocks)
@@ -3013,7 +3013,7 @@ def step_rec(init, sound, machines, blocks) -> dict:
 # -- step 3f: a FLEX take's level (v0.50) ----------------------------------------------------------
 
 def step_flexlevel(init, sound, machines) -> dict:
-    """v0.50 (impbox, Error Kit, AnnKorr on v0.49: a FLEX take of a track "very quiet .. max
+    """v0.50 (a tester, Error Kit, AnnKorr on v0.49: a FLEX take of a track "very quiet .. max
     everything to hear it"). Track 0 ONESHOT on SAMP 3 looping (PLAY 80, LOOP 20) at its
     defaults; RECORD NOW from TRK1 (the engine's own bucket, 0x1c244d's: the runner's all-zero
     routing sums every track there, and only track 0 sounds) into a slot, with the channel word's
@@ -5374,8 +5374,13 @@ def step_mixcut(init, sound, machines) -> dict:
               "K3: SILT, FASCIA and CONTOUR each heard again in the last 16 blocks (none silenced for the note)":
                   all(back("K3 SAFE", t) for t in range(3)),
               # RIFT v0.34 (fair turns): on LOOSE too (v0.32 left CONTOUR, last in the order, out to the end there)
-              "K3 LOOSE: SILT, FASCIA and CONTOUR each heard again in the last 16 blocks (fair turns)":
-                  all(back("K3 LOOSE", t) for t in range(3))}
+              **({"K3 LOOSE: SILT, FASCIA and CONTOUR each heard again in the last 16 blocks (fair turns)":
+                  all(back("K3 LOOSE", t) for t in range(3))} if __import__("dnfw.perc.guard", fromlist=["x"]).FAIR_TURNS else {
+                  # RIFT v0.34 (the v0.35 review's C1): v0.35's rule on LOOSE: at most one voice waits, the rest play
+                  # whole (each heard in 14 or more of the last 16 blocks)
+                  "K3 LOOSE (no turns): at least two of SILT, FASCIA and CONTOUR heard in 14 of the last 16 blocks":
+                      sum(sum(1 for x in heard.get("K3 LOOSE", [])[-16:] if len(x) == 3 and x[t] == "x") >= 14
+                          for t in range(3)) >= 2})}
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 
@@ -5871,6 +5876,11 @@ GLASS_SLOT = 5_000                     # RIFT v0.22: GLASS's worst cost a slot a
 _GL_HEAVY = {67: 0x4000, 68: 0x7400, 66: 0x3F80, 69: 0x6400, 70: 0x7F00, 71: 0x1800, 72: 0x3000, 73: 0x1000, 74: 0x7000}
 
 
+def _chr_heavy():
+    from dnfw.chorus import bench as HB          # noqa: PLC0415
+    return HB.panel_knobs(SRC=HB.src_knob(0), DEL=127, DEP=127, FB=100, SPD=127)
+
+
 def step_rcost(init, sound, machines) -> dict:
     """RIFT v0.18 (the owner's unit went silent after a SMEAR note: the emulator counts instructions,
     the unit also waits on memory): each machine's worst block on the unit's cost model --
@@ -5910,6 +5920,7 @@ def step_rcost(init, sound, machines) -> dict:
             "SPALL (TONE, SUM: six oscillators, dense clumps)": (lambda b: sp_frame(sound, machines, {0: (_spl_heavy(), 48.0)}, trig=(0,) if b == 1 else ()), 8),
             "CONTOUR (every land control on, MORPH into EDGE)": (lambda b: ct_frame(sound, machines, {0: (_ctr_heavy(), 48.0)}, trig=(0,) if b == 1 else ()), 8),
             "CONTOUR 4 steps (the same, FDBK on, note 84)": (lambda b: ct_frame(sound, machines, {0: (_ctr_heavy(), 84.0)}, trig=(0,) if b == 1 else ()), 8),
+            "CHORUS (DEL 127, DEP 127, FB 100, the input; RIFT v0.35)": (lambda b: ch_frame(sound, machines, {0: _chr_heavy()}, trig=(0,) if b == 1 else ()), 8),
             "15 WaveTone tracks, Multi-Mode": (lambda b: glass_frame(sound, machines, {t: _GL_HEAVY for t in range(1, 16)}, {}, trig=tuple(range(1, 16)) if b == 1 else (), filt=0), 8),
             "15 WaveTone tracks on GLASS (RES high, ENV, LPG)": (lambda b: glass_frame(sound, machines, {t: _GL_HEAVY for t in range(1, 16)}, {}, trig=tuple(range(1, 16)) if b == 1 else ()), 8),
         }
@@ -6680,7 +6691,7 @@ def step_guardmark(init, sound, machines) -> dict:
     stolen (strikes count in a row) and is heard when the clock is back."""
     from dnfw.perc import guard as G
     K, P = 3, 666_667
-    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia")) | set(_after_emuclk("smear"))
     pats = fsc_audition()
     out = {}
 
@@ -6731,17 +6742,71 @@ def step_guardmark(init, sound, machines) -> dict:
         out[label] = {"ok": rr["ok"], "heard_before": heard[2], "heard_when_back": any(heard[back:renote]),
                       "heard_after_the_next_note": any(heard[renote:])}
         print(f"    guardmark {label}: {out[label]}", flush=True)
+    # RIFT v0.36 (the v0.32 review's B2): a note left out on its struck block is kept (KEPT) and starts on the
+    # next block, the same sound one block late; the control, the same note on time, keeps nothing
+    def one(label, strike, late_b, nb):
+        b_now = {"b": 0}
+
+        def fb(b):
+            b_now["b"] = b
+            return fsc_frame(sound, machines, bell, trig=(0,) if b == strike else ())
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks_for(b_now, lambda b: b in late_b if isinstance(late_b, tuple) else b == late_b))
+        st = rr.get("state")
+        kept = m2.word(st.state, G.KEPT) if rr["ok"] and st is not None else None
+        rr.pop("state", None)
+        outs = [rr["fsc"][b][0]["out"] if rr["ok"] and b < len(rr["fsc"]) and 0 in rr["fsc"][b] else None
+                for b in range(nb)]
+        return rr["ok"], kept, outs
+    ok1, kept1, _ = one("kept after the strike", 1, 1, 2)
+    ok2, kept2, late_o = one("kept, started", 1, 1, 3)
+    ok3, kept3, ref_o = one("on time", 2, -1, 3)
+    okc, keptc, _ = one("control", 1, -1, 2)
+    # (the v0.33 re-cut's R-B2: kept once only: left out on its struck block and on the next, the note is not kept again)
+    ok4, kept4, _ = one("left out twice", 1, (1, 2), 3)
+    # RIFT v0.34 (the v0.33 re-cut review's R-B3): SMEAR's own leave-out keeps the note too, once
+    def smr_one(late_b, nb):
+        b_now = {"b": 0}
+
+        def fb(b):
+            b_now["b"] = b
+            return smr_frame(sound, machines, {0: dict(BLND=64)}, trig=(0,) if b == 1 else ())
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks_for(b_now, lambda b: b in late_b))
+        st = rr.get("state")
+        kept = m2.word(st.state, G.KEPT) if rr["ok"] and st is not None else None
+        rr.pop("state", None)
+        heard = [bool(rr["ok"] and b < len(rr["smr"]) and rr["smr"][b]
+                      and any(x & 0x7FFFFFFF for x in rr["smr"][b]["tracks"].get(0, {}).get("bits", []))) for b in range(nb)]
+        return rr["ok"], kept, heard
+    oks1, smr_kept1, _ = smr_one((1,), 2)
+    oks2, smr_kept2, smr_heard = smr_one((1,), 4)
+    out["smear kept"] = {"ok": oks1 and oks2, "kept_after_strike": smr_kept1, "kept_after_next": smr_kept2,
+                         "heard": smr_heard}
+    print(f"    guardmark smear kept: {out['smear kept']}", flush=True)
+    late_heard = [o is not None and V.peak(o) > 1e-6 for o in late_o]
+    same = bool(late_o[2] is not None and ref_o[2] is not None and list(late_o[2]) == list(ref_o[2]))
+    out["kept"] = {"ok": ok1 and ok2 and ok3 and okc and ok4, "kept_after_twice": kept4, "kept_after_strike": kept1, "kept_after_next": kept2,
+                   "kept_control": keptc, "heard": late_heard, "same_as_on_time": same}
+    print(f"    guardmark kept: {out['kept']}", flush=True)
     m, mc, s_, sc = out["mark"], out["mark control"], out["steal"], out["steal control"]
     checks = {
         "every block returns": all(o["ok"] for o in out.values()),
-        "MARK: every slot left out on the strike block is in SKIPMASK, and some were": bool(
+        "MARK: SKIPMASK is exactly the slots left out on the strike block (none that sounded), and some were": bool(
             m["skipmask"] is not None and m["left_out_on_the_strike"]
-            and all(m["skipmask"] >> t & 1 for t in m["left_out_on_the_strike"])),
+            and m["skipmask"] == sum(1 << t for t in m["left_out_on_the_strike"])),
         "MARK control: idle slots never struck set no bit": mc["skipmask"] == 0,
         "STEAL: left out STEAL_AT blocks in a row, the note is stolen (silent when time is back), the next note sounds":
             bool(s_["heard_before"] and not s_["heard_when_back"] and s_["heard_after_the_next_note"]),
         "STEAL control: left out on every other block as long, never stolen (heard when time is back)":
             bool(sc["heard_before"] and sc["heard_when_back"]),
+        "KEPT: a note left out on its struck block is kept (bit set), starts on the next (heard, the bit cleared), "
+        "the same sound as the note struck on that block": bool(out["kept"]["kept_after_strike"] == 1
+            and out["kept"]["kept_after_next"] == 0 and not out["kept"]["heard"][1] and out["kept"]["heard"][2]
+            and out["kept"]["same_as_on_time"]),
+        "KEPT control: the same note on time keeps nothing": out["kept"]["kept_control"] == 0,
+        "KEPT once only (R-B2): left out on its struck block and the next, nothing is kept after": out["kept"]["kept_after_twice"] == 0,
+        "SMEAR KEPT (R-B3): its note left out on its struck block is kept, then heard": bool(
+            out["smear kept"]["kept_after_strike"] == 1 and out["smear kept"]["kept_after_next"] == 0
+            and not out["smear kept"]["heard"][1] and any(out["smear kept"]["heard"][2:])),
     }
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 

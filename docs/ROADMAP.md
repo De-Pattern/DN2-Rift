@@ -37,7 +37,7 @@ enough of a plan that it can be picked up cold. Upstream's own parked ideas are 
   the emulator can prove, what only hardware can).
 - After v0.48: the gate split into runs that fit the two-hour job limit and resume themselves.
 
-## impbox's reports, 2026-11-10 (owner: the playhead first)
+## a tester's reports, 2026-11-10 (owner: the playhead first)
 
 1. **The playhead moves with STRT while a sample plays** (owner: "the start indicator should move with
    the start knob, but the sample playhead indicator shouldn't move with it ... it should accurately
@@ -55,14 +55,14 @@ enough of a plan that it can be picked up cold. Upstream's own parked ideas are 
 Owner, 2026-11-11: proceed with v0.49 (the playhead fix in it); 2..6 to the fix release.
 v0.50 (2026-11-12): 2 page 2's locked bottom-row controls inverted; 3 **not reproduced**: on both
 processors (scripts/emu_coupled_rstrt.py) R.LEN 1 with R.STRT PLAY ends at its length (8,896 frames
-for 8,888) and does not start again; R.LEN 64 is hours of emulated audio, so impbox's tempo, screen
+for 8,888) and does not start again; R.LEN 64 is hours of emulated audio, so a tester's tempo, screen
 (RECORDER or FLEX REC) and Q.REC are needed (owner, 2026-11-12: parked until he gets a further report); 4 TUNE's box from the whole word, rounded; 5 the SMP box
 cut out with TRK held (screenshot-checked); 6 E/F pushed with a trig held clears SLD/SLEN.
 
-8. STRETCH, an old project on v0.48 (impbox, 2026-11-11): plays once briefly, then all sound on every
+8. STRETCH, an old project on v0.48 (a tester, 2026-11-11): plays once briefly, then all sound on every
    track stops until reboot; not reproduced on a new project (the owner: none on v0.48 with a new
    project). The sampler model plays STRETCH/REPITCH/ONESHOT cleanly with STRT/LEN at every awkward
-   stored word (old 127, 120.00, out of range). impbox is uploading a video. Owner: "not worry about
+   stored word (old 127, 120.00, out of range). a tester is uploading a video. Owner: "not worry about
    that specifically so much" for now.
 9. STRETCH clicks when looping short segments, more with higher BARS (the owner, from v0.46: at the
    loop's end and at a trig after STRT moved). Minor; "in the back of our minds".
@@ -76,17 +76,17 @@ cut out with TRK held (screenshot-checked); 6 E/F pushed with a trig held clears
    note) are still emulated wrong: fix the EMAC itself (or model each), then put every coupled test on
    it. emu_coupled_recplay (not a gate step) fails at 6a on v0.48 and v0.49 alike: out of date.
 
-## v0.49 FLEX reports, 2026-11-11 (impbox, AnnKorr; triaged)
+## v0.49 FLEX reports, 2026-11-11 (a tester, AnnKorr; triaged)
 
-Owner, 2026-11-11: 1 (BUF) and 2 (a record GAIN on REC SETUP) into the fix release with impbox's 2..6,
+Owner, 2026-11-11: 1 (BUF) and 2 (a record GAIN on REC SETUP) into the fix release with a tester's 2..6,
 before v0.50, after the gate speed-up lands; 3 and 4 not in it.
 
 1. **BUF can't be set on REC SETUP** (its box only shows the track's BUF: the panel's knobs are A SRC,
    B CHAN, D R.LEN, E ARM, F Q.REC; no knob turns C). **The SYN page's BUF seems to have no effect**
-   (impbox). Recording and playback both follow `rt_buf_of(t)` (sound slot 35 through
+   (a tester). Recording and playback both follow `rt_buf_of(t)` (sound slot 35 through
    `rt_buf_value`, which scales by stock record 244's range words). The gate only checks a fresh
    track's BUF 01 (flex link 1c): a step turning BUF through 01..08 and recording into each is missing.
-2. **A FLEX take is much quieter than the input** (impbox), with no way to bring it up. Takes are
+2. **A FLEX take is much quieter than the input** (a tester), with no way to bring it up. Takes are
    never normalised (rectrig.c), unlike the RECORDER's (v0.40). Options: a record GAIN on REC SETUP,
    or a louder LEV range for FLEX. **Owner, 2026-11-12: "gain knob please"**: a GAIN on REC SETUP
    (set before recording, with the input meter there), no normalising. First measure any fixed
@@ -102,7 +102,7 @@ before v0.50, after the gate speed-up lands; 3 and 4 not in it.
    when the take completes.
 4. (request) **The buffers as samples in the other machines** (GRID, ONESHOT ...), as REC 1/REC 2 and
    SAMP 124-127 were.
-6. **NiKo (v0.49, 2026-11-12): on the FLEX recording screen the PAGE key's green LED is wrong and does
+6. **a tester (v0.49, 2026-11-12): on the FLEX recording screen the PAGE key's green LED is wrong and does
    not follow the page.** FLEX REC claims the 16 [TRIG] LEDs (rec.c bn_led_walk) but not the page
    LEDs, which stay stock's (the pattern's page). Not fixed in v0.50: in the emulator no LED changed
    with PAGE on a 64-step pattern (the refresh may not run there), so which LED he means is to be
@@ -459,7 +459,7 @@ the +DRIVE preview retrigger (M3); B10; the Monomachine tables to L2.
 3. The slice screen: the waveform does not rescale with zoom; no easing on position/zoom changes;
    transient detection looks wrong (or does not follow the zoom).
 4. One bank only (the pool's SAMP 1..123): the DT2 has eight banks (A..H). More banks cost ColdFire
-   memory and screens, not DSP. (impbox: "there's probably not much cost to more sample slots".)
+   memory and screens, not DSP. (a tester: "there's probably not much cost to more sample slots".)
 5. A trig held and SAMP turned: no list with full names (the DT2's preset pool / preset locks). Owner:
    presets for sample machines later, if not risky or costly in CPU.
 6. A browser like the DT2's, with RAM use shown; assigning samples to banks.

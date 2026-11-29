@@ -402,7 +402,7 @@ def main() -> int:
         led_up = leds_whole()
         check(".. and the trig LEDs show its recorder trigs (not stock's)", led_up != led_stock,
               f"{led_up[:4]} vs {led_stock[:4]}")
-        # v0.53 (NiKo): the page LEDs (ids 42..49) follow FLEX REC's page, as stock's follow the edited
+        # v0.53 (a tester): the page LEDs (ids 42..49) follow FLEX REC's page, as stock's follow the edited
         # page in grid recording (docs/leds.md): a 64-step pattern, PAGE twice -> page 3 green
         def pg_leds():
             lm = machine.long(LM_PTR)

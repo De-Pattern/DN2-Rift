@@ -152,8 +152,12 @@ def main() -> int:
         ("armed_play", dict(rec_state=1, rec_link=0, rec_rstrt=1)),
         ("ready", dict(rec_state=0, rec_link=0, rec_room=big, as_done=-1, rec_saved_slot=-1)),
         ("on_trk", dict(rec_state=0, rec_link=0, rec_room=big, as_done=15, rec_saved_slot=122)),
-        ("again_full", dict(rec_state=3, rec_link=0, rec_room=big, as_done=-1, rec_saved_slot=122, smp_rs_last=2)),
-        ("again_saved", dict(rec_state=3, rec_link=0, rec_room=big, as_done=-1, rec_saved_slot=122, smp_rs_last=1)),
+        ("again_full", dict(rec_state=3, rec_link=0, rec_room=big, as_done=-1, rec_saved_slot=122, smp_rs_last=2, smp_rs_for=122)),
+        ("again_saved", dict(rec_state=3, rec_link=0, rec_room=big, as_done=-1, rec_saved_slot=122, smp_rs_last=1, smp_rs_for=122)),
+        # RIFT v0.36 (the v0.35 review's B6): the take's own store's answer, SAVING until it has one
+        ("again_saving", dict(rec_state=3, rec_link=0, rec_room=big, as_done=-1, rec_saved_slot=122, smp_rs_last=0, smp_rs_for=122)),
+        ("again_in_pool", dict(rec_state=3, rec_link=0, rec_room=big, as_done=-1, rec_saved_slot=122, smp_rs_last=1, smp_rs_for=121)),
+        ("again_not_saved", dict(rec_state=3, rec_link=0, rec_room=big, as_done=-1, rec_saved_slot=122, smp_rs_last=3, smp_rs_for=122)),
     ]
     border0, bad = None, {}
     for name, v in states:
@@ -401,7 +405,7 @@ def main() -> int:
           "dark columns before the SRC box), clear of the title and the arrow, the rest of the screen unchanged",
           bool(shots) and not bad, bad)
 
-    # v0.51 (impbox, the owner: TUNE drawn as WaveTone's Osc1 Tune): the sample page's TUNE box (knob A,
+    # v0.51 (a tester, the owner: TUNE drawn as WaveTone's Osc1 Tune): the sample page's TUNE box (knob A,
     # smp_page.c w_bipolar) as a ruler under a fixed centre tick, octave numbers every 12. At 0, +0.50,
     # -0.01, +12, +60 and -60: every lit pixel in TUNE's column (x 21..45, the box's rows) is the box,
     # its two ticks or inside it; the ruler moves with a fraction (0 and +0.50 differ inside the box)

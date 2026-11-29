@@ -54,6 +54,10 @@ typedef unsigned char u8;
 #define F_REPEAT 0x08                           /* v0.35: a held key's repeat (stock's "fresh press" is bit 0 and not this) */
 #define F_RELEASE 0x10
 #define K_TRIG1 25                              /* the sixteen [TRIG] keys: 25..40 (digikit's panel map) */
+enum { K_PLUS = 52, K_MINUS = 54 };          /* RIFT v0.36: the transpose keys [+] and [-] (upstream degreetranspose's codes) */
+u32 smp_combo_opens __attribute__((section(".data"))) = 0;   /* RIFT v0.36: [+] + [-] opened +DRIVE's menu (the gate reads it) */
+u32 smp_pm_at[2] __attribute__((section(".data"))) = {0, 0};   /* RIFT v0.34: when [-] (0) and [+] (1) went down */
+enum { PM_HOLD = 180 };                         /* 120 ms at 1,500 frames a second */
 enum { K_TRIG = 1, K_MOD = 6, K_PRESET = 7, K_SETTINGS = 8, K_YES = 10, K_UP = 11, K_NO = 12,
        K_LEFT = 13, K_DOWN = 14, K_RIGHT = 15, K_TRK = 16, K_PTN = 23, K_SONG = 24,
        K_FUNC = 17, K_PLAY = 20, K_ENC_A = 41, K_ENC_H = 48 };
@@ -116,6 +120,7 @@ char nm_text[NM_LONG + 1] __attribute__((section(".data")));  /* the name being 
 int nm_cur __attribute__((section(".data"))) = 0;
 int nm_max __attribute__((section(".data"))) = 7;             /* this name's limit */
 int as_done __attribute__((section(".data"))) = -1;          /* the track it went to, for the screen */
+int as_confirm __attribute__((section(".data"))) = -1;       /* RIFT v0.34: a non-sample track pressed once (ASSIGN) */
 static const char NM_SET[] = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_";
 /* v0.25: the DT2's character grid, while FUNC is held on FILE NAME (the owner's photo):
  * FUNC + the arrows move through it, and letting FUNC go puts the character at the cursor */
@@ -198,7 +203,7 @@ static u32 rec_length(void)
     u32 bpm120 = CTL_FRAME[TEMPO_WORD];
     if (bpm120 < 1200)
         bpm120 = 14400;
-    /* v0.52 (impbox: "R.LEN 64 with R.STRT on PLAY: the take does not stop after 64 steps"): the
+    /* v0.52 (a tester: "R.LEN 64 with R.STRT on PLAY: the take does not stop after 64 steps"): the
      * steps at the pattern's scale, as the sequencer plays them (slide.c ticks_a_step: 6 ticks a
      * step at 1x; 2x 3, 1/2x 12 ...). v0.15..v0.51 counted 1x sixteenths: at 2x, 64 steps took
      * twice the pattern's 64 */
@@ -403,7 +408,7 @@ u32 bn_pages(void)
 #define LED_ONE 65u
 #define LED_SPENT 54u
 #define LED_HEAD 113u
-/* v0.53 (NiKo: FLEX REC's PAGE LED stayed on stock's page): the eight page LEDs, logical ids
+/* v0.53 (a tester: FLEX REC's PAGE LED stayed on stock's page): the eight page LEDs, logical ids
  * 42..49, as stock lights them in grid recording (measured, docs/leds.md): the page edited bright
  * green (2, 33), the pattern's other pages dim red (2, 10), the pages past its length (2, 2) */
 #define LED_PAGE0 42u
@@ -669,7 +674,7 @@ static void rec_wave_add(u32 frames, int peak)
 static void rpt_poll(void);
 
 static void fb_pv_poll(void);
-/* v0.51 (impbox; owner: per track): FLEX REC's settings are the FLEX track's, kept in its sound
+/* v0.51 (a tester; owner: per track): FLEX REC's settings are the FLEX track's, kept in its sound
  * (rectrig.c fx_get / fx_set): with the panel up on a FLEX track the panel's values are loaded from
  * it (rec_poll, every pass: a pattern change shows the new pattern's), and a knob turned there
  * writes them back. The RECORDER's own (another machine) stay the instrument's, unsaved */
@@ -1021,7 +1026,7 @@ void fsc_cleared(u32 track)
         smr_write_defaults(track);              /* RIFT v0.16: and SMEAR its own */
 }
 
-/* v0.50 (impbox: "can't set the record buffer"): FLEX REC's C turns the track's BUF, the SYN page's
+/* v0.50 (a tester: "can't set the record buffer"): FLEX REC's C turns the track's BUF, the SYN page's
  * record 244, through the knob's own path (setValue: undo, the kit, the frame all see it), a
  * buffer per four detents as every choice knob (the owner, v0.26). BUF n is the value
  * ceil(n x span / 8) of the record's range, the first value rt_buf_value reads as n */
@@ -1447,6 +1452,7 @@ static void name_done(void)
     }
     as_done = -1;
     rec_phase = PH_ASSIGN;
+    as_confirm = -1;
     if (!nm_only) {                             /* v0.46: a recording named: into +DRIVE > RECORDED */
         extern const char *smp_long_name(int k);
         smp_rec_store_named(trim_slot, last >= 0 ? t : smp_long_name(trim_slot));
@@ -1469,6 +1475,7 @@ static void name_cancel(void)
     } else {
         as_done = -1;
         rec_phase = PH_ASSIGN;
+        as_confirm = -1;
         extern const char *smp_long_name(int k);   /* v0.46: into +DRIVE > RECORDED, under it */
         smp_rec_store_named(trim_slot, smp_long_name(trim_slot));
     }
@@ -1934,10 +1941,19 @@ static u32 after_pop(u8 *it, u32 code, u32 flags)
     } else if (rec_phase == PH_ASSIGN) {
         int t = smp_trig_track(code);
         if (t >= 0) {
+            /* RIFT v0.34 (the v0.33 re-cut review's R-B7): a track whose machine is not a sample machine is
+             * replaced (ONESHOT) only on a second press of the same [TRIG]; the first says so on the screen */
+            if (!SAMP_MACHINE(SOUND_TYPE(t)) && as_confirm != t) {
+                as_confirm = t;
+                smp_overlay_dirty = 1;
+                return (u32)it;
+            }
+            as_confirm = -1;
             if (smp_assign(t, trim_slot) == 0)
                 as_done = t;
             rec_phase = PH_REC;
         } else if (code == K_NO || code == K_YES) {
+            as_confirm = -1;
             rec_phase = PH_REC;
         }
     }
@@ -2103,6 +2119,8 @@ u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock
             smp_trig_at[code - 25] = *(volatile u32 *)0x4058E8D4u;
         if (down && code == 9)                  /* v0.30: and TEMPO (TEMPO + YES is stock's) */
             smp_tempo_at = *(volatile u32 *)0x4058E8D4u;
+        if (down && !(flags & F_REPEAT) && (code == K_PLUS || code == K_MINUS))   /* RIFT v0.34: the combo's hold */
+            smp_pm_at[code == K_PLUS] = FRAMES;
     }
     /* v0.64 KEYBOARD HOLD: PTN held, a fresh KEYBOARD without FUNC turns it on or off (stock:
      * KEYBOARD's own toggle, taken before any view; dropped here), KB HOLD ON / OFF on the PTN
@@ -2128,6 +2146,30 @@ u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock
             kh_close = 2;
             return (u32)it;
         }
+    }
+    /* RIFT v0.36 (owner, 2026-11-29: "a button combo that opens up that +drive menu ... both transpose
+     * buttons simultaneously"): [-] held and [+] pressed, or [+] held and [-] pressed, opens the browser at
+     * its top with +DRIVE's menu up, SETTINGS selected (RIFT SETTINGS one YES away). The second key is
+     * eaten (the first has already done stock's octave step); nothing else of ours is up */
+    if (it[0] == IT_KEY && down && !(flags & F_REPEAT) && (code == K_PLUS || code == K_MINUS)
+        && (smp_held_hi >> ((code == K_PLUS ? K_MINUS : K_PLUS) & 31) & 1u)
+        /* (the v0.33 re-cut review's R-B5: the first key held 120 ms or more, so a quick roll between them,
+         * an octave down and straight up, never opens the menu over a performance) */
+        && FRAMES - smp_pm_at[code != K_PLUS] >= PM_HOLD
+        && !rec_overlay && !smp_lst_open && !smp_fb_open
+        && !smp_question_up() && !sn_up()) {          /* (the v0.33 re-cut's R-B5: never over a stock question or NAME) */
+        smp_fb_open = 1;
+        fb_knob_reset();
+        smp_fb_unmark_all();
+        smp_fb_folder = -1;
+        smp_fb_store = -1;
+        smp_fb_cur = 0;                         /* +DRIVE (the top's first row) */
+        smp_fb_menu = 3;                        /* its menu: ERASE MOD DATA, SETTINGS */
+        smp_fb_mcur = 1;
+        smp_overlay_dirty = 1;
+        smp_combo_opens++;
+        it[0] = IT_DROP;
+        return (u32)it;
     }
     if (it[0] == IT_KEY && code == K_SRC) {     /* v0.35: SYN held: the pages' values (O14) */
         if (down && (flags & F_REPEAT))

@@ -188,7 +188,7 @@ TESTS = ["test/test_safety.py", "test/test_mods_list.py", "test/test_mods_platfo
          "test/test_mon.py", "test/test_tunings.py",
          # RIFT v0.20: the v0.17..v0.19 machines' programs (run mode = live.py) and GLASS's ColdFire side
          "test/test_plateau_program.py", "test/test_glass_program.py", "test/test_glass_coldfire.py", "test/test_rubber_pulled.py",
-         "test/test_contour_program.py", "test/test_spall_program.py", "test/test_contact_program.py", "test/test_chorus_program.py",
+         "test/test_contour_program.py", "test/test_spall_program.py", "test/test_contact_program.py", "test/test_chorus_program.py", "test/test_fair_turns.py",
          "test/test_mverb_program.py"]                  # RIFT v0.21: the master reverb (run mode = live.py)                                # RIFT v0.14: MON on the RECORDER (the mod's v0.59)                  # RIFT: DIGIDRUM (run mode = live.py)
 HIT = re.compile(r"^\s+([0-9a-f]{8}):", re.M)
 
@@ -901,10 +901,10 @@ def main() -> int:
                     if rc == 0 and se_js.exists():
                         r = json.loads(se_js.read_text())
                         checks = r.get("checks", {})
-                        good = bool(r.get("ok")) and len(checks) >= 22 and all(c["ok"] for c in checks.values())
+                        good = bool(r.get("ok")) and len(checks) >= 28 and all(c["ok"] for c in checks.values())
                         why = json.dumps({k: c for k, c in checks.items() if not c["ok"]})[:800] or out[-800:]
                         if good:
-                            why = (f"RIFT SETTINGS: +DRIVE, RIGHT, DOWN, YES; the GUARD SAFE/LOOSE/OFF by LEFT, RIGHT and YES, "
+                            why = (f"RIFT SETTINGS: +DRIVE, RIGHT, DOWN, YES, and [-]+[+]; the GUARD SAFE/LOOSE/OFF by LEFT, RIGHT and YES, "
                                    f"each change the settings sector written (DIRECT JUMP kept) and the DSP's words asked, "
                                    f"no other write; ERASE's keys as before; {len(r.get('boot', {}))} power-ons read their "
                                    f"sectors right; {len(checks)} checks")
@@ -980,7 +980,7 @@ def main() -> int:
                      # v0.54: FILE NAME is the DN2's own NAME screen (NameView, docs/name-screen.md),
                      # spelt with its own keys: UP gives A, RIGHT, UP twice gives B
                      f"mem:{g['sn_opens']}:4,up,wait:5,right,wait:5,up,wait:5,up,wait:5,"
-                     f"png:n1,yes,wait:10,mem:{g['rec_phase']}:4,mem:{g['sn_results']}:4,mem:{g['nm_text']}:8,png:a1,tap:27,"
+                     f"png:n1,yes,wait:10,mem:{g['rec_phase']}:4,mem:{g['sn_results']}:4,mem:{g['nm_text']}:8,png:a1,tap:27,wait:5,png:a2,tap:27,"
                      f"wait:20,mem:{g['rec_phase']}:4,mem:{snd}:256,png:r1,mem:{lay['trim_zoom']:#x}:4")
             js = work / "recflow.json"
             flow_cmd = [a.venv, "-u", "scripts/emu_waverider_menu.py", "--root", ROOT,
@@ -1036,7 +1036,7 @@ def main() -> int:
                 return good, ("SAVING on to TRIM; TRIM's ends move; FUNC + YES previews while held, its playhead "
                               f"moving (columns {heads[:3]}), gone at release; YES on to "
                               "FILE NAME, the stock NAME screen (spelt AB with its keys), YES on to ASSIGN, "
-                              "a [TRIG] key makes track 3 ONESHOT on the slot" if good else why)
+                              "a [TRIG] key twice (v0.34: REPLACE TRK 3'S MACHINE? first) makes track 3 ONESHOT on the slot" if good else why)
             later("recflow", "recorder flow (ColdFire)", "recorder flow (ColdFire)", [flow_cmd, sorted(EMU_ENV.items())], flow_body)
 
         # 6d2. v0.54: the stock NAME screen (docs/name-screen.md). After TRIM's YES the DN2's
@@ -1107,7 +1107,7 @@ def main() -> int:
             pk = ",".join(f"poke:{kit + 52 + 1163 * t + 0xDE:#x}:0d,poke:{kit + 52 + 1163 * t + 108:#x}:0000"
                           for t in range(16))
             # v0.42: the menus poked over the SLICE track's page itself (slice.c closes a menu whose
-            # page the screen does not draw: NiKo's GRID report), not over the snapshot's page
+            # page the screen does not draw: a tester's GRID report), not over the snapshot's page
             steps = (f"wait:2,{pk},tap:2,wait:10,png:p0,poke:{g['slc_state']}:00000001,wait:6,png:m,"
                      f"poke:{g['slc_state']}:00000002,wait:6,png:g,"
                      f"poke:{hires}:{pat},poke:{g['slc_nfr']}:00023280,poke:{g['slc_ns']}:00000003,"
@@ -1200,7 +1200,7 @@ def main() -> int:
         # 6g. v0.25, GRID's ALLOCATE SLICE (YES on a GRID track's page): trigs placed on steps
         # 1, 3, 5 in GRID RECORDING; CREATE LINEAR LOCKS locks slices 1, 2, 3 on them (the
         # stock's own lock calls, read back through its GET); RANDOM twice, then NO exits with
-        # RANDOM's locks kept (v0.60, impbox: as the DT2; NO used to put the linear ones back)
+        # RANDOM's locks kept (v0.60, a tester: as the DT2; NO used to put the linear ones back)
         if "slc_alloc_n" in lay:
             from dnfw.sampler import machines as SMx    # noqa: PLC0415
             sid = SMx.SLICE_REC
@@ -1210,7 +1210,7 @@ def main() -> int:
                      f"tap:27,wait:4,tap:29,wait:4,tap:19,wait:6,yes,wait:6,png:m,yes,wait:6,"
                      f"mem:{lay['slc_alloc_n']:#x}:4,{get},yes,wait:6,down,wait:3,yes,wait:6,yes,wait:6,{get},"
                      f"no,wait:6,mem:{lay['slc_state']:#x}:4,{get}")
-            # v0.42 (NiKo, v0.40): CREATE RANDOM LOCKS stays open after its YES; another track
+            # v0.42 (a tester, v0.40): CREATE RANDOM LOCKS stays open after its YES; another track
             # (TRACK + [TRIG 2]) must close it, YES there must not open it again, and back on the
             # GRID track YES opens it, a page key (tap 5) closes it, YES there not again
             letgo = "slc_letgo" in lay
@@ -1237,7 +1237,7 @@ def main() -> int:
                     facts = {"three trigs locked": int(m[hex(lay["slc_alloc_n"])], 16) == 3,
                              "linear: slices 1, 2, 3": d0[:3] == [512, 1024, 1536],
                              "closed": sts[:1] == [0],
-                             # v0.60 (impbox): NO exits and keeps RANDOM's locks, as the DT2 does
+                             # v0.60 (a tester): NO exits and keeps RANDOM's locks, as the DT2 does
                              "RANDOM changed the locks": d0[3:6] != [512, 1024, 1536],
                              "RANDOM's locks are slices": all(v % 512 == 0 and 512 <= v <= 63 * 512 for v in d0[3:6]),
                              "NO keeps RANDOM's locks": len(d0) >= 9 and d0[6:9] == d0[3:6]}
@@ -4408,7 +4408,7 @@ def main() -> int:
             later("tunerec", "microtuning: each project's tuning record (ColdFire)",
                   "microtuning: each project's tuning record (ColdFire)", [tr_cmd, sorted(EMU_ENV.items())], tr_body)
 
-        # v0.62: the slice editor's requests (impbox; scripts/emu_slicefine.py, the +Drive and the
+        # v0.62: the slice editor's requests (a tester; scripts/emu_slicefine.py, the +Drive and the
         # DSP played by Python): an edit goes to the DSP and the +Drive 0.2 s after the knobs rest
         # (not while they move); FUNC + END lands on a zero crossing, the linked start with it
         # (END alone: no snap); ZOOM to a view of 128..255 frames, the view's own frames read and
@@ -4559,7 +4559,7 @@ def main() -> int:
                   "FLEX MUTE SRC: the SRC track out of the mix, still recorded, on both processors (coupled)",
                   [mu_cmd, sorted(EMU_ENV.items())], mu_body)
 
-        # v0.48 (impbox, the owner: "exact dt2"): STRT, LEN, LOOP's fine records (fmt.c
+        # v0.48 (a tester, the owner: "exact dt2"): STRT, LEN, LOOP's fine records (fmt.c
         # smp_fine), on the ColdFire emulator: swapped in on ONESHOT/STRETCH/REPITCH/BOUNCE,
         # every byte back on WaveTone, none on GRID/SLICE/WERP, a fresh machine's LEN 120.00
         fs_js = work / "fineswap.json"

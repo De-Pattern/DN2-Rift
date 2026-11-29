@@ -44,6 +44,27 @@ THIRD = F(F(1.0) / F(3.0))
 IXREF = F(F(247.5) * DT)
 INV_IXREF = F(F(1.0) / IXREF)
 IXREF2 = F(IXREF * F(2.0))
+# RIFT v0.33 (owner, 2026-11-29: "d is the best", of four renders of his reference patch): at or below IXREF (B3) every
+# sample is v0.30's (one step, the feedback from z), his patch untouched where he plays it. Above IXREF the feedback is
+# taken from z less its own slow mean (a one-pole whose coefficient is ZM_K x the phase step, about the mean over
+# eight cycles, so it transposes), one step a sample, the feedback still scaled with the pitch. Above B3 the orbit can
+# no longer stall on a fixed point (v0.20..v0.32: silent from FDBK 4 on EDGE above B3), stays in key, and costs one
+# step, not 2 or 4. False: the v0.20..v0.32 model (2 or 4 steps above IXREF, feedback from z), kept for comparison.
+CENTRED = True
+# RIFT v0.34 (owner, 2026-11-29: "I like the values that almost 'step' early on and lock into great tones, notably 1
+# through 5 ... we can curve it but not as hard"): FDBK 0..6 give exactly v0.33's feedback; 7..127 cover v0.33's
+# 7..64 in a straight line (v0.33's 65..127, "pretty much the same and almost unusable", are gone)
+FDBK_EXACT_TO, FDBK_TOP = 6, 64
+FDBK_SLOPE = F(F(FDBK_TOP - 7) / F(120.0))
+
+
+def fdbk_value(knob: int) -> float:
+    """the FDBK knob 0..127 to the value v0.33's knob gave (0..64, a float32): itself to 6, then the line"""
+    kf = F(knob)
+    if kf > F(FDBK_EXACT_TO + 0.5):
+        kf = F(F(7.0) + F(F(kf - F(7.0)) * FDBK_SLOPE))
+    return kf
+ZM_K = F(0.125)
 # Every operation below is the DSP program's, in its order (dnfw.contour.program): float32 after each,
 # phases wrapped by frac (fascia's leaf), no floor elsewhere.
 
@@ -86,10 +107,12 @@ class Voice:
     def __init__(self, sr=FS):
         self.on = False
         self.px = self.py = self.pd = self.z = self.hold = self.gc = self.dcx = self.dcy = F(0.0)
+        self.zm = F(0.0)
 
     def note_on(self):
         self.on = True
         self.px = self.py = self.z = self.hold = self.gc = self.dcx = self.dcy = F(0.0)
+        self.zm = F(0.0)
 
     def block(self, k: dict, note: float, trig: bool = False, n: int = BLOCK) -> np.ndarray:
         if trig:
@@ -117,21 +140,25 @@ class Voice:
         # v0.26 (owner, 2026-11-25: "the feedback on Contour is where the magic is ... put it back to the way
         # it was before ... exactly"): FDBK's original range again, fb = 0.25 u (v0.20's curve,
         # u (0.0175 + 0.0525 u), taken out)
-        fb = F(q["FDBK"] * F(0.25))
+        fb = F(F(fdbk_value(k["FDBK"]) * INV127) * F(0.25))   # v0.34: knob 0..6 exactly v0.33's q * 0.25
         grit = F(int(k["GRIT"]) >> 3)
         lev = F(q["LEV"] * F(0.8))
         nsub, hn = 1, F(1.0)
+        hi = CENTRED and ix > IXREF                # RIFT v0.33: the centred feedback above B3 only
+        am = F(ix * ZM_K)
         if fb > F(0.0) and ix > IXREF:
             fb = F(fb * F(ix * INV_IXREF))
-            nsub, hn = (2, F(0.5)) if not ix > IXREF2 else (4, F(0.25))
+            if not CENTRED:
+                nsub, hn = (2, F(0.5)) if not ix > IXREF2 else (4, F(0.25))
         if nsub == 1:
             ixs, iys, fbs, ids = ix, iy, fb, ID_DRIFT
         else:
             ixs, iys, fbs, ids = F(ix * hn), F(iy * hn), F(fb * hn), F(ID_DRIFT * hn)
         for i in range(n):
             for _s in range(nsub):
-                self.px = frac(F(self.px + F(ixs + F(fbs * self.z))))
-                self.py = frac(F(self.py + F(iys + F(fbs * self.z))))
+                fz = F(self.z - self.zm) if hi else self.z
+                self.px = frac(F(self.px + F(ixs + F(fbs * fz))))
+                self.py = frac(F(self.py + F(iys + F(fbs * fz))))
                 self.pd = frac(F(self.pd + ids))
                 dr = F(drft * sin_turns(self.pd))
                 uy = sin_turns(F(F(self.py + QUART) + dr))
@@ -148,6 +175,8 @@ class Voice:
                 if fold > F(0.0):
                     z = sin_turns(F(F(z * fold1) * QUART))
                 self.z = z
+                if hi:
+                    self.zm = F(self.zm + F(am * F(z - self.zm)))
             if self.gc > F(0.0):
                 self.gc = F(self.gc - F(1.0))
             else:
