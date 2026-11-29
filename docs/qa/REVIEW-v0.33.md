@@ -7,7 +7,7 @@ commits. The first twenty-nine had `REVIEW-v0.32.md` to `-v0.35.md`; this pass r
 line cleared on a note only (`d035393`), LIGATURE's rows by loops (`a69c0d5`), the recorder's three fixes
 (`8f00df3`), the emulator's paths (`27b38fb`), CHORUS's restart owed (`626da9a`), the manual (`66471cd`),
 CONTOUR's centred feedback (`fc5af6d`) and the re-cut (`a1befe8`). The first review of `rc/v0.33` (at
-`8c9a77f`) is kept below, unchanged. This pass's items are **R-B1 ... R-C7**, so they do not collide with it.
+`8c9a77f`) is kept below, unchanged. This pass's items are **R-B1 ... R-B7, R-C1 ... R-C7**, so they do not collide with it.
 
 Reviewed 2026-11-29 by a fresh session, started at 12:56 UTC with no message. By the task's rule the newest
 `rc/*` with no review is `rc/v0.31`, which is inside `REVIEW-v0.32.md` and inside this branch; `rc/v0.33` had
@@ -36,6 +36,7 @@ What a player would meet, most important first:
 4. **The recorder says SAVING for good** on every path that never queues a store (R-B4, *read*).
 5. **[+] and [-] together**: no hold time, it leaves the octave moved, and it opens the browser on tracks that
    cannot take a sample (R-B5, *read*).
+6. **ASSIGN after a take replaces another machine on one key** (R-B7, *read*; Part 2, not this diff).
 
 ## R2. Findings
 
@@ -176,9 +177,31 @@ FDBK is. The commits' own byte counts (2,826 B back from LIGATURE's rows) were n
 not be read, so not chosen by the users' reports, and "each complaint with a cause" is **not met, a fifth
 time**). *Read in this commit:* the take's end and its phases (`rec.c:520-560`, `:780-835`, `:1425-1480`,
 `:1884-1902`), the store's answers (`link.c:2517-2630`), the status box (`smp_page.c:3395-3415`), the trig's
-length and refusals (`rectrig.c:174-195`, `:405-432`). R-B4 and R-B6 are from it. **Still to come, in a second
-commit if this session has the time:** the trim and naming screens, the DSP's recorder, then the link and
-the loader.
+length and refusals (`rectrig.c:174-195`, `:405-432`). R-B4 and R-B6 are from it. *Read in the second commit:* the naming
+and assign steps (`rec.c:1296-1512`, `:1903-1945`, `:1062-1080`). **Not reached:** the trim screen's own
+drawing and knobs, the DSP's recorder and FLEX's voice (`sampler/program.py`), MUTE/BUS. **Next in turn: the
+link and the loader.**
+
+From the second commit, *read*:
+
+- **R-B7. ASSIGN changes a track's machine on one key.** After a take, "ASSIGN SAMPLE TO TRACK?" takes any of
+  the sixteen [TRIG] keys (`rec.c:1936-1941`). On a track whose machine is not a sample machine,
+  `smp_assign` (`rec.c:1070-1071`) commits ONESHOT there first, "as the DT2's audio tracks". On the DT2 every
+  track is a sample track; here the key next to the one meant replaces a FASCIA, SILT or FM sound's machine,
+  with no second question and no word of it on the screen. What becomes of the old machine's settings is
+  stock's machine change (*not read*); MACHINE SEL itself wants a YES. Either ask ("TRK 5 IS FASCIA: REPLACE?")
+  or offer only the tracks that already hold a sample machine.
+- **A failed assign says nothing** (`rec.c:1938-1940`): `smp_assign` returning -1 (stock refused the machine,
+  no owner) goes back to the RECORDER as if NO had been pressed.
+- **Our own naming screen is still the fallback** (`rec.c:1375-1377`: `sn_open` returning 0 leaves `PH_NAME`,
+  ours, with the character stepping the charter calls the weak one). When does `sn_open` return 0 on a unit:
+  another name screen pending (`sn_state`), or the main view not ours. Nothing counts how often; `sn_opens`
+  counts only the successes. A counter of fallbacks, read by the gate's naming step, would say whether the
+  weak screen is ever met.
+- **The stock NAME screen's NO stores the take** (`rec.c:1503-1507`, `name_cancel`): that is the documented
+  way (a recording keeps its name and goes on to ASSIGN), and it is right; noted because a screen that
+  "closed without one" after 3,000 frames unseen (`sn_at`) takes the same path, so a NAME screen that never
+  came up stores the take under its number with no sign. By design, unseen.
 
 *The questions, for the diff.* **Does stock have this?** Stock has no guard, so it has no KEPT to compare. Its transpose keys each act alone on
 the press, which is why a pair of them cannot be a clean combination (R-B5's octave step); FUNC with one key
@@ -206,6 +229,7 @@ mid-note unless `zm` goes on running, so it needs its own likeness run. One to t
 - R-B4: SAVING only for a store that is queued (`smp_rs_for == slot && smp_rs_last == 0`).
 - R-B5: a hold time or act on release; the octave; `smp_question_up()` and `sn_up()` among the guards.
 - R-B6: the floor before the cut to the room; the manual's "468 BPM" at 1x.
+- R-B7: ASSIGN on a track with another machine: ask, or do not offer it.
 - R-C1: asserts for `KEPT`. R-C3: the 192-case test; the two stale docstrings.
 - The manual's line for KEPT ("starts one block later") once R-B2 is decided.
 
@@ -213,7 +237,7 @@ mid-note unless `zm` goes on running, so it needs its own likeness run. One to t
 
 The SHARC code against its models (the runner), every ColdFire path on a screen, the build and its preflight,
 cycle counts, LIGATURE's loops (`a69c0d5`: generated code, held by the runner's bit-exact step, not read),
-CONTACT under KEPT, the bench's feedback reports, and everything in R4's "still to come".
+CONTACT under KEPT, the bench's feedback reports, and what R4 lists as not reached.
 
 ---
 
