@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T06:51:22+00:00",
+ "updated": "2026-11-29T06:53:03+00:00",
  "note": "Gating on the owner's laptop runner (v0.32, source 502205c).",
  "gates": [
   {
@@ -7,15 +7,15 @@
    "done": 67,
    "total": 75,
    "frac": 0.893,
-   "status": "running: erase",
-   "state": "run",
+   "status": "FAILED: ERASE MOD DATA (ColdFire): ne sector: ERASE FAILED (CARD ERASE FAILED) at that call",
+   "state": "bad",
    "last": [
     "STRT/LEN/LOOP fine records swapped in and out (ColdFire): 28/28 passed: STRT/LEN/LOOP carry FREQ's fine",
     "STRT's knob against stock's fine FREQ (ColdFire): 1/1 cases; every knob step whose inputs a stock FREQ ",
     "sample link (ColdFire): save, fast (a lost packet resent); every byte loaded and saved; the frame's rou",
     "per-project pools (ColdFire): per-project pools: LOAD / NEW / SAVE AS through the OS's own code, each p"
    ],
-   "log_written": "01:45"
+   "log_written": "01:53"
   }
  ]
 }
