@@ -1,21 +1,21 @@
 {
- "updated": "2026-11-29T22:42:18+00:00",
+ "updated": "2026-11-29T22:42:29+00:00",
  "note": "Gating on the owner's laptop runner (v0.33, source 5b04135).",
  "gates": [
   {
    "label": "v0.33 \u00b7 full gate (laptop)",
-   "done": 73,
+   "done": 75,
    "total": 75,
-   "frac": 0.973,
-   "status": "running: waverider_menu",
-   "state": "run",
+   "frac": 1.0,
+   "status": "CLEARED TO FLASH",
+   "state": "ok",
    "last": [
-    "RIFT SETTINGS: the GUARD (ColdFire): RIFT SETTINGS: +DRIVE, RIGHT, DOWN, YES, and [-]+[+]; the GUARD SA",
-    "engine + LOAD/SAVE: evaluator clean, CODE intact, machine and filter types round-trip",
     "boot from reset: booted and drew its UI, no fault; the start-up animation's first frame, his",
-    "UI fuzz, two seeds, the audio interrupt at its real rate (ColdFire): 3/3 runs pass (the arp scenario an"
+    "UI fuzz, two seeds, the audio interrupt at its real rate (ColdFire): 3/3 runs pass (the arp scenario an",
+    "sample link, dead link (ColdFire): dead (nothing gets through): the RAM check gives up after four secon",
+    "SHARC runner: stock: all steps PASS, incl. types 0-4 bit-identical to stock; stress: all steps PASS, in"
    ],
-   "log_written": "17:40"
+   "log_written": "17:42"
   }
  ]
 }
