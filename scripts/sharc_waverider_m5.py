@@ -5375,7 +5375,12 @@ def step_mixcut(init, sound, machines) -> dict:
                   all(back("K3 SAFE", t) for t in range(3)),
               # RIFT v0.34 (fair turns): on LOOSE too (v0.32 left CONTOUR, last in the order, out to the end there)
               **({"K3 LOOSE: SILT, FASCIA and CONTOUR each heard again in the last 16 blocks (fair turns)":
-                  all(back("K3 LOOSE", t) for t in range(3))} if __import__("dnfw.perc.guard", fromlist=["x"]).FAIR_TURNS else {})}
+                  all(back("K3 LOOSE", t) for t in range(3))} if __import__("dnfw.perc.guard", fromlist=["x"]).FAIR_TURNS else {
+                  # RIFT v0.34 (the v0.35 review's C1): v0.35's rule on LOOSE: at most one voice waits, the rest play
+                  # whole (each heard in 14 or more of the last 16 blocks)
+                  "K3 LOOSE (no turns): at least two of SILT, FASCIA and CONTOUR heard in 14 of the last 16 blocks":
+                      sum(sum(1 for x in heard.get("K3 LOOSE", [])[-16:] if len(x) == 3 and x[t] == "x") >= 14
+                          for t in range(3)) >= 2})}
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 

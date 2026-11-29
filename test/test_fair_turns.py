@@ -64,3 +64,10 @@ def test_the_control_without_turns_leaves_the_same_voice_out():
 
 def test_released_voices_still_give_way_first():
     assert _run(THREE, 14, released=(2,)) == [2] * 12
+
+
+def test_the_control_with_turns_switched_on_rotates(monkeypatch):
+    """RIFT v0.34 (the v0.35 review's C1: the control controlled nothing with turns off): the same three voices
+    with FAIR_TURNS switched on take turns, so the off result above is the switch's, not the setup's"""
+    monkeypatch.setattr(G, "FAIR_TURNS", True)
+    assert _run(THREE, 14) == [2, 1, 0] * 4
