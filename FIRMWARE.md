@@ -28,7 +28,8 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
-| **v0.30** | 2026-11-28 | RIFT SETTINGS: the GUARD (SAFE/LOOSE/OFF); DIGIDRUM's first notes; SLICE and GRID one voice a track; leaner ISR hooks and UI polls; keys first; FLEX takes on their step; FLEX buffer waveforms; SMEAR SPD even; TEMPO + YES stock | `builds/v0.30-LEAN/` | yes |
+| **v0.32** | 2026-11-29 | The guard keeps notes (steals only after ~43 ms left out, not 1.3 ms); the CPU mark only for a sounding voice | `builds/v0.32-HOLD/` | yes |
+| v0.30 | 2026-11-28 | RIFT SETTINGS: the GUARD (SAFE/LOOSE/OFF); DIGIDRUM's first notes; SLICE and GRID one voice a track; leaner ISR hooks and UI polls; keys first; FLEX takes on their step; FLEX buffer waveforms; SMEAR SPD even; TEMPO + YES stock | `builds/v0.30-LEAN/` | yes |
 | v0.29 | 2026-11-28 | SMEAR plays one voice a track; SMEAR SIZE/STRT 0.00-120.00 (the 121-127 noise); DIGIDRUM dropped far less (the guard expects each type's real cost); the plate's short lines in faster memory | `builds/v0.29-MONO/` | yes |
 | v0.28 | 2026-11-26 | Stability: RUBBER pulled; the sample machines and SMEAR hold up under load (SMEAR's 30-50 s cut-outs fixed); CONTOUR with FDBK raised mid-note; the plate a third cheaper, its tail shorter; DIGIDRUM's names by type | `builds/v0.28-STABLE/` | yes |
 | v0.27 | 2026-11-26 | The time guard: no false CPU marker, several CONTOUR voices with FDBK; from DN2 mk2: live-record lag, FLEX level, the MIDI arp, arp in scale, in-key transpose | `builds/v0.27-FLOW/` | yes |
@@ -57,6 +58,38 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.32 · HOLD
+
+- **File:** `RIFT_v0.32_HOLD_OS1.11.syx` (`builds/v0.32-HOLD/`)
+- **sha256:** `fc32c376458e3dcc0241f503e5d7fd0270ccc96c524aad0e909713494ab07a13`
+- **Gated:** 2026-11-29 10:49, `CLEARED TO FLASH`
+- **Source:** `7f09d08` (this repository; frozen as `rc/v0.32`)
+
+**Changes**
+
+- **The guard keeps notes.** A voice left out is stolen (silent until its next note) only after `STEAL_AT` = 64 blocks left out in one note (about 43 ms), not the second (`steal_at=2` in every FASCIA-walk machine since v0.27). That was the cause of the owner's two reports: one FASCIA hit cut a SILT line out for the rest of its note, and CONTOUR with FDBK past 2 cut out every RIFT voice. With FDBK on, CONTOUR's expected cost (`CTR_PEAK`) left the walk's other voices out for two blocks, and that was enough to steal them. This was not a DSP crash. The runner's new `mixcut` reproduces it: at three times the instructions on SAFE, CONTOUR went silent from FASCIA's strike to the end. Now the voices take turns and come back.
+- **Its cost easing is bounded.** A left-out voice's expected cost is eased by a quarter for its first `EASE_AT` = 2 strikes in a note only. Without the bound, a voice left out again and again was expected to cost almost nothing, was let in on that guess, and ran the frame to 0.96 of its length (the runner's fstress B). Now it is 0.56.
+- **The CPU mark** lights only for a left-out slot whose last cost was `AUDIBLE_COST` = 8,000 cycles or more, that is, a voice with sound to make. Before, idle slots lit it, so it showed constantly even on LOOSE.
+- **From the release review** (`docs/qa/TAKEN-v0.32.md`):
+  - **The sanitizer covers CONTACT** (B1). FASCIA's walk zeroes a block that holds a non-finite sample or one past 64 (and resets the voice) on types 18 up to the walk's last, now `max(dsp.FASCIA_TYPES)`. CONTACT's 27 was outside it, so an FX track's runaway or NaN reached the stock filter, sends and master.
+  - **The CPU mark for a new note left out** (B2). It also lights when the slot's trigger bit is set that block. Such a note is lost whole, so this is the drop a player hears most.
+  - **VOICES back to DYN** (B3) when MACHINE SEL leaves FASCIA, LIGATURE or DIGIDRUM for another machine, if VOICES is still 1. A count the player set stays.
+  - **CONTACT's source at × 0 is not read.** With GAIN OFF, LEV 0 or its own track, the source is not read and the output is +0. A NaN × 0 is NaN, and with the sanitizer now over CONTACT, a NaN in its own track's block made the gate's model and the DSP disagree. It is now silent, as intended.
+  - **Strikes in a row** (B4). A block the voice runs clears its strikes, so the 64 are 43 ms left out in a row, not 64 scattered blocks over a long note.
+- **Gate:** flexcore's Monomachine TUNE checks run only while MACHINE SEL offers a Monomachine machine; in RIFT, record 240's text is checked stock's on every kind (v0.31's laptop gate failed there). The runner's `mixcut` step (SILT on t0, FASCIA struck on t1, CONTOUR on t2 with FDBK stepped 0, 2, 3, 5, 10, 40; K1 and K3, SAFE and LOOSE). Each block returns finite. At K1 nothing is left out. At K3 on SAFE, every machine is heard again in the last 16 blocks.
+
+**Tests**
+
+1. The owner's pattern: SILT playing single notes over 4 bars, then a FASCIA sound played on top. SILT keeps playing.
+2. CONTOUR with FDBK at 3, 10 and 40 beside other RIFT tracks: all of them keep sounding.
+3. Pick FASCIA, then FM TONE on the same track: VOICE SETUP shows DYN again.
+4. With nothing left out, the CPU mark stays dark. A heavy patch stack lights it only while a sounding voice is being left out.
+
+**Known issues**
+
+- Under a load far past the DSP's capacity (the runner's K3 on LOOSE), the voice last in the order can stay left out until the load drops. It is no longer stolen, but it is not heard either. Fair turns for it are planned (v0.34).
+- The DSP program has about 1.5 KB of its 1 MiB left.
 
 ## v0.30 · LEAN
 
