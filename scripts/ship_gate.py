@@ -980,7 +980,7 @@ def main() -> int:
                      # v0.54: FILE NAME is the DN2's own NAME screen (NameView, docs/name-screen.md),
                      # spelt with its own keys: UP gives A, RIGHT, UP twice gives B
                      f"mem:{g['sn_opens']}:4,up,wait:5,right,wait:5,up,wait:5,up,wait:5,"
-                     f"png:n1,yes,wait:10,mem:{g['rec_phase']}:4,mem:{g['sn_results']}:4,mem:{g['nm_text']}:8,png:a1,tap:27,"
+                     f"png:n1,yes,wait:10,mem:{g['rec_phase']}:4,mem:{g['sn_results']}:4,mem:{g['nm_text']}:8,png:a1,tap:27,wait:5,png:a2,tap:27,"
                      f"wait:20,mem:{g['rec_phase']}:4,mem:{snd}:256,png:r1,mem:{lay['trim_zoom']:#x}:4")
             js = work / "recflow.json"
             flow_cmd = [a.venv, "-u", "scripts/emu_waverider_menu.py", "--root", ROOT,
@@ -1036,7 +1036,7 @@ def main() -> int:
                 return good, ("SAVING on to TRIM; TRIM's ends move; FUNC + YES previews while held, its playhead "
                               f"moving (columns {heads[:3]}), gone at release; YES on to "
                               "FILE NAME, the stock NAME screen (spelt AB with its keys), YES on to ASSIGN, "
-                              "a [TRIG] key makes track 3 ONESHOT on the slot" if good else why)
+                              "a [TRIG] key twice (v0.34: REPLACE TRK 3'S MACHINE? first) makes track 3 ONESHOT on the slot" if good else why)
             later("recflow", "recorder flow (ColdFire)", "recorder flow (ColdFire)", [flow_cmd, sorted(EMU_ENV.items())], flow_body)
 
         # 6d2. v0.54: the stock NAME screen (docs/name-screen.md). After TRIM's YES the DN2's

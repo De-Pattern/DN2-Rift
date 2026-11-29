@@ -2995,8 +2995,14 @@ static void assign_draw(void *c)
     clear(c, 3, 18, 124, 46);
     box(c, 3, 18, 124, 46, 0);
     box(c, 5, 20, 122, 44, 0);
-    LABEL(c, 64, 35, "%s", "ASSIGN SAMPLE TO TRACK?");
-    LABEL(c, 64, 25, "%s", "TRG 1-16   NO:SKIP");
+    extern int as_confirm;
+    if (as_confirm >= 0) {                      /* RIFT v0.34 (R-B7): a non-sample track: a second press replaces it */
+        LABEL(c, 64, 35, "REPLACE TRK %d'S MACHINE?", as_confirm + 1);
+        LABEL(c, 64, 25, "%s", "SAME TRG:YES  NO:SKIP");
+    } else {
+        LABEL(c, 64, 35, "%s", "ASSIGN SAMPLE TO TRACK?");
+        LABEL(c, 64, 25, "%s", "TRG 1-16   NO:SKIP");
+    }
 }
 
 /* v0.25: NORMALIZING (and the +Drive's save before it), as the DT2 shows it */

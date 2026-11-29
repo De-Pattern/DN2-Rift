@@ -118,6 +118,7 @@ char nm_text[NM_LONG + 1] __attribute__((section(".data")));  /* the name being 
 int nm_cur __attribute__((section(".data"))) = 0;
 int nm_max __attribute__((section(".data"))) = 7;             /* this name's limit */
 int as_done __attribute__((section(".data"))) = -1;          /* the track it went to, for the screen */
+int as_confirm __attribute__((section(".data"))) = -1;       /* RIFT v0.34: a non-sample track pressed once (ASSIGN) */
 static const char NM_SET[] = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_";
 /* v0.25: the DT2's character grid, while FUNC is held on FILE NAME (the owner's photo):
  * FUNC + the arrows move through it, and letting FUNC go puts the character at the cursor */
@@ -1449,6 +1450,7 @@ static void name_done(void)
     }
     as_done = -1;
     rec_phase = PH_ASSIGN;
+    as_confirm = -1;
     if (!nm_only) {                             /* v0.46: a recording named: into +DRIVE > RECORDED */
         extern const char *smp_long_name(int k);
         smp_rec_store_named(trim_slot, last >= 0 ? t : smp_long_name(trim_slot));
@@ -1471,6 +1473,7 @@ static void name_cancel(void)
     } else {
         as_done = -1;
         rec_phase = PH_ASSIGN;
+        as_confirm = -1;
         extern const char *smp_long_name(int k);   /* v0.46: into +DRIVE > RECORDED, under it */
         smp_rec_store_named(trim_slot, smp_long_name(trim_slot));
     }
@@ -1936,10 +1939,19 @@ static u32 after_pop(u8 *it, u32 code, u32 flags)
     } else if (rec_phase == PH_ASSIGN) {
         int t = smp_trig_track(code);
         if (t >= 0) {
+            /* RIFT v0.34 (the v0.33 re-cut review's R-B7): a track whose machine is not a sample machine is
+             * replaced (ONESHOT) only on a second press of the same [TRIG]; the first says so on the screen */
+            if (!SAMP_MACHINE(SOUND_TYPE(t)) && as_confirm != t) {
+                as_confirm = t;
+                smp_overlay_dirty = 1;
+                return (u32)it;
+            }
+            as_confirm = -1;
             if (smp_assign(t, trim_slot) == 0)
                 as_done = t;
             rec_phase = PH_REC;
         } else if (code == K_NO || code == K_YES) {
+            as_confirm = -1;
             rec_phase = PH_REC;
         }
     }
