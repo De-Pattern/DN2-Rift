@@ -28,7 +28,8 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
-| **v0.32** | 2026-11-29 | The guard keeps notes (steals only after ~43 ms left out, not 1.3 ms); the CPU mark only for a sounding voice | `builds/v0.32-HOLD/` | yes |
+| **v0.33** | 2026-11-29 | CHORUS (kittito's Monomachine chorus); CONTOUR's feedback alive above B3; the [+]/[-] combo; a note kept a block; the recorder's scale, short takes and true SAVED | `builds/v0.33-CHORUS/` | yes |
+| v0.32 | 2026-11-29 | The guard keeps notes (steals only after ~43 ms left out, not 1.3 ms); the CPU mark only for a sounding voice | `builds/v0.32-HOLD/` | yes |
 | v0.30 | 2026-11-28 | RIFT SETTINGS: the GUARD (SAFE/LOOSE/OFF); DIGIDRUM's first notes; SLICE and GRID one voice a track; leaner ISR hooks and UI polls; keys first; FLEX takes on their step; FLEX buffer waveforms; SMEAR SPD even; TEMPO + YES stock | `builds/v0.30-LEAN/` | yes |
 | v0.29 | 2026-11-28 | SMEAR plays one voice a track; SMEAR SIZE/STRT 0.00-120.00 (the 121-127 noise); DIGIDRUM dropped far less (the guard expects each type's real cost); the plate's short lines in faster memory | `builds/v0.29-MONO/` | yes |
 | v0.28 | 2026-11-26 | Stability: RUBBER pulled; the sample machines and SMEAR hold up under load (SMEAR's 30-50 s cut-outs fixed); CONTOUR with FDBK raised mid-note; the plate a third cheaper, its tail shorter; DIGIDRUM's names by type | `builds/v0.28-STABLE/` | yes |
@@ -58,6 +59,60 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.33 · CHORUS
+
+- **File:** `RIFT_v0.33_CHORUS_OS1.11.syx` (`builds/v0.33-CHORUS/`)
+- **sha256:** `9102596d07795180dcd0f56ef2e154bade9191c6e71f345b68d4a7ff426b9ad3`
+- **Gated:** 2026-11-29 17:42, `CLEARED TO FLASH`
+- **Source:** `5b04135` (this repository; frozen as `rc/v0.33`)
+
+**Changes**
+
+- **CONTOUR's feedback, centred above B3** (2026-11-29, render D of four). `contour.live.CENTRED`: at or below IXREF (B3) every sample is v0.30's; above it the orbit's phases are pushed by FDBK × (z − zm), zm a one-pole mean of z whose coefficient is ix/8 (about eight cycles, so it transposes), one step a sample, the feedback scaled by ix/IXREF. The v0.20..v0.32 model (2 or 4 steps above B3) stays behind `CENTRED = False`. Tests: no surface silent above B3 at FDBK 4 and 127 (negative control: the kept model on EDGE); the reference patch (EDGE, FDBK 4, RATIO 95, FM 89, SIZX 53, SIZY 47, ROT 126, DRFT 18, MORPH 78, WARP 119, FOLD 58) sample for sample v0.30's at C2..B3. The guard's CONTOUR expectation (CTR_MID/CTR_PEAK) goes with the extra steps.
+- **The note kept a block** (the v0.32 review's B2). `guard.KEPT` (0x2DE140): a slot left out on its struck block has its bit kept; `keep_triggers` ORs it into the frame's note-on word at the next entry. Runner `guardmark`'s KEPT case (the same sound one block late) and its control.
+- **The recorder** (the v0.35 review's B4..B6). A recorder trig's take and its planned room at the pattern's scale (`frames_a_scaled_step`); R.LEN's floor 1,536 frames with its own refusal word (5, TOO SHORT); the RECORDER's line the take's own store's answer (`smp_rs_for`, SAVING until it ends; the queue full answered NOT SAVED). `rectext` draws the two new states.
+- **CHORUS TRIG owed** (the v0.35 review's B3): a note on a track's silent slot owes the restart to the next render (room word 15). The two-slot test expects it; a TRIG OFF control.
+- **Room**: LIGATURE's noise, source and TRIG rows by loops (471 instructions); the DSP upload has 5,013 bytes to spare.
+- **[+] and [−] together** (owner, 2026-11-29). Holding one transpose key and pressing the other opens the +Drive menu with SETTINGS selected (YES: RIFT SETTINGS). The settings step presses them as one wire chord and checks it, with [+] alone as the control.
+- **Once a block a track** (the v0.33/v0.34 reviews' B1). CHORUS keeps the block it last rendered (`block_count.asm`'s counter, `0x2DE118`) in its track room's word 14; CONTACT keeps its in `CONTACT_RB_DDR` (16 words). A second slot of the track on the same block (the old slot walked first on a new note's block) is silent. The new note's TRIG restart is lost on that one block. Unit tests: two slots, one chorus a block.
+- **The line cleared after a gap** (v0.33's B3). When CHORUS renders again after one or more blocks unrendered, its line is cleared first (the state kept). `live.clear_line` matches. Unit test: a gap of 5 blocks. After the v0.35 review's B1, only on a note's block: a voice the guard left out for one block keeps its line (unit test).
+- **DELETE/UNLOAD's question** (v0.34's B5). When ticks decide, it reads "<verb> n" / "SELECTED?". The screen was checked on the multisel step.
+- **No turns** (owner: the clean stop). `perc.guard.FAIR_TURNS = False`: v0.34's turns (never released) are kept behind the switch. Under overload the last voice in the order waits and is stolen after `STEAL_AT` blocks in a row; the rest play whole. v0.34's runner `guardmark` step (CPU mark exact; the steal in a row and its control) and `test_fair_turns` hold this.
+- **Room** (v0.33's C5). Kittito's chorus skips its WID block in mono: 254 B of DSP upload back. His GOLD and mono-equals-stereo-left still hold.
+- **rcost** adds a heavy CHORUS case.
+- **The block counter** is one word everywhere (`dsp.BLOCKS_DM`, a test; the v0.35 review's C3).
+- **CHORUS** (type 28, kind 24; MACHINE SEL's FX section after CONTACT, its own logo with FX). It is kittito's port of the Monomachine's CHORUS (`dnfw.mfx2.chorus`, from his DN2mod line v0.646, used with his permission), run in FASCIA's walk.
+  - Source and GAIN are CONTACT's. Kittito's cells are DEL, DEP, SPD, MIX, FB, WID 127 (mono), LP, INP 64. Then × LEV.
+  - Each track's room (`CHORUS_DDR + 0x4400 t`, the Machinedrum's former room) holds 16 state words and the 4100-word line. All of it is zeroed on the track's first block: a NaN left in that DDR would reach the feedback's lowpass and stay.
+  - Kittito's start-up fade is kept: the wet is muted for 128 MnM blocks, about 43 ms.
+  - TRIG ON restarts the sweep on each note.
+  - One change to his code: the voices' LFO pointer moved from I3 to I4. FASCIA's walk never post-modifies I0, I3 or I5, because their L may be circular on the unit. The arithmetic is unchanged, and his GOLD sha256s still reproduce.
+  - About 12,000 instructions a block for one sounding voice.
+  - From the release review: CONTACT and CHORUS start at VOICES 1 when picked, so a retrigger takes the track's one voice and two slots never run one chorus in a block (B1). The room is set up afresh when the feedback low pass goes non-finite or past 2, so a NaN no longer leaves the track silent until power-off (B2).
+  - At × 0 (GAIN OFF, its own track) the source is not read: +0 goes into the chorus, as in CONTACT (a NaN × 0 is NaN).
+- **Room.**
+  - LIGATURE's six modes' coefficients are now one routine, called twelve times.
+  - SILT's players are copied by runs in a loop, through I1. The first version of this used I3, and `test_the_program_emits` caught it.
+  - Both are bit-exact. The DSP program is 1,047,218 of 1,048,575 bytes.
+  - The pages' `wr_count` branch became `.w`.
+- **Gate:**
+  - The runner's `chorus` step: bit-exact to the model and to `live.Voice` on every source and gain, SRC T2 beside FASCIA, every knob moving, TRIG ON and OFF, its own track, the start-up fade as it is (70 blocks), NaN/inf/1e30 input, and beside fifteen FASCIA voices.
+  - The ColdFire `chorus` step and the logos step's CHORUS.
+  - `test_chorus_program` (22 cases, kittito's GOLD hashes among them).
+
+**Tests**
+
+1. CHORUS, SRC T1, a pad on track 1, a held note on the CHORUS track: the chorus beside the dry pad.
+2. DEP and SPD up: a wide wobble. FB up: a metallic edge. LP down: a darker feedback.
+3. TRIG ON: every note's sweep starts alike. OFF: it runs free.
+4. SRC IN with an external synth.
+
+**Known issues**
+
+- Mono: spread it with the track's PAN and the stock FX sends.
+- The DSP program has about 5 KB of its 1 MiB left, and the USB image about 1.6 KB.
+- CONTOUR: above B3 a sound made with FDBK up before v0.33 sounds different (the feedback model changed on purpose); at or below B3, or with FDBK 0, it is unchanged. An EDGE patch at its defaults can still stall with FDBK below B3.
 
 ## v0.32 · HOLD
 
