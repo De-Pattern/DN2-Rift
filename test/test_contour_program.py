@@ -171,3 +171,30 @@ def test_v033_the_owners_patch_untouched_at_or_below_b3(note):
         finally:
             L.CENTRED = True
     assert np.array_equal(render(True).view(np.uint32), render(False).view(np.uint32))
+
+
+def test_v034_fdbk_knob_exact_to_6_then_a_line_to_64():
+    """RIFT v0.34 (owner, 2026-11-29: keep FDBK 1 to 5 as they are; curve the rest, gently): knob 0..6 give exactly
+    v0.33's value (the same float32), 7..127 a straight line to v0.33's 64, rising"""
+    for kn in range(7):
+        assert L.fdbk_value(kn) == L.F(kn)
+    vals = [float(L.fdbk_value(kn)) for kn in range(128)]
+    assert all(b > a for a, b in zip(vals, vals[1:]))
+    assert abs(vals[127] - 64.0) < 1e-4 and abs(vals[7] - 7.0) < 1e-6
+
+
+@pytest.mark.parametrize("fd", range(7))
+def test_v034_low_fdbk_sample_exact(fd):
+    """knob 0..6 on the owner's reference patch at C3: v0.33's feedback, sample for sample (its q x 0.25)"""
+    k = dict(L.DEFAULTS)
+    k.update(REF, FDBK=fd)
+    v = L.Voice()
+    got = np.concatenate([v.block(k, 48.0, trig=(b == 0)) for b in range(60)])
+    saved = L.fdbk_value
+    try:
+        L.fdbk_value = lambda kn: L.F(kn)       # v0.33's knob
+        v2 = L.Voice()
+        want = np.concatenate([v2.block(k, 48.0, trig=(b == 0)) for b in range(60)])
+    finally:
+        L.fdbk_value = saved
+    assert np.array_equal(got.view(np.uint32), want.view(np.uint32))

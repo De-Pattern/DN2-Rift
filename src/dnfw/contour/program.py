@@ -321,7 +321,11 @@ class CG(OP.OG):
         self.set(c("fold"), q("FOLD") * k(3.0))
         self.set(c("fold1"), k(1.0) + c("fold"))
         self.set(c("fm"), q("FM") * k(1.5))
-        self.set(c("fb"), q("FDBK") * k(0.25))     # v0.26: FDBK's original range again (owner)
+        # v0.26: FDBK's original range again (owner); v0.34: 0..6 exact, then a line to v0.33's 64 (live.fdbk_value)
+        self.set(c("fk"), e("FDBK"))
+        self.cmp(c("fk"), "GT", k(LV.FDBK_EXACT_TO + 0.5),
+                 lambda: self.set(c("fk"), k(7.0) + (c("fk") - k(7.0)) * k(LV.FDBK_SLOPE)))
+        self.set(c("fb"), (c("fk") * k(LV.INV127)) * k(0.25))
         self.ld(0, e("GRIT"))
         p.trunc(0, 0)
         p.lsh(0, 0, -3)

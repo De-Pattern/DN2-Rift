@@ -51,6 +51,19 @@ IXREF2 = F(IXREF * F(2.0))
 # no longer stall on a fixed point (v0.20..v0.32: silent from FDBK 4 on EDGE above B3), stays in key, and costs one
 # step, not 2 or 4. False: the v0.20..v0.32 model (2 or 4 steps above IXREF, feedback from z), kept for comparison.
 CENTRED = True
+# RIFT v0.34 (owner, 2026-11-29: "I like the values that almost 'step' early on and lock into great tones, notably 1
+# through 5 ... we can curve it but not as hard"): FDBK 0..6 give exactly v0.33's feedback; 7..127 cover v0.33's
+# 7..64 in a straight line (v0.33's 65..127, "pretty much the same and almost unusable", are gone)
+FDBK_EXACT_TO, FDBK_TOP = 6, 64
+FDBK_SLOPE = F(F(FDBK_TOP - 7) / F(120.0))
+
+
+def fdbk_value(knob: int) -> float:
+    """the FDBK knob 0..127 to the value v0.33's knob gave (0..64, a float32): itself to 6, then the line"""
+    kf = F(knob)
+    if kf > F(FDBK_EXACT_TO + 0.5):
+        kf = F(F(7.0) + F(F(kf - F(7.0)) * FDBK_SLOPE))
+    return kf
 ZM_K = F(0.125)
 # Every operation below is the DSP program's, in its order (dnfw.contour.program): float32 after each,
 # phases wrapped by frac (fascia's leaf), no floor elsewhere.
@@ -127,7 +140,7 @@ class Voice:
         # v0.26 (owner, 2026-11-25: "the feedback on Contour is where the magic is ... put it back to the way
         # it was before ... exactly"): FDBK's original range again, fb = 0.25 u (v0.20's curve,
         # u (0.0175 + 0.0525 u), taken out)
-        fb = F(q["FDBK"] * F(0.25))
+        fb = F(F(fdbk_value(k["FDBK"]) * INV127) * F(0.25))   # v0.34: knob 0..6 exactly v0.33's q * 0.25
         grit = F(int(k["GRIT"]) >> 3)
         lev = F(q["LEV"] * F(0.8))
         nsub, hn = 1, F(1.0)
