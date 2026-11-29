@@ -812,6 +812,10 @@ def build() -> str:
 
 
 VERSIONS = [
+    ("0.34", "STEADY", ["<b>CONTOUR's FDBK knob</b>: 0 to 6 are exactly as before (the steps that lock into tones); 7 to 127 now spread the useful range (before: 7 to 64) over the rest of the knob. A sound saved with FDBK above 6 plays with somewhat less feedback.",
+                        "<b>SMEAR</b> keeps a note the DSP has no time for on its first block too: it starts one block later instead of being lost.",
+                        "<b>ASSIGN</b> after a recording asks before it replaces a track's machine: REPLACE TRK n'S MACHINE?, the same [TRIG] again to replace it with ONESHOT, NO to skip.",
+                        "<b>[+] and [-] together</b> want the first key held a moment (120 ms), so a quick roll between them while playing never opens the menu."]),
     ("0.33", "CHORUS", ["<b>CONTOUR's feedback above B3 never goes silent</b>: at C4 and up FDBK is taken from the surface's output less its own slow average, one step a sample: it keeps moving at every FDBK, stays in key, and costs about a third of the DSP time it did with FDBK up. At or below B3 nothing changed: your patches there sound exactly as before. (An EDGE patch at its defaults can still stall with feedback below B3; RATIO off 1 or DRFT up keeps it moving.)",
                         "<b>CHORUS</b>, a second FX machine (MACHINE SEL's FX section): the Monomachine's chorus, ported by kittito, on your input or any track: SRC, GAIN, DEL, DEP, SPD, MIX, FB, LEV, and on page 2 LP (the feedback's lowpass) and TRIG (restart the sweep on each note).",
                         "More room in the DSP: LIGATURE's six modes share one routine, and SILT's players are copied by a loop (the same sound, bit for bit).",
