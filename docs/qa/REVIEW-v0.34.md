@@ -35,6 +35,9 @@ name and its manual line say:
 - The gate's new MARK check passes on a mask of all ones (C1); fair turns have no unit test and their only
   check passes at one block heard in two (C2).
 - DSP code: **+228 bytes** as assembled (measured); v0.33 had 1,191 bytes of upload left.
+- From Part 2 (the sampler's lists, read only): **B5. DELETE on a row deletes a sample ticked in another
+  folder instead**, and with one tick the question is a bare "DELETE?". **B6. SELECT UNUSED does not look in
+  the Sound Pool.**
 
 ## 2. Findings
 
@@ -167,10 +170,68 @@ nearly all of them (proposed, section 5; the DSL's steps, not the unit's cycles)
 
 ## 4. What nobody asked
 
-**The subsystem: the sampler's pages and lists** (`smp_page.c`), the part of the sampler `REVIEW-v0.33.md`
-did not reach. **Not in this commit: it follows as the second**, with the ledger's row. The bench could not
-be read, so the subsystem is by turn and not by the feedback reports, and "each complaint with a cause" is
-again not met.
+**The subsystem: the sampler's pages and lists**, the part `REVIEW-v0.33.md` did not reach (added in this
+pass's second commit). The bench could not be read, so it is by turn, not by the feedback reports, and "each
+complaint with a cause" is again not met. **Read, nothing played**: `smp_page.c:1340-2468` (names in a row, the
+marquee, the SAMP list, the browser's two stores, marks, DELETE, LOAD TO PROJECT, SELECT UNUSED, the SAMPLE
+ACTION menu, the browser's draw) and `rec.c:2462-2500` (its keys). About 1,150 of the file's 3,675 lines:
+**the machine pages' cells and widgets (`:1-1340`), the waveform and SMEAR's cloud, and the recorder's, trim's
+and LIGATURE's screens (`:2470-3675`) were not read.** Next in turn: FLEX and the recorder, which takes those
+screens with it.
+
+**B5. DELETE does not delete the row it is asked on when something is ticked somewhere else.** *Read.*
+`smp_page.c:1870-1876`, `:1879-1911`, `rec.c:2478-2480`: DELETE takes the ticked samples if there are any, else
+the row's. Ticks are kept while the player walks from folder to folder inside a store (`smp_fb_unmark_all`
+runs on a store change, on closing, after a delete or a load: `rec.c:2465-2474`). So: tick one sample in
+folder A, walk to folder B, RIGHT on a sample there, DELETE. The menu says "DELETE" and the question says
+"DELETE?" (`:2431-2434`, `:2458-2461`: the count is shown only when it is more than one), YES, and the sample
+in A is gone from the +Drive while the row asked on stays. The only sign is the title, "1 SELECTED", in place
+of the folder's name. With two or more ticked the question does say "DELETE 2?", still not which. In PROJECT
+RAM the same holds for UNLOAD. Ticks have to outlive the folder for MOVE SELECTED and MOVE HERE (`rec.c:2556`
+enters a folder and keeps them, by design), so the fix is in the words: the menu row and the question say
+when ticks decide, always with the count ("DELETE 1 SELECTED?"), or DELETE on a row that is not itself
+ticked asks about that row.
+
+**B6. SELECT UNUSED does not look in the Sound Pool.** *Read; not played.* `smp_page.c:1720-1759`: a slot counts
+as used when a pattern's kit has a sample machine with it on SAMP, or a SAMP lock of that pattern names it.
+A sample named only by a pool sound that a trig plays through a sound lock is in neither place: it is ticked
+as unused and "UNLOAD n?" takes it out of the project. If the sample was a recording whose store on the +Drive
+failed (v0.33's C8: it says SAVED either way), nothing else holds it. To confirm on the emulator: a pool
+sound on a sample machine, sound-locked on one trig, then SEL UNUSED. The scan's other edge is handled well
+(the project's base must agree from two pointers or nothing is ticked).
+
+**C7. The browser never reads the library's state.** *Read.* `lib.c:107`: 0 not read, 1 no library, 2 ready,
+-1 the device refused. `smp_page.c` and `rec.c` do not name `smp_lib_state`; every count is 0 unless it is 2
+(`lib.c:946`), so a +Drive that refused, or was not read yet, draws as "+DRIVE EMPTY" (`:2341`). A player who
+sees an empty library where his samples were has no way to tell a fault from a loss.
+
+**C8. SEL UNUSED says nothing when it cannot tell, or when nothing is unused.** *Read.* `rec.c:2496`: the scan's
+-1 (the project's base not found) and 0 both just close the menu.
+
+**C9. The +DRIVE menu on a sample has six rows in a space for five and a bit.** *Read.* `:2125-2138`: LOAD TO
+PROJ, LOAD TRK, SELECT ALL, MOVE SELECT, DELETE, NEW FOLDER; row six is at y 1 and its selection box runs
+from y -1 (`:2440`, `:2465`). Whether stock's pixel setter (0x40113B90) clips a negative row was not looked
+up; if it does, the box on NEW FOLDER has no bottom edge, and the owner's rule (nothing overflows or
+touches) is not met either way. The SAMP list's title, "YES:OK NO:X FN+YES:D" (`:1557`), is twenty characters
+in a bar 101 pixels wide: to look at on the gate's screen.
+
+**C10. Testers' names in this file's comments**: `smp_page.c:1602`, `:1701`, `:1893`, `:1973` (v0.33's C9; the
+lines only).
+
+Read and found sound: `fit_name` and every buffer it writes (`nm[19]` for 14, `FB_W + 3` for 21, 11 and 21,
+`t[FB_TITLE_W + 3]`); the marquee's clock and its key; the list comes up only on a turn of SAMP and closes by
+itself after 20 s keeping the value; the scroll bars; the +Drive delete's order (samples, then folders
+deepest first, each refused while it holds anything; the browser moved up when its folder went);
+`lb_list`'s 16,384 entries in the mirror; SELECT UNUSED is offered in PROJECT RAM only, so its slot numbers
+never reach the library's ticks; the sample machines' types 8..13 are the whole set that reads a slot (SMEAR
+is 9; FLEX's 17 reads buffers).
+
+*The questions, for the lists.* Stock has no sample list on this instrument; the Digitakt's is the measure,
+and ours follows it closely. Where it is weaker: no sign of the library's state (C7), and ticks that outlive
+the list they were made in (B5). *What can never be seen:* which sample a DELETE takes (B5), why SEL UNUSED
+did nothing (C8), a +Drive that did not answer (C7). *Never tested:* whether any gate step deletes with a
+tick in another folder was not looked for. *The first five minutes:* an empty PROJECT RAM says NO SAMPLES and
+nothing about how samples get in; the manual's to answer.
 
 For the diff, the charter's questions:
 
@@ -223,11 +284,15 @@ firmware.
 - `guard.py:72`: `assert END <= dsp.IDLE_STATE_DM` (C4).
 - `program.py:247`: no loop when `LASTSKIP` is 0; the bit ANDed with "ours" (C5).
 - `docs/qa/TAKEN-v0.30.md`, `-v0.32.md`, `-v0.33.md` (C6); `rec.c:1183-1199`'s comments.
+- `smp_page.c:2431-2434`, `:2458-2461`: the question and the menu row say when ticks decide, always with the
+  count (B5). `:1720`: the Sound Pool in the scan, once confirmed (B6). `:2341`: a text for a library that is
+  not ready (C7). `rec.c:2496`: a text for "none" and for "cannot tell" (C8). The six-row menu (C9). The
+  names in `smp_page.c`'s comments (C10).
 
 ## 7. Not checked
 
 - **The bench's feedback reports**: no access from this session (third review running).
-- **Part 2's subsystem**: to come in the second commit; read only, nothing played.
+- **Part 2's subsystem**: read only, nothing played, and about a third of `smp_page.c` (section 4 says which).
 - Anything that needs the SHARC or ColdFire emulator: every gate and runner step (guardmark and mixcut K3
   LOOSE among them), the guard's real choice of which voice does not fit, cycles, which slot stock gives a
   retrigger at VOICES 1, the screens.
