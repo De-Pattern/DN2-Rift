@@ -21,6 +21,27 @@ screen, no feedback report. The guard emits only (`perc/guard.py`: "Emit only"),
 is not CHORUS's is *read*. Each item says *read*, *run* (the model) or *measured*. Steps are the DSL's, never
 the unit's cycles. Nothing here is a gate result.
 
+## R0. Fired a second time: the same commit
+
+The task fired again at 13:06 UTC with the build session's line: v0.33 re-cut, `rc/v0.33`, `a1befe8d`, the last
+released tag `v0.30`, v0.32 gating now, "review the rest since rc/v0.35 (`1fb1870`), CONTOUR's model change
+above all". `rc/v0.33` has not moved and is the commit this report is on, and the ten commits since `1fb1870`
+are what this pass read, so there is no second pass (the charter: one pass a release). CONTOUR's model change
+is R-C3 and R-C4 (the 192-case run: none silent, 53 with the model kept; the peak 3 dB up; its claim and the
+old model held by no test) and R3 (its block in steps: the worst down 70 %, the ordinary one up 381).
+
+One thing follows from the line, *read on `origin/rc/v0.32` (`7f09d08`)*: which of this report's findings are
+also in the file now in its gate.
+
+| finding | in `rc/v0.32`? |
+|---|---|
+| R-B1, R-B2, R-B3 (KEPT), R-C1, R-C2 | no (`guard.py` there has no KEPT) |
+| R-B4 SAVING that never ends | no; the same paths say SAVED there, the v0.35 review's B6, as known |
+| R-B5 [+] and [-] | no |
+| R-B6 TOO SHORT | no (NO ROOM there; R.LEN 1 refused above 150 BPM, the v0.35 review's B5) |
+| **R-B7** ASSIGN replaces another machine on one key | **yes** (`rec.c`'s `smp_assign`, unchanged since); no unit harm, nothing to hold a gate for |
+| R-C3, R-C4 (CONTOUR) | no (`CENTRED` is not there) |
+
 ## R1. Headline
 
 **Nothing found that could harm a unit or lose saved data.** No bootstrap, updater, flash or +Drive write path
