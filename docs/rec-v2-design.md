@@ -146,7 +146,7 @@ does (SAVING, NORMALIZING, FILE NAME, ASSIGN). The status line says `SAVED SAMP 
   simulated is the DSP; the SHARC runner's `rec` parts cover that side as today.
 - **On the unit**, from a new project, numbered in FIRMWARE.md: FLEX on T1, RECORDER, SRC IN,
   [RECORD], [TRIG 1], PLAY: the status line must read REC, then PLAYING, and T1 must play the
-  loop with a trig on step 1 of its (normal) page. Then MAIN as SRC: that settles depaffect's
+  loop with a trig on step 1 of its (normal) page. Then MAIN as SRC: that settles a tester's
   MAIN question on hardware too.
 
 ## Decisions for the owner

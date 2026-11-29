@@ -12,7 +12,7 @@ From the Discord thread of 2026-11-12, and from the owner directly:
 - **The engine first: the ORIGINAL FASCIA**, the build that made the demo tour the owner approved on
   2026-11-07 ("i love the new tour sounds. theyre all perfect ... that will be the new engine, exactly
   as you made it").
-- **Minimal features to start.** Error Kit's advice, which the owner endorsed:
+- **Minimal features to start.** a tester's advice, which the owner endorsed:
   - focus 100 % on the engine, plus FX if wanted, and a workflow that gets the most out of it;
   - add features later only where there is a reason and room;
   - don't assume 8 or 16 voices of a heavy engine.

@@ -233,7 +233,7 @@ static int next_empty(int from)
     return from % REC_FIRST;
 }
 
-/* v0.48 (Error Kit: a guitar never started a take at THRES 1 or 10): THRES is where its tick
+/* v0.48 (a tester: a guitar never started a take at THRES 1 or 10): THRES is where its tick
  * sits on the meter, and the meter is logarithmic (meter_x, smp_page.c: 60 dB across, 6 dB a
  * twelfth of THRES's travel), but v0.15..v0.47 sent THRES as a straight fraction of full scale:
  * THRES 10, its tick near the meter's left end (about -55 dB), asked for -21.6 dB, and a quiet
@@ -349,7 +349,7 @@ int rec_view __attribute__((section(".data"))) = 0;      /* v0.41's REC TRIGS vi
  * have passed with no second YES */
 int bn_page __attribute__((section(".data"))) = 0;
 int bn_sub __attribute__((section(".data"))) = 0;          /* v0.49 FLEX REC: 0 REC TRIGS, 1 REC SETUP; RIFT v0.17: 2 REC BUS */
-/* v0.51 (owner; Error Kit: "how do I delete a buffer?"): FUNC + NO on REC SETUP asks CLEAR BUF n?
+/* v0.51 (owner; a tester: "how do I delete a buffer?"): FUNC + NO on REC SETUP asks CLEAR BUF n?
  * for the track's buffer (the one BUF names); YES empties it (rectrig.c rt_clear), NO or any
  * other key leaves it. bn_cleared: 1 emptied, 2 refused (it was recording), at bn_cleared_at */
 int bn_clear_ask __attribute__((section(".data"))) = 0;
@@ -705,8 +705,48 @@ static void fx_save(void)
 
 
 
+/* RIFT v0.36 / v0.34: the [+]/[-] combo's menu (+DRIVE's, SETTINGS selected) */
+static u32 smp_pm_done __attribute__((section(".data"))) = 0;   /* RIFT v0.34: opened in this hold */
+int smp_question_up(void);
+int sn_up(void);
+static int combo_free(void)
+{
+    return !rec_overlay && !smp_lst_open && !smp_fb_open && !smp_question_up() && !sn_up();
+}
+void fb_knob_reset(void);
+extern u32 smp_held_hi;
+static void combo_open(void)
+{
+    smp_pm_done = 1;
+    smp_fb_open = 1;
+    fb_knob_reset();
+    smp_fb_unmark_all();
+    smp_fb_folder = -1;
+    smp_fb_store = -1;
+    smp_fb_cur = 0;                             /* +DRIVE (the top's first row) */
+    smp_fb_menu = 3;                            /* its menu: ERASE MOD DATA, SETTINGS */
+    smp_fb_mcur = 1;
+    smp_overlay_dirty = 1;
+    smp_combo_opens++;
+}
+/* RIFT v0.34 (the review's S-B5): both keys put down together open it once both have been down
+ * PM_HOLD frames (decided here, in the poll, not only on the second key's press, which wants the
+ * first held already); a roll lets the first go before that. Once a hold. */
+static void combo_poll(void)
+{
+    u32 both = (smp_held_hi >> (K_PLUS & 31) & 1u) && (smp_held_hi >> (K_MINUS & 31) & 1u);
+    if (!both) {
+        smp_pm_done = 0;
+        return;
+    }
+    u32 now = FRAMES;
+    if (!smp_pm_done && now - smp_pm_at[0] >= PM_HOLD && now - smp_pm_at[1] >= PM_HOLD && combo_free())
+        combo_open();
+}
+
 void rec_poll(void)
 {
+    combo_poll();
     extern void tn_poll(void);                  /* v0.61: the project's tuning (tune.c) */
     tn_poll();
     /* v0.48: a turned control's value shows for a second (smp_page.c shows()); then its
@@ -844,7 +884,7 @@ void rec_poll(void)
         return;
     }
     /* v0.48: THRES moved while armed: sent at once (MONITOR carries it; the DSP's armed take
-     * takes its rule), not only at the next ARM (Error Kit) */
+     * takes its rule), not only at the next ARM (a tester) */
     if (!mon_known || rec_src != mon_src || (rec_state == 1 && rec_thres != mon_thres)) {
         mon_known = 1;
         if (rec_state != 2)                     /* not while recording: the source stays */
@@ -1952,6 +1992,13 @@ static u32 after_pop(u8 *it, u32 code, u32 flags)
             if (smp_assign(t, trim_slot) == 0)
                 as_done = t;
             rec_phase = PH_REC;
+        } else if (code == K_YES && as_confirm >= 0) {
+            /* RIFT v0.34 (the review's S-B3): [YES] under the question replaces, as the same [TRIG] */
+            int ct = as_confirm;
+            as_confirm = -1;
+            if (smp_assign(ct, trim_slot) == 0)
+                as_done = ct;
+            rec_phase = PH_REC;
         } else if (code == K_NO || code == K_YES) {
             as_confirm = -1;
             rec_phase = PH_REC;
@@ -2157,17 +2204,8 @@ u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock
          * an octave down and straight up, never opens the menu over a performance) */
         && FRAMES - smp_pm_at[code != K_PLUS] >= PM_HOLD
         && !rec_overlay && !smp_lst_open && !smp_fb_open
-        && !smp_question_up() && !sn_up()) {          /* (the v0.33 re-cut's R-B5: never over a stock question or NAME) */
-        smp_fb_open = 1;
-        fb_knob_reset();
-        smp_fb_unmark_all();
-        smp_fb_folder = -1;
-        smp_fb_store = -1;
-        smp_fb_cur = 0;                         /* +DRIVE (the top's first row) */
-        smp_fb_menu = 3;                        /* its menu: ERASE MOD DATA, SETTINGS */
-        smp_fb_mcur = 1;
-        smp_overlay_dirty = 1;
-        smp_combo_opens++;
+        && combo_free()) {                      /* (the v0.33 re-cut's R-B5: never over a stock question or NAME) */
+        combo_open();
         it[0] = IT_DROP;
         return (u32)it;
     }

@@ -901,7 +901,7 @@ def main() -> int:
                     if rc == 0 and se_js.exists():
                         r = json.loads(se_js.read_text())
                         checks = r.get("checks", {})
-                        good = bool(r.get("ok")) and len(checks) >= 28 and all(c["ok"] for c in checks.values())
+                        good = bool(r.get("ok")) and len(checks) >= 37 and all(c["ok"] for c in checks.values())
                         why = json.dumps({k: c for k, c in checks.items() if not c["ok"]})[:800] or out[-800:]
                         if good:
                             why = (f"RIFT SETTINGS: +DRIVE, RIGHT, DOWN, YES, and [-]+[+]; the GUARD SAFE/LOOSE/OFF by LEFT, RIGHT and YES, "
@@ -962,7 +962,7 @@ def main() -> int:
         if "rec_phase" in lay and "rec_pv_on" in lay:
             g = {k: hex(lay.get(k, 0)) for k in ("rec_overlay", "rec_phase", "trim_slot", "trim_n", "trim_s",
                                                   "trim_e", "nm_text", "rec_pv_on", "smp_func_held", "smp_cmds",
-                                                  "smp_saved", "trim_head_x", "sn_opens", "sn_results")}
+                                                  "smp_saved", "trim_head_x", "sn_opens", "sn_results", "as_confirm")}
             kit = 0x4210C08C                    # the snapshot's live kit ([0x800052a0])
             snd = hex(kit + 52 + 1163 * 2)      # track 3's sound
             steps = (f"wait:3,mem:0x800052a0:4,mem:{snd}:256,poke:{g['trim_slot']}:00000004,"
@@ -980,7 +980,7 @@ def main() -> int:
                      # v0.54: FILE NAME is the DN2's own NAME screen (NameView, docs/name-screen.md),
                      # spelt with its own keys: UP gives A, RIGHT, UP twice gives B
                      f"mem:{g['sn_opens']}:4,up,wait:5,right,wait:5,up,wait:5,up,wait:5,"
-                     f"png:n1,yes,wait:10,mem:{g['rec_phase']}:4,mem:{g['sn_results']}:4,mem:{g['nm_text']}:8,png:a1,tap:27,wait:5,png:a2,tap:27,"
+                     f"png:n1,yes,wait:10,mem:{g['rec_phase']}:4,mem:{g['sn_results']}:4,mem:{g['nm_text']}:8,png:a1,tap:27,wait:5,png:a2,mem:{g['rec_phase']}:4,mem:{g['as_confirm']}:4,mem:{snd}:256,tap:27,"
                      f"wait:20,mem:{g['rec_phase']}:4,mem:{snd}:256,png:r1,mem:{lay['trim_zoom']:#x}:4")
             js = work / "recflow.json"
             flow_cmd = [a.venv, "-u", "scripts/emu_waverider_menu.py", "--root", ROOT,
@@ -1002,9 +1002,9 @@ def main() -> int:
                     r = json.loads(js.read_text())
                     m = r["memory"]
                     ph, cm, pv = g["rec_phase"], g["smp_cmds"], g["rec_pv_on"]
-                    phases = [int(m[nth(ph, k)], 16) for k in range(5)]
+                    phases = [int(m[nth(ph, k)], 16) for k in range(6)]
                     cmds = [int(m[nth(cm, k)], 16) for k in range(3)]
-                    before, after = bytes.fromhex(m[snd]), bytes.fromhex(m[nth(snd, 1)])
+                    before, asked, after = (bytes.fromhex(m[nth(snd, k)]) for k in range(3))
                     s0, e0 = int(m[g["trim_s"]], 16), int(m[g["trim_e"]], 16)
                     name = bytes.fromhex(m[g["nm_text"]])[:4]
                     nshot = {k: pathlib.Path(r["screens"][k]).read_bytes() for k in ("pr", "n0", "n1")}
@@ -1013,7 +1013,11 @@ def main() -> int:
                         if "trim_head_x" in lay else None
                     shot = {k: pathlib.Path(r["screens"][k]).read_bytes() for k in ("p0", "p1", "p2", "pr")}
                     facts = {"kit": m["0x800052a0"] == f"{kit:08x}",
-                             "phases (v0.54: FILE NAME is the stock NAME screen, phase 5)": phases == [4, 1, 5, 3, 0],
+                             "phases (v0.54: FILE NAME is the stock NAME screen, phase 5)": phases == [4, 1, 5, 3, 3, 0],
+                             "v0.34 (the review's S-C1): the first [TRIG] only asks: still ASSIGN, as_confirm "
+                             "track 3, the machine unchanged, the question drawn":
+                             int(m[g["as_confirm"]], 16) == 2 and asked[0xDE] == before[0xDE]
+                             and pathlib.Path(r["screens"]["a2"]).read_bytes() != pathlib.Path(r["screens"]["a1"]).read_bytes(),
                              "trim": 0 < s0 < e0 < 0x17700,
                              "preview": int(m[pv], 16) == 1 and int(m[nth(pv, 1)], 16) == 0
                              and cmds[1] == cmds[0] + 1 and cmds[2] == cmds[1] + 1
@@ -1036,7 +1040,7 @@ def main() -> int:
                 return good, ("SAVING on to TRIM; TRIM's ends move; FUNC + YES previews while held, its playhead "
                               f"moving (columns {heads[:3]}), gone at release; YES on to "
                               "FILE NAME, the stock NAME screen (spelt AB with its keys), YES on to ASSIGN, "
-                              "a [TRIG] key twice (v0.34: REPLACE TRK 3'S MACHINE? first) makes track 3 ONESHOT on the slot" if good else why)
+                              "a [TRIG] key twice (v0.34: the first only asks, REPLACE TRK 3 MACHINE?, nothing changed) makes track 3 ONESHOT on the slot" if good else why)
             later("recflow", "recorder flow (ColdFire)", "recorder flow (ColdFire)", [flow_cmd, sorted(EMU_ENV.items())], flow_body)
 
         # 6d2. v0.54: the stock NAME screen (docs/name-screen.md). After TRIM's YES the DN2's
@@ -4436,7 +4440,7 @@ def main() -> int:
                   [sf_cmd, sorted(EMU_ENV.items())], sf_body)
 
 
-        # v0.48 (Error Kit): THRES on the coupled emulator (emu_coupled.py: the ColdFire and the
+        # v0.48 (a tester): THRES on the coupled emulator (emu_coupled.py: the ColdFire and the
         # DSP together, block by block): a -34 dB tone on IN; THRES 30 (tick -45 dB) starts the
         # take on the ARM; THRES 110 holds it back, and turned to 30 while armed it starts
         th_js = work / "thres.json"

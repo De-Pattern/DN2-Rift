@@ -1,4 +1,4 @@
-"""v0.48 (Error Kit, Discord 2026-11-09: "threshold recording only starts when I set Threshold
+"""v0.48 (a tester, Discord 2026-11-09: "threshold recording only starts when I set Threshold
 to 0 ... as soon as I set it to 1 or 10 the rec doesn't start"), on the coupled emulator
 (emu_coupled.py): the ColdFire's RECORDER and the DSP's recorder together, nothing standing in.
 

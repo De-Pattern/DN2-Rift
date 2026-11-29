@@ -76,7 +76,7 @@ cut out with TRK held (screenshot-checked); 6 E/F pushed with a trig held clears
    note) are still emulated wrong: fix the EMAC itself (or model each), then put every coupled test on
    it. emu_coupled_recplay (not a gate step) fails at 6a on v0.48 and v0.49 alike: out of date.
 
-## v0.49 FLEX reports, 2026-11-11 (a tester, AnnKorr; triaged)
+## v0.49 FLEX reports, 2026-11-11 (testers; triaged)
 
 Owner, 2026-11-11: 1 (BUF) and 2 (a record GAIN on REC SETUP) into the fix release with a tester's 2..6,
 before v0.50, after the gate speed-up lands; 3 and 4 not in it.
@@ -107,7 +107,7 @@ before v0.50, after the gate speed-up lands; 3 and 4 not in it.
    LEDs, which stay stock's (the pattern's page). Not fixed in v0.50: in the emulator no LED changed
    with PAGE on a 64-step pattern (the refresh may not run there), so which LED he means is to be
    confirmed (a photo) before the panel claims it.
-5. AnnKorr: a good sample chop needs about 3 voices; voices are "a juggling act" with sampling and the
+5. a tester: a good sample chop needs about 3 voices; voices are "a juggling act" with sampling and the
    new machines (and she likes the sound of voices being eaten). A comment, not a bug report yet.
 
 ## After v0.40 (owner, 2026-11-02 / 11-03)

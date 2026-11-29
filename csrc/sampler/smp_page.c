@@ -2997,8 +2997,8 @@ static void assign_draw(void *c)
     box(c, 5, 20, 122, 44, 0);
     extern int as_confirm;
     if (as_confirm >= 0) {                      /* RIFT v0.34 (R-B7): a non-sample track: a second press replaces it */
-        LABEL(c, 64, 35, "REPLACE TRK %d'S MACHINE?", as_confirm + 1);
-        LABEL(c, 64, 25, "%s", "SAME TRG:YES  NO:SKIP");
+        LABEL(c, 64, 35, "REPLACE TRK %d MACHINE?", as_confirm + 1);   /* (the review's S-B4: 23 at most, as ASSIGN's) */
+        LABEL(c, 64, 25, "%s", "YES/SAME TRG:OK NO:SKIP");
     } else {
         LABEL(c, 64, 35, "%s", "ASSIGN SAMPLE TO TRACK?");
         LABEL(c, 64, 25, "%s", "TRG 1-16   NO:SKIP");
@@ -3138,7 +3138,7 @@ static void bn_view_draw(void *c, int heard)
     u32 t = UI_TRACK;
     u32 b = rt_buf_of(t);
     char tl[24];
-    /* v0.51 (owner; Error Kit: "how do I delete a buffer?"): FUNC + NO on REC SETUP asks before
+    /* v0.51 (owner; a tester: "how do I delete a buffer?"): FUNC + NO on REC SETUP asks before
      * the track's buffer is emptied (rec.c bn_clear_ask, rectrig.c rt_clear) */
     extern int bn_clear_ask, bn_cleared;
     extern u32 bn_cleared_at;

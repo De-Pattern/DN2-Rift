@@ -531,7 +531,7 @@ def main() -> int:
         put32(lay["rec_overlay"], 0)
         put32(lay["smp_overlay_dirty"], 1)
         type_put(T, BOUNCE)
-    # ---- v0.46 (depaffect: BOUNCE's BUF read 0%..100%): the header's text for BUF (record 244) on a
+    # ---- v0.46 (a tester: BOUNCE's BUF read 0%..100%): the header's text for BUF (record 244) on a
     # BOUNCE track is the buffer, 1..8, over its whole range; on any other machine 244 keeps stock's
     if "smp_formats" in lay:
         REC244 = 0x401F7F94 + 60 * 244

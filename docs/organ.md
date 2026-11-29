@@ -68,7 +68,7 @@ speech, wind and tremulant run per 32-sample block, smoother than per 128).
     0.75..1 (the tremolo's sine, up to 1e-4 off live's; inaudible, but not bit-exact past 124 blocks
     of TREM at its fastest, which v0.4's gate never ran). v0.5 floors right (`_floor_f`) and the gate
     runs a 400-block tremolo.
-- **v0.6** (Error Kit on Discord, 2026-11-17; the owner chose):
+- **v0.6** (a tester on Discord, 2026-11-17; the owner chose):
   - BLOM opens the pipe slowly (30 ms .. 3 s); the breath heard as it opens is EDGE's, so EDGE 0
     is a pure swell (the bloom's breath burst was too much on drones).
   - PHRM is **MTUN** (Mixture Tune, a knob on WAV2): the mixture's two pipes tuned down 0..36

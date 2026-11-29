@@ -1475,7 +1475,7 @@ def step_stress(init, sound, machines) -> dict:
     block's start and MARK our entry, a frame P apart: the guard then works as on the unit,
     K standing for what a DN2 cycle costs an instruction (memory stalls: the unit's load is
     several times its instruction count; K = 3 here, past what v0.27..v0.31 were measured
-    at). Scenario A (depaffect's): sixteen PERC voices, EFM-SD, a new note on the next voice
+    at). Scenario A (a tester's): sixteen PERC voices, EFM-SD, a new note on the next voice
     each block (dynamic allocation). B: four Monomachine voices (VO-6, DDRW, DENS, SID) and
     four PERC. Each block must end, our voices done by 0.8 P (the guard checks before each
     voice; one voice may run past LIMIT by its own cost), the newest note heard, voices
@@ -3013,7 +3013,7 @@ def step_rec(init, sound, machines, blocks) -> dict:
 # -- step 3f: a FLEX take's level (v0.50) ----------------------------------------------------------
 
 def step_flexlevel(init, sound, machines) -> dict:
-    """v0.50 (a tester, Error Kit, AnnKorr on v0.49: a FLEX take of a track "very quiet .. max
+    """v0.50 (testers on v0.49: a FLEX take of a track "very quiet .. max
     everything to hear it"). Track 0 ONESHOT on SAMP 3 looping (PLAY 80, LOOP 20) at its
     defaults; RECORD NOW from TRK1 (the engine's own bucket, 0x1c244d's: the runner's all-zero
     routing sums every track there, and only track 0 sounds) into a slot, with the channel word's
@@ -3141,7 +3141,7 @@ def step_flexlevel(init, sound, machines) -> dict:
 
 
 def step_mainmark(init, sound, machines) -> dict:
-    """RIFT v0.14 (the owner and Error Kit, 2026-11-20: a FLEX take of MAIN too quiet; GAIN +12 to
+    """RIFT v0.14 (the owner and a tester, 2026-11-20: a FLEX take of MAIN too quiet; GAIN +12 to
     make it up clipped it): a FLEX take of MAIN is recorded as it is and played MAIN_PLAY_DB louder.
     Track 0 ONESHOT looping into the mix; RECORD NOW into buffer half 0 (as FLEX sends it: the
     GAIN index set) from MAIN, then from TRK1 (the negative control); the directory's steps word
