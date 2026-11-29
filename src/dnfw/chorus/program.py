@@ -182,7 +182,10 @@ class HG(CNP.CG):
         def render():
             p.iconst(12, 1)
             p.iop(11, 12, "+", 0)
-            p.if_(11, "NE", 8, self.line_clear, kind="i")
+            # (the v0.35 review's B1: only a new note clears the line; a voice the guard left out for a block
+            # comes back with its line whole, and without 4,100 words to write on the block it comes back)
+            p.ld(1, C["trig"])
+            p.ifz(1, "NE", lambda: p.if_(11, "NE", 8, self.line_clear, kind="i"))
             self.rt("ch_render", self.render)
             # this block, after the render (track_init, run inside it, clears the room's words)
             p.ld(9, C["mine"])
