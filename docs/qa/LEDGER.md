@@ -32,6 +32,7 @@ A slot with no note, same run: FASCIA 900, ORGAN 860, CONTOUR 1,570, SPALL 1,640
 | v0.30 (frozen 0dc29eb) | 5,013 (1,043,562 unpacked) | 1,200 to spare (2,095,952) | the review of v0.30, 2026-11-28: `dnfw mods apply` on the stock OS 1.11 (sha256 c786acf4..., not gated here); `safety.preflight`'s lines |
 | v0.32 (frozen decd41a) | 1,967 (1,046,608 unpacked) | 3,220 to spare (2,093,932) | the review of v0.32, 2026-11-28: `dnfw mods apply` on the stock OS 1.11 (sha256 84989e76..., not gated here); `safety.preflight`'s lines |
 | v0.33 (frozen 8c9a77f) | 1,191 (1,047,384 unpacked) | 1,301 to spare (2,095,851) | the review of v0.33, 2026-11-29: `dnfw mods apply` on the stock OS 1.11 (sha256 12c0879c..., not gated here); `safety.preflight`'s lines |
+| v0.34 STEADY (frozen b81eee8) | 4,739 (1,043,836 unpacked) | 1,604 to spare (2,095,548) | the review of v0.34 STEADY, 2026-11-29: `dnfw mods apply` on the stock OS 1.11 (sha256 251c09ed..., not gated here, not kept); `safety.preflight`'s lines. LIGATURE's rows by loops (`a69c0d5`) are the room |
 
 ## Our DSP code as assembled
 
@@ -49,6 +50,7 @@ committed file. It is the code before packing, not the room left in the upload: 
 | v0.32 (frozen decd41a) | 9,296 | 24,210 | 144,940 | 6,848 | 3,712 | 190,274 | the same count (fascia +1,948: CONTACT, the guard's strikes, easing and mark; smp +68) |
 | v0.33 (frozen 8c9a77f) | 9,296 | 24,232 | 144,908 | 6,848 | 3,712 | 190,264 | the same count (the room pass -3,844 as its commit says; CHORUS and v0.32's review fixes back in: fascia -32 net; smp +22) |
 | v0.34 (frozen 165d333) | 9,434 | 24,246 | 144,984 | 6,848 | 3,712 | 190,492 | the same count, by the review of v0.34, 2026-11-29 (+228: perc +138 the turn loop, fascia +76 and smp +14 `LASTSKIP` in `guard.skipped` and CHORUS's NaN test); the file was not built, so the upload's bytes to spare are not in the table above |
+| v0.34 STEADY (frozen b81eee8) | 9,334 | 24,272 | 141,202 | 6,888 | 3,712 | 185,408 | the same count, by the review of v0.34 STEADY, 2026-11-29 (-4,856 on v0.33 as frozen: fascia -3,706 with LIGATURE's loops, CHORUS's and CONTOUR's changes inside it; perc +38, smp +40, smear +40: KEPT) |
 
 The ColdFire's C chunk (`c_chunk` in `src/dnfw/mods/waverider_code.json`): 216,272 bytes at v0.27, 217,152 at
 v0.28; the 192-byte glass chunk is gone.
@@ -57,6 +59,7 @@ v0.28; the 192-byte glass chunk is gone.
 218,924 at v0.30 as tagged, 211,964 at v0.32 (the `code` of `c_chunk`, counted by the review of v0.32: RIFT's dead PERC and
 Monomachine tables and code out, CONTACT's page in).
 215,772 at v0.33 (+3,808: CHORUS's page, formatters and logo; counted by the review of v0.33).
+216,652 at v0.34 STEADY (+880 on v0.33 as first frozen: the recorder's fixes, the combo and its hold, ASSIGN's question; counted by its review).
 
 The sample machines' L2 span (24,576 bytes, `dsp.SMP_L2_SPAN`) at v0.29: smp 23,746 and pvmix's room 744, 86 bytes
 left (computed from the count above). At v0.30 the same: smp.asm and pvmix did not change.

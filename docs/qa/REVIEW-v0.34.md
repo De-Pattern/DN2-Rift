@@ -1,3 +1,203 @@
+# Review of v0.34 STEADY (the re-cut)
+
+**This part is the review of `rc/v0.34` at `b81eee8`** (v0.34 STEADY, 2026-11-29), against the last released
+tag `v0.32`. The commits up to `a1befe8` had `REVIEW-v0.32.md`, `-v0.33.md` (both passes), `-v0.35.md` and the
+first `REVIEW-v0.34.md` (v0.34 TURNS at `165d333`, kept below, unchanged). This pass read the nine since the
+v0.33 re-cut's pass: the review fixes (`ed6bd93`), CONTOUR's pick D (`5b04135`), SMEAR's kept note (`ca36a7d`),
+CONTOUR's FDBK knob (`a7b47f3`), ASSIGN's question (`2550f8d`), the [+]/[-] hold (`dff58b7`), mixcut's LOOSE
+check (`dd73da1`), the record and the manual (`f9a1c66`, `b81eee8`). Its items are **S-B1 ... S-C7**.
+
+Reviewed 2026-11-29 by a fresh session, started at 20:05 UTC with no message. By the task's rule the newest
+`rc/*` with no review is `rc/v0.31` (inside `REVIEW-v0.32.md`, released past); `rc/v0.34` had moved 33 minutes
+before and nothing had read its last nine commits, so this pass took those (as the v0.33 re-cut's pass did).
+
+**How it was done.** With the stock OS 1.11, the DT2 1.17, the Machinedrum and the Monomachine images: the file
+was built in scratch for its sizes (`dnfw mods apply`, preflight PASS 21/21, sha256 251c09ed..., **not gated,
+not booted, not kept**); CONTOUR's, CHORUS's and the fair turns' unit tests ran (84 passed); CONTOUR's model
+(`contour/live.py`) ran for the cases in `docs/qa/v0.34/steady_contour_*.py`. **No SHARC emulator, no ColdFire
+emulator, no bench repository** (no tool to add a repository in this session, sixth review running): no gate or
+runner step, no cycle count, no screen drawn, no feedback report. Each item says *read*, *run* (the model) or
+*measured*. Nothing here is a gate result.
+
+## S1. Headline
+
+**Nothing found that could harm a unit or lose saved data.** No bootstrap, updater, flash or +Drive write path
+changed; the two new ColdFire words (`as_confirm`, `smp_pm_at`) are `.data`, not saved; preflight on the scratch
+build passes. One thing changes what a saved sound plays, by the owner's decision and said in the manual: a
+CONTOUR sound saved with FDBK above 6 has less feedback (S-C6).
+
+What a player would meet, most important first:
+
+1. **CONTOUR at its init patch goes silent when FDBK is turned up, on every key at or below B3** (S-B1, *run*):
+   181 of 264 cases silent at C2, C3 and B3; none of 88 at C4. v0.34 spreads "the useful range" over the knob,
+   and below C4 at the defaults almost none of that range sounds.
+2. **CONTOUR has a seam between B3 and C4** (S-B2, *run*): two models meet there. On the owner's reference
+   patch the level steps 4 to 6 dB at FDBK 6, and below the seam the tone does not follow the keys. No click
+   when a held note crosses. For his ear: three renders.
+3. **ASSIGN's new question says "SAME TRG:YES" and [YES] skips** (S-B3, *read*).
+4. **"REPLACE TRK 16'S MACHINE?" is two characters longer than the line the box was sized for** (S-B4, *read*,
+   not drawn): the gate draws track 3 only, and reads no fact from that screen.
+5. **[+] and [-] pressed together no longer open the menu** (S-B5, *read*): the second key's press is the only
+   moment looked at, and it wants the first held 120 ms already.
+
+## S2. Findings
+
+### B: a player would meet it
+
+**S-B1. CONTOUR's init patch is silent with FDBK up at or below B3.** *Run*: `docs/qa/v0.34/steady_contour_silent.py`
+(the model at `machines.KNOB_DEFAULTS`: RATIO 40, DRFT 0; the last 1,600 samples of 200 blocks under 0.001 RMS;
+knob 1, 2, 3, 4, 5, 6, 10, 20, 40, 80, 127).
+
+| surface | C2: silent at knob | C3 | B3 | C4 |
+|---|---|---|---|---|
+| SINE (the init surface) | every one, 1 to 127 | 2 and up | 4 and up | none |
+| FOLD | every one | 2 and up | 3 and up | none |
+| CHEB | 2 and up | 3 and up | 5 and up | none |
+| FM | 1 to 40 | 2 to 40 | 3 to 40 | none |
+| RING | 1 to 80 | 2 to 40 | 3 to 40 | none |
+| EDGE | 1 to 80 | 2 to 80 | 4 to 80 | none |
+| CHAOS | 1 to 20 | 2 to 20 | 3 to 20 | none |
+| BITS | none | none | none | none |
+
+It is the stall v0.33 ended above B3 only, by the owner's pick D (at or below B3 every sample v0.30's). The cause
+is known (`live.py:47`); what nobody counted is how much of the keyboard it is at the defaults: a player picks
+CONTOUR, plays C3, turns FDBK (the control the v0.34 notes are about) to 2 and the voice stops, with nothing on
+the screen. The manual names only "an EDGE patch at its defaults". The first five minutes, the charter's question.
+*Proposed, not built (1 to 2 h with renders; the owner's ear):* a rescue that leaves every moving orbit v0.30's
+exactly: at or below B3 take the centred feedback only once the orbit has stopped (z unchanged for N samples in
+the note), so his patch, which never stalls there (his test, `test_v033_the_owners_patch_untouched_at_or_below_b3`),
+is still sample for sample, and no FDBK setting is silent. Until then: say it in the manual for every surface,
+with the two ways out it already names (RATIO off 1, DRFT up).
+
+**S-B2. A seam at B3 / C4.** *Run*: `docs/qa/v0.34/steady_contour_seam.py`, the owner's reference patch (the test's
+`REF`), held notes A3 to D4, the second half of 400 blocks.
+
+| FDBK | A3 | A#3 | B3 | C4 | C#4 | D4 |
+|---|---|---|---|---|---|---|
+| 4: level, dB | -8.2 | -7.8 | -7.8 | -7.4 | -7.4 | -7.4 |
+| 6 | -13.3 | -13.8 | -11.2 | -7.4 | -7.5 | -7.3 |
+| 20 (v0.33's 13.2) | -11.9 | -12.1 | -11.9 | -8.4 | -8.4 | -8.5 |
+
+The period an autocorrelation finds (a rough measure on these tones, an indication only): at FDBK 2 the keys
+A3, A#3, B3 give notes 21.0, 37.2, 38.2 and C4, C#4, D4 give 48.0, 49.0, 50.0: above the seam a semitone a key,
+below it the orbit's own tones. That is the character he chose to keep below B3 and the "in key" he chose above;
+the finding is that a line or a chord across B3 / C4 plays two instruments, 4 to 6 dB apart at FDBK 6, and
+nobody has listened there (his four renders were of the patch "where he plays it"). A held note bent across the
+seam (59 to 60 and back, a step a block): the largest step between two samples at the crossing block is no larger
+than elsewhere in the same render (1.04 against 1.26, FDBK 4), so **no click**; on the init patch the bent note
+comes to life above the seam (-11 dB) and is at -57 dB after it comes back. **Renders for his ear** (the model,
+not the unit): G3 to E4 on the reference patch at FDBK 4 and 6, and on the init patch at FDBK 4.
+
+**S-B3. ASSIGN's question reads "SAME TRG:YES  NO:SKIP", and [YES] skips.** *Read*: `smp_page.c:3001`, `rec.c:1955`
+(`code == K_NO || code == K_YES`: both clear `as_confirm` and go back to the RECORDER, nothing assigned). The line
+means "the same [TRIG] is yes"; a player reads the word YES and presses the key. The take is in the pool, on no
+track, with no sign. Either let [YES] assign to `as_confirm` while the question is up, or say `TRG AGAIN:REPLACE`.
+
+**S-B4. The question's width was never drawn for tracks 10 to 16.** *Read, arithmetic, not drawn*:
+`"REPLACE TRK %d'S MACHINE?"` is 24 characters for tracks 1 to 9 and 25 for 10 to 16, centred in the box whose
+inner frame is x 5..122 (`smp_page.c:2997`); the line it replaces, `ASSIGN SAMPLE TO TRACK?`, is 23. The label
+font's capitals are "about 5 px" (`docs/HANDOFF-second-firmware.md:158`): 23 characters is the box's width already.
+The gate's `recflow` taps track 3 and saves the screen as `a2`, and no fact reads `a2` (S-C1). The owner's rule
+(nothing overflows or touches) is unchecked here; `REPLACE TRK 16?` fits whatever the font does.
+
+**S-B5. [+] and [-] together: only a held-then-pressed pair opens the menu.** *Read*: `rec.c:2158`: the test runs
+once, on the second key's press, and wants the first down 180 frames (120 ms) by then. Two fingers put down
+"together" (the word the manual's v0.33 entry and the settings step use) land some tens of ms apart: nothing
+opens, nothing is shown, and the octave has gone down and up. v0.33's R-B5 deferred the hold "for the owner's ear
+on the feel"; it went in without it, and 120 ms is assumed, not tried on a unit. *Simpler and kinder:* decide in
+the poll, not on the edge: open when both keys have been down 120 ms (a roll lets the first go before that; a
+press together opens 120 ms later; hold-then-press still opens).
+
+### C: untidy, fragile, or weaker than it looks
+
+**S-C1. `recflow` has no negative control for the question.** *Read*: `ship_gate.py:983`: `tap:27,wait:5,png:a2,tap:27`,
+then the phase and the type are read once, after the second tap. v0.33's one-press code gives the same facts
+(ONESHOT, phase 0). Add between the taps: `rec_phase` still 3, the type byte unchanged, `as_confirm` 2, `a2`
+differs from `a1`; and one run on a track above 9 for S-B4, and NO after the first press leaving the machine.
+
+**S-C2. The quick-roll control cannot fail.** *Read*: `emu_settings.py:142`: the emulator's frame counter does not
+move ("no audio periods"), so "[+] about 40 ms after [-]" stays shut at any spacing, a second included; the
+positive case moves the counter by hand, +300. Move it in the control too (+60: shut; +179: shut; +180: open), so
+the step holds `PM_HOLD` and not only that a compare exists. That 1,500 frames are a second on the unit is the
+comment's (`rec.c:60`), measured by no step.
+
+**S-C3. Nothing tests a CONTOUR note crossing B3.** *Read, and run once (S-B2)*: `hi` is decided a block
+(`live.py:147`), `zm` is neither updated nor cleared while `hi` is off, so a note that goes up, down and up again
+starts from an old mean. No step larger than elsewhere on the two patches run; a unit test with a bend across
+IXREF (bounded step, the DSP equal to the model across the flip) would hold it.
+
+**S-C4. FDBK's line has a corner at 6.5 for anything that moves it.** *Read*: `program.py:326`: the map is applied
+to the effective value, so an LFO or a lock sweep across 6.5 changes slope from 1 to 0.475 there. By design (0..6
+exact); said here so the first report of "the LFO on FDBK is uneven" has its cause.
+
+**S-C5. R-C7 is "taken", and handles are still in the public tree.** *Read* (`git grep`, names not repeated here):
+`csrc/sampler/rec.c:236, 352, 847`, `rectrig.c:7, 469`, `smp_page.c:3141`, `docs/HANDOFF-2026-11-07-rec-trigs.md:53,
+114, 150, 162, 168, 308`, `docs/ROADMAP.md:79, 110`, `docs/organ.md:71`, `docs/user-reports.md:61, 66`,
+`docs/HANDOFF-second-firmware.md:15`, and `FIRMWARE.md:40, 151, 380, 422, 461, 465, 697, 740`, `README.md:24`
+(credits there may be meant: the owner's call). Quoted Discord messages stay as quotes under "a tester"; the rule
+names messages too. History keeps all of it either way.
+
+**S-C6. A saved FDBK means a third thing.** *Read*: v0.20's curve, v0.26 back to the first, v0.34's line: sounds,
+locks and LFO depths saved above 6 play with less feedback (knob 64 gives what 34 gave), with no conversion on
+load. The manual says so. The owner's reference patch (FDBK 4) is untouched (`test_v034_...` holds 0..6 exact).
+
+**S-C7. A new note on the block a kept note is struck again is not kept** (`guard.py:695`, `smear/stage.py:261`:
+`KEPT_NOW` cannot tell the kept strike from a fresh one on the same slot). Lost as before v0.33, with the CPU
+mark. By design ("once"); no test names the case.
+
+Read and found right: `rectrig.c:423` (the floor on R.LEN's own length, then the room's cut, `NO ROOM` for a take
+cut under the floor); `chorus/program.py:187` (clear only when the room's last block + 2 is before now; a gap of
+one keeps the line; its unit test); `guard.py:121, 695` (`KEPT_NOW` taken before `KEPT` is cleared; the assert
+places both inside the zeroed block); `smear/stage.py:255` (R10 is the slot's bit there, R8 and R11 are free: R11
+is loaded again before its next use); `smp_page.c:3419` (`IN POOL` when no store answers for this take);
+`mixcut`'s LOOSE check for the rule with turns off; `test_fair_turns`' control with turns switched on.
+
+## S3. Time and memory
+
+*Measured* on the scratch build (not gated): no cycle count (no SHARC emulator).
+
+| | v0.33 (8c9a77f) | v0.35 (1fb1870) | **v0.34 STEADY (b81eee8)** |
+|---|---|---|---|
+| DSP upload, unpacked, of 1,048,575: bytes to spare | 1,191 | 1,135 | **4,739** (1,043,836) |
+| the image, of the 2 MiB upgrade buffer: bytes to spare | 1,301 | 1,301 | **1,604** (2,095,548) |
+| our DSP code as assembled (perc / smp / fascia / smear / mverb) | 190,264 | 190,320 | **185,408** (9,334 / 24,272 / 141,202 / 6,888 / 3,712) |
+| the ColdFire's C chunk | 215,772 | not counted | **216,652** |
+
+LIGATURE's rows by loops (`a69c0d5`) are the room; SMEAR's kept note is +40 bytes, CONTOUR's `hi` and the knob's
+line are inside fascia's net.
+
+## S4. What nobody asked
+
+**Still to come in this branch's next commit** (the report had to be up inside 45 minutes): the subsystem in
+turn after the v0.33 re-cut's (naming and assign) is **the link and the loader**. S-B1 and S-B2 above are this
+part's questions put to the diff: the first five minutes, and what was never tested because the session that
+built it wrote its test.
+
+**The users' reports: not read.** The bench repository cannot be added in this session. Every recurring
+complaint is therefore *unexplained by this pass*, for the sixth review running: that is itself the finding. The
+build session reads `feedback/LATEST.md`; one line from it in the firing message would let a review start there.
+
+## S5. Optimizations
+
+None done. Proposed: S-B1's rescue (1 to 2 h; no saving, a defect's fix; needs his ear).
+
+## S6. For the build session
+
+- S-B3: `rec.c:1955`, [YES] while `as_confirm >= 0`; or the wording, `smp_page.c:3001`.
+- S-B4, S-C1: `recflow`'s facts between the taps; a track above 9 drawn.
+- S-B5, S-C2: the combo decided in the poll; the control moving the frame counter.
+- S-B1: the manual's line for every surface, if the rescue waits.
+- S-C5: the lines listed.
+
+## S7. Not checked
+
+No gate step, no runner step (guardmark's SMEAR case, mixcut, the settings and recflow steps were read, not
+run), no cycle count, no screen, no boot, no unit. CONTOUR's numbers are the model's (the DSP equals it by the
+runner, which this session does not have). The pitch figures in S-B2 are an autocorrelation's on inharmonic
+tones. The label font's width is from a note, not a drawing. The bench's feedback was not read.
+
+---
+
 # Review of v0.34
 
 The frozen source `rc/v0.34` at `165d333`, against the last released tag `v0.30` (`3e8ba58`): twenty-three
