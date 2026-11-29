@@ -1,21 +1,21 @@
 {
- "updated": "2026-11-29T08:13:21+00:00",
+ "updated": "2026-11-29T08:13:42+00:00",
  "note": "Gating on the owner's laptop runner (v0.33, source 87e93a9).",
  "gates": [
   {
    "label": "v0.33 \u00b7 full gate (laptop)",
-   "done": 18,
+   "done": 19,
    "total": 75,
-   "frac": 0.24,
-   "status": "running: sharc_waverider_m5",
-   "state": "run",
+   "frac": 0.253,
+   "status": "FAILED: start-up animation, every frame: Traceback (most recent call last):",
+   "state": "bad",
    "last": [
-    "unit tests: 1045 passed, 13 skipped, 14 warnings in 612.31s (0:10:12)",
     "DSP load meter (ColdFire): the DSP load meter: the half second's peak in percent, none when the DSP is ",
     "SAMP kept across sample machines (ColdFire): MACHINE SEL from ONESHOT to the next sample machine keeps ",
-    "FUNC + turn (ColdFire): FUNC + turn: PERC's first control keeps stock's octave jumps; other controls of"
+    "FUNC + turn (ColdFire): FUNC + turn: PERC's first control keeps stock's octave jumps; other controls of",
+    "FLEX buffers in every sample machine's SAMP (ColdFire): SAMP past 127 to the FLEX buffers B1..B8 by the"
    ],
-   "log_written": "03:12"
+   "log_written": "03:13"
   }
  ]
 }
