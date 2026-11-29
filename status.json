@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T23:46:14+00:00",
+ "updated": "2026-11-29T23:48:27+00:00",
  "note": "Gating on the owner's laptop runner (v0.34, source ac7ad33).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "CHORUS: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): CHORUS (on FASCIA's records): M",
     "SMEAR: MACHINE SEL, its start, its two pages, LFO names (ColdFire): SMEAR: MACHINE SEL gives it its own"
    ],
-   "log_written": "18:45"
+   "log_written": "18:48"
   }
  ]
 }
