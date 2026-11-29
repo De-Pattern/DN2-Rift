@@ -812,7 +812,14 @@ def build() -> str:
 
 
 VERSIONS = [
-    ("0.35", "CLEAN", ["<b>The browser's DELETE says what it will delete</b>: when ticked samples decide it (ticks are kept while you move between folders), the question reads \"DELETE 2 / SELECTED?\", with the count even for one, not a bare \"DELETE?\".",
+    ("0.36", "TIGHT", ["<b>A note the DSP has no time for on its first block starts one block later</b> (0.67 ms), the same sound, instead of being lost.",
+                       "<b>FLEX recorder trigs at the pattern's scale</b>: R.LEN counts the pattern's own steps at 2x, 1/2x and the rest, as the manual recorder does.",
+                       "R.LEN 1 records up to 468 BPM (it was refused above 150 BPM); a take too short to keep says REC REFUSED: TOO SHORT, not NO ROOM.",
+                       "<b>The RECORDER's SAVED is the +Drive's answer</b>: SAVING until the take is written, then SAVED, +DRV FULL or NOT SAVED.",
+                       "CHORUS with TRIG ON: a retrigger always restarts the sweep, whichever of the track's voices plays it.",
+                       "More DSP room: LIGATURE's per-block rows are written by loops (the same sound, bit for bit)."]),
+    ("0.35", "CLEAN", ["<b>[+] and [-] together</b> (hold one transpose key, press the other) open the +Drive menu with SETTINGS selected: YES is RIFT SETTINGS.",
+                       "<b>The browser's DELETE says what it will delete</b>: when ticked samples decide it (ticks are kept while you move between folders), the question reads \"DELETE 2 / SELECTED?\", with the count even for one, not a bare \"DELETE?\".",
                        "One effect a block on an FX track: if two of a CHORUS or CONTACT track's voices meet on a new note, only one plays that block (no doubled chorus or source, no click).",
                        "A CHORUS track that plays again after a pause starts with an empty delay line: no ghost of what it held before.",
                        "Under a real DSP overload the voice last in line waits and, after about 43 ms of waiting in a row, is stopped cleanly; the others play whole (v0.34's turn-taking, which was never released, is off).",
