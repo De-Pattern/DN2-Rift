@@ -62,20 +62,25 @@ print(f"a stale LASTSKIP bit on a stock slot 9: ORDER at block 2 = {orders[2]}")
 
 
 def run_keyed(types_, blocks):
-    """the proposal: the voice left out also gets the newest AGE in its kept key (keys, not only sorts), so
-    after its turn it stays ahead of the voices that have not waited yet"""
+    """the proposal: put() stores its word to the kept key too (keys, not only sorts), so after its turn the
+    voice stays ahead of the voices that have not waited yet. Done here after the call, for the slots the
+    loop moved (held, their bit in LASTSKIP): the same words put() would have stored"""
     mem = dsl.Mem()
     for u in range(16):
         set_type(mem, u, types_.get(u, 0))
     left = []
     for b in range(blocks):
         mem.put(PP.TRIG_WORD, (sum(1 << u for u in types_) << 16) if b == 0 else 0)
-        mem.put(G.LASTSKIP, 0)
+        moved = mem.get(G.LASTSKIP)
         PP.mnm_ages(dsl.Prog("run", mem), L)
+        for u in range(16):
+            if moved >> u & 1:
+                assert mem.get(SCR + PP.SORTS_OFF + 4 * u) == (1 << 4 | u)
+                mem.put(SCR + PP.MNM_KEYS_OFF + 4 * u, 1 << 4 | u)
         ours = [u for u in (mem.get(SCR + PP.ORDER_OFF + 4 * i) for i in range(16)) if u in types_]
         out = ours[-1] if b >= 2 else None
         if out is not None:
-            mem.put(SCR + PP.MNM_KEYS_OFF + 4 * out, out)      # age 0 now: age 1 on the next block
+            mem.put(G.LASTSKIP, 1 << out)
         left.append(out)
     return left
 

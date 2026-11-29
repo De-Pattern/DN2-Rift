@@ -273,7 +273,7 @@ firmware.
 
 ## 6. For the build session
 
-- `perc/program.py:256-263` `put()`: the turn kept in `keys` too (B1); then mixcut's and fstress's left-out
+- `perc/program.py:259-266` `put()`: the turn kept in `keys` too (B1); then mixcut's and fstress's left-out
   lists read block by block. A unit test on `mnm_ages` alone (C2; `docs/qa/v0.34/fair_turns.py` is a start).
 - `gen_rift_manual.py:815`: "held notes", or turns among released voices (B2).
 - The owner's answer on B3 before the announcement says "fair".
