@@ -6734,9 +6734,9 @@ def step_guardmark(init, sound, machines) -> dict:
     m, mc, s_, sc = out["mark"], out["mark control"], out["steal"], out["steal control"]
     checks = {
         "every block returns": all(o["ok"] for o in out.values()),
-        "MARK: every slot left out on the strike block is in SKIPMASK, and some were": bool(
+        "MARK: SKIPMASK is exactly the slots left out on the strike block (none that sounded), and some were": bool(
             m["skipmask"] is not None and m["left_out_on_the_strike"]
-            and all(m["skipmask"] >> t & 1 for t in m["left_out_on_the_strike"])),
+            and m["skipmask"] == sum(1 << t for t in m["left_out_on_the_strike"])),
         "MARK control: idle slots never struck set no bit": mc["skipmask"] == 0,
         "STEAL: left out STEAL_AT blocks in a row, the note is stolen (silent when time is back), the next note sounds":
             bool(s_["heard_before"] and not s_["heard_when_back"] and s_["heard_after_the_next_note"]),

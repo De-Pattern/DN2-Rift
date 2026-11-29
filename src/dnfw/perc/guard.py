@@ -70,6 +70,7 @@ GSTRK = GUARD + 0xF8            # RIFT v0.32: skipped()'s strikes this note (0: 
 # (perc.program.mnm_ages) puts it just behind the notes struck that block, then clears it
 LASTSKIP = GUARD + 0xFC
 END = GUARD + 0x100
+assert END <= 0x2DE100, "the guard's words end where idle_load's state begins (dsp.IDLE_STATE_DM)"   # (the v0.34 review's C4)
 STAMP_SHIFT = 24                 # RIFT v0.31: a shared walk's cost word: the cycles (bits 0..23), its machine's stamp above
 COST_MASK = (1 << STAMP_SHIFT) - 1
 WHERE_NONE = 0xFFFF              # the voice's delay lines held nothing non-finite (its state, input or effects did)

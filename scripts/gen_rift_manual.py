@@ -812,7 +812,7 @@ def build() -> str:
 
 
 VERSIONS = [
-    ("0.34", "TURNS", ["<b>Fair turns</b>: when the DSP is truly full and some voices must wait a block, a voice that waited goes near the front of the line on the next block (just behind brand-new notes), so every track keeps being heard instead of the same one waiting until the load drops."]),
+    ("0.34", "TURNS", ["<b>Fair turns</b> for held notes: when the DSP is truly full and some voices must wait a block, a held voice that waited goes near the front of the line (just behind brand-new notes) and stays ahead of those that have not waited, so the waiting goes round all of them instead of the same voice waiting until the load drops. Notes already released (past their LEN) still give way first, as before."]),
     ("0.33", "CHORUS", ["<b>CHORUS</b>, a second FX machine (MACHINE SEL's FX section): the Monomachine's chorus, ported by kittito, on your input or any track: SRC, GAIN, DEL, DEP, SPD, MIX, FB, LEV, and on page 2 LP (the feedback's lowpass) and TRIG (restart the sweep on each note).",
                         "More room in the DSP: LIGATURE's six modes share one routine, and SILT's players are copied by a loop (the same sound, bit for bit).",
                         "CONTACT and CHORUS start on one voice when you pick them (VOICE SETUP's VOICES 1): one effect a track, so a new note takes the track's voice over cleanly.",
