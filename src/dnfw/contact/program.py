@@ -322,7 +322,11 @@ class CG(OP.OG):
             p.fop(0, 0, "*", 7)
             p.stpost(4, 0)
             p.ldpost(2, 1)                     # (I1 on a word)
-        p.loop_r(10, BLOCK, sample, one=11)
+        # RIFT v0.32: at x 0 (GAIN OFF, LEV 0, its own track) the source is not read: +0 out (its words may
+        # be anything: a NaN x 0 is NaN, and its own track's block is its own last output)
+        p.fconst(3, 0.0)
+        p.if_(7, "EQ", 3, lambda: p.loop_r(10, BLOCK, lambda: p.stpost(4, 3), one=11),
+              lambda: p.loop_r(10, BLOCK, sample, one=11))
 
 
 def voice(p, L: Layout, t: int | None = None) -> CG:

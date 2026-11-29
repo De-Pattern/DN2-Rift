@@ -58,8 +58,11 @@ def block(k: dict, left, right, own_track: int):
     a track; whatever SRC names), OWN_TRACK the FX track's own. -> 32 float32"""
     src = option(k["SRC"], NSRC)
     cl, cr = coefficients(src)
-    gl = F(0.0) if src >= 3 and src - 3 == own_track else level(k)   # its own track: x 0 (signed zeros, as the DSP)
+    gl = F(0.0) if src >= 3 and src - 3 == own_track else level(k)   # its own track: x 0 (+0 out, as the DSP)
     out = np.empty(BLOCK, F)
+    if gl == F(0.0):                             # (x 0: the source not read, +0 out, as the DSP: a NaN x 0 is NaN)
+        out[:] = F(0.0)
+        return out
     for n in range(BLOCK):
         x = F(F(F(left[n]) * cl) + F(F(right[n]) * cr))
         out[n] = F(x * gl)
