@@ -90,3 +90,9 @@ class Voice:
             CH.block(p, self.L)
         lev = F(F(F(k["LEV"]) * INV127) * LEVK)
         return np.array([F(flt(m.get(_BUF + 4 * n)) * lev) for n in range(BLOCK)], np.float32)
+
+
+def clear_line(v: Voice) -> None:
+    """RIFT v0.35: as the DSP's once_a_block after a gap in rendering: the line zero (the state kept)"""
+    for w in range(CH.N + 4):
+        v.mem.put(_LINE + 4 * w, 0)

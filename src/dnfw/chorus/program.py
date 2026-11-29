@@ -38,6 +38,9 @@ VOICE_WORDS = VOICE.n
 
 STATE_STRIDE = 0x4400                   # a track's room: 16 state words (0x40 B), then the line (N + 4 words)
 LINE_OFF = 0x40
+RB_WORD = 14                            # RIFT v0.35: the room's word 14 (free: kittito's state ends at 13): the
+assert RB_WORD >= len(CH.S) and RB_WORD < CH.STATE_WORDS   # block the track last rendered
+BLOCKS = 0x2DE118                       # block_count.asm: the blocks counted (dsp.COUNT_DM's counter)
 assert LINE_OFF >= 4 * CH.STATE_WORDS and LINE_OFF + 4 * (CH.N + 4) <= STATE_STRIDE
 assert CH.S["count"] < CH.STATE_WORDS and CH.S["kind"] == 0
 
@@ -156,9 +159,53 @@ class HG(CNP.CG):
             self.own_ptr()
             p.ldi(0, 0, 1)
             p.ld(9, L.t_word)
-            p.if_(0, "EQ", 9, lambda: self.rt("ch_render", self.render),
+            p.if_(0, "EQ", 9, self.once_a_block,
                   lambda: (self.iset(V("on"), 0), self.zeros()), kind="i")
         self.icmp(V("on"), "EQ", 0, self.zeros, owned)
+
+    def once_a_block(self) -> None:
+        """RIFT v0.35 (the v0.33 and v0.34 reviews' B1 and B3): the track's room keeps the block it last rendered
+        (the block counter, BLOCKS). Rendered already this block (two slots of the track, the old one walked
+        first on a new note's block): this slot is silent, so the chorus never runs twice on one block. Not
+        rendered the block before (a gap: the voice stopped and came back): the line is cleared first, so a
+        new note never plays what the line held when it stopped. Then the render."""
+        p, C, L = self.p, self.L.C, self.L
+        p.ld(9, C["mine"])
+        p.iconst(12, STATE_STRIDE)
+        p.mul_ssi(10, 9, 12)
+        p.iconst(12, L.rooms + 4 * RB_WORD)
+        p.iop(10, 12, "+", 10)
+        p.seti(4, 10, "the track's last rendered block")
+        p.ldi(0, 0, 4)
+        p.ld(8, BLOCKS)
+
+        def render():
+            p.iconst(12, 1)
+            p.iop(11, 12, "+", 0)
+            p.if_(11, "NE", 8, self.line_clear, kind="i")
+            self.rt("ch_render", self.render)
+            # this block, after the render (track_init, run inside it, clears the room's words)
+            p.ld(9, C["mine"])
+            p.iconst(12, STATE_STRIDE)
+            p.mul_ssi(10, 9, 12)
+            p.iconst(12, L.rooms + 4 * RB_WORD)
+            p.iop(10, 12, "+", 10)
+            p.seti(4, 10)
+            p.ld(8, BLOCKS)
+            p.sti(0, 4, 8)
+        p.if_(0, "EQ", 8, self.zeros, render, kind="i")
+
+    def line_clear(self) -> None:
+        """the track's line zero (I4 on its room's RB word: the room is I4 - 4 RB_WORD)"""
+        p = self.p
+        p.e(f"R12 = I4;")
+        if p.run:
+            p.r[12] = p.i[4]
+        p.iconst(11, LINE_OFF - 4 * RB_WORD)
+        p.iop(12, 12, "+", 11)
+        p.seti(4, 12)
+        p.fconst(0, 0.0)
+        p.loop_r(10, CH.N + 4, lambda: p.stpost(4, 0), one=11)
 
     def e(self, cn) -> Mv:
         return Mv("a", self.L.A["eff"] + 4 * CTRL.index(cn))

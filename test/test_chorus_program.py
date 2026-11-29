@@ -146,3 +146,42 @@ def test_a_nan_in_the_source_is_not_kept():
         if b >= 140:
             late.append(got)
     assert all(np.all(np.isfinite(g)) for g in late) and max(float(np.max(np.abs(g))) for g in late) > 0.05
+
+
+def test_two_slots_of_one_track_never_run_the_chorus_twice_in_a_block():
+    """RIFT v0.35 (the v0.33 review's B1): slot 2 holds track 5, then a note on slot 3 (track 5 too), the old
+    slot walked first: on that block the old slot renders and the new one is silent (the track's room says it
+    was rendered), so the track's sum is one chorus, not two; then the new slot carries on alone"""
+    knobs = B.panel_knobs(SRC=B.src_knob(1), DEL=6)
+    d, v = B.Dsp(), LV.Voice()
+    for b in range(12):
+        src = _src(400 + b)
+        f = B.Frame()
+        f.ch(2, B.knobs_words(knobs), b == 0, track=5)
+        f.ch(3, B.knobs_words(knobs), b == 6, track=5)
+        got = d.block(f, [2, 3], src)
+        k = B.live_knobs(B.knobs_seen(B.knobs_words(knobs)))
+        want = v.block(k, src["in"][0], src["in"][1], 5, b == 0)   # (the new note's restart: lost on its block)
+        live_slot, other = (2, 3) if b <= 6 else (3, 2)
+        assert np.array_equal(got[live_slot].view(np.uint32), want.view(np.uint32)), b
+        assert not got[other].any(), b                      # one chorus a block, never two
+
+
+def test_a_gap_in_rendering_clears_the_line():
+    """RIFT v0.35 (the v0.33 review's B3): the voice renders, stops for 5 blocks, comes back on a note: its line
+    is cleared first (live alike), so the new note never plays what the line held"""
+    knobs = B.panel_knobs(SRC=B.src_knob(1), DEL=6, TRIG=0)
+    d, v = B.Dsp(), LV.Voice()
+    k = B.live_knobs(B.knobs_seen(B.knobs_words(knobs)))
+    for b in range(20):
+        src = _src(500 + b)
+        if 6 <= b < 11:
+            d.block(B.Frame(), [], src)            # nothing rendered: the counter moves on
+            continue
+        if b == 11:
+            LV.clear_line(v)
+        f = B.Frame()
+        f.ch(2, B.knobs_words(knobs), b in (0, 11), track=5)
+        got = d.block(f, [2], src)[2]
+        want = v.block(k, src["in"][0], src["in"][1], 5, b in (0, 11))
+        assert np.array_equal(got.view(np.uint32), want.view(np.uint32)), b

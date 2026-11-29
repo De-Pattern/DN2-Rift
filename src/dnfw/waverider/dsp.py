@@ -264,6 +264,7 @@ assert not _plt_types.ON_DSP, "CONTACT's OWN words are in PLATEAU's lines' room"
 # track) in the Machinedrum's former P-I delay room (RIFT ships no Machinedrum: dsp's stream leaves it out)
 CHORUS_TABLES_DDR = 0x8122E000
 CHORUS_OWN_DDR = CONTACT_DDR + 0x40
+CONTACT_RB_DDR = CONTACT_DDR + 0x80          # RIFT v0.35: CONTACT's per-track last rendered block (16 words)
 CHORUS_DDR = 0x82200000
 assert CHORUS_DDR + 16 * 0x4400 <= SILT_DELAY_DDR
 # GLASS (RIFT v0.18, the FLTR type 6, dnfw.glass.program): each slot's filter, envelope and vactrol
