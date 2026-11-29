@@ -1,21 +1,21 @@
 {
- "updated": "2026-11-29T23:06:17+00:00",
+ "updated": "2026-11-29T23:08:28+00:00",
  "note": "Gating on the owner's laptop runner (v0.34, source ac7ad33).",
  "gates": [
   {
    "label": "v0.34 \u00b7 full gate (laptop)",
-   "done": 22,
+   "done": 23,
    "total": 75,
-   "frac": 0.293,
-   "status": "running: sharc_waverider_m5",
+   "frac": 0.307,
+   "status": "running: waverider_menu",
    "state": "run",
    "last": [
-    "FLEX buffers in every sample machine's SAMP (ColdFire): SAMP past 127 to the FLEX buffers B1..B8 by the",
     "start-up animation, every frame: all 80 frames, each his, in order, to the intro's end; the panel showe",
     "recorder screen (ColdFire): FUNC+VOICE opens it, knob A moves SRC four detents a choice (3: none, 12: t",
-    "stock questions and held keys (ColdFire): a stock question's YES is the question's; TRIG + YES is stock"
+    "stock questions and held keys (ColdFire): a stock question's YES is the question's; TRIG + YES is stock",
+    "FASCIA: MACHINE SEL, pages, p-locks, LFO names (ColdFire): FASCIA: MACHINE SEL's commit gives it its mo"
    ],
-   "log_written": "18:05"
+   "log_written": "18:08"
   }
  ]
 }
