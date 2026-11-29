@@ -14,6 +14,25 @@ ColdFire emulator, no build of the file and no access to the bench repository** 
 is the public repository only): no gate step, no runner step, no cycle count, no screen, no feedback report.
 Each item says *read*, *run* (the model) or *measured*. Nothing here is a gate result.
 
+## 0. Fired a second time: the same commit
+
+The task fired again at 02:34 UTC with the build session's line: v0.34 TURNS, `rc/v0.34`, `165d333d`, the last
+released tag `v0.30`, v0.32 and v0.33 reviewed and in their gates. `rc/v0.34` has not moved and is the commit
+this report is on, so there is no second pass (the charter: one pass a release). The line agrees with what the
+first pass took as its base and as its diff (fair turns and the guardmark step on top of v0.33). One thing
+follows from it, *read*: which of this report's findings are also in the files now in their gates.
+
+| finding | in v0.32 and v0.33 as well? |
+|---|---|
+| B1, B2, B3, C2, C4, C5 (fair turns, `LASTSKIP`) | no: v0.34's |
+| C1 (the MARK check) | no: the guardmark step is v0.34's |
+| B4 (two slots on an FX track when VOICES is not 1) | yes, wherever CONTACT (v0.31 on) or CHORUS (v0.33) is; it is v0.33's B1 |
+| C3 (SMEAR's leave-out path has no "had sound to make" test for its mark) | yes, since v0.32's rule |
+| B5, B6, C7 to C10 (the sampler's lists) | yes, and in every release that has the browser |
+
+None could harm a unit, so none is a reason to stop a gate; whether B5 and B6 wait for v0.34 is the build
+session's.
+
 ## 1. Headline
 
 Nothing found that could harm a unit or lose saved data. The release's one feature does not do what its
