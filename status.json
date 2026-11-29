@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T23:08:28+00:00",
+ "updated": "2026-11-29T23:10:40+00:00",
  "note": "Gating on the owner's laptop runner (v0.34, source ac7ad33).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 23,
    "total": 75,
    "frac": 0.307,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_waverider_m5",
    "state": "run",
    "last": [
     "start-up animation, every frame: all 80 frames, each his, in order, to the intro's end; the panel showe",
@@ -15,7 +15,7 @@
     "stock questions and held keys (ColdFire): a stock question's YES is the question's; TRIG + YES is stock",
     "FASCIA: MACHINE SEL, pages, p-locks, LFO names (ColdFire): FASCIA: MACHINE SEL's commit gives it its mo"
    ],
-   "log_written": "18:08"
+   "log_written": "18:09"
   }
  ]
 }
