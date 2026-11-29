@@ -90,6 +90,34 @@ def _sincos(p: Prog, th: int, sd: int, cd: int) -> None:
     p.fop(cd, 1, "+", 2)
 
 
+def _wid(p: Prog, L: Layout) -> None:
+    """prepare()'s WID block (stereo only: R's LFO rotation)"""
+    C, r, k = L.C, L.r, L.k
+    p.ld(0, C["P5"])
+    p.fconst(1, 1.0 / 128.0)
+    p.fop(0, 0, "*", 1)
+    p.ldi(1, S["wid"], 2)
+    p.fop(0, 0, "-", 1)
+    p.fconst(2, k)
+    p.fop(0, 0, "*", 2)
+    p.fop(1, 1, "+", 0)
+    p.sti(S["wid"], 2, 1)
+    p.fconst(0, 2048.0)
+    p.fop(1, 1, "*", 0)
+    _floor(p, 6, 1, 2, 3)
+    p.fconst(0, 2 * math.pi / 8192)
+    p.fop(6, 6, "*", 0, "the angle")
+    _sincos(p, 6, 7, 8)
+    p.fconst(5, 1.0 / 16)
+    for nm, new in (("A", 7), ("B", 8)):
+        p.ldi(0, S[nm], 2)
+        p.st(C[nm], 0)
+        p.fop(1, new, "-", 0)
+        p.fop(1, 1, "*", 5)
+        p.st(C["d" + nm], 1)
+        p.sti(S[nm], 2, new)
+
+
 def prepare(p: Prog, L: Layout) -> None:
     """The block's constants (the MnM's per-block code), from P0..P7 (DEL DEP SPD MIX FB WID LP, each
     0..127 as a float; P7 INP, 64 on the DN2). State in I2."""
@@ -116,29 +144,9 @@ def prepare(p: Prog, L: Layout) -> None:
     p.fop(0, 0, "*", 1)
     p.st(C["w"], 0, "the LFO's increment")
     # WID: smoothed; its angle in the chip's 2048 steps of 90 degrees; sin and cos ramped over the block
-    p.ld(0, C["P5"])
-    p.fconst(1, 1.0 / 128.0)
-    p.fop(0, 0, "*", 1)
-    p.ldi(1, S["wid"], 2)
-    p.fop(0, 0, "-", 1)
-    p.fconst(2, k)
-    p.fop(0, 0, "*", 2)
-    p.fop(1, 1, "+", 0)
-    p.sti(S["wid"], 2, 1)
-    p.fconst(0, 2048.0)
-    p.fop(1, 1, "*", 0)
-    _floor(p, 6, 1, 2, 3)
-    p.fconst(0, 2 * math.pi / 8192)
-    p.fop(6, 6, "*", 0, "the angle")
-    _sincos(p, 6, 7, 8)
-    p.fconst(5, 1.0 / 16)
-    for nm, new in (("A", 7), ("B", 8)):
-        p.ldi(0, S[nm], 2)
-        p.st(C[nm], 0)
-        p.fop(1, new, "-", 0)
-        p.fop(1, 1, "*", 5)
-        p.st(C["d" + nm], 1)
-        p.sti(S[nm], 2, new)
+    # (RIFT v0.35, the v0.33 review's C5: in mono nothing reads WID, A or B: none of it is run)
+    if L.chans != 1:
+        _wid(p, L)
     # DEL: the base delay, smoothed by the chip's rule (its top word only: settles in [t, t + 1))
     p.ld(0, C["P0"])
     p.fconst(1, -7.75 * r)
