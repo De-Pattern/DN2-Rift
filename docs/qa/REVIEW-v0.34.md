@@ -5,7 +5,7 @@ tag `v0.32`. The commits up to `a1befe8` had `REVIEW-v0.32.md`, `-v0.33.md` (bot
 first `REVIEW-v0.34.md` (v0.34 TURNS at `165d333`, kept below, unchanged). This pass read the nine since the
 v0.33 re-cut's pass: the review fixes (`ed6bd93`), CONTOUR's pick D (`5b04135`), SMEAR's kept note (`ca36a7d`),
 CONTOUR's FDBK knob (`a7b47f3`), ASSIGN's question (`2550f8d`), the [+]/[-] hold (`dff58b7`), mixcut's LOOSE
-check (`dd73da1`), the record and the manual (`f9a1c66`, `b81eee8`). Its items are **S-B1 ... S-C7**.
+check (`dd73da1`), the record and the manual (`f9a1c66`, `b81eee8`). Its items are **S-B1 ... S-B7, S-C1 ... S-C9**.
 
 Reviewed 2026-11-29 by a fresh session, started at 20:05 UTC with no message. By the task's rule the newest
 `rc/*` with no review is `rc/v0.31` (inside `REVIEW-v0.32.md`, released past); `rc/v0.34` had moved 33 minutes
@@ -39,6 +39,8 @@ What a player would meet, most important first:
    not drawn): the gate draws track 3 only, and reads no fact from that screen.
 5. **[+] and [-] pressed together no longer open the menu** (S-B5, *read*): the second key's press is the only
    moment looked at, and it wants the first held 120 ms already.
+6. **A sample load that stops says EMPTY, and a slot whose frames fail their sum once is emptied for good**
+   (S-B6, S-B7, *read*; Part 2, not this diff). S-B7 would be grade A if a single bad read can reach it.
 
 ## S2. Findings
 
@@ -160,7 +162,7 @@ is loaded again before its next use); `smp_page.c:3419` (`IN POOL` when no store
 |---|---|---|---|
 | DSP upload, unpacked, of 1,048,575: bytes to spare | 1,191 | 1,135 | **4,739** (1,043,836) |
 | the image, of the 2 MiB upgrade buffer: bytes to spare | 1,301 | 1,301 | **1,604** (2,095,548) |
-| our DSP code as assembled (perc / smp / fascia / smear / mverb) | 190,264 | 190,320 | **185,408** (9,334 / 24,272 / 141,202 / 6,888 / 3,712) |
+| our DSP code as assembled (perc / smp / fascia / smear / mverb) | 190,264 | 190,320 | **186,676** (9,334 / 24,272 / 141,202 / 6,888 / 3,712, and the small stages) |
 | the ColdFire's C chunk | 215,772 | not counted | **216,652** |
 
 LIGATURE's rows by loops (`a69c0d5`) are the room; SMEAR's kept note is +40 bytes, CONTOUR's `hi` and the knob's
@@ -168,18 +170,62 @@ line are inside fascia's net.
 
 ## S4. What nobody asked
 
-**Still to come in this branch's next commit** (the report had to be up inside 45 minutes): the subsystem in
-turn after the v0.33 re-cut's (naming and assign) is **the link and the loader**. S-B1 and S-B2 above are this
-part's questions put to the diff: the first five minutes, and what was never tested because the session that
-built it wrote its test.
+**The subsystem taken: the link and the loader** (in turn after the v0.33 re-cut's naming and assign), *read*
+from the player's seat: `csrc/sampler/link.c`'s loader (`smp_boot`, `smp_load`, `load_poll`, `slot_done`,
+`smp_pl_bad_fix`), what `smp_page.c` and `pools.c` make of its state, and the platform loader's notes
+(`mods/platform.py`; its code is the gate's boot from reset, not read here). Not played: no emulator. **Next in
+turn: saved data and project changes.** S-B1 and S-B2 above are this part's questions put to the diff.
+
+**S-B6. A load that stops says nothing, and takes LIGATURE's wiring and RIFT's settings with it.** *Read*: every
+way a load ends badly sets `smp_lstate = L_IDLE`, the state of "nothing to do": the +Drive refusing a read
+(`link.c:1291, 1321, 1327`), seven chunks wrong or unanswered (`link.c:1393`, which also sets `fast_on = 0`). The
+sample page then draws **EMPTY** for a named slot whose frames never arrived (`smp_page.c:1154`: LOADING only
+while the state is neither 0 nor 4), the same word as a slot with nothing in it. And with `fast_on` 0 the pushes
+that ride the loader stop without a word until something calls `smp_load` again: a wiring edited on LIGATURE's
+page and RIFT SETTINGS' GUARD choice (`link.c:2155`: `wire_due() && fast_on`, which `smp_sets_push` rides too), a
+slot's entry (`:2168`), the count (`:2173`): the screen shows the edit, the DSP never hears it. Only the host tool's STATUS shows the truth (`link.c:2927`). What can never be seen, the charter's
+question. *Simpler:* a state of its own (L_FAILED), `LOAD FAILED` where EMPTY is drawn, and one more try at the
+next project change or on YES.
+
+**S-B7. A slot whose frames fail their sum once is emptied for good, with no question and no sign.** *Read*:
+`slot_done` (`link.c:953`) marks it, `pools.c:920` calls `smp_pl_bad_fix` as soon as the loader is idle or done,
+and that zeroes the slot's entry and writes the directory (`link.c:2766`: "emptied (their names kept)"). The sum
+is over the bytes as the +Drive returned them this once; nothing reads them a second time first. The count
+(`smp_pl_mismatch`) is read by the gate's pools step only, never by a screen. By design it keeps another
+project's frames from playing under this slot's name ("silent, never wrong"), and that is right; the questions
+are the ones nobody put: can one bad read do it; and what of a take that is **IN POOL** only (v0.34's own new
+word, `smp_page.c:3419`: no copy in +DRIVE > RECORDED), whose only reference this removes. **Graded B; it is A if
+a read fault, not only a foreign overwrite, can reach it**: it would lose a recording. One second read before the
+entry is zeroed, and a line on the screen (`n SAMPLES LOST THEIR FRAMES`), would settle both.
+
+**S-C8. The DSP's RAM check can fail without a word.** *Read*: `smp_boot` (`link.c:2648`): no verdict in 6,000
+periods (four seconds) is taken as failed, and the pool is held to 128 MB of 400 for this power-on; `smp_ram` is
+read by the host tool's replies only (`link.c:2901, 2932`). Samples placed above 128 MB are then EMPTY (S-B6's
+word again). Is "four seconds" measured against the check's "about 0.7 s", or assumed? How often has a unit
+answered late? No step or note found says.
+
+**S-C9. The loader's waits are constants with comments, not measurements.** *Read*: six periods "for the last
+packets to land" (`link.c:1359`), 1,500 "for the DSP to answer" (`:1388`), seven tries, then the link is set
+aside for the session (`fast_on = 0`). The DSP adds up 1,024 words a block for a VERIFY: what happens to that
+answer while the guard is leaving voices out, a player playing sixteen voices over LOADING 40 %? No gate step
+found loads the pool under voices (a search of `ship_gate.py`, not a full read). Wrong in the safe direction
+costs a retry; wrong seven times costs every sample not yet loaded, silently (S-B6).
+
+**The questions' other answers.** *Does stock have this:* the DN2 has no pool; the DT2's own loader is not ours
+to call. *First five minutes:* how long a pool takes to load at power-on, and what a sample track plays
+meanwhile, is in no step or document found (`docs/sampler.md:412` gives the other direction, about 170 KB a
+second); LOADING n % is the only sign, and only on a sample track's own page. *Never tested by another hand:*
+the failure paths above: the pools step makes one mismatch (`emu_pools.py:588`) and checks it is silent; nothing
+makes a refused read, a seventh wrong chunk, or a late RAM verdict and looks at the screen.
 
 **The users' reports: not read.** The bench repository cannot be added in this session. Every recurring
 complaint is therefore *unexplained by this pass*, for the sixth review running: that is itself the finding. The
-build session reads `feedback/LATEST.md`; one line from it in the firing message would let a review start there.
+build session reads `feedback/LATEST.md`; its issue IDs in the firing message would let a review start there.
 
 ## S5. Optimizations
 
-None done. Proposed: S-B1's rescue (1 to 2 h; no saving, a defect's fix; needs his ear).
+None done. Proposed: S-B1's rescue (1 to 2 h; no saving, a defect's fix; needs his ear); S-B6's failed state
+(under an hour with its screen step).
 
 ## S6. For the build session
 
@@ -188,6 +234,7 @@ None done. Proposed: S-B1's rescue (1 to 2 h; no saving, a defect's fix; needs h
 - S-B5, S-C2: the combo decided in the poll; the control moving the frame counter.
 - S-B1: the manual's line for every surface, if the rescue waits.
 - S-C5: the lines listed.
+- S-B6, S-B7: a failed state of its own and its word on the page; a second read before a slot is emptied.
 
 ## S7. Not checked
 
