@@ -2428,7 +2428,12 @@ void smp_fb_draw(void *c, int samp)
         int del = smp_fb_delete_count(slot, f);
         if (smp_fb_menu == 2) {
             const char *w = smp_fb_store == 1 ? "DELETE" : "UNLOAD";   /* v0.31: the pool's is UNLOAD */
-            if (del == 1)
+            /* RIFT v0.35 (the v0.34 review's B5): when ticks decide (they outlive the folder they were made
+             * in), the question says so, with the count, even for one: not the row the cursor is on */
+            if (smp_fb_mark_count()) {
+                TEXT(c, FONT, 95, 42, CENTRED, "%s %d", w, del);
+                TEXT(c, FONT, 95, 33, CENTRED, "%s", "SELECTED?");
+            } else if (del == 1)
                 TEXT(c, FONT, 95, 38, CENTRED, "%s?", w);
             else
                 TEXT(c, FONT, 95, 38, CENTRED, "%s %d?", w, del);
