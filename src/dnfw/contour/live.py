@@ -65,6 +65,14 @@ def fdbk_value(knob: int) -> float:
         kf = F(F(7.0) + F(F(kf - F(7.0)) * FDBK_SLOPE))
     return kf
 ZM_K = F(0.125)
+# RIFT v0.35 (the v0.34 STEADY review's S-B1: at or below B3 v0.30's model stalls on a fixed point at many
+# surfaces' defaults, silent from FDBK 2 at C3): a voice whose z has not moved for RESCUE_N samples in a row
+# takes the centred feedback for the rest of its note (zm from that z). An orbit that never stops is v0.30's
+# sample for sample, the owner's reference patch among them; only a voice already silent changes.
+RESCUE = True
+RESCUE_N = F(256.0)
+RESCUE_TOL = F(2.0 ** -12)                 # z within this of the last for RESCUE_N samples: stopped
+AM_RESCUE = F(IXREF * ZM_K)                # a rescued voice's mean as fast as B3's at least
 # Every operation below is the DSP program's, in its order (dnfw.contour.program): float32 after each,
 # phases wrapped by frac (fascia's leaf), no floor elsewhere.
 
@@ -108,11 +116,15 @@ class Voice:
         self.on = False
         self.px = self.py = self.pd = self.z = self.hold = self.gc = self.dcx = self.dcy = F(0.0)
         self.zm = F(0.0)
+        self.st = F(0.0)
+        self.rs = False
 
     def note_on(self):
         self.on = True
         self.px = self.py = self.z = self.hold = self.gc = self.dcx = self.dcy = F(0.0)
         self.zm = F(0.0)
+        self.st = F(0.0)
+        self.rs = False
 
     def block(self, k: dict, note: float, trig: bool = False, n: int = BLOCK) -> np.ndarray:
         if trig:
@@ -144,8 +156,9 @@ class Voice:
         grit = F(int(k["GRIT"]) >> 3)
         lev = F(q["LEV"] * F(0.8))
         nsub, hn = 1, F(1.0)
-        hi = CENTRED and ix > IXREF                # RIFT v0.33: the centred feedback above B3 only
-        am = F(ix * ZM_K)
+        hi = CENTRED and (ix > IXREF or self.rs)   # RIFT v0.33: the centred feedback above B3; v0.35: or rescued
+        watch = RESCUE and CENTRED and not hi and fb > F(0.0)
+        am = F(ix * ZM_K) if not self.rs else AM_RESCUE   # v0.35: a rescued voice (at or below B3) at B3's rate
         if fb > F(0.0) and ix > IXREF:
             fb = F(fb * F(ix * INV_IXREF))
             if not CENTRED:
@@ -174,6 +187,11 @@ class Voice:
                     z = F(z + F(mo * F(zb - z)))
                 if fold > F(0.0):
                     z = sin_turns(F(F(z * fold1) * QUART))
+                if watch:                          # v0.35: S-B1's rescue
+                    self.st = F(self.st + F(1.0)) if abs(F(z - self.z)) < RESCUE_TOL else F(0.0)
+                    if self.st >= RESCUE_N and not self.rs:
+                        self.rs = True
+                        self.zm = z
                 self.z = z
                 if hi:
                     self.zm = F(self.zm + F(am * F(z - self.zm)))

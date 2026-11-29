@@ -39,6 +39,7 @@ VOICE = St().w("on", "pending", "fading")
 assert [VOICE[x] for x in ("on", "pending", "fading")] == [FP_.VOICE[x] for x in ("on", "pending", "fading")]
 VOICE.w("magic", "px", "py", "pd", "z", "hold", "gc", "dcx", "dcy")
 VOICE.w("zm")                         # RIFT v0.33: z's slow mean (live.CENTRED)
+VOICE.w("st", "rs")                   # RIFT v0.35: samples z has stood still; rescued (1.0) (live.RESCUE)
 VOICE_WORDS = VOICE.n
 assert 4 * VOICE_WORDS <= STRIDE
 
@@ -79,7 +80,7 @@ def k(x) -> Kc:
 
 _SRC = pathlib.Path(__file__).read_text(encoding="utf-8")
 WORDS = tuple(sorted(set(re.findall(r'\bc\("([A-Za-z_0-9]+)"\)', _SRC))
-                     | {"trig", "nn", "vv", "k146", "cnt0", "cnt1", "krp", "kep", "vba", "outp", "s0", "s1", "nsi", "hi"}))
+                     | {"trig", "nn", "vv", "k146", "cnt0", "cnt1", "krp", "kep", "vba", "outp", "s0", "s1", "nsi", "hi", "wa"}))
 ARRAYS = {"eff": NK}
 
 
@@ -162,7 +163,7 @@ class CG(OP.OG):
         def note_on():
             self.new_note()
             self.iset(V("on"), 1)
-            for wd in ("px", "py", "z", "hold", "gc", "dcx", "dcy", "zm"):
+            for wd in ("px", "py", "z", "hold", "gc", "dcx", "dcy", "zm", "st", "rs"):
                 self.fz(V(wd))
         p.ld(0, C["trig"])
         p.ifz(0, "NE", note_on)
@@ -371,6 +372,15 @@ class CG(OP.OG):
             p.st(C["hi"], 0)
             self.set(c("am"), c("ix") * k(LV.ZM_K))
             self.cmp(c("ix"), "GT", k(LV.IXREF), lambda: (p.iconst(0, 1), p.st(C["hi"], 0)))
+            if LV.RESCUE:
+                # RIFT v0.35 (live.RESCUE): a rescued voice is centred too, its mean at B3's rate; a voice not
+                # centred, with feedback, is watched for standing still (wa)
+                self.cmp(V("rs"), "GT", k(0.5), lambda: (p.iconst(0, 1), p.st(C["hi"], 0),
+                                                         self.set(c("am"), k(LV.AM_RESCUE))))
+                p.iconst(0, 0)
+                p.st(C["wa"], 0)
+                self.icmp(Mv("a", C["hi"], isint=True), "EQ", 0, lambda: self.cmp(
+                    c("fb"), "GT", k(0.0), lambda: (p.iconst(0, 1), p.st(C["wa"], 0))))
             self.cmp(c("fb"), "GT", k(0.0), lambda: self.cmp(c("ix"), "GT", k(LV.IXREF),
                                                                lambda: self.set(c("fb"), c("fb") * (c("ix") * k(LV.INV_IXREF)))))
         else:
@@ -402,6 +412,13 @@ class CG(OP.OG):
                 self.set(c("zz"), c("zz") + c("mo") * (c("z1") - c("zz")))
             self.cmp(c("mo"), "GT", k(0.0), morph)
             self.cmp(c("fold"), "GT", k(0.0), lambda: self.set(c("zz"), sin_turns((c("zz") * c("fold1")) * Q)))
+            if LV.CENTRED and LV.RESCUE:
+                def watch():
+                    self.cmp(ab(c("zz") - V("z")), "LT", k(LV.RESCUE_TOL), lambda: self.set(V("st"), V("st") + k(1.0)),
+                             lambda: self.set(V("st"), k(0.0)))
+                    self.cmp(V("st"), "GE", k(LV.RESCUE_N), lambda: self.cmp(V("rs"), "LT", k(0.5), lambda: (
+                        self.set(V("rs"), k(1.0)), self.set(V("zm"), c("zz")))))
+                self.icmp(Mv("a", C["wa"], isint=True), "NE", 0, watch)
             self.set(V("z"), c("zz"))
             if LV.CENTRED:
                 self.icmp(Mv("a", C["hi"], isint=True), "NE", 0,

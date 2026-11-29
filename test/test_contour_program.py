@@ -198,3 +198,50 @@ def test_v034_low_fdbk_sample_exact(fd):
     finally:
         L.fdbk_value = saved
     assert np.array_equal(got.view(np.uint32), want.view(np.uint32))
+
+
+def _tail(knobs, note, blocks=200):
+    k = dict(L.DEFAULTS)
+    k.update(knobs)
+    v = L.Voice()
+    y = np.concatenate([v.block(k, note, trig=(b == 0)) for b in range(blocks)])[-1600:]
+    return float(np.sqrt(np.mean(y * y))), v
+
+
+@pytest.mark.parametrize("surf,note,fd", ((0, 48.0, 4), (5, 48.0, 4), (2, 59.0, 6), (6, 36.0, 3)))
+def test_v035_a_stalled_voice_at_or_below_b3_is_rescued(surf, note, fd):
+    """RIFT v0.35 (the v0.34 STEADY review's S-B1): at a surface's defaults v0.30's model stands still at or below B3
+    with FDBK up (silent); a voice whose z has stood still RESCUE_N samples takes the centred feedback and sounds.
+    Negative control: RESCUE off, the same voice is silent"""
+    assert L.RESCUE
+    rms, v = _tail(dict(SURF=surf * 16, FDBK=fd), note)
+    assert v.rs and rms > 1e-3, (rms, v.rs)
+    try:
+        L.RESCUE = False
+        rms0, v0 = _tail(dict(SURF=surf * 16, FDBK=fd), note)
+    finally:
+        L.RESCUE = True
+    assert not v0.rs and rms0 < 1e-3, rms0
+
+
+@pytest.mark.parametrize("note", (36.0, 48.0, 59.0))
+def test_v035_the_owners_patch_never_rescued(note):
+    """the owner's reference patch never stands still: RESCUE on or off, it is the same, sample for sample"""
+    def render(on):
+        L.RESCUE = on
+        try:
+            k = dict(L.DEFAULTS)
+            k.update(REF)
+            v = L.Voice()
+            return np.concatenate([v.block(k, note, trig=(b == 0)) for b in range(200)]), v
+        finally:
+            L.RESCUE = True
+    (a, va), (b, _) = render(True), render(False)
+    assert not va.rs and np.array_equal(a.view(np.uint32), b.view(np.uint32))
+
+
+def test_v035_the_dsp_equals_the_model_across_a_rescue():
+    """the DSP program (run mode) and live.Voice bit for bit through the stall, the rescue and after"""
+    a, b = _held(B.panel_knobs(SURF=0, FDBK=4), 48, 80)
+    assert np.array_equal(a.view(np.uint32), b.view(np.uint32))
+    assert np.sqrt(np.mean(b[-1600:] ** 2)) > 1e-3        # (rescued inside these 80 blocks: it sounds again)
