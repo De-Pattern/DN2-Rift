@@ -131,6 +131,22 @@ def run_ui(a, lay, SMx):
     writes = [x for x in disk.log[mark:] if x[0] != "R"]
     check("NO: nothing erased; RIGHT, LEFT: the menu shut", i32("smp_fb_menu") == 0 and not writes
           and i32("smp_er_state") == 0 and i32("smp_er_lock") == 0, f"menu {i32('smp_fb_menu')}, writes {writes}")
+    # [+]/[-] together open the +Drive menu on SETTINGS (owner, 2026-11-29).
+    PLUS, MINUS = (6, 3), (6, 5)        # codes 52 and 54
+    panel.tap(PLUS, after=6_000_000)
+    check("[+] alone: the browser stays shut", i32("smp_fb_open") == 0 and i32("smp_combo_opens") == 0,
+          f"open {i32('smp_fb_open')}, opens {i32('smp_combo_opens')}")
+    panel.hold(MINUS, 4_000_000)
+    panel.tap(PLUS, after=6_000_000)
+    panel.let_go(MINUS, after=6_000_000)
+    check("[-] held, [+]: the +Drive menu, SETTINGS selected", i32("smp_fb_open") == 1 and i32("smp_fb_menu") == 3
+          and i32("smp_fb_mcur") == 1 and i32("smp_combo_opens") == 1,
+          f"open {i32('smp_fb_open')}, menu {i32('smp_fb_menu')}, row {i32('smp_fb_mcur')}, opens {i32('smp_combo_opens')}")
+    panel.tap(YES, after=6_000_000)
+    check("YES: RIFT SETTINGS", i32("smp_fb_menu") == 7, f"menu {i32('smp_fb_menu')}")
+    panel.tap(NO, after=6_000_000)
+    panel.tap(RIGHT, after=4_000_000)
+    panel.tap(LEFT, after=4_000_000)
     check("the GUARD LOOSE (chosen) and DIRECT JUMP on, on the +Drive", flags_of(disk) == 11, f"flags {flags_of(disk)}")
     check("no fault, no harness error", len(E.faults(machine)) == f0 and not st.get("errors"),
           f"faults {len(E.faults(machine)) - f0}, errors {st.get('errors')}")
