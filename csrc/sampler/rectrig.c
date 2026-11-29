@@ -896,8 +896,16 @@ void ms_frame(void *dst, const void *src, u32 n)
     /* RIFT v0.31: no FLEX track, nothing muted or fading back: nothing to do this frame (the voices'
      * last tracks and the LEVELs FLEX's takes follow are read again from the frame a FLEX track
      * comes in; a voice whose track is then new to it starts at its full gain, as before) */
-    if (!ms_flex && !m && !ms_low)
+    if (!ms_flex && !m && !ms_low) {
+        /* RIFT v0.34 (DN2 mk2 v0.77's fix): each track's LEVEL still kept, for the RECORDER's TRK
+         * takes (rec.c, rt_lvl_bits); v0.31..v0.33 left it at its last FLEX-time value */
+        for (u32 v = 0; v < 16; v++) {
+            u32 t = VOICE_TRACK[v];
+            if (t < 16)
+                rt_lvl[t] = CTL_FRAME[FRAME_LEVEL(v)];
+        }
         return;
+    }
     u32 low = 0;
     for (u32 v = 0; v < 16; v++) {
         u32 t = VOICE_TRACK[v];

@@ -155,6 +155,24 @@ def main() -> int:
         snd = kit + 52 + SOUND_STRIDE * t
         machine.write(snd + 0xDE, bytes([ty]))
         put16(CTL_FRAME + 148 + 2 * t, ty)
+    # RIFT v0.34 (DN2 mk2 v0.77's fix): with no FLEX track in the kit MUTE SRC's frame pass returns
+    # at once, but each track's LEVEL is still kept for the RECORDER's TRK takes (rt_lvl_bits)
+    nflex = sum(1 for k in range(16) if call(lay["rt_is_bounce"], k)[0] & 0xFF)
+    VT, LV, V3 = 0x80005308, CTL_FRAME + 116, 3
+    vt0, lv0 = machine.long(VT + 4 * V3), machine.read(LV + 2 * V3, 2)
+    put32(VT + 4 * V3, 5)
+    put16(LV + 2 * V3, 50 << 8)
+    scratch = STACK_TOP - 0x1000
+    call(lay["ms_frame"], scratch, scratch + 0x100, 0)
+    got_a = call(lay["rt_lvl_bits"], 7)[0] & 0xFFFFFFFF
+    put16(LV + 2 * V3, 90 << 8)
+    call(lay["ms_frame"], scratch, scratch + 0x100, 0)
+    got_b = call(lay["rt_lvl_bits"], 7)[0] & 0xFFFFFFFF
+    put32(VT + 4 * V3, vt0)
+    machine.write(LV + 2 * V3, lv0)
+    check("v0.34: no FLEX track in the kit: MUTE SRC's pass skipped, yet track 6's LEVEL is kept for the "
+          "RECORDER's TRK takes (50 then 90)", nflex == 0 and got_a == 0x8000 | 50 << 8 and got_b == 0x8000 | 90 << 8,
+          f"flex tracks {nflex}, rt_lvl_bits {got_a:#x} then {got_b:#x}")
     type_put(T, BOUNCE)
     ctl_put(T, SLOT_BUF, 0)
     ctl_put(T, SLOT_RLEN, 4)
