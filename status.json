@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-29T23:32:54+00:00",
+ "updated": "2026-11-29T23:35:07+00:00",
  "note": "Gating on the owner's laptop runner (v0.34, source ac7ad33).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "DIGIDRUM: MACHINE SEL, page, p-locks, LFO names, TRK + CLEAR (ColdFire): DIGIDRUM (on FASCIA's records)",
     "CONTOUR: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): CONTOUR (on FASCIA's records):"
    ],
-   "log_written": "18:32"
+   "log_written": "18:33"
   }
  ]
 }
