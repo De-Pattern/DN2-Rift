@@ -1,21 +1,21 @@
 {
- "updated": "2026-11-29T15:46:20+00:00",
+ "updated": "2026-11-29T15:48:37+00:00",
  "note": "Gating on the owner's laptop runner (v0.32, source 7f09d08).",
  "gates": [
   {
    "label": "v0.32 \u00b7 full gate (laptop)",
-   "done": 71,
+   "done": 72,
    "total": 75,
-   "frac": 0.947,
-   "status": "running: fuzz_ui",
+   "frac": 0.96,
+   "status": "running: waverider_menu",
    "state": "run",
    "last": [
-    "ERASE MOD DATA (ColdFire): ERASE MOD DATA: NO at each question and LEFT erase nothing; three YES: 20458",
     "RIFT SETTINGS: the GUARD (ColdFire): RIFT SETTINGS: +DRIVE, RIGHT, DOWN, YES; the GUARD SAFE/LOOSE/OFF ",
     "engine + LOAD/SAVE: evaluator clean, CODE intact, machine and filter types round-trip",
-    "boot from reset: booted and drew its UI, no fault; the start-up animation's first frame, his"
+    "boot from reset: booted and drew its UI, no fault; the start-up animation's first frame, his",
+    "UI fuzz, two seeds, the audio interrupt at its real rate (ColdFire): 3/3 runs pass (the arp scenario an"
    ],
-   "log_written": "10:25"
+   "log_written": "10:47"
   }
  ]
 }
