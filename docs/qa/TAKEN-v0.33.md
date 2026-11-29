@@ -1,6 +1,6 @@
 # v0.33 (re-cut): the release reviews' items, taken, deferred or declined
 
-v0.33 ships v0.33, v0.35 and v0.36's changes and CONTOUR's centred feedback as one release (owner, 2026-11-29: one release, one gate). The reviews: `REVIEW-v0.33.md` on `qa/v0.33` (the first pass at `8c9a77f`, its items in `TAKEN-v0.33-first.md` below; the re-cut's pass at `a1befe8`, items R-B1 .. R-C7), `REVIEW-v0.35.md` (`TAKEN-v0.35.md`), `REVIEW-v0.32.md`, `REVIEW-v0.34.md`. Every item was judged in the build session; what was taken went in by hand, not by a merge.
+v0.33 ships v0.33, v0.35 and v0.36's changes and CONTOUR's centred feedback as one release (owner, 2026-11-29: one release, one gate). The reviews: `REVIEW-v0.33.md` on `qa/v0.33` (the first pass at `8c9a77f`, its items in `TAKEN-v0.33-first.md`; the re-cut's pass at `a1befe8`, items R-B1 .. R-C7), `REVIEW-v0.35.md` (`TAKEN-v0.35.md`), `REVIEW-v0.32.md`, `REVIEW-v0.34.md`. Every item was judged in the build session; what was taken went in by hand, not by a merge.
 
 ## The re-cut's pass (a1befe8)
 
