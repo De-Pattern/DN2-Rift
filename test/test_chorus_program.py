@@ -185,3 +185,33 @@ def test_a_gap_in_rendering_clears_the_line():
         got = d.block(f, [2], src)[2]
         want = v.block(k, src["in"][0], src["in"][1], 5, b in (0, 11))
         assert np.array_equal(got.view(np.uint32), want.view(np.uint32)), b
+
+
+def test_a_block_left_out_without_a_note_keeps_the_line():
+    """RIFT v0.35 (the v0.35 review's B1): a voice the guard leaves out for one block, with no note when it comes
+    back, keeps its line (live alike, never cleared): no 34 dB drop for the delay's length, no 4,100-word clear on
+    the block after an overload"""
+    knobs = B.panel_knobs(SRC=B.src_knob(1), DEL=6, TRIG=0)
+    d, v = B.Dsp(), LV.Voice()
+    k = B.live_knobs(B.knobs_seen(B.knobs_words(knobs)))
+    for b in range(20):
+        src = _src(700 + b)
+        if b == 8:
+            d.block(B.Frame(), [], src)            # left out: nothing rendered, the counter moves on
+            continue
+        f = B.Frame()
+        f.ch(2, B.knobs_words(knobs), b == 0, track=5)
+        got = d.block(f, [2], src)[2]
+        want = v.block(k, src["in"][0], src["in"][1], 5, b == 0)
+        assert np.array_equal(got.view(np.uint32), want.view(np.uint32)), b
+
+
+def test_the_block_counter_is_one_word_everywhere():
+    """RIFT v0.35 (the v0.35 review's C3): CHORUS, CONTACT and the sampler read block_count.asm's own word"""
+    import pathlib
+    from dnfw.contact import program as CTP
+    from dnfw.sampler import program as SPP
+    from dnfw.waverider import dsp as D
+    assert P.BLOCKS == CTP.BLOCKS == SPP.BLOCKS_DM == D.BLOCKS_DM
+    asm = (pathlib.Path(__file__).resolve().parents[1] / "csrc/waverider/sharc/block_count.asm").read_text()
+    assert f"DM({D.BLOCKS_DM:#x}) = R8;" in asm
