@@ -1,21 +1,21 @@
 {
- "updated": "2026-11-29T13:54:33+00:00",
+ "updated": "2026-11-29T13:56:46+00:00",
  "note": "Gating on the owner's laptop runner (v0.32, source 7f09d08).",
  "gates": [
   {
    "label": "v0.32 \u00b7 full gate (laptop)",
-   "done": 61,
+   "done": 62,
    "total": 75,
-   "frac": 0.813,
-   "status": "running: keystream",
+   "frac": 0.827,
+   "status": "running: coupled_mute",
    "state": "run",
    "last": [
-    "FLEX: a recorder trig's take played by a note, on both processors (coupled): on the ColdFire and the DS",
     "FLEX buffers played by a ONESHOT track, on both processors (coupled): on the ColdFire and the DSP toget",
     "FLEX: a take plays back on the step, the sequencer's own notes, on both processors (coupled): on the Co",
-    "TEMPO + YES on a slice track is stock's (ColdFire): TEMPO + YES is stock's (no slice menu); a plain YES"
+    "TEMPO + YES on a slice track is stock's (ColdFire): TEMPO + YES is stock's (no slice menu); a plain YES",
+    "keys first: a steady stream of key presses starves no poll (ColdFire): 300 key items sent, 300 received"
    ],
-   "log_written": "08:49"
+   "log_written": "08:54"
   }
  ]
 }
