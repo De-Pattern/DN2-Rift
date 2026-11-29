@@ -15,8 +15,8 @@ v0.33 ships v0.33, v0.35 and v0.36's changes and CONTOUR's centred feedback as o
 | R-B7 ASSIGN replaces a non-sample machine on one key | **deferred** (next release) | Part 2; a question on screen, with its gate step. |
 | **R-C1** KEPT's place unasserted | **taken** | `guard.py` asserts KEPT and KEPT_NOW between idle_load's state and PERC's, inside the zeroed state block. |
 | R-C2 does stock hear the second strike | **declined** | KEPT bits are set only by `skipped()`, which runs only for our slots; a stock slot's bit is never kept. Said in `guard.py`'s comment. |
-| **R-C3** CONTOUR's "never silent" untested | **taken** | `test_v033_centred_feedback_never_stalls` (8 surfaces × 2 notes × 2 FDBK); the v0.20 test's words fixed. `CENTRED = False` stays as the kept model (backup rule). |
-| R-C4 CONTOUR +3 dB at its loudest; dearer at rest (+381 steps) | **declined** (noted) | The owner chose the model by ear; the +381 steps are paid back many times by the one step. Said to the owner. |
+| **R-C3** CONTOUR's "never silent" untested | **taken** | The model is now the owner's pick D (centred above B3 only, the mean's coefficient ix/8; v0.30 at or below B3). `test_v033_centred_feedback_never_stalls_above_b3` (8 surfaces × C4, C6 × FDBK 4, 127, the kept model as its negative control) and `test_v033_the_owners_patch_untouched_at_or_below_b3`; the v0.20 test's words fixed. `CENTRED = False` stays as the kept model (backup rule). |
+| R-C4 CONTOUR +3 dB at its loudest; dearer at rest (+381 steps) | **declined** (noted; below B3 now v0.30's exactly) | The owner chose the model by ear; the +381 steps are paid back many times by the one step. Said to the owner. |
 | R-C5 the trig's scale per track | **deferred** | Needs stock's layout read. |
 | R-C6 gate gaps ([+] held then [-], TOO SHORT on screen, rt_trig scale case) | **deferred** | Next release's gate work. |
 | **R-C7** testers' names in the public source | **taken** | Replaced with "a tester" / "a user" in comments, docs and tests (no code changed). |

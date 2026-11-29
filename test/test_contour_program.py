@@ -128,16 +128,46 @@ def test_v020_nothing_changes_at_or_below_b3_or_without_feedback(monkeypatch):
 
 
 @pytest.mark.parametrize("surf", range(8))
-def test_v033_centred_feedback_never_stalls(surf):
-    """RIFT v0.33 (the owner's pick, 2026-11-29; the re-cut's review R-C3): with the feedback centred, no surface,
-    note or FDBK goes silent late in the note (v0.20..v0.32: 119 of 192 such cases did). Live only (the DSP equals
-    it bit for bit, the tests above)"""
+def test_v033_centred_feedback_never_stalls_above_b3(surf):
+    """RIFT v0.33 (the owner's pick D, 2026-11-29; the re-cut's review R-C3): above B3 the feedback is centred and no
+    surface, note or FDBK goes silent late in the note (v0.20..v0.32: EDGE silent from FDBK 4 above B3). Negative
+    control: the kept model (CENTRED False) is silent in at least one of the same cases. Live only (the DSP equals it
+    bit for bit, the tests above)"""
     assert L.CENTRED
-    for note in (48.0, 72.0):
+
+    def tail_rms(note, fd):
+        k = dict(L.DEFAULTS)
+        k.update(SURF=surf * 16, FDBK=fd)
+        v = L.Voice()
+        out = [v.block(k, note, trig=(b == 0)) for b in range(300)]
+        tail = np.concatenate(out[200:])
+        return float(np.sqrt(np.mean(tail * tail)))
+    for note in (60.0, 84.0):
         for fd in (4, 127):
+            assert tail_rms(note, fd) > 1e-3, (surf, note, fd)
+    if surf == 5:                                  # EDGE: the control
+        try:
+            L.CENTRED = False
+            assert tail_rms(72.0, 4) < 1e-3
+        finally:
+            L.CENTRED = True
+
+
+REF = dict(SURF=80, FDBK=4, RATIO=95, FM=89, SIZX=53, SIZY=47, CNTX=64, CNTY=64, ROT=126, DRFT=18, MORPH=78,
+           WARP=119, FOLD=58, GRIT=0)
+
+
+@pytest.mark.parametrize("note", (36.0, 48.0, 59.0))
+def test_v033_the_owners_patch_untouched_at_or_below_b3(note):
+    """RIFT v0.33 (pick D): the owner's reference patch (EDGE, FDBK 4, RATIO 95, FM 89 ...), played C2 to B3, is
+    v0.30's sample for sample, whatever CENTRED says"""
+    def render(centred):
+        L.CENTRED = centred
+        try:
             k = dict(L.DEFAULTS)
-            k.update(SURF=surf * 16, FDBK=fd)
+            k.update(REF)
             v = L.Voice()
-            out = [v.block(k, note, trig=(b == 0)) for b in range(300)]
-            tail = np.concatenate(out[200:])
-            assert float(np.sqrt(np.mean(tail * tail))) > 1e-3, (surf, note, fd)
+            return np.concatenate([v.block(k, note, trig=(b == 0)) for b in range(120)])
+        finally:
+            L.CENTRED = True
+    assert np.array_equal(render(True).view(np.uint32), render(False).view(np.uint32))

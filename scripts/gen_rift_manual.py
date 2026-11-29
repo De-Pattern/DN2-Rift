@@ -812,7 +812,7 @@ def build() -> str:
 
 
 VERSIONS = [
-    ("0.33", "CHORUS", ["<b>CONTOUR's feedback never goes silent</b> (your pick of the three, 2026-11-29): FDBK is taken from the surface's output less its own slow average, one step a sample on every note. Before, the orbit could stall on one point and die away (on EDGE from FDBK 4 on every note above B3, on most surfaces somewhere); now it keeps moving at every FDBK, stays in key at low settings, and costs about a third of the DSP time it did with FDBK up on high notes. A different character at the very top of the knob on low notes (quieter).",
+    ("0.33", "CHORUS", ["<b>CONTOUR's feedback above B3 never goes silent</b>: at C4 and up FDBK is taken from the surface's output less its own slow average, one step a sample: it keeps moving at every FDBK, stays in key, and costs about a third of the DSP time it did with FDBK up. At or below B3 nothing changed: your patches there sound exactly as before. (An EDGE patch at its defaults can still stall with feedback below B3; RATIO off 1 or DRFT up keeps it moving.)",
                         "<b>CHORUS</b>, a second FX machine (MACHINE SEL's FX section): the Monomachine's chorus, ported by kittito, on your input or any track: SRC, GAIN, DEL, DEP, SPD, MIX, FB, LEV, and on page 2 LP (the feedback's lowpass) and TRIG (restart the sweep on each note).",
                         "More room in the DSP: LIGATURE's six modes share one routine, and SILT's players are copied by a loop (the same sound, bit for bit).",
                         "CONTACT and CHORUS start on one voice when you pick them (VOICE SETUP's VOICES 1): one effect a track, so a new note takes the track's voice over cleanly.",

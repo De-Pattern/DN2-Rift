@@ -79,7 +79,7 @@ def k(x) -> Kc:
 
 _SRC = pathlib.Path(__file__).read_text(encoding="utf-8")
 WORDS = tuple(sorted(set(re.findall(r'\bc\("([A-Za-z_0-9]+)"\)', _SRC))
-                     | {"trig", "nn", "vv", "k146", "cnt0", "cnt1", "krp", "kep", "vba", "outp", "s0", "s1", "nsi"}))
+                     | {"trig", "nn", "vv", "k146", "cnt0", "cnt1", "krp", "kep", "vba", "outp", "s0", "s1", "nsi", "hi"}))
 ARRAYS = {"eff": NK}
 
 
@@ -361,7 +361,12 @@ class CG(OP.OG):
             self.set(c("fbs"), c("fb") * c("hn"))
             self.set(c("ids"), k(LV.ID_DRIFT) * c("hn"))
         if LV.CENTRED:
-            # RIFT v0.33 (live.CENTRED): the feedback scaled with the pitch above IXREF, one step a sample always
+            # RIFT v0.33 (live.CENTRED): above IXREF the feedback centred (hi 1, am its mean's coefficient) and scaled
+            # with the pitch; one step a sample always; at or below IXREF v0.30's step exactly
+            p.iconst(0, 0)
+            p.st(C["hi"], 0)
+            self.set(c("am"), c("ix") * k(LV.ZM_K))
+            self.cmp(c("ix"), "GT", k(LV.IXREF), lambda: (p.iconst(0, 1), p.st(C["hi"], 0)))
             self.cmp(c("fb"), "GT", k(0.0), lambda: self.cmp(c("ix"), "GT", k(LV.IXREF),
                                                                lambda: self.set(c("fb"), c("fb") * (c("ix") * k(LV.INV_IXREF)))))
         else:
@@ -369,7 +374,8 @@ class CG(OP.OG):
 
         def step(ix, iy, fb, ids):
             if LV.CENTRED:
-                self.set(c("fz"), V("z") - V("zm"))
+                self.set(c("fz"), V("z"))
+                self.icmp(Mv("a", C["hi"], isint=True), "NE", 0, lambda: self.set(c("fz"), V("z") - V("zm")))
                 fzs = c("fz")
             else:
                 fzs = V("z")
@@ -394,7 +400,8 @@ class CG(OP.OG):
             self.cmp(c("fold"), "GT", k(0.0), lambda: self.set(c("zz"), sin_turns((c("zz") * c("fold1")) * Q)))
             self.set(V("z"), c("zz"))
             if LV.CENTRED:
-                self.set(V("zm"), V("zm") + k(LV.ZM_A) * (c("zz") - V("zm")))
+                self.icmp(Mv("a", C["hi"], isint=True), "NE", 0,
+                          lambda: self.set(V("zm"), V("zm") + c("am") * (c("zz") - V("zm"))))
 
         def tail():
             self.cmp(V("gc"), "GT", k(0.0), lambda: self.set(V("gc"), V("gc") - k(1.0)),
