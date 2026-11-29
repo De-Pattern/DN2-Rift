@@ -16,6 +16,23 @@ repository only; fourth review running): no gate or runner step, no cycle count,
 report. Each item says *read*, *run* (the model) or *measured*. Steps are the DSL's, never the unit's cycles.
 Nothing here is a gate result.
 
+## 0. Fired a second time: the same commit
+
+The task fired again at 06:04 UTC with the build session's line: v0.35, `rc/v0.35`, `1fb18705`, the last
+released tag `v0.30`, v0.31 skipped, v0.32 and v0.33 in their gates, v0.34 folded into v0.35. `rc/v0.35` has
+not moved and is the commit this report is on, so there is no second pass (the charter: one pass a release).
+The line agrees with the base and the diff this pass took. One thing follows from it, *read*: which of this
+report's findings are also in the files now in their gates.
+
+| finding | in v0.32 and v0.33 as well? |
+|---|---|
+| B1, B3, C3 (`once_a_block`, the line's clear, `BLOCKS`) | no: v0.35's |
+| C1 (the LOOSE check, the control), C2's manual word, C4 (the DELETE question) | no: v0.35's |
+| B2 (the FX voice is the one an overload leaves out, never stolen) | yes: CONTACT in v0.32, CHORUS too in v0.33 (neither has turns) |
+| B4, B5, B6, C6 and section 4's list (the recorder and FLEX) | yes, and in every release that has the recorder |
+
+None could harm a unit, so none is a reason to stop a gate.
+
 ## 1. Headline
 
 Nothing found that could harm a unit. One thing touches saved work and is not new: **the recorder says
