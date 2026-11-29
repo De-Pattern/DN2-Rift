@@ -8,8 +8,8 @@ the newest `rc/*` with no review. (`rc/v0.31` has none of its own; it is inside 
 
 **How it was done.** This session had the stock OS 1.11, the Digitakt II 1.17, the Machinedrum and the
 Monomachine images, so the Python side ran: the build (`dnfw mods apply`, preflight 21/21), CHORUS's and
-CONTACT's unit tests (103 passed), and the DSL's run mode and `live.Voice` on four cases
-(`docs/qa/v0.33/chorus_cases.py`). It had **no SHARC emulator, no ColdFire emulator and no access to the bench
+CONTACT's unit tests (103 passed), and the DSL's run mode and `live.Voice` on the cases in `docs/qa/v0.33/`
+(`chorus_cases.py`, `trig_restart.py`, `wid_mono.py`). It had **no SHARC emulator, no ColdFire emulator and no access to the bench
 repository**: no gate step, no runner step, no cycle count, no screen, no feedback report. Each item says
 *read*, *run* (the model) or *measured* (from the build). Nothing here is a gate result.
 
@@ -29,6 +29,8 @@ leave one slot, one note and one power-on to see:
 - **C1. CHORUS is the first never-stolen machine with a real cost, on the easing v0.32's review left open
   (its C2).**
 - Memory: the DSP upload has **1,191 bytes** left, the image **1,301**. The room pass's 3,844 bytes are spent.
+- From Part 2 (the sampler's naming, read only): **B4. RENAME does not rename the sample on the +Drive**, and
+  the renamed slot stops counting as that sample, so it can be loaded a second time.
 
 ## 2. Findings
 
@@ -130,7 +132,7 @@ is another FX track could read x 0 as its own does, until someone wants chains.
 
 **C5. Work never read.** *Read.* `mfx2/chorus.py`, `prepare`: WID's smoothing, floor and both 13-term series
 (sin and cos) run twice a block; in mono (`chans == 1`) `sample` returns before A or B is read. Skipping
-them when `chans == 1` changes no output word. The saving was not counted yet (section 5).
+them when `chans == 1` changes no output word. *Run (`wid_mono.py`, section 5):* 102 instructions a block.
 
 **C6. The record.** `docs/qa/TAKEN-v0.30.md` and `TAKEN-v0.32.md` are not in the tree, so this pass could
 not tell declined from forgotten. *Read:* v0.32's B1 to B4 are in (`e57051e`: the sanitizer to
@@ -165,10 +167,52 @@ No cycle count (no SHARC emulator). *Measured* by building this tree on the stoc
 
 ## 4. What nobody asked
 
-**The subsystem** for this pass, in turn after the guard: **the sampler's pages, lists and naming.** The bench
-could not be read, so it was not chosen by the feedback reports. **It was not finished when this report was
-pushed** (the 45 minutes went to CHORUS); it follows as a second commit on `qa/v0.33`, and is the next
-release's if the gate has started. The questions below are answered for the diff.
+**The subsystem: the sampler's pages, lists and naming**, next in turn after the guard (the bench could not
+be read, so it was not chosen by the feedback reports). **Only its naming was read** (second commit of this
+pass): `rec.c:1240-1480` (the stock NAME screen, our fallback, folders, RENAME), `lib.c:575-905` (folders,
+rename, the recording's store), `link.c:1836-1880` and `:2247-2300` (a slot's names, a slot matched to its
+library sample), `:2520-2605` (a recording into +DRIVE > RECORDED). About 600 of the sampler's 16,000 lines.
+**`smp_page.c` (the pages and lists, 3,675 lines) was not read: the next review finishes this subsystem**
+before FLEX and the recorder. Nothing was played: no emulator. Three findings, all *read*:
+
+**B4. RENAME renames the project's slot and not the sample on the +Drive, and the slot then no longer counts
+as that sample.** `rec.c:2537-2540` (the browser's RENAME) ends in `link.c:1859` `smp_name_set`: the slot's
+short and long names change. The library entry keeps its name: `lib.c:861` `smp_lib_rename` has no caller
+anywhere in the tree. `link.c:2255` `smp_lib_slot_of` matches a library sample to a slot by identity **and**
+by both names (`:2276-2295`), so after a rename the +DRIVE browser shows that sample as not loaded, previews
+it from the +Drive, and LOAD TO PROJECT loads it a second time into another slot. Stock's own (the Digitakt's
+rename) renames the file. Two ways: call `smp_lib_rename` for the slot's library sample when it has one (the
+identity word says which), or match by the identity alone once it is set (v0.39's reason for the identity was
+names that are equal, not names that differ). To be confirmed on the emulator before either.
+
+**C7. CREATE FOLDER fails with no sign.** `rec.c:1436-1440`: `smp_lib_folder_make_in`'s result is not read.
+It is -1 when the 128 folders are used, the +Drive refused the write or the library is not formatted
+(`lib.c:818-826`, `:600`); the screen goes back to the browser exactly as on success. `smp_lib_folder_room` lets
+the browser ask about the depth limit before offering it (whether it does: `smp_page.c`, not read); the other
+cases have nothing.
+A name that exists already returns the old folder, also silently (harmless).
+
+**C8. A recording that did not reach the +Drive says SAVED.** `smp_page.c:3404-3405`: the label is
+"+DRV FULL" only for `smp_rs_last == 2`; 3 (no library, a refused read or write: `link.c:2562`, `:2586`,
+`:2600`) reads "SAVED n" as a stored one does. True of the pool, not of the +Drive, and the player cannot
+tell which. The store runs later than the label is first drawn, so the label can also show the take before's
+result until `rs_poll` gets there (*read, not run*).
+
+**C9. Testers' names and words in the public tree.** `CLAUDE.md` keeps Discord names and messages in the
+bench. Comments in the source still carry a person's name or handle with a quoted report, among them
+`csrc/sampler/link.c:2285`, `scripts/emu_coupled_rstrt.py:1`, `src/dnfw/glass/program.py:39` and
+`src/dnfw/perc/guard.py:56` (not repeated here). `REVIEW-v0.32.md` listed three; they came over from the DN2
+mk2 line and a pass over the whole tree, with the bench's list of names beside it, has not been done.
+(kittito's credit is his own and with his permission: not this.)
+
+The charter's questions, for the naming read and for the diff:
+
+*Naming: does stock have it, is ours weaker?* Since v0.54 the stock NAME screen is used, built by hand from
+five stock addresses (`rec.c:1240-1248`), with our own screen as the fallback when it does not open
+(`sn_open` returns 0: `sn_state` still set, or the main view's top is not our screen). So there are two
+naming screens, and which one a player gets is decided silently. How often the fallback is taken is not
+counted anywhere; the gate reads `sn_opens`, not the misses. If it is never taken, ours can go (room in the
+image: 1,301 bytes left); if it is, that is a finding. A count beside `sn_opens` would say.
 
 *Does stock already have this, and is ours weaker?* Stock has a CHORUS: the master send effect, stereo, free
 of any track or voice. Ours is mono, takes a track and a voice, and needs a note. It is there for the
@@ -184,10 +228,15 @@ blocks: the Monomachine's, for a line of garbage, kept though our line is cleare
 is silence too; the first sound needs SRC on a track and a note on the CHORUS track. MIX starts at 127 (wet
 only), right for a parallel track. TRIG starts ON: every note restarts the sweep (c = x1 = -1, s = 0), a jump
 in the delay under a sound that is already playing. On the Monomachine the note and the sound were one; here
-the note is only a gate. **For the owner's ear: is TRIG ON the right start value on an FX track?** Page 2 is
-two controls and six "--".
+the note is only a gate. *Run (`trig_restart.py`, a steady 220 Hz sine at 0.5, a second note):* the largest
+step between two samples is 0.0066 in the steady sound and **0.0480 at the note with TRIG ON (7.3 x; 12.5 x at
+DEP 127)**, against 0.0046 with TRIG OFF. A tick on every note. **For the owner's ear: is TRIG ON the right
+start value on an FX track?** The same run shows the start-up fade is a mute, not a fade: where it ends the
+wet arrives in one sample, a step of 0.165 (once a track a power-on, 43 ms into its first note). Page 2 is two
+controls and six "--".
 
-*What can never be seen.* B2 (dead until power-off), B3, a CHORUS block left out below the mark's cost (C1).
+*What can never be seen.* B2 (dead until power-off), B3, a CHORUS block left out below the mark's cost (C1),
+C7, C8, and which naming screen opened.
 
 *Never tested because its author wrote the test.* C3; B1's second slot above all.
 
@@ -199,9 +248,15 @@ there; CONTOUR's FDBK is still unexplained by any figure.
 
 ## 5. Optimizations
 
-**Done: none** at the time of this report. Proposed, none changes a sound:
+**Done: none as a commit** (the SHARC code is generated and this session could not assemble or run it).
+Proposed, none changes a sound:
 
-1. C5: WID's block out of the mono chorus. Bit-exact; to be counted in the DSL's steps.
+1. C5: WID's block out of the mono chorus: `docs/qa/v0.33/wid_mono.patch` (`mfx2/chorus.py`, `prepare`).
+   *Run:* the chorus's two blocks go from 4,581.9 to 4,479.9 instructions a 32-sample block (102, 2.2 % of
+   them; the DSL's count, not the unit's cycles); 200 blocks of `live.Voice` with every knob moving give the
+   same sha256 before and after (c9e242c3...); `test_chorus_program` passes with it, kittito's stereo hashes
+   included. It changes his file for the mono path only. The cost on `rcost` and the regenerated `fascia.asm`
+   are the build session's.
 2. `track_init`'s clear in runs (C1), with B3's clear.
 3. Standing from earlier reviews: the trigger kept for the next block (v0.32); SMEAR's fades kept until they
    run (v0.30); the reverb's line addresses (v0.28).
@@ -219,11 +274,17 @@ there; CONTOUR's FDBK is still unexplained by any figure.
 - `mfx2/chorus.py` `prepare`: nothing for WID when `chans == 1` (C5).
 - The announcement: SRC starts at IN; a note is needed; stock's send chorus is still there.
 - `docs/qa/TAKEN-v0.30.md`, `TAKEN-v0.32.md` (C6).
+- `link.c:1859` / `lib.c:861`: RENAME and the library's copy (B4), on the emulator first.
+- `rec.c:1440`: CREATE FOLDER's result shown (C7). `smp_page.c:3405`: a third text for `smp_rs_last == 3` (C8).
+- A count of the NAME screen's fallbacks beside `sn_opens`.
+- Names and quoted reports out of the source's comments (C9).
+- CHORUS's TRIG start value, once the owner has heard it.
 
 ## 7. Not checked
 
 - **The bench's feedback reports**: the repository could not be added or cloned from this session.
-- **Part 2's subsystem** (the sampler's pages, lists and naming): to come.
+- **Most of Part 2's subsystem**: `smp_page.c` (the sampler's pages and lists) was not read; the naming was
+  read, not played.
 - Anything that needs the SHARC or ColdFire emulator: every gate and runner step, CHORUS's cycles, which slot
   stock gives a retrigger, whether a finished voice's slot keeps rendering, the screens (both pages, the logo,
   GAIN's text), the LFO list.
