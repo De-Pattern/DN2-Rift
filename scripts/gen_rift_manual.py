@@ -823,7 +823,7 @@ VERSIONS = [
                         'A CHORUS track that plays again after a pause starts with an empty delay line: no ghost of what it held before.',
                         "Under a real DSP overload the voice last in line waits and, after about 43 ms of waiting in a row, is stopped cleanly; the others play whole (v0.34's turn-taking, which was never released, is off).",
                         'A little more DSP room: the mono chorus skips the stereo width work it never used.',
-                        '<b>A note the DSP has no time for on its first block starts one block later</b> (0.67 ms), the same sound, instead of being lost (once: a note left out again is lost; SMEAR's notes not yet).',
+                        '<b>A note the DSP has no time for on its first block starts one block later</b> (0.67 ms), the same sound, instead of being lost (once: a note left out again is lost).',
                         "<b>FLEX recorder trigs at the pattern's scale</b>: R.LEN counts the pattern's own steps at 2x, 1/2x and the rest, as the manual recorder does.",
                         'R.LEN 1 records up to 468 BPM at 1x (234 at 2x; it was refused above 150 BPM); a take too short to keep says REC REFUSED: TOO SHORT, not NO ROOM.',
                         "<b>The RECORDER's SAVED is the +Drive's answer</b>: SAVING until the take is written, then SAVED, +DRV FULL or NOT SAVED; IN POOL when the take was never sent to the +Drive (the RECORDER closed before its name).",

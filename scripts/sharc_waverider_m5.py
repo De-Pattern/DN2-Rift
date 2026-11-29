@@ -6686,7 +6686,7 @@ def step_guardmark(init, sound, machines) -> dict:
     stolen (strikes count in a row) and is heard when the clock is back."""
     from dnfw.perc import guard as G
     K, P = 3, 666_667
-    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia")) | set(_after_emuclk("smear"))
     pats = fsc_audition()
     out = {}
 
@@ -6758,6 +6758,25 @@ def step_guardmark(init, sound, machines) -> dict:
     okc, keptc, _ = one("control", 1, -1, 2)
     # (the v0.33 re-cut's R-B2: kept once only: left out on its struck block and on the next, the note is not kept again)
     ok4, kept4, _ = one("left out twice", 1, (1, 2), 3)
+    # RIFT v0.34 (the v0.33 re-cut review's R-B3): SMEAR's own leave-out keeps the note too, once
+    def smr_one(late_b, nb):
+        b_now = {"b": 0}
+
+        def fb(b):
+            b_now["b"] = b
+            return smr_frame(sound, machines, {0: dict(BLND=64)}, trig=(0,) if b == 1 else ())
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks_for(b_now, lambda b: b in late_b))
+        st = rr.get("state")
+        kept = m2.word(st.state, G.KEPT) if rr["ok"] and st is not None else None
+        rr.pop("state", None)
+        heard = [bool(rr["ok"] and b < len(rr["smr"]) and rr["smr"][b]
+                      and any(x & 0x7FFFFFFF for x in rr["smr"][b]["tracks"].get(0, {}).get("bits", []))) for b in range(nb)]
+        return rr["ok"], kept, heard
+    oks1, smr_kept1, _ = smr_one((1,), 2)
+    oks2, smr_kept2, smr_heard = smr_one((1,), 4)
+    out["smear kept"] = {"ok": oks1 and oks2, "kept_after_strike": smr_kept1, "kept_after_next": smr_kept2,
+                         "heard": smr_heard}
+    print(f"    guardmark smear kept: {out['smear kept']}", flush=True)
     late_heard = [o is not None and V.peak(o) > 1e-6 for o in late_o]
     same = bool(late_o[2] is not None and ref_o[2] is not None and list(late_o[2]) == list(ref_o[2]))
     out["kept"] = {"ok": ok1 and ok2 and ok3 and okc and ok4, "kept_after_twice": kept4, "kept_after_strike": kept1, "kept_after_next": kept2,
@@ -6780,6 +6799,9 @@ def step_guardmark(init, sound, machines) -> dict:
             and out["kept"]["same_as_on_time"]),
         "KEPT control: the same note on time keeps nothing": out["kept"]["kept_control"] == 0,
         "KEPT once only (R-B2): left out on its struck block and the next, nothing is kept after": out["kept"]["kept_after_twice"] == 0,
+        "SMEAR KEPT (R-B3): its note left out on its struck block is kept, then heard": bool(
+            out["smear kept"]["kept_after_strike"] == 1 and out["smear kept"]["kept_after_next"] == 0
+            and not out["smear kept"]["heard"][1] and any(out["smear kept"]["heard"][2:])),
     }
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
