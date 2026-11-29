@@ -77,3 +77,7 @@ left (computed from the count above). At v0.30 the same: smp.asm and pvmix did n
   on every block a SMEAR voice is on: 605 steps of its program with one track sounding, 1,666 with four, 8,338
   with sixteen, no note played (v0.29: 387, 390, 402; the DSL's steps, not the unit's instructions). Fades that
   could not run kept in FADE until they do would let the scan run on trigger blocks only. See `REVIEW-v0.30.md`.
+- **v0.33 as re-cut** (2026-11-29, the review of `rc/v0.33` at `a1befe8`; the DSL's steps, not the unit's instructions):
+  CONTOUR's block with the centred feedback 12,202 at C3 with FDBK 0 (the model kept: 11,821), 12,211 at F#4 with FDBK 64
+  (21,903) and 12,227 at F#6 with FDBK 64 (41,617): the worst block down 70 %, the ordinary one up 381. CHORUS's held block
+  6,869; the block a kept note (guard.KEPT) comes back on, 19,192: the line's clear again. See `REVIEW-v0.33.md`, R3, R-B1.

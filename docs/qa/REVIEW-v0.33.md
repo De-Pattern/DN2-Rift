@@ -1,4 +1,225 @@
-# Review of v0.33
+# Review of v0.33, as re-cut
+
+**This part is the review of `rc/v0.33` at `a1befe8`** (the re-cut of 2026-11-29: v0.33, v0.35 and v0.36's
+changes and CONTOUR's feedback as one release), against the last released tag `v0.30` (`3e8ba58`): thirty-nine
+commits. The first twenty-nine had `REVIEW-v0.32.md` to `-v0.35.md`; this pass read the ten since `rc/v0.35`
+(`1fb1870`): the +Drive menu's key combination (`2dbc3ed`), a struck note kept a block (`e0d76e7`), CHORUS's
+line cleared on a note only (`d035393`), LIGATURE's rows by loops (`a69c0d5`), the recorder's three fixes
+(`8f00df3`), the emulator's paths (`27b38fb`), CHORUS's restart owed (`626da9a`), the manual (`66471cd`),
+CONTOUR's centred feedback (`fc5af6d`) and the re-cut (`a1befe8`). The first review of `rc/v0.33` (at
+`8c9a77f`) is kept below, unchanged. This pass's items are **R-B1 ... R-C7**, so they do not collide with it.
+
+Reviewed 2026-11-29 by a fresh session, started at 12:56 UTC with no message. By the task's rule the newest
+`rc/*` with no review is `rc/v0.31`, which is inside `REVIEW-v0.32.md` and inside this branch; `rc/v0.33` had
+moved thirty minutes before and nothing had read its last ten commits, so this pass took those.
+
+**How it was done.** The Python side ran, with the Machinedrum and Monomachine images: CHORUS's and CONTOUR's
+unit tests (60 passed), and the DSP's programs in the DSL's run mode for the cases in `docs/qa/v0.33/recut_*.py`.
+**No SHARC emulator, no ColdFire emulator, no build of the file, no access to the bench repository** (this
+session has no tool to add a repository; fifth review running): no gate or runner step, no cycle count, no
+screen, no feedback report. The guard emits only (`perc/guard.py`: "Emit only"), so everything about KEPT that
+is not CHORUS's is *read*. Each item says *read*, *run* (the model) or *measured*. Steps are the DSL's, never
+the unit's cycles. Nothing here is a gate result.
+
+## R1. Headline
+
+**Nothing found that could harm a unit or lose saved data.** No bootstrap, updater, flash or +Drive write path
+changed except the recorder's status word (`link.c`, R-B4), which changes what is said, not what is written.
+
+What a player would meet, most important first:
+
+1. **A struck note kept a block wipes a sounding CHORUS** (R-B1, *run*): v0.36's KEPT and v0.35's "clear on a
+   note after a gap" meet. 34 dB down for nine blocks, and 12,323 more steps on the block after an overload.
+2. **A kept note has no end** (R-B2, *read*): it is struck again on every block until one has time for it, not
+   "one block late".
+3. **SMEAR does not keep its note** (R-B3, *read*): the machine with the highest trigger floor still loses it.
+4. **The recorder says SAVING for good** on every path that never queues a store (R-B4, *read*).
+5. **[+] and [-] together**: no hold time, it leaves the octave moved, and it opens the browser on tracks that
+   cannot take a sample (R-B5, *read*).
+
+## R2. Findings
+
+### B: a player would meet it
+
+**R-B1. KEPT and CHORUS: the line wiped while it sounds.** `perc/guard.py:683-690` (KEPT) with
+`chorus/program.py:189-192` (the line cleared when this block has a note and the track did not render last
+block). A CHORUS track sounds; a new note lands on a block the guard leaves the voice out of. v0.35: the note
+was lost and the voice came back with its line whole (that review's B1, taken). Now the note is struck again
+on the next block: a note's block after a one-block gap, the one case that still clears. *Run*
+(`docs/qa/v0.33/recut_kept_chorus.py`, all wet, FB 100, TRIG OFF; the kept note as the trigger bit on the next
+block, which is what `keep_triggers` writes):
+
+| blocks after | kept (v0.36), against the note on time | note lost (v0.35), against on time |
+|---|---|---|
+| 301..309 | **-34.3 dB** | +0.5 dB |
+| 310..329 | -1.3 dB | +0.3 dB |
+
+and block 301 costs **19,192 steps against 6,869**: the 4,100-word clear on the block straight after an
+overload, which is what v0.35's B1 took out. TRIG ON: -36.8 dB. The same question for CONTACT's once-a-block
+was not run. A rule that would hold: clear only when the gap is longer than the guard can make it on a held
+voice (more than `STEAL_AT` blocks, or simply more than one), or let a kept note carry a bit that says "not
+a pause". The build session's choice; the case is ready as a unit test (the three runs in the script).
+
+**R-B2. A kept note is struck again every block, without limit.** `guard.py:683-690`: `skipped()` sets the
+slot's KEPT bit whenever the frame's trigger bit is set, and on the next block `keep_triggers` has set that
+bit again, so a second leave-out keeps it again. Nothing counts it: the strikes are cleared only by a block
+the voice ran (`around`'s `after`) or by `new_note` inside the voice (`fascia/program.py:3591`), and a steal
+(`rests`) is undone by the very next trigger, which KEPT supplies. A trigger block asks the machine's trigger
+floor (`_around_shared`: `R11 = PASS R13`), every time. So under an overload that lasts, the note waits as
+long as the overload does and then starts, 5, 50 or 500 ms late, on stock's envelopes that began on time,
+possibly after the key is up. The manual says "starts one block later (0.67 ms)". The gate's KEPT case
+(`sharc_waverider_m5.py:6740-6763`) leaves the note out for exactly one block, so it cannot see this. *Read
+only: the guard has no run mode.* **Is "late without limit" better than "lost"? Nobody measured or chose
+it.** A bound is one test: keep only while the slot's strikes are under a few blocks (2 ms is a flam nobody
+hears; 43 ms is a wrong note), and add the runner case "left out four blocks in a row from the strike".
+
+**R-B3. SMEAR's struck note is still lost.** `smear/stage.py:238-258` is SMEAR's own leave-out path (not
+`guard.skipped()`), and it has no KEPT. SMEAR's trigger floor is the largest there is (`SMR_FLOOR` 74,000,
+`stage.py:322`), so it is the machine most likely to be left out on the block it is struck. The manual's line
+("A note the DSP has no time for on its first block starts one block later") has no exception. v0.35 gave
+this path `LASTSKIP` for the same reason (the v0.34 review's C3); KEPT needs the same three lines. *Read.*
+
+**R-B4. SAVING that never ends.** `smp_page.c:3409-3413`: the line is SAVING whenever `smp_rs_for` is not
+this take's slot. That is right between the name and the store. It is also what shows, for good, whenever the
+store is never queued (`smp_rec_store_named` is called only from `name_done` and `name_cancel`,
+`rec.c:1454,1475`): a take that ended with the RECORDER closed (`rec.c:796-797`: `rec_saved_slot` set, no
+TRIM, no name), the RECORDER closed during TRIM or NAME (`rec.c:628`: "a recording mid-TRIM keeps what it
+is"), and the 20 s watchdog (`rec.c:819`). Reopen the RECORDER: "SAVING 12", and nothing is saving. v0.35
+said SAVED there, which was false; SAVING is false too and asks the player to wait. The gate's
+`again_saving` state (`emu_rectext.py`) asserts exactly this text for a store that is another slot's. What is
+true on those paths is that the take is in the project's pool and not on the +Drive: either queue the store
+on them (under the name it has) or say so. *Read.*
+
+**R-B5. [+] and [-] together** (`rec.c:2138-2154`). Three things, *read*:
+- **No hold time.** The second key's first press opens the menu at once. A player who goes down an octave and
+  straight up again with two fingers, the keys overlapping for an instant, gets the +Drive menu over the
+  performance, with SETTINGS selected and ERASE MOD DATA one row above. A few hundred milliseconds of both
+  held, or acting on the pair's release, costs nothing (the gate's control, `[+]` alone, would not catch a
+  roll either way).
+- **It moves the keyboard.** The first key has already done stock's step (the comment says so); the second is
+  eaten. Every use leaves the octave (or, with a trig held, the trig's notes) one step off. The manual's line
+  does not say it. Is the first key's step undone anywhere? Not that this pass found.
+- **Its guards are three of ours** (`!rec_overlay && !smp_lst_open && !smp_fb_open`), checked before
+  `smp_question_up()` (`rec.c:2211`). It opens with a stock question up, on the stock NAME screen, on BUS and
+  on the tuning screen; the gate's step tries it from one place. And it opens the browser on any track: there
+  LOAD TO TRK is offered, and on a track with no sample machine `smp_set_samp` returns -1 (`rec.c:1089`) and
+  YES does nothing and says nothing.
+
+**R-B6. TOO SHORT said for NO ROOM.** `rectrig.c:421-428`: the take is first cut to the room there is
+(`frames = (cap / 2) & ~31`), then tested against the new 32 ms floor. A buffer with under 32 ms of room now
+refuses with TOO SHORT; the cause is the room, and v0.35 said NO ROOM there. Test the floor before the cut.
+Also: the floor is 468 BPM at 1x only. At 2x (3 ticks a step, `frames_a_scaled_step`) R.LEN 1 is refused
+above 234 BPM, inside the instrument's tempo range; the manual says "up to 468 BPM". *Read.*
+
+### C: untidy, fragile, or unasked
+
+**R-C1. KEPT's place is unasserted.** `guard.py:80`: `KEPT = 0x2DE140`, a bare number between `MARK0`
+(`0x2DE13C`) and PERC's state (`dsp.PERC_STATE_DM`, `0x2DE180`). It is outside `dsp.IDLE_STATE_BYTES` (0x40),
+so `dsp.py:739`'s "idle_load state (zeros)" does not cover it; it is zeroed only as part of `STATE_BYTES`
+(`dsp.py:404`). An assert on both (as the v0.34 review's C4 got for `END`), and one that the word is in a
+zeroed load. *Read.*
+
+**R-C2. Does stock hear the second strike?** `keep_triggers` ORs the bit into stock's own frame word
+(`0x25C4AC`). If stock's voice code reads that word after our entry, its envelopes and LFOs restart a block
+after they started. *Not read: needs the SHARC side.* One line in `guard.py` saying which it is.
+
+**R-C3. CONTOUR's claim has no test.** `fc5af6d` says "119 of 192 surface/note/FDBK cases silent; this:
+none" and changes no test. *Run* (`recut_contour_feedback.py`, this pass's own 192: 8 SURF x 6 notes x 4
+FDBK, live only): **0 silent with the centred feedback, 53 with the model kept.** So the claim holds on this
+grid, and is one parametrized test away from being held. Two tests now assert less than their words:
+`test_v020_nothing_changes_at_or_below_b3_or_without_feedback` ("every sample is v0.19's") passes because
+both of its sides are centred, and `test_v020_high_notes_with_feedback` still says "2 or 4 steps a sample".
+The model kept behind `CENTRED = False` is run by nothing.
+
+**R-C4. CONTOUR is louder at its loudest, and dearer at rest.** *Run:* the largest sample over the 192
+cases is **1.167 against 0.824** (+3.0 dB); the tail's mean (DC) is unchanged (0.048 against 0.049). And every
+CONTOUR block now pays for the mean, feedback or not: see R3. For the owner's ear: old projects' CONTOUR
+patches with FDBK up sound different at every pitch, not only above B3 (the model kept went silent at C2 and
+C3 too, in at least 12 of this grid's cases).
+
+**R-C5. The recorder trig's scale is the pattern's.** `rectrig.c:181-192` reads the playing pattern's scale
+(`pat[122202]`), as `rec.c:208` does. With the scale set per track, which scale does the trig's own track
+play at? *Not read* (stock's layout); asked because R.LEN is counted in that track's steps.
+
+**R-C6. The gate.** New steps came with their features (`emu_settings.py` 27 checks, guardmark's KEPT and
+its control, `again_saving` and `again_not_saved`, the chorus tests), and nothing was loosened that this pass
+found. Missing: `[+]` held then `[-]` (the code has both orders, the step one); TOO SHORT on a screen
+(`WHY[5]` is drawn by no step this pass found); a scale case for `rt_trig` (TAKEN-v0.35 said B4 "needs
+`emu_rectrig`'s scale case": not in the diff). `emulib/machine.py`'s fallback takes the stock file from a
+second place: the gate's stock is hashed by preflight, so a wrong file fails; said here only because it is
+the one change to where the gate's inputs come from.
+
+**R-C7. A tester's handle in the public source.** `rec.c:203` and some 48 other lines carry one tester's name with
+his words. Older than the rule of 2026-11-26 and not in this diff; `CLAUDE.md` says names stay in the bench.
+"A tester" is how the newer comments say it.
+
+## R3. Time and memory
+
+Not measured on the unit's model (no runner). The DSL's steps, *run* (`recut_contour_steps.py`,
+`recut_kept_chorus.py`):
+
+| a block | v0.32's model (`CENTRED` off) | this release |
+|---|---|---|
+| CONTOUR, C3 (48), FDBK 0 | 11,821 | 12,202 (**+381**) |
+| CONTOUR, F#4 (66), FDBK 64 | 21,903 | 12,211 |
+| CONTOUR, F#6 (90), FDBK 64 | 41,617 | 12,227 |
+| CHORUS, a held block | 6,869 | 6,869 |
+| CHORUS, the block a kept note comes back | (note lost) 6,869 | **19,192** (R-B1) |
+
+CONTOUR's worst block falls by 70 %, which is the release's real saving and lets `guard_expect` go. Its
+ordinary block (no feedback, or at or below B3) rises 3 %: `fz` and `zm` are computed on every sample whatever
+FDBK is. The commits' own byte counts (2,826 B back from LIGATURE's rows) were not measured again here.
+
+## R4. What nobody asked
+
+**The subsystem: the rest of FLEX and the recorder** (in turn, as the v0.35 review left it; the bench could
+not be read, so not chosen by the users' reports, and "each complaint with a cause" is **not met, a fifth
+time**). *Read in this commit:* the take's end and its phases (`rec.c:520-560`, `:780-835`, `:1425-1480`,
+`:1884-1902`), the store's answers (`link.c:2517-2630`), the status box (`smp_page.c:3395-3415`), the trig's
+length and refusals (`rectrig.c:174-195`, `:405-432`). R-B4 and R-B6 are from it. **Still to come, in a second
+commit if this session has the time:** the trim and naming screens, the DSP's recorder, then the link and
+the loader.
+
+*The questions, for the diff.* **Does stock have this?** Stock has no guard, so it has no KEPT to compare. Its transpose keys each act alone on
+the press, which is why a pair of them cannot be a clean combination (R-B5's octave step); FUNC with one key
+would be. **Measured or assumed?** "One block late" (R-B2) is assumed: the
+case that is tested is the only one where it is true. The 32 ms floor is a choice with no measurement in its
+comment (why not 10 ms?); the 0.002 a sample of CONTOUR's mean was picked by ear, which is the right
+instrument for it. **What can never be seen:** a note that came late (the CPU mark lights for the leave-out,
+nothing says the note was kept, which is fine, but nothing says it was dropped either, once a bound exists);
+LOAD TO TRK doing nothing (R-B5); SAVING for a store that does not exist (R-B4). **Never tested because its
+author wrote the test:** KEPT for one block only; `again_saving` asserting the wrong store's SAVING; the two
+CONTOUR tests of R-C3. **A simpler way:** for R-B1 and R-B2 together, one rule: a note is kept for at most N
+blocks, and CHORUS clears only after more than N blocks without a render.
+
+## R5. Optimizations
+
+None done (the report came first). **Proposed**, small: CONTOUR's `fz`/`zm` skipped while FDBK is 0 and has
+been since the note began (about 381 steps a block back, R3); it changes the model when FDBK is turned up
+mid-note unless `zm` goes on running, so it needs its own likeness run. One to two hours.
+
+## R6. For the build session
+
+- R-B1: `recut_kept_chorus.py`'s three runs as a unit test; the clear's rule.
+- R-B2: a bound on KEPT; the runner case with four blocks left out from the strike.
+- R-B3: KEPT in `smear/stage.py`'s leave-out path.
+- R-B4: SAVING only for a store that is queued (`smp_rs_for == slot && smp_rs_last == 0`).
+- R-B5: a hold time or act on release; the octave; `smp_question_up()` and `sn_up()` among the guards.
+- R-B6: the floor before the cut to the room; the manual's "468 BPM" at 1x.
+- R-C1: asserts for `KEPT`. R-C3: the 192-case test; the two stale docstrings.
+- The manual's line for KEPT ("starts one block later") once R-B2 is decided.
+
+## R7. Not checked
+
+The SHARC code against its models (the runner), every ColdFire path on a screen, the build and its preflight,
+cycle counts, LIGATURE's loops (`a69c0d5`: generated code, held by the runner's bit-exact step, not read),
+CONTACT under KEPT, the bench's feedback reports, and everything in R4's "still to come".
+
+---
+
+*The first review of `rc/v0.33`, at `8c9a77f`, follows unchanged.*
+
+## Review of v0.33
 
 The frozen source `rc/v0.33` at `8c9a77f`, against the last released tag `v0.30` (`3e8ba58`): twenty commits.
 The first eight (v0.31, v0.32 as frozen at `decd41a`) had `REVIEW-v0.32.md`; this pass read the twelve since:
