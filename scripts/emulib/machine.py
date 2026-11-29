@@ -13,9 +13,21 @@ from __future__ import annotations
 import struct
 import sys
 
+import os
+import pathlib
+
+_HERE = pathlib.Path(__file__).resolve().parent          # scripts/emulib
+_TREE = _HERE.parent.parent                              # this repository
 DIGIKIT = "/mnt/d/01_Code/Z_Personal/digikit-up"
 ROOT = "/mnt/d/01_Code/Z_Personal/dn2_firmware"
 SYX = f"{ROOT}/00_Resources/00_Firmware/Digitone_II_OS1.11_dist/Digitone_II_OS1.11.syx"
+# (the laptop gate of v0.32 and v0.33: the two paths above exist only on the first machine; a run elsewhere
+# could not import digikit's emu or find the stock .syx. Each falls back to DIGIKIT / DT2_SYX in the
+# environment, then to the layout every bench uses: digikit and the stock .syx beside this repository)
+if not os.path.isdir(DIGIKIT):
+    DIGIKIT = os.environ.get("DIGIKIT") or str(_TREE.parent / "digikit")
+if not os.path.exists(SYX):
+    SYX = os.environ.get("DT2_SYX") or str(_TREE.parent / "Digitone_II_OS1.11.syx")
 SNAP = "/root/dn2-snapshots/Digitone_II_OS1.11/ui1200M.snap"
 
 STACK, SCRATCH = 0x46A00000, 0x46A10000
