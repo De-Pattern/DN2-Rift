@@ -40,6 +40,10 @@ STATE_STRIDE = 0x4400                   # a track's room: 16 state words (0x40 B
 LINE_OFF = 0x40
 RB_WORD = 14                            # RIFT v0.35: the room's word 14 (free: kittito's state ends at 13): the
 assert RB_WORD >= len(CH.S) and RB_WORD < CH.STATE_WORDS   # block the track last rendered
+# RIFT v0.36 (the v0.35 review's B3: TRIG ON's restart was lost when the track's old slot rendered the new note's
+# block): the room's word 15, a restart owed: the silent slot with a note sets it, the next render restarts and clears it
+OWED_WORD = 15
+assert OWED_WORD >= len(CH.S) and OWED_WORD < CH.STATE_WORDS and OWED_WORD != RB_WORD
 BLOCKS = 0x2DE118                       # block_count.asm: the blocks counted (dsp.COUNT_DM's counter)
 assert LINE_OFF >= 4 * CH.STATE_WORDS and LINE_OFF + 4 * (CH.N + 4) <= STATE_STRIDE
 assert CH.S["count"] < CH.STATE_WORDS and CH.S["kind"] == 0
@@ -196,7 +200,12 @@ class HG(CNP.CG):
             p.seti(4, 10)
             p.ld(8, BLOCKS)
             p.sti(0, 4, 8)
-        p.if_(0, "EQ", 8, self.zeros, render, kind="i")
+        def silent():
+            # (v0.36, B3: a note on this slot, the track already rendered: the restart is owed to the next render)
+            p.ld(1, C["trig"])
+            p.ifz(1, "NE", lambda: (p.iconst(1, 1), p.sti(OWED_WORD - RB_WORD, 4, 1)))
+            self.zeros()
+        p.if_(0, "EQ", 8, silent, render, kind="i")
 
     def line_clear(self) -> None:
         """the track's line zero (I4 on its room's RB word: the room is I4 - 4 RB_WORD)"""
@@ -325,6 +334,10 @@ class HG(CNP.CG):
         self.ld(0, e("TRIG"))
         p.trunc(0, 0)
         p.ld(1, C["trig"])
+        p.ldi(3, OWED_WORD, 2)                 # (v0.36, B3: or a restart owed from a silent slot's note)
+        p.iop(1, 1, "OR", 3)
+        p.iconst(3, 0)
+        p.sti(OWED_WORD, 2, 3)
         p.ifz(0, "NE", lambda: p.ifz(1, "NE", restart))
         # two of the Monomachine's blocks on the slot's 32 samples, in place
         for half in (0, 1):
