@@ -139,8 +139,23 @@ def run_ui(a, lay, SMx):
           f"open {i32('smp_fb_open')}, opens {i32('smp_combo_opens')}")
     # one wire channel carries both keys as one mask: [+] goes down with [-] still held (panelin's `held`)
     PI, mm = panel.panelin, panel.m
+    # (v0.34, the v0.33 re-cut review's R-B5) a quick roll, [+] about 40 ms after [-]: the menu stays shut
+    mm.pc = PI.press(mm.m, panel.profile, 6, 7)
+    panel.settle(200_000)
+    mm.pc = PI.press(mm.m, panel.profile, 6, 5, held=1 << 7)
+    panel.settle(1_000_000)
+    mm.pc = PI.release(mm.m, panel.profile, 6, 5, held=1 << 7)
+    panel.settle(1_000_000)
+    mm.pc = PI.release(mm.m, panel.profile, 6, 7)
+    panel.settle(6_000_000)
+    check("a quick roll, [-] then [+] within 120 ms: the browser stays shut", i32("smp_fb_open") == 0
+          and i32("smp_combo_opens") == 0, f"open {i32('smp_fb_open')}, opens {i32('smp_combo_opens')}")
     mm.pc = PI.press(mm.m, panel.profile, 6, 7)
     panel.settle(4_000_000)
+    # (v0.34: the combo wants [-] held 120 ms; this emulator runs no audio periods, so the frame counter is moved
+    # on by hand, 300 frames: 200 ms)
+    FR = 0x4058E8D4
+    machine.write(FR, struct.pack(">I", (machine.long(FR) + 300) & 0xFFFFFFFF))
     held = (i32("smp_held_hi"), i32("smp_lst_open"), u8("rec_overlay"), i32("smp_fb_open"))
     mm.pc = PI.press(mm.m, panel.profile, 6, 5, held=1 << 7)
     panel.settle(2_000_000)

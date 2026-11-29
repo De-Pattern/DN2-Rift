@@ -56,6 +56,8 @@ typedef unsigned char u8;
 #define K_TRIG1 25                              /* the sixteen [TRIG] keys: 25..40 (digikit's panel map) */
 enum { K_PLUS = 52, K_MINUS = 54 };          /* RIFT v0.36: the transpose keys [+] and [-] (upstream degreetranspose's codes) */
 u32 smp_combo_opens __attribute__((section(".data"))) = 0;   /* RIFT v0.36: [+] + [-] opened +DRIVE's menu (the gate reads it) */
+u32 smp_pm_at[2] __attribute__((section(".data"))) = {0, 0};   /* RIFT v0.34: when [-] (0) and [+] (1) went down */
+enum { PM_HOLD = 180 };                         /* 120 ms at 1,500 frames a second */
 enum { K_TRIG = 1, K_MOD = 6, K_PRESET = 7, K_SETTINGS = 8, K_YES = 10, K_UP = 11, K_NO = 12,
        K_LEFT = 13, K_DOWN = 14, K_RIGHT = 15, K_TRK = 16, K_PTN = 23, K_SONG = 24,
        K_FUNC = 17, K_PLAY = 20, K_ENC_A = 41, K_ENC_H = 48 };
@@ -2117,6 +2119,8 @@ u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock
             smp_trig_at[code - 25] = *(volatile u32 *)0x4058E8D4u;
         if (down && code == 9)                  /* v0.30: and TEMPO (TEMPO + YES is stock's) */
             smp_tempo_at = *(volatile u32 *)0x4058E8D4u;
+        if (down && !(flags & F_REPEAT) && (code == K_PLUS || code == K_MINUS))   /* RIFT v0.34: the combo's hold */
+            smp_pm_at[code == K_PLUS] = FRAMES;
     }
     /* v0.64 KEYBOARD HOLD: PTN held, a fresh KEYBOARD without FUNC turns it on or off (stock:
      * KEYBOARD's own toggle, taken before any view; dropped here), KB HOLD ON / OFF on the PTN
@@ -2149,6 +2153,9 @@ u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock
      * eaten (the first has already done stock's octave step); nothing else of ours is up */
     if (it[0] == IT_KEY && down && !(flags & F_REPEAT) && (code == K_PLUS || code == K_MINUS)
         && (smp_held_hi >> ((code == K_PLUS ? K_MINUS : K_PLUS) & 31) & 1u)
+        /* (the v0.33 re-cut review's R-B5: the first key held 120 ms or more, so a quick roll between them,
+         * an octave down and straight up, never opens the menu over a performance) */
+        && FRAMES - smp_pm_at[code != K_PLUS] >= PM_HOLD
         && !rec_overlay && !smp_lst_open && !smp_fb_open
         && !smp_question_up() && !sn_up()) {          /* (the v0.33 re-cut's R-B5: never over a stock question or NAME) */
         smp_fb_open = 1;
