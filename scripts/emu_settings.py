@@ -131,6 +131,35 @@ def run_ui(a, lay, SMx):
     writes = [x for x in disk.log[mark:] if x[0] != "R"]
     check("NO: nothing erased; RIGHT, LEFT: the menu shut", i32("smp_fb_menu") == 0 and not writes
           and i32("smp_er_state") == 0 and i32("smp_er_lock") == 0, f"menu {i32('smp_fb_menu')}, writes {writes}")
+    # [+]/[-] together open the +Drive menu on SETTINGS (owner, 2026-11-29).
+    PLUS, MINUS = (6, 5), (6, 7)        # codes 52 and 54 (digikit's devices/digitone-ii.toml: channel 6's exceptions)
+    panel.tap(NO, after=6_000_000)      # the browser shut (its store level's NO), the list with it
+    panel.tap(PLUS, after=6_000_000)
+    check("[+] alone: the browser stays shut", i32("smp_fb_open") == 0 and i32("smp_combo_opens") == 0,
+          f"open {i32('smp_fb_open')}, opens {i32('smp_combo_opens')}")
+    # one wire channel carries both keys as one mask: [+] goes down with [-] still held (panelin's `held`)
+    PI, mm = panel.panelin, panel.m
+    mm.pc = PI.press(mm.m, panel.profile, 6, 7)
+    panel.settle(4_000_000)
+    held = (i32("smp_held_hi"), i32("smp_lst_open"), u8("rec_overlay"), i32("smp_fb_open"))
+    mm.pc = PI.press(mm.m, panel.profile, 6, 5, held=1 << 7)
+    panel.settle(2_000_000)
+    mm.pc = PI.release(mm.m, panel.profile, 6, 5, held=1 << 7)
+    panel.settle(4_000_000)
+    mm.pc = PI.release(mm.m, panel.profile, 6, 7)
+    panel.settle(6_000_000)
+    check("[-] held, [+]: the +Drive menu, SETTINGS selected", i32("smp_fb_open") == 1 and i32("smp_fb_menu") == 3
+          and i32("smp_fb_mcur") == 1 and i32("smp_combo_opens") == 1,
+          f"open {i32('smp_fb_open')}, menu {i32('smp_fb_menu')}, row {i32('smp_fb_mcur')}, opens {i32('smp_combo_opens')}, "
+          f"held_hi/list/overlay/open with [-] down {held}")
+    panel.tap(YES, after=6_000_000)
+    check("YES: RIFT SETTINGS, the GUARD as it was", i32("smp_fb_menu") == 7 and u8("jmp_guard") == 1,
+          f"menu {i32('smp_fb_menu')}, guard {u8('jmp_guard')}")
+    panel.tap(NO, after=6_000_000)
+    check("NO: back to the menu", i32("smp_fb_menu") == 3, f"menu {i32('smp_fb_menu')}, guard {u8('jmp_guard')}")
+    panel.tap(LEFT, after=4_000_000)
+    check("LEFT: the menu shut, the GUARD untouched", i32("smp_fb_menu") == 0 and u8("jmp_guard") == 1,
+          f"menu {i32('smp_fb_menu')}, guard {u8('jmp_guard')}")
     check("the GUARD LOOSE (chosen) and DIRECT JUMP on, on the +Drive", flags_of(disk) == 11, f"flags {flags_of(disk)}")
     check("no fault, no harness error", len(E.faults(machine)) == f0 and not st.get("errors"),
           f"faults {len(E.faults(machine)) - f0}, errors {st.get('errors')}")

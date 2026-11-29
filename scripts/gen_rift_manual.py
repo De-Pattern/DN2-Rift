@@ -812,7 +812,8 @@ def build() -> str:
 
 
 VERSIONS = [
-    ("0.35", "CLEAN", ["<b>The browser's DELETE says what it will delete</b>: when ticked samples decide it (ticks are kept while you move between folders), the question reads \"DELETE 2 / SELECTED?\", with the count even for one, not a bare \"DELETE?\".",
+    ("0.35", "CLEAN", ["<b>[+] and [-] together</b> (hold one transpose key, press the other) open the +Drive menu with SETTINGS selected: YES is RIFT SETTINGS.",
+                       "<b>The browser's DELETE says what it will delete</b>: when ticked samples decide it (ticks are kept while you move between folders), the question reads \"DELETE 2 / SELECTED?\", with the count even for one, not a bare \"DELETE?\".",
                        "One effect a block on an FX track: if two of a CHORUS or CONTACT track's voices meet on a new note, only one plays that block (no doubled chorus or source, no click).",
                        "A CHORUS track that plays again after a pause starts with an empty delay line: no ghost of what it held before.",
                        "Under a real DSP overload the voice last in line waits and, after about 43 ms of waiting in a row, is stopped cleanly; the others play whole (v0.34's turn-taking, which was never released, is off).",

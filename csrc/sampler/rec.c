@@ -54,6 +54,8 @@ typedef unsigned char u8;
 #define F_REPEAT 0x08                           /* v0.35: a held key's repeat (stock's "fresh press" is bit 0 and not this) */
 #define F_RELEASE 0x10
 #define K_TRIG1 25                              /* the sixteen [TRIG] keys: 25..40 (digikit's panel map) */
+enum { K_PLUS = 52, K_MINUS = 54 };          /* RIFT v0.35: the transpose keys [+] and [-] (upstream degreetranspose's codes) */
+u32 smp_combo_opens __attribute__((section(".data"))) = 0;   /* RIFT v0.35: [+] + [-] opened +DRIVE's menu (the gate reads it) */
 enum { K_TRIG = 1, K_MOD = 6, K_PRESET = 7, K_SETTINGS = 8, K_YES = 10, K_UP = 11, K_NO = 12,
        K_LEFT = 13, K_DOWN = 14, K_RIGHT = 15, K_TRK = 16, K_PTN = 23, K_SONG = 24,
        K_FUNC = 17, K_PLAY = 20, K_ENC_A = 41, K_ENC_H = 48 };
@@ -2128,6 +2130,26 @@ u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock
             kh_close = 2;
             return (u32)it;
         }
+    }
+    /* RIFT v0.35 (owner, 2026-11-29: "a button combo that opens up that +drive menu ... both transpose
+     * buttons simultaneously"): [-] held and [+] pressed, or [+] held and [-] pressed, opens the browser at
+     * its top with +DRIVE's menu up, SETTINGS selected (RIFT SETTINGS one YES away). The second key is
+     * eaten (the first has already done stock's octave step); nothing else of ours is up */
+    if (it[0] == IT_KEY && down && !(flags & F_REPEAT) && (code == K_PLUS || code == K_MINUS)
+        && (smp_held_hi >> ((code == K_PLUS ? K_MINUS : K_PLUS) & 31) & 1u)
+        && !rec_overlay && !smp_lst_open && !smp_fb_open) {
+        smp_fb_open = 1;
+        fb_knob_reset();
+        smp_fb_unmark_all();
+        smp_fb_folder = -1;
+        smp_fb_store = -1;
+        smp_fb_cur = 0;                         /* +DRIVE (the top's first row) */
+        smp_fb_menu = 3;                        /* its menu: ERASE MOD DATA, SETTINGS */
+        smp_fb_mcur = 1;
+        smp_overlay_dirty = 1;
+        smp_combo_opens++;
+        it[0] = IT_DROP;
+        return (u32)it;
     }
     if (it[0] == IT_KEY && code == K_SRC) {     /* v0.35: SYN held: the pages' values (O14) */
         if (down && (flags & F_REPEAT))
