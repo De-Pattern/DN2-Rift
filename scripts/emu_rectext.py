@@ -152,8 +152,11 @@ def main() -> int:
         ("armed_play", dict(rec_state=1, rec_link=0, rec_rstrt=1)),
         ("ready", dict(rec_state=0, rec_link=0, rec_room=big, as_done=-1, rec_saved_slot=-1)),
         ("on_trk", dict(rec_state=0, rec_link=0, rec_room=big, as_done=15, rec_saved_slot=122)),
-        ("again_full", dict(rec_state=3, rec_link=0, rec_room=big, as_done=-1, rec_saved_slot=122, smp_rs_last=2)),
-        ("again_saved", dict(rec_state=3, rec_link=0, rec_room=big, as_done=-1, rec_saved_slot=122, smp_rs_last=1)),
+        ("again_full", dict(rec_state=3, rec_link=0, rec_room=big, as_done=-1, rec_saved_slot=122, smp_rs_last=2, smp_rs_for=122)),
+        ("again_saved", dict(rec_state=3, rec_link=0, rec_room=big, as_done=-1, rec_saved_slot=122, smp_rs_last=1, smp_rs_for=122)),
+        # RIFT v0.36 (the v0.35 review's B6): the take's own store's answer, SAVING until it has one
+        ("again_saving", dict(rec_state=3, rec_link=0, rec_room=big, as_done=-1, rec_saved_slot=122, smp_rs_last=1, smp_rs_for=121)),
+        ("again_not_saved", dict(rec_state=3, rec_link=0, rec_room=big, as_done=-1, rec_saved_slot=122, smp_rs_last=3, smp_rs_for=122)),
     ]
     border0, bad = None, {}
     for name, v in states:

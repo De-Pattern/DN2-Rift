@@ -3128,7 +3128,7 @@ static void bn_view_draw(void *c, int heard)
     extern u32 rt_count(const unsigned char *table, u32 t, u32 *trigs, u32 *oneshots, u32 *spent);
     extern u32 bn_pages(void);
     extern int rt_req_waiting(void);
-    static const char *const WHY[5] = {"", "NO BUFFERS", "MANUAL REC", "NO ROOM", "BUSY"};
+    static const char *const WHY[6] = {"", "NO BUFFERS", "MANUAL REC", "NO ROOM", "BUSY", "TOO SHORT"};
     u32 t = UI_TRACK;
     u32 b = rt_buf_of(t);
     char tl[24];
@@ -3263,7 +3263,7 @@ static void bn_view_draw(void *c, int heard)
         LABEL_TEXT(c, LABEL_FONT, 2, y2, 0, 0, 0, "%s", "NOTHING TO SAVE");
     else if (bn_said_at && now - bn_said_at < 3000u)
         LABEL_TEXT(c, LABEL_FONT, 2, y2, 0, 0, 0, "%d ONE-SHOTS ARMED", bn_said_n);
-    else if (rt_why_at && now - rt_why_at < 4500u && rt_why_trk == t && rt_why >= 1 && rt_why <= 4)
+    else if (rt_why_at && now - rt_why_at < 4500u && rt_why_trk == t && rt_why >= 1 && rt_why <= 5)
         LABEL_TEXT(c, LABEL_FONT, 2, y2, 0, 0, 0, "REC REFUSED: %s", WHY[rt_why]);
     else if (rt_fired_at && now - rt_fired_at < 1500u && rt_fired_trk == t)
         LABEL_TEXT(c, LABEL_FONT, 2, y2, 0, 0, 0, "%s", "TRIG: RECORDING");
@@ -3406,8 +3406,11 @@ void rec_screen_draw(void *c)
         if (as_done >= 0 && rec_saved_slot >= 0)
             LABEL(c, cx, by0 + 2, "%d ON TRK %d", rec_saved_slot + 1, as_done + 1);
         else if (state == 3 && rec_saved_slot >= 0) {
-            extern int smp_rs_last;             /* v0.46: RECORDED full: the take is in the pool only */
-            LABEL(c, cx, by0 + 2, smp_rs_last == 2 ? "%d +DRV FULL" : "SAVED %d", rec_saved_slot + 1);
+            extern int smp_rs_last, smp_rs_for; /* v0.46: RECORDED full: the take is in the pool only */
+            /* RIFT v0.36 (the v0.35 review's B6): the take's own store's answer, SAVING until it has one */
+            int r = smp_rs_for == rec_saved_slot ? smp_rs_last : 0;
+            LABEL(c, cx, by0 + 2, r == 1 ? "SAVED %d" : r == 2 ? "%d +DRV FULL" : r == 3 ? "%d NOT SAVED" : "SAVING %d",
+                  rec_saved_slot + 1);
         }
     }
 

@@ -174,6 +174,24 @@ static u32 frames_a_step(void)                  /* at 48 kHz: 48,000 x 60 / 4 / 
     return 86400000u / bpm120;
 }
 
+/* RIFT v0.36 (the v0.35 review's B4: a recorder trig's take was counted in 1x sixteenths whatever the pattern's
+ * scale): a step at the pattern's scale, as rec.c's R.LEN (v0.52): ticks a step from the scale's table (6 at 1x;
+ * 2x 3, 1/2x 12 ...). A tick itself does not change with the scale (rt_late keeps frames_a_step() / 6) */
+static u32 frames_a_scaled_step(void)
+{
+    u32 ticks = 6;
+    const u8 *pat = (const u8 *)*(volatile u32 *)0x42C5A9A0u;   /* the pattern playing */
+    if (pat) {
+        signed char i = (signed char)pat[122202];
+        if (i >= 0 && i <= 6) {
+            u32 n = ((const u8 *)0x401F6B08u)[4 * i + 3];
+            if (n >= 3 && n <= 48)
+                ticks = n;
+        }
+    }
+    return frames_a_step() * ticks / 6u;
+}
+
 static const u8 *sound_of(u32 t)                /* track t's sound in the kit, 0 without a kit */
 {
     const u8 *kit = KIT_POINTER;
@@ -394,7 +412,7 @@ int rt_trig(u32 track, u32 step, u32 b)         /* -> 1: the take started */
     int ix = HALF_IX(b, half), slot = HALF_SLOT(b, half);
     u32 place = rt_nx_place[b], room = rt_nx_room[b];
     u32 steps = rlen_of(track);
-    u32 frames = steps * frames_a_step();
+    u32 frames = steps * frames_a_scaled_step();
     if (frames > REC_FRAMES_MAX)
         frames = REC_FRAMES_MAX;
     /* never longer than the room planned for it (rt_poll: rt_nx_need, kept clear of every
@@ -403,7 +421,13 @@ int rt_trig(u32 track, u32 step, u32 b)         /* -> 1: the take started */
     u32 cap = rt_nx_need[b] < room ? rt_nx_need[b] : room;
     if (frames > cap / 2u)
         frames = (cap / 2u) & ~31u;
-    if (frames < 4800u || clash(ix, place, frames * 2u)) {   /* under a tenth of a second, or no room */
+    /* RIFT v0.36 (the v0.35 review's B5: R.LEN 1 was refused above 150 BPM, and the page said NO ROOM): the floor
+     * 32 ms (a sixteenth up to 468 BPM; the manual recorder has none), and its own word, TOO SHORT */
+    if (frames < 1536u) {
+        refuse(track, 5);
+        return 0;
+    }
+    if (clash(ix, place, frames * 2u)) {        /* no room */
         refuse(track, 3);
         return 0;
     }
@@ -700,7 +724,7 @@ void rt_poll(void)
                                                  * longest take asked of each */
         if (!rt_is_bounce(t))
             continue;
-        u32 b = rt_buf_of(t), n = rlen_of(t) * frames_a_step();
+        u32 b = rt_buf_of(t), n = rlen_of(t) * frames_a_scaled_step();
         rt_used[b] = 1;
         if (n > need[b])
             need[b] = n;
