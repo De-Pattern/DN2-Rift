@@ -205,7 +205,7 @@ def main() -> int:
     bufv = c.call(lay["rt_buf_of"], T)[0]
     link("1c. a fresh FLEX track is on BUF 01", bufv == 0, f"rt_buf_of {bufv}")
 
-    # v0.50 (impbox: "BUF can't be set"): knob C turns BUF, four detents a buffer, through the knob's
+    # v0.50 (a tester: "BUF can't be set"): knob C turns BUF, four detents a buffer, through the knob's
     # own path (the sound's slot 35 at sound + 20 + 2 x 35, where rt_buf_of reads it); back to 01
     # for the take. Knob G is GAIN, a dB a detent; back to 0
     def turn(enc, delta, n):
@@ -493,7 +493,7 @@ def main() -> int:
     link("8c. v0.54: a p-locked BUF, highlighted, keeps its number in the label's place (not BUF)",
          inv and shown_l and shown_u and shown_l != shown_u, f"highlighted {inv}, label pixels locked "
          f"{len(shown_l)}, unlocked {len(shown_u)}, differing {len(shown_l ^ shown_u)}")
-    # v0.53 (NiKo: a BUF lock on a playback trig was ignored, the voice played the track's BUF):
+    # v0.53 (a tester: a BUF lock on a playback trig was ignored, the voice played the track's BUF):
     # every buffer given a take (their sizes poked: which buffer the voice is sent is what is
     # tested), STOP and PLAY replay step 1, whose BUF 8c locked to another buffer than the
     # track's: its voice is sent a buffer, and not the track's
@@ -618,7 +618,7 @@ def pool(c, a, lay, rep, link, finish, held, tap, key, P, owner, kit, take, SM):
 
 
 def mute_links(c, a, lay, rep, link, held, tap, key, P, T2):
-    """v0.57 (NiKo: "shouldn't it wait for the PLEN to cycle"; "you can't simply unmute them"):
+    """v0.57 (a tester: "shouldn't it wait for the PLEN to cycle"; "you can't simply unmute them"):
     with a real take in buffer 1, FLEX track 1's MUTE SRC (SRC: track 2) holds track 2 muted only
     while track 1 PLAYS: not while it is silent (M1), while a note on it sounds (M2), and not
     past MS_HOLD after its release (M3). Negative control --break nohold (MUTE OFF): fails at M2."""

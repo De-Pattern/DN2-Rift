@@ -37,7 +37,7 @@
 
 ## FLEX MUTE SRC (v0.55, reworked in v0.57)
 
-**v0.57** (NiKo, 2026-11-15: the mute came on as soon as a take existed, and stock unmute could
+**v0.57** (a tester, 2026-11-15: the mute came on as soon as a take existed, and stock unmute could
 not bring the SRC back): the SRC track is muted only while the FLEX track **plays**, i.e. a voice
 of the FLEX track has its note on and is heard.
 - The note's state comes from the frame's trigger words: note-on is word 34, note-off is word 36,

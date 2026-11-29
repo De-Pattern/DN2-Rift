@@ -4,7 +4,7 @@
  * BUF_SLOT0 + 1 + 2 b + h plays half h of buffer b, fitted to the take's steps at the tempo.
  *
  * v0.41's REC trigs were p-locks that fired from a voice's lock list, so a step with no note
- * never recorded, silently, and two knobs were called ARM (the owner, NiKo, depaffect: "none
+ * never recorded, silently, and two knobs were called ARM (the owner, a tester, depaffect: "none
  * of this is working"). Now:
  *
  * - A recorder trig is a value on a step in the lock store's third record (slide.c: SL_RAM_REC,
@@ -47,7 +47,7 @@ typedef unsigned char u8;
 #define TEMPO_WORD 108                                   /* the frame's BPM x 120 */
 /* a track's sound in the kit (the frame is per voice, and a track's voice moves): its type
  * byte and its parameter words, slot s at sound + 20 + 2 s as the knobs write them (slice.c
- * SOUND_VALUE, smp_page.c SAMP_FSLOT; 0xDE, the type, is slot 101's place). v0.50 (impbox:
+ * SOUND_VALUE, smp_page.c SAMP_FSLOT; 0xDE, the type, is slot 101's place). v0.50 (a tester:
  * "BUF can't be set .. no effect"): v0.44..v0.49 read sound + 48, slot s + 14: BUF was slot
  * 49's word, whatever the knob said */
 #define KIT_POINTER (*(u8 *volatile *)0x800052A0u)
@@ -204,7 +204,7 @@ static u32 ctl(u32 t, u32 slot)                 /* a track's control, as its sou
     return snd ? (u32)(*(const u16 *)(snd + SOUND_PARAMS + 2u * slot)) >> 8 : 0;
 }
 
-/* v0.51 (impbox: "the flex record settings also need to be saved with the project or pattern";
+/* v0.51 (a tester: "the flex record settings also need to be saved with the project or pattern";
  * owner: per track): FLEX REC's SRC, CHAN, R.LEN, GAIN, Q.REC and ARM live in the FLEX track's own
  * sound, as BUF does, so they are saved with the kit, follow the pattern, and each FLEX track has
  * its own. The words are the recorder's records' slots (dnfw.sampler.machines RECORDS: SRC 38,
@@ -418,16 +418,16 @@ int rt_trig(u32 track, u32 step, u32 b)         /* -> 1: the take started */
     /* never longer than the room planned for it (rt_poll: rt_nx_need, kept clear of every
      * other take and plan): a tempo slowed, or R.LEN raised, since the last plan (it is made
      * again every 150 ms) gives a take a little short, never one over the next */
-    u32 cap = rt_nx_need[b] < room ? rt_nx_need[b] : room;
-    if (frames > cap / 2u)
-        frames = (cap / 2u) & ~31u;
-    /* RIFT v0.36 (the v0.35 review's B5: R.LEN 1 was refused above 150 BPM, and the page said NO ROOM): the floor
+    /* RIFT v0.36 (the v0.35 review's B5: R.LEN 1 was refused above 150 BPM, and the page said NO ROOM): the floor, tested on R.LEN's own length before the room's cut (the v0.33 re-cut's R-B6: a buffer short of room says NO ROOM),
      * 32 ms (a sixteenth up to 468 BPM; the manual recorder has none), and its own word, TOO SHORT */
     if (frames < 1536u) {
         refuse(track, 5);
         return 0;
     }
-    if (clash(ix, place, frames * 2u)) {        /* no room */
+    u32 cap = rt_nx_need[b] < room ? rt_nx_need[b] : room;
+    if (frames > cap / 2u)
+        frames = (cap / 2u) & ~31u;
+    if (frames < 1536u || clash(ix, place, frames * 2u)) {   /* cut under the floor by the room, or no room */
         refuse(track, 3);
         return 0;
     }
@@ -814,7 +814,7 @@ u32 ms_frames D = 0;
 typedef void (*copy_fn)(void *, const void *, u32);
 #define STOCK_COPY ((copy_fn)0x40134490u)
 
-/* v0.57 (NiKo, 2026-11-15: "the mute function is activated immediately when recording,
+/* v0.57 (a tester, 2026-11-15: "the mute function is activated immediately when recording,
  * shouldn't it wait for the PLEN to cycle"; "you can't simply unmute them"): the SRC track is
  * muted only while the FLEX track PLAYS -- a voice of the FLEX track whose note is on (the
  * frame's note-on trigger word 34 sets it, the note-off word 36 clears it, bit v for voice v:

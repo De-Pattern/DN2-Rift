@@ -862,7 +862,7 @@ void smp_formats(int kind)
             RECORD_FMT(chr_rid[j]) = (void *)chr_fns[j];
 }
 
-/* v0.48 (impbox, the owner: "exact dt2"): STRT, LEN and LOOP as the DT2's own controls.
+/* v0.48 (a tester, the owner: "exact dt2"): STRT, LEN and LOOP as the DT2's own controls.
  * Its 1.17 OS gives them fine-resolution records (range 0x7800 = 120.00, LEN's default
  * 120.00, the fine flag set), so the knob moves in 1/256 and the screen shows 0.00..120.00.
  * The DN2's own fine controls (FREQ, record 36) are the reference: while the active track is

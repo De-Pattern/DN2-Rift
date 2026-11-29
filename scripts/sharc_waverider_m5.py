@@ -1609,7 +1609,7 @@ def step_stress(init, sound, machines) -> dict:
         return f.to_bytes()
     re_, se, ee, le = scenario("E", 16, e_frame)
     rf, sf, ef, lf = scenario("F", 20, c_frame, memory_clock=True)   # v0.34: C's worst case on the memory clock
-    # v0.49 (NiKo, v0.47: an ONESHOT kick crunchy beside SID and PERC at ~85 %): G, twelve P-I
+    # v0.49 (a tester, v0.47: an ONESHOT kick crunchy beside SID and PERC at ~85 %): G, twelve P-I
     # voices (all controls moving) and a SID on tracks 0..12, an ONESHOT (SAMP 4) on track 15,
     # the last our loop renders, on the memory clock; G0 the ONESHOT alone. The guard holds
     # the sample's time back from PERC's: its output equals G0's in every block
@@ -1703,7 +1703,7 @@ def step_rstress(init, sound, machines) -> dict:
     (4 L2 + 10 DDR), EMUCLK moved by it, so the frame guard decides as on the unit).
     C: sixteen FASCIA voices, every control random every block (choices included), a new note
     on the next track each block. E: fifteen FASCIA voices struck on block 1, track 0
-    retriggered every block. G (v0.49's, NiKo's): heavy FASCIA voices on tracks 0..12, a new
+    retriggered every block. G (v0.49's, a tester's): heavy FASCIA voices on tracks 0..12, a new
     note each block, an ONESHOT (SAMP 4) on track 15; G0 the ONESHOT alone: the guard gives the
     sample its time first, so its output is G0's, block for block. Each block must end, our
     voices done by 0.8 of the frame, voices left out and counted when time is short, every
@@ -2379,7 +2379,7 @@ def step_smp(init, sound, machines, blocks) -> dict:
     t0 = time.perf_counter()
     runs["kick"] = rb(init, frames(ONE, smp_words()), blocks)
     runs["kick_up"] = rb(init, frames(ONE, smp_words({SM.TUNE_REC: 72})), blocks)
-    # v0.51 (impbox: TUNE played whole semitones, -0.01 a semitone down, 0.5 as 0): TUNE's word with
+    # v0.51 (a tester: TUNE played whole semitones, -0.01 a semitone down, 0.5 as 0): TUNE's word with
     # a fraction, +0.50 (0x4080) and -0.01 (0x3ffd): the rate is 2^(word's semitones / 12)
     tslot = SM.RECORDS[SM.TUNE_REC][0]
     runs["kick_half"] = rb(init, frames(ONE, {**smp_words(), tslot: 0x4080}), blocks)
@@ -3013,7 +3013,7 @@ def step_rec(init, sound, machines, blocks) -> dict:
 # -- step 3f: a FLEX take's level (v0.50) ----------------------------------------------------------
 
 def step_flexlevel(init, sound, machines) -> dict:
-    """v0.50 (impbox, Error Kit, AnnKorr on v0.49: a FLEX take of a track "very quiet .. max
+    """v0.50 (a tester, Error Kit, AnnKorr on v0.49: a FLEX take of a track "very quiet .. max
     everything to hear it"). Track 0 ONESHOT on SAMP 3 looping (PLAY 80, LOOP 20) at its
     defaults; RECORD NOW from TRK1 (the engine's own bucket, 0x1c244d's: the runner's all-zero
     routing sums every track there, and only track 0 sounds) into a slot, with the channel word's
@@ -6745,7 +6745,7 @@ def step_guardmark(init, sound, machines) -> dict:
         def fb(b):
             b_now["b"] = b
             return fsc_frame(sound, machines, bell, trig=(0,) if b == strike else ())
-        rr = run_blocks(init, fb, nb, extra_hooks=hooks_for(b_now, lambda b: b == late_b))
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks_for(b_now, lambda b: b in late_b if isinstance(late_b, tuple) else b == late_b))
         st = rr.get("state")
         kept = m2.word(st.state, G.KEPT) if rr["ok"] and st is not None else None
         rr.pop("state", None)
@@ -6756,9 +6756,11 @@ def step_guardmark(init, sound, machines) -> dict:
     ok2, kept2, late_o = one("kept, started", 1, 1, 3)
     ok3, kept3, ref_o = one("on time", 2, -1, 3)
     okc, keptc, _ = one("control", 1, -1, 2)
+    # (the v0.33 re-cut's R-B2: kept once only: left out on its struck block and on the next, the note is not kept again)
+    ok4, kept4, _ = one("left out twice", 1, (1, 2), 3)
     late_heard = [o is not None and V.peak(o) > 1e-6 for o in late_o]
     same = bool(late_o[2] is not None and ref_o[2] is not None and list(late_o[2]) == list(ref_o[2]))
-    out["kept"] = {"ok": ok1 and ok2 and ok3 and okc, "kept_after_strike": kept1, "kept_after_next": kept2,
+    out["kept"] = {"ok": ok1 and ok2 and ok3 and okc and ok4, "kept_after_twice": kept4, "kept_after_strike": kept1, "kept_after_next": kept2,
                    "kept_control": keptc, "heard": late_heard, "same_as_on_time": same}
     print(f"    guardmark kept: {out['kept']}", flush=True)
     m, mc, s_, sc = out["mark"], out["mark control"], out["steal"], out["steal control"]
@@ -6777,6 +6779,7 @@ def step_guardmark(init, sound, machines) -> dict:
             and out["kept"]["kept_after_next"] == 0 and not out["kept"]["heard"][1] and out["kept"]["heard"][2]
             and out["kept"]["same_as_on_time"]),
         "KEPT control: the same note on time keeps nothing": out["kept"]["kept_control"] == 0,
+        "KEPT once only (R-B2): left out on its struck block and the next, nothing is kept after": out["kept"]["kept_after_twice"] == 0,
     }
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 

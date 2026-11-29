@@ -200,7 +200,7 @@ static u32 rec_length(void)
     u32 bpm120 = CTL_FRAME[TEMPO_WORD];
     if (bpm120 < 1200)
         bpm120 = 14400;
-    /* v0.52 (impbox: "R.LEN 64 with R.STRT on PLAY: the take does not stop after 64 steps"): the
+    /* v0.52 (a tester: "R.LEN 64 with R.STRT on PLAY: the take does not stop after 64 steps"): the
      * steps at the pattern's scale, as the sequencer plays them (slide.c ticks_a_step: 6 ticks a
      * step at 1x; 2x 3, 1/2x 12 ...). v0.15..v0.51 counted 1x sixteenths: at 2x, 64 steps took
      * twice the pattern's 64 */
@@ -405,7 +405,7 @@ u32 bn_pages(void)
 #define LED_ONE 65u
 #define LED_SPENT 54u
 #define LED_HEAD 113u
-/* v0.53 (NiKo: FLEX REC's PAGE LED stayed on stock's page): the eight page LEDs, logical ids
+/* v0.53 (a tester: FLEX REC's PAGE LED stayed on stock's page): the eight page LEDs, logical ids
  * 42..49, as stock lights them in grid recording (measured, docs/leds.md): the page edited bright
  * green (2, 33), the pattern's other pages dim red (2, 10), the pages past its length (2, 2) */
 #define LED_PAGE0 42u
@@ -671,7 +671,7 @@ static void rec_wave_add(u32 frames, int peak)
 static void rpt_poll(void);
 
 static void fb_pv_poll(void);
-/* v0.51 (impbox; owner: per track): FLEX REC's settings are the FLEX track's, kept in its sound
+/* v0.51 (a tester; owner: per track): FLEX REC's settings are the FLEX track's, kept in its sound
  * (rectrig.c fx_get / fx_set): with the panel up on a FLEX track the panel's values are loaded from
  * it (rec_poll, every pass: a pattern change shows the new pattern's), and a knob turned there
  * writes them back. The RECORDER's own (another machine) stay the instrument's, unsaved */
@@ -1023,7 +1023,7 @@ void fsc_cleared(u32 track)
         smr_write_defaults(track);              /* RIFT v0.16: and SMEAR its own */
 }
 
-/* v0.50 (impbox: "can't set the record buffer"): FLEX REC's C turns the track's BUF, the SYN page's
+/* v0.50 (a tester: "can't set the record buffer"): FLEX REC's C turns the track's BUF, the SYN page's
  * record 244, through the knob's own path (setValue: undo, the kit, the frame all see it), a
  * buffer per four detents as every choice knob (the owner, v0.26). BUF n is the value
  * ceil(n x span / 8) of the record's range, the first value rt_buf_value reads as n */
@@ -2137,7 +2137,8 @@ u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock
      * eaten (the first has already done stock's octave step); nothing else of ours is up */
     if (it[0] == IT_KEY && down && !(flags & F_REPEAT) && (code == K_PLUS || code == K_MINUS)
         && (smp_held_hi >> ((code == K_PLUS ? K_MINUS : K_PLUS) & 31) & 1u)
-        && !rec_overlay && !smp_lst_open && !smp_fb_open) {
+        && !rec_overlay && !smp_lst_open && !smp_fb_open
+        && !smp_question_up() && !sn_up()) {          /* (the v0.33 re-cut's R-B5: never over a stock question or NAME) */
         smp_fb_open = 1;
         fb_knob_reset();
         smp_fb_unmark_all();

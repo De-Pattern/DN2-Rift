@@ -53,7 +53,7 @@ BLOWN_INFO = GUARD + 0xC4        # the last: slot | machine type << 8
 BLOWN_WHERE = GUARD + 0xC8       # the last: WHERE_NONE, or the first non-finite word's index
 BLOWN_WORD = GUARD + 0xCC        # that word's bits
 BLOWN_MASK = GUARD + 0xD0        # bit t: slot t wiped since the ColdFire last heard (sent, then cleared)
-# v0.49 (NiKo's report: an ONESHOT kick crunchy at ~85 % beside SID and three PERC voices): the
+# v0.49 (a tester's report: an ONESHOT kick crunchy at ~85 % beside SID and three PERC voices): the
 # sample voices' time is held back from PERC's, and a sample voice left out twice in a note stops
 RESERVE = GUARD + 0xD4           # the sample voices' expected cost this block (sounding or triggered)
 LIMIT_PERC = GUARD + 0xD8        # LIMIT less RESERVE: PERC's and the Monomachine's limit
@@ -78,6 +78,12 @@ FAIR_TURNS = False
 # its trigger bit is set; keep_triggers(), first thing at our entry, ORs these into the frame's note-on word (bits
 # 16 + t) and clears them. In the state block's zeroed tail, after idle_load's words, before PERC's state.
 KEPT = 0x2DE140
+# (the v0.33 re-cut's R-B2: a kept note is struck again once, never again: KEPT_NOW holds the bits struck again this
+# block, and skipped() keeps none of those, so a note left out twice is lost, as before: at most one block late)
+KEPT_NOW = 0x2DE144
+# (R-C1) after idle_load's state (dsp.IDLE_STATE_DM + IDLE_STATE_BYTES) and before PERC's (dsp.PERC_STATE_DM), inside
+# the state block's zeroed load (dsp.STATE_DM .. + STATE_BYTES); test_waverider_dsp holds these against dsp
+assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= 0x2DE180
 END = GUARD + 0x100
 assert END <= 0x2DE100, "the guard's words end where idle_load's state begins (dsp.IDLE_STATE_DM)"   # (the v0.34 review's C4)
 STAMP_SHIFT = 24                 # RIFT v0.31: a shared walk's cost word: the cycles (bits 0..23), its machine's stamp above
@@ -112,6 +118,7 @@ def keep_triggers(p, trig_word: int) -> None:
     last block (KEPT, bit t) are struck again this block, then KEPT is cleared. Clobbers R0, R1."""
     p.comment("v0.36: a note left out on its struck block is struck again this block (KEPT)")
     p.ld(0, KEPT)
+    p.st(KEPT_NOW, 0)
     p.ld(1, trig_word)
     p.lsh(0, 0, 16)
     p.iop(1, 1, "OR", 0)
@@ -685,6 +692,9 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
         p.ld(8, trig)
         p.lsh(8, 8, -16)
         p.iop(8, 8, "AND", 10)
+        p.ld(11, KEPT_NOW)                     # (R-B2: not a note struck again already: R8 less R8 AND KEPT_NOW)
+        p.iop(11, 8, "AND", 11)
+        p.iop(8, 8, "-", 11)
         p.ld(11, KEPT)
         p.iop(11, 11, "OR", 8)
         p.st(KEPT, 11)

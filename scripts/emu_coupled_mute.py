@@ -156,7 +156,7 @@ def main() -> int:
     # v0.55 (owner: muted at once left a gap; "trigger the mute when the rec trig ends"): ON with no
     # take in the track's buffer leaves track 3 heard; once the buffer holds a take (its bytes
     # poked: the take itself is emu_coupled_flex's), ON mutes it
-    # v0.57 (NiKo: "shouldn't it wait for the PLEN to cycle"; "you can't simply unmute them"):
+    # v0.57 (a tester: "shouldn't it wait for the PLEN to cycle"; "you can't simply unmute them"):
     # with a take, ON mutes track 3 only while track 2 (FLEX) PLAYS it -- a trig on its step 1,
     # the sequencer running -- and gives it back when the FLEX track stops
     off1, pre = note(False), note(True)

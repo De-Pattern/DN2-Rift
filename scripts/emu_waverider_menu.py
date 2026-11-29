@@ -1385,7 +1385,7 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
         out["ok"] = bool(res["ok"]) and not route.get("changed")
         out["routing_changed"] = route.get("changed", 0)
     elif scenario == "slicefine":
-        # v0.62: the slice editor's requests (impbox): scripts/emu_slicefine.py
+        # v0.62: the slice editor's requests (a tester): scripts/emu_slicefine.py
         sys.path.insert(0, str(HERE))
         import emu_slicefine                    # noqa: PLC0415
         res = emu_slicefine.run({"machine": machine, "call": call, "long": long, "period": period,

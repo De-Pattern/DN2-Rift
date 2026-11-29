@@ -226,7 +226,7 @@ def voice(p: Prog, L: Layout, t: int | None = None) -> None:
     # the controls this block
     p.ld(9, C["t"])
     PP.t146(p, 10, 9)
-    # v0.51 (impbox: "sample tune is truncated to int though shows decimal places .. -0.01 plays one
+    # v0.51 (a tester: "sample tune is truncated to int though shows decimal places .. -0.01 plays one
     # semitone lower, 0.5 plays the same as 0.0"; a 0.01-deep TUNE LFO stepped a semitone at a time):
     # the whole word, its low byte the semitone's fraction in 1/256 (what the screen shows and the
     # LFO moves), not the word >> 8 that floored it. 0x4000 is 0 (record 238: value 64 - lo 4 = 60)
@@ -734,7 +734,7 @@ POS_TOP = 120 << 8                       # v0.48: STRT, LEN, LOOP as the DT2's: 
 
 
 def ctl_pos(p: Prog, d: int, rec: int, k146: int) -> None:
-    """v0.48 (impbox, the owner: the DT2's resolution): Rd = the position control on REC as its
+    """v0.48 (a tester, the owner: the DT2's resolution): Rd = the position control on REC as its
     whole 16-bit word, 0..POS_TOP (120.00 in 1/256), for STRT, LEN and LOOP only: the DT2's own
     records for them are fine-resolution (records 0x401eb844.. in its 1.17 OS: range 0x7800,
     the fine flag set), and the ColdFire gives ours the same (fmt.c smp_fine), so a step under
@@ -936,7 +936,7 @@ def live(p: Prog, L: Layout) -> None:
         v(p, 5, "hi")
         p.e("COMP(R4, R5);")
 
-        # v0.49 (impbox, the owner: "the start indicator should move with the start knob, but
+        # v0.49 (a tester, the owner: "the start indicator should move with the start knob, but
         # the sample playhead ... should accurately show where the playhead is"): the position
         # is never moved here. A note keeps reading where it is; the new STRT/LEN/LOOP take
         # effect at the next trig or the next loop pass (the wrap reads them), and a region
@@ -2098,13 +2098,13 @@ def recorder(p: Prog, L: Layout) -> None:
             p.iop(6, 4, "AND", 12)
             p.ifz(6, "NE", lambda bit=bit: (p.fconst(12, 10.0 ** ((1 << bit) / 20.0)), p.fop(5, 5, "*", 12)))
         p.st(SM.REC_GAIN + 4, 5)
-        # v0.75 (NiKo, 2026-11-25: "FLEX is recording pre-level of the track"): a track's
+        # v0.75 (a tester, 2026-11-25: "FLEX is recording pre-level of the track"): a track's
         # buffer (TRK_BUF) is the track before its LEVEL, which stock applies after it as
         # (LEVEL / 127)^2 (measured on the SHARC runner, 2026-11-25: LEVEL 127, 100, 64, 20
         # leave TRK_BUF the same and scale the track's stereo buffer by the square). A FLEX
         # take of a track is scaled by (LEVEL / 100)^2, LEVEL the source track's as the
         # ColdFire's frame had it before MUTE SRC (src word bits 8..14, bit 15 set): at 100,
-        # GAIN 0 is as before (the unity NiKo set TRK_HW_DB by); a quieter track's take is
+        # GAIN 0 is as before (the unity a tester set TRK_HW_DB by); a quieter track's take is
         # as much quieter as the track sounds. Without bit 15 (the RECORDER, IN, MAIN) x 1.
         p.ld(4, cmd + 8)
         p.lsh(6, 4, -8)

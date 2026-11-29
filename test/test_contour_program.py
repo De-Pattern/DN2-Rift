@@ -100,8 +100,8 @@ def _held(knobs, note, blocks, dsp=None):
 
 @pytest.mark.parametrize("note", [59.0, 60.0, 66.0, 71.5, 76.0, 90.0])
 def test_v020_high_notes_with_feedback(note):
-    """v0.20 (owner: FDBK and FM out of key from about C4): above B3 a voice with feedback keytracks it
-    and takes 2 or 4 steps a sample; the DSP program is live's bit for bit there too"""
+    """v0.20 (owner: FDBK and FM out of key from about C4): above B3 a voice with feedback keytracks it (v0.33:
+    one step a sample, the feedback centred; L.CENTRED False: 2 or 4 steps); the DSP program is live's bit for bit"""
     kn = B.panel_knobs(SURF=88, FDBK=40, FM=89, SIZX=53, SIZY=47, ROT=126, DRFT=18, MORPH=78, WARP=119,
                        FOLD=58, RATIO=95, LEV=90)
     a, b = _held(kn, note, 24)
@@ -124,3 +124,20 @@ def test_v020_nothing_changes_at_or_below_b3_or_without_feedback(monkeypatch):
         old = np.concatenate([v2.block(lk, note, k == 0) for k in range(20)])
         monkeypatch.undo()
         assert np.array_equal(new.view(np.uint32), old.view(np.uint32)), note
+
+
+
+@pytest.mark.parametrize("surf", range(8))
+def test_v033_centred_feedback_never_stalls(surf):
+    """RIFT v0.33 (the owner's pick, 2026-11-29; the re-cut's review R-C3): with the feedback centred, no surface,
+    note or FDBK goes silent late in the note (v0.20..v0.32: 119 of 192 such cases did). Live only (the DSP equals
+    it bit for bit, the tests above)"""
+    assert L.CENTRED
+    for note in (48.0, 72.0):
+        for fd in (4, 127):
+            k = dict(L.DEFAULTS)
+            k.update(SURF=surf * 16, FDBK=fd)
+            v = L.Voice()
+            out = [v.block(k, note, trig=(b == 0)) for b in range(300)]
+            tail = np.concatenate(out[200:])
+            assert float(np.sqrt(np.mean(tail * tail))) > 1e-3, (surf, note, fd)

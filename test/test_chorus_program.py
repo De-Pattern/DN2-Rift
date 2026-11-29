@@ -232,3 +232,22 @@ def test_a_restart_owed_needs_trig_on():
         want = v.block(k, src["in"][0], src["in"][1], 5, b == 0)
         live_slot = 2 if b <= 6 else 3
         assert np.array_equal(got[live_slot].view(np.uint32), want.view(np.uint32)), b
+
+
+def test_a_kept_note_after_one_block_keeps_the_line():
+    """RIFT v0.33 re-cut (its review's R-B1): a note the guard left out on its struck block comes back on the next
+    block (perc.guard.KEPT): a one-block gap with a note. The line is kept (live alike, never cleared); only a gap
+    of two blocks or more clears it"""
+    knobs = B.panel_knobs(SRC=B.src_knob(1), DEL=6, TRIG=0)
+    d, v = B.Dsp(), LV.Voice()
+    k = B.live_knobs(B.knobs_seen(B.knobs_words(knobs)))
+    for b in range(20):
+        src = _src(800 + b)
+        if b == 8:
+            d.block(B.Frame(), [], src)            # left out on the note's block
+            continue
+        f = B.Frame()
+        f.ch(2, B.knobs_words(knobs), b in (0, 9), track=5)
+        got = d.block(f, [2], src)[2]
+        want = v.block(k, src["in"][0], src["in"][1], 5, b in (0, 9))
+        assert np.array_equal(got.view(np.uint32), want.view(np.uint32)), b

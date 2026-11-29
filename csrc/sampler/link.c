@@ -1893,7 +1893,7 @@ u32 smp_slot_frames(int k, int *i16)
     return n;
 }
 
-/* v0.62 (impbox): the slice editor's deep zoom and its zero-crossing snap read a few frames of
+/* v0.62 (a tester): the slice editor's deep zoom and its zero-crossing snap read a few frames of
  * the sample itself from the +Drive: frames [F0, F0 + N) of slot K (int16 only, N at most
  * FINE_MAX), at once, only while nothing else of ours reads or writes. -> the first frame's
  * bytes (little-endian int16), 0 if not now or not possible */
@@ -3197,7 +3197,7 @@ void smp_mod_apply(void *mirror)
         }
         if (snd[SOUND_TYPE] != BOUNCE_TYPE)
             continue;
-        /* v0.53 (NiKo: a BUF lock on a playback trig was ignored): the voice plays the buffer its
+        /* v0.53 (a tester: a BUF lock on a playback trig was ignored): the voice plays the buffer its
          * own BUF names (the voice's target, the step's lock applied), not the track's; FLEX REC
          * still records into the track's BUF (rt_buf_of) */
         extern u32 rt_buf_samp(u32 buf), rt_buf_value(u32 v);

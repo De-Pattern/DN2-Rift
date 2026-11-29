@@ -113,7 +113,7 @@ the same style. Kept rules:
 
 ## Also in v0.49 (owner, 2026-11-10): the guard
 
-NiKo's report (v0.47: SID + three PERC, an ONESHOT kick crunchy at ~85 %): the frame-time guard left
+a tester's report (v0.47: SID + three PERC, an ONESHOT kick crunchy at ~85 %): the frame-time guard left
 the sample voice out block after block (a sample voice is retried every block, so it flickered).
 - Render the sample voices first, so time runs out on the heavy ones.
 - A sample voice left out is stopped until its next note (as PERC's), never flickers.
