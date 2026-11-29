@@ -1309,4 +1309,8 @@ def ONE_VOICE_TYPES(_f=None, _l=None, _d=None) -> tuple:
         from ..fascia import machines as _f
         from ..ligature import machines as _l
         from ..digidrum import machines as _d
-    return (_f.TYPE, _l.TYPE, _d.TYPE)
+    from ..contact import machines as _cn
+    from ..chorus import machines as _ch
+    # RIFT v0.33 (the release review's B1): and the FX machines: one effect a track, so a retrigger takes the
+    # track's one voice and the chorus is never run twice in a block by two slots
+    return (_f.TYPE, _l.TYPE, _d.TYPE, _cn.TYPE, _ch.TYPE)
