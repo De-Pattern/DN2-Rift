@@ -917,10 +917,10 @@ void smp_pl_poll(void)
         dirty = 1;
         res_rev++;
     }
-    if (smp_pl_bad_any() && (smp_lstate == 0 || smp_lstate == 4)) {
-        smp_pl_bad_fix();                       /* slots whose frames no longer match: emptied */
-        return;
-    }
+    /* RIFT v0.35 (the v0.34 STEADY review's S-B7): a slot whose frames did not match its list is no longer
+     * emptied for good (smp_pl_bad_fix, v0.38..v0.34): one bad read could take a recording kept only in the
+     * pool. It stays silent this load (the DSP never gets its entry) and says NOT LOADED on its page; the
+     * next load reads it again */
     if (dirty && smp_pl_list_ok()) {
         write_owner();
         return;

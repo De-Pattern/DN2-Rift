@@ -940,6 +940,7 @@ u32 smp_pl_slot_sum(int k)
 }
 
 static int bad(u32 k) { return k < 128 && (pl_bad[k >> 5] >> (k & 31) & 1u); }
+int smp_pl_is_bad(int k) { return k >= 0 && bad((u32)k); }   /* RIFT v0.35: its page says NOT LOADED */
 
 /* a slot's frames all read and checked: its sum; against what its list recorded */
 static void slot_done(void)

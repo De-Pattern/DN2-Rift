@@ -1112,7 +1112,9 @@ static void waveform(void *c, int slot, int x0, int cy)
 {
     /* v0.20: no test sounds any more (gone from the DSP since v0.17): a slot with nothing
      * loaded says so, rather than showing a wave that does not play */
-    const u8 *ov = slot >= 1 ? smp_overview(slot - 1) : 0;
+    extern int smp_pl_is_bad(int k);
+    int notld = slot >= 1 && smp_pl_is_bad(slot - 1);   /* RIFT v0.35 (S-B7): its frames did not match */
+    const u8 *ov = slot >= 1 && !notld ? smp_overview(slot - 1) : 0;
     if (!ov) {
         hline(c, x0, x0 + SMP_WAVE_W - 1, cy, 1);
         int bx = x0 + SMP_WAVE_W / 2;
@@ -1150,8 +1152,10 @@ static void waveform(void *c, int slot, int x0, int cy)
             TEXT(c, FONT, bx, cy - 3, CENTRED, fl);
             return;
         }
+        /* RIFT v0.35 (the review's S-B6): a named slot whose frames are not in (a load that stopped, or
+         * frames that did not match) says NOT LOADED, not EMPTY, the word for a slot with nothing in it */
         TEXT(c, FONT, bx, cy - 3, CENTRED, slot < 1 ? "OFF"
-             : loading ? (smp_walk_total ? pc : "LOADING") : "EMPTY");
+             : loading ? (smp_walk_total ? pc : "LOADING") : named || notld ? "NOT LOADED" : "EMPTY");
         return;
     }
     for (int k = 0; k < SMP_WAVE_W; k++) {

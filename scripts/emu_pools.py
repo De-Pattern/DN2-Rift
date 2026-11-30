@@ -586,11 +586,17 @@ def run(cx):
     sec = STORE_SECTOR + 1 + (x_ent[0] - base) // 512 + 1
     disk[sec] = bytes(b ^ 0x55 for b in disk.get(sec, bytes(512)))
     mis0 = long("smp_pl_mismatch")
+
+    def is_bad(k):                                  # RIFT v0.35: link.c smp_pl_is_bad
+        call("smp_pl_is_bad", k)
+        return guest_call.returned["d0"] & 0xFF
     r_x = switch(os_load, 7, want_dir=None)
     # LIBX's frames on the +Drive no longer match: the DSP must not get its entry
-    facts["9 frames changed behind our back: that slot silent (its entry emptied), the rest play"] = (
+    # RIFT v0.35 (the v0.34 STEADY review's S-B7): kept in the list (one bad read must not lose it), silent this
+    # load, NOT LOADED on its page; the next load reads it again (10's power cycle, below)
+    facts["9 frames changed behind our back: that slot silent, the rest play; v0.35: its entry kept, marked not loaded"] = (
         long("smp_pl_mismatch") - mis0 == 1 and 3 not in dsp_pool() and dsp_pool() == {0: "KICK", 1: "SNARE", 2: "HAT"}
-        and 3 not in pool_names(image_dir()))
+        and 3 in pool_names(image_dir()) and is_bad(3) == 1)
     notes["9"] = {"switch": r_x, "mismatch": long("smp_pl_mismatch") - mis0, "dsp": dsp_pool()}
     disk[sec] = bytes(b ^ 0x55 for b in disk[sec])         # (put back for what follows)
 
@@ -610,6 +616,8 @@ def run(cx):
     l7 = list_dir(7)
     facts["10 the image changed behind our back: kept, and into the owner's list"] = (
         case10 == 6 and l7 is not None and pool_names(l7[0]).get(5) == "OLDBLD" and dsp_pool().get(5) == "OLDBLD")
+    facts["10b v0.35: 9's slot, its frames whole again, read again at this load and played"] = (
+        3 in dsp_pool() and is_bad(3) == 0)
     notes["10"] = {"case": case10, "list7": pool_names(l7[0]) if l7 else None}
 
     if stop < 11:
