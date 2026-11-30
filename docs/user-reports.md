@@ -7,7 +7,7 @@ Source: comments on "DIGITONE 2 mk2 FIRMWARE MOD: MD|DT2|MNM" (De-Patterning), r
 
 | # | report (who) | status |
 |---|---|---|
-| U1 | MD machines: sometimes no sound on any pattern until a power cycle (a tester); v0.26 "very unstable, no sound for more than a few minutes" (mistahairplane) | the frame overrun: v0.27's guard. Confirm on v0.27 |
+| U1 | MD machines: sometimes no sound on any pattern until a power cycle (a tester); v0.26 "very unstable, no sound for more than a few minutes" (a tester) | the frame overrun: v0.27's guard. Confirm on v0.27 |
 | U2 | Sample (DT2) machines: choosing a sample while the pattern plays freezes the unit; a power cycle clears it. "Most of the crashes are on the Digitakt machines" (a tester) | **open**: not reproduced yet. v0.27 changed when the list opens; check the load path while playing |
 | U3 | A trig can't be pre-muted (trig mute), especially on the custom machines (a tester) | **researched (docs/mute-research.md)**: stock mute only drops a muted track's new trigs on the ColdFire, so our voices get no note either; a sounding note ends by note-off through the stock AMP. Not reproduced: need the machine, LEN, and the exact keys |
 | U4 | SYN + YES (randomize) on a Machinedrum machine crashes sometimes (a tester) | **likely the DSP overrun (fixed v0.27's guard)**: every MD machine with random settings, all 8 controls and 7 effects, twice each, runs bit-exact, finite, no halt in the DSP model; SYN + YES on PERC in the emulator randomizes (TYPE too) and draws without fault. Retest on v0.27+ |
@@ -62,7 +62,7 @@ Source: comments on "DIGITONE 2 mk2 FIRMWARE MOD: MD|DT2|MNM" (De-Patterning), r
   SHFT; v0.28 removed SHFT and the table with it, so AMD read uninitialised DSP memory.
   Fixed (the table loaded again for AMD) with a unit test that every table PERC reads is
   loaded: v0.30.1 / v0.31.
-- "Some machines' controls do not work", "sound cutting out" (kazeko, v0.29); "easy to get
+- "Some machines' controls do not work", "sound cutting out" (a tester, v0.29); "easy to get
   the sound to cut out with a few Machinedrum engines" (a tester): DSP time (v0.30 shows
   CPU when it happens), or the AMD fault above. Ask which controls.
   **a tester's follow-up (v0.30, also v0.27), 2026-10-29:** eight PERC tracks soon mute all
