@@ -812,6 +812,10 @@ def build() -> str:
 
 
 VERSIONS = [
+    ("0.35", "KEEP", ["<b>A sample whose frames do not read back right is kept</b>: it says NOT LOADED on its page and is read again at the next load, instead of being taken out of the project for good (one bad read could have lost a recording kept only in the pool).",
+                      "A named sample whose frames are not in says <b>NOT LOADED</b>, not EMPTY (the word for a slot with nothing in it).",
+                      "A load the sample link gave up on is tried again ten seconds later (up to three times), so LIGATURE's wiring, RIFT SETTINGS and the samples still to come are not stopped for good.",
+                      "The +Drive browser says <b>+DRIVE NOT READABLE</b> or <b>+DRIVE NOT READ YET</b> instead of +DRIVE EMPTY when it could not read the library."]),
     ("0.34", "STEADY", ["<b>CONTOUR's FDBK knob</b>: 0 to 6 are exactly as before (the steps that lock into tones); 7 to 127 now spread the useful range (before: 7 to 64) over the rest of the knob. A sound saved with FDBK above 6 plays with somewhat less feedback.",
                         "<b>SMEAR</b> keeps a note the DSP has no time for on its first block too: it starts one block later instead of being lost.",
                         "<b>ASSIGN</b> after a recording asks before it replaces a track's machine: REPLACE TRK n MACHINE?, YES or the same [TRIG] again to replace it with ONESHOT, NO to skip.",
