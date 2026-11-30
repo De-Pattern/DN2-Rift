@@ -2624,15 +2624,25 @@ class FP(Gen):
         p.iconst(12, 1)
         p.iop(8, 12, "+", 8)
         self.st(V("blocks"), 8)
-        # RIFT v0.39 (the v0.37 review's F-B1): the loop bounded: a state past SAT scaled back to it
+        # RIFT v0.39 (the v0.37 review's F-B1; the v0.39 review's H-B2): one walk of both bodies' modes for the
+        # largest |y| or |d|, as bits (an integer max: a NaN's bits are above every finite's and infinity's); past
+        # SAT and finite: both bodies scaled back to SAT (no fault after); else the fault test on that one number
         md = self.md
-        self.fz(c("tmp6"))
+        p.iconst(0, 0)
+        p.st(C["tmp6"], 0)
 
-        def smax():
-            self.set(c("tmp6"), mx(c("tmp6"), mx(ab(md("y")), ab(md("d")))))
+        def walk():
+            for f in ("y", "d"):
+                self.ld(0, md(f))
+                p.iconst(1, 0x7FFFFFFF)
+                p.iop(0, 0, "AND", 1)
+                p.ld(1, C["tmp6"])
+                p.iop(1, 1, "MAX", 0)
+                p.st(C["tmp6"], 1)
         self.set_body("A")
-        self.mloop("cnt0", smax)
-        self.icmp(V("kb"), "NE", OFF, lambda: (self.set_body("B"), self.mloop("cnt0", smax)))
+        self.mloop("cnt0", walk)
+        self.icmp(V("kb"), "NE", OFF, lambda: (self.set_body("B"), self.mloop("cnt0", walk)))
+        self.iset(ci("pon"), 0)
 
         def bound():
             self.set(c("tmp5"), Kc(kf("SAT")) * recip(c("tmp6")))
@@ -2644,12 +2654,19 @@ class FP(Gen):
             self.mloop("cnt0", sc)
             self.icmp(V("kb"), "NE", OFF, lambda: (self.set_body("B"), self.mloop("cnt0", sc)))
             self.iset(V("sat"), 1)
-        self.cmp(c("tmp6"), "GT", kf("SAT"), bound)
-        # the fault test: a state non-finite or past GUARD, or the output non-finite -> rest
-        self.iset(ci("pon"), 0)
-        self.set_body("A")
-        self.rt("bad", lambda: self.bad_body())
-        self.icmp(V("kb"), "NE", OFF, lambda: (self.set_body("B"), self.rt("bad", lambda: self.bad_body())))
+
+        def fault_test():                       # (bad_body's, on the walk's largest)
+            p.ld(0, C["tmp6"])
+            p.iconst(1, bits(1.0e4))
+            p.if_(0, "GE", 1, lambda: self.iset(ci("pon"), 1), kind="i")
+
+        def past_sat():
+            p.ld(0, C["tmp6"])
+            p.iconst(1, 0x7F800000)
+            p.if_(0, "LT", 1, bound, fault_test, kind="i")
+        p.ld(0, C["tmp6"])
+        p.iconst(1, bits(f32(kf("SAT"))))
+        p.if_(0, "GT", 1, past_sat, fault_test, kind="i")
 
         def zbad():
             self.ld(0, J("Z"))

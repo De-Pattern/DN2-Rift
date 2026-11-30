@@ -3957,7 +3957,8 @@ def step_fascia(init, sound, machines, blocks=8) -> dict:
     ex = fsc_exact(rr)
     lb, dmax3 = fsc_vs_live(rr, 0, want)
     tail = [np.array(b_, np.uint32).view(np.float32) for b_ in fsc_bits(rr, 0)[sat_b + 25:] if b_ is not None]
-    runaway = {"ok": rr["ok"] and ex[1:] == (0, 0) and lb == 0 and bool(tail) and float(np.max(np.abs(tail[-1]))) > 0,
+    runaway = {"ok": rr["ok"] and sat_b < 1000 and ex[1:] == (0, 0) and lb == 0 and bool(tail)   # (the v0.39 review's
+               and float(np.max(np.abs(tail[-1]))) > 0,                                                # H-C2: it was bounded)
                "sat_block": sat_b, "model_mismatch": ex[1:], "live_blocks_differing": lb, "max_abs_diff": dmax3}
     checks = {
         "every audition patch: strike and ring bit-exact to the model and to live.py, every block": not bad,

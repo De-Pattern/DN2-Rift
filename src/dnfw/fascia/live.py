@@ -1532,10 +1532,12 @@ class Voice:
         self.cost = cost
         # RIFT v0.39: the loop bounded: a state past SAT scaled back to it (both bodies, y and d)
         smx = F(0.0)
+        nan = False
         for bd in (a, b):
             if bd is not None:
+                nan = nan or bool(np.any(np.isnan(bd.y)) or np.any(np.isnan(bd.d)))
                 smx = max(smx, F(np.max(np.abs(bd.y))), F(np.max(np.abs(bd.d))))
-        if smx > SAT:
+        if not nan and smx > SAT and np.isfinite(smx):   # (the DSP: past SAT and finite; a NaN: the fault)
             sc = SAT * recip(smx)
             for bd in (a, b):
                 if bd is not None:
