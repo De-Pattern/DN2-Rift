@@ -620,11 +620,13 @@ static int meta_place_ok(const u8 *d)
  * kit's samples first; a sample already in the DSP's memory costs nothing). -> 0 */
 static u32 pl_wr_held D_ = 0, pl_wr_at D_ = 0;   /* RIFT v0.36: a list write failed, and when */
 extern int smp_overlay_dirty;
+void smp_pl_say(void);
 static void held(u32 h)                        /* RIFT v0.37 (Y-B1): the browser's title follows the word */
 {
-    if (h != pl_wr_held)
-        smp_overlay_dirty = 1;
+    u32 was = pl_wr_held;
     pl_wr_held = h;
+    if (!was != !h)                             /* (v0.38: said when it comes; the title redrawn when it goes) */
+        smp_pl_say();
 }
 
 static int apply(int kind, int slot)
@@ -654,8 +656,11 @@ static int apply(int kind, int slot)
     sb_pend = kind;
     sb_pslot = slot;
     sb_tdirsum = csum(W_DIR, DIR_BYTES);
-    if (sb_store() != 0)
-        return -1;
+    if (sb_store() != 0) {                      /* RIFT v0.38 (the v0.38 review's T-A1): refused before the pool */
+        sb_pend = 0;                            /* moved: no switch, as a refused read (-2); the pool, its owner */
+        sb_pslot = -1;                          /* and the intent stay the old project's */
+        return -2;
+    }
     u8 *dir = smp_pl_dirp();
     copy(dir, W_DIR, DIR_BYTES);
     smp_dir_ok = 1;
@@ -889,10 +894,24 @@ const char *smp_pl_word(void)
     if (pl_wr_held)
         return "PROJECT LIST NOT SAVED";
     if (pl_refused_act >= 0 && pl_refused_act == active())
-        return "LIST NOT READ: RELOAD";
+        return "NOT SWITCHED: RELOAD";          /* (v0.38: a refused read, or the old list refused) */
     if (smp_pl_boot_case == 10)
-        return "POOLS OFF: LIST UNREAD";
+        return "LIST UNREAD: RESTART";
     return 0;
+}
+
+/* RIFT v0.38 (the v0.38 review's T-B2): the word for two seconds in the browser's title (rec.c's smp_fb_say),
+ * when it changes and when the browser opens, not held over the title's own line */
+void smp_pl_say(void)
+{
+    extern const char *smp_fb_say;
+    extern u32 smp_fb_say_at;
+    const char *w = smp_pl_word();
+    if (w) {
+        smp_fb_say = w;
+        smp_fb_say_at = *(volatile u32 *)0x4058E8D4u;
+    }
+    smp_overlay_dirty = 1;
 }
 
 
@@ -987,13 +1006,22 @@ void smp_pl_poll(void)
         int force = smp_periods - sw_since > 9000u;   /* six seconds: whatever still runs is cut */
         if (!smp_pl_idle(force))
             return;
-        if (dirty && write_owner() != 0)        /* the old project's last changes, into its list */
+        if (dirty && write_owner() != 0) {      /* the old project's last changes, into its list */
             smp_pl_wr_fails++;                  /* (v0.36, R-B4: counted) */
+            /* RIFT v0.38 (the v0.38 review's T-B1): refused: no switch. The pool stays its owner's, whose list
+             * is tried again as before (PROJECT LIST NOT SAVED); once written the word says LOAD again */
+            held(pl_wr_held + 1u);
+            pl_wr_at = *(volatile u32 *)0x4058E8D4u;
+            smp_pl_state = 0;
+            pl_refused_act = sw_slot;
+            smp_pl_say();
+            return;
+        }
         smp_pl_state = 0;
         /* RIFT v0.36 (K-A1): a switch refused for a list the device would not read leaves the pool and its owner
          * as they were; the OS's slot is that project's, and must not adopt this pool as its own (below) */
         pl_refused_act = apply(sw_kind, sw_slot) == -2 ? sw_slot : -1;
-        smp_overlay_dirty = 1;                  /* (v0.38: its word comes or goes) */
+        smp_pl_say();                           /* (v0.38: its word, for two seconds) */
         return;
     }
     /* no event: the slot byte moved anyway (SAVE AS, DELETE of the active slot, a project
