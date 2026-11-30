@@ -44,3 +44,7 @@ for that diff. Every item was judged in the build session and taken by hand.
 | **D-C3** two hoists charge blocks that do not use them | **taken** | SILT's pulse constants only when `p_i < p_n` at the block's start; LIGATURE's `-n`, `1 / -n` only at RATIO <= 0. Bit-exact (`test_silt_program`, `test_ligature_program`). |
 | **D-C4** left behind by the one walk | **taken in part** | The dead else-branch out; `bad_body` is no longer emitted (no caller). The walk's cost in `live.py`'s `cost` and a NaN case in a sounding voice: v0.40. |
 | **D-P1** handles on `main` | **noted** | They leave `main` when v0.39 is published (the publish merges `archive/v45`). |
+
+## Found in the build session
+
+- `test_fascia_live`'s slow LFO sweeps (not in the gate's unit step: `-m not slow`): BEND on the bowed base gives the same render as v0.38 to the bit (click score 3.89); its bar is the worst static setting's, and BEND 127 alone no longer cuts with a click (5.62 in v0.38), so the bar fell to 3.31. FORM on the bell base fails in v0.38 as well. Both are marked as known (xfail) and go to v0.40's look at LFO-swept clicks.
