@@ -995,6 +995,8 @@ from ..perc import program as PP                # noqa: E402  (t146, half: the f
 class FP(Gen):
     """FASCIA's voice program (one slot's block), on Gen's compiler"""
 
+    gmir = False                               # v0.40: set_gen points into the generators' L1 copy (impulsive)
+
     # -- small statements -------------------------------------------------------------------
     def flushw(self, m: Mv) -> None:
         """live._fl on a word: |x| < FLOOR (float32) -> +0 (the leaf fl)"""
@@ -1509,8 +1511,12 @@ class FP(Gen):
         p.seti(3, 13)
 
     def set_gen(self, which: str) -> None:
-        """I0 = the exciter's (u2) generator G or LG"""
+        """I0 = the exciter's (u2) generator G or LG (v0.40: inside impulsive, its copy in T)"""
         p, C = self.p, self.L.C
+        if self.gmir:
+            p.iconst(13, self.L.T + 4 * (EXC[which] - EXC["G"]))
+            p.seti(0, 13)
+            return
         p.ld(13, C["u2"])
         p.iconst(12, 4 * EXC[which])
         p.iop(13, 12, "+", 13)
@@ -1964,8 +1970,43 @@ class FP(Gen):
             p.ld(0, C[f"q{k}"])
             self.st(self.gn(f), 0)
 
+    def gen_mirror(self, into: bool) -> None:
+        """v0.40: the exciter's (u2) two generators, G then LG (2 GEN words, contiguous), into the
+        coefficients' scratch T (L1; written by coeffs, later in the block, before anything reads it)
+        and back"""
+        p, C, L = self.p, self.L.C, self.L
+        n = 2 * GEN.n
+        assert EXC["LG"] == EXC["G"] + GEN.n and n % 2 == 0 and n <= TW * NMAX
+        p.ld(13, C["u2"])
+        p.iconst(12, 4 * EXC["G"])
+        p.iop(13, 12, "+", 13)
+        p.iconst(12, L.T)
+        if into:
+            p.seti(1, 13)
+            p.seti(4, 12)
+        else:
+            p.seti(1, 12)
+            p.seti(4, 13)
+
+        def two():
+            p.ldpost(0, 1)
+            p.ldpost(13, 1)
+            p.stpost(4, 0)
+        p.loop_par(10, n // 2, two, one=11, tail=("st", 4, 13))
+
     def impulsive(self) -> None:
-        """the generator a sample at a time, and under ATK the window (two staggered sums)"""
+        """the generator a sample at a time, and under ATK the window (two staggered sums). v0.40: the
+        generators' 80 words in L1 meanwhile (gen_mirror; about 1,200 L2 accesses a block, the
+        generator's words every sample), then back: every access to them in here is I0's from set_gen"""
+        self.gen_mirror(True)
+        self.gmir = True
+        try:
+            self._impulsive()
+        finally:
+            self.gmir = False
+        self.gen_mirror(False)
+
+    def _impulsive(self) -> None:
         p, C, L = self.p, self.L.C, self.L
         c, ex = self.c, self.ex
         self.gen_ctl("G")
