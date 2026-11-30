@@ -38,9 +38,13 @@ jobs:
           fetch-depth: 0
       - name: The announcements this push added
         id: list
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "files=releases/${{ github.event.inputs.tag }}.md" >> "$GITHUB_OUTPUT"
+            # (the independent review's RIFT-011: the input is data, never shell; only vX.Y or vX.YY)
+            [[ "$INPUT_TAG" =~ ^v[0-9]+\.[0-9]+$ ]] || { echo "::error::not a version tag"; exit 1; }
+            echo "files=releases/$INPUT_TAG.md" >> "$GITHUB_OUTPUT"
           else
             BEFORE="${{ github.event.before }}"
             if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then BEFORE="${{ github.sha }}~1"; fi
@@ -57,6 +61,27 @@ jobs:
           for F in $FILES; do
             test -f "$F" || { echo "::error::$F is missing"; exit 1; }
             TAG=$(basename "$F" .md)
+            [[ "$TAG" =~ ^v[0-9]+\.[0-9]+$ ]] || { echo "::error::$F: not a version"; exit 1; }
+            if [ "$EVENT" = "push" ] && ! gh release view "$TAG" >/dev/null 2>&1; then
+              # (the independent review's RIFT-002) no release without its cleared build: the builds branch
+              # holds TAG-NAME/*.syx and its .gate.json, the record's sha256 the file's, every gate PASS or n/a
+              git fetch -q origin +refs/heads/builds:refs/remotes/origin/builds
+              D=$(git ls-tree --name-only origin/builds | grep -E "^${TAG}-[A-Z0-9]+$" | head -1)
+              [ -n "$D" ] || { echo "::error::$TAG: no builds/$TAG-NAME/"; exit 1; }
+              SYX=$(git ls-tree --name-only origin/builds "$D/" | grep -E '\.syx$' | head -1)
+              [ -n "$SYX" ] || { echo "::error::$TAG: no .syx in builds/$D"; exit 1; }
+              git show "origin/builds:$SYX" > build.syx
+              git show "origin/builds:$SYX.gate.json" > gate.json || { echo "::error::$TAG: no gate record"; exit 1; }
+              python3 - <<'PY' || { echo "::error::$TAG: the gate record does not clear this build"; exit 1; }
+          import hashlib, json, sys
+          g = json.load(open("gate.json"))
+          sha = hashlib.sha256(open("build.syx", "rb").read()).hexdigest()
+          ok = g.get("sha256") == sha and g.get("gates") and all(str(v).startswith(("PASS", "n/a")) for v in g["gates"].values())
+          print("gate record:", "clears" if ok else "does NOT clear", sha)
+          sys.exit(0 if ok else 1)
+          PY
+              rm -f build.syx gate.json
+            fi
             # the first line, "# TITLE", is the release's name; the rest its notes
             head -1 "$F" | sed 's/^# *//' > title.txt
             tail -n +2 "$F" | sed '1{/^$/d}' > body.md
