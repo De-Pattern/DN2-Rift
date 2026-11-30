@@ -1603,7 +1603,7 @@ int smp_fb_cur __attribute__((section(".data"))) = 0;
 int smp_fb_menu __attribute__((section(".data"))) = 0;      /* the SAMPLE ACTION menu: 0 shut, 1 up, 2 DELETE asked;
                                                                * v0.39: 3 +DRIVE's ERASE MOD DATA, 4 and 5 its questions, 6 erasing */
 int smp_fb_mcur __attribute__((section(".data"))) = 0;
-/* v0.29: multi-select (zugada_'s report: no way to delete all the samples sent in). FUNC +
+/* v0.29: multi-select (a tester's report: no way to delete all the samples sent in). FUNC +
  * YES marks a sample, or every sample of a folder at the top; SELECT ALL in the SAMPLE
  * ACTION menu marks the folder's; DELETE takes the marked ones if any, else the sample (or,
  * on a folder, the folder's samples). Marks last until the browser closes. */
@@ -1702,7 +1702,7 @@ void smp_fb_unmark_all(void)
 }
 
 /* v0.45: SELECT UNUSED (the DT2's, manual 13.6.6: "remove all samples that are not used in
- * any pattern in the project from the RAM memory"; Wolljamin). The whole project is in RAM:
+ * any pattern in the project from the RAM memory"). The whole project is in RAM:
  * 128 patterns at project + 0x1C, 122,478 bytes apart, and their 128 kits at project +
  * 0xEF371C, 23,921 apart (dn2_111.h; the live kit is the active pattern's own). A slot is
  * used if any pattern's kit has a sample machine (types 8..13) on a track with SAMP on it,
@@ -1894,7 +1894,7 @@ void smp_fb_delete(int slot, int folder)
             chain[nc++] = g;
         if (smp_fb_mark_count()) {
             /* v0.35: a folder emptied this way (ticked whole, FUNC + YES, then DELETE) goes
-             * too, as one deleted by name does (Kokozi, v0.33: deleted folders stayed in the
+             * too, as one deleted by name does (a tester, v0.33: deleted folders stayed in the
              * list, empty); v0.40: and a folder every sample of which was ticked (its row's
              * FUNC + YES), with the folders inside it */
             for (int f = 2; f < SMP_LIB_FOLDERS; f++)
@@ -1974,7 +1974,7 @@ int smp_fb_load_project(int slot, int folder)
 
 /* the browser's items where it is: N of them; item I as a folder (-> its index, or
  * FB_INCOMING / FB_RECORDED; *slot -1) or a sample (-> -1, *slot its slot) */
-/* v0.33: a +DRIVE folder's samples, listed once (Pablo: slowdowns with a large library; the
+/* v0.33: a +DRIVE folder's samples, listed once (a tester: slowdowns with a large library; the
  * browser walked all 2,048 entries for its count and again for each of its six rows, every
  * redraw). Rebuilt when the folder or the library's index changes. */
 extern u32 smp_lib_rev;
@@ -2342,8 +2342,10 @@ void smp_fb_draw(void *c, int samp)
     hline(c, 0, 127, 55, 0);
     int n = smp_fb_count();
     if (n == 0) {
-        TEXT(c, FONT, 64, 28, CENTRED, "%s", smp_fb_store == 1 ? (smp_fb_folder == -1 ? "+DRIVE EMPTY" : "EMPTY FOLDER")
-                                                 : "NO SAMPLES");
+        extern int smp_lib_state;               /* RIFT v0.35 (the v0.34 review's C7): a fault is not a loss */
+        const char *none = smp_fb_folder != -1 ? "EMPTY FOLDER" : smp_lib_state == -1 ? "+DRIVE NOT READABLE"
+                           : smp_lib_state == 0 ? "+DRIVE NOT READ YET" : "+DRIVE EMPTY";
+        TEXT(c, FONT, 64, 28, CENTRED, "%s", smp_fb_store == 1 ? none : "NO SAMPLES");
         return;
     }
     if (smp_fb_cur >= n)

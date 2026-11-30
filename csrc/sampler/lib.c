@@ -15,7 +15,7 @@
  *                           name then at most 30 characters, byte 30 0). See folder_tree.
  *   + 261 ..                the frames: each sample one extent of whole sectors
  *
- * v0.43 (Wolljamin: "failed: command 30: refused", the 64 folders full): folders 64..127 live
+ * v0.43 (a tester: "failed: command 30: refused", the 64 folders full): folders 64..127 live
  * below the library, between Direct Jump's settings and LIB_SECTOR (nothing else uses those
  * sectors: erase.c, pools.c), as the first 64 do: LIB_HI_AT a header ('DN2F', version, its
  * check), then four sectors of 16 records. A header that does not check (every library before

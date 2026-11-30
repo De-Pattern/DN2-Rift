@@ -1484,7 +1484,7 @@ def main() -> int:
                                   if good else why)
                 later("multisel", "multi-select delete (ColdFire)", "multi-select delete (ColdFire)", [ms_cmd, sorted(EMU_ENV.items())], ms_body)
 
-            # 6i2. v0.45: SELECT UNUSED (the DT2's 13.6.6; Wolljamin). Slots 0..7 loaded. Used: pattern
+            # 6i2. v0.45: SELECT UNUSED (the DT2's 13.6.6). Slots 0..7 loaded. Used: pattern
             # 0's kit, track 0 (ONESHOT) on SAMP 2 (slot 1); pattern 5's kit, track 3 on SAMP 4
             # (slot 3); a SAMP p-lock in pattern 5's table, track 3, step 0, on SAMP 7 (slot 6).
             # A decoy: pattern 7's track 0 is an FM machine whose slot-43 byte is 8 (slot 7):

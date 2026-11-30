@@ -88,7 +88,7 @@ struct slide {
 };
 
 struct slide sl_v[NV] D;
-/* v0.77 (oksami: features that cost every frame when nothing uses them): bit v set while voice v
+/* v0.77 (a tester: features that cost every frame when nothing uses them): bit v set while voice v
  * slides (sl_v[v].n > 0), so the frame's smoother does nothing more than stock's without one */
 static u32 sl_on D = 0;
 u16 sl_cap[NV][NS] D;                           /* per track: the values before the trig */

@@ -23,7 +23,7 @@ by which of them stopped:
 
 So:
 
-- **"Screen stuck, keys dead, audio stopped", no EXCEPTION screen** (Pablo's video, the
+- **"Screen stuck, keys dead, audio stopped", no EXCEPTION screen** (a tester's video, the
   owner's O5): the ColdFire did not take an exception. The two readings that fit are the
   ISR starving the UI for good (a frame that stays too long: a loop in the ISR path whose
   bound depends on data, or a per-frame cost that stays past the frame), or the UI task

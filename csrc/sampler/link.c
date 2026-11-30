@@ -2302,7 +2302,7 @@ int smp_lib_slot_of(int k)
         /* v0.35: the slot's long name too, where it has one (LOAD TO PROJ writes it): two
          * library samples of one length whose names differ past their seventh character
          * (a pack's "808 KICK A" and "808 KICK B") read as one, so the second never loaded
-         * (Pablo, v0.33: "some of them don't update") */
+         * (a tester, v0.33: "some of them don't update") */
         if (meta_ok) {
             const u8 *m = (const u8 *)meta_slot(s);
             if (m[0] == 0xFF && m[4]) {

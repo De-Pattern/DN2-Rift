@@ -1,11 +1,11 @@
 # Overbridge with the mod (v0.41)
 
 The owner asked (2026-11-05, ROADMAP 1b) whether Overbridge is supported on the mod, after
-Pablo Se7en's report that Overbridge did not detect his DN2.
+a tester's report that Overbridge did not detect his DN2.
 
 ## What is known
 
-- **Pablo's report was the Overbridge suite's version, not the mod.** The plugin said the OS
+- **a tester's report was the Overbridge suite's version, not the mod.** The plugin said the OS
   version was incompatible and asked to update the suite: Overbridge 2.26.10 is the first to
   support Digitone II OS 1.11. ptkrm confirmed v0.39 + Overbridge 2.26.10 + Windows 11 + Live
   12 works (Discord, 2026-11-05).
@@ -15,7 +15,7 @@ Pablo Se7en's report that Overbridge did not detect his DN2.
   moves SHARC TDM slots 0..13 (main, tracks 1..16, FX returns, the input) and the reply
   records; the mod's sample link uses TX slots 8..15 (which mode 6 leaves alone on frames
   without USB data) and RX slots 14..15.
-- **A tempo-follow report (Pablo, 2026-11-06)**: with Overbridge's plugin the Digitone
+- **A tempo-follow report (a tester, 2026-11-06)**: with Overbridge's plugin the Digitone
   follows the DAW's tempo even with CLOCK RECEIVE off. That is Overbridge's own sync, set in
   the plugin, not MIDI clock and not the mod.
 
