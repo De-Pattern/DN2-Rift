@@ -1464,12 +1464,16 @@ class SG(OP.OG):
         p.st(C["si"], 0)
         # RIFT v0.40 (the deep review's OPT-04): the pulse's length and level are the block's: 1 / n and its
         # scale once, not every sample of the pulse
-        self.ld(0, V("p_n"))
-        p.iconst(12, 0)
-        p.float_(0, 0, 12)
-        p.st(C["pn"], 0)
-        self.set(c("rpn"), recip(c("pn")))
-        self.set(c("psc"), V("p_a") * sqrt(k(8.0) * c("rpn")))
+        def pconst():                           # (the v0.39 review's D-C3: only a block with a pulse to run)
+            self.ld(0, V("p_n"))
+            p.iconst(12, 0)
+            p.float_(0, 0, 12)
+            p.st(C["pn"], 0)
+            self.set(c("rpn"), recip(c("pn")))
+            self.set(c("psc"), V("p_a") * sqrt(k(8.0) * c("rpn")))
+        self.ld(0, V("p_i"))
+        self.ld(1, V("p_n"))
+        p.if_(0, "LT", 1, pconst, kind="i")
 
         def sample():
             self.set(c("nz"), bi1())

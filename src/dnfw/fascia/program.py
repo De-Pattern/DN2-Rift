@@ -2666,7 +2666,7 @@ class FP(Gen):
             p.if_(0, "LT", 1, bound, fault_test, kind="i")
         p.ld(0, C["tmp6"])
         p.iconst(1, bits(f32(kf("SAT"))))
-        p.if_(0, "GT", 1, past_sat, fault_test, kind="i")
+        p.if_(0, "GT", 1, past_sat, kind="i")   # (at most SAT: under GUARD, no fault: the v0.39 review's D-C4)
 
         def zbad():
             self.ld(0, J("Z"))

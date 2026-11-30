@@ -1493,8 +1493,8 @@ class LG(OP.OG):
         c, B = self.c, self.B
         self.wn("cdi", c("x1"), 16)
         self.tlook("cdn", "cdi", "CDR")            # the ratio, a float: n
-        self.set(c("nn3"), -c("cdn"))              # RIFT v0.40 (the deep review's OPT-07): -n and 1 / -n once a block
-        self.set(c("rnn"), recip(c("nn3")))
+        # RIFT v0.39 (the deep review's OPT-07; D-C3: only where they are read, RATIO not positive): -n, 1 / -n
+        self.cmp(c("cdn"), "LE", k(0.0), lambda: (self.set(c("nn3"), -c("cdn")), self.set(c("rnn"), recip(c("nn3")))))
 
         def body():
             self.iset(c("fire"), 0)
