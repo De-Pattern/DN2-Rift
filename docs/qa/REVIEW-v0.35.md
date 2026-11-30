@@ -7,7 +7,7 @@ last released tag `v0.33` (`56a02d4`): fourteen commits. The first six had
 a slot whose frames fail their sum kept and NOT LOADED (`0821a59`), a load given up tried again (`647f217`), the
 browser's unread +Drive and the handles (`9d4798f`), the manual's KEEP entry (`c012075`). The first review of
 `rc/v0.35` (at `1fb1870`, the CHORUS tree that was released inside v0.33) is kept below, unchanged. This pass's
-items are **K-B1 ... K-B7, K-C1 ... K-C8**, so they do not collide with it.
+items are **K-A1, K-B1 ... K-B7, K-C1 ... K-C8, K-P1**, so they do not collide with it.
 
 Reviewed 2026-11-30 by a fresh session, started at 01:34 UTC with no message, one minute after `rc/v0.35` moved.
 By the task's rule the newest `rc/*` with no review is `rc/v0.31`, which is inside `REVIEW-v0.32.md`; `rc/v0.35`
@@ -25,9 +25,15 @@ unit's cycles. Nothing here is a gate result.
 
 ## K1. Headline
 
-Nothing found that could harm a unit. Nothing found that loses saved data; v0.35's two loader changes make a lost
-take less likely than v0.34 did, and one of them undoes a promise the pools' design makes (K-B2: a slot whose
-frames changed plays silent once, then **as whatever is there**).
+Nothing found that could harm a unit. **One thing could lose saved work, and is not new (K-A1, *read*, second
+commit of this pass): a project's sample list that cannot be read once (the +Drive refusing, at power-on or at
+LOAD) is treated as a list that does not exist.** The project gets the legacy pool or an empty one with no word,
+its samples' frames stop being kept from new recordings, and the next change writes the wrong pool as its list.
+It is in every release since the pools (v0.38 of the mod; every RIFT), so it is no reason to hold v0.35's gate;
+it is the same mistake v0.35 has just mended twice one layer down (a slot's bad read, an unreadable +Drive
+shown as empty). v0.35's two loader changes make a lost take less likely than v0.34 did, and one of them undoes
+a promise the pools' design makes (K-B2: a slot whose frames changed plays silent once, then **as whatever is
+there**).
 
 What a player would meet, most important first:
 
@@ -42,6 +48,31 @@ What a player would meet, most important first:
    in flight (K-B4, K-B5, *read*).
 
 ## K2. Findings
+
+### A: could lose data
+
+**K-A1. One failed read of a project's list is taken for "no list".** *Read*, not reproduced (no emulator), and
+not v0.35's: `pools.c` as it has been since the pools came. `list_read()` (`pools.c:316-345`) tries both copies;
+`copy_read()` (`pools.c:290-314`) answers -1 alike for a copy whose check fails and for a read the device
+refused (`pl_rd() != 0`, `pools.c:198-201`, which is also what `BLK_READY` being 0 at that moment gives). When
+neither copy comes back, `list_read` sets `valid = 0` (`pools.c:341`). From there, with nothing on the screen:
+- at power-on every list is read once (`pools.c:756-757`); a list marked invalid there is no longer in
+  `res_build()` (`pools.c:449-450`), so **its samples' frames are free room** for this session's recordings and
+  LOAD TO PROJ;
+- at a LOAD of that project `apply()` (`pools.c:598-609`) takes the legacy list instead, or, failing that, an
+  **empty pool**, makes the project its owner (`pools.c:649`) and loads it. The player sees other samples in the
+  project's slots, or none;
+- the next change to the pool (an assign, a rename, a kept take) writes that wrong pool as the project's list
+  (`write_owner`, `pools.c:663-669`), into copy 0 (`list_write`, `pools.c:394`: `valid` is 0), with a sequence
+  above both (`pools.c:342`): whichever copy was good is now the older one, or is the one written over.
+The superblock's read does tell the two apart (`sb_load`, "-1 the device refused": the pools are then switched
+off for the session, nothing is written). The lists' read does not. Whether a +Drive read can fail once and work
+the next time on the unit is not known here; S-B7 and C7 (both taken in this release) were taken on the footing
+that it can. *Proposed, not compiled (about 1 h with an `emu_pools` case: one read refused at LOAD, the list
+still there after):* `copy_read` returns -2 for a refused read; `list_read` leaves `valid` and `seq` as they
+were on -2 and returns -2; `apply()` on -2 does not switch (the old pool stays, as when the OS did not keep the
+project) and the page says so; power-on on -2 switches the pools off for the session, as a refused superblock
+does.
 
 ### B: a player would meet it
 
@@ -59,7 +90,7 @@ and the manual's line are not true with the ratio down below about C1, and a p-l
 reaches there from anywhere. The unit test that guards the claim (`test_v035_the_owners_patch_never_rescued`)
 holds one patch at 36, 48 and 59. *Asked:* is 2^-12 for 256 samples measured against the slowest orbit the knobs
 allow, or assumed? A fixed point repeats z exactly; a tolerance near float32's own step would tell the two apart
-(`keep_contour_tol.py`, section K5, has the count).
+(K5 has the count, *run*: it does not; the number of samples is the thing to change, not the tolerance).
 
 **K-B2. A slot whose frames really changed plays silent once, then plays what is there.** *Read*: v0.35 no
 longer empties a slot whose frames fail their sum (`pools.c:920`), it marks it (`link.c:954`) and keeps its
@@ -198,10 +229,12 @@ routines are the first bytes to take back.
 ## K4. What nobody asked
 
 **The subsystem taken: saved data and project changes** (in turn after the STEADY pass's link and loader),
-*read* from the player's seat: `csrc/sampler/pools.c` (the lists, `snapshot`, `write_owner`, `smp_pl_poll`,
-`pl_boot`), and `link.c`'s sums and marks that feed it. **Read in part when this was pushed** (the poll, the
-snapshot, the owner's write, the power-on path; not yet `list_write`, `list_read`, `sb_load`, `apply`); the rest
-follows as a second commit. Not played: no emulator. **Next in turn: MACHINE SEL and the machine pages.**
+*read* from the player's seat: `csrc/sampler/pools.c` (the lists and their two copies, `copy_read`,
+`list_read`, `list_write`, `snapshot`, `res_build`, `apply`, `write_owner`, `pl_boot`, `smp_pl_poll`), and
+`link.c`'s sums and marks that feed it. The first commit of this pass had the poll, the snapshot and the owner's
+write; the second added the lists' read and write, the superblock and `apply` (K-A1 came from there). Not read:
+`erase.c`'s ERASE MOD DATA, the OS's own project file and what RIFT adds to it (the machines' saved bytes, the
+lock store's third record), a project from an older RIFT loading. Not played: no emulator. **Next in turn: MACHINE SEL and the machine pages.**
 
 - **Does stock have this?** No: stock has no samples, so the lists, their two copies and the sums are ours. The
   nearest stock thing is the project's own save, which is all-or-nothing and says so; ours is silent (below).
@@ -210,7 +243,7 @@ follows as a second commit. Not played: no emulator. **Next in turn: MACHINE SEL
   seconds cut a take that is still being written at a project change; what the player loses when it is wrong in
   the safe direction is six seconds of a frozen pool at every LOAD while a recorder trig runs. *Asked:* how long
   does the longest legitimate job (a 48 s take's store) take on the model, against 9,000 periods?
-- **What fails with no sign?** **K-P1 (B, *read*): a list that cannot be written is tried again on every poll,
+- **What fails with no sign?** K-A1 above (a list not read is a list not there). **K-P1 (B, *read*): a list that cannot be written is tried again on every poll,
   for ever, with nothing on the screen.** `write_owner` returns -1 and leaves `dirty` set (`pools.c:663-674`);
   `smp_pl_poll` calls it again the next time round and returns (`pools.c:924-927`), so the fill step below it
   never runs either. On a +Drive that refuses writes the player's pool changes (an assign, a kept take, a
@@ -218,8 +251,16 @@ follows as a second commit. Not played: no emulator. **Next in turn: MACHINE SEL
   brings the old list back. No counter the page reads, no backoff, no word. K-B2 is this subsystem's other
   silent one.
 - **What was never tested?** The lists' cases in `emu_pools` are the build session's own; this pass found no
-  case for: a write that fails (K-P1), frames still wrong at the second load (K-B2), a retry during a switch
-  (K-B5).
+  case for: a read the device refuses (K-A1; `emu_pools.py` was searched for one, not read whole), a write that
+  fails (K-P1), frames still wrong at the second load (K-B2), a retry during a switch (K-B5).
+- **Power loss**, *read*: a list goes into its older copy, parts first, header last (`pools.c:412-416`), and a
+  failed write marks only that copy (`pools.c:417-420`); the reader takes the newer header whose parts check
+  (`pools.c:327-339`). Nothing found there. The superblock's two copies likewise (`sb_load`).
+- **An unsaved project** (`ACTIVE_PROJECT` -1): `write_owner` writes no list for it (`pools.c:665`), so its pool
+  is the image's directory alone, and a LOAD replaces that directory (`apply`). *Asked, not answered here:* is a
+  take kept IN POOL in a project that was never saved then in any list at all, and are its frames still kept
+  from the next recording? The first pass's "buffers emptied at a project change with no question" is the same
+  moment for the buffers; this is it for the pool.
 - **A simpler way?** One "this slot again" list for the loader would serve K-B5's lost push, K-B6's second read
   and the retry, in place of a whole load.
 - **The users' reports.** Not read: the bench is out of this session's reach (seventh review running), so no
@@ -237,9 +278,23 @@ Proposed:
    that stalls later (a knob turned into it) would need the watch armed again by a change of FDBK or pitch.
    Size: 1 h with the tests. The +74 on unwatched voices goes with a second loop body, which costs upload bytes
    (4,523 to spare): not worth it alone.
-2. **The tolerance** (K-B1): see `docs/qa/v0.35/keep_contour_tol.py` and the second commit for the count at
-   2^-16, 2^-20 and 2^-23. A constant only: no bytes, no steps. Sound-touching for the falsely rescued voices
-   alone (they go back to v0.30's); the owner's ear.
+2. **Not the tolerance** (K-B1), *run* (`docs/qa/v0.35/keep_contour_tol.py`): a smaller tolerance does not tell
+   a stall from a slow orbit. Of 94 voices silent with RESCUE off (128 cases at the defaults) and 48 cases at
+   RATIO 0:
+
+   | RESCUE_TOL | silent voices rescued, of 94 | sounding voices rescued, RATIO 0 |
+   |---|---|---|
+   | 2^-12 (as shipped) | 93 | 33 |
+   | 2^-16 | 90 | 30 |
+   | 2^-20 | 84 | 12 |
+   | 2^-23 | 77 | 3 |
+
+   *Proposed, not built (1 to 2 h with the tests; the owner's ear for the low notes):* the count, not the
+   tolerance: z still for one whole period of the slower of the two oscillators, and never fewer than 256
+   samples (`RESCUE_N` from `ix` and `iy`, once a block: no step in the sample loop). A fixed point outlasts any
+   period; a slow orbit moves inside one. The cost is a longer wait before a true stall is rescued at low
+   notes (a period of C1 at RATIO 1 is 1,468 samples, 31 ms). Not tried here: whether it clears all 33.
+   `keep_contour_false_rescue2.py` and `keep_contour_sweep.py` are the two sets to hold it to.
 
 ## K6. For the build session
 
@@ -248,8 +303,8 @@ Proposed:
 2. K-B5: `link.c:1289` wait for `!smp_pl_busy()`, no take running, no store running; clear `l_retry_due` in
    `smp_load()`; put the failed range's flag back at `link.c:1409`.
 3. K-B4: retry the push, not the pool, when the give-up was a push's.
-4. K-B1: the tolerance, or the watch only while the output is under the floor too; a test at RATIO 0, notes 0
-   to 24, RESCUE on equal to off wherever off sounds.
+4. K-B1: the count from the note's period (K5, 2); a test at RATIO 0, notes 0 to 24, RESCUE on equal to off
+   wherever off sounds.
 5. K-B3: the rescue test's floor (0.001) against FDBK 0's level, and FDBK 20 and 80 in it; the manual's line for
    C1 and the slow start.
 6. K-C2: `smp_pl_bad_fix`, `smp_pl_bad_any` and their externs out.
@@ -257,6 +312,8 @@ Proposed:
 8. K-B7: `ship_gate.py:4561` names a file that is not there; the lag as a step at its own bound.
 9. K-C4: a second seed and a control that fails for `bootpoison`.
 10. K-P1: a failed list write counted, backed off, and said.
+11. K-A1: a refused read kept apart from a failed check in `copy_read` / `list_read` / `apply`, and its
+    `emu_pools` case. Grade A: for the owner's line in the usual report.
 
 ## K7. Not checked
 
