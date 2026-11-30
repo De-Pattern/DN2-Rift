@@ -16,6 +16,28 @@ emulator, no ColdFire C compiler, and no access to the bench repository** (a sch
 review running), so no feedback report was read, no screen was drawn and nothing was played. Every C finding is
 *read*. A number is *measured* only where it says so. Nothing here is a gate result.
 
+## 0. Fired a second time: the same commit
+
+The task fired again at 11:59 UTC with the build session's line: v0.37 SAY, `rc/v0.37`, `c9b404643`, the last
+released tag `v0.34`, v0.35 gating, v0.36 queued from `4929a12`, v0.37's diff `4929a12..c9b404643`. `rc/v0.37` has
+not moved and is the commit this report is on; that diff and `4929a12` itself are what this pass read. By the
+charter (one pass a release, no second pass) nothing was reviewed again. What the line adds is which findings are
+also in the two releases ahead of this one (*measured* by `git show` / `git grep` at `065ba3a` and `4929a12`):
+
+| finding | in v0.35 at `065ba3a`? | in v0.36 at `4929a12`? |
+|---|---|---|
+| Y-A1 (a list's older copy taken when the newer is refused) | yes, as part of K-A1: there a refused list is "no list" altogether | **yes: what K-A1's mend left** (`pools.c:346`) |
+| Y-B1 (the words not redrawn), Y-C1 ... Y-C5 | no: v0.37's | no: v0.37's |
+| Y-B2 (`pl_wr_held` kept across a project change) | no | the flag yes, with no word to show it: nothing a player meets; the list given up at a switch with no sign, yes |
+| Y-B3 (a refused LOAD or power-on with no sign) | no: v0.35 has no refusal path | **yes: it is `4929a12`'s own change** |
+| Y-B4 (case 10d) | no | no: v0.37's case |
+| Y-B5 (rows missing), Y-P1 (handles: 33 lines in 14 files at both) | yes | yes |
+| Y-C6 (SELECT UNUSED clears the ticks first) | yes | yes |
+| F-B1, F-C1 ... F-C3 (FASCIA) | yes: `live.py` is the same file | yes |
+
+None is a reason to stop v0.35's gate. Y-A1 and Y-B3 ship in v0.36 as it is queued: its notes should not say more
+of a refused list than "no switch when both copies are refused".
+
 ## 1. Headline
 
 Nothing found in this release's own four commits that could harm a unit. **One grade A item is in `4929a12`, the
