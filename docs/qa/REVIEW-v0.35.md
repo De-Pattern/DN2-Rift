@@ -1,4 +1,278 @@
-# Review of v0.35
+# Review of v0.35 KEEP
+
+**This part is the review of `rc/v0.35` at `c012075`** (v0.35 KEEP, cut on top of v0.34 STEADY), against the
+last released tag `v0.33` (`56a02d4`): fourteen commits. The first six had
+`REVIEW-v0.34.md` (the STEADY pass, at `b81eee8`); this pass read the eight since: LIGHTER's two skips
+(`8634e91`), the STEADY review's items taken (`1deeb59`), CONTOUR's rescue (`c733df7`), the manual (`ac7ad33`),
+a slot whose frames fail their sum kept and NOT LOADED (`0821a59`), a load given up tried again (`647f217`), the
+browser's unread +Drive and the handles (`9d4798f`), the manual's KEEP entry (`c012075`). The first review of
+`rc/v0.35` (at `1fb1870`, the CHORUS tree that was released inside v0.33) is kept below, unchanged. This pass's
+items are **K-B1 ... K-B7, K-C1 ... K-C8**, so they do not collide with it.
+
+Reviewed 2026-11-30 by a fresh session, started at 01:34 UTC with no message, one minute after `rc/v0.35` moved.
+By the task's rule the newest `rc/*` with no review is `rc/v0.31`, which is inside `REVIEW-v0.32.md`; `rc/v0.35`
+had a review of another tree and nothing had read its last eight commits, so this pass took those (as the v0.33
+re-cut's pass did).
+
+**How it was done.** The Python side ran, with the stock OS 1.11, the Digitakt, Machinedrum and Monomachine
+images: CONTOUR's unit tests (60 passed), the model (`contour/live.py`) and the DSP's program in the DSL's run
+mode for the cases in `docs/qa/v0.35/keep_*.py`, and the build for its sizes (`dnfw mods apply`, preflight PASS
+21/21, sha256 1d6ec425..., **not gated, not booted, deleted after**). **No SHARC emulator, no ColdFire emulator,
+no C compiler for the ColdFire, no access to the bench repository** (this session has no tool to add a
+repository; seventh review running): no gate or runner step, no cycle count, no screen, no feedback report.
+Every C finding is *read*. Each item says *read*, *run* (the model) or *measured*. Steps are the DSL's, never the
+unit's cycles. Nothing here is a gate result.
+
+## K1. Headline
+
+Nothing found that could harm a unit. Nothing found that loses saved data; v0.35's two loader changes make a lost
+take less likely than v0.34 did, and one of them undoes a promise the pools' design makes (K-B2: a slot whose
+frames changed plays silent once, then **as whatever is there**).
+
+What a player would meet, most important first:
+
+1. **CONTOUR's rescue also takes voices that are sounding** (K-B1, *run*): with RATIO at 0, 33 of 48 low notes
+   that v0.30's model plays are "rescued" 5 to 103 ms into the note; seven change by more than 10 dB (-33.7 to +15.5). The claim it ships
+   on ("only a voice already silent changes") does not hold.
+2. **The rescued note is there, and comes up slowly, every note** (K-B3, *run*, for the owner's ear): 47 to 80 ms
+   into the note the median rescued voice is 28 dB under the same patch at FDBK 0. C1 with FDBK 80 is still
+   silent after two seconds on four surfaces of four tried.
+3. **A load tried again blanks every sample for the reload, ten seconds after a hiccup the player may not have
+   noticed**, does not wait for a recording or a project change, and does not send again the one push that was
+   in flight (K-B4, K-B5, *read*).
+
+## K2. Findings
+
+### B: a player would meet it
+
+**K-B1. The rescue takes moving voices at low notes with RATIO 0.** *Run*
+(`docs/qa/v0.35/keep_contour_false_rescue2.py`: RESCUE off against on, 300 blocks): `live.py:73-74` calls a
+voice stopped when z has moved less than 2^-12 a sample for 256 samples. A slow orbit does that near its crests
+without having stopped. At the defaults it never happened (`keep_contour_false_rescue.py`: 160 cases, C0 to C2,
+every surface, none; nor with SIZX and SIZY at 10, nor with GRIT full: 48 cases each, none). With RATIO 0 (a
+quarter), notes 0, 12 and 24, FDBK 6 and 40: **33 of the 48 cases are voices that sound with RESCUE off and are
+rescued all the same**, on every surface, at sample 256 to 4,928 (5 to 103 ms into the note). The tail after
+against before: from **-33.7 dB** (EDGE, note 24, FDBK 40) to **+15.5 dB** (CHEB, note 24, FDBK 40); SINE at note
+12 -22.7 and -28.5 dB; 13 of the 33 change by more than 3 dB, 7 by more than 10 dB; the largest difference
+between the two renders is up to 1.27 of full scale. So `live.py:68-71`'s "only a voice already silent changes"
+and the manual's line are not true with the ratio down below about C1, and a p-locked RATIO or a pitch LFO
+reaches there from anywhere. The unit test that guards the claim (`test_v035_the_owners_patch_never_rescued`)
+holds one patch at 36, 48 and 59. *Asked:* is 2^-12 for 256 samples measured against the slowest orbit the knobs
+allow, or assumed? A fixed point repeats z exactly; a tolerance near float32's own step would tell the two apart
+(`keep_contour_tol.py`, section K5, has the count).
+
+**K-B2. A slot whose frames really changed plays silent once, then plays what is there.** *Read*: v0.35 no
+longer empties a slot whose frames fail their sum (`pools.c:920`), it marks it (`link.c:954`) and keeps its
+entry. But the list's sums are written from `smp_pl_slot_sum()` (`pools.c:369`, `snapshot()`), which is 0, "not
+known", for a slot the loader did not pass this load (`link.c:931-940`: `SSUM` is set only by `slot_done`'s good
+path; at power-on it is zeroed, `link.c:2658`). The next write of the owner's list (`pools.c:924` on any change
+to the pool, `pools.c:906` at a project change) therefore records **no sum** for the marked slot, the load after
+that expects none (`pools.c:541`, `622`), gives the DSP whatever the frames hold, and the fill step
+(`pools.c:836`) then records that as the slot's right sum. The header of `pools.c` promises "frames that changed
+behind our back ... play as silence, never as a wrong sample"; after one list write that is no longer so. A bad
+*read* is unharmed by this (the frames are right on the next load, as `emu_pools` case 10b shows); the case the
+sums exist for is not. `emu_pools` has no case with the frames still wrong at the second load after a list
+write. *A fix, not compiled here:* in `snapshot()`, a marked slot keeps the sum its list asked for:
+`W_SUMS[k] = smp_pl_is_bad(k) ? smp_pl_expect(k, dir + 8 + 16 * k) : smp_pl_slot_sum(k);`.
+
+**K-B3. A rescued note comes up slowly, on every note, and C1 with FDBK 80 stays silent.** *Run*
+(`keep_contour_sweep.py`, `_onset.py`, `_rise.py`, `_seam.py`). The rescue does what S-B1 asked: of 528 cases
+(eight surfaces at their defaults, notes 24, 36, 47, 48, 59, 60, eleven FDBK settings) 315 are rescued and 11
+end under 0.001 RMS after 200 blocks; settled, a rescued B3 is within 0.6 dB of C4 in every case tried. What is
+left:
+- **Still silent.** After two seconds held: note 24 with FDBK 80 is at -63.4 dBFS on SINE, FOLD, RING and EDGE
+  (rescued at sample 288 to 1,216, never comes up); RING at 36 with FDBK 80 is at -80.3 dBFS and is **never
+  rescued** (its z never stands still, its output is silent). `test_v035_a_stalled_voice..._is_rescued` passes at
+  0.001 RMS (-60 dBFS), and tries FDBK 3 to 6 only.
+- **Slow.** `note_on` clears `rs` (`live.py:126`, `program.py:166`), so every note stalls again, waits its 256
+  samples (5.3 ms; the rescue came at sample 256 to 1,184 in the sweep) and then builds from nothing. Between 47
+  and 80 ms into the note the 315 rescued voices are at a median **-28.3 dB** against the same patch at FDBK 0
+  (183 more than 20 dB under, 51 more than 40 dB). Within 6 dB of its settled level: SINE at 36, FDBK 20: 160
+  ms; FDBK 80: 620 ms; RING at 24, FDBK 20: 1,170 ms; FOLD at 48, FDBK 80: 910 ms. A sixteenth at 120 BPM is
+  125 ms. Above B3 the centred feedback is slow as well at high FDBK (C4, FDBK 80: 340 to 450 ms on SINE, FOLD,
+  EDGE), so part of this is v0.33's own; below B3 it is on every setting that stalls, from FDBK 2.
+  **For the owner's ear:** a bass line at C2 with FDBK 20 on SINE; the renders can be made from
+  `keep_contour_rise.py` if he wants them (none attached: this pass changed no sound).
+- **The seam where nothing stalls is as it was** (S-B2): at FDBK 80, B3 to C4 steps -27.0 dB on RING, -14.7 dB on
+  FM, -12.6 dB on CHAOS; BITS at FDBK 4 steps +10.5 dB (`keep_contour_seam.py`).
+
+**K-B4. The load tried again is a whole load: every sample blank until its entry is back, with no word.**
+*Read*: `load_poll` (`link.c:1289-1293`) calls `smp_load()` ten seconds after any give-up that is not a
+preview's. `smp_load` clears every overview and slice column (`link.c:1245-1248`) and its first range is the
+directory page with all 128 entries zeroed (`K_BLANK`, `link.c:1349-1351`), so each sounding sample track stops
+until the loader has walked back to its slot (the spans spare the frames, not the walk). In v0.34 a give-up on
+one LIGATURE wiring edit or one settings push cost that push; in v0.35 it also costs a gap in every sample
+track ten seconds later, mid-performance, and the pages say LOADING. How long the gap is was not measured (no
+emulator). *Asked:* a give-up on a push (`K_WIRE`, `K_SETS`, `K_AREA`, `K_ENTRY` of a live edit) wants that push
+again, not the pool; only a give-up inside a whole load wants the whole load.
+
+**K-B5. The retry waits for nothing, and forgets the push it was made for.** *Read*:
+- The retry fires on `smp_lstate == L_IDLE` alone (`link.c:1289`). The other two callers that start a load on
+  their own wait: the +Drive command checks `smp_pl_busy()` (`link.c:2956`), the pools wait for
+  `!rec_running()` and `smp_pl_idle()` (`pools.c:899-905`). Between a project change's steps and while a take
+  records the loader is idle, so the retry can blank the directory under a running take, or load the old
+  project's image half way through a switch. Nothing clears `l_retry_due` when another load starts, so a project
+  loaded cleanly inside the ten seconds is loaded a second time.
+- The comment (`link.c:1406-1408`) says the retry is so "the pushes that ride the loader ... are not stopped for
+  good". The range in flight when the link gave up has already had its flag cleared when it was queued
+  (`smp_sets_due`, `link.c:1044`; `wire_all`, `1053`; `wire_magic`, `1061`; a wiring's bit, `1069`; `area_push`,
+  `1080`), and `smp_load` sets none of them: **the one push that failed is the one push not sent again**. If the
+  magic after the wirings is the range that failed, the DSP has every wiring and no magic for the session.
+  *A fix, not compiled:* at the give-up, `if (l_kind == K_SETS) smp_sets_due = 1; else if (l_kind == K_WIRE)
+  wire_all = 1;` and the slice table's slot back into `area_push`.
+- The gate's dead-link step shows a retry **starts** (`emu_waverider_menu.py:448-462`:
+  `smp_lstate != 0`). Nothing shows the three-a-power-on cap, a retry that **succeeds** (the link back: the
+  slots in, the wiring and the settings at the DSP), or a retry during a take or a switch. The feature's purpose
+  has no test.
+
+**K-B6. A slot NOT LOADED for its sum stays so until the project is loaded again.** *Read*: one bad read marks
+the slot (`link.c:954`); nothing reads it a second time in that load, and the retry of K-B4 is for the link
+only. The player sees NOT LOADED (good: S-B6's and S-B7's word) with no way to ask for another try short of
+loading the project again or a power cycle. S-B7 proposed a second read before giving up; the cheaper form of it
+now: queue the marked slots once more at the end of the same load. The manual should say what NOT LOADED means
+and what to do (not checked: the manual's text was not read this pass).
+
+**K-B7. A FLEX take on PLAY's own first step starts 3.7 to 4.3 ms after the step's note** (the build session's
+own figure, `ship_gate.py:4560-4561`: 176 to 208 samples, outside DN2 mk2's 144, so mk2's `flexlag0` step was
+left out). Not run here. It is a number a player hears as a flam on a loop's downbeat, it is recorded only in a
+comment that points at `docs/qa/TAKEN-v0.35.md`, which is not in the tree (the first pass's is
+`TAKEN-v0.35-first.md`), and it has no gate step at the value it does meet. *Asked:* is 176 to 208 the frame's
+own period (one or two blocks plus the link) or something that can be taken out? A step that holds it at 208
+would at least stop it growing.
+
+### C: untidy, slow or fragile
+
+**K-C1. The rescue's watch is paid by every CONTOUR voice.** *Run* (`keep_contour_steps.py`, the DSL's steps a
+held block, RESCUE on against off): **+74** with FDBK 0 and +71 above B3 (the per-sample test of `wa`,
+`program.py:421`, on voices that are never watched); **+524** (12,027 to 12,551, 4.4 %) at or below B3 with FDBK
+up until rescued, and for a voice that never stalls (the owner's patch) for as long as it sounds; +459 once
+rescued. See K5.
+
+**K-C2. `smp_pl_bad_fix()` is dead** (`link.c:2786-2799`, its `extern` at `pools.c:130`; `smp_pl_bad_any` at
+`link.c:2782` and `pools.c:129` too): nothing calls them since `0821a59`. The image has 1,099 bytes to spare.
+
+**K-C3. The handles are not all out.** *Read* (`git grep`, names not repeated here): `9d4798f` says "every tester
+handle out of comments and docs"; nine comment and docstring lines in eight files still carry one:
+`src/dnfw/organ/live.py:413, 421, 435`, `src/dnfw/perc/program.py:471`, `src/dnfw/sampler/machines.py:235`,
+`src/dnfw/sampler/program.py:2263`, `test/test_libtree.py:104`, `test/test_organ_program.py:171`,
+`docs/mute-research.md:69`. (The credits in README, FIRMWARE.md, the manual and past announcements are the ones
+`TAKEN-v0.34.md` leaves to the owner.) The commit's sweep covered `csrc/`, `scripts/` and most of `docs/`.
+
+**K-C4. `bootpoison` has one seed and no control that fails.** *Read* (`ship_gate.py:705-718`,
+`emu_boot_check.py:88-97`): stock is booted the same way, which shows the poison does not break a good boot. The
+charter asks each step for a negative control that fails: the build it was written for (DN2 mk2's pulled one),
+or a routine that reads its RAM before writing it, is not in the step. Seed 1 only.
+
+**K-C5. NOT LOADED also names the moment before the first load.** *Read* (`smp_page.c:1124-1125, 1158`): a named
+slot with `smp_lstate` idle and no overview says NOT LOADED; at power-on, between the page being drawn and the
+RAM check ending (up to four seconds on a dead link), that is every named slot. Before v0.35 it said EMPTY
+there, which was worse; LOADING would be right while a first load is still owed.
+
+**K-C6. The browser's three words, one unreachable order.** *Read* (`smp_page.c:2345-2348`): inside a folder an
+unreadable +Drive still says EMPTY FOLDER (the folder test comes first). If the folder list can be shown while
+`smp_lib_state` is -1 or 0, that is C7 again one level down.
+
+**K-C7. LIGHTER's idle pass now writes sixteen words every frame** (`rectrig.c:899-908`) where v0.31 to v0.33
+returned at once: right (the fix), and its `flexcore` check has both values (50 then 90). Not counted: no
+ColdFire emulator. The slide smoother's skip (`slide.c:314`) was read against every writer of `sl->n`
+(`slide.c:119, 274, 299, 347`): each sets or clears its bit; nothing found.
+
+**K-C8. ASSIGN's [YES], the combo in the poll, the question's width** (`rec.c:1995-2001`, `735-745`,
+`smp_page.c:3006-3007`): read against S-B3, S-B4, S-B5; 23 characters at most on both lines; `combo_poll` opens
+once a hold and not over a question or NAME; nothing found. Not seen on a screen.
+
+## K3. Time and memory
+
+*Measured* on the scratch build (not gated): no cycle count (no SHARC emulator).
+
+| | v0.33 (8c9a77f) | v0.34 STEADY (b81eee8) | **v0.35 KEEP (c012075)** |
+|---|---|---|---|
+| DSP upload, unpacked, of 1,048,575: bytes to spare | 1,191 | 4,739 | **4,523** (1,044,052) |
+| the image, of the 2 MiB upgrade buffer: bytes to spare | 1,301 | 1,604 | **1,099** (2,096,053) |
+| CONTOUR, the DSL's steps a held block, C3: FDBK 0 / FDBK 4 | not run | 12,024 / 12,027 (RESCUE off, this tree) | **12,098 / 12,551** (12,486 once rescued) |
+
+**The image is the tight one now: 1,099 bytes**, 505 fewer than STEADY, the least since v0.27 (796). The
+preflight refuses a file that does not fit, so this cannot reach a unit; it can stop a release. K-C2's dead
+routines are the first bytes to take back.
+
+## K4. What nobody asked
+
+**The subsystem taken: saved data and project changes** (in turn after the STEADY pass's link and loader),
+*read* from the player's seat: `csrc/sampler/pools.c` (the lists, `snapshot`, `write_owner`, `smp_pl_poll`,
+`pl_boot`), and `link.c`'s sums and marks that feed it. **Read in part when this was pushed** (the poll, the
+snapshot, the owner's write, the power-on path; not yet `list_write`, `list_read`, `sb_load`, `apply`); the rest
+follows as a second commit. Not played: no emulator. **Next in turn: MACHINE SEL and the machine pages.**
+
+- **Does stock have this?** No: stock has no samples, so the lists, their two copies and the sums are ours. The
+  nearest stock thing is the project's own save, which is all-or-nothing and says so; ours is silent (below).
+- **Measured or assumed?** `pools.c:887`'s half second "for a NEW that may follow" and `pools.c:903`'s six
+  seconds before "whatever still runs is cut" are constants with no measurement beside them in the file. The six
+  seconds cut a take that is still being written at a project change; what the player loses when it is wrong in
+  the safe direction is six seconds of a frozen pool at every LOAD while a recorder trig runs. *Asked:* how long
+  does the longest legitimate job (a 48 s take's store) take on the model, against 9,000 periods?
+- **What fails with no sign?** **K-P1 (B, *read*): a list that cannot be written is tried again on every poll,
+  for ever, with nothing on the screen.** `write_owner` returns -1 and leaves `dirty` set (`pools.c:663-674`);
+  `smp_pl_poll` calls it again the next time round and returns (`pools.c:924-927`), so the fill step below it
+  never runs either. On a +Drive that refuses writes the player's pool changes (an assign, a kept take, a
+  rename) are in the image and in no list, the pages look saved, and the next project change or power cycle
+  brings the old list back. No counter the page reads, no backoff, no word. K-B2 is this subsystem's other
+  silent one.
+- **What was never tested?** The lists' cases in `emu_pools` are the build session's own; this pass found no
+  case for: a write that fails (K-P1), frames still wrong at the second load (K-B2), a retry during a switch
+  (K-B5).
+- **A simpler way?** One "this slot again" list for the loader would serve K-B5's lost push, K-B6's second read
+  and the retry, in place of a whole load.
+- **The users' reports.** Not read: the bench is out of this session's reach (seventh review running), so no
+  complaint is named here with its cause and none is listed as unexplained. **This is the charter's part the
+  reviews have never done.**
+
+## K5. Optimizations
+
+None done: nothing here fitted the pass with its proof (no SHARC emulator to hold the DSP to a changed model).
+Proposed:
+
+1. **The watch once a block, or for the note's first blocks only** (K-C1). The stall comes at the note's start
+   in every case found (rescued by sample 1,216 at the latest). Watching the first 64 blocks of a note gives the
+   524 steps a block back to every voice that never stalls, the owner's patch among them, after 43 ms; a voice
+   that stalls later (a knob turned into it) would need the watch armed again by a change of FDBK or pitch.
+   Size: 1 h with the tests. The +74 on unwatched voices goes with a second loop body, which costs upload bytes
+   (4,523 to spare): not worth it alone.
+2. **The tolerance** (K-B1): see `docs/qa/v0.35/keep_contour_tol.py` and the second commit for the count at
+   2^-16, 2^-20 and 2^-23. A constant only: no bytes, no steps. Sound-touching for the falsely rescued voices
+   alone (they go back to v0.30's); the owner's ear.
+
+## K6. For the build session
+
+1. K-B2: `pools.c:369`, the marked slot's sum kept (one line), and an `emu_pools` case: frames still wrong after
+   a list write, still silent.
+2. K-B5: `link.c:1289` wait for `!smp_pl_busy()`, no take running, no store running; clear `l_retry_due` in
+   `smp_load()`; put the failed range's flag back at `link.c:1409`.
+3. K-B4: retry the push, not the pool, when the give-up was a push's.
+4. K-B1: the tolerance, or the watch only while the output is under the floor too; a test at RATIO 0, notes 0
+   to 24, RESCUE on equal to off wherever off sounds.
+5. K-B3: the rescue test's floor (0.001) against FDBK 0's level, and FDBK 20 and 80 in it; the manual's line for
+   C1 and the slow start.
+6. K-C2: `smp_pl_bad_fix`, `smp_pl_bad_any` and their externs out.
+7. K-C3: the nine lines.
+8. K-B7: `ship_gate.py:4561` names a file that is not there; the lag as a step at its own bound.
+9. K-C4: a second seed and a control that fails for `bootpoison`.
+10. K-P1: a failed list write counted, backed off, and said.
+
+## K7. Not checked
+
+- No gate step, no runner step, no emulator of either core: every C item is read; no screen was seen; no cycle
+  count. The DSP was held to its model only by the unit tests that ran (CONTOUR's 60).
+- The bench's feedback reports: not reachable.
+- The manual's and the site's text (`gen_rift_manual.py`, `site/`), `emu_settings.py`'s and
+  `emu_coupled_flexlag.py`'s changes: not read.
+- `fascia.asm` and the generated JSON: not read (the model and the DSL program were; the unit tests hold the
+  one to the other in run mode, not the assembled code).
+- K-B4's gap in milliseconds, K-B7's lag: not measured here.
+- The scratch build was made for its sizes and preflight only: not gated, not booted, not kept.
+
+---
+
+# The first review of v0.35 (`rc/v0.35` at `1fb1870`, 2026-11-29), unchanged
 
 The frozen source `rc/v0.35` at `1fb1870`, against the last released tag `v0.30` (`3e8ba58`): twenty-eight
 commits. v0.31 to v0.34 had `REVIEW-v0.32.md`, `-v0.33.md` and `-v0.34.md`; this pass read the five since
