@@ -154,6 +154,11 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
                 io["refused"] = io.get("refused", 0) + 1
                 return
             data = b"".join(disk.get(sector + k, bytes(512)) for k in range(n // 512))
+            for x in sorted(io.get("garble_once", set())):    # RIFT v0.37 (emu_pools 9c): wrong once, then right
+                if sector <= x < sector + n // 512:
+                    io["garble_once"].discard(x)
+                    o = 512 * (x - sector)
+                    data = data[:o] + bytes(b ^ 0x55 for b in data[o:o + 512]) + data[o + 512:]
             uc.mem_write(buf, data)
         else:
             io["writes"] += 1

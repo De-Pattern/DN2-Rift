@@ -609,6 +609,17 @@ def run(cx):
         written >= 1 and 3 not in dsp_pool() and is_bad(3) == 1 and 3 in pool_names(image_dir()))
     notes["9"] = {"switch": r_x, "mismatch": long("smp_pl_mismatch") - mis0, "dsp": dsp_pool(), "written": written}
     disk[sec] = bytes(b ^ 0x55 for b in disk[sec])         # (put back for what follows)
+    # 9c. RIFT v0.37 (the v0.36 review's R-B3): the same sector read wrong once, then right: the second read in
+    # the same load finds it, the slot plays (its entry at the DSP), no longer marked
+    mis1, again1 = long("smp_pl_mismatch"), long("smp_pl_again")
+    io["garble_once"] = {sec}
+    power_cycle(7)
+    left = io.pop("garble_once", set())
+    facts["9c v0.37: read wrong once and right the next time: the second read finds it, the slot plays"] = (
+        not left and long("smp_pl_mismatch") - mis1 == 1 and long("smp_pl_again") - again1 == 1
+        and dsp_pool().get(3) == "LIBX ON" and is_bad(3) == 0)
+    notes["9c"] = {"mismatch": long("smp_pl_mismatch") - mis1, "again": long("smp_pl_again") - again1,
+                   "dsp": dsp_pool(), "left": sorted(left)}
 
     if stop < 10:
         return {"facts": facts, "notes": notes, "ok": False, "stopped": 10}

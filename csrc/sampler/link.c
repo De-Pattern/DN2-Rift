@@ -1103,6 +1103,10 @@ static int next_range(void)
                 pl_again[k >> 5] |= 1u << (k & 31);
                 pl_bad[k >> 5] &= ~(1u << (k & 31));
                 smp_pl_again++;
+                {                                   /* (v0.37, the v0.36 review's R-B3: LOADING's share for it) */
+                    const u8 *e = DIR + 8 + 16 * k;
+                    smp_walk_total += le32(e + 4) * (e[12] ? 2u : 4u);
+                }
                 if (slot_range((int)k))
                     return 1;
             }
