@@ -2851,6 +2851,8 @@ class FP(Gen):
             p.seti(1, 12)
 
             def variant(inp: bool, og: int):
+                if og != 2:
+                    return fast(inp, og)
                 if og == 2:
                     p.fpass(5, 7)               # F5 = og_prev, F6 = og - og_prev
                     p.iconst(12, L.A["RJ"])
@@ -2880,6 +2882,81 @@ class FP(Gen):
                     p.fop(9, 9, "+", src)
                     p.stpost(1, 9)
                 p.loop_r(10, BLOCK // 2, lambda: (s(), s()), one=11)
+
+            def fast(inp: bool, og: int):
+                """v0.40: the same loop, scheduled two samples at a time into the SHARC's
+                multifunction instructions (a multiply and an add in one; dsl.par). Every
+                product and sum is the one above, of the same operands (a + b as b + a and
+                a * b as b * a at most: IEEE's are the same bits), in the same order per
+                mode, so the output is the same to the bit (test_fascia_program; the runner
+                holds the DSP to this model). og 2 (MORPH's ramp, a block now and then) keeps
+                the loop above. Registers: Y F0, D F8, m F2, k F4, b F6, og F5; the input
+                x F1; t1/t2/t3 F12..F14 (the ALU's second operands), d1/d2 F9; the output
+                read through I2 (= I1; I2 is put back after, as for og 2) into F15/F13|F12, written back through I1."""
+                p.fpass(8, 1)                       # D
+                p.fpass(6, 4)                       # b
+                p.fpass(4, 3)                       # k
+                p.ld(12, C["best"])
+                p.seti(2, 12)                       # I2 reads the output array, I1 writes it
+                P = p.par
+                if inp and og == 1:
+                    def body():
+                        P(("*", 12, 2, 8), ("ld", 1, 4))                     # t1 = m D; x1
+                        P(("*", 13, 0, 4), ("-", 9, 8, 12), ("ld", 15, 2))   # t2 = Y k; d1 = D - t1; o1
+                        P(("*", 14, 1, 6), ("-", 9, 9, 13), ("ld", 1, 4))    # t3 = x1 b; d2 = d1 - t2; x2
+                        P(("+", 8, 9, 14))                                   # D = d2 + t3
+                        P(("+", 0, 0, 8))                                    # Y += D
+                        P(("*", 12, 2, 8))                                   # sample 2: t1
+                        P(("*", 13, 0, 4), ("-", 9, 8, 12))
+                        P(("*", 14, 1, 6), ("-", 9, 9, 13))
+                        P(("*", 9, 0, 5), ("+", 8, 9, 14))                   # w1 = Y1 og; D
+                        P(("+", 0, 0, 8), ("ld", 13, 2))                     # Y += D; o2
+                        P(("*", 3, 0, 5), ("+", 15, 9, 15))                  # w2 = Y2 og; o1 += w1
+                        P(("+", 13, 13, 3), ("st", 1, 15))                   # o2 += w2; store o1
+                    tail = ("st", 1, 13)
+                elif inp:
+                    def body():
+                        P(("*", 12, 2, 8), ("ld", 1, 4))
+                        P(("*", 13, 0, 4), ("-", 9, 8, 12), ("ld", 15, 2))
+                        P(("*", 14, 1, 6), ("-", 9, 9, 13), ("ld", 1, 4))
+                        P(("+", 8, 9, 14))
+                        P(("+", 0, 0, 8))
+                        P(("*", 12, 2, 8))
+                        P(("*", 13, 0, 4), ("-", 9, 8, 12))
+                        P(("*", 14, 1, 6), ("-", 9, 9, 13))
+                        P(("+", 8, 9, 14))
+                        P(("+", 15, 15, 0), ("ld", 12, 2))                   # o1 += Y1; o2
+                        P(("+", 0, 0, 8))
+                        P(("+", 12, 12, 0), ("st", 1, 15))                   # o2 += Y2; store o1
+                    tail = ("st", 1, 12)
+                elif og == 1:
+                    def body():
+                        P(("*", 12, 2, 8), ("ld", 15, 2))                    # t1; o1
+                        P(("*", 13, 0, 4), ("-", 9, 8, 12))                  # t2; d1
+                        P(("-", 8, 9, 13))                                   # D = d1 - t2
+                        P(("+", 0, 0, 8))
+                        P(("*", 12, 2, 8))
+                        P(("*", 13, 0, 4), ("-", 9, 8, 12))
+                        P(("*", 9, 0, 5), ("-", 8, 9, 13))                   # w1 = Y1 og; D
+                        P(("+", 0, 0, 8), ("ld", 13, 2))
+                        P(("*", 3, 0, 5), ("+", 15, 9, 15))
+                        P(("+", 13, 13, 3), ("st", 1, 15))
+                    tail = ("st", 1, 13)
+                else:
+                    def body():
+                        P(("*", 12, 2, 8), ("ld", 15, 2))
+                        P(("*", 13, 0, 4), ("-", 9, 8, 12))
+                        P(("-", 8, 9, 13))
+                        P(("+", 0, 0, 8))
+                        P(("*", 12, 2, 8))
+                        P(("*", 13, 0, 4), ("-", 9, 8, 12))
+                        P(("+", 15, 15, 0), ("ld", 12, 2))                   # o1 += Y1; o2
+                        P(("-", 8, 9, 13))
+                        P(("+", 0, 0, 8))
+                        P(("+", 12, 12, 0), ("st", 1, 15))
+                    tail = ("st", 1, 12)
+                p.loop_par(10, BLOCK // 2, body, one=11, tail=tail)
+                p.fpass(1, 8)                       # D back where the record's store wants it
 
             def by_og(inp):
                 p.ld(12, C["ramp"])
