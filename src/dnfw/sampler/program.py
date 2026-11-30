@@ -3497,7 +3497,7 @@ def pvmix(p: Prog, L: Layout) -> None:
                 p.iop(2, 2, "AND", 12)        # the second, on top
                 # v0.37: at half (-6 dB): int16 / 65536. At full scale the preview sat ~6 dB
                 # over a sample track at its default VOL and LEVEL ((0.78)^2 x 0.79 = 0.48),
-                # which the preview skips (\x0x/, a tester: "really high", "at least 6dB").
+                # which the preview skips (testers: "really high", "at least 6dB").
                 # v0.47: a quarter (-12 dB): int16 / 131072. v0.40 normalised every take to full
                 # scale (it was -6 dBFS since v0.30), which put TRIM's preview of a take 6 dB
                 # over where it sat from v0.37 to v0.39 (the owner: "too loud again", "blown
