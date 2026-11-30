@@ -3818,7 +3818,7 @@ def fsc_frame(sound, machines, tracks: dict, trig=(), others=None, offs=()) -> b
     return f.to_bytes()
 
 
-def fsc_live(panel, notes: dict, blocks: int, slot: int, controls=None):
+def fsc_live(panel, notes: dict, blocks: int, slot: int, controls=None, offs=()):
     """live.py's voice for SLOT (seed slot + 1) on PANEL (or CONTROLS(b)), NOTES = {block: (note,
     vel)} as the frame carries them -> 32 float32 a block"""
     import numpy as np                           # noqa: PLC0415
@@ -3826,6 +3826,8 @@ def fsc_live(panel, notes: dict, blocks: int, slot: int, controls=None):
     v = LV.Voice(seed=slot + 1)
     out = []
     for b in range(blocks):
+        if b in offs:                            # RIFT v0.39: the note-off (before a trig's strike, as the frame)
+            v.note_off()
         if b in notes:
             n, vel = notes[b]
             v.note_on(FB.note_seen(n), FB.vel_seen(vel))
@@ -3940,14 +3942,33 @@ def step_fascia(init, sound, machines, blocks=8) -> dict:
     lb, dmax2 = fsc_vs_live(rr, 0, want)
     steal = {"ok": rr["ok"] and ex[1:] == (0, 0) and lb == 0, "model_mismatch": ex[1:], "live_blocks_differing": lb,
              "max_abs_diff": dmax2}
+    # RIFT v0.39 (the v0.37 review's F-B1): a runaway loop (BEND and COUP at their ends, POS 64, FDBK 32): its state
+    # bounded at SAT (no fault), then its note-off's fade, bit-exact to the model and live.py
+    from dnfw.fascia import bench as FB, live as LV, machines as FSMM      # noqa: PLC0415
+    run_p = dict(FSMM.DEFAULTS)
+    run_p.update(BEND=127, COUP=127, POS=64, FDBK=32)
+    vv = LV.Voice(seed=1)
+    vv.note_on(FB.note_seen(60), FB.vel_seen(1.0))
+    sat_b = next((k for k in range(1000) if (vv.block(FB.panel_seen(run_p)) is not None and vv.sat)), 999) + 1
+    n_rw = sat_b + 40
+    rr = run_blocks(init, lambda b: fsc_frame(sound, machines, {0: (run_p, 60, 1.0)}, trig=(0,) if b == 1 else (),
+                                              offs=(0,) if b == sat_b + 20 else ()), n_rw)
+    want = fsc_live(run_p, {1: (60, 1.0)}, n_rw, 0, offs=(sat_b + 20,))
+    ex = fsc_exact(rr)
+    lb, dmax3 = fsc_vs_live(rr, 0, want)
+    tail = [np.array(b_, np.uint32).view(np.float32) for b_ in fsc_bits(rr, 0)[sat_b + 25:] if b_ is not None]
+    runaway = {"ok": rr["ok"] and ex[1:] == (0, 0) and lb == 0 and bool(tail) and float(np.max(np.abs(tail[-1]))) > 0,
+               "sat_block": sat_b, "model_mismatch": ex[1:], "live_blocks_differing": lb, "max_abs_diff": dmax3}
     checks = {
         "every audition patch: strike and ring bit-exact to the model and to live.py, every block": not bad,
+        "v0.39: a runaway loop bounded (no fault), then faded at its note-off, bit-exact to the model and live.py":
+            runaway["ok"],
         "the idle rule: a short hit rests (zeros from then on), bit-exact to the model and live.py": idle["ok"],
         "a steal (the fade, then the strike) and p-locks moving mid-note: bit-exact to the model and live.py":
             steal["ok"],
     }
     return {"ok": all(checks.values()), "checks": checks,
-            "numbers": {"patches": res, "idle": idle, "steal": steal, "failing": bad}}
+            "numbers": {"patches": res, "idle": idle, "steal": steal, "runaway": runaway, "failing": bad}}
 
 
 # -- RIFT: ORGAN (type 19, docs/organ.md), in FASCIA's walk --------------------------------------

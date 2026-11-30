@@ -70,7 +70,8 @@ class Frame:
             cur = (cur & 0xFFFF0000) | (v & 0xFFFF)
         self.w[word] = cur
 
-    def slot(self, t: int, panel_w: dict[str, int], vel: float, note: float, trig: bool, mtype: int = FM.TYPE):
+    def slot(self, t: int, panel_w: dict[str, int], vel: float, note: float, trig: bool, mtype: int = FM.TYPE,
+             off: bool = False):
         for c, word in panel_w.items():
             self.half(168 + 2 * FM.SLOTS[c][1] + 146 * t, word)
         self.half(P.VEL_OFFSET + 2 * t, vel_word(vel))
@@ -80,6 +81,8 @@ class Frame:
         if trig:
             tw |= 1 << (16 + t)
         self.w[TRIG] = tw
+        if off:                                  # RIFT v0.39: the track's note-off (mask 36, low half)
+            self.w[P.OFF_WORD] = self.w.get(P.OFF_WORD, 0) | (1 << t)
 
 
 def table_mem(L: P.Layout) -> dict[int, int]:
@@ -138,7 +141,8 @@ def events_blocks(events, seconds: float):
     return out
 
 
-def compare_voice(panel: dict, events, blocks: int, slot: int = 0, controls=None, dsp: Dsp | None = None):
+def compare_voice(panel: dict, events, blocks: int, slot: int = 0, controls=None, dsp: Dsp | None = None,
+                  offs=()):
     """one slot playing EVENTS (each a note on that slot) for BLOCKS blocks, the DSP model and
     live.Voice(seed=slot+1) side by side. CONTROLS: block -> panel (p-locks, LFOs), else PANEL.
     -> (dsp output, live output, first mismatching block or None)"""
@@ -152,8 +156,10 @@ def compare_voice(panel: dict, events, blocks: int, slot: int = 0, controls=None
         trig = k in evb
         note, vel = (evb[k][-1][0], evb[k][-1][1]) if trig else (60.0, 1.0)
         f = Frame()
-        f.slot(slot, panel_words(pk), vel, note, trig)
+        f.slot(slot, panel_words(pk), vel, note, trig, off=k in offs)
         got = dsp.block(f, [slot])[slot]
+        if k in offs:                            # (RIFT v0.39: the frame's order: the note-off, then a trig's strike)
+            v.note_off()
         if trig:
             v.note_on(note_seen(note), vel_seen(vel))
         want = v.block(panel_seen(pk))
