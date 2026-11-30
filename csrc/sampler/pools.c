@@ -325,11 +325,14 @@ u32 smp_pl_refused D_ = 0;                     /* RIFT v0.36: list reads the dev
 static int list_read(int p)
 {
     u32 hs[2] = {0, 0};
-    int ok[2] = {0, 0}, refused = 0;
+    int ok[2] = {0, 0};
     for (int c = 0; c < 2; c++) {
         int r = pl_rd(list_sector(p, c), 512u, HBUF);
-        refused |= r != 0;
-        if (r == 0 && h_ok(HBUF, p)) {
+        if (r != 0) {                           /* RIFT v0.37 (Y-A1): a refused header may be the newer */
+            smp_pl_refused++;                   /* copy's: taking the other could step the list back */
+            return -2;
+        }
+        if (h_ok(HBUF, p)) {
             ok[c] = 1;
             hs[c] = HBUF[3];
         }
@@ -342,7 +345,10 @@ static int list_read(int p)
         if (!ok[c])
             continue;
         int r = copy_read(p, c);
-        refused |= r == -2;
+        if (r == -2) {                          /* RIFT v0.37 (Y-A1): refused, not wrong: never fall */
+            smp_pl_refused++;                   /* back to the older copy in its place */
+            return -2;
+        }
         if (r != 0)
             continue;
         li->valid = 1;
@@ -353,10 +359,6 @@ static int list_read(int p)
         copy((u8 *)LSUM(p), (const u8 *)W_SUMS, 512u);
         res_rev++;
         return 0;
-    }
-    if (refused) {                              /* RIFT v0.36 (K-A1): the device refused a read: the list */
-        smp_pl_refused++;                       /* is not known to be gone; leave it as it was */
-        return -2;
     }
     li->valid = 0;
     li->seq = top;
@@ -616,6 +618,15 @@ static int meta_place_ok(const u8 *d)
  * empty pool (NEW). The image's directory, meta block and slice area are rewritten, the
  * superblock names the new owner, and the loader sends the DSP what the new pool needs (the
  * kit's samples first; a sample already in the DSP's memory costs nothing). -> 0 */
+static u32 pl_wr_held D_ = 0, pl_wr_at D_ = 0;   /* RIFT v0.36: a list write failed, and when */
+extern int smp_overlay_dirty;
+static void held(u32 h)                        /* RIFT v0.37 (Y-B1): the browser's title follows the word */
+{
+    if (h != pl_wr_held)
+        smp_overlay_dirty = 1;
+    pl_wr_held = h;
+}
+
 static int apply(int kind, int slot)
 {
     int src = -1;
@@ -684,13 +695,13 @@ static int apply(int kind, int slot)
     smp_pl_src = src;
     smp_pl_switches++;
     dirty = 0;
+    held(0);                                    /* RIFT v0.37 (Y-B2): the word was the old project's */
     res_rev++;
     smp_load();
     return 0;
 }
 
 /* the owner's list := the pool as it is (the owner's decision 2: at once) */
-static u32 pl_wr_held D_ = 0, pl_wr_at D_ = 0;   /* RIFT v0.36: a list write failed, and when */
 u32 smp_pl_wr_fails D_ = 0;
 int smp_pl_unsaved(void) { return pl_wr_held != 0; }   /* RIFT v0.37: the page's PROJECT LIST NOT SAVED */
 
@@ -704,7 +715,7 @@ static int write_owner(void)
     sb_dirsum = smp_dir_ok && smp_hi ? csum(smp_pl_dirp(), DIR_BYTES) : 0;
     sb_store();
     dirty = 0;
-    pl_wr_held = 0;                             /* (v0.36, R-B4) */
+    held(0);                                    /* (v0.36, R-B4) */
     return 0;
 }
 
@@ -988,7 +999,7 @@ void smp_pl_poll(void)
     if (dirty && smp_pl_list_ok() && (!pl_wr_held || *(volatile u32 *)0x4058E8D4u - pl_wr_at >= 3000u)) {
         /* RIFT v0.36 (the KEEP review's K-P1): a list the +Drive will not take is tried again every two
          * seconds, not on every pass (the fill step below waited on it for good); smp_pl_wr_fails counts */
-        pl_wr_held = write_owner() != 0;
+        held(write_owner() != 0);
         if (pl_wr_held) {
             smp_pl_wr_fails++;
             pl_wr_at = *(volatile u32 *)0x4058E8D4u;
@@ -1030,6 +1041,7 @@ void smp_pl_reset(void)                         /* BEGIN or FORGET: every list i
     sb_store();
     res_rev++;
     dirty = 0;
+    held(0);
     expect_clear();
 }
 
