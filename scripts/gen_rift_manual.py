@@ -812,9 +812,15 @@ def build() -> str:
 
 
 VERSIONS = [
+    ("0.38", "TELL", ["The sample browser's title says LIST NOT READ: RELOAD after a LOAD whose project list the +Drive would not read (the pool you had is still playing; load the project again), and POOLS OFF: LIST UNREAD when that happened at power-on.",
+                      "A project list the +Drive keeps refusing is tried after two seconds, then four, eight and so on up to a minute, until it is written.",
+                      "Moving a track between FASCIA, LIGATURE and DIGIDRUM keeps the VOICES you set; picking one of them from another machine still starts it at one voice, and CONTACT and CHORUS always start at one.",
+                      "TRK + CLEAR on a FLEX track puts it back on BUF 01 with its FLEX REC settings at their defaults, as a new FLEX track starts."]),
     ("0.37", "SAY", ["The browser's title tells you why SELECT UNUSED ticked nothing: NOTHING UNUSED, or CAN'T TELL WHAT'S USED.",
                      "PROJECT LIST NOT SAVED shows in the browser's title while the +Drive refuses the project's list; it is tried again every two seconds and the word goes when it is written.",
-                     "LOADING's percent counts a sample's second read."]),
+                     "LOADING's percent counts a sample's second read and no longer jumps back.",
+                     "When the +Drive refuses the newer of a project list's two copies, the list is kept as it was, not swapped for the older copy.",
+                     "SELECT UNUSED keeps your own ticks when it finds nothing to tick."]),
     ("0.36", "ROOM", ["A sample whose audio does not read back right is <b>read a second time</b> in the same load before it is marked NOT LOADED: one bad read no longer costs the sample until the next load.",
                       "Right after power-on a named sample says LOADING, not NOT LOADED, until the first load has begun.",
                       "A project list the +Drive will not take is tried again every two seconds instead of on every pass.",
