@@ -30,6 +30,20 @@ by the charter (one pass a release) nothing was reviewed again. What the line ch
 - **Section 3's left column is v0.38 as it ships**: 695 bytes under the limit, 4,541 in the DSP upload.
 - **S-B1 to S-B4 and S-C1 to S-C4 are in v0.35 and v0.38 too**: no SPALL file differs in v0.39's diff.
 
+## 0a. Fired a third time: the branch had moved (section 8)
+
+The task fired again at 18:16 UTC with no message. Every `rc/*` has a report, so by the task's letter there was
+nothing to take; but `rc/v0.39` had moved seven commits past the one this report read (`4d11ba4` to `5b94816`,
+pushed half a minute before the firing): the take-up of this report's H-A1, H-B1, H-B2, H-C2 and H-P1, six
+optimizations brought forward from v0.40 into three engines, and the start-up animation switched off. None of
+that had been read by a review, and it is what will be gated. **Section 8 is that delta only** (Part 1; Part 2
+was done above and is not repeated). A judgment call against the charter's "no second pass": say if a moved
+branch should not be read again.
+
+**In one line: nothing in the seven commits could harm a unit; every optimization is bit for bit the engine
+before it (*measured*, 221 cases); H-A1's mend reads right; one thing a player will meet (D-B1: the unit now
+starts as a stock one and the release does not say so).**
+
 ## 1. Headline
 
 **Nothing in v0.39's own commits could harm a unit.** One item is grade A by the charter's letter, narrow and
@@ -332,3 +346,168 @@ None done: each needs the SHARC code assembled again (no selache here). **Propos
 - The manual and quick guide as PDFs.
 - SPALL on the unit or the SHARC emulator; its pages (what TUNE, DENS and SIZE show), its LFO and p-lock
   behaviour, its saved data, the guard's handling of it, MEM's exact repeat, CLMP beyond its two ends.
+
+## 8. The third firing: `4d11ba4..5b94816`
+
+Reviewed 2026-11-30, fired 18:16 UTC, pushed inside the 45 minutes. Items are **D-...**.
+
+**How it was done.** `pools.c` and the gate's files by reading. The engines ran: the DSL program (the model the
+SHARC code is held to) and `live.py`, in the tree at `4d11ba4` and at `5b94816`, the same cases in both
+(`docs/qa/v0.39/delta.py`, `delta_silt.py`; results in `delta_summary.json`). FASCIA's two HOLD tests
+(`test_fascia_program.py -k "runaway or bounded"`) ran in the new tree: 2 passed. Both trees were built for
+their sizes (`dnfw mods apply`, preflight 21/21, **not gated, not booted, deleted**). As before: no ColdFire or
+SHARC emulator, no C compiler, no selache, no bench repository (twelfth review). Steps are the DSL model's,
+not the unit's cycles.
+
+### 8.1 Headline
+
+- **No grade A.** H-A1's mend (`pools.c:848-854`) is in the right place and holds in the four power-ons walked
+  by reading (below). Not run.
+- **The six optimizations are bit-exact (*measured*).** 221 cases, old program against new program and new
+  program against `live.py`: 0 differ. CONTOUR 83 (every SURF, DRFT 0 / 1 / 64 / 127, every control at both
+  ends, 30 random panels), LIGATURE 73 (CDIV and DUST wired alone, 60 cases, which no factory patch has; the
+  13 patches), SILT 65 (every MAT x GEST, 24 random panels; 19 of them run the pulse).
+- **The one walk gives back 934 of HOLD's 1,014 steps** (*measured*): a ringing FASCIA block 49,127 to 48,193
+  (v0.38: 48,113). FASCIA's object is 120 bytes smaller. Section 1's 329 notes in `live.py`, `4d11ba4` against
+  `5b94816` (0.3 s each, the note-off at 0.2 s): all 329 the same bits, 13 bounded in both, no fault.
+- **Room (*measured*): 31,096 bytes under the 2 MiB limit** (was 392). The DSP upload: 3,619 to spare (was
+  3,499): the animation's room is image room, none of it is the DSP's.
+
+### 8.2 Findings
+
+**D-B1 (B, *read*). The unit now starts as a stock one, and nothing tells the player.** `waverider.py:49`
+`BOOTANIM = False`: the RIFT logo and the version over its last frame are gone; the stock start-up runs. The
+manual's v0.39 entry (`gen_rift_manual.py:815-816`) has no line for it. A player who flashes v0.39 and sees
+Elektron's start-up where RIFT's was will take the flash for failed, and may flash again (ten minutes each,
+and the one risky act there is). The version is still at the top of the +Drive browser, which he has to know.
+One line in the manual's entry and in the announcement: the start-up logo is gone (to make room), the unit
+starts as stock, RIFT's version is at the top of the sample browser.
+
+**D-C1 (C, *read*). With a list owed, a power-on on a project that has no list says RELOAD, and never adopts.**
+`pools.c:852`: `pl_refused_act = act` for any `act != smp_pl_owner`, also where `LINFO[act]` is not valid (the
+old case 8: "the pool stays, and is the new slot's"). Once the owed list is written the word is NOT SWITCHED:
+RELOAD, with nothing to switch to, and `:1049` keeps the old owner for the rest of the power-on, so every
+later edit goes into the old owner's list while the OS is on the other project. Holding the adoption until
+the list is written is right (it is H-A1's fourth bullet); after the write it need not hold: clear
+`pl_refused_act` there when `act`'s list is not valid, and the poll adopts as case 8 did. No data is lost
+either way. Not run; no step has it (10k's project 9 has a valid list).
+
+**D-C2 (C, *read*). 10k's control does not fail.** `emu_pools.py:848-850` names 10j as the control. 10j passes
+with and without the mend, so it shows nothing about it. The control is 10k on `4d11ba4`'s `pools.c`: owner 9
+after the power-on and `OLDBLD3` in no list. If that was run, say so in the step's comment; if not, run it
+once before the gate (the charter: a control that fails).
+
+**D-C3 (C, *measured*). Two of the six charge the blocks that do not use them.**
+
+- SILT OPT-04 (`silt/program.py:1467-1472`): the pulse's 1 / n and scale are now computed on every block,
+  pulse or none. The init patch (a bowed FIBER: no pulse, ever) pays +32 steps a block (22,877 to 22,909); up
+  to +61 in one case; 46 of the 65 cases never run a pulse. Where the pulse runs its length the block saves
+  2,531. Over the 19 pulse cases -4.0 %, over all 65 -1.3 %. Under `p_i < p_n` (the integer test the loop
+  already makes) it would cost nothing elsewhere, and is bit-exact by the same argument.
+- LIGATURE OPT-07 (`ligature/program.py:1496-1497`): `-n` and `1 / -n` once a block for every CDIV, where
+  only the three negative RATIOs of sixteen read them: +23 steps a block at a positive RATIO, -105 at a
+  negative one. Under `cdn < 0`.
+
+  Small either way; they are in the report because "bit-exact, and cheaper" is true of four and "cheaper on
+  the patches that use it" of two.
+
+**D-C4 (C, *read*). Left behind by the one walk.** `fascia/program.py:2724` `bad_body` has no caller now.
+`:2669` the first test's else-branch calls `fault_test` on a number that is at most SAT (1e3) and so never at
+GUARD (1e4): dead in the DSP, about six words. `live.py`'s `cost` still has no term for the walk (H-B2's second
+half). The NaN and infinity branch of the new walk (`past_sat`'s else) was not run here on either side, and no
+test in `test_fascia_program.py` puts a NaN into a sounding voice's body (the power-on fill at `:158` is a
+voice that has not been struck).
+
+**D-P1. The two handles are still on `main`.** `rc/v0.39` has them out (`docs/user-reports.md`); `main`'s copy
+has both until this lands there, and the history keeps them after.
+
+**Read and found right:**
+
+- **H-A1's mend, four power-ons** (`pl_boot`, with the write refused in case 6). (1) The OS on another project
+  with a valid list (old case 7): no `apply()`, the owner kept, `pl_refused_act` stops the poll's adoption
+  (`:1049`), the back-off writes the old owner's list, then the word. This is 10k. (2) No list for it (old
+  case 8): D-C1. (3) A switch cut by power-off (`sb_pend` set, old cases 3 and 4): not completed; `sb_pend`
+  stays in the superblock, `write_owner` stores it again with the list's sum, and the next LOAD or the next
+  power-on (case 3, the image now its list's) completes it. (4) The OS had loaded a project already (old case
+  2): `seen_loads` is 0, the poll takes the load as an event and T-B1's rule holds it. `dirty` can only be
+  `owe()`'s at that line (`smp_pl_on` is set a few lines above; nothing sets `dirty` while it is 0), and the
+  case needs `smp_dir_ok`, so old case 5 cannot be skipped by it. The K-B2 block skipped by the early return
+  would not have run (the list is not the image's).
+- **The one walk** against the two it replaces: the largest magnitude as bits (masked to 31, a signed MAX of
+  non-negatives), past SAT and under infinity's bits: scaled, and then at most SAT, so the fault test it no
+  longer makes afterwards could not have fired; infinity or a NaN: the fault, where before the scale turned
+  infinity into a NaN and the fault test caught that (the same end; `sat` is no longer set on the way, and a
+  resting voice does not read it). `live.py:1535-1540` says the same. The body left selected after it is the
+  one the old order left.
+- **CONTOUR**: the tree gives 0..7 the surfaces the eight tests did (a word outside 0..7 now lands on surface
+  0 or 7 where before it kept the last `z1`; the knob cannot make one). `drft` is DRFT squared x 0.6, never
+  negative, so `> 0` is `!= 0`; the old product at DRFT 0 was a signed zero added to sums that are not zeros
+  of the other sign, so the same bits (and the 64 cases with DRFT 0 say so). `ff` and `rnn` are new names in
+  their programs.
+- **LIGATURE DUST**: with A not connected the rate is the block's, so its two coefficients once; connected,
+  the old order. **SILT**: `p_n` and `p_a` are written at the strike (`:1039-1051`), before the sample loop.
+- The manual's HOLD line (`gen_rift_manual.py:815`) now says what the measurements say (H-B1). The runner's
+  part asserts the patch was bounded (H-C2, first half).
+
+### 8.3 Time and memory
+
+*Measured* as section 3 (not gated, deleted):
+
+| | `4d11ba4` | `5b94816` |
+|---|---|---|
+| image under the 2 MiB USB limit | +392 (2,096,760) | **+31,096 (2,066,056)** |
+| DSP upload, unpacked, of 1,048,575 | 1,045,076 (3,499 to spare) | 1,044,956 (3,619 to spare) |
+| DSP upload, stored | 670,600 | 670,592 |
+| the C chunk | 202,928 | 202,960 (+32) |
+| FASCIA's object (all its engines) | 142,442 | 142,322 (-120) |
+
+The DSL model's steps for one sounding block of the case named, the same block before and after (every block's
+sums are in `delta_summary.json`):
+
+| | before | after |
+|---|---|---|
+| FASCIA, init, ringing | 49,127 | 48,193 (-1.9 %) |
+| CONTOUR, init (DRFT 0) | 12,490 | 11,050 (-11.5 %) |
+| CONTOUR, DRFT 127 | 12,490 | 12,202 (-2.3 %) |
+| CONTOUR, all 83 cases, every block | | -9.6 % |
+| LIGATURE DUST, A not connected | 19,561 | 18,602 (-4.9 %) |
+| LIGATURE DUST, A connected | 21,491 | 21,493 |
+| LIGATURE CDIV, RATIO negative / positive | 18,958 / 18,832 | 18,853 / 18,855 |
+| SILT, init (no pulse) | 22,877 | 22,909 (+0.14 %) |
+| SILT, a block with the pulse running | 29,363 | 26,832 (-8.6 %) |
+
+The DSP's room is still the tight one: 3,619 bytes, and the preflight floor (asked for a fifth time) would now
+be about that room, not the image's.
+
+### 8.4 Seen on the way (outside the diff, *measured*, `live.py`)
+
+**D-C5 (C). SILT's first note after its slot becomes SILT waits for the clear.** A trig in the first 24 blocks
+(16 ms; `silt/live.py:237`) sounds at block 25 whichever block it came in. On a pattern change that makes a
+track SILT with a trig on its first step, that note is up to 16 ms late; the same after the guard wipes a
+slot. By design (the lines clear 512 words a block) and not lost; a row, and a question: could the note start
+on the cleared part and the clear finish behind it?
+
+### 8.5 For the build session
+
+1. D-B1: the line in the manual's v0.39 entry and the announcement (the logo gone, the version's place).
+2. D-C2: 10k against `4d11ba4`'s `pools.c`, once, and the comment.
+3. D-C1: after the owed write succeeds, drop `pl_refused_act` when the OS's project has no valid list; a case.
+4. D-C3: the two hoists under their tests (`p_i < p_n`; `cdn < 0`). Either release.
+5. D-C4: `bad_body` out; the dead else-branch; `live.py`'s cost term; a NaN in a sounding body, both sides.
+6. D-P1: `docs/user-reports.md` on `main`.
+7. Still owed from sections 2 and 6 and not in the seven commits: H-B3 (no way on from a list never taken),
+   H-C1, H-C3 (the fill's `owe()` has no step), H-C4's rows, H-C6 (`docs/QA.md` and the ledger are not in the
+   build tree), the SPALL rows, `docs/qa/TAKEN-v0.39.md`.
+
+### 8.6 Not checked (this firing)
+
+- Nothing ran on an emulator: 10k, the boot from reset with the stock start-up, the gate's "stock start-up"
+  check (`ship_gate.py:683-694`) are the gate's. The boot path changed on the day of the gate: the boot steps
+  are the ones to watch.
+- Whether `fascia.asm` is the program in the four `program.py` files (it needs selas to resolve; the runner's
+  parts hold the assembled code to the model) and whether `waverider_code.json` is the C in `csrc/` and
+  carries 0.39 (`code-fresh`).
+- 12 of the 221 cases are silent (4 CONTOUR, 6 CDIV with nothing on A, 1 DUST, 1 patch at that note): equal,
+  but they say little.
+- CDIV and DUST inside a larger wiring, their settings moving mid-note, tempo other than 120.
+- Any cost on the unit's model; how anything sounds.
