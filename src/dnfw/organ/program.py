@@ -1180,7 +1180,46 @@ class OG(Gen):
         p.ld(2, C["lvl"])                      # lv
         p.ld(3, C["sh"])                       # sh
 
+        def fast():
+            """v0.40: the loop below without the crossfade (three ranks of four, every block), its
+            constants out of the loop: F15 = 256.0, R7 = 0xFF, R3 = 0 (sh, unused here), R11 = 1
+            (the loop's), and the store done in the count's instruction (dsl.loop_par). The same
+            operations on the same values, in the same order: the same bits."""
+            p.fconst(15, float(LV.ORG_N))
+            p.iconst(7, LV.ORG_N - 1)
+            p.iconst(3, 0)
+
+            def one():
+                p.fop(0, 0, "+", 1)
+                p.if_(0, "GE", 15, lambda: p.fop(0, 0, "-", 15))
+                p.trunc(12, 0)
+                p.iop(12, 12, "AND", 7)        # i0
+                p.float_(4, 12, 3)
+                p.fop(4, 0, "-", 4)            # fr
+                p.iop(13, 11, "+", 12)
+                p.iop(13, 13, "AND", 7)        # i1
+                p.lsh(12, 12, 2)
+                p.lsh(13, 13, 2)
+                p.iop(14, 8, "+", 12)
+                p.seti(1, 14)
+                p.ldi(5, 0, 1)
+                p.iop(14, 8, "+", 13)
+                p.seti(1, 14)
+                p.ldi(6, 0, 1)
+                p.fop(6, 6, "-", 5)
+                p.ldi(13, 0, 4)                # out
+                p.fop(6, 6, "*", 4)
+                p.fop(5, 5, "+", 6)            # a
+                p.fop(5, 5, "*", 2)
+                p.fop(13, 13, "+", 5)
+            p.iconst(12, L.A["yb"])
+            p.seti(4, 12)
+            p.loop_par(10, BLOCK, one, one=11, tail=("st", 4, 13))
+
         def body(xf: bool):
+            if not xf:
+                return fast()
+
             def one():
                 p.fop(0, 0, "+", 1)
                 p.fconst(4, float(LV.ORG_N))

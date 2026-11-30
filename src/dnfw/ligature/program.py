@@ -54,6 +54,9 @@ PROW = NB * ROW + 2                           # a patch: its 12 rows, OUT, BMOVE
 # v0.12: "rows" is the wiring this block plays, decoded from the WIRE area (or a copy's address
 # of a factory patch's): after "buf", so reset() (blk, buf) leaves it
 VOICE.w("blk", n=NB * BSTRIDE).w("buf", n=NB * BLOCK).w("rows", n=PROW)
+# v0.40: the wiring decoded into rows, as it was read: "wc_ok" 1 once rows hold slot "wc_k"'s words "wc"
+# (the voice's clear at its start zeroes wc_ok; only wired() writes rows)
+VOICE.w("wc_ok", "wc_k").w("wc", n=LV.WWORDS)
 VOICE_WORDS = VOICE.n
 assert 4 * VOICE_WORDS <= STRIDE, VOICE_WORDS
 
@@ -621,6 +624,35 @@ class LG(OP.OG):
         p.iop(0, 12, "+", 13)
         p.st(C["prow"], 0)
         p.st(C["wdst"], 0)
+        # v0.40 (the speed pass): rows already hold this slot's words, decoded (wc_ok, wc_k = k, wc = the
+        # slot's WWORDS words as they are now): nothing to decode. R8 = the OR of every difference
+        p.ld(12, C["wsrc"])
+        p.seti(1, 12)
+        p.ld(12, C["vba"])
+        p.iconst(13, 4 * VOICE["wc"])
+        p.iop(12, 12, "+", 13)
+        p.seti(4, 12)
+        p.iconst(8, 0)
+
+        def same():
+            p.ldpost(0, 1)
+            p.ldpost(9, 4)
+            p.iop(0, 0, "-", 9)
+            p.iop(8, 8, "OR", 0)
+        p.loop_r(10, LV.WWORDS, same, one=11)
+        self.ld(0, self.V("wc_k"))
+        p.ld(9, C["kraw"])
+        p.iop(0, 0, "-", 9)
+        p.iop(8, 8, "OR", 0)
+        self.ld(0, self.V("wc_ok"))
+        p.iconst(9, 1)
+        p.iop(0, 0, "-", 9)
+        p.iop(8, 8, "OR", 0)
+        p.ifz(8, "NE", self.decode)
+
+    def decode(self) -> None:
+        """the slot's words (from C['wsrc']) into rows (from C['wdst']), then the words kept (wc, wc_k, wc_ok)"""
+        p, C, L = self.p, self.L.C, self.L
         p.iconst(0, NB)
         p.st(C["cnt3"], 0)
 
@@ -687,6 +719,25 @@ class LG(OP.OG):
         p.iconst(12, 0xFFF)
         p.iop(0, 0, "AND", 12)
         p.sti(1, 4, 0)
+        # v0.40: the words this decode read, kept (wsrc again from k: the rows' loop moved it)
+        p.ld(0, C["kraw"])
+        self.st(self.V("wc_k"), 0)
+        p.iconst(12, 4 * LV.WWORDS)
+        p.mul_ssi(0, 0, 12)
+        p.ipass(8, 0)
+        p.iconst(12, L.wire + 4 * LV.WHDR)
+        p.iop(0, 8, "+", 12)
+        p.seti(1, 0)
+        p.ld(12, C["vba"])
+        p.iconst(13, 4 * VOICE["wc"])
+        p.iop(12, 12, "+", 13)
+        p.seti(4, 12)
+
+        def keep():
+            p.ldpost(0, 1)
+            p.stpost(4, 0)
+        p.loop_r(10, LV.WWORDS, keep, one=11)
+        self.iset(self.V("wc_ok"), 1)
 
     def block_i(self) -> None:
         """block bi: its row, its settings, its inputs, its kernel"""

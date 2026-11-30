@@ -114,6 +114,8 @@ class Layout:
         for name, n in ARRAYS.items():
             self.A[name] = at
             at += 4 * n
+        self.A["mir"] = at                    # v0.40: the voice's copy in L1 while it renders (render)
+        at += 4 * VOICE_WORDS
         self.words_end = at
         assert at <= fascia.scratch_end, (at - fascia.scratch_end, "DIGIDRUM's words must fit in FASCIA's arrays")
         self.scratch, self.scratch_end, self.base5 = fascia.scratch, fascia.scratch_end, fascia.base5
@@ -501,10 +503,41 @@ class DG(OP.OG):
     # -- live.Voice.sample, a type's routine: 32 raw samples into `raw` ---------------------------------
     def render(self) -> None:
         V = self.V
+        # v0.40 (the speed pass): the voice's words in L1 while it renders (its sample loops read and
+        # write them every sample: about 1,300 L2 accesses a block), then back. Every access to the
+        # voice in here is I2's (the noise leaf's too), and nothing else reads it meanwhile: the same
+        # words, the same results (test_digidrum_program; the runner's digidrum part)
+        self.mirror(True)
         for j, ty in enumerate(TYPES):
             name = "r_" + "".join(x[0] for x in ty.split())
             self.icmp(self.Vi("ty"), "EQ", j, lambda ty=ty, name=name: self.rt(name, lambda: self.samples(ty)))
         self.post()
+        self.mirror(False)
+
+    def mirror(self, into: bool) -> None:
+        """the voice (c('vba'), L2) into A['mir'] (L1) and I2 there, or back and I2 the voice again"""
+        p, C, L = self.p, self.L.C, self.L
+        assert VOICE_WORDS % 2 == 1
+        if into:
+            p.ld(12, C["vba"])
+            p.seti(1, 12)
+            p.iconst(12, L.A["mir"])
+            p.seti(4, 12)
+        else:
+            p.iconst(12, L.A["mir"])
+            p.seti(1, 12)
+            p.ld(12, C["vba"])
+            p.seti(4, 12)
+
+        def two():
+            p.ldpost(0, 1)
+            p.ldpost(13, 1)
+            p.stpost(4, 0)
+        p.loop_par(10, VOICE_WORDS // 2, two, one=11, tail=("st", 4, 13))
+        p.ldpost(0, 1)
+        p.stpost(4, 0)
+        p.iconst(12, L.A["mir"]) if into else p.ld(12, C["vba"])
+        p.seti(2, 12)
 
     def samples(self, ty: str) -> None:
         p, C, L = self.p, self.L.C, self.L
