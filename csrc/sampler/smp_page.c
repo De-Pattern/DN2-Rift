@@ -1128,11 +1128,17 @@ static void waveform(void *c, int slot, int x0, int cy)
                                 || smp_load_owed());
         extern u32 smp_walk, smp_walk_total;    /* v0.31: how far the pool's load is */
         static char pc[12] __attribute__((section(".data")));
+        static u32 pc_top __attribute__((section(".data"))) = 0;
+        if (!loading)
+            pc_top = 0;
         if (loading && smp_walk_total) {
             u32 p = smp_walk_total > 0x01000000u ? smp_walk / (smp_walk_total / 100u)
                                                  : smp_walk * 100u / smp_walk_total;
             if (p > 99u)
                 p = 99u;
+            if (p < pc_top)                     /* RIFT v0.37 (Y-C1): a second read adds to the total; */
+                p = pc_top;                     /* the figure holds rather than falls */
+            pc_top = p;
             const char *w = "LOADING ";
             int i = 0;
             while (w[i]) { pc[i] = w[i]; i++; }
@@ -1768,15 +1774,22 @@ int smp_fb_unused_scan(u32 used[4])
 int smp_fb_mark_unused(void)
 {
     u32 used[4];
-    smp_fb_unmark_all();
-    if (smp_fb_unused_scan(used))
-        return -1;
+    if (smp_fb_unused_scan(used))               /* RIFT v0.37 (Y-C6): the player's own ticks are kept */
+        return -1;                              /* unless there is something to tick in their place */
     int n = 0;
-    for (int k = 0; k < 128; k++)
-        if (!smp_slot_empty(k) && !((used[k >> 5] >> (k & 31)) & 1u)) {
-            smp_fb_mark(k, 1);
-            n++;
-        }
+    for (int pass = 0; pass < 2; pass++) {
+        if (pass && !n)
+            break;
+        if (pass)
+            smp_fb_unmark_all();
+        for (int k = 0; k < 128; k++)
+            if (!smp_slot_empty(k) && !((used[k >> 5] >> (k & 31)) & 1u)) {
+                if (pass)
+                    smp_fb_mark(k, 1);
+                else
+                    n++;
+            }
+    }
     return n;
 }
 

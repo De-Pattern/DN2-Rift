@@ -55,9 +55,9 @@ typedef unsigned char u8;
 #define F_RELEASE 0x10
 #define K_TRIG1 25                              /* the sixteen [TRIG] keys: 25..40 (digikit's panel map) */
 enum { K_PLUS = 52, K_MINUS = 54 };          /* RIFT v0.36: the transpose keys [+] and [-] (upstream degreetranspose's codes) */
-u32 smp_combo_opens __attribute__((section(".data"))) = 0;
+u32 smp_combo_opens __attribute__((section(".data"))) = 0;   /* RIFT v0.36: [+] + [-] opened +DRIVE's menu (the gate reads it) */
 const char *smp_fb_say __attribute__((section(".data"))) = 0;   /* RIFT v0.37: the browser's word for two seconds */
-u32 smp_fb_say_at __attribute__((section(".data"))) = 0;   /* RIFT v0.36: [+] + [-] opened +DRIVE's menu (the gate reads it) */
+u32 smp_fb_say_at __attribute__((section(".data"))) = 0;
 u32 smp_pm_at[2] __attribute__((section(".data"))) = {0, 0};   /* RIFT v0.34: when [-] (0) and [+] (1) went down */
 enum { PM_HOLD = 180 };                         /* 120 ms at 1,500 frames a second */
 enum { K_TRIG = 1, K_MOD = 6, K_PRESET = 7, K_SETTINGS = 8, K_YES = 10, K_UP = 11, K_NO = 12,
@@ -749,6 +749,10 @@ static void combo_poll(void)
 void rec_poll(void)
 {
     combo_poll();
+    if (smp_fb_say && *(volatile u32 *)0x4058E8D4u - smp_fb_say_at >= 3000u) {
+        smp_fb_say = 0;                         /* RIFT v0.37 (Y-B1): the word goes by itself */
+        smp_overlay_dirty = 1;
+    }
     extern void tn_poll(void);                  /* v0.61: the project's tuning (tune.c) */
     tn_poll();
     /* v0.48: a turned control's value shows for a second (smp_page.c shows()); then its
