@@ -99,5 +99,4 @@ left (computed from the count above). At v0.30 the same: smp.asm and pvmix did n
   when the guard left the voice out for one block. Cleared only on a note's block, and then only the span the taps
   reach or spread under the start-up fade, would give most of it back. See `REVIEW-v0.35.md`, B1.
 - **The voice order, v0.35**: 1,566 steps with nothing of ours, 6,718 with sixteen held (fair turns off: v0.33's).
-
 - **FASCIA's end test** (2026-11-30, the review of v0.37): the init patch's voice is held to 5.35 s; its output's peak in the half second to 4.5 s is -65.5 dB and to 5.0 s -77.0 dB (`live.py`, C4, velocity 127). The test is on the bodies before the VCA at -100 dB. A voice that feeds itself (any FDBK from 8, XMOD TRADE) never ends and costs its block until the track's next note. See `REVIEW-v0.37.md`, F-B1 and F-C3.

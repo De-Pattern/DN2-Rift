@@ -25,7 +25,7 @@ that makes the pool one change older (a recording kept since is no longer in the
 longer reserved), and the next list write goes over the newer copy. Case 10c refuses both copies, so the gate
 does not see it. It is in v0.35 and v0.36 as they stand too, and in every release with the pools.
 
-What a player would meet from this release's own changes, all *read*:
+What a player would meet from this release's changes and v0.36's take-up, all *read*:
 
 - **Y-B1: the new words do not come or go by themselves.** The browser is only redrawn when something sets
   `smp_overlay_dirty`. Nothing sets it when a list write is refused, when it is written at last, or when a word's
@@ -39,10 +39,10 @@ What a player would meet from this release's own changes, all *read*:
 **Part 2 (FASCIA, played in its bit-exact model) found F-B1:** from the init patch, one knob (BEND to 127, DAMP
 to 0) gives a note that is **cut dead from full level** at 0.48 s or 2.86 s by the voice's own fault guard, which
 `live.py` calls "never seen"; any FDBK from 8 up, or XMOD at TRADE, gives a note at full level that **never
-ends** (*measured*). It is in every release with FASCIA; not this release's.
+ends** (*measured*). Not this release's change: `live.py` and `model.py` are as at the tag `v0.34`.
 
 The image has **998 bytes under the USB limit** (*measured*; v0.36: 1,200): this release took two packets of the
-eleven. The DSP is v0.36's, byte for byte.
+eleven. The DSP's sources are v0.36's (no file differs) and its upload is the same size.
 
 **The repository's rule on testers' handles is still broken in the tree about to be gated (Y-P1), and R-P1 has
 no row in `TAKEN-v0.36.md`.**
