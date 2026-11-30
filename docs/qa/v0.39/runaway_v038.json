@@ -1,0 +1,47 @@
+{
+ "gate_runaway": {
+  "sat_block": null,
+  "sat_ms": null,
+  "end_block": 425,
+  "faults": 1,
+  "peak": 0.5216387510299683,
+  "rms_first_100ms": -9.4,
+  "state_max": 9841.5556640625
+ },
+ "gate_runaway_short": {
+  "sat_block": null,
+  "sat_ms": null,
+  "end_block": 425,
+  "faults": 1,
+  "peak": 0.5216387510299683,
+  "rms_first_100ms": -9.4,
+  "state_max": 9841.5556640625
+ },
+ "bend127": {
+  "sat_block": null,
+  "sat_ms": null,
+  "end_block": 714,
+  "faults": 1,
+  "peak": 0.5220297574996948,
+  "rms_first_100ms": -9.0,
+  "state_max": 9728.048828125
+ },
+ "damp0_fdbk127_coup127": {
+  "sat_block": null,
+  "sat_ms": null,
+  "end_block": null,
+  "faults": 0,
+  "peak": 0.5221879482269287,
+  "rms_first_100ms": -10.2,
+  "state_max": 7355.19482421875
+ },
+ "trade_fdbk64_coup127": {
+  "sat_block": null,
+  "sat_ms": null,
+  "end_block": null,
+  "faults": 0,
+  "peak": 0.5223678946495056,
+  "rms_first_100ms": -10.0,
+  "state_max": 660.6626586914062
+ }
+}
