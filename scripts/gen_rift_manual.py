@@ -812,6 +812,9 @@ def build() -> str:
 
 
 VERSIONS = [
+    ("0.37", "SAY", ["The browser's title tells you why SELECT UNUSED ticked nothing: NOTHING UNUSED, or CAN'T TELL WHAT'S USED.",
+                     "PROJECT LIST NOT SAVED shows in the browser's title while the +Drive refuses the project's list; it is tried again every two seconds and the word goes when it is written.",
+                     "LOADING's percent counts a sample's second read."]),
     ("0.36", "ROOM", ["A sample whose audio does not read back right is <b>read a second time</b> in the same load before it is marked NOT LOADED: one bad read no longer costs the sample until the next load.",
                       "Right after power-on a named sample says LOADING, not NOT LOADED, until the first load has begun.",
                       "A project list the +Drive will not take is tried again every two seconds instead of on every pass.",
