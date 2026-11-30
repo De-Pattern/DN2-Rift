@@ -30,6 +30,8 @@ does the firmware's EXCEPTION reporter, and a page or menu that does not change 
   review's B3): a pick of a machine named starts at 1 (rec.c smp_machine_commit); a pick of another
   machine after one of them puts a 1 back at DYN; any other count stays as it was. Once, before the
   first pick that leaves a machine named, the count is put at 3 (a player's): it must stay 3.
+  RIFT v0.38 (the v0.36 review's M-C1): from one machine named to another, the count is put at 2 first:
+  it must stay 2.
 """
 
 from __future__ import annotations
@@ -184,7 +186,7 @@ def tracks(a, stock, mod_types) -> dict:
             "faults": r.faults}
 
 
-def sweep(a, stock, order, one_voice=frozenset()) -> dict:
+def sweep(a, stock, order, one_voice=frozenset(), one_synth=frozenset()) -> dict:
     r = Run(a.snapshot, stock, a.png_dir)
     r.step = "settle"
     r.panel.settle(20_000_000)
@@ -194,7 +196,7 @@ def sweep(a, stock, order, one_voice=frozenset()) -> dict:
     r.machine_sel()
     for _ in range(len(order) + 4):           # to the top (dividers are skipped)
         r.panel.tap(UP)
-    prev_one, put3 = False, True
+    prev_one, prev_synth, put3 = False, False, True
     for i, t in enumerate(order):
         r.step = f"pick {i} (type {t})"
         if i:
@@ -205,6 +207,8 @@ def sweep(a, stock, order, one_voice=frozenset()) -> dict:
         if one_voice:
             if i == 0:
                 before = r.voices(track, put=0)
+            elif prev_synth and t in one_synth:         # (v0.38, M-C1: a player's 2, kept from one synth to another)
+                before = r.voices(track, put=2)
             elif prev_one and t not in one_voice and put3:
                 before, put3 = r.voices(track, put=3), False
             else:
@@ -225,9 +229,10 @@ def sweep(a, stock, order, one_voice=frozenset()) -> dict:
         row["ok"] = got == t and row["menu_closed"] and row["fltr_drawn"] and row["syn_drawn"]
         if one_voice:
             row["voices"] = (before, after)
-            want = 1 if t in one_voice else (0 if prev_one and before == 1 else before)
+            want = (before if prev_synth and t in one_synth else 1) if t in one_voice else (0 if prev_one and before == 1 else before)
             row["voices_ok"] = after == want
             prev_one = t in one_voice
+            prev_synth = t in one_synth
             row["ok"] = row["ok"] and row["voices_ok"]
         ok = ok and row["ok"]
         picks.append(row)
@@ -246,6 +251,7 @@ def main() -> int:
     p.add_argument("--snapshot", required=True, help="scripts/emu_machine_boot.py's saved machine (the build's own boot)")
     p.add_argument("--stock", required=True, help="stock section_3_MAIN_OS.bin (what counts as stock's code)")
     p.add_argument("--list", default="", help="MACHINE SEL's types in order (coldfire.LIST_NEW); empty: no sweep")
+    p.add_argument("--one-synth", default="", help="RIFT v0.38: of those, the ones between which VOICES is kept")
     p.add_argument("--one-voice", default="", help="types MACHINE SEL starts at VOICES 1 (pages.ONE_VOICE_TYPES)")
     p.add_argument("--mod-types", default="", help="our machine types: each track holding one is drawn")
     p.add_argument("--png-dir", default="out/machine-sweep")
@@ -262,7 +268,8 @@ def main() -> int:
                         f"(callers {' '.join(row['callers'])})" for row in tr["low"][:2]))
     if a.list:
         result["sweep"] = sweep(a, stock, [int(x) for x in a.list.split(",")],
-                                frozenset(int(x) for x in a.one_voice.split(",") if x.strip()))
+                                frozenset(int(x) for x in a.one_voice.split(",") if x.strip()),
+                                frozenset(int(x) for x in a.one_synth.split(",") if x.strip()))
         s = result["sweep"]
         print(f"  {'ok  ' if s['ok'] else 'FAIL'}  MACHINE SEL sweep, {len(s['picks'])} pick(s)"
               + "".join(f"\n        read of {row['address']} at pc {row['pc']} during {row['step']} "

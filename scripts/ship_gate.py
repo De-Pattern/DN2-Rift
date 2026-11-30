@@ -3801,6 +3801,7 @@ def main() -> int:
         ms_cmd = [a.venv, "-u", "scripts/emu_machine_sweep.py", "--snapshot", mb_snap, "--stock", stock_sec,
                   "--mod-types", ",".join(map(str, mb_types)), "--list", ",".join(map(str, _cfm.LIST_NEW)),
                   "--one-voice", ",".join(map(str, _pgm.ONE_VOICE_TYPES())),
+                  "--one-synth", ",".join(str(t) for t in range(32) if _pgm._one_synth_mask() >> t & 1),
                   "--png-dir", work / "machines", "--json", ms_js]
         MB_ENV = {**EMU_ENV, "DT2_SYX": str(pathlib.Path(a.stock).resolve())}
 

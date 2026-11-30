@@ -1061,6 +1061,19 @@ static void fsc_write_defaults(const wr_mach_t *M, u32 track)
     }
 }
 
+/* a FLEX track's own start (v0.49, v0.51; RIFT v0.38: TRK + CLEAR too, the v0.36 review's M-B1) */
+static void flex_fresh(u32 track)
+{
+    /* the sound's BUF word where the knob writes it and rectrig.c's ctl() reads it (sound + 20 +
+     * 2 x slot 35; v0.49 wrote + 48, slot 49, and BUF stayed at its shared default) */
+    volatile unsigned short *buf = (volatile unsigned short *)(KIT + 52u + 1163u * track + 20u + 2u * 35u);
+    *buf = 0;
+    /* v0.51: and FLEX REC's settings at their defaults (rectrig.c fx_get: unmarked, whatever
+     * the words held) */
+    volatile unsigned short *src = (volatile unsigned short *)(KIT + 52u + 1163u * track + 20u + 2u * 38u);
+    *src = (unsigned short)(*src & 0xFF00u);
+}
+
 /* RIFT v0.4: TRK + CLEAR has re-initialised TRACK's sound from stock's record defaults
  * (hooks.S fsc_clear_hook): a FASCIA or ORGAN track gets its machine's own instead */
 void fsc_cleared(u32 track)
@@ -1070,6 +1083,8 @@ void fsc_cleared(u32 track)
         fsc_write_defaults(M, track);
     else if (track < 16 && KIT && SOUND_TYPE(track) == SMP_WERP_KIND + 4)
         smr_write_defaults(track);              /* RIFT v0.16: and SMEAR its own */
+    else if (track < 16 && KIT && SOUND_TYPE(track) == SMP_BOUNCE_KIND + 4)
+        flex_fresh(track);                      /* RIFT v0.38 (M-B1): and FLEX on BUF 01 again */
 }
 
 /* v0.50 (a tester: "can't set the record buffer"): FLEX REC's C turns the track's BUF, the SYN page's
@@ -1193,14 +1208,7 @@ u32 smp_machine_commit(u32 model, u32 track, u32 type, u32 a, u32 b)
     /* v0.49: a fresh FLEX track starts on BUF 01 (docs/flex-design.md): BUF sits on PERC's slot 35,
      * whose shared default is not 0 (it read BUF 06) */
     if (track < 16 && KIT && SOUND_TYPE(track) == (int)type && was != (int)type && (int)type == SMP_BOUNCE_KIND + 4) {
-        /* the sound's BUF word where the knob writes it and rectrig.c's ctl() reads it (sound + 20 +
-         * 2 x slot 35; v0.49 wrote + 48, slot 49, and BUF stayed at its shared default) */
-        volatile unsigned short *buf = (volatile unsigned short *)(KIT + 52u + 1163u * track + 20u + 2u * 35u);
-        *buf = 0;
-        /* v0.51: and FLEX REC's settings at their defaults (rectrig.c fx_get: unmarked, whatever
-         * the words held) */
-        volatile unsigned short *src = (volatile unsigned short *)(KIT + 52u + 1163u * track + 20u + 2u * 38u);
-        *src = (unsigned short)(*src & 0xFF00u);
+        flex_fresh(track);
         /* v0.54 (owner: "so the user hears the playback trig playing by default"): the track's
          * trig LEN (TRIG page 1, the pattern's per-track byte stock's setter 0x4004eecc writes:
          * pattern + 1153 + 1701 x track; stock's default 14 is 1/16) at INF (127, the knob's
@@ -1238,7 +1246,10 @@ u32 smp_machine_commit(u32 model, u32 track, u32 type, u32 a, u32 b)
      * does. Only when the machine is picked: a loaded kit keeps its VOICES, and the menu raises them.
      * (The DN2 mk2 line's v0.637/v0.640, kittito's, read for the setter and the allocator.) */
     if (track < 16 && KIT && (u32)type < 32u && (WR_ONE_VOICE >> type & 1u)
-        && SOUND_TYPE(track) == (int)type && was != (int)type) {
+        && SOUND_TYPE(track) == (int)type && was != (int)type
+        && !(was >= 0 && was < 32 && (WR_ONE_SYNTH >> was & 1u) && (WR_ONE_SYNTH >> type & 1u))) {
+        /* RIFT v0.38 (M-C1): from FASCIA, LIGATURE or DIGIDRUM to another of them the player's count is kept;
+         * the FX machines always start at one (one effect a track) */
         u32 root = UI_OWNER();
         if (root) {
             VOICES_SET(root + VOICE_ALLOC, track, 1u);
