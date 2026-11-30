@@ -812,6 +812,8 @@ def build() -> str:
 
 
 VERSIONS = [
+    ("0.39", "HOLD", ["FASCIA no longer cuts a note off at the extremes. With BEND all the way up, DAMP all the way down, or high FDBK and COUP, the two bodies feed each other until a safety check used to switch the voice off mid-note with a click. The feedback is now held back instead: the note keeps sounding, and fades out over about a third of a second when you release it. Patches that never ran away sound exactly as before.",
+                      "A project list the +Drive refuses at power-on or after a load is kept owed and tried again (PROJECT LIST NOT SAVED), not dropped."]),
     ("0.38", "TELL", ["The sample browser says what happened to a project's sample list, for two seconds when it happens and each time the browser opens: PROJECT LIST NOT SAVED while the +Drive will not take it; NOT SWITCHED: RELOAD when a LOAD could not switch the samples over (the samples you had are still playing and nothing was written over: load the project again); LIST UNREAD: RESTART when a list could not be read at power-on (turn the unit off and on).",
                       "A LOAD no longer goes ahead while the project you are leaving cannot save its list: its changes would be in no list. It is tried again until the +Drive takes it, then load again.",
                       "A project list the +Drive keeps refusing is tried after two seconds, then four, eight and so on up to a minute, until it is written.",
