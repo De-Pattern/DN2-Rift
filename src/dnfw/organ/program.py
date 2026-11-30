@@ -114,6 +114,8 @@ class Layout:
             at += 4
         self.A = {"yb": at}
         at += 4 * BLOCK
+        self.A["mir"] = at                     # v0.40: the voice's copy in L1 while it renders (render)
+        at += 4 * VOICE_WORDS
         self.words_end = at
         assert at <= fascia.scratch_end, "ORGAN's words must fit in FASCIA's arrays"
         # I5 and the scratch range are FASCIA's: the leaves are emitted once, for both machines,
@@ -567,6 +569,10 @@ class OG(Gen):
         V, c = self.V, self.c
         e = lambda j: c(f"e{j}")              # noqa: E731
         dt = k(F(F(LV.SUB) * LV.DT))
+        # v0.40 (the speed pass): the voice's 64 words in L1 while it renders (about 660 L2 accesses a
+        # block: the ranks' phases and the block's state, every sample), then back. Every access to the
+        # voice in here is I2's, or I0's from _i0 (the copy's address then): the same words, the same bits
+        self.mirror(True)
         self.set(c("speech"), k(0.01) * exp2f(e(9) * kd(3.9, 127.0)))
         self.set(c("chiffk"), e(8) * kd(1.0, 127.0))
         self.set(c("air"), e(11) * kd(0.06, 127.0))
@@ -705,6 +711,7 @@ class OG(Gen):
             self.iset(V("magic"), 0)
         p.ld(0, C["bad"])
         p.ifz(0, "NE", blown)
+        self.mirror(False)                     # v0.40: the copy back (blown's words too), I2 the voice
 
     # -- v0.5: pages 3 and 4, the block's part (live.Organ.render after `wob`) ---------------
     def blocks_v05(self, dt) -> None:
@@ -1090,7 +1097,36 @@ class OG(Gen):
         self._i0(kk)
         self.rt("o_rank", self.rank)
 
+    def mirror(self, into: bool) -> None:
+        """the voice (vbase's address, L2) into A['mir'] (L1) and I2 there, or back and I2 the voice"""
+        p, L = self.p, self.L
+        assert VOICE_WORDS % 2 == 0
+        self.vbase()                           # I2 = the voice; R12 its address
+        if into:
+            p.seti(1, 12)
+            p.iconst(12, L.A["mir"])
+            p.seti(4, 12)
+        else:
+            p.seti(4, 12)
+            p.iconst(12, L.A["mir"])
+            p.seti(1, 12)
+
+        def two():
+            p.ldpost(0, 1)
+            p.ldpost(13, 1)
+            p.stpost(4, 0)
+        p.loop_par(10, VOICE_WORDS // 2, two, one=11, tail=("st", 4, 13))
+        if into:
+            p.iconst(12, L.A["mir"])
+            p.seti(2, 12, "this slot's ORGAN voice: its copy in L1")
+
     def _i0(self, kk: int) -> None:
+        """I0 = I2 + KK words: v0.40, inside render, the voice's copy (A['mir']) + 4 KK"""
+        p = self.p
+        p.iconst(12, self.L.A["mir"] + 4 * kk)
+        p.seti(0, 12, "rank's words (the copy's)")
+
+    def _i0_voice(self, kk: int) -> None:
         """I0 = I2 + KK words (the slot's base, as vbase computes it, + 4 KK)"""
         p, L = self.p, self.L
         p.ld(9, L.t_word)
