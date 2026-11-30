@@ -692,6 +692,7 @@ static int apply(int kind, int slot)
 /* the owner's list := the pool as it is (the owner's decision 2: at once) */
 static u32 pl_wr_held D_ = 0, pl_wr_at D_ = 0;   /* RIFT v0.36: a list write failed, and when */
 u32 smp_pl_wr_fails D_ = 0;
+int smp_pl_unsaved(void) { return pl_wr_held != 0; }   /* RIFT v0.37: the page's PROJECT LIST NOT SAVED */
 
 static int write_owner(void)
 {

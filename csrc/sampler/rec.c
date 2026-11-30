@@ -55,7 +55,9 @@ typedef unsigned char u8;
 #define F_RELEASE 0x10
 #define K_TRIG1 25                              /* the sixteen [TRIG] keys: 25..40 (digikit's panel map) */
 enum { K_PLUS = 52, K_MINUS = 54 };          /* RIFT v0.36: the transpose keys [+] and [-] (upstream degreetranspose's codes) */
-u32 smp_combo_opens __attribute__((section(".data"))) = 0;   /* RIFT v0.36: [+] + [-] opened +DRIVE's menu (the gate reads it) */
+u32 smp_combo_opens __attribute__((section(".data"))) = 0;
+const char *smp_fb_say __attribute__((section(".data"))) = 0;   /* RIFT v0.37: the browser's word for two seconds */
+u32 smp_fb_say_at __attribute__((section(".data"))) = 0;   /* RIFT v0.36: [+] + [-] opened +DRIVE's menu (the gate reads it) */
 u32 smp_pm_at[2] __attribute__((section(".data"))) = {0, 0};   /* RIFT v0.34: when [-] (0) and [+] (1) went down */
 enum { PM_HOLD = 180 };                         /* 120 ms at 1,500 frames a second */
 enum { K_TRIG = 1, K_MOD = 6, K_PRESET = 7, K_SETTINGS = 8, K_YES = 10, K_UP = 11, K_NO = 12,
@@ -2573,7 +2575,13 @@ u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock
                         smp_fb_mark_here();     /* v0.40: the list's own samples */
                 } else if (code == K_YES && act == 8) {     /* v0.45: SELECT UNUSED, then UNLOAD n? */
                     extern int smp_fb_mark_unused(void);
-                    smp_fb_menu = smp_fb_mark_unused() > 0 && (slot >= 0 || on_folder) ? 2 : 0;
+                    int un = smp_fb_mark_unused();
+                    smp_fb_menu = un > 0 && (slot >= 0 || on_folder) ? 2 : 0;
+                    if (un <= 0) {                  /* RIFT v0.37 (the v0.34 review's C8): say why nothing came */
+                        smp_fb_say = un < 0 ? "CAN'T TELL WHAT'S USED" : "NOTHING UNUSED";
+                        smp_fb_say_at = *(volatile u32 *)0x4058E8D4u;
+                        smp_overlay_dirty = 1;
+                    }
                 } else if (code == K_YES && act == 2 && (slot >= 0 || on_folder)) {
                     smp_fb_menu = 2;            /* DELETE: asked first */
                 } else if (code == K_YES && act == 5) {     /* v0.33: MOVE SELECTED: these, */
