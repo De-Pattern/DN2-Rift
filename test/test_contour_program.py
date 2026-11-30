@@ -171,3 +171,77 @@ def test_v033_the_owners_patch_untouched_at_or_below_b3(note):
         finally:
             L.CENTRED = True
     assert np.array_equal(render(True).view(np.uint32), render(False).view(np.uint32))
+
+
+def test_v034_fdbk_knob_exact_to_6_then_a_line_to_64():
+    """RIFT v0.34 (owner, 2026-11-29: keep FDBK 1 to 5 as they are; curve the rest, gently): knob 0..6 give exactly
+    v0.33's value (the same float32), 7..127 a straight line to v0.33's 64, rising"""
+    for kn in range(7):
+        assert L.fdbk_value(kn) == L.F(kn)
+    vals = [float(L.fdbk_value(kn)) for kn in range(128)]
+    assert all(b > a for a, b in zip(vals, vals[1:]))
+    assert abs(vals[127] - 64.0) < 1e-4 and abs(vals[7] - 7.0) < 1e-6
+
+
+@pytest.mark.parametrize("fd", range(7))
+def test_v034_low_fdbk_sample_exact(fd):
+    """knob 0..6 on the owner's reference patch at C3: v0.33's feedback, sample for sample (its q x 0.25)"""
+    k = dict(L.DEFAULTS)
+    k.update(REF, FDBK=fd)
+    v = L.Voice()
+    got = np.concatenate([v.block(k, 48.0, trig=(b == 0)) for b in range(60)])
+    saved = L.fdbk_value
+    try:
+        L.fdbk_value = lambda kn: L.F(kn)       # v0.33's knob
+        v2 = L.Voice()
+        want = np.concatenate([v2.block(k, 48.0, trig=(b == 0)) for b in range(60)])
+    finally:
+        L.fdbk_value = saved
+    assert np.array_equal(got.view(np.uint32), want.view(np.uint32))
+
+
+def _tail(knobs, note, blocks=200):
+    k = dict(L.DEFAULTS)
+    k.update(knobs)
+    v = L.Voice()
+    y = np.concatenate([v.block(k, note, trig=(b == 0)) for b in range(blocks)])[-1600:]
+    return float(np.sqrt(np.mean(y * y))), v
+
+
+@pytest.mark.parametrize("surf,note,fd", ((0, 48.0, 4), (5, 48.0, 4), (2, 59.0, 6), (6, 36.0, 3)))
+def test_v035_a_stalled_voice_at_or_below_b3_is_rescued(surf, note, fd):
+    """RIFT v0.35 (the v0.34 STEADY review's S-B1): at a surface's defaults v0.30's model stands still at or below B3
+    with FDBK up (silent); a voice whose z has stood still RESCUE_N samples takes the centred feedback and sounds.
+    Negative control: RESCUE off, the same voice is silent"""
+    assert L.RESCUE
+    rms, v = _tail(dict(SURF=surf * 16, FDBK=fd), note)
+    assert v.rs and rms > 1e-3, (rms, v.rs)
+    try:
+        L.RESCUE = False
+        rms0, v0 = _tail(dict(SURF=surf * 16, FDBK=fd), note)
+    finally:
+        L.RESCUE = True
+    assert not v0.rs and rms0 < 1e-3, rms0
+
+
+@pytest.mark.parametrize("note", (36.0, 48.0, 59.0))
+def test_v035_the_owners_patch_never_rescued(note):
+    """the owner's reference patch never stands still: RESCUE on or off, it is the same, sample for sample"""
+    def render(on):
+        L.RESCUE = on
+        try:
+            k = dict(L.DEFAULTS)
+            k.update(REF)
+            v = L.Voice()
+            return np.concatenate([v.block(k, note, trig=(b == 0)) for b in range(200)]), v
+        finally:
+            L.RESCUE = True
+    (a, va), (b, _) = render(True), render(False)
+    assert not va.rs and np.array_equal(a.view(np.uint32), b.view(np.uint32))
+
+
+def test_v035_the_dsp_equals_the_model_across_a_rescue():
+    """the DSP program (run mode) and live.Voice bit for bit through the stall, the rescue and after"""
+    a, b = _held(B.panel_knobs(SURF=0, FDBK=4), 48, 80)
+    assert np.array_equal(a.view(np.uint32), b.view(np.uint32))
+    assert np.sqrt(np.mean(b[-1600:] ** 2)) > 1e-3        # (rescued inside these 80 blocks: it sounds again)

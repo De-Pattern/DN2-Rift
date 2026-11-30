@@ -139,8 +139,62 @@ def run_ui(a, lay, SMx):
           f"open {i32('smp_fb_open')}, opens {i32('smp_combo_opens')}")
     # one wire channel carries both keys as one mask: [+] goes down with [-] still held (panelin's `held`)
     PI, mm = panel.panelin, panel.m
+    # (v0.34, the v0.33 re-cut review's R-B5) a quick roll, [+] 40 ms after [-]: the menu stays shut.
+    # This emulator runs no audio periods, so the frame counter is moved on by hand (the review's S-C2):
+    # 60 frames between the presses, 60 more with both down, then [+] let go
+    FR = 0x4058E8D4
+
+    def frames_on(n):
+        machine.write(FR, struct.pack(">I", (machine.long(FR) + n) & 0xFFFFFFFF))
+    mm.pc = PI.press(mm.m, panel.profile, 6, 7)
+    panel.settle(200_000)
+    frames_on(60)
+    mm.pc = PI.press(mm.m, panel.profile, 6, 5, held=1 << 7)
+    panel.settle(1_000_000)
+    frames_on(60)
+    panel.settle(2_000_000)
+    mm.pc = PI.release(mm.m, panel.profile, 6, 5, held=1 << 7)
+    panel.settle(1_000_000)
+    mm.pc = PI.release(mm.m, panel.profile, 6, 7)
+    panel.settle(6_000_000)
+    check("a quick roll, [-] then [+] within 120 ms: the browser stays shut", i32("smp_fb_open") == 0
+          and i32("smp_combo_opens") == 0, f"open {i32('smp_fb_open')}, opens {i32('smp_combo_opens')}")
+    # [-] held 179 frames, then [+]: one frame short, shut
     mm.pc = PI.press(mm.m, panel.profile, 6, 7)
     panel.settle(4_000_000)
+    frames_on(179)
+    mm.pc = PI.press(mm.m, panel.profile, 6, 5, held=1 << 7)
+    panel.settle(2_000_000)
+    mm.pc = PI.release(mm.m, panel.profile, 6, 5, held=1 << 7)
+    panel.settle(2_000_000)
+    mm.pc = PI.release(mm.m, panel.profile, 6, 7)
+    panel.settle(6_000_000)
+    check("[-] held 179 frames (one short of 120 ms), then [+]: the browser stays shut", i32("smp_fb_open") == 0
+          and i32("smp_combo_opens") == 0, f"open {i32('smp_fb_open')}, opens {i32('smp_combo_opens')}")
+    # (the review's S-B5) both put down together and held: opens once both have been down 180 frames
+    mm.pc = PI.press(mm.m, panel.profile, 6, 7)
+    panel.settle(200_000)
+    mm.pc = PI.press(mm.m, panel.profile, 6, 5, held=1 << 7)
+    panel.settle(2_000_000)
+    shut_at_once = i32("smp_fb_open") == 0
+    frames_on(180)
+    panel.settle(4_000_000)
+    together = (i32("smp_fb_open"), i32("smp_fb_menu"), i32("smp_combo_opens"))
+    mm.pc = PI.release(mm.m, panel.profile, 6, 5, held=1 << 7)
+    panel.settle(2_000_000)
+    mm.pc = PI.release(mm.m, panel.profile, 6, 7)
+    panel.settle(6_000_000)
+    check("[-] and [+] together, held 120 ms: the +Drive menu (decided in the poll), once", shut_at_once
+          and together == (1, 3, 1) and i32("smp_combo_opens") == 1, f"at once shut {shut_at_once}, then {together}, "
+          f"opens {i32('smp_combo_opens')}")
+    for _ in range(3):
+        if i32("smp_fb_open"):
+            panel.tap(NO, after=6_000_000)
+    check("NO: the browser shut again", i32("smp_fb_open") == 0, f"open {i32('smp_fb_open')}, menu {i32('smp_fb_menu')}")
+    # [-] held 300 frames (200 ms), then [+]: on the press
+    mm.pc = PI.press(mm.m, panel.profile, 6, 7)
+    panel.settle(4_000_000)
+    frames_on(300)
     held = (i32("smp_held_hi"), i32("smp_lst_open"), u8("rec_overlay"), i32("smp_fb_open"))
     mm.pc = PI.press(mm.m, panel.profile, 6, 5, held=1 << 7)
     panel.settle(2_000_000)
@@ -149,7 +203,7 @@ def run_ui(a, lay, SMx):
     mm.pc = PI.release(mm.m, panel.profile, 6, 7)
     panel.settle(6_000_000)
     check("[-] held, [+]: the +Drive menu, SETTINGS selected", i32("smp_fb_open") == 1 and i32("smp_fb_menu") == 3
-          and i32("smp_fb_mcur") == 1 and i32("smp_combo_opens") == 1,
+          and i32("smp_fb_mcur") == 1 and i32("smp_combo_opens") == 2,
           f"open {i32('smp_fb_open')}, menu {i32('smp_fb_menu')}, row {i32('smp_fb_mcur')}, opens {i32('smp_combo_opens')}, "
           f"held_hi/list/overlay/open with [-] down {held}")
     panel.tap(YES, after=6_000_000)

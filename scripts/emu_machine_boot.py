@@ -7,7 +7,7 @@
         --out BOOTED.snap [--save-at 800000000] [--json OUT]
 
 v0.44's BOUNCE froze the unit at power-on whenever the working project held a BOUNCE track
-(depaffect: "UNTITLED" and a small empty box, then nothing): the first page's first cell drew
+(a tester: "UNTITLED" and a small empty box, then nothing): the first page's first cell drew
 its box, and its label lookup walked absolute address 0x000000EE (pages.py wr_label). This is
 that power-on: `boot400M` (stock's boot, before the UI's views are built) with the build
 installed as scripts/emu_install_snapshot.py does, so MACHINE SEL's rows are the build's own;

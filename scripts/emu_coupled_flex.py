@@ -413,7 +413,7 @@ def main() -> int:
         link("7. the render is the take at the note's pitch, from its start", rate is not None and corr > 0.95
              and lag is not None and lag <= 8, f"note {note}, TUNE {tune:+d}: rate {rate}; corr {corr:.4f} with the "
              f"head {lag} frames in")
-    # v0.51 (owner; Error Kit: "how do I delete a buffer?"): FUNC + NO on REC SETUP asks CLEAR BUF
+    # v0.51 (owner; a tester: "how do I delete a buffer?"): FUNC + NO on REC SETUP asks CLEAR BUF
     # 01?; NO leaves the take; FUNC + NO, YES empties buffer 1: the voice's SAMP goes OFF and a
     # note on the track plays nothing from it
     held(17, True); held(49, True); held(49, False); held(17, False)   # FUNC + VOICE: FLEX REC

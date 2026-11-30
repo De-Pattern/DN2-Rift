@@ -1475,7 +1475,7 @@ def step_stress(init, sound, machines) -> dict:
     block's start and MARK our entry, a frame P apart: the guard then works as on the unit,
     K standing for what a DN2 cycle costs an instruction (memory stalls: the unit's load is
     several times its instruction count; K = 3 here, past what v0.27..v0.31 were measured
-    at). Scenario A (depaffect's): sixteen PERC voices, EFM-SD, a new note on the next voice
+    at). Scenario A (a tester's): sixteen PERC voices, EFM-SD, a new note on the next voice
     each block (dynamic allocation). B: four Monomachine voices (VO-6, DDRW, DENS, SID) and
     four PERC. Each block must end, our voices done by 0.8 P (the guard checks before each
     voice; one voice may run past LIMIT by its own cost), the newest note heard, voices
@@ -3013,7 +3013,7 @@ def step_rec(init, sound, machines, blocks) -> dict:
 # -- step 3f: a FLEX take's level (v0.50) ----------------------------------------------------------
 
 def step_flexlevel(init, sound, machines) -> dict:
-    """v0.50 (a tester, Error Kit, AnnKorr on v0.49: a FLEX take of a track "very quiet .. max
+    """v0.50 (testers on v0.49: a FLEX take of a track "very quiet .. max
     everything to hear it"). Track 0 ONESHOT on SAMP 3 looping (PLAY 80, LOOP 20) at its
     defaults; RECORD NOW from TRK1 (the engine's own bucket, 0x1c244d's: the runner's all-zero
     routing sums every track there, and only track 0 sounds) into a slot, with the channel word's
@@ -3141,7 +3141,7 @@ def step_flexlevel(init, sound, machines) -> dict:
 
 
 def step_mainmark(init, sound, machines) -> dict:
-    """RIFT v0.14 (the owner and Error Kit, 2026-11-20: a FLEX take of MAIN too quiet; GAIN +12 to
+    """RIFT v0.14 (the owner and a tester, 2026-11-20: a FLEX take of MAIN too quiet; GAIN +12 to
     make it up clipped it): a FLEX take of MAIN is recorded as it is and played MAIN_PLAY_DB louder.
     Track 0 ONESHOT looping into the mix; RECORD NOW into buffer half 0 (as FLEX sends it: the
     GAIN index set) from MAIN, then from TRK1 (the negative control); the directory's steps word
@@ -5375,7 +5375,12 @@ def step_mixcut(init, sound, machines) -> dict:
                   all(back("K3 SAFE", t) for t in range(3)),
               # RIFT v0.34 (fair turns): on LOOSE too (v0.32 left CONTOUR, last in the order, out to the end there)
               **({"K3 LOOSE: SILT, FASCIA and CONTOUR each heard again in the last 16 blocks (fair turns)":
-                  all(back("K3 LOOSE", t) for t in range(3))} if __import__("dnfw.perc.guard", fromlist=["x"]).FAIR_TURNS else {})}
+                  all(back("K3 LOOSE", t) for t in range(3))} if __import__("dnfw.perc.guard", fromlist=["x"]).FAIR_TURNS else {
+                  # RIFT v0.34 (the v0.35 review's C1): v0.35's rule on LOOSE: at most one voice waits, the rest play
+                  # whole (each heard in 14 or more of the last 16 blocks)
+                  "K3 LOOSE (no turns): at least two of SILT, FASCIA and CONTOUR heard in 14 of the last 16 blocks":
+                      sum(sum(1 for x in heard.get("K3 LOOSE", [])[-16:] if len(x) == 3 and x[t] == "x") >= 14
+                          for t in range(3)) >= 2})}
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 
@@ -6686,7 +6691,7 @@ def step_guardmark(init, sound, machines) -> dict:
     stolen (strikes count in a row) and is heard when the clock is back."""
     from dnfw.perc import guard as G
     K, P = 3, 666_667
-    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia")) | set(_after_emuclk("smear"))
     pats = fsc_audition()
     out = {}
 
@@ -6758,6 +6763,25 @@ def step_guardmark(init, sound, machines) -> dict:
     okc, keptc, _ = one("control", 1, -1, 2)
     # (the v0.33 re-cut's R-B2: kept once only: left out on its struck block and on the next, the note is not kept again)
     ok4, kept4, _ = one("left out twice", 1, (1, 2), 3)
+    # RIFT v0.34 (the v0.33 re-cut review's R-B3): SMEAR's own leave-out keeps the note too, once
+    def smr_one(late_b, nb):
+        b_now = {"b": 0}
+
+        def fb(b):
+            b_now["b"] = b
+            return smr_frame(sound, machines, {0: dict(BLND=64)}, trig=(0,) if b == 1 else ())
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks_for(b_now, lambda b: b in late_b))
+        st = rr.get("state")
+        kept = m2.word(st.state, G.KEPT) if rr["ok"] and st is not None else None
+        rr.pop("state", None)
+        heard = [bool(rr["ok"] and b < len(rr["smr"]) and rr["smr"][b]
+                      and any(x & 0x7FFFFFFF for x in rr["smr"][b]["tracks"].get(0, {}).get("bits", []))) for b in range(nb)]
+        return rr["ok"], kept, heard
+    oks1, smr_kept1, _ = smr_one((1,), 2)
+    oks2, smr_kept2, smr_heard = smr_one((1,), 4)
+    out["smear kept"] = {"ok": oks1 and oks2, "kept_after_strike": smr_kept1, "kept_after_next": smr_kept2,
+                         "heard": smr_heard}
+    print(f"    guardmark smear kept: {out['smear kept']}", flush=True)
     late_heard = [o is not None and V.peak(o) > 1e-6 for o in late_o]
     same = bool(late_o[2] is not None and ref_o[2] is not None and list(late_o[2]) == list(ref_o[2]))
     out["kept"] = {"ok": ok1 and ok2 and ok3 and okc and ok4, "kept_after_twice": kept4, "kept_after_strike": kept1, "kept_after_next": kept2,
@@ -6780,6 +6804,9 @@ def step_guardmark(init, sound, machines) -> dict:
             and out["kept"]["same_as_on_time"]),
         "KEPT control: the same note on time keeps nothing": out["kept"]["kept_control"] == 0,
         "KEPT once only (R-B2): left out on its struck block and the next, nothing is kept after": out["kept"]["kept_after_twice"] == 0,
+        "SMEAR KEPT (R-B3): its note left out on its struck block is kept, then heard": bool(
+            out["smear kept"]["kept_after_strike"] == 1 and out["smear kept"]["kept_after_next"] == 0
+            and not out["smear kept"]["heard"][1] and any(out["smear kept"]["heard"][2:])),
     }
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 

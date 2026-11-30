@@ -812,6 +812,13 @@ def build() -> str:
 
 
 VERSIONS = [
+    ("0.34", "STEADY", ["<b>CONTOUR's FDBK knob</b>: 0 to 6 are exactly as before (the steps that lock into tones); 7 to 127 now spread the useful range (before: 7 to 64) over the rest of the knob. A sound saved with FDBK above 6 plays with somewhat less feedback.",
+                        "<b>SMEAR</b> keeps a note the DSP has no time for on its first block too: it starts one block later instead of being lost.",
+                        "<b>ASSIGN</b> after a recording asks before it replaces a track's machine: REPLACE TRK n MACHINE?, YES or the same [TRIG] again to replace it with ONESHOT, NO to skip.",
+                        "<b>[+] and [-] together</b> open the menu once both have been held a moment (120 ms), or at once when one is held and the other pressed: a quick roll between them while playing never opens it.",
+                        "A recording of one track (the RECORDER's TRK source) follows that track's LEVEL again when the kit has no FLEX track (since 0.31 it could take a stale LEVEL).",
+                        "Less work for the processor every frame when no parameter slide is running.",
+                        "<b>CONTOUR no longer goes silent at or below B3</b> with FDBK up at a surface's defaults: a voice that stops moving picks the feedback up again, as above B3. A sound that never stopped plays exactly as before."]),
     ("0.33", "CHORUS", ["<b>CONTOUR's feedback above B3 never goes silent</b>: at C4 and up FDBK is taken from the surface's output less its own slow average, one step a sample: it keeps moving at every FDBK, stays in key, and costs about a third of the DSP time it did with FDBK up. At or below B3 nothing changed: your patches there sound exactly as before. (An EDGE patch at its defaults can still stall with feedback below B3; RATIO off 1 or DRFT up keeps it moving.)",
                         "<b>CHORUS</b>, a second FX machine (MACHINE SEL's FX section): the Monomachine's chorus, ported by kittito, on your input or any track: SRC, GAIN, DEL, DEP, SPD, MIX, FB, LEV, and on page 2 LP (the feedback's lowpass) and TRIG (restart the sweep on each note).",
                         "More room in the DSP: LIGATURE's six modes share one routine, and SILT's players are copied by a loop (the same sound, bit for bit).",
@@ -823,7 +830,7 @@ VERSIONS = [
                         'A CHORUS track that plays again after a pause starts with an empty delay line: no ghost of what it held before.',
                         "Under a real DSP overload the voice last in line waits and, after about 43 ms of waiting in a row, is stopped cleanly; the others play whole (v0.34's turn-taking, which was never released, is off).",
                         'A little more DSP room: the mono chorus skips the stereo width work it never used.',
-                        '<b>A note the DSP has no time for on its first block starts one block later</b> (0.67 ms), the same sound, instead of being lost (once: a note left out again is lost; SMEAR's notes not yet).',
+                        '<b>A note the DSP has no time for on its first block starts one block later</b> (0.67 ms), the same sound, instead of being lost (once: a note left out again is lost).',
                         "<b>FLEX recorder trigs at the pattern's scale</b>: R.LEN counts the pattern's own steps at 2x, 1/2x and the rest, as the manual recorder does.",
                         'R.LEN 1 records up to 468 BPM at 1x (234 at 2x; it was refused above 150 BPM); a take too short to keep says REC REFUSED: TOO SHORT, not NO ROOM.',
                         "<b>The RECORDER's SAVED is the +Drive's answer</b>: SAVING until the take is written, then SAVED, +DRV FULL or NOT SAVED; IN POOL when the take was never sent to the +Drive (the RECORDER closed before its name).",

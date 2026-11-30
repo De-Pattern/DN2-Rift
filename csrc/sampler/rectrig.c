@@ -4,7 +4,7 @@
  * BUF_SLOT0 + 1 + 2 b + h plays half h of buffer b, fitted to the take's steps at the tempo.
  *
  * v0.41's REC trigs were p-locks that fired from a voice's lock list, so a step with no note
- * never recorded, silently, and two knobs were called ARM (the owner, a tester, depaffect: "none
+ * never recorded, silently, and two knobs were called ARM (the owner and testers: "none
  * of this is working"). Now:
  *
  * - A recorder trig is a value on a step in the lock store's third record (slide.c: SL_RAM_REC,
@@ -466,7 +466,7 @@ int rt_trig(u32 track, u32 step, u32 b)         /* -> 1: the take started */
     return 1;
 }
 
-/* v0.51 (owner; Error Kit: "how do I delete a buffer?"): buffer B emptied (rec.c, CLEAR BUF n?
+/* v0.51 (owner; a tester: "how do I delete a buffer?"): buffer B emptied (rec.c, CLEAR BUF n?
  * answered YES): its takes forgotten, so its FLEX tracks play nothing (rt_bounce_samp: SAMP OFF,
  * as after a project change) and the allocator may use its place again. A take saved from it
  * (FUNC + YES) is a pool slot's and stays. -> 0, refused, while it records (the DSP is writing
@@ -896,8 +896,16 @@ void ms_frame(void *dst, const void *src, u32 n)
     /* RIFT v0.31: no FLEX track, nothing muted or fading back: nothing to do this frame (the voices'
      * last tracks and the LEVELs FLEX's takes follow are read again from the frame a FLEX track
      * comes in; a voice whose track is then new to it starts at its full gain, as before) */
-    if (!ms_flex && !m && !ms_low)
+    if (!ms_flex && !m && !ms_low) {
+        /* RIFT v0.34 (DN2 mk2 v0.77's fix): each track's LEVEL still kept, for the RECORDER's TRK
+         * takes (rec.c, rt_lvl_bits); v0.31..v0.33 left it at its last FLEX-time value */
+        for (u32 v = 0; v < 16; v++) {
+            u32 t = VOICE_TRACK[v];
+            if (t < 16)
+                rt_lvl[t] = CTL_FRAME[FRAME_LEVEL(v)];
+        }
         return;
+    }
     u32 low = 0;
     for (u32 v = 0; v < 16; v++) {
         u32 t = VOICE_TRACK[v];

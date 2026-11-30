@@ -50,7 +50,7 @@ Earlier decisions of his that still stand (2026-11-06):
 ## 2. The honest state: what was claimed, what was proven
 
 **v0.41 (LOOP) shipped REC trigs, two buffers, QREC, QPLAY and a REC TRIGS page. It does not
-work on the unit for the owner, a tester or depaffect, and nothing ever proved it end to end.**
+work on the unit for the owner or a tester, and nothing ever proved it end to end.**
 
 The emulator cannot run the sequencer (`docs/emulator.md`). So `scripts/emu_rectrig.py` (the
 gate's `rectrig` step, "22/22 checks") never placed a REC lock through the real panel during
@@ -111,7 +111,7 @@ this is the confusion the owner names.
   applied, so a REC lock on an empty step does nothing and shows nothing.** `docs/rectrig.md`
   claims "a trigless lock trig records without playing a note": only true if the step is
   already a stock trigless lock trig; placing the REC lock via H does not create one. This is
-  the most likely reason the owner, depaffect and a tester see "REC1 EMPTY" with no message.
+  the most likely reason the owner and testers see "REC1 EMPTY" with no message.
 - `rt_trig` (`csrc/sampler/rectrig.c` ~line 179) refuses (and sets `rt_why`, shown on page 2):
   track not armed (4, NOT ARMED); buffers off (1, BUFS OFF: a project with saved samples in
   SAMP 124..127 from v0.32 or older); a manual take running (2, MANUAL REC); under 0.1 s of room
@@ -147,7 +147,7 @@ n ON TRK t.
 - **a tester** (Discord, v0.41/0.42): "I don't get the rec trigs thing... the track keeps
   recording on a classic sample slot but not on rec1, which stays empty" (v0.42 added the
   refusal reasons for him).
-- **depaffect** (Discord, 2026-11-07, v0.42, a brand new project): "record screen has some
+- **a tester** (Discord, 2026-11-07, v0.42, a brand new project): "record screen has some
   issues still - i can't get any level in MAIN, and when i've recorded something (ie by
   selecting track 1 etc), i cannot preview the recording by pressing function+yes ... it looks
   like it's previewing the recording; but there is no sound". And: "even when armed is set to
@@ -159,13 +159,13 @@ n ON TRK t.
 The recorder's MAIN reads `MAIN_TAP` (L2 `0x200A9000`) and the preview (CMD_PREVIEW) is added to
 the output by **`wr_pvmix`, hooked at the driver's master-mix call (`0x1c9d3f`, `PVMIX_SITE`)**
 (`src/dnfw/sampler/program.py` ~1744, 2013, 2975; `src/dnfw/waverider/dsp.py`). If that hook does
-not run on a unit, MAIN shows nothing and the preview is silent: exactly depaffect's two
+not run on a unit, MAIN shows nothing and the preview is silent: exactly a tester's two
 symptoms together. `docs/user-reports.md` T3 (v0.37, "SRC MAIN still doesn't get any signal")
 was never resolved on hardware; T4 (preview) was closed as "hold both keys" after the owner
 heard it on v0.37. The SHARC runner cannot model the master FX path (its master goes NaN after
 two blocks), so the gate's `mainrec`/`pvmix` parts pass without proving this on hardware.
 Candidates, none proven: Overbridge / USB audio routing, the master FX, or project routing
-taking a path that skips `0x1c9d3f`. Ask depaffect: Overbridge? USB audio mode? master FX?
+taking a path that skips `0x1c9d3f`. Ask the tester: Overbridge? USB audio mode? master FX?
 
 ## 5. How the Octatrack does it (the reference)
 
@@ -305,7 +305,7 @@ again. It is Elektron's: never commit it to a repo. Pages (the PDF's page number
   user.email=239624238+De-Pattern@users.noreply.github.com commit`), never the owner's name
   or email; never force-push; never bare `git stash`; firmware never on `main`. heavylight's
   Capicola source (in `/home/claude/dn2/capicola-src`) never goes into a public repo.
-- **Still owed to the owner** (from the old session): depaffect's MAIN/THRES-0 answers, the
+- **Still owed to the owner** (from the old session): a tester's MAIN/THRES-0 answers, the
   Overbridge checklist, the 42-channel repo, the Aggregat read, the Capicola decision items, the
   paQ erase rerun, Pablo's encoder, confirming the LINKED default, the ultra-stable pass.
 

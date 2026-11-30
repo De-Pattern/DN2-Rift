@@ -56,6 +56,8 @@ typedef unsigned char u8;
 #define K_TRIG1 25                              /* the sixteen [TRIG] keys: 25..40 (digikit's panel map) */
 enum { K_PLUS = 52, K_MINUS = 54 };          /* RIFT v0.36: the transpose keys [+] and [-] (upstream degreetranspose's codes) */
 u32 smp_combo_opens __attribute__((section(".data"))) = 0;   /* RIFT v0.36: [+] + [-] opened +DRIVE's menu (the gate reads it) */
+u32 smp_pm_at[2] __attribute__((section(".data"))) = {0, 0};   /* RIFT v0.34: when [-] (0) and [+] (1) went down */
+enum { PM_HOLD = 180 };                         /* 120 ms at 1,500 frames a second */
 enum { K_TRIG = 1, K_MOD = 6, K_PRESET = 7, K_SETTINGS = 8, K_YES = 10, K_UP = 11, K_NO = 12,
        K_LEFT = 13, K_DOWN = 14, K_RIGHT = 15, K_TRK = 16, K_PTN = 23, K_SONG = 24,
        K_FUNC = 17, K_PLAY = 20, K_ENC_A = 41, K_ENC_H = 48 };
@@ -118,6 +120,7 @@ char nm_text[NM_LONG + 1] __attribute__((section(".data")));  /* the name being 
 int nm_cur __attribute__((section(".data"))) = 0;
 int nm_max __attribute__((section(".data"))) = 7;             /* this name's limit */
 int as_done __attribute__((section(".data"))) = -1;          /* the track it went to, for the screen */
+int as_confirm __attribute__((section(".data"))) = -1;       /* RIFT v0.34: a non-sample track pressed once (ASSIGN) */
 static const char NM_SET[] = " ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_";
 /* v0.25: the DT2's character grid, while FUNC is held on FILE NAME (the owner's photo):
  * FUNC + the arrows move through it, and letting FUNC go puts the character at the cursor */
@@ -230,7 +233,7 @@ static int next_empty(int from)
     return from % REC_FIRST;
 }
 
-/* v0.48 (Error Kit: a guitar never started a take at THRES 1 or 10): THRES is where its tick
+/* v0.48 (a tester: a guitar never started a take at THRES 1 or 10): THRES is where its tick
  * sits on the meter, and the meter is logarithmic (meter_x, smp_page.c: 60 dB across, 6 dB a
  * twelfth of THRES's travel), but v0.15..v0.47 sent THRES as a straight fraction of full scale:
  * THRES 10, its tick near the meter's left end (about -55 dB), asked for -21.6 dB, and a quiet
@@ -346,7 +349,7 @@ int rec_view __attribute__((section(".data"))) = 0;      /* v0.41's REC TRIGS vi
  * have passed with no second YES */
 int bn_page __attribute__((section(".data"))) = 0;
 int bn_sub __attribute__((section(".data"))) = 0;          /* v0.49 FLEX REC: 0 REC TRIGS, 1 REC SETUP; RIFT v0.17: 2 REC BUS */
-/* v0.51 (owner; Error Kit: "how do I delete a buffer?"): FUNC + NO on REC SETUP asks CLEAR BUF n?
+/* v0.51 (owner; a tester: "how do I delete a buffer?"): FUNC + NO on REC SETUP asks CLEAR BUF n?
  * for the track's buffer (the one BUF names); YES empties it (rectrig.c rt_clear), NO or any
  * other key leaves it. bn_cleared: 1 emptied, 2 refused (it was recording), at bn_cleared_at */
 int bn_clear_ask __attribute__((section(".data"))) = 0;
@@ -702,8 +705,48 @@ static void fx_save(void)
 
 
 
+/* RIFT v0.36 / v0.34: the [+]/[-] combo's menu (+DRIVE's, SETTINGS selected) */
+static u32 smp_pm_done __attribute__((section(".data"))) = 0;   /* RIFT v0.34: opened in this hold */
+int smp_question_up(void);
+int sn_up(void);
+static int combo_free(void)
+{
+    return !rec_overlay && !smp_lst_open && !smp_fb_open && !smp_question_up() && !sn_up();
+}
+void fb_knob_reset(void);
+extern u32 smp_held_hi;
+static void combo_open(void)
+{
+    smp_pm_done = 1;
+    smp_fb_open = 1;
+    fb_knob_reset();
+    smp_fb_unmark_all();
+    smp_fb_folder = -1;
+    smp_fb_store = -1;
+    smp_fb_cur = 0;                             /* +DRIVE (the top's first row) */
+    smp_fb_menu = 3;                            /* its menu: ERASE MOD DATA, SETTINGS */
+    smp_fb_mcur = 1;
+    smp_overlay_dirty = 1;
+    smp_combo_opens++;
+}
+/* RIFT v0.34 (the review's S-B5): both keys put down together open it once both have been down
+ * PM_HOLD frames (decided here, in the poll, not only on the second key's press, which wants the
+ * first held already); a roll lets the first go before that. Once a hold. */
+static void combo_poll(void)
+{
+    u32 both = (smp_held_hi >> (K_PLUS & 31) & 1u) && (smp_held_hi >> (K_MINUS & 31) & 1u);
+    if (!both) {
+        smp_pm_done = 0;
+        return;
+    }
+    u32 now = FRAMES;
+    if (!smp_pm_done && now - smp_pm_at[0] >= PM_HOLD && now - smp_pm_at[1] >= PM_HOLD && combo_free())
+        combo_open();
+}
+
 void rec_poll(void)
 {
+    combo_poll();
     extern void tn_poll(void);                  /* v0.61: the project's tuning (tune.c) */
     tn_poll();
     /* v0.48: a turned control's value shows for a second (smp_page.c shows()); then its
@@ -841,7 +884,7 @@ void rec_poll(void)
         return;
     }
     /* v0.48: THRES moved while armed: sent at once (MONITOR carries it; the DSP's armed take
-     * takes its rule), not only at the next ARM (Error Kit) */
+     * takes its rule), not only at the next ARM (a tester) */
     if (!mon_known || rec_src != mon_src || (rec_state == 1 && rec_thres != mon_thres)) {
         mon_known = 1;
         if (rec_state != 2)                     /* not while recording: the source stays */
@@ -1449,6 +1492,7 @@ static void name_done(void)
     }
     as_done = -1;
     rec_phase = PH_ASSIGN;
+    as_confirm = -1;
     if (!nm_only) {                             /* v0.46: a recording named: into +DRIVE > RECORDED */
         extern const char *smp_long_name(int k);
         smp_rec_store_named(trim_slot, last >= 0 ? t : smp_long_name(trim_slot));
@@ -1471,6 +1515,7 @@ static void name_cancel(void)
     } else {
         as_done = -1;
         rec_phase = PH_ASSIGN;
+        as_confirm = -1;
         extern const char *smp_long_name(int k);   /* v0.46: into +DRIVE > RECORDED, under it */
         smp_rec_store_named(trim_slot, smp_long_name(trim_slot));
     }
@@ -1936,10 +1981,26 @@ static u32 after_pop(u8 *it, u32 code, u32 flags)
     } else if (rec_phase == PH_ASSIGN) {
         int t = smp_trig_track(code);
         if (t >= 0) {
+            /* RIFT v0.34 (the v0.33 re-cut review's R-B7): a track whose machine is not a sample machine is
+             * replaced (ONESHOT) only on a second press of the same [TRIG]; the first says so on the screen */
+            if (!SAMP_MACHINE(SOUND_TYPE(t)) && as_confirm != t) {
+                as_confirm = t;
+                smp_overlay_dirty = 1;
+                return (u32)it;
+            }
+            as_confirm = -1;
             if (smp_assign(t, trim_slot) == 0)
                 as_done = t;
             rec_phase = PH_REC;
+        } else if (code == K_YES && as_confirm >= 0) {
+            /* RIFT v0.34 (the review's S-B3): [YES] under the question replaces, as the same [TRIG] */
+            int ct = as_confirm;
+            as_confirm = -1;
+            if (smp_assign(ct, trim_slot) == 0)
+                as_done = ct;
+            rec_phase = PH_REC;
         } else if (code == K_NO || code == K_YES) {
+            as_confirm = -1;
             rec_phase = PH_REC;
         }
     }
@@ -2105,6 +2166,8 @@ u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock
             smp_trig_at[code - 25] = *(volatile u32 *)0x4058E8D4u;
         if (down && code == 9)                  /* v0.30: and TEMPO (TEMPO + YES is stock's) */
             smp_tempo_at = *(volatile u32 *)0x4058E8D4u;
+        if (down && !(flags & F_REPEAT) && (code == K_PLUS || code == K_MINUS))   /* RIFT v0.34: the combo's hold */
+            smp_pm_at[code == K_PLUS] = FRAMES;
     }
     /* v0.64 KEYBOARD HOLD: PTN held, a fresh KEYBOARD without FUNC turns it on or off (stock:
      * KEYBOARD's own toggle, taken before any view; dropped here), KB HOLD ON / OFF on the PTN
@@ -2137,18 +2200,12 @@ u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock
      * eaten (the first has already done stock's octave step); nothing else of ours is up */
     if (it[0] == IT_KEY && down && !(flags & F_REPEAT) && (code == K_PLUS || code == K_MINUS)
         && (smp_held_hi >> ((code == K_PLUS ? K_MINUS : K_PLUS) & 31) & 1u)
+        /* (the v0.33 re-cut review's R-B5: the first key held 120 ms or more, so a quick roll between them,
+         * an octave down and straight up, never opens the menu over a performance) */
+        && FRAMES - smp_pm_at[code != K_PLUS] >= PM_HOLD
         && !rec_overlay && !smp_lst_open && !smp_fb_open
-        && !smp_question_up() && !sn_up()) {          /* (the v0.33 re-cut's R-B5: never over a stock question or NAME) */
-        smp_fb_open = 1;
-        fb_knob_reset();
-        smp_fb_unmark_all();
-        smp_fb_folder = -1;
-        smp_fb_store = -1;
-        smp_fb_cur = 0;                         /* +DRIVE (the top's first row) */
-        smp_fb_menu = 3;                        /* its menu: ERASE MOD DATA, SETTINGS */
-        smp_fb_mcur = 1;
-        smp_overlay_dirty = 1;
-        smp_combo_opens++;
+        && combo_free()) {                      /* (the v0.33 re-cut's R-B5: never over a stock question or NAME) */
+        combo_open();
         it[0] = IT_DROP;
         return (u32)it;
     }

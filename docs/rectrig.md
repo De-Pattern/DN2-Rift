@@ -8,7 +8,7 @@ whose track records into its own buffer on recorder trigs and plays that buffer,
 starts and switches, and a take saved to the pool when wanted. Replaces v0.41's REC trigs
 (a p-lock on H that fired from a voice's lock list, so a step with no note never recorded;
 two knobs called ARM; a second RECORDER page: "none of this is working" — the owner, a tester,
-depaffect). `docs/rec-v2-design.md` is the design it was built from and lists what changed.
+a tester). `docs/rec-v2-design.md` is the design it was built from and lists what changed.
 
 Code: `csrc/sampler/rectrig.c` (the trigs, the buffers, QREC/QPLAY, firing); the BOUNCE
 RECORDER's keys, knobs and the save in `csrc/sampler/rec.c` (`bn_*`); the panel in
