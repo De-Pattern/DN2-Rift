@@ -660,6 +660,30 @@ def run(cx):
                     "list_untouched": after7 == before7, "list7_before": (pool_names(list_dir(7)[0]) if list_dir(7) else None),
                     "owner_after_refusal": r_ref["owner"], "src_after_refusal": r_ref["src"]}
 
+    # 10d. RIFT v0.37 (the v0.36 review's R-B4): project 7's list write refused: counted, the page's word up, not
+    # tried again inside two seconds; the device back and two seconds on: written, the word gone
+    lo7, hi7 = PL_LISTS + PL_SPAN * 14, PL_LISTS + PL_SPAN * 16
+    FR = 0x4058E8D4
+
+    def unsaved():
+        call("smp_pl_unsaved")
+        return guest_call.returned["d0"] & 0xFF
+    f0, lw0 = long("smp_pl_wr_fails"), long("smp_pl_lists_written")
+    io["refuse_w"] = set(range(lo7, hi7))
+    call("smp_pl_changed")
+    settle()
+    held = (long("smp_pl_wr_fails") - f0, unsaved(), long("smp_pl_lists_written") - lw0)
+    settle()
+    still = long("smp_pl_wr_fails") - f0                   # (the frame counter has not moved: no second try)
+    io.pop("refuse_w", None)
+    io.pop("refuse_now", None)
+    m.write(FR, struct.pack(">I", (struct.unpack(">I", bytes(m.read(FR, 4)))[0] + 3001) & 0xFFFFFFFF))
+    settle()
+    facts["10d v0.37: a list write refused: counted once, PROJECT LIST NOT SAVED up; two seconds on, written, the word gone"] = (
+        held[0] == 1 and held[1] == 1 and held[2] == 0 and still == 1
+        and long("smp_pl_lists_written") - lw0 >= 1 and unsaved() == 0)
+    notes["10d"] = {"held": held, "still": still, "written": long("smp_pl_lists_written") - lw0}
+
     if stop < 11:
         return {"facts": facts, "notes": notes, "ok": False, "stopped": 11}
     watch["where"] = "11"

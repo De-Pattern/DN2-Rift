@@ -162,6 +162,10 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             uc.mem_write(buf, data)
         else:
             io["writes"] += 1
+            if any(sector <= x < sector + n // 512 for x in io.get("refuse_w", ())):
+                io["refuse_now"] = True         # RIFT v0.37 (emu_pools 10d): the device refuses this write
+                io["refused_w"] = io.get("refused_w", 0) + 1
+                return
             data = bytes(uc.mem_read(buf, n))
             for k in range(n // 512):
                 disk[sector + k] = data[512 * k:512 * k + 512]
@@ -179,6 +183,7 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             if shared["io"].pop("refuse_now", False):
                 uc_.reg_write(K.UC_M68K_REG_D0, 0xFFFFFFFF)
         uc.hook_add(UC_HOOK_CODE, refuse_rts, begin=BLK_READ + 2, end=BLK_READ + 2)
+        uc.hook_add(UC_HOOK_CODE, refuse_rts, begin=BLK_WRITE + 2, end=BLK_WRITE + 2)
     machine.write(BLK_READY, struct.pack(">I", 1))
     machine.write(BLK_SECTORS, struct.pack(">I", 0x3A00000))   # 29 GiB
 
