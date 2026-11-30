@@ -445,6 +445,21 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             # the frame stays stock's
             out["ok"] = (periods < limit and out["lstate"] == 0 and out["retries"] - retries0 == 7
                          and not dsp["cmds"] and not route.get("changed"))
+            # RIFT v0.35 (the v0.34 STEADY review's S-B6): ten seconds on (15,000 periods) the whole load
+            # is tried again, once; before then, nothing
+            if "smp_load_retries" in syms:
+                r0, early = long("smp_load_retries"), None
+                for n in range(1, 15200):
+                    period()
+                    call("smp_boot")
+                    if n == 14000:
+                        early = long("smp_load_retries") - r0
+                    if long("smp_load_retries") != r0:
+                        break
+                out["load_again"] = {"after_periods": n, "before_10s": early, "again": long("smp_load_retries") - r0,
+                                     "lstate": long("smp_lstate")}
+                out["ok"] = (out["ok"] and early == 0 and long("smp_load_retries") - r0 == 1
+                             and 14000 < n <= 15100 and long("smp_lstate") != 0 and not route.get("changed"))
         if scenario == "fast":                  # v0.22: the RAM check came first
             out["ok"] = out["ok"] and dsp["cmds"][0] == SM.CMD_PROBE
     elif scenario == "slices":

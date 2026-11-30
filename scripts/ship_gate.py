@@ -813,7 +813,7 @@ def main() -> int:
                     oks = re.findall(r"link16 dead: .*\"ok\": (true|false)", out)
                     good = rc == 0 and oks == ["true"]
                     return good, ("dead (nothing gets through): the RAM check gives up after four seconds, "
-                                  "the loader tries each chunk seven times and stops, nothing reaches the "
+                                  "the loader tries each chunk seven times and stops (v0.35: the whole load again ten seconds on, once), nothing reaches the "
                                   "DSP's routing" if good else out[-800:])
                 later("link16-dead", "sample link, dead link (ColdFire)", "sample link, dead link (ColdFire)", [ld_cmd, sorted(EMU_ENV.items())], ld_body)
 

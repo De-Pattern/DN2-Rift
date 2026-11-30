@@ -1279,8 +1279,19 @@ static u32 pv_off __attribute__((section(".data"))) = 0;
 static u32 pv_bytes __attribute__((section(".data"))) = 0;
 int smp_pv_state __attribute__((section(".data"))) = 0;  /* 0 none, 1 asked, 2 loading, 3 playing */
 
+static u32 l_retry_due __attribute__((section(".data"))) = 0;    /* RIFT v0.35: a load given up, tried again */
+static u32 l_retry_at __attribute__((section(".data"))) = 0;
+static u32 l_retries_left __attribute__((section(".data"))) = 3;
+u32 smp_load_retries __attribute__((section(".data"))) = 0;      /* (the gate reads it) */
+
 static void load_poll(void)
 {
+    if (l_retry_due && smp_lstate == L_IDLE && (int)(periods - l_retry_at) >= 0) {
+        l_retry_due = 0;
+        smp_load_retries++;
+        smp_load();
+        return;
+    }
     if (smp_lstate == L_READ) {
         u32 n = l_end - l_off;
         if (n > CHUNK)
@@ -1392,6 +1403,14 @@ static void load_poll(void)
         smp_retries++;                                      /* wrong, or no answer: again */
         if (++l_tries > 6) {
             fast_on = 0;                                    /* nothing gets through: stop */
+            /* RIFT v0.35 (the v0.34 STEADY review's S-B6): and the whole load again in ten seconds, at most
+             * three times a power-on, so the pushes that ride the loader (LIGATURE's wiring, RIFT SETTINGS)
+             * and the slots not yet in are not stopped for good by one bad spell on the link */
+            if (l_kind != K_PREVIEW && l_retries_left) {
+                l_retries_left--;
+                l_retry_at = periods + 15000u;
+                l_retry_due = 1;
+            }
             if (l_kind == K_PREVIEW)
                 pv_k = -1;                                  /* v0.33: and no preview of half of it */
             smp_lstate = L_IDLE;
