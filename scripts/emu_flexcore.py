@@ -451,6 +451,17 @@ def main() -> int:
         panel.settle(10_000_000)
         check("FUNC + VOICE again closes it", L("rec_overlay") == 0)
 
+        # ---- RIFT v0.38 (the v0.36 review's M-B1): TRK + CLEAR on the FLEX track: BUF back at 01 ----
+        snd_t = kit + 52 + SOUND_STRIDE * T
+        was_buf = machine.read(snd_t + 20 + 2 * 35, 2)
+        put16(snd_t + 20 + 2 * 35, 3 << 8)
+        call(lay["fsc_cleared"], T)
+        panel.settle(2_000_000)
+        buf_after = int.from_bytes(machine.read(snd_t + 20 + 2 * 35, 2), "big")
+        check("RIFT v0.38: TRK + CLEAR on a FLEX track puts BUF back at 01 (its own control: BUF 04 before)",
+              buf_after == 0, f"BUF word {buf_after:#06x} after the clear")
+        machine.write(snd_t + 20 + 2 * 35, was_buf)
+
         # ---- RIFT v0.17: PLATEAU (type 24) on track 7: its defaults and BUS, its BUS page --------
         if "px_on" in lay:
             from dnfw.plateau import machines as PLM            # noqa: PLC0415
