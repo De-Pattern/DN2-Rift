@@ -392,6 +392,8 @@ def as_2c(insn):
 
 
 PCHIST = None
+HOOKING = False                                 # v0.40: True while a runner hook runs (not the DSP's work)
+LASTPC = 0                                      # v0.40: the PC of the instruction running (set when PCHIST is)
 
 
 def run(runner, max_steps: int, fix: Fixups, stop_at=()):
@@ -403,6 +405,8 @@ def run(runner, max_steps: int, fix: Fixups, stop_at=()):
         pc = runner.state.pc_sw
         if h is not None:                       # RIFT v0.30: a probe's PC histogram (rprof RPROF_HIST)
             h[pc] = h.get(pc, 0) + 1
+            global LASTPC
+            LASTPC = pc
         if pc in stop_at and n:
             return ("stop", pc, n)
         fix.last.append(pc)
@@ -412,7 +416,12 @@ def run(runner, max_steps: int, fix: Fixups, stop_at=()):
             continue
         if pc in fix.hooks:
             runner.steps_n = n                  # v0.32: a hook may read the block's count so far
-            fix.hooks[pc](runner)
+            global HOOKING
+            HOOKING = True                      # v0.40: the runner's own reads (rprof RPROF_NOHOOK leaves them out)
+            try:
+                fix.hooks[pc](runner)
+            finally:
+                HOOKING = False
             if runner.state.pc_sw != pc:
                 n += 1
                 continue

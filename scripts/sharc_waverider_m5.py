@@ -2039,6 +2039,10 @@ def _count_memory():
         a = conc(a)
         if a is None:
             return None
+        mh = counts.get("mhist")                # v0.40: L2 / DDR accesses by the PC making them (rprof RPROF_HIST)
+        if mh is not None and (a >= 0x80000000 or 0x20000000 <= a < 0x20200000):
+            key = (fx.LASTPC, "DDR" if a >= 0x80000000 else "L2")
+            mh[key] = mh.get(key, 0) + 1
         if a >= 0x80000000:
             h = counts.get("hist")              # v0.36: where in DDR, by 4 KB page, when asked
             if h is not None:
@@ -2054,14 +2058,14 @@ def _count_memory():
     orig_r, orig_w = fx._dm_read, fx._dm_write
 
     def rd(state, address, width, *a, **k):
-        if counts["on"]:
+        if counts["on"] and not (counts.get("nohook") and fx.HOOKING):
             g = region(address)
             if g:
                 counts[g] += 1
         return orig_r(state, address, width, *a, **k)
 
     def wr(state, address, width, value):
-        if counts["on"]:
+        if counts["on"] and not (counts.get("nohook") and fx.HOOKING):
             g = region(address)
             if g:
                 counts[g] += 1
@@ -5996,6 +6000,9 @@ def _print_hist(hist_pc: dict, name: str) -> None:
           ", ".join(f"{k} {v}" for k, v in sorted(by.items(), key=lambda kv: -kv[1])[:40]), flush=True)
 
 
+IDLE_MH: dict = {}
+
+
 def step_rprof(init, sound, machines) -> dict:
     """RIFT v0.27 (the optimization pass): a probe, not a gate step. Each RIFT machine's cost a block on the
     unit's cost model (rcost's), less an idle frame's: a slot of the machine with no note (idle), its strike
@@ -6004,6 +6011,7 @@ def step_rprof(init, sound, machines) -> dict:
     from dnfw.ligature import bench as LB        # noqa: PLC0415
     from dnfw.digidrum import bench as DB        # noqa: PLC0415
     counts, undo = _count_memory()
+    counts["nohook"] = bool(os.environ.get("RPROF_NOHOOK"))    # v0.40 (QA): the runner's hooks' reads left out
 
     def rows(fb, n):
         st, out = init, []
@@ -6055,6 +6063,22 @@ def step_rprof(init, sound, machines) -> dict:
             "CONTOUR4": lambda tr: ct_frame(sound, machines, {0: (_ctr_heavy(), 84.0)}, trig=tr),    # 4 steps
         }
         ibase = parts[-1]
+        if os.environ.get("RPROF_PCS"):                 # v0.40: the idle frame's own memory accesses by PC, blocks 30..39
+            ms0 = []
+            for nb_ in (30, 40):
+                mh_ = {}
+                counts["mhist"] = mh_
+                fx.PCHIST = {}
+                try:
+                    rows(lambda b: fsc_frame(sound, machines, {}, trig=()), nb_)
+                finally:
+                    fx.PCHIST = None
+                    counts["mhist"] = None
+                ms0.append(mh_)
+            d0 = {k: v - ms0[0].get(k, 0) for k, v in ms0[1].items()}
+            IDLE_MH.clear(); IDLE_MH.update(d0)
+            print("    rprof idle frame top PCs (pc, region, accesses in 10 blocks):",
+                  [(hex(k[0]), k[1], v) for k, v in sorted(d0.items(), key=lambda kv: -kv[1])[:30]], flush=True)
         print(f"    rprof idle frame parts (instructions, L2, DDR): {ibase}", flush=True)
         if only and "STAGES" in only:                                   # RIFT v0.28: our stages' own cost, a block
             marks = {}
@@ -6124,31 +6148,58 @@ def step_rprof(init, sound, machines) -> dict:
                 continue
             r_idle = rows(lambda b: fb(()), 40)                      # the machine on slot 0, no note
             if os.environ.get("RPROF_HIST"):          # RIFT v0.30: an idle slot's instructions, blocks 30..39
-                hs = []
+                hs, ms = [], []
                 for nb_ in (30, 40):
-                    hist_pc = {}
+                    hist_pc, mh_ = {}, {}
                     fx.PCHIST = hist_pc
+                    counts["mhist"] = mh_
                     try:
                         rows(lambda b: fb(()), nb_)
                     finally:
                         fx.PCHIST = None
+                        counts["mhist"] = None
                     hs.append(hist_pc)
+                    ms.append(mh_)
                 _print_hist({k: v - hs[0].get(k, 0) for k, v in hs[1].items()}, name + " no note, blocks 30..39")
+                for g_ in ("L2", "DDR"):                 # v0.40 (QA): an idle slot's memory accesses, by routine
+                    _print_hist({k[0]: v - ms[0].get(k, 0) for k, v in ms[1].items() if k[1] == g_},
+                                name + f" no note, blocks 30..39, {g_} accesses")
+                if os.environ.get("RPROF_PCS"):          # v0.40: the top PCs of an idle slot's (L2+DDR) and of the idle frame's
+                    d_ = {}
+                    for k, v in ms[1].items():
+                        d_[k] = v - ms[0].get(k, 0)
+                    top = sorted(d_.items(), key=lambda kv: -kv[1])[:30]
+                    print("    rprof no-note top PCs (pc, region, accesses in 10 blocks):",
+                          [(hex(k[0]), k[1], v) for k, v in top], flush=True)
+                    dd_ = {k: d_.get(k, 0) - IDLE_MH.get(k, 0) for k in set(d_) | set(IDLE_MH)}
+                    print("    rprof no-note less the idle frame, top PCs:",
+                          [(hex(k[0]), k[1], v) for k, v in sorted(dd_.items(), key=lambda kv: -abs(kv[1]))[:30]], flush=True)
             print(f"    rprof {name} no note: first {[round(x - base) for x in r_idle[:3]]}, last {[round(x - idle[min(k, 59)]) for k, x in list(enumerate(r_idle))[-3:]]} (against the idle frame's same block)", flush=True)
             pi = parts[-1]
             print(f"    rprof {name} no note parts less idle (instructions, L2, DDR): {tuple(x - y for x, y in zip(pi, ibase))}", flush=True)
             r = rows(lambda b: fb((0,) if b == 1 else ()), 40)
             if os.environ.get("RPROF_HIST"):          # RIFT v0.30: where the ringing block's instructions go
                 hs = []
+                ms = []
                 for nb_ in (30, 40):                     # blocks 30..39 (ringing): 40 blocks' less 30's
-                    hist_pc = {}
+                    hist_pc, mh_ = {}, {}
                     fx.PCHIST = hist_pc
+                    counts["mhist"] = mh_
                     try:
                         rows(lambda b: fb((0,) if b == 1 else ()), nb_)
                     finally:
                         fx.PCHIST = None
+                        counts["mhist"] = None
                     hs.append(hist_pc)
+                    ms.append(mh_)
                 _print_hist({k: v - hs[0].get(k, 0) for k, v in hs[1].items()}, name + " blocks 30..39")
+                if os.environ.get("RPROF_DUMP"):         # v0.40: the ringing blocks' PCs and memory, for offline reading
+                    pathlib.Path(os.environ["RPROF_DUMP"] + f"_{name.replace(' ', '_')}.json").write_text(json.dumps({
+                        "pc": {str(k): v - hs[0].get(k, 0) for k, v in hs[1].items()},
+                        "mem": {f"{k[0]}:{k[1]}": v - ms[0].get(k, 0) for k, v in ms[1].items()}}))
+                for g_ in ("L2", "DDR"):                 # v0.40 (QA): where the memory accesses go
+                    _print_hist({k[0]: v - ms[0].get(k, 0) for k, v in ms[1].items() if k[1] == g_},
+                                name + f" blocks 30..39, {g_} accesses")
             print(f"    rprof {name} ringing (block 40) parts less idle (instructions, L2, DDR): {tuple(x - y for x, y in zip(parts[-1], ibase))}", flush=True)
             res[name] = {"idle": round(max(r_idle[:3]) - base) if r_idle else None,
                          "strike": round(r[1] - base) if r else None,
