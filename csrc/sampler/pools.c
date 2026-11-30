@@ -833,6 +833,8 @@ static int pl_boot(void)
 /* -- every UI pass ---------------------------------------------------------------------------- */
 
 static int last_lstate D_ = 0, fill_due D_ = 0;
+static u32 pl_wr_held D_ = 0, pl_wr_at D_ = 0;   /* RIFT v0.36: a list write failed, and when */
+u32 smp_pl_wr_fails D_ = 0;
 
 static int same(const u8 *a, const u8 *b, u32 n)
 {
@@ -943,8 +945,14 @@ void smp_pl_poll(void)
      * emptied for good (smp_pl_bad_fix, v0.38..v0.34): one bad read could take a recording kept only in the
      * pool. It stays silent this load (the DSP never gets its entry) and says NOT LOADED on its page; the
      * next load reads it again */
-    if (dirty && smp_pl_list_ok()) {
-        write_owner();
+    if (dirty && smp_pl_list_ok() && (!pl_wr_held || *(volatile u32 *)0x4058E8D4u - pl_wr_at >= 3000u)) {
+        /* RIFT v0.36 (the KEEP review's K-P1): a list the +Drive will not take is tried again every two
+         * seconds, not on every pass (the fill step below waited on it for good); smp_pl_wr_fails counts */
+        pl_wr_held = write_owner() != 0;
+        if (pl_wr_held) {
+            smp_pl_wr_fails++;
+            pl_wr_at = *(volatile u32 *)0x4058E8D4u;
+        }
         return;
     }
     /* a load has finished: the sums it read, into the list the pool came from, where that

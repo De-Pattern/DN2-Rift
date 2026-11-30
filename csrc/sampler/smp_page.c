@@ -1122,7 +1122,8 @@ static void waveform(void *c, int slot, int x0, int cy)
             for (int x = bx - 24; x <= bx + 24; x++)
                 SET_PIXEL(c, x, y, 0);
         int named = slot >= 1 && slot <= smp_count() && smp_name(slot - 1)[0];
-        int loading = named && smp_lstate != 0 && smp_lstate != 4;
+        extern int smp_booted;                  /* RIFT v0.36 (the KEEP review's K-C5): before the first load */
+        int loading = named && ((smp_lstate != 0 && smp_lstate != 4) || smp_booted != 2);
         extern u32 smp_walk, smp_walk_total;    /* v0.31: how far the pool's load is */
         static char pc[12] __attribute__((section(".data")));
         if (loading && smp_walk_total) {

@@ -869,6 +869,8 @@ static u32 span_next __attribute__((section(".data"))) = 0;
 static u32 l_sa __attribute__((section(".data"))) = 1, l_sb __attribute__((section(".data"))) = 0;
 static u32 l_span_lo __attribute__((section(".data"))) = 0;
 static u32 pl_bad[4] __attribute__((section(".data"))) = {0, 0, 0, 0};   /* slots whose frames did not match */
+static u32 pl_again[4] __attribute__((section(".data"))) = {0, 0, 0, 0}; /* RIFT v0.36: read a second time this load */
+u32 smp_pl_again __attribute__((section(".data"))) = 0;                   /* (the gate reads it) */
 u32 smp_pl_skipped __attribute__((section(".data"))) = 0;   /* slots a switch did not need to send */
 u32 smp_pl_mismatch __attribute__((section(".data"))) = 0;  /* slots whose sum did not match */
 extern u32 smp_pl_expect(int k, const u8 *e);
@@ -1093,6 +1095,17 @@ static int next_range(void)
     while (l_slot < POOL_SLOTS)
         if (slot_range(smp_l_order[l_slot++]))
             return 1;
+    /* RIFT v0.36 (the KEEP review's K-B6): a slot whose frames failed their sum is read once more before
+     * the directory page goes, so one bad read costs a second read, not the sample until the next load */
+    if (l_slot == POOL_SLOTS)
+        for (u32 k = 0; k < POOL_SLOTS; k++)
+            if (bad(k) && !(pl_again[k >> 5] >> (k & 31) & 1u)) {
+                pl_again[k >> 5] |= 1u << (k & 31);
+                pl_bad[k >> 5] &= ~(1u << (k & 31));
+                smp_pl_again++;
+                if (slot_range((int)k))
+                    return 1;
+            }
     if (l_slot == POOL_SLOTS && area_due) {     /* v0.23: the slice area, before the page */
         area_due = 0;
         if (smp_area_ok()) {
@@ -1264,8 +1277,10 @@ void smp_load(void)                             /* load (again) whatever the ima
     fast_on = 1;
     smp_head_min = 0;                           /* v0.38: the whole page carries DIR's count */
     smp_head_due = 0;
-    for (u32 k = 0; k < 4; k++)                 /* v0.38: this load finds its own */
+    for (u32 k = 0; k < 4; k++) {               /* v0.38: this load finds its own */
         pl_bad[k] = 0;
+        pl_again[k] = 0;
+    }
     l_slot = 0;
     l_kind = K_BLANK;
     l_entry = -1;

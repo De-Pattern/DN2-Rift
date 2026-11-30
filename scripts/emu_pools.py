@@ -586,6 +586,7 @@ def run(cx):
     sec = STORE_SECTOR + 1 + (x_ent[0] - base) // 512 + 1
     disk[sec] = bytes(b ^ 0x55 for b in disk.get(sec, bytes(512)))
     mis0 = long("smp_pl_mismatch")
+    again0 = long("smp_pl_again")                   # RIFT v0.36 (K-B6): the slot read a second time, failing again
 
     def is_bad(k):                                  # RIFT v0.35: link.c smp_pl_is_bad
         call("smp_pl_is_bad", k)
@@ -594,8 +595,8 @@ def run(cx):
     # LIBX's frames on the +Drive no longer match: the DSP must not get its entry
     # RIFT v0.35 (the v0.34 STEADY review's S-B7): kept in the list (one bad read must not lose it), silent this
     # load, NOT LOADED on its page; the next load reads it again (10's power cycle, below)
-    facts["9 frames changed behind our back: that slot silent, the rest play; v0.35: its entry kept, marked not loaded"] = (
-        long("smp_pl_mismatch") - mis0 == 1 and 3 not in dsp_pool() and dsp_pool() == {0: "KICK", 1: "SNARE", 2: "HAT"}
+    facts["9 frames changed behind our back: that slot silent, the rest play; v0.35: its entry kept, marked not loaded; v0.36: read twice"] = (
+        long("smp_pl_mismatch") - mis0 == 2 and long("smp_pl_again") - again0 == 1 and 3 not in dsp_pool() and dsp_pool() == {0: "KICK", 1: "SNARE", 2: "HAT"}
         and 3 in pool_names(image_dir()) and is_bad(3) == 1)
     # (the v0.35 review's K-B2) the list written again with the frames still wrong (a change to the pool), and
     # a power cycle: the marked slot kept the sum its list asked for, so it is still silent, never a wrong sample
