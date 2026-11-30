@@ -732,6 +732,8 @@ static int write_owner(void)
     sb_store();
     dirty = 0;
     held(0);                                    /* (v0.36, R-B4) */
+    if (pl_refused_act >= 0 && !LINFO[pl_refused_act].valid)
+        pl_refused_act = -1;                    /* RIFT v0.39 (D-C1): written; a project with no list adopts the pool */
     return 0;
 }
 
