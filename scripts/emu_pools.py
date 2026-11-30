@@ -673,16 +673,70 @@ def run(cx):
     call("smp_pl_changed")
     settle()
     held = (long("smp_pl_wr_fails") - f0, unsaved(), long("smp_pl_lists_written") - lw0)
+    fr_a = struct.unpack(">I", bytes(m.read(FR, 4)))[0]
     settle()
-    still = long("smp_pl_wr_fails") - f0                   # (the frame counter has not moved: no second try)
+    adv = (struct.unpack(">I", bytes(m.read(FR, 4)))[0] - fr_a) & 0xFFFFFFFF   # (what a settle moves the clock)
+    still = long("smp_pl_wr_fails") - f0                   # (no second try)
     io.pop("refuse_w", None)
     io.pop("refuse_now", None)
-    m.write(FR, struct.pack(">I", (struct.unpack(">I", bytes(m.read(FR, 4)))[0] + 3001) & 0xFFFFFFFF))
+    def tick(n):
+        m.write(FR, struct.pack(">I", (struct.unpack(">I", bytes(m.read(FR, 4)))[0] + n) & 0xFFFFFFFF))
+    tick(max(0, 2990 - 3 * adv))                           # (the v0.37 review's Y-B4: just short of two seconds,
+    settle()                                               # nothing tried; this is the step's own control)
+    early = (long("smp_pl_wr_fails") - f0, long("smp_pl_lists_written") - lw0, unsaved())
+    tick(20 + 3 * adv)
     settle()
     facts["10d v0.37: a list write refused: counted once, PROJECT LIST NOT SAVED up; two seconds on, written, the word gone"] = (
-        held[0] == 1 and held[1] == 1 and held[2] == 0 and still == 1
+        held[0] == 1 and held[1] == 1 and held[2] == 0 and still == 1 and early == (1, 0, 1)
         and long("smp_pl_lists_written") - lw0 >= 1 and unsaved() == 0)
-    notes["10d"] = {"held": held, "still": still, "written": long("smp_pl_lists_written") - lw0}
+    notes["10d"] = {"held": held, "still": still, "early": early, "settle_frames": adv, "written": long("smp_pl_lists_written") - lw0}
+
+    # 10e. RIFT v0.37 (the v0.37 review's Y-A1): only the newer of project 7's two copies refused at its LOAD
+    # (its header read, its body refused): not replaced by the older copy -- no switch, the list untouched;
+    # control: the older copy refused in its place is no reason to stop (the newer is taken)
+    def copy_seqs(p_):
+        out = []
+        for c in range(2):
+            sec_ = PL_LISTS + PL_SPAN * (2 * p_ + c)
+            out.append(struct.unpack(">I", disk[sec_][12:16])[0] if sec_ in disk else 0)
+        return out
+    switch(os_load, 9)
+    sq = copy_seqs(7)
+    newer = 0 if sq[0] > sq[1] else 1
+    nlo = PL_LISTS + PL_SPAN * (14 + newer)
+    before7 = {s_: disk.get(s_) for s_ in range(lo7, hi7)}
+    ref0, pool_before = long("smp_pl_refused"), pool_names(image_dir())
+    io["refuse"] = set(range(nlo + 1, nlo + PL_SPAN))
+    r_new = switch(os_load, 7)
+    io.pop("refuse", None)
+    io.pop("refuse_now", None)
+    after7 = {s_: disk.get(s_) for s_ in before7}
+    switch(os_load, 9)
+    olo = PL_LISTS + PL_SPAN * (14 + 1 - newer)
+    io["refuse"] = set(range(olo + 1, olo + PL_SPAN))
+    r_old = switch(os_load, 7)
+    io.pop("refuse", None)
+    io.pop("refuse_now", None)
+    facts["10e v0.37: the newer copy refused: no switch to the older, the list untouched; the older refused: no reason to stop"] = (
+        long("smp_pl_refused") - ref0 >= 1 and r_new["pool"] == pool_before and after7 == before7
+        and r_old["src"] == 7 and r_old["pool"].get(5) == "OLDBLD")
+    notes["10e"] = {"seqs": sq, "newer": newer, "refused": long("smp_pl_refused") - ref0, "pool": r_new["pool"],
+                    "src_old_refused": r_old["src"], "list_untouched": after7 == before7}
+
+    # 10f. RIFT v0.37 (the v0.37 review's Y-B2): a list write refused, then a LOAD of another project: the word
+    # is not carried over to a project whose list is saved; the old project's last try is counted
+    f0 = long("smp_pl_wr_fails")
+    io["refuse_w"] = set(range(lo7, hi7))
+    call("smp_pl_changed")
+    settle()
+    up = unsaved()
+    r_f = switch(os_load, 9)
+    io.pop("refuse_w", None)
+    io.pop("refuse_now", None)
+    facts["10f v0.37: PROJECT LIST NOT SAVED not carried to the next project; the old list's last try counted"] = (
+        up == 1 and unsaved() == 0 and long("smp_pl_wr_fails") - f0 >= 2 and r_f["owner"] == 9)
+    notes["10f"] = {"up": up, "after": unsaved(), "fails": long("smp_pl_wr_fails") - f0, "owner": r_f["owner"]}
+    switch(os_load, 7)
 
     if stop < 11:
         return {"facts": facts, "notes": notes, "ok": False, "stopped": 11}
