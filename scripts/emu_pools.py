@@ -820,6 +820,31 @@ def run(cx):
         and i32("smp_pl_boot_case") != 10 and i32("smp_pl_owner") == 7)
     notes["10i"] = {"case": case_i, "word": w_i, "untouched": after7 == before7, "case_after": i32("smp_pl_boot_case")}
 
+    # 10j. RIFT v0.39 (the QA chat on the independent review's RIFT-007): power-on's case 6 (the image changed
+    # behind our back) with 7's list write refused: owed, not dropped -- counted, PROJECT LIST NOT SAVED; the
+    # device back, the poll writes it and the list has the change. Control: the write unrefused writes it at once
+    d = bytearray(image_dir())
+    struct.pack_into("<4I", d, 8 + 16 * 6, *entries(d)[0])
+    d[SM.NAMES_OFFSET + SM.NAME_BYTES * 6:SM.NAMES_OFFSET + SM.NAME_BYTES * 7] = b"OLDBLD2\0"
+    for k in range(8):
+        disk[STORE_SECTOR + 1 + k] = bytes(d[512 * k:512 * k + 512])
+    h = struct.unpack(">5I", disk[STORE_SECTOR][:20])
+    ck = csum(bytes(d))
+    disk[STORE_SECTOR] = struct.pack(">5I", h[0], 2, h[2], ck, (~h[0] ^ h[2] ^ ck) & 0xFFFFFFFF).ljust(512, b"\0")
+    f0 = long("smp_pl_wr_fails")
+    io["refuse_w"] = set(range(lo7, hi7))
+    case_j = power_cycle(7)
+    held_j = (long("smp_pl_wr_fails") - f0, unsaved(), (pool_names(list_dir(7)[0]) if list_dir(7) else {}).get(6))
+    io.pop("refuse_w", None)
+    io.pop("refuse_now", None)
+    tick(70000)
+    settle()
+    l7j = list_dir(7)
+    facts["10j v0.39: power-on's case 6 with the list refused: owed and counted, the word up; the device back, written"] = (
+        case_j == 6 and held_j[0] >= 1 and held_j[1] == 1 and held_j[2] != "OLDBLD2"
+        and l7j is not None and pool_names(l7j[0]).get(6) == "OLDBLD2" and unsaved() == 0)
+    notes["10j"] = {"case": case_j, "held": held_j, "after": pool_names(l7j[0]).get(6) if l7j else None}
+
     if stop < 11:
         return {"facts": facts, "notes": notes, "ok": False, "stopped": 11}
     watch["where"] = "11"

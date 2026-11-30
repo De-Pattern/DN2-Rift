@@ -709,6 +709,17 @@ static int apply(int kind, int slot)
 /* the owner's list := the pool as it is (the owner's decision 2: at once) */
 u32 smp_pl_wr_fails D_ = 0;
 
+static int write_owner(void);
+/* RIFT v0.39 (the QA chat on the independent review's RIFT-007): a list write refused outside the poll's own
+ * retry (power-on's case 6, the fill) is owed: dirty, so the poll tries it again on its back-off, with its word */
+static void owe(void)
+{
+    dirty = 1;
+    smp_pl_wr_fails++;
+    held(pl_wr_held + 1u);
+    pl_wr_at = *(volatile u32 *)0x4058E8D4u;
+}
+
 static int write_owner(void)
 {
     if (smp_pl_owner >= 0) {
@@ -830,7 +841,8 @@ static int pl_boot(void)
      * owner's -- unless it is a switch's new pool, cut before the superblock said so */
     if (smp_dir_ok && imgsum != sb_dirsum && !(sb_pend && sb_tdirsum && imgsum == sb_tdirsum)) {
         smp_pl_boot_case = 6;
-        write_owner();
+        if (write_owner() != 0)                 /* RIFT v0.39 (the QA chat on RIFT-007): owed, not dropped */
+            owe();
     }
     if (smp_pj_loads || smp_pj_news) {          /* the OS loaded a project already: the poll's */
         smp_pl_boot_case = 2;
@@ -1058,8 +1070,8 @@ void smp_pl_poll(void)
     if (fill_due && smp_pl_list_ok() && smp_lstate == 4) {
         fill_due = 0;
         int p = fill_list();
-        if (p == smp_pl_owner && p >= 0)
-            write_owner();
+        if (p == smp_pl_owner && p >= 0 && write_owner() != 0)
+            owe();                              /* RIFT v0.39: the poll's retry writes it */
         else if (p == PL_LEGACY) {
             int fl = snapshot();
             if (fl >= 0)
