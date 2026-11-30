@@ -43,7 +43,7 @@ jobs:
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             # (the independent review's RIFT-011: the input is data, never shell; only vX.Y or vX.YY)
-            [[ "$INPUT_TAG" =~ ^v[0-9]+\.[0-9]+$ ]] || { echo "::error::not a version tag"; exit 1; }
+            [[ "$INPUT_TAG" =~ ^v[0-9]+\.[0-9]+(-t[0-9]+)?$ ]] || { echo "::error::not a version tag"; exit 1; }
             echo "files=releases/$INPUT_TAG.md" >> "$GITHUB_OUTPUT"
           else
             BEFORE="${{ github.event.before }}"
@@ -61,7 +61,7 @@ jobs:
           for F in $FILES; do
             test -f "$F" || { echo "::error::$F is missing"; exit 1; }
             TAG=$(basename "$F" .md)
-            [[ "$TAG" =~ ^v[0-9]+\.[0-9]+$ ]] || { echo "::error::$F: not a version"; exit 1; }
+            [[ "$TAG" =~ ^v[0-9]+\.[0-9]+(-t[0-9]+)?$ ]] || { echo "::error::$F: not a version"; exit 1; }
             if [ "$EVENT" = "push" ] && ! gh release view "$TAG" >/dev/null 2>&1; then
               # (the independent review's RIFT-002) no release without its cleared build: the builds branch
               # holds TAG-NAME/*.syx and its .gate.json, the record's sha256 the file's, every gate PASS or n/a
@@ -81,6 +81,8 @@ jobs:
           sys.exit(0 if ok else 1)
           PY
               rm -f build.syx gate.json
+              # and its entry in FIRMWARE.md (the table's row), as CLAUDE.md's step 1 makes it
+              grep -qE "^\| (\*\*)?${TAG//./\\.}(\*\*)? \|" FIRMWARE.md || { echo "::error::$TAG: no row in FIRMWARE.md"; exit 1; }
             fi
             # the first line, "# TITLE", is the release's name; the rest its notes
             head -1 "$F" | sed 's/^# *//' > title.txt
