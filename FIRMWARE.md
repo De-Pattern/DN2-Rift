@@ -28,7 +28,8 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
-| **v0.33** | 2026-11-29 | CHORUS (kittito's Monomachine chorus); CONTOUR's feedback alive above B3; the [+]/[-] combo; a note kept a block; the recorder's scale, short takes and true SAVED | `builds/v0.33-CHORUS/` | yes |
+| **v0.34** | 2026-11-30 | STEADY: CONTOUR's FDBK knob (0-6 exact, then a line); SMEAR keeps its notes; ASSIGN asks first; the combo's hold | `builds/v0.34-STEADY/` | yes |
+| v0.33 | 2026-11-29 | CHORUS (kittito's Monomachine chorus); CONTOUR's feedback alive above B3; the [+]/[-] combo; a note kept a block; the recorder's scale, short takes and true SAVED | `builds/v0.33-CHORUS/` | yes |
 | v0.32 | 2026-11-29 | The guard keeps notes (steals only after ~43 ms left out, not 1.3 ms); the CPU mark only for a sounding voice | `builds/v0.32-HOLD/` | yes |
 | v0.30 | 2026-11-28 | RIFT SETTINGS: the GUARD (SAFE/LOOSE/OFF); DIGIDRUM's first notes; SLICE and GRID one voice a track; leaner ISR hooks and UI polls; keys first; FLEX takes on their step; FLEX buffer waveforms; SMEAR SPD even; TEMPO + YES stock | `builds/v0.30-LEAN/` | yes |
 | v0.29 | 2026-11-28 | SMEAR plays one voice a track; SMEAR SIZE/STRT 0.00-120.00 (the 121-127 noise); DIGIDRUM dropped far less (the guard expects each type's real cost); the plate's short lines in faster memory | `builds/v0.29-MONO/` | yes |
@@ -59,6 +60,31 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.34 · STEADY
+
+- **File:** `RIFT_v0.34_STEADY_OS1.11.syx` (`builds/v0.34-STEADY/`)
+- **sha256:** `1960d1407c9dc84aeebe239433c0a08d3d1d66628ba648080edbef5df1999c66`
+- **Gated:** 2026-11-30 00:20, `CLEARED TO FLASH`
+- **Source:** `ac7ad33` (this repository; frozen as `rc/v0.34`)
+
+**Changes**
+
+- **CONTOUR's rescue** (the review's S-B1): at or below B3 a voice whose z stands still (within 2^-12 for 256 samples) takes the centred feedback for the rest of its note; a moving orbit is v0.30's sample for sample (the owner's reference patch identical, test); the DSP equals the model through a rescue.
+- **CONTOUR's FDBK knob** (`contour.live.fdbk_value`, the DSP alike): knob 0..6 are v0.33's value exactly, 7..127 a straight line to v0.33's 64. Tests: 0..6 sample-exact on the owner's reference patch, the line rising to 64.
+- **SMEAR keeps a struck note** (the v0.33 re-cut review's R-B3): `smear/stage.py`'s own leave-out sets KEPT, never for a note struck again already (KEPT_NOW). Runner `guardmark`: SMEAR KEPT.
+- **ASSIGN asks first** (R-B7): a track whose machine is not a sample machine is replaced (ONESHOT) only on a second press of the same [TRIG]; the first shows REPLACE TRK n'S MACHINE?. `recflow` presses it twice.
+- **The [+]/[-] combo's hold** (R-B5): the first key held 120 ms (180 frames); the settings step's quick-roll control.
+- **The review's items** (`docs/qa/TAKEN-v0.34.md`): [YES] confirms ASSIGN's question, its two lines 23 characters at most; the combo also decided in the poll (both keys down 120 ms); recflow checks the first press only asks; settings' controls move the frame counter (60+60 and 179 shut, 180 and 300 open); tester handles out of comments and docs.
+- **From DN2 mk2 v0.77 LIGHTER:** the slide smoother returns at once with no slide running; MUTE SRC's idle skip (RIFT v0.31) keeps each track's LEVEL for the RECORDER's TRK takes (`flexcore`: LEVEL 50, then 90).
+- **Gate:** mixcut's K3 LOOSE check for v0.35's rule (two of three heard in 14 of the last 16 blocks); `test_fair_turns`' control with turns switched on.
+
+**Known issues**
+
+- CONTOUR: at C2 with FDBK 80 to 127 four surfaces can still go quiet after a rescue.
+- CONTOUR: a sound saved with FDBK above 6 plays with less feedback than before (the knob's new line).
+- An EDGE patch at its defaults can still stall with FDBK below B3 (the feedback math there is kept exactly).
+- The DSP program has about 4.5 KB of its 1 MiB left, and the USB image about 1.1 KB.
 
 ## v0.33 · CHORUS
 
