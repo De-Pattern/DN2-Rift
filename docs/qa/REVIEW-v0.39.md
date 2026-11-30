@@ -17,6 +17,19 @@ selache, and no access to the bench repository** (a scheduled run cannot add one
 no feedback report was read, no screen was drawn and no gate step was run. Every C finding is *read*. A number
 is *measured* only where it says so. Nothing here is a gate result.
 
+## 0. Fired a second time: the same commit
+
+The task fired again at 17:49 UTC with the build session's line: v0.39 HOLD, `rc/v0.39`, `4d11ba412`, the last
+released tag `v0.35`; v0.38 TELL is being gated now from `b1b7ed0`; v0.39's own diff is `b1b7ed0..4d11ba412`.
+`rc/v0.39` has not moved (`git ls-remote`) and that diff is the one this report read and measured against, so
+by the charter (one pass a release) nothing was reviewed again. What the line changes in how to read it:
+
+- **H-A1 and H-B3 are in v0.38 as it is being gated** (`pools.c:832-833` at `b1b7ed0`: case 6's write with
+  its answer dropped, then the same cases that call `apply()`; the no-switch rule of T-B1). Neither is a
+  reason to hold v0.38; v0.39 is the first chance to mend them.
+- **Section 3's left column is v0.38 as it ships**: 695 bytes under the limit, 4,541 in the DSP upload.
+- **S-B1 to S-B4 and S-C1 to S-C4 are in v0.35 and v0.38 too**: no SPALL file differs in v0.39's diff.
+
 ## 1. Headline
 
 **Nothing in v0.39's own commits could harm a unit.** One item is grade A by the charter's letter, narrow and
