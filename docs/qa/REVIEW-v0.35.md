@@ -25,7 +25,7 @@ unit's cycles. Nothing here is a gate result.
 
 ## K0. Fired a second time: the same commit
 
-The task fired again at 01:57 UTC with the build session's line: v0.35 KEEP, `rc/v0.35`, `c01207513`, the last
+The task fired again at about 01:56 UTC with the build session's line: v0.35 KEEP, `rc/v0.35`, `c01207513`, the last
 released tag `v0.33`, v0.34 gating on the laptop from `ac7ad33`, v0.35's diff `ac7ad33..c01207513`. `rc/v0.35`
 has not moved and is the commit this report is on, and those four commits are inside the eight this pass read,
 so there is no second pass (the charter: one pass a release). One thing follows from the line, *read*: which of
