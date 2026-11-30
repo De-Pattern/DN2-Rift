@@ -244,7 +244,7 @@ hello` says which (sample link 4); `send` skips the recordings' area.
 **The DT2:** ARM "will start sampling when the incoming audio exceeds the threshold level",
 and its manual asks for THR "just above the indicated background noise of the audio
 source" (Digitakt manual, Sampling; the DT2's recorder is the same). Read literally, its
-THRES 0 starts on any noise at all, which is what blskk reported of ours on v0.37 ("it
+THRES 0 starts on any noise at all, which is what a tester reported of ours on v0.37 ("it
 registers 0 threshold as an actual threshold, so whenever you arm the sampler it
 automatically catches everything"). v0.30 had already put THRES 0 at a fixed -60 dB floor;
 on his unit the input's noise was evidently above that (an input with gear plugged in, hum,
@@ -271,7 +271,7 @@ a DC offset).
   them from every new command, the link's too (SEND, VERIFY, PREVIEW, SCAN: offsets and
   counts). Since v0.38's count fix the ColdFire sends K_HEAD and its VERIFY (0, 2, 0) at
   every take's start, so every take became IN, R, threshold 0 after its first 3 blocks:
-  "it only records one step and leaves the rest blank" (paQ, the owner), and an armed take
+  "it only records one step and leaves the rest blank" (a tester, the owner), and an armed take
   started on the input's own hiss. Before v0.38 a take ran with the link idle, unless
   something else used it meanwhile (LOAD TO PROJECT, a TRIM's entry, a SCAN).
 - Checked by the SHARC runner (`rec`): ARM at THRES 0 waits through a -50 dB noise floor
@@ -727,7 +727,7 @@ The plan and the owner's decisions are `docs/drive-library-plan.md` (§6a). What
 
 ### v0.40: folders inside folders
 
-takton's report (a pack's "TRANCE STARTER PACK/KICKS/..", "../LEADS/.." showed as many
+a tester's report (a pack's "TRANCE STARTER PACK/KICKS/..", "../LEADS/.." showed as many
 top-level folders all reading "TRANCE STARTER PAC"): the import page sent each file's whole
 path as one flat folder name (cut at 31), lib.c kept one flat table of 64 names, and the
 browser listed them all at its top, each cut to its first 18 characters (v0.39: head...tail).

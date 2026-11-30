@@ -1801,7 +1801,7 @@ def step_rstress(init, sound, machines) -> dict:
 
 
 def step_chords(init, sound, machines, need=4, cold=None) -> dict:
-    """v0.36 (the owner and misterairplane: two voices at most on a Monomachine track, the
+    """v0.36 (the owner and a tester: two voices at most on a Monomachine track, the
     oldest silenced). A chord: four notes of one Monomachine machine at once (four tracks,
     one note each, as dynamic allocation spreads a chord), held 24 blocks, for each machine,
     on the memory-cost clock (step 3s scenario F's: cycles = instructions + S x (4 L2 + 10
@@ -2827,7 +2827,7 @@ def step_rec(init, sound, machines, blocks) -> dict:
     rec3b.pop("state", None)
     close3b = bool(got3b) and max(abs(a - b) for a, b in zip(got3b, want3b)) <= 3 / 32768
 
-    # run 4, v0.38: ARM (blskk on v0.37: THRES 0 "catches everything"). IN carries a noise
+    # run 4, v0.38: ARM (a tester on v0.37: THRES 0 "catches everything"). IN carries a noise
     # floor at about -50 dB (a hiss with a DC offset: over v0.30's fixed -60 dB floor, as an
     # input with something plugged in can be) for the first `quiet` blocks, then a tone at
     # -14 dB. THRES 0 (the ColdFire's word, 33): armed through the noise, it starts on the
@@ -3490,7 +3490,7 @@ def step_mainrec(init, sound, machines, blocks) -> dict:
 
 
 def step_recwhole(init, sound, machines, blocks, n=None) -> dict:
-    """v0.39 (paQ and the owner on v0.38: "it only records one step and leaves the rest
+    """v0.39 (a tester and the owner on v0.38: "it only records one step and leaves the rest
     blank", MAIN or a track, the stored take the length asked for, its sound only in its
     first fraction; and "THRES 0 still triggers"). Every recording the runner made before
     ran 10..12 blocks with nothing else on the link and checked that it played: none ran

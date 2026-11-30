@@ -2250,7 +2250,7 @@ u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock
     /* v0.35: a held key's repeat (bit 3 with bit 0: the stock UI's key task sends these
      * while a key stays down, and stock's own handlers take them only where a hold means
      * something, its lists' arrows). Ours read every bit-0 item as a press, so a held
-     * FUNC + YES in +DRIVE restarted its preview on each (misterairplane, v0.33), a held
+     * FUNC + YES in +DRIVE restarted its preview on each (a tester, v0.33), a held
      * YES ticked and unticked, and a held arrow stepped twice (our own timed repeat, v0.30,
      * and stock's). A repeat of a key whose press we took is ours and does nothing. */
     if (it[0] == IT_KEY && down && (flags & F_REPEAT) && code < 32 && (eaten >> code & 1)) {

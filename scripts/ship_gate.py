@@ -1595,7 +1595,7 @@ def main() -> int:
                 djs = work / "drive.json"
                 d_cmd = [a.venv, "-u", "scripts/emu_waverider_menu.py", "--root", ROOT, "--build", bdir,
                          "--snapshot", snap, "--steps", ",".join(ds), "--png-dir", work / "drive", "--json", djs]
-                # v0.40: folders inside folders (takton: a pack's nested folders flattened into
+                # v0.40: folders inside folders (a tester: a pack's nested folders flattened into
                 # many top-level "TRANCE STARTER PAC"s): a three-level library with look-alike
                 # names at different levels and an old import's flat folder, driven through
                 # every level (scripts/emu_drive_nest.py: its facts; v0.39's code fails them)
@@ -3826,7 +3826,7 @@ def main() -> int:
         # the interrupt no longer delivered, or audio frames overrunning fail the seed. It
         # needs the section the snapshot was booted with beside it (its own build's edits
         # are put back to stock first)
-        # v0.38 (blskk's crash): first a fixed arp scenario (a SLICE track at NOTE, the arp on,
+        # v0.38 (a tester's crash): first a fixed arp scenario (a SLICE track at NOTE, the arp on,
         # KEYBOARD's CHORD MEMORY with 12-note chords, keys held while the sequencer ticks, the
         # RECORDER and ARP pages up); the seeds also turn the arp, KEYBOARD and the sequencer; every
         # run fails on a free() of a stack address (emu_waverider_menu.py's stack_frees)

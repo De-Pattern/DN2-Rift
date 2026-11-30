@@ -233,7 +233,7 @@ def _tail(k, ch=0):
 
 
 def test_v039_the_links_commands_leave_a_take_whole():
-    # paQ and the owner on v0.38: "it only records one step and leaves the rest blank" (MAIN
+    # a tester and the owner on v0.38: "it only records one step and leaves the rest blank" (MAIN
     # or a track; the take its full length, its sound only in its first fraction). v0.38's
     # count fix sends K_HEAD and its VERIFY at every take's start; the DSP took every new
     # command's words 2..4 as the recorder's source, channel and threshold, so VERIFY's

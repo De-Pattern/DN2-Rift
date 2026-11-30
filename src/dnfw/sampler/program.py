@@ -2009,7 +2009,7 @@ def werp_next(p: Prog, L: Layout) -> None:
     p.ifz(0, "NE", segment)
 
 
-# v0.38, THRES 0 (blskk on v0.37: "it registers 0 threshold as an actual threshold, so
+# v0.38, THRES 0 (a tester on v0.37: "it registers 0 threshold as an actual threshold, so
 # whenever you arm the sampler it automatically catches everything"; v0.30's fixed -60 dB
 # floor was not enough on his unit). The DT2 starts "when the incoming audio exceeds the
 # threshold" and asks for THR "just above the background noise" (its manual, Sampling);
@@ -2135,7 +2135,7 @@ def recorder(p: Prog, L: Layout) -> None:
         # PREVIEW, SCAN) are offsets and counts: taken as settings (v0.15..v0.38) they moved
         # a running take to IN, R, threshold 0 -- since v0.38's count fix at every take's
         # start (K_HEAD's VERIFY), so a take kept its first blocks and then IN's silence,
-        # and an armed one started on the input's hiss (paQ, the owner on v0.38)
+        # and an armed one started on the input's hiss (a tester, the owner on v0.38)
         p.ld(2, cmd + 4)
         p.iconst(12, REC_SETTING_CMDS[0])
         p.if_(2, "GE", 12, lambda: (p.iconst(12, REC_SETTING_CMDS[-1]),
@@ -3497,7 +3497,7 @@ def pvmix(p: Prog, L: Layout) -> None:
                 p.iop(2, 2, "AND", 12)        # the second, on top
                 # v0.37: at half (-6 dB): int16 / 65536. At full scale the preview sat ~6 dB
                 # over a sample track at its default VOL and LEVEL ((0.78)^2 x 0.79 = 0.48),
-                # which the preview skips (\x0x/, paQ: "really high", "at least 6dB").
+                # which the preview skips (\x0x/, a tester: "really high", "at least 6dB").
                 # v0.47: a quarter (-12 dB): int16 / 131072. v0.40 normalised every take to full
                 # scale (it was -6 dBFS since v0.30), which put TRIM's preview of a take 6 dB
                 # over where it sat from v0.37 to v0.39 (the owner: "too loud again", "blown

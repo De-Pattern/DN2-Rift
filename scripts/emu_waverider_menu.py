@@ -2140,7 +2140,7 @@ def main() -> int:
                          "stack": bytes(uc.mem_read(sp, 96)).hex()})
     alive = []
     uc.hook_add(UC_HOOK_CODE, fault_reporter, begin=0x4011EA6A, end=0x4011EA6A)
-    # v0.38: a free() of an address on the running stack (blskk's crash: stock grew a vector
+    # v0.38: a free() of an address on the running stack (a tester's crash: stock grew a vector
     # slc_keynotes had put on its stack, and freed the stack buffer to the heap; the heap is
     # then corrupt and the unit crashes later, anywhere). Every heap free goes through
     # 0x40120270 (operator delete 0x4001a0d2 jumps there); its pointer at sp + 4

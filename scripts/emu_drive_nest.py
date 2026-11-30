@@ -2,7 +2,7 @@
 """v0.40: +DRIVE's folders inside folders, driven on the ColdFire emulator (the gate's `drive`
 step runs it beside the flat library's sequence).
 
-takton (Alex): a sample pack with folders inside folders ("TRANCE STARTER PACK/KICKS/...",
+a tester: a sample pack with folders inside folders ("TRANCE STARTER PACK/KICKS/...",
 ".../LEADS/...") showed in +DRIVE as many top-level folders all reading "TRANCE STARTER PAC":
 the import page sent each file's whole path as one flat folder name (cut at 31), and the
 browser listed every folder at its top. v0.40 keeps a folder's parent in its record's byte 31
