@@ -134,6 +134,23 @@ def test_an_edit_mid_note_and_the_table_arriving():
     assert first is None, first
 
 
+def test_v040_the_kept_wiring_follows_one_word_and_a_slot_change():
+    """v0.40: rows are decoded again only when the slot's words or the slot change (VOICE wc, wc_k):
+    the slot's last word alone (OUT, BMOVE) edited mid-note, then slot 1 and back to 0, every block
+    bit-exact to live"""
+    r = random.Random(11)
+    tb0 = list(SEED)
+    tb0[L.WHDR: L.WHDR + L.WWORDS] = _random_wiring(r)
+    tb0[L.WHDR + L.WWORDS: L.WHDR + 2 * L.WWORDS] = _random_wiring(r)
+    tb1 = list(tb0)
+    tb1[L.WHDR + L.WWORDS - 1] ^= 0x305                 # OUT and BMOVE's bits only
+
+    def knobs(k):
+        return [1 if 20 <= k < 30 else 0] + B.panel_knobs()[1:]
+    a, b, first = B.compare(knobs, {1: 48.0}, 40, table_of=lambda k: tb0 if k < 12 else tb1)
+    assert first is None, first
+
+
 def test_the_comparison_sees_a_wrong_table():
     """negative control: live reading another wiring than the DSP's is caught"""
     r = random.Random(3)
