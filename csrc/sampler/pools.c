@@ -703,7 +703,6 @@ static int apply(int kind, int slot)
 
 /* the owner's list := the pool as it is (the owner's decision 2: at once) */
 u32 smp_pl_wr_fails D_ = 0;
-int smp_pl_unsaved(void) { return pl_wr_held != 0; }   /* RIFT v0.37: the page's PROJECT LIST NOT SAVED */
 
 static int write_owner(void)
 {
@@ -884,6 +883,18 @@ static int pl_boot(void)
 static int last_lstate D_ = 0, fill_due D_ = 0;
 static int pl_refused_act D_ = -1;              /* RIFT v0.36: the slot whose LOAD the device's refusal stopped */
 
+/* RIFT v0.38 (the v0.37 review's Y-B3, Y-B2): the browser's word for a list the +Drive would not take or read */
+const char *smp_pl_word(void)
+{
+    if (pl_wr_held)
+        return "PROJECT LIST NOT SAVED";
+    if (pl_refused_act >= 0 && pl_refused_act == active())
+        return "LIST NOT READ: RELOAD";
+    if (smp_pl_boot_case == 10)
+        return "POOLS OFF: LIST UNREAD";
+    return 0;
+}
+
 
 static int same(const u8 *a, const u8 *b, u32 n)
 {
@@ -982,6 +993,7 @@ void smp_pl_poll(void)
         /* RIFT v0.36 (K-A1): a switch refused for a list the device would not read leaves the pool and its owner
          * as they were; the OS's slot is that project's, and must not adopt this pool as its own (below) */
         pl_refused_act = apply(sw_kind, sw_slot) == -2 ? sw_slot : -1;
+        smp_overlay_dirty = 1;                  /* (v0.38: its word comes or goes) */
         return;
     }
     /* no event: the slot byte moved anyway (SAVE AS, DELETE of the active slot, a project
@@ -996,10 +1008,13 @@ void smp_pl_poll(void)
      * emptied for good (smp_pl_bad_fix, v0.38..v0.34): one bad read could take a recording kept only in the
      * pool. It stays silent this load (the DSP never gets its entry) and says NOT LOADED on its page; the
      * next load reads it again */
-    if (dirty && smp_pl_list_ok() && (!pl_wr_held || *(volatile u32 *)0x4058E8D4u - pl_wr_at >= 3000u)) {
+    /* RIFT v0.38 (the v0.36 review's R-B4 ceiling): two seconds after the first refusal, then twice as
+     * long after each, up to a minute; pl_wr_held counts the refusals in a row */
+    u32 gap = 3000u << (pl_wr_held > 6u ? 5u : pl_wr_held ? pl_wr_held - 1u : 0u);
+    if (dirty && smp_pl_list_ok() && (!pl_wr_held || *(volatile u32 *)0x4058E8D4u - pl_wr_at >= gap)) {
         /* RIFT v0.36 (the KEEP review's K-P1): a list the +Drive will not take is tried again every two
          * seconds, not on every pass (the fill step below waited on it for good); smp_pl_wr_fails counts */
-        held(write_owner() != 0);
+        held(write_owner() != 0 ? pl_wr_held + 1u : 0u);
         if (pl_wr_held) {
             smp_pl_wr_fails++;
             pl_wr_at = *(volatile u32 *)0x4058E8D4u;

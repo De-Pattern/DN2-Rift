@@ -2335,14 +2335,15 @@ void smp_fb_draw(void *c, int samp)
     int marks = smp_fb_mark_count(), pend = smp_lib_pending();
     extern const char *smp_fb_say;              /* RIFT v0.37: a word for two seconds (SEL UNUSED's answer) */
     extern u32 smp_fb_say_at;
-    extern int smp_pl_unsaved(void);
+    extern const char *smp_pl_word(void);
+    const char *plw = smp_pl_word();
     u32 now_f = *(volatile u32 *)0x4058E8D4u;
     if (pend)                                   /* v0.31: LOAD TO PROJECT under way */
         LABEL(c, 64, 57, "LOADING TO PROJECT %d", pend);
     else if (smp_fb_say && now_f - smp_fb_say_at < 3000u)
         LABEL(c, 64, 57, "%s", smp_fb_say);
-    else if (smp_pl_unsaved())                  /* RIFT v0.37 (the v0.36 review's R-B4): the list's write refused */
-        LABEL(c, 64, 57, "%s", "PROJECT LIST NOT SAVED");
+    else if (plw)                               /* RIFT v0.37 (R-B4), v0.38 (Y-B3): a list not saved or not read */
+        LABEL(c, 64, 57, "%s", plw);
     else if (marks)
         LABEL(c, 64, 57, "%d SELECTED", marks);
     else if (smp_fb_store == -1)

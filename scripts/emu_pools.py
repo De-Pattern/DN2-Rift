@@ -641,6 +641,11 @@ def run(cx):
         3 in dsp_pool() and is_bad(3) == 0)
     notes["10"] = {"case": case10, "list7": pool_names(l7[0]) if l7 else None}
 
+    def word():
+        """RIFT v0.38: the browser's word for the lists (smp_pl_word), or None"""
+        call("smp_pl_word")
+        a = guest_call.returned["d0"] & 0xFFFFFFFF
+        return bytes(m.read(a, 24)).split(b"\0")[0].decode() if a else None
     # 10c. RIFT v0.36 (the v0.35 review's K-A1): project 7's list refused by the device at its LOAD (from 9, the
     # legacy pool): not taken for "no list" -- no switch, 9's pool kept, 7's list untouched; let go, 7 loads its own
     switch(os_load, 9)
@@ -649,14 +654,18 @@ def run(cx):
     ref0, pool_before = long("smp_pl_refused"), pool_names(image_dir())
     io["refuse"] = set(range(lo7, hi7))
     r_ref = switch(os_load, 7)
+    w_ref = word()
     io.pop("refuse", None)
     io.pop("refuse_now", None)
     after7 = {s_: disk.get(s_) for s_ in before7}
     r_back = switch(os_load, 7)
+    w_back = word()
     facts["10c v0.36: a list the device refuses at LOAD: no switch, the pool kept, the list untouched; then it loads"] = (
         long("smp_pl_refused") - ref0 >= 1 and r_ref["pool"] == pool_before and after7 == before7
         and r_back["src"] == 7 and r_back["pool"].get(5) == "OLDBLD")
-    notes["10c"] = {"refused": long("smp_pl_refused") - ref0, "pool": r_ref["pool"], "before": pool_before, "back": r_back,
+    facts["10c v0.38: the refused LOAD has its word (LIST NOT READ: RELOAD); gone once it loads"] = (
+        w_ref == "LIST NOT READ: RELOAD" and w_back is None)
+    notes["10c"] = {"word": w_ref, "word_back": w_back, "refused": long("smp_pl_refused") - ref0, "pool": r_ref["pool"], "before": pool_before, "back": r_back,
                     "list_untouched": after7 == before7, "list7_before": (pool_names(list_dir(7)[0]) if list_dir(7) else None),
                     "owner_after_refusal": r_ref["owner"], "src_after_refusal": r_ref["src"]}
 
@@ -666,13 +675,13 @@ def run(cx):
     FR = 0x4058E8D4
 
     def unsaved():
-        call("smp_pl_unsaved")
-        return guest_call.returned["d0"] & 0xFF
+        return 1 if word() == "PROJECT LIST NOT SAVED" else 0      # (v0.38: the word itself)
     f0, lw0 = long("smp_pl_wr_fails"), long("smp_pl_lists_written")
     io["refuse_w"] = set(range(lo7, hi7))
     call("smp_pl_changed")
     settle()
     held = (long("smp_pl_wr_fails") - f0, unsaved(), long("smp_pl_lists_written") - lw0)
+    w_held = word()
     fr_a = struct.unpack(">I", bytes(m.read(FR, 4)))[0]
     settle()
     adv = (struct.unpack(">I", bytes(m.read(FR, 4)))[0] - fr_a) & 0xFFFFFFFF   # (what a settle moves the clock)
@@ -688,6 +697,7 @@ def run(cx):
     settle()
     facts["10d v0.37: a list write refused: counted once, PROJECT LIST NOT SAVED up; two seconds on, written, the word gone"] = (
         held[0] == 1 and held[1] == 1 and held[2] == 0 and still == 1 and early == (1, 0, 1)
+        and w_held == "PROJECT LIST NOT SAVED" and word() is None
         and long("smp_pl_lists_written") - lw0 >= 1 and unsaved() == 0)
     notes["10d"] = {"held": held, "still": still, "early": early, "settle_frames": adv, "written": long("smp_pl_lists_written") - lw0}
 
@@ -737,6 +747,25 @@ def run(cx):
         up == 1 and unsaved() == 0 and long("smp_pl_wr_fails") - f0 >= 2 and r_f["owner"] == 9)
     notes["10f"] = {"up": up, "after": unsaved(), "fails": long("smp_pl_wr_fails") - f0, "owner": r_f["owner"]}
     switch(os_load, 7)
+
+    # 10g. RIFT v0.38 (the v0.36 review's R-B4 ceiling): refusals in a row wait twice as long each time: the second
+    # try two seconds after the first, the third not two seconds after the second but four
+    f0 = long("smp_pl_wr_fails")
+    io["refuse_w"] = set(range(lo7, hi7))
+    call("smp_pl_changed")
+    settle()
+    tries = [long("smp_pl_wr_fails") - f0]
+    for n in (3000 + 3 * adv, 3000 + 3 * adv, 3000 + 3 * adv):
+        tick(n)
+        settle()
+        tries.append(long("smp_pl_wr_fails") - f0)
+    io.pop("refuse_w", None)
+    io.pop("refuse_now", None)
+    tick(30000)
+    settle()
+    facts["10g v0.38: a list write refused in a row: tried after 2 s, then after 4 s (not 2), then written"] = (
+        tries == [1, 2, 2, 3] and unsaved() == 0)
+    notes["10g"] = {"tries": tries, "unsaved_after": unsaved()}
 
     if stop < 11:
         return {"facts": facts, "notes": notes, "ok": False, "stopped": 11}
