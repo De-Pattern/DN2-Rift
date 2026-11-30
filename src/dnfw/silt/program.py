@@ -1462,6 +1462,14 @@ class SG(OP.OG):
         p.st(C["outp"], 0)
         p.iconst(0, 0)
         p.st(C["si"], 0)
+        # RIFT v0.40 (the deep review's OPT-04): the pulse's length and level are the block's: 1 / n and its
+        # scale once, not every sample of the pulse
+        self.ld(0, V("p_n"))
+        p.iconst(12, 0)
+        p.float_(0, 0, 12)
+        p.st(C["pn"], 0)
+        self.set(c("rpn"), recip(c("pn")))
+        self.set(c("psc"), V("p_a") * sqrt(k(8.0) * c("rpn")))
 
         def sample():
             self.set(c("nz"), bi1())
@@ -1469,14 +1477,11 @@ class SG(OP.OG):
             self.fz(c("pv"))
 
             def pulse():
-                self.ld(0, V("p_n"))
+                self.ld(0, V("p_i"))
                 p.iconst(12, 0)
                 p.float_(0, 0, 12)
-                p.st(C["pn"], 0)
-                self.ld(0, V("p_i"))
-                p.float_(0, 0, 12)
                 p.st(C["pif"], 0)
-                self.set(c("pv"), (V("p_a") * sqrt(k(8.0) * recip(c("pn")))) * sinf((k(LV.PI) * (c("pif") + k(0.5))) * recip(c("pn"))))
+                self.set(c("pv"), c("psc") * sinf((k(LV.PI) * (c("pif") + k(0.5))) * c("rpn")))
                 self.icmp(V("p_i"), "LT", 24, lambda: self.set(c("pv"), c("pv") + ((c("nz") * c("snap")) * k(0.4)) * V("p_a")))
                 self.ld(9, V("p_i"))
                 p.iconst(12, 1)

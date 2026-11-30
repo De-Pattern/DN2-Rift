@@ -274,9 +274,17 @@ class CG(OP.OG):
             self.set(c("z1"), sin_turns(c("xq") * H) * sin_turns(c("yq") * H + Q))
 
     def surface(self, word: str) -> None:
-        """z1 = the surface whose number is in the int word WORD"""
-        for s in range(8):
-            self.icmp(Mv("a", self.L.C[word], isint=True), "EQ", s, lambda s=s: self.rt(f"c_s{s}", lambda: self.surf(s)))
+        """z1 = the surface whose number (0..7) is in the int word WORD. RIFT v0.40 (the deep review's OPT-01): a
+        tree of three tests, not eight in a row"""
+        m = Mv("a", self.L.C[word], isint=True)
+
+        def tree(lo, hi):
+            if hi - lo == 1:
+                self.rt(f"c_s{lo}", lambda: self.surf(lo))
+                return
+            mid = (lo + hi) // 2
+            self.icmp(m, "LT", mid, lambda: tree(lo, mid), lambda: tree(mid, hi))
+        tree(0, 8)
 
     # -- live.Voice.block --------------------------------------------------------------------------------
     def render(self) -> None:
@@ -393,10 +401,12 @@ class CG(OP.OG):
                 fzs = c("fz")
             else:
                 fzs = V("z")
-            self.set(V("px"), frac(V("px") + (ix + fb * fzs)))
-            self.set(V("py"), frac(V("py") + (iy + fb * fzs)))
+            self.set(c("ff"), fb * fzs)        # RIFT v0.40 (OPT-08): the feedback's product once
+            self.set(V("px"), frac(V("px") + (ix + c("ff"))))
+            self.set(V("py"), frac(V("py") + (iy + c("ff"))))
             self.set(V("pd"), frac(V("pd") + ids))
-            self.set(c("dr"), c("drft") * sin_turns(V("pd")))
+            self.set(c("dr"), k(0.0))           # RIFT v0.40 (OPT-09): DRFT 0, no sine (live: dr 0.0)
+            self.cmp(c("drft"), "GT", k(0.0), lambda: self.set(c("dr"), c("drft") * sin_turns(V("pd"))))
             self.set(c("uy"), sin_turns((V("py") + Q) + c("dr")))
             self.set(c("ux"), sin_turns((V("px") + c("fm") * c("uy")) + c("dr")))
             self.set(c("x0"), c("sx") * c("ux"))

@@ -1493,6 +1493,8 @@ class LG(OP.OG):
         c, B = self.c, self.B
         self.wn("cdi", c("x1"), 16)
         self.tlook("cdn", "cdi", "CDR")            # the ratio, a float: n
+        self.set(c("nn3"), -c("cdn"))              # RIFT v0.40 (the deep review's OPT-07): -n and 1 / -n once a block
+        self.set(c("rnn"), recip(c("nn3")))
 
         def body():
             self.iset(c("fire"), 0)
@@ -1525,16 +1527,15 @@ class LG(OP.OG):
 
             def between():
                 def c3():
-                    self.set(c("nn3"), -c("cdn"))
                     self.cmp(B("z0"), "LT", c("nn3"), lambda: self.cmp(
-                        B("ph"), "GE", (B("hold") * B("z0")) * recip(c("nn3")),
+                        B("ph"), "GE", (B("hold") * B("z0")) * c("rnn"),
                         lambda: (self.iset(c("fire"), 1), self.set(B("z0"), B("z0") + k(1.0)))))
                 self.cmp(c("cdn"), "LT", k(0.0), lambda: self.cmp(B("hold"), "GT", k(0.0), c3))
             self.icmp(c("e"), "NE", 0, rose, between)
 
             def fired():
                 self.cmp(c("cdn"), "GT", k(0.0), lambda: self.set(c("cp"), B("hold") * c("cdn")),
-                         lambda: self.set(c("cp"), B("hold") * recip(-c("cdn"))))
+                         lambda: self.set(c("cp"), B("hold") * c("rnn")))
                 self.set(c("cw"), c("x2") * c("cp"))
                 self.cmp(c("cw"), "GT", k(1.0), lambda: self.set(B("s2"), c("cw")), lambda: self.set(B("s2"), k(1.0)))
             self.icmp(c("fire"), "NE", 0, fired)
@@ -1552,11 +1553,14 @@ class LG(OP.OG):
         self.set(c("c1"), k(0.5) * exp2f(c("x1") * k(12.0)))
         self.set(c("dec"), k(1.0) - k(LV.DT) * recip(k(0.04)))
 
-        def body():
-            self.icmp(c("ac"), "NE", 0, lambda: self.set(c("rate"), c("c1") * exp2f(self.A_() * k(6.0))),
-                      lambda: self.set(c("rate"), c("c1")))
+        def coef():
             self.set(c("rt"), recip((c("rate") * k(0.04)) + k(1e-3)))
             self.set(c("br"), (c("x2") * k(0.95)) * c("rt"))
+        # RIFT v0.40 (the deep review's OPT-06): A not connected, the rate is the block's: its coefficients once
+        self.icmp(c("ac"), "EQ", 0, lambda: (self.set(c("rate"), c("c1")), coef()))
+
+        def body():
+            self.icmp(c("ac"), "NE", 0, lambda: (self.set(c("rate"), c("c1") * exp2f(self.A_() * k(6.0))), coef()))
             self.fz(c("ty1"))
             self.set(B("s1"), B("s1") * c("dec"))
 
