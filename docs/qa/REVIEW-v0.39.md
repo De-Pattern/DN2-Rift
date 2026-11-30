@@ -40,6 +40,12 @@ that had been read by a review, and it is what will be gated. **Section 8 is tha
 was done above and is not repeated). A judgment call against the charter's "no second pass": say if a moved
 branch should not be read again.
 
+**The build session's line came at 18:31 UTC, after section 8 was pushed:** v0.39 HOLD, second pass, a changed
+release (the owner asked for v0.40's finished work to be folded in), `rc/v0.39` at `5b94816a1`, the diff
+`4d11ba412..5b94816a1`, a short addendum asked for. That is the commit and the diff section 8 read and measured;
+the branch has not moved (`git ls-remote`), so section 8 is the addendum and nothing was reviewed again. The
+pass was asked for, so the question above about a moved branch is answered for this release.
+
 **In one line: nothing in the seven commits could harm a unit; every optimization is bit for bit the engine
 before it (*measured*, 221 cases); H-A1's mend reads right; one thing a player will meet (D-B1: the unit now
 starts as a stock one and the release does not say so).**
