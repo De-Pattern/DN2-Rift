@@ -663,8 +663,8 @@ def run(cx):
     facts["10c v0.36: a list the device refuses at LOAD: no switch, the pool kept, the list untouched; then it loads"] = (
         long("smp_pl_refused") - ref0 >= 1 and r_ref["pool"] == pool_before and after7 == before7
         and r_back["src"] == 7 and r_back["pool"].get(5) == "OLDBLD")
-    facts["10c v0.38: the refused LOAD has its word (LIST NOT READ: RELOAD); gone once it loads"] = (
-        w_ref == "LIST NOT READ: RELOAD" and w_back is None)
+    facts["10c v0.38: the refused LOAD has its word (NOT SWITCHED: RELOAD); gone once it loads"] = (
+        w_ref == "NOT SWITCHED: RELOAD" and w_back is None)
     notes["10c"] = {"word": w_ref, "word_back": w_back, "refused": long("smp_pl_refused") - ref0, "pool": r_ref["pool"], "before": pool_before, "back": r_back,
                     "list_untouched": after7 == before7, "list7_before": (pool_names(list_dir(7)[0]) if list_dir(7) else None),
                     "owner_after_refusal": r_ref["owner"], "src_after_refusal": r_ref["src"]}
@@ -733,19 +733,49 @@ def run(cx):
     notes["10e"] = {"seqs": sq, "newer": newer, "refused": long("smp_pl_refused") - ref0, "pool": r_new["pool"],
                     "src_old_refused": r_old["src"], "list_untouched": after7 == before7}
 
-    # 10f. RIFT v0.37 (the v0.37 review's Y-B2): a list write refused, then a LOAD of another project: the word
-    # is not carried over to a project whose list is saved; the old project's last try is counted
+    # 10f. RIFT v0.37 (the v0.37 review's Y-B2), v0.38 (the v0.38 review's T-B1): a list write refused, then a
+    # LOAD of another project: no switch while the old project's list cannot be written (its changes would be in
+    # no list); its retry writes it once the device is back, and then the word says to LOAD again
     f0 = long("smp_pl_wr_fails")
     io["refuse_w"] = set(range(lo7, hi7))
     call("smp_pl_changed")
     settle()
     up = unsaved()
     r_f = switch(os_load, 9)
+    held_f = (r_f["owner"], unsaved(), long("smp_pl_wr_fails") - f0)
     io.pop("refuse_w", None)
     io.pop("refuse_now", None)
-    facts["10f v0.37: PROJECT LIST NOT SAVED not carried to the next project; the old list's last try counted"] = (
-        up == 1 and unsaved() == 0 and long("smp_pl_wr_fails") - f0 >= 2 and r_f["owner"] == 9)
-    notes["10f"] = {"up": up, "after": unsaved(), "fails": long("smp_pl_wr_fails") - f0, "owner": r_f["owner"]}
+    lw_f = long("smp_pl_lists_written")
+    tick(70000)
+    settle()
+    w_f = word()
+    r_f2 = switch(os_load, 9)
+    facts["10f v0.38: the old list refused at a LOAD: no switch, PROJECT LIST NOT SAVED; written later, NOT SWITCHED: RELOAD; then it loads"] = (
+        up == 1 and held_f[0] == 7 and held_f[1] == 1 and held_f[2] >= 2
+        and long("smp_pl_lists_written") - lw_f >= 1 and w_f == "NOT SWITCHED: RELOAD"
+        and r_f2["owner"] == 9 and word() is None)
+    notes["10f"] = {"up": up, "held": held_f, "word_after": w_f, "owner_after": r_f2["owner"]}
+    switch(os_load, 7)
+
+    # 10h. RIFT v0.38 (the v0.38 review's T-A1): the superblock's write refused at a LOAD of 9 from 7: no switch,
+    # the owner kept (no adoption of 7's pool into 9's list), 9's list untouched; let go, 9 loads its own.
+    # Control: the same LOAD with nothing refused switches
+    lo9, hi9 = PL_LISTS + PL_SPAN * 18, PL_LISTS + PL_SPAN * 20
+    before9 = {s_: disk.get(s_) for s_ in range(lo9, hi9)}
+    io["refuse_w"] = {PL_SB, PL_SB + 1}
+    r_h = switch(os_load, 9)
+    io.pop("refuse_w", None)
+    io.pop("refuse_now", None)
+    tick(70000)
+    settle()
+    after9 = {s_: disk.get(s_) for s_ in before9}
+    own_h, w_h = i32("smp_pl_owner"), word()
+    r_h2 = switch(os_load, 9)
+    facts["10h v0.38: the superblock refused at a LOAD: no switch, no adoption, 9's list untouched; then it loads (control)"] = (
+        r_h["owner"] == 7 and own_h == 7 and after9 == before9 and w_h == "NOT SWITCHED: RELOAD"
+        and r_h2["owner"] == 9 and r_h2["switches"] >= 1)
+    notes["10h"] = {"owner": r_h["owner"], "owner_later": own_h, "word": w_h, "list9_untouched": after9 == before9,
+                    "control": {"owner": r_h2["owner"], "switches": r_h2["switches"]}}
     switch(os_load, 7)
 
     # 10g. RIFT v0.38 (the v0.36 review's R-B4 ceiling): refusals in a row wait twice as long each time: the second
@@ -754,18 +784,41 @@ def run(cx):
     io["refuse_w"] = set(range(lo7, hi7))
     call("smp_pl_changed")
     settle()
-    tries = [long("smp_pl_wr_fails") - f0]
-    for n in (3000 + 3 * adv, 3000 + 3 * adv, 3000 + 3 * adv):
-        tick(n)
+    tries, ok_g = [long("smp_pl_wr_fails") - f0], True
+    m_ = 3 * adv + 20
+    for k in range(1, 8):                                  # (the v0.38 review's T-C1: to the eighth refusal)
+        gap = 3000 << min(k - 1, 5)                        # 2, 4, 8, 16, 32, 64, 64 s
+        tick(gap - 2 * m_)
         settle()
-        tries.append(long("smp_pl_wr_fails") - f0)
+        early_ = long("smp_pl_wr_fails") - f0
+        tick(2 * m_)
+        settle()
+        late_ = long("smp_pl_wr_fails") - f0
+        tries.append((early_, late_))
+        ok_g = ok_g and early_ == k and late_ == k + 1
     io.pop("refuse_w", None)
     io.pop("refuse_now", None)
-    tick(30000)
+    tick(200000)
     settle()
-    facts["10g v0.38: a list write refused in a row: tried after 2 s, then after 4 s (not 2), then written"] = (
-        tries == [1, 2, 2, 3] and unsaved() == 0)
+    facts["10g v0.38: a list write refused in a row: tried after 2, 4, 8, 16, 32, 64, 64 s (none sooner), then written"] = (
+        ok_g and unsaved() == 0)
     notes["10g"] = {"tries": tries, "unsaved_after": unsaved()}
+
+    # 10i. RIFT v0.38 (the v0.38 review's T-B3): a power-on with project 7's list refused: the pools off for the
+    # session, its word LIST UNREAD: RESTART, 7's list untouched; the next power-on reads it and the word is gone
+    before7 = {s_: disk.get(s_) for s_ in range(lo7, hi7)}
+    io["refuse"] = set(range(lo7, hi7))
+    power_cycle(7)
+    io.pop("refuse", None)
+    io.pop("refuse_now", None)
+    case_i, w_i = i32("smp_pl_boot_case"), word()
+    settle()
+    after7 = {s_: disk.get(s_) for s_ in before7}
+    power_cycle(7)
+    facts["10i v0.38: a power-on with a list refused: pools off, LIST UNREAD: RESTART, the list untouched; then read again"] = (
+        case_i == 10 and w_i == "LIST UNREAD: RESTART" and after7 == before7 and word() is None
+        and i32("smp_pl_boot_case") != 10 and i32("smp_pl_owner") == 7)
+    notes["10i"] = {"case": case_i, "word": w_i, "untouched": after7 == before7, "case_after": i32("smp_pl_boot_case")}
 
     if stop < 11:
         return {"facts": facts, "notes": notes, "ok": False, "stopped": 11}

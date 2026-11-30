@@ -150,6 +150,8 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
         if address == BLK_READ:
             io["reads"] += 1
             rs = io.get("refuse", ())           # (a set of sectors; slicebusy keeps its own count here)
+            if not isinstance(rs, (set, frozenset, tuple, int)):
+                raise TypeError(f"io['refuse'] must be a set of sectors (or slicebusy's count), not {type(rs).__name__}")
             if isinstance(rs, (set, frozenset)) and any(sector <= x < sector + n // 512 for x in rs):
                 io["refuse_now"] = True         # RIFT v0.36 (emu_pools K-A1): the device refuses this read
                 io["refused"] = io.get("refused", 0) + 1

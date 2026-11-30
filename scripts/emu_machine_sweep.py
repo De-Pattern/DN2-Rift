@@ -197,6 +197,7 @@ def sweep(a, stock, order, one_voice=frozenset(), one_synth=frozenset()) -> dict
     for _ in range(len(order) + 4):           # to the top (dividers are skipped)
         r.panel.tap(UP)
     prev_one, prev_synth, put3 = False, False, True
+    kept_cases = 0
     for i, t in enumerate(order):
         r.step = f"pick {i} (type {t})"
         if i:
@@ -209,6 +210,7 @@ def sweep(a, stock, order, one_voice=frozenset(), one_synth=frozenset()) -> dict
                 before = r.voices(track, put=0)
             elif prev_synth and t in one_synth:         # (v0.38, M-C1: a player's 2, kept from one synth to another)
                 before = r.voices(track, put=2)
+                kept_cases += 1
             elif prev_one and t not in one_voice and put3:
                 before, put3 = r.voices(track, put=3), False
             else:
@@ -242,6 +244,8 @@ def sweep(a, stock, order, one_voice=frozenset(), one_synth=frozenset()) -> dict
               f"{'' if row['fltr_drawn'] and row['syn_drawn'] else '; a page did not draw'}", flush=True)
     facts = {"every row picked, in the list's order": ok and len(picks) == len(order),
              "no read below 0x40000000 by our code": not r.low, "no EXCEPTION": not r.faults}
+    if one_synth:                                        # (the v0.38 review's T-C2: the kept case ran)
+        facts["v0.38: a player's VOICES kept from one synth to another at least once"] = kept_cases >= 1
     return {"ok": all(facts.values()), "facts": facts, "track": track, "picks": picks,
             "low": r.low, "low_steps": r.low_steps, "faults": r.faults}
 
