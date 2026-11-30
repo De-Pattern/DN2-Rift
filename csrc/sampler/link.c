@@ -873,6 +873,7 @@ u32 smp_pl_skipped __attribute__((section(".data"))) = 0;   /* slots a switch di
 u32 smp_pl_mismatch __attribute__((section(".data"))) = 0;  /* slots whose sum did not match */
 extern u32 smp_pl_expect(int k, const u8 *e);
 extern int smp_pl_busy(void);
+extern int rec_running(void);
 extern void smp_pl_changed(void);
 extern u32 smp_pl_clash(u32 lo, u32 hi);
 extern u32 smp_pl_next(u32 at);
@@ -940,6 +941,7 @@ u32 smp_pl_slot_sum(int k)
 }
 
 static int bad(u32 k) { return k < 128 && (pl_bad[k >> 5] >> (k & 31) & 1u); }
+int smp_pl_is_bad(int k) { return k >= 0 && bad((u32)k); }   /* RIFT v0.35: its page says NOT LOADED */
 
 /* a slot's frames all read and checked: its sum; against what its list recorded */
 static void slot_done(void)
@@ -1229,8 +1231,14 @@ int smp_folder_of(int k)                        /* -1: in no folder */
     return f < smp_folder_count() ? f : -1;
 }
 
+static u32 l_retry_due __attribute__((section(".data"))) = 0;    /* RIFT v0.35: a load given up, tried again (1 the whole load, 2 the push) */
+static u32 l_retry_at __attribute__((section(".data"))) = 0;
+static u32 l_retries_left __attribute__((section(".data"))) = 3;
+u32 smp_load_retries __attribute__((section(".data"))) = 0;      /* (the gate reads it) */
+
 void smp_load(void)                             /* load (again) whatever the image holds */
 {
+    l_retry_due = 0;                            /* RIFT v0.35 (K-B5): a load started is the retry's */
     smp_hi = header_read();
     dir_ok = smp_hi != 0;
     meta_read();
@@ -1280,6 +1288,24 @@ int smp_pv_state __attribute__((section(".data"))) = 0;  /* 0 none, 1 asked, 2 l
 
 static void load_poll(void)
 {
+    if (l_retry_due && smp_lstate == L_IDLE && (int)(periods - l_retry_at) >= 0
+        && !smp_pl_busy() && !rec_running()) {              /* (K-B5: never under a take or a switch) */
+        u32 whole = l_retry_due == 1;
+        l_retry_due = 0;
+        smp_load_retries++;
+        if (whole) {
+            smp_load();
+        } else {
+            fast_on = 1;
+            l_kind = K_BLANK;
+            l_slot = POOL_SLOTS + 1;                        /* nothing of the pool, the pushes only */
+            l_entry = -1;
+            l_off = l_end = 0;
+            if (next_range())
+                smp_lstate = L_READ;
+        }
+        return;
+    }
     if (smp_lstate == L_READ) {
         u32 n = l_end - l_off;
         if (n > CHUNK)
@@ -1391,6 +1417,24 @@ static void load_poll(void)
         smp_retries++;                                      /* wrong, or no answer: again */
         if (++l_tries > 6) {
             fast_on = 0;                                    /* nothing gets through: stop */
+            /* RIFT v0.35 (the v0.34 STEADY review's S-B6): and the whole load again in ten seconds, at most
+             * three times a power-on, so the pushes that ride the loader (LIGATURE's wiring, RIFT SETTINGS)
+             * and the slots not yet in are not stopped for good by one bad spell on the link */
+            if (l_kind != K_PREVIEW && l_retries_left) {
+                l_retries_left--;
+                l_retry_at = periods + 15000u;
+                /* (the v0.35 review's K-B4, K-B5) a push given up is that push again, not the pool: its
+                 * flag was cleared when it was queued */
+                l_retry_due = 2;                            /* the push again */
+                if (l_kind == K_SETS)
+                    smp_sets_due = 1;
+                else if (l_kind == K_WIRE)
+                    wire_all = 1;                           /* every wiring, the magic after */
+                else if (l_kind == K_AREA && l_chunk_off >= SLICE_AREA)
+                    area_push = (int)((l_chunk_off - SLICE_AREA) / SLICE_TB);
+                else
+                    l_retry_due = 1;                        /* inside a whole load: the whole load */
+            }
             if (l_kind == K_PREVIEW)
                 pv_k = -1;                                  /* v0.33: and no preview of half of it */
             smp_lstate = L_IDLE;
@@ -2282,7 +2326,7 @@ int smp_lib_slot_of(int k)
         /* v0.35: the slot's long name too, where it has one (LOAD TO PROJ writes it): two
          * library samples of one length whose names differ past their seventh character
          * (a pack's "808 KICK A" and "808 KICK B") read as one, so the second never loaded
-         * (Pablo, v0.33: "some of them don't update") */
+         * (a tester, v0.33: "some of them don't update") */
         if (meta_ok) {
             const u8 *m = (const u8 *)meta_slot(s);
             if (m[0] == 0xFF && m[4]) {
@@ -2757,25 +2801,6 @@ int smp_pl_idle(int force)
 int smp_pl_list_ok(void)                        /* the pool's state whole on the +Drive and in RAM */
 {
     return !dir_due && area_slot_due < 0 && !sstate;
-}
-
-int smp_pl_bad_any(void) { return (pl_bad[0] | pl_bad[1] | pl_bad[2] | pl_bad[3]) != 0; }
-
-/* the slots whose frames did not match their list: emptied (their names kept), and
- * the directory written so the list says so */
-void smp_pl_bad_fix(void)
-{
-    for (u32 k = 0; k < POOL_SLOTS; k++) {
-        if (!bad(k))
-            continue;
-        u8 *en = ENTRY(k);
-        for (int j = 0; j < 16; j++)
-            en[j] = 0;
-        overview_clear((int)k);
-    }
-    for (u32 k = 0; k < 4; k++)
-        pl_bad[k] = 0;
-    dir_due = 1;
 }
 
 /* -- USB ------------------------------------------------------------------------------------ */

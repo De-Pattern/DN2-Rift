@@ -351,7 +351,7 @@ def run(cx):
     nm = names()
     facts["a v0.39 reading it sees each folder by its own name (the tag never in a name)"] = (
         all(old_names[f][:24] == nm[f] for f in range(64)) and old_names[kicks] == "KICKS" and old_names[look] == T)
-    # -- 6. v0.43 (Wolljamin: "command 30: refused", the 64 folders full): 128 folders, 64..127
+    # -- 6. v0.43 (a tester: "command 30: refused", the 64 folders full): 128 folders, 64..127
     # in their own sectors below the library (a header, then four sectors), written only once
     # a folder past 63 is made; their parents kept; the 129th refused; all read back at boot
     disk.clear()

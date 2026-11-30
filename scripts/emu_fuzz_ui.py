@@ -1,5 +1,5 @@
 """v0.33: the sample machines' UI, driven at random in the ColdFire emulator, looking for a
-freeze (the owner's, zugada_'s and Pablo's reports: the sample list up, keys doing nothing,
+freeze (the owner's, testers' reports: the sample list up, keys doing nothing,
 no audio).
 
     DT2_SECTIONS=../sec111 python scripts/emu_fuzz_ui.py BUILD_DIR SEEDS [--steps N] [--json OUT]

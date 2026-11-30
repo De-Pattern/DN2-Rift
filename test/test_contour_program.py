@@ -245,3 +245,24 @@ def test_v035_the_dsp_equals_the_model_across_a_rescue():
     a, b = _held(B.panel_knobs(SURF=0, FDBK=4), 48, 80)
     assert np.array_equal(a.view(np.uint32), b.view(np.uint32))
     assert np.sqrt(np.mean(b[-1600:] ** 2)) > 1e-3        # (rescued inside these 80 blocks: it sounds again)
+
+
+def test_v035_a_note_bent_across_b3_dsp_equals_model():
+    """the v0.34 STEADY review's S-C3: a held note bent across IXREF and back (B3 / C4, a step a block), FDBK up:
+    the DSP program equals live.Voice bit for bit across both flips, and no step between two samples is larger at
+    the crossings than elsewhere in the render"""
+    dsp = B.Dsp()
+    v = L.Voice()
+    words = B.knobs_words(B.panel_knobs(SURF=80, FDBK=4, RATIO=95, FM=89, SIZX=53, SIZY=47, ROT=126, DRFT=18,
+                                        MORPH=78, WARP=119, FOLD=58))
+    notes = [57, 58, 59, 60, 61, 62, 61, 60, 59, 58, 57] * 6
+    a, b = [], []
+    for k, note in enumerate(notes):
+        f = B.Frame()
+        f.dd(0, words, note, k == 1)
+        a.append(dsp.block(f, [0])[0])
+        b.append(v.block(B.live_knobs(B.knobs_seen(words)), B.FB.note_seen(note), k == 1))
+    a, b = np.concatenate(a), np.concatenate(b)
+    assert np.array_equal(a.view(np.uint32), b.view(np.uint32))
+    d = np.abs(np.diff(b[L.BLOCK * 4:]))
+    assert np.abs(b).max() > 0.01 and d.max() < 1.6

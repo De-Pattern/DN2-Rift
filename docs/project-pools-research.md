@@ -3,7 +3,7 @@
 **2026-11-01. Research only.** Nothing here is in a firmware, and nothing was sent to an
 instrument. It answers the open item in `docs/drive-library-plan.md` §4.2 and §7 ("where the
 OS keeps the active project's slot number") and turns phase (d) of §6a into a design. The
-report that started it: Kokozi, samples follow you from project to project, because there is
+report that started it: a tester, samples follow you from project to project, because there is
 one pool for all of them.
 
 Evidence: stock DN2 OS 1.11 MAIN OS (`../sec111/section_3_MAIN_OS.bin`, sha256 `57b06a79…`),

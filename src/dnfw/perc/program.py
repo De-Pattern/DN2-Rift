@@ -468,7 +468,7 @@ def voice(p: Prog, L: M.Layout, t: int | None = None) -> None:
 
     def md_rest():
         # v0.31: a Machinedrum voice rests too once its sound has died away after the AMP
-        # (depaffect: eight PERC tracks with dynamic allocation stopped all audio; each note
+        # (a tester: eight PERC tracks with dynamic allocation stopped all audio; each note
         # takes another voice, and the old ones went on costing a full render each block)
         p.ld(8, C["t"])
         p.lsh(12, 8, 2)

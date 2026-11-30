@@ -7,12 +7,12 @@ Source: comments on "DIGITONE 2 mk2 FIRMWARE MOD: MD|DT2|MNM" (De-Patterning), r
 
 | # | report (who) | status |
 |---|---|---|
-| U1 | MD machines: sometimes no sound on any pattern until a power cycle (zugada_); v0.26 "very unstable, no sound for more than a few minutes" (mistahairplane) | the frame overrun: v0.27's guard. Confirm on v0.27 |
-| U2 | Sample (DT2) machines: choosing a sample while the pattern plays freezes the unit; a power cycle clears it. "Most of the crashes are on the Digitakt machines" (zugada_) | **open**: not reproduced yet. v0.27 changed when the list opens; check the load path while playing |
-| U3 | A trig can't be pre-muted (trig mute), especially on the custom machines (zugada_) | **researched (docs/mute-research.md)**: stock mute only drops a muted track's new trigs on the ColdFire, so our voices get no note either; a sounding note ends by note-off through the stock AMP. Not reproduced: need the machine, LEN, and the exact keys |
-| U4 | SYN + YES (randomize) on a Machinedrum machine crashes sometimes (zugada_) | **likely the DSP overrun (fixed v0.27's guard)**: every MD machine with random settings, all 8 controls and 7 effects, twice each, runs bit-exact, finite, no halt in the DSP model; SYN + YES on PERC in the emulator randomizes (TYPE too) and draws without fault. Retest on v0.27+ |
-| U5 | After switching a track from an MD machine to a stock DN2 machine, the MD machine is still heard in the background (zugada_) | **open**: the model silences a track that leaves PERC; check the hardware path |
-| U6 | Delete all samples / folders sent by the import tool (zugada_) | v0.29 multi-select delete |
+| U1 | MD machines: sometimes no sound on any pattern until a power cycle (a tester); v0.26 "very unstable, no sound for more than a few minutes" (mistahairplane) | the frame overrun: v0.27's guard. Confirm on v0.27 |
+| U2 | Sample (DT2) machines: choosing a sample while the pattern plays freezes the unit; a power cycle clears it. "Most of the crashes are on the Digitakt machines" (a tester) | **open**: not reproduced yet. v0.27 changed when the list opens; check the load path while playing |
+| U3 | A trig can't be pre-muted (trig mute), especially on the custom machines (a tester) | **researched (docs/mute-research.md)**: stock mute only drops a muted track's new trigs on the ColdFire, so our voices get no note either; a sounding note ends by note-off through the stock AMP. Not reproduced: need the machine, LEN, and the exact keys |
+| U4 | SYN + YES (randomize) on a Machinedrum machine crashes sometimes (a tester) | **likely the DSP overrun (fixed v0.27's guard)**: every MD machine with random settings, all 8 controls and 7 effects, twice each, runs bit-exact, finite, no halt in the DSP model; SYN + YES on PERC in the emulator randomizes (TYPE too) and draws without fault. Retest on v0.27+ |
+| U5 | After switching a track from an MD machine to a stock DN2 machine, the MD machine is still heard in the background (a tester) | **open**: the model silences a track that leaves PERC; check the hardware path |
+| U6 | Delete all samples / folders sent by the import tool (a tester) | v0.29 multi-select delete |
 
 ## The owner's reports (v0.27, 2026-10-28)
 
@@ -123,21 +123,21 @@ Source: comments on "DIGITONE 2 mk2 FIRMWARE MOD: MD|DT2|MNM" (De-Patterning), r
 - "Ensemble machines need work" (ModernDevotion): which machine is unclear; asked for plain-English detail
 - A Discord (taktonmusic)
 
-## Pablo Se7en and the owner (Discord, v0.32, 2026-10-30)
+## a tester and the owner (Discord, v0.32, 2026-10-30)
 
-- **LFO DEPTH and SPEED don't snap with FUNC on our tracks** (the owner and Pablo): stock
+- **LFO DEPTH and SPEED don't snap with FUNC on our tracks** (the owner and a tester): stock
   snaps DEPTH to -128 / 0 / 127.98 and SPEED to 0, +-8, 12, 16, 24, 32, 48, 63.99 (-64).
   v0.32's FUNC + turn held every control it did not know on our machines, the LFO pages'
   too. **v0.33**: only our machines' own records (238..260) change; gate 6m checks LFO
   controls on PERC, Monomachine and ONESHOT.
-- **Freeze on the sample list** (Pablo, video: ONESHOT, the SAMP list up, keys do nothing,
+- **Freeze on the sample list** (a tester, video: ONESHOT, the SAMP list up, keys do nothing,
   no audio). The third report of it (U2, O5). **v0.33**: the paths found closed
   (`docs/freeze-hunt.md`: stray DSP reads from a bad sample entry, keys whose release went
   elsewhere, the list left open on another track); not reproduced exactly, open until a tester
   confirms.
-- **Slowdowns with a large +Drive library** (Pablo). **v0.33**: the +DRIVE browser no longer
+- **Slowdowns with a large +Drive library** (a tester). **v0.33**: the +DRIVE browser no longer
   walks the whole library for every row it draws.
-- **A track stuck on its machine** (Pablo, PERC): it would not change until the track was
+- **A track stuck on its machine** (a tester, PERC): it would not change until the track was
   cleared. **Asked**: MACHINE SEL, or PERC's TYPE knob? TYPE is p-lockable, and trigs with a
   TYPE lock keep their machine whatever the knob says (clearing the track removes the locks).
   v0.33's lost-release fixes cover the MACHINE SEL case if it was that.
@@ -145,7 +145,7 @@ Source: comments on "DIGITONE 2 mk2 FIRMWARE MOD: MD|DT2|MNM" (De-Patterning), r
   clean); something in the studio chain. The runner now checks that every Monomachine machine
   leaves the stock tracks bit-identical.
 
-## Pablo Se7en (Discord, v0.33, 2026-10-31)
+## a tester (Discord, v0.33, 2026-10-31)
 
 | # | report | status |
 |---|---|---|
@@ -167,7 +167,7 @@ Source: comments on "DIGITONE 2 mk2 FIRMWARE MOD: MD|DT2|MNM" (De-Patterning), r
 | # | report | status |
 |---|---|---|
 | DELTA-12 | flupperich6l (v0.33): choose one of the new machines, RIGHT to the filter machines: the FLTR column empty | **v0.35, found in the emulator**: MACHINE SEL's LEFT / RIGHT (0x4005ba9c) keeps the list's top row; stock's lists never scroll, ours (17 rows) does, so from a machine low in the list the FLTR column started past its own end. `colsw` (waverider/coldfire.py) puts the cursor on the column's current machine and follows. Gate 6r drives it and checks the drawn column |
-| DELTA-11 | Kokozi (v0.33): folders deleted on the instrument stay in the Sample Manager list, unselectable | a folder emptied by ticking it (FUNC + YES) and DELETE kept its name (only DELETE on the folder itself dropped it); the page offered no way to remove an empty folder. **v0.35**: both; the page's Delete selected takes empty folders (DROP, link 6) |
+| DELTA-11 | a tester (v0.33): folders deleted on the instrument stay in the Sample Manager list, unselectable | a folder emptied by ticking it (FUNC + YES) and DELETE kept its name (only DELETE on the folder itself dropped it); the page offered no way to remove an empty folder. **v0.35**: both; the page's Delete selected takes empty folders (DROP, link 6) |
 | DELTA-05 / M5 | a recording in slot 2 previews but will not play | **v0.35**: `python tools/dn2diag.py entries` reads every slot's entry (ENTRY, 27) and says what the DSP's entry check makes of it; send its output |
 | DELTA-02 / M2 | two Monomachine voices system-wide | not reproduced (owner). To ask: USB CONFIG (Overbridge streams sixteen track buffers every block: DSP time the voices then lack), the DSP load with FUNC held on the page, which build |
 | DELTA-01 / M1 | VO-6 silent at some CONS (J-RR) and CLEN | the model swept over every consonant x every eighth CLEN, a note and a retrigger mid-consonant, 160 blocks each (378 runs, `out/vo6/sweep.py`): every output finite and under 64, nothing blows in the arithmetic. What stays silent on v0.33 is any voice the guard once wiped (O13's wipe wrote its counter, not zeros: v0.34), so one non-finite block made VO-6 dead for good; and VO-6's pulse ring is the slot's delay area in DDR, the memory O13 suspects. On v0.34 a wiped voice comes back on its next note; FUNC held right after shows `V<n>D` / `V<n>X`, and `dn2diag.py` says where the NaN was. Ask for those |
@@ -247,12 +247,12 @@ previewed in TRIM and played back on a ONESHOT track, in the instrument's block 
 | L3 | Held UP/DOWN in +DRIVE's menus, FUNC + arrow a page, a pushed knob turned fast, D pushed must not leave +DRIVE | **v0.39** (rec.c): the held-arrow repeat (v0.30) only ran in a folder's list; now also at the two stores and in the action menu (LOAD TO PROJECT's). FUNC + UP/DOWN a page (6 rows; the menu's first/last); a knob turned while pushed in, a page a detent; the encoders' pushes are the browser's (stock took D's). **Gate**: `drivenav`. |
 | L4 | Long names: head...tail as the DT2's ("KICK_DEE...TH_HIT"), the selected row scrolling | **v0.39** (smp_page.c): unselected rows head...tail (a .WAV/.AIF/.FLAC/.MP3 dropped), the selected row scrolls (1 s rest, 5 characters a second, 1 s rest, again), redrawn only when it moves; moved off, head...tail again. +DRIVE, PROJECT RAM and the SAMP list. Slot names are the meta's long names where the pool has them, else the seven-letter name. **Gate**: `drivenav`. |
 
-## paQ and Pablo Se7en (v0.38 / v0.39, 2026-11-03)
+## paQ and a tester (v0.38 / v0.39, 2026-11-03)
 
 | # | report | cause | status |
 |---|---|---|---|
 | E1 | paQ (v0.39): ERASE MOD DATA ends "ERASE FAILED / TRIM ERROR AT 817905 / RESTART, THEN AGAIN"; after a restart and a new try, further on ("CB1905"); the samples are gone | **suspected, from the stock code (not seen on the bus)**: the stock TRIM fails only when a command gets no answer (CTOE), which a card does while still programming the last erase. Stock's busy wait arms the DAT0 interrupt before it tests DAT0, so a short TRIM can leave a stale post and the next long one returns while the card is busy; the call after it gets no answer. A new try re-trimmed from the start (fast now) and failed where old data still was (docs/erase-mod-data.md, "v0.40") | **v0.40** (erase.c): each call waits for an idle card (PRSSTAT: DAT0 high, no inhibit), a failed call is tried 5 times, a failure says ERASE PAUSED and carries on from that call when asked again, the screen shows the percentage. Nothing harmful is left after the v0.39 failures (headers went first; stock never reads those sectors). **Gate**: `erase` (a flaky card, a card failing at one sector, a card that stays busy; v0.39's code fails the flaky card). **Unverified on hardware**: the stale-post cause itself; a full erase on the Kingston part |
-| C1 | Pablo (v0.38 video, hands off): in +DRIVE's INCOMING the cursor goes between the top two rows (LC_FTR_100_FX_IMPA.., LC_FTR_100_FX_RISE..) by itself, up and down, again and again; "the entire process of sample management"; "not in 0.35"; still on v0.39 | **reproduced by one mechanism**: the browser moves a row on every knob item from ANY of the nine encoders (v0.25..v0.40, unchanged since v0.35), and the panel's controller sends signed detent deltas, so one encoder that jitters (+1, -1, ...) moves the cursor to and fro: at the top, -1 is held at row 1, so rows 1 and 2. The gate's `drivenav` reproduces his screen exactly on v0.39's code (cursor 0,1,0,1,...). Not explained: "not in 0.35" (that code path is the same in v0.35) | **v0.40** (rec.c `fb_knob_step`): a little hysteresis per knob: every detent in the way it last moved, but turned back it moves only from the second detent back. A jitter of one detent moves the cursor once at most; a turn back by hand loses one detent. **Gate**: `drivenav` (fails on v0.39's code). **Asked of Pablo**: does any stock value flicker (its popup showing by itself)? Does holding or turning one knob stop it? Which screens exactly? Does v0.35 still not do it if flashed again? |
+| C1 | a tester (v0.38 video, hands off): in +DRIVE's INCOMING the cursor goes between the top two rows (LC_FTR_100_FX_IMPA.., LC_FTR_100_FX_RISE..) by itself, up and down, again and again; "the entire process of sample management"; "not in 0.35"; still on v0.39 | **reproduced by one mechanism**: the browser moves a row on every knob item from ANY of the nine encoders (v0.25..v0.40, unchanged since v0.35), and the panel's controller sends signed detent deltas, so one encoder that jitters (+1, -1, ...) moves the cursor to and fro: at the top, -1 is held at row 1, so rows 1 and 2. The gate's `drivenav` reproduces his screen exactly on v0.39's code (cursor 0,1,0,1,...). Not explained: "not in 0.35" (that code path is the same in v0.35) | **v0.40** (rec.c `fb_knob_step`): a little hysteresis per knob: every detent in the way it last moved, but turned back it moves only from the second detent back. A jitter of one detent moves the cursor once at most; a turn back by hand loses one detent. **Gate**: `drivenav` (fails on v0.39's code). **Asked of a tester**: does any stock value flicker (its popup showing by itself)? Does holding or turning one knob stop it? Which screens exactly? Does v0.35 still not do it if flashed again? |
 | V1 | the owner (v0.39): a resampled take (MAIN, or one track at max track and amp level, master comp 0, no master FX) plays back ~6 dB under the original, in TRIM's preview and on a ONESHOT track at max levels | **confirmed in the code**: since v0.30 a take is normalised to -6 dBFS (16,384; by +24 dB at most), so a take quieter than that ends at exactly half full scale; the DT2 normalises to full scale. The capture chain, as far as it can be checked: the MAIN tap is the master mix as the output takes it (the SHARC runner's `mainrec`: the SPORT page equals the mix, so 0 dB to the DAC); L+R records (L + R) / 2 (0 dB for a centred source, -6 dB for one panned hard to a side); TRKn is the track's mono block after its amp, before pan and LEVEL (`docs/link-research.md`); float to int16 x 32,768 and back / 32,768 (0 dB). **Not measured**: stock's per-track amp, pan and LEVEL laws and its master/output gains (the runner does not model the master path), so the whole loop original -> take -> ONESHOT at max levels is not checked end to end | **v0.40** (link.c): normalised to full scale, any take that is not all zero (no cap, no floor: a recorded silence becomes noise, as on the DT2/Octatrack), exact zeros stay zero, never clipped. TRIM's preview keeps v0.37's -6 dB (it matches a sample track at default VOL and LEVEL). **Gate**: link16 `norm` (takes at 4,000, 32,000 and 10 = -70 dBFS to 32,767 exactly, an all-zero take stays zero; fails on v0.39's code). **Unverified on hardware**: what an idle MAIN or an empty track records here (exact zero or a dither/noise floor) |
 | V2 | the owner: the RECORDER's SRC is "a little tough to choose" with the encoder | SRC and CHAN moved a choice a detent | **v0.40** (rec.c): four detents a choice, as the other choice controls since v0.26 (a turn back or a 2 s pause starts the count again). **Gate**: `recorder` (3 detents: still EXT L+R; 12: the 4th source) |
 

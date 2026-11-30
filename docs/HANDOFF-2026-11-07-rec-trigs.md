@@ -288,7 +288,7 @@ again. It is Elektron's: never commit it to a repo. Pages (the PDF's page number
 - **v0.42 LEAN published** (sha256 `8a8be7ac...`; FIRMWARE.md, builds branch, patcher, Pages
   checked, Discord). It changed nothing in the recorder; the rec-trig refusal reasons came in it.
 - **v0.43 ROOM in its gate** (worktree `/home/claude/dn2/v043-wt`, branch `v043`, build
-  `out/v043.syx`, sha256 `4089df39f689...`): 128 +Drive folders (Wolljamin), the Monomachine
+  `out/v043.syx`, sha256 `4089df39f689...`): 128 +Drive folders (a tester), the Monomachine
   render scratch in L1 (SID -36 %, VO-6 -32 %, DENS/WAVE -30 %, DDRW -25 % per voice, bit-exact;
   `docs/dsp-cost.md`), the gate's boot steps faster (`docs/emu-speed.md`, identical state at
   700M instructions). Passed so far: unit 635, SHARC 8 of 10, ColdFire sample link, pools, boot.
@@ -307,7 +307,7 @@ again. It is Elektron's: never commit it to a repo. Pages (the PDF's page number
   Capicola source (in `/home/claude/dn2/capicola-src`) never goes into a public repo.
 - **Still owed to the owner** (from the old session): a tester's MAIN/THRES-0 answers, the
   Overbridge checklist, the 42-channel repo, the Aggregat read, the Capicola decision items, the
-  paQ erase rerun, Pablo's encoder, confirming the LINKED default, the ultra-stable pass.
+  paQ erase rerun, a tester's encoder, confirming the LINKED default, the ultra-stable pass.
 
 ## Appendix: the v0.43 release notes draft (for `releases/v0.43.md` once it clears; `@@SHA@@` the build's sha256)
 
@@ -319,7 +319,7 @@ patcher: de-pattern.github.io/dn2mk2/patcher.html
 room on the +Drive and on the DSP: the library holds 128 folders (it stopped at 64), and the Monomachine machines take a quarter to a third less of the DSP, same sound bit for bit.
 
 **changed**
-- **128 +Drive library folders**: the import page's "command 30: refused" came from the library's 64 folders being full (thanks Wolljamin). it now holds 128, folders inside folders past 64 too. an older library reads as it was; the extra folders are made the first time they're needed
+- **128 +Drive library folders**: the import page's "command 30: refused" came from the library's 64 folders being full (thanks a tester). it now holds 128, folders inside folders past 64 too. an older library reads as it was; the extra folders are made the first time they're needed
 - **lighter Monomachine machines**: their working memory moved to the DSP's fastest memory. per voice: SID 36% lighter, VO-6 32%, DENS and WAVE 30%, DDRW 25%. every output word is the same as v0.42's
 - update the import page (the patcher site has it): it lists past 64 folders
 

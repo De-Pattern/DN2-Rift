@@ -70,8 +70,8 @@ ZM_K = F(0.125)
 # takes the centred feedback for the rest of its note (zm from that z). An orbit that never stops is v0.30's
 # sample for sample, the owner's reference patch among them; only a voice already silent changes.
 RESCUE = True
-RESCUE_N = F(256.0)
-RESCUE_TOL = F(2.0 ** -12)                 # z within this of the last for RESCUE_N samples: stopped
+RESCUE_N = F(512.0)
+RESCUE_TOL = F(2.0 ** -20)                 # z within this of the last for RESCUE_N samples: stopped (v0.35 review K-B1: 2^-12 took slow orbits at RATIO 0; 2^-20 and 512: 4 of 48 there)
 AM_RESCUE = F(IXREF * ZM_K)                # a rescued voice's mean as fast as B3's at least
 # Every operation below is the DSP program's, in its order (dnfw.contour.program): float32 after each,
 # phases wrapped by frac (fascia's leaf), no floor elsewhere.

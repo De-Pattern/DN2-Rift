@@ -1024,7 +1024,7 @@ int slc_pop(u8 *it)
         if (code < 1 || code > 9)
             return 0;
         if (slc_state == S_GRID) {
-            if (code == 5 && func) {            /* v0.62 (Wolljamin): FUNC + E jumps */
+            if (code == 5 && func) {            /* v0.62 (a tester): FUNC + E jumps */
                 static const signed char stop[6] = {2, 4, 8, 16, 32, 64};   /* a detent a jump */
                 int n = slc_grid_n, k;
                 for (; d > 0; d--) {

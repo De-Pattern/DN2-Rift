@@ -119,7 +119,7 @@ In this order unless the owner changes it:
    (MM chords over several MD tracks: a garbled, bitcrushed background) first, since the
    DSP-time guard should drop voices cleanly and doesn't always. Current costs:
    `docs/dsp-cost.md` (2026-11-03); the L2 table move was measured and is not worth it.
-1b. **Overbridge on the mod** (owner, 2026-11-05, after Pablo Se7en's report that Overbridge
+1b. **Overbridge on the mod** (owner, 2026-11-05, after a tester's report that Overbridge
    does not detect his modded DN2; owner: plan for it "if we arent sure about support").
    What we know: the mod never touches the USB descriptors or Elektron's OS version string
    (`dnfw/safety.py`, `modversion.py`). Its link uses TDM slots 8..15 in, 14..15 out, which

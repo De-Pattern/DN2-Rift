@@ -1,19 +1,22 @@
-# v0.35: the release review's items, taken, deferred or declined
+# v0.35 KEEP: the release review's items, taken, deferred or declined
 
-The review is `docs/qa/REVIEW-v0.35.md` on `qa/v0.35` (`26b3884`, `5cfe949`, `3a2f7ed`), on `rc/v0.35` at `1fb1870`. Every item was judged in the build session; what was taken went into this release by hand, not by a merge.
+The review is the KEEP pass in `docs/qa/REVIEW-v0.35.md` on `qa/v0.35` (`8fbb0e6`, `rc/v0.35` at `c012075`, items K-B1 ... K-C8). Every item was judged in the build session and taken by hand. The first review of `rc/v0.35` (the CHORUS tree released inside v0.33) is recorded in `TAKEN-v0.35-first.md`.
 
 | item | verdict | why / where |
 |---|---|---|
-| **B1** one block left out wipes CHORUS's line and pays 4,100 writes on the block it comes back | **taken** | The review's patch: `chorus/program.py`'s `once_a_block` clears the line only when the track did not render last block **and** this block has a note. New unit case `test_a_block_left_out_without_a_note_keeps_the_line` (left out one block, no note: bit-equal to live, never cleared). Runner: chorus, rcost, fstress, guardmark run again. |
-| **B2** under an overload the FX voice is the one left out, and never stolen | **deferred** (v0.36) | Real, and the owner's ear decides the rule (FX voices first in the order, or out of the guard). It changes `mnm_ages`, which v0.35 has just put back to v0.33's; it goes with v0.36's guard work (a note kept a block) and its own runner case. |
-| **B3** TRIG ON: the restart lost when the old slot renders the block | **deferred** (v0.36) | Only at VOICES above 1 on a CHORUS track (VOICES 1 when picked). The silent slot keeps the restart owed; the two-slot test made to expect it. |
-| **B4** a recorder trig's take ignores the pattern's scale | **deferred** (v0.36) | Sampler fixes release; needs `emu_rectrig`'s scale case. |
-| **B5** R.LEN 1 above 150 BPM refused as NO ROOM | **deferred** (v0.36) | Same. |
-| **B6** SAVED shown whatever the store answers | **deferred** (v0.36) | Saved work: first of v0.36's sampler items. No unit harm. |
-| C1 a LOOSE check for v0.35's rule; `test_fair_turns`'s control | **deferred** (v0.36) | With B2's runner case. |
-| C2 a ramp at a left-out block's edge | **deferred** | A sound change for the owner's ear; after B2. |
-| **C3** `BLOCKS` a bare number in three files; `CONTACT_RB_DDR` unasserted | **taken** | `dsp.BLOCKS_DM`; `test_the_block_counter_is_one_word_everywhere` ties CHORUS's, CONTACT's and the sampler's word to it and to `block_count.asm`'s store; `dsp.py` asserts the OWN and RB words end inside their room. |
-| C4 "UNLOAD n / SELECTED?" never seen on a screen | **declined** | The gate's multisel step draws and checks that question (v0.35's step run). |
-| **C5** docs/qa ends at v0.29 | **taken** | `TAKEN-v0.32.md` .. `-v0.35.md` here. |
-| C6 FUNC + YES's other reasons say NOTHING TO SAVE; buffers emptied at a project change unasked | **deferred** (v0.36) | Sampler fixes. |
-| Part 2's other items (one take at a time, a refusal seen only on its page, a silent second YES) | **deferred** (v0.36) | Weighed with the sampler fixes; the one recorder is the DSP's limit and goes in the manual. |
+| **K-B1** the rescue took slow moving voices at RATIO 0 | **taken** | Swept here against the review's cases (RATIO 0, notes 0/12/24, FDBK 6/40, every surface) and the stall cases at the defaults (notes 36/48/59, FDBK 2..80): 2^-12 / 256 took 34 of 48 moving voices; exact equality 2 of 48 but 14 of 120 stalls left; **2^-20 / 512 samples: 4 of 48, 5 of 120**. Taken: `live.RESCUE_TOL` 2^-20, `RESCUE_N` 512. Tests and the DSP-to-model test pass. |
+| **K-B2** a marked slot lost its sum at the next list write | **taken**, and wider | `pools.c` `snapshot()`: a slot marked for its frames keeps the sum its list asked for. Its new case found more: a power-on load checked no sums at all (only a switch's did), so a kept slot played its changed frames after a power cycle. `pl_boot` now sets the sums from the owner's list when its directory is the image's. `pools` 9b: written again and powered on with the frames still wrong: still silent, still marked; every other pools case as before. |
+| **K-B3** a rescued note comes up slowly; C1 at FDBK 80 still silent | **kept, for the owner's ear** | The rescue is per note by design (a moving note must stay v0.30's). Renders to the owner; a faster start is a sound change. |
+| **K-B4** the retry was a whole load after any give-up | **taken** | A push given up (settings, wiring, a slice table) is that push again, not the pool; only a give-up inside a whole load reloads the pool. |
+| **K-B5** the retry waited for nothing and forgot the push | **taken** | It waits for no take recording and no project switch (`!rec_running()`, `!smp_pl_busy()`); `smp_load()` clears it; the failed push's flag is put back. The retry of a push has no gate case yet (the dead-link step covers the whole load). |
+| **K-B6** NOT LOADED stays until the next load | **deferred** (v0.36) | A second read at the end of the same load, with its pools case. |
+| **K-B7** a FLEX take on PLAY's first step starts 3.7..4.3 ms late | **deferred** (v0.36) | Needs the DSP to start the take from before the command arrives; recorded in the notes' known issues. |
+| **K-C1** the watch costs +524 steps a block until rescued | **deferred** | The watch for a note's first blocks only; with the speed pass. |
+| **K-C2** `smp_pl_bad_fix` and `smp_pl_bad_any` dead | **taken** | Removed. |
+| **K-C3** handles left in src, test, docs | **taken** | Replaced by "a tester". |
+| **K-C4** bootpoison has one seed and no failing control | **deferred** | |
+| **K-C5** NOT LOADED before the first load | **deferred** (v0.36) | LOADING while a first load is owed. |
+| **K-C6** EMPTY FOLDER on an unreadable +Drive | **deferred** | Whether a folder can be open while the library is unread is to be checked on the emulator. |
+| **K-C7**, **K-C8** | **no change** | Read and found right. |
+| **K-P1** a list that cannot be written is retried for ever, silently | **deferred** (v0.36) | A backoff and a word on the page, with a pools case. |
+| The image at 1,099 bytes (now 796) | **noted** | A ColdFire size pass before the next feature that adds code. |

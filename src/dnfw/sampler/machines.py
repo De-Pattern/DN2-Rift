@@ -232,7 +232,7 @@ TRK_HW_DB = 6
 # LEVEL, (LEVEL / TRK_LEVEL_UNITY)^2 (stock's own law after the track buffer; a tester: "a src track at
 # level 100 will be at unity gain when recording with gain 0"): TRK_HW_DB holds at LEVEL 100
 TRK_LEVEL_UNITY = 100
-# RIFT v0.14 (the owner and Error Kit, 2026-11-20: a FLEX take of MAIN too quiet, and GAIN
+# RIFT v0.14 (the owner and a tester, 2026-11-20: a FLEX take of MAIN too quiet, and GAIN
 # +12 to make it up clips the take): a MAIN take is recorded as it is (never boosted into the
 # clamp) and played back MAIN_PLAY_DB louder; so is a take of IN (the owner, the same day: IN as
 # quiet as MAIN, at the mixer page's highest input level). The DSP's recorder marks its buffer half (the

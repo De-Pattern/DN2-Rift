@@ -269,6 +269,7 @@ EMU = (("meter", "DSP load meter (ColdFire)"),
        ("settings", "RIFT SETTINGS: the GUARD (ColdFire)"),
        ("engine", "engine + LOAD/SAVE"),
        ("boot", "boot from reset"),
+       ("bootpoison", "boot from reset, the mod's RAM full of garbage"),
        ("fuzz", "UI fuzz, two seeds, the audio interrupt at its real rate (ColdFire)"),
        ("link16-dead", "sample link, dead link (ColdFire)"))
 EMU_ID = {n: i for i, n in EMU}
@@ -701,6 +702,21 @@ def main() -> int:
                           "his" if anim else "") if good else out[-800:])
         later("boot", "boot from reset", "boot from reset", [boot_cmd], boot_body)
 
+        # 5a. RIFT v0.35, from DN2 mk2 v0.77 (the pulled v0.73-t1 crashed at start-up on a unit; the emulator maps RAM
+        # zeroed, a unit's DRAM powers up with garbage): the same boot with the mod's own RAM
+        # (0x46000000..0x48000000) full of seeded random bytes, against stock booted the same way
+        bp_cmd = [*boot_cmd, "--poison", "1"]
+
+        def bp_body(tdir):
+            rc, out = run("boot_check_poison", bp_cmd, logs, trace=tdir)
+            good = rc == 0 and "booted and drew its UI" in out
+            if anim:
+                good = good and ", 0 not his" in out
+            return good, ("booted and drew its UI, no fault, with the mod's RAM (0x46000000..0x48000000) full "
+                          "of garbage at power-on (stock booted the same way)" if good else out[-800:])
+        later("bootpoison", "boot from reset, the mod's RAM full of garbage",
+              "boot from reset, the mod's RAM full of garbage", [bp_cmd], bp_body)
+
         # 5b. v0.37: the start-up animation, every frame. From reset the intro stops after its
         # first frame under the emulator (stock too), so from the snapshot taken just before
         # it, with this build's intro hook and appended area installed as its loader would:
@@ -797,7 +813,7 @@ def main() -> int:
                     oks = re.findall(r"link16 dead: .*\"ok\": (true|false)", out)
                     good = rc == 0 and oks == ["true"]
                     return good, ("dead (nothing gets through): the RAM check gives up after four seconds, "
-                                  "the loader tries each chunk seven times and stops, nothing reaches the "
+                                  "the loader tries each chunk seven times and stops (v0.35: the whole load again ten seconds on, once), nothing reaches the "
                                   "DSP's routing" if good else out[-800:])
                 later("link16-dead", "sample link, dead link (ColdFire)", "sample link, dead link (ColdFire)", [ld_cmd, sorted(EMU_ENV.items())], ld_body)
 
@@ -1468,7 +1484,7 @@ def main() -> int:
                                   if good else why)
                 later("multisel", "multi-select delete (ColdFire)", "multi-select delete (ColdFire)", [ms_cmd, sorted(EMU_ENV.items())], ms_body)
 
-            # 6i2. v0.45: SELECT UNUSED (the DT2's 13.6.6; Wolljamin). Slots 0..7 loaded. Used: pattern
+            # 6i2. v0.45: SELECT UNUSED (the DT2's 13.6.6). Slots 0..7 loaded. Used: pattern
             # 0's kit, track 0 (ONESHOT) on SAMP 2 (slot 1); pattern 5's kit, track 3 on SAMP 4
             # (slot 3); a SAMP p-lock in pattern 5's table, track 3, step 0, on SAMP 7 (slot 6).
             # A decoy: pattern 7's track 0 is an FM machine whose slot-43 byte is 8 (slot 7):
@@ -4540,6 +4556,9 @@ def main() -> int:
             later("keystream", "keys first: a steady stream of key presses starves no poll (ColdFire)",
                   "keys first: a steady stream of key presses starves no poll (ColdFire)",
                   [ks_cmd, sorted(EMU_ENV.items())], ks_body)
+
+            # (DN2 mk2 v0.77's flexlag0, a take on PLAY's own first step, is not taken yet: on RIFT v0.35 the take
+            # starts 176..208 samples (3.7..4.3 ms) after the step's note, outside its 144; docs/qa/TAKEN-v0.35.md)
 
         # v0.52 FLEX MUTE SRC (owner, option B): knob H on REC SETUP turns it ON; a note on the SRC
         # track: its voices' frame LEVEL and FX sends 0 (the DSP's LEVEL too), the other voices' as

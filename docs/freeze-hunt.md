@@ -1,9 +1,9 @@
 # The freeze and dead-key hunt (v0.33, 2026-10-30)
 
-Reports: the unit freezes on the sample list (zugada_ U2, the owner O5, Pablo Se7en's video:
+Reports: the unit freezes on the sample list (a tester U2, the owner O5, a tester's video:
 ONESHOT, the SAMP list up, keys do nothing, no audio, a pattern playing); SLICE / GRID's YES
 does nothing until a track is cleared or the machine changed twice; slowdowns with a large
-+Drive library (Pablo); a track stuck on its machine (Pablo).
++Drive library (a tester); a track stuck on its machine (a tester).
 
 ## Found and fixed
 
@@ -33,11 +33,11 @@ does nothing until a track is cleared or the machine changed twice; slowdowns wi
 
 ## Not reproduced
 
-- Pablo's exact freeze (the screen frozen and no audio). On the unit, both stopping at once
+- a tester's exact freeze (the screen frozen and no audio). On the unit, both stopping at once
   points at the audio interrupt or the DSP: the DSP stopping (a stray read is the likeliest
   way, now closed for sample entries) leaves the ColdFire waiting on it. The fixes above
   close the paths found; the report stays open until a tester confirms.
-- "Stuck on its machine" (Pablo, PERC): needs which control (MACHINE SEL, or PERC's TYPE).
+- "Stuck on its machine" (a tester, PERC): needs which control (MACHINE SEL, or PERC's TYPE).
   TYPE is p-lockable: a pattern with TYPE locks keeps those trigs' machines whatever the
   knob says, and clearing the track removes the locks.
 

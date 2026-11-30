@@ -18,7 +18,7 @@ What it checks (each a key of "facts"):
 4. follow: a note on a voice of the editor's track picks slice (note - 24) mod 4; a note on a
    voice of another track, or with SLCE a fixed slice, picks nothing (negative controls);
 5. NO closes the editor, the table on the +Drive the editor's last;
-6. CREATE SLICE GRID (Wolljamin, Discord 2026-11-19): FUNC + E jumps SLICES through 2, 4, 8, 16,
+6. CREATE SLICE GRID (a tester, Discord 2026-11-19): FUNC + E jumps SLICES through 2, 4, 8, 16,
    32, 64, a detent a jump, from between stops to the next; E alone moves one (negative control).
 """
 
@@ -260,7 +260,7 @@ def run(cx):
     on_disk = list(struct.unpack("<12I", disk.get(STORE_SECTOR + 1 + sec, bytes(512))[:48]))
     facts["5 NO closes; the table kept and on the +Drive the editor's last"] = (
         long("slc_state") == 0 and got == last and on_disk == last)
-    # 6. CREATE SLICE GRID: FUNC + E jumps 2/4/8/16/32/64 (Wolljamin); E alone steps by one
+    # 6. CREATE SLICE GRID: FUNC + E jumps 2/4/8/16/32/64 (a tester); E alone steps by one
     put("slc_state", 2)                         # S_GRID
     put("slc_grid_n", 13)
     put("smp_func_held", 1)
