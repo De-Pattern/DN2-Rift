@@ -687,6 +687,31 @@ def _cave_free(content: bytes, cave: tuple[int, int]) -> None:
         raise ComposeError(f"the cave at {at:#010x} (+{cap}) is not free")
 
 
+_ONE_LINE_TABLE = __import__("re").compile(r"^static (const [\w ]+?(?: \*const)? ?\**)(\w+)((?:\[[^=\]]*\])+) = (.*;)(\s*(?://.*|/\*.*\*/))?$")
+
+
+def one_copy(header: str) -> str:
+    """RIFT v0.36: the generated header's one-line `static const` tables, defined once (page.c defines
+    WR_GEN_TABLES) and declared `extern` everywhere else. Each was compiled into every file that used it:
+    four copies of a machine's names, labels and choices (about 20 KB of the C chunk)."""
+    out, depth = [], 0
+    for line in header.split("\n"):
+        t = line.lstrip()
+        if t.startswith("#if"):
+            depth += 1
+        elif t.startswith("#endif"):
+            depth -= 1
+        m = _ONE_LINE_TABLE.match(line) if depth == 0 else None    # (inside an #if: a file's own, as it was)
+        if not m:
+            out.append(line)
+            continue
+        ty, name, dims, init, _c = m.groups()
+        out += ["#ifdef WR_GEN_TABLES", f"{ty.rstrip()} {name}{dims} = {init}", "#else",
+                f"extern {ty.rstrip()} {name}{dims};", "#endif"]
+    return "\n".join(out)
+
+
+
 def compose(stock: bytes, assemble, compile_c) -> dict:
     """-> {"content", "edits", "layout", "chunk"}. ASSEMBLE(source, base=...) -> bytes;
     COMPILE_C(header, base=...) -> (image, symbols, bss): csrc/waverider/page.c linked at
@@ -702,8 +727,8 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
     from .. import modversion                   # v0.39: the mod's version (VERSION), shown at the browser's top
     from . import tunings as TU                 # v0.61: the factory tunings
     from ..glass import pages as glass_pages
-    cimage, csyms, cbss = compile_c(pages.c_header() + glass_pages.c_header() + SL.c_header(stock) + TU.c_header()
-                                    + modversion.c_define(),
+    cimage, csyms, cbss = compile_c(one_copy(pages.c_header() + glass_pages.c_header() + SL.c_header(stock) + TU.c_header()
+                                             + modversion.c_define()),
                                      base=pages.C_LOAD)
     import os as _os
     if _os.environ.get("WR_ALL_SYMS"):          # RIFT v0.31: every C symbol, statics too (emu_cf_profile's map)
