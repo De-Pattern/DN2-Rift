@@ -1,0 +1,104 @@
+# DSP time and memory, release by release
+
+Kept by the release review (`docs/QA.md`). Cycles a block (32 samples) on the unit's cost model:
+instructions + 0.95 x (4 x L2 + 10 x DDR accesses), one voice sounding, less an idle frame
+(`scripts/sharc_waverider_m5.py --steps rcost`). The frame is 666,667 cycles; an idle frame is
+about 416,000 on the unit. A row is written only from a measurement, with its source.
+
+## One voice, worst block
+
+| release | FASCIA bell (strike) | CONTOUR 1 / 2 / 4 steps | SPALL dense | ORGAN every rank | DIGIDRUM | LIGATURE | SILT | SMEAR GRN | source |
+|---|---|---|---|---|---|---|---|---|---|
+| v0.27 tree (not released) | 87,800 (112,800) | 25,400 / 44,600 / 82,000 | 27,500 | 26,200 | 27,900 | 39,400 | 15,400 to 35,700 | about 70,000 | the build session's run, 2026-11-25; not re-measured by a review |
+| v0.28 (frozen 66bffc8) | not measured | not measured | not measured | not measured | not measured | not measured | not measured | not measured | the review of v0.28, 2026-11-26: no bench in its session, so no cell is filled. The build session's own figures for this release are in its commits (the master reverb 43,263 -> 28,581 cycles a block, 86865c2; ONESHOT and GRID 30,800 at worst, SMEAR 21,000 to 27,000, ee7b1e7) and were not measured again |
+| v0.29 (frozen 073a80f) | not measured | not measured | not measured | not measured | not measured | not measured | not measured | not measured | the review of v0.29, 2026-11-27: no SHARC emulator in its session. The build session's own figures are in its commits (the master reverb 28,581 -> 26,575 cycles a block, cc9107b; DIGIDRUM struck, by type: BD 27,977, SD BASIC 25,046, SD VINTAGE 48,798, CP 39,751, CY 39,711, PC 23,132, 9a19abe) and were not measured again |
+| v0.30 (frozen 0dc29eb) | not measured | not measured | not measured | not measured | not measured | not measured | not measured | not measured | the review of v0.30, 2026-11-28: no SHARC emulator in its session. The build session gives no new cycle figure for this release in its commits; the mono scan's size in the DSL's steps is in `REVIEW-v0.30.md` |
+| v0.32 (frozen decd41a, v0.31 inside it) | not measured | not measured | not measured | not measured | not measured | not measured | not measured | not measured | the review of v0.32, 2026-11-28: no SHARC emulator in its session. The build session's figures are in its commits (fstress B: the frame run to 0.96, then 0.56 with EASE_AT, decd41a) and were not measured again |
+| v0.33 (frozen 8c9a77f) | not measured | not measured | not measured | not measured | not measured | not measured | not measured | not measured | the review of v0.33, 2026-11-29: no SHARC emulator in its session. CHORUS (new): 6,985 of the DSL's steps a block (not the unit's cycles), 19,386 on a track's first block, 933 for a slot with no note (`docs/qa/v0.33/chorus_cases.py`); its cycles on the unit's model are printed by the runner's `chorus` step and are in no commit |
+| v0.35 (frozen 1fb1870) | not measured | not measured | not measured | not measured | not measured | not measured | not measured | not measured | the review of v0.35, 2026-11-29: no SHARC emulator in its session. CHORUS in the DSL's steps (not the unit's cycles): 6,863 a block, 19,274 on a track's first block, 19,171 on the block after the guard left it out once (the line's clear, 12,306). `rcost` has a CHORUS line from this release: its figure is the build session's |
+| v0.35 KEEP (frozen c012075) | not measured | not measured | not measured | not measured | not measured | not measured | not measured | not measured | the review of v0.35 KEEP, 2026-11-30: no SHARC emulator in its session. CONTOUR in the DSL's steps a held block at C3 (not the unit's cycles): 12,098 with FDBK 0, 12,551 with FDBK 4 until rescued, 12,486 after; with the rescue's watch switched off 12,024 and 12,027 (`docs/qa/v0.35/keep_contour_steps.py`) |
+| v0.36 ROOM (frozen e9fc3a6) | not measured | not measured | not measured | not measured | not measured | not measured | not measured | not measured | the review of v0.36, 2026-11-30: no SHARC emulator in its session. No SHARC file differs from `rc/v0.35` at `065ba3a` (`git diff --stat` over `csrc/waverider/sharc` and `sharc_code.json`: empty), so the DSP's costs are that tree's, whatever they are |
+| v0.37 SAY (frozen c9b4046) | not measured | not measured | not measured | not measured | not measured | not measured | not measured | not measured | the review of v0.37, 2026-11-30: no SHARC emulator in its session. No DSP file differs from `rc/v0.36` at `4929a12` (`git diff --stat` over `csrc/waverider/sharc`, `sharc_code.json`, `src/dnfw/fascia`, `perc`, `sampler`: empty), so each cell is v0.36's by construction |
+| v0.38 TELL (frozen 7405e7b) | not measured | not measured | not measured | not measured | not measured | not measured | not measured | not measured | the review of v0.38, 2026-11-30: no SHARC emulator in its session. No DSP file differs from `rc/v0.37` at `c9b4046` but a name in a comment (`perc/program.py`, `sampler/program.py`, `sampler/machines.py`); the upload is the same size to the byte, so each cell is v0.36's by construction |
+
+A slot with no note, same run: FASCIA 900, ORGAN 860, CONTOUR 1,570, SPALL 1,640, LIGATURE
+2,560 instructions.
+
+## Bytes to spare
+
+| release | DSP upload (of 1,048,575 unpacked) | 2 MiB image | source |
+|---|---|---|---|
+| v0.27 tree (not released) | about 181 before FASCIA's walk shared the guard code, which gave about 2 KB back | reported as about 3.2 KB and as about 800 bytes the same day | the build session's notes, 2026-11-25; to be measured at the first review |
+| v0.27 (3118908) | 1,951 (1,046,624 unpacked) | not measured | the v0.28 review's addendum, 2026-11-26: `dnfw mods apply` on the stock OS 1.11 gave the released file (sha256 3b987e6c...); `safety.preflight`'s DSP size line |
+| v0.28 (frozen 66bffc8) | 5,949 (1,042,626 unpacked) | not measured | the same, on this tree's build (sha256 a69ae35d..., not gated here). MAIN OS unpacks to 3,495,576 bytes, 660 more than v0.27's |
+| v0.27 (3118908) | 1,951 | 796 to spare (2,096,356 of 2,097,152) | the review of v0.29, 2026-11-27: the same build again (sha256 3b987e6c..., the released file); `safety.preflight`'s image line |
+| v0.28 (9b5e2c3, `rc/v0.28` as gated) | 5,889 (1,042,686 unpacked) | 1,604 to spare (2,095,548) | the same, on this tree's build (sha256 9572904e..., not gated here) |
+| v0.29 (frozen 073a80f) | 5,137 (1,043,438 unpacked) | 1,806 to spare (2,095,346) | the same (sha256 7ce19eb6..., not gated here) |
+| v0.30 (frozen 0dc29eb) | 5,013 (1,043,562 unpacked) | 1,200 to spare (2,095,952) | the review of v0.30, 2026-11-28: `dnfw mods apply` on the stock OS 1.11 (sha256 c786acf4..., not gated here); `safety.preflight`'s lines |
+| v0.32 (frozen decd41a) | 1,967 (1,046,608 unpacked) | 3,220 to spare (2,093,932) | the review of v0.32, 2026-11-28: `dnfw mods apply` on the stock OS 1.11 (sha256 84989e76..., not gated here); `safety.preflight`'s lines |
+| v0.33 (frozen 8c9a77f) | 1,191 (1,047,384 unpacked) | 1,301 to spare (2,095,851) | the review of v0.33, 2026-11-29: `dnfw mods apply` on the stock OS 1.11 (sha256 12c0879c..., not gated here); `safety.preflight`'s lines |
+| v0.35 (frozen 1fb1870) | 1,135 (1,047,440 unpacked) | 1,301 to spare (2,095,851) | the review of v0.35, 2026-11-29: `dnfw mods apply` on the stock OS 1.11 (sha256 f31d60b5..., not gated here, not kept); `safety.preflight`'s lines. v0.34 was not built by its review |
+
+## Our DSP code as assembled
+
+The bytes of each stage's parcels in `src/dnfw/waverider/sharc_code.json` (`object_parcels_be`), counted from the
+committed file. It is the code before packing, not the room left in the upload: it shows which stage grew.
+
+| release | perc | smp | fascia | smear | mverb | every stage | source |
+|---|---|---|---|---|---|---|---|
+| v0.27 (3118908) | 9,568 | 23,642 | 145,210 | 6,104 | 4,734 | 190,526 | counted by the review of v0.28, 2026-11-26 |
+| v0.28 (frozen 66bffc8) | 9,202 | 23,682 | 142,584 | 6,144 | 3,668 | 186,548 | the same count |
+| v0.28 (9b5e2c3) | 9,202 | 23,722 | 142,576 | 6,172 | 3,668 | 186,608 | counted by the review of v0.29, 2026-11-27 |
+| v0.29 (frozen 073a80f) | 9,202 | 23,746 | 142,708 | 6,724 | 3,712 | 187,360 | the same count |
+| v0.30 (frozen 0dc29eb) | 9,202 | 23,746 | 142,708 | 6,848 | 3,712 | 187,484 | counted by the review of v0.30, 2026-11-28 |
+| v0.30 (3e8ba58, as tagged) | 9,296 | 24,142 | 142,992 | 6,848 | 3,712 | 188,258 | counted by the review of v0.32, 2026-11-28 (the released tree, after the freeze) |
+| v0.32 (frozen decd41a) | 9,296 | 24,210 | 144,940 | 6,848 | 3,712 | 190,274 | the same count (fascia +1,948: CONTACT, the guard's strikes, easing and mark; smp +68) |
+| v0.33 (frozen 8c9a77f) | 9,296 | 24,232 | 144,908 | 6,848 | 3,712 | 190,264 | the same count (the room pass -3,844 as its commit says; CHORUS and v0.32's review fixes back in: fascia -32 net; smp +22) |
+| v0.34 (frozen 165d333) | 9,434 | 24,246 | 144,984 | 6,848 | 3,712 | 190,492 | the same count, by the review of v0.34, 2026-11-29 (+228: perc +138 the turn loop, fascia +76 and smp +14 `LASTSKIP` in `guard.skipped` and CHORUS's NaN test); the file was not built, so the upload's bytes to spare are not in the table above |
+| v0.35 (frozen 1fb1870) | 9,296 | 24,232 | 144,964 | 6,848 | 3,712 | 190,320 | the same count, by the review of v0.35, 2026-11-29 (-172 on v0.34 as frozen: perc and smp v0.33's again with fair turns off; fascia -20: `once_a_block` for CHORUS and CONTACT and the line's clear, less WID's 254 from the mono chorus); the file was not built |
+| v0.35 KEEP (frozen c012075) | 4,523 (1,044,052 unpacked) | 1,099 to spare (2,096,053) | the review of v0.35 KEEP, 2026-11-30: `dnfw mods apply` on the stock OS 1.11 (sha256 1d6ec425..., not gated here, not kept); `safety.preflight`'s lines. v0.34 STEADY (b81eee8), by its review on `qa/v0.34`: 4,739 and 1,604 |
+| v0.34 (`rc/v0.34` at ac7ad33) | 4,739 (1,043,836 unpacked) | 1,301 to spare (2,095,851) | the review of v0.36, 2026-11-30: `dnfw mods apply` on the stock OS 1.11 (sha256 ac39d179..., not gated here, not kept); `safety.preflight`'s lines |
+| v0.35 (`rc/v0.35` at 065ba3a, after the KEEP review's items) | 4,541 (1,044,034 unpacked) | 796 to spare (2,096,356) | the same (sha256 fae31f5e...). MAIN OS 3,496,480 unpacked, 1,273,336 stored |
+| v0.36 ROOM (frozen e9fc3a6) | 4,541 (1,044,034 unpacked) | 1,200 to spare (2,095,952) | the same (sha256 f0b2d278...). MAIN OS 3,480,864 unpacked (-15,616: the tables kept once), 1,272,916 stored (-420). The image's count moves in packets of 101 bytes: 11 to spare, v0.34 had 12. At `68901b5` it was 1,402 (its message); `bc1f2bd` took two packets |
+| v0.37 SAY (frozen c9b4046) | 4,541 (1,044,034 unpacked) | 998 to spare (2,096,154) | the review of v0.37, 2026-11-30: `dnfw mods apply` on the stock OS 1.11 (sha256 a7d6fa5f..., not gated here, not kept); `safety.preflight`'s lines. DSP upload stored 670,344, as v0.36. Nine packets of 101 bytes to spare (v0.36: eleven) |
+| v0.38 TELL (frozen 7405e7b) | 4,541 (1,044,034 unpacked, 670,344 stored) | 897 to spare (2,096,255) | the review of v0.38, 2026-11-30: `dnfw mods apply` on the stock OS 1.11, not gated, not kept. The same run at `65ff1d1` (v0.37 as gated from): 897; at `c9b4046`: 998 |
+
+The ColdFire's C chunk (`c_chunk` in `src/dnfw/mods/waverider_code.json`): 216,272 bytes at v0.27, 217,152 at
+v0.28; the 192-byte glass chunk is gone.
+216,416 at v0.29 (RUBBER's page code out).
+217,532 at v0.30 (+1,116: the buffers' overviews, the step lag, keys first, TEMPO + YES, the leaner ISR hooks).
+218,924 at v0.30 as tagged, 211,964 at v0.32 (the `code` of `c_chunk`, counted by the review of v0.32: RIFT's dead PERC and
+Monomachine tables and code out, CONTACT's page in).
+215,772 at v0.33 (+3,808: CHORUS's page, formatters and logo; counted by the review of v0.33).
+
+The sample machines' L2 span (24,576 bytes, `dsp.SMP_L2_SPAN`) at v0.29: smp 23,746 and pvmix's room 744, 86 bytes
+left (computed from the count above). At v0.30 the same: smp.asm and pvmix did not change.
+
+## Known places to give time back (2026-11-25)
+
+- **CONTOUR**: a step is about 590 cycles (4 or 5 sines, 3 wraps, the surfaces). A table sine,
+  or two sines at once on the SHARC's second element set.
+- **FASCIA**: coefficients computed every block are about 30 % of a voice, the modes per sample
+  about 33 %, the exciters about 16 %.
+- **ORGAN, DIGIDRUM**: not yet profiled for this.
+- **The master reverb** (2026-11-26, the review of v0.28): 42 line addresses are computed for every sample
+  (counted in `mverb.asm`), 38 of them at a delay that does not change within a block. See
+  `REVIEW-v0.28.md`, "Optimizations".
+- **SMEAR's mono scan** (2026-11-27, the review of v0.29): it runs on every block, 386 steps of its program with
+  no SMEAR track (the DSL's steps, not the unit's instructions); one test of the frame's trigger word would skip
+  it on every block without a note. See `REVIEW-v0.29.md`, "Optimizations".
+- **SMEAR's mono scan, again** (2026-11-28, the review of v0.30): the rule on state compares every pair of voices
+  on every block a SMEAR voice is on: 605 steps of its program with one track sounding, 1,666 with four, 8,338
+  with sixteen, no note played (v0.29: 387, 390, 402; the DSL's steps, not the unit's instructions). Fades that
+  could not run kept in FADE until they do would let the scan run on trigger blocks only. See `REVIEW-v0.30.md`.
+- **The voice order** (2026-11-29, the review of v0.34): `perc.program.mnm_ages` runs on every block: 1,717 steps of its
+  program with nothing of ours on a track, 6,885 with sixteen (v0.33: 1,566 and 6,734; the DSL's steps, not the unit's
+  instructions). v0.34's turn loop is 151 of them on every block; one test of `LASTSKIP` would skip it whenever nothing
+  was left out. The sort itself (sixteen keys each compared with sixteen, unrolled) is the rest. See `REVIEW-v0.34.md`.
+- **CHORUS's line cleared in one block** (2026-11-29, the review of v0.35): `chorus.program.HG.line_clear` writes the
+  line's 4,100 DDR words on the block a track renders again after any gap: 12,306 steps of its program on top of a
+  block's 6,863 (first block, with `track_init`: 19,274; the DSL's steps, not the unit's instructions). It also runs
+  when the guard left the voice out for one block. Cleared only on a note's block, and then only the span the taps
+  reach or spread under the start-up fade, would give most of it back. See `REVIEW-v0.35.md`, B1.
+- **The voice order, v0.35**: 1,566 steps with nothing of ours, 6,718 with sixteen held (fair turns off: v0.33's).
+- **FASCIA's end test** (2026-11-30, the review of v0.37): the init patch's voice is held to 5.35 s; its output's peak in the half second to 4.5 s is -65.5 dB and to 5.0 s -77.0 dB (`live.py`, C4, velocity 127). The test is on the bodies before the VCA at -100 dB. A voice that feeds itself (any FDBK from 8, XMOD TRADE) never ends and costs its block until the track's next note. See `REVIEW-v0.37.md`, F-B1 and F-C3.
