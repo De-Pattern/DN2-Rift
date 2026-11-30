@@ -161,6 +161,7 @@ static int sb_cur D_ = -1;              /* the sector holding the newest superbl
 static int sb_pend D_ = 0, sb_pslot D_ = -1;
 static int boot_applied D_ = 0;                 /* v0.12: apply() ran in this power-on's pl_boot */
 static int dirty D_ = 0;                /* the pool changed since its list was written */
+static int pl_refused_act D_ = -1;              /* RIFT v0.36: the slot whose LOAD the device's refusal stopped */
 static u32 seen_loads D_ = 0, seen_news D_ = 0;
 static int sw_kind D_ = 0, sw_slot D_ = -1;
 static u32 sw_since D_ = 0, end_at D_ = 0;
@@ -844,6 +845,13 @@ static int pl_boot(void)
         if (write_owner() != 0)                 /* RIFT v0.39 (the QA chat on RIFT-007): owed, not dropped */
             owe();
     }
+    /* RIFT v0.39 (the v0.39 review's H-A1): owed, no switch at power-on either (T-B1's rule): the poll writes
+     * the list, then says NOT SWITCHED: RELOAD if the OS is on another project; the pool is not adopted */
+    if (dirty) {
+        if (act != smp_pl_owner)
+            pl_refused_act = act;
+        return 0;
+    }
     if (smp_pj_loads || smp_pj_news) {          /* the OS loaded a project already: the poll's */
         smp_pl_boot_case = 2;
         return 0;
@@ -898,7 +906,6 @@ static int pl_boot(void)
 /* -- every UI pass ---------------------------------------------------------------------------- */
 
 static int last_lstate D_ = 0, fill_due D_ = 0;
-static int pl_refused_act D_ = -1;              /* RIFT v0.36: the slot whose LOAD the device's refusal stopped */
 
 /* RIFT v0.38 (the v0.37 review's Y-B3, Y-B2): the browser's word for a list the +Drive would not take or read */
 const char *smp_pl_word(void)

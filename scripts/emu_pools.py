@@ -845,6 +845,34 @@ def run(cx):
         and l7j is not None and pool_names(l7j[0]).get(6) == "OLDBLD2" and unsaved() == 0)
     notes["10j"] = {"case": case_j, "held": held_j, "after": pool_names(l7j[0]).get(6) if l7j else None}
 
+    # 10k. RIFT v0.39 (the v0.39 review's H-A1): 10j's power-on, but the OS on project 9 (case 7's switch): the debt
+    # holds the switch -- 7 keeps the pool, its list gets the change once the device is back, then NOT SWITCHED:
+    # RELOAD, and a LOAD of 9 switches. Control: 10j (the OS on 7, no switch to hold)
+    d = bytearray(image_dir())
+    struct.pack_into("<4I", d, 8 + 16 * 7, *entries(d)[0])
+    d[SM.NAMES_OFFSET + SM.NAME_BYTES * 7:SM.NAMES_OFFSET + SM.NAME_BYTES * 8] = b"OLDBLD3\0"
+    for k in range(8):
+        disk[STORE_SECTOR + 1 + k] = bytes(d[512 * k:512 * k + 512])
+    h = struct.unpack(">5I", disk[STORE_SECTOR][:20])
+    ck = csum(bytes(d))
+    disk[STORE_SECTOR] = struct.pack(">5I", h[0], 2, h[2], ck, (~h[0] ^ h[2] ^ ck) & 0xFFFFFFFF).ljust(512, b"\0")
+    io["refuse_w"] = set(range(lo7, hi7))
+    case_k = power_cycle(9)
+    own_k = i32("smp_pl_owner")
+    io.pop("refuse_w", None)
+    io.pop("refuse_now", None)
+    tick(70000)
+    settle()
+    l7k = list_dir(7)
+    w_k, own_k2 = word(), i32("smp_pl_owner")
+    r_k = switch(os_load, 9)
+    facts["10k v0.39: the debt at power-on holds case 7's switch: 7's list gets the change, NOT SWITCHED: RELOAD, then 9 loads"] = (
+        case_k == 6 and own_k == 7 and own_k2 == 7 and l7k is not None and pool_names(l7k[0]).get(7) == "OLDBLD3"
+        and w_k == "NOT SWITCHED: RELOAD" and r_k["owner"] == 9)
+    notes["10k"] = {"case": case_k, "owner": [own_k, own_k2], "list7": pool_names(l7k[0]).get(7) if l7k else None,
+                    "word": w_k, "after_load": r_k["owner"]}
+    switch(os_load, 7)
+
     if stop < 11:
         return {"facts": facts, "notes": notes, "ok": False, "stopped": 11}
     watch["where"] = "11"
