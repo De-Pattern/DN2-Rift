@@ -28,7 +28,8 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
-| **v0.34** | 2026-11-30 | STEADY: CONTOUR's FDBK knob (0-6 exact, then a line); SMEAR keeps its notes; ASSIGN asks first; the combo's hold | `builds/v0.34-STEADY/` | yes |
+| **v0.35** | 2026-11-30 | KEEP: a sample that reads back wrong is kept (NOT LOADED, read again); the link loads again; the browser names a +Drive it cannot read | `builds/v0.35-KEEP/` | yes |
+| v0.34 | 2026-11-30 | STEADY: CONTOUR's FDBK knob (0-6 exact, then a line); SMEAR keeps its notes; ASSIGN asks first; the combo's hold | `builds/v0.34-STEADY/` | yes |
 | v0.33 | 2026-11-29 | CHORUS (kittito's Monomachine chorus); CONTOUR's feedback alive above B3; the [+]/[-] combo; a note kept a block; the recorder's scale, short takes and true SAVED | `builds/v0.33-CHORUS/` | yes |
 | v0.32 | 2026-11-29 | The guard keeps notes (steals only after ~43 ms left out, not 1.3 ms); the CPU mark only for a sounding voice | `builds/v0.32-HOLD/` | yes |
 | v0.30 | 2026-11-28 | RIFT SETTINGS: the GUARD (SAFE/LOOSE/OFF); DIGIDRUM's first notes; SLICE and GRID one voice a track; leaner ISR hooks and UI polls; keys first; FLEX takes on their step; FLEX buffer waveforms; SMEAR SPD even; TEMPO + YES stock | `builds/v0.30-LEAN/` | yes |
@@ -60,6 +61,29 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.35 · KEEP
+
+- **File:** `RIFT_v0.35_KEEP_OS1.11.syx` (`builds/v0.35-KEEP/`)
+- **sha256:** `fae31f5ebc1cf6b7e17c7100a45a7a8806c1226e310d0b7286e69cb21017e83c`
+- **Gated:** 2026-11-30 07:19, `CLEARED TO FLASH`
+- **Source:** `065ba3a` (this repository; frozen as `rc/v0.35`)
+
+**Changes**
+
+- **A slot whose frames fail their sum is kept** (the v0.34 STEADY review's S-B7): `pools.c` no longer calls `smp_pl_bad_fix`; the slot stays out of the DSP's directory this load (silent, never wrong), its page says NOT LOADED, and the next load reads it again. `pools` case 9 and 10b.
+- **NOT LOADED for a named slot without its frames** (S-B6's screen half), `smp_page.c` `waveform`.
+- **The load tried again** (S-B6; the KEEP review's K-B4, K-B5): seven failed tries stop the link; ten seconds on (15,000 periods), with no take recording and no project switch running, the push that failed is sent again (settings, wiring, a slice table) or, inside a whole load, the whole load; at most three times a power-on. `link16-dead`: nothing before ten seconds, one load again.
+- **A marked slot keeps its list's sum** (K-B2): the list written again does not lose it, so frames that changed play silent, never as a wrong sample; and the power-on load checks the sums against the owner's list as a switch's load does (`pools` 9b).
+- **CONTOUR's rescue, tighter** (K-B1): z within 2^-20 for 512 samples (it took slow moving orbits at RATIO 0 with 2^-12 / 256).
+- **The browser's +Drive state** (the v0.34 review's C7): NOT READABLE (the device refused), NOT READ YET, EMPTY.
+- **Gate:** `bootpoison` (boot from reset with 0x46000000..0x48000000 full of seeded random bytes, stock the same way), from DN2 mk2 v0.77; the flexlag harness presses PLAY period by period; CONTOUR's bend across B3 held to the model (S-C3).
+- Tester handles out of comments and docs.
+
+**Known issues**
+
+- A FLEX take on PLAY's own first step starts 3.7 to 4.3 ms after the step's note (DN2 mk2's `flexlag0` measures it; not yet a gate step here).
+- The USB image has under 1 KB (796 bytes) of the 2 MiB left.
 
 ## v0.34 · STEADY
 
