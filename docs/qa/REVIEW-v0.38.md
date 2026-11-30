@@ -37,6 +37,11 @@ Nothing in v0.38's own five commits could harm a unit. What a player would meet,
 - **T-B3: POOLS OFF: LIST UNREAD has no gate step, gives the player nothing to do, and covers one of the four
   ways the pools go off at power-on.**
 
+**Part 2 (CONTOUR, played in its bit-exact model) found three things a player meets on the init patch:**
+with FDBK up a held note is silent for the first half second and then speaks (N-B1); on the FM surface at C2
+and C3 FDBK 8 to 64 is silent for good, the v0.35 rescue not seeing it (N-B2); and a CONTOUR voice has no end:
+once played it costs its block until it is stolen (N-B3, *read*).
+
 The image is where v0.37 left it: **897 bytes** under the 2 MiB limit (*measured*). The room pass
 `TAKEN-v0.37.md` said v0.38 would open with is not in this branch.
 
@@ -174,8 +179,86 @@ a name in a comment each). The DSP upload is the same size to the byte. No block
 ## 4. What nobody asked
 
 **The subsystem: CONTOUR**, next in turn after the v0.37 pass's FASCIA (the bench's feedback could not be read,
-so the choice is by turn). **Not finished when this report was first pushed: it follows as a second commit on
-this branch.** What is above already answers the charter's questions for the diff:
+so the choice is by turn). **Next in turn: SPALL.** Read whole: `contour/live.py`, `machines.py`, the voice's
+life in `program.py`, `test_contour*.py`'s feedback tests. Played in `live.py` (the model the DSP is held to bit
+for bit), 48 kHz, every control at its default unless named; the scripts and their output's cases are in
+`docs/qa/v0.38/`. Nothing here was heard on a unit or run on the SHARC emulator.
+
+**N-B1 (B, *measured*). With FDBK up, a note on the init patch is silent for its first half second.** A held
+note, RMS in each 100 ms (`contour_fdbk_timeline.py`); FDBK 0 is -11 dB throughout:
+
+| note, FDBK | 0 to 500 ms | from | then |
+|---|---|---|---|
+| C3, 32 | -39, -31, -45 dB for 300 ms | 300 ms | -17 dB |
+| C3, 64 | -44, -50, -34, -50, -50 dB | 600 ms | -19 dB |
+| C2, 32 | -45, -51, -32, -51, -51, -51 dB | 700 ms | -19 dB |
+| C4, 127 | -45, -49, -36, -49, -49 dB | 600 ms | -19 dB |
+| C3, 127 | -49 to -55 dB for 1.1 s | 1.2 s | -21 dB |
+| C5, 127 | -22, -16, -24 dB | at once | -18 dB |
+
+Six of the eight surfaces do it at C3, FDBK 64 (`contour_fm_surface.py`): the first 500 ms against the last
+third of a second: SINE -40 / -19 dB, FOLD -42 / -19, EDGE -40 / -19, RING -45 / -18, FM -45 / silent (N-B2),
+CHEB -28 / -21; CHAOS and BITS start at their level. A sequenced note is shorter than this: on a pattern the
+track is silent, and held on the keys it comes in late. Every such voice at or below B3 is already rescued
+(`rs` set) and still takes this long; above B3 the centred model does it alone (C4, FDBK 112 and 127). When it
+does come in, FOLD and RING peak at 1.23 and 1.25 where the init patch peaks at 0.49. **Why no test saw it:**
+the rescue's test (`test_contour`, `_tail`) reads the last 33 ms of a 133 ms note against 0.001 (-60 dB), and
+v0.33's "never stalls" reads late in the note: "not silent at the end" passes a note that is 30 dB down for
+half a second. v0.34's curve kept this part of the knob because the owner liked 1 to 5; by the scan in
+`contour_tune_fdbk.py` (the last third of half a second) this is the knob from 24 at C2, from 64 at C3 and from 112
+at B3 and C4, and C3 is already 300 ms late at 32. The cause was not traced past "the orbit stands still, then lets go".
+
+**N-B2 (B, *measured*). The FM surface at C2 and C3: FDBK 8, 16, 32 and 64 are silent for good.** Last third of
+a second: -108 to -131 dB, `rs` 0, z standing at a constant (`contour_fm_surface.py`). FDBK 2, 4 and 127 sound;
+B3, C4 and C5 sound at every FDBK tried. This is S-B1 (v0.34) again on a surface the rescue's test does not
+have (it runs SINE, EDGE, CHEB and CHAOS at FDBK 3 to 6). The rescue asks for z within 2^-20 of the last for
+512 samples; the v0.35 review tightened it from 2^-12 (K-B1). On this surface the stopped orbit does not hold
+that still, by its look (`rs` 0 with z the same to three places at the end; not traced), so the watch never fires. A limit set for one case and not swept: the charter's "measured or
+assumed". The test wanted: every surface x C2, C3, B3 x FDBK 2, 8, 32, 64, 127, the first 250 ms and the last,
+each within a stated distance of FDBK 0's level.
+
+**N-B3 (B, *read*; its cost not measured). A CONTOUR voice never ends.** `contour/program.py:163-170`: `on` is
+set by a trigger; the only place it is cleared is `stolen_check` (`:177-184`). There is no end test (FASCIA has
+one before its VCA, LIGATURE counts quiet blocks, DIGIDRUM ends). The orbit is a steady tone, so after the
+track's amp envelope has closed the voice still renders its whole block, every block, in every slot that has
+played, until the guard steals it or the track's machine changes. The ledger's last measured figure is 25,400
+cycles a block for one step (the v0.27 tree; not measured since) against about 250,000 free in a frame: a
+chromatic run over ten slots would hold the frame's free time with nothing sounding, and the guard then leaves
+out voices that are sounding. The owner's "CONTOUR is having a very hard time playing more than 1 voice"
+(2026-11-25) was answered in the guard's expectation; nobody asked what the voices that are not sounding cost.
+`claude/contour-feedback-finding` (2026-11-29) put the question ("how many voices one chromatic run leaves
+rendering") and no review or TAKEN file answers it. Not read: whether the frame around the voice has an end of
+its own that this pass missed; the runner's `rcost` after a run of notes would say in one step. If it holds,
+the mend needs the amp envelope's state or a rule (no note held and N blocks since release), and a likeness
+run, so it is a proposal, not a cleanup.
+
+**N-C1 (C, *measured*). TUNE cannot set a fifth, a fourth or a semitone.** TUNE rides a record of 0..120 that
+the DSP stretches to the knob's 0..127 (`program.py`, `read_knobs`, and `guard_expect`'s own comment), 0.375 semitones a knob step: 113 steps of
+37.5 cents and 7 of 75 (knob values 9, 27, 45, 63, 82, 100, 118 are never reached). Exact: the octaves and
+every third semitone. A fifth is 12.5 cents sharp or 25 flat, a semitone 12.5 off, and the top is +23.625
+where the bottom is -24 (`contour_tune_fdbk.py`). What the screen shows for it was not drawn; if it shows -60 to
++60 the octave is at 30 and 31. Stock's own tunes are in semitones with a fine part. Simplest: 0.4 of a
+semitone a record step (+-24 exactly, every second semitone and the fifths within reach), or semitones.
+
+**N-C2 (C, *measured*). Two surfaces start every note with a step.** The first sample out at C3: FM +0.49 of a
+peak of 0.64, RING -0.51 of 0.87 (C5: +0.52, -0.58); WARP 127 on SINE -0.37. The phases start at 0 and those
+surfaces are not 0 there. With the track's attack at 0 that is a click on each note; whether stock's amp
+envelope hides it on the unit is the owner's ear. CHAOS is +0.39 at C5; the others start within 0.17.
+
+**N-C3 (C, *measured*). The surfaces are 5.5 dB apart at the init patch**, so SURF and MORPH are also a level
+control: CHEB -12.2 dB, SINE -11.3, BITS -10.9, FM -8.1, EDGE -7.8, FOLD -7.7, CHAOS -7.0, RING -6.7 (C3). One
+gain a surface would level them; a sound change, the owner's.
+
+**N-C4 (C, *measured*). SIZX at 0 is silence on the init patch** (the orbit has no width; SINE is 0 on that
+line); SIZY at 0 is not (-6.1 dB). By the model's design, but it is one knob, an LFO or a p-lock away from a
+dead track, and nothing says so. LEV 0 is silence as it should be. **The bottom octaves are thinner:** -12.8 dB
+at C1 and -14.8 at C0 against -11.1 from C4 up (the DC blocker at 0.995, about 38 Hz).
+
+**Found right (earned, *measured*):** no NaN in any of the 200 or so renders; the pitch of the init patch
+within about 1 cent (the FFT's reach) from C2 to C8 with FDBK 0; every control but SIZX, LEV and FDBK at 0 and at 127 sounds, within
+-16.7 to -5.9 dB; GRIT, DRFT, ROT and the centres do not move the level.
+
+The charter's questions, for CONTOUR and for the diff:
 
 - **Stock's equivalent?** Stock tells the player nothing of a +Drive refusal either, that this pass knows; not
   checked in stock's code. The title line is ours.
@@ -183,8 +266,10 @@ this branch.** What is above already answers the charter's questions for the dif
   sighting this session can point to. If it never happens on a unit, v0.36 to v0.38 spent three releases on
   it; if it does, T-A1 is its worst case and has no step. Either way one
   read-out of `smp_pl_wr_fails` and `smp_pl_refused` on a tester's unit would settle what to build next.
-- **No sign on the screen?** T-A1, T-B1, three of T-B3's four.
-- **Never tested?** The superblock refused (T-A1); POOLS OFF's word and what a pools-off power-on does to the
+- **No sign on the screen?** T-A1, T-B1, three of T-B3's four. A CONTOUR voice rendering unheard (N-B3) shows only as
+  other voices left out.
+- **Never tested?** CONTOUR's first half second of a note, and the FM surface under the rescue (N-B1, N-B2:
+  the session that built the rescue wrote its four cases). The superblock refused (T-A1); POOLS OFF's word and what a pools-off power-on does to the
   lists (T-B3); the back-off's ceiling (T-C1); TRK + CLEAR through the key on FLEX (T-C3).
 - **A simpler way?** One rule for every refused read or write at a switch: no switch, the pool kept, one word
   (T-A1, T-B1). One two-second word instead of a held title (T-B2).
@@ -194,7 +279,14 @@ that leaves every recurring complaint in the bench unexplained by this pass.
 
 ## 5. Optimizations
 
-None done. None proposed from the diff (it has no DSP change).
+None done. None from the diff (it has no DSP change). **Proposed, not started (the owner's word first):**
+
+- **An end for a CONTOUR voice (N-B3).** Expected saving: a whole block (25,400 cycles at one step by the
+  ledger's last measured figure) for every slot that has played and is no longer heard; first the one `rcost`
+  run that says whether it holds. Size: two to three hours with the SHARC runner (the rule, the model, the
+  program, the likeness run: a released note's tail must not change).
+- **N-B1 and N-B2 are sound changes** (how fast a stopped orbit lets go; the rescue's reach): the owner's ear
+  first, with renders. None was made here: this pass did not write a mend to render against.
 
 ## 6. For the build session
 
@@ -209,6 +301,9 @@ None done. None proposed from the diff (it has no DSP change).
 6. T-C2: a fact that the 2-kept case ran at least once; the same from FASCIA.
 7. T-C3: TRK + CLEAR by its keys on a FLEX track; LEN on the four sample machines after a clear; M-B2's case.
 8. T-C4: the six rows. T-C6: the harness fails on a `refuse` of another type. T-P1: the comment.
+10. CONTOUR: the feedback test over every surface, C2 / C3 / B3 / C4, FDBK 2 to 127, reading the first 250 ms as
+    well as the last (N-B1, N-B2: `docs/qa/v0.38/` has the cases); one `rcost` run after ten notes on ten slots
+    (N-B3); rows for N-C1 to N-C4.
 9. The v0.38 notes should not say more of TRK + CLEAR than "BUF 01 and FLEX REC's settings".
 
 ## 7. Not checked
@@ -219,4 +314,6 @@ None done. None proposed from the diff (it has no DSP change).
 - Any DSP cost.
 - `apply()`'s second -1 (`smp_pl_dir_commit`) and the lists after a pools-off power-on, past what is said above.
 - The manual and quick guide as PDFs (their generator's lines were read, not the pages).
+- CONTOUR on the unit or the SHARC emulator: every N figure is the model's. N-B3's cost. CONTOUR's pages (what
+  TUNE and RATIO show), its LFO and p-lock behaviour, its saved data, and the guard's handling of it.
 - T-A1 was not reproduced: it is a reading of four places in `pools.c`, to be confirmed by the case in item 1.
