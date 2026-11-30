@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-30T14:10:07+00:00",
+ "updated": "2026-11-30T14:12:15+00:00",
  "note": "Gating on the owner's laptop runner (v0.37, source 65ff1d1).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "stock questions and held keys (ColdFire): a stock question's YES is the question's; TRIG + YES is stock",
     "FASCIA: MACHINE SEL, pages, p-locks, LFO names (ColdFire): FASCIA: MACHINE SEL's commit gives it its mo"
    ],
-   "log_written": "09:09"
+   "log_written": "09:11"
   }
  ]
 }
