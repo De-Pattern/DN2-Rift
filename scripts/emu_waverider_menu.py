@@ -149,7 +149,8 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
         sector, n, buf = struct.unpack(">3I", bytes(uc.mem_read(sp + 4, 12)))
         if address == BLK_READ:
             io["reads"] += 1
-            if any(sector <= x < sector + n // 512 for x in io.get("refuse", ())):
+            rs = io.get("refuse", ())           # (a set of sectors; slicebusy keeps its own count here)
+            if isinstance(rs, (set, frozenset)) and any(sector <= x < sector + n // 512 for x in rs):
                 io["refuse_now"] = True         # RIFT v0.36 (emu_pools K-A1): the device refuses this read
                 io["refused"] = io.get("refused", 0) + 1
                 return
