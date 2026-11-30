@@ -23,6 +23,30 @@ repository; seventh review running): no gate or runner step, no cycle count, no 
 Every C finding is *read*. Each item says *read*, *run* (the model) or *measured*. Steps are the DSL's, never the
 unit's cycles. Nothing here is a gate result.
 
+## K0. Fired a second time: the same commit
+
+The task fired again at 01:57 UTC with the build session's line: v0.35 KEEP, `rc/v0.35`, `c01207513`, the last
+released tag `v0.33`, v0.34 gating on the laptop from `ac7ad33`, v0.35's diff `ac7ad33..c01207513`. `rc/v0.35`
+has not moved and is the commit this report is on, and those four commits are inside the eight this pass read,
+so there is no second pass (the charter: one pass a release). One thing follows from the line, *read*: which of
+this report's findings are also in the v0.34 file now in its gate (`ac7ad33` has CONTOUR's rescue, LIGHTER and
+the STEADY items; it has not the kept slot, the retry, the browser's words or `bootpoison`).
+
+| finding | in v0.34 (`ac7ad33`) as well? |
+|---|---|
+| K-A1 (a list not read is a list not there), K-P1 (a list write that fails, unseen) | yes, and in every release that has the pools |
+| K-B1, K-B3, K-C1 (the rescue: sounding voices taken at RATIO 0, the slow start, the watch's steps) | **yes**: `c733df7` is in v0.34 |
+| K-C7, K-C8 (LIGHTER, ASSIGN's [YES], the combo) | yes; nothing found there |
+| K-C3 (the handles left) | yes, the same nine lines |
+| K-B2, K-B6, K-C2, K-C5 (the kept slot: its sum, no second read, the dead routines, NOT LOADED before the first load) | no: v0.35's (`0821a59`) |
+| K-B4, K-B5 (the load tried again) | no: v0.35's (`647f217`) |
+| K-C6 (the browser's words), K-C4 (`bootpoison`) | no: v0.35's |
+| K-B7 (a take on PLAY's first step, 176 to 208 samples late) | the comment is v0.35's; the lag itself was not run here in either |
+| the image's 1,099 bytes | v0.35's figure; v0.34 at `ac7ad33` was not built here |
+
+None could harm a unit, so none is a reason to stop v0.34's gate. K-B1 is the one that ships in v0.34 as it is:
+its notes and the manual say only a silent voice changes.
+
 ## K1. Headline
 
 Nothing found that could harm a unit. **One thing could lose saved work, and is not new (K-A1, *read*, second
