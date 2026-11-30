@@ -812,6 +812,11 @@ def build() -> str:
 
 
 VERSIONS = [
+    ("0.36", "ROOM", ["A sample whose audio does not read back right is <b>read a second time</b> in the same load before it is marked NOT LOADED: one bad read no longer costs the sample until the next load.",
+                      "Right after power-on a named sample says LOADING, not NOT LOADED, until the first load has begun.",
+                      "A project list the +Drive will not take is tried again every two seconds instead of on every pass.",
+                      "More room in the firmware: each machine's names and labels are kept once instead of four times.",
+                      "Known: SELECT UNUSED does not look inside Sound Pool sounds: a sample used only by a pool sound can be ticked as unused. Check before you unload."]),
     ("0.35", "KEEP", ["<b>A sample whose frames do not read back right is kept</b>: it says NOT LOADED on its page and is read again at the next load, instead of being taken out of the project for good (one bad read could have lost a recording kept only in the pool).",
                       "A named sample whose frames are not in says <b>NOT LOADED</b>, not EMPTY (the word for a slot with nothing in it).",
                       "A load the sample link gave up on is tried again ten seconds later (up to three times), so LIGATURE's wiring, RIFT SETTINGS and the samples still to come are not stopped for good.",
