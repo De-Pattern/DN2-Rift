@@ -730,6 +730,8 @@ static void combo_open(void)
     smp_fb_mcur = 1;
     smp_overlay_dirty = 1;
     smp_combo_opens++;
+    extern void smp_pl_say(void);
+    smp_pl_say();                               /* RIFT v0.38 (T-B2): a list's word, at the browser's opening */
 }
 /* RIFT v0.34 (the review's S-B5): both keys put down together open it once both have been down
  * PM_HOLD frames (decided here, in the poll, not only on the second key's press, which wants the
@@ -1061,6 +1063,21 @@ static void fsc_write_defaults(const wr_mach_t *M, u32 track)
     }
 }
 
+/* v0.48: a fresh ONESHOT/STRETCH/REPITCH/BOUNCE starts at the DT2's LEN, 120.00 (fmt.c smp_fine). The
+ * commit sets the shared record's default, WaveTone's 0x7f00 while the records are still stock; anything
+ * left above 120.00 is put at it. RIFT v0.38 (the v0.38 review's T-C3): TRK + CLEAR's too */
+static void len_fresh(u32 track)
+{
+    extern int smp_fine_mask(int kind);
+    if (!(smp_fine_mask(SOUND_TYPE(track) - 4) & 2))
+        return;
+    volatile unsigned short *len = (volatile unsigned short *)(KIT + 52u + 1163u * track + 0x14u + 2u * 45u);
+    u32 owner = UI_OWNER();
+    u32 ps = owner && *len > 0x7800 ? PARAM_SET(owner, SMP_LEN_ID, track) : 0;
+    if (ps)
+        SET_VALUE(ps, SMP_LEN_ID, 0x7800u, track, 0, 0, 1);
+}
+
 /* a FLEX track's own start (v0.49, v0.51; RIFT v0.38: TRK + CLEAR too, the v0.36 review's M-B1) */
 static void flex_fresh(u32 track)
 {
@@ -1085,6 +1102,8 @@ void fsc_cleared(u32 track)
         smr_write_defaults(track);              /* RIFT v0.16: and SMEAR its own */
     else if (track < 16 && KIT && SOUND_TYPE(track) == SMP_BOUNCE_KIND + 4)
         flex_fresh(track);                      /* RIFT v0.38 (M-B1): and FLEX on BUF 01 again */
+    if (track < 16 && KIT && !M)
+        len_fresh(track);                       /* RIFT v0.38 (T-C3): and the sample machines' LEN */
 }
 
 /* v0.50 (a tester: "can't set the record buffer"): FLEX REC's C turns the track's BUF, the SYN page's
@@ -1196,15 +1215,8 @@ u32 smp_machine_commit(u32 model, u32 track, u32 type, u32 a, u32 b)
     /* v0.48: a fresh ONESHOT/STRETCH/REPITCH/BOUNCE starts at the DT2's LEN, 120.00 (fmt.c
      * smp_fine). The commit sets the shared record's default, WaveTone's 0x7f00 while the
      * records are still stock; anything left above 120.00 is put at it. */
-    extern int smp_fine_mask(int kind);
-    if (track < 16 && KIT && SOUND_TYPE(track) == (int)type && was != (int)type
-        && (smp_fine_mask((int)type - 4) & 2)) {
-        volatile unsigned short *len = (volatile unsigned short *)(KIT + 52u + 1163u * track + 0x14u + 2u * 45u);
-        u32 owner = UI_OWNER();
-        u32 ps = owner && *len > 0x7800 ? PARAM_SET(owner, SMP_LEN_ID, track) : 0;
-        if (ps)
-            SET_VALUE(ps, SMP_LEN_ID, 0x7800u, track, 0, 0, 1);
-    }
+    if (track < 16 && KIT && SOUND_TYPE(track) == (int)type && was != (int)type)
+        len_fresh(track);
     /* v0.49: a fresh FLEX track starts on BUF 01 (docs/flex-design.md): BUF sits on PERC's slot 35,
      * whose shared default is not 0 (it read BUF 06) */
     if (track < 16 && KIT && SOUND_TYPE(track) == (int)type && was != (int)type && (int)type == SMP_BOUNCE_KIND + 4) {
