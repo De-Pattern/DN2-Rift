@@ -17,6 +17,24 @@ words' widths. **No ColdFire or SHARC emulator, no ColdFire C compiler, and no a
 no gate step was run. Every C finding is *read*. A number is *measured* only where it says so. Nothing here is a
 gate result.
 
+## 0. Fired a second time: the same commit
+
+The task fired again at 14:31 UTC with the build session's line: v0.38 TELL, `rc/v0.38`, `7405e7bd8`, the last
+released tag `v0.35`; v0.36 and v0.37 are folded into this release and were never released on their own; v0.38's
+own diff is `65ff1d1..7405e7bd8` with the harness fix `60e5218`. `rc/v0.38` has not moved and is the commit this
+report is on; that diff, `60e5218` and v0.37's take-up before it are what this pass read. By the charter (one
+pass a release) nothing was reviewed again. What the line changes in how to read this report (*measured* by
+`git grep` / `git diff` at the tag `v0.35`):
+
+- **T-A1 is in v0.35 as players have it** (`pools.c:618`, `:931`, `:937` there: the same -1 and the same
+  adoption), so it is not a reason to hold v0.38, and v0.38 is the first chance to mend it.
+- **N-B1, N-B2, N-B3 and N-C1 to N-C4 are in v0.35 too**: `src/dnfw/contour` does not differ between the tag and
+  `7405e7b`.
+- **Players go from v0.35 to v0.38 in one step.** Every word and refusal path of v0.36 and v0.37 reaches them
+  first in this release, so T-B1, T-B2 and T-B3 are all new to them here, and the items `TAKEN-v0.36.md` and
+  `TAKEN-v0.37.md` deferred "to v0.38" (T-C4) have had no release in between. The notes for v0.38 carry three
+  releases' changes; this pass did not read them (`releases/v0.38.md` is not on the branch).
+
 ## 1. Headline
 
 **One grade A item, older than this release and in every release with the pools (T-A1): a LOAD or NEW whose
