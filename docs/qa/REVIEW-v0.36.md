@@ -16,6 +16,27 @@ access to the bench repository** (no tool to add one; eighth review running), so
 screen was drawn and nothing was played. Every C finding is *read*. A number is *measured* only where it says so.
 Nothing here is a gate result.
 
+## 0. Fired a second time: the same commit
+
+The task fired again at 06:30 UTC with the build session's line: v0.36 ROOM, `rc/v0.36`, `e9fc3a6a3`, the last
+released tag `v0.34`, v0.35 gating on the laptop from `065ba3a`, v0.36's diff `065ba3a..e9fc3a6a3`. `rc/v0.36` has
+not moved and is the commit this report is on; those three commits and `065ba3a` itself are what this pass read.
+By the charter (one pass a release, no second pass) nothing was reviewed again. What the line adds is which
+findings are also in v0.35 as it is being gated:
+
+| finding | in v0.35 at `065ba3a`? |
+|---|---|
+| R-A1 (K-A1, a list not read is a list not there) | yes, and in every release with the pools |
+| R-P1 (handles and quoted messages) | yes: the same ten files (*measured*, `git grep` at `065ba3a`) |
+| R-B2 (a give-up inside a whole load retried as a push) | **yes: it is `065ba3a`'s own change** |
+| R-B1 (a list written during the second read) | no, v0.36's; its older form (a list written before a slot's first read at power-on) yes |
+| R-B3, R-B4, R-C1, R-C2, R-C4, R-C5 | no: v0.36's (v0.35 tries a refused list on every pass, K-P1) |
+| M-B1, M-B2, M-C1 ... M-C4 (MACHINE SEL) | yes: none is this diff's |
+| the image's room | +796 at `065ba3a` (*measured*) |
+
+None could harm a unit, so none is a reason to stop v0.35's gate. R-B2 is the one that ships in v0.35 as it is:
+its notes say a push given up is tried again; they should not promise that a project's load is.
+
 ## 1. Headline
 
 Nothing found that could harm a unit. **One grade A item is carried and has no record: K-A1 of the v0.35 review**
