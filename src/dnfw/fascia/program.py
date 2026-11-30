@@ -2102,7 +2102,9 @@ class FP(Gen):
                 self.set(c("w0"), (c("w1") * gn("en")) * gn("cn"))
                 self.set(gn("en"), gn("en") * gn("kn"))
                 self.flushw(gn("en"))
-            self.cmp(gn("cn"), "NE", 0.0, contact)
+            # RIFT v0.40 (the speed pass): once its envelope is flushed to 0 the contact's noise adds only zeros:
+            # no more draws (its generator's state is read by nothing else: STRIKE's only draw)
+            self.cmp(gn("cn"), "NE", 0.0, lambda: self.cmp(gn("en"), "NE", 0.0, contact))
 
         def dust():
             self.fz(c("w1"))                   # ev
