@@ -4,7 +4,7 @@
 `REVIEW-v0.35.md` and `REVIEW-v0.36.md`. This pass read the four since (`d9171ae` the second read's case,
 `640fec0` the browser's words, `2bfc7e8` case 10d, `c9b4046` the manual) **and `4929a12`, v0.36's take-up of the
 ROOM review, which no review had read**. Items are **Y-A1, Y-B1 ... Y-B5, Y-C1 ... Y-C6, Y-P1** (the diff) and
-**F-...** (Part 2).
+**F-B1, F-C1 ... F-C3** (Part 2, FASCIA).
 
 Reviewed 2026-11-30 by a fresh session, fired at 11:42 UTC with no message, a minute after `rc/v0.37` moved; it is
 the newest `rc/*` with no review.
@@ -35,6 +35,11 @@ What a player would meet from this release's own changes, all *read*:
   list that really was not saved (the one left behind) gets no word at all.
 - **Y-B3: a LOAD the device refused (v0.36's K-A1 mend) leaves the OS in the new project with the old project's
   pool, and no page says so.** A recording made then is kept in the other project's list.
+
+**Part 2 (FASCIA, played in its bit-exact model) found F-B1:** from the init patch, one knob (BEND to 127, DAMP
+to 0) gives a note that is **cut dead from full level** at 0.48 s or 2.86 s by the voice's own fault guard, which
+`live.py` calls "never seen"; any FDBK from 8 up, or XMOD at TRADE, gives a note at full level that **never
+ends** (*measured*). It is in every release with FASCIA; not this release's.
 
 The image has **998 bytes under the USB limit** (*measured*; v0.36: 1,200): this release took two packets of the
 eleven. The DSP is v0.36's, byte for byte.
@@ -199,12 +204,107 @@ proposal stands: a preflight line that fails below a floor the owner sets.
 
 ## 4. What nobody asked
 
-**To come in a second commit on this branch** (Part 2: the engines, FASCIA first, in turn after MACHINE SEL; the
-bench's feedback could not be read, so the choice is by turn, not by the users' reports).
+**The subsystem taken: FASCIA, the first of the engines**, in turn after the v0.36 pass's MACHINE SEL (the
+bench's feedback could not be read, so the choice is by turn). **Next in turn: CONTOUR.**
+
+**How.** Played in `live.py`, the float32 model the SHARC code is held to bit for bit (so what follows is what the
+unit computes, as far as the runner's proof goes; not heard on a unit): the init patch (`machines.DEFAULTS`,
+MACHINE SEL's words) at C4, velocity 127, one voice, then **each of the 32 controls alone at 0 and at 127** (56
+renders of up to 6 s), the init patch at seven notes and velocities, and 21 longer traces of the output, both
+bodies' states and the level guard. Four of them again in `model.py`, the approved float64 sound. Read:
+`docs/fascia.md`, `live.py`'s contract and its voice-end and fault rules, the cost model, FASCIA's call of the
+guard (`program.py:3881`), `test_fascia_live.py`'s extremes. **Not read:** the 4,030 lines of the DSP program
+itself, FASCIA's pages on the ColdFire, p-locks and LFOs, the guard's own numbers (the reviews of v0.27 to v0.34).
+
+### F-B1. One knob from the init patch: a note cut dead at full level, or a note that never ends
+
+*Measured* (`live.py`, init patch, C4, velocity 127, one control moved):
+
+| the one control | what the voice does |
+|---|---|
+| (none: the init patch) | output held at -5.7 dB for about a second by the level guard, then decays; ends at 5.35 s |
+| **BEND 127** | at -5.7 dB until **0.48 s, then cut to silence in one block** (`faults` 1: body B past `GUARD`) |
+| BEND 96 | the same at 1.48 s (BEND 112: still at -6 dB at 6 s, no end) |
+| **DAMP 0** | at -5.7 dB until **2.86 s, then cut** (`faults` 1); DAMP 8: at 3.08 s |
+| **FDBK 8, 16, 32, 64, 96, 127** | at -6.0 dB at 8 s and not ending; body B's state +57.8 dB (FDBK 8) to +64.4 dB (FDBK 64) and rising 0.4 to 0.7 dB each half second |
+| **XMOD at TRADE** (COUP at its default 70, or 32) | at -6.0 dB at 12 s, not ending; body A steady at +39 dB |
+| TYPA at TZFM | at -6.0 dB at 12 s, not ending (cause not traced) |
+
+What happens inside: the two bodies feed each other (COUP one way; FDBK, or TRADE, the other) and the loop's
+gain is over one, so the states grow without limit. Nothing in the loop saturates. The player does not hear it
+grow: the voice's level guard (`LIMIT`, `live.py:1503-1505`) divides the output by the running peak, so the note
+sits at -6 dB however large the state is (`lim` 11,508 at BEND 127's last block). Then one of two things:
+
+- the state passes `GUARD` = 1e4 and the voice rests (`live.py:1511-1515`, `program.py:2604`): **silence from
+  full level in one block, a click, in the middle of the note.** `live.py`'s own text says of this path "never
+  seen". It is one knob from the init patch, inside half a second.
+- or the loop settles (TRADE) or grows too slowly to get there soon (FDBK 64: 20 s or more by its slope at 8 s,
+  *not measured to the end*), and **the note never ends**. FASCIA reads no note-off (`OFF_WORD` and `RELEASED` are
+  PERC's; neither is in `fascia/program.py`), so the voice sounds, and costs its full block, until the next note
+  on that track. Whether [STOP] twice, a mute or a pattern change silences it was not checked.
+
+`model.py`, the sound the owner approved, does the same up to the cut (BEND 127, DAMP 0 and FDBK 64 all held at
+-5.7 dB to the end of 2 to 4 s; float64 has no `GUARD` to pass). So the endless tone may be wanted for a drone;
+the cut is nobody's design. No audition patch was checked for which side of this it is on.
+
+**Why no test saw it.** `test_every_control_at_its_extreme` runs 200 blocks, 0.13 s, with every control at once
+at 0 or 127 (DAMP 127 ends that in 0.05 s); the LFO tests run 0.5 s. The first cut found here is at 0.48 s with
+one control moved. Nothing on any page shows a voice that rested by fault.
+
+**Proposed (a sound change: the owner's ear first; not done here).** Bound the loop, not the output: where the
+level guard finds `lim` over its threshold, scale the bodies' states by the same factor it scales the output by
+(or a `tanh_r` on what B gives back to A). A self-sustaining patch is then a steady tone that never reaches
+`GUARD`; a patch under the threshold is bit for bit as now. Then the owner's choice for a note that never ends:
+leave it (a drone machine), or let a note-off or [STOP] start a release. And a test: each control at 0 and 127
+alone on the init patch for 6 s, `faults == 0`; its control, today's BEND 127. Size: about 3 h with the likeness
+run and the renders. Three renders of today's behaviour are with the message to the owner.
+
+### F-C1. ATK at 127: the init patch is 37 dB down and half a second late
+
+*Measured:* peak -43.0 dB (init: -5.7), first sound over -80 dB at 500 ms. By design the strike is spread over
+the window; at the top of the knob the patch reads as broken. A level make-up with ATK, or a shorter top.
+
+### F-C2. The top of the keyboard is quiet
+
+*Measured,* init patch, velocity 127: C4 -5.7 dB, note 108 -21.5 dB, note 127 -23.0 dB (note 24 and note 0:
+-5.6 dB). Modes over 0.45 fs are dropped, and the level guard hides nothing here. For the owner's ear.
+
+### F-C3. A voice is held for about a second after it is under -60 dB
+
+*Measured,* init patch: the output's peak in the half second to 4.0 s is -54.7 dB, to 4.5 s -65.5 dB, to 5.0 s
+-77.0 dB; the voice ends at 5.35 s (`IDLE` = 1e-5, -100 dB, on the bodies before the VCA: assumed, never set
+against what is heard). The last second or so of 5.35 is under -60 dB and costs a ringing voice's block. DEC 127, POS 127 and TZFM 127 are still on at
+6 s with the output at -70.7, -85.4 and -89.5 dB.
+
+### The questions
+
+- **Does stock have this, and is ours weaker?** Not compared in this pass: whether a stock machine can be left
+  sounding for good by one knob, and how stock shows a passing word, were not looked up. PERC, ours, reads the
+  frame's note-off (`perc/program.py`, `OFF_WORD`); FASCIA does not.
+- **Measured or assumed?** Assumed: `GUARD` 1e4 as "never reached"; `IDLE` -100 dB; that 0.13 s at the extremes
+  proves a voice bounded; that a +Drive read or write refuses and then works (Part 1, every pools mend since
+  v0.35); the two seconds between list writes. Measured here: the table above.
+- **The first five minutes with this machine:** the init patch is a sound at once (earned: -5.7 dB, first block,
+  ends by itself at 5.35 s; velocity 1 is -31.5 dB). Turning BEND, DAMP, FDBK or XMOD to its end, as
+  a player does with a new machine, gives the cut or the endless note.
+- **What can never be seen:** a voice rested by fault; a refused LOAD (Y-B3); the pools off for the session; a
+  list given up at a project change (Y-B2); a list's older copy taken (Y-A1).
+- **Never tested because its author wrote the test:** a control alone at its extreme for longer than 0.13 s; the
+  title's pixels; a refusal of one copy of a list; the clock between two list writes; SELECT UNUSED's words.
+- **A simpler way:** for the three words, one mechanism (a word, its end, a redraw when either changes) in place
+  of two tests in the draw; for the level, a bounded loop in place of a guard at the output and a fault behind it.
+
+### The users' reports
+
+**Not read: no access to the bench repository** (ninth review running). No recurring complaint can be listed
+with its cause from here. `docs/user-reports.md` in this tree has no report that names FASCIA (`git grep`).
+The build session has the bench: any report of a FASCIA note "stopping", "clicking off" or "hanging" is F-B1.
 
 ## 5. Optimizations
 
-None done in the first part. No DSP change in this release to cost.
+None done. No DSP change in this release to cost. Proposed: F-C3 (an end test on what is heard, after the VCA,
+at about -80 dB: from the trace above the init patch would end about a quarter of a second sooner; the saving in
+the unit's cycles was not measured and needs the SHARC runner).
 
 ## 6. For the build session
 
@@ -215,7 +315,9 @@ None done in the first part. No DSP change in this release to cost.
 5. Y-B4: 10d's clock moved in two steps (2,990, then 20).
 6. Y-B5: rows in `TAKEN-v0.37.md` for the ceiling, K-B7, M-B1 ... M-C4, R-P1.
 7. Y-C5: the comment back on `smp_combo_opens`. Y-C6: scan before `smp_fb_unmark_all()`.
-8. The manual's v0.37 lines if Y-B1 is not taken: "the word goes at the next key after it is written".
+8. F-B1: a 6 s test of each control alone at 0 and 127 (`faults == 0`) can go in now with its failing cases marked;
+   the mend is a sound change and waits for the owner.
+9. The manual's v0.37 lines if Y-B1 is not taken: "the word goes at the next key after it is written".
 
 ## 7. Not checked
 
@@ -225,3 +327,6 @@ None done in the first part. No DSP change in this release to cost.
 - Whether a +Drive read or write ever refuses on a unit, once or for good (every pools mend since v0.35 assumes
   it can).
 - The bytes a refused list's retry writes on each try.
+- FASCIA on a unit, its DSP program's text, its pages, p-locks and LFOs; whether [STOP], a mute or a pattern
+  change ends a voice that does not end; FDBK's growth past 8 s; the cause of TYPA TZFM's endless note; any
+  audition patch against F-B1.
