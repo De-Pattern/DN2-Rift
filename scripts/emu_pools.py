@@ -737,6 +737,7 @@ def run(cx):
     # LOAD of another project: no switch while the old project's list cannot be written (its changes would be in
     # no list); its retry writes it once the device is back, and then the word says to LOAD again
     f0 = long("smp_pl_wr_fails")
+    l9_none = list_dir(9) is None                         # (9 with no list of its own: D-C1's adoption)
     io["refuse_w"] = set(range(lo7, hi7))
     call("smp_pl_changed")
     settle()
@@ -752,7 +753,9 @@ def run(cx):
     r_f2 = switch(os_load, 9)
     facts["10f v0.38: the old list refused at a LOAD: no switch, PROJECT LIST NOT SAVED; written later, NOT SWITCHED: RELOAD; then it loads"] = (
         up == 1 and held_f[0] == 7 and held_f[1] == 1 and held_f[2] >= 2
-        and long("smp_pl_lists_written") - lw_f >= 1 and w_f == "NOT SWITCHED: RELOAD"
+        and long("smp_pl_lists_written") - lw_f >= 1
+        # (v0.39, the addendum's D-C1: a project with no list of its own adopts the pool once the old list is written)
+        and w_f == (None if l9_none else "NOT SWITCHED: RELOAD")
         and r_f2["owner"] == 9 and word() is None)
     notes["10f"] = {"up": up, "held": held_f, "word_after": w_f, "owner_after": r_f2["owner"]}
     switch(os_load, 7)
