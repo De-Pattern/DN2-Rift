@@ -1,21 +1,21 @@
 {
- "updated": "2026-11-30T13:57:01+00:00",
+ "updated": "2026-11-30T13:59:09+00:00",
  "note": "Gating on the owner's laptop runner (v0.37, source 65ff1d1).",
  "gates": [
   {
    "label": "v0.37 \u00b7 full gate (laptop)",
-   "done": 16,
+   "done": 18,
    "total": 75,
-   "frac": 0.213,
-   "status": "running: waverider_menu",
+   "frac": 0.24,
+   "status": "running: sharc_waverider_m5",
    "state": "run",
    "last": [
-    "ColdFire: MAIN OS: 418 hit(s), all in appended data that never executes",
-    "Overbridge's code untouched: 1907 instructions of Overbridge's path, 0 touched by the build; 38 indirec",
     "unit tests: 1083 passed, 13 skipped, 14 warnings in 626.97s (0:10:26)",
-    "DSP load meter (ColdFire): the DSP load meter: the half second's peak in percent, none when the DSP is "
+    "DSP load meter (ColdFire): the DSP load meter: the half second's peak in percent, none when the DSP is ",
+    "SAMP kept across sample machines (ColdFire): MACHINE SEL from ONESHOT to the next sample machine keeps ",
+    "FUNC + turn (ColdFire): FUNC + turn: PERC's first control keeps stock's octave jumps; other controls of"
    ],
-   "log_written": "08:56"
+   "log_written": "08:58"
   }
  ]
 }
