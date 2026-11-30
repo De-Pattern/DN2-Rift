@@ -630,6 +630,25 @@ def run(cx):
         3 in dsp_pool() and is_bad(3) == 0)
     notes["10"] = {"case": case10, "list7": pool_names(l7[0]) if l7 else None}
 
+    # 10c. RIFT v0.36 (the v0.35 review's K-A1): project 7's list refused by the device at its LOAD (from 9, the
+    # legacy pool): not taken for "no list" -- no switch, 9's pool kept, 7's list untouched; let go, 7 loads its own
+    switch(os_load, 9)
+    lo7, hi7 = PL_LISTS + PL_SPAN * 14, PL_LISTS + PL_SPAN * 16
+    before7 = {s_: disk.get(s_) for s_ in range(lo7, hi7)}
+    ref0, pool_before = long("smp_pl_refused"), pool_names(image_dir())
+    io["refuse"] = set(range(lo7, hi7))
+    r_ref = switch(os_load, 7)
+    io.pop("refuse", None)
+    io.pop("refuse_now", None)
+    after7 = {s_: disk.get(s_) for s_ in before7}
+    r_back = switch(os_load, 7)
+    facts["10c v0.36: a list the device refuses at LOAD: no switch, the pool kept, the list untouched; then it loads"] = (
+        long("smp_pl_refused") - ref0 >= 1 and r_ref["pool"] == pool_before and after7 == before7
+        and r_back["src"] == 7 and r_back["pool"].get(5) == "OLDBLD")
+    notes["10c"] = {"refused": long("smp_pl_refused") - ref0, "pool": r_ref["pool"], "before": pool_before, "back": r_back,
+                    "list_untouched": after7 == before7, "list7_before": (pool_names(list_dir(7)[0]) if list_dir(7) else None),
+                    "owner_after_refusal": r_ref["owner"], "src_after_refusal": r_ref["src"]}
+
     if stop < 11:
         return {"facts": facts, "notes": notes, "ok": False, "stopped": 11}
     watch["where"] = "11"

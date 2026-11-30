@@ -1248,6 +1248,7 @@ static u32 l_retry_due __attribute__((section(".data"))) = 0;    /* RIFT v0.35: 
 static u32 l_retry_at __attribute__((section(".data"))) = 0;
 static u32 l_retries_left __attribute__((section(".data"))) = 3;
 u32 smp_load_retries __attribute__((section(".data"))) = 0;      /* (the gate reads it) */
+int smp_load_owed(void) { return l_retry_due != 0; }            /* RIFT v0.36: a load is owed (the page's LOADING) */
 
 void smp_load(void)                             /* load (again) whatever the image holds */
 {
@@ -1441,7 +1442,9 @@ static void load_poll(void)
                 /* (the v0.35 review's K-B4, K-B5) a push given up is that push again, not the pool: its
                  * flag was cleared when it was queued */
                 l_retry_due = 2;                            /* the push again */
-                if (l_kind == K_SETS)
+                if (l_slot <= POOL_SLOTS)                   /* (v0.36, R-B2) inside a whole load: the whole */
+                    l_retry_due = 1;                        /* load, whatever the range was */
+                else if (l_kind == K_SETS)
                     smp_sets_due = 1;
                 else if (l_kind == K_WIRE)
                     wire_all = 1;                           /* every wiring, the magic after */

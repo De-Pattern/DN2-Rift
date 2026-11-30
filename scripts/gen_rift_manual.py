@@ -816,6 +816,7 @@ VERSIONS = [
                       "Right after power-on a named sample says LOADING, not NOT LOADED, until the first load has begun.",
                       "A project list the +Drive will not take is tried again every two seconds instead of on every pass.",
                       "More room in the firmware: each machine's names and labels are kept once instead of four times.",
+                      "A project whose list the +Drive refuses to read at LOAD keeps the pool it had, and its list is not written over; the next LOAD reads it again. (A refusal at power-on keeps one pool for that session, as a refused +Drive does.)",
                       "Known: SELECT UNUSED does not look inside Sound Pool sounds: a sample used only by a pool sound can be ticked as unused. Check before you unload."]),
     ("0.35", "KEEP", ["<b>A sample whose frames do not read back right is kept</b>: it says NOT LOADED on its page and is read again at the next load, instead of being taken out of the project for good (one bad read could have lost a recording kept only in the pool).",
                       "A named sample whose frames are not in says <b>NOT LOADED</b>, not EMPTY (the word for a slot with nothing in it).",
