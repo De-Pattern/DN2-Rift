@@ -410,7 +410,7 @@ class Organ:
         kon = kk > F(0.0) and self.kc > F(0.0)
         mix = []
         if e[21] > F(0.0):
-            # v0.6 (Error Kit, 2026-11-17: "tune the 2nd row"): MTUN takes the mixture down, 0..36 semitones
+            # v0.6 (a tester, 2026-11-17: "tune the 2nd row"): MTUN takes the mixture down, 0..36 semitones
             st = floorf(F(F(e[MTUN] * F(F(36.0) / F(127.0))) + F(0.5)))
             mt = exp2f(F(F(-st) * F(F(1.0) / F(12.0))))
             for j, (ratio, gain) in enumerate(((F(6.0), F(0.55)), (F(16.0), F(0.35)))):
@@ -418,7 +418,7 @@ class Organ:
                 if fr < F(F(0.42) * F(FS)):
                     mix.append((j, F(F(fr * DT) * F(ORG_N)), F(F(e[21] * F(gain / F(127.0))) * F(F(1.0) / F(127.0)))))
         xon = pon or kon or bool(mix)
-        # v0.6 (Error Kit): VELO is MCHR now, the mixture's character (its stop's pipe morphing to the
+        # v0.6 (a tester): VELO is MCHR now, the mixture's character (its stop's pipe morphing to the
         # TRUMPET's, or the FLUTE's on a TRUMPET): the organ plays at one level (PVEL stays)
         von = False
         vg = F(1.0)
@@ -432,7 +432,7 @@ class Organ:
         # page 4
         b = F(e[24] * F(F(1.0) / F(127.0)))
         edge = F(e[30] * F(F(1.0) / F(127.0)))
-        # v0.8 (Error Kit: "it should act as Attack for the blowing wind, not for the instrument"):
+        # v0.8 (a tester: "it should act as Attack for the blowing wind, not for the instrument"):
         # BLOM is the breath's attack: the tone speaks at once, EDGE's breath and BRTH's flutter and
         # darkening come in over BLOM (30 ms .. 3 s)
         blon = e[29] > F(0.0)

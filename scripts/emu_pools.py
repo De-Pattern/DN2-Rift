@@ -597,7 +597,16 @@ def run(cx):
     facts["9 frames changed behind our back: that slot silent, the rest play; v0.35: its entry kept, marked not loaded"] = (
         long("smp_pl_mismatch") - mis0 == 1 and 3 not in dsp_pool() and dsp_pool() == {0: "KICK", 1: "SNARE", 2: "HAT"}
         and 3 in pool_names(image_dir()) and is_bad(3) == 1)
-    notes["9"] = {"switch": r_x, "mismatch": long("smp_pl_mismatch") - mis0, "dsp": dsp_pool()}
+    # (the v0.35 review's K-B2) the list written again with the frames still wrong (a change to the pool), and
+    # a power cycle: the marked slot kept the sum its list asked for, so it is still silent, never a wrong sample
+    lw0 = long("smp_pl_lists_written")
+    call("smp_pl_changed")
+    settle()
+    written = long("smp_pl_lists_written") - lw0
+    power_cycle(7)
+    facts["9b v0.35: written again and powered on with the frames still wrong: still silent, still marked"] = (
+        written >= 1 and 3 not in dsp_pool() and is_bad(3) == 1 and 3 in pool_names(image_dir()))
+    notes["9"] = {"switch": r_x, "mismatch": long("smp_pl_mismatch") - mis0, "dsp": dsp_pool(), "written": written}
     disk[sec] = bytes(b ^ 0x55 for b in disk[sec])         # (put back for what follows)
 
     if stop < 10:

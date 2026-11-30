@@ -168,7 +168,7 @@ def test_celeste_fades_in_and_out():
 
 
 def test_v08_blom_is_the_breaths_attack():
-    """v0.8 (Error Kit: BLOM "should act as Attack for the blowing wind, not for the instrument"):
+    """v0.8 (a tester: BLOM "should act as Attack for the blowing wind, not for the instrument"):
     BLOM alone leaves the tone as it is (it speaks at once); with EDGE up, the breath on top grows
     over BLOM: early the sound is nearer the plain organ than late"""
     plain, _w0, f0 = B.compare(lambda k: {}, {0: 36.0}, 120)

@@ -2260,7 +2260,7 @@ def recorder(p: Prog, L: Layout) -> None:
             p.if_(3, "EQ", 12, lambda: (p.iconst(7, 3), p.st(C["rst"], 7)), kind="i")
         p.if_(2, "EQ", 12, stop, kind="i")
 
-        # v0.48 (Error Kit: THRES changed while armed did nothing until re-armed): MONITOR,
+        # v0.48 (a tester: THRES changed while armed did nothing until re-armed): MONITOR,
         # which the ColdFire now sends when THRES moves while armed, has set rthr from its
         # threshold word (settings(), above); an armed take on a threshold (rmode 0, or 2..:
         # THRES 0's learning) takes the new one's rule as ARM sets it: under REC_AUTO_BELOW,

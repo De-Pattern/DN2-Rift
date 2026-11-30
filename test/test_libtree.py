@@ -101,7 +101,7 @@ def test_lib_c_is_the_model():
 
 
 def test_v043_folders_past_63_and_their_parents():
-    """v0.43 (Wolljamin: the 64 folders full): 128 folders; a folder inside one past 63 keeps
+    """v0.43 (a tester: the 64 folders full): 128 folders; a folder inside one past 63 keeps
     its parent (0xC0 | parent - 64), and one past 63 inside one under 64 too"""
     tab = bytearray(LT.RECORD * LT.FOLDERS)
     for f, (name, parent) in {0: ("INCOMING", None), 1: ("RECORDED", None), 70: ("PACK", None),

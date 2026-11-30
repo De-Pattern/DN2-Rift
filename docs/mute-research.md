@@ -66,5 +66,5 @@ a voice therefore always also send note-off+filter-off in the same frame.
 ## For our voices (2026-10-29)
 
 - Stock mute drops new trigs on the ColdFire; our voices get no note for a muted track either, so a muted track's new trigs are silent on our machines too [D]. A sounding note ends by note-off (mask 36) through the stock AMP chain, which runs after our render on every track, ours included.
-- So no change is made for zugada's report (U3) until it is reproduced: which machine, LEN, and whether it is a track mute (MUTE mode / FUNC+TRIG) or something else.
+- So no change is made for a tester's report (U3) until it is reproduced: which machine, LEN, and whether it is a track mute (MUTE mode / FUNC+TRIG) or something else.
 - Runner caveat: FR.init_frame(trigger=True) raises all four masks at once, so a runner 'trigger' is also a note-off and a filter-envelope off in the same frame.

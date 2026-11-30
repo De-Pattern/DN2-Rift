@@ -126,14 +126,14 @@ extern u32 smp_pl_slot_sum(int k);
 extern void smp_pl_quiesce(void);
 extern int smp_pl_idle(int force);
 extern int smp_pl_list_ok(void);
-extern int smp_pl_bad_any(void);
-extern void smp_pl_bad_fix(void);
 extern int smp_area_ok(void);
 extern void smp_load(void);
 extern int smp_lstate;
 extern volatile u32 smp_periods;
 extern int rec_busy(void);
 extern int rec_running(void);
+extern int smp_pl_is_bad(int k);
+u32 smp_pl_expect(int k, const u8 *e);
 
 /* the hooks' counters (hooks.S): the OS's LOAD (0x40042E6E) begun, succeeded (with the slot),
  * ended; its NEW (0x400428C0, with the slot); which came last (1 LOAD, 2 NEW). Written by
@@ -366,7 +366,9 @@ static int snapshot(void)
     }
     copy(W_DIR, dir, DIR_BYTES);
     for (int k = 0; k < 128; k++)
-        W_SUMS[k] = k < POOL_SLOTS ? smp_pl_slot_sum(k) : 0;
+        W_SUMS[k] = k >= POOL_SLOTS ? 0          /* RIFT v0.35 (the review's K-B2): a slot marked for its frames keeps */
+                    : smp_pl_is_bad(k) ? smp_pl_expect(k, dir + 8 + 16 * k)   /* the sum its list asked for */
+                    : smp_pl_slot_sum(k);
     if (smp_meta_ok && le32(dir + META_PTR) == META_PTR_MAGIC) {
         copy(W_META, smp_pl_metap(), META_ROOM);
         fl |= F_META;
@@ -712,6 +714,14 @@ int smp_pl_boot(void)
     return r;
 }
 
+static int same_bytes(const u8 *a, const u8 *b, u32 n)
+{
+    for (u32 k = 0; k < n; k++)
+        if (a[k] != b[k])
+            return 0;
+    return 1;
+}
+
 static int pl_boot(void)
 {
     smp_pl_on = 0;
@@ -805,6 +815,18 @@ static int pl_boot(void)
     }
     if (smp_pl_boot_case != 6)
         smp_pl_boot_case = 9;
+    /* RIFT v0.35 (the KEEP review's K-B2): the power-on load checks the frames against the owner's list
+     * too, as a switch's load does, so a slot kept after its frames changed (no longer emptied) stays
+     * silent across a power cycle; only where the list's directory is the image's */
+    {
+        u8 *dir = smp_pl_dirp();
+        int p = smp_pl_owner;
+        if (smp_dir_ok && p >= 0 && LINFO[p].valid && same_bytes(LDIR(p), dir, DIR_BYTES))
+            for (int k = 0; k < POOL_SLOTS; k++) {
+                EXPECT[k] = LSUM(p)[k];
+                copy(EXPECT_E(k), dir + 8 + 16 * (u32)k, 16);
+            }
+    }
     return 0;
 }
 
