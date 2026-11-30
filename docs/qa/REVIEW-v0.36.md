@@ -3,15 +3,18 @@
 `rc/v0.36` at `e9fc3a6`, against the last released tag `v0.34` (`rc/v0.34` at `ac7ad33`): eight commits. Five are
 v0.35 KEEP's, read by `REVIEW-v0.35.md`. This pass read the three since (`68901b5` the tables kept once, `bc1f2bd`
 K-B6 / K-C5 / K-P1, `e9fc3a6` the manual) **and `065ba3a`, v0.35's take-up of the KEEP review, which no review had
-read**. Items are **R-A1, R-B1 ... R-B5, R-C1 ... R-C5**.
+read**. Items are **R-A1, R-P1, R-B1 ... R-B5, R-C1 ... R-C5** (the diff) and **M-B1, M-B2, M-C1 ... M-C4** (Part 2).
 
 Reviewed 2026-11-30 by a fresh session, fired at 06:13 UTC with no message, one minute after `rc/v0.36` moved; it
 is the newest `rc/*` with no review.
 
-**How it was done: by reading.** This first part had no ColdFire or SHARC emulator, no C compiler for the
-ColdFire, no stock images, and **no access to the bench repository** (no tool to add one; eighth review running),
-so no feedback report was read. Every finding below is *read*: nothing was compiled, booted or run, and no number
-here is measured unless it says so. Nothing here is a gate result.
+**How it was done.** The first part (pushed at 06:18 UTC, `41c1ecb`) was by reading alone. For the second the
+Python side ran with the stock OS 1.11 and the Digitakt, Machinedrum and Monomachine images: the generated header
+through `one_copy`, and the build for its sizes at three commits (`dnfw mods apply`, preflight PASS 21/21 each,
+**not gated, not booted, deleted after**). **No ColdFire or SHARC emulator, no C compiler for the ColdFire, and no
+access to the bench repository** (no tool to add one; eighth review running), so no feedback report was read, no
+screen was drawn and nothing was played. Every C finding is *read*. A number is *measured* only where it says so.
+Nothing here is a gate result.
 
 ## 1. Headline
 
@@ -30,7 +33,14 @@ Two of this release's own changes can leave a player worse off than v0.34 in a n
   load**. A project's load sends the settings and the wirings before the first slot; a give-up there is retried
   as the pushes alone and **no slot is loaded** (v0.35's first form reloaded the pool).
 
-The tables kept once (`one_copy`) read right.
+The tables kept once (`one_copy`) are right (*read*, and *measured* on the real header: 216 tables moved, none
+named twice, applying it twice changes nothing). **But the release named ROOM has less room than v0.34**
+(*measured*): 1,200 bytes under the USB limit at `e9fc3a6`, against 1,301 for v0.34 and 796 for v0.35. The limit
+is on the packed image, and 15,616 bytes of repeated tables pack to almost nothing (R-C3).
+
+**A rule of this repository is still broken in the tree that is about to be gated (R-P1): 27 lines in 10 files
+of `rc/v0.36` still carry testers' Discord handles, some with their messages quoted**, four of them gate inputs
+(`ship_gate.py` among them), though `TAKEN-v0.35.md` records K-C3 as taken.
 
 ## 2. Findings
 
@@ -42,6 +52,21 @@ The tables kept once (`one_copy`) read right.
 not new in v0.36 and is no reason to hold this gate; it needs its row (the charter's rule 5), and v0.36 has just
 added a third mend one layer down (a slot's bad read read again) while the list's own read still has none.
 The proposal stands as written there (about 1 h with an `emu_pools` case).
+
+### The repository's own rule
+
+**R-P1. Testers' handles and quoted messages are still in the public tree; K-C3 is recorded as taken.**
+*Measured:* `git grep -i` for three handles' stems over `rc/v0.36` finds **27 lines in 10 files**:
+`docs/user-reports.md` (most of them, with section headings that are a handle and "Discord", and messages in
+quotation marks), `docs/sampler.md`, `csrc/sampler/rec.c`, `src/dnfw/perc/program.py`,
+`src/dnfw/sampler/machines.py`, `src/dnfw/sampler/program.py`, `scripts/emu_fuzz_ui.py`,
+`scripts/emu_waverider_menu.py`, `scripts/sharc_waverider_m5.py`, `scripts/ship_gate.py`. `main` has the same ten
+files. `CLAUDE.md`: Discord names and messages stay in the bench, never in this repository. This pass searched
+for three stems it met; it has no list of the handles, so the count is a floor (the bench's reports have the
+list). **It has to be done before the gate starts, not after:** `ship_gate.py`, the two `emu_*` scripts and the
+SHARC runner are gate inputs, so a comment changed there after the full run voids the reuse cache and the
+record. The history keeps the old lines whatever is done now; that is the owner's to weigh. (Not judged here:
+credits to other developers by name in `rec.c` and `page.c`; they read as attributions, not reports.)
 
 ### B
 
@@ -136,14 +161,25 @@ retry (`l_retry_due`, loader idle) a named slot says NOT LOADED though a load is
 const` arrays outside any `#if` move; scalars and multi-line tables stay per file. A table with empty brackets
 would become an `extern` of unknown size and any `sizeof` on it would stop the compile, and a table no file
 defines would stop the link, so both fail loudly, not on the unit. What changes for the code: a lookup the
-compiler folded at compile time is now a load from the one copy. Not built here: the 15.9 KB and the 1,402 bytes
-are the commit's figures, not this pass's. Worth one line in a unit test: `one_copy` applied twice is the same
-text, and a header with a table inside `#if` leaves it alone.
+compiler folded at compile time is now a load from the one copy. *Measured on the real header* (59,981 bytes without the slides' part): 238 `static const` lines, **216 moved**,
+no name twice, `one_copy(one_copy(h)) == one_copy(h)`. One moved table has empty brackets
+(`smp_glyph_chars[]`): it is now an `extern` of unknown size outside `page.c`, which compiles only because no
+other file takes its `sizeof`; give it its length. Twenty stay a copy per file: the multi-line ones (`wr_ids`,
+`wr_labels`, `perc_short`, `perc_long`, `smp_ids`, `smp_q`, `smp_qs`), the `wr_mach_t` descriptors, and
+`wr_named_long` / `wr_named_short`, one-liners the pattern misses (`const char *const *const`). Worth a unit
+test of three lines: twice is the same text, a table inside `#if` is left alone, the count moved.
 
-**R-C3. `one_copy` is the size pass `TAKEN-v0.35.md` asked for, and it bought 606 bytes of the image.** The C
-chunk fell 15.9 KB but the image only 606 bytes further under the 2 MiB limit (1,402 to spare by the commit).
-Where the rest went (the chunk's cave, alignment, another section that is the binding one) is worth one line in
-`docs/rift.md`: the next feature's room is the 1,402, not the 15.9 KB.
+**R-C3. ROOM has 1,200 bytes, one packet less than v0.34 (*measured*).** `safety.preflight`'s line on this
+pass's builds: v0.34 (`ac7ad33`) +1,301, v0.35 (`065ba3a`) +796, **v0.36 (`e9fc3a6`) +1,200**. The count moves in
+packets of 101 bytes (`safety.usb_upgrade_bytes`): 12, 7 and 11 packets to spare. `68901b5`'s "+1,402" was true at
+that commit; `bc1f2bd` (about thirty lines of C) took two packets back. MAIN OS unpacked fell 15,616 bytes
+(3,496,480 to 3,480,864) and **stored fell 420** (1,273,336 to 1,272,916): the limit is on the packed image and a
+repeated table packs to nearly nothing. So the twenty tables still copied (R-C2) are not worth chasing for room,
+and a size figure quoted unpacked says little. What RIFT adds to MAIN OS is 288,672 bytes; packed in 16 KB windows
+with zlib as a stand-in for aPLib (a proxy, not the image's packer), the 201,872-byte C chunk packs to about 60 %
+and the tables that follow to 1..25 %. **The room is in the code, and at about 100 packed bytes for fifteen lines
+of C there are roughly five changes of `bc1f2bd`'s size left.** The chunk is already `-Os` with
+`--gc-sections` (`patch/cbuild.py:47-50`). See the proposal in section 5.
 
 **R-C4. `pl_again` is cleared only by `smp_load` (`link.c:1280-1283`).** Right for the whole load. A single slot's
 load (`one_due`, `link.c:2474`) and the push-only paths never reach the second read (`l_slot == POOL_SLOTS + 1`),
@@ -156,32 +192,115 @@ mechanism, not what a player meets. If the word on the page comes (R-B4), the li
 ## 3. Time and memory
 
 No SHARC file differs between `rc/v0.35` and `rc/v0.36` (`git diff --stat` over `csrc/waverider/sharc` and
-`sharc_code.json`: empty), so every machine's block cost is v0.35's by construction. Against v0.34 the DSP differs
-by v0.35's CONTOUR rescue (2^-20, 512 samples), which the v0.35 review costed. The image: 1,402 bytes under the USB
-limit by `68901b5`'s message, **not measured here**. No ledger row is written by this pass: it has no number of its
-own.
+`sharc_code.json`: empty), so every machine's block cost is v0.35's by construction; none was measured (no SHARC
+emulator). Against v0.34 the DSP differs by v0.35's CONTOUR rescue, which the v0.35 review costed in the DSL's
+steps.
+
+*Measured* (`dnfw mods apply` on the stock OS 1.11, `safety.preflight`'s lines; builds not gated, deleted):
+
+| | v0.34 `ac7ad33` | v0.35 `065ba3a` | v0.36 `e9fc3a6` |
+|---|---|---|---|
+| image under the 2 MiB USB limit | +1,301 (2,095,851) | +796 (2,096,356) | **+1,200 (2,095,952)** |
+| DSP upload, unpacked, of 1,048,575 | 1,043,836 (4,739 to spare) | 1,044,034 (4,541) | 1,044,034 (4,541) |
+| DSP upload, stored | 670,264 | 670,344 | 670,344 |
+| MAIN OS unpacked / stored | not read | 3,496,480 / 1,273,336 | 3,480,864 / 1,272,916 |
+
+The ledger's rows are in `docs/qa/LEDGER.md` on this branch.
 
 ## 4. What nobody asked
 
-**To come in a second commit** (the report was pushed first, for the 45 minutes). The subsystem in turn after
-the v0.35 pass's saved data and project changes is **MACHINE SEL and the machine pages**; with no bench access the
-choice cannot follow the users' reports. The users' reports and their causes cannot be listed from the bench
-this time either; `docs/user-reports.md` in this repository is what will be read.
+**The subsystem taken: MACHINE SEL and the machine pages**, in turn after the v0.35 pass's saved data and project
+changes (with no bench access the choice could not follow the users' reports). Read from the player's seat: the
+list and its sections (`coldfire.py:91-160`), the logos drawn over stock's picture (`page.c:272-410`), and what
+picking a machine does to the track (`rec.c:1155-1262` `smp_machine_commit`, the defaults' writers
+`rec.c:1012-1067`, TRK + CLEAR's hook `hooks.S:154-173`). Not read whole: `fmt.c`'s formatters, `md_page.c`, the
+page layouts in `pages.py`. Not played: no emulator. **Next in turn: the engines, FASCIA first.**
 
-The questions, for the diff:
-- **Does stock have this?** A second read of a sample that fails a sum: stock keeps no sum of a sample's frames,
-  so there is nothing of stock's to use. The retry of a list write: not looked for in stock.
+**M-B1 (B, *read*). TRK + CLEAR on a sample or FLEX track leaves it at the shared records' stock defaults.**
+`fsc_cleared` (`rec.c:1060-1067`) puts a machine's own defaults back after stock's clear only for the
+`wr_mach_t` machines and SMEAR. Everything else `smp_machine_commit` does for a fresh track is tied to
+`was != type` and has no part in the clear: ONESHOT / STRETCH / REPITCH / FLEX's LEN back to 120.00
+(`rec.c:1176-1186`: stock's default for the shared record is 0x7f00), FLEX's BUF back to 01 (`rec.c:1189-1193`:
+the shared default "read BUF 06"), FLEX REC's settings and the trig LEN at INF (`rec.c:1194-1205`). The clear's
+hook was added because "a cleared FASCIA track started from WaveTone's and FM Tone's defaults"; a cleared FLEX
+track is in the same place, pointing at another buffer. To run on the emulator: FLEX on a track, TRK + CLEAR,
+read BUF and LEN. If it shows, the fix is one routine both paths call ("this track is now a fresh TYPE").
+
+**M-B2 (B, a question to run; *read*). YES on the machine the track already has.** Every writer of our own
+defaults in `smp_machine_commit` is guarded by `was != type`. If stock's commit resets the sound when the same
+machine is picked again (the comment at `rec.c:1003` says the commit "resets the sound to the machine's
+defaults"), a FASCIA, SMEAR or FLEX track re-picked in MACHINE SEL gets stock's records' defaults and none of
+ours: M-B1's state by another door, and the first thing a player does to "reset" a sound. If stock does nothing
+for the same type, this is nothing. One emulator case decides it; no gate step picks the same machine twice
+that this pass could find by name.
+
+**M-C1 (C, *read*). Between two of the one-voice machines the player's VOICES is put back to 1.** `rec.c:1229-1236`
+sets VOICES 1 whenever one of FASCIA, LIGATURE or DIGIDRUM is picked and the type changed. From FASCIA raised to
+4 voices to LIGATURE: 1 again. The branch below it keeps "a count the player chose" when leaving the three; the
+branch above does not when moving inside them. And leaving the three with VOICES 1 the player chose themselves
+returns it to DYN (it cannot tell whose 1 it was): harmless, said here once.
+
+**M-C2 (C, *read*). VOICES 1 has no sign where the player is.** The owner's decision (2026-11-28) stands; the
+question is the first five minutes: FASCIA picked, a chord played, one note sounds. Nothing on the machine's page
+or in MACHINE SEL says VOICES 1; the setting is in VOICE SETUP. One line in the quick guide is the cheapest sign:
+`scripts/gen_rift_quick.py` has none (searched for VOICES; its two "one voice a track" lines are SMEAR's MONO and
+the keyboard slices).
+
+**M-C3 (C, *read*). The gate never sees a RIFT logo at the cursor's own row.** `lg_force` (`page.c:280-283`)
+exists because the emulator's snapshot holds MACHINE SEL's rows from before RIFT's synth machines were listed;
+the gate sets the type to draw. So `LG_TYPE_AT(view)` on a list that has RIFT's rows and its divider rows, the
+path every player uses, is drawn by no step. A wrong row-to-type map would pass. A snapshot taken on a current
+build (or MACHINE SEL opened after `emu_boot_engine`'s boot) closes it.
+
+**M-C4 (C, a question). RIFT lists no Machinedrum or Monomachine machine and still carries their pages.**
+`GONE_TYPES` (`coldfire.py:103`) takes them out of the list; `fmt.c:275`, `413`, `813` and `rec.c:1209-1217` still
+test `mnm_index`, `md_page.c` (526 lines) still names their families, and the header still generates `perc_short`
+and `perc_long`. What does a player meet who loads a DN2 mk2 project with a PERC or Monomachine track into RIFT:
+a page for a machine the DSP has no engine for? If RIFT cannot sound them, their pages, formatters and defaults
+are the largest piece of code this pass can name that no RIFT player can reach, and R-C3 says code is where the
+room is.
+
+**The questions, for the subsystem and the diff.**
+- **Does stock have this, and is ours weaker?** MACHINE SEL is stock's own view with a longer list; the logos are
+  drawn over stock's picture; VOICES is set through stock's setter; the defaults go through stock's `setValue`
+  (undo, the kit and the DSP's frame all see them). That is the right way round. The exceptions are FLEX's BUF,
+  REC word and trig LEN, written straight into the kit and the pattern (`rec.c:1192-1205`): no undo, and whether
+  the DSP's frame sees BUF before the next change was not checked. A second read of a sample, a list's retry:
+  stock keeps no sum and no list, nothing of stock's to use.
 - **Measured or assumed?** Assumed: that a +Drive read can be wrong once and right the next (R-B3); the two
-  seconds (R-B4); the ten seconds and three tries of the load's retry (v0.35's).
+  seconds (R-B4); the ten seconds and three tries of the load's retry. Measured this pass: the image's room.
+- **The first five minutes?** M-C2 (one voice), M-B2 (the same machine again), M-B1 (a cleared track).
 - **What fails with no sign?** A list that cannot be written (R-B4); a pool not loaded after a push's retry
-  (R-B2: the pages say NOT LOADED, which is a sign, but nothing says a retry was spent); R-A1.
+  (R-B2); a list not read (R-A1); a cleared FLEX track on another buffer (M-B1).
 - **Never tested because its author wrote the test?** The second read that succeeds (R-B3); the push's retry
-  (R-B2); K-C5's word; K-P1's backoff.
-- **A simpler way?** R-B1's one line in `snapshot()` replaces the mark's part in the list's sums.
+  (R-B2); K-C5's word; K-P1's backoff; a logo at the cursor's row (M-C3); the same machine picked twice (M-B2).
+- **A simpler way?** R-B1's one line in `snapshot()`; one "fresh track" routine for commit and clear (M-B1).
+
+**The users' reports.** The bench's `feedback/LATEST.md` could not be read (no access), so **no recurring
+complaint from it is named with a cause here, and none is cleared**. The only reports in this repository are
+`docs/user-reports.md`, the DN2 mk2 line's, last added to for v0.40 of the mod; most are about machines RIFT does
+not list. Three touch what RIFT ships, by that file's own IDs:
+- **U2 / O5 and the third report (the freeze on the sample list while a pattern plays).** Three reports. The file
+  says "the paths found closed ... not reproduced exactly, open until a tester confirms", and separately that
+  DELTA-07's heap corruption was found and fixed in the mod's v0.38. No line says which of the two was the cause
+  or that a tester confirmed. **Unexplained by the file as it stands: grade B by the charter**, until the bench's
+  reports show it stopped.
+- **T4 (FUNC + YES "never plays" after recording).** Cause named there: the preview plays only while both keys
+  are held; the request (one shot without holding, as the DT2's) is open.
+- **S1 (CANNOT READ IT).** Cause named and reproduced there (an unsigned wait test in `slc_poll`); the same shape
+  was looked for in this diff: `pools.c:948` and `link.c:1297` do not have it (the first compares against a time
+  already past, the second is signed).
 
 ## 5. Optimizations
 
-None done, none proposed in this part.
+None done. No DSP time was looked for: nothing on the SHARC changed and there was no emulator to cost it.
+
+**Proposed, for room (not started; about 2 h with a compiler):** a size pass measured **packed**, since that is
+the limit (R-C3). Each step is judged by `safety.preflight`'s image line before and after, never by the chunk's
+unpacked bytes: (1) M-C4, the Machinedrum and Monomachine pages, formatters and defaults, if RIFT cannot sound
+them; (2) the linker's map of the C chunk sorted by size, for the ten largest routines; (3) a line in the gate's
+preflight that prints the packets to spare, and fails below a floor the owner sets, so the next feature meets
+the limit as a number and not as a build that stops.
 
 ## 6. For the build session
 
@@ -191,15 +310,24 @@ None done, none proposed in this part.
 4. R-B4: `smp_pl_wr_fails` in the gate's symbols, a case with the list's write refused (and its control), a
    ceiling on the retries, the count in the switch's path, a word on the page.
 5. R-A1: K-A1's row, and the change if taken.
-6. R-B5: K-B7's row and its Known line.
-7. R-C1, R-C4, R-C5: as above.
+6. R-P1: the handles and quoted messages out of the ten files, **before the full gate** (four are its inputs).
+7. R-B5: K-B7's row and its Known line.
+8. M-B1, M-B2: the two emulator cases (TRK + CLEAR on FLEX; the same machine picked twice), and the one routine.
+9. R-C1, R-C2 (`smp_glyph_chars`' length, `one_copy`'s test), R-C4, R-C5, M-C1, M-C3.
+10. The commit message of `68901b5` and any note that says 1,402: the release's figure is 1,200 (R-C3).
 
 ## 7. Not checked
 
-- Nothing was compiled, booted or played: no emulator, no ColdFire compiler, no stock image in this part.
-- No screen was drawn: the words LOADING / NOT LOADED were read in the source, not seen.
-- The bench repository and its feedback reports: no access.
-- `one_copy`'s output on the real header: the header's generator needs the stock images.
+- Nothing of the C was compiled, booted or played: no emulator, no ColdFire compiler. The builds made for their
+  sizes used the committed `waverider_code.json`; that it is fresh for `csrc` is the gate's `code-fresh` step.
+- No screen was drawn: the words LOADING / NOT LOADED and the logos were read in the source, not seen.
+- The bench repository and its feedback reports: no access. Section 4's list of reports is from this repository's
+  own file and is not the charter's list.
+- The unit's cycles for any machine: no SHARC emulator; the ledger's time row says so.
+- MACHINE SEL's stock side (what the commit does for the same type, what TRK + CLEAR keeps): M-B1 and M-B2 are
+  read from our side only and are marked as cases to run.
+- `fmt.c`, `md_page.c` and the page layouts: not read whole.
+- The packed sizes by window used zlib, not the image's aPLib packer: a proxy for where the room is, not a figure.
 - `065ba3a`'s CONTOUR constants (2^-20, 512): the v0.35 review's cases were not run again here.
 - The SHARC side of the loader (what the DSP does with a directory that has entries and no head, R-B2).
 - Old projects loading: nothing in this diff touches a saved format; not exercised.
