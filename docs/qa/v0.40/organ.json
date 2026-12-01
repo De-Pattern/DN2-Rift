@@ -1,0 +1,981 @@
+{
+ "init by key": {
+  "24": {
+   "rms_dB": -15.2,
+   "peak": 0.3155,
+   "strongest_Hz": 32.0,
+   "note_Hz": 32.7,
+   "attack_ms_to_-3dB": 21.3
+  },
+  "36": {
+   "rms_dB": -15.1,
+   "peak": 0.3188,
+   "strongest_Hz": 66.0,
+   "note_Hz": 65.4,
+   "attack_ms_to_-3dB": 23.3
+  },
+  "48": {
+   "rms_dB": -15.2,
+   "peak": 0.3264,
+   "strongest_Hz": 130.0,
+   "note_Hz": 130.8,
+   "attack_ms_to_-3dB": 28.0
+  },
+  "60": {
+   "rms_dB": -15.3,
+   "peak": 0.3392,
+   "strongest_Hz": 262.0,
+   "note_Hz": 261.6,
+   "attack_ms_to_-3dB": 28.7
+  },
+  "72": {
+   "rms_dB": -15.6,
+   "peak": 0.3575,
+   "strongest_Hz": 524.0,
+   "note_Hz": 523.3,
+   "attack_ms_to_-3dB": 26.7
+  },
+  "84": {
+   "rms_dB": -16.1,
+   "peak": 0.3734,
+   "strongest_Hz": 1046.0,
+   "note_Hz": 1046.5,
+   "attack_ms_to_-3dB": 24.7
+  },
+  "96": {
+   "rms_dB": -16.9,
+   "peak": 0.3523,
+   "strongest_Hz": 2092.0,
+   "note_Hz": 2093.0,
+   "attack_ms_to_-3dB": 21.3
+  },
+  "108": {
+   "rms_dB": -15.5,
+   "peak": 0.3737,
+   "strongest_Hz": 4186.0,
+   "note_Hz": 4186.0,
+   "attack_ms_to_-3dB": 40.7
+  }
+ },
+ "stops and ranks": {
+  "FLUTE init ranks n36": {
+   "rms_dB": -15.6,
+   "peak": 0.3087,
+   "finite": true
+  },
+  "FLUTE init ranks n60": {
+   "rms_dB": -15.6,
+   "peak": 0.3214,
+   "finite": true
+  },
+  "FLUTE init ranks n84": {
+   "rms_dB": -15.6,
+   "peak": 0.3476,
+   "finite": true
+  },
+  "FLUTE all ranks 127 n36": {
+   "rms_dB": -13.6,
+   "peak": 0.5199,
+   "finite": true
+  },
+  "FLUTE all ranks 127 n60": {
+   "rms_dB": -13.5,
+   "peak": 0.5351,
+   "finite": true
+  },
+  "FLUTE all ranks 127 n84": {
+   "rms_dB": -13.6,
+   "peak": 0.5966,
+   "finite": true
+  },
+  "FLUTE all + CELESTE MIXT PERC KCLK EDGE 127 n36": {
+   "rms_dB": -10.2,
+   "peak": 0.9432,
+   "finite": true
+  },
+  "FLUTE all + CELESTE MIXT PERC KCLK EDGE 127 n60": {
+   "rms_dB": -10.6,
+   "peak": 0.9347,
+   "finite": true
+  },
+  "FLUTE all + CELESTE MIXT PERC KCLK EDGE 127 n84": {
+   "rms_dB": -10.6,
+   "peak": 0.9879,
+   "finite": true
+  },
+  "NACHTHN init ranks n36": {
+   "rms_dB": -15.2,
+   "peak": 0.3188,
+   "finite": true
+  },
+  "NACHTHN init ranks n60": {
+   "rms_dB": -15.2,
+   "peak": 0.3392,
+   "finite": true
+  },
+  "NACHTHN init ranks n84": {
+   "rms_dB": -15.7,
+   "peak": 0.3734,
+   "finite": true
+  },
+  "NACHTHN all ranks 127 n36": {
+   "rms_dB": -13.3,
+   "peak": 0.5239,
+   "finite": true
+  },
+  "NACHTHN all ranks 127 n60": {
+   "rms_dB": -13.2,
+   "peak": 0.5523,
+   "finite": true
+  },
+  "NACHTHN all ranks 127 n84": {
+   "rms_dB": -13.7,
+   "peak": 0.62,
+   "finite": true
+  },
+  "NACHTHN all + CELESTE MIXT PERC KCLK EDGE 127 n36": {
+   "rms_dB": -10.3,
+   "peak": 0.879,
+   "finite": true
+  },
+  "NACHTHN all + CELESTE MIXT PERC KCLK EDGE 127 n60": {
+   "rms_dB": -10.9,
+   "peak": 0.9453,
+   "finite": true
+  },
+  "NACHTHN all + CELESTE MIXT PERC KCLK EDGE 127 n84": {
+   "rms_dB": -10.7,
+   "peak": 0.9747,
+   "finite": true
+  },
+  "PRINCPL init ranks n36": {
+   "rms_dB": -16.1,
+   "peak": 0.4433,
+   "finite": true
+  },
+  "PRINCPL init ranks n60": {
+   "rms_dB": -15.9,
+   "peak": 0.4872,
+   "finite": true
+  },
+  "PRINCPL init ranks n84": {
+   "rms_dB": -17.3,
+   "peak": 0.388,
+   "finite": true
+  },
+  "PRINCPL all ranks 127 n36": {
+   "rms_dB": -14.0,
+   "peak": 0.587,
+   "finite": true
+  },
+  "PRINCPL all ranks 127 n60": {
+   "rms_dB": -13.8,
+   "peak": 0.5925,
+   "finite": true
+  },
+  "PRINCPL all ranks 127 n84": {
+   "rms_dB": -14.9,
+   "peak": 0.6976,
+   "finite": true
+  },
+  "PRINCPL all + CELESTE MIXT PERC KCLK EDGE 127 n36": {
+   "rms_dB": -12.1,
+   "peak": 0.8245,
+   "finite": true
+  },
+  "PRINCPL all + CELESTE MIXT PERC KCLK EDGE 127 n60": {
+   "rms_dB": -12.6,
+   "peak": 0.8582,
+   "finite": true
+  },
+  "PRINCPL all + CELESTE MIXT PERC KCLK EDGE 127 n84": {
+   "rms_dB": -12.2,
+   "peak": 0.9339,
+   "finite": true
+  },
+  "GAMBA init ranks n36": {
+   "rms_dB": -17.6,
+   "peak": 0.58,
+   "finite": true
+  },
+  "GAMBA init ranks n60": {
+   "rms_dB": -16.7,
+   "peak": 0.7327,
+   "finite": true
+  },
+  "GAMBA init ranks n84": {
+   "rms_dB": -18.6,
+   "peak": 0.3895,
+   "finite": true
+  },
+  "GAMBA all ranks 127 n36": {
+   "rms_dB": -15.7,
+   "peak": 0.6045,
+   "finite": true
+  },
+  "GAMBA all ranks 127 n60": {
+   "rms_dB": -15.2,
+   "peak": 0.6924,
+   "finite": true
+  },
+  "GAMBA all ranks 127 n84": {
+   "rms_dB": -16.1,
+   "peak": 0.7399,
+   "finite": true
+  },
+  "GAMBA all + CELESTE MIXT PERC KCLK EDGE 127 n36": {
+   "rms_dB": -14.3,
+   "peak": 0.7995,
+   "finite": true
+  },
+  "GAMBA all + CELESTE MIXT PERC KCLK EDGE 127 n60": {
+   "rms_dB": -13.5,
+   "peak": 0.9363,
+   "finite": true
+  },
+  "GAMBA all + CELESTE MIXT PERC KCLK EDGE 127 n84": {
+   "rms_dB": -11.9,
+   "peak": 1.1037,
+   "finite": true
+  },
+  "TRUMPET init ranks n36": {
+   "rms_dB": -17.9,
+   "peak": 0.5664,
+   "finite": true
+  },
+  "TRUMPET init ranks n60": {
+   "rms_dB": -17.0,
+   "peak": 0.717,
+   "finite": true
+  },
+  "TRUMPET init ranks n84": {
+   "rms_dB": -19.5,
+   "peak": 0.4105,
+   "finite": true
+  },
+  "TRUMPET all ranks 127 n36": {
+   "rms_dB": -15.9,
+   "peak": 0.7991,
+   "finite": true
+  },
+  "TRUMPET all ranks 127 n60": {
+   "rms_dB": -15.6,
+   "peak": 0.7645,
+   "finite": true
+  },
+  "TRUMPET all ranks 127 n84": {
+   "rms_dB": -16.5,
+   "peak": 0.7392,
+   "finite": true
+  },
+  "TRUMPET all + CELESTE MIXT PERC KCLK EDGE 127 n36": {
+   "rms_dB": -14.6,
+   "peak": 0.9464,
+   "finite": true
+  },
+  "TRUMPET all + CELESTE MIXT PERC KCLK EDGE 127 n60": {
+   "rms_dB": -13.7,
+   "peak": 0.9455,
+   "finite": true
+  },
+  "TRUMPET all + CELESTE MIXT PERC KCLK EDGE 127 n84": {
+   "rms_dB": -12.0,
+   "peak": 1.0907,
+   "finite": true
+  }
+ },
+ "each control 0 and 127": {
+  "STOP=0": {
+   "rms_dB": -15.5,
+   "peak": 0.3128,
+   "finite": true,
+   "on": 1
+  },
+  "STOP=127": {
+   "rms_dB": -17.4,
+   "peak": 0.5915,
+   "finite": true,
+   "on": 1
+  },
+  "R16=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "R16=127": {
+   "rms_dB": -14.2,
+   "peak": 0.3476,
+   "finite": true,
+   "on": 1
+  },
+  "R8=0": {
+   "rms_dB": -17.7,
+   "peak": 0.2379,
+   "finite": true,
+   "on": 1
+  },
+  "R8=127": {
+   "rms_dB": -14.6,
+   "peak": 0.3392,
+   "finite": true,
+   "on": 1
+  },
+  "R4=0": {
+   "rms_dB": -15.7,
+   "peak": 0.2665,
+   "finite": true,
+   "on": 1
+  },
+  "R4=127": {
+   "rms_dB": -14.0,
+   "peak": 0.3775,
+   "finite": true,
+   "on": 1
+  },
+  "R223=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "R223=127": {
+   "rms_dB": -14.5,
+   "peak": 0.4093,
+   "finite": true,
+   "on": 1
+  },
+  "R2=0": {
+   "rms_dB": -14.8,
+   "peak": 0.3301,
+   "finite": true,
+   "on": 1
+  },
+  "R2=127": {
+   "rms_dB": -14.1,
+   "peak": 0.3731,
+   "finite": true,
+   "on": 1
+  },
+  "R135=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "R135=127": {
+   "rms_dB": -14.7,
+   "peak": 0.3763,
+   "finite": true,
+   "on": 1
+  },
+  "R1=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "R1=127": {
+   "rms_dB": -14.6,
+   "peak": 0.3924,
+   "finite": true,
+   "on": 1
+  },
+  "CHIFF=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "CHIFF=127": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "SPEECH=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3225,
+   "finite": true,
+   "on": 1
+  },
+  "SPEECH=127": {
+   "rms_dB": -15.7,
+   "peak": 0.3415,
+   "finite": true,
+   "on": 1
+  },
+  "SPREAD=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3174,
+   "finite": true,
+   "on": 1
+  },
+  "SPREAD=127": {
+   "rms_dB": -15.1,
+   "peak": 0.3437,
+   "finite": true,
+   "on": 1
+  },
+  "AIR=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3261,
+   "finite": true,
+   "on": 1
+  },
+  "AIR=127": {
+   "rms_dB": -15.1,
+   "peak": 0.3282,
+   "finite": true,
+   "on": 1
+  },
+  "WIND=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3303,
+   "finite": true,
+   "on": 1
+  },
+  "WIND=127": {
+   "rms_dB": -15.3,
+   "peak": 0.3163,
+   "finite": true,
+   "on": 1
+  },
+  "TREM=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "TREM=127": {
+   "rms_dB": -14.8,
+   "peak": 0.3959,
+   "finite": true,
+   "on": 1
+  },
+  "TRATE=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "TRATE=127": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "CELESTE=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "CELESTE=127": {
+   "rms_dB": -17.4,
+   "peak": 0.3391,
+   "finite": true,
+   "on": 1
+  },
+  "PERC=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "PERC=127": {
+   "rms_dB": -14.6,
+   "peak": 0.503,
+   "finite": true,
+   "on": 1
+  },
+  "PDEC=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "PDEC=127": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "MTUN=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "MTUN=127": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "KCLK=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "KCLK=127": {
+   "rms_dB": -15.1,
+   "peak": 0.3416,
+   "finite": true,
+   "on": 1
+  },
+  "MCHR=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "MCHR=127": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "MIXT=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "MIXT=127": {
+   "rms_dB": -11.7,
+   "peak": 0.6217,
+   "finite": true,
+   "on": 1
+  },
+  "ROTR=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "ROTR=127": {
+   "rms_dB": -17.4,
+   "peak": 0.2789,
+   "finite": true,
+   "on": 1
+  },
+  "RSPD=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "RSPD=127": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "BRTH=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "BRTH=127": {
+   "rms_dB": -18.2,
+   "peak": 0.6199,
+   "finite": true,
+   "on": 1
+  },
+  "TURB=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "TURB=127": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "BREK=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "BREK=127": {
+   "rms_dB": -15.7,
+   "peak": 0.3224,
+   "finite": true,
+   "on": 1
+  },
+  "BDEP=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "BDEP=127": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "PRES=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "PRES=127": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "BLOM=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "BLOM=127": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "EDGE=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "EDGE=127": {
+   "rms_dB": -14.8,
+   "peak": 0.4105,
+   "finite": true,
+   "on": 1
+  },
+  "PVEL=0": {
+   "rms_dB": -15.1,
+   "peak": 0.3264,
+   "finite": true,
+   "on": 1
+  },
+  "PVEL=127": {
+   "rms_dB": -15.1,
+   "peak": 0.3267,
+   "finite": true,
+   "on": 1
+  }
+ },
+ "no end": {
+  "on after 20 s": 1,
+  "rms 19-20 s": -16.2
+ },
+ "retrigger": {
+  "n36 SPEECH 0": {
+   "steady rms": -15.4,
+   "the 10 ms after the fade, rms": -32.1,
+   "largest sample step, steady": 0.01251,
+   "at the retrigger": 0.00628,
+   "ratio": 0.5
+  },
+  "n36 SPEECH 50": {
+   "steady rms": -15.4,
+   "the 10 ms after the fade, rms": -40.1,
+   "largest sample step, steady": 0.01247,
+   "at the retrigger": 0.00603,
+   "ratio": 0.48
+  },
+  "n36 SPEECH 127": {
+   "steady rms": -15.5,
+   "the 10 ms after the fade, rms": -53.7,
+   "largest sample step, steady": 0.01311,
+   "at the retrigger": 0.00395,
+   "ratio": 0.3
+  },
+  "n48 SPEECH 0": {
+   "steady rms": -15.2,
+   "the 10 ms after the fade, rms": -25.3,
+   "largest sample step, steady": 0.02342,
+   "at the retrigger": 0.00621,
+   "ratio": 0.27
+  },
+  "n48 SPEECH 50": {
+   "steady rms": -15.2,
+   "the 10 ms after the fade, rms": -32.8,
+   "largest sample step, steady": 0.02458,
+   "at the retrigger": 0.00658,
+   "ratio": 0.27
+  },
+  "n48 SPEECH 127": {
+   "steady rms": -15.4,
+   "the 10 ms after the fade, rms": -46.2,
+   "largest sample step, steady": 0.02624,
+   "at the retrigger": 0.00788,
+   "ratio": 0.3
+  },
+  "n60 SPEECH 0": {
+   "steady rms": -15.2,
+   "the 10 ms after the fade, rms": -27.0,
+   "largest sample step, steady": 0.04271,
+   "at the retrigger": 0.01062,
+   "ratio": 0.25
+  },
+  "n60 SPEECH 50": {
+   "steady rms": -15.2,
+   "the 10 ms after the fade, rms": -34.6,
+   "largest sample step, steady": 0.04728,
+   "at the retrigger": 0.01676,
+   "ratio": 0.35
+  },
+  "n60 SPEECH 127": {
+   "steady rms": -15.5,
+   "the 10 ms after the fade, rms": -48.1,
+   "largest sample step, steady": 0.04755,
+   "at the retrigger": 0.031,
+   "ratio": 0.65
+  },
+  "n72 SPEECH 0": {
+   "steady rms": -15.4,
+   "the 10 ms after the fade, rms": -25.9,
+   "largest sample step, steady": 0.0686,
+   "at the retrigger": 0.01986,
+   "ratio": 0.29
+  },
+  "n72 SPEECH 50": {
+   "steady rms": -15.3,
+   "the 10 ms after the fade, rms": -33.4,
+   "largest sample step, steady": 0.07862,
+   "at the retrigger": 0.02806,
+   "ratio": 0.36
+  },
+  "n72 SPEECH 127": {
+   "steady rms": -15.9,
+   "the 10 ms after the fade, rms": -46.9,
+   "largest sample step, steady": 0.05657,
+   "at the retrigger": 0.06279,
+   "ratio": 1.11
+  }
+ },
+ "a rank at the edge": {
+  "R8 + R1, TREM 127 TRATE 127 n99": {
+   "rms_dB": -14.2,
+   "block rms min/max dB": [
+    -16.9,
+    -12.3
+   ],
+   "largest block-to-block step dB": 0.93,
+   "blocks stepping > 1 dB of 1500": 0
+  },
+  "R8 + R1, TREM 127 TRATE 127 n100": {
+   "rms_dB": -14.2,
+   "block rms min/max dB": [
+    -16.8,
+    -12.3
+   ],
+   "largest block-to-block step dB": 0.68,
+   "blocks stepping > 1 dB of 1500": 0
+  },
+  "R8 + R1, TREM 127 TRATE 127 n100.3": {
+   "rms_dB": -14.2,
+   "block rms min/max dB": [
+    -16.9,
+    -12.3
+   ],
+   "largest block-to-block step dB": 0.95,
+   "blocks stepping > 1 dB of 1500": 0
+  },
+  "R8 + R1, TREM 127 TRATE 127 n100.4": {
+   "rms_dB": -14.2,
+   "block rms min/max dB": [
+    -17.0,
+    -12.2
+   ],
+   "largest block-to-block step dB": 0.87,
+   "blocks stepping > 1 dB of 1500": 0
+  },
+  "R8 + R1, TREM 127 TRATE 127 n100.5": {
+   "rms_dB": -14.2,
+   "block rms min/max dB": [
+    -17.0,
+    -12.3
+   ],
+   "largest block-to-block step dB": 0.79,
+   "blocks stepping > 1 dB of 1500": 0
+  },
+  "R8 + R1, TREM 127 TRATE 127 n101": {
+   "rms_dB": -14.2,
+   "block rms min/max dB": [
+    -16.9,
+    -12.3
+   ],
+   "largest block-to-block step dB": 0.67,
+   "blocks stepping > 1 dB of 1500": 0
+  },
+  "R8 + R1, BRTH 127 n99": {
+   "rms_dB": -16.3,
+   "block rms min/max dB": [
+    -240.0,
+    -8.5
+   ],
+   "largest block-to-block step dB": 188.48,
+   "blocks stepping > 1 dB of 1500": 86
+  },
+  "R8 + R1, BRTH 127 n100": {
+   "rms_dB": -16.3,
+   "block rms min/max dB": [
+    -240.0,
+    -8.5
+   ],
+   "largest block-to-block step dB": 188.47,
+   "blocks stepping > 1 dB of 1500": 104
+  },
+  "R8 + R1, BRTH 127 n100.3": {
+   "rms_dB": -16.3,
+   "block rms min/max dB": [
+    -240.0,
+    -8.5
+   ],
+   "largest block-to-block step dB": 188.35,
+   "blocks stepping > 1 dB of 1500": 115
+  },
+  "R8 + R1, BRTH 127 n100.4": {
+   "rms_dB": -16.2,
+   "block rms min/max dB": [
+    -240.0,
+    -8.5
+   ],
+   "largest block-to-block step dB": 188.22,
+   "blocks stepping > 1 dB of 1500": 97
+  },
+  "R8 + R1, BRTH 127 n100.5": {
+   "rms_dB": -16.2,
+   "block rms min/max dB": [
+    -240.0,
+    -8.5
+   ],
+   "largest block-to-block step dB": 188.26,
+   "blocks stepping > 1 dB of 1500": 104
+  },
+  "R8 + R1, BRTH 127 n101": {
+   "rms_dB": -16.2,
+   "block rms min/max dB": [
+    -240.0,
+    -8.7
+   ],
+   "largest block-to-block step dB": 188.1,
+   "blocks stepping > 1 dB of 1500": 96
+  },
+  "R8 + R1, ROTR 127 RSPD 127 n99": {
+   "rms_dB": -18.1,
+   "block rms min/max dB": [
+    -19.3,
+    -17.0
+   ],
+   "largest block-to-block step dB": 0.91,
+   "blocks stepping > 1 dB of 1500": 0
+  },
+  "R8 + R1, ROTR 127 RSPD 127 n100": {
+   "rms_dB": -18.2,
+   "block rms min/max dB": [
+    -19.3,
+    -17.1
+   ],
+   "largest block-to-block step dB": 0.78,
+   "blocks stepping > 1 dB of 1500": 0
+  },
+  "R8 + R1, ROTR 127 RSPD 127 n100.3": {
+   "rms_dB": -18.2,
+   "block rms min/max dB": [
+    -19.4,
+    -17.1
+   ],
+   "largest block-to-block step dB": 0.9,
+   "blocks stepping > 1 dB of 1500": 0
+  },
+  "R8 + R1, ROTR 127 RSPD 127 n100.4": {
+   "rms_dB": -18.0,
+   "block rms min/max dB": [
+    -19.4,
+    -17.1
+   ],
+   "largest block-to-block step dB": 1.23,
+   "blocks stepping > 1 dB of 1500": 2
+  },
+  "R8 + R1, ROTR 127 RSPD 127 n100.5": {
+   "rms_dB": -17.9,
+   "block rms min/max dB": [
+    -18.9,
+    -17.1
+   ],
+   "largest block-to-block step dB": 0.9,
+   "blocks stepping > 1 dB of 1500": 0
+  },
+  "R8 + R1, ROTR 127 RSPD 127 n101": {
+   "rms_dB": -17.9,
+   "block rms min/max dB": [
+    -18.8,
+    -17.2
+   ],
+   "largest block-to-block step dB": 0.74,
+   "blocks stepping > 1 dB of 1500": 0
+  },
+  "R8 + R1 plain n99": {
+   "rms_dB": -14.4,
+   "block rms min/max dB": [
+    -14.8,
+    -13.9
+   ],
+   "largest block-to-block step dB": 0.83,
+   "blocks stepping > 1 dB of 1500": 0
+  },
+  "R8 + R1 plain n100": {
+   "rms_dB": -14.4,
+   "block rms min/max dB": [
+    -14.7,
+    -14.0
+   ],
+   "largest block-to-block step dB": 0.62,
+   "blocks stepping > 1 dB of 1500": 0
+  },
+  "R8 + R1 plain n100.3": {
+   "rms_dB": -14.4,
+   "block rms min/max dB": [
+    -14.8,
+    -13.9
+   ],
+   "largest block-to-block step dB": 0.87,
+   "blocks stepping > 1 dB of 1500": 0
+  },
+  "R8 + R1 plain n100.4": {
+   "rms_dB": -14.4,
+   "block rms min/max dB": [
+    -14.8,
+    -14.0
+   ],
+   "largest block-to-block step dB": 0.75,
+   "blocks stepping > 1 dB of 1500": 0
+  },
+  "R8 + R1 plain n100.5": {
+   "rms_dB": -14.4,
+   "block rms min/max dB": [
+    -14.8,
+    -14.0
+   ],
+   "largest block-to-block step dB": 0.7,
+   "blocks stepping > 1 dB of 1500": 0
+  },
+  "R8 + R1 plain n101": {
+   "rms_dB": -14.4,
+   "block rms min/max dB": [
+    -14.8,
+    -14.1
+   ],
+   "largest block-to-block step dB": 0.6,
+   "blocks stepping > 1 dB of 1500": 0
+  }
+ }
+}

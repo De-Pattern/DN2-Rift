@@ -1,0 +1,287 @@
+{
+ "BRTH 16 TURB 0": {
+  "rms_dB": -15.9,
+  "peak": 0.3344,
+  "silent blocks of 4500": 0,
+  "blocks 20 dB under the mean": 20,
+  "sample step at the block edge: median, 99th, max": [
+   0.00392,
+   0.01436,
+   0.01805
+  ],
+  "inside a block: median, 99th, max": [
+   0.00401,
+   0.01419,
+   0.02001
+  ]
+ },
+ "BRTH 16 TURB 70": {
+  "rms_dB": -15.7,
+  "peak": 0.359,
+  "silent blocks of 4500": 0,
+  "blocks 20 dB under the mean": 26,
+  "sample step at the block edge: median, 99th, max": [
+   0.00408,
+   0.01484,
+   0.0185
+  ],
+  "inside a block: median, 99th, max": [
+   0.00409,
+   0.01458,
+   0.02007
+  ]
+ },
+ "BRTH 16 TURB 127": {
+  "rms_dB": -15.6,
+  "peak": 0.3798,
+  "silent blocks of 4500": 0,
+  "blocks 20 dB under the mean": 29,
+  "sample step at the block edge: median, 99th, max": [
+   0.00449,
+   0.01585,
+   0.02228
+  ],
+  "inside a block: median, 99th, max": [
+   0.00413,
+   0.0148,
+   0.0215
+  ]
+ },
+ "BRTH 32 TURB 0": {
+  "rms_dB": -16.2,
+  "peak": 0.3418,
+  "silent blocks of 4500": 0,
+  "blocks 20 dB under the mean": 37,
+  "sample step at the block edge: median, 99th, max": [
+   0.00383,
+   0.014,
+   0.01749
+  ],
+  "inside a block: median, 99th, max": [
+   0.0038,
+   0.01386,
+   0.01935
+  ]
+ },
+ "BRTH 32 TURB 70": {
+  "rms_dB": -15.7,
+  "peak": 0.3925,
+  "silent blocks of 4500": 0,
+  "blocks 20 dB under the mean": 42,
+  "sample step at the block edge: median, 99th, max": [
+   0.00401,
+   0.01495,
+   0.02002
+  ],
+  "inside a block: median, 99th, max": [
+   0.00398,
+   0.01474,
+   0.02093
+  ]
+ },
+ "BRTH 32 TURB 127": {
+  "rms_dB": -15.6,
+  "peak": 0.4377,
+  "silent blocks of 4500": 0,
+  "blocks 20 dB under the mean": 34,
+  "sample step at the block edge: median, 99th, max": [
+   0.00502,
+   0.02138,
+   0.03094
+  ],
+  "inside a block: median, 99th, max": [
+   0.00403,
+   0.01521,
+   0.02308
+  ]
+ },
+ "BRTH 64 TURB 0": {
+  "rms_dB": -16.7,
+  "peak": 0.3906,
+  "silent blocks of 4500": 0,
+  "blocks 20 dB under the mean": 65,
+  "sample step at the block edge: median, 99th, max": [
+   0.0033,
+   0.0142,
+   0.0201
+  ],
+  "inside a block: median, 99th, max": [
+   0.00334,
+   0.01366,
+   0.02021
+  ]
+ },
+ "BRTH 64 TURB 70": {
+  "rms_dB": -15.8,
+  "peak": 0.4662,
+  "silent blocks of 4500": 0,
+  "blocks 20 dB under the mean": 58,
+  "sample step at the block edge: median, 99th, max": [
+   0.00384,
+   0.01561,
+   0.02328
+  ],
+  "inside a block: median, 99th, max": [
+   0.00369,
+   0.01529,
+   0.02444
+  ]
+ },
+ "BRTH 64 TURB 127": {
+  "rms_dB": -15.5,
+  "peak": 0.5234,
+  "silent blocks of 4500": 0,
+  "blocks 20 dB under the mean": 60,
+  "sample step at the block edge: median, 99th, max": [
+   0.00622,
+   0.03588,
+   0.05274
+  ],
+  "inside a block: median, 99th, max": [
+   0.00376,
+   0.01638,
+   0.02749
+  ]
+ },
+ "BRTH 96 TURB 0": {
+  "rms_dB": -17.2,
+  "peak": 0.4404,
+  "silent blocks of 4500": 0,
+  "blocks 20 dB under the mean": 103,
+  "sample step at the block edge: median, 99th, max": [
+   0.00287,
+   0.01374,
+   0.02212
+  ],
+  "inside a block: median, 99th, max": [
+   0.00285,
+   0.01333,
+   0.0226
+  ]
+ },
+ "BRTH 96 TURB 70": {
+  "rms_dB": -15.8,
+  "peak": 0.5521,
+  "silent blocks of 4500": 0,
+  "blocks 20 dB under the mean": 120,
+  "sample step at the block edge: median, 99th, max": [
+   0.00376,
+   0.01712,
+   0.02797
+  ],
+  "inside a block: median, 99th, max": [
+   0.00337,
+   0.01626,
+   0.02843
+  ]
+ },
+ "BRTH 96 TURB 127": {
+  "rms_dB": -15.3,
+  "peak": 0.6407,
+  "silent blocks of 4500": 3,
+  "blocks 20 dB under the mean": 146,
+  "sample step at the block edge: median, 99th, max": [
+   0.00756,
+   0.05028,
+   0.0821
+  ],
+  "inside a block: median, 99th, max": [
+   0.00348,
+   0.01796,
+   0.0333
+  ]
+ },
+ "BRTH 127 TURB 0": {
+  "rms_dB": -17.5,
+  "peak": 0.4881,
+  "silent blocks of 4500": 0,
+  "blocks 20 dB under the mean": 273,
+  "sample step at the block edge: median, 99th, max": [
+   0.0024,
+   0.01325,
+   0.02111
+  ],
+  "inside a block: median, 99th, max": [
+   0.00241,
+   0.0134,
+   0.02573
+  ]
+ },
+ "BRTH 127 TURB 70": {
+  "rms_dB": -15.7,
+  "peak": 0.6312,
+  "silent blocks of 4500": 61,
+  "blocks 20 dB under the mean": 269,
+  "sample step at the block edge: median, 99th, max": [
+   0.00364,
+   0.01822,
+   0.03191
+  ],
+  "inside a block: median, 99th, max": [
+   0.0031,
+   0.01732,
+   0.03358
+  ]
+ },
+ "BRTH 127 TURB 127": {
+  "rms_dB": -15.0,
+  "peak": 0.7432,
+  "silent blocks of 4500": 23,
+  "blocks 20 dB under the mean": 339,
+  "sample step at the block edge: median, 99th, max": [
+   0.00856,
+   0.06624,
+   0.09876
+  ],
+  "inside a block: median, 99th, max": [
+   0.00324,
+   0.02002,
+   0.041
+  ]
+ },
+ "GAMBA all + extras + BRTH 127 n36": {
+  "rms_dB": -13.6,
+  "peak": 1.2765,
+  "samples past 1.0": 44
+ },
+ "GAMBA all + extras + BRTH 127 n60": {
+  "rms_dB": -12.4,
+  "peak": 1.6919,
+  "samples past 1.0": 213
+ },
+ "GAMBA all + extras + BRTH 127 n84": {
+  "rms_dB": -10.9,
+  "peak": 2.0274,
+  "samples past 1.0": 415
+ },
+ "init + BRTH 127 + MIXT 127 n36": {
+  "rms_dB": -12.5,
+  "peak": 1.2184,
+  "samples past 1.0": 89
+ },
+ "init + BRTH 127 + MIXT 127 n60": {
+  "rms_dB": -13.2,
+  "peak": 1.2661,
+  "samples past 1.0": 60
+ },
+ "init + BRTH 127 + MIXT 127 n84": {
+  "rms_dB": -14.1,
+  "peak": 1.3239,
+  "samples past 1.0": 53
+ },
+ "init + MIXT 127 n36": {
+  "rms_dB": -11.6,
+  "peak": 0.572,
+  "samples past 1.0": 0
+ },
+ "init + MIXT 127 n60": {
+  "rms_dB": -12.0,
+  "peak": 0.6667,
+  "samples past 1.0": 0
+ },
+ "init + MIXT 127 n84": {
+  "rms_dB": -12.3,
+  "peak": 0.6636,
+  "samples past 1.0": 0
+ }
+}
