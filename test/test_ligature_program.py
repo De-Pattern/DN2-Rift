@@ -151,6 +151,55 @@ def test_v040_the_kept_wiring_follows_one_word_and_a_slot_change():
     assert first is None, first
 
 
+@pytest.mark.parametrize("at", (10, 25, 30, 50))
+def test_v040_an_edit_inside_a_block_heals_at_the_next(at):
+    """v0.40 (the review's V-C1): the slot's words change while a block is reading them (after the DSP's
+    AT-th read of them in block 12: inside the compare, or the copy, or after both). Whatever block 12
+    played (any words decode to a safe wiring), every block from 13 on is bit-exact to live.py: the kept
+    words and the rows decoded from them never stay apart. Control: no edit, every block exact."""
+    from dnfw.fascia import bench as FB
+    r = random.Random(11)
+    tb0 = list(SEED)
+    tb0[L.WHDR: L.WHDR + L.WWORDS] = _random_wiring(r)
+    tbA = list(tb0)
+    tbA[L.WHDR + L.WWORDS - 1] ^= 0x305
+    tbB = list(tb0)
+    tbB[L.WHDR: L.WHDR + L.WWORDS] = _random_wiring(r)
+
+    class Torn(B.Dsp):
+        blk, n, late = 0, 0, None
+
+        def _read(self, a):
+            lo = self.L.wire + 4 * L.WHDR
+            if self.late is not None and self.blk == 12 and lo <= a < lo + 4 * L.WWORDS:
+                self.n += 1
+                if self.n > at:
+                    return int(self.late[(a - self.L.wire) // 4]) & 0xFFFFFFFF
+            return super()._read(a)
+
+    for torn in (True, False):
+        d = Torn()
+        d.late = tbB if torn else None
+        v = L.SlotVoice(0)
+        words = B.knobs_words([0] + B.panel_knobs()[1:])
+        bad = []
+        for k in range(30):
+            tb = tb0 if k < 12 else (tbA if k == 12 else tbB) if torn else tb0
+            d.blk = k
+            d.set_table(tb)
+            v.table = list(tb)
+            f = B.Frame()
+            f.lig(0, words, 48.0, k == 1, 127, False)
+            f.half(P.TEMPO_OFF, 14400)
+            got = d.block(f, [0])[0]
+            want = v.dsp_block(B.knobs_seen(words), k == 1, FB.note_seen(48.0), 127, False, 14400)
+            if not np.array_equal(got.view(np.uint32), want.view(np.uint32)):
+                bad.append(k)
+        assert all(k == 12 for k in bad), (torn, at, bad)
+        if not torn:
+            assert bad == []
+
+
 def test_the_comparison_sees_a_wrong_table():
     """negative control: live reading another wiring than the DSP's is caught"""
     r = random.Random(3)
