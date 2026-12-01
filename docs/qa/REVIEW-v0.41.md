@@ -16,6 +16,16 @@ to the bench repository** (a scheduled run cannot add one: the thirteenth review
 report was read, no gate step was run, nothing was built, and no cycle figure here is this pass's own. Every
 finding says *read* or *measured (model)*.
 
+## 0. Fired a second time: the same commit, with the build session's line
+
+The task fired again at 15:31 UTC with the line: v0.41, `rc/v0.41`, `102a8fc`, the last released tag `v0.39`
+(v0.40 in its gate), and the release's list of changes. `rc/v0.41` has not moved (`git ls-remote`), so nothing
+was reviewed again: every change the line names is this report's subject already. One of them had only been
+read in passing, so it was checked now. **PERC's tan table not shipped** (`dsp.py:452-459`, *run*):
+`perc.machines.tables_bytes()` is 4,108 bytes, `exp2` at 0 and `tan` at 2,052; RIFT ships the first 2,052.
+No file outside PERC's own voice reads `["tan"]` (`grep` over `src/dnfw`), `perc.program.RIFT` is true, and
+`test_waverider_dsp.py:487` holds the shipped bytes to the same cut. Found right. Nothing else is added.
+
 ## 1. Headline
 
 **Nothing in v0.41 could harm a unit or lose data** (what was examined for it: section 2, Grade A).
