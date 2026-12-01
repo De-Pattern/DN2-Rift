@@ -205,6 +205,32 @@ def mode(p) -> None:
     p.iop(9, 9, "AND", 10)
 
 
+def _floor_after_mode(p) -> None:
+    """RIFT v0.41 (the owner, 2026-12-01: FASCIA crushed at three voices on LOOSE): R9 (the last cost, grown)
+    eased by the GUARD setting, then raised to R11 (this block's floor: IDLE_FLOOR, or the machine's floor on a
+    trigger block) masked by GMASK. Before, mode() came after the floor and LOOSE took a quarter off it too, so a
+    struck FASCIA note on a resting slot was expected at 45,000 cycles and cost 95,000 to 113,000: a third note
+    fitted on paper and ran the frame late (the crushed sound). A floor is a measured strike, so only OFF
+    (GMASK 0) removes it. Keeps R8 and R10 (expect's trigger test); clobbers R11, R12, R13."""
+    p.ld(12, GSHIFT)
+    p.e("R13 = LSHIFT R9 BY R12;")
+    if p.run:
+        n = -((p.r[12] ^ 0x80000000) - 0x80000000)
+        p.setR(13, p.r[9] >> n if n < 32 else 0)
+    p.iop(9, 9, "-", 13)
+    p.ld(12, GMASK)
+    p.iop(9, 9, "AND", 12)
+    p.iop(11, 11, "AND", 12)
+    p.iop(9, 9, "MAX", 11)
+
+
+def _mask_only(p) -> None:
+    """RIFT v0.41: after expect(): the GUARD's OFF still expects nothing (GMASK 0); LOOSE's easing was taken
+    before the floor (_floor_after_mode). Keeps R8, R10; clobbers R11."""
+    p.ld(11, GMASK)
+    p.iop(9, 9, "AND", 11)
+
+
 def tail_limit(p) -> None:
     """v0.32: LIMIT = min(0.6 P, max(P - TAIL - P/8, P/4)), P the frame's length (R9 on entry).
     TAIL: the last frame's busy stretch after our entry (idle_load's AFTER moved on: the idle
@@ -472,10 +498,13 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
         p.iop(10, 10, "AND", 12)               # this slot's note, this block
         p.iconst(11, IDLE_FLOOR)
         p.ifz(10, "NE", lambda: p.iconst(11, floor))
-        p.iop(9, 9, "MAX", 11)
+        _floor_after_mode(p)                   # RIFT v0.41: LOOSE eases the last cost, never the floor
     if expect is not None:
         expect(p)                              # RIFT v0.20: may raise R9 (keeps R8)
-    mode(p)                                    # RIFT v0.31: the GUARD setting
+    if trig is None:
+        mode(p)                                # RIFT v0.31: the GUARD setting
+    else:
+        _mask_only(p)                          # RIFT v0.41: OFF still expects nothing
     p.iop(8, 8, "+", 9)
     p.ld(10, limit)
     p.e("COMP(R8, R10);")
@@ -559,14 +588,14 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
         p.iop(10, 10, "AND", 12)               # this slot's note, this block
         p.iconst(11, IDLE_FLOOR)
         p.ifz(10, "NE", lambda: p.e("R11 = PASS R13;"))
-        p.iop(9, 9, "MAX", 11)
+        _floor_after_mode(p)                   # RIFT v0.41: LOOSE eases the last cost, never the floor
     p.iconst(13, stamp)
     p.st(GSTAMP, 13)                           # RIFT v0.31: this slot's machine
     p.iconst(13, floor)                        # R13: the least on a trigger block
     p.call(f"gbefore{grow}", absolute(before))
     if expect is not None:
         expect(p)                              # may raise R9 (keeps R8); R10 is not 0 on a trigger block
-    mode(p)                                    # RIFT v0.31: the GUARD setting
+    _mask_only(p)                              # RIFT v0.41: the GUARD's OFF (LOOSE's easing is in gbefore)
     p.iop(8, 8, "+", 9)
     p.ld(10, limit)
     p.e("COMP(R8, R10);")

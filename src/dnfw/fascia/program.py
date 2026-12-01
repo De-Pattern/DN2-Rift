@@ -142,6 +142,10 @@ VOICE_WORDS = VOICE.n
 LIGHT_FLOOR = 30_000
 STRATA_FLOOR = 108_000
 LIG_FLOOR = 44_000
+# RIFT v0.41 (the owner, 2026-12-01: FASCIA crushed at three voices): FASCIA's own floor, from its measured
+# strike (rprof NOHOOK, 94,510) with STRATA's margin. It was the default FLOOR (60,000): a note struck on a resting
+# slot was expected at 60,000 (45,000 on LOOSE) and cost 94,510, so a third voice fitted on paper and ran late.
+FASCIA_FLOOR = 108_000
 STRIDE = 0xF80                                   # 3,968 bytes a slot: 4096 - 128 (shifts, no multiply)
 assert 4 * VOICE_WORDS <= STRIDE, VOICE_WORDS
 
@@ -4087,7 +4091,8 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.jump("NE", other)
     gskip = p.label("gskipped")
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: _voice(g, None),
-             rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=1)
+             rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=1,
+             floor=FASCIA_FLOOR)
     p.jump("", nxt)
     p.place(organ)
     tables_in(p, notready)                     # RIFT v0.16: ORGAN's tables come over the link
