@@ -4022,6 +4022,44 @@ def og_live(panel_of, notes: dict, blocks: int, slot: int, vel: int = 127):
     return out
 
 
+def quiet_rest_case(init, frame_of, label: str) -> tuple[bool, dict]:
+    """RIFT v0.41 (the owner: "cut the note off after it's silent"): a voice of ORGAN, CONTOUR or SPALL
+    on track 0, struck on block 1, rests once its track's buffer has stayed silent after the AMP for
+    perc.program.MNM_QUIET_BLOCKS blocks, and its next note (block REST_AT) wakes it. The silence is
+    made right after track 0's amp (as step_perc's rest run); the control is the same run without
+    it. FRAME_OF(b, trig) -> the frame. Both runs: the DSP equal to the model."""
+    import numpy as np                           # noqa: PLC0415
+    rest_at = PP.MNM_QUIET_BLOCKS + 4
+    cur = {"b": 0, "hush": True}
+
+    def frames(b):
+        cur["b"] = b
+        return frame_of(b, (0,) if b in (1, rest_at) else ())
+
+    def hush(r):
+        if cur["hush"] and cur["b"] < rest_at - 1:
+            buf = m2.word(r.state, PP.BUFFERS) or 0
+            for k in range(BLOCK):
+                m2.poke(r.state, buf + 4 * k, 0)
+    rr = _slim(run_blocks(init, frames, rest_at + 3, extra_hooks={AMP_RETURN: hush}))
+    cur["hush"] = False
+    rc = _slim(run_blocks(init, lambda b: frame_of(b, (0,) if b == 1 else ()), rest_at + 3))
+
+    def pk(run, b):
+        got = fsc_bits(run, 0)
+        if b >= len(got) or got[b] is None:
+            return None
+        return float(np.max(np.abs(np.array(got[b], np.uint32).view(np.float32))))
+    quiet, ctl = pk(rr, rest_at - 2), pk(rc, rest_at - 2)
+    wake = max((pk(rr, b) or 0.0) for b in (rest_at, rest_at + 1))
+    ex, exc = fsc_exact(rr), fsc_exact(rc)
+    ok = bool(rr["ok"] and rc["ok"] and ex[1:] == (0, 0) and exc[1:] == (0, 0)
+              and quiet == 0.0 and ctl is not None and ctl > 1e-5 and wake > 1e-5)
+    print(f"    {label} quiet rest: {'ok' if ok else 'FAIL'} (rested {quiet}, control {ctl}, woken {wake})", flush=True)
+    return ok, {"rested_peak": quiet, "control_peak": ctl, "woken_peak": wake,
+                "model_mismatch": (ex[1:], exc[1:])}
+
+
 def step_organ(init, sound, machines, blocks=8) -> dict:
     """RIFT: ORGAN's assembled code against live.Voice, bit for bit, in FASCIA's walk. Two of Ravel's
     presets struck on block 1 (their pipes speaking over the blocks after); a steal (a second note:
@@ -4102,6 +4140,8 @@ def step_organ(init, sound, machines, blocks=8) -> dict:
     if not ok_sw:
         bad.append("switch")
     print(f"    organ FASCIA -> ORGAN: {'ok' if ok_sw else 'FAIL'}", flush=True)
+    ok_q, res["v0.41 quiet rest"] = quiet_rest_case(
+        init, lambda b, trig: og_frame(sound, machines, {0: ({}, 60.0)}, trig=trig), "organ")
     checks = {
         "two of Ravel's presets: the strike and the pipes speaking, bit-exact to the model and live.Voice":
             all(res[k]["ok"] for k in ("INFINITE", "TROMPETTE")),
@@ -4109,6 +4149,7 @@ def step_organ(init, sound, machines, blocks=8) -> dict:
         "ORGAN beside FASCIA: both bit-exact": res["ORGAN beside FASCIA (ORGAN)"]["ok"] and res["ORGAN beside FASCIA (FASCIA)"]["ok"],
         "a track switched from FASCIA to ORGAN: quiet until its trig, then bit-exact": ok_sw,
         "v0.5: pages 3 and 4 with a velocity: bit-exact": res["pages 3 and 4"]["ok"],
+        "v0.41: silent after the AMP for MNM_QUIET_BLOCKS blocks, the voice rests; its next note wakes it": ok_q,
     }
     return {"ok": all(checks.values()), "checks": checks, "numbers": {"cases": res, "failing": bad}}
 
@@ -4614,7 +4655,10 @@ def step_spall(init, sound, machines) -> dict:
     if not ok_sw:
         bad.append("switch")
     print(f"    spall FASCIA -> SPALL: {'ok' if ok_sw else 'FAIL'}", flush=True)
+    ok_q, res["v0.41 quiet rest"] = quiet_rest_case(
+        init, lambda b, trig: sp_frame(sound, machines, {0: ({}, 55.0)}, trig=trig), "spall")
     checks = {
+        "v0.41: silent after the AMP for MNM_QUIET_BLOCKS blocks, the voice rests; its next note wakes it": ok_q,
         "every case bit-exact to the model and live": not [b_ for b_ in bad if b_ != "switch"],
         "the comparison tells live with TUNE one step off apart (negative control)":
             res["negative control: TUNE + 1 in live only"]["ok"],
@@ -5107,6 +5151,8 @@ def step_contour(init, sound, machines) -> dict:
     rr = run_blocks(init, lambda b: ct_frame(sound, machines, {0: (kh, note_at(b))}, trig=(0,) if b in nm else ()), 16)
     judge("feedback, notes 48 -> 76 -> 64 (1, 4, 2 steps)", rr, ct_live(lambda b: kh, nm, 16))
     ok_h = ok_h and res["feedback, notes 48 -> 76 -> 64 (1, 4, 2 steps)"]["ok"]
+    ok_q, res["v0.41 quiet rest"] = quiet_rest_case(
+        init, lambda b, trig: ct_frame(sound, machines, {0: ({}, 48.0)}, trig=trig), "contour")
     checks = {
         "the defaults (a note, a retrigger): bit-exact to the model and live": res["defaults: a note, a retrigger"]["ok"],
         "the comparison tells live with SIZX one step off apart (negative control)":
@@ -5117,6 +5163,7 @@ def step_contour(init, sound, machines) -> dict:
         "two at once: both bit-exact": res["two at once (track 1)"]["ok"] and res["two at once (track 2)"]["ok"],
         "a track switched from FASCIA to CONTOUR: a fresh voice, then bit-exact": ok_sw,
         "v0.20: feedback on high notes (2 and 4 steps a sample, notes moving): bit-exact": ok_h,
+        "v0.41: silent after the AMP for MNM_QUIET_BLOCKS blocks, the voice rests; its next note wakes it": ok_q,
     }
     return {"ok": all(checks.values()), "checks": checks, "numbers": {"cases": res, "failing": bad}}
 

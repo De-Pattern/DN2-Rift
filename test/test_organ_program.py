@@ -87,7 +87,12 @@ def test_garbage_state_starts_clean():
     rng = random.Random(5)
     trash = {}
 
+    quiet = P.layout().quiet                  # v0.41: the slots' quiet counters, which perc.program.mnm_ages
+                                              # writes every block before the walk (zeros at load)
+
     def fill(a):
+        if quiet <= a < quiet + 64:
+            return 0
         return trash.setdefault(a, rng.getrandbits(32))
     d = B.Dsp(fill=fill)
     got, want, first = B.compare(lambda k: {}, {3: 64.0}, 25, dsp=d)

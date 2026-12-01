@@ -108,6 +108,7 @@ class Layout:
         self.state, self.state2 = fascia.state, fascia.state2
         self.t_word = fascia.C["t"]
         self.stolen, self.strikes = fascia.stolen, fascia.strikes
+        self.quiet = fascia.quiet                # RIFT v0.41: the slots' quiet counters (FP_.Layout)
         self.tables = tables
         at = fascia.arrays                     # FASCIA's transient arrays (its pool sits before them)
         self.C = {}
@@ -414,6 +415,8 @@ class OG(Gen):
             self.iset(self.V("on"), 0)
             self.iset(self.V("fading"), 0)
         p.ifz(0, "NE", rest)
+        PP.quiet_rest(p, self.L.quiet, self._slot_word,
+                      lambda: (self.iset(self.V("on"), 0), self.iset(self.V("fading"), 0)))
 
     def new_note(self) -> None:
         """a trig: the guard's strikes against this slot start again"""

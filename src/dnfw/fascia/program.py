@@ -186,8 +186,11 @@ class Layout:
     """where the build puts FASCIA (dnfw.waverider.dsp provides the addresses)"""
 
     def __init__(self, state: int, scratch: int, tables: int, sin: int, order: int, order_i: int,
-                 cost: int, strikes: int, stolen: int, state2: int | None = None):
-        """STATE: slots 0..7 (STRIDE each), STATE2: slots 8..15 (default: after them)"""
+                 cost: int, strikes: int, stolen: int, state2: int | None = None, quiet: int | None = None):
+        """STATE: slots 0..7 (STRIDE each), STATE2: slots 8..15 (default: after them). RIFT v0.41: QUIET,
+        the slots' quiet counters (perc.program.RESTS_OFF: blocks since the note with the track's
+        buffer under MNM_QUIET_LEVEL after the AMP), read by ORGAN, CONTOUR and SPALL (none: unread)"""
+        self.quiet = quiet
         self.state, self.scratch, self.tables, self.sin = state, scratch, tables, sin
         self.state2 = state + 8 * STRIDE if state2 is None else state2
         self.order, self.order_i, self.cost, self.strikes, self.stolen = order, order_i, cost, strikes, stolen
@@ -4218,7 +4221,7 @@ def layout() -> Layout:
     misc = dsp.MNM_SCRATCH_L2 + MISC_OFF
     L = Layout(state=dsp.FSC_STATE_L2, state2=dsp.FSC_STATE2_L2, scratch=dsp.FSC_SCRATCH_DM, tables=dsp.FSC_TABLES_DDR,
                sin=dsp.SHFT_TABLES_DDR + at["sin"], order=PP.ORDER, order_i=misc, cost=misc + 0x40,
-               strikes=misc + 0x80, stolen=misc + 0xC0)
+               strikes=misc + 0x80, stolen=misc + 0xC0, quiet=dsp.MNM_SCRATCH_L2 + PP.RESTS_OFF)
     # v0.40: the return words inside FASCIA's scratch span (its own, to REGION's end: dsp.FSC_SCRATCH_DM)
     assert L.rets + 4 * RETS <= dsp.REGION[1], (hex(L.rets), RETS)
     return L

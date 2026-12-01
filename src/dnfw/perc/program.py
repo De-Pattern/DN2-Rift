@@ -95,6 +95,21 @@ OFF_WORD = 0x25C4B0                        # the frame's mask 36: the note-off, 
 RELEASED_BIAS = 1 << 30                    # above every age key (< 2^30), below MNM_NONE
 MNM_QUIET_LEVEL = 2.0 ** -16                # -96 dB: an AMP envelope's tail and a filter's are under it
 MNM_QUIET_BLOCKS = 64                      # 43 ms
+
+
+def quiet_rest(p, quiet: int | None, slot_word, rest) -> None:
+    """RIFT v0.41 (the owner, 2026-12-01: "cant we just cut the note off after it's silent?"): a
+    voice that never ends by itself (ORGAN, CONTOUR, SPALL) rests, REST(), once its track's buffer
+    has stayed under MNM_QUIET_LEVEL after the AMP for MNM_QUIET_BLOCKS blocks since its note: the
+    count mnm_ages keeps for every slot of ours (RESTS_OFF, QUIET; a note sets it to 0, so a note
+    this block always plays). SLOT_WORD(base): I1 = base + 4 t. QUIET None (a bench): nothing read.
+    Clobbers R0, R12, I1."""
+    if quiet is None:
+        return
+    slot_word(quiet)
+    p.ldi(0, 0, 1)
+    p.iconst(12, MNM_QUIET_BLOCKS)
+    p.if_(0, "GE", 12, rest, kind="i")
 MNM_SCRATCH = 0x200A4000                   # dsp.MNM_SCRATCH_L2 (v0.32: L2; test_waverider_dsp holds them equal)
 ORDER = MNM_SCRATCH + ORDER_OFF
 MNM_AGE_TOP = (1 << 26) - 1
