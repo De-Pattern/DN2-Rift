@@ -579,7 +579,12 @@ def norm(text: str) -> str:
     # unsigned (dm (0x84000000)): one 32-bit address either way
     t = re.sub(r"dm\((\s*)-0x([0-9a-f]{7,8})\)",
                lambda m: f"dm({(-int(m.group(2), 16)) & 0xFFFFFFFF:#x})", t)
-    return re.sub(r"\s+", "", t)
+    t = re.sub(r"\s+", "", t)
+    # v0.40: selmap writes a float multifunction's multiply (PRM type 1: Fm = F3-0 * F7-4, Fa = F11-8
+    # +- F15-12) as `fm=mrf+fx*fy`: stock 1.11's own such instructions read so too (`F15 = F0 * F5,
+    # F3 = F10 - F15` -> `f15=mrf+f0*f5 , f3=f10-f15`; the same opcode bits as ours). There is no float
+    # MRF: it is the plain product. Only that spelling, only before an ALU op's comma
+    return re.sub(r"^(r\d+)=mrf\+(r\d+\*r\d+),(r\d+=r\d+[-+]r\d+)(,|$)", r"\1=\2,\3\4", t)
 
 
 def selmap_text(code: bytes, work: pathlib.Path) -> dict[int, tuple[int, str]]:
