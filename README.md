@@ -28,7 +28,9 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
-| **v0.35** | 2026-11-30 | KEEP: a sample that reads back wrong is kept (NOT LOADED, read again); the link loads again; the browser names a +Drive it cannot read | `builds/v0.35-KEEP/` | yes |
+| **v0.39** | 2026-12-01 | HOLD: FASCIA's runaway loop held back (no cut-off) and faded at the note-off; refused list writes owed | `builds/v0.39-HOLD/` | yes |
+| v0.38 | (not released) | TELL: gated, folded into v0.39 (built on it) | (none) | no |
+| v0.35 | 2026-11-30 | KEEP: a sample that reads back wrong is kept (NOT LOADED, read again); the link loads again; the browser names a +Drive it cannot read | `builds/v0.35-KEEP/` | yes |
 | v0.34 | 2026-11-30 | STEADY: CONTOUR's FDBK knob (0-6 exact, then a line); SMEAR keeps its notes; ASSIGN asks first; the combo's hold | `builds/v0.34-STEADY/` | yes |
 | v0.33 | 2026-11-29 | CHORUS (kittito's Monomachine chorus); CONTOUR's feedback alive above B3; the [+]/[-] combo; a note kept a block; the recorder's scale, short takes and true SAVED | `builds/v0.33-CHORUS/` | yes |
 | v0.32 | 2026-11-29 | The guard keeps notes (steals only after ~43 ms left out, not 1.3 ms); the CPU mark only for a sounding voice | `builds/v0.32-HOLD/` | yes |
@@ -61,6 +63,60 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.39 · HOLD
+
+- **File:** `RIFT_v0.39_HOLD_OS1.11.syx` (`builds/v0.39-HOLD/`)
+- **sha256:** `7c167f1885c3018c5e62c2a18667857056c945853f97b6d81999be5941e77e28`
+- **Gated:** 2026-12-01 03:19, `CLEARED TO FLASH`
+- **Source:** `c340094` (this repository; frozen as `rc/v0.39`)
+
+**Changes**
+
+- **FASCIA's loop bounded** (the v0.37 review's F-B1; the owner, 2026-11-30): at a block's end a body state past `SAT` (1e3) scales both bodies' y and d back to it (`live.py`, `program.py`), so a runaway loop never reaches `GUARD` and its cut. A voice so bounded fades at its track's note-off (the frame's mask 36: `OFF_WORD`), -60 dB in 0.3 s a sample at a time, ending at -80 dB. A voice never past `SAT` is bit for bit as before (the audition patches but the two that used to fault). `test_fascia_program`: the runaway bounded and faded to its end, and the init patch's note-off changing nothing, bit-exact; the runner's `fascia` part: the bound and the fade on the assembled code.
+- **A refused list write owed** (the QA chat on the independent review's RIFT-007): power-on's case 6 and the fill no longer drop a refused write: `owe()` marks it dirty, counted, with its word, and the poll's back-off writes it; with a debt the power-on switches nothing and adopts nothing (the v0.39 review's H-A1). `pools` 10j, 10k.
+- **One walk** (H-B2): the bound and the fault test share one walk of the modes (the largest |y| or |d| as bits), not two.
+
+- **Hoists, bit-exact** (the deep review's OPT-01, 04, 06, 07, 08, 09): CONTOUR's surface by a tree of three tests (was eight), the feedback's product once, no drift sine at DRFT 0 (`live.py`: `dr` 0.0 there); LIGATURE's DUST rate coefficients and CDIV's 1 / -n once a block; SILT's pulse 1 / n and scale once a block. The runner's `contour`, `ligature`, `silt` parts and the unit tests, bit for bit.
+- **The start-up animation out** (owner, 2026-11-30): `BOOTANIM False`; the image +392 to +31,096 bytes under the 2 MiB USB limit.
+
+**Also in this release** (v0.38 TELL, built under this one and never released on its own; it held v0.36 ROOM and v0.37 SAY)
+
+- **The lists' word** (the v0.37 review's Y-B3, Y-B2; the v0.38 review's T-B2, T-B3): `pools.c` `smp_pl_word()` and `smp_pl_say()`: PROJECT LIST NOT SAVED, NOT SWITCHED: RELOAD, LIST UNREAD: RESTART, shown two seconds in the browser's title when they change and when it opens. `pools` 10c, 10d, 10i read them.
+- **No switch over a refusal** (the v0.38 review's T-A1, T-B1; the independent review's RIFT-007): a refused superblock write before the pool moved, or the old project's list refused at a LOAD, holds the switch as a refused read does: no adoption, the old pool and owner kept, the old list retried. `pools` 10f, 10h (with its control).
+- **A refused list write backs off** (the v0.36 review's R-B4 ceiling): 2 s after the first refusal, doubling to 64 s; `pl_wr_held` counts refusals in a row. `pools` 10g to the eighth refusal.
+- **VOICES between the one-voice synths** (the v0.36 review's M-C1): FASCIA, LIGATURE and DIGIDRUM keep the player's count from one to another (`WR_ONE_SYNTH`); the FX machines always start at one. `machines`: LIGATURE to DIGIDRUM keeps a 2, and a fact that it ran.
+- **TRK + CLEAR on FLEX** (M-B1, T-C3): `fsc_cleared` calls `flex_fresh` (BUF 01, FLEX REC's settings) and `len_fresh` (LEN 120.00 on the fine sample machines). `flexcore` checks BUF, its own control BUF 04 before.
+- The quick guide's VOICE SETUP line (M-C2).
+
+*v0.38 TELL's own:*
+
+(and v0.36 ROOM and v0.37 SAY, gated into v0.38:)
+
+*v0.37 SAY:*
+
+- **The browser's words** (the v0.36 review's R-B4, the v0.34 review's C8): `smp_page.c` shows PROJECT LIST NOT SAVED while `smp_pl_unsaved()`, and SELECT UNUSED's answer (NOTHING UNUSED, CAN'T TELL WHAT'S USED) for two seconds; redrawn when either comes or goes (`pools.c` `held()`, `rec_poll`; the v0.37 review's Y-B1); cleared at a project change (Y-B2).
+- **A refused newer copy** (Y-A1): `list_read` answers -2 when the header or the newer copy's body is refused, never falling back to the older copy. `pools` 10e with its control.
+- **Cases** 9c (a sector wrong once, right the next read), 10d (a refused list write: counted, held two seconds, then written; the clock moved in two steps), 10f (the word not carried across a LOAD).
+- **SELECT UNUSED** keeps the player's ticks when nothing is found (Y-C6); LOADING's percent held at its highest (Y-C1).
+- **Testers' handles** out of the public tree (Y-P1).
+
+*v0.36 ROOM:*
+
+- **A second read** (the v0.35 KEEP review's K-B6): a slot whose frames fail their sum is read once more in the same load (`link.c` `next_range`, `smp_pl_again`); `pools` case 9: two reads, two mismatches, still silent, still kept.
+- **LOADING before the first load** (K-C5): `smp_page.c` `waveform` while `smp_booted` is not 2.
+- **A list write that fails** (K-P1) is tried again every two seconds (3,000 frames), counted in `smp_pl_wr_fails`, not on every pass.
+- **A list the device refuses** (the v0.35 review's K-A1): `copy_read`/`list_read` answer -2 for a refused read and leave the list as it was; `apply` does not switch, the pool and its owner stay, the OS's slot does not adopt the pool; at power-on the pools are off for the session. `pools` 10c (the harness can refuse a read).
+- **The list's sums** (R-B1): `snapshot()` keeps the list's sum for any slot with none of its own this load. A give-up inside a whole load reloads the pool (R-B2). LOADING while a switch runs or a retry is owed (R-C1).
+- **The generated tables defined once** (`coldfire.one_copy`, `page.c` defines `WR_GEN_TABLES`): the C chunk 217,488 to 201,584 bytes; the image +796 to +1,200 under the 2 MiB USB limit.
+
+- **The harness** (gate only): `emu_waverider_menu.py`'s refused-read set no longer clashes with `slicebusy`'s own count (v0.36's laptop gate failed at SLICE on it).
+
+**Known issues**
+
+- SELECT UNUSED does not read Sound Pool sounds (the v0.34 review's B6).
+- A FLEX take on PLAY's own first step starts 3.7 to 4.3 ms late (K-B7).
+- CONTOUR: N-B1, N-B2 (the v0.38 review), waiting for the owner's ear; N-B3 (a voice with no end).
 
 ## v0.35 · KEEP
 
@@ -419,7 +475,7 @@ Every flash, every version:
 
 **Changes**
 
-- **FASCIA's crackle** (owner, 2026-11-24, v0.21: "crackling in fascia ... it does crackle with one note"; takton: "crackling and noise in some synths"). FASCIA's sound code is the same as v0.19's, and the master plate's scratch words were ruled out (FASCIA scrambled at those words between blocks renders bit for bit the same). The likely cause is the DSP's time guard: it expected a voice to cost 1.5 x its last block and kept 1/8 of the frame in reserve; FASCIA's voice is RIFT's costliest (about 113k cycles at its peak on the unit's model), and v0.21's plate lengthened the stock's tail by a few thousand cycles, so a lone voice was left out on some blocks: clicks. `perc.guard.around` gains `grow`: FASCIA's dispatch (FASCIA, ORGAN, SILT, LIGATURE, DIGIDRUM, CONTOUR) expects x 1.25 (GROW 2). The reserve is unchanged.
+- **FASCIA's crackle** (owner, 2026-11-24, v0.21: "crackling in fascia ... it does crackle with one note"; a tester: "crackling and noise in some synths"). FASCIA's sound code is the same as v0.19's, and the master plate's scratch words were ruled out (FASCIA scrambled at those words between blocks renders bit for bit the same). The likely cause is the DSP's time guard: it expected a voice to cost 1.5 x its last block and kept 1/8 of the frame in reserve; FASCIA's voice is RIFT's costliest (about 113k cycles at its peak on the unit's model), and v0.21's plate lengthened the stock's tail by a few thousand cycles, so a lone voice was left out on some blocks: clicks. `perc.guard.around` gains `grow`: FASCIA's dispatch (FASCIA, ORGAN, SILT, LIGATURE, DIGIDRUM, CONTOUR) expects x 1.25 (GROW 2). The reserve is unchanged.
 - **CPU on RIFT's machine pages** (owner: "i dont see any cpu indicators"): while the DSP has left a voice out for time in the last half second (`smp_skipped_any`, the idle packets' SKIPMASK), "CPU" stands in the strip between the D/H column and the page dots (columns 121..123); the page is redrawn as it comes and goes.
 - **CONTOUR's MACHINE SEL logo:** the owner's pick (a ridge over a grid, its orbit, a crosshair, the moon).
 - **The quick guide** (`site/rift-quick.html`), linked from the manual and beside MANUAL on the patcher.
