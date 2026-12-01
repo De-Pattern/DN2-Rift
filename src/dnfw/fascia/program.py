@@ -1984,7 +1984,7 @@ class FP(Gen):
         and back"""
         p, C, L = self.p, self.L.C, self.L
         n = 2 * GEN.n
-        assert EXC["LG"] == EXC["G"] + GEN.n and n % 2 == 0 and n <= TW * NMAX
+        assert EXC["LG"] == EXC["G"] + GEN.n and GEN.n % 2 == 0 and n <= TW * NMAX
         p.ld(13, C["u2"])
         p.iconst(12, 4 * EXC["G"])
         p.iop(13, 12, "+", 13)
@@ -2000,7 +2000,10 @@ class FP(Gen):
             p.ldpost(0, 4)
             p.ldpost(13, 4)
             p.stpost(1, 0)
-        p.loop_par(10, n // 2, two, one=11, tail=("st", 1, 13))
+        # G, then LG only with a lag generator (the review's V-C4: none at ATK 0, the init patch's); the
+        # pointers run on from G's end, LG's start on both sides
+        p.loop_par(10, GEN.n // 2, two, one=11, tail=("st", 1, 13))
+        self.iflag(self.ex("lag"), lambda: p.loop_par(10, GEN.n // 2, two, one=11, tail=("st", 1, 13)))
 
     def impulsive(self) -> None:
         """the generator a sample at a time, and under ATK the window (two staggered sums). v0.40: the
@@ -2902,10 +2905,10 @@ class FP(Gen):
             def variant(inp: bool, og: int):
                 if og != 2:
                     return fast(inp, og)
-                if og == 2:
-                    p.fpass(5, 7)               # F5 = og_prev, F6 = og - og_prev
-                    p.iconst(12, L.A["RJ"])
-                    p.seti(2, 12)
+                # og 2, MORPH's ramp (v0.40: og 0 and 1 are fast's)
+                p.fpass(5, 7)                   # F5 = og_prev, F6 = og - og_prev
+                p.iconst(12, L.A["RJ"])
+                p.seti(2, 12)
 
                 def s():
                     p.fop(7, 2, "*", 1)
@@ -2917,18 +2920,12 @@ class FP(Gen):
                         p.fop(7, 4, "*", 8)
                         p.fop(1, 1, "+", 7)
                     p.fop(0, 0, "+", 1)
-                    src = 0
-                    if og == 1:
-                        p.fop(7, 0, "*", 5)
-                        src = 7
-                    elif og == 2:
-                        p.ldpost(12, 2)
-                        p.fop(12, 6, "*", 12)
-                        p.fop(12, 5, "+", 12)
-                        p.fop(7, 0, "*", 12)
-                        src = 7
+                    p.ldpost(12, 2)                 # og_prev + (og - og_prev) r_j
+                    p.fop(12, 6, "*", 12)
+                    p.fop(12, 5, "+", 12)
+                    p.fop(7, 0, "*", 12)
                     p.ldi(9, 0, 1)
-                    p.fop(9, 9, "+", src)
+                    p.fop(9, 9, "+", 7)
                     p.stpost(1, 9)
                 p.loop_r(10, BLOCK // 2, lambda: (s(), s()), one=11)
 
