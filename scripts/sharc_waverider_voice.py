@@ -82,7 +82,9 @@ class Machine:
         self.dk = dk
         spliced, self.placement = m1.place(dk, stream, code, render.dsp_bytes(table))
         self.memory = dk.ldr.LoadedMemory.from_stream(spliced)
-        self.sha = hashlib.sha256(spliced).hexdigest()
+        # RIFT v0.42 (QA's deep read, A1): the cached engine-init snapshot is the runner's own run, so its name
+        # carries the fixups' source too: a corrected runner (G3) builds a new one, never reuses the old
+        self.sha = hashlib.sha256(spliced + pathlib.Path(fx.__file__).read_bytes()).hexdigest()
 
     def runner(self, start: int, regs=None):
         base = {"I6": STACK, "I7": STACK}
