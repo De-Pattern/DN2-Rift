@@ -226,6 +226,10 @@ class Prog:
         xfer = [o for o in ops if o[0] in ("ld", "st")]
         assert len(mul) + len(alu) + len(xfer) == len(ops) and len(mul) <= 1 and len(alu) <= 1 \
             and len(xfer) <= 1 and (mul or alu), f"par: {ops}"
+        # selache's selmap reads a transfer through I4 beside a compute as a 32-bit transfer alone (stock's
+        # own such instructions too: `F8 = F1 * F5, R5 = DM(I4, M6)` reads `r5=dm (i4,m6)`), so the
+        # decode step could not hold these to their source: we write none (I1 and I2 read right)
+        assert not any((o[2] if o[0] == "ld" else o[1]) == 4 for o in xfer), f"par: no transfer through I4 beside a compute: {ops}"
         if mul and alu:
             (_, _, a, b), (ao, _, x, y) = mul[0], alu[0]
             assert ao != "i-", "par: a float multiply goes with a float ALU op only"

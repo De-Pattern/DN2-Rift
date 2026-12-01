@@ -1989,18 +1989,18 @@ class FP(Gen):
         p.iconst(12, 4 * EXC["G"])
         p.iop(13, 12, "+", 13)
         p.iconst(12, L.T)
-        if into:
-            p.seti(1, 13)
-            p.seti(4, 12)
-        else:
-            p.seti(1, 12)
+        if into:                               # read through I4, written through I1 (dsl.par: never I4's)
             p.seti(4, 13)
+            p.seti(1, 12)
+        else:
+            p.seti(4, 12)
+            p.seti(1, 13)
 
         def two():
-            p.ldpost(0, 1)
-            p.ldpost(13, 1)
-            p.stpost(4, 0)
-        p.loop_par(10, n // 2, two, one=11, tail=("st", 4, 13))
+            p.ldpost(0, 4)
+            p.ldpost(13, 4)
+            p.stpost(1, 0)
+        p.loop_par(10, n // 2, two, one=11, tail=("st", 1, 13))
 
     def impulsive(self) -> None:
         """the generator a sample at a time, and under ATK the window (two staggered sums). v0.40: the
@@ -2938,7 +2938,8 @@ class FP(Gen):
                 product and sum is the one above, of the same operands (a + b as b + a and
                 a * b as b * a at most: IEEE's are the same bits), in the same order per
                 mode, so the output is the same to the bit (test_fascia_program; the runner
-                holds the DSP to this model). og 2 (MORPH's ramp, a block now and then) keeps
+                holds the DSP to this model). The input (I4) is read by plain loads: a transfer
+                beside a compute is never I4's (dsl.par). og 2 (MORPH's ramp, a block now and then) keeps
                 the loop above. Registers: Y F0, D F8, m F2, k F4, b F6, og F5; the input
                 x F1; t1/t2/t3 F12..F14 (the ALU's second operands), d1/d2 F9; the output
                 read through I2 (= I1; I2 is put back after, as for og 2) into F15/F13|F12, written back through I1."""
@@ -2950,9 +2951,11 @@ class FP(Gen):
                 P = p.par
                 if inp and og == 1:
                     def body():
-                        P(("*", 12, 2, 8), ("ld", 1, 4))                     # t1 = m D; x1
+                        P(("*", 12, 2, 8))                                   # t1 = m D
+                        p.ldpost(1, 4)                                       # x1 (I4: alone, see dsl.par)
                         P(("*", 13, 0, 4), ("-", 9, 8, 12), ("ld", 15, 2))   # t2 = Y k; d1 = D - t1; o1
-                        P(("*", 14, 1, 6), ("-", 9, 9, 13), ("ld", 1, 4))    # t3 = x1 b; d2 = d1 - t2; x2
+                        P(("*", 14, 1, 6), ("-", 9, 9, 13))                  # t3 = x1 b; d2 = d1 - t2
+                        p.ldpost(1, 4)                                       # x2
                         P(("+", 8, 9, 14))                                   # D = d2 + t3
                         P(("+", 0, 0, 8))                                    # Y += D
                         P(("*", 12, 2, 8))                                   # sample 2: t1
@@ -2965,9 +2968,11 @@ class FP(Gen):
                     tail = ("st", 1, 13)
                 elif inp:
                     def body():
-                        P(("*", 12, 2, 8), ("ld", 1, 4))
+                        P(("*", 12, 2, 8))
+                        p.ldpost(1, 4)
                         P(("*", 13, 0, 4), ("-", 9, 8, 12), ("ld", 15, 2))
-                        P(("*", 14, 1, 6), ("-", 9, 9, 13), ("ld", 1, 4))
+                        P(("*", 14, 1, 6), ("-", 9, 9, 13))
+                        p.ldpost(1, 4)
                         P(("+", 8, 9, 14))
                         P(("+", 0, 0, 8))
                         P(("*", 12, 2, 8))

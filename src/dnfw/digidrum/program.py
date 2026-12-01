@@ -518,24 +518,24 @@ class DG(OP.OG):
         """the voice (c('vba'), L2) into A['mir'] (L1) and I2 there, or back and I2 the voice again"""
         p, C, L = self.p, self.L.C, self.L
         assert VOICE_WORDS % 2 == 1
-        if into:
+        if into:                               # read through I4, written through I1 (dsl.par: never I4's)
             p.ld(12, C["vba"])
-            p.seti(1, 12)
-            p.iconst(12, L.A["mir"])
             p.seti(4, 12)
+            p.iconst(12, L.A["mir"])
+            p.seti(1, 12)
         else:
             p.iconst(12, L.A["mir"])
-            p.seti(1, 12)
-            p.ld(12, C["vba"])
             p.seti(4, 12)
+            p.ld(12, C["vba"])
+            p.seti(1, 12)
 
         def two():
-            p.ldpost(0, 1)
-            p.ldpost(13, 1)
-            p.stpost(4, 0)
-        p.loop_par(10, VOICE_WORDS // 2, two, one=11, tail=("st", 4, 13))
-        p.ldpost(0, 1)
-        p.stpost(4, 0)
+            p.ldpost(0, 4)
+            p.ldpost(13, 4)
+            p.stpost(1, 0)
+        p.loop_par(10, VOICE_WORDS // 2, two, one=11, tail=("st", 1, 13))
+        p.ldpost(0, 4)
+        p.stpost(1, 0)
         p.iconst(12, L.A["mir"]) if into else p.ld(12, C["vba"])
         p.seti(2, 12)
 

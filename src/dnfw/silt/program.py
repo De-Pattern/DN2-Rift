@@ -2149,22 +2149,23 @@ class SG(OP.OG):
         # I1 and I4 post-modified (L1 and L4 are 0: I0, I3, I5 only pre-modified, test_waverider_dsp)
         if into:
             p.ld(12, C["vba"])
-            p.seti(1, 12)
-            p.iconst(12, self.L.A["mir"])
             p.seti(4, 12)
+            p.iconst(12, self.L.A["mir"])
+            p.seti(1, 12)
         else:
             p.iconst(12, self.L.A["mir"])
-            p.seti(1, 12)
-            p.ld(12, C["vba"])
             p.seti(4, 12)
+            p.ld(12, C["vba"])
+            p.seti(1, 12)
 
         def two():
             # v0.40: two words a turn, the second's store in the count's own instruction (dsl.loop_par):
-            # 2.5 instructions a word, not 5; the same words to the same places, in the same order
-            p.ldpost(0, 1)
-            p.ldpost(13, 1)
-            p.stpost(4, 0)
-        p.loop_par(10, 132 // 2, two, one=11, tail=("st", 4, 13))
+            # 2.5 instructions a word, not 5; the same words to the same places, in the same order. Read
+            # through I4, written through I1: a transfer beside a compute is never I4's (dsl.par)
+            p.ldpost(0, 4)
+            p.ldpost(13, 4)
+            p.stpost(1, 0)
+        p.loop_par(10, 132 // 2, two, one=11, tail=("st", 1, 13))
         p.iconst(12, self.L.A["mir"]) if into else p.ld(12, C["vba"])
         p.seti(2, 12)
         p.st(C["vcur"], 12)

@@ -1102,20 +1102,20 @@ class OG(Gen):
         p, L = self.p, self.L
         assert VOICE_WORDS % 2 == 0
         self.vbase()                           # I2 = the voice; R12 its address
-        if into:
-            p.seti(1, 12)
-            p.iconst(12, L.A["mir"])
+        if into:                               # read through I4, written through I1 (dsl.par: never I4's)
             p.seti(4, 12)
+            p.iconst(12, L.A["mir"])
+            p.seti(1, 12)
         else:
-            p.seti(4, 12)
-            p.iconst(12, L.A["mir"])
             p.seti(1, 12)
+            p.iconst(12, L.A["mir"])
+            p.seti(4, 12)
 
         def two():
-            p.ldpost(0, 1)
-            p.ldpost(13, 1)
-            p.stpost(4, 0)
-        p.loop_par(10, VOICE_WORDS // 2, two, one=11, tail=("st", 4, 13))
+            p.ldpost(0, 4)
+            p.ldpost(13, 4)
+            p.stpost(1, 0)
+        p.loop_par(10, VOICE_WORDS // 2, two, one=11, tail=("st", 1, 13))
         if into:
             p.iconst(12, L.A["mir"])
             p.seti(2, 12, "this slot's ORGAN voice: its copy in L1")
@@ -1237,20 +1237,20 @@ class OG(Gen):
                 p.lsh(12, 12, 2)
                 p.lsh(13, 13, 2)
                 p.iop(14, 8, "+", 12)
-                p.seti(1, 14)
-                p.ldi(5, 0, 1)
+                p.seti(4, 14)                  # (the table through I4, yb through I1: the store beside
+                p.ldi(5, 0, 4)                 # the count is I1's, dsl.par never I4's)
                 p.iop(14, 8, "+", 13)
-                p.seti(1, 14)
-                p.ldi(6, 0, 1)
+                p.seti(4, 14)
+                p.ldi(6, 0, 4)
                 p.fop(6, 6, "-", 5)
-                p.ldi(13, 0, 4)                # out
+                p.ldi(13, 0, 1)                # out
                 p.fop(6, 6, "*", 4)
                 p.fop(5, 5, "+", 6)            # a
                 p.fop(5, 5, "*", 2)
                 p.fop(13, 13, "+", 5)
             p.iconst(12, L.A["yb"])
-            p.seti(4, 12)
-            p.loop_par(10, BLOCK, one, one=11, tail=("st", 4, 13))
+            p.seti(1, 12)
+            p.loop_par(10, BLOCK, one, one=11, tail=("st", 1, 13))
 
         def body(xf: bool):
             if not xf:
