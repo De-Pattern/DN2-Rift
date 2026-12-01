@@ -259,10 +259,14 @@ class Voice:
         amax = F(0.0)
         for j in range(N):
             amax = target[j] if target[j] > amax else amax
-        if not held and self.t > F(0.0) and amax < END_LEVEL:   # (past the note's first block)            # v0.41 (the review's S-C1): decayed away, the voice ends
+        # v0.41 (the review's S-C1): decayed away, the voice ends. (The second review's 2-S1: only once every partial
+        # has been born and passed its attack, t > SPRD's spread + the attack; before, a short DETH with a wide SPRD
+        # read the silence between two births as the end and cut the partials still to come)
+        if not held and self.t > F(sprd + atk) and amax < END_LEVEL:
             self.on = False
             return out
-        ia = recip(amax) if amax > F(0.0) else F(0.0)
+        # (2-S1: and no reciprocal of a denormal between two births: under END_LEVEL, no coupling)
+        ia = recip(amax) if amax >= END_LEVEL else F(0.0)
         rel = [F(target[self.cpl[j]] * ia) for j in range(N)]
         asum = F(0.0)
         for j in range(N):

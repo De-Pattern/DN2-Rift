@@ -111,6 +111,43 @@ def test_v041_a_decayed_voice_ends_and_stays_finite():
     assert not v.on
 
 
+def test_v041_late_partials_are_not_cut():
+    """the second review's 2-S1: DETH 0 with SPRD 127 (the partials born over 3 s) and COHE on: the DSP equals the
+    model on every block, the note still sounds after block 400 (before the mend it ended at block 309: the silence
+    between two births read as the end), stays finite (no reciprocal of a denormal), and has ended by the last block.
+    The control: the old rule (t > 0) ends the same note before block 400."""
+    kn = B.panel_knobs(DETH=0, SPRD=127, COHE=64)
+    a, b, first = B.compare(lambda k: kn, {1: 60.0}, 1700, stop_at_first=True)
+    assert first is None, first
+    assert np.isfinite(b).all()
+    assert np.abs(a[32 * 400:32 * 1700]).any()                  # sound after block 400
+    v = L.Voice()
+    k_ = B.live_knobs(B.knobs_seen(B.knobs_words(kn)))
+    for blk in range(4700):                                      # (the end waits for SPRD's spread and the attack:
+        v.block(k_, 60.0, blk == 1)                              # about 3 s, 4,500 blocks, at SPRD 127)
+    assert not v.on
+    # the control: a copy of the model with the old rule (the end from the note's first block on, the coupling's
+    # reciprocal of any amax over 0) ends the same note before block 400
+    import inspect, textwrap, types
+    src = textwrap.dedent(inspect.getsource(L.Voice.block))
+    assert "self.t > F(sprd + atk)" in src and "amax >= END_LEVEL" in src
+    old = src.replace("self.t > F(sprd + atk)", "self.t > F(0.0)").replace("amax >= END_LEVEL", "amax > F(0.0)")
+    ns = dict(vars(L))
+    exec(old, ns)
+    OldVoice = type("OldVoice", (L.Voice,), {"block": ns["block"]})
+    x = OldVoice()
+    ended_at = None
+    for blk in range(400):
+        x.block(k_, 60.0, blk == 1)
+        if blk > 1 and not x.on and ended_at is None:
+            ended_at = blk
+    assert ended_at is not None and ended_at < 400, ended_at
+    y = L.Voice()
+    for blk in range(400):
+        y.block(k_, 60.0, blk == 1)
+    assert y.on                                                  # the mended rule: still on at block 400
+
+
 def test_v041_form_keeps_the_level():
     """the review's S-B1: FORM at its ends no longer takes the level away (at least 0.2 of it stays)"""
     base = np.abs(L.render(0.3, FORM=64)).max()
