@@ -179,6 +179,9 @@ def _sc_order() -> list[str]:
     return hot + pool + [w for w in SC_WORDS if w not in hot and w not in pool]
 
 
+RETS = 28                                       # v0.40: the routines' return words (Layout.rets), at most
+
+
 class Layout:
     """where the build puts FASCIA (dnfw.waverider.dsp provides the addresses)"""
 
@@ -188,8 +191,7 @@ class Layout:
         self.state, self.scratch, self.tables, self.sin = state, scratch, tables, sin
         self.state2 = state + 8 * STRIDE if state2 is None else state2
         self.order, self.order_i, self.cost, self.strikes, self.stolen = order, order_i, cost, strikes, stolen
-        self.rets = stolen + 0x40                # the routines' return words (32), after the steals
-        self.lasttype = self.rets + 0x80         # RIFT: each slot's machine type last block (16 words)
+        self.lasttype = stolen + 0x40 + 0x80     # RIFT: each slot's machine type last block (16 words)
         at = scratch
         self.C = {}
         for name in _sc_order():                 # the words, the most used first (HOT_WORDS)
@@ -203,6 +205,12 @@ class Layout:
         self.T = at                              # NMAX x TW words: m k b phi ogp
         at += 4 * NMAX * TW
         self.scratch_end = at
+        # v0.40 (the speed pass): the routines' return words (Gen.rt: RETS of them) in L1, after the
+        # scratch (its span's free tail, to REGION's end), not in L2 (stolen + 0x40, until v0.39): every
+        # routine call stores and reloads one (FASCIA ringing: about 280 L2 accesses a block). Each is
+        # written by its call and read by its routine's return, nothing else reads them, and every machine
+        # (and the reverb) uses them only inside its own routine: the same values, nearer
+        self.rets = at
         self.base5 = scratch + 4 * WIN           # I5 in a voice
         sym = {"JBASE": self.arrays + 4 * WIN, "TBASE": self.T}
         self.pool = {self.C[f"k{i}"]: (sym[k] if isinstance(k, str) else k) & 0xFFFFFFFF
@@ -644,7 +652,7 @@ class Gen:
             return
         if name not in self.rts:
             self.rts[name] = body
-            assert len(self.rt_ret) < 32
+            assert len(self.rt_ret) < RETS, f"{len(self.rt_ret) + 1} routines: RETS is {RETS}"
             self.rt_ret[name] = self.L.rets + 4 * len(self.rt_ret)
         ret = p.label("rret")
         p.known.clear()
@@ -4206,6 +4214,9 @@ def layout() -> Layout:
     from ..shft import live as SL
     _, at = SL.tables_bytes()
     misc = dsp.MNM_SCRATCH_L2 + MISC_OFF
-    return Layout(state=dsp.FSC_STATE_L2, state2=dsp.FSC_STATE2_L2, scratch=dsp.FSC_SCRATCH_DM, tables=dsp.FSC_TABLES_DDR,
-                  sin=dsp.SHFT_TABLES_DDR + at["sin"], order=PP.ORDER, order_i=misc, cost=misc + 0x40,
-                  strikes=misc + 0x80, stolen=misc + 0xC0)
+    L = Layout(state=dsp.FSC_STATE_L2, state2=dsp.FSC_STATE2_L2, scratch=dsp.FSC_SCRATCH_DM, tables=dsp.FSC_TABLES_DDR,
+               sin=dsp.SHFT_TABLES_DDR + at["sin"], order=PP.ORDER, order_i=misc, cost=misc + 0x40,
+               strikes=misc + 0x80, stolen=misc + 0xC0)
+    # v0.40: the return words inside FASCIA's scratch span (its own, to REGION's end: dsp.FSC_SCRATCH_DM)
+    assert L.rets + 4 * RETS <= dsp.REGION[1], (hex(L.rets), RETS)
+    return L
