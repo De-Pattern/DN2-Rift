@@ -7444,6 +7444,8 @@ def step_stock(snap, m2mach, m5: Image, stock: Image, sound, machines, blocks) -
     # compared as bit patterns: the runner's FM Tone voice can produce NaN, and NaN != NaN
     all16 = ok_runs and a["buffer_bits"] == b["buffer_bits"]
     t1_15 = ok_runs and [blk[1:] for blk in c["buffer_bits"]] == [blk[1:] for blk in b["buffer_bits"]]
+    _t16 = init_on(snap, m2mach, stock)
+    table16 = [m2.word(_t16.state, 0x257EA8 + 4 * k) for k in range(16)]
     active = [t for t in range(1, 16) if ok_runs and any(any(blk[t]) for blk in b["buffer_bits"])]
     nan = [t for t in range(16) if ok_runs and any(x != x for blk in b["buffers"] for x in blk[t])]
     checks = {
@@ -7460,9 +7462,15 @@ def step_stock(snap, m2mach, m5: Image, stock: Image, sound, machines, blocks) -
             and fsc_exact(fs)[0] == len(fs["fsc"]) and any(any(b_["bits"]) for blk in fs["fsc"] for b_ in blk.values()),
         "stock machines wrote their tracks (non-zero bits on at least one of tracks 1-4)":
             bool(set(active) & {1, 2, 3, 4}),
+        # RIFT v0.42 (QA's deep read of v0.39, A1): the mixer's block table (built at boot, sw 0x1c14de, by a
+        # Type 3b long-word store with a normal-word modifier) holds all sixteen voices' blocks in order, so a
+        # voice above 8 reaches the track buffers in the runner (v0.41's runner: [v0, v1, 0, 0, v2, v3, 0, 0, ..])
+        "v0.42: the mixer's block table holds the sixteen voices' blocks, in order": table16 is not None
+            and None not in table16 and len(set(table16)) == 16 and table16 == sorted(table16),
     }
     return {"ok": all(checks.values()), "checks": checks,
             "numbers": {"others": others, "tracks_with_nonzero_bits_stock": active, "mnm_tracks_differing": mn_bad,
+                        "block_table": [hex(w) if w is not None else None for w in table16],
                         "tracks_with_nan_stock": nan,
                         "peaks_stock": [max((V.peak([x for x in blk[t] if x == x]) for blk in b["buffers"]), default=0)
                                         for t in range(16)] if ok_runs else None,
