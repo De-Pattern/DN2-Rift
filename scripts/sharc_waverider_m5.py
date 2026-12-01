@@ -3121,22 +3121,30 @@ def step_flexlevel(init, sound, machines) -> dict:
         pairs = [(x, y) for x, y in zip(a["take"], b["take"]) if abs(y) < 0.99 and abs(x) >= 0.01]
         return len(pairs) >= 200 and all(abs(y - k * x) <= 0.01 * k * abs(x) + 2.0 / 32768
                                          for x, y in pairs)
+    # RIFT v0.42 (QA's deep read of v0.39, A1: the runner's Type 4b corrected): stock's pan stage now reads each
+    # voice's right gain from its own word, so the per-track bucket the recorder takes from is 4.0 dB under what the
+    # v0.41 runner gave (that runner fetched the right gain at offset x8). The recorder is unchanged (every relative
+    # fact below holds as before, frame for frame), and its levels were set on the unit (TRK_HW_DB, the owner's), so
+    # the firmware keeps them; the two absolute figures are the corrected runner's, measured 2026-12-01:
+    # GAIN -TRK_HW_DB renders the take RUNNER_UNITY_DB under its source, GAIN 0 TRK_HW_DB + RUNNER_UNITY_DB over it
+    RUNNER_UNITY_DB = -4.0
     checks = {
         "v0.50: a FLEX take of a track at v0.50's unity (GAIN -24 since v0.63) reaches its track's chain "
-        "at its source's level: the take's render against the source's, within 0.5 dB (RMS)":
-            unity is not None and abs(unity["render_db"]) <= 0.5,
-        "v0.50: .. and comes out of the amp within 1 dB of its source (the chain compresses a little)":
-            unity is not None and abs(unity["out_db"]) <= 1.0,
+        f"at its source's level less the corrected runner's {-RUNNER_UNITY_DB:g} dB (v0.42): the take's render "
+        "against the source's, within 0.5 dB (RMS)":
+            unity is not None and abs(unity["render_db"] - RUNNER_UNITY_DB) <= 0.5,
+        "v0.50: .. and comes out of the amp within 1 dB of that (the chain compresses a little)":
+            unity is not None and abs(unity["out_db"] - RUNNER_UNITY_DB) <= 1.0,
         "v0.50 negative control: the RECORDER's command (no GAIN: v0.49's scaling) renders the same take "
         "over 4 dB under its source":
             recorder is not None and recorder["render_db"] < -4.0,
         f"v0.63: GAIN 0 records the same take {SM.TRK_HW_DB} dB over GAIN -{SM.TRK_HW_DB}, frame for frame where unclipped "
         "(within 1 %), and clipped at full scale, never past it":
             ratio_ok(unity, zero, want) and zero["take_peak"] <= 1.0,
-        "v0.63 (TRK_HW_DB, the owner's number): GAIN 0's take plays far over its source on the runner "
-        f"(over {SM.TRK_HW_DB / 2:g} dB, half the {SM.TRK_HW_DB} dB the unit loses after the per-track buffer) -- the check "
+        "v0.63 (TRK_HW_DB, the owner's number): GAIN 0's take plays TRK_HW_DB over GAIN -TRK_HW_DB's on the runner "
+        f"({SM.TRK_HW_DB} dB less the corrected runner's {-RUNNER_UNITY_DB:g}, within 0.5 dB, v0.42) -- the check "
         f"above at GAIN -{SM.TRK_HW_DB} holds only because TRK_HW_DB is applied":
-            zero is not None and zero["render_db"] > SM.TRK_HW_DB / 2.0,
+            zero is not None and abs(zero["render_db"] - (SM.TRK_HW_DB + RUNNER_UNITY_DB)) <= 0.5,
         "v0.63 negative control: the frame-for-frame comparison at 0 dB is refused":
             not ratio_ok(unity, zero, 1.0),
         "v0.75: the source track at LEVEL 100 records the take as before, frame for frame (within 1 %)":
