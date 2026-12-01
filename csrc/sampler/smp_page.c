@@ -1029,6 +1029,41 @@ static void fx_box(void *c)
                 SET_PIXEL(c, 4 + 4 * k + b, 48 - r, (g[k][r][b] == '#') != filled);
 }
 
+/* RIFT v0.41 (the owner): the track's LEVEL under the strip, as stock draws it on its own pages and on the
+ * sample machines' (measured from those: a 7 x 17 bar with its ticks, the level as a 3-column fill of up
+ * to 13 rows, LEV under it); screen rows 40..63, the canvas's y counted from the foot (y = 63 - row) */
+static void lev_strip(void *view, void *c)
+{
+    static const char *lab[5] = {".#...####.#..#", ".#...#....#..#", ".#...###..#..#", ".#...#....#.#.", ".###.####..#.."};
+    for (int row = 38; row <= 63; row++)
+        for (int x = 0; x <= 19; x++)
+            SET_PIXEL(c, x, 63 - row, 0);
+    for (int row = 40; row <= 56; row += 4) {
+        SET_PIXEL(c, 0, 63 - row, 1); SET_PIXEL(c, 1, 63 - row, 1);
+        SET_PIXEL(c, 13, 63 - row, 1); SET_PIXEL(c, 14, 63 - row, 1);
+    }
+    for (int x = 5; x <= 9; x++) {
+        SET_PIXEL(c, x, 63 - 40, 1);
+        SET_PIXEL(c, x, 63 - 56, 1);
+    }
+    for (int row = 41; row <= 55; row++) {
+        SET_PIXEL(c, 4, 63 - row, 1);
+        SET_PIXEL(c, 10, 63 - row, 1);
+    }
+    u8 flag;
+    const int *r = RECORD(10);                  /* record 10: Track Level (pages.TRACK_LEVEL_ID) */
+    int span = r[3] - r[2], v = GET_VALUE(view, 10, &flag) - r[2];
+    int h = span > 0 ? v * 13 / span : 0;
+    if (h > 13) h = 13;
+    for (int row = 55 - h; row <= 54; row++)
+        for (int x = 6; x <= 8; x++)
+            SET_PIXEL(c, x, 63 - row, 1);
+    for (int k = 0; k < 5; k++)
+        for (int x = 0; lab[k][x]; x++)
+            if (lab[k][x] == '#')
+                SET_PIXEL(c, x, 63 - (59 + k), 1);
+}
+
 static void fsc_page_body(void *view, void *c, int page, int kind);
 
 void fsc_page_draw(void *view, void *c, int page, int kind)
@@ -1065,6 +1100,7 @@ static void fsc_page_body(void *view, void *c, int page, int kind)
     rclear(c, 20, 0, 123, 53);
     if (M == &wr_mach_cnt || M == &wr_mach_chr)
         fx_box(c);
+    lev_strip(view, c);
     for (int i = 0; i < 8; i++) {
         int j = 8 * page + i;
         if (j >= M->n)

@@ -6189,6 +6189,13 @@ def _print_hist(hist_pc: dict, name: str) -> None:
 IDLE_MH: dict = {}
 
 
+def _str_heavy() -> list:
+    """RIFT v0.41: STRATA's heaviest panel (every per-sample branch taken)"""
+    from dnfw.strata import bench as STB         # noqa: PLC0415
+    return STB.panel_knobs(DENS=127, COHE=127, RING=127, BED=127, BLUR=127, DRV=127, EROD=60, FLOW=90, MRPH=40,
+                           FORM=100, SETL=20, TURB=90, DETH=127)
+
+
 def step_rprof(init, sound, machines) -> dict:
     """RIFT v0.27 (the optimization pass): a probe, not a gate step. Each RIFT machine's cost a block on the
     unit's cost model (rcost's), less an idle frame's: a slot of the machine with no note (idle), its strike
@@ -6234,6 +6241,8 @@ def step_rprof(init, sound, machines) -> dict:
                for k, nm in enumerate(("BD", "SD BASIC", "SD VINTAGE", "CP", "CY", "PC"))},
             "CONTOUR": lambda tr: ct_frame(sound, machines, {0: (_ctr_heavy(), 48.0)}, trig=tr),
             "SPALL": lambda tr: sp_frame(sound, machines, {0: (_spl_heavy(), 48.0)}, trig=tr),
+            # RIFT v0.41: STRATA with every mechanism on (all twelve partials, COHE, RING, BED, BLUR, DRV, EROD, FLOW)
+            "STRATA": lambda tr: st_frame(sound, machines, {0: (_str_heavy(), 48.0)}, trig=tr),
             "ONESHOT": lambda tr: base_frame(sound, machines, t0=SM.TYPE_OF["ONESHOT"], overrides=smp_words(),
                                              trigger=bool(tr)).to_bytes(),
             "GRID": lambda tr: base_frame(sound, machines, t0=SM.TYPE_OF["GRID"], overrides=smp_words({SM.SAMP_REC: 4}),
