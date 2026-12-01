@@ -1340,7 +1340,8 @@ def _one_synth_mask() -> int:
     from ..fascia import machines as _f
     from ..ligature import machines as _l
     from ..digidrum import machines as _d
-    return sum(1 << t for t in (_f.TYPE, _l.TYPE, _d.TYPE))
+    from ..strata import machines as _st          # RIFT v0.41 (owner, 2026-12-01: STRATA locked to 1 like FASCIA)
+    return sum(1 << t for t in (_f.TYPE, _l.TYPE, _d.TYPE, _st.TYPE))
 
 
 def _one_voice_mask() -> int:
@@ -1363,6 +1364,9 @@ def ONE_VOICE_TYPES(_f=None, _l=None, _d=None) -> tuple:
         from ..digidrum import machines as _d
     from ..contact import machines as _cn
     from ..chorus import machines as _ch
+    from ..strata import machines as _st
+    # RIFT v0.41 (owner, 2026-12-01): STRATA too (93,000 cycles a voice, FASCIA's weight); CONTOUR, SPALL and SILT stay
+    # DYN (the owner: "i would rather contour and spall not be locked to 1"; about a quarter of a FASCIA voice each)
     # RIFT v0.33 (the release review's B1): and the FX machines: one effect a track, so a retrigger takes the
     # track's one voice and the chorus is never run twice in a block by two slots
-    return (_f.TYPE, _l.TYPE, _d.TYPE, _cn.TYPE, _ch.TYPE)
+    return (_f.TYPE, _l.TYPE, _d.TYPE, _st.TYPE, _cn.TYPE, _ch.TYPE)
