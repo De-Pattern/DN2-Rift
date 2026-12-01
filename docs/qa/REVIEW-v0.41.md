@@ -8,6 +8,12 @@ commits (`ea147d29` the first review's take-up, `90daa8e1` LOOSE and FASCIA's fl
 below it stands as written for `102a8fc`. Items here are numbered **2-**. The decisions on the first review
 (`TAKEN-v0.41.md`) were read and are not argued again.
 
+**Fired once more at 21:26 UTC, with the build session's line** (v0.41 second pass, `rc/v0.41`, `e34ead9`, the last
+released tag `v0.40`; its list: the floor after LOOSE's easing, FASCIA_FLOOR 108,000, OFF's strike at its floor
+less P/8, CONTACT and CHORUS walked first, STRATA at VOICES 1). `rc/v0.41` has not moved (`git ls-remote`), and
+every change the line names is this section's subject already (2-G1 to 2-G3, "Seen and found right"), so nothing
+was reviewed again and nothing is added.
+
 **How.** By reading (`perc/guard.py` from its words to `skipped()`, `perc/program.py`'s `quiet_rest` and
 `mnm_ages`, the diff of every source file that is not generated, the runner's and the gate's diff, CONTACT's source
 and its one-voice rule) and by running STRATA's **model** (`strata/live.py`) in Python: `docs/qa/v0.41/strata_end*.py`
