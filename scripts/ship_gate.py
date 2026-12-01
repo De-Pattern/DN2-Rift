@@ -2333,9 +2333,9 @@ def main() -> int:
                     sc = shots["p0"].shape[1] // 128
 
                     def cell(img, i):                      # RIFT v0.9, the LINE page: cell i is columns 30 (i % 4) + 1 .. + 26,
-                        x0 = 30 * (i & 3) + 1              # screen rows 11..33 (top) and 38..60 (bottom), smp_page.c
+                        x0 = 26 * (i & 3) + 20             # (RIFT v0.41: 26 apart from 20; 30 from 1 until v0.40) screen rows 11..33 (top) and 38..60 (bottom), smp_page.c
                         y0, h = (11, 23) if i < 4 else (38, 23)
-                        return img[y0 * sc:(y0 + h) * sc, x0 * sc:(x0 + 27) * sc]
+                        return img[y0 * sc:(y0 + h) * sc, x0 * sc:(x0 + 26) * sc]
                     kc = f"{lay['smp_knob_code']:#x}"
                     keys = [k for k in m if not k.startswith("types") and not k.startswith("0x42c5a9a0") and not k.startswith(kc)]
                     words = [int(m[k], 16) for k in keys[:len(FSg.CONTROLS)]]
@@ -2473,9 +2473,9 @@ def main() -> int:
                     sc = shots["p0"].shape[1] // 128
 
                     def cell(img, i):                      # RIFT v0.9, the LINE page: cell i is columns 30 (i % 4) + 1 .. + 26,
-                        x0 = 30 * (i & 3) + 1              # screen rows 11..33 (top) and 38..60 (bottom), smp_page.c
+                        x0 = 26 * (i & 3) + 20             # (RIFT v0.41: 26 apart from 20; 30 from 1 until v0.40) screen rows 11..33 (top) and 38..60 (bottom), smp_page.c
                         y0, h = (11, 23) if i < 4 else (38, 23)
-                        return img[y0 * sc:(y0 + h) * sc, x0 * sc:(x0 + 27) * sc]
+                        return img[y0 * sc:(y0 + h) * sc, x0 * sc:(x0 + 26) * sc]
                     kc = f"{lay['smp_knob_code']:#x}"
                     keys = [k for k in m if not k.startswith("types") and not k.startswith("0x42c5a9a0") and not k.startswith(kc)]
                     words = [int(m[k], 16) for k in keys[:len(FSg.CONTROLS)]]
@@ -2610,9 +2610,9 @@ def main() -> int:
                     sc = shots["p0"].shape[1] // 128
 
                     def cell(img, i):                      # RIFT v0.9, the LINE page: cell i is columns 30 (i % 4) + 1 .. + 26,
-                        x0 = 30 * (i & 3) + 1              # screen rows 11..33 (top) and 38..60 (bottom), smp_page.c
+                        x0 = 26 * (i & 3) + 20             # (RIFT v0.41: 26 apart from 20; 30 from 1 until v0.40) screen rows 11..33 (top) and 38..60 (bottom), smp_page.c
                         y0, h = (11, 23) if i < 4 else (38, 23)
-                        return img[y0 * sc:(y0 + h) * sc, x0 * sc:(x0 + 27) * sc]
+                        return img[y0 * sc:(y0 + h) * sc, x0 * sc:(x0 + 26) * sc]
                     kc = f"{lay['smp_knob_code']:#x}"
                     keys = [k for k in m if not k.startswith("types") and not k.startswith("0x42c5a9a0") and not k.startswith(kc)]
                     words = [int(m[k], 16) for k in keys[:len(FSg.CONTROLS)]]
@@ -2740,9 +2740,9 @@ def main() -> int:
                     sc = shots["p0"].shape[1] // 128
 
                     def cell(img, i):                      # RIFT v0.9, the LINE page: cell i is columns 30 (i % 4) + 1 .. + 26,
-                        x0 = 30 * (i & 3) + 1              # screen rows 11..33 (top) and 38..60 (bottom), smp_page.c
+                        x0 = 26 * (i & 3) + 20             # (RIFT v0.41: 26 apart from 20; 30 from 1 until v0.40) screen rows 11..33 (top) and 38..60 (bottom), smp_page.c
                         y0, h = (11, 23) if i < 4 else (38, 23)
-                        return img[y0 * sc:(y0 + h) * sc, x0 * sc:(x0 + 27) * sc]
+                        return img[y0 * sc:(y0 + h) * sc, x0 * sc:(x0 + 26) * sc]
                     kc = f"{lay['smp_knob_code']:#x}"
                     keys = [k for k in m if not k.startswith("types") and not k.startswith("0x42c5a9a0") and not k.startswith(kc)]
                     words = [int(m[k], 16) for k in keys[:len(FSg.CONTROLS)]]
@@ -2963,9 +2963,9 @@ def main() -> int:
                     sc = shots["p0"].shape[1] // 128
 
                     def cell(img, i):                      # RIFT v0.9, the LINE page: cell i is columns 30 (i % 4) + 1 .. + 26,
-                        x0 = 30 * (i & 3) + 1              # screen rows 11..33 (top) and 38..60 (bottom), smp_page.c
+                        x0 = 26 * (i & 3) + 20             # (RIFT v0.41: 26 apart from 20; 30 from 1 until v0.40) screen rows 11..33 (top) and 38..60 (bottom), smp_page.c
                         y0, h = (11, 23) if i < 4 else (38, 23)
-                        return img[y0 * sc:(y0 + h) * sc, x0 * sc:(x0 + 27) * sc]
+                        return img[y0 * sc:(y0 + h) * sc, x0 * sc:(x0 + 26) * sc]
                     kc = f"{lay['smp_knob_code']:#x}"
                     keys = [k for k in m if not k.startswith("types") and not k.startswith("0x42c5a9a0") and not k.startswith(kc)]
                     words = [int(m[k], 16) for k in keys[:len(FSg.CONTROLS)]]
@@ -3100,9 +3100,9 @@ def main() -> int:
                     sc = shots["p0"].shape[1] // 128
 
                     def cell(img, i):                      # RIFT v0.9, the LINE page: cell i is columns 30 (i % 4) + 1 .. + 26,
-                        x0 = 30 * (i & 3) + 1              # screen rows 11..33 (top) and 38..60 (bottom), smp_page.c
+                        x0 = 26 * (i & 3) + 20             # (RIFT v0.41: 26 apart from 20; 30 from 1 until v0.40) screen rows 11..33 (top) and 38..60 (bottom), smp_page.c
                         y0, h = (11, 23) if i < 4 else (38, 23)
-                        return img[y0 * sc:(y0 + h) * sc, x0 * sc:(x0 + 27) * sc]
+                        return img[y0 * sc:(y0 + h) * sc, x0 * sc:(x0 + 26) * sc]
                     kc = f"{lay['smp_knob_code']:#x}"
                     keys = [k for k in m if not k.startswith("types") and not k.startswith("0x42c5a9a0") and not k.startswith(kc)]
                     words = [int(m[k], 16) for k in keys[:len(CTg.CONTROLS)]]
@@ -3228,9 +3228,9 @@ def main() -> int:
                     sc = shots["p0"].shape[1] // 128
 
                     def cell(img, i):                      # RIFT v0.9, the LINE page: cell i is columns 30 (i % 4) + 1 .. + 26,
-                        x0 = 30 * (i & 3) + 1              # screen rows 11..33 (top) and 38..60 (bottom), smp_page.c
+                        x0 = 26 * (i & 3) + 20             # (RIFT v0.41: 26 apart from 20; 30 from 1 until v0.40) screen rows 11..33 (top) and 38..60 (bottom), smp_page.c
                         y0, h = (11, 23) if i < 4 else (38, 23)
-                        return img[y0 * sc:(y0 + h) * sc, x0 * sc:(x0 + 27) * sc]
+                        return img[y0 * sc:(y0 + h) * sc, x0 * sc:(x0 + 26) * sc]
                     kc = f"{lay['smp_knob_code']:#x}"
                     keys = [k for k in m if not k.startswith("types") and not k.startswith("0x42c5a9a0") and not k.startswith(kc)]
                     words = [int(m[k], 16) for k in keys[:len(CTg.CONTROLS)]]
@@ -3356,9 +3356,9 @@ def main() -> int:
                     sc = shots["p0"].shape[1] // 128
 
                     def cell(img, i):                      # RIFT v0.9, the LINE page: cell i is columns 30 (i % 4) + 1 .. + 26,
-                        x0 = 30 * (i & 3) + 1              # screen rows 11..33 (top) and 38..60 (bottom), smp_page.c
+                        x0 = 26 * (i & 3) + 20             # (RIFT v0.41: 26 apart from 20; 30 from 1 until v0.40) screen rows 11..33 (top) and 38..60 (bottom), smp_page.c
                         y0, h = (11, 23) if i < 4 else (38, 23)
-                        return img[y0 * sc:(y0 + h) * sc, x0 * sc:(x0 + 27) * sc]
+                        return img[y0 * sc:(y0 + h) * sc, x0 * sc:(x0 + 26) * sc]
                     kc = f"{lay['smp_knob_code']:#x}"
                     keys = [k for k in m if not k.startswith("types") and not k.startswith("0x42c5a9a0") and not k.startswith(kc)]
                     words = [int(m[k], 16) for k in keys[:len(CTg.CONTROLS)]]
@@ -3485,9 +3485,9 @@ def main() -> int:
                     sc = shots["p0"].shape[1] // 128
 
                     def cell(img, i):                      # RIFT v0.9, the LINE page: cell i is columns 30 (i % 4) + 1 .. + 26,
-                        x0 = 30 * (i & 3) + 1              # screen rows 11..33 (top) and 38..60 (bottom), smp_page.c
+                        x0 = 26 * (i & 3) + 20             # (RIFT v0.41: 26 apart from 20; 30 from 1 until v0.40) screen rows 11..33 (top) and 38..60 (bottom), smp_page.c
                         y0, h = (11, 23) if i < 4 else (38, 23)
-                        return img[y0 * sc:(y0 + h) * sc, x0 * sc:(x0 + 27) * sc]
+                        return img[y0 * sc:(y0 + h) * sc, x0 * sc:(x0 + 26) * sc]
                     kc = f"{lay['smp_knob_code']:#x}"
                     keys = [k for k in m if not k.startswith("types") and not k.startswith("0x42c5a9a0") and not k.startswith(kc)]
                     words = [int(m[k], 16) for k in keys[:len(CTg.CONTROLS)]]
@@ -3614,9 +3614,9 @@ def main() -> int:
                     sc = shots["p0"].shape[1] // 128
 
                     def cell(img, i):                      # RIFT v0.9, the LINE page: cell i is columns 30 (i % 4) + 1 .. + 26,
-                        x0 = 30 * (i & 3) + 1              # screen rows 11..33 (top) and 38..60 (bottom), smp_page.c
+                        x0 = 26 * (i & 3) + 20             # (RIFT v0.41: 26 apart from 20; 30 from 1 until v0.40) screen rows 11..33 (top) and 38..60 (bottom), smp_page.c
                         y0, h = (11, 23) if i < 4 else (38, 23)
-                        return img[y0 * sc:(y0 + h) * sc, x0 * sc:(x0 + 27) * sc]
+                        return img[y0 * sc:(y0 + h) * sc, x0 * sc:(x0 + 26) * sc]
                     kc = f"{lay['smp_knob_code']:#x}"
                     keys = [k for k in m if not k.startswith("types") and not k.startswith("0x42c5a9a0") and not k.startswith(kc)]
                     words = [int(m[k], 16) for k in keys[:len(CTg.CONTROLS)]]
