@@ -195,7 +195,7 @@ def test_ddr_spans_are_clear_of_the_stock_image_and_the_engine():
         assert [a for _, a, _ in ddr] == [dsp.SHFT_TABLES_DDR, dsp.PERC_TABLES_DDR, dsp.SMP_TABLES_DDR,
                                           dsp.FSC_TABLES_DDR,                             # (RIFT v0.16: ORGAN's over the link)
                                           dsp.SILT_TABLES_DDR,                            # RIFT: SILT's
-                                          dsp.LIG_TABLES_DDR,                             # RIFT: LIGATURE's
+                                          # (RIFT v0.41: LIGATURE's over the link)
                                           dsp.DIGIDRUM_TABLES_DDR,                           # RIFT: DIGIDRUM's
                                           *((dsp.PLATEAU_TABLES_DDR,) if __import__("dnfw.plateau.machines", fromlist=["x"]).ON_DSP else ()),
                                           dsp.CONTOUR_TABLES_DDR,   # RIFT v0.17: PLATEAU's (v0.21: while on the DSP); v0.20: CONTOUR's
@@ -286,7 +286,7 @@ def test_perc_code_is_in_l2_above_the_stock_image_and_below_the_uncached_window(
     for b in bootstream.walk(stock7).blocks:
         if b.count and 0x20000000 <= b.target < 0x20100000:
             assert b.target + b.count <= dsp.L2_IMAGE_END
-    assert dsp.PERC_SW == 0xBDE000 and dsp.l2_sw_to_load(dsp.PERC_SW) == dsp.PERC_L2_LOAD
+    assert dsp.PERC_SW == 0xBDA400 and dsp.l2_sw_to_load(dsp.PERC_SW) == dsp.PERC_L2_LOAD
     assert dsp.SMP_SW == 0xBF1800 and dsp.l2_sw_to_load(dsp.SMP_SW) == dsp.SMP_L2_LOAD
 
 
@@ -359,7 +359,7 @@ def test_the_block_counter_goes_on_to_perc():
     spec = json.loads((SHARC / "block_count.json").read_text(encoding="utf-8"))
     assert int(spec["load_sw"], 16) == dsp.COUNT_SW == 0x16F600
     be = bytes.fromhex(spec["object_parcels_be"])
-    assert be[spec["instruction_offsets"][-1]:].hex() == "063e00bde000"   # JUMP 0xbde000, PERC in L2 (v0.11; RIFT v0.15: 16 KB lower)
+    assert be[spec["instruction_offsets"][-1]:].hex() == "063e00bda400"   # JUMP 0xbda400, PERC in L2 (v0.11; RIFT v0.15: 16 KB lower; RIFT v0.41: in mverb's room)
     src = [ln.split("//", 1)[0].strip() for ln in (SHARC / "block_count.asm").read_text().splitlines()]
     stores = {c for c in src if c.startswith("DM(")}
     assert stores == {"DM(0x2de11c) = R8;", "DM(0x2de120) = R9;", "DM(0x2de118) = R8;",
@@ -483,7 +483,9 @@ def test_every_table_perc_reads_is_loaded_by_a_span():
     from dnfw.perc import program as PP
     if PP.RIFT:   # RIFT: the head reads no table, but the sample machines read PERC's: they stay
         assert any(x[0].startswith("PERC tables") for x in dsp.ddr_spans())
-    pdata, _ = PM.tables_bytes()
+    pdata, at_ = PM.tables_bytes()
+    if PP.RIFT:   # RIFT v0.41: only the exp2 table the sample machines read is shipped (no PERC voice reads tan)
+        pdata = pdata[:at_["tan"]]
     assert loaded(L.tables, pdata), "PERC's tables are not loaded"
 
 
@@ -504,8 +506,14 @@ def test_rift_link_tables():
     from dnfw.smear import live as SL
     from dnfw.smear import ddr as SD
     # RIFT v0.26: without the FFT vocoder, its quarter sine and pairs are not sent
-    assert len(data) == (dsp.LINK_TABLES_BYTES if SL.VOC_ON else
-                         dsp.SMEAR_VTABLES_DDR - dsp.LINK_TABLES_DDR + ((len(SD.table_bytes("vtables")) + 63) & ~63))
+    # RIFT v0.41: LIGATURE's and STRATA's after SMEAR's voice tables, where the vocoder's would be
+    assert not SL.VOC_ON
+    from dnfw.ligature import program as LGP_
+    from dnfw.strata import program as STP_
+    for at_, tb in ((dsp.LIG_TABLES_DDR, LGP_.tables_bytes()), (dsp.STRATA_TABLES_DDR, STP_.tables_bytes())):
+        o_ = at_ - dsp.LINK_TABLES_DDR
+        assert data[o_:o_ + len(tb)] == tb and not any(a == at_ for _, a, _ in dsp.ddr_spans())
+    assert len(data) == ((dsp.STRATA_TABLES_DDR - dsp.LINK_TABLES_DDR + len(STP_.tables_bytes()) + 63) & ~63)
     voff = dsp.SMEAR_VTABLES_DDR - dsp.LINK_TABLES_DDR
     assert data[voff:voff + len(SD.table_bytes("vtables"))] == SD.table_bytes("vtables")
     assert dsp.LINK_TABLES_DDR + len(data) <= dsp.LINK_READY_DDR

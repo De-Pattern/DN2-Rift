@@ -45,5 +45,5 @@ wr_count.:
       DM(0x2de124) = R8;                // MARK
       R8 = DM(0x2de11c);
       R9 = DM(0x2de120);
-      JUMP 0xbde000;                    // on to PERC, the type-5 loop (v0.11: perc.asm in L2; 0x16f780, Waverider's, until then)
+      JUMP 0xbda400;                    // on to PERC, the type-5 loop (v0.11: perc.asm in L2; 0x16f780, Waverider's, until then; RIFT v0.41: 0xbda400, 0xbde000 v0.15..v0.40)
 .wr_count..end:
