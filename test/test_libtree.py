@@ -1,6 +1,6 @@
 """v0.40: the +Drive library's folders inside folders (dnfw.sampler.libtree, csrc/sampler/lib.c).
 
-takton's report: a pack's nested folders ("TRANCE STARTER PACK/KICKS/...") showed as many
+a tester's report: a pack's nested folders ("TRANCE STARTER PACK/KICKS/...") showed as many
 top-level folders reading "TRANCE STARTER PAC". The model here is what the emulator checks
 (scripts/emu_lib_nest.py) hold the firmware's tree to, at every power cut."""
 from __future__ import annotations

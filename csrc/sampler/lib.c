@@ -82,7 +82,7 @@ _Static_assert(LIB_HI_AT > 0x6FF000u && LIB_HI_REC + LIB_HI_SECTORS <= LIB_SECTO
 #define LIB_FOLDER_AT (LIB_INDEX + LIB_INDEX_SECTORS)
 #define LIB_DATA (LIB_FOLDER_AT + LIB_FOLDER_SECTORS)
 #define LIB_NAME 36u
-/* v0.40: folders inside folders (takton's TRANCE STARTER PACK/KICKS/..: the import page sent
+/* v0.40: folders inside folders (a tester's TRANCE STARTER PACK/KICKS/..: the import page sent
  * each path as one flat name, cut at 31). A top-level folder is depth 1; LIB_DEPTH deep at most */
 #define LIB_DEPTH 6
 #define FTAG(f) (FOLD[LIB_FOLDER_BYTES * (u32)(f) + LIB_FOLDER_BYTES - 1u])

@@ -207,3 +207,27 @@ def test_the_note_is_the_frames_not_the_late_note_cell():
             if b in (1, 4):
                 v.note_on(B.note_seen(note), B.vel_seen(0.8))
             assert same(got, v.block(B.panel_seen(pan))), (cell, b)
+
+
+def test_a_runaway_loop_bounded_and_faded_at_its_note_off_bit_exact():
+    """RIFT v0.39 (the v0.37 review's F-B1; owner 2026-11-30): BEND and COUP at their ends, FDBK up: the bodies'
+    loop runs away; its state is bounded at SAT (no fault, no cut), and the note-off fades it out, bit for bit"""
+    p = dict(FM.DEFAULTS)
+    p.update(BEND=127, COUP=127, POS=64, FDBK=32)
+    v = LV.Voice(seed=1)
+    v.note_on(B.note_seen(60), B.vel_seen(1.0))
+    sat = next((k for k in range(1000) if (v.block(B.panel_seen(p)) is not None and v.sat)), None)
+    assert sat is not None, "the loop never reached SAT: pick a faster patch"
+    n = sat + 30 + 640                                   # (the fade: -80 dB, its end, in about 600 blocks)
+    got, want, first = B.compare_voice(p, [(0.0, 60, 1.0)], n, slot=0, offs={sat + 30})
+    assert first is None, first
+    assert not np.any(got[-32 * 20:])                    # faded out and ended
+    assert np.max(np.abs(got[32 * (sat - 5):32 * (sat + 30)])) > 0.01   # sounding up to the note-off
+
+
+def test_a_voice_never_bounded_ignores_its_note_off_bit_exact():
+    """RIFT v0.39: the init patch's note-off changes nothing (it rings out as before)"""
+    got, want, first = B.compare_voice(dict(FM.DEFAULTS), [(0.0, 60, 1.0)], 80, slot=2, offs={10})
+    assert first is None
+    g2, _w, _f = B.compare_voice(dict(FM.DEFAULTS), [(0.0, 60, 1.0)], 80, slot=2)
+    assert np.array_equal(got.view(np.uint32), g2.view(np.uint32))

@@ -90,7 +90,7 @@ That is what a clean return to stock needs.
 
 ## v0.40: TRIM ERROR on a unit, and what changed
 
-A v0.39 unit (paQ, Kingston 32 GB) stopped with **TRIM ERROR AT 817905**, and on a second
+A v0.39 unit (a tester, Kingston 32 GB) stopped with **TRIM ERROR AT 817905**, and on a second
 try (after a restart) further on, at **CB1905**: both are call starts in the library's
 frames (`0x700105 + 2,048 k`).
 

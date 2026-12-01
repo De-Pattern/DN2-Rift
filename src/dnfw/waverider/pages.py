@@ -600,6 +600,7 @@ def smp_c_header() -> str:
             f"#define SMP_IDX(kind) ((kind) >= SMP_KIND0 && (kind) < SMP_KIND0 + SMP_N0 ? (kind) - SMP_KIND0 : (kind) == SMP_BOUNCE_KIND ? SMP_N0 : -1)\n"
             f"#define WR_TYPES_LAST {TYPES_LAST}\n"
             f"#define WR_ONE_VOICE {_one_voice_mask():#x}u\n"     # v0.32: VOICES 1 when picked (rec.c)
+            f"#define WR_ONE_SYNTH {_one_synth_mask():#x}u\n"    # RIFT v0.38 (M-C1): the synth machines among them
             f"static const unsigned short smp_ids[SMP_N][8] = {{\n{ids}\n}};\n"
             f"static const unsigned short smp_werp2_ids[8] = {{{', '.join(str(r) for r, _sh, _lo in _smp.PAGES2['WERP'])}}};\n#define SMP_SIZE_ID {_smp.SMEAR_RECORDS['SIZE']}\n"
             f"#define SMR_STRT_ID {_smp.SMEAR_RECORDS['STRT']}\n#define SMR_SPRY_ID {_smp.SMEAR_RECORDS['SPRY']}\n"
@@ -1289,6 +1290,15 @@ chr_descriptors:
 {mstrings}
     .align 2
 """
+
+
+def _one_synth_mask() -> int:
+    """RIFT v0.38 (the v0.36 review's M-C1): FASCIA, LIGATURE and DIGIDRUM, between which a track keeps the
+    VOICES the player set (the FX machines, CONTACT and CHORUS, always start at one: rec.c)"""
+    from ..fascia import machines as _f
+    from ..ligature import machines as _l
+    from ..digidrum import machines as _d
+    return sum(1 << t for t in (_f.TYPE, _l.TYPE, _d.TYPE))
 
 
 def _one_voice_mask() -> int:

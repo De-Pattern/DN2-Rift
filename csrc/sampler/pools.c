@@ -132,7 +132,6 @@ extern int smp_lstate;
 extern volatile u32 smp_periods;
 extern int rec_busy(void);
 extern int rec_running(void);
-extern int smp_pl_is_bad(int k);
 u32 smp_pl_expect(int k, const u8 *e);
 
 /* the hooks' counters (hooks.S): the OS's LOAD (0x40042E6E) begun, succeeded (with the slot),
@@ -162,6 +161,7 @@ static int sb_cur D_ = -1;              /* the sector holding the newest superbl
 static int sb_pend D_ = 0, sb_pslot D_ = -1;
 static int boot_applied D_ = 0;                 /* v0.12: apply() ran in this power-on's pl_boot */
 static int dirty D_ = 0;                /* the pool changed since its list was written */
+static int pl_refused_act D_ = -1;              /* RIFT v0.36: the slot whose LOAD the device's refusal stopped */
 static u32 seen_loads D_ = 0, seen_news D_ = 0;
 static int sw_kind D_ = 0, sw_slot D_ = -1;
 static u32 sw_since D_ = 0, end_at D_ = 0;
@@ -290,44 +290,67 @@ static int h_ok(const u32 *h, int p)
 static int copy_read(int p, int c)
 {
     u32 s = list_sector(p, c);
-    if (pl_rd(s, 512u, HBUF) != 0 || !h_ok(HBUF, p))
+    if (pl_rd(s, 512u, HBUF) != 0)
+        return -2;                              /* RIFT v0.36 (the v0.35 review's K-A1): refused, not wrong */
+    if (!h_ok(HBUF, p))
         return -1;
     u32 fl = HBUF[5];
-    if (pl_rd(s + L_SUMS, 512u + DIR_BYTES, (void *)W_BASE) != 0
-        || csum((const u8 *)W_SUMS, 512u) != HBUF[6] || csum(W_DIR, DIR_BYTES) != HBUF[7]
+    if (pl_rd(s + L_SUMS, 512u + DIR_BYTES, (void *)W_BASE) != 0)
+        return -2;
+    if (csum((const u8 *)W_SUMS, 512u) != HBUF[6] || csum(W_DIR, DIR_BYTES) != HBUF[7]
         || le32(W_DIR) != POOL_MAGIC)
         return -1;
     if (fl & F_META) {
-        if (pl_rd(s + L_META, META_ROOM, W_META) != 0 || csum(W_META, META_ROOM) != HBUF[8])
+        if (pl_rd(s + L_META, META_ROOM, W_META) != 0)
+            return -2;
+        if (csum(W_META, META_ROOM) != HBUF[8])
             return -1;
     }
     if (fl & F_AREA) {
-        if (pl_rd(s + L_AREA, SLAREA_BYTES, W_AREA) != 0 || csum(W_AREA, SLAREA_BYTES) != HBUF[9])
+        if (pl_rd(s + L_AREA, SLAREA_BYTES, W_AREA) != 0)
+            return -2;
+        if (csum(W_AREA, SLAREA_BYTES) != HBUF[9])
             return -1;
     }
     if (fl & F_WIRE) {                          /* v0.12 */
-        if (pl_rd(s + L_WIRE, WIRE_LBYTES, W_WIRE) != 0 || csum(W_WIRE, WIRE_LBYTES) != HBUF[12])
+        if (pl_rd(s + L_WIRE, WIRE_LBYTES, W_WIRE) != 0)
+            return -2;
+        if (csum(W_WIRE, WIRE_LBYTES) != HBUF[12])
             return -1;
     }
     return 0;
 }
 
 /* the newest whole copy of list P into W_* (and the cache) -> 0; -1 none */
+u32 smp_pl_refused D_ = 0;                     /* RIFT v0.36: list reads the device refused (the gate reads it) */
 static int list_read(int p)
 {
     u32 hs[2] = {0, 0};
     int ok[2] = {0, 0};
-    for (int c = 0; c < 2; c++)
-        if (pl_rd(list_sector(p, c), 512u, HBUF) == 0 && h_ok(HBUF, p)) {
+    for (int c = 0; c < 2; c++) {
+        int r = pl_rd(list_sector(p, c), 512u, HBUF);
+        if (r != 0) {                           /* RIFT v0.37 (Y-A1): a refused header may be the newer */
+            smp_pl_refused++;                   /* copy's: taking the other could step the list back */
+            return -2;
+        }
+        if (h_ok(HBUF, p)) {
             ok[c] = 1;
             hs[c] = HBUF[3];
         }
+    }
     struct linfo *li = &LINFO[p];
     u32 top = hs[0] > hs[1] ? hs[0] : hs[1];
     int first = ok[1] && (!ok[0] || hs[1] > hs[0]) ? 1 : 0;   /* the newer header first */
     for (int t = 0; t < 2; t++) {
         int c = t == 0 ? first : 1 - first;
-        if (!ok[c] || copy_read(p, c) != 0)
+        if (!ok[c])
+            continue;
+        int r = copy_read(p, c);
+        if (r == -2) {                          /* RIFT v0.37 (Y-A1): refused, not wrong: never fall */
+            smp_pl_refused++;                   /* back to the older copy in its place */
+            return -2;
+        }
+        if (r != 0)
             continue;
         li->valid = 1;
         li->copy = (u8)c;
@@ -366,9 +389,12 @@ static int snapshot(void)
     }
     copy(W_DIR, dir, DIR_BYTES);
     for (int k = 0; k < 128; k++)
-        W_SUMS[k] = k >= POOL_SLOTS ? 0          /* RIFT v0.35 (the review's K-B2): a slot marked for its frames keeps */
-                    : smp_pl_is_bad(k) ? smp_pl_expect(k, dir + 8 + 16 * k)   /* the sum its list asked for */
-                    : smp_pl_slot_sum(k);
+    {
+        /* RIFT v0.35 (the review's K-B2), v0.36 (R-B1): a slot with no sum of its own this load (marked for its
+         * frames, read a second time, or not read yet) keeps the sum its list asked for, for this entry */
+        u32 sk = k < POOL_SLOTS ? smp_pl_slot_sum(k) : 0;
+        W_SUMS[k] = k >= POOL_SLOTS ? 0 : sk ? sk : smp_pl_expect(k, dir + 8 + 16 * k);
+    }
     if (smp_meta_ok && le32(dir + META_PTR) == META_PTR_MAGIC) {
         copy(W_META, smp_pl_metap(), META_ROOM);
         fl |= F_META;
@@ -593,14 +619,30 @@ static int meta_place_ok(const u8 *d)
  * empty pool (NEW). The image's directory, meta block and slice area are rewritten, the
  * superblock names the new owner, and the loader sends the DSP what the new pool needs (the
  * kit's samples first; a sample already in the DSP's memory costs nothing). -> 0 */
+static u32 pl_wr_held D_ = 0, pl_wr_at D_ = 0;   /* RIFT v0.36: a list write failed, and when */
+extern int smp_overlay_dirty;
+void smp_pl_say(void);
+static void held(u32 h)                        /* RIFT v0.37 (Y-B1): the browser's title follows the word */
+{
+    u32 was = pl_wr_held;
+    pl_wr_held = h;
+    if (!was != !h)                             /* (v0.38: said when it comes; the title redrawn when it goes) */
+        smp_pl_say();
+}
+
 static int apply(int kind, int slot)
 {
     int src = -1;
     if (kind == 1) {
-        if (slot >= 0 && LINFO[slot].valid && list_read(slot) == 0)
+        int r = slot >= 0 && LINFO[slot].valid ? list_read(slot) : -1;
+        if (r == -2)
+            return -2;                          /* RIFT v0.36 (K-A1): refused: no switch, the old pool stays */
+        if (r == 0)
             src = slot;
-        else if (LINFO[PL_LEGACY].valid && list_read(PL_LEGACY) == 0)
+        else if (LINFO[PL_LEGACY].valid && (r = list_read(PL_LEGACY)) == 0)
             src = PL_LEGACY;
+        else if (r == -2)
+            return -2;
     }
     int fl = 0;
     if (src < 0) {
@@ -615,8 +657,11 @@ static int apply(int kind, int slot)
     sb_pend = kind;
     sb_pslot = slot;
     sb_tdirsum = csum(W_DIR, DIR_BYTES);
-    if (sb_store() != 0)
-        return -1;
+    if (sb_store() != 0) {                      /* RIFT v0.38 (the v0.38 review's T-A1): refused before the pool */
+        sb_pend = 0;                            /* moved: no switch, as a refused read (-2); the pool, its owner */
+        sb_pslot = -1;                          /* and the intent stay the old project's */
+        return -2;
+    }
     u8 *dir = smp_pl_dirp();
     copy(dir, W_DIR, DIR_BYTES);
     smp_dir_ok = 1;
@@ -656,12 +701,26 @@ static int apply(int kind, int slot)
     smp_pl_src = src;
     smp_pl_switches++;
     dirty = 0;
+    held(0);                                    /* RIFT v0.37 (Y-B2): the word was the old project's */
     res_rev++;
     smp_load();
     return 0;
 }
 
 /* the owner's list := the pool as it is (the owner's decision 2: at once) */
+u32 smp_pl_wr_fails D_ = 0;
+
+static int write_owner(void);
+/* RIFT v0.39 (the QA chat on the independent review's RIFT-007): a list write refused outside the poll's own
+ * retry (power-on's case 6, the fill) is owed: dirty, so the poll tries it again on its back-off, with its word */
+static void owe(void)
+{
+    dirty = 1;
+    smp_pl_wr_fails++;
+    held(pl_wr_held + 1u);
+    pl_wr_at = *(volatile u32 *)0x4058E8D4u;
+}
+
 static int write_owner(void)
 {
     if (smp_pl_owner >= 0) {
@@ -672,6 +731,9 @@ static int write_owner(void)
     sb_dirsum = smp_dir_ok && smp_hi ? csum(smp_pl_dirp(), DIR_BYTES) : 0;
     sb_store();
     dirty = 0;
+    held(0);                                    /* (v0.36, R-B4) */
+    if (pl_refused_act >= 0 && !LINFO[pl_refused_act].valid)
+        pl_refused_act = -1;                    /* RIFT v0.39 (D-C1): written; a project with no list adopts the pool */
     return 0;
 }
 
@@ -764,7 +826,12 @@ static int pl_boot(void)
         return 0;
     }
     for (int p = 0; p < PL_N; p++)
-        list_read(p);
+        if (list_read(p) == -2) {
+            /* RIFT v0.36 (K-A1): a list the device refused to read is not known to be gone: the pools are
+             * off for this power-on, as for a refused superblock, so nothing takes its frames or writes it over */
+            smp_pl_boot_case = 10;
+            return 0;
+        }
     smp_pl_on = 1;
     seen_loads = seen_news = 0;
     if (!LINFO[PL_LEGACY].valid) {              /* after a send from the computer: the new pool */
@@ -777,7 +844,15 @@ static int pl_boot(void)
      * owner's -- unless it is a switch's new pool, cut before the superblock said so */
     if (smp_dir_ok && imgsum != sb_dirsum && !(sb_pend && sb_tdirsum && imgsum == sb_tdirsum)) {
         smp_pl_boot_case = 6;
-        write_owner();
+        if (write_owner() != 0)                 /* RIFT v0.39 (the QA chat on RIFT-007): owed, not dropped */
+            owe();
+    }
+    /* RIFT v0.39 (the v0.39 review's H-A1): owed, no switch at power-on either (T-B1's rule): the poll writes
+     * the list, then says NOT SWITCHED: RELOAD if the OS is on another project; the pool is not adopted */
+    if (dirty) {
+        if (act != smp_pl_owner)
+            pl_refused_act = act;
+        return 0;
     }
     if (smp_pj_loads || smp_pj_news) {          /* the OS loaded a project already: the poll's */
         smp_pl_boot_case = 2;
@@ -833,6 +908,33 @@ static int pl_boot(void)
 /* -- every UI pass ---------------------------------------------------------------------------- */
 
 static int last_lstate D_ = 0, fill_due D_ = 0;
+
+/* RIFT v0.38 (the v0.37 review's Y-B3, Y-B2): the browser's word for a list the +Drive would not take or read */
+const char *smp_pl_word(void)
+{
+    if (pl_wr_held)
+        return "PROJECT LIST NOT SAVED";
+    if (pl_refused_act >= 0 && pl_refused_act == active())
+        return "NOT SWITCHED: RELOAD";          /* (v0.38: a refused read, or the old list refused) */
+    if (smp_pl_boot_case == 10)
+        return "LIST UNREAD: RESTART";
+    return 0;
+}
+
+/* RIFT v0.38 (the v0.38 review's T-B2): the word for two seconds in the browser's title (rec.c's smp_fb_say),
+ * when it changes and when the browser opens, not held over the title's own line */
+void smp_pl_say(void)
+{
+    extern const char *smp_fb_say;
+    extern u32 smp_fb_say_at;
+    const char *w = smp_pl_word();
+    if (w) {
+        smp_fb_say = w;
+        smp_fb_say_at = *(volatile u32 *)0x4058E8D4u;
+    }
+    smp_overlay_dirty = 1;
+}
+
 
 static int same(const u8 *a, const u8 *b, u32 n)
 {
@@ -925,16 +1027,28 @@ void smp_pl_poll(void)
         int force = smp_periods - sw_since > 9000u;   /* six seconds: whatever still runs is cut */
         if (!smp_pl_idle(force))
             return;
-        if (dirty)                              /* the old project's last changes, into its list */
-            write_owner();
+        if (dirty && write_owner() != 0) {      /* the old project's last changes, into its list */
+            smp_pl_wr_fails++;                  /* (v0.36, R-B4: counted) */
+            /* RIFT v0.38 (the v0.38 review's T-B1): refused: no switch. The pool stays its owner's, whose list
+             * is tried again as before (PROJECT LIST NOT SAVED); once written the word says LOAD again */
+            held(pl_wr_held + 1u);
+            pl_wr_at = *(volatile u32 *)0x4058E8D4u;
+            smp_pl_state = 0;
+            pl_refused_act = sw_slot;
+            smp_pl_say();
+            return;
+        }
         smp_pl_state = 0;
-        apply(sw_kind, sw_slot);
+        /* RIFT v0.36 (K-A1): a switch refused for a list the device would not read leaves the pool and its owner
+         * as they were; the OS's slot is that project's, and must not adopt this pool as its own (below) */
+        pl_refused_act = apply(sw_kind, sw_slot) == -2 ? sw_slot : -1;
+        smp_pl_say();                           /* (v0.38: its word, for two seconds) */
         return;
     }
     /* no event: the slot byte moved anyway (SAVE AS, DELETE of the active slot, a project
      * received as SysEx, FORMAT): the pool stays, and is the new slot's */
     int act = active();
-    if (act != smp_pl_owner && B == E) {
+    if (act != smp_pl_owner && B == E && act != pl_refused_act) {
         smp_pl_owner = act;
         dirty = 1;
         res_rev++;
@@ -943,8 +1057,17 @@ void smp_pl_poll(void)
      * emptied for good (smp_pl_bad_fix, v0.38..v0.34): one bad read could take a recording kept only in the
      * pool. It stays silent this load (the DSP never gets its entry) and says NOT LOADED on its page; the
      * next load reads it again */
-    if (dirty && smp_pl_list_ok()) {
-        write_owner();
+    /* RIFT v0.38 (the v0.36 review's R-B4 ceiling): two seconds after the first refusal, then twice as
+     * long after each, up to a minute; pl_wr_held counts the refusals in a row */
+    u32 gap = 3000u << (pl_wr_held > 6u ? 5u : pl_wr_held ? pl_wr_held - 1u : 0u);
+    if (dirty && smp_pl_list_ok() && (!pl_wr_held || *(volatile u32 *)0x4058E8D4u - pl_wr_at >= gap)) {
+        /* RIFT v0.36 (the KEEP review's K-P1): a list the +Drive will not take is tried again every two
+         * seconds, not on every pass (the fill step below waited on it for good); smp_pl_wr_fails counts */
+        held(write_owner() != 0 ? pl_wr_held + 1u : 0u);
+        if (pl_wr_held) {
+            smp_pl_wr_fails++;
+            pl_wr_at = *(volatile u32 *)0x4058E8D4u;
+        }
         return;
     }
     /* a load has finished: the sums it read, into the list the pool came from, where that
@@ -956,8 +1079,8 @@ void smp_pl_poll(void)
     if (fill_due && smp_pl_list_ok() && smp_lstate == 4) {
         fill_due = 0;
         int p = fill_list();
-        if (p == smp_pl_owner && p >= 0)
-            write_owner();
+        if (p == smp_pl_owner && p >= 0 && write_owner() != 0)
+            owe();                              /* RIFT v0.39: the poll's retry writes it */
         else if (p == PL_LEGACY) {
             int fl = snapshot();
             if (fl >= 0)
@@ -982,6 +1105,7 @@ void smp_pl_reset(void)                         /* BEGIN or FORGET: every list i
     sb_store();
     res_rev++;
     dirty = 0;
+    held(0);
     expect_clear();
 }
 

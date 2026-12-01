@@ -330,6 +330,7 @@ PAGES = [
                                         ("PTN+NO", "Direct Jump OFF"), ("PTN+KEYBOARD", "Sustain held keyboard notes"),
                                         ("TRIG PAGE 2", "SLD enables slides; SLEN duration"), ("SLEN NXT", "Slide until next track trig"),
                                         ("FUNC+TURN", "FASCIA: TUNE in octaves; GEOM / SHIFT snap to 0"),
+                                        ("VOICE SETUP", "FASCIA, LIGATURE, DIGIDRUM start at VOICES 1: raise it for chords"),
                                         ("+DRIVE RIGHT", "SETTINGS: GUARD LOOSE (default) / SAFE / OFF"),
                                         ("CONTACT (FX)", "SRC IN / IN L / IN R / T1-16, GAIN, LEV; plays while a note holds"),
                                         ("CHORUS (FX)", "The Monomachine's chorus (kittito's port) on IN or a track: DEL, DEP, SPD, MIX, FB, LP, TRIG")]),

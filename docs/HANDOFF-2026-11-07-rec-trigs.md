@@ -307,7 +307,7 @@ again. It is Elektron's: never commit it to a repo. Pages (the PDF's page number
   Capicola source (in `/home/claude/dn2/capicola-src`) never goes into a public repo.
 - **Still owed to the owner** (from the old session): a tester's MAIN/THRES-0 answers, the
   Overbridge checklist, the 42-channel repo, the Aggregat read, the Capicola decision items, the
-  paQ erase rerun, a tester's encoder, confirming the LINKED default, the ultra-stable pass.
+  a tester erase rerun, a tester's encoder, confirming the LINKED default, the ultra-stable pass.
 
 ## Appendix: the v0.43 release notes draft (for `releases/v0.43.md` once it clears; `@@SHA@@` the build's sha256)
 

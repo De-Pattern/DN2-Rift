@@ -687,6 +687,31 @@ def _cave_free(content: bytes, cave: tuple[int, int]) -> None:
         raise ComposeError(f"the cave at {at:#010x} (+{cap}) is not free")
 
 
+_ONE_LINE_TABLE = __import__("re").compile(r"^static (const [\w ]+?(?: \*const)? ?\**)(\w+)((?:\[[^=\]]*\])+) = (.*;)(\s*(?://.*|/\*.*\*/))?$")
+
+
+def one_copy(header: str) -> str:
+    """RIFT v0.36: the generated header's one-line `static const` tables, defined once (page.c defines
+    WR_GEN_TABLES) and declared `extern` everywhere else. Each was compiled into every file that used it:
+    four copies of a machine's names, labels and choices (about 20 KB of the C chunk)."""
+    out, depth = [], 0
+    for line in header.split("\n"):
+        t = line.lstrip()
+        if t.startswith("#if"):
+            depth += 1
+        elif t.startswith("#endif"):
+            depth -= 1
+        m = _ONE_LINE_TABLE.match(line) if depth == 0 else None    # (inside an #if: a file's own, as it was)
+        if not m:
+            out.append(line)
+            continue
+        ty, name, dims, init, _c = m.groups()
+        out += ["#ifdef WR_GEN_TABLES", f"{ty.rstrip()} {name}{dims} = {init}", "#else",
+                f"extern {ty.rstrip()} {name}{dims};", "#endif"]
+    return "\n".join(out)
+
+
+
 def compose(stock: bytes, assemble, compile_c) -> dict:
     """-> {"content", "edits", "layout", "chunk"}. ASSEMBLE(source, base=...) -> bytes;
     COMPILE_C(header, base=...) -> (image, symbols, bss): csrc/waverider/page.c linked at
@@ -702,8 +727,8 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
     from .. import modversion                   # v0.39: the mod's version (VERSION), shown at the browser's top
     from . import tunings as TU                 # v0.61: the factory tunings
     from ..glass import pages as glass_pages
-    cimage, csyms, cbss = compile_c(pages.c_header() + glass_pages.c_header() + SL.c_header(stock) + TU.c_header()
-                                    + modversion.c_define(),
+    cimage, csyms, cbss = compile_c(one_copy(pages.c_header() + glass_pages.c_header() + SL.c_header(stock) + TU.c_header()
+                                             + modversion.c_define()),
                                      base=pages.C_LOAD)
     import os as _os
     if _os.environ.get("WR_ALL_SYMS"):          # RIFT v0.31: every C symbol, statics too (emu_cf_profile's map)
@@ -1040,7 +1065,7 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
                  "jmp_on", "jmp_armed", "jmp_pending", "jmp_count", "jmp_last", "jmp_loaded", "jmp_dirty",
                  "jmp_reads", "jmp_writes", "jmp_to", "jmp_from", "jmp_key", "jmp_poll", "jmp_forced", "jmp_guard", "smp_sets_asked", "smp_sets_due", "smp_sets_sent", "smp_guard_sets",  # RIFT v0.31: RIFT SETTINGS
                  # v0.38: per-project pools
-                 "smp_pj_begins", "smp_pj_ends", "smp_pj_loads", "smp_pj_news", "smp_pj_slot", "smp_pj_newslot", "smp_pj_last", "smp_blank_req", "smp_blank_sent", "smp_pl_on", "smp_pl_owner", "smp_pl_state", "smp_pl_writes", "smp_pl_switches", "smp_pl_lists_written", "smp_pl_events", "smp_pl_src", "smp_pl_boot_case", "smp_pl_gen", "smp_pl_skipped", "smp_pl_mismatch", "smp_pl_is_bad", "smp_load_retries", "smp_pl_changed", "smp_discard", "smp_rename",
+                 "smp_pj_begins", "smp_pj_ends", "smp_pj_loads", "smp_pj_news", "smp_pj_slot", "smp_pj_newslot", "smp_pj_last", "smp_blank_req", "smp_blank_sent", "smp_pl_on", "smp_pl_owner", "smp_pl_state", "smp_pl_writes", "smp_pl_switches", "smp_pl_lists_written", "smp_pl_events", "smp_pl_src", "smp_pl_boot_case", "smp_pl_gen", "smp_pl_skipped", "smp_pl_mismatch", "smp_pl_is_bad", "smp_load_retries", "smp_pl_changed", "smp_pl_again", "smp_pl_wr_fails", "smp_pl_refused", "smp_pl_word", "smp_discard", "smp_rename",
                  # v0.38: the count to the DSP after a live add (link.c K_HEAD)
                  "smp_heads", "smp_head_due", "smp_head_min", "smp_count_cover",
                  # v0.39: ERASE MOD DATA (erase.c; scripts/emu_erase.py)

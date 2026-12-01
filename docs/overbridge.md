@@ -7,7 +7,7 @@ a tester's report that Overbridge did not detect his DN2.
 
 - **a tester's report was the Overbridge suite's version, not the mod.** The plugin said the OS
   version was incompatible and asked to update the suite: Overbridge 2.26.10 is the first to
-  support Digitone II OS 1.11. ptkrm confirmed v0.39 + Overbridge 2.26.10 + Windows 11 + Live
+  support Digitone II OS 1.11. a tester confirmed v0.39 + Overbridge 2.26.10 + Windows 11 + Live
   12 works (Discord, 2026-11-05).
 - **The mod never touches** the USB descriptors or Elektron's OS version string
   (`dnfw/safety.py`, `modversion.py`): to the computer it is a Digitone II on OS 1.11.
@@ -45,7 +45,7 @@ listed in the step's record.
    and the take and the sample are right.
 5. **DSP load.** Hold FUNC on a busy pattern (the load meter) with and without Overbridge
    streaming: report both numbers.
-6. **The +DRIVE preview** is not heard through Overbridge (paQ, v0.35): expected, as the
+6. **The +DRIVE preview** is not heard through Overbridge (a tester, v0.35): expected, as the
    preview is added to the analog main after the mix Overbridge takes. Note if that matters.
 
 If the plugin refuses a kit with our machines, use Overbridge's audio device in the DAW

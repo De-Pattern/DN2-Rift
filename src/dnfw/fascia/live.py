@@ -111,6 +111,13 @@ FLOOR = 1.0e-10                  # a state under this is flushed to zero (-200 d
 IDLE = F(M.IDLE)
 OUT = F(M.OUT)
 GUARD = 1.0e4                    # a state past this means a fault: the voice rests
+# RIFT v0.39 (the v0.37 review's F-B1; owner, 2026-11-30: bound the loop, and a runaway note fades out at its
+# note-off): a state past SAT is scaled back to it at the block's end (the two bodies feeding each other no
+# longer reach GUARD and its cut); a voice so bounded fades on its note-off, REL_S to -60 dB, ending at REL_END.
+# A voice never past SAT is bit for bit as before
+SAT = F(1.0e3)
+REL_K1 = F(math.exp(math.log(1.0e-3) / (0.3 * RATE)))          # a sample's step of the fade (-60 dB in 0.3 s)
+REL_END = F(1.0e-4)                                             # -80 dB: the voice ends
 
 _SQ3 = F(math.sqrt(3.0))
 _SQ15 = F(math.sqrt(1.5))
@@ -1275,6 +1282,7 @@ class Voice:
         self.cost = 0
         self.blocks = 0
         self.end = None
+        self.sat, self.off, self.rg = False, False, F(1.0)   # RIFT v0.39 (_strike sets them again)
 
     # -- life ----------------------------------------------------------------------------
     @property
@@ -1285,6 +1293,11 @@ class Voice:
         self.on = False
         self.pending = None
         self.fading = False
+
+    def note_off(self) -> None:
+        """RIFT v0.39: the track's note-off (the frame's mask 36): a bounded voice fades from now
+        (one never bounded is left as it was: it rings out as before)"""
+        self.off = True
 
     def note_on(self, note, vel=1.0, draws=None) -> None:
         """arm a strike for the next block (a steal if the voice is sounding: that block fades
@@ -1323,6 +1336,7 @@ class Voice:
             ck = M.CLICKS[ichoice("CTYP", q["CTYP"])]
             self.clk = Click(ck, hard, (u(q["CLIK"]) * vel) * F(0.5), self.rng)
         self.t = 0
+        self.sat, self.off, self.rg = False, False, F(1.0)   # RIFT v0.39: bounded, released, the fade's gain
         self.cenv = F(1.0)                               # the chirp's exp(-t / 4 ms), a block
         self.lenv = F(1.0)                               # the LPG contour's (body loss)
         self.menv = F(1.0)                               # MORPH's exp(-t / tau)
@@ -1505,9 +1519,31 @@ class Voice:
             z = z * (LIM_TH * recip(self.lim))
         z, pc = self._post(z, ra, rb, c, q, f0, l2f0)
         cost += pc + COST["post"] * BLOCK
+        if self.sat and self.off:                        # RIFT v0.39: a bounded voice released: its fade
+            g = self.rg
+            for j in range(BLOCK):
+                g = g * REL_K1
+                z[j] = z[j] * g
+            self.rg = g
+            if g < REL_END:
+                ended = True
         self.t += BLOCK
         self.blocks += 1
         self.cost = cost
+        # RIFT v0.39: the loop bounded: a state past SAT scaled back to it (both bodies, y and d)
+        smx = F(0.0)
+        nan = False
+        for bd in (a, b):
+            if bd is not None:
+                nan = nan or bool(np.any(np.isnan(bd.y)) or np.any(np.isnan(bd.d)))
+                smx = max(smx, F(np.max(np.abs(bd.y))), F(np.max(np.abs(bd.d))))
+        if not nan and smx > SAT and np.isfinite(smx):   # (the DSP: past SAT and finite; a NaN: the fault)
+            sc = SAT * recip(smx)
+            for bd in (a, b):
+                if bd is not None:
+                    bd.y = bd.y * sc
+                    bd.d = bd.d * sc
+            self.sat = True
         if not (a.ok() and (b is None or b.ok()) and np.all(np.isfinite(z))):
             self.faults += 1
             self.on = False

@@ -149,10 +149,26 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
         sector, n, buf = struct.unpack(">3I", bytes(uc.mem_read(sp + 4, 12)))
         if address == BLK_READ:
             io["reads"] += 1
+            rs = io.get("refuse", ())           # (a set of sectors; slicebusy keeps its own count here)
+            if not isinstance(rs, (set, frozenset, tuple, int)):
+                raise TypeError(f"io['refuse'] must be a set of sectors (or slicebusy's count), not {type(rs).__name__}")
+            if isinstance(rs, (set, frozenset)) and any(sector <= x < sector + n // 512 for x in rs):
+                io["refuse_now"] = True         # RIFT v0.36 (emu_pools K-A1): the device refuses this read
+                io["refused"] = io.get("refused", 0) + 1
+                return
             data = b"".join(disk.get(sector + k, bytes(512)) for k in range(n // 512))
+            for x in sorted(io.get("garble_once", set())):    # RIFT v0.37 (emu_pools 9c): wrong once, then right
+                if sector <= x < sector + n // 512:
+                    io["garble_once"].discard(x)
+                    o = 512 * (x - sector)
+                    data = data[:o] + bytes(b ^ 0x55 for b in data[o:o + 512]) + data[o + 512:]
             uc.mem_write(buf, data)
         else:
             io["writes"] += 1
+            if any(sector <= x < sector + n // 512 for x in io.get("refuse_w", ())):
+                io["refuse_now"] = True         # RIFT v0.37 (emu_pools 10d): the device refuses this write
+                io["refused_w"] = io.get("refused_w", 0) + 1
+                return
             data = bytes(uc.mem_read(buf, n))
             for k in range(n // 512):
                 disk[sector + k] = data[512 * k:512 * k + 512]
@@ -165,6 +181,12 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
         for va in (BLK_READ, BLK_WRITE):
             machine.write(va, bytes.fromhex("70004e75"))
             uc.hook_add(UC_HOOK_CODE, blk, begin=va, end=va)
+
+        def refuse_rts(uc_, address, size, user):      # RIFT v0.36: d0 -1 at the stub's rts, as a refused read
+            if shared["io"].pop("refuse_now", False):
+                uc_.reg_write(K.UC_M68K_REG_D0, 0xFFFFFFFF)
+        uc.hook_add(UC_HOOK_CODE, refuse_rts, begin=BLK_READ + 2, end=BLK_READ + 2)
+        uc.hook_add(UC_HOOK_CODE, refuse_rts, begin=BLK_WRITE + 2, end=BLK_WRITE + 2)
     machine.write(BLK_READY, struct.pack(">I", 1))
     machine.write(BLK_SECTORS, struct.pack(">I", 0x3A00000))   # 29 GiB
 
@@ -2121,7 +2143,7 @@ def main() -> int:
                          "stack": bytes(uc.mem_read(sp, 96)).hex()})
     alive = []
     uc.hook_add(UC_HOOK_CODE, fault_reporter, begin=0x4011EA6A, end=0x4011EA6A)
-    # v0.38: a free() of an address on the running stack (blskk's crash: stock grew a vector
+    # v0.38: a free() of an address on the running stack (a tester's crash: stock grew a vector
     # slc_keynotes had put on its stack, and freed the stack buffer to the heap; the heap is
     # then corrupt and the unit crashes later, anywhere). Every heap free goes through
     # 0x40120270 (operator delete 0x4001a0d2 jumps there); its pointer at sp + 4

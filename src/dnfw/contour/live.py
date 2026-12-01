@@ -173,7 +173,7 @@ class Voice:
                 self.px = frac(F(self.px + F(ixs + F(fbs * fz))))
                 self.py = frac(F(self.py + F(iys + F(fbs * fz))))
                 self.pd = frac(F(self.pd + ids))
-                dr = F(drft * sin_turns(self.pd))
+                dr = F(drft * sin_turns(self.pd)) if drft > F(0.0) else F(0.0)   # RIFT v0.40: DRFT 0, no sine
                 uy = sin_turns(F(F(self.py + QUART) + dr))
                 ux = sin_turns(F(F(self.px + F(fm * uy)) + dr))
                 x0 = F(sx * ux)

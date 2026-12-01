@@ -19,7 +19,7 @@ an `alive` checkpoint. A seed fails on:
   screen: hung. (Checkpoints with no new frame are reported, not failed: nothing may have
   needed a redraw.)
 
-v0.38 (blskk: "arpeggiator, note edit and sampler make the digitone crash"): first a fixed
+v0.38 (a tester: "arpeggiator, note edit and sampler make the digitone crash"): first a fixed
 scenario (`scenario_steps`: a SLICE track with SLCE at NOTE, its arp on, KEYBOARD in CHORD
 MEMORY mode with 12-note chords, PLAY, keys held while the sequencer ticks through its ISR,
 the RECORDER and the ARP page up), which must also show the arp's state changed; the seeds' actions
@@ -55,7 +55,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 KIT = 0x4210C08C
 SOUND = 1163
-# v0.38 (blskk: "arpeggiator, note edit and sampler make the digitone crash"): the stock arp,
+# v0.38 (a tester: "arpeggiator, note edit and sampler make the digitone crash"): the stock arp,
 # KEYBOARD and its chord memories (what NOTE EDIT stores) on the sample machines. The arp's
 # own settings in the sound (docs/arp-hidden-modes.md): MODE, RNG, LEN, the step mask
 ARP_MODE, ARP_RNG, ARP_LEN, ARP_MASK = 351, 353, 355, 356
@@ -212,7 +212,7 @@ def judge(r: dict, lay, baseline_pages: set, real_isr: bool = False) -> tuple[bo
     # last probe's)
     facts = {"no memory fault from the mod's code": not in_ours,
              # v0.38: a heap free() of an address on the running stack corrupts the heap
-             # (slc_keynotes' 8-note stack vector, grown by stock: blskk's crash)
+             # (slc_keynotes' 8-note stack vector, grown by stock: a tester's crash)
              "no stack address freed to the heap": not r.get("stack_frees"),
              "the last probe: out of everything, two page keys each change the screen": probe_ok,
              "frames composed by the end": len(al) >= 2 and al[-1]["frames"] > al[0]["frames"]}

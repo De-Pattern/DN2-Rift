@@ -21,6 +21,7 @@
  * One subject: drawing the page. What the controls are is `wr_gen.h`, generated
  * from dnfw.waverider.pages.
  */
+#define WR_GEN_TABLES                   /* RIFT v0.36: the generated tables are defined here, once (coldfire.one_copy) */
 #include "wr_gen.h"
 
 typedef unsigned int u32;

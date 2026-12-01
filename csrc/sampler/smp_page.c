@@ -1122,14 +1122,23 @@ static void waveform(void *c, int slot, int x0, int cy)
             for (int x = bx - 24; x <= bx + 24; x++)
                 SET_PIXEL(c, x, y, 0);
         int named = slot >= 1 && slot <= smp_count() && smp_name(slot - 1)[0];
-        int loading = named && smp_lstate != 0 && smp_lstate != 4;
+        extern int smp_booted;                  /* RIFT v0.36 (the KEEP review's K-C5): before the first load */
+        extern int smp_pl_busy(void), smp_load_owed(void);   /* (v0.36, R-C1: a switch or a retry still to come) */
+        int loading = named && ((smp_lstate != 0 && smp_lstate != 4) || smp_booted != 2 || smp_pl_busy()
+                                || smp_load_owed());
         extern u32 smp_walk, smp_walk_total;    /* v0.31: how far the pool's load is */
         static char pc[12] __attribute__((section(".data")));
+        static u32 pc_top __attribute__((section(".data"))) = 0;
+        if (!loading)
+            pc_top = 0;
         if (loading && smp_walk_total) {
             u32 p = smp_walk_total > 0x01000000u ? smp_walk / (smp_walk_total / 100u)
                                                  : smp_walk * 100u / smp_walk_total;
             if (p > 99u)
                 p = 99u;
+            if (p < pc_top)                     /* RIFT v0.37 (Y-C1): a second read adds to the total; */
+                p = pc_top;                     /* the figure holds rather than falls */
+            pc_top = p;
             const char *w = "LOADING ";
             int i = 0;
             while (w[i]) { pc[i] = w[i]; i++; }
@@ -1765,15 +1774,22 @@ int smp_fb_unused_scan(u32 used[4])
 int smp_fb_mark_unused(void)
 {
     u32 used[4];
-    smp_fb_unmark_all();
-    if (smp_fb_unused_scan(used))
-        return -1;
+    if (smp_fb_unused_scan(used))               /* RIFT v0.37 (Y-C6): the player's own ticks are kept */
+        return -1;                              /* unless there is something to tick in their place */
     int n = 0;
-    for (int k = 0; k < 128; k++)
-        if (!smp_slot_empty(k) && !((used[k >> 5] >> (k & 31)) & 1u)) {
-            smp_fb_mark(k, 1);
-            n++;
-        }
+    for (int pass = 0; pass < 2; pass++) {
+        if (pass && !n)
+            break;
+        if (pass)
+            smp_fb_unmark_all();
+        for (int k = 0; k < 128; k++)
+            if (!smp_slot_empty(k) && !((used[k >> 5] >> (k & 31)) & 1u)) {
+                if (pass)
+                    smp_fb_mark(k, 1);
+                else
+                    n++;
+            }
+    }
     return n;
 }
 
@@ -2317,8 +2333,13 @@ void smp_fb_draw(void *c, int samp)
     char num[4];
     num3(num, samp);
     int marks = smp_fb_mark_count(), pend = smp_lib_pending();
+    extern const char *smp_fb_say;              /* RIFT v0.37: a word for two seconds (SEL UNUSED's answer) */
+    extern u32 smp_fb_say_at;
+    u32 now_f = *(volatile u32 *)0x4058E8D4u;
     if (pend)                                   /* v0.31: LOAD TO PROJECT under way */
         LABEL(c, 64, 57, "LOADING TO PROJECT %d", pend);
+    else if (smp_fb_say && now_f - smp_fb_say_at < 3000u)
+        LABEL(c, 64, 57, "%s", smp_fb_say);
     else if (marks)
         LABEL(c, 64, 57, "%d SELECTED", marks);
     else if (smp_fb_store == -1)

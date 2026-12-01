@@ -54,6 +54,7 @@ VEL_OFFSET = 52                                  # the frame's header word 52 + 
 NOTE_OFFSET = 2                                  # the frame's header word 2 + 2t: the trig's note << 8 | fine
 NOTE_CELLS = 0x254B14
 TRIG_WORD = 0x25C4AC
+OFF_WORD = 0x25C4B0                              # RIFT v0.39: the frame's mask 36: the note-off, low half, bit t
 BUFFERS = 0x254A60
 FRAME = 0x25C48C
 
@@ -123,7 +124,7 @@ POST = ("ring", "shift", "form", "watr", "fold", "char", "vca")
 VOICE = St().w("on", "pending", "fading", "pnote", "pvel", "note", "vel", "blocks", "rng",
                "cenv", "lenv", "menv", "venv", "rattle", "dc_x", "dc_y", "lim", "ring_ph", "morph",
                "ppok", "pp_l2", "pp_ge", "bratio", "ka", "kb", "clk", "sh_on", "fo_on", "wa_on",
-               "seed", "magic")
+               "seed", "magic", "sat", "off", "rg")   # RIFT v0.39: bounded, released, the fade's gain
 VOICE.w("lv", n=7).w("par", n=7).w("parok", n=7).w("obp", n=BLOCK)
 VOICE.sub("A", BODY).sub("B", BODY).sub("EA", EXC).sub("EB", EXC).sub("CK", CLK) \
     .sub("SH", SHF).sub("FO", FORM).sub("WA", WAT)
@@ -308,6 +309,7 @@ def _consts() -> dict:
     c["EXP2_C"], c["SIN_C"], c["COS_C"] = LV.EXP2_C, LV.SIN_C, LV.COS_C
     c["EXPM1_C"], c["TANH_N"], c["TANH_D"] = LV.EXPM1_C, LV.TANH_N, LV.TANH_D
     c["SIN_TOP"] = LV._TOP
+    c["SAT"], c["REL_K1"], c["REL_END"] = LV.SAT, LV.REL_K1, LV.REL_END     # RIFT v0.39 (F-B1)
     for k, q in (("FORM", 8.0), ("LP", math.sqrt(0.5)), ("AN", 3.0), ("CAR", 14.0)):
         c[f"KK_{k}"] = F(1.0) * LV.recip(F(q))          # live.SVF.set's kk for a scalar q
     return c
@@ -1296,6 +1298,13 @@ class FP(Gen):
             p.st(C["t"], 9)
         self.read_note()
         V = self.V
+        # RIFT v0.39: the track's note-off (the frame's mask 36, low half, bit t): a bounded voice fades
+        p.ld(0, OFF_WORD)
+        p.iconst(1, 1)
+        p.ld(9, C["t"])
+        PP._shift_by(p, 1, 9)
+        p.iop(0, 0, "AND", 1)
+        p.ifz(0, "NE", lambda: self.iset(V("off"), 1))
         # the life words: exactly 1, or 0 (garbage is off)
         for f in ("on", "pending", "fading"):
             self.ld(0, V(f))
@@ -1486,6 +1495,9 @@ class FP(Gen):
         p.iconst(5, 0)
         p.loop_r(10, 21 + BLOCK, lambda: p.stpost(1, 5), one=11)
         self.iset(V("on"), 1)
+        self.iset(V("sat"), 0)                  # RIFT v0.39: not bounded, not released, the fade's gain 1
+        self.iset(V("off"), 0)
+        self.set(V("rg"), Kc(1.0))
 
     def set_exc(self, which: str) -> None:
         """I3 = exciter EA or EB, its pointer in u2"""
@@ -2597,15 +2609,64 @@ class FP(Gen):
             self.jloop(lambda: self.set(J("Z"), J("Z") * c("tmp0")))
         self.cmp(V("lim"), "GT", kf("LIM_TH"), guard)
         self.rt("post", lambda: self.post())
+
+        def rel():                              # RIFT v0.39: a bounded voice released: its fade
+            self.set(c("tmp5"), V("rg"))
+
+            def s():
+                self.set(c("tmp5"), c("tmp5") * Kc(kf("REL_K1")))
+                self.set(J("Z"), J("Z") * c("tmp5"))
+            self.jloop(s)
+            self.set(V("rg"), c("tmp5"))
+            self.cmp(V("rg"), "LT", kf("REL_END"), lambda: self.iset(ci("ended"), 1))
+        self.iflag(V("sat"), lambda: self.iflag(V("off"), rel))
         self.ld(8, V("blocks"))
         p.iconst(12, 1)
         p.iop(8, 12, "+", 8)
         self.st(V("blocks"), 8)
-        # the fault test: a state non-finite or past GUARD, or the output non-finite -> rest
-        self.iset(ci("pon"), 0)
+        # RIFT v0.39 (the v0.37 review's F-B1; the v0.39 review's H-B2): one walk of both bodies' modes for the
+        # largest |y| or |d|, as bits (an integer max: a NaN's bits are above every finite's and infinity's); past
+        # SAT and finite: both bodies scaled back to SAT (no fault after); else the fault test on that one number
+        md = self.md
+        p.iconst(0, 0)
+        p.st(C["tmp6"], 0)
+
+        def walk():
+            for f in ("y", "d"):
+                self.ld(0, md(f))
+                p.iconst(1, 0x7FFFFFFF)
+                p.iop(0, 0, "AND", 1)
+                p.ld(1, C["tmp6"])
+                p.iop(1, 1, "MAX", 0)
+                p.st(C["tmp6"], 1)
         self.set_body("A")
-        self.rt("bad", lambda: self.bad_body())
-        self.icmp(V("kb"), "NE", OFF, lambda: (self.set_body("B"), self.rt("bad", lambda: self.bad_body())))
+        self.mloop("cnt0", walk)
+        self.icmp(V("kb"), "NE", OFF, lambda: (self.set_body("B"), self.mloop("cnt0", walk)))
+        self.iset(ci("pon"), 0)
+
+        def bound():
+            self.set(c("tmp5"), Kc(kf("SAT")) * recip(c("tmp6")))
+
+            def sc():
+                self.set(md("y"), md("y") * c("tmp5"))
+                self.set(md("d"), md("d") * c("tmp5"))
+            self.set_body("A")
+            self.mloop("cnt0", sc)
+            self.icmp(V("kb"), "NE", OFF, lambda: (self.set_body("B"), self.mloop("cnt0", sc)))
+            self.iset(V("sat"), 1)
+
+        def fault_test():                       # (bad_body's, on the walk's largest)
+            p.ld(0, C["tmp6"])
+            p.iconst(1, bits(1.0e4))
+            p.if_(0, "GE", 1, lambda: self.iset(ci("pon"), 1), kind="i")
+
+        def past_sat():
+            p.ld(0, C["tmp6"])
+            p.iconst(1, 0x7F800000)
+            p.if_(0, "LT", 1, bound, fault_test, kind="i")
+        p.ld(0, C["tmp6"])
+        p.iconst(1, bits(f32(kf("SAT"))))
+        p.if_(0, "GT", 1, past_sat, kind="i")   # (at most SAT: under GUARD, no fault: the v0.39 review's D-C4)
 
         def zbad():
             self.ld(0, J("Z"))

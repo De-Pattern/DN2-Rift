@@ -56,6 +56,8 @@ typedef unsigned char u8;
 #define K_TRIG1 25                              /* the sixteen [TRIG] keys: 25..40 (digikit's panel map) */
 enum { K_PLUS = 52, K_MINUS = 54 };          /* RIFT v0.36: the transpose keys [+] and [-] (upstream degreetranspose's codes) */
 u32 smp_combo_opens __attribute__((section(".data"))) = 0;   /* RIFT v0.36: [+] + [-] opened +DRIVE's menu (the gate reads it) */
+const char *smp_fb_say __attribute__((section(".data"))) = 0;   /* RIFT v0.37: the browser's word for two seconds */
+u32 smp_fb_say_at __attribute__((section(".data"))) = 0;
 u32 smp_pm_at[2] __attribute__((section(".data"))) = {0, 0};   /* RIFT v0.34: when [-] (0) and [+] (1) went down */
 enum { PM_HOLD = 180 };                         /* 120 ms at 1,500 frames a second */
 enum { K_TRIG = 1, K_MOD = 6, K_PRESET = 7, K_SETTINGS = 8, K_YES = 10, K_UP = 11, K_NO = 12,
@@ -728,6 +730,8 @@ static void combo_open(void)
     smp_fb_mcur = 1;
     smp_overlay_dirty = 1;
     smp_combo_opens++;
+    extern void smp_pl_say(void);
+    smp_pl_say();                               /* RIFT v0.38 (T-B2): a list's word, at the browser's opening */
 }
 /* RIFT v0.34 (the review's S-B5): both keys put down together open it once both have been down
  * PM_HOLD frames (decided here, in the poll, not only on the second key's press, which wants the
@@ -747,6 +751,10 @@ static void combo_poll(void)
 void rec_poll(void)
 {
     combo_poll();
+    if (smp_fb_say && *(volatile u32 *)0x4058E8D4u - smp_fb_say_at >= 3000u) {
+        smp_fb_say = 0;                         /* RIFT v0.37 (Y-B1): the word goes by itself */
+        smp_overlay_dirty = 1;
+    }
     extern void tn_poll(void);                  /* v0.61: the project's tuning (tune.c) */
     tn_poll();
     /* v0.48: a turned control's value shows for a second (smp_page.c shows()); then its
@@ -1055,6 +1063,34 @@ static void fsc_write_defaults(const wr_mach_t *M, u32 track)
     }
 }
 
+/* v0.48: a fresh ONESHOT/STRETCH/REPITCH/BOUNCE starts at the DT2's LEN, 120.00 (fmt.c smp_fine). The
+ * commit sets the shared record's default, WaveTone's 0x7f00 while the records are still stock; anything
+ * left above 120.00 is put at it. RIFT v0.38 (the v0.38 review's T-C3): TRK + CLEAR's too */
+static void len_fresh(u32 track)
+{
+    extern int smp_fine_mask(int kind);
+    if (!(smp_fine_mask(SOUND_TYPE(track) - 4) & 2))
+        return;
+    volatile unsigned short *len = (volatile unsigned short *)(KIT + 52u + 1163u * track + 0x14u + 2u * 45u);
+    u32 owner = UI_OWNER();
+    u32 ps = owner && *len > 0x7800 ? PARAM_SET(owner, SMP_LEN_ID, track) : 0;
+    if (ps)
+        SET_VALUE(ps, SMP_LEN_ID, 0x7800u, track, 0, 0, 1);
+}
+
+/* a FLEX track's own start (v0.49, v0.51; RIFT v0.38: TRK + CLEAR too, the v0.36 review's M-B1) */
+static void flex_fresh(u32 track)
+{
+    /* the sound's BUF word where the knob writes it and rectrig.c's ctl() reads it (sound + 20 +
+     * 2 x slot 35; v0.49 wrote + 48, slot 49, and BUF stayed at its shared default) */
+    volatile unsigned short *buf = (volatile unsigned short *)(KIT + 52u + 1163u * track + 20u + 2u * 35u);
+    *buf = 0;
+    /* v0.51: and FLEX REC's settings at their defaults (rectrig.c fx_get: unmarked, whatever
+     * the words held) */
+    volatile unsigned short *src = (volatile unsigned short *)(KIT + 52u + 1163u * track + 20u + 2u * 38u);
+    *src = (unsigned short)(*src & 0xFF00u);
+}
+
 /* RIFT v0.4: TRK + CLEAR has re-initialised TRACK's sound from stock's record defaults
  * (hooks.S fsc_clear_hook): a FASCIA or ORGAN track gets its machine's own instead */
 void fsc_cleared(u32 track)
@@ -1064,6 +1100,10 @@ void fsc_cleared(u32 track)
         fsc_write_defaults(M, track);
     else if (track < 16 && KIT && SOUND_TYPE(track) == SMP_WERP_KIND + 4)
         smr_write_defaults(track);              /* RIFT v0.16: and SMEAR its own */
+    else if (track < 16 && KIT && SOUND_TYPE(track) == SMP_BOUNCE_KIND + 4)
+        flex_fresh(track);                      /* RIFT v0.38 (M-B1): and FLEX on BUF 01 again */
+    if (track < 16 && KIT && !M)
+        len_fresh(track);                       /* RIFT v0.38 (T-C3): and the sample machines' LEN */
 }
 
 /* v0.50 (a tester: "can't set the record buffer"): FLEX REC's C turns the track's BUF, the SYN page's
@@ -1175,26 +1215,12 @@ u32 smp_machine_commit(u32 model, u32 track, u32 type, u32 a, u32 b)
     /* v0.48: a fresh ONESHOT/STRETCH/REPITCH/BOUNCE starts at the DT2's LEN, 120.00 (fmt.c
      * smp_fine). The commit sets the shared record's default, WaveTone's 0x7f00 while the
      * records are still stock; anything left above 120.00 is put at it. */
-    extern int smp_fine_mask(int kind);
-    if (track < 16 && KIT && SOUND_TYPE(track) == (int)type && was != (int)type
-        && (smp_fine_mask((int)type - 4) & 2)) {
-        volatile unsigned short *len = (volatile unsigned short *)(KIT + 52u + 1163u * track + 0x14u + 2u * 45u);
-        u32 owner = UI_OWNER();
-        u32 ps = owner && *len > 0x7800 ? PARAM_SET(owner, SMP_LEN_ID, track) : 0;
-        if (ps)
-            SET_VALUE(ps, SMP_LEN_ID, 0x7800u, track, 0, 0, 1);
-    }
+    if (track < 16 && KIT && SOUND_TYPE(track) == (int)type && was != (int)type)
+        len_fresh(track);
     /* v0.49: a fresh FLEX track starts on BUF 01 (docs/flex-design.md): BUF sits on PERC's slot 35,
      * whose shared default is not 0 (it read BUF 06) */
     if (track < 16 && KIT && SOUND_TYPE(track) == (int)type && was != (int)type && (int)type == SMP_BOUNCE_KIND + 4) {
-        /* the sound's BUF word where the knob writes it and rectrig.c's ctl() reads it (sound + 20 +
-         * 2 x slot 35; v0.49 wrote + 48, slot 49, and BUF stayed at its shared default) */
-        volatile unsigned short *buf = (volatile unsigned short *)(KIT + 52u + 1163u * track + 20u + 2u * 35u);
-        *buf = 0;
-        /* v0.51: and FLEX REC's settings at their defaults (rectrig.c fx_get: unmarked, whatever
-         * the words held) */
-        volatile unsigned short *src = (volatile unsigned short *)(KIT + 52u + 1163u * track + 20u + 2u * 38u);
-        *src = (unsigned short)(*src & 0xFF00u);
+        flex_fresh(track);
         /* v0.54 (owner: "so the user hears the playback trig playing by default"): the track's
          * trig LEN (TRIG page 1, the pattern's per-track byte stock's setter 0x4004eecc writes:
          * pattern + 1153 + 1701 x track; stock's default 14 is 1/16) at INF (127, the knob's
@@ -1232,7 +1258,10 @@ u32 smp_machine_commit(u32 model, u32 track, u32 type, u32 a, u32 b)
      * does. Only when the machine is picked: a loaded kit keeps its VOICES, and the menu raises them.
      * (The DN2 mk2 line's v0.637/v0.640, kittito's, read for the setter and the allocator.) */
     if (track < 16 && KIT && (u32)type < 32u && (WR_ONE_VOICE >> type & 1u)
-        && SOUND_TYPE(track) == (int)type && was != (int)type) {
+        && SOUND_TYPE(track) == (int)type && was != (int)type
+        && !(was >= 0 && was < 32 && (WR_ONE_SYNTH >> was & 1u) && (WR_ONE_SYNTH >> type & 1u))) {
+        /* RIFT v0.38 (M-C1): from FASCIA, LIGATURE or DIGIDRUM to another of them the player's count is kept;
+         * the FX machines always start at one (one effect a track) */
         u32 root = UI_OWNER();
         if (root) {
             VOICES_SET(root + VOICE_ALLOC, track, 1u);
@@ -2248,7 +2277,7 @@ u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock
     /* v0.35: a held key's repeat (bit 3 with bit 0: the stock UI's key task sends these
      * while a key stays down, and stock's own handlers take them only where a hold means
      * something, its lists' arrows). Ours read every bit-0 item as a press, so a held
-     * FUNC + YES in +DRIVE restarted its preview on each (misterairplane, v0.33), a held
+     * FUNC + YES in +DRIVE restarted its preview on each (a tester, v0.33), a held
      * YES ticked and unticked, and a held arrow stepped twice (our own timed repeat, v0.30,
      * and stock's). A repeat of a key whose press we took is ours and does nothing. */
     if (it[0] == IT_KEY && down && (flags & F_REPEAT) && code < 32 && (eaten >> code & 1)) {
@@ -2573,7 +2602,13 @@ u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock
                         smp_fb_mark_here();     /* v0.40: the list's own samples */
                 } else if (code == K_YES && act == 8) {     /* v0.45: SELECT UNUSED, then UNLOAD n? */
                     extern int smp_fb_mark_unused(void);
-                    smp_fb_menu = smp_fb_mark_unused() > 0 && (slot >= 0 || on_folder) ? 2 : 0;
+                    int un = smp_fb_mark_unused();
+                    smp_fb_menu = un > 0 && (slot >= 0 || on_folder) ? 2 : 0;
+                    if (un <= 0) {                  /* RIFT v0.37 (the v0.34 review's C8): say why nothing came */
+                        smp_fb_say = un < 0 ? "CAN'T TELL WHAT'S USED" : "NOTHING UNUSED";
+                        smp_fb_say_at = *(volatile u32 *)0x4058E8D4u;
+                        smp_overlay_dirty = 1;
+                    }
                 } else if (code == K_YES && act == 2 && (slot >= 0 || on_folder)) {
                     smp_fb_menu = 2;            /* DELETE: asked first */
                 } else if (code == K_YES && act == 5) {     /* v0.33: MOVE SELECTED: these, */
