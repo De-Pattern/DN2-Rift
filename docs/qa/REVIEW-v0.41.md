@@ -39,9 +39,11 @@ What else a player would meet:
 - **G-C1** STRATA's trigger block is booked 60,000 by the guard; the commit that sets it measures its strike at
   93,367. FASCIA's is booked the same way.
 
-**For the owner's ear:** nothing new from this pass (no sound-touching optimization made; none in v0.41 but
-ORGAN's breath and bound, whose renders are the build session's to send). SPALL held, with and without the
-rest, is worth one listen once Q-B1 is decided.
+**For the owner's ear** (eight short renders from the models, sent with the message, not in the tree): SPALL's
+init patch held 4 s as the model plays it, and the same cut where the quiet rest would end it (this pass's
+reading of the rule, not a DSP run); SILT's MORPH at 0, 120 and 127; STRATA's FORM at 64, 16 and 0. No
+sound-touching optimization was made here. ORGAN's new breath and bound are v0.41's own sound change: their
+renders are the build session's to send.
 
 ## 2. Findings
 
