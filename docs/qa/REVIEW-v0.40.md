@@ -20,6 +20,16 @@ gate step was run, and nothing was built. Every finding says *read* or *measured
 estimate (the model's steps + 4 for an L2 access + 8 for a DDR one, the weights read off the plan's rows); it
 is **not** `rcost` and not the unit's cycles. Nothing here is a gate result.
 
+## 0. Fired a second time: the same commit, with the build session's line (section 8)
+
+The task fired again at 01:42 UTC with the line: v0.40, `rc/v0.40`, `ff2fb2d`, the last released tag `v0.35`,
+v0.38 and v0.39 gated next, and four things to look at (`dsl.par` / `loop_par`, the L1 copies, the return
+words, LIGATURE's kept wiring). `rc/v0.40` has not moved (`git fetch`), so nothing was reviewed again. Three
+of the four were this report's subject already (V-C1 to V-C4 and "Seen and found right"). The first had only
+been read, so **section 8 is that one, run**, and it adds one finding (V-B2). One thing in the line does not
+match the remote: it names `rc/v0.39` at `c340094` as v0.40's base, and `rc/v0.40` does not contain `c340094`
+(it is cut at `be66ef3`; V-C6).
+
 ## 1. Headline
 
 **Nothing in v0.40 could harm a unit, and nothing in it loses data.** No ColdFire C changed since `5b94816`
@@ -304,3 +314,46 @@ instead (section 3).
 - What stock's chain does with a sample past 1.0 (O-B1).
 - The screens: no page changed in this release.
 - The users' reports (section 4).
+
+## 8. The second firing: `dsl.par` and `loop_par`
+
+*Measured* in run mode (`docs/qa/v0.40/par_checks.py`, 13 checks, all pass) and *read* in the emitted code.
+
+- **The semantics the model gives them are the core's**: every operand is read before anything is written
+  (`F9 = F0 * F5, F8 = F9 + F14` adds the old F9: checked), and a store in the same instruction takes its
+  source's old value (checked; `loop_par`'s tail and FASCIA's `("+", 13, 13, 3), ("st", 1, 15)` lean on it).
+- **A NaN, an overflow and an underflow give `fop`'s words** (all ones, infinity, zero: checked against `fop`
+  side by side), so the v0.34 rule about NaN inputs holds through the new loop.
+- **The asserts have controls that fail**: a multiplier operand outside F0..F3 x F4..F7, an ALU operand
+  outside F8..F11 and F12..F15, two writes to one register, a load into a computed register, an integer
+  subtract beside a multiply, and a `loop_par` body that changes its ONE register are each refused. No test in
+  `test/` exercises `par` or `loop_par` by name: these controls are worth keeping as one.
+- **The emitted code**: `fascia.asm` has 16 multiply-with-ALU instructions; all 16 are inside the operand
+  classes (counted from the text).
+- **The four bodies of `fast()`** (`fascia/program.py:2935-3008`) read against the loop they replace: the same
+  products and sums per mode, in the same order; held by the 9 distinct FASCIA outputs of section 1 (init,
+  MEMB, ATK, MORPH, BUZZ, DUST, HARD, CLIK at 127), which cover the input and no-input bodies and og 1.
+  MORPH's ramp keeps the old loop.
+
+**V-B2 (B, *read*). Nothing in the gate holds "only the forms stock uses".** The plan's rule for this release
+is that every new instruction form is one stock 1.11 itself uses, and `dsl.par`'s docstring gives
+`docs/sharc-multifunction.md` as where that is shown. **That file is not in the tree** (nor on `main`), and no
+script checks it: `gate_hwrules.py` checks loop shape, branch spacing and same-DAG transfers, not whether a
+form occurs in stock; the runner is an emulator, and an emulator accepting an encoding says nothing about the
+silicon (the ColdFire's `lfo4-bridge` fault was exactly that, and `check_coldfire.py` is its answer). So the
+proof that the multiply-subtract and the compute-with-transfer forms are stock's rests on a note that was not
+committed, and the first flash is the first test. It cannot harm a unit (a wrong form is a silent or crashed
+DSP, recovered by flashing), so B, not A. **To take, before the gate if it is quick:** commit the note, and
+add the SHARC twin of `check_coldfire.py` as a gate step: every opcode skeleton in our section-7 code (the
+fixed bits of each instruction type, compute field included) occurs in stock's; its control, one of ours
+patched to a form stock lacks, fails. Not run here (no selache).
+
+**The other three, in one line each:** the L1 copies and what reads those words around them: section 2,
+"Seen and found right" (nothing found; V-C4 is the only waste). The return words: V-C3 (right; the span is
+full). LIGATURE's invalidation: the slot's number, its 25 words and `wc_ok` are all compared, a fresh voice
+zeroes all three, and only `decode` writes `rows`; the hole is the second read (V-C1, run in `lig_torn.py`).
+
+**Not checked (this firing):** the encodings themselves (no assembler here); `hwrules` on the new four-
+instruction copy loops (two loads through I1 then two stores through I4, a branch every fourth instruction:
+the commits say PASS); a denormal product, which the model keeps and `fop` keeps the same way (older than
+this release).
