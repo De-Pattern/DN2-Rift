@@ -135,8 +135,13 @@ VOICE_WORDS = VOICE.n
 # 26,641, 25,400 and 28,125 cycles a block at most, the tap's own reads counted in.
 # RIFT v0.41 (the floors measured again, the runner's hooks left out: RPROF_NOHOOK; QA's v0.40 item): ORGAN
 # 20,098, CONTOUR 24,712, SPALL 25,873, DIGIDRUM's light types at most 19,831; the heaviest x 1.15 is
-# 29,754, so 30,000 (36,000 v0.27..v0.40). STRATA keeps the default FLOOR: its heaviest strike is 93,367
+# 29,754, so 30,000 (36,000 v0.27..v0.40); SILT too (its trigger block at most 13,723). The release review
+# (G-C1, G-C2): STRATA's heaviest strike is 93,367, so STRATA_FLOOR 108,000 (an underestimated floor can run the
+# frame over); LIGATURE's 37,690, so 44,000 (it was booked the default 60,000). FASCIA keeps 60,000 (its heaviest
+# audition patch strikes at 94,510): it has played on units since v0.45 under it; a measured reserve first
 LIGHT_FLOOR = 30_000
+STRATA_FLOOR = 108_000
+LIG_FLOOR = 44_000
 STRIDE = 0xF80                                   # 3,968 bytes a slot: 4096 - 128 (shifts, no multiply)
 assert 4 * VOICE_WORDS <= STRIDE, VOICE_WORDS
 
@@ -4096,7 +4101,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     SL_ = SP.Layout(L, _dsp.SILT_TABLES_DDR, _dsp.SILT_DELAY_DDR)
     sg = []
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: sg.append(SP.voice(p, SL_)),
-             rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=3)
+             rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=3, floor=LIGHT_FLOOR)
     p.jump("", nxt)
     p.place(lig)                               # RIFT: LIGATURE (type 21, dnfw.ligature.program)
     tables_in(p, notready)                     # RIFT v0.41: LIGATURE's patches come over the link
@@ -4104,7 +4109,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     LL_ = LP.Layout(L, _dsp.LIG_TABLES_DDR, _dsp.SMP_POOL_DDR + _SMw.WIRE_AREA)
     lg = []
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: lg.append(LP.voice(p, LL_)),
-             rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=4)
+             rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=4, floor=LIG_FLOOR)
     p.jump("", nxt)
     p.place(res)                               # RIFT: DIGIDRUM (type 22, dnfw.digidrum.program)
     DL_ = DP.Layout(L, _dsp.DIGIDRUM_TABLES_DDR)
@@ -4140,7 +4145,8 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     STL_ = STP.Layout(L, _dsp.STRATA_TABLES_DDR)
     stg = []
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: stg.append(STP.voice(p, STL_)),
-             rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=10)
+             rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=10,
+             floor=STRATA_FLOOR)
     p.jump("", nxt)
     p.place(cnt)                               # RIFT: CONTACT (type 27, dnfw.contact.program), the FX machine
     CNL_ = CNP.Layout(L, _dsp.CONTACT_TABLES_DDR, _dsp.CONTACT_DDR)

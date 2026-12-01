@@ -2376,6 +2376,10 @@ def main() -> int:
                             and all(float((cell(shots["k0"], i) != cell(shots["l0"], i)).mean()) < 0.002 for i in range(8) if i != 2),
                         "... and no other cell changed": all(flip[i] < 0.02 for i in range(8) if i not in locked),
                         "SYN held: the labels give way to the values": float((shots["v0"] != shots["r2"]).mean()) > 0.005,
+                        # RIFT v0.41 (the review's P-C1): stock's strip (pattern, SYN and the track's number, the LEV
+                        # bar) on every page, columns 0..19 pixel for pixel as the stock WaveTone page draws them
+                        "v0.41: every page's strip is stock's, pixel for pixel (columns 0..19)":
+                            all((shots[f"p{k}"][:, :20 * sc] == shots["wt"][:, :20 * sc]).all() for k in range(npg)),
                         "the LFO list names each control (short)": shorts[:len(named)] == list(FSg.CONTROLS),
                         "... and long": longs == [FSg.LONG_NAMES[c] for c in FSg.CONTROLS],
                         "... and its unused records -": all(x == "-" for x in shorts[len(named):]),

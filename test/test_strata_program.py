@@ -95,3 +95,42 @@ def test_emits():
     p.scr = (L_.scratch, L_.scratch_end, L_.base5)
     g = P.voice(p, L_)
     g.emit_rts()
+
+
+def test_v041_a_decayed_voice_ends_and_stays_finite():
+    """the release review's S-C1: DETH short with COHE on, long past its last sound: the voice ends by itself
+    (its own end rule), bit for bit, and nothing is ever not finite"""
+    kn = B.panel_knobs(DETH=0, COHE=64)
+    a, b, first = B.compare(lambda k: kn, {1: 60.0}, 1700, stop_at_first=True)
+    assert first is None, first
+    assert np.isfinite(b).all() and not np.abs(a[-32 * 100:]).any()
+    v = L.Voice()
+    k_ = B.live_knobs(B.knobs_seen(B.knobs_words(kn)))
+    for blk in range(1700):
+        v.block(k_, 60.0, blk == 1)
+    assert not v.on
+
+
+def test_v041_form_keeps_the_level():
+    """the review's S-B1: FORM at its ends no longer takes the level away (at least 0.2 of it stays)"""
+    base = np.abs(L.render(0.3, FORM=64)).max()
+    for f in (0, 8, 127):
+        assert np.abs(L.render(0.3, FORM=f)).max() > 0.2 * base
+
+
+def test_v041_garbage_state_starts_clean():
+    import random
+    rng = random.Random(7)
+    trash = {}
+    d = B.Dsp()
+    base_read = d._read
+
+    lo, hi = d.L.state, d.L.state + P.STRIDE      # power-on garbage in the slot's voice state (slot 0)
+
+    def read(a):
+        if lo <= a < hi:
+            return trash.setdefault(a, rng.getrandbits(32))
+        return base_read(a)
+    d.mem = B.Mem(read)
+    a, b, first = B.compare(lambda k: B.panel_knobs(), {3: 64.0}, 12, dsp=d)
+    assert first is None, first

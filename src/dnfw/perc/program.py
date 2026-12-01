@@ -103,13 +103,20 @@ def quiet_rest(p, quiet: int | None, slot_word, rest) -> None:
     has stayed under MNM_QUIET_LEVEL after the AMP for MNM_QUIET_BLOCKS blocks since its note: the
     count mnm_ages keeps for every slot of ours (RESTS_OFF, QUIET; a note sets it to 0, so a note
     this block always plays). SLOT_WORD(base): I1 = base + 4 t. QUIET None (a bench): nothing read.
-    Clobbers R0, R12, I1."""
+    RIFT v0.41 (the release review's Q-B1, Q-B2): only a RELEASED voice rests (mnm_ages's RELS word: its
+    note-off came and no note since), as SILT's rule: a held SPALL note goes on through the silences between
+    its events, and a held note whose level is brought down and up again comes back. Clobbers R0, R12, I1."""
     if quiet is None:
         return
-    slot_word(quiet)
+    slot_word(quiet + (RELS_OFF - RESTS_OFF))
+
+    def held_or_quiet():
+        slot_word(quiet)
+        p.ldi(0, 0, 1)
+        p.iconst(12, MNM_QUIET_BLOCKS)
+        p.if_(0, "GE", 12, rest, kind="i")
     p.ldi(0, 0, 1)
-    p.iconst(12, MNM_QUIET_BLOCKS)
-    p.if_(0, "GE", 12, rest, kind="i")
+    p.ifz(0, "NE", held_or_quiet)
 MNM_SCRATCH = 0x200A4000                   # dsp.MNM_SCRATCH_L2 (v0.32: L2; test_waverider_dsp holds them equal)
 ORDER = MNM_SCRATCH + ORDER_OFF
 MNM_AGE_TOP = (1 << 26) - 1

@@ -23,7 +23,7 @@ import struct
 import numpy as np
 
 from ..fascia import program as FP_
-from ..fascia.program import E, Kc, Mv, Fn, St, recip, ab, _xs_leaf, STRIDE, BLOCK, BUFFERS
+from ..fascia.program import E, Kc, Mv, Fn, St, recip, ab, mx, _xs_leaf, STRIDE, BLOCK, BUFFERS
 from ..organ import program as OP
 from ..organ.program import exp2f, expf, sin_turns
 from ..perc import program as PP
@@ -209,7 +209,7 @@ class TG(OP.OG):
         return self.e(cn) * k(LV.INV127)
 
     def bip(self, cn) -> E:
-        return (self.e(cn) - k(64.0)) * k(LV.INV63)
+        return mx((self.e(cn) - k(64.0)) * k(LV.INV63), k(-1.0))
 
     def bump(self, word: str, by: int) -> None:
         p, C = self.p, self.L.C
@@ -550,8 +550,8 @@ class TG(OP.OG):
         self.cmp(c("mass"), "LT", k(-0.5), lambda: self.set(c("mass"), k(-0.5)))
         self.set(c("nmass"), k(0.0) - c("mass"))
         self.set(c("dens"), k(1.0) + q("DENS") * k(N - 1))
-        self.set(c("fo"), self.bip("FORM") * k(3.0))
-        self.set(c("fw"), ab(self.bip("FORM")))
+        self.set(c("fo"), k(1.5) + self.bip("FORM") * k(1.5))
+        self.set(c("fw"), ab(self.bip("FORM")) * k(0.8))
         self.set(c("fw1"), k(1.0) - c("fw"))
         self.set(c("fw2"), c("fw") * k(2.5))
         self.set(c("atk"), k(0.002) + k(3.0) * (q("BRTH") * q("BRTH")))
@@ -584,50 +584,62 @@ class TG(OP.OG):
             self.cmp(R("tgt"), "GT", c("amax"), lambda: self.set(c("amax"), R("tgt")))
             self.set(c("asum"), c("asum") + R("tgt"))
         self.recs(peaks)
-        self.fz(c("ia"))
-        self.cmp(c("amax"), "GT", k(0.0), lambda: self.set(c("ia"), recip(c("amax"))))
+        def ended():                             # v0.41 (the review's S-C1): decayed away, the voice ends
+            self.iset(V("on"), 0)
+            self.zeros()
 
-        def ramps():
-            self.i0_from("cpa")
-            self.set(R("rel"), self.O("tgt") * c("ia"))
-            self.set(R("da"), (R("tgt") - R("amp")) * k(LV.INV_BLOCK))
-        self.recs(ramps)
-        # the samples' constants and flags
-        self.set(c("cohe"), ((q("COHE") * q("COHE")) * k(2.2)) * k(0.159))
-        self.flag("fco", c("cohe"))
-        self.set(c("ring"), q("RING"))
-        self.flag("fri", c("ring"))
-        self.set(c("rdry"), k(1.0) - c("ring"))
-        self.set(c("rwet"), c("ring") * k(1.6))
-        self.set(c("bed"), q("BED") * q("BED"))
-        self.flag("fbe", c("bed"))
-        self.set(c("blur"), q("BLUR") * k(0.85))
-        self.flag("fbl", c("blur"))
-        for j, m in enumerate((0.8, -0.3, 0.8, -0.5)):
-            self.set(c(f"bc{j}"), c("blur") * k(m))
-        self.set(c("bdry"), k(1.0) - c("blur") * k(0.6))
-        self.set(c("bwet"), c("blur") * k(0.9))
-        self.set(c("lev"), q("LEV") * k(0.7))
-        self.set(c("drv"), q("DRV"))
-        self.flag("fdr", c("drv"))
-        self.set(c("gdr"), k(1.0) + k(8.0) * c("drv"))
-        self.sat(c("sg"), c("gdr"))
-        self.set(c("dnorm"), k(0.8) * recip(c("sg")))
-        p.ld(9, L.t_word)
-        p.lsh(12, 9, 2)
-        p.iconst(11, BUFFERS)
-        p.iop(12, 11, "+", 12)
-        p.seti(1, 12)
-        p.ldi(0, 0, 1)
-        p.st(C["outp"], 0)
-        p.loop(C["cnt0"], BLOCK, lambda: self.rt("st_tick", self.tick))
-        # the clocks
-        self.set(V("t"), V("t") + k(LV.BDT))
+        def go_on():
+            self.fz(c("ia"))
+            self.cmp(c("amax"), "GT", k(0.0), lambda: self.set(c("ia"), recip(c("amax"))))
 
-        def settle():
-            self.set(c("tau"), k(0.3) + k(2.0) * ab(c("setl")))
-            self.set(V("se"), V("se") * t60((c("tau") * k(0.14476)) * k(LV.INV_BLOCK)))
-        self.cmp(c("setl"), "NE", k(0.0), settle)
+            def ramps():
+                self.i0_from("cpa")
+                self.set(R("rel"), self.O("tgt") * c("ia"))
+                self.set(R("da"), (R("tgt") - R("amp")) * k(LV.INV_BLOCK))
+            self.recs(ramps)
+            # the samples' constants and flags
+            self.set(c("cohe"), ((q("COHE") * q("COHE")) * k(2.2)) * k(0.159))
+            self.flag("fco", c("cohe"))
+            self.set(c("ring"), q("RING"))
+            self.flag("fri", c("ring"))
+            self.set(c("rdry"), k(1.0) - c("ring"))
+            self.set(c("rwet"), c("ring") * k(1.6))
+            self.set(c("bed"), q("BED") * q("BED"))
+            self.flag("fbe", c("bed"))
+            self.set(c("blur"), q("BLUR") * k(0.85))
+            self.flag("fbl", c("blur"))
+            for j, m in enumerate((0.8, -0.3, 0.8, -0.5)):
+                self.set(c(f"bc{j}"), c("blur") * k(m))
+            self.set(c("bdry"), k(1.0) - c("blur") * k(0.6))
+            self.set(c("bwet"), c("blur") * k(0.9))
+            self.set(c("lev"), q("LEV") * k(0.7))
+            self.set(c("drv"), q("DRV"))
+            self.flag("fdr", c("drv"))
+            self.set(c("gdr"), k(1.0) + k(8.0) * c("drv"))
+            self.sat(c("sg"), c("gdr"))
+            self.set(c("dnorm"), k(0.8) * recip(c("sg")))
+            p.ld(9, L.t_word)
+            p.lsh(12, 9, 2)
+            p.iconst(11, BUFFERS)
+            p.iop(12, 11, "+", 12)
+            p.seti(1, 12)
+            p.ldi(0, 0, 1)
+            p.st(C["outp"], 0)
+            p.loop(C["cnt0"], BLOCK, lambda: self.rt("st_tick", self.tick))
+            # the clocks
+            self.set(V("t"), V("t") + k(LV.BDT))
+
+            def settle():
+                self.set(c("tau"), k(0.3) + k(2.0) * ab(c("setl")))
+                self.set(V("se"), V("se") * t60((c("tau") * k(0.14476)) * k(LV.INV_BLOCK)))
+            self.cmp(c("setl"), "NE", k(0.0), settle)
+
+        p.iconst(0, 0)
+        p.st(C["fend"], 0)
+        self.cmp(e("DETH"), "LT", k(127.0),
+                 lambda: self.cmp(V("t"), "GT", k(0.0),
+                                  lambda: self.cmp(c("amax"), "LT", k(LV.END_LEVEL), lambda: (p.iconst(0, 1), p.st(C["fend"], 0)))))
+        self.icmp(self.ci("fend"), "NE", 0, ended, go_on)
 
     def flag(self, word: str, x: Mv) -> None:
         """the int word WORD = 1 if x > 0 else 0"""

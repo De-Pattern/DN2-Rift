@@ -76,6 +76,7 @@ MRPH_DEPTH = F(0.08)
 SEED_MUL = 0x9E3779B1
 ERO_MUL = 0x85EBCA6B
 INV_BLOCK = F(F(1.0) / F(BLOCK))
+END_LEVEL = F(2.0 ** -24)                                    # the loudest partial's target under this: the voice ends
 CELLK = tuple((c * SEED_MUL) & 0xFFFFFFFF for c in range(64))   # EROD's hash: the cell's word and the partial's
 JK = tuple((j * ERO_MUL) & 0xFFFFFFFF for j in range(N))
 
@@ -88,8 +89,9 @@ OUT_GAIN = F(F(1.0) / F(1.1))
 
 
 def bip(v) -> F:
-    """a centred control, -1 .. 1 (64: 0)"""
-    return F(F(F(v) - F(64.0)) * INV63)
+    """a centred control, -1 .. 1 (64: 0; at 0 the -64 / 63 is held to -1: the release review's S-B1)"""
+    b = F(F(F(v) - F(64.0)) * INV63)
+    return b if b > F(-1.0) else F(-1.0)
 
 
 def mat_at(scan_q):
@@ -210,8 +212,10 @@ class Voice:
         if mass < F(-0.5):
             mass = F(-0.5)
         dens = F(F(1.0) + F(q["DENS"] * F(N - 1)))
-        fo = F(bip(k["FORM"]) * F(3.0))
-        fw = F(abs(bip(k["FORM"])))
+        # v0.41 (the review's S-B1): the formant's centre from the first partial (0) to 3 octaves above it, and
+        # never all of the level: the dry part at least 0.2 (until then left of 64 aimed under every partial)
+        fo = F(F(1.5) + F(bip(k["FORM"]) * F(1.5)))
+        fw = F(F(abs(bip(k["FORM"]))) * F(0.8))
         atk = F(F(0.002) + F(F(3.0) * F(q["BRTH"] * q["BRTH"])))
         iatk = recip(atk)
         held = k["DETH"] >= 127
@@ -255,6 +259,9 @@ class Voice:
         amax = F(0.0)
         for j in range(N):
             amax = target[j] if target[j] > amax else amax
+        if not held and self.t > F(0.0) and amax < END_LEVEL:   # (past the note's first block)            # v0.41 (the review's S-C1): decayed away, the voice ends
+            self.on = False
+            return out
         ia = recip(amax) if amax > F(0.0) else F(0.0)
         rel = [F(target[self.cpl[j]] * ia) for j in range(N)]
         asum = F(0.0)
