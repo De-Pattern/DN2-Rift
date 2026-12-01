@@ -88,13 +88,16 @@ this floor).
 
 ### Grade C
 
-**V-C1 (C, *read*; B if the link can write inside a block, which this pass could not settle). LIGATURE's
-kept wiring reads the slot's words twice.** `ligature/program.py:653-740`: `decode` reads the 25 words from
+**V-C1 (C, *read*, and its consequence *measured* in the model; B if the link can write inside a block,
+which this pass could not settle). LIGATURE's kept wiring reads the slot's words twice.** `ligature/program.py:653-740`: `decode` reads the 25 words from
 the WIRE area (DDR) into `rows`, then reads them **again** (`:722`, "wsrc again from k") into `wc`. If the ColdFire's
 write of an edit lands between the two reads, `wc` holds the new words and `rows` the old wiring; the next
 block's compare (`:627-651`) finds nothing changed and the voice plays the old wiring until the next edit.
 Before v0.40 every block decoded, so a torn read healed a block later. The bench changes the table only
 between blocks, so no test can see this.
+`lig_torn.py` (added after the first push) makes the write land after decode's read in one block: v0.39 follows
+`live.py` on all 40 blocks; v0.40 differs from it on every block after (27 of 40), until another edit. It
+shows what follows *if* a write can land there, not that one can.
 **The mend costs nothing and is simpler:** copy the 25 words into `wc` first, then decode from `wc` (one read
 of DDR, and 25 fewer DDR reads on a decode block). **The case to add:** the table changed between the copy and
 the decode (a bench hook); the next block must decode again. Control: the same without the change.
