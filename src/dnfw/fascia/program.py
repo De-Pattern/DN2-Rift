@@ -132,8 +132,11 @@ VOICE_WORDS = VOICE.n
 # RIFT v0.27: the guard's least cost on a trigger block for ORGAN, CONTOUR and SPALL (perc.guard.around's
 # FLOOR; the others keep 60,000): the runner's rprof, each at its heaviest (ORGAN every rank, celeste and
 # tremulant; CONTOUR every land control, MORPH into EDGE; SPALL TONE, SUM, dense clumps), measures
-# 26,641, 25,400 and 28,125 cycles a block at most, the tap's own reads counted in
-LIGHT_FLOOR = 36_000
+# 26,641, 25,400 and 28,125 cycles a block at most, the tap's own reads counted in.
+# RIFT v0.41 (the floors measured again, the runner's hooks left out: RPROF_NOHOOK; QA's v0.40 item): ORGAN
+# 20,098, CONTOUR 24,712, SPALL 25,873, DIGIDRUM's light types at most 19,831; the heaviest x 1.15 is
+# 29,754, so 30,000 (36,000 v0.27..v0.40). STRATA keeps the default FLOOR: its heaviest strike is 93,367
+LIGHT_FLOOR = 30_000
 STRIDE = 0xF80                                   # 3,968 bytes a slot: 4096 - 128 (shifts, no multiply)
 assert 4 * VOICE_WORDS <= STRIDE, VOICE_WORDS
 
@@ -4137,8 +4140,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     STL_ = STP.Layout(L, _dsp.STRATA_TABLES_DDR)
     stg = []
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: stg.append(STP.voice(p, STL_)),
-             rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=10,
-             floor=LIGHT_FLOOR)
+             rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=10)
     p.jump("", nxt)
     p.place(cnt)                               # RIFT: CONTACT (type 27, dnfw.contact.program), the FX machine
     CNL_ = CNP.Layout(L, _dsp.CONTACT_TABLES_DDR, _dsp.CONTACT_DDR)
