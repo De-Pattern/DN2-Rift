@@ -589,8 +589,8 @@ class TG(OP.OG):
             self.zeros()
 
         def go_on():
-            self.fz(c("ia"))
-            self.cmp(c("amax"), "GT", k(0.0), lambda: self.set(c("ia"), recip(c("amax"))))
+            self.fz(c("ia"))                     # (2-S1: none under END_LEVEL, as live)
+            self.cmp(c("amax"), "LT", k(LV.END_LEVEL), None, lambda: self.set(c("ia"), recip(c("amax"))))
 
             def ramps():
                 self.i0_from("cpa")
@@ -636,8 +636,9 @@ class TG(OP.OG):
 
         p.iconst(0, 0)
         p.st(C["fend"], 0)
+        self.set(c("tend"), c("sprd") + c("atk"))   # (2-S1: every partial born and past its attack)
         self.cmp(e("DETH"), "LT", k(127.0),
-                 lambda: self.cmp(V("t"), "GT", k(0.0),
+                 lambda: self.cmp(V("t"), "GT", c("tend"),
                                   lambda: self.cmp(c("amax"), "LT", k(LV.END_LEVEL), lambda: (p.iconst(0, 1), p.st(C["fend"], 0)))))
         self.icmp(self.ci("fend"), "NE", 0, ended, go_on)
 

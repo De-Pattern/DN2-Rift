@@ -31,3 +31,13 @@ CLAUDE.md's rules and the owner's decisions; nothing merged from the branch.
 | C1/C2 FASCIA instruction-bound; inner loop rewrite about 6 % | **noted** | The speed plan's order stands; estimate corrected to 6 %. |
 | C3 idle LIGATURE LFOs | **deferred to v0.43** | A sound question at note-on (the phase); for the owner's ear. |
 | D docs (dsp-time "idles" wording, dsp-cost table, ledger rows) | **taken for v0.42** | Docs only. |
+
+## The second review (rc/v0.41 at e34ead9)
+
+| Item | Decision | Why / where |
+|---|---|---|
+| 2-S1 STRATA's end cuts partials SPRD has not yet let speak | **taken** | `strata/live.py` and `program.py`: the end only once `t > sprd + atk`, and `ia` 0 under END_LEVEL (both lines, as the review found). `test_v041_late_partials_are_not_cut`: DETH 0, SPRD 127, COHE 64, the DSP equal to the model for 1,700 blocks, sound after block 400, finite, ended by block 4,700 (the review's 1,700 is before the end the mend allows: SPRD 127's 3 s); the control, the old rule in a patched copy of the model, ends before block 400. The top-of-range INC_MAX end (TUNE past the top) is left: small, as the review says. |
+| 2-G1 the guard's two changes had no runner case | **taken** | runner part `gfloor` (`step_gfloor`), in gate_sharc: (a) LOOSE and SAFE alike leave a struck FASCIA note out with 80,000 of room and keep it; 140,000 plays it; the kept note sounds after. (b) OFF leaves a strike out with 18,000 of room and keeps it; a sounding voice plays there on OFF; SAFE leaves it out. |
+| 2-G2 how many FASCIA/STRATA notes on one step before one is lost | **deferred to v0.42** | As TAKEN above (the voices-left-out case); with A3's unit readings for the floors. |
+| 2-G3 `_mask_only` tests R10 after `expect()` | **taken** | `guard.around()` asserts `expect is None or floor <= OFF_MARGIN`. |
+| 2-D1 the manual's OFF line; CONTACT's comment | **taken** | `gen_rift_manual.py`: OFF holds a struck FASCIA or STRATA note back when the block lacks room for it; the v0.41 entry names OFF's change and the FX machines walked first. `contact/program.py`'s comment. |

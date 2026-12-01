@@ -722,7 +722,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,digidrum,dstress,gmode,contour,spall,strata,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,digidrum,dstress,gmode,gfloor,contour,spall,strata,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -879,6 +879,8 @@ def main(argv=None):
                                 lambda: step_dstress(warm(), sound, machines)),
                                ("gmode", "the GUARD setting (SAFE, LOOSE, OFF) and the walk's cost stamps (RIFT v0.31)",
                                 lambda: step_gmode(warm(), sound, machines)),
+                               ("gfloor", "the strike floor through LOOSE and OFF, a FASCIA note (RIFT v0.41)",
+                                lambda: step_gfloor(warm(), sound, machines)),
                                ("mixcut", "SILT, FASCIA and CONTOUR with FDBK up together: who is heard (RIFT v0.32 diagnosis)",
                                 lambda: step_mixcut(warm(), sound, machines)),
                                ("contour", "CONTOUR bit-exact to live.Voice, in FASCIA's walk (RIFT v0.20)",
@@ -5720,6 +5722,87 @@ def step_gmode(init, sound, machines) -> dict:
     nums.update({f"struck_{('safe', 'loose', 'off')[k]}": {kk: vv for kk, vv in x.items() if kk != "bits"} for k, x in md.items()})
     nums.update({"stamp_fascia": {kk: vv for kk, vv in other.items() if kk != "bits"},
                  "stamp_garbage": {kk: vv for kk, vv in junk.items() if kk != "bits"}})
+    return {"ok": all(checks.values()), "checks": checks, "numbers": nums}
+
+
+def step_gfloor(init, sound, machines) -> dict:
+    """RIFT v0.41 (the second review's 2-G1): the guard's strike floor through LOOSE and OFF, on a FASCIA note.
+    At the walk's entry (wr_fsc) on one chosen block, LIMIT is set ROOM cycles past the clock there, so the
+    room a slot finds is about ROOM less the walk's own work before it.
+    (a) A FASCIA note struck on a resting slot with 80,000 of room: left out on its strike block and kept
+    (FASCIA_FLOOR 108,000), on LOOSE as on SAFE (LOOSE no longer eases a floor: before, 45,000 fitted); with
+    140,000 of room it plays (the control). The kept note sounds on the blocks after.
+    (b) OFF: a FASCIA strike with 18,000 of room: left out and kept (it needs its floor less P/8, about 24,700);
+    a FASCIA voice already sounding, at the same room and no note: plays on OFF; the control: SAFE's words leave
+    that sounding voice out."""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg        # noqa: PLC0415
+    K, P = 2, 666_667
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    M_ = SMg.SETS_MAGIC
+    panel = dict(DEC=90, MIX=40)
+
+    def run(mode, room, at_block, strike_block, blocks):
+        b_now = {"b": 0}
+        seen = {}
+
+        def clock(r):
+            base = (b_now["b"] + 1) * P
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const((base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r):
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, (base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, M_)
+            m2.poke(r.state, sets + 4, mode)
+
+        def at_fsc(r):
+            if b_now["b"] == at_block:
+                m2.poke(r.state, G.LIMIT, (K * getattr(r, "steps_n", 0) + room) & 0xFFFFFFFF)
+                seen["skips0"] = m2.word(r.state, G.SKIPS)
+        hooks = {dsp.PERC_SW: at_perc, dsp.FSC_SW: at_fsc}
+        hooks.update({s_: clock for s_ in sites})
+
+        def fb(b):
+            b_now["b"] = b
+            return fsc_frame(sound, machines, {0: (panel, 60, 1.0)}, trig=(0,) if b == strike_block else ())
+        rr = run_blocks(init, fb, blocks, extra_hooks=hooks)
+        st = rr.get("state")
+        out = {"ok": rr["ok"], "halt": rr.get("halt")}
+        if rr["ok"]:
+            out["skips"] = (m2.word(st.state, G.SKIPS) or 0) - (seen.get("skips0") or 0)
+            out["kept"] = (m2.word(st.state, G.KEPT) or 0) & 1
+            out["sound"] = [float(max(abs(x) for x in blk[0])) for blk in rr["buffers"]]
+        print(f"    gfloor mode {mode} room {room} at {at_block} strike {strike_block}: "
+              f"{ {k: v for k, v in out.items() if k != 'sound'} }", flush=True)
+        return out
+    # (a) the strike block is 4; runs to it (its skips and kept bit), then on (the kept note heard)
+    a_loose = run(1, 80_000, 4, 4, 5)
+    a_safe = run(0, 80_000, 4, 4, 5)
+    a_room = run(1, 140_000, 4, 4, 5)
+    a_on = run(1, 80_000, 4, 4, 14)
+    # (b) OFF: a strike at block 4 with 18,000 of room; a voice struck at block 2 and sounding, 18,000 at block 8
+    b_strike = run(2, 18_000, 4, 4, 5)
+    b_sound = run(2, 18_000, 8, 2, 9)
+    b_safe = run(0, 18_000, 8, 2, 9)
+    allr = (a_loose, a_safe, a_room, a_on, b_strike, b_sound, b_safe)
+    ok_runs = all(x["ok"] for x in allr)
+    checks = {
+        "every run returns every block": ok_runs,
+        "(a) LOOSE, 80,000 of room: the struck FASCIA note left out and kept": ok_runs
+            and a_loose["skips"] == 1 and a_loose["kept"] == 1,
+        "(a) SAFE decides the same (LOOSE eases no floor)": ok_runs and a_safe["skips"] == 1 and a_safe["kept"] == 1,
+        "(a) the control: 140,000 of room plays it": ok_runs and a_room["skips"] == 0,
+        "(a) the kept note sounds on the blocks after": ok_runs and any(v > 1e-6 for v in a_on["sound"][6:]),
+        "(b) OFF, 18,000 of room: a FASCIA strike left out and kept": ok_runs
+            and b_strike["skips"] == 1 and b_strike["kept"] == 1,
+        "(b) OFF, the same room: a sounding FASCIA voice plays": ok_runs and b_sound["skips"] == 0,
+        "(b) the control: SAFE leaves that sounding voice out": ok_runs and b_safe["skips"] == 1,
+    }
+    nums = {n: {k: v for k, v in x.items() if k != "sound"} for n, x in zip(
+        ("a_loose", "a_safe", "a_room", "a_on", "b_strike", "b_sound", "b_safe"), allr)}
     return {"ok": all(checks.values()), "checks": checks, "numbers": nums}
 
 

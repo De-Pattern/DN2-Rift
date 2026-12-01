@@ -245,6 +245,8 @@ def _mask_only(p, floor: int = FLOOR) -> None:
     p.ld(11, GMASK)
     p.iop(9, 9, "AND", 11)
     off = max(floor - OFF_MARGIN, 0)
+    # (the second review's 2-G3: the raise tests R10, the trigger bit, which every expect() hook overwrites: no machine
+    # with an expect() may have a floor over OFF_MARGIN until the raise comes before expect())
     if off:
         def raise_off():
             p.iconst(11, off)
@@ -455,7 +457,10 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
            limit: int = LIMIT, struck: int | None = None, stop=None, expect=None,
            grow: int = 1, trig: int | None = None, floor: int = FLOOR, shared: str | None = None,
            stamp: int | None = None) -> None:
-    """VOICE() if it fits, else the slot's buffer zeroed and the skip counted. T_WORD:
+    """
+    # RIFT v0.41 (the second review's 2-G3): OFF's raise on a struck note (_mask_only) tests R10 after expect(), and
+    # every expect() overwrites R10: a machine with an expect() must keep its floor at or under OFF_MARGIN
+    assert expect is None or floor <= OFF_MARGIN, (floor, OFF_MARGIN)VOICE() if it fits, else the slot's buffer zeroed and the skip counted. T_WORD:
     the scratch word holding the slot; COST: the slots' cost words; BUFFERS: the track
     buffers' pointers (0x254a60). v0.36: RESTS (the slots' rest counters) given, a voice
     left out (with STRIKES, the slots' strike counters: left out STEAL_AT times in one note) is stolen: its counter set to REST_BLOCKS, so it rests (silent, free) until

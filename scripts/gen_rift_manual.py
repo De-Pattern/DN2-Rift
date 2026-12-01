@@ -837,7 +837,7 @@ def build() -> str:
                 "[LEFT] / [RIGHT] (or [YES], or a knob) set the GUARD; [NO] goes back. Kept on the +Drive through power-off. "
                 "The GUARD leaves a voice out of an audio block when the DSP has no time left for it, so a heavy patch never makes the whole unit fall behind (silence until a restart, or a crash). "
                 "<b>LOOSE</b> (the default from v0.31) waits until the block is nearly full: more voices on a heavy patch, a crackle sometimes. <b>SAFE</b> (the only behaviour before v0.30, and the default in v0.30) leaves a voice out when its expected cost would not fit. "
-                "<b>OFF</b> only stops a voice once the block's time is used up: the most voices, and a full patch crackles. Even OFF keeps the stock's own share of the frame, so the unit never falls behind. "
+                "<b>OFF</b> never leaves a sounding voice out: the most voices, and a full patch crackles. It only holds a newly struck FASCIA or STRATA note back a block when the block has too little time left for its first block (from v0.41), so a strike never runs the frame over. Even OFF keeps the stock's own share of the frame, so the unit never falls behind. "
                 "If notes still drop on a patch you love, try OFF.")
     s.append("<h2 id=\"perf\">Performance</h2>" + ul(*perf))
 
@@ -852,7 +852,7 @@ def build() -> str:
 
 VERSIONS = [
     ("0.41", "STRATA", ["STRATA, a new synth machine (after SPALL in MACHINE SEL): twelve partials that act on each other, on three pages (MATTER, SPECTRAL, TIME). It starts at one voice when picked, like FASCIA: it costs about as much as FASCIA.",
-                        "FASCIA no longer turns crushed and gritty at three voices. The time guard counted a newly struck FASCIA note at 60,000 cycles (45,000 on LOOSE) when it costs about 95,000, so a third voice was let in that did not fit and the whole block ran late. A new note is now counted at its measured cost, and LOOSE only eases notes already sounding; CONTOUR, SPALL and STRATA had the same smaller under-count.",
+                        "FASCIA no longer turns crushed and gritty at three voices. The time guard counted a newly struck FASCIA note at 60,000 cycles (45,000 on LOOSE) when it costs about 95,000, so a third voice was let in that did not fit and the whole block ran late. A new note is now counted at its measured cost, and LOOSE only eases notes already sounding; CONTOUR, SPALL and STRATA had the same smaller under-count. On OFF a struck FASCIA or STRATA note still needs room for its first block (OFF could run the frame over before). CONTACT and CHORUS are now walked first, so under load they are never the voices left out (a click on the effect before).",
                         "The guard's other first-note costs measured again: ORGAN, SILT, CONTOUR, SPALL and the light DIGIDRUM drums 30k cycles, not 36k; DIGIDRUM's SD VINTAGE, CP and CY 38k, not 62k; LIGATURE 44k.",
                         "The track strip (pattern, SYN or FX and the track number, the LEV bar) on every page of RIFT's machines, as stock draws it. The CPU marker is gone.",
                         "ORGAN's BRTH moves smoothly and never gates to silence, and ORGAN's output is softly bounded. ORGAN, CONTOUR, SPALL and STRATA voices stop costing anything about 43 ms after a released note falls silent; a held note is never stopped. LIGATURE waits for its tables at power-on."]),
