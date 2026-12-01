@@ -463,7 +463,7 @@ int wr_poll(void *screen)
     static int lig_last __attribute__((section(".data"))) = 0;
     extern int smp_skipped_any(void);           /* RIFT v0.23: the CPU marker (smp_page.c cpu_mark) comes and goes */
     static int cpu_last __attribute__((section(".data"))) = 0;
-    int cpu_now = smp_skipped_any();
+    int cpu_now = 0 && smp_skipped_any();       /* RIFT v0.41: the CPU marker off (the owner): no redraw for it */
     if (smp_overlay_dirty || slc_state != slc_last || lig_state != lig_last || cpu_now != cpu_last) {   /* at the next redraw tick */
         cpu_last = cpu_now;
         smp_overlay_dirty = 0;

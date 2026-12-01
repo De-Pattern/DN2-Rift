@@ -20,6 +20,7 @@
  * Canvas: 128 x 64, y counting up from the bottom (the MD's own convention too).
  */
 #include "wr_gen.h"
+#define WR_CPU_MARK 0                           /* RIFT v0.41: the CPU marker off (the owner, 2026-12-01) */
 
 #if WR_RIFT   /* RIFT v0.17: no Machinedrum or Monomachine machine: their pages are never drawn (the image's room) */
 int md_page_draw(void *view, void *c, int page, int type) { (void)view; (void)c; (void)page; (void)type; return 0; }
@@ -278,7 +279,7 @@ int md_page_draw(void *view, void *c, int page, int type)
             d[m++] = '%';
             d[m] = 0;
             text(c, BIG, 1, 41, d, m, 1);
-        } else if (smp_skipped_any())
+        } else if (WR_CPU_MARK && smp_skipped_any())   /* RIFT v0.41: the marker off (the owner) */
             text(c, BIG, 1, 41, "CPU", 3, 1);
         else if (bpm120 >= 1200u)
             text(c, BIG, 1, 41, b, n, 1);
@@ -484,7 +485,7 @@ int mnm_page_draw(void *view, void *c, int mi)
             d[m++] = '%';
             d[m] = 0;
             text(c, BIG, 1, 41, d, m, 1);
-        } else if (smp_skipped_any())
+        } else if (WR_CPU_MARK && smp_skipped_any())   /* RIFT v0.41: the marker off (the owner) */
             text(c, BIG, 1, 41, "CPU", 3, 1);
         else if (bpm120 >= 1200u)
             text(c, BIG, 1, 41, b, n, 1);
