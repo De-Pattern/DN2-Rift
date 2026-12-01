@@ -1126,23 +1126,6 @@ class OG(Gen):
         p.iconst(12, self.L.A["mir"] + 4 * kk)
         p.seti(0, 12, "rank's words (the copy's)")
 
-    def _i0_voice(self, kk: int) -> None:
-        """I0 = I2 + KK words (the slot's base, as vbase computes it, + 4 KK)"""
-        p, L = self.p, self.L
-        p.ld(9, L.t_word)
-        p.iconst(12, 7)
-        p.iop(13, 9, "AND", 12)
-        p.lsh(12, 13, 12)
-        p.lsh(13, 13, 7)
-        p.iop(12, 12, "-", 13)
-        p.iconst(11, L.state)
-        p.iconst(13, 8)
-        p.if_(9, "GE", 13, lambda: p.iconst(11, L.state2), kind="i")
-        p.iop(12, 11, "+", 12)
-        p.iconst(11, 4 * kk)
-        p.iop(12, 11, "+", 12)
-        p.seti(0, 12, "rank's words")
-
     def rank(self) -> None:
         """a rank's coefficients (live.render's first loop) and, if it sounds, its samples (I0: the
         voice + the rank's index in words; lv, mk, rat, cx its level and constants)"""
@@ -1281,19 +1264,19 @@ class OG(Gen):
                 p.fop(6, 6, "-", 5)
                 p.fop(6, 6, "*", 4)
                 p.fop(5, 5, "+", 6)            # a
-                if xf:
-                    p.iop(14, 9, "+", 12)
-                    p.seti(1, 14)
-                    p.ldi(6, 0, 1)
-                    p.iop(14, 9, "+", 13)
-                    p.seti(1, 14)
-                    p.ldi(7, 0, 1)
-                    p.fop(7, 7, "-", 6)
-                    p.fop(7, 7, "*", 4)
-                    p.fop(6, 6, "+", 7)        # b
-                    p.fop(6, 6, "-", 5)
-                    p.fop(6, 6, "*", 3)
-                    p.fop(5, 5, "+", 6)        # a + (b - a) sh
+                # (v0.40: the crossfade's loop: without one, fast())
+                p.iop(14, 9, "+", 12)
+                p.seti(1, 14)
+                p.ldi(6, 0, 1)
+                p.iop(14, 9, "+", 13)
+                p.seti(1, 14)
+                p.ldi(7, 0, 1)
+                p.fop(7, 7, "-", 6)
+                p.fop(7, 7, "*", 4)
+                p.fop(6, 6, "+", 7)        # b
+                p.fop(6, 6, "-", 5)
+                p.fop(6, 6, "*", 3)
+                p.fop(5, 5, "+", 6)        # a + (b - a) sh
                 p.fop(5, 5, "*", 2)
                 p.ldi(6, 0, 4)
                 p.fop(6, 6, "+", 5)
