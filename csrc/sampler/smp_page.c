@@ -997,10 +997,13 @@ static void lig_set_label(void *view, const wr_mach_t *M, int j, char *out)
  * DSP's guard has left a voice out for time in the last half second (smp_skipped_any, the idle
  * packets' SKIPMASK), "CPU" stands down the strip between the right column's cells and the page
  * dots (columns 121..123: a locked cell's inverse reaches 119, the dots start at 125) */
+/* RIFT v0.41 (the owner, 2026-12-01: "i think we can probably remove it altogether, it isnt doing any
+ * good anyway"): the marker is off (WR_CPU_MARK 0). The guard still leaves a voice out when time is short. */
+#define WR_CPU_MARK 0
 static void cpu_mark(void *c)
 {
     extern int smp_skipped_any(void);
-    if (!smp_skipped_any())
+    if (!WR_CPU_MARK || !smp_skipped_any())
         return;
     glyph(c, 121, 48, 'C', 1);
     glyph(c, 121, 42, 'P', 1);
