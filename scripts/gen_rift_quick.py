@@ -273,6 +273,24 @@ PAGES = [
                  ("PLEE", "TONE + SCAN, SPRD low, soft EDGE."), ("CAPACITOR", "CHIP, CLMP high: sputtering."),
                  ("PHRASE", "MEM up: the pattern repeats."), ("PITCH RHYTHM", "p-lock FRQA on trigs.")))],
          first=("A FIELD OF CLICKS", "Trig a note -> DENS for busy -> GAP for space -> FRQA / FRQB for the material"), foot="KNOB BY KNOB"),
+    dict(id="strata", title="STRATA", tag="SYNTH MACHINE", logo="strata",
+         sub="Sound made of matter: twelve partials of a material that act on each other.",
+         panels=[("knobs", "SYN1 / MATTER", "WHAT IT IS MADE OF", K(
+             ("SCAN", "Material: harm, string, glass, bar, plate, bell, odd, cluster."), ("SIZE", "Partials squeezed <- -> stretched."),
+             ("DENS", "How many partials: 1 -> 12."), ("MASS", "Dark <- -> bright."),
+             ("COHE", "Partials couple: clang, sidebands."), ("TURB", "Pitches wander."),
+             ("EROD", "Crumbles into fragments."), ("LEV", "Output level."))),
+             ("knobs", "SYN2 / SPECTRAL", "BEND AND COLOUR", K(
+                 ("MRPH", "Four states of the material."), ("BLUR", "Smears the attack (chirp)."),
+                 ("TUNE", "+/- 24 semitones."), ("SHFT", "Shift in Hz: metallic."),
+                 ("FORM", "A formant, low <- -> high."), ("WARP", "In tune <- -> pushed off."),
+                 ("BED", "Noise floor."), ("RING", "Neighbours ring-modulated."))),
+             ("knobs", "SYN3 / TIME", "BIRTH AND DEATH", K(
+                 ("BRTH", "Attack."), ("DETH", "Ring time; 127 holds."),
+                 ("SPRD", "Partials enter one by one."), ("FLOW", "MRPH moves by itself."),
+                 ("SETL", "Settles <- -> falls apart."), ("SEED", "Another matter, same knobs."),
+                 ("DRV", "Drive."), ("VELS", "Velocity: darker <- -> brighter.")))],
+         first=("A STRUCK MATERIAL", "SCAN to GLASS or BELL -> BRTH 0, DETH mid -> COHE some -> change SEED"), foot="KNOB BY KNOB"),
     dict(id="smear", title="SMEAR", tag="SAMPLING", logo="smear",
          sub="Continuously morph a sample from traditional tape playback into granular fragments.",
          panels=[("knobs", "SYN1 / TAPE + CLOUD", "START AT BLND 0", K(

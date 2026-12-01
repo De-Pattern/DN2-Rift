@@ -47,6 +47,7 @@ def _glass_on() -> bool:
 HAS_GLASS = _glass_on()                          # RIFT v0.18: the FLTR type GLASS (v0.24 RUBBER; v0.28: pulled)
 HAS_CONTOUR = have("dnfw.contour.machines")      # RIFT v0.19: wave terrain
 HAS_SPALL = have("dnfw.spall.machines")          # RIFT v0.25: particles
+HAS_STRATA = have("dnfw.strata.machines")        # RIFT v0.41: the matter
 HAS_CONTACT = have("dnfw.contact.machines")      # RIFT v0.31: the FX machine
 HAS_CHORUS = have("dnfw.chorus.machines")        # RIFT v0.33: kittito's Monomachine chorus, an FX machine
 
@@ -219,6 +220,33 @@ CONTACT = {
     "SPRD": "(next stage) Reads -- for now.", "SIZE": "(next stage) Reads -- for now.", "BRIT": "(next stage) Reads -- for now.",
     "WATR": "(next stage) Reads -- for now.",
 }
+STRATA = {
+    "SCAN": "The material: HARM, STRING, GLASS, BAR, PLATE, BELL, ODD, CLUSTER, and every blend between neighbours.",
+    "SIZE": "How far the partials spread above the first: squeezed together, the material's own, or stretched wide.",
+    "DENS": "How many of the twelve partials sound: one, up to all twelve.",
+    "MASS": "Dark (the high partials quiet) to bright. VELS lets velocity move it.",
+    "COHE": "Coupling: each partial pushes a partner's phase. Up from 0: clang, sidebands, a body that holds together.",
+    "TURB": "The partials' pitches wander, each its own way. SETL decides whether that settles or grows.",
+    "EROD": "Partials drop out in short seeded bursts: the sound crumbles into fragments. The first partial is never taken.",
+    "LEV": "Output level.",
+    "MRPH": "Where in the material's four seeded states the partials sit.",
+    "BLUR": "Four all-pass filters smear the attack in time (a chirp, a spring) without dulling it.",
+    "TUNE": "Pitch, +/- 24 semitones.",
+    "SHFT": "Shifts every partial above the first by the same number of Hz: inharmonic, bell-like or metallic (centre: none).",
+    "FORM": "A formant: left of centre lifts the partials below the note's octaves, right above (centre: off).",
+    "WARP": "Left: the partials pulled onto the harmonic series (in tune). Right: pushed off it, by the seed.",
+    "BED": "A noise floor under the low partials.",
+    "RING": "Each partial ring-modulated by its neighbour.",
+    "BRTH": "Attack: 2 ms to 3 s.",
+    "DETH": "How long the partials ring: 0.08 s to 24 s, the high ones sooner; 127 holds (then the AMP envelope ends the note).",
+    "SPRD": "The partials enter one by one, over up to 3 s (the first always at once).",
+    "FLOW": "MRPH moves by itself, slow to fast.",
+    "SETL": "Left of centre: each note starts as chaos and settles into a tone. Right: it starts clean and falls apart.",
+    "SEED": "The hidden structure (partials' offsets, the morph's states, who couples to whom, the erosion): same knobs, another seed, another matter. Read at each trig: p-lock it.",
+    "DRV": "Drive: a soft saturation.",
+    "VELS": "How much velocity brightens (right) or darkens (left) the sound.",
+}
+
 SPALL = {
     "TYPE": "The particle: IMP (one sharp impulse: a click), DUST (a burst of noise), TONE (a tiny grain of the six oscillators), CHIP (a hard, digital pulse: one oscillator's sign times the next's).",
     "SIZE": "How long each particle lasts, from 0.05 ms (a tick) to about 200 ms (a short tone).",
@@ -497,6 +525,7 @@ def build() -> str:
         PM = None
     CM = importlib.import_module("dnfw.contour.machines") if HAS_CONTOUR else None
     SPM = importlib.import_module("dnfw.spall.machines") if HAS_SPALL else None
+    STM = importlib.import_module("dnfw.strata.machines") if HAS_STRATA else None
 
     nav = [("start", "Start here"), ("install", "Install &amp; recovery"), ("ui", "Using RIFT's machines"),
            ("fascia", "FASCIA"), ("organ", "ORGAN"), ("silt", "SILT"), ("ligature", "LIGATURE"),
@@ -505,6 +534,8 @@ def build() -> str:
         nav.append(("contour", "CONTOUR"))
     if SPM:
         nav.append(("spall", "SPALL"))
+    if STM:
+        nav.append(("strata", "STRATA"))
     CNM = importlib.import_module("dnfw.contact.machines") if HAS_CONTACT else None
     if CNM:
         nav.append(("contact", "CONTACT (FX)"))
@@ -672,6 +703,14 @@ def build() -> str:
                    "<b>Like every RIFT synth:</b> a trig starts it; it keeps sounding while the track's AMP lets it, so shape it with the AMP envelope. The name: a spall is a chip thrown off stone under impact."))
         s.append(p("<span class=\"credit\">Concept: De-Pattern, after lowercase and clicks-and-cuts music (our own code).</span>"))
         s.append(table(SPM, SPALL))
+
+    if STM:
+        s.append("<h2 id=\"strata\">STRATA</h2>")
+        s.append(p("Sound made of matter: twelve partials of a material that act on each other. Page 1 (MATTER) chooses the material and how its partials behave together; page 2 (SPECTRAL) bends and colours them; page 3 (TIME) decides how they are born, live and die, and the seed that gives each sound its hidden structure.",
+                   "<b>How to approach it:</b> start from the defaults: a plain harmonic tone. Turn SCAN through the materials (glass, bar, plate, bell...) and DETH for how long they ring. Then COHE for clang, EROD for crumbling, SETL for a sound that settles or falls apart, SPRD for partials entering one by one. Change SEED for another version of the same patch; p-lock it per step.",
+                   "<b>Like every RIFT synth:</b> a trig starts it; it keeps sounding while the track's AMP lets it, so shape it with the AMP envelope. With every mechanism at full it costs about as much as FASCIA."))
+        s.append(p("<span class=\"credit\">Concept: De-Pattern; mechanisms after Forge TME's VHIKK (our own code).</span>"))
+        s.append(table(STM, STRATA))
 
     if CNM:
         s.append("<h2 id=\"contact\">CONTACT (an FX machine)</h2>")
