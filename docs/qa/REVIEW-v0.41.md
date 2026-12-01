@@ -1,5 +1,202 @@
 # Review of v0.41 (STRATA, the quiet rest, the floors, the track strip)
 
+## Second review: `rc/v0.41` at `e34ead9` (2026-12-01, 21:00 UTC)
+
+The task fired again with no message. `rc/v0.41` has moved from `102a8fc` (the review below) to `e34ead9`: four
+commits (`ea147d29` the first review's take-up, `90daa8e1` LOOSE and FASCIA's floor, `34fc0609` STRATA at VOICES 1,
+`e34ead9` GUARD OFF and the FX machines first). This section reviews **those four commits only**; everything
+below it stands as written for `102a8fc`. Items here are numbered **2-**. The decisions on the first review
+(`TAKEN-v0.41.md`) were read and are not argued again.
+
+**How.** By reading (`perc/guard.py` from its words to `skipped()`, `perc/program.py`'s `quiet_rest` and
+`mnm_ages`, the diff of every source file that is not generated, the runner's and the gate's diff, CONTACT's source
+and its one-voice rule) and by running STRATA's **model** (`strata/live.py`) in Python: `docs/qa/v0.41/strata_end*.py`
+with their output. No SHARC or ColdFire emulator, no build, no gate step; `test_fair_turns.py` could not be
+collected here (it needs the Machinedrum file at `../md163`, not in this run). The bench repository cannot be
+added from a scheduled run (the fourteenth review running), so no feedback report was read. No cycle figure
+here is this pass's own: where one is used it is named as the build session's or as arithmetic.
+
+### Headline
+
+**Nothing in the four commits could harm a unit or lose data.** Examined for it: the guard's new expectations only
+ever raise what a struck note must find free (SAFE, LOOSE) or add a test where OFF had none, so no path lets a
+voice in that v0.40 kept out; the limit, its P/8 and the stock's tail are untouched; `mnm_ages` writes only
+`SORTS[u]` for a slot whose type is 27 or 28 (`(type - 27) >> 1 == 0`, a logical shift, so 26 and below are not
+0); the quiet rest reads one more word of the same scratch table; STRATA's end clears `on` and zeroes the block.
+
+**One thing a player would meet, new in this take-up. 2-S1: STRATA's own end (S-C1's mend) stops a note whose
+later partials have not been born yet.** SPRD spreads the twelve partials' births over up to 3 s; with a short
+DETH the first ones die before the next are born, the loudest target is 0 for a block, and the voice ends for
+good. In the model, one note, DETH 0, SPRD 127: the voice ends at 0.21 s; with the rule off the same note plays
+on to 2.0 s at a peak of 0.28. The mend is one comparison (below).
+
+Then, in order: the guard's two changes came with no runner case (2-G1); a struck note is still kept for one
+block only, and the strike floors are now 108,000 (2-G2, a question with arithmetic, not a measurement); a
+register the new OFF test reads is one both `expect` hooks overwrite (2-G3, harmless today by an accident of
+three numbers).
+
+### Findings
+
+**2-S1 (B, *measured, model*). STRATA's own end cuts the partials SPRD has not yet let speak.**
+`strata/live.py:262` (and `strata/program.py`'s `fend`): `if not held and self.t > 0 and amax < END_LEVEL: on =
+False`. `amax` is the loudest partial's target **this block**. A partial's target is 0 until its birth
+(`:242-244`: `te = t - birth[j] * sprd`, `sprd` up to 3 s, `birth` 0..1 from the seed, the first partial's 0), and
+each partial decays from its own attack's end. So `amax` under 2^-24 does not mean the note is over: it also
+means "between two births". `strata_end_grid.py`, the init patch but for DETH and SPRD, one note, the default
+seed; "rule off" is the same note with `END_LEVEL` 0:
+
+| DETH | SPRD | the voice ends at | rule off: sound still to come |
+|---|---|---|---|
+| 0 | 16 | 0.21 s | none (peak 5e-8) |
+| 0 | 48 | 0.45 s | none |
+| 0 | 80 | **0.27 s** | **642 blocks over -96 dB, to 0.86 s, peak 0.28** |
+| 0 | 127 | **0.21 s** | **844 blocks, to 2.00 s, peak 0.28** |
+| 20 | 16, 48, 80 | 0.49, 0.68, 1.16 s | none |
+| 20 | 127 | **0.66 s** | **1,492 blocks, to 2.14 s, peak 0.28** |
+| 40 | 16, 48, 80, 127 | 1.18, 1.27, 1.74, 2.88 s | none |
+| 60 | 16, 48 | 2.87, 2.87 s | none |
+
+(DETH 60 with SPRD 80 and 127: still running when this was pushed; `strata_end_grid.txt` has them once done.)
+So it is the short deaths with a wide spread: 3 of the 14 cells, each losing most of its note.
+Ten other panels (`strata_end.py`: SPRD 127 and 64 at the default DETH 70, BRTH 127 with DETH 0 and 70, EROD
+127 with DENS 0, TUNE and SHFT 127, DETH 0, the init patch): none ended early. A slow BRTH does not trip it
+(the first block's rise is about 2e-4, over 2^-24), and EROD never erodes the first partial.
+
+It is Q-B1's shape again (a rule that reads one block's silence as the end, on an engine whose sound has
+silences in it), and for the same reason the new test cannot see it: `test_v041_a_decayed_voice_ends_and_stays_finite`
+runs DETH 0 with SPRD at its default, where nothing is born late.
+
+**To take:** the end only once every partial has been born and has passed its attack, after which each target
+only falls: `self.t > sprd + atk` in place of `self.t > 0` (both are already computed above the test, `:219`,
+`:223`; `birth` is under 1). Live and DSP together. **The case:** DETH 0, SPRD 127, 1,700 blocks: the DSP equals
+live on every block, live sounds after block 400, and the voice has ended by the last block. Control: the rule
+as it is today ends at block 309. Read, not run: with `t > sprd + atk` S-C1's NaN stays closed, since `ia` is 0
+whenever `amax` is 0 and the denormal range is only reached after the last partial has decayed.
+
+One more way to the same end, *read* only: `:239`, a partial at or over `INC_MAX` (0.45 of the rate) has its
+target zeroed, the first partial too. A high note with TUNE up (note 120 and TUNE + 24 is past it) makes every
+target 0, and the voice ends on its second block; TUNE is an LFO destination and slides, so a sweep that passes
+the top ends the note where v0.41 at `102a8fc` would have come back down. Small; the same comparison does not
+mend it. One line in the manual, or the end not taken while every partial is over `INC_MAX`.
+
+**2-G1 (C, *read*). The guard's two changes have no case in the runner.** `90daa8e1` (`_floor_after_mode`: LOOSE
+eases the last cost, never the floor) and `e34ead9` (`_mask_only`: OFF expects a strike at its floor less P/8)
+change what every walk slot must find free on its trigger block. The diff of `sharc_waverider_m5.py` over the
+four commits touches the frames' note-off and the quiet rest only; `step_gmode` is as it was (sixteen DIGIDRUM
+voices, whose floor of 30,000 is under `OFF_MARGIN`, so the new OFF test is **not even emitted** on the path that
+step runs). Both routines are emit-only: no model test reaches them either. `test_fair_turns`'s new case covers
+the FX order in the model, with its control: that one is right. `CLAUDE.md`: a change brings its step in the
+same commit. **The cases:** (a) LOOSE, a FASCIA note struck on a resting slot with the clock put where 45,000
+fits under the limit and 108,000 does not: left out and kept, struck the next block; control: the same on a
+LIGATURE slot (44,000) plays. (b) OFF, a FASCIA strike entering 10,000 cycles under the limit: left out and
+kept; a sounding FASCIA voice at the same point plays; control: SAFE's words leave the sounding one out.
+
+**2-G2 (C, *read* and arithmetic on the build session's figures; B if the case below loses a note). A struck
+note that does not fit is kept for one block, then lost, and the strikes that must fit are now 108,000.**
+`guard.py`'s `KEPT` (v0.36): a note left out on its struck block is struck again the next; left out again, it is
+gone (`KEPT_NOW`), with no sign since v0.41 took the CPU marker away. Through v0.40 a FASCIA strike asked for
+60,000 (45,000 on LOOSE), so this was rare. Now FASCIA and STRATA ask for 108,000 on SAFE and LOOSE alike.
+With the limit at its default 400,000, a strike costing 94,510 (the commit's figure) and a held FASCIA block at
+about 51,000 (the v0.40 review's estimate, not the unit's): of notes struck on one step, the **third** fits only
+if the walk reaches it under 103,000 cycles into the frame, the **fourth** only under 8,500 (so it is a block
+late: 0.67 ms, nobody hears that), and on the next block the **fifth** fits only under about 44,000: otherwise
+it is lost. Not measured: where in the frame the walk begins on a busy project, and the limit once the stock's
+tail is taken off. So this is a question, not a count: **how many FASCIA or STRATA notes on one step before one
+is lost, on SAFE, LOOSE and OFF?** It is the "voices-left-out case" `TAKEN-v0.41.md` defers to v0.42; the floors
+that make it matter ship in v0.41. Two things belong with it:
+
+- *Is the limit measured or assumed?* 108,000 is 1.15 x the runner's strike, and the deep read's A2 (deferred)
+  says the runner charges FASCIA about twice its memory. The owner's unit says 45,000 was too little. The true
+  strike is somewhere between, unknown until A3's readings. When the floor is high the player loses a struck
+  note's block: a note a block late, and, for a voice that was **sounding** when re-struck (FASCIA and STRATA
+  are one voice a track, so every note of a line is), its buffer zeroed for that block: a 0.67 ms hole in the
+  tail before the new strike. How often is the number the case would give.
+- *Is there a simpler, softer way?* (a) Keep a struck note until it fits, to a bound (8 blocks, 5 ms), rather
+  than lose it at the second. (b) A sounding voice whose re-strike does not fit could play that block
+  **un-struck** (tested on its sounding cost) rather than be silenced, the strike kept for the next. Both are
+  proposals (an hour or two each with their cases), not made here.
+
+**2-G3 (C, *read*). `_mask_only` tests R10 after `expect()`, and every `expect` overwrites R10.**
+`guard.py:519-523` and `:612-614`: the trigger test for OFF's raise is `ifz(R10 != 0)`, placed after
+`expect(p)`. `digidrum/program.py:800` ("clobbers R4, R10..R13": `ld(10, t_word)`, then `iconst(10,
+DGD_HEAVY)`), `contour/program.py:519` (the same list) and the sampler's `expect` (`ld(10, type)`) all leave
+something else in R10. Nothing goes wrong today only because the three machines that have an `expect` have
+floors under `OFF_MARGIN` (30,000, 30,000, 64,000 against 83,333), so `off` is 0 and the test is not emitted.
+The first machine with an `expect` and a strike over 83,333 reads a slot number or a constant as "struck".
+**To take:** `assert expect is None or floor <= OFF_MARGIN` in both `around()` paths, or the raise before
+`expect()`.
+
+**2-D1 (C, *read*). The manual's OFF no longer says what OFF does.** `gen_rift_manual.py:840`: "OFF only stops
+a voice once the block's time is used up". From `e34ead9` OFF holds a newly struck FASCIA or STRATA note back
+about 25,000 cycles before that (and it is kept one block, 2-G2). One clause. The v0.41 entry does not mention
+OFF or the FX machines' order at all. And `contact/program.py:168`'s comment ("the old walked first on a new
+note's block") describes the order before `e34ead9`.
+
+### Seen and found right
+
+- **The quiet rest for a released voice only** (`perc/program.py:100-119`, *read*): the RELS word is read first
+  and the count only when it is not 0; RELS is cleared by the slot's note and set by its note-off in `mnm_ages`,
+  before the walk. Power-on garbage reads as released, and a slot only sounds after a note, which clears it. The
+  runner's case gained the held run and SPALL's 360 blocks through its own silence: the case Q-B1 asked for,
+  with the old run as its control.
+- **The FX machines first** (`perc/program.py:306-336`, *read*): the key is `u` (age 0), written to `SORTS` only,
+  so the slot's kept age is untouched. **It does not change what CONTACT or CHORUS hear:** the source is
+  `SM.TRK_BUF`, the block before, after that track's filter, amp and pan (`contact/live.py:4-6`), not the block
+  being rendered, so the order of the walk is not in the sound. Two slots of one FX track in either order: the
+  owner of the track renders once (`once_a_block`'s RB word), the other is silent, whichever is walked first.
+- **LOOSE** (`_floor_after_mode`, *read*): R9 x 0.75, then the floor, both masked by OFF's word; R11 holds the
+  floor before R13 is reused for the shift; R10 (the trigger bit) is kept for `expect`. On a block with no note
+  LOOSE's idle floor is now 12,000, not 9,000: nothing a player meets. In the sampler's own `around()` the
+  routine newly overwrites R12 and R13 before `voice()`: not followed into the voice here; the runner's sample
+  steps (bit-exact) are the proof either way.
+- **OFF's arithmetic** (`_mask_only`): a strike of `floor` let in at `limit - (floor - P/8)` ends at `limit +
+  P/8`, the frame's end less the stock's measured tail. `OFF_MARGIN` is the nominal frame's eighth (666,667 / 8),
+  not the measured frame's: the same to within the clock's drift.
+- **The floors** (`fascia/program.py:136-148`): STRATA 108,000, LIGATURE 44,000, SILT 30,000, DIGIDRUM's heavy
+  38,000, each with its figure beside it and over its own margin (93,367, 37,690, 13,723 and 32,398 x 1.15).
+- **STRATA at VOICES 1** (`pages.py:1340-1372`): both masks, and the gate's machine sweep takes its lists from
+  the same two functions. Type 29 is under 32.
+- **The strip's gate fact** on columns 0 to 16, not 0 to 19, with the reason in the code (the name box's edge):
+  a narrowing with its cause, inside the release that added the fact.
+- **FORM** (`strata/live.py:215-216`): the centre 0 to 3 octaves, the dry part 0.2 at least, `bip` held at -1,
+  in the model and the program alike; with its level test.
+
+### Time and memory
+
+No cycle measured. Counted from the committed `sharc_code.json` (half the length of each stage's
+`object_parcels_be`), `102a8fc` to `e34ead9`: fascia 151,180 to **151,532** (+352), perc 9,368 to **9,528**
+(+160: the FX loop in `mnm_ages` and the quiet rest's word), smp 24,306 to 24,316 (+10), smear and mverb
+unchanged. (This count is 34 bytes a stage over the first review's for the same commit: the two counted the
+parcels' headers differently. The differences are the figures to read.) `mnm_ages` gains one loop of sixteen
+turns on every block (the frame's type word read and three tests a slot): by reading about 250 instructions a
+block, not measured.
+
+### What nobody asked (this pass)
+
+The subsystem this pass could afford was the one the four commits reopened: **a struck note's way through the
+guard**, read whole from the trigger bit to `skipped()`. What it turned up is 2-G2 (kept one block, then lost
+without a sign; the floors that decide it measured on the runner, which is known to overcharge FASCIA) and
+2-G3. STRATA's end was **played** in its model, which is where 2-S1 came from. SILT keeps its turn for a whole
+read. The users' reports: not read (no bench), so none is named with a cause and none is claimed explained.
+
+### For the build session
+
+1. `strata/live.py:262` and `strata/program.py`'s `fend`: `t > sprd + atk`; the DETH 0, SPRD 127 case (2-S1).
+2. Two runner cases for LOOSE's floor and OFF's strike, each with its control (2-G1).
+3. Five FASCIA notes on one step under each GUARD setting: how many sound within 8 blocks (2-G2); then the
+   kept note's bound and the un-struck block, if the count says so.
+4. `guard.py`: the assert on `expect` and `floor` (2-G3).
+5. The manual's OFF line; `contact/program.py:168`'s comment (2-D1).
+
+### Not checked
+
+Anything on an emulator or a build; any cycle; the generated `.asm` and `.json`; the manual's and the quick
+guide's HTML as rendered; whether R12 and R13 are free at the sampler's `around()`; CHORUS's source (CONTACT's
+was read, CHORUS's header says it is the same read); the feedback reports. 2-S1 is the model's: the DSP is held
+to the model by the runner, so it plays the same, but no DSP run here shows it.
+
+---
+
 `rc/v0.41` at `102a8fc`. Fired 2026-12-01 15:13 UTC with no message; `rc/v0.41` is the newest `rc/*` with no
 review. The last released tag on the remote is `v0.39`; the last commit a review read is `ff2fb2d`
 (`REVIEW-v0.40.md`). This pass read everything since: v0.40's take-up (`9f45a77` to `3898958`) and v0.41's eight

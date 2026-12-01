@@ -1,0 +1,11 @@
+{'SPRD': 127}                     : no end in 1500 blocks, peak 0.4943
+{'SPRD': 64}                      : no end in 1500 blocks, peak 0.4943
+{'SPRD': 127, 'DETH': 0}          : ends at block 309 (0.206 s), peak before 0.4779; rule off, peak from there on 2.010e-01  <-- ENDED WITH SOUND TO COME
+{'SPRD': 32, 'DETH': 0}           : ends at block 445 (0.297 s), peak before 0.4779; rule off, peak from there on 3.302e-08
+{'BRTH': 127, 'DETH': 0}          : no end in 1500 blocks, peak 0.4588
+{'BRTH': 127}                     : no end in 1500 blocks, peak 0.4588
+{'EROD': 127, 'DENS': 0}          : no end in 1500 blocks, peak 0.4943
+{'TUNE': 127, 'SHFT': 127}        : no end in 1500 blocks, peak 0.8167
+{'DETH': 0}                       : ends at block 309 (0.206 s), peak before 0.5848; rule off, peak from there on 3.031e-08
+{}                                : no end in 1500 blocks, peak 0.7453
+panels: 10 ended with sound to come: 1

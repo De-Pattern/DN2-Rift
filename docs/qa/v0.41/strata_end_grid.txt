@@ -1,0 +1,14 @@
+DETH   0 SPRD  16: ends at block 310 (0.207 s); rule off, peak after 5.126e-08
+DETH   0 SPRD  48: ends at block 669 (0.446 s); rule off, peak after 3.093e-08
+DETH   0 SPRD  80: ends at block 408 (0.272 s); rule off, peak after 2.788e-01  <-- sound to come: 642 blocks over -96 dB, the last at 0.86 s
+DETH   0 SPRD 127: ends at block 309 (0.206 s); rule off, peak after 2.777e-01  <-- sound to come: 844 blocks over -96 dB, the last at 2.00 s
+DETH  20 SPRD  16: ends at block 730 (0.487 s); rule off, peak after 3.418e-08
+DETH  20 SPRD  48: ends at block 1024 (0.683 s); rule off, peak after 3.260e-08
+DETH  20 SPRD  80: ends at block 1742 (1.161 s); rule off, peak after 3.280e-08
+DETH  20 SPRD 127: ends at block 987 (0.658 s); rule off, peak after 2.804e-01  <-- sound to come: 1492 blocks over -96 dB, the last at 2.14 s
+DETH  40 SPRD  16: ends at block 1763 (1.175 s); rule off, peak after 3.384e-08
+DETH  40 SPRD  48: ends at block 1897 (1.265 s); rule off, peak after 3.826e-08
+DETH  40 SPRD  80: ends at block 2615 (1.743 s); rule off, peak after 3.292e-08
+DETH  40 SPRD 127: ends at block 4319 (2.879 s); rule off, peak after 3.263e-08
+DETH  60 SPRD  16: ends at block 4298 (2.865 s); rule off, peak after 3.372e-08
+DETH  60 SPRD  48: ends at block 4298 (2.865 s); rule off, peak after 4.107e-08
