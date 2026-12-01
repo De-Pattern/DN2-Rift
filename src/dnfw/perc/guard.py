@@ -81,9 +81,14 @@ KEPT = 0x2DE140
 # (the v0.33 re-cut's R-B2: a kept note is struck again once, never again: KEPT_NOW holds the bits struck again this
 # block, and skipped() keeps none of those, so a note left out twice is lost, as before: at most one block late)
 KEPT_NOW = 0x2DE144
+# RIFT v0.42 (QA's deep read of v0.39, A3: read the unit's own numbers, not the model's): the least headroom our
+# voices left before LIMIT since the last idle packet (LIMIT - (OURS_END - MARK0), signed), kept by end_mark, sent and
+# set back to the largest by smp's idle packet (units 39..42 with LIMIT, the entry and the tail; units 23..38 the slots'
+# costs). Zeroed at load (the state block's tail): 0 until the first packet.
+WORST = 0x2DE148
 # (R-C1) after idle_load's state (dsp.IDLE_STATE_DM + IDLE_STATE_BYTES) and before PERC's (dsp.PERC_STATE_DM), inside
 # the state block's zeroed load (dsp.STATE_DM .. + STATE_BYTES); test_waverider_dsp holds these against dsp
-assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= 0x2DE180
+assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= 0x2DE180
 END = GUARD + 0x100
 assert END <= 0x2DE100, "the guard's words end where idle_load's state begins (dsp.IDLE_STATE_DM)"   # (the v0.34 review's C4)
 STAMP_SHIFT = 24                 # RIFT v0.31: a shared walk's cost word: the cycles (bits 0..23), its machine's stamp above
@@ -346,9 +351,17 @@ def meter(p, dst: int) -> None:
 
 
 def end_mark(p) -> None:
-    """v0.32: OURS_END = EMUCLK, as our voices finish (smp.asm's tail). Clobbers R8."""
+    """v0.32: OURS_END = EMUCLK, as our voices finish (smp.asm's tail). RIFT v0.42 (A3): and WORST, the least
+    LIMIT - (OURS_END - MARK0) since the last idle packet. Clobbers R8, R10, R11."""
     p.e("R8 = EMUCLK;", "v0.32: our voices are done")
     p.st(OURS_END, 8)
+    p.ld(10, MARK0)
+    p.e("R8 = R8 - R10;", "RIFT v0.42: our end, cycles into the frame")
+    p.ld(10, LIMIT)
+    p.e("R10 = R10 - R8;", "the headroom left before LIMIT")
+    p.ld(11, WORST)
+    p.e("R10 = MIN(R10, R11);")
+    p.st(WORST, 10)
 
 
 def perc_limit(p, smp_types, smp_state: int, smp_stride: int, on_word: int, trig_word: int,

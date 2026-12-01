@@ -433,7 +433,10 @@ def main(argv=None) -> int:
     s2 = {"checks": {
         "stock run returns every block": stock["ok"],
         "oscillator 1 is non-silent when armed": V.peak(osc) > 0,
-        "control: unarmed oscillator 1 is silent": V.peak(osc_off) == 0 and off["ok"],
+        # RIFT v0.42 (the runner's G3 corrected, QA A1): unarmed, the stock oscillator leaves a residue of about
+        # 1.5e-5 (-96 dBFS; zero in the 16-bit WAV), where the old runner, reading its Type 4b words wrongly, gave
+        # exactly 0. The control is that the hand-arm makes the sound: unarmed, below -90 dBFS
+        "control: unarmed oscillator 1 is silent (below -90 dBFS)": V.peak(osc_off) < 10 ** (-90 / 20) and off["ok"],
         "its phase advances 2 x 32 x the armed increment every block": bool(advanced) and all(advanced)},
         "numbers": {"osc_peak_q31": V.peak(osc), "phase_in_out": [(hex(a or 0), hex(b or 0)) for a, b in stock["phases"]],
                     "phase_step_expected": hex(step), "zero_crossings": zero_crossings(osc),

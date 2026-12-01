@@ -194,14 +194,14 @@ def test_ddr_spans_are_clear_of_the_stock_image_and_the_engine():
     if PP.RIFT:   # RIFT: no PERC or Machinedrum tables, no P-I lines; FASCIA's sine stays
         assert [a for _, a, _ in ddr] == [dsp.SHFT_TABLES_DDR, dsp.PERC_TABLES_DDR, dsp.SMP_TABLES_DDR,
                                           dsp.FSC_TABLES_DDR,                             # (RIFT v0.16: ORGAN's over the link)
-                                          dsp.SILT_TABLES_DDR,                            # RIFT: SILT's
+                                          # (RIFT v0.42: SILT's over the link)
                                           # (RIFT v0.41: LIGATURE's over the link)
                                           dsp.DIGIDRUM_TABLES_DDR,                           # RIFT: DIGIDRUM's
                                           *((dsp.PLATEAU_TABLES_DDR,) if __import__("dnfw.plateau.machines", fromlist=["x"]).ON_DSP else ()),
                                           dsp.CONTOUR_TABLES_DDR,   # RIFT v0.17: PLATEAU's (v0.21: while on the DSP); v0.20: CONTOUR's
                                           dsp.SPALL_TABLES_DDR,     # RIFT v0.25: SPALL's
                                           dsp.CONTACT_TABLES_DDR,   # RIFT: CONTACT's
-                                          dsp.CHORUS_TABLES_DDR,    # RIFT v0.33: CHORUS's
+                                          # (RIFT v0.42: CHORUS's over the link)
                                           dsp.SMP_POOL_DDR, dsp.SMP_POOL_DDR + 8]
         sp = sorted((a, a + len(pl)) for _, a, pl in ddr)            # none overlaps another, all past the
         assert all(e <= a2 for (_a, e), (a2, _e) in zip(sp, sp[1:]))  # stock's DDR (its ceiling, 16 MB in)
@@ -510,10 +510,16 @@ def test_rift_link_tables():
     assert not SL.VOC_ON
     from dnfw.ligature import program as LGP_
     from dnfw.strata import program as STP_
-    for at_, tb in ((dsp.LIG_TABLES_DDR, LGP_.tables_bytes()), (dsp.STRATA_TABLES_DDR, STP_.tables_bytes())):
+    # RIFT v0.42: SILT's and CHORUS's after STRATA's
+    from dnfw.silt import ddr as SLD_
+    from dnfw.chorus import ddr as CHD_
+    for at_, tb in ((dsp.LIG_TABLES_DDR, LGP_.tables_bytes()), (dsp.STRATA_TABLES_DDR, STP_.tables_bytes()),
+                    (dsp.SILT_TABLES_DDR, SLD_.tables_bytes()), (dsp.CHORUS_TABLES_DDR, CHD_.tables_bytes())):
         o_ = at_ - dsp.LINK_TABLES_DDR
         assert data[o_:o_ + len(tb)] == tb and not any(a == at_ for _, a, _ in dsp.ddr_spans())
-    assert len(data) == ((dsp.STRATA_TABLES_DDR - dsp.LINK_TABLES_DDR + len(STP_.tables_bytes()) + 63) & ~63)
+    assert dsp.STRATA_TABLES_DDR + len(STP_.tables_bytes()) <= dsp.SILT_TABLES_DDR
+    assert dsp.SILT_TABLES_DDR + len(SLD_.tables_bytes()) <= dsp.CHORUS_TABLES_DDR
+    assert len(data) == ((dsp.CHORUS_TABLES_DDR - dsp.LINK_TABLES_DDR + len(CHD_.tables_bytes()) + 63) & ~63)
     voff = dsp.SMEAR_VTABLES_DDR - dsp.LINK_TABLES_DDR
     assert data[voff:voff + len(SD.table_bytes("vtables"))] == SD.table_bytes("vtables")
     assert dsp.LINK_TABLES_DDR + len(data) <= dsp.LINK_READY_DDR

@@ -320,6 +320,12 @@ int smp_skipped(int t)                          /* skipped within the last half 
 /* v0.32: the DSP's load, the peak of the last half second, from the idle packets (unit 18,
  * permille; dnfw.perc.guard.meter); -1 while none came in the last second */
 volatile u32 smp_load_peak __attribute__((section(".data"))) = 0;
+/* RIFT v0.42 (QA's deep read of v0.39, A3): the unit's own timing from the idle packet (units 23..42): each slot's
+ * last cost in cycles / 4; LIMIT, our entry into the frame, the stock's tail and the worst headroom since the
+ * packet before, each in cycles / 16 (RIFT SETTINGS shows them with FUNC held) */
+volatile u16 smp_vcost[16] __attribute__((section(".data")));
+volatile u16 smp_gtime[4] __attribute__((section(".data")));
+volatile u32 smp_gtime_seen __attribute__((section(".data"))) = 0;
 volatile u32 smp_load_at __attribute__((section(".data"))) = 0;
 volatile u32 smp_load_seen __attribute__((section(".data"))) = 0;
 
@@ -523,6 +529,11 @@ void smp_tdm(u32 h)
             }
             smp_load_seen = periods | 1u;
         }
+        for (int t = 0; t < 16; t++)            /* RIFT v0.42 (QA's deep read, A3): the slots' last costs / 4 */
+            smp_vcost[t] = v[23 + t];
+        for (int k = 0; k < 4; k++)             /* LIMIT, our entry, the stock's tail, the worst headroom: / 16 */
+            smp_gtime[k] = v[39 + k];
+        smp_gtime_seen = periods | 1u;
         smp_blown_mask |= v[19];                /* v0.34: the output guard's record */
         if (v[22] != smp_blown_count) {
             smp_blown_count = v[22];
