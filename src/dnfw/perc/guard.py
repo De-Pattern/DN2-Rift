@@ -224,11 +224,27 @@ def _floor_after_mode(p) -> None:
     p.iop(9, 9, "MAX", 11)
 
 
-def _mask_only(p) -> None:
-    """RIFT v0.41: after expect(): the GUARD's OFF still expects nothing (GMASK 0); LOOSE's easing was taken
-    before the floor (_floor_after_mode). Keeps R8, R10; clobbers R11."""
+# RIFT v0.41 (QA's deep read of v0.39, B1): OFF expected nothing, so a voice started whenever the frame was under
+# LIMIT, and LIMIT leaves P/8 (83,333 at the nominal frame) at the end: a FASCIA strike (96,000..113,000) could run
+# the frame over, the failure the guard exists for (audio gone until a restart). In OFF a struck note is now expected
+# at its floor less P/8 (FASCIA and STRATA about 25,000; the light machines nothing): OFF still never leaves a
+# sounding voice out, and never lets a strike run past the frame's end.
+OFF_MARGIN = 666_667 // 8
+
+
+def _mask_only(p, floor: int = FLOOR) -> None:
+    """RIFT v0.41: after expect(): the GUARD's OFF expects nothing of a sounding voice (GMASK 0); LOOSE's easing was
+    taken before the floor (_floor_after_mode). On a trigger block (R10 not 0) the expectation is at least
+    floor - OFF_MARGIN, which only OFF can reach below (SAFE and LOOSE already hold the floor). Keeps R8, R10;
+    clobbers R11."""
     p.ld(11, GMASK)
     p.iop(9, 9, "AND", 11)
+    off = max(floor - OFF_MARGIN, 0)
+    if off:
+        def raise_off():
+            p.iconst(11, off)
+            p.iop(9, 9, "MAX", 11)
+        p.ifz(10, "NE", raise_off)
 
 
 def tail_limit(p) -> None:
@@ -504,7 +520,7 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
     if trig is None:
         mode(p)                                # RIFT v0.31: the GUARD setting
     else:
-        _mask_only(p)                          # RIFT v0.41: OFF still expects nothing
+        _mask_only(p, floor)                   # RIFT v0.41: OFF expects nothing of a sounding voice; a strike its floor less P/8
     p.iop(8, 8, "+", 9)
     p.ld(10, limit)
     p.e("COMP(R8, R10);")
@@ -595,7 +611,7 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
     p.call(f"gbefore{grow}", absolute(before))
     if expect is not None:
         expect(p)                              # may raise R9 (keeps R8); R10 is not 0 on a trigger block
-    _mask_only(p)                              # RIFT v0.41: the GUARD's OFF (LOOSE's easing is in gbefore)
+    _mask_only(p, floor)                       # RIFT v0.41: the GUARD's OFF (LOOSE's easing is in gbefore); a strike its floor less P/8 (QA B1)
     p.iop(8, 8, "+", 9)
     p.ld(10, limit)
     p.e("COMP(R8, R10);")

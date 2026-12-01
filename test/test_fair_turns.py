@@ -71,3 +71,34 @@ def test_the_control_with_turns_switched_on_rotates(monkeypatch):
     with FAIR_TURNS switched on take turns, so the off result above is the switch's, not the setup's"""
     monkeypatch.setattr(G, "FAIR_TURNS", True)
     assert _run(THREE, 14) == [2, 1, 0] * 4
+
+
+def test_the_fx_machines_are_walked_first():
+    """RIFT v0.41 (QA's deep read of v0.39, B4): CONTACT and CHORUS sit on one long note; by age they were last in
+    the order and the first left out on a short block (a click on the effect). Now walked first, with the new notes;
+    the synth voices keep their order behind them. The control: the same slots as FASCIA voices age as before."""
+    from dnfw.contact import machines as CN
+    from dnfw.chorus import machines as CH
+    mem = dsl.Mem()
+    tys = {0: CN.TYPE, 1: 18, 2: CH.TYPE, 3: 18}
+    for u in range(16):
+        _set_type(mem, u, tys.get(u, 0))
+        mem.put(PP.BUFFERS + 4 * u, BUF + 0x100 * u)
+        for k in range(32):
+            mem.put(BUF + 0x100 * u + 4 * k, struct.unpack("<I", struct.pack("<f", 0.5))[0])
+    def order_after(trigs_by_block):
+        for t in trigs_by_block:
+            mem.put(PP.TRIG_WORD, t << 16)
+            mem.put(PP.OFF_WORD, 0)
+            PP.mnm_ages(dsl.Prog("run", mem), L)
+        return [u for u in (mem.get(SCR + PP.ORDER_OFF + 4 * i) for i in range(16)) if u in tys]
+    # FX on 0 and 2 struck long ago; FASCIA on 1 and 3 struck since (3 newest)
+    got = order_after([0b0101, 0, 0, 0b0010, 0, 0b1000, 0])
+    assert got[:2] == [0, 2], got
+    assert got[2:] == [3, 1], got
+    # the control: the same history with the FX slots as FASCIA voices: they are the oldest, so last
+    tys.update({0: 18, 2: 18})
+    for u in (0, 2):
+        _set_type(mem, u, 18)
+    got = order_after([0b0101, 0, 0, 0b0010, 0, 0b1000, 0])
+    assert got[-2:] == [0, 2], got

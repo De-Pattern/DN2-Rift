@@ -303,6 +303,37 @@ def mnm_ages(p: Prog, L: M.Layout) -> None:
             p.iop(10, 10, "+", 10)
         # (the review's saving: nothing left out last block, no loop)
         p.ifz(11, "NE", lambda: p.loop(L.md.mnm.scratch + RANK_N, 16, turn))
+    if RIFT:
+        # RIFT v0.41 (QA's deep read of v0.39, B4): the FX machines (CONTACT 27, CHORUS 28) walked first. They sit on
+        # one long note, so by age they were always last in the order and the first left out on a short block, their
+        # output zeroed for that block and back the next: a click on the effect, on the heaviest projects. Their cost
+        # is steady and known; their sort key is now age 0 (u), with this block's new notes. One loop over the slots
+        # (not unrolled: the DSP's upload room). R9 u; R2 its type (half() clobbers R0, R1, R12, I1).
+        from ..contact import machines as _CN
+        from ..chorus import machines as _CH
+        assert _CH.TYPE == _CN.TYPE + 1
+        p.iconst(0, 0)
+        p.st(L.md.mnm.scratch + RANK_U, 0)
+
+        def fx_first():
+            p.ld(9, L.md.mnm.scratch + RANK_U)
+            p.iop(10, 9, "+", 9)               # 2 u
+            half(p, 2, 148, 10)                # the slot's type
+            p.iconst(12, -_CN.TYPE)
+            p.iop(12, 12, "+", 2)
+            p.lsh(12, 12, -1)                  # 0 for CONTACT or CHORUS (type - 27 is 0 or 1); not 0 otherwise
+
+            def put():
+                p.lsh(13, 9, 2)
+                p.iconst(11, sorts)
+                p.iop(13, 11, "+", 13)
+                p.seti(1, 13)
+                p.sti(0, 1, 9)                 # SORTS[u] = u: age 0
+            p.ifz(12, "EQ", put)
+            p.iconst(12, 1)
+            p.iop(9, 9, "+", 12)
+            p.st(L.md.mnm.scratch + RANK_U, 9)
+        p.loop(L.md.mnm.scratch + RANK_N, 16, fx_first)
     # the slots in key order: slot u goes to place (how many keys are smaller)
     order = L.md.mnm.scratch + ORDER_OFF
     p.iconst(0, 0)

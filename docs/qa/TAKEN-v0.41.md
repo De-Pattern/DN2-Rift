@@ -16,3 +16,18 @@ CLAUDE.md's rules and the owner's decisions; nothing merged from the branch.
 | **P-C1** the strip, LEV bar and FX box without a gate case | **taken** | The FASCIA step: every page's columns 0..19 equal the stock WaveTone page's, pixel for pixel. |
 | **P-C2** a dead value guard; the CPU marker's dead code | **declined** for now | Harmless; the marker's code kept behind `WR_CPU_MARK` so it can come back. A voice left out has no sign from v0.41 (the owner's word). |
 | **T-C1** STRATA's cases short; no garbage case | **taken in part** | A 1,700-block case and `test_v041_garbage_state_starts_clean`. A STRATA chord against the guard: deferred to v0.42 with the voices-left-out case. |
+
+## QA's deep read of v0.39 (DSP time, heavy projects; 2026-12-01)
+
+| Item | Decision | Why / where |
+|---|---|---|
+| A1 runner mis-executes Type 4b (1,1,1) and the Type 3b long-word modifier (voices 9-16 never reach the track buffers in the runner) | **deferred to v0.42, first item** | Changes the judge of every release; its own run. No unit fault in RIFT (no stock gain table read). |
+| A2 runner charges FASCIA about twice its memory | **deferred to v0.42** | The new FASCIA_FLOOR (108,000, from rprof) errs high, the safe side; to be checked against the unit (A3). |
+| A3 per-voice cost, limit, entry and worst slack on a held-FUNC line | **taken for v0.42** | Needs the owner's unit photos; the floors and margins then come from the unit. |
+| B1 GUARD OFF can run the frame over | **taken (v0.41)** | `perc.guard._mask_only`: in OFF a struck note is expected at its floor less P/8 (FASCIA, STRATA about 25,000; light machines nothing); a sounding voice still never left out. |
+| B2 FASCIA's first-note floor half its strike | **taken (v0.41)** | FASCIA_FLOOR 108,000; LOOSE no longer eases floors (`_floor_after_mode`). |
+| B3 stacked margins | **deferred** | Waits for A3's worst-slack readings, as QA advises. |
+| B4 FX machines dropped first | **taken (v0.41)** | `perc.program.mnm_ages`: CONTACT and CHORUS get sort key age 0, walked first; test_fair_turns' new case and control. |
+| C1/C2 FASCIA instruction-bound; inner loop rewrite about 6 % | **noted** | The speed plan's order stands; estimate corrected to 6 %. |
+| C3 idle LIGATURE LFOs | **deferred to v0.43** | A sound question at note-on (the phase); for the owner's ear. |
+| D docs (dsp-time "idles" wording, dsp-cost table, ledger rows) | **taken for v0.42** | Docs only. |
