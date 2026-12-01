@@ -812,6 +812,8 @@ def build() -> str:
 
 
 VERSIONS = [
+    ("0.40", "LIGHT", ["A speed release: several machines cost the DSP much less a block, so more voices fit before the time guard has to leave any out. DIGIDRUM about a fifth less, FASCIA and ORGAN about an eighth less, SILT, CONTOUR and SPALL a little less, LIGATURE less while it plays one of your own wirings.",
+                       "The sound is unchanged, bit for bit: every machine was checked sample for sample against its reference before and after."]),
     ("0.39", "HOLD", ["FASCIA no longer cuts a note off when its two bodies run away. Mostly with BEND turned all the way up (sooner with FDBK and COUP high too), the bodies fed each other until a safety check switched the voice off mid-note with a click. That growth is now held back instead: the note keeps sounding, and fades out over about a third of a second when you release it. Any patch whose loop stays under that limit sounds exactly as before; one that holds itself just under it (XMOD at TRADE, say) still rings until the track's next note.",
                       "A project list the +Drive refuses at power-on or after a load is kept owed and tried again (PROJECT LIST NOT SAVED), not dropped, and a power-on with a list owed does not switch projects' samples until it is written.",
                       "The start-up animation is gone for now, to make room (a new one is coming): the unit starts with Elektron's own start-up, as a stock one does. That is not a failed flash: RIFT's version is at the top of the +DRIVE browser.",
