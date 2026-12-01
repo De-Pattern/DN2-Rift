@@ -1,0 +1,8 @@
+MORPH   0: peak 0.76885   +0.0 dB   rms held   +0.0 dB   silent blocks while held 0 of 2250
+MORPH  32: peak 0.81525   +0.5 dB   rms held   -0.4 dB   silent blocks while held 1 of 2250
+MORPH  64: peak 0.43266   -5.0 dB   rms held   -9.7 dB   silent blocks while held 1 of 2250
+MORPH  80: peak 0.37186   -6.3 dB   rms held  -11.0 dB   silent blocks while held 1 of 2250
+MORPH  96: peak 0.25827   -9.5 dB   rms held  -13.8 dB   silent blocks while held 1 of 2250
+MORPH 112: peak 0.21236  -11.2 dB   rms held  -15.5 dB   silent blocks while held 1 of 2250
+MORPH 120: peak 0.19543  -11.9 dB   rms held  -15.7 dB   silent blocks while held 2 of 2250
+MORPH 127: peak 0.02029  -31.6 dB   rms held  -45.1 dB   silent blocks while held 57 of 2250

@@ -1,0 +1,52 @@
+init           peak  0.74527  first-43ms  7.252e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+SCAN=127       peak  0.70021  first-43ms  6.291e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+SIZE=0         peak  0.81357  first-43ms  8.136e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+SIZE=127       peak  0.82000  first-43ms  8.200e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+DENS=0         peak  0.49432  first-43ms  4.943e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+DENS=127       peak  0.75737  first-43ms  7.574e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+MASS=0         peak  0.56338  first-43ms  5.634e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+MASS=127       peak  0.90909  first-43ms  9.091e-01  finite True  >0.8:   2.7 %  quiet-run 1 blocks
+COHE=127       peak  0.79410  first-43ms  7.941e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+TURB=0         peak  0.74421  first-43ms  7.247e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+TURB=127       peak  0.81824  first-43ms  8.182e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+EROD=127       peak  0.64395  first-43ms  5.097e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+LEV=0          peak  0.00000  first-43ms  0.000e+00  finite True  >0.8:   0.0 %  quiet-run 2250 blocks  ** RESTS
+LEV=127        peak  0.82562  first-43ms  8.102e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+MRPH=127       peak  0.81488  first-43ms  7.878e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+BLUR=127       peak  0.77828  first-43ms  7.783e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+TUNE=0         peak  0.85942  first-43ms  8.594e-01  finite True  >0.8:   0.1 %  quiet-run 1 blocks
+TUNE=127       peak  0.81830  first-43ms  8.153e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+SHFT=0         peak  0.77397  first-43ms  7.740e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+SHFT=127       peak  0.78947  first-43ms  7.895e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+FORM=0         peak  0.01590  first-43ms  1.510e-02  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+FORM=127       peak  0.67629  first-43ms  6.763e-01  finite True  >0.8:   0.0 %  quiet-run 5 blocks
+WARP=0         peak  0.77567  first-43ms  7.757e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+WARP=127       peak  0.80245  first-43ms  7.660e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+BED=127        peak  0.89041  first-43ms  8.904e-01  finite True  >0.8:   0.2 %  quiet-run 1 blocks
+RING=127       peak  0.78227  first-43ms  7.798e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+BRTH=0         peak  0.72443  first-43ms  7.244e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+BRTH=127       peak  0.61891  first-43ms  1.100e-02  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+/home/claude/dn2-rift/src/dnfw/fascia/live.py:201: RuntimeWarning: overflow encountered in scalar multiply
+  r = r * (F(2.0) - x * r)
+/home/claude/dn2-rift/src/dnfw/strata/live.py:259: RuntimeWarning: invalid value encountered in scalar multiply
+  rel = [F(target[self.cpl[j]] * ia) for j in range(N)]
+DETH=0         peak  0.58476  first-43ms  5.848e-01  finite True  >0.8:   0.0 %  quiet-run 2042 blocks  ** RESTS
+DETH=127       peak  0.87399  first-43ms  7.432e-01  finite True  >0.8:   0.9 %  quiet-run 1 blocks
+SPRD=0         peak  0.73523  first-43ms  7.352e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+SPRD=127       peak  0.49432  first-43ms  4.943e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+FLOW=127       peak  0.79374  first-43ms  7.937e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+SETL=0         peak  0.76629  first-43ms  7.663e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+SETL=127       peak  0.76147  first-43ms  7.349e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+SEED=127       peak  0.74637  first-43ms  7.273e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+DRV=127        peak  0.65410  first-43ms  6.541e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+VELS=0         peak  0.61754  first-43ms  6.175e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+VELS=127       peak  0.90412  first-43ms  9.041e-01  finite True  >0.8:   0.8 %  quiet-run 1 blocks
+FORM=0,DETH=127 peak  0.02488  first-43ms  1.582e-02  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+BRTH=127,SPRD=127 peak  0.35158  first-43ms  7.422e-03  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+MASS=127,DENS=127,LEV=127,DRV=127 peak  0.65410  first-43ms  6.541e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+EROD=127,DENS=0 peak  0.49432  first-43ms  4.943e-01  finite True  >0.8:   0.0 %  quiet-run 1 blocks
+COHE=127,RING=127,BED=127,BLUR=127,TURB=127 peak  0.90443  first-43ms  9.044e-01  finite True  >0.8:   0.3 %  quiet-run 1 blocks
+note 0 peak 0.7403324842453003 True
+note 24 peak 0.8589418530464172 True
+note 108 peak 0.7486037015914917 True
+note 127 peak 0.49593549966812134 True

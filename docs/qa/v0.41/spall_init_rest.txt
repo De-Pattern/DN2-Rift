@@ -1,0 +1,8 @@
+slot 0 threshold 1.5e-05: rests at block 323 (0.22 s); sounding blocks before 259, lost after 4749 of 5677 (peak lost 0.257)
+slot 0 threshold 6.0e-08: rests at block 1572 (1.05 s); sounding blocks before 1050, lost after 3958 of 4428 (peak lost 0.257)
+slot 1 threshold 1.5e-05: rests at block 323 (0.22 s); sounding blocks before 259, lost after 4269 of 5677 (peak lost 0.257)
+slot 1 threshold 6.0e-08: rests at block 1152 (0.77 s); sounding blocks before 775, lost after 3753 of 4848 (peak lost 0.257)
+slot 2 threshold 1.5e-05: rests at block 323 (0.22 s); sounding blocks before 259, lost after 4949 of 5677 (peak lost 0.249)
+slot 2 threshold 6.0e-08: rests at block 2901 (1.93 s); sounding blocks before 2379, lost after 2829 of 3099 (peak lost 0.242)
+slot 3 threshold 1.5e-05: rests at block 323 (0.22 s); sounding blocks before 259, lost after 4400 of 5677 (peak lost 0.262)
+slot 3 threshold 6.0e-08: rests at block 481 (0.32 s); sounding blocks before 259, lost after 4400 of 5519 (peak lost 0.262)

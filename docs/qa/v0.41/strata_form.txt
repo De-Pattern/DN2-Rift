@@ -1,0 +1,12 @@
+FORM  64: peak 0.74527    +0.0 dB   bip +0.0000
+FORM  48: peak 0.67582    -0.8 dB   bip -0.2540
+FORM  40: peak 0.56820    -2.4 dB   bip -0.3810
+FORM  32: peak 0.45841    -4.2 dB   bip -0.5079
+FORM  24: peak 0.34961    -6.6 dB   bip -0.6349
+FORM  16: peak 0.23383   -10.1 dB   bip -0.7619
+FORM   8: peak 0.11084   -16.6 dB   bip -0.8889
+FORM   0: peak 0.01590   -33.4 dB   bip -1.0159
+FORM  96: peak 0.71023    -0.4 dB   bip +0.5079
+FORM 127: peak 0.67629    -0.8 dB   bip +1.0000
+FORM 0, SCAN 0: peak 0.01590   -33.4 dB
+FORM 0, SCAN 91: peak 0.01806   -32.3 dB

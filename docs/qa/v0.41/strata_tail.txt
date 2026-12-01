@@ -1,0 +1,4 @@
+{'DETH': 0, 'COHE': 64} -> last block over 2^-16: 207 (0.14 s); NOT FINITE from block 1562 (1.04 s), 1355 blocks after the last audible one; lvl[0] 2.817e-39
+{'DETH': 0, 'COHE': 64, 'DENS': 40} -> last block over 2^-16: 207 (0.14 s); NOT FINITE from block 1562 (1.04 s), 1355 blocks after the last audible one; lvl[0] 2.817e-39
+{'DETH': 0, 'COHE': 0} -> last block over 2^-16: 207 (0.14 s); never NaN in 4 s
+{'DETH': 20, 'COHE': 100, 'EROD': 60} -> last block over 2^-16: 466 (0.31 s); NOT FINITE from block 3805 (2.54 s), 3339 blocks after the last audible one; lvl[0] 2.884e-39
