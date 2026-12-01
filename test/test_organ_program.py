@@ -193,3 +193,14 @@ def test_v06_mtun_lowers_the_mixture():
         fr = np.fft.rfftfreq(len(x), 1 / 48000)
         return float(np.sum(fr * X) / np.sum(X))
     assert centroid(lo) < 0.8 * centroid(hi)
+
+
+def test_v041_breath_glides_and_the_bound_holds():
+    """v0.41 (QA, the owner agreed): BRTH's gain glides over each block, BRTH turned to 0 mid-note
+    glides back to 1, and the output past LV.BOUND_K is bounded below 1, all bit for bit"""
+    def panel(k):
+        return {"BRTH": 127 if k < 3000 else 0, "MIXT": 127, "PDEC": 40, "RSPD": 30, "TURB": 70, "BDEP": 64}
+    got, want, first = B.compare(panel, {0: 48.0}, 3400, vels={0: 127})
+    assert first is None, first
+    assert np.max(np.abs(want)) > LV.BOUND_K
+    assert np.max(np.abs(want)) < 1.0

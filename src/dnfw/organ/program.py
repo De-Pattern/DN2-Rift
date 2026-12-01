@@ -28,7 +28,7 @@ import struct
 import numpy as np
 
 from ..fascia import program as FP_
-from ..fascia.program import (E, Kc, Mv, Fn, Gen, FProg, St, w, fi, recip, LEAF, _leaf, _horner,
+from ..fascia.program import (E, Kc, Mv, Fn, Gen, FProg, St, w, fi, recip, ab, LEAF, _leaf, _horner,
                               _recip_body, _xs_leaf, STRIDE, BLOCK, BUFFERS, TRIG_WORD, NOTE_OFFSET)
 from ..perc import program as PP
 from ..perc.dsl import Mem, f32, bits, flt
@@ -43,7 +43,8 @@ assert NK == 32 and BLOCK == LV.SUB
 VOICE = St().w("on", "pending", "fading", "pnote", "f", "magic", "ns", "t", "chiff", "air_lp", "wind",
                "wind_v", "trem_ph", "ic1", "ic2").w("ph", n=8).w("dly", n=8).w("cents", n=8) \
     .w("tvel", "pvel", "pe", "pph", "kc", "kprev", "rph", "rhz", "rlp", "cel_g", "rs", "kns", "mph0", "mph1",
-       "jns", "jv1", "jv2", "bk", "hph", "blp", "jj", "press", "dep", "eic1", "eic2")     # v0.5: pages 3, 4
+       "jns", "jv1", "jv2", "bk", "hph", "blp", "jj", "press", "dep", "eic1", "eic2") \
+    .w("lflp", "lfpad")                               # v0.41: the breath's gain at the last block's end (LV.Organ.lflp)
 assert [VOICE[k] for k in ("on", "pending", "fading")] == [FP_.VOICE[k] for k in ("on", "pending", "fading")]
 assert VOICE.n < FP_.VOICE["FO"] + FP_.FORM["wetok"]          # fascia.program.off's other word is past ours
 VOICE_WORDS = VOICE.n
@@ -59,7 +60,8 @@ WORDS = ("k146", "trig", "nn", "stop", "nr", "bad", "cnt0", "cnt1", "ybp", "outp
          "rot", "rotc", "tgt", "bb", "brk", "edge", "fc", "aa", "perc", "pf", "pinc", "tau", "pcoef", "kk",
          "mlv0", "mlv1", "minc0", "minc1", "vg", "am", "rsw", "lfl", "bdark", "tb", "gb", "eg", "ea1", "ea2",
          "ea3", "hinc", "hn", "x", "yv", "nz", "tnew", "mtab",
-         "mt", "mf", "mtab2", "bpost", "fpon", "fkon", "fm0", "fm1", "fxon", "fvon", "fb", "fblon", "feon", "fhon", "frot")
+         "mt", "mf", "mtab2", "bpost", "fpon", "fkon", "fm0", "fm1", "fxon", "fvon", "fb", "fblon", "feon", "fhon", "frot",
+         "lfp", "dlf", "fgl", "gi", "ba", "bu")     # v0.41: the breath's glide, the bound
 
 # -- the tables (DDR) ------------------------------------------------------------------------
 TAB_WORDS = 5 * 3 * LV.ORG_N
@@ -508,6 +510,7 @@ class OG(Gen):
                 self.st(V(name), 0)
             p.fconst(0, 1.0)
             self.st(V("pvel"), 0)
+            self.st(V("lflp"), 0)                  # v0.41: Organ(): lflp 1.0
             p.iconst(0, 0)
             for name in ("ph", "dly", "cents"):
                 for j in range(8):
@@ -688,6 +691,17 @@ class OG(Gen):
                 p.fop(0, 0, "*", 1)
             p.ld(1, C["fade"])
             p.ifz(1, "NE", ramp)
+            # v0.41: the bound (LV.Voice.bound): past BOUND_K, K + (1 - K) u / (1 + u); NaN passes to the test
+            p.st(C["yv"], 0)
+
+            def over():
+                self.set(c("bu"), (c("ba") - k(LV.BOUND_K)) * k(LV.BOUND_IR))
+                self.set(c("ba"), k(LV.BOUND_K) + k(LV.BOUND_R) * (c("bu") * recip(k(1.0) + c("bu"))))
+                self.cmp(c("yv"), "GT", k(0.0), lambda: self.set(c("yv"), c("ba")),
+                         lambda: self.set(c("yv"), k(0.0) - c("ba")))
+            self.set(c("ba"), ab(c("yv")))
+            self.cmp(c("ba"), "GT", k(LV.BOUND_K), over)
+            p.ld(0, C["yv"])
             p.ld(12, C["outp"])
             p.seti(3, 12)
             p.sti(0, 3, 0)
@@ -880,15 +894,25 @@ class OG(Gen):
         self.cmp(e(29), "GT", k(0.0), bl_on)
         # page 4: the breath's level and darkening
         self.flag("fb", 0)
+        self.set(c("lfl"), k(1.0))                 # v0.41: 1 without the breath (LV.Organ.post)
 
         def b_on():
             self.flag("fb", 1)
             self.set(c("lfl"), k(1.0) + (c("bpost") * k(0.45)) * V("jj"))
-            self.cmp(c("lfl"), "LT", k(0.0), lambda: self.fz(c("lfl")))
+            self.cmp(c("lfl"), "LT", k(LV.LFL_MIN), lambda: self.set(c("lfl"), k(LV.LFL_MIN)))
             self.set(c("tmp1"), k(0.5) - k(0.5) * V("jj"))
             self.clamp01("tmp1")
             self.set(c("bdark"), (c("bpost") * k(0.5)) * c("tmp1"))
         self.cmp(c("bpost"), "GT", k(0.0), b_on)
+        # v0.41: the breath's gain glides from lflp to lfl over the block (fgl: the breath on, or lflp not 1)
+        self.set(c("lfp"), V("lflp"))
+        self.set(c("dlf"), c("lfl") - c("lfp"))
+        self.flag("fgl", 0)
+        p.ld(0, C["fb"])
+        p.ifz(0, "NE", lambda: self.flag("fgl", 1),
+              lambda: self.cmp(c("lfp"), "NE", k(1.0), lambda: self.flag("fgl", 1)))
+        self.set(V("lflp"), c("lfl"))
+        self.fz(c("gi"))
         # the edge (and, v0.6, the bloom's breath scaled by it): its level and its SVF at f, q 6
         self.flag("feon", 0)
         self.cmp(c("edge"), "GT", k(0.0), lambda: self.flag("feon", 1))
@@ -953,8 +977,11 @@ class OG(Gen):
         p.ifz(0, "NE", xsum)
         p.ld(0, C["fvon"])
         p.ifz(0, "NE", lambda: self.set(c("yv"), c("yv") * c("vg")))
-        p.ld(0, C["fb"])
-        p.ifz(0, "NE", lambda: self.set(c("yv"), c("yv") * c("lfl")))
+        def glide():                           # v0.41: v (lfp + dlf ((i + 1) / 32)), i + 1 counted in gi
+            self.set(c("gi"), c("gi") + k(1.0))
+            self.set(c("yv"), c("yv") * (c("lfp") + c("dlf") * (c("gi") * k(0.03125))))
+        p.ld(0, C["fgl"])
+        p.ifz(0, "NE", glide)
 
         def half():
             self.set(c("yv"), (c("yv") * (k(1.0) + V("dep") * sin_turns(V("hph")))) * c("hn"))
