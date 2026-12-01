@@ -28,7 +28,8 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
-| **v0.39** | 2026-12-01 | HOLD: FASCIA's runaway loop held back (no cut-off) and faded at the note-off; refused list writes owed | `builds/v0.39-HOLD/` | yes |
+| **v0.40** | 2026-12-01 | LIGHT: the speed pass: DIGIDRUM -20 %, FASCIA -13 %, ORGAN -12 % a block, SILT, CONTOUR, SPALL, LIGATURE less; the sound bit for bit | `builds/v0.40-LIGHT/` | yes |
+| v0.39 | 2026-12-01 | HOLD: FASCIA's runaway loop held back (no cut-off) and faded at the note-off; refused list writes owed | `builds/v0.39-HOLD/` | yes |
 | v0.38 | (not released) | TELL: gated, folded into v0.39 (built on it) | (none) | no |
 | v0.35 | 2026-11-30 | KEEP: a sample that reads back wrong is kept (NOT LOADED, read again); the link loads again; the browser names a +Drive it cannot read | `builds/v0.35-KEEP/` | yes |
 | v0.34 | 2026-11-30 | STEADY: CONTOUR's FDBK knob (0-6 exact, then a line); SMEAR keeps its notes; ASSIGN asks first; the combo's hold | `builds/v0.34-STEADY/` | yes |
@@ -63,6 +64,57 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.40 · LIGHT
+
+- **File:** `RIFT_v0.40_LIGHT_OS1.11.syx` (`builds/v0.40-LIGHT/`)
+- **sha256:** `a57abd39d56423bd5eecdbac905ae0227d4c82fe8a864d50e86fae19b78f1a42`
+- **Gated:** 2026-12-01 12:35, `CLEARED TO FLASH`
+- **Source:** `3898958` (this repository; frozen as `rc/v0.40`)
+
+**Changes** (the speed pass, owner 2026-11-30: "it should break nothing and improve things significantly"). Every change is bit-exact: the machine's `test_*_program` against live.py, and the runner's parts, the DSP against that model.
+
+- **FASCIA's mode loop in multifunction instructions**:
+  - `dsl.par`: a multiply, an ALU op and a DM transfer in one instruction, reads before writes, with the PRM's operand classes asserted.
+  - `dsl.loop_par`: the loop's 1 set once, a store in the decrement's own instruction.
+  - `run_body`: 27 instructions a sample pair become 14 with input, 12 without.
+  - Every form is one stock 1.11 itself uses.
+- **L1 copies while a machine renders**, the voice words its sample loops read every sample:
+  - DIGIDRUM's 121 words;
+  - ORGAN's 64 words, with the ranks' I0 pointing at the copy;
+  - FASCIA's two generators (80 words, in the coefficients' scratch `T`, before coeffs writes it).
+- **The routines' return words** move to L1, at the free end of FASCIA's scratch span. Before, every routine call stored and reloaded one in L2.
+- **ORGAN's wavetable loop**: its constants out of the loop, and the store in the count's instruction.
+- **SILT's 132-word copies**: two words a turn.
+- **LIGATURE's wiring kept as decoded** (`wc`, `wc_k`, `wc_ok`): rows are decoded again only when the slot or a word changed. New test: one word edited mid-note, then a slot change and back.
+- **The sample machines' packed 16-bit read**: 3 words, not 4, on even frames.
+- **FASCIA's STRIKE contact** draws no noise once its envelope is 0.
+- **`rprof`, a probe and not a gate step** (QA, 2026-11-30):
+  - `RPROF_NOHOOK` leaves the runner's own hooks' memory reads out. They were about 972 L2 a block each at FASCIA's entry and at the tail, counted as the DSP's until now.
+  - `RPROF_HIST`, `RPROF_PCS` and `RPROF_DUMP` show L2 and DDR by routine and by PC.
+  - rcost counts as before, which is conservative.
+
+**Cost a block, ringing** (the unit's cost model, the runner's hooks left out; v0.39 → v0.40):
+
+| Machine | v0.39 | v0.40 | |
+|---|---|---|---|
+| DIGIDRUM | 24,413 | 19,564 | -19.9 % |
+| FASCIA | 75,259 | 65,070 | -13.5 % (strike 104,552 -> 94,210) |
+| ORGAN | 21,325 | 18,801 | -11.8 % |
+| SILT | 31,594 | 30,891 | -2.2 % |
+| CONTOUR | 24,582 | 24,088 | -2.0 % |
+| SPALL | 25,405 | 24,911 | -1.9 % |
+| LIGATURE (a factory patch) | 32,019 | 31,738 | -0.9 % (a saved wiring: about -2 % more) |
+
+(measured before the review's V-C4 and the I4 change, which add 2 instructions a sample pair to FASCIA with input and take LG's copy away without one)
+
+**Known issues**
+- FASCIA with three or more voices on GUARD LOOSE can glitch (a crushed sound): the guard expects a new FASCIA note at 45,000 cycles and it costs 95,000-113,000. Fixed in v0.41 (the floor after LOOSE's easing, FASCIA_FLOOR 108,000). Until then lock its track to 1-2 voices in VOICE SETUP.
+- SELECT UNUSED does not read Sound Pool sounds (the v0.34 review's B6).
+- A FLEX take on PLAY's own first step starts 3.7 to 4.3 ms late (K-B7).
+- CONTOUR: N-B1 and N-B2 (the v0.38 review) are waiting for the owner's ear; N-B3 (a voice with no end).
+- FASCIA: two LFO-sweep click checks (BEND on bow, FORM on bell) are marked known (v0.39). They are about the sound, waiting for the owner's ear.
+- The guard's first-block floors still date from before the pass; FASCIA's (the default 60,000) is below its real strike, the cause of the crushed sound above. Re-measured in v0.41.
 
 ## v0.39 · HOLD
 
