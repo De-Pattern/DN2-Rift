@@ -28,7 +28,11 @@ voice in that v0.40 kept out; the limit, its P/8 and the stock's tail are untouc
 later partials have not been born yet.** SPRD spreads the twelve partials' births over up to 3 s; with a short
 DETH the first ones die before the next are born, the loudest target is 0 for a block, and the voice ends for
 good. In the model, one note, DETH 0, SPRD 127: the voice ends at 0.21 s; with the rule off the same note plays
-on to 2.0 s at a peak of 0.28. The mend is one comparison (below).
+on to 2.0 s at a peak of 0.28. The mend is two lines (below; tried in the model).
+
+**For the owner's ear** (two renders from the model, sent with the message, not in the tree): STRATA, DETH 0,
+SPRD 127, one note, 2.4 s, as `e34ead9` plays it (it stops at 0.2 s) and with the end rule off (the partials
+bloom to 2.0 s).
 
 Then, in order: the guard's two changes came with no runner case (2-G1); a struck note is still kept for one
 block only, and the strike floors are now 108,000 (2-G2, a question with arithmetic, not a measurement); a
@@ -54,10 +58,10 @@ seed; "rule off" is the same note with `END_LEVEL` 0:
 | 20 | 16, 48, 80 | 0.49, 0.68, 1.16 s | none |
 | 20 | 127 | **0.66 s** | **1,492 blocks, to 2.14 s, peak 0.28** |
 | 40 | 16, 48, 80, 127 | 1.18, 1.27, 1.74, 2.88 s | none |
-| 60 | 16, 48 | 2.87, 2.87 s | none |
+| 60 | 16, 48, 80 | 2.87, 2.87, 3.17 s | none |
+| 60 | 127 | not in 3.2 s | |
 
-(DETH 60 with SPRD 80 and 127: still running when this was pushed; `strata_end_grid.txt` has them once done.)
-So it is the short deaths with a wide spread: 3 of the 14 cells, each losing most of its note.
+So it is the short deaths with a wide spread: 3 of the 16 cells, each losing most of its note.
 Ten other panels (`strata_end.py`: SPRD 127 and 64 at the default DETH 70, BRTH 127 with DETH 0 and 70, EROD
 127 with DENS 0, TUNE and SHFT 127, DETH 0, the init patch): none ended early. A slow BRTH does not trip it
 (the first block's rise is about 2e-4, over 2^-24), and EROD never erodes the first partial.
@@ -70,8 +74,19 @@ runs DETH 0 with SPRD at its default, where nothing is born late.
 only falls: `self.t > sprd + atk` in place of `self.t > 0` (both are already computed above the test, `:219`,
 `:223`; `birth` is under 1). Live and DSP together. **The case:** DETH 0, SPRD 127, 1,700 blocks: the DSP equals
 live on every block, live sounds after block 400, and the voice has ended by the last block. Control: the rule
-as it is today ends at block 309. Read, not run: with `t > sprd + atk` S-C1's NaN stays closed, since `ia` is 0
-whenever `amax` is 0 and the denormal range is only reached after the last partial has decayed.
+as it is today ends at block 309.
+
+**Tried in the model** (`strata_end_mend.py`, a patched copy in memory, seven panels, 3.2 s each; added after the
+first push, which said by reading that S-C1's NaN would stay closed: **it does not**). With `t > sprd + atk`
+alone no panel loses sound (DETH 0 and 20 with SPRD 127 end at 3.02 s, SPRD 80 at 1.21 s, S-C1's two panels
+where they end today), but DETH 0, SPRD 127, **COHE 64 is not finite**: between two births `amax` is a denormal
+and `recip` overflows, as S-C1 found in the tail. With `ia` also held to 0 while `amax` is under `END_LEVEL`
+(`:265`: `recip(amax) if amax >= END_LEVEL else 0`, the first review's "and `ia` 0 below that") all seven are
+finite and none loses sound (`strata_end_mend_ia.txt`). So the mend is **both lines**, and the case wants COHE
+on: DETH 0, SPRD 127, COHE 64. The output differs from today's only where the loudest target is under 2^-24.
+The voice then lives to `sprd + atk` after its note even when its last partial died sooner (3.0 s at SPRD 127
+against 2.0 s of sound): up to a second of blocks paid for nothing on a held note; a released one is rested by
+the quiet rest as before.
 
 One more way to the same end, *read* only: `:239`, a partial at or over `INC_MAX` (0.45 of the rate) has its
 target zeroed, the first partial too. A high note with TUNE up (note 120 and TUNE + 24 is past it) makes every
@@ -181,7 +196,8 @@ read. The users' reports: not read (no bench), so none is named with a cause and
 
 ### For the build session
 
-1. `strata/live.py:262` and `strata/program.py`'s `fend`: `t > sprd + atk`; the DETH 0, SPRD 127 case (2-S1).
+1. `strata/live.py:262` and `:265`, and `strata/program.py`'s `fend` and `ia`: `t > sprd + atk`, and `ia` 0 under
+   `END_LEVEL`; the DETH 0, SPRD 127, COHE 64 case (2-S1).
 2. Two runner cases for LOOSE's floor and OFF's strike, each with its control (2-G1).
 3. Five FASCIA notes on one step under each GUARD setting: how many sound within 8 blocks (2-G2); then the
    kept note's bound and the un-struck block, if the count says so.

@@ -12,3 +12,6 @@ DETH  40 SPRD  80: ends at block 2615 (1.743 s); rule off, peak after 3.292e-08
 DETH  40 SPRD 127: ends at block 4319 (2.879 s); rule off, peak after 3.263e-08
 DETH  60 SPRD  16: ends at block 4298 (2.865 s); rule off, peak after 3.372e-08
 DETH  60 SPRD  48: ends at block 4298 (2.865 s); rule off, peak after 4.107e-08
+DETH  60 SPRD  80: ends at block 4757 (3.171 s); rule off, peak after 3.789e-08
+DETH  60 SPRD 127: no end in 4800 blocks
+cells: 16 ended with sound to come: 3

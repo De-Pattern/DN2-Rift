@@ -1,0 +1,8 @@
+{'DETH': 0, 'SPRD': 127}                    : mended: ends at block 4522 (3.015 s), finite True; sound still to come 0 blocks
+{'DETH': 0, 'SPRD': 80}                     : mended: ends at block 1807 (1.205 s), finite True; sound still to come 0 blocks
+{'DETH': 20, 'SPRD': 127}                   : mended: ends at block 4522 (3.015 s), finite True; sound still to come 0 blocks
+{'DETH': 0, 'COHE': 64}                     : mended: ends at block 309 (0.206 s), finite True; sound still to come 0 blocks
+{'DETH': 20, 'COHE': 100, 'EROD': 60}       : mended: ends at block 730 (0.487 s), finite True; sound still to come 0 blocks
+{'DETH': 0, 'SPRD': 127, 'COHE': 64}        : mended: ends at block 4522 (3.015 s), finite True; sound still to come 0 blocks
+{'DETH': 0, 'BRTH': 127, 'SPRD': 127}       : mended: no end in 4800 blocks; finite True
+panels with sound cut or a block not finite: 0
