@@ -648,10 +648,32 @@ class LG(OP.OG):
         p.iconst(9, 1)
         p.iop(0, 0, "-", 9)
         p.iop(8, 8, "OR", 0)
-        p.ifz(8, "NE", self.decode)
+        p.ifz(8, "NE", self.rewire)
+
+    def rewire(self) -> None:
+        """v0.40 (the review's V-C1): the slot's words read once, into wc, and rows decoded from wc: an
+        edit the ColdFire writes meanwhile cannot leave rows and wc apart (it is seen at the next block's
+        compare, and decoded then)"""
+        p, C, L = self.p, self.L.C, self.L
+        p.ld(12, C["wsrc"])
+        p.seti(4, 12)
+        p.ld(12, C["vba"])
+        p.iconst(13, 4 * VOICE["wc"])
+        p.iop(12, 12, "+", 13)
+        p.seti(1, 12)
+        p.st(C["wsrc"], 12)                    # decode reads the copy
+
+        def keep():
+            p.ldpost(0, 4)
+            p.stpost(1, 0)
+        p.loop_r(10, LV.WWORDS, keep, one=11)
+        p.ld(0, C["kraw"])
+        self.st(self.V("wc_k"), 0)
+        self.decode()
+        self.iset(self.V("wc_ok"), 1)
 
     def decode(self) -> None:
-        """the slot's words (from C['wsrc']) into rows (from C['wdst']), then the words kept (wc, wc_k, wc_ok)"""
+        """the words at C['wsrc'] (v0.40: the kept copy wc) into rows (from C['wdst'])"""
         p, C, L = self.p, self.L.C, self.L
         p.iconst(0, NB)
         p.st(C["cnt3"], 0)
@@ -719,25 +741,6 @@ class LG(OP.OG):
         p.iconst(12, 0xFFF)
         p.iop(0, 0, "AND", 12)
         p.sti(1, 4, 0)
-        # v0.40: the words this decode read, kept (wsrc again from k: the rows' loop moved it)
-        p.ld(0, C["kraw"])
-        self.st(self.V("wc_k"), 0)
-        p.iconst(12, 4 * LV.WWORDS)
-        p.mul_ssi(0, 0, 12)
-        p.ipass(8, 0)
-        p.iconst(12, L.wire + 4 * LV.WHDR)
-        p.iop(0, 8, "+", 12)
-        p.seti(1, 0)
-        p.ld(12, C["vba"])
-        p.iconst(13, 4 * VOICE["wc"])
-        p.iop(12, 12, "+", 13)
-        p.seti(4, 12)
-
-        def keep():
-            p.ldpost(0, 1)
-            p.stpost(4, 0)
-        p.loop_r(10, LV.WWORDS, keep, one=11)
-        self.iset(self.V("wc_ok"), 1)
 
     def block_i(self) -> None:
         """block bi: its row, its settings, its inputs, its kernel"""
