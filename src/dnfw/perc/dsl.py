@@ -200,6 +200,67 @@ class Prog:
                  "MIN": lambda: min(x, y), "MAX": lambda: max(x, y)}[op]()
             self.setF(d, f32(v))
 
+    @staticmethod
+    def _fval(op: str, x: float, y: float) -> int:
+        """the bits of x OP y as fop computes them (a NaN input: all ones)"""
+        if math.isnan(x) or math.isnan(y):
+            return 0xFFFFFFFF
+        return bits(f32({"+": x + y, "-": x - y, "*": x * y}[op]))
+
+    def par(self, *ops, note: str = "") -> None:
+        """v0.40: one SHARC instruction doing up to three things at once (PRM type 1 / 3:
+        a multiplier op, an ALU op, one DM transfer). Every op reads the registers as they
+        were BEFORE the instruction; then all of them write (so `F9 = F0 * F5, F8 = F9 + F14`
+        adds the old F9). The ops (any order, at most one of each kind):
+          ("*", d, a, b)          Fd = Fa * Fb               (the multiplier)
+          ("+"|"-", d, a, b)      Fd = Fa +|- Fb             (the float ALU)
+          ("i-", d, a, b)         Rd = Ra - Rb               (the integer ALU; alone, or with a transfer)
+          ("ld", d, i)            Rd = DM(Ii, M6)            (load, then Ii one word on)
+          ("st", i, s)            DM(Ii, M6) = Rs            (store, then Ii one word on)
+        A multiplier op with an ALU op is a multifunction: the multiplier's operands must be
+        one of F0..F3 and one of F4..F7 (written in that order), the ALU's F8..F11 then
+        F12..F15 (PRM table 'multifunction computations'); this is checked. Only the shapes
+        stock DN2 1.11 itself uses (docs/sharc-multifunction.md)."""
+        mul = [o for o in ops if o[0] == "*"]
+        alu = [o for o in ops if o[0] in ("+", "-", "i-")]
+        xfer = [o for o in ops if o[0] in ("ld", "st")]
+        assert len(mul) + len(alu) + len(xfer) == len(ops) and len(mul) <= 1 and len(alu) <= 1 \
+            and len(xfer) <= 1 and (mul or alu), f"par: {ops}"
+        # selache's selmap reads a transfer through I4 beside a compute as a 32-bit transfer alone (stock's
+        # own such instructions too: `F8 = F1 * F5, R5 = DM(I4, M6)` reads `r5=dm (i4,m6)`), so the
+        # decode step could not hold these to their source: we write none (I1 and I2 read right)
+        assert not any((o[2] if o[0] == "ld" else o[1]) == 4 for o in xfer), f"par: no transfer through I4 beside a compute: {ops}"
+        if mul and alu:
+            (_, _, a, b), (ao, _, x, y) = mul[0], alu[0]
+            assert ao != "i-", "par: a float multiply goes with a float ALU op only"
+            assert 0 <= a <= 3 and 4 <= b <= 7, f"par: the multiplier takes F0..F3 * F4..F7, not F{a} * F{b}"
+            assert 8 <= x <= 11 and 12 <= y <= 15, f"par: the ALU takes F8..F11 and F12..F15, not F{x}, F{y}"
+        parts = []
+        for o in mul + alu:
+            parts.append(f"R{o[1]} = R{o[2]} - R{o[3]}" if o[0] == "i-" else f"F{o[1]} = F{o[2]} {o[0]} F{o[3]}")
+        for o in xfer:
+            parts.append(f"R{o[1]} = DM(I{o[2]}, M6)" if o[0] == "ld" else f"DM(I{o[1]}, M6) = R{o[2]}")
+        self.e(", ".join(parts) + ";", note)
+        if not self.run:
+            return
+        r = list(self.r)                                  # every read sees the registers before
+        w: dict[int, int] = {}
+        for o in mul + alu:
+            if o[0] == "i-":
+                w[o[1]] = (r[o[2]] - r[o[3]]) & 0xFFFFFFFF
+            else:
+                w[o[1]] = self._fval(o[0], flt(r[o[2]]), flt(r[o[3]]))
+        for o in xfer:
+            if o[0] == "ld":
+                w[o[1]] = self.mem.get(self.i[o[2]])
+                self.i[o[2]] += 4
+            else:
+                self.mem.put(self.i[o[1]], r[o[2]])
+                self.i[o[1]] += 4
+        assert len(w) == len([o for o in ops if o[0] != "st"]), f"par: two writes to one register: {ops}"
+        for d, v in w.items():
+            self.r[d] = v
+
     def fpass(self, d: int, a: int, note: str = "") -> None:
         self.e(f"F{d} = PASS F{a};", note)
         if self.run:
@@ -426,6 +487,29 @@ class Prog:
         body()
         self.iconst(one, 1)
         self.iop(counter, counter, "-", one)
+        self.jump("NE", top)
+
+    def loop_par(self, counter: int, n_from: int, body, one: int, tail=None) -> None:
+        """v0.40: loop_r with ONE set to 1 once, before the loop (BODY must leave it and
+        COUNTER alone), and TAIL, a par() transfer ("ld"/"st", ...), done in the decrement's
+        own instruction (`R10 = R10 - R11, DM(I1, M6) = R13;`): as if at the body's end."""
+        self.iconst(counter, n_from)
+        self.iconst(one, 1)
+        top = self.label("loop")
+        self.place(top)
+        dec = ("i-", counter, counter, one)
+        if self.run:
+            while True:
+                before = (self.r[counter], self.r[one])
+                body()
+                assert (self.r[counter], self.r[one]) == before, \
+                    f"loop_par: the body changed R{counter} or R{one}"
+                self.par(dec, tail) if tail else self.par(dec)
+                if self.r[counter] == 0:
+                    break
+            return
+        body()
+        self.par(dec, tail) if tail else self.par(dec)
         self.jump("NE", top)
 
     # -- leaf subroutines ---------------------------------------------------------------

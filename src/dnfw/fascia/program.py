@@ -179,6 +179,9 @@ def _sc_order() -> list[str]:
     return hot + pool + [w for w in SC_WORDS if w not in hot and w not in pool]
 
 
+RETS = 28                                       # v0.40: the routines' return words (Layout.rets), at most
+
+
 class Layout:
     """where the build puts FASCIA (dnfw.waverider.dsp provides the addresses)"""
 
@@ -188,8 +191,7 @@ class Layout:
         self.state, self.scratch, self.tables, self.sin = state, scratch, tables, sin
         self.state2 = state + 8 * STRIDE if state2 is None else state2
         self.order, self.order_i, self.cost, self.strikes, self.stolen = order, order_i, cost, strikes, stolen
-        self.rets = stolen + 0x40                # the routines' return words (32), after the steals
-        self.lasttype = self.rets + 0x80         # RIFT: each slot's machine type last block (16 words)
+        self.lasttype = stolen + 0x40 + 0x80     # RIFT: each slot's machine type last block (16 words)
         at = scratch
         self.C = {}
         for name in _sc_order():                 # the words, the most used first (HOT_WORDS)
@@ -203,6 +205,12 @@ class Layout:
         self.T = at                              # NMAX x TW words: m k b phi ogp
         at += 4 * NMAX * TW
         self.scratch_end = at
+        # v0.40 (the speed pass): the routines' return words (Gen.rt: RETS of them) in L1, after the
+        # scratch (its span's free tail, to REGION's end), not in L2 (stolen + 0x40, until v0.39): every
+        # routine call stores and reloads one (FASCIA ringing: about 280 L2 accesses a block). Each is
+        # written by its call and read by its routine's return, nothing else reads them, and every machine
+        # (and the reverb) uses them only inside its own routine: the same values, nearer
+        self.rets = at
         self.base5 = scratch + 4 * WIN           # I5 in a voice
         sym = {"JBASE": self.arrays + 4 * WIN, "TBASE": self.T}
         self.pool = {self.C[f"k{i}"]: (sym[k] if isinstance(k, str) else k) & 0xFFFFFFFF
@@ -644,7 +652,7 @@ class Gen:
             return
         if name not in self.rts:
             self.rts[name] = body
-            assert len(self.rt_ret) < 32
+            assert len(self.rt_ret) < RETS, f"{len(self.rt_ret) + 1} routines: RETS is {RETS}"
             self.rt_ret[name] = self.L.rets + 4 * len(self.rt_ret)
         ret = p.label("rret")
         p.known.clear()
@@ -994,6 +1002,8 @@ from ..perc import program as PP                # noqa: E402  (t146, half: the f
 
 class FP(Gen):
     """FASCIA's voice program (one slot's block), on Gen's compiler"""
+
+    gmir = False                               # v0.40: set_gen points into the generators' L1 copy (impulsive)
 
     # -- small statements -------------------------------------------------------------------
     def flushw(self, m: Mv) -> None:
@@ -1509,8 +1519,12 @@ class FP(Gen):
         p.seti(3, 13)
 
     def set_gen(self, which: str) -> None:
-        """I0 = the exciter's (u2) generator G or LG"""
+        """I0 = the exciter's (u2) generator G or LG (v0.40: inside impulsive, its copy in T)"""
         p, C = self.p, self.L.C
+        if self.gmir:
+            p.iconst(13, self.L.T + 4 * (EXC[which] - EXC["G"]))
+            p.seti(0, 13)
+            return
         p.ld(13, C["u2"])
         p.iconst(12, 4 * EXC[which])
         p.iop(13, 12, "+", 13)
@@ -1964,8 +1978,46 @@ class FP(Gen):
             p.ld(0, C[f"q{k}"])
             self.st(self.gn(f), 0)
 
+    def gen_mirror(self, into: bool) -> None:
+        """v0.40: the exciter's (u2) two generators, G then LG (2 GEN words, contiguous), into the
+        coefficients' scratch T (L1; written by coeffs, later in the block, before anything reads it)
+        and back"""
+        p, C, L = self.p, self.L.C, self.L
+        n = 2 * GEN.n
+        assert EXC["LG"] == EXC["G"] + GEN.n and GEN.n % 2 == 0 and n <= TW * NMAX
+        p.ld(13, C["u2"])
+        p.iconst(12, 4 * EXC["G"])
+        p.iop(13, 12, "+", 13)
+        p.iconst(12, L.T)
+        if into:                               # read through I4, written through I1 (dsl.par: never I4's)
+            p.seti(4, 13)
+            p.seti(1, 12)
+        else:
+            p.seti(4, 12)
+            p.seti(1, 13)
+
+        def two():
+            p.ldpost(0, 4)
+            p.ldpost(13, 4)
+            p.stpost(1, 0)
+        # G, then LG only with a lag generator (the review's V-C4: none at ATK 0, the init patch's); the
+        # pointers run on from G's end, LG's start on both sides
+        p.loop_par(10, GEN.n // 2, two, one=11, tail=("st", 1, 13))
+        self.iflag(self.ex("lag"), lambda: p.loop_par(10, GEN.n // 2, two, one=11, tail=("st", 1, 13)))
+
     def impulsive(self) -> None:
-        """the generator a sample at a time, and under ATK the window (two staggered sums)"""
+        """the generator a sample at a time, and under ATK the window (two staggered sums). v0.40: the
+        generators' 80 words in L1 meanwhile (gen_mirror; about 1,200 L2 accesses a block, the
+        generator's words every sample), then back: every access to them in here is I0's from set_gen"""
+        self.gen_mirror(True)
+        self.gmir = True
+        try:
+            self._impulsive()
+        finally:
+            self.gmir = False
+        self.gen_mirror(False)
+
+    def _impulsive(self) -> None:
         p, C, L = self.p, self.L.C, self.L
         c, ex = self.c, self.ex
         self.gen_ctl("G")
@@ -2102,7 +2154,9 @@ class FP(Gen):
                 self.set(c("w0"), (c("w1") * gn("en")) * gn("cn"))
                 self.set(gn("en"), gn("en") * gn("kn"))
                 self.flushw(gn("en"))
-            self.cmp(gn("cn"), "NE", 0.0, contact)
+            # RIFT v0.40 (the speed pass): once its envelope is flushed to 0 the contact's noise adds only zeros:
+            # no more draws (its generator's state is read by nothing else: STRIKE's only draw)
+            self.cmp(gn("cn"), "NE", 0.0, lambda: self.cmp(gn("en"), "NE", 0.0, contact))
 
         def dust():
             self.fz(c("w1"))                   # ev
@@ -2849,10 +2903,12 @@ class FP(Gen):
             p.seti(1, 12)
 
             def variant(inp: bool, og: int):
-                if og == 2:
-                    p.fpass(5, 7)               # F5 = og_prev, F6 = og - og_prev
-                    p.iconst(12, L.A["RJ"])
-                    p.seti(2, 12)
+                if og != 2:
+                    return fast(inp, og)
+                # og 2, MORPH's ramp (v0.40: og 0 and 1 are fast's)
+                p.fpass(5, 7)                   # F5 = og_prev, F6 = og - og_prev
+                p.iconst(12, L.A["RJ"])
+                p.seti(2, 12)
 
                 def s():
                     p.fop(7, 2, "*", 1)
@@ -2864,20 +2920,94 @@ class FP(Gen):
                         p.fop(7, 4, "*", 8)
                         p.fop(1, 1, "+", 7)
                     p.fop(0, 0, "+", 1)
-                    src = 0
-                    if og == 1:
-                        p.fop(7, 0, "*", 5)
-                        src = 7
-                    elif og == 2:
-                        p.ldpost(12, 2)
-                        p.fop(12, 6, "*", 12)
-                        p.fop(12, 5, "+", 12)
-                        p.fop(7, 0, "*", 12)
-                        src = 7
+                    p.ldpost(12, 2)                 # og_prev + (og - og_prev) r_j
+                    p.fop(12, 6, "*", 12)
+                    p.fop(12, 5, "+", 12)
+                    p.fop(7, 0, "*", 12)
                     p.ldi(9, 0, 1)
-                    p.fop(9, 9, "+", src)
+                    p.fop(9, 9, "+", 7)
                     p.stpost(1, 9)
                 p.loop_r(10, BLOCK // 2, lambda: (s(), s()), one=11)
+
+            def fast(inp: bool, og: int):
+                """v0.40: the same loop, scheduled two samples at a time into the SHARC's
+                multifunction instructions (a multiply and an add in one; dsl.par). Every
+                product and sum is the one above, of the same operands (a + b as b + a and
+                a * b as b * a at most: IEEE's are the same bits), in the same order per
+                mode, so the output is the same to the bit (test_fascia_program; the runner
+                holds the DSP to this model). The input (I4) is read by plain loads: a transfer
+                beside a compute is never I4's (dsl.par). og 2 (MORPH's ramp, a block now and then) keeps
+                the loop above. Registers: Y F0, D F8, m F2, k F4, b F6, og F5; the input
+                x F1; t1/t2/t3 F12..F14 (the ALU's second operands), d1/d2 F9; the output
+                read through I2 (= I1; I2 is put back after, as for og 2) into F15/F13|F12, written back through I1."""
+                p.fpass(8, 1)                       # D
+                p.fpass(6, 4)                       # b
+                p.fpass(4, 3)                       # k
+                p.ld(12, C["best"])
+                p.seti(2, 12)                       # I2 reads the output array, I1 writes it
+                P = p.par
+                if inp and og == 1:
+                    def body():
+                        P(("*", 12, 2, 8))                                   # t1 = m D
+                        p.ldpost(1, 4)                                       # x1 (I4: alone, see dsl.par)
+                        P(("*", 13, 0, 4), ("-", 9, 8, 12), ("ld", 15, 2))   # t2 = Y k; d1 = D - t1; o1
+                        P(("*", 14, 1, 6), ("-", 9, 9, 13))                  # t3 = x1 b; d2 = d1 - t2
+                        p.ldpost(1, 4)                                       # x2
+                        P(("+", 8, 9, 14))                                   # D = d2 + t3
+                        P(("+", 0, 0, 8))                                    # Y += D
+                        P(("*", 12, 2, 8))                                   # sample 2: t1
+                        P(("*", 13, 0, 4), ("-", 9, 8, 12))
+                        P(("*", 14, 1, 6), ("-", 9, 9, 13))
+                        P(("*", 9, 0, 5), ("+", 8, 9, 14))                   # w1 = Y1 og; D
+                        P(("+", 0, 0, 8), ("ld", 13, 2))                     # Y += D; o2
+                        P(("*", 3, 0, 5), ("+", 15, 9, 15))                  # w2 = Y2 og; o1 += w1
+                        P(("+", 13, 13, 3), ("st", 1, 15))                   # o2 += w2; store o1
+                    tail = ("st", 1, 13)
+                elif inp:
+                    def body():
+                        P(("*", 12, 2, 8))
+                        p.ldpost(1, 4)
+                        P(("*", 13, 0, 4), ("-", 9, 8, 12), ("ld", 15, 2))
+                        P(("*", 14, 1, 6), ("-", 9, 9, 13))
+                        p.ldpost(1, 4)
+                        P(("+", 8, 9, 14))
+                        P(("+", 0, 0, 8))
+                        P(("*", 12, 2, 8))
+                        P(("*", 13, 0, 4), ("-", 9, 8, 12))
+                        P(("*", 14, 1, 6), ("-", 9, 9, 13))
+                        P(("+", 8, 9, 14))
+                        P(("+", 15, 15, 0), ("ld", 12, 2))                   # o1 += Y1; o2
+                        P(("+", 0, 0, 8))
+                        P(("+", 12, 12, 0), ("st", 1, 15))                   # o2 += Y2; store o1
+                    tail = ("st", 1, 12)
+                elif og == 1:
+                    def body():
+                        P(("*", 12, 2, 8), ("ld", 15, 2))                    # t1; o1
+                        P(("*", 13, 0, 4), ("-", 9, 8, 12))                  # t2; d1
+                        P(("-", 8, 9, 13))                                   # D = d1 - t2
+                        P(("+", 0, 0, 8))
+                        P(("*", 12, 2, 8))
+                        P(("*", 13, 0, 4), ("-", 9, 8, 12))
+                        P(("*", 9, 0, 5), ("-", 8, 9, 13))                   # w1 = Y1 og; D
+                        P(("+", 0, 0, 8), ("ld", 13, 2))
+                        P(("*", 3, 0, 5), ("+", 15, 9, 15))
+                        P(("+", 13, 13, 3), ("st", 1, 15))
+                    tail = ("st", 1, 13)
+                else:
+                    def body():
+                        P(("*", 12, 2, 8), ("ld", 15, 2))
+                        P(("*", 13, 0, 4), ("-", 9, 8, 12))
+                        P(("-", 8, 9, 13))
+                        P(("+", 0, 0, 8))
+                        P(("*", 12, 2, 8))
+                        P(("*", 13, 0, 4), ("-", 9, 8, 12))
+                        P(("+", 15, 15, 0), ("ld", 12, 2))                   # o1 += Y1; o2
+                        P(("-", 8, 9, 13))
+                        P(("+", 0, 0, 8))
+                        P(("+", 12, 12, 0), ("st", 1, 15))
+                    tail = ("st", 1, 12)
+                p.loop_par(10, BLOCK // 2, body, one=11, tail=tail)
+                p.fpass(1, 8)                       # D back where the record's store wants it
 
             def by_og(inp):
                 p.ld(12, C["ramp"])
@@ -4086,6 +4216,9 @@ def layout() -> Layout:
     from ..shft import live as SL
     _, at = SL.tables_bytes()
     misc = dsp.MNM_SCRATCH_L2 + MISC_OFF
-    return Layout(state=dsp.FSC_STATE_L2, state2=dsp.FSC_STATE2_L2, scratch=dsp.FSC_SCRATCH_DM, tables=dsp.FSC_TABLES_DDR,
-                  sin=dsp.SHFT_TABLES_DDR + at["sin"], order=PP.ORDER, order_i=misc, cost=misc + 0x40,
-                  strikes=misc + 0x80, stolen=misc + 0xC0)
+    L = Layout(state=dsp.FSC_STATE_L2, state2=dsp.FSC_STATE2_L2, scratch=dsp.FSC_SCRATCH_DM, tables=dsp.FSC_TABLES_DDR,
+               sin=dsp.SHFT_TABLES_DDR + at["sin"], order=PP.ORDER, order_i=misc, cost=misc + 0x40,
+               strikes=misc + 0x80, stolen=misc + 0xC0)
+    # v0.40: the return words inside FASCIA's scratch span (its own, to REGION's end: dsp.FSC_SCRATCH_DM)
+    assert L.rets + 4 * RETS <= dsp.REGION[1], (hex(L.rets), RETS)
+    return L

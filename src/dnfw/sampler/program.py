@@ -1260,8 +1260,9 @@ def _tick(p: Prog, L: Layout) -> None:
             p.iconst(14, -4)
             p.iop(12, 12, "AND", 14)
             p.seti(1, 12)
-            for r in range(4):
-                p.ldpost(r, 1)               # four words: eight frames from the aligned one
+            for r in range(3):
+                p.ldpost(r, 1)               # three words: six frames from the aligned one (RIFT v0.40: a fourth
+                                             # only when s[st] is a word's upper half: the packed reader's saving)
             p.iconst(8, -31)
             p.iconst(14, 0xFFFF0000 - (1 << 32))
 
@@ -1277,7 +1278,7 @@ def _tick(p: Prog, L: Layout) -> None:
                     p.fop(7, 7, "+", 5)
             even = [(0, 0), (0, 1), (1, 0), (1, 1), (2, 0), (2, 1)]
             odd = [(0, 1), (1, 0), (1, 1), (2, 0), (2, 1), (3, 0)]
-            p.ifz(13, "EQ", lambda: taps(even), lambda: taps(odd))
+            p.ifz(13, "EQ", lambda: taps(even), lambda: (p.ldpost(3, 1), taps(odd)))
         p.ifz(8, "NE", i16, f32)
     p.ifz(13, "EQ", fast, slow)
     # the DT2's MAC keeps the sum's whole 16-bit steps, toward -inf: floor(32768 y) / 32768

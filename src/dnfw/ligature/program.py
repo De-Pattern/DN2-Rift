@@ -54,6 +54,9 @@ PROW = NB * ROW + 2                           # a patch: its 12 rows, OUT, BMOVE
 # v0.12: "rows" is the wiring this block plays, decoded from the WIRE area (or a copy's address
 # of a factory patch's): after "buf", so reset() (blk, buf) leaves it
 VOICE.w("blk", n=NB * BSTRIDE).w("buf", n=NB * BLOCK).w("rows", n=PROW)
+# v0.40: the wiring decoded into rows, as it was read: "wc_ok" 1 once rows hold slot "wc_k"'s words "wc"
+# (the voice's clear at its start zeroes wc_ok; only wired() writes rows)
+VOICE.w("wc_ok", "wc_k").w("wc", n=LV.WWORDS)
 VOICE_WORDS = VOICE.n
 assert 4 * VOICE_WORDS <= STRIDE, VOICE_WORDS
 
@@ -621,6 +624,57 @@ class LG(OP.OG):
         p.iop(0, 12, "+", 13)
         p.st(C["prow"], 0)
         p.st(C["wdst"], 0)
+        # v0.40 (the speed pass): rows already hold this slot's words, decoded (wc_ok, wc_k = k, wc = the
+        # slot's WWORDS words as they are now): nothing to decode. R8 = the OR of every difference
+        p.ld(12, C["wsrc"])
+        p.seti(1, 12)
+        p.ld(12, C["vba"])
+        p.iconst(13, 4 * VOICE["wc"])
+        p.iop(12, 12, "+", 13)
+        p.seti(4, 12)
+        p.iconst(8, 0)
+
+        def same():
+            p.ldpost(0, 1)
+            p.ldpost(9, 4)
+            p.iop(0, 0, "-", 9)
+            p.iop(8, 8, "OR", 0)
+        p.loop_r(10, LV.WWORDS, same, one=11)
+        self.ld(0, self.V("wc_k"))
+        p.ld(9, C["kraw"])
+        p.iop(0, 0, "-", 9)
+        p.iop(8, 8, "OR", 0)
+        self.ld(0, self.V("wc_ok"))
+        p.iconst(9, 1)
+        p.iop(0, 0, "-", 9)
+        p.iop(8, 8, "OR", 0)
+        p.ifz(8, "NE", self.rewire)
+
+    def rewire(self) -> None:
+        """v0.40 (the review's V-C1): the slot's words read once, into wc, and rows decoded from wc: an
+        edit the ColdFire writes meanwhile cannot leave rows and wc apart (it is seen at the next block's
+        compare, and decoded then)"""
+        p, C, L = self.p, self.L.C, self.L
+        p.ld(12, C["wsrc"])
+        p.seti(4, 12)
+        p.ld(12, C["vba"])
+        p.iconst(13, 4 * VOICE["wc"])
+        p.iop(12, 12, "+", 13)
+        p.seti(1, 12)
+        p.st(C["wsrc"], 12)                    # decode reads the copy
+
+        def keep():
+            p.ldpost(0, 4)
+            p.stpost(1, 0)
+        p.loop_r(10, LV.WWORDS, keep, one=11)
+        p.ld(0, C["kraw"])
+        self.st(self.V("wc_k"), 0)
+        self.decode()
+        self.iset(self.V("wc_ok"), 1)
+
+    def decode(self) -> None:
+        """the words at C['wsrc'] (v0.40: the kept copy wc) into rows (from C['wdst'])"""
+        p, C, L = self.p, self.L.C, self.L
         p.iconst(0, NB)
         p.st(C["cnt3"], 0)
 

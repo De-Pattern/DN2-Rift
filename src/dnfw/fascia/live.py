@@ -767,7 +767,7 @@ class Gen:
         if kind == "STRIKE":
             if k < self.pn:
                 pulse = (F(1.0) - cos_t(F(k) * self.pinv)) * self.pinv
-            if self.cn != F(0.0):
+            if self.cn != F(0.0) and self.en != F(0.0):    # RIFT v0.40: a flushed contact draws no more noise
                 rest = (rng.gauss() * self.en) * self.cn
                 self.en = _fl(self.en * self.kn)
         elif kind == "DUST":

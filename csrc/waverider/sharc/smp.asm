@@ -5940,11 +5940,10 @@ wr_sm_else_471.:
       R0 = DM(I1, M6);
       R1 = DM(I1, M6);
       R2 = DM(I1, M6);
-      R3 = DM(I1, M6);
       R8 = -0x1f;
       R14 = -0x10000;
       R13 = PASS R13;
-      IF NE JUMP 0xbf4303;                   // -> wr_sm_else_474.
+      IF NE JUMP 0xbf4302;                   // -> wr_sm_else_474.
       R5 = LSHIFT R0 BY 16;
       F5 = FLOAT R5 BY R8;
       R6 = DM(0, I3);
@@ -5978,6 +5977,7 @@ wr_sm_else_471.:
       JUMP 0xbf4336;                         // -> wr_sm_fi_475.
 .GLOBAL wr_sm_else_474.;
 wr_sm_else_474.:
+      R3 = DM(I1, M6);
       R5 = R0 AND R14;
       F5 = FLOAT R5 BY R8;
       R6 = DM(0, I3);
