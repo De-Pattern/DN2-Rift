@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-01T02:19:00+00:00",
+ "updated": "2026-12-01T02:21:17+00:00",
  "note": "Gating on the owner's laptop runner (v0.39, source c340094).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 32,
    "total": 75,
    "frac": 0.427,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_waverider_m5",
    "state": "run",
    "last": [
     "SPALL: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): SPALL (on FASCIA's records): MAC",
@@ -15,7 +15,7 @@
     "CHORUS: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): CHORUS (on FASCIA's records): M",
     "SMEAR: MACHINE SEL, its start, its two pages, LFO names (ColdFire): SMEAR: MACHINE SEL gives it its own"
    ],
-   "log_written": "21:18"
+   "log_written": "21:19"
   }
  ]
 }
