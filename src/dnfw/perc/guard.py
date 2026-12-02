@@ -205,6 +205,50 @@ def mode(p) -> None:
     p.iop(9, 9, "AND", 10)
 
 
+def _floor_after_mode(p) -> None:
+    """RIFT v0.41 (the owner, 2026-12-01: FASCIA crushed at three voices on LOOSE): R9 (the last cost, grown)
+    eased by the GUARD setting, then raised to R11 (this block's floor: IDLE_FLOOR, or the machine's floor on a
+    trigger block) masked by GMASK. Before, mode() came after the floor and LOOSE took a quarter off it too, so a
+    struck FASCIA note on a resting slot was expected at 45,000 cycles and cost 95,000 to 113,000: a third note
+    fitted on paper and ran the frame late (the crushed sound). A floor is a measured strike, so only OFF
+    (GMASK 0) removes it. Keeps R8 and R10 (expect's trigger test); clobbers R11, R12, R13."""
+    p.ld(12, GSHIFT)
+    p.e("R13 = LSHIFT R9 BY R12;")
+    if p.run:
+        n = -((p.r[12] ^ 0x80000000) - 0x80000000)
+        p.setR(13, p.r[9] >> n if n < 32 else 0)
+    p.iop(9, 9, "-", 13)
+    p.ld(12, GMASK)
+    p.iop(9, 9, "AND", 12)
+    p.iop(11, 11, "AND", 12)
+    p.iop(9, 9, "MAX", 11)
+
+
+# RIFT v0.41 (QA's deep read of v0.39, B1): OFF expected nothing, so a voice started whenever the frame was under
+# LIMIT, and LIMIT leaves P/8 (83,333 at the nominal frame) at the end: a FASCIA strike (96,000..113,000) could run
+# the frame over, the failure the guard exists for (audio gone until a restart). In OFF a struck note is now expected
+# at its floor less P/8 (FASCIA and STRATA about 25,000; the light machines nothing): OFF still never leaves a
+# sounding voice out, and never lets a strike run past the frame's end.
+OFF_MARGIN = 666_667 // 8
+
+
+def _mask_only(p, floor: int = FLOOR) -> None:
+    """RIFT v0.41: after expect(): the GUARD's OFF expects nothing of a sounding voice (GMASK 0); LOOSE's easing was
+    taken before the floor (_floor_after_mode). On a trigger block (R10 not 0) the expectation is at least
+    floor - OFF_MARGIN, which only OFF can reach below (SAFE and LOOSE already hold the floor). Keeps R8, R10;
+    clobbers R11."""
+    p.ld(11, GMASK)
+    p.iop(9, 9, "AND", 11)
+    off = max(floor - OFF_MARGIN, 0)
+    # (the second review's 2-G3: the raise tests R10, the trigger bit, which every expect() hook overwrites: no machine
+    # with an expect() may have a floor over OFF_MARGIN until the raise comes before expect())
+    if off:
+        def raise_off():
+            p.iconst(11, off)
+            p.iop(9, 9, "MAX", 11)
+        p.ifz(10, "NE", raise_off)
+
+
 def tail_limit(p) -> None:
     """v0.32: LIMIT = min(0.6 P, max(P - TAIL - P/8, P/4)), P the frame's length (R9 on entry).
     TAIL: the last frame's busy stretch after our entry (idle_load's AFTER moved on: the idle
@@ -400,7 +444,10 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
            limit: int = LIMIT, struck: int | None = None, stop=None, expect=None,
            grow: int = 1, trig: int | None = None, floor: int = FLOOR, shared: str | None = None,
            stamp: int | None = None) -> None:
-    """VOICE() if it fits, else the slot's buffer zeroed and the skip counted. T_WORD:
+    """
+    # RIFT v0.41 (the second review's 2-G3): OFF's raise on a struck note (_mask_only) tests R10 after expect(), and
+    # every expect() overwrites R10: a machine with an expect() must keep its floor at or under OFF_MARGIN
+    assert expect is None or floor <= OFF_MARGIN, (floor, OFF_MARGIN)VOICE() if it fits, else the slot's buffer zeroed and the skip counted. T_WORD:
     the scratch word holding the slot; COST: the slots' cost words; BUFFERS: the track
     buffers' pointers (0x254a60). v0.36: RESTS (the slots' rest counters) given, a voice
     left out (with STRIKES, the slots' strike counters: left out STEAL_AT times in one note) is stolen: its counter set to REST_BLOCKS, so it rests (silent, free) until
@@ -472,10 +519,13 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
         p.iop(10, 10, "AND", 12)               # this slot's note, this block
         p.iconst(11, IDLE_FLOOR)
         p.ifz(10, "NE", lambda: p.iconst(11, floor))
-        p.iop(9, 9, "MAX", 11)
+        _floor_after_mode(p)                   # RIFT v0.41: LOOSE eases the last cost, never the floor
     if expect is not None:
         expect(p)                              # RIFT v0.20: may raise R9 (keeps R8)
-    mode(p)                                    # RIFT v0.31: the GUARD setting
+    if trig is None:
+        mode(p)                                # RIFT v0.31: the GUARD setting
+    else:
+        _mask_only(p, floor)                   # RIFT v0.41: OFF expects nothing of a sounding voice; a strike its floor less P/8
     p.iop(8, 8, "+", 9)
     p.ld(10, limit)
     p.e("COMP(R8, R10);")
@@ -559,14 +609,14 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
         p.iop(10, 10, "AND", 12)               # this slot's note, this block
         p.iconst(11, IDLE_FLOOR)
         p.ifz(10, "NE", lambda: p.e("R11 = PASS R13;"))
-        p.iop(9, 9, "MAX", 11)
+        _floor_after_mode(p)                   # RIFT v0.41: LOOSE eases the last cost, never the floor
     p.iconst(13, stamp)
     p.st(GSTAMP, 13)                           # RIFT v0.31: this slot's machine
     p.iconst(13, floor)                        # R13: the least on a trigger block
     p.call(f"gbefore{grow}", absolute(before))
     if expect is not None:
         expect(p)                              # may raise R9 (keeps R8); R10 is not 0 on a trigger block
-    mode(p)                                    # RIFT v0.31: the GUARD setting
+    _mask_only(p, floor)                       # RIFT v0.41: the GUARD's OFF (LOOSE's easing is in gbefore); a strike its floor less P/8 (QA B1)
     p.iop(8, 8, "+", 9)
     p.ld(10, limit)
     p.e("COMP(R8, R10);")

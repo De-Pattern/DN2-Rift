@@ -90,6 +90,7 @@ class Layout:
         self.state, self.state2 = fascia.state, fascia.state2
         self.t_word = fascia.C["t"]
         self.stolen, self.strikes = fascia.stolen, fascia.strikes
+        self.quiet = fascia.quiet                # RIFT v0.41: the slots' quiet counters (FP_.Layout)
         self.tables = tables
         at = fascia.arrays
         self.C = {}
@@ -183,6 +184,7 @@ class CG(OP.OG):
             p.sti(0, 1, 0)
             self.iset(self.V("on"), 0)
         p.ifz(0, "NE", rest)
+        PP.quiet_rest(p, self.L.quiet, self._slot_word, lambda: self.iset(self.V("on"), 0))
 
     def fresh(self) -> None:
         """live.Voice(): every word zero, the magic"""

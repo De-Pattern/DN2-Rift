@@ -789,7 +789,9 @@ def layout() -> Layout:
 # expected every DIGIDRUM hit to cost FLOOR (60,000) on its trigger block; the runner's rprof, each type struck
 # (heaviest block): BD 27,977, SD BASIC 25,046, SD VINTAGE 48,798, CP 39,751, CY 39,711, PC 23,132. Now the
 # floor is LIGHT (36,000) and a trigger block of SD VINTAGE, CP or CY expects DGD_HEAVY
-DGD_HEAVY = 62_000
+# RIFT v0.41, measured again without the runner's hooks: SD VINTAGE 31,183, CP 23,454, CY 32,398; x 1.15: 37,258
+# (the release review's G-C2: 37,000 was under its own margin)
+DGD_HEAVY = 38_000                     # (62,000 v0.29..v0.40)
 
 
 def guard_expect(t_word: int):

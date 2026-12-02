@@ -74,10 +74,12 @@ STATE_DM, STATE_BYTES = 0x2DDE00, 0x380      # save area, PERC's scratch, idle_l
 # touches L2 above the image's end) and well below the startup's non-cacheable window
 # 0x200fa000..0x200fdfff; the I-cache (enabled by the startup, docs/waverider-dsp-silence.md)
 # serves it. Its voices' state and scratch stay in L1, its tables in DDR.
-PERC_L2_LOAD = 0x200BC000                    # RIFT v0.15: 16 KB lower (0x200c0000 until v0.14), so fascia.asm
+PERC_L2_LOAD = 0x200B4800                    # RIFT v0.41 (STRATA): into mverb's room after its code (0x200b3000..0x200b4080), below its save area; 0x200bc000 v0.15..v0.40
+_PERC_L2_LOAD_V040 = 0x200BC000                    # RIFT v0.15: 16 KB lower (0x200c0000 until v0.14), so fascia.asm
                                              # (LIGATURE's new blocks) has 16 KB more; smp.asm stays at 0x200e3000
-PERC_L2_SPAN = 0x27000                       # RIFT v0.15: to smp.asm (0x23000 until v0.14: 140 KB, v0.24: with P-I)
-PERC_SW = 0xB80000 + (PERC_L2_LOAD - 0x20000000) // 2       # 0xbde000 (0xbe0000 until RIFT v0.14)
+PERC_L2_SPAN = 0x2E800                       # RIFT v0.41: to smp.asm still (0x200e3000)
+_PERC_L2_SPAN_V040 = 0x27000                       # RIFT v0.15: to smp.asm (0x23000 until v0.14: 140 KB, v0.24: with P-I)
+PERC_SW = 0xB80000 + (PERC_L2_LOAD - 0x20000000) // 2       # 0xbda400 (RIFT v0.41; 0xbde000 v0.15..v0.40, 0xbe0000 until v0.14)
 L2_IMAGE_END = 0x2008823C                    # the stock stream's last L2 byte
 L2_NOCACHE = 0x200FA000                      # the startup's non-cacheable L2 window starts here
 PERC_SCRATCH_DM = 0x2DDE80                   # 55 words (dnfw.perc.machines.SC_WORDS)
@@ -195,7 +197,7 @@ LOOKUP16_DM = 0x2DEE04                       # 16 words; 0x2dee00 is the [-1] gu
 from ..mnm import machines as _mnm_types    # noqa: E402
 from ..sampler import machines as _smp_types
 from ..fascia import machines as _fsc_types  # noqa: E402
-MACHINE_TYPES = max(16, max(_mnm_types.TYPES) + 1, max(_smp_types.TYPES) + 1, _fsc_types.TYPE + 11)   # RIFT v0.33: 29, CHORUS at 28   # RIFT: 28, CONTACT at 27 (room to 0x2def00: 63 types)   # RIFT v0.25: 27, SPALL at 26   # RIFT v0.20: 26, CONTOUR at 25   # RIFT v0.17: 25, PLATEAU at 24 (23, THOLET's, gone: FM Tone's engine)   # RIFT v0.17: 23 again (THOLET, 23, removed)   # RIFT: 23, DIGIDRUM at 22   # RIFT: 22, LIGATURE at 21   # RIFT: 21, SILT at 20   # RIFT: 20, ORGAN at 19   # v0.26: 17 with a Monomachine machine at 16; v0.44: 18, BOUNCE at 17; v0.45: 19, FASCIA at 18
+MACHINE_TYPES = max(16, max(_mnm_types.TYPES) + 1, max(_smp_types.TYPES) + 1, _fsc_types.TYPE + 12)   # RIFT v0.41: 30, STRATA at 29   # RIFT v0.33: 29, CHORUS at 28   # RIFT: 28, CONTACT at 27 (room to 0x2def00: 63 types)   # RIFT v0.25: 27, SPALL at 26   # RIFT v0.20: 26, CONTOUR at 25   # RIFT v0.17: 25, PLATEAU at 24 (23, THOLET's, gone: FM Tone's engine)   # RIFT v0.17: 23 again (THOLET, 23, removed)   # RIFT: 23, DIGIDRUM at 22   # RIFT: 22, LIGATURE at 21   # RIFT: 21, SILT at 20   # RIFT: 20, ORGAN at 19   # v0.26: 17 with a Monomachine machine at 16; v0.44: 18, BOUNCE at 17; v0.45: 19, FASCIA at 18
 SMP_ENGINE_SLOT = 5                          # the engine slot the sample machines borrow
 SMP_TYPES = _smp_types.TYPES                 # ONESHOT WERP STRETCH REPITCH GRID SLICE (v0.19); v0.44 BOUNCE (17)
 ENGINES = {5: "PERC", 8: "ONESHOT", 12: "GRID"}   # types with an engine of ours
@@ -213,7 +215,8 @@ from ..contour import machines as _ctr_types  # noqa: E402  (RIFT v0.20: CONTOUR
 from ..spall import machines as _spl_types  # noqa: E402  (RIFT v0.25: SPALL, type 26)
 from ..contact import machines as _cnt_types  # noqa: E402  (RIFT: CONTACT, type 27, the FX machine)
 from ..chorus import machines as _chr_types   # noqa: E402  (RIFT v0.33: CHORUS, type 28, an FX machine)
-FASCIA_TYPES = (_fsc_types.TYPE, _org_types.TYPE, _slt_types.TYPE, _lig_types.TYPE, _dgd_types.TYPE, *((_plt_types.TYPE,) if _plt_types.ON_DSP else ()), _ctr_types.TYPE, _spl_types.TYPE, _cnt_types.TYPE, _chr_types.TYPE)   # RIFT v0.21: PLATEAU only while on the DSP   # RIFT: ORGAN (19) and SILT (20, dnfw.silt.program.TYPE) borrow the engine slot too
+from ..strata import machines as _str_types   # noqa: E402  (RIFT v0.41: STRATA, type 29)
+FASCIA_TYPES = (_fsc_types.TYPE, _org_types.TYPE, _slt_types.TYPE, _lig_types.TYPE, _dgd_types.TYPE, *((_plt_types.TYPE,) if _plt_types.ON_DSP else ()), _ctr_types.TYPE, _spl_types.TYPE, _cnt_types.TYPE, _chr_types.TYPE, _str_types.TYPE)   # RIFT v0.21: PLATEAU only while on the DSP   # RIFT: ORGAN (19) and SILT (20, dnfw.silt.program.TYPE) borrow the engine slot too
 # v0.45: FASCIA's own program (dnfw.fascia.program, fascia.asm): smp.asm's tail jumps to it, and it
 # jumps on to the shared tail at PING_SW. Its code and its 16 voices' state (STRIDE 3,968 bytes each)
 # in L2, in the room _check_l2 allows (64 KB clear of the stock image and of the non-cacheable
@@ -227,7 +230,8 @@ FSC_STATE_SPAN = 8 * 0xF80                   # dnfw.fascia.program.STRIDE
 # RIFT (SILT, 2026-11-17): the code moved into PERC's former room (RIFT's perc.asm, its chain head and
 # the sample machines' shared code, is 7.7 KB there): FASCIA, ORGAN and SILT need about 84 KB;
 # 0x200b1000..0x200bc000 is free again (44 KB; to 0x200c0000 until v0.14)
-FSC_L2_LOAD = PERC_L2_LOAD + 0x2800          # 0x200be800, 10 KB after perc.asm's start (RIFT v0.18, GLASS: perc.asm is 9 KB; 16 KB, 0x200c0000, v0.15..v0.17; 0x200c4000 until v0.14)
+FSC_L2_LOAD = 0x200BC000                     # RIFT v0.41: perc.asm's old place, 10 KB more for fascia.asm (STRATA); until v0.40 PERC_L2_LOAD + 0x2800 =
+# 0x200be800          # 0x200be800, 10 KB after perc.asm's start (RIFT v0.18, GLASS: perc.asm is 9 KB; 16 KB, 0x200c0000, v0.15..v0.17; 0x200c4000 until v0.14)
 assert FSC_L2_LOAD % CODE_SPAN == 0
 FSC_L2_SPAN = SMP_L2_LOAD - FSC_L2_LOAD        # to smp.asm's 0x200e3000: 140 KB (124 KB until v0.14)
 FSC_SW = 0xB80000 + (FSC_L2_LOAD - 0x20000000) // 2
@@ -242,7 +246,7 @@ SILT_TABLES_DDR = 0x81226000
 SILT_DELAY_DDR = 0x82400000
 SILT_DELAY_SPAN = 16 * 0xC000
 # LIGATURE (type 21, dnfw.ligature.program): its patch table, knobs' records and ratios (after SILT's)
-LIG_TABLES_DDR = 0x81227000
+# (RIFT v0.41: over the link, LINK_TABLES_DDR + 0x7000; 0x81227000 until v0.40)
 # DIGIDRUM (type 22, dnfw.digidrum.program): its knobs' records and the modes' anchors (after LIGATURE's)
 DIGIDRUM_TABLES_DDR = 0x81229000
 # PLATEAU (type 24, dnfw.plateau.program; RIFT v0.17, the first FX machine): its knobs' and mask's
@@ -309,6 +313,11 @@ SMEAR_PAIRS_DDR = 0x84000000 + _smp_types.TABLE_AREA + 0x8000     # the transfor
 LINK_TABLES_DDR = 0x84000000 + _smp_types.TABLE_AREA
 LINK_READY_DDR = 0x84000000 + _smp_types.TABLE_READY
 LINK_TABLES_BYTES = 0x9000                    # RIFT v0.17: 0xC000 with THOLET's (v0.16)
+# RIFT v0.41 (STRATA took the DSP image past the 1 MiB upload buffer): LIGATURE's patches (6.8 KB) and STRATA's
+# tables go over the link too, where SMEAR's vocoder tables would go (never sent while VOC is off); LIGATURE
+# and STRATA stay silent until READY's magic, as ORGAN does
+LIG_TABLES_DDR = LINK_TABLES_DDR + 0x7000
+STRATA_TABLES_DDR = LINK_TABLES_DDR + 0x8C00
 SMEAR_STATE_DDR = SMEAR_DDR + 0x14000        # 16 x 512 B
 SMEAR_LANE0_DDR = SMEAR_DDR + 0x18000        # P, RING (16,392 B each lane)
 SMEAR_LANE1_DDR = SMEAR_DDR + 0x1C800
@@ -441,7 +450,14 @@ def _md_core():
 
 def _perc_tables() -> bytes:
     from ..perc import machines as perc_machines
-    return perc_machines.tables_bytes()[0]
+    from ..perc import program as _pp
+    data, at = perc_machines.tables_bytes()
+    if _pp.RIFT:
+        # RIFT v0.41 (the DSP's 1 MiB upload buffer): no PERC voice, so only the sample machines' exp2 table is
+        # read (smp.asm: PM.exp2 through PERC_TABLES_DDR + at["exp2"]); PERC's tan table is not shipped
+        assert at["exp2"] == 0
+        return data[:at["tan"]]
+    return data
 
 
 def ddr_spans() -> list[tuple[str, int, bytes]]:
@@ -461,7 +477,6 @@ def ddr_spans() -> list[tuple[str, int, bytes]]:
          _smp_tables()),
         ("FASCIA's tables (dnfw.fascia.program.tables_bytes; v0.45)", FSC_TABLES_DDR, _fsc_tables()),
         ("SILT's players' constants (dnfw.silt.program.tables_bytes; RIFT)", SILT_TABLES_DDR, _silt_tables()),
-        ("LIGATURE's patches (dnfw.ligature.program.tables_bytes; RIFT)", LIG_TABLES_DDR, _lig_tables()),
         ("DIGIDRUM's records and anchors (dnfw.digidrum.program.tables_bytes; RIFT)", DIGIDRUM_TABLES_DDR, _dgd_tables()),
         *((("PLATEAU's records (dnfw.plateau.program.tables_bytes; RIFT v0.17)", PLATEAU_TABLES_DDR, _plt_tables()),)
           if _plt_types.ON_DSP else ()),
@@ -493,24 +508,24 @@ def _perc_sine() -> bytes:
 def link_tables() -> bytes:
     """RIFT v0.16: the bytes the ColdFire sends to LINK_TABLES_DDR at power-on (dnfw.mods.waverider
     _tables): ORGAN's at +0, SMEAR's voice tables at +0x5000, its quarter sine at +0x7000, its swap
-    pairs at +0x8000 (dnfw.waverider.dsp's *_DDR; RIFT v0.17: THOLET's +0x5000 gone, SMEAR's moved down)"""
+    pairs at +0x8000 (dnfw.waverider.dsp's *_DDR; RIFT v0.17: THOLET's +0x5000 gone, SMEAR's moved down).
+    RIFT v0.41: with the vocoder off, LIGATURE's at +0x7000 and STRATA's at +0x8c00 in their place"""
     from ..smear import ddr as SD               # (the committed words: the build needs no numpy)
     tabs = [(ORGAN_TABLES_DDR, _organ_tables()), (SMEAR_VTABLES_DDR, SD.table_bytes("vtables"))]
-    size = LINK_TABLES_BYTES
     if SD.VOC_ON:                               # (ddr's, not live's: no numpy in the build)
-        tabs += [(SMEAR_QSIN_DDR, SD.table_bytes("qsin")), (SMEAR_PAIRS_DDR, SD.table_bytes("pairs"))]
-    else:
-        # RIFT v0.26: the FFT vocoder off: its quarter sine and swap pairs are never read, so they are
-        # not sent; the tables end with SMEAR's voice tables (the image's room: 8.5 KB back)
-        size = (SMEAR_VTABLES_DDR - LINK_TABLES_DDR + len(tabs[1][1]) + 63) & ~63
+        raise DspError("SMEAR's vocoder tables and LIGATURE's and STRATA's share the link's room (RIFT v0.41): move them first")
+    # RIFT v0.26: the FFT vocoder off: its quarter sine and swap pairs are never read, so they are not sent
+    tabs += [(LIG_TABLES_DDR, _lig_tables()), (STRATA_TABLES_DDR, _str_tables())]
+    tabs.sort()
+    size = (max(at + len(d) for at, d in tabs) - LINK_TABLES_DDR + 63) & ~63
     out = bytearray(size)
+    end = LINK_TABLES_DDR
     for at, data in tabs:
+        if at < end:
+            raise DspError(f"the link's tables: {at:#x} overlaps the table before it (to {end:#x})")
         off = at - LINK_TABLES_DDR
-        nxt = min([x - LINK_TABLES_DDR for x in (SMEAR_VTABLES_DDR, SMEAR_QSIN_DDR,
-                                                 SMEAR_PAIRS_DDR) if x > at] + [size])
-        if off + len(data) > nxt:
-            raise DspError(f"the link's tables: {len(data)} bytes at +{off:#x} run into +{nxt:#x}")
         out[off:off + len(data)] = data
+        end = at + len(data)
     return bytes(out)
 
 
@@ -531,6 +546,11 @@ def _chr_tables() -> bytes:
 
 def _cnt_tables() -> bytes:
     from ..contact import ddr                  # (no numpy: the committed ddr.json)
+    return ddr.tables_bytes()
+
+
+def _str_tables() -> bytes:
+    from ..strata import ddr                   # (no numpy: the committed ddr.json)
     return ddr.tables_bytes()
 
 
@@ -607,8 +627,8 @@ def l2_spans() -> list[tuple[str, int, bytes]]:
             raise DspError(f"{name}.asm ({len(code)} bytes) leaves fewer than 64 bytes of its L2 span")
         from ..perc import program as _pp
         if name == "perc" and _pp.RIFT:          # RIFT: the head only, then 128 bytes of NOPs
-            if len(code) + 128 > FSC_L2_LOAD - PERC_L2_LOAD:
-                raise DspError(f"perc.asm ({len(code)} bytes) runs into fascia.asm's room at {FSC_L2_LOAD:#x}")
+            if PERC_L2_LOAD + len(code) + 128 > MVERB_SAVE_DM:     # RIFT v0.41: inside mverb's room, below its save area
+                raise DspError(f"perc.asm ({len(code)} bytes) runs into mverb's save area at {MVERB_SAVE_DM:#x}")
             out.append(("perc.asm (wr_perc: RIFT's chain head), in L2", at, code + bytes(128)))   # BRANCH-12: 12 instructions (72 B) after its last JUMP
             continue
         out.append((what, at, code + bytes(span - len(code))))
@@ -641,6 +661,8 @@ def l2_spans() -> list[tuple[str, int, bytes]]:
     code = obj["mverb"]                          # RIFT v0.21: the master reverb
     if MVERB_SAVE_DM - MVERB_L2_LOAD - len(code) < 256:
         raise DspError(f"mverb.asm ({len(code)} bytes) leaves fewer than 256 bytes of its L2 room")
+    if PERC_L2_LOAD - MVERB_L2_LOAD - len(code) < 256:   # RIFT v0.41: perc.asm after it in its room
+        raise DspError(f"mverb.asm ({len(code)} bytes) runs into perc.asm at {PERC_L2_LOAD:#x}")
     out.append(("mverb.asm (wr_mv), in L2 (RIFT v0.21)", MVERB_L2_LOAD, code + bytes(256)))
     out.append(("SMEAR's stage words, in L2 (zeros: the power-on flag; RIFT v0.16)", SMEAR_SCR_L2, bytes(64)))
     return out

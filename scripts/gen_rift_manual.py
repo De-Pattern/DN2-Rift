@@ -47,6 +47,7 @@ def _glass_on() -> bool:
 HAS_GLASS = _glass_on()                          # RIFT v0.18: the FLTR type GLASS (v0.24 RUBBER; v0.28: pulled)
 HAS_CONTOUR = have("dnfw.contour.machines")      # RIFT v0.19: wave terrain
 HAS_SPALL = have("dnfw.spall.machines")          # RIFT v0.25: particles
+HAS_STRATA = have("dnfw.strata.machines")        # RIFT v0.41: the matter
 HAS_CONTACT = have("dnfw.contact.machines")      # RIFT v0.31: the FX machine
 HAS_CHORUS = have("dnfw.chorus.machines")        # RIFT v0.33: kittito's Monomachine chorus, an FX machine
 
@@ -219,6 +220,33 @@ CONTACT = {
     "SPRD": "(next stage) Reads -- for now.", "SIZE": "(next stage) Reads -- for now.", "BRIT": "(next stage) Reads -- for now.",
     "WATR": "(next stage) Reads -- for now.",
 }
+STRATA = {
+    "SCAN": "The material: HARM, STRING, GLASS, BAR, PLATE, BELL, ODD, CLUSTER, and every blend between neighbours.",
+    "SIZE": "How far the partials spread above the first: squeezed together, the material's own, or stretched wide.",
+    "DENS": "How many of the twelve partials sound: one, up to all twelve.",
+    "MASS": "Dark (the high partials quiet) to bright. VELS lets velocity move it.",
+    "COHE": "Coupling: each partial pushes a partner's phase. Up from 0: clang, sidebands, a body that holds together.",
+    "TURB": "The partials' pitches wander, each its own way. SETL decides whether that settles or grows.",
+    "EROD": "Partials drop out in short seeded bursts: the sound crumbles into fragments. The first partial is never taken.",
+    "LEV": "Output level.",
+    "MRPH": "Where in the material's four seeded states the partials sit.",
+    "BLUR": "Four all-pass filters smear the attack in time (a chirp, a spring) without dulling it.",
+    "TUNE": "Pitch, +/- 24 semitones.",
+    "SHFT": "Shifts every partial above the first by the same number of Hz: inharmonic, bell-like or metallic (centre: none).",
+    "FORM": "A formant: left of centre lifts the partials below the note's octaves, right above (centre: off).",
+    "WARP": "Left: the partials pulled onto the harmonic series (in tune). Right: pushed off it, by the seed.",
+    "BED": "A noise floor under the low partials.",
+    "RING": "Each partial ring-modulated by its neighbour.",
+    "BRTH": "Attack: 2 ms to 3 s.",
+    "DETH": "How long the partials ring: 0.08 s to 24 s, the high ones sooner; 127 holds (then the AMP envelope ends the note).",
+    "SPRD": "The partials enter one by one, over up to 3 s (the first always at once).",
+    "FLOW": "MRPH moves by itself, slow to fast.",
+    "SETL": "Left of centre: each note starts as chaos and settles into a tone. Right: it starts clean and falls apart.",
+    "SEED": "The hidden structure (partials' offsets, the morph's states, who couples to whom, the erosion): same knobs, another seed, another matter. Read at each trig: p-lock it.",
+    "DRV": "Drive: a soft saturation.",
+    "VELS": "How much velocity brightens (right) or darkens (left) the sound.",
+}
+
 SPALL = {
     "TYPE": "The particle: IMP (one sharp impulse: a click), DUST (a burst of noise), TONE (a tiny grain of the six oscillators), CHIP (a hard, digital pulse: one oscillator's sign times the next's).",
     "SIZE": "How long each particle lasts, from 0.05 ms (a tick) to about 200 ms (a short tone).",
@@ -497,6 +525,7 @@ def build() -> str:
         PM = None
     CM = importlib.import_module("dnfw.contour.machines") if HAS_CONTOUR else None
     SPM = importlib.import_module("dnfw.spall.machines") if HAS_SPALL else None
+    STM = importlib.import_module("dnfw.strata.machines") if HAS_STRATA else None
 
     nav = [("start", "Start here"), ("install", "Install &amp; recovery"), ("ui", "Using RIFT's machines"),
            ("fascia", "FASCIA"), ("organ", "ORGAN"), ("silt", "SILT"), ("ligature", "LIGATURE"),
@@ -505,6 +534,8 @@ def build() -> str:
         nav.append(("contour", "CONTOUR"))
     if SPM:
         nav.append(("spall", "SPALL"))
+    if STM:
+        nav.append(("strata", "STRATA"))
     CNM = importlib.import_module("dnfw.contact.machines") if HAS_CONTACT else None
     if CNM:
         nav.append(("contact", "CONTACT (FX)"))
@@ -673,6 +704,14 @@ def build() -> str:
         s.append(p("<span class=\"credit\">Concept: De-Pattern, after lowercase and clicks-and-cuts music (our own code).</span>"))
         s.append(table(SPM, SPALL))
 
+    if STM:
+        s.append("<h2 id=\"strata\">STRATA</h2>")
+        s.append(p("Sound made of matter: twelve partials of a material that act on each other. Page 1 (MATTER) chooses the material and how its partials behave together; page 2 (SPECTRAL) bends and colours them; page 3 (TIME) decides how they are born, live and die, and the seed that gives each sound its hidden structure.",
+                   "<b>How to approach it:</b> start from the defaults: a plain harmonic tone. Turn SCAN through the materials (glass, bar, plate, bell...) and DETH for how long they ring. Then COHE for clang, EROD for crumbling, SETL for a sound that settles or falls apart, SPRD for partials entering one by one. Change SEED for another version of the same patch; p-lock it per step.",
+                   "<b>Like every RIFT synth:</b> a trig starts it; it keeps sounding while the track's AMP lets it, so shape it with the AMP envelope. With every mechanism at full it costs about as much as FASCIA."))
+        s.append(p("<span class=\"credit\">Concept: De-Pattern; mechanisms after Forge TME's VHIKK (our own code).</span>"))
+        s.append(table(STM, STRATA))
+
     if CNM:
         s.append("<h2 id=\"contact\">CONTACT (an FX machine)</h2>")
         s.append(p("RIFT's FX machine: a track whose voice is another sound, your <b>input</b> or <b>another track</b>, played through the CONTACT track's own filter, amp, pan, sends, LFOs and p-locks. "
@@ -798,7 +837,7 @@ def build() -> str:
                 "[LEFT] / [RIGHT] (or [YES], or a knob) set the GUARD; [NO] goes back. Kept on the +Drive through power-off. "
                 "The GUARD leaves a voice out of an audio block when the DSP has no time left for it, so a heavy patch never makes the whole unit fall behind (silence until a restart, or a crash). "
                 "<b>LOOSE</b> (the default from v0.31) waits until the block is nearly full: more voices on a heavy patch, a crackle sometimes. <b>SAFE</b> (the only behaviour before v0.30, and the default in v0.30) leaves a voice out when its expected cost would not fit. "
-                "<b>OFF</b> only stops a voice once the block's time is used up: the most voices, and a full patch crackles. Even OFF keeps the stock's own share of the frame, so the unit never falls behind. "
+                "<b>OFF</b> never leaves a sounding voice out: the most voices, and a full patch crackles. It only holds a newly struck FASCIA or STRATA note back a block when the block has too little time left for its first block (from v0.41), so a strike never runs the frame over. Even OFF keeps the stock's own share of the frame, so the unit never falls behind. "
                 "If notes still drop on a patch you love, try OFF.")
     s.append("<h2 id=\"perf\">Performance</h2>" + ul(*perf))
 
@@ -812,6 +851,11 @@ def build() -> str:
 
 
 VERSIONS = [
+    ("0.41", "STRATA", ["STRATA, a new synth machine (after SPALL in MACHINE SEL): twelve partials that act on each other, on three pages (MATTER, SPECTRAL, TIME). It starts at one voice when picked, like FASCIA: it costs about as much as FASCIA.",
+                        "FASCIA no longer turns crushed and gritty at three voices. The time guard counted a newly struck FASCIA note at 60,000 cycles (45,000 on LOOSE) when it costs about 95,000, so a third voice was let in that did not fit and the whole block ran late. A new note is now counted at its measured cost, and LOOSE only eases notes already sounding; CONTOUR, SPALL and STRATA had the same smaller under-count. On OFF a struck FASCIA or STRATA note still needs room for its first block (OFF could run the frame over before). CONTACT and CHORUS are now walked first, so under load they are never the voices left out (a click on the effect before).",
+                        "The guard's other first-note costs measured again: ORGAN, SILT, CONTOUR, SPALL and the light DIGIDRUM drums 30k cycles, not 36k; DIGIDRUM's SD VINTAGE, CP and CY 38k, not 62k; LIGATURE 44k.",
+                        "The track strip (pattern, SYN or FX and the track number, the LEV bar) on every page of RIFT's machines, as stock draws it. The CPU marker is gone.",
+                        "ORGAN's BRTH moves smoothly and never gates to silence, and ORGAN's output is softly bounded. ORGAN, CONTOUR, SPALL and STRATA voices stop costing anything about 43 ms after a released note falls silent; a held note is never stopped. LIGATURE waits for its tables at power-on."]),
     ("0.40", "LIGHT", ["A speed release: several machines cost the DSP much less a block, so more voices fit before the time guard has to leave any out. DIGIDRUM about a fifth less, FASCIA and ORGAN about an eighth less, SILT, CONTOUR and SPALL a little less, LIGATURE less while it plays one of your own wirings.",
                        "The sound is unchanged, bit for bit: every machine was checked sample for sample against its reference before and after."]),
     ("0.39", "HOLD", ["FASCIA no longer cuts a note off when its two bodies run away. Mostly with BEND turned all the way up (sooner with FDBK and COUP high too), the bodies fed each other until a safety check switched the voice off mid-note with a click. That growth is now held back instead: the note keeps sounding, and fades out over about a third of a second when you release it. Any patch whose loop stays under that limit sounds exactly as before; one that holds itself just under it (XMOD at TRADE, say) still rings until the track's next note.",
@@ -821,7 +865,7 @@ VERSIONS = [
     ("0.38", "TELL", ["The sample browser says what happened to a project's sample list, for two seconds when it happens and each time the browser opens: PROJECT LIST NOT SAVED while the +Drive will not take it; NOT SWITCHED: RELOAD when a LOAD could not switch the samples over (the samples you had are still playing and nothing was written over: load the project again); LIST UNREAD: RESTART when a list could not be read at power-on (turn the unit off and on).",
                       "A LOAD no longer goes ahead while the project you are leaving cannot save its list: its changes would be in no list. It is tried again until the +Drive takes it, then load again.",
                       "A project list the +Drive keeps refusing is tried after two seconds, then four, eight and so on up to a minute, until it is written.",
-                      "Moving a track between FASCIA, LIGATURE and DIGIDRUM keeps the VOICES you set; picking one of them from another machine still starts it at one voice, and CONTACT and CHORUS always start at one.",
+                      "Moving a track between FASCIA, STRATA, LIGATURE and DIGIDRUM keeps the VOICES you set; picking one of them from another machine still starts it at one voice, and CONTACT and CHORUS always start at one.",
                       "TRK + CLEAR on a FLEX track puts it back on BUF 01 with its FLEX REC settings at their defaults; on ONESHOT, STRETCH, REPITCH and FLEX it also puts LEN back at 120.00 if it was above."]),
     ("0.37", "SAY", ["The browser's title tells you why SELECT UNUSED ticked nothing: NOTHING UNUSED, or CAN'T TELL WHAT'S USED.",
                      "PROJECT LIST NOT SAVED shows in the browser's title while the +Drive refuses the project's list; it is tried again every two seconds and the word goes when it is written.",

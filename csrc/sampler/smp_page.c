@@ -997,14 +997,71 @@ static void lig_set_label(void *view, const wr_mach_t *M, int j, char *out)
  * DSP's guard has left a voice out for time in the last half second (smp_skipped_any, the idle
  * packets' SKIPMASK), "CPU" stands down the strip between the right column's cells and the page
  * dots (columns 121..123: a locked cell's inverse reaches 119, the dots start at 125) */
+/* RIFT v0.41 (the owner, 2026-12-01: "i think we can probably remove it altogether, it isnt doing any
+ * good anyway"): the marker is off (WR_CPU_MARK 0). The guard still leaves a voice out when time is short. */
+#define WR_CPU_MARK 0
 static void cpu_mark(void *c)
 {
     extern int smp_skipped_any(void);
-    if (!smp_skipped_any())
+    if (!WR_CPU_MARK || !smp_skipped_any())
         return;
     glyph(c, 121, 48, 'C', 1);
     glyph(c, 121, 42, 'P', 1);
     glyph(c, 121, 36, 'U', 1);
+}
+
+/* RIFT v0.41 (the owner): on an FX machine's pages stock's SYN above the track's number reads FX, drawn as
+ * smp_box draws SMP (stock's own 3 x 6 letters; a filled box when TRK is held, FX cut out of it) */
+static int pixel(void *c, int x, int y);
+static void fx_box(void *c)
+{
+    static const char *g[2][6] = {
+        {"###", "#..", "##.", "#..", "#..", "#.."},             /* F */
+        {"#.#", "#.#", ".#.", ".#.", "#.#", "#.#"},             /* X */
+    };
+    int filled = pixel(c, 2, 48);
+    for (int x = 2; x <= 12; x++)
+        for (int r = 0; r < 6; r++)
+            SET_PIXEL(c, x, 48 - r, filled);
+    for (int k = 0; k < 2; k++)
+        for (int r = 0; r < 6; r++)
+            for (int b = 0; b < 3; b++)
+                SET_PIXEL(c, 4 + 4 * k + b, 48 - r, (g[k][r][b] == '#') != filled);
+}
+
+/* RIFT v0.41 (the owner): the track's LEVEL under the strip, as stock draws it on its own pages and on the
+ * sample machines' (measured from those: a 7 x 17 bar with its ticks, the level as a 3-column fill of up
+ * to 13 rows, LEV under it); screen rows 40..63, the canvas's y counted from the foot (y = 63 - row) */
+static void lev_strip(void *view, void *c)
+{
+    static const char *lab[5] = {".#...####.#..#", ".#...#....#..#", ".#...###..#..#", ".#...#....#.#.", ".###.####..#.."};
+    for (int row = 38; row <= 63; row++)
+        for (int x = 0; x <= 19; x++)
+            SET_PIXEL(c, x, 63 - row, 0);
+    for (int row = 40; row <= 56; row += 4) {
+        SET_PIXEL(c, 0, 63 - row, 1); SET_PIXEL(c, 1, 63 - row, 1);
+        SET_PIXEL(c, 13, 63 - row, 1); SET_PIXEL(c, 14, 63 - row, 1);
+    }
+    for (int x = 5; x <= 9; x++) {
+        SET_PIXEL(c, x, 63 - 40, 1);
+        SET_PIXEL(c, x, 63 - 56, 1);
+    }
+    for (int row = 41; row <= 55; row++) {
+        SET_PIXEL(c, 4, 63 - row, 1);
+        SET_PIXEL(c, 10, 63 - row, 1);
+    }
+    u8 flag;
+    const int *r = RECORD(10);                  /* record 10: Track Level (pages.TRACK_LEVEL_ID) */
+    int span = r[3] - r[2], v = GET_VALUE(view, 10, &flag) - r[2];
+    int h = span > 0 ? v * 13 / span : 0;
+    if (h > 13) h = 13;
+    for (int row = 55 - h; row <= 54; row++)
+        for (int x = 6; x <= 8; x++)
+            SET_PIXEL(c, x, 63 - row, 1);
+    for (int k = 0; k < 5; k++)
+        for (int x = 0; lab[k][x]; x++)
+            if (lab[k][x] == '#')
+                SET_PIXEL(c, x, 63 - (59 + k), 1);
 }
 
 static void fsc_page_body(void *view, void *c, int page, int kind);
@@ -1036,7 +1093,14 @@ static void fsc_page_body(void *view, void *c, int page, int kind)
     u32 now = FRAMES_NOW;
     ln_anim = 0;
     ln_draw_n = wr_draws;
-    rclear(c, 0, 0, 122, 53);                   /* the page is ours below the header (the page dots stay): nothing of the grid's under it */
+    /* RIFT v0.41 (the owner, 2026-12-01: "add the track number and track level gui elements to each subsequent
+     * page ... as it does on stock machines"): the page is ours from column 20 (stock's strip on the left
+     * stays: the pattern, SYN and the track's number, LEV; FX on the FX machines), the cells 26 columns
+     * apart as the sample machines' (CELL_X); columns 0..122 until v0.40 */
+    rclear(c, 20, 0, 123, 53);
+    if (M == &wr_mach_cnt || M == &wr_mach_chr)
+        fx_box(c);
+    lev_strip(view, c);
     for (int i = 0; i < 8; i++) {
         int j = 8 * page + i;
         if (j >= M->n)
@@ -1045,7 +1109,7 @@ static void fsc_page_body(void *view, void *c, int page, int kind)
         /* RIFT v0.19 (owner): stock's sizes: a 22 x 16 icon, its label in stock's font under it, the two
          * rows reaching the screen's foot as stock's pages do (icons rows 12..27 and 39..54, labels to
          * rows 35 and 62); the cells 30 columns apart, centred on cx */
-        int cx = (i & 3) * 30 + 15, r = i < 4 ? 12 : 39, lb = i < 4 ? 35 : 62;
+        int cx = (i & 3) * 26 + 33, r = i < 4 ? 12 : 39, lb = i < 4 ? 35 : 62;   /* RIFT v0.41: CELL_X(i) + 12; (i & 3) * 30 + 15 until v0.40 */
         int top, v = value(view, id, &top), n = M->choices[j], k = fsc_knob(M, j, v);
         (void)top;
         const char *lab = M->label[j];
@@ -1096,13 +1160,18 @@ static void fsc_page_body(void *view, void *c, int page, int kind)
             vb[0] = 0;
             ((void (*)(int, char *))RECORD_FMT(id))(GET_VALUE(view, id, &flag), vb);
             vb[6] = 0;
+            {                                    /* RIFT v0.41: never past the 26-column cell */
+                int len = slen(vb, 6);
+                while (len > 1 && TW(len) > 24)
+                    vb[--len] = 0;
+            }
             TEXT(c, FONT, cx, 63 - lb, CENTRED, "%s", vb);
             if (!lk)
-                invert(c, cx - 14, 63 - lb - 1, cx + 14, 63 - (lb - 7));
+                invert(c, cx - 12, 63 - lb - 1, cx + 12, 63 - (lb - 7));
         } else
             TEXT(c, FONT, cx, 63 - lb, CENTRED, "%.5s", lab);
         if (lk)                                  /* p-locked, its trig held: the cell inverted, as stock */
-            invert(c, cx - 15, 63 - lb - 1, cx + 14, 63 - (r - 1));
+            invert(c, cx - 13, 63 - lb - 1, cx + 12, 63 - (r - 1));
     }
 }
 

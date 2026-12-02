@@ -1610,7 +1610,7 @@ wr_smr_else_20.:
       L0 = DM(0x200a2828);              // given back
       L3 = DM(0x200a282c);              // given back
       L5 = DM(0x200a2830);              // given back
-      JUMP 0xbdf400;                    // fascia.asm's wr_fsc
+      JUMP 0xbde000;                    // fascia.asm's wr_fsc
 .GLOBAL wr_smr_sub_smr_kfr.;
 wr_smr_sub_smr_kfr.:
       DM(0x200a00e0) = R0;

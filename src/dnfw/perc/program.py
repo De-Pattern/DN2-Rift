@@ -95,6 +95,28 @@ OFF_WORD = 0x25C4B0                        # the frame's mask 36: the note-off, 
 RELEASED_BIAS = 1 << 30                    # above every age key (< 2^30), below MNM_NONE
 MNM_QUIET_LEVEL = 2.0 ** -16                # -96 dB: an AMP envelope's tail and a filter's are under it
 MNM_QUIET_BLOCKS = 64                      # 43 ms
+
+
+def quiet_rest(p, quiet: int | None, slot_word, rest) -> None:
+    """RIFT v0.41 (the owner, 2026-12-01: "cant we just cut the note off after it's silent?"): a
+    voice that never ends by itself (ORGAN, CONTOUR, SPALL) rests, REST(), once its track's buffer
+    has stayed under MNM_QUIET_LEVEL after the AMP for MNM_QUIET_BLOCKS blocks since its note: the
+    count mnm_ages keeps for every slot of ours (RESTS_OFF, QUIET; a note sets it to 0, so a note
+    this block always plays). SLOT_WORD(base): I1 = base + 4 t. QUIET None (a bench): nothing read.
+    RIFT v0.41 (the release review's Q-B1, Q-B2): only a RELEASED voice rests (mnm_ages's RELS word: its
+    note-off came and no note since), as SILT's rule: a held SPALL note goes on through the silences between
+    its events, and a held note whose level is brought down and up again comes back. Clobbers R0, R12, I1."""
+    if quiet is None:
+        return
+    slot_word(quiet + (RELS_OFF - RESTS_OFF))
+
+    def held_or_quiet():
+        slot_word(quiet)
+        p.ldi(0, 0, 1)
+        p.iconst(12, MNM_QUIET_BLOCKS)
+        p.if_(0, "GE", 12, rest, kind="i")
+    p.ldi(0, 0, 1)
+    p.ifz(0, "NE", held_or_quiet)
 MNM_SCRATCH = 0x200A4000                   # dsp.MNM_SCRATCH_L2 (v0.32: L2; test_waverider_dsp holds them equal)
 ORDER = MNM_SCRATCH + ORDER_OFF
 MNM_AGE_TOP = (1 << 26) - 1
@@ -177,7 +199,8 @@ def mnm_ages(p: Prog, L: M.Layout) -> None:
         from ..spall import machines as SPx         # RIFT v0.25: and SPALL (26)
         from ..contact import machines as CNx       # RIFT: and CONTACT (27), the FX machine
         from ..chorus import machines as CHx        # RIFT v0.33: and CHORUS (28), an FX machine
-        for lo, hi in _runs(((() if RIFT else (MACHINE_TYPE,)) + (*SMx.TYPES, FSx.TYPE, OGx.TYPE, SLx.TYPE, LGx.TYPE, DGx.TYPE, PLx.TYPE, CTx.TYPE, SPx.TYPE, CNx.TYPE, CHx.TYPE))):
+        from ..strata import machines as STx        # RIFT v0.41: and STRATA (29)
+        for lo, hi in _runs(((() if RIFT else (MACHINE_TYPE,)) + (*SMx.TYPES, FSx.TYPE, OGx.TYPE, SLx.TYPE, LGx.TYPE, DGx.TYPE, PLx.TYPE, CTx.TYPE, SPx.TYPE, CNx.TYPE, CHx.TYPE, STx.TYPE))):
             p.iconst(12, lo)
             if lo == hi:
                 p.if_(2, "EQ", 12, lambda: p.iconst(14, 1), kind="i")
@@ -280,6 +303,46 @@ def mnm_ages(p: Prog, L: M.Layout) -> None:
             p.iop(10, 10, "+", 10)
         # (the review's saving: nothing left out last block, no loop)
         p.ifz(11, "NE", lambda: p.loop(L.md.mnm.scratch + RANK_N, 16, turn))
+    if RIFT:
+        # RIFT v0.41 (QA's deep read of v0.39, B4): the FX machines (CONTACT 27, CHORUS 28) walked first. They sit on
+        # one long note, so by age they were always last in the order and the first left out on a short block, their
+        # output zeroed for that block and back the next: a click on the effect, on the heaviest projects. Their cost
+        # is steady and known; their sort key gets its top bit set (the order's compare is signed), so every FX slot
+        # comes before every synth voice and the FX slots keep their own order by age among themselves (the newest
+        # note of an FX track is walked first and owns the track's block, CONTACT's one-voice rule). One loop over
+        # the slots (not unrolled: the DSP's upload room). R9 u; R2 its type (half() clobbers R0, R1, R12, I1).
+        from ..contact import machines as _CN
+        from ..chorus import machines as _CH
+        assert _CH.TYPE == _CN.TYPE + 1
+        p.iconst(0, 0)
+        p.st(L.md.mnm.scratch + RANK_U, 0)
+
+        def fx_first():
+            p.ld(9, L.md.mnm.scratch + RANK_U)
+            p.iop(10, 9, "+", 9)               # 2 u
+            half(p, 2, 148, 10)                # the slot's type
+            p.iconst(12, -_CN.TYPE)
+            p.iop(12, 12, "+", 2)
+            p.lsh(12, 12, -1)                  # 0 for CONTACT or CHORUS (type - 27 is 0 or 1); not 0 otherwise
+
+            def put():
+                p.lsh(13, 9, 2)
+                p.iconst(11, sorts)
+                p.iop(13, 11, "+", 13)
+                p.seti(1, 13)
+                p.ldi(10, 0, 1)
+                p.iconst(12, MNM_NONE)
+
+                def first():
+                    p.iconst(12, -0x80000000)
+                    p.iop(10, 10, "OR", 12)
+                    p.sti(0, 1, 10)            # SORTS[u] |= 1 << 31: first, in age order
+                p.if_(10, "LT", 12, first, kind="i")   # (an empty slot, MNM_NONE, stays last)
+            p.ifz(12, "EQ", put)
+            p.iconst(12, 1)
+            p.iop(9, 9, "+", 12)
+            p.st(L.md.mnm.scratch + RANK_U, 9)
+        p.loop(L.md.mnm.scratch + RANK_N, 16, fx_first)
     # the slots in key order: slot u goes to place (how many keys are smaller)
     order = L.md.mnm.scratch + ORDER_OFF
     p.iconst(0, 0)

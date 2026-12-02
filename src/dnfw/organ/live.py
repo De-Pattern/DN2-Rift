@@ -39,6 +39,15 @@ ROT_SLEW = F(1.4)                    # the rotor's speed follows RSPD with a 0.7
 # a downward voice-break with a component at half the pitch 3..8 dB under the note, the breath
 # blooming into the tone over seconds): the jet (filtered noise once a block), its constants
 J_CLIP = F(3.0)
+# RIFT v0.41 (owner, 2026-12-01: "the breath limiting, to make it safe"): BRTH's flutter gain glides across
+# each block from the last block's value (no block-rate steps) and never falls under LFL_MIN (no silent
+# blocks: before, the gain floored at 0 gated the tone about 20 times a second at BRTH 127); and the voice's
+# output is bounded softly above BOUND_K. BRTH 0 and a level under BOUND_K: the same bits as v0.40.
+LFL_MIN = F(0.2)
+BOUND_K = F(0.9)
+BOUND_R = F(F(1.0) - BOUND_K)
+BOUND_IR = F(F(1.0) / BOUND_R)
+BRTH_V040 = False                     # True: v0.40's breath (a gain a block, floored at 0) and no bound
 BK_UP, BK_DOWN = F(0.15), F(0.03)    # the break's envelope: quick in, slower out (a block)
 
 
@@ -222,6 +231,7 @@ class Organ:
         # darkening's lowpass, the edge's SVF
         self.jns = [0]
         self.jv1 = self.jv2 = self.bk = self.hph = self.blp = F(0.0)
+        self.lflp = F(1.0)                   # v0.41: the breath's gain at the end of the last block
         self.j = self.press = self.dep = self.tot = F(0.0)
         self.ed = SVF()
 
@@ -440,10 +450,11 @@ class Organ:
             tb = F(F(0.03) * exp2f(F(e[29] * F(F(6.7) / F(127.0)))))
             gb = F(F(1.0) - expf(F(F(-self.t) * recip(tb))))
             b = F(b * gb)
+        lfl = F(1.0)
         if b > F(0.0):
             lfl = F(F(1.0) + F(F(b * F(0.45)) * self.j))
-            if lfl < F(0.0):
-                lfl = F(0.0)
+            if lfl < (F(0.0) if BRTH_V040 else LFL_MIN):
+                lfl = F(0.0) if BRTH_V040 else LFL_MIN
             bdark = F(F(b * F(0.5)) * clampf(F(F(0.5) - F(F(0.5) * self.j)), F(0.0), F(1.0)))
         eon = edge > F(0.0)
         if eon:
@@ -452,6 +463,12 @@ class Organ:
                 eg = F(eg * gb)
             eg = F(F(F(eg * F(F(1.0) + F(F(b * F(0.5)) * self.j))) * self.tot) * TRIM)
             self.ed.set(f, F(6.0))
+        # v0.41: the breath's gain glides from lflp to lfl over the block (exactly (i + 1) / 32: n is 32)
+        lfp = self.lflp
+        dlf = F(lfl - lfp)
+        glide = (b > F(0.0)) or (lfp != F(1.0))
+        assert n == 32 or not glide
+        self.lflp = lfl
         hon = self.dep > F(0.0)
         if hon:
             hinc = F(F(f * F(0.5)) * DT)
@@ -488,8 +505,11 @@ class Organ:
                 v = F(v + F(F(x * F(0.45)) * vg))
             if von:
                 v = F(v * vg)
-            if b > F(0.0):
-                v = F(v * lfl)
+            if BRTH_V040:
+                if b > F(0.0):
+                    v = F(v * lfl)
+            elif glide:
+                v = F(v * F(lfp + F(dlf * F(F(i + 1) * F(0.03125)))))
             if hon:
                 v = F(F(v * F(F(1.0) + F(self.dep * sin_turns(self.hph)))) * hn)
                 self.hph = F(self.hph + hinc)
@@ -597,7 +617,23 @@ class Voice:
             return np.zeros(SUB, dtype=np.float32)
         return self._check(self.org.post((self.org.render(e, self.f) * TRIM).astype(np.float32), e, self.f))
 
+    @staticmethod
+    def bound(y):
+        """v0.41: a level past BOUND_K is folded softly toward 1.0 (K + (1 - K) u / (1 + u), u the
+        excess over the knee in units of 1 - K): under the knee the same bits; never past 1.0"""
+        if BRTH_V040:
+            return y
+        for i in range(len(y)):
+            v = F(y[i])
+            a = F(abs(v))
+            if a > BOUND_K:
+                u = F(F(a - BOUND_K) * BOUND_IR)
+                a = F(BOUND_K + F(BOUND_R * F(u * recip(F(F(1.0) + u)))))
+                y[i] = a if v > F(0.0) else F(-a)
+        return y
+
     def _check(self, y):
+        y = self.bound(y)
         if not np.all(np.isfinite(y)):
             self.on = self.fading = 0
             self.org = None

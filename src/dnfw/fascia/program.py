@@ -132,8 +132,20 @@ VOICE_WORDS = VOICE.n
 # RIFT v0.27: the guard's least cost on a trigger block for ORGAN, CONTOUR and SPALL (perc.guard.around's
 # FLOOR; the others keep 60,000): the runner's rprof, each at its heaviest (ORGAN every rank, celeste and
 # tremulant; CONTOUR every land control, MORPH into EDGE; SPALL TONE, SUM, dense clumps), measures
-# 26,641, 25,400 and 28,125 cycles a block at most, the tap's own reads counted in
-LIGHT_FLOOR = 36_000
+# 26,641, 25,400 and 28,125 cycles a block at most, the tap's own reads counted in.
+# RIFT v0.41 (the floors measured again, the runner's hooks left out: RPROF_NOHOOK; QA's v0.40 item): ORGAN
+# 20,098, CONTOUR 24,712, SPALL 25,873, DIGIDRUM's light types at most 19,831; the heaviest x 1.15 is
+# 29,754, so 30,000 (36,000 v0.27..v0.40); SILT too (its trigger block at most 13,723). The release review
+# (G-C1, G-C2): STRATA's heaviest strike is 93,367, so STRATA_FLOOR 108,000 (an underestimated floor can run the
+# frame over); LIGATURE's 37,690, so 44,000 (it was booked the default 60,000). FASCIA keeps 60,000 (its heaviest
+# audition patch strikes at 94,510): it has played on units since v0.45 under it; a measured reserve first
+LIGHT_FLOOR = 30_000
+STRATA_FLOOR = 108_000
+LIG_FLOOR = 44_000
+# RIFT v0.41 (the owner, 2026-12-01: FASCIA crushed at three voices): FASCIA's own floor, from its measured
+# strike (rprof NOHOOK, 94,510) with STRATA's margin. It was the default FLOOR (60,000): a note struck on a resting
+# slot was expected at 60,000 (45,000 on LOOSE) and cost 94,510, so a third voice fitted on paper and ran late.
+FASCIA_FLOOR = 108_000
 STRIDE = 0xF80                                   # 3,968 bytes a slot: 4096 - 128 (shifts, no multiply)
 assert 4 * VOICE_WORDS <= STRIDE, VOICE_WORDS
 
@@ -186,8 +198,11 @@ class Layout:
     """where the build puts FASCIA (dnfw.waverider.dsp provides the addresses)"""
 
     def __init__(self, state: int, scratch: int, tables: int, sin: int, order: int, order_i: int,
-                 cost: int, strikes: int, stolen: int, state2: int | None = None):
-        """STATE: slots 0..7 (STRIDE each), STATE2: slots 8..15 (default: after them)"""
+                 cost: int, strikes: int, stolen: int, state2: int | None = None, quiet: int | None = None):
+        """STATE: slots 0..7 (STRIDE each), STATE2: slots 8..15 (default: after them). RIFT v0.41: QUIET,
+        the slots' quiet counters (perc.program.RESTS_OFF: blocks since the note with the track's
+        buffer under MNM_QUIET_LEVEL after the AMP), read by ORGAN, CONTOUR and SPALL (none: unread)"""
+        self.quiet = quiet
         self.state, self.scratch, self.tables, self.sin = state, scratch, tables, sin
         self.state2 = state + 8 * STRIDE if state2 is None else state2
         self.order, self.order_i, self.cost, self.strikes, self.stolen = order, order_i, cost, strikes, stolen
@@ -3957,6 +3972,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     from ..spall import program as SPP
     from ..contact import program as CNP
     from ..chorus import program as CHP
+    from ..strata import program as STP
     from ..glass import program as GLP
     from ..waverider import dsp as _dsp
     if organ_tables is None:
@@ -4021,6 +4037,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.sti(XP.VOICE["magic"], 2, 0)             # RIFT v0.17: and PLATEAU's (a fresh instance clears its lines)
     p.sti(CP.VOICE["magic"], 2, 0)             # RIFT v0.20: and CONTOUR's
     p.sti(SPP.VOICE["magic"], 2, 0)            # RIFT v0.25: and SPALL's
+    p.sti(STP.VOICE["magic"], 2, 0)            # RIFT v0.41: and STRATA's
     p.sti(CNP.VOICE["magic"], 2, 0)            # RIFT: and CONTACT's (the FX machine; CHORUS's the same word)
     assert CHP.VOICE["magic"] == CNP.VOICE["magic"]
     p.place(changed)
@@ -4057,6 +4074,10 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.iconst(12, SPP.TYPE)
     p.e("COMP(R0, R12);")
     p.jump("EQ", spl)
+    stra = p.label("stra")
+    p.iconst(12, STP.TYPE)
+    p.e("COMP(R0, R12);")
+    p.jump("EQ", stra)
     cnt = p.label("cnt")
     p.iconst(12, CNP.TYPE)
     p.e("COMP(R0, R12);")
@@ -4070,7 +4091,8 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.jump("NE", other)
     gskip = p.label("gskipped")
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: _voice(g, None),
-             rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=1)
+             rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=1,
+             floor=FASCIA_FLOOR)
     p.jump("", nxt)
     p.place(organ)
     tables_in(p, notready)                     # RIFT v0.16: ORGAN's tables come over the link
@@ -4084,14 +4106,15 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     SL_ = SP.Layout(L, _dsp.SILT_TABLES_DDR, _dsp.SILT_DELAY_DDR)
     sg = []
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: sg.append(SP.voice(p, SL_)),
-             rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=3)
+             rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=3, floor=LIGHT_FLOOR)
     p.jump("", nxt)
     p.place(lig)                               # RIFT: LIGATURE (type 21, dnfw.ligature.program)
+    tables_in(p, notready)                     # RIFT v0.41: LIGATURE's patches come over the link
     from ..sampler import machines as _SMw     # v0.12: LIGATURE's wirings, in the pool's WIRE area
     LL_ = LP.Layout(L, _dsp.LIG_TABLES_DDR, _dsp.SMP_POOL_DDR + _SMw.WIRE_AREA)
     lg = []
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: lg.append(LP.voice(p, LL_)),
-             rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=4)
+             rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=4, floor=LIG_FLOOR)
     p.jump("", nxt)
     p.place(res)                               # RIFT: DIGIDRUM (type 22, dnfw.digidrum.program)
     DL_ = DP.Layout(L, _dsp.DIGIDRUM_TABLES_DDR)
@@ -4121,6 +4144,14 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: sg2.append(SPP.voice(p, SL2_)),
              rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=7,
              floor=LIGHT_FLOOR)
+    p.jump("", nxt)
+    p.place(stra)                              # RIFT v0.41: STRATA (type 29, dnfw.strata.program)
+    tables_in(p, notready)                     # its tables come over the link
+    STL_ = STP.Layout(L, _dsp.STRATA_TABLES_DDR)
+    stg = []
+    G.around(p, L.C["t"], L.cost, BUFFERS, lambda: stg.append(STP.voice(p, STL_)),
+             rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=10,
+             floor=STRATA_FLOOR)
     p.jump("", nxt)
     p.place(cnt)                               # RIFT: CONTACT (type 27, dnfw.contact.program), the FX machine
     CNL_ = CNP.Layout(L, _dsp.CONTACT_TABLES_DDR, _dsp.CONTACT_DDR)
@@ -4182,6 +4213,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     if xg:
         xg[0].emit_rts()                       # PLATEAU's (p_render, p_ap, p_apf)
     cg[0].emit_rts()                           # CONTOUR's (c_render, the surfaces)
+    stg[0].emit_rts()                          # STRATA's (st_on, st_render, st_tick: v0.41)
     sg2[0].emit_rts()                          # SPALL's (sp_render, sp_tick, sp_event, sp_tonal: v0.25, apart from SILT's s_render)
     cng[0].emit_rts()                          # CONTACT's (cn_render)
     chg[0].emit_rts()                          # CHORUS's (ch_render, ch_block)
@@ -4218,7 +4250,7 @@ def layout() -> Layout:
     misc = dsp.MNM_SCRATCH_L2 + MISC_OFF
     L = Layout(state=dsp.FSC_STATE_L2, state2=dsp.FSC_STATE2_L2, scratch=dsp.FSC_SCRATCH_DM, tables=dsp.FSC_TABLES_DDR,
                sin=dsp.SHFT_TABLES_DDR + at["sin"], order=PP.ORDER, order_i=misc, cost=misc + 0x40,
-               strikes=misc + 0x80, stolen=misc + 0xC0)
+               strikes=misc + 0x80, stolen=misc + 0xC0, quiet=dsp.MNM_SCRATCH_L2 + PP.RESTS_OFF)
     # v0.40: the return words inside FASCIA's scratch span (its own, to REGION's end: dsp.FSC_SCRATCH_DM)
     assert L.rets + 4 * RETS <= dsp.REGION[1], (hex(L.rets), RETS)
     return L

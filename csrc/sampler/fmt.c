@@ -733,6 +733,14 @@ SPL_F(8) SPL_F(9) SPL_F(10) SPL_F(11) SPL_F(12) SPL_F(13) SPL_F(14) SPL_F(15)
 static void (*const spl_fns[])(int, char *) = {spl_f0, spl_f1, spl_f2, spl_f3, spl_f4, spl_f5, spl_f6, spl_f7,
     spl_f8, spl_f9, spl_f10, spl_f11, spl_f12, spl_f13, spl_f14, spl_f15};
 _Static_assert(sizeof spl_fns / sizeof spl_fns[0] == SPL_N, "one formatter a SPALL control");
+#define STR_F(j) static void str_f##j(int v, char *b) { fsc_text(&wr_mach_str, j, v, b); }
+STR_F(0) STR_F(1) STR_F(2) STR_F(3) STR_F(4) STR_F(5) STR_F(6) STR_F(7)   /* RIFT v0.41: STRATA's 24 */
+STR_F(8) STR_F(9) STR_F(10) STR_F(11) STR_F(12) STR_F(13) STR_F(14) STR_F(15)
+STR_F(16) STR_F(17) STR_F(18) STR_F(19) STR_F(20) STR_F(21) STR_F(22) STR_F(23)
+static void (*const str_fns[])(int, char *) = {str_f0, str_f1, str_f2, str_f3, str_f4, str_f5, str_f6, str_f7,
+    str_f8, str_f9, str_f10, str_f11, str_f12, str_f13, str_f14, str_f15,
+    str_f16, str_f17, str_f18, str_f19, str_f20, str_f21, str_f22, str_f23};
+_Static_assert(sizeof str_fns / sizeof str_fns[0] == STR_N, "one formatter a STRATA control");
 /* RIFT: a CONTACT control phase 0 does not use yet (cnt_live 0) reads "--", as SMEAR's empty values do */
 #define CNT_F(j) static void cnt_f##j(int v, char *b) { if (!cnt_live[j]) { b[0] = '-'; b[1] = '-'; b[2] = 0; } else fsc_text(&wr_mach_cnt, j, v, b); }
 CNT_F(0) CNT_F(2) CNT_F(3) CNT_F(4) CNT_F(5) CNT_F(6) CNT_F(7)   /* RIFT: CONTACT's 16 (GAIN: dB, cnt_gain) */
@@ -854,6 +862,9 @@ void smp_formats(int kind)
     if (kind == SPL_KIND)                       /* RIFT v0.25: SPALL's (FASCIA's records too) */
         for (int j = 0; j < SPL_N; j++)
             RECORD_FMT(spl_rid[j]) = (void *)spl_fns[j];
+    if (kind == STR_KIND)                       /* RIFT v0.41: STRATA's (FASCIA's records too) */
+        for (int j = 0; j < STR_N; j++)
+            RECORD_FMT(str_rid[j]) = (void *)str_fns[j];
     if (kind == CNT_KIND)                       /* RIFT: CONTACT's (FASCIA's records too) */
         for (int j = 0; j < CNT_N; j++)
             RECORD_FMT(cnt_rid[j]) = (void *)cnt_fns[j];
