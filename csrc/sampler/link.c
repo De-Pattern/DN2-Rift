@@ -529,10 +529,21 @@ void smp_tdm(u32 h)
             }
             smp_load_seen = periods | 1u;
         }
-        for (int t = 0; t < 16; t++)            /* RIFT v0.42 (QA's deep read, A3): the slots' last costs / 4 */
-            smp_vcost[t] = v[23 + t];
-        for (int k = 0; k < 4; k++)             /* LIMIT, our entry, the stock's tail, the worst headroom: / 16 */
+        /* RIFT v0.42 (QA's deep read, A3): the slots' last costs / 4; LIMIT, our entry, the stock's tail / 16; the
+         * worst headroom / 16 + 0x8000 (0xFFFF none). v0.42's review (B2): while FUNC is held each slot's largest
+         * cost and the least headroom are kept, so a strike (one block) and the worst frame stay on the line;
+         * FUNC up, the next packet starts them again */
+        extern int smp_func_held;
+        int hold = smp_func_held && smp_gtime_seen;
+        for (int t = 0; t < 16; t++)
+            if (!hold || v[23 + t] > smp_vcost[t])
+                smp_vcost[t] = v[23 + t];
+        for (int k = 0; k < 3; k++)
             smp_gtime[k] = v[39 + k];
+        if (v[42] != 0xFFFFu && (!hold || smp_gtime[3] == 0xFFFFu || v[42] < smp_gtime[3]))
+            smp_gtime[3] = v[42];
+        else if (!hold)
+            smp_gtime[3] = 0xFFFFu;
         smp_gtime_seen = periods | 1u;
         smp_blown_mask |= v[19];                /* v0.34: the output guard's record */
         if (v[22] != smp_blown_count) {

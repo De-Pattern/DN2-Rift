@@ -34,3 +34,19 @@ comes on `qa/v0.42`; its items are added below as they are judged.
   past their tables. RIFT's fixups have no G12. **Deferred to v0.43 with G3**: port G12 unconditionally,
   rebuild the init snapshot (its name carries the fixups' hash), run SPALL's and SILT's cases again.
 - `0xb808b3`'s state machine fields 36 bytes off under the pinned runner: noted; re-read with G3/G12 in v0.43.
+
+## The release review (`qa/v0.42`, `REVIEW-v0.42.md`, 2026-12-02)
+
+| Item | Decision | Why / what was done |
+|---|---|---|
+| **B1** TRK read PERC's `COST_PERC` (0 in RIFT) | **taken** | `tdm_tx`'s cost loop reads the slot's machine's word by its type: COST_SMP for the sample machines (types 8..13, 17), the shared walk's word (`fascia.program.layout().cost`, its stamp dropped) for the rest. |
+| **B2** TRK and WORST one packet's, WORST clamped at 0 | **taken** | The ColdFire keeps each slot's largest cost and the least headroom while FUNC is held (`link.c`; FUNC up, the next packet starts them again); unit 42 is WORST / 16 + 0x8000 (signed; 0xFFFF none), the line shows a negative WORST as the overrun, "-" before a reading. |
+| **C1** 2-G3's assert inside the docstring | **taken** | Moved below the docstring; `test_guard_asserts.py` trips it (floor OFF_MARGIN + 1) and its control passes (OFF_MARGIN). |
+| **C2** A3 had no test | **taken** | Runner part `functime` (gate_sharc): a FASCIA note puts its slot's cost in unit 23 (the walk's own word), LIMIT in 39, a signed WORST in 42; the control, stock tracks only, unit 23 is 0. The emulator shot of the widest line: **deferred to v0.43** (the `settings` step holds no FUNC yet). |
+| **G-B1** a kept note struck again only once: big chords lose notes | **deferred to v0.43, first** | A keep of up to N blocks changes the guard's rule (guardmark's "left out twice", the manual's "once"), so it goes in with its own case and control in v0.43; gchord gets the control the review asks (one fits: exactly one on the strike block, the others after). |
+| **B3** SILT and CHORUS silent until the link's tables arrive | **deferred to v0.43** | True, and shared with ORGAN, LIGATURE and STRATA since v0.41. v0.43 measures the wait in the boot step and either sends the tables before `BLK_READY` and the probe or shows a word on the page while `smp_tables != 2`; the v0.42 notes say it under Known. `dsp.py`'s "a few ms" corrected. |
+| **S-B1** a SILT note on a voice another machine used starts 16 ms late | **deferred to v0.43** | A cleared-since-power-on bit a slot, with the runner case the review gives. |
+| **S-B2** DC on a held SKIN or FLUID bow; **S-B3** 33 dB across GEST | **to the owner's ear (v0.43)** | Model changes: the likeness rule and his ear. |
+| **C3** dialogs: SAVING and its message over the browser; **C4** FX tag and the strip over the track-pitch pop-up | **deferred to v0.43** | Steps to add. |
+| **C5** MOVE FOLDER changes RAM before the write | **deferred to v0.43** | The house pattern (make_in too); the record put back on a refused write, both. |
+| **C6** | **taken** | CONTACT's comment says by age; the 10 M instructions behind the drivenav step's `wait:16`: whether they are stock's or our keys-first passes (page.c) is not yet known; **deferred to v0.43**, measured with the UI latency reading (stock's own menu against ours). |

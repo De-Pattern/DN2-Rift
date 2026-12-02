@@ -54,6 +54,7 @@ GROUPS = (("wipe",), ("stock",), ("garbage",), ("stress",), ("chords",), ("smp",
           ("gmode",),             # RIFT v0.31: the GUARD setting (SAFE, LOOSE, OFF) and the walk's cost stamps
           ("gfloor",),            # RIFT v0.41 (the second review's 2-G1): the strike floor through LOOSE and OFF
           ("gchord",),            # RIFT v0.42 (2-G2): FASCIA notes on one step before one is left out
+          ("functime",),          # RIFT v0.42 (its review's C2): the FUNC line's units
           ("contour",),           # RIFT v0.20: CONTOUR (type 25) bit-exact, every surface, two at once, a switch, a negative control
           ("vessel",),            # RIFT v0.43: VESSEL (type 30, STRATA's place) bit-exact, its controls, two at once, a switch, a negative control
           ("spall",),             # RIFT v0.25: SPALL (type 26) bit-exact, every type and algorithm, two at once, a switch, a negative control

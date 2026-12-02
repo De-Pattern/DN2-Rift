@@ -723,7 +723,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,digidrum,dstress,gmode,gfloor,gchord,contour,spall,vessel,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,digidrum,dstress,gmode,gfloor,gchord,functime,contour,spall,vessel,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -884,6 +884,8 @@ def main(argv=None):
                                 lambda: step_gfloor(warm(), sound, machines)),
                                ("gchord", "how many FASCIA notes on one step play, SAFE and LOOSE (RIFT v0.42, 2-G2)",
                                 lambda: step_gchord(warm(), sound, machines)),
+                               ("functime", "the FUNC line's units in the idle packet: TRK, LIMIT, WORST (RIFT v0.42, its review's C2)",
+                                lambda: step_functime(warm(), sound, machines)),
                                ("mixcut", "SILT, FASCIA and CONTOUR with FDBK up together: who is heard (RIFT v0.32 diagnosis)",
                                 lambda: step_mixcut(warm(), sound, machines)),
                                ("contour", "CONTOUR bit-exact to live.Voice, in FASCIA's walk (RIFT v0.20)",
@@ -5915,6 +5917,65 @@ def step_gchord(init, sound, machines) -> dict:
                      for m, r in res.items()}}
     print(f"    gchord: notes that play on one step: SAFE {plays(0)}, LOOSE {plays(1)}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": nums}
+
+
+def step_functime(init, sound, machines) -> dict:
+    """RIFT v0.42 (its review, C2): the FUNC line's units in the idle packet (tdm_tx, LINK_BUF): a FASCIA note on
+    track 0 (slot 0) puts its slot's cost, the walk's own cost word less its stamp, / 4, in unit 23 (the review's
+    B1: it read PERC's COST_PERC, 0 in RIFT); LIMIT / 16 in unit 39; the worst headroom signed + 0x8000 in unit 42
+    (B2), a frame's in the block it was measured. The control: stock tracks only, unit 23 is 0."""
+    from dnfw.perc import guard as G
+    from dnfw.fascia import program as FP           # noqa: PLC0415
+    walk_cost = FP.layout().cost
+    panel = dict(DEC=90, MIX=40)
+
+    K, P = 2, 666_667                               # gfloor's clock: 2 cycles an instruction
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    def run(with_note):
+        seen = []
+
+        def after_smp(r):
+            u = [(m2.word(r.state, SM.LINK_BUF + 4 * k) or 0) & 0xFFFF for k in range(43)]
+            seen.append({"magic": u[0], "u23": u[23], "u39": u[39], "u42": u[42],
+                         "walk": ((m2.word(r.state, walk_cost) or 0) & G.COST_MASK) >> 2,
+                         "limit": ((m2.word(r.state, G.LIMIT) or 0) & 0xFFFFFFFF) >> 4})
+
+        b_now = {"b": 0}
+
+        def clock(r):
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(((b_now["b"] + 1) * P + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r):
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, (base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def fb(b):
+            b_now["b"] = b
+            if with_note:
+                return fsc_frame(sound, machines, {0: (panel, 60, 1.0)}, trig=(0,) if b == 1 else ())
+            return base_frame(sound, machines, t0=4, trigger=False).to_bytes()
+        hooks = {dsp.PING_SW: after_smp, dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+        rr = run_blocks(init, fb, 6, extra_hooks=hooks)
+        print(f"    functime note={with_note}: {seen[-3:]}", flush=True)
+        return rr["ok"], seen
+    ok1, s1 = run(True)
+    ok0, s0 = run(False)
+    # the packet is built at PING_SW of block b from the words the walk left in block b - 1
+    idle = [x for x in s1[2:] if x["magic"] == SM.POS_MAGIC]
+    checks = {
+        "both runs return every block": ok1 and ok0,
+        "the idle packet goes out (POS_MAGIC) on the blocks read": bool(idle),
+        "a FASCIA note: unit 23 is its slot's cost / 4, not 0, and the walk's own word's (B1)":
+            bool(idle) and all(x["u23"] > 0 for x in idle)
+            and any(abs(x["u23"] - y["walk"]) <= 1 for x, y in zip(s1[3:], s1[2:])),
+        "unit 39 is LIMIT / 16": bool(idle) and all(abs(x["u39"] - min(x["limit"], 0xFFFF)) <= 1 for x in idle),
+        "unit 42 is a signed reading (+ 0x8000), 0xFFFF only with none (B2)":
+            bool(idle) and all(x["u42"] != 0 for x in idle),
+        "the control: stock tracks only, unit 23 is 0": ok0 and all(x["u23"] == 0 for x in s0[2:]),
+    }
+    return {"ok": all(checks.values()), "checks": checks, "numbers": {"note": s1, "stock": s0}}
 
 # -- RIFT v0.17: PLATEAU, the first FX machine -----------------------------------------------------
 def plt_frame(sound, machines, plts: dict, fascias: dict, trig=()) -> bytes:
