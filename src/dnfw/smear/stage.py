@@ -252,18 +252,14 @@ def _track(p: Prog, S: SLayout) -> None:
             p.ld(8, G.SKIPMASK)
             p.iop(8, 8, "OR", 10)
             p.st(G.SKIPMASK, 8)
-            # RIFT v0.34 (the v0.33 re-cut review's R-B3): a note struck this block is kept for the next, once, as
-            # guard.skipped() keeps every other machine's (KEPT; not a note struck again already: KEPT_NOW)
+            # RIFT v0.34 (the v0.33 re-cut review's R-B3): a note struck this block is kept for the next, as
+            # guard.skipped() keeps every other machine's; v0.43 (v0.42's review, G-C1): by the same rule, up to
+            # KEEP_MAX blocks in a row (guard.keep_struck), not once
             from ..perc.program import TRIG_WORD as _TW
             p.ld(8, _TW)
             p.lsh(8, 8, -16)
             p.iop(8, 8, "AND", 10)
-            p.ld(11, G.KEPT_NOW)
-            p.iop(11, 8, "AND", 11)
-            p.iop(8, 8, "-", 11)
-            p.ld(11, G.KEPT)
-            p.iop(11, 11, "OR", 8)
-            p.st(G.KEPT, 11)
+            G.keep_struck(p)
             if G.FAIR_TURNS:
                 p.ld(8, G.LASTSKIP)             # RIFT v0.35 (the v0.34 review's C3): and its turn, as skipped()'s
                 p.iop(8, 8, "OR", 10)
