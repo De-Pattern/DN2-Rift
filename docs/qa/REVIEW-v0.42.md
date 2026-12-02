@@ -1,5 +1,191 @@
 # Review of v0.42 (the unit's own timing on a FUNC line, tables over the link, DN2 mk2 v0.79's items)
 
+## Third pass, 2026-12-02 late: `rc/v0.42` at `d3cf624` (VESSEL folded in after the review above)
+
+The task fired with no message. Every `rc/*` has a report but `rc/v0.31`, which shipped inside v0.32 and was
+reviewed there, so by the letter there was nothing to review. But `rc/v0.42` moved 29 commits past the commit
+reviewed below (`d3926e4`), and they hold a whole new machine: VESSEL in STRATA's place, the guard's keep of six
+blocks, SILT's kept lines, the runner's G3/G12, MOVE FOLDER's put-back. **This pass reviews that difference
+(`d3926e4..d3cf624`) and nothing below is withdrawn.** `TAKEN-v0.42.md` was read and is not argued again.
+
+**What ran here.** The Machinedrum file was in the session this time, so the models and their unit tests ran:
+`test_vessel_live`, `test_vessel_program`, `test_guard_asserts`, `test_silt_program`: 64 passed. VESSEL's and
+SILT's models were played (`docs/qa/v0.42/vessel_cases.py`, `vessel_read.py`, `silt_kept_lines.py`; their output
+beside them). The bench was refused again (a scheduled run cannot add a repository): no emulator, no SHARC
+runner, no cost, no screen, no user report. **Every number in this section is measured on the model, which the
+DSP equals bit for bit by `test_vessel_program`; nothing here is a cycle count.**
+
+### Headline
+
+Nothing that could harm a unit. VESSEL's model is sound at every extreme tried (48 random panels with every
+control at 0, 127 or between: no NaN, never past -0.9 dB, silent only at HIT 0 or LEV 0). Its sampled attack
+(ATCK, HAMR) has three faults a player will meet, all three in the model and so on the DSP, all three small
+fixes; and its time floor was measured on a panel that leaves the sampled attack out.
+
+### V-B1 (B, measured). ATCK up: the top notes go silent in the middle of the note
+
+`vessel/live.py:306-329`. ATCK ducks the resonator whole for 130 ms and back by 250 ms, counted in output
+samples. The bank is 250 ms long only at its own band's pitch; read faster for a higher note it runs out early
+(`ip < BANK_N - 1 ... else sm = 0`), and the resonator stays ducked. The top band is F#6, so from about F7 up
+(the note with TUNE) there is a hole. ATCK 127, the rest default, rms in 10 ms windows:
+
+| note | with ATCK 127 | the same note, ATCK 0 |
+|---|---|---|
+| C6 (84) | -11.9 at the strike, down to **-28.2 at 150 ms**, back to -15.2 by 240 ms | -12.8 falling evenly to -15.6 |
+| E7 (100) | -39.9 at 140 ms | -12.4 |
+| G#7 (104) | **digital silence 120 to 130 ms**, under -50 dB from 110 to 140 ms | -14.8 |
+| C8 (108) | **silence from 90 to 130 ms**, -53.6 at 130 ms, back by 230 ms | -11 |
+| C9 (120) | **silence from 50 to 130 ms** | -10.4 |
+
+Two things in one table. The silence above G7 is a plain fault. The dip at C6 (14 dB under the same note without ATCK, and back up, a swell
+after the attack) is the design as auditioned, so it is for the owner's ear, not mine to grade: but it is there
+on every note above its band's own pitch, because the sample ends before the crossfade does.
+
+Proposed, small: duck the resonator by the attack's weight only while the bank still has samples (or scale
+the hold and the fade by the read step, so they end with the sample). Listening file:
+`vessel_V-B1_atck_C8_then_without.wav` (C8, C9, C6: each with ATCK 127, then without).
+
+### V-B2 (B, measured). A short DAMP cuts the sampled attack off with a click
+
+`live.py:356`: the voice rests when the modes' sum is under 1e-5, whatever the bank is still playing. DAMP 0,
+ATCK 127: F#6 goes to digital zero at 180.7 ms from a sample of -0.075 (the attack's weight still 0.62); with
+BRIT 0, C7 at 142.7 ms from +0.054 (weight 0.97). A step from about -22 dB to nothing. HAMR alone is clear of it (over
+by 45 ms; measured -128 dB at the end). Proposed: the voice does not rest while `san < ATK_END` and ATCK or HAMR
+is up. `vessel_V-B2_short_damp_cut.wav`.
+
+### V-B3 (B, measured). ATCK or HAMR turned up after the strike plays the piano's attack then
+
+`live.py:306, 328-329`: the bank's read point and its clock move only while ATCK or HAMR is above 0. A note
+struck with both at 0 keeps the whole attack waiting. Turn ATCK up 150 ms into a ringing F#6: the level jumps
+from -15.6 to -10.6 dB and a piano strike plays with no key pressed; HAMR on C4: +5.1 dB in its loudest 10 ms. A knob, an
+LFO (neither control is in `NO_LFO`) or a lock on a trigless step does it. Proposed: count `san` and move
+`spos` on every sample from the strike, whatever the two controls read. The runner's "every knob moving" case
+cannot see this: the model does the same. `vessel_V-B3_atck_turned_up_after_the_strike.wav`.
+
+### V-B4 (B, read; no cycle measured here). VESSEL's floor was measured without the sampled attack
+
+`fascia/program.py:145`: `VESSEL_FLOOR = 60_000` from "VESSEL's heaviest strike 51,530". The panel is
+`sharc_waverider_m5.py:6514` `_str_heavy()`: UNIS, PD, SNAP, SATR, STIF, FELT, DROP at note 48, and its docstring
+says "every per-sample branch taken". ATCK and HAMR are at 0 in it, and at note 48 ATCK weighs nothing anyway
+(its register weight is 0 below C4). So the one branch that reads the bank (two bytes from DDR, two table reads,
+a cos^2 or two, the mix: every sample for 250 ms) is in no figure. The room is 8,470 cycles a block, 265 a
+sample. The project's own rule (`program.py:139`): "an underestimated floor can run the frame over". Before the
+gate: `rprof` again with ATCK 127 and HAMR 127 at F#6 or above, the rest of the panel as it is, and the floor
+from that.
+
+### S-C1 (C, measured). SILT's kept lines carry the cut note into the next one's first 20 ms
+
+S-B1's fix keeps a slot's lines through another machine. They are kept as they were, ringing. A loud held D3,
+the voice taken, then a quiet D6 on that slot (`silt_kept_lines.py`; the control is the same history with no first
+note): FIBER's first 20 ms at -52.0 dB against -70.2 with cleared lines (18 dB of the old note), FLUID -34.0
+against -38.9, and under 600 Hz over the whole note FLUID +11.8 dB, FIBER +7.6, SKIN +5.9. With no new note the
+slot is silent (measured: exactly zero), so nothing rings on its own. Small, and far better than 16 ms late; said
+so the owner knows what the trade was. If it is heard: clear the lines in the background while the slot is
+another machine's.
+
+### G-C1 (C, read). SMEAR's own copy of the keep still keeps a note once
+
+`smear/stage.py:255-266` is a second copy of the rule G-B1 changed, and it still reads `KEPT_NOW` the old way:
+a SMEAR note left out on two blocks running is lost, where every other machine's is now kept six. One rule in
+two places; the manual's new line ("kept up to six blocks") is not true of SMEAR. Also `guard.py:789`'s
+"(saturates at 7)" is not what the planes do (an add at 7 gives 4); it cannot be reached today because a slot
+at 7 is never kept again, so a comment only.
+
+### C, the gate and the rest (read)
+
+- **The VESSEL step checks one locked cell where STRATA's checked two** (`ship_gate.py`, "FELT is on page 2:
+  STRC alone here"). Lock two controls of page 1 (STRC and BRIT), or open page 2 for FELT.
+- **A new folder the +Drive refuses has no case.** C5's put-back is in two places (`lib.c:608`, `:878`);
+  `emu_lib_nest` refuses MOVE FOLDER's write only. And `emu_drive_nest` now answers every +Drive write as done by
+  a poke of stock code at a fixed address (`0x4012c780`), with two more fixed addresses for "ready" and the size:
+  the control that this stub is what makes CREATE FOLDER pass (the same step without it: no folder) is not in
+  the step.
+- **VESSEL's model has no test of its own for ATCK, HAMR, PD, SATR or UNIS** (`test_vessel_live.py`: six tests,
+  page 1 only). `test_vessel_program` holds the DSP to the model, which is why V-B1 to V-B3 passed: the same
+  session wrote both.
+- **SATR crossing 0 steps the output** (measured: 0.029, -31 dB, on a C2 at -14.7 dB rms, both ways): the DC
+  blocker is switched with it. Only an LFO or a lock through 0 meets it.
+- **Salamander (CC-BY 3.0) is credited in the manual and in `bank.json`'s note but not in `THIRD-PARTY.md`**,
+  which is where this public repository lists what it carries. The bank is in the repository.
+- **VESSEL waits for the link's tables like the others (B3, deferred)**: 0x6c0 B of tables and the 12,000 B bank
+  more to send before READY. B3's wait is still unmeasured and is now longer.
+- `docs/QA.md` and `docs/qa/LEDGER.md` are on `main` and not on any `rc/*`: a reviewer who reads the branch it
+  was sent finds no charter. This pass read `main`'s.
+
+### Read and found sound
+
+- G-B1's counter (`guard.py:770-815`): a new note starts its slot at 1 and clears the upper planes; a note
+  struck again adds one; kept at counts 1 to 6, not at 7: six blocks, as `KEEP_MAX` says. STEAL_AT (64) is far
+  above it, and a block the voice runs clears its strikes.
+- SILT_CLEAN (`silt/program.py:558-587, 791, 799, 1568`): out at every `become()` (the fade's end, a blown
+  voice), in only once the lines are clear; a slot that changes machine half way through a clear keeps its bit
+  out and clears again. Its word is inside the state block's zeroed tail (the assert at `guard.py:106`).
+- C5's put-back (`lib.c`): the record restored before `folder_tree()` in both places.
+- The `dialogs` step's three screens, each against a run with nothing of ours open.
+- STRATA's end: type 29 is in `GONE_TYPES`, the manual says a STRATA track opens as FM Tone.
+- VESSEL's levels: default patch -20.0 dB rms at C1 to -10.9 at C8 (the pitch tilt, by design); every strike
+  and colour control at 127 with HIT and LEV at 127: -0.9 dB peak, the knee's ceiling, at six notes.
+
+### What nobody asked (Part 2, this pass)
+
+**The subsystem: VESSEL, from the player's seat** (a new engine nobody has reviewed; LIGATURE stays next in
+turn). Its model read whole (`live.py`) and played; its DSL program, its ColdFire pages and its icons not read.
+
+- *Stock's equivalent, and is ours weaker?* A stock machine's sample layer starts at the trig and nowhere else.
+  Ours starts when a knob leaves 0 (V-B3).
+- *Measured or assumed?* The attack's 130 and 250 ms: assumed to be the bank's length, true at three pitches
+  (V-B1). The floor: measured, on a panel without the attack (V-B4). The rest threshold: assumed the modes are
+  all that sounds (V-B2).
+- *First five minutes:* the init patch (ATCK 0, HAMR 0) is clean at every note tried. Turn ATCK up on a held
+  note: a strike (V-B3). Play the top octave with ATCK up: a hole (V-B1). A short plucky patch (DAMP low) with
+  ATCK: a click at the end of every note (V-B2).
+- *What can never be seen:* none of the three shows on a page; a VESSEL strike past its floor would show only
+  as the CPU mark on some other voice.
+- *Never tested because its builder wrote its test:* the three above; the one-cell lock check.
+- *A simpler way:* one clock from the strike for the bank (fixes V-B3 and makes V-B2's test one compare).
+
+**The users' reports:** not read, the bench was refused. No recurring complaint is listed with or without a
+cause, and this pass cannot say there is none.
+
+### Time and memory
+
+Not measured (no runner). The build session's figures, from its commits: VESSEL's heaviest strike 51,530 and
+about 50,300 ringing on a panel without ATCK or HAMR (V-B4), against STRATA's 93,367; VESSEL's tables and bank
+go over the link (12,000 B + 0x6c0 B), not into the upload.
+
+### Optimizations
+
+None made. None proposed: VESSEL at 50,300 a ringing block is 2.5 ORGAN voices, and a voice at DAMP 127 rings
+about 20 s before it rests (T60 12 s to 1e-5); whether its 24 modes can thin out as they fall under the floor is
+a model change for a later pass, with the runner.
+
+### For the build session (this pass)
+
+1. `rprof` with ATCK 127 and HAMR 127 at F#6 or higher; `VESSEL_FLOOR` from it; `_str_heavy()`'s docstring (V-B4).
+2. `vessel/live.py` and `program.py`: the bank's clock from the strike, always (V-B3); no rest while the attack
+   plays (V-B2); the resonator ducked only while the bank has samples (V-B1). Each with a case in
+   `test_vessel_live.py` that fails today (`vessel_cases.py` has the three).
+3. The owner's ear: the 14 dB dip and swell after the attack on notes above their band (V-B1's first row).
+4. `smear/stage.py:255`: the keep through the guard's one rule (G-C1).
+5. The VESSEL step: two locked cells. `emu_lib_nest`: a refused new folder. `emu_drive_nest`: the stub's control.
+6. `THIRD-PARTY.md`: the Salamander Grand V3, Alexander Holm, CC-BY 3.0.
+
+### Not checked (this pass)
+
+- `vessel/program.py` (the DSL), `pages.py`, `coldfire.py`, `smp_page.c` (144 lines changed), `link.c`, `fmt.c`,
+  the icons, the slides, `sharc_dn2_fixups.py` (G3, G12), `gchord`'s new body, the manual beyond its versions
+  entry and ATCK's line.
+- Any cost, any screen, anything on the emulators or the runner. V-B4 is a reading: the attack's cost may fit.
+- How the DN2's keyboard and TUNE reach F7 and above in practice (V-B1's silence needs note + TUNE over 101).
+- That a saved STRATA track opens safely as FM Tone (read in the list only; its step not found or run).
+- A v0.42 project with a VESSEL track opened on v0.41 (type 30 is past v0.41's table of 30 types): not read.
+  Worth one look before the announcement tells people they can go back.
+- The users' reports.
+
+---
+
+*What follows is the review of `d3926e4`, as pushed at 15:07 to 15:15 UTC.*
+
 `rc/v0.42` at `d3926e4`, 2026-12-02. The task fired with no message; `rc/v0.42` is the newest `rc/*` with no review.
 `TAKEN-v0.41.md` and `TAKEN-v0.42.md` were read and are not argued again.
 

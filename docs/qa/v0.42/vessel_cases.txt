@@ -1,0 +1,66 @@
+lvl default n24                                                        peak    -5.1 dB rms   -20.0 dc +0.0027 ended_blk None finite True
+lvl HAMR127 n24                                                        peak    -5.1 dB rms   -20.1 dc -0.0000 ended_blk None finite True
+lvl PD127 n24                                                          peak    -5.1 dB rms   -14.5 dc +0.0207 ended_blk None finite True
+lvl PD127 SHPE127 n24                                                  peak    -8.1 dB rms   -19.2 dc -0.0007 ended_blk None finite True
+lvl SATR127 n24                                                        peak    -3.0 dB rms   -19.7 dc +0.0007 ended_blk None finite True
+lvl all127 n24                                                         peak    -0.9 dB rms    -7.7 dc -0.0009 ended_blk None finite True
+lvl default n36                                                        peak    -3.4 dB rms   -17.9 dc +0.0004 ended_blk None finite True
+lvl HAMR127 n36                                                        peak    -3.2 dB rms   -17.8 dc -0.0006 ended_blk None finite True
+lvl PD127 n36                                                          peak    -3.6 dB rms   -12.6 dc +0.0091 ended_blk None finite True
+lvl PD127 SHPE127 n36                                                  peak    -6.6 dB rms   -17.5 dc -0.0021 ended_blk None finite True
+lvl SATR127 n36                                                        peak    -1.5 dB rms   -17.6 dc -0.0008 ended_blk None finite True
+lvl all127 n36                                                         peak    -0.9 dB rms    -5.9 dc -0.0340 ended_blk None finite True
+lvl default n60                                                        peak    -5.0 dB rms   -16.2 dc +0.0009 ended_blk None finite True
+lvl HAMR127 n60                                                        peak    -1.6 dB rms   -14.5 dc -0.0001 ended_blk None finite True
+lvl PD127 n60                                                          peak    -4.9 dB rms   -11.9 dc +0.0028 ended_blk None finite True
+lvl PD127 SHPE127 n60                                                  peak    -8.9 dB rms   -17.5 dc -0.0001 ended_blk None finite True
+lvl SATR127 n60                                                        peak    -3.2 dB rms   -16.3 dc +0.0010 ended_blk None finite True
+lvl all127 n60                                                         peak    -0.9 dB rms    -5.2 dc -0.0287 ended_blk None finite True
+lvl default n84                                                        peak    -5.6 dB rms   -13.5 dc +0.0003 ended_blk None finite True
+lvl HAMR127 n84                                                        peak    -2.4 dB rms   -12.9 dc +0.0003 ended_blk None finite True
+lvl PD127 n84                                                          peak    -4.9 dB rms   -10.9 dc +0.0008 ended_blk None finite True
+lvl PD127 SHPE127 n84                                                  peak    -4.9 dB rms   -15.7 dc -0.0001 ended_blk None finite True
+lvl SATR127 n84                                                        peak    -3.4 dB rms   -13.6 dc +0.0016 ended_blk None finite True
+lvl all127 n84                                                         peak    -0.9 dB rms   -11.1 dc -0.0015 ended_blk None finite True
+lvl default n96                                                        peak    -5.0 dB rms   -12.0 dc +0.0004 ended_blk None finite True
+lvl HAMR127 n96                                                        peak    -1.5 dB rms   -11.1 dc -0.0001 ended_blk None finite True
+lvl PD127 n96                                                          peak    -4.0 dB rms   -11.4 dc +0.0006 ended_blk None finite True
+lvl PD127 SHPE127 n96                                                  peak    -5.7 dB rms   -15.1 dc -0.0001 ended_blk None finite True
+lvl SATR127 n96                                                        peak    -3.8 dB rms   -12.5 dc +0.0023 ended_blk None finite True
+lvl all127 n96                                                         peak    -0.9 dB rms   -10.4 dc -0.0046 ended_blk None finite True
+lvl default n108                                                       peak    -4.2 dB rms   -10.9 dc +0.0005 ended_blk None finite True
+lvl HAMR127 n108                                                       peak    -1.2 dB rms   -10.5 dc +0.0003 ended_blk None finite True
+lvl PD127 n108                                                         peak    -3.5 dB rms    -9.0 dc +0.0001 ended_blk None finite True
+lvl PD127 SHPE127 n108                                                 peak    -4.3 dB rms   -12.3 dc -0.0004 ended_blk None finite True
+lvl SATR127 n108                                                       peak    -2.3 dB rms   -10.4 dc +0.0026 ended_blk None finite True
+lvl all127 n108                                                        peak    -0.9 dB rms   -10.9 dc -0.0003 ended_blk None finite True
+atck127 n78                                                            peak    -4.6 dB rms   -13.5 dc -0.0001 ended_blk None finite True
+atck0 n78                                                              peak    -5.2 dB rms   -15.6 dc +0.0003 ended_blk None finite True
+atck127 n84                                                            peak    -4.6 dB rms   -16.7 dc +0.0001 ended_blk None finite True
+atck0 n84                                                              peak    -5.6 dB rms   -14.0 dc +0.0003 ended_blk None finite True
+atck127 n90                                                            peak    -4.6 dB rms   -16.0 dc -0.0001 ended_blk None finite True
+atck0 n90                                                              peak    -6.0 dB rms   -15.5 dc +0.0003 ended_blk None finite True
+atck127 n96                                                            peak    -4.6 dB rms   -15.7 dc +0.0001 ended_blk None finite True
+atck0 n96                                                              peak    -5.0 dB rms   -12.5 dc +0.0004 ended_blk None finite True
+atck127 n100                                                           peak    -4.6 dB rms   -16.1 dc +0.0001 ended_blk None finite True
+atck0 n100                                                             peak    -4.3 dB rms   -12.3 dc +0.0003 ended_blk None finite True
+atck127 n102                                                           peak    -4.6 dB rms   -17.4 dc +0.0000 ended_blk None finite True
+atck0 n102                                                             peak    -4.0 dB rms   -14.4 dc +0.0003 ended_blk None finite True
+atck127 n104                                                           peak    -4.7 dB rms   -17.8 dc +0.0001 ended_blk None finite True
+atck0 n104                                                             peak    -5.7 dB rms   -14.9 dc +0.0003 ended_blk None finite True
+atck127 n108                                                           peak    -4.7 dB rms   -16.1 dc +0.0001 ended_blk None finite True
+atck0 n108                                                             peak    -4.2 dB rms   -11.4 dc +0.0004 ended_blk None finite True
+atck127 n114                                                           peak    -4.6 dB rms   -16.5 dc +0.0000 ended_blk None finite True
+atck0 n114                                                             peak    -3.1 dB rms   -11.4 dc +0.0003 ended_blk None finite True
+atck127 n120                                                           peak    -4.7 dB rms   -16.2 dc +0.0000 ended_blk None finite True
+atck0 n120                                                             peak    -4.4 dB rms   -10.9 dc +0.0002 ended_blk None finite True
+late ATCK n90 at 150ms                                                 peak    -4.6 dB rms   -14.6 dc +0.0002 ended_blk None finite True
+late HAMR n60 at 150ms                                                 peak    -5.0 dB rms   -16.3 dc -0.0002 ended_blk None finite True
+ctl n60                                                                peak    -5.0 dB rms   -16.8 dc +0.0006 ended_blk None finite True
+damp0 atck127 n90                                                      peak    -4.6 dB rms   -17.3 dc +0.0000 ended_blk 270 finite True
+damp0 atck127 brit0 n96                                                peak    -4.6 dB rms   -18.7 dc -0.0001 ended_blk 213 finite True
+damp0 hamr127 n60                                                      peak    -5.8 dB rms   -21.4 dc -0.0003 ended_blk 278 finite True
+satr127->0 n36                                                         peak    -0.9 dB rms   -14.5 dc -0.0056 ended_blk None finite True
+satr127->0->64 n36                                                     peak    -0.9 dB rms   -14.6 dc -0.0075 ended_blk None finite True
+satr127 n36 ctl                                                        peak    -0.9 dB rms   -14.7 dc -0.0078 ended_blk None finite True
+secs 51.26925325393677
