@@ -3,12 +3,15 @@
 `rc/v0.42` at `d3926e4`, 2026-12-02. The task fired with no message; `rc/v0.42` is the newest `rc/*` with no review.
 `TAKEN-v0.41.md` and `TAKEN-v0.42.md` were read and are not argued again.
 
-**This pass is by reading only.** The session had this repository and nothing else: the bench
-(`DN2-Rift-bench`) was refused (a scheduled run cannot add a repository), and the stock firmware and the
+**This pass is by reading, but for SILT's model.** The session had this repository and nothing else: the
+bench (`DN2-Rift-bench`) was refused (a scheduled run cannot add a repository), and the stock firmware and the
 Machinedrum file are not here, so the emulators, the SHARC runner and every model that imports the
 Machinedrum's tables could not run (`test_libtree.py` ran: 8 passed; `test_interrupt_fastpaths.py` skipped
-all 8 here, no ColdFire GCC). **No number below is measured unless it says so**; figures quoted from a commit
-are that commit's.
+all 8 here, no ColdFire GCC). `dnfw.silt.live` does run here, and Part 2's SILT figures are measured on it
+(`docs/qa/v0.42/`). **No other number below is measured**; figures quoted from a commit are that commit's.
+
+*(The first form of this report, pushed 15:07 UTC, had sections 1 to 7 by reading. Added at 15:20 UTC: S-B1 to
+S-B3 and section 4's SILT part, and B3's note on L-C1.)*
 
 ## 1. Headline
 
@@ -22,6 +25,10 @@ owner photographs it (B1, B2, C2).
 
 Second: SILT and CHORUS now wait for the link's tables like ORGAN, LIGATURE and STRATA. That wait is not "a
 few ms after power-on" by the code: it starts only when the +Drive is up and the RAM check has answered (B3).
+
+Third, from Part 2 (SILT, not this release's change): a SILT note that lands on a voice last used by another
+machine starts 16 ms late, every time, not "only the first time" (S-B1); a held SKIN or FLUID bow carries more
+DC than sound (S-B2).
 
 ## 2. Findings
 
@@ -87,6 +94,10 @@ outside `link.c`. If the tables' chunks fail (six tries, then three reloads ten 
 `link.c:1449-1456`) or the +Drive never comes up, those five machines are silent for the whole power-on with no
 sign. An insert effect that is silent is a muted track.
 
+`TAKEN-v0.41.md` deferred this for LIGATURE (L-C1: "the time from power-on to READY is not measured here").
+It is raised again on new evidence: two more machines behind it, the path above (which is not a few ms on any
+reading), and a way out that needs no measurement.
+
 Questions the charter asks, answered:
 
 - *Measured or assumed?* Assumed. A fact for the boot step would settle it: the periods from the first UI
@@ -97,6 +108,65 @@ Questions the charter asks, answered:
   transfer itself. (The probe must then leave the table area alone: to check.)
 - *What can never be seen?* The wait and its failure. One word on the machine's page while `smp_tables != 2`
   (as the sample pages' LOADING, `smp_load_owed`) would show both.
+
+### S-B1. A SILT note on a voice another machine used last starts 16 ms late (read; the wait measured in the model)
+
+`docs/silt-dsp.md:53-56`: a slot clears its 48 KB of lines over 24 blocks "when it becomes SILT (the walk's
+type change ...). A note that arrives meanwhile waits for the clear (at most 16 ms, only the first time)."
+"Only the first time" holds for a slot that stays SILT. It does not:
+
+- the walk's type is the **voice slot's**, read from the frame each block (`perc/program.py:153` `raw_type`,
+  `fascia/program.py:4016-4028`: a slot whose type differs from `lasttype` has its life words cleared, and
+  with them SILT's magic);
+- the DN2 gives a track's notes to any voice (`link.c:365`: "with the DN2's voice allocation track t's notes
+  play on any voice"), and SILT stays on DYN (`34fc0609`).
+
+So whenever the allocator hands a SILT note a voice whose last note was another machine's (a stock FM Tone,
+FASCIA, CONTOUR, a sample), the slot "becomes SILT" again: 24 blocks of silence, then the note. Measured in
+`live.py` (`docs/qa/v0.42/silt_wait.py`): the same note's first sounding block is 0 on a slot already SILT
+(the control) and 24 on one that has just become SILT, **16.0 ms**, for BOW, STACC and LEGNO alike. On the
+unit a player hears it as SILT notes that flam against the other tracks, on some steps and not others, by
+which voice happened to be free. How often depends on the allocator and the project: not measured (no
+emulator here). No runner case moves a SILT track between slots; `silt` and `sstress` keep each track on
+its slot.
+
+A simpler way: only power-on leaves garbage in the lines. After a slot's first clear its lines hold nothing
+but SILT's own old vibration, which the doc already accepts ("every note after that starts on the lines as
+the last one left them"). One "cleared since power-on" bit a slot, kept outside the state the machines share
+(sixteen bits in SILT's own DDR words), makes the wait truly once.
+
+### S-B2. A held SKIN or FLUID bow carries more DC than sound (measured, model)
+
+Start panel, note 60, vel 0.8, held; samples 0.2 to 0.6 s (`live.render`):
+
+| MAT / GEST | mean (DC) | AC rms | peak |
+|---|---|---|---|
+| SKIN / BOW | 0.113 | 0.072 | 0.321 |
+| FLUID / BOW | 0.083 | 0.121 | 0.539 |
+| FIBER / BOW (the control) | 0.002 | 0.364 | 0.618 |
+
+After the release the mean is back under 0.001. `model.py:559` says of SKIN's loop "the loop holds no DC":
+the output does. Across the grid (below) 64 of 160 cases have a whole-render mean over 0.01, all of them
+SKIN or FLUID or the MASS modes of BOW / SCRAPE / GLISS / QUAKE. A DC step that comes and goes with the note
+is a thump at each end of it, and a bias into the track's overdrive and the master compressor. Whether a later
+stage on the unit removes it was not checked. A one-pole blocker at the voice's output costs two words and a
+few steps a sample; it changes the model, so it goes by the likeness rule and the owner's ear.
+
+### S-B3. The same panel spans 33 dB across GEST and MAT (measured, model; for the owner's ear)
+
+`docs/qa/v0.42/silt_grid.py`: the start panel, one note (60, vel 0.8, gate 0.3 s), every MAT x GEST x MODE,
+160 cases. All finite, none silent, none over 1.0, every one under -40 dB 0.8 s after its release. Peaks run
+from **-34.5 dB** (FIBER / TREMO / SOLO) to **-0.9 dB** (SILT / FRACT / SOLO). By gesture, the median peak:
+FRACT -5.5, LEGNO -11.1, BOW and GLISS -14.7, QUAKE -15.5, STACC -16.6, SCRAPE -16.9, SPICC -19.2, TREMO -25.3
+(SWELL -24.7, but a 0.3 s gate ends before it has swelled: not a fair figure). A GEST lock from TREMO to FRACT
+is a 20 dB step with nothing else touched. Whether the gestures should sit closer is the owner's call; the
+figures are here so it is a decision.
+
+**A note of another MAT while one sounds** (`silt_wait.py`, read at `live.py:241`): the sounding note is cut
+within one block (block peaks 0.255, 0.107, 0), 24 silent blocks follow, and the new note starts 16.7 ms
+late; the control (the same note, MAT unchanged) has no silent block. A MAT lock on a trig does this at every
+change. By design (the lines hold the old material); the manual should say a MAT lock costs 16 ms and cuts the
+tail.
 
 ### C1. The assert taken for 2-G3 is inside the docstring: it never runs (read; checked with `ast`)
 
@@ -187,9 +257,11 @@ while the FUNC line is up (a bit in the settings push) and cost nothing otherwis
 
 ## 4. What nobody asked
 
-**The subsystem.** SILT was next in turn. It cannot be played here (no models), so this pass took the part of
-"the link and the loader" this release leans on: **the tables at power-on and READY**, read end to end from
-`smp_boot` to `tables_in`. B3 is what it turned up. **Next in turn stays SILT**, then the rest of the link.
+**The subsystem.** Two, each in part. The part of "the link and the loader" this release leans on, **the
+tables at power-on and READY**, read end to end from `smp_boot` to `tables_in` (B3). And **SILT**, next in
+turn: its model played over every MAT x GEST x MODE and at a slot's and a material's change (S-B1 to S-B3);
+its note path (`live.py` 205-330) and its place in the walk read; the rest of `live.py` and `program.py`
+not read. **Next in turn: LIGATURE** (SILT's remaining read with it, if there is time).
 
 **The questions**, for that subsystem and the diff:
 
@@ -198,7 +270,10 @@ while the FUNC line is up (a bit in the settings push) and cost nothing otherwis
 - *Measured or assumed?* The READY wait: assumed (B3). The floors: waiting on A3, whose line cannot yet
   measure them (B1, B2).
 - *First five minutes:* power on, PLAY at once on a pattern with SILT or a CHORUS track: silence for the wait
-  (B3). Hold FUNC on RIFT SETTINGS: `TRK 0K` (B1).
+  (B3). Hold FUNC on RIFT SETTINGS: `TRK 0K` (B1). SILT beside any other machine: some notes 16 ms late
+  (S-B1). Turn GEST: up to 20 dB between neighbours (S-B3).
+- *Measured or assumed, SILT:* "only the first time" (the doc) was assumed of slots that the allocator in
+  fact moves (S-B1); "the loop holds no DC" was never measured at the output (S-B2).
 - *What can never be seen:* the tables not in (B3); a frame past LIMIT, read as `WORST 0K` (B2).
 - *Never tested because its builder wrote its test:* A3 has no test at all (C2); the 2-G3 assert was never
   tripped on purpose, or it would have been found dead (C1).
@@ -224,14 +299,20 @@ None made (nothing could be measured or rendered). Proposed, both small:
 4. `guard.py:460`: the 2-G3 assert out of the docstring, with a test that trips it (C1).
 5. `link.c:2707`: the tables before the +Drive and the probe, or a bound measured in the boot step and a sign
    on the page while `smp_tables != 2` (B3); `dsp.py:319`'s "a few ms" either way.
-6. `dialogs`: SAVING and its message, over the browser (C3). The track-pitch pop-up on an FX page (C4).
-7. `lib.c` `smp_lib_folder_move`: the record put back when the write is refused (C5).
-8. `contact/program.py:168`'s "by slot"; `TAKEN`'s line on the 10 M instructions (C6).
+6. SILT: a cleared-since-power-on bit a slot, so the 24-block wait is once (S-B1), with a runner case that
+   moves a SILT track to a slot another machine used (16 ms late before, block 0 after; the control: a
+   power-on slot still clears). S-B2 and S-B3 to the owner's ear first.
+7. `dialogs`: SAVING and its message, over the browser (C3). The track-pitch pop-up on an FX page (C4).
+8. `lib.c` `smp_lib_folder_move`: the record put back when the write is refused (C5).
+9. `contact/program.py:168`'s "by slot"; `TAKEN`'s line on the 10 M instructions (C6).
 
 ## 7. Not checked
 
-- Anything run: the emulators, the SHARC runner, the engine models, the unit tests that import the
-  Machinedrum's tables, any render. No cost, no likeness, no screen was produced.
+- Anything run but SILT's model: the emulators, the SHARC runner, the other engines' models, the unit tests
+  that import the Machinedrum's tables. No cost, no likeness, no screen was produced.
+- S-B1 on the DSP and the unit: how often the allocator gives a SILT note a voice another machine used; that
+  the frame's type word for an idle voice stays its last track's (if it does not, the wait is commoner still).
+- S-B2: whether anything after the voice on the unit removes DC.
 - How often idle packets go out and whether the settings screen redraws while FUNC is held with no other key
   (B2 holds either way: there is no hold).
 - How long the READY wait is on the unit or in the emulator (B3).
