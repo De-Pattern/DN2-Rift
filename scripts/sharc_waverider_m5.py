@@ -7247,6 +7247,10 @@ def step_guardmark(init, sound, machines) -> dict:
     okc, keptc, _ = one("control", 1, -1, 2)
     # (the v0.33 re-cut's R-B2: kept once only: left out on its struck block and on the next, the note is not kept again)
     ok4, kept4, _ = one("left out twice", 1, (1, 2), 3)
+    # RIFT v0.43 (v0.42's review, G-B1): kept again up to KEEP_MAX blocks in a row (left out twice: still kept), and
+    # no further: left out KEEP_MAX + 1 times in a row, nothing is kept after
+    ok5, kept5, late5 = one("left out KEEP_MAX times, then heard", 1, tuple(range(1, 1 + G.KEEP_MAX)), 2 + G.KEEP_MAX)
+    ok6, kept6, _ = one("left out KEEP_MAX + 1 times", 1, tuple(range(1, 2 + G.KEEP_MAX)), 2 + G.KEEP_MAX)
     # RIFT v0.34 (the v0.33 re-cut review's R-B3): SMEAR's own leave-out keeps the note too, once
     def smr_one(late_b, nb):
         b_now = {"b": 0}
@@ -7268,7 +7272,8 @@ def step_guardmark(init, sound, machines) -> dict:
     print(f"    guardmark smear kept: {out['smear kept']}", flush=True)
     late_heard = [o is not None and V.peak(o) > 1e-6 for o in late_o]
     same = bool(late_o[2] is not None and ref_o[2] is not None and list(late_o[2]) == list(ref_o[2]))
-    out["kept"] = {"ok": ok1 and ok2 and ok3 and okc and ok4, "kept_after_twice": kept4, "kept_after_strike": kept1, "kept_after_next": kept2,
+    out["kept"] = {"ok": ok1 and ok2 and ok3 and okc and ok4 and ok5 and ok6, "kept_after_twice": kept4,
+                   "kept_max_heard": [o is not None and V.peak(o) > 1e-6 for o in late5], "kept_after_max_plus_one": kept6, "kept_after_strike": kept1, "kept_after_next": kept2,
                    "kept_control": keptc, "heard": late_heard, "same_as_on_time": same}
     print(f"    guardmark kept: {out['kept']}", flush=True)
     m, mc, s_, sc = out["mark"], out["mark control"], out["steal"], out["steal control"]
@@ -7287,7 +7292,10 @@ def step_guardmark(init, sound, machines) -> dict:
             and out["kept"]["kept_after_next"] == 0 and not out["kept"]["heard"][1] and out["kept"]["heard"][2]
             and out["kept"]["same_as_on_time"]),
         "KEPT control: the same note on time keeps nothing": out["kept"]["kept_control"] == 0,
-        "KEPT once only (R-B2): left out on its struck block and the next, nothing is kept after": out["kept"]["kept_after_twice"] == 0,
+        "KEPT again (v0.43, G-B1): left out on its struck block and the next, still kept": bool((out["kept"]["kept_after_twice"] or 0) & 1),
+        "KEPT up to KEEP_MAX blocks: left out KEEP_MAX times in a row, the note is heard on the block after":
+            bool(out["kept"]["kept_max_heard"]) and out["kept"]["kept_max_heard"][1 + G.KEEP_MAX],
+        "KEPT no further: left out KEEP_MAX + 1 times in a row, nothing is kept after": (out["kept"]["kept_after_max_plus_one"] or 0) & 1 == 0,
         "SMEAR KEPT (R-B3): its note left out on its struck block is kept, then heard": bool(
             out["smear kept"]["kept_after_strike"] == 1 and out["smear kept"]["kept_after_next"] == 0
             and not out["smear kept"]["heard"][1] and any(out["smear kept"]["heard"][2:])),

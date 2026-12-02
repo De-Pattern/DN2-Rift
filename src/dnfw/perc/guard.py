@@ -79,16 +79,25 @@ FAIR_TURNS = False
 # 16 + t) and clears them. In the state block's zeroed tail, after idle_load's words, before PERC's state.
 KEPT = 0x2DE140
 # (the v0.33 re-cut's R-B2: a kept note is struck again once, never again: KEPT_NOW holds the bits struck again this
-# block, and skipped() keeps none of those, so a note left out twice is lost, as before: at most one block late)
+# block. RIFT v0.43 (G-B1): up to KEEP_MAX blocks in a row, counted in KEPT_C0..C2 below)
 KEPT_NOW = 0x2DE144
 # RIFT v0.42 (QA's deep read of v0.39, A3: read the unit's own numbers, not the model's): the least headroom our
 # voices left before LIMIT since the last idle packet (LIMIT - (OURS_END - MARK0), signed), kept by end_mark, sent and
 # set back to the largest by smp's idle packet (units 39..42 with LIMIT, the entry and the tail; units 23..38 the slots'
 # costs). Zeroed at load (the state block's tail): 0 until the first packet.
 WORST = 0x2DE148
+# RIFT v0.43 (v0.42's review, G-B1: "a kept note is struck again only once" lost the notes of a chord past what one
+# block holds: 4 FASCIA notes on a step, three heard; 8, three): a kept note is kept again while its count of blocks
+# kept in a row is under KEEP_MAX, so a big chord comes in a note or two a block, at most KEEP_MAX blocks (4 ms)
+# late, instead of losing its last notes. The count is three bit-planes, a bit a slot (KEPT_C0..C2: 0..7); a slot
+# whose count reaches 7 (all three bits) is not kept again: the note is lost, as before, after 6 blocks kept.
+KEPT_C0 = 0x2DE14C
+KEPT_C1 = 0x2DE150
+KEPT_C2 = 0x2DE154
+KEEP_MAX = 6
 # (R-C1) after idle_load's state (dsp.IDLE_STATE_DM + IDLE_STATE_BYTES) and before PERC's (dsp.PERC_STATE_DM), inside
 # the state block's zeroed load (dsp.STATE_DM .. + STATE_BYTES); test_waverider_dsp holds these against dsp
-assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= 0x2DE180
+assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= KEPT_C0 and KEPT_C2 + 4 <= 0x2DE180
 END = GUARD + 0x100
 assert END <= 0x2DE100, "the guard's words end where idle_load's state begins (dsp.IDLE_STATE_DM)"   # (the v0.34 review's C4)
 STAMP_SHIFT = 24                 # RIFT v0.31: a shared walk's cost word: the cycles (bits 0..23), its machine's stamp above
@@ -751,16 +760,52 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
     if p.run:
         p.setR(10, 1 << (p.r[9] & 31))
     if trig is not None:
-        p.comment("v0.36: struck this block: kept for the next (KEPT)")
+        p.comment("v0.36: struck this block: kept for the next (KEPT); v0.43: kept again up to KEEP_MAX blocks in a row")
         p.ld(8, trig)
         p.lsh(8, 8, -16)
-        p.iop(8, 8, "AND", 10)
-        p.ld(11, KEPT_NOW)                     # (R-B2: not a note struck again already: R8 less R8 AND KEPT_NOW)
-        p.iop(11, 8, "AND", 11)
-        p.iop(8, 8, "-", 11)
-        p.ld(11, KEPT)
-        p.iop(11, 11, "OR", 8)
-        p.st(KEPT, 11)
+        p.iop(8, 8, "AND", 10)                 # R8: this slot's bit if its note was struck this block (or again)
+
+        def counted():
+            p.ld(11, KEPT_NOW)
+            p.iop(11, 8, "AND", 11)            # struck again (a kept note): its count + 1, else a new note: count 1
+
+            def again():                       # the planes' ripple add of R8 (one bit): C0 ^= m, C1 ^= carry ...
+                p.ld(11, KEPT_C0)
+                p.iop(12, 11, "AND", 8)        # carry into C1
+                p.xor(11, 11, 8, 9)
+                p.st(KEPT_C0, 11)
+                p.ld(11, KEPT_C1)
+                p.iop(13, 11, "AND", 12)       # carry into C2
+                p.xor(11, 11, 12, 9)
+                p.st(KEPT_C1, 11)
+                p.ld(11, KEPT_C2)
+                p.iop(11, 11, "OR", 13)        # (saturates at 7)
+                p.st(KEPT_C2, 11)
+
+            def first():                       # count 1: C0 set, C1 and C2 clear for this slot
+                p.ld(11, KEPT_C0)
+                p.iop(11, 11, "OR", 8)
+                p.st(KEPT_C0, 11)
+                p.iconst(12, -1)
+                p.iop(12, 12, "-", 8)          # ~m (m's bits are a subset of -1's)
+                p.ld(11, KEPT_C1)
+                p.iop(11, 11, "AND", 12)
+                p.st(KEPT_C1, 11)
+                p.ld(11, KEPT_C2)
+                p.iop(11, 11, "AND", 12)
+                p.st(KEPT_C2, 11)
+            p.ifz(11, "NE", again, first)
+            p.ld(11, KEPT_C0)                  # a count of 7 (all three planes): kept no more
+            p.ld(12, KEPT_C1)
+            p.iop(11, 11, "AND", 12)
+            p.ld(12, KEPT_C2)
+            p.iop(11, 11, "AND", 12)
+            p.iop(11, 11, "AND", 8)
+            p.iop(8, 8, "-", 11)
+            p.ld(11, KEPT)
+            p.iop(11, 11, "OR", 8)
+            p.st(KEPT, 11)
+        p.ifz(8, "NE", counted)
     # RIFT v0.32: only a slot that had sound to make (its last cost AUDIBLE_COST or more; the stamp masked off)
     p.ld(11, GFLAGC)
     p.iconst(12, COST_MASK)
