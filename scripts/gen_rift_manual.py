@@ -865,6 +865,8 @@ def build() -> str:
 
 
 VERSIONS = [
+    ("0.43", "JUNCTION", ["JUNCTION, a new drum machine in DIGIDRUM's place: six drums (KICK, SNARE, HAT, CLAP, CYMBAL, TOM), each a small electrical network struck by a pulse of charge, on four pages (the drum, the type's own circuit, the charge, the network), each control with its own animated icon. TYPE is p-lockable as before. An old DIGIDRUM track opens on the nearest JUNCTION type, not as it sounded.",
+                         "SPALL: resonators A and B a little less sharp (their Q held under 700): high pings ring a little shorter and dense particles no longer pile up into a crunch. Low pings are as before."]),
     ("0.42", "READOUT", ["The DSP's timing on screen: hold [FUNC] on RIFT SETTINGS (Performance: The DSP's timing).",
                          "A chord that runs out of time no longer loses its last notes: a note held back is kept up to six blocks (4 ms) instead of one, so a big chord comes in a note or two a block.",
                          "A SILT note the Digitone gives a voice another machine used plays at once: it waited 16 ms for SILT's lines to clear every time; now only a slot's first SILT note after power-on does.",
