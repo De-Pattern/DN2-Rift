@@ -1,29 +1,37 @@
-"""VESSEL's voice on the SHARC's arithmetic (float32, FASCIA's `recip` for every divide, Ravel's rv_math.h
-leaves): the SHARC program's contract (dnfw.vessel.program, bit-exact, test_vessel_program).
+"""RESONATOR's voice on the SHARC's arithmetic (float32, FASCIA's `recip` for every divide, Ravel's
+rv_math.h leaves): the SHARC program's contract (dnfw.reson.program, bit-exact, test_reson_program).
 
-RIFT v0.43 (owner, 2026-12-02): RESONATOR's Rings-style modal voice (v0.8, unchanged as page 1) with a STRIKE and
-a COLOUR page (claude/vessel-plan.md; the audition models in scripts/vessel/). This first stage adds the
-controls that cost the voice little: FELT, STIF, SNAP, DROP and DTIM, SATR. HAMR, ATCK, UNIS and PD/SHPE/PDDC
-follow (stage 2) and are read as 0 here.
+RESONATOR comes back from the DN2 mk2 mod's early versions (v0.6-v0.25, `docs/rings.md` there; owner,
+2026-11-17: "add the old resonator machine back to this firmware"): a Rings-style MODAL resonator,
+24 two-pole modes a voice, struck by a mallet blended with a noise burst. The sound is that machine's
+(its model and constants), rebuilt the RIFT way: a machine in FASCIA's walk (type 22), its eight
+controls on FASCIA's records (organ.live.RIDES' first eight), the coefficients from Ravel's leaves once
+a block rather than the old tables, the noise from a xorshift rather than W2's random table.
 
-**Page 1** (RESONATOR's): TUNE k - 64 semitones; STRC 0 string .. 0.5 bar .. 1 plate; BRIT the mallet's width
-and the highs' faster death; DAMP T60 0.1 .. 12 s; POS where it is hit; EXCT MALLET <-> NOISE; HIT how hard; LEV.
+**Controls** (knobs 0..127):
 
-**Page 2, STRIKE**: FELT f = (k/127)^2: the mallet f x 3 wider, the noise's lowpass x (1 - 0.8 f), the tilt
-x (1 - 0.35 f) a mode, and mode n's damping x (1 + 5 f w_n), w_n = (n / 23)^1.5. STIF B = 0.0012 (k/127)^2: mode n's
-frequency x sqrt((1 + B n^2) / (1 + B)) (n from 1). SNAP: 0 none; else an amplitude envelope from the strike,
-tau = 2 s x 0.002^(k/127), applied a block at a time (its block factor once a block, a sample's factor within).
-DROP: semitones 24 k/127 above the note at the strike, falling to 0 with DTIM's tau = 0.005 + 0.5 (k/127)^2 s, the
-offset applied in the block's coefficients.
+| control | here |
+|---|---|
+| TUNE | k - 64 semitones (shown -64..+63) |
+| LEV  | k / 100: 1.0 at 100 |
+| STRC | k / 127: 0 harmonic (a string), 0.5 a bar (marimba), 1 a plate / bell |
+| BRIT | 0.15 + 0.8 k / 127: the mallet's width, and how much faster high modes die |
+| DAMP | T60 0.1 s .. 12 s |
+| POS  | 0.02 + 0.48 k / 127: where it is hit (the middle mutes every other mode) |
+| EXCT | k / 127: MALLET <- blend -> NOISE |
+| HIT  | k / 100: how hard it is hit, 1.0 at 100 |
 
-**Page 3, COLOUR**: SATR k = 0.9 x k/127: y = x + k x^2 / (1 + k |x|) (only even harmonics), then a 12 Hz DC
-blocker; SATR 0 leaves the voice's output untouched (the blocker is bypassed).
+**The voice.** A trig restarts the exciter into the modes; mode n rings y = a1 y1 - a2 y2 + b0 x with
+a1 = 2 R cos w, a2 = R^2, b0 = amp_n sin w; R from the mode's T60 (high modes shorter, by BRIT), amp_n
+from POS (sin(pi n POS)) and a tilt by BRIT. Modes at or above note 135 (19.9 kHz) are left out. The sum,
+normalised by the modes' summed level and by pitch, passes PING's output knee. A voice whose hit is done
+and whose block peaked under IDLE rests (it costs nothing until its next note).
 """
 from __future__ import annotations
 
 import numpy as np
 
-from ..organ.live import F, recip, exp2f, expf, sin_turns, note_hz, xs_bi, DT, sqrtf
+from ..organ.live import F, recip, exp2f, expf, sin_turns, note_hz, xs_bi, DT
 
 SUB = 32
 MODES = 24
@@ -44,11 +52,8 @@ L_DAMP1 = F(np.log2(120.0))                  # ... down to 12 s
 KNEE_K, KNEE_ROOM = F(0.6), F(0.6)
 GUARD = F(65536.0)                            # a mode sum past this has blown up: the voice rests
 
-from .machines import CONTROLS, KNOB_DEFAULTS as DEFAULTS     # noqa: E402
-FELT_W = np.array([F((n / 23.0) ** 1.5) for n in range(MODES)], dtype=np.float32)
-SNAP_L0 = F(np.log2(2.0))                      # tau = 2^(SNAP_L0 + SNAP_L1 u) s
-SNAP_L1 = F(np.log2(0.002))
-DC_R = F(1.0 - 2.0 * np.pi * 12.0 / 48000.0)
+CONTROLS = ("TUNE", "LEV", "STRC", "BRIT", "DAMP", "POS", "EXCT", "HIT")
+DEFAULTS = {"TUNE": 64, "LEV": 100, "STRC": 0, "BRIT": 127, "DAMP": 110, "POS": 64, "EXCT": 64, "HIT": 100}
 
 
 def anchors() -> np.ndarray:
@@ -77,7 +82,7 @@ def knee(x):
 
 class Controls:
     __slots__ = ("pitch", "frac", "a0", "l0", "kexp", "pos", "mix", "hit", "lev", "tilt_g", "minc", "mnorm",
-                 "nlp_a", "felt", "stif_b", "stif_n", "snap_on", "snap_k", "drop0", "drop_k", "satr")
+                 "nlp_a")
 
 
 def controls(knobs, note) -> Controls:
@@ -105,50 +110,24 @@ def controls(knobs, note) -> Controls:
     c.minc = F(F(0.5) * rw)                   # the mallet's phase a sample, in turns (half a turn long)
     c.mnorm = min(F(F(24.0) * rw), F(1.0))
     c.nlp_a = min(F(F(F(F(b * b) * F(12000.0)) + F(300.0)) * F(F(6.28318530717958647692) * DT)), F(1.0))
-    uf = F(F(k["FELT"]) * INV127)
-    c.felt = F(uf * uf)
-    width = F(width * F(F(1.0) + F(F(3.0) * c.felt)))
-    rw = recip(width)
-    c.minc = F(F(0.5) * rw)
-    c.mnorm = min(F(F(24.0) * rw), F(1.0))
-    c.nlp_a = F(c.nlp_a * F(F(1.0) - F(F(0.8) * c.felt)))
-    c.tilt_g = F(c.tilt_g * F(F(1.0) - F(F(0.35) * c.felt)))
-    us = F(F(k["STIF"]) * INV127)
-    c.stif_b = F(F(0.0012) * F(us * us))
-    c.stif_n = recip(F(F(1.0) + c.stif_b))
-    c.snap_on = k["SNAP"] > 0
-    tau = exp2f(F(SNAP_L0 + F(SNAP_L1 * F(F(k["SNAP"]) * INV127))))
-    c.snap_k = expf(F(F(0.0) - F(DT * recip(tau))))          # a sample's factor
-    c.drop0 = F(F(24.0) * F(F(k["DROP"]) * INV127))
-    ud = F(F(k["DTIM"]) * INV127)
-    dtau = F(F(0.005) + F(F(0.5) * F(ud * ud)))
-    c.drop_k = expf(F(F(0.0) - F(F(F(SUB) * DT) * recip(dtau))))   # a block's factor
-    c.satr = F(F(0.9) * F(F(k["SATR"]) * INV127))
     return c
 
 
-def coefs(c: Controls, drop=F(0.0)):
-    """[(a1, a2, b0)] of each mode that sounds, low to high, and the sum of their |amp|; DROP the block's pitch
-    offset in semitones"""
+def coefs(c: Controls):
+    """[(a1, a2, b0)] of each mode that sounds, low to high, and the sum of their |amp|"""
     out = []
     asum = F(0.0)
     tilt = F(1.0)
     for n in range(MODES):
         lo, hi = ANCH[c.a0][n], ANCH[c.a0 + 1][n]
         semi = F(lo + F(c.frac * F(hi - lo)))
-        q = F(F(c.pitch + drop) + semi)
+        q = F(c.pitch + semi)
         if q >= TOP_NOTE:
             break
-        nn = F(n + 1)
-        ft = F(note_hz(q) * DT)               # w in turns ...
-        if c.stif_b > F(0.0):                   # ... stretched by STIF (exactly RESONATOR's at 0)
-            ft = F(ft * sqrtf(F(F(F(1.0) + F(c.stif_b * F(nn * nn))) * c.stif_n)))
-        if ft >= F(0.45):
-            break
+        ft = F(note_hz(q) * DT)                # w in turns
         cw, sw = sin_turns(F(ft + F(0.25))), sin_turns(ft)
         L = F(c.l0 + F(c.kexp * F(semi * INV12)))
-        a_ = F(exp2f(L) * F(F(1.0) + F(F(F(5.0) * c.felt) * FELT_W[n])))
-        R = expf(F(F(0.0) - a_))
+        R = expf(F(F(0.0) - exp2f(L)))
         amp = F(sin_turns(F(F(F(n + 1) * c.pos) * F(0.5))) * tilt)
         out.append((F(F(2.0) * F(R * cw)), F(R * R), F(amp * sw)))
         asum = F(asum + F(abs(amp)))
@@ -157,7 +136,7 @@ def coefs(c: Controls, drop=F(0.0)):
 
 
 class Voice:
-    """one slot's VESSEL voice, block by block (a trig strikes it: the modes keep ringing, as a struck
+    """one slot's RESONATOR voice, block by block (a trig strikes it: the modes keep ringing, as a struck
     bar does; FASCIA's walk fades a stolen voice)"""
 
     def __init__(self, slot: int = 0):
@@ -170,20 +149,14 @@ class Voice:
         self.nlp = F(0.0)
         self.rng = [0x2545F491 + slot]
         self.note = F(0.0)                      # the note, latched at the trig
-        self.env = F(1.0)                       # SNAP's envelope
-        self.drop = F(0.0)                      # DROP's offset, semitones
-        self.dcx = F(0.0)                       # SATR's DC blocker: last in, last out
-        self.dcy = F(0.0)
 
     def block(self, knobs, trig: bool, note: float, vel: int = 127) -> np.ndarray:
-        c = controls(knobs, F(note) if trig else self.note)
         if trig:
             self.on, self.exc, self.nenv, self.nlp = 1, 0, F(1.0), F(0.0)
             self.note = F(note)
-            self.env = F(1.0)
-            self.drop = c.drop0
         if not self.on:
             return np.zeros(SUB, dtype=np.float32)
+        c = controls(knobs, self.note)
         x = np.zeros(SUB, dtype=np.float32)
         for i in range(SUB):
             if self.exc >= EXC_END:
@@ -201,8 +174,7 @@ class Voice:
             x[i] = F(xx * c.hit)
             self.exc += 1
         acc = np.zeros(SUB, dtype=np.float32)
-        cf, asum = coefs(c, self.drop)
-        self.drop = F(self.drop * c.drop_k)
+        cf, asum = coefs(c)
         for m, (a1, a2, b0) in enumerate(cf):
             y1, y2 = self.y1[m], self.y2[m]
             for i in range(SUB):
@@ -217,19 +189,7 @@ class Voice:
             return np.zeros(SUB, dtype=np.float32)
         tilt_p = exp2f(F(F(c.pitch - F(60.0)) * F(1.0 / 24.0)))
         g = F(F(F(c.lev * OUT_GAIN) * recip(F(F(1.0) + F(NORM * asum)))) * tilt_p)
-        out = np.zeros(SUB, dtype=np.float32)
-        for i, a in enumerate(acc):
-            y = F(a * g)
-            if c.snap_on:
-                y = F(y * self.env)
-                self.env = F(self.env * c.snap_k)
-            if c.satr > F(0.0):
-                ay = F(abs(y))
-                y = F(y + F(F(F(c.satr * y) * y) * recip(F(F(1.0) + F(c.satr * ay)))))
-                hp = F(F(y - self.dcx) + F(DC_R * self.dcy))
-                self.dcx, self.dcy = y, hp
-                y = hp
-            out[i] = knee(y)
+        out = np.array([knee(F(a * g)) for a in acc], dtype=np.float32)
         peak = F(0.0)
         for a in acc:
             peak = max(peak, F(abs(a)))

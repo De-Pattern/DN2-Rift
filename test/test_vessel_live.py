@@ -2,7 +2,7 @@
 follows the note and TUNE, STRC moves its partials, DAMP its decay, it rests when quiet."""
 import numpy as np
 
-from dnfw.vessel import live as L
+from dnfw.reson import live as L
 
 
 def render(blocks=600, notes=None, **kw):
