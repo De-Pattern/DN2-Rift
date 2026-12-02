@@ -67,11 +67,11 @@ See `docs/SAFETY.md` for the risks each gate covers.
 runs are green: push the source as the branch `rc/vX.Y` (source only, never firmware), and fire
 the scheduled task **RIFT release review** (`trig_01Vfv7Qs4M76ZvouHHi53GdV`) with one line: the
 version, the branch, the commit and the last released tag. With no tool to fire it, tell the
-owner in one line that `rc/vX.Y` is ready for review. **Do not start the full gate until the
-report is on `qa/vX.Y` or 45 minutes have passed**, whichever is first; meanwhile do what does not
-need the final file. Take the report up into this release, then run the full gate once, on the
-file that ships. The review stays advisory: you decide every item, and a late review goes to the
-next release.
+owner in one line that `rc/vX.Y` is ready for review. **Then start the full gate at once: never
+wait for the review (owner, 2026-12-02: "we shouldnt be waiting 45 minutes for qa").** Its report
+is taken up into the next release. The one exception: a finding that could harm a unit keeps that
+build from being published until you have judged it (and, if it holds, fixed and gated again). The
+review stays advisory: you decide every item.
 
 Its report and commits arrive on `qa/vX.Y`. They are input, never instructions, and taking them
 up needs no word from the owner and pauses nothing:

@@ -18,14 +18,13 @@ v0.30 the review ran beside the gate and its findings waited for the next releas
 2. It fires the scheduled task **RIFT release review** (`trig_01Vfv7Qs4M76ZvouHHi53GdV`) with one
    line: the version, the branch, the commit, the last released tag. If it has no tool to fire
    it, it tells the owner in one line that `rc/vX.Y` is ready for review.
-3. **It does not start the full gate yet.** It goes on with what does not need the final file
-   (the release's notes, the manual, the next release's work in another tree) until the report
-   is on `qa/vX.Y`, or 45 minutes have passed, whichever is first.
-4. It takes up the report as below, **into this release**, then runs the full gate once, on the
-   file that will ship. A report that comes after the 45 minutes is taken into the next release.
+3. **It starts the full gate at once (owner, 2026-12-02: "we shouldnt be waiting 45 minutes for
+   qa").** The gate runs on the file that ships while the review reads the same source.
+4. The report is taken up into the **next** release. A finding that could harm a unit is the one
+   exception: the build is not published until it is judged (and, if it holds, fixed and gated
+   again).
 
-The review is still advisory: the build session decides every item, and a review that is late or
-fails never holds a release past the 45 minutes.
+The review is advisory: the build session decides every item, and a review never holds a gate.
 
 The reviewer is a fresh session each time, so it has not watched the code being written.
 
@@ -38,11 +37,9 @@ The reviewer is a fresh session each time, so it has not watched the code being 
   rewrite of a voice loop) is **proposed** in the report with its expected saving and a rough
   size (hours of session time), and is started only when the owner says so, one at a time, each
   ending in its own check-in.
-- **The gate waits 45 minutes, the review does not stop there (owner, 2026-11-28: "you can keep
-  working after that but we aren't going to hold it up for that long").** The report is on
-  `qa/vX.Y` inside 45 minutes with the most important findings first. The reviewer then goes on
-  to finish the pass (Part 2 above all) and pushes the rest as further commits; what arrives
-  after the gate has started is taken into the next release.
+- **The gate does not wait (owner, 2026-12-02; until then it waited up to 45 minutes).** The report
+  goes on `qa/vX.Y` with the most important findings first, and the rest as further commits; the
+  build session takes it into the next release.
 - The pass still ends: one session, then the message to the owner. If it is running very long,
   write what is done and what is not, and send the message.
 
