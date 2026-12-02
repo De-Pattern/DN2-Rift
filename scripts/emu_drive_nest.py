@@ -120,7 +120,10 @@ def steps(lay):
         if fr:
             struct.pack_into("<IIfI", d, 8 + 16 * k, 0x84001000 + 0x40000 * k, fr, 1.0, 1)
         d[0x808 + 8 * k:0x808 + 8 * k + len(nm)] = nm.encode()
-    st = ["wait:2"] + [f"poke:{kit + 52 + 1163 * t + 0xDE:#x}:08" for t in range(16)] + samp_all(2)
+    # v0.42 (v0.42's review, C5): the +Drive's writes answered as done (the stub link16 uses: moveq #0,%d0 ;
+    # rts). With no device here every write was refused, and CREATE FOLDER's folder stayed only because the
+    # browser kept a refused change in RAM -- the bug C5 fixed
+    st = ["wait:2", "poke:0x4012c780:70004e75"] + [f"poke:{kit + 52 + 1163 * t + 0xDE:#x}:08" for t in range(16)] + samp_all(2)
     st += [f"poke:{M:#x}:{d[:0xC10].hex()}", f"poke:{lay['smp_dir_ok']:#x}:00000001"]
     st += ["wait:6", "tap:2", "wait:6", f"poke:{lay['smp_periods']:#x}:00000000",
            f"poke:{lay['smp_pos_at']:#x}:00000000", "wait:12", "tap:2", "wait:6"]
