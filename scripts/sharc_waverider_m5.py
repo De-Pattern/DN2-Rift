@@ -4302,6 +4302,38 @@ def step_silt(init, sound, machines) -> dict:
     if not ok_sw:
         bad.append("switch")
     print(f"    silt FASCIA -> SILT: {'ok' if ok_sw else 'FAIL'}", flush=True)
+    # RIFT v0.43 (v0.42's review, S-B1): SILT, then FASCIA on the same slot, then SILT again: the slot's lines
+    # were cleared since power-on, so the walk's reset keeps them and the second note sounds in its own block
+    # (16 ms late before); the case above is the control (a power-on slot still clears)
+    from dnfw.fascia import bench as FB          # noqa: PLC0415
+    from dnfw.silt import live as SLV            # noqa: PLC0415
+    n_ag, b_f, b_s = 52, 32, 38
+
+    def again(b):
+        if b < b_f:
+            return sl_frame(sound, machines, {0: (fl, 50.0, 127)}, trig=(0,) if b == 1 else ())
+        if b < b_s:
+            return sl_frame(sound, machines, {}, trig=(0,) if b == b_f else (), fascias={0: (fpanel, 60, 1.0)})
+        return sl_frame(sound, machines, {0: (fl, 50.0, 127)}, trig=(0,) if b == b_s else ())
+    rr = run_blocks(init, again, n_ag)
+    clean = [0] * 16
+    seen = list(SB.knobs_seen(SB.knobs_words(fl)))
+    v1 = SLV.SlotVoice(0, clean=clean)
+    want = {b: np.asarray(v1.dsp_block(seen, b == 1, FB.note_seen(50.0), 127, False), np.float32) for b in range(b_f)}
+    v2 = SLV.SlotVoice(0, clean=clean, prev=v1)
+    want.update({b: np.asarray(v2.dsp_block(seen, b == b_s, FB.note_seen(50.0), 127, False), np.float32)
+                 for b in range(b_s, n_ag)})
+    got = fsc_bits(rr, 0)
+    ex = fsc_exact(rr)
+    exact_ag = len(got) == n_ag and all(got[b] is not None and np.array_equal(np.array(got[b], np.uint32),
+                                                                              want[b].view(np.uint32)) for b in want)
+    at_once = bool(len(got) == n_ag and got[b_s] is not None and np.any(np.array(got[b_s], np.uint32) & 0x7FFFFFFF))
+    ok_ag = bool(rr["ok"] and ex[1:] == (0, 0) and exact_ag and at_once and clean[0] == 1)
+    res["SILT -> FASCIA -> SILT on one slot"] = {"ok": ok_ag, "model_mismatch": ex[1:], "silt_exact": exact_ag,
+                                                  "sounds_in_its_block": at_once}
+    if not ok_ag:
+        bad.append("again")
+    print(f"    silt SILT -> FASCIA -> SILT: {'ok' if ok_ag else 'FAIL'} (exact {exact_ag}, at once {at_once})", flush=True)
     checks = {
         "the init sound (the lines' clear, the bow, the note-off, the release): bit-exact to the model and live":
             res["the init sound: clear, bow, note-off"]["ok"],
@@ -4311,6 +4343,7 @@ def step_silt(init, sound, machines) -> dict:
         "SKIN beside SILT's grains: both bit-exact": res["SKIN beside SILT's grains (SKIN)"]["ok"]
             and res["SKIN beside SILT's grains (SILT)"]["ok"],
         "a track switched from FASCIA to SILT: its lines clear, then bit-exact": ok_sw,
+        "SILT, FASCIA, SILT again on one slot: its lines kept, the note in its own block, bit-exact (S-B1)": ok_ag,
     }
     return {"ok": all(checks.values()), "checks": checks, "numbers": {"cases": res, "failing": bad}}
 

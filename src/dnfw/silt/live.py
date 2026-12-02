@@ -218,8 +218,13 @@ class Voice:
         return (self.br, self.nk, *self.sb)
 
     def become(self):
-        """the slot became SILT (or the guard wiped it): its lines clear over 24 blocks"""
+        """the slot became SILT (or the guard wiped it): its lines clear over 24 blocks. RIFT v0.43
+        (v0.42's review, S-B1): the slot's cleared-since-power-on bit (CLEAN, shared by the slots) goes
+        out until the clear is done"""
         self.clear_at = 0
+        c = getattr(self, "clean", None)
+        if c is not None:
+            c[self.slot] = 0
 
     def _clear_step(self):
         a = self.clear_at
@@ -302,6 +307,9 @@ class Voice:
             s._clear_step()
             out[:] = F(0.0)
             return out
+        c = getattr(s, "clean", None)
+        if c is not None:                      # the lines hold nothing but SILT's own (S-B1)
+            c[s.slot] = 1
         if s.waiting is not None:
             w_, wo = s.waiting, s.w_off
             s.waiting = None
@@ -909,10 +917,21 @@ class SlotVoice(Voice):
     """the voice as the DN2 drives it, a block at a time: the 32 knobs (0..127), the trig, its
     note (float) and velocity (0..127), the note-off (mask 36)"""
 
-    def __init__(self, slot: int, bpm=120.0):
+    def __init__(self, slot: int, bpm=120.0, clean=None, prev=None):
+        """CLEAN (RIFT v0.43, S-B1): the slots' cleared-since-power-on bits, a list of 16 shared by
+        the slots' voices (the DSP's SILT_CLEAN word, zero at power-on), or None (every fresh voice
+        clears, as before). A fresh voice on a slot whose bit is set keeps the lines PREV (the
+        slot's last SILT voice) left, and its note starts at once; otherwise the lines clear first."""
         super().__init__(slot_seed(slot), bpm)
         self.slot = slot
-        self.become()                          # the DSP's first block: a state it never wrote
+        self.clean = clean
+        if clean is not None and clean[slot]:
+            assert prev is not None, "a cleared slot's lines are its last SILT voice's"
+            self.br[:] = prev.br
+            self.nk[:] = prev.nk
+            self.sb[:] = prev.sb
+        else:
+            self.become()                      # the DSP's first block: a state it never wrote
 
     def dsp_block(self, knobs, trig: bool, note: float, vel: int, off: bool) -> np.ndarray:
         P = eff_of(knobs)

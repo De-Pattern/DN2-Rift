@@ -95,9 +95,15 @@ KEPT_C0 = 0x2DE14C
 KEPT_C1 = 0x2DE150
 KEPT_C2 = 0x2DE154
 KEEP_MAX = 6
+# RIFT v0.43 (v0.42's review, S-B1): SILT's cleared-since-power-on bits, a bit a slot (dnfw.silt.program: set on
+# every block a slot's lines are clear or hold only SILT's own, out while they clear). The walk's type change resets
+# SILT's state with the other machines' (its magic), but not its lines, which no other machine writes: a slot whose
+# bit is set keeps them and its note starts at once, instead of 24 blocks (16 ms) late every time the DN2 gives a
+# SILT note a voice another machine used. Zeroed at load, so a slot's first SILT note after power-on still clears.
+SILT_CLEAN = 0x2DE158
 # (R-C1) after idle_load's state (dsp.IDLE_STATE_DM + IDLE_STATE_BYTES) and before PERC's (dsp.PERC_STATE_DM), inside
 # the state block's zeroed load (dsp.STATE_DM .. + STATE_BYTES); test_waverider_dsp holds these against dsp
-assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= KEPT_C0 and KEPT_C2 + 4 <= 0x2DE180
+assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= KEPT_C0 and KEPT_C2 + 4 <= SILT_CLEAN and SILT_CLEAN + 4 <= 0x2DE180
 END = GUARD + 0x100
 assert END <= 0x2DE100, "the guard's words end where idle_load's state begins (dsp.IDLE_STATE_DM)"   # (the v0.34 review's C4)
 STAMP_SHIFT = 24                 # RIFT v0.31: a shared walk's cost word: the cycles (bits 0..23), its machine's stamp above

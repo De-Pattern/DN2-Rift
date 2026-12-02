@@ -29,6 +29,7 @@ from ..fascia.program import (E, Kc, Mv, Fn, St, w, fi, recip, exp2, tanh, sqrt,
                               _horner, _recip_body, _xs_leaf, STRIDE, BLOCK, BUFFERS, TRIG_WORD, NOTE_OFFSET)
 from ..organ import program as OP
 from ..perc import program as PP
+from ..perc import guard as GD
 from ..perc.dsl import Mem, f32, bits, flt
 from . import live as LV
 
@@ -554,6 +555,36 @@ class SG(OP.OG):
         self.st(V("rs2"), 1)
         p.iconst(0, MAGIC)
         self.st(V("magic"), 0)
+        # RIFT v0.43 (S-B1): a slot whose cleared-since-power-on bit is set keeps its lines (live.SlotVoice
+        # with clean): no clear, the note at once. Otherwise clear_at stays 0: the lines clear.
+        self.clean_mask()
+        p.ld(0, GD.SILT_CLEAN)
+        p.iop(0, 0, "AND", 1)
+        p.ifz(0, "NE", lambda: self.iset(V("clear_at"), LV.LINE_WORDS))
+
+    def clean_mask(self) -> None:
+        """R1 = 1 << t: the slot's bit in GD.SILT_CLEAN (S-B1)"""
+        p = self.p
+        p.iconst(1, 1)
+        p.ld(9, self.L.t_word)
+        PP._shift_by(p, 1, 9)
+
+    def clean_set(self) -> None:
+        """the slot's lines are clear or SILT's own: its bit in"""
+        p = self.p
+        self.clean_mask()
+        p.ld(0, GD.SILT_CLEAN)
+        p.iop(0, 0, "OR", 1)
+        p.st(GD.SILT_CLEAN, 0)
+
+    def clean_out(self) -> None:
+        """the slot's lines clear from now (live.Voice.become): its bit out"""
+        p = self.p
+        self.clean_mask()
+        p.ld(0, GD.SILT_CLEAN)
+        p.iop(0, 0, "OR", 1)
+        p.iop(0, 0, "-", 1)
+        p.st(GD.SILT_CLEAN, 0)
 
     def read_knobs(self) -> None:
         """the 32 knobs from FASCIA's records' frame words (organ.live.knob_of), pages 1-3 as they
@@ -757,6 +788,7 @@ class SG(OP.OG):
             self.rt("s_render", self.render)
             self.iset(V("rest"), 1)
             self.iset(V("clear_at"), 0)          # become()
+            self.clean_out()
 
         def not_fading():
             def clearing():
@@ -764,6 +796,8 @@ class SG(OP.OG):
                 self.zeros()
 
             def ready():
+                self.clean_set()
+
                 def apply_wait():
                     self.iset(V("wait"), 0)
                     self.strike_waiting()
@@ -1531,6 +1565,7 @@ class SG(OP.OG):
             self.zeros()
             self.fresh()
             self.iset(V("clear_at"), 0)
+            self.clean_out()
         p.ld(0, C["bad"])
         p.ifz(0, "NE", blown)
 
