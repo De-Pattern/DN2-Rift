@@ -1713,8 +1713,13 @@ def main() -> int:
                     for _ in range(6):
                         ns += ["spin:0:1", mem(cur), "spin:0:-1", mem(cur)]
                     ns += ["png:n4"]
-                    ns += ["spin:5:1", mem(cur), "spin:5:1", mem(cur), "spin:5:1", mem(cur),
-                           "spin:5:-1", mem(cur), "spin:5:-1", mem(cur), "spin:5:-1", mem(cur)]
+                    # (v0.42: a hand's pace between detents, "wait:20": back to back, the panel delivered five items for
+                    # the six detents, one lost upstream of our handler (counted at fb_knob_step: 3 on, 2 back), once
+                    # press:14's wait became 16 and moved these turns against the panel's timing; v0.41's script, the
+                    # same build, passed)
+                    ns += ["spin:5:1", "wait:20", mem(cur), "spin:5:1", "wait:20", mem(cur), "spin:5:1", "wait:20", mem(cur),
+                           "spin:5:-1", "wait:20", mem(cur), "spin:5:-1", "wait:20", mem(cur), "spin:5:-1", "wait:20", mem(cur),
+                           "wait:6", mem(cur)]
                     njs = work / "drivenav.json"
                     n_cmd = [a.venv, "-u", "scripts/emu_waverider_menu.py", "--root", ROOT, "--build", bdir,
                              "--snapshot", snap, "--steps", ",".join(ns), "--png-dir", work / "drivenav", "--json", njs]
@@ -1794,7 +1799,7 @@ def main() -> int:
                                     None not in jc[13:] and jc[13:16] == [jit[-1] + 1, jit[-1] + 2, jit[-1] + 3]
                                     and jc[16:19] == [jit[-1] + 3, jit[-1] + 2, jit[-1] + 1]})
                             good = all(bool(v) for v in facts.values())
-                            why = f"{ {k: v for k, v in facts.items() if not v} } cur={curs} jitter={jc} jrows={jr} off={offs} ticks={ticks} rows0={r0} rows3={rows(3)} rows20={after}"
+                            why = f"{ {k: v for k, v in facts.items() if not v} } cur={curs} jitter={jc} late={i32(cur, jit0 + 19)} jrows={jr} off={offs} ticks={ticks} rows0={r0} rows3={rows(3)} rows20={after}"
                         return good, ("held arrows repeat in the list and the action menu, FUNC + DOWN a page, a pushed "
                                       "knob a page a detent, D pushed keeps +DRIVE, NO goes up; long names head...tail, "
                                       "the selected one scrolls to its end and back, moved off it is head...tail again; an encoder jittering +1/-1 moves the cursor once at most (v0.41)"
