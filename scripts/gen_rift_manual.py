@@ -177,23 +177,32 @@ SILT = {
     "QUAL": "Quality: ECO, NORMAL, DEEP (2, 4 or 8 filaments). DEEP costs the most DSP time; use it on one or two tracks.",
 }
 
-DIGIDRUM = {
-    "TYPE": "Drum type: BD MODERN (kick), SD BASIC and SD VINTAGE (snares), CP VINTAGE (clap), CY ALLOY (cymbal), PC CARBON (percussion). Each has its own four controls in O1..O4. TYPE is p-lockable: one track can play a whole kit.",
-    "TUNE": "Tune, in semitones (bipolar, 64 the type's own pitch).",
-    "PNCH": "Punch: a fast accent envelope that also drives the sound: more snap and weight at the front.",
-    "DEC": "Decay: the amp decay.",
+JUNCTION = {
+    "TYPE": "Drum type: KICK, SNARE, HAT, CLAP, CYMBAL, TOM. Each is its own small electrical network (nodes joined by junctions that conduct, break down and recover) struck by a pulse of charge. Each type names its own four controls in O1..O4 and its own eight on page 2. TYPE is p-lockable: one track can play a whole kit.",
+    "TUNE": "Tune, in semitones (bipolar, 64 the type's own pitch). PITCH on page 4 decides whether the note follows the keyboard too.",
+    "PNCH": "Punch: a harder, shorter strike: more charge in less time.",
+    "DEC": "Decay: how long the network keeps ringing (its losses and leakage together).",
     "O1": "Type control 1: named on the screen by the TYPE (see the table below).",
     "O2": "Type control 2 (see below).",
     "O3": "Type control 3 (see below).",
     "O4": "Type control 4 (see below).",
-    "OVER": "Overdrive: a digital overdrive, from warm to crushed.",
-    "EQF": "EQ frequency: where the EQ band sits.",
-    "EQG": "EQ gain: boost or cut at EQF (64 flat).",
-    "AMD": "AM depth: a tremolo (amplitude modulation) depth.",
-    "AMF": "AM rate: the tremolo's speed; fast rates turn into AM sidebands.",
-    "FLTF": "Filter base: the bottom of the band-pass window (high-pass from 0 up).",
-    "FLTW": "Filter width: how wide the window is above FLTF (127 open).",
-    "LEV": "Level.",
+    **{f"E{i + 1}": "Circuit control: the TYPE names it (see the table below). Pages 1 and 2 start where DIGIDRUM's did, so the defaults are a good sound." for i in range(8)},
+    "QNTY": "Charge quantity: how much charge each strike puts in.",
+    "POL": "Polarity: turns half the injection points the other way: from one push to a push-pull strike.",
+    "PULS": "Pulse length: a longer, softer strike.",
+    "SLEW": "Slew: softens the network's limits: rounder, less bite.",
+    "MORPH": "Morph: pulls alternate branches' rates apart: the tone's partials spread.",
+    "LAYER": "Layer: adds the network's flux and breakdown noise to the sound.",
+    "MEM": "Memory: a share of the last hit's charge is kept into the next: rolls and fast hits build up.",
+    "DIFF": "Diffusion: less loss and leakage everywhere: longer, more diffuse ringing.",
+    "TOPO": "Topology: how the nodes are wired. AUTO is the type's own; CHAIN, RING, LATT (lattice), BRCH (branches), BRDG (bridge), LAM (two laminated chains). Latched at the trig.",
+    "INJ": "Injection: where the strike enters. AUTO the type's own; SINGLE, DUAL, OPPOS (opposite ends), SCATTER.",
+    "JUNC": "Junction: what the joints are. AUTO the type's own; DIODE (one way), TRANS (transistor-like), SCHMITT (snap on, snap off), MIXED.",
+    "PICK": "Pickup: where the sound is listened to. AUTO the type's own; VOLT (a node), CURR (a current), DIFF (between two nodes), FLUX, EDGE (the last junction), BUS (all nodes).",
+    "PITCH": "Pitch mode: TRACK (TUNE and the note), FIXED (TUNE only), HARM (the branches snapped to whole multiples), INHARM (stretched apart).",
+    "RAIL": "Rail: the supply. PASSIVE, LIMITED (a harder limit), REACT (the supply sags with the load).",
+    "QUAL": "Quality: NORM, or ECO (fewer junctions: lighter on the DSP, a simpler tone).",
+    "BEHV": "Behaviour: AUTO the type's own; DISCH (discharge: softer), AVAL (avalanche: wilder), COLL (colliding charges), LTCH (latching junctions).",
 }
 CHORUS = {
     "SRC": "What CHORUS plays: IN (both inputs, averaged), IN L, IN R, or another track T1..T16 (that track's sound after its own filter, amp and pan), as CONTACT's. Its own track is never its source (silence).",
@@ -279,21 +288,25 @@ CONTOUR = {
     "GRIT": "Grit: sample-and-bit crush.",
     "LEV": "Level.",
 }
-DIGIDRUM_OWN = {
-    "SWEP": "Sweep: depth of the pitch sweep at the start.",
-    "SMOD": "Square mod: a square-wave modulator on the kick, under the mod envelope: a hollow, gritty attack.",
-    "TMOD": "Triangle mod: a triangle modulator, a softer FM body.",
-    "MENV": "Mod envelope: how long the modulation lasts (and how strong it starts).",
-    "INHM": "Inharmonic: pushes the overtones apart from the fundamental, from drum to metal.",
-    "MDFB": "Mod feedback: FM feedback plus snare noise: from tone to rattle.",
-    "FCMP": "Freq compress: squeezes the partials' levels together, a brighter, denser body.",
-    "SPCR": "Spacing: the time between the clap's hands.",
-    "BAL": "Balance: the claps against the body.",
-    "BODY": "Body: the body's tone, from a soft thump to a ringing FM body.",
-    "BENV": "Body envelope: the body's decay.",
-    "SHIM": "Shimmer: the second metallic oscillator's ratio.",
-    "RADIO": "Radio: the first oscillator's ratio, a broadcast-like metallic colour.",
-    "MOD": "Modulation: the FM amount between the metallic oscillators.",
+JUNCTION_OWN = {
+    "THMP": "Thump: a heavier strike into the body.", "DROP": "Drop: how far the pitch falls as the charge drains.",
+    "COMP": "Compress: the network pushed into its limits: denser, squashed.", "BODY": "Body: more of the low branch: weight and length.",
+    "SNAP": "Snap: a sharper, shorter strike on the head.", "WOOD": "Wood: a duller, damped shell.",
+    "METL": "Metal: brighter, more metallic branches.", "WIRE": "Wires: the snare wires' breakdown noise.",
+    "OPEN": "Open: from closed to open hat.", "WOSH": "Whoosh: more breakdown noise in the hat.",
+    "CHIK": "Chick: a shorter, harder strike.", "CLMP": "Clump: the claps' hands nearer together.",
+    "REBD": "Rebound: the claps bounce back.", "TAIL": "Tail: the clap's room tail.",
+    "TIN": "Tin: a thinner, brighter metal.", "SHIM": "Shimmer: a sizzling, noisy edge.",
+    "SPAN": "Span: the partials spread wider.", "RING": "Ring: a longer ring.",
+    "PAD": "Padding: a softer mallet.", "ROOM": "Room: the shell's resonance around it.",
+    "SAT": "Saturation: the junctions clip sooner.", "CAP": "Capacitance: higher is slower charge: lower pitch.",
+    "IND": "Inductance: lower and more resonant.", "RAIL": "Rail: the supply's sag and push.",
+    "RES": "Resistance: less loss: the network rings more.", "SAG": "Sag: the pitch falls more under load.",
+    "LEAK": "Leakage: 127 is the type's own; lower drains the charge sooner.", "PROBE": "Probe: where the pickup sits (100 the type's own).",
+    "AVAL": "Avalanche: the junctions break down sooner and less evenly.", "HYST": "Hysteresis: junctions stick on longer.",
+    "DIOD": "Diode: the junctions conduct at a lower voltage.", "COUP": "Coupling: the far branches pulled along.",
+    "BIAS": "Bias: a standing charge before the strike.", "CHAOS": "Chaos: uneven breakdown: noise and grit.",
+    "WARP": "Warp: alternate branches pulled apart.",
 }
 
 PLATEAU = {
@@ -514,7 +527,7 @@ def build() -> str:
     from dnfw.organ import machines as OM
     from dnfw.silt import machines as SM
     from dnfw.ligature import machines as LM
-    from dnfw.digidrum import machines as DM
+    from dnfw.junction import machines as DM
     TM = importlib.import_module("dnfw.tholet.machines") if HAS_THOLET else None
     PM = importlib.import_module("dnfw.plateau.machines") if HAS_PLATEAU else None
     if PM is not None and not getattr(PM, "LISTED", True):   # v0.21: PLATEAU withdrawn from MACHINE SEL
@@ -525,7 +538,7 @@ def build() -> str:
 
     nav = [("start", "Start here"), ("install", "Install &amp; recovery"), ("ui", "Using RIFT's machines"),
            ("fascia", "FASCIA"), ("organ", "ORGAN"), ("silt", "SILT"), ("ligature", "LIGATURE"),
-           ("digidrum", "DIGIDRUM")]
+           ("junction", "JUNCTION")]
     if CM:
         nav.append(("contour", "CONTOUR"))
     if SPM:
@@ -563,7 +576,7 @@ def build() -> str:
     s.append(p("<b>RIFT</b> is a second firmware for the Elektron Digitone II (OS 1.11), separate from the DN2 mk2 mod. "
                "It drops the Machinedrum and Monomachine engines and puts new synthesis machines in their place: "
                "<b>FASCIA</b> (physical percussion and tuned bodies), <b>ORGAN</b> (a pipe organ), <b>SILT</b> (material synthesis), "
-               "<b>LIGATURE</b> (a patchable block synth), <b>DIGIDRUM</b> (digital drums)"
+               "<b>LIGATURE</b> (a patchable block synth), <b>JUNCTION</b> (drums from electrical networks)"
                + (", <b>CONTOUR</b> (wave terrain synthesis)" if HAS_CONTOUR else "")
                + (", <b>THOLET</b> (a felt/electric piano with a grain cloud)" if TM else "")
                + (", and <b>PLATEAU</b>, an FX machine (a plate reverb on its own track, fed by a BUS of the tracks you choose)" if PM else "") +
@@ -674,14 +687,14 @@ def build() -> str:
                    {c: "Offset from this block's first setting (named on screen by the block's type)." if c.endswith("A") else
                     "Offset from this block's second setting." for c in LM.CONTROLS if c.startswith("S")}))
 
-    s.append("<h2 id=\"digidrum\">DIGIDRUM</h2>")
-    s.append(p("Digital drums after the Syntakt's: six voices picked by TYPE, which a trig can p-lock, so one track can play a whole kit. Page 1's first four controls are shared; its last four (O1..O4) are named on screen by the TYPE. Page 2 is an overdrive, an EQ band, a tremolo, a band-pass window and the level.",
-               "<b>Tip:</b> put DIGIDRUM on one track with a TYPE lock on each trig (BD on 1 and 9, SD on 5 and 13, CY on the off-beats); p-lock TUNE and DEC per trig as on a drum machine."))
-    s.append(p("<span class=\"credit\">Concept: De-Pattern, after the Syntakt's digital machines (our own synthesis).</span>"))
-    s.append(table(DM, DIGIDRUM))
-    s.append("<h3>O1..O4 by TYPE</h3><table class=\"ctl\">")
+    s.append("<h2 id=\"junction\">JUNCTION</h2>")
+    s.append(p("Drums from circuits: each TYPE is a small electrical network (nodes of charge joined by junctions that conduct, break down and recover), struck by a pulse of charge, and the sound is what a probe hears in it. Six types picked by TYPE, which a trig can p-lock, so one track can play a whole kit. Page 1 is the drum: TYPE, TUNE, PNCH, DEC and the type's own four. Page 2 is the type's own eight circuit controls. Page 3 shapes the charge, page 4 rewires the network (latched at each trig, never modulated). JUNCTION took DIGIDRUM's place in v0.43: an old DIGIDRUM track opens as JUNCTION on the nearest type (BD to KICK, SD to SNARE and HAT, CP to CLAP, CY to CYMBAL, PC to TOM), not as it sounded.",
+               "<b>Tip:</b> start on a type's defaults (pages 1 and 2 at their start sound right), then turn its own four. Page 4's TOPO, JUNC and PICK change the instrument itself; QUAL ECO makes a type lighter on the DSP for busy patterns."))
+    s.append(p("<span class=\"credit\">Concept: De-Pattern, synthesis from the fundamentals of electrical networks (our own code).</span>"))
+    s.append(table(DM, JUNCTION))
+    s.append("<h3>The type's own controls</h3><table class=\"ctl\">")
     for t in DM.TYPES:
-        cells = "".join(f"<b>{E(o)}</b> {E(DIGIDRUM_OWN.get(o, ''))}<br>" for o in DM.OWN[t])
+        cells = "".join(f"<b>{E(o)}</b> {E(JUNCTION_OWN.get(o, ''))}<br>" for o in DM.OWN[t])
         s.append(f"<tr><th><b>{E(t)}</b></th><td>{cells}</td></tr>")
     s.append("</table>")
 

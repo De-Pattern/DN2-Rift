@@ -48,6 +48,12 @@ LOG2K = tuple(F(np.log2(k + 1)) for k in range(6))
 OSC_MAX = F(0.45)                        # an oscillator's step at most (21.6 kHz)
 CLUMP_RATE = F(16.0)
 RES_GAIN = F(0.25)
+# RIFT v0.43 (owner, 2026-12-02: "reduce the resonance JUST slightly on resonator a and resonator b ... it
+# still needs to ping, just not so brittle and squealy and crunchy"): each resonator's Q held under Q_MAX, its
+# pole radius r no nearer 1 than pi w / Q_MAX (w its frequency in turns a sample). Low pings keep RING's
+# whole time; high ones, where the squeal was, ring shorter, and dense particles build up less into the clip.
+Q_MAX = 700.0
+Q_W = F(3.14159265 / Q_MAX)
 OUT_GAIN = F(0.9)
 TONE_GAIN = F(0.35)            # the tonal types' particles, against the clicks' full level
 
@@ -74,6 +80,7 @@ class Res:
 
     def set(self, fc, r):
         w = F(F(fc) * DT)
+        r = min(F(r), F(F(1.0) - F(Q_W * w)))
         self.c = F(F(F(2.0) * F(r)) * sin_turns(F(w + F(0.25))))
         self.r2 = F(F(r) * F(r))
         self.g = F(sin_turns(w) * RES_GAIN)
