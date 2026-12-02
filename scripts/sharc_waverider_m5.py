@@ -5887,7 +5887,7 @@ def step_gchord(init, sound, machines) -> dict:
     sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
     M_ = SMg.SETS_MAGIC
     panel = dict(DEC=90, MIX=40)
-    STRIKE, BLOCKS = 4, 8
+    STRIKE, BLOCKS = 4, 14                       # (v0.43: a kept note may come up to KEEP_MAX blocks late)
 
     def run(mode, n):
         b_now = {"b": 0}
@@ -5921,6 +5921,9 @@ def step_gchord(init, sound, machines) -> dict:
             out["heard_after"] = [t for t in range(n)
                                   if any(b_ is not None and float(np.max(np.abs(np.array(b_, np.uint32).view(np.float32)))) > 1e-6
                                          for b_ in fsc_bits(rr, t)[STRIKE + 2:])]
+            out["heard_on"] = [t for t in range(n)        # (sounding by the strike's next block: the control)
+                               if any(b_ is not None and float(np.max(np.abs(np.array(b_, np.uint32).view(np.float32)))) > 1e-6
+                                      for b_ in fsc_bits(rr, t)[STRIKE:STRIKE + 2])]
         print(f"    gchord mode {mode} notes {n}: { {k: v for k, v in out.items()} }", flush=True)
         return out
     res = {m: {n: run(m, n) for n in (1, 2, 3, 4, 6, 8)} for m in (0, 1)}
@@ -5942,6 +5945,14 @@ def step_gchord(init, sound, machines) -> dict:
             len(x["heard_after"]) >= min(n, plays(m)) for m, r in res.items() for n, x in r.items()),
         "the note kept is heard after (one note left out on a short block)": ok_runs and all(
             res[m][3]["heard_after"] == [0, 1, 2] for m in res),
+        # RIFT v0.43 (v0.42's review, G-B1): a kept note is kept again up to KEEP_MAX blocks, so a chord past
+        # what one block holds comes in a note or two a block, every note heard
+        "every note of a chord is heard, up to eight (G-B1)": ok_runs and all(
+            x["heard_after"] == list(range(n)) for r in res.values() for n, x in r.items()),
+        # the control the review asked for: eight notes do not all sound by the strike's next block, so the
+        # check above stands on the keep, not on a block that holds them all
+        "the control: eight notes are not all sounding by the strike's next block": ok_runs and all(
+            len(res[m][8]["heard_on"]) < 8 for m in res),
     }
     nums = {"notes that play on one step (runner clock)": {"SAFE": plays(0), "LOOSE": plays(1)},
             "notes heard after the strike": {("SAFE", "LOOSE")[m]: {n: x.get("heard_after") for n, x in r.items()}
