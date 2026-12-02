@@ -70,3 +70,10 @@ rows above that say "deferred to v0.43" are settled here):
 | **C4** FX's tag and the strip over the track-pitch pop-up | **deferred to v0.43** | No step opens that pop-up yet: the step first, then the fix if it draws over it. |
 | **C6** the 10 M instructions behind drivenav's `wait:16` | **deferred to v0.43** | With the UI latency reading (stock's menu against ours). |
 | **S-B2**, **S-B3** SILT's DC on a held bow, 33 dB across GEST | **to the owner's ear, deferred to v0.43** | Model changes under the likeness rule: renders first. |
+
+C5's fix showed the `drive` step's CREATE FOLDER had passed on the bug itself: with no +Drive in that
+emulator run every write was refused, and the folder stayed only because the browser kept a refused change.
+`emu_drive_nest` now answers the +Drive's writes as done (link16's own stub); the step tests the browser, and
+`emu_lib_nest`'s refused-write case tests the refusal. The `drivenav` hand turn has a hand's pace between its
+detents: back to back, the panel delivered five items for six detents (counted at our handler) once v0.42's
+`press:14` wait moved those turns against the panel's timing; v0.41's script on the same build passed.
