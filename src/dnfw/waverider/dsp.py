@@ -322,6 +322,7 @@ STRATA_TABLES_DDR = LINK_TABLES_DDR + 0x8C00
 # until READY's magic, as ORGAN, LIGATURE and STRATA do (once the +Drive is up and the RAM check has answered, then the tables sent: not measured yet, v0.42 review B3)
 SILT_TABLES_DDR = LINK_TABLES_DDR + 0x9280
 CHORUS_TABLES_DDR = LINK_TABLES_DDR + 0x9540
+JUNCTION_TABLES_DDR = LINK_TABLES_DDR + 0x9840   # RIFT v0.43: JUNCTION's knobs and its six networks (DIGIDRUM's slot)
 SMEAR_STATE_DDR = SMEAR_DDR + 0x14000        # 16 x 512 B
 SMEAR_LANE0_DDR = SMEAR_DDR + 0x18000        # P, RING (16,392 B each lane)
 SMEAR_LANE1_DDR = SMEAR_DDR + 0x1C800
