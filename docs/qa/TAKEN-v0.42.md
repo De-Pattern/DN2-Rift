@@ -52,10 +52,11 @@ comes on `qa/v0.42`; its items are added below as they are judged.
 | **C6** | **taken** | CONTACT's comment says by age; the 10 M instructions behind the drivenav step's `wait:16`: whether they are stock's or our keys-first passes (page.c) is not yet known; **deferred to v0.43**, measured with the UI latency reading (stock's own menu against ours). |
 
 
-## VESSEL folded into v0.42 (owner, 2026-12-02: v0.42 had not gone to its gate)
+## Items folded into v0.42 (owner, 2026-12-02: v0.42 had not gone to its gate)
 
-v0.42 ships VESSEL in STRATA's place, and takes these of its review's items now instead of in v0.43 (the
-rows above that say "deferred to v0.43" are settled here):
+v0.42 takes these of its review's items now instead of in v0.43 (the rows above that say "deferred to
+v0.43" are settled here). VESSEL was folded in too, then left out again (owner, 2026-12-02: "keep strata
+and leave out VESSEL"): v0.42 keeps STRATA.
 
 | Item | Decision | Why / how |
 |---|---|---|

@@ -47,7 +47,7 @@ def _glass_on() -> bool:
 HAS_GLASS = _glass_on()                          # RIFT v0.18: the FLTR type GLASS (v0.24 RUBBER; v0.28: pulled)
 HAS_CONTOUR = have("dnfw.contour.machines")      # RIFT v0.19: wave terrain
 HAS_SPALL = have("dnfw.spall.machines")          # RIFT v0.25: particles
-HAS_VESSEL = have("dnfw.vessel.machines")        # RIFT v0.42: VESSEL, in STRATA's place
+HAS_VESSEL = have("dnfw.vessel.machines")        # RIFT v0.43: VESSEL, in STRATA's place
 HAS_CONTACT = have("dnfw.contact.machines")      # RIFT v0.31: the FX machine
 HAS_CHORUS = have("dnfw.chorus.machines")        # RIFT v0.33: kittito's Monomachine chorus, an FX machine
 
@@ -848,14 +848,14 @@ def build() -> str:
 
 
 VERSIONS = [
-    ("0.42", "VESSEL", ["VESSEL, a new synth machine in STRATA's place: the resonator back with a hammer (HAMR), felt (FELT), stiff strings (STIF), unison strings (UNIS), a snap envelope and a pitch drop (SNAP, DROP, DTIM), a real grand piano's attack on the high notes (ATCK: the Salamander Grand, CC-BY 3.0), phase distortion (PD, SHPE, PDDC) and an even-harmonic saturation (SATR), on three pages with their own icons. STRATA is gone: a STRATA track opens as FM Tone.",
+    ("0.43", "VESSEL", ["VESSEL, a new synth machine in STRATA's place: the resonator back with a hammer (HAMR), felt (FELT), stiff strings (STIF), unison strings (UNIS), a snap envelope and a pitch drop (SNAP, DROP, DTIM), a real grand piano's attack on the high notes (ATCK: the Salamander Grand, CC-BY 3.0), phase distortion (PD, SHPE, PDDC) and an even-harmonic saturation (SATR), on three pages with their own icons. STRATA is gone: a STRATA track opens as FM Tone.",
                         "A chord that runs out of time no longer loses its last notes: a note held back is kept up to six blocks (4 ms) instead of one, so a big chord comes in a note or two a block.",
                         "A SILT note the Digitone gives a voice another machine used plays at once: it waited 16 ms for SILT's lines to clear every time; now only a slot's first SILT note after power-on does.",
-                        "MOVE FOLDER (and a new folder) the +Drive refuses leaves the browser as it was: it showed the folder moved until power-on.",
-                         "The DSP's timing on screen: hold [FUNC] on RIFT SETTINGS (Performance: The DSP's timing).",
+                        "MOVE FOLDER (and a new folder) the +Drive refuses leaves the browser as it was: it showed the folder moved until power-on."]),
+    ("0.42", "READOUT", ["The DSP's timing on screen: hold [FUNC] on RIFT SETTINGS (Performance: The DSP's timing).",
                          "From DN2 mk2 v0.79: lighter idle frames; nothing of RIFT's drawn over Elektron's dialogs and pop-ups; the SMP tag gone from the top line; the browser's MOVE and MOVE FOLDER; a press on the drive pages read before the clock moves on.",
-                         "SILT and CHORUS wait for their tables at power-on, as ORGAN and LIGATURE do: their tables now arrive over the link.",
-                         "CONTACT, one voice a track: the newest note owns the track again."]),
+                         "SILT and CHORUS wait for their tables at power-on, as ORGAN, LIGATURE and STRATA did: their tables now arrive over the link.",
+                         "CONTACT, one voice a track: the newest note owns the track again. STRATA's notes end only once every partial has passed its attack."]),
     ("0.41", "STRATA", ["STRATA, a new synth machine (after SPALL in MACHINE SEL): twelve partials that act on each other, on three pages (MATTER, SPECTRAL, TIME). It starts at one voice when picked, like FASCIA: it costs about as much as FASCIA.",
                         "FASCIA no longer turns crushed and gritty at three voices. The time guard counted a newly struck FASCIA note at 60,000 cycles (45,000 on LOOSE) when it costs about 95,000, so a third voice was let in that did not fit and the whole block ran late. A new note is now counted at its measured cost, and LOOSE only eases notes already sounding; CONTOUR, SPALL and STRATA had the same smaller under-count. On OFF a struck FASCIA or STRATA note still needs room for its first block (OFF could run the frame over before). CONTACT and CHORUS are now walked first, so under load they are never the voices left out (a click on the effect before).",
                         "The guard's other first-note costs measured again: ORGAN, SILT, CONTOUR, SPALL and the light DIGIDRUM drums 30k cycles, not 36k; DIGIDRUM's SD VINTAGE, CP and CY 38k, not 62k; LIGATURE 44k.",
