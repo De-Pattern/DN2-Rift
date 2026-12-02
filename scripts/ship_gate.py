@@ -188,7 +188,7 @@ TESTS = ["test/test_safety.py", "test/test_mods_list.py", "test/test_mods_platfo
          "test/test_mon.py", "test/test_tunings.py",
          # RIFT v0.20: the v0.17..v0.19 machines' programs (run mode = live.py) and GLASS's ColdFire side
          "test/test_plateau_program.py", "test/test_glass_program.py", "test/test_glass_coldfire.py", "test/test_rubber_pulled.py",
-         "test/test_contour_program.py", "test/test_spall_program.py", "test/test_vessel_live.py", "test/test_vessel_program.py", "test/test_contact_program.py", "test/test_chorus_program.py", "test/test_fair_turns.py",
+         "test/test_contour_program.py", "test/test_spall_program.py", "test/test_strata_program.py", "test/test_contact_program.py", "test/test_chorus_program.py", "test/test_fair_turns.py",
          "test/test_mverb_program.py",
          # RIFT v0.42 (DN2 mk2 v0.79, oksami's PR #6): the slide lock scan and tuning's idle path, compiled and run
          # under Unicorn (the gate's python has unicorn==2.1.4: the bench's setup.sh)
@@ -231,7 +231,7 @@ EMU = (("meter", "DSP load meter (ColdFire)"),
        ("digidrum", "DIGIDRUM: MACHINE SEL, page, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
        ("contour", "CONTOUR: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
        ("spall", "SPALL: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
-       ("vessel", "VESSEL: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
+       ("strata", "STRATA: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
        ("contact", "CONTACT: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
        ("chorus", "CHORUS: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
        ("smear", "SMEAR: MACHINE SEL, its start, its two pages, LFO names (ColdFire)"),
@@ -3350,15 +3350,15 @@ def main() -> int:
             later("spall", "SPALL: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)",
                   "SPALL: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)", [sp_cmd, sorted(EMU_ENV.items())], sp_body)
 
-        # 6f5c2. RIFT v0.43: VESSEL (type 30, dnfw.vessel.machines) in STRATA's step's place (v0.41's)
+        # 6f5c2. RIFT v0.41: STRATA (type 29, dnfw.strata.machines): STRATA's step on STRATA's table
         if "smp_machine_commit" in lay and "wr_lfo_mask" in lay:
-            from dnfw.vessel import machines as CTg        # noqa: PLC0415  (RIFT v0.43: VESSEL, as STRATA's step was)
+            from dnfw.strata import machines as CTg        # noqa: PLC0415  (RIFT v0.41: STRATA, as STRATA's step)
             kit = 0x4210C08C
             snd0 = kit + 52
             tyg = snd0 + 0xDE
             tb0 = 0x4121898C + 97872                     # pattern 0's lock table (6i2's)
             recs = 0x401F7F94
-            st_hard, st_dust = CTg.SLOTS["STRC"][1], CTg.SLOTS["FELT"][1]
+            st_hard, st_dust = CTg.SLOTS["SIZE"][1], CTg.SLOTS["COHE"][1]
             st_lk1, st_lk2 = 0x7F00, 0x7F00
             cm = lay["smp_machine_commit"]
             sts = [f"wait:3,poke:{tyg:#x}:01", "wait:4", "tap:2", "wait:10", "png:wt",
@@ -3395,14 +3395,14 @@ def main() -> int:
             sts += ["wait:4", "press:16", "wait:4", "press:17", "wait:4", "tap:20", "wait:10", "release:17",
                    "wait:4", "release:16", "wait:30", "png:cleared"]
             sts += [f"mem:{snd0 + 20 + 2 * CTg.SLOTS[c][1]:#x}:2" for c in CTg.CONTROLS]
-            stjs, stsf = work / "vessel.json", work / "vessel.steps"
+            stjs, stsf = work / "strata.json", work / "strata.steps"
             stsf.write_text(",".join(sts))
             st_cmd = [a.venv, "-u", "scripts/emu_waverider_menu.py", "--root", ROOT, "--build", bdir,
-                     "--snapshot", snap, "--args-at", hex(cm), "--steps", f"@{stsf}", "--png-dir", work / "vessel",
+                     "--snapshot", snap, "--args-at", hex(cm), "--steps", f"@{stsf}", "--png-dir", work / "strata",
                      "--json", stjs]
 
             def st_body(tdir):
-                rc, out = run("vessel", st_cmd, logs, env=EMU_ENV, trace=tdir)
+                rc, out = run("strata", st_cmd, logs, env=EMU_ENV, trace=tdir)
                 why, good = out[-800:], False
                 if rc == 0 and stjs.exists():
                     import numpy as np                     # noqa: PLC0415
@@ -3441,7 +3441,7 @@ def main() -> int:
                     masks = [c["d0"] for c in r["direct_calls"] if int(str(c["fn"]), 0) == lay["wr_lfo_mask"]]
                     cleared = [int(m[k], 16) for k in keys[-len(CTg.CONTROLS):]]   # after TRK + CLEAR
                     fasts = {
-                        "MACHINE SEL's commit to VESSEL: track 1 is VESSEL": types[0] == CTg.TYPE,
+                        "MACHINE SEL's commit to STRATA: track 1 is STRATA": types[0] == CTg.TYPE,
                         f"its {len(CTg.CONTROLS)} controls at its model's DEFAULTS": words == want,
                         f"{st_npg} pages, each its own, none the stock grid":
                         len({shots[f"p{k}"].tobytes() for k in range(st_npg)}) == st_npg
@@ -3469,14 +3469,14 @@ def main() -> int:
                     good = all(fasts.values())
                     why = (json.dumps({k: v for k, v in fasts.items() if not v}) + f" types={types[:2]} words="
                            f"{[hex(w) for w in words]} cleared={[hex(w) for w in cleared]} flip={[round(f, 2) for f in flip]} shorts={shorts} longs={longs} masks={masks}")[:1500]
-                return good, ("VESSEL (on FASCIA's records): MACHINE SEL's commit gives it its defaults (the snapshot's list is "
+                return good, ("STRATA (on FASCIA's records): MACHINE SEL's commit gives it its defaults (the snapshot's list is "
                               "v0.14's: the real list is not driven here); its "
                               f"{st_npg} pages drawn, each its own (labels, knobs); p-locked SIZE and COHE lit "
                               f"as stock lights a lock, nothing else; SYN held shows values; its {len(CTg.CONTROLS)} records "
                               "named and offered to the LFOs, the unused ones named - "
                               "and left out" if good else why)
-            later("vessel", "VESSEL: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)",
-                  "VESSEL: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)", [st_cmd, sorted(EMU_ENV.items())], st_body)
+            later("strata", "STRATA: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)",
+                  "STRATA: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)", [st_cmd, sorted(EMU_ENV.items())], st_body)
 
 
         # 6f5d. RIFT: CONTACT (type 27, dnfw.contact.machines, the FX machine): SPALL's step on CONTACT's table
@@ -3814,7 +3814,7 @@ def main() -> int:
             from PIL import Image                   # noqa: PLC0415
             lgf = lay["lg_force"]
             ls_ = ["func-src", "wait:20", "png:s0"]
-            for t in (18, 19, 20, 21, 22, 17, 23, *((24, 9) if "plateau" in GL.ORDER else ()), *((25,) if "contour" in GL.ORDER else ()), *((4,) if "midi" in GL.ORDER else ()), *((26,) if "spall" in GL.ORDER else ()), *((27,) if "contact" in GL.ORDER else ()), *((28,) if "chorus" in GL.ORDER else ()), *((30,) if "vessel" in GL.ORDER else ())):
+            for t in (18, 19, 20, 21, 22, 17, 23, *((24, 9) if "plateau" in GL.ORDER else ()), *((25,) if "contour" in GL.ORDER else ()), *((4,) if "midi" in GL.ORDER else ()), *((26,) if "spall" in GL.ORDER else ()), *((27,) if "contact" in GL.ORDER else ()), *((28,) if "chorus" in GL.ORDER else ()), *((29,) if "strata" in GL.ORDER else ())):
                 ls_ += [f"poke:{lgf:#x}:{t:08x}", "down", "wait:4", "up", "wait:5", f"png:t{t}"]
             ls_ += [f"poke:{lgf:#x}:ffffffff", "down", "wait:4", "up", "wait:5", "png:back",
                     "down", "wait:4", "down", "wait:4", "down", "wait:4", "down", "wait:4", "down", "wait:5", "png:one",
@@ -3859,8 +3859,8 @@ def main() -> int:
                         facts["CONTOUR: its own logo, and SYN's label"] = same(pic("t25"), want["contour"]) and same(lbl("t25"), lbl("s0"))
                     if "spall" in GL.ORDER:             # RIFT v0.25: SPALL's own logo, SYN's label
                         facts["SPALL: its own logo, and SYN's label"] = same(pic("t26"), want["spall"]) and same(lbl("t26"), lbl("s0"))
-                    if "vessel" in GL.ORDER:            # RIFT v0.43: VESSEL's own logo, SYN's label (STRATA's place)
-                        facts["VESSEL: its own logo, and SYN's label"] = same(pic("t30"), want["vessel"]) and same(lbl("t30"), lbl("s0"))
+                    if "strata" in GL.ORDER:            # RIFT v0.41: STRATA's own logo, SYN's label
+                        facts["STRATA: its own logo, and SYN's label"] = same(pic("t29"), want["strata"]) and same(lbl("t29"), lbl("s0"))
                     if "contact" in GL.ORDER:           # RIFT: CONTACT, the FX machine: its own logo, and FX (as PLATEAU's)
                         facts["CONTACT: its own logo, and FX"] = same(pic("t27"), want["contact"]) and same(
                             sh["t27"][44:52, 19:30] if "t27" in sh else None, word("FX")[:, :11])

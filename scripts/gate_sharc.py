@@ -56,7 +56,7 @@ GROUPS = (("wipe",), ("stock",), ("garbage",), ("stress",), ("chords",), ("smp",
           ("gchord",),            # RIFT v0.42 (2-G2): FASCIA notes on one step before one is left out
           ("functime",),          # RIFT v0.42 (its review's C2): the FUNC line's units
           ("contour",),           # RIFT v0.20: CONTOUR (type 25) bit-exact, every surface, two at once, a switch, a negative control
-          ("vessel",),            # RIFT v0.43: VESSEL (type 30, STRATA's place) bit-exact, its controls, two at once, a switch, a negative control
+          ("strata",),            # RIFT v0.41: STRATA (type 29) bit-exact, its mechanisms, two at once, a switch, a negative control, the quiet rest
           ("spall",),             # RIFT v0.25: SPALL (type 26) bit-exact, every type and algorithm, two at once, a switch, a negative control
           ("contact",),           # RIFT: CONTACT (type 27), the FX machine's phase 0: bit-exact, its sources, one voice a track, garbage, beside FASCIA
           ("chorus",),            # RIFT v0.33: CHORUS (type 28), kittito's Monomachine chorus as an FX machine: bit-exact, sources, moving knobs, TRIG, garbage, beside FASCIA

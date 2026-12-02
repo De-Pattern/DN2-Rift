@@ -82,7 +82,7 @@ from dnfw.ligature import program as LGP                        # noqa: E402  (R
 from dnfw.digidrum import program as DDP                           # noqa: E402  (RIFT: DIGIDRUM's, in FASCIA's walk)
 from dnfw.contour import program as CTP                            # noqa: E402  (RIFT v0.20: CONTOUR's, in FASCIA's walk)
 from dnfw.spall import program as SPLP                            # noqa: E402  (RIFT v0.25: SPALL's, in FASCIA's walk)
-from dnfw.vessel import program as STRP                          # noqa: E402  (RIFT v0.43: VESSEL's, in FASCIA's walk; STRATA's place)
+from dnfw.strata import program as STRP                          # noqa: E402  (RIFT v0.41: STRATA's, in FASCIA's walk)
 from dnfw.contact import program as CNP                           # noqa: E402  (RIFT: CONTACT's, the FX machine, in FASCIA's walk)
 from dnfw.chorus import program as CHP                            # noqa: E402  (RIFT v0.33: CHORUS's, an FX machine, in FASCIA's walk)
 from dnfw.plateau import program as PLP                            # noqa: E402  (RIFT v0.17: PLATEAU's, in FASCIA's walk)
@@ -115,7 +115,7 @@ DD_L = DDP.layout()             # RIFT: DIGIDRUM (type 22), in FASCIA's walk
 PL_L = PLP.layout()             # RIFT v0.17: PLATEAU (type 24), in FASCIA's walk
 CT_L = CTP.layout()             # RIFT v0.20: CONTOUR (type 25), in FASCIA's walk
 SP_L = SPLP.layout()            # RIFT v0.25: SPALL (type 26), in FASCIA's walk
-STR_L = STRP.layout()           # RIFT v0.43: VESSEL (type 30), in FASCIA's walk (STRATA's until v0.42)
+STR_L = STRP.layout()           # RIFT v0.41: STRATA (type 29), in FASCIA's walk
 CN_L = CNP.layout()             # RIFT: CONTACT (type 27), the FX machine, in FASCIA's walk
 CH_L = CHP.layout()             # RIFT v0.33: CHORUS (type 28), an FX machine, in FASCIA's walk
 GL_L = GLP.layout()             # RIFT v0.18: GLASS (filter 6), at FASCIA's walk's end
@@ -405,7 +405,7 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None):
                 elif ty == SPLP.TYPE:                # RIFT v0.25: SPALL (dnfw.spall.program), in the same walk
                     p_, mem = SPLP.run_voice(SP_L, None, t, mem)
                     nw = SPLP.VOICE_WORDS
-                elif ty == STRP.TYPE:                # RIFT v0.43: VESSEL (dnfw.vessel.program), in the same walk
+                elif ty == STRP.TYPE:                # RIFT v0.41: STRATA (dnfw.strata.program), in the same walk
                     p_, mem = STRP.run_voice(STR_L, None, t, mem)
                     nw = STRP.VOICE_WORDS
                 elif ty == CNP.TYPE:                 # RIFT: CONTACT (dnfw.contact.program), in the same walk;
@@ -537,7 +537,6 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None):
                                + (0 if t in got else BLOCK),
                                "state_mismatches": sum(1 for x, y in zip(model[t]["state"], got.get(t, {}).get("state", [])) if x != y)
                                + (0 if t in got else model[t]["nw"]),
-                               "first_state": next((i for i, (x, y) in enumerate(zip(model[t]["state"], got.get(t, {}).get("state", []))) if x != y), None),
                                "type": model[t]["type"],
                                "out": [V.bits_f32(x) for x in got.get(t, {}).get("out", [])],
                                "bits": list(got.get(t, {}).get("out", [])),
@@ -723,7 +722,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,digidrum,dstress,gmode,gfloor,gchord,functime,contour,spall,vessel,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,digidrum,dstress,gmode,gfloor,gchord,functime,contour,spall,strata,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -892,8 +891,8 @@ def main(argv=None):
                                 lambda: step_contour(warm(), sound, machines)),
                                ("spall", "SPALL bit-exact to live.Voice, in FASCIA's walk (RIFT v0.25)",
                                 lambda: step_spall(warm(), sound, machines)),
-                               ("vessel", "VESSEL bit-exact to live.Voice, in FASCIA's walk (RIFT v0.43, STRATA's place)",
-                                lambda: step_vessel(warm(), sound, machines)),
+                               ("strata", "STRATA bit-exact to live.Voice, in FASCIA's walk (RIFT v0.41)",
+                                lambda: step_strata(warm(), sound, machines)),
                                ("plateau", "PLATEAU bit-exact to live.Voice on the bus, in FASCIA's walk (RIFT v0.17)",
                                 lambda: step_plateau(warm(), sound, machines)),
                                ("pstress", "a PLATEAU track beside fifteen FASCIA voices under the guard (RIFT v0.17)",
@@ -4763,9 +4762,9 @@ def step_spall(init, sound, machines) -> dict:
 
 
 def st_frame(sound, machines, spl: dict, trig=(), fascias=None, offs=()) -> bytes:
-    """RIFT v0.43: a frame: SPL = {t: (knobs, note)} on VESSEL, FASCIAS = {t: (panel, note, vel)} on FASCIA"""
+    """RIFT v0.41: a frame: SPL = {t: (knobs, note)} on STRATA, FASCIAS = {t: (panel, note, vel)} on FASCIA"""
     from dnfw.fascia import bench as FB          # noqa: PLC0415
-    from dnfw.vessel import bench as SB           # noqa: PLC0415
+    from dnfw.strata import bench as SB           # noqa: PLC0415
     t0 = STRP.TYPE if 0 in spl else FSM.TYPE
     f = base_frame(sound, machines, t0=t0, trigger=False)
     for t, (kn, note) in spl.items():
@@ -4782,37 +4781,35 @@ def st_frame(sound, machines, spl: dict, trig=(), fascias=None, offs=()) -> byte
         f.header(FSP.VEL_OFFSET, t, FB.vel_word(vel))
     for t in trig:
         f.trigger(t, masks=(34,))
-    for t in offs:                                # the note-off (mask 36)
+    for t in offs:                                # RIFT v0.41: the note-off (mask 36)
         f.trigger(t, masks=(36,))
     return f.to_bytes()
 
 
 def st_live(knobs_of, notes: dict, blocks: int, skew=0, slot=0):
-    """live.Voice(slot): KNOBS_OF(b), NOTES = {block: note}. SKEW (the negative control) moves STRC in live only"""
+    """live.Voice(slot): KNOBS_OF(b), NOTES = {block: note}. SKEW (the negative control) moves TUNE in live only"""
     import numpy as np                           # noqa: PLC0415
     from dnfw.fascia import bench as FB          # noqa: PLC0415
-    from dnfw.vessel import bench as SB, live as SPV   # noqa: PLC0415
+    from dnfw.strata import bench as SB, live as SPV   # noqa: PLC0415
     v = SPV.Voice(slot)
     out, note = [], 60.0
-    j_strc = SPV.CONTROLS.index("STRC")
     for b in range(blocks):
         seen = list(SB.knobs_seen(SB.knobs_words(knobs_of(b))))
-        seen[j_strc] = min(127, seen[j_strc] + skew)
+        seen[10] = min(127, seen[10] + skew)             # TUNE
         if b in notes:
             note = notes[b]
-        out.append(np.asarray(v.block(seen, b in notes, FB.note_seen(note)), np.float32))
+        out.append(np.asarray(v.block(SB.live_knobs(seen), FB.note_seen(note), b in notes, 127), np.float32))
     return out
 
 
-def step_vessel(init, sound, machines) -> dict:
-    """RIFT v0.43: VESSEL's assembled code against live.Voice, bit for bit, in FASCIA's walk: the defaults (a note, a retrigger);
-    each STRIKE and COLOUR control; every knob moving; extreme panels; two voices at once; a track switched from
-    FASCIA to VESSEL; a negative control (STRC one step off in live must be told apart)."""
+def step_strata(init, sound, machines) -> dict:
+    """RIFT v0.41: STRATA's assembled code against live.Voice, bit for bit, in FASCIA's walk: the defaults (a note,
+    a retrigger); each material and each mechanism; every knob moving; extreme panels; two voices at once; a track
+    switched from FASCIA to STRATA; the quiet rest; a negative control (TUNE one step off in live must be told
+    apart)."""
     import random                                # noqa: PLC0415
     import numpy as np                           # noqa: PLC0415
-    from dnfw.vessel import bench as SB           # noqa: PLC0415
-    from dnfw.vessel import live as SPV           # noqa: PLC0415
-    nk = len(SPV.CONTROLS)
+    from dnfw.strata import bench as SB           # noqa: PLC0415
     res, bad = {}, []
 
     def judge(name, rr, want, t=0, need_sound=True):
@@ -4825,36 +4822,38 @@ def step_vessel(init, sound, machines) -> dict:
                      "peak": pk, "halt": rr.get("halt")}
         if not ok:
             bad.append(name)
-        print(f"    vessel {name}: {'ok' if ok else 'FAIL'} (max |dsp - live| {dmax:.3g}, peak {pk:.3g})", flush=True)
+        print(f"    strata {name}: {'ok' if ok else 'FAIL'} (max |dsp - live| {dmax:.3g}, peak {pk:.3g})", flush=True)
         return lb
     n = 16
-    dk = SB.panel_knobs()
+    dk = SB.panel_knobs(COHE=40, DENS=110)
     rr = run_blocks(init, lambda b: st_frame(sound, machines, {0: (dk, 55.0)}, trig=(0,) if b in (1, 10) else ()), n)
-    judge("defaults: a note, a retrigger", rr, st_live(lambda b: dk, {1: 55.0, 10: 55.0}, n))
+    judge("defaults with COHE: a note, a retrigger", rr, st_live(lambda b: dk, {1: 55.0, 10: 55.0}, n))
     lb_neg = fsc_vs_live(rr, 0, st_live(lambda b: dk, {1: 55.0, 10: 55.0}, n, skew=1))[0]
-    res["negative control: STRC + 1 in live only"] = {"ok": lb_neg > 0, "live_blocks_differing": lb_neg}
-    print(f"    vessel negative control: {'ok' if lb_neg > 0 else 'FAIL'} ({lb_neg} blocks told apart)", flush=True)
-    cases = [(nm, kw) for nm, kw in (("FELT", dict(FELT=127)), ("STIF", dict(STIF=127)), ("SNAP", dict(SNAP=110)),
-                                       ("DROP and DTIM", dict(DROP=127, DTIM=20)), ("SATR", dict(SATR=127)),
-                                       ("UNIS", dict(UNIS=127)), ("PD saw", dict(PD=127)), ("PD resonant", dict(PD=100, SHPE=127, PDDC=127)),
-                                       ("plate, noise", dict(STRC=127, EXCT=127)))]
+    res["negative control: TUNE + 1 in live only"] = {"ok": lb_neg > 0, "live_blocks_differing": lb_neg}
+    print(f"    strata negative control: {'ok' if lb_neg > 0 else 'FAIL'} ({lb_neg} blocks told apart)", flush=True)
+    cases = [("material " + str(sc), dict(SCAN=sc, SIZE=90, DENS=127)) for sc in (0, 40, 80, 127)]
+    cases += [(nm, kw) for nm, kw in (("RING", dict(RING=80)), ("BED", dict(BED=100)), ("BLUR", dict(BLUR=110)),
+                                       ("DRV", dict(DRV=90)), ("EROD", dict(EROD=100, DENS=127)),
+                                       ("MRPH and FLOW", dict(MRPH=60, FLOW=90)), ("WARP pulled", dict(WARP=10)),
+                                       ("WARP pushed, SEED 7", dict(WARP=120, SEED=7)), ("SETL settling", dict(SETL=0, TURB=100)),
+                                       ("FORM", dict(FORM=110, SHFT=20)), ("BRTH and SPRD", dict(BRTH=60, SPRD=90)))]
     for nm, kw in cases:
         ks = SB.panel_knobs(**kw)
         rr = run_blocks(init, lambda b, ks=ks: st_frame(sound, machines, {0: (ks, 50.0)}, trig=(0,) if b == 1 else ()), 8)
         judge(nm, rr, st_live(lambda b, ks=ks: ks, {1: 50.0}, 8))
 
     def moving(b):
-        return [(dk[j] + 7 * b * (j + 1)) % 128 for j in range(nk)]
+        return [(dk[j] + 7 * b * (j + 1)) % 128 for j in range(24)]
     m = 14
     rr = run_blocks(init, lambda b: st_frame(sound, machines, {0: (moving(b), 48.0)}, trig=(0,) if b in (1, 8) else ()), m)
     judge("every knob moving", rr, st_live(moving, {1: 48.0, 8: 48.0}, m), need_sound=False)
     for seed in range(3):
         r0 = random.Random(seed)
-        kx = [r0.choice([0, 127, r0.randrange(128)]) for _ in range(nk)]
+        kx = [r0.choice([0, 127, r0.randrange(128)]) for _ in range(24)]
         note = (24.0, 72.0, 120.0)[seed]
         rr = run_blocks(init, lambda b, kx=kx, note=note: st_frame(sound, machines, {0: (kx, note)}, trig=(0,) if b == 1 else ()), 8)
         judge(f"extreme panel {seed}", rr, st_live(lambda b, kx=kx: kx, {1: note}, 8), need_sound=False)
-    k2 = SB.panel_knobs(STRC=90, PD=80, SATR=60, UNIS=100)
+    k2 = SB.panel_knobs(SCAN=90, DENS=120, RING=100, BLUR=80)
     rr = run_blocks(init, lambda b: st_frame(sound, machines, {0: (dk, 45.0), 1: (k2, 64.0)},
                                              trig=(0, 1) if b == 1 else ()), 10)
     judge("two at once (track 1)", rr, st_live(lambda b: dk, {1: 45.0}, 10))
@@ -4874,15 +4873,18 @@ def step_vessel(init, sound, machines) -> dict:
                                                                              want[b - 5].view(np.uint32))
                                      for b in range(5, n_sw))
     ok_sw = bool(rr["ok"] and ex[1:] == (0, 0) and exact)
-    res["FASCIA -> VESSEL on one track"] = {"ok": ok_sw, "model_mismatch": ex[1:], "vsl_exact": exact}
+    res["FASCIA -> STRATA on one track"] = {"ok": ok_sw, "model_mismatch": ex[1:], "spl_exact": exact}
     if not ok_sw:
         bad.append("switch")
-    print(f"    vessel FASCIA -> VESSEL: {'ok' if ok_sw else 'FAIL'}", flush=True)
+    print(f"    strata FASCIA -> STRATA: {'ok' if ok_sw else 'FAIL'}", flush=True)
+    ok_q, res["v0.41 quiet rest"] = quiet_rest_case(
+        init, lambda b, trig, offs: st_frame(sound, machines, {0: (SB.panel_knobs(DETH=127), 55.0)}, trig=trig, offs=offs), "strata")
     checks = {
+        "v0.41: released and silent after the AMP for MNM_QUIET_BLOCKS blocks, the voice rests; held, it does not; its next note wakes it": ok_q,
         "every case bit-exact to the model and live": not [b_ for b_ in bad if b_ != "switch"],
-        "the comparison tells live with STRC one step off apart (negative control)":
-            res["negative control: STRC + 1 in live only"]["ok"],
-        "a track switched from FASCIA to VESSEL: a fresh voice, bit-exact": ok_sw,
+        "the comparison tells live with TUNE one step off apart (negative control)":
+            res["negative control: TUNE + 1 in live only"]["ok"],
+        "a track switched from FASCIA to STRATA: a fresh voice, bit-exact": ok_sw,
     }
     return {"ok": all(checks.values()), "checks": checks, "numbers": res}
 
@@ -6511,9 +6513,10 @@ IDLE_MH: dict = {}
 
 
 def _str_heavy() -> list:
-    """RIFT v0.43: VESSEL's heaviest panel (every per-sample branch taken: UNIS, PD, SNAP, SATR; STRATA's until v0.42)"""
-    from dnfw.vessel import bench as STB         # noqa: PLC0415
-    return STB.panel_knobs(UNIS=127, PD=127, SHPE=64, SNAP=40, SATR=127, STIF=127, FELT=60, DROP=60, DAMP=127, STRC=127)
+    """RIFT v0.41: STRATA's heaviest panel (every per-sample branch taken)"""
+    from dnfw.strata import bench as STB         # noqa: PLC0415
+    return STB.panel_knobs(DENS=127, COHE=127, RING=127, BED=127, BLUR=127, DRV=127, EROD=60, FLOW=90, MRPH=40,
+                           FORM=100, SETL=20, TURB=90, DETH=127)
 
 
 def step_rprof(init, sound, machines) -> dict:
@@ -6561,8 +6564,8 @@ def step_rprof(init, sound, machines) -> dict:
                for k, nm in enumerate(("BD", "SD BASIC", "SD VINTAGE", "CP", "CY", "PC"))},
             "CONTOUR": lambda tr: ct_frame(sound, machines, {0: (_ctr_heavy(), 48.0)}, trig=tr),
             "SPALL": lambda tr: sp_frame(sound, machines, {0: (_spl_heavy(), 48.0)}, trig=tr),
-            # RIFT v0.43: VESSEL with every per-sample branch on (STRATA's until v0.42)
-            "VESSEL": lambda tr: st_frame(sound, machines, {0: (_str_heavy(), 48.0)}, trig=tr),
+            # RIFT v0.41: STRATA with every mechanism on (all twelve partials, COHE, RING, BED, BLUR, DRV, EROD, FLOW)
+            "STRATA": lambda tr: st_frame(sound, machines, {0: (_str_heavy(), 48.0)}, trig=tr),
             "ONESHOT": lambda tr: base_frame(sound, machines, t0=SM.TYPE_OF["ONESHOT"], overrides=smp_words(),
                                              trigger=bool(tr)).to_bytes(),
             "GRID": lambda tr: base_frame(sound, machines, t0=SM.TYPE_OF["GRID"], overrides=smp_words({SM.SAMP_REC: 4}),
