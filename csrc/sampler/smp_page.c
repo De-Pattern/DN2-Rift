@@ -730,6 +730,40 @@ static void stext(void *c, int x, int r, const char *t, int n, int lit, int lo, 
 static int cos256(int x) { return sin256(x + 64); }
 
 /* a glyph, 17 x 12, its top left at (X, R), from V 0..127 */
+/* RIFT v0.43 (the owner, 2026-12-02): JUNCTION's icons move with the knob. CHARGE: a bolder stretch of the line
+ * (three columns, drawn a pixel lower too) travels through the symbol as charge would; GROW: the picture from
+ * 55 % to full size about its middle; SCATTER: its pixels thrown apart and gathered again; DEGRADE: worn away to
+ * about half, then rebuilt. A pixel's own scatter and wear come from a fixed hash of its place */
+static void jn_glyph(void *c, int b, int x, int r, int v)
+{
+    int m = jn_mode[b], band = v * 16 / 127;
+    int amt = v < 64 ? v : 127 - v;            /* SCATTER and DEGRADE: most at mid-turn, whole at both ends */
+    for (int yy = 0; yy < 11; yy++) {
+        unsigned row = jn_bmp[b][yy];
+        for (int xx = 0; xx < 17; xx++) {
+            if (!((row >> (16 - xx)) & 1u))
+                continue;
+            unsigned h = (unsigned)(xx * 73 + yy * 151 + b * 37) * 2654435761u >> 24;
+            int px = x + xx, py = r + yy;
+            if (m == 1) {                       /* GROW */
+                int s = 70 + v * 58 / 127;      /* /128 */
+                px = x + 8 + ((xx - 8) * s + (xx >= 8 ? 64 : -64)) / 128;
+                py = r + 5 + ((yy - 5) * s + (yy >= 5 ? 64 : -64)) / 128;
+            } else if (m == 2) {                /* SCATTER */
+                int d = amt * 4 / 64;
+                px += (int)(h % 3u) - 1 == 0 ? 0 : ((int)(h % 3u) - 1) * d / 2;
+                py += (int)((h >> 2) % 3u) - 1 == 0 ? 0 : ((int)((h >> 2) % 3u) - 1) * d / 2;
+            } else if (m == 3) {                /* DEGRADE */
+                if ((int)(h & 127u) < amt)
+                    continue;
+            }
+            sp(c, px, py);
+            if (m == 0 && xx >= band - 1 && xx <= band + 1)
+                sp(c, px, py + 1);              /* CHARGE: the bolder stretch */
+        }
+    }
+}
+
 static void line_glyph(void *c, int g, int x, int r, int v)
 {
     static const signed char dots[22][2] = {{3, 2}, {11, 7}, {6, 9}, {14, 3}, {1, 6}, {9, 1}, {16, 8},
@@ -1043,7 +1077,12 @@ static void line_glyph(void *c, int g, int x, int r, int v)
         shl(c, x, x + 16, r + 12, 4);
         break;
     }
-    default: {                                  /* LG_ARC: a thin 270-degree arc, a pointer */
+    default:
+        if (g >= LG_JB0 && g < LG_JB0 + LG_JB_N) {   /* RIFT v0.43: JUNCTION's bitmaps (dnfw.junction.glyphs) */
+            jn_glyph(c, g - LG_JB0, x, r, v);
+            break;
+        }
+        {                                           /* LG_ARC: a thin 270-degree arc, a pointer */
         /* RIFT v0.23 (owner, 2026-11-24: the knob looked shaded, "go back to the clean circle
          * line"): drawn at the page's own size, one pixel wide, not scaled up from the 17 x 12
          * design (the scaling doubled some of its dots into blobs): a solid 270-degree ring and
@@ -1246,10 +1285,10 @@ static void fsc_page_body(void *view, void *c, int page, int kind)
         int top, v = value(view, id, &top), n = M->choices[j], k = fsc_knob(M, j, v);
         (void)top;
         const char *lab = M->label[j];
-        if (M == &wr_mach_dgd && j >= 4 && j < 8) {     /* RIFT: DIGIDRUM's O1..O4 are named by its TYPE */
-            int t0, v0 = value(view, M->rid[0], &t0), o0 = (fsc_knob(M, 0, v0) * 6) >> 7;
+        if (M == &wr_mach_dgd && j >= 4 && j < 4 + DGD_OWN_N) {   /* RIFT v0.43: JUNCTION's O1..O4, E1..E8 named by its TYPE */
+            int t0, v0 = value(view, M->rid[0], &t0), o0 = (fsc_knob(M, 0, v0) * DGD_TYPES) >> 7;
             (void)t0;
-            lab = dgd_own[o0 > 5 ? 5 : o0][j - 4];
+            lab = dgd_own[o0 > DGD_TYPES - 1 ? DGD_TYPES - 1 : o0][j - 4];
         }
         char llab[6];
         if (M == &wr_mach_lig && j >= 8) {      /* RIFT v0.12: named by the block's type */
@@ -1283,7 +1322,13 @@ static void fsc_page_body(void *view, void *c, int page, int kind)
                 stext(c, cx - TW(slen(w, 4)) / 2, r + 5, w, 4, 1, r + 2, r + 12);
         } else {
             gs_on = 1; gs_x = cx - 9; gs_r = r; gs_X = cx - 11; gs_R = r;
-            line_glyph(c, M->lglyph[j], cx - 9, r, k);
+            int gly = M->lglyph[j];
+            if (M == &wr_mach_dgd && j >= 4 && j < 4 + DGD_OWN_N) {   /* RIFT v0.43: JUNCTION's by its TYPE */
+                int t1, v1 = value(view, M->rid[0], &t1), o1 = (fsc_knob(M, 0, v1) * DGD_TYPES) >> 7;
+                (void)t1;
+                gly = dgd_own_glyph[o1 > DGD_TYPES - 1 ? DGD_TYPES - 1 : o1][j - 4];
+            }
+            line_glyph(c, gly, cx - 9, r, k);
             gs_on = 0;
         }
         int lk = locked(view, id), sh = shows(i);

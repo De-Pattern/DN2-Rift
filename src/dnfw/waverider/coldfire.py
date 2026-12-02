@@ -53,7 +53,7 @@ from ..fascia import machines as _fsc           # noqa: E402  (v0.45: FASCIA, ty
 from ..organ import machines as _org            # noqa: E402  (RIFT: ORGAN, type 19)
 from ..silt import machines as _slt             # noqa: E402  (RIFT: SILT, type 20)
 from ..ligature import machines as _lig         # noqa: E402  (RIFT: LIGATURE, type 21)
-from ..digidrum import machines as _dgd            # noqa: E402  (RIFT: DIGIDRUM, type 22)
+from ..junction import machines as _dgd            # noqa: E402  (RIFT v0.43: JUNCTION, type 22, DIGIDRUM's slot)
 from ..plateau import machines as _plt             # noqa: E402  (RIFT v0.17: PLATEAU, type 24; 23 is THOLET's, gone)
 from ..contour import machines as _ctr             # noqa: E402  (RIFT v0.20: CONTOUR, type 25)
 from ..spall import machines as _spl               # noqa: E402  (RIFT v0.25: SPALL, type 26)

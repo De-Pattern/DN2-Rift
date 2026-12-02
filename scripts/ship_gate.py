@@ -178,7 +178,7 @@ TESTS = ["test/test_safety.py", "test/test_mods_list.py", "test/test_mods_platfo
          "test/test_libtree.py", "test/test_web_tool.py",   # v0.40: nested folders (the model, the page's levels)
          "test/test_fascia_coldfire.py",                    # v0.45: FASCIA on the ColdFire (type 18)
          "test/test_fascia_program.py",                     # v0.45: FASCIA's DSP program (run mode = live.py)
-         "test/test_digidrum_program.py",   # RIFT: DIGIDRUM (run mode = live.py)
+         "test/test_junction_program.py",   # RIFT v0.43: JUNCTION (run mode = live.py), DIGIDRUM's slot
          # RIFT v0.16: SMEAR: its transform, grains, voice and stage (run mode = live.py)
          "test/test_smear_fft.py", "test/test_smear_grn.py", "test/test_smear_live.py", "test/test_smear_program.py",
          "test/test_smear_voice.py", "test/test_smear_stage.py", "test/test_logos.py",
@@ -228,7 +228,7 @@ EMU = (("meter", "DSP load meter (ColdFire)"),
        ("silt", "SILT: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
        ("ligature", "LIGATURE: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
        ("ligedit", "LIGATURE's PATCH screen: EDIT, BLOCK, a wiring edited, pages named (ColdFire)"),
-       ("digidrum", "DIGIDRUM: MACHINE SEL, page, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
+       ("junction", "JUNCTION: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
        ("contour", "CONTOUR: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
        ("spall", "SPALL: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
        ("vessel", "VESSEL: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
@@ -2951,9 +2951,9 @@ def main() -> int:
                   "LIGATURE's PATCH screen: EDIT, BLOCK, a wiring edited, pages named (ColdFire)",
                   [l_cmd, sorted(EMU_ENV.items())], l_body)
 
-        # 6f5. RIFT: DIGIDRUM (type 22, dnfw.digidrum.machines): LIGATURE's step on DIGIDRUM's table
+        # 6f5. RIFT v0.43: JUNCTION (type 22, dnfw.junction.machines; DIGIDRUM's step until v0.42, on its slot)
         if "smp_machine_commit" in lay and "wr_lfo_mask" in lay:
-            from dnfw.digidrum import machines as FSg       # noqa: PLC0415  (RIFT: DIGIDRUM, as LIGATURE's step)
+            from dnfw.junction import machines as FSg       # noqa: PLC0415  (RIFT v0.43: JUNCTION, DIGIDRUM's step)
             kit = 0x4210C08C
             snd0 = kit + 52
             tyg = snd0 + 0xDE
@@ -2988,10 +2988,12 @@ def main() -> int:
             gs += [f"mem:{recs + 60 * r + 0x30:#x}:4" for r in named + list(FSg.UNUSED_RECORDS)]
             gs += [f"mem:{recs + 60 * r + 0x28:#x}:4" for r in named]
             gs += [f"call:{lay['wr_lfo_mask']:#x}:{r}" for r in named + list(FSg.UNUSED_RECORDS)]
-            # RIFT v0.29 (QA's review of v0.28, C8): TYPE turned to CP VINTAGE, O1..O4's names follow it
+            # RIFT v0.29 (QA's review of v0.28, C8): TYPE turned (v0.43: CLAP, DIGIDRUM's CP VINTAGE's slot), the
+            # type's own twelve names follow it
             ty2 = 3
             gs += [f"poke:{snd0 + 20 + 2 * FSg.SLOTS['TYPE'][1]:#x}:{FSg.rep_word('TYPE', ty2):04x}", "wait:8"]
-            o_ids = [FSg.SLOTS[c][0] for c in ("O1", "O2", "O3", "O4")]
+            own_c = ("O1", "O2", "O3", "O4", *(f"E{i + 1}" for i in range(8)))
+            o_ids = [FSg.SLOTS[c][0] for c in own_c]
             gs += [f"mem:{recs + 60 * r + 0x30:#x}:4" for r in o_ids]
             gs += [f"mem:{recs + 60 * r + 0x28:#x}:4" for r in o_ids]
             # RIFT v0.4: TRK + CLEAR (hooks.S fsc_clear_hook): every control's word moved off its
@@ -3002,14 +3004,14 @@ def main() -> int:
             gs += ["wait:4", "press:16", "wait:4", "press:17", "wait:4", "tap:20", "wait:10", "release:17",
                    "wait:4", "release:16", "wait:30", "png:cleared"]
             gs += [f"mem:{snd0 + 20 + 2 * FSg.SLOTS[c][1]:#x}:2" for c in FSg.CONTROLS]
-            gjs, gsf = work / "digidrum.json", work / "digidrum.steps"
+            gjs, gsf = work / "junction.json", work / "junction.steps"
             gsf.write_text(",".join(gs))
             g_cmd = [a.venv, "-u", "scripts/emu_waverider_menu.py", "--root", ROOT, "--build", bdir,
-                     "--snapshot", snap, "--args-at", hex(cm), "--steps", f"@{gsf}", "--png-dir", work / "digidrum",
+                     "--snapshot", snap, "--args-at", hex(cm), "--steps", f"@{gsf}", "--png-dir", work / "junction",
                      "--json", gjs]
 
             def g_body(tdir):
-                rc, out = run("digidrum", g_cmd, logs, env=EMU_ENV, trace=tdir)
+                rc, out = run("junction", g_cmd, logs, env=EMU_ENV, trace=tdir)
                 why, good = out[-800:], False
                 if rc == 0 and gjs.exists():
                     import numpy as np                     # noqa: PLC0415
@@ -3047,10 +3049,11 @@ def main() -> int:
                     longs = [cstr(x) for x in long_p]
                     masks = [c["d0"] for c in r["direct_calls"] if int(str(c["fn"]), 0) == lay["wr_lfo_mask"]]
                     cleared = [int(m[k], 16) for k in keys[-len(FSg.CONTROLS):]]   # after TRK + CLEAR
-                    t2 = [int(m[k], 16) for k in keys[-len(FSg.CONTROLS) - 8:-len(FSg.CONTROLS)]]   # v0.29: at TYPE 3
+                    t2 = [int(m[k], 16) for k in keys[-len(FSg.CONTROLS) - 24:-len(FSg.CONTROLS)]]   # v0.29: at TYPE 3 (v0.43: 12 short, 12 long)
                     own2 = FSg.OWN[FSg.TYPES[ty2]]
+                    own0 = FSg.OWN[FSg.TYPES[FSg.OPT_DEFAULTS["TYPE"]]]
                     facts = {
-                        "MACHINE SEL's commit to DIGIDRUM: track 1 is DIGIDRUM": types[0] == FSg.TYPE,
+                        "MACHINE SEL's commit to JUNCTION: track 1 is JUNCTION": types[0] == FSg.TYPE,
                         f"its {len(FSg.CONTROLS)} controls at its model's DEFAULTS": words == want,
                         f"{npg} pages, each its own, none the stock grid":
                         len({shots[f"p{k}"].tobytes() for k in range(npg)}) == npg
@@ -3066,18 +3069,16 @@ def main() -> int:
                         "... and no other cell changed": all(flip[i] < 0.02 for i in range(8) if i not in locked),
                         "SYN held: the labels give way to the values": float((shots["v0"] != shots["r2"]).mean()) > 0.005,
                         # RIFT v0.28 (a tester): O1..O4 named by the drum type (TYPE at its default, BD MODERN)
-                        "the LFO list names each control (short), O1..O4 by TYPE": shorts[:len(named)] == [
-                            FSg.OWN[FSg.TYPES[FSg.OPT_DEFAULTS["TYPE"]]][int(c[1]) - 1] if c in ("O1", "O2", "O3", "O4") else FSg.LABELS[c]
-                            for c in FSg.CONTROLS],
+                        "the LFO list names each control (short), O1..O4 and E1..E8 by TYPE": shorts[:len(named)] == [
+                            own0[own_c.index(c)] if c in own_c else FSg.LABELS[c] for c in FSg.CONTROLS],
                         "... and long (the header's line while a knob turns)": longs == [
-                            FSg.OWN_LONG[FSg.OWN[FSg.TYPES[FSg.OPT_DEFAULTS["TYPE"]]][int(c[1]) - 1]] if c in ("O1", "O2", "O3", "O4")
-                            else FSg.LONG_NAMES[c] for c in FSg.CONTROLS],
+                            FSg.OWN_LONG[own0[own_c.index(c)]] if c in own_c else FSg.LONG_NAMES[c] for c in FSg.CONTROLS],
                         "... and its unused records -": all(x == "-" for x in shorts[len(named):]),
                         "every control an LFO destination": len(masks) == nn and all((x != 0) == (c not in FSg.NO_LFO)
                                                                 for c, x in zip(FSg.CONTROLS, masks[:len(named)])),
                         "... the unused records left out": all(x == 0 for x in masks[len(named):]),
-                        "v0.29: TYPE turned to CP VINTAGE: O1..O4 named by it (short and long)":
-                            [cstr(x) for x in t2[:4]] == list(own2) and [cstr(x) for x in t2[4:]] == [FSg.OWN_LONG[o] for o in own2],
+                        "TYPE turned to CLAP: its twelve named by it (short and long)":
+                            [cstr(x) for x in t2[:12]] == list(own2) and [cstr(x) for x in t2[12:]] == [FSg.OWN_LONG[o] for o in own2],
                         "TRK + CLEAR: every control back at its machine's defaults (RIFT v0.4), not stock's":
                             cleared == want,
                         "no fault reported, no stack freed": not r.get("fault_reports") and not r.get("stack_frees"),
@@ -3085,14 +3086,14 @@ def main() -> int:
                     good = all(facts.values())
                     why = (json.dumps({k: v for k, v in facts.items() if not v}) + f" types={types[:2]} words="
                            f"{[hex(w) for w in words]} cleared={[hex(w) for w in cleared]} flip={[round(f, 2) for f in flip]} shorts={shorts} longs={longs} masks={masks}")[:1500]
-                return good, ("DIGIDRUM (on FASCIA's records): MACHINE SEL's commit gives it its defaults (the snapshot's list is "
+                return good, ("JUNCTION (on FASCIA's records, DIGIDRUM's slot): MACHINE SEL's commit gives it its defaults (the snapshot's list is "
                               "v0.14's: the real list is not driven here); its "
                               f"{npg} pages drawn, each its own (labels, knobs); p-locked TUNE and DEC lit "
                               f"as stock lights a lock, nothing else; SYN held shows values; its {len(FSg.CONTROLS)} records "
                               "named and offered to the LFOs, the unused ones named - "
                               "and left out" if good else why)
-            later("digidrum", "DIGIDRUM: MACHINE SEL, page, p-locks, LFO names, TRK + CLEAR (ColdFire)",
-                  "DIGIDRUM: MACHINE SEL, page, p-locks, LFO names, TRK + CLEAR (ColdFire)", [g_cmd, sorted(EMU_ENV.items())], g_body)
+            later("junction", "JUNCTION: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)",
+                  "JUNCTION: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)", [g_cmd, sorted(EMU_ENV.items())], g_body)
 
         # 6f5b. RIFT v0.20: CONTOUR (type 25, dnfw.contour.machines): DIGIDRUM's step on CONTOUR's table
         if "smp_machine_commit" in lay and "wr_lfo_mask" in lay:
@@ -3847,9 +3848,9 @@ def main() -> int:
                                     o[y, 6 * i + x] = c == "#"
                         return o
                     same = lambda u, v: u is not None and v is not None and np.array_equal(u, v)   # noqa: E731
-                    per = {18: "fascia", 19: "organ", 20: "silt", 21: "ligature", 22: "digidrum"}
+                    per = {18: "fascia", 19: "organ", 20: "silt", 21: "ligature", 22: "junction"}
                     facts = {f"type {t}: the {n.upper()} logo": same(pic(f"t{t}"), want[n]) for t, n in per.items()}
-                    facts["DIGIDRUM's label reads DRUM"] = same(lbl("t22"), word("DRUM"))
+                    facts["JUNCTION's label reads DRUM (DIGIDRUM's slot)"] = same(lbl("t22"), word("DRUM"))
                     facts["FLEX: its own logo, and REC"] = same(pic("t17"), want["flex"]) and same(sh["t17"][44:52, 16:33] if "t17" in sh else None, word("REC")[:, :17])
                     if "plateau" in GL.ORDER:           # RIFT v0.18 (owner): PLATEAU's own logo and FX; SMEAR's own and SAMP
                         facts["PLATEAU: its own logo, and FX"] = same(pic("t24"), want["plateau"]) and same(

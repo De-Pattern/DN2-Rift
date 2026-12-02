@@ -162,8 +162,8 @@ static int dgd_type(void)
     if (v < 0) v = 0;
     if (v > top) v = top;
     int k = top == 127 ? v : (v * 254 + top) / (2 * top);
-    int o = (k * 6) >> 7;
-    return o > 5 ? 5 : o;
+    int o = (k * DGD_TYPES) >> 7;
+    return o > DGD_TYPES - 1 ? DGD_TYPES - 1 : o;
 }
 
 static void wr_names(void)
@@ -190,8 +190,8 @@ static void wr_names(void)
                     l = perc_longs[perc_long[key - 16][j]];
                     sh = perc_short[key - 16][j];
                 }
-        if (on == DGD_KIND)
-            for (int j = 4; j < 8; j++)
+        if (on == DGD_KIND)                     /* RIFT v0.43: JUNCTION's twelve a type */
+            for (int j = 4; j < 4 + DGD_OWN_N; j++)
                 if (dgd_rid[j] == id) {
                     l = dgd_own_long[key - 128][j - 4];
                     sh = dgd_own[key - 128][j - 4];
@@ -305,7 +305,7 @@ static int lg_logo_of(int t, int *label)
     case 19: return LOGO_ORGAN;
     case 20: return LOGO_SILT;
     case 21: return LOGO_LIGATURE;
-    case 22: *label = 2; return LOGO_DIGIDRUM;
+    case 22: *label = 2; return LOGO_JUNCTION;               /* RIFT v0.43: a transistor (DIGIDRUM's until v0.42) */
     case 17: *label = 3; return LOGO_FLEX;
     case 24: *label = 4; return LOGO_PLATEAU;           /* RIFT v0.18: its own logo, FX (owner) */
     case 28: *label = 4; return LOGO_CHORUS;            /* RIFT v0.33: CHORUS (kittito's Monomachine chorus): one wave, three voices, FX */

@@ -96,7 +96,7 @@ def _sel_note() -> str:
         from ..organ import machines as _o
         from ..silt import machines as _s
         from ..ligature import machines as _l
-        from ..digidrum import machines as _d
+        from ..junction import machines as _d
         from ..plateau import machines as _p
         names = [m.LONG.upper() if hasattr(m, "LONG") else "FASCIA"
                  for m in (_f, _o, _s, _l, _d, _p) if getattr(m, "LISTED", True)]
