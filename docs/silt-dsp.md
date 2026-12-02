@@ -53,7 +53,13 @@ per line: the read can be one burst per line per block into an L1 scratch, then 
   about 120,000 cycles. So the slot **clears its lines over 24 blocks** (512 words a block,
   about 5,000 cycles) when it becomes SILT (the walk's type change, which a project load or a
   power-on with SILT on the track also is) and after the output guard wipes it. A note that
-  arrives meanwhile waits for the clear (at most 16 ms, only the first time). Every note
+  arrives meanwhile waits for the clear (at most 16 ms). RIFT v0.43 (v0.42's review, S-B1):
+  the walk resets a slot's state whenever the DN2 gives it to another machine, so until
+  v0.43 a SILT note on a voice another machine used waited 16 ms every time. Now one bit a
+  slot (`guard.SILT_CLEAN`, zeroed at load) says its lines were cleared since power-on: set
+  on every block they are ready, out while they clear (a material's fade, a wipe). A fresh
+  voice on a slot whose bit is set keeps its lines and plays at once; the wait is once a slot
+  after power-on. Every note
   after that starts on the lines as the last one left them, exactly as the model's
   retrigger rings on through the old vibration. (A written-count scheme was considered: it
   loses SKIN's strike poke into lines not yet written, so the model's first hit would differ.)
