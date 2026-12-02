@@ -4678,18 +4678,29 @@ def step_spall(init, sound, machines) -> dict:
         init, lambda b, trig, offs: sp_frame(sound, machines, {0: (SB.panel_knobs(), 55.0)}, trig=trig, offs=offs), "spall")
     # RIFT v0.41 (the release review's Q-B1): the init patch held 360 blocks, no note-off: its events go on past
     # the first silence (0.22 s, block 323 in the model) and the DSP plays them: equal to live on every block
-    n_h = 360
+    # (RIFT v0.41, the step run: the runner itself stops near block 360 -- a stock-only control, no machine of ours,
+    # halts at block 362 on a return check in stock's code -- so the case runs 356 blocks. The init patch at note 55
+    # falls under the quiet level (MNM_QUIET_LEVEL) by about block 280 and stays there past block 344, so a released
+    # voice would have rested by then (MNM_QUIET_BLOCKS); held, it must play on, equal to the model on every block.
+    # Its next events come at about blocks 400 and 625 in the model, past what the runner can reach)
+    n_h = 356
     kh = SB.panel_knobs()
     rr = _slim(run_blocks(init, lambda b: sp_frame(sound, machines, {0: (kh, 55.0)}, trig=(0,) if b == 1 else ()), n_h))
     want_h = sp_live(lambda b: kh, {1: 55.0}, n_h)
-    lb_h = fsc_vs_live(rr, 0, want_h)[0]
-    late = max(float(np.max(np.abs(w))) for w in want_h[330:])
-    ok_h = bool(rr["ok"] and fsc_exact(rr)[1:] == (0, 0) and lb_h == 0 and late > 1e-4)
-    res["v0.41 held through its silences"] = {"ok": ok_h, "live_blocks_differing": lb_h, "late_peak": late}
-    print(f"    spall held 360 blocks: {'ok' if ok_h else 'FAIL'} ({lb_h} blocks differ; after block 330 peak {late:.3g})", flush=True)
+    lb_h, dmax_h = fsc_vs_live(rr, 0, want_h)
+    quiet_run = 0
+    for w_ in reversed(want_h):
+        if float(np.max(np.abs(w_))) >= PP.MNM_QUIET_LEVEL:
+            break
+        quiet_run += 1
+    ok_h = bool(rr["ok"] and fsc_exact(rr)[1:] == (0, 0) and lb_h == 0 and quiet_run >= PP.MNM_QUIET_BLOCKS + 4)
+    res["v0.41 held through its silences"] = {"ok": ok_h, "live_blocks_differing": lb_h, "quiet_blocks_at_end": quiet_run,
+                                              "halt": rr.get("halt")}
+    print(f"    spall held {n_h} blocks: {'ok' if ok_h else 'FAIL'} ({lb_h} blocks differ; the model under the quiet level "
+          f"for its last {quiet_run} blocks; halt {rr.get('halt')})", flush=True)
     checks = {
         "v0.41: released and silent after the AMP for MNM_QUIET_BLOCKS blocks, the voice rests; held, it does not; its next note wakes it": ok_q,
-        "v0.41: held, the init patch plays on through its own silences (360 blocks, equal to live)": ok_h,
+        "v0.41: held, the init patch plays on through its own silence (356 blocks, quiet long enough that a released voice would have rested; equal to live)": ok_h,
         "every case bit-exact to the model and live": not [b_ for b_ in bad if b_ != "switch"],
         "the comparison tells live with TUNE one step off apart (negative control)":
             res["negative control: TUNE + 1 in live only"]["ok"],
