@@ -861,6 +861,9 @@ def build() -> str:
 
 
 VERSIONS = [
+    ("0.43", "JUNCTION", ["JUNCTION, a new drum machine in DIGIDRUM's place: six drums (KICK, SNARE, HAT, CLAP, CYMBAL, TOM), each a small electrical network struck by a pulse of charge, on four pages (the drum, the type's own circuit, the charge, the network), each control with its own animated icon. TYPE is p-lockable as before. An old DIGIDRUM track opens on the nearest JUNCTION type, not as it sounded.",
+                         "SPALL: resonators A and B a little less sharp (their Q held under 700): high pings ring a little shorter and dense particles no longer pile up into a crunch. Low pings are as before.",
+                         "VESSEL: ATCK's and HAMR's attack timing fixed (the attack's clock starts at the strike; a voice no longer rests while its attack plays)."]),
     ("0.42", "VESSEL", ["VESSEL, a new synth machine in STRATA's place: the resonator back with a hammer (HAMR), felt (FELT), stiff strings (STIF), unison strings (UNIS), a snap envelope and a pitch drop (SNAP, DROP, DTIM), a real grand piano's attack on the high notes (ATCK: the Salamander Grand, CC-BY 3.0), phase distortion (PD, SHPE, PDDC) and an even-harmonic saturation (SATR), on three pages with their own icons. STRATA is gone: a STRATA track opens as FM Tone.",
                         "A chord that runs out of time no longer loses its last notes: a note held back is kept up to six blocks (4 ms) instead of one, so a big chord comes in a note or two a block.",
                         "A SILT note the Digitone gives a voice another machine used plays at once: it waited 16 ms for SILT's lines to clear every time; now only a slot's first SILT note after power-on does.",
