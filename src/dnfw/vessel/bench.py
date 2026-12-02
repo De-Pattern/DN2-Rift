@@ -1,6 +1,6 @@
 """RESONATOR's DSP program beside live.Voice: the run mode on a memory holding what the DSP would (the
-frame's words, the trig mask, the tables), block for block (test_reson_program, the SHARC runner's
-`reson` part)."""
+frame's words, the trig mask, the tables), block for block (test_vessel_program, the SHARC runner's
+`vessel` part)."""
 from __future__ import annotations
 
 import struct

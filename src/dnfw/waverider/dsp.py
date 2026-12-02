@@ -322,6 +322,9 @@ STRATA_TABLES_DDR = LINK_TABLES_DDR + 0x8C00
 # until READY's magic, as ORGAN, LIGATURE and STRATA do (a few ms after power-on)
 SILT_TABLES_DDR = LINK_TABLES_DDR + 0x9280
 CHORUS_TABLES_DDR = LINK_TABLES_DDR + 0x9540
+# RIFT v0.43: VESSEL's knob records, anchors and FELT's weights (0x2c0 B), over the link, in STRATA's place once
+# STRATA is out; until then after CHORUS's
+VESSEL_TABLES_DDR = LINK_TABLES_DDR + 0x9840
 SMEAR_STATE_DDR = SMEAR_DDR + 0x14000        # 16 x 512 B
 SMEAR_LANE0_DDR = SMEAR_DDR + 0x18000        # P, RING (16,392 B each lane)
 SMEAR_LANE1_DDR = SMEAR_DDR + 0x1C800
