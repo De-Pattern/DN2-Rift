@@ -465,6 +465,17 @@ def run(cx):
     facts["v0.43: MOVE FOLDER whose write the +Drive refuses: refused, and the folder stays where it was "
           "in RAM and on the +Drive"] = (
         bool(w1) and st_r == 1 and par_r is not None and par_r[c] == 0xFF and ok_rb_r and par_r2[c] == 0xFF)
+    # v0.43 (v0.42's review): a new folder the +Drive refuses is not made in RAM either (C5's other place)
+    _d, par_b = tree()
+    nm_b = names()
+    io["refuse_w"] = set(range(LIB_FOLD, LIB_FOLD + 4)) | set(range(LIB_HI_AT, LIB_HI_AT + 8))   # every folder sector
+    io["log"] = []
+    nf, _ = folder_in(None, "MV REFUSED")
+    io["refuse_w"] = set()
+    _d, par_a = tree()
+    nm_a = names()
+    facts["v0.43: a new folder whose write the +Drive refuses: refused, and not made in RAM"] = (
+        bool(w1) and nf is None and "MV REFUSED" not in nm_a and nm_a == nm_b)
     rows = listing(64)
     k0 = rows[0][0] if rows else None
     io["log"] = []
