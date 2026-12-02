@@ -28,7 +28,8 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
-| **v0.40** | 2026-12-01 | LIGHT: the speed pass: DIGIDRUM -20 %, FASCIA -13 %, ORGAN -12 % a block, SILT, CONTOUR, SPALL, LIGATURE less; the sound bit for bit | `builds/v0.40-LIGHT/` | yes |
+| **v0.41** | 2026-12-02 | STRATA (replaced by VESSEL in v0.42); the track strip on every page; FASCIA's crushed third voice fixed; GUARD OFF safe for new strikes | `builds/v0.41-STRATA/` | yes |
+| v0.40 | 2026-12-01 | LIGHT: the speed pass: DIGIDRUM -20 %, FASCIA -13 %, ORGAN -12 % a block, SILT, CONTOUR, SPALL, LIGATURE less; the sound bit for bit | `builds/v0.40-LIGHT/` | yes |
 | v0.39 | 2026-12-01 | HOLD: FASCIA's runaway loop held back (no cut-off) and faded at the note-off; refused list writes owed | `builds/v0.39-HOLD/` | yes |
 | v0.38 | (not released) | TELL: gated, folded into v0.39 (built on it) | (none) | no |
 | v0.35 | 2026-11-30 | KEEP: a sample that reads back wrong is kept (NOT LOADED, read again); the link loads again; the browser names a +Drive it cannot read | `builds/v0.35-KEEP/` | yes |
@@ -64,6 +65,39 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.41 · STRATA
+
+- **File:** `RIFT_v0.41_STRATA_OS1.11.syx` (`builds/v0.41-STRATA/`)
+- **sha256:** `76c2ee388234d188fe2d067c3bb7cc04c71c718e3faeec47fb90dd5b11e9809d`
+- **Gated:** 2026-12-02 15:30, `CLEARED TO FLASH`
+- **Source:** `771fcbc` (this repository; frozen as `rc/v0.41`)
+
+**Changes**
+- **STRATA**, a synth machine (type 29, after SPALL): twelve partials that act on each other, on three pages (MATTER, SPECTRAL, TIME). It starts at one voice when picked. **Replaced by VESSEL in v0.42**: STRATA tracks open as FM Tone there.
+- **The track strip on every page** of RIFT's synths (pattern, SYN and the track's number, the LEV bar); CONTACT and CHORUS read FX. The pages use the sample machines' grid.
+- **FASCIA's crushed sound at three voices fixed:** a newly struck note is counted at its measured cost (FASCIA_FLOOR), LOOSE eases only notes already sounding; CONTOUR, SPALL and STRATA the same.
+- **GUARD OFF can no longer run the frame over:** a newly struck FASCIA or STRATA note waits a block when its first block does not fit.
+- **CONTACT and CHORUS walked first** under load.
+- **The guard's other first-note costs measured again** (ORGAN, SILT, CONTOUR, SPALL, light DIGIDRUM drums 30k; SD VINTAGE, CP, CY 38k; LIGATURE 44k).
+- **The CPU marker removed.**
+- **ORGAN's BRTH** smooth inside each block and never gating to silence; ORGAN's output softly bounded.
+- **ORGAN, CONTOUR, SPALL and STRATA voices end** about 43 ms after a released note falls silent.
+- **LIGATURE waits for its tables** at power-on.
+
+**Tests after flashing**
+1. FASCIA on a track with VOICES 3, GUARD LOOSE: a three-note chord sounds clean (no crushed block).
+2. GUARD OFF, the same chord: no dropout.
+3. STRATA: pick it (starts at VOICES 1), turn SCAN and SETL; play a note and release it.
+4. Each RIFT synth's pages: the strip at the left (pattern, SYN and track number, LEV) and the eight cells beside it.
+5. ORGAN with BRTH and MIXT at full: no clipping, no gating.
+6. Power-cycle with a LIGATURE track: its first note sounds right.
+
+**Known issues**
+- SELECT UNUSED does not read Sound Pool sounds.
+- A FLEX take on PLAY's own first step starts about 4 ms late.
+- STRATA costs about as much as FASCIA: two or three voices at once.
+- A big chord of heavy machines past what a block holds can lose its last notes (fixed in v0.42: kept up to six blocks).
 
 ## v0.40 · LIGHT
 
