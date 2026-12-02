@@ -3,13 +3,7 @@ leaves): the SHARC program's contract (dnfw.vessel.program, bit-exact, test_vess
 
 RIFT v0.43 (owner, 2026-12-02): RESONATOR's Rings-style modal voice (v0.8, unchanged as page 1) with a STRIKE and
 a COLOUR page (claude/vessel-plan.md; the audition models in scripts/vessel/). Stage 1: FELT, STIF, SNAP,
-DROP and DTIM, SATR; stage 2: UNIS, PD/SHPE/PDDC, ATCK and HAMR.
-
-ATCK and HAMR read one bank (bank.json: the Salamander Grand's first 250 ms at F#5, C6, F#6, 16 kHz, mu-law; CC-BY
-3.0). At the strike the nearest band is chosen and read at the note's ratio (linear between samples). ATCK x a
-register weight (0 below C4, whole from F#5) takes over from the resonator: whole to 130 ms, gone by 250 ms (a
-cos^2), the resonator ducked by the same amount; HAMR adds the bank's first 30 ms, gone by 45 ms. Both at LEV x
-0.6, before SNAP.
+DROP and DTIM, SATR; stage 2 so far: UNIS, PD/SHPE/PDDC. HAMR and ATCK (sampled) follow and are read as 0 here.
 
 UNIS: the lowest 8 modes doubled, each UNIS x 6 cents x (1 + 0.05 n) up (the same damping and amp). PD: the
 fundamental's phase (turns, f0 = the note's with DROP) read through CZ's warp, d = 0.5 - 0.48 idx: SHPE 0 the saw
@@ -68,36 +62,6 @@ ENV_DN = F(1.0 - np.exp(-1.0 / (0.03 * 48000)))
 PD_ROOM = F(2500.0)
 
 
-def _bank():
-    import json
-    import pathlib
-    d = json.loads((pathlib.Path(__file__).with_name("bank.json")).read_text())
-    return tuple(d["bands"]), int(d["rate"]), int(d["n"]), bytes.fromhex(d["mulaw"])
-
-
-BANDS, BANK_RATE, BANK_N, BANK = _bank()
-
-
-def mu_table() -> np.ndarray:
-    """G.711 mu-law's 256 codes as floats in [-1, 1] (the DSP's table, DDR)"""
-    out = []
-    for code in range(256):
-        u = ~code & 0xFF
-        sign, exp, mant = u & 0x80, (u >> 4) & 7, u & 0x0F
-        mag = ((mant << 3) + 0x84) << exp
-        mag -= 0x84
-        out.append(F((-mag if sign else mag) / 32768.0))
-    return np.array(out, dtype=np.float32)
-
-
-MU = mu_table()
-ATK_HOLD, ATK_END = 6240, 12000              # ATCK: the sampled attack whole to 130 ms, gone at 250 ms
-HAM_HOLD, HAM_END = 1440, 2160               # HAMR: its first 30 ms whole, gone at 45 ms
-SMP_GAIN = F(0.6)
-INV18 = F(1.0 / 18.0)
-RATIO = F(BANK_RATE / 48000.0)
-
-
 def anchors() -> np.ndarray:
     """3 x 24 semitone offsets of the modes: harmonic, a free bar, a plate (the old machine's)"""
     n = range(1, MODES + 1)
@@ -125,7 +89,7 @@ def knee(x):
 class Controls:
     __slots__ = ("pitch", "frac", "a0", "l0", "kexp", "pos", "mix", "hit", "lev", "tilt_g", "minc", "mnorm",
                  "nlp_a", "felt", "stif_b", "stif_n", "snap_on", "snap_k", "drop0", "drop_k", "satr",
-                 "unis", "pd", "shpe", "pd_k", "atck", "hamr")
+                 "unis", "pd", "shpe", "pd_k")
 
 
 def controls(knobs, note) -> Controls:
@@ -178,9 +142,6 @@ def controls(knobs, note) -> Controls:
     up = F(F(k["PDDC"]) * INV127)
     ptau = F(F(0.05) + F(F(2.0) * F(up * up)))
     c.pd_k = expf(F(F(0.0) - F(F(F(SUB) * DT) * recip(ptau))))                 # the warp's fall a block
-    regw = min(max(F(F(c.pitch - F(60.0)) * INV18), F(0.0)), F(1.0))         # ATCK: from C4, whole from F#5 up
-    c.atck = F(F(F(k["ATCK"]) * INV127) * regw)
-    c.hamr = F(F(k["HAMR"]) * INV127)
     return c
 
 
@@ -239,10 +200,6 @@ class Voice:
         self.ph = F(0.0)                        # PD: the fundamental's phase, in turns
         self.pfol = F(0.0)                      # PD: the note's envelope (a follower)
         self.pidx = F(0.0)                      # PD: the warp, falling from the strike
-        self.spos = F(0.0)                      # ATCK / HAMR: the bank's read point (its samples)
-        self.sinc = F(0.0)                      # ... a sample's step
-        self.sbase = 0                          # ... the band's first byte
-        self.san = 0                            # ... samples since the strike
 
     def block(self, knobs, trig: bool, note: float, vel: int = 127) -> np.ndarray:
         c = controls(knobs, F(note) if trig else self.note)
@@ -252,14 +209,6 @@ class Voice:
             self.env = F(1.0)
             self.drop = c.drop0
             self.pidx = F(1.0)
-            bi = 0                              # the nearest band
-            for j in range(1, len(BANDS)):
-                if abs(F(c.pitch - F(BANDS[j]))) < abs(F(c.pitch - F(BANDS[bi]))):
-                    bi = j
-            self.sbase = bi * BANK_N
-            self.sinc = F(exp2f(F(F(c.pitch - F(BANDS[bi])) * INV12)) * RATIO)
-            self.spos = F(0.0)
-            self.san = 0
         if not self.on:
             return np.zeros(SUB, dtype=np.float32)
         x = np.zeros(SUB, dtype=np.float32)
@@ -303,30 +252,6 @@ class Voice:
         room = min(F(PD_ROOM * recip(F(f0 * F(48000.0)))), F(1.0))   # PD's warp less above about 2.5 kHz
         for i, a in enumerate(acc):
             y = F(a * g)
-            if (c.atck > F(0.0) or c.hamr > F(0.0)) and self.san < ATK_END:   # the piano's attack, the hammer
-                ip = int(self.spos)
-                if ip < BANK_N - 1:
-                    s0, s1 = MU[BANK[self.sbase + ip]], MU[BANK[self.sbase + ip + 1]]
-                    sm = F(s0 + F(F(self.spos - F(ip)) * F(s1 - s0)))
-                else:
-                    sm = F(0.0)
-                an = self.san
-                if an < ATK_HOLD:
-                    wa = F(1.0)
-                else:
-                    q = sin_turns(F(F(F(1.0) - F(F(an - ATK_HOLD) * F(1.0 / (ATK_END - ATK_HOLD)))) * F(0.25)))
-                    wa = F(q * q)
-                if an < HAM_HOLD:
-                    wh = F(1.0)
-                elif an < HAM_END:
-                    q = sin_turns(F(F(F(1.0) - F(F(an - HAM_HOLD) * F(1.0 / (HAM_END - HAM_HOLD)))) * F(0.25)))
-                    wh = F(q * q)
-                else:
-                    wh = F(0.0)
-                aw = F(c.atck * wa)
-                y = F(F(y * F(F(1.0) - aw)) + F(F(F(aw + F(c.hamr * wh)) * sm) * F(c.lev * SMP_GAIN)))
-                self.spos = F(self.spos + self.sinc)
-                self.san = an + 1
             if c.snap_on:
                 y = F(y * self.env)
                 self.env = F(self.env * c.snap_k)

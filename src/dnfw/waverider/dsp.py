@@ -316,14 +316,12 @@ LINK_READY_DDR = 0x84000000 + _smp_types.TABLE_READY
 # tables go over the link too, where SMEAR's vocoder tables would go (never sent while VOC is off); LIGATURE
 # and STRATA stay silent until READY's magic, as ORGAN does
 LIG_TABLES_DDR = LINK_TABLES_DDR + 0x7000
-# (+0x8C00, STRATA's tables until v0.42: VESSEL's (with its mu-law table, 0x6c0 B) do not fit before SILT's: unused)
+VESSEL_TABLES_DDR = LINK_TABLES_DDR + 0x8C00   # RIFT v0.43: VESSEL's, in STRATA's place (STRATA_TABLES_DDR until v0.42)
 # RIFT v0.42 (QA A3's packet took the DSP image past the 1 MiB upload buffer again): SILT's constants (0x2b8 B) and
 # CHORUS's records and LP's coefficients (0x300 B) over the link too, after STRATA's; SILT and CHORUS stay silent
 # until READY's magic, as ORGAN, LIGATURE and STRATA do (once the +Drive is up and the RAM check has answered, then the tables sent: not measured yet, v0.42 review B3)
 SILT_TABLES_DDR = LINK_TABLES_DDR + 0x9280
 CHORUS_TABLES_DDR = LINK_TABLES_DDR + 0x9540
-VESSEL_TABLES_DDR = LINK_TABLES_DDR + 0x9840  # RIFT v0.43: VESSEL's knobs, anchors, FELT's weights, mu-law (0x6c0 B)
-VESSEL_BANK_DDR = LINK_TABLES_DDR + 0x9F00    # RIFT v0.43: VESSEL's piano attack bank (12,000 B)
 SMEAR_STATE_DDR = SMEAR_DDR + 0x14000        # 16 x 512 B
 SMEAR_LANE0_DDR = SMEAR_DDR + 0x18000        # P, RING (16,392 B each lane)
 SMEAR_LANE1_DDR = SMEAR_DDR + 0x1C800
@@ -520,8 +518,7 @@ def link_tables() -> bytes:
         raise DspError("SMEAR's vocoder tables and LIGATURE's and STRATA's share the link's room (RIFT v0.41): move them first")
     # RIFT v0.26: the FFT vocoder off: its quarter sine and swap pairs are never read, so they are not sent
     tabs += [(LIG_TABLES_DDR, _lig_tables()), (VESSEL_TABLES_DDR, _vsl_tables()),
-             (SILT_TABLES_DDR, _silt_tables()), (CHORUS_TABLES_DDR, _chr_tables()),   # RIFT v0.42
-             (VESSEL_BANK_DDR, _vsl_bank())]                                         # RIFT v0.43
+             (SILT_TABLES_DDR, _silt_tables()), (CHORUS_TABLES_DDR, _chr_tables())]   # RIFT v0.42
     tabs.sort()
     size = (max(at + len(d) for at, d in tabs) - LINK_TABLES_DDR + 63) & ~63
     if size > _smp_types.TABLE_ROOM - 512:     # RIFT v0.42: the pool's table area (READY's word at its end)
@@ -555,11 +552,6 @@ def _chr_tables() -> bytes:
 def _cnt_tables() -> bytes:
     from ..contact import ddr                  # (no numpy: the committed ddr.json)
     return ddr.tables_bytes()
-
-
-def _vsl_bank() -> bytes:
-    from ..vessel import ddr                   # RIFT v0.43: the piano attack bank (bank.json, no numpy)
-    return ddr.bank_bytes()
 
 
 def _vsl_tables() -> bytes:

@@ -4838,13 +4838,10 @@ def step_vessel(init, sound, machines) -> dict:
                                        ("DROP and DTIM", dict(DROP=127, DTIM=20)), ("SATR", dict(SATR=127)),
                                        ("UNIS", dict(UNIS=127)), ("PD saw", dict(PD=127)), ("PD resonant", dict(PD=100, SHPE=127, PDDC=127)),
                                        ("plate, noise", dict(STRC=127, EXCT=127)))]
-    cases = [(nm, kw, 50.0) for nm, kw in cases] + [("ATCK at C6 (the bank)", dict(ATCK=127), 84.0),
-                                                    ("ATCK at F#4, part weight", dict(ATCK=127), 66.0),
-                                                    ("HAMR", dict(HAMR=127), 50.0)]
-    for nm, kw, nt in cases:
+    for nm, kw in cases:
         ks = SB.panel_knobs(**kw)
-        rr = run_blocks(init, lambda b, ks=ks, nt=nt: st_frame(sound, machines, {0: (ks, nt)}, trig=(0,) if b == 1 else ()), 8)
-        judge(nm, rr, st_live(lambda b, ks=ks: ks, {1: nt}, 8))
+        rr = run_blocks(init, lambda b, ks=ks: st_frame(sound, machines, {0: (ks, 50.0)}, trig=(0,) if b == 1 else ()), 8)
+        judge(nm, rr, st_live(lambda b, ks=ks: ks, {1: 50.0}, 8))
 
     def moving(b):
         return [(dk[j] + 7 * b * (j + 1)) % 128 for j in range(nk)]

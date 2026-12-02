@@ -517,12 +517,9 @@ def test_rift_link_tables():
                     (dsp.SILT_TABLES_DDR, SLD_.tables_bytes()), (dsp.CHORUS_TABLES_DDR, CHD_.tables_bytes())):
         o_ = at_ - dsp.LINK_TABLES_DDR
         assert data[o_:o_ + len(tb)] == tb and not any(a == at_ for _, a, _ in dsp.ddr_spans())
-    assert dsp.VESSEL_TABLES_DDR + len(STP_.tables_bytes()) <= dsp.VESSEL_BANK_DDR   # RIFT v0.43: after CHORUS's
+    assert dsp.VESSEL_TABLES_DDR + len(STP_.tables_bytes()) <= dsp.SILT_TABLES_DDR
     assert dsp.SILT_TABLES_DDR + len(SLD_.tables_bytes()) <= dsp.CHORUS_TABLES_DDR
-    assert dsp.CHORUS_TABLES_DDR + len(CHD_.tables_bytes()) <= dsp.VESSEL_TABLES_DDR   # RIFT v0.43: VESSEL's after
-    bo = dsp.VESSEL_BANK_DDR - dsp.LINK_TABLES_DDR
-    assert data[bo:bo + len(STP_.bank_bytes())] == STP_.bank_bytes()
-    assert len(data) == ((dsp.VESSEL_BANK_DDR - dsp.LINK_TABLES_DDR + len(STP_.bank_bytes()) + 63) & ~63)
+    assert len(data) == ((dsp.CHORUS_TABLES_DDR - dsp.LINK_TABLES_DDR + len(CHD_.tables_bytes()) + 63) & ~63)
     voff = dsp.SMEAR_VTABLES_DDR - dsp.LINK_TABLES_DDR
     assert data[voff:voff + len(SD.table_bytes("vtables"))] == SD.table_bytes("vtables")
     assert dsp.LINK_TABLES_DDR + len(data) <= dsp.LINK_READY_DDR

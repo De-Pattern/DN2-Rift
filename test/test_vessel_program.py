@@ -68,18 +68,13 @@ def test_the_comparison_sees_a_wrong_program():
 
 @pytest.mark.parametrize("ctl,val", [("FELT", 127), ("FELT", 50), ("STIF", 127), ("SNAP", 1), ("SNAP", 127),
                                      ("DROP", 127), ("DTIM", 0), ("SATR", 127), ("SATR", 1), ("UNIS", 127),
-                                     ("UNIS", 3), ("PD", 127), ("PD", 40), ("SHPE", 127), ("PDDC", 0), ("PDDC", 127), ("ATCK", 127), ("ATCK", 60), ("HAMR", 127)])
+                                     ("UNIS", 3), ("PD", 127), ("PD", 40), ("SHPE", 127), ("PDDC", 0), ("PDDC", 127)])
 def test_each_strike_and_colour_control(ctl, val):
     over = {ctl: val}
     if ctl == "DTIM":
         over["DROP"] = 90
     if ctl in ("SHPE", "PDDC"):
         over["PD"] = 100
-    a, b, first = B.compare(lambda k: B.panel_knobs(**over), {1: 60.0, 60: 84.0, 120: 36.0, 140: 91.0}, 180)
+    a, b, first = B.compare(lambda k: B.panel_knobs(**over), {1: 60.0, 60: 84.0, 120: 36.0}, 180)
     assert first is None, first
     assert np.abs(b).max() > 0.01
-
-
-def test_the_bank_is_the_models():
-    from dnfw.vessel import live as LV
-    assert ddr.bank_bytes()[:len(LV.BANK)] == LV.BANK and len(P.bank_bytes()) % 4 == 0
