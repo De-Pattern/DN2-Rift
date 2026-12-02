@@ -319,7 +319,7 @@ LIG_TABLES_DDR = LINK_TABLES_DDR + 0x7000
 STRATA_TABLES_DDR = LINK_TABLES_DDR + 0x8C00
 # RIFT v0.42 (QA A3's packet took the DSP image past the 1 MiB upload buffer again): SILT's constants (0x2b8 B) and
 # CHORUS's records and LP's coefficients (0x300 B) over the link too, after STRATA's; SILT and CHORUS stay silent
-# until READY's magic, as ORGAN, LIGATURE and STRATA do (a few ms after power-on)
+# until READY's magic, as ORGAN, LIGATURE and STRATA do (once the +Drive is up and the RAM check has answered, then the tables sent: not measured yet, v0.42 review B3)
 SILT_TABLES_DDR = LINK_TABLES_DDR + 0x9280
 CHORUS_TABLES_DDR = LINK_TABLES_DDR + 0x9540
 SMEAR_STATE_DDR = SMEAR_DDR + 0x14000        # 16 x 512 B

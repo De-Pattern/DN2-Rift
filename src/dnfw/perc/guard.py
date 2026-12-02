@@ -457,10 +457,7 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
            limit: int = LIMIT, struck: int | None = None, stop=None, expect=None,
            grow: int = 1, trig: int | None = None, floor: int = FLOOR, shared: str | None = None,
            stamp: int | None = None) -> None:
-    """
-    # RIFT v0.41 (the second review's 2-G3): OFF's raise on a struck note (_mask_only) tests R10 after expect(), and
-    # every expect() overwrites R10: a machine with an expect() must keep its floor at or under OFF_MARGIN
-    assert expect is None or floor <= OFF_MARGIN, (floor, OFF_MARGIN)VOICE() if it fits, else the slot's buffer zeroed and the skip counted. T_WORD:
+    """VOICE() if it fits, else the slot's buffer zeroed and the skip counted. T_WORD:
     the scratch word holding the slot; COST: the slots' cost words; BUFFERS: the track
     buffers' pointers (0x254a60). v0.36: RESTS (the slots' rest counters) given, a voice
     left out (with STRIKES, the slots' strike counters: left out STEAL_AT times in one note) is stolen: its counter set to REST_BLOCKS, so it rests (silent, free) until
@@ -481,6 +478,10 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
     find 60,000 cycles under the limit: an idle slot costs about 1,000 to 3,000, an ORGAN or
     SPALL voice under 30,000, so the walk's last slots were left out (silent already: nothing
     heard) and flagged with a quarter of the frame still free."""
+    # RIFT v0.41 (the second review's 2-G3): OFF's raise on a struck note (_mask_only) tests R10 after expect(), and
+    # every expect() overwrites R10: a machine with an expect() must keep its floor at or under OFF_MARGIN
+    # (v0.42's review, C1: until v0.42 these two lines sat inside the docstring and never ran)
+    assert expect is None or floor <= OFF_MARGIN, (floor, OFF_MARGIN)
     if shared is not None:
         assert stamp is not None and 1 <= stamp <= 0xFF, "a shared walk's slot names its machine (STAMP)"
         _around_shared(p, t_word, cost, voice, limit, expect, grow, trig, floor, shared, stamp, strikes)

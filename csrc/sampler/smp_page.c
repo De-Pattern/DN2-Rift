@@ -2312,14 +2312,21 @@ static int set_draw(void *c)
     if (smp_func_held && smp_gtime_seen && (int)(smp_periods - smp_gtime_seen) < 1500) {
         /* RIFT v0.42 (QA's deep read of v0.39, A3): FUNC held, the unit's own timing in thousands of cycles: the
          * selected track's heaviest voice (its slots' last costs), LIMIT, our entry into the frame, the least
-         * headroom left before LIMIT since the last packet (a frame is about 667) */
+         * headroom left before LIMIT since FUNC went down (a frame is about 667); each held while FUNC is (B2) */
         extern volatile u16 smp_vcost[16], smp_gtime[4];
         u32 tk = *(volatile u8 *)0x42431A6Cu, worst = 0;        /* the active track (slice.c's ACTIVE_TRACK) */
         for (int v = 0; v < 16; v++)                            /* its voices: the ColdFire's slot -> track table (link.c) */
             if (((volatile u32 *)0x80005308u)[v] == tk && smp_vcost[v] > worst)
                 worst = smp_vcost[v];
         LABEL(c, 64, 27, "TRK %dK  LIMIT %dK", (int)((worst * 4u + 500u) / 1000u), (int)((smp_gtime[0] * 16u + 500u) / 1000u));
-        LABEL(c, 64, 19, "ENTRY %dK  WORST %dK", (int)((smp_gtime[1] * 16u + 500u) / 1000u), (int)((smp_gtime[3] * 16u + 500u) / 1000u));
+        /* (v0.42's review, B2: WORST is the least headroom since FUNC went down, signed: below 0 a frame ran
+         * past LIMIT by that much; "-" before any reading) */
+        if (smp_gtime[3] == 0xFFFFu)
+            LABEL(c, 64, 19, "ENTRY %dK  WORST -", (int)((smp_gtime[1] * 16u + 500u) / 1000u));
+        else {
+            int w = ((int)smp_gtime[3] - 0x8000) * 16;
+            LABEL(c, 64, 19, "ENTRY %dK  WORST %dK", (int)((smp_gtime[1] * 16u + 500u) / 1000u), (w + (w < 0 ? -500 : 500)) / 1000);
+        }
     } else {
         LABEL(c, 64, 27, "%s", guard_say0[g]);
         LABEL(c, 64, 19, "%s", guard_say1[g]);

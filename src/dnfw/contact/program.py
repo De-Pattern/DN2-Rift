@@ -165,7 +165,7 @@ class CG(OP.OG):
     def once_a_block(self) -> None:
         """RIFT v0.35 (the v0.33/v0.34 reviews' B1): RB (16 DDR words, CONTACT_RB_DDR) keeps the block each
         track last rendered (block_count.asm's counter): rendered already this block (two slots of the track,
-        either walked first: from v0.41 the FX slots are walked first, among themselves by slot), this slot is silent:
+        either walked first: from v0.41 the FX slots are walked first, among themselves by age, the newest first), this slot is silent:
         one copy of the source, not two"""
         p, C = self.p, self.L.C
         from ..waverider import dsp as _dsp
