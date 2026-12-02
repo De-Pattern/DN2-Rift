@@ -167,7 +167,11 @@ def steps(lay):
           "down", "wait:2", "yes", "wait:6"] + look("selall")                   # 10
     s += ["right", "wait:4", "down", "wait:2", "down", "wait:2", "yes", "wait:6"] + look("clrall")  # 11: CLEAR ALL
     # CREATE FOLDER in KICKS (the cursor on a sample): "NEW", YES
+    # (v0.42: a +Drive that takes the write, for this action alone: ready, 16 GB, its writes answered as done
+    # by the stub above; then gone again. Without one the write is refused and, since C5, nothing is made)
+    s += ["poke:0x4461b68c:00000001", "poke:0x4461b6b0:02000000"]
     s += ["right", "wait:4"] + ["down", "wait:2"] * 6 + ["yes", "wait:8", "yes", "wait:10"] + look("made")   # 12
+    s += ["poke:0x4461b68c:00000000", "poke:0x4461b6b0:00000000"]
     # NO to TSP; DOWN to LEADS, RIGHT, DELETE (the 3rd of a folder's), asked, YES
     s += ["no", "wait:6", "down", "wait:2", "right", "wait:4", "down", "wait:2", "down", "wait:2", "yes", "wait:6",
           mem(lay["smp_fb_menu"]), "png:ask1", "yes", "wait:8"] + look("dleads")   # 13: LEADS gone
