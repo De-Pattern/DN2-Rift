@@ -43,7 +43,7 @@ def linked(tmp_path_factory):
     h += "static const unsigned int sl_shared[4] = {0, 0, 8, 0};\n"
     # RIFT: its machines' continuous-control tables (slide.c tests each type before the shared ones), none
     # sliding here and their types out of the way (the fixture's slot is a stock one)
-    for i, n in enumerate(("FSC", "ORG", "SLT", "LIG", "DGD", "PLT", "CTR", "SPL", "VSL", "CNT", "CHR")):
+    for i, n in enumerate(("FSC", "ORG", "SLT", "LIG", "DGD", "PLT", "CTR", "SPL", "STR", "CNT", "CHR")):
         h += f"#define SL_{n}_TYPE {200 + i}\n"
         h += f"static const unsigned int sl_{n.lower()}[4] = {{0}};\n"
     h += "static const unsigned int sl_machine[4][4] = {{0}}, sl_samp[7][4] = {{0}}, sl_perc_fx[4] = {0};\n"
