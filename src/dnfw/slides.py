@@ -156,10 +156,10 @@ CTR_SLIDE = tuple(_ctr.SLOTS[c][1] for c in _ctr.CONTROLS if not _ctr.is_choice(
 from .spall import machines as _spl    # noqa: E402
 SPL_TYPE = _spl.TYPE
 SPL_SLIDE = tuple(_spl.SLOTS[c][1] for c in _spl.CONTROLS if not _spl.is_choice(c))
-# RIFT v0.43: VESSEL (type 30, STRATA's place): every knob slides
-from .vessel import machines as _str    # noqa: E402
-VSL_TYPE = _str.TYPE
-VSL_SLIDE = tuple(_str.SLOTS[c][1] for c in _str.CONTROLS if not _str.is_choice(c))
+# RIFT v0.41: STRATA (type 29): every knob slides
+from .strata import machines as _str    # noqa: E402
+STR_TYPE = _str.TYPE
+STR_SLIDE = tuple(_str.SLOTS[c][1] for c in _str.CONTROLS if not _str.is_choice(c))
 # RIFT: CONTACT (type 27, the FX machine): its knobs slide (SRC, EXC and BODY, choices, do not)
 from .contact import machines as _cnt    # noqa: E402
 CNT_TYPE = _cnt.TYPE
@@ -248,8 +248,8 @@ def c_header(stock: bytes) -> str:
             f"static const unsigned int sl_ctr[4] = {words(sum(1 << x for x in CTR_SLIDE))};\n"
             f"#define SL_SPL_TYPE {SPL_TYPE}\n"
             f"static const unsigned int sl_spl[4] = {words(sum(1 << x for x in SPL_SLIDE))};\n"
-            f"#define SL_VSL_TYPE {VSL_TYPE}\n"
-            f"static const unsigned int sl_vsl[4] = {words(sum(1 << x for x in VSL_SLIDE))};\n"
+            f"#define SL_STR_TYPE {STR_TYPE}\n"
+            f"static const unsigned int sl_str[4] = {words(sum(1 << x for x in STR_SLIDE))};\n"
             f"#define SL_CNT_TYPE {CNT_TYPE}\n"
             f"static const unsigned int sl_cnt[4] = {words(sum(1 << x for x in CNT_SLIDE))};\n"
             f"#define SL_CHR_TYPE {CHR_TYPE}\n"

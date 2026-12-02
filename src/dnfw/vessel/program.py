@@ -114,11 +114,11 @@ class Layout:
         self.rets = fascia.rets
 
 
-RLEAF = {"vbi": _xs_leaf("vbi", 2, VOICE["rng"], "bi")}
+RLEAF = {"rbi": _xs_leaf("rbi", 2, VOICE["rng"], "bi")}
 
 
 def u_bi() -> E:
-    return Fn("vbi", Kc(0.0))
+    return Fn("rbi", Kc(0.0))
 
 
 INV12 = float(LV.INV12)
@@ -128,7 +128,7 @@ INV24 = float(F(1.0 / 24.0))
 
 
 class RG(OP.OG):
-    """FASCIA's compiler with ORGAN's leaves and VESSEL's noise"""
+    """FASCIA's compiler with ORGAN's leaves and RESONATOR's noise"""
 
     def c(self, name) -> Mv:
         return Mv("a", self.L.C[name])
@@ -194,7 +194,7 @@ class RG(OP.OG):
             self.st(V("note"), 0)
         p.ld(0, C["trig"])
         p.ifz(0, "NE", note_on)
-        self.icmp(V("on"), "EQ", 0, self.zeros, lambda: (self.read_knobs(), self.rt("v_render", self.render)))
+        self.icmp(V("on"), "EQ", 0, self.zeros, lambda: (self.read_knobs(), self.rt("r_render", self.render)))
 
     def vbase(self) -> None:
         OP.OG.vbase(self)

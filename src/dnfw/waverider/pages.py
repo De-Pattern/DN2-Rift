@@ -71,7 +71,7 @@ from ..contour import machines as _ctr       # RIFT v0.20: CONTOUR, type 25 (kin
 from ..spall import machines as _spl         # RIFT v0.25: SPALL, type 26 (kind 22), particles
 from ..contact import machines as _cnt       # RIFT: CONTACT, type 27 (kind 23), the FX machine
 from ..chorus import machines as _chr        # RIFT v0.33: CHORUS, type 28 (kind 24), an FX machine (kittito's Monomachine chorus)
-from ..vessel import machines as _str        # RIFT v0.43: VESSEL, type 30 (kind 26), in STRATA's place
+from ..strata import machines as _str        # RIFT v0.41: STRATA, type 29 (kind 25), the matter
 TYPES_LAST = max(13, *_mnm_types.TYPES, _smp.BOUNCE_TYPE, _fsc.TYPE, _org.TYPE, _slt.TYPE, _lig.TYPE, _dgd.TYPE, _plt.TYPE, _ctr.TYPE, _spl.TYPE, _cnt.TYPE, _chr.TYPE, _str.TYPE)   # dnfw.waverider.coldfire.TYPES_LAST: 5.. are ours (v0.20: 13,
                                   # SLICE, had been left out here: its track got WaveTone's pages;
                                   # v0.26: the Monomachine's from 14 on)
@@ -355,7 +355,7 @@ def chr_named() -> dict[int, tuple[str, str]]:
 
 
 def str_named() -> dict[int, tuple[str, str]]:
-    """RIFT v0.43: record -> (long, short) on a VESSEL track (dnfw.vessel.machines), the rest named "-" (STRATA's until v0.42)"""
+    """RIFT v0.41: record -> (long, short) on a STRATA track (dnfw.strata.machines), the rest named "-" """
     out = {_str.SLOTS[c][0]: (_str.LONG_NAMES[c], _str.LABELS[c]) for c in _str.CONTROLS}
     out.update({r: (UNUSED_LONG, UNUSED_SHORT) for r in _str.UNUSED_RECORDS})
     return out
@@ -380,9 +380,7 @@ def dgd_named() -> dict[int, tuple[str, str]]:
 # RIFT v0.9 (owner, 2026-11-18: "use the new guis that you made"): each control's LINE glyph (smp_page.c line_glyph)
 LINE_GLYPHS = ("ARC", "TUNE", "LEV", "DECAY", "ATTACK", "PULSE", "DOTS", "FM", "FOLD", "POS", "RAYS", "SPREAD",
                "NOISE", "RATE", "STRC", "SINE", "PIPE", "BOW", "GAP", "CLMP", "MEM", "SIZE", "PEAK",   # v0.25: SPALL's
-               "DAMP",          # v0.32: DECAY's curve turned the other way (owner: "the damping icon goes backwards")
-               "HAND", "HIT", "HAMR", "FELT", "ATCK", "STIF", "UNIS", "SNAP", "DROP", "DTIM",   # RIFT v0.43: VESSEL's
-               "PDW", "SHPE", "PDDC", "SATR")
+               "DAMP")          # v0.32: DECAY's curve turned the other way (owner: "the damping icon goes backwards")
 _LINE_OF = {
     "TUNE": ("TUNE", "MTUN", "SHIFT", "GLISS", "BEND", "FINE"),
     # CONTOUR (v0.20): RATIO RATE; SIZX SIZY SPREAD; CNTX CNTY POS; ROT RAYS; DRFT NOISE; WARP SINE; GRIT DOTS
@@ -413,12 +411,11 @@ SPL_LINE = {"SIZE": "SIZE", "GAP": "GAP", "CLMP": "CLMP", "MEM": "MEM", "FRQA": 
             "RING": "DECAY", "SPRD": "SPREAD", "MIX": "LEV"}
 
 
-# RIFT v0.43: VESSEL's own (owner, 2026-12-02, the approved icons: DAMP a wet hand drying, HIT a strike rippling;
-# the STRIKE and COLOUR pages' new glyphs)
-VSL_LINE = {"TUNE": "TUNE", "STRC": "STRC", "BRIT": "RAYS", "DAMP": "HAND", "POS": "POS", "EXCT": "NOISE",
-            "HIT": "HIT", "LEV": "LEV", "HAMR": "HAMR", "FELT": "FELT", "ATCK": "ATCK", "STIF": "STIF",
-            "UNIS": "UNIS", "SNAP": "SNAP", "DROP": "DROP", "DTIM": "DTIM", "PD": "PDW", "SHPE": "SHPE",
-            "PDDC": "PDDC", "SATR": "SATR"}
+# RIFT v0.41: STRATA's own (its words mean other things on other machines)
+STR_LINE = {"SCAN": "STRC", "SIZE": "SPREAD", "DENS": "DOTS", "MASS": "RAYS", "COHE": "FM", "TURB": "NOISE",
+            "EROD": "GAP", "LEV": "LEV", "MRPH": "SINE", "BLUR": "SPREAD", "TUNE": "TUNE", "SHFT": "TUNE",
+            "FORM": "RAYS", "WARP": "SINE", "BED": "NOISE", "RING": "FM", "BRTH": "ATTACK", "DETH": "DECAY",
+            "SPRD": "SPREAD", "FLOW": "RATE", "SETL": "POS", "SEED": "DOTS", "DRV": "FOLD", "VELS": "LEV"}
 
 
 def line_glyph(name: str, own: dict | None = None) -> int:
@@ -434,8 +431,8 @@ def line_glyph(name: str, own: dict | None = None) -> int:
 
 def line_c() -> str:
     out = "".join(f"#define LG_{g} {i}\n" for i, g in enumerate(LINE_GLYPHS))
-    for pre, m in (("fsc", _fsc), ("org", _org), ("slt", _slt), ("lig", _lig), ("dgd", _dgd), ("plt", _plt), ("ctr", _ctr), ("spl", _spl), ("cnt", _cnt), ("chr", _chr), ("vsl", _str)):
-        own = SPL_LINE if m is _spl else VSL_LINE if m is _str else None
+    for pre, m in (("fsc", _fsc), ("org", _org), ("slt", _slt), ("lig", _lig), ("dgd", _dgd), ("plt", _plt), ("ctr", _ctr), ("spl", _spl), ("cnt", _cnt), ("chr", _chr), ("str", _str)):
+        own = SPL_LINE if m is _spl else STR_LINE if m is _str else None
         out += f"static const unsigned char {pre}_lglyph[{len(m.CONTROLS)}] = {{{', '.join(str(line_glyph(c, own)) for c in m.CONTROLS)}}};\n"
     return out
 
@@ -479,16 +476,16 @@ static const wr_mach_t wr_mach_cnt = {CNT_TYPE, CNT_KIND, CNT_N, CNT_PAGES, -1, 
 static const wr_mach_t wr_mach_chr = {CHR_TYPE, CHR_KIND, CHR_N, CHR_PAGES, -1, 0,
     chr_rid, chr_default, 0, chr_slot, chr_lo, chr_top, chr_choices, chr_choice_at, chr_bipolar,
     chr_choice_name, chr_choice_box, chr_label, chr_lglyph};
-static const wr_mach_t wr_mach_vsl = {VSL_TYPE, VSL_KIND, VSL_N, VSL_PAGES, -1, 0,
-    vsl_rid, vsl_default, 0, vsl_slot, vsl_lo, vsl_top, vsl_choices, vsl_choice_at, vsl_bipolar,
-    vsl_choice_name, vsl_choice_box, vsl_label, vsl_lglyph};
+static const wr_mach_t wr_mach_str = {STR_TYPE, STR_KIND, STR_N, STR_PAGES, -1, 0,
+    str_rid, str_default, 0, str_slot, str_lo, str_top, str_choices, str_choice_at, str_bipolar,
+    str_choice_name, str_choice_box, str_label, str_lglyph};
 static inline const wr_mach_t *wr_mach_type(int ty)
 {
-    return ty == FSC_TYPE ? &wr_mach_fsc : ty == ORG_TYPE ? &wr_mach_org : ty == SLT_TYPE ? &wr_mach_slt : ty == LIG_TYPE ? &wr_mach_lig : ty == DGD_TYPE ? &wr_mach_dgd : ty == PLT_TYPE ? &wr_mach_plt : ty == CTR_TYPE ? &wr_mach_ctr : ty == SPL_TYPE ? &wr_mach_spl : ty == CNT_TYPE ? &wr_mach_cnt : ty == CHR_TYPE ? &wr_mach_chr : ty == VSL_TYPE ? &wr_mach_vsl : 0;
+    return ty == FSC_TYPE ? &wr_mach_fsc : ty == ORG_TYPE ? &wr_mach_org : ty == SLT_TYPE ? &wr_mach_slt : ty == LIG_TYPE ? &wr_mach_lig : ty == DGD_TYPE ? &wr_mach_dgd : ty == PLT_TYPE ? &wr_mach_plt : ty == CTR_TYPE ? &wr_mach_ctr : ty == SPL_TYPE ? &wr_mach_spl : ty == CNT_TYPE ? &wr_mach_cnt : ty == CHR_TYPE ? &wr_mach_chr : ty == STR_TYPE ? &wr_mach_str : 0;
 }
 static inline const wr_mach_t *wr_mach_kind(int kind)
 {
-    return kind == FSC_KIND ? &wr_mach_fsc : kind == ORG_KIND ? &wr_mach_org : kind == SLT_KIND ? &wr_mach_slt : kind == LIG_KIND ? &wr_mach_lig : kind == DGD_KIND ? &wr_mach_dgd : kind == PLT_KIND ? &wr_mach_plt : kind == CTR_KIND ? &wr_mach_ctr : kind == SPL_KIND ? &wr_mach_spl : kind == CNT_KIND ? &wr_mach_cnt : kind == CHR_KIND ? &wr_mach_chr : kind == VSL_KIND ? &wr_mach_vsl : 0;
+    return kind == FSC_KIND ? &wr_mach_fsc : kind == ORG_KIND ? &wr_mach_org : kind == SLT_KIND ? &wr_mach_slt : kind == LIG_KIND ? &wr_mach_lig : kind == DGD_KIND ? &wr_mach_dgd : kind == PLT_KIND ? &wr_mach_plt : kind == CTR_KIND ? &wr_mach_ctr : kind == SPL_KIND ? &wr_mach_spl : kind == CNT_KIND ? &wr_mach_cnt : kind == CHR_KIND ? &wr_mach_chr : kind == STR_KIND ? &wr_mach_str : 0;
 }
 """
 
@@ -574,11 +571,11 @@ def c_header() -> str:
     str_ = str_named()
     order = sorted(set(order) | set(fsc) | set(org) | set(slt) | set(lig) | set(res) | set(plt) | set(ctr) | set(spl) | set(cnt) | set(chr_))
     by_kind = {1: wr, **{_smp.TYPE_OF[n] - 4: m for n, m in zip(_smp.NAMES, smp)},
-               **{kd: m for kd, m in zip(MNM_KINDS, mnm)}, _fsc.KIND: fsc, _org.KIND: org, _slt.KIND: slt, _lig.KIND: lig, _dgd.KIND: res, _plt.KIND - 1: {}, _plt.KIND: plt, _ctr.KIND: ctr, _spl.KIND: spl, _cnt.KIND: cnt, _chr.KIND: chr_, _str.KIND - 1: {}, _str.KIND: str_}   # RIFT v0.43: STRATA's kind 25, gone; v0.17: THOLET's kind 19, gone: stock's names
+               **{kd: m for kd, m in zip(MNM_KINDS, mnm)}, _fsc.KIND: fsc, _org.KIND: org, _slt.KIND: slt, _lig.KIND: lig, _dgd.KIND: res, _plt.KIND - 1: {}, _plt.KIND: plt, _ctr.KIND: ctr, _spl.KIND: spl, _cnt.KIND: cnt, _chr.KIND: chr_, _str.KIND: str_}   # RIFT v0.17: THOLET's kind 19, gone: stock's names
     if sorted(by_kind) != list(range(1, len(by_kind) + 1)):
         raise ValueError(f"the kinds are not 1..n: {sorted(by_kind)}")
     if _rift():   # RIFT: the gone machines' kinds (PERC, the Monomachine's, THOLET's, PLATEAU's while off) name nothing
-        gone = {1, *MNM_KINDS, _plt.KIND - 1, _str.KIND - 1, *(() if _plt.ON_DSP else (_plt.KIND,))}
+        gone = {1, *MNM_KINDS, _plt.KIND - 1, *(() if _plt.ON_DSP else (_plt.KIND,))}
         by_kind = {k: ({} if k in gone else m) for k, m in by_kind.items()}
     kinds = [by_kind[k] for k in sorted(by_kind)]
 
@@ -850,7 +847,7 @@ def source(page_draw: int, cell: int) -> str:
     cnt_page_data = "\n".join(f"    .long cnt_title_{k}, cnt_subtitle_{k}\n"
                               f"    .long {', '.join(str(_cnt.SLOTS[c][0]) for c in page)}\n"
                               f"    .long {TAG}" for k, page in enumerate(_cnt.PAGES.values()))
-    vsl_page_data = "\n".join(f"    .long vsl_title_{k}, vsl_subtitle_{k}\n"
+    str_page_data = "\n".join(f"    .long str_title_{k}, str_subtitle_{k}\n"
                               f"    .long {', '.join(str(_str.SLOTS[c][0]) for c in page)}\n"
                               f"    .long {TAG}" for k, page in enumerate(_str.PAGES.values()))
     chr_page_data = "\n".join(f"    .long chr_title_{k}, chr_subtitle_{k}\n"
@@ -947,7 +944,7 @@ wr_count:
     bne.s   31f
     moveq   #{len(_chr.PAGES)},%d0
     rts
-31: moveq   #{_str.KIND - 1},%d1                        | RIFT v0.43: VESSEL (STRATA's place): its three pages
+31: moveq   #{_str.KIND - 1},%d1                        | RIFT v0.41: STRATA: its three pages
     cmp.l   %d1,%d0
     bne.s   11f
     moveq   #{len(_str.PAGES)},%d0
@@ -1103,7 +1100,7 @@ wr_page:
     mulu.w  %d1,%d0
     addi.l  #chr_descriptors,%d0
     bra.w   2f
-32: moveq   #{_str.KIND - 1},%d1                        | RIFT v0.43: VESSEL: its descriptor n (0..2)
+32: moveq   #{_str.KIND - 1},%d1                        | RIFT v0.41: STRATA: its descriptor n (0..2)
     cmp.l   %d1,%d0
     bne.s   12f
     move.l  %sp@(16),%d0
@@ -1112,7 +1109,7 @@ wr_page:
     bcc.w   6b
     moveq   #44,%d1
     mulu.w  %d1,%d0
-    addi.l  #vsl_descriptors,%d0
+    addi.l  #str_descriptors,%d0
     bra.w   2f
 12: moveq   #{_smp.BOUNCE_TYPE - 5},%d1
     cmp.l   %d1,%d0
@@ -1299,8 +1296,8 @@ cnt_descriptors:
 {cnt_page_data}
 chr_descriptors:
 {chr_page_data}
-vsl_descriptors:
-{vsl_page_data}
+str_descriptors:
+{str_page_data}
 {_rep("subtitle", SUBTITLE)}
 {chr(10).join(_rep(f"mnm_title_{k}", t) for k, t in enumerate(MNM_TITLES))}
 {chr(10).join(_rep(f"mnm_subtitle_{k}", t) for k, t in enumerate(MNM_SUBTITLES))}
@@ -1327,8 +1324,8 @@ vsl_descriptors:
 {chr(10).join(_rep(f"cnt_subtitle_{k}", t) for k, t in enumerate(_cnt.PAGE_SUBTITLES))}
 {chr(10).join(_rep(f"chr_title_{k}", t) for k, t in enumerate(_chr.PAGE_TITLES))}
 {chr(10).join(_rep(f"chr_subtitle_{k}", t) for k, t in enumerate(_chr.PAGE_SUBTITLES))}
-{chr(10).join(_rep(f"vsl_title_{k}", t) for k, t in enumerate(_str.PAGE_TITLES))}
-{chr(10).join(_rep(f"vsl_subtitle_{k}", t) for k, t in enumerate(_str.PAGE_SUBTITLES))}
+{chr(10).join(_rep(f"str_title_{k}", t) for k, t in enumerate(_str.PAGE_TITLES))}
+{chr(10).join(_rep(f"str_subtitle_{k}", t) for k, t in enumerate(_str.PAGE_SUBTITLES))}
 {_rep("smp_rec_subtitle", "Recorder")}
 {chr(10).join(_rep(f"title_{k}", t) for k, t in enumerate(TITLES))}
 {strings}
@@ -1343,7 +1340,7 @@ def _one_synth_mask() -> int:
     from ..fascia import machines as _f
     from ..ligature import machines as _l
     from ..digidrum import machines as _d
-    from ..vessel import machines as _st          # RIFT v0.43: VESSEL in STRATA's place (1 voice until rprof says otherwise)
+    from ..strata import machines as _st          # RIFT v0.41 (owner, 2026-12-01: STRATA locked to 1 like FASCIA)
     return sum(1 << t for t in (_f.TYPE, _l.TYPE, _d.TYPE, _st.TYPE))
 
 
@@ -1367,7 +1364,7 @@ def ONE_VOICE_TYPES(_f=None, _l=None, _d=None) -> tuple:
         from ..digidrum import machines as _d
     from ..contact import machines as _cn
     from ..chorus import machines as _ch
-    from ..vessel import machines as _st         # RIFT v0.43: VESSEL in STRATA's place
+    from ..strata import machines as _st
     # RIFT v0.41 (owner, 2026-12-01): STRATA too (93,000 cycles a voice, FASCIA's weight); CONTOUR, SPALL and SILT stay
     # DYN (the owner: "i would rather contour and spall not be locked to 1"; about a quarter of a FASCIA voice each)
     # RIFT v0.33 (the release review's B1): and the FX machines: one effect a track, so a retrigger takes the

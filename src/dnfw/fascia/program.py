@@ -141,8 +141,6 @@ VOICE_WORDS = VOICE.n
 # audition patch strikes at 94,510): it has played on units since v0.45 under it; a measured reserve first
 LIGHT_FLOOR = 30_000
 STRATA_FLOOR = 108_000
-# RIFT v0.43: VESSEL in STRATA's place; its floor STRATA's until its rprof measures it (an overestimate errs safe)
-VESSEL_FLOOR = STRATA_FLOOR
 LIG_FLOOR = 44_000
 # RIFT v0.41 (the owner, 2026-12-01: FASCIA crushed at three voices): FASCIA's own floor, from its measured
 # strike (rprof NOHOOK, 94,510) with STRATA's margin. It was the default FLOOR (60,000): a note struck on a resting
@@ -3974,7 +3972,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     from ..spall import program as SPP
     from ..contact import program as CNP
     from ..chorus import program as CHP
-    from ..vessel import program as STP        # RIFT v0.43: VESSEL (type 30) in STRATA's place
+    from ..strata import program as STP
     from ..glass import program as GLP
     from ..waverider import dsp as _dsp
     if organ_tables is None:
@@ -4039,7 +4037,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.sti(XP.VOICE["magic"], 2, 0)             # RIFT v0.17: and PLATEAU's (a fresh instance clears its lines)
     p.sti(CP.VOICE["magic"], 2, 0)             # RIFT v0.20: and CONTOUR's
     p.sti(SPP.VOICE["magic"], 2, 0)            # RIFT v0.25: and SPALL's
-    p.sti(STP.VOICE["magic"], 2, 0)            # RIFT v0.43: and VESSEL's (STRATA's until v0.42)
+    p.sti(STP.VOICE["magic"], 2, 0)            # RIFT v0.41: and STRATA's
     p.sti(CNP.VOICE["magic"], 2, 0)            # RIFT: and CONTACT's (the FX machine; CHORUS's the same word)
     assert CHP.VOICE["magic"] == CNP.VOICE["magic"]
     p.place(changed)
@@ -4148,13 +4146,13 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
              rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=7,
              floor=LIGHT_FLOOR)
     p.jump("", nxt)
-    p.place(stra)                              # RIFT v0.43: VESSEL (type 30, dnfw.vessel.program; STRATA's place)
+    p.place(stra)                              # RIFT v0.41: STRATA (type 29, dnfw.strata.program)
     tables_in(p, notready)                     # its tables come over the link
-    STL_ = STP.Layout(L, _dsp.VESSEL_TABLES_DDR)
+    STL_ = STP.Layout(L, _dsp.STRATA_TABLES_DDR)
     stg = []
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: stg.append(STP.voice(p, STL_)),
              rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=10,
-             floor=VESSEL_FLOOR)
+             floor=STRATA_FLOOR)
     p.jump("", nxt)
     p.place(cnt)                               # RIFT: CONTACT (type 27, dnfw.contact.program), the FX machine
     CNL_ = CNP.Layout(L, _dsp.CONTACT_TABLES_DDR, _dsp.CONTACT_DDR)
@@ -4217,7 +4215,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     if xg:
         xg[0].emit_rts()                       # PLATEAU's (p_render, p_ap, p_apf)
     cg[0].emit_rts()                           # CONTOUR's (c_render, the surfaces)
-    stg[0].emit_rts()                          # VESSEL's (v_render: v0.43; STRATA's until v0.42)
+    stg[0].emit_rts()                          # STRATA's (st_on, st_render, st_tick: v0.41)
     sg2[0].emit_rts()                          # SPALL's (sp_render, sp_tick, sp_event, sp_tonal: v0.25, apart from SILT's s_render)
     cng[0].emit_rts()                          # CONTACT's (cn_render)
     chg[0].emit_rts()                          # CHORUS's (ch_render, ch_block)
