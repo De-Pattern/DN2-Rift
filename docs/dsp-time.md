@@ -2,7 +2,7 @@
 
 The owner's priority after v0.31: the Machinedrum, Monomachine and sample machines stable in
 DSP time. What we know (`docs/sharc-load.md`, `docs/others-dn2-research.md`): a frame is
-about 666,667 cycles on the unit; the stock idles about 63-65 % of it; our heavy voices cost
+about 666,667 cycles on the unit; the stock is busy about 62-64 % of it (`sharc-load.md`: silent 62.4 %, the busy pattern 62.9 %); our heavy voices cost
 34,000-78,000 instructions a block each in the emulator, and on the unit a DDR access costs
 several times an instruction.
 
