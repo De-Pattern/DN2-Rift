@@ -169,7 +169,7 @@ from .chorus import machines as _chr    # noqa: E402
 CHR_TYPE = _chr.TYPE
 CHR_SLIDE = tuple(_chr.SLOTS[c][1] for c in _chr.CONTROLS if not _chr.is_choice(c))
 # RIFT: DIGIDRUM (type 22): its eight knobs slide
-from .digidrum import machines as _dgd    # noqa: E402
+from .junction import machines as _dgd    # noqa: E402  (RIFT v0.43: JUNCTION, type 22)
 DGD_TYPE = _dgd.TYPE
 DGD_SLIDE = tuple(_dgd.SLOTS[c][1] for c in _dgd.CONTROLS if not _dgd.is_choice(c))
 

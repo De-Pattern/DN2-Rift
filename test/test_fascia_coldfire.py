@@ -107,7 +107,7 @@ def test_coldfire_type_18():
     from dnfw.perc import program as PP
     if PP.RIFT:   # RIFT: after the stock four, before the samples
         from dnfw.ligature import machines as LGM
-        from dnfw.digidrum import machines as RSM
+        from dnfw.junction import machines as RSM
         from dnfw.plateau import machines as PLM
         assert lst.index(F.TYPE) == lst.index(3) + 1 == lst.index(9) - (5 + LGM.LISTED + RSM.LISTED + PLM.LISTED + __import__('dnfw.contact.machines', fromlist=['x']).LISTED + __import__('dnfw.chorus.machines', fromlist=['x']).LISTED + __import__('dnfw.strata.machines', fromlist=['x']).LISTED)   # RIFT v0.33: (CHORUS,); RIFT: then ORGAN, SILT, (LIGATURE,) (DIGIDRUM,) (PLATEAU,) (CONTACT,) the samples (v0.18: SMEAR first)
         assert 23 not in lst                    # RIFT v0.17: THOLET's 23 never listed (a saved one loads as FM Tone)

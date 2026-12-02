@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from ..fascia import machines as FM
 from ..organ import machines as OM
-from . import live as LV
+from . import names as LV
 
 TYPE = 22                                  # DIGIDRUM's (RIFT v0.43: JUNCTION in its place)
 KIND = TYPE - 4

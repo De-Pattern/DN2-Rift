@@ -65,7 +65,7 @@ from ..fascia import machines as _fsc     # v0.45: FASCIA, type 18 (kind 14)
 from ..organ import machines as _org      # RIFT: ORGAN, type 19 (kind 15)
 from ..silt import machines as _slt       # RIFT: SILT, type 20 (kind 16)
 from ..ligature import machines as _lig   # RIFT: LIGATURE, type 21 (kind 17)
-from ..digidrum import machines as _dgd      # RIFT: DIGIDRUM, type 22 (kind 18)
+from ..junction import machines as _dgd      # RIFT v0.43: JUNCTION in DIGIDRUM's slot, type 22 (kind 18)
 from ..plateau import machines as _plt       # RIFT v0.17: PLATEAU, type 24 (kind 20), the first FX machine
 from ..contour import machines as _ctr       # RIFT v0.20: CONTOUR, type 25 (kind 21), wave terrain
 from ..spall import machines as _spl         # RIFT v0.25: SPALL, type 26 (kind 22), particles
@@ -429,11 +429,29 @@ def line_glyph(name: str, own: dict | None = None) -> int:
     return LINE_GLYPHS.index("ARC")
 
 
+def jnc_line(name: str) -> int:
+    """RIFT v0.43: JUNCTION's icons, bitmaps after the owner's display studies (dnfw.junction.glyphs), past the
+    drawn ones (LG_JB0 + their index); TUNE keeps the shared one"""
+    from ..junction import glyphs as _jg
+    if name in _jg.NAMES:
+        return len(LINE_GLYPHS) + _jg.NAMES.index(name)
+    return LINE_GLYPHS.index("TUNE") if name == "TUNE" else LINE_GLYPHS.index("ARC")
+
+
 def line_c() -> str:
+    from ..junction import glyphs as _jg
     out = "".join(f"#define LG_{g} {i}\n" for i, g in enumerate(LINE_GLYPHS))
+    out += f"#define LG_JB0 {len(LINE_GLYPHS)}\n#define LG_JB_N {len(_jg.NAMES)}\n"
     for pre, m in (("fsc", _fsc), ("org", _org), ("slt", _slt), ("lig", _lig), ("dgd", _dgd), ("plt", _plt), ("ctr", _ctr), ("spl", _spl), ("cnt", _cnt), ("chr", _chr), ("str", _str)):
         own = SPL_LINE if m is _spl else STR_LINE if m is _str else None
-        out += f"static const unsigned char {pre}_lglyph[{len(m.CONTROLS)}] = {{{', '.join(str(line_glyph(c, own)) for c in m.CONTROLS)}}};\n"
+        gl = [jnc_line(c) for c in m.CONTROLS] if m is _dgd else [line_glyph(c, own) for c in m.CONTROLS]
+        out += f"static const unsigned char {pre}_lglyph[{len(m.CONTROLS)}] = {{{', '.join(map(str, gl))}}};\n"
+    # JUNCTION's: each TYPE's own twelve, the bitmaps and how each moves
+    rows = ", ".join("{" + ", ".join(str(jnc_line(o)) for o in _dgd.OWN[t]) + "}" for t in _dgd.TYPES)
+    out += f"static const unsigned char dgd_own_glyph[DGD_TYPES][DGD_OWN_N] = {{{rows}}};\n"
+    tb = _jg.table()
+    out += f"static const unsigned int jn_bmp[LG_JB_N][{_jg.H}] = {{{', '.join('{' + ', '.join(hex(r) for r in rs) + '}' for rs, _m in tb)}}};\n"
+    out += f"static const unsigned char jn_mode[LG_JB_N] = {{{', '.join(str(m_) for _r, m_ in tb)}}};\n"
     return out
 
 
@@ -1339,7 +1357,7 @@ def _one_synth_mask() -> int:
     VOICES the player set (the FX machines, CONTACT and CHORUS, always start at one: rec.c)"""
     from ..fascia import machines as _f
     from ..ligature import machines as _l
-    from ..digidrum import machines as _d
+    from ..junction import machines as _d
     from ..strata import machines as _st          # RIFT v0.41 (owner, 2026-12-01: STRATA locked to 1 like FASCIA)
     return sum(1 << t for t in (_f.TYPE, _l.TYPE, _d.TYPE, _st.TYPE))
 
@@ -1349,7 +1367,7 @@ def _one_voice_mask() -> int:
     machine types MACHINE SEL starts at VOICE SETUP's VOICES 1 (rec.c smp_machine_commit), a bit a type"""
     from ..fascia import machines as _f
     from ..ligature import machines as _l
-    from ..digidrum import machines as _d
+    from ..junction import machines as _d
     m = 0
     for t in ONE_VOICE_TYPES(_f, _l, _d):
         assert 0 <= t < 32
@@ -1361,7 +1379,7 @@ def ONE_VOICE_TYPES(_f=None, _l=None, _d=None) -> tuple:
     if _f is None:
         from ..fascia import machines as _f
         from ..ligature import machines as _l
-        from ..digidrum import machines as _d
+        from ..junction import machines as _d
     from ..contact import machines as _cn
     from ..chorus import machines as _ch
     from ..strata import machines as _st

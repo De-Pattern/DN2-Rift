@@ -48,8 +48,8 @@ GROUPS = (("wipe",), ("stock",), ("garbage",), ("stress",), ("chords",), ("smp",
           ("sstress",),           # RIFT: sixteen SILT voices under the guard
           ("ligature",),          # RIFT: LIGATURE (type 21) bit-exact, two at once, a machine switch, a negative control
           ("lstress",),           # RIFT: sixteen LIGATURE voices under the guard
-          ("digidrum",),          # RIFT: DIGIDRUM (type 22) bit-exact, two at once, a machine switch, a negative control
-          ("dstress",),           # RIFT: sixteen DIGIDRUM voices under the guard
+          ("junction",),          # RIFT v0.43: JUNCTION (type 22) bit-exact, every type, two at once, a machine switch, a negative control
+          ("dstress",),           # RIFT: sixteen JUNCTION voices under the guard
           ("mixcut",),            # RIFT v0.32: SILT, FASCIA, CONTOUR with FDBK: no voice stolen at its second left-out block
           ("gmode",),             # RIFT v0.31: the GUARD setting (SAFE, LOOSE, OFF) and the walk's cost stamps
           ("gfloor",),            # RIFT v0.41 (the second review's 2-G1): the strike floor through LOOSE and OFF

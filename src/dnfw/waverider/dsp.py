@@ -209,7 +209,7 @@ MNM_TYPES = _mnm_types.TYPES                 # v0.26: the Monomachine machines (
 from ..organ import machines as _org_types  # noqa: E402
 from ..silt import machines as _slt_types  # noqa: E402
 from ..ligature import machines as _lig_types  # noqa: E402
-from ..digidrum import machines as _dgd_types  # noqa: E402
+from ..junction import machines as _dgd_types  # noqa: E402  (RIFT v0.43: JUNCTION in DIGIDRUM's slot, type 22)
 from ..plateau import machines as _plt_types  # noqa: E402  (RIFT v0.17: PLATEAU, type 24)
 from ..contour import machines as _ctr_types  # noqa: E402  (RIFT v0.20: CONTOUR, type 25)
 from ..spall import machines as _spl_types  # noqa: E402  (RIFT v0.25: SPALL, type 26)
@@ -481,7 +481,6 @@ def ddr_spans() -> list[tuple[str, int, bytes]]:
         ("the DT2 sample reader's coefficients (from the owner's DT2 image; v0.18)", SMP_TABLES_DDR,
          _smp_tables()),
         ("FASCIA's tables (dnfw.fascia.program.tables_bytes; v0.45)", FSC_TABLES_DDR, _fsc_tables()),
-        ("DIGIDRUM's records and anchors (dnfw.digidrum.program.tables_bytes; RIFT)", DIGIDRUM_TABLES_DDR, _dgd_tables()),
         *((("PLATEAU's records (dnfw.plateau.program.tables_bytes; RIFT v0.17)", PLATEAU_TABLES_DDR, _plt_tables()),)
           if _plt_types.ON_DSP else ()),
         ("CONTOUR's records and ratios (dnfw.contour.program.tables_bytes; RIFT v0.20)", CONTOUR_TABLES_DDR, _ctr_tables()),
@@ -519,7 +518,8 @@ def link_tables() -> bytes:
         raise DspError("SMEAR's vocoder tables and LIGATURE's and STRATA's share the link's room (RIFT v0.41): move them first")
     # RIFT v0.26: the FFT vocoder off: its quarter sine and swap pairs are never read, so they are not sent
     tabs += [(LIG_TABLES_DDR, _lig_tables()), (STRATA_TABLES_DDR, _str_tables()),
-             (SILT_TABLES_DDR, _silt_tables()), (CHORUS_TABLES_DDR, _chr_tables())]   # RIFT v0.42
+             (SILT_TABLES_DDR, _silt_tables()), (CHORUS_TABLES_DDR, _chr_tables()),   # RIFT v0.42
+             (JUNCTION_TABLES_DDR, _jnc_tables())]   # RIFT v0.43: JUNCTION
     tabs.sort()
     size = (max(at + len(d) for at, d in tabs) - LINK_TABLES_DDR + 63) & ~63
     if size > _smp_types.TABLE_ROOM - 512:     # RIFT v0.42: the pool's table area (READY's word at its end)
@@ -572,6 +572,11 @@ def _ctr_tables() -> bytes:
 
 def _plt_tables() -> bytes:
     from ..plateau import ddr
+    return ddr.tables_bytes()
+
+
+def _jnc_tables() -> bytes:
+    from ..junction import ddr                 # RIFT v0.43 (no numpy: the committed ddr.json)
     return ddr.tables_bytes()
 
 
