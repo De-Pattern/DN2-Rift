@@ -114,11 +114,11 @@ class Layout:
         self.rets = fascia.rets
 
 
-RLEAF = {"vbi": _xs_leaf("vbi", 2, VOICE["rng"], "bi")}
+RLEAF = {"vsbi": _xs_leaf("vsbi", 2, VOICE["rng"], "bi")}   # (FASCIA has a "vbi" of its own)
 
 
 def u_bi() -> E:
-    return Fn("vbi", Kc(0.0))
+    return Fn("vsbi", Kc(0.0))
 
 
 INV12 = float(LV.INV12)
@@ -410,7 +410,8 @@ class RG(OP.OG):
             self.set(c("sw"), sin_turns(c("ft")))
             self.set(c("lm"), c("l0") + c("kexp") * (c("semi") * k(INV12)))
             self.ptr(3, "fwp")
-            self.set(c("rr"), expf(k(0.0) - exp2f(c("lm")) * (k(1.0) + (k(5.0) * c("felt")) * Mv("i", 3, 0))))
+            self.set(c("fw"), Mv("i", 3, 0))   # (read before the leaves: they may move I3)
+            self.set(c("rr"), expf(k(0.0) - exp2f(c("lm")) * (k(1.0) + (k(5.0) * c("felt")) * c("fw"))))
             self.set(c("amp"), sin_turns((c("nf") * c("pos")) * k(0.5)) * c("tilt"))
             self.ptr(4, "mp")
             self.set(Mv("i", 4, 0), k(2.0) * (c("rr") * c("cw")))
@@ -424,10 +425,12 @@ class RG(OP.OG):
                 self.set(c("fu"), c("ft") * exp2f(c("unis") * (k(1.0) + k(0.05) * c("nf"))))
 
                 def keep():
+                    self.set(c("cu"), sin_turns(c("fu") + k(0.25)))   # (the leaves first: they may move I4)
+                    self.set(c("su"), sin_turns(c("fu")))
                     self.ptr(4, "mup")
-                    self.set(Mv("i", 4, 0), k(2.0) * (c("rr") * sin_turns(c("fu") + k(0.25))))
+                    self.set(Mv("i", 4, 0), k(2.0) * (c("rr") * c("cu")))
                     self.set(Mv("i", 4, 1), c("rr") * c("rr"))
-                    self.set(Mv("i", 4, 2), c("amp") * sin_turns(c("fu")))
+                    self.set(Mv("i", 4, 2), c("amp") * c("su"))
                     self.bump("mup", 12)
                     self.bump("mu", 1)
                 self.cmp(c("fu"), "LT", k(0.45), keep)
