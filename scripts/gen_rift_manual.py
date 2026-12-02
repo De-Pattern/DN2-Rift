@@ -47,7 +47,7 @@ def _glass_on() -> bool:
 HAS_GLASS = _glass_on()                          # RIFT v0.18: the FLTR type GLASS (v0.24 RUBBER; v0.28: pulled)
 HAS_CONTOUR = have("dnfw.contour.machines")      # RIFT v0.19: wave terrain
 HAS_SPALL = have("dnfw.spall.machines")          # RIFT v0.25: particles
-HAS_VESSEL = have("dnfw.vessel.machines")        # RIFT v0.43: VESSEL, in STRATA's place
+HAS_STRATA = have("dnfw.strata.machines")        # RIFT v0.41: the matter
 HAS_CONTACT = have("dnfw.contact.machines")      # RIFT v0.31: the FX machine
 HAS_CHORUS = have("dnfw.chorus.machines")        # RIFT v0.33: kittito's Monomachine chorus, an FX machine
 
@@ -220,27 +220,31 @@ CONTACT = {
     "SPRD": "(next stage) Reads -- for now.", "SIZE": "(next stage) Reads -- for now.", "BRIT": "(next stage) Reads -- for now.",
     "WATR": "(next stage) Reads -- for now.",
 }
-VESSEL = {
-    "TUNE": "Pitch, in semitones (centre: the note's own).",
-    "STRC": "Structure: a string (harmonic) at 0, a struck bar (marimba) in the middle, a plate or bell at 127.",
-    "BRIT": "Brightness: the mallet's width, and how much faster the high modes die.",
-    "DAMP": "Damping: how long it rings, about 12 s at 0 down to 0.1 s at 127.",
-    "POS": "Where it is struck: near the end (every mode) to the middle (every other mode muted).",
-    "EXCT": "The exciter: a mallet (0) to a short burst of noise (127).",
-    "HIT": "How hard it is struck.",
+STRATA = {
+    "SCAN": "The material: HARM, STRING, GLASS, BAR, PLATE, BELL, ODD, CLUSTER, and every blend between neighbours.",
+    "SIZE": "How far the partials spread above the first: squeezed together, the material's own, or stretched wide.",
+    "DENS": "How many of the twelve partials sound: one, up to all twelve.",
+    "MASS": "Dark (the high partials quiet) to bright. VELS lets velocity move it.",
+    "COHE": "Coupling: each partial pushes a partner's phase. Up from 0: clang, sidebands, a body that holds together.",
+    "TURB": "The partials' pitches wander, each its own way. SETL decides whether that settles or grows.",
+    "EROD": "Partials drop out in short seeded bursts: the sound crumbles into fragments. The first partial is never taken.",
     "LEV": "Output level.",
-    "HAMR": "A grand piano's hammer: the first 45 ms of a real piano note added at the strike.",
-    "FELT": "Felt on the hammer: a softer, wider strike; the highs fade sooner. Soft and fuzzy, like a felt piano.",
-    "ATCK": "A real grand piano's attack (the Salamander Grand), whole for 130 ms, then the resonator takes over by 250 ms. Strongest on high notes (from F#5 up); none below C4.",
-    "STIF": "Stiffness: the modes stretched sharp, more for the higher ones, as a piano's stiff strings are.",
-    "UNIS": "A second string a few cents off for the lowest eight modes: the slow beating of a piano's unison strings.",
-    "SNAP": "An envelope from the strike: 0 none; up, from a long ring down to a 4 ms snap.",
-    "DROP": "A pitch drop at the strike: up to 24 semitones above the note, falling to it.",
-    "DTIM": "How long the drop takes: 5 ms to half a second.",
-    "PD": "Phase distortion (as Casio's CZ): a bright, buzzy voice on the note's fundamental, at the note's own level, fading back to a pure tone.",
-    "SHPE": "PD's shape: the CZ saw (0) to the CZ resonant wave (127), and every blend.",
-    "PDDC": "How long PD's brightness takes to fade: 50 ms to about 2 s.",
-    "SATR": "A soft saturation with only even harmonics: warmth and body; 0 leaves the sound untouched.",
+    "MRPH": "Where in the material's four seeded states the partials sit.",
+    "BLUR": "Four all-pass filters smear the attack in time (a chirp, a spring) without dulling it.",
+    "TUNE": "Pitch, +/- 24 semitones.",
+    "SHFT": "Shifts every partial above the first by the same number of Hz: inharmonic, bell-like or metallic (centre: none).",
+    "FORM": "A formant: left of centre lifts the partials below the note's octaves, right above (centre: off).",
+    "WARP": "Left: the partials pulled onto the harmonic series (in tune). Right: pushed off it, by the seed.",
+    "BED": "A noise floor under the low partials.",
+    "RING": "Each partial ring-modulated by its neighbour.",
+    "BRTH": "Attack: 2 ms to 3 s.",
+    "DETH": "How long the partials ring: 0.08 s to 24 s, the high ones sooner; 127 holds (then the AMP envelope ends the note).",
+    "SPRD": "The partials enter one by one, over up to 3 s (the first always at once).",
+    "FLOW": "MRPH moves by itself, slow to fast.",
+    "SETL": "Left of centre: each note starts as chaos and settles into a tone. Right: it starts clean and falls apart.",
+    "SEED": "The hidden structure (partials' offsets, the morph's states, who couples to whom, the erosion): same knobs, another seed, another matter. Read at each trig: p-lock it.",
+    "DRV": "Drive: a soft saturation.",
+    "VELS": "How much velocity brightens (right) or darkens (left) the sound.",
 }
 
 SPALL = {
@@ -521,7 +525,7 @@ def build() -> str:
         PM = None
     CM = importlib.import_module("dnfw.contour.machines") if HAS_CONTOUR else None
     SPM = importlib.import_module("dnfw.spall.machines") if HAS_SPALL else None
-    STM = importlib.import_module("dnfw.vessel.machines") if HAS_VESSEL else None
+    STM = importlib.import_module("dnfw.strata.machines") if HAS_STRATA else None
 
     nav = [("start", "Start here"), ("install", "Install &amp; recovery"), ("ui", "Using RIFT's machines"),
            ("fascia", "FASCIA"), ("organ", "ORGAN"), ("silt", "SILT"), ("ligature", "LIGATURE"),
@@ -531,7 +535,7 @@ def build() -> str:
     if SPM:
         nav.append(("spall", "SPALL"))
     if STM:
-        nav.append(("vessel", "VESSEL"))
+        nav.append(("strata", "STRATA"))
     CNM = importlib.import_module("dnfw.contact.machines") if HAS_CONTACT else None
     if CNM:
         nav.append(("contact", "CONTACT (FX)"))
@@ -701,12 +705,12 @@ def build() -> str:
         s.append(table(SPM, SPALL))
 
     if STM:
-        s.append("<h2 id=\"vessel\">VESSEL</h2>")
-        s.append(p("A struck, resonating body: the resonator (24 modes, as Mutable's Rings), with a piano's hammer, felt and stiff strings, a real grand piano's attack on the high notes, and phase distortion and saturation to colour it. Page 1 (RESONATOR) is the body and how it is struck; page 2 (STRIKE) the hammer and the strike's shape; page 3 (COLOUR) phase distortion and saturation.",
-                   "<b>How to approach it:</b> start from the defaults: a struck string. STRC to the middle for a marimba, up for bells; DAMP for how long. For a piano: STRC 0, BRIT about 55, POS low, STIF and UNIS up a little, then ATCK up on high notes and some HAMR. For percussion: SNAP and DROP. For colour: PD with SHPE and PDDC, SATR for warmth.",
-                   "<b>Like every RIFT synth:</b> a trig starts it; it keeps ringing while the track's AMP lets it, so shape it with the AMP envelope. It costs about half a FASCIA voice, and starts at one voice when picked."))
-        s.append(p("<span class=\"credit\">The resonator after Mutable Instruments' Rings (MIT, our own code). ATCK and HAMR play the Salamander Grand Piano V3 by Alexander Holm (CC-BY 3.0), the first 250 ms of three of its notes.</span>"))
-        s.append(table(STM, VESSEL))
+        s.append("<h2 id=\"strata\">STRATA</h2>")
+        s.append(p("Sound made of matter: twelve partials of a material that act on each other. Page 1 (MATTER) chooses the material and how its partials behave together; page 2 (SPECTRAL) bends and colours them; page 3 (TIME) decides how they are born, live and die, and the seed that gives each sound its hidden structure.",
+                   "<b>How to approach it:</b> start from the defaults: a plain harmonic tone. Turn SCAN through the materials (glass, bar, plate, bell...) and DETH for how long they ring. Then COHE for clang, EROD for crumbling, SETL for a sound that settles or falls apart, SPRD for partials entering one by one. Change SEED for another version of the same patch; p-lock it per step.",
+                   "<b>Like every RIFT synth:</b> a trig starts it; it keeps sounding while the track's AMP lets it, so shape it with the AMP envelope. With every mechanism at full it costs about as much as FASCIA."))
+        s.append(p("<span class=\"credit\">Concept: De-Pattern; mechanisms after Forge TME's VHIKK (our own code).</span>"))
+        s.append(table(STM, STRATA))
 
     if CNM:
         s.append("<h2 id=\"contact\">CONTACT (an FX machine)</h2>")
@@ -834,7 +838,7 @@ def build() -> str:
                 "[LEFT] / [RIGHT] (or [YES], or a knob) set the GUARD; [NO] goes back. Kept on the +Drive through power-off. "
                 "The GUARD leaves a voice out of an audio block when the DSP has no time left for it, so a heavy patch never makes the whole unit fall behind (silence until a restart, or a crash). "
                 "<b>LOOSE</b> (the default from v0.31) waits until the block is nearly full: more voices on a heavy patch, a crackle sometimes. <b>SAFE</b> (the only behaviour before v0.30, and the default in v0.30) leaves a voice out when its expected cost would not fit. "
-                "<b>OFF</b> never leaves a sounding voice out: the most voices, and a full patch crackles. It only holds a newly struck FASCIA or VESSEL note back a block when the block has too little time left for its first block (from v0.41), so a strike never runs the frame over. Even OFF keeps the stock's own share of the frame, so the unit never falls behind. "
+                "<b>OFF</b> never leaves a sounding voice out: the most voices, and a full patch crackles. It only holds a newly struck FASCIA or STRATA note back a block when the block has too little time left for its first block (from v0.41), so a strike never runs the frame over. Even OFF keeps the stock's own share of the frame, so the unit never falls behind. "
                 "If notes still drop on a patch you love, try OFF.")
     s.append("<h2 id=\"perf\">Performance</h2>" + ul(*perf))
 
@@ -848,13 +852,12 @@ def build() -> str:
 
 
 VERSIONS = [
-    ("0.43", "VESSEL", ["VESSEL, a new synth machine in STRATA's place: the resonator back with a hammer (HAMR), felt (FELT), stiff strings (STIF), unison strings (UNIS), a snap envelope and a pitch drop (SNAP, DROP, DTIM), a real grand piano's attack on the high notes (ATCK: the Salamander Grand, CC-BY 3.0), phase distortion (PD, SHPE, PDDC) and an even-harmonic saturation (SATR), on three pages with their own icons. STRATA is gone: a STRATA track opens as FM Tone.",
-                        "A chord that runs out of time no longer loses its last notes: a note held back is kept up to six blocks (4 ms) instead of one, so a big chord comes in a note or two a block.",
-                        "A SILT note the Digitone gives a voice another machine used plays at once: it waited 16 ms for SILT's lines to clear every time; now only a slot's first SILT note after power-on does.",
-                        "MOVE FOLDER (and a new folder) the +Drive refuses leaves the browser as it was: it showed the folder moved until power-on."]),
     ("0.42", "READOUT", ["The DSP's timing on screen: hold [FUNC] on RIFT SETTINGS (Performance: The DSP's timing).",
+                         "A chord that runs out of time no longer loses its last notes: a note held back is kept up to six blocks (4 ms) instead of one, so a big chord comes in a note or two a block.",
+                         "A SILT note the Digitone gives a voice another machine used plays at once: it waited 16 ms for SILT's lines to clear every time; now only a slot's first SILT note after power-on does.",
+                         "MOVE FOLDER (and a new folder) the +Drive refuses leaves the browser as it was: it showed the folder moved until power-on.",
                          "From DN2 mk2 v0.79: lighter idle frames; nothing of RIFT's drawn over Elektron's dialogs and pop-ups; the SMP tag gone from the top line; the browser's MOVE and MOVE FOLDER; a press on the drive pages read before the clock moves on.",
-                         "SILT and CHORUS wait for their tables at power-on, as ORGAN, LIGATURE and STRATA did: their tables now arrive over the link.",
+                         "SILT and CHORUS wait for their tables at power-on, as ORGAN, LIGATURE and STRATA do: their tables now arrive over the link.",
                          "CONTACT, one voice a track: the newest note owns the track again. STRATA's notes end only once every partial has passed its attack."]),
     ("0.41", "STRATA", ["STRATA, a new synth machine (after SPALL in MACHINE SEL): twelve partials that act on each other, on three pages (MATTER, SPECTRAL, TIME). It starts at one voice when picked, like FASCIA: it costs about as much as FASCIA.",
                         "FASCIA no longer turns crushed and gritty at three voices. The time guard counted a newly struck FASCIA note at 60,000 cycles (45,000 on LOOSE) when it costs about 95,000, so a third voice was let in that did not fit and the whole block ran late. A new note is now counted at its measured cost, and LOOSE only eases notes already sounding; CONTOUR, SPALL and STRATA had the same smaller under-count. On OFF a struck FASCIA or STRATA note still needs room for its first block (OFF could run the frame over before). CONTACT and CHORUS are now walked first, so under load they are never the voices left out (a click on the effect before).",
