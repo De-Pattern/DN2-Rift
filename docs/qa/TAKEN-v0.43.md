@@ -23,3 +23,10 @@ hand, never merged.
 | A VESSEL sound on v0.41 loads as FM Tone | **noted** | The release notes' "Going back" says RIFT's machines do not carry back. |
 | Type 30 is the load keep set's last | **noted** | JUNCTION takes DIGIDRUM's 22 (owner's option b); a type 31 needs a second word. |
 | **B3** (v0.42's first pass) the tables' wait after power-on | **measured, closed** | `scripts/probe_tables_wait.py` on the coupled emulator (both processors, v0.42's build): the link starts sending at the 2nd period and the tables are in at the 145th, **97 ms**, VESSEL's bank included. Under a tenth of a second once the link runs: no sign on the page needed. The notes' Known line says so. |
+
+## VESSEL left out (owner, 2026-12-02: "keep strata and leave out VESSEL")
+
+v0.42 and v0.43 keep STRATA; VESSEL is not in either. The VESSEL rows above (V-B1 to V-B4, the VESSEL step's
+locks, its model's tests, its sounds on v0.41) were decided on the VESSEL tree and do not apply to this one;
+the work stays on `archive/v50`. The B3 measurement included VESSEL's 12,000 B bank: without it the tables
+are smaller, so the wait is no longer.
