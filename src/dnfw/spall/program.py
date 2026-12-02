@@ -363,10 +363,11 @@ class SG(OP.OG):
             inc = Mv("a", L.A["inc"] + 4 * j)
             self.set(inc, mn(c("base") * exp2f(k(LV.LOG2K[j]) * c("ex")), k(LV.OSC_MAX)))
         self.set(c("rr"), t60(k(0.005) * exp2f(q("RING") * k(10.0))))
-        self.set(c("r2"), c("rr") * c("rr"))
         for nm, kn in (("a", "FRQA"), ("b", "FRQB")):
             self.set(c("w"), (k(30.0) * exp2f(q(kn) * k(9.0))) * k(LV.DT))
-            self.set(c("c" + nm), (k(2.0) * c("rr")) * sin_turns(c("w") + k(0.25)))
+            self.set(c("rq"), mn(c("rr"), k(1.0) - k(LV.Q_W) * c("w")))      # v0.43: Q under LV.Q_MAX
+            self.set(c("r2" + nm), c("rq") * c("rq"))
+            self.set(c("c" + nm), (k(2.0) * c("rq")) * sin_turns(c("w") + k(0.25)))
             self.set(c("g" + nm), sin_turns(c("w")) * k(LV.RES_GAIN))
         self.set(c("coup"), q("COUP") * k(0.9))
         self.set(c("mix"), q("MIX"))
@@ -475,11 +476,11 @@ class SG(OP.OG):
         self.set(V("age"), V("age") + k(1.0))
         # EDGE, the rings, the mix
         self.set(V("lp"), V("lp") + c("edge") * (c("x") - V("lp")))
-        self.set(c("v"), (V("lp") + c("ca") * V("ra1")) - c("r2") * V("ra2"))
+        self.set(c("v"), (V("lp") + c("ca") * V("ra1")) - c("r2a") * V("ra2"))
         self.set(V("ra2"), V("ra1"))
         self.set(V("ra1"), c("v"))
         self.set(c("ya"), c("v") * c("ga"))
-        self.set(c("v"), ((V("lp") + c("coup") * c("ya")) + c("cb") * V("rb1")) - c("r2") * V("rb2"))
+        self.set(c("v"), ((V("lp") + c("coup") * c("ya")) + c("cb") * V("rb1")) - c("r2b") * V("rb2"))
         self.set(V("rb2"), V("rb1"))
         self.set(V("rb1"), c("v"))
         self.set(c("yb"), c("v") * c("gb"))
