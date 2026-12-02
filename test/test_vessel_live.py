@@ -61,3 +61,44 @@ def test_a_quiet_voice_rests():
 def test_the_top_note_leaves_high_modes_out():
     y, v = render(notes={0: 127.0}, TUNE=127)
     assert np.isfinite(y).all() and np.abs(y).max() > 0.0
+
+
+def render_knobs(blocks, notes, knobs_of):
+    v = L.Voice(0)
+    out, n = [], 60.0
+    for b in range(blocks):
+        t = b in notes
+        if t:
+            n = notes[b]
+        kw = knobs_of(b)
+        out.append(v.block([kw.get(c, L.DEFAULTS[c]) for c in L.CONTROLS], t, n))
+    return np.concatenate(out)
+
+
+def rms_db(y, a, b):
+    seg = y[int(a * 48):int(b * 48)]
+    return 20 * np.log10(np.sqrt(np.mean(seg.astype(np.float64) ** 2)) + 1e-12)
+
+
+def test_atck_leaves_no_hole_on_the_top_notes():
+    """RIFT v0.43 (v0.42's review, V-B1): ATCK's hold and fade end with the bank's sample at any pitch: C8 and C9
+    with ATCK 127 never fall under -45 dB in the attack's first 250 ms (silent from 50 ms before)"""
+    for note in (108.0, 120.0):
+        y = render_knobs(400, {0: note}, lambda b: {"ATCK": 127})
+        assert min(rms_db(y, t, t + 10) for t in range(0, 250, 10)) > -45.0, note
+
+
+def test_a_short_damp_does_not_cut_the_attack():
+    """V-B2: DAMP 0, ATCK 127: the voice does not rest while the attack plays; when it ends, from under -50 dB"""
+    for note in (90.0, 96.0):
+        y = render_knobs(600, {0: note}, lambda b: {"ATCK": 127, "DAMP": 0})
+        nz = np.nonzero(y)[0]
+        assert len(nz) and abs(float(y[nz[-1]])) < 10 ** (-50 / 20), (note, float(y[nz[-1]]))
+
+
+def test_atck_turned_up_after_the_attack_plays_nothing_new():
+    """V-B3: the bank's clock runs from the strike: ATCK and HAMR turned up 300 ms into a ringing note (the bank
+    done) change nothing; before, a piano strike played with no key"""
+    plain = render_knobs(700, {0: 90.0}, lambda b: {})
+    late = render_knobs(700, {0: 90.0}, lambda b: {"ATCK": 127, "HAMR": 127} if b >= 450 else {})
+    assert np.array_equal(plain, late)

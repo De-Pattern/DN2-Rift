@@ -91,8 +91,11 @@ def mu_table() -> np.ndarray:
 
 
 MU = mu_table()
-ATK_HOLD, ATK_END = 6240, 12000              # ATCK: the sampled attack whole to 130 ms, gone at 250 ms
+ATK_HOLD, ATK_END = 6240, 12000              # ATCK: the sampled attack whole to 130 ms, gone at 250 ms (at its band's pitch)
 HAM_HOLD, HAM_END = 1440, 2160               # HAMR: its first 30 ms whole, gone at 45 ms
+# RIFT v0.43 (V-B1): the same, in the bank's own samples (16 kHz: a third): they end with the sample at any pitch
+ATK_HOLD_P, ATK_END_P = F(ATK_HOLD / 3), F(ATK_END / 3)
+HAM_HOLD_P, HAM_END_P = F(HAM_HOLD / 3), F(HAM_END / 3)
 SMP_GAIN = F(0.6)
 INV18 = F(1.0 / 18.0)
 RATIO = F(BANK_RATE / 48000.0)
@@ -303,30 +306,27 @@ class Voice:
         room = min(F(PD_ROOM * recip(F(f0 * F(48000.0)))), F(1.0))   # PD's warp less above about 2.5 kHz
         for i, a in enumerate(acc):
             y = F(a * g)
-            if (c.atck > F(0.0) or c.hamr > F(0.0)) and self.san < ATK_END:   # the piano's attack, the hammer
-                ip = int(self.spos)
-                if ip < BANK_N - 1:
+            ip = int(self.spos)
+            if ip < BANK_N - 1:                 # the bank's clock runs from the strike, whatever ATCK and HAMR
+                if c.atck > F(0.0) or c.hamr > F(0.0):   # read (RIFT v0.43, V-B3: turned up later, no strike)
                     s0, s1 = MU[BANK[self.sbase + ip]], MU[BANK[self.sbase + ip + 1]]
                     sm = F(s0 + F(F(self.spos - F(ip)) * F(s1 - s0)))
-                else:
-                    sm = F(0.0)
-                an = self.san
-                if an < ATK_HOLD:
-                    wa = F(1.0)
-                else:
-                    q = sin_turns(F(F(F(1.0) - F(F(an - ATK_HOLD) * F(1.0 / (ATK_END - ATK_HOLD)))) * F(0.25)))
-                    wa = F(q * q)
-                if an < HAM_HOLD:
-                    wh = F(1.0)
-                elif an < HAM_END:
-                    q = sin_turns(F(F(F(1.0) - F(F(an - HAM_HOLD) * F(1.0 / (HAM_END - HAM_HOLD)))) * F(0.25)))
-                    wh = F(q * q)
-                else:
-                    wh = F(0.0)
-                aw = F(c.atck * wa)
-                y = F(F(y * F(F(1.0) - aw)) + F(F(F(aw + F(c.hamr * wh)) * sm) * F(c.lev * SMP_GAIN)))
+                    an = self.spos              # V-B1: the hold and the fade counted in the bank's own samples,
+                    if an < ATK_HOLD_P:         # so they end with it at every pitch
+                        wa = F(1.0)
+                    else:
+                        q = sin_turns(F(F(F(1.0) - F(F(an - ATK_HOLD_P) * F(1.0 / (ATK_END_P - ATK_HOLD_P)))) * F(0.25)))
+                        wa = F(q * q)
+                    if an < HAM_HOLD_P:
+                        wh = F(1.0)
+                    elif an < HAM_END_P:
+                        q = sin_turns(F(F(F(1.0) - F(F(an - HAM_HOLD_P) * F(1.0 / (HAM_END_P - HAM_HOLD_P)))) * F(0.25)))
+                        wh = F(q * q)
+                    else:
+                        wh = F(0.0)
+                    aw = F(c.atck * wa)
+                    y = F(F(y * F(F(1.0) - aw)) + F(F(F(aw + F(c.hamr * wh)) * sm) * F(c.lev * SMP_GAIN)))
                 self.spos = F(self.spos + self.sinc)
-                self.san = an + 1
             if c.snap_on:
                 y = F(y * self.env)
                 self.env = F(self.env * c.snap_k)
@@ -353,7 +353,8 @@ class Voice:
         peak = F(0.0)
         for a in acc:
             peak = max(peak, F(abs(a)))
-        if self.exc >= EXC_END and peak < IDLE:
+        attack = (c.atck > F(0.0) or c.hamr > F(0.0)) and int(self.spos) < BANK_N - 1
+        if self.exc >= EXC_END and peak < IDLE and not attack:   # V-B2: not while the attack plays
             self.on = 0
             self.y1[:] = 0
             self.y2[:] = 0

@@ -611,11 +611,8 @@ class RG(OP.OG):
                 self.set(c("v"), Mv("i", 4, 0))
                 self.set(c("o"), c("v") * c("g"))
 
-                def smp():                     # live: the piano's attack and the hammer, from the bank
+                def smp():                     # live: the piano's attack and the hammer, from the bank (ip < BANK_N - 1)
                     p_ = self.p
-                    self.ld(0, V("spos"))
-                    p_.trunc(1, 0)
-                    p_.st(C["ip"], 1)
 
                     def read():
                         for nm, off in (("s0", 0), ("s1", 1)):
@@ -648,28 +645,27 @@ class RG(OP.OG):
                             p_.ldi(0, 0, 3)
                             self.st(c(nm), 0)
                         self.set(c("sm"), c("s0") + (V("spos") - fi(c("ip"))) * (c("s1") - c("s0")))
-                    self.icmp(c("ip"), "LT", LV.BANK_N - 1, read, lambda: self.fz(c("sm")))
+                    read()
                     def atk_fade():
-                        self.set(c("q"), sin_turns((k(1.0) - (fi(V("san")) - k(float(LV.ATK_HOLD))) * k(float(F(1.0 / (LV.ATK_END - LV.ATK_HOLD))))) * k(0.25)))
+                        self.set(c("q"), sin_turns((k(1.0) - (V("spos") - k(LV.ATK_HOLD_P)) * k(float(F(1.0 / (LV.ATK_END_P - LV.ATK_HOLD_P))))) * k(0.25)))
                         self.set(c("wa"), c("q") * c("q"))
-                    self.icmp(V("san"), "LT", LV.ATK_HOLD, lambda: self.set(c("wa"), k(1.0)), atk_fade)
+                    self.cmp(V("spos"), "LT", k(LV.ATK_HOLD_P), lambda: self.set(c("wa"), k(1.0)), atk_fade)
 
                     def ham_fade():
-                        self.set(c("q"), sin_turns((k(1.0) - (fi(V("san")) - k(float(LV.HAM_HOLD))) * k(float(F(1.0 / (LV.HAM_END - LV.HAM_HOLD))))) * k(0.25)))
+                        self.set(c("q"), sin_turns((k(1.0) - (V("spos") - k(LV.HAM_HOLD_P)) * k(float(F(1.0 / (LV.HAM_END_P - LV.HAM_HOLD_P))))) * k(0.25)))
                         self.set(c("wh"), c("q") * c("q"))
-                    self.icmp(V("san"), "LT", LV.HAM_HOLD, lambda: self.set(c("wh"), k(1.0)),
-                              lambda: self.icmp(V("san"), "LT", LV.HAM_END, ham_fade, lambda: self.fz(c("wh"))))
+                    self.cmp(V("spos"), "LT", k(LV.HAM_HOLD_P), lambda: self.set(c("wh"), k(1.0)),
+                             lambda: self.cmp(V("spos"), "LT", k(LV.HAM_END_P), ham_fade, lambda: self.fz(c("wh"))))
                     self.set(c("aw"), c("atck") * c("wa"))
                     self.set(c("o"), (c("o") * (k(1.0) - c("aw"))) + ((c("aw") + c("hamr") * c("wh")) * c("sm")) * (c("lev") * k(LV.SMP_GAIN)))
-                    self.set(V("spos"), V("spos") + V("sinc"))
-                    self.ld(13, V("san"))
-                    p_.iconst(12, 1)
-                    p_.iop(13, 12, "+", 13)
-                    self.st(V("san"), 13)
 
-                def any_smp():
-                    self.icmp(V("san"), "LT", LV.ATK_END, smp)
-                self.cmp(c("atck"), "GT", k(0.0), any_smp, lambda: self.cmp(c("hamr"), "GT", k(0.0), any_smp))
+                def clock():                   # RIFT v0.43 (V-B3): the bank's clock from the strike, always
+                    self.cmp(c("atck"), "GT", k(0.0), smp, lambda: self.cmp(c("hamr"), "GT", k(0.0), smp))
+                    self.set(V("spos"), V("spos") + V("sinc"))
+                self.ld(0, V("spos"))
+                p.trunc(1, 0)
+                p.st(C["ip"], 1)
+                self.icmp(c("ip"), "LT", LV.BANK_N - 1, clock)
 
                 def snap():
                     self.set(c("o"), c("o") * V("env"))
@@ -725,7 +721,14 @@ class RG(OP.OG):
                 p.seti(4, 12)
                 p.fconst(5, 0.0)
                 p.loop_r(10, 2 * MY, lambda: p.stpost(4, 5), one=11)
-            self.icmp(V("exc"), "GE", LV.EXC_END, lambda: self.cmp(c("peak"), "LT", k(LV.IDLE), rest))
+            def quiet():                       # V-B2: not while the attack plays (ATCK or HAMR up, the bank not done)
+                def ends():
+                    self.ld(0, V("spos"))
+                    p.trunc(1, 0)
+                    p.st(C["ip"], 1)
+                    self.icmp(c("ip"), "GE", LV.BANK_N - 1, rest)
+                self.cmp(c("atck"), "GT", k(0.0), ends, lambda: self.cmp(c("hamr"), "GT", k(0.0), ends, rest))
+            self.icmp(V("exc"), "GE", LV.EXC_END, lambda: self.cmp(c("peak"), "LT", k(LV.IDLE), quiet))
             self.set(V("pidx"), V("pidx") * c("pd_k"))
         self.icmp(c("bad"), "NE", 0, blown, fine)
 
