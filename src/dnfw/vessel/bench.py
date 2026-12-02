@@ -46,7 +46,10 @@ class Frame(FB.Frame):
 
 def table_mem(L: P.Layout) -> dict[int, int]:
     data = P.tables_bytes()
-    return {L.tables + 4 * k: struct.unpack_from("<I", data, 4 * k)[0] for k in range(len(data) // 4)}
+    out = {L.tables + 4 * k: struct.unpack_from("<I", data, 4 * k)[0] for k in range(len(data) // 4)}
+    bank = P.bank_bytes()                         # ATCK / HAMR's bank (over the link, as the tables)
+    out.update({L.bank + 4 * k: struct.unpack_from("<I", bank, 4 * k)[0] for k in range(len(bank) // 4)})
+    return out
 
 
 class Dsp:

@@ -1,4 +1,4 @@
-"""RESONATOR's DDR tables as the build ships them, read from the committed ddr.json (no numpy: the build
+"""VESSEL's DDR tables as the build ships them, read from the committed ddr.json (no numpy: the build
 also runs in the browser patcher). dnfw.vessel.program.write_ddr_json writes the file;
 test_vessel_program holds the two equal."""
 from __future__ import annotations
@@ -13,3 +13,9 @@ DDR_JSON = pathlib.Path(__file__).with_name("ddr.json")
 def tables_bytes() -> bytes:
     words = [int(v, 16) for v in json.loads(DDR_JSON.read_text(encoding="utf-8"))["words"]]
     return struct.pack(f"<{len(words)}I", *words)
+
+
+def bank_bytes() -> bytes:
+    """RIFT v0.43: ATCK / HAMR's bank (bank.json: Salamander's attacks, mu-law), padded to whole words"""
+    data = bytes.fromhex(json.loads(pathlib.Path(__file__).with_name("bank.json").read_text(encoding="utf-8"))["mulaw"])
+    return data + bytes(-len(data) % 4)

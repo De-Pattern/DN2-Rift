@@ -141,8 +141,8 @@ VOICE_WORDS = VOICE.n
 # audition patch strikes at 94,510): it has played on units since v0.45 under it; a measured reserve first
 LIGHT_FLOOR = 30_000
 STRATA_FLOOR = 108_000
-# RIFT v0.43: VESSEL in STRATA's place; its floor STRATA's until its rprof measures it (an overestimate errs safe)
-VESSEL_FLOOR = STRATA_FLOOR
+# RIFT v0.43: VESSEL in STRATA's place, its floor from its rprof
+VESSEL_FLOOR = 60_000           # rprof NOHOOK 2026-12-02: VESSEL's heaviest strike 51,530, ringing about 50,300 (FASCIA's margin)
 LIG_FLOOR = 44_000
 # RIFT v0.41 (the owner, 2026-12-01: FASCIA crushed at three voices): FASCIA's own floor, from its measured
 # strike (rprof NOHOOK, 94,510) with STRATA's margin. It was the default FLOOR (60,000): a note struck on a resting

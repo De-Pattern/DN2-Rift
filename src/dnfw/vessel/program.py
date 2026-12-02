@@ -41,7 +41,8 @@ assert BLOCK == LV.SUB
 # -- the voice's words (in the slot's FASCIA state) ------------------------------------------------
 VOICE = St().w("on", "pending", "fading")
 assert [VOICE[x] for x in ("on", "pending", "fading")] == [FP_.VOICE[x] for x in ("on", "pending", "fading")]
-VOICE.w("magic", "rng", "exc", "nenv", "nlp", "note", "env", "drop", "dcx", "dcy", "pend", "ph", "pfol", "pidx")
+VOICE.w("magic", "rng", "exc", "nenv", "nlp", "note", "env", "drop", "dcx", "dcy", "pend", "ph", "pfol", "pidx",
+        "spos", "sinc", "sbase", "san")
 VOICE.w("y1", n=MY).w("y2", n=MY)
 VOICE_WORDS = VOICE.n
 assert VOICE.n < FP_.VOICE["FO"] + FP_.FORM["wetok"]          # fascia.program.off's other word is past ours
@@ -51,7 +52,9 @@ assert 4 * VOICE_WORDS <= STRIDE
 TAB = {"KREC": (0, 4 * NK)}
 TAB["ANCH"] = (TAB["KREC"][1], 3 * M)
 TAB["FELTW"] = (TAB["ANCH"][0] + TAB["ANCH"][1], M)
-TABLE_WORDS = TAB["FELTW"][0] + TAB["FELTW"][1]
+TAB["MU"] = (TAB["FELTW"][0] + TAB["FELTW"][1], 256)
+TABLE_WORDS = TAB["MU"][0] + TAB["MU"][1]
+BANK_WORDS = (len(LV.BANK) + 3) // 4            # ATCK/HAMR's bank: bytes, four a word (little end first)
 
 
 def _krec() -> list[int]:
@@ -67,9 +70,14 @@ def _krec() -> list[int]:
 
 
 def tables_bytes() -> bytes:
-    ws = _krec() + [bits(f32(float(x))) for x in LV.ANCH.reshape(-1)] + [bits(f32(float(x))) for x in LV.FELT_W]
+    ws = _krec() + [bits(f32(float(x))) for x in LV.ANCH.reshape(-1)] + [bits(f32(float(x))) for x in LV.FELT_W] \
+        + [bits(f32(float(x))) for x in LV.MU]
     assert len(ws) == TABLE_WORDS
     return struct.pack(f"<{TABLE_WORDS}I", *ws)
+
+
+def bank_bytes() -> bytes:
+    return bytes(LV.BANK) + bytes(4 * BANK_WORDS - len(LV.BANK))
 
 
 def write_ddr_json() -> None:
@@ -88,13 +96,17 @@ def k(x) -> Kc:
 _SRC = pathlib.Path(__file__).read_text(encoding="utf-8")
 WORDS = tuple(sorted(set(re.findall(r'\bc\("([A-Za-z_0-9]+)"\)', _SRC)) | set(re.findall(r'\bci\("([A-Za-z_0-9]+)"\)', _SRC))
                      | set(re.findall(r'\bC\["([A-Za-z_0-9]+)"\]', _SRC))
-                     | {"trig", "nn", "k146", "tmp0", "tmp1", "cnt0", "cnt1", "cnt2", "krp", "kep", "vba", "outp", "sq_x"}))
+                     | {"trig", "nn", "k146", "tmp0", "tmp1", "cnt0", "cnt1", "cnt2", "krp", "kep", "vba", "outp", "sq_x", "ip"}))
 ARRAYS = {"eff": NK, "ex": BLOCK, "acc": BLOCK, "mc": 3 * MY}
 
 
 class Layout:
-    def __init__(self, fascia: FP_.Layout, tables: int):
+    def __init__(self, fascia: FP_.Layout, tables: int, bank: int | None = None):
         self.fl = fascia
+        if bank is None:
+            from ..waverider import dsp
+            bank = dsp.VESSEL_BANK_DDR
+        self.bank = bank
         self.state, self.state2 = fascia.state, fascia.state2
         self.t_word = fascia.C["t"]
         self.stolen, self.strikes = fascia.stolen, fascia.strikes
@@ -336,10 +348,29 @@ class RG(OP.OG):
         self.set(c("up"), e("PDDC") * k(LV.INV127))
         self.set(c("pd_k"), expf(k(0.0) - k(float(F(F(LV.SUB) * LV.DT))) * recip(k(0.05) + k(2.0) * (c("up") * c("up")))))
 
-        def start_drop():
-            self.set(self.V("drop"), c("drop0"))
-            self.iset(self.V("pend"), 0)
+        def start_drop():                       # the strike's settings once the controls are known (live: at the trig)
+            V = self.V
+            self.set(V("drop"), c("drop0"))
+            self.iset(V("pend"), 0)
+            # ATCK / HAMR: the nearest band (the first of equals), read at the note's ratio from its start
+            self.iset(c("bi"), 0)
+            self.set(c("bd"), FP_.ab(c("pitch") - k(float(LV.BANDS[0]))))
+            for j in range(1, len(LV.BANDS)):
+                def nearer(j=j):
+                    self.iset(c("bi"), j)
+                    self.set(c("bd"), FP_.ab(c("pitch") - k(float(LV.BANDS[j]))))
+                self.cmp(FP_.ab(c("pitch") - k(float(LV.BANDS[j]))), "LT", c("bd"), nearer)
+            for j in range(len(LV.BANDS)):
+                def at(j=j):
+                    self.iset(V("sbase"), j * LV.BANK_N)
+                    self.set(V("sinc"), exp2f((c("pitch") - k(float(LV.BANDS[j]))) * k(INV12)) * k(LV.RATIO))
+                self.icmp(c("bi"), "EQ", j, at)
+            self.fz(V("spos"))
+            self.iset(V("san"), 0)
         self.icmp(self.V("pend"), "NE", 0, start_drop)
+        self.set(c("regw"), mn(mx((c("pitch") - k(60.0)) * k(LV.INV18), k(0.0)), k(1.0)))
+        self.set(c("atck"), (e("ATCK") * k(LV.INV127)) * c("regw"))
+        self.set(c("hamr"), e("HAMR") * k(LV.INV127))
 
     def exciter(self) -> None:
         """live's exciter: the block's 32 samples into ex"""
@@ -541,10 +572,17 @@ class RG(OP.OG):
         p, C, L = self.p, self.L.C, self.L
         c, V = self.c, self.V
         self.iset(c("bad"), 0)
-        for j in range(BLOCK):
-            self.cmp(self.a("acc", j), "GT", k(-LV.GUARD),
-                     lambda j=j: self.cmp(self.a("acc", j), "LT", k(LV.GUARD), None, lambda: self.iset(c("bad"), 1)),
+        p.iconst(0, L.A["acc"])                # (a loop, not 32 tests: the DSP's upload room, v0.43)
+        p.st(C["xp"], 0)
+
+        def check():
+            self.ptr(4, "xp")
+            self.set(c("v"), Mv("i", 4, 0))
+            self.cmp(c("v"), "GT", k(-LV.GUARD),
+                     lambda: self.cmp(c("v"), "LT", k(LV.GUARD), None, lambda: self.iset(c("bad"), 1)),
                      lambda: self.iset(c("bad"), 1))
+            self.bump("xp", 4)
+        p.loop(C["cnt0"], BLOCK, check)
 
         def blown():                           # live: Voice(t) again (the next block's fresh), silence
             self.iset(V("on"), 0)
@@ -572,6 +610,66 @@ class RG(OP.OG):
                 self.ptr(4, "xp")
                 self.set(c("v"), Mv("i", 4, 0))
                 self.set(c("o"), c("v") * c("g"))
+
+                def smp():                     # live: the piano's attack and the hammer, from the bank
+                    p_ = self.p
+                    self.ld(0, V("spos"))
+                    p_.trunc(1, 0)
+                    p_.st(C["ip"], 1)
+
+                    def read():
+                        for nm, off in (("s0", 0), ("s1", 1)):
+                            p_.ld(9, C["ip"])
+                            self.ld(10, V("sbase"))
+                            p_.iop(9, 9, "+", 10)
+                            if off:
+                                p_.iconst(10, off)
+                                p_.iop(9, 9, "+", 10)
+                            p_.iconst(10, 3)
+                            p_.iop(11, 9, "AND", 10)      # the byte in its word
+                            p_.lsh(9, 9, -2)
+                            p_.lsh(9, 9, 2)
+                            p_.iconst(10, L.bank)
+                            p_.iop(9, 10, "+", 9)
+                            p_.seti(3, 9)
+                            p_.ldi(9, 0, 3)
+                            p_.lsh(11, 11, 3)              # x 8 bits
+                            p_.iconst(10, 0)
+                            p_.iop(10, 10, "-", 11)
+                            p_.e("R9 = LSHIFT R9 BY R10;")
+                            if p_.run:
+                                p_.setR(9, (p_.r[9] & 0xFFFFFFFF) >> (p_.r[11] & 31))
+                            p_.iconst(10, 0xFF)
+                            p_.iop(9, 9, "AND", 10)
+                            p_.lsh(9, 9, 2)
+                            p_.iconst(10, L.tables + 4 * TAB["MU"][0])
+                            p_.iop(9, 10, "+", 9)
+                            p_.seti(3, 9)
+                            p_.ldi(0, 0, 3)
+                            self.st(c(nm), 0)
+                        self.set(c("sm"), c("s0") + (V("spos") - fi(c("ip"))) * (c("s1") - c("s0")))
+                    self.icmp(c("ip"), "LT", LV.BANK_N - 1, read, lambda: self.fz(c("sm")))
+                    def atk_fade():
+                        self.set(c("q"), sin_turns((k(1.0) - (fi(V("san")) - k(float(LV.ATK_HOLD))) * k(float(F(1.0 / (LV.ATK_END - LV.ATK_HOLD))))) * k(0.25)))
+                        self.set(c("wa"), c("q") * c("q"))
+                    self.icmp(V("san"), "LT", LV.ATK_HOLD, lambda: self.set(c("wa"), k(1.0)), atk_fade)
+
+                    def ham_fade():
+                        self.set(c("q"), sin_turns((k(1.0) - (fi(V("san")) - k(float(LV.HAM_HOLD))) * k(float(F(1.0 / (LV.HAM_END - LV.HAM_HOLD))))) * k(0.25)))
+                        self.set(c("wh"), c("q") * c("q"))
+                    self.icmp(V("san"), "LT", LV.HAM_HOLD, lambda: self.set(c("wh"), k(1.0)),
+                              lambda: self.icmp(V("san"), "LT", LV.HAM_END, ham_fade, lambda: self.fz(c("wh"))))
+                    self.set(c("aw"), c("atck") * c("wa"))
+                    self.set(c("o"), (c("o") * (k(1.0) - c("aw"))) + ((c("aw") + c("hamr") * c("wh")) * c("sm")) * (c("lev") * k(LV.SMP_GAIN)))
+                    self.set(V("spos"), V("spos") + V("sinc"))
+                    self.ld(13, V("san"))
+                    p_.iconst(12, 1)
+                    p_.iop(13, 12, "+", 13)
+                    self.st(V("san"), 13)
+
+                def any_smp():
+                    self.icmp(V("san"), "LT", LV.ATK_END, smp)
+                self.cmp(c("atck"), "GT", k(0.0), any_smp, lambda: self.cmp(c("hamr"), "GT", k(0.0), any_smp))
 
                 def snap():
                     self.set(c("o"), c("o") * V("env"))
