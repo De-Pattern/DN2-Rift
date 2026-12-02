@@ -3498,12 +3498,19 @@ def step_mainrec(init, sound, machines, blocks) -> dict:
                     diffs.append(abs(heard - mx[32 * b + k] - got[f] * 0.25))
         pv_ok = max(diffs) < 1e-4 and max(abs(x) for x in got[:64]) > 0.05
     f32 = lambda x: V.bits_f32(bits(x))         # noqa: E731  (as the DSP holds it)
-    tap_ok = ok and all(all(t[k] == f32(mixL[32 * b + k]) and t[32 + k] == f32(mixR[32 * b + k])
-                            for k in range(32)) for b, t in enumerate(taps))
+    # v0.43 (the runner's G3 and G12): stock's pan stage now writes the voices' stereo buffers (they stayed zero
+    # under the pinned runner, so the tap equalled the poked mix bit for bit), and the master-mix call adds them:
+    # the tap is the poked mix plus what the stock voices sound. Held to the poked mix within 1e-6 (measured:
+    # 3e-8, a float's rounding of the near-silent voices) on the blocks before the recording plays back on its
+    # ONESHOT track (from block n + 5 the slot's own playback is in the mix, as it is on the unit)
+    tap_ok = ok and len(taps) >= n + 4 and all(
+        all(abs(t[k] - f32(mixL[32 * b + k])) <= 1e-6 and abs(t[32 + k] - f32(mixR[32 * b + k])) <= 1e-6
+            for k in range(32)) for b, t in enumerate(taps[:n + 4]))
     back = max((abs(x) for x in played), default=0.0)
     checks = {
         "every block ran, through the per-block routine and the driver's master-mix call": ok,
-        "the MAIN tap is each block's whole master mix, as the master-mix call takes it": tap_ok,
+        "the MAIN tap is each block's whole master mix, as the master-mix call takes it (within 1e-6 of the mix "
+        "poked, before its own playback)": tap_ok,
         "MAIN, L+R, into SAMP 6 (a regular slot): its entry, 32 n frames, int16 in the recordings' area":
             ok and words[0] == dsp.SMP_POOL_DDR + SM.REC_OFFSET + 0x8000 * 512 and words[1] == 32 * n
             and words[3] & 0xFF == SM.FMT_I16,
