@@ -27,7 +27,7 @@ CLAUDE.md's rules and the owner's decisions; nothing merged from the branch.
 | B1 GUARD OFF can run the frame over | **taken (v0.41)** | `perc.guard._mask_only`: in OFF a struck note is expected at its floor less P/8 (FASCIA, STRATA about 25,000; light machines nothing); a sounding voice still never left out. |
 | B2 FASCIA's first-note floor half its strike | **taken (v0.41)** | FASCIA_FLOOR 108,000; LOOSE no longer eases floors (`_floor_after_mode`). |
 | B3 stacked margins | **deferred** | Waits for A3's worst-slack readings, as QA advises. |
-| B4 FX machines dropped first | **taken (v0.41)** | `perc.program.mnm_ages`: CONTACT and CHORUS get sort key age 0, walked first; test_fair_turns' new case and control. |
+| B4 FX machines dropped first | **taken (v0.41)** | `perc.program.mnm_ages`: CONTACT and CHORUS walked first. First form (key age 0, u) broke the runner's CONTACT case "one voice a track" (an older note walked first kept the track); now the FX keys get the top bit (the order's compare is signed): first, newest first among themselves, an empty slot last. test_fair_turns' case, its control, and the FX order among themselves. |
 | C1/C2 FASCIA instruction-bound; inner loop rewrite about 6 % | **noted** | The speed plan's order stands; estimate corrected to 6 %. |
 | C3 idle LIGATURE LFOs | **deferred to v0.43** | A sound question at note-on (the phase); for the owner's ear. |
 | D docs (dsp-time "idles" wording, dsp-cost table, ledger rows) | **taken for v0.42** | Docs only. |
