@@ -307,8 +307,10 @@ def mnm_ages(p: Prog, L: M.Layout) -> None:
         # RIFT v0.41 (QA's deep read of v0.39, B4): the FX machines (CONTACT 27, CHORUS 28) walked first. They sit on
         # one long note, so by age they were always last in the order and the first left out on a short block, their
         # output zeroed for that block and back the next: a click on the effect, on the heaviest projects. Their cost
-        # is steady and known; their sort key is now age 0 (u), with this block's new notes. One loop over the slots
-        # (not unrolled: the DSP's upload room). R9 u; R2 its type (half() clobbers R0, R1, R12, I1).
+        # is steady and known; their sort key gets its top bit set (the order's compare is signed), so every FX slot
+        # comes before every synth voice and the FX slots keep their own order by age among themselves (the newest
+        # note of an FX track is walked first and owns the track's block, CONTACT's one-voice rule). One loop over
+        # the slots (not unrolled: the DSP's upload room). R9 u; R2 its type (half() clobbers R0, R1, R12, I1).
         from ..contact import machines as _CN
         from ..chorus import machines as _CH
         assert _CH.TYPE == _CN.TYPE + 1
@@ -328,7 +330,14 @@ def mnm_ages(p: Prog, L: M.Layout) -> None:
                 p.iconst(11, sorts)
                 p.iop(13, 11, "+", 13)
                 p.seti(1, 13)
-                p.sti(0, 1, 9)                 # SORTS[u] = u: age 0
+                p.ldi(10, 0, 1)
+                p.iconst(12, MNM_NONE)
+
+                def first():
+                    p.iconst(12, -0x80000000)
+                    p.iop(10, 10, "OR", 12)
+                    p.sti(0, 1, 10)            # SORTS[u] |= 1 << 31: first, in age order
+                p.if_(10, "LT", 12, first, kind="i")   # (an empty slot, MNM_NONE, stays last)
             p.ifz(12, "EQ", put)
             p.iconst(12, 1)
             p.iop(9, 9, "+", 12)
