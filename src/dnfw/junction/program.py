@@ -1,0 +1,1092 @@
+"""JUNCTION's DSP program (machine type 22, DIGIDRUM's slot; RIFT v0.43): `dnfw.junction.live.Voice` on the SHARC,
+in PERC's two-backend DSL on FASCIA's expression compiler with ORGAN's leaves, as DIGIDRUM's was. The same calls
+are the assembly text and, run in Python, its exact model; test_junction_program holds the run mode to live.Voice
+bit for bit.
+
+**Where it runs.** Inside FASCIA's program, as DIGIDRUM did: FASCIA's walk renders a slot whose frame type word is
+22 with this, under the same guard. Its voice lives in the slot's FASCIA state; the walk's type change clears its
+magic.
+
+**Its tables** go over the link at power-on (LINK_TABLES): the knobs' records (KREC) and, a block a type, the
+type's network (compiled by tables.compiled: base arrays, seven topologies, INJ's patterns, the modulation rows).
+
+**The trig** (`j_trig`, a routine) builds the hit as live.Hit: the type's arrays into the transient block `ar`
+(rate loss th tr jit drop pj hy by edge, leak inj pv by node) and `ps` (pf sat ilen bias mem), PITCH, TUNE, PNCH,
+DEC, the rows, page 4, then the voice's own words. **The block** (`j_render`): the coefficients from the stored
+energy, then 32 samples of the network.
+"""
+from __future__ import annotations
+
+import pathlib
+import re
+import struct
+
+import numpy as np
+
+from ..fascia import program as FP_
+from ..fascia.program import E, Kc, Mv, St, w, fi, recip, mn, mx, _xs_leaf, STRIDE, BLOCK, BUFFERS
+from ..organ import program as OP
+from ..organ.program import exp2f, expf, sin_turns
+from ..perc import program as PP
+from ..perc.dsl import Mem, f32, bits
+from . import live as LV
+from . import tables as T_
+
+F = np.float32
+TYPE = 22
+NK = 32
+MAGIC = 0x4A4E4321                     # 'JNC!'
+EM, NM = T_.E_MAX, T_.N_MAX
+assert BLOCK == LV.SUB
+TYPES = LV.TYPES
+
+# -- the voice's words (in the slot's FASCIA state) ------------------------------------------------
+VOICE = St().w("on", "pending", "fading")
+assert [VOICE[x] for x in ("on", "pending", "fading")] == [FP_.VOICE[x] for x in ("on", "pending", "fading")]
+VOICE.w("magic", "rng", "n", "e0", "E", "N", "ilen", "trans", "pf", "sat", "n_sat", "gain", "w_inj", "dcx", "dcy")
+for _a in ("v", "sh", "inj", "pv"):
+    VOICE.w(_a, n=NM)
+for _a in ("j", "cond", "cc", "ss", "ea", "eb", "rate", "drop", "damp", "th", "tl", "tr", "jit", "diode", "pj"):
+    VOICE.w(_a, n=EM)
+VOICE_WORDS = VOICE.n
+assert VOICE.n < FP_.VOICE["FO"] + FP_.FORM["wetok"]
+assert 4 * VOICE_WORDS <= STRIDE
+
+# -- the tables (DDR, over the link): the knobs' records, then a block a type ------------------------
+R_MAX = 48                              # modulation rows a type (tables.compiled), at most
+TOPO_W = 2 + 2 * EM
+TB = {"n": 0, "e_base": 1, "pf": 2, "sat": 3, "ilen": 4, "gain": 5, "topo": 6}
+TB["base"] = TB["topo"] + len(T_.TOPOS) * TOPO_W            # rate loss th tr jit drop pj diode (12 each)
+TB["node"] = TB["base"] + 8 * EM                            # leak inj pv (8 each)
+TB["pat"] = TB["node"] + 3 * NM                             # INJ's four patterns
+TB["nrows"] = TB["pat"] + 4 * NM
+TB["rows"] = TB["nrows"] + 1                                # (ci, tgt, mask, kind, amt) each
+TYPE_WORDS = TB["rows"] + 5 * R_MAX
+KREC_WORDS = 4 * NK
+TABLE_WORDS = KREC_WORDS + len(TYPES) * TYPE_WORDS
+BASE_ORDER = ("rate", "loss", "th", "tr", "jit", "drop", "pj", "diode")
+assert T_.EDGE_T == ("rate", "loss", "th", "tr", "jit", "drop", "pj", "hy")
+
+
+def _krec() -> list[int]:
+    from . import machines as JM
+    from ..fascia import machines as FM
+    out = []
+    for cn in JM.CONTROLS:
+        _rid, slot, lo, top = FM.SLOTS[JM.RIDES[cn]]
+        assert lo == 0
+        n = len(JM.CHOICES[cn]) if JM.is_choice(cn) else 0
+        scale = 0 if top == 127 else bits(f32(254.0 / (200 if top == 100 else 240)))
+        out += [168 + 2 * slot, top, n, scale]
+    return out
+
+
+def _fw(x) -> int:
+    return bits(f32(x))
+
+
+def _type_words(ty: str) -> list[int]:
+    T = LV.CT[ty]
+    ws = [0] * TYPE_WORDS
+    ws[TB["n"]], ws[TB["e_base"]] = T["n"], T["e_base"]
+    ws[TB["pf"]], ws[TB["sat"]], ws[TB["ilen"]], ws[TB["gain"]] = (_fw(T[k]) for k in ("pf", "sat", "ilen", "gain"))
+    for i, (en, ee, ea, eb) in enumerate(T["topo"]):
+        at = TB["topo"] + i * TOPO_W
+        ws[at], ws[at + 1] = en, ee
+        ws[at + 2:at + 2 + EM] = ea
+        ws[at + 2 + EM:at + 2 + 2 * EM] = eb
+    nb = T["e_base"]
+    for a, nm in enumerate(BASE_ORDER):
+        for i in range(EM):
+            x = T[nm][i % nb]
+            ws[TB["base"] + a * EM + i] = int(x) if nm == "diode" else _fw(x)
+    for a, nm in enumerate(("leak", "inj", "pv")):
+        xs = list(T[nm]) + [1.0 if nm == "leak" else 0.0] * (NM - len(T[nm]))
+        for i in range(NM):
+            ws[TB["node"] + a * NM + i] = _fw(xs[i])
+    for a, pat in enumerate(T["inj_pat"]):
+        for i in range(NM):
+            ws[TB["pat"] + a * NM + i] = _fw(pat[i])
+    assert len(T["rows"]) <= R_MAX, (ty, len(T["rows"]))
+    ws[TB["nrows"]] = len(T["rows"])
+    for r, (ci, tgt, mask, kind, amt) in enumerate(T["rows"]):
+        ws[TB["rows"] + 5 * r:TB["rows"] + 5 * r + 5] = [ci, tgt, mask, kind, _fw(amt)]
+    return ws
+
+
+def tables_bytes() -> bytes:
+    ws = _krec()
+    for ty in TYPES:
+        ws += _type_words(ty)
+    assert len(ws) == TABLE_WORDS
+    return struct.pack(f"<{TABLE_WORDS}I", *ws)
+
+
+def k(x) -> Kc:
+    return Kc(float(F(x)))
+
+
+# -- the block's words (FASCIA's transient arrays) --------------------------------------------------
+_SRC = pathlib.Path(__file__).read_text(encoding="utf-8")
+WORDS = tuple(sorted(set(re.findall(r'\bc\("([A-Za-z_0-9]+)"\)', _SRC))
+                     | {"trig", "nn", "vv", "k146", "cnt0", "cnt1", "cnt2", "krp", "kep", "vba", "outp", "tb", "ep",
+                        "ix", "bit", "rp", "tgt", "pp", "pa", "pb", "src", "o", "pm", "kind", "mask", "kq", "trans"}))
+ARRAYS = {"eff": NK, "ar": 8 * EM + 3 * NM, "ps": 5}
+AR_NODE = 8 * EM                       # leak, inj, pv in `ar` from here
+
+
+class Layout:
+    def __init__(self, fascia: FP_.Layout, tables: int):
+        self.fl = fascia
+        self.state, self.state2 = fascia.state, fascia.state2
+        self.t_word = fascia.C["t"]
+        self.stolen, self.strikes = fascia.stolen, fascia.strikes
+        self.tables = tables
+        at = fascia.arrays
+        self.C = {}
+        for name in WORDS:
+            self.C[name] = at
+            at += 4
+        self.A = {}
+        for name, n in ARRAYS.items():
+            self.A[name] = at
+            at += 4 * n
+        self.words_end = at
+        assert at <= fascia.scratch_end, (at - fascia.scratch_end, "JUNCTION's words must fit in FASCIA's arrays")
+        self.scratch, self.scratch_end, self.base5 = fascia.scratch, fascia.scratch_end, fascia.base5
+        self.rets = fascia.rets
+
+
+JLEAF = {"jbi": _xs_leaf("jbi", 2, VOICE["rng"], "bi")}
+FS = float(F(LV.FS))
+
+
+def decay(t) -> E:
+    """live._decay: expf(-1 / (max(t, 1e-4) FS))"""
+    return expf(k(0.0) - recip(mx(t, k(1.0e-4)) * k(FS)))
+
+
+class JG(OP.OG):
+    """FASCIA's compiler with ORGAN's leaves and JUNCTION's noise"""
+
+    def c(self, name) -> Mv:
+        return Mv("a", self.L.C[name])
+
+    def ci(self, name) -> Mv:
+        return Mv("a", self.L.C[name], isint=True)
+
+    def call_at(self, name: str, r: int) -> None:
+        if name not in JLEAF:
+            return super().call_at(name, r)
+        p = self.p
+        if r == 0:
+            JLEAF[name](self)
+            return
+        p.fpass(r + 1, 0)
+        p.fpass(0, r)
+        JLEAF[name](self)
+        p.fpass(r, 0)
+        p.fpass(0, r + 1)
+
+    def V(self, name, j: int = 0) -> Mv:
+        return Mv("i", 2, VOICE[name] + j)
+
+    def Vi(self, name, j: int = 0) -> Mv:
+        return Mv("i", 2, VOICE[name] + j, isint=True)
+
+    def a(self, arr, j) -> Mv:
+        return Mv("a", self.L.A[arr] + 4 * j)
+
+    def e(self, i: int) -> Mv:
+        return self.a("eff", i)
+
+    def ar(self, tgt: str, j: int = 0) -> Mv:
+        i = T_.TARGETS.index(tgt)
+        return self.a("ar", (EM * i if i < 8 else AR_NODE + NM * (i - 8)) + j)
+
+    def P(self, nm: str) -> Mv:
+        return self.a("ps", ("pf", "sat", "ilen", "bias", "mem").index(nm))
+
+    def bump(self, word: str, by: int) -> None:
+        p, C = self.p, self.L.C
+        p.ld(13, C[word])
+        p.iconst(12, by)
+        p.iop(13, 12, "+", 13)
+        p.st(C[word], 13)
+
+    def ptr(self, ireg: int, word: str) -> None:
+        self.p.ld(12, self.L.C[word])
+        self.p.seti(ireg, 12)
+
+    def ivloop(self, cnt: str, body) -> None:
+        FP_.FP.ivloop(self, cnt, body)
+
+    def setw(self, word: str, value: int) -> None:
+        self.p.iconst(0, value)
+        self.p.st(self.L.C[word], 0)
+
+    def each(self, count_word_or_n, body, ptrs) -> None:
+        """for i in range(count): BODY(), each pointer word in PTRS (word, bytes) moved on after it; count a
+        voice int word's Mv or a constant; the index in ci('ix')"""
+        p = self.p
+        if isinstance(count_word_or_n, int):
+            p.iconst(0, count_word_or_n)
+        else:
+            self.ld(0, count_word_or_n)
+        p.st(self.L.C["cnt2"], 0)
+        self.setw("ix", 0)
+
+        def one():
+            body()
+            for wd, by in ptrs:
+                self.bump(wd, by)
+            self.bump("ix", 1)
+        FP_.FP.ivloop(self, "cnt2", one)
+
+    def ptr_to(self, word: str, addr_word_or_const) -> None:
+        """the word WORD = an address (a constant, or the voice's base + VOICE[name] words given as ('v', name))"""
+        p = self.p
+        if isinstance(addr_word_or_const, tuple):
+            p.ld(12, self.L.C["vba"])
+            p.iconst(13, 4 * VOICE[addr_word_or_const[1]])
+            p.iop(12, 12, "+", 13)
+            p.st(self.L.C[word], 12)
+        else:
+            self.setw(word, addr_word_or_const)
+
+    def sat(self, dst: Mv, x: Mv) -> None:
+        """dst = live._sat(x) (x a word; dst may be x)"""
+        c = self.c
+
+        def mid():
+            self.set(c("x2"), x * x)
+            self.set(dst, (x * (k(27.0) + c("x2"))) * recip(k(27.0) + k(9.0) * c("x2")))
+        self.cmp(x, "GE", k(3.0), lambda: self.set(dst, k(1.0)),
+                 lambda: self.cmp(x, "LE", k(-3.0), lambda: self.set(dst, k(-1.0)), mid))
+
+    def opt(self, i: int) -> None:
+        """ci('o') = the option of page 4's knob I (eff 24 + I, a float option index)"""
+        p = self.p
+        self.ld(0, self.e(24 + i))
+        p.trunc(0, 0)
+        p.st(self.L.C["o"], 0)
+
+    # -- the voice's block ---------------------------------------------------------------------------
+    def voice(self, t: int | None) -> None:
+        p, C, L = self.p, self.L.C, self.L
+        V = self.V
+        if p.run:
+            p.iconst(9, t)
+            p.st(L.t_word, 9)
+        self.vbase()
+        self.read_note()
+        self.read_vel()
+        self.ld(0, V("magic"))
+        p.iconst(1, MAGIC)
+        p.if_(0, "NE", 1, self.fresh, kind="i")
+        self.stolen_check()
+        self.read_knobs()
+
+        def note_on():
+            self.new_note()
+            self.rt("j_trig", self.trig)
+        p.ld(0, C["trig"])
+        p.ifz(0, "NE", note_on)
+        self.icmp(V("on"), "EQ", 0, self.zeros, lambda: self.rt("j_render", self.render))
+
+    def vbase(self) -> None:
+        OP.OG.vbase(self)
+        self.p.st(self.L.C["vba"], 12)
+
+    def read_vel(self) -> None:
+        p, C, L = self.p, self.L.C, self.L
+        p.ld(9, L.t_word)
+        p.iop(10, 9, "+", 9)
+        PP.half(p, 8, FP_.VEL_OFFSET, 10)
+        p.lsh(8, 8, -8)
+        p.iconst(12, 0)
+        p.float_(8, 8, 12)
+        p.fconst(9, float(LV.INV127))
+        p.fop(8, 8, "*", 9)
+        p.st(C["vv"], 8)
+
+    def stolen_check(self) -> None:
+        p = self.p
+        self._slot_word(self.L.stolen)
+        p.ldi(0, 0, 1)
+
+        def rest():
+            p.iconst(0, 0)
+            p.sti(0, 1, 0)
+            self.iset(self.V("on"), 0)
+        p.ifz(0, "NE", rest)
+
+    def fresh(self) -> None:
+        """live.Voice(t): every word zero, the noise's seed 0x2545F491 + t, the magic"""
+        p, L = self.p, self.L
+        p.ld(12, L.C["vba"])
+        p.seti(4, 12)
+        p.fconst(5, 0.0)
+        p.loop_r(10, VOICE_WORDS, lambda: p.stpost(4, 5), one=11)
+        p.ld(9, L.t_word)
+        p.iconst(12, 0x2545F491)
+        p.iop(0, 9, "+", 12)
+        self.st(self.V("rng"), 0)
+        p.iconst(0, MAGIC)
+        self.st(self.V("magic"), 0)
+
+    def read_knobs(self) -> None:
+        """the 32 knobs: DIGIDRUM's loop over KREC (the choices as option indexes)"""
+        p, C, L = self.p, self.L.C, self.L
+        p.ld(9, L.t_word)
+        PP.t146(p, 10, 9)
+        p.st(C["k146"], 10)
+        p.iconst(0, NK)
+        p.st(C["cnt1"], 0)
+        p.iconst(0, L.tables)
+        p.st(C["krp"], 0)
+        p.iconst(0, L.A["eff"])
+        p.st(C["kep"], 0)
+
+        def one():
+            p.ld(12, C["krp"])
+            p.seti(3, 12)
+            p.ldi(10, 0, 3)
+            p.ld(12, C["k146"])
+            p.iop(10, 12, "+", 10)
+            PP.half(p, 4, 0, 10)
+            p.lsh(4, 4, -8)
+            p.ld(12, C["krp"])
+            p.seti(3, 12)
+            p.ldi(12, 1, 3)
+            p.iop(4, 4, "MIN", 12)
+            p.ldi(5, 3, 3)
+
+            def scaled():
+                p.iconst(12, 0)
+                p.float_(4, 4, 12)
+                p.fop(4, 4, "*", 5)
+                p.fconst(6, 0.502)
+                p.fop(4, 4, "+", 6)
+                p.trunc(4, 4)
+            p.ifz(5, "NE", scaled)
+            p.ld(12, C["krp"])
+            p.seti(3, 12)
+            p.ldi(12, 2, 3)
+
+            def opt():
+                p.mul_ssi(4, 4, 12)
+                p.lsh(4, 4, -7)
+                p.iconst(13, 1)
+                p.iop(12, 12, "-", 13)
+                p.iop(4, 4, "MIN", 12)
+            p.ifz(12, "NE", opt)
+            p.iconst(12, 0)
+            p.float_(4, 4, 12)
+            p.ld(12, C["kep"])
+            p.seti(3, 12)
+            p.sti(0, 3, 4)
+            self.bump("krp", 16)
+            self.bump("kep", 4)
+        self.ivloop("cnt1", one)
+
+    def zeros(self) -> None:
+        OP.OG.zeros(self)
+
+    # -- live.Hit and Voice.trig -------------------------------------------------------------------------
+    def tword(self, off: int, ireg: int = 3) -> None:
+        """I(ireg) = the type's table + OFF words (C['tb'] the type's table)"""
+        p, C = self.p, self.L.C
+        p.ld(12, C["tb"])
+        p.iconst(13, 4 * off)
+        p.iop(12, 12, "+", 13)
+        p.seti(ireg, 12)
+
+    def trig(self) -> None:
+        p, C, L = self.p, self.L.C, self.L
+        V, Vi, c, ci = self.V, self.Vi, self.c, self.ci
+        # the type and its table
+        self.ld(0, self.e(0))
+        p.trunc(0, 0)
+        p.iconst(12, 4 * TYPE_WORDS)
+        p.mul_ssi(0, 0, 12)
+        p.iconst(12, L.tables + 4 * KREC_WORDS)
+        p.iop(0, 12, "+", 0)
+        p.st(C["tb"], 0)
+        # TOPO and QUAL: E and the edges
+        self.opt(0)                                             # TOPO
+        p.ld(0, C["o"])
+        p.iconst(12, 4 * TOPO_W)
+        p.mul_ssi(0, 0, 12)
+        p.ld(12, C["tb"])
+        p.iop(12, 12, "+", 0)
+        p.iconst(13, 4 * TB["topo"])
+        p.iop(12, 12, "+", 13)
+        p.st(C["src"], 12)                                      # the topology's words
+        self.opt(6)                                             # QUAL: NORM 0 (word 0), ECO 1 (word 1)
+        p.ld(1, C["o"])
+        p.ld(12, C["src"])
+        p.seti(3, 12)
+
+        def eco():
+            p.ldi(0, 1, 3)
+        def norm():
+            p.ldi(0, 0, 3)
+        p.ifz(1, "NE", eco, norm)
+        self.st(Vi("E"), 0)
+        p.ld(12, C["src"])
+        p.iconst(13, 8)
+        p.iop(12, 12, "+", 13)
+        p.st(C["pa"], 12)                                       # ea's words
+        self.ptr_to("pb", ("v", "ea"))
+        self.each(EM, lambda: self._copy_int(), [("pa", 4), ("pb", 4)])
+        p.ld(12, C["src"])
+        p.iconst(13, 8 + 4 * EM)
+        p.iop(12, 12, "+", 13)
+        p.st(C["pa"], 12)
+        self.ptr_to("pb", ("v", "eb"))
+        self.each(EM, lambda: self._copy_int(), [("pa", 4), ("pb", 4)])
+        self.tword(TB["n"])
+        p.ldi(0, 0, 3)
+        self.st(Vi("N"), 0)
+        # the base arrays (cycled: precomputed in the table) into `ar`; diode into the voice; hy 0.5
+        p.iconst(0, 0)
+        self._copy_words(TB["base"], L.A["ar"], 7 * EM)          # rate loss th tr jit drop pj
+        self.tword(TB["base"] + 7 * EM)
+        p.ld(12, C["tb"])
+        p.iconst(13, 4 * (TB["base"] + 7 * EM))
+        p.iop(12, 12, "+", 13)
+        p.st(C["pa"], 12)
+        self.ptr_to("pb", ("v", "diode"))
+        self.each(EM, lambda: self._copy_int(), [("pa", 4), ("pb", 4)])
+        for i in range(EM):
+            self.set(self.ar("hy", i), k(0.5))
+        self._copy_words(TB["node"], L.A["ar"] + 4 * AR_NODE, 3 * NM)    # leak inj pv
+        self.tword(TB["pf"])
+        p.ldi(0, 0, 3)
+        self.st(self.P("pf"), 0)
+        p.ldi(0, 1, 3)
+        self.st(self.P("sat"), 0)
+        p.ldi(0, 2, 3)
+        self.st(self.P("ilen"), 0)
+        p.ldi(0, 3, 3)
+        self.st(V("gain"), 0)
+        self.fz(self.P("bias"))
+        self.fz(self.P("mem"))
+        # PITCH: semis, HARM, INHARM, the tune
+        self.opt(4)
+        p.ld(0, C["o"])
+        p.st(C["pm"], 0)
+        self.set(c("semis"), self.e(1) - k(64.0))
+        self.icmp(ci("pm"), "NE", 1, lambda: self.set(c("semis"), c("semis") + (c("nn") - k(60.0))))
+
+        def harm():
+            self.set(c("r0"), self.ar("rate", 0))
+            self.set(c("ir0"), recip(c("r0")))
+            p.iconst(0, L.A["ar"])
+            p.st(C["pp"], 0)
+
+            def one():
+                self.ptr(4, "pp")
+                self.set(c("x"), Mv("i", 4, 0) * c("ir0") + k(0.5))
+                p.ld(0, C["x"])
+                p.trunc(0, 0)
+                p.iconst(1, 1)
+                p.iop(0, 0, "MAX", 1)
+                p.iconst(12, 0)
+                p.float_(0, 0, 12)
+                p.st(C["x"], 0)
+                self.ptr(4, "pp")
+                self.set(Mv("i", 4, 0), c("r0") * c("x"))
+            self.each(Vi("E"), one, [("pp", 4)])
+
+        def inharm():
+            p.iconst(0, L.A["ar"])
+            p.st(C["pp"], 0)
+            self.fz(c("fi"))
+
+            def one():
+                self.ptr(4, "pp")
+                self.set(Mv("i", 4, 0), Mv("i", 4, 0) * exp2f(k(0.12) * c("fi")))
+                self.set(c("fi"), c("fi") + k(1.0))
+            self.each(Vi("E"), one, [("pp", 4)])
+        self.icmp(ci("pm"), "EQ", 2, harm, lambda: self.icmp(ci("pm"), "EQ", 3, inharm))
+        self.set(c("tune"), exp2f(c("semis") * k(float(F(1.0 / 12.0)))))
+        self._scale(self.ar("rate"), Vi("E"), c("tune"))
+        # PNCH, DEC
+        self.set(c("pn"), self.e(2) * k(LV.INV127) - k(LV.PCT["PNCH"]))
+        self.set(c("g_inj"), exp2f(k(2.0) * c("pn")))
+        self.set(self.P("ilen"), self.P("ilen") * exp2f(k(-2.0) * c("pn")))
+        self.set(c("dec"), exp2f(k(3.0) * ((self.e(3) - k(64.0)) * k(1.0 / 64.0))))
+        self._scale(self.ar("loss"), Vi("E"), c("dec"))
+        self._scale(self.ar("leak"), NM, c("dec"))
+        # the rows
+        self.rt("j_rows", self.rows)
+        # page 4
+        self.rt("j_page4", self.page4)
+        # the voice's words: live.Hit's last lines and Voice.trig
+        self.rt("j_hit", self.hit_words)
+
+    def _copy_int(self) -> None:
+        p = self.p
+        self.ptr(3, "pa")
+        p.ldi(0, 0, 3)
+        self.ptr(4, "pb")
+        p.sti(0, 4, 0)
+
+    def _copy_words(self, toff: int, dst: int, n: int) -> None:
+        p, C = self.p, self.L.C
+        p.ld(12, C["tb"])
+        p.iconst(13, 4 * toff)
+        p.iop(12, 12, "+", 13)
+        p.st(C["pa"], 12)
+        self.setw("pb", dst)
+        self.each(n, lambda: self._copy_int(), [("pa", 4), ("pb", 4)])
+
+    def _scale(self, m0: Mv, count, by: Mv) -> None:
+        """m0's array (from m0, COUNT words: a constant or an int word) *= by"""
+        p, C = self.p, self.L.C
+        self.setw("pp", m0.a)
+
+        def one():
+            self.ptr(4, "pp")
+            self.set(Mv("i", 4, 0), Mv("i", 4, 0) * by)
+        self.each(count, one, [("pp", 4)])
+
+    def rows(self) -> None:
+        """live._apply, row by row"""
+        p, C, L = self.p, self.L.C, self.L
+        c, ci = self.c, self.ci
+        p.ld(12, C["tb"])
+        p.iconst(13, 4 * TB["nrows"])
+        p.iop(12, 12, "+", 13)
+        p.seti(3, 12)
+        p.ldi(0, 0, 3)
+        p.st(C["cnt1"], 0)
+        p.ld(12, C["tb"])
+        p.iconst(13, 4 * TB["rows"])
+        p.iop(12, 12, "+", 13)
+        p.st(C["rp"], 12)
+
+        def one():
+            self.ptr(3, "rp")
+            p.ldi(0, 0, 3)                                      # the control's index
+            p.lsh(0, 0, 2)
+            p.iconst(12, L.A["eff"])
+            p.iop(0, 12, "+", 0)
+            p.seti(4, 0)
+            p.ldi(0, 0, 4)
+            p.st(C["kq"], 0)                                    # k (a float)
+            self.ptr(3, "rp")
+            p.ldi(0, 1, 3)
+            p.st(C["tgt"], 0)
+            p.ldi(0, 2, 3)
+            p.st(C["mask"], 0)
+            p.ldi(0, 3, 3)
+            p.st(C["kind"], 0)
+            p.ldi(0, 4, 3)
+            p.st(C["amt"], 0)
+            q = c("kq") * k(LV.INV127)
+            cc = (c("kq") - k(64.0)) * k(1.0 / 64.0)
+
+            def kexp():
+                self.set(c("f"), exp2f(c("amt") * cc))
+
+            def kexpq():
+                self.set(c("f"), exp2f(c("amt") * (q - k(1.0))))
+
+            def kexpp():
+                self.set(c("f"), exp2f(c("amt") * (q - k(LV.PCT["PROBE"]))))
+
+            def kmulq():
+                self.set(c("f"), k(1.0) + c("amt") * q)
+
+            def kadd():
+                self.set(c("f"), c("amt") * q)
+
+            def khyst():
+                self.set(c("f"), k(0.5) - c("amt") * q)
+            self.icmp(ci("kind"), "EQ", 0, kexp, lambda: self.icmp(ci("kind"), "EQ", 1, kexpq, lambda: self.icmp(
+                ci("kind"), "EQ", 2, kexpp, lambda: self.icmp(ci("kind"), "EQ", 3, kmulq, lambda: self.icmp(
+                    ci("kind"), "EQ", 4, kadd, khyst)))))
+
+            def scalar():                       # pf sat ilen bias mem: ps[tgt - 11]
+                p.ld(0, C["tgt"])
+                p.iconst(12, 11)
+                p.iop(0, 0, "-", 12)
+                p.lsh(0, 0, 2)
+                p.iconst(12, L.A["ps"])
+                p.iop(0, 12, "+", 0)
+                p.st(C["pp"], 0)
+                self.ptr(4, "pp")
+                self.icmp(ci("kind"), "EQ", 4, lambda: self.set(Mv("i", 4, 0), Mv("i", 4, 0) + c("f")),
+                          lambda: self.set(Mv("i", 4, 0), Mv("i", 4, 0) * c("f")))
+
+            def array():
+                def edge():
+                    p.ld(0, C["tgt"])
+                    p.iconst(12, 4 * EM)
+                    p.mul_ssi(0, 0, 12)
+                    p.iconst(12, L.A["ar"])
+                    p.iop(0, 12, "+", 0)
+                    p.st(C["pp"], 0)
+                    self.ld(0, self.Vi("E"))
+                    p.st(C["cnt0"], 0)
+
+                def node():
+                    p.ld(0, C["tgt"])
+                    p.iconst(12, 8)
+                    p.iop(0, 0, "-", 12)
+                    p.iconst(12, 4 * NM)
+                    p.mul_ssi(0, 0, 12)
+                    p.iconst(12, L.A["ar"] + 4 * AR_NODE)
+                    p.iop(0, 12, "+", 0)
+                    p.st(C["pp"], 0)
+                    p.iconst(0, NM)
+                    p.st(C["cnt0"], 0)
+                p.ld(0, C["tgt"])
+                p.iconst(1, 8)
+                p.if_(0, "LT", 1, edge, node, kind="i")
+                self.setw("bit", 1)
+
+                def el():
+                    def apply():
+                        self.ptr(4, "pp")
+                        self.icmp(ci("kind"), "EQ", 5, lambda: self.set(Mv("i", 4, 0), c("f")),
+                                  lambda: self.icmp(ci("kind"), "EQ", 4, lambda: self.set(Mv("i", 4, 0), Mv("i", 4, 0) + c("f")),
+                                                    lambda: self.set(Mv("i", 4, 0), Mv("i", 4, 0) * c("f"))))
+                    p.ld(0, C["mask"])
+                    p.ld(1, C["bit"])
+                    p.iop(1, 0, "AND", 1)
+
+                    def test():
+                        p.ifz(1, "NE", apply)
+                    p.ifz(0, "EQ", apply, test)
+                    self.bump("pp", 4)
+                    p.ld(8, C["bit"])
+                    p.iop(8, 8, "+", 8)
+                    p.st(C["bit"], 8)
+                FP_.FP.ivloop(self, "cnt0", el)
+            p.ld(0, C["tgt"])
+            p.iconst(1, 11)
+            p.if_(0, "GE", 1, scalar, array, kind="i")
+            self.bump("rp", 20)
+        self.ivloop("cnt1", one)
+
+    def page4(self) -> None:
+        p, C, L = self.p, self.L.C, self.L
+        V, Vi, c, ci = self.V, self.Vi, self.c, self.ci
+        # INJ
+        self.opt(1)
+
+        def inj_pat():
+            self.fz(c("tot"))
+            self.setw("pp", self.ar("inj").a)
+            self.each(Vi("N"), lambda: (self.ptr(4, "pp"), self.set(c("tot"), c("tot") + FP_.ab(Mv("i", 4, 0)))),
+                      [("pp", 4)])
+            p.ld(0, C["o"])
+            p.iconst(12, 1)
+            p.iop(0, 0, "-", 12)
+            p.iconst(12, 4 * NM)
+            p.mul_ssi(0, 0, 12)
+            p.ld(12, C["tb"])
+            p.iop(0, 12, "+", 0)
+            p.iconst(12, 4 * TB["pat"])
+            p.iop(0, 12, "+", 0)
+            p.st(C["pa"], 0)
+            self.setw("pp", self.ar("inj").a)
+
+            def one():
+                self.ptr(3, "pa")
+                self.ptr(4, "pp")
+                self.set(Mv("i", 4, 0), Mv("i", 3, 0) * c("tot"))
+            self.each(NM, one, [("pa", 4), ("pp", 4)])
+        p.ld(0, C["o"])
+        p.ifz(0, "NE", inj_pat)
+        # JUNC
+        self.setw("trans", 0)
+        self.opt(2)
+
+        def j_diode():
+            self.ptr_to("pp", ("v", "diode"))
+            self.each(Vi("E"), lambda: (self.ptr(4, "pp"), self.p.iconst(0, 1), self.p.sti(0, 4, 0)), [("pp", 4)])
+            self._fill(self.ar("hy"), Vi("E"), k(0.9))
+
+        def j_mixed():
+            self.ptr_to("pp", ("v", "diode"))
+
+            def one():
+                self.ptr(4, "pp")
+                p.ld(0, C["ix"])
+                p.iconst(12, 1)
+                p.iop(0, 0, "AND", 12)
+                p.sti(0, 4, 0)
+            self.each(Vi("E"), one, [("pp", 4)])
+        self.icmp(ci("o"), "EQ", 1, j_diode, lambda: self.icmp(ci("o"), "EQ", 2, lambda: self.setw("trans", 1),
+                  lambda: self.icmp(ci("o"), "EQ", 3, lambda: self._fill(self.ar("hy"), Vi("E"), k(0.2)),
+                                    lambda: self.icmp(ci("o"), "EQ", 4, j_mixed))))
+        p.ld(0, C["trans"])
+        self.st(Vi("trans"), 0)
+        # PICK
+        self.opt(3)
+
+        def pick():
+            self.fz(c("sv"))
+            self.setw("pp", self.ar("pv").a)
+            self.each(Vi("N"), lambda: (self.ptr(4, "pp"), self.set(c("sv"), c("sv") + FP_.ab(Mv("i", 4, 0)))),
+                      [("pp", 4)])
+            self.setw("pp", self.ar("pj").a)
+            self.each(Vi("E"), lambda: (self.ptr(4, "pp"), self.set(c("sv"), c("sv") + FP_.ab(Mv("i", 4, 0)))),
+                      [("pp", 4)])
+            self.set(c("amt"), c("sv") + k(0.05))
+            self._fill(self.ar("pv"), NM, k(0.0))
+            self._fill(self.ar("pj"), Vi("E"), k(0.0))
+
+            def diff():
+                self.set(self.ar("pv", 0), c("amt") * k(0.5))
+                self._node_at(lambda m: self.set(m, k(0.0) - c("amt") * k(0.5)))
+
+            def edge():
+                self.setw("pp", self.ar("pj").a)
+                self.ld(0, Vi("E"))
+                p.iconst(12, 1)
+                p.iop(0, 0, "-", 12)
+                p.lsh(0, 0, 2)
+                p.ld(12, C["pp"])
+                p.iop(12, 12, "+", 0)
+                p.seti(4, 12)
+                self.set(Mv("i", 4, 0), c("amt"))
+
+            def bus():
+                self.ld(0, Vi("N"))
+                p.iconst(12, 0)
+                p.float_(0, 0, 12)
+                p.st(C["x"], 0)
+                self.set(c("y"), c("amt") * recip(c("x")))
+                self._fill(self.ar("pv"), Vi("N"), c("y"))
+            self.icmp(ci("o"), "EQ", 1, lambda: self.set(self.ar("pv", 0), c("amt")), lambda: self.icmp(
+                ci("o"), "EQ", 2, lambda: self.set(self.ar("pj", 0), c("amt")), lambda: self.icmp(
+                    ci("o"), "EQ", 3, diff, lambda: self.icmp(
+                        ci("o"), "EQ", 4, lambda: self.set(self.P("pf"), self.P("pf") + k(4.0) * c("amt")),
+                        lambda: self.icmp(ci("o"), "EQ", 5, edge, bus)))))
+        p.ld(0, C["o"])
+        p.ifz(0, "NE", pick)
+        # RAIL
+        self.opt(5)
+        self.icmp(ci("o"), "EQ", 1, lambda: self.set(self.P("sat"), self.P("sat") * k(3.0)),
+                  lambda: self.icmp(ci("o"), "EQ", 2, lambda: self._scale(self.ar("drop"), Vi("E"), Kc(2.0))))
+        # BEHV
+        self.opt(7)
+
+        def disch():
+            self._scale(self.ar("tr"), Vi("E"), Kc(0.25))
+            self._scale(self.ar("loss"), Vi("E"), Kc(1.5))
+
+        def aval():
+            self._scale(self.ar("tr"), Vi("E"), Kc(2.0))
+            self.setw("pp", self.ar("jit").a)
+            self.each(Vi("E"), lambda: (self.ptr(4, "pp"), self.set(Mv("i", 4, 0), Mv("i", 4, 0) + k(0.5))), [("pp", 4)])
+
+        def coll():
+            self.setw("pp", self.ar("inj").a)
+
+            def one():
+                p.ld(0, C["ix"])
+                p.iconst(12, 1)
+                p.iop(0, 0, "AND", 12)
+
+                def neg():
+                    self.ptr(4, "pp")
+                    self.set(Mv("i", 4, 0), k(0.0) - Mv("i", 4, 0))
+                p.ifz(0, "NE", neg)
+            self.each(NM, one, [("pp", 4)])
+        self.icmp(ci("o"), "EQ", 1, disch, lambda: self.icmp(ci("o"), "EQ", 2, aval, lambda: self.icmp(
+            ci("o"), "EQ", 3, coll, lambda: self.icmp(ci("o"), "EQ", 4, lambda: self._fill(self.ar("hy"), Vi("E"), k(0.05))))))
+
+    def _node_at(self, setter) -> None:
+        """pv[N // 2] (the PICK DIFF's minus)"""
+        p, C = self.p, self.L.C
+        self.ld(0, self.Vi("N"))
+        p.lsh(0, 0, -1)
+        p.lsh(0, 0, 2)
+        p.iconst(12, self.ar("pv").a)
+        p.iop(0, 12, "+", 0)
+        p.seti(4, 0)
+        setter(Mv("i", 4, 0))
+
+    def _fill(self, m0: Mv, count, val) -> None:
+        self.setw("pp", m0.a)
+        self.each(count, lambda: (self.ptr(4, "pp"), self.set(Mv("i", 4, 0), val)), [("pp", 4)])
+
+    def hit_words(self) -> None:
+        """live.Hit's last lines, then Voice.trig"""
+        p, C, L = self.p, self.L.C, self.L
+        V, Vi, c, ci = self.V, self.Vi, self.c, self.ci
+        # edges: rate drop damp th tl tr jit pj (diode is in place)
+        self.setw("ix", 0)
+        self.setw("pa", L.A["ar"])
+        self.ptr_to("pb", ("v", "rate"))
+
+        def edge():
+            # ar's arrays are 12 words apart; the voice's rate .. pj are EM apart in the order
+            # rate drop damp th tl tr jit diode pj
+            self.ptr(3, "pa")
+            self.ptr(4, "pb")
+            o = {nm: T_.EDGE_T.index(nm) * EM for nm in T_.EDGE_T}
+            vo = {nm: VOICE[nm] - VOICE["rate"] for nm in ("rate", "drop", "damp", "th", "tl", "tr", "jit", "pj")}
+            self.set(Mv("i", 4, vo["rate"]), Mv("i", 3, o["rate"]))
+            self.set(Mv("i", 4, vo["drop"]), Mv("i", 3, o["drop"]))
+            self.set(Mv("i", 4, vo["damp"]), decay(Mv("i", 3, o["loss"])))
+            self.set(c("x"), mx(Mv("i", 3, o["th"]), k(0.0)))
+            self.set(Mv("i", 4, vo["th"]), c("x"))
+            self.set(Mv("i", 4, vo["tl"]), c("x") * Mv("i", 3, o["hy"]))
+            self.set(Mv("i", 4, vo["tr"]), mn(mx(Mv("i", 3, o["tr"]), k(0.0)), k(0.5)))
+            self.set(Mv("i", 4, vo["jit"]), Mv("i", 3, o["jit"]))
+            self.set(Mv("i", 4, vo["pj"]), Mv("i", 3, o["pj"]))
+        self.each(Vi("E"), edge, [("pa", 4), ("pb", 4)])
+        # nodes: sh (N), inj and pv (N)
+        self.setw("pa", L.A["ar"] + 4 * AR_NODE)
+        self.ptr_to("pb", ("v", "sh"))
+
+        def node():
+            self.ptr(3, "pa")
+            self.ptr(4, "pb")
+            so = {nm: VOICE[nm] - VOICE["sh"] for nm in ("sh", "inj", "pv")}
+            self.set(Mv("i", 4, so["sh"]), decay(Mv("i", 3, 0)))
+            self.set(Mv("i", 4, so["inj"]), (Mv("i", 3, NM) * c("g_inj")) * c("vv"))
+            self.set(Mv("i", 4, so["pv"]), Mv("i", 3, 2 * NM))
+        self.each(Vi("N"), node, [("pa", 4), ("pb", 4)])
+        # ilen, w_inj, pf, sat, n_sat
+        il = self.P("ilen")
+
+        def lo():
+            self.setw("x", 2)
+
+        def hi():
+            self.setw("x", 480)
+
+        def mid():
+            self.ld(0, il)
+            p.trunc(0, 0)
+            p.st(C["x"], 0)
+        self.cmp(il, "LT", k(2.0), lo, lambda: self.cmp(il, "GT", k(480.0), hi, mid))
+        p.ld(0, C["x"])
+        self.st(Vi("ilen"), 0)
+        p.iconst(12, 0)
+        p.float_(0, 0, 12)
+        p.st(C["y"], 0)
+        self.set(V("w_inj"), k(2.0) * recip(c("y")))
+        self.set(V("pf"), self.P("pf"))
+        self.set(V("sat"), mx(self.P("sat"), k(0.25)))
+        self.set(V("n_sat"), recip(V("sat")))
+        # Voice.trig: MEM keeps a share of the last charge, BIAS
+        self.set(c("keep"), self.P("mem"))
+        self.ptr_to("pb", ("v", "v"))
+        self.each(NM, lambda: self._keep(Vi("N")), [("pb", 4)])
+        self.ptr_to("pb", ("v", "j"))
+        self.each(EM, lambda: self._keep(Vi("E")), [("pb", 4)])
+        self.cmp(self.P("bias"), "NE", k(0.0), lambda: self.set(V("v", 0), V("v", 0) + self.P("bias")))
+        self.ptr_to("pb", ("v", "cond"))
+        self.each(EM, lambda: (self.ptr(4, "pb"), self.p.iconst(0, 0), self.p.sti(0, 4, 0)), [("pb", 4)])
+        self.iset(V("on"), 1)
+        self.iset(Vi("n"), 0)
+        self.fz(V("e0"))
+        self.ptr_to("pb", ("v", "cc"))
+        self.each(EM, lambda: (self.ptr(4, "pb"), self.set(Mv("i", 4, 0), k(1.0)),
+                               self.set(Mv("i", 4, VOICE["ss"] - VOICE["cc"]), k(0.0))), [("pb", 4)])
+
+    def _keep(self, count: Mv) -> None:
+        """the word at pb: x keep while ix < COUNT, else 0"""
+        p, C = self.p, self.L.C
+        self.ptr(4, "pb")
+        self.ld(1, count)
+        p.ld(0, C["ix"])
+        p.if_(0, "LT", 1, lambda: self.set(Mv("i", 4, 0), Mv("i", 4, 0) * self.c("keep")),
+              lambda: self.fz(Mv("i", 4, 0)), kind="i")
+
+    # -- live.Voice.block --------------------------------------------------------------------------------
+    def render(self) -> None:
+        p, C, L = self.p, self.L.C, self.L
+        V, Vi, c, ci = self.V, self.Vi, self.c, self.ci
+        self.coefs()
+        p.ld(9, L.t_word)                       # the slot's buffer (its pointer at BUFFERS + 4 t)
+        p.lsh(12, 9, 2)
+        p.iconst(11, BUFFERS)
+        p.iop(12, 11, "+", 12)
+        p.seti(1, 12)
+        p.ldi(0, 0, 1)
+        p.st(C["outp"], 0)
+        self.fz(c("peak"))
+
+        def sample():
+            # the injection
+            self.ld(0, Vi("n"))
+            self.ld(1, Vi("ilen"))
+
+            def inject():
+                self.ld(0, Vi("n"))
+                p.iconst(12, 0)
+                p.float_(0, 0, 12)
+                p.st(C["x"], 0)
+                self.ld(0, Vi("ilen"))
+                p.float_(0, 0, 12)
+                p.st(C["y"], 0)
+                self.set(c("wv"), sin_turns(((c("x") + k(0.5)) * recip(c("y"))) * k(0.5)))
+                self.set(c("wv"), (c("wv") * c("wv")) * V("w_inj"))
+                self.ptr_to("pb", ("v", "v"))
+                self.each(Vi("N"), lambda: (self.ptr(4, "pb"), self.set(
+                    Mv("i", 4, 0), Mv("i", 4, 0) + Mv("i", 4, VOICE["inj"] - VOICE["v"]) * c("wv"))), [("pb", 4)])
+            p.if_(0, "LT", 1, inject, kind="i")
+            self.fz(c("flow"))
+            self.ptr_to("pb", ("v", "j"))
+            self.each(Vi("E"), self.edge, [("pb", 4)])
+            self.set(c("o"), c("flow") * V("pf"))
+            self.ptr_to("pb", ("v", "v"))
+
+            def leak_probe():
+                self.ptr(4, "pb")
+                self.set(Mv("i", 4, 0), Mv("i", 4, 0) * Mv("i", 4, VOICE["sh"] - VOICE["v"]))
+                self.set(c("o"), c("o") + Mv("i", 4, 0) * Mv("i", 4, VOICE["pv"] - VOICE["v"]))
+            self.each(Vi("N"), leak_probe, [("pb", 4)])
+            self.ptr_to("pb", ("v", "j"))
+            self.each(Vi("E"), lambda: (self.ptr(4, "pb"), self.set(
+                c("o"), c("o") + Mv("i", 4, 0) * Mv("i", 4, VOICE["pj"] - VOICE["j"]))), [("pb", 4)])
+            self.set(c("hp"), (c("o") - V("dcx")) + k(LV.DC_R) * V("dcy"))
+            self.set(V("dcx"), c("o"))
+            self.set(V("dcy"), c("hp"))
+            self.set(c("sx"), c("hp") * V("sat"))
+            self.sat(c("sx"), c("sx"))
+            self.set(c("y"), (c("sx") * V("n_sat")) * V("gain"))
+            self.set(c("sx"), c("y") * k(LV.OUT_IN))
+            self.sat(c("sx"), c("sx"))
+            self.set(c("y"), c("sx") * k(LV.OUT_CEIL))
+            self.ptr(4, "outp")
+            self.set(Mv("i", 4, 0), c("y"))
+            self.bump("outp", 4)
+            self.set(c("peak"), mx(c("peak"), FP_.ab(c("y"))))
+            self.ld(13, Vi("n"))
+            p.iconst(12, 1)
+            p.iop(13, 12, "+", 13)
+            self.st(Vi("n"), 13)
+        p.loop(C["cnt0"], BLOCK, sample)
+
+        def rest():
+            self.iset(V("on"), 0)
+        self.icmp(Vi("n"), "GT", 4800, lambda: self.cmp(c("peak"), "LT", k(LV.IDLE), rest))
+
+    def edge(self) -> None:
+        """one branch: the rotation, then the junction (live.Voice.block's edge loop); pb at j[e]"""
+        p, C = self.p, self.L.C
+        c = self.c
+        J = lambda nm: Mv("i", 4, VOICE[nm] - VOICE["j"])          # noqa: E731
+        Ji = lambda nm: Mv("i", 4, VOICE[nm] - VOICE["j"], isint=True)   # noqa: E731
+        self.ptr(4, "pb")
+        for nm, reg in (("ea", 3), ("eb", 1)):
+            self.ld(0, Ji(nm))
+            p.lsh(0, 0, 2)
+            p.ld(12, C["vba"])
+            p.iop(0, 12, "+", 0)
+            p.iconst(12, 4 * VOICE["v"])
+            p.iop(0, 12, "+", 0)
+            p.st(C["pa" if nm == "ea" else "src"], 0)
+        self.ptr(3, "pa")
+        self.ptr(1, "src")
+        va, vb = Mv("i", 3, 0), Mv("i", 1, 0)
+        self.set(c("d"), (va - vb) * k(LV.SQ))
+        self.set(c("m"), (va + vb) * k(LV.SQ))
+        self.set(c("u"), Mv("i", 4, 0) * J("damp"))
+        self.set(c("dn"), J("cc") * c("d") - J("ss") * c("u"))
+        self.set(Mv("i", 4, 0), J("ss") * c("d") + J("cc") * c("u"))
+        self.set(va, (c("m") + c("dn")) * k(LV.SQ))
+        self.set(vb, (c("m") - c("dn")) * k(LV.SQ))
+
+        def junction():
+            self.set(c("r"), Fn_bi())
+            self.ptr(4, "pb")
+            self.ptr(3, "pa")
+            self.ptr(1, "src")
+            self.set(c("dv"), va - vb)
+            self.icmp(Ji("diode"), "NE", 0, lambda: self.set(c("ad"), c("dv")), lambda: self.set(c("ad"), FP_.ab(c("dv"))))
+            self.set(c("ton"), J("th") * (k(1.0) + J("jit") * c("r")))
+
+            def trans():
+                self.set(c("ton"), c("ton") * recip(k(1.0) + k(4.0) * FP_.ab(self.V("v", 0))))
+            self.icmp(self.Vi("trans"), "NE", 0, trans)
+            self.ptr(4, "pb")
+
+            def off():
+                self.cmp(c("ad"), "GT", c("ton"), lambda: self.iset(Ji("cond"), 1))
+
+            def on():
+                self.cmp(c("ad"), "LT", J("tl"), lambda: self.iset(Ji("cond"), 0))
+            self.icmp(Ji("cond"), "EQ", 0, off, on)
+
+            def conduct():
+                self.set(c("qq"), mn(k(0.5) * c("ad"), J("tr") * (c("ad") - J("tl"))))
+                self.cmp(c("dv"), "LT", k(0.0), lambda: self.set(c("qq"), k(0.0) - c("qq")))
+                self.ptr(3, "pa")
+                self.ptr(1, "src")
+                self.set(va, va - c("qq"))
+                self.set(vb, vb + c("qq"))
+                self.set(c("flow"), c("flow") + c("qq"))
+            self.icmp(Ji("cond"), "NE", 0, lambda: self.cmp(c("ad"), "GT", J("tl"), conduct))
+        self.cmp(J("tr"), "GT", k(0.0), junction)
+
+    def coefs(self) -> None:
+        """live.Voice._coefs"""
+        p, C = self.p, self.L.C
+        V, Vi, c = self.V, self.Vi, self.c
+        self.fz(c("en"))
+        self.ptr_to("pb", ("v", "v"))
+        self.each(Vi("N"), lambda: (self.ptr(4, "pb"), self.set(c("en"), c("en") + Mv("i", 4, 0) * Mv("i", 4, 0))),
+                  [("pb", 4)])
+        self.ptr_to("pb", ("v", "j"))
+        self.each(Vi("E"), lambda: (self.ptr(4, "pb"), self.set(c("en"), c("en") + Mv("i", 4, 0) * Mv("i", 4, 0))),
+                  [("pb", 4)])
+        self.ld(0, Vi("n"))
+        self.ld(1, Vi("ilen"))
+        p.if_(0, "LE", 1, lambda: self.set(V("e0"), c("en") + k(1.0e-12)), kind="i")
+        self.set(c("ratio"), k(1.0))
+        self.ld(0, Vi("n"))
+        self.ld(1, Vi("ilen"))
+        p.if_(0, "GT", 1, lambda: self.set(c("ratio"), mn(c("en") * recip(V("e0")), k(4.0))), kind="i")
+        self.ptr_to("pb", ("v", "cc"))
+
+        def one():
+            self.ptr(4, "pb")
+            o = lambda nm: Mv("i", 4, VOICE[nm] - VOICE["cc"])         # noqa: E731
+            self.set(c("tt"), (o("rate") * (k(1.0) + o("drop") * c("ratio"))) * k(LV.DT))
+            self.set(o("ss"), sin_turns(c("tt")))
+            self.set(Mv("i", 4, 0), sin_turns(c("tt") + k(0.25)))
+        self.each(Vi("E"), one, [("pb", 4)])
+
+
+def Fn_bi() -> E:
+    from ..fascia.program import Fn
+    return Fn("jbi", Kc(0.0))
+
+
+def voice(p, L: Layout, t: int | None = None) -> JG:
+    g = JG(p, L)
+    saved = p.scr_on
+    p.iconst(0, L.base5)
+    p.seti(5, 0, "the scratch's base + WIN words")
+    p.scr_on = True
+    g.voice(t)
+    p.scr_on = saved
+    return g
+
+
+def run_voice(L: Layout, read, t: int, mem=None):
+    mem = mem or Mem(read)
+    p = FP_.FProg("run", mem=mem)
+    p.pool = {}
+    p.spill = None
+    p.scr = (L.scratch, L.scratch_end, L.base5)
+    voice(p, L, t)
+    return p, mem
+
+
+def layout() -> Layout:
+    from ..waverider import dsp
+    return Layout(FP_.layout(), dsp.JUNCTION_TABLES_DDR)
