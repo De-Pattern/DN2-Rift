@@ -1,4 +1,31 @@
-# What each machine costs the DSP (v0.39 source, measured 2026-11-03; v0.33 table below it)
+# What each machine costs the DSP
+
+## RIFT's machines (v0.42 source, measured 2026-12-02)
+
+The runner's `rcost` part (`scripts/sharc_waverider_m5.py --steps rcost`): each machine's worst block on
+the unit's cost model, instructions + 0.95 x (4 x L2 + 10 x DDR accesses), less an idle frame's, over a
+note and the blocks after it. Against the frame's 666,667 cycles. An estimate (QA's A2: the runner may
+charge FASCIA about twice its memory); the unit's own figures are RIFT SETTINGS' FUNC line (v0.42, A3).
+
+| machine (the case) | worst block | of the frame |
+|---|---|---|
+| CHORUS (DEL 127, DEP 127, FB 100, the input) | 125,964 | 18.9 % |
+| FASCIA (a bell) | 102,884 | 15.4 % |
+| SMEAR GRN (BLND 127) | 71,161 | 10.7 % |
+| SPALL (TONE, SUM: six oscillators, dense clumps) | 27,688 | 4.2 % |
+| SMEAR VOC (BLND 0) | 27,653 | 4.1 % |
+| CONTOUR 4 steps (every land control on, FDBK on, note 84) | 26,137 | 3.9 % |
+| CONTOUR (every land control on, MORPH into EDGE) | 25,928 | 3.9 % |
+| SMEAR PLAY (BLND 64) | 22,267 | 3.3 % |
+| the master reverb (noise in) | 10 | 0.0 % |
+| 15 WaveTone tracks, Multi-Mode (stock) | 171,028 | 25.7 % |
+
+SILT, ORGAN, LIGATURE, DIGIDRUM and STRATA are measured by their own stress parts (`sstress`, `lstress`,
+`dstress`) and the guard's floors (`perc/guard.py`), not yet in `rcost`.
+
+## The DN2 mk2 mod's machines (history: RIFT ships none of them)
+
+(v0.39 source, measured 2026-11-03; v0.33 table below it)
 
 One voice of each machine sounding, eight blocks after its note, in the SHARC runner
 (`scripts/sharc_waverider_m5.py --steps cost`, step 3c), less a run with nothing sounding.
