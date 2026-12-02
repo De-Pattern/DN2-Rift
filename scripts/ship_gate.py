@@ -1938,8 +1938,11 @@ def main() -> int:
         if "smp_question_up" in lay and "rec_overlay" in lay:
             Q = lay["smp_question_up"]
             qopen = "press:17,wait:2,tap:8,wait:2,release:17,wait:20"
-            da = f"wait:5,press:17,wait:3,tap:49,wait:3,release:17,wait:10,png:rec,{qopen},png:q,call:{Q:#x}"
-            db = f"wait:5,png:page,{qopen},png:q,call:{Q:#x}"
+            # RIFT v0.43 (v0.42's review, C3): then YES, through SAVING's bar and the message after it, the two
+            # dialog classes v0.41 added for the keys, over the RECORDER as over nothing of ours
+            qsave = f"yes,wait:3,png:s,call:{Q:#x},wait:18,png:e,call:{Q:#x}"
+            da = f"wait:5,press:17,wait:3,tap:49,wait:3,release:17,wait:10,png:rec,{qopen},png:q,call:{Q:#x},{qsave}"
+            db = f"wait:5,png:page,{qopen},png:q,call:{Q:#x},{qsave}"
             djs = {k: work / f"dialogs{k}.json" for k in "ab"}
             d_cmds = {k: [a.venv, "-u", "scripts/emu_waverider_menu.py", "--root", ROOT, "--build", bdir,
                           "--snapshot", snap, "--set-d0-at", "0x4005f5c6:0", "--steps", st,
@@ -1957,11 +1960,13 @@ def main() -> int:
                               [c["d0"] for c in r["direct_calls"]])
                 (sa, qa), (sb, qb) = got["a"], got["b"]
                 facts = {"the RECORDER drawn over the page": sa["rec"] != sb["page"],
-                         "the question up in both runs": qa == [1] and qb == [1],
-                         "under the question, the screen is stock's alone": sa["q"] == sb["q"]}
+                         "the question, SAVING and its message up in both runs": qa == [1, 1, 1] and qb == [1, 1, 1],
+                         "under the question, the screen is stock's alone": sa["q"] == sb["q"],
+                         "under SAVING, the screen is stock's alone (C3)": sa["s"] == sb["s"],
+                         "under the message after it, the screen is stock's alone (C3)": sa["e"] == sb["e"]}
                 good = all(facts.values())
-                return good, ("with the RECORDER open, a stock question is drawn exactly as with nothing of ours "
-                              "open" if good else f"{facts} q={qa},{qb}")
+                return good, ("with the RECORDER open, a stock question, SAVING and its message are drawn exactly "
+                              "as with nothing of ours open" if good else f"{facts} q={qa},{qb}")
             later("dialogs", "nothing of ours over a stock dialog (ColdFire)",
                   "nothing of ours over a stock dialog (ColdFire)", [d_cmds["a"], d_cmds["b"], sorted(EMU_ENV.items())], dl_body)
 
