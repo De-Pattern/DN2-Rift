@@ -15,6 +15,15 @@ beside them). The bench was refused again (a scheduled run cannot add a reposito
 runner, no cost, no screen, no user report. **Every number in this section is measured on the model, which the
 DSP equals bit for bit by `test_vessel_program`; nothing here is a cycle count.**
 
+**Fired again with the build session's line** (the same commit, `d3cf624`; the last released tag `v0.41`; the
+owner, 2026-12-02: v0.42's gate does not wait, this report goes into v0.43, and a finding that could harm a unit
+still holds v0.42's publishing). Nothing below is withdrawn or repeated, and **no finding here is grade A: nothing
+in this pass holds v0.42's publishing.** `v0.41..d3926e4` is inside the review further down (it was read from
+`v0.40`), and `d3926e4..d3cf624` is this section, so the difference from `v0.41` is covered as far as each says
+under "Not checked". For v0.43's plan, in order: V-B4 (one `rprof`), V-B3, V-B2, V-B1, G-C1. What v0.42 ships
+with, for its notes under Known if the build session agrees: ATCK on notes from about F7 up, ATCK with a short
+DAMP, and ATCK or HAMR moved while a note rings.
+
 ### Headline
 
 Nothing that could harm a unit. VESSEL's model is sound at every extreme tried (48 random panels with every
