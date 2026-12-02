@@ -178,8 +178,13 @@ a model change for a later pass, with the runner.
 - Any cost, any screen, anything on the emulators or the runner. V-B4 is a reading: the attack's cost may fit.
 - How the DN2's keyboard and TUNE reach F7 and above in practice (V-B1's silence needs note + TUNE over 101).
 - That a saved STRATA track opens safely as FM Tone (read in the list only; its step not found or run).
-- A v0.42 project with a VESSEL track opened on v0.41 (type 30 is past v0.41's table of 30 types): not read.
-  Worth one look before the announcement tells people they can go back.
+- A v0.42 project with a VESSEL track opened on v0.41 (type 30 is past v0.41's table of 30 types). *Added after
+  the first push, read:* a stored sound's LOAD on v0.41 keeps a type only from its own set, which ends at 29
+  (`coldfire.py:463` at tag `v0.41`), so a VESSEL sound loads there as FM Tone. The kit's and the project's own
+  load path was not read. Worth one look before the announcement tells people they can go back.
+- *Added, read (C, for the next machine):* VESSEL at 30 is the last type the load's keep set can hold
+  (`coldfire.py:463-464`, one long, `assert TYPES_LAST + 1 < 32`). The assert will stop the build that adds type
+  31; said now so the next machine's plan has it (a retired number, or a second word).
 - The users' reports.
 
 ---
