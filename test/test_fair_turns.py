@@ -75,8 +75,9 @@ def test_the_control_with_turns_switched_on_rotates(monkeypatch):
 
 def test_the_fx_machines_are_walked_first():
     """RIFT v0.41 (QA's deep read of v0.39, B4): CONTACT and CHORUS sit on one long note; by age they were last in
-    the order and the first left out on a short block (a click on the effect). Now walked first, with the new notes;
-    the synth voices keep their order behind them. The control: the same slots as FASCIA voices age as before."""
+    the order and the first left out on a short block (a click on the effect). Now walked first, among themselves by
+    age (the newest FX note first); the synth voices keep their order behind them. The control: the same slots as
+    FASCIA voices age as before."""
     from dnfw.contact import machines as CN
     from dnfw.chorus import machines as CH
     mem = dsl.Mem()
@@ -96,6 +97,9 @@ def test_the_fx_machines_are_walked_first():
     got = order_after([0b0101, 0, 0, 0b0010, 0, 0b1000, 0])
     assert got[:2] == [0, 2], got
     assert got[2:] == [3, 1], got
+    # the FX slots among themselves by age: slot 2 struck again, now the newest FX note, walked first
+    got = order_after([0b0100])
+    assert got[:2] == [2, 0], got
     # the control: the same history with the FX slots as FASCIA voices: they are the oldest, so last
     tys.update({0: 18, 2: 18})
     for u in (0, 2):
