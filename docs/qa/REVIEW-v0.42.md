@@ -10,7 +10,7 @@ Machinedrum's tables could not run (`test_libtree.py` ran: 8 passed; `test_inter
 all 8 here, no ColdFire GCC). `dnfw.silt.live` does run here, and Part 2's SILT figures are measured on it
 (`docs/qa/v0.42/`). **No other number below is measured**; figures quoted from a commit are that commit's.
 
-*(The first form of this report, pushed 15:07 UTC, had sections 1 to 7 by reading. Added at 15:20 UTC: S-B1 to
+*(The first form of this report, pushed 15:07 UTC, had sections 1 to 7 by reading. Added at 15:14 UTC: S-B1 to
 S-B3 and section 4's SILT part, and B3's note on L-C1.)*
 
 ## 1. Headline
