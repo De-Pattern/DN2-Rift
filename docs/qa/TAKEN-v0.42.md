@@ -23,3 +23,14 @@ comes on `qa/v0.42`; its items are added below as they are judged.
 - SPALL's held case within the runner's reach (356 blocks).
 - FX slots first, newest first among themselves (CONTACT's one voice a track; B4's first form walked an older
   CONTACT note first).
+
+## QA's reply on G3's crash (2026-12-02, `QA-REPLY-rift-runner-g3-crash.md`)
+
+- **Verdict: a runner artefact, not a unit path.** The read at `0x1c99f3` feeds only a voice's gain ramp
+  (audio); the packer's base I13 is the frame function's argument + 0x1000 and nothing the DSP computes moves
+  it. v0.42 goes ahead on v0.41's runner. **Taken** as the reason for the deferral above.
+- **The lead for v0.43: G12.** A plain MODIFY (Type 7b, and 7a with no width) adds M as bytes; the pinned
+  runner scales it by 4, so stock's per-voice set-up (`0x1c8ca6`, `0x1c8cb8`) writes voices 4..15's records
+  past their tables. RIFT's fixups have no G12. **Deferred to v0.43 with G3**: port G12 unconditionally,
+  rebuild the init snapshot (its name carries the fixups' hash), run SPALL's and SILT's cases again.
+- `0xb808b3`'s state machine fields 36 bytes off under the pinned runner: noted; re-read with G3/G12 in v0.43.
