@@ -13,6 +13,31 @@ all 8 here, no ColdFire GCC). `dnfw.silt.live` does run here, and Part 2's SILT 
 *(The first form of this report, pushed 15:07 UTC, had sections 1 to 7 by reading. Added at 15:14 UTC: S-B1 to
 S-B3 and section 4's SILT part, and B3's note on L-C1.)*
 
+## Fired again at 15:14 UTC with the build session's line
+
+The same commit (`d3926e4`; the last released tag `v0.40`), so nothing below is withdrawn or repeated. The line
+names three notes. The A3 readout is B1, B2 and C2. G3's deferral with G12 as the lead was read in
+`TAKEN-v0.42.md` and is not argued. The third, the runner part `gchord`, had only its head read the first
+time; its body was read now (`scripts/sharc_waverider_m5.py:5823`), and gives one more item:
+
+**G-B1 (B, read; the numbers are the build session's own, `TAKEN-v0.42.md` 2-G2). `gchord` passes while a
+chord loses notes for good, and the rule that loses them was QA's.** Four FASCIA notes on one step: three are
+heard after; eight: three. The others are not late, they are gone. The cause is named in `guard.py:81-83`: a
+kept note is struck again **once** (`KEPT_NOW`), so a note left out on its strike block and again on the next
+is dropped. That limit was taken from the v0.33 review (R-B2, "a kept note is kept without limit"), which
+asked for a bound and got the smallest one. With `gchord`'s figures the bound is now measurable: a note kept
+for up to N blocks instead of one would let a chord past what a block holds come in one or two notes a block,
+0.67 ms apart (eight notes inside about 3 ms by the runner's count of two a block), where today five of
+eight are silent. N of 8 is 5 ms at most, still bounded, and nobody hears 3 ms of spread in a chord; everybody
+hears a missing note. Proposed, not made: it changes what `guardmark`'s "left out twice, nothing kept after"
+holds, and the manual's "once".
+
+On the step itself (C): its checks are one-sided ("at least as many sound after as play on it", "more notes
+never leave fewer out") and it has no control that fails, where `gfloor` beside it has two. As written it
+would pass a guard that never left anything out. A control: the same three notes with LIMIT set so that one
+fits, expecting exactly one on the strike block and the other two after. And the finding's own numbers (which
+notes are heard after 4, 6 and 8) are printed, not held: once the keep is decided, hold them.
+
 ## 1. Headline
 
 Nothing found that could harm a unit or lose data.
