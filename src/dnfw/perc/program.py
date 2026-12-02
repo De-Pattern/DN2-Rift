@@ -199,7 +199,7 @@ def mnm_ages(p: Prog, L: M.Layout) -> None:
         from ..spall import machines as SPx         # RIFT v0.25: and SPALL (26)
         from ..contact import machines as CNx       # RIFT: and CONTACT (27), the FX machine
         from ..chorus import machines as CHx        # RIFT v0.33: and CHORUS (28), an FX machine
-        from ..strata import machines as STx        # RIFT v0.41: and STRATA (29)
+        from ..vessel import machines as STx        # RIFT v0.43: and VESSEL (30; STRATA's 29 retired)
         for lo, hi in _runs(((() if RIFT else (MACHINE_TYPE,)) + (*SMx.TYPES, FSx.TYPE, OGx.TYPE, SLx.TYPE, LGx.TYPE, DGx.TYPE, PLx.TYPE, CTx.TYPE, SPx.TYPE, CNx.TYPE, CHx.TYPE, STx.TYPE))):
             p.iconst(12, lo)
             if lo == hi:

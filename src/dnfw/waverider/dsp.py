@@ -197,7 +197,7 @@ LOOKUP16_DM = 0x2DEE04                       # 16 words; 0x2dee00 is the [-1] gu
 from ..mnm import machines as _mnm_types    # noqa: E402
 from ..sampler import machines as _smp_types
 from ..fascia import machines as _fsc_types  # noqa: E402
-MACHINE_TYPES = max(16, max(_mnm_types.TYPES) + 1, max(_smp_types.TYPES) + 1, _fsc_types.TYPE + 12)   # RIFT v0.41: 30, STRATA at 29   # RIFT v0.33: 29, CHORUS at 28   # RIFT: 28, CONTACT at 27 (room to 0x2def00: 63 types)   # RIFT v0.25: 27, SPALL at 26   # RIFT v0.20: 26, CONTOUR at 25   # RIFT v0.17: 25, PLATEAU at 24 (23, THOLET's, gone: FM Tone's engine)   # RIFT v0.17: 23 again (THOLET, 23, removed)   # RIFT: 23, DIGIDRUM at 22   # RIFT: 22, LIGATURE at 21   # RIFT: 21, SILT at 20   # RIFT: 20, ORGAN at 19   # v0.26: 17 with a Monomachine machine at 16; v0.44: 18, BOUNCE at 17; v0.45: 19, FASCIA at 18
+MACHINE_TYPES = max(16, max(_mnm_types.TYPES) + 1, max(_smp_types.TYPES) + 1, _fsc_types.TYPE + 13)   # RIFT v0.43: 31, VESSEL at 30 (STRATA's 29 retired)   # RIFT v0.41: 30, STRATA at 29   # RIFT v0.33: 29, CHORUS at 28   # RIFT: 28, CONTACT at 27 (room to 0x2def00: 63 types)   # RIFT v0.25: 27, SPALL at 26   # RIFT v0.20: 26, CONTOUR at 25   # RIFT v0.17: 25, PLATEAU at 24 (23, THOLET's, gone: FM Tone's engine)   # RIFT v0.17: 23 again (THOLET, 23, removed)   # RIFT: 23, DIGIDRUM at 22   # RIFT: 22, LIGATURE at 21   # RIFT: 21, SILT at 20   # RIFT: 20, ORGAN at 19   # v0.26: 17 with a Monomachine machine at 16; v0.44: 18, BOUNCE at 17; v0.45: 19, FASCIA at 18
 SMP_ENGINE_SLOT = 5                          # the engine slot the sample machines borrow
 SMP_TYPES = _smp_types.TYPES                 # ONESHOT WERP STRETCH REPITCH GRID SLICE (v0.19); v0.44 BOUNCE (17)
 ENGINES = {5: "PERC", 8: "ONESHOT", 12: "GRID"}   # types with an engine of ours
@@ -215,7 +215,7 @@ from ..contour import machines as _ctr_types  # noqa: E402  (RIFT v0.20: CONTOUR
 from ..spall import machines as _spl_types  # noqa: E402  (RIFT v0.25: SPALL, type 26)
 from ..contact import machines as _cnt_types  # noqa: E402  (RIFT: CONTACT, type 27, the FX machine)
 from ..chorus import machines as _chr_types   # noqa: E402  (RIFT v0.33: CHORUS, type 28, an FX machine)
-from ..strata import machines as _str_types   # noqa: E402  (RIFT v0.41: STRATA, type 29)
+from ..vessel import machines as _str_types   # noqa: E402  (RIFT v0.43: VESSEL, type 30, in STRATA's place)
 FASCIA_TYPES = (_fsc_types.TYPE, _org_types.TYPE, _slt_types.TYPE, _lig_types.TYPE, _dgd_types.TYPE, *((_plt_types.TYPE,) if _plt_types.ON_DSP else ()), _ctr_types.TYPE, _spl_types.TYPE, _cnt_types.TYPE, _chr_types.TYPE, _str_types.TYPE)   # RIFT v0.21: PLATEAU only while on the DSP   # RIFT: ORGAN (19) and SILT (20, dnfw.silt.program.TYPE) borrow the engine slot too
 # v0.45: FASCIA's own program (dnfw.fascia.program, fascia.asm): smp.asm's tail jumps to it, and it
 # jumps on to the shared tail at PING_SW. Its code and its 16 voices' state (STRIDE 3,968 bytes each)
@@ -316,15 +316,12 @@ LINK_READY_DDR = 0x84000000 + _smp_types.TABLE_READY
 # tables go over the link too, where SMEAR's vocoder tables would go (never sent while VOC is off); LIGATURE
 # and STRATA stay silent until READY's magic, as ORGAN does
 LIG_TABLES_DDR = LINK_TABLES_DDR + 0x7000
-STRATA_TABLES_DDR = LINK_TABLES_DDR + 0x8C00
+VESSEL_TABLES_DDR = LINK_TABLES_DDR + 0x8C00   # RIFT v0.43: VESSEL's, in STRATA's place (STRATA_TABLES_DDR until v0.42)
 # RIFT v0.42 (QA A3's packet took the DSP image past the 1 MiB upload buffer again): SILT's constants (0x2b8 B) and
 # CHORUS's records and LP's coefficients (0x300 B) over the link too, after STRATA's; SILT and CHORUS stay silent
 # until READY's magic, as ORGAN, LIGATURE and STRATA do (a few ms after power-on)
 SILT_TABLES_DDR = LINK_TABLES_DDR + 0x9280
 CHORUS_TABLES_DDR = LINK_TABLES_DDR + 0x9540
-# RIFT v0.43: VESSEL's knob records, anchors and FELT's weights (0x2c0 B), over the link, in STRATA's place once
-# STRATA is out; until then after CHORUS's
-VESSEL_TABLES_DDR = LINK_TABLES_DDR + 0x9840
 SMEAR_STATE_DDR = SMEAR_DDR + 0x14000        # 16 x 512 B
 SMEAR_LANE0_DDR = SMEAR_DDR + 0x18000        # P, RING (16,392 B each lane)
 SMEAR_LANE1_DDR = SMEAR_DDR + 0x1C800
@@ -520,7 +517,7 @@ def link_tables() -> bytes:
     if SD.VOC_ON:                               # (ddr's, not live's: no numpy in the build)
         raise DspError("SMEAR's vocoder tables and LIGATURE's and STRATA's share the link's room (RIFT v0.41): move them first")
     # RIFT v0.26: the FFT vocoder off: its quarter sine and swap pairs are never read, so they are not sent
-    tabs += [(LIG_TABLES_DDR, _lig_tables()), (STRATA_TABLES_DDR, _str_tables()),
+    tabs += [(LIG_TABLES_DDR, _lig_tables()), (VESSEL_TABLES_DDR, _vsl_tables()),
              (SILT_TABLES_DDR, _silt_tables()), (CHORUS_TABLES_DDR, _chr_tables())]   # RIFT v0.42
     tabs.sort()
     size = (max(at + len(d) for at, d in tabs) - LINK_TABLES_DDR + 63) & ~63
@@ -557,8 +554,8 @@ def _cnt_tables() -> bytes:
     return ddr.tables_bytes()
 
 
-def _str_tables() -> bytes:
-    from ..strata import ddr                   # (no numpy: the committed ddr.json)
+def _vsl_tables() -> bytes:
+    from ..vessel import ddr                   # (no numpy: the committed ddr.json; RIFT v0.43, STRATA's until v0.42)
     return ddr.tables_bytes()
 
 

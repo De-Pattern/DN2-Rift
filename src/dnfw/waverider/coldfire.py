@@ -59,7 +59,7 @@ from ..contour import machines as _ctr             # noqa: E402  (RIFT v0.20: CO
 from ..spall import machines as _spl               # noqa: E402  (RIFT v0.25: SPALL, type 26)
 from ..contact import machines as _cnt             # noqa: E402  (RIFT: CONTACT, type 27, the FX machine)
 from ..chorus import machines as _chr              # noqa: E402  (RIFT v0.33: CHORUS, type 28, an FX machine)
-from ..strata import machines as _str              # noqa: E402  (RIFT v0.41: STRATA, type 29)
+from ..vessel import machines as _str              # noqa: E402  (RIFT v0.43: VESSEL, type 30; STRATA's 29 retired)
 NEW_TYPES = tuple(range(5, max(13, *_mnm.TYPES, _smpm.BOUNCE_TYPE, _fsc.TYPE, _org.TYPE, _slt.TYPE, _lig.TYPE, _dgd.TYPE, _plt.TYPE, _ctr.TYPE, _spl.TYPE, _cnt.TYPE, _chr.TYPE, _str.TYPE) + 1))   # v0.44: to 17, BOUNCE; v0.45: 18, FASCIA
 CLONE = 1                               # WaveTone
 LONG_NAME, SHORT_NAME = "Perc", "PRC"           # v0.11: PERC in Waverider's place
@@ -76,7 +76,8 @@ MACHINE_NAMES = {5: ("Perc", "PRC"),
                  _plt.TYPE: (_plt.LONG, _plt.SHORT),          # RIFT v0.17: PLATEAU, the first FX machine, after DIGIDRUM
                  _ctr.TYPE: (_ctr.LONG, _ctr.SHORT),
                  _spl.TYPE: (_spl.LONG, _spl.SHORT),
-                 _str.TYPE: (_str.LONG, _str.SHORT),          # RIFT v0.41: STRATA, a synth: after SPALL
+                 _str.TYPE - 1: ("Strata", "STA"),          # RIFT v0.43: STRATA's 29, retired (never listed; loads as FM Tone)
+                 _str.TYPE: (_str.LONG, _str.SHORT),          # RIFT v0.43: VESSEL, a synth: after SPALL (STRATA's place)
                  _chr.TYPE: (_chr.LONG, _chr.SHORT),          # RIFT v0.33: CHORUS, after CONTACT in the FX section
                  _cnt.TYPE: (_cnt.LONG, _cnt.SHORT),          # RIFT: CONTACT, the FX machine (MACHINE SEL's FX section)          # RIFT v0.25: SPALL, a synth: after CONTOUR          # RIFT v0.20: CONTOUR, a synth: after DIGIDRUM, before PLATEAU's section
                  **{t: _mnm.LIST_NAMES[n] for t, n in zip(_mnm.TYPES, _mnm.NAMES)}}   # v0.26
@@ -102,7 +103,7 @@ LIST_DN2MK2 = (0, 2, 1, 3, 5, *_mnm.TYPES, *((_fsc.TYPE,) if _fsc.LISTED else ()
 # RIFT (owner, 2026-11-13: "remove md and mm. maybe not a good idea to remove sample machines yet"):
 # the mod's list less PERC and the Monomachine machines; FASCIA after the stock four.
 from ..perc import program as _pp           # noqa: E402
-GONE_TYPES = (5, *_mnm.TYPES, _plt.TYPE - 1, *(() if _plt.ON_DSP else (_plt.TYPE,))) if _pp.RIFT else ()   # RIFT v0.17: and THOLET's 23; v0.21: PLATEAU's 24 while off the DSP
+GONE_TYPES = (5, *_mnm.TYPES, _plt.TYPE - 1, _str.TYPE - 1, *(() if _plt.ON_DSP else (_plt.TYPE,))) if _pp.RIFT else ()   # RIFT v0.43: and STRATA's 29; v0.17: and THOLET's 23; v0.21: PLATEAU's 24 while off the DSP
 LIST_NEW = tuple(t for t in LIST_DN2MK2 if t not in GONE_TYPES) if not _pp.RIFT else \
     (0, 2, 1, 3, _fsc.TYPE, *((_org.TYPE,) if _org.LISTED else ()), *((_slt.TYPE,) if _slt.LISTED else ()), *((_lig.TYPE,) if _lig.LISTED else ()), *((_dgd.TYPE,) if _dgd.LISTED else ()), *((_ctr.TYPE,) if _ctr.LISTED else ()), *((_spl.TYPE,) if _spl.LISTED else ()), *((_str.TYPE,) if _str.LISTED else ()), *((_plt.TYPE,) if _plt.LISTED else ()), *((_cnt.TYPE,) if _cnt.LISTED else ()), *((_chr.TYPE,) if _chr.LISTED else ()),
      *(9,), *(t for t in LIST_DN2MK2 if t not in GONE_TYPES and t not in (0, 1, 2, 3, 4, 9, _fsc.TYPE)), 4)   # v0.18: SMEAR (9) first of the sample machines (owner)
@@ -271,7 +272,7 @@ slot_shim:
     beq.s   3f
     cmpi.l  #{_spl.TYPE},%d0                    | RIFT v0.25: and SPALL
     beq.s   3f
-    cmpi.l  #{_str.TYPE},%d0                    | RIFT v0.41: and STRATA
+    cmpi.l  #{_str.TYPE},%d0                    | RIFT v0.43: and VESSEL (STRATA's place)
     beq.s   3f
     cmpi.l  #{_cnt.TYPE},%d0                    | RIFT: and CONTACT
     beq.s   3f
@@ -430,7 +431,7 @@ canon_valid:
     beq.s   5f
     cmpi.l  #{_spl.TYPE},%d3                    | RIFT v0.25: and SPALL
     beq.s   5f
-    cmpi.l  #{_str.TYPE},%d3                    | RIFT v0.41: and STRATA
+    cmpi.l  #{_str.TYPE},%d3                    | RIFT v0.43: and VESSEL (STRATA's place)
     beq.s   5f
     cmpi.l  #{_cnt.TYPE},%d3                    | RIFT: and CONTACT
     beq.s   5f

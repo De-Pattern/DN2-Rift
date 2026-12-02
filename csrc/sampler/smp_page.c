@@ -910,6 +910,139 @@ static void line_glyph(void *c, int g, int x, int r, int v)
         }
         break;
     }
+    /* RIFT v0.43: VESSEL's glyphs (owner, 2026-12-02: "thats perfect"; scripts/vessel/icons.py drew them) */
+    case LG_HAND: {                             /* DAMP: a wet hand that dries: dripping at 0, dry at 127 */
+        static const unsigned int hand[9] = {0x02A80, 0x02A80, 0x02A80, 0x02A90, 0x03FA0, 0x020C0, 0x02080, 0x01100, 0x00E00};   /* 17 columns, bit 16 the left */
+        static const signed char drop[9][2] = {{4, 10}, {8, 11}, {6, 12}, {2, 9}, {10, 10}, {12, 12}, {1, 12}, {13, 9}, {9, 12}};
+        for (int rr = 0; rr < 9; rr++)
+            for (k = 0; k < 17; k++)
+                if (hand[rr] >> (16 - k) & 1)
+                    sp(c, x + k, r + rr);
+        for (k = 0; k < (127 - v) * 9 / 127; k++)
+            sp(c, x + drop[k][0], r + drop[k][1]);
+        break;
+    }
+    case LG_HIT: {                              /* HIT: a strike on a surface: ripples wider, a splash higher */
+        int n = v * 3 / 127, h = v * 7 / 127;
+        shl(c, x, x + 16, r + 9, 0);
+        sp(c, x + 8, r + 8);
+        for (k = 1; k <= n; k++) {
+            int w = 2 + 2 * k;
+            sp(c, x + 8 - w, r + 10); sp(c, x + 8 + w, r + 10);
+            sp(c, x + 9 - w, r + 11); sp(c, x + 7 + w, r + 11);
+        }
+        for (k = 1; k <= h; k += 2) {
+            sp(c, x + 8, r + 8 - k);
+            if (k > 2) { sp(c, x + 8 - k / 2, r + 9 - k); sp(c, x + 8 + k / 2, r + 9 - k); }
+        }
+        break;
+    }
+    case LG_HAMR: {                             /* HAMR: a hammer over a string, higher and heavier, sparks at the top */
+        shl(c, x, x + 16, r + 10, 0);
+        if (v == 0)
+            break;
+        int lift = 1 + v * 5 / 127, hr = 9 - lift, w = 1 + v * 2 / 127;
+        svl(c, x + 8, hr - 4 > 0 ? r + hr - 4 : r, r + hr, 0);
+        shl(c, x + 8 - w, x + 8 + w, r + hr, 0);
+        shl(c, x + 8 - w, x + 8 + w, r + (lift > 1 ? hr + 1 : hr), 0);
+        if (v > 90) { sp(c, x + 4, r + 9); sp(c, x + 12, r + 9); sp(c, x + 3, r + 8); sp(c, x + 13, r + 8); }
+        break;
+    }
+    case LG_FELT: {                             /* FELT: fuzz gathering around a hammer's head */
+        static const signed char fz[16][2] = {{3, 3}, {13, 5}, {2, 7}, {14, 9}, {5, 9}, {11, 3}, {3, 9}, {13, 3},
+            {7, 10}, {10, 9}, {1, 5}, {15, 7}, {6, 10}, {2, 4}, {14, 4}, {9, 10}};
+        shl(c, x + 4, x + 12, r + 4, 0); shl(c, x + 4, x + 12, r + 8, 0);
+        svl(c, x + 4, r + 4, r + 8, 0); svl(c, x + 12, r + 4, r + 8, 0); svl(c, x + 8, r, r + 3, 0);
+        for (k = 0; k < v * 16 / 127; k++)
+            sp(c, x + fz[k][0], r + fz[k][1]);
+        shl(c, x, x + 16, r + 12, 2);
+        break;
+    }
+    case LG_ATCK: {                             /* ATCK: the piano's attack: a dense burst, then the ring */
+        static const unsigned char burst[17] = {9, 6, 5, 3, 2, 2, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+        static const unsigned char ring[17] = {2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0};
+        for (i = 0; i <= 16; i++) {
+            int h = burst[i] * v / 127 + ring[i];
+            svl(c, x + i, r + 6 - ((i & 1) ? 0 : h), r + 6 + ((i & 1) ? h : 0), 0);
+        }
+        break;
+    }
+    case LG_STIF: {                             /* STIF: partials evenly spaced at 0, stretched apart with STIF */
+        for (k = 1; k <= 8; k++) {
+            int px_ = 1 + 2 * k + (k * k * k * v) / (127 * 22);
+            if (px_ > 16)
+                break;
+            svl(c, x + px_, r + 2 + k, r + 10, 0);
+        }
+        shl(c, x, x + 16, r + 11, 2);
+        break;
+    }
+    case LG_UNIS: {                             /* UNIS: a second string drifting off the first, beating */
+        for (i = 0; i <= 16; i++) {
+            sp(c, x + i, r + 5 + 3 * sin256(i * 32) / 127);
+            if (v)
+                sp(c, x + i, r + 6 + 3 * sin256(i * (32 + v / 16)) / 127);
+        }
+        break;
+    }
+    case LG_SNAP: case LG_DTIM: case LG_DROP: case LG_PDDC: {
+        /* SNAP: a long ring to a sharp snap; DROP: a pitch fall, deeper; DTIM: the same fall, slower;
+         * PDDC: a bent wave for longer before it settles to a pure one */
+        if (g == LG_PDDC) {
+            int L = 2 + v * 13 / 127;
+            for (i = 0; i <= 16; i++) {
+                int ph = (i * 256 / 6) & 255, y = 4 * cos256(i < L ? (ph < 20 ? ph * 128 / 20 : 128 + (ph - 20) * 128 / 236) : ph) / 127;
+                int rr = r + 5 - y;
+                if (px >= 0) sline(c, px, pr, x + i, rr);
+                px = x + i; pr = rr;
+            }
+            svl(c, x + L, r + 11, r + 12, 0);
+            break;
+        }
+        int tau16 = g == LG_SNAP ? 8 + (127 - v) * 240 / 127 : g == LG_DTIM ? 8 + v * 120 / 127 : 40;
+        int depth = g == LG_DROP ? v * 9 / 127 : g == LG_DTIM ? 8 : 9, a = 256, f = 256 - 4096 / tau16;
+        for (i = 0; i <= 16; i++) {
+            int rr = g == LG_SNAP ? r + 10 - (9 * a >> 8) : r + 1 + ((depth * (256 - a)) >> 8);
+            if (px >= 0) sline(c, px, pr, x + i, rr);
+            px = x + i; pr = rr;
+            a = a * f >> 8;
+        }
+        if (g == LG_SNAP)
+            svl(c, x, r + 1, r + 10, 0);
+        if (g != LG_DROP)
+            shl(c, x, x + 16, r + 11, 2);
+        break;
+    }
+    case LG_PDW: case LG_SHPE: {                /* PD: a cosine bent into CZ's saw; SHPE: saw to resonant */
+        for (i = 0; i <= 16; i++) {
+            int ph = (i * 384 / 16) & 255, y;
+            if (g == LG_PDW) {
+                int d = 128 - 120 * v / 127;
+                int w_ = ph < d ? ph * 128 / d : 128 + (ph - d) * 128 / (256 - d);
+                y = 4 * cos256(w_) / 127;
+            } else {
+                int saw = cos256(ph < 38 ? ph * 128 / 38 : 128 + (ph - 38) * 128 / 218);
+                int reso = (255 - ph) * cos256(ph * 4) / 255;
+                y = -4 * (saw * (127 - v) + reso * v) / (127 * 127);
+            }
+            int rr = r + 5 - y;
+            if (px >= 0) sline(c, px, pr, x + i, rr);
+            px = x + i; pr = rr;
+        }
+        break;
+    }
+    case LG_SATR: {                             /* SATR: a straight line bowing one way only (even harmonics) */
+        for (i = 0; i <= 16; i++) {
+            int xx = (i - 8) * 16;              /* x in 1/128 */
+            int ax = xx < 0 ? -xx : xx;
+            int y = xx + v * xx * xx / (127 * 128 + v * ax);
+            int rr = r + 6 - 5 * y / 128;
+            if (px >= 0) sline(c, px, pr, x + i, rr);
+            px = x + i; pr = rr;
+        }
+        shl(c, x, x + 16, r + 12, 4);
+        break;
+    }
     default: {                                  /* LG_ARC: a thin 270-degree arc, a pointer */
         /* RIFT v0.23 (owner, 2026-11-24: the knob looked shaded, "go back to the clean circle
          * line"): drawn at the page's own size, one pixel wide, not scaled up from the 17 x 12

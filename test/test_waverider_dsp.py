@@ -509,15 +509,15 @@ def test_rift_link_tables():
     # RIFT v0.41: LIGATURE's and STRATA's after SMEAR's voice tables, where the vocoder's would be
     assert not SL.VOC_ON
     from dnfw.ligature import program as LGP_
-    from dnfw.strata import program as STP_
+    from dnfw.vessel import program as STP_     # RIFT v0.43: VESSEL in STRATA's place
     # RIFT v0.42: SILT's and CHORUS's after STRATA's
     from dnfw.silt import ddr as SLD_
     from dnfw.chorus import ddr as CHD_
-    for at_, tb in ((dsp.LIG_TABLES_DDR, LGP_.tables_bytes()), (dsp.STRATA_TABLES_DDR, STP_.tables_bytes()),
+    for at_, tb in ((dsp.LIG_TABLES_DDR, LGP_.tables_bytes()), (dsp.VESSEL_TABLES_DDR, STP_.tables_bytes()),
                     (dsp.SILT_TABLES_DDR, SLD_.tables_bytes()), (dsp.CHORUS_TABLES_DDR, CHD_.tables_bytes())):
         o_ = at_ - dsp.LINK_TABLES_DDR
         assert data[o_:o_ + len(tb)] == tb and not any(a == at_ for _, a, _ in dsp.ddr_spans())
-    assert dsp.STRATA_TABLES_DDR + len(STP_.tables_bytes()) <= dsp.SILT_TABLES_DDR
+    assert dsp.VESSEL_TABLES_DDR + len(STP_.tables_bytes()) <= dsp.SILT_TABLES_DDR
     assert dsp.SILT_TABLES_DDR + len(SLD_.tables_bytes()) <= dsp.CHORUS_TABLES_DDR
     assert len(data) == ((dsp.CHORUS_TABLES_DDR - dsp.LINK_TABLES_DDR + len(CHD_.tables_bytes()) + 63) & ~63)
     voff = dsp.SMEAR_VTABLES_DDR - dsp.LINK_TABLES_DDR
