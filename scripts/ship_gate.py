@@ -3419,7 +3419,7 @@ def main() -> int:
                     types = m.get("types@0") or [None]
                     flip = [float((cell(shots["l0"], i) != cell(shots["r1"], i)).mean()) for i in range(8)]
                     page = CTg.CONTROLS[:8]
-                    locked = {page.index("SIZE"), page.index("COHE")}
+                    locked = {page.index(c_) for c_ in ("STRC", "FELT") if c_ in page}   # (FELT is on page 2: STRC alone here)
                     vals = [int(m[k], 16) for k in keys[len(CTg.CONTROLS):]]
                     nn = len(st_named) + len(CTg.UNUSED_RECORDS)
                     short_p, long_p = vals[:nn], vals[nn:nn + len(st_named)]
@@ -3444,7 +3444,7 @@ def main() -> int:
                         "the last page key comes back to the first page's cells":
                         all((cell(shots["r0"], i) == cell(shots["p0"], i)).all() for i in range(8)),
                         "the playing pattern is the one whose table holds the locks": playing + 97872 == tb0,
-                        "[TRIG 1] held: SIZE's and COHE's cells inverted (p-locked)": all(flip[i] > 0.6 for i in locked),
+                        "[TRIG 1] held: STRC's cell inverted (p-locked; FELT, locked too, is on page 2)": all(flip[i] > 0.6 for i in locked),
                         "[TRIG 1] held, knob C turned: its cell shows its value, no other cell changes (RIFT v0.7)":
                             int(m.get(kc, "0") or "0", 16) == 3
                             and float((cell(shots["k0"], 2) != cell(shots["l0"], 2)).mean()) > 0.01
@@ -3466,7 +3466,7 @@ def main() -> int:
                            f"{[hex(w) for w in words]} cleared={[hex(w) for w in cleared]} flip={[round(f, 2) for f in flip]} shorts={shorts} longs={longs} masks={masks}")[:1500]
                 return good, ("VESSEL (on FASCIA's records): MACHINE SEL's commit gives it its defaults (the snapshot's list is "
                               "v0.14's: the real list is not driven here); its "
-                              f"{st_npg} pages drawn, each its own (labels, knobs); p-locked SIZE and COHE lit "
+                              f"{st_npg} pages drawn, each its own (labels, knobs); p-locked STRC lit "
                               f"as stock lights a lock, nothing else; SYN held shows values; its {len(CTg.CONTROLS)} records "
                               "named and offered to the LFOs, the unused ones named - "
                               "and left out" if good else why)
