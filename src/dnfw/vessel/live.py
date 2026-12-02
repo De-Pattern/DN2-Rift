@@ -2,9 +2,15 @@
 leaves): the SHARC program's contract (dnfw.vessel.program, bit-exact, test_vessel_program).
 
 RIFT v0.43 (owner, 2026-12-02): RESONATOR's Rings-style modal voice (v0.8, unchanged as page 1) with a STRIKE and
-a COLOUR page (claude/vessel-plan.md; the audition models in scripts/vessel/). This first stage adds the
-controls that cost the voice little: FELT, STIF, SNAP, DROP and DTIM, SATR. HAMR, ATCK, UNIS and PD/SHPE/PDDC
-follow (stage 2) and are read as 0 here.
+a COLOUR page (claude/vessel-plan.md; the audition models in scripts/vessel/). Stage 1: FELT, STIF, SNAP,
+DROP and DTIM, SATR; stage 2 so far: UNIS, PD/SHPE/PDDC. HAMR and ATCK (sampled) follow and are read as 0 here.
+
+UNIS: the lowest 8 modes doubled, each UNIS x 6 cents x (1 + 0.05 n) up (the same damping and amp). PD: the
+fundamental's phase (turns, f0 = the note's with DROP) read through CZ's warp, d = 0.5 - 0.48 idx: SHPE 0 the saw
+(two slopes), 1 the resonant (a cosine x (1 + 6 idx) under a falling ramp), between them a blend; idx = PD x a
+fall from the strike (PDDC's tau 0.05 + 2 u^2 s, a block at a time) x the pitch's room (min(1, 2500 Hz / f0));
+its level the voice's own envelope (a follower, 1 ms up, 30 ms down); mixed y (1 - PD/2) + 0.9 PD pd env, after
+SNAP, before SATR.
 
 **Page 1** (RESONATOR's): TUNE k - 64 semitones; STRC 0 string .. 0.5 bar .. 1 plate; BRIT the mallet's width
 and the highs' faster death; DAMP T60 0.1 .. 12 s; POS where it is hit; EXCT MALLET <-> NOISE; HIT how hard; LEV.
@@ -49,6 +55,11 @@ FELT_W = np.array([F((n / 23.0) ** 1.5) for n in range(MODES)], dtype=np.float32
 SNAP_L0 = F(np.log2(2.0))                      # tau = 2^(SNAP_L0 + SNAP_L1 u) s
 SNAP_L1 = F(np.log2(0.002))
 DC_R = F(1.0 - 2.0 * np.pi * 12.0 / 48000.0)
+UNIS_N = 8                                     # UNIS: a second string for the lowest 8 modes
+UNIS_CENTS = F(6.0)
+ENV_UP = F(1.0 - np.exp(-1.0 / (0.001 * 48000)))
+ENV_DN = F(1.0 - np.exp(-1.0 / (0.03 * 48000)))
+PD_ROOM = F(2500.0)
 
 
 def anchors() -> np.ndarray:
@@ -77,7 +88,8 @@ def knee(x):
 
 class Controls:
     __slots__ = ("pitch", "frac", "a0", "l0", "kexp", "pos", "mix", "hit", "lev", "tilt_g", "minc", "mnorm",
-                 "nlp_a", "felt", "stif_b", "stif_n", "snap_on", "snap_k", "drop0", "drop_k", "satr")
+                 "nlp_a", "felt", "stif_b", "stif_n", "snap_on", "snap_k", "drop0", "drop_k", "satr",
+                 "unis", "pd", "shpe", "pd_k")
 
 
 def controls(knobs, note) -> Controls:
@@ -124,13 +136,19 @@ def controls(knobs, note) -> Controls:
     dtau = F(F(0.005) + F(F(0.5) * F(ud * ud)))
     c.drop_k = expf(F(F(0.0) - F(F(F(SUB) * DT) * recip(dtau))))   # a block's factor
     c.satr = F(F(0.9) * F(F(k["SATR"]) * INV127))
+    c.unis = F(F(UNIS_CENTS * F(F(k["UNIS"]) * INV127)) * F(1.0 / 1200.0))     # octaves at mode 1
+    c.pd = F(F(k["PD"]) * INV127)
+    c.shpe = F(F(k["SHPE"]) * INV127)
+    up = F(F(k["PDDC"]) * INV127)
+    ptau = F(F(0.05) + F(F(2.0) * F(up * up)))
+    c.pd_k = expf(F(F(0.0) - F(F(F(SUB) * DT) * recip(ptau))))                 # the warp's fall a block
     return c
 
 
 def coefs(c: Controls, drop=F(0.0)):
     """[(a1, a2, b0)] of each mode that sounds, low to high, and the sum of their |amp|; DROP the block's pitch
     offset in semitones"""
-    out = []
+    out, uni = [], []
     asum = F(0.0)
     tilt = F(1.0)
     for n in range(MODES):
@@ -153,7 +171,12 @@ def coefs(c: Controls, drop=F(0.0)):
         out.append((F(F(2.0) * F(R * cw)), F(R * R), F(amp * sw)))
         asum = F(asum + F(abs(amp)))
         tilt = F(tilt * c.tilt_g)
-    return out, asum
+        if c.unis > F(0.0) and n < UNIS_N:        # UNIS: the same mode a few cents up (more for the higher ones)
+            fu = F(ft * exp2f(F(c.unis * F(F(1.0) + F(F(0.05) * F(n + 1))))))
+            if fu < F(0.45):
+                cu, su = sin_turns(F(fu + F(0.25))), sin_turns(fu)
+                uni.append((F(F(2.0) * F(R * cu)), F(R * R), F(amp * su)))
+    return out + uni, asum, len(out)
 
 
 class Voice:
@@ -162,8 +185,8 @@ class Voice:
 
     def __init__(self, slot: int = 0):
         self.slot = slot
-        self.y1 = np.zeros(MODES, dtype=np.float32)
-        self.y2 = np.zeros(MODES, dtype=np.float32)
+        self.y1 = np.zeros(MODES + UNIS_N, dtype=np.float32)      # the modes, then UNIS's second strings
+        self.y2 = np.zeros(MODES + UNIS_N, dtype=np.float32)
         self.on = 0
         self.exc = 0
         self.nenv = F(0.0)
@@ -174,6 +197,9 @@ class Voice:
         self.drop = F(0.0)                      # DROP's offset, semitones
         self.dcx = F(0.0)                       # SATR's DC blocker: last in, last out
         self.dcy = F(0.0)
+        self.ph = F(0.0)                        # PD: the fundamental's phase, in turns
+        self.pfol = F(0.0)                      # PD: the note's envelope (a follower)
+        self.pidx = F(0.0)                      # PD: the warp, falling from the strike
 
     def block(self, knobs, trig: bool, note: float, vel: int = 127) -> np.ndarray:
         c = controls(knobs, F(note) if trig else self.note)
@@ -182,6 +208,7 @@ class Voice:
             self.note = F(note)
             self.env = F(1.0)
             self.drop = c.drop0
+            self.pidx = F(1.0)
         if not self.on:
             return np.zeros(SUB, dtype=np.float32)
         x = np.zeros(SUB, dtype=np.float32)
@@ -201,16 +228,20 @@ class Voice:
             x[i] = F(xx * c.hit)
             self.exc += 1
         acc = np.zeros(SUB, dtype=np.float32)
-        cf, asum = coefs(c, self.drop)
+        cf, asum, nmain = coefs(c, self.drop)
+        f0 = F(note_hz(F(c.pitch + self.drop)) * DT)          # PD's fundamental, turns a sample (this block's)
         self.drop = F(self.drop * c.drop_k)
-        for m, (a1, a2, b0) in enumerate(cf):
+        for j, (a1, a2, b0) in enumerate(cf):
+            m = j if j < nmain else MODES + (j - nmain)
             y1, y2 = self.y1[m], self.y2[m]
             for i in range(SUB):
                 y = F(F(F(a1 * y1) - F(a2 * y2)) + F(b0 * x[i]))
                 y2, y1 = y1, y
                 acc[i] = F(acc[i] + y)
             self.y1[m], self.y2[m] = y1, y2
-        for m in range(len(cf), MODES):         # a mode past the top rests
+        for m in range(nmain, MODES):           # a mode past the top rests
+            self.y1[m] = self.y2[m] = F(0.0)
+        for m in range(MODES + len(cf) - nmain, MODES + UNIS_N):
             self.y1[m] = self.y2[m] = F(0.0)
         if not all(-GUARD < a < GUARD for a in acc):     # blown up (or not finite): the voice rests
             self.__init__(self.slot)
@@ -218,11 +249,25 @@ class Voice:
         tilt_p = exp2f(F(F(c.pitch - F(60.0)) * F(1.0 / 24.0)))
         g = F(F(F(c.lev * OUT_GAIN) * recip(F(F(1.0) + F(NORM * asum)))) * tilt_p)
         out = np.zeros(SUB, dtype=np.float32)
+        room = min(F(PD_ROOM * recip(F(f0 * F(48000.0)))), F(1.0))   # PD's warp less above about 2.5 kHz
         for i, a in enumerate(acc):
             y = F(a * g)
             if c.snap_on:
                 y = F(y * self.env)
                 self.env = F(self.env * c.snap_k)
+            if c.pd > F(0.0):                   # PD: a CZ voice on the fundamental, at the note's own level
+                ay = F(abs(y))
+                self.pfol = F(self.pfol + F((ENV_UP if ay > self.pfol else ENV_DN) * F(ay - self.pfol)))
+                idx = F(F(c.pd * self.pidx) * room)
+                d = F(F(0.5) - F(F(0.48) * idx))
+                ph = self.ph
+                w = F(F(ph * F(0.5)) * recip(d)) if ph < d else F(F(0.5) + F(F(F(ph - d) * F(0.5)) * recip(F(F(1.0) - d))))
+                saw = F(F(0.0) - sin_turns(F(w + F(0.25))))
+                reso = F(F(F(1.0) - ph) * F(F(0.0) - sin_turns(F(F(ph * F(F(1.0) + F(F(6.0) * idx))) + F(0.25)))))
+                pv = F(saw + F(c.shpe * F(reso - saw)))
+                y = F(F(y * F(F(1.0) - F(F(0.5) * c.pd))) + F(F(F(F(0.9) * c.pd) * pv) * self.pfol))
+                ph = F(ph + f0)
+                self.ph = F(ph - F(1.0)) if ph >= F(1.0) else ph
             if c.satr > F(0.0):
                 ay = F(abs(y))
                 y = F(y + F(F(F(c.satr * y) * y) * recip(F(F(1.0) + F(c.satr * ay)))))
@@ -237,4 +282,5 @@ class Voice:
             self.on = 0
             self.y1[:] = 0
             self.y2[:] = 0
+        self.pidx = F(self.pidx * c.pd_k)
         return out

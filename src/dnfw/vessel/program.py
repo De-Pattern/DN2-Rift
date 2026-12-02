@@ -33,13 +33,16 @@ TYPE = 30
 NK = len(LV.CONTROLS)
 IX = {cn: j for j, cn in enumerate(LV.CONTROLS)}
 M = LV.MODES
+U = LV.UNIS_N
+MY = M + U                                      # the y arrays: the modes, then UNIS's second strings
 MAGIC = LV.MAGIC
 assert BLOCK == LV.SUB
 
 # -- the voice's words (in the slot's FASCIA state) ------------------------------------------------
 VOICE = St().w("on", "pending", "fading")
 assert [VOICE[x] for x in ("on", "pending", "fading")] == [FP_.VOICE[x] for x in ("on", "pending", "fading")]
-VOICE.w("magic", "rng", "exc", "nenv", "nlp", "note", "env", "drop", "dcx", "dcy", "pend").w("y1", n=M).w("y2", n=M)
+VOICE.w("magic", "rng", "exc", "nenv", "nlp", "note", "env", "drop", "dcx", "dcy", "pend", "ph", "pfol", "pidx")
+VOICE.w("y1", n=MY).w("y2", n=MY)
 VOICE_WORDS = VOICE.n
 assert VOICE.n < FP_.VOICE["FO"] + FP_.FORM["wetok"]          # fascia.program.off's other word is past ours
 assert 4 * VOICE_WORDS <= STRIDE
@@ -86,7 +89,7 @@ _SRC = pathlib.Path(__file__).read_text(encoding="utf-8")
 WORDS = tuple(sorted(set(re.findall(r'\bc\("([A-Za-z_0-9]+)"\)', _SRC)) | set(re.findall(r'\bci\("([A-Za-z_0-9]+)"\)', _SRC))
                      | set(re.findall(r'\bC\["([A-Za-z_0-9]+)"\]', _SRC))
                      | {"trig", "nn", "k146", "tmp0", "tmp1", "cnt0", "cnt1", "cnt2", "krp", "kep", "vba", "outp", "sq_x"}))
-ARRAYS = {"eff": NK, "ex": BLOCK, "acc": BLOCK, "mc": 3 * M}
+ARRAYS = {"eff": NK, "ex": BLOCK, "acc": BLOCK, "mc": 3 * MY}
 
 
 class Layout:
@@ -184,6 +187,7 @@ class RG(OP.OG):
             p.fconst(0, 1.0)
             self.st(V("nenv"), 0)
             self.st(V("env"), 0)
+            self.st(V("pidx"), 0)              # PD's warp from the strike
             self.iset(V("pend"), 1)            # DROP's start, once the controls are known (render)
             self.fz(V("nlp"))
             p.ld(0, C["nn"])
@@ -326,6 +330,11 @@ class RG(OP.OG):
         self.set(c("ud"), e("DTIM") * k(LV.INV127))
         self.set(c("drop_k"), expf(k(0.0) - k(float(F(F(LV.SUB) * LV.DT))) * recip(k(0.005) + k(0.5) * (c("ud") * c("ud")))))
         self.set(c("satr"), k(0.9) * (e("SATR") * k(LV.INV127)))
+        self.set(c("unis"), (k(LV.UNIS_CENTS) * (e("UNIS") * k(LV.INV127))) * k(float(F(1.0 / 1200.0))))
+        self.set(c("pd"), e("PD") * k(LV.INV127))
+        self.set(c("shpe"), e("SHPE") * k(LV.INV127))
+        self.set(c("up"), e("PDDC") * k(LV.INV127))
+        self.set(c("pd_k"), expf(k(0.0) - k(float(F(F(LV.SUB) * LV.DT))) * recip(k(0.05) + k(2.0) * (c("up") * c("up")))))
 
         def start_drop():
             self.set(self.V("drop"), c("drop0"))
@@ -375,7 +384,10 @@ class RG(OP.OG):
         self.st(c("tilt"), 0)
         self.st(c("nf"), 0)
         self.iset(c("mm"), 0)
+        self.iset(c("mu"), 0)
         self.iset(c("top"), 0)
+        p.iconst(0, L.A["mc"] + 12 * M)
+        p.st(C["mup"], 0)
         p.iconst(0, L.A["mc"])
         p.st(C["mp"], 0)
         p.ld(13, C["vba"])
@@ -408,6 +420,19 @@ class RG(OP.OG):
             self.set(c("tilt"), c("tilt") * c("tilt_g"))
             self.bump("mm", 1)
 
+            def uni():                         # live: UNIS's second string, a few cents up
+                self.set(c("fu"), c("ft") * exp2f(c("unis") * (k(1.0) + k(0.05) * c("nf"))))
+
+                def keep():
+                    self.ptr(4, "mup")
+                    self.set(Mv("i", 4, 0), k(2.0) * (c("rr") * sin_turns(c("fu") + k(0.25))))
+                    self.set(Mv("i", 4, 1), c("rr") * c("rr"))
+                    self.set(Mv("i", 4, 2), c("amp") * sin_turns(c("fu")))
+                    self.bump("mup", 12)
+                    self.bump("mu", 1)
+                self.cmp(c("fu"), "LT", k(0.45), keep)
+            self.cmp(c("unis"), "GT", k(0.0), lambda: self.cmp(c("nf"), "LE", k(float(U)), uni))
+
         def top():
             self.iset(c("top"), 1)
 
@@ -422,7 +447,7 @@ class RG(OP.OG):
                 self.ptr(3, "yp")
                 p.fconst(0, 0.0)
                 p.sti(0, 3, 0)
-                p.sti(M, 3, 0)
+                p.sti(MY, 3, 0)
             self.icmp(c("top"), "EQ", 0, go)
             self.icmp(c("top"), "NE", 0, clear)
             self.bump("ap", 4)
@@ -431,7 +456,28 @@ class RG(OP.OG):
             self.bump("fwp", 4)
             self.set(c("nf"), c("nf") + k(1.0))
         self.ivloop("cnt2", one)
+        self.set(c("f0"), (k(440.0) * exp2f(((c("pitch") + V("drop")) - k(69.0)) * k(INV12))) * k(LV.DT))
         self.set(V("drop"), V("drop") * c("drop_k"))     # live: the next block's offset
+        # UNIS's strings not sounding this block rest (live: y from MODES + their count on)
+        p.ld(13, C["vba"])
+        p.iconst(12, 4 * (VOICE["y1"] + M))
+        p.iop(13, 12, "+", 13)
+        p.ld(12, C["mu"])
+        p.lsh(12, 12, 2)
+        p.iop(13, 13, "+", 12)
+        p.st(C["yp"], 13)
+        p.iconst(0, U)
+        p.ld(12, C["mu"])
+        p.iop(0, 0, "-", 12)
+        p.st(C["cnt2"], 0)
+
+        def clear_u():
+            self.ptr(3, "yp")
+            p.fconst(0, 0.0)
+            p.sti(0, 3, 0)
+            p.sti(MY, 3, 0)
+            self.bump("yp", 4)
+        self.icmp(c("cnt2"), "NE", 0, lambda: self.ivloop("cnt2", clear_u))
 
     def modes(self) -> None:
         """the sounding modes' 32 samples each, summed into acc (live's mode loop)"""
@@ -442,14 +488,14 @@ class RG(OP.OG):
         p.fconst(5, 0.0)
         p.loop_r(10, BLOCK, lambda: p.stpost(4, 5), one=11)
 
-        def run():
-            p.iconst(0, L.A["mc"])
+        def run(first: int, count: str):
+            p.iconst(0, L.A["mc"] + 12 * first)
             p.st(C["mp"], 0)
             p.ld(13, C["vba"])
-            p.iconst(12, 4 * VOICE["y1"])
+            p.iconst(12, 4 * (VOICE["y1"] + first))
             p.iop(13, 12, "+", 13)
             p.st(C["yp"], 13)
-            p.ld(0, C["mm"])
+            p.ld(0, C[count])
             p.st(C["cnt2"], 0)
 
             def one():
@@ -459,7 +505,7 @@ class RG(OP.OG):
                 p.ldi(4, 2, 3)                 # b0
                 self.ptr(3, "yp")
                 p.ldi(0, 0, 3)                 # y1
-                p.ldi(1, M, 3)                 # y2
+                p.ldi(1, MY, 3)                # y2
                 p.iconst(12, L.A["ex"])
                 p.seti(1, 12)
                 p.iconst(12, L.A["acc"])
@@ -480,11 +526,12 @@ class RG(OP.OG):
                 p.loop_r(10, BLOCK, smp, one=11)
                 self.ptr(3, "yp")
                 p.sti(0, 3, 0)
-                p.sti(M, 3, 1)
+                p.sti(MY, 3, 1)
                 self.bump("mp", 12)
                 self.bump("yp", 4)
             self.ivloop("cnt2", one)
-        self.icmp(c("mm"), "NE", 0, run)
+        self.icmp(c("mm"), "NE", 0, lambda: run(0, "mm"))
+        self.icmp(c("mu"), "NE", 0, lambda: run(M, "mu"))
 
     def output(self) -> None:
         """the range check, the level, PING's knee into the slot's buffer, the peak; the rest"""
@@ -505,6 +552,7 @@ class RG(OP.OG):
             self.set(c("tilt_p"), exp2f((c("pitch") - k(60.0)) * k(INV24)))
             self.set(c("g"), ((c("lev") * k(LV.OUT_GAIN)) * recip(k(1.0) + k(LV.NORM) * c("asum"))) * c("tilt_p"))
             self.fz(c("peak"))
+            self.set(c("room"), mn(k(LV.PD_ROOM) * recip(c("f0") * k(48000.0)), k(1.0)))
             self.iset(c("snap_on"), 0)
             self.cmp(self.a("eff", IX["SNAP"]), "GT", k(0.0), lambda: self.iset(c("snap_on"), 1))
             p.ld(9, L.t_word)
@@ -526,6 +574,23 @@ class RG(OP.OG):
                     self.set(c("o"), c("o") * V("env"))
                     self.set(V("env"), V("env") * c("snap_k"))
                 self.icmp(c("snap_on"), "NE", 0, snap)
+
+                def pd():                      # live: CZ's warp on the fundamental, at the note's own level
+                    self.set(c("ay"), FP_.ab(c("o")))
+                    self.cmp(c("ay"), "GT", V("pfol"), lambda: self.set(c("ek"), k(LV.ENV_UP)),
+                             lambda: self.set(c("ek"), k(LV.ENV_DN)))
+                    self.set(V("pfol"), V("pfol") + c("ek") * (c("ay") - V("pfol")))
+                    self.set(c("idx"), (c("pd") * V("pidx")) * c("room"))
+                    self.set(c("dd"), k(0.5) - k(0.48) * c("idx"))
+                    self.cmp(V("ph"), "LT", c("dd"), lambda: self.set(c("w"), (V("ph") * k(0.5)) * recip(c("dd"))),
+                             lambda: self.set(c("w"), k(0.5) + ((V("ph") - c("dd")) * k(0.5)) * recip(k(1.0) - c("dd"))))
+                    self.set(c("saw"), k(0.0) - sin_turns(c("w") + k(0.25)))
+                    self.set(c("reso"), (k(1.0) - V("ph")) * (k(0.0) - sin_turns((V("ph") * (k(1.0) + k(6.0) * c("idx"))) + k(0.25))))
+                    self.set(c("pv"), c("saw") + c("shpe") * (c("reso") - c("saw")))
+                    self.set(c("o"), (c("o") * (k(1.0) - k(0.5) * c("pd"))) + ((k(0.9) * c("pd")) * c("pv")) * V("pfol"))
+                    self.set(V("ph"), V("ph") + c("f0"))
+                    self.cmp(V("ph"), "GE", k(1.0), lambda: self.set(V("ph"), V("ph") - k(1.0)))
+                self.cmp(c("pd"), "GT", k(0.0), pd)
 
                 def satr():
                     self.set(c("sa"), FP_.ab(c("o")))
@@ -558,8 +623,9 @@ class RG(OP.OG):
                 p.iop(12, 12, "+", 13)
                 p.seti(4, 12)
                 p.fconst(5, 0.0)
-                p.loop_r(10, 2 * M, lambda: p.stpost(4, 5), one=11)
+                p.loop_r(10, 2 * MY, lambda: p.stpost(4, 5), one=11)
             self.icmp(V("exc"), "GE", LV.EXC_END, lambda: self.cmp(c("peak"), "LT", k(LV.IDLE), rest))
+            self.set(V("pidx"), V("pidx") * c("pd_k"))
         self.icmp(c("bad"), "NE", 0, blown, fine)
 
 
