@@ -21,11 +21,8 @@ post-fix), or replaces the step outright:
   G2  `Rn = data32` (Types 17a/17b) in SIMD sets Rn only; the firmware relies on
       Sn getting the same value (control: init's 1024-point sine table comes
       out right only with it).                                   ("simd 17a")
-  G3  (LW) register-pair transfers in Type 3b read Unknown and write nothing;
-      Types 3a, 14a, 15a and 15b already do the pair. The modifier counts
-      normal words (x4), and digikit's post-modify x8 is put right. (RIFT
-      v0.42: Type 4b has no LW form; its (1,1,1) is digikit's normal word.)
-                                                                 ("lw ...")
+  G3  (LW) register-pair transfers in Types 4b and 3b read Unknown and write
+      nothing; Types 3a, 14a, 15a and 15b already do the pair.   ("lw ...")
   G4  L1 normal-word addresses (0x90000..0xe7fff) are used as byte
       addresses, so the math library's coefficient tables read as zero and
       sinf(x) returns x. An immediate NW address loaded into an I register
@@ -80,13 +77,13 @@ import sys
 sr = st = fm = seq = None
 ACCESS_WIDTHS = UREG_CODES = None
 _dm_read = _dm_write = _simd_active = None
-Const = _signed = Unknown = None
+Const = _signed = None
 
 
 def bind(tools_dir: str) -> None:
     """Import digikit's runner from TOOLS_DIR (a checkout's tools/)."""
     global sr, st, fm, seq, ACCESS_WIDTHS, UREG_CODES, _dm_read, _dm_write, _simd_active
-    global Const, _signed, Unknown
+    global Const, _signed
     if tools_dir not in sys.path:
         sys.path.insert(0, tools_dir)
     import sharc_run as _sr  # noqa: PLC0415
@@ -96,11 +93,11 @@ def bind(tools_dir: str) -> None:
     from sharc_core.encoding import ACCESS_WIDTHS as _aw, UREG_CODES as _uc  # noqa: PLC0415
     from sharc_core.memory import _dm_read as _r, _dm_write as _w  # noqa: PLC0415
     from sharc_core.state import _simd_active as _sa  # noqa: PLC0415
-    from sharc_core.values import Const as _c, _signed as _s, Unknown as _u  # noqa: PLC0415
+    from sharc_core.values import Const as _c, _signed as _s  # noqa: PLC0415
     sr, st, fm, seq = _sr, _st, _fm, _seq
     ACCESS_WIDTHS, UREG_CODES = _aw, _uc
     _dm_read, _dm_write, _simd_active = _r, _w, _sa
-    Const, _signed, Unknown = _c, _s, _u
+    Const, _signed = _c, _s
 
 
 def F(f, name):
@@ -201,8 +198,6 @@ class Fixups:
             return None
         f = insn.fields
         pc = s.pc_sw
-        if t == "4b" and (F(f, "l"), F(f, "x"), F(f, "w")) == (1, 1, 1) and not F(f, "g"):
-            return ("replace", lambda r: self.nw_4b(r, insn))      # RIFT v0.42 (A1): before the SIMD two-pass, it moves Sn itself
         if in_simd and t not in SIMD_NATIVE and t not in ("17a", "17b"):
             if t in MEM_NO_COMPANION and not self.is_long(t, f):
                 return ("replace", lambda r: self.two_pass(r, insn, memory=True))
@@ -213,7 +208,7 @@ class Fixups:
                 return ("replace", lambda r: self.two_pass(r, insn))
         if t in LOOP_ABORT_FORMS:
             return self.loop_abort(insn, s, pc) if F(f, "a") else None
-        if t == "3b":
+        if t in ("4b", "3b"):
             return self.long_word(t, f, s, pc)
         if t == "13a":
             return ("replace", lambda r: self._halt(r, insn, "Type 13a is not executed (G7)"))
@@ -229,11 +224,7 @@ class Fixups:
 
     @staticmethod
     def is_long(t, f) -> bool:
-        # RIFT v0.42 (QA's deep read of v0.39, A1; DN2 mk2's stereo finding): Type 4b has no (LW) form: its
-        # (l,x,w) = (1,1,1) is the plain normal word (SHARC+ PRM p.13-32; upstream digikit's TYPE4B_ACCESS_WIDTHS).
-        # The pinned runner and this table read it as a register pair at offsets x8, so stock's pan and ramp
-        # stages read every other voice's gains in the runner. It is replaced whole (nw_4b); only 3b's (LW) is a pair.
-        if t == "3b":
+        if t in ("4b", "3b"):
             return ACCESS_WIDTHS.get((F(f, "l"), F(f, "x"), F(f, "w"))) == "long-word"
         if t in ("3a", "15b"):
             return bool(F(f, "l"))
@@ -296,47 +287,6 @@ class Fixups:
             self.note("jump (LA) loop abort (G10)", pc)
         return post
 
-    # -- G3 (RIFT v0.42, A1): Type 4b (l,x,w) = (1,1,1), the normal word ----------------------------
-    def nw_4b(self, runner, insn):
-        """`Rn = DM(Ii + k)` / `DM(Ii + k) = Rn` (or post-modify `DM(Ii, k)`), k a signed six-bit count of normal
-        words: one 32-bit word at a byte address stepped by 4 k. In SIMD the companion Sn moves with the word one
-        normal word up, as the other memory forms' PEy. The pinned runner made it an 8-byte pair at 8 k (a store
-        wrote over the next word, a post-modify stepped I twice too far)."""
-        s, f = runner.state, insn.fields
-        pc = s.pc_sw
-        cond = cond_of(f)
-        if simd(s):
-            px, py = seq._predicate_pe(s, cond, "x"), seq._predicate_pe(s, cond, "y")
-            if px != py:
-                raise sr.Halt("SIMD conditional 4b with differing PEs", pc, insn.type_name)
-            pred = px
-        else:
-            pred = seq._predicate(s, cond)
-        if pred is None:
-            raise sr.Halt("4b normal-word predicate unknown (G3)", pc, insn.type_name)
-        if pred:
-            ireg = 16 + F(f, "i")
-            iv = s.uregs[ireg]
-            if not isinstance(iv, Const):
-                raise sr.Halt("4b normal-word I register unknown (G3)", pc, insn.type_name)
-            off = _signed((F(f, "data[5:5]") << 5) | F(f, "data[4:0]"), 6) * 4
-            post_mod = bool(F(f, "u"))
-            addr = iv.value if post_mod else (iv.value + off) & 0xFFFFFFFF
-            code = F(f, "dreg")
-            pairs = [(code, addr)] + ([(code + 80, addr + 4)] if simd(s) else [])
-            if F(f, "d"):
-                for c, a in pairs:
-                    _dm_write(s, a, 4, s.uregs[c])
-            else:
-                for c, a in pairs:
-                    v = _dm_read(s, a, 4)
-                    s.uregs[c] = v if v is not None else Unknown(f"memory-address {a:#x}")
-            if post_mod:
-                s.uregs[ireg] = Const((iv.value + off) & 0xFFFFFFFF)
-        runner.state = seq._advance(s, insn)[0]
-        runner.instructions += 1
-        self.note("nw 4b (G3)", pc)
-
     # -- G3 ------------------------------------------------------------------------------
     def long_word(self, t, f, s, pc):
         if not self.is_long(t, f):
@@ -348,30 +298,22 @@ class Fixups:
         iv = s.uregs[16 + F(f, "i")]
         if not isinstance(iv, Const):
             return None
-        mv = s.uregs[32 + F(f, "m")]
-        if not isinstance(mv, Const):
-            return None
-        # RIFT v0.42 (A1): the modifier counts normal words, x4 (the boot loop at sw 0x1c14de stores the mixer's
-        # block pointers in pairs with M0 = 2: 8 bytes a pass, sixteen pointers in order). It was x8 here, and
-        # digikit steps a post-modify by M x 8 too: the table at 0x257ea8 came out [v0, v1, 0, 0, v2, v3, ..] and
-        # voices 8..15 never reached the track buffers in the runner. The I register is put right after it.
-        off = _signed(mv.value, 32) * 4
-        code = F(f, "ureg")
-        ireg = 16 + F(f, "i")
-        post_mod = bool(F(f, "u"))
-        addr = iv.value if post_mod else (iv.value + off) & 0xFFFFFFFF
-        i_after = (iv.value + off) & 0xFFFFFFFF
-
-        def fix_i(r):
-            if post_mod:
-                r.state.uregs[ireg] = Const(i_after)
+        if t == "4b":
+            off = _signed((F(f, "data[5:5]") << 5) | F(f, "data[4:0]"), 6) * 8
+            code = F(f, "dreg")
+        else:
+            mv = s.uregs[32 + F(f, "m")]
+            if not isinstance(mv, Const):
+                return None
+            off = _signed(mv.value, 32) * 8
+            code = F(f, "ureg")
+        addr = iv.value if F(f, "u") else (iv.value + off) & 0xFFFFFFFF
         if F(f, "d"):
             _, values = fm._lw_store_pair(dict(s.uregs), code)
 
             def post(r):
                 for k, v in enumerate(values):
                     _dm_write(r.state, addr + 4 * k, 4, v)
-                fix_i(r)
                 self.note(f"lw store {t} (G3)", pc)
             return post
         codes = fm._lw_load_codes(code)
@@ -381,7 +323,6 @@ class Fixups:
                 v = _dm_read(r.state, addr + 4 * k, 4)
                 if v is not None:
                     r.state.uregs[c] = v
-            fix_i(r)
             self.note(f"lw load {t} (G3)", pc)
         return post
 
