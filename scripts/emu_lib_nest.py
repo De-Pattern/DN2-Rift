@@ -454,6 +454,17 @@ def run(cx):
     facts["v0.79: MOVE FOLDER refused where a folder of that name is, and for a 31-letter name going "
           "inside a folder (30 there); a folder moves back to the top"] = (
         x_in not in (None, x_top) and st7 == 1 and not w7 and st8 == 1 and not w8 and st9 == 0 and par[c] == 0xFF)
+    # v0.43 (v0.42's review, C5): the +Drive refuses MOVE FOLDER's write: refused, and the folder is where
+    # it was in RAM too (the browser), not only on the +Drive
+    io["refuse_w"] = {w1[0]} if w1 else set()
+    st_r, _w = mvf(c, a)
+    io["refuse_w"] = set()
+    _d, par_r = tree()
+    ok_rb_r = boot()
+    _d, par_r2 = tree()
+    facts["v0.43: MOVE FOLDER whose write the +Drive refuses: refused, and the folder stays where it was "
+          "in RAM and on the +Drive"] = (
+        bool(w1) and st_r == 1 and par_r is not None and par_r[c] == 0xFF and ok_rb_r and par_r2[c] == 0xFF)
     rows = listing(64)
     k0 = rows[0][0] if rows else None
     io["log"] = []

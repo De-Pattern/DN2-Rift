@@ -605,8 +605,15 @@ static int folder_find_in(int parent, const u8 *name, int make)
             if (folder_write(g) != 0)
                 return -1;
         }
+    u8 was[LIB_FOLDER_BYTES];                   /* v0.43 (C5): put back if the write is refused */
+    u8 *rec = FOLD + LIB_FOLDER_BYTES * (u32)empty;
+    for (u32 k = 0; k < LIB_FOLDER_BYTES; k++)
+        was[k] = rec[k];
     folder_set_in(empty, (const char *)name, parent);
     int r = folder_write(empty);
+    if (r != 0)
+        for (u32 k = 0; k < LIB_FOLDER_BYTES; k++)
+            rec[k] = was[k];
     folder_tree();
     if (r != 0)
         return -1;
@@ -868,8 +875,15 @@ int smp_lib_folder_move(int f, int parent)
         name[k] = k < len ? (char)d[k] : 0;
     if (folder_find_in(parent, (const u8 *)name, 0) >= 0)
         return -1;
+    u8 was[LIB_FOLDER_BYTES];                   /* v0.43 (v0.42's review, C5): put back if the write is refused */
+    u8 *rec = FOLD + LIB_FOLDER_BYTES * (u32)f;
+    for (u32 k = 0; k < LIB_FOLDER_BYTES; k++)
+        was[k] = rec[k];
     folder_set_in(f, name, parent);
     int r = folder_write(f);
+    if (r != 0)
+        for (u32 k = 0; k < LIB_FOLDER_BYTES; k++)
+            rec[k] = was[k];
     folder_tree();
     if (r != 0)
         return -1;
