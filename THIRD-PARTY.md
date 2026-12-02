@@ -136,3 +136,13 @@ from), pull requests #212, #214 and #278 by [w-winter](https://github.com/w-wint
 their 1.11 specs (`src/dnfw/mods/arpscale_code.json`, `src/dnfw/mods/degreetranspose_code.json`,
 byte for byte, upstream commit 5923e1b) through `src/dnfw/mods/inkey.py`; the scripts that
 assembled them are in `scripts/upstream_inkey/`, unchanged. Same licence as this project.
+
+---
+
+## Salamander Grand Piano V3 (Alexander Holm), in VESSEL
+
+<https://archive.org/details/SalamanderGrandPianoV3>, by Alexander Holm, **CC-BY 3.0**
+(<https://creativecommons.org/licenses/by/3.0/>). VESSEL's ATCK and HAMR (RIFT v0.42) play the first
+250 ms of three of its notes, resampled to 16 kHz and stored mu-law in `src/dnfw/vessel/bank.json`
+(made by `scripts/vessel/gen_bank.py`). Changes: cut to 250 ms, resampled, mu-law encoded. Credited
+in the manual's VESSEL section too.
