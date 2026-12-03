@@ -28,7 +28,8 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
-| **v0.42** | 2026-12-03 | the FUNC timing readout; big chords no longer lose notes; SILT on a shared voice on time; DN2 mk2 v0.79's fixes | `builds/v0.42-READOUT/` | yes |
+| **v0.43** | 2026-12-03 | JUNCTION in DIGIDRUM's place (six drums from electrical networks); SPALL's resonators less sharp | `builds/v0.43-JUNCTION/` | yes |
+| v0.42 | 2026-12-03 | the FUNC timing readout; big chords no longer lose notes; SILT on a shared voice on time; DN2 mk2 v0.79's fixes | `builds/v0.42-READOUT/` | yes |
 | v0.41 | 2026-12-02 | STRATA (replaced by VESSEL in v0.42); the track strip on every page; FASCIA's crushed third voice fixed; GUARD OFF safe for new strikes | `builds/v0.41-STRATA/` | yes |
 | v0.40 | 2026-12-01 | LIGHT: the speed pass: DIGIDRUM -20 %, FASCIA -13 %, ORGAN -12 % a block, SILT, CONTOUR, SPALL, LIGATURE less; the sound bit for bit | `builds/v0.40-LIGHT/` | yes |
 | v0.39 | 2026-12-01 | HOLD: FASCIA's runaway loop held back (no cut-off) and faded at the note-off; refused list writes owed | `builds/v0.39-HOLD/` | yes |
@@ -66,6 +67,37 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.43 · JUNCTION
+
+- **File:** `RIFT_v0.43_JUNCTION_OS1.11.syx` (`builds/v0.43-JUNCTION/`)
+- **sha256:** `169126ce7228ca7a8eeccf523e1bd9471955fdade3c5d211a552969026b8c595`
+- **Gated:** 2026-12-03 12:14, `CLEARED TO FLASH`
+- **Source:** `cb5c160` (this repository; frozen as `rc/v0.43`)
+
+**Changes**
+- **JUNCTION** (type 22) in DIGIDRUM's place: six drums (KICK, SNARE, HAT, CLAP, CYMBAL, TOM), each a charge network of 4 to 8 nodes and 5 to 12 junctions (a rotation per branch, a breakdown with hysteresis), struck by a raised-cosine pulse of charge.
+  - Four pages: DRUM (TYPE TUNE PNCH DEC O1..O4), CIRCUIT (E1..E8, named by the type), CHARGE (QNTY POL PULS SLEW MORPH LAYER MEM DIFF), NETWORK (TOPO INJ JUNC PICK PITCH RAIL QUAL BEHV, latched at the trig).
+  - On DIGIDRUM's records: an old DIGIDRUM track opens on the nearest type (its TYPE record), pages 1 and 2 as saved. SYN2 is ordered so DIGIDRUM's page-2 defaults are good JUNCTION settings.
+  - Its tables (the knobs' records and the six networks) come over the link at power-on, as ORGAN's.
+  - 45 animated control icons (charge, grow, scatter, degrade); MACHINE SEL's logo a transistor.
+  - The voice is worked on in L1 for the block (copied from and back to its L2 home only while struck or sounding).
+  - Bit-exact to its model in the runner (every type, random panels, two at once, a machine switch, a negative control).
+  - The guard's floor 56,000 (KICK) and each type's own strike (rprof: KICK 48,872 .. CYMBAL 102,148, each a seventh over).
+- **SPALL:** resonators A and B held under Q 700 (the pole radius no nearer 1 than pi w / 700): high, long rings shorter; dense particles no longer drive the soft clip (the owner's ask: "not so brittle and squealy and crunchy"). Bit-exact to its model.
+
+**Tests after flashing**
+1. JUNCTION: pick it; play each TYPE on its defaults; p-lock TYPE across a pattern (KICK, SNARE, HAT); turn each type's O1..O4 and page 2.
+2. Page 4: TOPO, JUNC and PICK through their choices on a held pattern (they change at the next trig); QUAL ECO on a hat.
+3. A DIGIDRUM project from v0.42: the track opens as JUNCTION on the nearest type.
+4. A busy kit (four JUNCTION tracks, hats and cymbal) with RIFT SETTINGS' FUNC held: WORST stays above 0; send a photo if not.
+5. SPALL: IMP with RING full and FRQA high (rings, not a squeal); DUST with a long RING and COUP up (no crunch).
+6. Power-on with a JUNCTION track: it sounds once the tables are in.
+
+**Known issues**
+- A JUNCTION voice costs more than DIGIDRUM's did: a KICK about half a FASCIA voice, a CYMBAL about one. On a busy pattern the guard leaves voices out; QUAL ECO is lighter.
+- Right after power-on, ORGAN, LIGATURE, STRATA, SILT, CHORUS and JUNCTION stay silent until their tables arrive (about a tenth of a second once the link runs).
+- SELECT UNUSED does not read Sound Pool sounds; a FLEX take on PLAY's first step starts about 4 ms late.
 
 ## v0.42 · READOUT
 
