@@ -5149,7 +5149,7 @@ def ch_skip_fade(hooks: dict, tracks=(0,)) -> dict:
 
 def step_route(init, sound, machines) -> dict:
     """RIFT v0.44, track routing (dnfw.route.program; after kittito's fork): CONTACT on track 1 (SRC IN, GAIN 96)
-    with track 2 (a FASCIA note) routed to it by the ColdFire's record (poked where the link puts it, the pool's
+    with track 2 (another CONTACT on the input: a voice whose lanes have sound in the runner) routed to it by the ColdFire's record (poked where the link puts it, the pool's
     +0xF40). CONTACT's output bit-exact to the model and to live.block with track 2's block added (on the blocks
     the DSP read); track 2's voice's lanes zeroed by wr_rz at stock's per-track routing (sw 0x1c1f1e: had sound
     before it, none after) once CONTACT has run; SRC made for the next block. Controls: the same with no record
@@ -5162,7 +5162,6 @@ def step_route(init, sound, machines) -> dict:
     rng = np.random.default_rng(44)
     noise = [int(x) for x in rng.uniform(-0.5, 0.5, 64).astype(np.float32).view(np.uint32)]
     noise2 = [int(x) for x in rng.uniform(-0.6, 0.6, 64).astype(np.float32).view(np.uint32)]
-    fpanel = fsc_audition()["01_tubular_bell"][0]
     kc = CB.panel_knobs(SRC=CB.src_knob(0), GAIN=96, LEV=100)
     good = RP.record([0, 1 << 0] + [0] * 14)     # track 2 (index 1) -> track 1 (index 0)
     bad_sum = list(good)
@@ -5181,11 +5180,22 @@ def step_route(init, sound, machines) -> dict:
 
         def snap(key):
             def at(r):
-                lanes[key].append([m2.word(r.state, RP.LANES + 256 * 1 + 4 * j) for j in range(64)])
+                if key == "before":              # a sentinel in voices 1 (the source) and 2 (not routed): what the
+                    for v in (1, 2):             # runner's frames leave in a lane need not be sound
+                        for j in range(64):
+                            m2.poke(r.state, RP.LANES + 256 * v + 4 * j, 0x3F000000 + v)
+                lanes[key].append([m2.word(r.state, RP.LANES + 256 * v + 4 * j) for v in (1, 2) for j in range(64)])
+                if os.environ.get("ROUTE_DEBUG"):
+                    allv = [max(abs(x) for x in np.array([m2.word(r.state, RP.LANES + 256 * v + 4 * j) for j in range(64)],
+                                                          np.uint32).view(np.float32)) for v in range(16)]
+                    print(f"      [{key}] valid {m2.word(r.state, L.D['valid'])} src0 {m2.word(r.state, L.D['src0']):#x} "
+                          f"sink {m2.word(r.state, L.D['sink']):#x} prev {m2.word(r.state, L.D['prev']):#x} "
+                          f"rec0 {m2.word(r.state, L.record):#x} vt {m2.word(r.state, RP.VOICE_TRACK):#x} lanes {[round(float(x), 3) for x in allv]}",
+                          flush=True)
             return at
         hooks = {dsp.PERC_SW: at_perc, RP.ZERO_SITE: snap("before"), RP.ZERO_RETURN: snap("after")}
-        rr = run_blocks(init, lambda b: cn_frame(sound, machines, {0: kc}, trig=(0, 1) if b == 1 else (),
-                                                 fascias={1: (fpanel, 60, 1.0)}), 10, extra_hooks=hooks)
+        rr = run_blocks(init, lambda b: cn_frame(sound, machines, {0: kc, 1: kc}, trig=(0, 1) if b == 1 else ()),
+                        10, extra_hooks=hooks)
         return rr, lanes
 
     def live_of(rr, routed: bool):
@@ -5198,13 +5208,16 @@ def step_route(init, sound, machines) -> dict:
             k = CB.live_knobs(CB.knobs_seen(CB.knobs_words(kc)))
             lr = np.array(e["inb"], np.uint32).view(np.float32)
             src = np.array(e["trk"][1], np.uint32).view(np.float32)
-            # SRC for block b is the zero routine's of block b - 1: from block 2 on
-            rt = [(src[:32], src[32:])] if routed and b >= 2 else []
+            # SRC for block b is the zero routine's of block b - 1 (the record is there from block 0)
+            rt = [(src[:32], src[32:])] if routed and b >= 1 else []
             out.append(np.asarray(CNV.block(k, lr[:32], lr[32:], 0, routed=rt), np.float32))
         return out
 
-    def nonzero(words):
-        return any(w & 0x7FFFFFFF for w in words)
+    def nonzero(words):                          # voice 1's lane words (voice 2's, the control, must keep its sentinel)
+        return any(w & 0x7FFFFFFF for w in words[:64])
+
+    def control_kept(lanes):
+        return all(w[64 + j] == 0x3F000002 for w in lanes["after"] for j in range(64))
     for name, rec, routed in (("routed", good, True), ("no record", None, False), ("a bad sum", bad_sum, False)):
         rr, lanes = run(rec)
         ex = fsc_exact(rr)
@@ -5215,7 +5228,7 @@ def step_route(init, sound, machines) -> dict:
         late = [b for b in sounding if b >= 3]
         zeroed = bool(late) and all(not after[b] for b in late)
         kept = bool(late) and all(after[b] for b in late)
-        ok = bool(rr["ok"] and ex[1:] == (0, 0) and lb == 0 and (zeroed if routed else kept))
+        ok = bool(rr["ok"] and ex[1:] == (0, 0) and lb == 0 and (zeroed if routed else kept) and control_kept(lanes))
         res[name] = {"ok": ok, "model_mismatch": ex[1:], "live_blocks_differing": lb, "max_abs_diff": dmax,
                      "lanes_sounding_before": before, "lanes_after": after}
         if routed:
