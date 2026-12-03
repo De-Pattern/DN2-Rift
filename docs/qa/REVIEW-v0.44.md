@@ -233,3 +233,11 @@ guard against a word going bad in DDR, if that is wanted.
 - The SRC loop on the DSP itself, and with the track's real amp and pan between the FX output and its block.
 - The stock addresses in `route.c` and `ROUTE_SITES` against a disassembly (no stock image here).
 - The manual's and the site's text, and the users' reports (no bench).
+
+## Fired again with the build session's line
+
+The task fired a second time, now with its line: v0.44 ROUTING, `rc/v0.44`, `29aa89d4`, last released tag
+`v0.42` (v0.43 in its laptop gate at `cb5c160a`, v0.44 on top of it). That is the commit and the base this
+report was written against, and `rc/v0.44` has not moved. One pass a release (the charter's budget): nothing
+was read again and nothing above changes. Still open from this pass, for want of the bench and the runner: the
+users' reports, the ledger row, and O1.
