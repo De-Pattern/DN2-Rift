@@ -52,8 +52,13 @@ VOICE_WORDS = VOICE.n
 # RIFT v0.44: HAT's METAL (live.M_*): on, its envelope and decay, its gains, its noise, the oscillators' phases and
 # increments, the filters' eight words. In the slot's L2 home after the voice's words; worked on at a fixed place
 # in L1 (dsp.JUNCTION_METAL_L1: the L1 voice copy has no room left before FASCIA's T), copied in and back with it
-MET = St().w("mon", "menv", "mk", "mgs", "mgn", "mrng").w("mph", n=LV.M_OSC).w("minc", n=LV.M_OSC).w("mf", n=8)
+MET = St().w("mon", "menv", "mk", "mgs", "mgn", "mrng", "mnq").w("mph", n=LV.M_OSC).w("minc", n=LV.M_OSC).w("mf", n=8)
 MET_WORDS = MET.n
+def _met_place_ok() -> bool:                     # (the v0.44 review's M-C2)
+    from ..waverider import dsp as _d
+    return 0x2E4800 <= _d.JUNCTION_METAL_L1 and _d.JUNCTION_METAL_L1 + 4 * MET_WORDS <= _d.MNM_RENDER_DM
+
+
 assert 4 * (VOICE_WORDS + MET_WORDS) <= STRIDE
 assert VOICE.n < FP_.VOICE["FO"] + FP_.FORM["wetok"]
 assert 4 * VOICE_WORDS <= STRIDE
@@ -627,6 +632,10 @@ class JG(OP.OG):
         self.ld(0, self.e(0))
         p.trunc(0, 0)
         p.iconst(1, TYPES.index("HAT"))
+        self.iset(self.M("mnq", isint=True), 0)          # (QA M-B2: the network sounds again from every trig)
+        self.ld(0, self.e(0))
+        p.trunc(0, 0)
+        p.iconst(1, TYPES.index("HAT"))
         p.if_(0, "EQ", 1, lambda: self.rt("j_metal", self.metal_hit), lambda: self.iset(self.M("mon", isint=True), 0), kind="i")
 
     def metal_hit(self) -> None:
@@ -644,7 +653,7 @@ class JG(OP.OG):
                 self.set(c("ir0"), (c("x") - k(0.5)) * k(2.0))
                 self.set(c("fi"), k(LV.M_808[i]) * (k(1.0) - c("ir0")) + k(LV.M_WIDE[i]) * c("ir0"))
             self.cmp(c("x"), "LT", k(0.5), lo, hi)
-            self.set(self.M("minc", i), (c("r0") * c("fi")) * k(float(F(F(1.0) / F(LV.FS)))))
+            self.set(self.M("minc", i), mn((c("r0") * c("fi")) * k(float(F(F(1.0) / F(LV.FS)))), k(LV.M_INC_MAX)))
             self.set(self.M("mph", i), k(LV.M_PH0[i]))
         self.set(c("pn"), self.e(4) * k(LV.INV127))
         self.set(c("en"), (k(0.02) + k(0.4) * (c("pn") * c("pn"))) * exp2f((self.e(3) - k(64.0)) * k(1.0 / 64.0)))
@@ -1078,7 +1087,7 @@ class JG(OP.OG):
     def render(self) -> None:
         p, C, L = self.p, self.L.C, self.L
         V, Vi, c, ci = self.V, self.Vi, self.c, self.ci
-        self.coefs()
+        self.icmp(self.M("mnq", isint=True), "EQ", 0, self.coefs)     # RIFT v0.44 (QA M-B2): not for a rested network
         p.ld(9, L.t_word)                       # the slot's buffer (its pointer at BUFFERS + 4 t)
         p.lsh(12, 9, 2)
         p.iconst(11, BUFFERS)
@@ -1087,41 +1096,45 @@ class JG(OP.OG):
         p.ldi(0, 0, 1)
         p.st(C["outp"], 0)
         self.fz(c("peak"))
+        self.fz(c("ratio"))                     # RIFT v0.44: the network's own peak this block (coefs is done with it)
 
         def sample():
-            # the injection
-            self.ld(0, Vi("n"))
-            self.ld(1, Vi("ilen"))
-
-            def inject():
+            def net():
+                # the injection
                 self.ld(0, Vi("n"))
-                p.iconst(12, 0)
-                p.float_(0, 0, 12)
-                p.st(C["x"], 0)
-                self.ld(0, Vi("ilen"))
-                p.float_(0, 0, 12)
-                p.st(C["y"], 0)
-                self.set(c("wv"), sin_turns(((c("x") + k(0.5)) * recip(c("y"))) * k(0.5)))
-                self.set(c("wv"), (c("wv") * c("wv")) * V("w_inj"))
-                self.each4(Vi("N"), lambda: self.set(
-                    Mv("i", 4, 0), Mv("i", 4, 0) + Mv("i", 4, VOICE["inj"] - VOICE["v"]) * c("wv")), "v")
-            p.if_(0, "LT", 1, inject, kind="i")
-            self.fz(c("flow"))
-            self.each4(Vi("E"), self.edge, "j")
-            self.set(c("o"), c("flow") * V("pf"))
+                self.ld(1, Vi("ilen"))
 
-            def leak_probe():
-                self.set(Mv("i", 4, 0), Mv("i", 4, 0) * Mv("i", 4, VOICE["sh"] - VOICE["v"]))
-                self.set(c("o"), c("o") + Mv("i", 4, 0) * Mv("i", 4, VOICE["pv"] - VOICE["v"]))
-            self.each4(Vi("N"), leak_probe, "v")
-            self.each4(Vi("E"), lambda: self.set(
-                c("o"), c("o") + Mv("i", 4, 0) * Mv("i", 4, VOICE["pj"] - VOICE["j"])), "j")
-            self.set(c("hp"), (c("o") - V("dcx")) + k(LV.DC_R) * V("dcy"))
-            self.set(V("dcx"), c("o"))
-            self.set(V("dcy"), c("hp"))
-            self.set(c("sx"), c("hp") * V("sat"))
-            self.sat(c("sx"), c("sx"))
-            self.set(c("y"), (c("sx") * V("n_sat")) * V("gain"))
+                def inject():
+                    self.ld(0, Vi("n"))
+                    p.iconst(12, 0)
+                    p.float_(0, 0, 12)
+                    p.st(C["x"], 0)
+                    self.ld(0, Vi("ilen"))
+                    p.float_(0, 0, 12)
+                    p.st(C["y"], 0)
+                    self.set(c("wv"), sin_turns(((c("x") + k(0.5)) * recip(c("y"))) * k(0.5)))
+                    self.set(c("wv"), (c("wv") * c("wv")) * V("w_inj"))
+                    self.each4(Vi("N"), lambda: self.set(
+                        Mv("i", 4, 0), Mv("i", 4, 0) + Mv("i", 4, VOICE["inj"] - VOICE["v"]) * c("wv")), "v")
+                p.if_(0, "LT", 1, inject, kind="i")
+                self.fz(c("flow"))
+                self.each4(Vi("E"), self.edge, "j")
+                self.set(c("o"), c("flow") * V("pf"))
+
+                def leak_probe():
+                    self.set(Mv("i", 4, 0), Mv("i", 4, 0) * Mv("i", 4, VOICE["sh"] - VOICE["v"]))
+                    self.set(c("o"), c("o") + Mv("i", 4, 0) * Mv("i", 4, VOICE["pv"] - VOICE["v"]))
+                self.each4(Vi("N"), leak_probe, "v")
+                self.each4(Vi("E"), lambda: self.set(
+                    c("o"), c("o") + Mv("i", 4, 0) * Mv("i", 4, VOICE["pj"] - VOICE["j"])), "j")
+                self.set(c("hp"), (c("o") - V("dcx")) + k(LV.DC_R) * V("dcy"))
+                self.set(V("dcx"), c("o"))
+                self.set(V("dcy"), c("hp"))
+                self.set(c("sx"), c("hp") * V("sat"))
+                self.sat(c("sx"), c("sx"))
+                self.set(c("y"), (c("sx") * V("n_sat")) * V("gain"))
+                self.set(c("ratio"), mx(c("ratio"), FP_.ab(c("y"))))
+            self.icmp(self.M("mnq", isint=True), "EQ", 0, net, lambda: self.fz(c("y")))
             self.icmp(self.M("mon", isint=True), "NE", 0, self.metal_sample)      # RIFT v0.44: HAT's METAL
             self.set(c("sx"), c("y") * k(LV.OUT_IN))
             self.sat(c("sx"), c("sx"))
@@ -1135,6 +1148,11 @@ class JG(OP.OG):
             p.iop(13, 12, "+", 13)
             self.st(Vi("n"), 13)
         p.loop(C["cnt0"], BLOCK, sample)
+
+        def nrest():                            # RIFT v0.44 (QA M-B2, O2): a HAT's network rests under its METAL
+            self.icmp(self.M("mnq", isint=True), "EQ", 0, lambda: self.icmp(Vi("n"), "GT", 4800, lambda: self.cmp(
+                c("ratio"), "LT", k(LV.IDLE), lambda: self.iset(self.M("mnq", isint=True), 1))))
+        self.icmp(self.M("mon", isint=True), "NE", 0, nrest)
 
         def rest():
             self.iset(V("on"), 0)
@@ -1269,7 +1287,9 @@ TYPE_FROM = (0, 21, 41, 60, 81, 101)
 # v0.43 review J-B3: page 4 off AUTO (JUNC TRANS above all), PULS 127 and the other choices strike up to x1.21 that
 # panel (QA's 600 random panels a type, executed instructions): each strike scaled by its type's worst ratio
 # (KICK 1.06, SNARE 1.146, HAT 1.213, CLAP 1.174, CYMBAL 1.177, TOM 1.11), then the seventh over
-EXPECT = {"KICK": 60_000, "SNARE": 91_000, "HAT": 111_000, "CLAP": 102_000, "CYMBAL": 138_000, "TOM": 73_000}
+# RIFT v0.44 (QA M-B1): HAT's METAL adds 5,985 instructions a block (the review's count): HAT's strike about 79,908 x
+# 1.078 x 1.213 = 104,500 cycles; its expectation raised to 120,000 (a seventh over, as the others) until rprof measures it
+EXPECT = {"KICK": 60_000, "SNARE": 91_000, "HAT": 120_000, "CLAP": 102_000, "CYMBAL": 138_000, "TOM": 73_000}
 
 
 def guard_expect(t_word: int):
