@@ -6493,7 +6493,11 @@ def step_a2f(init, sound, machines) -> dict:
        modes moved, and a FASCIA track on LADR: bit for bit every block; the filters change the sound; only those
        slots; every buffer finite; FASCIA's walk model (with the pass after it) still exact.
     2. Every track on a stock filter (Multi-Mode): the buffers after the pass are the buffers before it.
-    3. A negative control: the model with FREQ one step off differs."""
+    3. A negative control: the model with FREQ one step off differs.
+    4. RIFT v0.45 (the release review's F-B2, F-C2): the refusal. The runner's EMUCLK does not move, so the clock is fed
+       at the pass's one read as if the frame were spent (and a frame's PERIOD and LIMIT given), on blocks 9 and 10 (block 9 a trig): every slot on a filter
+       is zeroed and marked in the guard's SKIPMASK, its trig kept (its STG word 1); before and after, bit for bit to
+       the model; the control is part 1 (the same frames with the clock still: filtered, nothing marked)."""
     from dnfw.a2filters import live as AL         # noqa: PLC0415
     from dnfw.a2filters import program as AP      # noqa: PLC0415
     from dnfw.perc.dsl import Mem as _Mem         # noqa: PLC0415
@@ -6507,11 +6511,20 @@ def step_a2f(init, sound, machines) -> dict:
         fs = {4: (fp, 55, 1.0, 7, a2_sound(60, 90, 1, 80, 40, 0))}
         return wt, fs
 
-    def run(n, on=True, skew=False):
+    from dnfw.perc import guard as G               # noqa: PLC0415
+    feed_at = _after_emuclk("a2f")
+
+    def run(n, on=True, skew=False, force=()):
         caps, cur = [], {}
+        blk = {"b": -1}
 
         def at_a2f(r):
             cur.clear()
+            blk["b"] += 1
+            cur["b"] = blk["b"]
+            if blk["b"] in force:                    # the runner measures no frame (PERIOD 0: admit all); give it one
+                m2.poke(r.state, G.PERIOD, 666_667)
+                m2.poke(r.state, G.LIMIT, G.LIMIT_DEFAULT)
             mem = _Mem(lambda a, r=r: m2.word(r.state, a) or 0)
             if skew:                                 # the negative control: slot 1's FREQ a step up
                 rec = V.track_record(1) + AP.R_FREQ
@@ -6529,7 +6542,14 @@ def step_a2f(init, sound, machines) -> dict:
             recs = range(V.track_record(0), V.track_record(15) + 0x234)
             cur["bad"] = [a for a, v in cur["want"].items() if a not in scratch and a not in recs and (m2.word(r.state, a) or 0) != v]
             cur["out"] = [[m2.word(r.state, cur["ptr"][s] + 4 * j) or 0 for j in range(32)] for s in range(16)]
+            cur["mask"] = m2.word(r.state, G.SKIPMASK) or 0
+            cur["stg"] = [m2.word(r.state, AP.STATE + 64 * s + 4 * AP.STG) or 0 for s in range(16)]
             caps.append(dict(cur))
+
+        def feed(r):
+            if blk["b"] in force:
+                mark0 = m2.word(r.state, G.MARK0) or 0
+                r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const((mark0 + 0x10000000) & 0xFFFFFFFF)
 
         def fb(b):
             wt, fs = setup(b)
@@ -6537,7 +6557,10 @@ def step_a2f(init, sound, machines) -> dict:
                 wt = {t: (0, s_) for t, (ft, s_) in wt.items()}
                 fs = {t: (a, n_, v_, 0, s_) for t, (a, n_, v_, ft, s_) in fs.items()}
             return a2_frame(sound, machines, wt, fs, trig=(1, 2, 3, 4) if b % 8 == 1 else ())
-        rr = run_blocks(init, fb, n, extra_hooks={dsp.A2F_SW: at_a2f, dsp.PING_SW: at_tail})
+        hooks = {dsp.A2F_SW: at_a2f, dsp.PING_SW: at_tail}
+        if force:
+            hooks[feed_at[0]] = feed
+        rr = run_blocks(init, fb, n, extra_hooks=hooks)
         return caps, rr
 
     checks, numbers = {}, {}
@@ -6561,6 +6584,22 @@ def step_a2f(init, sound, machines) -> dict:
     checks["stock filters: every buffer after the pass is the buffer before it"] = bool(caps2) and all(c["out"] == c["in"] for c in caps2)
     caps3, _ = run(6, skew=True)
     checks["negative control: FREQ a step off in the model is seen"] = any(c.get("bad") for c in caps3)
+    FORCED = (9, 10)
+    caps4, rr4 = run(14, force=FORCED)
+    on4 = (1, 2, 3, 4)
+    got = {c["b"]: c for c in caps4}
+    checks["refusal: the pass reads the clock once (its _admit)"] = len(feed_at) == 1
+    checks["refusal: control (part 1, clock still): nothing marked, the slots filtered"] = bool(caps) and all(
+        c["mask"] & 0x1E == 0 for c in caps) and changed > 500
+    checks["refusal: on a spent frame every slot on a filter is zeroed and marked in SKIPMASK"] = rr4["ok"] and all(
+        b in got and all(w == 0 for s in on4 for w in got[b]["out"][s]) and got[b]["mask"] & 0x1E == 0x1E for b in FORCED)
+    checks["refusal: the other slots untouched on those blocks"] = all(
+        b in got and all(got[b]["out"][s] == got[b]["in"][s] for s in range(16) if s not in on4) for b in FORCED)
+    checks["refusal: the trig on a refused block is kept (STG 1)"] = 9 in got and all(got[9]["stg"][s] == 1 for s in on4)
+    checks["refusal: before and after, bit for bit to the model"] = len(caps4) == 14 and all(
+        not c.get("bad") for c in caps4 if c["b"] not in FORCED) and all(
+        any(c["out"][s] != c["in"][s] for s in on4) for c in caps4 if c["b"] in (11, 12))
+    numbers["refusal masks (blocks 8..12)"] = [hex(got[b]["mask"]) for b in range(8, 13) if b in got]
     print(f"    a2f: {checks} {numbers}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": numbers}
 
