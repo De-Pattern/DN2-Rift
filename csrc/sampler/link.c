@@ -433,7 +433,6 @@ static int rt_take(volatile u32 *w, volatile u32 *gen, u32 *seen)
  * second, when no command, REC trig or blank is going */
 extern volatile u32 ro_cur, ro_gen;
 extern u32 ro_words[2][RO_WORDS];
-extern int ro_none(void);
 static u32 ro_sent __attribute__((section(".data"))) = 0, ro_left __attribute__((section(".data"))) = 0,
            ro_last __attribute__((section(".data"))) = 0;
 u32 smp_ro_sends __attribute__((section(".data"))) = 0;
@@ -458,7 +457,9 @@ void smp_tdm(u32 h)
             ro_sent = ro_gen;
             ro_left = 3;
         }
-        if (ro_left || (periods - ro_last >= 750u && !ro_none())) {
+        /* (the v0.44 release review's R-C1: every 750 periods with no route too, so an empty record the DSP
+         * missed three times, or anything else left at its place in DDR, is put right) */
+        if (ro_left || periods - ro_last >= 750u) {
             const u32 *src = ro_words[ro_cur & 1u];
             for (int j = 0; j < RO_WORDS; j++)
                 rw[j] = src[j];

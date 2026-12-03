@@ -25,6 +25,8 @@ from __future__ import annotations
 from ..perc.dsl import Prog, s32
 
 RECORD_OFFSET = 0xF40
+from ..sampler import machines as _SMr   # noqa: E402  (the v0.44 release review's R-C4: the record's place)
+assert _SMr.CMD_OFFSET + 4 * _SMr.CMD_WORDS <= RECORD_OFFSET and RECORD_OFFSET + 4 * 15 <= _SMr.DATA_OFFSET
 MAGIC = 0x5254                          # "RT"
 WORDS = 15
 MASKS, ORDER, STOP = 1, 9, 13

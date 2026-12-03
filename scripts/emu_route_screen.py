@@ -125,6 +125,10 @@ def main() -> int:
     notes["owner"] = got
     facts["the owner's example routed exactly: 1>2, 4>5 6, 11>10 12 13 16, 13>15"] = got == OWNER
     facts["a held [TRIG] is the held track until it is let go"] = held_ok
+    # RIFT v0.44 (the release review's R-B1): the snapshot's tracks play no FX machine, so each of the eight routes
+    # made is kept and said (NO FX), none refused
+    facts["v0.44: each route made to a track with no FX machine is kept and says NO FX (8), none refused"] = (
+        u32(lay["ro_noted"]) == 8 and u32(lay["ro_refused"]) == 0)
 
     r.step = "refused"
     ref0 = u32(lay["ro_refused"])

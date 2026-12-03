@@ -748,8 +748,10 @@ def build() -> str:
     s.append("<h2 id=\"routing\">Track routing</h2>")
     s.append(p("Send a track through an FX machine (CONTACT, CHORUS) so it is heard through the effect and not on its own: SETUP (FUNC + FLTR), TRACK, <b>ROUTE AUDIO TO...</b>.",
                "<b>To route:</b> hold a track's [TRIG] and press the [TRIG] of each track it should feed; press a target again to take that route away. NO closes the screen. A track feeds at most five others (MAX 5), never back into itself (LOOP), and the screen refuses a route it has no lane to draw (FULL).",
-               "<b>What you hear:</b> a track routed to an FX machine's track is added to that effect's own source (SRC), before its GAIN, and goes silent on its own, while it still feeds the delay, reverb and chorus sends at its own levels. Give the FX track a note first, as for its own SRC. A route to a track that is not an FX machine changes nothing.",
-               "The routes are the project's, saved with it (not per pattern)."))
+               "<b>What you hear:</b> a track routed to an FX machine's track is added to that effect's own source (SRC), before its GAIN, and goes silent on its own, while it still feeds the delay, reverb and chorus sends at its own levels. Give the FX track a note first, as for its own SRC. A route to a track that is not an FX machine is kept but changes nothing: the screen says <b>NO FX</b> for a second when you make one.",
+               "<b>Sends and Overbridge:</b> a routed track's delay, reverb and chorus sends stay dry, at its own levels, so with a send up you still hear it there. Its own Overbridge track stays dry and whole. Each hop through an FX track is one block (0.7 ms) later.",
+               "<b>Feedback:</b> an FX track whose SRC names a track routed into it closes a loop; with GAIN and LEV above unity it rises to full scale in milliseconds. Keep the gains low on such a chain.",
+               "The routes are the project's (not per pattern), and they are written to the +Drive about two seconds after a change, without SAVE PROJECT, as the tunings are: reloading the project keeps the new routes."))
     s.append(p("<span class=\"credit\">The ROUTE AUDIO TO screen and its record: kittito's (his MnM FX and Routing fork, AGPL-3.0); RIFT's DSP part around it.</span>"))
 
     if TM:

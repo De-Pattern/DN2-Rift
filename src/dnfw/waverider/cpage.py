@@ -62,7 +62,7 @@ LINK_ENTRIES = LINK_ENTRIES + SLIDE_ENTRIES
 # RIFT v0.44: ROUTE AUDIO TO (route.c, route_hooks.S; kittito's, renamed ro_*): the hooks and the state the checks read
 ROUTE_ENTRIES = ["ro_menu_first", "ro_ctor", "ro_draw", "ro_key", "ro_leds", "ro_leds_thunk", "ro_name_fn", "ro_open",
                  "ro_menu_add", "ro_mask", "ro_words", "ro_cur", "ro_gen", "ro_view", "ro_held", "ro_refused",
-                 "ro_toggles", "ro_solves", "ro_targets", "ro_load", "ro_said", "ro_watch", "tn_touch", "smp_ro_sends"]
+                 "ro_toggles", "ro_solves", "ro_targets", "ro_load", "ro_said", "ro_watch", "ro_noted", "tn_touch", "smp_ro_sends"]
 LINK_ENTRIES = LINK_ENTRIES + ROUTE_ENTRIES
 
 
@@ -87,7 +87,10 @@ def compile_page(header: str, *, base: int) -> tuple[bytes, dict[str, int], int]
         defines["WR_NO_TABLES"] = 0              # RIFT v0.16: its own tables chunk (ORGAN, THOLET, SMEAR)
         from ..route import program as _rp       # RIFT v0.44: the route record (route.c, link.c)
         defines.update({"RO_WORDS": _rp.WORDS, "RO_MAGIC": hex(_rp.MAGIC) + "u",
-                        "RO_OFFSET": hex(_rp.RECORD_OFFSET) + "u", "RO_STOP": _rp.STOP})
+                        "RO_OFFSET": hex(_rp.RECORD_OFFSET) + "u", "RO_STOP": _rp.STOP,
+                        # RIFT v0.44 (R-B1): the FX machines a route reaches (the sound's machine byte is the DSP's type)
+                        "RO_FX_A": __import__("dnfw.contact.machines", fromlist=["x"]).TYPE,
+                        "RO_FX_B": __import__("dnfw.chorus.machines", fromlist=["x"]).TYPE})
         defines["WR_RIFT"] = int(_pp.RIFT)       # RIFT v0.17: md_page.c, the Machinedrum's and Monomachine's pages, left out
         _ = _pp
         from ..ligature import wire as _lw          # RIFT v0.12: LIGATURE's wirings (link.c, pools.c)

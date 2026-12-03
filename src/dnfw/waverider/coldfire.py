@@ -946,7 +946,7 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
     for va, stock_ptr, sym, what in ROUTE_SLOTS:
         edit(va, _long(csyms[sym]), what, _long(stock_ptr))
     for name in ("ro_mask", "ro_words", "ro_cur", "ro_gen", "ro_view", "ro_held", "ro_refused", "ro_toggles",
-                 "ro_solves", "ro_said", "smp_ro_sends", "ro_open", "ro_load", "ro_draw"):   # (ro_draw: emu_route_screen counts the draws)
+                 "ro_solves", "ro_said", "smp_ro_sends", "ro_open", "ro_load", "ro_draw", "ro_noted"):   # (ro_draw: emu_route_screen counts the draws)
         layout[name] = csyms[name]
 
     # v0.25: modulation on SAMP steps through the loaded samples (link.c, smp_mod_apply)

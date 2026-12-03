@@ -302,7 +302,7 @@ MVERB_SITE_SW = 0xB8370C
 # after it, below perc.asm; entered by a JUMP at the first instruction of stock's per-track routing
 ROUTE_L2_LOAD = 0x200B4000
 ROUTE_SW = 0xB80000 + (ROUTE_L2_LOAD - 0x20000000) // 2
-ROUTE_DATA_L2 = 0x200B4700                        # dnfw.route.program.D_NAMES (46 words), to perc.asm's 0x200b4800
+ROUTE_DATA_L2 = 0x200B4700                        # dnfw.route.program.D_NAMES (47 words), to perc.asm's 0x200b4800
 ROUTE_SITE_SW = 0x1C1F1E
 MVERB_SITE_STOCK = bytes.fromhex("0418b8001a2dfe5f0281d014c09fb8001437")
 SMEAR_VB_L2 = 0x200A0000                     # program.VLayout (9.2 KB)
