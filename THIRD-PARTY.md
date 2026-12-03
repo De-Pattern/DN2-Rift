@@ -146,3 +146,14 @@ assembled them are in `scripts/upstream_inkey/`, unchanged. Same licence as this
 250 ms of three of its notes, resampled to 16 kHz and stored mu-law in `src/dnfw/vessel/bank.json`
 (made by `scripts/vessel/gen_bank.py`). Changes: cut to 250 ms, resampled, mu-law encoded. Credited
 in the manual's VESSEL section too.
+
+## MnM FX and Routing Fork
+
+<https://github.com/marky1389/mnm-fx-and-routing-fork> — kittito (marky1389), an AGPL-3.0 fork of the DN2 mk2 mod.
+
+CHORUS (RIFT v0.33) is his port of the Monomachine's chorus (`src/dnfw/mfx2/chorus.py`, `src/dnfw/chorus/`).
+Track routing (RIFT v0.44) takes his ROUTE AUDIO TO screen and record from his v0.640..v0.642 (fork commit
+93ed88f): `csrc/waverider/route.c`, `route_layout.h` and `route_hooks.S` (renamed `ro_*`; his per-pattern
+routes, their undo hooks and his FX-page shortcuts left out), the tuning record's routes (`csrc/sampler/tune.c`),
+the link's send (`csrc/sampler/link.c`), `scripts/emu_route_screen.py` and `test/test_route_layout.py`. The DSP's
+part (`src/dnfw/route/`) is RIFT's own, after his rule that a routed track keeps its sends.
