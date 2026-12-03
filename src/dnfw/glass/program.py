@@ -41,6 +41,7 @@ ST = St().w("s1", "s2", "s3", "s4", "gp", "stage", "u", "env", "magic")
 # stages, the sanitizer zeroed the slot every block, and the state never recovered. A slot whose magic is
 # not MAGIC starts from zeros (live.Voice's start), and the sanitizer clears the magic of a slot it zeroes.
 MAGIC = 0x52554231                     # 'RUB1'
+RUBBER = False                         # RIFT v0.45: RUBBER's DSP pass (pulled in v0.28; dnfw.glass.coldfire.ON now offers ANALOG 2's filters)
 assert ST.n <= 16
 
 _SRC = pathlib.Path(__file__).read_text(encoding="utf-8")

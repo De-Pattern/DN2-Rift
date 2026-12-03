@@ -47,6 +47,15 @@ def main(argv=None) -> int:
             rtext, rbe, roffs = R.resolve(rtext, dsp.ROUTE_SW, pathlib.Path(tmp))
         print(f"route.asm resolved at sw {dsp.ROUTE_SW:#x}: {len(roffs)} instructions, {len(rbe)} bytes")
     (OUT.parent / "route.asm").write_text(rtext, encoding="utf-8", newline="\n")
+    # RIFT v0.45: a2f.asm (dnfw.a2filters.program), ANALOG 2's filters, CALLed from FASCIA's walk's tail
+    from dnfw.a2filters import program as AP  # noqa: PLC0415
+    atext = AP.program()
+    if not a.no_resolve:
+        import sharc_resolve_jumps as R  # noqa: PLC0415
+        with tempfile.TemporaryDirectory() as tmp:
+            atext, abe, aoffs = R.resolve(atext, dsp.A2F_SW, pathlib.Path(tmp))
+        print(f"a2f.asm resolved at sw {dsp.A2F_SW:#x}: {len(aoffs)} instructions, {len(abe)} bytes")
+    (OUT.parent / "a2f.asm").write_text(atext, encoding="utf-8", newline="\n")
     from dnfw.smear import program as _SPw   # noqa: PLC0415
     _SPw.write_ddr_json()                   # the link's tables, for the numpy-free build (smear/ddr.json)
     n = sum(1 for ln in text.splitlines() if ln.startswith("      ") and not ln.strip().startswith("//"))
