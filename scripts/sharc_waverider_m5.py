@@ -5706,10 +5706,10 @@ def step_gmode(init, sound, machines) -> dict:
     that is none (3) must all be SAFE: every buffer bit for bit the run with SAFE's own words; under
     each setting every block returns, every buffer is finite and our voices end inside the frame (OFF:
     by 0.95 of it, the limit still kept before a voice starts). Where the setting decides (all sixteen
-    struck on one block, each slot's last cost 200,000 cycles), LOOSE leaves out fewer voices than SAFE
+    struck on one block, each slot's last cost 160,000 cycles), LOOSE leaves out fewer voices than SAFE
     and OFF fewer than LOOSE, each running further into the frame.
     Then the walk's cost stamps (a tester: JUNCTION dropping its first notes after it was loaded):
-    every slot's cost word poked to 200,000 cycles on the block that strikes all sixteen. Stamped by
+    every slot's cost word poked (160,000 cycles stamped JUNCTION, 200,000 FASCIA) on the block that strikes all sixteen. Stamped by
     JUNCTION itself (its last cost: it speaks), far more voices are left out than when stamped by
     FASCIA (another machine's cost: none, only the floors speak) or garbage (0xFFFFFFFF); FASCIA's
     and garbage's alike. The negative control: without the stamps the two would be the same."""
@@ -5779,9 +5779,13 @@ def step_gmode(init, sound, machines) -> dict:
             good and r["safe"]["end"] <= 0.8 and r["loose"]["end"] <= 0.8 and r["off"]["end"] <= 0.95,
     }
     # the setting where it decides: all sixteen struck on one block, each slot's cost word JUNCTION's own
-    # 200,000 cycles (expected 250,000), so how far into the frame a voice may start is the expected cost's
+    # 160,000 cycles (expected 200,000), so how far into the frame a voice may start is the expected cost's
     # (on dstress's load the limit itself binds, so every setting renders alike there)
-    own_word = (5 << G.STAMP_SHIFT) | 200_000
+    # RIFT v0.43 (the step run): a JUNCTION strike block costs about 82,000 cycles whatever the panel (its networks
+    # built at the trig), more than LOOSE's quarter off a capped word (62,500 at COST_CAP), so at 200,000 SAFE and
+    # LOOSE fitted the same two (starts near 67k, 149k, 231k into the frame, the limit near 400k). At 160,000 SAFE
+    # expects 200,000 (a start by about 200k: two) and LOOSE 150,000 (by about 250k: three)
+    own_word = (5 << G.STAMP_SHIFT) | 160_000
     md = {k: run((M, k), own_word, True) for k in (0, 1, 2)}
     okm = all(x["ok"] and x["finite"] for x in md.values())
     # (a voice's first sound is the block after its strike: the strike block's measure is the voices left
