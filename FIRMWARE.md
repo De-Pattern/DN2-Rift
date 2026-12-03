@@ -28,7 +28,8 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
-| **v0.41** | 2026-12-02 | STRATA (replaced by VESSEL in v0.42); the track strip on every page; FASCIA's crushed third voice fixed; GUARD OFF safe for new strikes | `builds/v0.41-STRATA/` | yes |
+| **v0.42** | 2026-12-03 | the FUNC timing readout; big chords no longer lose notes; SILT on a shared voice on time; DN2 mk2 v0.79's fixes | `builds/v0.42-READOUT/` | yes |
+| v0.41 | 2026-12-02 | STRATA (replaced by VESSEL in v0.42); the track strip on every page; FASCIA's crushed third voice fixed; GUARD OFF safe for new strikes | `builds/v0.41-STRATA/` | yes |
 | v0.40 | 2026-12-01 | LIGHT: the speed pass: DIGIDRUM -20 %, FASCIA -13 %, ORGAN -12 % a block, SILT, CONTOUR, SPALL, LIGATURE less; the sound bit for bit | `builds/v0.40-LIGHT/` | yes |
 | v0.39 | 2026-12-01 | HOLD: FASCIA's runaway loop held back (no cut-off) and faded at the note-off; refused list writes owed | `builds/v0.39-HOLD/` | yes |
 | v0.38 | (not released) | TELL: gated, folded into v0.39 (built on it) | (none) | no |
@@ -65,6 +66,36 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.42 · READOUT
+
+- **File:** `RIFT_v0.42_READOUT_OS1.11.syx` (`builds/v0.42-READOUT/`)
+- **sha256:** `1482f0a7531061d9c941febb6a0dba216e89c8ebb339ca718f7c91cdf57d8cbf`
+- **Gated:** 2026-12-03 02:05, `CLEARED TO FLASH`
+- **Source:** `59dc8eb` (this repository; frozen as `rc/v0.42`)
+
+**Changes**
+- **The DSP's timing on screen:** hold FUNC on RIFT SETTINGS: TRK (the track's heaviest voice) and LIMIT, ENTRY and WORST. Peaks are held while FUNC is held; a WORST below 0 is a frame's overrun.
+- **Big chords no longer lose notes (G-B1):** a note the guard holds back is kept up to six blocks instead of one.
+- **SILT (S-B1):** a note given a voice another machine used plays at once. A cleared-since-power-on bit a slot keeps the lines; before, the note waited 16 ms every time.
+- **MOVE FOLDER and a new folder (C5):** the record is put back when the +Drive refuses the write.
+- **From DN2 mk2 v0.79:** lighter idle frames; nothing of RIFT's over stock dialogs (SAVING and its message included); the SMP tag dropped; link 8's MOVE and MOVE FOLDER.
+- **SILT's and CHORUS's tables** now arrive over the link.
+- **CONTACT:** one voice a track, the newest note wins.
+- **STRATA:** a note ends only once every partial has passed its attack.
+
+**Tests after flashing**
+1. A STRATA project from v0.41: it opens and sounds as before; a long SPRD note's late partials are not cut.
+2. FASCIA at VOICES 6: a six-note chord on one step comes in whole (a note or two late at most).
+3. A SILT track and a FASCIA track sharing voices: SILT notes start on time.
+4. RIFT SETTINGS, hold FUNC while playing: the two lines move, WORST stays above 0 on an ordinary pattern. Send a photo if it doesn't.
+5. SAVE PROJECT with the recorder open: the SAVING bar and its message are clean.
+
+**Known issues**
+- Right after power-on, ORGAN, LIGATURE, STRATA, SILT and CHORUS stay silent until their tables arrive (measured on the coupled emulator: under a tenth of a second once the link runs).
+- Past what a frame holds, the guard still leaves voices out: some notes of a big heavy chord can go quiet after they start.
+- The DSP program is nearly full (399 bytes free).
+- SELECT UNUSED does not read Sound Pool sounds; a FLEX take on PLAY's first step starts about 4 ms late.
 
 ## v0.41 · STRATA
 
