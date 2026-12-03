@@ -1,4 +1,5 @@
-"""GLASS's ColdFire half (RIFT v0.18), as recorded in waverider_code.json (dnfw.glass.coldfire; PING's P2 tests)."""
+"""GLASS's ColdFire half (RIFT v0.18), as recorded in waverider_code.json (dnfw.glass.coldfire; PING's P2 tests).
+RIFT v0.45: it offers ANALOG 2's filters, types 6..10 (dnfw.a2filters.design)."""
 
 import json
 import pathlib
@@ -43,10 +44,10 @@ def test_chunk_place():
 def test_list_has_glass_last():
     n = len(P.LIST_NEW)
     got = struct.unpack(f">{n}i", _at(LAY["glass_list"], 4 * n))
-    assert got == (0, 1, 4, 3, 5, 2, 6)                 # v0.28: SHFT (7) and GRAN (8) removed
+    assert got == (0, 1, 4, 3, 5, 2, 6, 7, 8, 9, 10)    # RIFT v0.45: ANALOG 2's five (v0.24..v0.27: RUBBER's 6)
     assert LAY["glass_list_end"] == LAY["glass_list"] + 4 * n
-    assert _edit(P.LIST_ALLOC)["new"] == "4878001c"
-    assert _edit(P.LIST_CAP)["new"] == "41e8001c"
+    assert _edit(P.LIST_ALLOC)["new"] == "4878002c"
+    assert _edit(P.LIST_CAP)["new"] == "41e8002c"
     assert _edit(P.LIST_BEGIN)["new"] == "4879" + f"{LAY['glass_list']:08x}"
     assert _edit(P.LIST_END)["new"] == "4879" + f"{LAY['glass_list_end']:08x}"
 
@@ -56,18 +57,19 @@ def _cstr(va: int) -> str:
     return CODE[off:CODE.index(b"\0", off)].decode()
 
 
-def test_names_row_six():
-    for t, want in ((6, ("Rubber", "RUBR")),):                # v0.27: SHFT and GRAN removed
+def test_names_rows_six_to_ten():
+    from dnfw.a2filters import design as A2
+    for t, want in A2.NAMES.items():                          # RIFT v0.45 (v0.24..v0.27: 6 Rubber RUBR)
         lo, sh, third = struct.unpack(">III", _at(LAY["glass_name_rows"] + 12 * t, 12))
         assert (_cstr(lo), _cstr(sh), third) == (*want, 0)
     for bound, base, _op, col in P.NAME_SITES:
-        assert _edit(bound)["stock"] == "7205" and _edit(bound)["new"] == "7206"
+        assert _edit(bound)["stock"] == "7205" and _edit(bound)["new"] == "720a"
         assert _edit(base + 2)["new"] == f"{LAY['glass_name_rows'] + col:08x}"
 
 
-def test_load_keeps_six_and_hooks():
+def test_load_keeps_six_to_ten_and_hooks():
     e = _edit(P.LOAD_BOUND)
-    assert (e["stock"], e["new"]) == ("143c0007", "143c0008")
+    assert (e["stock"], e["new"]) == ("143c0007", "143c000c")
     assert _edit(P.SLOT_SITE)["new"] == "4ef9" + f"{LAY['glass_slot']:08x}"
     assert _edit(P.SLOT_SITE)["stock"] == P.SLOT_STOCK.hex()
     assert _edit(P.OVER_SITE)["new"] == "4eb9" + f"{LAY['glass_over']:08x}"
