@@ -414,3 +414,10 @@ None done (no runner to hold the DSP to a changed model). Proposed:
   DISS icon and name on the page, NO FX on the screen).
 - `fascia.asm`, `smp.asm` and the generated JSON beyond their being regenerated.
 - How METAL sounds: the owner's prototype, his ear.
+
+### Fired again with the build session's line (second pass)
+
+The task fired once more, now with its line: v0.44, `rc/v0.44`, `0a20290c`, last released tag `v0.42`, the
+second pass on `29aa89d4..0a20290c` only (HAT METAL, the sample machines' tables over the link), appended
+here. That is the commit and the range the second pass above was written against, and `rc/v0.44` has not
+moved: nothing was read again and nothing above changes.
