@@ -125,10 +125,16 @@ def main() -> int:
     notes["owner"] = got
     facts["the owner's example routed exactly: 1>2, 4>5 6, 11>10 12 13 16, 13>15"] = got == OWNER
     facts["a held [TRIG] is the held track until it is let go"] = held_ok
-    # RIFT v0.44 (the release review's R-B1): the snapshot's tracks play no FX machine, so each of the eight routes
-    # made is kept and said (NO FX), none refused
-    facts["v0.44: each route made to a track with no FX machine is kept and says NO FX (8), none refused"] = (
-        u32(lay["ro_noted"]) == 8 and u32(lay["ro_refused"]) == 0)
+    # RIFT v0.44 (the release review's R-B1): each route made to a track whose machine is not an FX machine
+    # (CONTACT, CHORUS: the sound's machine byte) is kept and said (NO FX); none refused
+    from dnfw.contact import machines as _CM
+    from dnfw.chorus import machines as _HM
+    kit = u32(0x800052A0)
+    kind = {t: struct.unpack(">b", bytes(r.uc.mem_read(kit + 52 + 1163 * t + 0xDE, 1)))[0] for t in range(16)} if kit else {}
+    want_noted = sum(1 for ts in OWNER.values() for t in ts if kind.get(t) not in (_CM.TYPE, _HM.TYPE))
+    notes["noted"] = (u32(lay["ro_noted"]), want_noted, kind)
+    facts["v0.44: each route made to a track with no FX machine is kept and says NO FX, the others not; none refused"] = (
+        bool(kind) and u32(lay["ro_noted"]) == want_noted and u32(lay["ro_refused"]) == 0)
 
     r.step = "refused"
     ref0 = u32(lay["ro_refused"])
@@ -195,7 +201,7 @@ def main() -> int:
     for k, v in facts.items():
         print(f"  {'ok  ' if v else 'FAIL'}  {k}")
     if not ok:
-        print("  routes:", notes.get("owner"), "faults:", r.faults[:3], "low:", r.low[:3])
+        print("  routes:", notes.get("owner"), "noted:", notes.get("noted"), "faults:", r.faults[:3], "low:", r.low[:3])
     if a.json:
         pathlib.Path(a.json).write_text(json.dumps({"ok": ok, "facts": facts, "notes": notes,
                                                     "faults": r.faults[:8], "low": r.low[:8]}, indent=1))
