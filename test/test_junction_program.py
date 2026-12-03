@@ -68,3 +68,14 @@ def test_the_model_stays_bounded():
         v = L.Voice(0)
         y = np.concatenate([v.block(kn, b == 0, random.choice([30.0, 60.0, 96.0]), np.float32(1.0)) for b in range(150)])
         assert np.isfinite(y).all() and np.abs(y).max() <= np.float32(0.9) + 1e-6
+
+
+def test_the_guard_reads_the_type_as_the_voice_does():
+    """guard_expect's thresholds (TYPE_FROM) against live.option over read_knobs' scaling, every record"""
+    f = np.float32
+    sc = f(254.0 / 240)
+    for r in range(121):
+        k = min(int(f(f(f(r) * sc) + f(0.502))), 127)
+        want = L.option("TYPE", k)
+        got = max(i for i, r0 in enumerate(P.TYPE_FROM) if r >= r0)
+        assert got == want, (r, got, want)
