@@ -162,6 +162,13 @@ def _chik():
     return Pic().h(0, 6, 9).v(6, 2, 9).h(6, 16, 9).p(9, 4).p(11, 2)
 
 
+def _diss():                                   # RIFT v0.44: six oscillators, their spacing spread
+    q = Pic()
+    for x, h in ((1, 7), (4, 9), (6, 5), (10, 8), (13, 6), (15, 10)):
+        q.v(x, 10 - h, 10)
+    return q.h(0, 16, 10)
+
+
 def _clmp():
     q = Pic()
     for k, h in enumerate((4, 8, 10, 6, 9, 3, 7)):
@@ -255,7 +262,7 @@ GLYPHS = {
     "SAT": (_sat, GROW), "RAIL": (_rail, CHARGE), "SAG": (_sag, CHARGE), "THMP": (_thmp, GROW),
     "DROP": (_drop, CHARGE), "COMP": (_comp, GROW), "BODY": (_body, GROW), "SNAP": (_snap, CHARGE),
     "WOOD": (_wood, DEGRADE), "METL": (_metl, SCATTER), "WIRE": (_wire, SCATTER), "OPEN": (_open, GROW),
-    "WOSH": (_wosh, SCATTER), "CHIK": (_chik, CHARGE), "CLMP": (_clmp, SCATTER), "REBD": (_rebd, CHARGE),
+    "WOSH": (_wosh, SCATTER), "DISS": (_diss, SCATTER), "CLMP": (_clmp, SCATTER), "REBD": (_rebd, CHARGE),
     "TAIL": (_tail, DEGRADE), "TIN": (_tin, DEGRADE), "SHIM": (_shim, SCATTER), "SPAN": (_span, GROW),
     "RING": (_ring, GROW), "PAD": (_pad, GROW), "ROOM": (_room, GROW), "QNTY": (_qnty, GROW),
     "POL": (_pol, CHARGE), "PULS": (_puls, CHARGE), "SLEW": (_slew, CHARGE), "MORPH": (_morph, SCATTER),

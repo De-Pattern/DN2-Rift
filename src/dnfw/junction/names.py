@@ -5,7 +5,7 @@
 # CY ALLOY -> CYMBAL, PC CARBON -> TOM
 TYPES = ("KICK", "SNARE", "HAT", "CLAP", "CYMBAL", "TOM")
 OWN = {"KICK": ("THMP", "DROP", "COMP", "BODY"), "SNARE": ("SNAP", "WOOD", "METL", "WIRE"),
-       "HAT": ("OPEN", "WOSH", "METL", "CHIK"), "CLAP": ("CLMP", "REBD", "COMP", "TAIL"),
+       "HAT": ("OPEN", "WOSH", "METL", "DISS"), "CLAP": ("CLMP", "REBD", "COMP", "TAIL"),
        "CYMBAL": ("TIN", "SHIM", "SPAN", "RING"), "TOM": ("PAD", "THMP", "RING", "ROOM")}
 # SYN2: the display studies' eight, ordered so DIGIDRUM's page-2 defaults (0 64 64 0 64 0 127 100) are good
 # settings here (owner, 2026-12-02): slots 1, 4, 6 amounts (0 natural), 2, 3, 5 centred, 7 LEAK (127 = the

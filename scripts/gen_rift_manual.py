@@ -296,9 +296,9 @@ JUNCTION_OWN = {
     "THMP": "Thump: a heavier strike into the body.", "DROP": "Drop: how far the pitch falls as the charge drains.",
     "COMP": "Compress: the network pushed into its limits: denser, squashed.", "BODY": "Body: more of the low branch: weight and length.",
     "SNAP": "Snap: a sharper, shorter strike on the head.", "WOOD": "Wood: a duller, damped shell.",
-    "METL": "Metal: brighter, more metallic branches.", "WIRE": "Wires: the snare wires' breakdown noise.",
-    "OPEN": "Open: from closed to open hat.", "WOSH": "Whoosh: more breakdown noise in the hat.",
-    "CHIK": "Chick: a shorter, harder strike.", "CLMP": "Clump: the claps' hands nearer together.",
+    "METL": "Metal: brighter, more metallic branches (on HAT, also the level of its metal: six square oscillators).", "WIRE": "Wires: the snare wires' breakdown noise.",
+    "OPEN": "Open: from closed to open hat (its network and its metal).", "WOSH": "Whoosh: more breakdown noise in the hat, and its metal's white noise.",
+    "DISS": "Dissonance: the metal's six oscillators from harmonic (bell-like) through the 808's metal (the middle) to wide and detuned (beating, abrasive).", "CLMP": "Clump: the claps' hands nearer together.",
     "REBD": "Rebound: the claps bounce back.", "TAIL": "Tail: the clap's room tail.",
     "TIN": "Tin: a thinner, brighter metal.", "SHIM": "Shimmer: a sizzling, noisy edge.",
     "SPAN": "Span: the partials spread wider.", "RING": "Ring: a longer ring.",
@@ -875,7 +875,9 @@ def build() -> str:
 
 
 VERSIONS = [
-    ("0.44", "ROUTING", ["Track routing (kittito's): SETUP, ROUTE AUDIO TO... sends a track through CONTACT or CHORUS, heard through the effect and not on its own, its sends kept. Hold a track's [TRIG], press its targets' [TRIG]s; up to five a track; the routes saved with the project."]),
+    ("0.44", "ROUTING", ["Track routing (kittito's): SETUP, ROUTE AUDIO TO... sends a track through CONTACT or CHORUS, heard through the effect and not on its own, its sends kept. Hold a track's [TRIG], press its targets' [TRIG]s; up to five a track; the routes saved with the project.",
+                         "JUNCTION's HAT gains metal: six square oscillators and white noise beside its network. METL sets the oscillators, WOSH the noise, DISS (CHIK's place) their ratios from harmonic through the 808's metal to wide and detuned; OPEN and DEC the length.",
+                         "The sample machines wait for their tables at power-on (sent once the +Drive is up), as ORGAN and the others already do: a note in the first moments after start-up may be silent."]),
     ("0.43", "JUNCTION", ["JUNCTION, a new drum machine in DIGIDRUM's place: six drums (KICK, SNARE, HAT, CLAP, CYMBAL, TOM), each a small electrical network struck by a pulse of charge, on four pages (the drum, the type's own circuit, the charge, the network), each control with its own animated icon. TYPE is p-lockable as before. An old DIGIDRUM track opens on the nearest JUNCTION type, not as it sounded.",
                          "SPALL: resonators A and B less sharp (their Q held under 700): high pings ring shorter (at the top about a tenth of a second at most) and dense particles no longer pile up into a crunch. Below about 500 Hz, as before."]),
     ("0.42", "READOUT", ["The DSP's timing on screen: hold [FUNC] on RIFT SETTINGS (Performance: The DSP's timing).",

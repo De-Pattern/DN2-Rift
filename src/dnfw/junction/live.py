@@ -38,6 +38,40 @@ from . import tables as _T                    # noqa: E402
 
 BASE = _T.BASE
 
+# -- RIFT v0.44 (the owner, 2026-12-03: "i love the timbral quality ... i did not hear anything cymbal-like"; the
+# hats prototype taken): HAT's METAL, six square oscillators and white noise under a decay, high-passed and
+# band-passed, added to the network's output. METL its oscillators' level, WOSH its noise's, DISS (CHIK's place)
+# the oscillators' ratios: harmonic (0) -> the 808's metal (0.5) -> wide and detuned (1); OPEN and DEC its decay,
+# TUNE and the note its pitch (400 Hz at note 60, TUNE 64). Its own noise generator (mrng), so the network's
+# junctions draw what they drew in v0.43.
+M_OSC = 6
+M_HARM = tuple(F(x) for x in (1.0, 2.0, 3.0, 4.0, 5.0, 6.0))
+M_808 = tuple(F(x / 205.3) for x in (205.3, 296.9, 365.3, 409.3, 522.7, 540.0))
+M_WIDE = tuple(F(a * b) for a, b in zip((1.0, 1.4142, 1.7321, 2.2361, 2.9189, 3.3166), (1.0, 1.013, 0.991, 1.021, 0.984, 1.009)))
+M_PH0 = tuple(F(x) for x in (0.0, 0.17, 0.41, 0.59, 0.73, 0.89))     # the oscillators' phases at a trig (turns)
+M_BASE = F(400.0)
+M_GS = F(1.587 / 6.0)                     # METL 64 (0.504) -> the prototype's 0.8 over six oscillators
+M_GN = F(0.7937)                          # WOSH 64 -> 0.4
+M_GB = F(2.38)                            # the layer's level: its peak about 0.7 at the defaults (0.29 at 1.0)
+M_NG = F(0.55)                            # the network's share under it (its 0.53 peak to 0.29: the prototype's 3 : 7)
+
+
+def _hp_a(fc):
+    import math
+    return F(math.exp(-2.0 * math.pi * fc / FS))
+
+
+def _bp(fc, q):
+    import math
+    w0 = 2.0 * math.pi * fc / FS
+    al = math.sin(w0) / (2.0 * q)
+    a0 = 1.0 + al
+    return F(al / a0), F(-2.0 * math.cos(w0) / a0), F((1.0 - al) / a0)
+
+
+M_HA1, M_HA2 = _hp_a(7500.0), _hp_a(7000.0)
+M_BB, M_BA1, M_BA2 = _bp(10500.0, 1.2)
+
 
 def _q(k):
     return F(F(k) * INV127)
@@ -172,6 +206,25 @@ class Hit:
         self.n_sat = recip(self.sat)
         self.bias, self.mem, self.trans = P["bias"], P["mem"], trans
         self.gain = F(T["gain"])
+        # RIFT v0.44: HAT's METAL (see M_*)
+        self.metal = ty == "HAT"
+        if self.metal:
+            dz = _q(kn[7])
+            ra = []
+            for i in range(M_OSC):
+                if dz < F(0.5):
+                    a = F(dz * F(2.0))
+                    ra.append(F(F(M_HARM[i] * F(F(1.0) - a)) + F(M_808[i] * a)))
+                else:
+                    a = F(F(dz - F(0.5)) * F(2.0))
+                    ra.append(F(F(M_808[i] * F(F(1.0) - a)) + F(M_WIDE[i] * a)))
+            hz = F(M_BASE * tune)
+            self.minc = [F(F(hz * r) * F(F(1.0) / F(FS))) for r in ra]
+            op = _q(kn[4])
+            tau = F(F(F(0.02) + F(F(0.4) * F(op * op))) * exp2f(_c(kn[3])))
+            self.mk = _decay(tau)
+            self.mgs = F(F(_q(kn[6]) * F(vel)) * M_GS)
+            self.mgn = F(F(_q(kn[5]) * F(vel)) * M_GN)
 
 
 def _decay(t):
@@ -231,6 +284,11 @@ class Voice:
         self.cond = [0] * E_MAX
         self.dcx = self.dcy = F(0.0)
         self.h = None
+        self.mrng = [0x6C8E9CF5 + slot]          # RIFT v0.44: METAL's noise
+        self.mon = False
+        self.mph = [F(0.0)] * M_OSC
+        self.menv = F(0.0)
+        self.mf = [F(0.0)] * 8                    # h1x h1y h2x h2y bx1 bx2 by1 by2
 
     def trig(self, kn: list, note: float, vel: float):
         h = Hit(kn, note, vel)
@@ -242,6 +300,10 @@ class Voice:
         self.cond = [0] * E_MAX
         self.h, self.on, self.n, self.e0 = h, True, 0, F(0.0)
         self.cc, self.ss = [F(1.0)] * E_MAX, [F(0.0)] * E_MAX
+        self.mon = h.metal                      # RIFT v0.44: METAL from each HAT trig
+        if self.mon:
+            self.mph = list(M_PH0)
+            self.menv = F(1.0)
 
     def _coefs(self):
         h, v, j = self.h, self.v, self.j
@@ -313,6 +375,26 @@ class Voice:
             hp = F(F(o - self.dcx) + F(DC_R * self.dcy))
             self.dcx, self.dcy = o, hp
             y = F(F(_sat(F(hp * h.sat)) * h.n_sat) * h.gain)
+            if self.mon:                        # RIFT v0.44: HAT's METAL
+                sq = F(0.0)
+                for k in range(M_OSC):
+                    ph = F(self.mph[k] + h.minc[k])
+                    if ph >= F(1.0):
+                        ph = F(ph - F(1.0))
+                    self.mph[k] = ph
+                    sq = F(sq + F(1.0)) if ph < F(0.5) else F(sq - F(1.0))
+                nz = xs_bi(self.mrng)
+                src = F(self.menv * F(F(h.mgs * sq) + F(h.mgn * nz)))
+                self.menv = F(self.menv * h.mk)
+                f = self.mf
+                h1 = F(M_HA1 * F(F(f[1] + src) - f[0]))
+                f[0], f[1] = src, h1
+                h2 = F(M_HA2 * F(F(f[3] + h1) - f[2]))
+                f[2], f[3] = h1, h2
+                bo = F(F(F(M_BB * F(src - f[5])) - F(M_BA1 * f[6])) - F(M_BA2 * f[7]))
+                f[5], f[4] = f[4], src
+                f[7], f[6] = f[6], bo
+                y = F(F(y * M_NG) + F(F(h2 + F(F(0.5) * bo)) * M_GB))
             y = F(_sat(F(y * OUT_IN)) * OUT_CEIL)     # bounded: never past -0.9 dB whatever the knobs
             out[i] = y
             peak = max(peak, F(abs(y)))

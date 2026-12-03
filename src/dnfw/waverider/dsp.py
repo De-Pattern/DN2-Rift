@@ -330,6 +330,15 @@ STRATA_TABLES_DDR = LINK_TABLES_DDR + 0x8C00
 SILT_TABLES_DDR = LINK_TABLES_DDR + 0x9280
 CHORUS_TABLES_DDR = LINK_TABLES_DDR + 0x9540
 JUNCTION_TABLES_DDR = LINK_TABLES_DDR + 0x9840   # RIFT v0.43: JUNCTION's knobs and its six networks (DIGIDRUM's slot)
+# RIFT v0.44 (JUNCTION's HAT METAL took the DSP image past the 1 MiB upload buffer): the sample machines' tables over the
+# link too: PERC's exp2 (their pitch; PERC's tan after it is never shipped nor read, its room kept) and the DT2
+# reader's coefficients. The sample voices stay silent until READY's magic (dnfw.sampler.program: the voice is
+# not rendered, its block zeroed); 0x81216000 and 0x81218000 in DDR until v0.43
+PERC_TABLES_DDR = LINK_TABLES_DDR + 0xD100       # 4,108 B of room (exp2's 2,052 sent), to +0xe10c
+SMP_TABLES_DDR = LINK_TABLES_DDR + 0xE200        # 6,164 B, to +0xfa14
+# RIFT v0.44: JUNCTION's HAT METAL words (dnfw.junction.program.MET) for the voice being rendered, in L1 where
+# nothing of RIFT's reads (after GRAN's former state, below the Monomachine's render scratch and v0.45's a2f state)
+JUNCTION_METAL_L1 = 0x2E5000
 SMEAR_STATE_DDR = SMEAR_DDR + 0x14000        # 16 x 512 B
 SMEAR_LANE0_DDR = SMEAR_DDR + 0x18000        # P, RING (16,392 B each lane)
 SMEAR_LANE1_DDR = SMEAR_DDR + 0x1C800
@@ -485,9 +494,7 @@ def ddr_spans() -> list[tuple[str, int, bytes]]:
         # v0.29 and v0.30). The sine only; test_waverider_dsp checks every table PERC reads
         # is loaded by a span.
         ("PERC's amp-modulation sine (SHFT's table, kept for AMD)", SHFT_TABLES_DDR, _perc_sine()),
-        ("PERC tables", PERC_TABLES_DDR, _perc_tables()),
-        ("the DT2 sample reader's coefficients (from the owner's DT2 image; v0.18)", SMP_TABLES_DDR,
-         _smp_tables()),
+        # (RIFT v0.44: "PERC tables" and the DT2 sample reader's coefficients over the link: link_tables)
         ("FASCIA's tables (dnfw.fascia.program.tables_bytes; v0.45)", FSC_TABLES_DDR, _fsc_tables()),
         *((("PLATEAU's records (dnfw.plateau.program.tables_bytes; RIFT v0.17)", PLATEAU_TABLES_DDR, _plt_tables()),)
           if _plt_types.ON_DSP else ()),
@@ -527,7 +534,8 @@ def link_tables() -> bytes:
     # RIFT v0.26: the FFT vocoder off: its quarter sine and swap pairs are never read, so they are not sent
     tabs += [(LIG_TABLES_DDR, _lig_tables()), (STRATA_TABLES_DDR, _str_tables()),
              (SILT_TABLES_DDR, _silt_tables()), (CHORUS_TABLES_DDR, _chr_tables()),   # RIFT v0.42
-             (JUNCTION_TABLES_DDR, _jnc_tables())]   # RIFT v0.43: JUNCTION
+             (JUNCTION_TABLES_DDR, _jnc_tables()),   # RIFT v0.43: JUNCTION
+             (PERC_TABLES_DDR, _perc_tables()), (SMP_TABLES_DDR, _smp_tables())]   # RIFT v0.44: the sample machines'
     tabs.sort()
     size = (max(at + len(d) for at, d in tabs) - LINK_TABLES_DDR + 63) & ~63
     if size > _smp_types.TABLE_ROOM - 512:     # RIFT v0.42: the pool's table area (READY's word at its end)

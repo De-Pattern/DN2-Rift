@@ -49,6 +49,12 @@ for _a in ("v", "sh", "inj", "pv"):
 for _a in ("j", "cond", "cc", "ss", "ea", "eb", "rate", "drop", "damp", "th", "tl", "tr", "jit", "diode", "pj"):
     VOICE.w(_a, n=EM)
 VOICE_WORDS = VOICE.n
+# RIFT v0.44: HAT's METAL (live.M_*): on, its envelope and decay, its gains, its noise, the oscillators' phases and
+# increments, the filters' eight words. In the slot's L2 home after the voice's words; worked on at a fixed place
+# in L1 (dsp.JUNCTION_METAL_L1: the L1 voice copy has no room left before FASCIA's T), copied in and back with it
+MET = St().w("mon", "menv", "mk", "mgs", "mgn", "mrng").w("mph", n=LV.M_OSC).w("minc", n=LV.M_OSC).w("mf", n=8)
+MET_WORDS = MET.n
+assert 4 * (VOICE_WORDS + MET_WORDS) <= STRIDE
 assert VOICE.n < FP_.VOICE["FO"] + FP_.FORM["wetok"]
 assert 4 * VOICE_WORDS <= STRIDE
 
@@ -162,7 +168,31 @@ class Layout:
             (hex(self.vl1 + 4 * VOICE_WORDS), hex(fascia.T))
 
 
-JLEAF = {"jbi": _xs_leaf("jbi", 2, VOICE["rng"], "bi")}
+def _ml1() -> int:
+    from ..waverider import dsp as _d
+    return _d.JUNCTION_METAL_L1
+
+
+def _jbm_leaf(g) -> None:
+    """RIFT v0.44: F0 = the next bipolar noise of METAL's generator (its word at the fixed L1 place), as jbi's"""
+    p = g.p
+    at = _ml1() + 4 * MET["mrng"]
+
+    def body():
+        p.ld(15, at)
+        for sh in (13, -17, 5):
+            p.lsh(14, 15, sh)
+            p.iop(13, 15, "AND", 14)
+            p.iop(15, 15, "OR", 14)
+            p.iop(15, 15, "-", 13)
+        p.st(at, 15)
+        p.iconst(12, -31)
+        p.float_(15, 15, 12)
+    FP_._leaf(p, "jbm", body)
+
+
+JLEAF = {"jbi": _xs_leaf("jbi", 2, VOICE["rng"], "bi"),
+         "jbm": _jbm_leaf}                                  # RIFT v0.44: METAL's noise
 FS = float(F(LV.FS))
 
 
@@ -195,6 +225,10 @@ class JG(OP.OG):
 
     def V(self, name, j: int = 0) -> Mv:
         return Mv("i", 2, VOICE[name] + j)
+
+    def M(self, name, j: int = 0, isint: bool = False) -> Mv:
+        """RIFT v0.44: a METAL word at its fixed L1 place"""
+        return Mv("a", _ml1() + 4 * (MET[name] + j), isint=isint)
 
     def Vi(self, name, j: int = 0) -> Mv:
         return Mv("i", 2, VOICE[name] + j, isint=True)
@@ -342,6 +376,15 @@ class JG(OP.OG):
             p.ld(12, dst_word)
             p.seti(4, 12)
         p.loop_r(10, VOICE_WORDS, lambda: (p.ldpost(0, 1), p.stpost(4, 0)), one=11)
+        # RIFT v0.44: METAL's words, after the voice's in L2, at their fixed L1 place (I1 and I4 run on from the
+        # voice's end on the L2 side)
+        if src_word is not None:
+            p.iconst(12, _ml1())
+            p.seti(4, 12)
+        else:
+            p.iconst(12, _ml1())
+            p.seti(1, 12)
+        p.loop_r(10, MET_WORDS, lambda: (p.ldpost(0, 1), p.stpost(4, 0)), one=11)
 
     def vbase(self) -> None:
         OP.OG.vbase(self)
@@ -376,11 +419,16 @@ class JG(OP.OG):
         p.ld(12, L.C["vba"])
         p.seti(4, 12)
         p.fconst(5, 0.0)
-        p.loop_r(10, VOICE_WORDS, lambda: p.stpost(4, 5), one=11)
+        p.loop_r(10, VOICE_WORDS + MET_WORDS, lambda: p.stpost(4, 5), one=11)   # (RIFT v0.44: METAL's words after)
         p.ld(9, L.t_word)
         p.iconst(12, 0x2545F491)
         p.iop(0, 9, "+", 12)
         self.st(self.V("rng"), 0)
+        p.iconst(12, 0x6C8E9CF5)                # RIFT v0.44: METAL's noise (live.Voice.mrng), in the L2 home
+        p.iop(0, 9, "+", 12)
+        p.ld(12, L.C["vba"])
+        p.seti(4, 12)
+        p.sti(VOICE_WORDS + MET["mrng"], 4, 0)
         p.iconst(0, MAGIC)
         self.st(self.V("magic"), 0)
 
@@ -575,6 +623,64 @@ class JG(OP.OG):
         self.rt("j_page4", self.page4)
         # the voice's words: live.Hit's last lines and Voice.trig
         self.rt("j_hit", self.hit_words)
+        # RIFT v0.44: HAT's METAL (live.Hit's and Voice.trig's last lines)
+        self.ld(0, self.e(0))
+        p.trunc(0, 0)
+        p.iconst(1, TYPES.index("HAT"))
+        p.if_(0, "EQ", 1, lambda: self.rt("j_metal", self.metal_hit), lambda: self.iset(self.M("mon", isint=True), 0), kind="i")
+
+    def metal_hit(self) -> None:
+        """live.Hit's METAL words and Voice.trig's start of it (a HAT trig)"""
+        p, C = self.p, self.L.C
+        V, Vi, c = self.V, self.Vi, self.c
+        self.set(c("x"), self.e(7) * k(LV.INV127))
+        self.set(c("r0"), k(LV.M_BASE) * c("tune"))
+        for i in range(LV.M_OSC):
+            def lo(i=i):
+                self.set(c("ir0"), c("x") * k(2.0))
+                self.set(c("fi"), k(LV.M_HARM[i]) * (k(1.0) - c("ir0")) + k(LV.M_808[i]) * c("ir0"))
+
+            def hi(i=i):
+                self.set(c("ir0"), (c("x") - k(0.5)) * k(2.0))
+                self.set(c("fi"), k(LV.M_808[i]) * (k(1.0) - c("ir0")) + k(LV.M_WIDE[i]) * c("ir0"))
+            self.cmp(c("x"), "LT", k(0.5), lo, hi)
+            self.set(self.M("minc", i), (c("r0") * c("fi")) * k(float(F(F(1.0) / F(LV.FS)))))
+            self.set(self.M("mph", i), k(LV.M_PH0[i]))
+        self.set(c("pn"), self.e(4) * k(LV.INV127))
+        self.set(c("en"), (k(0.02) + k(0.4) * (c("pn") * c("pn"))) * exp2f((self.e(3) - k(64.0)) * k(1.0 / 64.0)))
+        self.set(self.M("mk"), decay(c("en")))
+        self.set(self.M("mgs"), ((self.e(6) * k(LV.INV127)) * c("vv")) * k(LV.M_GS))
+        self.set(self.M("mgn"), ((self.e(5) * k(LV.INV127)) * c("vv")) * k(LV.M_GN))
+        self.set(self.M("menv"), k(1.0))
+        self.iset(self.M("mon", isint=True), 1)
+
+    def metal_sample(self) -> None:
+        """live.Voice.block's METAL lines: c('y') += the layer (the network's share M_NG)"""
+        p = self.p
+        V, c = self.V, self.c
+        self.fz(c("d"))
+        for i in range(LV.M_OSC):
+            ph = self.M("mph", i)
+            self.set(ph, ph + self.M("minc", i))
+            self.cmp(ph, "GE", k(1.0), lambda ph=ph: self.set(ph, ph - k(1.0)))
+            self.cmp(ph, "LT", k(0.5), lambda: self.set(c("d"), c("d") + k(1.0)),
+                     lambda: self.set(c("d"), c("d") - k(1.0)))
+        self.set(c("r"), Fn_bm())
+        self.set(c("m"), self.M("menv") * (self.M("mgs") * c("d") + self.M("mgn") * c("r")))
+        self.set(self.M("menv"), self.M("menv") * self.M("mk"))
+        f = lambda j: self.M("mf", j)                 # noqa: E731
+        self.set(c("u"), k(LV.M_HA1) * ((f(1) + c("m")) - f(0)))
+        self.set(f(0), c("m"))
+        self.set(f(1), c("u"))
+        self.set(c("dn"), k(LV.M_HA2) * ((f(3) + c("u")) - f(2)))
+        self.set(f(2), c("u"))
+        self.set(f(3), c("dn"))
+        self.set(c("dv"), (k(LV.M_BB) * (c("m") - f(5)) - k(LV.M_BA1) * f(6)) - k(LV.M_BA2) * f(7))
+        self.set(f(5), f(4))
+        self.set(f(4), c("m"))
+        self.set(f(7), f(6))
+        self.set(f(6), c("dv"))
+        self.set(c("y"), c("y") * k(LV.M_NG) + (c("dn") + k(0.5) * c("dv")) * k(LV.M_GB))
 
     def _copy_int(self) -> None:
         p = self.p
@@ -1016,6 +1122,7 @@ class JG(OP.OG):
             self.set(c("sx"), c("hp") * V("sat"))
             self.sat(c("sx"), c("sx"))
             self.set(c("y"), (c("sx") * V("n_sat")) * V("gain"))
+            self.icmp(self.M("mon", isint=True), "NE", 0, self.metal_sample)      # RIFT v0.44: HAT's METAL
             self.set(c("sx"), c("y") * k(LV.OUT_IN))
             self.sat(c("sx"), c("sx"))
             self.set(c("y"), c("sx") * k(LV.OUT_CEIL))
@@ -1110,6 +1217,11 @@ class JG(OP.OG):
 def Fn_bi() -> E:
     from ..fascia.program import Fn
     return Fn("jbi", Kc(0.0))
+
+
+def Fn_bm() -> E:                               # RIFT v0.44: METAL's noise
+    from ..fascia.program import Fn
+    return Fn("jbm", Kc(0.0))
 
 
 def voice(p, L: Layout, t: int | None = None) -> JG:

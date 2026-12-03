@@ -39,7 +39,7 @@ LONG_NAMES = {"TYPE": "Drum Type", "TUNE": "Tune", "PNCH": "Punch", "DEC": "Deca
               "TOPO": "Topology", "INJ": "Injection", "JUNC": "Junction", "PICK": "Pickup", "PITCH": "Pitch Mode",
               "RAIL": "Rail", "QUAL": "Quality", "BEHV": "Behaviour"}
 OWN_LONG = {"THMP": "Thump", "DROP": "Drop", "COMP": "Compress", "BODY": "Body", "SNAP": "Snap", "WOOD": "Wood",
-            "METL": "Metal", "WIRE": "Wires", "OPEN": "Open", "WOSH": "Whoosh", "CHIK": "Chick", "CLMP": "Clump",
+            "METL": "Metal", "WIRE": "Wires", "OPEN": "Open", "WOSH": "Whoosh", "DISS": "Dissonance", "CLMP": "Clump",
             "REBD": "Rebound", "TAIL": "Tail", "TIN": "Tin", "SHIM": "Shimmer", "SPAN": "Span", "RING": "Ring",
             "PAD": "Padding", "ROOM": "Room", "SAT": "Saturation", "CAP": "Capacitance", "IND": "Inductance",
             "RAIL": "Rail", "RES": "Resistance", "SAG": "Sag", "LEAK": "Leakage", "PROBE": "Probe",
