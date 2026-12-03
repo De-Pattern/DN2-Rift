@@ -555,6 +555,7 @@ def build() -> str:
     CHM = importlib.import_module("dnfw.chorus.machines") if HAS_CHORUS else None
     if CHM:
         nav.append(("chorus", "CHORUS (FX)"))
+    nav.append(("routing", "Track routing"))
     if TM:
         nav.append(("tholet", "THOLET"))
     if PM:
@@ -744,6 +745,13 @@ def build() -> str:
         s.append(p("<span class=\"credit\">The chorus: kittito's port of the Monomachine's CHORUS (his DN2mod line, used with his permission), bit for bit; RIFT's FX machine around it.</span>"))
         s.append(table(CHM, CHORUS))
 
+    s.append("<h2 id=\"routing\">Track routing</h2>")
+    s.append(p("Send a track through an FX machine (CONTACT, CHORUS) so it is heard through the effect and not on its own: SETUP (FUNC + FLTR), TRACK, <b>ROUTE AUDIO TO...</b>.",
+               "<b>To route:</b> hold a track's [TRIG] and press the [TRIG] of each track it should feed; press a target again to take that route away. NO closes the screen. A track feeds at most five others (MAX 5), never back into itself (LOOP), and the screen refuses a route it has no lane to draw (FULL).",
+               "<b>What you hear:</b> a track routed to an FX machine's track is added to that effect's own source (SRC), before its GAIN, and goes silent on its own, while it still feeds the delay, reverb and chorus sends at its own levels. Give the FX track a note first, as for its own SRC. A route to a track that is not an FX machine changes nothing.",
+               "The routes are the project's, saved with it (not per pattern)."))
+    s.append(p("<span class=\"credit\">The ROUTE AUDIO TO screen and its record: kittito's (his MnM FX and Routing fork, AGPL-3.0); RIFT's DSP part around it.</span>"))
+
     if TM:
         s.append("<h2 id=\"tholet\">THOLET</h2>")
         s.append(p("A piano that leans toward a Rhodes: one of six real grand-piano hammer transients starts each note, two detuned sets of twelve string partials ring under it, a felt layer softens it after Nils Frahm, EP morphs it toward an electric piano, and a grain cloud (page 2) lets the note break up into grains as it fades.",
@@ -865,6 +873,7 @@ def build() -> str:
 
 
 VERSIONS = [
+    ("0.44", "ROUTING", ["Track routing (kittito's): SETUP, ROUTE AUDIO TO... sends a track through CONTACT or CHORUS, heard through the effect and not on its own, its sends kept. Hold a track's [TRIG], press its targets' [TRIG]s; up to five a track; the routes saved with the project."]),
     ("0.43", "JUNCTION", ["JUNCTION, a new drum machine in DIGIDRUM's place: six drums (KICK, SNARE, HAT, CLAP, CYMBAL, TOM), each a small electrical network struck by a pulse of charge, on four pages (the drum, the type's own circuit, the charge, the network), each control with its own animated icon. TYPE is p-lockable as before. An old DIGIDRUM track opens on the nearest JUNCTION type, not as it sounded.",
                          "SPALL: resonators A and B less sharp (their Q held under 700): high pings ring shorter (at the top about a tenth of a second at most) and dense particles no longer pile up into a crunch. Below about 500 Hz, as before."]),
     ("0.42", "READOUT", ["The DSP's timing on screen: hold [FUNC] on RIFT SETTINGS (Performance: The DSP's timing).",
