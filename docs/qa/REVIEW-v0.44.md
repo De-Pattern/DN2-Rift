@@ -43,7 +43,7 @@ and still take the route. The manual says it; the screen should.
 `route.c:1-20`'s header still describes the fork's DSP ("the source is then heard only through its targets",
 `dnfw.mfx2.program`, the order): wrong for RIFT, and the next reader will believe it.
 
-### R-B2 (B, read; the gain computed from `contact/live.py`, the loop not run). SRC closes a loop the LOOP check cannot see
+### R-B2 (B, read, then run in CONTACT's model: second commit). SRC closes a loop the LOOP check cannot see
 
 `reaches()` (`route.c:85`) walks `ro_mask` only. An FX machine also has SRC, which can name a track
 (`contact/live.py:57`: only its **own** track is x 0). So: track 1 CONTACT with SRC = TRK 2; track 2 CHORUS or
@@ -54,8 +54,22 @@ naming each other in SRC looks possible before v0.44 too (not checked on v0.42);
 a player builds on purpose (an FX chain) and SRC is a knob, lockable, so the screen cannot refuse it at
 toggle time. It is not harm to the unit; it is a full-scale burst into monitors.
 
-Before deciding: run it in the models (two `live.block`s feeding each other with a routed edge) to confirm and
-time the growth. If it holds, the DSP side is where it can be closed: `fx_side` could leave out a routed
+**Run in the model (second commit).** Two `contact.live.block`s: track 1 with SRC = TRK 2, track 2 with SRC = IN
+(silent) and track 1 routed to it; one sample at -60 dBFS to start; each track's block taken as its FX output
+times a fixed gain (the track's own amp and pan are not in the model: that gain is the assumption).
+
+| both tracks' GAIN, LEV | level | track gain | full scale after | non-finite after |
+|---|---|---|---|---|
+| 96, 100 | x 1.00 | 1.0 | never (holds at -60 dBFS) | never |
+| 100, 110 | x 1.32 | 1.0 | 25 blocks (17 ms) | 349 blocks |
+| 110, 127 | x 2.37 | 1.0 | 8 blocks (5 ms) | 110 blocks |
+| 127, 127 | x 5.06 | 1.0 | 4 blocks (3 ms) | 59 blocks |
+| 127, 127 | x 5.06 | 0.5 | 7 blocks (5 ms) | 103 blocks |
+
+So it holds: any setting with the loop's gain over one runs to full scale in milliseconds and stays there for
+tens of blocks before the wipe. v0.42's `contact/live.py` has the same rule (only the FX track's own track is
+x 0), so two FX tracks naming each other in SRC already loop without any route; routing adds a second way in
+and makes chains of FX tracks the normal use. The DSP side is where it can be closed: `fx_side` could leave out a routed
 source whose own SRC names this track (one compare a source), or the FX sum could be clamped.
 
 ### R-B3 (B, read). The routes on the +Drive: written by new code, tested by nothing
@@ -199,7 +213,8 @@ guard against a word going bad in DDR, if that is wanted.
 ## 6. For the build session
 
 1. R-B1: FX tracks marked on the screen, or `NO FX`; `route.c`'s header rewritten for RIFT.
-2. R-B2: run the SRC-and-route loop in the models; then decide.
+2. R-B2: confirmed in the model; close it on the DSP (a routed source whose SRC names this track left out, or
+   the FX sum clamped), with the loop as the test and the open edge as its control. To the owner in your report.
 3. R-B3: a routes part in `tunerec` with its control; the manual on the 2 s write.
 4. R-C1: `link.c:68`, drop `&& !ro_none()`.
 5. R-C3: the runner's "target stops" case.
@@ -215,6 +230,6 @@ guard against a word going bad in DDR, if that is wanted.
 - `d890302f` (v0.43's review taken) beyond its table in `TAKEN-v0.43.md`; the JUNCTION `gmode` change
   (`29aa89d4`) beyond its message.
 - `route_layout.h`'s solver beyond running it (627 lines, the fork's own test passes here).
-- Whether two FX tracks could already feed each other through SRC on v0.42.
+- The SRC loop on the DSP itself, and with the track's real amp and pan between the FX output and its block.
 - The stock addresses in `route.c` and `ROUTE_SITES` against a disassembly (no stock image here).
 - The manual's and the site's text, and the users' reports (no bench).
