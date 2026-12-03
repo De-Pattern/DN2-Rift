@@ -147,6 +147,12 @@
    "what": "getMachineType(track): type 5 is reported as WaveTone"
   },
   {
+   "va": 1074056678,
+   "stock": "114200dfb485",
+   "new": "4eb94670f08c",
+   "what": "the filter setter: a change onto ANALOG 2's filters sets FRQ2 open and RES2 0 (glass_fset)"
+  },
+  {
    "va": 1074059488,
    "stock": "48780014",
    "new": "48780058",
@@ -179,7 +185,7 @@
   {
    "va": 1074060076,
    "stock": "4879401ddd58",
-   "new": "48794670f0b8",
+   "new": "48794670f0e4",
    "what": "FLTR type list: the copy's end"
   },
   {
@@ -191,7 +197,7 @@
   {
    "va": 1074060086,
    "stock": "4879401ddd40",
-   "new": "48794670f08c",
+   "new": "48794670f0b8",
    "what": "FLTR type list: the copy's start, with Glass last"
   },
   {
@@ -497,7 +503,7 @@
   {
    "va": 1074643894,
    "stock": "401f77ac",
-   "new": "4670f0fa",
+   "new": "4670f126",
    "what": "filter name column 0: the seven-row table"
   },
   {
@@ -509,7 +515,7 @@
   {
    "va": 1074643934,
    "stock": "401f77b0",
-   "new": "4670f0fe",
+   "new": "4670f12a",
    "what": "filter name column 1: the seven-row table"
   },
   {
@@ -859,11 +865,6 @@
    "what": "the FLTR descriptor accessor: compares, then branches"
   },
   {
-   "va": 1074056678,
-   "bytes": "114200df",
-   "what": "the filter setter writes sound+0xDF with no bound"
-  },
-  {
    "va": 1073902982,
    "bytes": "10280d8d",
    "what": "the frame builder takes each track's filter from its mirror"
@@ -892,6 +893,26 @@
    "va": 1074195856,
    "bytes": "7801",
    "what": "... d4 is next written, not read, past the cases"
+  },
+  {
+   "va": 1074056660,
+   "bytes": "7b2800df",
+   "what": "the filter setter: %d5 = the old type (mvs.b sound+0xDF)"
+  },
+  {
+   "va": 1074056676,
+   "bytes": "2040",
+   "what": "... %a0 = the sound, just before the store"
+  },
+  {
+   "va": 1074056684,
+   "bytes": "670e",
+   "what": "... beq on the compare's flags, after the store"
+  },
+  {
+   "va": 1074056712,
+   "bytes": "4e93",
+   "what": "... %d0 next written by a call before it is read"
   }
  ],
  "layout": {
@@ -933,22 +954,23 @@
   "fx_get": 1185804340,
   "fx_set": 1185804582,
   "fx_valid": 1185804302,
-  "gl_name_long_10": 1181806828,
-  "gl_name_long_6": 1181806776,
-  "gl_name_long_7": 1181806788,
-  "gl_name_long_8": 1181806803,
-  "gl_name_long_9": 1181806814,
-  "gl_name_short_10": 1181806837,
-  "gl_name_short_6": 1181806783,
-  "gl_name_short_7": 1181806798,
-  "gl_name_short_8": 1181806810,
-  "gl_name_short_9": 1181806823,
-  "glass_code_end": 1181806732,
-  "glass_end": 1181806974,
+  "gl_name_long_10": 1181806872,
+  "gl_name_long_6": 1181806820,
+  "gl_name_long_7": 1181806832,
+  "gl_name_long_8": 1181806847,
+  "gl_name_long_9": 1181806858,
+  "gl_name_short_10": 1181806881,
+  "gl_name_short_6": 1181806827,
+  "gl_name_short_7": 1181806842,
+  "gl_name_short_8": 1181806854,
+  "gl_name_short_9": 1181806867,
+  "glass_code_end": 1181806776,
+  "glass_end": 1181807018,
+  "glass_fset": 1181806732,
   "glass_graph": 1181806682,
-  "glass_list": 1181806732,
-  "glass_list_end": 1181806776,
-  "glass_name_rows": 1181806842,
+  "glass_list": 1181806776,
+  "glass_list_end": 1181806820,
+  "glass_name_rows": 1181806886,
   "glass_names": 1185677944,
   "glass_over": 1181806642,
   "glass_slot": 1181806592,
@@ -1436,6 +1458,6 @@
  },
  "glass_chunk": {
   "load": 1181806592,
-  "code": "7406b48967187407b48967127408b489670c7409b4896706740ab489660293c97405b48965064ef9400dc09c4ef9400dc05e202f00087206b28067187207b28067127208b280670c7209b2806706720ab2806602700072054e757006b08467187007b08467127008b084670c7009b0846706700ab084660278007005b08465064ef94006eca84ef94006ed3a000000000000000100000004000000030000000500000002000000060000000700000008000000090000000a4132205356460053564632004132204c6164646572004c414452004132204f5441004f54410041322044696f64650044494f44004132204d532d3230004d533230004021bab64021ba5e000000004021bac140210d30000000004021bacb4021bad5000000004021bad94021a6f3000000004021badf4021a418000000004021baec4021a70d000000004670f0b84670f0bf000000004670f0c44670f0ce000000004670f0d34670f0da000000004670f0de4670f0e7000000004670f0ec4670f0f500000000"
+  "code": "7406b48967187407b48967127408b489670c7409b4896706740ab489660293c97405b48965064ef9400dc09c4ef9400dc05e202f00087206b28067187207b28067127208b280670c7209b2806706720ab2806602700072054e757006b08467187007b08467127008b084670c7009b0846706700ab084660278007005b08465064ef94006eca84ef94006ed3a114200df7006b4806d1e700ab4806e187006ba806d06700aba806f0c303c7f00314000a6426800a8b4854e75000000000000000100000004000000030000000500000002000000060000000700000008000000090000000a4132205356460053564632004132204c6164646572004c414452004132204f5441004f54410041322044696f64650044494f44004132204d532d3230004d533230004021bab64021ba5e000000004021bac140210d30000000004021bacb4021bad5000000004021bad94021a6f3000000004021badf4021a418000000004021baec4021a70d000000004670f0e44670f0eb000000004670f0f04670f0fa000000004670f0ff4670f106000000004670f10a4670f113000000004670f1184670f12100000000"
  }
 }

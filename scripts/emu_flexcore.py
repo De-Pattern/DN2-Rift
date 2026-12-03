@@ -304,6 +304,25 @@ def main() -> int:
               "6..10; Multi-Mode's own names come back on another filter", on_names == want and off_names == stock_names,
               f"on {on_names}, off {off_names}, returns {pcs}, kit {kit:#x} ptr {machine.long(0x800052A0):#x}")
 
+    # ---- RIFT v0.45 (the release review's F-B3): the filter setter's change onto 6..10 opens FRQ2 and zeroes RES2 ----
+    if "glass_fset" in lay:
+        snd = kit + 52 + SOUND_STRIDE * 6
+        keep = machine.read(snd + 0xA6, 4), machine.read(snd + 0xDF, 1)
+        got = []
+        for new, old_, want_set in ((7, 0, True), (6, 2, True), (8, 7, False), (0, 9, False), (11, 0, False), (5, 4, False)):
+            machine.write(snd + 0xA6, bytes.fromhex("00004000"))     # SUS 0, REL 64 (the init sound's)
+            uc.reg_write(K.UC_M68K_REG_A0, snd)
+            uc.reg_write(K.UC_M68K_REG_D2, new)
+            uc.reg_write(K.UC_M68K_REG_D5, old_)
+            call(lay["glass_fset"])
+            w = machine.read(snd + 0xA6, 4)
+            ok_ = machine.read(snd + 0xDF, 1)[0] == new and (w == (bytes.fromhex("7f000000") if want_set else bytes.fromhex("00004000")))
+            got.append((new, old_, w.hex(), ok_))
+        machine.write(snd + 0xA6, keep[0])
+        machine.write(snd + 0xDF, keep[1])
+        check("RIFT v0.45: the filter setter stores the type; a change onto 6..10 from another filter sets FRQ2 (SUS) to 127 "
+              "and RES2 (REL) to 0, a change between them or elsewhere leaves both", all(g[3] for g in got), f"{got}")
+
     # ---- RIFT v0.17: SRC BUS: the chosen tracks, kept in the sound; the take's source word ---------
     if "bus_mask" in lay:
         flex_bits = sum(1 << k for k in range(16) if call(lay["rt_is_bounce"], k)[0] & 0xFF)
