@@ -49,7 +49,9 @@ from . import fdn8 as FP
 ONE_VOICE = False                 # 2026-11-11 (perf, main): every A2 voice is filtered, the ADMIT models admitted against the frame deadline (COST_BY_MODEL); 2026-11-10 it was True (one voice, the newest note's, while a voice cost 17-36 % of a frame: it ran all 16 slots, and its state was in L2). True: one voice a block
 # cycles a voice's pass is expected to take, by model (SVF LADR OTA DIOD MS20): the runner's instructions
 # + 4 x L2 + 10 x DDR accesses, one voice with the machine's defaults (2026-11-10, HOLD6): 72.6k+, 109.7k+, 115k+, 135k+26k L2, 102k+
-COST_BY_MODEL = {"SVF": 8_000, "LADR": 9_500, "OTA": 10_000, "DIOD": 12_000, "MS20": 9_000}
+COST_BY_MODEL = {"SVF": 11_000, "LADR": 9_500, "OTA": 10_000, "DIOD": 12_000, "MS20": 11_000}
+# RIFT v0.45 (the runner's rcost, the unit's cost model, a slot: SVF 9,041, LADR 7,425, OTA 7,638, DIOD 9,697, MS20 9,062):
+# SVF and MS20 raised from the fork's 8,000 and 9,000, every bound at least a fifth over its measure
 # 2026-11-10 (the User: on HOLD7 the filters do "nothing", warmth only): is the deadline starving them? The runner's
 # unit-like clock (silent frame 416k, tail 193k) admits every model, but the unit's tail is unknown. The models that fit
 # a frame beside the silent load (silent 64 % + at most 26 %) run without the deadline test; DIOD (36 %) keeps it
