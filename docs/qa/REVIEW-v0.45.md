@@ -6,6 +6,11 @@ pass read what those did not: `rc/v0.44..rc/v0.45` (38 files; the filters, the v
 taken, the runner's READY case). No message came with the firing; `rc/v0.45` is the newest `rc/*` with no
 review.
 
+**Fired again (2026-12-03, after the second commit)** with the build session's line: v0.45 FILTERS, `rc/v0.45`,
+`cb82a2af`, last released tag `v0.43`, v0.44 in its laptop gate at `41d27fc6`. The same commit and the same
+range as this report read (`rc/v0.45` has not moved): no second pass, nothing new. The report stands as it is
+at `54fbc116`.
+
 **How it was done.** By reading, plus the filter pass's run-mode model (`dnfw.a2filters.live`, the contract
 `a2f.asm` is held to) run here on cases of my own, and `test_a2f_program`, `test_a2f_slots`,
 `test_glass_coldfire` (13 pass; `test_rift_places_it_in_l1...` stops on the Machinedrum file, which this
