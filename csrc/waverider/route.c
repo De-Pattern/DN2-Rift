@@ -263,20 +263,6 @@ void ro_open(void *anydata)
     pending = 0;
 }
 
-/* v0.642 (owner, 2026-11-25: "create a shortcut within the FX menu that would allow me to go to the track
- * assignment page quickly ... via an unused shortcut"): [FX] pressed again on the FX page (stock: nothing,
- * the page has one page) opens TRACK ROUTING over it; NO goes back to it. The FX page is up when its view
- * (class FX_PAGE_VT, measured: the screen's third view on [FX], 0x401e2218 on FUNC + [FX]'s pages) is in
- * the screen's list (rec.c's walk). TRACK LAYERING's action reads one word of its menu, +100, the
- * screen it pushes onto (0x400b9c70): here a stand-in menu whose +100 is the screen itself */
-#define FX_PAGE_VT 0x401E1038u
-#define K_FX 5u
-#define K_STOP 21u
-static u32 nav_menu[26] D;
-static void *nav_cap D = 0;
-static void *nav_any D = 0;
-u32 ro_shortcuts D = 0;
-
 static int addr_ok(u32 a) { return a >= 0x44000000u && a < 0x48000000u && !(a & 1u); }
 
 static int screen_holds(const void *view)        /* v0.643: VIEW is in the screen's list (alive, up) */
@@ -294,21 +280,6 @@ static int screen_holds(const void *view)        /* v0.643: VIEW is in the scree
     return 0;
 }
 
-static int screen_has(u32 vt)
-{
-    extern void *wr_screen_obj;
-    u32 s = (u32)wr_screen_obj;
-    if (!addr_ok(s))
-        return 0;
-    u32 node = *(volatile u32 *)(s + 28);
-    for (int n = 0; n < 32 && addr_ok(node) && node != s + 20; n++) {
-        u32 v = *(volatile u32 *)(node + 8);
-        if (addr_ok(v) && *(volatile u32 *)v == vt)
-            return 1;
-        node = *(volatile u32 *)node;
-    }
-    return 0;
-}
 
 /* (RIFT v0.44: the fork's FX-page shortcuts and STOP twice are not ported: RIFT has no FX page; its
  * FX machines are tracks) */

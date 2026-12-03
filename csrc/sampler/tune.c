@@ -150,8 +150,24 @@ static void changed(void)
     smp_overlay_dirty = 1;
 }
 
+/* RIFT v0.44 (after kittito's fork, its v0.640): the project's routes (csrc/waverider/route.c), kept in its
+ * tuning record: 'R' 'T' at RO_AT, then the 16 target masks (big-endian). A record without them has none */
+#define RO_AT 256u
+_Static_assert(20u + 2u * 12u * TN_USER <= RO_AT && RO_AT + 34u <= TN_CHECK_AT,
+               "the routes after the user tunings, before the check");
+extern u16 ro_mask[16];
+extern void ro_load(const u16 *m);
+extern int ro_none(void);
+
+void tn_touch(void)                             /* the routes changed: the record to be written */
+{
+    dirty = 1;
+    dirty_at = NOW;
+}
+
 static void reset(void)                         /* 12-TET, every track off, the user slots blank */
 {
+    ro_load(0);                                 /* RIFT v0.44: and no route */
     for (int u = 0; u < TN_USER; u++)
         for (int k = 0; k < 12; k++)
             tn_user[u][k] = 0;
@@ -266,6 +282,13 @@ static int load(int p, int apply)
             int i = 20 + 2 * (12 * u + k);
             tn_user[u][k] = (short)(rec[i] << 8 | rec[i + 1]);
         }
+    {                                           /* RIFT v0.44: the project's routes */
+        u16 m[16];
+        int has = rec[RO_AT] == 'R' && rec[RO_AT + 1] == 'T';
+        for (int t = 0; t < 16; t++)
+            m[t] = has ? (u16)(rec[RO_AT + 2 + 2 * t] << 8 | rec[RO_AT + 3 + 2 * t]) : 0;
+        ro_load(m);
+    }
     tn_publish();
     return 1;
 }
@@ -290,6 +313,12 @@ static int store(int p)                         /* the state as project P's, int
             rec[i] = (u8)((u16)tn_user[u][k] >> 8);
             rec[i + 1] = (u8)tn_user[u][k];
         }
+    rec[RO_AT] = 'R';                           /* RIFT v0.44: the project's routes */
+    rec[RO_AT + 1] = 'T';
+    for (int t = 0; t < 16; t++) {
+        rec[RO_AT + 2 + 2 * t] = (u8)(ro_mask[t] >> 8);
+        rec[RO_AT + 3 + 2 * t] = (u8)ro_mask[t];
+    }
     put32(rec + TN_CHECK_AT, csum(rec, TN_CHECK_AT) ^ 0x54554E45u);
     int c = owner_copy ^ 1;
     u32 s = sector_of(p, c);
@@ -303,7 +332,7 @@ static int store(int p)                         /* the state as project P's, int
 
 static int is_default(void)
 {
-    if (tn_cur || tn_root || tn_mask)
+    if (tn_cur || tn_root || tn_mask || !ro_none())
         return 0;
     for (int u = 0; u < TN_USER; u++)
         for (int k = 0; k < 12; k++)
@@ -321,6 +350,8 @@ static int active(void)
 /* the UI loop (rec_poll): follow the project, write a change once it has settled */
 void tn_poll(void)
 {
+    extern void ro_watch(void);
+    ro_watch();                                 /* RIFT v0.44: stock's messages on TRACK ROUTING (route.c) */
     if (!ready())
         return;
     if (tn_owner == -2) {                       /* power-on: the active project's tuning */
