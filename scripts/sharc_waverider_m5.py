@@ -722,7 +722,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,digidrum,dstress,gmode,gfloor,contour,spall,strata,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,digidrum,dstress,gmode,gfloor,gchord,functime,contour,spall,strata,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -881,6 +881,10 @@ def main(argv=None):
                                 lambda: step_gmode(warm(), sound, machines)),
                                ("gfloor", "the strike floor through LOOSE and OFF, a FASCIA note (RIFT v0.41)",
                                 lambda: step_gfloor(warm(), sound, machines)),
+                               ("gchord", "how many FASCIA notes on one step play, SAFE and LOOSE (RIFT v0.42, 2-G2)",
+                                lambda: step_gchord(warm(), sound, machines)),
+                               ("functime", "the FUNC line's units in the idle packet: TRK, LIMIT, WORST (RIFT v0.42, its review's C2)",
+                                lambda: step_functime(warm(), sound, machines)),
                                ("mixcut", "SILT, FASCIA and CONTOUR with FDBK up together: who is heard (RIFT v0.32 diagnosis)",
                                 lambda: step_mixcut(warm(), sound, machines)),
                                ("contour", "CONTOUR bit-exact to live.Voice, in FASCIA's walk (RIFT v0.20)",
@@ -3123,22 +3127,30 @@ def step_flexlevel(init, sound, machines) -> dict:
         pairs = [(x, y) for x, y in zip(a["take"], b["take"]) if abs(y) < 0.99 and abs(x) >= 0.01]
         return len(pairs) >= 200 and all(abs(y - k * x) <= 0.01 * k * abs(x) + 2.0 / 32768
                                          for x, y in pairs)
+    # RIFT v0.42 (QA's deep read of v0.39, A1: the runner's Type 4b corrected): stock's pan stage now reads each
+    # voice's right gain from its own word, so the per-track bucket the recorder takes from is 4.0 dB under what the
+    # v0.41 runner gave (that runner fetched the right gain at offset x8). The recorder is unchanged (every relative
+    # fact below holds as before, frame for frame), and its levels were set on the unit (TRK_HW_DB, the owner's), so
+    # the firmware keeps them; the two absolute figures are the corrected runner's, measured 2026-12-01:
+    # GAIN -TRK_HW_DB renders the take RUNNER_UNITY_DB under its source, GAIN 0 TRK_HW_DB + RUNNER_UNITY_DB over it
+    RUNNER_UNITY_DB = -4.0
     checks = {
         "v0.50: a FLEX take of a track at v0.50's unity (GAIN -24 since v0.63) reaches its track's chain "
-        "at its source's level: the take's render against the source's, within 0.5 dB (RMS)":
-            unity is not None and abs(unity["render_db"]) <= 0.5,
-        "v0.50: .. and comes out of the amp within 1 dB of its source (the chain compresses a little)":
-            unity is not None and abs(unity["out_db"]) <= 1.0,
+        f"at its source's level less the corrected runner's {-RUNNER_UNITY_DB:g} dB (v0.42): the take's render "
+        "against the source's, within 0.5 dB (RMS)":
+            unity is not None and abs(unity["render_db"] - RUNNER_UNITY_DB) <= 0.5,
+        "v0.50: .. and comes out of the amp within 1 dB of that (the chain compresses a little)":
+            unity is not None and abs(unity["out_db"] - RUNNER_UNITY_DB) <= 1.0,
         "v0.50 negative control: the RECORDER's command (no GAIN: v0.49's scaling) renders the same take "
         "over 4 dB under its source":
             recorder is not None and recorder["render_db"] < -4.0,
         f"v0.63: GAIN 0 records the same take {SM.TRK_HW_DB} dB over GAIN -{SM.TRK_HW_DB}, frame for frame where unclipped "
         "(within 1 %), and clipped at full scale, never past it":
             ratio_ok(unity, zero, want) and zero["take_peak"] <= 1.0,
-        "v0.63 (TRK_HW_DB, the owner's number): GAIN 0's take plays far over its source on the runner "
-        f"(over {SM.TRK_HW_DB / 2:g} dB, half the {SM.TRK_HW_DB} dB the unit loses after the per-track buffer) -- the check "
+        "v0.63 (TRK_HW_DB, the owner's number): GAIN 0's take plays TRK_HW_DB over GAIN -TRK_HW_DB's on the runner "
+        f"({SM.TRK_HW_DB} dB less the corrected runner's {-RUNNER_UNITY_DB:g}, within 0.5 dB, v0.42) -- the check "
         f"above at GAIN -{SM.TRK_HW_DB} holds only because TRK_HW_DB is applied":
-            zero is not None and zero["render_db"] > SM.TRK_HW_DB / 2.0,
+            zero is not None and abs(zero["render_db"] - (SM.TRK_HW_DB + RUNNER_UNITY_DB)) <= 0.5,
         "v0.63 negative control: the frame-for-frame comparison at 0 dB is refused":
             not ratio_ok(unity, zero, 1.0),
         "v0.75: the source track at LEVEL 100 records the take as before, frame for frame (within 1 %)":
@@ -3488,12 +3500,19 @@ def step_mainrec(init, sound, machines, blocks) -> dict:
                     diffs.append(abs(heard - mx[32 * b + k] - got[f] * 0.25))
         pv_ok = max(diffs) < 1e-4 and max(abs(x) for x in got[:64]) > 0.05
     f32 = lambda x: V.bits_f32(bits(x))         # noqa: E731  (as the DSP holds it)
-    tap_ok = ok and all(all(t[k] == f32(mixL[32 * b + k]) and t[32 + k] == f32(mixR[32 * b + k])
-                            for k in range(32)) for b, t in enumerate(taps))
+    # v0.43 (the runner's G3 and G12): stock's pan stage now writes the voices' stereo buffers (they stayed zero
+    # under the pinned runner, so the tap equalled the poked mix bit for bit), and the master-mix call adds them:
+    # the tap is the poked mix plus what the stock voices sound. Held to the poked mix within 1e-6 (measured:
+    # 3e-8, a float's rounding of the near-silent voices) on the blocks before the recording plays back on its
+    # ONESHOT track (from block n + 5 the slot's own playback is in the mix, as it is on the unit)
+    tap_ok = ok and len(taps) >= n + 4 and all(
+        all(abs(t[k] - f32(mixL[32 * b + k])) <= 1e-6 and abs(t[32 + k] - f32(mixR[32 * b + k])) <= 1e-6
+            for k in range(32)) for b, t in enumerate(taps[:n + 4]))
     back = max((abs(x) for x in played), default=0.0)
     checks = {
         "every block ran, through the per-block routine and the driver's master-mix call": ok,
-        "the MAIN tap is each block's whole master mix, as the master-mix call takes it": tap_ok,
+        "the MAIN tap is each block's whole master mix, as the master-mix call takes it (within 1e-6 of the mix "
+        "poked, before its own playback)": tap_ok,
         "MAIN, L+R, into SAMP 6 (a regular slot): its entry, 32 n frames, int16 in the recordings' area":
             ok and words[0] == dsp.SMP_POOL_DDR + SM.REC_OFFSET + 0x8000 * 512 and words[1] == 32 * n
             and words[3] & 0xFF == SM.FMT_I16,
@@ -4282,6 +4301,38 @@ def step_silt(init, sound, machines) -> dict:
     if not ok_sw:
         bad.append("switch")
     print(f"    silt FASCIA -> SILT: {'ok' if ok_sw else 'FAIL'}", flush=True)
+    # RIFT v0.43 (v0.42's review, S-B1): SILT, then FASCIA on the same slot, then SILT again: the slot's lines
+    # were cleared since power-on, so the walk's reset keeps them and the second note sounds in its own block
+    # (16 ms late before); the case above is the control (a power-on slot still clears)
+    from dnfw.fascia import bench as FB          # noqa: PLC0415
+    from dnfw.silt import live as SLV            # noqa: PLC0415
+    n_ag, b_f, b_s = 52, 32, 38
+
+    def again(b):
+        if b < b_f:
+            return sl_frame(sound, machines, {0: (fl, 50.0, 127)}, trig=(0,) if b == 1 else ())
+        if b < b_s:
+            return sl_frame(sound, machines, {}, trig=(0,) if b == b_f else (), fascias={0: (fpanel, 60, 1.0)})
+        return sl_frame(sound, machines, {0: (fl, 50.0, 127)}, trig=(0,) if b == b_s else ())
+    rr = run_blocks(init, again, n_ag)
+    clean = [0] * 16
+    seen = list(SB.knobs_seen(SB.knobs_words(fl)))
+    v1 = SLV.SlotVoice(0, clean=clean)
+    want = {b: np.asarray(v1.dsp_block(seen, b == 1, FB.note_seen(50.0), 127, False), np.float32) for b in range(b_f)}
+    v2 = SLV.SlotVoice(0, clean=clean, prev=v1)
+    want.update({b: np.asarray(v2.dsp_block(seen, b == b_s, FB.note_seen(50.0), 127, False), np.float32)
+                 for b in range(b_s, n_ag)})
+    got = fsc_bits(rr, 0)
+    ex = fsc_exact(rr)
+    exact_ag = len(got) == n_ag and all(got[b] is not None and np.array_equal(np.array(got[b], np.uint32),
+                                                                              want[b].view(np.uint32)) for b in want)
+    at_once = bool(len(got) == n_ag and got[b_s] is not None and np.any(np.array(got[b_s], np.uint32) & 0x7FFFFFFF))
+    ok_ag = bool(rr["ok"] and ex[1:] == (0, 0) and exact_ag and at_once and clean[0] == 1)
+    res["SILT -> FASCIA -> SILT on one slot"] = {"ok": ok_ag, "model_mismatch": ex[1:], "silt_exact": exact_ag,
+                                                  "sounds_in_its_block": at_once}
+    if not ok_ag:
+        bad.append("again")
+    print(f"    silt SILT -> FASCIA -> SILT: {'ok' if ok_ag else 'FAIL'} (exact {exact_ag}, at once {at_once})", flush=True)
     checks = {
         "the init sound (the lines' clear, the bow, the note-off, the release): bit-exact to the model and live":
             res["the init sound: clear, bow, note-off"]["ok"],
@@ -4291,6 +4342,7 @@ def step_silt(init, sound, machines) -> dict:
         "SKIN beside SILT's grains: both bit-exact": res["SKIN beside SILT's grains (SKIN)"]["ok"]
             and res["SKIN beside SILT's grains (SILT)"]["ok"],
         "a track switched from FASCIA to SILT: its lines clear, then bit-exact": ok_sw,
+        "SILT, FASCIA, SILT again on one slot: its lines kept, the note in its own block, bit-exact (S-B1)": ok_ag,
     }
     return {"ok": all(checks.values()), "checks": checks, "numbers": {"cases": res, "failing": bad}}
 
@@ -5817,6 +5869,159 @@ def step_gfloor(init, sound, machines) -> dict:
     return {"ok": all(checks.values()), "checks": checks, "numbers": nums}
 
 
+
+def step_gchord(init, sound, machines) -> dict:
+    """RIFT v0.42 (the second review's 2-G2): how many FASCIA notes struck together on one step play before
+    the guard leaves one out, on SAFE and LOOSE. N FASCIA tracks (1..8) struck on block 4, the guard's own
+    LIMIT (no reading of the stock's tail here: 0.6 P), the clock at K = 2 cycles an instruction (gfloor's
+    model, not the unit's: the unit's own figures come from RIFT SETTINGS' FUNC line, A3). Checks: every run
+    returns every block; one note always plays; more notes never leave fewer out; as many voices sound after
+    the strike as play on it; three notes: the one left out is kept and heard. The counts are the finding
+    (numbers): which notes are heard after a chord past what a block holds."""
+    import numpy as np                           # noqa: PLC0415
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg        # noqa: PLC0415
+    K, P = 2, 666_667
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    M_ = SMg.SETS_MAGIC
+    panel = dict(DEC=90, MIX=40)
+    STRIKE, BLOCKS = 4, 14                       # (v0.43: a kept note may come up to KEEP_MAX blocks late)
+
+    def run(mode, n):
+        b_now = {"b": 0}
+        seen = {}
+
+        def clock(r):
+            base = (b_now["b"] + 1) * P
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const((base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r):
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, (base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, M_)
+            m2.poke(r.state, sets + 4, mode)
+            if b_now["b"] == STRIKE:
+                seen["skips0"] = m2.word(r.state, G.SKIPS) or 0
+            if b_now["b"] == STRIKE + 1:
+                seen["skips1"] = m2.word(r.state, G.SKIPS) or 0
+        hooks = {dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+
+        def fb(b):
+            b_now["b"] = b
+            return fsc_frame(sound, machines, {t: (panel, 48 + 3 * t, 1.0) for t in range(n)},
+                             trig=tuple(range(n)) if b == STRIKE else ())
+        rr = run_blocks(init, fb, BLOCKS, extra_hooks=hooks)
+        out = {"ok": rr["ok"], "halt": rr.get("halt")}
+        if rr["ok"] and "skips1" in seen:
+            out["left_out"] = seen["skips1"] - seen["skips0"]
+            out["heard_after"] = [t for t in range(n)
+                                  if any(b_ is not None and float(np.max(np.abs(np.array(b_, np.uint32).view(np.float32)))) > 1e-6
+                                         for b_ in fsc_bits(rr, t)[STRIKE + 2:])]
+            out["heard_on"] = [t for t in range(n)        # (sounding by the strike's next block: the control)
+                               if any(b_ is not None and float(np.max(np.abs(np.array(b_, np.uint32).view(np.float32)))) > 1e-6
+                                      for b_ in fsc_bits(rr, t)[STRIKE:STRIKE + 2])]
+        print(f"    gchord mode {mode} notes {n}: { {k: v for k, v in out.items()} }", flush=True)
+        return out
+    res = {m: {n: run(m, n) for n in (1, 2, 3, 4, 6, 8)} for m in (0, 1)}
+    ok_runs = all(x["ok"] and "left_out" in x for r in res.values() for x in r.values())
+
+    def plays(m):
+        return max((n for n, x in res[m].items() if x.get("left_out") == 0), default=0)
+    checks = {
+        "every run returns every block": ok_runs,
+        "one FASCIA note always plays (SAFE, LOOSE)": ok_runs and all(res[m][1]["left_out"] == 0 for m in res),
+        "more notes on the step never leave fewer out": ok_runs and all(
+            [res[m][n]["left_out"] for n in sorted(res[m])] == sorted(res[m][n]["left_out"] for n in res[m])
+            for m in res),
+        # (the finding, 2026-12-02: past what one block holds, the notes left out are not all heard later: the
+        # guard keeps one note, and the rest go silent while the voices before them in the order fill the block;
+        # held to what the block holds: as many voices sound after the strike as could sound on it, and a note
+        # left out on its strike, when it is the one kept, is heard)
+        "as many voices sound after the strike as play on it": ok_runs and all(
+            len(x["heard_after"]) >= min(n, plays(m)) for m, r in res.items() for n, x in r.items()),
+        "the note kept is heard after (one note left out on a short block)": ok_runs and all(
+            res[m][3]["heard_after"] == [0, 1, 2] for m in res),
+        # RIFT v0.43 (v0.42's review, G-B1): a kept note is kept again up to KEEP_MAX blocks, so a chord past
+        # what one block holds comes in a note or two a block: every note sounds (is struck), up to eight. (Past
+        # what the frame holds at the runner's clock, the guard then leaves voices out as ever: some notes struck
+        # go quiet again; how many hold is the FUNC readings' question, not this check's)
+        "every note of a chord sounds, up to eight (G-B1)": ok_runs and all(
+            sorted(set(x["heard_on"]) | set(x["heard_after"])) == list(range(n)) for r in res.values() for n, x in r.items()),
+        # the control the review asked for: eight notes do not all sound by the strike's next block, so the
+        # check above stands on the keep, not on a block that holds them all
+        "the control: eight notes are not all sounding by the strike's next block": ok_runs and all(
+            len(res[m][8]["heard_on"]) < 8 for m in res),
+    }
+    nums = {"notes that play on one step (runner clock)": {"SAFE": plays(0), "LOOSE": plays(1)},
+            "notes heard after the strike": {("SAFE", "LOOSE")[m]: {n: x.get("heard_after") for n, x in r.items()}
+                                             for m, r in res.items()},
+            "runs": {("SAFE", "LOOSE")[m]: {n: {k: v for k, v in x.items()} for n, x in r.items()}
+                     for m, r in res.items()}}
+    print(f"    gchord: notes that play on one step: SAFE {plays(0)}, LOOSE {plays(1)}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "numbers": nums}
+
+
+def step_functime(init, sound, machines) -> dict:
+    """RIFT v0.42 (its review, C2): the FUNC line's units in the idle packet (tdm_tx, LINK_BUF): a FASCIA note on
+    track 0 (slot 0) puts its slot's cost, the walk's own cost word less its stamp, / 4, in unit 23 (the review's
+    B1: it read PERC's COST_PERC, 0 in RIFT); LIMIT / 16 in unit 39; the worst headroom signed + 0x8000 in unit 42
+    (B2), a frame's in the block it was measured. The control: stock tracks only, unit 23 is 0."""
+    from dnfw.perc import guard as G
+    from dnfw.fascia import program as FP           # noqa: PLC0415
+    walk_cost = FP.layout().cost
+    panel = dict(DEC=90, MIX=40)
+
+    K, P = 2, 666_667                               # gfloor's clock: 2 cycles an instruction
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    def run(with_note):
+        seen = []
+
+        def after_smp(r):
+            u = [(m2.word(r.state, SM.LINK_BUF + 4 * k) or 0) & 0xFFFF for k in range(43)]
+            seen.append({"magic": u[0], "u23": u[23], "u39": u[39], "u42": u[42],
+                         "walk": ((m2.word(r.state, walk_cost) or 0) & G.COST_MASK) >> 2,
+                         "limit": ((m2.word(r.state, G.LIMIT) or 0) & 0xFFFFFFFF) >> 4})
+
+        b_now = {"b": 0}
+
+        def clock(r):
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(((b_now["b"] + 1) * P + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r):
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, (base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def fb(b):
+            b_now["b"] = b
+            if with_note:
+                return fsc_frame(sound, machines, {0: (panel, 60, 1.0)}, trig=(0,) if b == 1 else ())
+            return base_frame(sound, machines, t0=4, trigger=False).to_bytes()
+        hooks = {dsp.PING_SW: after_smp, dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+        rr = run_blocks(init, fb, 6, extra_hooks=hooks)
+        print(f"    functime note={with_note}: {seen[-3:]}", flush=True)
+        return rr["ok"], seen
+    ok1, s1 = run(True)
+    ok0, s0 = run(False)
+    # the packet is built at PING_SW of block b from the words the walk left in block b - 1
+    idle = [x for x in s1[2:] if x["magic"] == SM.POS_MAGIC]
+    checks = {
+        "both runs return every block": ok1 and ok0,
+        "the idle packet goes out (POS_MAGIC) on the blocks read": bool(idle),
+        "a FASCIA note: unit 23 is its slot's cost / 4, not 0, and the walk's own word's (B1)":
+            bool(idle) and all(x["u23"] > 0 for x in idle)
+            and any(abs(x["u23"] - y["walk"]) <= 1 for x, y in zip(s1[3:], s1[2:])),
+        "unit 39 is LIMIT / 16": bool(idle) and all(abs(x["u39"] - min(x["limit"], 0xFFFF)) <= 1 for x in idle),
+        "unit 42 is a signed reading (+ 0x8000), 0xFFFF only with none (B2)":
+            bool(idle) and all(x["u42"] != 0 for x in idle),
+        "the control: stock tracks only, unit 23 is 0": ok0 and all(x["u23"] == 0 for x in s0[2:]),
+    }
+    return {"ok": all(checks.values()), "checks": checks, "numbers": {"note": s1, "stock": s0}}
+
 # -- RIFT v0.17: PLATEAU, the first FX machine -----------------------------------------------------
 def plt_frame(sound, machines, plts: dict, fascias: dict, trig=()) -> bytes:
     """a frame: PLTS = {t: (knobs, note, mask)} on PLATEAU, FASCIAS = {t: (panel, note, vel)} on FASCIA;
@@ -7149,6 +7354,10 @@ def step_guardmark(init, sound, machines) -> dict:
     okc, keptc, _ = one("control", 1, -1, 2)
     # (the v0.33 re-cut's R-B2: kept once only: left out on its struck block and on the next, the note is not kept again)
     ok4, kept4, _ = one("left out twice", 1, (1, 2), 3)
+    # RIFT v0.43 (v0.42's review, G-B1): kept again up to KEEP_MAX blocks in a row (left out twice: still kept), and
+    # no further: left out KEEP_MAX + 1 times in a row, nothing is kept after
+    ok5, kept5, late5 = one("left out KEEP_MAX times, then heard", 1, tuple(range(1, 1 + G.KEEP_MAX)), 2 + G.KEEP_MAX)
+    ok6, kept6, _ = one("left out KEEP_MAX + 1 times", 1, tuple(range(1, 2 + G.KEEP_MAX)), 2 + G.KEEP_MAX)
     # RIFT v0.34 (the v0.33 re-cut review's R-B3): SMEAR's own leave-out keeps the note too, once
     def smr_one(late_b, nb):
         b_now = {"b": 0}
@@ -7170,7 +7379,8 @@ def step_guardmark(init, sound, machines) -> dict:
     print(f"    guardmark smear kept: {out['smear kept']}", flush=True)
     late_heard = [o is not None and V.peak(o) > 1e-6 for o in late_o]
     same = bool(late_o[2] is not None and ref_o[2] is not None and list(late_o[2]) == list(ref_o[2]))
-    out["kept"] = {"ok": ok1 and ok2 and ok3 and okc and ok4, "kept_after_twice": kept4, "kept_after_strike": kept1, "kept_after_next": kept2,
+    out["kept"] = {"ok": ok1 and ok2 and ok3 and okc and ok4 and ok5 and ok6, "kept_after_twice": kept4,
+                   "kept_max_heard": [o is not None and V.peak(o) > 1e-6 for o in late5], "kept_after_max_plus_one": kept6, "kept_after_strike": kept1, "kept_after_next": kept2,
                    "kept_control": keptc, "heard": late_heard, "same_as_on_time": same}
     print(f"    guardmark kept: {out['kept']}", flush=True)
     m, mc, s_, sc = out["mark"], out["mark control"], out["steal"], out["steal control"]
@@ -7189,7 +7399,10 @@ def step_guardmark(init, sound, machines) -> dict:
             and out["kept"]["kept_after_next"] == 0 and not out["kept"]["heard"][1] and out["kept"]["heard"][2]
             and out["kept"]["same_as_on_time"]),
         "KEPT control: the same note on time keeps nothing": out["kept"]["kept_control"] == 0,
-        "KEPT once only (R-B2): left out on its struck block and the next, nothing is kept after": out["kept"]["kept_after_twice"] == 0,
+        "KEPT again (v0.43, G-B1): left out on its struck block and the next, still kept": bool((out["kept"]["kept_after_twice"] or 0) & 1),
+        "KEPT up to KEEP_MAX blocks: left out KEEP_MAX times in a row, the note is heard on the block after":
+            bool(out["kept"]["kept_max_heard"]) and out["kept"]["kept_max_heard"][1 + G.KEEP_MAX],
+        "KEPT no further: left out KEEP_MAX + 1 times in a row, nothing is kept after": (out["kept"]["kept_after_max_plus_one"] or 0) & 1 == 0,
         "SMEAR KEPT (R-B3): its note left out on its struck block is kept, then heard": bool(
             out["smear kept"]["kept_after_strike"] == 1 and out["smear kept"]["kept_after_next"] == 0
             and not out["smear kept"]["heard"][1] and any(out["smear kept"]["heard"][2:])),
@@ -7361,6 +7574,8 @@ def step_stock(snap, m2mach, m5: Image, stock: Image, sound, machines, blocks) -
     # compared as bit patterns: the runner's FM Tone voice can produce NaN, and NaN != NaN
     all16 = ok_runs and a["buffer_bits"] == b["buffer_bits"]
     t1_15 = ok_runs and [blk[1:] for blk in c["buffer_bits"]] == [blk[1:] for blk in b["buffer_bits"]]
+    _t16 = init_on(snap, m2mach, stock)
+    table16 = [m2.word(_t16.state, 0x257EA8 + 4 * k) for k in range(16)]
     active = [t for t in range(1, 16) if ok_runs and any(any(blk[t]) for blk in b["buffer_bits"])]
     nan = [t for t in range(16) if ok_runs and any(x != x for blk in b["buffers"] for x in blk[t])]
     checks = {
@@ -7377,9 +7592,15 @@ def step_stock(snap, m2mach, m5: Image, stock: Image, sound, machines, blocks) -
             and fsc_exact(fs)[0] == len(fs["fsc"]) and any(any(b_["bits"]) for blk in fs["fsc"] for b_ in blk.values()),
         "stock machines wrote their tracks (non-zero bits on at least one of tracks 1-4)":
             bool(set(active) & {1, 2, 3, 4}),
+        # RIFT v0.42 (QA's deep read of v0.39, A1): the mixer's block table (built at boot, sw 0x1c14de, by a
+        # Type 3b long-word store with a normal-word modifier) holds all sixteen voices' blocks in order, so a
+        # voice above 8 reaches the track buffers in the runner (v0.41's runner: [v0, v1, 0, 0, v2, v3, 0, 0, ..])
+        "v0.42: the mixer's block table holds the sixteen voices' blocks, in order": table16 is not None
+            and None not in table16 and len(set(table16)) == 16 and table16 == sorted(table16),
     }
     return {"ok": all(checks.values()), "checks": checks,
             "numbers": {"others": others, "tracks_with_nonzero_bits_stock": active, "mnm_tracks_differing": mn_bad,
+                        "block_table": [hex(w) if w is not None else None for w in table16],
                         "tracks_with_nan_stock": nan,
                         "peaks_stock": [max((V.peak([x for x in blk[t] if x == x]) for blk in b["buffers"]), default=0)
                                         for t in range(16)] if ok_runs else None,

@@ -2980,7 +2980,90 @@ def tdm_tx(p: Prog, L: Layout) -> None:
         p.ld(6, G.BLOWN_COUNT)
         p.iop(6, 6, "AND", 12)
         p.st(SM.LINK_BUF + 4 * 22, 6)
-        p.iconst(0, 23)
+        # RIFT v0.42 (QA's deep read of v0.39, A3): the unit's own timing, for RIFT SETTINGS with FUNC held. Units
+        # 23..38 each slot's last cost (its machine's COST word, its stamp dropped) / 4; 39 LIMIT / 16; 40 our
+        # entry (MARK - MARK0) / 16; 41 the stock's tail / 16; 42 the worst headroom since the last packet / 16,
+        # signed (+ 0x8000), which then starts again from the largest
+        p.iconst(0, 0)
+        p.st(K["u"], 0)
+
+        # (v0.42's review, B1: the cost word is the slot's machine's: a sample machine's (types 8..13, 17) at
+        # COST_SMP, any other walk's at the shared walk's word, its stamp dropped. Until then it read PERC's
+        # COST_PERC, which nothing in RIFT writes: TRK 0K on every track.)
+        from ..fascia import program as _FP     # noqa: PLC0415  (the walk's layout; imported here, not at the top)
+        walk_cost = _FP.layout().cost
+        assert tuple(SM.TYPES) == (8, 9, 10, 11, 12, 13, 17), SM.TYPES
+
+        def cost():
+            p.ld(9, K["u"])
+            p.iop(10, 9, "+", 9)               # 2 u
+            PP.half(p, 2, 148, 10)             # the slot's type (half() clobbers R0, R1, R12, I1)
+            p.ld(0, K["u"])
+            p.lsh(1, 0, 2)
+            p.iconst(12, walk_cost)
+            p.iop(1, 12, "+", 1)
+            p.seti(1, 1)
+            p.ldi(8, 0, 1)
+            p.iconst(12, G.COST_MASK)
+            p.iop(8, 8, "AND", 12)
+
+            def smp_word():
+                p.ld(0, K["u"])
+                p.lsh(1, 0, 2)
+                p.iconst(12, G.COST_SMP)
+                p.iop(1, 12, "+", 1)
+                p.seti(1, 1)
+                p.ldi(8, 0, 1)
+                p.iconst(12, G.COST_MASK)
+                p.iop(8, 8, "AND", 12)
+            p.iconst(11, -8)
+            p.iop(11, 11, "+", 2)              # type - 8: 0..5 a sample machine
+            p.iconst(12, 6)
+            p.if_(11, "LT", 12, lambda: p.ifz(11, "GE", smp_word), kind="i")
+            p.iconst(11, 17)
+            p.if_(2, "EQ", 11, smp_word, kind="i")
+            p.ld(0, K["u"])
+            p.lsh(8, 8, -2)
+            p.iconst(12, 0xFFFF)
+            p.iop(8, 8, "MIN", 12)
+            p.iconst(12, SM.LINK_BUF + 4 * 23)
+            p.lsh(1, 0, 2)
+            p.iop(1, 12, "+", 1)
+            p.seti(1, 1)
+            p.sti(0, 1, 8)
+            p.iconst(12, 1)
+            p.iop(0, 12, "+", 0)
+            p.st(K["u"], 0)
+        p.loop(K["v"], 16, cost)
+
+        def word16(src, unit, sub=None):
+            p.ld(8, src)
+            if sub is not None:
+                p.ld(12, sub)
+                p.iop(8, 8, "-", 12)
+            p.iconst(12, 0)
+            p.iop(8, 8, "MAX", 12)
+            p.lsh(8, 8, -4)
+            p.iconst(12, 0xFFFF)
+            p.iop(8, 8, "MIN", 12)
+            p.st(SM.LINK_BUF + 4 * unit, 8)
+        word16(G.LIMIT, 39)
+        word16(G.MARK, 40, G.MARK0)
+        word16(G.TAIL, 41)
+        # (v0.42's review, B2: WORST signed, so a frame past LIMIT reads as its overrun, not 0: unit 42 =
+        # WORST / 16 + 0x8000, held in 0x0000..0xFFFE; 0xFFFF: no reading since the last packet)
+        p.ld(8, G.WORST)
+        p.ash(8, 8, -4)
+        p.iconst(12, 0x8000)
+        p.iop(8, 12, "+", 8)
+        p.iconst(12, 0)
+        p.iop(8, 8, "MAX", 12)
+        p.iconst(12, 0xFFFF)
+        p.iop(8, 8, "MIN", 12)
+        p.st(SM.LINK_BUF + 4 * 42, 8)
+        p.iconst(6, 0x7FFFFFFF)
+        p.st(G.WORST, 6)
+        p.iconst(0, 43)
         p.st(K["u"], 0)
 
         def zero():
@@ -2994,7 +3077,7 @@ def tdm_tx(p: Prog, L: Layout) -> None:
             p.iconst(12, 1)
             p.iop(0, 12, "+", 0)
             p.st(K["u"], 0)
-        p.loop(K["v"], SM.TX_UNITS - 1 - 23, zero)
+        p.loop(K["v"], SM.TX_UNITS - 1 - 43, zero)
         _tx_out(p, K)
 
     def busy():

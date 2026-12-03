@@ -4103,6 +4103,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
              floor=LIGHT_FLOOR)
     p.jump("", nxt)
     p.place(silt)                              # RIFT: SILT (type 20, dnfw.silt.program)
+    tables_in(p, notready)                     # RIFT v0.42: its constants come over the link
     SL_ = SP.Layout(L, _dsp.SILT_TABLES_DDR, _dsp.SILT_DELAY_DDR)
     sg = []
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: sg.append(SP.voice(p, SL_)),
@@ -4162,6 +4163,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
              grow=2, trig=TRIG_WORD, floor=G.IDLE_FLOOR, stamp=8)
     p.jump("", nxt)
     p.place(chr_)                              # RIFT v0.33: CHORUS (type 28, dnfw.chorus.program), an FX machine
+    tables_in(p, notready)                     # RIFT v0.42: its tables come over the link
     CHL_ = CHP.Layout(L, _dsp.CHORUS_TABLES_DDR, _dsp.CHORUS_OWN_DDR, _dsp.CHORUS_DDR)
     chg = []
     # as CONTACT: never stolen, its own skipped, its cost word stamped

@@ -82,7 +82,9 @@ class Machine:
         self.dk = dk
         spliced, self.placement = m1.place(dk, stream, code, render.dsp_bytes(table))
         self.memory = dk.ldr.LoadedMemory.from_stream(spliced)
-        self.sha = hashlib.sha256(spliced).hexdigest()
+        # RIFT v0.42 (QA's deep read, A1): the cached engine-init snapshot is the runner's own run, so its name
+        # carries the fixups' source too: a corrected runner (G3) builds a new one, never reuses the old
+        self.sha = hashlib.sha256(spliced + pathlib.Path(fx.__file__).read_bytes()).hexdigest()
 
     def runner(self, start: int, regs=None):
         base = {"I6": STACK, "I7": STACK}
@@ -431,7 +433,10 @@ def main(argv=None) -> int:
     s2 = {"checks": {
         "stock run returns every block": stock["ok"],
         "oscillator 1 is non-silent when armed": V.peak(osc) > 0,
-        "control: unarmed oscillator 1 is silent": V.peak(osc_off) == 0 and off["ok"],
+        # RIFT v0.42 (the runner's G3 corrected, QA A1): unarmed, the stock oscillator leaves a residue of about
+        # 1.5e-5 (-96 dBFS; zero in the 16-bit WAV), where the old runner, reading its Type 4b words wrongly, gave
+        # exactly 0. The control is that the hand-arm makes the sound: unarmed, below -90 dBFS
+        "control: unarmed oscillator 1 is silent (below -90 dBFS)": V.peak(osc_off) < 10 ** (-90 / 20) and off["ok"],
         "its phase advances 2 x 32 x the armed increment every block": bool(advanced) and all(advanced)},
         "numbers": {"osc_peak_q31": V.peak(osc), "phase_in_out": [(hex(a or 0), hex(b or 0)) for a, b in stock["phases"]],
                     "phase_step_expected": hex(step), "zero_crossings": zero_crossings(osc),

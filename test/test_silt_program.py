@@ -90,3 +90,50 @@ def test_the_words_fit():
 def test_the_committed_tables_are_the_programs():
     from dnfw.silt import ddr
     assert ddr.tables_bytes() == P.tables_bytes()
+
+
+def _first(outs):
+    return next(i for i, x in enumerate(outs) if x.any())
+
+
+def _run(dsp, v, kn, notes, k0, n, out_d, out_l):
+    first = None
+    for k in range(k0, k0 + n):
+        words = B.knobs_words(kn)
+        f = B.Frame()
+        f.silt(0, words, notes.get(k, 60.0), k in notes, 127, False)
+        got = dsp.block(f, [0])[0]
+        want = v.dsp_block(B.knobs_seen(words), k in notes, B.FB.note_seen(notes.get(k, 60.0)), 127, False)
+        out_d.append(got)
+        out_l.append(want)
+        if first is None and not np.array_equal(got.view(np.uint32), want.view(np.uint32)):
+            first = k
+    return first
+
+
+def test_a_cleared_slot_keeps_its_lines_through_another_machine():
+    """RIFT v0.43 (v0.42's review, S-B1): the walk's type change (the slot played another machine: SILT's magic
+    gone) no longer clears a slot's lines once they were cleared since power-on: the note sounds in its own
+    block, not 24 blocks (16 ms) late; the DSP equals live.SlotVoice(clean, prev) bit for bit. The control: a
+    slot never SILT since power-on still clears first."""
+    from dnfw.perc import guard as GD
+    kn = B.panel_knobs(MAT="FLUID", GEST="BOW", DENS=56, VISC=26)
+    dsp, clean = B.Dsp(), [0] * 16
+    v = L.SlotVoice(0, clean=clean)
+    d, l_ = [], []
+    assert _run(dsp, v, kn, {2: 50.0}, 0, 60, d, l_) is None
+    assert clean[0] == 1 and dsp.mem.get(GD.SILT_CLEAN) & 1
+    assert _first(d) == 24                                                       # its first note: the clear
+    # another machine on slot 0: its state written over (the magic with it); its lines untouched
+    for w in range(0, 64, 4):
+        dsp.mem.put(dsp.L.state + w, 0x3F123456)
+    v2 = L.SlotVoice(0, clean=clean, prev=v)
+    d2, l2 = [], []
+    assert _run(dsp, v2, kn, {60: 50.0}, 60, 12, d2, l2) is None
+    assert _first(d2) == 0                                                       # at once
+    # the control: a slot never cleared (power-on) still clears, the note 24 blocks late
+    dsp, clean = B.Dsp(), [0] * 16
+    v = L.SlotVoice(0, clean=clean)
+    d, l_ = [], []
+    assert _run(dsp, v, kn, {0: 50.0}, 0, 30, d, l_) is None
+    assert _first(d) == 24

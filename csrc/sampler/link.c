@@ -83,7 +83,7 @@ _Static_assert(SMP_MIRROR_BYTES >= 0x10000u + 3u * 0x10000u, "the stages fit in 
 #define TDM_TX(h) ((volatile u32 *)(0x4E6E0100u + ((u32)(h) << 11)))
 #define TDM_RX(h) ((volatile u32 *)(0x4E6DF100u + ((u32)(h) << 11)))
 
-#define PROTO 7                                 /* v0.40: FOLDER IN (30), TREE (31): folders in folders; v0.35: DROP (26); v0.31: the library (16..23); v0.22: 400 MB, the recordings' area a hole */
+#define PROTO 8                                 /* v0.79: MOVE (32), MOVE FOLDER (33); v0.40: FOLDER IN (30), TREE (31): folders in folders; v0.35: DROP (26); v0.31: the library (16..23); v0.22: 400 MB, the recordings' area a hole */
 #define BLK_READ  ((int (*)(u32, u32, void *))0x4012C59Au)          /* (sector, bytes, buf) -> 0 ok */
 #define BLK_WRITE ((int (*)(u32, u32, const void *))0x4012C780u)
 #define BLK_READY (*(volatile u32 *)0x4461B68Cu)                    /* the device is up */
@@ -320,6 +320,12 @@ int smp_skipped(int t)                          /* skipped within the last half 
 /* v0.32: the DSP's load, the peak of the last half second, from the idle packets (unit 18,
  * permille; dnfw.perc.guard.meter); -1 while none came in the last second */
 volatile u32 smp_load_peak __attribute__((section(".data"))) = 0;
+/* RIFT v0.42 (QA's deep read of v0.39, A3): the unit's own timing from the idle packet (units 23..42): each slot's
+ * last cost in cycles / 4; LIMIT, our entry into the frame, the stock's tail and the worst headroom since the
+ * packet before, each in cycles / 16 (RIFT SETTINGS shows them with FUNC held) */
+volatile u16 smp_vcost[16] __attribute__((section(".data")));
+volatile u16 smp_gtime[4] __attribute__((section(".data")));
+volatile u32 smp_gtime_seen __attribute__((section(".data"))) = 0;
 volatile u32 smp_load_at __attribute__((section(".data"))) = 0;
 volatile u32 smp_load_seen __attribute__((section(".data"))) = 0;
 
@@ -523,6 +529,22 @@ void smp_tdm(u32 h)
             }
             smp_load_seen = periods | 1u;
         }
+        /* RIFT v0.42 (QA's deep read, A3): the slots' last costs / 4; LIMIT, our entry, the stock's tail / 16; the
+         * worst headroom / 16 + 0x8000 (0xFFFF none). v0.42's review (B2): while FUNC is held each slot's largest
+         * cost and the least headroom are kept, so a strike (one block) and the worst frame stay on the line;
+         * FUNC up, the next packet starts them again */
+        extern int smp_func_held;
+        int hold = smp_func_held && smp_gtime_seen;
+        for (int t = 0; t < 16; t++)
+            if (!hold || v[23 + t] > smp_vcost[t])
+                smp_vcost[t] = v[23 + t];
+        for (int k = 0; k < 3; k++)
+            smp_gtime[k] = v[39 + k];
+        if (v[42] != 0xFFFFu && (!hold || smp_gtime[3] == 0xFFFFu || v[42] < smp_gtime[3]))
+            smp_gtime[3] = v[42];
+        else if (!hold)
+            smp_gtime[3] = 0xFFFFu;
+        smp_gtime_seen = periods | 1u;
         smp_blown_mask |= v[19];                /* v0.34: the output guard's record */
         if (v[22] != smp_blown_count) {
             smp_blown_count = v[22];
@@ -3061,7 +3083,7 @@ void smp_rx(const u8 *msg, u32 len, u32 source)
         for (u32 c = 0; c < 8; c++)
             rp[r++] = dir_ok && k < POOL_SLOTS ? NAME(k)[c] : 0;
         put32(rp + r, SMP_POOL_DDR); r += 4;
-    } else if ((cmd >= 16 && cmd <= 23) || cmd == 26 || cmd == 30 || cmd == 31) {   /* v0.31 (link 5): the +Drive's library (lib.c); v0.40 30, 31 */
+    } else if ((cmd >= 16 && cmd <= 23) || cmd == 26 || cmd == 30 || cmd == 31 || cmd == 32 || cmd == 33) {   /* v0.31 (link 5): the +Drive's library (lib.c); v0.40 30, 31; v0.79 32, 33 */
         extern u32 smp_lib_rx(u32 cmd, const u8 *rq, u32 n, u8 *rp, u32 r, u8 *st);
         r = smp_lib_rx(cmd, rq, n, rp, r, &rp[3]);
     } else if (cmd == 28) {                     /* v0.39: ERASE MOD DATA, "ERASE" -> started at the */

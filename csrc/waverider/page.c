@@ -377,7 +377,11 @@ void wr_screen(void *screen, void *canvas)
     sl_screen(0, 0);
     SCREEN_DRAW(screen, canvas);
     extern int sn_up(void);
-    if (sn_up()) {                              /* v0.54: the stock NAME screen: nothing of ours over it */
+    extern int smp_question_up(void);
+    /* v0.54: the stock NAME screen: nothing of ours over it. RIFT v0.42 (DN2 mk2 v0.79, an idea from w0ts's DN2
+     * Wishes fork): nor over any stock dialog -- a question, a progress or a message (SAVING, ERROR, a confirm):
+     * ours come back once it closes */
+    if (smp_question_up() || sn_up()) {
         sl_screen(1, 1);
         return;
     }

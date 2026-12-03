@@ -242,7 +242,7 @@ ORGAN_TABLES_DDR = 0x84000000 + _smp_types.TABLE_AREA + 0x0000   # RIFT v0.16: o
 # SILT (type 20, dnfw.silt.program): the players' constants (DDR, after ORGAN's 15.5 KB), and each slot's
 # lines, 48 KB a slot (docs/silt-dsp.md: above the old P-I delay lines, below the sample pool; cleared
 # by the DSP itself, 512 words a block, when a slot becomes SILT)
-SILT_TABLES_DDR = 0x81226000
+# (RIFT v0.42: SILT's constants go over the link: SILT_TABLES_DDR after LINK_TABLES_DDR below; 0x81226000 v0.?..v0.41)
 SILT_DELAY_DDR = 0x82400000
 SILT_DELAY_SPAN = 16 * 0xC000
 # LIGATURE (type 21, dnfw.ligature.program): its patch table, knobs' records and ratios (after SILT's)
@@ -267,7 +267,7 @@ assert not _plt_types.ON_DSP, "CONTACT's OWN words are in PLATEAU's lines' room"
 # CHORUS (RIFT v0.33, type 28, dnfw.chorus.program; the Monomachine's chorus, kittito's port): its knobs' records and
 # LP's coefficients after CONTACT's; its OWN words after CONTACT's; each track's chorus state and line (0x4400 B a
 # track) in the Machinedrum's former P-I delay room (RIFT ships no Machinedrum: dsp's stream leaves it out)
-CHORUS_TABLES_DDR = 0x8122E000
+# (RIFT v0.42: CHORUS's tables over the link: CHORUS_TABLES_DDR below; 0x8122e000 v0.33..v0.41)
 CHORUS_OWN_DDR = CONTACT_DDR + 0x40
 CONTACT_RB_DDR = CONTACT_DDR + 0x80          # RIFT v0.35: CONTACT's per-track last rendered block (16 words)
 CHORUS_DDR = 0x82200000
@@ -312,12 +312,16 @@ SMEAR_PAIRS_DDR = 0x84000000 + _smp_types.TABLE_AREA + 0x8000     # the transfor
 # then READY's magic; ORGAN and SMEAR stay silent until it is there
 LINK_TABLES_DDR = 0x84000000 + _smp_types.TABLE_AREA
 LINK_READY_DDR = 0x84000000 + _smp_types.TABLE_READY
-LINK_TABLES_BYTES = 0x9000                    # RIFT v0.17: 0xC000 with THOLET's (v0.16)
 # RIFT v0.41 (STRATA took the DSP image past the 1 MiB upload buffer): LIGATURE's patches (6.8 KB) and STRATA's
 # tables go over the link too, where SMEAR's vocoder tables would go (never sent while VOC is off); LIGATURE
 # and STRATA stay silent until READY's magic, as ORGAN does
 LIG_TABLES_DDR = LINK_TABLES_DDR + 0x7000
 STRATA_TABLES_DDR = LINK_TABLES_DDR + 0x8C00
+# RIFT v0.42 (QA A3's packet took the DSP image past the 1 MiB upload buffer again): SILT's constants (0x2b8 B) and
+# CHORUS's records and LP's coefficients (0x300 B) over the link too, after STRATA's; SILT and CHORUS stay silent
+# until READY's magic, as ORGAN, LIGATURE and STRATA do (once the +Drive is up and the RAM check has answered, then the tables sent: not measured yet, v0.42 review B3)
+SILT_TABLES_DDR = LINK_TABLES_DDR + 0x9280
+CHORUS_TABLES_DDR = LINK_TABLES_DDR + 0x9540
 SMEAR_STATE_DDR = SMEAR_DDR + 0x14000        # 16 x 512 B
 SMEAR_LANE0_DDR = SMEAR_DDR + 0x18000        # P, RING (16,392 B each lane)
 SMEAR_LANE1_DDR = SMEAR_DDR + 0x1C800
@@ -476,14 +480,12 @@ def ddr_spans() -> list[tuple[str, int, bytes]]:
         ("the DT2 sample reader's coefficients (from the owner's DT2 image; v0.18)", SMP_TABLES_DDR,
          _smp_tables()),
         ("FASCIA's tables (dnfw.fascia.program.tables_bytes; v0.45)", FSC_TABLES_DDR, _fsc_tables()),
-        ("SILT's players' constants (dnfw.silt.program.tables_bytes; RIFT)", SILT_TABLES_DDR, _silt_tables()),
         ("DIGIDRUM's records and anchors (dnfw.digidrum.program.tables_bytes; RIFT)", DIGIDRUM_TABLES_DDR, _dgd_tables()),
         *((("PLATEAU's records (dnfw.plateau.program.tables_bytes; RIFT v0.17)", PLATEAU_TABLES_DDR, _plt_tables()),)
           if _plt_types.ON_DSP else ()),
         ("CONTOUR's records and ratios (dnfw.contour.program.tables_bytes; RIFT v0.20)", CONTOUR_TABLES_DDR, _ctr_tables()),
         ("SPALL's records and ratios (dnfw.spall.program.tables_bytes; RIFT v0.25)", SPALL_TABLES_DDR, _spl_tables()),
         ("CONTACT's records (dnfw.contact.program.tables_bytes; RIFT, the FX machine)", CONTACT_TABLES_DDR, _cnt_tables()),
-        ("CHORUS's records and LP's coefficients (dnfw.chorus.program.tables_bytes; RIFT v0.33)", CHORUS_TABLES_DDR, _chr_tables()),
         ("Machinedrum sine and tables (zeros: the DSP decodes them; v0.24)", MD_TABLES_DDR,
          bytes(_md_core().TABLE_LAYOUT[_md_core().SHIPPED][0])),
         # v0.26: what ships (the host's pitch table and zpack) comes over the fast link from
@@ -515,9 +517,12 @@ def link_tables() -> bytes:
     if SD.VOC_ON:                               # (ddr's, not live's: no numpy in the build)
         raise DspError("SMEAR's vocoder tables and LIGATURE's and STRATA's share the link's room (RIFT v0.41): move them first")
     # RIFT v0.26: the FFT vocoder off: its quarter sine and swap pairs are never read, so they are not sent
-    tabs += [(LIG_TABLES_DDR, _lig_tables()), (STRATA_TABLES_DDR, _str_tables())]
+    tabs += [(LIG_TABLES_DDR, _lig_tables()), (STRATA_TABLES_DDR, _str_tables()),
+             (SILT_TABLES_DDR, _silt_tables()), (CHORUS_TABLES_DDR, _chr_tables())]   # RIFT v0.42
     tabs.sort()
     size = (max(at + len(d) for at, d in tabs) - LINK_TABLES_DDR + 63) & ~63
+    if size > _smp_types.TABLE_ROOM - 512:     # RIFT v0.42: the pool's table area (READY's word at its end)
+        raise DspError(f"the link's tables ({size:#x} B) do not fit the table area ({_smp_types.TABLE_ROOM:#x})")
     out = bytearray(size)
     end = LINK_TABLES_DDR
     for at, data in tabs:
