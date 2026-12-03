@@ -334,8 +334,10 @@ JUNCTION_TABLES_DDR = LINK_TABLES_DDR + 0x9840   # RIFT v0.43: JUNCTION's knobs 
 # link too: PERC's exp2 (their pitch; PERC's tan after it is never shipped nor read, its room kept) and the DT2
 # reader's coefficients. The sample voices stay silent until READY's magic (dnfw.sampler.program: the voice is
 # not rendered, its block zeroed); 0x81216000 and 0x81218000 in DDR until v0.43
-PERC_TABLES_DDR = LINK_TABLES_DDR + 0xD100       # 4,108 B of room (exp2's 2,052 sent), to +0xe10c
-SMP_TABLES_DDR = LINK_TABLES_DDR + 0xE200        # 6,164 B, to +0xfa14
+# (past +0x11b84: the Machinedrum's host tables, which the PERC and Monomachine models' tests still place over the
+# link's start, never reach them)
+PERC_TABLES_DDR = LINK_TABLES_DDR + 0x12000      # 4,108 B of room (exp2's 2,052 sent), to +0x1300c
+SMP_TABLES_DDR = LINK_TABLES_DDR + 0x13100       # 6,164 B, to +0x14914
 # RIFT v0.44: JUNCTION's HAT METAL words (dnfw.junction.program.MET) for the voice being rendered, in L1 where
 # nothing of RIFT's reads (after GRAN's former state, below the Monomachine's render scratch and v0.45's a2f state)
 JUNCTION_METAL_L1 = 0x2E5000
