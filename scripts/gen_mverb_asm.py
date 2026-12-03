@@ -38,6 +38,15 @@ def main(argv=None) -> int:
             text, be, offs = R.resolve(text, dsp.MVERB_SW, pathlib.Path(tmp))
         print(f"resolved at sw {dsp.MVERB_SW:#x}: {len(offs)} instructions, {len(be)} bytes")
     OUT.write_text(text, encoding="utf-8", newline="\n")
+    # RIFT v0.44: route.asm (dnfw.route.program), the routing's zero routine, beside it
+    from dnfw.route import program as RP     # noqa: PLC0415
+    rtext = RP.program(RP.layout())
+    if not a.no_resolve:
+        import sharc_resolve_jumps as R  # noqa: PLC0415
+        with tempfile.TemporaryDirectory() as tmp:
+            rtext, rbe, roffs = R.resolve(rtext, dsp.ROUTE_SW, pathlib.Path(tmp))
+        print(f"route.asm resolved at sw {dsp.ROUTE_SW:#x}: {len(roffs)} instructions, {len(rbe)} bytes")
+    (OUT.parent / "route.asm").write_text(rtext, encoding="utf-8", newline="\n")
     from dnfw.smear import program as _SPw   # noqa: PLC0415
     _SPw.write_ddr_json()                   # the link's tables, for the numpy-free build (smear/ddr.json)
     n = sum(1 for ln in text.splitlines() if ln.startswith("      ") and not ln.strip().startswith("//"))

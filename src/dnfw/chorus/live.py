@@ -50,7 +50,7 @@ class Voice:
         self.mem.put(self.L.C["lineR"], _LINE)
         self.up = False
 
-    def block(self, k: dict, left, right, own_track: int, trig: bool):
+    def block(self, k: dict, left, right, own_track: int, trig: bool, routed=()):
         """one block: K the sixteen knobs (0..127), LEFT / RIGHT the source's 32 samples, OWN_TRACK the FX
         track's own, TRIG a note this block. -> 32 float32"""
         src = option(k["SRC"], NSRC)
@@ -61,6 +61,8 @@ class Voice:
         x = [F(F(F(F(left[n]) * cl) + F(F(right[n]) * cr)) * g) for n in range(BLOCK)]
         if g == F(0.0):                          # (x 0: not read at all, +0 in, as the DSP: a NaN x 0 is NaN)
             x = [F(0.0)] * BLOCK
+        from ..route import program as RP_      # RIFT v0.44: the tracks routed to it, x g, the lowest first
+        x = [F(v) for v in RP_.fx_model(x, list(routed), g)]
         m, C = self.mem, self.L.C
         cells = (k["DEL"], k["DEP"], k["SPD"], k["MIX"], k["FB"], 127, k["LP"], 64)
         for j, v in enumerate(cells):

@@ -297,6 +297,13 @@ MVERB_SW = 0xB80000 + (MVERB_L2_LOAD - 0x20000000) // 2
 MVERB_SAVE_DM = SMEAR_LANE0_L2 - 0x100          # 29 words
 MVERB_DDR = 0x82690000                          # 0x100 + 67,584 words, to 0x826d2100 (SMEAR's DDR at 0x82700000)
 MVERB_SITE_SW = 0xB8370C
+# RIFT v0.44, track routing (dnfw.route.program, docs/routing.md; after kittito's fork): route.asm (wr_rz) in
+# mverb's room after its code and its 256 bytes of NOPs (mverb.asm's end is checked below), its words
+# after it, below perc.asm; entered by a JUMP at the first instruction of stock's per-track routing
+ROUTE_L2_LOAD = 0x200B4000
+ROUTE_SW = 0xB80000 + (ROUTE_L2_LOAD - 0x20000000) // 2
+ROUTE_DATA_L2 = 0x200B4700                        # dnfw.route.program.D_NAMES (46 words), to perc.asm's 0x200b4800
+ROUTE_SITE_SW = 0x1C1F1E
 MVERB_SITE_STOCK = bytes.fromhex("0418b8001a2dfe5f0281d014c09fb8001437")
 SMEAR_VB_L2 = 0x200A0000                     # program.VLayout (9.2 KB)
 SMEAR_SCR_L2 = 0x200A2800                    # the stage's words (64 B)
@@ -387,7 +394,8 @@ def objects() -> dict[str, bytes]:
     return {name: sharc_object.load_bytes(bytes.fromhex(spec[name]["object_parcels_be"]))
             for name in ("perc", "smp", "entry_jump", "idle_load", "idle_jump", "block_count",
                          "entry_mark", "emark_jump", "lookup_ptr", "ping",
-                         "pvmix", "pvmix_jump", "fascia", "smear", "mverb", "mverb_jump")}
+                         "pvmix", "pvmix_jump", "fascia", "smear", "mverb", "mverb_jump",
+                         "route", "route_jump", "route_site_stock")}
 
 
 def pvmix_object() -> bytes:
@@ -675,6 +683,14 @@ def l2_spans() -> list[tuple[str, int, bytes]]:
     if PERC_L2_LOAD - MVERB_L2_LOAD - len(code) < 256:   # RIFT v0.41: perc.asm after it in its room
         raise DspError(f"mverb.asm ({len(code)} bytes) runs into perc.asm at {PERC_L2_LOAD:#x}")
     out.append(("mverb.asm (wr_mv), in L2 (RIFT v0.21)", MVERB_L2_LOAD, code + bytes(256)))
+    if MVERB_L2_LOAD + len(code) + 256 > ROUTE_L2_LOAD:
+        raise DspError(f"mverb.asm ({len(code)} bytes) runs into route.asm at {ROUTE_L2_LOAD:#x}")
+    code = obj["route"]                          # RIFT v0.44: track routing's zero routine
+    from ..route import program as _RP
+    if ROUTE_L2_LOAD + len(code) + 128 > ROUTE_DATA_L2 or _RP.layout().data_end > PERC_L2_LOAD:
+        raise DspError(f"route.asm ({len(code)} bytes) or its words run into what follows")
+    out.append(("route.asm (wr_rz), in L2 (RIFT v0.44)", ROUTE_L2_LOAD, code + bytes(128)))
+    out.append(("route.asm's words, in L2 (zeros; RIFT v0.44)", ROUTE_DATA_L2, bytes(_RP.layout().data_end - ROUTE_DATA_L2)))
     out.append(("SMEAR's stage words, in L2 (zeros: the power-on flag; RIFT v0.16)", SMEAR_SCR_L2, bytes(64)))
     return out
 
@@ -738,7 +754,11 @@ def placements() -> list[dict]:
             {"what": f"patch: the stock reverb core's call at sw {MVERB_SITE_SW:#x} -> JUMP {MVERB_SW:#x} "
                      "(RIFT v0.21: the master reverb, then on past the call)",
              "load_address": f"{l2_sw_to_load(MVERB_SITE_SW):#010x}", "bytes": len(MVERB_SITE_STOCK),
-             "stock": MVERB_SITE_STOCK.hex(), "new": (obj["mverb_jump"] + MVERB_SITE_STOCK[6:]).hex()}]
+             "stock": MVERB_SITE_STOCK.hex(), "new": (obj["mverb_jump"] + MVERB_SITE_STOCK[6:]).hex()},
+            {"what": f"patch: stock's per-track routing's first instruction at sw {ROUTE_SITE_SW:#x} -> JUMP {ROUTE_SW:#x} "
+                     "(RIFT v0.44: routed tracks' lanes zeroed, then that instruction)",
+             "load_address": f"{sw_to_load(ROUTE_SITE_SW):#010x}", "bytes": 6,
+             "stock": obj["route_site_stock"].hex(), "new": obj["route_jump"].hex()}]
     return out
 
 
@@ -867,6 +887,10 @@ def section7(stock: bytes) -> bytes:
         raise DspError("sw 0xb8370c is not the stock reverb core's `CALL 0xb82d1a (DB)` and its two pushes")
     if len(obj["mverb_jump"]) != 6:
         raise DspError("the master reverb's JUMP is not one 48-bit instruction")
+    if bootstream.read_span(stock, sw_to_load(ROUTE_SITE_SW), 6) != obj["route_site_stock"]:
+        raise DspError(f"sw {ROUTE_SITE_SW:#x} is not the stock `MODIFY(I7, -16) (NW);` (the per-track routing's first)")
+    if len(obj["route_jump"]) != 6:
+        raise DspError("the routing's JUMP is not one 48-bit instruction")
     if len(obj["emark_jump"]) != len(CALL_SITE_STOCK):
         raise DspError(f"the entry-mark JUMP is {len(obj['emark_jump'])} bytes, not {len(CALL_SITE_STOCK)}")
     lookup = struct.unpack("<8I", bootstream.read_span(stock, dm_to_load(LOOKUP_DM), 32))
@@ -891,6 +915,7 @@ def section7(stock: bytes) -> bytes:
     bootstream.write_span(out, sw_to_load(CALL_SITE_SW), obj["emark_jump"])
     bootstream.write_span(out, sw_to_load(PVMIX_SITE_SW), obj["pvmix_jump"])
     bootstream.write_span(out, l2_sw_to_load(MVERB_SITE_SW), obj["mverb_jump"])
+    bootstream.write_span(out, sw_to_load(ROUTE_SITE_SW), obj["route_jump"])   # RIFT v0.44
     result = bytes(out)
     walked = bootstream.walk(result)
     if not walked.complete or walked.stopped_at != len(result):

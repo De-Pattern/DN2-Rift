@@ -37,6 +37,7 @@ IDLE_LINE = f"JUMP {dsp.IDLE_SW:#x};"
 EMARK_LINE = f"JUMP {dsp.EMARK_SW:#x};"
 LOOKUP_LINE = f"I5 = {dsp.LOOKUP16_DM:#x};"
 MVERB_LINE = f"JUMP {dsp.MVERB_SW:#x};"           # RIFT v0.21: the stock reverb core's call, to the master reverb
+ROUTE_LINE = f"JUMP {dsp.ROUTE_SW:#x};"           # RIFT v0.44: stock's per-track routing, via the zero routine
 PVMIX_LINE = f"JUMP {dsp.PVMIX_SW:#x};"           # v0.25: the driver's call of 0x1c9d3f, via the preview        # the machine lookup's base (v0.13)
 
 
@@ -89,6 +90,10 @@ def main(argv=None) -> int:
             smear = assemble("smear", dsp.SMEAR_SW, work)          # RIFT v0.16
             mverb = assemble("mverb", dsp.MVERB_SW, work)          # RIFT v0.21
             mjump = one_jump(MVERB_LINE, dsp.MVERB_SITE_SW, work)
+            route = assemble("route", dsp.ROUTE_SW, work)          # RIFT v0.44
+            rjump = one_jump(ROUTE_LINE, dsp.ROUTE_SITE_SW, work)
+            from dnfw.route import program as _RP  # noqa: PLC0415
+            rstock = one_jump(_RP.ZERO_SITE_STOCK, dsp.ROUTE_SITE_SW, work)
             pjump = one_jump(PVMIX_LINE, dsp.PVMIX_SITE_SW, work)
             ejump = one_jump(EMARK_LINE, dsp.CALL_SITE_SW, work)
             lptr = one_jump(LOOKUP_LINE, dsp.LOOKUP_SITE_SW, work)
@@ -106,6 +111,8 @@ def main(argv=None) -> int:
             smear = committed("smear")
             mverb = committed("mverb")
             mjump = old["mverb_jump"]
+            route = committed("route")
+            rjump, rstock = old["route_jump"], old["route_site_stock"]
             pjump = old["pvmix_jump"]
             ejump = old["emark_jump"]
             lptr = old["lookup_ptr"]
@@ -128,7 +135,9 @@ def main(argv=None) -> int:
             "fascia": {k: v for k, v in fascia.items() if k != "instruction_offsets"},
             "smear": {k: v for k, v in smear.items() if k != "instruction_offsets"},
             "mverb": {k: v for k, v in mverb.items() if k != "instruction_offsets"},
-            "mverb_jump": mjump}
+            "mverb_jump": mjump,
+            "route": {k: v for k, v in route.items() if k != "instruction_offsets"},
+            "route_jump": rjump, "route_site_stock": rstock}
     dsp.CODE.write_text(json.dumps(spec, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"wrote {dsp.CODE.relative_to(ROOT)}: perc {len(perc['object_parcels_be']) // 2} B, ping {len(ping['object_parcels_be']) // 2} B, entry {len(jump['object_parcels_be']) // 2} B")
     return 0
