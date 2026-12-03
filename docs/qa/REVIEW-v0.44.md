@@ -241,3 +241,176 @@ The task fired a second time, now with its line: v0.44 ROUTING, `rc/v0.44`, `29a
 report was written against, and `rc/v0.44` has not moved. One pass a release (the charter's budget): nothing
 was read again and nothing above changes. Still open from this pass, for want of the bench and the runner: the
 users' reports, the ledger row, and O1.
+
+## Second pass, 2026-12-03: what `rc/v0.44` gained after the first (`29aa89d4..0a20290c`)
+
+The task fired a third time, with no line. Every `rc/*` from v0.32 on has its report; the only one without is
+`rc/v0.31`, released long ago (inside tag `v0.32`), so it was left. But `rc/v0.44` has moved four commits past
+the commit this report read, and two of them are new work nobody reviewed: **JUNCTION's HAT METAL**
+(`e59d9a91`) and **the sample machines' tables moved over the link, their voices waiting for READY**
+(`e59d9a91`, `0a20290c`). v0.44 is not on `builds`. The reading taken: review that delta, as an addition to
+this report (the charter's "no second pass" was kept for the same commit; this is not the same commit). If the
+gate has already started, these go to v0.45.
+
+**How it was done.** By reading, and by running JUNCTION's model and its DSP program in the run mode here
+(the Machinedrum file was taken from the project's files for this session; nothing of it is committed).
+`test_junction_program`: 14 pass (280 s). The scripts are in `docs/qa/v0.44-second/` (`cost.py`, `cases.py`,
+`rest.py`; run with `PYTHONPATH=src`). **Every cost below is executed instructions in the run mode, not
+cycles on the unit's cost model**: no SHARC runner, no emulator, no bench repository, no DT2 file in this run
+(so nothing that builds the image, and none of the sampler's tests, was run).
+
+### Headline
+
+Nothing found that could harm a unit or lose data. METAL is its model bit for bit in every case tried,
+including the ones the tests do not have (below). Two things a player would meet, both about time, neither
+with a sign on the screen: **the guard still expects v0.43's HAT** (M-B1), and **a HAT voice now stays on
+about nine times longer while its network, most of its cost, has long finished** (M-B2).
+
+### M-B1 (B; measured, instructions). The guard's HAT expectation was not measured again
+
+`junction/program.py:1272`: `EXPECT["HAT"] = 111_000`, and the comment above it is still v0.43's rprof (HAT
+strike 79,908 x 1.213 x 8/7). `e59d9a91` did not touch it. METAL adds **5,985 instructions a block** (94 a
+sample) to every HAT block:
+
+| HAT, one voice | `29aa89d4` | `0a20290c` | |
+|---|---|---|---|
+| default, the strike block | 66,756 | 72,741 | +9.0 % |
+| default, ringing | 45,500 | 51,500 | +13 % |
+| heavy panel (`JN_PANEL`), the strike block | 76,983 | 82,968 | +7.8 % |
+| heavy panel, ringing | 53,200 | 59,200 | +11 % |
+| CYMBAL heavy, the strike block (METAL's copy and test only) | 97,503 | 97,870 | +0.4 % |
+
+If cycles follow instructions, the strike is about 79,908 x 1.078 x 1.213 = 104,500 against 111,000: **6 %
+over the strike where the rule the build session set is a seventh**. Not exceeded, but the margin is half
+gone and the number is now assumed. To do: rprof on HAT's heavy panel with METL and WOSH at 127, EXPECT from
+it (about 119,000 by the same arithmetic: an estimate, not a measurement), and the comment's numbers.
+`test_the_guard_reads_the_type_as_the_voice_does` checks the type's mapping, not the value, so nothing fails.
+
+### M-B2 (B; measured in the model). A HAT hit costs about ten times v0.43's, most of it on a network that is done
+
+The voice rests when the output's peak is under the floor (`live.py`, `n > 4800 and peak < IDLE`). METAL's
+decay now decides that, and the whole network is still worked out every block until it does:
+
+| HAT (note 60, full velocity) rests after | `29aa89d4` | `0a20290c` |
+|---|---|---|
+| defaults | 0.10 s | **0.90 s** |
+| OPEN 127 | 0.12 s | **3.05 s** |
+| OPEN 127, DEC 127 | 0.26 s | **4.67 s** |
+
+At the defaults: 75 blocks x 45,500 = 3.4 M instructions a hit before, 675 x 51,500 = 34.8 M now. A hat
+track with a hit every 0.9 s or sooner never rests (before: it rested between eighths at 120). METAL itself
+is about 6,000 of the 51,500; the other 45,000 is the network, inaudible after the first tenth of a second.
+The player sees none of this except as CPU and as voices the guard leaves out elsewhere. Proposal O2 below.
+Also: `test_a_voice_rests_once_its_tail_is_under_the_floor` allows the default HAT 1.0 s; it now takes 0.90.
+
+### M-C1 (C; arithmetic from `live.py`, the top case run). METAL's oscillators above half the sample rate
+
+`live.py`: the phase wraps once a sample (`if ph >= 1: ph -= 1`) and the increment is 400 Hz x ratio x
+2^((TUNE - 64 + note - 60) / 12) / 48,000, with no limit. Past 0.5 the square folds; past 1.0 the phase grows
+without end and the oscillator sits at -1 (a constant the high-pass removes: silent). Reached at DISS 0 from
+TUNE 104 (note 60), at DISS 64 from TUNE 119, and from a keyboard at TUNE 64, DISS 0 from note 100. The DSP
+does the same as the model (TUNE 127 at notes 60 and 96: no mismatch, bounded, peak 0.82 and 0.66), so this is
+the sound, not a fault: the metal thins to its noise at the top of TUNE with no sign. Cheapest: hold each
+`minc` under 0.5 at the hit (one compare an oscillator at the trig, nothing a sample).
+
+### M-C2 (C, read). METAL's L1 place is inside the area the file still gives GRAN, and nothing asserts it
+
+`dsp.py:343`: `JUNCTION_METAL_L1 = 0x2E5000`, "after GRAN's former state". By the same file,
+`GRAN_STATE_DM` is 0x2E4B00 and 16 x 128 B end at 0x2E5300: the 26 words (to 0x2E5068) are **inside** it, not
+after. GRAN is retired and not built, so nothing reads them today. But `test_waverider_dsp.py:245` still
+accounts that area to GRAN, and no test knows METAL's words exist ("v0.45's a2f state" names nothing in
+`dsp.py`). Wanted: the comment put right, and an assert that `JUNCTION_METAL_L1 + 4 * MET_WORDS` is under
+`MNM_RENDER_DM` and over SHFT's state, beside line 245.
+
+### T-C1 (C, read). The sample voices' wait for READY: a new branch on every sample track, run by nothing
+
+`sampler/program.py:3441`: until READY's magic the voice's block is zeroed and the voice left off. The runner
+pokes READY before it starts (`sharc_waverider_m5.py:170`), `sampler/live.py` has no such state, and no test
+in `test/` clears it: the taken branch runs on every unit at every power-on and nowhere else. It reads
+right (`zero_block` loads what it needs itself, as the `mute` branch does). Wanted as a runner case: READY
+cleared, a sample voice triggered: zeros and the voice off; READY set, the next trig plays; its negative
+control the same case with the check left out (the voice reads a table of zeros).
+
+### T-C2 (C; sizes computed, the wait not measured). The tables' wait grew by 58 % and now holds the sample machines
+
+The 97 ms was measured on v0.42's build (`TAKEN-v0.43.md` B3), and J-C2 was deferred because JUNCTION's bytes
+were "the same order" as VESSEL's. The link's tables are now **84,288 B against 53,440 B at `29aa89d4`**
+(PERC's room starts at +0x12000, and the gap is sent too). If the wait follows the bytes it is about 150 ms
+(an estimate). And until v0.43 a sample track played whatever the link did; now it is silent until READY.
+`probe_tables_wait.py` on this build before the Known line is repeated. Cheaper bytes: PERC's and the reader's
+tables straight after JUNCTION's (+0xD0C0) in place of +0x12000 would send about 19 KB less; the comment says
+the gap is for the PERC and Monomachine models' tests, which never run on a unit.
+
+### T-C3 (C, read). The tables' fit is checked against the wrong end
+
+`dsp.py` `link_tables` raises at `TABLE_ROOM - 512` (512 KB) and `test_rift_link_tables` checks
+`LINK_READY_DDR`, but the WIRE area starts 256 KB in (`sampler/machines.py:174`, `WIRE_AREA = TABLE_AREA +
+(256 << 10)`). 172 KB to spare today; the check should name `WIRE_AREA`.
+
+### Read or run and found sound
+
+- METAL against its model in the run mode, no mismatch (`cases.py`): two HATs at once on slots 0 and 1 and on
+  3 and 15 with different panels (the L1 words go in and out with the right voice); a HAT beside a KICK; a HAT
+  then a KICK on one slot (`mon` cleared at the hit); TYPE turned to KICK while the hat sounds; a KICK then a
+  HAT; METL and WOSH at 0 and 127, DISS 0, 63 and 127, OPEN and DEC at 0 and 127, TUNE 0 at note 24. All
+  bounded (peak 0.31 to 0.88).
+- The fresh voice zeroes METAL's words with the voice's and seeds its noise in the L2 home; `4 * (230 + 26)`
+  words fit the stride (asserted).
+- `link.c` R-C1 as taken; `route.c` NO FX (`is_fx` reads the kit only after checking its pointer);
+  `route/program.py`'s assert on the record's place.
+- For the owner's ear, not a finding: a HAT with METL and WOSH at 0 peaks at 0.31, 5 dB under v0.43's hat
+  (the network's share is 0.55 whatever the metal's level).
+
+### Time and memory
+
+Above (instructions only). The ledger row for v0.44 is still owed, now with HAT's new strike and ringing
+cost; it needs `rcost` on the runner. The DSP image's bytes to spare under the 1 MiB upload were not measured
+(no stock file here).
+
+### What nobody asked
+
+- **The upload limit has now been met four times** (v0.16, v0.41, v0.42, v0.44), and each time the answer was
+  to move tables over the link. Each move lengthens the silent time after power-on and puts more machines
+  behind READY; with v0.44 that is every sound RIFT makes but stock's own. What is left to move is small
+  (FASCIA's tables, SHFT's sine). The next machine will meet the limit again: is there a plan that is not
+  tables (retired code still in the image: `gran.asm`, `cz.asm`, `ping.asm` are in `csrc/waverider/sharc/`;
+  whether their bytes are still uploaded was not checked here)?
+- **What fails with no sign**: if READY never came (a table chunk that never checks out), v0.44 is the first
+  build where the sample tracks are silent too, and nothing on the screen says why. Not seen to happen; asked
+  because the sign would cost one word on the ColdFire (`smp_tables` is there to read).
+- **Is there a simpler way** (M-B2): the rest test could look at the network and the metal apart.
+- The subsystem's turn is as the first pass left it (saved data and project changes next); the users' reports
+  were again out of reach (no bench in a scheduled run).
+
+### Optimizations
+
+None done (no runner to hold the DSP to a changed model). Proposed:
+
+- **O2: the network rests on its own, METAL carries on alone.** Keep the network's own peak (before the
+  metal is added) and, once it is under the floor after the first 4,800 samples, skip the network's block and
+  render METAL only until its envelope is under the floor. Expected: a ringing HAT block from about 51,500
+  instructions to under 10,000 for all but the first tenth of a second (an estimate from METAL's measured
+  6,000 and the voice's fixed work), so a hat track costs about a fifth of a v0.43 hat track, not ten times
+  one. The output differs only by the network's tail under the floor: inside the likeness limits, with the
+  2 dB control. Size: about two hours with the model, the program, the runner case and rprof.
+- Small, with it: METAL's `mon` test is inside the per-sample loop (`program.py:1125`); outside it, with two
+  loops, it saves 64 tests a block on every JUNCTION voice.
+
+### For the build session
+
+1. M-B1: rprof HAT with METAL, EXPECT and its comment.
+2. M-B2 / O2: take or defer; if deferred, a line in the manual that an open hat holds its voice for seconds.
+3. M-C1: `minc` held under 0.5 at the hit (the model and the program together).
+4. M-C2: the comment and the assert. T-C3: the fit against `WIRE_AREA`.
+5. T-C1: the runner's READY-cleared case with its control. T-C2: `probe_tables_wait.py` on this build.
+6. `site/rift-manual.html` on `rc/v0.44` still has HAT's CHIK and the old METL and WOSH lines (generated at
+   `578f8ae4`); `gen_rift_manual.py` has the new ones.
+
+### Not checked in this pass
+
+- The assembled SHARC code against the model (the runner's `junction` and sampler parts), cycles, the guard on
+  a full frame, the image's size.
+- The sampler's tests and `test_waverider_dsp` (need the DT2 file); the ColdFire side on the emulator (the
+  DISS icon and name on the page, NO FX on the screen).
+- `fascia.asm`, `smp.asm` and the generated JSON beyond their being regenerated.
+- How METAL sounds: the owner's prototype, his ear.
