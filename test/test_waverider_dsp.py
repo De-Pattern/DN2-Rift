@@ -176,9 +176,15 @@ def test_the_five_patches_and_nothing_else_in_the_stock_blocks(stock7, built):
     assert bootstream.read_span(stock7, mv, 18) == dsp.MVERB_SITE_STOCK
     assert bootstream.read_span(built, mv, 18) == dsp.objects()["mverb_jump"] + dsp.MVERB_SITE_STOCK[6:]
     mv_off = bootstream.spans(stock7, mv, 6)[0][0]
+    # RIFT v0.44: the per-track chain's MODIFY(I7, -16) becomes JUMP wr_rz (track routing; wr_rz performs it)
+    rz = dsp.sw_to_load(dsp.ROUTE_SITE_SW)
+    assert bootstream.read_span(stock7, rz, 6) == dsp.objects()["route_site_stock"]
+    assert bootstream.read_span(built, rz, 6) == dsp.objects()["route_jump"]
+    rz_off = bootstream.spans(stock7, rz, 6)[0][0]
     allowed = (set(range(entry_off, entry_off + 8)) | set(range(look_off, look_off + 6))
                | set(range(idle_off, idle_off + 6)) | set(range(call_off, call_off + 6))
-               | set(range(pv_off, pv_off + 6)) | set(range(mv_off, mv_off + 6)))
+               | set(range(pv_off, pv_off + 6)) | set(range(mv_off, mv_off + 6))
+               | set(range(rz_off, rz_off + 6)))
     assert diff and set(diff) <= allowed
 
 
