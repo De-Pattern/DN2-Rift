@@ -3434,6 +3434,11 @@ def program(L: Layout, next_sw: int, prefix: str = "sm") -> str:
             p.jump("EQ", fmute := p.label("fmute"))
     p.jump("", other)
     p.place(body)
+    # RIFT v0.45: the voices' tables (PERC's exp2, the DT2 reader's coefficients) come over the link at
+    # power-on (dnfw.waverider.dsp.PERC_TABLES_DDR, SMP_TABLES_DDR): until READY's magic, no voice is
+    # rendered; its block is zeroed and its voice off, as a machine without a renderer
+    from ..fascia import program as _FP_
+    _FP_.tables_in(p, nrdy := p.label("nrdy"))
     from ..perc import guard as G
     def stop():                              # v0.49: left out twice in a note: ended until the next
         def end():
@@ -3477,6 +3482,9 @@ def program(L: Layout, next_sw: int, prefix: str = "sm") -> str:
         p.place(fmute)
         zero_block(p, L)
         p.jump("", other)                    # then its sample voice off, as any other machine
+    p.place(nrdy)                            # RIFT v0.45: the link's tables not in yet
+    zero_block(p, L)
+    p.jump("", other)
     if any(ty not in ours for ty in SM.TYPES):
         p.place(mute)
         silence(p, L)

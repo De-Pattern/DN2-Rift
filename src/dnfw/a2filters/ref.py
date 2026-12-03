@@ -391,7 +391,7 @@ def _choice(x) -> int:
 def pass_ref(mem, models=None) -> None:
     """the filter pass over MEM (a dnfw.perc.dsl.Mem), as dnfw.engines.analog2.filters.program.body does it"""
     from . import program as P
-    from ..fdn8 import ref as FR
+    from . import fdn8 as _FD
     X = P.ctx(models)
     built = [M.MODELS.index(m) for m in X.models]
     if not built:
@@ -429,8 +429,8 @@ def pass_ref(mem, models=None) -> None:
         note = Z if ((nb >> 23) & 0xFF) == 0xFF or nb >> 31 else flt(nb)
         kmod = key * (note - F(60.0))
         kmod = kmod * F(P.UNITS_PER_SEMI)
-        step = FR.exp2(F(P.ATK_A0) + _clamp(r(P.R_ATK), 0.0, 1.0) * F(-P.ATK_A1))
-        coef = FR.exp2(FR.exp2(_clamp(r(P.R_DEC), 0.0, 1.0) * F(-P.DEC_A1)) * F(-P.DEC_K))
+        step = _FD.exp2_ref(F(P.ATK_A0) + _clamp(r(P.R_ATK), 0.0, 1.0) * F(-P.ATK_A1))
+        coef = _FD.exp2_ref(_FD.exp2_ref(_clamp(r(P.R_DEC), 0.0, 1.0) * F(-P.DEC_A1)) * F(-P.DEC_K))
         if (_word(mem, P.TRIGW) >> 16) & (1 << tr):
             _put(mem, sp + 4 * P.STG, 1)
         lvl = _f(mem, sp + 4 * P.LVL)

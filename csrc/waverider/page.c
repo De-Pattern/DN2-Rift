@@ -202,7 +202,8 @@ static void wr_names(void)
     names_on = key;
 }
 
-#if GLASS_ON   /* RIFT v0.29 (QA's review of v0.28, C5): RUBBER's page code only while it is in the build */
+#if GLASS_ON   /* RIFT v0.29 (QA's review of v0.28, C5): the names' code only while a filter machine is in the build (RIFT v0.45:
+                  ANALOG 2's filters; RUBBER's own cells and knob under RUBBER_ON) */
 /* RIFT v0.18: GLASS (src/dnfw/glass/pages.py; the DN2 mk2 mod's PING mechanism): while the active
  * track's filter is GLASS (type 6, the byte at sound+0xDF), the records whose meaning GLASS changes
  * carry its names; the stock pointers go back when it is not. The same mechanism as wr_names, on
@@ -231,6 +232,7 @@ static int glass_active(void)                   /* which of glass_filters the ac
  * and only when they hold what this expects (stock's, or ours), and put back as soon as it is not. */
 #define FL_ROW1 ((volatile u32 *)0x424329D4u)   /* page 1, Multi-Mode: ATK DEC SUS REL / FREQ RES TYPE ENV */
 #define FL_ROW2 ((volatile u32 *)0x42432E44u)   /* page 2: DLY . . KEYT / BASE WDTH .. .. */
+#if RUBBER_ON
 static void rubber_cells(int on)
 {
     static const u32 p1_stock[2] = {0x2F, 0x30}, p2_stock[3] = {0x2C, 0, 0};
@@ -247,6 +249,7 @@ static void rubber_cells(int on)
         FL_ROW2[2] = p2_to[2];
     }
 }
+#endif
 
 void glass_names(void)
 {
@@ -264,7 +267,9 @@ void glass_names(void)
         NAME_LONG(id) = l ? l : glass_stock_long[k];
         NAME_SHORT(id) = sh ? sh : glass_stock_short[k];
     }
+#if RUBBER_ON
     rubber_cells(on >= 0);
+#endif
     glass_on = on;
 }
 #endif
@@ -728,7 +733,7 @@ void wr_cell(void *view, void *canvas, int x0, int y0, u32 id)
 {
     extern void sl_cell(void *view, void *canvas, int x, int y, u32 id);
     sl_cell(view, canvas, x0, y0, id);          /* parameter slides: SLD/SLEN on TRIG page 2 */
-#if GLASS_ON
+#if RUBBER_ON
     if (glass_on >= 0 && (id == 0x2F || id == 0x30)) {   /* RIFT v0.24: RUBBER's ABND, DBND on FLTR page 2: a knob */
         extern void rub_knob(void *c, int x, int y, int v);
         u8 fl;

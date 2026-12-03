@@ -137,6 +137,12 @@ REC_GAIN_DM = SMP_DEC_DM + 16 * 48                         # 0x2e0080, 2 words
 # shipped, and are kept only for the retired generators (gen_ping/gran_asm's helpers).
 PING_CODE_DM, PING_CODE_SPAN = 0x2E0500, 0x1800
 PING_SW = PING_CODE_DM // 2                                  # 0x170280
+# RIFT v0.45: ANALOG 2's filters (filter types 6..10, dnfw.a2filters.program, a2f.asm): the code in L1 after
+# the shared tail, where PING's state and GRAN's code were (nothing of RIFT's reads 0x2e0600..0x2e5400), CALLed
+# from FASCIA's walk's tail; its slots' state, words and mix tables in L1 after GRAN's former code
+A2F_CODE_DM = 0x2E1000
+A2F_SW = A2F_CODE_DM // 2                                    # 0x170800
+A2F_STATE_DM = 0x2E4000                                      # 0x800 B, to 0x2e4800
 PING_STATE_DM = PING_CODE_DM + PING_CODE_SPAN                # 0x2e1d00
 PING_T_DM = PING_STATE_DM + 16 * 128                         # 0x2e2500: t, then scratch
 # GRAN (v0.10): PING's and SHFT's tables moved to DDR, so GRAN's code takes theirs
@@ -330,6 +336,12 @@ STRATA_TABLES_DDR = LINK_TABLES_DDR + 0x8C00
 SILT_TABLES_DDR = LINK_TABLES_DDR + 0x9280
 CHORUS_TABLES_DDR = LINK_TABLES_DDR + 0x9540
 JUNCTION_TABLES_DDR = LINK_TABLES_DDR + 0x9840   # RIFT v0.43: JUNCTION's knobs and its six networks (DIGIDRUM's slot)
+# RIFT v0.45 (ANALOG 2's filters took the DSP image past the 1 MiB upload buffer): the sample machines' tables over the
+# link too: PERC's exp2 (their pitch; PERC's tan after it is never shipped nor read, its room kept) and the DT2
+# reader's coefficients. The sample voices stay silent until READY's magic (dnfw.sampler.program: the voice is
+# not rendered, its block zeroed); 0x81216000 and 0x81218000 in DDR until v0.44
+PERC_TABLES_DDR = LINK_TABLES_DDR + 0xD100       # 4,108 B of room (exp2's 2,052 sent), to +0xe10c
+SMP_TABLES_DDR = LINK_TABLES_DDR + 0xE200        # 6,164 B, to +0xfa14
 SMEAR_STATE_DDR = SMEAR_DDR + 0x14000        # 16 x 512 B
 SMEAR_LANE0_DDR = SMEAR_DDR + 0x18000        # P, RING (16,392 B each lane)
 SMEAR_LANE1_DDR = SMEAR_DDR + 0x1C800
@@ -395,7 +407,7 @@ def objects() -> dict[str, bytes]:
             for name in ("perc", "smp", "entry_jump", "idle_load", "idle_jump", "block_count",
                          "entry_mark", "emark_jump", "lookup_ptr", "ping",
                          "pvmix", "pvmix_jump", "fascia", "smear", "mverb", "mverb_jump",
-                         "route", "route_jump", "route_site_stock")}
+                         "route", "route_jump", "route_site_stock", "a2f")}
 
 
 def pvmix_object() -> bytes:
@@ -439,6 +451,8 @@ def spans() -> list[tuple[str, int, bytes]]:
         # machine of ours returns through it). PING's state span went with it; the stub pads
         # with zeros to REGION's end, so those bytes still load as zeros.
         ("ping.asm (wr_ping: the shared tail)", PING_CODE_DM, obj["ping"]),
+        ("a2f.asm (wr_a2f: ANALOG 2's filters; RIFT v0.45)", A2F_CODE_DM, obj["a2f"]),
+        ("ANALOG 2's filters: the slots' state and words (zeros), the mix tables (RIFT v0.45)", A2F_STATE_DM, _a2f_state()),
     ]
     out = []
     for k, (what, at, payload) in enumerate(raw):
@@ -449,6 +463,12 @@ def spans() -> list[tuple[str, int, bytes]]:
             raise DspError(f"{what} leaves fewer than 64 bytes of NOP padding")
         out.append((what, dm_to_load(at), payload + bytes(end - at - len(payload))))
     return out
+
+
+def _a2f_state() -> bytes:
+    from ..a2filters import program as _AP
+    assert _AP.STATE == A2F_STATE_DM
+    return _AP.state_bytes()
 
 
 def _shft_tables() -> bytes:
@@ -485,9 +505,7 @@ def ddr_spans() -> list[tuple[str, int, bytes]]:
         # v0.29 and v0.30). The sine only; test_waverider_dsp checks every table PERC reads
         # is loaded by a span.
         ("PERC's amp-modulation sine (SHFT's table, kept for AMD)", SHFT_TABLES_DDR, _perc_sine()),
-        ("PERC tables", PERC_TABLES_DDR, _perc_tables()),
-        ("the DT2 sample reader's coefficients (from the owner's DT2 image; v0.18)", SMP_TABLES_DDR,
-         _smp_tables()),
+        # (RIFT v0.45: "PERC tables" and the DT2 sample reader's coefficients over the link: link_tables)
         ("FASCIA's tables (dnfw.fascia.program.tables_bytes; v0.45)", FSC_TABLES_DDR, _fsc_tables()),
         *((("PLATEAU's records (dnfw.plateau.program.tables_bytes; RIFT v0.17)", PLATEAU_TABLES_DDR, _plt_tables()),)
           if _plt_types.ON_DSP else ()),
@@ -527,7 +545,8 @@ def link_tables() -> bytes:
     # RIFT v0.26: the FFT vocoder off: its quarter sine and swap pairs are never read, so they are not sent
     tabs += [(LIG_TABLES_DDR, _lig_tables()), (STRATA_TABLES_DDR, _str_tables()),
              (SILT_TABLES_DDR, _silt_tables()), (CHORUS_TABLES_DDR, _chr_tables()),   # RIFT v0.42
-             (JUNCTION_TABLES_DDR, _jnc_tables())]   # RIFT v0.43: JUNCTION
+             (JUNCTION_TABLES_DDR, _jnc_tables()),   # RIFT v0.43: JUNCTION
+             (PERC_TABLES_DDR, _perc_tables()), (SMP_TABLES_DDR, _smp_tables())]   # RIFT v0.45: the sample machines'
     tabs.sort()
     size = (max(at + len(d) for at, d in tabs) - LINK_TABLES_DDR + 63) & ~63
     if size > _smp_types.TABLE_ROOM - 512:     # RIFT v0.42: the pool's table area (READY's word at its end)

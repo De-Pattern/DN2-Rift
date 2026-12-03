@@ -50,12 +50,16 @@ BASE = 0x40000400
 # after a few notes, crackled on FM Tone, dropped out in an empty project): RUBBER is pulled. False leaves
 # its ColdFire chunk out (the FLTR list, names and LOAD bound stock's: a saved filter 6 loads as Multi-Mode)
 # and its pass out of the DSP (dnfw.fascia.program). True puts it back as v0.24..v0.27 had it.
-ON = False
-NEW_FILTER = 6                          # GLASS
-NEW_FILTERS = (6,)                      # GLASS (7 and 8 load as Multi-Mode, as on stock)
+# RIFT v0.45: ON offers ANALOG 2's filters (dnfw.a2filters, filter types 6..10) through the same edits; RUBBER's DSP
+# pass stays pulled (dnfw.glass.program.RUBBER)
+ON = True
+from ..a2filters import design as _A2  # noqa: E402
+NEW_FILTER = min(_A2.TYPES)
+NEW_FILTERS = tuple(sorted(_A2.TYPES))  # 6..10: SVF2 LADR OTA DIOD MS20
 CLONE = 0                               # Multi-Mode
-NAMES = {6: ("Rubber", "RUBR")}                  # RIFT v0.24: RUBBER in GLASS's place
-LONG_NAME, SHORT_NAME = NAMES[6]
+NAMES = dict(_A2.NAMES)                 # RIFT v0.24..v0.27: {6: ("Rubber", "RUBR")}
+LONG_NAME, SHORT_NAME = NAMES[NEW_FILTER]
+assert NEW_FILTERS == tuple(range(6, 6 + len(NEW_FILTERS))), "the name rows follow the stock six: the new filters must be 6, 7, ..."
 
 LOAD = 0x4670F000                       # Waverider's region (pages.LOAD..C_END): PING's room, until the machines chunk
 END = 0x4670F800                        # the machines chunk (dnfw.waverider.coldfire.MCHUNK) starts here
