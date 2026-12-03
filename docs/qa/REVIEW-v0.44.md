@@ -338,7 +338,7 @@ were "the same order" as VESSEL's. The link's tables are now **84,288 B against 
 (PERC's room starts at +0x12000, and the gap is sent too). If the wait follows the bytes it is about 150 ms
 (an estimate). And until v0.43 a sample track played whatever the link did; now it is silent until READY.
 `probe_tables_wait.py` on this build before the Known line is repeated. Cheaper bytes: PERC's and the reader's
-tables straight after JUNCTION's (+0xD0C0) in place of +0x12000 would send about 19 KB less; the comment says
+tables straight after JUNCTION's (+0xD0B8) in place of +0x12000 would send about 20 KB less; the comment says
 the gap is for the PERC and Monomachine models' tests, which never run on a unit.
 
 ### T-C3 (C, read). The tables' fit is checked against the wrong end
@@ -390,8 +390,8 @@ None done (no runner to hold the DSP to a changed model). Proposed:
   metal is added) and, once it is under the floor after the first 4,800 samples, skip the network's block and
   render METAL only until its envelope is under the floor. Expected: a ringing HAT block from about 51,500
   instructions to under 10,000 for all but the first tenth of a second (an estimate from METAL's measured
-  6,000 and the voice's fixed work), so a hat track costs about a fifth of a v0.43 hat track, not ten times
-  one. The output differs only by the network's tail under the floor: inside the likeness limits, with the
+  6,000 and the voice's fixed work), so a default hit costs about 10 M instructions in place of 34.8 M
+  (v0.43's: 3.4 M). The output differs only by the network's tail under the floor: inside the likeness limits, with the
   2 dB control. Size: about two hours with the model, the program, the runner case and rprof.
 - Small, with it: METAL's `mon` test is inside the per-sample loop (`program.py:1125`); outside it, with two
   loops, it saves 64 tests a block on every JUNCTION voice.
