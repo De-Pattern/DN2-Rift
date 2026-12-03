@@ -243,6 +243,21 @@ class JG(OP.OG):
             self.bump("ix", 1)
         FP_.FP.ivloop(self, "cnt2", one)
 
+    def each4(self, count_word, body, at) -> None:
+        """v0.43 (the per-sample loops): for i in range(count): BODY() with I4 at the voice's array AT[i]; I4
+        held in its register and moved one word on by a post-modified load (R0 a junk word) instead of
+        a pointer word in memory reloaded and bumped. BODY must leave I4 alone; count > 0."""
+        p = self.p
+        self.ptr_to("pb", ("v", at))
+        self.ptr(4, "pb")
+        self.ld(0, count_word)
+        p.st(self.L.C["cnt2"], 0)
+
+        def one():
+            body()
+            p.ldpost(0, 4)
+        FP_.FP.ivloop(self, "cnt2", one)
+
     def ptr_to(self, word: str, addr_word_or_const) -> None:
         """the word WORD = an address (a constant, or the voice's base + VOICE[name] words given as ('v', name))"""
         p = self.p
@@ -439,13 +454,13 @@ class JG(OP.OG):
         p.iop(12, 12, "+", 13)
         p.st(C["pa"], 12)                                       # ea's words
         self.ptr_to("pb", ("v", "ea"))
-        self.each(EM, lambda: self._copy_int(), [("pa", 4), ("pb", 4)])
+        self.each(EM, lambda: self._copy_addr(), [("pa", 4), ("pb", 4)])
         p.ld(12, C["src"])
         p.iconst(13, 8 + 4 * EM)
         p.iop(12, 12, "+", 13)
         p.st(C["pa"], 12)
         self.ptr_to("pb", ("v", "eb"))
-        self.each(EM, lambda: self._copy_int(), [("pa", 4), ("pb", 4)])
+        self.each(EM, lambda: self._copy_addr(), [("pa", 4), ("pb", 4)])
         self.tword(TB["n"])
         p.ldi(0, 0, 3)
         self.st(Vi("N"), 0)
@@ -531,6 +546,20 @@ class JG(OP.OG):
         p = self.p
         self.ptr(3, "pa")
         p.ldi(0, 0, 3)
+        self.ptr(4, "pb")
+        p.sti(0, 4, 0)
+
+    def _copy_addr(self) -> None:
+        """a branch's node index from the table, kept in the voice as that node's address (v0.43: the
+        per-sample edge reads it as is, no index arithmetic)"""
+        p, C = self.p, self.L.C
+        self.ptr(3, "pa")
+        p.ldi(0, 0, 3)
+        p.lsh(0, 0, 2)
+        p.ld(12, C["vba"])
+        p.iop(0, 12, "+", 0)
+        p.iconst(12, 4 * VOICE["v"])
+        p.iop(0, 12, "+", 0)
         self.ptr(4, "pb")
         p.sti(0, 4, 0)
 
@@ -933,24 +962,19 @@ class JG(OP.OG):
                 p.st(C["y"], 0)
                 self.set(c("wv"), sin_turns(((c("x") + k(0.5)) * recip(c("y"))) * k(0.5)))
                 self.set(c("wv"), (c("wv") * c("wv")) * V("w_inj"))
-                self.ptr_to("pb", ("v", "v"))
-                self.each(Vi("N"), lambda: (self.ptr(4, "pb"), self.set(
-                    Mv("i", 4, 0), Mv("i", 4, 0) + Mv("i", 4, VOICE["inj"] - VOICE["v"]) * c("wv"))), [("pb", 4)])
+                self.each4(Vi("N"), lambda: self.set(
+                    Mv("i", 4, 0), Mv("i", 4, 0) + Mv("i", 4, VOICE["inj"] - VOICE["v"]) * c("wv")), "v")
             p.if_(0, "LT", 1, inject, kind="i")
             self.fz(c("flow"))
-            self.ptr_to("pb", ("v", "j"))
-            self.each(Vi("E"), self.edge, [("pb", 4)])
+            self.each4(Vi("E"), self.edge, "j")
             self.set(c("o"), c("flow") * V("pf"))
-            self.ptr_to("pb", ("v", "v"))
 
             def leak_probe():
-                self.ptr(4, "pb")
                 self.set(Mv("i", 4, 0), Mv("i", 4, 0) * Mv("i", 4, VOICE["sh"] - VOICE["v"]))
                 self.set(c("o"), c("o") + Mv("i", 4, 0) * Mv("i", 4, VOICE["pv"] - VOICE["v"]))
-            self.each(Vi("N"), leak_probe, [("pb", 4)])
-            self.ptr_to("pb", ("v", "j"))
-            self.each(Vi("E"), lambda: (self.ptr(4, "pb"), self.set(
-                c("o"), c("o") + Mv("i", 4, 0) * Mv("i", 4, VOICE["pj"] - VOICE["j"]))), [("pb", 4)])
+            self.each4(Vi("N"), leak_probe, "v")
+            self.each4(Vi("E"), lambda: self.set(
+                c("o"), c("o") + Mv("i", 4, 0) * Mv("i", 4, VOICE["pj"] - VOICE["j"])), "j")
             self.set(c("hp"), (c("o") - V("dcx")) + k(LV.DC_R) * V("dcy"))
             self.set(V("dcx"), c("o"))
             self.set(V("dcy"), c("hp"))
@@ -980,17 +1004,10 @@ class JG(OP.OG):
         c = self.c
         J = lambda nm: Mv("i", 4, VOICE[nm] - VOICE["j"])          # noqa: E731
         Ji = lambda nm: Mv("i", 4, VOICE[nm] - VOICE["j"], isint=True)   # noqa: E731
-        self.ptr(4, "pb")
-        for nm, reg in (("ea", 3), ("eb", 1)):
-            self.ld(0, Ji(nm))
-            p.lsh(0, 0, 2)
-            p.ld(12, C["vba"])
-            p.iop(0, 12, "+", 0)
-            p.iconst(12, 4 * VOICE["v"])
-            p.iop(0, 12, "+", 0)
-            p.st(C["pa" if nm == "ea" else "src"], 0)
-        self.ptr(3, "pa")
-        self.ptr(1, "src")
+        self.ld(0, Ji("ea"))                    # the nodes' addresses (set at the trig), I4 at j[e]
+        p.seti(3, 0)
+        self.ld(0, Ji("eb"))
+        p.seti(1, 0)
         va, vb = Mv("i", 3, 0), Mv("i", 1, 0)
         self.set(c("d"), (va - vb) * k(LV.SQ))
         self.set(c("m"), (va + vb) * k(LV.SQ))
@@ -1002,9 +1019,6 @@ class JG(OP.OG):
 
         def junction():
             self.set(c("r"), Fn_bi())
-            self.ptr(4, "pb")
-            self.ptr(3, "pa")
-            self.ptr(1, "src")
             self.set(c("dv"), va - vb)
             self.icmp(Ji("diode"), "NE", 0, lambda: self.set(c("ad"), c("dv")), lambda: self.set(c("ad"), FP_.ab(c("dv"))))
             self.set(c("ton"), J("th") * (k(1.0) + J("jit") * c("r")))
@@ -1012,7 +1026,6 @@ class JG(OP.OG):
             def trans():
                 self.set(c("ton"), c("ton") * recip(k(1.0) + k(4.0) * FP_.ab(self.V("v", 0))))
             self.icmp(self.Vi("trans"), "NE", 0, trans)
-            self.ptr(4, "pb")
 
             def off():
                 self.cmp(c("ad"), "GT", c("ton"), lambda: self.iset(Ji("cond"), 1))
@@ -1024,8 +1037,6 @@ class JG(OP.OG):
             def conduct():
                 self.set(c("qq"), mn(k(0.5) * c("ad"), J("tr") * (c("ad") - J("tl"))))
                 self.cmp(c("dv"), "LT", k(0.0), lambda: self.set(c("qq"), k(0.0) - c("qq")))
-                self.ptr(3, "pa")
-                self.ptr(1, "src")
                 self.set(va, va - c("qq"))
                 self.set(vb, vb + c("qq"))
                 self.set(c("flow"), c("flow") + c("qq"))
