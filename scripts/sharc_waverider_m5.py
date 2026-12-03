@@ -6505,7 +6505,7 @@ def step_a2f(init, sound, machines) -> dict:
             if "want" not in cur or "out" in cur:
                 return
             scratch = range(AP.SCRATCH, AP.TABLES)
-            recs = range(V.track_record(0), V.track_record(16))
+            recs = range(V.track_record(0), V.track_record(15) + 0x234)
             cur["bad"] = [a for a, v in cur["want"].items() if a not in scratch and a not in recs and (m2.word(r.state, a) or 0) != v]
             cur["out"] = [[m2.word(r.state, cur["ptr"][s] + 4 * j) or 0 for j in range(32)] for s in range(16)]
             caps.append(dict(cur))
