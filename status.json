@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03T10:42:18+00:00",
+ "updated": "2026-12-03T10:44:35+00:00",
  "note": "Gating on the owner's laptop runner (v0.43, source cb5c160).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "STRATA: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): STRATA (on FASCIA's records): M",
     "CONTACT: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): CONTACT (on FASCIA's records):"
    ],
-   "log_written": "05:41"
+   "log_written": "05:44"
   }
  ]
 }
