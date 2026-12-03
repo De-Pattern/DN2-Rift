@@ -2615,8 +2615,8 @@ def step_smp(init, sound, machines, blocks) -> dict:
         "v0.45 (the v0.44 review's T-C1): until READY's magic a sample track is silent and its voice off, even "
         "triggered; with READY the next trig plays (the control: the same trig with READY set sounds at once)":
             notready["ok"] and all(abs(x) < 1e-12 for blk in notready["buffers"][:9] for x in blk[0])
-            and max(abs(x) for blk in notready["buffers"][10:] for x in blk[0]) > 0.05
-            and max(abs(x) for blk in runs["kick"]["buffers"][2:9] for x in blk[0]) > 0.05,
+            and max(abs(x) for blk in notready["buffers"][10:] for x in blk[0]) > 0.005   # (the track's buffer after its amp:
+            and max(abs(x) for blk in runs["kick"]["buffers"][2:9] for x in blk[0]) > 0.005,   # the kick peaks near 0.04 there)
         "a second note restarts the sample": bool(rt) and rt[:BLOCK * RETRIG] == one[:BLOCK * RETRIG]
             and rt[BLOCK * RETRIG:] != one[BLOCK * RETRIG:],
         "nothing non-finite or above 4.0 in any sample buffer":
