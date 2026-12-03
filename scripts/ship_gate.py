@@ -757,9 +757,12 @@ def main() -> int:
         # v0.27: SHFT (7) and GRAN (8) removed: 7 and 8 load as Multi-Mode now; v0.45: PING (6)
         # removed too, so the LOAD bound is stock again and every type above 5 loads as Multi-Mode
         # RIFT v0.18: GLASS is filter 6: LOAD keeps 6 (its bound -1..6); 7 and 8 load as Multi-Mode
+        # RIFT v0.45: ANALOG 2's filters are 6..10: LOAD keeps -1..10; 11 loads as Multi-Mode
         glass_on = "glass_list" in W.SPEC.get("layout", {})
-        types += ["--filter-type", "2"] + (["--filter-type", "6", "--filter-type", "7",
-                                            "--filter-type", "8", "--filter-max", "6" if glass_on else "5"]
+        from dnfw.glass import coldfire as _GCF     # noqa: PLC0415
+        fmax = max(_GCF.NEW_FILTERS) if glass_on else 5
+        types += ["--filter-type", "2"] + ([x for ft in range(6, max(fmax, 8) + 2) for x in ("--filter-type", str(ft))]
+                                           + ["--filter-max", str(fmax)]
                                            if dsp_changed else [])
         if "fx_get" in W.SPEC.get("layout", {}):   # v0.51: FLEX REC's settings in the sound, through SAVE/LOAD
             types += ["--fx-roundtrip"]
