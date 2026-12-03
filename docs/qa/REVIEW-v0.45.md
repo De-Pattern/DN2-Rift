@@ -76,9 +76,14 @@ Proposed (about 2 to 3 hours with its runner cases; not started): the pass marks
 (EMUCLK) into a word; `tail_limit` takes that time out of TAIL as it takes "our own time" out; the guard
 takes this frame's expected pass (the count of sounding A2 slots x their bound, known before the voices run)
 off LIMIT directly; and `_admit` tests against `P - TAIL - P/16` (stock's tail alone). Then the deadline is
-measured, the first frame is covered, and LIMIT gives the time back the block the filters rest. Cheapest
-partial step for this release: `_admit`'s deadline `LIMIT + P/8` instead of `7/8 P` (two loads fewer words
-than it sounds: LIMIT already holds P - TAIL - P/8), which at least refuses before the tail's room is spent.
+measured, the first frame is covered, and LIMIT gives the time back the block the filters rest.
+
+**Withdrawn in the second commit:** the first push offered `LIMIT + P/8` as a cheap deadline for this
+release. It is wrong: TAIL holds the pass's own peak, so `LIMIT + P/8` is P less stock's tail **less the pass
+itself**, and after one full frame the pass would refuse its own ninth slot onward for seconds (F-B2's raw
+blocks, made routine). There is no one-line fix: the pass's time has to come out of TAIL first. Until then
+the 7/8 is better left as it is, and F-B1 stands as a known exposure to say to the owner and the testers
+(many A2 tracks struck together after a rest, beside heavy voices).
 
 ### F-B2 (B; read, and run in the model). A refused slot plays the raw machine for a block, with no sign, and loses its trig
 
@@ -91,15 +96,20 @@ saw at 0.4 peak, FREQ 0.35, low-pass; `AL.run` not called for block 100):
 | SVF | 0.106 | 0.251 (+7.5 dB) | 0.0042 -> 0.356 |
 | LADR | 0.100 | 0.251 (+8.0 dB) | 0.0038 -> 0.239 |
 | OTA | 0.230 | 0.251 (+0.8 dB) | 0.0092 -> 0.243 |
+| DIOD | 0.293 | 0.251 (-1.3 dB) | 0.0142 -> 0.293 |
+| MS20 | 0.107 | 0.251 (+7.4 dB) | 0.0046 -> 0.357 |
 
-(DIOD and MS20 were still running when this was written; second commit.) A click of the oscillator's full
+A click of the oscillator's full
 edge in a note that had none. Three parts:
 
 - **The trig is lost** (read): `_envelope` reads the slot's trig bit inside `work()`, which a refusal skips;
   the bit lasts one frame. A note whose first block is refused keeps the envelope where it was (decayed): the
   note plays with the filter shut or wherever the last note left it, until the next trig. Trigger blocks are
   the heaviest blocks, so this is the likeliest block to be refused. Fix: test the trig and set `STG` before
-  `_admit` (six instructions moved).
+  `_admit` (six instructions moved). Run in the model (second commit; a second note's trig on a refused
+  block, ENV full up, DEC 0.5): the envelope does not restart; over the next 20 blocks the level differs by
+  -0.6 dB (SVF) and +2.8 dB (DIOD). A poor case for size (the first note's envelope had hardly fallen after
+  27 ms); with a short DEC and a longer gap the second note would play with the filter shut.
 - **No sign** (read): `ndry` and `nfil` are counted and read by nothing in RIFT (`grep`: no reader outside
   `a2filters/program.py`; the fork had a diagnostic page). The guard's voices set SKIPMASK and the CPU mark;
   a refused filter sets nothing. The manual says the filter "is skipped for that block rather than the DSP
@@ -108,7 +118,7 @@ edge in a note that had none. Three parts:
   update is not available cheaply; zeroing the block (as the guard does for a voice) clicks less on a
   low-passed note and more on an open one. At the least, set the slot's SKIPMASK bit so the CPU mark shows.
 
-### F-B3 (B; run in the model; stock's default not checked here). The init sound under the renamed knobs
+### F-B3 (B; run in the model; the default confirmed from the tree's own notes). The init sound under the renamed knobs
 
 FRQ2, RES2 and MOD2 are Multi-Mode's SUS, REL and Env. Delay, at whatever values the sound holds. With the
 rest as an init Multi-Mode would be (FREQ 127, RES 0, TYPE 0, ENV none, DLY 0, REL 64 taken as RES2), a
@@ -118,12 +128,15 @@ rest as an init Multi-Mode would be (FREQ 127, RES 0, TYPE 0, ENV none, DLY 0, R
 |---|---|---|---|---|
 | SVF | -36.6 dB | -8.5 | -0.3 | 0.0 |
 | LADR | -36.2 dB | -11.6 | -5.8 | -10.6 |
+| OTA | -29.8 dB | -5.1 | +1.0 | -3.4 |
 
-(OTA, DIOD, MS20: second commit.) As far as I know a stock init sound has the filter envelope's SUS at 0;
-**if so, the first thing a player hears on choosing any A2 filter is the track going almost silent**, and
-nothing on the page says FRQ2 is why. The same for every existing sound (SUS is rarely high on a plucked
-patch). Not verified: one read of parameter 47 on the power-on sound in `emu_flexcore` settles it, and the
-step could assert the answer. If it is so: on the type's change to 6..10 in the FLTR list the ColdFire could
+(DIOD and MS20 had not finished when the pass ended: the model runs them at about 0.3 s a block here.)
+**Second commit: the default is 0.** `docs/gran.md:33`, of the same knob under GRAN: "MIX starts at the
+sustain's value, which for Multi-Mode's default is 0". So **the first thing a player hears on choosing any A2
+filter on a new sound is the track going almost silent** (-30 to -37 dB), and nothing on the page says FRQ2
+is why. The same for most existing sounds (SUS is rarely high on a plucked patch). GRAN and SHFT met the same
+default with a MIX that started dry, which is harmless; a cutoff that starts shut is not. `emu_flexcore`
+could assert what a new A2 track holds. To put it right: on the type's change to 6..10 in the FLTR list the ColdFire could
 set SUS to 127 and REL to 0 (and put them back on leaving), or the DSP could read FRQ2 as open at 0. The
 LADR row also shows RES2 64 (REL's usual value) costing the ladder 6 to 11 dB of passband: the level drops
 when the type is chosen even with FRQ2 open.
@@ -139,8 +152,9 @@ SVF, RES and RES2 at 127, both filters the same mode, the cutoffs swept by ENV, 
 
 Finite everywhere (the states' guard and the models' clips hold), but a 0.4 saw leaves at 3.0 to 3.4, **+17.5
 to +18.5 dB**, before the amp. That may be the models' character and wanted; it is also the knob position a
-player tries in the first minute. For the owner's ear on the unit at low volume. (The other four models:
-second commit.) The long test (`test_a2f_long`) holds RES at 0.5 and 0.3 only; no test has either resonance
+player tries in the first minute. For the owner's ear on the unit at low volume. LADR at a 0.4 input, the same order:
+0.63, 0.31, 1.26, 1.12, 0.62 (at most +10 dB, in BP). OTA, DIOD and MS20 had not finished when the pass
+ended. The long test (`test_a2f_long`) holds RES at 0.5 and 0.3 only; no test has either resonance
 at its top.
 
 ### F-B5 (B; read). Saved filter types 7 to 10 change meaning, and the manual names only RUBBER
@@ -289,10 +303,11 @@ saving could be measured as the charter requires.
 
 ## 6. For the build session
 
-1. F-B1: at the least `_admit` against `LIMIT + P/8`; the fuller form to a named release.
+1. F-B1: no safe one-line change (see its withdrawn step); the pass's time out of TAIL, to a named release;
+   meanwhile a line for the testers.
 2. F-B2: the trig before `_admit`; the SKIPMASK bit on a refusal; the manual's sentence.
-3. F-B3: read parameter 47 (and 48, 44) on the power-on sound in `emu_flexcore`; assert what a new A2 track
-   sounds like; decide the defaults.
+3. F-B3: SUS's default is 0 (`docs/gran.md:33`): decide what FRQ2 starts at before this ships; assert it in
+   `emu_flexcore` (parameters 47, 48, 44 on a track switched to each of 6..10).
 4. F-B4: renders of each model at RES and RES2 127 for the owner, with the level.
 5. F-B5: the manual and the announcement for saved types 7 and 8, or move the filters off saved numbers.
 6. F-B6: the curve for 6..10 (none is more honest than Multi-Mode's), MODE's and MOD2's value as a name.
@@ -305,10 +320,11 @@ saving could be measured as the charter requires.
 
 - Anything on the emulator or the SHARC runner: the screens, the names, the curve, the LOAD bound, the
   bit-exact step, `rcost`. Read only.
-- Stock's init values for SUS, REL, Env. Delay and TYPE (F-B3 hangs on them).
+- Stock's init values for REL, Env. Delay and TYPE (SUS's is 0 by `docs/gran.md:33`; F-B3's table takes
+  REL as 64 and the others as 0).
 - Whether a frame run over still stops the audio until a restart in v0.45, or only glitches (F-B1's weight).
-- DIOD, MS20 and OTA in F-B3's and F-B4's tables, DIOD and MS20 in F-B2's, and the lost trig run in the
-  model: still running at the first push; in the second commit.
+- DIOD and MS20 in F-B3's table; OTA, DIOD and MS20 in F-B4's (and LADR at the hot input): not finished
+  when the pass ended. The cases are five lines each on `dnfw.a2filters.live.Image`, as the tables describe.
 - The models themselves (`models.py`, `dsl.py`, `ref.py`, 2,900 lines from the fork) against Optimist's C:
   not read line by line; the tree's own test holds the program to its reference word for word.
 - The bench's feedback reports; the Machinedrum-file tests; the ledger's cycles and bytes.
