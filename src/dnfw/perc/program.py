@@ -193,7 +193,7 @@ def mnm_ages(p: Prog, L: M.Layout) -> None:
         from ..organ import machines as OGx    # RIFT: ORGAN (19), in FASCIA's walk: ours too
         from ..silt import machines as SLx     # RIFT: and SILT (20)
         from ..ligature import machines as LGx  # RIFT: and LIGATURE (21)
-        from ..digidrum import machines as DGx     # RIFT: and DIGIDRUM (22)
+        from ..junction import machines as DGx     # RIFT v0.43: and JUNCTION (22, DIGIDRUM's slot)
         from ..plateau import machines as PLx       # RIFT v0.17: and PLATEAU (24)
         from ..contour import machines as CTx       # RIFT v0.19: and CONTOUR (25)
         from ..spall import machines as SPx         # RIFT v0.25: and SPALL (26)

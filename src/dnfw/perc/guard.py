@@ -685,6 +685,53 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
     p.call("gafter" if strikes is None else "gafters", absolute(after))
 
 
+
+def keep_struck(p) -> None:
+    """R8: this slot's bit if its note was struck this block (or struck again, kept). Kept for the next block
+    (KEPT) unless it has been kept KEEP_MAX blocks in a row (RIFT v0.43, G-B1). skipped() and SMEAR's stage
+    (v0.42's review, G-C1: SMEAR kept a note once, the old way) both call it, one rule. Clobbers R9, R11-R13."""
+    def counted():
+        p.ld(11, KEPT_NOW)
+        p.iop(11, 8, "AND", 11)            # struck again (a kept note): its count + 1, else a new note: count 1
+
+        def again():                       # the planes' ripple add of R8 (one bit): C0 ^= m, C1 ^= carry ...
+            p.ld(11, KEPT_C0)
+            p.iop(12, 11, "AND", 8)        # carry into C1
+            p.xor(11, 11, 8, 9)
+            p.st(KEPT_C0, 11)
+            p.ld(11, KEPT_C1)
+            p.iop(13, 11, "AND", 12)       # carry into C2
+            p.xor(11, 11, 12, 9)
+            p.st(KEPT_C1, 11)
+            p.ld(11, KEPT_C2)
+            p.iop(11, 11, "OR", 13)        # (never past 7: a slot at 7 is not kept again)
+            p.st(KEPT_C2, 11)
+
+        def first():                       # count 1: C0 set, C1 and C2 clear for this slot
+            p.ld(11, KEPT_C0)
+            p.iop(11, 11, "OR", 8)
+            p.st(KEPT_C0, 11)
+            p.iconst(12, -1)
+            p.iop(12, 12, "-", 8)          # ~m (m's bits are a subset of -1's)
+            p.ld(11, KEPT_C1)
+            p.iop(11, 11, "AND", 12)
+            p.st(KEPT_C1, 11)
+            p.ld(11, KEPT_C2)
+            p.iop(11, 11, "AND", 12)
+            p.st(KEPT_C2, 11)
+        p.ifz(11, "NE", again, first)
+        p.ld(11, KEPT_C0)                  # a count of 7 (all three planes): kept no more
+        p.ld(12, KEPT_C1)
+        p.iop(11, 11, "AND", 12)
+        p.ld(12, KEPT_C2)
+        p.iop(11, 11, "AND", 12)
+        p.iop(11, 11, "AND", 8)
+        p.iop(8, 8, "-", 11)
+        p.ld(11, KEPT)
+        p.iop(11, 11, "OR", 8)
+        p.st(KEPT, 11)
+    p.ifz(8, "NE", counted)
+
 def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, rest_blocks: int = 0,
             strikes: int | None = None, steal_at: int = 1, struck: int | None = None, stop=None,
             stamped: bool = False, trig: int | None = None) -> None:
@@ -775,47 +822,7 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
         p.lsh(8, 8, -16)
         p.iop(8, 8, "AND", 10)                 # R8: this slot's bit if its note was struck this block (or again)
 
-        def counted():
-            p.ld(11, KEPT_NOW)
-            p.iop(11, 8, "AND", 11)            # struck again (a kept note): its count + 1, else a new note: count 1
-
-            def again():                       # the planes' ripple add of R8 (one bit): C0 ^= m, C1 ^= carry ...
-                p.ld(11, KEPT_C0)
-                p.iop(12, 11, "AND", 8)        # carry into C1
-                p.xor(11, 11, 8, 9)
-                p.st(KEPT_C0, 11)
-                p.ld(11, KEPT_C1)
-                p.iop(13, 11, "AND", 12)       # carry into C2
-                p.xor(11, 11, 12, 9)
-                p.st(KEPT_C1, 11)
-                p.ld(11, KEPT_C2)
-                p.iop(11, 11, "OR", 13)        # (saturates at 7)
-                p.st(KEPT_C2, 11)
-
-            def first():                       # count 1: C0 set, C1 and C2 clear for this slot
-                p.ld(11, KEPT_C0)
-                p.iop(11, 11, "OR", 8)
-                p.st(KEPT_C0, 11)
-                p.iconst(12, -1)
-                p.iop(12, 12, "-", 8)          # ~m (m's bits are a subset of -1's)
-                p.ld(11, KEPT_C1)
-                p.iop(11, 11, "AND", 12)
-                p.st(KEPT_C1, 11)
-                p.ld(11, KEPT_C2)
-                p.iop(11, 11, "AND", 12)
-                p.st(KEPT_C2, 11)
-            p.ifz(11, "NE", again, first)
-            p.ld(11, KEPT_C0)                  # a count of 7 (all three planes): kept no more
-            p.ld(12, KEPT_C1)
-            p.iop(11, 11, "AND", 12)
-            p.ld(12, KEPT_C2)
-            p.iop(11, 11, "AND", 12)
-            p.iop(11, 11, "AND", 8)
-            p.iop(8, 8, "-", 11)
-            p.ld(11, KEPT)
-            p.iop(11, 11, "OR", 8)
-            p.st(KEPT, 11)
-        p.ifz(8, "NE", counted)
+        keep_struck(p)
     # RIFT v0.32: only a slot that had sound to make (its last cost AUDIBLE_COST or more; the stamp masked off)
     p.ld(11, GFLAGC)
     p.iconst(12, COST_MASK)

@@ -79,7 +79,7 @@ from dnfw.fascia import program as FSP                          # noqa: E402  (v
 from dnfw.organ import program as OGP                           # noqa: E402  (RIFT: ORGAN's, in FASCIA's walk)
 from dnfw.silt import program as SLP                            # noqa: E402  (RIFT: SILT's, in FASCIA's walk)
 from dnfw.ligature import program as LGP                        # noqa: E402  (RIFT: LIGATURE's, in FASCIA's walk)
-from dnfw.digidrum import program as DDP                           # noqa: E402  (RIFT: DIGIDRUM's, in FASCIA's walk)
+from dnfw.junction import program as DDP                           # noqa: E402  (RIFT v0.43: JUNCTION's, type 22, in FASCIA's walk)
 from dnfw.contour import program as CTP                            # noqa: E402  (RIFT v0.20: CONTOUR's, in FASCIA's walk)
 from dnfw.spall import program as SPLP                            # noqa: E402  (RIFT v0.25: SPALL's, in FASCIA's walk)
 from dnfw.strata import program as STRP                          # noqa: E402  (RIFT v0.41: STRATA's, in FASCIA's walk)
@@ -111,7 +111,7 @@ FSC_L = FSP.layout()            # v0.45: and FASCIA
 OG_L = OGP.layout()             # RIFT: ORGAN (type 19), in FASCIA's walk
 SL_L = SLP.layout()             # RIFT: SILT (type 20), in FASCIA's walk
 LG_L = LGP.layout()             # RIFT: LIGATURE (type 21), in FASCIA's walk
-DD_L = DDP.layout()             # RIFT: DIGIDRUM (type 22), in FASCIA's walk
+DD_L = DDP.Layout(FSP.layout(), dsp.JUNCTION_TABLES_DDR)   # RIFT v0.43: JUNCTION (type 22), in FASCIA's walk
 PL_L = PLP.layout()             # RIFT v0.17: PLATEAU (type 24), in FASCIA's walk
 CT_L = CTP.layout()             # RIFT v0.20: CONTOUR (type 25), in FASCIA's walk
 SP_L = SPLP.layout()            # RIFT v0.25: SPALL (type 26), in FASCIA's walk
@@ -396,7 +396,7 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None):
                 elif ty == LGP.TYPE:                 # RIFT: LIGATURE (dnfw.ligature.program), in the same walk
                     p_, mem = LGP.run_voice(LG_L, None, t, mem)
                     nw = LGP.VOICE_WORDS
-                elif ty == DDP.TYPE:                 # RIFT: DIGIDRUM (dnfw.digidrum.program), in the same walk
+                elif ty == DDP.TYPE:                 # RIFT v0.43: JUNCTION (dnfw.junction.program), in the same walk
                     p_, mem = DDP.run_voice(DD_L, None, t, mem)
                     nw = DDP.VOICE_WORDS
                 elif ty == CTP.TYPE:                 # RIFT v0.20: CONTOUR (dnfw.contour.program), in the same walk
@@ -722,7 +722,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,digidrum,dstress,gmode,gfloor,gchord,functime,contour,spall,strata,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,gmode,gfloor,gchord,functime,contour,spall,strata,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -873,9 +873,9 @@ def main(argv=None):
                                 lambda: step_ligature(warm(), sound, machines)),
                                ("lstress", "sixteen LIGATURE voices under the guard (RIFT)",
                                 lambda: step_lstress(warm(), sound, machines)),
-                               ("digidrum", "DIGIDRUM bit-exact to live.Voice, in FASCIA's walk (RIFT)",
-                                lambda: step_digidrum(warm(), sound, machines)),
-                               ("dstress", "sixteen DIGIDRUM voices under the guard (RIFT)",
+                               ("junction", "JUNCTION bit-exact to live.Voice, in FASCIA's walk (RIFT v0.43)",
+                                lambda: step_junction(warm(), sound, machines)),
+                               ("dstress", "sixteen JUNCTION voices under the guard (RIFT)",
                                 lambda: step_dstress(warm(), sound, machines)),
                                ("gmode", "the GUARD setting (SAFE, LOOSE, OFF) and the walk's cost stamps (RIFT v0.31)",
                                 lambda: step_gmode(warm(), sound, machines)),
@@ -5392,10 +5392,10 @@ def step_contour(init, sound, machines) -> dict:
 
 
 def dd_frame(sound, machines, res: dict, trig=(), fascias=None) -> bytes:
-    """a frame: RES = {t: (knobs, note)} on DIGIDRUM, FASCIAS = {t: (panel, note, vel)} on FASCIA; TRIG the
+    """a frame: RES = {t: (knobs, note)} on JUNCTION, FASCIAS = {t: (panel, note, vel)} on FASCIA; TRIG the
     tracks triggered (mask 34)"""
     from dnfw.fascia import bench as FB          # noqa: PLC0415
-    from dnfw.digidrum import bench as DB           # noqa: PLC0415
+    from dnfw.junction import bench as DB           # noqa: PLC0415
     t0 = DDP.TYPE if 0 in res else FSM.TYPE
     f = base_frame(sound, machines, t0=t0, trigger=False)
     for t, (kn, note) in res.items():
@@ -5416,30 +5416,35 @@ def dd_frame(sound, machines, res: dict, trig=(), fascias=None) -> bytes:
 
 
 def dd_live(knobs_of, notes: dict, blocks: int, slot: int, skew=0):
-    """live.Voice for SLOT: KNOBS_OF(b), NOTES = {block: note}. SKEW (the negative control) moves O1 by
-    that much in live only"""
+    """live.Voice for SLOT: KNOBS_OF(b), NOTES = {block: note}. SKEW (the negative control) moves the note by
+    that many semitones in live only"""
     import numpy as np                           # noqa: PLC0415
     from dnfw.fascia import bench as FB          # noqa: PLC0415
-    from dnfw.digidrum import bench as DB, live as DDV   # noqa: PLC0415
+    from dnfw.junction import bench as DB, live as DDV   # noqa: PLC0415
     v = DDV.Voice(slot)
     out, note = [], 60.0
     for b in range(blocks):
         seen = list(DB.knobs_seen(DB.knobs_words(knobs_of(b))))
-        seen[4] = min(127, seen[4] + skew)               # O1, the type's first own control
         if b in notes:
             note = notes[b]
-        out.append(np.asarray(v.block(DB.live_knobs(seen), b in notes, FB.note_seen(note), DDV.F(DDV.F(127.0) * DDV.INV127)), np.float32))
+        out.append(np.asarray(v.block(seen, b in notes, FB.note_seen(note) + skew, DDV.F(DDV.F(127.0) * DDV.INV127)), np.float32))
     return out
 
 
-def step_digidrum(init, sound, machines) -> dict:
-    """RIFT: DIGIDRUM's assembled code against live.Voice, bit for bit, in FASCIA's walk: the defaults (a
-    note, a retrigger); every knob moving; extreme panels; two voices at once; a track switched from
-    FASCIA to DIGIDRUM (the walk's reset); and a negative control (live with O1 one step off must be
-    told apart)."""
+JN_HEAVY = "CYMBAL"                # RIFT v0.43: JUNCTION's heaviest type (the most nodes and junctions)
+# v0.43 review J-B3: the heavy panel off AUTO on page 4 (JUNC TRANS, INJ, PICK, RAIL), PULS and MORPH full: the
+# guard's EXPECT, dstress and rprof on the same one
+JN_PANEL = dict(DEC=127, LAYER=127, DIFF=127, QUAL=0, PULS=127, MORPH=127, JUNC=64, INJ=127, PICK=127, RAIL=127)
+
+
+def step_junction(init, sound, machines) -> dict:
+    """RIFT v0.43: JUNCTION's assembled code against live.Voice, bit for bit, in FASCIA's walk: every type's
+    defaults (a note, a retrigger); every knob moving; random panels on every type; two voices at once; a
+    track switched from FASCIA to JUNCTION (the walk's reset); and a negative control (live a semitone off
+    must be told apart)."""
     import random                                # noqa: PLC0415
     import numpy as np                           # noqa: PLC0415
-    from dnfw.digidrum import bench as DB           # noqa: PLC0415
+    from dnfw.junction import bench as DB           # noqa: PLC0415
     res, bad = {}, []
 
     def judge(name, rr, want, t=0, need_sound=True):
@@ -5452,30 +5457,37 @@ def step_digidrum(init, sound, machines) -> dict:
                      "peak": pk, "halt": rr.get("halt")}
         if not ok:
             bad.append(name)
-        print(f"    digidrum {name}: {'ok' if ok else 'FAIL'} (max |dsp - live| {dmax:.3g}, peak {pk:.3g})", flush=True)
+        print(f"    junction {name}: {'ok' if ok else 'FAIL'} (max |dsp - live| {dmax:.3g}, peak {pk:.3g})", flush=True)
         return lb
     n = 20
+    ok_types = True
+    for ty in DB.LV.TYPES:
+        kt = DB.panel_knobs(ty)
+        rr = run_blocks(init, lambda b, kt=kt: dd_frame(sound, machines, {0: (kt, 55.0)}, trig=(0,) if b in (1, 12) else ()), n)
+        judge(f"{ty} defaults: a note, a retrigger", rr, dd_live(lambda b, kt=kt: kt, {1: 55.0, 12: 55.0}, n, 0))
+        ok_types = ok_types and res[f"{ty} defaults: a note, a retrigger"]["ok"]
     dk = DB.panel_knobs()
     rr = run_blocks(init, lambda b: dd_frame(sound, machines, {0: (dk, 55.0)}, trig=(0,) if b in (1, 12) else ()), n)
     judge("defaults: a note, a retrigger", rr, dd_live(lambda b: dk, {1: 55.0, 12: 55.0}, n, 0))
     lb_neg = fsc_vs_live(rr, 0, dd_live(lambda b: dk, {1: 55.0, 12: 55.0}, n, 0, skew=1))[0]
-    res["negative control: O1 + 1 in live only"] = {"ok": lb_neg > 0, "live_blocks_differing": lb_neg}
-    print(f"    digidrum negative control: {'ok' if lb_neg > 0 else 'FAIL'} ({lb_neg} blocks told apart)", flush=True)
+    res["negative control: a semitone up in live only"] = {"ok": lb_neg > 0, "live_blocks_differing": lb_neg}
+    print(f"    junction negative control: {'ok' if lb_neg > 0 else 'FAIL'} ({lb_neg} blocks told apart)", flush=True)
 
     def moving(b):
-        return [(dk[j] + 7 * b * (j + 1)) % 128 for j in range(16)]
+        return [(dk[j] + 7 * b * (j + 1)) % 128 for j in range(32)]
     m = 16
     rr = run_blocks(init, lambda b: dd_frame(sound, machines, {0: (moving(b), 48.0)}, trig=(0,) if b in (1, 8) else ()), m)
     judge("every knob moving", rr, dd_live(moving, {1: 48.0, 8: 48.0}, m, 0))
     ok_x = True
-    for seed in range(3):
+    for seed in range(6):
         r0 = random.Random(seed)
-        kx = [r0.choice([0, 127, r0.randrange(128)]) for _ in range(16)]
-        note = (24.0, 72.0, 120.0)[seed]
+        kx = [r0.choice([0, 127, r0.randrange(128)]) for _ in range(32)]
+        kx[0] = seed * 128 // 6 + 5                     # every type once
+        note = (24.0, 72.0, 120.0)[seed % 3]
         rr = run_blocks(init, lambda b, kx=kx, note=note: dd_frame(sound, machines, {0: (kx, note)}, trig=(0,) if b == 1 else ()), 10)
         judge(f"extreme panel {seed}", rr, dd_live(lambda b, kx=kx: kx, {1: note}, 10, 0), need_sound=False)
         ok_x = ok_x and res[f"extreme panel {seed}"]["ok"]
-    k2 = DB.panel_knobs(TYPE=70, O1=100, DEC=90, EQG=110, FLTF=20)
+    k2 = DB.panel_knobs("SNARE", DEC=90, LAYER=100, DIFF=80, PITCH=40)
     rr = run_blocks(init, lambda b: dd_frame(sound, machines, {0: (dk, 45.0), 1: (k2, 64.0)},
                                              trig=(0, 1) if b == 1 else ()), 14)
     judge("two at once (track 1)", rr, dd_live(lambda b: dk, {1: 45.0}, 14, 0))
@@ -5495,32 +5507,33 @@ def step_digidrum(init, sound, machines) -> dict:
                                                                              want[b - 5].view(np.uint32))
                                      for b in range(5, n_sw))
     ok_sw = bool(rr["ok"] and ex[1:] == (0, 0) and exact and np.max(np.abs(want[-1])) > 0.0005)
-    res["FASCIA -> DIGIDRUM on one track"] = {"ok": ok_sw, "model_mismatch": ex[1:], "dgd_exact": exact}
+    res["FASCIA -> JUNCTION on one track"] = {"ok": ok_sw, "model_mismatch": ex[1:], "dgd_exact": exact}
     if not ok_sw:
         bad.append("switch")
-    print(f"    digidrum FASCIA -> DIGIDRUM: {'ok' if ok_sw else 'FAIL'}", flush=True)
+    print(f"    junction FASCIA -> JUNCTION: {'ok' if ok_sw else 'FAIL'}", flush=True)
     checks = {
         "the defaults (a note, a retrigger): bit-exact to the model and live": res["defaults: a note, a retrigger"]["ok"],
-        "the comparison tells live with O1 one step off apart (negative control)":
-            res["negative control: O1 + 1 in live only"]["ok"],
+        "every type's defaults: bit-exact": ok_types,
+        "the comparison tells live a semitone off apart (negative control)":
+            res["negative control: a semitone up in live only"]["ok"],
         "every knob moving: bit-exact": res["every knob moving"]["ok"],
-        "extreme panels (low, middle, top notes): bit-exact": ok_x,
+        "random panels, every type (low, middle, top notes): bit-exact": ok_x,
         "two at once: both bit-exact": res["two at once (track 1)"]["ok"] and res["two at once (track 2)"]["ok"],
-        "a track switched from FASCIA to DIGIDRUM: a fresh voice, then bit-exact": ok_sw,
+        "a track switched from FASCIA to JUNCTION: a fresh voice, then bit-exact": ok_sw,
     }
     return {"ok": all(checks.values()), "checks": checks, "numbers": {"cases": res, "failing": bad}}
 
 
 def step_dstress(init, sound, machines) -> dict:
-    """RIFT: sixteen DIGIDRUM voices under the guard, as lstress (the clock made to move, K = 2): a new
-    note on the next track every block, CY ALLOY (its six squares, the heaviest type) with page 2 all on. Every
+    """RIFT: sixteen JUNCTION voices under the guard, as lstress (the clock made to move, K = 2): a new
+    note on the next track every block, CYMBAL (the most nodes and junctions) with LAYER and DIFF full, NORM. Every
     block must end, our voices done by 0.8 of the frame, voices left out (and counted) when time is
     short, the newest note heard in most blocks, every buffer finite."""
     from dnfw.perc import guard as G
-    from dnfw.digidrum import bench as DB           # noqa: PLC0415
+    from dnfw.junction import bench as DB           # noqa: PLC0415
     K, P = 2, 666_667
     sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
-    kn = DB.panel_knobs(TYPE=90, DEC=127, OVER=60, EQG=100, AMD=50, FLTF=10, FLTW=80)
+    kn = DB.panel_knobs(JN_HEAVY, **JN_PANEL)
     b_now = {"b": 0}
 
     def clock(r):
@@ -5688,24 +5701,26 @@ def step_mixcut(init, sound, machines) -> dict:
 def step_gmode(init, sound, machines) -> dict:
     """RIFT v0.31 (the owner, 2026-11-28: "i want an option to lessen or remove it for users"): RIFT
     SETTINGS' GUARD (voices rendered: block buffers with sound in them), as the ColdFire's two words at the WIRE area's end give it (SM.SETS_AREA, poked at
-    PERC's entry every block, as link.c's K_SETS leaves them), on dstress's load (sixteen DIGIDRUM
+    PERC's entry every block, as link.c's K_SETS leaves them), on dstress's load (sixteen JUNCTION
     voices, CY ALLOY, a note a block, the clock made to move). No words, a wrong magic and a mode
     that is none (3) must all be SAFE: every buffer bit for bit the run with SAFE's own words; under
     each setting every block returns, every buffer is finite and our voices end inside the frame (OFF:
     by 0.95 of it, the limit still kept before a voice starts). Where the setting decides (all sixteen
-    struck on one block, each slot's last cost 200,000 cycles), LOOSE leaves out fewer voices than SAFE
+    struck on one block, each slot's last cost 160,000 cycles), LOOSE leaves out fewer voices than SAFE
     and OFF fewer than LOOSE, each running further into the frame.
-    Then the walk's cost stamps (a tester: DIGIDRUM dropping its first notes after it was loaded):
-    every slot's cost word poked to 200,000 cycles on the block that strikes all sixteen. Stamped by
-    DIGIDRUM itself (its last cost: it speaks), far more voices are left out than when stamped by
+    Then the walk's cost stamps (a tester: JUNCTION dropping its first notes after it was loaded):
+    every slot's cost word poked (160,000 cycles stamped JUNCTION, 200,000 FASCIA) on the block that strikes all sixteen. Stamped by
+    JUNCTION itself (its last cost: it speaks), far more voices are left out than when stamped by
     FASCIA (another machine's cost: none, only the floors speak) or garbage (0xFFFFFFFF); FASCIA's
     and garbage's alike. The negative control: without the stamps the two would be the same."""
     from dnfw.perc import guard as G
-    from dnfw.digidrum import bench as DB           # noqa: PLC0415
+    from dnfw.junction import bench as DB           # noqa: PLC0415
     from dnfw.sampler import machines as SMg        # noqa: PLC0415
     K, P = 2, 666_667
     sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
-    kn = DB.panel_knobs(TYPE=90, DEC=127, OVER=60, EQG=100, AMD=50, FLTF=10, FLTW=80)
+    # RIFT v0.43: JUNCTION's KICK (its lightest strike, near DIGIDRUM's drums): with CYMBAL one strike takes most of the
+    # frame, and on the block that strikes all sixteen SAFE and LOOSE then fit the same one voice (no setting decides)
+    kn = DB.panel_knobs("KICK", DEC=127, LAYER=127, DIFF=127, QUAL=0)
     sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
     tracks = {t: (kn, 36.0 + (t * 5) % 24) for t in range(16)}
     nb = 24
@@ -5763,10 +5778,14 @@ def step_gmode(init, sound, machines) -> dict:
         "our voices end inside the frame (SAFE, LOOSE by 0.8; OFF by 0.95)":
             good and r["safe"]["end"] <= 0.8 and r["loose"]["end"] <= 0.8 and r["off"]["end"] <= 0.95,
     }
-    # the setting where it decides: all sixteen struck on one block, each slot's cost word DIGIDRUM's own
-    # 200,000 cycles (expected 250,000), so how far into the frame a voice may start is the expected cost's
+    # the setting where it decides: all sixteen struck on one block, each slot's cost word JUNCTION's own
+    # 160,000 cycles (expected 200,000), so how far into the frame a voice may start is the expected cost's
     # (on dstress's load the limit itself binds, so every setting renders alike there)
-    own_word = (5 << G.STAMP_SHIFT) | 200_000
+    # RIFT v0.43 (the step run): a JUNCTION strike block costs about 82,000 cycles whatever the panel (its networks
+    # built at the trig), more than LOOSE's quarter off a capped word (62,500 at COST_CAP), so at 200,000 SAFE and
+    # LOOSE fitted the same two (starts near 67k, 149k, 231k into the frame, the limit near 400k). At 160,000 SAFE
+    # expects 200,000 (a start by about 200k: two) and LOOSE 150,000 (by about 250k: three)
+    own_word = (5 << G.STAMP_SHIFT) | 160_000
     md = {k: run((M, k), own_word, True) for k in (0, 1, 2)}
     okm = all(x["ok"] and x["finite"] for x in md.values())
     # (a voice's first sound is the block after its strike: the strike block's measure is the voices left
@@ -5777,9 +5796,9 @@ def step_gmode(init, sound, machines) -> dict:
     own = md[0]
     other, junk = run((M, 0), (1 << G.STAMP_SHIFT) | 200_000, True), run((M, 0), 0xFFFFFFFF, True)
     ok2 = all(x["ok"] and x["finite"] for x in (own, other, junk))
-    checks["a cost DIGIDRUM measured speaks: more voices left out than with FASCIA's cost or garbage (none)"] = \
+    checks["a cost JUNCTION measured speaks: more voices left out than with FASCIA's cost or garbage (none)"] = \
         ok2 and own["skips"] > other["skips"] and own["skips"] > junk["skips"]
-    checks["FASCIA's cost and garbage alike: neither speaks for DIGIDRUM"] = ok2 and other["skips"] == junk["skips"] \
+    checks["FASCIA's cost and garbage alike: neither speaks for JUNCTION"] = ok2 and other["skips"] == junk["skips"] \
         and other["bits"] == junk["bits"]
     nums = {k: {kk: vv for kk, vv in x.items() if kk != "bits"} for k, x in r.items()}
     nums.update({f"struck_{('safe', 'loose', 'off')[k]}": {kk: vv for kk, vv in x.items() if kk != "bits"} for k, x in md.items()})
@@ -6525,7 +6544,7 @@ def step_rprof(init, sound, machines) -> dict:
     block, and its blocks after (ringing). What the time guard's FLOOR should be for each machine."""
     from dnfw.silt import bench as SB            # noqa: PLC0415
     from dnfw.ligature import bench as LB        # noqa: PLC0415
-    from dnfw.digidrum import bench as DB        # noqa: PLC0415
+    from dnfw.junction import bench as DB        # noqa: PLC0415
     counts, undo = _count_memory()
     counts["nohook"] = bool(os.environ.get("RPROF_NOHOOK"))    # v0.40 (QA): the runner's hooks' reads left out
 
@@ -6558,10 +6577,10 @@ def step_rprof(init, sound, machines) -> dict:
             "ORGAN": lambda tr: og_frame(sound, machines, {0: (organ_full, 60.0)}, trig=tr),
             "SILT": lambda tr: sl_frame(sound, machines, {0: (SB.panel_knobs(), 55.0, 110)}, trig=tr),
             "LIGATURE": lambda tr: lg_frame(sound, machines, {0: (LB.panel_knobs(PATCH="INIT"), 55.0, 110)}, trig=tr),
-            "DIGIDRUM": lambda tr: dd_frame(sound, machines, {0: (DB.panel_knobs(), 55.0)}, trig=tr),
-            # RIFT v0.29 (a tester: a DIGIDRUM kick beside SPALL dropped out): every drum type
-            **{f"DIGIDRUM {nm}": (lambda tr, k=k: dd_frame(sound, machines, {0: (DB.panel_knobs(TYPE=k * 128 // 6 + 5), 55.0)}, trig=tr))
-               for k, nm in enumerate(("BD", "SD BASIC", "SD VINTAGE", "CP", "CY", "PC"))},
+            "JUNCTION": lambda tr: dd_frame(sound, machines, {0: (DB.panel_knobs(), 55.0)}, trig=tr),
+            # RIFT v0.43: every JUNCTION type on the heavy panel (JN_PANEL)
+            **{f"JUNCTION {nm}": (lambda tr, nm=nm: dd_frame(sound, machines, {0: (DB.panel_knobs(nm, **JN_PANEL), 55.0)}, trig=tr))
+               for nm in DB.LV.TYPES},
             "CONTOUR": lambda tr: ct_frame(sound, machines, {0: (_ctr_heavy(), 48.0)}, trig=tr),
             "SPALL": lambda tr: sp_frame(sound, machines, {0: (_spl_heavy(), 48.0)}, trig=tr),
             # RIFT v0.41: STRATA with every mechanism on (all twelve partials, COHE, RING, BED, BLUR, DRV, EROD, FLOW)
