@@ -142,7 +142,7 @@ wr_a2f_else_14.:
       R9 = 0x1;
       COMP(R8, R9);
       IF NE JUMP 0x1708fa;                   // -> wr_a2f_else_16.
-      R10 = 0x1f40;
+      R10 = 0x2af8;
       DM(0x2e4488) = R10;
 .GLOBAL wr_a2f_else_16.;
 wr_a2f_else_16.:
@@ -170,7 +170,7 @@ wr_a2f_else_19.:
       R9 = 0x5;
       COMP(R8, R9);
       IF NE JUMP 0x170926;                   // -> wr_a2f_else_20.
-      R10 = 0x2328;
+      R10 = 0x2af8;
       DM(0x2e4488) = R10;
 .GLOBAL wr_a2f_else_20.;
 wr_a2f_else_20.:
