@@ -157,3 +157,18 @@ Track routing (RIFT v0.44) takes his ROUTE AUDIO TO screen and record from his v
 routes, their undo hooks and his FX-page shortcuts left out), the tuning record's routes (`csrc/sampler/tune.c`),
 the link's send (`csrc/sampler/link.c`), `scripts/emu_route_screen.py` and `test/test_route_layout.py`. The DSP's
 part (`src/dnfw/route/`) is RIFT's own, after his rule that a routed track keeps its sends.
+
+## dn2-wishes (w0ts): ANALOG 2's filters, from Optimist
+
+<https://github.com/w0ts/dn2-wishes> — w0ts, an AGPL-3.0 fork of the DN2 mk2 mod (commit aa3ace5).
+
+RIFT v0.45's five filter types (SVF2, LADR, OTA, DIOD, MS20) are its ANALOG 2 filter machines:
+`src/dnfw/a2filters/` is its `src/dnfw/engines/analog2/filters/` (models, ref, sched, its DSL, the pass's
+program and run-mode model) and the one exp2 leaf of its `dnfw.fdn8`, with `test/test_a2f_slots.py`,
+`test/test_a2f_long.py` and the runner step after its `scripts/sharc_a2f_step.py`. Changed for RIFT: filter
+types 6..10 (its 7..11), 48 kHz (its 44.1), the pass a subroutine of FASCIA's walk in L1, every model admitted
+against the frame, the names through RIFT's FLTR page mechanism (`dnfw.glass`). Each module keeps its SPDX line.
+
+The models are ported from **Optimist** (w0ts's synth firmware, GPL-3.0-only): firmware/src/engines/analog/
+a2_models.c and the SVF of eng_analog2.c (eng_analog.c: Copyright (C) 2026 Leo Kuroshita (@kurogedelic),
+Hügelton Instruments). GPL-3.0-only code combined with this AGPL-3.0 work, as GPL-3.0 section 13 allows.
