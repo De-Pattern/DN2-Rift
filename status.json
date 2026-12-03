@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-03T19:29:17+00:00",
+ "updated": "2026-12-03T19:31:42+00:00",
  "note": "Gating on the owner's laptop runner (v0.44, source 41d27fc).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "nothing of ours over a stock dialog (ColdFire): with the RECORDER open, a stock question, SAVING and it",
     "FASCIA: MACHINE SEL, pages, p-locks, LFO names (ColdFire): FASCIA: MACHINE SEL's commit gives it its mo"
    ],
-   "log_written": "14:29"
+   "log_written": "14:30"
   }
  ]
 }
