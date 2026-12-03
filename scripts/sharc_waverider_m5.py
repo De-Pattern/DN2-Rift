@@ -5715,7 +5715,9 @@ def step_gmode(init, sound, machines) -> dict:
     from dnfw.sampler import machines as SMg        # noqa: PLC0415
     K, P = 2, 666_667
     sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
-    kn = DB.panel_knobs(JN_HEAVY, DEC=127, LAYER=127, DIFF=127, QUAL=0)
+    # RIFT v0.43: JUNCTION's KICK (its lightest strike, near DIGIDRUM's drums): with CYMBAL one strike takes most of the
+    # frame, and on the block that strikes all sixteen SAFE and LOOSE then fit the same one voice (no setting decides)
+    kn = DB.panel_knobs("KICK", DEC=127, LAYER=127, DIFF=127, QUAL=0)
     sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
     tracks = {t: (kn, 36.0 + (t * 5) % 24) for t in range(16)}
     nb = 24
