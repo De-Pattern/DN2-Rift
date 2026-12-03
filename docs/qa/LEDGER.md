@@ -27,3 +27,9 @@ A slot with no note, same run: FASCIA 900, ORGAN 860, CONTOUR 1,570, SPALL 1,640
 - **FASCIA**: coefficients computed every block are about 30 % of a voice, the modes per sample
   about 33 %, the exciters about 16 %.
 - **ORGAN, DIGIDRUM**: not yet profiled for this.
+
+## The filter pass (ANALOG 2's filters, from v0.45), a slot a block
+
+| release | SVF | LADR | OTA | DIOD | MS20 | no slot on a filter | source |
+|---|---|---|---|---|---|---|---|
+| v0.45 (rc, `cb82a2af`) | 9,041 | 7,425 | 7,638 | 9,697 | 9,062 | not measured in cycles; 956 run-mode steps | cycles: the build session's `rcost` (commit `9ae5219b`), not re-measured by the review; steps: the review's count in the model (`REVIEW-v0.45.md`, section 3) |
