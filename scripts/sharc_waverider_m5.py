@@ -2456,6 +2456,22 @@ def step_smp(init, sound, machines, blocks) -> dict:
     from dnfw.fascia import machines as FSx    # noqa: PLC0415
     fsw = {FSx.SLOTS[c][1]: FSx.default_words()[c] or 0x4000 for c in FSx.CONTROLS}
     runs["fascia"] = rb(init, frames(ONE, smp_words(), others={1: FSx.TYPE}, other_words={1: fsw}), blocks)
+    # RIFT v0.45 (the v0.44 review's T-C1): the sample voices wait for the link's tables (READY's magic): READY cleared
+    # at PERC's entry for the first 8 blocks, ONESHOT triggered at block 1 and again at 9. Not in `runs` (its model is
+    # the voice alone, not the wait): the DSP's buffers are read directly. Its control: the same frames with READY left
+    # as the runner sets it (the kick run, which sounds from its first trig)
+    nr_b = {"b": 0}
+
+    def nr_fb(b):
+        nr_b["b"] = b
+        return frames(ONE, smp_words(), trig=(1, 9))(b)
+
+    def nr_hook(r):
+        if nr_b["b"] < 8:
+            m2.poke(r.state, dsp.LINK_READY_DDR, 0)
+        else:
+            m2.poke(r.state, dsp.LINK_READY_DDR, SM.TABLE_MAGIC)
+    notready = rb(init, nr_fb, 14, extra_hooks={dsp.PERC_SW: nr_hook})
 
     # v0.33: an entry that does not lie in the pool (half-written, stale, garbage) plays as
     # an empty slot: the hat's (SAMP 3) entry overwritten each block at PERC's entry, before
@@ -2596,6 +2612,11 @@ def step_smp(init, sound, machines, blocks) -> dict:
             and fsc_exact(runs["fascia"])[1:] == (0, 0)
             and smp_exact(runs["fascia"])[1:] == (0, 0)
             and V.peak(smp_series(runs["fascia"], 0)) > 0.05,
+        "v0.45 (the v0.44 review's T-C1): until READY's magic a sample track is silent and its voice off, even "
+        "triggered; with READY the next trig plays (the control: the same trig with READY set sounds at once)":
+            notready["ok"] and all(abs(x) < 1e-12 for blk in notready["buffers"][:9] for x in blk[0])
+            and max(abs(x) for blk in notready["buffers"][10:] for x in blk[0]) > 0.05
+            and max(abs(x) for blk in runs["kick"]["buffers"][2:9] for x in blk[0]) > 0.05,
         "a second note restarts the sample": bool(rt) and rt[:BLOCK * RETRIG] == one[:BLOCK * RETRIG]
             and rt[BLOCK * RETRIG:] != one[BLOCK * RETRIG:],
         "nothing non-finite or above 4.0 in any sample buffer":
