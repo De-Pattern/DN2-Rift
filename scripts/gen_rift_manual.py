@@ -38,13 +38,14 @@ HAS_THOLET = False                      # v0.22 (owner: "it still mentions thole
 HAS_PLATEAU = have("dnfw.plateau.machines")      # RIFT v0.17: the first FX machine
 def _glass_on() -> bool:
     try:
-        from dnfw.glass import coldfire as _gc
-        return bool(_gc.ON)
+        from dnfw.glass import program as _gp      # RIFT v0.45: RUBBER's DSP pass (glass.coldfire.ON offers ANALOG 2's filters)
+        return bool(_gp.RUBBER)
     except ImportError:
         return False
 
 
 HAS_GLASS = _glass_on()                          # RIFT v0.18: the FLTR type GLASS (v0.24 RUBBER; v0.28: pulled)
+HAS_A2F = have("dnfw.a2filters.program")         # RIFT v0.45: ANALOG 2's filters (w0ts), FLTR types 6..10
 HAS_CONTOUR = have("dnfw.contour.machines")      # RIFT v0.19: wave terrain
 HAS_SPALL = have("dnfw.spall.machines")          # RIFT v0.25: particles
 HAS_STRATA = have("dnfw.strata.machines")        # RIFT v0.41: the matter
@@ -564,6 +565,8 @@ def build() -> str:
         nav.append(("smear", "SMEAR"))
     if HAS_GLASS:
         nav.append(("glass", "RUBBER filter"))
+    if HAS_A2F:
+        nav.append(("a2f", "ANALOG 2 filters"))
     if have("dnfw.mverb.live"):
         nav.append(("mverb", "Master reverb"))
     nav += [("samples", "Sample machines"), ("flex", "FLEX"), ("recorder", "Recorder"),
@@ -587,6 +590,7 @@ def build() -> str:
                + (", and <b>PLATEAU</b>, an FX machine (a plate reverb on its own track, fed by a BUS of the tracks you choose)" if PM else "") +
                ". Among the sample machines it adds " + ("<b>SMEAR</b> (a granular looper), " if HAS_SMEAR else "")
                + ("and a filter type, <b>RUBBER</b>, on every machine's FLTR page. " if HAS_GLASS else "")
+               + ("and five filter types, <b>ANALOG 2's filters</b> (SVF, ladder, OTA, diode, MS-20), on every machine's FLTR page. " if HAS_A2F else "")
                + "It keeps the Digitakt II sample machines, FLEX, the +Drive library, the recorder, Direct Jump and parameter slides from the mod. "
                "Unofficial: not made or supported by Elektron."))
     s.append(p("Everything below works like the stock Digitone II unless it says otherwise: p-locks, LFOs, slides, kits and sounds, copy/paste, "
@@ -796,6 +800,26 @@ def build() -> str:
         s.append(p("<b>CPU:</b> RUBBER costs less DSP time a track than GLASS did, and its time counts toward the DSP's budget.",
                    "<b>Note:</b> a sound saved with RUBBER and loaded on stock firmware or the DN2 mk2 mod loads as Multi-Mode. A sound saved with GLASS on v0.18 to v0.23 opens with RUBBER."))
 
+    if HAS_A2F:
+        s.append("<h2 id=\"a2f\">ANALOG 2's filters (five filter types)</h2>")
+        s.append(p("Five filter types on <b>every</b> machine's FLTR page (MACHINE SEL's FLTR list, after Equalizer): "
+                   "<b>A2 SVF</b>, <b>A2 Ladder</b>, <b>A2 OTA</b>, <b>A2 Diode</b> and <b>A2 MS-20</b>. Each is two filters of that model in series, "
+                   "with its own attack-decay envelope and key tracking on both cutoffs. The models are ANALOG 2's, from w0ts's dn2-wishes "
+                   "(after the Optimist firmware), brought into RIFT with thanks.",
+                   "<b>Its pages are Multi-Mode's</b>, with four renamed:"))
+        s.append(ul("<b>FREQ</b> and <b>RES</b>: filter 1's cutoff and resonance.",
+                    "<b>MODE</b> (TYPE's place): filter 1's mode, in five bands from left to right: LP12, LP24, BP, HP, NOTCH.",
+                    "<b>FRQ2</b> and <b>RES2</b> (SUS's and REL's places): filter 2's cutoff and resonance.",
+                    "<b>MOD2</b> (page 2, Env. Delay's place): filter 2's mode, the same five bands.",
+                    "<b>ENV</b>: the envelope's depth on both cutoffs, up or down (middle: none), up to six octaves.",
+                    "<b>ATK</b> and <b>DEC</b>: the envelope, from each trig: a linear rise (0.1 ms to 0.4 s), then an exponential fall (2 ms to 10 s).",
+                    "<b>KEY.T</b> (page 2): how far both cutoffs follow the note (from middle C).",
+                    "<b>BASE</b> and <b>WDTH</b> work as on every filter, after these."))
+        s.append(p("<b>CPU:</b> each track on one costs DSP time (the Diode the most); its time counts toward the DSP's budget, and when the DSP "
+                   "is short of time a track's filter is skipped for that block rather than the DSP running late.",
+                   "<b>Note:</b> a sound saved with one of these loads as Multi-Mode on stock firmware or the DN2 mk2 mod. A sound saved with "
+                   "RUBBER (v0.24 to v0.27) opens on A2 SVF."))
+
     if HAS_SMEAR:
         s.append("<h2 id=\"smear\">SMEAR</h2>")
         s.append(p("A granular looper after the Qu-Bit Nebulae, in WERP's place among the sample machines (MACHINE SEL: Smear). It plays a sample or a FLEX buffer through readers of one loop: <b>VOC</b>, a keyframe time stretch (v0.26), <b>PLAY</b>, a continuous read whose pitch and speed are apart (two crossfading read heads, v0.24), and <b>GRN</b>, a cloud of grains; BLND moves between them. A note restarts the read at STRT and plays at its pitch (TUNE too), so SMEAR plays chromatically.",
@@ -873,6 +897,8 @@ def build() -> str:
 
 
 VERSIONS = [
+    ("0.45", "FILTERS", ["Five filter types on every machine's FLTR page: ANALOG 2's SVF, Ladder, OTA, Diode and MS-20 (w0ts's dn2-wishes, after Optimist), two filters in series with their own envelope and key tracking.",
+                         "The sample machines wait for their tables at power-on (sent once the +Drive is up), as ORGAN and the others already do: a note in the first moments after start-up may be silent."]),
     ("0.44", "ROUTING", ["Track routing (kittito's): SETUP, ROUTE AUDIO TO... sends a track through CONTACT or CHORUS, heard through the effect and not on its own, its sends kept. Hold a track's [TRIG], press its targets' [TRIG]s; up to five a track; the routes saved with the project."]),
     ("0.43", "JUNCTION", ["JUNCTION, a new drum machine in DIGIDRUM's place: six drums (KICK, SNARE, HAT, CLAP, CYMBAL, TOM), each a small electrical network struck by a pulse of charge, on four pages (the drum, the type's own circuit, the charge, the network), each control with its own animated icon. TYPE is p-lockable as before. An old DIGIDRUM track opens on the nearest JUNCTION type, not as it sounded.",
                          "SPALL: resonators A and B less sharp (their Q held under 700): high pings ring shorter (at the top about a tenth of a second at most) and dense particles no longer pile up into a crunch. Below about 500 Hz, as before."]),
