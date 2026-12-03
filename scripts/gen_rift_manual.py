@@ -270,7 +270,7 @@ SPALL = {
     "ALG": "How the oscillators make a TONE particle: SUM (all six together), RING (one times the next: ring modulation), SCAN (one oscillator a particle, the next particle the next).",
     "FRQA": "Resonator A's pitch, 30 Hz to 15 kHz. Every particle pings it.",
     "FRQB": "Resonator B's pitch.",
-    "RING": "How long the resonators ring, from 5 ms to about 5 seconds.",
+    "RING": "How long the resonators ring, from 5 ms to about 5 seconds. Since v0.43 a high resonator rings shorter: at its top (15 kHz) about a tenth of a second at most, at 3.4 kHz half a second, below about 500 Hz the whole 5 seconds.",
     "COUP": "Coupling: how much of A's ring feeds B, so the two ring as one stranger surface.",
     "MIX": "From the dry particles (0) to the resonators' rings (127).",
 }
@@ -692,7 +692,7 @@ def build() -> str:
                     "Offset from this block's second setting." for c in LM.CONTROLS if c.startswith("S")}))
 
     s.append("<h2 id=\"junction\">JUNCTION</h2>")
-    s.append(p("Drums from circuits: each TYPE is a small electrical network (nodes of charge joined by junctions that conduct, break down and recover), struck by a pulse of charge, and the sound is what a probe hears in it. Six types picked by TYPE, which a trig can p-lock, so one track can play a whole kit. Page 1 is the drum: TYPE, TUNE, PNCH, DEC and the type's own four. Page 2 is the type's own eight circuit controls. Page 3 shapes the charge, page 4 rewires the network (latched at each trig, never modulated). JUNCTION took DIGIDRUM's place in v0.43: an old DIGIDRUM track opens as JUNCTION on the nearest type (BD to KICK, SD to SNARE and HAT, CP to CLAP, CY to CYMBAL, PC to TOM), not as it sounded.",
+    s.append(p("Drums from circuits: each TYPE is a small electrical network (nodes of charge joined by junctions that conduct, break down and recover), struck by a pulse of charge, and the sound is what a probe hears in it. Six types picked by TYPE, which a trig can p-lock, so one track can play a whole kit. Page 1 is the drum: TYPE, TUNE, PNCH, DEC and the type's own four. Page 2 is the type's own eight circuit controls. Page 3 shapes the charge, page 4 rewires the network (latched at each trig, never modulated). Every control is read at the trig: turning a knob while a drum rings changes the next hit. JUNCTION took DIGIDRUM's place in v0.43: an old DIGIDRUM track opens as JUNCTION on the nearest type (BD to KICK, SD to SNARE and HAT, CP to CLAP, CY to CYMBAL, PC to TOM), not as it sounded, and its pages 3 and 4 hold whatever those records held: pick another machine and JUNCTION again to start from JUNCTION's defaults.",
                "<b>Tip:</b> start on a type's defaults (pages 1 and 2 at their start sound right), then turn its own four. Page 4's TOPO, JUNC and PICK change the instrument itself; QUAL ECO makes a type lighter on the DSP for busy patterns."))
     s.append(p("<span class=\"credit\">Concept: De-Pattern, synthesis from the fundamentals of electrical networks (our own code).</span>"))
     s.append(table(DM, JUNCTION))
@@ -866,7 +866,7 @@ def build() -> str:
 
 VERSIONS = [
     ("0.43", "JUNCTION", ["JUNCTION, a new drum machine in DIGIDRUM's place: six drums (KICK, SNARE, HAT, CLAP, CYMBAL, TOM), each a small electrical network struck by a pulse of charge, on four pages (the drum, the type's own circuit, the charge, the network), each control with its own animated icon. TYPE is p-lockable as before. An old DIGIDRUM track opens on the nearest JUNCTION type, not as it sounded.",
-                         "SPALL: resonators A and B a little less sharp (their Q held under 700): high pings ring a little shorter and dense particles no longer pile up into a crunch. Low pings are as before."]),
+                         "SPALL: resonators A and B less sharp (their Q held under 700): high pings ring shorter (at the top about a tenth of a second at most) and dense particles no longer pile up into a crunch. Below about 500 Hz, as before."]),
     ("0.42", "READOUT", ["The DSP's timing on screen: hold [FUNC] on RIFT SETTINGS (Performance: The DSP's timing).",
                          "A chord that runs out of time no longer loses its last notes: a note held back is kept up to six blocks (4 ms) instead of one, so a big chord comes in a note or two a block.",
                          "A SILT note the Digitone gives a voice another machine used plays at once: it waited 16 ms for SILT's lines to clear every time; now only a slot's first SILT note after power-on does.",

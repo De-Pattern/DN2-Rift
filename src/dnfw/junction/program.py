@@ -830,7 +830,8 @@ class JG(OP.OG):
             self.icmp(ci("o"), "EQ", 1, lambda: self.set(self.ar("pv", 0), c("amt")), lambda: self.icmp(
                 ci("o"), "EQ", 2, lambda: self.set(self.ar("pj", 0), c("amt")), lambda: self.icmp(
                     ci("o"), "EQ", 3, diff, lambda: self.icmp(
-                        ci("o"), "EQ", 4, lambda: self.set(self.P("pf"), self.P("pf") + k(4.0) * c("amt")),
+                        ci("o"), "EQ", 4, lambda: (self.set(self.P("pf"), self.P("pf") + k(4.0) * c("amt")),
+                                                   self.set(self.ar("pv", 0), c("amt") * k(0.25))),   # v0.43 J-B1
                         lambda: self.icmp(ci("o"), "EQ", 5, edge, bus)))))
         p.ld(0, C["o"])
         p.ifz(0, "NE", pick)
@@ -1153,7 +1154,10 @@ def write_ddr_json() -> None:
 TYPE_FROM = (0, 21, 41, 60, 81, 101)
 # rprof NOHOOK 2026-12-03 (the L1 voice): strikes KICK 48,872, SNARE 69,217, HAT 79,908, CLAP 75,644, CYMBAL 102,148,
 # TOM 57,365; ringing KICK 29,861 .. CYMBAL about 79,000. Each a seventh over (FASCIA's 94,510 -> 108,000)
-EXPECT = {"KICK": 56_000, "SNARE": 79_000, "HAT": 91_000, "CLAP": 86_000, "CYMBAL": 117_000, "TOM": 66_000}
+# v0.43 review J-B3: page 4 off AUTO (JUNC TRANS above all), PULS 127 and the other choices strike up to x1.21 that
+# panel (QA's 600 random panels a type, executed instructions): each strike scaled by its type's worst ratio
+# (KICK 1.06, SNARE 1.146, HAT 1.213, CLAP 1.174, CYMBAL 1.177, TOM 1.11), then the seventh over
+EXPECT = {"KICK": 60_000, "SNARE": 91_000, "HAT": 111_000, "CLAP": 102_000, "CYMBAL": 138_000, "TOM": 73_000}
 
 
 def guard_expect(t_word: int):

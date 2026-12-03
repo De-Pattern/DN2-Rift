@@ -25,7 +25,7 @@ SUB = 32
 N_MAX, E_MAX = 8, 12
 SQ = F(0.70710678)
 INV127 = F(F(1.0) / F(127.0))
-IDLE = F(1.0e-5)
+IDLE = F(2.5e-4)                          # v0.43 review J-B2: -72 dBFS (DIGIDRUM's -100 kept a cymbal's voice 8 s)
 DC_R = F(0.99673)
 OUT_CEIL = F(0.9)
 OUT_IN = F(F(1.0) / F(0.9))                              # the DC blocker's pole (25 Hz)
@@ -131,8 +131,9 @@ class Hit:
             elif pick == "DIFF":
                 pv[0] = F(amt * F(0.5))
                 pv[N // 2] = F(F(0.0) - F(amt * F(0.5)))
-            elif pick == "FLUX":
-                P["pf"] = F(P["pf"] + F(F(4.0) * amt))
+            elif pick == "FLUX":                # (v0.43 review J-B1: and a quarter on node 0, so a network with
+                P["pf"] = F(P["pf"] + F(F(4.0) * amt))   # few conducting junctions is not silent)
+                pv[0] = F(amt * F(0.25))
             elif pick == "EDGE":
                 pj[E - 1] = amt
             else:                               # BUS

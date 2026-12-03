@@ -5432,6 +5432,9 @@ def dd_live(knobs_of, notes: dict, blocks: int, slot: int, skew=0):
 
 
 JN_HEAVY = "CYMBAL"                # RIFT v0.43: JUNCTION's heaviest type (the most nodes and junctions)
+# v0.43 review J-B3: the heavy panel off AUTO on page 4 (JUNC TRANS, INJ, PICK, RAIL), PULS and MORPH full: the
+# guard's EXPECT, dstress and rprof on the same one
+JN_PANEL = dict(DEC=127, LAYER=127, DIFF=127, QUAL=0, PULS=127, MORPH=127, JUNC=64, INJ=127, PICK=127, RAIL=127)
 
 
 def step_junction(init, sound, machines) -> dict:
@@ -5530,7 +5533,7 @@ def step_dstress(init, sound, machines) -> dict:
     from dnfw.junction import bench as DB           # noqa: PLC0415
     K, P = 2, 666_667
     sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
-    kn = DB.panel_knobs(JN_HEAVY, DEC=127, LAYER=127, DIFF=127, QUAL=0)
+    kn = DB.panel_knobs(JN_HEAVY, **JN_PANEL)
     b_now = {"b": 0}
 
     def clock(r):
@@ -6571,8 +6574,8 @@ def step_rprof(init, sound, machines) -> dict:
             "SILT": lambda tr: sl_frame(sound, machines, {0: (SB.panel_knobs(), 55.0, 110)}, trig=tr),
             "LIGATURE": lambda tr: lg_frame(sound, machines, {0: (LB.panel_knobs(PATCH="INIT"), 55.0, 110)}, trig=tr),
             "JUNCTION": lambda tr: dd_frame(sound, machines, {0: (DB.panel_knobs(), 55.0)}, trig=tr),
-            # RIFT v0.43: every JUNCTION type at its heaviest (NORM, LAYER and DIFF full)
-            **{f"JUNCTION {nm}": (lambda tr, nm=nm: dd_frame(sound, machines, {0: (DB.panel_knobs(nm, DEC=127, LAYER=127, DIFF=127, QUAL=0), 55.0)}, trig=tr))
+            # RIFT v0.43: every JUNCTION type on the heavy panel (JN_PANEL)
+            **{f"JUNCTION {nm}": (lambda tr, nm=nm: dd_frame(sound, machines, {0: (DB.panel_knobs(nm, **JN_PANEL), 55.0)}, trig=tr))
                for nm in DB.LV.TYPES},
             "CONTOUR": lambda tr: ct_frame(sound, machines, {0: (_ctr_heavy(), 48.0)}, trig=tr),
             "SPALL": lambda tr: sp_frame(sound, machines, {0: (_spl_heavy(), 48.0)}, trig=tr),

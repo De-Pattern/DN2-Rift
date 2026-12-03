@@ -152,7 +152,7 @@ static int continuous(int type, u32 slot, u32 v)
         return (sl_slt[slot >> 5] >> (slot & 31)) & 1;
     if (type == SL_LIG_TYPE)                        /* RIFT: LIGATURE's 31 knobs */
         return (sl_lig[slot >> 5] >> (slot & 31)) & 1;
-    if (type == SL_DGD_TYPE)                        /* RIFT: DIGIDRUM's 8 knobs */
+    if (type == SL_DGD_TYPE)                        /* RIFT: JUNCTION's (none slide, v0.43) */
         return (sl_dgd[slot >> 5] >> (slot & 31)) & 1;
     if (type == SL_PLT_TYPE)                        /* RIFT v0.17: PLATEAU's knobs (not HOLD, TUND) */
         return (sl_plt[slot >> 5] >> (slot & 31)) & 1;

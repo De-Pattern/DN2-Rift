@@ -101,3 +101,20 @@ def test_fascia_asm_has_no_label_twice():
     labels = [ln[:-1] for ln in asm.splitlines() if ln.endswith(":") and not ln.startswith(" ")]
     twice = [k for k, n in collections.Counter(labels).items() if n > 1]
     assert not twice, twice
+
+
+def test_the_resonators_q_limit():
+    """v0.43 (the owner: less brittle and squealy): each resonator's pole held to 1 - pi w / Q_MAX; at FRQA 127
+    (15.4 kHz) with RING 127 the ring's T60 is about 0.10 s (it was 5.1 s), at FRQA 32 RING's whole travel lives"""
+    import math
+    from dnfw.spall import live as SL
+    fs = 48000.0
+    for knob, want in ((127, 0.10), (32, None)):
+        fc = 30.0 * 2 ** (knob / 127.0 * 9.0)
+        w = fc / fs
+        r_cap = 1.0 - math.pi * w / SL.Q_MAX
+        t60 = -math.log(1e-3) / (-math.log(r_cap) * fs)
+        if want is not None:
+            assert abs(t60 - want) / want < 0.10, t60
+        else:
+            assert t60 > 5.12, t60

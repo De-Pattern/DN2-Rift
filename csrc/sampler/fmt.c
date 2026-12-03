@@ -717,7 +717,7 @@ DGD_F(24) DGD_F(25) DGD_F(26) DGD_F(27) DGD_F(28) DGD_F(29) DGD_F(30) DGD_F(31)
 static void (*const dgd_fns[])(int, char *) = {dgd_f0, dgd_f1, dgd_f2, dgd_f3, dgd_f4, dgd_f5, dgd_f6, dgd_f7,
     dgd_f8, dgd_f9, dgd_f10, dgd_f11, dgd_f12, dgd_f13, dgd_f14, dgd_f15, dgd_f16, dgd_f17, dgd_f18, dgd_f19,
     dgd_f20, dgd_f21, dgd_f22, dgd_f23, dgd_f24, dgd_f25, dgd_f26, dgd_f27, dgd_f28, dgd_f29, dgd_f30, dgd_f31};
-_Static_assert(sizeof dgd_fns / sizeof dgd_fns[0] == DGD_N, "one formatter a DIGIDRUM control");
+_Static_assert(sizeof dgd_fns / sizeof dgd_fns[0] == DGD_N, "one formatter a JUNCTION control (DIGIDRUM's slot)");
 #define PLT_F(j) static void plt_f##j(int v, char *b) { fsc_text(&wr_mach_plt, j, v, b); }
 PLT_F(0) PLT_F(1) PLT_F(2) PLT_F(3) PLT_F(4) PLT_F(5) PLT_F(6) PLT_F(7)   /* RIFT v0.17: PLATEAU's 16 */
 PLT_F(8) PLT_F(9) PLT_F(10) PLT_F(11) PLT_F(12) PLT_F(13) PLT_F(14) PLT_F(15)

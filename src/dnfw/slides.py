@@ -171,7 +171,7 @@ CHR_SLIDE = tuple(_chr.SLOTS[c][1] for c in _chr.CONTROLS if not _chr.is_choice(
 # RIFT: DIGIDRUM (type 22): its eight knobs slide
 from .junction import machines as _dgd    # noqa: E402  (RIFT v0.43: JUNCTION, type 22)
 DGD_TYPE = _dgd.TYPE
-DGD_SLIDE = tuple(_dgd.SLOTS[c][1] for c in _dgd.CONTROLS if not _dgd.is_choice(c))
+DGD_SLIDE = ()       # v0.43 review J-C1: JUNCTION reads every control at the trig (a slide would be heard at the next only)
 
 DEST_SLOTS = (4, 12, 20)                # LFO DEST: copied unsmoothed by 0x400db12a; never slid
 SHARED_PAGES = (0x05, 0x06, 0x07, 0x08, 0x09, 0x0A, 0x0B, 0x0D, 0x0E, 0x0F, 0x1A, 0x1B, 0x1C)

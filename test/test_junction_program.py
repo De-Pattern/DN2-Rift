@@ -79,3 +79,29 @@ def test_the_guard_reads_the_type_as_the_voice_does():
         want = L.option("TYPE", k)
         got = max(i for i, r0 in enumerate(P.TYPE_FROM) if r >= r0)
         assert got == want, (r, got, want)
+
+
+def test_no_single_setting_silences_a_drum():
+    """v0.43 review J-B1: each type's defaults with one page-3 or page-4 control at 0, 64 or 127: never silent
+    (TOM with PICK FLUX was -180 dB); the drum stays within 50 dB of its default's peak"""
+    names = L.SHARED + L.STRUCT
+    for ty in L.TYPES:
+        ref = float(np.abs(L.render(ty, 0.1)).max())
+        for nm in names:
+            for v in (0, 64, 127):
+                pk = float(np.abs(L.render(ty, 0.1, **{nm: v})).max())
+                assert pk > ref * 10 ** (-50 / 20), (ty, nm, v, 20 * np.log10(pk / ref + 1e-30))
+
+
+def test_a_voice_rests_once_its_tail_is_under_the_floor():
+    """v0.43 review J-B2: the default HAT, SNARE and CLAP rest within a second; nothing rings past 8 s"""
+    for ty, most in (("HAT", 1.0), ("SNARE", 1.0), ("CLAP", 1.0), ("KICK", 8.0), ("TOM", 8.0), ("CYMBAL", 8.0)):
+        v = L.Voice(0)
+        kn = L.knobs(ty)
+        n = 0
+        for b in range(int(most * L.FS) // L.SUB):
+            v.block(kn, b == 0, 60.0, np.float32(1.0))
+            n = b
+            if not v.on:
+                break
+        assert not v.on, (ty, n * L.SUB / L.FS)
