@@ -59,6 +59,7 @@ GROUPS = (("wipe",), ("stock",), ("garbage",), ("stress",), ("chords",), ("smp",
           ("strata",),            # RIFT v0.41: STRATA (type 29) bit-exact, its mechanisms, two at once, a switch, a negative control, the quiet rest
           ("spall",),             # RIFT v0.25: SPALL (type 26) bit-exact, every type and algorithm, two at once, a switch, a negative control
           ("contact",),           # RIFT: CONTACT (type 27), the FX machine's phase 0: bit-exact, its sources, one voice a track, garbage, beside FASCIA
+          ("route",),             # RIFT v0.44: track routing (an FX track's routed source bit-exact, its lanes zeroed; two controls)
           ("chorus",),            # RIFT v0.33: CHORUS (type 28), kittito's Monomachine chorus as an FX machine: bit-exact, sources, moving knobs, TRIG, garbage, beside FASCIA
           ("guardmark",),         # RIFT v0.34: the CPU mark on a struck note left out; the steal in a row (each with a control)
           # (RIFT v0.21: PLATEAU's parts out while it is off the DSP: plateau.machines.ON_DSP)

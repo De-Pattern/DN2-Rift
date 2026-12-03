@@ -722,7 +722,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,gmode,gfloor,gchord,functime,contour,spall,strata,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -899,6 +899,8 @@ def main(argv=None):
                                 lambda: step_pstress(warm(), sound, machines)),
                                ("glass", "GLASS (filter 6) bit-exact to live.Voice on FM Tone and FASCIA tracks (RIFT v0.18)",
                                 lambda: step_glass(warm(), sound, machines)),
+                               ("route", "track routing: an FX track's routed source added bit-exact, its lanes zeroed (RIFT v0.44)",
+                                lambda: step_route(warm(), sound, machines)),
                                ("contact", "CONTACT (the FX machine's phase 0) bit-exact, its sources, one voice a track, garbage, beside FASCIA (RIFT)",
                                 lambda: step_contact(warm(), sound, machines)),
                                ("guardmark", "the guard's CPU mark on a struck note, its steal in a row and a left-out note kept, each with a control (RIFT v0.34, v0.36)",
@@ -5143,6 +5145,90 @@ def ch_skip_fade(hooks: dict, tracks=(0,)) -> dict:
             if (m2.word(r.state, room + 4 * CHP.CH.S["kind"]) or 0) == CHP.TRACK_MAGIC:
                 m2.poke(r.state, room + 4 * CHP.CH.S["count"], 128)
     return {**hooks, dsp.PERC_SW: at}
+
+
+def step_route(init, sound, machines) -> dict:
+    """RIFT v0.44, track routing (dnfw.route.program; after kittito's fork): CONTACT on track 1 (SRC IN, GAIN 96)
+    with track 2 (a FASCIA note) routed to it by the ColdFire's record (poked where the link puts it, the pool's
+    +0xF40). CONTACT's output bit-exact to the model and to live.block with track 2's block added (on the blocks
+    the DSP read); track 2's voice's lanes zeroed by wr_rz at stock's per-track routing (sw 0x1c1f1e: had sound
+    before it, none after) once CONTACT has run; SRC made for the next block. Controls: the same with no record
+    (the lanes keep their sound, CONTACT as before), and with a record whose sum is wrong (the same as none)."""
+    import numpy as np                           # noqa: PLC0415
+    from dnfw.contact import bench as CB, live as CNV   # noqa: PLC0415
+    from dnfw.route import program as RP         # noqa: PLC0415
+    L = RP.layout()
+    res, checks = {}, {}
+    rng = np.random.default_rng(44)
+    noise = [int(x) for x in rng.uniform(-0.5, 0.5, 64).astype(np.float32).view(np.uint32)]
+    noise2 = [int(x) for x in rng.uniform(-0.6, 0.6, 64).astype(np.float32).view(np.uint32)]
+    fpanel = fsc_audition()["01_tubular_bell"][0]
+    kc = CB.panel_knobs(SRC=CB.src_knob(0), GAIN=96, LEV=100)
+    good = RP.record([0, 1 << 0] + [0] * 14)     # track 2 (index 1) -> track 1 (index 0)
+    bad_sum = list(good)
+    bad_sum[-1] ^= 1
+
+    def run(rec):
+        lanes = {"before": [], "after": []}
+
+        def at_perc(r):
+            for i, w in enumerate(noise):
+                m2.poke(r.state, SM.IN_BUF + 4 * i, w)
+            for i, w in enumerate(noise2):       # track 2's block (0x1c244d's on the unit)
+                m2.poke(r.state, SM.TRK_BUF + SM.TRK_STRIDE * 1 + 4 * i, w)
+            for k_, w in enumerate(rec or [0] * RP.WORDS):
+                m2.poke(r.state, L.record + 4 * k_, w)
+
+        def snap(key):
+            def at(r):
+                lanes[key].append([m2.word(r.state, RP.LANES + 256 * 1 + 4 * j) for j in range(64)])
+            return at
+        hooks = {dsp.PERC_SW: at_perc, RP.ZERO_SITE: snap("before"), RP.ZERO_RETURN: snap("after")}
+        rr = run_blocks(init, lambda b: cn_frame(sound, machines, {0: kc}, trig=(0, 1) if b == 1 else (),
+                                                 fascias={1: (fpanel, 60, 1.0)}), 10, extra_hooks=hooks)
+        return rr, lanes
+
+    def live_of(rr, routed: bool):
+        out = []
+        for b, blk in enumerate(rr.get("fsc", [])):
+            e = blk.get(0, {})
+            if b < 1 or "trk" not in e:
+                out.append(np.zeros(32, np.float32))
+                continue
+            k = CB.live_knobs(CB.knobs_seen(CB.knobs_words(kc)))
+            lr = np.array(e["inb"], np.uint32).view(np.float32)
+            src = np.array(e["trk"][1], np.uint32).view(np.float32)
+            # SRC for block b is the zero routine's of block b - 1: from block 2 on
+            rt = [(src[:32], src[32:])] if routed and b >= 2 else []
+            out.append(np.asarray(CNV.block(k, lr[:32], lr[32:], 0, routed=rt), np.float32))
+        return out
+
+    def nonzero(words):
+        return any(w & 0x7FFFFFFF for w in words)
+    for name, rec, routed in (("routed", good, True), ("no record", None, False), ("a bad sum", bad_sum, False)):
+        rr, lanes = run(rec)
+        ex = fsc_exact(rr)
+        lb, dmax = fsc_vs_live(rr, 0, live_of(rr, routed))
+        before = [nonzero(w) for w in lanes["before"]]
+        after = [nonzero(w) for w in lanes["after"]]
+        sounding = [b for b in range(len(before)) if before[b]]
+        late = [b for b in sounding if b >= 3]
+        zeroed = bool(late) and all(not after[b] for b in late)
+        kept = bool(late) and all(after[b] for b in late)
+        ok = bool(rr["ok"] and ex[1:] == (0, 0) and lb == 0 and (zeroed if routed else kept))
+        res[name] = {"ok": ok, "model_mismatch": ex[1:], "live_blocks_differing": lb, "max_abs_diff": dmax,
+                     "lanes_sounding_before": before, "lanes_after": after}
+        if routed:
+            src = m2.word(rr["state"].state, L.D["src0"]) if rr["ok"] else None
+            res[name]["src_track1"] = src
+            ok = ok and src == 1 << 1
+        print(f"    route {name}: {'ok' if ok else 'FAIL'} (max |dsp - live| {dmax:.3g}; lanes before {before}, after {after})",
+              flush=True)
+        checks[{"routed": "track 2 routed to CONTACT on track 1: CONTACT bit-exact with track 2 added (model, live); "
+                          "track 2's lanes zeroed at stock's routing once CONTACT runs; SRC set",
+                "no record": "control, no record: CONTACT as before (bit-exact), track 2's lanes keep their sound",
+                "a bad sum": "control, a record whose sum is wrong: the same as none"}[name]] = ok
+    return {"ok": all(checks.values()), "checks": checks, "numbers": res}
 
 
 def step_chorus(init, sound, machines) -> dict:
