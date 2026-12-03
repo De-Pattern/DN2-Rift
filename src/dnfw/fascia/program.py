@@ -142,7 +142,7 @@ VOICE_WORDS = VOICE.n
 LIGHT_FLOOR = 30_000
 STRATA_FLOOR = 108_000
 # RIFT v0.43: JUNCTION in DIGIDRUM's slot: its floor from its rprof (set after it, below)
-JUNCTION_FLOOR = 80_000           # KICK's (junction.program.EXPECT): the other types raise it at their strike
+JUNCTION_FLOOR = 56_000           # KICK's (junction.program.EXPECT): the other types raise it at their strike
 LIG_FLOOR = 44_000
 # RIFT v0.41 (the owner, 2026-12-01: FASCIA crushed at three voices): FASCIA's own floor, from its measured
 # strike (rprof NOHOOK, 94,510) with STRATA's margin. It was the default FLOOR (60,000): a note struck on a resting

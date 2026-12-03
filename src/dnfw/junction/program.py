@@ -1151,7 +1151,9 @@ def write_ddr_json() -> None:
 # block that strikes the slot. The TYPE record (0..120) at which each type starts: live.option over read_knobs'
 # scaling (test_junction_program checks every record).
 TYPE_FROM = (0, 21, 41, 60, 81, 101)
-EXPECT = {"KICK": 80_000, "SNARE": 128_000, "HAT": 150_000, "CLAP": 140_000, "CYMBAL": 196_000, "TOM": 104_000}
+# rprof NOHOOK 2026-12-03 (the L1 voice): strikes KICK 48,872, SNARE 69,217, HAT 79,908, CLAP 75,644, CYMBAL 102,148,
+# TOM 57,365; ringing KICK 29,861 .. CYMBAL about 79,000. Each a seventh over (FASCIA's 94,510 -> 108,000)
+EXPECT = {"KICK": 56_000, "SNARE": 79_000, "HAT": 91_000, "CLAP": 86_000, "CYMBAL": 117_000, "TOM": 66_000}
 
 
 def guard_expect(t_word: int):

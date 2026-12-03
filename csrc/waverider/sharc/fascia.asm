@@ -3373,7 +3373,7 @@ wr_fs_res_16.:
       IF NE JUMP 0xbe0882;                   // -> wr_fs_notready_18.
       R13 = 0x5;
       DM(0x2de0e8) = R13;
-      R13 = 0x13880;
+      R13 = 0xdac0;
       R12 = 0xbdf837;                        // return address - 1: wr_fs_ret_247. - 1
       I12 = R12;
       JUMP 0xbefb06;                         // -> wr_fs_sub_gbefore2.
@@ -3403,35 +3403,35 @@ wr_fs_else_249.:
       R12 = 0xffff;
       R4 = R4 AND R12;
       R4 = LSHIFT R4 BY -8;
-      R10 = 0x13880;
+      R10 = 0xdac0;
       R12 = 0x15;
       COMP(R4, R12);
       IF LT JUMP 0xbdf875;                   // -> wr_fs_else_250.
-      R10 = 0x1f400;
+      R10 = 0x13498;
 .GLOBAL wr_fs_else_250.;
 wr_fs_else_250.:
       R12 = 0x29;
       COMP(R4, R12);
       IF LT JUMP 0xbdf87e;                   // -> wr_fs_else_251.
-      R10 = 0x249f0;
+      R10 = 0x16378;
 .GLOBAL wr_fs_else_251.;
 wr_fs_else_251.:
       R12 = 0x3c;
       COMP(R4, R12);
       IF LT JUMP 0xbdf887;                   // -> wr_fs_else_252.
-      R10 = 0x222e0;
+      R10 = 0x14ff0;
 .GLOBAL wr_fs_else_252.;
 wr_fs_else_252.:
       R12 = 0x51;
       COMP(R4, R12);
       IF LT JUMP 0xbdf890;                   // -> wr_fs_else_253.
-      R10 = 0x2fda0;
+      R10 = 0x1c908;
 .GLOBAL wr_fs_else_253.;
 wr_fs_else_253.:
       R12 = 0x65;
       COMP(R4, R12);
       IF LT JUMP 0xbdf899;                   // -> wr_fs_else_254.
-      R10 = 0x19640;
+      R10 = 0x101d0;
 .GLOBAL wr_fs_else_254.;
 wr_fs_else_254.:
       R9 = MAX(R9, R10);
