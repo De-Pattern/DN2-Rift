@@ -3634,13 +3634,13 @@ wr_fs_else_264.:
       R0 = PASS R0;
       IF EQ JUMP 0xbdfa93;                   // -> wr_fs_else_265.
       R12 = DM(163, I5);
-      I3 = R12;
+      I1 = R12;
       R12 = 0x2e6a18;
       I4 = R12;
       R10 = 0xe6;
 .GLOBAL wr_fs_loop_266.;
 wr_fs_loop_266.:
-      R0 = DM(I3, M6);
+      R0 = DM(I1, M6);
       DM(I4, M6) = F0;
       R11 = 0x1;
       R10 = R10 - R11;
@@ -3692,13 +3692,13 @@ wr_fs_rret_272.:
 .GLOBAL wr_fs_fi_271.;
 wr_fs_fi_271.:
       R12 = 0x2e6a18;
-      I3 = R12;
+      I1 = R12;
       R12 = DM(163, I5);
       I4 = R12;
       R10 = 0xe6;
 .GLOBAL wr_fs_loop_273.;
 wr_fs_loop_273.:
-      R0 = DM(I3, M6);
+      R0 = DM(I1, M6);
       DM(I4, M6) = F0;
       R11 = 0x1;
       R10 = R10 - R11;

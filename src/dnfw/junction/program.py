@@ -331,17 +331,17 @@ class JG(OP.OG):
     def vcopy(self, src_word, dst_word) -> None:
         """the voice's VOICE_WORDS from L2 (the address in SRC_WORD) to L1, or from L1 to L2 (DST_WORD)"""
         p, L = self.p, self.L
-        if src_word is not None:
+        if src_word is not None:                # (I1 and I4: FASCIA's walk keeps I0, I3, I5)
             p.ld(12, src_word)
-            p.seti(3, 12)
+            p.seti(1, 12)
             p.iconst(12, L.vl1)
             p.seti(4, 12)
         else:
             p.iconst(12, L.vl1)
-            p.seti(3, 12)
+            p.seti(1, 12)
             p.ld(12, dst_word)
             p.seti(4, 12)
-        p.loop_r(10, VOICE_WORDS, lambda: (p.ldpost(0, 3), p.stpost(4, 0)), one=11)
+        p.loop_r(10, VOICE_WORDS, lambda: (p.ldpost(0, 1), p.stpost(4, 0)), one=11)
 
     def vbase(self) -> None:
         OP.OG.vbase(self)

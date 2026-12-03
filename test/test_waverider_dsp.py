@@ -196,7 +196,7 @@ def test_ddr_spans_are_clear_of_the_stock_image_and_the_engine():
                                           dsp.FSC_TABLES_DDR,                             # (RIFT v0.16: ORGAN's over the link)
                                           # (RIFT v0.42: SILT's over the link)
                                           # (RIFT v0.41: LIGATURE's over the link)
-                                          dsp.DIGIDRUM_TABLES_DDR,                           # RIFT: DIGIDRUM's
+                                          # (RIFT v0.43: JUNCTION's, in DIGIDRUM's place, over the link)
                                           *((dsp.PLATEAU_TABLES_DDR,) if __import__("dnfw.plateau.machines", fromlist=["x"]).ON_DSP else ()),
                                           dsp.CONTOUR_TABLES_DDR,   # RIFT v0.17: PLATEAU's (v0.21: while on the DSP); v0.20: CONTOUR's
                                           dsp.SPALL_TABLES_DDR,     # RIFT v0.25: SPALL's
@@ -519,7 +519,12 @@ def test_rift_link_tables():
         assert data[o_:o_ + len(tb)] == tb and not any(a == at_ for _, a, _ in dsp.ddr_spans())
     assert dsp.STRATA_TABLES_DDR + len(STP_.tables_bytes()) <= dsp.SILT_TABLES_DDR
     assert dsp.SILT_TABLES_DDR + len(SLD_.tables_bytes()) <= dsp.CHORUS_TABLES_DDR
-    assert len(data) == ((dsp.CHORUS_TABLES_DDR - dsp.LINK_TABLES_DDR + len(CHD_.tables_bytes()) + 63) & ~63)
+    # RIFT v0.43: JUNCTION's after CHORUS's
+    from dnfw.junction import program as JNP_
+    o_ = dsp.JUNCTION_TABLES_DDR - dsp.LINK_TABLES_DDR
+    assert data[o_:o_ + len(JNP_.tables_bytes())] == JNP_.tables_bytes()
+    assert dsp.CHORUS_TABLES_DDR + len(CHD_.tables_bytes()) <= dsp.JUNCTION_TABLES_DDR
+    assert len(data) == ((dsp.JUNCTION_TABLES_DDR - dsp.LINK_TABLES_DDR + len(JNP_.tables_bytes()) + 63) & ~63)
     voff = dsp.SMEAR_VTABLES_DDR - dsp.LINK_TABLES_DDR
     assert data[voff:voff + len(SD.table_bytes("vtables"))] == SD.table_bytes("vtables")
     assert dsp.LINK_TABLES_DDR + len(data) <= dsp.LINK_READY_DDR
