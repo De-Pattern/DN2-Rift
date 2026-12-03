@@ -278,3 +278,20 @@ random. Reproduce: `dnfw.junction.bench.Dsp`, one `Frame.dd(0, knobs_words(kn), 
   LAYER 127, MEM 43, DIFF 127 / TOPO 0, INJ 127, JUNC 64, PICK 64, PITCH 127, RAIL 127, QUAL 0, BEHV 127.
 
 A random search of 600 is a lower bound on the worst, not the worst.
+
+## Fired again at 04:49 UTC with the build session's line
+
+The task fired a second time, now with its line: v0.43, `rc/v0.43`, `cd2ac99f`, last released tag v0.41, v0.42
+(`rc/v0.42` at `59dc8eb`) in its gate. **The same commit this report was written on**, and the same base it was
+read against, so nothing above changes and no second pass was made (the charter: one pass a release). The bench
+was again not available to the run.
+
+One gap from "Not checked" closed meanwhile, same method as J-B2 (the model, defaults, note 60):
+
+| type, DEC | over -40 dB until | over -60 dB until | over -80 dB until | rests at |
+|---|---|---|---|---|
+| CLAP, 64 | 0.065 s | 0.12 s | 0.16 s | 0.24 s |
+| TOM, 64 | 1.2 s | 2.2 s | 3.3 s | 3.8 s |
+
+CLAP rests promptly. TOM's default rings over -60 dB for 2.2 s: a long tom, and its voice with it; J-B2 stands
+on CYMBAL, HAT and SNARE.
