@@ -198,7 +198,7 @@ def test_ddr_spans_are_clear_of_the_stock_image_and_the_engine():
     # v0.45: PING's tables went with PING
     from dnfw.perc import program as PP
     if PP.RIFT:   # RIFT: no PERC or Machinedrum tables, no P-I lines; FASCIA's sine stays
-        assert [a for _, a, _ in ddr] == [dsp.SHFT_TABLES_DDR, dsp.PERC_TABLES_DDR, dsp.SMP_TABLES_DDR,
+        assert [a for _, a, _ in ddr] == [dsp.SHFT_TABLES_DDR,   # (RIFT v0.45: PERC's exp2 and the DT2 reader's over the link)
                                           dsp.FSC_TABLES_DDR,                             # (RIFT v0.16: ORGAN's over the link)
                                           # (RIFT v0.42: SILT's over the link)
                                           # (RIFT v0.41: LIGATURE's over the link)
@@ -304,10 +304,10 @@ def test_the_region_is_written_end_to_end_and_code_is_nop_padded():
     assert all(e == a for e, a in zip(ends, at[1:]))           # no unwritten gap
     obj = dsp.objects()
     code_spans = [x for x in sp if "asm" in x[0]]
-    assert len(code_spans) == 4       # (the type lookup is data, not code; v0.26: RESONATOR, CZ gone; v0.27: GRAN)
+    assert len(code_spans) == 5       # (the type lookup is data, not code; v0.26: RESONATOR, CZ gone; v0.27: GRAN; RIFT v0.45: a2f)
     # v0.11: Waverider's reader, loop and osc 2 are gone (their room is zeros); PERC is in L2
     for (what, _, payload), code in zip(code_spans, (obj["idle_load"], obj["block_count"], obj["entry_mark"],
-                                                     obj["ping"])):
+                                                     obj["ping"], obj["a2f"])):
         assert payload[:len(code)] == code
         assert len(payload) - len(code) >= 64 and not any(payload[len(code):]), what
 
@@ -407,7 +407,9 @@ def test_smp_hands_on_to_ping_and_writes_only_saved_registers(name, nxt):
                 name == "smear" and f"{m.group(1)}{m.group(2)}" in ("L0", "L3", "L5")), ln   # RIFT v0.16: made 0, given back
         assert not re.search(r"\b(R1[6-9]|R[2-9]\d|F1[6-9]|USTAT|MODE1|MODE2|LCNTR)\b", ln), ln
         assert name == "smear" or not re.search(r"DM\(I[035], M", ln), ln
-    assert not any(re.search(r"\bCALL\b|\bDO\b|\bRTS\b", ln) for ln in lines)
+    # RIFT v0.45: FASCIA's tail CALLs a2f.asm (ANALOG 2's filters, which RTS back), once; nothing else calls
+    calls = [ln for ln in lines if re.search(r"\bCALL\b|\bDO\b|\bRTS\b", ln)]
+    assert calls == ([f"CALL {dsp.A2F_SW:#x};"] if name == "fascia" else []), calls
     if name == "smear":                     # every L it zeroes, saved first and given back before the JUMP on
         for r in ("L0", "L3", "L5"):
             sv = [i for i, ln in enumerate(lines) if re.match(rf"DM\(0x[0-9a-f]+\) = {r};", ln)]
@@ -487,11 +489,13 @@ def test_every_table_perc_reads_is_loaded_by_a_span():
     sdata, at = SL.tables_bytes()
     assert loaded(L.sin, sdata[at["sin"]:at["pow2"]]), "PERC's sine (AMD) is not loaded"
     from dnfw.perc import program as PP
-    if PP.RIFT:   # RIFT: the head reads no table, but the sample machines read PERC's: they stay
-        assert any(x[0].startswith("PERC tables") for x in dsp.ddr_spans())
     pdata, at_ = PM.tables_bytes()
     if PP.RIFT:   # RIFT v0.41: only the exp2 table the sample machines read is shipped (no PERC voice reads tan)
         pdata = pdata[:at_["tan"]]
+        # RIFT v0.45: over the link (the sample voices wait for READY), where PERC's layout reads it
+        o_ = L.tables - dsp.LINK_TABLES_DDR
+        assert dsp.link_tables()[o_:o_ + len(pdata)] == pdata, "PERC's tables are not sent over the link"
+        return
     assert loaded(L.tables, pdata), "PERC's tables are not loaded"
 
 
@@ -530,7 +534,17 @@ def test_rift_link_tables():
     o_ = dsp.JUNCTION_TABLES_DDR - dsp.LINK_TABLES_DDR
     assert data[o_:o_ + len(JNP_.tables_bytes())] == JNP_.tables_bytes()
     assert dsp.CHORUS_TABLES_DDR + len(CHD_.tables_bytes()) <= dsp.JUNCTION_TABLES_DDR
-    assert len(data) == ((dsp.JUNCTION_TABLES_DDR - dsp.LINK_TABLES_DDR + len(JNP_.tables_bytes()) + 63) & ~63)
+    # RIFT v0.45: the sample machines' after JUNCTION's: PERC's exp2 (its tan's room kept, never sent), the DT2 reader's
+    assert dsp.JUNCTION_TABLES_DDR + len(JNP_.tables_bytes()) <= dsp.PERC_TABLES_DDR
+    from dnfw.perc import machines as PM_
+    pd_, pat_ = PM_.tables_bytes()
+    assert dsp.PERC_TABLES_DDR + len(pd_) <= dsp.SMP_TABLES_DDR
+    for at_, tb in ((dsp.PERC_TABLES_DDR, pd_[:pat_["tan"]]), (dsp.SMP_TABLES_DDR, dsp._smp_tables())):
+        o_ = at_ - dsp.LINK_TABLES_DDR
+        assert data[o_:o_ + len(tb)] == tb and not any(a == at_ for _, a, _ in dsp.ddr_spans())
+    from dnfw.sampler import live as SLV_
+    assert SLV_.layout().T["exp2"] == dsp.PERC_TABLES_DDR and SLV_.layout().T["poly"] == dsp.SMP_TABLES_DDR
+    assert len(data) == ((dsp.SMP_TABLES_DDR - dsp.LINK_TABLES_DDR + len(dsp._smp_tables()) + 63) & ~63)
     voff = dsp.SMEAR_VTABLES_DDR - dsp.LINK_TABLES_DDR
     assert data[voff:voff + len(SD.table_bytes("vtables"))] == SD.table_bytes("vtables")
     assert dsp.LINK_TABLES_DDR + len(data) <= dsp.LINK_READY_DDR

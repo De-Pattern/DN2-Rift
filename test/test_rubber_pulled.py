@@ -11,14 +11,19 @@ from dnfw.glass import coldfire as P
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SPEC = json.loads((ROOT / "src/dnfw/mods/waverider_code.json").read_text())
 
-pytestmark = pytest.mark.skipif(P.ON, reason="RUBBER is in the build")
+from dnfw.glass import program as GP
+
+pytestmark = pytest.mark.skipif(GP.RUBBER, reason="RUBBER is in the build")
+# RIFT v0.45: glass.coldfire.ON offers ANALOG 2's filters (6..10) through the same sites; RUBBER's DSP pass stays out
 
 
+@pytest.mark.skipif(P.ON, reason="v0.45: the chunk offers ANALOG 2's filters")
 def test_no_glass_chunk_or_layout():
     assert "glass_chunk" not in SPEC
     assert not [k for k in SPEC["layout"] if k.startswith("glass_")]   # (v0.29: page.c's RUBBER code out too)
 
 
+@pytest.mark.skipif(P.ON, reason="v0.45: the sites offer ANALOG 2's filters")
 def test_stock_sites_untouched():
     sites = [P.LIST_ALLOC, P.LIST_END, P.LIST_CAP, P.LIST_BEGIN, P.LOAD_BOUND, P.SLOT_SITE, P.GRAPH_SITE, P.OVER_SITE] \
         + [s[0] for s in P.NAME_SITES]                 # (QA's review of v0.28, C4: the curve's and the descriptor's too)
