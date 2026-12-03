@@ -6,9 +6,13 @@
  * feed; pressed again, a route goes. A track feeds at most RL_MAX_OUT others (the owner: "like a
  * real Monomachine, one track can only realistically be routed to 5 other instruments"); a route
  * that would bring a track's audio back to itself is refused (LOOP), and one the screen cannot
- * draw (route_layout.h: FULL). The source is then heard only through its targets: the DSP
- * (dnfw.mfx2.program) adds each source track's audio, after its own effect, into each target's
- * before the target's effect, in an order where every source comes before its targets.
+ * draw (route_layout.h: FULL). RIFT v0.44: only a target playing an FX machine (CONTACT, CHORUS) does
+ * anything: the DSP (dnfw.route.program, docs/routing.md) adds each routed source's block to that FX
+ * voice's source (before its GAIN) and zeroes the source's own lanes at stock's routing, once the FX
+ * voice has run; a route to any other track is kept and drawn but changes nothing, and the screen says
+ * NO FX for a second when one is made (the v0.44 release review's R-B1). The record's order and stop
+ * count (words 9..13) are the fork's and unread by RIFT's DSP; ro_busy, ro_stops and the pattern
+ * follow's words are the fork's too (its per-pattern routes were not ported).
  *
  * The routes are the project's: kept in its tuning record (tune.c, bytes 256..289) and sent to the
  * DSP as a record of RO_WORDS words at the pool's +0xF40 (link.c smp_tdm: when they change, and
@@ -194,6 +198,17 @@ int ro_held D = -1;                                     /* the [TRIG] held, or -
 static rl_t plan D;
 static rl_t cand D;
 static const char *msg D = 0;
+u32 ro_noted D = 0;                             /* RIFT v0.44: routes made to a track with no FX machine (NO FX said) */
+static const char *note D = 0;                  /* ... what toggle_ has to say of a route it made */
+#define RO_KIT (*(volatile u32 *)0x800052A0u)
+static int is_fx(int t)                         /* track T plays an FX machine (CONTACT, CHORUS) */
+{
+    u32 kit = RO_KIT;
+    if (!kit || t < 0 || t >= RL_N)
+        return 0;
+    signed char m = *(volatile signed char *)(kit + 52u + 1163u * (u32)t + 0xDEu);
+    return m == RO_FX_A || m == RO_FX_B;
+}
 static u32 msg_at D = 0;
 
 static void replan(void)
@@ -235,6 +250,10 @@ static const char *toggle_(int s, int t)
         planned = 1;
         build();
         tn_touch();
+        if (!is_fx(t)) {                        /* RIFT v0.44 (R-B1): kept, but it does nothing: say so */
+            note = "NO FX";
+            ro_noted++;
+        }
         return 0;
     }
     build();
@@ -506,11 +525,15 @@ int ro_key(void *view, void *ev)
             if (ro_held < 0) {
                 ro_held = t;
             } else if (t != ro_held) {
+                note = 0;
                 const char *why = toggle(ro_held, t);
                 if (why) {
                     msg = why;
                     msg_at = NOW;
                     ro_refused++;
+                } else if (note) {              /* RIFT v0.44: a route made that changes nothing (NO FX) */
+                    msg = note;
+                    msg_at = NOW;
                 }
             }
         } else if (!(fl & 1) && t == ro_held) {
