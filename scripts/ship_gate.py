@@ -3878,7 +3878,7 @@ def main() -> int:
                     facts["no fault reported, no stack freed"] = not r.get("fault_reports") and not r.get("stack_frees")
                     good = all(facts.values())
                     why = json.dumps({k: v for k, v in facts.items() if not v})[:1200]
-                return good, ("MACHINE SEL: FASCIA, ORGAN, SILT, LIGATURE and DIGIDRUM (DRUM) show their logos, FLEX "
+                return good, ("MACHINE SEL: FASCIA, ORGAN, SILT, LIGATURE and JUNCTION (DRUM) show their logos, FLEX "
                               "its own and REC, the other sample machines the DT2 logo and SAMP; type 23, stock's machines and the FLTR column keep "
                               "stock's picture, pixel for pixel" if good else why)
             later("logos", "MACHINE SEL's logos: RIFT's machines, DRUM and SAMP; stock's picture kept (ColdFire)",
