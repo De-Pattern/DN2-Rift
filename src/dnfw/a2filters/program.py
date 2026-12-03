@@ -1,39 +1,33 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
-"""The filter machines' DSP pass (a2f.asm), in the DSL: ANALOG 2's filters (dnfw.engines.analog2.filters.models, ported
-from Optimist, GPL-3.0-only, firmware/src/engines/analog/a2_models.c and eng_analog2.c) on the voices
-whose track's filter type is 7..11 (dnfw.engines.analog2.filters.design: SVF LADR OTA DIOD MS20). Its exact model is the
-same calls run in Python (dnfw.engines.analog2.filters.live); dnfw.engines.analog2.filters.ref.Pass spells it out operation by operation.
+"""The filter machines' DSP pass (a2f.asm), in the DSL: ANALOG 2's filters (dnfw.a2filters.models, ported by w0ts's
+dn2-wishes from Optimist, GPL-3.0-only: firmware/src/engines/analog/a2_models.c and eng_analog2.c) on the voice slots
+whose filter type is 6..10 (dnfw.a2filters.design: SVF2 LADR OTA DIOD MS20). Its exact model is the same calls run in
+Python (dnfw.a2filters.live); dnfw.a2filters.ref.Pass spells it out operation by operation.
 
-**Where it runs.** Our per-block chain, after the inserts' pass (inserts.asm JUMPs here instead of to
-PING) and before PING (this pass ends with a JUMP to NEXT_SW, PING's wr_ping, which restores the chain's
-registers and returns to the stock chain). Every machine has rendered into its voice slot's buffer;
-the stock filter is skipped for these types (the unpack maps ColdFire types past 5 to DSP filter 0,
-"no filter"), the base-width filter, amp and pan come after. Like PING and the inserts it uses the
-registers freely (R0-R15, I0-I4, I12; M6 = 1 and M14 = 1 as the chain leaves them).
+**Where it runs (RIFT v0.45).** A subroutine in L1 (dnfw.waverider.dsp.A2F_CODE_DM), CALLed from FASCIA's walk's
+tail after our voices' end mark and before its sanitizer; it ends with RTS. Every machine has rendered into its voice
+slot's buffer; the stock filter is skipped for these types (the unpack maps types past 5 to "no filter"); the
+base-width filter, amp and pan come after. It uses R0-R15, I0-I4 and I12 (M6 = 1, M14 = 1 as the chain leaves them).
 
-**Per voice slot** s (the 16 buffers are slots, not tracks): the track it plays (the s16 map at ROUTE +
-2 s; past 15: none), the slot's ColdFire filter type (the frame's 180 + 2 s); 7..11 and built: the
-slot's state (16 words at STATE + 64 s; all zero, the last cutoffs "none", when its model or track
-changed), the envelope (a trig of the slot starts its attack), then filter 1 and filter 2 in series,
-each over the slot's 32 floats in two halves with the model's code (dnfw.engines.analog2.filters.models.half). Any other
-type: the slot's model tag is cleared (so it starts afresh when it comes back) and its buffer left.
+**Per voice slot** s: the track it plays (the s16 map at ROUTE + 2 s; past 15: none), the slot's filter type (the
+frame's 180 + 2 s); 6..10: the slot's state (16 words at STATE + 64 s; zeros, the last cutoffs "none", when its model
+or track changed), the envelope (a trig of the slot starts its attack, even on a refused block), then filter 1 and
+filter 2 in series over the slot's 32 floats. Admitted against the frame (_admit: its bound by COST_BY_MODEL, ending
+by LIMIT + P/8, what stock's tail leaves); a refused slot is zeroed and marked in SKIPMASK. Any other type: the slot's
+model tag is cleared and its buffer left.
 
-**The page** (dnfw.waverider.frame.RECORD_FIELDS offsets, floats in the slot's record):
-page 1  ATK (+0x1f0) DEC (+0x1f4) FRQ2 (+0x1f8) RES2 (+0x1fc) / FREQ (+0x1cc) RES (+0x1d0)
-        MODE (+0x1c8: LP12 LP24 BP HP NOTCH) ENV (+0x204, 0.5 = none, +-6 octaves)
-page 2  MOD2 (+0x1ec: 5 choices) . . KEY.T (+0x208) / BASE WDTH BW.RT RSET (stock's, untouched).
-A choice from a float x: min(4, trunc(clamp(x, 0, 1) x 5)).
+**The page**: Multi-Mode's records (dnfw.waverider.frame.RECORD_FIELDS offsets, floats in the slot's record):
+page 1  ATK (+0x1f0) DEC (+0x1f4) FRQ2 (+0x1f8, SUS's) RES2 (+0x1fc, REL's) / FREQ (+0x1cc) RES (+0x1d0)
+        MODE (+0x1c8, TYPE's: LP12 LP24 BP HP NOTCH) ENV (+0x204, 0.5 = none, +-6 octaves)
+page 2  MOD2 (+0x1ec, Env. Delay's: 5 choices) . . KEY.T (+0x208) / BASE WDTH (stock's, after).
+A choice from a float x: min(4, trunc(clamp(x, 0, 1) x 5)). The ColdFire opens FRQ2 and zeroes RES2 when a sound's
+filter is changed onto 6..10 (dnfw.glass.coldfire.glass_fset; the init sound's SUS is 0).
 
-**The cutoffs** in CUT units (0..127, 0.856 semitones each): filter 1 FREQ x 128, filter 2 FRQ2 x 127,
-both + KEY.T x (note - 60) semitones (the note cell 0x254b14 + 4 s, as PING reads it) + ENV's depth x
-the envelope, clamped to 0..127. Each filter's cutoff moves smoothly: the last block's end, this
-block's middle (the envelope after the first half), its end; the SVF's coefficients ramp per sample
-between them, the models' are set at each half's end (Optimist's a2_filter / a2m_block, with the
-middle from the envelope instead of halfway).
+**The cutoffs** in CUT units (0..127, 0.856 semitones each): filter 1 FREQ x 128, filter 2 FRQ2 x 127, both + KEY.T x
+(note - 60) semitones + ENV's depth x the envelope, clamped to 0..127, moving smoothly through the block.
 
-**The envelope**: attack-decay a slot (16 words' 10, 11), stepped twice a block. A trig: attack, from
-where it is, a linear rise to 1 over ATK (0.1 ms x 4000^ATK: 0.1 ms .. 400 ms); then the decay, x c a
-half (an exponential to -40 dB in DEC: 2 ms x 5000^DEC, 2 ms .. 10 s).
+**The envelope**: attack-decay a slot, stepped twice a block: a linear rise over ATK (0.1 ms .. 400 ms), then an
+exponential decay over DEC (2 ms .. 10 s, to -40 dB).
 """
 
 from __future__ import annotations
@@ -48,15 +42,15 @@ from . import fdn8 as FP
 
 ONE_VOICE = False                 # 2026-11-11 (perf, main): every A2 voice is filtered, the ADMIT models admitted against the frame deadline (COST_BY_MODEL); 2026-11-10 it was True (one voice, the newest note's, while a voice cost 17-36 % of a frame: it ran all 16 slots, and its state was in L2). True: one voice a block
 # cycles a voice's pass is expected to take, by model (SVF LADR OTA DIOD MS20): the runner's instructions
-# + 4 x L2 + 10 x DDR accesses, one voice with the machine's defaults (2026-11-10, HOLD6): 72.6k+, 109.7k+, 115k+, 135k+26k L2, 102k+
+# (the fork's 2026-11-10 one-voice costs, from L2, no longer apply: RIFT's state is in L1)
 COST_BY_MODEL = {"SVF": 11_000, "LADR": 9_500, "OTA": 10_000, "DIOD": 12_000, "MS20": 11_000}
 # RIFT v0.45 (the runner's rcost, the unit's cost model, a slot: SVF 9,041, LADR 7,425, OTA 7,638, DIOD 9,697, MS20 9,062):
 # SVF and MS20 raised from the fork's 8,000 and 9,000, every bound at least a fifth over its measure
 # 2026-11-10 (the User: on HOLD7 the filters do "nothing", warmth only): is the deadline starving them? The runner's
 # unit-like clock (silent frame 416k, tail 193k) admits every model, but the unit's tail is unknown. The models that fit
 # a frame beside the silent load (silent 64 % + at most 26 %) run without the deadline test; DIOD (36 %) keeps it
-ADMIT = {"SVF": 1, "LADR": 1, "OTA": 1, "DIOD": 1, "MS20": 1}   # RIFT: every model under the deadline (the voices may already fill the frame to 0.8)
-LOAD = 0x200B2400                 # L2: the code (the coordinator's room, to 0x200b5800)
+ADMIT = {"SVF": 1, "LADR": 1, "OTA": 1, "DIOD": 1, "MS20": 1}   # RIFT: every model under the deadline (_admit: LIMIT + P/8)
+LOAD = 0x200B2400                 # (the fork's L2 place; unused in RIFT: dsp.A2F_CODE_DM)
 STATE = 0x2E4000                  # RIFT v0.45: dnfw.waverider.dsp.A2F_STATE_DM (the fork: 0x2DD600, RIFT's BUS there). L1 (perf, 2026-11-11: was L2 0x200B5800, 4 cycles an access): 16 slots x 64 bytes, then the pass's words, the models', the tables
 SLOT_WORDS = 16
 SLOT_BYTES = 4 * SLOT_WORDS
@@ -99,7 +93,7 @@ def ctx(models=None) -> M.Ctx:
 
 
 def state_bytes(models=None) -> bytes:
-    """the L2 state's initial contents: zeros, then the models' mix tables"""
+    """the state's initial contents (L1 in RIFT, dsp.A2F_STATE_DM): zeros, then the models' mix tables"""
     import struct
     X = ctx(models)
     words, _ = M.table_layout(X.models)
@@ -401,7 +395,7 @@ def _filter(p: Prog, X: M.Ctx) -> None:
     p.st(C["fp"], 8)
 
 
-def _admit(p: Prog, run) -> None:
+def _admit(p: Prog, run, refused=None) -> None:
     """RUN() if the slot's pass (its cost in C["cost"], cycles; 0: always) is expected to end before 7/8 of the
     frame (RIFT v0.45: the guard's PERIOD and MARK0; the fork's own deadline word is not in RIFT), or the frame's
     length is not known (the runner, the model); else the slot is left dry. Clobbers R8-R10 before RUN."""
@@ -413,8 +407,11 @@ def _admit(p: Prog, run) -> None:
     p.ld(10, G.PERIOD)
     p.e("R10 = PASS R10;")
     p.jump("EQ", go)
+    # RIFT v0.45 (the release review's F-B1): the deadline is what stock's tail leaves, LIMIT + P/8 (LIMIT is
+    # min(0.6 P, P - TAIL - P/8)), not the fork's 7/8 of the frame, which ran past it by the tail
     p.e("R9 = LSHIFT R10 BY -3;")
-    p.e("R10 = R10 - R9;", "7/8 of the frame")
+    p.ld(10, G.LIMIT)
+    p.e("R10 = R10 + R9;", "LIMIT + P/8")
     p.e("R8 = EMUCLK;")
     p.ld(9, G.MARK0)
     p.e("R8 = R8 - R9;", "into the frame")
@@ -422,6 +419,8 @@ def _admit(p: Prog, run) -> None:
     p.e("R8 = R8 + R9;", "and this model's bound")
     p.e("COMP(R8, R10);")
     p.jump("LE", go)
+    if refused is not None:
+        refused()
     p.jump("", done)
     p.place(go)
     run()
@@ -572,13 +571,40 @@ def _slot(p: Prog, X: M.Ctx) -> None:
             p.iop(8, 8, "+", 9)
             p.st(C["ndry"], 8)
 
+        def refused():                           # RIFT v0.45 (F-B2): a refused slot is zeroed, as a voice left out,
+            p.ld(0, C["s"])                      # and marked for the CPU sign (the guard's SKIPMASK, bit s)
+            p.lsh(1, 0, 2)
+            p.iconst(12, BUFFERS)
+            p.iop(1, 12, "+", 1)
+            p.seti(1, 1)
+            p.ldi(0, 0, 1)
+            p.seti(1, 0)
+            p.iconst(8, 0)
+            p.loop_r(11, 2 * M.N, lambda: p.stpost(1, 8))
+            p.ld(0, C["s"])
+            p.iconst(1, 1)
+            lshr(p, 1, 1, 0)
+            p.ld(8, G.SKIPMASK)
+            p.iop(8, 8, "OR", 1)
+            p.st(G.SKIPMASK, 8)
+
         def admitted():
+            # RIFT v0.45 (F-B2): the trig starts the envelope's attack even on a block the slot is refused
+            p.ld(0, C["sp"])
+            p.seti(2, 0)
+            p.ld(0, TRIGW)
+            p.lsh(0, 0, -16)
+            p.ld(2, C["s"])
+            p.iconst(1, 1)
+            lshr(p, 1, 1, 2)
+            p.iop(0, 0, "AND", 1)
+            p.ifz(0, "NE", lambda: (p.iconst(0, 1), p.sti(STG, 2, 0)))
             p.ld(8, C["ok"])
             for m in X.models:
                 i = M.MODELS.index(m)
                 p.iconst(9, i + 1)
                 p.if_(8, "EQ", 9, lambda m=m: (p.iconst(10, COST_BY_MODEL[m] if ADMIT[m] else 0), p.st(C["cost"], 10)), kind="i")
-            _admit(p, work)
+            _admit(p, work, refused)
         if ONE_VOICE:
             p.ld(8, C["s"])
             p.iconst(9, 1)
