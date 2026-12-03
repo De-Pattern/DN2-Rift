@@ -818,9 +818,10 @@ def build() -> str:
                     "<b>KEY.T</b> (page 2): how far both cutoffs follow the note (from middle C).",
                     "<b>BASE</b> and <b>WDTH</b> work as on every filter, after these."))
         s.append(p("<b>CPU:</b> each track on one costs DSP time (the Diode the most); its time counts toward the DSP's budget, and when the DSP "
-                   "is short of time a track's filter is skipped for that block rather than the DSP running late.",
+                   "is short of time that track is silent for that block rather than the DSP running late.",
                    "<b>Note:</b> a sound saved with one of these loads as Multi-Mode on stock firmware or the DN2 mk2 mod. A sound saved with "
-                   "RUBBER (v0.24 to v0.27) opens on A2 SVF."))
+                   "RUBBER (v0.24 to v0.27) opens on A2 SVF; one saved with SHFT or GRAN (removed in v0.27 and v0.28, Multi-Mode since) opens on A2 Ladder or A2 OTA.",
+                   "<b>Changing onto one:</b> the first time a sound's filter is set to one of these, FRQ2 opens fully and RES2 goes to zero, so filter 2 lets the sound through."))
 
     if HAS_SMEAR:
         s.append("<h2 id=\"smear\">SMEAR</h2>")
