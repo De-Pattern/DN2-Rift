@@ -345,7 +345,8 @@ JUNCTION_TABLES_DDR = LINK_TABLES_DDR + 0x9840   # RIFT v0.43: JUNCTION's knobs 
 PERC_TABLES_DDR = LINK_TABLES_DDR + 0x12000      # 4,108 B of room (exp2's 2,052 sent), to +0x1300c
 SMP_TABLES_DDR = LINK_TABLES_DDR + 0x13100       # 6,164 B, to +0x14914
 # RIFT v0.44: JUNCTION's HAT METAL words (dnfw.junction.program.MET) for the voice being rendered, in L1 where
-# nothing of RIFT's reads (after GRAN's former state, below the Monomachine's render scratch and v0.45's a2f state)
+# nothing of RIFT's reads: inside GRAN's former state (GRAN retired, not built; 0x2e4b00..0x2e5300), below the
+# Monomachine's render scratch (0x2e5400) and past v0.45's a2f state (to 0x2e4800). (The v0.44 review's M-C2.)
 JUNCTION_METAL_L1 = 0x2E5000
 SMEAR_STATE_DDR = SMEAR_DDR + 0x14000        # 16 x 512 B
 SMEAR_LANE0_DDR = SMEAR_DDR + 0x18000        # P, RING (16,392 B each lane)
@@ -554,6 +555,8 @@ def link_tables() -> bytes:
              (PERC_TABLES_DDR, _perc_tables()), (SMP_TABLES_DDR, _smp_tables())]   # RIFT v0.44: the sample machines'
     tabs.sort()
     size = (max(at + len(d) for at, d in tabs) - LINK_TABLES_DDR + 63) & ~63
+    if LINK_TABLES_DDR + size > 0x84000000 + _smp_types.WIRE_AREA:   # RIFT v0.44 (its review's T-C3): the WIRE area starts 256 KB in
+        raise DspError(f"the link's tables ({size:#x} B) run into the WIRE area")
     if size > _smp_types.TABLE_ROOM - 512:     # RIFT v0.42: the pool's table area (READY's word at its end)
         raise DspError(f"the link's tables ({size:#x} B) do not fit the table area ({_smp_types.TABLE_ROOM:#x})")
     out = bytearray(size)

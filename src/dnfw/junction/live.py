@@ -70,6 +70,7 @@ def _bp(fc, q):
 
 
 M_HA1, M_HA2 = _hp_a(7500.0), _hp_a(7000.0)
+M_INC_MAX = F(0.499)                      # RIFT v0.44 (QA M-C1): an oscillator held under half the rate
 M_BB, M_BA1, M_BA2 = _bp(10500.0, 1.2)
 
 
@@ -219,7 +220,7 @@ class Hit:
                     a = F(F(dz - F(0.5)) * F(2.0))
                     ra.append(F(F(M_808[i] * F(F(1.0) - a)) + F(M_WIDE[i] * a)))
             hz = F(M_BASE * tune)
-            self.minc = [F(F(hz * r) * F(F(1.0) / F(FS))) for r in ra]
+            self.minc = [min(F(F(hz * r) * F(F(1.0) / F(FS))), M_INC_MAX) for r in ra]   # (QA M-C1: under Nyquist)
             op = _q(kn[4])
             tau = F(F(F(0.02) + F(F(0.4) * F(op * op))) * exp2f(_c(kn[3])))
             self.mk = _decay(tau)
@@ -286,6 +287,7 @@ class Voice:
         self.h = None
         self.mrng = [0x6C8E9CF5 + slot]          # RIFT v0.44: METAL's noise
         self.mon = False
+        self.mnq = False                         # RIFT v0.44 (QA M-B2): the network at rest, METAL ringing on
         self.mph = [F(0.0)] * M_OSC
         self.menv = F(0.0)
         self.mf = [F(0.0)] * 8                    # h1x h1y h2x h2y bx1 bx2 by1 by2
@@ -301,6 +303,7 @@ class Voice:
         self.h, self.on, self.n, self.e0 = h, True, 0, F(0.0)
         self.cc, self.ss = [F(1.0)] * E_MAX, [F(0.0)] * E_MAX
         self.mon = h.metal                      # RIFT v0.44: METAL from each HAT trig
+        self.mnq = False
         if self.mon:
             self.mph = list(M_PH0)
             self.menv = F(1.0)
@@ -328,53 +331,58 @@ class Voice:
         if not self.on:
             return out
         h, v, j, cond = self.h, self.v, self.j, self.cond
-        self._coefs()
-        peak = F(0.0)
+        if not self.mnq:
+            self._coefs()
+        peak = npk = F(0.0)
         for i in range(SUB):
             n = self.n
-            if n < h.ilen:                      # the injection: a raised-cosine pulse of charge
-                w = sin_turns(F(F(F(F(n) + F(0.5)) * recip(F(h.ilen))) * F(0.5)))
-                w = F(F(w * w) * h.w_inj)
+            if not self.mnq:                    # RIFT v0.44 (QA M-B2): the network, until it rests under METAL
+                if n < h.ilen:                      # the injection: a raised-cosine pulse of charge
+                    w = sin_turns(F(F(F(F(n) + F(0.5)) * recip(F(h.ilen))) * F(0.5)))
+                    w = F(F(w * w) * h.w_inj)
+                    for k in range(h.N):
+                        v[k] = F(v[k] + F(h.inj[k] * w))
+                flow = F(0.0)
+                for e in range(h.E):
+                    a, b = h.ea[e], h.eb[e]
+                    d = F(F(v[a] - v[b]) * SQ)
+                    m = F(F(v[a] + v[b]) * SQ)
+                    u = F(j[e] * h.damp[e])
+                    c, s = self.cc[e], self.ss[e]
+                    dn = F(F(c * d) - F(s * u))
+                    j[e] = F(F(s * d) + F(c * u))
+                    v[a] = F(F(m + dn) * SQ)
+                    v[b] = F(F(m - dn) * SQ)
+                    if h.tr[e] > F(0.0):
+                        r = xs_bi(self.rng)
+                        dv = F(v[a] - v[b])
+                        ad = dv if h.diode[e] else F(abs(dv))
+                        ton = F(h.th[e] * F(F(1.0) + F(h.jit[e] * r)))
+                        if h.trans:                 # TRANS: the junction opened further by node 0's voltage
+                            ton = F(ton * recip(F(F(1.0) + F(F(4.0) * F(abs(v[0]))))))
+                        if not cond[e] and ad > ton:
+                            cond[e] = 1
+                        elif cond[e] and ad < h.tl[e]:
+                            cond[e] = 0
+                        if cond[e] and ad > h.tl[e]:
+                            q = min(F(F(0.5) * ad), F(h.tr[e] * F(ad - h.tl[e])))
+                            if dv < F(0.0):
+                                q = F(F(0.0) - q)
+                            v[a] = F(v[a] - q)
+                            v[b] = F(v[b] + q)
+                            flow = F(flow + q)
+                o = F(flow * h.pf)
                 for k in range(h.N):
-                    v[k] = F(v[k] + F(h.inj[k] * w))
-            flow = F(0.0)
-            for e in range(h.E):
-                a, b = h.ea[e], h.eb[e]
-                d = F(F(v[a] - v[b]) * SQ)
-                m = F(F(v[a] + v[b]) * SQ)
-                u = F(j[e] * h.damp[e])
-                c, s = self.cc[e], self.ss[e]
-                dn = F(F(c * d) - F(s * u))
-                j[e] = F(F(s * d) + F(c * u))
-                v[a] = F(F(m + dn) * SQ)
-                v[b] = F(F(m - dn) * SQ)
-                if h.tr[e] > F(0.0):
-                    r = xs_bi(self.rng)
-                    dv = F(v[a] - v[b])
-                    ad = dv if h.diode[e] else F(abs(dv))
-                    ton = F(h.th[e] * F(F(1.0) + F(h.jit[e] * r)))
-                    if h.trans:                 # TRANS: the junction opened further by node 0's voltage
-                        ton = F(ton * recip(F(F(1.0) + F(F(4.0) * F(abs(v[0]))))))
-                    if not cond[e] and ad > ton:
-                        cond[e] = 1
-                    elif cond[e] and ad < h.tl[e]:
-                        cond[e] = 0
-                    if cond[e] and ad > h.tl[e]:
-                        q = min(F(F(0.5) * ad), F(h.tr[e] * F(ad - h.tl[e])))
-                        if dv < F(0.0):
-                            q = F(F(0.0) - q)
-                        v[a] = F(v[a] - q)
-                        v[b] = F(v[b] + q)
-                        flow = F(flow + q)
-            o = F(flow * h.pf)
-            for k in range(h.N):
-                v[k] = F(v[k] * h.sh[k])
-                o = F(o + F(v[k] * h.pv[k]))
-            for e in range(h.E):
-                o = F(o + F(j[e] * h.pj[e]))
-            hp = F(F(o - self.dcx) + F(DC_R * self.dcy))
-            self.dcx, self.dcy = o, hp
-            y = F(F(_sat(F(hp * h.sat)) * h.n_sat) * h.gain)
+                    v[k] = F(v[k] * h.sh[k])
+                    o = F(o + F(v[k] * h.pv[k]))
+                for e in range(h.E):
+                    o = F(o + F(j[e] * h.pj[e]))
+                hp = F(F(o - self.dcx) + F(DC_R * self.dcy))
+                self.dcx, self.dcy = o, hp
+                y = F(F(_sat(F(hp * h.sat)) * h.n_sat) * h.gain)
+                npk = max(npk, F(abs(y)))
+            else:
+                y = F(0.0)
             if self.mon:                        # RIFT v0.44: HAT's METAL
                 sq = F(0.0)
                 for k in range(M_OSC):
@@ -399,6 +407,10 @@ class Voice:
             out[i] = y
             peak = max(peak, F(abs(y)))
             self.n = n + 1
+        # RIFT v0.44 (QA M-B2, O2): a HAT's network, done, rests while its METAL rings on (its tail under the floor
+        # left out: v0.43's own rest, applied to the network alone)
+        if self.mon and not self.mnq and self.n > 4800 and npk < IDLE:
+            self.mnq = True
         if self.n > 4800 and peak < IDLE:
             self.on = False
         return out
