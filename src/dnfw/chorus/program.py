@@ -265,6 +265,21 @@ class HG(CNP.CG):
             p.st(C["sp"], 10)
             p.ld(10, C["mine"])
             p.if_(9, "EQ", 10, lambda: self.set(c("gl"), k(0.0)), kind="i")
+            # RIFT v0.47: nor a track whose FX machine ran this block or the one before (the route's SINK |
+            # PREV): two FX tracks taking each other as SRC fed back through the track blocks without bound
+            # (CHORUS's model: inf within 100 blocks at GAIN 127). Routes refuse their own loops (route.c);
+            # with this, no SRC can close one
+            from ..route import program as RP_
+            D = RP_.layout().D
+            p.ld(12, D["sink"])
+            p.ld(13, D["prev"])
+            p.iop(12, 12, "OR", 13)
+            p.iconst(13, 0)
+            p.iop(13, 13, "-", 9)
+            RP_._sh(p, 12, 12, 13)
+            p.iconst(13, 1)
+            p.iop(12, 12, "AND", 13)
+            p.ifz(12, "NE", lambda: self.set(c("gl"), k(0.0)))
         p.ld(0, C["src"])
         p.iconst(12, 3)
         p.if_(0, "GE", 12, track, kind="i")
