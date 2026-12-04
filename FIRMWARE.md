@@ -28,7 +28,8 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
-| **v0.43** | 2026-12-03 | JUNCTION in DIGIDRUM's place (six drums from electrical networks); SPALL's resonators less sharp | `builds/v0.43-JUNCTION/` | yes |
+| **v0.44** | 2026-12-03 | Track routing (kittito's ROUTE AUDIO TO) into CONTACT and CHORUS; JUNCTION's HAT gains metal | `builds/v0.44-ROUTING/` | yes |
+| v0.43 | 2026-12-03 | JUNCTION in DIGIDRUM's place (six drums from electrical networks); SPALL's resonators less sharp | `builds/v0.43-JUNCTION/` | yes |
 | v0.42 | 2026-12-03 | the FUNC timing readout; big chords no longer lose notes; SILT on a shared voice on time; DN2 mk2 v0.79's fixes | `builds/v0.42-READOUT/` | yes |
 | v0.41 | 2026-12-02 | STRATA (replaced by VESSEL in v0.42); the track strip on every page; FASCIA's crushed third voice fixed; GUARD OFF safe for new strikes | `builds/v0.41-STRATA/` | yes |
 | v0.40 | 2026-12-01 | LIGHT: the speed pass: DIGIDRUM -20 %, FASCIA -13 %, ORGAN -12 % a block, SILT, CONTOUR, SPALL, LIGATURE less; the sound bit for bit | `builds/v0.40-LIGHT/` | yes |
@@ -67,6 +68,41 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.44 · ROUTING
+
+- **File:** `RIFT_v0.44_ROUTING_OS1.11.syx` (`builds/v0.44-ROUTING/`)
+- **sha256:** `2945734048884d151622bb4cf406df501d6881d4fc3a9d33d3b8c9730c17a762`
+- **Gated:** 2026-12-03 21:25, `CLEARED TO FLASH`
+- **Source:** `41d27fc` (this repository; frozen as `rc/v0.44`)
+
+**Changes**
+- **Track routing** (kittito's ROUTE AUDIO TO, from his MnM FX and Routing fork, AGPL-3.0): SETUP (FUNC + FLTR), TRACK, ROUTE AUDIO TO...
+  - A track feeds up to five others; a loop is refused (LOOP), a route the screen can't draw too (FULL).
+  - A track routed to an FX machine's track (CONTACT, CHORUS) is added to that effect's source before its GAIN and goes silent on its own; its sends stay at its own levels.
+  - A route to a track with no FX machine is kept and the screen says NO FX for a second.
+  - The routes are saved with the project (one set), written to the +Drive about 2 s after a change.
+- **JUNCTION HAT metal:** six square oscillators and white noise beside the network. METL (level), WOSH (noise), DISS (in CHIK's place: harmonic, the 808's metal, wide), OPEN and DEC (the ring).
+  - Its words at a fixed L1 place (0x2E5000); the network rests on its own once its peak is under the floor, the metal rings on.
+  - Each oscillator's increment held under 0.499 at the hit. EXPECT HAT 120,000.
+  - Bit-exact to its model in the runner, a KICK unchanged.
+- The sample machines' tables come over the link at power-on (behind READY), making room in the DSP image for the metal.
+- `link_tables` refuses tables that reach the WIRE area.
+
+**Tests after flashing**
+1. ROUTE AUDIO TO: route a WaveTone track to a CONTACT track (with a note); hear it through CONTACT; route it back off.
+2. Route to a track with no FX machine: NO FX shows; nothing changes in the sound.
+3. Save the project, power off and on: the routes are kept.
+4. JUNCTION HAT: METL and WOSH up; DISS through its range; OPEN from closed to open.
+5. A HAT saved on v0.43: it plays with the metal; its CHIK value now sets DISS.
+6. A sample machine track right after power-on: it sounds once the tables are in.
+
+**Known issues**
+- SRC on a routed FX track can close a loop the LOOP check cannot see; keep the gains low.
+- A routed track's own per-track Overbridge stream still carries it.
+- Right after power-on, the sample machines, ORGAN, LIGATURE, STRATA, SILT, CHORUS and JUNCTION stay silent until their tables arrive.
+- On a busy pattern the guard leaves voices out.
+- SELECT UNUSED does not read Sound Pool sounds; a FLEX take on PLAY's first step starts about 4 ms late.
 
 ## v0.43 · JUNCTION
 
