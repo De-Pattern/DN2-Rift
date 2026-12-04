@@ -957,7 +957,7 @@ MODS = {
             "OPEN": (("loss", 0, "exp", 3.0), ("leak", 0, "exp", 3.0)),
             "WOSH": (("tr", 0, "exp", 1.5), ("pf", 0, "exp", 2.0)),
             "METL": (("rate", 0, "exp", 0.3), ("pv", 0, "exp", 2.0)),
-            "CHIK": (("ilen", 0, "exp", -2.0), ("inj", 0, "exp", 1.0))},
+            "DISS": ()},                         # RIFT v0.44: METAL's ratios (live.Hit), CHIK's place
     "CLAP": {**_common("CLAP"),
              "CLMP": (("th", 0b1111, "exp", -1.5),),
              "REBD": (("leak", 0b1, "exp", 2.0), ("jit", 0, "exp", 1.0)),

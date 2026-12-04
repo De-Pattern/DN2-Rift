@@ -176,9 +176,15 @@ def test_the_five_patches_and_nothing_else_in_the_stock_blocks(stock7, built):
     assert bootstream.read_span(stock7, mv, 18) == dsp.MVERB_SITE_STOCK
     assert bootstream.read_span(built, mv, 18) == dsp.objects()["mverb_jump"] + dsp.MVERB_SITE_STOCK[6:]
     mv_off = bootstream.spans(stock7, mv, 6)[0][0]
+    # RIFT v0.44: the per-track chain's MODIFY(I7, -16) becomes JUMP wr_rz (track routing; wr_rz performs it)
+    rz = dsp.sw_to_load(dsp.ROUTE_SITE_SW)
+    assert bootstream.read_span(stock7, rz, 6) == dsp.objects()["route_site_stock"]
+    assert bootstream.read_span(built, rz, 6) == dsp.objects()["route_jump"]
+    rz_off = bootstream.spans(stock7, rz, 6)[0][0]
     allowed = (set(range(entry_off, entry_off + 8)) | set(range(look_off, look_off + 6))
                | set(range(idle_off, idle_off + 6)) | set(range(call_off, call_off + 6))
-               | set(range(pv_off, pv_off + 6)) | set(range(mv_off, mv_off + 6)))
+               | set(range(pv_off, pv_off + 6)) | set(range(mv_off, mv_off + 6))
+               | set(range(rz_off, rz_off + 6)))
     assert diff and set(diff) <= allowed
 
 
@@ -192,7 +198,7 @@ def test_ddr_spans_are_clear_of_the_stock_image_and_the_engine():
     # v0.45: PING's tables went with PING
     from dnfw.perc import program as PP
     if PP.RIFT:   # RIFT: no PERC or Machinedrum tables, no P-I lines; FASCIA's sine stays
-        assert [a for _, a, _ in ddr] == [dsp.SHFT_TABLES_DDR, dsp.PERC_TABLES_DDR, dsp.SMP_TABLES_DDR,
+        assert [a for _, a, _ in ddr] == [dsp.SHFT_TABLES_DDR,   # (RIFT v0.44: PERC's exp2 and the DT2 reader's over the link)
                                           dsp.FSC_TABLES_DDR,                             # (RIFT v0.16: ORGAN's over the link)
                                           # (RIFT v0.42: SILT's over the link)
                                           # (RIFT v0.41: LIGATURE's over the link)
@@ -481,11 +487,13 @@ def test_every_table_perc_reads_is_loaded_by_a_span():
     sdata, at = SL.tables_bytes()
     assert loaded(L.sin, sdata[at["sin"]:at["pow2"]]), "PERC's sine (AMD) is not loaded"
     from dnfw.perc import program as PP
-    if PP.RIFT:   # RIFT: the head reads no table, but the sample machines read PERC's: they stay
-        assert any(x[0].startswith("PERC tables") for x in dsp.ddr_spans())
     pdata, at_ = PM.tables_bytes()
     if PP.RIFT:   # RIFT v0.41: only the exp2 table the sample machines read is shipped (no PERC voice reads tan)
         pdata = pdata[:at_["tan"]]
+        # RIFT v0.44: over the link (the sample voices wait for READY), where PERC's layout reads it
+        o_ = L.tables - dsp.LINK_TABLES_DDR
+        assert dsp.link_tables()[o_:o_ + len(pdata)] == pdata, "PERC's tables are not sent over the link"
+        return
     assert loaded(L.tables, pdata), "PERC's tables are not loaded"
 
 
@@ -524,7 +532,17 @@ def test_rift_link_tables():
     o_ = dsp.JUNCTION_TABLES_DDR - dsp.LINK_TABLES_DDR
     assert data[o_:o_ + len(JNP_.tables_bytes())] == JNP_.tables_bytes()
     assert dsp.CHORUS_TABLES_DDR + len(CHD_.tables_bytes()) <= dsp.JUNCTION_TABLES_DDR
-    assert len(data) == ((dsp.JUNCTION_TABLES_DDR - dsp.LINK_TABLES_DDR + len(JNP_.tables_bytes()) + 63) & ~63)
+    # RIFT v0.44: the sample machines' after JUNCTION's: PERC's exp2 (its tan's room kept, never sent), the DT2 reader's
+    assert dsp.JUNCTION_TABLES_DDR + len(JNP_.tables_bytes()) <= dsp.PERC_TABLES_DDR
+    from dnfw.perc import machines as PM_
+    pd_, pat_ = PM_.tables_bytes()
+    assert dsp.PERC_TABLES_DDR + len(pd_) <= dsp.SMP_TABLES_DDR
+    for at_, tb in ((dsp.PERC_TABLES_DDR, pd_[:pat_["tan"]]), (dsp.SMP_TABLES_DDR, dsp._smp_tables())):
+        o_ = at_ - dsp.LINK_TABLES_DDR
+        assert data[o_:o_ + len(tb)] == tb and not any(a == at_ for _, a, _ in dsp.ddr_spans())
+    from dnfw.sampler import live as SLV_
+    assert SLV_.layout().T["exp2"] == dsp.PERC_TABLES_DDR and SLV_.layout().T["poly"] == dsp.SMP_TABLES_DDR
+    assert len(data) == ((dsp.SMP_TABLES_DDR - dsp.LINK_TABLES_DDR + len(dsp._smp_tables()) + 63) & ~63)
     voff = dsp.SMEAR_VTABLES_DDR - dsp.LINK_TABLES_DDR
     assert data[voff:voff + len(SD.table_bytes("vtables"))] == SD.table_bytes("vtables")
     assert dsp.LINK_TABLES_DDR + len(data) <= dsp.LINK_READY_DDR

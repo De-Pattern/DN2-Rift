@@ -297,6 +297,13 @@ MVERB_SW = 0xB80000 + (MVERB_L2_LOAD - 0x20000000) // 2
 MVERB_SAVE_DM = SMEAR_LANE0_L2 - 0x100          # 29 words
 MVERB_DDR = 0x82690000                          # 0x100 + 67,584 words, to 0x826d2100 (SMEAR's DDR at 0x82700000)
 MVERB_SITE_SW = 0xB8370C
+# RIFT v0.44, track routing (dnfw.route.program, docs/routing.md; after kittito's fork): route.asm (wr_rz) in
+# mverb's room after its code and its 256 bytes of NOPs (mverb.asm's end is checked below), its words
+# after it, below perc.asm; entered by a JUMP at the first instruction of stock's per-track routing
+ROUTE_L2_LOAD = 0x200B4000
+ROUTE_SW = 0xB80000 + (ROUTE_L2_LOAD - 0x20000000) // 2
+ROUTE_DATA_L2 = 0x200B4700                        # dnfw.route.program.D_NAMES (47 words), to perc.asm's 0x200b4800
+ROUTE_SITE_SW = 0x1C1F1E
 MVERB_SITE_STOCK = bytes.fromhex("0418b8001a2dfe5f0281d014c09fb8001437")
 SMEAR_VB_L2 = 0x200A0000                     # program.VLayout (9.2 KB)
 SMEAR_SCR_L2 = 0x200A2800                    # the stage's words (64 B)
@@ -323,6 +330,18 @@ STRATA_TABLES_DDR = LINK_TABLES_DDR + 0x8C00
 SILT_TABLES_DDR = LINK_TABLES_DDR + 0x9280
 CHORUS_TABLES_DDR = LINK_TABLES_DDR + 0x9540
 JUNCTION_TABLES_DDR = LINK_TABLES_DDR + 0x9840   # RIFT v0.43: JUNCTION's knobs and its six networks (DIGIDRUM's slot)
+# RIFT v0.44 (JUNCTION's HAT METAL took the DSP image past the 1 MiB upload buffer): the sample machines' tables over the
+# link too: PERC's exp2 (their pitch; PERC's tan after it is never shipped nor read, its room kept) and the DT2
+# reader's coefficients. The sample voices stay silent until READY's magic (dnfw.sampler.program: the voice is
+# not rendered, its block zeroed); 0x81216000 and 0x81218000 in DDR until v0.43
+# (past +0x11b84: the Machinedrum's host tables, which the PERC and Monomachine models' tests still place over the
+# link's start, never reach them)
+PERC_TABLES_DDR = LINK_TABLES_DDR + 0x12000      # 4,108 B of room (exp2's 2,052 sent), to +0x1300c
+SMP_TABLES_DDR = LINK_TABLES_DDR + 0x13100       # 6,164 B, to +0x14914
+# RIFT v0.44: JUNCTION's HAT METAL words (dnfw.junction.program.MET) for the voice being rendered, in L1 where
+# nothing of RIFT's reads: inside GRAN's former state (GRAN retired, not built; 0x2e4b00..0x2e5300), below the
+# Monomachine's render scratch (0x2e5400) and past v0.45's a2f state (to 0x2e4800). (The v0.44 review's M-C2.)
+JUNCTION_METAL_L1 = 0x2E5000
 SMEAR_STATE_DDR = SMEAR_DDR + 0x14000        # 16 x 512 B
 SMEAR_LANE0_DDR = SMEAR_DDR + 0x18000        # P, RING (16,392 B each lane)
 SMEAR_LANE1_DDR = SMEAR_DDR + 0x1C800
@@ -387,7 +406,8 @@ def objects() -> dict[str, bytes]:
     return {name: sharc_object.load_bytes(bytes.fromhex(spec[name]["object_parcels_be"]))
             for name in ("perc", "smp", "entry_jump", "idle_load", "idle_jump", "block_count",
                          "entry_mark", "emark_jump", "lookup_ptr", "ping",
-                         "pvmix", "pvmix_jump", "fascia", "smear", "mverb", "mverb_jump")}
+                         "pvmix", "pvmix_jump", "fascia", "smear", "mverb", "mverb_jump",
+                         "route", "route_jump", "route_site_stock")}
 
 
 def pvmix_object() -> bytes:
@@ -477,9 +497,7 @@ def ddr_spans() -> list[tuple[str, int, bytes]]:
         # v0.29 and v0.30). The sine only; test_waverider_dsp checks every table PERC reads
         # is loaded by a span.
         ("PERC's amp-modulation sine (SHFT's table, kept for AMD)", SHFT_TABLES_DDR, _perc_sine()),
-        ("PERC tables", PERC_TABLES_DDR, _perc_tables()),
-        ("the DT2 sample reader's coefficients (from the owner's DT2 image; v0.18)", SMP_TABLES_DDR,
-         _smp_tables()),
+        # (RIFT v0.44: "PERC tables" and the DT2 sample reader's coefficients over the link: link_tables)
         ("FASCIA's tables (dnfw.fascia.program.tables_bytes; v0.45)", FSC_TABLES_DDR, _fsc_tables()),
         *((("PLATEAU's records (dnfw.plateau.program.tables_bytes; RIFT v0.17)", PLATEAU_TABLES_DDR, _plt_tables()),)
           if _plt_types.ON_DSP else ()),
@@ -519,9 +537,12 @@ def link_tables() -> bytes:
     # RIFT v0.26: the FFT vocoder off: its quarter sine and swap pairs are never read, so they are not sent
     tabs += [(LIG_TABLES_DDR, _lig_tables()), (STRATA_TABLES_DDR, _str_tables()),
              (SILT_TABLES_DDR, _silt_tables()), (CHORUS_TABLES_DDR, _chr_tables()),   # RIFT v0.42
-             (JUNCTION_TABLES_DDR, _jnc_tables())]   # RIFT v0.43: JUNCTION
+             (JUNCTION_TABLES_DDR, _jnc_tables()),   # RIFT v0.43: JUNCTION
+             (PERC_TABLES_DDR, _perc_tables()), (SMP_TABLES_DDR, _smp_tables())]   # RIFT v0.44: the sample machines'
     tabs.sort()
     size = (max(at + len(d) for at, d in tabs) - LINK_TABLES_DDR + 63) & ~63
+    if LINK_TABLES_DDR + size > 0x84000000 + _smp_types.WIRE_AREA:   # RIFT v0.44 (its review's T-C3): the WIRE area starts 256 KB in
+        raise DspError(f"the link's tables ({size:#x} B) run into the WIRE area")
     if size > _smp_types.TABLE_ROOM - 512:     # RIFT v0.42: the pool's table area (READY's word at its end)
         raise DspError(f"the link's tables ({size:#x} B) do not fit the table area ({_smp_types.TABLE_ROOM:#x})")
     out = bytearray(size)
@@ -675,6 +696,14 @@ def l2_spans() -> list[tuple[str, int, bytes]]:
     if PERC_L2_LOAD - MVERB_L2_LOAD - len(code) < 256:   # RIFT v0.41: perc.asm after it in its room
         raise DspError(f"mverb.asm ({len(code)} bytes) runs into perc.asm at {PERC_L2_LOAD:#x}")
     out.append(("mverb.asm (wr_mv), in L2 (RIFT v0.21)", MVERB_L2_LOAD, code + bytes(256)))
+    if MVERB_L2_LOAD + len(code) + 256 > ROUTE_L2_LOAD:
+        raise DspError(f"mverb.asm ({len(code)} bytes) runs into route.asm at {ROUTE_L2_LOAD:#x}")
+    code = obj["route"]                          # RIFT v0.44: track routing's zero routine
+    from ..route import program as _RP
+    if ROUTE_L2_LOAD + len(code) + 128 > ROUTE_DATA_L2 or _RP.layout().data_end > PERC_L2_LOAD:
+        raise DspError(f"route.asm ({len(code)} bytes) or its words run into what follows")
+    out.append(("route.asm (wr_rz), in L2 (RIFT v0.44)", ROUTE_L2_LOAD, code + bytes(128)))
+    out.append(("route.asm's words, in L2 (zeros; RIFT v0.44)", ROUTE_DATA_L2, bytes(_RP.layout().data_end - ROUTE_DATA_L2)))
     out.append(("SMEAR's stage words, in L2 (zeros: the power-on flag; RIFT v0.16)", SMEAR_SCR_L2, bytes(64)))
     return out
 
@@ -738,7 +767,11 @@ def placements() -> list[dict]:
             {"what": f"patch: the stock reverb core's call at sw {MVERB_SITE_SW:#x} -> JUMP {MVERB_SW:#x} "
                      "(RIFT v0.21: the master reverb, then on past the call)",
              "load_address": f"{l2_sw_to_load(MVERB_SITE_SW):#010x}", "bytes": len(MVERB_SITE_STOCK),
-             "stock": MVERB_SITE_STOCK.hex(), "new": (obj["mverb_jump"] + MVERB_SITE_STOCK[6:]).hex()}]
+             "stock": MVERB_SITE_STOCK.hex(), "new": (obj["mverb_jump"] + MVERB_SITE_STOCK[6:]).hex()},
+            {"what": f"patch: stock's per-track routing's first instruction at sw {ROUTE_SITE_SW:#x} -> JUMP {ROUTE_SW:#x} "
+                     "(RIFT v0.44: routed tracks' lanes zeroed, then that instruction)",
+             "load_address": f"{sw_to_load(ROUTE_SITE_SW):#010x}", "bytes": 6,
+             "stock": obj["route_site_stock"].hex(), "new": obj["route_jump"].hex()}]
     return out
 
 
@@ -867,6 +900,10 @@ def section7(stock: bytes) -> bytes:
         raise DspError("sw 0xb8370c is not the stock reverb core's `CALL 0xb82d1a (DB)` and its two pushes")
     if len(obj["mverb_jump"]) != 6:
         raise DspError("the master reverb's JUMP is not one 48-bit instruction")
+    if bootstream.read_span(stock, sw_to_load(ROUTE_SITE_SW), 6) != obj["route_site_stock"]:
+        raise DspError(f"sw {ROUTE_SITE_SW:#x} is not the stock `MODIFY(I7, -16) (NW);` (the per-track routing's first)")
+    if len(obj["route_jump"]) != 6:
+        raise DspError("the routing's JUMP is not one 48-bit instruction")
     if len(obj["emark_jump"]) != len(CALL_SITE_STOCK):
         raise DspError(f"the entry-mark JUMP is {len(obj['emark_jump'])} bytes, not {len(CALL_SITE_STOCK)}")
     lookup = struct.unpack("<8I", bootstream.read_span(stock, dm_to_load(LOOKUP_DM), 32))
@@ -891,6 +928,7 @@ def section7(stock: bytes) -> bytes:
     bootstream.write_span(out, sw_to_load(CALL_SITE_SW), obj["emark_jump"])
     bootstream.write_span(out, sw_to_load(PVMIX_SITE_SW), obj["pvmix_jump"])
     bootstream.write_span(out, l2_sw_to_load(MVERB_SITE_SW), obj["mverb_jump"])
+    bootstream.write_span(out, sw_to_load(ROUTE_SITE_SW), obj["route_jump"])   # RIFT v0.44
     result = bytes(out)
     walked = bootstream.walk(result)
     if not walked.complete or walked.stopped_at != len(result):

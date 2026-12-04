@@ -428,10 +428,19 @@ static int rt_take(volatile u32 *w, volatile u32 *gen, u32 *seen)
     return 1;
 }
 
+/* RIFT v0.44 (after kittito's fork, its v0.640): the routes' record (csrc/waverider/route.c), to the pool's
+ * RO_OFFSET: when a new one is built (three times: one may be lost) and, while any route is set, every half
+ * second, when no command, REC trig or blank is going */
+extern volatile u32 ro_cur, ro_gen;
+extern u32 ro_words[2][RO_WORDS];
+static u32 ro_sent __attribute__((section(".data"))) = 0, ro_left __attribute__((section(".data"))) = 0,
+           ro_last __attribute__((section(".data"))) = 0;
+u32 smp_ro_sends __attribute__((section(".data"))) = 0;
+
 void smp_tdm(u32 h)
 {
     periods++;
-    u32 cw[CMD_WORDS];
+    u32 cw[CMD_WORDS], rw[RO_WORDS];
     if (smp_blank_req != blank_seen) {
         blank_seen = smp_blank_req;
         blank_left = BLANK_PACKETS;
@@ -442,19 +451,38 @@ void smp_tdm(u32 h)
     int is_rt = rt_left != 0;
     int is_cmd = is_rt || cmd_tail != cmd_head;
     int is_blank = !is_cmd && blank_left;
+    int is_ro = 0;
+    if (!is_cmd && !is_blank && ro_gen) {       /* RIFT v0.44: the routes' record */
+        if (ro_gen != ro_sent) {
+            ro_sent = ro_gen;
+            ro_left = 3;
+        }
+        /* (the v0.44 release review's R-C1: every 750 periods with no route too, so an empty record the DSP
+         * missed three times, or anything else left at its place in DDR, is put right) */
+        if (ro_left || periods - ro_last >= 750u) {
+            const u32 *src = ro_words[ro_cur & 1u];
+            for (int j = 0; j < RO_WORDS; j++)
+                rw[j] = src[j];
+            is_ro = 1;
+        }
+    }
     if (is_rt)
         for (int j = 0; j < CMD_WORDS; j++)
             cw[j] = rt_cw[j];
     else if (is_cmd)                            /* a command first: the command block's words */
         for (int j = 0; j < CMD_WORDS; j++)
             cw[j] = cmdq[cmd_tail % CMDQ][j];
-    if (is_cmd || is_blank || (job_data && job_fast_next < job_n)) {
+    if (is_cmd || is_blank || is_ro || (job_data && job_fast_next < job_n)) {
         volatile u32 *t = TDM_TX(h);
         u32 k = job_fast_next, n = job_n - k, off = job_base + k;
         if (is_cmd) {
             k = 0;
             n = CMD_WORDS;
             off = CMD_OFFSET / 4u;
+        } else if (is_ro) {
+            k = 0;
+            n = RO_WORDS;
+            off = RO_OFFSET / 4u;
         } else if (is_blank) {
             u32 at = (BLANK_PACKETS - blank_left) * RX_WORDS;
             k = 0;
@@ -471,7 +499,7 @@ void smp_tdm(u32 h)
         UNIT(2, off);
         UNIT(3, off >> 16);
         for (u32 j = 0; j < RX_WORDS; j++) {
-            u32 w = j >= n || is_blank ? 0 : is_cmd ? cw[j] : le32(job_data + 4u * (k + j));
+            u32 w = j >= n || is_blank ? 0 : is_cmd ? cw[j] : is_ro ? rw[j] : le32(job_data + 4u * (k + j));
             UNIT(4 + 2 * j, w);
             UNIT(5 + 2 * j, w >> 16);
         }
@@ -481,7 +509,12 @@ void smp_tdm(u32 h)
         t[16 * 31 + 8 + 7] = TDM_TAG << 16 | (sum & 0xFFFFu);
 #undef UNIT
         seq++;
-        if (is_blank) {
+        if (is_ro) {
+            if (ro_left)
+                ro_left--;
+            ro_last = periods;
+            smp_ro_sends++;
+        } else if (is_blank) {
             blank_left--;
             smp_blank_sent++;
         } else if (!is_cmd)

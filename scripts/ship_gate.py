@@ -179,6 +179,7 @@ TESTS = ["test/test_safety.py", "test/test_mods_list.py", "test/test_mods_platfo
          "test/test_fascia_coldfire.py",                    # v0.45: FASCIA on the ColdFire (type 18)
          "test/test_fascia_program.py",                     # v0.45: FASCIA's DSP program (run mode = live.py)
          "test/test_junction_program.py",   # RIFT v0.43: JUNCTION (run mode = live.py), DIGIDRUM's slot
+         "test/test_route_program.py", "test/test_route_layout.py",   # RIFT v0.44: routing (DSP, the screen's layout)
          # RIFT v0.16: SMEAR: its transform, grains, voice and stage (run mode = live.py)
          "test/test_smear_fft.py", "test/test_smear_grn.py", "test/test_smear_live.py", "test/test_smear_program.py",
          "test/test_smear_voice.py", "test/test_smear_stage.py", "test/test_logos.py",
@@ -245,7 +246,7 @@ EMU = (("meter", "DSP load meter (ColdFire)"),
        ("slice", "SLICE menus and SLICES keys (ColdFire)"),
        ("samplist", "sample list, browser, playhead (ColdFire)"),
        ("colsw", "MACHINE SEL columns, SYN held (ColdFire)"),
-       ("machines", "every machine through MACHINE SEL's own list; a power-on with ours on the tracks (ColdFire)"),
+       ("machines", "every machine through MACHINE SEL's own list; a power-on with ours on the tracks; ROUTE AUDIO TO (ColdFire)"),
        ("drive", "+DRIVE browser (ColdFire)"),
        ("drivenav", "+DRIVE keys and long names (ColdFire)"),
        ("jump", "DIRECT JUMP (ColdFire)"),
@@ -4001,12 +4002,21 @@ def main() -> int:
                 return False, out[-800:]
             rc, out = run("machines: MACHINE SEL", ms_cmd, logs, env=MB_ENV, trace=tdir)
             good = rc == 0 and "machine sweep: PASS" in out
+            if not good:
+                return False, out[-800:]
+            # RIFT v0.44: SETUP > ROUTE AUDIO TO on the same power-on (scripts/emu_route_screen.py, after kittito's)
+            rc, out = run("machines: ROUTE AUDIO TO", rt_cmd, logs, env=MB_ENV, trace=tdir)
+            good = rc == 0 and "route screen: PASS" in out
             return good, (f"a power-on with types {mb_types} on the tracks, each track of ours drawn, and all "
                           f"{len(_cfm.LIST_NEW)} rows of MACHINE SEL's own list picked (VOICES 1 after a pick of "
                           f"types {list(_pgm.ONE_VOICE_TYPES())}, DYN after any other): no read below 0x40000000 "
-                          "by our code, no EXCEPTION" if good else out[-800:])
-        later("machines", "every machine through MACHINE SEL's own list; a power-on with ours on the tracks (ColdFire)",
-              "every machine, MACHINE SEL's own list (ColdFire)", [mb_cmd, ms_cmd, sorted(MB_ENV.items())], mb_body)
+                          "by our code, no EXCEPTION; SETUP > ROUTE AUDIO TO: routes made by holding and pressing "
+                          "[TRIG]s, a loop and a sixth target refused, the DSP's record checked, kept over NO and YES"
+                          if good else out[-800:])
+        rt_cmd = [a.venv, "-u", "scripts/emu_route_screen.py", "--snapshot", mb_snap, "--stock", stock_sec,
+                  "--png-dir", work / "route", "--json", work / "route.json"]
+        later("machines", "every machine through MACHINE SEL's own list; a power-on with ours on the tracks; ROUTE AUDIO TO (ColdFire)",
+              "every machine, MACHINE SEL's own list (ColdFire)", [mb_cmd, ms_cmd, rt_cmd, sorted(MB_ENV.items())], mb_body)
 
         # 6q. v0.33: the sample pages driven at random (scripts/emu_fuzz_ui.py: SAMP turns,
         # the list, the browser and its menu, page and [TRIG] keys, MACHINE SEL, the machine

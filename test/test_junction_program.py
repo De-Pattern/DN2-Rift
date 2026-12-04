@@ -105,3 +105,38 @@ def test_a_voice_rests_once_its_tail_is_under_the_floor():
             if not v.on:
                 break
         assert not v.on, (ty, n * L.SUB / L.FS)
+
+
+def test_v044_metal_words_have_their_own_place():
+    """the v0.44 review's M-C2: METAL's words at their fixed L1 place, past v0.45's a2f state, under the Monomachine's
+    render scratch"""
+    from dnfw.junction import program as JP
+    assert JP._met_place_ok()
+
+
+def test_v044_a_hats_network_rests_under_its_metal():
+    """the v0.44 review's M-B2 (O2): the network stops being worked out once its own peak is under the floor, the
+    metal rings on; a KICK has no metal and rests as before"""
+    from dnfw.junction import live as L
+    v = L.Voice()
+    kn = L.knobs("HAT", OPEN=127)
+    rested_at = None
+    for b in range(3000):
+        v.block(kn, trig=b == 0, note=60.0)
+        if v.mnq and rested_at is None:
+            rested_at = b
+        if not v.on:
+            break
+    assert rested_at is not None and rested_at * 32 < 0.5 * 48000 and b > rested_at + 100
+    k = L.Voice()
+    for b in range(400):
+        k.block(L.knobs("KICK"), trig=b == 0, note=36.0)
+        assert not k.mnq
+
+
+def test_v044_the_hats_rested_network_is_its_model():
+    """the program equals live through a HAT's network coming to rest under its metal (past block 150), then a
+    retrigger (the network sounds again)"""
+    kn = B.panel_knobs("HAT", OPEN=20)
+    a, b, first = B.compare(lambda k: kn, {1: 60.0, 260: 64.0}, 300)
+    assert first is None, first

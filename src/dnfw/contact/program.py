@@ -323,6 +323,7 @@ class CG(OP.OG):
         p.iop(12, 11, "+", 12)
         p.seti(1, 12)
         p.ldi(0, 0, 1)
+        p.st(C["outp"], 0)
         p.seti(4, 0, "the slot's buffer")
         p.ld(12, C["sp"])
         p.seti(1, 12)
@@ -344,6 +345,9 @@ class CG(OP.OG):
         p.fconst(3, 0.0)
         p.if_(7, "EQ", 3, lambda: p.loop_r(10, BLOCK, lambda: p.stpost(4, 3), one=11),
               lambda: p.loop_r(10, BLOCK, sample, one=11))
+        # RIFT v0.44: the tracks routed to this one (dnfw.route.program.fx_side), x g, after its source
+        from ..route import program as RP_
+        RP_.fx_side(p, RP_.layout(), C["mine"], C["outp"], C["gl"])
 
 
 def voice(p, L: Layout, t: int | None = None) -> CG:

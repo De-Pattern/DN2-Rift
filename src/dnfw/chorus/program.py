@@ -296,6 +296,9 @@ class HG(CNP.CG):
         # words may be anything: a NaN x 0 is NaN, and its own track's block is its own last output)
         p.if_(7, "EQ", 3, lambda: p.loop_r(10, BLOCK, lambda: p.stpost(4, 3), one=11),
               lambda: p.loop_r(10, BLOCK, sample, one=11))
+        # RIFT v0.44: the tracks routed to this one (dnfw.route.program.fx_side), x g, into the chorus
+        from ..route import program as RP_
+        RP_.fx_side(p, RP_.layout(), C["mine"], C["outp"], C["gl"])
         # the chorus's eight cells: DEL DEP SPD MIX FB, WID (127: mono reads none of it), LP, INP (64, unread)
         for j, cn in enumerate(("DEL", "DEP", "SPD", "MIX", "FB")):
             self.set(Mv("a", CC[f"P{j}"]), e(cn))

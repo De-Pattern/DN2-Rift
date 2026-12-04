@@ -145,6 +145,27 @@ LOAD_BOUND = 0x400DD286
 # 4 bytes in and left 4 bytes short, as arpmodes does (docs/memory-map.md).
 # (W5 to v0.5: DATA_CAVE 0x4028e958, CODE_CAVE 0x4029037c, NAME_CAVE 0x4028db24; now unused)
 
+# RIFT v0.44: ROUTE AUDIO TO's hooks (csrc/waverider/route.c, route_hooks.S; kittito's fork, its v0.640..v0.642,
+# renamed ro_*): the SETUP builder before its first TRACK item (PLAY MODE): `movea.l (a4),a0 ; movea.l 8(a0),a6`,
+# the append's look-up, becomes a jsr (ro_menu_first); TRACK LAYERING's view, made by our item, is ours (ro_ctor)
+ROUTE_SITES = (
+    (0x400B8D28, "20542c680008", "ro_menu_first", "SETUP's menu builder, before its first TRACK item: ROUTE AUDIO TO... added first (ro_menu_first)"),
+    (0x400B9C36, "4eb94010f99e", "ro_ctor", "TRACK LAYERING's view made: ours when ROUTE AUDIO TO made it (ro_ctor)"),
+)
+ROUTE_SLOTS = (
+    (0x40205DC0, 0x401101FC, "ro_key", "TRACK LAYERING's view's keys (vtable +8): route mode's (ro_key)"),
+    (0x40205DC8, 0x4010FB0A, "ro_draw", "TRACK LAYERING's view's draw (vtable +16): route mode's (ro_draw)"),
+    (0x40205E00, 0x4011003A, "ro_leds", "TRACK LAYERING's view's [TRIG] lights (vtable +72): route mode's (ro_leds)"),
+    (0x40205E74, 0x401101F2, "ro_leds_thunk", "... and through its LED interface (+104's vtable +8, ro_leds_thunk)"),
+)
+ROUTE_GUARDS = (
+    (0x4011D386, "206800104e90", "the screen's draw loop calls a view's draw (vtable +16) and reads no d0 after"),
+    (0x400B8D18, "2f054e922f044e922f034e922f024e92", "the SETUP builder's last PATTERN item done (its four dtors) where ro_menu_first goes"),
+    (0x400B8D2E, "42af008848780001", "... then the first TRACK item begins (clr, pea 1): d0, d1, a0, a1 not live"),
+    (0x400B8D9C, "4878000848780002", "... that item is the TRACK section's (2): ours goes in before it"),
+    (0x401101F2, "7098d1af0004", "the LED interface's thunk takes 104 off this (ro_leds_thunk does)"),
+)
+
 # Read, never written: what the edits rely on.
 GUARDS = (
     (0x400DC02A, "2f027264206f0008", "slot_to_id: saves d2, d1 = 100, a0 = slot"),
@@ -915,6 +936,18 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
          MACHSEL_COLSW_STOCK)
     edit(MACHSEL_COMMIT_SITE, bytes.fromhex("4eb9") + _long(csyms["smp_machine_commit"]),
          "MACHINE SEL's commit: between two sample machines SAMP is kept (rec.c)", MACHSEL_COMMIT_STOCK)
+
+    # RIFT v0.44: ROUTE AUDIO TO (kittito's): SETUP's TRACK section gets the item first, and TRACK LAYERING's
+    # view, made by it, is drawn, keyed and lit by route.c (its vtable's draw, key and LED slots, the thunk)
+    for va, want, why in ROUTE_GUARDS:
+        _need(content, va, bytes.fromhex(want), why)
+    for va, stock_hex, sym, what in ROUTE_SITES:
+        edit(va, bytes.fromhex("4eb9") + _long(csyms[sym]), what, bytes.fromhex(stock_hex))
+    for va, stock_ptr, sym, what in ROUTE_SLOTS:
+        edit(va, _long(csyms[sym]), what, _long(stock_ptr))
+    for name in ("ro_mask", "ro_words", "ro_cur", "ro_gen", "ro_view", "ro_held", "ro_refused", "ro_toggles",
+                 "ro_solves", "ro_said", "smp_ro_sends", "ro_open", "ro_load", "ro_draw", "ro_noted"):   # (ro_draw: emu_route_screen counts the draws)
+        layout[name] = csyms[name]
 
     # v0.25: modulation on SAMP steps through the loaded samples (link.c, smp_mod_apply)
     _need(content, MODAPPLY_SITE - 4, bytes.fromhex("2f002440"), "the driver pushes the mirror (move.l %d0,-(sp); movea.l %d0,%a2)")
