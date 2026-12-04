@@ -222,7 +222,7 @@ JUNCTION = {
     "BEHV": "Behaviour: AUTO the type's own; DISCH (discharge: softer), AVAL (avalanche: wilder), COLL (colliding charges), LTCH (latching junctions).",
 }
 CHORUS = {
-    "SRC": "What CHORUS plays: IN (both inputs, averaged), IN L, IN R, or another track T1..T16 (that track's sound after its own filter, amp and pan), as CONTACT's. Its own track is never its source (silence).",
+    "SRC": "What CHORUS plays: IN (both inputs, averaged), IN L, IN R, or another track T1..T16 (that track's sound after its own filter, amp and pan). Its own track is never its source (silence).",
     "GAIN": "The source's level going in: OFF, then -36.8 to +12 dB. 0.0 (the default) is the source as it is.",
     "DEL": "Delay: the voices' centre delay, about 0 to 22 ms (the Monomachine's).",
     "DEP": "Depth: how far the three voices sweep around the delay.",
@@ -758,7 +758,7 @@ def build() -> str:
     if CHM:
         s.append("<h2 id=\"chorus\">CHORUS (an FX machine)</h2>")
         s.append(p("The Monomachine's CHORUS as an FX machine: three voices on one sweep, the delay DEL deep by DEP, fed back through a lowpass, "
-                   "on your <b>input</b> or <b>another track</b>, then through the CHORUS track's own filter, amp, pan, sends, LFOs and p-locks. It is in MACHINE SEL's <b>FX</b> section, after CONTACT.",
+                   "on your <b>input</b> or <b>another track</b>, then through the CHORUS track's own filter, amp, pan, sends, LFOs and p-locks. It is in MACHINE SEL's <b>FX</b> section.",
                    "<b>To use it:</b> MACHINE SEL: Chorus on a free track. Set <b>SRC</b> (the track to chorus, or the input), then give it a note: while the note sounds (a long trig, a held key, KEYBOARD HOLD) the chorus plays, so the track's AMP envelope is its gate. "
                    "Its first 43 ms after it is picked are dry while its line fills (the Monomachine's own start-up). One chorus a track: a second note takes over. The source keeps its own dry sound, so MIX 127 (all wet) mixes with it as a send would.",
                    "It is mono: the CHORUS track's PAN and the stock's FX sends spread it."))
