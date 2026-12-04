@@ -4,6 +4,11 @@
 branch left `main`: 24 source files, the generated ColdFire and FASCIA code beside them). No message came with
 the firing; `rc/v0.46` is the newest `rc/*` with no review.
 
+**Fired again (2026-12-04, 20:04 UTC, after the second commit)** with the build session's line: v0.46, `rc/v0.46`,
+`6b041c61`, last released tag `v0.45`. The same commit and the same range as this report read (`rc/v0.46` has not
+moved): no second pass, nothing new. The report stands as it is at `2269123c`, pushed 18 minutes after the first
+firing.
+
 **How it was done.** By reading, and by running three things here:
 
 - JUNCTION's model (`dnfw.junction.live`), v0.45's against v0.46's, on cases of my own;
