@@ -73,6 +73,23 @@ M_HA1, M_HA2 = _hp_a(7500.0), _hp_a(7000.0)
 M_INC_MAX = F(0.499)                      # RIFT v0.44 (QA M-C1): an oscillator held under half the rate
 M_BB, M_BA1, M_BA2 = _bp(10500.0, 1.2)
 
+# RIFT v0.46 (the owner, 2026-12-04, the prototypes taken: "those are all excellent ... 100% in the next release"): METAL's
+# layer, its oscillators off, under two more types (the network itself untouched: its share 1).
+# SNARE: WIRE 96..127 fades in noise (high-passed at 1.8 kHz and band-passed at 5.2 kHz), decaying with DEC, held for
+# 1..6 samples toward 127 (crushed); below 96 v0.45's snare. CLAP: REBD 64..127 fades in hands: four band-passed bursts
+# (about 1.15 kHz, TUNE +-1.6 octaves), CLMP their spacing (one impact at 0, 16 ms apart at 127), then a tail (TAIL,
+# DEC); below 64 v0.45's clap. One layer, its coefficients a hit's (HAT's METAL as v0.44 had them, bit for bit)
+SN_HA1 = _hp_a(1800.0)
+SN_BB, SN_BA1, SN_BA2 = _bp(5200.0, 0.9)
+SN_GB = F(0.2)
+CL_HA1 = _hp_a(2500.0)
+CL_GB = F(0.5)
+CL_FAST = F(0.0045)                        # a burst's own decay (s)
+CL_GAINS = (F(0.75), F(0.9), F(0.8), F(1.0))
+CL_AT = (F(0.0), F(1.0), F(2.1), F(3.3))   # the bursts' places in spacings
+CL_TAIL = F(0.45)
+CL_Q2 = F(1.0 / (2.0 * 1.4))
+
 
 def _q(k):
     return F(F(k) * INV127)
@@ -209,6 +226,44 @@ class Hit:
         self.gain = F(T["gain"])
         # RIFT v0.44: HAT's METAL (see M_*)
         self.metal = ty == "HAT"
+        # RIFT v0.46: the layer's words (HAT's as v0.44's constants; SNARE's and CLAP's below)
+        self.layer, self.mosc, self.hold, self.ns = self.metal, self.metal, 1, 0
+        self.ha1, self.ha2 = M_HA1, M_HA2
+        self.bb, self.ba1, self.ba2 = M_BB, M_BA1, M_BA2
+        self.ng, self.hw, self.bw, self.gb = M_NG, F(1.0), F(0.5), M_GB
+        self.menv0, self.fk, self.sfin = F(1.0), F(0.0), F(0.0)
+        self.st, self.sg = [0] * 4, [F(0.0)] * 4
+        if ty == "SNARE" and kn[7] > 96:
+            amt = F(F(F(kn[7]) - F(96.0)) * F(1.0 / 31.0))
+            self.layer = True
+            self.mgs, self.mgn = F(0.0), F(amt * F(vel))
+            qd = _q(kn[3])
+            self.mk = _decay(F(F(0.022) * exp2f(F(F(4.4919) * qd))))
+            self.hold = 1 + int(F(F(F(5.0) * F(amt * amt)) + F(0.5)))
+            self.ha1, self.ha2 = SN_HA1, F(1.0)
+            self.bb, self.ba1, self.ba2 = SN_BB, SN_BA1, SN_BA2
+            self.ng, self.hw, self.bw, self.gb = F(1.0), F(0.8), F(0.9), SN_GB
+        if ty == "CLAP" and kn[5] > 64:
+            amt = F(F(F(kn[5]) - F(64.0)) * F(1.0 / 63.0))
+            self.layer = True
+            self.mgs, self.mgn = F(0.0), F(amt * F(vel))
+            qc, qt, qd = _q(kn[4]), _q(kn[7]), _q(kn[3])
+            sp = F(F(F(0.0004) + F(F(0.016) * F(qc * qc))) * F(FS))
+            self.ns = 4
+            self.st = [int(F(sp * a)) for a in CL_AT]
+            self.sg = list(CL_GAINS)
+            self.sfin = CL_TAIL
+            self.fk = _decay(CL_FAST)
+            self.mk = _decay(F(F(F(0.02) + F(F(0.25) * F(qt * qt))) + F(F(0.1) * qd)))
+            self.menv0 = F(0.0)
+            fc = F(F(1150.0) * exp2f(F(F(F(kn[1]) - F(64.0)) * F(1.0 / 40.0))))
+            t = F(fc * F(1.0 / FS))
+            sn, cs = sin_turns(t), sin_turns(F(t + F(0.25)))
+            al = F(sn * CL_Q2)
+            ia = recip(F(F(1.0) + al))
+            self.bb, self.ba1, self.ba2 = F(al * ia), F(F(F(-2.0) * cs) * ia), F(F(F(1.0) - al) * ia)
+            self.ha1, self.ha2 = CL_HA1, F(1.0)
+            self.ng, self.hw, self.bw, self.gb = F(1.0), F(0.25), F(1.6), CL_GB
         if self.metal:
             dz = _q(kn[7])
             ra = []
@@ -285,12 +340,14 @@ class Voice:
         self.cond = [0] * E_MAX
         self.dcx = self.dcy = F(0.0)
         self.h = None
+        self.fixc = False
         self.mrng = [0x6C8E9CF5 + slot]          # RIFT v0.44: METAL's noise
         self.mon = False
         self.mnq = False                         # RIFT v0.44 (QA M-B2): the network at rest, METAL ringing on
         self.mph = [F(0.0)] * M_OSC
         self.menv = F(0.0)
         self.mf = [F(0.0)] * 8                    # h1x h1y h2x h2y bx1 bx2 by1 by2
+        self.fenv, self.si, self.hc, self.mz = F(0.0), 0, 0, F(0.0)   # RIFT v0.46: the bursts, the hold
 
     def trig(self, kn: list, note: float, vel: float):
         h = Hit(kn, note, vel)
@@ -302,11 +359,13 @@ class Voice:
         self.cond = [0] * E_MAX
         self.h, self.on, self.n, self.e0 = h, True, 0, F(0.0)
         self.cc, self.ss = [F(1.0)] * E_MAX, [F(0.0)] * E_MAX
-        self.mon = h.metal                      # RIFT v0.44: METAL from each HAT trig
+        self.fixc = False                       # RIFT v0.46: the coefficients done once (DROP 0 everywhere)
+        self.mon = h.layer                      # RIFT v0.44: METAL from each HAT trig (v0.46: the layer)
         self.mnq = False
         if self.mon:
             self.mph = list(M_PH0)
-            self.menv = F(1.0)
+            self.menv = h.menv0
+            self.fenv, self.si, self.hc = F(0.0), 0, 0
 
     def _coefs(self):
         h, v, j = self.h, self.v, self.j
@@ -318,6 +377,9 @@ class Voice:
         if self.n <= h.ilen:
             self.e0 = F(en + F(1.0e-12))
         ratio = min(F(en * recip(self.e0)), F(4.0)) if self.n > h.ilen else F(1.0)
+        # RIFT v0.46 (the owner: "optimize at every possible turn"): no edge's rate moves with the charge (DROP 0 on
+        # every edge: HAT, CLAP, CYMBAL always) -> these coefficients are the hit's, done once (bit for bit)
+        self.fixc = all(h.drop[e] == F(0.0) for e in range(h.E))
         for e in range(h.E):
             f = F(h.rate[e] * F(F(1.0) + F(h.drop[e] * ratio)))
             t = F(f * DT)
@@ -331,7 +393,7 @@ class Voice:
         if not self.on:
             return out
         h, v, j, cond = self.h, self.v, self.j, self.cond
-        if not self.mnq:
+        if not self.mnq and not self.fixc:
             self._coefs()
         peak = npk = F(0.0)
         for i in range(SUB):
@@ -383,26 +445,41 @@ class Voice:
                 npk = max(npk, F(abs(y)))
             else:
                 y = F(0.0)
-            if self.mon:                        # RIFT v0.44: HAT's METAL
+            if self.mon:                        # RIFT v0.44: HAT's METAL (v0.46: SNARE's noise and CLAP's hands too)
                 sq = F(0.0)
-                for k in range(M_OSC):
-                    ph = F(self.mph[k] + h.minc[k])
-                    if ph >= F(1.0):
-                        ph = F(ph - F(1.0))
-                    self.mph[k] = ph
-                    sq = F(sq + F(1.0)) if ph < F(0.5) else F(sq - F(1.0))
-                nz = xs_bi(self.mrng)
-                src = F(self.menv * F(F(h.mgs * sq) + F(h.mgn * nz)))
+                if h.mosc:
+                    for k in range(M_OSC):
+                        ph = F(self.mph[k] + h.minc[k])
+                        if ph >= F(1.0):
+                            ph = F(ph - F(1.0))
+                        self.mph[k] = ph
+                        sq = F(sq + F(1.0)) if ph < F(0.5) else F(sq - F(1.0))
+                if self.si < h.ns and n == h.st[self.si]:     # a burst (CLAP)
+                    self.fenv = F(self.fenv + h.sg[self.si])
+                    if self.si == h.ns - 1:
+                        self.menv = F(self.menv + h.sfin)
+                    self.si += 1
+                if h.hold == 1:
+                    nz = xs_bi(self.mrng)
+                else:                                          # SNARE's top: held (crushed)
+                    if self.hc == 0:
+                        self.mz = xs_bi(self.mrng)
+                    nz = self.mz
+                    self.hc += 1
+                    if self.hc >= h.hold:
+                        self.hc = 0
+                src = F(F(self.menv + self.fenv) * F(F(h.mgs * sq) + F(h.mgn * nz)))
                 self.menv = F(self.menv * h.mk)
+                self.fenv = F(self.fenv * h.fk)
                 f = self.mf
-                h1 = F(M_HA1 * F(F(f[1] + src) - f[0]))
+                h1 = F(h.ha1 * F(F(f[1] + src) - f[0]))
                 f[0], f[1] = src, h1
-                h2 = F(M_HA2 * F(F(f[3] + h1) - f[2]))
+                h2 = F(h.ha2 * F(F(f[3] + h1) - f[2]))
                 f[2], f[3] = h1, h2
-                bo = F(F(F(M_BB * F(src - f[5])) - F(M_BA1 * f[6])) - F(M_BA2 * f[7]))
+                bo = F(F(F(h.bb * F(src - f[5])) - F(h.ba1 * f[6])) - F(h.ba2 * f[7]))
                 f[5], f[4] = f[4], src
                 f[7], f[6] = f[6], bo
-                y = F(F(y * M_NG) + F(F(h2 + F(F(0.5) * bo)) * M_GB))
+                y = F(F(y * h.ng) + F(F(F(h2 * h.hw) + F(bo * h.bw)) * h.gb))
             y = F(_sat(F(y * OUT_IN)) * OUT_CEIL)     # bounded: never past -0.9 dB whatever the knobs
             out[i] = y
             peak = max(peak, F(abs(y)))

@@ -5596,6 +5596,15 @@ def step_junction(init, sound, machines) -> dict:
         rr = run_blocks(init, lambda b, kt=kt: dd_frame(sound, machines, {0: (kt, 55.0)}, trig=(0,) if b in (1, 12) else ()), n)
         judge(f"{ty} defaults: a note, a retrigger", rr, dd_live(lambda b, kt=kt: kt, {1: 55.0, 12: 55.0}, n, 0))
         ok_types = ok_types and res[f"{ty} defaults: a note, a retrigger"]["ok"]
+    # RIFT v0.46: SNARE's noise (WIRE's top, held at 127) and CLAP's hands (REBD's top, CLMP spread), on the DSP
+    for nm, ty, kw in (("SNARE's noise, WIRE 127", "SNARE", dict(WIRE=127, DEC=110)),
+                       ("SNARE's noise, WIRE 105", "SNARE", dict(WIRE=105)),
+                       ("CLAP's hands, REBD 120, CLMP 90", "CLAP", dict(REBD=120, CLMP=90, TAIL=100)),
+                       ("CLAP's hands, REBD 75 (the owner's panel)", "CLAP", dict(REBD=75, CLMP=56, TUNE=13, DEC=127, TAIL=26))):
+        kt = DB.panel_knobs(ty, **kw)
+        rr = run_blocks(init, lambda b, kt=kt: dd_frame(sound, machines, {0: (kt, 62.0)}, trig=(0,) if b in (1, 12) else ()), n)
+        judge(nm, rr, dd_live(lambda b, kt=kt: kt, {1: 62.0, 12: 62.0}, n, 0))
+        ok_types = ok_types and res[nm]["ok"]
     dk = DB.panel_knobs()
     rr = run_blocks(init, lambda b: dd_frame(sound, machines, {0: (dk, 55.0)}, trig=(0,) if b in (1, 12) else ()), n)
     judge("defaults: a note, a retrigger", rr, dd_live(lambda b: dk, {1: 55.0, 12: 55.0}, n, 0))

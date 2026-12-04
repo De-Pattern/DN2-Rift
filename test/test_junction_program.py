@@ -140,3 +140,27 @@ def test_v044_the_hats_rested_network_is_its_model():
     kn = B.panel_knobs("HAT", OPEN=20)
     a, b, first = B.compare(lambda k: kn, {1: 60.0, 260: 64.0}, 300)
     assert first is None, first
+
+
+@pytest.mark.parametrize("kw", [dict(WIRE=97), dict(WIRE=112, DEC=30), dict(WIRE=127, DEC=127)])
+def test_v046_the_snares_noise_is_its_model(kw):
+    """RIFT v0.46: SNARE's noise over WIRE 96 (its hold toward 127), the program bit for bit, retriggered"""
+    kn = B.panel_knobs("SNARE", **kw)
+    a, b, first = B.compare(lambda k: kn, {1: 60.0, 20: 60.0}, 50)
+    assert first is None, first
+
+
+@pytest.mark.parametrize("kw", [dict(REBD=65, CLMP=0), dict(REBD=100, CLMP=56, TUNE=13), dict(REBD=127, CLMP=127, TAIL=127, DEC=127)])
+def test_v046_the_claps_hands_are_their_model(kw):
+    """RIFT v0.46: CLAP's bursts over REBD 64 (each on its sample, the tail at the last), bit for bit, retriggered"""
+    kn = B.panel_knobs("CLAP", **kw)
+    a, b, first = B.compare(lambda k: kn, {1: 74.0, 30: 60.0}, 60)
+    assert first is None, first
+
+
+def test_v046_the_layer_changes_nothing_below_its_threshold():
+    """RIFT v0.46: WIRE 96 and REBD 64 and under are v0.45's snare and clap (no layer: its MON word 0)"""
+    for ty, kw in (("SNARE", dict(WIRE=96)), ("CLAP", dict(REBD=64))):
+        v = L.Voice(0)
+        v.block(L.knobs(ty, **kw), trig=True)
+        assert not v.mon
