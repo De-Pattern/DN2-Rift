@@ -6,6 +6,11 @@
 `098ed2ec` to `857b97cc` (22 files; the hand-written ones: `link.c`, `rec.c`, `chorus/`, `junction/`, the
 runner's and the emulator's steps, two tests, the manual's generators).
 
+**Fired again (2026-12-04, 23:02 UTC, after the second commit)** with the build session's line: v0.47, `rc/v0.47`,
+`857b97cc`, last released tag `v0.45`, the diff to be read from `rc/v0.46` (`098ed2ec`). The same commit and the
+same range as this report read (`rc/v0.47` has not moved): no second pass, nothing new. The report stands as it
+is at `2b59d79d`, first pushed 13 minutes after the first firing.
+
 **How it was done.** By reading, and by running four things here:
 
 - JUNCTION's model (`dnfw.junction.live`): CYMBAL with and without the plunk, cases of my own;
