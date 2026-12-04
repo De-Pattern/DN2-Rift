@@ -83,6 +83,17 @@ SN_HA1 = _hp_a(1800.0)
 SN_BB, SN_BA1, SN_BA2 = _bp(5200.0, 0.9)
 SN_GB = F(0.2)
 CL_HA1 = _hp_a(2500.0)
+# RIFT v0.47: CYMBAL's plunk (RING over 96)
+PK_HZ = F(330.0)                           # TUNE 64's pitch (E4); +-2.7 octaves over TUNE's travel
+PK_RATIO = tuple(F(x) for x in (1.0, 1.0, 1.0, 1.0, 5.4, 5.4))   # a tine: its fundamental, and its bright partial
+PK_GS = F(0.25)
+PK_GN = F(0.12)
+PK_TICK = F(1.5)                           # the tick's burst over the plunk's own envelope
+PK_FAST = F(0.0012)
+PK_Q2 = F(1.0 / (2.0 * 6.0))
+PK_HA1 = _hp_a(3000.0)
+PK_HW = F(0.35)
+PK_GB = F(0.9)
 CL_GB = F(0.5)
 CL_FAST = F(0.0045)                        # a burst's own decay (s)
 CL_GAINS = (F(0.75), F(0.9), F(0.8), F(1.0))
@@ -264,6 +275,27 @@ class Hit:
             self.bb, self.ba1, self.ba2 = F(al * ia), F(F(F(-2.0) * cs) * ia), F(F(F(1.0) - al) * ia)
             self.ha1, self.ha2 = CL_HA1, F(1.0)
             self.ng, self.hw, self.bw, self.gb = F(1.0), F(0.25), F(1.6), CL_GB
+        if ty == "CYMBAL" and kn[7] > 96:
+            # RIFT v0.47 (owner, 2026-12-04: "the very top of RING could ADD a plunk"): a thumb piano's plunk under
+            # the cymbal: four oscillators at TUNE's pitch and two at a tine's partial (5.4 x), through a band-pass
+            # at the pitch (Q 6), decaying with DEC, a short tick on top; the network untouched (its share 1)
+            amt = F(F(F(kn[7]) - F(96.0)) * F(1.0 / 31.0))
+            self.layer, self.mosc = True, True
+            fc = F(F(PK_HZ) * exp2f(F(F(F(kn[1]) - F(64.0)) * F(1.0 / 24.0))))
+            inc = F(fc * F(F(1.0) / F(FS)))
+            self.minc = [min(F(inc * r), M_INC_MAX) for r in PK_RATIO]
+            self.mgs, self.mgn = F(F(amt * F(vel)) * PK_GS), F(F(amt * F(vel)) * PK_GN)
+            qd = _q(kn[3])
+            self.mk = _decay(F(F(0.05) + F(F(0.3) * F(qd * qd))))
+            self.ns, self.st, self.sg = 1, [0, 0, 0, 0], [PK_TICK, F(0.0), F(0.0), F(0.0)]
+            self.fk = _decay(PK_FAST)
+            t = F(fc * F(1.0 / FS))
+            sn, cs = sin_turns(t), sin_turns(F(t + F(0.25)))
+            al = F(sn * PK_Q2)
+            ia = recip(F(F(1.0) + al))
+            self.bb, self.ba1, self.ba2 = F(al * ia), F(F(F(-2.0) * cs) * ia), F(F(F(1.0) - al) * ia)
+            self.ha1, self.ha2 = PK_HA1, F(1.0)
+            self.ng, self.hw, self.bw, self.gb = F(1.0), PK_HW, F(1.0), PK_GB
         if self.metal:
             dz = _q(kn[7])
             ra = []
