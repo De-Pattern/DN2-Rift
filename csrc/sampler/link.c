@@ -2331,6 +2331,22 @@ static int lp_slot __attribute__((section(".data"))) = -1;
 static int lp_into(int k) { return lp_k >= 0 && lp_slot == k; }   /* v0.40: LOAD TO PROJECT copying into K */
 static u32 lp_off __attribute__((section(".data"))) = 0, lp_bytes __attribute__((section(".data"))) = 0;
 static u32 lp_at __attribute__((section(".data"))) = 0;
+/* RIFT v0.47 (owner, 2026-12-04: "saved recordings should [not] fill [the recording area] up"): a take that has
+ * gone into +DRIVE > RECORDED (rs_poll) is then moved out of the recordings' area into the pool's own room
+ * (0..96 MB, 128..400 MB, as LOAD TO PROJECT places a sample), from its library copy, into its own slot: the
+ * slot keeps its number, name and every track that plays it; only where its frames lie changes, so the area
+ * is free for the next take. Nothing moves until the library holds the take whole (its entry written last);
+ * a slot changed meanwhile (re-recorded, trimmed, sliced, dropped) is left where it is; no room in the pool:
+ * left in the area, as before v0.47 */
+#define RLQ 8
+static signed char rl_q[RLQ] __attribute__((section(".data")));     /* the slot */
+static short rl_lk[RLQ] __attribute__((section(".data")));          /* its library entry */
+static u32 rl_addr[RLQ] __attribute__((section(".data")));          /* its frames' address when queued */
+static u32 rl_head __attribute__((section(".data"))) = 0, rl_tail __attribute__((section(".data"))) = 0;
+static int lp_move __attribute__((section(".data"))) = 0;           /* 1: lp_k is a move into lp_slot */
+static u32 lp_from __attribute__((section(".data"))) = 0;           /* .. and its frames' address before */
+u32 smp_rl_done __attribute__((section(".data"))) = 0;              /* takes moved out of the area (the gate) */
+u32 smp_rl_kept __attribute__((section(".data"))) = 0;              /* takes left in it (changed, or no room) */
 int smp_lp_done __attribute__((section(".data"))) = 0;       /* loaded since the browser asked */
 int smp_lp_full __attribute__((section(".data"))) = 0;       /* refused: no slot or no room */
 static int one_due __attribute__((section(".data"))) = -1;    /* a slot for the DSP, when idle */
@@ -2540,6 +2556,33 @@ static void lp_poll(void)
         one_due = -1;
         return;
     }
+    if (lp_k < 0 && rl_head != rl_tail) {          /* RIFT v0.47: a saved take out of the recordings' area */
+        int s = rl_q[rl_tail % RLQ], k = rl_lk[rl_tail % RLQ];
+        u32 from = rl_addr[rl_tail % RLQ];
+        rl_tail++;
+        const u8 *e = ENTRY(s);
+        u32 ns, fr = le32(e + 4);
+        (void)slice_table(e, &ns);
+        if (!dir_ok || !smp_lib_used(k) || le32(e) != from || fr != smp_lib_frames(k) || ns
+            || (u32)e[12] != (u32)smp_lib_fmt(k) || !is_recording((u32)s)) {
+            smp_rl_kept++;                           /* changed since: it stays where it is */
+            return;
+        }
+        u32 bytes = (fr * (e[12] ? 2u : 4u) + 511u) & ~511u;
+        u32 off = pool_room(bytes);                  /* (never in the recordings' area: pool_room's segments) */
+        if (!off) {
+            smp_rl_kept++;                           /* the pool full: it stays in the area */
+            return;
+        }
+        lp_k = k;
+        lp_slot = s;
+        lp_off = off;
+        lp_bytes = bytes;
+        lp_at = 0;
+        lp_move = 1;
+        lp_from = from;
+        return;
+    }
     if (lp_k < 0) {
         if (lp_head == lp_tail)
             return;
@@ -2574,12 +2617,34 @@ static void lp_poll(void)
         n = CHUNK;
     u8 *buf = smp_lib_stage();
     if (smp_lib_read(lp_k, lp_at, n, buf) != 0 || image_write(lp_off + lp_at, n, buf) != 0) {
+        if (lp_move)
+            smp_rl_kept++;
         lp_k = -1;                                   /* the +Drive refused: this one stops */
+        lp_move = 0;
         return;
     }
     lp_at += n;
     if (lp_at < lp_bytes)
         return;
+    if (lp_move) {                                   /* RIFT v0.47: the move's end: only its address changes */
+        u8 *e = ENTRY(lp_slot);
+        u32 ns;
+        (void)slice_table(e, &ns);
+        if (le32(e) != lp_from || le32(e + 4) != smp_lib_frames(lp_k) || ns) {
+            smp_rl_kept++;                           /* changed while it copied: left as it is */
+        } else {
+            put_le32(e, SMP_POOL_DDR + lp_off);
+            put_le32(LIBID(lp_slot), lib_id(smp_lib_sum(lp_k), SMP_POOL_DDR + lp_off));
+            if (smp_hi < lp_off + lp_bytes)
+                smp_hi = lp_off + lp_bytes;
+            dir_due = 1;
+            one_due = lp_slot;                       /* the DSP: the frames at their new place, then the entry */
+            smp_rl_done++;
+        }
+        lp_k = -1;
+        lp_move = 0;
+        return;
+    }
     u8 *e = ENTRY(lp_slot);                          /* done: the entry, the name */
     put_le32(e, SMP_POOL_DDR + lp_off);
     put_le32(e + 4, smp_lib_frames(lp_k));
@@ -2739,6 +2804,12 @@ static void rs_poll(void)
         put_le32(LIBID(rs_slot), lib_id(smp_lib_sum(lk), rs_addr));   /* the slot: that sample */
         dir_due = 1;
         smp_rs_done++;
+        if (is_recording((u32)rs_slot) && rl_head - rl_tail < RLQ) {   /* RIFT v0.47: then out of the area */
+            rl_q[rl_head % RLQ] = (signed char)rs_slot;
+            rl_lk[rl_head % RLQ] = (short)lk;
+            rl_addr[rl_head % RLQ] = rs_addr;
+            rl_head++;
+        }
         if (smp_rs_for == rs_slot)
             rs_result(rs_slot, 1);
     } else if (smp_rs_for == rs_slot) {

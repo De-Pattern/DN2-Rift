@@ -1290,15 +1290,27 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             and nfr == frames - 6 and fmt == 1 and fold == 1)
         facts["its data on the +Drive: exactly the trimmed frames"] = k >= 0 and on_disk(at, len(want)) == want
         facts["the slot is that library sample now (the +DRIVE browser: loaded)"] = k >= 0 and slot_of(k) == slot
-        facts["the pool's own copy untouched"] = img_at(e[0], len(want)) == want and entry_of(slot) == e
         facts["the recorder's word: on the +Drive (1)"] = long("smp_rs_last") == 1
-        facts["every write in the library's region or the pool's directory"] = all(
+        # RIFT v0.47: then moved out of the recordings' area, from the library's copy, into the pool's own room:
+        # the same slot, frames, rate and format; only its address (and LIBID's) changed; the area free of it
+        moved = run_until(lambda: long("smp_rl_done") >= 1, 3000)
+        run_until(lambda: False, 300)
+        e_m = entry_of(slot)
+        a_m = e_m[0] - base
+        facts["then moved out of the recordings' area: the same slot, frames, rate and format, its frames exact"] = (
+            moved and not (SM.REC_OFFSET <= a_m < SM.REC_END) and a_m >= SM.DATA_OFFSET and e_m[1:] == e[1:]
+            and img_at(e_m[0], len(want)) == want and long("smp_rl_kept") == 0)
+        facts["the slot is still that library sample at its new place"] = k >= 0 and slot_of(k) == slot and libid(slot) != 0
+        out["diag_move"] = {"moved": moved, "e": list(e), "e_m": list(e_m), "kept": long("smp_rl_kept")}
+        mv_lo, mv_hi = STORE_SECTOR + 1 + a_m // 512, STORE_SECTOR + 1 + (a_m + len(want) + 511) // 512
+        facts["every write in the library's region, the pool's directory or the moved take's place"] = all(
             s >= 0x700000 or STORE_SECTOR <= s < STORE_SECTOR + 1 + 64 or s in disk_before and disk_before[s] == disk[s]
             or s in (0x6D0000, 0x6D0001)    # the per-project lists' superblock (pools.c): a directory save's
+            or moved and mv_lo <= s < mv_hi  # RIFT v0.47: the moved take's own new place
             for s in disk)
         out["diag_writes_outside"] = sorted(hex(s) for s in disk if not (
             s >= 0x700000 or STORE_SECTOR <= s < STORE_SECTOR + 1 + 64 or s in disk_before and disk_before[s] == disk[s]
-            or s in (0x6D0000, 0x6D0001)))[:40]
+            or s in (0x6D0000, 0x6D0001) or moved and mv_lo <= s < mv_hi))[:40]
         final = dict(disk)
         bad = []
         for i, st_ in enumerate(snaps):
