@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-04T21:39:19+00:00",
+ "updated": "2026-12-04T21:41:28+00:00",
  "note": "Gating on the owner's laptop runner (v0.46, source 098ed2e).",
  "gates": [
   {
    "label": "v0.46 \u00b7 full gate (laptop)",
-   "done": 23,
+   "done": 24,
    "total": 75,
-   "frac": 0.307,
-   "status": "running: sharc_waverider_m5",
+   "frac": 0.32,
+   "status": "running: waverider_menu",
    "state": "run",
    "last": [
-    "recorder screen (ColdFire): FUNC+VOICE opens it, knob A moves SRC four detents a choice (3: none, 12: t",
     "stock questions and held keys (ColdFire): a stock question's YES is the question's; TRIG + YES is stock",
     "nothing of ours over a stock dialog (ColdFire): with the RECORDER open, a stock question, SAVING and it",
-    "FASCIA: MACHINE SEL, pages, p-locks, LFO names (ColdFire): FASCIA: MACHINE SEL's commit gives it its mo"
+    "FASCIA: MACHINE SEL, pages, p-locks, LFO names (ColdFire): FASCIA: MACHINE SEL's commit gives it its mo",
+    "ORGAN: MACHINE SEL, pages, p-locks, LFO names (ColdFire): ORGAN (on FASCIA's records): MACHINE SEL's co"
    ],
-   "log_written": "16:38"
+   "log_written": "16:40"
   }
  ]
 }
