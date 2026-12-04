@@ -45,11 +45,27 @@ def _glass_on() -> bool:
 
 
 HAS_GLASS = _glass_on()                          # RIFT v0.18: the FLTR type GLASS (v0.24 RUBBER; v0.28: pulled)
-HAS_A2F = have("dnfw.a2filters.program")         # RIFT v0.45: ANALOG 2's filters (w0ts), FLTR types 6..10
+def _a2f_on() -> bool:
+    try:
+        from dnfw.glass import coldfire as _gc     # RIFT v0.46: the filters out (glass.coldfire.ON False)
+        return bool(_gc.ON) and have("dnfw.a2filters.program")
+    except ImportError:
+        return False
+
+
+HAS_A2F = _a2f_on()                              # RIFT v0.45: ANALOG 2's filters (w0ts), FLTR types 6..10 (v0.46: out)
 HAS_CONTOUR = have("dnfw.contour.machines")      # RIFT v0.19: wave terrain
 HAS_SPALL = have("dnfw.spall.machines")          # RIFT v0.25: particles
 HAS_STRATA = have("dnfw.strata.machines")        # RIFT v0.41: the matter
-HAS_CONTACT = have("dnfw.contact.machines")      # RIFT v0.31: the FX machine
+def _contact_listed() -> bool:
+    try:
+        from dnfw.contact import machines as _cm   # RIFT v0.46: pulled from MACHINE SEL (the owner)
+        return bool(_cm.LISTED)
+    except ImportError:
+        return False
+
+
+HAS_CONTACT = _contact_listed()                  # RIFT v0.31: the FX machine (v0.46: out of MACHINE SEL)
 HAS_CHORUS = have("dnfw.chorus.machines")        # RIFT v0.33: kittito's Monomachine chorus, an FX machine
 
 
@@ -297,10 +313,10 @@ JUNCTION_OWN = {
     "THMP": "Thump: a heavier strike into the body.", "DROP": "Drop: how far the pitch falls as the charge drains.",
     "COMP": "Compress: the network pushed into its limits: denser, squashed.", "BODY": "Body: more of the low branch: weight and length.",
     "SNAP": "Snap: a sharper, shorter strike on the head.", "WOOD": "Wood: a duller, damped shell.",
-    "METL": "Metal: brighter, more metallic branches (on HAT, also the level of its metal: six square oscillators).", "WIRE": "Wires: the snare wires' breakdown noise.",
+    "METL": "Metal: brighter, more metallic branches (on HAT, also the level of its metal: six square oscillators).", "WIRE": "Wires: the snare wires' breakdown noise. From 97 up, white noise fades in under the body (high and bright, decaying with DEC); toward 127 it is crushed (held for a few samples): at the top it is mostly noise.",
     "OPEN": "Open: from closed to open hat (its network and its metal).", "WOSH": "Whoosh: more breakdown noise in the hat, and its metal's white noise.",
-    "DISS": "Dissonance: the metal's six oscillators from harmonic (bell-like) through the 808's metal (the middle) to wide and detuned (beating, abrasive).", "CLMP": "Clump: the claps' hands nearer together.",
-    "REBD": "Rebound: the claps bounce back.", "TAIL": "Tail: the clap's room tail.",
+    "DISS": "Dissonance: the metal's six oscillators from harmonic (bell-like) through the 808's metal (the middle) to wide and detuned (beating, abrasive).", "CLMP": "Clump: the claps' hands nearer together. With REBD over 64 it also spaces the hand claps: from one tight impact (0) to four claps about 16 ms apart (127).",
+    "REBD": "Rebound: the claps bounce back. From 65 up, four quick hand claps (band-passed noise, TUNE moves their pitch) fade in, then a short tail (TAIL and DEC set its length): CLMP spaces them.", "TAIL": "Tail: the clap's room tail.",
     "TIN": "Tin: a thinner, brighter metal.", "SHIM": "Shimmer: a sizzling, noisy edge.",
     "SPAN": "Span: the partials spread wider.", "RING": "Ring: a longer ring.",
     "PAD": "Padding: a softer mallet.", "ROOM": "Room: the shell's resonance around it.",
@@ -750,7 +766,7 @@ def build() -> str:
         s.append(table(CHM, CHORUS))
 
     s.append("<h2 id=\"routing\">Track routing</h2>")
-    s.append(p("Send a track through an FX machine (CONTACT, CHORUS) so it is heard through the effect and not on its own: SETUP (FUNC + FLTR), TRACK, <b>ROUTE AUDIO TO...</b>.",
+    s.append(p("Send a track through an FX machine (CHORUS) so it is heard through the effect and not on its own: SETUP (FUNC + FLTR), TRACK, <b>ROUTE AUDIO TO...</b>.",
                "<b>To route:</b> hold a track's [TRIG] and press the [TRIG] of each track it should feed; press a target again to take that route away. NO closes the screen. A track feeds at most five others (MAX 5), never back into itself (LOOP), and the screen refuses a route it has no lane to draw (FULL).",
                "<b>What you hear:</b> a track routed to an FX machine's track is added to that effect's own source (SRC), before its GAIN, and goes silent on its own, while it still feeds the delay, reverb and chorus sends at its own levels. Give the FX track a note first, as for its own SRC. A route to a track that is not an FX machine is kept but changes nothing: the screen says <b>NO FX</b> for a second when you make one.",
                "<b>Sends and Overbridge:</b> a routed track's delay, reverb and chorus sends stay dry, at its own levels, so with a send up you still hear it there. Its own Overbridge track stays dry and whole. Each hop through an FX track is one block (0.7 ms) later.",
@@ -900,6 +916,11 @@ def build() -> str:
 
 
 VERSIONS = [
+    ("0.46", "HANDS", ["JUNCTION: SNARE's WIRE adds noise from 97 up (crushed toward 127); CLAP's REBD adds hand claps from 65 up, CLMP their spacing. Below those values both sound as before.",
+                      "JUNCTION has its own section in MACHINE SEL, between the synths and the FX machines, and starts at one voice whenever you pick it.",
+                      "JUNCTION's scattering icons (WOSH, CHAOS, MORPH and the others) now come apart and gather again gradually as you turn.",
+                      "The RECORDER shows CUT and the take's real length when R.LEN asks for more than the room left (it used to cut the take short without a word).",
+                      "Removed: ANALOG 2's five filter types (a sound saved on one opens on Multi-Mode; Ladder and OTA come back on Lowpass 4's own page) and CONTACT (a saved CONTACT track still plays its source)."]),
     ("0.45", "FILTERS", ["Five filter types on every machine's FLTR page: ANALOG 2's SVF, Ladder, OTA, Diode and MS-20 (w0ts's dn2-wishes, after Optimist), two filters in series with their own envelope and key tracking."]),
     ("0.44", "ROUTING", ["Track routing (kittito's): SETUP, ROUTE AUDIO TO... sends a track through CONTACT or CHORUS, heard through the effect and not on its own, its sends kept. Hold a track's [TRIG], press its targets' [TRIG]s; up to five a track; the routes saved with the project.",
                          "JUNCTION's HAT gains metal: six square oscillators and white noise beside its network. METL sets the oscillators, WOSH the noise, DISS (CHIK's place) their ratios from harmonic through the 808's metal to wide and detuned; OPEN and DEC the length.",
