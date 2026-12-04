@@ -457,11 +457,23 @@ def spans() -> list[tuple[str, int, bytes]]:
         # machine of ours returns through it). PING's state span went with it; the stub pads
         # with zeros to REGION's end, so those bytes still load as zeros.
         ("ping.asm (wr_ping: the shared tail)", PING_CODE_DM, obj["ping"]),
-        ("a2f.asm (wr_a2f: ANALOG 2's filters; RIFT v0.45)", A2F_CODE_DM, obj["a2f"]),
-        ("ANALOG 2's filters: the slots' state and words (zeros), the mix tables (RIFT v0.45)", A2F_STATE_DM, _a2f_state()),
     ]
+    from ..glass import coldfire as _glc
+    if _glc.ON:
+        raw += [("a2f.asm (wr_a2f: ANALOG 2's filters; RIFT v0.45)", A2F_CODE_DM, obj["a2f"]),
+                ("ANALOG 2's filters: the slots' state and words (zeros), the mix tables (RIFT v0.45)", A2F_STATE_DM, _a2f_state())]
+    else:
+        # RIFT v0.46: ANALOG 2's filters out (glass.coldfire.ON False): nothing reads past the shared tail's NOPs up to
+        # JUNCTION's METAL place (PING's state and GRAN's code before v0.45, a2f's in v0.45), so it is not loaded (the
+        # DSP image's 1 MiB: about 18 KB back); JUNCTION's METAL place, the Monomachine render scratch and FASCIA's
+        # scratch after it load as zeros as before
+        tail = PING_CODE_DM + (len(obj["ping"]) + 64 + 0xFF) // 0x100 * 0x100
+        raw += [("not loaded (RIFT v0.46: the filters' room)", tail, None),
+                ("JUNCTION's METAL place, the Monomachine render scratch, FASCIA's scratch (zeros)", JUNCTION_METAL_L1, b"")]
     out = []
     for k, (what, at, payload) in enumerate(raw):
+        if payload is None:
+            continue
         end = raw[k + 1][1] if k + 1 < len(raw) else REGION[1]
         if len(payload) > end - at:
             raise DspError(f"{what} ({len(payload)} bytes) does not fit before {end:#x}")

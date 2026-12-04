@@ -672,12 +672,16 @@ class JG(OP.OG):
             self.set(self.M("mph", i), k(LV.M_PH0[i]))
         self.set(c("pn"), self.e(4) * k(LV.INV127))
         self.set(c("en"), (k(0.02) + k(0.4) * (c("pn") * c("pn"))) * exp2f((self.e(3) - k(64.0)) * k(1.0 / 64.0)))
-        self.set(self.M("mk"), decay(c("en")))
+        self.rt("j_mk", self.mk_of_en)
         self.set(self.M("mgs"), ((self.e(6) * k(LV.INV127)) * c("vv")) * k(LV.M_GS))
         self.set(self.M("mgn"), ((self.e(5) * k(LV.INV127)) * c("vv")) * k(LV.M_GN))
         self.set(self.M("menv"), k(1.0))
         self.layer_words(1, LV.M_HA1, LV.M_HA2, (LV.M_BB, LV.M_BA1, LV.M_BA2), LV.M_NG, 1.0, 0.5, LV.M_GB)
         self.iset(self.M("mon", isint=True), 1)
+
+    def mk_of_en(self) -> None:
+        """RIFT v0.46: the layer's decay a sample for an e-fold time of EN seconds (one routine for three callers)"""
+        self.set(self.M("mk"), decay(self.c("en")))
 
     def layer_words(self, mosc: int, ha1, ha2, bq, ng, hw, bw, gb) -> None:
         """RIFT v0.46: the layer's coefficients (live.Hit; BQ the band-pass's three, or None: set by the caller) and the
@@ -704,7 +708,8 @@ class JG(OP.OG):
         self.set(c("x"), (self.e(7) - k(96.0)) * k(1.0 / 31.0))
         self.fz(self.M("mgs"))
         self.set(self.M("mgn"), c("x") * c("vv"))
-        self.set(self.M("mk"), decay(k(0.022) * exp2f(k(4.4919) * (self.e(3) * k(LV.INV127)))))
+        self.set(self.c("en"), k(0.022) * exp2f(k(4.4919) * (self.e(3) * k(LV.INV127))))
+        self.rt("j_mk", self.mk_of_en)
         self.layer_words(0, LV.SN_HA1, 1.0, (LV.SN_BB, LV.SN_BA1, LV.SN_BA2), 1.0, 0.8, 0.9, LV.SN_GB)
         self.ev(w((k(5.0) * (c("x") * c("x"))) + k(0.5)), 0)
         p.trunc(0, 0)
@@ -731,10 +736,10 @@ class JG(OP.OG):
         self.ld(0, self.M("st", 0, isint=True))
         self.st(self.M("snx", isint=True), 0)
         self.set(self.M("sfin"), k(LV.CL_TAIL))
-        self.set(self.M("fk"), decay(k(LV.CL_FAST)))
+        self.set(self.M("fk"), k(LV._decay(LV.CL_FAST)))          # (a constant: live's own value)
         self.set(c("pn"), self.e(7) * k(LV.INV127))
         self.set(c("en"), (k(0.02) + k(0.25) * (c("pn") * c("pn"))) + k(0.1) * (self.e(3) * k(LV.INV127)))
-        self.set(self.M("mk"), decay(c("en")))
+        self.rt("j_mk", self.mk_of_en)
         self.fz(self.M("menv"))
         self.set(c("x"), k(1150.0) * exp2f((self.e(1) - k(64.0)) * k(1.0 / 40.0)))
         self.set(c("ir0"), c("x") * k(1.0 / LV.FS))
