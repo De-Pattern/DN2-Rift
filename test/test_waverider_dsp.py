@@ -297,17 +297,22 @@ def test_perc_code_is_in_l2_above_the_stock_image_and_below_the_uncached_window(
 
 
 def test_the_region_is_written_end_to_end_and_code_is_nop_padded():
+    from dnfw.glass import coldfire as _glc
     sp = dsp.spans()
     at = [a - dsp.LOAD_ALIAS for _, a, _ in sp]
     ends = [a - dsp.LOAD_ALIAS + len(p) for _, a, p in sp]
     assert at[0] == dsp.REGION[0] and ends[-1] == dsp.REGION[1]
-    assert all(e == a for e, a in zip(ends, at[1:]))           # no unwritten gap
+    gaps = [(e, a) for e, a in zip(ends, at[1:]) if e != a]
+    if _glc.ON:
+        assert not gaps                                        # no unwritten gap
+    else:                                                      # RIFT v0.46: the filters' room alone, after the tail's NOPs
+        assert len(gaps) == 1 and gaps[0][1] == dsp.JUNCTION_METAL_L1 and gaps[0][0] > dsp.PING_CODE_DM
     obj = dsp.objects()
     code_spans = [x for x in sp if "asm" in x[0]]
-    assert len(code_spans) == 5       # (the type lookup is data, not code; v0.26: RESONATOR, CZ gone; v0.27: GRAN; RIFT v0.45: a2f)
+    want = (obj["idle_load"], obj["block_count"], obj["entry_mark"], obj["ping"], *((obj["a2f"],) if _glc.ON else ()))
+    assert len(code_spans) == len(want)    # (the type lookup is data, not code; v0.26: RESONATOR, CZ gone; v0.27: GRAN; RIFT v0.45: a2f; v0.46: a2f out)
     # v0.11: Waverider's reader, loop and osc 2 are gone (their room is zeros); PERC is in L2
-    for (what, _, payload), code in zip(code_spans, (obj["idle_load"], obj["block_count"], obj["entry_mark"],
-                                                     obj["ping"], obj["a2f"])):
+    for (what, _, payload), code in zip(code_spans, want):
         assert payload[:len(code)] == code
         assert len(payload) - len(code) >= 64 and not any(payload[len(code):]), what
 
@@ -409,7 +414,8 @@ def test_smp_hands_on_to_ping_and_writes_only_saved_registers(name, nxt):
         assert name == "smear" or not re.search(r"DM\(I[035], M", ln), ln
     # RIFT v0.45: FASCIA's tail CALLs a2f.asm (ANALOG 2's filters, which RTS back), once; nothing else calls
     calls = [ln for ln in lines if re.search(r"\bCALL\b|\bDO\b|\bRTS\b", ln)]
-    assert calls == ([f"CALL {dsp.A2F_SW:#x};"] if name == "fascia" else []), calls
+    from dnfw.glass import coldfire as _glc
+    assert calls == ([f"CALL {dsp.A2F_SW:#x};"] if name == "fascia" and _glc.ON else []), calls   # RIFT v0.46: none with the filters out
     if name == "smear":                     # every L it zeroes, saved first and given back before the JUMP on
         for r in ("L0", "L3", "L5"):
             sv = [i for i, ln in enumerate(lines) if re.match(rf"DM\(0x[0-9a-f]+\) = {r};", ln)]
