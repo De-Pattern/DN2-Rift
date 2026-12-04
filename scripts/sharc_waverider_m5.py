@@ -5775,13 +5775,20 @@ def step_dcrush(init, sound, machines) -> dict:
         rows = {t: "" for t in tracks}
         for b in range(nb):
             fv = rr["fsc"][b] if b < len(rr.get("fsc", [])) else {}
+            bufs = rr["buffers"][b] if b < len(rr.get("buffers", [])) else None
             for t in tracks:
-                rows[t] += "x" if t in fv and V.peak(fv[t]["out"]) > 1e-4 else "."
+                # x: the voice ran (its block); f: left out, its buffer fading (v0.48's ramp); .: silent
+                if t in fv and V.peak(fv[t]["out"]) > 1e-4:
+                    rows[t] += "x"
+                elif bufs is not None and max(abs(v) for v in bufs[t]) > 1e-4:
+                    rows[t] += "f"
+                else:
+                    rows[t] += "."
         flick = {}
         for t, r in rows.items():
             n = 0
             for h0 in range(2, nb, every):
-                seg = r[h0:h0 + every].rstrip(".")
+                seg = r[h0:h0 + every].replace("f", ".").rstrip(".")
                 n += seg.count("x.") if "x" in seg else 0
             flick[t] = n
         key = f"K{K} {'SAFE' if mode == 0 else 'LOOSE'}"

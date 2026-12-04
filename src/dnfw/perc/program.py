@@ -245,6 +245,23 @@ def mnm_ages(p: Prog, L: M.Layout) -> None:
             p.if_(13, "LT", 12, lambda: (p.iconst(12, 1), p.iop(13, 13, "+", 12)), kind="i")
             p.iconst(12, 1 << u)
             p.iop(12, 3, "AND", 12)
+            # RIFT v0.48 (the owner's crushed JUNCTION hits; the runner's dcrush): on a JUNCTION or SILT slot a note
+            # struck again only because it was kept (left out on its block: KEPT_NOW) is not the newest: it ranks as
+            # struck when it first was, so hits struck together play in the order they started and the overflow
+            # waits, instead of each kept one outranking (and starving) the ones already sounding. FASCIA's held
+            # chord notes keep v0.42's way (kept: the newest)
+            from ..perc import guard as G_
+            from ..junction import machines as DGk
+            from ..silt import machines as SLk
+
+            def unkept(u=u):
+                p.ld(0, G_.KEPT_NOW)
+                p.iconst(1, 1 << u)
+                p.iop(0, 0, "AND", 1)
+                p.ifz(0, "NE", lambda: p.iconst(12, 0))
+            for ty_ in (DGk.TYPE, SLk.TYPE):
+                p.iconst(1, ty_)
+                p.if_(2, "EQ", 1, unkept, kind="i")
             p.ifz(12, "NE", lambda: p.iconst(13, 0))    # a note this block: the newest
             p.lsh(13, 13, 4)
             p.iconst(12, u)

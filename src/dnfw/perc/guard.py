@@ -872,5 +872,31 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
     # I4, not I5: I5 is the DT2 decimator's, used only pre-modified (its L5 may be a
     # circular length on the unit, which a post-modify would wrap into stock memory)
     p.seti(4, 9, "the slot's buffer")
-    p.iconst(8, 0)
-    p.loop(COUNT, 8, lambda: [p.stpost(4, 8) for _ in range(4)])
+
+    def zero():
+        p.iconst(8, 0)
+        p.loop(COUNT, 8, lambda: [p.stpost(4, 8) for _ in range(4)])
+    if steal_at <= STEAL_SHORT:
+        zero()
+        return
+
+    def ramp():
+        # RIFT v0.48: a SHORT_STAMPS voice left out fades from its last sample (the buffer's last word, the block
+        # before: still there) to 0 over the block, instead of a step to 0. A last sample not finite or 2 or more
+        # in size (its bits' magnitude, so a NaN or an inf counts) starts the ramp from 0: silence, as before
+        p.comment("v0.48: a fade from the voice's last sample to 0 over this block")
+        p.e("R8 = DM(31, I4);", "the block before's last sample")
+        p.iconst(12, 0x7FFFFFFF)
+        p.e("R9 = R8 AND R12;")
+        p.iconst(12, 0x40000000)
+        p.e("COMP(R9, R12);", "|x| >= 2, inf or NaN: from 0")
+        p.e("IF GE R8 = R8 XOR R8;")
+        p.fconst(12, 1.0 / 32.0)
+        p.e("F9 = F8 * F12;", "a 32nd a sample")
+        p.loop(COUNT, 8, lambda: [(p.e("F8 = F8 - F9;"), p.stpost(4, 8)) for _ in range(4)])
+    p.ld(11, GSTAMP)
+    p.iconst(10, 0)
+    for st_ in SHORT_STAMPS:
+        p.iconst(12, st_)
+        p.if_(11, "EQ", 12, lambda: p.iconst(10, 1), kind="i")
+    p.ifz(10, "NE", ramp, zero)
