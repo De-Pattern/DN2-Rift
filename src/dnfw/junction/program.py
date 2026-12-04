@@ -665,7 +665,7 @@ class JG(OP.OG):
         self.set(c("pn"), c("x") * c("vv"))
         self.set(self.M("mgs"), c("pn") * k(LV.PK_GS))
         self.set(self.M("mgn"), c("pn") * k(LV.PK_GN))
-        self.set(c("r0"), k(LV.PK_HZ) * exp2f((self.e(1) - k(64.0)) * k(1.0 / 24.0)))
+        self.set(c("r0"), k(LV.PK_HZ) * exp2f(c("semis") * k(float(F(1.0 / 12.0))) - (self.e(1) - k(64.0)) * k(1.0 / 24.0)))
         self.set(c("fi"), c("r0") * k(float(F(F(1.0) / F(LV.FS)))))
         for i in range(LV.M_OSC):
             self.set(self.M("minc", i), mn(c("fi") * k(LV.PK_RATIO[i]), k(LV.M_INC_MAX)))

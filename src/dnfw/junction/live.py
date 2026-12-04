@@ -281,7 +281,9 @@ class Hit:
             # at the pitch (Q 6), decaying with DEC, a short tick on top; the network untouched (its share 1)
             amt = F(F(F(kn[7]) - F(96.0)) * F(1.0 / 31.0))
             self.layer, self.mosc = True, True
-            fc = F(F(PK_HZ) * exp2f(F(F(F(kn[1]) - F(64.0)) * F(1.0 / 24.0))))
+            # (the v0.47 review's F-B4: the note too, as the network's pitch: TUNE an octave per 24, the note
+            # a semitone per note, PITCH FIXED none)
+            fc = F(F(PK_HZ) * exp2f(F(F(semis * F(1.0 / 12.0)) - F(F(F(kn[1]) - F(64.0)) * F(1.0 / 24.0)))))
             inc = F(fc * F(F(1.0) / F(FS)))
             self.minc = [min(F(inc * r), M_INC_MAX) for r in PK_RATIO]
             self.mgs, self.mgn = F(F(amt * F(vel)) * PK_GS), F(F(amt * F(vel)) * PK_GN)
