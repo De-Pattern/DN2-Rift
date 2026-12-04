@@ -223,6 +223,12 @@ static u32 rec_length(void)
     return f > full ? full : f;
 }
 
+/* RIFT v0.46: the frames R.LEN asks for, for the RECORDER's page (0xFFFFFF: MAX, as long as there is room) */
+u32 rec_wanted_frames(void)
+{
+    return rec_length();
+}
+
 /* v0.41: SAMP 1..123 (slots 0..122): the four recorder slots past them are the REC
  * buffers' (rectrig.c); a recording put there (v0.33..v0.40, a full pool) turned them off */
 static int next_empty(int from)

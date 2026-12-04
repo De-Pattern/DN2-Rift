@@ -3572,7 +3572,16 @@ void rec_screen_draw(void *c)
         LABEL(c, cx + 11, by0 + 16, "%s", state == 3 ? "AGAIN" : "RECORD");
         /* v0.48: three lines inside the box (rows 24..28, 30..34, 38..42): the third sat on the border */
         u32 secs = rec_room / 96000u;           /* int16 at 48 kHz */
-        LABEL(c, cx, by0 + 8, "%d S FREE", (int)(secs > 999 ? 999 : secs));
+        /* RIFT v0.46 (the owner: takes stopped at 8 or 16 steps whatever R.LEN said, with nothing on screen): when
+         * R.LEN asks for more than the room, the take's real length, before YES */
+        extern u32 rec_wanted_frames(void);
+        u32 want = rec_wanted_frames();
+        if (want != 0xFFFFFFu && want > rec_room / 2u) {
+            int ds = (int)(rec_room / 2u / 4800u);
+            LABEL(c, cx, by0 + 8, "CUT %d.%dS", ds / 10, ds % 10);
+        } else {
+            LABEL(c, cx, by0 + 8, "%d S FREE", (int)(secs > 999 ? 999 : secs));
+        }
         if (as_done >= 0 && rec_saved_slot >= 0)
             LABEL(c, cx, by0 + 2, "%d ON TRK %d", rec_saved_slot + 1, as_done + 1);
         else if (state == 3 && rec_saved_slot >= 0) {
