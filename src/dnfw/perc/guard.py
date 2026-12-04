@@ -123,6 +123,13 @@ AUDIBLE_COST = 8_000
 # costs a block or a few, never the rest of the note. (A voice left out keeps its state, so it resumes where it was.)
 # (v0.32, the release review's B4: in a row: a block the voice runs clears its strikes, guard._around_shared)
 STEAL_AT = 64
+# RIFT v0.48 (owner, 2026-12-04: seven JUNCTION tracks struck together sound crushed; "it should still ... elegantly drop
+# out"): the runner's dcrush step showed hits let in and out block by block (x.x.x), never stolen because a block
+# a voice ran cleared its strikes. For the shared walk's percussive machines (these stamps: SILT 3, JUNCTION 5) the
+# strikes are kept for the whole note and STEAL_SHORT of them stop the voice until its next note: a hit is heard
+# whole, or from its start to where it was stopped, never in pieces
+SHORT_STAMPS = (3, 5)
+STEAL_SHORT = 2
 # RIFT v0.32 (the runner's fstress: with voices no longer stolen at the second strike, a voice left out again and
 # again had its expected cost eased toward nothing, was let in on that, and ran the frame to 0.96): a voice's
 # expected cost is eased for its first EASE_AT strikes in a note only, so it is never expected below
@@ -672,13 +679,21 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
         if strikes is not None:
             # RIFT v0.32 (the release review, B4): a block the voice ran clears its strikes, so STEAL_AT
             # counts blocks left out in a row (about 43 ms), not scattered over a long note
-            p.ld(9, t_word)
-            p.lsh(9, 9, 2)
-            p.iconst(10, strikes)
-            p.iop(9, 10, "+", 9)
-            p.seti(5, 9)
-            p.iconst(8, 0)
-            p.sti(0, 5, 8)
+            def clear():
+                p.ld(9, t_word)
+                p.lsh(9, 9, 2)
+                p.iconst(10, strikes)
+                p.iop(9, 10, "+", 9)
+                p.seti(5, 9)
+                p.iconst(8, 0)
+                p.sti(0, 5, 8)
+            # RIFT v0.48: not for SHORT_STAMPS' machines (their strikes count over the whole note)
+            p.ld(8, GSTAMP)
+            p.iconst(9, 0)
+            for st_ in SHORT_STAMPS:
+                p.iconst(10, st_)
+                p.if_(8, "EQ", 10, lambda: p.iconst(9, 1), kind="i")
+            p.ifz(9, "EQ", clear)
     p.call("gafter" if strikes is None else "gafters", absolute(after))
 
 
@@ -761,6 +776,11 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
             p.sti(0, 4, 9)
             p.st(GSTRK, 9)                     # RIFT v0.32: the strikes, for the easing below
             p.iconst(10, steal_at)
+            if steal_at > STEAL_SHORT:         # RIFT v0.48: SHORT_STAMPS' machines stopped at STEAL_SHORT
+                p.ld(11, GSTAMP)
+                for st_ in SHORT_STAMPS:
+                    p.iconst(12, st_)
+                    p.if_(11, "EQ", 12, lambda: p.iconst(10, STEAL_SHORT), kind="i")
             p.if_(9, "GE", 10, steal, kind="i")
         p.ld(9, t_word)                        # I5 again: the slot's cost word
         p.lsh(9, 9, 2)
