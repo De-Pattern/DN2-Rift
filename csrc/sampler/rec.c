@@ -1168,6 +1168,25 @@ int smp_assign(int track, int slot)
     return 0;
 }
 
+/* RIFT v0.47 (owner, 2026-12-04: "do what [the DT2] does ... I do not want recordings taking up the reserved sample
+ * record ram"): does a track play SLOT now? 1 a track's sample machine has SAMP on it, 0 none, -1 not yet known
+ * (the recorder's own steps after a take, TRIM .. ASSIGN, still under way for it: ASSIGN may yet give it a track).
+ * link.c's move: played, the take moves into the project's own room; not played, it leaves the project and
+ * stays on the +Drive only, as the DT2 keeps a take that was saved but not assigned */
+int smp_slot_played(int slot)
+{
+    if (slot < 0 || slot > 126 || !KIT)
+        return 0;
+    if (rec_phase != PH_REC && trim_slot == slot)
+        return -1;
+    for (int t = 0; t < 16; t++) {
+        int ty = SOUND_TYPE(t);
+        if (SAMP_MACHINE(ty) && smp_samp_of(t) == slot + 1)
+            return 1;
+    }
+    return 0;
+}
+
 /* v0.25: SAMP on TRACK set to VALUE (0 OFF, k slot k - 1) as the knob sets it, and read */
 int smp_set_samp(int track, int value)
 {

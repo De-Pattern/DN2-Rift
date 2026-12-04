@@ -1275,6 +1275,12 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
         facts["trimmed: its entry starts 12 bytes in, 74,994 frames"] = e[0] == base + SM.REC_OFFSET + (16 << 20) + 12 and e[1] == frames - 6
         before_rows = lib_rows()
         disk_before = dict(disk)
+        # RIFT v0.47: a track plays it (track 0 a ONESHOT on SAMP 41, as ASSIGN leaves it), so it moves, not drops
+        kit_ = machine.long(0x800052A0)
+        snd0_ = kit_ + 52
+        keep_ty, keep_samp = machine.read(snd0_ + 0xDE, 1), machine.read(snd0_ + 20 + 2 * 43, 1)
+        machine.write(snd0_ + 0xDE, bytes([8]))
+        machine.write(snd0_ + 20 + 2 * 43, bytes([slot + 1]))
         # 1. queued as the FILE NAME's YES queues it; a power cut after every pass
         snaps = []
         call("smp_rec_store_named", slot, SENTINEL + 0x3000)
@@ -1368,6 +1374,13 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
         k2 = next((r[0] for r in lib_rows() if r not in rows1), -1)
         out["diag_send"] = {"mid": mid, "st_b": st_b, "k2": k2, "libid2": libid(slot2), "rs_last": long("smp_rs_last"),
                             "rs_done": long("smp_rs_done"), "e2": list(e2), "rows_new": [r for r in lib_rows() if r not in rows1]}
+        # RIFT v0.47: slot 41 (no track plays it), once whole on the +Drive, leaves the project: the DT2's way
+        run_until(lambda: long("smp_rl_dropped") >= 1, 2000)
+        facts["v0.47: a stored take no track plays leaves the project (its slot empty), the +Drive's copy kept"] = (
+            long("smp_rl_dropped") >= 1 and entry_of(slot2)[1] == 0 and k2 >= 0
+            and on_disk(struct.unpack_from("<I", lib_entry(k2))[0], len(want2)) == want2)
+        machine.write(snd0_ + 0xDE, keep_ty)
+        machine.write(snd0_ + 20 + 2 * 43, keep_samp)
         facts["a send's BEGIN while a recording goes in: refused; the recording's copy whole"] = (
             mid and st_b == 2 and k2 >= 0 and on_disk(struct.unpack_from("<I", lib_entry(k2))[0], len(want2)) == want2)
         # 5. v0.46: a library the firmware does not recognise (its superblock read, not checking, not

@@ -2335,7 +2335,8 @@ static u32 lp_at __attribute__((section(".data"))) = 0;
  * gone into +DRIVE > RECORDED (rs_poll) is then moved out of the recordings' area into the pool's own room
  * (0..96 MB, 128..400 MB, as LOAD TO PROJECT places a sample), from its library copy, into its own slot: the
  * slot keeps its number, name and every track that plays it; only where its frames lie changes, so the area
- * is free for the next take. Nothing moves until the library holds the take whole (its entry written last);
+ * is free for the next take. A take no track plays (the recorder's ASSIGN done, answered NO) leaves the
+ * project and stays on the +Drive only, as the DT2's (owner: "do what [the DT2] does"). Nothing moves until the library holds the take whole (its entry written last);
  * a slot changed meanwhile (re-recorded, trimmed, sliced, dropped) is left where it is; no room in the pool:
  * left in the area, as before v0.47 */
 #define RLQ 8
@@ -2347,6 +2348,8 @@ static int lp_move __attribute__((section(".data"))) = 0;           /* 1: lp_k i
 static u32 lp_from __attribute__((section(".data"))) = 0;           /* .. and its frames' address before */
 u32 smp_rl_done __attribute__((section(".data"))) = 0;              /* takes moved out of the area (the gate) */
 u32 smp_rl_kept __attribute__((section(".data"))) = 0;              /* takes left in it (changed, or no room) */
+u32 smp_rl_dropped __attribute__((section(".data"))) = 0;           /* takes no track played: +Drive only */
+void smp_discard(int k);
 int smp_lp_done __attribute__((section(".data"))) = 0;       /* loaded since the browser asked */
 int smp_lp_full __attribute__((section(".data"))) = 0;       /* refused: no slot or no room */
 static int one_due __attribute__((section(".data"))) = -1;    /* a slot for the DSP, when idle */
@@ -2559,6 +2562,10 @@ static void lp_poll(void)
     if (lp_k < 0 && rl_head != rl_tail) {          /* RIFT v0.47: a saved take out of the recordings' area */
         int s = rl_q[rl_tail % RLQ], k = rl_lk[rl_tail % RLQ];
         u32 from = rl_addr[rl_tail % RLQ];
+        extern int smp_slot_played(int slot);
+        int played = smp_slot_played(s);
+        if (played < 0)
+            return;                                  /* the recorder's ASSIGN still to come: later */
         rl_tail++;
         const u8 *e = ENTRY(s);
         u32 ns, fr = le32(e + 4);
@@ -2566,6 +2573,11 @@ static void lp_poll(void)
         if (!dir_ok || !smp_lib_used(k) || le32(e) != from || fr != smp_lib_frames(k) || ns
             || (u32)e[12] != (u32)smp_lib_fmt(k) || !is_recording((u32)s)) {
             smp_rl_kept++;                           /* changed since: it stays where it is */
+            return;
+        }
+        if (!played) {                               /* no track plays it: on the +Drive only, as the DT2 */
+            smp_discard(s);
+            smp_rl_dropped++;
             return;
         }
         u32 bytes = (fr * (e[12] ? 2u : 4u) + 511u) & ~511u;
