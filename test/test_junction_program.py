@@ -164,3 +164,42 @@ def test_v046_the_layer_changes_nothing_below_its_threshold():
         v = L.Voice(0)
         v.block(L.knobs(ty, **kw), trig=True)
         assert not v.mon
+
+
+@pytest.mark.parametrize("kw", [dict(RING=97), dict(RING=112, TUNE=40, DEC=30), dict(RING=127, TUNE=127, DEC=127)])
+def test_v047_the_cymbals_plunk_is_its_model(kw):
+    """RIFT v0.47: CYMBAL's plunk over RING 96 (its oscillators, the tick's one burst, the band-pass at TUNE's
+    pitch), the program bit for bit, retriggered; a CLAP's hands on the slot just before (stale bursts)"""
+    kn = B.panel_knobs("CYMBAL", **kw)
+    cl = B.panel_knobs("CLAP", REBD=127, CLMP=127)
+    a, b, first = B.compare(lambda k: cl if k < 10 else kn, {1: 60.0, 10: 60.0, 40: 67.0}, 70)
+    assert first is None, first
+
+
+def test_v047_ring_96_and_under_is_v046s_cymbal():
+    """RIFT v0.47: RING 96 and under has no layer (the cymbal as before)"""
+    v = L.Voice(0)
+    v.block(L.knobs("CYMBAL", RING=96), trig=True)
+    assert not v.mon
+
+
+@pytest.mark.parametrize("ty,kw,want", [
+    ("KICK", {}, 60_000), ("SNARE", {}, 91_000), ("SNARE", dict(WIRE=96), 91_000), ("SNARE", dict(WIRE=97), 97_000),
+    ("CLAP", dict(REBD=64), 102_000), ("CLAP", dict(REBD=65), 109_000), ("HAT", dict(RING=127), 120_000),
+    ("CYMBAL", dict(RING=96), 138_000), ("CYMBAL", dict(RING=127), 149_000), ("TOM", dict(RING=127), 73_000)])
+@pytest.mark.parametrize("slot", (0, 7, 15))
+def test_v047_the_guard_expects_the_layer_only_where_it_sounds(ty, kw, want, slot):
+    """RIFT v0.47 (the v0.46 review's F-B3): guard_expect in run mode on the slot's own frame words: the layer's
+    expectation only over its knob's threshold, v0.45's below it; and nothing on a block that does not trigger"""
+    from dnfw.perc.dsl import Mem, Prog
+    kw = {k: v for k, v in kw.items() if k in L.OWN[ty] or k in ("TUNE", "DEC")}
+    f = B.Frame()
+    f.dd(slot, B.knobs_words(B.panel_knobs(ty, **kw)), 60.0, True)
+    T_WORD = 0x2F0000
+    for trig, exp in ((1, want), (0, 0)):
+        mem = Mem(lambda a: f.w.get(a, 0))
+        mem.put(T_WORD, slot)
+        p = Prog("run", mem=mem)
+        p.r[9], p.r[10] = 0, trig
+        P.guard_expect(T_WORD)(p)
+        assert p.r[9] == exp, (ty, kw, slot, trig, p.r[9])

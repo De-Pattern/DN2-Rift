@@ -652,6 +652,42 @@ class JG(OP.OG):
         p.trunc(0, 0)
         p.iconst(1, TYPES.index("CLAP"))
         p.if_(0, "EQ", 1, lambda: self.cmp(self.e(5), "GT", k(64.0), lambda: self.rt("j_hands", self.clap_hit)), kind="i")
+        # RIFT v0.47: CYMBAL's plunk (RING over 96)
+        self.ld(0, self.e(0))
+        p.trunc(0, 0)
+        p.iconst(1, TYPES.index("CYMBAL"))
+        p.if_(0, "EQ", 1, lambda: self.cmp(self.e(7), "GT", k(96.0), lambda: self.rt("j_plunk", self.plunk_hit)), kind="i")
+
+    def plunk_hit(self) -> None:
+        """RIFT v0.47: live.Hit's CYMBAL plunk (RING over 96) and Voice.trig's start of it"""
+        p, c = self.p, self.c
+        self.set(c("x"), (self.e(7) - k(96.0)) * k(1.0 / 31.0))
+        self.set(c("pn"), c("x") * c("vv"))
+        self.set(self.M("mgs"), c("pn") * k(LV.PK_GS))
+        self.set(self.M("mgn"), c("pn") * k(LV.PK_GN))
+        self.set(c("r0"), k(LV.PK_HZ) * exp2f((self.e(1) - k(64.0)) * k(1.0 / 24.0)))
+        self.set(c("fi"), c("r0") * k(float(F(F(1.0) / F(LV.FS)))))
+        for i in range(LV.M_OSC):
+            self.set(self.M("minc", i), mn(c("fi") * k(LV.PK_RATIO[i]), k(LV.M_INC_MAX)))
+            self.set(self.M("mph", i), k(LV.M_PH0[i]))
+        self.set(c("pn"), self.e(3) * k(LV.INV127))
+        self.set(c("en"), k(0.05) + k(0.3) * (c("pn") * c("pn")))
+        self.rt("j_mk", self.mk_of_en)
+        self.layer_words(1, LV.PK_HA1, 1.0, None, 1.0, LV.PK_HW, 1.0, LV.PK_GB)
+        p.iconst(0, 0)
+        for i in range(4):
+            self.st(self.M("st", i, isint=True), 0)
+            self.set(self.M("sg", i), k(LV.PK_TICK if i == 0 else 0.0))
+        self.st(self.M("snx", isint=True), 0)
+        self.set(self.M("fk"), k(LV._decay(LV.PK_FAST)))
+        self.set(c("ir0"), c("r0") * k(1.0 / LV.FS))
+        self.set(c("fi"), sin_turns(c("ir0")) * k(LV.PK_Q2))
+        self.set(c("en"), recip(k(1.0) + c("fi")))
+        self.set(self.M("bb"), c("fi") * c("en"))
+        self.set(self.M("ba1"), (k(-2.0) * sin_turns(c("ir0") + k(0.25))) * c("en"))
+        self.set(self.M("ba2"), (k(1.0) - c("fi")) * c("en"))
+        self.set(self.M("menv"), k(1.0))
+        self.iset(self.M("mon", isint=True), 1)
 
     def metal_hit(self) -> None:
         """live.Hit's METAL words and Voice.trig's start of it (a HAT trig)"""
@@ -1415,7 +1451,11 @@ TYPE_FROM = (0, 21, 41, 60, 81, 101)
 # 1.078 x 1.213 = 104,500 cycles; its expectation raised to 120,000 (a seventh over, as the others) until rprof measures it
 # RIFT v0.46: SNARE's noise and CLAP's hands (METAL's layer, oscillators off: about 4,000 instructions a block, the
 # words' copy 26 more each way) raise those two by 6,000 until rprof measures them
-EXPECT = {"KICK": 60_000, "SNARE": 97_000, "HAT": 120_000, "CLAP": 108_000, "CYMBAL": 138_000, "TOM": 73_000}
+# RIFT v0.47 (the v0.46 review's F-B3, O2): a plain SNARE or CLAP back at v0.45's expectation; the layer's own over its
+# knob's threshold (LAYER_EXPECT, read from the slot's frame as the voice reads it). CYMBAL's plunk (RING over 96)
+# adds 6,592 instructions on the strike (87,625 -> 94,217, the run mode's count): 138,000 x 94,217 / 87,625 = 148,400
+EXPECT = {"KICK": 60_000, "SNARE": 91_000, "HAT": 120_000, "CLAP": 102_000, "CYMBAL": 138_000, "TOM": 73_000}
+LAYER_EXPECT = {"SNARE": ("O4", 96, 97_000), "CLAP": ("O2", 64, 109_000), "CYMBAL": ("O4", 96, 149_000)}
 
 
 def guard_expect(t_word: int):
@@ -1433,6 +1473,23 @@ def guard_expect(t_word: int):
         for ty, r0 in zip(TYPES[1:], TYPE_FROM[1:]):
             p.iconst(12, r0)
             p.if_(4, "GE", 12, lambda ty=ty: p.iconst(10, EXPECT[ty]), kind="i")
+        # RIFT v0.47: the layer's expectation where its knob is over its threshold (the record's value, 0..127)
+        for ty, (ctl, thr, ex) in LAYER_EXPECT.items():
+            i = TYPES.index(ty)
+            lo, hi = TYPE_FROM[i], (TYPE_FROM[i + 1] if i + 1 < len(TYPE_FROM) else 121)
+            assert SLOTS[ctl][2] == 0 and SLOTS[ctl][3] == 127
+
+            def over(ctl=ctl, thr=thr, ex=ex):
+                PP.half(p, 13, 168 + 2 * SLOTS[ctl][1], 11)
+                p.lsh(13, 13, -8)
+                p.iconst(12, thr)
+                p.if_(13, "GT", 12, lambda: p.iconst(10, ex), kind="i")
+
+            def in_type(hi=hi, over=over):
+                p.iconst(12, hi)
+                p.if_(4, "LT", 12, over, kind="i")
+            p.iconst(12, lo)
+            p.if_(4, "GE", 12, in_type, kind="i")
         p.iop(9, 9, "MAX", 10)
 
     def expect(p):
