@@ -2365,7 +2365,7 @@ int smp_lib_load(int k)                          /* -> 0 queued */
     return 0;
 }
 
-int smp_lib_pending(void) { return (int)(lp_head - lp_tail) + (lp_k >= 0); }
+int smp_lib_pending(void) { return (int)(lp_head - lp_tail) + (lp_k >= 0 && !lp_move); }   /* (v0.47 F-C1: not a move) */
 
 /* the pool slot holding library entry K (same frames, same short name), or -1 */
 static void stem7(const char *ln, char *st)
@@ -2912,7 +2912,9 @@ void smp_pl_quiesce(void)
     smp_lib_preview_stop();
     lp_head = lp_tail;
     lp_k = -1;
-    one_due = -1;
+    lp_move = 0;                                /* RIFT v0.47 (the v0.47 review's F-C2): a move stops; */
+    rl_tail = rl_head;                          /* and none waits for the next project's pool (the take */
+    one_due = -1;                               /* stays where it was in the old one) */
     if (an_state == 1)
         an_state = 0;
     push_slot = -1;

@@ -3589,10 +3589,15 @@ void rec_screen_draw(void *c)
             /* RIFT v0.36 (the v0.35 review's B6): the take's own store's answer, SAVING until it has one */
             /* (the v0.33 re-cut's R-B4: SAVING only while this take's store is queued or running; a take whose
              * store never queued (the RECORDER closed during the take, TRIM or NAME, or the watchdog) is in the
-             * project's pool only: IN POOL, not a SAVING that never ends) */
+             * project's pool only: IN POOL, not a SAVING that never ends; v0.47: in the area still, as before) */
             int r = smp_rs_for == rec_saved_slot ? smp_rs_last : -1;
-            LABEL(c, cx, by0 + 2, r == 1 ? "SAVED %d" : r == 2 ? "%d +DRV FULL" : r == 3 ? "%d NOT SAVED"
-                  : r == 0 ? "SAVING %d" : "%d IN POOL", rec_saved_slot + 1);
+            /* RIFT v0.47 (the v0.47 review's F-B1): a kept take no track was given leaves the project once it is
+             * on the +Drive: then it is there only, and no slot number is shown for it */
+            if (r == 1 && smp_slot_empty(rec_saved_slot))
+                LABEL(c, cx, by0 + 2, "%s", "ON +DRIVE");
+            else
+                LABEL(c, cx, by0 + 2, r == 1 ? "SAVED %d" : r == 2 ? "%d +DRV FULL" : r == 3 ? "%d NOT SAVED"
+                      : r == 0 ? "SAVING %d" : "%d IN POOL", rec_saved_slot + 1);
         }
     }
 

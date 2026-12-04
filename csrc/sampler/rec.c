@@ -106,6 +106,7 @@ extern void smp_rename(int k, const char *name);
 extern const char *smp_name(int k);
 extern int smp_saved;
 int smp_assign(int track, int slot);                 /* below: 0 done */
+extern unsigned char smp_rec_fate[127];               /* RIFT v0.47: below (smp_slot_played) */
 
 /* v0.22: after a recording, the DT2's steps (manual 13.2, 9..11): TRIM, then NAME, then
  * ASSIGN (a [TRIG] key: that track plays it; NO: none). rec_phase 0 is the RECORDER. */
@@ -558,6 +559,8 @@ void bn_save(void)
     u32 frames = bytes / 2u;
     extern u32 smp_save_keep;
     smp_save_keep = 1;                               /* v0.63: kept as it lies, never normalised */
+    if (slot >= 0 && slot < 127)
+        smp_rec_fate[slot] = 0;                 /* RIFT v0.47: a new take: kept until ASSIGN says otherwise */
     smp_save_recording(slot, place, frames);
     smp_push_slot(slot);
     rec_saved_slot = slot;
@@ -854,6 +857,8 @@ void rec_poll(void)
         else if (was_recording) {
             was_recording = 0;
             if (rec_taken >= 0) {
+                if (rec_taken < 127)
+                    smp_rec_fate[rec_taken] = 0;    /* RIFT v0.47: a new take: kept until ASSIGN says otherwise */
                 smp_save_recording(rec_taken, rec_off, rec_frames);
                 rec_saved_slot = rec_taken;
                 {                                   /* RIFT v0.46 (F-B2): the room as it is now, for CUT */
@@ -1179,22 +1184,19 @@ int smp_assign(int track, int slot)
 }
 
 /* RIFT v0.47 (owner, 2026-12-04: "do what [the DT2] does ... I do not want recordings taking up the reserved sample
- * record ram"): does a track play SLOT now? 1 a track's sample machine has SAMP on it, 0 none, -1 not yet known
- * (the recorder's own steps after a take, TRIM .. ASSIGN, still under way for it: ASSIGN may yet give it a track).
- * link.c's move: played, the take moves into the project's own room; not played, it leaves the project and
- * stays on the +Drive only, as the DT2 keeps a take that was saved but not assigned */
+ * record ram"): what becomes of kept take SLOT once it is whole on the +Drive. The player's own answer at ASSIGN
+ * decides it (the v0.47 review's F-B1, F-B2: not the kit in view later, which a pattern change replaces): NO, or YES
+ * with no track, drops it from the project (the +Drive's copy stays, as the DT2's unassigned take); a track given,
+ * or the RECORDER left any other way, keeps it, moved out of the recordings' area into the project's own room.
+ * -> 1 keep (move), 0 drop, -1 not yet (TRIM .. ASSIGN still under way for it) */
+unsigned char smp_rec_fate[127] __attribute__((section(".data"))) = {0};   /* 2: dropped at ASSIGN */
 int smp_slot_played(int slot)
 {
-    if (slot < 0 || slot > 126 || !KIT)
-        return 0;
+    if (slot < 0 || slot > 126)
+        return 1;
     if (rec_phase != PH_REC && trim_slot == slot)
         return -1;
-    for (int t = 0; t < 16; t++) {
-        int ty = SOUND_TYPE(t);
-        if (SAMP_MACHINE(ty) && smp_samp_of(t) == slot + 1)
-            return 1;
-    }
-    return 0;
+    return smp_rec_fate[slot] == 2 ? 0 : 1;
 }
 
 /* v0.25: SAMP on TRACK set to VALUE (0 OFF, k slot k - 1) as the knob sets it, and read */
@@ -2065,6 +2067,8 @@ static u32 after_pop(u8 *it, u32 code, u32 flags)
             rec_phase = PH_REC;
         } else if (code == K_NO || code == K_YES) {
             as_confirm = -1;
+            if (trim_slot >= 0 && trim_slot < 127)
+                smp_rec_fate[trim_slot] = 2;    /* RIFT v0.47: no track: on the +Drive only, once it is there */
             rec_phase = PH_REC;
         }
     }

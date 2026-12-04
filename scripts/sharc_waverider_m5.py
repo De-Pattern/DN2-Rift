@@ -885,6 +885,8 @@ def main(argv=None):
                                 lambda: step_junction(warm(), sound, machines)),
                                ("dstress", "sixteen JUNCTION voices under the guard (RIFT)",
                                 lambda: step_dstress(warm(), sound, machines)),
+                               ("dcrush", "seven JUNCTION tracks struck together under the guard: who flickers (RIFT v0.48, diagnosis)",
+                                lambda: step_dcrush(warm(), sound, machines)),
                                ("gmode", "the GUARD setting (SAFE, LOOSE, OFF) and the walk's cost stamps (RIFT v0.31)",
                                 lambda: step_gmode(warm(), sound, machines)),
                                ("gfloor", "the strike floor through LOOSE and OFF, a FASCIA note (RIFT v0.41)",
@@ -5728,6 +5730,67 @@ def step_dstress(init, sound, machines) -> dict:
         "every buffer finite": out["finite"],
     }
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+def step_dcrush(init, sound, machines) -> dict:
+    """RIFT v0.48 diagnosis (owner, 2026-12-04: "3 notes from 7 JUNCTION tracks hit at once" sound crushed, no CPU
+    sign; it should drop out cleanly): seven JUNCTION tracks (the owner's kinds: KICK, SNARE with noise, HAT, CLAP
+    with hands, CYMBAL with the plunk, TOM, CYMBAL) struck together every 24 blocks, the clock moved at K x the
+    instructions, SAFE and LOOSE. Per block and track: x heard, . silent. A track that goes x . x within one hit
+    (FLICKER) is the crushed sound: a voice let in and out block by block. Not a gate step: a measurement"""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    from dnfw.junction import bench as DB           # noqa: PLC0415
+    P = 666_667
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    kinds = [("KICK", {}), ("SNARE", dict(WIRE=112)), ("HAT", dict(OPEN=60)), ("CLAP", dict(REBD=100)),
+             ("CYMBAL", dict(RING=120)), ("TOM", {}), ("CYMBAL", dict(DEC=127))]
+    tracks = {t: (DB.panel_knobs(ty, **kw), 48.0 + 3 * t) for t, (ty, kw) in enumerate(kinds)}
+    nb, every = 50, 24
+    out = {}
+    for K, mode in ((2, 0), (3, 0), (3, 1), (4, 1)):
+        b_now = {"b": 0}
+
+        def clock(r, K=K):
+            base = (b_now["b"] + 1) * P
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r, K=K, mode=mode):
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, SMg.SETS_MAGIC)
+            m2.poke(r.state, sets + 4, mode)
+        hooks = {dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+
+        def fb(b):
+            b_now["b"] = b
+            return dd_frame(sound, machines, tracks, trig=tuple(tracks) if b % every == 2 else ())
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        st = rr.get("state")
+        skips = m2.word(st.state, G.SKIPS) if rr["ok"] else None
+        rr.pop("state", None)
+        rows = {t: "" for t in tracks}
+        for b in range(nb):
+            fv = rr["fsc"][b] if b < len(rr.get("fsc", [])) else {}
+            for t in tracks:
+                rows[t] += "x" if t in fv and V.peak(fv[t]["out"]) > 1e-4 else "."
+        flick = {}
+        for t, r in rows.items():
+            n = 0
+            for h0 in range(2, nb, every):
+                seg = r[h0:h0 + every].rstrip(".")
+                n += seg.count("x.") if "x" in seg else 0
+            flick[t] = n
+        key = f"K{K} {'SAFE' if mode == 0 else 'LOOSE'}"
+        out[key] = {"ok": rr["ok"], "skips": skips, "flicker": flick, "rows": rows,
+                    "instructions_per_block": rr.get("instructions", 0) // nb}
+        print(f"    dcrush {key}: ok={rr['ok']} skips={skips} flicker={flick}", flush=True)
+        for t, r in rows.items():
+            print(f"      {kinds[t][0]:>6} {r}", flush=True)
+    return {"ok": all(o["ok"] for o in out.values()), "checks": {}, "numbers": out}
 
 
 def step_mixcut(init, sound, machines) -> dict:
