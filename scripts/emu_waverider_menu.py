@@ -37,6 +37,7 @@ play the track), `sync:T` (the track's mirror through `0x4002549c`), `sync`
 (every track through the kit-load sync `0x40025af4`), `frame:NAME` (the ISR, and
 the frame it built, with the mirror and the sixteen sounds beside it),
 `blocks:NAME:MILLIONS[:ENC:DELTA]` (every instruction address run), `mem:VA:N`,
+`until:VA:N:HEX:MAXM` (run until the N bytes at VA are HEX, at most MAXM million; RIFT v0.47),
 `poke:VA:HEX` (write bytes: a value the audio tick would have left, say), `onpc:PC:VA:HEX`
 (write them when PC next runs),
 `types` (every track's `sound+0xDE`), `call:VA[:ARG...]` (enter a routine that
@@ -1848,6 +1849,7 @@ def main() -> int:
     uc = machine.uc
     calls: dict[str, dict] = {}
     writes, frames, shots, mems, calls_made = [], {}, {}, {}, []
+    untils = []                       # RIFT v0.47: until: steps, each {va, want, was, took, ok, already}
     built, counted = {"n": 0}, {"n": 0}
 
     def arg(off):
@@ -2385,6 +2387,22 @@ def main() -> int:
                 node = machine.long(node)
             key = "walk" if "walk" not in mems else f"walk@{len(mems)}"
             mems[key] = ",".join(classes)
+        elif step.startswith("until:"):
+            # RIFT v0.47 (QA's handoff from the DN2 mk2 mod, 2026-12-04): run until the UI has taken a key (the
+            # value at VA is WANT), in 250 K steps, up to MAXM million, and record how long it took. The
+            # harness's clock is digikit's fast stepper (block entries x 3.87), so a fixed wait moves with the
+            # build's layout; this waits for what the key does. `already` marks a value that was WANT before
+            # the wait began (the key acted early, or twice): a step that needs a fresh change asserts it false
+            _, va, n, want, maxm = step.split(":")
+            n_, want_, limit = int(n, 0), bytes.fromhex(want), int(float(maxm) * 1_000_000)
+            was = machine.read(int(va, 0), n_)
+            took, ok = 0, was == want_
+            already = ok
+            while not ok and took < limit:
+                took += panel.settle(250_000) or 250_000
+                ok = machine.read(int(va, 0), n_) == want_
+            untils.append({"va": va, "want": want, "was": was.hex(), "took": took, "ok": ok, "already": already})
+            print(f"  until {va} == {want}: {'ok' if ok else 'NOT REACHED'} after {took:,}" + (" (already)" if already else ""))
         elif step.startswith("mem:"):
             _, va, n = step.split(":")
             # a second read of the same address keeps the first: key it by its order
@@ -2436,7 +2454,7 @@ def main() -> int:
               "setter_writes": writes,
               "mirror_type_writes": mirror_writes, "type_writes": type_writes,
               "direct_calls": calls_made,
-              "frames": frames, "memory": mems, "labels": labels, "pixel_callers": pixels, "access": access, "counts": counts,
+              "frames": frames, "memory": mems, "untils": untils, "labels": labels, "pixel_callers": pixels, "access": access, "counts": counts,
               "screen_frames": panel.frames() - frames_at_reset[0],
               "panel_writers": panel_writers, "items": items,
               "alive": alive, "fault_reports": reported, "stack_frees": stack_frees[:10],

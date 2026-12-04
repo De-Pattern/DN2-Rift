@@ -82,12 +82,16 @@ class Panel:
         the screen reads that as "the input did nothing".
         """
         from emu import longrun
+        import os
+        # RIFT v0.47: DNFW_EMU_EXACT=1 counts every instruction (about 7.6 x slower), a diagnostic only,
+        # never a gate verdict: a step that fails fast and passes exact is the stepper's clock (use until:)
+        fast = os.environ.get("DNFW_EMU_EXACT") != "1"
 
         done = 0
         while done < instructions:
             budget = min(CHUNK, instructions - done)
             self.m.pc, ran, _stop = longrun.spin(self.m.m, self.m.pc, budget,
-                                                 pits=self.timers, fast=True, async_events=self.events)
+                                                 pits=self.timers, fast=fast, async_events=self.events)
             done += ran
             if ran == 0:
                 break
