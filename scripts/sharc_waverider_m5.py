@@ -5600,7 +5600,10 @@ def step_junction(init, sound, machines) -> dict:
     for nm, ty, kw in (("SNARE's noise, WIRE 127", "SNARE", dict(WIRE=127, DEC=110)),
                        ("SNARE's noise, WIRE 105", "SNARE", dict(WIRE=105)),
                        ("CLAP's hands, REBD 120, CLMP 90", "CLAP", dict(REBD=120, CLMP=90, TAIL=100)),
-                       ("CLAP's hands, REBD 75 (the owner's panel)", "CLAP", dict(REBD=75, CLMP=56, TUNE=13, DEC=127, TAIL=26))):
+                       ("CLAP's hands, REBD 75 (the owner's panel)", "CLAP", dict(REBD=75, CLMP=56, TUNE=13, DEC=127, TAIL=26)),
+                       # RIFT v0.47: CYMBAL's plunk (RING's top)
+                       ("CYMBAL's plunk, RING 127", "CYMBAL", dict(RING=127, DEC=100)),
+                       ("CYMBAL's plunk, RING 110, TUNE 40", "CYMBAL", dict(RING=110, TUNE=40))):
         kt = DB.panel_knobs(ty, **kw)
         rr = run_blocks(init, lambda b, kt=kt: dd_frame(sound, machines, {0: (kt, 62.0)}, trig=(0,) if b in (1, 12) else ()), n)
         judge(nm, rr, dd_live(lambda b, kt=kt: kt, {1: 62.0, 12: 62.0}, n, 0))
