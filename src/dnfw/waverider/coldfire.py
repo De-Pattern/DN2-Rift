@@ -104,7 +104,7 @@ LIST_DN2MK2 = (0, 2, 1, 3, 5, *_mnm.TYPES, *((_fsc.TYPE,) if _fsc.LISTED else ()
 from ..perc import program as _pp           # noqa: E402
 GONE_TYPES = (5, *_mnm.TYPES, _plt.TYPE - 1, *(() if _plt.ON_DSP else (_plt.TYPE,))) if _pp.RIFT else ()   # RIFT v0.17: and THOLET's 23; v0.21: PLATEAU's 24 while off the DSP
 LIST_NEW = tuple(t for t in LIST_DN2MK2 if t not in GONE_TYPES) if not _pp.RIFT else \
-    (0, 2, 1, 3, _fsc.TYPE, *((_org.TYPE,) if _org.LISTED else ()), *((_slt.TYPE,) if _slt.LISTED else ()), *((_lig.TYPE,) if _lig.LISTED else ()), *((_dgd.TYPE,) if _dgd.LISTED else ()), *((_ctr.TYPE,) if _ctr.LISTED else ()), *((_spl.TYPE,) if _spl.LISTED else ()), *((_str.TYPE,) if _str.LISTED else ()), *((_plt.TYPE,) if _plt.LISTED else ()), *((_cnt.TYPE,) if _cnt.LISTED else ()), *((_chr.TYPE,) if _chr.LISTED else ()),
+    (0, 2, 1, 3, _fsc.TYPE, *((_org.TYPE,) if _org.LISTED else ()), *((_slt.TYPE,) if _slt.LISTED else ()), *((_lig.TYPE,) if _lig.LISTED else ()), *((_ctr.TYPE,) if _ctr.LISTED else ()), *((_spl.TYPE,) if _spl.LISTED else ()), *((_str.TYPE,) if _str.LISTED else ()), *((_dgd.TYPE,) if _dgd.LISTED else ()), *((_plt.TYPE,) if _plt.LISTED else ()), *((_cnt.TYPE,) if _cnt.LISTED else ()), *((_chr.TYPE,) if _chr.LISTED else ()),
      *(9,), *(t for t in LIST_DN2MK2 if t not in GONE_TYPES and t not in (0, 1, 2, 3, 4, 9, _fsc.TYPE)), 4)   # v0.18: SMEAR (9) first of the sample machines (owner)
 LIST_ALLOC = 0x4004D8E0                 # pea 0x14 -- the vector's storage, 5 longs
 LIST_END = 0x4004D900                   # pea 0x401ddd6c -- the copy's end
@@ -504,11 +504,13 @@ load_keep:
     rts
 """
 FX_GROUP = 5                            # RIFT v0.18: the FX machines (PLATEAU, 24, on), a section of their own
+JUNC_GROUP = 6                          # RIFT v0.46 (owner, 2026-12-04): JUNCTION, a section of its own between
+                                        # the synths and the FX machines
 FX_FIRST = _plt.TYPE
 SHIMS2 += f"""
 | RIFT v0.18 (owner: "Plateau should be in its own category separated by the horizontal dividing
 | lines"): group(type), MACHINE SEL's sections, as {GROUP_FN:#010x} was (its 34 bytes now jump here):
-| a negative type 0; the synths 0..3 -> 1; MIDI (4) -> 2; the FX machines ({FX_FIRST}..) -> {FX_GROUP}; the
+| a negative type 0; the synths 0..3 -> 1; MIDI (4) -> 2; JUNCTION -> {JUNC_GROUP}; the FX machines ({FX_FIRST}..) -> {FX_GROUP}; the
 | sample machines {SAMPLER_FIRST}..{SAMPLER_LAST} -> {SAMPLER_GROUP}; every other type -> {SAMPLE_GROUP}. Only d0 and d1.
 group_fn:
     moveq   #0,%d0
@@ -520,6 +522,9 @@ group_fn:
     moveq   #2,%d0
     tst.l   %d1
     beq.s   9f
+    moveq   #{JUNC_GROUP},%d0
+    cmpi.l  #{_dgd.TYPE - 4},%d1
+    beq.s   9f                                  | (RIFT v0.46: JUNCTION, 22, its own section)
     moveq   #{FX_GROUP},%d0
     cmpi.l  #{FX_FIRST - 4},%d1
     beq.s   9f                                  | (v0.20: PLATEAU alone; CONTOUR, 25, is a synth)

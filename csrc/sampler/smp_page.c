@@ -750,9 +750,27 @@ static void jn_glyph(void *c, int b, int x, int r, int v)
                 px = x + 8 + ((xx - 8) * s + (xx >= 8 ? 64 : -64)) / 128;
                 py = r + 5 + ((yy - 5) * s + (yy >= 5 ? 64 : -64)) / 128;
             } else if (m == 2) {                /* SCATTER */
-                int d = amt * 4 / 64;
-                px += (int)(h % 3u) - 1 == 0 ? 0 : ((int)(h % 3u) - 1) * d / 2;
-                py += (int)((h >> 2) % 3u) - 1 == 0 ? 0 : ((int)((h >> 2) % 3u) - 1) * d / 2;
+                /* RIFT v0.46 (owner, 2026-12-04: WOSH, CHAOS and MORPH "go from one formed state, to the static
+                 * cluster, just 2 frames"): each pixel lets go at its own point of the turn (its hash, 0..39) and
+                 * drifts out from the middle as the knob goes on, 1 to 3 pixels; one carried out of the icon's box
+                 * is gone: a few at first, then more and further, so the picture comes apart into static and gathers
+                 * again by degrees */
+                int t = (int)(h % 40u);
+                if (amt > t) {
+                    unsigned g = (unsigned)(xx * 29 + yy * 97 + b * 11) * 2246822519u >> 24;   /* its direction */
+                    int d = 1 + (amt - t) / 10;
+                    int sx = xx < 8 ? -1 : xx > 8 ? 1 : (g & 1u ? 1 : -1);
+                    int sy = yy < 5 ? -1 : yy > 5 ? 1 : (g & 2u ? 1 : -1);
+                    int k = (int)((g >> 2) % 3u);   /* out along x and y, x alone or y alone */
+                    if (d > 3)
+                        d = 3;
+                    if (k != 2)
+                        px += sx * d;
+                    if (k != 1)
+                        py += sy * ((d + 1) / 2);
+                    if (px < x || px > x + 16 || py < r || py > r + 10)
+                        continue;
+                }
             } else if (m == 3) {                /* DEGRADE */
                 if ((int)(h & 127u) < amt)
                     continue;

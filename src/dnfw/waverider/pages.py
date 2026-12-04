@@ -1353,13 +1353,14 @@ str_descriptors:
 
 
 def _one_synth_mask() -> int:
-    """RIFT v0.38 (the v0.36 review's M-C1): FASCIA, LIGATURE and DIGIDRUM, between which a track keeps the
-    VOICES the player set (the FX machines, CONTACT and CHORUS, always start at one: rec.c)"""
+    """RIFT v0.38 (the v0.36 review's M-C1): FASCIA, LIGATURE and STRATA, between which a track keeps the
+    VOICES the player set (the FX machines, CONTACT and CHORUS, always start at one: rec.c). RIFT v0.46 (owner,
+    2026-12-04: "lock the JUNCTION tracks to a single voice initially"): JUNCTION left out, so picking it always
+    starts at one, coming from any machine"""
     from ..fascia import machines as _f
     from ..ligature import machines as _l
-    from ..junction import machines as _d
     from ..strata import machines as _st          # RIFT v0.41 (owner, 2026-12-01: STRATA locked to 1 like FASCIA)
-    return sum(1 << t for t in (_f.TYPE, _l.TYPE, _d.TYPE, _st.TYPE))
+    return sum(1 << t for t in (_f.TYPE, _l.TYPE, _st.TYPE))
 
 
 def _one_voice_mask() -> int:

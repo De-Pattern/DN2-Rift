@@ -185,6 +185,8 @@ def test_the_group_function_gives_the_sample_machines_their_own_section(applied)
             13: 4, 14: 3, 16: 3, 22: 3, 23: 3, 24: 3, 25: 3, 100: 3}   # v0.19: 13 SLICE; v0.26: 14.. ours (3)
     if "group_fn" in waverider.SPEC["layout"]:
         want.update({24: CF.FX_GROUP})        # RIFT v0.18: PLATEAU (24) a section of its own (v0.20: CONTOUR's 25 a synth)
+        if hasattr(CF, "JUNC_GROUP"):
+            want.update({22: CF.JUNC_GROUP})  # RIFT v0.46: JUNCTION (22) a section of its own
     assert got == want
 
 
