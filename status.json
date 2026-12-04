@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-04T21:50:17+00:00",
+ "updated": "2026-12-04T21:52:28+00:00",
  "note": "Gating on the owner's laptop runner (v0.46, source 098ed2e).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "SILT: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): SILT (on FASCIA's records): MACHI",
     "LIGATURE: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): LIGATURE (on FASCIA's records"
    ],
-   "log_written": "16:50"
+   "log_written": "16:51"
   }
  ]
 }
