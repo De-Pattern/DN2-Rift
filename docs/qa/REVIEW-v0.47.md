@@ -280,13 +280,26 @@ recurring complaint can be named or cleared from here.
 
 ## 5. Optimizations
 
-None done: the pass's time went to the take's path. Proposed:
+None done: the pass's time went to the take's path. Proposed (O1 was added in the second commit):
 
-- **O1. The plunk's later blocks.** +6,225 steps a block for as long as the cymbal's voice runs, though the
-  plunk's envelope (DEC: 50 ms to 350 ms e-fold) is over long before a cymbal is. If the layer's `mon` is
-  cleared when `menv` falls under the floor the network already uses, a ringing cymbal goes back to 67,804
-  a block after the plunk has died. Whether `mon` already ends so was not traced here: check before
-  believing the saving. Bit-exact to the model if the model ends it at the same sample. An hour.
+- **O1. The layer runs for the whole voice; the plunk is over in a fraction of it (steps counted here).**
+  One CYMBAL, defaults, steps a block at blocks 6 / 150 / 300 / 600 / 900 / 1,200 / 1,500 after the strike
+  (1,500 blocks = 1 s):
+
+  | | 6 | 150 | 300 | 600 | 900 | 1,200 | 1,500 |
+  |---|---|---|---|---|---|---|---|
+  | RING 96 | 67,804 | 60,651 | 60,294 | 59,014 | 57,598 | 57,295 | 56,949 |
+  | RING 127 | 74,029 | 66,880 | 66,561 | 65,328 | 64,260 | 63,848 | 63,312 |
+  | RING 127, DEC 0 | 74,029 | 66,820 | 66,374 | 64,209 | 63,110 | 62,905 | 62,905 |
+
+  So the plunk costs 6,200 to 6,700 steps on every block (about 11 %) for as long as the cymbal sounds. Its
+  own envelope is `0.05 + 0.3 q^2` s to fall by e (`live.py:288`): 125 ms at DEC's default, so about 69 dB down
+  a second in (by that formula, not measured), 50 ms at DEC 0. `live.py:521` rests the network while the
+  layer rings (`mnq`, v0.44); nothing rests the layer while the network rings. The mirror of that line (the
+  layer's own peak under IDLE: `mon` off, its filters' state left) gives the 6,000 back for most of every
+  plunked cymbal, and the same for SNARE's noise and CLAP's hands (v0.46) once they have died. Model and
+  program together, the runner's cases bit for bit; against today's model the difference is a tail under the
+  floor the voice itself ends on. Proposed, not done: about an hour and a half with its tests.
 - **O2 (carried from v0.46's O1, deferred there to v0.47).** Every voice still copies the layer's words in
   and out (about 250 steps a block on KICK, TOM, plain SNARE and CLAP). Not in this release's diff.
 

@@ -43,9 +43,9 @@ Instructions of the DSL program's run mode (`dnfw.junction.bench.Dsp.steps`), sl
 |---|---|---|---|---|---|---|---|---|---|
 | v0.45 (tag) | 39,209 / 23,979 | 57,473 / 40,063 | 57,253 / 38,734 | 72,250 / 51,760 | 62,775 / 44,287 | 63,301 / 44,357 | 87,352 / 69,293 | 47,136 / 29,495 | the review's count, 2026-12-04 (`REVIEW-v0.46.md`, section 3) |
 | v0.46 (rc, `6b041c61`) | 39,464 / 24,224 | 57,736 / 40,313 | 61,014 / 42,294 | 73,055 / 51,283 | 63,035 / 43,302 | 67,433 / 46,897 | 87,618 / 67,922 | 47,397 / 29,746 | the same |
+| v0.47 (rc, `857b97cc`) | 39,468 / 24,702 | 57,740 / 40,181 | 61,018 / 41,846 | 73,059 / 51,288 | 63,039 / 43,226 | 67,437 / 46,840 | 87,625 / 67,804; RING 97..127 (the plunk): 94,217 / 74,029; RING 127 TUNE 127 DEC 127: 94,606 / 74,081 | 47,401 / 29,746 | the review's count, 2026-12-04 (`REVIEW-v0.47.md`, section 3) |
 
 DSP image, v0.46 (rc): 1,042,784 bytes of the 1 MiB (5,792 to spare), the build session's number (commit
 `30b16eee`), not re-measured by the review.
-| v0.47 (rc, `857b97cc`) | 39,468 / 24,702 | 57,740 / 40,181 | 61,018 / 41,846 | 73,059 / 51,288 | 63,039 / 43,226 | 67,437 / 46,840 | 87,625 / 67,804; RING 97..127 (the plunk): 94,217 / 74,029; RING 127 TUNE 127 DEC 127: 94,606 / 74,081 | 47,401 / 29,746 | the review's count, 2026-12-04 (`REVIEW-v0.47.md`, section 3) |
 
 FASCIA's object (`sharc_code.json`, bytes): v0.46 153,824, v0.47 155,064 (+1,240); the other objects unchanged. The upload's spare bytes were not measured by the v0.47 review (v0.46: 5,792, the build session's).
