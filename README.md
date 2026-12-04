@@ -28,7 +28,8 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
-| **v0.44** | 2026-12-03 | Track routing (kittito's ROUTE AUDIO TO) into CONTACT and CHORUS; JUNCTION's HAT gains metal | `builds/v0.44-ROUTING/` | yes |
+| **v0.45** | 2026-12-04 | Five analog-modelled filter types (ANALOG 2's, from w0ts's dn2-wishes) | `builds/v0.45-FILTERS/` | yes |
+| v0.44 | 2026-12-03 | Track routing (kittito's ROUTE AUDIO TO) into CONTACT and CHORUS; JUNCTION's HAT gains metal | `builds/v0.44-ROUTING/` | yes |
 | v0.43 | 2026-12-03 | JUNCTION in DIGIDRUM's place (six drums from electrical networks); SPALL's resonators less sharp | `builds/v0.43-JUNCTION/` | yes |
 | v0.42 | 2026-12-03 | the FUNC timing readout; big chords no longer lose notes; SILT on a shared voice on time; DN2 mk2 v0.79's fixes | `builds/v0.42-READOUT/` | yes |
 | v0.41 | 2026-12-02 | STRATA (replaced by VESSEL in v0.42); the track strip on every page; FASCIA's crushed third voice fixed; GUARD OFF safe for new strikes | `builds/v0.41-STRATA/` | yes |
@@ -68,6 +69,37 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.45 · FILTERS
+
+- **File:** `RIFT_v0.45_FILTERS_OS1.11.syx` (`builds/v0.45-FILTERS/`)
+- **sha256:** `5352435a773827d00f505ccc66030e2e9cb27bdd314423f8ced0cb286036276f`
+- **Gated:** 2026-12-04 05:30, `CLEARED TO FLASH`
+- **Source:** `a9ea699` (this repository; frozen as `rc/v0.45`)
+
+**Changes**
+- **Five filter types** (6..10: A2 SVF, A2 Ladder, A2 OTA, A2 Diode, A2 MS-20): ANALOG 2's filters from w0ts's dn2-wishes (AGPL-3.0), the models from Optimist (GPL-3.0).
+  - Two filters of the model in series over each voice slot, with an attack-decay envelope and key tracking on both cutoffs; Multi-Mode's pages with MODE, FRQ2, RES2 and MOD2 renamed.
+  - The pass (a2f.asm) in L1 at 0x2E1000, its state at 0x2E4000, CALLed from FASCIA's walk's tail; bit-exact to its model in the runner.
+  - Each slot admitted against LIMIT + P/8 by its model's bound (SVF 11k, LADR 9.5k, OTA 10k, DIOD 12k, MS20 11k cycles); a refused slot is silent for the block and marked for the CPU sign, its trig kept.
+  - Changing a sound's filter onto 6..10 opens FRQ2 and zeroes RES2 (`glass_fset`).
+  - Old saved types: RUBBER's 6 opens on A2 SVF, SHFT's 7 and GRAN's 8 on A2 Ladder and A2 OTA.
+- The runner's sample machines' READY case (their tables cleared: silent, then sound once in).
+
+**Tests after flashing**
+1. A WaveTone track: FLTR to each of the five types; sweep FREQ and MODE; FRQ2 and RES2.
+2. ENV up with short ATK and DEC: the envelope's sweep on each trig; KEY.T on a played line.
+3. RES and RES2 high at a low level (loud: about +18 dB before the amp); send what it sounds like.
+4. Sixteen tracks on A2 filters with a busy pattern: WORST in RIFT SETTINGS (FUNC held) stays above 0, or tracks drop out briefly.
+5. A project with a sound saved on RUBBER (v0.24-v0.27): it opens on A2 SVF and sounds.
+6. Save, power off and on: the filter types are kept; on stock they load as Multi-Mode.
+
+**Known issues**
+- Both resonances at 127 are about +18 dB before the amp.
+- The FLTR page's picture is Multi-Mode's curve; MODE and MOD2 show numbers, not the bands' names.
+- Every unit runs the pass's check every block even with no track on a filter (about 950 steps).
+- Right after power-on, the sample machines, ORGAN, LIGATURE, STRATA, SILT, CHORUS and JUNCTION stay silent until their tables arrive.
+- SELECT UNUSED does not read Sound Pool sounds; a FLEX take on PLAY's first step starts about 4 ms late.
 
 ## v0.44 · ROUTING
 
