@@ -6498,6 +6498,13 @@ def step_a2f(init, sound, machines) -> dict:
        at the pass's one read as if the frame were spent (and a frame's PERIOD and LIMIT given), on blocks 9 and 10 (block 9 a trig): every slot on a filter
        is zeroed and marked in the guard's SKIPMASK, its trig kept (its STG word 1); before and after, bit for bit to
        the model; the control is part 1 (the same frames with the clock still: filtered, nothing marked)."""
+    from dnfw.glass import coldfire as _GLCF      # noqa: PLC0415
+    if not _GLCF.ON:                              # RIFT v0.46: the filters out of the build (FASCIA's walk has no CALL)
+        fa = (ROOT / "csrc/waverider/sharc/fascia.asm").read_text()
+        none = f"CALL {dsp.A2F_SW:#x};" not in fa
+        return {"ok": none, "checks": {"RIFT v0.46: ANALOG 2's filters out of the build: fascia.asm CALLs no a2f": none},
+                "numbers": {}}
+
     from dnfw.a2filters import live as AL         # noqa: PLC0415
     from dnfw.a2filters import program as AP      # noqa: PLC0415
     from dnfw.perc.dsl import Mem as _Mem         # noqa: PLC0415

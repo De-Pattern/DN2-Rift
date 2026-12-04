@@ -91,7 +91,8 @@ def test_the_program_emits():
         if t == f"CALL {dsp.A2F_SW:#x};":                  # RIFT v0.45: ANALOG 2's filters, once (RTS back)
             continue
         assert not re.search(r"\b(R1[6-9]|F1[6-9]|USTAT|MODE1|MODE2|LCNTR|CALL|DO )\b", t), t
-    assert sum(1 for ln in text.splitlines() if ln.split("//", 1)[0].strip() == f"CALL {dsp.A2F_SW:#x};") == 1
+    from dnfw.glass import coldfire as _GLC
+    assert sum(1 for ln in text.splitlines() if ln.split("//", 1)[0].strip() == f"CALL {dsp.A2F_SW:#x};") == (1 if _GLC.ON else 0)
 
 
 QUICK = ("01_tubular_bell", "06_plasticine", "08_glass_harmonica", "12_gong_morph", "20_snare_wires",

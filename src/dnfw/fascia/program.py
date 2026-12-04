@@ -4220,7 +4220,8 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     gg = GLP.walk(p, GLP.Layout(L, _dsp.GLASS_STATE_DDR)) if GLP.RUBBER else None   # RIFT v0.28: RUBBER pulled
     # RIFT v0.45: ANALOG 2's filters (filter types 6..10, dnfw.a2filters.program): every slot on one filtered in
     # place, in the stock tail's time as GLASS was (after our voices' end mark); it keeps I5 and the M registers
-    p.e(f"CALL {_dsp.A2F_SW:#x};", "a2f.asm's wr_a2f (RTS back here)")
+    if _GLC.ON:                                # RIFT v0.46: off with the filters (no slot can be on 6..10)
+        p.e(f"CALL {_dsp.A2F_SW:#x};", "a2f.asm's wr_a2f (RTS back here)")
     sanitize(p, L)                             # RIFT v0.18: nothing non-finite or runaway leaves our code
     p.e(f"JUMP {next_sw:#x};", "the shared tail (ping.asm's wr_ping: restores the registers)")
     p.scr_on = True                            # the routines and leaves run inside a voice only

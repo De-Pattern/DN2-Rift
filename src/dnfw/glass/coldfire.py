@@ -52,7 +52,10 @@ BASE = 0x40000400
 # and its pass out of the DSP (dnfw.fascia.program). True puts it back as v0.24..v0.27 had it.
 # RIFT v0.45: ON offers ANALOG 2's filters (dnfw.a2filters, filter types 6..10) through the same edits; RUBBER's DSP
 # pass stays pulled (dnfw.glass.program.RUBBER)
-ON = True
+# RIFT v0.46 (the owner, 2026-12-04: "cut the new filters ... the functionality and new labels make zero sense"): off.
+# A saved filter 6..10 loads as Multi-Mode; FASCIA's walk no longer CALLs the pass. Ladder and OTA come back on Lowpass
+# 4's own page (claude/rift-v046-plan.md); True puts v0.45's five back as they were
+ON = False
 from ..a2filters import design as _A2  # noqa: E402
 NEW_FILTER = min(_A2.TYPES)
 NEW_FILTERS = tuple(sorted(_A2.TYPES))  # 6..10: SVF2 LADR OTA DIOD MS20
