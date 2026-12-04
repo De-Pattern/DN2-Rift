@@ -318,7 +318,7 @@ JUNCTION_OWN = {
     "DISS": "Dissonance: the metal's six oscillators from harmonic (bell-like) through the 808's metal (the middle) to wide and detuned (beating, abrasive).", "CLMP": "Clump: the claps' hands nearer together. With REBD over 64 it also spaces the hand claps: from one tight impact (0) to four claps about 16 ms apart (127).",
     "REBD": "Rebound: the claps bounce back. From 65 up, four quick hand claps (band-passed noise, TUNE moves their pitch) fade in, then a short tail (TAIL and DEC set its length): CLMP spaces them.", "TAIL": "Tail: the clap's room tail.",
     "TIN": "Tin: a thinner, brighter metal.", "SHIM": "Shimmer: a sizzling, noisy edge.",
-    "SPAN": "Span: the partials spread wider.", "RING": "Ring: a longer ring.",
+    "SPAN": "Span: the partials spread wider.", "RING": "Ring: a longer ring. On CYMBAL, from 97 up a thumb piano's plunk comes in under the cymbal at TUNE's pitch (DEC sets its length), stronger toward 127; at 96 and below CYMBAL sounds as before.",
     "PAD": "Padding: a softer mallet.", "ROOM": "Room: the shell's resonance around it.",
     "SAT": "Saturation: the junctions clip sooner.", "CAP": "Capacitance: higher is slower charge: lower pitch.",
     "IND": "Inductance: lower and more resonant.", "RAIL": "Rail: the supply's sag and push.",
@@ -916,6 +916,10 @@ def build() -> str:
 
 
 VERSIONS = [
+    ("0.47", "PLUNK", ["JUNCTION: CYMBAL's RING adds a thumb piano's plunk from 97 up, at TUNE's pitch, DEC its length. At 96 and below CYMBAL sounds as before.",
+                      "Sample recording: a take you keep goes to the +Drive's RECORDED folder as before, and then leaves the recording area: if a track plays it, it moves into the project's own sample memory; if none does, it leaves the project and stays on the +Drive only, as on the Digitakt II. The recording area no longer fills up with kept takes.",
+                      "CHORUS: its SRC never takes a track that is itself an FX machine, so two CHORUS tracks set to each other no longer feed back (they could get very loud). Chain effects with routes instead.",
+                      "A plain JUNCTION SNARE and CLAP are budgeted as before v0.46; only one with the new layer counts its cost."]),
     ("0.46", "HANDS", ["JUNCTION: SNARE's WIRE adds noise from 97 up (crushed toward 127); CLAP's REBD adds hand claps from 65 up, CLMP their spacing. At 96 and 64 and below both sound as before; a pattern saved with WIRE over 96 or REBD over 64 gains the new layer (turn them to 96 or 64 for the old sound).",
                       "JUNCTION has its own section in MACHINE SEL, between the synths and the FX machines, and starts at one voice whenever you pick it.",
                       "JUNCTION's scattering icons (WOSH, CHAOS, MORPH and the others) now come apart and gather again gradually as you turn.",
