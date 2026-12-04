@@ -222,7 +222,7 @@ JUNCTION = {
     "BEHV": "Behaviour: AUTO the type's own; DISCH (discharge: softer), AVAL (avalanche: wilder), COLL (colliding charges), LTCH (latching junctions).",
 }
 CHORUS = {
-    "SRC": "What CHORUS plays: IN (both inputs, averaged), IN L, IN R, or another track T1..T16 (that track's sound after its own filter, amp and pan), as CONTACT's. Its own track is never its source (silence).",
+    "SRC": "What CHORUS plays: IN (both inputs, averaged), IN L, IN R, or another track T1..T16 (that track's sound after its own filter, amp and pan). Its own track is never its source (silence).",
     "GAIN": "The source's level going in: OFF, then -36.8 to +12 dB. 0.0 (the default) is the source as it is.",
     "DEL": "Delay: the voices' centre delay, about 0 to 22 ms (the Monomachine's).",
     "DEP": "Depth: how far the three voices sweep around the delay.",
@@ -758,7 +758,7 @@ def build() -> str:
     if CHM:
         s.append("<h2 id=\"chorus\">CHORUS (an FX machine)</h2>")
         s.append(p("The Monomachine's CHORUS as an FX machine: three voices on one sweep, the delay DEL deep by DEP, fed back through a lowpass, "
-                   "on your <b>input</b> or <b>another track</b>, then through the CHORUS track's own filter, amp, pan, sends, LFOs and p-locks. It is in MACHINE SEL's <b>FX</b> section, after CONTACT.",
+                   "on your <b>input</b> or <b>another track</b>, then through the CHORUS track's own filter, amp, pan, sends, LFOs and p-locks. It is in MACHINE SEL's <b>FX</b> section.",
                    "<b>To use it:</b> MACHINE SEL: Chorus on a free track. Set <b>SRC</b> (the track to chorus, or the input), then give it a note: while the note sounds (a long trig, a held key, KEYBOARD HOLD) the chorus plays, so the track's AMP envelope is its gate. "
                    "Its first 43 ms after it is picked are dry while its line fills (the Monomachine's own start-up). One chorus a track: a second note takes over. The source keeps its own dry sound, so MIX 127 (all wet) mixes with it as a send would.",
                    "It is mono: the CHORUS track's PAN and the stock's FX sends spread it."))
@@ -916,11 +916,11 @@ def build() -> str:
 
 
 VERSIONS = [
-    ("0.46", "HANDS", ["JUNCTION: SNARE's WIRE adds noise from 97 up (crushed toward 127); CLAP's REBD adds hand claps from 65 up, CLMP their spacing. Below those values both sound as before.",
+    ("0.46", "HANDS", ["JUNCTION: SNARE's WIRE adds noise from 97 up (crushed toward 127); CLAP's REBD adds hand claps from 65 up, CLMP their spacing. At 96 and 64 and below both sound as before; a pattern saved with WIRE over 96 or REBD over 64 gains the new layer (turn them to 96 or 64 for the old sound).",
                       "JUNCTION has its own section in MACHINE SEL, between the synths and the FX machines, and starts at one voice whenever you pick it.",
                       "JUNCTION's scattering icons (WOSH, CHAOS, MORPH and the others) now come apart and gather again gradually as you turn.",
                       "The RECORDER shows CUT and the take's real length when R.LEN asks for more than the room left (it used to cut the take short without a word).",
-                      "Removed: ANALOG 2's five filter types (a sound saved on one opens on Multi-Mode; Ladder and OTA come back on Lowpass 4's own page) and CONTACT (a saved CONTACT track still plays its source)."]),
+                      "Removed: ANALOG 2's five filter types (a sound saved on one opens on Multi-Mode, its filter envelope's SUS at 127 and REL at 0 as v0.45 left them; Ladder and OTA come back on Lowpass 4's own page) and CONTACT (a saved CONTACT track still plays its source)."]),
     ("0.45", "FILTERS", ["Five filter types on every machine's FLTR page: ANALOG 2's SVF, Ladder, OTA, Diode and MS-20 (w0ts's dn2-wishes, after Optimist), two filters in series with their own envelope and key tracking."]),
     ("0.44", "ROUTING", ["Track routing (kittito's): SETUP, ROUTE AUDIO TO... sends a track through CONTACT or CHORUS, heard through the effect and not on its own, its sends kept. Hold a track's [TRIG], press its targets' [TRIG]s; up to five a track; the routes saved with the project.",
                          "JUNCTION's HAT gains metal: six square oscillators and white noise beside its network. METL sets the oscillators, WOSH the noise, DISS (CHIK's place) their ratios from harmonic through the 808's metal to wide and detuned; OPEN and DEC the length.",

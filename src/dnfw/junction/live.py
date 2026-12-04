@@ -75,10 +75,10 @@ M_BB, M_BA1, M_BA2 = _bp(10500.0, 1.2)
 
 # RIFT v0.46 (the owner, 2026-12-04, the prototypes taken: "those are all excellent ... 100% in the next release"): METAL's
 # layer, its oscillators off, under two more types (the network itself untouched: its share 1).
-# SNARE: WIRE 96..127 fades in noise (high-passed at 1.8 kHz and band-passed at 5.2 kHz), decaying with DEC, held for
-# 1..6 samples toward 127 (crushed); below 96 v0.45's snare. CLAP: REBD 64..127 fades in hands: four band-passed bursts
+# SNARE: WIRE 97..127 (over 96) fades in noise (high-passed at 1.8 kHz and band-passed at 5.2 kHz), decaying with DEC, held for
+# 1..6 samples toward 127 (crushed); 96 and below v0.45's snare. CLAP: REBD 65..127 (over 64) fades in hands: four band-passed bursts
 # (about 1.15 kHz, TUNE +-1.6 octaves), CLMP their spacing (one impact at 0, 16 ms apart at 127), then a tail (TAIL,
-# DEC); below 64 v0.45's clap. One layer, its coefficients a hit's (HAT's METAL as v0.44 had them, bit for bit)
+# DEC); 64 and below v0.45's clap. One layer, its coefficients a hit's (HAT's METAL as v0.44 had them, bit for bit)
 SN_HA1 = _hp_a(1800.0)
 SN_BB, SN_BA1, SN_BA2 = _bp(5200.0, 0.9)
 SN_GB = F(0.2)

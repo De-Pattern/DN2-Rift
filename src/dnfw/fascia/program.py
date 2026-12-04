@@ -3905,7 +3905,10 @@ def sanitize(p, L: "Layout") -> None:
     p.iconst(12, 9)
     p.if_(2, "EQ", 12, lambda: p.iconst(3, 1), kind="i")
     from ..a2filters import design as _A2D
-    for ft in sorted(set(_A2D.TYPES) | {6}):  # RIFT v0.45: ANALOG 2's filters (6..10) wrote the slot too
+    from ..glass import coldfire as _GLC2
+    # RIFT v0.45: ANALOG 2's filters (6..10) wrote the slot too; v0.46 (the v0.46 review's F-C3): with them out,
+    # v0.44's test of 6 alone
+    for ft in (sorted(set(_A2D.TYPES) | {6}) if _GLC2.ON else (6,)):
         p.iconst(12, ft)
         p.if_(4, "EQ", 12, lambda: p.iconst(3, 1), kind="i")
     p.ifz(3, "NE", lambda: _sanitize_slot(p, L))
@@ -3960,8 +3963,12 @@ def _sanitize_slot(p, L: "Layout") -> None:
         p.seti(1, 12)
         p.iconst(0, 0)
         p.sti(0, 1, 0)
-        # RIFT v0.45: ANALOG 2's filters' slot too (its model tag cleared: its state starts from zeros)
+        # RIFT v0.45: ANALOG 2's filters' slot too (its model tag cleared: its state starts from zeros);
+        # v0.46 (F-C3): only while they are in the build (their room is not loaded without them)
         from ..a2filters import program as _A2P
+        from ..glass import coldfire as _GLC3
+        if not _GLC3.ON:
+            return
         p.ld(9, L.order_i)
         p.lsh(12, 9, 6)
         p.iconst(11, _A2P.STATE + 4 * _A2P.TAG)

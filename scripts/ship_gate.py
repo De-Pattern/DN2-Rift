@@ -758,10 +758,11 @@ def main() -> int:
         # removed too, so the LOAD bound is stock again and every type above 5 loads as Multi-Mode
         # RIFT v0.18: GLASS is filter 6: LOAD keeps 6 (its bound -1..6); 7 and 8 load as Multi-Mode
         # RIFT v0.45: ANALOG 2's filters are 6..10: LOAD keeps -1..10; 11 loads as Multi-Mode
+        # RIFT v0.46 (the v0.46 review's F-C2): 6..11 tried always, so v0.45's 10 (A2 MS20) is in the round trip
         glass_on = "glass_list" in W.SPEC.get("layout", {})
         from dnfw.glass import coldfire as _GCF     # noqa: PLC0415
         fmax = max(_GCF.NEW_FILTERS) if glass_on else 5
-        types += ["--filter-type", "2"] + ([x for ft in range(6, max(fmax, 8) + 2) for x in ("--filter-type", str(ft))]
+        types += ["--filter-type", "2"] + ([x for ft in range(6, max(fmax, 10) + 2) for x in ("--filter-type", str(ft))]
                                            + ["--filter-max", str(fmax)]
                                            if dsp_changed else [])
         if "fx_get" in W.SPEC.get("layout", {}):   # v0.51: FLEX REC's settings in the sound, through SAVE/LOAD
