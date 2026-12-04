@@ -35,8 +35,12 @@ What a player will meet, most important first:
 - **Every plain snare and clap is now budgeted as if it had the layer (F-B3)**: about 5,600 cycles reserved for
   nothing on each strike, by the build's own arithmetic. Small; a protection erring in the safe direction.
 
-Part 2 (the recorder's take length, whole, from the player's seat) is **not in this first push**: it follows
-as a second commit on this branch.
+**Part 2 (second commit): the recorder's take length, read whole.** CUT names one of **four** ways a take ends
+early with nothing on the screen. The others: the DSP stops every take at 66 s while the page offers up to
+342 S FREE (P-B1); R.LEN MAX on a FLEX track is the pattern's length, and one bar when the master length is
+INF (P-B2); R.LEN is each FLEX track's own, in each pattern (P-B3). The owner's "8 or 16 steps" fits P-B2 at
+least as well as it fits room. And the allocator puts every take, however short, in the largest free stretch
+(P-B4): best fit would make CUT rarer.
 
 ## 2. Findings
 
@@ -219,16 +223,96 @@ own report this release (takes cut short with nothing on the screen) is the only
 see, the bench not being readable. **LIGATURE stays next in turn**, with SILT's unread remainder, as the last
 three reviews left it.
 
-**Not in this push.** It follows as a second commit on `qa/v0.46`. One question from the diff goes with it
-already: **was room the cause?** A take that stops "at 8 or 16 steps" stops on a count of steps; a room in a
-fragmented pool would stop anywhere. CUT explains one way a take is shortened. Before the release says the
-complaint is answered, the case should be reproduced: which R.LEN, which tempo and scale, a manual take or a
-REC trig, how full the pool was.
+Read end to end (second commit); not played: there is no emulator in this run. Four findings, then the
+questions.
+
+### P-B1 (B; read). The DSP ends every take at 66 s; the page promises up to 342 and CUT does not know
+
+`sampler/program.py:2165-2169`: the take's frames are held to `REC_FRAMES` (66 x 48,000) on the DSP, whatever
+the command asks. The ColdFire asks for `min(R.LEN, room)` (`rec.c:302`) and the page draws from the room alone:
+
+- **S FREE** is `rec_room / 96000` (`smp_page.c:3574`). The recordings' area is 32,899,072 bytes (computed
+  from `sampler/machines.py`): an empty one reads **342 S FREE**. With R.LEN at MAX the take ends at 66 s.
+- **CUT** compares R.LEN with the room, not with 66 s. R.LEN 128 is longer than 66 s whenever a step is over
+  0.516 s: under 116 BPM at 1/4x, under 232 BPM at 1/8x (and under 58 at 1/2x). At 1/8x and 120 BPM, R.LEN 128
+  asks for 128 s, the page says nothing, and the take stops at 66 s, on step 66 of 128.
+
+The same silence the release set out to end, by a second cause. To put it right in the page: hold both
+numbers to `min(rec_room / 2, 66 x 48000)` frames (S FREE never over 66; CUT when R.LEN is over either).
+`rec_length`'s own comment (`rec.c:199`) says MAX is 66 s and then returns `0xFFFFFF`.
+
+### P-B2 (B; read). MAX means two different lengths, and neither is written down
+
+- On the RECORDER (a manual take), R.LEN MAX is "as long as there is room", 66 s at most.
+- On a FLEX track's REC SETUP, R.LEN MAX is **the pattern's length** (`rectrig.c:361-366`, `rlen_of`), and for
+  a pattern whose master length is INF it is **16 steps** (`rectrig.c:140-145`, "INF: a bar").
+
+Both panels draw the word MAX (`smp_page.c:3328`, `:3616`). The manual explains R.LEN's steps and never says
+what MAX is (`gen_rift_manual.py:876-877`). MAX is the default (`FX_DEF`), and INF is an ordinary master
+length for anyone working per track. So a player who leaves R.LEN alone on a FLEX track gets takes of exactly
+one bar. **This is a second candidate for "takes stopped at 16 steps"**, and CUT says nothing about it,
+rightly: nothing was cut. To put it right: draw what it is on the FLEX panel ("PTN", or the count itself:
+"16"), and say both meanings in the manual.
+
+### P-B3 (B, small; read). R.LEN on a FLEX track is the track's, and the pattern's: a third candidate
+
+FLEX REC's settings live in the track's sound in the kit (`rectrig.c:207-214`, v0.51: "saved with the kit,
+follow the pattern, each FLEX track has its own"). A REC trig's take uses the trig's track's R.LEN
+(`rt_trig`: `rlen_of(track)`), in the pattern playing. R.LEN set to 64 on one FLEX track, or in one pattern,
+is still MAX (a bar, or the pattern) on the next. The panel shows the right value for the track in view, so
+this is by design and visible; it is here because it is the third way a take ends at 16 "whatever R.LEN
+said", if the R.LEN that said so was another track's or pattern's.
+
+### P-B4 (B; read). The room is the largest hole, called FREE, and a short take is put in it
+
+`link.c:1597-1656`, `smp_rec_place`: the place is the start of the **largest** free stretch, and the room its
+length. Three things follow:
+
+1. **Why a cut lands on a count of steps.** Once the tail of the area is used, what is left are the holes of
+   takes since removed, each as long as the take that was there: a bar, half a bar. So a take cut by room
+   stops at an earlier take's length. That fits the owner's report **if the area was nearly full**: 342 s in
+   all, shared by this project's recordings, the sixteen buffer halves, each buffer's next place (kept clear
+   at its R.LEN, `rectrig.c:738-744`), and every other project's recordings (`link.c:1603-1620`), which stay
+   reserved while their project is not loaded. F-B2's question (was room the cause?) has this answer by
+   reading: it can be, and it can as well be P-B2 or P-B3. The three are told apart by one look at the unit:
+   the S FREE line, the master length, and which track's R.LEN was read.
+2. **FREE is not what is free.** "12 S FREE" is the largest hole. The area may hold a minute in pieces. And
+   nothing says how to get room back until under 0.68 s (`smp_page.c:3564`: UNLOAD ONE), nor that unloading
+   helps only for this project's recordings.
+3. **Is there a simpler way: yes, best fit.** A take whose length is known when it starts (R.LEN not MAX) is
+   still put at the start of the largest stretch, so every short take eats the one long stretch and leaves
+   the small holes unused. Give `smp_rec_place` the wanted bytes: the **smallest** hole that holds them, else
+   the largest. Short takes then fill the holes of earlier short takes, the long stretch stays for MAX, and
+   CUT shows less often. Proposed, not written (about 1 to 2 hours with its `link16` cases: the allocator is
+   also the buffers' planner, and its negative control is a take that must still be refused).
+
+### P-C1 (C; read). A REC trig's take cut by room says nothing
+
+`rectrig.c:427-429`: a take longer than its plan is shortened to the room and started. The refusals have
+their words (NO ROOM, BUSY, TOO SHORT: `smp_page.c:3301`); the shortened take has none. With P-B4's best fit
+it would be rarer; a word for two seconds on the FLEX panel ("CUT 12 STEPS") is the same fix CUT is.
+
+**The questions, for this subsystem.**
+
+- *Does stock have it?* The Digitone II has no recorder. The Digitakt II's, which ours follows (66 s, R.LEN,
+  THRES), records into a buffer of fixed length for each track: it cannot be short of room, so it has
+  nothing to say about it. Ours shares one area and finds room at each take, which is why the length a player
+  gets depends on what was recorded before. That is the price of 123 slots from one area; it should be paid
+  in the open (P-B4.2).
+- *Measured or assumed?* The floor of 32 ms for a trig's take is measured against tempo (v0.36). The 0.68 s
+  under which the RECORDER says NO ROOM is a round number (`0x10000` bytes) with no reason written: between
+  0.68 s and the length asked, v0.45 recorded a short take in silence; v0.46 says CUT. 66 s is the Digitakt's
+  figure, taken over.
+- *The first five minutes.* A new project, a FLEX track, a REC trig: one bar is recorded whatever the
+  pattern's length if the master length is INF, and the panel said MAX (P-B2).
+- *What can never be seen.* P-B1 (66 s), P-C1 (a trig's take shortened), P-B4.2 (how full the area is).
+- *What was never tested.* A take over 66 s; R.LEN over the room on the manual RECORDER (the new label has no
+  step); a trig's take with the room under its R.LEN but over the floor.
+- *A simpler way.* P-B4.3.
 
 **The users' reports.** `DN2-Rift-bench` was not given to this run, so `feedback/LATEST.md` was not read and
-no recurring complaint can be named or cleared here. That is the fifth review in a row to say so
-(v0.41 to v0.45 said the same): the scheduled task needs the bench added where it is defined, or this part of
-the charter is not being done.
+no recurring complaint can be named or cleared here. The reviews of v0.41 and v0.45 say the same in their own words: the scheduled task needs the bench
+added where it is defined, or this part of the charter is not being done.
 
 ## 5. Optimizations
 
@@ -244,6 +328,8 @@ as it is.
 **O2, proposed with F-B3 (minutes).** Two expectations for SNARE and CLAP by the layer's knob: 5,600 cycles of
 LIMIT back on each plain strike.
 
+**O4, proposed (1 to 2 hours; no DSP time, room).** Best fit in `smp_rec_place` (P-B4.3).
+
 **O3, with F-C3 (minutes).** The sanitizer's five filter compares a slot and the tag's write, out with the
 filters: about 160 steps a frame.
 
@@ -256,7 +342,9 @@ filters: about 160 steps a frame.
 4. `fascia/program.py:3907-3910`, `:3964-3971`: under `_GLC.ON` (F-C3); `gen_waverider_code.py` after it.
 5. `junction/program.py:EXPECT`: by the layer's knob, or a line in TAKEN saying why not (F-B3).
 6. A step for CUT (a RECORDER view with R.LEN over a small room, and its control) (F-B2).
-7. `junction/live.py:83` says "REBD 64..127 fades in"; the code and the manual say over 64 (65 up). The
+7. The RECORDER's page: S FREE and CUT held to the DSP's 66 s (P-B1). `smp_page.c:3574-3583`.
+8. FLEX REC SETUP: R.LEN MAX drawn as what it is; the manual says what MAX means on each panel (P-B2).
+9. `junction/live.py:83` says "REBD 64..127 fades in"; the code and the manual say over 64 (65 up). The
    comment only.
 
 ## 7. Not checked
@@ -270,4 +358,4 @@ filters: about 160 steps a frame.
 - **How the layers sound.** The owner heard the prototypes; whether the DSP's are the prototypes' was not
   compared (no prototype renders in the tree).
 - **The users' reports** (section 4).
-- **Part 2**, until the second commit.
+- **The recorder on the unit or in the emulator**: Part 2 is by reading; none of its four cases was reproduced.
