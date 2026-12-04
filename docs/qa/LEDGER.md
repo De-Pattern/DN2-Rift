@@ -33,3 +33,16 @@ A slot with no note, same run: FASCIA 900, ORGAN 860, CONTOUR 1,570, SPALL 1,640
 | release | SVF | LADR | OTA | DIOD | MS20 | no slot on a filter | source |
 |---|---|---|---|---|---|---|---|
 | v0.45 (rc, `cb82a2af`) | 9,041 | 7,425 | 7,638 | 9,697 | 9,062 | not measured in cycles; 956 run-mode steps | cycles: the build session's `rcost` (commit `9ae5219b`), not re-measured by the review; steps: the review's count in the model (`REVIEW-v0.45.md`, section 3) |
+
+## JUNCTION, one voice, run-mode steps a block (from v0.46)
+
+Instructions of the DSL program's run mode (`dnfw.junction.bench.Dsp.steps`), slot 0, note 60: **not cycles**
+(no L2 or DDR weighting), so not to be set beside the rows above. Trigger block / the fifth block after it.
+
+| release | KICK | SNARE | SNARE WIRE 127 | HAT | CLAP | CLAP REBD 127 CLMP 127 | CYMBAL | TOM | source |
+|---|---|---|---|---|---|---|---|---|---|
+| v0.45 (tag) | 39,209 / 23,979 | 57,473 / 40,063 | 57,253 / 38,734 | 72,250 / 51,760 | 62,775 / 44,287 | 63,301 / 44,357 | 87,352 / 69,293 | 47,136 / 29,495 | the review's count, 2026-12-04 (`REVIEW-v0.46.md`, section 3) |
+| v0.46 (rc, `6b041c61`) | 39,464 / 24,224 | 57,736 / 40,313 | 61,014 / 42,294 | 73,055 / 51,283 | 63,035 / 43,302 | 67,433 / 46,897 | 87,618 / 67,922 | 47,397 / 29,746 | the same |
+
+DSP image, v0.46 (rc): 1,042,784 bytes of the 1 MiB (5,792 to spare), the build session's number (commit
+`30b16eee`), not re-measured by the review.
