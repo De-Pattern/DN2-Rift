@@ -304,10 +304,10 @@ def test_the_region_is_written_end_to_end_and_code_is_nop_padded():
     assert all(e == a for e, a in zip(ends, at[1:]))           # no unwritten gap
     obj = dsp.objects()
     code_spans = [x for x in sp if "asm" in x[0]]
-    assert len(code_spans) == 4       # (the type lookup is data, not code; v0.26: RESONATOR, CZ gone; v0.27: GRAN)
+    assert len(code_spans) == 5       # (the type lookup is data, not code; v0.26: RESONATOR, CZ gone; v0.27: GRAN; RIFT v0.45: a2f)
     # v0.11: Waverider's reader, loop and osc 2 are gone (their room is zeros); PERC is in L2
     for (what, _, payload), code in zip(code_spans, (obj["idle_load"], obj["block_count"], obj["entry_mark"],
-                                                     obj["ping"])):
+                                                     obj["ping"], obj["a2f"])):
         assert payload[:len(code)] == code
         assert len(payload) - len(code) >= 64 and not any(payload[len(code):]), what
 
@@ -407,7 +407,9 @@ def test_smp_hands_on_to_ping_and_writes_only_saved_registers(name, nxt):
                 name == "smear" and f"{m.group(1)}{m.group(2)}" in ("L0", "L3", "L5")), ln   # RIFT v0.16: made 0, given back
         assert not re.search(r"\b(R1[6-9]|R[2-9]\d|F1[6-9]|USTAT|MODE1|MODE2|LCNTR)\b", ln), ln
         assert name == "smear" or not re.search(r"DM\(I[035], M", ln), ln
-    assert not any(re.search(r"\bCALL\b|\bDO\b|\bRTS\b", ln) for ln in lines)
+    # RIFT v0.45: FASCIA's tail CALLs a2f.asm (ANALOG 2's filters, which RTS back), once; nothing else calls
+    calls = [ln for ln in lines if re.search(r"\bCALL\b|\bDO\b|\bRTS\b", ln)]
+    assert calls == ([f"CALL {dsp.A2F_SW:#x};"] if name == "fascia" else []), calls
     if name == "smear":                     # every L it zeroes, saved first and given back before the JUMP on
         for r in ("L0", "L3", "L5"):
             sv = [i for i, ln in enumerate(lines) if re.match(rf"DM\(0x[0-9a-f]+\) = {r};", ln)]

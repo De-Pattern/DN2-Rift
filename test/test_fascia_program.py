@@ -88,7 +88,10 @@ def test_the_program_emits():
         if m:
             assert f"{m.group(1)}{m.group(2)}" in ("I0", "I1", "I2", "I3", "I4", "I5", "I12"), t
         assert not re.search(r"DM\(I[035], M", t), t         # I0, I3, I5 never post-modified
+        if t == f"CALL {dsp.A2F_SW:#x};":                  # RIFT v0.45: ANALOG 2's filters, once (RTS back)
+            continue
         assert not re.search(r"\b(R1[6-9]|F1[6-9]|USTAT|MODE1|MODE2|LCNTR|CALL|DO )\b", t), t
+    assert sum(1 for ln in text.splitlines() if ln.split("//", 1)[0].strip() == f"CALL {dsp.A2F_SW:#x};") == 1
 
 
 QUICK = ("01_tubular_bell", "06_plasticine", "08_glass_harmonica", "12_gong_morph", "20_snare_wires",

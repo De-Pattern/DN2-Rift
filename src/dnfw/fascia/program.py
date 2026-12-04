@@ -3904,8 +3904,10 @@ def sanitize(p, L: "Layout") -> None:
     p.if_(2, "GE", 12, lambda: (p.iconst(12, max(_dsp.FASCIA_TYPES)), p.if_(2, "LE", 12, lambda: p.iconst(3, 1), kind="i")), kind="i")   # (v0.20: to CONTOUR's 25; v0.25: SPALL's 26; v0.32, the release review's B1: to the walk's last type, CONTACT's 27 then, so the next machine cannot be missed)
     p.iconst(12, 9)
     p.if_(2, "EQ", 12, lambda: p.iconst(3, 1), kind="i")
-    p.iconst(12, 6)
-    p.if_(4, "EQ", 12, lambda: p.iconst(3, 1), kind="i")
+    from ..a2filters import design as _A2D
+    for ft in sorted(set(_A2D.TYPES) | {6}):  # RIFT v0.45: ANALOG 2's filters (6..10) wrote the slot too
+        p.iconst(12, ft)
+        p.if_(4, "EQ", 12, lambda: p.iconst(3, 1), kind="i")
     p.ifz(3, "NE", lambda: _sanitize_slot(p, L))
     p.ld(0, L.order_i)
     p.iconst(12, 1)
@@ -3954,6 +3956,15 @@ def _sanitize_slot(p, L: "Layout") -> None:
         p.ld(9, L.order_i)
         p.lsh(12, 9, 6)
         p.iconst(11, _dsp2.GLASS_STATE_DDR + 4 * _GLP2.ST["magic"])
+        p.iop(12, 11, "+", 12)
+        p.seti(1, 12)
+        p.iconst(0, 0)
+        p.sti(0, 1, 0)
+        # RIFT v0.45: ANALOG 2's filters' slot too (its model tag cleared: its state starts from zeros)
+        from ..a2filters import program as _A2P
+        p.ld(9, L.order_i)
+        p.lsh(12, 9, 6)
+        p.iconst(11, _A2P.STATE + 4 * _A2P.TAG)
         p.iop(12, 11, "+", 12)
         p.seti(1, 12)
         p.iconst(0, 0)
@@ -4206,7 +4217,10 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     # after: GLASS on several tracks ran after voices that had filled the frame to the limit, past it
     G.end_mark(p)                              # our voices' time, for the guard's limit
     from ..glass import coldfire as _GLC
-    gg = GLP.walk(p, GLP.Layout(L, _dsp.GLASS_STATE_DDR)) if _GLC.ON else None   # RIFT v0.28: RUBBER pulled
+    gg = GLP.walk(p, GLP.Layout(L, _dsp.GLASS_STATE_DDR)) if GLP.RUBBER else None   # RIFT v0.28: RUBBER pulled
+    # RIFT v0.45: ANALOG 2's filters (filter types 6..10, dnfw.a2filters.program): every slot on one filtered in
+    # place, in the stock tail's time as GLASS was (after our voices' end mark); it keeps I5 and the M registers
+    p.e(f"CALL {_dsp.A2F_SW:#x};", "a2f.asm's wr_a2f (RTS back here)")
     sanitize(p, L)                             # RIFT v0.18: nothing non-finite or runaway leaves our code
     p.e(f"JUMP {next_sw:#x};", "the shared tail (ping.asm's wr_ping: restores the registers)")
     p.scr_on = True                            # the routines and leaves run inside a voice only

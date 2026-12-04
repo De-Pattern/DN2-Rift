@@ -437,7 +437,7 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None):
             # RIFT v0.18: GLASS on every slot whose filter is 6, after the walk (its own pass): each such
             # slot's buffer, record and frame as GLASS reads them, kept for live; the walk's models re-read
             from dnfw.glass import coldfire as _GLC       # noqa: PLC0415  (RIFT v0.28: RUBBER pulled: no pass)
-            gl = [t for t in range(16) if frame_word(st, FR.header_offset(FR.FILTER, t)) == 6] if _GLC.ON else []
+            gl = [t for t in range(16) if frame_word(st, FR.header_offset(FR.FILTER, t)) == 6] if GLP.RUBBER else []   # RIFT v0.45: _GLC.ON offers ANALOG 2's filters
             if gl:
                 tap["glass_in"] = {t: {"x": [mem.get((m2.word(st, PP.BUFFERS + 4 * t) or 0) + 4 * k) for k in range(BLOCK)],
                                        "rec": {o: mem.get(V.track_record(t) + o) for o in GLP.LV.FIELDS},
@@ -449,6 +449,14 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None):
                     model[t]["out"] = [mem.get(buf + 4 * k) for k in range(BLOCK)]
                 tap["glass_model"] = {t: [mem.get((m2.word(st, PP.BUFFERS + 4 * t) or 0) + 4 * k) for k in range(BLOCK)]
                                       for t in gl}
+            # RIFT v0.45: ANALOG 2's filters (filter types 6..10, a2f.asm, CALLed at the walk's end) on every slot
+            # whose filter is one: the pass's run-mode model on the same memory, after the walk's models
+            from dnfw.a2filters import design as _A2D, program as _A2P    # noqa: PLC0415
+            if any(frame_word(st, FR.header_offset(FR.FILTER, t)) in _A2D.TYPES for t in range(16)):
+                _A2P.run(mem)
+                for t in model:
+                    buf = m2.word(st, PP.BUFFERS + 4 * t) or 0
+                    model[t]["out"] = [mem.get(buf + 4 * k) for k in range(BLOCK)]
             tap["fsc_model"] = model
 
         def at_after_fsc(r):
@@ -901,6 +909,8 @@ def main(argv=None):
                                 lambda: step_glass(warm(), sound, machines)),
                                ("route", "track routing: an FX track's routed source added bit-exact, its lanes zeroed (RIFT v0.44)",
                                 lambda: step_route(warm(), sound, machines)),
+                               ("a2f", "ANALOG 2's filters (filter types 6..10) bit-exact at FASCIA's walk's end, stock filters untouched, a negative control (RIFT v0.45)",
+                                lambda: step_a2f(warm(), sound, machines)),
                                ("contact", "CONTACT (the FX machine's phase 0) bit-exact, its sources, one voice a track, garbage, beside FASCIA (RIFT)",
                                 lambda: step_contact(warm(), sound, machines)),
                                ("guardmark", "the guard's CPU mark on a struck note, its steal in a row and a left-out note kept, each with a control (RIFT v0.34, v0.36)",
@@ -2446,6 +2456,22 @@ def step_smp(init, sound, machines, blocks) -> dict:
     from dnfw.fascia import machines as FSx    # noqa: PLC0415
     fsw = {FSx.SLOTS[c][1]: FSx.default_words()[c] or 0x4000 for c in FSx.CONTROLS}
     runs["fascia"] = rb(init, frames(ONE, smp_words(), others={1: FSx.TYPE}, other_words={1: fsw}), blocks)
+    # RIFT v0.45 (the v0.44 review's T-C1): the sample voices wait for the link's tables (READY's magic): READY cleared
+    # at PERC's entry for the first 8 blocks, ONESHOT triggered at block 1 and again at 9. Not in `runs` (its model is
+    # the voice alone, not the wait): the DSP's buffers are read directly. Its control: the same frames with READY left
+    # as the runner sets it (the kick run, which sounds from its first trig)
+    nr_b = {"b": 0}
+
+    def nr_fb(b):
+        nr_b["b"] = b
+        return frames(ONE, smp_words(), trig=(1, 9))(b)
+
+    def nr_hook(r):
+        if nr_b["b"] < 8:
+            m2.poke(r.state, dsp.LINK_READY_DDR, 0)
+        else:
+            m2.poke(r.state, dsp.LINK_READY_DDR, SM.TABLE_MAGIC)
+    notready = rb(init, nr_fb, 14, extra_hooks={dsp.PERC_SW: nr_hook})
 
     # v0.33: an entry that does not lie in the pool (half-written, stale, garbage) plays as
     # an empty slot: the hat's (SAMP 3) entry overwritten each block at PERC's entry, before
@@ -2586,6 +2612,11 @@ def step_smp(init, sound, machines, blocks) -> dict:
             and fsc_exact(runs["fascia"])[1:] == (0, 0)
             and smp_exact(runs["fascia"])[1:] == (0, 0)
             and V.peak(smp_series(runs["fascia"], 0)) > 0.05,
+        "v0.45 (the v0.44 review's T-C1): until READY's magic a sample track is silent and its voice off, even "
+        "triggered; with READY the next trig plays (the control: the same trig with READY set sounds at once)":
+            notready["ok"] and all(abs(x) < 1e-12 for blk in notready["buffers"][:9] for x in blk[0])
+            and max(abs(x) for blk in notready["buffers"][10:] for x in blk[0]) > 0.005   # (the track's buffer after its amp:
+            and max(abs(x) for blk in runs["kick"]["buffers"][2:9] for x in blk[0]) > 0.005,   # the kick peaks near 0.04 there)
         "a second note restarts the sample": bool(rt) and rt[:BLOCK * RETRIG] == one[:BLOCK * RETRIG]
             and rt[BLOCK * RETRIG:] != one[BLOCK * RETRIG:],
         "nothing non-finite or above 4.0 in any sample buffer":
@@ -6414,6 +6445,165 @@ def glass_vs_live(rr, t, freq_skew=0.0):
     return bad, mbad, pk, seen, ipk
 
 
+A2_I = dict(MODE=66, FREQ=67, RES=68, DEPTH=69, MOD2=70, ATK=71, DEC=72, FRQ2=73, RES2=74, KEYT=79)   # frame.RECORD_FIELDS' slots
+
+
+def a2_sound(cut, res, mode, frq2, res2, mod2, atk=10, dec=60, depth=96, keyt=0) -> dict:
+    """(w0ts's dn2-wishes, scripts/sharc_a2f_step.py) 0..127 knobs -> the frame's 16-bit words"""
+    t_ = lambda k: (k * 0x7F00) // 127
+    u_ = lambda k: (k * 0x8000) // 128
+    return {A2_I["MODE"]: t_(mode * 25 + 12), A2_I["FREQ"]: u_(cut), A2_I["RES"]: u_(res), A2_I["DEPTH"]: u_(depth),
+            A2_I["MOD2"]: t_(mod2 * 25 + 12), A2_I["ATK"]: t_(atk), A2_I["DEC"]: t_(dec), A2_I["FRQ2"]: t_(frq2),
+            A2_I["RES2"]: t_(res2), A2_I["KEYT"]: keyt * 200}
+
+
+def a2_frame(sound, machines, wt: dict, fascias: dict, trig=()) -> bytes:
+    """a frame: WT = {t: (filter type, sound)} WaveTone tracks (stock voices), FASCIAS = {t: (panel, note, vel, filter
+    type, sound)} FASCIA tracks"""
+    from dnfw.fascia import bench as FB          # noqa: PLC0415
+    f = base_frame(sound, machines, t0=FSM.TYPE, others={t: 1 for t in wt}, trigger=False)
+    for t, (ft, sets) in wt.items():
+        f.header(FR.FILTER, t, ft)
+        f.header(FR.NOTE, t, 0x3C00)
+        for slot, w_ in sets.items():
+            f.param(t, slot, w_)
+    for t, (panel, note, vel, ft, sets) in fascias.items():
+        f.header(FR.MACHINE, t, FSM.TYPE)
+        for c, word in FB.panel_words(panel).items():
+            f.param(t, FSM.SLOTS[c][1], word)
+        f.header(FR.NOTE, t, FB.note_word(note))
+        f.header(FSP.VEL_OFFSET, t, FB.vel_word(vel))
+        f.header(FR.FILTER, t, ft)
+        for slot, w_ in sets.items():
+            f.param(t, slot, w_)
+    for t in trig:
+        f.trigger(t)
+    for t in range(16):
+        f.put(0xA5A + 2 * t, t)
+    return f.to_bytes()
+
+
+def step_a2f(init, sound, machines) -> dict:
+    """RIFT v0.45: ANALOG 2's filters (filter types 6..10, dnfw.a2filters; w0ts's dn2-wishes, from Optimist) at FASCIA's
+    walk's end. At a2f.asm's entry (dsp.A2F_SW) the pass's run-mode model (dnfw.a2filters.live.run) runs on the DSP's own
+    memory; at the shared tail's entry (after the RTS and the sanitizer) every word the model wrote must be the DSP's,
+    bit for bit (the slot buffers and the pass's state; its scratch words may differ). (After the fork's own step.)
+
+    1. Three WaveTone tracks on SVF2, DIOD and MS20 (track 2 to OTA at block 12, track 3 to LADR at 8), cutoffs and
+       modes moved, and a FASCIA track on LADR: bit for bit every block; the filters change the sound; only those
+       slots; every buffer finite; FASCIA's walk model (with the pass after it) still exact.
+    2. Every track on a stock filter (Multi-Mode): the buffers after the pass are the buffers before it.
+    3. A negative control: the model with FREQ one step off differs.
+    4. RIFT v0.45 (the release review's F-B2, F-C2): the refusal. The runner's EMUCLK does not move, so the clock is fed
+       at the pass's one read as if the frame were spent (and a frame's PERIOD and LIMIT given), on blocks 9 and 10 (block 9 a trig): every slot on a filter
+       is zeroed and marked in the guard's SKIPMASK, its trig kept (its STG word 1); before and after, bit for bit to
+       the model; the control is part 1 (the same frames with the clock still: filtered, nothing marked)."""
+    from dnfw.a2filters import live as AL         # noqa: PLC0415
+    from dnfw.a2filters import program as AP      # noqa: PLC0415
+    from dnfw.perc.dsl import Mem as _Mem         # noqa: PLC0415
+    import numpy as np                           # noqa: PLC0415
+    fp = fsc_audition()["01_tubular_bell"][0]
+
+    def setup(b):
+        wt = {1: (6, a2_sound(70 if b < 16 else 40, 100, 1, 90, 30, 3)),
+              2: (9 if b < 12 else 8, a2_sound(55, 120, 0, 100, 60, 2, depth=110)),
+              3: (10 if b < 8 else 7, a2_sound(80, 127, 4, 50, 110, 0, keyt=64))}
+        fs = {4: (fp, 55, 1.0, 7, a2_sound(60, 90, 1, 80, 40, 0))}
+        return wt, fs
+
+    from dnfw.perc import guard as G               # noqa: PLC0415
+    feed_at = _after_emuclk("a2f")
+
+    def run(n, on=True, skew=False, force=()):
+        caps, cur = [], {}
+        blk = {"b": -1}
+
+        def at_a2f(r):
+            cur.clear()
+            blk["b"] += 1
+            cur["b"] = blk["b"]
+            if blk["b"] in force:                    # the runner measures no frame (PERIOD 0: admit all); give it one
+                m2.poke(r.state, G.PERIOD, 666_667)
+                m2.poke(r.state, G.LIMIT, G.LIMIT_DEFAULT)
+            mem = _Mem(lambda a, r=r: m2.word(r.state, a) or 0)
+            if skew:                                 # the negative control: slot 1's FREQ a step up
+                rec = V.track_record(1) + AP.R_FREQ
+                mem.put(rec, np.float32(np.uint32(m2.word(r.state, rec) or 0).view(np.float32) + np.float32(1 / 128)).view(np.uint32).item())
+            p_ = AL.run(mem)
+            cur["want"] = dict(mem.w)
+            cur["steps"] = p_.steps
+            cur["ptr"] = [m2.word(r.state, AP.BUFFERS + 4 * s) or 0 for s in range(16)]
+            cur["in"] = [[m2.word(r.state, cur["ptr"][s] + 4 * j) or 0 for j in range(32)] for s in range(16)]
+
+        def at_tail(r):
+            if "want" not in cur or "out" in cur:
+                return
+            scratch = range(AP.SCRATCH, AP.TABLES)
+            recs = range(V.track_record(0), V.track_record(15) + 0x234)
+            cur["bad"] = [a for a, v in cur["want"].items() if a not in scratch and a not in recs and (m2.word(r.state, a) or 0) != v]
+            cur["out"] = [[m2.word(r.state, cur["ptr"][s] + 4 * j) or 0 for j in range(32)] for s in range(16)]
+            cur["mask"] = m2.word(r.state, G.SKIPMASK) or 0
+            cur["stg"] = [m2.word(r.state, AP.STATE + 64 * s + 4 * AP.STG) or 0 for s in range(16)]
+            caps.append(dict(cur))
+
+        def feed(r):
+            if blk["b"] in force:
+                mark0 = m2.word(r.state, G.MARK0) or 0
+                r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const((mark0 + 0x10000000) & 0xFFFFFFFF)
+
+        def fb(b):
+            wt, fs = setup(b)
+            if not on:
+                wt = {t: (0, s_) for t, (ft, s_) in wt.items()}
+                fs = {t: (a, n_, v_, 0, s_) for t, (a, n_, v_, ft, s_) in fs.items()}
+            return a2_frame(sound, machines, wt, fs, trig=(1, 2, 3, 4) if b % 8 == 1 else ())
+        hooks = {dsp.A2F_SW: at_a2f, dsp.PING_SW: at_tail}
+        if force:
+            hooks[feed_at[0]] = feed
+        rr = run_blocks(init, fb, n, extra_hooks=hooks)
+        return caps, rr
+
+    checks, numbers = {}, {}
+    caps, rr = run(24)
+    fl = lambda w: float(np.uint32(w).view(np.float32))
+    exact = bool(caps) and len(caps) == 24 and all(not c.get("bad") for c in caps)
+    checks["filter machines: every word the pass wrote is its model's, bit for bit (24 blocks: SVF2, DIOD -> OTA, "
+           "MS20 -> LADR, a FASCIA track on LADR, cutoffs and modes moved, trigs)"] = exact
+    changed = sum(1 for c in caps for s in (1, 2, 3, 4) for j in range(32) if c["out"][s][j] != c["in"][s][j])
+    checks["filter machines: they change the sound"] = changed > 500
+    checks["filter machines: no other slot touched"] = bool(caps) and all(
+        c["out"][s] == c["in"][s] for c in caps for s in range(16) if s not in (1, 2, 3, 4))
+    checks["every buffer finite, every block returned"] = rr["ok"] and all(
+        math.isfinite(fl(w)) for c in caps for s in range(16) for w in c["out"][s])
+    ex = fsc_exact(rr)
+    checks["FASCIA's walk model, with the pass after it, still exact"] = ex[1:] == (0, 0)
+    numbers["first mismatch"] = next(((b, [hex(a) for a in c["bad"][:6]]) for b, c in enumerate(caps) if c.get("bad")), None)
+    numbers["the model's steps a block (min, max)"] = (min(c["steps"] for c in caps), max(c["steps"] for c in caps)) if caps else None
+    numbers["walk_model"] = ex
+    caps2, rr2 = run(8, on=False)
+    checks["stock filters: every buffer after the pass is the buffer before it"] = bool(caps2) and all(c["out"] == c["in"] for c in caps2)
+    caps3, _ = run(6, skew=True)
+    checks["negative control: FREQ a step off in the model is seen"] = any(c.get("bad") for c in caps3)
+    FORCED = (9, 10)
+    caps4, rr4 = run(14, force=FORCED)
+    on4 = (1, 2, 3, 4)
+    got = {c["b"]: c for c in caps4}
+    checks["refusal: the pass reads the clock once (its _admit)"] = len(feed_at) == 1
+    checks["refusal: control (part 1, clock still): nothing marked, the slots filtered"] = bool(caps) and all(
+        c["mask"] & 0x1E == 0 for c in caps) and changed > 500
+    checks["refusal: on a spent frame every slot on a filter is zeroed and marked in SKIPMASK"] = rr4["ok"] and all(
+        b in got and all(w == 0 for s in on4 for w in got[b]["out"][s]) and got[b]["mask"] & 0x1E == 0x1E for b in FORCED)
+    checks["refusal: the other slots untouched on those blocks"] = all(
+        b in got and all(got[b]["out"][s] == got[b]["in"][s] for s in range(16) if s not in on4) for b in FORCED)
+    checks["refusal: the trig on a refused block is kept (STG 1)"] = 9 in got and all(got[9]["stg"][s] == 1 for s in on4)
+    checks["refusal: before and after, bit for bit to the model"] = len(caps4) == 14 and all(
+        not c.get("bad") for c in caps4 if c["b"] not in FORCED) and all(
+        any(c["out"][s] != c["in"][s] for s in on4) for c in caps4 if c["b"] in (11, 12))
+    numbers["refusal masks (blocks 8..12)"] = [hex(got[b]["mask"]) for b in range(8, 13) if b in got]
+    print(f"    a2f: {checks} {numbers}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "numbers": numbers}
+
+
 def step_glass(init, sound, machines) -> dict:
     """RIFT v0.18: GLASS's assembled code against live.Voice, bit for bit, on what it read: two WaveTone
     tracks (stock voices) and a FASCIA track on filter 6, each its own settings (RES high, the morph, ENV
@@ -6422,8 +6612,8 @@ def step_glass(init, sound, machines) -> dict:
     RIFT v0.28 (RUBBER pulled, glass.coldfire.ON False): filter 6 is the stock's (its unpack: no filter): no
     GLASS code in fascia.asm, and the same frames (WaveTone and FASCIA on filter 6) play: every block returns,
     every buffer finite, the FASCIA slot bit-exact to its model."""
-    from dnfw.glass import coldfire as _GLC      # noqa: PLC0415
-    if not _GLC.ON:
+    from dnfw.glass import program as _GLPR      # noqa: PLC0415
+    if not _GLPR.RUBBER:                          # RIFT v0.45: (was glass.coldfire.ON, which now offers ANALOG 2's filters)
         fp = fsc_audition()["01_tubular_bell"][0]
         s0 = {67: 0x5800, 68: 0x7400, 66: 0x0000}
         s3 = {67: 0x6000, 68: 0x5000, 66: 0x3F80, 70: 0x7F00, 72: 0x4000}
@@ -6543,6 +6733,7 @@ def step_rcost(init, sound, machines) -> dict:
     machine's worst block, beside an idle frame, inside 0.92 of the 666,667-cycle frame."""
     from dnfw.smear import stage as SMS, fft as SMF   # noqa: PLC0415
     from dnfw.plateau import bench as PB          # noqa: PLC0415
+    from dnfw.a2filters import design as _A2D_, program as _A2P_   # noqa: PLC0415  (RIFT v0.45)
     counts, undo = _count_memory()
     FRAME = 666_667
 
@@ -6576,6 +6767,9 @@ def step_rcost(init, sound, machines) -> dict:
             "CHORUS (DEL 127, DEP 127, FB 100, the input; RIFT v0.35)": (lambda b: ch_frame(sound, machines, {0: _chr_heavy()}, trig=(0,) if b == 1 else ()), 8),
             "15 WaveTone tracks, Multi-Mode": (lambda b: glass_frame(sound, machines, {t: _GL_HEAVY for t in range(1, 16)}, {}, trig=tuple(range(1, 16)) if b == 1 else (), filt=0), 8),
             "15 WaveTone tracks on GLASS (RES high, ENV, LPG)": (lambda b: glass_frame(sound, machines, {t: _GL_HEAVY for t in range(1, 16)}, {}, trig=tuple(range(1, 16)) if b == 1 else ()), 8),
+            # RIFT v0.45: ANALOG 2's filters, each model on fifteen tracks (its cost a slot against COST_BY_MODEL, _admit's bound)
+            **{f"15 WaveTone tracks on A2 {m_}": ((lambda ft: lambda b: a2_frame(sound, machines, {t: (ft, a2_sound(70, 120, 1, 90, 100, 3, depth=110)) for t in range(1, 16)}, {}, trig=tuple(range(1, 16)) if b == 1 else ()))(ft_), 8)
+               for ft_, m_ in _A2D_.TYPES.items()},
         }
         for name, (fb, n) in cases.items():
             r = worst(fb, n)
@@ -6586,8 +6780,13 @@ def step_rcost(init, sound, machines) -> dict:
     voc = out["SMEAR VOC (BLND 0)"]["worst_delta"] or 1e12
     from dnfw.glass import coldfire as _GLC      # noqa: PLC0415  (RIFT v0.28: RUBBER pulled: filter 6 is the stock's)
     g15, m15 = out["15 WaveTone tracks on GLASS (RES high, ENV, LPG)"]["worst_delta"], out["15 WaveTone tracks, Multi-Mode"]["worst_delta"]
-    glass_slot = ((g15 - m15) / 15 if g15 is not None and m15 is not None else 1e12) if _GLC.ON else 0.0
+    from dnfw.glass import program as _GLPR      # noqa: PLC0415
+    glass_slot = ((g15 - m15) / 15 if g15 is not None and m15 is not None else 1e12) if _GLPR.RUBBER else 0.0
     print(f"    rcost GLASS a slot: {glass_slot:,.0f}", flush=True)
+    a2_slot = {m_: ((out[f"15 WaveTone tracks on A2 {m_}"]["worst_delta"] - m15) / 15
+                    if out[f"15 WaveTone tracks on A2 {m_}"]["worst_delta"] is not None and m15 is not None else 1e12)
+               for m_ in _A2D_.TYPES.values()}
+    print(f"    rcost A2 a slot: {a2_slot}", flush=True)
     checks = {"an idle frame measured": base > 0,
               f"SMEAR's VOC worst block within the guard's VOC_PEAK ({SMS.VOC_PEAK:,})": voc <= SMS.VOC_PEAK,
               f"v0.20: CONTOUR's 4-step worst block within the guard's CTR_PEAK ({CTP.CTR_PEAK:,})":
@@ -6598,8 +6797,10 @@ def step_rcost(init, sound, machines) -> dict:
               # RIFT v0.22 (the owner's GLASS overload): GLASS a slot, fifteen tracks on it less the same on
               # Multi-Mode, within GLASS_SLOT (v0.18..v0.21's register-less loop: about 7,200; v0.22 about 4,200).
               # Fifteen busy tracks on GLASS are past the frame by design: the guard's limit leaves them room
-              f"v0.22: GLASS's cost a slot within {GLASS_SLOT:,}": glass_slot <= GLASS_SLOT}
-    return {"ok": all(checks.values()), "checks": checks, "numbers": {"idle": base, "glass_slot": glass_slot, **out}}
+              f"v0.22: GLASS's cost a slot within {GLASS_SLOT:,}": glass_slot <= GLASS_SLOT,
+              # RIFT v0.45: each ANALOG 2 model's cost a slot within its admission bound (a2filters.program.COST_BY_MODEL)
+              "v0.45: every ANALOG 2 model's cost a slot within COST_BY_MODEL": all(a2_slot[m_] <= _A2P_.COST_BY_MODEL[m_] for m_ in a2_slot)}
+    return {"ok": all(checks.values()), "checks": checks, "numbers": {"idle": base, "glass_slot": glass_slot, "a2_slot": a2_slot, **out}}
 
 
 def _print_hist(hist_pc: dict, name: str) -> None:

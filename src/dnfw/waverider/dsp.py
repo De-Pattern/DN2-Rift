@@ -137,6 +137,12 @@ REC_GAIN_DM = SMP_DEC_DM + 16 * 48                         # 0x2e0080, 2 words
 # shipped, and are kept only for the retired generators (gen_ping/gran_asm's helpers).
 PING_CODE_DM, PING_CODE_SPAN = 0x2E0500, 0x1800
 PING_SW = PING_CODE_DM // 2                                  # 0x170280
+# RIFT v0.45: ANALOG 2's filters (filter types 6..10, dnfw.a2filters.program, a2f.asm): the code in L1 after
+# the shared tail, where PING's state and GRAN's code were (nothing of RIFT's reads 0x2e0600..0x2e5400), CALLed
+# from FASCIA's walk's tail; its slots' state, words and mix tables in L1 after GRAN's former code
+A2F_CODE_DM = 0x2E1000
+A2F_SW = A2F_CODE_DM // 2                                    # 0x170800
+A2F_STATE_DM = 0x2E4000                                      # 0x800 B, to 0x2e4800
 PING_STATE_DM = PING_CODE_DM + PING_CODE_SPAN                # 0x2e1d00
 PING_T_DM = PING_STATE_DM + 16 * 128                         # 0x2e2500: t, then scratch
 # GRAN (v0.10): PING's and SHFT's tables moved to DDR, so GRAN's code takes theirs
@@ -407,7 +413,7 @@ def objects() -> dict[str, bytes]:
             for name in ("perc", "smp", "entry_jump", "idle_load", "idle_jump", "block_count",
                          "entry_mark", "emark_jump", "lookup_ptr", "ping",
                          "pvmix", "pvmix_jump", "fascia", "smear", "mverb", "mverb_jump",
-                         "route", "route_jump", "route_site_stock")}
+                         "route", "route_jump", "route_site_stock", "a2f")}
 
 
 def pvmix_object() -> bytes:
@@ -451,6 +457,8 @@ def spans() -> list[tuple[str, int, bytes]]:
         # machine of ours returns through it). PING's state span went with it; the stub pads
         # with zeros to REGION's end, so those bytes still load as zeros.
         ("ping.asm (wr_ping: the shared tail)", PING_CODE_DM, obj["ping"]),
+        ("a2f.asm (wr_a2f: ANALOG 2's filters; RIFT v0.45)", A2F_CODE_DM, obj["a2f"]),
+        ("ANALOG 2's filters: the slots' state and words (zeros), the mix tables (RIFT v0.45)", A2F_STATE_DM, _a2f_state()),
     ]
     out = []
     for k, (what, at, payload) in enumerate(raw):
@@ -461,6 +469,12 @@ def spans() -> list[tuple[str, int, bytes]]:
             raise DspError(f"{what} leaves fewer than 64 bytes of NOP padding")
         out.append((what, dm_to_load(at), payload + bytes(end - at - len(payload))))
     return out
+
+
+def _a2f_state() -> bytes:
+    from ..a2filters import program as _AP
+    assert _AP.STATE == A2F_STATE_DM
+    return _AP.state_bytes()
 
 
 def _shft_tables() -> bytes:

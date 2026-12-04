@@ -12,10 +12,17 @@ what the knob does; the stock pointers go back as soon as it is not.
 
 from __future__ import annotations
 
+from ..a2filters import design as _A2
+
 FILTER = 6
-SETS = {6: {47: ("Attack Bend", "ABND"),     # the filter envelope's Sustain Level, on page 2: 0 exponential, 64 straight, 127 logarithmic
-            48: ("Decay Bend", "DBND"),      # ... Release Time, on page 2: the same, on the decay
-            38: ("Drive", "DRIV")}}          # Type: RUBBER's input level into the chip (v0.24)
+# RIFT v0.45: the filter machines are ANALOG 2's (filter types 6..10; w0ts's dn2-wishes, dnfw.ping.pages.A2F_NAMES
+# there): Multi-Mode's page with four records renamed. Page 1: ATK DEC FRQ2 RES2 / FREQ RES MODE ENV; page 2:
+# MOD2 . . KEY.T / BASE WDTH. RUBBER's names (v0.24..v0.27) were {47: ABND, 48: DBND, 38: DRIV} on filter 6
+A2F_NAMES = {38: ("Filter Mode", "MODE"),     # Multi-Mode's Filter Type: filter 1's mode (LP12 LP24 BP HP NTCH)
+             47: ("Filter 2 Freq", "FRQ2"),   # ... Sustain Level: filter 2's cutoff
+             48: ("Filter 2 Reso", "RES2"),   # ... Release Time: filter 2's resonance
+             44: ("Filter 2 Mode", "MOD2")}   # ... Env. Delay: filter 2's mode
+SETS = {t: dict(A2F_NAMES) for t in _A2.TYPES}
 
 
 def ids() -> list[int]:
@@ -30,7 +37,9 @@ def c_header() -> str:
     def row(t, col):
         return "{" + ", ".join(q + SETS[t][r][col] + q if r in SETS[t] else "0" for r in order) + "}"
     from . import coldfire as _gc
-    return (f"#define GLASS_ON {1 if _gc.ON else 0}\n"     # RIFT v0.29: RUBBER's page code only when it is in the build
+    from . import program as _gp
+    return (f"#define GLASS_ON {1 if _gc.ON else 0}\n"     # RIFT v0.29: the names' code only when a filter machine is in the build
+            f"#define RUBBER_ON {1 if _gp.RUBBER else 0}\n"   # RIFT v0.45: RUBBER's cells and knob apart
             f"#define GLASS_SETS {len(filters)}\n"
             f"static const signed char glass_filters[GLASS_SETS] = {{{', '.join(map(str, filters))}}};\n"
             f"#define GLASS_NAMED {len(order)}\n"

@@ -50,12 +50,16 @@ BASE = 0x40000400
 # after a few notes, crackled on FM Tone, dropped out in an empty project): RUBBER is pulled. False leaves
 # its ColdFire chunk out (the FLTR list, names and LOAD bound stock's: a saved filter 6 loads as Multi-Mode)
 # and its pass out of the DSP (dnfw.fascia.program). True puts it back as v0.24..v0.27 had it.
-ON = False
-NEW_FILTER = 6                          # GLASS
-NEW_FILTERS = (6,)                      # GLASS (7 and 8 load as Multi-Mode, as on stock)
+# RIFT v0.45: ON offers ANALOG 2's filters (dnfw.a2filters, filter types 6..10) through the same edits; RUBBER's DSP
+# pass stays pulled (dnfw.glass.program.RUBBER)
+ON = True
+from ..a2filters import design as _A2  # noqa: E402
+NEW_FILTER = min(_A2.TYPES)
+NEW_FILTERS = tuple(sorted(_A2.TYPES))  # 6..10: SVF2 LADR OTA DIOD MS20
 CLONE = 0                               # Multi-Mode
-NAMES = {6: ("Rubber", "RUBR")}                  # RIFT v0.24: RUBBER in GLASS's place
-LONG_NAME, SHORT_NAME = NAMES[6]
+NAMES = dict(_A2.NAMES)                 # RIFT v0.24..v0.27: {6: ("Rubber", "RUBR")}
+LONG_NAME, SHORT_NAME = NAMES[NEW_FILTER]
+assert NEW_FILTERS == tuple(range(6, 6 + len(NEW_FILTERS))), "the name rows follow the stock six: the new filters must be 6, 7, ..."
 
 LOAD = 0x4670F000                       # Waverider's region (pages.LOAD..C_END): PING's room, until the machines chunk
 END = 0x4670F800                        # the machines chunk (dnfw.waverider.coldfire.MCHUNK) starts here
@@ -89,6 +93,14 @@ GRAPH_CASES = 0x4006ECA8                # the six-case jump on d4, the filter ty
 GRAPH_NONE = 0x4006ED3A                 # past the cases: no response curve
 
 OVER_SITE = 0x400C24B0                  # moveq #5,%d1 ; move.l %sp@(4),%d0
+# RIFT v0.45 (the release review's F-B3: the init sound's SUS is 0, so FRQ2 closed filter 2 at 30 Hz, -36 dB): the
+# filter setter's store of the new type and its compare with the old, `moveb %d2,%a0@(223) ; cmpl %d5,%d2`
+# (%a0 the sound, %d2 the new type, %d5 the old), become `jsr glass_fset`, which does both and, on a change from
+# another filter onto 6..10, sets FRQ2 open (SUS, the sound's word 73, to 127) and RES2 to 0 (REL, word 74).
+# A sound loaded on 6..10 keeps its values (LOAD does not come here)
+FSET_SITE = 0x4004CDE6
+FSET_STOCK = bytes.fromhex("114200dfb485")
+SOUND_WORD = lambda slot: 0x14 + 2 * slot      # noqa: E731  (page.c: the sound's param words, value << 8)
 OVER_STOCK = bytes.fromhex("7205202f0004")
 
 # Read, never written: what the edits rely on.
@@ -109,13 +121,16 @@ GUARDS = (
     (0x400DC05E, "4280604a", "slot_to_id: clrl %d0 ; bra exit"),
     (0x400DC09C, "43f19a00", "slot_to_id: the row's lookup"),
     (0x400C24B6, "b2806510", "the FLTR descriptor accessor: compares, then branches"),
-    (0x4004CDE6, "114200df", "the filter setter writes sound+0xDF with no bound"),
     (0x40027586, "10280d8d", "the frame builder takes each track's filter from its mirror"),
     (0x40027590, "374000b2", "... and writes it at frame offset 178 + 2t"),
     (0x400DBEDA, "5b80b280", "filter records are pages 5.. (type + 5)"),
     (0x4006EC9E, "2800", "the FLTR page's curve: d4 = getFilterType(track)"),
     (0x4006ECA8, "303b4a0848c04efb0802", "... then a six-case jump on d4"),
     (0x4006ED90, "7801", "... d4 is next written, not read, past the cases"),
+    (0x4004CDD4, "7b2800df", "the filter setter: %d5 = the old type (mvs.b sound+0xDF)"),
+    (0x4004CDE4, "2040", "... %a0 = the sound, just before the store"),
+    (0x4004CDEC, "670e", "... beq on the compare's flags, after the store"),
+    (0x4004CE08, "4e93", "... %d0 next written by a call before it is read"),
 )
 
 def _is_new(reg: str, scratch: str, done: str) -> str:
@@ -167,6 +182,28 @@ glass_graph:
     bcs.s   2f
     jmp     {GRAPH_CASES:#010x}
 2:  jmp     {GRAPH_NONE:#010x}
+| RIFT v0.45 (F-B3), from {FSET_SITE:#010x} by jsr: the store and the compare it replaces, and FRQ2 open and RES2 0
+| on a change onto {NEW_FILTERS[0]}..{NEW_FILTERS[-1]}. %d0 is free (next written by a call); the compare is last, so
+| the caller's beq sees its flags.
+glass_fset:
+    move.b  %d2,%a0@(223)
+    moveq   #{NEW_FILTERS[0]},%d0
+    cmp.l   %d0,%d2
+    blt.s   9f
+    moveq   #{NEW_FILTERS[-1]},%d0
+    cmp.l   %d0,%d2
+    bgt.s   9f
+    moveq   #{NEW_FILTERS[0]},%d0
+    cmp.l   %d0,%d5
+    blt.s   1f
+    moveq   #{NEW_FILTERS[-1]},%d0
+    cmp.l   %d0,%d5
+    ble.s   9f
+1:  move.w  #0x7f00,%d0
+    move.w  %d0,%a0@({SOUND_WORD(73)})
+    clr.w   %a0@({SOUND_WORD(74)})
+9:  cmp.l   %d5,%d2
+    rts
 glass_code_end:
 
     .align 2
@@ -177,7 +214,7 @@ glass_list_end:
     .align 2
 glass_name_rows:
 """
-LABELS = (("glass_slot", "glass_over", "glass_graph", "glass_code_end", "glass_list", "glass_list_end")
+LABELS = (("glass_slot", "glass_over", "glass_graph", "glass_fset", "glass_code_end", "glass_list", "glass_list_end")
           + tuple(f"gl_name_{c}_{t}" for t in NEW_FILTERS for c in ("long", "short")) + ("glass_name_rows",))
 
 
@@ -254,6 +291,9 @@ def compose(content: bytearray, edit, assemble) -> dict:
     edit(OVER_SITE, bytes.fromhex("4eb9") + _long(layout["glass_over"]),
          "the FLTR page descriptor: filter 6 (GLASS) reads Multi-Mode's", OVER_STOCK)
 
+    _need(content, FSET_SITE, FSET_STOCK, "the filter setter's store and compare")
+    edit(FSET_SITE, bytes.fromhex("4eb9") + _long(layout["glass_fset"]),
+         "the filter setter: a change onto ANALOG 2's filters sets FRQ2 open and RES2 0 (glass_fset)", FSET_STOCK)
     edit(GRAPH_SITE, bytes.fromhex("4ef9") + _long(layout["glass_graph"]) + bytes.fromhex("4e71"),
          "the FLTR page's response curve: filter 6 (GLASS) draws Multi-Mode's", GRAPH_STOCK)
 
