@@ -561,6 +561,11 @@ void bn_save(void)
     smp_save_recording(slot, place, frames);
     smp_push_slot(slot);
     rec_saved_slot = slot;
+    {                                                /* RIFT v0.46 (the v0.46 review's F-B2): the room now, */
+        u32 room;                                    /* for CUT under AGAIN (the take just saved takes its */
+        smp_rec_place(next_empty(0), &room);         /* stretch: rec_room was the room before it) */
+        rec_room = room;
+    }
     rec_phase = PH_WORK;
     work_at = FRAMES | 1u;
     trim_slot = slot;
@@ -851,6 +856,11 @@ void rec_poll(void)
             if (rec_taken >= 0) {
                 smp_save_recording(rec_taken, rec_off, rec_frames);
                 rec_saved_slot = rec_taken;
+                {                                   /* RIFT v0.46 (F-B2): the room as it is now, for CUT */
+                    u32 room;
+                    smp_rec_place(next_empty(0), &room);
+                    rec_room = room;
+                }
                 if (rec_overlay) {                  /* NORMALIZING, then TRIM, as the DT2 */
                     rec_phase = PH_WORK;
                     work_at = FRAMES | 1u;

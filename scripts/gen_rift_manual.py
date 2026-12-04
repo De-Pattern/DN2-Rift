@@ -916,11 +916,11 @@ def build() -> str:
 
 
 VERSIONS = [
-    ("0.46", "HANDS", ["JUNCTION: SNARE's WIRE adds noise from 97 up (crushed toward 127); CLAP's REBD adds hand claps from 65 up, CLMP their spacing. Below those values both sound as before.",
+    ("0.46", "HANDS", ["JUNCTION: SNARE's WIRE adds noise from 97 up (crushed toward 127); CLAP's REBD adds hand claps from 65 up, CLMP their spacing. At 96 and 64 and below both sound as before; a pattern saved with WIRE over 96 or REBD over 64 gains the new layer (turn them to 96 or 64 for the old sound).",
                       "JUNCTION has its own section in MACHINE SEL, between the synths and the FX machines, and starts at one voice whenever you pick it.",
                       "JUNCTION's scattering icons (WOSH, CHAOS, MORPH and the others) now come apart and gather again gradually as you turn.",
                       "The RECORDER shows CUT and the take's real length when R.LEN asks for more than the room left (it used to cut the take short without a word).",
-                      "Removed: ANALOG 2's five filter types (a sound saved on one opens on Multi-Mode; Ladder and OTA come back on Lowpass 4's own page) and CONTACT (a saved CONTACT track still plays its source)."]),
+                      "Removed: ANALOG 2's five filter types (a sound saved on one opens on Multi-Mode, its filter envelope's SUS at 127 and REL at 0 as v0.45 left them; Ladder and OTA come back on Lowpass 4's own page) and CONTACT (a saved CONTACT track still plays its source)."]),
     ("0.45", "FILTERS", ["Five filter types on every machine's FLTR page: ANALOG 2's SVF, Ladder, OTA, Diode and MS-20 (w0ts's dn2-wishes, after Optimist), two filters in series with their own envelope and key tracking."]),
     ("0.44", "ROUTING", ["Track routing (kittito's): SETUP, ROUTE AUDIO TO... sends a track through CONTACT or CHORUS, heard through the effect and not on its own, its sends kept. Hold a track's [TRIG], press its targets' [TRIG]s; up to five a track; the routes saved with the project.",
                          "JUNCTION's HAT gains metal: six square oscillators and white noise beside its network. METL sets the oscillators, WOSH the noise, DISS (CHIK's place) their ratios from harmonic through the 808's metal to wide and detuned; OPEN and DEC the length.",
