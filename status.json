@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-04T03:08:11+00:00",
+ "updated": "2026-12-04T03:10:17+00:00",
  "note": "Gating on the owner's laptop runner (v0.45, source a9ea699).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 26,
    "total": 75,
    "frac": 0.347,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_waverider_m5",
    "state": "run",
    "last": [
     "nothing of ours over a stock dialog (ColdFire): with the RECORDER open, a stock question, SAVING and it",
@@ -15,7 +15,7 @@
     "ORGAN: MACHINE SEL, pages, p-locks, LFO names (ColdFire): ORGAN (on FASCIA's records): MACHINE SEL's co",
     "SILT: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): SILT (on FASCIA's records): MACHI"
    ],
-   "log_written": "22:07"
+   "log_written": "22:09"
   }
  ]
 }
