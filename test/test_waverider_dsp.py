@@ -548,7 +548,7 @@ def test_rift_link_tables():
         o_ = at_ - dsp.LINK_TABLES_DDR
         assert data[o_:o_ + len(tb)] == tb and not any(a == at_ for _, a, _ in dsp.ddr_spans())
     from dnfw.sampler import live as SLV_
-    assert SLV_.layout().T["exp2"] == dsp.PERC_TABLES_DDR and SLV_.layout().T["poly"] == dsp.SMP_TABLES_DDR
+    assert SLV_.layout().T["exp2"] == dsp.PERC_TABLES_DDR and SLV_.layout().T["poly"] == dsp.SMP_TABLES_L2   # RIFT v0.49: read from L2 (copied from SMP_TABLES_DDR)
     # RIFT v0.49: FASCIA's, CONTOUR's, SPALL's and CONTACT's after the sample machines', in that order
     tail = ((dsp.FSC_TABLES_DDR, dsp._fsc_tables()), (dsp.CONTOUR_TABLES_DDR, dsp._ctr_tables()),
             (dsp.SPALL_TABLES_DDR, dsp._spl_tables()), (dsp.CONTACT_TABLES_DDR, dsp._cnt_tables()))

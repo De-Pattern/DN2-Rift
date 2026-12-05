@@ -344,6 +344,11 @@ JUNCTION_TABLES_DDR = LINK_TABLES_DDR + 0x9840   # RIFT v0.43: JUNCTION's knobs 
 # link's start, never reach them)
 PERC_TABLES_DDR = LINK_TABLES_DDR + 0x12000      # 4,108 B of room (exp2's 2,052 sent), to +0x1300c
 SMP_TABLES_DDR = LINK_TABLES_DDR + 0x13100       # 6,164 B, to +0x14914
+# RIFT v0.49: the same table read from L2 by the voices: the Monomachine scratch's head (no RIFT code uses
+# 0x200A4000..0x200A7000; RIFT's walk words start at MNM_KEYS_OFF 0x3000), copied there once
+# (sampler.program.tables_l2), its flag word after it
+SMP_TABLES_L2 = MNM_SCRATCH_L2
+SMP_TABLES_L2_END = MNM_SCRATCH_L2 + 0x3000
 # RIFT v0.44: JUNCTION's HAT METAL words (dnfw.junction.program.MET) for the voice being rendered, in L1 where
 # nothing of RIFT's reads: inside GRAN's former state (GRAN retired, not built; 0x2e4b00..0x2e5300), below the
 # Monomachine's render scratch (0x2e5400) and past v0.45's a2f state (to 0x2e4800). (The v0.44 review's M-C2.)
