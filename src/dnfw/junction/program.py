@@ -1811,8 +1811,12 @@ TYPE_FROM = (0, 21, 41, 60, 81, 101)
 # RIFT v0.47 (the v0.46 review's F-B3, O2): a plain SNARE or CLAP back at v0.45's expectation; the layer's own over its
 # knob's threshold (LAYER_EXPECT, read from the slot's frame as the voice reads it). CYMBAL's plunk (RING over 96)
 # adds 6,592 instructions on the strike (87,625 -> 94,217, the run mode's count): 138,000 x 94,217 / 87,625 = 148,400
-EXPECT = {"KICK": 60_000, "SNARE": 91_000, "HAT": 120_000, "CLAP": 102_000, "CYMBAL": 138_000, "TOM": 73_000}
-LAYER_EXPECT = {"SNARE": ("O4", 96, 97_000), "CLAP": ("O2", 64, 109_000), "CYMBAL": ("O4", 96, 149_000)}
+# RIFT v0.49 (the network in registers; Discord Q-R-1): rprof NOHOOK 2026-12-05 on the heavy panel, strikes KICK 43,689,
+# SNARE 63,305, HAT 80,463, CLAP 71,540, CYMBAL 93,622, TOM 49,599 (v0.48: KICK 52,453, SNARE 76,958, HAT 99,424), each
+# times its type's worst panel ratio (above) and a seventh over, as before; the layers' over their plain type's as before
+EXPECT = {"KICK": 53_000, "SNARE": 83_000, "HAT": 112_000, "CLAP": 96_000, "CYMBAL": 126_000, "TOM": 63_000}
+LAYER_EXPECT = {"SNARE": ("O4", 96, 89_000), "CLAP": ("O2", 64, 103_000), "CYMBAL": ("O4", 96, 136_000)}
+EXPECT_V048 = {"KICK": 60_000, "SNARE": 91_000, "HAT": 120_000, "CLAP": 102_000, "CYMBAL": 138_000, "TOM": 73_000}
 
 
 def guard_expect(t_word: int):

@@ -184,13 +184,16 @@ def test_v047_ring_96_and_under_is_v046s_cymbal():
 
 
 @pytest.mark.parametrize("ty,kw,want", [
-    ("KICK", {}, 60_000), ("SNARE", {}, 91_000), ("SNARE", dict(WIRE=96), 91_000), ("SNARE", dict(WIRE=97), 97_000),
-    ("CLAP", dict(REBD=64), 102_000), ("CLAP", dict(REBD=65), 109_000), ("HAT", dict(RING=127), 120_000),
-    ("CYMBAL", dict(RING=96), 138_000), ("CYMBAL", dict(RING=127), 149_000), ("TOM", dict(RING=127), 73_000)])
+    ("KICK", {}, P.EXPECT["KICK"]), ("SNARE", {}, P.EXPECT["SNARE"]), ("SNARE", dict(WIRE=96), P.EXPECT["SNARE"]),
+    ("SNARE", dict(WIRE=97), P.LAYER_EXPECT["SNARE"][2]), ("CLAP", dict(REBD=64), P.EXPECT["CLAP"]),
+    ("CLAP", dict(REBD=65), P.LAYER_EXPECT["CLAP"][2]), ("HAT", dict(RING=127), P.EXPECT["HAT"]),
+    ("CYMBAL", dict(RING=96), P.EXPECT["CYMBAL"]), ("CYMBAL", dict(RING=127), P.LAYER_EXPECT["CYMBAL"][2]),
+    ("TOM", dict(RING=127), P.EXPECT["TOM"])])
 @pytest.mark.parametrize("slot", (0, 7, 15))
 def test_v047_the_guard_expects_the_layer_only_where_it_sounds(ty, kw, want, slot):
     """RIFT v0.47 (the v0.46 review's F-B3): guard_expect in run mode on the slot's own frame words: the layer's
     expectation only over its knob's threshold, v0.45's below it; and nothing on a block that does not trigger"""
+    assert P.LAYER_EXPECT[ty][2] > P.EXPECT[ty] if ty in P.LAYER_EXPECT else True
     from dnfw.perc.dsl import Mem, Prog
     kw = {k: v for k, v in kw.items() if k in L.OWN[ty] or k in ("TUNE", "DEC")}
     f = B.Frame()
