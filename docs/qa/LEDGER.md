@@ -60,3 +60,13 @@ JUNCTION steps were measured for v0.48 (its voices' programs did not change).
 
 v0.48 (rc, after its review's items taken, the build session's numbers, 2026-12-05): DSP image 1,045,562 of 1,048,575
 (3,013 to spare): +104 for FORGIVE, AT and RUN in `gafters`, the stamp test once (O1), and `ramp`'s test of AT.
+
+v0.49 (rc, `fe4ce2cd`), the review's count, 2026-12-05 (`REVIEW-v0.49.md`): DSP image 1,047,766 of 1,048,575
+(**809 to spare**; the build session's number, commit `a0c2be6d`, not re-measured), after FASCIA's, CONTOUR's,
+SPALL's and CONTACT's tables went over the link. Objects from `sharc_code.json` against `rc/v0.48` (`1f94db2b`):
+`fascia` 155,544 -> 159,404 bytes (+3,860: HAT's pages 2 and 3, four `tables_in`), `route` 1,070 -> 1,530 (+460:
+`deps`; 70 bytes of its room left, 79 of its 80 words used); the others unchanged. The route routine (`wr_rz`)
+in the DSL's interpreter, executed steps (not cycles), v0.48 -> v0.49: no FX ran 545 -> 599; one FX track, no
+routes 545 -> 1,278; one FX track and one route 1,516 -> 2,589; four FX tracks and four routes 2,953 -> 5,043;
+sixteen FX tracks in one loop 545 -> 7,111. **No cycles and no JUNCTION steps were measured for v0.49** (HAT's
+strike with its pages moved, and CYMBAL's with the new tests, are owed: the review's H-C3).
