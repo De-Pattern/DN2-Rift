@@ -454,6 +454,9 @@ def fi(a) -> E:
     return Un("float", a)
 
 
+FAST_COEFFS = True        # RIFT v0.50: coeffs' first pass in registers (pass1_fast), bit for bit; False: the compiler's
+
+
 class FProg(Prog):
     """PERC's Prog with two size forms (v0.45, the DSP's 1 MiB upload buffer): a constant 0 is
     `Rd = Rd - Rd`, and while `scr` is set (inside a voice, I5 = the scratch's base) a scratch
@@ -2882,7 +2885,7 @@ class FP(Gen):
                 self.set(md("og"), exp2(lr * c("mexp")))                        # we
                 self.set(c("Wsum"), c("Wsum") + md("og") * md("mult"))
             self.cmp(c("mexp"), "GT", 0.0, morph)
-        self.mloop("cnt0", pass1)
+        self.mloop("cnt0", self.pass1_fast if FAST_COEFFS else pass1)
         self.set(c("gn"), Kc(kf("OUT")) * recip(mx(c("S"), 1e-6)))
         self.iset(bd("ogok"), 0)
 
@@ -2898,6 +2901,158 @@ class FP(Gen):
             self.set(tm("phi"), c("q0") * Kc(kf("OUT4")))
             self.iflag(bd("ogok"), lambda: self.set(md("og"), md("og") * c("Wsum")))
         self.mloop("cnt0", pass2)
+
+    def pass1_fast(self) -> None:
+        """RIFT v0.50 (the owner: "free up cpu in any way you can"): coeffs' first pass for one mode with its values in
+        registers (R1..R11 survive the leaves, which take R0 and R12..R15, and tab I1) instead of FASCIA's scratch
+        words: the same operations on the same operands in the same order (each op a op b as the compiler emits it),
+        so bit for bit live.Body.coeffs (test_fascia_program; the runner). I0 the body, I3 the mode, I4 its T."""
+        p, C = self.p, self.L.C
+        c, bd, md, tm, ci = self.c, self.bd, self.md, self.tm, self.ci
+        L1 = lambda d, m: self.ld(d, m)          # noqa: E731
+        ST = lambda m, s_: self.st(m, s_)        # noqa: E731
+        leaf = lambda name: self.call_at(name, 0)   # noqa: E731
+        leaf("vbi")                             # F0 = the draw
+        L1(1, bd("dsig"))
+        p.fop(1, 0, "*", 1)                     # inc
+        L1(2, md("drift"))
+        p.fconst(12, 0.995)
+        p.fop(2, 2, "*", 12)
+        p.fop(2, 2, "+", 1)
+        ST(md("drift"), 2)                      # drift (F2)
+        L1(3, c("c_geom_e"))
+        L1(4, md("L"))
+        p.fop(3, 3, "*", 4)                     # lr (F3)
+        p.fpass(0, 3)
+        leaf("exp2")
+        p.fconst(4, 1.0)
+        p.fop(4, 4, "+", 2)
+        p.fop(5, 0, "*", 4)                     # ratio (F5)
+        L1(6, c("lf0"))
+        p.fop(6, 5, "*", 6)
+        L1(7, md("offs"))
+        p.fop(6, 6, "+", 7)                     # f (F6)
+        p.fconst(0, 0.0)
+        ST(tm("phi"), 0)                        # alive
+        p.fconst(7, kf("F_HI"))
+        p.fconst(8, kf("F_LO"))
+        p.if_(6, "LT", 7, lambda: p.if_(6, "GT", 8, lambda: (p.fconst(0, 1.0), ST(tm("phi"), 0))))
+        p.fop(6, 6, "MAX", 8)
+        p.fop(6, 6, "MIN", 7)
+        p.fconst(12, kf("H_SCALE"))
+        p.fop(7, 6, "*", 12)                    # h (F7)
+        p.fpass(0, 7)
+        leaf("sinp")
+        p.fpass(8, 0)                           # s (F8)
+        p.fpass(0, 7)
+        leaf("cosp")
+        p.fconst(9, 2.0)
+        p.fop(9, 9, "*", 8)
+        p.fop(9, 9, "*", 0)                     # sw (F9)
+        p.fconst(12, 0.001)
+        p.fop(6, 6, "*", 12)                    # fk (F6)
+        L1(10, c("a2"))
+        p.fop(10, 6, "*", 10)
+        L1(11, c("a1"))
+        p.fop(10, 10, "+", 11)
+        p.fop(10, 10, "*", 6)
+        p.fconst(11, 1.0)
+        p.fop(10, 10, "+", 11)                  # den (F10)
+        p.fop(4, 5, "-", 11)
+        p.fconst(11, 0.0)
+        p.fop(4, 4, "MAX", 11)
+        L1(11, c("loss"))
+        p.fop(4, 11, "*", 4)
+        p.fconst(11, 1.0)
+        p.fop(4, 4, "+", 11)                    # lf (F4)
+        L1(11, c("linv"))
+        p.fop(11, 11, "*", 10)
+        p.fop(11, 11, "*", 4)
+        p.fconst(10, 1000.0)
+        p.fop(11, 11, "MIN", 10)                # inv (F11)
+        L1(0, tm("phi"))
+        p.fconst(12, 0.0)
+        p.if_(0, "EQ", 12, lambda: p.fpass(11, 10))
+        p.fconst(12, kf("C_DECAY"))
+        p.fop(0, 11, "*", 12)
+        leaf("expm1")
+        p.fconst(12, -1.0)
+        p.fop(10, 0, "*", 12)                   # q (F10)
+        p.fconst(12, 2.0)
+        p.fop(12, 12, "-", 10)
+        p.fop(12, 10, "*", 12)
+        ST(tm("m"), 12)
+        p.fop(4, 8, "*", 8)                     # s2 (F4)
+        p.fop(11, 10, "*", 10)
+        p.fconst(12, 1.0)
+        p.fop(12, 12, "-", 10)
+        p.fop(12, 12, "*", 4)
+        p.fconst(13, 4.0)
+        p.fop(12, 13, "*", 12)
+        p.fop(11, 11, "+", 12)
+        ST(tm("k"), 11)
+
+        def retune():
+            L1(11, md("s2"))
+            p.fconst(12, 2.0)
+            p.fop(11, 12, "*", 11)
+            L1(12, md("y"))
+            p.fop(11, 11, "*", 12)
+            L1(12, md("d"))
+            p.fop(11, 12, "-", 11)              # q7 (F11)
+            L1(0, md("sw"))
+            p.fconst(12, 1e-6)
+            p.fop(0, 0, "MAX", 12)
+            leaf("recip")
+            p.fop(0, 9, "*", 0)
+            p.fop(0, 11, "*", 0)
+            p.fconst(12, 2.0)
+            p.fop(12, 12, "*", 4)
+            L1(13, md("y"))
+            p.fop(12, 12, "*", 13)
+            p.fop(12, 12, "+", 0)
+            ST(md("d"), 12)
+        self.iflag(ci("retune"), retune)
+        ST(md("s2"), 4)
+        ST(md("sw"), 9)
+        L1(0, bd("spatial"))
+        p.fconst(12, 1.0)
+        p.if_(0, "EQ", 12, lambda: p.fpass(6, 5),
+              lambda: (L1(12, bd("spatial")), p.fop(0, 3, "*", 12), leaf("exp2"), p.fpass(6, 0)))   # sp (F6)
+        L1(12, c("lpos"))
+        p.fop(0, 6, "*", 12)
+        leaf("frac")
+        p.fconst(12, 256.0)
+        p.fop(0, 0, "*", 12)
+        leaf("tab")
+        p.iconst(12, 0x7FFFFFFF)
+        p.iop(6, 0, "AND", 12)                  # sh (F6)
+        L1(12, c("ltilt"))
+        p.fop(0, 3, "*", 12)
+        leaf("exp2")
+        p.fop(0, 6, "*", 0)
+        L1(12, md("aj"))
+        p.fop(0, 0, "*", 12)
+        ST(tm("b"), 0)
+        L1(12, c("S"))
+        p.fop(12, 12, "+", 0)
+        ST(c("S"), 12)
+        L1(0, md("og"))
+        ST(tm("ogp"), 0)
+
+        def morph():
+            L1(12, c("mexp"))
+            p.fop(0, 3, "*", 12)
+            leaf("exp2")
+            ST(md("og"), 0)
+            L1(12, md("mult"))
+            p.fop(0, 0, "*", 12)
+            L1(12, c("Wsum"))
+            p.fop(12, 12, "+", 0)
+            ST(c("Wsum"), 12)
+        L1(0, c("mexp"))
+        p.fconst(12, 0.0)
+        p.if_(0, "GT", 12, morph)
 
     # -- a body's block (live.Body.run, _out, _done) ----------------------------------------
     def run_body(self) -> None:
