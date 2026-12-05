@@ -444,23 +444,22 @@ class JG(OP.OG):
         self.st(self.V("magic"), 0)
 
     def read_knobs(self) -> None:
-        """the 32 knobs: DIGIDRUM's loop over KREC (the choices as option indexes). RIFT v0.49: KREC walked by I3
-        (four post-modified reads a record), EFF by I4, 146 t held in R9 and the count in R11: the same words,
+        """the 32 knobs: DIGIDRUM's loop over KREC (the choices as option indexes). RIFT v0.49: KREC walked by I4
+        (four post-modified reads a record), EFF's address in R8, 146 t held in R9 and the count in R11: the same words,
         about two thirds of the instructions (every block, every JUNCTION voice)"""
         p, C, L = self.p, self.L.C, self.L
         p.ld(9, L.t_word)
         PP.t146(p, 10, 9)
         p.ipass(9, 10)
         p.iconst(12, L.tables)
-        p.seti(3, 12)
-        p.iconst(12, L.A["eff"])
         p.seti(4, 12)
+        p.iconst(8, L.A["eff"])                 # (EFF's address in R8: half() takes I1, and the walk keeps I0, I3, I5)
 
         def one():
-            p.ldpost(10, 3)                     # the knob's frame offset
-            p.ldpost(14, 3)                     # its top
-            p.ldpost(15, 3)                     # its choices (0: a plain knob)
-            p.ldpost(5, 3)                      # its scale (0: none)
+            p.ldpost(10, 4)                     # the knob's frame offset
+            p.ldpost(14, 4)                     # its top
+            p.ldpost(15, 4)                     # its choices (0: a plain knob)
+            p.ldpost(5, 4)                      # its scale (0: none)
             p.iop(10, 9, "+", 10)
             PP.half(p, 4, 0, 10)
             p.lsh(4, 4, -8)
@@ -484,7 +483,10 @@ class JG(OP.OG):
             p.ifz(15, "NE", opt)
             p.iconst(12, 0)
             p.float_(4, 4, 12)
-            p.stpost(4, 4)
+            p.seti(1, 8)
+            p.sti(0, 1, 4)
+            p.iconst(12, 4)
+            p.iop(8, 8, "+", 12)
         p.loop_r(11, NK, one, one=13)
 
     def zeros(self) -> None:
