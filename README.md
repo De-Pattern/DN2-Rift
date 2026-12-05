@@ -28,7 +28,8 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
-| **v0.45** | 2026-12-04 | Five analog-modelled filter types (ANALOG 2's, from w0ts's dn2-wishes) | `builds/v0.45-FILTERS/` | yes |
+| **v0.47** | 2026-12-05 | JUNCTION SNARE noise, CLAP hands, CYMBAL plunk; kept takes leave the recording area; CHORUS SRC loop closed (with v0.46 HANDS) | `builds/v0.47-PLUNK/` | yes |
+| v0.45 | 2026-12-04 | Five analog-modelled filter types (ANALOG 2's, from w0ts's dn2-wishes) | `builds/v0.45-FILTERS/` | yes |
 | v0.44 | 2026-12-03 | Track routing (kittito's ROUTE AUDIO TO) into CONTACT and CHORUS; JUNCTION's HAT gains metal | `builds/v0.44-ROUTING/` | yes |
 | v0.43 | 2026-12-03 | JUNCTION in DIGIDRUM's place (six drums from electrical networks); SPALL's resonators less sharp | `builds/v0.43-JUNCTION/` | yes |
 | v0.42 | 2026-12-03 | the FUNC timing readout; big chords no longer lose notes; SILT on a shared voice on time; DN2 mk2 v0.79's fixes | `builds/v0.42-READOUT/` | yes |
@@ -69,6 +70,45 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.47 · PLUNK
+
+- **File:** `RIFT_v0.47_PLUNK_OS1.11.syx` (`builds/v0.47-PLUNK/`)
+- **sha256:** `5e7f7133c7d5173faa3faa2f79e249abfc3f632008fc2fcf575dac430a58e56e`
+- **Gated:** 2026-12-05 03:32, `CLEARED TO FLASH`
+- **Source:** `99fcca7` (this repository; frozen as `rc/v0.47`)
+
+**Changes**
+- JUNCTION CYMBAL, RING 97..127: the plunk (live.Hit's layer: six oscillators at TUNE's pitch and a 5.4x partial, a Q 6 band-pass at the pitch, one tick burst, decaying with DEC); `j_plunk` on the DSP, bit for bit in the tests and the runner. DSP image 1,043,910 B unpacked.
+- Kept takes: once whole in RECORDED, a take moves from its library copy into `pool_room` (same slot; only its address and LIBID change) unless ASSIGN was answered NO (`smp_rec_fate` 2): then it is discarded from the pool (+Drive only, the box ON +DRIVE); undecided while TRIM..ASSIGN run; anything changed meanwhile stays (`smp_rl_kept`); a project switch stops a move. link16 recstore covers both (review F-B1, F-B2, F-C1, F-C2).
+- The plunk follows the note (review F-B4): its pitch 330 Hz x 2^((TUNE-64)/24 + note semitones/12).
+- CHORUS: SRC on a track in the route's SINK | PREV (an FX machine that ran this block or the one before) reads nothing (x 0); model, program and a runner case.
+- JUNCTION's guard expectation by the layer's knob (the v0.46 review's F-B3): SNARE 91,000 / 97,000 over WIRE 96; CLAP 102,000 / 109,000 over REBD 64; CYMBAL 138,000 / 149,000 over RING 96.
+- Emulator steps: `until:VA:N:HEX:MAXM`; `DNFW_EMU_EXACT=1` as a diagnostic.
+
+*From v0.46 HANDS (gated, failed on a test-only fault, not released on its own)*
+- JUNCTION SNARE, WIRE 97..127: a held-noise layer (HP 1.8 kHz, BP 5.2 kHz Q 0.9) with its own decay from DEC, in MET; bit-exact to `junction.live` in the runner.
+- JUNCTION CLAP, REBD 65..127: up to four bursts (gains 0.75/0.9/0.8/1.0, spacing from CLMP), BP at 1150 Hz·2^((TUNE−64)/40), then the tail; bit-exact in the runner.
+- JUNCTION's edge coefficients skipped once fixed (`fixc`), reset at each trig.
+- MACHINE SEL: JUNCTION in its own group (6) after STRATA; one voice on pick (`_one_synth_mask` without it).
+- SCATTER glyph: per-pixel thresholds and drift; recorder's `CUT n.nS` when the set length passes the free room; `rec_room` found again when a take ends (review F-B2).
+- FASCIA's sanitizer back to v0.44's test of filter 6 alone and no a2f tag write (review F-C3); the gate's filter round trip 6..11 (F-C2).
+- Out: ANALOG 2's filters (`glass.coldfire.ON` False: saved 6..10 load as Multi-Mode; no CALL from FASCIA's walk; their L1 room not loaded, DSP 1,042,784 B unpacked) and CONTACT (`LISTED` False).
+
+**Tests after flashing**
+1. JUNCTION CYMBAL: RING from 90 to 127 on a held pattern; the plunk past 96; TUNE moves its pitch, DEC its length.
+2. Sample recording: record and keep a take, assign it to a track; it plays, and RECORDED on the +Drive holds it. Record and keep another, answer NO at ASSIGN: ON +DRIVE, and it is not in PROJECT RAM. A third: leave ASSIGN with [TRK]: it stays in the project. The recorder's free time stays the same after each kept take.
+3. Two CHORUS tracks with each other as SRC: no runaway (each hears nothing from the other).
+4. A busy JUNCTION pattern with plain snares and claps: no more drop-outs than v0.45.
+5. Save, power off and on: the moved takes still play.
+6. JUNCTION SNARE WIRE 97..127 and CLAP REBD 65..127 with CLMP: the noise and the hands; at 96 and 64 each sounds as on v0.45.
+
+**Known issues**
+- Saved CYMBAL RING over 96 gains the plunk; a CHORUS with another CHORUS as SRC is silent (route them instead).
+- REC trigs (FLEX) shorten a take to the room left without a sign.
+- Under a real overload the guard can still break up JUNCTION or SILT hits.
+- Right after power-on, the sample machines, ORGAN, LIGATURE, STRATA, SILT, CHORUS and JUNCTION stay silent until their tables arrive.
+- SELECT UNUSED does not read Sound Pool sounds; a FLEX take on PLAY's first step starts about 4 ms late.
 
 ## v0.45 · FILTERS
 
