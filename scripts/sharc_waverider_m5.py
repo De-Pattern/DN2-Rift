@@ -5627,7 +5627,11 @@ def step_junction(init, sound, machines) -> dict:
                        ("CLAP's hands, REBD 75 (the owner's panel)", "CLAP", dict(REBD=75, CLMP=56, TUNE=13, DEC=127, TAIL=26)),
                        # RIFT v0.47: CYMBAL's plunk (RING's top)
                        ("CYMBAL's plunk, RING 127", "CYMBAL", dict(RING=127, DEC=100)),
-                       ("CYMBAL's plunk, RING 110, TUNE 40", "CYMBAL", dict(RING=110, TUNE=40))):
+                       ("CYMBAL's plunk, RING 110, TUNE 40", "CYMBAL", dict(RING=110, TUNE=40)),
+                       # RIFT v0.49: HAT's pages 2 and 3 (each word set only when its knob is moved)
+                       ("HAT page 2 moved", "HAT", dict(AVAL=90, CAP=20, IND=110, BIAS=70, RES=100, CHAOS=80, LEAK=60, PROBE=127)),
+                       ("HAT page 3 moved (QNTY 30, roll, MEM)", "HAT", dict(QNTY=30, POL=100, PULS=110, SLEW=60, MORPH=100, LAYER=80, MEM=127, DIFF=70)),
+                       ("HAT page 3 moved (QNTY 120, echo, sweep down)", "HAT", dict(QNTY=120, PULS=20, MORPH=20, OPEN=100))):
         kt = DB.panel_knobs(ty, **kw)
         rr = run_blocks(init, lambda b, kt=kt: dd_frame(sound, machines, {0: (kt, 62.0)}, trig=(0,) if b in (1, 12) else ()), n)
         judge(nm, rr, dd_live(lambda b, kt=kt: kt, {1: 62.0, 12: 62.0}, n, 0))

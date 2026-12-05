@@ -549,7 +549,16 @@ def test_rift_link_tables():
         assert data[o_:o_ + len(tb)] == tb and not any(a == at_ for _, a, _ in dsp.ddr_spans())
     from dnfw.sampler import live as SLV_
     assert SLV_.layout().T["exp2"] == dsp.PERC_TABLES_DDR and SLV_.layout().T["poly"] == dsp.SMP_TABLES_DDR
-    assert len(data) == ((dsp.SMP_TABLES_DDR - dsp.LINK_TABLES_DDR + len(dsp._smp_tables()) + 63) & ~63)
+    # RIFT v0.49: FASCIA's, CONTOUR's, SPALL's and CONTACT's after the sample machines', in that order
+    tail = ((dsp.FSC_TABLES_DDR, dsp._fsc_tables()), (dsp.CONTOUR_TABLES_DDR, dsp._ctr_tables()),
+            (dsp.SPALL_TABLES_DDR, dsp._spl_tables()), (dsp.CONTACT_TABLES_DDR, dsp._cnt_tables()))
+    end = dsp.SMP_TABLES_DDR + len(dsp._smp_tables())
+    for at_, tb in tail:
+        assert at_ >= end
+        o_ = at_ - dsp.LINK_TABLES_DDR
+        assert data[o_:o_ + len(tb)] == tb and not any(a == at_ for _, a, _ in dsp.ddr_spans())
+        end = at_ + len(tb)
+    assert len(data) == ((end - dsp.LINK_TABLES_DDR + 63) & ~63)
     voff = dsp.SMEAR_VTABLES_DDR - dsp.LINK_TABLES_DDR
     assert data[voff:voff + len(SD.table_bytes("vtables"))] == SD.table_bytes("vtables")
     assert dsp.LINK_TABLES_DDR + len(data) <= dsp.LINK_READY_DDR
