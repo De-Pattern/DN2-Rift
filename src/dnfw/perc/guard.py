@@ -129,7 +129,10 @@ STEAL_AT = 64
 # strikes are kept for the whole note and STEAL_SHORT of them stop the voice until its next note: a hit is heard
 # whole, or from its start to where it was stopped, never in pieces
 SHORT_STAMPS = (3, 5)
-STEAL_SHORT = 2
+STEAL_SHORT = 3                   # (2 stopped a HAT that could play on with one faded block: dcrush K3)
+# RIFT v0.48: each slot's last sample (its block's last word, written after every block a SHORT_STAMPS voice runs), so a
+# left-out block can fade from it: the slot's buffer does not keep it from one block to the next
+LASTS = 0x2E4F00
 # RIFT v0.32 (the runner's fstress: with voices no longer stolen at the second strike, a voice left out again and
 # again had its expected cost eased toward nothing, was let in on that, and ran the frame to 0.96): a voice's
 # expected cost is eased for its first EASE_AT strikes in a note only, so it is never expected below
@@ -694,6 +697,28 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                 p.iconst(10, st_)
                 p.if_(8, "EQ", 10, lambda: p.iconst(9, 1), kind="i")
             p.ifz(9, "EQ", clear)
+
+            # RIFT v0.48: a SHORT_STAMPS voice's last sample, for a fade if it is left out later (LASTS)
+            def keep_last():
+                from . import program as _PPg
+                p.ld(9, t_word)
+                p.lsh(9, 9, 2)
+                p.iconst(10, _PPg.BUFFERS)
+                p.iop(10, 10, "+", 9)
+                p.seti(5, 10)
+                p.ldi(11, 0, 5)                # the slot's buffer
+                p.seti(5, 11)
+                p.e("R8 = DM(31, I5);", "its last sample")
+                p.iconst(10, LASTS)
+                p.iop(10, 10, "+", 9)
+                p.seti(5, 10)
+                p.sti(0, 5, 8)
+            p.ld(8, GSTAMP)
+            p.iconst(9, 0)
+            for st_ in SHORT_STAMPS:
+                p.iconst(10, st_)
+                p.if_(8, "EQ", 10, lambda: p.iconst(9, 1), kind="i")
+            p.ifz(9, "NE", keep_last)
     p.call("gafter" if strikes is None else "gafters", absolute(after))
 
 
@@ -881,11 +906,18 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
         return
 
     def ramp():
-        # RIFT v0.48: a SHORT_STAMPS voice left out fades from its last sample (the buffer's last word, the block
-        # before: still there) to 0 over the block, instead of a step to 0. A last sample not finite or 2 or more
+        # RIFT v0.48: a SHORT_STAMPS voice left out fades from its last sample (LASTS: the last block it ran; read
+        # once, then 0) to 0 over the block, instead of a step to 0. A last sample not finite or 2 or more
         # in size (its bits' magnitude, so a NaN or an inf counts) starts the ramp from 0: silence, as before
         p.comment("v0.48: a fade from the voice's last sample to 0 over this block")
-        p.e("R8 = DM(31, I4);", "the block before's last sample")
+        p.ld(9, t_word)
+        p.lsh(9, 9, 2)
+        p.iconst(12, LASTS)
+        p.iop(9, 12, "+", 9)
+        p.seti(5, 9)
+        p.ldi(8, 0, 5, "its last sample (LASTS: the last block it ran)")
+        p.iconst(12, 0)
+        p.sti(0, 5, 12)                        # once: a second block left out is silent
         p.iconst(12, 0x7FFFFFFF)
         p.e("R9 = R8 AND R12;")
         p.iconst(12, 0x40000000)

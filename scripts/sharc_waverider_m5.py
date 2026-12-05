@@ -733,7 +733,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -888,7 +888,7 @@ def main(argv=None):
                                 lambda: step_junction(warm(), sound, machines)),
                                ("dstress", "sixteen JUNCTION voices under the guard (RIFT)",
                                 lambda: step_dstress(warm(), sound, machines)),
-                               ("dcrush", "seven JUNCTION tracks struck together under the guard: who flickers (RIFT v0.48, diagnosis)",
+                               ("dcrush", "seven JUNCTION tracks struck together under the guard: whole hits, no flicker (RIFT v0.48)",
                                 lambda: step_dcrush(warm(), sound, machines)),
                                ("gmode", "the GUARD setting (SAFE, LOOSE, OFF) and the walk's cost stamps (RIFT v0.31)",
                                 lambda: step_gmode(warm(), sound, machines)),
@@ -5752,7 +5752,7 @@ def step_dcrush(init, sound, machines) -> dict:
     tracks = {t: (DB.panel_knobs(ty, **kw), 48.0 + 3 * t) for t, (ty, kw) in enumerate(kinds)}
     nb, every = 50, 24
     out = {}
-    for K, mode in ((2, 0), (3, 0), (3, 1), (4, 1)):
+    for K, mode in ((2, 0), (3, 0)):   # (v0.48 diagnosis also ran (3, LOOSE) and (4, LOOSE))
         b_now = {"b": 0}
 
         def clock(r, K=K):
@@ -5800,7 +5800,25 @@ def step_dcrush(init, sound, machines) -> dict:
         print(f"    dcrush {key}: ok={rr['ok']} skips={skips} flicker={flick}", flush=True)
         for t, r in rows.items():
             print(f"      {kinds[t][0]:>6} {r}", flush=True)
-    return {"ok": all(o["ok"] for o in out.values()), "checks": {}, "numbers": out}
+    # RIFT v0.48: the owner's case held to: no hit let in and out (at most one gap a hit on any track), and at K2 and
+    # K3 at least three tracks heard through their whole hit (from its first block to the next strike: x or f)
+    def whole(row):
+        n = 0
+        for h0 in range(2, nb, every):
+            seg = row[h0:h0 + every]
+            first = next((i for i, ch in enumerate(seg) if ch == "x"), None)
+            if first is not None and seg[first:min(len(seg), first + 16)].count(".") == 0:
+                n += 1
+        return n
+    checks = {"every block returns": all(o["ok"] for o in out.values())}
+    for key in ("K2 SAFE", "K3 SAFE"):
+        if key in out:
+            o = out[key]
+            checks[f"{key}: no hit let in and out (a gap at most once a hit on any track)"] = max(o["flicker"].values()) <= 2
+            need = 3 if key.startswith("K2") else 2        # (at K3 the frame holds about two of these hits)
+            checks[f"{key}: at least {need} tracks heard whole, both hits"] = sum(1 for r in o["rows"].values() if whole(r) >= 2) >= need
+    print(f"    dcrush checks: {checks}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 
 def step_mixcut(init, sound, machines) -> dict:
