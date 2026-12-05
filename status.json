@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-05T22:40:23+00:00",
+ "updated": "2026-12-05T22:42:36+00:00",
  "note": "Gating on the owner's laptop runner (v0.49, source 8609181).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 24,
    "total": 75,
    "frac": 0.32,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_waverider_m5",
    "state": "run",
    "last": [
     "stock questions and held keys (ColdFire): a stock question's YES is the question's; TRIG + YES is stock",
