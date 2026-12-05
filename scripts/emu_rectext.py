@@ -158,6 +158,8 @@ def main() -> int:
         ("again_saving", dict(rec_state=3, rec_link=0, rec_room=big, as_done=-1, rec_saved_slot=122, smp_rs_last=0, smp_rs_for=122)),
         ("again_in_pool", dict(rec_state=3, rec_link=0, rec_room=big, as_done=-1, rec_saved_slot=122, smp_rs_last=1, smp_rs_for=121)),
         ("again_not_saved", dict(rec_state=3, rec_link=0, rec_room=big, as_done=-1, rec_saved_slot=122, smp_rs_last=3, smp_rs_for=122)),
+        # RIFT v0.46 (the v0.46 review's F-B2): CUT n.nS, R.LEN's 64 steps over a second's room (last: rec_rlen stays)
+        ("cut", dict(rec_state=0, rec_link=0, rec_room=96000, rec_rlen=64, as_done=-1, rec_saved_slot=-1)),
     ]
     border0, bad = None, {}
     for name, v in states:
@@ -197,6 +199,20 @@ def main() -> int:
     check("v0.59: MON drawn in the box's top right corner in all " + str(len(states)) + " states, over "
           "nothing else, the border untouched; nothing there with MON off", not mon_bad and mon_seen == len(states),
           mon_bad or base)
+
+    # RIFT v0.46 (F-B2): CUT is drawn when R.LEN asks for more than the room (the same R.LEN with room to spare
+    # draws the free time instead: the box differs), and with room no CUT (the control: the box as at R.LEN 0)
+    in_box = lambda q: BX0 < q[0] < BX1 and R0 < q[1] < R1          # noqa: E731
+    cut = {q for q in show("cut_small", True, rec_state=0, rec_link=0, rec_room=96000, rec_rlen=64, as_done=-1,
+                                rec_saved_slot=-1) if in_box(q)}
+    roomy = {q for q in show("cut_roomy", True, rec_state=0, rec_link=0, rec_room=big, rec_rlen=64, as_done=-1,
+                                  rec_saved_slot=-1) if in_box(q)}
+    plain = {q for q in show("cut_plain", True, rec_state=0, rec_link=0, rec_room=big, rec_rlen=0, as_done=-1,
+                                  rec_saved_slot=-1) if in_box(q)}
+    check("v0.46: CUT drawn in the box when R.LEN (64 steps) asks for more than a second's room; with room to "
+          "spare the same R.LEN draws what R.LEN 0 draws", bool(cut) and cut != roomy and roomy == plain,
+          f"cut {len(cut)} px, roomy {len(roomy)}, plain {len(plain)}")
+    put32(lay["rec_rlen"], 0)
 
     # R.LEN (x 47, its 32-pixel column 31..62): MAX and step counts on one line
     rows, cols = {}, {}

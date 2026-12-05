@@ -60,6 +60,48 @@ def test_own_track_is_silent():
         assert not got.any()
 
 
+@pytest.mark.parametrize("word", ("sink", "prev"))
+def test_a_track_whose_fx_ran_is_never_a_source(word):
+    """RIFT v0.47: SRC on a track whose FX machine ran this block or the one before (the route's SINK | PREV)
+    reads nothing, so two FX tracks cannot feed each other through their SRCs (the model ran to inf)"""
+    from dnfw.route import program as RP
+    D = RP.layout().D
+    knobs = B.panel_knobs(SRC=B.src_knob(3 + 3), GAIN=127, MIX=0)
+    d = B.Dsp()
+    d.base[D[word]] = 1 << 3
+    v = LV.Voice()
+    for b in range(4):
+        src = _src(300 + b)
+        f = B.Frame()
+        f.ch(2, B.knobs_words(knobs), b == 0, track=5)
+        got = d.block(f, [2], src)[2]
+        k = B.live_knobs(B.knobs_seen(B.knobs_words(knobs)))
+        want = v.block(k, src[3][0], src[3][1], 5, b == 0, fx_ran=1 << 3)
+        assert np.array_equal(got.view(np.uint32), want.view(np.uint32)), b
+        assert not got.any(), b
+    # and the same track's audio is read when no FX ran on it (the rule's negative control)
+    d2 = B.Dsp()
+    f = B.Frame()
+    f.ch(2, B.knobs_words(knobs), True, track=5)
+    assert d2.block(f, [2], _src(300))[2].any()
+
+
+def test_two_choruses_on_each_other_stay_bounded_in_the_model():
+    """RIFT v0.47: the case itself, in live.Voice: A takes B, B takes A, GAIN 127, FB 127, each the other's
+    last block. Without the rule it reached inf in under 100 blocks; with it both read nothing"""
+    def kn(o):
+        return B.live_knobs(B.knobs_seen(B.knobs_words(B.panel_knobs(SRC=B.src_knob(3 + o), GAIN=127, FB=127, MIX=64))))
+    a, b = LV.Voice(), LV.Voice()
+    xa = np.full(32, 0.5, np.float32)
+    xb = np.zeros(32, np.float32)
+    for n in range(200):
+        ran = (1 << 0) | (1 << 1) if n else 0
+        oa = a.block(kn(1), xb, xb, 0, n == 0, fx_ran=ran)
+        ob = b.block(kn(0), xa, xa, 1, n == 0, fx_ran=ran)
+        xa, xb = np.asarray(oa, np.float32), np.asarray(ob, np.float32)
+        assert np.all(np.isfinite(xa)) and np.max(np.abs(xa)) < 4.0, n
+
+
 def test_untriggered_is_silent():
     d = B.Dsp()
     f = B.Frame()

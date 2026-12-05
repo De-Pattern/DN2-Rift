@@ -750,9 +750,27 @@ static void jn_glyph(void *c, int b, int x, int r, int v)
                 px = x + 8 + ((xx - 8) * s + (xx >= 8 ? 64 : -64)) / 128;
                 py = r + 5 + ((yy - 5) * s + (yy >= 5 ? 64 : -64)) / 128;
             } else if (m == 2) {                /* SCATTER */
-                int d = amt * 4 / 64;
-                px += (int)(h % 3u) - 1 == 0 ? 0 : ((int)(h % 3u) - 1) * d / 2;
-                py += (int)((h >> 2) % 3u) - 1 == 0 ? 0 : ((int)((h >> 2) % 3u) - 1) * d / 2;
+                /* RIFT v0.46 (owner, 2026-12-04: WOSH, CHAOS and MORPH "go from one formed state, to the static
+                 * cluster, just 2 frames"): each pixel lets go at its own point of the turn (its hash, 0..39) and
+                 * drifts out from the middle as the knob goes on, 1 to 3 pixels; one carried out of the icon's box
+                 * is gone: a few at first, then more and further, so the picture comes apart into static and gathers
+                 * again by degrees */
+                int t = (int)(h % 40u);
+                if (amt > t) {
+                    unsigned g = (unsigned)(xx * 29 + yy * 97 + b * 11) * 2246822519u >> 24;   /* its direction */
+                    int d = 1 + (amt - t) / 10;
+                    int sx = xx < 8 ? -1 : xx > 8 ? 1 : (g & 1u ? 1 : -1);
+                    int sy = yy < 5 ? -1 : yy > 5 ? 1 : (g & 2u ? 1 : -1);
+                    int k = (int)((g >> 2) % 3u);   /* out along x and y, x alone or y alone */
+                    if (d > 3)
+                        d = 3;
+                    if (k != 2)
+                        px += sx * d;
+                    if (k != 1)
+                        py += sy * ((d + 1) / 2);
+                    if (px < x || px > x + 16 || py < r || py > r + 10)
+                        continue;
+                }
             } else if (m == 3) {                /* DEGRADE */
                 if ((int)(h & 127u) < amt)
                     continue;
@@ -3553,8 +3571,20 @@ void rec_screen_draw(void *c)
         glyph(c, bx0 + 14, by0 + 16, 'S', 0);
         LABEL(c, cx + 11, by0 + 16, "%s", state == 3 ? "AGAIN" : "RECORD");
         /* v0.48: three lines inside the box (rows 24..28, 30..34, 38..42): the third sat on the border */
-        u32 secs = rec_room / 96000u;           /* int16 at 48 kHz */
-        LABEL(c, cx, by0 + 8, "%d S FREE", (int)(secs > 999 ? 999 : secs));
+        /* RIFT v0.47 (the v0.46 review's P-B1): a take is at most what the room holds and the DSP's 66 s (its
+         * REC_FRAMES, dnfw.sampler.machines): S FREE and CUT both held to that */
+        u32 cap = rec_room / 2u < 66u * 48000u ? rec_room / 2u : 66u * 48000u;   /* frames */
+        u32 secs = cap / 48000u;                /* int16 at 48 kHz */
+        /* RIFT v0.46 (the owner: takes stopped at 8 or 16 steps whatever R.LEN said, with nothing on screen): when
+         * R.LEN asks for more than the room, the take's real length, before YES */
+        extern u32 rec_wanted_frames(void);
+        u32 want = rec_wanted_frames();
+        if (want != 0xFFFFFFu && want > cap) {
+            int ds = (int)(cap / 4800u);
+            LABEL(c, cx, by0 + 8, "CUT %d.%dS", ds / 10, ds % 10);
+        } else {
+            LABEL(c, cx, by0 + 8, "%d S FREE", (int)(secs > 999 ? 999 : secs));
+        }
         if (as_done >= 0 && rec_saved_slot >= 0)
             LABEL(c, cx, by0 + 2, "%d ON TRK %d", rec_saved_slot + 1, as_done + 1);
         else if (state == 3 && rec_saved_slot >= 0) {
@@ -3562,10 +3592,15 @@ void rec_screen_draw(void *c)
             /* RIFT v0.36 (the v0.35 review's B6): the take's own store's answer, SAVING until it has one */
             /* (the v0.33 re-cut's R-B4: SAVING only while this take's store is queued or running; a take whose
              * store never queued (the RECORDER closed during the take, TRIM or NAME, or the watchdog) is in the
-             * project's pool only: IN POOL, not a SAVING that never ends) */
+             * project's pool only: IN POOL, not a SAVING that never ends; v0.47: in the area still, as before) */
             int r = smp_rs_for == rec_saved_slot ? smp_rs_last : -1;
-            LABEL(c, cx, by0 + 2, r == 1 ? "SAVED %d" : r == 2 ? "%d +DRV FULL" : r == 3 ? "%d NOT SAVED"
-                  : r == 0 ? "SAVING %d" : "%d IN POOL", rec_saved_slot + 1);
+            /* RIFT v0.47 (the v0.47 review's F-B1): a kept take no track was given leaves the project once it is
+             * on the +Drive: then it is there only, and no slot number is shown for it */
+            if (r == 1 && smp_slot_empty(rec_saved_slot))
+                LABEL(c, cx, by0 + 2, "%s", "ON +DRIVE");
+            else
+                LABEL(c, cx, by0 + 2, r == 1 ? "SAVED %d" : r == 2 ? "%d +DRV FULL" : r == 3 ? "%d NOT SAVED"
+                      : r == 0 ? "SAVING %d" : "%d IN POOL", rec_saved_slot + 1);
         }
     }
 

@@ -217,7 +217,7 @@ PAGES = [
          panels=[("knobs", "SYN1 / DRUM", "O1-O4 CHANGE WITH TYPE", K(
              ("TYPE", "KICK, SNARE, HAT, CLAP, CYMBAL, TOM (p-lockable)."), ("TUNE", "Pitch of the network."),
              ("PNCH", "Harder, shorter strike."), ("DEC", "How long it rings."),
-             ("O1-O4", "The type's own: e.g. THMP DROP COMP BODY on KICK."))),
+             ("O1-O4", "The type's own: e.g. THMP DROP COMP BODY on KICK; SNARE WIRE 97+ adds noise; CLAP REBD 65+ adds hand claps, CLMP spaces them; CYMBAL RING 97+ adds a plunk."))),
              ("kv", "SYN2 / CIRCUIT", [("E1-E8", "The type's own eight circuit controls: CAP, IND, RES, LEAK, PROBE, AVAL, DIOD, CHAOS..."),
                                        ("DEFAULTS", "Pages 1 + 2 start on a good sound: change from there")]),
              ("knobs", "SYN3 / CHARGE", "SHAPE THE STRIKE", K(
@@ -346,7 +346,6 @@ PAGES = [
                                         ("FUNC+TURN", "FASCIA: TUNE in octaves; GEOM / SHIFT snap to 0"),
                                         ("VOICE SETUP", "FASCIA, STRATA, LIGATURE, JUNCTION start at VOICES 1: raise it for chords"),
                                         ("+DRIVE RIGHT", "SETTINGS: GUARD LOOSE (default) / SAFE / OFF"),
-                                        ("CONTACT (FX)", "SRC IN / IN L / IN R / T1-16, GAIN, LEV; plays while a note holds"),
                                         ("CHORUS (FX)", "The Monomachine's chorus (kittito's port) on IN or a track: DEL, DEP, SPD, MIX, FB, LP, TRIG")]),
                  ("kv", "TUNING + MONITOR", [("KB SETUP H", "Turn to select a tuning"), ("PUSH H", "Open tuning page"),
                                              ("USER 1-8", "Editable custom microtunings"), ("REC MON", "Knob C monitors input when armed"),

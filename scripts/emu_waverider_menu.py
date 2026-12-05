@@ -37,6 +37,7 @@ play the track), `sync:T` (the track's mirror through `0x4002549c`), `sync`
 (every track through the kit-load sync `0x40025af4`), `frame:NAME` (the ISR, and
 the frame it built, with the mirror and the sixteen sounds beside it),
 `blocks:NAME:MILLIONS[:ENC:DELTA]` (every instruction address run), `mem:VA:N`,
+`until:VA:N:HEX:MAXM` (run until the N bytes at VA are HEX, at most MAXM million; RIFT v0.47),
 `poke:VA:HEX` (write bytes: a value the audio tick would have left, say), `onpc:PC:VA:HEX`
 (write them when PC next runs),
 `types` (every track's `sound+0xDE`), `call:VA[:ARG...]` (enter a routine that
@@ -1274,6 +1275,8 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
         facts["trimmed: its entry starts 12 bytes in, 74,994 frames"] = e[0] == base + SM.REC_OFFSET + (16 << 20) + 12 and e[1] == frames - 6
         before_rows = lib_rows()
         disk_before = dict(disk)
+        # RIFT v0.47: no NO at ASSIGN for it (its fate 0, as a new take's): kept, so it moves, not drops
+        machine.write(syms["smp_rec_fate"] + slot, bytes([0]))
         # 1. queued as the FILE NAME's YES queues it; a power cut after every pass
         snaps = []
         call("smp_rec_store_named", slot, SENTINEL + 0x3000)
@@ -1289,15 +1292,27 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             and nfr == frames - 6 and fmt == 1 and fold == 1)
         facts["its data on the +Drive: exactly the trimmed frames"] = k >= 0 and on_disk(at, len(want)) == want
         facts["the slot is that library sample now (the +DRIVE browser: loaded)"] = k >= 0 and slot_of(k) == slot
-        facts["the pool's own copy untouched"] = img_at(e[0], len(want)) == want and entry_of(slot) == e
         facts["the recorder's word: on the +Drive (1)"] = long("smp_rs_last") == 1
-        facts["every write in the library's region or the pool's directory"] = all(
+        # RIFT v0.47: then moved out of the recordings' area, from the library's copy, into the pool's own room:
+        # the same slot, frames, rate and format; only its address (and LIBID's) changed; the area free of it
+        moved = run_until(lambda: long("smp_rl_done") >= 1, 3000)
+        run_until(lambda: False, 300)
+        e_m = entry_of(slot)
+        a_m = e_m[0] - base
+        facts["then moved out of the recordings' area: the same slot, frames, rate and format, its frames exact"] = (
+            moved and not (SM.REC_OFFSET <= a_m < SM.REC_END) and a_m >= SM.DATA_OFFSET and e_m[1:] == e[1:]
+            and img_at(e_m[0], len(want)) == want and long("smp_rl_kept") == 0)
+        facts["the slot is still that library sample at its new place"] = k >= 0 and slot_of(k) == slot and libid(slot) != 0
+        out["diag_move"] = {"moved": moved, "e": list(e), "e_m": list(e_m), "kept": long("smp_rl_kept")}
+        mv_lo, mv_hi = STORE_SECTOR + 1 + a_m // 512, STORE_SECTOR + 1 + (a_m + len(want) + 511) // 512
+        facts["every write in the library's region, the pool's directory or the moved take's place"] = all(
             s >= 0x700000 or STORE_SECTOR <= s < STORE_SECTOR + 1 + 64 or s in disk_before and disk_before[s] == disk[s]
             or s in (0x6D0000, 0x6D0001)    # the per-project lists' superblock (pools.c): a directory save's
+            or moved and mv_lo <= s < mv_hi  # RIFT v0.47: the moved take's own new place
             for s in disk)
         out["diag_writes_outside"] = sorted(hex(s) for s in disk if not (
             s >= 0x700000 or STORE_SECTOR <= s < STORE_SECTOR + 1 + 64 or s in disk_before and disk_before[s] == disk[s]
-            or s in (0x6D0000, 0x6D0001)))[:40]
+            or s in (0x6D0000, 0x6D0001) or moved and mv_lo <= s < mv_hi))[:40]
         final = dict(disk)
         bad = []
         for i, st_ in enumerate(snaps):
@@ -1345,6 +1360,7 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
         run_until(lambda: False, 300)
         e2 = entry_of(slot2)
         want2 = img_at(e2[0], e2[1] * 2)
+        machine.write(syms["smp_rec_fate"] + slot2, bytes([2]))   # RIFT v0.47: NO at its ASSIGN
         call("smp_rec_store_named", slot2, SENTINEL + 0x3100)
         n0 = long("smp_lib_writes")
         d0 = long("smp_rs_done")
@@ -1355,6 +1371,12 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
         k2 = next((r[0] for r in lib_rows() if r not in rows1), -1)
         out["diag_send"] = {"mid": mid, "st_b": st_b, "k2": k2, "libid2": libid(slot2), "rs_last": long("smp_rs_last"),
                             "rs_done": long("smp_rs_done"), "e2": list(e2), "rows_new": [r for r in lib_rows() if r not in rows1]}
+        # RIFT v0.47: slot 41, answered NO at ASSIGN (its fate 2, as rec.c sets it), once whole on the +Drive, leaves
+        # the project: the DT2's way
+        run_until(lambda: long("smp_rl_dropped") >= 1, 2000)
+        facts["v0.47: a stored take answered NO at ASSIGN leaves the project (its slot empty), the +Drive's copy kept"] = (
+            long("smp_rl_dropped") >= 1 and entry_of(slot2)[1] == 0 and k2 >= 0
+            and on_disk(struct.unpack_from("<I", lib_entry(k2))[0], len(want2)) == want2)
         facts["a send's BEGIN while a recording goes in: refused; the recording's copy whole"] = (
             mid and st_b == 2 and k2 >= 0 and on_disk(struct.unpack_from("<I", lib_entry(k2))[0], len(want2)) == want2)
         # 5. v0.46: a library the firmware does not recognise (its superblock read, not checking, not
@@ -1848,6 +1870,7 @@ def main() -> int:
     uc = machine.uc
     calls: dict[str, dict] = {}
     writes, frames, shots, mems, calls_made = [], {}, {}, {}, []
+    untils = []                       # RIFT v0.47: until: steps, each {va, want, was, took, ok, already}
     built, counted = {"n": 0}, {"n": 0}
 
     def arg(off):
@@ -2385,6 +2408,22 @@ def main() -> int:
                 node = machine.long(node)
             key = "walk" if "walk" not in mems else f"walk@{len(mems)}"
             mems[key] = ",".join(classes)
+        elif step.startswith("until:"):
+            # RIFT v0.47 (QA's handoff from the DN2 mk2 mod, 2026-12-04): run until the UI has taken a key (the
+            # value at VA is WANT), in 250 K steps, up to MAXM million, and record how long it took. The
+            # harness's clock is digikit's fast stepper (block entries x 3.87), so a fixed wait moves with the
+            # build's layout; this waits for what the key does. `already` marks a value that was WANT before
+            # the wait began (the key acted early, or twice): a step that needs a fresh change asserts it false
+            _, va, n, want, maxm = step.split(":")
+            n_, want_, limit = int(n, 0), bytes.fromhex(want), int(float(maxm) * 1_000_000)
+            was = machine.read(int(va, 0), n_)
+            took, ok = 0, was == want_
+            already = ok
+            while not ok and took < limit:
+                took += panel.settle(250_000) or 250_000
+                ok = machine.read(int(va, 0), n_) == want_
+            untils.append({"va": va, "want": want, "was": was.hex(), "took": took, "ok": ok, "already": already})
+            print(f"  until {va} == {want}: {'ok' if ok else 'NOT REACHED'} after {took:,}" + (" (already)" if already else ""))
         elif step.startswith("mem:"):
             _, va, n = step.split(":")
             # a second read of the same address keeps the first: key it by its order
@@ -2436,7 +2475,7 @@ def main() -> int:
               "setter_writes": writes,
               "mirror_type_writes": mirror_writes, "type_writes": type_writes,
               "direct_calls": calls_made,
-              "frames": frames, "memory": mems, "labels": labels, "pixel_callers": pixels, "access": access, "counts": counts,
+              "frames": frames, "memory": mems, "untils": untils, "labels": labels, "pixel_callers": pixels, "access": access, "counts": counts,
               "screen_frames": panel.frames() - frames_at_reset[0],
               "panel_writers": panel_writers, "items": items,
               "alive": alive, "fault_reports": reported, "stack_frees": stack_frees[:10],

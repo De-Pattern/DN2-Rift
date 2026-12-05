@@ -452,7 +452,10 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None):
             # RIFT v0.45: ANALOG 2's filters (filter types 6..10, a2f.asm, CALLed at the walk's end) on every slot
             # whose filter is one: the pass's run-mode model on the same memory, after the walk's models
             from dnfw.a2filters import design as _A2D, program as _A2P    # noqa: PLC0415
-            if any(frame_word(st, FR.header_offset(FR.FILTER, t)) in _A2D.TYPES for t in range(16)):
+            from dnfw.glass import coldfire as _GLCm                       # noqa: PLC0415
+            # (RIFT v0.46: only while they are in the build: with glass.coldfire.ON False no slot's filter calls them,
+            # and the model must not either; the v0.46 laptop gate's glass step caught the model running them)
+            if _GLCm.ON and any(frame_word(st, FR.header_offset(FR.FILTER, t)) in _A2D.TYPES for t in range(16)):
                 _A2P.run(mem)
                 for t in model:
                     buf = m2.word(st, PP.BUFFERS + 4 * t) or 0
@@ -885,6 +888,8 @@ def main(argv=None):
                                 lambda: step_junction(warm(), sound, machines)),
                                ("dstress", "sixteen JUNCTION voices under the guard (RIFT)",
                                 lambda: step_dstress(warm(), sound, machines)),
+                               ("dcrush", "seven JUNCTION tracks struck together under the guard: who flickers (RIFT v0.48, diagnosis)",
+                                lambda: step_dcrush(warm(), sound, machines)),
                                ("gmode", "the GUARD setting (SAFE, LOOSE, OFF) and the walk's cost stamps (RIFT v0.31)",
                                 lambda: step_gmode(warm(), sound, machines)),
                                ("gfloor", "the strike floor through LOOSE and OFF, a FASCIA note (RIFT v0.41)",
@@ -5139,7 +5144,7 @@ def ch_frame(sound, machines, chs: dict, trig=(), fascias=None) -> bytes:
     return f.to_bytes()
 
 
-def ch_live(rr, t: int, knobs_of, on_from: int, trigs=(), skip_fade=True):
+def ch_live(rr, t: int, knobs_of, on_from: int, trigs=(), skip_fade=True, fx_ran_of=lambda b: 0):
     """live.Voice for slot T from ON_FROM on (silence before; its chorus set up on its first block), on the
     sources the DSP read at FASCIA's entry; TRIGS the blocks a note came in"""
     import numpy as np                           # noqa: PLC0415
@@ -5155,7 +5160,7 @@ def ch_live(rr, t: int, knobs_of, on_from: int, trigs=(), skip_fade=True):
         o = HV.option(k["SRC"], HV.NSRC)
         words = e["inb"] if o < 3 else e["trk"][o - 3]
         lr = np.array(words, np.uint32).view(np.float32)
-        out.append(np.asarray(v.block(k, lr[:32], lr[32:], t, b in trigs), np.float32))
+        out.append(np.asarray(v.block(k, lr[:32], lr[32:], t, b in trigs, fx_ran=fx_ran_of(b)), np.float32))
         if skip_fade:                            # as ch_skip_fade's poke, after its first block
             v.mem.put(HV._STATE + 4 * HV.CH.S["count"], 128)
     return out
@@ -5326,6 +5331,13 @@ def step_chorus(init, sound, machines) -> dict:
     rr = run_blocks(init, lambda b: ch_frame(sound, machines, {0: k2}, trig=(0,) if b == 1 else (),
                                             fascias={1: (fpanel, 60, 1.0)}), 8, extra_hooks=ch_skip_fade({dsp.PERC_SW: trk2}))
     judge("SRC T2 (track 2's block, beside a FASCIA note on track 2)", rr, ch_live(rr, 0, lambda b: k2, 1, (1,)))
+    # RIFT v0.47: SRC T2 while track 2 plays CHORUS too: read on the first block (track 2's FX has not run yet:
+    # SINK and PREV clear), nothing from the next on (PREV holds it), so two FX tracks never feed each other
+    k_in = HB.panel_knobs(SRC=HB.src_knob(0), DEL=6)
+    rr = run_blocks(init, lambda b: ch_frame(sound, machines, {0: k2, 1: k_in}, trig=(0, 1) if b == 1 else ()), 8,
+                    extra_hooks=ch_skip_fade({dsp.PERC_SW: lambda r: (poke_in(noise)[dsp.PERC_SW](r), trk2(r))}, tracks=(0, 1)))
+    judge("v0.47: SRC T2 on a CHORUS track: read until track 2's FX has run, then nothing", rr,
+          ch_live(rr, 0, lambda b: k2, 1, (1,), fx_ran_of=lambda b: 0 if b <= 1 else 0b11))
     mv = np.random.default_rng(281)
     seq = [HB.panel_knobs(SRC=HB.src_knob(0), DEL=int(mv.integers(0, 12)), **{c: int(mv.integers(0, 128)) for c in ("DEP", "SPD", "MIX", "FB", "LP", "LEV")})
            for _ in range(14)]
@@ -5596,6 +5608,18 @@ def step_junction(init, sound, machines) -> dict:
         rr = run_blocks(init, lambda b, kt=kt: dd_frame(sound, machines, {0: (kt, 55.0)}, trig=(0,) if b in (1, 12) else ()), n)
         judge(f"{ty} defaults: a note, a retrigger", rr, dd_live(lambda b, kt=kt: kt, {1: 55.0, 12: 55.0}, n, 0))
         ok_types = ok_types and res[f"{ty} defaults: a note, a retrigger"]["ok"]
+    # RIFT v0.46: SNARE's noise (WIRE's top, held at 127) and CLAP's hands (REBD's top, CLMP spread), on the DSP
+    for nm, ty, kw in (("SNARE's noise, WIRE 127", "SNARE", dict(WIRE=127, DEC=110)),
+                       ("SNARE's noise, WIRE 105", "SNARE", dict(WIRE=105)),
+                       ("CLAP's hands, REBD 120, CLMP 90", "CLAP", dict(REBD=120, CLMP=90, TAIL=100)),
+                       ("CLAP's hands, REBD 75 (the owner's panel)", "CLAP", dict(REBD=75, CLMP=56, TUNE=13, DEC=127, TAIL=26)),
+                       # RIFT v0.47: CYMBAL's plunk (RING's top)
+                       ("CYMBAL's plunk, RING 127", "CYMBAL", dict(RING=127, DEC=100)),
+                       ("CYMBAL's plunk, RING 110, TUNE 40", "CYMBAL", dict(RING=110, TUNE=40))):
+        kt = DB.panel_knobs(ty, **kw)
+        rr = run_blocks(init, lambda b, kt=kt: dd_frame(sound, machines, {0: (kt, 62.0)}, trig=(0,) if b in (1, 12) else ()), n)
+        judge(nm, rr, dd_live(lambda b, kt=kt: kt, {1: 62.0, 12: 62.0}, n, 0))
+        ok_types = ok_types and res[nm]["ok"]
     dk = DB.panel_knobs()
     rr = run_blocks(init, lambda b: dd_frame(sound, machines, {0: (dk, 55.0)}, trig=(0,) if b in (1, 12) else ()), n)
     judge("defaults: a note, a retrigger", rr, dd_live(lambda b: dk, {1: 55.0, 12: 55.0}, n, 0))
@@ -5709,6 +5733,67 @@ def step_dstress(init, sound, machines) -> dict:
         "every buffer finite": out["finite"],
     }
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+def step_dcrush(init, sound, machines) -> dict:
+    """RIFT v0.48 diagnosis (owner, 2026-12-04: "3 notes from 7 JUNCTION tracks hit at once" sound crushed, no CPU
+    sign; it should drop out cleanly): seven JUNCTION tracks (the owner's kinds: KICK, SNARE with noise, HAT, CLAP
+    with hands, CYMBAL with the plunk, TOM, CYMBAL) struck together every 24 blocks, the clock moved at K x the
+    instructions, SAFE and LOOSE. Per block and track: x heard, . silent. A track that goes x . x within one hit
+    (FLICKER) is the crushed sound: a voice let in and out block by block. Not a gate step: a measurement"""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    from dnfw.junction import bench as DB           # noqa: PLC0415
+    P = 666_667
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    kinds = [("KICK", {}), ("SNARE", dict(WIRE=112)), ("HAT", dict(OPEN=60)), ("CLAP", dict(REBD=100)),
+             ("CYMBAL", dict(RING=120)), ("TOM", {}), ("CYMBAL", dict(DEC=127))]
+    tracks = {t: (DB.panel_knobs(ty, **kw), 48.0 + 3 * t) for t, (ty, kw) in enumerate(kinds)}
+    nb, every = 50, 24
+    out = {}
+    for K, mode in ((2, 0), (3, 0), (3, 1), (4, 1)):
+        b_now = {"b": 0}
+
+        def clock(r, K=K):
+            base = (b_now["b"] + 1) * P
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r, K=K, mode=mode):
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, SMg.SETS_MAGIC)
+            m2.poke(r.state, sets + 4, mode)
+        hooks = {dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+
+        def fb(b):
+            b_now["b"] = b
+            return dd_frame(sound, machines, tracks, trig=tuple(tracks) if b % every == 2 else ())
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        st = rr.get("state")
+        skips = m2.word(st.state, G.SKIPS) if rr["ok"] else None
+        rr.pop("state", None)
+        rows = {t: "" for t in tracks}
+        for b in range(nb):
+            fv = rr["fsc"][b] if b < len(rr.get("fsc", [])) else {}
+            for t in tracks:
+                rows[t] += "x" if t in fv and V.peak(fv[t]["out"]) > 1e-4 else "."
+        flick = {}
+        for t, r in rows.items():
+            n = 0
+            for h0 in range(2, nb, every):
+                seg = r[h0:h0 + every].rstrip(".")
+                n += seg.count("x.") if "x" in seg else 0
+            flick[t] = n
+        key = f"K{K} {'SAFE' if mode == 0 else 'LOOSE'}"
+        out[key] = {"ok": rr["ok"], "skips": skips, "flicker": flick, "rows": rows,
+                    "instructions_per_block": rr.get("instructions", 0) // nb}
+        print(f"    dcrush {key}: ok={rr['ok']} skips={skips} flicker={flick}", flush=True)
+        for t, r in rows.items():
+            print(f"      {kinds[t][0]:>6} {r}", flush=True)
+    return {"ok": all(o["ok"] for o in out.values()), "checks": {}, "numbers": out}
 
 
 def step_mixcut(init, sound, machines) -> dict:
@@ -6498,6 +6583,13 @@ def step_a2f(init, sound, machines) -> dict:
        at the pass's one read as if the frame were spent (and a frame's PERIOD and LIMIT given), on blocks 9 and 10 (block 9 a trig): every slot on a filter
        is zeroed and marked in the guard's SKIPMASK, its trig kept (its STG word 1); before and after, bit for bit to
        the model; the control is part 1 (the same frames with the clock still: filtered, nothing marked)."""
+    from dnfw.glass import coldfire as _GLCF      # noqa: PLC0415
+    if not _GLCF.ON:                              # RIFT v0.46: the filters out of the build (FASCIA's walk has no CALL)
+        fa = (ROOT / "csrc/waverider/sharc/fascia.asm").read_text()
+        none = f"CALL {dsp.A2F_SW:#x};" not in fa
+        return {"ok": none, "checks": {"RIFT v0.46: ANALOG 2's filters out of the build: fascia.asm CALLs no a2f": none},
+                "numbers": {}}
+
     from dnfw.a2filters import live as AL         # noqa: PLC0415
     from dnfw.a2filters import program as AP      # noqa: PLC0415
     from dnfw.perc.dsl import Mem as _Mem         # noqa: PLC0415
