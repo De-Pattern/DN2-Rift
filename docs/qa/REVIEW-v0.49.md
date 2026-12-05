@@ -52,7 +52,7 @@ v0.49" in `TAKEN-v0.48.md`; none is in `rc/v0.49` (no change under `perc/`). The
 **Part 2** took LIGATURE whole (section 4), next in turn since v0.43 and read by no review before: a third of
 the factory wirings' setting knobs have a quarter or more of their travel dead (and EDIT cannot move a
 setting's base); FUNC + NO in EDIT, stock's reload gesture, empties a block with no way back; a wiring without
-an envelope never lets its voice rest. (Pushed as a second commit, 22 minutes after the firing.)
+an envelope never lets its voice rest. (Pushed as a second commit, 24 minutes after the firing; Part 1 was on the branch at 15.)
 
 ## 2. Findings
 
