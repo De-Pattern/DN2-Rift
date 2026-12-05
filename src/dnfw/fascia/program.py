@@ -4110,6 +4110,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.e("COMP(R0, R12);")
     p.jump("NE", other)
     gskip = p.label("gskipped")
+    tables_in(p, notready)                     # RIFT v0.49: FASCIA's tables come over the link
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: _voice(g, None),
              rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=1,
              floor=FASCIA_FLOOR)
@@ -4154,6 +4155,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
         # an INF note's reverb stayed silent for good, the owner's "plateau does nothing")
         p.jump("", nxt)
     p.place(ctr)                               # RIFT v0.20: CONTOUR (type 25, dnfw.contour.program)
+    tables_in(p, notready)                     # RIFT v0.49: its tables come over the link
     CL_ = CP.Layout(L, _dsp.CONTOUR_TABLES_DDR)
     cg = []
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: cg.append(CP.voice(p, CL_)),
@@ -4161,6 +4163,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
              expect=CP.guard_expect(L.C["t"]), grow=2, trig=TRIG_WORD, shared=gskip, stamp=6, floor=LIGHT_FLOOR)
     p.jump("", nxt)
     p.place(spl)                               # RIFT v0.25: SPALL (type 26, dnfw.spall.program)
+    tables_in(p, notready)                     # RIFT v0.49: its tables come over the link
     SL2_ = SPP.Layout(L, _dsp.SPALL_TABLES_DDR)
     sg2 = []
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: sg2.append(SPP.voice(p, SL2_)),
@@ -4176,6 +4179,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
              floor=STRATA_FLOOR)
     p.jump("", nxt)
     p.place(cnt)                               # RIFT: CONTACT (type 27, dnfw.contact.program), the FX machine
+    tables_in(p, notready)                     # RIFT v0.49: its tables come over the link
     CNL_ = CNP.Layout(L, _dsp.CONTACT_TABLES_DDR, _dsp.CONTACT_DDR)
     cng = []
     # never stolen (as PLATEAU was): left out of a block, the effect is tried again the next, so a held

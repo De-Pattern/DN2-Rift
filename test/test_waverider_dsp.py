@@ -199,14 +199,12 @@ def test_ddr_spans_are_clear_of_the_stock_image_and_the_engine():
     from dnfw.perc import program as PP
     if PP.RIFT:   # RIFT: no PERC or Machinedrum tables, no P-I lines; FASCIA's sine stays
         assert [a for _, a, _ in ddr] == [dsp.SHFT_TABLES_DDR,   # (RIFT v0.44: PERC's exp2 and the DT2 reader's over the link)
-                                          dsp.FSC_TABLES_DDR,                             # (RIFT v0.16: ORGAN's over the link)
+                                          # (RIFT v0.49: FASCIA's, CONTOUR's, SPALL's and CONTACT's over the link)
+                                          # (RIFT v0.16: ORGAN's over the link)
                                           # (RIFT v0.42: SILT's over the link)
                                           # (RIFT v0.41: LIGATURE's over the link)
                                           # (RIFT v0.43: JUNCTION's, in DIGIDRUM's place, over the link)
                                           *((dsp.PLATEAU_TABLES_DDR,) if __import__("dnfw.plateau.machines", fromlist=["x"]).ON_DSP else ()),
-                                          dsp.CONTOUR_TABLES_DDR,   # RIFT v0.17: PLATEAU's (v0.21: while on the DSP); v0.20: CONTOUR's
-                                          dsp.SPALL_TABLES_DDR,     # RIFT v0.25: SPALL's
-                                          dsp.CONTACT_TABLES_DDR,   # RIFT: CONTACT's
                                           # (RIFT v0.42: CHORUS's over the link)
                                           dsp.SMP_POOL_DDR, dsp.SMP_POOL_DDR + 8]
         sp = sorted((a, a + len(pl)) for _, a, pl in ddr)            # none overlaps another, all past the

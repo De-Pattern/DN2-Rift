@@ -242,7 +242,7 @@ assert FSC_L2_LOAD % CODE_SPAN == 0
 FSC_L2_SPAN = SMP_L2_LOAD - FSC_L2_LOAD        # to smp.asm's 0x200e3000: 140 KB (124 KB until v0.14)
 FSC_SW = 0xB80000 + (FSC_L2_LOAD - 0x20000000) // 2
 FSC_SCRATCH_DM = MNM_RENDER_DM + MNM_RENDER_BYTES          # 0x2e6400 .. REGION's end 0x2e7000
-FSC_TABLES_DDR = 0x81220000
+FSC_TABLES_DDR = 0x84000000 + _smp_types.TABLE_AREA + 0x14940   # RIFT v0.49 (HAT's pages took the DSP image past the 1 MiB upload buffer): over the link (link_tables); 0x81220000 until v0.48
 # ORGAN (type 19, dnfw.organ.program): its pipes (5 stops x 3 tables x 256 floats), gains and ramp
 ORGAN_TABLES_DDR = 0x84000000 + _smp_types.TABLE_AREA + 0x0000   # RIFT v0.16: over the sample link (LINK_TABLES); 0x81222000 until v0.15
 # SILT (type 20, dnfw.silt.program): the players' constants (DDR, after ORGAN's 15.5 KB), and each slot's
@@ -262,12 +262,12 @@ PLATEAU_TABLES_DDR = 0x8122A000
 PLATEAU_DDR = 0x82600000
 # CONTOUR (type 25, dnfw.contour.program; RIFT v0.20, owner 2026-11-22): its knobs' records and RATIO's
 # ratios (after PLATEAU's)
-CONTOUR_TABLES_DDR = 0x8122B000
+CONTOUR_TABLES_DDR = 0x84000000 + _smp_types.TABLE_AREA + 0x14E00   # RIFT v0.49: over the link; 0x8122b000 until v0.48
 # SPALL (RIFT v0.25, type 26, dnfw.spall.program): its knobs' records and the oscillators' log2 ratios, after CONTOUR's
-SPALL_TABLES_DDR = 0x8122C000
+SPALL_TABLES_DDR = 0x84000000 + _smp_types.TABLE_AREA + 0x14F80   # RIFT v0.49: over the link; 0x8122c000 until v0.48
 # CONTACT (RIFT, type 27, dnfw.contact.program; the FX machine's phase 0): its knobs' records, after SPALL's;
 # its sixteen OWN words (each track's claiming slot) in PLATEAU's former lines' room (PLATEAU off the DSP)
-CONTACT_TABLES_DDR = 0x8122D000
+CONTACT_TABLES_DDR = 0x84000000 + _smp_types.TABLE_AREA + 0x15100   # RIFT v0.49: over the link; 0x8122d000 until v0.48
 CONTACT_DDR = 0x82600000
 assert not _plt_types.ON_DSP, "CONTACT's OWN words are in PLATEAU's lines' room"
 # CHORUS (RIFT v0.33, type 28, dnfw.chorus.program; the Monomachine's chorus, kittito's port): its knobs' records and
@@ -308,7 +308,7 @@ MVERB_SITE_SW = 0xB8370C
 # after it, below perc.asm; entered by a JUMP at the first instruction of stock's per-track routing
 ROUTE_L2_LOAD = 0x200B4000
 ROUTE_SW = 0xB80000 + (ROUTE_L2_LOAD - 0x20000000) // 2
-ROUTE_DATA_L2 = 0x200B4700                        # dnfw.route.program.D_NAMES (47 words), to perc.asm's 0x200b4800
+ROUTE_DATA_L2 = 0x200B46C0                        # dnfw.route.program.D_NAMES (79 words; 0x200b4700 until v0.48: 47), to perc.asm's 0x200b4800; route.asm and its 128 B below it
 ROUTE_SITE_SW = 0x1C1F1E
 MVERB_SITE_STOCK = bytes.fromhex("0418b8001a2dfe5f0281d014c09fb8001437")
 SMEAR_VB_L2 = 0x200A0000                     # program.VLayout (9.2 KB)
@@ -527,12 +527,8 @@ def ddr_spans() -> list[tuple[str, int, bytes]]:
         # is loaded by a span.
         ("PERC's amp-modulation sine (SHFT's table, kept for AMD)", SHFT_TABLES_DDR, _perc_sine()),
         # (RIFT v0.44: "PERC tables" and the DT2 sample reader's coefficients over the link: link_tables)
-        ("FASCIA's tables (dnfw.fascia.program.tables_bytes; v0.45)", FSC_TABLES_DDR, _fsc_tables()),
         *((("PLATEAU's records (dnfw.plateau.program.tables_bytes; RIFT v0.17)", PLATEAU_TABLES_DDR, _plt_tables()),)
           if _plt_types.ON_DSP else ()),
-        ("CONTOUR's records and ratios (dnfw.contour.program.tables_bytes; RIFT v0.20)", CONTOUR_TABLES_DDR, _ctr_tables()),
-        ("SPALL's records and ratios (dnfw.spall.program.tables_bytes; RIFT v0.25)", SPALL_TABLES_DDR, _spl_tables()),
-        ("CONTACT's records (dnfw.contact.program.tables_bytes; RIFT, the FX machine)", CONTACT_TABLES_DDR, _cnt_tables()),
         ("Machinedrum sine and tables (zeros: the DSP decodes them; v0.24)", MD_TABLES_DDR,
          bytes(_md_core().TABLE_LAYOUT[_md_core().SHIPPED][0])),
         # v0.26: what ships (the host's pitch table and zpack) comes over the fast link from
@@ -567,7 +563,10 @@ def link_tables() -> bytes:
     tabs += [(LIG_TABLES_DDR, _lig_tables()), (STRATA_TABLES_DDR, _str_tables()),
              (SILT_TABLES_DDR, _silt_tables()), (CHORUS_TABLES_DDR, _chr_tables()),   # RIFT v0.42
              (JUNCTION_TABLES_DDR, _jnc_tables()),   # RIFT v0.43: JUNCTION
-             (PERC_TABLES_DDR, _perc_tables()), (SMP_TABLES_DDR, _smp_tables())]   # RIFT v0.44: the sample machines'
+             (PERC_TABLES_DDR, _perc_tables()), (SMP_TABLES_DDR, _smp_tables()),   # RIFT v0.44: the sample machines'
+             # RIFT v0.49 (HAT's pages 2 and 3): FASCIA's, CONTOUR's, SPALL's and CONTACT's too
+             (FSC_TABLES_DDR, _fsc_tables()), (CONTOUR_TABLES_DDR, _ctr_tables()),
+             (SPALL_TABLES_DDR, _spl_tables()), (CONTACT_TABLES_DDR, _cnt_tables())]
     tabs.sort()
     size = (max(at + len(d) for at, d in tabs) - LINK_TABLES_DDR + 63) & ~63
     if LINK_TABLES_DDR + size > 0x84000000 + _smp_types.WIRE_AREA:   # RIFT v0.44 (its review's T-C3): the WIRE area starts 256 KB in
