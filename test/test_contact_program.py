@@ -74,3 +74,26 @@ def test_gain_db():
 
 def test_ddr_json_is_the_programs():
     assert ddr.tables_bytes() == P.tables_bytes()
+
+
+@pytest.mark.parametrize("loop", (True, False))
+def test_v049_a_source_in_a_loop_is_never_read(loop):
+    """RIFT v0.49 (its review's R-B1): CONTACT keeps CHORUS's loop rule: SRC on track s reads nothing when its own
+    track is in the route's UP[s]; a chain is read; CS[own] holds what it asked for either way"""
+    from dnfw.route import program as RP
+    D = RP.layout().D
+    src = _src(49)
+    knobs = B.panel_knobs(SRC=B.src_knob(3 + 3), GAIN=127, LEV=100)
+    d = B.Dsp()
+    d.base[D["up3"]] = (1 << 5 if loop else 0) | 1 << 9
+    deps = [0] * 16
+    deps[3] = d.base[D["up3"]]
+    for blk in range(3):
+        f = B.Frame()
+        f.cn(2, B.knobs_words(knobs), blk == 0, track=5)
+        got = d.block(f, [2], src)[2]
+        k = B.live_knobs(B.knobs_seen(B.knobs_words(knobs)))
+        want = LV.block(k, src[3][0], src[3][1], 5, deps=deps)
+        assert np.array_equal(got.view(np.uint32), want.view(np.uint32)), blk
+        assert got.any() != loop, blk
+        assert d.mem.get(D["cs5"]) == 1 << 3, blk
