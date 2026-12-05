@@ -70,3 +70,28 @@ in the DSL's interpreter, executed steps (not cycles), v0.48 -> v0.49: no FX ran
 routes 545 -> 1,278; one FX track and one route 1,516 -> 2,589; four FX tracks and four routes 2,953 -> 5,043;
 sixteen FX tracks in one loop 545 -> 7,111. **No cycles and no JUNCTION steps were measured for v0.49** (HAT's
 strike with its pages moved, and CYMBAL's with the new tests, are owed: the review's H-C3).
+
+v0.48 METAL (rc `f94aadfa`, v0.49's work merged in), JUNCTION run-mode steps a block (`dnfw.junction.bench.Dsp.steps`,
+slot 0, note 60; trigger block / the fifth after it), the build session's, 2026-12-05 (the v0.49 review's H-C3): HAT at
+its defaults 74,248 / 52,356; HAT page 2 moved (AVAL 90, CAP 20, IND 110, BIAS 70, RES 100, CHAOS 80, LEAK 60, PROBE 127)
+74,553 / 53,305; HAT page 3 moved (QNTY 30, POL 100, PULS 110, SLEW 60, MORPH 100, LAYER 80, MEM 127, DIFF 70)
+74,432 / 52,227; CYMBAL RING 127 (the plunk, with the new tests) 95,278 / 75,172. HAT's EXPECT stays 120,000. Room: DSP
+image 791 bytes, fascia.asm's L2 span 370, route.asm's room 34.
+
+v0.49 (rc, the CPU release), cycles a block on the unit's cost model (`rprof`, RPROF_NOHOOK, JUNCTION's heavy panel
+JN_PANEL; strike / ringing at block 40), the build session's, 2026-12-05, v0.48 METAL (`f94aadfa`) -> v0.49:
+
+| type | strike | ringing |
+|---|---|---|
+| KICK | 52,453 -> 43,689 | 32,404 -> 24,570 |
+| SNARE | 76,958 -> 63,305 | about 52,000 -> about 42,000 |
+| HAT | 99,424 -> 80,463 | about 70,000 -> about 58,000 |
+| CLAP | 85,085 -> 71,540 | about 65,000 -> about 53,000 |
+| CYMBAL | 115,068 -> 93,622 | about 85,000 -> about 66,000 |
+| TOM | 61,182 -> 49,599 | about 43,000 -> about 33,000 |
+
+A JUNCTION slot with no note 4,993 -> 4,403. Bit for bit (the run mode against live.Voice). The network, its
+probes, METAL's oscillators, the voice's copy in and out, the knobs and the rows in registers. ONESHOT ringing
+20,834 -> 17,188 (the DT2 reader's coefficients from L2; its first block after power-on carries the one copy,
+27,007). EXPECT from these (KICK 53,000 .. CYMBAL 126,000); JUNCTION_FLOOR 53,000. DSP image 1,046,942 of 1,048,575
+before the knobs' fix (1,633 to spare).
