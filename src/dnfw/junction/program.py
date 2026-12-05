@@ -1816,8 +1816,11 @@ TYPE_FROM = (0, 21, 41, 60, 81, 101)
 # RIFT v0.49 (the network in registers; Discord Q-R-1): rprof NOHOOK 2026-12-05 on the heavy panel, strikes KICK 43,689,
 # SNARE 63,305, HAT 80,463, CLAP 71,540, CYMBAL 93,622, TOM 49,599 (v0.48: KICK 52,453, SNARE 76,958, HAT 99,424), each
 # times its type's worst panel ratio (above) and a seventh over, as before; the layers' over their plain type's as before
-EXPECT = {"KICK": 53_000, "SNARE": 83_000, "HAT": 112_000, "CLAP": 96_000, "CYMBAL": 126_000, "TOM": 63_000}
-LAYER_EXPECT = {"SNARE": ("O4", 96, 89_000), "CLAP": ("O2", 64, 103_000), "CYMBAL": ("O4", 96, 136_000)}
+# (the v0.49 review's 2E-C1: the worst-panel ratios were v0.43's; counted again on the run mode, 60 random panels a type
+# against the heavy panel's strike: KICK 0.991, SNARE 0.940, HAT 1.027, CLAP 1.062, CYMBAL 0.984, TOM 1.024. Each strike
+# times max(1, that) x 1.05 for panels not drawn, then the seventh over)
+EXPECT = {"KICK": 53_000, "SNARE": 76_000, "HAT": 99_000, "CLAP": 91_000, "CYMBAL": 113_000, "TOM": 61_000}
+LAYER_EXPECT = {"SNARE": ("O4", 96, 81_000), "CLAP": ("O2", 64, 98_000), "CYMBAL": ("O4", 96, 122_000)}
 EXPECT_V048 = {"KICK": 60_000, "SNARE": 91_000, "HAT": 120_000, "CLAP": 102_000, "CYMBAL": 138_000, "TOM": 73_000}
 
 
