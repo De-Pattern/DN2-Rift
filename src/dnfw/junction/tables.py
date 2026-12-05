@@ -984,6 +984,16 @@ MODS_SHARED = {
     "MEM": (("mem", 0, "add", 0.9),),
     "DIFF": (("loss", 0, "mulq", -0.7), ("leak", 0, "mulq", -0.7)),
 }
+# RIFT v0.49 (the owner's audit of 2026-12-04: LAYER, SLEW and POL barely moved most drums): stronger rows on KICK,
+# SNARE, CLAP and TOM; HAT (its pages are its metal's since v0.49) and CYMBAL (the owner: "i wouldnt change anything")
+# keep MODS_SHARED's. LAYER: more of the flux and the breakdown; SLEW: the edges' rates fall with the charge too (a
+# glide); POL: the odd nodes pushed the other way even where the type injects nothing there (push-pull on every drum)
+MODS_V050 = {
+    "LAYER": (("pf", 0, "mulq", 16.0), ("tr", 0, "mulq", 3.0)),
+    "SLEW": (("sat", 0, "mulq", -0.7), ("drop", 0, "add", 0.6)),
+    "POL": (("inj", 0b10101010, "mulq", -2.0), ("inj", 0b10101010, "add", -0.6)),
+}
+V050_TYPES = ("KICK", "SNARE", "CLAP", "TOM")
 
 
 # -- compiled: what the DSP's table holds, and what live.Hit reads (one source for both) -----------------------
@@ -1037,7 +1047,7 @@ def compiled(ty: str, types: tuple, own: dict, circ: dict, shared: tuple) -> dic
             rows.append((idx, TARGETS.index(tgt), which, KINDS.index(kind), amt))
     # a name both own and SYN2 (KICK's BODY? no; TOM's BODY is SYN2, its RING own): each its own rows above
     for i, nm in enumerate(shared):
-        for (tgt, which, kind, amt) in MODS_SHARED[nm]:
+        for (tgt, which, kind, amt) in (MODS_V050 if ty in V050_TYPES and nm in MODS_V050 else MODS_SHARED)[nm]:
             rows.append((16 + i, TARGETS.index(tgt), which, KINDS.index(kind), amt))
     rows.sort(key=lambda r: r[0])
     return dict(n=n, e_base=len(b["edges"]), topo=topo, inj_pat=inj_pat, rows=rows, **{k: b[k] for k in
