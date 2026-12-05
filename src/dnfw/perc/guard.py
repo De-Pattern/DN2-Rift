@@ -125,14 +125,25 @@ AUDIBLE_COST = 8_000
 STEAL_AT = 64
 # RIFT v0.48 (owner, 2026-12-04: seven JUNCTION tracks struck together sound crushed; "it should still ... elegantly drop
 # out"): the runner's dcrush step showed hits let in and out block by block (x.x.x), never stolen because a block
-# a voice ran cleared its strikes. For the shared walk's percussive machines (these stamps: SILT 3, JUNCTION 5) the
-# strikes are kept for the whole note and STEAL_SHORT of them stop the voice until its next note: a hit is heard
-# whole, or from its start to where it was stopped, never in pieces
+# a voice ran cleared its strikes. For these stamps of the shared walk (SILT 3, JUNCTION 5: perc/program.py's
+# age rule names the same two machines by type) the strikes are kept until FORGIVE blocks run in a row, and
+# STEAL_SHORT of them stop the voice until its next note: a hit is heard whole, or from its start to where it was
+# stopped, never in pieces. (SILT is a bowed string as often as a hit: the review's G-B1, hence FORGIVE)
 SHORT_STAMPS = (3, 5)
 STEAL_SHORT = 3                   # (2 stopped a HAT that could play on with one faded block: dcrush K3)
 # RIFT v0.48: each slot's last sample (its block's last word, written after every block a SHORT_STAMPS voice runs), so a
 # left-out block can fade from it: the slot's buffer does not keep it from one block to the next
 LASTS = 0x2E4F00
+# RIFT v0.48 (the release review's G-B1, G-B4): AT[t] the block a SHORT_STAMPS slot last ran (BLOCKS, the block
+# counter), RUN[t] how many it has run in a row. FORGIVE in a row clear its strikes, so a long note (SILT's bowed
+# string, a ringing CYMBAL) survives a few bad moments far apart and is stopped only by STEAL_SHORT within about
+# 43 ms; and a left-out block fades from LASTS only when the slot ran the block before (else it is silence: a
+# LASTS left by an earlier note, before a machine or pattern change, is never faded from). Both in the span
+# GUARD_LASTS_DM loads as zeros, after LASTS
+AT = LASTS + 0x40
+RUN = LASTS + 0x80
+FORGIVE = 64
+BLOCKS = 0x2DE118                 # block_count.asm: the blocks counted (dsp.BLOCKS_DM), at our entry
 # RIFT v0.32 (the runner's fstress: with voices no longer stolen at the second strike, a voice left out again and
 # again had its expected cost eased toward nothing, was let in on that, and ran the frame to 0.96): a voice's
 # expected cost is eased for its first EASE_AT strikes in a note only, so it is never expected below
@@ -690,15 +701,8 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                 p.seti(5, 9)
                 p.iconst(8, 0)
                 p.sti(0, 5, 8)
-            # RIFT v0.48: not for SHORT_STAMPS' machines (their strikes count over the whole note)
-            p.ld(8, GSTAMP)
-            p.iconst(9, 0)
-            for st_ in SHORT_STAMPS:
-                p.iconst(10, st_)
-                p.if_(8, "EQ", 10, lambda: p.iconst(9, 1), kind="i")
-            p.ifz(9, "EQ", clear)
-
-            # RIFT v0.48: a SHORT_STAMPS voice's last sample, for a fade if it is left out later (LASTS)
+            # RIFT v0.48: a SHORT_STAMPS voice's last sample, for a fade if it is left out later (LASTS); its
+            # strikes cleared only after FORGIVE blocks run in a row (RUN, AT)
             def keep_last():
                 from . import program as _PPg
                 p.ld(9, t_word)
@@ -713,12 +717,30 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                 p.iop(10, 10, "+", 9)
                 p.seti(5, 10)
                 p.sti(0, 5, 8)
+                p.ld(11, BLOCKS)               # now
+                p.iconst(10, AT)
+                p.iop(10, 10, "+", 9)
+                p.seti(5, 10)
+                p.ldi(8, 0, 5)                 # the block it last ran
+                p.sti(0, 5, 11)
+                p.iconst(12, 1)
+                p.iop(8, 8, "+", 12)
+                p.iconst(10, RUN)
+                p.iop(10, 10, "+", 9)
+                p.seti(5, 10)
+                p.ldi(13, 0, 5)
+                p.iop(13, 13, "+", 12)         # in a row: one more
+                p.if_(8, "NE", 11, lambda: p.iconst(13, 1), kind="i")   # after a gap: the first
+                p.sti(0, 5, 13)
+                p.iconst(12, FORGIVE)
+                p.if_(13, "GE", 12, clear, kind="i")
+            # (the review's O1: one stamp test, not two)
             p.ld(8, GSTAMP)
             p.iconst(9, 0)
             for st_ in SHORT_STAMPS:
                 p.iconst(10, st_)
                 p.if_(8, "EQ", 10, lambda: p.iconst(9, 1), kind="i")
-            p.ifz(9, "NE", keep_last)
+            p.ifz(9, "EQ", clear, keep_last)
     p.call("gafter" if strikes is None else "gafters", absolute(after))
 
 
@@ -771,8 +793,10 @@ def keep_struck(p) -> None:
 
 def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, rest_blocks: int = 0,
             strikes: int | None = None, steal_at: int = 1, struck: int | None = None, stop=None,
-            stamped: bool = False, trig: int | None = None) -> None:
+            stamped: bool = False, trig: int | None = None, short: bool = False) -> None:
     """around()'s voice left out: stolen or struck, its cost eased, counted, flagged, its buffer zeroed.
+    SHORT (v0.48, the shared walk's: the review's G-C2): a SHORT_STAMPS slot (GSTAMP) is stolen at STEAL_SHORT
+    and fades from LASTS.
     On entry I5 is the slot's cost word (around()'s), unless RESTS or STRUCK is given (they set it again)."""
     p.comment("no time left in this frame: the voice is silent this block (its state kept),")
     p.comment("and its expected cost eased by a quarter, so it is tried again")
@@ -801,7 +825,7 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
             p.sti(0, 4, 9)
             p.st(GSTRK, 9)                     # RIFT v0.32: the strikes, for the easing below
             p.iconst(10, steal_at)
-            if steal_at > STEAL_SHORT:         # RIFT v0.48: SHORT_STAMPS' machines stopped at STEAL_SHORT
+            if short:                          # RIFT v0.48: SHORT_STAMPS' machines stopped at STEAL_SHORT
                 p.ld(11, GSTAMP)
                 for st_ in SHORT_STAMPS:
                     p.iconst(12, st_)
@@ -901,7 +925,7 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
     def zero():
         p.iconst(8, 0)
         p.loop(COUNT, 8, lambda: [p.stpost(4, 8) for _ in range(4)])
-    if steal_at <= STEAL_SHORT:
+    if not short:
         zero()
         return
 
@@ -918,6 +942,15 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
         p.ldi(8, 0, 5, "its last sample (LASTS: the last block it ran)")
         p.iconst(12, 0)
         p.sti(0, 5, 12)                        # once: a second block left out is silent
+        # (the review's G-B4: only when it ran the block before; else LASTS is an earlier note's: silence)
+        p.iconst(10, AT - LASTS)
+        p.iop(10, 10, "+", 9)
+        p.seti(5, 10)
+        p.ldi(10, 0, 5, "the block it last ran")
+        p.iconst(12, 1)
+        p.iop(10, 10, "+", 12)
+        p.ld(11, BLOCKS)
+        p.if_(10, "NE", 11, lambda: p.iconst(8, 0), kind="i")
         p.iconst(12, 0x7FFFFFFF)
         p.e("R9 = R8 AND R12;")
         p.iconst(12, 0x40000000)

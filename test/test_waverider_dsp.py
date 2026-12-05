@@ -571,3 +571,7 @@ def test_v048_the_guards_last_samples_load_as_zeros():
     assert len(span) == 1
     a, p = span[0]
     assert not any(p[G.LASTS - a:G.LASTS - a + 64])
+    # (the review's G-B1, G-B4: AT and RUN after it, in the same zero span, below METAL)
+    assert G.AT == G.LASTS + 64 and G.RUN == G.AT + 64 and G.RUN + 64 <= a + len(p) <= dsp.JUNCTION_METAL_L1
+    assert not any(p[G.AT - a:G.RUN - a + 64])
+    assert G.BLOCKS == dsp.BLOCKS_DM
