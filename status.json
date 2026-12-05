@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-05T02:48:36+00:00",
+ "updated": "2026-12-05T02:50:47+00:00",
  "note": "Gating on the owner's laptop runner (v0.47, source 99fcca7).",
  "gates": [
   {
    "label": "v0.47 \u00b7 full gate (laptop)",
-   "done": 14,
+   "done": 41,
    "total": 75,
-   "frac": 0.187,
-   "status": "running: unit tests",
+   "frac": 0.547,
+   "status": "running: sharc_waverider_m5",
    "state": "run",
    "last": [
-    "ColdFire: code 0x467b8000..0x467b8684: no scale-8 addressing",
-    "ColdFire: MAIN OS: 181 hit(s), all in appended data that never executes",
-    "Overbridge's code untouched: 1907 instructions of Overbridge's path, 0 touched by the build; 38 indirec",
-    "stock start-up: the intro routine is stock's and no animation chunk is in the image"
+    "SELECT UNUSED (ColdFire): SELECT UNUSED marks the loaded slots no pattern's kit or SAMP lock uses (5 of",
+    "overlays let go (ColdFire): the sample list lets go when another track is active; YES on a SLICE page a",
+    "recorder flow (ColdFire): SAVING on to TRIM; TRIM's ends move; FUNC + YES previews while held, its play",
+    "stock NAME screen: NO, and its fallback (ColdFire): the stock NAME screen opens on TRIM's YES and its N"
    ],
-   "log_written": "21:32"
+   "log_written": "21:49"
   }
  ]
 }
