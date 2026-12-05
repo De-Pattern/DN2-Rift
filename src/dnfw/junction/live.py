@@ -25,6 +25,7 @@ SUB = 32
 N_MAX, E_MAX = 8, 12
 SQ = F(0.70710678)
 INV127 = F(F(1.0) / F(127.0))
+RETRIG_FADE = True                        # RIFT v0.50 (the v0.49 review's 2P-B1); False: v0.49's cut
 IDLE = F(2.5e-4)                          # v0.43 review J-B2: -72 dBFS (DIGIDRUM's -100 kept a cymbal's voice 8 s)
 DC_R = F(0.99673)
 OUT_CEIL = F(0.9)
@@ -458,6 +459,7 @@ class Voice:
         self.mf = [F(0.0)] * 8                    # h1x h1y h2x h2y bx1 bx2 by1 by2
         self.fenv, self.si, self.hc, self.mz = F(0.0), 0, 0, F(0.0)   # RIFT v0.46: the bursts, the hold
         self.sly = F(0.0)                         # RIFT v0.49: SLEW's low-pass
+        self.xl = F(0.0)                          # RIFT v0.50: the last sample out (RETRIG_FADE)
 
     def trig(self, kn: list, note: float, vel: float):
         h = Hit(kn, note, vel)
@@ -508,11 +510,20 @@ class Voice:
             self.cc[e] = sin_turns(F(t + F(0.25)))
 
     def block(self, kn: list, trig: bool = False, note: float = 60.0, vel: float = 1.0) -> np.ndarray:
+        # RIFT v0.50 (the v0.49 review's 2P-B1: a KICK or TOM struck again while it rang stepped from its tail to the new
+        # hit, up to 0.33 of full scale, a click): on a trig that cuts a sounding voice, its last sample fades out under
+        # the new hit's first block, in 32 equal steps (MEM's kept share of it continues by itself, so it is left out)
+        fd = F(0.0)
+        if trig and RETRIG_FADE and self.on:
+            fd = self.xl
         if trig:
             self.trig(kn, note, vel)
+            if fd != F(0.0):
+                fd = F(fd * F(F(1.0) - self.h.mem))
         out = np.zeros(SUB, dtype=np.float32)
         if not self.on:
             return out
+        fst = F(fd * F(1.0 / SUB))
         h, v, j, cond = self.h, self.v, self.j, self.cond
         if not self.mnq and not self.fixc:
             self._coefs()
@@ -624,6 +635,9 @@ class Voice:
                         self.chc = 0
                 y = F(F(y * h.ng) + F(x * h.gb))
             y = F(_sat(F(y * OUT_IN)) * OUT_CEIL)     # bounded: never past -0.9 dB whatever the knobs
+            if fst != F(0.0):                    # RIFT v0.50: the cut voice's last sample, fading
+                fd = F(fd - fst)
+                y = F(y + fd)
             out[i] = y
             peak = max(peak, F(abs(y)))
             self.n = n + 1
@@ -634,6 +648,7 @@ class Voice:
         # (RIFT v0.49, its review's H-B2: not while a burst is still due: PULS's repeats on a hat gone quiet)
         if self.n > 4800 and peak < IDLE and not (self.mon and self.si < h.ns):
             self.on = False
+        self.xl = out[SUB - 1]                   # RIFT v0.50: for a retrig's fade
         return out
 
 

@@ -61,6 +61,7 @@ MET.w("st", n=4).w("sg", n=4)
 MET.w("fixc")                                  # RIFT v0.46: the voice's coefficients fixed for its hit (the L1 voice copy is full)
 # RIFT v0.49: HAT's pages 2 and 3 (live.Hit's words, 0 or 1 when not moved; the voice's SLY, CHC, CHX)
 MET.w("slw", "sly", "msw", "dw", "rmx", "crush", "chc", "chx", "qa", "qg")
+MET.w("xl", "fd", "fst")                       # RIFT v0.50: the last sample out; a retrig's fade (live.RETRIG_FADE)
 MET_WORDS = MET.n
 def _met_place_ok() -> bool:                     # (the v0.44 review's M-C2)
     from ..waverider import dsp as _d
@@ -366,8 +367,14 @@ class JG(OP.OG):
             p.iconst(12, L.vl1)
             p.seti(2, 12, "this slot's JUNCTION voice, in L1 for the block")
             p.st(C["vba"], 12)
+            if LV.RETRIG_FADE:                  # RIFT v0.50: a trig that cuts a sounding voice fades its last sample out
+                self.fz(self.M("fd"))
+                p.ld(0, C["trig"])
+                p.ifz(0, "NE", lambda: self.icmp(V("on"), "NE", 0, lambda: self.set(self.M("fd"), self.M("xl"))))
             p.ld(0, C["trig"])
             p.ifz(0, "NE", note_on)
+            if LV.RETRIG_FADE:
+                self.cmp(self.M("fd"), "NE", k(0.0), lambda: self.set(self.M("fd"), self.M("fd") * (k(1.0) - self.P("mem"))))
             self.icmp(V("on"), "EQ", 0, self.zeros, lambda: self.rt("j_render", self.render))
             self.vcopy(None, C["vl2"])
         self.ld(1, self.Vi("on"))
@@ -1436,6 +1443,8 @@ class JG(OP.OG):
         self.fz(c("peak"))
         self.fz(c("ratio"))                     # RIFT v0.44: the network's own peak this block (coefs is done with it)
 
+        if LV.RETRIG_FADE:
+            self.set(self.M("fst"), self.M("fd") * k(1.0 / LV.SUB))
         self.ptr_to("pa", ("v", "j"))           # RIFT v0.49: the fast loops' addresses, once a block (pa, pp: the trig's words)
         self.ptr_to("pp", ("v", "v"))
 
@@ -1491,6 +1500,11 @@ class JG(OP.OG):
             self.set(c("sx"), c("y") * k(LV.OUT_IN))
             self.sat(c("sx"), c("sx"))
             self.set(c("y"), c("sx") * k(LV.OUT_CEIL))
+            if LV.RETRIG_FADE:                  # RIFT v0.50: the cut voice's last sample, fading
+                def fade():
+                    self.set(self.M("fd"), self.M("fd") - self.M("fst"))
+                    self.set(c("y"), c("y") + self.M("fd"))
+                self.cmp(self.M("fst"), "NE", k(0.0), fade)
             self.ptr(4, "outp")
             self.set(Mv("i", 4, 0), c("y"))
             self.bump("outp", 4)
@@ -1501,6 +1515,8 @@ class JG(OP.OG):
             self.st(Vi("n"), 13)
         p.loop(C["cnt0"], BLOCK, sample)
 
+        if LV.RETRIG_FADE:
+            self.set(self.M("xl"), c("y"))      # RIFT v0.50: the block's last sample out
         def nrest():                            # RIFT v0.44 (QA M-B2, O2): a HAT's network rests under its METAL
             self.icmp(self.M("mnq", isint=True), "EQ", 0, lambda: self.icmp(Vi("n"), "GT", 4800, lambda: self.cmp(
                 c("ratio"), "LT", k(LV.IDLE), lambda: self.iset(self.M("mnq", isint=True), 1))))
