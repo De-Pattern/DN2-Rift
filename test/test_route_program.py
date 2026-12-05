@@ -7,9 +7,11 @@ from dnfw.route import program as R
 DATA, REC = 0x200B4600, 0x84000F40
 
 
-def _run(masks, sink, prev, tracks, rec=None):
+def _run(masks, sink, prev, tracks, rec=None, cs=None):
     L = R.Layout(DATA, REC)
     m = Mem()
+    for t, x in enumerate(cs or ()):
+        m.put(L.D[f"cs{t}"], x)
     w = rec if rec is not None else R.record(masks)
     for k, x in enumerate(w):
         m.put(REC + 4 * k, x)
@@ -51,6 +53,37 @@ def test_zero_routine_matches_its_model():
             hit = tracks[v] < 16 and wz >> tracks[v] & 1
             assert (wiped[v] if hit else kept[v]), (case, v)
         assert m.get(L.D["prev"]) == sink and m.get(L.D["sink"]) == 0
+
+
+def test_deps_match_their_closure_and_clear_cs():
+    """RIFT v0.49: UP (the tracks each track's block depends on, through routes and CHORUS SRCs) as
+    route.program.closure, random routes, SRCs and SINKS; CS cleared after"""
+    random.seed(49)
+    for case in range(40):
+        masks = [0] * 16
+        for _ in range(random.randint(0, 6)):
+            s_, t = random.sample(range(16), 2)
+            masks[s_] |= 1 << t
+        cs = [1 << random.randrange(16) if random.random() < 0.3 else 0 for _ in range(16)]
+        sink, prev = random.getrandbits(16), random.getrandbits(16) & random.getrandbits(16)
+        z, src, valid, wiped, kept, m, L, p = _run(masks, sink, prev, list(range(16)), cs=cs)
+        want = R.closure(src, cs, sink | prev)
+        assert [m.get(L.D[f"up{t}"]) for t in range(16)] == want, case
+        assert all(m.get(L.D[f"cs{t}"]) == 0 for t in range(16)), case
+
+
+def test_closure_finds_loops_and_keeps_chains():
+    """a chain 0 <- 1 <- 2 (CHORUS on 0 reads 1, CHORUS on 1 reads 2): 0 would refuse nothing; a loop 3 <- 4 <- 3
+    (and 5 routed into 6 whose CHORUS reads 5): each refuses"""
+    cs = [0] * 16
+    cs[1], cs[4], cs[3], cs[6] = 1 << 2, 1 << 3, 1 << 4, 1 << 5
+    src = [0] * 16
+    src[5] = 1 << 6                             # (route 6 -> 5: track 6 routed into FX track 5)
+    up = R.closure(src, cs, 0xFFFF)
+    assert not up[1] >> 0 & 1 and not up[2] >> 1 & 1          # the chain: read
+    assert up[4] >> 3 & 1 and up[3] >> 4 & 1                  # the loop: refused both ways
+    assert up[5] >> 6 & 1                                     # 6's CHORUS reads 5, 5 hears 6: refused
+    assert R.closure(src, cs, 0) == [0] * 16                  # no FX ran: nothing depends on anything
 
 
 def test_a_record_that_does_not_check_out_routes_nothing():

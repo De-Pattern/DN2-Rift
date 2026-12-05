@@ -39,7 +39,13 @@ MODE1_OFF = 0x200000                    # PEYEN
 
 # the data words (L2, after the code: dnfw.waverider.dsp.ROUTE_DATA_L2)
 D_NAMES = ("sink", "prev", "valid", "zmask", "sinks", "k1", "k2", "v", "s", "m", *(f"src{t}" for t in range(16)),
-           *(f"sv{k}" for k in range(len(SAVED))))
+           *(f"sv{k}" for k in range(len(SAVED))),
+           # RIFT v0.49: CS[t] the track CHORUS on track t read through SRC this block (1 << s, set by its render,
+           # cleared here); UP[t] every track t's block depends on, through routes and CHORUS SRCs (closure)
+           *(f"cs{t}" for t in range(16)), *(f"up{t}" for t in range(16)))
+
+CS_OFF = D_NAMES.index("cs0") - D_NAMES.index("src0")   # (words, from SRC[t] to CS[t] and UP[t])
+UP_OFF = D_NAMES.index("up0") - D_NAMES.index("src0")
 
 
 class Layout:
@@ -184,6 +190,7 @@ def zero(p: Prog, L: Layout) -> None:
         p.loop(D["k1"], 16, one_source)
     p.ld(0, D["valid"])
     p.ifz(0, "NE", routes)
+    deps(p, L)
 
     def wipe_voices():
         p.iconst(0, 0)
@@ -227,6 +234,108 @@ def zero(p: Prog, L: Layout) -> None:
         p.loop(D["k1"], 16, one_voice)
     p.ld(0, D["zmask"])
     p.ifz(0, "NE", wipe_voices)
+
+
+def _addr(p: Prog, i: int, name0: str, rx: int, D) -> None:
+    """I_i = &D[name0] + 4 Rx. Clobbers R12, R13"""
+    p.lsh(13, rx, 2)
+    p.iconst(12, D[name0])
+    p.iop(13, 12, "+", 13)
+    p.seti(i, 13)
+
+
+def _bit(p: Prog, d: int, a: int, rx: int) -> None:
+    """Rd = Ra >> Rx & 1 (D not R12). Clobbers R12"""
+    assert d != 12
+    p.iconst(12, 0)
+    p.iop(12, 12, "-", rx)
+    _sh(p, d, a, 12)
+    p.iconst(12, 1)
+    p.iop(d, d, "AND", 12)
+
+
+def deps(p: Prog, L: Layout) -> None:
+    """RIFT v0.49 (the v0.47 review's F-B5): UP[x], every track whose block track x's block depends on, for the
+    next block. Track x's own inputs, when its FX machine ran this block or the one before (SINKS): the tracks
+    routed to it (SRC[x], just made) and the one its CHORUS read through SRC (CS[x]); then the transitive
+    closure (Warshall: for each k with inputs, every UP[i] holding k takes UP[k]). CHORUS on track t refuses
+    SRC s when t is in UP[s]: a loop. A chain (t reads s, s reads a third track) is kept. CS is cleared.
+    Clobbers R0, R2, R9, R12, R13, I1, I4 and the words k1, k2, v, s, m"""
+    D = L.D
+
+    def none_ran():                            # no FX ran (so no CHORUS set CS either): UP all 0
+        p.iconst(12, D["up0"])
+        p.seti(4, 12)
+        p.iconst(0, 0)
+        p.loop_r(10, 16, lambda: p.stpost(4, 0), one=11)
+    p.ld(0, D["sinks"])
+    p.ifz(0, "EQ", none_ran, lambda: _deps(p, L))
+
+
+def _deps(p: Prog, L: Layout) -> None:
+    D = L.D
+    p.iconst(0, 0)
+    p.st(D["v"], 0)
+
+    def init_one():                            # UP[x] = SRC[x] | CS[x] if x in SINKS, else 0
+        p.ld(9, D["v"])
+        _addr(p, 1, "src0", 9, D)
+        p.ldi(0, 0, 1)
+        p.ldi(2, CS_OFF, 1)
+        p.iop(0, 0, "OR", 2)
+        p.ld(2, D["sinks"])
+        _bit(p, 2, 2, 9)
+        p.ifz(2, "EQ", lambda: p.iconst(0, 0))
+        p.sti(UP_OFF, 1, 0)
+        _inc(p, D["v"])
+    p.loop(D["k1"], 16, init_one)
+    p.iconst(0, 0)
+    p.st(D["s"], 0)
+
+    def per_k():
+        p.ld(9, D["s"])
+        _addr(p, 1, "up0", 9, D)
+        p.ldi(0, 0, 1)
+        p.st(D["m"], 0)
+
+        def rows():
+            p.iconst(0, 0)
+            p.st(D["v"], 0)
+
+            def per_i():
+                p.ld(9, D["v"])
+                _addr(p, 4, "up0", 9, D)
+                p.ldi(0, 0, 4)
+                p.ld(9, D["s"])
+                _bit(p, 2, 0, 9)
+
+                def take():
+                    p.ld(2, D["m"])
+                    p.iop(0, 0, "OR", 2)
+                    p.sti(0, 4, 0)
+                p.ifz(2, "NE", take)
+                _inc(p, D["v"])
+            p.loop(D["k2"], 16, per_i)
+        p.ld(0, D["m"])
+        p.ifz(0, "NE", rows)
+        _inc(p, D["s"])
+    p.loop(D["k1"], 16, per_k)
+    p.iconst(12, D["cs0"])
+    p.seti(4, 12)
+    p.iconst(0, 0)
+    p.loop_r(10, 16, lambda: p.stpost(4, 0), one=11)
+
+
+def closure(src, cs, sinks: int) -> list[int]:
+    """deps() in Python: UP[16] from SRC[16], CS[16] and SINKS"""
+    up = [(int(src[x]) | int(cs[x])) & 0xFFFFFFFF if sinks >> x & 1 else 0 for x in range(16)]
+    for k in range(16):
+        if up[k]:
+            uk = up[k]
+            for i in range(16):
+                if up[i] >> k & 1:
+                    up[i] |= uk
+    return up
 
 
 def program(L: Layout) -> str:

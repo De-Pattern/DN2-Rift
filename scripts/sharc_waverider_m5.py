@@ -5146,7 +5146,7 @@ def ch_frame(sound, machines, chs: dict, trig=(), fascias=None) -> bytes:
     return f.to_bytes()
 
 
-def ch_live(rr, t: int, knobs_of, on_from: int, trigs=(), skip_fade=True, fx_ran_of=lambda b: 0):
+def ch_live(rr, t: int, knobs_of, on_from: int, trigs=(), skip_fade=True, deps_of=lambda b: None):
     """live.Voice for slot T from ON_FROM on (silence before; its chorus set up on its first block), on the
     sources the DSP read at FASCIA's entry; TRIGS the blocks a note came in"""
     import numpy as np                           # noqa: PLC0415
@@ -5162,7 +5162,7 @@ def ch_live(rr, t: int, knobs_of, on_from: int, trigs=(), skip_fade=True, fx_ran
         o = HV.option(k["SRC"], HV.NSRC)
         words = e["inb"] if o < 3 else e["trk"][o - 3]
         lr = np.array(words, np.uint32).view(np.float32)
-        out.append(np.asarray(v.block(k, lr[:32], lr[32:], t, b in trigs, fx_ran=fx_ran_of(b)), np.float32))
+        out.append(np.asarray(v.block(k, lr[:32], lr[32:], t, b in trigs, deps=deps_of(b)), np.float32))
         if skip_fade:                            # as ch_skip_fade's poke, after its first block
             v.mem.put(HV._STATE + 4 * HV.CH.S["count"], 128)
     return out
@@ -5333,13 +5333,23 @@ def step_chorus(init, sound, machines) -> dict:
     rr = run_blocks(init, lambda b: ch_frame(sound, machines, {0: k2}, trig=(0,) if b == 1 else (),
                                             fascias={1: (fpanel, 60, 1.0)}), 8, extra_hooks=ch_skip_fade({dsp.PERC_SW: trk2}))
     judge("SRC T2 (track 2's block, beside a FASCIA note on track 2)", rr, ch_live(rr, 0, lambda b: k2, 1, (1,)))
-    # RIFT v0.47: SRC T2 while track 2 plays CHORUS too: read on the first block (track 2's FX has not run yet:
-    # SINK and PREV clear), nothing from the next on (PREV holds it), so two FX tracks never feed each other
+    # RIFT v0.49: SRC T2 while track 2 plays CHORUS on IN: a chain, read on every block (v0.47 refused it once
+    # track 2's FX had run)
     k_in = HB.panel_knobs(SRC=HB.src_knob(0), DEL=6)
+    both = {dsp.PERC_SW: lambda r: (poke_in(noise)[dsp.PERC_SW](r), trk2(r))}
     rr = run_blocks(init, lambda b: ch_frame(sound, machines, {0: k2, 1: k_in}, trig=(0, 1) if b == 1 else ()), 8,
-                    extra_hooks=ch_skip_fade({dsp.PERC_SW: lambda r: (poke_in(noise)[dsp.PERC_SW](r), trk2(r))}, tracks=(0, 1)))
-    judge("v0.47: SRC T2 on a CHORUS track: read until track 2's FX has run, then nothing", rr,
-          ch_live(rr, 0, lambda b: k2, 1, (1,), fx_ran_of=lambda b: 0 if b <= 1 else 0b11))
+                    extra_hooks=ch_skip_fade(both, tracks=(0, 1)))
+    judge("v0.49: SRC T2 on a CHORUS track reading IN (a chain): read on every block", rr,
+          ch_live(rr, 0, lambda b: k2, 1, (1,)))
+    # and a loop: track 2's CHORUS takes T1 back. Both read on the first block (UP was made before either ran),
+    # nothing from the next on (UP[1] holds track 1 and UP[0] track 2)
+    from dnfw.route import program as RPr          # noqa: PLC0415
+    k1b = HB.panel_knobs(SRC=HB.src_knob(3 + 0), DEL=6)
+    loop_up = RPr.closure([0] * 16, [1 << 1, 1 << 0] + [0] * 14, 0b11)
+    rr = run_blocks(init, lambda b: ch_frame(sound, machines, {0: k2, 1: k1b}, trig=(0, 1) if b == 1 else ()), 8,
+                    extra_hooks=ch_skip_fade(both, tracks=(0, 1)))
+    judge("v0.49: SRC T2 and T1 on each other (a loop): read on the first block, then nothing", rr,
+          ch_live(rr, 0, lambda b: k2, 1, (1,), deps_of=lambda b: None if b <= 1 else loop_up))
     mv = np.random.default_rng(281)
     seq = [HB.panel_knobs(SRC=HB.src_knob(0), DEL=int(mv.integers(0, 12)), **{c: int(mv.integers(0, 128)) for c in ("DEP", "SPD", "MIX", "FB", "LP", "LEV")})
            for _ in range(14)]

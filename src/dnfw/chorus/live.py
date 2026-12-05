@@ -50,17 +50,17 @@ class Voice:
         self.mem.put(self.L.C["lineR"], _LINE)
         self.up = False
 
-    def block(self, k: dict, left, right, own_track: int, trig: bool, routed=(), fx_ran: int = 0):
+    def block(self, k: dict, left, right, own_track: int, trig: bool, routed=(), deps=None):
         """one block: K the sixteen knobs (0..127), LEFT / RIGHT the source's 32 samples, OWN_TRACK the FX
-        track's own, TRIG a note this block, FX_RAN (v0.47) the tracks whose FX machine ran this block or the
-        one before (none of them is read). -> 32 float32"""
+        track's own, TRIG a note this block, DEPS (v0.49) the route's UP[16] (route.program.closure): SRC s is not read when
+        OWN_TRACK is in UP[s] (a loop). -> 32 float32"""
         src = option(k["SRC"], NSRC)
         cl, cr = CL.coefficients(src)
         g = F(0.0) if int(k["GAIN"]) <= 0 else exp2f(F(F(F(k["GAIN"]) - F(96.0)) * GK))
         if src >= 3 and src - 3 == own_track:
             g = F(0.0)
-        if src >= 3 and fx_ran >> (src - 3) & 1:  # RIFT v0.47: FX_RAN, the tracks whose FX machine ran this
-            g = F(0.0)                           # block or the one before (the route's SINK | PREV): never a source
+        if src >= 3 and deps is not None and deps[src - 3] >> own_track & 1:   # RIFT v0.49: a loop (v0.47: any
+            g = F(0.0)                           # track whose FX ran)
         x = [F(F(F(F(left[n]) * cl) + F(F(right[n]) * cr)) * g) for n in range(BLOCK)]
         if g == F(0.0):                          # (x 0: not read at all, +0 in, as the DSP: a NaN x 0 is NaN)
             x = [F(0.0)] * BLOCK

@@ -265,21 +265,22 @@ class HG(CNP.CG):
             p.st(C["sp"], 10)
             p.ld(10, C["mine"])
             p.if_(9, "EQ", 10, lambda: self.set(c("gl"), k(0.0)), kind="i")
-            # RIFT v0.47: nor a track whose FX machine ran this block or the one before (the route's SINK |
-            # PREV): two FX tracks taking each other as SRC fed back through the track blocks without bound
-            # (CHORUS's model: inf within 100 blocks at GAIN 127). Routes refuse their own loops (route.c);
-            # with this, no SRC can close one
+            # RIFT v0.49 (the v0.47 review's F-B5): nor a track whose block depends on this one (route.deps'
+            # UP[s] holds MINE): two FX tracks taking each other as SRC fed back through the track blocks
+            # without bound (CHORUS's model: inf within 100 blocks at GAIN 127). A chain is read (v0.47
+            # refused every track whose FX ran). Routes refuse their own loops (route.c). CS[mine] = 1 << s,
+            # what it asked for (read or not), for the next block's UP
             from ..route import program as RP_
             D = RP_.layout().D
-            p.ld(12, D["sink"])
-            p.ld(13, D["prev"])
-            p.iop(12, 12, "OR", 13)
-            p.iconst(13, 0)
-            p.iop(13, 13, "-", 9)
-            RP_._sh(p, 12, 12, 13)
-            p.iconst(13, 1)
-            p.iop(12, 12, "AND", 13)
-            p.ifz(12, "NE", lambda: self.set(c("gl"), k(0.0)))
+            p.ld(10, C["mine"])
+            RP_._addr(p, 1, "cs0", 10, D)
+            p.iconst(12, 1)
+            RP_._sh(p, 0, 12, 9)
+            p.sti(0, 1, 0)
+            RP_._addr(p, 1, "up0", 9, D)
+            p.ldi(0, 0, 1)
+            RP_._bit(p, 13, 0, 10)
+            p.ifz(13, "NE", lambda: self.set(c("gl"), k(0.0)))
         p.ld(0, C["src"])
         p.iconst(12, 3)
         p.if_(0, "GE", 12, track, kind="i")
