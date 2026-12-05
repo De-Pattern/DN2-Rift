@@ -242,6 +242,36 @@ def sweep(a, stock, order, one_voice=frozenset(), one_synth=frozenset()) -> dict
               f"{'' if not one_voice else f'; VOICES {before} -> {after}'}"
               f"{'' if row['menu_closed'] else '; the menu did not close'}"
               f"{'' if row['fltr_drawn'] and row['syn_drawn'] else '; a page did not draw'}", flush=True)
+    # RIFT v0.46 (the laptop gate: JUNCTION moved and left one_synth, so no two of them are neighbours in the list and
+    # the kept case never ran): when the list gives no such pair, it is made: the cursor back up to the first of
+    # them, picked with VOICES 2 put, then down to the next of them and picked: the player's 2 must be kept
+    if one_synth and not kept_cases:
+        idx = [i for i, t in enumerate(order) if t in one_synth]
+        if len(idx) >= 2:
+            a_i, b_i = idx[0], idx[1]
+            cur = len(order) - 1
+            r.step = f"kept case: pick {a_i} (type {order[a_i]})"
+            r.machine_sel()
+            for _ in range(cur - a_i):
+                r.panel.tap(UP)
+            r.panel.tap(YES)
+            r.panel.settle(10_000_000)
+            r.panel.tap(NO)
+            got_a = r.types()[track]
+            before = r.voices(track, put=2)
+            r.step = f"kept case: pick {b_i} (type {order[b_i]})"
+            r.machine_sel()
+            for _ in range(b_i - a_i):
+                r.panel.tap(DOWN)
+            r.panel.tap(YES)
+            r.panel.settle(10_000_000)
+            got_b = r.types()[track]
+            after = r.voices(track)
+            r.panel.tap(NO)
+            kept_ok = got_a == order[a_i] and got_b == order[b_i] and after == 2
+            kept_cases += kept_ok
+            print(f"  {'ok  ' if kept_ok else 'FAIL'}  kept case: type {order[a_i]} (VOICES {before} put) -> type "
+                  f"{order[b_i]}: track {track + 1} has {got_b}; VOICES {after}", flush=True)
     facts = {"every row picked, in the list's order": ok and len(picks) == len(order),
              "no read below 0x40000000 by our code": not r.low, "no EXCEPTION": not r.faults}
     if one_synth:                                        # (the v0.38 review's T-C2: the kept case ran)
