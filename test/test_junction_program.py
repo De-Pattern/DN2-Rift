@@ -225,3 +225,26 @@ def test_v049_hat_all_pages_moved_bit_exact():
             kn[i] = random.randint(0, 127)
         a, b, first = B.compare(lambda k, kn=kn: kn, {1: 60.0, 14: 48.0}, 30, vel=random.randint(20, 127))
         assert first is None, (kn, first)
+
+
+@pytest.mark.parametrize("after", (("CYMBAL", dict(RING=127)), ("SNARE", dict(WIRE=127)), ("CLAP", dict(REBD=127))))
+def test_v049_a_hat_s_pages_do_not_carry_into_the_next_type(after):
+    """RIFT v0.49 (its review's H-B1): a HAT with its page 2 and 3 words set, then another type's layer struck on the
+    same slot: bit for bit live.Voice (the words are cleared at every trig, not only HAT's)"""
+    hat = [int(x) for x in L.knobs("HAT", AVAL=127, SLEW=100, CHAOS=127, MORPH=0, LAYER=127, QNTY=0, PULS=120)]
+    other = [int(x) for x in L.knobs(after[0], **after[1])]
+    a, b, first = B.compare(lambda k: hat if k < 20 else other, {1: 60.0, 20: 60.0}, 40)
+    assert first is None, first
+
+
+def test_v049_an_echo_on_a_tight_hat_is_heard():
+    """RIFT v0.49 (its review's H-B2): PULS 40 (an echo) with LEAK 30: the voice waits for its three repeats instead of
+    ending once the hit has gone quiet; each heard, and the DSP bit for bit live.Voice all the way"""
+    kn = [int(x) for x in L.knobs("HAT", PULS=40, LEAK=30)]
+    a, b, first = B.compare(lambda k: kn, {1: 60.0}, 760)
+    assert first is None, first
+    h = L.Hit(kn, 60.0, 1.0)
+    for st in h.st[1:]:
+        blk = 1 + st // L.SUB + 1
+        seg = a[blk * L.SUB:(blk + 2) * L.SUB]
+        assert np.max(np.abs(seg)) > 0.01, (st, float(np.max(np.abs(seg))))

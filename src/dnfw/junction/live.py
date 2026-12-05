@@ -296,7 +296,7 @@ class Hit:
             self.mgs, self.mgn = F(F(amt * F(vel)) * PK_GS), F(F(amt * F(vel)) * PK_GN)
             qd = _q(kn[3])
             self.mk = _decay(F(F(0.05) + F(F(0.3) * F(qd * qd))))
-            self.ns, self.st, self.sg = 1, [0, 0, 0, 0], [PK_TICK, F(0.0), F(0.0), F(0.0)]
+            self.ns, self.st, self.sg = 1, [0, -1, -1, -1], [PK_TICK, F(0.0), F(0.0), F(0.0)]
             self.fk = _decay(PK_FAST)
             t = F(fc * F(1.0 / FS))
             sn, cs = sin_turns(t), sin_turns(F(t + F(0.25)))
@@ -388,7 +388,7 @@ class Hit:
                     self.fk = self.mk
             if kn[19] != 0:                     # SLEW: a low-pass from 18 kHz down to 200 Hz (closed, dull)
                 self.slw = F(F(1.0) - expf(F(F(0.0) - F(H_WS * exp2f(F(_q(kn[19]) * F(-6.5)))))))
-            if kn[20] != 64:                    # MORPH: the pitch swept down (under 64) or up, to 1.3 octaves in 0.1 s
+            if kn[20] != 64:                    # MORPH: the pitch swept down (under 64) or up: at the ends about six octaves in 0.1 s (the owner's render)
                 self.msw = exp2f(F(_c(kn[20]) * F(0.04)))
 
 
@@ -631,7 +631,8 @@ class Voice:
         # left out: v0.43's own rest, applied to the network alone)
         if self.mon and not self.mnq and self.n > 4800 and npk < IDLE:
             self.mnq = True
-        if self.n > 4800 and peak < IDLE:
+        # (RIFT v0.49, its review's H-B2: not while a burst is still due: PULS's repeats on a hat gone quiet)
+        if self.n > 4800 and peak < IDLE and not (self.mon and self.si < h.ns):
             self.on = False
         return out
 

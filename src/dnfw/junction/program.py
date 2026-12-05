@@ -641,6 +641,12 @@ class JG(OP.OG):
         p.iconst(1, TYPES.index("HAT"))
         self.iset(self.M("mnq", isint=True), 0)          # (QA M-B2: the network sounds again from every trig)
         self.iset(self.M("mon", isint=True), 0)
+        # RIFT v0.49 (its review's H-B1): HAT's page 2 and 3 words cleared at every trig, whatever the type (the
+        # other layers read them too: a HAT's crush or sweep must not carry into a SNARE, CLAP or CYMBAL)
+        for nm in ("slw", "sly", "msw", "dw", "rmx", "chx", "qa", "qg"):
+            self.fz(self.M(nm))
+        self.iset(self.M("crush", isint=True), 1)
+        self.iset(self.M("chc", isint=True), 0)
         self.ld(0, self.e(0))
         p.trunc(0, 0)
         p.iconst(1, TYPES.index("HAT"))
@@ -676,10 +682,11 @@ class JG(OP.OG):
         self.set(c("en"), k(0.05) + k(0.3) * (c("pn") * c("pn")))
         self.rt("j_mk", self.mk_of_en)
         self.layer_words(1, LV.PK_HA1, 1.0, None, 1.0, LV.PK_HW, 1.0, LV.PK_GB)
-        p.iconst(0, 0)
         for i in range(4):
+            p.iconst(0, 0 if i == 0 else -1)     # (v0.49: -1 after the tick, so SNX is -1 once it has sounded)
             self.st(self.M("st", i, isint=True), 0)
             self.set(self.M("sg", i), k(LV.PK_TICK if i == 0 else 0.0))
+        p.iconst(0, 0)
         self.st(self.M("snx", isint=True), 0)
         self.set(self.M("fk"), k(LV._decay(LV.PK_FAST)))
         self.set(c("ir0"), c("r0") * k(1.0 / LV.FS))
@@ -698,7 +705,9 @@ class JG(OP.OG):
         e = self.e
         self.set(c("x"), self.e(7) * k(LV.INV127))
         self.set(c("r0"), k(LV.M_BASE) * c("tune"))
-        self.set(c("pn"), (e(16) - k(64.0)) * k(3.0 / 63.0))        # QNTY over 64's stretch
+        # QNTY over 64's stretch (0 at 64 and under) and LAYER's drop (exactly 1 at 0): both always applied, each
+        # exact at its default (x (1 + (r - 1) 0) and x 1), so no test an oscillator (the DSP image's room)
+        self.set(c("pn"), mx((e(16) - k(64.0)) * k(3.0 / 63.0), k(0.0)))
         self.set(c("en"), exp2f((e(21) * k(LV.INV127)) * k(-2.0)))  # LAYER's drop
         for i in range(LV.M_OSC):
             def lo(i=i):
@@ -709,9 +718,9 @@ class JG(OP.OG):
                 self.set(c("ir0"), (c("x") - k(0.5)) * k(2.0))
                 self.set(c("fi"), k(LV.M_808[i]) * (k(1.0) - c("ir0")) + k(LV.M_WIDE[i]) * c("ir0"))
             self.cmp(c("x"), "LT", k(0.5), lo, hi)
-            self.cmp(e(16), "GT", k(64.0), lambda: self.set(c("fi"), c("fi") * (k(1.0) + (c("fi") - k(1.0)) * c("pn"))))
+            self.set(c("fi"), c("fi") * (k(1.0) + (c("fi") - k(1.0)) * c("pn")))
             if i < 3:
-                self.cmp(e(21), "NE", k(0.0), lambda: self.set(c("fi"), c("fi") * c("en")))
+                self.set(c("fi"), c("fi") * c("en"))
             self.set(self.M("minc", i), mn((c("r0") * c("fi")) * k(float(F(F(1.0) / F(LV.FS)))), k(LV.M_INC_MAX)))
             self.set(self.M("mph", i), k(LV.M_PH0[i]))
         self.set(c("pn"), self.e(4) * k(LV.INV127))
@@ -731,10 +740,6 @@ class JG(OP.OG):
         """RIFT v0.49: live.Hit's HAT pages 2 and 3 (each word changed only when its knob is moved) and Voice.trig's
         MEM; after metal_hit's minc, mph, mk, mgs, mgn, menv and layer_words"""
         p, c, e, M = self.p, self.c, self.e, self.M
-        for nm in ("slw", "sly", "msw", "dw", "rmx", "chx", "qa", "qg"):
-            self.fz(M(nm))
-        self.iset(M("crush", isint=True), 1)
-        self.iset(M("chc", isint=True), 0)
         self.cmp(e(21), "NE", k(0.0), lambda: self.set(M("dw"), (e(21) * k(LV.INV127)) * k(1.5)))
 
         def fewer():                            # QNTY under 64: NQ = 1 + int(k 5/64) oscillators
@@ -1462,7 +1467,11 @@ class JG(OP.OG):
 
         def rest():
             self.iset(V("on"), 0)
-        self.icmp(Vi("n"), "GT", 4800, lambda: self.cmp(c("peak"), "LT", k(LV.IDLE), rest))
+
+        def quiet():                            # RIFT v0.49 (its review's H-B2): not while a burst is due
+            self.icmp(self.M("mon", isint=True), "EQ", 0, rest,
+                      lambda: self.icmp(self.M("snx", isint=True), "EQ", -1, rest))
+        self.icmp(Vi("n"), "GT", 4800, lambda: self.cmp(c("peak"), "LT", k(LV.IDLE), quiet))
 
     def edge(self) -> None:
         """one branch: the rotation, then the junction (live.Voice.block's edge loop); pb at j[e]"""
