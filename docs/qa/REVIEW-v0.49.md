@@ -6,6 +6,11 @@
 `route/program.py`, `chorus/`, `junction/live.py` and `program.py`, `fascia/program.py`, `waverider/dsp.py`,
 the runner's chorus and junction steps, five tests, the manual.
 
+**Fired again (2026-12-05, 10:46 UTC)** with the build session's line: v0.49, `rc/v0.49`, `fe4ce2cd`, last
+released tag `v0.47`, the diff to be read from `rc/v0.48` at `1f94db2b`. The same commit (`rc/v0.49` has not
+moved) and exactly the range this report read. No second pass, nothing new: the report stands as pushed
+(Part 1 at `3e220e4e`, Part 2 at `9a0f1953`).
+
 **How it was done: by reading, and by running what runs here.** This scheduled run was given `DN2-Rift` only
 (`DN2-Rift-bench` refused: a run cannot add a repository), so the users' reports could not be read. No SHARC
 runner, no emulator, no stock firmware, no Machinedrum file (so `test_junction_program`, `test_chorus_program`
