@@ -33,3 +33,27 @@ A slot with no note, same run: FASCIA 900, ORGAN 860, CONTOUR 1,570, SPALL 1,640
 | release | SVF | LADR | OTA | DIOD | MS20 | no slot on a filter | source |
 |---|---|---|---|---|---|---|---|
 | v0.45 (rc, `cb82a2af`) | 9,041 | 7,425 | 7,638 | 9,697 | 9,062 | not measured in cycles; 956 run-mode steps | cycles: the build session's `rcost` (commit `9ae5219b`), not re-measured by the review; steps: the review's count in the model (`REVIEW-v0.45.md`, section 3) |
+
+## JUNCTION, one voice, run-mode steps a block (from v0.46)
+
+Instructions of the DSL program's run mode (`dnfw.junction.bench.Dsp.steps`), slot 0, note 60: **not cycles**
+(no L2 or DDR weighting), so not to be set beside the rows above. Trigger block / the fifth block after it.
+
+| release | KICK | SNARE | SNARE WIRE 127 | HAT | CLAP | CLAP REBD 127 CLMP 127 | CYMBAL | TOM | source |
+|---|---|---|---|---|---|---|---|---|---|
+| v0.45 (tag) | 39,209 / 23,979 | 57,473 / 40,063 | 57,253 / 38,734 | 72,250 / 51,760 | 62,775 / 44,287 | 63,301 / 44,357 | 87,352 / 69,293 | 47,136 / 29,495 | the review's count, 2026-12-04 (`REVIEW-v0.46.md`, section 3) |
+| v0.46 (rc, `6b041c61`) | 39,464 / 24,224 | 57,736 / 40,313 | 61,014 / 42,294 | 73,055 / 51,283 | 63,035 / 43,302 | 67,433 / 46,897 | 87,618 / 67,922 | 47,397 / 29,746 | the same |
+| v0.47 (rc, `857b97cc`) | 39,468 / 24,702 | 57,740 / 40,181 | 61,018 / 41,846 | 73,059 / 51,288 | 63,039 / 43,226 | 67,437 / 46,840 | 87,625 / 67,804; RING 97..127 (the plunk): 94,217 / 74,029; RING 127 TUNE 127 DEC 127: 94,606 / 74,081 | 47,401 / 29,746 | the review's count, 2026-12-04 (`REVIEW-v0.47.md`, section 3) |
+
+DSP image, v0.46 (rc): 1,042,784 bytes of the 1 MiB (5,792 to spare), the build session's number (commit
+`30b16eee`), not re-measured by the review.
+
+FASCIA's object (`sharc_code.json`, bytes): v0.46 153,824, v0.47 155,064 (+1,240); the other objects unchanged. The upload's spare bytes were not measured by the v0.47 review (v0.46: 5,792, the build session's).
+
+v0.48 (rc, `3a960ee6`), the review's count from `sharc_code.json` against `407ac2a5`, 2026-12-05: `perc`'s object
+9,520 -> 10,676 bytes (+1,156: the age loop's two type tests, unrolled sixteen times), `fascia`'s 155,080 ->
+155,440 (+360: the fade, the last samples, the stamp tests); the other objects unchanged. DSP image: 1,045,458
+of 1,048,575 (3,117 to spare), the build session's number (commit `d994a5a0`), not re-measured by the review.
+The leaf after every walk voice (`wr_fs_sub_gafters`, instructions counted in `fascia.asm`, not cycles): 7 for
+the strikes before, 27 now for a machine that is not JUNCTION or SILT, 34 for one that is. No cycles and no
+JUNCTION steps were measured for v0.48 (its voices' programs did not change).
