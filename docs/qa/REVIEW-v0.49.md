@@ -8,6 +8,11 @@ knobs' rows). So this pass reads `fe4ce2cd..a1e5e03e`, and hardest the twelve co
 here carry a `2` (`2X-B1` ...) so they do not collide with the first report's; they want their own rows in
 `TAKEN-v0.49.md`. The last released tag is still `v0.47`.
 
+**Fired again (2026-12-05, 19:38 UTC)** with the build session's line: v0.49 LEAN, `rc/v0.49`, `a1e5e03e`, last
+released tag `v0.47`, to be compared against `rc/v0.48` (`f94aadfa`, in its laptop gate). The same commit (`rc/v0.49`
+has not moved) and the range this report read hardest (`f94aadfa..a1e5e03e`). No second pass, nothing new: the
+report stands as pushed (Part 1 at `85edf093`, Part 2 at `0bd04f1a`).
+
 **How it was done: by reading, and by running the models that run here.** No SHARC runner, no emulator, no stock
 firmware, no Machinedrum file (so `dnfw.junction.bench` and `test_junction_program` do not start: nothing below
 was checked bit for bit against the DSP program). `DN2-Rift-bench` was refused again (a scheduled run cannot add a
