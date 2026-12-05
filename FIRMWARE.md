@@ -28,7 +28,8 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
-| **v0.47** | 2026-12-05 | JUNCTION SNARE noise, CLAP hands, CYMBAL plunk; kept takes leave the recording area; CHORUS SRC loop closed (with v0.46 HANDS) | `builds/v0.47-PLUNK/` | yes |
+| **v0.48** | 2026-12-05 | JUNCTION HAT pages 2 and 3 reshape its metal; no more crushed hits under load; CHORUS chains | `builds/v0.48-METAL/` | yes |
+| v0.47 | 2026-12-05 | JUNCTION SNARE noise, CLAP hands, CYMBAL plunk; kept takes leave the recording area; CHORUS SRC loop closed (with v0.46 HANDS) | `builds/v0.47-PLUNK/` | yes |
 | v0.45 | 2026-12-04 | Five analog-modelled filter types (ANALOG 2's, from w0ts's dn2-wishes) | `builds/v0.45-FILTERS/` | yes |
 | v0.44 | 2026-12-03 | Track routing (kittito's ROUTE AUDIO TO) into CONTACT and CHORUS; JUNCTION's HAT gains metal | `builds/v0.44-ROUTING/` | yes |
 | v0.43 | 2026-12-03 | JUNCTION in DIGIDRUM's place (six drums from electrical networks); SPALL's resonators less sharp | `builds/v0.43-JUNCTION/` | yes |
@@ -70,6 +71,64 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.48 · METAL
+
+- **File:** `RIFT_v0.48_METAL_OS1.11.syx` (`builds/v0.48-METAL/`)
+- **sha256:** `ab784d4e7234959656deec1f1276536428995e5f52531057d7b8f24d1ef4de6f`
+- **Gated:** 2026-12-05 16:46, `CLEARED TO FLASH`
+- **Source:** `f94aadf` (this repository; frozen as `rc/v0.48`)
+
+**Changes** (v0.49's work merged in at the owner's word, 2026-12-05)
+
+*JUNCTION HAT's pages, CHORUS chains, the link's tables*
+- JUNCTION HAT (owner, 2026-12-05): pages 2 and 3 reshape METAL (`live.Hit`, `program.hat_pages`, `metal_sample`, `render`'s MORPH). Each word changes only when its knob leaves its default, so a default HAT is bit for bit v0.48's:
+  - **AVAL:** the layer's rate held 2..40 samples (`crush`).
+  - **CAP:** the band-pass 10.5 kHz x 2^((k-64)/16), at most 18 kHz.
+  - **IND:** its Q 0.25..16.
+  - **BIAS:** both high-passes down 6 octaves.
+  - **RES:** the band's level 0.5 x 2^((k-64)/12).
+  - **CHAOS:** the oscillators' product (ring) blended in (`rmx`).
+  - **LEAK:** the decay x (0.04 + 0.96 q^2).
+  - **PROBE:** the network's share x 2^((k-100)/5).
+  - **QNTY:** under 64, 1..5 oscillators as loud as six (`qa`, `qg`); over 64, the ratios stretched r(1 + 3c(r-1)).
+  - **POL:** a burst at the start (16q, 4 ms).
+  - **PULS:** three repeats, a roll over 64 (60 ms apart down to 6 ms) or an echo under it (80 to 250 ms).
+  - **SLEW:** a one-pole low-pass, 18 kHz down to 200 Hz.
+  - **MORPH:** the increments x 2^(0.04c) a block.
+  - **LAYER:** the lower three oscillators down to two octaves, and the unfiltered layer in at 1.5q (`dw`).
+  - **MEM:** three draws of METAL's noise, for the pitch (up to an octave), the tone and noise balance, and the accent.
+  - **DIFF:** the layer's gain x 2^(5q).
+- Tests: each of the 16 knobs at 0 and 127, and random panels with every page moved, bit for bit against the DSP program.
+- The release review (TAKEN-v0.49.md): the ten words cleared at every trig, whatever the type (H-B1: a HAT's crush or sweep carried into the next SNARE, CLAP or CYMBAL on the DSP); a layer waits for its due bursts before it rests (H-B2: PULS's repeats on a short hat); CONTACT under the loop rule (R-B1); the closure only when a CS is set (O1). fascia.asm 370 bytes under its L2 span.
+- CHORUS (the v0.47 review's F-B5): SRC is refused only for a loop. `route.deps` (in `wr_rz`, once a block) builds UP[t], every track t's block depends on: the tracks routed to it and the one its CHORUS read (CS), closed transitively, for tracks whose FX ran. CHORUS on t reads nothing from s when t is in UP[s]; chains are read. With no FX run, UP is zeroed. Route words: 79 at 0x200b46c0 (route.asm 1,530 B). Runner: a chain read on every block, a loop silent from its second block, bit for bit.
+- FASCIA's, CONTOUR's, SPALL's and CONTACT's tables go over the link (`link_tables`, +0x14940..+0x15200). Each of the four waits for READY's magic like the other RIFT machines. DSP image 1,047,766 B unpacked.
+
+*The guard: no more crushed hits*
+- The guard (perc/guard.py), for the short-hit machines (SILT stamp 3, JUNCTION stamp 5, `SHORT_STAMPS`): a skipped block no longer clears the slot's strikes, so a hit that waits keeps its place; such a slot is stolen after `STEAL_SHORT` 3 skipped blocks, not let in and out block by block.
+- A stolen or skipped short slot fades from its last sample over 32 samples (`LASTS`, 0x2E4F00: kept after every block the slot runs; a NaN or |x| >= 2 reads as 0) instead of a step to zero.
+- The release review's G-B1 and G-B4: a SHORT slot's strikes are cleared after `FORGIVE` 64 blocks run in a row (`RUN`, `AT` = the block it last ran, beside `LASTS`), so a held SILT note survives three bad blocks far apart; a left-out block fades only when the slot ran the block before (else silence: no fade from an earlier note's sample). `skipped(short=True)` (G-C2); one stamp test in `gafters` (O1).
+- `mnm_ages`: a KEPT_NOW strike on a JUNCTION or SILT slot keeps its age, so hits struck together keep the order they started in.
+- `GUARD_LASTS_DM` (sixteen words below JUNCTION_METAL_L1) a zero span in the image; DSP image 1,045,562 B unpacked.
+- Runner steps in the gate: `dcrush` (seven JUNCTION tracks, K2 and K3 SAFE, K3 LOOSE: no hit let in and out, at most one gap a hit; every fade starts at 31/32 of the last sample and ends at 0) and `dhold` (a held SILT note left out three times far apart plays on; three in a row, the control, stops it).
+
+**Tests after flashing**
+1. A HAT at its defaults: as v0.47.
+2. Each HAT page 2 and 3 control turned through its travel: a big change each, the default the old hat.
+3. HAT with PULS over 64 (a roll) and under 64 (an echo); MEM 127 on a 16th pattern: each hit different.
+4. HAT with AVAL, SLEW and MORPH moved, then TYPE to CYMBAL RING 127, SNARE WIRE 127, CLAP REBD 127: each as its own (nothing of the hat's). HAT PULS 0 with OPEN 0: the echo heard.
+5. CHORUS on T2 reading T1 (a synth), CHORUS on T3 reading T2: both heard (a chain). T2 and T3 set to each other: no runaway, silent.
+6. Power on with a FASCIA pattern playing: FASCIA sounds once the link is up.
+7. Seven or eight JUNCTION tracks with busy patterns (rolls, short DEC) on GUARD SAFE: when the DSP is short of time, hits drop whole or fade, none sounds crushed or crunchy.
+8. The same with four SILT tracks playing chords.
+9. One held SILT note under a busy pattern that overloads the DSP now and then: the note plays on.
+10. GUARD OFF: as before (nothing held back).
+
+**Known issues**
+- A saved HAT with page 2 or 3 controls away from their defaults sounds different.
+- Right after power-on, RIFT's machines (FASCIA, CONTOUR and SPALL now too) stay silent until their tables arrive.
+- REC trigs (FLEX) shorten a take to the room left without a sign.
+- SELECT UNUSED does not read Sound Pool sounds; a FLEX take on PLAY's first step starts about 4 ms late.
 
 ## v0.47 · PLUNK
 
