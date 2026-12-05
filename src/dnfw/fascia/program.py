@@ -460,6 +460,21 @@ class FProg(Prog):
     word is DM(k, I5), pre-modified, instead of an absolute address"""
 
     scr: tuple[int, int, int] | None = None
+    KEPT_I = (0, 3, 5)                       # the walk keeps I0, I3, I5: never post-modified (the v0.49 review's 2J-C2)
+
+    def ldpost(self, d: int, i: int, note: str = "") -> None:
+        assert i not in self.KEPT_I, f"FASCIA's walk keeps I{i}: no post-modified read through it"
+        super().ldpost(d, i, note)
+
+    def stpost(self, i: int, s: int, note: str = "") -> None:
+        assert i not in self.KEPT_I, f"FASCIA's walk keeps I{i}: no post-modified write through it"
+        super().stpost(i, s, note)
+
+    def par(self, *ops, note: str = "") -> None:
+        for o in ops:
+            if o[0] in ("ld", "st"):
+                assert (o[2] if o[0] == "ld" else o[1]) not in self.KEPT_I, f"FASCIA's walk keeps I0, I3, I5: {ops}"
+        super().par(*ops, note=note)
     scr_on = False
 
     pool: dict[int, int] = {}                 # value -> its word's address (Layout.pool)
