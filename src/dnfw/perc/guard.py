@@ -130,6 +130,7 @@ STEAL_AT = 64
 # STEAL_SHORT of them stop the voice until its next note: a hit is heard whole, or from its start to where it was
 # stopped, never in pieces. (SILT is a bowed string as often as a hit: the review's G-B1, hence FORGIVE)
 SHORT_STAMPS = (3, 5)
+STRIKE_EASE = True                # RIFT v0.49 (G-B3): a SHORT voice's strike cost kept as 3/4 (gafters)
 STEAL_SHORT = 3                   # (2 stopped a HAT that could play on with one faded block: dcrush K3)
 # RIFT v0.48: each slot's last sample (its block's last word, written after every block a SHORT_STAMPS voice runs), so a
 # left-out block can fade from it: the slot's buffer does not keep it from one block to the next
@@ -681,6 +682,30 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
         p.iop(8, 8, "MAX", 10)
         p.iconst(10, COST_MASK)
         p.iop(8, 8, "MIN", 10)
+        if strikes is not None and STRIKE_EASE:
+            # RIFT v0.49 (REVIEW-v0.48 G-B3; Discord Q-R-2, a CLAP that "doesn't always trigger"): a SHORT_STAMPS
+            # voice's strike block is its dearest, and the next block asks its last cost x 1.25 (grow 2). So the
+            # strike's cost is kept as 3/4 of it: the next block asks 15/16 of the strike, what a hit's second
+            # block costs at most (the ledger: 0.62 to 0.77 of the strike), not 1.25 x it
+            p.ld(10, GSTAMP)
+            p.iconst(9, 0)
+            for st_ in SHORT_STAMPS:
+                p.iconst(11, st_)
+                p.if_(10, "EQ", 11, lambda: p.iconst(9, 1), kind="i")
+
+            def struck():
+                p.ld(11, trig)
+                p.lsh(11, 11, -16)
+                p.ld(12, t_word)
+                p.iconst(13, 1)
+                p.e("R13 = LSHIFT R13 BY R12;")
+                p.iop(11, 11, "AND", 13)
+
+                def ease():
+                    p.lsh(12, 8, -2)
+                    p.iop(8, 8, "-", 12)
+                p.ifz(11, "NE", ease)
+            p.ifz(9, "NE", struck)
         p.ld(10, GSTAMP)
         p.lsh(10, 10, STAMP_SHIFT)
         p.iop(8, 8, "OR", 10)
