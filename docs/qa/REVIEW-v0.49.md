@@ -49,8 +49,10 @@ Four things a player would meet, the first two new in this release:
 And one carried: v0.48's G-B3 (CLAP and TOM a block and a fade under K2), 2-B1, 2-C1 and O2 were deferred "to
 v0.49" in `TAKEN-v0.48.md`; none is in `rc/v0.49` (no change under `perc/`). They need a new line.
 
-**Part 2** (the sampler's pages, lists and naming, the next in the charter's turn after v0.48's guard) is still
-to come in a second commit on this branch; this first commit holds Part 1.
+**Part 2** took LIGATURE whole (section 4), next in turn since v0.43 and read by no review before: a third of
+the factory wirings' setting knobs have a quarter or more of their travel dead (and EDIT cannot move a
+setting's base); FUNC + NO in EDIT, stock's reload gesture, empties a block with no way back; a wiring without
+an envelope never lets its voice rest. (Pushed as a second commit, 22 minutes after the firing.)
 
 ## 2. Findings
 
@@ -154,8 +156,19 @@ Before v0.49 the first sound of a FASCIA-first firmware did not depend on the sa
 - the screen: `smp_tables` is read nowhere outside `link.c`. The one sign is the recorder's box
   (`smp_page.c:3562`, NO LINK / TO DSP). A FASCIA page over a silent track shows a normal page.
 
-This is the charter's "what can never be seen". It was already so for ORGAN, SILT, LIGATURE, STRATA, JUNCTION
-and CHORUS; v0.49 makes it the whole instrument. Not measured here and worth one number in the ledger: the
+This is the charter's "what can never be seen", and it has been raised twice: v0.41's L-C1 (taken as a line in
+the notes) and v0.42's B3, deferred to v0.43 with a plan ("measures the wait in the boot step and either sends
+the tables before `BLK_READY` and the probe or shows a word on the page while `smp_tables != 2`").
+`TAKEN-v0.43.md` to `TAKEN-v0.48.md` do not mention it again, and neither half was done. The new evidence is
+that it is now FASCIA: v0.49 makes it the whole instrument.
+
+The order at power-on is the larger half (`link.c:2834-2862`): nothing is sent until `BLK_READY` (the +Drive's
+block device is up), then the DSP's RAM check (0.7 s, or four seconds with no verdict), then the library's
+index and the project's pool (`smp_lib_boot`, `smp_pl_boot`), and only then `smp_load`, which starts the
+tables. The tables come from the ColdFire's own RAM (`TABLE_LOAD`) and need none of those. So from v0.49 the
+synth's first sound waits behind the sample library's housekeeping, and **a +Drive that does not come up
+means no RIFT machine ever sounds**: `smp_boot` never passes its first line. v0.42's first remedy (the tables
+before `BLK_READY` and the probe) removes that dependence and is the one to take. Not measured here and worth one number in the ledger: the
 time from power-on to READY on the unit (the tables are 86.5 KB, 2.3 KB more than v0.48). Cheap and in the
 owner's rules (a value only where it is needed): while `smp_tables` is not 2, the RIFT machine pages draw
 LOADING (then NO LINK once the loader has given up) where the machine's name is. A question for the dead-link
@@ -271,10 +284,108 @@ four that are missing.
 
 ## 4. What nobody asked
 
-**Still to come** (a second commit on `qa/v0.49`): the sampler's pages, lists and naming, read whole from the
-player's seat, the next subsystem in the charter's turn after v0.48's (the guard's left-out path). The users'
-reports could not be read in this run (the bench was refused), so no complaint is named with its cause and
-none is listed as unexplained: that part of the charter was **not done**, for the fourth review running.
+**The subsystem: LIGATURE, whole, from the player's seat.** It has been "next in turn" since v0.43's review
+and no review had read it (v0.44 to v0.48 took routing, ANALOG 2, the recorder twice and the guard, each for
+its release). Read: `ligature/live.py` (all), `machines.py`, `csrc/sampler/lig.c` (all), the labels and the
+EDIT screen's drawing in `smp_page.c`, the rest rule and the fault test in `program.py`, `pools.c`'s wiring
+hooks. Run: the model, as below. **Next in turn: SILT's unread remainder, then saved data and project
+changes.** The users' reports could not be read in this run (the bench was refused), so no complaint is named
+with its cause and none is listed as unexplained: that part of the charter was **not done**.
+
+### 2-B1 (B; counted here). A third of the factory wirings' setting knobs have a quarter or more of their travel dead
+
+Pages 2 to 4 are offsets: the value is clamp(the wiring's own setting + knob - 64, 0, 127) (`live.py:369-370`),
+shown -64..+63. The EDIT screen's eight knobs are BLK, TYP, INA, AMA, INB, AMB, MOV, OUT (`lig.c:162-202`):
+nothing there, or in the BLOCK view, changes a block's two settings. A block the player adds starts at 64 /
+64 and has its whole range. Every block of the factory wirings, which is all 128 slots of a new project,
+keeps the setting WEFT gave it, and the knob runs off the end of the range on one side.
+
+Counted over the 13 factory wirings' 152 settings: **3,273 of 19,456 knob positions change nothing (17 %); 53
+settings have 32 or more dead positions; 27 have 60 or more; 10 have 64** (the setting is 0: the lower half of
+the knob does nothing, the upper half reaches 63 at most). On INIT, the patch a new LIGATURE track plays:
+
+| knob | the wiring's setting | dead positions | what cannot be reached |
+|---|---|---|---|
+| 2 RISE (SLOPE) | 4 | 60 (the display counts -64 to -5) | above 67: the long attacks |
+| 3 RES (LP) | 30 | 34 | above 93 |
+| 3 CUT (LP) | 50 | 14 | above 113: INIT's filter never opens past about 9.5 kHz |
+| 1 SHAP (WAVE) | 85 | 21 (at the top) | below 21 |
+
+A player meets it on the first patch: a knob that turns, a number that counts, and no change. Stock's knobs
+stop where their range stops. Two ways, either small: (1) the page shows the setting itself (0..127, the
+clamped value) while the knob is turned, so the stop is seen; (2) the BLOCK view (YES twice: it already shows
+the two settings by name) lets two knobs move the wiring's own settings, so a range can be put where it is
+wanted. The only way to re-base a setting today is to turn TYP to none and back (`lig.c:173-183`: a new
+block's settings in the middle), which loses what the block was set to.
+
+### 2-B2 (B; read). FUNC + NO in EDIT empties the block at once, with nothing to bring it back
+
+`lig.c:261-262`: `if (code == K_NO && func) empty_block();`: the block's type, both cords, both amounts and
+both settings are zeroed, sent to the DSP and marked for the project's list (`edited`, `:145-150`; the list
+two seconds later, `:282-283`). There is no question, no undo and no copy of the wiring as it was when EDIT
+opened; a slot cannot be put back to its factory wiring either. On stock FUNC + NO is the reload gesture:
+the hand that wants "put it back as it was" is the one that empties the block. EDIT also takes YES and NO
+with FUNC held (`:256-266`), so stock's FUNC + YES there turns the BLOCK view.
+
+Not run. Smallest: the wiring's 25 words kept when EDIT opens, and FUNC + NO puts them back (stock's meaning:
+reload), with emptying a block on TYP turned down to "----", which already does it. Or stock's own YES / NO
+question before `empty_block`.
+
+### 2-B3 (B; run: the model). A wiring with no envelope never rests: its voice runs for good behind a closed AMP
+
+`live.py:410-413` (`program.py:1792-1798`): a voice rests only when the gate is shut **and** its own output
+has been under 1e-4 for 16 blocks. A wiring whose OUT does not fall with the gate never gets there. Run: slot
+0 made PHASE > WAVE > OUT (the first thing built on an empty slot), a note of 100 ms, then 2 s more: the
+voice is still on, its output at 0.22. Nothing ends it but another machine on the track: a PATCH change
+resets the blocks and leaves the voice on.
+
+Stock's AMP page after it closes the sound for the ear, so the player hears a normal note. The DSP runs the
+wiring every block from then on, on every track that played such a wiring once, the pattern stopped or not,
+and the guard counts each as a sounding voice. LIGATURE's worst block in the ledger is 39,400 (a rested slot:
+2,560). This is v0.27's note-less SMEAR voice again (the charter names it), on the machine whose point is
+that the player builds the voice. The thirteen factory wirings all rest (run: 10 ms to 1.9 s after the note's
+end at their defaults; DX BELL later than 4 s, its own release).
+
+Not measured: the cycles such a voice costs, and whether stock's AMP level for the slot can be read where the
+walk runs. If it can: rest when the gate is shut and stock's envelope for the track has ended. If not: the
+EDIT screen can say it (a wiring with no SLOPE, ENV, SLEW or VCA between a source and OUT shows DRONE).
+
+### 2-C1 (C; read). LIGATURE's floor was measured on a factory patch; EDIT allows twelve of any block
+
+`fascia/program.py:140-146`: `LIG_FLOOR = 44,000` is 37,690 x 1.15, the heaviest of the factory wirings.
+`live.py:113` asserts "two modal bodies a patch at most" over `PATCHES` only; `lig.c`'s TYP knob (`:173-183`)
+and `decode` take any type in any block. Twelve SKIN or BAR blocks (six modes each, with `exp2f` twice,
+`expf`, `sin_turns` twice and `recip` a mode in their setup), or twelve DUST blocks with a cord on A (`exp2f`
+and `recip` a sample), are a wiring the floor was never measured on. The floor is what the guard expects of a
+strike's first block. One `rcost` of each settles whether a player's wiring can start a block the guard
+thinks fits and does not. If it can: the floor from the wiring (blocks x a per-type cost, made when the
+wiring is decoded), or a cap in EDIT with a word on the screen.
+
+### 2-C2 (C; read). 128 slots, 13 sounds, no names
+
+`lig.c:93-106`: a new project's slot k is factory patch (k x 13) >> 7: ten slots of each. PATCH shows 1..128
+(`machines.py:35-38`, `CHOICES` empty); the names exist (`PATCH_NAMES`, `BOX`) and are drawn nowhere. Turning
+PATCH on a new project: nine clicks with no change, then another sound, with no word for either. Stock's
+lists have names. The factory name on page 1 while the slot still holds its factory wiring (compare 25 words)
+and "USER" once it does not would cost a compare and thirteen strings already in the image.
+
+### 2-C3 (C; read, a question). A LIGATURE sound is a slot number
+
+The sound holds PATCH, the project holds the wiring. A sound saved to the +Drive, or a track copied to another
+project, plays whatever that project has in the slot. The owner's decision ("we dont need presets") covers
+presets, not this; the manual should say it where it says how sounds are saved, if it does not.
+
+### Read or run, and found sound
+
+- The fault test, run: every factory wiring with pages 2 to 4 at random (40 panels each, 520 in all, a note
+  held 160 ms at five pitches): **no voice ended by the fault test**; 14 panels made no sound in that time.
+- `decode` (`live.py:164-173`): a type not in the palette is no block, an input past the sources nothing, OUT
+  past the last block the last; settings and amounts are clamped where they are used. Garbage in the WIRE
+  area reaches no kernel. v0.40's V-C1 (the words kept first, decoded from the copy) is in place.
+- The labels on pages 2 to 4 come from the wiring (`smp_page.c:1035-1050`: the block's character and its
+  type's setting name), with the same block characters as the grid (1..9, A, B, C).
+- EDIT lets go when the track or its machine changes (`lig.c:284-285`), and writes the list on closing.
+- The filters, the modal bodies, IMPULSE, CHAOS and ENV each put a bad state right for themselves.
 
 The charter's questions, for the diff:
 
@@ -324,6 +435,11 @@ Carried and still open: v0.48's O2 (the age loop, 1,156 B), v0.46's and v0.47's 
    they are now. G-B3 is a B a player meets every bar under load.
 9. `docs/routing.md:25`: "CHORUS on track t reads nothing from SRC s when t is in UP[s]": add that CONTACT
    is not covered, or cover it.
+10. L-B1's larger half: the tables sent before `BLK_READY`, the probe and the library (v0.42's B3, never
+    closed), so no RIFT machine waits on the +Drive.
+11. LIGATURE (section 4): the setting shown as it is, or the BLOCK view moving it (2-B1); FUNC + NO as stock's
+    reload (2-B2); the rest rule for a wiring with no envelope (2-B3); `rcost` of twelve SKIN and of twelve
+    DUST against `LIG_FLOOR` (2-C1); the factory name on page 1 (2-C2).
 
 ## 7. Not checked
 
@@ -336,4 +452,6 @@ Carried and still open: v0.48's O2 (the age loop, 1,156 B), v0.46's and v0.47's 
 - The screens: no page changed in this release; HAT's pages 2 and 3 keep their names. Not looked at in the
   emulator.
 - The users' reports (the bench).
-- Part 2's subsystem: to come.
+- LIGATURE on the DSP and on the screen: the model and the C were read and the model run; `program.py` was
+  read only at the rest rule and the fault test, and no page was looked at in the emulator. Its cost was not
+  measured. FUNC + NO as stock's reload is from knowing the instrument, not from reading stock's code here.
