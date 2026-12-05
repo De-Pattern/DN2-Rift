@@ -251,3 +251,25 @@ def test_v049_an_echo_on_a_tight_hat_is_heard():
         blk = 1 + st // L.SUB + 1
         seg = a[blk * L.SUB:(blk + 2) * L.SUB]
         assert np.max(np.abs(seg)) > 0.01, (st, float(np.max(np.abs(seg))))
+
+
+@pytest.mark.parametrize("ty", L.TYPES)
+def test_v049_the_fast_edge_with_junc_trans(ty):
+    """RIFT v0.49 (its review's 2J-C1): page 4's JUNC at TRANS (64, the runner's JN_PANEL) on every type: the fast edge's
+    TRANS path (the compiler's recip between parked registers), bit for bit live.Voice, two hits"""
+    kn = [int(x) for x in L.knobs(ty, JUNC=64)]
+    a, b, first = B.compare(lambda k: kn, {1: 60.0, 18: 55.0}, 30, vel=110)
+    assert first is None, (ty, first)
+
+
+@pytest.mark.parametrize("ty,knob", [(t, k) for t in ("KICK", "SNARE", "CLAP", "TOM") for k in ("LAYER", "SLEW", "POL")
+                                      if (t, k) != ("TOM", "LAYER")])
+def test_v049_layer_slew_pol_are_heard(ty, knob):
+    """RIFT v0.49 (its review's 2K-B1): each of LAYER, SLEW, POL at 127 moves the drum from its default by more than
+    -40 dB of the default's level (TOM's LAYER has no target on TOM's circuit: the manual says so)"""
+    d = L.render(ty, 0.5)
+    m = L.render(ty, 0.5, **{knob: 127})
+    n = min(len(d), len(m))
+    diff = float(np.sqrt(np.mean((m[:n] - d[:n]) ** 2)))
+    ref = float(np.sqrt(np.mean(d ** 2)))
+    assert diff > ref * 0.01, (ty, knob, diff, ref)
