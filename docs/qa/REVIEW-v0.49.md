@@ -1,3 +1,225 @@
+# Review of v0.49 LEAN, the second report (`rc/v0.49` at `a1e5e03e`)
+
+**Why a second report on one version.** Fired 2026-12-05, 19:22 UTC, with no message. Every `rc/*` already has a
+`REVIEW-vX.Y.md`, but `rc/v0.49` has moved: the first report (below, unchanged) read `fe4ce2cd`; the branch is now
+at `a1e5e03e`, sixteen commits on. The first report's work was folded into v0.48 METAL (`f94aadfa`), and v0.49 is
+now a different release (LEAN: JUNCTION in registers, the sample reader's table in L2, the strike ease, three
+knobs' rows). So this pass reads `fe4ce2cd..a1e5e03e`, and hardest the eleven commits after `f94aadfa`. Item ids
+here carry a `2` (`2X-B1` ...) so they do not collide with the first report's; they want their own rows in
+`TAKEN-v0.49.md`. The last released tag is still `v0.47`.
+
+**How it was done: by reading, and by running the models that run here.** No SHARC runner, no emulator, no stock
+firmware, no Machinedrum file (so `dnfw.junction.bench` and `test_junction_program` do not start: nothing below
+was checked bit for bit against the DSP program). `DN2-Rift-bench` was refused again (a scheduled run cannot add a
+repository); the users' reports were read from QA's assessment of 2026-12-05 in the owner's project instead, and
+are named by id only. Run here: `junction/live.py` (v0.48 METAL at `f94aadfa` against `a1e5e03e`, 78 renders
+compared by hash, peak, level and length; 24 hits in a row on one voice; HAT's tail against WOSH; HAT's page 4).
+**No cycle and no DSL step was measured.** Each finding says "read" or "run".
+
+## 1. Headline
+
+Nothing found that could harm a unit or lose data: DSP code, one DSP table, the runner and the manual; no saved
+format moved, and every type at its defaults is v0.48's sample for sample (run: six hashes).
+
+What a player or the gate would meet:
+
+- **2X-B1. The check that proves G-B3 is fixed was loosened forty minutes after it was written, and has no
+  control (read).** `d7a171d5` added "a hit that sounds at all sounds for at least 4 blocks" to `dcrush` as the
+  length of the hit's first unbroken run; `60acff36` changed it to the count of heard blocks anywhere in the hit
+  (`sharc_waverider_m5.py:5873`). With the K2 rule beside it allowing one gap a hit (`:5865`), a hit that goes
+  `x . x x x` passes both: one block, a fade, a hole, then the rest. That is G-B3's own symptom ("a block and a
+  fade"). The numbers the first form printed are in no commit. And `STRIKE_EASE = False` is never run against the
+  check, so nothing shows it fails without the ease.
+- **2Q-B1. Q-R-2 (a CLAP that "doesn't always trigger, even when it's the only sound") is still unexplained for
+  the case as reported (read and run).** The ease answers a crowded block. Alone, a CLAP asks 96,000 on its
+  strike (103,000 with REBD over 64) and, before the ease, 1.25 x 71,540 = 89,425 on the next block, against a
+  limit of 400,000 until a frame is measured (`guard.LIMIT_DEFAULT`): G-B3's rule cannot leave out a clap that is
+  alone unless the walk starts some 300,000 cycles into the frame. The model does not lose a hit either: 24 hits
+  on one voice, eight panels, both velocities, none silent, level within 1.3 dB hit to hit. The commit and the
+  ledger call Q-R-2 answered; by the charter it is an open B until the reporter's own case is replayed (one CLAP
+  track, nothing else, 24 hits, each at full length: QA's plan 2, not in the runner).
+- **2K-B1. LAYER still does nothing on TOM (run).** `c540f4df` and the manual's line ("LAYER, SLEW and POL now do
+  something you can hear on KICK, SNARE, CLAP and TOM") are wrong for one of the twelve: TOM with LAYER at 32, 96
+  and 127 is its default sample for sample, in v0.48 and in v0.49. The new row multiplies `pf` and `tr`, and
+  TOM's are 0 at its own circuit. The other eleven move (numbers in section 2). The commit changed no test, so
+  nothing holds any of the twelve.
+- **2S-B1. The strike ease is taken on trust for SILT, and for every type's second block (read).** `STRIKE_EASE`
+  keys on the stamp (`SHORT_STAMPS`: JUNCTION and SILT), so a SILT note's first block is kept as 3/4 too. Its
+  ground ("a hit's second block costs at most 0.62 to 0.77 of the strike") is the ledger's block 5 and block 40
+  for JUNCTION; no second block was measured, and nothing for SILT, whose bowed note may cost as much on its
+  second block as on its first. Where it does, the next block asks 15/16 of what it will take, on every voice
+  struck together (a SILT chord: Q-R-1's first report). The measurement `TAKEN-v0.48.md` promised first for G-B3
+  (expected against measured on the strike block and the two after) is not in the runner.
+- **2X-B2. The gate drops a step it is told to run, without a word (read).** `gate_sharc.parts()` keeps of each
+  group only the names in the runner's default steps, and asserts only that every default step is placed. `dhold`
+  was in `GROUPS` from `79bf207a` and in no default list until `a1e5e03e`, so no gate run ever ran it; the fix
+  added the name and left the hole. One line closes it (section 6, item 1).
+
+Lesser: the L2 table is copied once and never checked (2M-C1); the model harness seeds the L2 table itself, so
+no DSL test fails if the copy is removed (2M-C2); the fast edge's TRANS path is reached by no unit test (2J-C1);
+the interpreter still cannot see a post-modify through I0, I3 or I5, which is how `856fb0a1` got through
+(2J-C2); the new expectations ask 1.21 to 1.39 x the measured strike (2E-C1).
+
+**Part 2** (section 4): JUNCTION's hit from the player's seat, chosen by the reports (Q-R-1 to Q-R-4 are all
+JUNCTION). **It follows in a second commit; this one holds Part 1.**
+
+## 2. Findings
+
+### 2X-B1 (B, read). dcrush's least-length check: loosened, and without a control
+
+`scripts/sharc_waverider_m5.py:5871-5884`. As first written (`d7a171d5`), `shortest` took each hit's segment,
+dropped leading `.` and `f`, and measured the first run of `x`. `60acff36` ("a hit's length is its heard blocks
+(one gap is the flicker check's)") made it `seg.count("x")`. The step-by-step rule lets a check be changed before
+the full gate starts, so this is no breach; the finding is what the pair of checks now proves:
+
+- K2 SAFE allows a gap once a hit on any track (`:5865`, `max(flicker) <= 1`);
+- the new check wants four heard blocks, anywhere.
+
+A hit whose strike is heard, whose second block is left out and faded, and which then returns passes both. Under
+v0.48 that was G-B3. So the step cannot tell the ease working from the ease doing nothing and the voice coming
+back on its own. To settle it (the runner, a few minutes): print `short` under both definitions with
+`STRIKE_EASE` True and False; keep the first-run form if the eased build passes it; if it does not, the ease has
+not fixed G-B3 and the report should say what did change. Either way the control (`STRIKE_EASE = False` fails)
+belongs in the step, as the charter asks of every step.
+
+The same step's other new check ("two JUNCTION tracks alone, K2 SAFE: nothing left out", Q-R-1) has no control
+either: v0.48's expectations (CYMBAL 149,000 + HAT 120,000) run through it would show whether it could ever fail.
+
+### 2Q-B1 (B, read and run). Q-R-2 as reported has no cause yet
+
+Read: `guard.py:113` (`LIMIT_DEFAULT = 400_000`), `junction/program.py:1819-1820` (CLAP 96,000 / 103,000), the
+ledger's CLAP strike 71,540 (v0.48: 85,085, so 106,356 asked on the next block). One clap alone is a quarter of
+the limit at its worst. Run (`junction/live.py`, one `Voice`, 24 hits 250 ms apart, velocity 1.0 and 0.3):
+
+| panel | peak, least to most | level spread | heard, 32-sample blocks | silent hits |
+|---|---|---|---|---|
+| CLAP defaults | 0.494 .. 0.599 | 1.0 dB (1.3 at vel 0.3) | 151 .. 219 | 0 |
+| CLAP REBD 100 | 0.449 .. 0.600 | 1.3 dB | 375 (the whole 250 ms) | 0 |
+| CLAP DEC 20 | 0.460 .. 0.533 | 0.6 dB | 71 (58 at vel 0.3) | 0 |
+| CLAP TUNE 100 | 0.622 .. 0.722 | 0.2 dB | 336 | 0 |
+
+So neither the budget alone nor the model's own randomness loses a clap. One thing the table does show: at its
+defaults a clap's length varies from 101 to 146 ms hit to hit (its junctions' jitter), which is character, not a
+miss. What is left, none of it examined in this pass: the trig's way from the ColdFire to `TRIG_WORD` (a trig
+whose bit is not set on the block the frame carries), a retrigger landing while the voice is being put to rest,
+and the reporter's own pattern (v0.43, before v0.46's bursts and v0.48's fade). Ask for the pattern; until then
+the release note should not name Q-R-2 as fixed.
+
+### 2K-B1 (B, run). TOM's LAYER is dead; what the three rows do elsewhere
+
+`junction/tables.py:987-996` (`MODS_V050`). `live.render`, 0.6 s, note 60, one knob moved from the type's
+defaults; v0.48 METAL (`f94aadfa`) against `a1e5e03e`. "same" is sample for sample.
+
+| | LAYER 32 / 96 / 127 | SLEW 32 / 96 / 127 | POL 32 / 96 / 127 |
+|---|---|---|---|
+| KICK | level 0.141 / 0.119 / 0.108 rms (v0.48: 0.157 / 0.141 / 0.136); peak unchanged | within 0.3 % of v0.48 (SLEW already moved KICK) | 0.175 / 0.182 / 0.184 rms (v0.48: 0.168 at all three: dead before) |
+| SNARE | peak 0.656 / 0.657 / 0.657 (v0.48: 0.547 / 0.650 / 0.657) | at 127 the tail runs 0.56 s, not 0.41 | peak 0.50 / 0.58 / 0.62 (v0.48: 0.51 / 0.49 / 0.48) |
+| CLAP | peak 0.872 / 0.900 / 0.900 (v0.48: 0.496 / 0.825 / 0.882) | peak 0.47 / 0.43 / 0.44 (v0.48: 0.52 at all three: dead before); at 32 the hit ends at 103 ms, at 96 at 145 ms | peak 0.60 / 0.77 / 0.83 (v0.48: dead); at 32 the hit ends at 101 ms, at 96 at 148 ms |
+| TOM | **same as its default at all three, in both versions** | 0.549 / 0.580 / 0.585 peak (v0.48: 0.551 / 0.593 / 0.606) | 0.51 / 0.56 / 0.58 peak (v0.48: 0.53 / 0.49 / 0.49) |
+| HAT, CYMBAL | same as v0.48 at every value, as the commit says | same | same (CYMBAL's POL is its default sample for sample at all three: dead, and the owner said to leave CYMBAL) |
+
+Every one of the 78 renders is finite, none reaches 64, and all six defaults are v0.48's. Three smaller things
+(C, for the ear): CLAP's LAYER is at the output's 0.9 ceiling from 32 up, so three quarters of its travel adds
+level only (rms 0.028 to 0.035); CLAP's SLEW and POL shorten the hit at 32 and give the length back at 96 (not
+monotonic); SNARE's SLEW at 127 holds the voice 150 ms longer, which the guard pays for.
+
+Fix for TOM: give LAYER a target TOM has (its `mem` or `loss`, as HAT's pages did), or take TOM out of the
+manual's sentence. And a test for the commit: each of the twelve (type, knob) at 127 differs from its default by
+more than a floor (-40 dB of the default's level would pass eleven today and fail TOM's LAYER).
+
+### 2S-B1 (B, read). The ease: SILT, and the second block nobody measured
+
+`perc/guard.py:685-708`. The ease runs when the stamp is 3 or 5 and the track's trig bit is set this block; the
+cost is then stored as 3/4. Registers: R9..R13 are free there (the stamp and the cost's address are reloaded
+after), so the code is sound. What is assumed:
+
+1. **SILT.** `fascia/program.py:4201` passes `short=True` for the shared walk and `perc/program.py:263` asserts
+   the two stamps are SILT's and JUNCTION's. The comment's ground is JUNCTION's ledger. A struck SILT string's
+   first block may be its dearest (the exciter); a bowed one's is not obviously so. If block 2 costs what block 1
+   did, the walk admits the voice on an ask 6 % under its cost, once a note, summed over a chord.
+2. **Block 2.** The ledger has the strike and "ringing at block 40" (v0.49) or "the fifth after" (v0.48 METAL).
+   CLAP's later bursts and HAT's PULS repeats come blocks later and are asked for from the block before them
+   (x 1.25), so they are untouched; only the block right after a strike is.
+3. **The stored word has other readers.** The eased word is what LOOSE eases again (`_floor_after_mode`) and, if
+   the diagnostic readout's TRK or WORST come from the cost words, what the player is shown (Q-R-8 asks what
+   they mean): a strike would read a quarter low. Not traced in this pass.
+
+The run that settles 1 and 2: `sstress` and `dcrush` printing, for the strike block and the two after, each
+slot's asked and measured cost (the G-B3 measurement), eased and not. If SILT's second block is over 15/16 of
+its first, key the ease on JUNCTION's stamp alone.
+
+### 2X-B2 (B, read). A gate step that never ran
+
+`scripts/gate_sharc.py:97-104`. `out = [[s for s in g if s in want] for g in GROUPS]` drops any name the runner's
+`--steps` default does not hold. An unchecked gate is a failed gate (`CLAUDE.md`); here it passed. v0.48 was not
+released on its own, so no shipped file was cleared on it. `smpcost` was added to both lists in this release; the
+next step added to one list only will vanish the same way.
+
+### 2M-C1 (C, read). The table in L2: copied once, never looked at again
+
+`sampler/program.py:78-100`. The copy runs on the first block after `tables_in` passes, then the flag holds
+`TABLE_MAGIC` until the DSP image is loaded again. Three things:
+
+- It makes the first report's L-B1 (READY not cleared at the DSP's start, deferred to v0.50) worse in one case:
+  a READY left from before a warm restart, with the table's words not yet sent again, used to cost a few wrong
+  blocks; now the wrong words are copied once and every sample voice reads them until power-off. If DDR keeps its
+  contents across that restart the copy is right and nothing is lost; that was not checked. Either clear READY at
+  the DSP's start in this release, or copy again whenever READY is seen to change.
+- The flag and the 1,541 words sit in "the Monomachine scratch's head". Nothing asserts that no other layout
+  word lies in `SMP_TABLES_L2 .. +6,168`; `dsp.py:348`'s comment is the only guard. One assert in
+  `test_waverider_dsp` (no `MNM_*_OFF`, `MISC_OFF` or render address under `0x3000`) would hold it.
+- The first sample voice after power-on carries the copy (27,007 against 17,188, the ledger). It is inside the
+  voice's own measured cost, so the guard sees it; on a crowded first bar it is one more reason for a left-out
+  block. Copying it in the walk's idle path, before any note, would hide it.
+
+### 2M-C2 (C, read). No DSL test can fail if the copy goes
+
+`sampler/live.py:156-161`: the harness writes the table at `L.T["poly"]` (now the L2 address) and at the DDR
+address. With L2 seeded by the harness, `tables_l2` could copy nothing, or the wrong span, and every model
+comparison would pass. The runner's `smpcost` does check L2 against the link's copy word for word on the SHARC,
+so the gate holds it; the unit step does not. Seed DDR only, and let the program fill L2.
+
+### 2J-C1 (C, read). The fast edge's TRANS path is in no unit test
+
+`junction/program.py:1669-1686`. `trans()` parks F6, F13, F5 and F7 in four scratch words, runs the compiler's
+`set` (which takes whatever registers `ev` and `recip` take), reloads them and re-reads v[a] and v[b] through I3
+and I1. It stands on the compiler leaving R11 (the edge loop's count) and I4 alone. Every type's default JUNC is
+AUTO, and no test in `test_junction_program.py` moves page 4 (the random HAT test moves knobs 1 to 23). The only
+place TRANS runs is the runner's `JN_PANEL` (JUNC 64). A DSL test with JUNC 64 on each type costs seconds, and
+the interpreter's own assert ("loop_r: the body changed its count") would catch the day the compiler takes R11.
+`FAST_EDGE = False` is kept as the switch, which is right.
+
+### 2J-C2 (C, read). The interpreter cannot see what `57d1b4e6` fixed
+
+`856fb0a1` walked KREC through a register the walk keeps (I0, I3, I5: "no post-modify through them"), passed the
+model bit for bit, and was put right an hour later, after 1,342aa34's objects had been regenerated on it. In run
+mode `ldpost` and `stpost` (`perc/dsl.py:389-400`) take any index register. An assert there (the index not 0, 3
+or 5 unless the caller says so) turns the next one into a failed unit test instead of a runner failure, or a
+flashed build if a path the runner does not play is the one that does it. `edge_fast` does use I3, by offset
+only, which the rule allows.
+
+### 2E-C1 (C, read). The new expectations ask 1.21 to 1.39 x the measured strike
+
+`junction/program.py:1819`. EXPECT over the ledger's strike on the heavy panel: KICK 53,000 / 43,689 = 1.21,
+TOM 1.27, SNARE 1.31, CLAP 1.34, CYMBAL 1.35, HAT 112,000 / 80,463 = 1.39 (v0.48: 120,000 / 99,424 = 1.21).
+The comment's "worst panel ratio" was counted before the network went into registers; the edge loop is now a
+smaller share of a strike, so the ratios between panels have moved. A protection that asks a third too much
+leaves voices out with time free (Q-R-1's second half: "a lot of voice stealing"). `rprof` on each type's own
+worst panel, now, would give the number; nothing here measures it.
+
+## 3. Time and memory
+
+From the build session's ledger lines (not measured again here): JUNCTION strikes down 15 to 19 % (KICK 52,453
+to 43,689, CYMBAL 115,068 to 93,622), ringing blocks down about 20 %, a slot with no note 4,993 to 4,403, a
+ringing ONESHOT 20,834 to 17,188. Objects, from `sharc_code.json` (counted here): `fascia` 159,374 to 158,488
+bytes (-886), `smp` 25,062 to 25,136 (+74), nothing else changed since `f94aadfa`. The image's room was not
+counted here: the ledger says 1,633 before `57d1b4e6`; by the objects it should be near 791 + 886 - 74 = 1,603.
+The ledger's row for this pass is added below the build session's.
+
+Sections 4 to 7 (what nobody asked, optimizations, the cleanup list, not checked) follow in the second commit.
+
+---
+
 # Review of v0.49 (METAL: HAT's pages 2 and 3; CHORUS chains; four machines' tables over the link)
 
 `rc/v0.49` at `fe4ce2cd`. No message came with the firing (2026-12-05, 10:22 UTC); `rc/v0.49` is the newest
