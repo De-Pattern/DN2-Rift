@@ -330,7 +330,7 @@ JUNCTION_OWN = {
     "WARP": "Warp: alternate branches pulled apart.",
 }
 
-HAT_PAGES = {   # RIFT v0.49 (dnfw.junction.live.Hit, HAT)
+HAT_PAGES = {   # RIFT v0.48 (v0.49's work, shipped in v0.48) (dnfw.junction.live.Hit, HAT)
     "AVAL": "crushes the metal: its rate held down, to a fortieth at 127 (0: off).",
     "CAP": "moves the metal's band up or down, four octaves either way (64: as it was).",
     "IND": "the band's resonance, from wide to whistling (64: as it was).",
@@ -736,7 +736,7 @@ def build() -> str:
                "<b>Tip:</b> start on a type's defaults (pages 1 and 2 at their start sound right), then turn its own four. Page 4's TOPO, JUNC and PICK change the instrument itself; QUAL ECO makes a type lighter on the DSP for busy patterns."))
     s.append(p("<span class=\"credit\">Concept: De-Pattern, synthesis from the fundamentals of electrical networks (our own code).</span>"))
     s.append(table(DM, JUNCTION))
-    s.append("<h3>HAT's pages 2 and 3 (v0.49)</h3>")
+    s.append("<h3>HAT's pages 2 and 3 (v0.48)</h3>")
     s.append(p("On HAT, pages 2 and 3 shape its metal (the six oscillators and the noise) as well as its network. Each one at its default leaves the hat as it was; turned, each changes it a lot."))
     s.append(ul(*(f"<b>{E(k_)}</b> {E(v_)}" for k_, v_ in HAT_PAGES.items())))
     s.append("<h3>The type's own controls</h3><table class=\"ctl\">")
@@ -938,9 +938,9 @@ def build() -> str:
 
 
 VERSIONS = [
-    ("0.49", "METAL", ["JUNCTION's HAT: pages 2 and 3 now reshape its metal, each control a big change: AVAL crushes it, CAP and IND move and sharpen its band, BIAS thickens it, RES rings, CHAOS ring-modulates, LEAK chokes, PROBE brings the network up; QNTY thins or stretches the oscillators, POL adds a stick's tick, PULS rolls or echoes, SLEW darkens, MORPH sweeps the pitch, LAYER adds a clang under it, MEM makes each hit different, DIFF drives it. At their defaults the hat is as it was; a saved HAT with these controls moved sounds different now.",
-                      "CHORUS: SRC can take another CHORUS track again, so choruses chain (T2 choruses T1, T3 choruses T2). Only a true loop is refused: a track whose sound already comes back from this one (through SRC or ROUTE AUDIO TO) is silent as its source (two CHORUS tracks set to each other: both silent, as in v0.47)."]),
-    ("0.48", "CLEAN", ["When the DSP runs out of time with many JUNCTION or SILT tracks at once, the hits that start first play whole and the rest fade out in under a millisecond, instead of being let in and out block by block (a crushed, crunchy sound). Hits struck together keep the order they started in (the lower track first). A held SILT note or a ringing cymbal stops only when it is left out three times within about 43 ms, not for a moment's overload. Nothing on the screen shows it (the CPU sign was removed in v0.41)."]),
+    ("0.48", "METAL", ["JUNCTION's HAT: pages 2 and 3 now reshape its metal, each control a big change: AVAL crushes it, CAP and IND move and sharpen its band, BIAS thickens it, RES rings, CHAOS ring-modulates, LEAK chokes, PROBE brings the network up; QNTY thins or stretches the oscillators, POL adds a stick's tick, PULS rolls or echoes, SLEW darkens, MORPH sweeps the pitch, LAYER adds a clang under it, MEM makes each hit different, DIFF drives it. At their defaults the hat is as it was; a saved HAT with these controls moved sounds different now.",
+                      "CHORUS: SRC can take another CHORUS track again, so choruses chain (T2 choruses T1, T3 choruses T2). Only a true loop is refused: a track whose sound already comes back from this one (through SRC or ROUTE AUDIO TO) is silent as its source (two CHORUS tracks set to each other: both silent, as in v0.47).",
+                      "When the DSP runs out of time with many JUNCTION or SILT tracks at once, the hits that start first play whole and the rest fade out in under a millisecond, instead of being let in and out block by block (a crushed, crunchy sound). Hits struck together keep the order they started in (the lower track first). A held SILT note or a ringing cymbal stops only when it is left out three times within about 43 ms, not for a moment's overload. Nothing on the screen shows it (the CPU sign was removed in v0.41)."]),
     ("0.47", "PLUNK", ["JUNCTION: CYMBAL's RING adds a thumb piano's plunk from 97 up, pitched by TUNE and the note, DEC its length. At 96 and below CYMBAL sounds as before; a pattern saved with RING over 96 gains the plunk (turn RING to 96 for the old sound).",
                       "Sample recording: a take you keep goes to the +Drive's RECORDED folder as before, and then leaves the recording area: unless you answer NO at ASSIGN, it moves into the project's own sample memory; answered NO, it leaves the project and stays on the +Drive only (the box says ON +DRIVE), as on the Digitakt II. The recording area no longer fills up with kept takes (a take left at TRIM or NAME, or one the +Drive could not take, stays there as before).",
                       "CHORUS: its SRC never takes a track that is itself an FX machine, so two CHORUS tracks set to each other no longer feed back (they could get very loud). A pattern that chained one CHORUS into another through SRC is silent on the second now: chain effects with ROUTE AUDIO TO instead.",
