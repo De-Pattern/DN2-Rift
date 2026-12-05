@@ -6,6 +6,13 @@
 `407ac2a5` (the common point with `rc/v0.47`) to `3a960ee6`: `perc/guard.py`, `perc/program.py`,
 `waverider/dsp.py`, the runner's `dcrush`, `gate_sharc.py`, `emu_machine_sweep.py`, one test, the manual's line.
 
+**Fired again (2026-12-05, 06:59 UTC, after the second commit)** with the build session's line: v0.48,
+`rc/v0.48`, `3a960ee6`, last released tag `v0.45`, the diff to be read from `rc/v0.47` at `99fcca7f`. The same
+commit (`rc/v0.48` has not moved), and that range lies inside the one this report read: `99fcca7f` already
+holds the two gate-test fixes (`emu_machine_sweep.py`, the runner following `glass.coldfire.ON`), the rest is
+the same fourteen files. No second pass, nothing new: the report stands as first pushed at `133194fa`, 9
+minutes after the first firing.
+
 **How it was done: by reading, and four small things run here.** No emulator, no SHARC runner, no stock
 firmware, no bench repository: this scheduled run was given `DN2-Rift` only (`DN2-Rift-bench` refused, and a
 run cannot add a repository), so the users' reports could not be read and nothing was played. The tree's unit
