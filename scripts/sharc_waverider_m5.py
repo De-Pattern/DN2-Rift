@@ -5878,10 +5878,16 @@ def step_dcrush(init, sound, machines) -> dict:
                 run = seg.count("x")
                 n = run if n is None else min(n, run)
         return n
+    def first_run(row):                 # (the v0.49 review's 2X-B1: the first hit's first unbroken run, G-B3's own symptom)
+        seg = row[2:2 + every].lstrip(".f")
+        return len(seg) - len(seg.lstrip("x")) if seg.startswith("x") else None
     if "K2 SAFE" in out:
         short = {kinds[t][0]: shortest(r) for t, r in out["K2 SAFE"]["rows"].items() if shortest(r) is not None}
-        print(f"    dcrush K2 SAFE: each track's shortest heard hit, blocks: {short}", flush=True)
+        firsts = {kinds[t][0]: first_run(r) for t, r in out["K2 SAFE"]["rows"].items() if first_run(r) is not None}
+        print(f"    dcrush K2 SAFE: each track's shortest heard hit, blocks: {short}; the first hit's first run: {firsts}", flush=True)
         checks["K2 SAFE: every hit heard at all is heard for at least 4 blocks"] = all(v >= 4 for v in short.values())
+        checks["K2 SAFE: every first hit heard at all runs unbroken for at least 4 blocks (no block and a fade)"] = \
+            all(v >= 4 for v in firsts.values())
     # RIFT v0.49 (Discord Q-R-1, QA's plan 1 (c): "two drum voices should fit"): two of the dearest JUNCTION tracks
     # alone (CYMBAL with the plunk, HAT open), struck together; at K2 nothing is left out
     two = {0: (DB.panel_knobs("CYMBAL", RING=120), 48.0), 1: (DB.panel_knobs("HAT", OPEN=60), 51.0)}
@@ -5906,6 +5912,18 @@ def step_dcrush(init, sound, machines) -> dict:
     sk2 = m2.word(r2["state"].state, G.SKIPS) if r2["ok"] else None
     print(f"    dcrush two JUNCTION tracks alone, K2 SAFE: ok={r2['ok']} skips={sk2}", flush=True)
     checks["two JUNCTION tracks alone (CYMBAL plunk, HAT open), K2 SAFE: nothing left out"] = bool(r2["ok"]) and sk2 == 0
+    # RIFT v0.49 (the v0.49 review's 2Q-B1; QA's plan 2 for Discord Q-R-2): one CLAP track alone, 24 hits 12 blocks
+    # apart, K2 SAFE: nothing left out
+    one = {0: (DB.panel_knobs("CLAP", REBD=100), 50.0)}
+    b2["b"] = 0
+
+    def fb3(b):
+        b2["b"] = b
+        return dd_frame(sound, machines, one, trig=(0,) if b % 12 == 2 and b < 2 + 24 * 12 else ())
+    r3 = run_blocks(init, fb3, 2 + 24 * 12, extra_hooks=hooks2)
+    sk3 = m2.word(r3["state"].state, G.SKIPS) if r3["ok"] else None
+    print(f"    dcrush one CLAP track alone, 24 hits, K2 SAFE: ok={r3['ok']} skips={sk3}", flush=True)
+    checks["one CLAP track alone, 24 hits, K2 SAFE: nothing left out"] = bool(r3["ok"]) and sk3 == 0
 
     def fade_ok(last, first, end, where=""):
         if last is None or not (abs(last) < 2.0):
@@ -6270,7 +6288,9 @@ def step_gmode(init, sound, machines) -> dict:
     # built at the trig), more than LOOSE's quarter off a capped word (62,500 at COST_CAP), so at 200,000 SAFE and
     # LOOSE fitted the same two (starts near 67k, 149k, 231k into the frame, the limit near 400k). At 160,000 SAFE
     # expects 200,000 (a start by about 200k: two) and LOOSE 150,000 (by about 250k: three)
-    own_word = (5 << G.STAMP_SHIFT) | 160_000
+    # RIFT v0.49 (JUNCTION's strike about a fifth cheaper: at 160,000 SAFE and LOOSE fitted the same three): 200,000,
+    # SAFE expecting 250,000 (two start) and LOOSE 187,500 (three)
+    own_word = (5 << G.STAMP_SHIFT) | 200_000
     md = {k: run((M, k), own_word, True) for k in (0, 1, 2)}
     okm = all(x["ok"] and x["finite"] for x in md.values())
     # (a voice's first sound is the block after its strike: the strike block's measure is the voices left
