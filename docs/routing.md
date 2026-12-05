@@ -22,7 +22,7 @@ DSP's part is RIFT's.
 - **wr_rz:**
   - It runs at the first instruction of stock's per-track routing (sw 0x1c1f1e), after stock's FX sends have read the voices' lanes.
   - It checks the record (magic, sum), then zeroes the lanes of every voice whose track is routed to a track whose FX machine ran this block or the one before (SINK | PREV), and makes SRC for the next block.
-  - v0.49: then UP for the next block (`deps`, model `closure`): for every track whose FX ran (SINKS), the tracks routed to it and the one its CHORUS read through SRC (CS, set by CHORUS's render and cleared here), closed transitively. CHORUS on track t reads nothing from SRC s when t is in UP[s] (a loop); a chain is read. With no FX run, UP is zeroed and nothing else is done.
+  - v0.49: then UP for the next block (`deps`, model `closure`): for every track whose FX ran (SINKS), the tracks routed to it and the one its CHORUS read through SRC (CS, set by CHORUS's render and cleared here), closed transitively. CHORUS or CONTACT on track t reads nothing from SRC s when t is in UP[s] (a loop); a chain is read; both write CS. With no CS set this block (nothing asked for a track through SRC), UP is zeroed and the closure not run.
   - The per-track block the FX reads (SM.TRK_BUF, made by 0x1c244d from the voices' own blocks) is untouched.
   - Its code is in L2 at 0x200b4000 (mverb's room) and its words are at 0x200b46c0 (0x200b4700 until v0.48).
 - **Tests:**

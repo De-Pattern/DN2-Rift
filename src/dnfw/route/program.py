@@ -263,13 +263,19 @@ def deps(p: Prog, L: Layout) -> None:
     Clobbers R0, R2, R9, R12, R13, I1, I4 and the words k1, k2, v, s, m"""
     D = L.D
 
-    def none_ran():                            # no FX ran (so no CHORUS set CS either): UP all 0
+    def none_ran():                            # no CHORUS or CONTACT asked for a track (CS all 0): UP all 0
         p.iconst(12, D["up0"])
         p.seti(4, 12)
         p.iconst(0, 0)
         p.loop_r(10, 16, lambda: p.stpost(4, 0), one=11)
-    p.ld(0, D["sinks"])
-    p.ifz(0, "EQ", none_ran, lambda: _deps(p, L))
+    # (v0.49, its review's R-C1 and O1: nothing asked for a track through SRC this block (CS all 0, so no FX ran
+    # either way that matters): UP is 0 and the closure not run. A source first asked for on the next block is
+    # read for that one block before UP has it: one block cannot run away)
+    p.iconst(12, D["cs0"])
+    p.seti(4, 12)
+    p.iconst(2, 0)
+    p.loop_r(10, 16, lambda: (p.ldpost(0, 4), p.iop(2, 2, "OR", 0)), one=11)
+    p.ifz(2, "EQ", none_ran, lambda: _deps(p, L))
 
 
 def _deps(p: Prog, L: Layout) -> None:
@@ -328,6 +334,8 @@ def _deps(p: Prog, L: Layout) -> None:
 
 def closure(src, cs, sinks: int) -> list[int]:
     """deps() in Python: UP[16] from SRC[16], CS[16] and SINKS"""
+    if not any(cs):
+        return [0] * 16
     up = [(int(src[x]) | int(cs[x])) & 0xFFFFFFFF if sinks >> x & 1 else 0 for x in range(16)]
     for k in range(16):
         if up[k]:
