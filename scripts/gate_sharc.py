@@ -96,6 +96,8 @@ if _rift():
 
 def parts() -> list[list[str]]:
     want = [x for x in default_steps() if not (_rift() and x in RIFT_GONE)]   # RIFT: the runner drops these
+    # (the v0.49 review's 2X-B2: a step named in GROUPS and not in the runner's default list was dropped without a word)
+    assert all(s in want for g in GROUPS for s in g), [s for g in GROUPS for s in g if s not in want]
     out = [[s for s in g if s in want] for g in GROUPS]
     out = [g for g in out if g]
     left = [s for s in want if not any(s in g for g in out)]
