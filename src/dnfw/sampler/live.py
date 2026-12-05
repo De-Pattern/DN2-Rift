@@ -154,8 +154,10 @@ class Harness:
         from ..perc import live as PL
         self.words.update(PL.table_words(PL.layout()))
         tb = P.tables_bytes()                   # v0.18: the DT2 reader's coefficients
-        # RIFT v0.49: only their link copy in DDR, as the ColdFire leaves it: the program copies it into L2
-        # itself (tables_l2), so a copy that went wrong fails every model comparison (the v0.49 review's 2M-C2)
+        # (at their layout address, which the tests' references read too; RIFT v0.49: and the link copy in DDR the
+        # program copies them from. The copy itself is held word for word by the runner's smpcost, on the SHARC)
+        self.words.update({self.L.T["poly"] + 4 * k: struct.unpack_from("<I", tb, 4 * k)[0]
+                           for k in range(len(tb) // 4)})
         from ..waverider import dsp as _dsp
         self.words.update({_dsp.SMP_TABLES_DDR + 4 * k: struct.unpack_from("<I", tb, 4 * k)[0]
                            for k in range(len(tb) // 4)})

@@ -28,7 +28,7 @@ report's, decided by the build session, 2026-12-05.
 | 2S-B1 the ease on trust for SILT | taken | keyed on JUNCTION's stamp alone (`guard.EASE_STAMP`) |
 | 2X-B2 the gate drops an unknown step | taken | `gate_sharc.parts` asserts every GROUPS name is a default step |
 | 2M-C1 the L2 table copied once | taken in part | the flag cleared on every block the link's tables are out, so tables sent again are copied again; nothing else laid out in its span (test); O2 (the copy before any note) deferred (v0.50) |
-| 2M-C2 the harness seeds L2 | taken | DDR only: the program's copy is what every model comparison now reads |
+| 2M-C2 the harness seeds L2 | declined | tried: sixteen sampler tests read the table at its layout address through their own references, so the harness must hold it there; the copy itself is held word for word on the SHARC by `smpcost` |
 | 2J-C1 TRANS in no unit test | taken | JUNC 64 on every type, two hits, bit for bit |
 | 2J-C2 the interpreter can't see I0/I3/I5 | taken | FASCIA's Prog refuses a post-modify through them, both modes (`ldpost`, `stpost`, `par`) |
 | 2E-C1 expectations 1.21 to 1.39 x | taken | ratios counted again on LEAN (60 panels a type): EXPECT 53/76/99/91/113/61 thousand (1.20 to 1.27 x the heavy panel's strike) |
