@@ -452,7 +452,10 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None):
             # RIFT v0.45: ANALOG 2's filters (filter types 6..10, a2f.asm, CALLed at the walk's end) on every slot
             # whose filter is one: the pass's run-mode model on the same memory, after the walk's models
             from dnfw.a2filters import design as _A2D, program as _A2P    # noqa: PLC0415
-            if any(frame_word(st, FR.header_offset(FR.FILTER, t)) in _A2D.TYPES for t in range(16)):
+            from dnfw.glass import coldfire as _GLCm                       # noqa: PLC0415
+            # (RIFT v0.46: only while they are in the build: with glass.coldfire.ON False no slot's filter calls them,
+            # and the model must not either; the v0.46 laptop gate's glass step caught the model running them)
+            if _GLCm.ON and any(frame_word(st, FR.header_offset(FR.FILTER, t)) in _A2D.TYPES for t in range(16)):
                 _A2P.run(mem)
                 for t in model:
                     buf = m2.word(st, PP.BUFFERS + 4 * t) or 0
