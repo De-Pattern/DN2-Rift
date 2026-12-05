@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-05T01:41:43+00:00",
+ "updated": "2026-12-05T01:43:48+00:00",
  "note": "Gating on the owner's laptop runner (v0.47, source 407ac2a).",
  "gates": [
   {
    "label": "v0.47 \u00b7 full gate (laptop)",
-   "done": 35,
+   "done": 36,
    "total": 75,
-   "frac": 0.467,
-   "status": "running: sharc_waverider_m5",
+   "frac": 0.48,
+   "status": "running: waverider_menu",
    "state": "run",
    "last": [
-    "CONTACT: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): CONTACT (on FASCIA's records):",
     "CHORUS: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): CHORUS (on FASCIA's records): M",
     "SMEAR: MACHINE SEL, its start, its two pages, LFO names (ColdFire): SMEAR: MACHINE SEL gives it its own",
-    "MACHINE SEL's logos: RIFT's machines, DRUM and SAMP; stock's picture kept (ColdFire): MACHINE SEL: FASC"
+    "MACHINE SEL's logos: RIFT's machines, DRUM and SAMP; stock's picture kept (ColdFire): MACHINE SEL: FASC",
+    "GRID allocate slice locks (ColdFire): GRID's ALLOCATE SLICE: LINEAR locks slices 1..3 on three placed t"
    ],
-   "log_written": "20:40"
+   "log_written": "20:43"
   }
  ]
 }
