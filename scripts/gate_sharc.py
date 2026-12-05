@@ -51,6 +51,7 @@ GROUPS = (("wipe",), ("stock",), ("garbage",), ("stress",), ("chords",), ("smp",
           ("junction",),          # RIFT v0.43: JUNCTION (type 22) bit-exact, every type, two at once, a machine switch, a negative control
           ("dstress",),           # RIFT: sixteen JUNCTION voices under the guard
           ("dcrush",),            # RIFT v0.48: seven JUNCTION tracks struck together: whole hits, no flicker
+          ("dhold",),             # RIFT v0.48 (its review's G-B1): a held SILT note survives three late blocks far apart
           ("mixcut",),            # RIFT v0.32: SILT, FASCIA, CONTOUR with FDBK: no voice stolen at its second left-out block
           ("gmode",),             # RIFT v0.31: the GUARD setting (SAFE, LOOSE, OFF) and the walk's cost stamps
           ("gfloor",),            # RIFT v0.41 (the second review's 2-G1): the strike floor through LOOSE and OFF
