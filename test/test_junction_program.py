@@ -203,3 +203,25 @@ def test_v047_the_guard_expects_the_layer_only_where_it_sounds(ty, kw, want, slo
         p.r[9], p.r[10] = 0, trig
         P.guard_expect(T_WORD)(p)
         assert p.r[9] == exp, (ty, kw, slot, trig, p.r[9])
+
+
+@pytest.mark.parametrize("idx", range(8, 24))
+def test_v049_hat_pages_2_and_3_bit_exact(idx):
+    """RIFT v0.49 (owner, 2026-12-05): each of HAT's page 2 and 3 knobs at both ends (and the defaults beside them),
+    the DSP bit for bit live.Voice: a hit, a second hit (MEM's draws, PULS's repeats, MORPH's sweep)"""
+    base = [int(x) for x in L.knobs("HAT", OPEN=40)]
+    for v in (0, 127):
+        kn = list(base)
+        kn[idx] = v
+        a, b, first = B.compare(lambda k, kn=kn: kn, {1: 60.0, 20: 67.0}, 36, vel=100)
+        assert first is None, (L.KNOBS[idx], v, first)
+
+
+def test_v049_hat_all_pages_moved_bit_exact():
+    random.seed(49)
+    for _ in range(4):
+        kn = [int(x) for x in L.knobs("HAT")]
+        for i in range(1, 24):
+            kn[i] = random.randint(0, 127)
+        a, b, first = B.compare(lambda k, kn=kn: kn, {1: 60.0, 14: 48.0}, 30, vel=random.randint(20, 127))
+        assert first is None, (kn, first)

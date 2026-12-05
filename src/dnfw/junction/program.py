@@ -58,6 +58,8 @@ MET = St().w("mon", "menv", "mk", "mgs", "mgn", "mrng", "mnq").w("mph", n=LV.M_O
 MET.w("mosc", "hold", "hc", "si", "snx", "mz", "fenv", "fk", "sfin", "ha1", "ha2", "bb", "ba1", "ba2", "ng", "hw", "bw", "gb")
 MET.w("st", n=4).w("sg", n=4)
 MET.w("fixc")                                  # RIFT v0.46: the voice's coefficients fixed for its hit (the L1 voice copy is full)
+# RIFT v0.49: HAT's pages 2 and 3 (live.Hit's words, 0 or 1 when not moved; the voice's SLY, CHC, CHX)
+MET.w("slw", "sly", "msw", "dw", "rmx", "crush", "chc", "chx", "qa", "qg")
 MET_WORDS = MET.n
 def _met_place_ok() -> bool:                     # (the v0.44 review's M-C2)
     from ..waverider import dsp as _d
@@ -690,11 +692,14 @@ class JG(OP.OG):
         self.iset(self.M("mon", isint=True), 1)
 
     def metal_hit(self) -> None:
-        """live.Hit's METAL words and Voice.trig's start of it (a HAT trig)"""
+        """live.Hit's METAL words and Voice.trig's start of it (a HAT trig); RIFT v0.49: pages 2 and 3 (hat_pages)"""
         p, C = self.p, self.L.C
         V, Vi, c = self.V, self.Vi, self.c
+        e = self.e
         self.set(c("x"), self.e(7) * k(LV.INV127))
         self.set(c("r0"), k(LV.M_BASE) * c("tune"))
+        self.set(c("pn"), (e(16) - k(64.0)) * k(3.0 / 63.0))        # QNTY over 64's stretch
+        self.set(c("en"), exp2f((e(21) * k(LV.INV127)) * k(-2.0)))  # LAYER's drop
         for i in range(LV.M_OSC):
             def lo(i=i):
                 self.set(c("ir0"), c("x") * k(2.0))
@@ -704,16 +709,130 @@ class JG(OP.OG):
                 self.set(c("ir0"), (c("x") - k(0.5)) * k(2.0))
                 self.set(c("fi"), k(LV.M_808[i]) * (k(1.0) - c("ir0")) + k(LV.M_WIDE[i]) * c("ir0"))
             self.cmp(c("x"), "LT", k(0.5), lo, hi)
+            self.cmp(e(16), "GT", k(64.0), lambda: self.set(c("fi"), c("fi") * (k(1.0) + (c("fi") - k(1.0)) * c("pn"))))
+            if i < 3:
+                self.cmp(e(21), "NE", k(0.0), lambda: self.set(c("fi"), c("fi") * c("en")))
             self.set(self.M("minc", i), mn((c("r0") * c("fi")) * k(float(F(F(1.0) / F(LV.FS)))), k(LV.M_INC_MAX)))
             self.set(self.M("mph", i), k(LV.M_PH0[i]))
         self.set(c("pn"), self.e(4) * k(LV.INV127))
         self.set(c("en"), (k(0.02) + k(0.4) * (c("pn") * c("pn"))) * exp2f((self.e(3) - k(64.0)) * k(1.0 / 64.0)))
+        self.cmp(e(14), "NE", k(127.0), lambda: (
+            self.set(c("pn"), e(14) * k(LV.INV127)),
+            self.set(c("en"), c("en") * (k(0.04) + k(0.96) * (c("pn") * c("pn"))))))
         self.rt("j_mk", self.mk_of_en)
         self.set(self.M("mgs"), ((self.e(6) * k(LV.INV127)) * c("vv")) * k(LV.M_GS))
         self.set(self.M("mgn"), ((self.e(5) * k(LV.INV127)) * c("vv")) * k(LV.M_GN))
         self.set(self.M("menv"), k(1.0))
         self.layer_words(1, LV.M_HA1, LV.M_HA2, (LV.M_BB, LV.M_BA1, LV.M_BA2), LV.M_NG, 1.0, 0.5, LV.M_GB)
+        self.rt("j_hat", self.hat_pages)
         self.iset(self.M("mon", isint=True), 1)
+
+    def hat_pages(self) -> None:
+        """RIFT v0.49: live.Hit's HAT pages 2 and 3 (each word changed only when its knob is moved) and Voice.trig's
+        MEM; after metal_hit's minc, mph, mk, mgs, mgn, menv and layer_words"""
+        p, c, e, M = self.p, self.c, self.e, self.M
+        for nm in ("slw", "sly", "msw", "dw", "rmx", "chx", "qa", "qg"):
+            self.fz(M(nm))
+        self.iset(M("crush", isint=True), 1)
+        self.iset(M("chc", isint=True), 0)
+        self.cmp(e(21), "NE", k(0.0), lambda: self.set(M("dw"), (e(21) * k(LV.INV127)) * k(1.5)))
+
+        def fewer():                            # QNTY under 64: NQ = 1 + int(k 5/64) oscillators
+            self.ev(w(e(16) * k(5.0 / 64.0)), 0)
+            p.trunc(0, 0)
+            p.iconst(12, 1)
+            p.iop(0, 12, "+", 0)
+            p.st(self.L.C["cnt1"], 0)
+            for i in range(LV.M_OSC):
+                self.ld(0, self.ci("cnt1"))
+                p.iconst(1, i)
+                p.if_(0, "GT", 1, lambda i=i: self.fz(M("mph", i)),
+                      lambda i=i: (self.fz(M("minc", i)), self.set(M("mph", i), k(0.5))), kind="i")
+            self.ld(0, self.ci("cnt1"))
+            p.iconst(12, 0)
+            p.float_(0, 0, 12)
+            p.st(self.L.C["x"], 0)
+            self.set(M("qa"), k(float(LV.M_OSC)) - c("x"))
+            self.set(M("qg"), k(6.0) * recip(c("x")))
+        self.cmp(e(16), "LT", k(64.0), fewer)
+        self.cmp(e(13), "NE", k(0.0), lambda: self.set(M("rmx"), e(13) * k(LV.INV127)))
+
+        def aval():
+            self.set(c("x"), e(8) * k(LV.INV127))
+            self.ev(w(k(38.0) * (c("x") * c("x")) + k(0.5)), 0)
+            p.trunc(0, 0)
+            p.iconst(12, 2)
+            p.iop(0, 12, "+", 0)
+            self.st(M("crush", isint=True), 0)
+        self.cmp(e(8), "NE", k(0.0), aval)
+
+        def band():                             # CAP, IND
+            self.set(c("x"), mn(k(10500.0) * exp2f((e(9) - k(64.0)) * k(1.0 / 16.0)), k(18000.0)))
+            self.set(c("fi"), mn(mx(k(1.0 / 2.4) * exp2f((k(64.0) - e(10)) * k(1.0 / 16.0)), k(1.0 / 32.0)), k(2.0)))
+            self.set(c("ir0"), c("x") * k(1.0 / LV.FS))
+            self.set(c("fi"), sin_turns(c("ir0")) * c("fi"))
+            self.set(c("en"), recip(k(1.0) + c("fi")))
+            self.set(M("bb"), c("fi") * c("en"))
+            self.set(M("ba1"), (k(-2.0) * sin_turns(c("ir0") + k(0.25))) * c("en"))
+            self.set(M("ba2"), (k(1.0) - c("fi")) * c("en"))
+        self.cmp(e(9), "NE", k(64.0), lambda: self.rt("j_hband", band),
+                 lambda: self.cmp(e(10), "NE", k(64.0), lambda: self.rt("j_hband", band)))
+
+        def bias():
+            self.set(c("x"), exp2f((e(11) * k(LV.INV127)) * k(-6.0)))
+            self.set(M("ha1"), expf(k(0.0) - k(LV.H_W1) * c("x")))
+            self.set(M("ha2"), expf(k(0.0) - k(LV.H_W2) * c("x")))
+        self.cmp(e(11), "NE", k(0.0), bias)
+        self.cmp(e(12), "NE", k(64.0), lambda: self.set(M("bw"), k(0.5) * exp2f((e(12) - k(64.0)) * k(1.0 / 12.0))))
+        self.cmp(e(15), "NE", k(100.0), lambda: self.set(M("ng"), k(LV.M_NG) * exp2f((e(15) - k(100.0)) * k(1.0 / 5.0))))
+        self.cmp(e(23), "NE", k(0.0), lambda: self.set(M("gb"), M("gb") * exp2f((e(23) * k(LV.INV127)) * k(5.0))))
+
+        def bursts():                           # POL's tick, PULS's three repeats
+            p.iconst(0, 0)
+            self.st(M("st", 0, isint=True), 0)
+            self.st(M("snx", isint=True), 0)
+            p.iconst(0, -1)
+            for i in (1, 2, 3):
+                self.st(M("st", i, isint=True), 0)
+            for i in range(4):
+                self.fz(M("sg", i))
+            self.cmp(e(17), "NE", k(0.0), lambda: self.set(M("sg", 0), (e(17) * k(LV.INV127)) * k(16.0)))
+            self.set(M("fk"), k(LV._decay(LV.H_TICK)))
+
+            def rep():
+                def roll():
+                    self.set(c("x"), k(0.06) * exp2f((k(64.0) - e(18)) * k(1.0 / 19.0)))
+                    for i in (1, 2, 3):
+                        self.set(M("sg", i), k(LV.H_ROLL[i - 1]))
+
+                def echo():
+                    self.set(c("x"), k(0.08) + k(0.17) * (k(1.0) - e(18) * k(1.0 / 64.0)))
+                    for i in (1, 2, 3):
+                        self.set(M("sg", i), k(LV.H_ECHO[i - 1]))
+                self.cmp(e(18), "GT", k(64.0), roll, echo)
+                self.set(c("x"), c("x") * k(FS))
+                for i in (1, 2, 3):
+                    self.ev(w(c("x") * k(float(i))), 0)
+                    p.trunc(0, 0)
+                    self.st(M("st", i, isint=True), 0)
+                self.set(M("fk"), M("mk"))
+            self.cmp(e(18), "NE", k(64.0), rep)
+        self.cmp(e(17), "NE", k(0.0), lambda: self.rt("j_hbursts", bursts),
+                 lambda: self.cmp(e(18), "NE", k(64.0), lambda: self.rt("j_hbursts", bursts)))
+        self.cmp(e(19), "NE", k(0.0), lambda: self.set(M("slw"), k(1.0) - expf(
+            k(0.0) - k(LV.H_WS) * exp2f((e(19) * k(LV.INV127)) * k(-6.5)))))
+        self.cmp(e(20), "NE", k(64.0), lambda: self.set(M("msw"), exp2f(((e(20) - k(64.0)) * k(1.0 / 64.0)) * k(0.04))))
+
+        def mem():                              # Voice.trig's MEM: three draws of METAL's noise
+            self.set(c("x"), e(22) * k(LV.INV127))
+            self.set(c("ir0"), exp2f(c("x") * Fn_bm()))
+            for i in range(LV.M_OSC):
+                self.set(M("minc", i), mn(M("minc", i) * c("ir0"), k(LV.M_INC_MAX)))
+            self.set(c("ir0"), (c("x") * k(0.8)) * Fn_bm())
+            self.set(M("mgs"), M("mgs") * (k(1.0) + c("ir0")))
+            self.set(M("mgn"), M("mgn") * (k(1.0) - c("ir0")))
+            self.set(M("menv"), k(1.0) + (c("x") * k(0.5)) * Fn_bm())
+        self.cmp(e(22), "NE", k(0.0), mem)
 
     def mk_of_en(self) -> None:
         """RIFT v0.46: the layer's decay a sample for an e-fold time of EN seconds (one routine for three callers)"""
@@ -798,7 +917,12 @@ class JG(OP.OG):
                 self.set(ph, ph + self.M("minc", i))
                 self.cmp(ph, "GE", k(1.0), lambda ph=ph: self.set(ph, ph - k(1.0)))
                 self.cmp(ph, "LT", k(0.5), lambda: self.set(c("d"), c("d") + k(1.0)),
-                         lambda: self.set(c("d"), c("d") - k(1.0)))
+                         lambda: (self.set(c("d"), c("d") - k(1.0)), self.set(c("o"), k(0.0) - c("o"))))
+            # RIFT v0.49: HAT's QNTY under 64 (the silent ones' -1 each taken off) and CHAOS (the ring blended in)
+            self.cmp(self.M("qg"), "NE", k(0.0), lambda: self.set(c("d"), (c("d") + self.M("qa")) * self.M("qg")))
+            self.cmp(self.M("rmx"), "NE", k(0.0), lambda: self.set(
+                c("d"), c("d") + self.M("rmx") * (k(6.0) * c("o") - c("d"))))
+        self.set(c("o"), k(1.0))
         self.icmp(self.M("mosc", isint=True), "NE", 0, oscs)
         # RIFT v0.46: a burst on its sample (CLAP: SNX the next one's, -1 none)
         self.ld(13, self.Vi("n"))
@@ -830,7 +954,26 @@ class JG(OP.OG):
         self.set(f(4), c("m"))
         self.set(f(7), f(6))
         self.set(f(6), c("dv"))
-        self.set(c("y"), c("y") * self.M("ng") + (c("dn") * self.M("hw") + c("dv") * self.M("bw")) * self.M("gb"))
+        self.set(c("x"), c("dn") * self.M("hw") + c("dv") * self.M("bw"))
+        # RIFT v0.49: HAT's LAYER (the oscillators unfiltered), SLEW (a low-pass), AVAL (the rate held down)
+        self.cmp(self.M("dw"), "NE", k(0.0), lambda: self.set(c("x"), c("x") + c("m") * self.M("dw")))
+
+        def slew():
+            self.set(self.M("sly"), self.M("sly") + self.M("slw") * (c("x") - self.M("sly")))
+            self.set(c("x"), self.M("sly"))
+        self.cmp(self.M("slw"), "NE", k(0.0), slew)
+
+        def crush():
+            self.icmp(self.M("chc", isint=True), "EQ", 0, lambda: self.set(self.M("chx"), c("x")))
+            self.set(c("x"), self.M("chx"))
+            self.ld(13, self.M("chc", isint=True))
+            p.iconst(12, 1)
+            p.iop(13, 12, "+", 13)
+            self.ld(14, self.M("crush", isint=True))
+            p.if_(13, "GE", 14, lambda: p.iconst(13, 0), kind="i")
+            self.st(self.M("chc", isint=True), 13)
+        self.icmp(self.M("crush", isint=True), "NE", 1, crush)
+        self.set(c("y"), c("y") * self.M("ng") + c("x") * self.M("gb"))
 
     def burst(self) -> None:
         """RIFT v0.46: CLAP's burst SI (live.Voice.block's): its gain onto FENV, the tail's onto MENV at the last; SNX
@@ -1255,6 +1398,11 @@ class JG(OP.OG):
         p.st(C["outp"], 0)
         self.fz(c("peak"))
         self.fz(c("ratio"))                     # RIFT v0.44: the network's own peak this block (coefs is done with it)
+
+        def morph():                            # RIFT v0.49: HAT's MORPH, a block at a time
+            for i in range(LV.M_OSC):
+                self.set(self.M("minc", i), mn(self.M("minc", i) * self.M("msw"), k(LV.M_INC_MAX)))
+        self.icmp(self.M("mon", isint=True), "NE", 0, lambda: self.cmp(self.M("msw"), "NE", k(0.0), morph))
 
         def sample():
             def net():

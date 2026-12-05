@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ..organ.live import F, DT, recip, exp2f, sin_turns, xs_bi
+from ..organ.live import F, DT, recip, exp2f, expf, sin_turns, xs_bi
 
 FS = 48000
 SUB = 32
@@ -70,6 +70,13 @@ def _bp(fc, q):
 
 
 M_HA1, M_HA2 = _hp_a(7500.0), _hp_a(7000.0)
+# RIFT v0.49: HAT's pages 2 and 3 (Hit, Voice)
+H_CHD = tuple(F(x) for x in (1.0, -1.0, 0.6, -0.6, 0.3, -0.3))   # CHAOS's pull, an oscillator each
+H_W1, H_W2 = F(2.0 * 3.141592653589793 * 7500.0 / 48000.0), F(2.0 * 3.141592653589793 * 7000.0 / 48000.0)
+H_WS = F(2.0 * 3.141592653589793 * 18000.0 / 48000.0)
+H_TICK = F(0.004)
+H_ROLL = (F(0.8), F(0.7), F(0.6))
+H_ECHO = (F(0.5), F(0.25), F(0.125))
 M_INC_MAX = F(0.499)                      # RIFT v0.44 (QA M-C1): an oscillator held under half the rate
 M_BB, M_BA1, M_BA2 = _bp(10500.0, 1.2)
 
@@ -298,6 +305,8 @@ class Hit:
             self.bb, self.ba1, self.ba2 = F(al * ia), F(F(F(-2.0) * cs) * ia), F(F(F(1.0) - al) * ia)
             self.ha1, self.ha2 = PK_HA1, F(1.0)
             self.ng, self.hw, self.bw, self.gb = F(1.0), PK_HW, F(1.0), PK_GB
+        self.slw, self.msw, self.dw, self.rmx, self.crush, self.qn = F(0.0), F(0.0), F(0.0), F(0.0), 1, M_OSC
+        self.qa, self.qg = F(0.0), F(0.0)
         if self.metal:
             dz = _q(kn[7])
             ra = []
@@ -308,13 +317,79 @@ class Hit:
                 else:
                     a = F(F(dz - F(0.5)) * F(2.0))
                     ra.append(F(F(M_808[i] * F(F(1.0) - a)) + F(M_WIDE[i] * a)))
+            # RIFT v0.49 (owner, 2026-12-05: HAT's pages 2 and 3 "drastic", the next release): each knob reshapes
+            # METAL, and at its default leaves it as v0.48's, bit for bit (each change only when the knob is moved)
+            if kn[16] > 64:                     # QNTY over 64: the partials stretched apart (each r x (1 + 3 (r - 1)) at 127)
+                sq_ = F(F(F(kn[16]) - F(64.0)) * F(3.0 / 63.0))
+                ra = [F(r * F(F(1.0) + F(F(r - F(1.0)) * sq_))) for r in ra]
+            if kn[21] != 0:                     # LAYER: the lower three down to two octaves, and heard unfiltered
+                ly = exp2f(F(_q(kn[21]) * F(-2.0)))
+                ra = [F(r * ly) if i < 3 else r for i, r in enumerate(ra)]
+                self.dw = F(_q(kn[21]) * F(1.5))
             hz = F(M_BASE * tune)
             self.minc = [min(F(F(hz * r) * F(F(1.0) / F(FS))), M_INC_MAX) for r in ra]   # (QA M-C1: under Nyquist)
+            if kn[16] < 64:                     # QNTY under 64: fewer oscillators (one at 0), as loud
+                nq = 1 + int(F(F(kn[16]) * F(5.0 / 64.0)))
+                self.minc = [m if i < nq else F(0.0) for i, m in enumerate(self.minc)]
+                self.mph = [F(0.0) if i < nq else F(0.5) for i in range(M_OSC)]
+                self.qn = nq
+                self.qa = F(float(M_OSC - nq))   # the silent ones' -1 each, taken off
+                self.qg = F(F(6.0) * recip(F(float(nq))))
+            if kn[13] != 0:                     # CHAOS: the oscillators ring-modulated (the 808's metal)
+                self.rmx = _q(kn[13])
             op = _q(kn[4])
             tau = F(F(F(0.02) + F(F(0.4) * F(op * op))) * exp2f(_c(kn[3])))
+            if kn[14] != 127:                   # LEAK: shorter, to a twenty-fifth at 0
+                lq = _q(kn[14])
+                tau = F(tau * F(F(0.04) + F(F(0.96) * F(lq * lq))))
             self.mk = _decay(tau)
             self.mgs = F(F(_q(kn[6]) * F(vel)) * M_GS)
             self.mgn = F(F(_q(kn[5]) * F(vel)) * M_GN)
+            if kn[8] != 0:                      # AVAL: the layer crushed (its rate held down, 1/2 .. 1/40)
+                aq = _q(kn[8])
+                self.crush = 2 + int(F(F(F(38.0) * F(aq * aq)) + F(0.5)))
+            if kn[9] != 64 or kn[10] != 64:     # CAP: the band's centre, +-4 octaves; IND: its Q, 0.25..16
+                fc = min(F(F(10500.0) * exp2f(F(F(F(kn[9]) - F(64.0)) * F(1.0 / 16.0)))), F(18000.0))
+                q2 = F(F(1.0 / 2.4) * exp2f(F(F(F(64.0) - F(kn[10])) * F(1.0 / 16.0))))   # 1 / (2 Q)
+                q2 = min(max(q2, F(1.0 / 32.0)), F(2.0))
+                t = F(fc * F(1.0 / FS))
+                sn, cs = sin_turns(t), sin_turns(F(t + F(0.25)))
+                al = F(sn * q2)
+                ia = recip(F(F(1.0) + al))
+                self.bb, self.ba1, self.ba2 = F(al * ia), F(F(F(-2.0) * cs) * ia), F(F(F(1.0) - al) * ia)
+            if kn[11] != 0:                     # BIAS: the high-passes down six octaves (thick, trashy)
+                b = exp2f(F(_q(kn[11]) * F(-6.0)))
+                self.ha1 = expf(F(F(0.0) - F(H_W1 * b)))
+                self.ha2 = expf(F(F(0.0) - F(H_W2 * b)))
+            if kn[12] != 64:                    # RES: the band's level, 1/40 .. 15 x
+                self.bw = F(F(0.5) * exp2f(F(F(F(kn[12]) - F(64.0)) * F(1.0 / 12.0))))
+            if kn[15] != 100:                   # PROBE: the network's share, none .. 40 x
+                self.ng = F(M_NG * exp2f(F(F(F(kn[15]) - F(100.0)) * F(1.0 / 5.0))))
+            if kn[23] != 0:                     # DIFF: driven into the output's saturation (to 32 x)
+                self.gb = F(self.gb * exp2f(F(_q(kn[23]) * F(5.0))))
+            tick, rep = kn[17] != 0, kn[18] != 64
+            if tick or rep:                     # POL: a stick's tick at the start; PULS: three repeats
+                self.ns = 4 if rep else 1
+                self.st, self.sg = [0, -1, -1, -1], [F(0.0)] * 4
+                if tick:
+                    self.sg[0] = F(_q(kn[17]) * F(16.0))
+                self.fk = _decay(H_TICK)
+                if rep:                         # over 64 a roll (60 ms apart to 6 ms), under it an echo (80 to 250 ms)
+                    if kn[18] > 64:
+                        sp = F(F(0.06) * exp2f(F(F(F(64.0) - F(kn[18])) * F(1.0 / 19.0))))
+                        g = H_ROLL
+                    else:
+                        sp = F(F(0.08) + F(F(0.17) * F(F(1.0) - F(F(kn[18]) * F(1.0 / 64.0)))))
+                        g = H_ECHO
+                    sp = F(sp * F(FS))
+                    for i_ in range(1, 4):
+                        self.st[i_] = int(F(sp * F(float(i_))))
+                        self.sg[i_] = g[i_ - 1]
+                    self.fk = self.mk
+            if kn[19] != 0:                     # SLEW: a low-pass from 18 kHz down to 200 Hz (closed, dull)
+                self.slw = F(F(1.0) - expf(F(F(0.0) - F(H_WS * exp2f(F(_q(kn[19]) * F(-6.5)))))))
+            if kn[20] != 64:                    # MORPH: the pitch swept down (under 64) or up, to 1.3 octaves in 0.1 s
+                self.msw = exp2f(F(_c(kn[20]) * F(0.04)))
 
 
 def _decay(t):
@@ -382,6 +457,7 @@ class Voice:
         self.menv = F(0.0)
         self.mf = [F(0.0)] * 8                    # h1x h1y h2x h2y bx1 bx2 by1 by2
         self.fenv, self.si, self.hc, self.mz = F(0.0), 0, 0, F(0.0)   # RIFT v0.46: the bursts, the hold
+        self.sly = F(0.0)                         # RIFT v0.49: SLEW's low-pass
 
     def trig(self, kn: list, note: float, vel: float):
         h = Hit(kn, note, vel)
@@ -397,9 +473,20 @@ class Voice:
         self.mon = h.layer                      # RIFT v0.44: METAL from each HAT trig (v0.46: the layer)
         self.mnq = False
         if self.mon:
-            self.mph = list(M_PH0)
+            self.mph = list(M_PH0) if h.qn == M_OSC else list(h.mph)
             self.menv = h.menv0
+            self.chc, self.chx = 0, F(0.0)
             self.fenv, self.si, self.hc = F(0.0), 0, 0
+            self.sly = F(0.0)
+            if h.metal and kn[22] != 0:         # RIFT v0.49: HAT's MEM: each hit different (pitch +-1 octave, tone, accent)
+                mq = _q(kn[22])
+                r1, r2, r3 = xs_bi(self.mrng), xs_bi(self.mrng), xs_bi(self.mrng)
+                pf = exp2f(F(mq * r1))
+                h.minc = [min(F(m * pf), M_INC_MAX) for m in h.minc]
+                bal = F(F(mq * F(0.8)) * r2)
+                h.mgs = F(h.mgs * F(F(1.0) + bal))
+                h.mgn = F(h.mgn * F(F(1.0) - bal))
+                self.menv = F(F(1.0) + F(F(mq * F(0.5)) * r3))
 
     def _coefs(self):
         h, v, j = self.h, self.v, self.j
@@ -429,6 +516,8 @@ class Voice:
         h, v, j, cond = self.h, self.v, self.j, self.cond
         if not self.mnq and not self.fixc:
             self._coefs()
+        if self.mon and h.msw != F(0.0):         # RIFT v0.49: HAT's MORPH, a block at a time
+            h.minc = [min(F(m * h.msw), M_INC_MAX) for m in h.minc]
         peak = npk = F(0.0)
         for i in range(SUB):
             n = self.n
@@ -482,12 +571,19 @@ class Voice:
             if self.mon:                        # RIFT v0.44: HAT's METAL (v0.46: SNARE's noise and CLAP's hands too)
                 sq = F(0.0)
                 if h.mosc:
+                    rm = F(1.0)
                     for k in range(M_OSC):
                         ph = F(self.mph[k] + h.minc[k])
                         if ph >= F(1.0):
                             ph = F(ph - F(1.0))
                         self.mph[k] = ph
                         sq = F(sq + F(1.0)) if ph < F(0.5) else F(sq - F(1.0))
+                        if ph >= F(0.5):
+                            rm = F(F(0.0) - rm)
+                    if h.qg != F(0.0):            # RIFT v0.49: QNTY under 64 (the silent ones' -1 each taken off)
+                        sq = F(F(sq + h.qa) * h.qg)
+                    if h.rmx != F(0.0):           # RIFT v0.49: CHAOS, the ring (their product) blended in
+                        sq = F(sq + F(h.rmx * F(F(F(6.0) * rm) - sq)))
                 if self.si < h.ns and n == h.st[self.si]:     # a burst (CLAP)
                     self.fenv = F(self.fenv + h.sg[self.si])
                     if self.si == h.ns - 1:
@@ -513,7 +609,20 @@ class Voice:
                 bo = F(F(F(h.bb * F(src - f[5])) - F(h.ba1 * f[6])) - F(h.ba2 * f[7]))
                 f[5], f[4] = f[4], src
                 f[7], f[6] = f[6], bo
-                y = F(F(y * h.ng) + F(F(F(h2 * h.hw) + F(bo * h.bw)) * h.gb))
+                x = F(F(h2 * h.hw) + F(bo * h.bw))
+                if h.dw != F(0.0):              # RIFT v0.49: HAT's LAYER, the oscillators unfiltered
+                    x = F(x + F(src * h.dw))
+                if h.slw != F(0.0):             # RIFT v0.49: HAT's SLEW
+                    self.sly = F(self.sly + F(h.slw * F(x - self.sly)))
+                    x = self.sly
+                if h.crush != 1:                # RIFT v0.49: HAT's AVAL, the layer's rate held down
+                    if self.chc == 0:
+                        self.chx = x
+                    x = self.chx
+                    self.chc += 1
+                    if self.chc >= h.crush:
+                        self.chc = 0
+                y = F(F(y * h.ng) + F(x * h.gb))
             y = F(_sat(F(y * OUT_IN)) * OUT_CEIL)     # bounded: never past -0.9 dB whatever the knobs
             out[i] = y
             peak = max(peak, F(abs(y)))
