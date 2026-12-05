@@ -95,3 +95,5 @@ probes, METAL's oscillators, the voice's copy in and out, the knobs and the rows
 20,834 -> 17,188 (the DT2 reader's coefficients from L2; its first block after power-on carries the one copy,
 27,007). EXPECT from these (KICK 53,000 .. CYMBAL 126,000); JUNCTION_FLOOR 53,000. DSP image 1,046,942 of 1,048,575
 before the knobs' fix (1,633 to spare).
+
+v0.49 LEAN (rc, `a1e5e03e`), the second review's count, 2026-12-05 (`REVIEW-v0.49.md`, its first part): objects from `sharc_code.json` against v0.48 METAL (`f94aadfa`): `fascia` 159,374 -> 158,488 bytes (-886), `smp` 25,062 -> 25,136 (+74), the others unchanged; the image's room not counted (by the objects, near 1,603). **No cycle and no DSL step was measured by the review**; the cycles above are the build session's. Asked against measured on a strike (EXPECT over the row above): KICK 1.21, TOM 1.27, SNARE 1.31, CLAP 1.34, CYMBAL 1.35, HAT 1.39. From the model (`junction/live.py`): a voice is on for 100 ms where a CLAP at DEC 0 is heard for 32 and a closed HAT at DEC 0 for 69.
