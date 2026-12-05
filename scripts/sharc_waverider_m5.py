@@ -892,6 +892,8 @@ def main(argv=None):
                                 lambda: step_dcrush(warm(), sound, machines)),
                                ("dhold", "a held SILT note left out three times far apart plays on; in a row, stopped (RIFT v0.48)",
                                 lambda: step_dhold(warm(), sound, machines)),
+                               ("smpcost", "a ringing sample voice's DDR accesses and cost a block, the DT2 reader's table from L2 (RIFT v0.49)",
+                                lambda: step_smpcost(warm(), sound, machines)),
                                ("gmode", "the GUARD setting (SAFE, LOOSE, OFF) and the walk's cost stamps (RIFT v0.31)",
                                 lambda: step_gmode(warm(), sound, machines)),
                                ("gfloor", "the strike floor through LOOSE and OFF, a FASCIA note (RIFT v0.41)",
@@ -5866,6 +5868,45 @@ def step_dcrush(init, sound, machines) -> dict:
     if "K3 LOOSE" in out:
         checks["K3 LOOSE: no hit let in and out"] = max(out["K3 LOOSE"]["flicker"].values()) <= 1
 
+    # RIFT v0.49 (REVIEW-v0.48 G-B3; Discord Q-R-2): a hit that sounds at all sounds for at least 4 blocks (no tick of
+    # one block and a fade), at K2
+    def shortest(row):
+        n = None
+        for h0 in range(2, nb, every):
+            seg = row[h0:h0 + every]
+            if "x" in seg:
+                run = len(seg.lstrip(".f")) - len(seg.lstrip(".f").lstrip("x"))
+                n = run if n is None else min(n, run)
+        return n
+    if "K2 SAFE" in out:
+        short = {kinds[t][0]: shortest(r) for t, r in out["K2 SAFE"]["rows"].items() if shortest(r) is not None}
+        print(f"    dcrush K2 SAFE: each track's shortest heard hit, blocks: {short}", flush=True)
+        checks["K2 SAFE: every hit heard at all is heard for at least 4 blocks"] = all(v >= 4 for v in short.values())
+    # RIFT v0.49 (Discord Q-R-1, QA's plan 1 (c): "two drum voices should fit"): two of the dearest JUNCTION tracks
+    # alone (CYMBAL with the plunk, HAT open), struck together; at K2 nothing is left out
+    two = {0: (DB.panel_knobs("CYMBAL", RING=120), 48.0), 1: (DB.panel_knobs("HAT", OPEN=60), 51.0)}
+    b2 = {"b": 0}
+
+    def clock2(r):
+        r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int((b2["b"] + 1) * P + 2 * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+    def at_perc2(r):
+        base = (b2["b"] + 1) * P
+        m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+        m2.poke(r.state, G.MARK, int(base + 2 * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+        m2.poke(r.state, sets, SMg.SETS_MAGIC)
+        m2.poke(r.state, sets + 4, 0)
+    hooks2 = {dsp.PERC_SW: at_perc2}
+    hooks2.update({s_: clock2 for s_ in sites})
+
+    def fb2(b):
+        b2["b"] = b
+        return dd_frame(sound, machines, two, trig=(0, 1) if b % every == 2 else ())
+    r2 = run_blocks(init, fb2, nb, extra_hooks=hooks2)
+    sk2 = m2.word(r2["state"].state, G.SKIPS) if r2["ok"] else None
+    print(f"    dcrush two JUNCTION tracks alone, K2 SAFE: ok={r2['ok']} skips={sk2}", flush=True)
+    checks["two JUNCTION tracks alone (CYMBAL plunk, HAT open), K2 SAFE: nothing left out"] = bool(r2["ok"]) and sk2 == 0
+
     def fade_ok(last, first, end, where=""):
         if last is None or not (abs(last) < 2.0):
             return abs(first) < 1e-6 and abs(end) < 1e-6
@@ -5876,6 +5917,60 @@ def step_dcrush(init, sound, machines) -> dict:
             print(f"      fade not as asked: {f_[3]}: last {f_[0]}, first {f_[1]}, end {f_[2]}", flush=True)
     print(f"    dcrush fades: {len(fades)}; checks: {checks}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+SMPCOST_DDR, SMPCOST_EST = 300, 17_000     # RIFT v0.49: a ringing ONESHOT/GRID voice a block, less the same slot with no note
+
+
+def step_smpcost(init, sound, machines) -> dict:
+    """RIFT v0.49 (DN2 mk2 v0.86 LEAN's smpcost, ported with RIFT's own limits): the DT2 reader's coefficients are
+    read from L2 (dsp.SMP_TABLES_L2, copied once from the link's DDR copy). A ringing ONESHOT and GRID voice at block
+    40, less the same machine with no note at block 40: DDR accesses at most SMPCOST_DDR (v0.48: about 865, the
+    table's six taps a sample from DDR) and the unit's cost model at most SMPCOST_EST; and the table in L2 equals
+    the link's copy word for word"""
+    from dnfw.sampler import program as SP_
+    counts, undo = _count_memory()
+    counts["nohook"] = True
+
+    def last(fb):
+        st = init
+        for b in range(41):
+            for k in ("L1", "L2", "DDR"):
+                counts[k] = 0
+            counts["on"] = True
+            rr = run_blocks(st, lambda _b, b=b: fb(b), 1)
+            counts["on"] = False
+            if not rr["ok"]:
+                return None, None
+            st = rr["state"]
+        return (rr.get("instructions", 0), counts["L2"], counts["DDR"]), st
+    cases = {
+        "ONESHOT": lambda tr: base_frame(sound, machines, t0=SM.TYPE_OF["ONESHOT"], overrides=smp_words(), trigger=tr).to_bytes(),
+        "GRID": lambda tr: base_frame(sound, machines, t0=SM.TYPE_OF["GRID"], overrides=smp_words({SM.SAMP_REC: 4}), trigger=tr).to_bytes(),
+    }
+    checks, numbers = {}, {}
+    try:
+        for name, fb in cases.items():
+            quiet, _ = last(lambda b, fb=fb: fb(False))
+            ring, st = last(lambda b, fb=fb: fb(b == 1))
+            if quiet is None or ring is None:
+                checks[f"{name}: every block returns"] = False
+                continue
+            d = tuple(x - y for x, y in zip(ring, quiet))
+            est = d[0] + 0.95 * (4 * d[1] + 10 * d[2])
+            numbers[name] = {"instructions": d[0], "L2": d[1], "DDR": d[2], "estimate": round(est)}
+            print(f"    smpcost {name} ringing less no note (instructions, L2, DDR): {d}; estimate {est:,.0f}", flush=True)
+            checks[f"{name}: DDR accesses a block at most {SMPCOST_DDR}"] = d[2] <= SMPCOST_DDR
+            checks[f"{name}: cost a block at most {SMPCOST_EST:,}"] = est <= SMPCOST_EST
+            tb = SP_.tables_bytes()
+            n = len(tb) // 4
+            same = all(m2.word(st.state, dsp.SMP_TABLES_L2 + 4 * k) == struct.unpack_from("<I", tb, 4 * k)[0] for k in range(n))
+            checks[f"{name}: the table in L2 is the link's, word for word, and its flag set"] = same and \
+                m2.word(st.state, dsp.SMP_TABLES_L2 + 4 * n) == SM.TABLE_MAGIC
+    finally:
+        undo()
+    print(f"    smpcost checks: {checks}", flush=True)
+    return {"ok": bool(checks) and all(checks.values()), "checks": checks, "numbers": numbers}
 
 
 def step_dhold(init, sound, machines) -> dict:
