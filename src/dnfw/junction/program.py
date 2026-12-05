@@ -37,6 +37,7 @@ TYPE = 22
 NK = 32
 MAGIC = 0x4A4E4321                     # 'JNC!'
 EM, NM = T_.E_MAX, T_.N_MAX
+DEADLINE = True                         # RIFT v0.50: the voice fades out and ends at the guard's LIMIT, never past
 FAST_EDGE = True                        # RIFT v0.49: edge_fast (registers) for edge (FASCIA's words); bit for bit
 assert BLOCK == LV.SUB
 TYPES = LV.TYPES
@@ -62,6 +63,7 @@ MET.w("fixc")                                  # RIFT v0.46: the voice's coeffic
 # RIFT v0.49: HAT's pages 2 and 3 (live.Hit's words, 0 or 1 when not moved; the voice's SLY, CHC, CHX)
 MET.w("slw", "sly", "msw", "dw", "rmx", "crush", "chc", "chx", "qa", "qg")
 MET.w("xl", "fd", "fst")                       # RIFT v0.50: the last sample out; a retrig's fade (live.RETRIG_FADE)
+MET.w("dead", "dl", "dst")                     # RIFT v0.50: the deadline (DEADLINE): met this block; the last sample; the fade's step
 MET_WORDS = MET.n
 def _met_place_ok() -> bool:                     # (the v0.44 review's M-C2)
     from ..waverider import dsp as _d
@@ -1453,7 +1455,7 @@ class JG(OP.OG):
                 self.set(self.M("minc", i), mn(self.M("minc", i) * self.M("msw"), k(LV.M_INC_MAX)))
         self.icmp(self.M("mon", isint=True), "NE", 0, lambda: self.cmp(self.M("msw"), "NE", k(0.0), morph))
 
-        def sample():
+        def compute():
             def net():
                 # the injection
                 self.ld(0, Vi("n"))
@@ -1505,15 +1507,31 @@ class JG(OP.OG):
                     self.set(self.M("fd"), self.M("fd") - self.M("fst"))
                     self.set(c("y"), c("y") + self.M("fd"))
                 self.cmp(self.M("fst"), "NE", k(0.0), fade)
+
+        def sample():
+            if DEADLINE and not p.run:          # RIFT v0.50: never past the frame's limit (emit only: no clock in the model)
+                self.deadline()
+            if DEADLINE:
+                self.icmp(self.M("dead", isint=True), "EQ", 0, compute, lambda: (
+                    self.set(self.M("dl"), self.M("dl") - self.M("dst")), self.set(c("y"), self.M("dl"))))
+            else:
+                compute()
             self.ptr(4, "outp")
             self.set(Mv("i", 4, 0), c("y"))
+            if DEADLINE:
+                self.set(self.M("dl"), c("y"))
             self.bump("outp", 4)
             self.set(c("peak"), mx(c("peak"), FP_.ab(c("y"))))
             self.ld(13, Vi("n"))
             p.iconst(12, 1)
             p.iop(13, 12, "+", 13)
             self.st(Vi("n"), 13)
+        if DEADLINE:
+            self.iset(self.M("dead", isint=True), 0)
+            self.set(self.M("dl"), self.M("xl"))
         p.loop(C["cnt0"], BLOCK, sample)
+        if DEADLINE:                            # RIFT v0.50: a voice that met the deadline faded out and ends here
+            self.icmp(self.M("dead", isint=True), "NE", 0, lambda: self.iset(V("on"), 0))
 
         if LV.RETRIG_FADE:
             self.set(self.M("xl"), c("y"))      # RIFT v0.50: the block's last sample out
@@ -1628,6 +1646,35 @@ class JG(OP.OG):
         body()
         p.par(dec, tail)
         p.jump("NE", top)
+
+    def deadline(self) -> None:
+        """RIFT v0.50 (the owner, 2026-12-05: "eliminate any instance of that cpu glitch sound"): every 8 samples, the
+        clock against the guard's LIMIT (when our voices must be done, the stock tail's room kept). Past it: the voice
+        fades from its last sample to 0 over the block's remaining samples and ends (dead), so no JUNCTION voice can
+        run the frame over, whatever its expectation said. Emit only: the model's clock never moves (it never dies)."""
+        from ..perc import guard as G
+        p, C = self.p, self.L.C
+
+        def check():
+            p.e("R8 = EMUCLK;", "the deadline")
+            p.ld(9, G.MARK0)
+            p.e("R8 = R8 - R9;")
+            p.ld(10, G.LIMIT)
+
+            def die():
+                self.iset(self.M("dead", isint=True), 1)
+                p.ld(0, C["cnt0"])
+                p.iconst(12, 0)
+                p.float_(0, 0, 12)
+                self.call_at("recip", 0)
+                self.ld(1, self.M("dl"))
+                p.fop(0, 1, "*", 0)
+                self.st(self.M("dst"), 0)
+            p.if_(8, "GT", 10, die, kind="i")
+        p.ld(0, C["cnt0"])
+        p.iconst(1, 7)
+        p.iop(0, 0, "AND", 1)
+        p.ifz(0, "EQ", lambda: self.icmp(self.M("dead", isint=True), "EQ", 0, check))
 
     def edge_fast(self) -> None:
         """RIFT v0.49 (the owner, 2026-12-05: "free up cpu in any way you can"; a tester: two JUNCTIONs steal and
