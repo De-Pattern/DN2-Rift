@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-05T15:05:20+00:00",
+ "updated": "2026-12-05T15:07:28+00:00",
  "note": "Gating on the owner's laptop runner (v0.48, source f94aadf).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "LIGATURE's PATCH screen: EDIT, BLOCK, a wiring edited, pages named (ColdFire): LIGATURE's PATCH screen:",
     "JUNCTION: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): JUNCTION (on FASCIA's records"
    ],
-   "log_written": "10:04"
+   "log_written": "10:05"
   }
  ]
 }
