@@ -5636,6 +5636,18 @@ def step_junction(init, sound, machines) -> dict:
         rr = run_blocks(init, lambda b, kt=kt: dd_frame(sound, machines, {0: (kt, 62.0)}, trig=(0,) if b in (1, 12) else ()), n)
         judge(nm, rr, dd_live(lambda b, kt=kt: kt, {1: 62.0, 12: 62.0}, n, 0))
         ok_types = ok_types and res[nm]["ok"]
+    # RIFT v0.49 (its review's G-C1, H-B1): a HAT roll's three repeats rendered (PULS 127, one trig, 40 blocks), and a
+    # HAT with its pages moved, then a CYMBAL plunk on the same slot (the words cleared at every trig)
+    kr = DB.panel_knobs("HAT", PULS=127)
+    rr = run_blocks(init, lambda b: dd_frame(sound, machines, {0: (kr, 62.0)}, trig=(0,) if b == 1 else ()), 40)
+    judge("HAT PULS 127: its three repeats", rr, dd_live(lambda b: kr, {1: 62.0}, 40, 0))
+    ok_types = ok_types and res["HAT PULS 127: its three repeats"]["ok"]
+    kh = DB.panel_knobs("HAT", AVAL=127, SLEW=100, CHAOS=127, MORPH=0, LAYER=127, QNTY=0)
+    kc = DB.panel_knobs("CYMBAL", RING=127)
+    rr = run_blocks(init, lambda b: dd_frame(sound, machines, {0: (kh if b < 10 else kc, 62.0)}, trig=(0,) if b in (1, 10) else ()), 24)
+    judge("a HAT with its pages moved, then a CYMBAL plunk on the slot", rr,
+          dd_live(lambda b: kh if b < 10 else kc, {1: 62.0, 10: 62.0}, 24, 0))
+    ok_types = ok_types and res["a HAT with its pages moved, then a CYMBAL plunk on the slot"]["ok"]
     dk = DB.panel_knobs()
     rr = run_blocks(init, lambda b: dd_frame(sound, machines, {0: (dk, 55.0)}, trig=(0,) if b in (1, 12) else ()), n)
     judge("defaults: a note, a retrigger", rr, dd_live(lambda b: dk, {1: 55.0, 12: 55.0}, n, 0))
