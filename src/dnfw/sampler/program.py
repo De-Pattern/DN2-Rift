@@ -3509,6 +3509,10 @@ def program(L: Layout, next_sw: int, prefix: str = "sm") -> str:
         zero_block(p, L)
         p.jump("", other)                    # then its sample voice off, as any other machine
     p.place(nrdy)                            # RIFT v0.44: the link's tables not in yet
+    # RIFT v0.49 (the v0.49 review's 2M-C1): and the L2 copy's flag cleared, so tables sent again are copied again
+    from ..waverider import dsp as _dsp2
+    p.iconst(0, 0)
+    p.st(_dsp2.SMP_TABLES_L2 + len(tables_bytes()), 0)
     zero_block(p, L)
     p.jump("", other)
     if any(ty not in ours for ty in SM.TYPES):
