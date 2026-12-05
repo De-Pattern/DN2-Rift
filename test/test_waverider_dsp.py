@@ -306,7 +306,8 @@ def test_the_region_is_written_end_to_end_and_code_is_nop_padded():
     if _glc.ON:
         assert not gaps                                        # no unwritten gap
     else:                                                      # RIFT v0.46: the filters' room alone, after the tail's NOPs
-        assert len(gaps) == 1 and gaps[0][1] == dsp.JUNCTION_METAL_L1 and gaps[0][0] > dsp.PING_CODE_DM
+        # (v0.48: up to the guard's LASTS words, loaded just below JUNCTION's METAL place)
+        assert len(gaps) == 1 and gaps[0][1] == dsp.GUARD_LASTS_DM and gaps[0][0] > dsp.PING_CODE_DM
     obj = dsp.objects()
     code_spans = [x for x in sp if "asm" in x[0]]
     want = (obj["idle_load"], obj["block_count"], obj["entry_mark"], obj["ping"], *((obj["a2f"],) if _glc.ON else ()))
@@ -559,3 +560,14 @@ def test_rift_link_tables():
     off = dsp.ORGAN_TABLES_DDR - dsp.LINK_TABLES_DDR
     assert data[off:off + len(OP.tables_bytes())] == OP.tables_bytes()
     assert not any(a == dsp.ORGAN_TABLES_DDR for _, a, _ in dsp.ddr_spans())
+
+
+def test_v048_the_guards_last_samples_load_as_zeros():
+    """RIFT v0.48: perc.guard.LASTS (16 words, the fade's last samples) is dsp.GUARD_LASTS_DM, inside a span the
+    image loads as zeros, below JUNCTION's METAL place"""
+    from dnfw.perc import guard as G
+    assert G.LASTS == dsp.GUARD_LASTS_DM and dsp.GUARD_LASTS_DM + 64 <= dsp.JUNCTION_METAL_L1
+    span = [(a - dsp.LOAD_ALIAS, p) for _, a, p in dsp.spans() if a - dsp.LOAD_ALIAS <= G.LASTS < a - dsp.LOAD_ALIAS + len(p)]
+    assert len(span) == 1
+    a, p = span[0]
+    assert not any(p[G.LASTS - a:G.LASTS - a + 64])
