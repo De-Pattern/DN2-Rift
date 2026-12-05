@@ -916,6 +916,7 @@ def build() -> str:
 
 
 VERSIONS = [
+    ("0.48", "CLEAN", ["When the DSP runs out of time with many JUNCTION or SILT tracks at once, the hits that start first play whole and the rest fade out in under a millisecond, instead of being let in and out block by block (a crushed, crunchy sound). Hits struck together keep the order they started in. The CPU sign still shows when it happens."]),
     ("0.47", "PLUNK", ["JUNCTION: CYMBAL's RING adds a thumb piano's plunk from 97 up, pitched by TUNE and the note, DEC its length. At 96 and below CYMBAL sounds as before; a pattern saved with RING over 96 gains the plunk (turn RING to 96 for the old sound).",
                       "Sample recording: a take you keep goes to the +Drive's RECORDED folder as before, and then leaves the recording area: unless you answer NO at ASSIGN, it moves into the project's own sample memory; answered NO, it leaves the project and stays on the +Drive only (the box says ON +DRIVE), as on the Digitakt II. The recording area no longer fills up with kept takes (a take left at TRIM or NAME, or one the +Drive could not take, stays there as before).",
                       "CHORUS: its SRC never takes a track that is itself an FX machine, so two CHORUS tracks set to each other no longer feed back (they could get very loud). A pattern that chained one CHORUS into another through SRC is silent on the second now: chain effects with ROUTE AUDIO TO instead.",
