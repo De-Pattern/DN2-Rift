@@ -2,9 +2,9 @@
 
 **Why a second report on one version.** Fired 2026-12-05, 19:22 UTC, with no message. Every `rc/*` already has a
 `REVIEW-vX.Y.md`, but `rc/v0.49` has moved: the first report (below, unchanged) read `fe4ce2cd`; the branch is now
-at `a1e5e03e`, sixteen commits on. The first report's work was folded into v0.48 METAL (`f94aadfa`), and v0.49 is
+at `a1e5e03e`, eighteen commits on. The first report's work was folded into v0.48 METAL (`f94aadfa`), and v0.49 is
 now a different release (LEAN: JUNCTION in registers, the sample reader's table in L2, the strike ease, three
-knobs' rows). So this pass reads `fe4ce2cd..a1e5e03e`, and hardest the eleven commits after `f94aadfa`. Item ids
+knobs' rows). So this pass reads `fe4ce2cd..a1e5e03e`, and hardest the twelve commits after `f94aadfa`. Item ids
 here carry a `2` (`2X-B1` ...) so they do not collide with the first report's; they want their own rows in
 `TAKEN-v0.49.md`. The last released tag is still `v0.47`.
 
@@ -35,7 +35,7 @@ What a player or the gate would meet:
   strike (103,000 with REBD over 64) and, before the ease, 1.25 x 71,540 = 89,425 on the next block, against a
   limit of 400,000 until a frame is measured (`guard.LIMIT_DEFAULT`): G-B3's rule cannot leave out a clap that is
   alone unless the walk starts some 300,000 cycles into the frame. The model does not lose a hit either: 24 hits
-  on one voice, eight panels, both velocities, none silent, level within 1.3 dB hit to hit. The commit and the
+  on one voice, four panels, both velocities, none silent, level within 1.3 dB hit to hit. The commit and the
   ledger call Q-R-2 answered; by the charter it is an open B until the reporter's own case is replayed (one CLAP
   track, nothing else, 24 hits, each at full length: QA's plan 2, not in the runner).
 - **2K-B1. LAYER still does nothing on TOM (run).** `c540f4df` and the manual's line ("LAYER, SLEW and POL now do
@@ -61,7 +61,7 @@ the interpreter still cannot see a post-modify through I0, I3 or I5, which is ho
 (2J-C2); the new expectations ask 1.21 to 1.39 x the measured strike (2E-C1).
 
 **Part 2** (section 4): JUNCTION's hit from the player's seat, chosen by the reports (Q-R-1 to Q-R-4 are all
-JUNCTION). **It follows in a second commit; this one holds Part 1.**
+JUNCTION). A KICK or TOM struck again while it rings clicks: a step of up to 0.33 of full scale (KICK) and 0.32 (TOM), 5 to 28 x the largest step in a clean hit, at 16th-note spacing and at the defaults (2P-B1). A short CLAP or closed HAT holds its voice 100 ms for 32 to 69 ms of sound (2P-B2). HAT's page 4: PICK, BEHV and JUNC TRANS do nothing a player could hear (Q-R-3, measured). (Second commit, 17 minutes after the firing; Part 1 was on the branch at 12.)
 
 ## 2. Findings
 
@@ -112,7 +112,7 @@ defaults; v0.48 METAL (`f94aadfa`) against `a1e5e03e`. "same" is sample for samp
 
 | | LAYER 32 / 96 / 127 | SLEW 32 / 96 / 127 | POL 32 / 96 / 127 |
 |---|---|---|---|
-| KICK | level 0.141 / 0.119 / 0.108 rms (v0.48: 0.157 / 0.141 / 0.136); peak unchanged | within 0.3 % of v0.48 (SLEW already moved KICK) | 0.175 / 0.182 / 0.184 rms (v0.48: 0.168 at all three: dead before) |
+| KICK | level 0.141 / 0.119 / 0.108 rms (v0.48: 0.157 / 0.141 / 0.136); peak unchanged | within 0.5 % of v0.48 (SLEW already moved KICK) | 0.175 / 0.182 / 0.184 rms (v0.48: 0.168 at all three: dead before) |
 | SNARE | peak 0.656 / 0.657 / 0.657 (v0.48: 0.547 / 0.650 / 0.657) | at 127 the tail runs 0.56 s, not 0.41 | peak 0.50 / 0.58 / 0.62 (v0.48: 0.51 / 0.49 / 0.48) |
 | CLAP | peak 0.872 / 0.900 / 0.900 (v0.48: 0.496 / 0.825 / 0.882) | peak 0.47 / 0.43 / 0.44 (v0.48: 0.52 at all three: dead before); at 32 the hit ends at 103 ms, at 96 at 145 ms | peak 0.60 / 0.77 / 0.83 (v0.48: dead); at 32 the hit ends at 101 ms, at 96 at 148 ms |
 | TOM | **same as its default at all three, in both versions** | 0.549 / 0.580 / 0.585 peak (v0.48: 0.551 / 0.593 / 0.606) | 0.51 / 0.56 / 0.58 peak (v0.48: 0.53 / 0.49 / 0.49) |
@@ -192,7 +192,7 @@ the interpreter's own assert ("loop_r: the body changed its count") would catch 
 ### 2J-C2 (C, read). The interpreter cannot see what `57d1b4e6` fixed
 
 `856fb0a1` walked KREC through a register the walk keeps (I0, I3, I5: "no post-modify through them"), passed the
-model bit for bit, and was put right an hour later, after 1,342aa34's objects had been regenerated on it. In run
+model bit for bit, and was put right two hours later, after `1342aa34` had regenerated the objects on it. In run
 mode `ldpost` and `stpost` (`perc/dsl.py:389-400`) take any index register. An assert there (the index not 0, 3
 or 5 unless the caller says so) turns the next one into a failed unit test instead of a runner failure, or a
 flashed build if a path the runner does not play is the one that does it. `edge_fast` does use I3, by offset
@@ -216,7 +216,142 @@ bytes (-886), `smp` 25,062 to 25,136 (+74), nothing else changed since `f94aadfa
 counted here: the ledger says 1,633 before `57d1b4e6`; by the objects it should be near 791 + 886 - 74 = 1,603.
 The ledger's row for this pass is added below the build session's.
 
-Sections 4 to 7 (what nobody asked, optimizations, the cleanup list, not checked) follow in the second commit.
+## 4. What nobody asked
+
+**The subsystem: one JUNCTION hit, from the player's seat** (trig, retrigger, rest; the six types at their
+defaults and at the short and long ends). Chosen by the reports: of QA's nine items of 2026-12-05, Q-R-1 to
+Q-R-4 are JUNCTION. Read: `junction/live.py` (`Voice.trig`, `block`, the rest rule). Run: the model, as below
+(the DSP is its model bit for bit, by the build session's tests, not checked here). **Next in turn:** SILT's
+unread remainder is still owed (the first report), then saved data and project changes, which is also where
+RIFT-B-021 lives (the recorder's MAIN recording nothing in an older project, marked high, in no review yet).
+
+### 2P-B1 (B, run). A drum struck again while it rings clicks
+
+`live.py:462-466`: a trig multiplies the network's charge by MEM's share and MEM's default is 0, so the ringing
+state is dropped in one sample and the output jumps from the old tail to the new hit's start. One voice, two
+hits, note 60, velocity 1.0; "step" is the sample-to-sample jump across the retrigger, beside the largest step
+anywhere in a first hit (KICK 0.027, TOM 0.011):
+
+| | 60 ms apart | 125 ms (16ths at 120) | 250 ms | 500 ms |
+|---|---|---|---|---|
+| KICK, defaults | 0.334 (12 x) | 0.133 (5 x) | 0.144 (5 x) | 0.013 |
+| KICK, DEC 127 | 0.601 (22 x) | 0.355 (13 x) | 0.127 (5 x) | 0.164 (6 x) |
+| TOM, defaults | 0.239 (21 x) | 0.287 (25 x) | 0.012 | 0.033 |
+| TOM, DEC 127 | 0.235 (20 x) | 0.322 (28 x) | 0.266 (23 x) | 0.199 (17 x) |
+
+The step's size follows where in its cycle the tail is cut, so it changes from hit to hit: heard, that is a
+click on some hits and not others, "at random". With MEM at 127 the same KICK retrigger steps 0.018 and TOM
+0.028 (MEM 64: 0.142, 0.131), so the cure is on the panel but off by default, and MEM changes the sound as
+well. SNARE and CYMBAL do not show it (0.009 and 0.016 against first-hit steps of 0.16 and 0.41); HAT's
+retrigger step (0.41 to 0.51) is inside its own (0.85). Nothing on the screen says why; this is a candidate
+for Q-R-1's "glitch out randomly" on any pattern where a kick or tom lands inside its own tail, and it would be
+there with the guard off. A way to cure it without touching the sound of a lone hit: on a trigger block, add a
+one-block fade from the slot's last sample. The guard already keeps that sample for these voices (LASTS) and
+has the fade (`ramp`); it costs 32 adds on trigger blocks only. For the owner's ear before and after.
+
+### 2P-B2 (B, run). A short hit holds its voice for 100 ms
+
+`live.py:635`: a voice rests only after 4,800 samples, however soon it is under -72 dBFS.
+
+| | within 40 dB of its peak | within 60 dB | voice on |
+|---|---|---|---|
+| CLAP, DEC 0 | 17 ms | 32 ms | 100 ms |
+| HAT, DEC 0, OPEN 0 | 47 ms | 69 ms | 100 ms |
+| HAT, DEC 30, OPEN 0 | 61 ms | 93 ms | 102 ms |
+| HAT, OPEN 0 | 93 ms | 135 ms | 149 ms |
+| CLAP, defaults | 68 ms | 140 ms | 146 ms |
+| SNARE, DEC 0 | 50 ms | 126 ms | 151 ms |
+
+A CLAP at DEC 0 pays for 68 ms of silence a hit: about 100 blocks at a ringing block's cost (the ledger: about
+53,000 cycles each) that the guard counts against every other track. A closed hat on 16ths at 120 is on for 100
+of every 125 ms where 69 would do. The floor is a limit that was set, not measured: since v0.49 a layer's due
+bursts hold the voice by their own test (`si < h.ns`, the first report's H-B2), so the 100 ms now protects only
+the network's own injection. Proposed (section 5, O1): rest once the injection is over and the block is under
+the floor. A protection that triggers when it need not, with its number, as the charter grades it.
+
+### The questions
+
+- **Does stock already have this, and is ours weaker?** Master tune (Q-R-5): stock's machines follow it, RIFT's
+  read nothing (QA's search; not repeated here). And a played C is not a C: at note 60 and the defaults the
+  loudest partial of KICK is at 80.9 Hz and of TOM at 113.5 Hz (run; an octave up and down they follow the keys,
+  1,200 cents within the measurement's 6). If that offset is meant, the manual should say which note the
+  defaults give; master tune's gate (QA's plan 4) needs a reference pitch per type either way.
+- **Measured or assumed?** Assumed: the rest's 100 ms (2P-B2); the ease's 3/4 for SILT and for block 2
+  (2S-B1); the expectations' panel ratios after LEAN (2E-C1). Measured by the build session: the strikes, the
+  ringing blocks, the sample voice. The rest's -72 dBFS is absolute: a hit at velocity 0.02 (peak 0.04) is cut
+  44 dB under its own peak, at 0.008 37 dB under and 200 ms sooner (run, KICK); small, and only at the lowest
+  three velocities.
+- **The first five minutes.** Each type's first note peaks between 0.52 and 0.66 (run), so no type is a shock
+  or a whisper beside another; level by ear differs more (KICK 0.26 rms, SNARE 0.05, CLAP 0.04). A fast run: a
+  CLAP every 12 ms and every 40 ms loses no hit (run). A second kick inside the first: the click (2P-B1).
+- **What can never be seen.** A knob that does nothing: TOM's LAYER (2K-B1), CYMBAL's POL, HAT's PICK, BEHV and
+  JUNC TRANS (below). A left-out block has had no sign since v0.41, by the owner's decision. The first report's
+  L-B1 (every RIFT machine silent until the link's tables are in, nothing on the page) stands deferred.
+- **Never tested by anyone but its author.** `c540f4df` (no test at all); the ease (one check, loosened, no
+  control: 2X-B1); the L2 copy in the unit step (2M-C2); TRANS on the fast edge (2J-C1).
+- **A simpler way.** For the ease: ask 15/16 of the last cost when the last block was a strike, in `gbefore`,
+  and leave the stored word true, so LOOSE and any readout read what the voice cost. For the click: the guard's
+  own fade, as above.
+
+### The users' reports, each with its cause
+
+| id | cause in the source, or unexplained |
+|---|---|
+| Q-R-1 two JUNCTION tracks glitch; stealing; clipping | **Partly.** Stealing: the strike's expectation asked for more than the strike took and still does by 21 to 39 % (2E-C1); LEAN lowers both. "Glitch at random": the left-out block (v0.48's fade), and now a second candidate that no guard setting touches, the retrigger click (2P-B1). "Clipping": every voice goes through its own soft ceiling at 0.9 (`live.py:626`); CLAP's LAYER and HAT's POL sit on it from 32 up, HAT's LAYER from 96 (run), which is the engine's sound, not the mixer's. Which of the three the reporter hears needs his two types and one pattern |
+| Q-R-2 a CLAP alone does not always trigger | **Unexplained** as reported (2Q-B1) |
+| Q-R-3 HAT's page 4 | **Named, measured.** The hat is its METAL layer; page 4 shapes the network under it. Difference from the default hit, as a level under the default's, at each knob's middle and top (run): TOPO -16 / -18 dB, INJ -18 / none, PITCH -25 / -31, QUAL -26 / -26, RAIL -26 / none, JUNC none at TRANS / -39, PICK -63 / -63, BEHV -80 / -61. So TOPO and INJ are heard, PITCH, QUAL and RAIL faintly, and PICK, BEHV and JUNC not at all. Not addressed in v0.49 |
+| Q-R-4 WOSH low cuts the tail | **Named, and small today.** DEC 127, OPEN 86 (run): the tail runs 2.91 s at WOSH 60 and 2.62 to 2.68 s at 20, 8, 4 and 0; the voice rests on the block the sound falls under -72 dBFS, not before. A tenth shorter, because the noise is the last thing left ringing. The report was on v0.45, before v0.47 to v0.49 changed the hat; the manual's new line is the right answer |
+| Q-R-5 master tune ignored | **Named** (QA): nothing reads it. Not in v0.49 |
+| Q-R-6, Q-R-7, RIFT-B-012, -019, -020, -021, -004 | Not JUNCTION's; not examined in this pass. RIFT-B-021 has been in no review: next in turn takes it |
+
+## 5. Optimizations
+
+None done: with no runner here no cost can be measured, and the charter allows no number that was not.
+
+Proposed, each for the build session's own measurement:
+
+- **O1. Rest when the injection is over** (2P-B2): `n > 4800` becomes "the injection's length has passed" in
+  `live.py:632,635` and the program's rest test. Saves up to 68 of a short CLAP's 100 ms and 31 of a closed
+  hat's, at a ringing block's cost each block. The sound: nothing under -72 dBFS is lost that is not lost
+  today; needs the likeness run on CLAP (its claps' gaps must not rest the voice: the reason the floor was put
+  there). About two hours.
+- **O2. The L2 copy out of the first voice** (2M-C1): done in the walk before any note. Takes about 10,000
+  cycles off the first sample voice's first block. Under an hour.
+- **O3. The expectations from each type's own worst panel, measured now** (2E-C1): no code, `rprof` six times;
+  gives back up to a quarter of what a strike asks.
+
+## 6. For the build session
+
+1. `scripts/gate_sharc.py:97`: `assert all(s in want for g in GROUPS for s in g)` after `want` (RIFT_GONE's
+   names are filtered out of GROUPS already at line 94). A step named and not known then fails the gate (2X-B2).
+2. `dcrush`: print `short` by first run and by count, eased and not; keep the stricter if it passes; add the
+   control for it and for the two-tracks check (2X-B1). Add the reporter's own case for Q-R-2 (one CLAP track
+   alone, 24 hits, each at its full length).
+3. A test for `c540f4df`: the twelve (type, knob) pairs at 127 each differ from the default (2K-B1); then TOM's
+   LAYER, or the manual's sentence (`gen_rift_manual.py:944`).
+4. `sampler/live.py:156`: seed the DDR copy only (2M-C2).
+5. `perc/dsl.py:389,396`: refuse a post-modify through I0, I3, I5 in run mode unless asked for (2J-C2).
+6. A DSL test with JUNC 64 on each type (2J-C1).
+7. `test_waverider_dsp`: nothing else laid out in `SMP_TABLES_L2 .. +6,168` (2M-C1).
+8. `TAKEN-v0.48.md` still says G-B3 and the carried O1s are deferred to v0.50; `ec4d8103` and `856fb0a1` took
+   them in v0.49. `TAKEN-v0.49.md`'s H-C3 (four `rcost` numbers) is in the ledger now. And this report's items
+   want their rows.
+9. `CLAUDE.md`'s two feedback rules send every session to the bench's `feedback/LATEST.md`. By QA's own note of
+   2026-12-05 neither bench has that folder, and a scheduled run cannot read the bench at all (this is the
+   second review to be refused). The assessment reached this pass only through the owner's project.
+
+## 7. Not checked
+
+- Anything bit for bit against the DSP program, and every cycle count: no Machinedrum file, no runner. The
+  fast edge, `probe_fast`, `read_knobs` and `vcopy` were read, not run.
+- `fascia.asm` and `smp.asm` (generated; 27,000 lines of diff) and the objects' contents; only their sizes.
+- The fixes taken from the first report (`c1c649b9`, `7dac2058`, `ff01c3ae`): their diffs were read and match
+  what `TAKEN-v0.49.md` says; none was run.
+- The ColdFire side: no ColdFire source changed in this range (the version in `waverider_code.json` only).
+- The manual's and the quick guide's pages as drawn; the screens (no screen changed).
+- Whether DDR keeps the link's tables across a warm restart (2M-C1), where the readout's TRK and WORST come
+  from (2S-B1), and CLAP's trig path on the ColdFire (2Q-B1).
+- The bench and its `TAKEN-*` files: refused. SILT, the recorder, saved data: not this pass.
 
 ---
 

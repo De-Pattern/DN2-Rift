@@ -70,3 +70,5 @@ in the DSL's interpreter, executed steps (not cycles), v0.48 -> v0.49: no FX ran
 routes 545 -> 1,278; one FX track and one route 1,516 -> 2,589; four FX tracks and four routes 2,953 -> 5,043;
 sixteen FX tracks in one loop 545 -> 7,111. **No cycles and no JUNCTION steps were measured for v0.49** (HAT's
 strike with its pages moved, and CYMBAL's with the new tests, are owed: the review's H-C3).
+
+v0.49 LEAN (rc, `a1e5e03e`), the second review's count, 2026-12-05 (`REVIEW-v0.49.md`, its first part): objects from `sharc_code.json` against v0.48 METAL (`f94aadfa`): `fascia` 159,374 -> 158,488 bytes (-886), `smp` 25,062 -> 25,136 (+74), the others unchanged; the image's room not counted (by the objects, near 1,603). **No cycle and no DSL step was measured by the review**; the cycles above are the build session's. Asked against measured on a strike (EXPECT over the row above): KICK 1.21, TOM 1.27, SNARE 1.31, CLAP 1.34, CYMBAL 1.35, HAT 1.39. From the model (`junction/live.py`): a voice is on for 100 ms where a CLAP at DEC 0 is heard for 32 and a closed HAT at DEC 0 for 69.
