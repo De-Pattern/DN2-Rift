@@ -313,6 +313,19 @@ class CG(OP.OG):
             p.st(C["sp"], 10)
             p.ld(10, C["mine"])
             p.if_(9, "EQ", 10, lambda: self.set(c("gl"), k(0.0)), kind="i")   # its own track: x 0
+            # RIFT v0.49 (its review's R-B1): CHORUS's loop rule here too: CS[mine] = 1 << s (what it asked for), and
+            # nothing read from s when its block depends on this one (route.deps' UP[s] holds MINE)
+            from ..route import program as RP_
+            D = RP_.layout().D
+            p.ld(10, C["mine"])
+            RP_._addr(p, 1, "cs0", 10, D)
+            p.iconst(12, 1)
+            RP_._sh(p, 0, 12, 9)
+            p.sti(0, 1, 0)
+            RP_._addr(p, 1, "up0", 9, D)
+            p.ldi(0, 0, 1)
+            RP_._bit(p, 13, 0, 10)
+            p.ifz(13, "NE", lambda: self.set(c("gl"), k(0.0)))
         p.ld(0, C["src"])
         p.iconst(12, 3)
         p.if_(0, "GE", 12, track, kind="i")

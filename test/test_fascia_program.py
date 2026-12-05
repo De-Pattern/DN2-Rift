@@ -52,8 +52,11 @@ def test_the_tables_are_current():
         want = [f"{v & 0xFFFFFFFF:08x}" if isinstance(v, int) else f"{P.bits(P.f32(v)):08x}" for v in vals[name]]
         assert spec[name] == want, name
     assert len(P.tables_bytes()) == 4 * P.TABLE_WORDS
-    assert ("FASCIA's tables (dnfw.fascia.program.tables_bytes; v0.45)", dsp.FSC_TABLES_DDR,
-            P.tables_bytes()) in dsp.ddr_spans()
+    # (RIFT v0.49: over the link, not in the image)
+    data = dsp.link_tables()
+    o_ = dsp.FSC_TABLES_DDR - dsp.LINK_TABLES_DDR
+    assert data[o_:o_ + len(P.tables_bytes())] == P.tables_bytes()
+    assert not any(a == dsp.FSC_TABLES_DDR for _, a, _ in dsp.ddr_spans())
 
 
 def test_the_layout_fits():
@@ -79,7 +82,7 @@ def test_the_layout_fits():
 def test_the_program_emits():
     text = P.program(P.layout(), dsp.PING_SW)
     n = sum(1 for ln in text.splitlines() if ln.startswith("      ") and not ln.strip().startswith("//"))
-    assert 1000 < n < 36000              # RIFT v0.15: LIGATURE's new blocks (v0.7: LIGATURE too) (the room itself: test_waverider_dsp, fascia.asm before smp.asm)
+    assert 1000 < n < 38000              # (RIFT v0.49: HAT's pages: 36,182) RIFT v0.15: LIGATURE's new blocks (v0.7: LIGATURE too) (the room itself: test_waverider_dsp, fascia.asm before smp.asm)
     assert f"JUMP {dsp.PING_SW:#x};" in text
     import re
     for ln in text.splitlines():

@@ -199,14 +199,12 @@ def test_ddr_spans_are_clear_of_the_stock_image_and_the_engine():
     from dnfw.perc import program as PP
     if PP.RIFT:   # RIFT: no PERC or Machinedrum tables, no P-I lines; FASCIA's sine stays
         assert [a for _, a, _ in ddr] == [dsp.SHFT_TABLES_DDR,   # (RIFT v0.44: PERC's exp2 and the DT2 reader's over the link)
-                                          dsp.FSC_TABLES_DDR,                             # (RIFT v0.16: ORGAN's over the link)
+                                          # (RIFT v0.49: FASCIA's, CONTOUR's, SPALL's and CONTACT's over the link)
+                                          # (RIFT v0.16: ORGAN's over the link)
                                           # (RIFT v0.42: SILT's over the link)
                                           # (RIFT v0.41: LIGATURE's over the link)
                                           # (RIFT v0.43: JUNCTION's, in DIGIDRUM's place, over the link)
                                           *((dsp.PLATEAU_TABLES_DDR,) if __import__("dnfw.plateau.machines", fromlist=["x"]).ON_DSP else ()),
-                                          dsp.CONTOUR_TABLES_DDR,   # RIFT v0.17: PLATEAU's (v0.21: while on the DSP); v0.20: CONTOUR's
-                                          dsp.SPALL_TABLES_DDR,     # RIFT v0.25: SPALL's
-                                          dsp.CONTACT_TABLES_DDR,   # RIFT: CONTACT's
                                           # (RIFT v0.42: CHORUS's over the link)
                                           dsp.SMP_POOL_DDR, dsp.SMP_POOL_DDR + 8]
         sp = sorted((a, a + len(pl)) for _, a, pl in ddr)            # none overlaps another, all past the
@@ -306,7 +304,8 @@ def test_the_region_is_written_end_to_end_and_code_is_nop_padded():
     if _glc.ON:
         assert not gaps                                        # no unwritten gap
     else:                                                      # RIFT v0.46: the filters' room alone, after the tail's NOPs
-        assert len(gaps) == 1 and gaps[0][1] == dsp.JUNCTION_METAL_L1 and gaps[0][0] > dsp.PING_CODE_DM
+        # (v0.48: up to the guard's LASTS words, loaded just below JUNCTION's METAL place)
+        assert len(gaps) == 1 and gaps[0][1] == dsp.GUARD_LASTS_DM and gaps[0][0] > dsp.PING_CODE_DM
     obj = dsp.objects()
     code_spans = [x for x in sp if "asm" in x[0]]
     want = (obj["idle_load"], obj["block_count"], obj["entry_mark"], obj["ping"], *((obj["a2f"],) if _glc.ON else ()))
@@ -550,7 +549,16 @@ def test_rift_link_tables():
         assert data[o_:o_ + len(tb)] == tb and not any(a == at_ for _, a, _ in dsp.ddr_spans())
     from dnfw.sampler import live as SLV_
     assert SLV_.layout().T["exp2"] == dsp.PERC_TABLES_DDR and SLV_.layout().T["poly"] == dsp.SMP_TABLES_DDR
-    assert len(data) == ((dsp.SMP_TABLES_DDR - dsp.LINK_TABLES_DDR + len(dsp._smp_tables()) + 63) & ~63)
+    # RIFT v0.49: FASCIA's, CONTOUR's, SPALL's and CONTACT's after the sample machines', in that order
+    tail = ((dsp.FSC_TABLES_DDR, dsp._fsc_tables()), (dsp.CONTOUR_TABLES_DDR, dsp._ctr_tables()),
+            (dsp.SPALL_TABLES_DDR, dsp._spl_tables()), (dsp.CONTACT_TABLES_DDR, dsp._cnt_tables()))
+    end = dsp.SMP_TABLES_DDR + len(dsp._smp_tables())
+    for at_, tb in tail:
+        assert at_ >= end
+        o_ = at_ - dsp.LINK_TABLES_DDR
+        assert data[o_:o_ + len(tb)] == tb and not any(a == at_ for _, a, _ in dsp.ddr_spans())
+        end = at_ + len(tb)
+    assert len(data) == ((end - dsp.LINK_TABLES_DDR + 63) & ~63)
     voff = dsp.SMEAR_VTABLES_DDR - dsp.LINK_TABLES_DDR
     assert data[voff:voff + len(SD.table_bytes("vtables"))] == SD.table_bytes("vtables")
     assert dsp.LINK_TABLES_DDR + len(data) <= dsp.LINK_READY_DDR
@@ -559,3 +567,18 @@ def test_rift_link_tables():
     off = dsp.ORGAN_TABLES_DDR - dsp.LINK_TABLES_DDR
     assert data[off:off + len(OP.tables_bytes())] == OP.tables_bytes()
     assert not any(a == dsp.ORGAN_TABLES_DDR for _, a, _ in dsp.ddr_spans())
+
+
+def test_v048_the_guards_last_samples_load_as_zeros():
+    """RIFT v0.48: perc.guard.LASTS (16 words, the fade's last samples) is dsp.GUARD_LASTS_DM, inside a span the
+    image loads as zeros, below JUNCTION's METAL place"""
+    from dnfw.perc import guard as G
+    assert G.LASTS == dsp.GUARD_LASTS_DM and dsp.GUARD_LASTS_DM + 64 <= dsp.JUNCTION_METAL_L1
+    span = [(a - dsp.LOAD_ALIAS, p) for _, a, p in dsp.spans() if a - dsp.LOAD_ALIAS <= G.LASTS < a - dsp.LOAD_ALIAS + len(p)]
+    assert len(span) == 1
+    a, p = span[0]
+    assert not any(p[G.LASTS - a:G.LASTS - a + 64])
+    # (the review's G-B1, G-B4: AT and RUN after it, in the same zero span, below METAL)
+    assert G.AT == G.LASTS + 64 and G.RUN == G.AT + 64 and G.RUN + 64 <= a + len(p) <= dsp.JUNCTION_METAL_L1
+    assert not any(p[G.AT - a:G.RUN - a + 64])
+    assert G.BLOCKS == dsp.BLOCKS_DM

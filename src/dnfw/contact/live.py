@@ -53,13 +53,15 @@ def level(k: dict):
     return F(g * lev)
 
 
-def block(k: dict, left, right, own_track: int, routed=()):
+def block(k: dict, left, right, own_track: int, routed=(), deps=None):
     """one block: K the sixteen knobs (0..127), LEFT / RIGHT the source's 32 samples each (the input or
     a track; whatever SRC names), OWN_TRACK the FX track's own, ROUTED (RIFT v0.44) the (L, R) blocks of the
-    tracks routed to it, the lowest first. -> 32 float32"""
+    tracks routed to it, the lowest first; DEPS (v0.49) the route's UP[16]. -> 32 float32"""
     src = option(k["SRC"], NSRC)
     cl, cr = coefficients(src)
     gl = F(0.0) if src >= 3 and src - 3 == own_track else level(k)   # its own track: x 0 (+0 out, as the DSP)
+    if src >= 3 and deps is not None and deps[src - 3] >> own_track & 1:   # RIFT v0.49: a loop (route.closure)
+        gl = F(0.0)
     out = np.empty(BLOCK, F)
     if gl == F(0.0):                             # (x 0: the source not read, +0 out, as the DSP: a NaN x 0 is NaN)
         out[:] = F(0.0)

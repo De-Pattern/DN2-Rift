@@ -330,6 +330,25 @@ JUNCTION_OWN = {
     "WARP": "Warp: alternate branches pulled apart.",
 }
 
+HAT_PAGES = {   # RIFT v0.48 (v0.49's work, shipped in v0.48) (dnfw.junction.live.Hit, HAT)
+    "AVAL": "crushes the metal: its rate held down, to a fortieth at 127 (0: off).",
+    "CAP": "moves the metal's band up or down, four octaves either way (64: as it was).",
+    "IND": "the band's resonance, from wide to whistling (64: as it was).",
+    "BIAS": "opens the metal's high-pass down six octaves: thick and trashy (0: off).",
+    "RES": "the band's level, from almost none to a loud ring (64: as it was).",
+    "CHAOS": "ring-modulates the oscillators, the 808 cymbal's metal (0: off).",
+    "LEAK": "shortens the metal, to a tight choke at 0 (127: as it was).",
+    "PROBE": "the network under the metal, from none to forty times louder (100: as it was).",
+    "QNTY": "under 64 fewer oscillators (one at 0: a pure buzz), over 64 their partials stretched apart (64: as it was).",
+    "POL": "a stick's tick at the start of each hit (0: none).",
+    "PULS": "over 64 a roll (three repeats, from 60 ms apart down to 6 ms), under 64 an echo (80 to 250 ms apart), heard even on a closed, short hat (64: none).",
+    "SLEW": "a low-pass on the metal, from 18 kHz down to 200 Hz (0: off).",
+    "MORPH": "sweeps the metal's pitch, down under 64 and up over it: near the ends it leaves hearing within a tenth of a second, the circuit and the noise left (64: none).",
+    "LAYER": "the lower oscillators dropped up to two octaves and heard unfiltered: a clang under the hat (0: off).",
+    "MEM": "each hit different: its pitch (up to an octave), tone and accent (0: all alike).",
+    "DIFF": "drives the metal into the output's saturation (0: off).",
+}
+
 PLATEAU = {
     "PRED": "Pre-delay: the time before the reverb starts, up to half a second.",
     "SIZE": "Size of the plate: from a small, metallic space to a huge one.",
@@ -626,7 +645,7 @@ def build() -> str:
                 "<b>Choices</b> (word controls) step four detents a choice, never glide, and stay choices under LFOs and slides.",
                 "<b>Shortcuts:</b> [FUNC] + turn moves FASCIA's TUNE by octaves and snaps GEOM and SHIFT to 0. [TRK] + CLEAR ([FUNC] + [PLAY]) puts a machine back to its own start values.",
                 "<b>Start values:</b> each machine starts at a playable sound when chosen in MACHINE SEL (the tables below say where each control starts; bipolar controls are shown around 0).",
-                "<b>Voices and CPU:</b> RIFT's machines share the DSP with the stock ones. When it gets busy, the oldest notes' tails give way first, never the newest note or a held chord. A small <b>CPU</b>, standing in the strip right of the D/H column, shows on a RIFT machine page while the DSP has just had to leave a voice out (v0.23): if you hear a click with CPU showing, the DSP was out of time; with no CPU, it was something else."))
+                "<b>Voices and CPU:</b> RIFT's machines share the DSP with the stock ones. When it gets busy, the oldest notes' tails give way first, never the newest note or a held chord. Nothing on the screen says when the DSP has had to leave a voice out (the CPU sign of v0.23 was removed in v0.41). If a held note stops or a hit is missing on a busy step, try fewer voices or RIFT SETTINGS' GUARD. When too many JUNCTION or SILT hits land on one step, the lower-numbered tracks play first: put the hits that matter most (the kick) on low tracks."))
 
     s.append("<h2 id=\"fascia\">FASCIA</h2>")
     s.append(p("Physical and spectral percussion and tuned bodies. Two exciters (page 1) strike, blow, bow or scatter dust into one or two resonant bodies (page 2): membranes, plates, bars, bells, glass, tubes, strings. Then a spectral stage (page 3) shapes what rings, and page 4 shapes the onset and how the two bodies interact.",
@@ -717,6 +736,9 @@ def build() -> str:
                "<b>Tip:</b> start on a type's defaults (pages 1 and 2 at their start sound right), then turn its own four. Page 4's TOPO, JUNC and PICK change the instrument itself; QUAL ECO makes a type lighter on the DSP for busy patterns."))
     s.append(p("<span class=\"credit\">Concept: De-Pattern, synthesis from the fundamentals of electrical networks (our own code).</span>"))
     s.append(table(DM, JUNCTION))
+    s.append("<h3>HAT's pages 2 and 3 (v0.48)</h3>")
+    s.append(p("On HAT, pages 2 and 3 shape its metal (the six oscillators and the noise) as well as its network. Each one at its default leaves the hat as it was; turned, each changes it a lot."))
+    s.append(ul(*(f"<b>{E(k_)}</b> {E(v_)}" for k_, v_ in HAT_PAGES.items())))
     s.append("<h3>The type's own controls</h3><table class=\"ctl\">")
     for t in DM.TYPES:
         cells = "".join(f"<b>{E(o)}</b> {E(JUNCTION_OWN.get(o, ''))}<br>" for o in DM.OWN[t])
@@ -770,7 +792,7 @@ def build() -> str:
                "<b>To route:</b> hold a track's [TRIG] and press the [TRIG] of each track it should feed; press a target again to take that route away. NO closes the screen. A track feeds at most five others (MAX 5), never back into itself (LOOP), and the screen refuses a route it has no lane to draw (FULL).",
                "<b>What you hear:</b> a track routed to an FX machine's track is added to that effect's own source (SRC), before its GAIN, and goes silent on its own, while it still feeds the delay, reverb and chorus sends at its own levels. Give the FX track a note first, as for its own SRC. A route to a track that is not an FX machine is kept but changes nothing: the screen says <b>NO FX</b> for a second when you make one.",
                "<b>Sends and Overbridge:</b> a routed track's delay, reverb and chorus sends stay dry, at its own levels, so with a send up you still hear it there. Its own Overbridge track stays dry and whole. Each hop through an FX track is one block (0.7 ms) later.",
-               "<b>Feedback:</b> an FX track whose SRC names a track routed into it closes a loop; with GAIN and LEV above unity it rises to full scale in milliseconds. Keep the gains low on such a chain.",
+               "<b>Loops:</b> an FX track's SRC never takes a track whose sound comes back to it (a track routed into it, or a CHORUS that takes it as SRC, directly or along a chain): that source is silent, so no route and SRC can feed back. A chain without a loop plays.",
                "The routes are the project's (not per pattern), and they are written to the +Drive about two seconds after a change, without SAVE PROJECT, as the tunings are: reloading the project keeps the new routes."))
     s.append(p("<span class=\"credit\">The ROUTE AUDIO TO screen and its record: kittito's (his MnM FX and Routing fork, AGPL-3.0); RIFT's DSP part around it.</span>"))
 
@@ -916,6 +938,9 @@ def build() -> str:
 
 
 VERSIONS = [
+    ("0.48", "METAL", ["JUNCTION's HAT: pages 2 and 3 now reshape its metal, each control a big change: AVAL crushes it, CAP and IND move and sharpen its band, BIAS thickens it, RES rings, CHAOS ring-modulates, LEAK chokes, PROBE brings the network up; QNTY thins or stretches the oscillators, POL adds a stick's tick, PULS rolls or echoes, SLEW darkens, MORPH sweeps the pitch, LAYER adds a clang under it, MEM makes each hit different, DIFF drives it. At their defaults the hat is as it was; a saved HAT with these controls moved sounds different now.",
+                      "CHORUS: SRC can take another CHORUS track again, so choruses chain (T2 choruses T1, T3 choruses T2). Only a true loop is refused: a track whose sound already comes back from this one (through SRC or ROUTE AUDIO TO) is silent as its source (two CHORUS tracks set to each other: both silent, as in v0.47).",
+                      "When the DSP runs out of time with many JUNCTION or SILT tracks at once, the hits that start first play whole and the rest fade out in under a millisecond, instead of being let in and out block by block (a crushed, crunchy sound). Hits struck together keep the order they started in (the lower track first). A held SILT note or a ringing cymbal stops only when it is left out three times within about 43 ms, not for a moment's overload. Nothing on the screen shows it (the CPU sign was removed in v0.41)."]),
     ("0.47", "PLUNK", ["JUNCTION: CYMBAL's RING adds a thumb piano's plunk from 97 up, pitched by TUNE and the note, DEC its length. At 96 and below CYMBAL sounds as before; a pattern saved with RING over 96 gains the plunk (turn RING to 96 for the old sound).",
                       "Sample recording: a take you keep goes to the +Drive's RECORDED folder as before, and then leaves the recording area: unless you answer NO at ASSIGN, it moves into the project's own sample memory; answered NO, it leaves the project and stays on the +Drive only (the box says ON +DRIVE), as on the Digitakt II. The recording area no longer fills up with kept takes (a take left at TRIM or NAME, or one the +Drive could not take, stays there as before).",
                       "CHORUS: its SRC never takes a track that is itself an FX machine, so two CHORUS tracks set to each other no longer feed back (they could get very loud). A pattern that chained one CHORUS into another through SRC is silent on the second now: chain effects with ROUTE AUDIO TO instead.",
