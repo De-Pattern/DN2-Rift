@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-05T01:12:33+00:00",
+ "updated": "2026-12-05T01:14:37+00:00",
  "note": "Gating on the owner's laptop runner (v0.47, source 407ac2a).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 28,
    "total": 75,
    "frac": 0.373,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_waverider_m5",
    "state": "run",
    "last": [
     "SILT: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): SILT (on FASCIA's records): MACHI",
@@ -15,7 +15,7 @@
     "LIGATURE's PATCH screen: EDIT, BLOCK, a wiring edited, pages named (ColdFire): LIGATURE's PATCH screen:",
     "JUNCTION: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): JUNCTION (on FASCIA's records"
    ],
-   "log_written": "20:12"
+   "log_written": "20:13"
   }
  ]
 }
