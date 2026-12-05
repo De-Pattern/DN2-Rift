@@ -18,7 +18,7 @@ import subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 LOGOS = ROOT / "src" / "dnfw" / "waverider" / "logos"
-COVERS = "0.31"            # the release the guide describes (not VERSION: the tree may be ahead)
+COVERS = "0.48"            # the release the guide describes (not VERSION: the tree may be ahead)
 LOGO_REF = "v26"           # logos as this release draws them (SPALL's, MIDI's; CONTOUR's crosshair)
 TEAL = (111, 199, 180)
 
@@ -213,20 +213,41 @@ PAGES = [
                                       ("LFO1 / LFO2", "Sines at SYN1's LFO rates")])],
          first=("RINGING DRUM", "IMPL (TRIG into A) -> SKIN as OUT -> raise its TUNE (ring time)"), foot="BLOCK BY BLOCK"),
     dict(id="junction", title="JUNCTION", tag="SYNTH MACHINE", logo="junction",
-         sub="TYPE picks one of six small electrical networks; a pulse of charge strikes it and a probe listens.",
-         panels=[("knobs", "SYN1 / DRUM", "O1-O4 CHANGE WITH TYPE", K(
-             ("TYPE", "KICK, SNARE, HAT, CLAP, CYMBAL, TOM (p-lockable)."), ("TUNE", "Pitch of the network."),
-             ("PNCH", "Harder, shorter strike."), ("DEC", "How long it rings."),
-             ("O1-O4", "The type's own: e.g. THMP DROP COMP BODY on KICK; SNARE WIRE 97+ adds noise; CLAP REBD 65+ adds hand claps, CLMP spaces them; CYMBAL RING 97+ adds a plunk."))),
-             ("kv", "SYN2 / CIRCUIT", [("E1-E8", "The type's own eight circuit controls: CAP, IND, RES, LEAK, PROBE, AVAL, DIOD, CHAOS..."),
-                                       ("DEFAULTS", "Pages 1 + 2 start on a good sound: change from there")]),
-             ("knobs", "SYN3 / CHARGE", "SHAPE THE STRIKE", K(
-                 ("QNTY", "Charge per strike."), ("POL", "Push -> push-pull."), ("PULS", "Longer, softer pulse."),
-                 ("SLEW", "Rounder limits."), ("MORPH", "Spread the partials."), ("LAYER", "Add flux + breakdown noise."),
-                 ("MEM", "Charge carried into the next hit."), ("DIFF", "Longer, diffuse ring."))),
-             ("kv", "SYN4 / NETWORK (AT THE TRIG)", [("TOPO / INJ / JUNC / PICK", "Rewire it: topology, where the strike enters, the joints, where it is heard"),
-                                                     ("PITCH / RAIL / QUAL / BEHV", "Pitch mode, supply, ECO (lighter on the DSP), behaviour")])],
+         sub="Drums built from tiny electrical circuits: each hit is a pulse of charge into a network of nodes and junctions.",
+         panels=[("knobs", "SYN1 / DRUM", "O1-O4 BELONG TO EACH TYPE (NEXT PAGE)", K(
+             ("TYPE", "KICK, SNARE, HAT, CLAP, CYMBAL or TOM (p-lockable)."), ("TUNE", "Pitch."),
+             ("PNCH", "Harder, shorter strike."), ("DEC", "Decay length."),
+             ("O1", "The type's own (next page)."), ("O2", "The type's own."), ("O3", "The type's own."), ("O4", "The type's own."))),
+             ("knobs", "SYN3 / THE CHARGE", "KICK, SNARE, CLAP, CYMBAL, TOM (HAT: NEXT PAGE)", K(
+                 ("QNTY", "How much charge each strike puts in."), ("POL", "Push-pull strike."),
+                 ("PULS", "Longer, softer strike."), ("SLEW", "Rounder, less bite."),
+                 ("MORPH", "Partials pulled apart."), ("LAYER", "Circuit noise and flux."),
+                 ("MEM", "Charge carries hit to hit (rolls build up)."), ("DIFF", "Longer, more diffuse ring."))),
+             ("knobs", "SYN4 / THE CIRCUIT", "SET AT EACH HIT", K(
+                 ("TOPO", "Wiring: chain, ring, lattice, branch, bridge, laminated."), ("INJ", "Where the strike enters."),
+                 ("JUNC", "Junction: diode, transistor, Schmitt, mixed."), ("PICK", "Where the sound is picked up."),
+                 ("PITCH", "Track the keys, fixed, harmonic or inharmonic."), ("RAIL", "Supply: passive, limited, reactive."),
+                 ("QUAL", "Normal, or ECO (lighter on the DSP)."), ("BEHV", "Discharge, avalanche, colliding, latching."))),
+             ("box", "START HERE", ["Pages 1 and 2 start on a good sound for each type: change from there.",
+                                    "Every control is read at the trig: a turn changes the next hit.",
+                                    "SYN2 is each type's own eight circuit controls (next page)."])],
          first=("ONE-TRACK KIT", "Lock TYPE KICK on trigs 1 + 9; SNARE on 5 + 13; HAT on the off-beats"), foot="KNOB BY KNOB"),
+    dict(id="jtypes", title="JUNCTION / TYPES", tag="SYNTH MACHINE", logo="junction",
+         sub="Each type's own four (SYN1 O1-O4) and its eight circuit controls (SYN2).",
+         panels=[("kv", "KICK", [("THMP", "Heavier strike"), ("DROP", "Pitch drop"), ("COMP", "Squashed, denser"), ("BODY", "More low end and length"),
+                                 ("SYN2", "SAT clip · CAP pitch (higher is lower) · IND resonance · RAIL supply push · RES ring · SAG pitch dips under load · LEAK drains sooner · PROBE pickup position")]),
+                 ("kv", "SNARE", [("SNAP", "Sharper head"), ("WOOD", "Duller shell"), ("METL", "Metallic ring"), ("WIRE", "Snare noise (past 96 adds crushed white noise)"),
+                                  ("SYN2", "AVAL wild breakdown · CAP pitch · RES ring · HYST sticky junctions · DIOD easier conduction · COUP far branches pulled along · LEAK drains sooner · PROBE pickup position")]),
+                 ("kv", "HAT", [("OPEN", "Closed to open"), ("WOSH", "Noise"), ("METL", "Metal oscillators' level"), ("DISS", "Harmonic to 808 to abrasive"),
+                                ("SYN2", "AVAL bitcrush · CAP band up/down · IND band resonance · BIAS thick and trashy · RES ring · CHAOS ring mod (808 metal) · LEAK choke · PROBE circuit underneath"),
+                                ("SYN3", "QNTY fewer or stretched oscillators · POL stick tick · PULS roll (over 64) or echo (under 64) · SLEW darker · MORPH pitch sweep · LAYER low clang · MEM every hit different · DIFF drive")]),
+                 ("kv", "CLAP", [("CLMP", "Hands closer together"), ("REBD", "Rebound (past 64 adds real hand claps)"), ("COMP", "Squashed"), ("TAIL", "Room tail"),
+                                 ("SYN2", "AVAL wild breakdown · CAP pitch · DIOD easier conduction · BIAS pre-charge · RES ring · HYST sticky junctions · COUP coupling · PROBE pickup position")]),
+                 ("kv", "CYMBAL", [("TIN", "Thinner, brighter"), ("SHIM", "Sizzle"), ("SPAN", "Wider partials"), ("RING", "Longer ring (past 96 adds a thumb-piano plunk)"),
+                                   ("SYN2", "CHAOS grit · IND resonance · CAP pitch · WARP branches pulled apart · COUP coupling · DIOD easier conduction · LEAK drains sooner · PROBE pickup position")]),
+                 ("kv", "TOM", [("PAD", "Softer mallet"), ("THMP", "Heavier strike"), ("RING", "Longer ring"), ("ROOM", "Shell resonance"),
+                                ("SYN2", "SAG pitch dips · CAP pitch · IND resonance · BODY weight · RES ring · COUP coupling · LEAK drains sooner · PROBE pickup position")])],
+         first=("HAT ROLL", "TYPE HAT -> SYN3 PULS 110 (a roll) -> SYN2 AVAL 60 (crushed) -> SYN3 LAYER 90 (a clang under it)"), foot="TYPE BY TYPE"),
     dict(id="contour", title="CONTOUR", tag="SYNTH MACHINE", logo="contour",
          sub="A moving point samples a terrain; the height along its orbit becomes an audible waveform.",
          panels=[("knobs", "SYN1 / ORBIT", "SHAPE THE PATH", K(
