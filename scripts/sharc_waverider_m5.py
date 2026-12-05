@@ -5868,14 +5868,14 @@ def step_dcrush(init, sound, machines) -> dict:
     if "K3 LOOSE" in out:
         checks["K3 LOOSE: no hit let in and out"] = max(out["K3 LOOSE"]["flicker"].values()) <= 1
 
-    # RIFT v0.49 (REVIEW-v0.48 G-B3; Discord Q-R-2): a hit that sounds at all sounds for at least 4 blocks (no tick of
+    # RIFT v0.49 (REVIEW-v0.48 G-B3; Discord Q-R-2): a hit that sounds at all is heard for at least 4 blocks (no tick of
     # one block and a fade), at K2
     def shortest(row):
         n = None
         for h0 in range(2, nb, every):
             seg = row[h0:h0 + every]
-            if "x" in seg:
-                run = len(seg.lstrip(".f")) - len(seg.lstrip(".f").lstrip("x"))
+            if "x" in seg:                   # the blocks heard in the hit (a single gap is the flicker check's)
+                run = seg.count("x")
                 n = run if n is None else min(n, run)
         return n
     if "K2 SAFE" in out:
