@@ -938,6 +938,13 @@ def build() -> str:
 
 
 VERSIONS = [
+    ("0.51", "CLIP", ["MASTER CLIP (RIFT SETTINGS, second row: UP/DOWN picks the row, LEFT/RIGHT or YES changes it): a soft clipper on the master, after the master overdrive. Under -6 dBFS nothing changes; above it the sound rounds off along a quarter sine and never passes full scale, so pushing the overdrive saturates instead of clipping hard. Recording MAIN records it too. OFF, the default, is the stock master exactly.",
+                      "The SLICE editor's ZOOM is sixteen times finer (sixteen detents an octave, from kittito's work) and zooms about the point you moved last, START or END, keeping it where it is on the screen.",
+                      "A JUNCTION drum struck again with the same knobs, note and velocity costs the DSP about a third less (its strike's maths reused), with the same sound.",
+                      "When the DSP is out of time, a JUNCTION, FASCIA or SILT note struck too late to finish now plays one block (0.7 ms) late instead of being dropped; and a FASCIA or SILT note the deadline faded comes back on the next block instead of staying silent until it is struck again.",
+                      "RIFT SETTINGS with FUNC held now also shows how many voices the deadline has ended since power-on (VOICES ENDED).",
+                      "After a project load, +DRIVE's title says TAKES COMING BACK while its takes return from RECORDED.",
+                      ]),
     ("0.50", "DEADLINE", ["No more CPU burst from RIFT's machines: JUNCTION, SILT and FASCIA watch the DSP's clock while they play. A voice that would run the DSP past the time the stock mix and effects need fades out in under a millisecond and stops, instead of overrunning. Nothing changes until the DSP is really out of time.",
                           "A JUNCTION drum struck again while it rings no longer clicks: the old tail fades out under the new hit. A single hit sounds as before.",
                           "FASCIA is a little lighter on the DSP, with the same sound.",
