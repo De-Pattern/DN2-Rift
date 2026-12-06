@@ -665,6 +665,11 @@ static int apply(int kind, int slot)
     u8 *dir = smp_pl_dirp();
     copy(dir, W_DIR, DIR_BYTES);
     smp_dir_ok = 1;
+    /* RIFT v0.50 (the owner, 2026-12-06): the recordings' area is the open project's alone; this list's takes
+     * there leave it (link.c smp_area_leave: emptied, then back from +DRIVE > RECORDED into the pool's room) */
+    extern int smp_area_leave(void);
+    if (src >= 0)
+        smp_area_leave();
     for (int k = 0; k < POOL_SLOTS; k++) {
         EXPECT[k] = W_SUMS[k];
         copy(EXPECT_E(k), dir + 8 + 16 * (u32)k, 16);
