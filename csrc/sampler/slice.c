@@ -844,10 +844,16 @@ static void edit_knob(int idx, int d)
             u32 old = view_n(), mk = slc_ns ? slc_sl[3 * slc_cur + (slc_focus == 1 ? 1 : 0)] : view0 + old / 2u;
             int seen = mk >= view0 && mk - view0 <= old;
             u32 anchor = mk;
-            u32 rel = seen ? (anchor - view0) / ((old >> 8) + 1u) : 128u;   /* its place in the view, 0..256 */
+            /* its place in the view, 0..256, rounded (the v0.51 review's Z-B1: divided by (old >> 8) + 1 and cut
+             * short, the focus slid to the left edge a detent at a time, and sat on it under about 1,500 frames).
+             * x <= old, and under 2^24 frames x << 8 cannot overflow */
+            u32 x = anchor - view0;
+            u32 rel = !seen ? 128u : old >= (1u << 24) ? (x + (old >> 9)) / (old >> 8) : ((x << 8) + (old >> 1)) / old;
+            if (rel > 256u)
+                rel = 256u;
             zoom = zoom + d < 0 ? 0 : zoom + d > zmax() ? zmax() : zoom + d;
             u32 v = view_n();
-            u32 off = (v >> 8) * rel + (((v & 255u) * rel) >> 8);
+            u32 off = (v >> 8) * rel + (((v & 255u) * rel + 128u) >> 8);
             view0 = anchor > off ? anchor - off : 0u;
             if (view0 + v > slc_nfr)
                 view0 = slc_nfr > v ? slc_nfr - v : 0u;
