@@ -1858,6 +1858,32 @@ static void guard_set(int v)
     smp_sets_push();
     smp_guard_sets++;
 }
+/* RIFT v0.51: RIFT SETTINGS' MASTER CLIP (dnfw.sampler.program.mclip), OFF 0 / ON 1, kept and sent as the GUARD is;
+ * the row the page's keys work on (0 GUARD, 1 MASTER CLIP) */
+int smp_set_row __attribute__((section(".data"))) = 0;
+u32 smp_clip_sets __attribute__((section(".data"))) = 0;    /* changes made (the gate reads it) */
+static void clip_set(int v)
+{
+    extern u8 jmp_clip, jmp_dirty;
+    extern void smp_sets_push(void);
+    v = v ? 1 : 0;
+    if (v == (int)jmp_clip)
+        return;
+    jmp_clip = (u8)v;
+    jmp_dirty = 1;
+    smp_sets_push();
+    smp_clip_sets++;
+}
+static void set_change(int d)                   /* the selected row's value, D a step (0: YES, round) */
+{
+    extern u8 jmp_guard, jmp_clip;
+    if (smp_set_row == 1)
+        clip_set(d ? (d > 0) : !jmp_clip);
+    else if (d)
+        guard_set((int)jmp_guard + (d < 0 ? -1 : 1));
+    else
+        guard_set(jmp_guard >= 2u ? 0 : (int)jmp_guard + 1);
+}
 /* v0.39: one step, then (held) on by itself: the browser's every level and its action menu
  * (v0.30..v0.38 repeated only the browser's list: the two stores and the action menu, LOAD
  * TO PROJECT's among them, stepped once a press; the owner) */
@@ -2545,9 +2571,8 @@ u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock
                 if (smp_fb_mcur > last) smp_fb_mcur = last;
             } else if (smp_fb_menu == 3 && d) {         /* RIFT v0.31: ERASE MOD DATA, SETTINGS */
                 smp_fb_mcur = d < 0 ? 0 : 1;
-            } else if (smp_fb_menu == 7 && d) {         /* RIFT v0.31: the GUARD's value */
-                extern u8 jmp_guard;
-                guard_set((int)jmp_guard + (d < 0 ? -1 : 1));
+            } else if (smp_fb_menu == 7 && d) {         /* RIFT v0.31: the GUARD's value (v0.51: the row's) */
+                set_change(d < 0 ? -1 : 1);
             } else if (!smp_fb_menu) {
                 smp_fb_cur += d;
                 if (smp_fb_cur < 0)
@@ -2582,18 +2607,20 @@ u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock
             int slot, f = smp_fb_item(smp_fb_cur, &slot);
             int t = (int)UI_TRACK_NOW;
             int on_folder = slot < 0 && f != -1;
-            if (smp_fb_menu == 7) {             /* RIFT v0.31: RIFT SETTINGS: the GUARD */
-                extern u8 jmp_guard;
+            if (smp_fb_menu == 7) {             /* RIFT v0.31: RIFT SETTINGS: the GUARD (v0.51: and MASTER CLIP) */
                 if (code == K_LEFT || code == K_RIGHT)
-                    guard_set((int)jmp_guard + (code == K_LEFT ? -1 : 1));
+                    set_change(code == K_LEFT ? -1 : 1);
                 else if (code == K_YES)
-                    guard_set(jmp_guard >= 2u ? 0 : (int)jmp_guard + 1);
+                    set_change(0);
+                else if (code == K_UP || code == K_DOWN)
+                    smp_set_row = code == K_DOWN;
                 else if (code == K_NO)
                     smp_fb_menu = 3;            /* back to +DRIVE's menu, SETTINGS selected */
                 return (u32)it;
             }
             if (smp_fb_menu == 3 && smp_fb_mcur == 1 && (code == K_YES || code == K_RIGHT)) {
                 smp_fb_menu = 7;                /* RIFT v0.31: RIFT SETTINGS */
+                smp_set_row = 0;                /* (v0.51: on the GUARD, as before) */
                 return (u32)it;
             }
             if (smp_fb_menu == 3 && (code == K_UP || code == K_DOWN)) {

@@ -3571,11 +3571,100 @@ PREVIEW_AT = 0xFFFF                         # v0.33: CMD_PREVIEW's slot word for
 PREVIEW_BYTES = 10 * 48000 * 2              # its longest: the DT2's ten seconds, int16 mono
 
 
+# RIFT v0.51 (the owner, 2026-12-06: a master clipper "like the ableton saturator ... pleasant and soft and musically
+# useful"; a tester: "when it reaches 0db it clips ... rather than just making stuff louder"): MASTER CLIP, RIFT
+# SETTINGS' second row (the SETS words' third: 1 on). MIX_BUF is the master mix after the master overdrive and volume,
+# as 0x1c9d3f FIXes it into the SPORT page (full scale 1.0, saturated past it): each sample under the knee CLIP_T
+# passes untouched; above it a quarter sine's rise, slope 1 at the knee and 0 at full scale, so nothing goes past
+# full scale and nothing bends under -6 dBFS: y = T + (1 - T) sin((|x| - T) / (1 - T)) up to |x| = T + (1 - T) pi / 2
+# (+2.2 dBFS at T 0.5), full scale past it; the sign kept. OFF (0, or no SETS words yet): MIX_BUF untouched, the
+# stock path bit for bit. Before the MAIN tap, so the recorder's MAIN records what is heard.
+CLIP = True                                                  # False: no MASTER CLIP code (v0.50's pvmix)
+CLIP_T = 0.5
+CLIP_SIN = (-1.0 / 5040.0, 1.0 / 120.0, -1.0 / 6.0, 1.0)     # sin u, u in [0, pi/2]: u (1 - u^2/6 + u^4/120 - u^6/5040)
+CLIP_TOP = 1.5707963705062866                                # pi / 2 in float32
+
+
+def clip_value(x: float) -> float:
+    """MASTER CLIP's curve in float64 (the model's reference for renders; the DSP's is mclip's float32 run mode)"""
+    import math
+    a, t = abs(x), CLIP_T
+    if a <= t:
+        return x
+    u = (a - t) / (1.0 - t)
+    y = 1.0 if u >= math.pi / 2 else t + (1.0 - t) * math.sin(u)
+    return y if x >= 0 else -y
+
+
+def mclip(p: Prog, L: Layout) -> None:
+    """MASTER CLIP on MIX_BUF's 64 floats, when the ColdFire's SETS words say on. Uses R0..R3, R12, R13, I1, pvk."""
+    from ..waverider import dsp as D
+    C = L.C
+    p.iconst(13, D.SMP_POOL_DDR + SM.SETS_AREA)
+    p.seti(1, 13)
+    p.ldi(0, 0, 1)
+    p.ldi(1, 2, 1)
+    p.iconst(12, SM.SETS_MAGIC)
+    p.if_(0, "NE", 12, lambda: p.iconst(1, 0), kind="i")
+
+    def on():
+        p.iconst(1, 0)
+        p.st(C["pvk"], 1)
+
+        def word():
+            p.ld(1, C["pvk"])
+            p.lsh(12, 1, 2)
+            p.iconst(13, SM.MIX_BUF)
+            p.iop(13, 13, "+", 12)
+            p.seti(1, 13)
+            p.ldi(0, 0, 1)                    # x
+            p.fconst(12, 0.0)
+            p.fop(2, 12, "-", 0)
+            p.fop(2, 0, "MAX", 2)             # |x|
+            p.fconst(12, CLIP_T)
+
+            def bend():
+                p.fop(2, 2, "-", 12)
+                p.fconst(12, 1.0 / (1.0 - CLIP_T))
+                p.fop(2, 2, "*", 12)          # u
+                p.fconst(12, CLIP_TOP)
+
+                def rise():
+                    p.fop(3, 2, "*", 2)       # u^2
+                    p.fconst(13, CLIP_SIN[0])
+                    for c in CLIP_SIN[1:]:
+                        p.fop(13, 13, "*", 3)
+                        p.fconst(12, c)
+                        p.fop(13, 13, "+", 12)
+                    p.fop(2, 13, "*", 2)      # sin u
+                    p.fconst(12, 1.0 - CLIP_T)
+                    p.fop(2, 2, "*", 12)
+                    p.fconst(12, CLIP_T)
+                    p.fop(2, 2, "+", 12)
+                p.if_(2, "LT", 12, rise, lambda: p.fconst(2, 1.0))
+                p.fconst(12, 0.0)
+
+                def neg():
+                    p.fop(2, 12, "-", 2)
+                p.if_(0, "LT", 12, neg)
+                p.sti(0, 1, 2)
+            p.if_(2, "GT", 12, bend)
+            p.ld(1, C["pvk"])
+            p.iconst(12, 1)
+            p.iop(1, 12, "+", 1)
+            p.st(C["pvk"], 1)
+        _loop16(p, C, word, 64)
+    p.iconst(12, 1)
+    p.if_(1, "EQ", 12, on, kind="i")
+
+
 def pvmix(p: Prog, L: Layout) -> None:
     """MIX_BUF += frames [pva, pva + 2 min(pvn, 16)) of the preview (int16 pairs, the low
     half first) at a quarter level (v0.47; half from v0.37), on L and R alike; pva and pvn move on. Uses R0..R3,
     R12, R13, I1."""
     C = L.C
+    if CLIP:
+        mclip(p, L)                           # RIFT v0.51: MASTER CLIP first (what is heard is what MAIN records)
     # v0.37: first the whole mix, as the master mix call takes it, to the recorder's MAIN tap
     # (sampler.machines.MAIN_TAP), before the preview goes in
     p.iconst(1, 0)

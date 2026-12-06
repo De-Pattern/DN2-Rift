@@ -829,9 +829,9 @@ _Static_assert(WIRE_AREA >= TABLE_AREA + 0x20000u && WIRE_AREA + WIRE_BYTES <= T
  * a project's load (with the wirings) and when RIFT SETTINGS changes it */
 int smp_sets_due __attribute__((section(".data"))) = 0;            /* (the gate reads it) */
 u32 smp_sets_asked __attribute__((section(".data"))) = 0;
-static u32 sets_words[2] __attribute__((section(".data")));
+static u32 sets_words[3] __attribute__((section(".data")));     /* RIFT v0.51: the third, MASTER CLIP (jmp_clip) */
 u32 smp_sets_sent __attribute__((section(".data"))) = 0;           /* (ranges sent: the gate reads it) */
-_Static_assert(SETS_AREA >= WIRE_AREA + 4u * LIG_WTABLE_WORDS && SETS_AREA + 8u <= WIRE_AREA + WIRE_BYTES, "the settings past the wirings");
+_Static_assert(SETS_AREA >= WIRE_AREA + 4u * LIG_WTABLE_WORDS && SETS_AREA + 12u <= WIRE_AREA + WIRE_BYTES, "the settings past the wirings");
 void smp_sets_push(void)
 {
     smp_sets_due = 1;
@@ -1098,13 +1098,14 @@ static int next_range(void)
         return 1;
     }
     if (smp_sets_due) {                         /* RIFT v0.31: the settings' two words */
-        extern u8 jmp_guard;
+        extern u8 jmp_guard, jmp_clip;
         smp_sets_due = 0;
         put_le32((u8 *)&sets_words[0], SETS_MAGIC);
         put_le32((u8 *)&sets_words[1], jmp_guard <= 2u ? jmp_guard : 0u);
+        put_le32((u8 *)&sets_words[2], jmp_clip ? 1u : 0u);
         l_kind = K_SETS;
         l_off = SETS_AREA;
-        l_end = SETS_AREA + 8u;
+        l_end = SETS_AREA + 12u;
         return 1;
     }
     if (wire_all && lig_wsize() <= WIRE_BYTES) {    /* RIFT v0.12: every wiring, the magic after */
