@@ -5,6 +5,12 @@ Fired 2026-12-06, 13:17 UTC, with no message: `rc/v0.50` is the newest `rc/*` wi
 guard's `HARD`, a deadline in JUNCTION, SILT and FASCIA, JUNCTION's retrigger fade, FASCIA's `pass1_fast`, the
 manual. No ColdFire change but the version; no saved format moved.
 
+**Fired again (2026-12-06, 13:31 UTC)** with the build session's line: v0.50 DEADLINE, `rc/v0.50`, `3579b93d`, last
+released tag `v0.49`, to be compared against `rc/v0.49` at `86091816`. The same commit and the same base this
+report read (`rc/v0.50` has not moved). No second pass, nothing new: the report stands as pushed (`6c6c59a9`,
+then `d5ca7f34`). The line's priority, "never the CPU burst, without cutting voices needlessly", is D-B2 (the
+burst: the overrun's bound) and D-B3 with section 4's entry test (the voices cut needlessly).
+
 **How it was done: by reading, and by running the one model that runs here.** No SHARC runner, no emulator, no
 stock firmware in this session, so nothing below was checked against the DSP program, and **no cycle was
 measured**. `DN2-Rift-bench` was refused again (a scheduled run cannot add a repository); the users' reports were
