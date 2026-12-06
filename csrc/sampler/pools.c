@@ -475,6 +475,7 @@ u32 smp_pl_res_bad D_ = 0;              /* RIFT v0.51: list entries out of the p
 static void res_build(void)
 {
     res_n = 0;
+    smp_pl_res_bad = 0;                         /* (per build, the v0.51 review: a count of entries, not of rebuilds) */
     for (int p = 0; p < PL_N; p++) {
         if (!LINFO[p].valid || p == smp_pl_owner)
             continue;

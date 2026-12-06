@@ -2407,9 +2407,9 @@ static int set_draw(void *c)
     }
     extern volatile u16 smp_kills;
     if (smp_func_held && smp_gtime_seen && (int)(smp_periods - smp_gtime_seen) < 1500)
-        LABEL(c, 64, 3, "VOICES ENDED %d", (int)smp_kills);   /* RIFT v0.51 (D-B4): by the deadline, since power-on */
+        LABEL(c, 64, 3, "DEADLINE %d", (int)smp_kills);   /* RIFT v0.51 (D-B4, K-B1): the deadline's acts since power-on */
     else
-        LABEL(c, 64, 3, "%s", "UP/DOWN ROW  L/R CHANGE");
+        LABEL(c, 64, 3, "%s", "UP/DN ROW L/R SET NO BACK");
     return 1;
 }
 
