@@ -1564,7 +1564,7 @@ class SG(OP.OG):
                 self.deadline()
 
             def dead_s():                       # the rest of the block: the last sample out, fading to 0
-                self.set(c("dl"), c("dl") - c("dst"))
+                self.set(c("dl"), c("dl") * k(0.5))    # (v0.50 review T-B2: -48 dB in 8 samples, the last check's; 0.75 left -20 dB)
                 p.ld(0, C["dl"])
                 p.ld(12, C["outp"])
                 p.seti(3, 12)
@@ -1583,8 +1583,9 @@ class SG(OP.OG):
         self.mirror(True)
         p.loop(C["cnt0"], BLOCK, sample)
         self.mirror(False)
-        if DEADLINE:                            # RIFT v0.50: a voice that met the deadline faded out and rests
+        if DEADLINE and not FP_.DEAD_RESUME:    # RIFT v0.50: a voice that met the deadline faded out and rests
             self.icmp(self.ci("dead"), "NE", 0, lambda: (self.iset(V("rest"), 1), self.iset(V("clear_at"), 0)))
+        # (RIFT v0.51, the v0.50 review's T-B3: with DEAD_RESUME it plays on next block, as the guard's left-out path)
         self.players_copy(out=True)
 
         def blown():
@@ -1616,25 +1617,17 @@ class SG(OP.OG):
             p.iop(10, 10, "MAX", 11)    # (HARD never under LIMIT: zero until a tail is measured)
 
             def die():
+                G.count_kill(p)
                 self.iset(ci("dead"), 1)
                 p.ld(12, C["outp"])
                 p.seti(3, 12)
                 p.ldi(1, -1, 3)                 # the last sample written this block
                 p.st(C["dl"], 1)
-                p.ld(0, C["cnt0"])
-                p.iconst(12, 0)
-                p.float_(0, 0, 12)
-                self.call_at("recip", 0)
-                p.ld(1, C["dl"])
-                p.fop(0, 1, "*", 0)
-                p.st(C["dst"], 0)
             p.if_(8, "GT", 10, die, kind="i")
         p.ld(0, C["cnt0"])
         p.iconst(1, 7)
-        p.iop(0, 0, "AND", 1)
-        p.iconst(1, BLOCK)
-        p.ld(2, C["cnt0"])
-        p.ifz(0, "EQ", lambda: p.if_(2, "NE", 1, check, kind="i"))
+        p.iop(1, 0, "AND", 1)
+        p.ifz(1, "EQ", lambda: (p.iconst(1, BLOCK), p.if_(0, "NE", 1, check, kind="i")))
 
     def bowf(self) -> None:
         """bow += (tgt - bow) (att if tgt != 0 else rel)"""

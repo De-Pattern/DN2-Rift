@@ -105,9 +105,10 @@ SILT_CLEAN = 0x2DE158
 # MARK0: with a tail measured, P - TAIL - P/16 (half of LIMIT's P/8 margin), never under LIMIT; with none, P - P/4. A
 # voice still running there fades out and ends, so the stock's tail keeps P/16 whatever an expectation said
 HARD = 0x2DE15C
+KILLS = 0x2DE160                 # RIFT v0.50 (D-B4): voices ended by their deadline, cumulative
 # (R-C1) after idle_load's state (dsp.IDLE_STATE_DM + IDLE_STATE_BYTES) and before PERC's (dsp.PERC_STATE_DM), inside
 # the state block's zeroed load (dsp.STATE_DM .. + STATE_BYTES); test_waverider_dsp holds these against dsp
-assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= KEPT_C0 and KEPT_C2 + 4 <= SILT_CLEAN and SILT_CLEAN + 4 <= HARD and HARD + 4 <= 0x2DE180
+assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= KEPT_C0 and KEPT_C2 + 4 <= SILT_CLEAN and SILT_CLEAN + 4 <= HARD and KILLS + 4 <= 0x2DE180
 END = GUARD + 0x100
 assert END <= 0x2DE100, "the guard's words end where idle_load's state begins (dsp.IDLE_STATE_DM)"   # (the v0.34 review's C4)
 STAMP_SHIFT = 24                 # RIFT v0.31: a shared walk's cost word: the cycles (bits 0..23), its machine's stamp above
@@ -134,6 +135,8 @@ STEAL_AT = 64
 # STEAL_SHORT of them stop the voice until its next note: a hit is heard whole, or from its start to where it was
 # stopped, never in pieces. (SILT is a bowed string as often as a hit: the review's G-B1, hence FORGIVE)
 SHORT_STAMPS = (3, 5)
+TRIG_ROOM = 40_000                # RIFT v0.51: a strike begins only this far before max(HARD, LIMIT) (gbefore, T-B1)
+TRIG_KEPT = True                  # RIFT v0.51: ... else it is left out, its note kept (False: v0.50's drop in JUNCTION alone)
 STRIKE_EASE = True                # RIFT v0.49 (G-B3): a JUNCTION voice's strike cost kept as 3/4 (gafters)
 EASE_STAMP = 5                    # JUNCTION's walk stamp (fascia.program's shared walk)
 STEAL_SHORT = 3                   # (2 stopped a HAT that could play on with one faded block: dcrush K3)
@@ -602,6 +605,7 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
         mode(p)                                # RIFT v0.31: the GUARD setting
     else:
         _mask_only(p, floor)                   # RIFT v0.41: OFF expects nothing of a sounding voice; a strike its floor less P/8
+    past_hard(p, skip)                         # RIFT v0.50 (D-B3): past the deadline already: left out, not entered
     p.iop(8, 8, "+", 9)
     p.ld(10, limit)
     p.e("COMP(R8, R10);")
@@ -686,6 +690,20 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
         p.iconst(11, IDLE_FLOOR)
         p.ifz(10, "NE", lambda: p.e("R11 = PASS R13;"))
         _floor_after_mode(p)                   # RIFT v0.41: LOOSE eases the last cost, never the floor
+        # RIFT v0.50 (the v0.50 review's D-B3): already past the deadline: "now" made far past any limit, so the walk's
+        # test leaves the voice out by its own path in every GUARD mode (once here, in the leaf: fascia.asm's room)
+        p.ld(11, HARD)                         # (R10, the trigger bit, kept for expect() and _mask_only)
+        p.ld(12, LIMIT)
+        p.iop(11, 11, "MAX", 12)
+        if TRIG_KEPT:
+            # RIFT v0.51 (the v0.50 review's T-B1): on a trigger block, TRIG_ROOM sooner: a strike too late to finish
+            # by the deadline is left out by the same path, its note kept for the next block (keep_struck), a hit
+            # 0.7 ms late in place of none (JUNCTION's trig_deadline dropped it)
+            def sooner():
+                p.iconst(12, TRIG_ROOM)
+                p.iop(11, 11, "-", 12)
+            p.ifz(10, "NE", sooner)
+        p.if_(8, "GT", 11, lambda: p.iconst(8, 1 << 29), kind="i")
     p.iconst(13, stamp)
     p.st(GSTAMP, 13)                           # RIFT v0.31: this slot's machine
     p.iconst(13, floor)                        # R13: the least on a trigger block
@@ -795,6 +813,25 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
     p.call("gafter" if strikes is None else "gafters", absolute(after))
 
 
+
+
+def past_hard(p, to: str) -> None:
+    """RIFT v0.50 (the v0.50 review's D-B3): before a voice, in every GUARD mode: R8 (how far into the frame now) past
+    max(HARD, LIMIT) -> TO, the guard's own left-out path (a faded block, counted, back next frame), instead of
+    entering only to be ended by its deadline. Clobbers R10, R11; keeps R8"""
+    p.ld(10, HARD)
+    p.ld(11, LIMIT)
+    p.iop(10, 10, "MAX", 11)
+    p.e("COMP(R8, R10);")
+    p.jump("GT", to)
+
+
+def count_kill(p) -> None:
+    """RIFT v0.50 (the v0.50 review's D-B4): KILLS += 1 (a voice ended by its deadline). Clobbers R12, R13"""
+    p.ld(13, KILLS)
+    p.iconst(12, 1)
+    p.iop(13, 12, "+", 13)
+    p.st(KILLS, 13)
 
 def keep_struck(p) -> None:
     """R8: this slot's bit if its note was struck this block (or struck again, kept). Kept for the next block

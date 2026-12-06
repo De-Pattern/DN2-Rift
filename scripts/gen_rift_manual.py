@@ -926,6 +926,9 @@ def build() -> str:
                 "<b>LOOSE</b> (the default from v0.31) waits until the block is nearly full: more voices on a heavy patch, a crackle sometimes. <b>SAFE</b> (the only behaviour before v0.30, and the default in v0.30) leaves a voice out when its expected cost would not fit. "
                 "<b>OFF</b> never leaves a sounding voice out: the most voices, and a full patch crackles. It only holds a newly struck FASCIA or STRATA note back a block when the block has too little time left for its first block (from v0.41), so a strike never runs the frame over. Even OFF keeps the stock's own share of the frame, so the unit never falls behind. "
                 "If notes still drop on a patch you love, try OFF.")
+    perf.append("<b>RIFT SETTINGS: MASTER CLIP</b> (v0.51): the page's second row ([UP] / [DOWN] picks the row; [LEFT] / [RIGHT] or [YES] set it). "
+                "ON puts a soft clipper on the master, after the master overdrive and volume: under -6 dBFS nothing changes; above it the sound rounds off along a quarter sine and never goes past full scale, so turning the overdrive up saturates instead of clipping hard. "
+                "The recorder's MAIN records it as you hear it. OFF (the default) is the stock master path exactly. Kept on the +Drive.")
     s.append("<h2 id=\"perf\">Performance</h2>" + ul(*perf))
 
     s.append("<h2 id=\"versions\">Versions</h2><p class=\"dim\">Each build contains everything before it; flash only the newest.</p>")
@@ -938,9 +941,18 @@ def build() -> str:
 
 
 VERSIONS = [
+    ("0.51", "CLIP", ["MASTER CLIP (RIFT SETTINGS, second row: UP/DOWN picks the row, LEFT/RIGHT or YES changes it): a soft clipper on the master, after the master overdrive. Under -6 dBFS nothing changes; above it the sound rounds off along a quarter sine and never passes full scale, so pushing the overdrive saturates instead of clipping hard. Recording MAIN records it too. OFF, the default, is the stock master exactly.",
+                      "The SLICE editor's ZOOM is sixteen times finer (sixteen detents an octave, from kittito's work) and zooms about the point you moved last, START or END, keeping it where it is on the screen.",
+                      "A JUNCTION drum struck again with the same knobs, note and velocity costs the DSP about a third less (its strike's maths reused), with the same sound.",
+                      "When the DSP is out of time, a JUNCTION, FASCIA or SILT note struck too late to finish now plays one block (0.7 ms) late instead of being dropped; and a FASCIA or SILT note the deadline faded comes back on the next block instead of staying silent until it is struck again.",
+                      "RIFT SETTINGS with FUNC held now also shows how many voices the deadline has ended since power-on (VOICES ENDED).",
+                      "After a project load, +DRIVE's title says TAKES COMING BACK while its takes return from RECORDED.",
+                      ]),
     ("0.50", "DEADLINE", ["No more CPU burst from RIFT's machines: JUNCTION, SILT and FASCIA watch the DSP's clock while they play. A voice that would run the DSP past the time the stock mix and effects need fades out in under a millisecond and stops, instead of overrunning. Nothing changes until the DSP is really out of time.",
                           "A JUNCTION drum struck again while it rings no longer clicks: the old tail fades out under the new hit. A single hit sounds as before.",
                           "FASCIA is a little lighter on the DSP, with the same sound.",
+                          "The recorder's space (about five minutes of takes) is now the open project's alone, as on the Digitakt II: a new project always starts with all of it free. Until now every saved project's takes kept their share, so after many projects with recordings even an empty project said NO ROOM. When you load a project, its takes come back from +DRIVE > RECORDED into its sample memory, in the same slots; nothing is deleted. A take that never reached RECORDED (made before v0.46, or with RECORDED full) stays in its slot and plays as long as no other project has recorded over it; if one has, that slot is silent (NOT LOADED), never another project's sound.",
+                          "The recorder says NO FREE SLOT only when every slot really is full, and when there is no room it says what holds it (FLEX BUFS: the FLEX buffers' takes).",
                           ]),
     ("0.49", "LEAN", ["JUNCTION costs the DSP about a fifth less on every hit and a quarter less while it rings, and sounds exactly as before: two or three JUNCTION tracks hitting together now fit where they were left out (the crackle and the stolen hits). The guard now expects each drum at what it really costs.",
                       "A JUNCTION CLAP or TOM struck in a busy pattern no longer plays one block and stops: the block after a hit is no longer expected to cost more than the hit itself. (A CLAP that misses with nothing else playing has another cause, not found yet.)",

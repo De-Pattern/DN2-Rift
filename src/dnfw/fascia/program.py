@@ -455,6 +455,8 @@ def fi(a) -> E:
     return Un("float", a)
 
 
+DEAD_RESUME = True        # RIFT v0.51 (the v0.50 review's T-B3): a voice the deadline met fades this block and plays on
+                          # next block (as the guard's left-out path), not ended for its note; False: v0.50's end
 DEADLINE = True           # RIFT v0.50: past guard.HARD the modes stop and the voice fades out and ends (emit only)
 FAST_COEFFS = True        # RIFT v0.50: coeffs' first pass in registers (pass1_fast), bit for bit; False: the compiler's
 
@@ -465,6 +467,7 @@ class FProg(Prog):
     word is DM(k, I5), pre-modified, instead of an absolute address"""
 
     scr: tuple[int, int, int] | None = None
+    HALF_LEAF = True                         # RIFT v0.50: perc.program.half as one leaf (6 instructions a read, not 12)
     KEPT_I = (0, 3, 5)                       # the walk keeps I0, I3, I5: never post-modified (the v0.49 review's 2J-C2)
 
     def ldpost(self, d: int, i: int, note: str = "") -> None:
@@ -1130,11 +1133,11 @@ class FP(Gen):
             p.ld(10, G.HARD)
             p.ld(11, G.LIMIT)
             p.iop(10, 10, "MAX", 11)
-            p.if_(8, "GT", 10, lambda: self.iset(self.V("dead"), 1), kind="i")
+            p.if_(8, "GT", 10, lambda: (G.count_kill(p), self.iset(self.V("dead"), 1)), kind="i")
         p.ld(0, C["idx"])
         p.iconst(1, 3)
         p.iop(1, 0, "AND", 1)
-        p.ifz(1, "EQ", lambda: p.ifz(0, "NE", check))
+        p.ifz(1, "EQ", lambda: p.ifz(0, "NE", lambda: p.call("fdl", check)))   # (one copy: fascia.asm's room)
 
     def _mstart(self) -> None:
         """u0 = I0's modes (from the body pointer word 'u2'), u1 = the coefficients"""
@@ -2743,7 +2746,8 @@ class FP(Gen):
         if DEADLINE:                            # RIFT v0.50: a voice that met the deadline fades from its last sample, ends
             def died():
                 self.jloop(lambda: self.set(J("Z"), V("zl") * (Kc(1.0) - J("RJ"))))
-                self.iset(ci("ended"), 1)
+                if not DEAD_RESUME:
+                    self.iset(ci("ended"), 1)
             self.iflag(V("dead"), died)
             self.set(V("zl"), Mv("a", A["Z"] + 4 * (BLOCK - 1)))
         self.ld(8, V("blocks"))

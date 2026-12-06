@@ -2357,19 +2357,27 @@ static const char *const guard_say0[3] = {"LEAVES A VOICE OUT BEFORE", "LEAVES A
 static const char *const guard_say1[3] = {"THE DSP CAN RUN LATE", "MORE VOICES, MAY CRACKLE", "FULL PATCHES CRACKLE"};   /* (two arrays: no 8-byte stride) */
 static int set_draw(void *c)
 {
-    extern u8 jmp_guard;
+    extern u8 jmp_guard, jmp_clip;
+    extern int smp_set_row;
     if (smp_fb_menu != 7)
         return 0;
-    int g = jmp_guard <= 2u ? jmp_guard : 0;
+    int g = jmp_guard <= 2u ? jmp_guard : 0, row = smp_set_row == 1;
     LABEL(c, 64, 57, "%s", "RIFT SETTINGS");
     hline(c, 0, 127, 55, 0);
-    TEXT(c, FONT, 6, 41, 0, "%s", "GUARD");
-    TEXT(c, FONT, 92, 41, CENTRED, "%s", guard_name[g]);
-    box(c, 64, 39, 121, 49, 0);
-    if (g > 0)
-        LABEL(c, 69, 43, "%s", "<");
-    if (g < 2)
-        LABEL(c, 116, 43, "%s", ">");
+    /* RIFT v0.51: two rows, the GUARD and MASTER CLIP; the selected one's value boxed, its arrows shown */
+    TEXT(c, FONT, 6, 43, 0, "%s", "GUARD");
+    TEXT(c, FONT, 92, 43, CENTRED, "%s", guard_name[g]);
+    TEXT(c, FONT, 6, 32, 0, "%s", "MSTR CLIP");
+    TEXT(c, FONT, 92, 32, CENTRED, "%s", jmp_clip ? "ON" : "OFF");
+    box(c, 64, row ? 30 : 41, 121, row ? 40 : 51, 0);
+    if (!row) {
+        if (g > 0)
+            LABEL(c, 69, 45, "%s", "<");
+        if (g < 2)
+            LABEL(c, 116, 45, "%s", ">");
+    } else {
+        LABEL(c, jmp_clip ? 69 : 116, 34, "%s", jmp_clip ? "<" : ">");
+    }
     extern int smp_func_held;
     extern volatile u32 smp_gtime_seen, smp_periods;
     if (smp_func_held && smp_gtime_seen && (int)(smp_periods - smp_gtime_seen) < 1500) {
@@ -2381,20 +2389,27 @@ static int set_draw(void *c)
         for (int v = 0; v < 16; v++)                            /* its voices: the ColdFire's slot -> track table (link.c) */
             if (((volatile u32 *)0x80005308u)[v] == tk && smp_vcost[v] > worst)
                 worst = smp_vcost[v];
-        LABEL(c, 64, 27, "TRK %dK  LIMIT %dK", (int)((worst * 4u + 500u) / 1000u), (int)((smp_gtime[0] * 16u + 500u) / 1000u));
+        LABEL(c, 64, 20, "TRK %dK  LIMIT %dK", (int)((worst * 4u + 500u) / 1000u), (int)((smp_gtime[0] * 16u + 500u) / 1000u));
         /* (v0.42's review, B2: WORST is the least headroom since FUNC went down, signed: below 0 a frame ran
          * past LIMIT by that much; "-" before any reading) */
         if (smp_gtime[3] == 0xFFFFu)
-            LABEL(c, 64, 19, "ENTRY %dK  WORST -", (int)((smp_gtime[1] * 16u + 500u) / 1000u));
+            LABEL(c, 64, 13, "ENTRY %dK  WORST -", (int)((smp_gtime[1] * 16u + 500u) / 1000u));
         else {
             int w = ((int)smp_gtime[3] - 0x8000) * 16;
-            LABEL(c, 64, 19, "ENTRY %dK  WORST %dK", (int)((smp_gtime[1] * 16u + 500u) / 1000u), (w + (w < 0 ? -500 : 500)) / 1000);
+            LABEL(c, 64, 13, "ENTRY %dK  WORST %dK", (int)((smp_gtime[1] * 16u + 500u) / 1000u), (w + (w < 0 ? -500 : 500)) / 1000);
         }
+    } else if (!row) {
+        LABEL(c, 64, 20, "%s", guard_say0[g]);
+        LABEL(c, 64, 13, "%s", guard_say1[g]);
     } else {
-        LABEL(c, 64, 27, "%s", guard_say0[g]);
-        LABEL(c, 64, 19, "%s", guard_say1[g]);
+        LABEL(c, 64, 20, "%s", jmp_clip ? "THE MASTER ROUNDS OFF" : "THE MASTER AS STOCK:");
+        LABEL(c, 64, 13, "%s", jmp_clip ? "SOFTLY, NEVER PAST 0 DB" : "IT CLIPS HARD AT 0 DB");
     }
-    LABEL(c, 64, 5, "%s", "LEFT/RIGHT CHANGE  NO BACK");
+    extern volatile u16 smp_kills;
+    if (smp_func_held && smp_gtime_seen && (int)(smp_periods - smp_gtime_seen) < 1500)
+        LABEL(c, 64, 3, "VOICES ENDED %d", (int)smp_kills);   /* RIFT v0.51 (D-B4): by the deadline, since power-on */
+    else
+        LABEL(c, 64, 3, "%s", "UP/DOWN ROW  L/R CHANGE");
     return 1;
 }
 
@@ -3562,8 +3577,19 @@ void rec_screen_draw(void *c)
         LABEL(c, cx, by0 + 16, "%s", !heard ? "NO DSP" : "NO LINK");
         LABEL(c, cx, by0 + 8, "%s", !heard ? "STATUS" : "TO DSP");
     } else if (rec_room < 0x10000u) {
-        LABEL(c, cx, by0 + 16, "%s", smp_slot_empty(rec_dest < 0 ? 0 : rec_dest) ? "NO ROOM" : "NO FREE SLOT");
-        LABEL(c, cx, by0 + 8, "%s", "UNLOAD ONE");
+        /* RIFT v0.50 (the owner, 2026-12-06): NO FREE SLOT only when no slot is empty now (rec_dest was chosen
+         * when the page opened: a slot filled since said NO FREE SLOT), and what holds the recordings' area */
+        extern int rec_any_empty(void), smp_rec_held(int dest);
+        static const char *const HELD[4] = {"UNLOAD ONE", "OTHER PROJS", "FLEX BUFS", "PROJS+FLEX"};
+        static int held_was __attribute__((section(".data"))) = 0;
+        static u32 held_at __attribute__((section(".data"))) = 0;
+        int free_slot = rec_any_empty();
+        if (free_slot && (held_at == 0 || FRAMES_NOW - held_at > 750u)) {   /* half a second (1,500 ticks a second): three allocator passes */
+            held_was = smp_rec_held(rec_dest < 0 ? 0 : rec_dest) & 3;
+            held_at = FRAMES_NOW | 1u;
+        }
+        LABEL(c, cx, by0 + 16, "%s", free_slot ? "NO ROOM" : "NO FREE SLOT");
+        LABEL(c, cx, by0 + 8, "%s", free_slot ? HELD[held_was] : "UNLOAD ONE");
     } else {
         fill(c, bx0 + 4, by0 + 14, bx0 + 18, by0 + 22);   /* YES, cut out of a filled badge */
         glyph(c, bx0 + 6, by0 + 16, 'Y', 0);

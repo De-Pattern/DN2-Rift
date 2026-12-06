@@ -117,6 +117,31 @@ def run_ui(a, lay, SMx):
                                                      if changed else ", nothing asked or written"),
               ok, f"guard {g}, asked +{i32('smp_sets_asked') - asked}, writes {writes}, flags {f}")
         screens[f"{kname.lower()}_{names[want].lower()}_{len(screens)}"] = panel.screen(f"settings_{names[want].lower()}")
+    # RIFT v0.51: MASTER CLIP, the second row: DOWN selects it; RIGHT ON, RIGHT ON still, LEFT OFF, YES ON, YES OFF; each
+    # change asks the DSP's words again and writes the sector with bit 4 (the GUARD's bits kept); UP: the GUARD's row
+    panel.tap(DOWN, after=6_000_000)
+    check("DOWN: MASTER CLIP's row, OFF", i32("smp_set_row") == 1 and u8("jmp_clip") == 0,
+          f"row {i32('smp_set_row')}, clip {u8('jmp_clip')}")
+    screens["clip_row"] = panel.screen("settings_clip_off")
+    for key, kname, want in [(RIGHT, "RIGHT", 1), (RIGHT, "RIGHT", 1), (LEFT, "LEFT", 0), (YES, "YES", 1), (YES, "YES", 0)]:
+        asked, sets, mark, was, g0 = i32("smp_sets_asked"), i32("smp_clip_sets"), len(disk.log), u8("jmp_clip"), u8("jmp_guard")
+        panel.tap(key, after=6_000_000)
+        panel.settle(6_000_000)
+        c = u8("jmp_clip")
+        writes = [x for x in disk.log[mark:] if x[0] != "R"]
+        f = flags_of(disk)
+        if want != was:
+            ok = (c == want and i32("smp_sets_asked") == asked + 1 and i32("smp_clip_sets") == sets + 1
+                  and writes == [("W", SET, 1)] and f == (1 | g0 << 1 | 8 | want << 4) and u8("jmp_guard") == g0)
+        else:
+            ok = c == want and i32("smp_sets_asked") == asked and not writes and u8("jmp_guard") == g0
+        check(f"{kname}: MASTER CLIP {'ON' if want else 'OFF'}" + (", the DSP's words asked again, the sector written (bit 4; the GUARD kept)"
+                                                                if want != was else ", nothing asked or written"),
+              ok, f"clip {c}, asked +{i32('smp_sets_asked') - asked}, writes {writes}, flags {f}")
+        if want:
+            screens[f"clip_on_{len(screens)}"] = panel.screen("settings_clip_on")
+    panel.tap(UP, after=6_000_000)
+    check("UP: the GUARD's row again", i32("smp_set_row") == 0, f"row {i32('smp_set_row')}")
     panel.tap(NO, after=6_000_000)
     check("NO: back to the menu, SETTINGS still selected", i32("smp_fb_menu") == 3 and i32("smp_fb_mcur") == 1,
           f"menu {i32('smp_fb_menu')}, row {i32('smp_fb_mcur')}")
@@ -229,7 +254,7 @@ def boot_once(a, lay, disk):
     f0 = len(E.faults(machine))
     mark = len(disk.log)
     panel.settle(30_000_000)
-    return {"guard": u8("jmp_guard"), "jump": u8("jmp_on"), "asked": i32("smp_sets_asked"),
+    return {"guard": u8("jmp_guard"), "clip": u8("jmp_clip"), "jump": u8("jmp_on"), "asked": i32("smp_sets_asked"),
             "loaded": i32("jmp_loaded"), "writes": [x for x in disk.log[mark:] if x[0] == "W" and x[1] == SET],
             "faults": len(E.faults(machine)) - f0, "errors": st.get("errors")}
 
@@ -244,7 +269,8 @@ def run_boot(a, lay, after_ui):
              ("v0.30's OFF, no bit 3", sector(2 << 1), 1, 0),
              ("GUARD bits 3 chosen (not a mode)", sector(3 << 1 | 8), 1, 0),
              ("a bad check word", sector(1 | 2 << 1 | 8, good=False), 1, 0),
-             ("the ui run's +Drive", "ui", 1, 1)]
+             ("the ui run's +Drive", "ui", 1, 1),
+             ("MASTER CLIP on (bit 4), OFF chosen", sector(2 << 1 | 8 | 16), 2, 0)]
     rows = {}
     for name, sec, guard, jump in cases:
         if sec == "ui":
@@ -259,6 +285,7 @@ def run_boot(a, lay, after_ui):
         check(f"power-on, {name}: the GUARD {('SAFE', 'LOOSE', 'OFF')[guard]}, DIRECT JUMP {'on' if jump else 'off'}, "
               f"the DSP's words asked, nothing written",
               r["loaded"] == 1 and r["guard"] == guard and r["jump"] == jump and r["asked"] >= 1 and not r["writes"]
+              and r["clip"] == (1 if "bit 4" in name else 0)
               and r["faults"] == 0 and not r["errors"], json.dumps(r)[:300])
     report["boot"] = rows
 
@@ -272,7 +299,7 @@ def main() -> int:
     p.add_argument("--layout", default=str(HERE.parent / "src/dnfw/mods/waverider_code.json"))
     a = p.parse_args()
     lay = json.loads(pathlib.Path(a.layout).read_text())["layout"]
-    for k in ("jmp_guard", "smp_sets_asked", "smp_sets_due", "smp_guard_sets", "jmp_loaded"):
+    for k in ("jmp_guard", "jmp_clip", "smp_set_row", "smp_clip_sets", "smp_sets_asked", "smp_sets_due", "smp_guard_sets", "jmp_loaded"):
         if k not in lay:
             check(f"the layout has {k}", False)
     if failures:

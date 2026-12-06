@@ -3337,9 +3337,18 @@ def step_pvmix(snap, m2mach, m5: Image, stock: Image) -> dict:
         for k in range(64):
             put(SM.IN_BUF + 4 * k, in_blk[k])
 
-    def run(image, words_left, mix0=mix_in, loop=False, mon=None):
+    # RIFT v0.51: MASTER CLIP's words (the ColdFire's SETS words: magic, GUARD, CLIP), when a case gives them
+    SETS_AT = dsp.SMP_POOL_DDR + SM.SETS_AREA
+
+    def poke_sets(put, sets):
+        if sets is not None:
+            for k, w in enumerate(sets):
+                put(SETS_AT + 4 * k, w)
+
+    def run(image, words_left, mix0=mix_in, loop=False, mon=None, sets=None):
         r = init_on(snap, m2mach, image).fresh_call(dsp.PVMIX_SITE_SW, regs=regs)
         poke_mon(lambda a, v: m2.poke(r.state, a, v), mon)
+        poke_sets(lambda a, v: m2.poke(r.state, a, v), sets)
         for k in range(64):
             m2.poke(r.state, SM.MIX_BUF + 4 * k, mix0[k])
         for k, w in enumerate(pairs):
@@ -3365,10 +3374,11 @@ def step_pvmix(snap, m2mach, m5: Image, stock: Image) -> dict:
     def mix(r):
         return [m2.word(r.state, SM.MIX_BUF + 4 * k) or 0 for k in range(64)]
 
-    def model(words_left, mix0, loop=False, mon=None):
+    def model(words_left, mix0, loop=False, mon=None, sets=None):
         from dnfw.perc.dsl import Mem
         mem = Mem(lambda a: 0)
         poke_mon(mem.put, mon)
+        poke_sets(mem.put, sets)
         for k in range(64):
             mem.put(SM.MIX_BUF + 4 * k, mix0[k])
         for k, w in enumerate(pairs):
@@ -3432,6 +3442,48 @@ def step_pvmix(snap, m2mach, m5: Image, stock: Image) -> dict:
                      "regs_differing": {str(k): [str(a), str(b)] for k, (a, b) in list(rd.items())[:12]}}
         if os.environ.get("PVMIX_DEBUG"):
             print(name, out[name])
+    # RIFT v0.51 MASTER CLIP: a mix from -2 to +2 (6 dB past full scale): ON, the model's soft clip, never past full
+    # scale, under the knee untouched, and the MAIN tap holds the clipped mix; OFF (its word 0), or no SETS magic: the
+    # mix untouched (the stock path bit for bit)
+    def fbits(x):
+        return struct.unpack("<I", struct.pack("<f", x))[0]
+
+    def fval(w):
+        return struct.unpack("<f", struct.pack("<I", w))[0]
+    loud = [fbits(-2.0 + 4.0 * k / 63) for k in range(64)]
+    for name, sets in (("clip on", (SM.SETS_MAGIC, 1, 1)), ("clip off", (SM.SETS_MAGIC, 1, 0)),
+                       ("clip, no magic", (0, 1, 1))):
+        want, _, _ = model(0, loud, sets=sets)
+        rm, hm, _ = run(m5, 0, mix0=loud, sets=sets)
+        rs, hs, _ = run(stock, 0, want)
+        ok = hs[0] == "stop" and hm[0] == "stop"
+        got = mix(rm)
+        on = sets[0] == SM.SETS_MAGIC and sets[2] == 1
+        checks[f"{name}: the mix as the model's"] = ok and got == want
+        diffk = {k for k in set(rs.state.uregs) | set(rm.state.uregs) if rs.state.uregs.get(k) != rm.state.uregs.get(k)}
+        # (the clip's loop runs the emulator's multiplier on data it merges at the loop's head: it may leave ASTATX's
+        # MN/MV/MU/MI (bits 6..9) not known after pvmix restores ASTAT, which the hardware restores whole. Allowed
+        # there only, and only where every bit both runs know is the same)
+        ax = 118
+        a_s, a_m = rs.state.uregs.get(ax), rm.state.uregs.get(ax)
+        astat_ok = (diffk <= {ax} and hasattr(a_s, "mask") and hasattr(a_m, "mask")
+                    and (a_s.bits & a_s.mask & a_m.mask) == (a_m.bits & a_s.mask & a_m.mask)
+                    and (a_s.mask & ~a_m.mask & 0xFFFFFFFF) & ~0x3C0 == 0) if on else not diffk
+        checks[f"{name}: every register as stock's" + (" (ASTATX's multiplier flags: see above)" if on else "")] = ok and astat_ok
+        out[name] = {"regs_differing": {str(k): [str(rs.state.uregs.get(k)), str(rm.state.uregs.get(k))]
+                                        for k in set(rs.state.uregs) | set(rm.state.uregs)
+                                        if rs.state.uregs.get(k) != rm.state.uregs.get(k)}}
+        if on:
+            ys = [fval(w) for w in got]
+            xs = [fval(w) for w in loud]
+            checks["clip on: nothing past full scale; under the knee untouched; the curve within 1e-4 of sin's"] = ok and (
+                max(abs(y) for y in ys) <= 1.0
+                and all(y == x for x, y in zip(xs, ys) if abs(x) <= SP.CLIP_T)
+                and all(abs(y - SP.clip_value(x)) < 1e-4 for x, y in zip(xs, ys)))
+            tap = [m2.word(rm.state, SM.MAIN_TAP + 4 * k) or 0 for k in range(64)]
+            checks["clip on: the MAIN tap holds the clipped mix (what is heard)"] = ok and tap == want
+        else:
+            checks[f"{name}: the mix untouched"] = ok and got == loud and want == loud
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 
@@ -5774,7 +5826,7 @@ def _is_ramp(buf) -> bool:
         abs((buf[i] - buf[i + 1]) - st) <= 1e-4 * abs(buf[0]) for i in range(31))
 
 
-DEADLINE_SLACK = 60_000       # RIFT v0.50: the most our voices may run past the deadline (P/16 is 41,667 of the unit's margin; the runner's K3 cycles are three an instruction)
+DEADLINE_SLACK = 666_667 // 16   # RIFT v0.50 (its review's D-B2): the most our voices may run past the deadline: the margin HARD keeps, P/16, at any K
 
 
 def step_dcrush(init, sound, machines) -> dict:
@@ -5797,7 +5849,9 @@ def step_dcrush(init, sound, machines) -> dict:
     nb, every = 50, 24
     out = {}
     fades = []                          # (v0.48 review G-C1: every fade's start against the last sample before it, and its end)
-    for K, mode in ((2, 0), (3, 0), (3, 1), (3, 2)):   # (v0.48 diagnosis also ran (4, LOOSE)); v0.50: K3 with the GUARD OFF, the deadline alone
+    # v0.50: K3 with the GUARD OFF, the deadline alone; and (its review's D-B1) the same with a tail measured (0.29 P poked
+    # into TAIL each block), the branch a unit runs: HARD = P - TAIL - P/16
+    for K, mode, tail in ((2, 0, 0), (3, 0, 0), (3, 1, 0), (3, 2, 0), (3, 2, 193_333)):
         b_now = {"b": 0}
 
         def clock(r, K=K):
@@ -5806,7 +5860,9 @@ def step_dcrush(init, sound, machines) -> dict:
 
         ends = []                       # RIFT v0.50: each block's end of our voices, after its MARK0 (OURS_END - MARK0)
 
-        def at_perc(r, K=K, mode=mode):
+        def at_perc(r, K=K, mode=mode, tail=tail):
+            if tail:
+                m2.poke(r.state, G.TAIL, tail)
             if b_now["b"] > 0:          # (the block before's: its MARK0 and OURS_END still there)
                 ends.append(((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF))
             base = (b_now["b"] + 1) * P
@@ -5849,11 +5905,14 @@ def step_dcrush(init, sound, machines) -> dict:
                 seg = r[h0:h0 + every].replace("f", ".").rstrip(".")
                 n = max(n, seg.count("x.") if "x" in seg else 0)     # (the review's G-C1: a hit at a time)
             flick[t] = n
-        key = f"K{K} {('SAFE', 'LOOSE', 'OFF')[mode]}"
+        key = f"K{K} {('SAFE', 'LOOSE', 'OFF')[mode]}" + (" tail 0.29 P" if tail else "")
+        kills = m2.word(st.state, G.KILLS) if rr["ok"] else None
+        hard = (P - tail - P // 16) if tail else (P - P // 4)
         out[key] = {"ok": rr["ok"], "skips": skips, "flicker": flick, "rows": rows, "end_max": max(ends) if ends else None,
+                    "hard": max(hard, G.LIMIT_DEFAULT if not tail else 0), "kills": kills,
                     "instructions_per_block": rr.get("instructions", 0) // nb}
         print(f"    dcrush {key}: ok={rr['ok']} skips={skips} flicker={flick} our voices' latest end {max(ends) if ends else None:,} "
-              f"(the deadline {P - P // 4:,} here: no tail measured)", flush=True)
+              f"(the deadline {max(hard, 0):,}), deadline kills {kills}", flush=True)
         for t, r in rows.items():
             print(f"      {kinds[t][0]:>6} {r}", flush=True)
     # RIFT v0.48: the owner's case held to: no hit let in and out (at most one gap a hit on any track), and at K2 and
@@ -5880,7 +5939,8 @@ def step_dcrush(init, sound, machines) -> dict:
     # instruction); the slack is the work after a voice's last check (FASCIA's post, the walk, the sample voices)
     for key, o in out.items():
         if o.get("end_max") is not None:
-            checks[f"{key}: our voices end by the deadline + {DEADLINE_SLACK:,}"] = o["end_max"] <= P - P // 4 + DEADLINE_SLACK
+            checks[f"{key}: our voices end by the deadline + {DEADLINE_SLACK:,}"] = o["end_max"] <= o["hard"] + DEADLINE_SLACK
+    checks["K3 OFF: the deadline acted (a voice ended by it, KILLS)"] = bool(out.get("K3 OFF", {}).get("kills"))
 
     # RIFT v0.49 (REVIEW-v0.48 G-B3; Discord Q-R-2): a hit that sounds at all is heard for at least 4 blocks (no tick of
     # one block and a fade), at K2

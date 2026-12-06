@@ -471,6 +471,7 @@ static void res_add(u32 lo, u32 hi)
 
 /* every frame extent and meta block a list other than the owner's names (the owner's pool is
  * the image's directory, which link.c's own checks already keep), sorted and merged */
+u32 smp_pl_res_bad D_ = 0;              /* RIFT v0.51: list entries out of the pool, reserving nothing (H5) */
 static void res_build(void)
 {
     res_n = 0;
@@ -483,6 +484,13 @@ static void res_build(void)
             u32 addr = le32(e), fr = le32(e + 4), fmt = e[12];
             if (addr < SMP_POOL_DDR + DATA_OFFSET || !fr)
                 continue;
+            /* RIFT v0.51 (QA's reply on NO ROOM, H5): an entry whose frames leave the pool reserves nothing (an older
+             * build's garbage could otherwise hold the whole area); counted */
+            if (fr > POOL_BYTES / 2u || addr - SMP_POOL_DDR >= POOL_BYTES
+                || fr * (fmt ? 2u : 4u) > POOL_BYTES - (addr - SMP_POOL_DDR)) {
+                smp_pl_res_bad++;
+                continue;
+            }
             u32 lo = addr - SMP_POOL_DDR, n = fr * (fmt ? 2u : 4u);
             u32 ns = e[13] > 64 ? 64u : e[13];
             if (ns && !(e[14] & 1))
@@ -669,6 +677,17 @@ static int apply(int kind, int slot)
         EXPECT[k] = W_SUMS[k];
         copy(EXPECT_E(k), dir + 8 + 16 * (u32)k, 16);
     }
+    /* RIFT v0.50 (the owner, 2026-12-06: the recordings' area is the open project's alone; the v0.50 review's 2K-A1,
+     * 2K-A2, 2K-B1): this list's takes in the area are checked against their sums before they play (one with no sum
+     * is held silent: another project may have recorded over it), nothing is emptied, and those with a +DRIVE >
+     * RECORDED copy come back from it into the pool's room (link.c smp_area_leave; its queue started again at
+     * every switch, a NEW's too) */
+    extern int smp_area_slot(int k), smp_area_leave(void);
+    for (int k = 0; k < POOL_SLOTS; k++)
+        if (smp_area_slot(k) && !EXPECT[k])
+            EXPECT[k] = 0xFFFFFFFFu;            /* (no sum: no frames can match it; held silent, kept) */
+    smp_area_leave();
+
     if ((fl & F_META) && meta_place_ok(dir)) {
         copy(smp_pl_metap(), W_META, META_ROOM);
         u32 n = (le32(dir + META_PTR + 8) + 511u) & ~511u;
@@ -918,6 +937,9 @@ const char *smp_pl_word(void)
         return "NOT SWITCHED: RELOAD";          /* (v0.38: a refused read, or the old list refused) */
     if (smp_pl_boot_case == 10)
         return "LIST UNREAD: RESTART";
+    extern int smp_ar_pending(void);
+    if (smp_ar_pending())
+        return "TAKES COMING BACK";             /* RIFT v0.51 (the v0.50 review's 2K-B3): from RECORDED, after a load */
     return 0;
 }
 

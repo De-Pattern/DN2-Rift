@@ -1040,6 +1040,100 @@ def run(cx):
     facts["12b the DSP's load stamped in the same pass reads as seen (link.c, signed)"] = load_shown == 50
     settle()
 
+    # 13. RIFT v0.50 (the owner, 2026-12-06: "the 32mb record space MUST clear with a new project"): the recordings'
+    # area is the open project's alone. One valid list other than the owner's given a take over the area's whole
+    # length (its RAM copy only, the owner flipped and back so the extents are built again): the recorder's room
+    # here is the same as before and nothing holds it (v0.38..v0.49: under 64 KB, held by OTHER PROJS)
+    settle()
+    PLR = SM.MIRROR + 0x140000
+    owner = i32("smp_pl_owner")
+    other = next((p for p in range(129) if p != owner and m.read(PLR + 0xD3000 + 16 * p, 1)[0]), None)
+    room13 = {}
+
+    def room_now():
+        call("smp_rec_place", 0, scratch)
+        r = struct.unpack(">I", m.read(scratch, 4))[0]
+        call("smp_rec_held", 0)
+        return r, guest_call.returned["d0"] & 0xFFFFFFFF
+    if other is not None:
+        ldir = PLR + 0x1000 + 0x1000 * other
+        k13 = 120                                   # a slot of the other list that holds nothing here
+        was = m.read(ldir + 8 + 16 * k13, 16)
+
+        def rebuild():                              # res_fresh rebuilds when the owner it was built for differs
+            put("smp_pl_owner", 200)
+            call("smp_pl_res_count")
+            put("smp_pl_owner", owner)
+        room13["before"] = room_now()
+        m.write(ldir + 8 + 16 * k13, struct.pack("<IIII", base + SM.REC_OFFSET, SM.REC_BYTES // 2 - 256, 0x3F800000, 1))
+        rebuild()
+        room13["other_take"] = room_now()
+        m.write(ldir + 8 + 16 * k13, was)
+        rebuild()
+    notes["13"] = {"other_list": other, "rooms": room13}
+    facts["13 another project's takes over the recordings' area hold none of it here (the area clears with the project)"] = (
+        other is not None and room13["before"][0] >= 0x10000 and room13["other_take"] == room13["before"])
+    settle()
+
+    # 14. RIFT v0.50: a project's takes in the area when its list is loaded (pools.c apply -> link.c smp_area_leave;
+    # the v0.50 review's 2K-A1, 2K-A2): nothing is emptied. A take whose +DRIVE > RECORDED copy the library holds (its
+    # LIBID: the library sum mixed with its area address, as rs_poll writes it) is queued and comes back from the
+    # library into the pool's own room, its entry as it was but for the address; a take with no copy stays as it is
+    # (apply holds it silent unless its list's sum checks: not reached here). (The directory set as the loaded list's
+    # would leave it; smp_area_leave called as apply calls it.)
+    watch["where"] = "14"
+    call("smp_pl_dirp")
+    dirp = guest_call.returned["d0"] & 0xFFFFFFFF
+    k_back, k_kept = 100, 101
+    area_at = base + SM.REC_OFFSET + 0x40000
+    lib_sum = adler(libx)
+    libid = (lib_sum ^ ((area_at * 0x9E3779B1) & 0xFFFFFFFF)) & 0xFFFFFFFF or 1
+    e_back = struct.pack("<III", area_at, 1500, 0x3F800000) + bytes([1, 0, 0, 0])
+    e_kept = struct.pack("<III", area_at + 0x10000, 900, 0x3F800000) + bytes([1, 0, 0, 0])
+    m.write(dirp + 8 + 16 * k_back, e_back)
+    m.write(dirp + SM.LIBID_OFFSET + 4 * k_back, struct.pack("<I", libid))
+    m.write(dirp + SM.NAMES_OFFSET + SM.NAME_BYTES * k_back, b"LIBX ON".ljust(SM.NAME_BYTES, b"\0"))
+    m.write(dirp + 8 + 16 * k_kept, e_kept)
+    m.write(dirp + SM.LIBID_OFFSET + 4 * k_kept, struct.pack("<I", 0))
+    # (v0.51, the review's negative control: a take of LIBX's frames whose LIBID is not LIBX's at its address: queued,
+    # no copy found, it stays as it is, counted lost)
+    k_wrong = 102
+    e_wrong = struct.pack("<III", area_at + 0x20000, 1500, 0x3F800000) + bytes([1, 0, 0, 0])
+    m.write(dirp + 8 + 16 * k_wrong, e_wrong)
+    m.write(dirp + SM.LIBID_OFFSET + 4 * k_wrong, struct.pack("<I", libid ^ 0x5A5A))
+    back0, lost0 = long("smp_ar_back"), long("smp_ar_lost")
+    call("smp_area_leave")
+    left = guest_call.returned["d0"] & 0xFFFFFFFF
+    kept_now = [m.read(dirp + 8 + 16 * k, 16) for k in (k_back, k_kept)]
+    m.write(dirp + 8 + 16 * k_kept, bytes(16))      # (the kept one's frames are not this harness's: out of the DSP watch)
+    waited = None
+    for i in range(4000):
+        step()
+        if long("smp_ar_back") > back0 and i32("smp_lstate") in (0, 4):
+            waited = i
+            break
+    for i in range(400):                            # (the wrong one's turn: one take a pass)
+        step()
+        if long("smp_ar_lost") > lost0:
+            break
+    wrong_after = m.read(dirp + 8 + 16 * k_wrong, 16)
+    m.write(dirp + 8 + 16 * k_wrong, bytes(16))
+    settle()
+    eb = struct.unpack_from("<4I", m.read(dirp + 8 + 16 * k_back, 16))
+    in_area = base + SM.REC_OFFSET <= eb[0] < base + SM.REC_END
+    got = on_disk(STORE_SECTOR + 1 + (eb[0] - base) // 512, (2 * 1500 + 1023) // 512) if eb[1] else b""
+    off14 = (eb[0] - base) % 512
+    frames_back = got[off14:off14 + 2 * 1500] == libx
+    notes["14"] = {"left": left, "kept_at_once": [x == y for x, y in zip(kept_now, (e_back, e_kept))], "waited": waited,
+                   "back": [hex(x) for x in eb], "ar_back": long("smp_ar_back") - back0,
+                   "ar_lost": long("smp_ar_lost") - lost0, "frames_back": frames_back}
+    notes["14"]["wrong_kept"] = wrong_after == e_wrong
+    facts["14 a loaded project's takes stay named; one with a RECORDED copy comes back into the pool's room, whole; a wrong LIBID stays"] = (
+        left == 2 and kept_now == [e_back, e_kept] and waited is not None and eb[1] == 1500
+        and not in_area and eb[0] >= base + SM.DATA_OFFSET and frames_back and wrong_after == e_wrong
+        and long("smp_ar_back") - back0 == 1 and long("smp_ar_lost") - lost0 == 1)
+    settle()
+
     facts["the DSP never held another project's sample, nor one half sent"] = not watch["bad"] and watch["checked"] > 0
     notes["dsp_watch"] = {"checked": watch["checked"], "bad": watch["bad"], "edit_lag": watch.get("edit_lag", 0)}
     io.pop("log", None)

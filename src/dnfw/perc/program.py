@@ -136,9 +136,26 @@ def t146(p: Prog, d: int, t: int) -> None:
 
 def half(p: Prog, d: int, off: int, k146: int) -> None:
     """Rd = the frame copy's 16-bit word at offset OFF for this slot (Rk146 = 146 t).
-    Clobbers R0, R1, R12, I1."""
+    Clobbers R0, R1, R12, I1 (and I12 where it is a leaf: RIFT v0.50, HALF_LEAF below)."""
     p.iconst(12, M.FRAME + off)
     p.iop(0, 12, "+", k146)
+    if getattr(p, "HALF_LEAF", False) and not p.in_sub:
+        # RIFT v0.50 (fascia.asm at its L2 span's end): the read as one leaf for the whole program, called
+        # with the word's address in R0 and answering in R0 (the same instructions, so the same clobbers,
+        # bit for bit): 6 instructions a read, not 12
+        def leaf():
+            was, p.scr_on = getattr(p, "scr_on", False), False    # its constants never from FASCIA's pool (I5)
+            _half_body(p, 0)
+            p.scr_on = was
+        p.call("half", leaf)
+        if d != 0:
+            p.ipass(d, 0)
+        return
+    _half_body(p, d)
+
+
+def _half_body(p: Prog, d: int) -> None:
+    """half's read: R0 the word's byte address -> Rd. Clobbers R0, R1, R12, I1"""
     p.iconst(12, 2)
     p.iop(1, 0, "AND", 12)
     p.iconst(12, -4)

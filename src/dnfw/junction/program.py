@@ -37,6 +37,9 @@ TYPE = 22
 NK = 32
 MAGIC = 0x4A4E4321                     # 'JNC!'
 EM, NM = T_.E_MAX, T_.N_MAX
+TRIG_ROOM = 40_000                      # RIFT v0.50: a trig is struck only this far before the deadline (trig_deadline;
+                                        # v0.51: the guard's gbefore leaves such a voice out first, its note kept: a backstop)
+HIT_CACHE = True                        # RIFT v0.51: a hit with the last hit's knobs, note and velocity reuses its words
 DEADLINE = True                         # RIFT v0.50: the voice fades out and ends at the guard's LIMIT, never past
 FAST_EDGE = True                        # RIFT v0.49: edge_fast (registers) for edge (FASCIA's words); bit for bit
 assert BLOCK == LV.SUB
@@ -62,8 +65,9 @@ MET.w("st", n=4).w("sg", n=4)
 MET.w("fixc")                                  # RIFT v0.46: the voice's coefficients fixed for its hit (the L1 voice copy is full)
 # RIFT v0.49: HAT's pages 2 and 3 (live.Hit's words, 0 or 1 when not moved; the voice's SLY, CHC, CHX)
 MET.w("slw", "sly", "msw", "dw", "rmx", "crush", "chc", "chx", "qa", "qg")
-MET.w("xl", "fd", "fst")                       # RIFT v0.50: the last sample out; a retrig's fade (live.RETRIG_FADE)
+MET.w("xl", "fd", "fst", "fpend", "fwas")                       # RIFT v0.50: the last sample out; a retrig's fade (live.RETRIG_FADE)
 MET.w("dead", "dl", "dst")                     # RIFT v0.50: the deadline (DEADLINE): met this block; the last sample; the fade's step
+MET.w("kok").w("key", n=34).w("cmem", "cbias", "ctune", "csemis")   # RIFT v0.51: the last hit's key and hand-ons (HIT_CACHE)
 MET_WORDS = MET.n
 def _met_place_ok() -> bool:                     # (the v0.44 review's M-C2)
     from ..waverider import dsp as _d
@@ -369,14 +373,28 @@ class JG(OP.OG):
             p.iconst(12, L.vl1)
             p.seti(2, 12, "this slot's JUNCTION voice, in L1 for the block")
             p.st(C["vba"], 12)
+            if DEADLINE and not p.run:
+                self.trig_deadline()
             if LV.RETRIG_FADE:                  # RIFT v0.50: a trig that cuts a sounding voice fades its last sample out
                 self.fz(self.M("fd"))
+                self.iset(self.M("fwas", isint=True), 0)
                 p.ld(0, C["trig"])
-                p.ifz(0, "NE", lambda: self.icmp(V("on"), "NE", 0, lambda: self.set(self.M("fd"), self.M("xl"))))
+                p.ifz(0, "NE", lambda: self.icmp(V("on"), "NE", 0, lambda: (
+                    self.set(self.M("fd"), self.M("xl")), self.iset(self.M("fwas", isint=True), 1))))
             p.ld(0, C["trig"])
             p.ifz(0, "NE", note_on)
-            if LV.RETRIG_FADE:
-                self.cmp(self.M("fd"), "NE", k(0.0), lambda: self.set(self.M("fd"), self.M("fd") * (k(1.0) - self.P("mem"))))
+            if LV.RETRIG_FADE:                  # (R-B1: the step itself at the first sample; only the four types)
+
+                def ty_ok():
+                    self.ld(0, self.e(0))
+                    p.trunc(0, 0)
+                    p.iconst(1, 0)
+                    for ty in LV.FADE_TYPES:
+                        p.iconst(12, TYPES.index(ty))
+                        p.if_(0, "EQ", 12, lambda: p.iconst(1, 1), kind="i")
+                    p.ifz(1, "NE", lambda: self.iset(self.M("fpend", isint=True), 1))
+                self.iset(self.M("fpend", isint=True), 0)
+                self.icmp(self.M("fwas", isint=True), "NE", 0, ty_ok)
             self.icmp(V("on"), "EQ", 0, self.zeros, lambda: self.rt("j_render", self.render))
             self.vcopy(None, C["vl2"])
         self.ld(1, self.Vi("on"))
@@ -511,6 +529,106 @@ class JG(OP.OG):
         p.seti(ireg, 12)
 
     def trig(self) -> None:
+        """live.Hit and Voice.trig. RIFT v0.50 (the owner: "free up cpu"; the stability plan's flat strikes): when the 32
+        knobs, the note and the velocity are the last hit's (MET's key, kok), every word Hit derives is still in the
+        voice from that hit (nothing between two trigs writes them), so trig_derive is left and only what it hands on
+        is put back (mem, bias, tune, semis): bit for bit, and the strike block about 10,000 instructions lighter"""
+        p, C = self.p, self.L.C
+        c, M = self.c, self.M
+        if not HIT_CACHE:
+            self.trig_derive()
+            self.rt("j_hit", self.hit_derived)
+            self.hit_state()
+            self._trig_layers()
+            return
+        # the key: same = kok and every word equal
+        self.ld(0, M("kok", isint=True))
+        p.st(C["x"], 0)
+
+        def cmpw(a_mv, k_mv):
+            self.ld(1, a_mv)
+            self.ld(2, k_mv)
+            p.if_(1, "NE", 2, lambda: (p.iconst(0, 0), p.st(C["x"], 0)), kind="i")
+        # (v0.51: the 32 knobs in one loop, their words' differences ORed: R3 0 only when every word is the key's)
+        p.iconst(12, self.L.A["eff"])
+        p.seti(4, 12)
+        p.iconst(12, _ml1() + 4 * MET["key"])
+        p.seti(1, 12)
+        p.iconst(3, 0)
+
+        def one_knob():
+            p.ldpost(1, 4)
+            p.ldpost(2, 1)
+            p.iop(1, 1, "-", 2)
+            p.iop(3, 3, "OR", 1)
+        p.loop_r(10, NK, one_knob, one=11)
+        p.ifz(3, "NE", lambda: (p.iconst(0, 0), p.st(C["x"], 0)))
+        cmpw(c("nn"), M("key", NK))
+        cmpw(c("vv"), M("key", NK + 1))
+
+        def again():
+            self.set(self.P("mem"), M("cmem"))
+            self.set(self.P("bias"), M("cbias"))
+            self.set(c("tune"), M("ctune"))
+            self.set(c("semis"), M("csemis"))
+
+        def anew():
+            self.trig_derive()
+            self.rt("j_hit", self.hit_derived)
+            p.iconst(12, self.L.A["eff"])       # (v0.51: the key in one loop, as vcopy copies)
+            p.seti(4, 12)
+            p.iconst(12, _ml1() + 4 * MET["key"])
+            p.seti(1, 12)
+            p.loop_par(10, NK, lambda: p.ldpost(0, 4), one=11, tail=("st", 1, 0))
+            self.set(M("key", NK), c("nn"))
+            self.set(M("key", NK + 1), c("vv"))
+            self.set(M("cmem"), self.P("mem"))
+            self.set(M("cbias"), self.P("bias"))
+            self.set(M("ctune"), c("tune"))
+            self.set(M("csemis"), c("semis"))
+            self.iset(M("kok", isint=True), 1)
+        p.ld(0, C["x"])
+        p.ifz(0, "NE", again, anew)
+        self.hit_state()
+        self._trig_layers()
+
+    def _trig_layers(self) -> None:
+        p, C, L = self.p, self.L.C, self.L
+        V, Vi, c, ci = self.V, self.Vi, self.c, self.ci
+        # RIFT v0.44: HAT's METAL (live.Hit's and Voice.trig's last lines)
+        self.ld(0, self.e(0))
+        p.trunc(0, 0)
+        p.iconst(1, TYPES.index("HAT"))
+        self.iset(self.M("mnq", isint=True), 0)          # (QA M-B2: the network sounds again from every trig)
+        self.iset(self.M("mon", isint=True), 0)
+        # RIFT v0.49 (its review's H-B1): HAT's page 2 and 3 words cleared at every trig, whatever the type (the
+        # other layers read them too: a HAT's crush or sweep must not carry into a SNARE, CLAP or CYMBAL)
+        for nm in ("slw", "sly", "msw", "dw", "rmx", "chx", "qa", "qg"):
+            self.fz(self.M(nm))
+        self.iset(self.M("crush", isint=True), 1)
+        self.iset(self.M("chc", isint=True), 0)
+        self.ld(0, self.e(0))
+        p.trunc(0, 0)
+        p.iconst(1, TYPES.index("HAT"))
+        p.if_(0, "EQ", 1, lambda: self.rt("j_metal", self.metal_hit), kind="i")
+        # RIFT v0.46: SNARE's noise (WIRE over 96), CLAP's hands (REBD over 64)
+        self.ld(0, self.e(0))
+        p.trunc(0, 0)
+        p.iconst(1, TYPES.index("SNARE"))
+        p.if_(0, "EQ", 1, lambda: self.cmp(self.e(7), "GT", k(96.0), lambda: self.rt("j_snoise", self.snare_hit)), kind="i")
+        self.ld(0, self.e(0))
+        p.trunc(0, 0)
+        p.iconst(1, TYPES.index("CLAP"))
+        p.if_(0, "EQ", 1, lambda: self.cmp(self.e(5), "GT", k(64.0), lambda: self.rt("j_hands", self.clap_hit)), kind="i")
+        # RIFT v0.47: CYMBAL's plunk (RING over 96)
+        self.ld(0, self.e(0))
+        p.trunc(0, 0)
+        p.iconst(1, TYPES.index("CYMBAL"))
+        p.if_(0, "EQ", 1, lambda: self.cmp(self.e(7), "GT", k(96.0), lambda: self.rt("j_plunk", self.plunk_hit)), kind="i")
+
+    def trig_derive(self) -> None:
+        """live.Hit: every word a hit takes from its knobs, its note and velocity (RIFT v0.50: skipped when they are the
+        last hit's, HIT_CACHE)"""
         p, C, L = self.p, self.L.C, self.L
         V, Vi, c, ci = self.V, self.Vi, self.c, self.ci
         # the type and its table
@@ -632,38 +750,6 @@ class JG(OP.OG):
         self.rt("j_rows", self.rows)
         # page 4
         self.rt("j_page4", self.page4)
-        # the voice's words: live.Hit's last lines and Voice.trig
-        self.rt("j_hit", self.hit_words)
-        # RIFT v0.44: HAT's METAL (live.Hit's and Voice.trig's last lines)
-        self.ld(0, self.e(0))
-        p.trunc(0, 0)
-        p.iconst(1, TYPES.index("HAT"))
-        self.iset(self.M("mnq", isint=True), 0)          # (QA M-B2: the network sounds again from every trig)
-        self.iset(self.M("mon", isint=True), 0)
-        # RIFT v0.49 (its review's H-B1): HAT's page 2 and 3 words cleared at every trig, whatever the type (the
-        # other layers read them too: a HAT's crush or sweep must not carry into a SNARE, CLAP or CYMBAL)
-        for nm in ("slw", "sly", "msw", "dw", "rmx", "chx", "qa", "qg"):
-            self.fz(self.M(nm))
-        self.iset(self.M("crush", isint=True), 1)
-        self.iset(self.M("chc", isint=True), 0)
-        self.ld(0, self.e(0))
-        p.trunc(0, 0)
-        p.iconst(1, TYPES.index("HAT"))
-        p.if_(0, "EQ", 1, lambda: self.rt("j_metal", self.metal_hit), kind="i")
-        # RIFT v0.46: SNARE's noise (WIRE over 96), CLAP's hands (REBD over 64)
-        self.ld(0, self.e(0))
-        p.trunc(0, 0)
-        p.iconst(1, TYPES.index("SNARE"))
-        p.if_(0, "EQ", 1, lambda: self.cmp(self.e(7), "GT", k(96.0), lambda: self.rt("j_snoise", self.snare_hit)), kind="i")
-        self.ld(0, self.e(0))
-        p.trunc(0, 0)
-        p.iconst(1, TYPES.index("CLAP"))
-        p.if_(0, "EQ", 1, lambda: self.cmp(self.e(5), "GT", k(64.0), lambda: self.rt("j_hands", self.clap_hit)), kind="i")
-        # RIFT v0.47: CYMBAL's plunk (RING over 96)
-        self.ld(0, self.e(0))
-        p.trunc(0, 0)
-        p.iconst(1, TYPES.index("CYMBAL"))
-        p.if_(0, "EQ", 1, lambda: self.cmp(self.e(7), "GT", k(96.0), lambda: self.rt("j_plunk", self.plunk_hit)), kind="i")
 
     def plunk_hit(self) -> None:
         """RIFT v0.47: live.Hit's CYMBAL plunk (RING over 96) and Voice.trig's start of it"""
@@ -1343,8 +1429,8 @@ class JG(OP.OG):
         self.setw("pp", m0.a)
         self.each(count, lambda: (self.ptr(4, "pp"), self.set(Mv("i", 4, 0), val)), [("pp", 4)])
 
-    def hit_words(self) -> None:
-        """live.Hit's last lines, then Voice.trig"""
+    def hit_derived(self) -> None:
+        """live.Hit's last lines (Voice.trig's are hit_state)"""
         p, C, L = self.p, self.L.C, self.L
         V, Vi, c, ci = self.V, self.Vi, self.c, self.ci
         # edges: rate drop damp th tl tr jit pj (diode is in place)
@@ -1404,7 +1490,10 @@ class JG(OP.OG):
         self.set(V("pf"), self.P("pf"))
         self.set(V("sat"), mx(self.P("sat"), k(0.25)))
         self.set(V("n_sat"), recip(V("sat")))
-        # Voice.trig: MEM keeps a share of the last charge, BIAS
+    def hit_state(self) -> None:
+        """Voice.trig: MEM keeps a share of the last charge, BIAS, the state from zero (every trig, cached or not)"""
+        p, C, L = self.p, self.L.C, self.L
+        V, Vi, c, ci = self.V, self.Vi, self.c, self.ci
         self.set(c("keep"), self.P("mem"))
         self.ptr_to("pb", ("v", "v"))
         self.each(NM, lambda: self._keep(Vi("N")), [("pb", 4)])
@@ -1446,7 +1535,7 @@ class JG(OP.OG):
         self.fz(c("ratio"))                     # RIFT v0.44: the network's own peak this block (coefs is done with it)
 
         if LV.RETRIG_FADE:
-            self.set(self.M("fst"), self.M("fd") * k(1.0 / LV.SUB))
+            self.fz(self.M("fst"))
         self.ptr_to("pa", ("v", "j"))           # RIFT v0.49: the fast loops' addresses, once a block (pa, pp: the trig's words)
         self.ptr_to("pp", ("v", "v"))
 
@@ -1502,10 +1591,16 @@ class JG(OP.OG):
             self.set(c("sx"), c("y") * k(LV.OUT_IN))
             self.sat(c("sx"), c("sx"))
             self.set(c("y"), c("sx") * k(LV.OUT_CEIL))
-            if LV.RETRIG_FADE:                  # RIFT v0.50: the cut voice's last sample, fading
+            if LV.RETRIG_FADE:                  # RIFT v0.50: the step at the retrigger, then the cut voice's sample fading
+                def start():
+                    self.set(self.M("fd"), self.M("fd") - c("y"))
+                    self.set(self.M("fst"), self.M("fd") * k(1.0 / LV.SUB))
+                    self.iset(self.M("fpend", isint=True), 0)
+                self.icmp(self.M("fpend", isint=True), "NE", 0, start)
+
                 def fade():
                     self.set(self.M("fd"), self.M("fd") - self.M("fst"))
-                    self.set(c("y"), c("y") + self.M("fd"))
+                    self.set(c("y"), mn(mx(c("y") + self.M("fd"), k(0.0) - k(LV.OUT_CEIL)), k(LV.OUT_CEIL)))
                 self.cmp(self.M("fst"), "NE", k(0.0), fade)
 
         def sample():
@@ -1513,7 +1608,7 @@ class JG(OP.OG):
                 self.deadline()
             if DEADLINE:
                 self.icmp(self.M("dead", isint=True), "EQ", 0, compute, lambda: (
-                    self.set(self.M("dl"), self.M("dl") - self.M("dst")), self.set(c("y"), self.M("dl"))))
+                    self.set(self.M("dl"), self.M("dl") * k(0.5)), self.set(c("y"), self.M("dl"))))   # (v0.50 review T-B2: -48 dB in 8 samples; 0.75 left -20 dB)
             else:
                 compute()
             self.ptr(4, "outp")
@@ -1526,9 +1621,8 @@ class JG(OP.OG):
             p.iconst(12, 1)
             p.iop(13, 12, "+", 13)
             self.st(Vi("n"), 13)
-        if DEADLINE:
+        if DEADLINE:                            # (dl: the last sample out, kept from the block before in MET)
             self.iset(self.M("dead", isint=True), 0)
-            self.set(self.M("dl"), self.M("xl"))
         p.loop(C["cnt0"], BLOCK, sample)
         if DEADLINE:                            # RIFT v0.50: a voice that met the deadline faded out and ends here
             self.icmp(self.M("dead", isint=True), "NE", 0, lambda: self.iset(V("on"), 0))
@@ -1647,8 +1741,34 @@ class JG(OP.OG):
         p.par(dec, tail)
         p.jump("NE", top)
 
+    def trig_deadline(self) -> None:
+        """RIFT v0.50 (dcrush, K3 OFF with a tail measured: a CYMBAL struck just before the deadline ran its strike,
+        about 61,000 steps, before its render's first check, and ended 43,229 steps past it): a trig is struck only
+        while the clock is at least TRIG_ROOM before max(HARD, LIMIT); later, the trig is dropped (counted in KILLS)
+        a sounding voice plays on, its render's own checks (deadline) ending it. Emit only, as deadline()."""
+        from ..perc import guard as G
+        p, C = self.p, self.L.C
+
+        def late():
+            p.e("R8 = EMUCLK;", "the trig's deadline")
+            p.ld(9, G.MARK0)
+            p.e("R8 = R8 - R9;")
+            p.ld(10, G.HARD)
+            p.ld(11, G.LIMIT)
+            p.iop(10, 10, "MAX", 11)
+            p.iconst(11, TRIG_ROOM)
+            p.iop(10, 10, "-", 11)
+
+            def drop():
+                G.count_kill(p)
+                p.iconst(0, 0)
+                p.st(C["trig"], 0)
+            p.if_(8, "GT", 10, drop, kind="i")
+        p.ld(0, C["trig"])
+        p.ifz(0, "NE", late)
+
     def deadline(self) -> None:
-        """RIFT v0.50 (the owner, 2026-12-05: "eliminate any instance of that cpu glitch sound"): every 8 samples, the
+        """RIFT v0.50 (the owner, 2026-12-05: "eliminate any instance of that cpu glitch sound"): every 4 samples (8 until the gate's dcrush), the
         clock against the guard's LIMIT (when our voices must be done, the stock tail's room kept). Past it: the voice
         fades from its last sample to 0 over the block's remaining samples and ends (dead), so no JUNCTION voice can
         run the frame over, whatever its expectation said. Emit only: the model's clock never moves (it never dies)."""
@@ -1664,17 +1784,11 @@ class JG(OP.OG):
             p.iop(10, 10, "MAX", 11)    # (HARD never under LIMIT: zero until a tail is measured)
 
             def die():
+                G.count_kill(p)
                 self.iset(self.M("dead", isint=True), 1)
-                p.ld(0, C["cnt0"])
-                p.iconst(12, 0)
-                p.float_(0, 0, 12)
-                self.call_at("recip", 0)
-                self.ld(1, self.M("dl"))
-                p.fop(0, 1, "*", 0)
-                self.st(self.M("dst"), 0)
             p.if_(8, "GT", 10, die, kind="i")
         p.ld(0, C["cnt0"])
-        p.iconst(1, 7)
+        p.iconst(1, 3)                         # (every 4 samples: dcrush, K3 OFF, ended 44,000 past it at 8)
         p.iop(0, 0, "AND", 1)
         p.ifz(0, "EQ", lambda: self.icmp(self.M("dead", isint=True), "EQ", 0, check))
 
