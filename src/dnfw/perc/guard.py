@@ -105,9 +105,10 @@ SILT_CLEAN = 0x2DE158
 # MARK0: with a tail measured, P - TAIL - P/16 (half of LIMIT's P/8 margin), never under LIMIT; with none, P - P/4. A
 # voice still running there fades out and ends, so the stock's tail keeps P/16 whatever an expectation said
 HARD = 0x2DE15C
+KILLS = 0x2DE160                 # RIFT v0.50 (D-B4): voices ended by their deadline, cumulative
 # (R-C1) after idle_load's state (dsp.IDLE_STATE_DM + IDLE_STATE_BYTES) and before PERC's (dsp.PERC_STATE_DM), inside
 # the state block's zeroed load (dsp.STATE_DM .. + STATE_BYTES); test_waverider_dsp holds these against dsp
-assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= KEPT_C0 and KEPT_C2 + 4 <= SILT_CLEAN and SILT_CLEAN + 4 <= HARD and HARD + 4 <= 0x2DE180
+assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= KEPT_C0 and KEPT_C2 + 4 <= SILT_CLEAN and SILT_CLEAN + 4 <= HARD and KILLS + 4 <= 0x2DE180
 END = GUARD + 0x100
 assert END <= 0x2DE100, "the guard's words end where idle_load's state begins (dsp.IDLE_STATE_DM)"   # (the v0.34 review's C4)
 STAMP_SHIFT = 24                 # RIFT v0.31: a shared walk's cost word: the cycles (bits 0..23), its machine's stamp above
@@ -602,6 +603,7 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
         mode(p)                                # RIFT v0.31: the GUARD setting
     else:
         _mask_only(p, floor)                   # RIFT v0.41: OFF expects nothing of a sounding voice; a strike its floor less P/8
+    past_hard(p, skip)                         # RIFT v0.50 (D-B3): past the deadline already: left out, not entered
     p.iop(8, 8, "+", 9)
     p.ld(10, limit)
     p.e("COMP(R8, R10);")
@@ -693,6 +695,7 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
     if expect is not None:
         expect(p)                              # may raise R9 (keeps R8); R10 is not 0 on a trigger block
     _mask_only(p, floor)                       # RIFT v0.41: the GUARD's OFF (LOOSE's easing is in gbefore); a strike its floor less P/8 (QA B1)
+    past_hard(p, shared)                       # RIFT v0.50 (D-B3): past the deadline already: left out, not entered
     p.iop(8, 8, "+", 9)
     p.ld(10, limit)
     p.e("COMP(R8, R10);")
@@ -795,6 +798,25 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
     p.call("gafter" if strikes is None else "gafters", absolute(after))
 
 
+
+
+def past_hard(p, to: str) -> None:
+    """RIFT v0.50 (the v0.50 review's D-B3): before a voice, in every GUARD mode: R8 (how far into the frame now) past
+    max(HARD, LIMIT) -> TO, the guard's own left-out path (a faded block, counted, back next frame), instead of
+    entering only to be ended by its deadline. Clobbers R10, R11; keeps R8"""
+    p.ld(10, HARD)
+    p.ld(11, LIMIT)
+    p.iop(10, 10, "MAX", 11)
+    p.e("COMP(R8, R10);")
+    p.jump("GT", to)
+
+
+def count_kill(p) -> None:
+    """RIFT v0.50 (the v0.50 review's D-B4): KILLS += 1 (a voice ended by its deadline). Clobbers R12, R13"""
+    p.ld(13, KILLS)
+    p.iconst(12, 1)
+    p.iop(13, 12, "+", 13)
+    p.st(KILLS, 13)
 
 def keep_struck(p) -> None:
     """R8: this slot's bit if its note was struck this block (or struck again, kept). Kept for the next block
