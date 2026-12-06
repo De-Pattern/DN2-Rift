@@ -465,6 +465,7 @@ class FProg(Prog):
     word is DM(k, I5), pre-modified, instead of an absolute address"""
 
     scr: tuple[int, int, int] | None = None
+    HALF_LEAF = True                         # RIFT v0.50: perc.program.half as one leaf (6 instructions a read, not 12)
     KEPT_I = (0, 3, 5)                       # the walk keeps I0, I3, I5: never post-modified (the v0.49 review's 2J-C2)
 
     def ldpost(self, d: int, i: int, note: str = "") -> None:
