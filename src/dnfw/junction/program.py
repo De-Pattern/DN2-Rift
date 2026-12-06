@@ -37,6 +37,7 @@ TYPE = 22
 NK = 32
 MAGIC = 0x4A4E4321                     # 'JNC!'
 EM, NM = T_.E_MAX, T_.N_MAX
+TRIG_ROOM = 40_000                      # RIFT v0.50: a trig is struck only this far before the deadline (trig_deadline)
 DEADLINE = True                         # RIFT v0.50: the voice fades out and ends at the guard's LIMIT, never past
 FAST_EDGE = True                        # RIFT v0.49: edge_fast (registers) for edge (FASCIA's words); bit for bit
 assert BLOCK == LV.SUB
@@ -369,6 +370,8 @@ class JG(OP.OG):
             p.iconst(12, L.vl1)
             p.seti(2, 12, "this slot's JUNCTION voice, in L1 for the block")
             p.st(C["vba"], 12)
+            if DEADLINE and not p.run:
+                self.trig_deadline()
             if LV.RETRIG_FADE:                  # RIFT v0.50: a trig that cuts a sounding voice fades its last sample out
                 self.fz(self.M("fd"))
                 self.iset(self.M("fwas", isint=True), 0)
@@ -1663,6 +1666,32 @@ class JG(OP.OG):
         body()
         p.par(dec, tail)
         p.jump("NE", top)
+
+    def trig_deadline(self) -> None:
+        """RIFT v0.50 (dcrush, K3 OFF with a tail measured: a CYMBAL struck just before the deadline ran its strike,
+        about 61,000 steps, before its render's first check, and ended 43,229 steps past it): a trig is struck only
+        while the clock is at least TRIG_ROOM before max(HARD, LIMIT); later, the trig is dropped (counted in KILLS)
+        a sounding voice plays on, its render's own checks (deadline) ending it. Emit only, as deadline()."""
+        from ..perc import guard as G
+        p, C = self.p, self.L.C
+
+        def late():
+            p.e("R8 = EMUCLK;", "the trig's deadline")
+            p.ld(9, G.MARK0)
+            p.e("R8 = R8 - R9;")
+            p.ld(10, G.HARD)
+            p.ld(11, G.LIMIT)
+            p.iop(10, 10, "MAX", 11)
+            p.iconst(11, TRIG_ROOM)
+            p.iop(10, 10, "-", 11)
+
+            def drop():
+                G.count_kill(p)
+                p.iconst(0, 0)
+                p.st(C["trig"], 0)
+            p.if_(8, "GT", 10, drop, kind="i")
+        p.ld(0, C["trig"])
+        p.ifz(0, "NE", late)
 
     def deadline(self) -> None:
         """RIFT v0.50 (the owner, 2026-12-05: "eliminate any instance of that cpu glitch sound"): every 8 samples, the
