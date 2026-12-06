@@ -13,6 +13,13 @@ mode was not run either. What was run: the SLICE editor's new zoom arithmetic, t
 Python (Z-B1), and the objects' byte counts. **No cycle was measured.** Every finding says "read", "counted"
 (instructions in a generated listing) or "run: arithmetic".
 
+**Fired again (2026-12-06, 19:51 UTC)** with the build session's line: v0.51 CLIP, `rc/v0.51` at `e855ba9db`, last
+released tag `v0.49`, to be read against `rc/v0.50` at `54b922363` (v0.50 gating there). That is the commit and the
+delta this report already read (`54b92236..e855ba9d`; neither branch has moved), and every item the line names is
+covered: MASTER CLIP (C-B1), the zoom (Z-B1, with its fix on this branch at `b21b5bcb`), `HIT_CACHE` (H-C1, H-C2),
+T-B1 (G-B2), T-B3 (G-B1), D-B4 (K-B1), 2K-B3, fact 14's control and H5 (X-B1's table, the Lesser list). No second
+pass (the charter: one pass a release): the report stands as pushed (`a843cf3d`), with the ledger's row (`d11f02f7`).
+
 ## 1. Headline
 
 **Nothing found that could harm a unit or lose data.** The settings sector's new bit, the SETS words' third
