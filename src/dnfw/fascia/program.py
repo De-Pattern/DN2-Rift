@@ -1130,7 +1130,7 @@ class FP(Gen):
             p.ld(10, G.HARD)
             p.ld(11, G.LIMIT)
             p.iop(10, 10, "MAX", 11)
-            p.if_(8, "GT", 10, lambda: self.iset(self.V("dead"), 1), kind="i")
+            p.if_(8, "GT", 10, lambda: (G.count_kill(p), self.iset(self.V("dead"), 1)), kind="i")
         p.ld(0, C["idx"])
         p.iconst(1, 3)
         p.iop(1, 0, "AND", 1)

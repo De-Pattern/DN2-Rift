@@ -1616,6 +1616,7 @@ class SG(OP.OG):
             p.iop(10, 10, "MAX", 11)    # (HARD never under LIMIT: zero until a tail is measured)
 
             def die():
+                G.count_kill(p)
                 self.iset(ci("dead"), 1)
                 p.ld(12, C["outp"])
                 p.seti(3, 12)

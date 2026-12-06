@@ -62,7 +62,7 @@ MET.w("st", n=4).w("sg", n=4)
 MET.w("fixc")                                  # RIFT v0.46: the voice's coefficients fixed for its hit (the L1 voice copy is full)
 # RIFT v0.49: HAT's pages 2 and 3 (live.Hit's words, 0 or 1 when not moved; the voice's SLY, CHC, CHX)
 MET.w("slw", "sly", "msw", "dw", "rmx", "crush", "chc", "chx", "qa", "qg")
-MET.w("xl", "fd", "fst")                       # RIFT v0.50: the last sample out; a retrig's fade (live.RETRIG_FADE)
+MET.w("xl", "fd", "fst", "fpend", "fwas")                       # RIFT v0.50: the last sample out; a retrig's fade (live.RETRIG_FADE)
 MET.w("dead", "dl", "dst")                     # RIFT v0.50: the deadline (DEADLINE): met this block; the last sample; the fade's step
 MET_WORDS = MET.n
 def _met_place_ok() -> bool:                     # (the v0.44 review's M-C2)
@@ -371,12 +371,25 @@ class JG(OP.OG):
             p.st(C["vba"], 12)
             if LV.RETRIG_FADE:                  # RIFT v0.50: a trig that cuts a sounding voice fades its last sample out
                 self.fz(self.M("fd"))
+                self.iset(self.M("fwas", isint=True), 0)
                 p.ld(0, C["trig"])
-                p.ifz(0, "NE", lambda: self.icmp(V("on"), "NE", 0, lambda: self.set(self.M("fd"), self.M("xl"))))
+                p.ifz(0, "NE", lambda: self.icmp(V("on"), "NE", 0, lambda: (
+                    self.set(self.M("fd"), self.M("xl")), self.iset(self.M("fwas", isint=True), 1))))
             p.ld(0, C["trig"])
             p.ifz(0, "NE", note_on)
-            if LV.RETRIG_FADE:
-                self.cmp(self.M("fd"), "NE", k(0.0), lambda: self.set(self.M("fd"), self.M("fd") * (k(1.0) - self.P("mem"))))
+            if LV.RETRIG_FADE:                  # (R-B1: the step itself at the first sample; only the four types)
+                self.iset(self.M("fpend", isint=True), 0)
+
+                def ty_ok():
+                    self.ld(0, self.e(0))
+                    p.trunc(0, 0)
+                    p.iconst(1, 0)
+                    for ty in LV.FADE_TYPES:
+                        p.iconst(12, TYPES.index(ty))
+                        p.if_(0, "EQ", 12, lambda: p.iconst(1, 1), kind="i")
+                    p.ifz(1, "NE", lambda: self.iset(self.M("fpend", isint=True), 1))
+                self.iset(self.M("fpend", isint=True), 0)
+                self.icmp(self.M("fwas", isint=True), "NE", 0, ty_ok)
             self.icmp(V("on"), "EQ", 0, self.zeros, lambda: self.rt("j_render", self.render))
             self.vcopy(None, C["vl2"])
         self.ld(1, self.Vi("on"))
@@ -1446,7 +1459,7 @@ class JG(OP.OG):
         self.fz(c("ratio"))                     # RIFT v0.44: the network's own peak this block (coefs is done with it)
 
         if LV.RETRIG_FADE:
-            self.set(self.M("fst"), self.M("fd") * k(1.0 / LV.SUB))
+            self.fz(self.M("fst"))
         self.ptr_to("pa", ("v", "j"))           # RIFT v0.49: the fast loops' addresses, once a block (pa, pp: the trig's words)
         self.ptr_to("pp", ("v", "v"))
 
@@ -1502,10 +1515,16 @@ class JG(OP.OG):
             self.set(c("sx"), c("y") * k(LV.OUT_IN))
             self.sat(c("sx"), c("sx"))
             self.set(c("y"), c("sx") * k(LV.OUT_CEIL))
-            if LV.RETRIG_FADE:                  # RIFT v0.50: the cut voice's last sample, fading
+            if LV.RETRIG_FADE:                  # RIFT v0.50: the step at the retrigger, then the cut voice's sample fading
+                def start():
+                    self.set(self.M("fd"), self.M("fd") - c("y"))
+                    self.set(self.M("fst"), self.M("fd") * k(1.0 / LV.SUB))
+                    self.iset(self.M("fpend", isint=True), 0)
+                self.icmp(self.M("fpend", isint=True), "NE", 0, start)
+
                 def fade():
                     self.set(self.M("fd"), self.M("fd") - self.M("fst"))
-                    self.set(c("y"), c("y") + self.M("fd"))
+                    self.set(c("y"), mn(mx(c("y") + self.M("fd"), k(0.0) - k(LV.OUT_CEIL)), k(LV.OUT_CEIL)))
                 self.cmp(self.M("fst"), "NE", k(0.0), fade)
 
         def sample():
@@ -1664,6 +1683,7 @@ class JG(OP.OG):
             p.iop(10, 10, "MAX", 11)    # (HARD never under LIMIT: zero until a tail is measured)
 
             def die():
+                G.count_kill(p)
                 self.iset(self.M("dead", isint=True), 1)
                 p.ld(0, C["cnt0"])
                 p.iconst(12, 0)
