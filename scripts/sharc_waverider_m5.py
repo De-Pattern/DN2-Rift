@@ -5797,7 +5797,7 @@ def step_dcrush(init, sound, machines) -> dict:
     nb, every = 50, 24
     out = {}
     fades = []                          # (v0.48 review G-C1: every fade's start against the last sample before it, and its end)
-    for K, mode in ((2, 0), (3, 0), (3, 1)):   # (v0.48 diagnosis also ran (4, LOOSE))
+    for K, mode in ((2, 0), (3, 0), (3, 1), (3, 2)):   # (v0.48 diagnosis also ran (4, LOOSE)); v0.50: K3 with the GUARD OFF, the deadline alone
         b_now = {"b": 0}
 
         def clock(r, K=K):
@@ -5849,7 +5849,7 @@ def step_dcrush(init, sound, machines) -> dict:
                 seg = r[h0:h0 + every].replace("f", ".").rstrip(".")
                 n = max(n, seg.count("x.") if "x" in seg else 0)     # (the review's G-C1: a hit at a time)
             flick[t] = n
-        key = f"K{K} {'SAFE' if mode == 0 else 'LOOSE'}"
+        key = f"K{K} {('SAFE', 'LOOSE', 'OFF')[mode]}"
         out[key] = {"ok": rr["ok"], "skips": skips, "flicker": flick, "rows": rows, "end_max": max(ends) if ends else None,
                     "instructions_per_block": rr.get("instructions", 0) // nb}
         print(f"    dcrush {key}: ok={rr['ok']} skips={skips} flicker={flick} our voices' latest end {max(ends) if ends else None:,} "
