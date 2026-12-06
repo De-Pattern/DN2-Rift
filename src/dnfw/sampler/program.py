@@ -3088,7 +3088,13 @@ def tdm_tx(p: Prog, L: Layout) -> None:
         p.st(SM.LINK_BUF + 4 * 42, 8)
         p.iconst(6, 0x7FFFFFFF)
         p.st(G.WORST, 6)
-        p.iconst(0, 43)
+        # RIFT v0.51 (the v0.50 review's D-B4): unit 43, the voices the deadline has ended since power-on (KILLS),
+        # its low 16 bits, for RIFT SETTINGS with FUNC held
+        p.ld(8, G.KILLS)
+        p.iconst(12, 0xFFFF)
+        p.iop(8, 8, "AND", 12)
+        p.st(SM.LINK_BUF + 4 * 43, 8)
+        p.iconst(0, 44)
         p.st(K["u"], 0)
 
         def zero():
@@ -3102,7 +3108,7 @@ def tdm_tx(p: Prog, L: Layout) -> None:
             p.iconst(12, 1)
             p.iop(0, 12, "+", 0)
             p.st(K["u"], 0)
-        p.loop(K["v"], SM.TX_UNITS - 1 - 43, zero)
+        p.loop(K["v"], SM.TX_UNITS - 1 - 44, zero)
         _tx_out(p, K)
 
     def busy():

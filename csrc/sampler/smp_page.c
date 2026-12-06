@@ -2405,7 +2405,11 @@ static int set_draw(void *c)
         LABEL(c, 64, 20, "%s", jmp_clip ? "THE MASTER ROUNDS OFF" : "THE MASTER AS STOCK:");
         LABEL(c, 64, 13, "%s", jmp_clip ? "SOFTLY, NEVER PAST 0 DB" : "IT CLIPS HARD AT 0 DB");
     }
-    LABEL(c, 64, 3, "%s", "UP/DOWN ROW  L/R CHANGE");
+    extern volatile u16 smp_kills;
+    if (smp_func_held && smp_gtime_seen && (int)(smp_periods - smp_gtime_seen) < 1500)
+        LABEL(c, 64, 3, "VOICES ENDED %d", (int)smp_kills);   /* RIFT v0.51 (D-B4): by the deadline, since power-on */
+    else
+        LABEL(c, 64, 3, "%s", "UP/DOWN ROW  L/R CHANGE");
     return 1;
 }
 

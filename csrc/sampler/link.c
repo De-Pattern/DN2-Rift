@@ -326,6 +326,7 @@ volatile u32 smp_load_peak __attribute__((section(".data"))) = 0;
 volatile u16 smp_vcost[16] __attribute__((section(".data")));
 volatile u16 smp_gtime[4] __attribute__((section(".data")));
 volatile u32 smp_gtime_seen __attribute__((section(".data"))) = 0;
+volatile u16 smp_kills __attribute__((section(".data"))) = 0;   /* RIFT v0.51: guard.KILLS's low 16 bits, as the DSP sent them */
 volatile u32 smp_load_at __attribute__((section(".data"))) = 0;
 volatile u32 smp_load_seen __attribute__((section(".data"))) = 0;
 
@@ -578,6 +579,7 @@ void smp_tdm(u32 h)
         else if (!hold)
             smp_gtime[3] = 0xFFFFu;
         smp_gtime_seen = periods | 1u;
+        smp_kills = v[43];                      /* RIFT v0.51 (the v0.50 review's D-B4): the deadline's kills since power-on */
         smp_blown_mask |= v[19];                /* v0.34: the output guard's record */
         if (v[22] != smp_blown_count) {
             smp_blown_count = v[22];
@@ -2433,6 +2435,15 @@ int smp_area_leave(void)
         if (k < 127)
             smp_rec_fate[k] = 0;
     }
+    return n;
+}
+
+/* RIFT v0.51 (the v0.50 review's 2K-B3): takes still to come back from RECORDED after a load (pools.c's word) */
+int smp_ar_pending(void)
+{
+    int n = lp_move == 2 && lp_k >= 0;
+    for (int k = 0; k < POOL_SLOTS; k++)
+        n += ar_on[k];
     return n;
 }
 
