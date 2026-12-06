@@ -1450,7 +1450,7 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
         res = emu_slicefine.run({"machine": machine, "call": call, "long": long, "period": period,
                                  "disk": disk, "syms": syms, "SL": SL, "SM": SM, "base": base, "pool": pool,
                                  "returned_d0": returned_d0, "item": SENTINEL + 0x3000,
-                                 "scratch": SENTINEL + 0x3400, "guest_call": guest_call})
+                                 "scratch": SENTINEL + 0x3400})
         disk.clear()
         out.update(res)
         out["ok"] = bool(res["ok"]) and not route.get("changed")

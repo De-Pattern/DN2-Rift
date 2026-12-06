@@ -692,10 +692,6 @@ KB_REC_SITES = (0x40072D74, 0x40072DCA)    # v0.48: the RECORD key's jsr 0x40055
 KB_REC_STOCK = bytes.fromhex("4eb940055cca")
 KEYNOTES_SITE = 0x40058BE8              # v0.23: KeyboardView's jsr 0x40034460(kbd, &notes, key)
 KEYNOTES_STOCK = bytes.fromhex("4eb940034460")
-TRIGMODE_ALLOC = 0x400739E2                # v0.52: TRIG MODE menu: pea 0x10, its value array's storage
-TRIGMODE_COPY = 0x400739E8                 # pea 0x10, the copy's length
-TRIGMODE_SRC = 0x400739EC                  # pea 0x401e2a08, stock's {0, 1, 2, 3}
-TRIGMODE_COUNT = 0x40073A2A                # moveq #4,d0: the builder's item count
 MACHSEL_COLSW_SITE = 0x4005BABE         # v0.35: MACHINE SEL's redraw after LEFT / RIGHT (jsr 0x4011c7ba)
 MACHSEL_COLSW_STOCK = bytes.fromhex("4eb94011c7ba")
 MACHSEL_COMMIT_SITE = 0x4005BBA0        # v0.30: MACHINE SEL's jsr 0x40031880 (commit(model, track, type, 1, 1))
@@ -925,19 +921,6 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
     edit(KEYNOTES_SITE, bytes.fromhex("4eb9") + _long(csyms["slc_keynotes"]),
          "a trig key's notes in KEYBOARD mode: on a SLICE track (SLCE NOTE) slice k, else stock's",
          KEYNOTES_STOCK)
-
-    # v0.52 (RIFT-S-1): the TRIG MODE menu offers stock's own SLICES (0x400), which stock
-    # builds, names and handles (0x400732dc, 0x400734b2, 0x400582f8) but leaves out of
-    # the menu's value table. Five values from slc_trigmodes; docs/slices-trigmode.md.
-    edit(TRIGMODE_ALLOC, bytes.fromhex("48780014"), "TRIG MODE menu: storage for 5 values",
-         bytes.fromhex("48780010"))
-    edit(TRIGMODE_COPY, bytes.fromhex("48780014"), "TRIG MODE menu: copy 5 values",
-         bytes.fromhex("48780010"))
-    edit(TRIGMODE_SRC, bytes.fromhex("4879") + _long(csyms["slc_trigmodes"]),
-         "TRIG MODE menu: the values are slc_trigmodes (stock's four and SLICES)",
-         bytes.fromhex("4879401e2a08"))
-    edit(TRIGMODE_COUNT, bytes.fromhex("7005"), "TRIG MODE menu: five items",
-         bytes.fromhex("7004"))
 
     # v0.48 (owner): KEYBOARD mode survives grid recording. Stock keeps KEYBOARD's state when
     # RECORD turns grid recording on and gives it back only when a held RECORD is let go; a

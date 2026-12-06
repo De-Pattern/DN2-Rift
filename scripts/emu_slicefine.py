@@ -363,24 +363,8 @@ def run(cx):
     put("slc_grid_n", 16)
     facts["6 CREATE SLICE GRID: FUNC + E jumps 2/4/8/16/32/64; E alone one at a time"] = (
         gj == [16, 32, 16, 8, 4, 2, 2, 64, 64, 63, 64] and long("slc_grid_jumps") == 9)
-
-    # 7 (v0.52, RIFT-S-1): stock's TRIG MODE menu builder (0x4007395a) on a cleared view: its
-    # items' values are TRACKS, VELOCITIES, RETRIGS, PRESET POOL and stock's own SLICES (0x400);
-    # each value's label (0x400734b2's table) and handler (0x400732dc's) stock's own
-    gc = cx.get("guest_call")
-    tm = []
-    if gc is not None:
-        view = cx["scratch"] + 0x200
-        m.write(view, bytes(0x100))
-        gc(0x4007395A, view, limit=50_000_000)
-        b, e = struct.unpack(">II", m.read(view + 0x7C, 8))
-        for at in range(b, min(e, b + 8 * 8), 8):
-            it = struct.unpack(">I", m.read(at, 4))[0]
-            tm.append(struct.unpack(">I", m.read(it + 4, 4))[0] if it else -1)
-    facts["7 TRIG MODE offers TRACKS, VELOCITIES, RETRIGS, PRESET POOL and SLICES (stock's 0x400)"] = (
-        tm == [0, 1, 2, 3, 0x400])
     return {"facts": facts, "ok": all(facts.values()),
-            "detail": {"trig_modes": tm, "grid_jumps": gj, "after_turn": after_turn, "snapped": snapped, "plain": plain, "fv": fv, "want_n": want_n,
+            "detail": {"grid_jumps": gj, "after_turn": after_turn, "snapped": snapped, "plain": plain, "fv": fv, "want_n": want_n,
                        "v0": v0, "last": last, "on_disk": on_disk, "got5": got, "follow": [c1, c2, c3, c4], "reads_deep": read_deep, "loaded": loaded,
                        "st_menu": st_menu, "st_after": st_after, "ns": long("slc_ns"), "fails": long("slc_fails"), "dbg": dbg,
                        "notes": notes}}
