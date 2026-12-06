@@ -273,3 +273,17 @@ def test_v049_layer_slew_pol_are_heard(ty, knob):
     diff = float(np.sqrt(np.mean((m[:n] - d[:n]) ** 2)))
     ref = float(np.sqrt(np.mean(d ** 2)))
     assert diff > ref * 0.01, (ty, knob, diff, ref)
+
+
+@pytest.mark.parametrize("ty", L.TYPES)
+def test_v050_a_hit_with_the_last_hits_knobs_reuses_its_words(ty):
+    """RIFT v0.50 (HIT_CACHE): the same knobs, note and velocity again (the words reused), then a knob moved, then the
+    note moved, then back: bit for bit live.Voice throughout"""
+    base = [int(x) for x in L.knobs(ty)]
+    moved = list(base)
+    moved[3] = 100
+
+    def kn(k):
+        return moved if 40 <= k < 60 else base
+    a, b, first = B.compare(kn, {1: 60.0, 20: 60.0, 40: 60.0, 50: 60.0, 60: 62.0, 70: 62.0, 80: 60.0}, 90, vel=100)
+    assert first is None, (ty, first)
