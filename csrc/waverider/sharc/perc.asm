@@ -3180,10 +3180,10 @@ wr_pk_else_408.:
       R9 = R8 - R9;                     // the frame's length
       R10 = 0x493e0;
       COMP(R9, R10);
-      IF LT JUMP 0xbdb8b0;                   // -> wr_pk_gkeep_409.
+      IF LT JUMP 0xbdb8c5;                   // -> wr_pk_gkeep_409.
       R10 = 0x2dc6c0;
       COMP(R9, R10);
-      IF GT JUMP 0xbdb8b0;                   // -> wr_pk_gkeep_409.
+      IF GT JUMP 0xbdb8c5;                   // -> wr_pk_gkeep_409.
       DM(0x2de010) = R9;
       R8 = LSHIFT R9 BY -1;
       R10 = LSHIFT R9 BY -4;
@@ -3238,11 +3238,22 @@ wr_pk_tdone_412.:
       DM(0x2de000) = R10;
 .GLOBAL wr_pk_tkeep_413.;
 wr_pk_tkeep_413.:
+      R8 = DM(0x2de000);
+      R10 = DM(0x2de01c);
+      R10 = PASS R10;
+      IF EQ JUMP 0xbdb8c2;                   // -> wr_pk_hkeep_414.
+      R11 = R13 - R10;                  // P - TAIL
+      R12 = LSHIFT R13 BY -4;
+      R11 = R11 - R12;                  // less P/16
+      R8 = MAX(R8, R11);
+.GLOBAL wr_pk_hkeep_414.;
+wr_pk_hkeep_414.:
+      DM(0x2de15c) = R8;
 .GLOBAL wr_pk_gkeep_409.;
 wr_pk_gkeep_409.:
       R8 = DM(0x2de000);
       R8 = PASS R8;
-      IF NE JUMP 0xbdb8bd;                   // -> wr_pk_gok_410.
+      IF NE JUMP 0xbdb8d2;                   // -> wr_pk_gok_410.
       R8 = 0x61a80;
       DM(0x2de000) = R8;
 .GLOBAL wr_pk_gok_410.;

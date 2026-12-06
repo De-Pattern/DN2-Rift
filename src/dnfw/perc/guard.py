@@ -101,9 +101,13 @@ KEEP_MAX = 6
 # bit is set keeps them and its note starts at once, instead of 24 blocks (16 ms) late every time the DN2 gives a
 # SILT note a voice another machine used. Zeroed at load, so a slot's first SILT note after power-on still clears.
 SILT_CLEAN = 0x2DE158
+# RIFT v0.50 (the owner, 2026-12-05: never the CPU burst): the voices' hard deadline (JUNCTION's, SILT's), cycles after
+# MARK0: with a tail measured, P - TAIL - P/16 (half of LIMIT's P/8 margin), never under LIMIT; with none, LIMIT. A
+# voice still running there fades out and ends, so the stock's tail keeps P/16 whatever an expectation said
+HARD = 0x2DE15C
 # (R-C1) after idle_load's state (dsp.IDLE_STATE_DM + IDLE_STATE_BYTES) and before PERC's (dsp.PERC_STATE_DM), inside
 # the state block's zeroed load (dsp.STATE_DM .. + STATE_BYTES); test_waverider_dsp holds these against dsp
-assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= KEPT_C0 and KEPT_C2 + 4 <= SILT_CLEAN and SILT_CLEAN + 4 <= 0x2DE180
+assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= KEPT_C0 and KEPT_C2 + 4 <= SILT_CLEAN and SILT_CLEAN + 4 <= HARD and HARD + 4 <= 0x2DE180
 END = GUARD + 0x100
 assert END <= 0x2DE100, "the guard's words end where idle_load's state begins (dsp.IDLE_STATE_DM)"   # (the v0.34 review's C4)
 STAMP_SHIFT = 24                 # RIFT v0.31: a shared walk's cost word: the cycles (bits 0..23), its machine's stamp above
@@ -344,6 +348,18 @@ def tail_limit(p) -> None:
     p.jump("GE", keep)
     p.st(LIMIT, 10)
     p.place(keep)
+    # RIFT v0.50: HARD = max(LIMIT, P - TAIL - P/16) with a tail measured, else LIMIT
+    p.ld(8, LIMIT)
+    p.ld(10, TAIL)
+    hk = p.label("hkeep")
+    p.e("R10 = PASS R10;")
+    p.jump("EQ", hk)
+    p.e("R11 = R13 - R10;", "P - TAIL")
+    p.lsh(12, 13, -4)
+    p.e("R11 = R11 - R12;", "less P/16")
+    p.iop(8, 8, "MAX", 11)
+    p.place(hk)
+    p.st(HARD, 8)
 
 
 def meter(p, dst: int) -> None:

@@ -1659,7 +1659,9 @@ class JG(OP.OG):
             p.e("R8 = EMUCLK;", "the deadline")
             p.ld(9, G.MARK0)
             p.e("R8 = R8 - R9;")
-            p.ld(10, G.LIMIT)
+            p.ld(10, G.HARD)
+            p.ld(11, G.LIMIT)
+            p.iop(10, 10, "MAX", 11)    # (HARD never under LIMIT: zero until a tail is measured)
 
             def die():
                 self.iset(self.M("dead", isint=True), 1)
