@@ -548,7 +548,7 @@ def test_rift_link_tables():
         o_ = at_ - dsp.LINK_TABLES_DDR
         assert data[o_:o_ + len(tb)] == tb and not any(a == at_ for _, a, _ in dsp.ddr_spans())
     from dnfw.sampler import live as SLV_
-    assert SLV_.layout().T["exp2"] == dsp.PERC_TABLES_DDR and SLV_.layout().T["poly"] == dsp.SMP_TABLES_DDR
+    assert SLV_.layout().T["exp2"] == dsp.PERC_TABLES_DDR and SLV_.layout().T["poly"] == dsp.SMP_TABLES_L2   # RIFT v0.49: read from L2 (copied from SMP_TABLES_DDR)
     # RIFT v0.49: FASCIA's, CONTOUR's, SPALL's and CONTACT's after the sample machines', in that order
     tail = ((dsp.FSC_TABLES_DDR, dsp._fsc_tables()), (dsp.CONTOUR_TABLES_DDR, dsp._ctr_tables()),
             (dsp.SPALL_TABLES_DDR, dsp._spl_tables()), (dsp.CONTACT_TABLES_DDR, dsp._cnt_tables()))
@@ -582,3 +582,15 @@ def test_v048_the_guards_last_samples_load_as_zeros():
     assert G.AT == G.LASTS + 64 and G.RUN == G.AT + 64 and G.RUN + 64 <= a + len(p) <= dsp.JUNCTION_METAL_L1
     assert not any(p[G.AT - a:G.RUN - a + 64])
     assert G.BLOCKS == dsp.BLOCKS_DM
+
+
+def test_v049_nothing_else_in_the_l2_table_span():
+    """RIFT v0.49 (its review's 2M-C1): the DT2 reader's table and its flag (dsp.SMP_TABLES_L2 .. + the table + 4) lie
+    in the Monomachine scratch's head; every RIFT word laid out in that scratch is past them"""
+    from dnfw.perc import program as PP
+    from dnfw.fascia import program as FP
+    from dnfw.sampler import program as SP
+    end = dsp.SMP_TABLES_L2 + len(SP.tables_bytes()) + 4
+    assert dsp.SMP_TABLES_L2 == dsp.MNM_SCRATCH_L2 and end <= dsp.SMP_TABLES_L2_END
+    offs = [v for k, v in vars(PP).items() if k.endswith("_OFF") and isinstance(v, int)] + [FP.MISC_OFF]
+    assert offs and all(dsp.MNM_SCRATCH_L2 + o >= end for o in offs), sorted(hex(o) for o in offs)

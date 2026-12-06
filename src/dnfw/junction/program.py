@@ -37,6 +37,7 @@ TYPE = 22
 NK = 32
 MAGIC = 0x4A4E4321                     # 'JNC!'
 EM, NM = T_.E_MAX, T_.N_MAX
+FAST_EDGE = True                        # RIFT v0.49: edge_fast (registers) for edge (FASCIA's words); bit for bit
 assert BLOCK == LV.SUB
 TYPES = LV.TYPES
 
@@ -375,28 +376,26 @@ class JG(OP.OG):
         p.ifz(0, "NE", active, self.zeros)
 
     def vcopy(self, src_word, dst_word) -> None:
-        """the voice's VOICE_WORDS from L2 (the address in SRC_WORD) to L1, or from L1 to L2 (DST_WORD)"""
+        """the voice's VOICE_WORDS from L2 (the address in SRC_WORD) to L1, or from L1 to L2 (DST_WORD).
+        RIFT v0.49: read through I4, written through I1 in the count's own instruction (loop_par): 3 instructions
+        a word, not 5 (I1 and I4: FASCIA's walk keeps I0, I3, I5)"""
         p, L = self.p, self.L
-        if src_word is not None:                # (I1 and I4: FASCIA's walk keeps I0, I3, I5)
-            p.ld(12, src_word)
-            p.seti(1, 12)
-            p.iconst(12, L.vl1)
-            p.seti(4, 12)
-        else:
-            p.iconst(12, L.vl1)
-            p.seti(1, 12)
-            p.ld(12, dst_word)
-            p.seti(4, 12)
-        p.loop_r(10, VOICE_WORDS, lambda: (p.ldpost(0, 1), p.stpost(4, 0)), one=11)
-        # RIFT v0.44: METAL's words, after the voice's in L2, at their fixed L1 place (I1 and I4 run on from the
-        # voice's end on the L2 side)
         if src_word is not None:
-            p.iconst(12, _ml1())
+            p.ld(12, src_word)
             p.seti(4, 12)
-        else:
-            p.iconst(12, _ml1())
+            p.iconst(12, L.vl1)
             p.seti(1, 12)
-        p.loop_r(10, MET_WORDS, lambda: (p.ldpost(0, 1), p.stpost(4, 0)), one=11)
+        else:
+            p.iconst(12, L.vl1)
+            p.seti(4, 12)
+            p.ld(12, dst_word)
+            p.seti(1, 12)
+        p.loop_par(10, VOICE_WORDS, lambda: p.ldpost(0, 4), one=11, tail=("st", 1, 0))
+        # RIFT v0.44: METAL's words, after the voice's in L2, at their fixed L1 place (the L2 side's register
+        # runs on from the voice's end)
+        p.iconst(12, _ml1())
+        p.seti(1 if src_word is not None else 4, 12)
+        p.loop_par(10, MET_WORDS, lambda: p.ldpost(0, 4), one=11, tail=("st", 1, 0))
 
     def vbase(self) -> None:
         OP.OG.vbase(self)
@@ -445,31 +444,26 @@ class JG(OP.OG):
         self.st(self.V("magic"), 0)
 
     def read_knobs(self) -> None:
-        """the 32 knobs: DIGIDRUM's loop over KREC (the choices as option indexes)"""
+        """the 32 knobs: DIGIDRUM's loop over KREC (the choices as option indexes). RIFT v0.49: KREC walked by I4
+        (four post-modified reads a record), EFF's address in R8, 146 t held in R9 and the count in R11: the same words,
+        about two thirds of the instructions (every block, every JUNCTION voice)"""
         p, C, L = self.p, self.L.C, self.L
         p.ld(9, L.t_word)
         PP.t146(p, 10, 9)
-        p.st(C["k146"], 10)
-        p.iconst(0, NK)
-        p.st(C["cnt1"], 0)
-        p.iconst(0, L.tables)
-        p.st(C["krp"], 0)
-        p.iconst(0, L.A["eff"])
-        p.st(C["kep"], 0)
+        p.ipass(9, 10)
+        p.iconst(12, L.tables)
+        p.seti(4, 12)
+        p.iconst(8, L.A["eff"])                 # (EFF's address in R8: half() takes I1, and the walk keeps I0, I3, I5)
 
         def one():
-            p.ld(12, C["krp"])
-            p.seti(3, 12)
-            p.ldi(10, 0, 3)
-            p.ld(12, C["k146"])
-            p.iop(10, 12, "+", 10)
+            p.ldpost(10, 4)                     # the knob's frame offset
+            p.ldpost(14, 4)                     # its top
+            p.ldpost(15, 4)                     # its choices (0: a plain knob)
+            p.ldpost(5, 4)                      # its scale (0: none)
+            p.iop(10, 9, "+", 10)
             PP.half(p, 4, 0, 10)
             p.lsh(4, 4, -8)
-            p.ld(12, C["krp"])
-            p.seti(3, 12)
-            p.ldi(12, 1, 3)
-            p.iop(4, 4, "MIN", 12)
-            p.ldi(5, 3, 3)
+            p.iop(4, 4, "MIN", 14)
 
             def scaled():
                 p.iconst(12, 0)
@@ -479,25 +473,21 @@ class JG(OP.OG):
                 p.fop(4, 4, "+", 6)
                 p.trunc(4, 4)
             p.ifz(5, "NE", scaled)
-            p.ld(12, C["krp"])
-            p.seti(3, 12)
-            p.ldi(12, 2, 3)
 
             def opt():
-                p.mul_ssi(4, 4, 12)
+                p.mul_ssi(4, 4, 15)
                 p.lsh(4, 4, -7)
                 p.iconst(13, 1)
-                p.iop(12, 12, "-", 13)
-                p.iop(4, 4, "MIN", 12)
-            p.ifz(12, "NE", opt)
+                p.iop(15, 15, "-", 13)
+                p.iop(4, 4, "MIN", 15)
+            p.ifz(15, "NE", opt)
             p.iconst(12, 0)
             p.float_(4, 4, 12)
-            p.ld(12, C["kep"])
-            p.seti(3, 12)
-            p.sti(0, 3, 4)
-            self.bump("krp", 16)
-            self.bump("kep", 4)
-        self.ivloop("cnt1", one)
+            p.seti(1, 8)
+            p.sti(0, 1, 4)
+            p.iconst(12, 4)
+            p.iop(8, 8, "+", 12)
+        p.loop_r(11, NK, one, one=13)
 
     def zeros(self) -> None:
         OP.OG.zeros(self)
@@ -917,12 +907,30 @@ class JG(OP.OG):
         self.fz(c("d"))
 
         def oscs():
-            for i in range(LV.M_OSC):
-                ph = self.M("mph", i)
-                self.set(ph, ph + self.M("minc", i))
-                self.cmp(ph, "GE", k(1.0), lambda ph=ph: self.set(ph, ph - k(1.0)))
-                self.cmp(ph, "LT", k(0.5), lambda: self.set(c("d"), c("d") + k(1.0)),
-                         lambda: (self.set(c("d"), c("d") - k(1.0)), self.set(c("o"), k(0.0) - c("o"))))
+            if FAST_EDGE:                       # RIFT v0.49: the oscillators in registers (d F8, the ring F9), bit for bit
+                p.fconst(8, 0.0)
+                p.fconst(9, 1.0)
+                p.fconst(12, 1.0)
+                p.fconst(13, 0.5)
+                p.fconst(14, 0.0)
+                for i in range(LV.M_OSC):
+                    a_ph = self.M("mph", i).a
+                    p.ld(0, a_ph)
+                    p.ld(1, self.M("minc", i).a)
+                    p.fop(0, 0, "+", 1)
+                    p.if_(0, "GE", 12, lambda: p.fop(0, 0, "-", 12))
+                    p.st(a_ph, 0)
+                    p.if_(0, "LT", 13, lambda: p.fop(8, 8, "+", 12),
+                          lambda: (p.fop(8, 8, "-", 12), p.fop(9, 14, "-", 9)))
+                p.st(self.L.C["d"], 8)
+                p.st(self.L.C["o"], 9)
+            else:
+                for i in range(LV.M_OSC):
+                    ph = self.M("mph", i)
+                    self.set(ph, ph + self.M("minc", i))
+                    self.cmp(ph, "GE", k(1.0), lambda ph=ph: self.set(ph, ph - k(1.0)))
+                    self.cmp(ph, "LT", k(0.5), lambda: self.set(c("d"), c("d") + k(1.0)),
+                             lambda: (self.set(c("d"), c("d") - k(1.0)), self.set(c("o"), k(0.0) - c("o"))))
             # RIFT v0.49: HAT's QNTY under 64 (the silent ones' -1 each taken off) and CHAOS (the ring blended in)
             self.cmp(self.M("qg"), "NE", k(0.0), lambda: self.set(c("d"), (c("d") + self.M("qa")) * self.M("qg")))
             self.cmp(self.M("rmx"), "NE", k(0.0), lambda: self.set(
@@ -1130,6 +1138,30 @@ class JG(OP.OG):
                 p.ld(0, C["tgt"])
                 p.iconst(1, 8)
                 p.if_(0, "LT", 1, edge, node, kind="i")
+                if FAST_EDGE:                   # RIFT v0.49: the elements in registers (f F8, kind R9, mask R10, bit R11)
+                    p.ld(8, C["f"])
+                    p.ld(9, C["kind"])
+                    p.ld(10, C["mask"])
+                    p.iconst(11, 1)
+                    p.ld(12, C["pp"])
+                    p.seti(4, 12)
+                    p.ld(14, C["cnt0"])
+
+                    def apply_r():
+                        p.ldi(1, 0, 4)
+                        p.iconst(12, 5)
+                        p.if_(9, "EQ", 12, lambda: p.fpass(1, 8), lambda: (p.iconst(12, 4), p.if_(
+                            9, "EQ", 12, lambda: p.fop(1, 1, "+", 8), lambda: p.fop(1, 1, "*", 8), kind="i")), kind="i")
+                        p.sti(0, 4, 1)
+
+                    def el_r():
+                        p.iop(0, 10, "AND", 11)
+                        p.ifz(10, "EQ", lambda: p.iconst(0, 1))
+                        p.ifz(0, "NE", apply_r)
+                        p.ldpost(1, 4)
+                        p.iop(11, 11, "+", 11)
+                    p.loop_r(14, None, el_r, one=13)
+                    return
                 self.setw("bit", 1)
 
                 def el():
@@ -1404,6 +1436,9 @@ class JG(OP.OG):
         self.fz(c("peak"))
         self.fz(c("ratio"))                     # RIFT v0.44: the network's own peak this block (coefs is done with it)
 
+        self.ptr_to("pa", ("v", "j"))           # RIFT v0.49: the fast loops' addresses, once a block (pa, pp: the trig's words)
+        self.ptr_to("pp", ("v", "v"))
+
         def morph():                            # RIFT v0.49: HAT's MORPH, a block at a time
             for i in range(LV.M_OSC):
                 self.set(self.M("minc", i), mn(self.M("minc", i) * self.M("msw"), k(LV.M_INC_MAX)))
@@ -1429,15 +1464,21 @@ class JG(OP.OG):
                         Mv("i", 4, 0), Mv("i", 4, 0) + Mv("i", 4, VOICE["inj"] - VOICE["v"]) * c("wv")), "v")
                 p.if_(0, "LT", 1, inject, kind="i")
                 self.fz(c("flow"))
-                self.each4(Vi("E"), self.edge, "j")
-                self.set(c("o"), c("flow") * V("pf"))
+                if FAST_EDGE:
+                    self.ptr(4, "pa")
+                    self.ld(11, Vi("E"))
+                    p.loop_r(11, None, lambda: (self.edge_fast(), p.ldpost(0, 4)), one=12)
+                    self.probe_fast()
+                else:
+                    self.each4(Vi("E"), self.edge, "j")
+                    self.set(c("o"), c("flow") * V("pf"))
 
-                def leak_probe():
-                    self.set(Mv("i", 4, 0), Mv("i", 4, 0) * Mv("i", 4, VOICE["sh"] - VOICE["v"]))
-                    self.set(c("o"), c("o") + Mv("i", 4, 0) * Mv("i", 4, VOICE["pv"] - VOICE["v"]))
-                self.each4(Vi("N"), leak_probe, "v")
-                self.each4(Vi("E"), lambda: self.set(
-                    c("o"), c("o") + Mv("i", 4, 0) * Mv("i", 4, VOICE["pj"] - VOICE["j"])), "j")
+                    def leak_probe():
+                        self.set(Mv("i", 4, 0), Mv("i", 4, 0) * Mv("i", 4, VOICE["sh"] - VOICE["v"]))
+                        self.set(c("o"), c("o") + Mv("i", 4, 0) * Mv("i", 4, VOICE["pv"] - VOICE["v"]))
+                    self.each4(Vi("N"), leak_probe, "v")
+                    self.each4(Vi("E"), lambda: self.set(
+                        c("o"), c("o") + Mv("i", 4, 0) * Mv("i", 4, VOICE["pj"] - VOICE["j"])), "j")
                 self.set(c("hp"), (c("o") - V("dcx")) + k(LV.DC_R) * V("dcy"))
                 self.set(V("dcx"), c("o"))
                 self.set(V("dcy"), c("hp"))
@@ -1517,6 +1558,167 @@ class JG(OP.OG):
                 self.set(c("flow"), c("flow") + c("qq"))
             self.icmp(Ji("cond"), "NE", 0, lambda: self.cmp(c("ad"), "GT", J("tl"), conduct))
         self.cmp(J("tr"), "GT", k(0.0), junction)
+
+    def probe_fast(self) -> None:
+        """RIFT v0.49: o = flow pf, then the leak and probe of each node, then each branch's probe (live's order, bit
+        for bit), o held in F8 and each loop's count in R11 (loop_par: 1 in R12, the store or the step on in the
+        count's own instruction). Ends with c('o') = o."""
+        p, C = self.p, self.L.C
+        p.ld(0, C["flow"])
+        self.ld(4, self.V("pf"))
+        p.fop(8, 0, "*", 4)
+        p.ld(12, C["pp"])
+        p.seti(1, 12)
+        self.ld(11, self.Vi("N"))
+        p.iconst(12, 1)
+        sh, pv = VOICE["sh"] - VOICE["v"], VOICE["pv"] - VOICE["v"]
+
+        def node():                             # v = v sh; o = o + v pv; v stored (and I1 on) by the count's step
+            p.ldi(0, 0, 1)
+            p.ldi(4, sh, 1)
+            p.fop(0, 0, "*", 4)
+            p.ldi(4, pv, 1)
+            p.fop(1, 0, "*", 4)
+            p.fop(8, 8, "+", 1)
+        self._lp(node, ("st", 1, 0))
+        p.ld(12, C["pa"])
+        p.seti(1, 12)
+        self.ld(11, self.Vi("E"))
+        p.iconst(12, 1)
+        pj = VOICE["pj"] - VOICE["j"]
+
+        def branch():
+            p.ldi(0, 0, 1)
+            p.ldi(4, pj, 1)
+            p.fop(0, 0, "*", 4)
+            p.fop(8, 8, "+", 0)
+        self._lp(branch, ("ld", 0, 1))
+        p.st(C["o"], 8)
+
+    def _lp(self, body, tail) -> None:
+        """loop_par on a count already in R11 (> 0) and 1 in R12"""
+        p = self.p
+        top = p.label("loop")
+        p.place(top)
+        dec = ("i-", 11, 11, 12)
+        if p.run:
+            assert p.r[11] > 0 and p.r[12] == 1
+            while True:
+                body()
+                p.par(dec, tail)
+                if p.r[11] == 0:
+                    break
+            return
+        body()
+        p.par(dec, tail)
+        p.jump("NE", top)
+
+    def edge_fast(self) -> None:
+        """RIFT v0.49 (the owner, 2026-12-05: "free up cpu in any way you can"; a tester: two JUNCTIONs steal and
+        glitch): edge() with its values in registers, not FASCIA's scratch words: the same float operations in the
+        same order (live.Voice.block's edge loop, bit for bit), about half the instructions. I4 at j[e]; R11 the
+        loop's count (left alone). The nodes a and b of an edge are never one node (tables: test_junction_program),
+        so v[a] and v[b] are held in F9 and F10 between the rotation and the junction."""
+        p, c = self.p, self.c
+        o = lambda nm: VOICE[nm] - VOICE["j"]          # noqa: E731
+        p.ldi(0, o("ea"), 4)
+        p.seti(3, 0)
+        p.ldi(0, o("eb"), 4)
+        p.seti(1, 0)
+        p.ldi(8, 0, 3)                          # v[a]
+        p.ldi(12, 0, 1)                         # v[b]
+        p.fconst(4, LV.SQ)
+        p.fop(0, 8, "-", 12)
+        p.par(("*", 2, 0, 4), ("+", 1, 8, 12))  # d; v[a] + v[b]
+        p.ldi(0, 0, 4)                          # j[e]
+        p.ldi(5, o("damp"), 4)
+        p.ldi(6, o("cc"), 4)
+        p.ldi(7, o("ss"), 4)
+        p.fop(8, 1, "*", 4)                     # m
+        p.fop(1, 0, "*", 5)                     # u
+        p.fop(9, 2, "*", 6)                     # c d
+        p.fop(13, 1, "*", 7)                    # s u
+        p.par(("*", 10, 2, 7), ("-", 12, 9, 13))   # s d; dn
+        p.fop(14, 1, "*", 6)                    # c u
+        p.fop(0, 10, "+", 14)
+        p.sti(0, 4, 0)                          # j[e]
+        p.fop(1, 8, "+", 12)
+        p.par(("*", 9, 1, 4), ("-", 2, 8, 12))  # v[a]; m - dn
+        p.fop(10, 2, "*", 4)
+        p.sti(0, 3, 9)                          # v[a]
+        p.sti(0, 1, 10)                         # v[b]
+        p.ldi(7, o("tr"), 4)                    # tr, kept in F7
+        p.fconst(1, 0.0)
+
+        def junction():
+            V2 = self.Vi("rng")
+            from ..fascia.program import _xs_body
+            _xs_body(p, 2, V2.off)              # jbi's xorshift, inline: R15
+            p.iconst(12, -31)
+            p.float_(15, 15, 12)                # r
+            p.fop(6, 9, "-", 10)                # dv in F6
+            p.ldi(0, o("diode"), 4)
+
+            def plain():
+                p.fpass(13, 6)
+
+            def absd():
+                p.iconst(13, 0x7FFFFFFF)
+                p.iop(13, 6, "AND", 13)
+            p.ifz(0, "NE", plain, absd)         # ad in F13
+            p.ldi(0, o("jit"), 4)
+            p.fop(0, 0, "*", 15)
+            p.fconst(1, 1.0)
+            p.fop(0, 1, "+", 0)
+            p.ldi(1, o("th"), 4)
+            p.fop(5, 1, "*", 0)                 # ton in F5
+
+            def trans():                        # (rare: page 4's JUNC TRANS) through the compiler's words
+                p.st(self.L.C["dv"], 6)
+                p.st(self.L.C["ad"], 13)
+                p.st(self.L.C["ton"], 5)
+                p.st(self.L.C["qq"], 7)
+                self.set(c("ton"), c("ton") * recip(k(1.0) + k(4.0) * FP_.ab(self.V("v", 0))))
+                p.ld(6, self.L.C["dv"])
+                p.ld(13, self.L.C["ad"])
+                p.ld(5, self.L.C["ton"])
+                p.ld(7, self.L.C["qq"])
+                p.ldi(0, o("ea"), 4)
+                p.seti(3, 0)
+                p.ldi(0, o("eb"), 4)
+                p.seti(1, 0)
+                p.ldi(9, 0, 3)
+                p.ldi(10, 0, 1)
+            self.ld(0, self.Vi("trans"))
+            p.ifz(0, "NE", trans)
+            p.ldi(2, o("tl"), 4)                # tl in F2
+            p.ldi(0, o("cond"), 4)
+
+            def off():
+                p.if_(13, "GT", 5, lambda: (p.iconst(0, 1), p.sti(o("cond"), 4, 0)))
+
+            def on():
+                p.if_(13, "LT", 2, lambda: (p.iconst(0, 0), p.sti(o("cond"), 4, 0)))
+            p.ifz(0, "EQ", off, on)
+
+            def conduct():
+                p.fconst(0, 0.5)
+                p.fop(0, 0, "*", 13)
+                p.fop(1, 13, "-", 2)
+                p.fop(1, 7, "*", 1)
+                p.fop(0, 0, "MIN", 1)           # qq
+                p.fconst(1, 0.0)
+                p.if_(6, "LT", 1, lambda: p.fop(0, 1, "-", 0))
+                p.fop(9, 9, "-", 0)
+                p.sti(0, 3, 9)
+                p.fop(10, 10, "+", 0)
+                p.sti(0, 1, 10)
+                p.ld(1, self.L.C["flow"])
+                p.fop(1, 1, "+", 0)
+                p.st(self.L.C["flow"], 1)
+            p.ldi(0, o("cond"), 4)
+            p.ifz(0, "NE", lambda: p.if_(13, "GT", 2, conduct))
+        p.if_(7, "GT", 1, junction)
 
     def coefs(self) -> None:
         """live.Voice._coefs"""
@@ -1611,8 +1813,15 @@ TYPE_FROM = (0, 21, 41, 60, 81, 101)
 # RIFT v0.47 (the v0.46 review's F-B3, O2): a plain SNARE or CLAP back at v0.45's expectation; the layer's own over its
 # knob's threshold (LAYER_EXPECT, read from the slot's frame as the voice reads it). CYMBAL's plunk (RING over 96)
 # adds 6,592 instructions on the strike (87,625 -> 94,217, the run mode's count): 138,000 x 94,217 / 87,625 = 148,400
-EXPECT = {"KICK": 60_000, "SNARE": 91_000, "HAT": 120_000, "CLAP": 102_000, "CYMBAL": 138_000, "TOM": 73_000}
-LAYER_EXPECT = {"SNARE": ("O4", 96, 97_000), "CLAP": ("O2", 64, 109_000), "CYMBAL": ("O4", 96, 149_000)}
+# RIFT v0.49 (the network in registers; Discord Q-R-1): rprof NOHOOK 2026-12-05 on the heavy panel, strikes KICK 43,689,
+# SNARE 63,305, HAT 80,463, CLAP 71,540, CYMBAL 93,622, TOM 49,599 (v0.48: KICK 52,453, SNARE 76,958, HAT 99,424), each
+# times its type's worst panel ratio (above) and a seventh over, as before; the layers' over their plain type's as before
+# (the v0.49 review's 2E-C1: the worst-panel ratios were v0.43's; counted again on the run mode, 60 random panels a type
+# against the heavy panel's strike: KICK 0.991, SNARE 0.940, HAT 1.027, CLAP 1.062, CYMBAL 0.984, TOM 1.024. Each strike
+# times max(1, that) x 1.05 for panels not drawn, then the seventh over)
+EXPECT = {"KICK": 53_000, "SNARE": 76_000, "HAT": 99_000, "CLAP": 91_000, "CYMBAL": 113_000, "TOM": 61_000}
+LAYER_EXPECT = {"SNARE": ("O4", 96, 81_000), "CLAP": ("O2", 64, 98_000), "CYMBAL": ("O4", 96, 122_000)}
+EXPECT_V048 = {"KICK": 60_000, "SNARE": 91_000, "HAT": 120_000, "CLAP": 102_000, "CYMBAL": 138_000, "TOM": 73_000}
 
 
 def guard_expect(t_word: int):

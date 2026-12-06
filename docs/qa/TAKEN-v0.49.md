@@ -14,3 +14,26 @@
 | T-C1 809 bytes of the image, 70 of route's room | noted | after these: 791 of the image, 34 of route's room (1,558 B), 370 of fascia.asm's L2 span (QNTY's and LAYER's per-oscillator tests removed: exact at their defaults without them). v0.50 has to make room before it adds code |
 | section 6, item 8: v0.48's deferrals | taken | TAKEN-v0.48.md: G-B3, 2-B1, 2-C1 and the O1s to v0.50; O2 declined (measured: 20 bytes, not 1,156) |
 | section 6, item 9: docs/routing.md | taken | CONTACT covered, the skipped closure described |
+
+## The second report (v0.49 LEAN, `rc/v0.49` at `a1e5e03e`)
+
+The first report's items above went out with v0.48 METAL (v0.49's work was merged into it). These are the second
+report's, decided by the build session, 2026-12-05.
+
+| item | decision | why / where |
+|---|---|---|
+| 2X-B1 dcrush's least length loosened, no control | taken in part | the first hit's first unbroken run printed and held (at least 4 blocks) beside the count; the controls (`STRIKE_EASE = False`, v0.48's EXPECT) need a second DSP build in the runner: deferred (v0.50) |
+| 2Q-B1 Q-R-2 alone unexplained | taken (check, text) | the reporter's case in dcrush (one CLAP, 24 hits, K2: nothing left out); the manual and the release note no longer call it fixed; the pattern asked for |
+| 2K-B1 TOM's LAYER dead | taken (test, text) | eleven pairs held by a test; TOM's LAYER named in the manual as doing nothing (its circuit has no breakdown); a target for it with HAT's page 4 work (v0.50) |
+| 2S-B1 the ease on trust for SILT | taken | keyed on JUNCTION's stamp alone (`guard.EASE_STAMP`) |
+| 2X-B2 the gate drops an unknown step | taken | `gate_sharc.parts` asserts every GROUPS name is a default step |
+| 2M-C1 the L2 table copied once | taken in part | the flag cleared on every block the link's tables are out, so tables sent again are copied again; nothing else laid out in its span (test); O2 (the copy before any note) deferred (v0.50) |
+| 2M-C2 the harness seeds L2 | declined | tried: sixteen sampler tests read the table at its layout address through their own references, so the harness must hold it there; the copy itself is held word for word on the SHARC by `smpcost` |
+| 2J-C1 TRANS in no unit test | taken | JUNC 64 on every type, two hits, bit for bit |
+| 2J-C2 the interpreter can't see I0/I3/I5 | taken | FASCIA's Prog refuses a post-modify through them, both modes (`ldpost`, `stpost`, `par`) |
+| 2E-C1 expectations 1.21 to 1.39 x | taken | ratios counted again on LEAN (60 panels a type): EXPECT 53/76/99/91/113/61 thousand (1.20 to 1.27 x the heavy panel's strike) |
+| 2P-B1 a retrigger clicks | deferred (v0.50) | a one-block crossfade from LASTS on a trigger block: a sound change, for the owner's ear with renders |
+| 2P-B2 / O1 a short hit holds 100 ms | deferred (v0.50) | rest after the injection: needs the likeness run on CLAP |
+| O3 expectations per worst panel | taken | as 2E-C1 (counted, not rprof'd per panel) |
+| section 6, item 8 | taken | TAKEN-v0.48's G-B3 and O1 went into v0.49 (this file) |
+| section 6, item 9: the bench's feedback folder | noted | it exists since 2026-12-05 (`feedback/LATEST.md`); a scheduled review cannot add the bench: the owner's to grant |

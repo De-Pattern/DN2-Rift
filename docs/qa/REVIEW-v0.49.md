@@ -1,3 +1,365 @@
+# Review of v0.49 LEAN, the second report (`rc/v0.49` at `a1e5e03e`)
+
+**Why a second report on one version.** Fired 2026-12-05, 19:22 UTC, with no message. Every `rc/*` already has a
+`REVIEW-vX.Y.md`, but `rc/v0.49` has moved: the first report (below, unchanged) read `fe4ce2cd`; the branch is now
+at `a1e5e03e`, eighteen commits on. The first report's work was folded into v0.48 METAL (`f94aadfa`), and v0.49 is
+now a different release (LEAN: JUNCTION in registers, the sample reader's table in L2, the strike ease, three
+knobs' rows). So this pass reads `fe4ce2cd..a1e5e03e`, and hardest the twelve commits after `f94aadfa`. Item ids
+here carry a `2` (`2X-B1` ...) so they do not collide with the first report's; they want their own rows in
+`TAKEN-v0.49.md`. The last released tag is still `v0.47`.
+
+**Fired again (2026-12-05, 19:38 UTC)** with the build session's line: v0.49 LEAN, `rc/v0.49`, `a1e5e03e`, last
+released tag `v0.47`, to be compared against `rc/v0.48` (`f94aadfa`, in its laptop gate). The same commit (`rc/v0.49`
+has not moved) and the range this report read hardest (`f94aadfa..a1e5e03e`). No second pass, nothing new: the
+report stands as pushed (Part 1 at `85edf093`, Part 2 at `0bd04f1a`).
+
+**How it was done: by reading, and by running the models that run here.** No SHARC runner, no emulator, no stock
+firmware, no Machinedrum file (so `dnfw.junction.bench` and `test_junction_program` do not start: nothing below
+was checked bit for bit against the DSP program). `DN2-Rift-bench` was refused again (a scheduled run cannot add a
+repository); the users' reports were read from QA's assessment of 2026-12-05 in the owner's project instead, and
+are named by id only. Run here: `junction/live.py` (v0.48 METAL at `f94aadfa` against `a1e5e03e`, 78 renders
+compared by hash, peak, level and length; 24 hits in a row on one voice; HAT's tail against WOSH; HAT's page 4).
+**No cycle and no DSL step was measured.** Each finding says "read" or "run".
+
+## 1. Headline
+
+Nothing found that could harm a unit or lose data: DSP code, one DSP table, the runner and the manual; no saved
+format moved, and every type at its defaults is v0.48's sample for sample (run: six hashes).
+
+What a player or the gate would meet:
+
+- **2X-B1. The check that proves G-B3 is fixed was loosened forty minutes after it was written, and has no
+  control (read).** `d7a171d5` added "a hit that sounds at all sounds for at least 4 blocks" to `dcrush` as the
+  length of the hit's first unbroken run; `60acff36` changed it to the count of heard blocks anywhere in the hit
+  (`sharc_waverider_m5.py:5873`). With the K2 rule beside it allowing one gap a hit (`:5865`), a hit that goes
+  `x . x x x` passes both: one block, a fade, a hole, then the rest. That is G-B3's own symptom ("a block and a
+  fade"). The numbers the first form printed are in no commit. And `STRIKE_EASE = False` is never run against the
+  check, so nothing shows it fails without the ease.
+- **2Q-B1. Q-R-2 (a CLAP that "doesn't always trigger, even when it's the only sound") is still unexplained for
+  the case as reported (read and run).** The ease answers a crowded block. Alone, a CLAP asks 96,000 on its
+  strike (103,000 with REBD over 64) and, before the ease, 1.25 x 71,540 = 89,425 on the next block, against a
+  limit of 400,000 until a frame is measured (`guard.LIMIT_DEFAULT`): G-B3's rule cannot leave out a clap that is
+  alone unless the walk starts some 300,000 cycles into the frame. The model does not lose a hit either: 24 hits
+  on one voice, four panels, both velocities, none silent, level within 1.3 dB hit to hit. The commit and the
+  ledger call Q-R-2 answered; by the charter it is an open B until the reporter's own case is replayed (one CLAP
+  track, nothing else, 24 hits, each at full length: QA's plan 2, not in the runner).
+- **2K-B1. LAYER still does nothing on TOM (run).** `c540f4df` and the manual's line ("LAYER, SLEW and POL now do
+  something you can hear on KICK, SNARE, CLAP and TOM") are wrong for one of the twelve: TOM with LAYER at 32, 96
+  and 127 is its default sample for sample, in v0.48 and in v0.49. The new row multiplies `pf` and `tr`, and
+  TOM's are 0 at its own circuit. The other eleven move (numbers in section 2). The commit changed no test, so
+  nothing holds any of the twelve.
+- **2S-B1. The strike ease is taken on trust for SILT, and for every type's second block (read).** `STRIKE_EASE`
+  keys on the stamp (`SHORT_STAMPS`: JUNCTION and SILT), so a SILT note's first block is kept as 3/4 too. Its
+  ground ("a hit's second block costs at most 0.62 to 0.77 of the strike") is the ledger's block 5 and block 40
+  for JUNCTION; no second block was measured, and nothing for SILT, whose bowed note may cost as much on its
+  second block as on its first. Where it does, the next block asks 15/16 of what it will take, on every voice
+  struck together (a SILT chord: Q-R-1's first report). The measurement `TAKEN-v0.48.md` promised first for G-B3
+  (expected against measured on the strike block and the two after) is not in the runner.
+- **2X-B2. The gate drops a step it is told to run, without a word (read).** `gate_sharc.parts()` keeps of each
+  group only the names in the runner's default steps, and asserts only that every default step is placed. `dhold`
+  was in `GROUPS` from `79bf207a` and in no default list until `a1e5e03e`, so no gate run ever ran it; the fix
+  added the name and left the hole. One line closes it (section 6, item 1).
+
+Lesser: the L2 table is copied once and never checked (2M-C1); the model harness seeds the L2 table itself, so
+no DSL test fails if the copy is removed (2M-C2); the fast edge's TRANS path is reached by no unit test (2J-C1);
+the interpreter still cannot see a post-modify through I0, I3 or I5, which is how `856fb0a1` got through
+(2J-C2); the new expectations ask 1.21 to 1.39 x the measured strike (2E-C1).
+
+**Part 2** (section 4): JUNCTION's hit from the player's seat, chosen by the reports (Q-R-1 to Q-R-4 are all
+JUNCTION). A KICK or TOM struck again while it rings clicks: a step of up to 0.33 of full scale (KICK) and 0.32 (TOM), 5 to 28 x the largest step in a clean hit, at 16th-note spacing and at the defaults (2P-B1). A short CLAP or closed HAT holds its voice 100 ms for 32 to 69 ms of sound (2P-B2). HAT's page 4: PICK, BEHV and JUNC TRANS do nothing a player could hear (Q-R-3, measured). (Second commit, 17 minutes after the firing; Part 1 was on the branch at 12.)
+
+## 2. Findings
+
+### 2X-B1 (B, read). dcrush's least-length check: loosened, and without a control
+
+`scripts/sharc_waverider_m5.py:5871-5884`. As first written (`d7a171d5`), `shortest` took each hit's segment,
+dropped leading `.` and `f`, and measured the first run of `x`. `60acff36` ("a hit's length is its heard blocks
+(one gap is the flicker check's)") made it `seg.count("x")`. The step-by-step rule lets a check be changed before
+the full gate starts, so this is no breach; the finding is what the pair of checks now proves:
+
+- K2 SAFE allows a gap once a hit on any track (`:5865`, `max(flicker) <= 1`);
+- the new check wants four heard blocks, anywhere.
+
+A hit whose strike is heard, whose second block is left out and faded, and which then returns passes both. Under
+v0.48 that was G-B3. So the step cannot tell the ease working from the ease doing nothing and the voice coming
+back on its own. To settle it (the runner, a few minutes): print `short` under both definitions with
+`STRIKE_EASE` True and False; keep the first-run form if the eased build passes it; if it does not, the ease has
+not fixed G-B3 and the report should say what did change. Either way the control (`STRIKE_EASE = False` fails)
+belongs in the step, as the charter asks of every step.
+
+The same step's other new check ("two JUNCTION tracks alone, K2 SAFE: nothing left out", Q-R-1) has no control
+either: v0.48's expectations (CYMBAL 149,000 + HAT 120,000) run through it would show whether it could ever fail.
+
+### 2Q-B1 (B, read and run). Q-R-2 as reported has no cause yet
+
+Read: `guard.py:113` (`LIMIT_DEFAULT = 400_000`), `junction/program.py:1819-1820` (CLAP 96,000 / 103,000), the
+ledger's CLAP strike 71,540 (v0.48: 85,085, so 106,356 asked on the next block). One clap alone is a quarter of
+the limit at its worst. Run (`junction/live.py`, one `Voice`, 24 hits 250 ms apart, velocity 1.0 and 0.3):
+
+| panel | peak, least to most | level spread | heard, 32-sample blocks | silent hits |
+|---|---|---|---|---|
+| CLAP defaults | 0.494 .. 0.599 | 1.0 dB (1.3 at vel 0.3) | 151 .. 219 | 0 |
+| CLAP REBD 100 | 0.449 .. 0.600 | 1.3 dB | 375 (the whole 250 ms) | 0 |
+| CLAP DEC 20 | 0.460 .. 0.533 | 0.6 dB | 71 (58 at vel 0.3) | 0 |
+| CLAP TUNE 100 | 0.622 .. 0.722 | 0.2 dB | 336 | 0 |
+
+So neither the budget alone nor the model's own randomness loses a clap. One thing the table does show: at its
+defaults a clap's length varies from 101 to 146 ms hit to hit (its junctions' jitter), which is character, not a
+miss. What is left, none of it examined in this pass: the trig's way from the ColdFire to `TRIG_WORD` (a trig
+whose bit is not set on the block the frame carries), a retrigger landing while the voice is being put to rest,
+and the reporter's own pattern (v0.43, before v0.46's bursts and v0.48's fade). Ask for the pattern; until then
+the release note should not name Q-R-2 as fixed.
+
+### 2K-B1 (B, run). TOM's LAYER is dead; what the three rows do elsewhere
+
+`junction/tables.py:987-996` (`MODS_V050`). `live.render`, 0.6 s, note 60, one knob moved from the type's
+defaults; v0.48 METAL (`f94aadfa`) against `a1e5e03e`. "same" is sample for sample.
+
+| | LAYER 32 / 96 / 127 | SLEW 32 / 96 / 127 | POL 32 / 96 / 127 |
+|---|---|---|---|
+| KICK | level 0.141 / 0.119 / 0.108 rms (v0.48: 0.157 / 0.141 / 0.136); peak unchanged | within 0.5 % of v0.48 (SLEW already moved KICK) | 0.175 / 0.182 / 0.184 rms (v0.48: 0.168 at all three: dead before) |
+| SNARE | peak 0.656 / 0.657 / 0.657 (v0.48: 0.547 / 0.650 / 0.657) | at 127 the tail runs 0.56 s, not 0.41 | peak 0.50 / 0.58 / 0.62 (v0.48: 0.51 / 0.49 / 0.48) |
+| CLAP | peak 0.872 / 0.900 / 0.900 (v0.48: 0.496 / 0.825 / 0.882) | peak 0.47 / 0.43 / 0.44 (v0.48: 0.52 at all three: dead before); at 32 the hit ends at 103 ms, at 96 at 145 ms | peak 0.60 / 0.77 / 0.83 (v0.48: dead); at 32 the hit ends at 101 ms, at 96 at 148 ms |
+| TOM | **same as its default at all three, in both versions** | 0.549 / 0.580 / 0.585 peak (v0.48: 0.551 / 0.593 / 0.606) | 0.51 / 0.56 / 0.58 peak (v0.48: 0.53 / 0.49 / 0.49) |
+| HAT, CYMBAL | same as v0.48 at every value, as the commit says | same | same (CYMBAL's POL is its default sample for sample at all three: dead, and the owner said to leave CYMBAL) |
+
+Every one of the 78 renders is finite, none reaches 64, and all six defaults are v0.48's. Three smaller things
+(C, for the ear): CLAP's LAYER is at the output's 0.9 ceiling from 32 up, so three quarters of its travel adds
+level only (rms 0.028 to 0.035); CLAP's SLEW and POL shorten the hit at 32 and give the length back at 96 (not
+monotonic); SNARE's SLEW at 127 holds the voice 150 ms longer, which the guard pays for.
+
+Fix for TOM: give LAYER a target TOM has (its `mem` or `loss`, as HAT's pages did), or take TOM out of the
+manual's sentence. And a test for the commit: each of the twelve (type, knob) at 127 differs from its default by
+more than a floor (-40 dB of the default's level would pass eleven today and fail TOM's LAYER).
+
+### 2S-B1 (B, read). The ease: SILT, and the second block nobody measured
+
+`perc/guard.py:685-708`. The ease runs when the stamp is 3 or 5 and the track's trig bit is set this block; the
+cost is then stored as 3/4. Registers: R9..R13 are free there (the stamp and the cost's address are reloaded
+after), so the code is sound. What is assumed:
+
+1. **SILT.** `fascia/program.py:4201` passes `short=True` for the shared walk and `perc/program.py:263` asserts
+   the two stamps are SILT's and JUNCTION's. The comment's ground is JUNCTION's ledger. A struck SILT string's
+   first block may be its dearest (the exciter); a bowed one's is not obviously so. If block 2 costs what block 1
+   did, the walk admits the voice on an ask 6 % under its cost, once a note, summed over a chord.
+2. **Block 2.** The ledger has the strike and "ringing at block 40" (v0.49) or "the fifth after" (v0.48 METAL).
+   CLAP's later bursts and HAT's PULS repeats come blocks later and are asked for from the block before them
+   (x 1.25), so they are untouched; only the block right after a strike is.
+3. **The stored word has other readers.** The eased word is what LOOSE eases again (`_floor_after_mode`) and, if
+   the diagnostic readout's TRK or WORST come from the cost words, what the player is shown (Q-R-8 asks what
+   they mean): a strike would read a quarter low. Not traced in this pass.
+
+The run that settles 1 and 2: `sstress` and `dcrush` printing, for the strike block and the two after, each
+slot's asked and measured cost (the G-B3 measurement), eased and not. If SILT's second block is over 15/16 of
+its first, key the ease on JUNCTION's stamp alone.
+
+### 2X-B2 (B, read). A gate step that never ran
+
+`scripts/gate_sharc.py:97-104`. `out = [[s for s in g if s in want] for g in GROUPS]` drops any name the runner's
+`--steps` default does not hold. An unchecked gate is a failed gate (`CLAUDE.md`); here it passed. v0.48 was not
+released on its own, so no shipped file was cleared on it. `smpcost` was added to both lists in this release; the
+next step added to one list only will vanish the same way.
+
+### 2M-C1 (C, read). The table in L2: copied once, never looked at again
+
+`sampler/program.py:78-100`. The copy runs on the first block after `tables_in` passes, then the flag holds
+`TABLE_MAGIC` until the DSP image is loaded again. Three things:
+
+- It makes the first report's L-B1 (READY not cleared at the DSP's start, deferred to v0.50) worse in one case:
+  a READY left from before a warm restart, with the table's words not yet sent again, used to cost a few wrong
+  blocks; now the wrong words are copied once and every sample voice reads them until power-off. If DDR keeps its
+  contents across that restart the copy is right and nothing is lost; that was not checked. Either clear READY at
+  the DSP's start in this release, or copy again whenever READY is seen to change.
+- The flag and the 1,541 words sit in "the Monomachine scratch's head". Nothing asserts that no other layout
+  word lies in `SMP_TABLES_L2 .. +6,168`; `dsp.py:348`'s comment is the only guard. One assert in
+  `test_waverider_dsp` (no `MNM_*_OFF`, `MISC_OFF` or render address under `0x3000`) would hold it.
+- The first sample voice after power-on carries the copy (27,007 against 17,188, the ledger). It is inside the
+  voice's own measured cost, so the guard sees it; on a crowded first bar it is one more reason for a left-out
+  block. Copying it in the walk's idle path, before any note, would hide it.
+
+### 2M-C2 (C, read). No DSL test can fail if the copy goes
+
+`sampler/live.py:156-161`: the harness writes the table at `L.T["poly"]` (now the L2 address) and at the DDR
+address. With L2 seeded by the harness, `tables_l2` could copy nothing, or the wrong span, and every model
+comparison would pass. The runner's `smpcost` does check L2 against the link's copy word for word on the SHARC,
+so the gate holds it; the unit step does not. Seed DDR only, and let the program fill L2.
+
+### 2J-C1 (C, read). The fast edge's TRANS path is in no unit test
+
+`junction/program.py:1669-1686`. `trans()` parks F6, F13, F5 and F7 in four scratch words, runs the compiler's
+`set` (which takes whatever registers `ev` and `recip` take), reloads them and re-reads v[a] and v[b] through I3
+and I1. It stands on the compiler leaving R11 (the edge loop's count) and I4 alone. Every type's default JUNC is
+AUTO, and no test in `test_junction_program.py` moves page 4 (the random HAT test moves knobs 1 to 23). The only
+place TRANS runs is the runner's `JN_PANEL` (JUNC 64). A DSL test with JUNC 64 on each type costs seconds, and
+the interpreter's own assert ("loop_r: the body changed its count") would catch the day the compiler takes R11.
+`FAST_EDGE = False` is kept as the switch, which is right.
+
+### 2J-C2 (C, read). The interpreter cannot see what `57d1b4e6` fixed
+
+`856fb0a1` walked KREC through a register the walk keeps (I0, I3, I5: "no post-modify through them"), passed the
+model bit for bit, and was put right two hours later, after `1342aa34` had regenerated the objects on it. In run
+mode `ldpost` and `stpost` (`perc/dsl.py:389-400`) take any index register. An assert there (the index not 0, 3
+or 5 unless the caller says so) turns the next one into a failed unit test instead of a runner failure, or a
+flashed build if a path the runner does not play is the one that does it. `edge_fast` does use I3, by offset
+only, which the rule allows.
+
+### 2E-C1 (C, read). The new expectations ask 1.21 to 1.39 x the measured strike
+
+`junction/program.py:1819`. EXPECT over the ledger's strike on the heavy panel: KICK 53,000 / 43,689 = 1.21,
+TOM 1.27, SNARE 1.31, CLAP 1.34, CYMBAL 1.35, HAT 112,000 / 80,463 = 1.39 (v0.48: 120,000 / 99,424 = 1.21).
+The comment's "worst panel ratio" was counted before the network went into registers; the edge loop is now a
+smaller share of a strike, so the ratios between panels have moved. A protection that asks a third too much
+leaves voices out with time free (Q-R-1's second half: "a lot of voice stealing"). `rprof` on each type's own
+worst panel, now, would give the number; nothing here measures it.
+
+## 3. Time and memory
+
+From the build session's ledger lines (not measured again here): JUNCTION strikes down 15 to 19 % (KICK 52,453
+to 43,689, CYMBAL 115,068 to 93,622), ringing blocks down about 20 %, a slot with no note 4,993 to 4,403, a
+ringing ONESHOT 20,834 to 17,188. Objects, from `sharc_code.json` (counted here): `fascia` 159,374 to 158,488
+bytes (-886), `smp` 25,062 to 25,136 (+74), nothing else changed since `f94aadfa`. The image's room was not
+counted here: the ledger says 1,633 before `57d1b4e6`; by the objects it should be near 791 + 886 - 74 = 1,603.
+The ledger's row for this pass is added below the build session's.
+
+## 4. What nobody asked
+
+**The subsystem: one JUNCTION hit, from the player's seat** (trig, retrigger, rest; the six types at their
+defaults and at the short and long ends). Chosen by the reports: of QA's nine items of 2026-12-05, Q-R-1 to
+Q-R-4 are JUNCTION. Read: `junction/live.py` (`Voice.trig`, `block`, the rest rule). Run: the model, as below
+(the DSP is its model bit for bit, by the build session's tests, not checked here). **Next in turn:** SILT's
+unread remainder is still owed (the first report), then saved data and project changes, which is also where
+RIFT-B-021 lives (the recorder's MAIN recording nothing in an older project, marked high, in no review yet).
+
+### 2P-B1 (B, run). A drum struck again while it rings clicks
+
+`live.py:462-466`: a trig multiplies the network's charge by MEM's share and MEM's default is 0, so the ringing
+state is dropped in one sample and the output jumps from the old tail to the new hit's start. One voice, two
+hits, note 60, velocity 1.0; "step" is the sample-to-sample jump across the retrigger, beside the largest step
+anywhere in a first hit (KICK 0.027, TOM 0.011):
+
+| | 60 ms apart | 125 ms (16ths at 120) | 250 ms | 500 ms |
+|---|---|---|---|---|
+| KICK, defaults | 0.334 (12 x) | 0.133 (5 x) | 0.144 (5 x) | 0.013 |
+| KICK, DEC 127 | 0.601 (22 x) | 0.355 (13 x) | 0.127 (5 x) | 0.164 (6 x) |
+| TOM, defaults | 0.239 (21 x) | 0.287 (25 x) | 0.012 | 0.033 |
+| TOM, DEC 127 | 0.235 (20 x) | 0.322 (28 x) | 0.266 (23 x) | 0.199 (17 x) |
+
+The step's size follows where in its cycle the tail is cut, so it changes from hit to hit: heard, that is a
+click on some hits and not others, "at random". With MEM at 127 the same KICK retrigger steps 0.018 and TOM
+0.028 (MEM 64: 0.142, 0.131), so the cure is on the panel but off by default, and MEM changes the sound as
+well. SNARE and CYMBAL do not show it (0.009 and 0.016 against first-hit steps of 0.16 and 0.41); HAT's
+retrigger step (0.41 to 0.51) is inside its own (0.85). Nothing on the screen says why; this is a candidate
+for Q-R-1's "glitch out randomly" on any pattern where a kick or tom lands inside its own tail, and it would be
+there with the guard off. A way to cure it without touching the sound of a lone hit: on a trigger block, add a
+one-block fade from the slot's last sample. The guard already keeps that sample for these voices (LASTS) and
+has the fade (`ramp`); it costs 32 adds on trigger blocks only. For the owner's ear before and after.
+
+### 2P-B2 (B, run). A short hit holds its voice for 100 ms
+
+`live.py:635`: a voice rests only after 4,800 samples, however soon it is under -72 dBFS.
+
+| | within 40 dB of its peak | within 60 dB | voice on |
+|---|---|---|---|
+| CLAP, DEC 0 | 17 ms | 32 ms | 100 ms |
+| HAT, DEC 0, OPEN 0 | 47 ms | 69 ms | 100 ms |
+| HAT, DEC 30, OPEN 0 | 61 ms | 93 ms | 102 ms |
+| HAT, OPEN 0 | 93 ms | 135 ms | 149 ms |
+| CLAP, defaults | 68 ms | 140 ms | 146 ms |
+| SNARE, DEC 0 | 50 ms | 126 ms | 151 ms |
+
+A CLAP at DEC 0 pays for 68 ms of silence a hit: about 100 blocks at a ringing block's cost (the ledger: about
+53,000 cycles each) that the guard counts against every other track. A closed hat on 16ths at 120 is on for 100
+of every 125 ms where 69 would do. The floor is a limit that was set, not measured: since v0.49 a layer's due
+bursts hold the voice by their own test (`si < h.ns`, the first report's H-B2), so the 100 ms now protects only
+the network's own injection. Proposed (section 5, O1): rest once the injection is over and the block is under
+the floor. A protection that triggers when it need not, with its number, as the charter grades it.
+
+### The questions
+
+- **Does stock already have this, and is ours weaker?** Master tune (Q-R-5): stock's machines follow it, RIFT's
+  read nothing (QA's search; not repeated here). And a played C is not a C: at note 60 and the defaults the
+  loudest partial of KICK is at 80.9 Hz and of TOM at 113.5 Hz (run; an octave up and down they follow the keys,
+  1,200 cents within the measurement's 6). If that offset is meant, the manual should say which note the
+  defaults give; master tune's gate (QA's plan 4) needs a reference pitch per type either way.
+- **Measured or assumed?** Assumed: the rest's 100 ms (2P-B2); the ease's 3/4 for SILT and for block 2
+  (2S-B1); the expectations' panel ratios after LEAN (2E-C1). Measured by the build session: the strikes, the
+  ringing blocks, the sample voice. The rest's -72 dBFS is absolute: a hit at velocity 0.02 (peak 0.04) is cut
+  44 dB under its own peak, at 0.008 37 dB under and 200 ms sooner (run, KICK); small, and only at the lowest
+  three velocities.
+- **The first five minutes.** Each type's first note peaks between 0.52 and 0.66 (run), so no type is a shock
+  or a whisper beside another; level by ear differs more (KICK 0.26 rms, SNARE 0.05, CLAP 0.04). A fast run: a
+  CLAP every 12 ms and every 40 ms loses no hit (run). A second kick inside the first: the click (2P-B1).
+- **What can never be seen.** A knob that does nothing: TOM's LAYER (2K-B1), CYMBAL's POL, HAT's PICK, BEHV and
+  JUNC TRANS (below). A left-out block has had no sign since v0.41, by the owner's decision. The first report's
+  L-B1 (every RIFT machine silent until the link's tables are in, nothing on the page) stands deferred.
+- **Never tested by anyone but its author.** `c540f4df` (no test at all); the ease (one check, loosened, no
+  control: 2X-B1); the L2 copy in the unit step (2M-C2); TRANS on the fast edge (2J-C1).
+- **A simpler way.** For the ease: ask 15/16 of the last cost when the last block was a strike, in `gbefore`,
+  and leave the stored word true, so LOOSE and any readout read what the voice cost. For the click: the guard's
+  own fade, as above.
+
+### The users' reports, each with its cause
+
+| id | cause in the source, or unexplained |
+|---|---|
+| Q-R-1 two JUNCTION tracks glitch; stealing; clipping | **Partly.** Stealing: the strike's expectation asked for more than the strike took and still does by 21 to 39 % (2E-C1); LEAN lowers both. "Glitch at random": the left-out block (v0.48's fade), and now a second candidate that no guard setting touches, the retrigger click (2P-B1). "Clipping": every voice goes through its own soft ceiling at 0.9 (`live.py:626`); CLAP's LAYER and HAT's POL sit on it from 32 up, HAT's LAYER from 96 (run), which is the engine's sound, not the mixer's. Which of the three the reporter hears needs his two types and one pattern |
+| Q-R-2 a CLAP alone does not always trigger | **Unexplained** as reported (2Q-B1) |
+| Q-R-3 HAT's page 4 | **Named, measured.** The hat is its METAL layer; page 4 shapes the network under it. Difference from the default hit, as a level under the default's, at each knob's middle and top (run): TOPO -16 / -18 dB, INJ -18 / none, PITCH -25 / -31, QUAL -26 / -26, RAIL -26 / none, JUNC none at TRANS / -39, PICK -63 / -63, BEHV -80 / -61. So TOPO and INJ are heard, PITCH, QUAL and RAIL faintly, and PICK, BEHV and JUNC not at all. Not addressed in v0.49 |
+| Q-R-4 WOSH low cuts the tail | **Named, and small today.** DEC 127, OPEN 86 (run): the tail runs 2.91 s at WOSH 60 and 2.62 to 2.68 s at 20, 8, 4 and 0; the voice rests on the block the sound falls under -72 dBFS, not before. A tenth shorter, because the noise is the last thing left ringing. The report was on v0.45, before v0.47 to v0.49 changed the hat; the manual's new line is the right answer |
+| Q-R-5 master tune ignored | **Named** (QA): nothing reads it. Not in v0.49 |
+| Q-R-6, Q-R-7, RIFT-B-012, -019, -020, -021, -004 | Not JUNCTION's; not examined in this pass. RIFT-B-021 has been in no review: next in turn takes it |
+
+## 5. Optimizations
+
+None done: with no runner here no cost can be measured, and the charter allows no number that was not.
+
+Proposed, each for the build session's own measurement:
+
+- **O1. Rest when the injection is over** (2P-B2): `n > 4800` becomes "the injection's length has passed" in
+  `live.py:632,635` and the program's rest test. Saves up to 68 of a short CLAP's 100 ms and 31 of a closed
+  hat's, at a ringing block's cost each block. The sound: nothing under -72 dBFS is lost that is not lost
+  today; needs the likeness run on CLAP (its claps' gaps must not rest the voice: the reason the floor was put
+  there). About two hours.
+- **O2. The L2 copy out of the first voice** (2M-C1): done in the walk before any note. Takes about 10,000
+  cycles off the first sample voice's first block. Under an hour.
+- **O3. The expectations from each type's own worst panel, measured now** (2E-C1): no code, `rprof` six times;
+  gives back up to a quarter of what a strike asks.
+
+## 6. For the build session
+
+1. `scripts/gate_sharc.py:97`: `assert all(s in want for g in GROUPS for s in g)` after `want` (RIFT_GONE's
+   names are filtered out of GROUPS already at line 94). A step named and not known then fails the gate (2X-B2).
+2. `dcrush`: print `short` by first run and by count, eased and not; keep the stricter if it passes; add the
+   control for it and for the two-tracks check (2X-B1). Add the reporter's own case for Q-R-2 (one CLAP track
+   alone, 24 hits, each at its full length).
+3. A test for `c540f4df`: the twelve (type, knob) pairs at 127 each differ from the default (2K-B1); then TOM's
+   LAYER, or the manual's sentence (`gen_rift_manual.py:944`).
+4. `sampler/live.py:156`: seed the DDR copy only (2M-C2).
+5. `perc/dsl.py:389,396`: refuse a post-modify through I0, I3, I5 in run mode unless asked for (2J-C2).
+6. A DSL test with JUNC 64 on each type (2J-C1).
+7. `test_waverider_dsp`: nothing else laid out in `SMP_TABLES_L2 .. +6,168` (2M-C1).
+8. `TAKEN-v0.48.md` still says G-B3 and the carried O1s are deferred to v0.50; `ec4d8103` and `856fb0a1` took
+   them in v0.49. `TAKEN-v0.49.md`'s H-C3 (four `rcost` numbers) is in the ledger now. And this report's items
+   want their rows.
+9. `CLAUDE.md`'s two feedback rules send every session to the bench's `feedback/LATEST.md`. By QA's own note of
+   2026-12-05 neither bench has that folder, and a scheduled run cannot read the bench at all (this is the
+   second review to be refused). The assessment reached this pass only through the owner's project.
+
+## 7. Not checked
+
+- Anything bit for bit against the DSP program, and every cycle count: no Machinedrum file, no runner. The
+  fast edge, `probe_fast`, `read_knobs` and `vcopy` were read, not run.
+- `fascia.asm` and `smp.asm` (generated; 27,000 lines of diff) and the objects' contents; only their sizes.
+- The fixes taken from the first report (`c1c649b9`, `7dac2058`, `ff01c3ae`): their diffs were read and match
+  what `TAKEN-v0.49.md` says; none was run.
+- The ColdFire side: no ColdFire source changed in this range (the version in `waverider_code.json` only).
+- The manual's and the quick guide's pages as drawn; the screens (no screen changed).
+- Whether DDR keeps the link's tables across a warm restart (2M-C1), where the readout's TRK and WORST come
+  from (2S-B1), and CLAP's trig path on the ColdFire (2Q-B1).
+- The bench and its `TAKEN-*` files: refused. SILT, the recorder, saved data: not this pass.
+
+---
+
 # Review of v0.49 (METAL: HAT's pages 2 and 3; CHORUS chains; four machines' tables over the link)
 
 `rc/v0.49` at `fe4ce2cd`. No message came with the firing (2026-12-05, 10:22 UTC); `rc/v0.49` is the newest
@@ -5,6 +367,11 @@
 `TAKEN-v0.48.md`), so Part 1 reads the four commits from `1f94db2b` (`rc/v0.48`'s tip) to `fe4ce2cd`:
 `route/program.py`, `chorus/`, `junction/live.py` and `program.py`, `fascia/program.py`, `waverider/dsp.py`,
 the runner's chorus and junction steps, five tests, the manual.
+
+**Fired again (2026-12-05, 10:46 UTC)** with the build session's line: v0.49, `rc/v0.49`, `fe4ce2cd`, last
+released tag `v0.47`, the diff to be read from `rc/v0.48` at `1f94db2b`. The same commit (`rc/v0.49` has not
+moved) and exactly the range this report read. No second pass, nothing new: the report stands as pushed
+(Part 1 at `3e220e4e`, Part 2 at `9a0f1953`).
 
 **How it was done: by reading, and by running what runs here.** This scheduled run was given `DN2-Rift` only
 (`DN2-Rift-bench` refused: a run cannot add a repository), so the users' reports could not be read. No SHARC
@@ -49,8 +416,10 @@ Four things a player would meet, the first two new in this release:
 And one carried: v0.48's G-B3 (CLAP and TOM a block and a fade under K2), 2-B1, 2-C1 and O2 were deferred "to
 v0.49" in `TAKEN-v0.48.md`; none is in `rc/v0.49` (no change under `perc/`). They need a new line.
 
-**Part 2** (the sampler's pages, lists and naming, the next in the charter's turn after v0.48's guard) is still
-to come in a second commit on this branch; this first commit holds Part 1.
+**Part 2** took LIGATURE whole (section 4), next in turn since v0.43 and read by no review before: a third of
+the factory wirings' setting knobs have a quarter or more of their travel dead (and EDIT cannot move a
+setting's base); FUNC + NO in EDIT, stock's reload gesture, empties a block with no way back; a wiring without
+an envelope never lets its voice rest. (Pushed as a second commit, 24 minutes after the firing; Part 1 was on the branch at 15.)
 
 ## 2. Findings
 
@@ -154,8 +523,19 @@ Before v0.49 the first sound of a FASCIA-first firmware did not depend on the sa
 - the screen: `smp_tables` is read nowhere outside `link.c`. The one sign is the recorder's box
   (`smp_page.c:3562`, NO LINK / TO DSP). A FASCIA page over a silent track shows a normal page.
 
-This is the charter's "what can never be seen". It was already so for ORGAN, SILT, LIGATURE, STRATA, JUNCTION
-and CHORUS; v0.49 makes it the whole instrument. Not measured here and worth one number in the ledger: the
+This is the charter's "what can never be seen", and it has been raised twice: v0.41's L-C1 (taken as a line in
+the notes) and v0.42's B3, deferred to v0.43 with a plan ("measures the wait in the boot step and either sends
+the tables before `BLK_READY` and the probe or shows a word on the page while `smp_tables != 2`").
+`TAKEN-v0.43.md` to `TAKEN-v0.48.md` do not mention it again, and neither half was done. The new evidence is
+that it is now FASCIA: v0.49 makes it the whole instrument.
+
+The order at power-on is the larger half (`link.c:2834-2862`): nothing is sent until `BLK_READY` (the +Drive's
+block device is up), then the DSP's RAM check (0.7 s, or four seconds with no verdict), then the library's
+index and the project's pool (`smp_lib_boot`, `smp_pl_boot`), and only then `smp_load`, which starts the
+tables. The tables come from the ColdFire's own RAM (`TABLE_LOAD`) and need none of those. So from v0.49 the
+synth's first sound waits behind the sample library's housekeeping, and **a +Drive that does not come up
+means no RIFT machine ever sounds**: `smp_boot` never passes its first line. v0.42's first remedy (the tables
+before `BLK_READY` and the probe) removes that dependence and is the one to take. Not measured here and worth one number in the ledger: the
 time from power-on to READY on the unit (the tables are 86.5 KB, 2.3 KB more than v0.48). Cheap and in the
 owner's rules (a value only where it is needed): while `smp_tables` is not 2, the RIFT machine pages draw
 LOADING (then NO LINK once the loader has given up) where the machine's name is. A question for the dead-link
@@ -271,10 +651,108 @@ four that are missing.
 
 ## 4. What nobody asked
 
-**Still to come** (a second commit on `qa/v0.49`): the sampler's pages, lists and naming, read whole from the
-player's seat, the next subsystem in the charter's turn after v0.48's (the guard's left-out path). The users'
-reports could not be read in this run (the bench was refused), so no complaint is named with its cause and
-none is listed as unexplained: that part of the charter was **not done**, for the fourth review running.
+**The subsystem: LIGATURE, whole, from the player's seat.** It has been "next in turn" since v0.43's review
+and no review had read it (v0.44 to v0.48 took routing, ANALOG 2, the recorder twice and the guard, each for
+its release). Read: `ligature/live.py` (all), `machines.py`, `csrc/sampler/lig.c` (all), the labels and the
+EDIT screen's drawing in `smp_page.c`, the rest rule and the fault test in `program.py`, `pools.c`'s wiring
+hooks. Run: the model, as below. **Next in turn: SILT's unread remainder, then saved data and project
+changes.** The users' reports could not be read in this run (the bench was refused), so no complaint is named
+with its cause and none is listed as unexplained: that part of the charter was **not done**.
+
+### 2-B1 (B; counted here). A third of the factory wirings' setting knobs have a quarter or more of their travel dead
+
+Pages 2 to 4 are offsets: the value is clamp(the wiring's own setting + knob - 64, 0, 127) (`live.py:369-370`),
+shown -64..+63. The EDIT screen's eight knobs are BLK, TYP, INA, AMA, INB, AMB, MOV, OUT (`lig.c:162-202`):
+nothing there, or in the BLOCK view, changes a block's two settings. A block the player adds starts at 64 /
+64 and has its whole range. Every block of the factory wirings, which is all 128 slots of a new project,
+keeps the setting WEFT gave it, and the knob runs off the end of the range on one side.
+
+Counted over the 13 factory wirings' 152 settings: **3,273 of 19,456 knob positions change nothing (17 %); 53
+settings have 32 or more dead positions; 27 have 60 or more; 10 have 64** (the setting is 0: the lower half of
+the knob does nothing, the upper half reaches 63 at most). On INIT, the patch a new LIGATURE track plays:
+
+| knob | the wiring's setting | dead positions | what cannot be reached |
+|---|---|---|---|
+| 2 RISE (SLOPE) | 4 | 60 (the display counts -64 to -5) | above 67: the long attacks |
+| 3 RES (LP) | 30 | 34 | above 93 |
+| 3 CUT (LP) | 50 | 14 | above 113: INIT's filter never opens past about 9.5 kHz |
+| 1 SHAP (WAVE) | 85 | 21 (at the top) | below 21 |
+
+A player meets it on the first patch: a knob that turns, a number that counts, and no change. Stock's knobs
+stop where their range stops. Two ways, either small: (1) the page shows the setting itself (0..127, the
+clamped value) while the knob is turned, so the stop is seen; (2) the BLOCK view (YES twice: it already shows
+the two settings by name) lets two knobs move the wiring's own settings, so a range can be put where it is
+wanted. The only way to re-base a setting today is to turn TYP to none and back (`lig.c:173-183`: a new
+block's settings in the middle), which loses what the block was set to.
+
+### 2-B2 (B; read). FUNC + NO in EDIT empties the block at once, with nothing to bring it back
+
+`lig.c:261-262`: `if (code == K_NO && func) empty_block();`: the block's type, both cords, both amounts and
+both settings are zeroed, sent to the DSP and marked for the project's list (`edited`, `:145-150`; the list
+two seconds later, `:282-283`). There is no question, no undo and no copy of the wiring as it was when EDIT
+opened; a slot cannot be put back to its factory wiring either. On stock FUNC + NO is the reload gesture:
+the hand that wants "put it back as it was" is the one that empties the block. EDIT also takes YES and NO
+with FUNC held (`:256-266`), so stock's FUNC + YES there turns the BLOCK view.
+
+Not run. Smallest: the wiring's 25 words kept when EDIT opens, and FUNC + NO puts them back (stock's meaning:
+reload), with emptying a block on TYP turned down to "----", which already does it. Or stock's own YES / NO
+question before `empty_block`.
+
+### 2-B3 (B; run: the model). A wiring with no envelope never rests: its voice runs for good behind a closed AMP
+
+`live.py:410-413` (`program.py:1792-1798`): a voice rests only when the gate is shut **and** its own output
+has been under 1e-4 for 16 blocks. A wiring whose OUT does not fall with the gate never gets there. Run: slot
+0 made PHASE > WAVE > OUT (the first thing built on an empty slot), a note of 100 ms, then 2 s more: the
+voice is still on, its output at 0.22. Nothing ends it but another machine on the track: a PATCH change
+resets the blocks and leaves the voice on.
+
+Stock's AMP page after it closes the sound for the ear, so the player hears a normal note. The DSP runs the
+wiring every block from then on, on every track that played such a wiring once, the pattern stopped or not,
+and the guard counts each as a sounding voice. LIGATURE's worst block in the ledger is 39,400 (a rested slot:
+2,560). This is v0.27's note-less SMEAR voice again (the charter names it), on the machine whose point is
+that the player builds the voice. The thirteen factory wirings all rest (run: 10 ms to 1.9 s after the note's
+end at their defaults; DX BELL later than 4 s, its own release).
+
+Not measured: the cycles such a voice costs, and whether stock's AMP level for the slot can be read where the
+walk runs. If it can: rest when the gate is shut and stock's envelope for the track has ended. If not: the
+EDIT screen can say it (a wiring with no SLOPE, ENV, SLEW or VCA between a source and OUT shows DRONE).
+
+### 2-C1 (C; read). LIGATURE's floor was measured on a factory patch; EDIT allows twelve of any block
+
+`fascia/program.py:140-146`: `LIG_FLOOR = 44,000` is 37,690 x 1.15, the heaviest of the factory wirings.
+`live.py:113` asserts "two modal bodies a patch at most" over `PATCHES` only; `lig.c`'s TYP knob (`:173-183`)
+and `decode` take any type in any block. Twelve SKIN or BAR blocks (six modes each, with `exp2f` twice,
+`expf`, `sin_turns` twice and `recip` a mode in their setup), or twelve DUST blocks with a cord on A (`exp2f`
+and `recip` a sample), are a wiring the floor was never measured on. The floor is what the guard expects of a
+strike's first block. One `rcost` of each settles whether a player's wiring can start a block the guard
+thinks fits and does not. If it can: the floor from the wiring (blocks x a per-type cost, made when the
+wiring is decoded), or a cap in EDIT with a word on the screen.
+
+### 2-C2 (C; read). 128 slots, 13 sounds, no names
+
+`lig.c:93-106`: a new project's slot k is factory patch (k x 13) >> 7: ten slots of each. PATCH shows 1..128
+(`machines.py:35-38`, `CHOICES` empty); the names exist (`PATCH_NAMES`, `BOX`) and are drawn nowhere. Turning
+PATCH on a new project: nine clicks with no change, then another sound, with no word for either. Stock's
+lists have names. The factory name on page 1 while the slot still holds its factory wiring (compare 25 words)
+and "USER" once it does not would cost a compare and thirteen strings already in the image.
+
+### 2-C3 (C; read, a question). A LIGATURE sound is a slot number
+
+The sound holds PATCH, the project holds the wiring. A sound saved to the +Drive, or a track copied to another
+project, plays whatever that project has in the slot. The owner's decision ("we dont need presets") covers
+presets, not this; the manual should say it where it says how sounds are saved, if it does not.
+
+### Read or run, and found sound
+
+- The fault test, run: every factory wiring with pages 2 to 4 at random (40 panels each, 520 in all, a note
+  held 160 ms at five pitches): **no voice ended by the fault test**; 14 panels made no sound in that time.
+- `decode` (`live.py:164-173`): a type not in the palette is no block, an input past the sources nothing, OUT
+  past the last block the last; settings and amounts are clamped where they are used. Garbage in the WIRE
+  area reaches no kernel. v0.40's V-C1 (the words kept first, decoded from the copy) is in place.
+- The labels on pages 2 to 4 come from the wiring (`smp_page.c:1035-1050`: the block's character and its
+  type's setting name), with the same block characters as the grid (1..9, A, B, C).
+- EDIT lets go when the track or its machine changes (`lig.c:284-285`), and writes the list on closing.
+- The filters, the modal bodies, IMPULSE, CHAOS and ENV each put a bad state right for themselves.
 
 The charter's questions, for the diff:
 
@@ -324,6 +802,11 @@ Carried and still open: v0.48's O2 (the age loop, 1,156 B), v0.46's and v0.47's 
    they are now. G-B3 is a B a player meets every bar under load.
 9. `docs/routing.md:25`: "CHORUS on track t reads nothing from SRC s when t is in UP[s]": add that CONTACT
    is not covered, or cover it.
+10. L-B1's larger half: the tables sent before `BLK_READY`, the probe and the library (v0.42's B3, never
+    closed), so no RIFT machine waits on the +Drive.
+11. LIGATURE (section 4): the setting shown as it is, or the BLOCK view moving it (2-B1); FUNC + NO as stock's
+    reload (2-B2); the rest rule for a wiring with no envelope (2-B3); `rcost` of twelve SKIN and of twelve
+    DUST against `LIG_FLOOR` (2-C1); the factory name on page 1 (2-C2).
 
 ## 7. Not checked
 
@@ -336,4 +819,6 @@ Carried and still open: v0.48's O2 (the age loop, 1,156 B), v0.46's and v0.47's 
 - The screens: no page changed in this release; HAT's pages 2 and 3 keep their names. Not looked at in the
   emulator.
 - The users' reports (the bench).
-- Part 2's subsystem: to come.
+- LIGATURE on the DSP and on the screen: the model and the C were read and the model run; `program.py` was
+  read only at the rest rule and the fault test, and no page was looked at in the emulator. Its cost was not
+  measured. FUNC + NO as stock's reload is from knowing the instrument, not from reading stock's code here.

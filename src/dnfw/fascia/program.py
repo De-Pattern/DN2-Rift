@@ -142,7 +142,7 @@ VOICE_WORDS = VOICE.n
 LIGHT_FLOOR = 30_000
 STRATA_FLOOR = 108_000
 # RIFT v0.43: JUNCTION in DIGIDRUM's slot: its floor from its rprof (set after it, below)
-JUNCTION_FLOOR = 60_000           # KICK's (junction.program.EXPECT): the other types raise it at their strike
+JUNCTION_FLOOR = 53_000           # KICK's (junction.program.EXPECT; v0.49: 60,000 -> 53,000, measured): the others raise it at their strike
 LIG_FLOOR = 44_000
 # RIFT v0.41 (the owner, 2026-12-01: FASCIA crushed at three voices): FASCIA's own floor, from its measured
 # strike (rprof NOHOOK, 94,510) with STRATA's margin. It was the default FLOOR (60,000): a note struck on a resting
@@ -460,6 +460,21 @@ class FProg(Prog):
     word is DM(k, I5), pre-modified, instead of an absolute address"""
 
     scr: tuple[int, int, int] | None = None
+    KEPT_I = (0, 3, 5)                       # the walk keeps I0, I3, I5: never post-modified (the v0.49 review's 2J-C2)
+
+    def ldpost(self, d: int, i: int, note: str = "") -> None:
+        assert i not in self.KEPT_I, f"FASCIA's walk keeps I{i}: no post-modified read through it"
+        super().ldpost(d, i, note)
+
+    def stpost(self, i: int, s: int, note: str = "") -> None:
+        assert i not in self.KEPT_I, f"FASCIA's walk keeps I{i}: no post-modified write through it"
+        super().stpost(i, s, note)
+
+    def par(self, *ops, note: str = "") -> None:
+        for o in ops:
+            if o[0] in ("ld", "st"):
+                assert (o[2] if o[0] == "ld" else o[1]) not in self.KEPT_I, f"FASCIA's walk keeps I0, I3, I5: {ops}"
+        super().par(*ops, note=note)
     scr_on = False
 
     pool: dict[int, int] = {}                 # value -> its word's address (Layout.pool)

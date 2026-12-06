@@ -75,6 +75,31 @@ DEC_WORDS = 12                            # a voice's decimator: 4 even inputs, 
 DEC_STRIDE = 4 * DEC_WORDS
 
 
+def tables_l2(p) -> None:
+    """RIFT v0.49 (the owner, 2026-12-05: "free up cpu in any way you can"; DN2 mk2 v0.86's LEAN, ported): the DT2
+    reader's coefficient table, read six taps a sample by every sample voice, out of DDR into L2 (dsp.SMP_TABLES_L2,
+    in the Monomachine scratch's free head, which loads as zeros): copied from its link copy (dsp.SMP_TABLES_DDR)
+    on the first block the link's tables are in, then a flag word after it holds TABLE_MAGIC. Same words, so
+    the voices are bit for bit as before; each tap read costs an L2 access instead of a DDR one. A reloaded
+    DSP image zeroes the flag and copies again. Clobbers R0, R10..R12, I1, I4."""
+    from ..waverider import dsp as _dsp
+    n = len(tables_bytes()) // 4
+    flag = _dsp.SMP_TABLES_L2 + 4 * n
+    assert flag + 4 <= _dsp.SMP_TABLES_L2_END
+    p.ld(0, flag)
+    p.iconst(12, SM.TABLE_MAGIC)
+
+    def copy():
+        p.iconst(12, _dsp.SMP_TABLES_DDR)
+        p.seti(4, 12)
+        p.iconst(12, _dsp.SMP_TABLES_L2)
+        p.seti(1, 12)
+        p.loop_par(10, n, lambda: p.ldpost(0, 4), one=11, tail=("st", 1, 0))
+        p.iconst(0, SM.TABLE_MAGIC)
+        p.st(flag, 0)
+    p.if_(0, "NE", 12, copy, kind="i")
+
+
 def tables_bytes() -> bytes:
     """the interpolator's 256 x 6 coefficients, then the decimator's four, as float32;
     then the gain that makes LEV 100 play a sample at its own level (the interpolator's
@@ -3439,6 +3464,7 @@ def program(L: Layout, next_sw: int, prefix: str = "sm") -> str:
     # rendered; its block is zeroed and its voice off, as a machine without a renderer
     from ..fascia import program as _FP_
     _FP_.tables_in(p, nrdy := p.label("nrdy"))
+    tables_l2(p)                             # RIFT v0.49: the DT2 reader's coefficients into L2, once
     from ..perc import guard as G
     def stop():                              # v0.49: left out twice in a note: ended until the next
         def end():
@@ -3483,6 +3509,10 @@ def program(L: Layout, next_sw: int, prefix: str = "sm") -> str:
         zero_block(p, L)
         p.jump("", other)                    # then its sample voice off, as any other machine
     p.place(nrdy)                            # RIFT v0.44: the link's tables not in yet
+    # RIFT v0.49 (the v0.49 review's 2M-C1): and the L2 copy's flag cleared, so tables sent again are copied again
+    from ..waverider import dsp as _dsp2
+    p.iconst(0, 0)
+    p.st(_dsp2.SMP_TABLES_L2 + len(tables_bytes()), 0)
     zero_block(p, L)
     p.jump("", other)
     if any(ty not in ours for ty in SM.TYPES):

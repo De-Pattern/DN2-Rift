@@ -52,6 +52,7 @@ GROUPS = (("wipe",), ("stock",), ("garbage",), ("stress",), ("chords",), ("smp",
           ("dstress",),           # RIFT: sixteen JUNCTION voices under the guard
           ("dcrush",),            # RIFT v0.48: seven JUNCTION tracks struck together: whole hits, no flicker
           ("dhold",),             # RIFT v0.48 (its review's G-B1): a held SILT note survives three late blocks far apart
+          ("smpcost",),           # RIFT v0.49 (DN2 mk2 v0.86 LEAN): a sample voice's DDR accesses and cost, the table from L2
           ("mixcut",),            # RIFT v0.32: SILT, FASCIA, CONTOUR with FDBK: no voice stolen at its second left-out block
           ("gmode",),             # RIFT v0.31: the GUARD setting (SAFE, LOOSE, OFF) and the walk's cost stamps
           ("gfloor",),            # RIFT v0.41 (the second review's 2-G1): the strike floor through LOOSE and OFF
@@ -95,6 +96,8 @@ if _rift():
 
 def parts() -> list[list[str]]:
     want = [x for x in default_steps() if not (_rift() and x in RIFT_GONE)]   # RIFT: the runner drops these
+    # (the v0.49 review's 2X-B2: a step named in GROUPS and not in the runner's default list was dropped without a word)
+    assert all(s in want for g in GROUPS for s in g), [s for g in GROUPS for s in g if s not in want]
     out = [[s for s in g if s in want] for g in GROUPS]
     out = [g for g in out if g]
     left = [s for s in want if not any(s in g for g in out)]
