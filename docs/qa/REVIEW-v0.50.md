@@ -1,5 +1,184 @@
 # Review of v0.50 DEADLINE (`rc/v0.50` at `3579b93d`)
 
+## 0. Second pass: `rc/v0.50` at `7531a909` (fired 2026-12-06, 16:25 UTC)
+
+Fired with no message. `rc/v0.50` has a report (below, on `3579b93d`), but the branch has moved nine commits past
+it (the only `rc/*` with no report at all is `rc/v0.31`, released long since), so this pass reads those nine: `3579b93d..7531a909`. They are the first
+report's items taken up (D-B2, D-B3, D-B4, R-B1, R-B2), JUNCTION's `TRIG_ROOM`, FASCIA's `HALF_LEAF`, and one
+change the first report never saw: **the recorder's storage** (`7531a909`, ColdFire, saved data). That one is the
+weight of this pass, and Part 2's subsystem with it (FLEX and the recorder: where the reports are today).
+
+**How it was done: by reading only.** No emulator, no SHARC runner, no stock firmware here; `DN2-Rift-bench` was
+refused again (a scheduled run cannot add a repository), so the users' reports were read from QA's assessment
+of 2026-12-06 in the owner's project and are named by id. Nothing below was run except two lines of arithmetic
+and the objects' byte counts. **No cycle was measured.** Every finding says "read".
+
+### 0.1 Headline
+
+**Two findings could lose a player's recordings (grade A). Neither harms a unit.** Both are in `7531a909`, both
+are in what happens when a project that has takes is *loaded*, and neither is reached by the pools step's new
+facts 13 and 14, which call `smp_area_leave` by hand and never switch a project.
+
+- **2K-A1. Loading an old project deletes from it every take that has no +DRIVE > RECORDED copy, at once, with
+  no save and no word on the screen, while the take's frames are still there (read).** `smp_area_leave`
+  (`link.c` 2416) zeroes the entry of every slot whose frames lie in the area. With no `LIBID` it only counts
+  `smp_ar_lost`. It sets `dir_due`; `edits_poll` (2275) writes the image's directory and calls `smp_pl_changed`;
+  the poll (`pools.c` 1071) or the next switch (1035) writes the project's list. So the project on the +Drive
+  no longer names the take, without the player saving anything.
+  Who has no copy: every take made before v0.46 (released three days ago), every take whose copy was not made
+  (`RSQ` 8 full, the library full, no library: `smp_rs_last` 2 or 3), and every slot from `REC_FIRST` up, whose
+  id is forced to 0 (2428). The copy is queued only from the TRIM screen's naming (`smp_page.c` 1573, 1595).
+  **On the day a unit is updated all of these frames are intact**: v0.38 to v0.49 reserved every list's takes
+  against every other, which was the fault being fixed. v0.50 as written throws away, at the first load of
+  each old project, exactly what the old builds kept safe. The owner's word was that a *new* project must find
+  the area clear; this commit also makes a *load* delete. The manual says "comes back empty" in one clause;
+  the unit says nothing.
+  *Proposed, smallest first.* (1) Say it: `n TAKES NOT KEPT` when a load ends with `smp_ar_lost` raised, and the
+  three counters on the diagnostics page. (2) Do not empty what is known to be intact: a counter in the
+  superblock, raised and stored with each `smp_save_recording` into the area; each list carries its value when
+  written. A list whose value equals the superblock's has had nothing recorded over it since it was the owner:
+  its takes stay where they are, are queued for RECORDED (`rs`), and v0.47's move takes them out. A list from
+  before v0.50 has no value: treat it as intact while the superblock's counter is still 0 (nothing recorded
+  under v0.50 yet), empty as now once it is not. (3) In the announcement, before the download: what a player
+  must do on v0.49 to keep old takes, if there is such a thing. I did not find one by reading.
+- **2K-A2. Leaving a project while its takes are still coming back drops them from it for good (read).** The
+  slots are emptied and the list written (above) *before* any take is back; the queue (`ar_on`, `ar_e`,
+  `ar_id`) is RAM only. `ar_next` waits for the library to be read (`smp_lib_state == 2`), then each take is a
+  +Drive read into the pool, one chunk a pass. In that window a LOAD of another project (`smp_pl_quiesce`,
+  3080: `lp_k = -1`), a NEW, or a power cut leaves the list without the takes not yet back. The audio survives
+  in RECORDED, but the slot, its trim, its slices and every track that played it are lost from the project.
+  Browsing projects (load, listen, load the next) is the ordinary way to meet it; so are the power-on cases
+  that call `apply` before the library is read (`pl_boot` cases 3, 4, 5, 7).
+  *Fix:* the list keeps a take's entry until it is back or known to have no copy: where the list is filled
+  from the directory, a slot with `ar_on[k]` set, or the one in flight (`lp_move == 2`), is written as
+  `ar_e[k]` with `ar_id[k]`. A later load then queues it again. Gate fact: leave, switch away before
+  `smp_ar_back` moves, load again: the take is back, its entry as it was.
+
+What a player would meet (grade B), most important first:
+
+- **2K-B1. One project's takes land in another (read).** `apply` calls `smp_area_leave` only when a list was
+  read (`pools.c` 671, `src >= 0`), and only `smp_area_leave` clears `ar_on` and raises `ar_gen`. So load A
+  (takes queued), then NEW, or a project with no list and no legacy list, before they are back: `ar_next`
+  finds A's queue, the new project's slots are empty, `lp_from == ar_gen` still holds, and A's takes are loaded
+  into the new project's slots with A's entries. With 2K-A2 they are also gone from A. *Fix (one line):*
+  `smp_pl_quiesce` clears the queue and raises `ar_gen`, or `apply` resets it whatever `src` is.
+- **2K-B2. A take trimmed again after its copy was made is lost at the next load, though RECORDED holds it
+  (read).** `ar_next` asks for the library sample's frames to equal the entry's and for
+  `lib_id(sum, entry address)` to equal `LIBID`. `smp_trim` (`link.c` 1956) moves the address by `2 s` and
+  changes the frames, and leaves `LIBID` as it was. Both tests then fail and the take is counted lost. v0.47
+  already knows these takes: they are the "changed" ones it leaves in the area (`smp_rl_kept`), which is where
+  v0.50 now empties them. *Fix:* keep the copy's own address and frames for the match (a trim is then put back
+  on top of the whole take), or copy again after a trim.
+- **2K-B3. Nothing on the screen while takes come back, or when they do not (read).** After a load the tracks
+  that play a take are silent until its turn in the queue; `smp_ar_queued`, `smp_ar_back`, `smp_ar_lost` are
+  read by the gate only. The first minute with an old project on v0.50 is: load, play, some sample tracks
+  silent, then sounding one by one, or never. Whether LOAD TO PROJECT's own progress shows for these I could
+  not tell by reading; if it does not, it should.
+- **2K-B4. The FLEX and REC-trig buffers' takes are emptied by every load and kept by every power-on (read, in
+  part).** Slots from `REC_FIRST` up get id 0 in `smp_area_leave`, so whatever the directory holds there is
+  emptied and never comes back; a power-on of the same project calls no `apply` and keeps it. The same project
+  sounds different by how it was reached. (That the buffers' takes sit in those directory slots is the earlier
+  reply's H6; I did not trace `rectrig.c`'s save in this pass.) The manual does not mention buffers.
+- **T-B1. `TRIG_ROOM` drops the hit where the guard would have played it one block late (read).**
+  `trig_deadline` (`junction/program.py` 1670) zeroes the trig when the clock is within 40,000 of the deadline:
+  the note is never heard. The guard's own left-out path keeps a struck note for the next block
+  (`keep_struck`, `KEPT`, up to `KEEP_MAX`), and `past_hard` already sends a voice there when the deadline is
+  passed. Two mechanisms for "too late to strike", and the new one loses the note. *Simpler:* on a trigger
+  block the guard's test is `HARD - TRIG_ROOM`, so the late strike takes the kept path: one mechanism, a hit
+  0.7 ms late in place of no hit. And the number: 40,000 is under the strike it guards (about 61,000 by the
+  commit's own line), so a strike begun at the edge still runs some 21,000 past the deadline plus its first 8
+  samples, inside P/16 = 41,666 by about half. Is 40,000 measured, and what did `dcrush` read after it?
+- **T-B2. The kill's new fade does not reach silence in the block it has (read, arithmetic).** `dl *= 0.75` a
+  sample replaces the ramp to 0 at the block's end, in JUNCTION and SILT. The block is 32 samples and the
+  check runs every 8: a kill at the last check has 8 samples, so the voice ends at 0.75^8 = 0.100 of its last
+  sample (-20 dB) and is then cut; at 16 samples 0.010, at 24 0.001. "-60 dB in 24 samples" is the first
+  check's case only. JUNCTION also leaves that residue in `xl`, and with `on` 0 no retrigger fade takes it up.
+  The ramp it replaced ended at 0. *Fix:* the factor by the samples left (three constants), or the voice kept
+  one more block as a pure fade.
+- **T-B3. A voice the deadline catches mid-block still ends for the note (read).** D-B3 was taken for a voice
+  not yet entered (`past_hard`: left out, back next frame). One that straddles the deadline is still ended: a
+  held SILT note stays silent until the key is struck again, a ringing cymbal is gone. With `past_hard` in
+  place this is at most one voice a frame, but it is the case Q-R-11's reporter describes (silent until the
+  machine is changed) and v0.50 adds a new way into it. A straddling voice could take the left-out path's
+  ending too: fade this block, rest, back next frame.
+- **D-B4, the half not taken: `KILLS` is read by the runner and by nothing on the unit (read).** No file under
+  `csrc/` reads `0x2DE160`. It also counts two different things, a voice ended and a trig dropped. A tester who
+  loses a hit still cannot say why. One line on the diagnostic readout, and two counters.
+- **U-B1. Q-R-10 and RIFT-B-021 (SRC MAIN records nothing, with USB attached) are still unexplained (read).**
+  Nothing in `3579b93d..7531a909` touches the recorder's source path. By the charter an unexplained recurring
+  complaint is a grade B finding by itself; it should be in v0.50's Known list by id.
+
+Grade C, for the build session's list:
+
+- `smp_rec_held` runs four allocator passes where two answer: with `skip_pl` always 1, `r1` is `r0` and `r3`
+  is `r2`. Returns 1 and 3, `HELD[1]` and `HELD[3]` cannot happen. `place_skip` is a global mode on an
+  allocator; pass it as an argument (safe today only because every caller is the UI: `rec.c`, `rectrig.c` 116).
+- `smp_area_leave` leaves `NAME(k)` and the overview of a slot it empties; `smp_discard` clears both.
+- `ar_next` can compare every queued take against all 16,384 library entries in one pass when copies are
+  missing (127 x 16,384 at worst, in the UI's poll). One take a pass.
+- `res_build` (`pools.c` 474) still takes `fr * 4` and `lo + n` unbounded (the earlier reply's H5). It can no
+  longer block the recorder, but it still feeds `smp_pl_clash` for the pool's own room.
+- `docs/project-pools.md`: the line above the new paragraph still says a deleted project's list "keeps its
+  extents reserved (space, not data)". For the area that is no longer so.
+- `count_kill` clobbers R12 and R13 on three kill paths that are emit only. In FASCIA it runs inside the mode
+  loops that v0.50 moved into registers (`pass1_fast`), through the new `fdl` call. Nothing asserts the audio
+  after a kill: `dcrush` asserts the end time and that `KILLS` moved. What showed R12 and R13 are free there?
+- Facts 13 and 14 name no negative control (the charter asks one of every step): for 13, `skip_pl` 0 must
+  fail it; for 14, a wrong `LIBID` must come back empty (it has the no-copy slot, which is half of that).
+- Q-R-3 (HAT page 4) and Q-R-5 (master tune) were recorded as deferred to v0.50 and are not in it: each needs
+  a named release again.
+
+### 0.2 Time and memory (the second count)
+
+Objects from `sharc_code.json`, `3579b93d` -> `7531a909`: `fascia` 159,328 -> 157,874 bytes (-1,454: `HALF_LEAF`
+and the deadline's shorter form), `smp` 25,146 -> 25,170 (+24: `past_hard`), `perc` 10,738 unchanged (its
+guarded voice is not emitted for RIFT: no `gskip` in `perc.asm`; checked, because `around()` changed). The
+ColdFire chunk's bytes and the image's room were not counted. **No cycle was measured**: `HALF_LEAF` trades 6
+instructions a read for a call and return on every read of the frame copy, in every FASCIA machine. That is
+bytes bought with cycles, on the path v0.49 and v0.50 were about, and the branch carries no cost row for it.
+The build session's `rcost` before and after is the number this release's ledger row needs.
+
+### 0.3 What nobody asked: FLEX and the recorder, from the player's seat
+
+Taken because it is where today's reports are (the owner's NO ROOM, Q-R-10). The first pass took the guard and
+the voice budget. **Next in turn: the sampler's pages, lists and naming.**
+
+- *Does stock have this, and is ours weaker?* The manual says the area is the project's alone "as on the
+  Digitakt II". Asked, not answered here: what does the Digitakt II do with a recording that has no file on
+  the +Drive when its project is loaded again? If it keeps it with the project, ours is weaker in the one case
+  that matters (2K-A1), and the sentence should not lean on the comparison.
+- *Measured or assumed?* The 64 KB least room (0.68 s) is a choice, not a limit. `RSQ` 8: the ninth take in a
+  row gets no copy (`smp_rs_last` 3) and so, from v0.50, does not survive a load; before v0.50 that cost
+  nothing. The label's half second (750 ticks) is assumed. `TRIG_ROOM`: T-B1.
+- *The first five minutes.* A new project: the recorder has its room (the owner's case, answered by `skip_pl`,
+  fact 13). An old project loaded: 2K-A1, 2K-B3. Two projects loaded one after the other: 2K-A2, 2K-B1. These
+  three are what every tester does on the first evening with v0.50.
+- *What can never be seen.* A take not kept at a load; a take on its way back; a trig the deadline dropped.
+- *What was never tested.* Every path through `apply`: a real LOAD with a list on the +Drive, a switch during
+  the queue, NEW after a leave, a power cut between the emptied list and the take's return, the power-on cases
+  that run `apply` before the library is read. Facts 13 and 14 set the state by hand and call two functions.
+- *A simpler way.* v0.47 already takes a take out of the area once RECORDED has it, so for takes made from
+  v0.47 on the area empties itself and nothing needs voiding at a load. Voiding is only for takes with no
+  copy, and for those the one thing worth knowing is whether anything was recorded over them (2K-A1's
+  counter). With that, a load never deletes what is still there, and the rest of `smp_area_leave` stays.
+- *The users' reports, each with a cause.* The owner's NO ROOM: other lists' takes (the legacy list above
+  all) held the area; cause named, answered by `skip_pl`. NO FREE SLOT: `rec_dest` kept from the page's
+  opening; answered by `rec_any_empty`. Q-R-10 / RIFT-B-021: **unexplained** (U-B1). Q-R-11 (machines silent
+  until switched): the power-on half has its cause (the tables); the mid-play half is **unexplained**, has no
+  fuzz scenario yet, and T-B3 is a new way to the same symptom.
+
+### 0.4 Not checked in this pass
+
+The emulator and the runner (none here): nothing above was reproduced. `rectrig.c`'s save of a buffer's take
+(2K-B4). Whether a load shows progress for the queue (2K-B3). `80c3837c`'s and `96467a64`'s generated
+`fascia.asm` (21,897 lines changed) was not read line by line: only the generators' diffs, so `HALF_LEAF`'s
+"same instructions, same clobbers" rests on the runner's bit-for-bit steps, which this pass did not run. The
+retrigger fade's second form (`07299cdb`: `fpend`, `fwas`, the ceiling) was read, not rendered again; the first
+pass's renders are of the form before it. The ColdFire's stack and placement for `ar_e` (127 x 16 bytes of
+`.data`) and the other new statics. The manual's page beyond the two changed sentences.
+
+---
+
 Fired 2026-12-06, 13:17 UTC, with no message: `rc/v0.50` is the newest `rc/*` with no review. Read against
 `86091816` (where `rc/v0.50` leaves the released line; the last released tag is `v0.49`): fourteen commits, the
 guard's `HARD`, a deadline in JUNCTION, SILT and FASCIA, JUNCTION's retrigger fade, FASCIA's `pass1_fast`, the
