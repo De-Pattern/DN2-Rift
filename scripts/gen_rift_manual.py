@@ -928,7 +928,7 @@ def build() -> str:
                 "If notes still drop on a patch you love, try OFF.")
     perf.append("<b>RIFT SETTINGS: MASTER CLIP</b> (v0.51): the page's second row ([UP] / [DOWN] picks the row; [LEFT] / [RIGHT] or [YES] set it). "
                 "ON puts a soft clipper on the master, after the master overdrive and volume: under -6 dBFS nothing changes; above it the sound rounds off along a quarter sine and never goes past full scale, so turning the overdrive up saturates instead of clipping hard. "
-                "The recorder's MAIN records it as you hear it. OFF (the default) is the stock master path exactly. Kept on the +Drive.")
+                "The recorder's MAIN records it as you hear it. It acts on what reaches the outputs: with the master volume down it has little to do. A sample previewed from +DRIVE is added after it, so a preview over a loud master can still clip hard. OFF (the default) is the stock master path exactly. Kept on the +Drive.")
     s.append("<h2 id=\"perf\">Performance</h2>" + ul(*perf))
 
     s.append("<h2 id=\"versions\">Versions</h2><p class=\"dim\">Each build contains everything before it; flash only the newest.</p>")
@@ -943,9 +943,9 @@ def build() -> str:
 VERSIONS = [
     ("0.51", "CLIP", ["MASTER CLIP (RIFT SETTINGS, second row: UP/DOWN picks the row, LEFT/RIGHT or YES changes it): a soft clipper on the master, after the master overdrive. Under -6 dBFS nothing changes; above it the sound rounds off along a quarter sine and never passes full scale, so pushing the overdrive saturates instead of clipping hard. Recording MAIN records it too. OFF, the default, is the stock master exactly.",
                       "The SLICE editor's ZOOM is sixteen times finer (sixteen detents an octave, from kittito's work) and zooms about the point you moved last, START or END, keeping it where it is on the screen.",
-                      "A JUNCTION drum struck again with the same knobs, note and velocity costs the DSP about a third less (its strike's maths reused), with the same sound.",
-                      "When the DSP is out of time, a JUNCTION, FASCIA or SILT note struck too late to finish now plays one block (0.7 ms) late instead of being dropped; and a FASCIA or SILT note the deadline faded comes back on the next block instead of staying silent until it is struck again.",
-                      "RIFT SETTINGS with FUNC held now also shows how many voices the deadline has ended since power-on (VOICES ENDED).",
+                      "A JUNCTION drum struck again with the same knobs, note and velocity costs the DSP up to a third less on that hit (its strike's maths reused), with the same sound.",
+                      "When the DSP is out of time, a JUNCTION, FASCIA or SILT note struck too late to finish now plays one block (0.7 ms) late instead of being dropped (so the CPU mark may light a little more often than in v0.50 at the same load: those notes were dropped unmarked before); and a FASCIA or SILT note the deadline faded comes back on the next block instead of staying silent until it is struck again (if the overload lasts four blocks in a row, the note ends as in v0.50).",
+                      "RIFT SETTINGS with [FUNC] held now also shows DEADLINE n: how many times since power-on the deadline has had to act (a JUNCTION voice ended, or a FASCIA or SILT block faded).",
                       "After a project load, +DRIVE's title says TAKES COMING BACK while its takes return from RECORDED.",
                       ]),
     ("0.50", "DEADLINE", ["No more CPU burst from RIFT's machines: JUNCTION, SILT and FASCIA watch the DSP's clock while they play. A voice that would run the DSP past the time the stock mix and effects need fades out in under a millisecond and stops, instead of overrunning. Nothing changes until the DSP is really out of time.",
