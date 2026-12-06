@@ -1161,6 +1161,11 @@ int slc_pop(u8 *it)
 #define GRID_TYPE 12                            /* dnfw.sampler.machines.TYPE_OF["GRID"] */
 #define KB_C0 60u
 u32 slc_kb_c __attribute__((section(".data"))) = 0;
+/* v0.52 (RIFT-S-1): the TRIG MODE menu's values. Stock's table (0x401e2a08) holds
+   TRACKS, VELOCITIES, RETRIGS and PRESET POOL; stock's own SLICES (0x400) is built,
+   named and handled but never offered. The menu builder reads this table instead. */
+const u32 slc_trigmodes[5] = {0u, 1u, 2u, 3u, 0x400u};
+
 u32 slc_keynotes(u32 kbd, u32 *vec, u32 k)
 {
     /* v0.48 (a tester; the owner: "keep the dt2 stock behavior for slices"): every key plays
