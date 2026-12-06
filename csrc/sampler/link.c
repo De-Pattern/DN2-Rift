@@ -1480,6 +1480,7 @@ static void load_poll(void)
                     }
                 }
                 l_off += l_chunk_bytes;
+                l_retries_left = 3;                         /* RIFT v0.51 (the v0.51 review's L-B1): the link works again */
                 if (l_kind == K_FRAMES && l_entry >= 0 && l_off >= l_end)
                     slot_done();
                 if (l_kind == K_ENTRY && l_slot > POOL_SLOTS && l_off >= l_end)
