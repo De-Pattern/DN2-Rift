@@ -929,6 +929,9 @@ const char *smp_pl_word(void)
         return "NOT SWITCHED: RELOAD";          /* (v0.38: a refused read, or the old list refused) */
     if (smp_pl_boot_case == 10)
         return "LIST UNREAD: RESTART";
+    extern int smp_ar_pending(void);
+    if (smp_ar_pending())
+        return "TAKES COMING BACK";             /* RIFT v0.51 (the v0.50 review's 2K-B3): from RECORDED, after a load */
     return 0;
 }
 
