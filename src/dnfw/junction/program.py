@@ -373,7 +373,8 @@ class JG(OP.OG):
             p.iconst(12, L.vl1)
             p.seti(2, 12, "this slot's JUNCTION voice, in L1 for the block")
             p.st(C["vba"], 12)
-            if DEADLINE and not p.run:
+            from ..perc import guard as _G
+            if DEADLINE and not p.run and not _G.TRIG_KEPT:   # (v0.51, the review's G-B2: the guard's test is the rule)
                 self.trig_deadline()
             if LV.RETRIG_FADE:                  # RIFT v0.50: a trig that cuts a sounding voice fades its last sample out
                 self.fz(self.M("fd"))
