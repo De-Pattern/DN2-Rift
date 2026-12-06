@@ -13,6 +13,14 @@ refused again (a scheduled run cannot add a repository), so the users' reports w
 of 2026-12-06 in the owner's project and are named by id. Nothing below was run except two lines of arithmetic
 and the objects' byte counts. **No cycle was measured.** Every finding says "read".
 
+**Fired again (2026-12-06, about 16:40 UTC)** with the build session's line: v0.50, the delta only, `rc/v0.50` at
+`7531a909`, last released tag `v0.49`, naming `96467a64`, `37fc4115` and `7531a909`, the last as urgent (the owner
+cannot record). The same commit and the same delta this section read (`rc/v0.50` has not moved). No third pass:
+the section stands as pushed (`1819700b`). For the urgent one: `skip_pl` does answer the owner's NO ROOM (read;
+fact 13), so the recorder's room is not what should wait. What should be settled before the gate is what a
+*load* now does to takes: 2K-A1, 2K-A2 and 2K-B1 below. 2K-B1 is one line; 2K-A2 is the list keeping an entry
+until its take is back; 2K-A1 needs at least the word on the screen and the line in the announcement.
+
 ### 0.1 Headline
 
 **Two findings could lose a player's recordings (grade A). Neither harms a unit.** Both are in `7531a909`, both
