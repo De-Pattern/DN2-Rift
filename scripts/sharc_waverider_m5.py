@@ -5774,7 +5774,7 @@ def _is_ramp(buf) -> bool:
         abs((buf[i] - buf[i + 1]) - st) <= 1e-4 * abs(buf[0]) for i in range(31))
 
 
-DEADLINE_SLACK = 60_000       # RIFT v0.50: the most our voices may run past the deadline (P/16 is 41,667 of the unit's margin; the runner's K3 cycles are three an instruction)
+DEADLINE_SLACK = 666_667 // 16   # RIFT v0.50 (its review's D-B2): the most our voices may run past the deadline: the margin HARD keeps, P/16, at any K
 
 
 def step_dcrush(init, sound, machines) -> dict:
@@ -5797,7 +5797,9 @@ def step_dcrush(init, sound, machines) -> dict:
     nb, every = 50, 24
     out = {}
     fades = []                          # (v0.48 review G-C1: every fade's start against the last sample before it, and its end)
-    for K, mode in ((2, 0), (3, 0), (3, 1), (3, 2)):   # (v0.48 diagnosis also ran (4, LOOSE)); v0.50: K3 with the GUARD OFF, the deadline alone
+    # v0.50: K3 with the GUARD OFF, the deadline alone; and (its review's D-B1) the same with a tail measured (0.29 P poked
+    # into TAIL each block), the branch a unit runs: HARD = P - TAIL - P/16
+    for K, mode, tail in ((2, 0, 0), (3, 0, 0), (3, 1, 0), (3, 2, 0), (3, 2, 193_333)):
         b_now = {"b": 0}
 
         def clock(r, K=K):
@@ -5806,7 +5808,9 @@ def step_dcrush(init, sound, machines) -> dict:
 
         ends = []                       # RIFT v0.50: each block's end of our voices, after its MARK0 (OURS_END - MARK0)
 
-        def at_perc(r, K=K, mode=mode):
+        def at_perc(r, K=K, mode=mode, tail=tail):
+            if tail:
+                m2.poke(r.state, G.TAIL, tail)
             if b_now["b"] > 0:          # (the block before's: its MARK0 and OURS_END still there)
                 ends.append(((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF))
             base = (b_now["b"] + 1) * P
@@ -5849,11 +5853,14 @@ def step_dcrush(init, sound, machines) -> dict:
                 seg = r[h0:h0 + every].replace("f", ".").rstrip(".")
                 n = max(n, seg.count("x.") if "x" in seg else 0)     # (the review's G-C1: a hit at a time)
             flick[t] = n
-        key = f"K{K} {('SAFE', 'LOOSE', 'OFF')[mode]}"
+        key = f"K{K} {('SAFE', 'LOOSE', 'OFF')[mode]}" + (" tail 0.29 P" if tail else "")
+        kills = m2.word(st.state, G.KILLS) if rr["ok"] else None
+        hard = (P - tail - P // 16) if tail else (P - P // 4)
         out[key] = {"ok": rr["ok"], "skips": skips, "flicker": flick, "rows": rows, "end_max": max(ends) if ends else None,
+                    "hard": max(hard, G.LIMIT_DEFAULT if not tail else 0), "kills": kills,
                     "instructions_per_block": rr.get("instructions", 0) // nb}
         print(f"    dcrush {key}: ok={rr['ok']} skips={skips} flicker={flick} our voices' latest end {max(ends) if ends else None:,} "
-              f"(the deadline {P - P // 4:,} here: no tail measured)", flush=True)
+              f"(the deadline {max(hard, 0):,}), deadline kills {kills}", flush=True)
         for t, r in rows.items():
             print(f"      {kinds[t][0]:>6} {r}", flush=True)
     # RIFT v0.48: the owner's case held to: no hit let in and out (at most one gap a hit on any track), and at K2 and
@@ -5880,7 +5887,8 @@ def step_dcrush(init, sound, machines) -> dict:
     # instruction); the slack is the work after a voice's last check (FASCIA's post, the walk, the sample voices)
     for key, o in out.items():
         if o.get("end_max") is not None:
-            checks[f"{key}: our voices end by the deadline + {DEADLINE_SLACK:,}"] = o["end_max"] <= P - P // 4 + DEADLINE_SLACK
+            checks[f"{key}: our voices end by the deadline + {DEADLINE_SLACK:,}"] = o["end_max"] <= o["hard"] + DEADLINE_SLACK
+    checks["K3 OFF: the deadline acted (a voice ended by it, KILLS)"] = bool(out.get("K3 OFF", {}).get("kills"))
 
     # RIFT v0.49 (REVIEW-v0.48 G-B3; Discord Q-R-2): a hit that sounds at all is heard for at least 4 blocks (no tick of
     # one block and a fade), at K2
