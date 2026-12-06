@@ -33044,7 +33044,7 @@ wr_fs_else_2671.:
 .GLOBAL wr_fs_loop_2673.;
 wr_fs_loop_2673.:
       R0 = DM(111, I5);
-      R1 = 0x7;
+      R1 = 0x3;
       R0 = R0 AND R1;
       R0 = PASS R0;
       IF NE JUMP 0xbecc29;                   // -> wr_fs_else_2674.

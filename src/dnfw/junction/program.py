@@ -1694,7 +1694,7 @@ class JG(OP.OG):
         p.ifz(0, "NE", late)
 
     def deadline(self) -> None:
-        """RIFT v0.50 (the owner, 2026-12-05: "eliminate any instance of that cpu glitch sound"): every 8 samples, the
+        """RIFT v0.50 (the owner, 2026-12-05: "eliminate any instance of that cpu glitch sound"): every 4 samples (8 until the gate's dcrush), the
         clock against the guard's LIMIT (when our voices must be done, the stock tail's room kept). Past it: the voice
         fades from its last sample to 0 over the block's remaining samples and ends (dead), so no JUNCTION voice can
         run the frame over, whatever its expectation said. Emit only: the model's clock never moves (it never dies)."""
@@ -1714,7 +1714,7 @@ class JG(OP.OG):
                 self.iset(self.M("dead", isint=True), 1)
             p.if_(8, "GT", 10, die, kind="i")
         p.ld(0, C["cnt0"])
-        p.iconst(1, 7)
+        p.iconst(1, 3)                         # (every 4 samples: dcrush, K3 OFF, ended 44,000 past it at 8)
         p.iop(0, 0, "AND", 1)
         p.ifz(0, "EQ", lambda: self.icmp(self.M("dead", isint=True), "EQ", 0, check))
 
