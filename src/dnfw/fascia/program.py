@@ -455,6 +455,8 @@ def fi(a) -> E:
     return Un("float", a)
 
 
+DEAD_RESUME = True        # RIFT v0.51 (the v0.50 review's T-B3): a voice the deadline met fades this block and plays on
+                          # next block (as the guard's left-out path), not ended for its note; False: v0.50's end
 DEADLINE = True           # RIFT v0.50: past guard.HARD the modes stop and the voice fades out and ends (emit only)
 FAST_COEFFS = True        # RIFT v0.50: coeffs' first pass in registers (pass1_fast), bit for bit; False: the compiler's
 
@@ -2744,7 +2746,8 @@ class FP(Gen):
         if DEADLINE:                            # RIFT v0.50: a voice that met the deadline fades from its last sample, ends
             def died():
                 self.jloop(lambda: self.set(J("Z"), V("zl") * (Kc(1.0) - J("RJ"))))
-                self.iset(ci("ended"), 1)
+                if not DEAD_RESUME:
+                    self.iset(ci("ended"), 1)
             self.iflag(V("dead"), died)
             self.set(V("zl"), Mv("a", A["Z"] + 4 * (BLOCK - 1)))
         self.ld(8, V("blocks"))

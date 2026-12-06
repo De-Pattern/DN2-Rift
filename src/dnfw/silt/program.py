@@ -1583,8 +1583,9 @@ class SG(OP.OG):
         self.mirror(True)
         p.loop(C["cnt0"], BLOCK, sample)
         self.mirror(False)
-        if DEADLINE:                            # RIFT v0.50: a voice that met the deadline faded out and rests
+        if DEADLINE and not FP_.DEAD_RESUME:    # RIFT v0.50: a voice that met the deadline faded out and rests
             self.icmp(self.ci("dead"), "NE", 0, lambda: (self.iset(V("rest"), 1), self.iset(V("clear_at"), 0)))
+        # (RIFT v0.51, the v0.50 review's T-B3: with DEAD_RESUME it plays on next block, as the guard's left-out path)
         self.players_copy(out=True)
 
         def blown():
