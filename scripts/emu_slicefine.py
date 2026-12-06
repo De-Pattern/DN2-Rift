@@ -363,8 +363,109 @@ def run(cx):
     put("slc_grid_n", 16)
     facts["6 CREATE SLICE GRID: FUNC + E jumps 2/4/8/16/32/64; E alone one at a time"] = (
         gj == [16, 32, 16, 8, 4, 2, 2, 64, 64, 63, 64] and long("slc_grid_jumps") == 9)
+
+    # 8 (v0.52, the owner 2026-12-06): a SLICE or GRID track at SLCE NOTE, the keyboard FOLDED in
+    # C CHROMATIC: TRIG k plays slice k, an octave up 16 more, past the last slice nothing; every
+    # other state (unfolded, another scale, another root, another machine, SLCE fixed) stock's
+    # own notes, key for key. Stock's keyboard settings read and set through its own objects
+    gc = cx["guest_call"]
+
+    def gcall(fn, *a):
+        gc(fn, *a, limit=50_000_000)
+        return d0()
+
+    def rd(a, n=4):
+        return struct.unpack(">I", m.read(a, 4))[0] if n == 4 else m.read(a, n)
+    p0 = gcall(0x4018A97A)
+    sets = gcall(0x4003EFA8, p0)
+    kobj = rd(sets + 0x2C + 0x10)
+    pat2 = gcall(0x4003F00C, p0)
+    oobj = gcall(rd(rd(pat2) + 0x28), pat2)
+    kbd = gcall(0x4018B0BA)
+    keep_k, keep_o = rd(kobj + 0x1D, 5), rd(oobj + 0x491, 1)
+    kv = cx["scratch"] + 0x300
+
+    def kb(mode, scale, root):
+        m.write(kobj + 0x1D, bytes([scale & 0xFF, mode & 0xFF, root & 0xFF, keep_k[3], 0]))
+
+    def kb_notes(fn, k):
+        buf = gcall(0x40120264, 16)
+        m.write(kv, struct.pack(">3I", buf, buf, buf + 16))
+        r = gcall(fn, kbd, kv, k)
+        b, e = struct.unpack(">2I", m.read(kv, 8))
+        out = [struct.unpack(">i", m.read(a, 4))[0] for a in range(b, min(e, b + 64), 4)] if r & 0xFF else []
+        gcall(0x4001A0D2, b)
+        return out
+
+    def mine(k):
+        return kb_notes(syms["slc_keynotes"], k)
+
+    def stock(k):
+        return kb_notes(0x40034460, k)
+
+    def slices(nn):
+        step = max(1, n // nn)
+        tb = []
+        for j in range(nn):
+            tb += [j * step, (j + 1) * step, j * step]
+        m.write(buf8, struct.pack(f">{3 * nn}I", *tb))
+        call("smp_slices_set", 0, buf8, nn)
+        for _ in range(600):
+            period()
+            call("smp_boot")
+            call("smp_slice_n", 0)
+            if d0() == nn:
+                break
+        call("smp_slice_n", 0)
+        return d0()
+    buf8 = cx["scratch"] + 0x400
+    fold = {"c": None, "per_n": {}, "bad": []}
+    ok_in_order = True
+    kb(1, -1, 0)
+    fold["c"] = stock(8)
+    for nn in (4, 5, 7, 8, 16, 40):
+        got_n = slices(nn)
+        row = {"n": got_n}
+        for oct_up in (0, 1, 2):
+            m.write(oobj + 0x491, bytes([(keep_o[0] + oct_up) & 0xFF]))
+            got = [mine(k) for k in range(16)]
+            want = [[24 + 16 * oct_up + k] if 16 * oct_up + k < nn else [] for k in range(16)]
+            row[f"oct+{oct_up}"] = got
+            if got != want or got_n != nn:
+                ok_in_order = False
+                fold["bad"].append([nn, oct_up])
+        m.write(oobj + 0x491, keep_o)
+        fold["per_n"][nn] = row
+    facts["8 folded C chromatic: TRIG k plays slice k, an octave up 16 more, past the last slice nothing (4, 5, 7, 8, 16, 40 slices)"] = ok_in_order
+
+    # GRID at 16
+    m.write(snd_ + 0xDE, bytes([12]))
+    r = struct.unpack(">3i", m.read(0x401F7F94 + 60 * SM.GRID_REC, 12))
+    m.write(snd_ + 20 + 2 * r[1], struct.pack(">H", (48 + (r[2] >> 8)) << 8))
+    grid = [mine(k) for k in range(16)]
+    m.write(snd_ + 0xDE, bytes([13]))
+    facts["8b a GRID track at 16 in the same state: TRIG k plays slice k"] = grid == [[24 + k] for k in range(16)]
+
+    # the controls: stock's own notes, key for key
+    slices(16)
+    ctl = {}
+    for name, st in (("unfolded", (0, -1, 0)), ("ionian", (1, 0, 0)), ("root D", (1, -1, 2))):
+        kb(*st)
+        ctl[name] = all(mine(k) == stock(k) for k in range(16))
+    kb(1, -1, 0)
+    set_rec(SM.SLICE_REC, 4)
+    ctl["SLCE fixed"] = all(mine(k) == stock(k) for k in range(16))
+    set_rec(SM.SLICE_REC, 0)
+    m.write(snd_ + 0xDE, bytes([0]))
+    ctl["FM track"] = all(mine(k) == stock(k) for k in range(16))
+    m.write(snd_ + 0xDE, bytes([13]))
+    m.write(kobj + 0x1D, keep_k)
+    facts["8c otherwise stock's notes key for key: unfolded, another scale, another root, SLCE fixed, an FM track"] = all(ctl.values())
+    fold["controls"] = ctl
+    fold["grid"] = grid
+
     return {"facts": facts, "ok": all(facts.values()),
-            "detail": {"grid_jumps": gj, "after_turn": after_turn, "snapped": snapped, "plain": plain, "fv": fv, "want_n": want_n,
+            "detail": {"fold": fold, "grid_jumps": gj, "after_turn": after_turn, "snapped": snapped, "plain": plain, "fv": fv, "want_n": want_n,
                        "v0": v0, "last": last, "on_disk": on_disk, "got5": got, "follow": [c1, c2, c3, c4], "reads_deep": read_deep, "loaded": loaded,
                        "st_menu": st_menu, "st_after": st_after, "ns": long("slc_ns"), "fails": long("slc_fails"), "dbg": dbg,
                        "notes": notes}}
