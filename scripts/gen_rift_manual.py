@@ -926,6 +926,9 @@ def build() -> str:
                 "<b>LOOSE</b> (the default from v0.31) waits until the block is nearly full: more voices on a heavy patch, a crackle sometimes. <b>SAFE</b> (the only behaviour before v0.30, and the default in v0.30) leaves a voice out when its expected cost would not fit. "
                 "<b>OFF</b> never leaves a sounding voice out: the most voices, and a full patch crackles. It only holds a newly struck FASCIA or STRATA note back a block when the block has too little time left for its first block (from v0.41), so a strike never runs the frame over. Even OFF keeps the stock's own share of the frame, so the unit never falls behind. "
                 "If notes still drop on a patch you love, try OFF.")
+    perf.append("<b>RIFT SETTINGS: MASTER CLIP</b> (v0.51): the page's second row ([UP] / [DOWN] picks the row; [LEFT] / [RIGHT] or [YES] set it). "
+                "ON puts a soft clipper on the master, after the master overdrive and volume: under -6 dBFS nothing changes; above it the sound rounds off along a quarter sine and never goes past full scale, so turning the overdrive up saturates instead of clipping hard. "
+                "The recorder's MAIN records it as you hear it. OFF (the default) is the stock master path exactly. Kept on the +Drive.")
     s.append("<h2 id=\"perf\">Performance</h2>" + ul(*perf))
 
     s.append("<h2 id=\"versions\">Versions</h2><p class=\"dim\">Each build contains everything before it; flash only the newest.</p>")
