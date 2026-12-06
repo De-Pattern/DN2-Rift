@@ -102,7 +102,7 @@ KEEP_MAX = 6
 # SILT note a voice another machine used. Zeroed at load, so a slot's first SILT note after power-on still clears.
 SILT_CLEAN = 0x2DE158
 # RIFT v0.50 (the owner, 2026-12-05: never the CPU burst): the voices' hard deadline (JUNCTION's, SILT's), cycles after
-# MARK0: with a tail measured, P - TAIL - P/16 (half of LIMIT's P/8 margin), never under LIMIT; with none, LIMIT. A
+# MARK0: with a tail measured, P - TAIL - P/16 (half of LIMIT's P/8 margin), never under LIMIT; with none, P - P/4. A
 # voice still running there fades out and ends, so the stock's tail keeps P/16 whatever an expectation said
 HARD = 0x2DE15C
 # (R-C1) after idle_load's state (dsp.IDLE_STATE_DM + IDLE_STATE_BYTES) and before PERC's (dsp.PERC_STATE_DM), inside
@@ -348,15 +348,23 @@ def tail_limit(p) -> None:
     p.jump("GE", keep)
     p.st(LIMIT, 10)
     p.place(keep)
-    # RIFT v0.50: HARD = max(LIMIT, P - TAIL - P/16) with a tail measured, else LIMIT
+    # RIFT v0.50: HARD = max(LIMIT, P - TAIL - P/16) with a tail measured; with none, max(LIMIT, P - P/4) (the stock's
+    # tail taken as 0.19 P: it measures about 0.29 P with few voices, but no reading at all means no idle time, a frame
+    # already full, where the guard's own 0.6 P has spoken first)
     p.ld(8, LIMIT)
     p.ld(10, TAIL)
     hk = p.label("hkeep")
+    hn = p.label("hnone")
     p.e("R10 = PASS R10;")
-    p.jump("EQ", hk)
+    p.jump("EQ", hn)
     p.e("R11 = R13 - R10;", "P - TAIL")
     p.lsh(12, 13, -4)
     p.e("R11 = R11 - R12;", "less P/16")
+    p.iop(8, 8, "MAX", 11)
+    p.jump("", hk)
+    p.place(hn)
+    p.lsh(12, 13, -2)
+    p.e("R11 = R13 - R12;", "P - P/4")
     p.iop(8, 8, "MAX", 11)
     p.place(hk)
     p.st(HARD, 8)
