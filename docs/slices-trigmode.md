@@ -33,6 +33,20 @@ the table, so SLICES never appears.
 The draw (0x400735ca) shows up to 7 rows, so five fit. Nothing else changes; the
 mode value stored is stock's own.
 
+## Done (v0.52, e164b96ca)
+
+The four edits are in `coldfire.py` (TRIGMODE_*), the table is `slc_trigmodes` in
+`csrc/sampler/slice.c`. slicefine's fact 7 runs stock's builder in the emulator on a
+cleared view and reads its items' values: 0, 1, 2, 3, 0x400.
+
+Choosing an item calls 0x400732dc (the builder's functor), which hands the mode's
+object to 0x401157fc; for 0x400 that is 0x4464722c, as for the others.
+
+The KeyboardView's per-key pass at 0x400582f8 is a draw/LED pass: for SLICES it works
+out slice = page*16 + key + 1 (page from 0x400490e6) and marks the key lit (-$71 set)
+only for slices 0 and 1 of a held voice (0x400583e8's walk of $a8..$ac); slices above
+1 take 0x4005859e (not lit). Its meaning is not yet proven.
+
 ## Still to check before it ships
 
 - What 0x4005859e does for slice numbers above 1, and that a key in SLICES mode
