@@ -69,6 +69,8 @@ MET.w("xl", "fd", "fst", "fpend", "fwas")                       # RIFT v0.50: th
 MET.w("dead", "dl", "dst")                     # RIFT v0.50: the deadline (DEADLINE): met this block; the last sample; the fade's step
 MET.w("kok").w("key", n=34).w("cmem", "cbias", "ctune", "csemis")   # RIFT v0.51: the last hit's key and hand-ons (HIT_CACHE)
 MET_WORDS = MET.n
+MET_COPY = MET["kok"]                           # RIFT v0.52 (O2): the words vcopy moves to L1; the cache's (kok on) stay in L2
+assert MET_COPY + 1 + 34 + 4 == MET_WORDS
 def _met_place_ok() -> bool:                     # (the v0.44 review's M-C2)
     from ..waverider import dsp as _d
     return 0x2E4800 <= _d.JUNCTION_METAL_L1 and _d.JUNCTION_METAL_L1 + 4 * MET_WORDS <= _d.MNM_RENDER_DM
@@ -423,7 +425,7 @@ class JG(OP.OG):
         # runs on from the voice's end)
         p.iconst(12, _ml1())
         p.seti(1 if src_word is not None else 4, 12)
-        p.loop_par(10, MET_WORDS, lambda: p.ldpost(0, 4), one=11, tail=("st", 1, 0))
+        p.loop_par(10, MET_COPY, lambda: p.ldpost(0, 4), one=11, tail=("st", 1, 0))   # (v0.52: not the cache's words)
 
     def vbase(self) -> None:
         OP.OG.vbase(self)
@@ -542,8 +544,16 @@ class JG(OP.OG):
             self.hit_state()
             self._trig_layers()
             return
-        # the key: same = kok and every word equal
-        self.ld(0, M("kok", isint=True))
+        # RIFT v0.52 (the v0.51 review's O2): the key and its hand-ons (MET from kok on) stay in the slot's L2 home,
+        # read and written there at a trig, so vcopy no longer moves them every block (MET_COPY)
+        def home():
+            p.ld(12, C["vl2"])
+            p.seti(4, 12)
+
+        def CM(name, j=0, isint=False):
+            return Mv("i", 4, VOICE_WORDS + MET[name] + j, isint=isint)
+        home()
+        self.ld(0, CM("kok", isint=True))
         p.st(C["x"], 0)
 
         def cmpw(a_mv, k_mv):
@@ -551,10 +561,12 @@ class JG(OP.OG):
             self.ld(2, k_mv)
             p.if_(1, "NE", 2, lambda: (p.iconst(0, 0), p.st(C["x"], 0)), kind="i")
         # (v0.51: the 32 knobs in one loop, their words' differences ORed: R3 0 only when every word is the key's)
+        p.ld(12, C["vl2"])
+        p.iconst(13, 4 * (VOICE_WORDS + MET["key"]))
+        p.iop(12, 12, "+", 13)
+        p.seti(1, 12)
         p.iconst(12, self.L.A["eff"])
         p.seti(4, 12)
-        p.iconst(12, _ml1() + 4 * MET["key"])
-        p.seti(1, 12)
         p.iconst(3, 0)
 
         def one_knob():
@@ -564,30 +576,35 @@ class JG(OP.OG):
             p.iop(3, 3, "OR", 1)
         p.loop_r(10, NK, one_knob, one=11)
         p.ifz(3, "NE", lambda: (p.iconst(0, 0), p.st(C["x"], 0)))
-        cmpw(c("nn"), M("key", NK))
-        cmpw(c("vv"), M("key", NK + 1))
+        home()
+        cmpw(c("nn"), CM("key", NK))
+        cmpw(c("vv"), CM("key", NK + 1))
 
         def again():
-            self.set(self.P("mem"), M("cmem"))
-            self.set(self.P("bias"), M("cbias"))
-            self.set(c("tune"), M("ctune"))
-            self.set(c("semis"), M("csemis"))
+            home()
+            self.set(self.P("mem"), CM("cmem"))
+            self.set(self.P("bias"), CM("cbias"))
+            self.set(c("tune"), CM("ctune"))
+            self.set(c("semis"), CM("csemis"))
 
         def anew():
             self.trig_derive()
             self.rt("j_hit", self.hit_derived)
-            p.iconst(12, self.L.A["eff"])       # (v0.51: the key in one loop, as vcopy copies)
-            p.seti(4, 12)
-            p.iconst(12, _ml1() + 4 * MET["key"])
+            p.ld(12, C["vl2"])                  # (v0.51: the key in one loop, as vcopy copies; v0.52: in L2)
+            p.iconst(13, 4 * (VOICE_WORDS + MET["key"]))
+            p.iop(12, 12, "+", 13)
             p.seti(1, 12)
+            p.iconst(12, self.L.A["eff"])
+            p.seti(4, 12)
             p.loop_par(10, NK, lambda: p.ldpost(0, 4), one=11, tail=("st", 1, 0))
-            self.set(M("key", NK), c("nn"))
-            self.set(M("key", NK + 1), c("vv"))
-            self.set(M("cmem"), self.P("mem"))
-            self.set(M("cbias"), self.P("bias"))
-            self.set(M("ctune"), c("tune"))
-            self.set(M("csemis"), c("semis"))
-            self.iset(M("kok", isint=True), 1)
+            home()
+            self.set(CM("key", NK), c("nn"))
+            self.set(CM("key", NK + 1), c("vv"))
+            self.set(CM("cmem"), self.P("mem"))
+            self.set(CM("cbias"), self.P("bias"))
+            self.set(CM("ctune"), c("tune"))
+            self.set(CM("csemis"), c("semis"))
+            self.iset(CM("kok", isint=True), 1)
         p.ld(0, C["x"])
         p.ifz(0, "NE", again, anew)
         self.hit_state()
