@@ -128,6 +128,7 @@ VOICE = St().w("on", "pending", "fading", "pnote", "pvel", "note", "vel", "block
 VOICE.w("lv", n=7).w("par", n=7).w("parok", n=7).w("obp", n=BLOCK)
 VOICE.sub("A", BODY).sub("B", BODY).sub("EA", EXC).sub("EB", EXC).sub("CK", CLK) \
     .sub("SH", SHF).sub("FO", FORM).sub("WA", WAT)
+VOICE.w("zl", "dead")                     # RIFT v0.50: the block's last sample out; the deadline met (DEADLINE)
 VOICE_WORDS = VOICE.n
 # RIFT v0.27: the guard's least cost on a trigger block for ORGAN, CONTOUR and SPALL (perc.guard.around's
 # FLOOR; the others keep 60,000): the runner's rprof, each at its heaviest (ORGAN every rank, celeste and
@@ -454,6 +455,7 @@ def fi(a) -> E:
     return Un("float", a)
 
 
+DEADLINE = True           # RIFT v0.50: past guard.HARD the modes stop and the voice fades out and ends (emit only)
 FAST_COEFFS = True        # RIFT v0.50: coeffs' first pass in registers (pass1_fast), bit for bit; False: the compiler's
 
 
@@ -1081,7 +1083,7 @@ class FP(Gen):
         p.iop(13, 12, "+", 13)
         p.st(C[word], 13)
 
-    def mloop(self, n_word: str, body, trans: bool = True) -> None:
+    def mloop(self, n_word: str, body, trans: bool = True, dl: bool = False) -> None:
         """for each of the body's modes (I0 = the body): I3 = its record, I4 = its coefficients
         (scratch), C['idx'] = its index. The count from the body's n, clamped to 1..24."""
         p, C, L = self.p, self.L.C, self.L
@@ -1095,10 +1097,17 @@ class FP(Gen):
         p.iconst(0, 0)
         p.st(C["idx"], 0)
 
+        dl = dl and DEADLINE
+
         def it():
             self.ptr(3, "u0")
             self.ptr(4, "u1")
-            body()
+            if dl:
+                if not p.run:                   # RIFT v0.50: every fourth mode, the clock against the deadline
+                    self.deadline_f()
+                self.icmp(self.V("dead"), "EQ", 0, body)
+            else:
+                body()
             self.bump("u0", 4 * MW)
             self.bump("u1", 4 * TW)
             p.ld(0, C["idx"])
@@ -1106,6 +1115,26 @@ class FP(Gen):
             p.iop(0, 12, "+", 0)
             p.st(C["idx"], 0)
         self.ivloop(n_word, it)
+
+    def deadline_f(self) -> None:
+        """RIFT v0.50 (the owner, 2026-12-05: never the CPU burst): at modes 4, 8, 12 ... the clock against
+        max(guard.HARD, LIMIT); past it V('dead') = 1: the rest of the modes are left (run_block then fades the voice
+        out from its last sample and ends it). Emit only: the model's clock never moves. Clobbers R0, R1, R8..R11"""
+        from ..perc import guard as G
+        p, C = self.p, self.L.C
+
+        def check():
+            p.e("R8 = EMUCLK;", "the deadline")
+            p.ld(9, G.MARK0)
+            p.e("R8 = R8 - R9;")
+            p.ld(10, G.HARD)
+            p.ld(11, G.LIMIT)
+            p.iop(10, 10, "MAX", 11)
+            p.if_(8, "GT", 10, lambda: self.iset(self.V("dead"), 1), kind="i")
+        p.ld(0, C["idx"])
+        p.iconst(1, 3)
+        p.iop(1, 0, "AND", 1)
+        p.ifz(1, "EQ", lambda: p.ifz(0, "NE", check))
 
     def _mstart(self) -> None:
         """u0 = I0's modes (from the body pointer word 'u2'), u1 = the coefficients"""
@@ -1474,6 +1503,8 @@ class FP(Gen):
         p.iop(8, 12, "+", 8)
         self.st(V("seed"), 8)
         self.xs_seed(V("rng"), 8)
+        if DEADLINE:
+            self.iset(V("dead"), 0)
         self.rt("bctl", lambda: self.block_controls())
         self.rt("f0", lambda: self.f0_of())
         # the bodies
@@ -2709,6 +2740,12 @@ class FP(Gen):
             self.set(V("rg"), c("tmp5"))
             self.cmp(V("rg"), "LT", kf("REL_END"), lambda: self.iset(ci("ended"), 1))
         self.iflag(V("sat"), lambda: self.iflag(V("off"), rel))
+        if DEADLINE:                            # RIFT v0.50: a voice that met the deadline fades from its last sample, ends
+            def died():
+                self.jloop(lambda: self.set(J("Z"), V("zl") * (Kc(1.0) - J("RJ"))))
+                self.iset(ci("ended"), 1)
+            self.iflag(V("dead"), died)
+            self.set(V("zl"), Mv("a", A["Z"] + 4 * (BLOCK - 1)))
         self.ld(8, V("blocks"))
         p.iconst(12, 1)
         p.iop(8, 12, "+", 8)
@@ -2885,7 +2922,7 @@ class FP(Gen):
                 self.set(md("og"), exp2(lr * c("mexp")))                        # we
                 self.set(c("Wsum"), c("Wsum") + md("og") * md("mult"))
             self.cmp(c("mexp"), "GT", 0.0, morph)
-        self.mloop("cnt0", self.pass1_fast if FAST_COEFFS else pass1)
+        self.mloop("cnt0", self.pass1_fast if FAST_COEFFS else pass1, dl=True)
         self.set(c("gn"), Kc(kf("OUT")) * recip(mx(c("S"), 1e-6)))
         self.iset(bd("ogok"), 0)
 
@@ -2900,7 +2937,7 @@ class FP(Gen):
             self.set(tm("b"), c("q0") * md("sw"))
             self.set(tm("phi"), c("q0") * Kc(kf("OUT4")))
             self.iflag(bd("ogok"), lambda: self.set(md("og"), md("og") * c("Wsum")))
-        self.mloop("cnt0", pass2)
+        self.mloop("cnt0", pass2, dl=True)
 
     def pass1_fast(self) -> None:
         """RIFT v0.50 (the owner: "free up cpu in any way you can"): coeffs' first pass for one mode with its values in
@@ -3208,7 +3245,7 @@ class FP(Gen):
             self.ptr(3, "u0")
             self.st(md("y"), 0)
             self.st(md("d"), 1)
-        self.mloop("cnt0", mode)
+        self.mloop("cnt0", mode, dl=True)
         self.done_body()
 
     def done_body(self) -> None:
