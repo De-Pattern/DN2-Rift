@@ -28,7 +28,8 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
-| **v0.48** | 2026-12-05 | JUNCTION HAT pages 2 and 3 reshape its metal; no more crushed hits under load; CHORUS chains | `builds/v0.48-METAL/` | yes |
+| **v0.49** | 2026-12-06 | JUNCTION about a fifth lighter, bit for bit; the block after a hit no longer over-asked; sample voices lighter | `builds/v0.49-LEAN/` | yes |
+| v0.48 | 2026-12-05 | JUNCTION HAT pages 2 and 3 reshape its metal; no more crushed hits under load; CHORUS chains | `builds/v0.48-METAL/` | yes |
 | v0.47 | 2026-12-05 | JUNCTION SNARE noise, CLAP hands, CYMBAL plunk; kept takes leave the recording area; CHORUS SRC loop closed (with v0.46 HANDS) | `builds/v0.47-PLUNK/` | yes |
 | v0.45 | 2026-12-04 | Five analog-modelled filter types (ANALOG 2's, from w0ts's dn2-wishes) | `builds/v0.45-FILTERS/` | yes |
 | v0.44 | 2026-12-03 | Track routing (kittito's ROUTE AUDIO TO) into CONTACT and CHORUS; JUNCTION's HAT gains metal | `builds/v0.44-ROUTING/` | yes |
@@ -71,6 +72,48 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.49 · LEAN
+
+- **File:** `RIFT_v0.49_LEAN_OS1.11.syx` (`builds/v0.49-LEAN/`)
+- **sha256:** `bc1686cd383d69a6161ff469b451874786f97b365f383a6db695fd6615df8fe3`
+- **Gated:** 2026-12-06 00:34, `CLEARED TO FLASH`
+- **Source:** `86091816f` (this repository; frozen as `rc/v0.49`)
+
+**Changes** (Discord Q-R-1 and Q-R-2: two JUNCTION tracks steal, glitch and crackle; a CLAP that does not always sound)
+
+*JUNCTION in registers, bit for bit*
+- The network (`edge_fast`), its probes (`probe_fast`), METAL's oscillators, the voice's copy in and out of L1 (`vcopy`, `loop_par`), the knobs (`read_knobs`) and the modulation rows (`rows`) hold their values in registers instead of FASCIA's scratch words: the same float operations in the same order, so every type is bit for bit `live.Voice` (the run mode against it on random panels; the runner's junction step). `FAST_EDGE` keeps the old code.
+- `rprof` NOHOOK, the heavy panel, strike v0.48 -> v0.49: KICK 52,453 -> 43,689, SNARE 76,958 -> 63,305, HAT 99,424 -> 80,463, CLAP 85,085 -> 71,540, CYMBAL 115,068 -> 93,622, TOM 61,182 -> 49,599; ringing about a quarter less; a slot with no note 4,993 -> 4,403.
+- The guard's per-type `EXPECT` from these strikes and each type's worst-panel ratio counted again (60 random panels a type) and a seventh over: KICK 53,000, SNARE 76,000, HAT 99,000, CLAP 91,000, CYMBAL 113,000, TOM 61,000; `JUNCTION_FLOOR` 53,000. The old table kept as `EXPECT_V048`.
+
+*The block after a strike*
+- `gafters`: a JUNCTION voice's strike cost is kept as 3/4 of it (`STRIKE_EASE`, `EASE_STAMP` 5), so the next block asks 15/16 of the strike, not 1.25 x it (REVIEW-v0.48 G-B3: CLAP and TOM let in for a block and put out).
+
+*The sample voices*
+- The DT2 reader's coefficients (6,164 B) are copied once from their link copy in DDR into L2 (`SMP_TABLES_L2`, the Monomachine scratch's free head; a flag word after them, cleared whenever the link's tables are out) and read from there: the same words, so bit for bit. A ringing ONESHOT: DDR accesses 865 -> 224 a block, cost 20,834 -> 17,188 (DN2 mk2 v0.86 LEAN, ported).
+
+*JUNCTION's knobs*
+- LAYER, SLEW and POL get stronger rows on KICK, SNARE, CLAP and TOM (`MODS_V050`); HAT and CYMBAL keep theirs. TOM's LAYER still has no target on its circuit.
+
+*The gate*
+- `smpcost` (a ringing sample voice's DDR accesses at most 300 and cost at most 17,000; the L2 table equal to the link's word for word); `dcrush` adds a hit's least length (4 blocks), the first hit's first run, two JUNCTION tracks alone (CYMBAL plunk, HAT open: nothing left out) and one CLAP alone for 24 hits (nothing left out); `gmode`'s struck case at 200,000.
+- `gate_sharc.parts` fails on a step named in GROUPS and not in the runner's list: it found `dhold` (in v0.48's GROUPS) and `a2f` (since v0.45) never run by a gate. Both run from v0.49.
+- FASCIA's Prog refuses a post-modify through I0, I3 or I5.
+
+**Tests** (numbered for the owner)
+1. Seven JUNCTION tracks struck together (KICK, SNARE, HAT, CLAP, CYMBAL, TOM, CYMBAL): more of them play whole than in v0.48, and none flickers.
+2. Two JUNCTION tracks (CYMBAL with RING over 96, HAT open) on the same steps: no crackle, no drop.
+3. One CLAP track alone, 16ths: every hit.
+4. A CLAP and a TOM inside a busy pattern: each plays its whole hit.
+5. Each JUNCTION type at its defaults sounds as in v0.48.
+6. KICK, SNARE, CLAP: LAYER, SLEW, POL each audible at 127; at 0 as before.
+7. ONESHOT, GRID, STRETCH, REPITCH: as before; several at once with less load.
+
+**Known issues**
+- A CLAP that misses with nothing else playing has no cause found yet (2Q-B1).
+- A KICK or TOM struck again while it rings can click (v0.50: a fade, 2P-B1).
+- RIFT's machines don't follow MASTER TUNE (v0.50).
 
 ## v0.48 · METAL
 
