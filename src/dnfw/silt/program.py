@@ -1564,7 +1564,7 @@ class SG(OP.OG):
                 self.deadline()
 
             def dead_s():                       # the rest of the block: the last sample out, fading to 0
-                self.set(c("dl"), c("dl") * k(0.75))   # (-60 dB in 24 samples)
+                self.set(c("dl"), c("dl") * k(0.5))    # (v0.50 review T-B2: -48 dB in 8 samples, the last check's; 0.75 left -20 dB)
                 p.ld(0, C["dl"])
                 p.ld(12, C["outp"])
                 p.seti(3, 12)

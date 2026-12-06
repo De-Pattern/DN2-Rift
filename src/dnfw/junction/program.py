@@ -1534,7 +1534,7 @@ class JG(OP.OG):
                 self.deadline()
             if DEADLINE:
                 self.icmp(self.M("dead", isint=True), "EQ", 0, compute, lambda: (
-                    self.set(self.M("dl"), self.M("dl") * k(0.75)), self.set(c("y"), self.M("dl"))))   # (-60 dB in 24 samples)
+                    self.set(self.M("dl"), self.M("dl") * k(0.5)), self.set(c("y"), self.M("dl"))))   # (v0.50 review T-B2: -48 dB in 8 samples; 0.75 left -20 dB)
             else:
                 compute()
             self.ptr(4, "outp")
