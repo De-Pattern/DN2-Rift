@@ -2211,6 +2211,16 @@ int smp_onsets(u32 *out, int most)
     return c;
 }
 
+/* RIFT v0.52 (the owner, 2026-12-06): slot K's slice count, from its entry alone (no read):
+ * the keys' fold in C chromatic (slice.c slc_keynotes) asks it on every key */
+int smp_slice_n(int k)
+{
+    if (k < 0 || k >= POOL_SLOTS || !dir_ok)
+        return 0;
+    const u8 *e = ENTRY(k);
+    return e[13] > SLICE_MAX ? SLICE_MAX : e[13];
+}
+
 /* slot K's slices into T (start, end, loop each): -> how many. From the slice area's copy
  * or, made by the host tool, read from the +Drive */
 int smp_slices_get(int k, u32 *t)
