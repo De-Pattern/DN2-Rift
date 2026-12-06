@@ -3589,7 +3589,10 @@ void rec_screen_draw(void *c)
             held_at = FRAMES_NOW | 1u;
         }
         LABEL(c, cx, by0 + 16, "%s", free_slot ? "NO ROOM" : "NO FREE SLOT");
-        LABEL(c, cx, by0 + 8, "%s", free_slot ? HELD[held_was] : "UNLOAD ONE");
+        /* RIFT v0.52 (the v0.50 review's 2K-B3): the recordings' area still filling back after a load
+         * says so here too, as the browser does (TAKES COMING BACK) */
+        extern int smp_ar_pending(void);
+        LABEL(c, cx, by0 + 8, "%s", !free_slot ? "UNLOAD ONE" : smp_ar_pending() ? "TAKES BACK" : HELD[held_was]);
     } else {
         fill(c, bx0 + 4, by0 + 14, bx0 + 18, by0 + 22);   /* YES, cut out of a filled badge */
         glyph(c, bx0 + 6, by0 + 16, 'Y', 0);

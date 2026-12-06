@@ -47,6 +47,19 @@ out slice = page*16 + key + 1 (page from 0x400490e6) and marks the key lit (-$71
 only for slices 0 and 1 of a held voice (0x400583e8's walk of $a8..$ac); slices above
 1 take 0x4005859e (not lit). Its meaning is not yet proven.
 
+Read further: 0x40058228 is the trig-key handler for every mode but TRACKS (called from
+0x40058b36 with key - 25). After the per-mode case it walks the held voices' list and,
+only while the flag at -$71 is set, calls 0x40057ea0(view, key, track, voice, ..., slice)
+to sound it. In SLICES the flag is set only when slice <= 1 (`moveq #1` at 0x400583cc):
+stock DN2 sounds slice 1 alone and nothing for keys 2..16. The bound looks like a slice
+count fixed at 1 on a machine with no slices (DT2 shares this code).
+
+So the menu entry alone gives a mode that plays one key. **It does not ship until keys
+1..16 sound their slices**: either the bound reads the track's slice count (and
+0x40057ea0's slice argument reaches RIFT's sampler), or SLICES keys go through
+slc_keynotes as KEYBOARD's do. If neither is proven by v0.52's gate, the four menu edits
+come out of v0.52.
+
 ## Still to check before it ships
 
 - What 0x4005859e does for slice numbers above 1, and that a key in SLICES mode
@@ -55,3 +68,11 @@ only for slices 0 and 1 of a held voice (0x400583e8's walk of $a8..$ac); slices 
   stock's own, so it should; prove it in the emulator).
 - RIFT's own additions (trigs 1–16 in order on non-slice tracks) come after stock's
   mode is proven.
+
+## Superseded (owner, 2026-12-06 17:12 ET)
+
+The owner decided: no new mode and no stock menu patched. On a SLICE or GRID track in
+KEYBOARD mode with the keyboard FOLDED, scale CHROMATIC and root C, trig k plays slice
+k, each page 16 more; every other state unchanged. The menu edits (e164b96ca) are taken
+out; the work is in `slc_keynotes`. The reading above stays as the record of stock's
+hidden mode.

@@ -4652,10 +4652,9 @@ def main() -> int:
                     return False, out[-900:]
                 r = json.loads(res.read_text())
                 facts = r.get("facts", {})
-                good = bool(r.get("ok")) and len(facts) >= 7 and all(facts.values())
+                good = bool(r.get("ok")) and len(facts) >= 6 and all(facts.values())
                 return good, ("the slice editor: live edits 0.2 s after the knobs rest, FUNC + END on a zero "
-                              "crossing, the view's own frames at deep zoom, a played slice picked, all kept; TRIG MODE offers "
-                              "stock's SLICES" if good else
+                              "crossing, the view's own frames at deep zoom, a played slice picked, all kept" if good else
                               json.dumps({k: v for k, v in facts.items() if not v})[:600] + f" {r.get('detail')}"[:300])
             later("slicefine", "SLICE editor: live edits, zero-crossing snap, deep zoom, a played slice picked (ColdFire)",
                   "SLICE editor: live edits, zero-crossing snap, deep zoom, a played slice picked (ColdFire)",
