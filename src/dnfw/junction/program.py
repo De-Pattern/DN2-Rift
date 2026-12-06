@@ -37,7 +37,8 @@ TYPE = 22
 NK = 32
 MAGIC = 0x4A4E4321                     # 'JNC!'
 EM, NM = T_.E_MAX, T_.N_MAX
-TRIG_ROOM = 40_000                      # RIFT v0.50: a trig is struck only this far before the deadline (trig_deadline)
+TRIG_ROOM = 40_000                      # RIFT v0.50: a trig is struck only this far before the deadline (trig_deadline;
+                                        # v0.51: the guard's gbefore leaves such a voice out first, its note kept: a backstop)
 HIT_CACHE = True                        # RIFT v0.51: a hit with the last hit's knobs, note and velocity reuses its words
 DEADLINE = True                         # RIFT v0.50: the voice fades out and ends at the guard's LIMIT, never past
 FAST_EDGE = True                        # RIFT v0.49: edge_fast (registers) for edge (FASCIA's words); bit for bit
