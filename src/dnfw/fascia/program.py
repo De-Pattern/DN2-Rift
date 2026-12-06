@@ -129,6 +129,7 @@ VOICE.w("lv", n=7).w("par", n=7).w("parok", n=7).w("obp", n=BLOCK)
 VOICE.sub("A", BODY).sub("B", BODY).sub("EA", EXC).sub("EB", EXC).sub("CK", CLK) \
     .sub("SH", SHF).sub("FO", FORM).sub("WA", WAT)
 VOICE.w("zl", "dead")                     # RIFT v0.50: the block's last sample out; the deadline met (DEADLINE)
+VOICE.w("dz")                             # RIFT v0.51: blocks in a row the deadline met (DEAD_RESUME's bound, DEAD_RUN)
 VOICE_WORDS = VOICE.n
 # RIFT v0.27: the guard's least cost on a trigger block for ORGAN, CONTOUR and SPALL (perc.guard.around's
 # FLOOR; the others keep 60,000): the runner's rprof, each at its heaviest (ORGAN every rank, celeste and
@@ -455,6 +456,7 @@ def fi(a) -> E:
     return Un("float", a)
 
 
+DEAD_RUN = 4              # RIFT v0.51 (the v0.51 review's G-B1): DEAD_RESUME for 3 blocks in a row; the 4th ends the note
 DEAD_RESUME = True        # RIFT v0.51 (the v0.50 review's T-B3): a voice the deadline met fades this block and plays on
                           # next block (as the guard's left-out path), not ended for its note; False: v0.50's end
 DEADLINE = True           # RIFT v0.50: past guard.HARD the modes stop and the voice fades out and ends (emit only)
@@ -2748,7 +2750,13 @@ class FP(Gen):
                 self.jloop(lambda: self.set(J("Z"), V("zl") * (Kc(1.0) - J("RJ"))))
                 if not DEAD_RESUME:
                     self.iset(ci("ended"), 1)
-            self.iflag(V("dead"), died)
+                else:                           # (G-B1: met DEAD_RUN blocks in a row, the load lasts: v0.50's end)
+                    self.ld(8, V("dz"))
+                    p.iconst(12, 1)
+                    p.iop(8, 12, "+", 8)
+                    self.st(V("dz"), 8)
+                    self.icmp(V("dz"), "GE", DEAD_RUN, lambda: self.iset(ci("ended"), 1))
+            self.iflag(V("dead"), died, (lambda: self.iset(V("dz"), 0)) if DEAD_RESUME else None)
             self.set(V("zl"), Mv("a", A["Z"] + 4 * (BLOCK - 1)))
         self.ld(8, V("blocks"))
         p.iconst(12, 1)
