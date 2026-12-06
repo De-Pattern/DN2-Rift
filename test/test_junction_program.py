@@ -287,3 +287,39 @@ def test_v050_a_hit_with_the_last_hits_knobs_reuses_its_words(ty):
         return moved if 40 <= k < 60 else base
     a, b, first = B.compare(kn, {1: 60.0, 20: 60.0, 40: 60.0, 50: 60.0, 60: 62.0, 70: 62.0, 80: 60.0}, 90, vel=100)
     assert first is None, (ty, first)
+
+
+def test_v051_random_panels_struck_again_are_live():
+    """RIFT v0.51 (the v0.51 review's H-C1): HIT_CACHE over random panels (page 4's structures, WIRE, REBD and RING over
+    their thresholds, HAT's pages included), each hit struck again with the same knobs, note and velocity (the cached
+    path), then a knob moved and struck twice more: bit for bit live.Voice throughout"""
+    random.seed(51)
+    for _ in range(10):
+        ty = random.choice(L.TYPES)
+        kn = [random.randint(0, 127) for _ in range(32)]
+        kn[0] = L.TYPES.index(ty) * 128 // 6 + 5
+        kn2 = list(kn)
+        kn2[random.randint(1, 31)] = random.randint(0, 127)
+        note = random.choice([36.0, 60.0, 84.0])
+        a, b, first = B.compare(lambda k: kn if k < 30 else kn2, {1: note, 10: note, 20: note, 30: note, 38: note}, 45,
+                                vel=random.randint(20, 127))
+        assert first is None, (ty, kn, kn2, first)
+
+
+def test_v051_two_slots_of_different_types_struck_again():
+    """RIFT v0.51 (H-C1): two JUNCTION slots of different TYPEs struck in the same blocks, each again with its own last
+    knobs (the derive's shared scratch between them): each bit for bit its own live.Voice"""
+    dsp = B.Dsp()
+    kn = {0: B.panel_knobs("KICK"), 1: B.panel_knobs("HAT")}
+    v = {s: L.Voice(s) for s in (0, 1)}
+    for k in range(40):
+        trig = k in (1, 8, 15, 22)
+        f = B.Frame()
+        for s in (0, 1):
+            f.dd(s, B.knobs_words(kn[s]), 60.0 if s == 0 else 72.0, trig, 100)
+        got = dsp.block(f, [0, 1])
+        for s in (0, 1):
+            words = B.knobs_words(kn[s])
+            want = v[s].block(B.knobs_seen(words), trig, B.FB.note_seen(60.0 if s == 0 else 72.0),
+                              B.F(B.F(100) * L.INV127))
+            assert np.array_equal(got[s].view(np.uint32), want.view(np.uint32)), (k, s)
