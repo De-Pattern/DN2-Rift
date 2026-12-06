@@ -326,10 +326,19 @@ static void wait_draw(void *c)
     LABEL(c, 64, 25, "%d%%", pct > 100 ? 100 : pct);
 }
 
+/* RIFT v0.51 (a tester: "the zoom is too sensitive making it challenging to make micro edits"; the owner: borrow
+ * kittito's, his DN2mod 0.648 RC7 slice_zoom.h, credited): ZOOM_STEPS detents an octave, not one: each detent
+ * narrows the view by a sixteenth of an octave (about 4.4 %), between the octaves' views exactly, down to the same
+ * deepest view of 128 frames as before (zmax()'s octaves x ZOOM_STEPS) */
+#define ZOOM_STEPS 16u
 static u32 view_n(void)
 {
-    u32 v = slc_nfr >> zoom;
-    return v < 128u ? (slc_nfr < 128u ? slc_nfr : 128u) : v;
+    u32 full = slc_nfr >> ((u32)zoom / ZOOM_STEPS), fr = (u32)zoom % ZOOM_STEPS;
+    u32 delta = full - (full >> 1);
+    /* (split before multiplying: no overflow for a long sample) */
+    u32 v = full - (delta / ZOOM_STEPS) * fr - ((delta % ZOOM_STEPS) * fr) / ZOOM_STEPS;
+    u32 floor = slc_nfr < 128u ? slc_nfr : 128u;
+    return v < floor ? floor : v;
 }
 
 static int zmax(void)                           /* v0.62: the deepest zoom: a view of 128 frames */
@@ -337,8 +346,12 @@ static int zmax(void)                           /* v0.62: the deepest zoom: a vi
     int z = 0;
     while (z < 16 && (slc_nfr >> (z + 1)) >= 128u)
         z++;
-    return z;
+    return z * (int)ZOOM_STEPS;
 }
+
+/* RIFT v0.51 (the same tester: "zoom only works on the start point. on the digitakt, zoom will zoom on either the
+ * start or end point depending on which was modified last"): 0 START, 1 END; picking a slice makes it START */
+int slc_focus __attribute__((section(".data"))) = 0;
 
 /* v0.62: the view's own frames, read when they are few enough, each column's lowest and highest */
 static int fine_ready(void)                     /* the cache is this view's */
@@ -569,6 +582,7 @@ static void edit_open(void)
 {
     slc_ns = smp_slices_get(slot, slc_sl);
     slc_cur = 0;
+    slc_focus = 0;
     zoom = 0;
     vzoom = 0;
     view0 = 0;
@@ -592,10 +606,10 @@ static void edit_close(void)
     slc_state = S_OFF;
 }
 
-static void follow_view(void)                   /* the picked slice's start in view */
+static void follow_view(void)                   /* the picked slice's start (v0.51: or END, the focus) in view */
 {
     u32 v = view_n();
-    u32 s = slc_sl[3 * slc_cur];
+    u32 s = slc_sl[3 * slc_cur + (slc_focus == 1 ? 1 : 0)];
     if (s < view0 || s >= view0 + v)
         view0 = s > v / 4u ? s - v / 4u : 0u;
     if (view0 + v > slc_nfr)
@@ -710,6 +724,7 @@ static void edit_poll(void)
             k += slc_ns;
         if (k != slc_cur) {
             slc_cur = k;
+            slc_focus = 0;
             follow_view();
             slc_follows++;
         }
@@ -810,6 +825,7 @@ static void edit_knob(int idx, int d)
         (void)l;
         return;
     case 5:                                                       /* E START */
+        slc_focus = 0;
         move(s, d, pe ? s[-3] + 1u : 0u, *e - 1u);
         if (func)                               /* v0.62: FUNC: to the nearest zero crossing */
             snap_zero(s, pe ? s[-3] + 1u : 0u, *e - 1u);
@@ -822,9 +838,20 @@ static void edit_knob(int idx, int d)
     case 6:                                                       /* F ZOOM; FUNC: the height */
         if (func)
             vzoom = vzoom + d < 0 ? 0 : vzoom + d > 3 ? 3 : vzoom + d;
-        else
+        else {
+            /* RIFT v0.51: about the focus (the point moved last): where it is on the screen it stays; a focus out of
+             * view comes to the view's middle (with no slices, the view's middle stays) */
+            u32 old = view_n(), mk = slc_ns ? slc_sl[3 * slc_cur + (slc_focus == 1 ? 1 : 0)] : view0 + old / 2u;
+            int seen = mk >= view0 && mk - view0 <= old;
+            u32 anchor = mk;
+            u32 rel = seen ? (anchor - view0) / ((old >> 8) + 1u) : 128u;   /* its place in the view, 0..256 */
             zoom = zoom + d < 0 ? 0 : zoom + d > zmax() ? zmax() : zoom + d;
-        follow_view();
+            u32 v = view_n();
+            u32 off = (v >> 8) * rel + (((v & 255u) * rel) >> 8);
+            view0 = anchor > off ? anchor - off : 0u;
+            if (view0 + v > slc_nfr)
+                view0 = slc_nfr > v ? slc_nfr - v : 0u;
+        }
         return;
     case 7: {                                                     /* G POS */
         if (func && slc_ns) {                   /* v0.26, FUNC + G: the whole slice moves, */
@@ -847,6 +874,7 @@ static void edit_knob(int idx, int d)
         return;
     }
     case 8:                                                       /* H END */
+        slc_focus = 1;
         move(e, d, *s + 1u, ns ? ns[1] - 1u : slc_nfr);
         if (func)                               /* v0.62: FUNC: to the nearest zero crossing */
             snap_zero(e, *s + 1u, ns ? ns[1] - 1u : slc_nfr);
@@ -928,9 +956,11 @@ static void edit_key(u32 code, int chord)
         }
     } else if (code == K_LEFT && slc_cur > 0) {
         slc_cur--;
+        slc_focus = 0;                          /* (v0.51: a slice picked: its START) */
         follow_view();
     } else if (code == K_RIGHT && slc_cur + 1 < slc_ns) {
         slc_cur++;
+        slc_focus = 0;
         follow_view();
     } else if (code == K_YES && fn) {
         slice_preview(1);
