@@ -227,32 +227,86 @@ def run(cx):
     # the focus; ZOOM an octave in (16 detents) halves the view about END, END where it was on the screen; START
     # turned makes START the focus and the next octave is about START, brought to the middle when it was out of view
     # (each within a 128th of the view)
+    def span(z):                                # slice.c's view_n, transcribed
+        full, fr = n >> (z // 16), z % 16
+        delta = full - (full >> 1)
+        v = full - (delta // 16) * fr - ((delta % 16) * fr) // 16
+        return max(v, min(n, 128))
+
     def zoom_about(code, idx):
+        # (v0.51, the v0.51 review's Z-B1: a detent at a time, as a hand turns it; the place checked at every detent
+        # within 2 % of the view)
         knob(code, 1)
         ui_pass()
         pts = sl()
-        n_before, v0_before = n >> zl[0], long("slc_view0")
         p = pts[3 * cur_slice() + idx]
-        frac = (p - v0_before) / n_before
-        knob(6, 16)
-        zl[0] += 1
-        ui_pass()
-        n_after, v0_after = n >> zl[0], long("slc_view0")
-        want = p - frac * n_after if 0 <= frac <= 1 else p - n_after / 2      # (out of view: brought to the middle)
-        want = min(max(want, 0), n - n_after)                                   # (the view inside the sample)
+        v_before, v0_before = span(zl[0]), long("slc_view0")
+        frac = (p - v0_before) / v_before
+        worst = 0.0
+        for k in range(16):
+            knob(6, 1)
+            zl[0] += 1
+            ui_pass()
+            v_now, v0_now = span(zl[0]), long("slc_view0")
+            if 0 <= frac <= 1:
+                want_now = min(max(p - frac * v_now, 0), n - v_now)
+            else:                               # (out of view: brought to the middle, the view inside the sample;
+                want_now = min(max(p - v_now / 2, 0), n - v_now)   # from there on it keeps that place)
+                frac = (p - v0_now) / v_now if v0_now == round(want_now) else frac
+            worst = max(worst, abs(v0_now - want_now) / v_now)
+        n_after, v0_after = span(zl[0]), long("slc_view0")
+        want = min(max(p - frac * n_after, 0), n - n_after) if 0 <= frac <= 1 else -1
         return {"focus": i32("slc_focus"), "point": p, "frac": round(frac, 4), "view0": v0_after,
-                "want": round(want), "ok": abs(v0_after - want) <= max(2, n_after // 128)}
+                "want": round(want), "worst": round(worst, 4),
+                "ok": abs(v0_after - want) <= max(2, n_after // 50) and worst <= 0.02}
+
+    def deep_hold():
+        # (Z-B1: on down to the deepest view a detent at a time, END the focus, and back: END kept within 2 % throughout)
+        knob(8, 1)
+        ui_pass()
+        p = sl()[3 * cur_slice() + 1]
+        frac = (p - long("slc_view0")) / span(zl[0])
+        if not 0 <= frac <= 1:                  # (out of view: the first detent brings it to the middle)
+            knob(6, 1)
+            zl[0] += 1
+            ui_pass()
+            frac = (p - long("slc_view0")) / span(zl[0])
+        worst = 0.0
+        zmax = 0
+        while (n >> (zmax + 1)) >= 128:
+            zmax += 1
+        steps = []
+        while zl[0] < zmax * 16:
+            knob(6, 1)
+            zl[0] += 1
+            steps.append(1)
+            ui_pass()
+            v_now = span(zl[0])
+            want_now = min(max(p - frac * v_now, 0), n - v_now)
+            worst = max(worst, abs(long("slc_view0") - want_now) / v_now)
+        while steps:
+            steps.pop()
+            knob(6, -1)
+            zl[0] -= 1
+            ui_pass()
+            v_now = span(zl[0])
+            want_now = min(max(p - frac * v_now, 0), n - v_now)
+            worst = max(worst, abs(long("slc_view0") - want_now) / v_now)
+        return {"frac": round(frac, 4), "worst": round(worst, 4), "ok": 0 <= frac <= 1 and worst <= 0.02}
 
     def cur_slice():
         return i32("slc_cur")
     zl = [0]
     z_end = zoom_about(8, 1)
     z_start = zoom_about(5, 0)
-    knob(6, -32)
+    z_deep = deep_hold()
+    for _ in range(zl[0]):
+        knob(6, -1)
+    zl[0] = 0
     ui_pass()
-    notes["3b"] = {"end": z_end, "start": z_start}
-    facts["3b ZOOM 16 detents an octave, about the point moved last: END, then START"] = (
-        z_end["focus"] == 1 and z_end["ok"] and z_start["focus"] == 0 and z_start["ok"])
+    notes["3b"] = {"end": z_end, "start": z_start, "deep": z_deep}
+    facts["3b ZOOM 16 detents an octave, a detent at a time, about the point moved last (END, then START; END to the deepest and back), within 2 % of the view"] = (
+        z_end["focus"] == 1 and z_end["ok"] and z_start["focus"] == 0 and z_start["ok"] and z_deep["ok"])
 
     # 4. follow: a played note picks its slice
     vt_stock = m.read(VOICE_TRACK, 64)           # put back after: stock's frame builder derives the
