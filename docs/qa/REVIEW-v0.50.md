@@ -10,7 +10,8 @@ stock firmware in this session, so nothing below was checked against the DSP pro
 measured**. `DN2-Rift-bench` was refused again (a scheduled run cannot add a repository); the users' reports were
 read from QA's assessment of 2026-12-05 in the owner's project and are named by id only. Run here:
 `junction/live.py`, `RETRIG_FADE` on against off (six types, rolls of 8, 31 and 63 ms, MEM 0 to 127, about 150
-renders: the step at each retrigger, the peak, a lone hit sample for sample). Each finding says "read" or "run".
+renders: the step at each retrigger, the peak, a lone hit sample for sample), and a patched copy of it for R-B1's
+proposed fix (63 renders). Each finding says "read" or "run".
 
 ## 1. Headline
 
@@ -41,7 +42,7 @@ What a player or the gate would meet, most important first:
   the old tail's step but the retriggered hit does not start at 0 as a lone hit does: KICK's step at the
   retrigger is 0.08 to 0.40 of full scale (v0.49: 0.41 to 0.75; largest step in a lone hit: 0.027). With MEM up
   it is sometimes worse than the cut: KICK, MEM 64 and 96, 31 ms: 0.111 -> 0.194 and 0.042 -> 0.148. "No longer
-  clicks" is too strong; a one-line change to the fade's start value closes it (section 2).
+  clicks" is too strong; a small change to the fade's start value brings it to 0.004 to 0.023 (rendered in the model; section 2).
 - **R-B2. The fade is added after the output's ceiling, so a roll passes it (run).** "Never past -0.9 dB
   whatever the knobs" no longer holds on a retrigger block: 1.20 (CLAP, LAYER 127), 1.11 (SNARE, LAYER 127),
   1.05 (HAT at its defaults) on rolls of 1.3 to 25 ms. v0.49's largest was 0.9.
@@ -140,19 +141,36 @@ Cause: a lone hit's first sample is 0.0 (KICK and TOM, four fresh voices each). 
 starts. So the fade's start value, `xl x (1 - mem)`, is a guess at what continues, and it is wrong in both
 directions.
 
-Fix (not rendered through the DSP; by arithmetic on the renders above): take the fade from the step itself. On a
-trigger block, after the first sample is computed: `fd = xl - y`, then the same 32-step ramp. The step at the
-retrigger is then the cut's divided by 32 whatever MEM and the filters hold: 0.023 for the worst row above,
-under a lone hit's own. It also removes the `(1 - mem)` multiply. HAT's step is its own strike (0.57 against a
-lone hit's 0.85) and is not a fault.
+Fix, rendered in a patched copy of the model (second commit; not through the DSP, so it is a proposal and
+not a commit to port): take the fade from the step itself. On a trigger block, after the first sample is
+computed, `fd = xl - y`, then the same 32-step ramp; the `(1 - mem)` multiply goes. Step at the retrigger, four
+hits, rolls of 8 / 31 / 63 ms:
+
+| | cut (v0.49) | fade (v0.50) | proposed |
+|---|---|---|---|
+| KICK | 0.746 0.410 0.474 | 0.402 0.083 0.162 | 0.023 0.013 0.015 |
+| KICK MEM 64 | 0.374 0.111 0.242 | 0.154 0.194 0.107 | 0.012 0.004 0.008 |
+| TOM | 0.147 0.276 0.457 | 0.133 0.057 0.064 | 0.005 0.009 0.014 |
+| TOM MEM 64 | 0.092 0.140 0.222 | 0.060 0.047 0.039 | 0.003 0.004 0.007 |
+| SNARE LAYER 127 | 0.047 0.137 0.092 | 0.033 0.074 0.068 | 0.002 0.004 0.003 |
+| CLAP LAYER 127 | 0.126 0.049 0.003 | 0.091 0.045 0.004 | 0.004 0.002 0.000 |
+| HAT | 0.242 0.634 0.684 | 0.461 0.561 0.569 | 0.008 0.020 0.021 |
+
+KICK and TOM come under or near a lone hit's own largest step (0.027, 0.011). A lone hit of all six types stays
+sample for sample. Two cautions. HAT: its step at a retrigger is mostly its own strike (a lone hat's largest
+step is 0.85), and the proposed form takes that first-sample edge off a retriggered hat: for the owner's ear
+before it is taken for HAT and CYMBAL, or keep it to KICK, TOM, SNARE and CLAP. And the ceiling: the proposed
+form passes it too (R-B2). Renders for the ear were sent to the owner: KICK and KICK MEM 64, a 31 ms roll, the
+three forms.
 
 ### R-B2 (B, run). The fade is outside the ceiling
 
 `live.py:637-640`: `y = _sat(y x OUT_IN) x OUT_CEIL`, then `y = y + fd`. Largest |y| over rolls of 1.3 to 25 ms:
 CLAP LAYER 127 1.198, SNARE LAYER 127 1.112, HAT defaults 1.052, KICK defaults 0.887. Whether the track's chain
 clips over 1.0 was not checked here; the line's own comment ("bounded: never past -0.9 dB whatever the knobs")
-is now untrue, and a fast hat roll is ordinary playing. With R-B1's fix the fade is `xl - y` and the sum is
-between `xl` and `y`, both under the ceiling, so one change closes both.
+is now untrue, and a fast hat roll is ordinary playing. The proposed form of R-B1 does not cure it (rendered: HAT 1.172 on a 31 ms roll, CLAP LAYER 127 0.951,
+SNARE LAYER 127 0.777; KICK and TOM unchanged at 0.52 to 0.59). Either form needs the sum held to `OUT_CEIL`
+(a clip of the sum, one MIN and one MAX on trigger blocks only), or the fade added before `_sat`.
 
 ### D-B4 (B, read). A kill cannot be seen or counted
 
@@ -271,16 +289,17 @@ None done: no runner here, so nothing could carry the cost and the proof the cha
   written from the output buffer (`outp - 1`, as SILT's does) and use `xl` at `cnt0 = 32`. Saves one store a
   sample on every JUNCTION voice, always; bit for bit (emit only). Under an hour with the runner.
 - **O2. The entry test in `guard.around`** (section 4). Saves a late voice's whole prologue, for every machine.
-- **O3. R-B1's fade from the step** drops a multiply and the `fd != 0` reload on trigger blocks; a sound change
-  on retriggers only, for the owner's ear (renders from `live.py`: KICK and TOM rolls at 8, 31 and 63 ms, MEM 0
-  and 64, before and after).
+- **O3. R-B1's fade from the step** drops a multiply on trigger blocks; a sound change on retriggers only, for
+  the owner's ear (rendered from a patched `live.py`; the numbers are in R-B1). Model and DSP together, with the
+  two-hit bit-for-bit test as its proof: an hour or two with the runner.
 
 ## 6. For the build session
 
 1. `dcrush`: a run with TAIL poked (0.29 P and 0.5 P); `end_max` held to `P - TAIL - P/16` plus a slack under
    P/16 at K1 (D-B1, D-B2).
 2. One kill a machine, held as a ramp and an ended voice, with `DEADLINE = False` as the control (D-B1).
-3. `live.py:638`: `fd = xl - y` at the block's first sample; the test with its control (R-B1, R-B2).
+3. `live.py:638`: `fd = xl - y` at the block's first sample, the sum held to `OUT_CEIL`; the test with its control;
+   HAT and CYMBAL by the owner's ear (R-B1, R-B2).
 4. A kill counter in the guard's spare words; `dcrush` asserts 0 at K2 SAFE (D-B4).
 5. Release note and manual: "JUNCTION, SILT and FASCIA no longer run the DSP over"; beside GUARD OFF, that the
    deadline ends voices for the note; "a retriggered drum clicks far less", unless item 3 is taken (D-C1, R-B1).
