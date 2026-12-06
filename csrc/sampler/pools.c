@@ -665,15 +665,21 @@ static int apply(int kind, int slot)
     u8 *dir = smp_pl_dirp();
     copy(dir, W_DIR, DIR_BYTES);
     smp_dir_ok = 1;
-    /* RIFT v0.50 (the owner, 2026-12-06): the recordings' area is the open project's alone; this list's takes
-     * there leave it (link.c smp_area_leave: emptied, then back from +DRIVE > RECORDED into the pool's room) */
-    extern int smp_area_leave(void);
-    if (src >= 0)
-        smp_area_leave();
     for (int k = 0; k < POOL_SLOTS; k++) {
         EXPECT[k] = W_SUMS[k];
         copy(EXPECT_E(k), dir + 8 + 16 * (u32)k, 16);
     }
+    /* RIFT v0.50 (the owner, 2026-12-06: the recordings' area is the open project's alone; the v0.50 review's 2K-A1,
+     * 2K-A2, 2K-B1): this list's takes in the area are checked against their sums before they play (one with no sum
+     * is held silent: another project may have recorded over it), nothing is emptied, and those with a +DRIVE >
+     * RECORDED copy come back from it into the pool's room (link.c smp_area_leave; its queue started again at
+     * every switch, a NEW's too) */
+    extern int smp_area_slot(int k), smp_area_leave(void);
+    for (int k = 0; k < POOL_SLOTS; k++)
+        if (smp_area_slot(k) && !EXPECT[k])
+            EXPECT[k] = 0xFFFFFFFFu;            /* (no sum: no frames can match it; held silent, kept) */
+    smp_area_leave();
+
     if ((fl & F_META) && meta_place_ok(dir)) {
         copy(smp_pl_metap(), W_META, META_ROOM);
         u32 n = (le32(dir + META_PTR + 8) + 511u) & ~511u;

@@ -1674,22 +1674,14 @@ u32 smp_rec_place(int dest, u32 *room)
  * happen: smp_rec_place leaves them out always. Reads only (the RECORDER's NO ROOM line) */
 int smp_rec_held(int dest)
 {
-    u32 r0, r1, r2, r3;
+    u32 r0, r2;
     smp_rec_place(dest, &r0);
     if (r0 >= 0x10000u)
         return 0;                                    /* (nothing holds it: there is room) */
-    place_skip = 1;
-    smp_rec_place(dest, &r1);
-    place_skip = 2;
+    place_skip = 2;                                  /* (the review's C: other lists are left out always) */
     smp_rec_place(dest, &r2);
-    place_skip = 3;
-    smp_rec_place(dest, &r3);
     place_skip = 0;
-    if (r1 >= 0x10000u)
-        return 1;
-    if (r2 >= 0x10000u)
-        return 2;
-    return r3 >= 0x10000u ? 3 : 0;
+    return r2 >= 0x10000u ? 2 : 0;
 }
 
 /* from rec.c when a recording is done: into slot SLOT, its frames at OFF bytes into the
@@ -2383,16 +2375,18 @@ static u32 rl_addr[RLQ] __attribute__((section(".data")));          /* its frame
 static u32 rl_head __attribute__((section(".data"))) = 0, rl_tail __attribute__((section(".data"))) = 0;
 static int lp_move __attribute__((section(".data"))) = 0;           /* 1: lp_k is a move into lp_slot */
 static u32 lp_from __attribute__((section(".data"))) = 0;           /* .. and its frames' address before */
-/* RIFT v0.50: a loaded project's takes that were in the recordings' area (smp_area_leave): each slot emptied at
- * once (the area is no project's but the open one's, so its frames may be another's take now) and queued to come
- * back from its +DRIVE > RECORDED copy into the pool's own room, its entry as it was but for the address. The copy
- * is found by the slot's identity (LIBID: the library sum mixed with the area address rs_poll saw), once the
- * library is read. A take with no copy (made before v0.46, or RECORDED full) cannot come back: its slot stays
- * empty, never another project's frames */
+/* RIFT v0.50: a loaded project's takes that are in the recordings' area (smp_area_leave). The area is no project's but
+ * the open one's, so a take there may have been recorded over since its project was left. Nothing is emptied (the
+ * v0.50 review's 2K-A1, 2K-A2: a take the list names stays named, so nothing is lost by a load or by leaving again
+ * before it is back): pools.c's apply makes the loader check each such take's frames against the sum its list
+ * recorded (one with no sum is held silent: smp_pl_hold), so it plays only when whole, never as another project's
+ * frames; and a take whose +DRIVE > RECORDED copy the library holds (found by its LIBID: the library sum mixed with
+ * the area address rs_poll saw) is queued to come back from that copy into the pool's own room, the entry as it was
+ * but for the address. A take changed since its list was read (trimmed, re-recorded) is left as it is */
 #define LIB_CAP_LINK 16384                                        /* lib.c's LIB_CAP */
+extern unsigned char smp_rec_fate[127];
 extern u32 smp_lib_sum(int k);
 static u32 lib_id(u32 sum, u32 addr);
-extern unsigned char smp_rec_fate[127];
 static u8 ar_on[POOL_SLOTS] __attribute__((section(".data")));
 static u32 ar_id[POOL_SLOTS] __attribute__((section(".data")));
 static u32 ar_addr[POOL_SLOTS] __attribute__((section(".data")));
@@ -2416,7 +2410,7 @@ u32 smp_lp_queued __attribute__((section(".data"))) = 0;    /* ever queued (the 
 int smp_area_leave(void)
 {
     int n = 0;
-    ar_gen++;
+    ar_gen++;                                        /* (also at a NEW: another project's queue never fills it, 2K-B1) */
     for (int k = 0; k < POOL_SLOTS; k++)
         ar_on[k] = 0;
     if (!dir_ok)
@@ -2433,20 +2427,26 @@ int smp_area_leave(void)
             ar_addr[k] = le32(e);
             ar_on[k] = 1;
             smp_ar_queued++;
-        } else {
-            smp_ar_lost++;
+            n++;
         }
-        for (int j = 0; j < 16; j++)                 /* empty now: never the area's frames under its name */
-            e[j] = 0;
-        if (k < REC_FIRST)
-            put_le32(LIBID(k), 0);
         if (k < 127)
             smp_rec_fate[k] = 0;
-        n++;
     }
-    if (n)
-        dir_due = 1;
     return n;
+}
+
+/* RIFT v0.50: slot K's frames lie in the recordings' area (pools.c's apply) */
+int smp_area_slot(int k)
+{
+    return k >= 0 && k < POOL_SLOTS && is_recording((u32)k);
+}
+
+static int same16(const u8 *a, const u8 *b)
+{
+    for (int j = 0; j < 16; j++)
+        if (a[j] != b[j])
+            return 0;
+    return 1;
 }
 
 /* the next queued take whose library copy is found -> its slot (*LK the entry), -1 none ready; a take whose copy
@@ -2460,7 +2460,7 @@ static int ar_next(int *lk)
         if (!ar_on[s])
             continue;
         ar_on[s] = 0;
-        if (!smp_slot_empty(s)) {                    /* the slot filled meanwhile: it stays as it is */
+        if (!same16(ENTRY(s), ar_e[s])) {            /* changed since (trimmed, re-recorded, emptied): as it is */
             smp_ar_lost++;
             continue;
         }
@@ -2473,7 +2473,8 @@ static int ar_next(int *lk)
                 return s;
             }
         }
-        smp_ar_lost++;
+        smp_ar_lost++;                               /* no copy in the library: it stays as it is */
+        return -1;                                   /* (one take a pass: the review's C, a library's whole scan each) */
     }
     return -1;
 }
@@ -2687,7 +2688,7 @@ static void lp_poll(void)
             u32 bytes = (le32(ar_e[s] + 4) * (ar_e[s][12] ? 2u : 4u) + 511u) & ~511u;
             u32 off = pool_room(bytes);
             if (!off) {
-                smp_ar_lost++;                       /* the pool full: its slot stays empty */
+                smp_ar_lost++;                       /* the pool full: it stays where it is (checked by its sum) */
                 return;
             }
             lp_k = lk;
@@ -2781,10 +2782,9 @@ static void lp_poll(void)
         return;
     if (lp_move == 2) {                              /* RIFT v0.50: a take back: its entry as it was, at its new place */
         u8 *e = ENTRY(lp_slot);
-        if (lp_from == ar_gen && smp_slot_empty(lp_slot)) {
-            for (int j = 0; j < 16; j++)
-                e[j] = ar_e[lp_slot][j];
+        if (lp_from == ar_gen && same16(e, ar_e[lp_slot])) {
             put_le32(e, SMP_POOL_DDR + lp_off);
+            pl_bad[(u32)lp_slot >> 5] &= ~(1u << (lp_slot & 31));   /* (held silent until now: whole again) */
             if (e[13] && !(e[14] & 1))
                 e[13] = 0;                           /* (a slice table kept after its frames did not come with them) */
             if (lp_slot < REC_FIRST)
@@ -2798,7 +2798,7 @@ static void lp_poll(void)
             one_due = lp_slot;
             smp_ar_back++;
         } else {
-            smp_ar_lost++;                           /* another project since, or the slot filled: left as it is */
+            smp_ar_lost++;                           /* another project since, or the slot changed: left as it is */
         }
         lp_k = -1;
         lp_move = 0;

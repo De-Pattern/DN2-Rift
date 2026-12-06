@@ -170,14 +170,16 @@ are v0.37's format, every entry's frames whole). Coming back:
   only decided when a failed LOAD reloads the current pool.)
 - **Slots changed behind the OS's back** (DNX/Transfer writing `/projects/N`, COPY/PASTE,
   CLEAR or DELETE of a stored slot) keep their old list until the project there is saved
-  again; a deleted project's list keeps its extents reserved (space, not data).
+  again; a deleted project's list keeps its extents reserved (space, not data), outside the recordings' area
+  (RIFT v0.50: inside it, nothing of another project's is reserved; below).
 - **The recordings' area is the open project's alone (RIFT v0.50, the owner: "the 32mb record space MUST
   clear with a new project").** v0.38..v0.49 kept every list's takes in it reserved, deleted projects' too,
   so many projects with takes left a new, empty project NO ROOM. Now `smp_rec_place` leaves other lists out,
-  and a list's takes in the area leave it when it is loaded (`smp_area_leave`): emptied at once, then back
-  from their +DRIVE > RECORDED copy (found by the slot's LIBID) into the pool's own room, the entry as it was
-  but for the address. A take with no copy (made before v0.46, or RECORDED full) comes back empty, never as
-  another project's frames. (The pools step's facts 13 and 14.)
+  and a loaded list's takes in the area (`apply`, `smp_area_leave`; the v0.50 review's 2K-A1, 2K-A2) stay
+  named: each plays only when its frames match its list's sum (one with no sum is held silent, never played
+  as another project's frames), and one whose +DRIVE > RECORDED copy the library holds (found by the slot's
+  LIBID) comes back from that copy into the pool's own room, the entry as it was but for the address. A load
+  empties nothing. (The pools step's facts 13 and 14.)
 - **The pool image is still 400 MB for all projects together**: samples of every project's
   list share it. LOAD TO PROJECT says FULL when the 400 MB are used, as before.
 - **A switch reloads what is not resident**: after a power-on, the first LOAD of a project
