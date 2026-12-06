@@ -688,6 +688,12 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
         p.iconst(11, IDLE_FLOOR)
         p.ifz(10, "NE", lambda: p.e("R11 = PASS R13;"))
         _floor_after_mode(p)                   # RIFT v0.41: LOOSE eases the last cost, never the floor
+        # RIFT v0.50 (the v0.50 review's D-B3): already past the deadline: "now" made far past any limit, so the walk's
+        # test leaves the voice out by its own path in every GUARD mode (once here, in the leaf: fascia.asm's room)
+        p.ld(11, HARD)                         # (R10, the trigger bit, kept for expect() and _mask_only)
+        p.ld(12, LIMIT)
+        p.iop(11, 11, "MAX", 12)
+        p.if_(8, "GT", 11, lambda: p.iconst(8, 1 << 29), kind="i")
     p.iconst(13, stamp)
     p.st(GSTAMP, 13)                           # RIFT v0.31: this slot's machine
     p.iconst(13, floor)                        # R13: the least on a trigger block
@@ -695,7 +701,6 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
     if expect is not None:
         expect(p)                              # may raise R9 (keeps R8); R10 is not 0 on a trigger block
     _mask_only(p, floor)                       # RIFT v0.41: the GUARD's OFF (LOOSE's easing is in gbefore); a strike its floor less P/8 (QA B1)
-    past_hard(p, shared)                       # RIFT v0.50 (D-B3): past the deadline already: left out, not entered
     p.iop(8, 8, "+", 9)
     p.ld(10, limit)
     p.e("COMP(R8, R10);")

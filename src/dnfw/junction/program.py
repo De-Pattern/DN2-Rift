@@ -378,7 +378,6 @@ class JG(OP.OG):
             p.ld(0, C["trig"])
             p.ifz(0, "NE", note_on)
             if LV.RETRIG_FADE:                  # (R-B1: the step itself at the first sample; only the four types)
-                self.iset(self.M("fpend", isint=True), 0)
 
                 def ty_ok():
                     self.ld(0, self.e(0))
@@ -1532,7 +1531,7 @@ class JG(OP.OG):
                 self.deadline()
             if DEADLINE:
                 self.icmp(self.M("dead", isint=True), "EQ", 0, compute, lambda: (
-                    self.set(self.M("dl"), self.M("dl") - self.M("dst")), self.set(c("y"), self.M("dl"))))
+                    self.set(self.M("dl"), self.M("dl") * k(0.75)), self.set(c("y"), self.M("dl"))))   # (-60 dB in 24 samples)
             else:
                 compute()
             self.ptr(4, "outp")
@@ -1545,9 +1544,8 @@ class JG(OP.OG):
             p.iconst(12, 1)
             p.iop(13, 12, "+", 13)
             self.st(Vi("n"), 13)
-        if DEADLINE:
+        if DEADLINE:                            # (dl: the last sample out, kept from the block before in MET)
             self.iset(self.M("dead", isint=True), 0)
-            self.set(self.M("dl"), self.M("xl"))
         p.loop(C["cnt0"], BLOCK, sample)
         if DEADLINE:                            # RIFT v0.50: a voice that met the deadline faded out and ends here
             self.icmp(self.M("dead", isint=True), "NE", 0, lambda: self.iset(V("on"), 0))
@@ -1685,13 +1683,6 @@ class JG(OP.OG):
             def die():
                 G.count_kill(p)
                 self.iset(self.M("dead", isint=True), 1)
-                p.ld(0, C["cnt0"])
-                p.iconst(12, 0)
-                p.float_(0, 0, 12)
-                self.call_at("recip", 0)
-                self.ld(1, self.M("dl"))
-                p.fop(0, 1, "*", 0)
-                self.st(self.M("dst"), 0)
             p.if_(8, "GT", 10, die, kind="i")
         p.ld(0, C["cnt0"])
         p.iconst(1, 7)

@@ -1564,7 +1564,7 @@ class SG(OP.OG):
                 self.deadline()
 
             def dead_s():                       # the rest of the block: the last sample out, fading to 0
-                self.set(c("dl"), c("dl") - c("dst"))
+                self.set(c("dl"), c("dl") * k(0.75))   # (-60 dB in 24 samples)
                 p.ld(0, C["dl"])
                 p.ld(12, C["outp"])
                 p.seti(3, 12)
@@ -1622,20 +1622,11 @@ class SG(OP.OG):
                 p.seti(3, 12)
                 p.ldi(1, -1, 3)                 # the last sample written this block
                 p.st(C["dl"], 1)
-                p.ld(0, C["cnt0"])
-                p.iconst(12, 0)
-                p.float_(0, 0, 12)
-                self.call_at("recip", 0)
-                p.ld(1, C["dl"])
-                p.fop(0, 1, "*", 0)
-                p.st(C["dst"], 0)
             p.if_(8, "GT", 10, die, kind="i")
         p.ld(0, C["cnt0"])
         p.iconst(1, 7)
-        p.iop(0, 0, "AND", 1)
-        p.iconst(1, BLOCK)
-        p.ld(2, C["cnt0"])
-        p.ifz(0, "EQ", lambda: p.if_(2, "NE", 1, check, kind="i"))
+        p.iop(1, 0, "AND", 1)
+        p.ifz(1, "EQ", lambda: (p.iconst(1, BLOCK), p.if_(0, "NE", 1, check, kind="i")))
 
     def bowf(self) -> None:
         """bow += (tgt - bow) (att if tgt != 0 else rel)"""

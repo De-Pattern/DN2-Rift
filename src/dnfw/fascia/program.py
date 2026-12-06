@@ -1134,7 +1134,7 @@ class FP(Gen):
         p.ld(0, C["idx"])
         p.iconst(1, 3)
         p.iop(1, 0, "AND", 1)
-        p.ifz(1, "EQ", lambda: p.ifz(0, "NE", check))
+        p.ifz(1, "EQ", lambda: p.ifz(0, "NE", lambda: p.call("fdl", check)))   # (one copy: fascia.asm's room)
 
     def _mstart(self) -> None:
         """u0 = I0's modes (from the body pointer word 'u2'), u1 = the coefficients"""
