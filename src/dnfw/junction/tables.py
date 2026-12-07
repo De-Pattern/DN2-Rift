@@ -994,6 +994,11 @@ MODS_V050 = {
     "POL": (("inj", 0b10101010, "mulq", -2.0), ("inj", 0b10101010, "add", -0.6)),
 }
 V050_TYPES = ("KICK", "SNARE", "CLAP", "TOM")
+# RIFT v0.52 (the v0.49 review's 2K-B1, Discord Q-R-3's neighbour): TOM's LAYER did nothing (its circuit has no breakdown, so
+# pf and tr have nothing to move). On TOM it raises the nodes' voltage swing (pv), x 1 at 0 (bit for bit as before) to x 4 at 127:
+# measured in the model, rms 0.138 -> 0.355, the -40 dB tail 1.49 -> 2.0 s, the centroid 317 -> 543 Hz (a fuller, longer,
+# brighter body), the peak 0.65 (under the 0.9 ceiling)
+MODS_V052_TOM = {"LAYER": (("pv", 0, "mulq", 3.0),)}
 
 
 # -- compiled: what the DSP's table holds, and what live.Hit reads (one source for both) -----------------------
@@ -1047,7 +1052,8 @@ def compiled(ty: str, types: tuple, own: dict, circ: dict, shared: tuple) -> dic
             rows.append((idx, TARGETS.index(tgt), which, KINDS.index(kind), amt))
     # a name both own and SYN2 (KICK's BODY? no; TOM's BODY is SYN2, its RING own): each its own rows above
     for i, nm in enumerate(shared):
-        for (tgt, which, kind, amt) in (MODS_V050 if ty in V050_TYPES and nm in MODS_V050 else MODS_SHARED)[nm]:
+        for (tgt, which, kind, amt) in (MODS_V052_TOM if ty == "TOM" and nm in MODS_V052_TOM else
+                                        MODS_V050 if ty in V050_TYPES and nm in MODS_V050 else MODS_SHARED)[nm]:
             rows.append((16 + i, TARGETS.index(tgt), which, KINDS.index(kind), amt))
     rows.sort(key=lambda r: r[0])
     return dict(n=n, e_base=len(b["edges"]), topo=topo, inj_pat=inj_pat, rows=rows, **{k: b[k] for k in

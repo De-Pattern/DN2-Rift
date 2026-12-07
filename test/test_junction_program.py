@@ -262,11 +262,10 @@ def test_v049_the_fast_edge_with_junc_trans(ty):
     assert first is None, (ty, first)
 
 
-@pytest.mark.parametrize("ty,knob", [(t, k) for t in ("KICK", "SNARE", "CLAP", "TOM") for k in ("LAYER", "SLEW", "POL")
-                                      if (t, k) != ("TOM", "LAYER")])
+@pytest.mark.parametrize("ty,knob", [(t, k) for t in ("KICK", "SNARE", "CLAP", "TOM") for k in ("LAYER", "SLEW", "POL")])
 def test_v049_layer_slew_pol_are_heard(ty, knob):
     """RIFT v0.49 (its review's 2K-B1): each of LAYER, SLEW, POL at 127 moves the drum from its default by more than
-    -40 dB of the default's level (TOM's LAYER has no target on TOM's circuit: the manual says so)"""
+    -40 dB of the default's level (v0.52: TOM's LAYER too, its own target, pv)"""
     d = L.render(ty, 0.5)
     m = L.render(ty, 0.5, **{knob: 127})
     n = min(len(d), len(m))
@@ -353,3 +352,10 @@ def test_v052_retrig_fade_against_its_control(ty):
     with_fade, cut = _retrig_steps(ty, True), _retrig_steps(ty, False)
     assert cut > 0.02, f"the control must show the click it guards against ({cut:.4f})"
     assert with_fade < cut / 4, (with_fade, cut)
+
+
+def test_v052_tom_layer_at_0_is_as_before():
+    """RIFT v0.52: TOM's LAYER at 0 is the drum as before, sample for sample (x 1)"""
+    a = L.render("TOM", 0.3)
+    b = L.render("TOM", 0.3, LAYER=0)
+    assert np.array_equal(a.view(np.uint32), b.view(np.uint32))
