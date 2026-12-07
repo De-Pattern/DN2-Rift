@@ -562,8 +562,11 @@ def main() -> int:
             objs = sorted([*(ROOT / "csrc/waverider/sharc").glob("*.asm"), *(ROOT / "csrc/waverider/sharc").glob("*.json"),
                            ROOT / "src/dnfw/waverider/sharc_code.json", ROOT / "src/dnfw/fascia/tables.json"])
             before = {f: hashlib.sha256(f.read_bytes()).hexdigest() for f in objs if f.is_file()}
-            gens = [[sys.executable, f"scripts/gen_{g}_asm.py"] for g in ("fascia", "smear", "mverb", "smp", "perc")
-                    if (ROOT / f"scripts/gen_{g}_asm.py").is_file()]
+            # (the v0.52 review's G-C1: every gen_*_asm.py but the retired machines', not a list by hand: ping was missing)
+            order = ("fascia", "smear", "mverb", "smp", "perc", "ping")      # (the laptop workflow's order, ping after)
+            found = {f.stem[4:-4] for f in (ROOT / "scripts").glob("gen_*_asm.py")} - {"cz", "gran", "rings"}
+            assert found == set(order), f"a generator not in code-fresh's order: {sorted(found ^ set(order))}"
+            gens = [[sys.executable, f"scripts/gen_{g}_asm.py"] for g in order]
             gens.append([sys.executable, "scripts/gen_waverider_sharc.py", "--assemble"])
             rc_g, out_g = 0, ""
             for g in gens:
@@ -573,7 +576,7 @@ def main() -> int:
                        before.get(f) != hashlib.sha256(f.read_bytes()).hexdigest()]
             gate("DSP objects current", rc_g == 0 and not changed,
                  "every generator gives the committed object" if rc_g == 0 and not changed else
-                 (f"stale, now regenerated: {changed}" if changed else out_g.strip()[-400:]))
+                 (f"stale, now regenerated in the tree (commit them, build again): {changed}" if changed else out_g.strip()[-400:]))
         # and the file under test is what this tree builds, byte for byte (so every step below
         # tests these sources, not an older build of them)
         if wanted("rebuild"):

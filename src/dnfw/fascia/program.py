@@ -456,7 +456,10 @@ def fi(a) -> E:
     return Un("float", a)
 
 
-DEAD_RUN = 4              # RIFT v0.51 (the v0.51 review's G-B1): DEAD_RESUME for 3 blocks in a row; the 4th ends the note
+DEAD_RUN = 1 << 30        # RIFT v0.51 (the v0.51 review's G-B1): DEAD_RESUME for 3 blocks in a row; the 4th ended the note.
+                          # RIFT v0.52 (Discord Q-R-12: the runner's qr12 at twice the instructions, a held FASCIA pad
+                          # ended by the 4th and silent for the rest of its note, long after the load went): never ended
+                          # by the deadline; each block it meets fades, and the note plays on when the frame has room
 DEAD_RESUME = True        # RIFT v0.51 (the v0.50 review's T-B3): a voice the deadline met fades this block and plays on
                           # next block (as the guard's left-out path), not ended for its note; False: v0.50's end
 DEADLINE = True           # RIFT v0.50: past guard.HARD the modes stop and the voice fades out and ends (emit only)
@@ -2708,7 +2711,13 @@ class FP(Gen):
         ck = lambda f: Mv("i", 2, VOICE["CK"] + CLK[f])
         clk_done = lambda then: self.iflag(V("clk"), lambda: (
             self.ld(0, ck("k")), self.ld(1, ck("len")), p.if_(0, "GE", 1, then, kind="i")), then)
-        self.iflag(ci("excdone"), lambda: clk_done(maybe))
+        # RIFT v0.52 (Discord Q-R-12; qr12 at twice the instructions: a held FASCIA pad ended on a block the deadline met,
+        # its modes skipped and its block quiet for that reason alone, and silent for the rest of its note): the IDLE
+        # rule is not asked on such a block
+        if DEADLINE:
+            self.iflag(ci("excdone"), lambda: clk_done(lambda: self.icmp(V("dead"), "EQ", 0, maybe)))
+        else:
+            self.iflag(ci("excdone"), lambda: clk_done(maybe))
         # the click, straight to the output
         self.iflag(V("clk"), lambda: (self.ld(0, ck("k")), self.ld(1, ck("len")),
                                       p.if_(0, "LT", 1, lambda: self.rt("click", lambda: self.click()), kind="i")))
@@ -2817,8 +2826,15 @@ class FP(Gen):
         def fault():
             self.iset(V("on"), 0)
             self.fill("Z", 0)
-        self.iflag(ci("pon"), fault)
-        self.iflag(ci("ended"), lambda: self.iset(V("on"), 0))
+        if DEADLINE:                            # RIFT v0.52 (Q-R-12, qr12 at K 2): a block the deadline cut short fails the
+            # fault test (its modes not run); its block is zeroed, the voice kept, as a left-out block is (it ended the note)
+            self.iflag(ci("pon"), lambda: self.icmp(V("dead"), "EQ", 0, fault, lambda: self.fill("Z", 0)))
+        else:
+            self.iflag(ci("pon"), fault)
+        if DEADLINE:                            # RIFT v0.52 (Q-R-12): never ended on a block the deadline cut short
+            self.iflag(ci("ended"), lambda: self.icmp(V("dead"), "EQ", 0, lambda: self.iset(V("on"), 0)))
+        else:
+            self.iflag(ci("ended"), lambda: self.iset(V("on"), 0))
 
     def sign(self, dst: Mv, x: Mv) -> None:
         """np.sign: 1, -1, or +0 (for either zero)"""

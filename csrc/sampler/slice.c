@@ -1195,7 +1195,7 @@ u32 slc_keynotes(u32 kbd, u32 *vec, u32 k)
      * RIFT v0.52 (the owner): a SLICE or GRID track at SLCE NOTE, its keyboard FOLDED in C
      * CHROMATIC: TRIG k plays slice k, and each octave up from the middle 16 more (the note
      * 24 + slice - 1, which the DSP's rule turns into that slice, so a recorded trig replays
-     * it). A key past the last slice, or an octave below the middle, plays nothing. Stock's
+     * it). A key past the last slice plays nothing; an octave below the middle plays the first sixteen. Stock's
      * notes are asked first, for the octave: TRIG 9's note in a folded chromatic keyboard is
      * the octave's C (0x4020e320 row 0: key 8 -> 0) */
     slc_kb_c = k;
@@ -1219,8 +1219,9 @@ u32 slc_keynotes(u32 kbd, u32 *vec, u32 k)
             VEC_FREE(tv[0]);
             if (c < 0)
                 return 0;
-            int page = c >= (int)KB_C0 ? (c - (int)KB_C0) / 12 : -1;
-            int sl = page < 0 ? -1 : (int)k + 16 * page;
+            /* (the v0.52 review's S-C1: an octave below the middle plays the first sixteen, not sixteen dead keys) */
+            int page = c >= (int)KB_C0 ? (c - (int)KB_C0) / 12 : 0;
+            int sl = (int)k + 16 * page;
             slc_fold_keys++;
             if (sl < 0 || sl >= n || sl > 103)
                 return 0;                       /* past the last slice: silent ("in order" is the point) */

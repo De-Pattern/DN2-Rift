@@ -426,17 +426,18 @@ def run(cx):
     for nn in (4, 5, 7, 8, 16, 40):
         got_n = slices(nn)
         row = {"n": got_n}
-        for oct_up in (0, 1, 2):
+        for oct_up in (-1, 0, 1, 2):                # (the v0.52 review's S-C1: below the middle, the first sixteen)
             m.write(oobj + 0x491, bytes([(keep_o[0] + oct_up) & 0xFF]))
             got = [mine(k) for k in range(16)]
-            want = [[24 + 16 * oct_up + k] if 16 * oct_up + k < nn else [] for k in range(16)]
+            pg = max(oct_up, 0)
+            want = [[24 + 16 * pg + k] if 16 * pg + k < nn else [] for k in range(16)]
             row[f"oct+{oct_up}"] = got
             if got != want or got_n != nn:
                 ok_in_order = False
                 fold["bad"].append([nn, oct_up])
         m.write(oobj + 0x491, keep_o)
         fold["per_n"][nn] = row
-    facts["8 folded C chromatic: TRIG k plays slice k, an octave up 16 more, past the last slice nothing (4, 5, 7, 8, 16, 40 slices)"] = ok_in_order
+    facts["8 folded C chromatic: TRIG k plays slice k, an octave up 16 more, an octave down the first 16, past the last slice nothing (4, 5, 7, 8, 16, 40 slices)"] = ok_in_order
 
     # GRID at 16
     m.write(snd_ + 0xDE, bytes([12]))

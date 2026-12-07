@@ -16,3 +16,19 @@
 | (found at v0.50's publish) the DSP objects could be stale | taken | v0.50's commit held mverb.asm from before HALF_LEAF; the laptop's gate regenerates every object before building, so the gated file (b6cbc0c7) differed from a plain apply of 54b92236 and v0.50 was published from eb4d803cb (the same tree with its objects regenerated, which builds the gated file byte for byte). code-fresh now runs every generator and fails on a changed object (its first run on this tree failed on mverb: the control); v0.51's rc (e473efa65) and this tree have the fresh objects |
 | Q-R-3 HAT page 4 (QA's second option) | taken (manual) | measured in the model: at PROBE 100 page 4 moves HAT by -18 to -56 dB (JUNC, RAIL nothing); at PROBE 127 INJ -2.2 dB, BEHV -4.8, TOPO and QUAL -13.1, PICK -27.9. The manual now says so. Making page 4 drastic on HAT itself waits on the owner (pages 2 and 3 first, as he said) |
 | v0.49 2K-B1 TOM's LAYER dead | taken | TOM's LAYER raises the nodes' swing (pv, x 1 at 0 to x 4 at 127; `tables.MODS_V052_TOM`): rms 0.138 -> 0.355, the -40 dB tail 1.49 -> 2.0 s, centroid 317 -> 543 Hz, peak 0.65. LAYER 0 sample for sample as before (test); `test_v049_layer_slew_pol_are_heard` now holds all twelve; runner junction and dstress pass. Render sent to the owner |
+
+## The v0.52 review (`qa/v0.52`, REVIEW-v0.52.md)
+
+| item | decision | how / why |
+|---|---|---|
+| N-B1 a note-off on a left-out block is lost | taken | `guard.KEPT_OFF` (0x2DE164): `skipped()` keeps the slot's bit of the frame's note-off word, `keep_triggers()` ORs it into the next block's word and clears it, as KEPT does the note-ons. qr12: SILT on track 0 released at block 60 under the others' load rests (K 1, K 2 SAFE and LOOSE, K 3). No step for the off position (it is v0.51) |
+| Q-B1 qr12 cannot find a steal; OFF and K 3 not run; no note-off; no control | taken | the other tracks strike for 80 blocks (36..115); K 1 SAFE, K 2 SAFE and LOOSE, K 3 SAFE and OFF; a tapped SILT. Run on v0.51's rule it showed the reporters' symptom at K 2: the held FASCIA pad stolen at 64 and silent for 100 blocks, long after the others stopped. Hence G-Q12 below. The control is that run (its rows in this file's commit message) |
+| (found by Q-B1's step) a held walk voice stolen for the rest of its note | taken | `guard.STEAL_AT` 64 -> 1 << 30: a walk voice left out keeps its note and comes back when the frame has room (SHORT_STAMPS keep STEAL_SHORT; the deadline still ends a voice that would overrun). qr12 holds the pad's and STRATA's held notes back by themselves at K 1 and K 2 |
+| T-B1 a TOM saved with LAYER up gets louder | taken | the line in the manual and the release notes |
+| S-C1 below the middle octave, sixteen dead keys | taken (clamp) | below the middle the keys play slices 1..16; slicefine 8 checks an octave down |
+| G-C1 ping not in code-fresh | taken | the generators listed in the laptop workflow's order with ping, held against `scripts/gen_*_asm.py` (less cz, gran, rings) by an assert; the bench's workflow runs ping's too |
+| G-C2 no standing control; the tree rewritten | taken in part | the message says the tree now holds the regenerated objects; the standing control deferred (v0.53) |
+| S-C2 two NO ROOM strings that cannot appear | taken | HELD[1] and HELD[3] are UNLOAD ONE and FLEX BUFS |
+| S-C3 `smp_place_skip` in the fuzz list | deferred (v0.53) | with the fuzz's never-changes list |
+| item 6: counters for steals, KEEP_MAX drops, kept note-offs | deferred (v0.53) | steals no longer happen on the walk; KEPT_OFF's count and KEEP_MAX's on the FUNC line next |
+| item 8: v0.51's O1, G-B2.2, G-B2.3, C-B1.2 | deferred (v0.53) | O1 the per-sample dl store, TRIG_ROOM per machine, strikes vs STEAL_SHORT, the clip's cost row: each with a measurement on the runner |

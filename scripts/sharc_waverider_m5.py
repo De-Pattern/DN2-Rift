@@ -4688,6 +4688,15 @@ def ct_frame(sound, machines, ctr: dict, trig=(), fascias=None, offs=()) -> byte
             f.param(t, FSM.SLOTS[c][1], word)
         f.header(FR.NOTE, t, FB.note_word(note))
         f.header(FSP.VEL_OFFSET, t, FB.vel_word(vel))
+    if silts:
+        from dnfw.silt import bench as SIB       # noqa: PLC0415
+        from dnfw.organ import live as OL        # noqa: PLC0415
+        for t, (kn, note) in silts.items():
+            f.header(FR.MACHINE, t, SLP.TYPE)
+            for w, ride in zip(SIB.knobs_words(kn), OL.RIDES):
+                f.param(t, FSM.SLOTS[ride][1], w)
+            f.header(FR.NOTE, t, FB.note_word(note))
+            f.header(FSP.VEL_OFFSET, t, 100 << 8)
     for t in trig:
         f.trigger(t, masks=(34,))
     for t in offs:                                # RIFT v0.41: the note-off (mask 36)
@@ -4857,11 +4866,12 @@ def step_spall(init, sound, machines) -> dict:
     return {"ok": all(checks.values()), "checks": checks, "numbers": res}
 
 
-def st_frame(sound, machines, spl: dict, trig=(), fascias=None, offs=()) -> bytes:
-    """RIFT v0.41: a frame: SPL = {t: (knobs, note)} on STRATA, FASCIAS = {t: (panel, note, vel)} on FASCIA"""
+def st_frame(sound, machines, spl: dict, trig=(), fascias=None, offs=(), silts=None) -> bytes:
+    """RIFT v0.41: a frame: SPL = {t: (knobs, note)} on STRATA, FASCIAS = {t: (panel, note, vel)} on FASCIA;
+    RIFT v0.52: SILTS = {t: (knobs, note)} on SILT"""
     from dnfw.fascia import bench as FB          # noqa: PLC0415
     from dnfw.strata import bench as SB           # noqa: PLC0415
-    t0 = STRP.TYPE if 0 in spl else FSM.TYPE
+    t0 = STRP.TYPE if 0 in spl else SLP.TYPE if silts and 0 in silts else FSM.TYPE
     f = base_frame(sound, machines, t0=t0, trigger=False)
     for t, (kn, note) in spl.items():
         f.header(FR.MACHINE, t, STRP.TYPE)
@@ -6176,12 +6186,15 @@ def step_dhold(init, sound, machines) -> dict:
 
 
 def step_qr12(init, sound, machines) -> dict:
-    """RIFT v0.52 (Discord Q-R-12, a second report of Q-R-11, QA's note of 2026-12-07): FASCIA and STRATA "disappear
-    shortly after being selected ... upon interacting with any other track, it fades out again", back only after a
-    machine change. FASCIA on track 0 and STRATA on track 1 each struck at block 2 and held; FASCIA on track 2 (the
-    other track) struck every 4 blocks from block 20; FASCIA on track 3 too; the other tracks stop at 70; tracks 0 and 1 heard on (80..89, at K1), then fresh notes at block 90 heard at every K and mode (K2 SAFE and LOOSE: the overload case, where the guard leaves the held notes out every other block while the others ring: reported, not held); the clock at K x the
-    instructions (K 1 and 3), the GUARD SAFE, LOOSE and OFF. Held: after its fresh note each of tracks 0 and 1 is
-    heard (a voice silenced by state that a new note does not clear fails here)"""
+    """RIFT v0.52 (Discord Q-R-12, a second report of Q-R-11; QA's note of 2026-12-07; the v0.52 review's Q-B1, N-B1):
+    FASCIA and STRATA "disappear shortly after being selected ... upon interacting with any other track". FASCIA (a pad)
+    on track 4 and STRATA on track 1 struck at block 2 and held; FASCIA on tracks 2 and 3 struck from block 36 to 115
+    (80 blocks: a steal, at STEAL_AT 64, can happen); SILT on track 0 struck at 2 (its lines clear over 24 blocks) and released at 60, under that load;
+    fresh notes on tracks 4 and 1 at 160 (the others' rings over by about 140). The clock at K x the instructions: K 1 SAFE, K 2 SAFE and LOOSE, K 3 SAFE
+    and OFF. Held: at K 1 the held notes heard through the others and on after them; at every K the fresh notes
+    heard (track 4 not at K 3: a FASCIA pad alone does not fit that frame); and SILT released under load rests (N-B1:
+    v0.32..v0.51 lost a note-off that came on a left-out block, and the bow went on). No negative control in the step:
+    KEPT_OFF's off position is v0.51 (its SILT row at K 2 bows to the end)"""
     from dnfw.perc import guard as G
     from dnfw.sampler import machines as SMg
     from dnfw.strata import bench as STB          # noqa: PLC0415
@@ -6191,15 +6204,18 @@ def step_qr12(init, sound, machines) -> dict:
     pad = fsc_audition()["08_glass_harmonica"][0]
     other = fsc_audition()["20_snare_wires"][0]
     skn = STB.panel_knobs()
-    nb = 100
+    from dnfw.silt import bench as SIB            # noqa: PLC0415
+    sil = SIB.panel_knobs()
+    nb = 180
 
     def frame(b):
-        trig = [t for t, on in ((0, b in (2, 90)), (1, b in (2, 90)), (2, 20 <= b < 70 and b % 4 == 0),
-                                 (3, 20 <= b < 70 and b % 4 == 2)) if on]
-        return st_frame(sound, machines, {1: (skn, 48.0)}, trig=trig,
-                        fascias={0: (pad, 55.0, 0.9), 2: (other, 60.0 + (b // 4) % 5, 0.9), 3: (other, 64.0 + (b // 4) % 3, 0.9)})
+        trig = [t for t, on in ((4, b in (2, 160)), (1, b in (2, 160)), (2, 36 <= b < 116 and b % 4 == 0),
+                                 (3, 36 <= b < 116 and b % 4 == 2), (0, b == 2)) if on]
+        offs = [0] if b == 60 else []             # (the v0.52 review's N-B1: a note-off under load)
+        return st_frame(sound, machines, {1: (skn, 48.0)}, trig=trig, offs=offs, silts={0: (sil, 50.0)},
+                        fascias={4: (pad, 55.0, 0.9), 2: (other, 60.0 + (b // 4) % 5, 0.9), 3: (other, 64.0 + (b // 4) % 3, 0.9)})
     out, checks = {}, {}
-    for K, mode in ((1, 0), (2, 0), (2, 1)):
+    for K, mode in ((1, 0), (2, 0), (2, 1), (3, 0), (3, 2)):
         b_now = {"b": 0}
 
         def clock(r, K=K):
@@ -6220,27 +6236,30 @@ def step_qr12(init, sound, machines) -> dict:
             return frame(b)
         rr = run_blocks(init, fb, nb, extra_hooks=hooks)
         rr.pop("state", None)
-        rows = {t: "" for t in range(4)}
+        rows = {t: "" for t in range(5)}
         for b in range(nb):
             fv = rr["fsc"][b] if b < len(rr.get("fsc", [])) else {}
-            for t in range(4):
+            for t in range(5):
                 rows[t] += "x" if t in fv and V.peak(fv[t]["out"]) > 1e-4 else "."
         key = f"K{K} {('SAFE', 'LOOSE', 'OFF')[mode]}"
         out[key] = {"ok": rr["ok"], "rows": rows}
         print(f"    qr12 {key}: ok={rr['ok']}", flush=True)
-        for t, r in rows.items():
-            print(f"      t{t} {('FASCIA pad', 'STRATA', 'FASCIA other', 'FASCIA other')[t]:>12} {r}", flush=True)
+        for t, r_ in rows.items():
+            print(f"      t{t} {('SILT tapped', 'STRATA', 'FASCIA other', 'FASCIA other', 'FASCIA pad')[t]:>12} {r_}", flush=True)
         checks[f"{key}: every block returns"] = rr["ok"]
-        for t in (0, 1):
-            # the owner's case: a held note left out while the others play comes back once they stop, with no new note
-            # (v0.32..v0.51 stole it after STEAL_AT blocks in a row: silent until a new note or a machine change)
-            if K == 1:
-                checks[f"{key}: track {t}'s held note heard on once the other tracks stop (no new note)"] = rows[t][80:90].count("x") >= 5
-            checks[f"{key}: track {t} heard after its fresh note"] = rows[t][90:100].count("x") >= 5
+        for t in (4, 1):
+            if K == 1:                           # (at K 2 the pad and STRATA alone do not both fit: the pad waits; the walk's fairness is QA's)
+                checks[f"{key}: track {t}'s held note heard on once the other tracks stop (no new note)"] = rows[t][145:160].count("x") >= 8
+            if K < 3 or t == 1:                  # (at K 3 a FASCIA pad alone does not fit the frame)
+                checks[f"{key}: track {t} heard after its fresh note"] = rows[t][160:170].count("x") >= 5
+        # the v0.52 review's N-B1: SILT released at block 40, under the others' load: it rests (silent at the end, and heard before 36); before
+        # v0.52 a note-off on a block the guard left it out was lost and the bow went on
+        checks[f"{key}: SILT heard before the load"] = rows[0][26:36].count("x") >= 5
+        checks[f"{key}: SILT released under load rests"] = rows[0][150:180].count("x") == 0
         if K == 1:
-            for t in (0, 1):
+            for t in (4, 1):
                 checks[f"{key}: track {t} heard through the other track's notes (normal load)"] = (
-                    rows[t][20:70].count("x") >= 40)
+                    rows[t][36:116].count("x") >= 70)
     for k, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
