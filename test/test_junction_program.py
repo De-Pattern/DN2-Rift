@@ -323,3 +323,33 @@ def test_v051_two_slots_of_different_types_struck_again():
             want = v[s].block(B.knobs_seen(words), trig, B.FB.note_seen(60.0 if s == 0 else 72.0),
                               B.F(B.F(100) * L.INV127))
             assert np.array_equal(got[s].view(np.uint32), want.view(np.uint32)), (k, s)
+
+
+def _retrig_steps(type_, fade):
+    """a voice struck every 31 ms (46 blocks of 32 at 48 kHz) for 0.5 s: the largest step between
+    the sample before a retrigger and the first sample after it"""
+    from dnfw.junction import live as L
+    was = L.RETRIG_FADE
+    L.RETRIG_FADE = fade
+    try:
+        kn = L.knobs(type_)
+        v = L.Voice()
+        every = max(1, int(0.031 * L.FS) // L.SUB)
+        last, worst = 0.0, 0.0
+        for b in range(int(0.5 * L.FS) // L.SUB):
+            blk = v.block(kn, trig=(b % every == 0), note=48.0, vel=1.0)
+            if b and b % every == 0:
+                worst = max(worst, abs(float(blk[0]) - last))
+            last = float(blk[-1])
+        return worst
+    finally:
+        L.RETRIG_FADE = was
+
+
+@pytest.mark.parametrize("ty", ["KICK", "TOM"])
+def test_v052_retrig_fade_against_its_control(ty):
+    """v0.52 (the v0.50 review's X-B1: RETRIG_FADE's off position run by nothing): a KICK or TOM struck again while
+    it rings steps from its tail by less with the fade than without it (v0.49's cut, the control)"""
+    with_fade, cut = _retrig_steps(ty, True), _retrig_steps(ty, False)
+    assert cut > 0.02, f"the control must show the click it guards against ({cut:.4f})"
+    assert with_fade < cut / 4, (with_fade, cut)
