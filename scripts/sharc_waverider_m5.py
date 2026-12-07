@@ -733,7 +733,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,dtail,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,qwrap,dtail,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -912,6 +912,8 @@ def main(argv=None):
                                 lambda: step_strata(warm(), sound, machines)),
                               ("qr12", "Q-R-12: FASCIA and STRATA held under another track's notes, then a fresh note: heard (RIFT v0.52)",
                                lambda: step_qr12(warm(), sound, machines)),
+                              ("qwrap", "Q-R-12's 64 steps: held FASCIA and STRATA across three pattern wraps with a burst past the deadline (RIFT v0.53)",
+                               lambda: step_qwrap(warm(), sound, machines)),
                               ("dtail", "YT-1: a JUNCTION voice the deadline meets fades over the next blocks, no click; a control (RIFT v0.53)",
                                lambda: step_dtail(warm(), sound, machines)),
                               ("fdead", "QA's Finding A: a held FASCIA note the deadline met once plays on from the next block, a control (RIFT v0.52)",
@@ -6323,6 +6325,69 @@ def step_fdead(init, sound, machines) -> dict:
     for k, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+def step_qwrap(init, sound, machines) -> dict:
+    """RIFT v0.53 (Q-R-12's second reporter, v0.51: "both faded after 64 steps"; QA's assessment of 2026-12-07, plan 1): a
+    FASCIA pad on track 4 and STRATA on track 1 struck at block 2 and held; every 48 blocks (a pattern's wrap) FASCIA on
+    tracks 2 and 3 and SILT on track 0 struck together, that block's clock at K 4 (the wrap's burst past the deadline), K 1
+    otherwise; three wraps. Both held notes heard again within three blocks of each wrap and through to the next (v0.50..
+    v0.51: a FASCIA voice the deadline met once stayed silent for its note: QA's Finding A, fixed in v0.52)"""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    from dnfw.strata import bench as STB          # noqa: PLC0415
+    from dnfw.silt import bench as SIB            # noqa: PLC0415
+    P = 666_667
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    pad = fsc_audition()["08_glass_harmonica"][0]
+    other = fsc_audition()["20_snare_wires"][0]
+    skn = STB.panel_knobs()
+    sil = SIB.panel_knobs()
+    wraps = (40, 88, 136)
+    nb = 170
+    b_now = {"b": 0}
+
+    def kof(b):
+        return 4 if b in wraps else 1
+
+    def clock(r):
+        base = (b_now["b"] + 1) * P
+        r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+    def at_perc(r):
+        base = (b_now["b"] + 1) * P
+        m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+        m2.poke(r.state, G.MARK, int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+        m2.poke(r.state, sets, SMg.SETS_MAGIC)
+        m2.poke(r.state, sets + 4, 0)
+    hooks = {dsp.PERC_SW: at_perc}
+    hooks.update({s_: clock for s_ in sites})
+
+    def fb(b):
+        b_now["b"] = b
+        trig = [4, 1] if b == 2 else ([2, 3, 0] if b in wraps else [])
+        return st_frame(sound, machines, {1: (skn, 48.0)}, trig=trig, offs=[0] if b - 8 in wraps else [],
+                        silts={0: (sil, 50.0)}, fascias={4: (pad, 55.0, 0.9), 2: (other, 60.0, 0.9), 3: (other, 64.0, 0.9)})
+    rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+    rr.pop("state", None)
+    rows = {t: "" for t in range(5)}
+    for b in range(nb):
+        fv = rr["fsc"][b] if b < len(rr.get("fsc", [])) else {}
+        for t in range(5):
+            rows[t] += "x" if t in fv and V.peak(fv[t]["out"]) > 1e-4 else "."
+    for t, r_ in rows.items():
+        print(f"      t{t} {r_}", flush=True)
+    checks = {"every block returns": rr["ok"]}
+    for t in (4, 1):
+        checks[f"track {t} heard before the first wrap"] = rows[t][10:40].count("x") >= 28
+        for w in wraps:
+            nxt = min([x for x in wraps if x > w] + [nb])
+            checks[f"track {t} back within 3 blocks of the wrap at {w}"] = "x" in rows[t][w + 1:w + 4]
+            checks[f"track {t} heard on to the next wrap after {w}"] = rows[t][w + 4:nxt].count("x") >= (nxt - w - 4) - 2
+    for k, v in checks.items():
+        print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "rows": rows}
 
 
 def step_dtail(init, sound, machines) -> dict:

@@ -56,6 +56,8 @@ GROUPS = (("wipe",), ("stock",), ("garbage",), ("stress",), ("chords",), ("smp",
           ("mixcut",),            # RIFT v0.32: SILT, FASCIA, CONTOUR with FDBK: no voice stolen at its second left-out block
           ("qr12",),              # RIFT v0.52 (Discord Q-R-12): FASCIA and STRATA held under another track, then fresh notes heard
           ("fdead",),             # RIFT v0.52 (QA's Finding A): one late block no longer silences a held FASCIA note
+          ("qwrap",),             # RIFT v0.53 (Q-R-12's 64 steps): held FASCIA and STRATA across pattern wraps past the deadline
+          ("dtail",),             # RIFT v0.53 (YT-1): no click when the walk leaves a voice out or the deadline meets it
           ("gmode",),             # RIFT v0.31: the GUARD setting (SAFE, LOOSE, OFF) and the walk's cost stamps
           ("gfloor",),            # RIFT v0.41 (the second review's 2-G1): the strike floor through LOOSE and OFF
           ("gchord",),            # RIFT v0.42 (2-G2): FASCIA notes on one step before one is left out
