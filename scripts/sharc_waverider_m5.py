@@ -733,7 +733,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -910,6 +910,8 @@ def main(argv=None):
                                 lambda: step_spall(warm(), sound, machines)),
                                ("strata", "STRATA bit-exact to live.Voice, in FASCIA's walk (RIFT v0.41)",
                                 lambda: step_strata(warm(), sound, machines)),
+                              ("qr12", "Q-R-12: FASCIA and STRATA held under another track's notes, then a fresh note: heard (RIFT v0.52)",
+                               lambda: step_qr12(warm(), sound, machines)),
                                ("plateau", "PLATEAU bit-exact to live.Voice on the bus, in FASCIA's walk (RIFT v0.17)",
                                 lambda: step_plateau(warm(), sound, machines)),
                                ("pstress", "a PLATEAU track beside fifteen FASCIA voices under the guard (RIFT v0.17)",
@@ -6170,6 +6172,77 @@ def step_dhold(init, sound, machines) -> dict:
               "in a row: the stopped slot's buffer never repeats a block": out["in a row (control)"].get("repeats", 0) == 0,
               "both: heard before the first late block": far[39] == "x" and ctl[39] == "x"}
     print(f"    dhold checks: {checks}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+def step_qr12(init, sound, machines) -> dict:
+    """RIFT v0.52 (Discord Q-R-12, a second report of Q-R-11, QA's note of 2026-12-07): FASCIA and STRATA "disappear
+    shortly after being selected ... upon interacting with any other track, it fades out again", back only after a
+    machine change. FASCIA on track 0 and STRATA on track 1 each struck at block 2 and held; FASCIA on track 2 (the
+    other track) struck every 4 blocks from block 20; FASCIA on track 3 too; the other tracks stop at 70; tracks 0 and 1 heard on (80..89, at K1), then fresh notes at block 90 heard at every K and mode (K2 SAFE and LOOSE: the overload case, where the guard leaves the held notes out every other block while the others ring: reported, not held); the clock at K x the
+    instructions (K 1 and 3), the GUARD SAFE, LOOSE and OFF. Held: after its fresh note each of tracks 0 and 1 is
+    heard (a voice silenced by state that a new note does not clear fails here)"""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    from dnfw.strata import bench as STB          # noqa: PLC0415
+    P = 666_667
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    pad = fsc_audition()["08_glass_harmonica"][0]
+    other = fsc_audition()["20_snare_wires"][0]
+    skn = STB.panel_knobs()
+    nb = 100
+
+    def frame(b):
+        trig = [t for t, on in ((0, b in (2, 90)), (1, b in (2, 90)), (2, 20 <= b < 70 and b % 4 == 0),
+                                 (3, 20 <= b < 70 and b % 4 == 2)) if on]
+        return st_frame(sound, machines, {1: (skn, 48.0)}, trig=trig,
+                        fascias={0: (pad, 55.0, 0.9), 2: (other, 60.0 + (b // 4) % 5, 0.9), 3: (other, 64.0 + (b // 4) % 3, 0.9)})
+    out, checks = {}, {}
+    for K, mode in ((1, 0), (2, 0), (2, 1)):
+        b_now = {"b": 0}
+
+        def clock(r, K=K):
+            base = (b_now["b"] + 1) * P
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r, K=K, mode=mode):
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, SMg.SETS_MAGIC)
+            m2.poke(r.state, sets + 4, mode)
+        hooks = {dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+
+        def fb(b):
+            b_now["b"] = b
+            return frame(b)
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        rr.pop("state", None)
+        rows = {t: "" for t in range(4)}
+        for b in range(nb):
+            fv = rr["fsc"][b] if b < len(rr.get("fsc", [])) else {}
+            for t in range(4):
+                rows[t] += "x" if t in fv and V.peak(fv[t]["out"]) > 1e-4 else "."
+        key = f"K{K} {('SAFE', 'LOOSE', 'OFF')[mode]}"
+        out[key] = {"ok": rr["ok"], "rows": rows}
+        print(f"    qr12 {key}: ok={rr['ok']}", flush=True)
+        for t, r in rows.items():
+            print(f"      t{t} {('FASCIA pad', 'STRATA', 'FASCIA other', 'FASCIA other')[t]:>12} {r}", flush=True)
+        checks[f"{key}: every block returns"] = rr["ok"]
+        for t in (0, 1):
+            # the owner's case: a held note left out while the others play comes back once they stop, with no new note
+            # (v0.32..v0.51 stole it after STEAL_AT blocks in a row: silent until a new note or a machine change)
+            if K == 1:
+                checks[f"{key}: track {t}'s held note heard on once the other tracks stop (no new note)"] = rows[t][80:90].count("x") >= 5
+            checks[f"{key}: track {t} heard after its fresh note"] = rows[t][90:100].count("x") >= 5
+        if K == 1:
+            for t in (0, 1):
+                checks[f"{key}: track {t} heard through the other track's notes (normal load)"] = (
+                    rows[t][20:70].count("x") >= 40)
+    for k, v in checks.items():
+        print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 
