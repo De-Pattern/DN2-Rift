@@ -555,6 +555,25 @@ def main() -> int:
             rc_c, out_c = run("code fresh", [sys.executable, "scripts/gen_waverider_code.py", "--check"], logs,
                               env={"PYTHONPATH": str(ROOT / "src")})
             gate("ColdFire code current", rc_c == 0, out_c.strip()[-400:])
+            # v0.52: the DSP objects too. v0.50's tree held mverb.asm from before HALF_LEAF; the laptop's gate
+            # runs every generator before building, so its file differed from a plain apply of the commit
+            # (found at v0.50's publish). Each generator runs here; a changed object fails the step (the tree
+            # then holds the fresh objects: commit them and build again)
+            objs = sorted([*(ROOT / "csrc/waverider/sharc").glob("*.asm"), *(ROOT / "csrc/waverider/sharc").glob("*.json"),
+                           ROOT / "src/dnfw/waverider/sharc_code.json", ROOT / "src/dnfw/fascia/tables.json"])
+            before = {f: hashlib.sha256(f.read_bytes()).hexdigest() for f in objs if f.is_file()}
+            gens = [[sys.executable, f"scripts/gen_{g}_asm.py"] for g in ("fascia", "smear", "mverb", "smp", "perc")
+                    if (ROOT / f"scripts/gen_{g}_asm.py").is_file()]
+            gens.append([sys.executable, "scripts/gen_waverider_sharc.py", "--assemble"])
+            rc_g, out_g = 0, ""
+            for g in gens:
+                rc1, o1 = run("dsp fresh", g, logs, env={"PYTHONPATH": str(ROOT / "src")})
+                rc_g, out_g = rc_g or rc1, out_g + o1
+            changed = [str(f.relative_to(ROOT)) for f in objs if f.is_file() and
+                       before.get(f) != hashlib.sha256(f.read_bytes()).hexdigest()]
+            gate("DSP objects current", rc_g == 0 and not changed,
+                 "every generator gives the committed object" if rc_g == 0 and not changed else
+                 (f"stale, now regenerated: {changed}" if changed else out_g.strip()[-400:]))
         # and the file under test is what this tree builds, byte for byte (so every step below
         # tests these sources, not an older build of them)
         if wanted("rebuild"):
