@@ -55,6 +55,7 @@ GROUPS = (("wipe",), ("stock",), ("garbage",), ("stress",), ("chords",), ("smp",
           ("smpcost",),           # RIFT v0.49 (DN2 mk2 v0.86 LEAN): a sample voice's DDR accesses and cost, the table from L2
           ("mixcut",),            # RIFT v0.32: SILT, FASCIA, CONTOUR with FDBK: no voice stolen at its second left-out block
           ("qr12",),              # RIFT v0.52 (Discord Q-R-12): FASCIA and STRATA held under another track, then fresh notes heard
+          ("fdead",),             # RIFT v0.52 (QA's Finding A): one late block no longer silences a held FASCIA note
           ("gmode",),             # RIFT v0.31: the GUARD setting (SAFE, LOOSE, OFF) and the walk's cost stamps
           ("gfloor",),            # RIFT v0.41 (the second review's 2-G1): the strike floor through LOOSE and OFF
           ("gchord",),            # RIFT v0.42 (2-G2): FASCIA notes on one step before one is left out

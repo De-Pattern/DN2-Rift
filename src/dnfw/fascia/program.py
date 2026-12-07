@@ -2488,6 +2488,8 @@ class FP(Gen):
     def run_block(self) -> None:
         p, C, L = self.p, self.L.C, self.L
         c, ci, V, A, J = self.c, self.ci, self.V, L.A, self.J
+        if DEADLINE:                            # RIFT v0.52 (QA's reply on Q-R-12, Finding A): the deadline is this block's;
+            self.iset(V("dead"), 0)             # v0.50..v0.51 cleared it only at a note-on, so one late block silenced a held note
         self.rt("bctl", lambda: self.block_controls())
         self.rt("f0", lambda: self.f0_of())
         # the ramp (j + 1) / 32 (exact: FLOAT (j + 1) BY -5), into scratch (RJ)

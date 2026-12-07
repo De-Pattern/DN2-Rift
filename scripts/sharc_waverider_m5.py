@@ -733,7 +733,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -912,6 +912,8 @@ def main(argv=None):
                                 lambda: step_strata(warm(), sound, machines)),
                               ("qr12", "Q-R-12: FASCIA and STRATA held under another track's notes, then a fresh note: heard (RIFT v0.52)",
                                lambda: step_qr12(warm(), sound, machines)),
+                              ("fdead", "QA's Finding A: a held FASCIA note the deadline met once plays on from the next block, a control (RIFT v0.52)",
+                               lambda: step_fdead(warm(), sound, machines)),
                                ("plateau", "PLATEAU bit-exact to live.Voice on the bus, in FASCIA's walk (RIFT v0.17)",
                                 lambda: step_plateau(warm(), sound, machines)),
                                ("pstress", "a PLATEAU track beside fifteen FASCIA voices under the guard (RIFT v0.17)",
@@ -6250,7 +6252,9 @@ def step_qr12(init, sound, machines) -> dict:
         for t in (4, 1):
             if K == 1:                           # (at K 2 the pad and STRATA alone do not both fit: the pad waits; the walk's fairness is QA's)
                 checks[f"{key}: track {t}'s held note heard on once the other tracks stop (no new note)"] = rows[t][145:160].count("x") >= 8
-            if K < 3 or t == 1:                  # (at K 3 a FASCIA pad alone does not fit the frame)
+            if K < 3 or (t == 1 and mode == 2):  # (at K 3 a FASCIA pad alone does not fit the frame; v0.52, QA's Finding A: with a late
+                                                 # FASCIA voice no longer silent for its note, at K 3 SAFE the frame holds the pad's fresh note
+                                                 # and the ringing others, and STRATA's waits: the walk's fairness, v0.53)
                 checks[f"{key}: track {t} heard after its fresh note"] = rows[t][160:170].count("x") >= 5
         # the v0.52 review's N-B1: SILT released at block 40, under the others' load: it rests (silent at the end, and heard before 36); before
         # v0.52 a note-off on a block the guard left it out was lost and the bow went on
@@ -6259,7 +6263,61 @@ def step_qr12(init, sound, machines) -> dict:
         if K == 1:
             for t in (4, 1):
                 checks[f"{key}: track {t} heard through the other track's notes (normal load)"] = (
-                    rows[t][36:116].count("x") >= 70)
+                    rows[t][36:116].count("x") >= 64)    # (v0.52, Finding A: the pad left out every other block while SILT bows, 69 of 80)
+    for k, v in checks.items():
+        print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+def step_fdead(init, sound, machines) -> dict:
+    """RIFT v0.52 (QA's reply on Q-R-12, Finding A): a FASCIA pad on track 4 struck at block 2 and held, alone; at
+    block 20 one block's clock far past the deadline (K 40), every other block K 1. The voice the deadline met plays on
+    from the next block (v0.50..v0.51: its flag stayed set until the next note-on, so one late block silenced it).
+    The control: K 40 from block 20 on: silent after it (what the check would see of v0.51's flag)"""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    P = 666_667
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    pad = fsc_audition()["08_glass_harmonica"][0]
+    nb = 44
+
+    def frame(b):
+        return st_frame(sound, machines, {}, trig=[4] if b == 2 else [], offs=[], fascias={4: (pad, 55.0, 0.9)})
+    out, checks = {}, {}
+    for case, kof in (("one late block", lambda b: 40 if b == 20 else 1), ("control: late from 20 on", lambda b: 40 if b >= 20 else 1)):
+        b_now = {"b": 0}
+
+        def clock(r, kof=kof):
+            base = (b_now["b"] + 1) * P
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r, kof=kof):
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, SMg.SETS_MAGIC)
+            m2.poke(r.state, sets + 4, 0)
+        hooks = {dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+
+        def fb(b):
+            b_now["b"] = b
+            return frame(b)
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        rr.pop("state", None)
+        row = ""
+        for b in range(nb):
+            fv = rr["fsc"][b] if b < len(rr.get("fsc", [])) else {}
+            row += "x" if 4 in fv and V.peak(fv[4]["out"]) > 1e-4 else "."
+        out[case] = {"ok": rr["ok"], "row": row, "killed": rr.get("kills")}
+        print(f"    fdead {case}: ok={rr['ok']} {row}", flush=True)
+        checks[f"{case}: every block returns"] = rr["ok"]
+        checks[f"{case}: heard before block 20"] = row[6:20].count("x") >= 12
+        if case.startswith("one"):
+            checks[f"{case}: heard again from the next block on"] = row[21:44].count("x") >= 22
+        else:
+            checks[f"{case}: silent after it (the check sees a silenced voice)"] = row[22:44].count("x") == 0
     for k, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
