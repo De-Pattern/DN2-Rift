@@ -135,6 +135,8 @@ STEAL_AT = 64
 # STEAL_SHORT of them stop the voice until its next note: a hit is heard whole, or from its start to where it was
 # stopped, never in pieces. (SILT is a bowed string as often as a hit: the review's G-B1, hence FORGIVE)
 SHORT_STAMPS = (3, 5)
+TRIG_ROOM = 40_000                # RIFT v0.51: a strike begins only this far before max(HARD, LIMIT) (gbefore, T-B1)
+TRIG_KEPT = True                  # RIFT v0.51: ... else it is left out, its note kept (False: v0.50's drop in JUNCTION alone)
 STRIKE_EASE = True                # RIFT v0.49 (G-B3): a JUNCTION voice's strike cost kept as 3/4 (gafters)
 EASE_STAMP = 5                    # JUNCTION's walk stamp (fascia.program's shared walk)
 STEAL_SHORT = 3                   # (2 stopped a HAT that could play on with one faded block: dcrush K3)
@@ -696,6 +698,14 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
         p.ld(11, HARD)                         # (R10, the trigger bit, kept for expect() and _mask_only)
         p.ld(12, LIMIT)
         p.iop(11, 11, "MAX", 12)
+        if TRIG_KEPT:
+            # RIFT v0.51 (the v0.50 review's T-B1): on a trigger block, TRIG_ROOM sooner: a strike too late to finish
+            # by the deadline is left out by the same path, its note kept for the next block (keep_struck), a hit
+            # 0.7 ms late in place of none (JUNCTION's trig_deadline dropped it)
+            def sooner():
+                p.iconst(12, TRIG_ROOM)
+                p.iop(11, 11, "-", 12)
+            p.ifz(10, "NE", sooner)
         p.if_(8, "GT", 11, lambda: p.iconst(8, 1 << 29), kind="i")
     p.iconst(13, stamp)
     p.st(GSTAMP, 13)                           # RIFT v0.31: this slot's machine

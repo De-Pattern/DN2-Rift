@@ -326,6 +326,7 @@ volatile u32 smp_load_peak __attribute__((section(".data"))) = 0;
 volatile u16 smp_vcost[16] __attribute__((section(".data")));
 volatile u16 smp_gtime[4] __attribute__((section(".data")));
 volatile u32 smp_gtime_seen __attribute__((section(".data"))) = 0;
+volatile u16 smp_kills __attribute__((section(".data"))) = 0;   /* RIFT v0.51: guard.KILLS's low 16 bits, as the DSP sent them */
 volatile u32 smp_load_at __attribute__((section(".data"))) = 0;
 volatile u32 smp_load_seen __attribute__((section(".data"))) = 0;
 
@@ -578,6 +579,7 @@ void smp_tdm(u32 h)
         else if (!hold)
             smp_gtime[3] = 0xFFFFu;
         smp_gtime_seen = periods | 1u;
+        smp_kills = v[43];                      /* RIFT v0.51 (the v0.50 review's D-B4): the deadline's kills since power-on */
         smp_blown_mask |= v[19];                /* v0.34: the output guard's record */
         if (v[22] != smp_blown_count) {
             smp_blown_count = v[22];
@@ -829,9 +831,9 @@ _Static_assert(WIRE_AREA >= TABLE_AREA + 0x20000u && WIRE_AREA + WIRE_BYTES <= T
  * a project's load (with the wirings) and when RIFT SETTINGS changes it */
 int smp_sets_due __attribute__((section(".data"))) = 0;            /* (the gate reads it) */
 u32 smp_sets_asked __attribute__((section(".data"))) = 0;
-static u32 sets_words[2] __attribute__((section(".data")));
+static u32 sets_words[3] __attribute__((section(".data")));     /* RIFT v0.51: the third, MASTER CLIP (jmp_clip) */
 u32 smp_sets_sent __attribute__((section(".data"))) = 0;           /* (ranges sent: the gate reads it) */
-_Static_assert(SETS_AREA >= WIRE_AREA + 4u * LIG_WTABLE_WORDS && SETS_AREA + 8u <= WIRE_AREA + WIRE_BYTES, "the settings past the wirings");
+_Static_assert(SETS_AREA >= WIRE_AREA + 4u * LIG_WTABLE_WORDS && SETS_AREA + 12u <= WIRE_AREA + WIRE_BYTES, "the settings past the wirings");
 void smp_sets_push(void)
 {
     smp_sets_due = 1;
@@ -1098,13 +1100,14 @@ static int next_range(void)
         return 1;
     }
     if (smp_sets_due) {                         /* RIFT v0.31: the settings' two words */
-        extern u8 jmp_guard;
+        extern u8 jmp_guard, jmp_clip;
         smp_sets_due = 0;
         put_le32((u8 *)&sets_words[0], SETS_MAGIC);
         put_le32((u8 *)&sets_words[1], jmp_guard <= 2u ? jmp_guard : 0u);
+        put_le32((u8 *)&sets_words[2], jmp_clip ? 1u : 0u);
         l_kind = K_SETS;
         l_off = SETS_AREA;
-        l_end = SETS_AREA + 8u;
+        l_end = SETS_AREA + 12u;
         return 1;
     }
     if (wire_all && lig_wsize() <= WIRE_BYTES) {    /* RIFT v0.12: every wiring, the magic after */
@@ -1477,6 +1480,7 @@ static void load_poll(void)
                     }
                 }
                 l_off += l_chunk_bytes;
+                l_retries_left = 3;                         /* RIFT v0.51 (the v0.51 review's L-B1): the link works again */
                 if (l_kind == K_FRAMES && l_entry >= 0 && l_off >= l_end)
                     slot_done();
                 if (l_kind == K_ENTRY && l_slot > POOL_SLOTS && l_off >= l_end)
@@ -2432,6 +2436,15 @@ int smp_area_leave(void)
         if (k < 127)
             smp_rec_fate[k] = 0;
     }
+    return n;
+}
+
+/* RIFT v0.51 (the v0.50 review's 2K-B3): takes still to come back from RECORDED after a load (pools.c's word) */
+int smp_ar_pending(void)
+{
+    int n = lp_move == 2 && lp_k >= 0;
+    for (int k = 0; k < POOL_SLOTS; k++)
+        n += ar_on[k];
     return n;
 }
 

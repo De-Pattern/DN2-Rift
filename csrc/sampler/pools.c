@@ -471,9 +471,11 @@ static void res_add(u32 lo, u32 hi)
 
 /* every frame extent and meta block a list other than the owner's names (the owner's pool is
  * the image's directory, which link.c's own checks already keep), sorted and merged */
+u32 smp_pl_res_bad D_ = 0;              /* RIFT v0.51: list entries out of the pool, reserving nothing (H5) */
 static void res_build(void)
 {
     res_n = 0;
+    smp_pl_res_bad = 0;                         /* (per build, the v0.51 review: a count of entries, not of rebuilds) */
     for (int p = 0; p < PL_N; p++) {
         if (!LINFO[p].valid || p == smp_pl_owner)
             continue;
@@ -483,6 +485,13 @@ static void res_build(void)
             u32 addr = le32(e), fr = le32(e + 4), fmt = e[12];
             if (addr < SMP_POOL_DDR + DATA_OFFSET || !fr)
                 continue;
+            /* RIFT v0.51 (QA's reply on NO ROOM, H5): an entry whose frames leave the pool reserves nothing (an older
+             * build's garbage could otherwise hold the whole area); counted */
+            if (fr > POOL_BYTES / 2u || addr - SMP_POOL_DDR >= POOL_BYTES
+                || fr * (fmt ? 2u : 4u) > POOL_BYTES - (addr - SMP_POOL_DDR)) {
+                smp_pl_res_bad++;
+                continue;
+            }
             u32 lo = addr - SMP_POOL_DDR, n = fr * (fmt ? 2u : 4u);
             u32 ns = e[13] > 64 ? 64u : e[13];
             if (ns && !(e[14] & 1))
@@ -929,6 +938,9 @@ const char *smp_pl_word(void)
         return "NOT SWITCHED: RELOAD";          /* (v0.38: a refused read, or the old list refused) */
     if (smp_pl_boot_case == 10)
         return "LIST UNREAD: RESTART";
+    extern int smp_ar_pending(void);
+    if (smp_ar_pending())
+        return "TAKES COMING BACK";             /* RIFT v0.51 (the v0.50 review's 2K-B3): from RECORDED, after a load */
     return 0;
 }
 

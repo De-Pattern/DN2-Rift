@@ -37,6 +37,7 @@ def run(cx):
     disk, syms, SL, SM, base = cx["disk"], cx["syms"], cx["SL"], cx["SM"], cx["base"]
     pool, d0, item = cx["pool"], cx["returned_d0"], cx["item"]
     facts = {}
+    notes = {}
 
     def i32(name):
         return struct.unpack(">i", m.read(syms[name], 4))[0]
@@ -193,7 +194,7 @@ def run(cx):
 
     # 3. deep zoom: the view's own frames
     reads0 = long("slc_fine_views")
-    for _ in range(4):
+    for _ in range(20):                         # (RIFT v0.51: 16 detents an octave, ZOOM_STEPS)
         knob(6, 8)
     for _ in range(300):                        # (a read waits for the link to be idle)
         ui_pass()
@@ -214,13 +215,98 @@ def run(cx):
         wlo.append(min(seg) if seg else None)
         whi.append(max(seg) if seg else None)
     read_deep = long("slc_fine_views") - reads0
-    for _ in range(4):
+    for _ in range(20):
         knob(6, -8)
     ui_pass()
     ui_pass()
     facts["3 deep zoom: the view 128..255 frames, its own frames read, each column the sample's lowest and highest; zoom 0: no read"] = (
         fv == want_n and 128 <= fv < 256 and read_deep == 1 and lo == wlo and hi == whi
         and long("slc_fine_views") - reads0 == 1)
+
+    # 3b. RIFT v0.51 (a tester: zoom too coarse, and on START only; the owner: kittito's zoom): END turned makes END
+    # the focus; ZOOM an octave in (16 detents) halves the view about END, END where it was on the screen; START
+    # turned makes START the focus and the next octave is about START, brought to the middle when it was out of view
+    # (each within a 128th of the view)
+    def span(z):                                # slice.c's view_n, transcribed
+        full, fr = n >> (z // 16), z % 16
+        delta = full - (full >> 1)
+        v = full - (delta // 16) * fr - ((delta % 16) * fr) // 16
+        return max(v, min(n, 128))
+
+    def zoom_about(code, idx):
+        # (v0.51, the v0.51 review's Z-B1: a detent at a time, as a hand turns it; the place checked at every detent
+        # within 2 % of the view)
+        knob(code, 1)
+        ui_pass()
+        pts = sl()
+        p = pts[3 * cur_slice() + idx]
+        v_before, v0_before = span(zl[0]), long("slc_view0")
+        frac = (p - v0_before) / v_before
+        worst = 0.0
+        for k in range(16):
+            knob(6, 1)
+            zl[0] += 1
+            ui_pass()
+            v_now, v0_now = span(zl[0]), long("slc_view0")
+            if 0 <= frac <= 1:
+                want_now = min(max(p - frac * v_now, 0), n - v_now)
+            else:                               # (out of view: brought to the middle, the view inside the sample;
+                want_now = min(max(p - v_now / 2, 0), n - v_now)   # from there on it keeps that place)
+                frac = (p - v0_now) / v_now if v0_now == round(want_now) else frac
+            worst = max(worst, abs(v0_now - want_now) / v_now)
+        n_after, v0_after = span(zl[0]), long("slc_view0")
+        want = min(max(p - frac * n_after, 0), n - n_after) if 0 <= frac <= 1 else -1
+        return {"focus": i32("slc_focus"), "point": p, "frac": round(frac, 4), "view0": v0_after,
+                "want": round(want), "worst": round(worst, 4),
+                "ok": abs(v0_after - want) <= max(2, n_after // 50) and worst <= 0.02}
+
+    def deep_hold():
+        # (Z-B1: on down to the deepest view a detent at a time, END the focus, and back: END kept within 2 % throughout)
+        knob(8, 1)
+        ui_pass()
+        p = sl()[3 * cur_slice() + 1]
+        frac = (p - long("slc_view0")) / span(zl[0])
+        if not 0 <= frac <= 1:                  # (out of view: the first detent brings it to the middle)
+            knob(6, 1)
+            zl[0] += 1
+            ui_pass()
+            frac = (p - long("slc_view0")) / span(zl[0])
+        worst = 0.0
+        zmax = 0
+        while (n >> (zmax + 1)) >= 128:
+            zmax += 1
+        steps = []
+        while zl[0] < zmax * 16:
+            knob(6, 1)
+            zl[0] += 1
+            steps.append(1)
+            ui_pass()
+            v_now = span(zl[0])
+            want_now = min(max(p - frac * v_now, 0), n - v_now)
+            worst = max(worst, abs(long("slc_view0") - want_now) / v_now)
+        while steps:
+            steps.pop()
+            knob(6, -1)
+            zl[0] -= 1
+            ui_pass()
+            v_now = span(zl[0])
+            want_now = min(max(p - frac * v_now, 0), n - v_now)
+            worst = max(worst, abs(long("slc_view0") - want_now) / v_now)
+        return {"frac": round(frac, 4), "worst": round(worst, 4), "ok": 0 <= frac <= 1 and worst <= 0.02}
+
+    def cur_slice():
+        return i32("slc_cur")
+    zl = [0]
+    z_end = zoom_about(8, 1)
+    z_start = zoom_about(5, 0)
+    z_deep = deep_hold()
+    for _ in range(zl[0]):
+        knob(6, -1)
+    zl[0] = 0
+    ui_pass()
+    notes["3b"] = {"end": z_end, "start": z_start, "deep": z_deep}
+    facts["3b ZOOM 16 detents an octave, a detent at a time, about the point moved last (END, then START; END to the deepest and back), within 2 % of the view"] = (
+        z_end["focus"] == 1 and z_end["ok"] and z_start["focus"] == 0 and z_start["ok"] and z_deep["ok"])
 
     # 4. follow: a played note picks its slice
     vt_stock = m.read(VOICE_TRACK, 64)           # put back after: stock's frame builder derives the
@@ -280,4 +366,5 @@ def run(cx):
     return {"facts": facts, "ok": all(facts.values()),
             "detail": {"grid_jumps": gj, "after_turn": after_turn, "snapped": snapped, "plain": plain, "fv": fv, "want_n": want_n,
                        "v0": v0, "last": last, "on_disk": on_disk, "got5": got, "follow": [c1, c2, c3, c4], "reads_deep": read_deep, "loaded": loaded,
-                       "st_menu": st_menu, "st_after": st_after, "ns": long("slc_ns"), "fails": long("slc_fails"), "dbg": dbg}}
+                       "st_menu": st_menu, "st_after": st_after, "ns": long("slc_ns"), "fails": long("slc_fails"), "dbg": dbg,
+                       "notes": notes}}

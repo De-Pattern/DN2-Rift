@@ -1095,6 +1095,12 @@ def run(cx):
     m.write(dirp + SM.NAMES_OFFSET + SM.NAME_BYTES * k_back, b"LIBX ON".ljust(SM.NAME_BYTES, b"\0"))
     m.write(dirp + 8 + 16 * k_kept, e_kept)
     m.write(dirp + SM.LIBID_OFFSET + 4 * k_kept, struct.pack("<I", 0))
+    # (v0.51, the review's negative control: a take of LIBX's frames whose LIBID is not LIBX's at its address: queued,
+    # no copy found, it stays as it is, counted lost)
+    k_wrong = 102
+    e_wrong = struct.pack("<III", area_at + 0x20000, 1500, 0x3F800000) + bytes([1, 0, 0, 0])
+    m.write(dirp + 8 + 16 * k_wrong, e_wrong)
+    m.write(dirp + SM.LIBID_OFFSET + 4 * k_wrong, struct.pack("<I", libid ^ 0x5A5A))
     back0, lost0 = long("smp_ar_back"), long("smp_ar_lost")
     call("smp_area_leave")
     left = guest_call.returned["d0"] & 0xFFFFFFFF
@@ -1106,6 +1112,12 @@ def run(cx):
         if long("smp_ar_back") > back0 and i32("smp_lstate") in (0, 4):
             waited = i
             break
+    for i in range(400):                            # (the wrong one's turn: one take a pass)
+        step()
+        if long("smp_ar_lost") > lost0:
+            break
+    wrong_after = m.read(dirp + 8 + 16 * k_wrong, 16)
+    m.write(dirp + 8 + 16 * k_wrong, bytes(16))
     settle()
     eb = struct.unpack_from("<4I", m.read(dirp + 8 + 16 * k_back, 16))
     in_area = base + SM.REC_OFFSET <= eb[0] < base + SM.REC_END
@@ -1115,10 +1127,11 @@ def run(cx):
     notes["14"] = {"left": left, "kept_at_once": [x == y for x, y in zip(kept_now, (e_back, e_kept))], "waited": waited,
                    "back": [hex(x) for x in eb], "ar_back": long("smp_ar_back") - back0,
                    "ar_lost": long("smp_ar_lost") - lost0, "frames_back": frames_back}
-    facts["14 a loaded project's takes stay named; one with a RECORDED copy comes back into the pool's room, whole"] = (
-        left == 1 and kept_now == [e_back, e_kept] and waited is not None and eb[1] == 1500
-        and not in_area and eb[0] >= base + SM.DATA_OFFSET and frames_back
-        and long("smp_ar_back") - back0 == 1 and long("smp_ar_lost") - lost0 == 0)
+    notes["14"]["wrong_kept"] = wrong_after == e_wrong
+    facts["14 a loaded project's takes stay named; one with a RECORDED copy comes back into the pool's room, whole; a wrong LIBID stays"] = (
+        left == 2 and kept_now == [e_back, e_kept] and waited is not None and eb[1] == 1500
+        and not in_area and eb[0] >= base + SM.DATA_OFFSET and frames_back and wrong_after == e_wrong
+        and long("smp_ar_back") - back0 == 1 and long("smp_ar_lost") - lost0 == 1)
     settle()
 
     facts["the DSP never held another project's sample, nor one half sent"] = not watch["bad"] and watch["checked"] > 0

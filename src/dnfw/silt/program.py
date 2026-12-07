@@ -55,6 +55,7 @@ VOICE.w("L4", n=8).w("body", n=8).w("md", n=12).w("bub_f", n=4).w("bub_a", n=4).
 FIL = ("slp", "sbow", "soff", "sdx", "sdy", "sd0", "sd1", "svph", "sdel", "scnt", "sw")
 for _n in FIL:
     VOICE.w(_n, n=LV.NSEC)
+VOICE.w("dz")                                   # RIFT v0.51: blocks in a row the deadline met (FP_.DEAD_RUN; after the players')
 VOICE_WORDS = VOICE.n
 assert 4 * VOICE_WORDS <= STRIDE, VOICE_WORDS
 assert VOICE["magic"] != OP.VOICE["magic"] or True
@@ -1583,8 +1584,17 @@ class SG(OP.OG):
         self.mirror(True)
         p.loop(C["cnt0"], BLOCK, sample)
         self.mirror(False)
-        if DEADLINE:                            # RIFT v0.50: a voice that met the deadline faded out and rests
+        if DEADLINE and not FP_.DEAD_RESUME:    # RIFT v0.50: a voice that met the deadline faded out and rests
             self.icmp(self.ci("dead"), "NE", 0, lambda: (self.iset(V("rest"), 1), self.iset(V("clear_at"), 0)))
+        elif DEADLINE:                          # RIFT v0.51 (G-B1): DEAD_RUN blocks in a row, the load lasts: it rests
+            def met():
+                self.ld(8, V("dz"))
+                p.iconst(12, 1)
+                p.iop(8, 12, "+", 8)
+                self.st(V("dz"), 8)
+                self.icmp(V("dz"), "GE", FP_.DEAD_RUN, lambda: (self.iset(V("rest"), 1), self.iset(V("clear_at"), 0)))
+            self.icmp(self.ci("dead"), "NE", 0, met, lambda: self.iset(V("dz"), 0))
+        # (RIFT v0.51, the v0.50 review's T-B3: with DEAD_RESUME it plays on next block, as the guard's left-out path)
         self.players_copy(out=True)
 
         def blown():
