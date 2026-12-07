@@ -123,6 +123,8 @@ PLA = ("sper", "sbt", "lb", "isk", "slp", "sbow", "sdx", "sdy", "sw", "scnt", "p
 ARRAYS = {"mir": 132, "pl": len(PLA) * 8, "bc": 4, "bs": 4, "mc": 6, "ms": 6, "wpos": 6}
 
 
+IDLE_SKIP = True   # RIFT v0.53: an idle slot (no note, nothing sounding) skips its knobs' read
+
 class Layout:
     def __init__(self, fascia: FP_.Layout, tables: int, lines: int):
         self.fl = fascia
@@ -480,7 +482,13 @@ class SG(OP.OG):
         PP._shift_by(p, 1, 9)
         p.iop(0, 0, "AND", 1)
         p.st(C["off"], 0)
-        self.read_knobs()
+        if IDLE_SKIP:                           # RIFT v0.53 (optimization): an idle slot reads no knobs (JUNCTION's rule)
+            self.ld(1, self.V("on"))
+            self.p.ld(0, self.L.C["trig"])
+            self.p.iop(0, 0, "OR", 1)
+            self.p.ifz(0, "NE", self.read_knobs)
+        else:
+            self.read_knobs()
         # a state this program did not write (power-on, or the walk's type change): a fresh voice,
         # its lines clearing (live.SlotVoice())
         self.ld(0, V("magic"))

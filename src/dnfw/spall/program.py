@@ -108,6 +108,8 @@ WORDS = tuple(sorted(set(re.findall(r'\bc\("([A-Za-z_0-9]+)"\)', _SRC))
 ARRAYS = {"eff": NK, "inc": 6}
 
 
+IDLE_SKIP = True   # RIFT v0.53: an idle slot (no note, nothing sounding) skips its knobs' read
+
 class Layout:
     def __init__(self, fascia: FP_.Layout, tables: int):
         self.fl = fascia
@@ -209,7 +211,13 @@ class SG(OP.OG):
         p.iconst(1, MAGIC)
         p.if_(0, "NE", 1, self.fresh, kind="i")
         self.stolen_check()
-        self.read_knobs()
+        if IDLE_SKIP:                           # RIFT v0.53 (optimization): an idle slot reads no knobs (JUNCTION's rule)
+            self.ld(1, self.V("on"))
+            self.p.ld(0, self.L.C["trig"])
+            self.p.iop(0, 0, "OR", 1)
+            self.p.ifz(0, "NE", self.read_knobs)
+        else:
+            self.read_knobs()
 
         def note_on():
             self.new_note()
