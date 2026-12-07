@@ -238,3 +238,14 @@ def test_a_voice_never_bounded_ignores_its_note_off_bit_exact():
     assert first is None
     g2, _w, _f = B.compare_voice(dict(FM.DEFAULTS), [(0.0, 60, 1.0)], 80, slot=2)
     assert np.array_equal(got.view(np.uint32), g2.view(np.uint32))
+
+
+@pytest.mark.parametrize("name", ["01_tubular_bell", "12_gong_morph"])
+def test_v052_fast_coeffs_off_is_bit_exact_too(name, monkeypatch):
+    """v0.52 (the v0.50 review's X-B1: FAST_COEFFS's off position run by nothing): the compiler's pass 1 (the
+    switch off) gives the model's words as the register pass does"""
+    monkeypatch.setattr(P, "FAST_COEFFS", False)
+    p, evs, _secs, _trem = A.PATCHES[name]
+    got, want, first = B.compare_voice(p, [(0.0, evs[0][1], evs[0][2])], 40, slot=0)
+    assert first is None, (name, first)
+    assert np.max(np.abs(want)) > 0.001
