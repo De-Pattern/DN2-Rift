@@ -1,3 +1,258 @@
+# REVIEW v0.52 SLICES, second pass (`rc/v0.52` at `08b11589`, against the first pass's `4ef9d33e`)
+
+2026-12-07. The task fired again with no message; `rc/v0.52` had moved three commits past the commit the first
+pass read (the review taken, QA's Finding A, POOL IS FULL), so this pass reads that delta. The first pass stands
+below, unchanged. Advisory: the build session decides every item.
+
+**How this pass was done.** By reading only. No SHARC runner, no ColdFire emulator, no `selas`, no unicorn, and
+the unit suite does not collect here (`test_fair_turns.py`: the Machinedrum ROM is not in this session). **Nothing
+below was run, and no cycle or time is mine.** The bench repository is not attached to this task (a scheduled run
+cannot add it); the users' reports are from QA's assessment of 2026-12-07 as it stands in the project.
+
+## 1. Headline
+
+1. **Could lose data (A, read): the pool's give-back trusts a slot's LIBID, not the library.** Another project's
+   slot gives its room when its LIBID is not 0. Nothing checks that the +Drive still holds that sample. A take
+   saved to RECORDED and moved out of the area carries a LIBID too, so a recording whose RECORDED copy was deleted
+   since is overwritten for good, with no sign. The manual says a recording keeps its place (P-A1).
+2. **Could put another project's sound in a slot (A, read, a narrow window):** a slot its list holds no sum for
+   gives its room too, and at its project's next load the loader accepts whatever lies there (P-A2).
+3. **The full gate cannot pass on this commit (B, read):** `guardmark` runs `STEAL_AT + 6` blocks, which is now
+   1,073,741,830, and then requires the note to have been stolen (G-B1). Fix before starting the hour.
+4. **A kept note-off can shut the next note (B, read):** SILT and LIGATURE take a note-on and a note-off in one
+   block as on, then off (K-B1).
+
+## 2. Findings
+
+### P-A1 (A, read). Room is given away on a LIBID alone; the library is not asked
+
+- `pools.c` 509: an extent of another list is left out of the reservations when `k < REC_FIRST`, its LIBID is
+  not 0, it has no slice table after its frames and it is not in the recordings' area. That is the whole test.
+- What brings it back is stricter: `ar_next` (`link.c` 2519) needs a library entry in use with the same frames,
+  the same format and `lib_id(sum, old address)` equal to the LIBID. With none, `smp_ar_lost++` and the slot is
+  NOT LOADED for good. Its frames are already another project's.
+- `smp_lib_delete` (`lib.c` 814) clears the entry and touches no project. So: a sample deleted from +DRIVE at any
+  time before, then one LOAD TO PROJECT in a full pool from any other project, and it is gone. No screen says so
+  at the delete, at the load that takes the room, or until the robbed project is opened.
+- **Recordings are in this.** A take stored to +DRIVE > RECORDED gets a LIBID (`link.c` 3069), and one moved out
+  of the area keeps one at its new place (2902). Such a slot is below `REC_FIRST`, outside the area, with a
+  LIBID: it gives its room as a library sample does. `ar_sample` then refuses it only while it is still in the
+  area (`is_recording` is a test of the address, 1573). A player who tidies RECORDED (the copies were made
+  for him since v0.46, he did not ask for them) loses the take itself, which has no other copy. The manual's new
+  line says "A recording ... keeps its place as before", and `docs/project-pools.md` says "Takes ... hold theirs".
+- The step holds the gap as a pass: `emu_pools` 15a writes the LIBIDs `0x1234567` and `0x7654321`, which no
+  library entry has, and requires that they give their room.
+- Fix: at a soft build, an extent gives its room only when `ar_next`'s own test finds its copy now (and
+  `smp_lib_state == 2`); the rest hold theirs. It is a library scan for each candidate, on a build that happens
+  only when the pool is full. If that is too slow, the first cut is: a slot whose copy is in RECORDED never
+  gives its room. A step: a LIBID with no library entry keeps its room (15a's case turned round); a moved-out
+  take with its RECORDED copy deleted keeps its room.
+- If the build session keeps the rule as it is for samples, the manual's line on recordings is still wrong and
+  +DRIVE's DELETE should say what it now costs.
+
+### P-A2 (A, read; a narrow window). A slot with no sum in its list gives its room and then plays what lies there
+
+- `slot_done` (`link.c` 1014): `if (want && want != s)`. With no sum asked (`smp_pl_expect` 0) the frames are
+  accepted, given to the DSP, and their sum recorded (`ssum_set`, then `fill_list` writes it into the list).
+- `res_build`'s soft test does not ask whether the list holds a sum for the slot (`LSUM(p)[k]`).
+- A list has a LIBID and no sum for a slot written between LOAD TO PROJECT's end (`dir_due`, the list written
+  with `smp_pl_slot_sum` 0) and the loader's read of it (`one_due`, then `fill_due`): power off or a refused
+  write in those seconds. I did not find another way; I did not look at every list writer.
+- Then: the room is given, the slot's project is loaded, the slot plays another project's frames at its own
+  length, never comes back, and the wrong sum becomes its list's.
+- v0.50 closed this for takes in the area (`pools.c` 701: no sum reads as `0xFFFFFFFF`, held silent). The sample
+  path has no such line.
+- Fix: one term in 509, `&& LSUM(p)[k]`. Step: 15a's case with the sum 0 keeps its room.
+
+### G-B1 (B, read). `guardmark` cannot finish, and what it checks is gone
+
+- `sharc_waverider_m5.py` 8258: `steal_n = G.STEAL_AT + 6`, then `run_blocks(..., nb)` with `nb` past it, and the
+  control twice as long. `run_blocks` (234) has no cap. `STEAL_AT` is `1 << 30`.
+- Its check "STEAL: left out STEAL_AT blocks in a row, the note is stolen (silent when time is back)" cannot be
+  true any more on a walk voice.
+- `guardmark` is in the gate (`gate_sharc.py` 70) and this commit does not touch it. `guard.py` is an input of
+  every SHARC part, so no earlier pass is reused.
+- The step needs its new meaning: a held FASCIA note left out for 70 blocks is heard when time is back (the
+  old control's shape), and the steal that remains (`STEAL_SHORT`, SILT or JUNCTION) with its control.
+- The same number is in `fascia/program.py` 4352 to 4437 as `steal_at=`; nothing else in the runner counts to it
+  by my grep (`mixcut` 6427 only requires no steal at the second block, which now passes whatever happens:
+  its control is gone too).
+
+### K-B1 (B, read). A kept note-off is delivered with a later note and shuts it
+
+- `guard.keep_triggers` ORs `KEPT_OFF` into the frame's note-off word at the next block, whatever else that
+  frame holds. `skipped()` keeps it again each block the slot stays out. There is no `KEEP_MAX` for it.
+- SILT: `note_on` first, then `block()`: `off` sets `gate` 0 (`silt/program.py` 505, 783). LIGATURE the same
+  (`ligature/program.py` 395). So a note-on and a note-off in one block is a note that starts released.
+- So: a slot left out from its note-off until its next note (v0.52 makes long left-out stretches the rule: a
+  walk voice is no longer stolen) gets the old note's off in the new note's block. SILT's bow never starts;
+  LIGATURE's gate is shut at the strike and the voice rests after 16 quiet blocks.
+- FASCIA is safe: its strike clears `off` (1583). `mnm_ages` is safe: "a note wins" (`perc/program.py` 197).
+- Before v0.52 the off was lost and the next note played. Now the old note ends and the next can die. Which is
+  more common on the unit I cannot say: not run.
+- Fix, one rule, the walk's own: a note wins. In `keep_triggers`, before the OR, drop from `KEPT_OFF` every bit
+  whose slot has a note-on in this frame's word (read before `KEPT` is ORed in). Step: SILT at K 2, off on a
+  left-out block, the next note one and three blocks later; held: the new note bows.
+
+### D-B1 (B, read). `DEAD_RUN` is SILT's too, and a voice past its deadline now stays there
+
+- `silt/program.py` 1595 reads `FP_.DEAD_RUN`. So SILT, like FASCIA, is never rested by the deadline from v0.52.
+  `TAKEN-v0.52.md` and the notes speak of FASCIA only, and `fdead` is a FASCIA step.
+- A voice that meets the deadline every block now does so for its whole note: it runs to `HARD`, is faded
+  (silent from the second block: `zl` is the faded block's last sample) and is let in again. Before, the fourth
+  ended it. What the voices after it in the walk lose while it does this is not in any step: `fdead`'s control
+  shows the voice silent, not its neighbours.
+- `count_kill` runs on each such block. `smp_kills` is 16 bits (`link.c` 329): DEADLINE n wraps after 65,536
+  blocks, about 44 s of this, and reads small again. It is the only sign a player has.
+- Ask: one row in `fdead`: a cheap voice later in the walk beside the pad at K 40, heard or not; the same for
+  SILT. If it is not heard, the guard should leave the dead voice out (its real cost, not the cut one, as its
+  expectation) instead of running it to the deadline each block.
+
+### P-B1 (B, read). Which room is taken, and what the robbed project meets
+
+- `pool_room_in` is first fit from `DATA_OFFSET`. With `smp_pl_soft` every library sample of every other
+  project is free at once, so the lowest addresses go first: the oldest project's first samples, every time,
+  and a long sample takes several short ones where one of its size higher up would do.
+- A queue of LOAD TO PROJECTs each fails the first search and takes the next room up. Ten samples loaded into a
+  full pool can empty one old project.
+- That project, loaded: each such slot is read whole, fails, is read whole again (v0.36's second read, meant for
+  a bad read), fails, and only then queues. Then one library scan and one copy a slot, each into room that may
+  again be another project's. Two projects in a full pool rob each other at every switch.
+- None of this is timed. `emu_pools` 15b brings back one 1,500-frame sample. **No case does a real LOAD TO
+  PROJECT into given room and then loads the project it took it from**: 15a calls `smp_pool_room` on poked
+  entries, 15b garbles a sector by hand.
+- Asks: the smallest sufficient run of soft extents, or the project loaded longest ago first; skip the second
+  read for a slot with a LIBID; the end-to-end case, with the seconds a 16-sample project is silent.
+
+### P-B2 (B, read). "POOL IS FULL in a new project is fixed" says more than the code
+
+- Fixed where the pool is held by other projects' library samples. Still held for good: every other list's
+  recordings without a LIBID, samples from v0.38, meta blocks, and all of it for projects deleted since (their
+  lists stay; QA's handoff to DN2 mk2 says so).
+- No screen says who holds the room or lets the player give it up. POOL IS FULL in an empty project looks the
+  same as before to the player it still happens to.
+- The taker sees nothing either: a LOAD TO PROJECT that took another project's room looks like any other.
+- Ask: the notes say "where the room was held by other projects' library samples"; POOL IS FULL names the
+  holder (OTHER PROJECTS), as the recorder's NO ROOM does.
+
+### Q-B2 (B). Q-R-12's second report is not explained by either fix
+
+- QA's assessment of 2026-12-07: a second reporter, on v0.51, gives a length in steps, not blocks, and QA asks
+  for one more `qr12` case: a 64-step pattern (16 the control), FASCIA and STRATA notes held across the wrap
+  and released on the last step, two other tracks playing, three wraps.
+- `qr12` has no pattern in it (the runner fixes the frames) and `TAKEN-v0.52.md` does not list the case. The
+  new manual line names Q-R-12 as the fixed fault. For STRATA, which has no deadline, the fix is the steal alone.
+- Until the wrap case is run, say "two causes found and fixed" to the reporters, not "fixed".
+
+### C
+
+- **Stale words about a steal that no longer happens:** `qr12`'s docstring (6194), `guard.py` 73 and 548,
+  `fascia/program.py` 12 and 4020, `test_fair_turns.py` 52. The v0.52 notes do not tell the player that a walk
+  voice is no longer stopped after 43 ms, or that note-offs are now kept; both change what he hears under load.
+- **Each soft search builds the reservations twice** (`res_fresh` sees `res_soft` change, then change back at the
+  next `smp_pl_clash`). Fine once; a queue of loads in a full pool does it per sample.
+- **`HELD` is four strings, two of them twice.** Two would do, indexed by `held >> 1`.
+- **`smp_pl_reload` and `smp_pl_soft` are test switches in the image**, as `smp_place_skip`: a stray write to
+  `smp_pl_soft` frees every library sample for every search. For the fuzz step's never-changes list.
+
+### The first pass's items, checked against `08b11589` by reading
+
+Taken as `TAKEN-v0.52.md` says: N-B1 (`KEPT_OFF`, with K-B1 above), S-C1 (the clamp, and `slicefine` 8 an
+octave down), G-C1 (the order held against the scripts by an assert), S-C2, T-B1's line in the manual. Q-B1's
+new `qr12` I read but could not run.
+
+### Examined, nothing found
+
+- **TRIM and a library slot.** `smp_trim` moves the entry's address and keeps the LIBID, which would make a
+  trimmed slot give its room and never come back. It is reached only from a new take's TRIM page (`rec.c` 583,
+  881, 2038), before the take is stored to RECORDED, so the LIBID is made from the trimmed frames.
+- **The DSP's cached spans.** `image_write` drops every span it writes over (`link.c` 630), so a slot robbed
+  since is read again, not taken from the cache with its old sum.
+- **Slices.** A table after the frames keeps its room (509, and `ar_sample`); slices made on the instrument live
+  in the entry and the slice area, and the entry comes back as it was.
+- **`KEPT_OFF`'s word** lies inside the guard's zeroed span and the assert at 117 holds it there.
+- **FASCIA's `dead`**: cleared first in `run_block`, set only in `deadline_f`, read at 1116, 2720, 2770, 2833,
+  2837, all after it.
+
+## 3. Time and memory
+
+Objects from `sharc_code.json`, `4ef9d33e` to `08b11589`: `fascia` 158,278 to 158,446 bytes (+168), `perc` 10,738
+to 10,768 (+30), `smp` 25,190 to 25,212 (+22); all objects 214,138 to 214,358 (+220; +272 against
+`baseline/engines-v0.51`). The ColdFire chunk and the image's room not counted. **No cycle measured.** `skipped()`
+is five instructions longer and `keep_triggers` six, on every block; `run_block` one store. Rows owed by the
+build session: an idle frame and a left-out slot before and after `KEPT_OFF`.
+
+## 4. What nobody asked: the pool across projects, from the player's seat
+
+Taken: **saved data and project changes** (owed since v0.51's review), as this release changes it: who holds
+the pool's room, what a project finds when it is opened again. Read: `pools.c` 160 to 180, 380 to 470, 484 to
+625, 660 to 740, 940 to 965, 1108 to 1130; `link.c` 916 to 1075, 1565 to 1600, 1955 to 2000, 2396 to 2960,
+2995 to 3080; `lib.c` 806 to 822; `rec.c` 565 to 590, 868 to 890, 2025 to 2045; `emu_pools.py` section 15.
+Not read: the switch itself (`pools.c` 625 to 660, 740 to 940), the power-cut paths, `lib.c`'s send, the host's
+upload. **Next in turn: MACHINE SEL and the machine pages.**
+
+- **Does stock have this, and is ours weaker?** The Digitone has no samples. The Digitakt II's rule is the
+  simple one: the RAM is the open project's, and every sample comes from the +Drive when a project opens. Ours
+  is a pool every project shares, with reservations, and from v0.52 a second rule on top for when it is full.
+  The handoff to DN2 mk2 of 2026-12-07 proposes the Digitakt's rule outright (the open project alone holds
+  room; a failed sum reloads by LIBID). v0.52 took the cautious half. That is a fair choice for one release, but
+  it leaves two mechanisms, and P-A1 and P-A2 are both in the seam between them.
+- **Measured or assumed?** "The library can give it back" is assumed from a LIBID (P-A1). "Its sum will fail" is
+  assumed from the list having one (P-A2). How long a robbed project is silent: not measured.
+- **The first five minutes.** A player with a full pool loads one kit into a new project. It works. A week
+  later he opens his oldest project: silence, SAMPLES COMING BACK on a page he is not on, NOT LOADED on the
+  sample pages, then the sounds return one by one. If he presses play at once, the pattern runs with holes.
+  The +DRIVE title is the only word; the pattern page has none.
+- **What can never be seen.** That a load took another project's room. That a slot was lost because its
+  library copy is gone (`smp_ar_lost` is the gate's, not the screen's). Which project holds the pool.
+- **Never tested.** A real load into given room and the victim's load after it; a LIBID with no library entry
+  (tested as the passing case); a robbed take; a robbed slot with no sum; two projects robbing each other; a
+  power cut between the taker's last chunk and its directory.
+- **A simpler way.** One rule: a slot gives its room only when its copy was found in the library at that
+  moment, and POOL IS FULL says OTHER PROJECTS when it was not enough.
+- **A question from the handoff.** It says of the tester's unit that loading the same samples "directly into the
+  project's slots still works" when LOAD TO PROJECT says the pool is full, "because that path doesn't go through
+  `pool_room()`". In RIFT I found two placements that ask `smp_pl_clash`: `pool_room_in` and `smp_rec_place`.
+  Which path is the other one here, and does it write over other lists' extents? If it does, it has been taking
+  room from samples and takes that nothing brings back, since v0.38.
+
+The users' reports (QA's assessment of 2026-12-07):
+
+| id | cause |
+|---|---|
+| Q-R-11, Q-R-12 first report (a walk voice goes away and does not come back) | named, by the build session's `qr12`: the steal at 64 blocks, and FASCIA's `dead` flag kept past its block. Both changed in this commit; not run here |
+| Q-R-12 second report (a length in steps) | **unexplained** (Q-B2) |
+| Q-R-10, RIFT-B-021 (SRC MAIN records nothing with USB attached) | **unexplained**; waits on the unit |
+| POOL IS FULL in a new project (the owner; DN2 mk2's tester) | named: every list's extents reserved for good. Fixed in part (P-B2), with P-A1 and P-A2 |
+| Q-R-3, Q-R-5 | as the first pass |
+
+## 5. Optimizations
+
+None done, none measured.
+
+## 6. For the build session
+
+1. `guardmark`: rewrite before the gate (G-B1).
+2. `pools.c` 509: the library asked (P-A1) and `LSUM(p)[k]` (P-A2); 15a's LIBIDs made real; the manual's line
+   on recordings.
+3. `keep_triggers`: a note wins over a kept off (K-B1), with its step.
+4. SILT under `DEAD_RUN` named in TAKEN; the neighbour row in `fdead` (D-B1).
+5. The end-to-end pools case and its seconds (P-B1).
+6. The notes' wording on POOL IS FULL and on Q-R-12 (P-B2, Q-B2); the 64-step case.
+7. The stale words; `smp_kills` wider or said to be blocks.
+
+## 7. Not checked
+
+- Everything that needs the runner or the emulator: `qr12`, `fdead`, `guardmark`, `emu_pools` 15, `slicefine`,
+  the unit suite, the full gate. K-B1, D-B1 and both A findings are from the source alone.
+- The switch and power-cut paths with a load into given room under way.
+- Whether a list can lack a sum for a LIBID slot by another road than P-A2's.
+- How long a library scan of 16,384 entries takes on the unit (P-A1's fix).
+- Cycles, the ColdFire chunk's size, the image's room, the screens as drawn.
+- The bench's `feedback/LATEST.md` itself: not attached to this task.
+
+---
+
 # REVIEW v0.52 SLICES (`rc/v0.52` at `4ef9d33e`, against `baseline/engines-v0.51` at `e473efa6`)
 
 2026-12-07. The task was fired with no message, so the branch was found as the newest `rc/*` with no review.
