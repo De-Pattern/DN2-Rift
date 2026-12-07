@@ -28,7 +28,8 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
-| **v0.50** | 2026-12-06 | the recorder area cleared per project (NO ROOM fixed); a hard deadline in JUNCTION, SILT and FASCIA: no CPU burst; JUNCTION retrigger fade | `builds/v0.50-DEADLINE/` | yes |
+| **v0.51** | 2026-12-07 | MASTER CLIP (a soft clipper on the master); SLICE zoom 16x finer about the point moved last; cheaper repeated JUNCTION hits; late strikes kept, deadline fades resumed | `builds/v0.51-CLIP/` | yes |
+| v0.50 | 2026-12-06 | the recorder area cleared per project (NO ROOM fixed); a hard deadline in JUNCTION, SILT and FASCIA: no CPU burst; JUNCTION retrigger fade | `builds/v0.50-DEADLINE/` | yes |
 | v0.49 | 2026-12-06 | JUNCTION about a fifth lighter, bit for bit; the block after a hit no longer over-asked; sample voices lighter | `builds/v0.49-LEAN/` | yes |
 | v0.48 | 2026-12-05 | JUNCTION HAT pages 2 and 3 reshape its metal; no more crushed hits under load; CHORUS chains | `builds/v0.48-METAL/` | yes |
 | v0.47 | 2026-12-05 | JUNCTION SNARE noise, CLAP hands, CYMBAL plunk; kept takes leave the recording area; CHORUS SRC loop closed (with v0.46 HANDS) | `builds/v0.47-PLUNK/` | yes |
@@ -73,6 +74,44 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.51 · CLIP
+
+- **File:** `RIFT_v0.51_CLIP_OS1.11.syx` (`builds/v0.51-CLIP/`)
+- **sha256:** `08fe2a6d3d166342547c88f776be82125be0b124100b1aecd1752aac80271a95`
+- **Gated:** 2026-12-07 04:24, `CLEARED TO FLASH`
+- **Source:** `e473efa65` (this repository; frozen as `rc/v0.51`)
+
+**Changes**
+
+*MASTER CLIP* (the owner, 2026-12-06: "like the ableton saturator ... pleasant and soft and musically useful")
+- `sampler/program.py` `mclip`, first in `pvmix` (before the master-mix FIX call): untouched under |x| = 0.5 (-6 dBFS); above it 0.5 + 0.5 sin(pi (|x| - 0.5) / (2 (CLIP_TOP - 0.5))) along a polynomial quarter sine, never past 1.0. RIFT SETTINGS row 2 (`jump.c` settings bit 4, `link.c` `sets_words[2]`); OFF is the stock master bit for bit (runner pvmix cases, ASTATX's multiplier flags tolerated only for clip on).
+
+*SLICE zoom* (a tester, relayed; kittito's slice_zoom, ported by hand)
+- `slice.c`: ZOOM_STEPS 16 detents an octave, `view_n`, `slc_focus` the point moved last; the zoom about it with a rounded rel (the review's Z-B1). slicefine 3b: a detent at a time, within 2 % of the view.
+
+*JUNCTION*
+- HIT_CACHE: the strike's coefficients reused when the knobs, note and velocity are the same (key compare and copy as loops).
+- Late strikes kept: on a trigger block the guard's `gbefore` test is TRIG_ROOM sooner, so a strike too late for this block is kept for the next (TRIG_KEPT); the trigger drop runs only with TRIG_KEPT off.
+
+*FASCIA, SILT*
+- DEAD_RESUME: a voice the deadline meets fades and plays on next block; after DEAD_RUN = 4 blocks in a row it ends (`dz`).
+
+*Diagnostics and loads*
+- DEADLINE n on RIFT SETTINGS with FUNC held (TX unit 43, `guard.KILLS`). TAKES COMING BACK in +DRIVE's title (`smp_ar_pending`). `res_build`'s bound (H5). The link gets its 3 retries back after every confirmed chunk (L-B1).
+- MVERB's object regenerated (HALF_LEAF reaches its `half()`), as v0.50's gate built it.
+
+**Tests** (numbered for the owner)
+1. RIFT SETTINGS: MSTR CLIP ON, push the master overdrive: it rounds off, never harsh digital clipping. OFF: exactly as v0.50.
+2. Record MAIN with MSTR CLIP ON: the take has the clip.
+3. The SLICE editor: zoom in on START, then on END: each zooms about the point you moved, much finer than before.
+4. Seven JUNCTION tracks on one step: no burst; hits may land a block late, not vanish.
+5. A FASCIA pad under many drums: it fades briefly at worst, and carries on.
+6. FUNC on RIFT SETTINGS: DEADLINE n shows.
+
+**Known issues**
+- Q-R-10 / RIFT-B-021: SRC MAIN records nothing with a USB cable connected; not explained.
+- RIFT's machines don't follow MASTER TUNE.
 
 ## v0.50 · DEADLINE
 
