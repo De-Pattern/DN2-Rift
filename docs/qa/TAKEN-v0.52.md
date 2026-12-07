@@ -12,3 +12,4 @@
 | v0.50 X-B1: HARD's two formulas | taken | dcrush reads the guard's HARD, LIMIT and TAIL words after every case: HARD is max(LIMIT, P - TAIL - P/16) with a tail (0.29 P, 0.50 P) and max(LIMIT, P - P/4) with none, never under LIMIT |
 | v0.50 X-B1: RETRIG_FADE against its control | taken | `test_v052_retrig_fade_against_its_control`: KICK retriggered every 31 ms steps 0.011 with the fade, 0.344 with v0.49's cut (the control); TOM 0.003 against 0.097 |
 | v0.50 X-B1: FAST_COEFFS off | taken | `test_v052_fast_coeffs_off_is_bit_exact_too`: the compiler's pass 1 equals the model on two audition patches, as the register pass does. DEADLINE is emit only; its off position is the bit-for-bit SHARC steps' (they run with the check never firing) |
+| v0.49/v0.50 H-C3: JUNCTION's numbers | taken (steps) | LEDGER: every type's trigger block and fifth block in run-mode steps on the v0.52 tree; cycles on the runner's `rcost` still owed |
