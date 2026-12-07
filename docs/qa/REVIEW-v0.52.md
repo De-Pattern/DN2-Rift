@@ -4,6 +4,10 @@
 pass read (the review taken, QA's Finding A, POOL IS FULL), so this pass reads that delta. The first pass stands
 below, unchanged. Advisory: the build session decides every item.
 
+Fired again the same hour with a message naming this commit (`08b115892`, last tag v0.51) and asking for `fd87e21f3`
+and `08b115892` first, a lost sample above all: that is the delta this pass read, so the report stands. P-A1 and
+P-A2 are its answer on lost samples; D-B1 and the `dead` line under "Examined" are its answer on `fd87e21f3`.
+
 **How this pass was done.** By reading only. No SHARC runner, no ColdFire emulator, no `selas`, no unicorn, and
 the unit suite does not collect here (`test_fair_turns.py`: the Machinedrum ROM is not in this session). **Nothing
 below was run, and no cycle or time is mine.** The bench repository is not attached to this task (a scheduled run
