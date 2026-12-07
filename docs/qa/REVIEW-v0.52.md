@@ -75,8 +75,8 @@ cannot add it); the users' reports are from QA's assessment of 2026-12-07 as it 
 - The step needs its new meaning: a held FASCIA note left out for 70 blocks is heard when time is back (the
   old control's shape), and the steal that remains (`STEAL_SHORT`, SILT or JUNCTION) with its control.
 - The same number is in `fascia/program.py` 4352 to 4437 as `steal_at=`; nothing else in the runner counts to it
-  by my grep (`mixcut` 6427 only requires no steal at the second block, which now passes whatever happens:
-  its control is gone too).
+  by my grep (`mixcut` 6427 holds "heard again in the last 16 blocks", which does not count to `STEAL_AT` and
+  still means something).
 
 ### K-B1 (B, read). A kept note-off is delivered with a later note and shuts it
 
