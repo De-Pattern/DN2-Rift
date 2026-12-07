@@ -5851,7 +5851,8 @@ def step_dcrush(init, sound, machines) -> dict:
     fades = []                          # (v0.48 review G-C1: every fade's start against the last sample before it, and its end)
     # v0.50: K3 with the GUARD OFF, the deadline alone; and (its review's D-B1) the same with a tail measured (0.29 P poked
     # into TAIL each block), the branch a unit runs: HARD = P - TAIL - P/16
-    for K, mode, tail in ((2, 0, 0), (3, 0, 0), (3, 1, 0), (3, 2, 0), (3, 2, 193_333)):
+    # (v0.52, the v0.50 review's D-B1.1: and one heavy tail, 0.5 P)
+    for K, mode, tail in ((2, 0, 0), (3, 0, 0), (3, 1, 0), (3, 2, 0), (3, 2, 193_333), (3, 2, 333_333)):
         b_now = {"b": 0}
 
         def clock(r, K=K):
@@ -5905,7 +5906,7 @@ def step_dcrush(init, sound, machines) -> dict:
                 seg = r[h0:h0 + every].replace("f", ".").rstrip(".")
                 n = max(n, seg.count("x.") if "x" in seg else 0)     # (the review's G-C1: a hit at a time)
             flick[t] = n
-        key = f"K{K} {('SAFE', 'LOOSE', 'OFF')[mode]}" + (" tail 0.29 P" if tail else "")
+        key = f"K{K} {('SAFE', 'LOOSE', 'OFF')[mode]}" + (f" tail {tail / P:.2f} P" if tail else "")
         kills = m2.word(st.state, G.KILLS) if rr["ok"] else None
         hard = (P - tail - P // 16) if tail else (P - P // 4)
         out[key] = {"ok": rr["ok"], "skips": skips, "flicker": flick, "rows": rows, "end_max": max(ends) if ends else None,
@@ -5941,6 +5942,8 @@ def step_dcrush(init, sound, machines) -> dict:
         if o.get("end_max") is not None:
             checks[f"{key}: our voices end by the deadline + {DEADLINE_SLACK:,}"] = o["end_max"] <= o["hard"] + DEADLINE_SLACK
     checks["K3 OFF: the deadline acted (a voice ended by it, KILLS)"] = bool(out.get("K3 OFF", {}).get("kills"))
+    # v0.52 (the v0.51 review's X-B1: "dcrush: 0 at K2 SAFE"): where the guard keeps the frame, the deadline never fires
+    checks["K2 SAFE: the deadline never fired (KILLS 0)"] = out.get("K2 SAFE", {}).get("kills") == 0
 
     # RIFT v0.49 (REVIEW-v0.48 G-B3; Discord Q-R-2): a hit that sounds at all is heard for at least 4 blocks (no tick of
     # one block and a fade), at K2
@@ -8298,8 +8301,10 @@ def step_sstress(init, sound, machines) -> dict:
     print(f"    sstress: {out}", flush=True)
     checks = {
         "every block returns": out["ok"],
-        "our voices done by 0.8 of the frame (the guard's limit holds)":
-            out["our_end_over_P"] is not None and out["our_end_over_P"] <= 0.8,
+        # v0.52 (the v0.50 review's X-C2): held to what it measures (0.642..0.645 at v0.50..v0.52) plus a margin,
+        # under the deadline's 0.75 P, so SILT running into its deadline fails here (0.8 let it pass)
+        "our voices done by 0.70 of the frame (the guard's limit holds, under the deadline's 0.75)":
+            out["our_end_over_P"] is not None and out["our_end_over_P"] <= 0.70,
         "with time short, voices are left out and counted": bool(out["skips"]),
         "the newest note heard in most blocks (newest first)": out["newest_heard"] >= 0.8,
         "every buffer finite": out["finite"],

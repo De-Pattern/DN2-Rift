@@ -465,8 +465,23 @@ def main() -> int:
         since (gate_cache); else BODY(trace) -> (ok, detail), and a pass is kept. OWN: the
         files the step's verdict reads (v0.28, the SHARC runner's: gate_sharc.py), else
         all of this script's own inputs."""
-        key = [gate_cache.norm_cmd(c, work) for c in cmds]
+        # v0.52: the scripts a step's commands run are its inputs too. The tracer starts inside the
+        # interpreter, after it has opened the script it was given, so a step's own script (the SHARC
+        # runner's sharc_waverider_m5.py among them) was never traced: an edit to it reused the old pass
+        # (found when a dcrush case added to the runner was reported "reused"). The marker in the key
+        # retires every record made without them
+        key = [gate_cache.norm_cmd(c, work) for c in cmds] + [["inputs: argv scripts (v0.52)"]]
+        argv_files = {}
+        for c in cmds:
+            for x in (c if isinstance(c, (list, tuple)) else [c]):
+                if isinstance(x, (str, pathlib.Path)) and str(x).endswith((".py", ".json")):
+                    f = pathlib.Path(x)
+                    f = (f if f.is_absolute() else ROOT / f).resolve()
+                    if f.is_file() and f.is_relative_to(ROOT) and not f.is_relative_to(pathlib.Path(work).resolve()):
+                        argv_files[str(f)] = "f:" + hashlib.sha256(f.read_bytes()).hexdigest()
         rec = gate_cache.lookup(ROOT, name, key, work)
+        if rec and any(rec["inputs"].get(k) != v for k, v in argv_files.items()):
+            rec = None                          # (a record that holds a script but not as it is now)
         if rec:
             reused[name] = rec["date"]
             print(f"  (reused: the pass of {rec['date']}, build {rec['build'][:12]}; its "
@@ -487,6 +502,7 @@ def main() -> int:
                                "differ between a full and an --only run; import it in the setup")
             ins = gate_cache.inputs(tdir, work, logs)
             ins.update(own_inputs(own))
+            ins.update(argv_files)
             gate_cache.store(ROOT, name, key, ins, detail, sha)
         return ok, detail
 
