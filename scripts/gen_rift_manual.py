@@ -941,7 +941,7 @@ def build() -> str:
 
 
 VERSIONS = [
-    ("0.53", "STEADY", ["No more clicks when the DSP runs short of time. When a voice had to sit out a moment (0.7 ms) under heavy load, it dropped to silence and came back at full level, a click. Now it fades out and back in over that moment: a tiny dip, no click. Every RIFT machine, and the stock tracks beside them, are covered.",
+    ("0.53", "SMOOTH", ["No more clicks when the DSP runs short of time. When a voice had to sit out a moment (0.7 ms) under heavy load, it dropped to silence and came back at full level, a click. Now it fades out and back in over that moment: a tiny dip, no click. Every RIFT machine, and the stock tracks beside them, are covered.",
                         "A JUNCTION drum that the DSP's deadline has to stop now fades out over about 3 ms instead of being cut in a fraction of a millisecond.",
                         "Tracks with a RIFT machine that are not playing cost the DSP less: an idle JUNCTION, SILT, LIGATURE, STRATA, SPALL or CONTOUR track no longer reads its knobs every moment. More room for the tracks that do play. The sound is exactly the same.",
                         ]),
