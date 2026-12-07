@@ -5908,9 +5908,11 @@ def step_dcrush(init, sound, machines) -> dict:
             flick[t] = n
         key = f"K{K} {('SAFE', 'LOOSE', 'OFF')[mode]}" + (f" tail {tail / P:.2f} P" if tail else "")
         kills = m2.word(st.state, G.KILLS) if rr["ok"] else None
+        # v0.52 (the v0.50 review's X-B1: HARD's two formulas, never under LIMIT): the words the last block left
+        hw = {w: m2.word(st.state, getattr(G, w)) for w in ("HARD", "LIMIT", "TAIL")} if rr["ok"] else None
         hard = (P - tail - P // 16) if tail else (P - P // 4)
         out[key] = {"ok": rr["ok"], "skips": skips, "flicker": flick, "rows": rows, "end_max": max(ends) if ends else None,
-                    "hard": max(hard, G.LIMIT_DEFAULT if not tail else 0), "kills": kills,
+                    "hard": max(hard, G.LIMIT_DEFAULT if not tail else 0), "kills": kills, "words": hw,
                     "instructions_per_block": rr.get("instructions", 0) // nb}
         print(f"    dcrush {key}: ok={rr['ok']} skips={skips} flicker={flick} our voices' latest end {max(ends) if ends else None:,} "
               f"(the deadline {max(hard, 0):,}), deadline kills {kills}", flush=True)
@@ -5944,6 +5946,16 @@ def step_dcrush(init, sound, machines) -> dict:
     checks["K3 OFF: the deadline acted (a voice ended by it, KILLS)"] = bool(out.get("K3 OFF", {}).get("kills"))
     # v0.52 (the v0.51 review's X-B1: "dcrush: 0 at K2 SAFE"): where the guard keeps the frame, the deadline never fires
     checks["K2 SAFE: the deadline never fired (KILLS 0)"] = out.get("K2 SAFE", {}).get("kills") == 0
+    # HARD = max(LIMIT, P - TAIL - P/16) with a tail, max(LIMIT, P - P/4) with none (perc/guard.py tail_limit),
+    # from the words the guard itself left: both formulas, and never under LIMIT
+    def hard_of(w):
+        t, lim = w["TAIL"], w["LIMIT"]
+        return max(lim, (P - t - (P >> 4)) if t else (P - (P >> 2)))
+    for key, o in out.items():
+        w = o.get("words")
+        if w:
+            checks[f"{key}: HARD is its formula ({'P - TAIL - P/16' if w['TAIL'] else 'P - P/4'}, never under LIMIT)"] = (
+                w["HARD"] == hard_of(w) and w["HARD"] >= w["LIMIT"])
 
     # RIFT v0.49 (REVIEW-v0.48 G-B3; Discord Q-R-2): a hit that sounds at all is heard for at least 4 blocks (no tick of
     # one block and a fade), at K2
