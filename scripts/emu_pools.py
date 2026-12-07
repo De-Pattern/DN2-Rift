@@ -1068,11 +1068,15 @@ def run(cx):
         m.write(ldir + 8 + 16 * k13, struct.pack("<IIII", base + SM.REC_OFFSET, SM.REC_BYTES // 2 - 256, 0x3F800000, 1))
         rebuild()
         room13["other_take"] = room_now()
+        put("smp_place_skip", 4)                    # the control: other lists counted, as v0.38..v0.49
+        room13["control"] = room_now()
+        put("smp_place_skip", 0)
         m.write(ldir + 8 + 16 * k13, was)
         rebuild()
     notes["13"] = {"other_list": other, "rooms": room13}
     facts["13 another project's takes over the recordings' area hold none of it here (the area clears with the project)"] = (
-        other is not None and room13["before"][0] >= 0x10000 and room13["other_take"] == room13["before"])
+        other is not None and room13["before"][0] >= 0x10000 and room13["other_take"] == room13["before"]
+        and room13["control"][0] < 0x10000)          # (the control: the old rule sees the other take: NO ROOM)
     settle()
 
     # 14. RIFT v0.50: a project's takes in the area when its list is loaded (pools.c apply -> link.c smp_area_leave;

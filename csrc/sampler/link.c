@@ -1603,7 +1603,10 @@ int smp_area_ok(void)
  * it). -> its start, bytes into the area, a multiple of 512; *ROOM its length */
 /* RIFT v0.50 (the owner, 2026-12-06: NO ROOM in an empty project): what smp_rec_place may leave out, to tell
  * what holds the recordings' area (smp_rec_held): bit 0 other projects' lists, bit 1 the FLEX buffers */
-static int place_skip __attribute__((section(".data"))) = 0;
+/* RIFT v0.52 (the v0.51 review's X-B1, fact 13's control): bit 2 counts other projects' lists again, as
+ * v0.38..v0.49 did. Set only by the gate (emu_pools fact 13's negative control); nothing in the firmware sets it */
+int smp_place_skip __attribute__((section(".data"))) = 0;
+#define place_skip smp_place_skip
 
 u32 smp_rec_place(int dest, u32 *room)
 {
@@ -1613,7 +1616,7 @@ u32 smp_rec_place(int dest, u32 *room)
      * takes there, so dozens of projects with takes left an empty project NO ROOM); a project's takes leave the
      * area when it is loaded again (smp_area_leave: back from +DRIVE > RECORDED into the pool's own room, as the
      * DT2 reloads a project's samples from the +Drive) */
-    int skip_pl = 1, skip_rt = place_skip & 2;
+    int skip_pl = !(place_skip & 4), skip_rt = place_skip & 2;
     /* v0.38: and every other project's recordings (pools.c): their ends are candidates too,
      * and nothing starts inside one or runs into one */
     int nres = smp_pl_res_count();
@@ -1682,9 +1685,10 @@ int smp_rec_held(int dest)
     smp_rec_place(dest, &r0);
     if (r0 >= 0x10000u)
         return 0;                                    /* (nothing holds it: there is room) */
+    int was = place_skip;
     place_skip = 2;                                  /* (the review's C: other lists are left out always) */
     smp_rec_place(dest, &r2);
-    place_skip = 0;
+    place_skip = was;
     return r2 >= 0x10000u ? 2 : 0;
 }
 
