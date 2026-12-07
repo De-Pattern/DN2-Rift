@@ -4690,15 +4690,6 @@ def ct_frame(sound, machines, ctr: dict, trig=(), fascias=None, offs=()) -> byte
             f.param(t, FSM.SLOTS[c][1], word)
         f.header(FR.NOTE, t, FB.note_word(note))
         f.header(FSP.VEL_OFFSET, t, FB.vel_word(vel))
-    if silts:
-        from dnfw.silt import bench as SIB       # noqa: PLC0415
-        from dnfw.organ import live as OL        # noqa: PLC0415
-        for t, (kn, note) in silts.items():
-            f.header(FR.MACHINE, t, SLP.TYPE)
-            for w, ride in zip(SIB.knobs_words(kn), OL.RIDES):
-                f.param(t, FSM.SLOTS[ride][1], w)
-            f.header(FR.NOTE, t, FB.note_word(note))
-            f.header(FSP.VEL_OFFSET, t, 100 << 8)
     for t in trig:
         f.trigger(t, masks=(34,))
     for t in offs:                                # RIFT v0.41: the note-off (mask 36)
@@ -4887,6 +4878,15 @@ def st_frame(sound, machines, spl: dict, trig=(), fascias=None, offs=(), silts=N
             f.param(t, FSM.SLOTS[c][1], word)
         f.header(FR.NOTE, t, FB.note_word(note))
         f.header(FSP.VEL_OFFSET, t, FB.vel_word(vel))
+    if silts:                                     # (v0.52: this block had landed in ct_frame, where CONTOUR's step met it)
+        from dnfw.silt import bench as SIB       # noqa: PLC0415
+        from dnfw.organ import live as OL        # noqa: PLC0415
+        for t, (kn, note) in silts.items():
+            f.header(FR.MACHINE, t, SLP.TYPE)
+            for w, ride in zip(SIB.knobs_words(kn), OL.RIDES):
+                f.param(t, FSM.SLOTS[ride][1], w)
+            f.header(FR.NOTE, t, FB.note_word(note))
+            f.header(FSP.VEL_OFFSET, t, 100 << 8)
     for t in trig:
         f.trigger(t, masks=(34,))
     for t in offs:                                # RIFT v0.41: the note-off (mask 36)
@@ -6243,6 +6243,7 @@ def step_qr12(init, sound, machines) -> dict:
             fv = rr["fsc"][b] if b < len(rr.get("fsc", [])) else {}
             for t in range(5):
                 rows[t] += "x" if t in fv and V.peak(fv[t]["out"]) > 1e-4 else "."
+        speak = [V.peak(rr["fsc"][b][0]["out"]) if b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b] else 0.0 for b in range(nb)]
         key = f"K{K} {('SAFE', 'LOOSE', 'OFF')[mode]}"
         out[key] = {"ok": rr["ok"], "rows": rows}
         print(f"    qr12 {key}: ok={rr['ok']}", flush=True)
@@ -6259,7 +6260,11 @@ def step_qr12(init, sound, machines) -> dict:
         # the v0.52 review's N-B1: SILT released at block 40, under the others' load: it rests (silent at the end, and heard before 36); before
         # v0.52 a note-off on a block the guard left it out was lost and the bow went on
         checks[f"{key}: SILT heard before the load"] = rows[0][26:36].count("x") >= 5
-        checks[f"{key}: SILT released under load rests"] = rows[0][150:180].count("x") == 0
+        # (v0.52: SILT now with its panel's knobs, as the frame meant (st_frame's SILT block had landed in ct_frame): its
+        # release outlasts the run, so "rests" is its level at most half what it bowed at by the end: the live model alone, unloaded, is at 0.25 by then; a note-off lost bows on at its level)
+        bowed, tail_ = max(speak[26:60] or [0.0]), max(speak[160:180] or [0.0])
+        out[key]["silt_bowed_tail"] = (bowed, tail_)
+        checks[f"{key}: SILT released under load fades (half its bowed level or less by the end)"] = bowed > 0 and tail_ <= 0.5 * bowed
         if K == 1:
             for t in (4, 1):
                 checks[f"{key}: track {t} heard through the other track's notes (normal load)"] = (
