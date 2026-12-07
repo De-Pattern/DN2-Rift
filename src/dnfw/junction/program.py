@@ -40,6 +40,7 @@ EM, NM = T_.E_MAX, T_.N_MAX
 TRIG_ROOM = 40_000                      # RIFT v0.50: a trig is struck only this far before the deadline (trig_deadline;
                                         # v0.51: the guard's gbefore leaves such a voice out first, its note kept: a backstop)
 HIT_CACHE = True                        # RIFT v0.51: a hit with the last hit's knobs, note and velocity reuses its words
+IDLE_SKIP = True                        # RIFT v0.53 (optimization): an idle JUNCTION slot skips its 32 knobs' read
 DEAD_TAIL = True                        # RIFT v0.53 (YT-1, "errors and clicks"): a voice the deadline met is not ended
 TAIL_K = 0.97                           # in its block: its last sample decays by TAIL_K a sample (-40 dB in about 150
 TAIL_END = 1e-4                         # samples, 3 ms) over the next blocks, nothing else computed, and it ends under TAIL_END.
@@ -366,7 +367,13 @@ class JG(OP.OG):
         p.iconst(1, MAGIC)
         p.if_(0, "NE", 1, self.fresh, kind="i")
         self.stolen_check()
-        self.read_knobs()
+        if IDLE_SKIP:                           # RIFT v0.53: a slot with no note and nothing sounding reads no knobs
+            self.ld(1, self.Vi("on"))           # (only its zeros follow; the knobs are read on the block a note comes)
+            p.ld(0, C["trig"])
+            p.iop(0, 0, "OR", 1)
+            p.ifz(0, "NE", self.read_knobs)
+        else:
+            self.read_knobs()
 
         def note_on():
             self.new_note()
