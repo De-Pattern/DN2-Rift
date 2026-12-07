@@ -1,21 +1,16 @@
 {
- "updated": "2026-12-07T22:11:28+00:00",
- "note": "Gating on the owner's laptop runner (v0.52, source 08b1158).",
+ "updated": "2026-12-07T23:45:08+00:00",
+ "note": "Gating on the owner's laptop runner (v0.52, source 2daba1c).",
  "gates": [
   {
    "label": "v0.52 \u00b7 full gate (laptop)",
-   "done": 46,
+   "done": 0,
    "total": 75,
-   "frac": 0.613,
-   "status": "FAILED: SHARC runner: contour: k, 55.0)}, trig=(0,) if b in (1, 10) else ()), n)",
-   "state": "bad",
-   "last": [
-    "SLICE menus and SLICES keys (ColdFire): menu, grid dialog and editor drawn; RIGHT picks slice 2, E move",
-    "sample list, browser, playhead (ColdFire): the playhead drawn where the DSP says; v0.40: the newest not",
-    "MACHINE SEL columns, SYN held (ColdFire): MACHINE SEL: RIGHT from GRID shows the FLTR column from its t",
-    "every machine through MACHINE SEL's own list; a power-on with ours on the tracks; ROUTE AUDIO TO (ColdF"
-   ],
-   "log_written": "17:11"
+   "frac": 0.0,
+   "status": "running: setting up",
+   "state": "run",
+   "last": [],
+   "log_written": "18:45"
   }
  ]
 }
