@@ -138,7 +138,7 @@ WORDS = tuple(sorted(set(re.findall(r'\bc\("([A-Za-z_0-9]+)"\)', _SRC)) | set(re
 ARRAYS = {"eff": NK, "ain": BLOCK, "bin": BLOCK, "tg": BLOCK, "nz": BLOCK, "mc": 3 * LV.NM}
 
 
-IDLE_SKIP = True   # RIFT v0.53: an idle slot (no note, nothing sounding) skips its knobs' read
+IDLE_SKIP = False  # RIFT v0.53: off for LIGATURE (its LFOs and patch move while the slot rests: the unit tests' bit-exact blocks)
 
 class Layout:
     def __init__(self, fascia: FP_.Layout, tables: int, wire: int):
