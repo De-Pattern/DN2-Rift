@@ -112,6 +112,7 @@ KNOB_WORDS = ("part", "tens", "mass", "cohe", "visc", "grain", "dens", "bodyk",
               "spread", "voices", "drift", "vibr", "glissk", "form", "rough", "morph")
 
 # -- the words of the block (FASCIA's transient arrays): every c("...") of this file ------------
+DEADLINE = True                 # RIFT v0.50: a voice past the guard's LIMIT fades out and rests, never past (c("dl"), c("dst"))
 _SRC = pathlib.Path(__file__).read_text(encoding="utf-8")
 WORDS = tuple(sorted(set(re.findall(r'\bc\("([A-Za-z_0-9]+)"\)', _SRC)) | set(re.findall(r'\bci\("([A-Za-z_0-9]+)"\)', _SRC))
                      | set(re.findall(r'\bC\["([A-Za-z_0-9]+)"\]', _SRC))
@@ -1509,7 +1510,7 @@ class SG(OP.OG):
         self.ld(1, V("p_n"))
         p.if_(0, "LT", 1, pconst, kind="i")
 
-        def sample():
+        def compute_s():
             self.set(c("nz"), bi1())
             self.fz(c("y"))
             self.fz(c("pv"))
@@ -1556,9 +1557,34 @@ class SG(OP.OG):
         self.set(c("b06"), c("breakup") * k(0.6))
         self.icmp(V("gate"), "NE", 0, lambda: (self.set(c("ta"), k(1.0)), self.set(c("ra"), k(0.01))),
                   lambda: (self.fz(c("ta")), self.set(c("ra"), k(0.0004))))
+        def sample():
+            if not DEADLINE:
+                return compute_s()
+            if not p.run:                       # RIFT v0.50: never past the frame's limit (emit only: no clock in the model)
+                self.deadline()
+
+            def dead_s():                       # the rest of the block: the last sample out, fading to 0
+                self.set(c("dl"), c("dl") * k(0.5))    # (v0.50 review T-B2: -48 dB in 8 samples, the last check's; 0.75 left -20 dB)
+                p.ld(0, C["dl"])
+                p.ld(12, C["outp"])
+                p.seti(3, 12)
+                p.sti(0, 3, 0)
+                p.ld(13, C["outp"])
+                p.iconst(12, 4)
+                p.iop(13, 12, "+", 13)
+                p.st(C["outp"], 13)
+                p.ld(9, C["si"])
+                p.iconst(12, 1)
+                p.iop(9, 12, "+", 9)
+                p.st(C["si"], 9)
+            self.icmp(self.ci("dead"), "EQ", 0, compute_s, dead_s)
+        if DEADLINE:
+            self.iset(self.ci("dead"), 0)
         self.mirror(True)
         p.loop(C["cnt0"], BLOCK, sample)
         self.mirror(False)
+        if DEADLINE:                            # RIFT v0.50: a voice that met the deadline faded out and rests
+            self.icmp(self.ci("dead"), "NE", 0, lambda: (self.iset(V("rest"), 1), self.iset(V("clear_at"), 0)))
         self.players_copy(out=True)
 
         def blown():
@@ -1572,6 +1598,35 @@ class SG(OP.OG):
         def rests():
             self.cmp(V("amp"), "LT", k(LV.REST_AMP), lambda: self.iset(V("rest"), 1))
         self.icmp(V("gate"), "EQ", 0, rests)
+
+    def deadline(self) -> None:
+        """RIFT v0.50 (the owner, 2026-12-05: no CPU burst, ever): after 8, 16 and 24 samples, the clock against the
+        guard's LIMIT; past it, the block's last sample written fades to 0 over the rest and the voice rests (as a
+        faded note: fade_blk's way). Emit only: the model's clock never moves"""
+        from ..perc import guard as G
+        p, C = self.p, self.L.C
+        ci = self.ci
+
+        def check():
+            p.e("R8 = EMUCLK;", "the deadline")
+            p.ld(9, G.MARK0)
+            p.e("R8 = R8 - R9;")
+            p.ld(10, G.HARD)
+            p.ld(11, G.LIMIT)
+            p.iop(10, 10, "MAX", 11)    # (HARD never under LIMIT: zero until a tail is measured)
+
+            def die():
+                G.count_kill(p)
+                self.iset(ci("dead"), 1)
+                p.ld(12, C["outp"])
+                p.seti(3, 12)
+                p.ldi(1, -1, 3)                 # the last sample written this block
+                p.st(C["dl"], 1)
+            p.if_(8, "GT", 10, die, kind="i")
+        p.ld(0, C["cnt0"])
+        p.iconst(1, 7)
+        p.iop(1, 0, "AND", 1)
+        p.ifz(1, "EQ", lambda: (p.iconst(1, BLOCK), p.if_(0, "NE", 1, check, kind="i")))
 
     def bowf(self) -> None:
         """bow += (tgt - bow) (att if tgt != 0 else rel)"""

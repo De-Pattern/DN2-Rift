@@ -128,6 +128,7 @@ VOICE = St().w("on", "pending", "fading", "pnote", "pvel", "note", "vel", "block
 VOICE.w("lv", n=7).w("par", n=7).w("parok", n=7).w("obp", n=BLOCK)
 VOICE.sub("A", BODY).sub("B", BODY).sub("EA", EXC).sub("EB", EXC).sub("CK", CLK) \
     .sub("SH", SHF).sub("FO", FORM).sub("WA", WAT)
+VOICE.w("zl", "dead")                     # RIFT v0.50: the block's last sample out; the deadline met (DEADLINE)
 VOICE_WORDS = VOICE.n
 # RIFT v0.27: the guard's least cost on a trigger block for ORGAN, CONTOUR and SPALL (perc.guard.around's
 # FLOOR; the others keep 60,000): the runner's rprof, each at its heaviest (ORGAN every rank, celeste and
@@ -454,12 +455,17 @@ def fi(a) -> E:
     return Un("float", a)
 
 
+DEADLINE = True           # RIFT v0.50: past guard.HARD the modes stop and the voice fades out and ends (emit only)
+FAST_COEFFS = True        # RIFT v0.50: coeffs' first pass in registers (pass1_fast), bit for bit; False: the compiler's
+
+
 class FProg(Prog):
     """PERC's Prog with two size forms (v0.45, the DSP's 1 MiB upload buffer): a constant 0 is
     `Rd = Rd - Rd`, and while `scr` is set (inside a voice, I5 = the scratch's base) a scratch
     word is DM(k, I5), pre-modified, instead of an absolute address"""
 
     scr: tuple[int, int, int] | None = None
+    HALF_LEAF = True                         # RIFT v0.50: perc.program.half as one leaf (6 instructions a read, not 12)
     KEPT_I = (0, 3, 5)                       # the walk keeps I0, I3, I5: never post-modified (the v0.49 review's 2J-C2)
 
     def ldpost(self, d: int, i: int, note: str = "") -> None:
@@ -1078,7 +1084,7 @@ class FP(Gen):
         p.iop(13, 12, "+", 13)
         p.st(C[word], 13)
 
-    def mloop(self, n_word: str, body, trans: bool = True) -> None:
+    def mloop(self, n_word: str, body, trans: bool = True, dl: bool = False) -> None:
         """for each of the body's modes (I0 = the body): I3 = its record, I4 = its coefficients
         (scratch), C['idx'] = its index. The count from the body's n, clamped to 1..24."""
         p, C, L = self.p, self.L.C, self.L
@@ -1092,10 +1098,17 @@ class FP(Gen):
         p.iconst(0, 0)
         p.st(C["idx"], 0)
 
+        dl = dl and DEADLINE
+
         def it():
             self.ptr(3, "u0")
             self.ptr(4, "u1")
-            body()
+            if dl:
+                if not p.run:                   # RIFT v0.50: every fourth mode, the clock against the deadline
+                    self.deadline_f()
+                self.icmp(self.V("dead"), "EQ", 0, body)
+            else:
+                body()
             self.bump("u0", 4 * MW)
             self.bump("u1", 4 * TW)
             p.ld(0, C["idx"])
@@ -1103,6 +1116,26 @@ class FP(Gen):
             p.iop(0, 12, "+", 0)
             p.st(C["idx"], 0)
         self.ivloop(n_word, it)
+
+    def deadline_f(self) -> None:
+        """RIFT v0.50 (the owner, 2026-12-05: never the CPU burst): at modes 4, 8, 12 ... the clock against
+        max(guard.HARD, LIMIT); past it V('dead') = 1: the rest of the modes are left (run_block then fades the voice
+        out from its last sample and ends it). Emit only: the model's clock never moves. Clobbers R0, R1, R8..R11"""
+        from ..perc import guard as G
+        p, C = self.p, self.L.C
+
+        def check():
+            p.e("R8 = EMUCLK;", "the deadline")
+            p.ld(9, G.MARK0)
+            p.e("R8 = R8 - R9;")
+            p.ld(10, G.HARD)
+            p.ld(11, G.LIMIT)
+            p.iop(10, 10, "MAX", 11)
+            p.if_(8, "GT", 10, lambda: (G.count_kill(p), self.iset(self.V("dead"), 1)), kind="i")
+        p.ld(0, C["idx"])
+        p.iconst(1, 3)
+        p.iop(1, 0, "AND", 1)
+        p.ifz(1, "EQ", lambda: p.ifz(0, "NE", lambda: p.call("fdl", check)))   # (one copy: fascia.asm's room)
 
     def _mstart(self) -> None:
         """u0 = I0's modes (from the body pointer word 'u2'), u1 = the coefficients"""
@@ -1471,6 +1504,8 @@ class FP(Gen):
         p.iop(8, 12, "+", 8)
         self.st(V("seed"), 8)
         self.xs_seed(V("rng"), 8)
+        if DEADLINE:
+            self.iset(V("dead"), 0)
         self.rt("bctl", lambda: self.block_controls())
         self.rt("f0", lambda: self.f0_of())
         # the bodies
@@ -2706,6 +2741,12 @@ class FP(Gen):
             self.set(V("rg"), c("tmp5"))
             self.cmp(V("rg"), "LT", kf("REL_END"), lambda: self.iset(ci("ended"), 1))
         self.iflag(V("sat"), lambda: self.iflag(V("off"), rel))
+        if DEADLINE:                            # RIFT v0.50: a voice that met the deadline fades from its last sample, ends
+            def died():
+                self.jloop(lambda: self.set(J("Z"), V("zl") * (Kc(1.0) - J("RJ"))))
+                self.iset(ci("ended"), 1)
+            self.iflag(V("dead"), died)
+            self.set(V("zl"), Mv("a", A["Z"] + 4 * (BLOCK - 1)))
         self.ld(8, V("blocks"))
         p.iconst(12, 1)
         p.iop(8, 12, "+", 8)
@@ -2882,7 +2923,7 @@ class FP(Gen):
                 self.set(md("og"), exp2(lr * c("mexp")))                        # we
                 self.set(c("Wsum"), c("Wsum") + md("og") * md("mult"))
             self.cmp(c("mexp"), "GT", 0.0, morph)
-        self.mloop("cnt0", pass1)
+        self.mloop("cnt0", self.pass1_fast if FAST_COEFFS else pass1, dl=True)
         self.set(c("gn"), Kc(kf("OUT")) * recip(mx(c("S"), 1e-6)))
         self.iset(bd("ogok"), 0)
 
@@ -2897,7 +2938,159 @@ class FP(Gen):
             self.set(tm("b"), c("q0") * md("sw"))
             self.set(tm("phi"), c("q0") * Kc(kf("OUT4")))
             self.iflag(bd("ogok"), lambda: self.set(md("og"), md("og") * c("Wsum")))
-        self.mloop("cnt0", pass2)
+        self.mloop("cnt0", pass2, dl=True)
+
+    def pass1_fast(self) -> None:
+        """RIFT v0.50 (the owner: "free up cpu in any way you can"): coeffs' first pass for one mode with its values in
+        registers (R1..R11 survive the leaves, which take R0 and R12..R15, and tab I1) instead of FASCIA's scratch
+        words: the same operations on the same operands in the same order (each op a op b as the compiler emits it),
+        so bit for bit live.Body.coeffs (test_fascia_program; the runner). I0 the body, I3 the mode, I4 its T."""
+        p, C = self.p, self.L.C
+        c, bd, md, tm, ci = self.c, self.bd, self.md, self.tm, self.ci
+        L1 = lambda d, m: self.ld(d, m)          # noqa: E731
+        ST = lambda m, s_: self.st(m, s_)        # noqa: E731
+        leaf = lambda name: self.call_at(name, 0)   # noqa: E731
+        leaf("vbi")                             # F0 = the draw
+        L1(1, bd("dsig"))
+        p.fop(1, 0, "*", 1)                     # inc
+        L1(2, md("drift"))
+        p.fconst(12, 0.995)
+        p.fop(2, 2, "*", 12)
+        p.fop(2, 2, "+", 1)
+        ST(md("drift"), 2)                      # drift (F2)
+        L1(3, c("c_geom_e"))
+        L1(4, md("L"))
+        p.fop(3, 3, "*", 4)                     # lr (F3)
+        p.fpass(0, 3)
+        leaf("exp2")
+        p.fconst(4, 1.0)
+        p.fop(4, 4, "+", 2)
+        p.fop(5, 0, "*", 4)                     # ratio (F5)
+        L1(6, c("lf0"))
+        p.fop(6, 5, "*", 6)
+        L1(7, md("offs"))
+        p.fop(6, 6, "+", 7)                     # f (F6)
+        p.fconst(0, 0.0)
+        ST(tm("phi"), 0)                        # alive
+        p.fconst(7, kf("F_HI"))
+        p.fconst(8, kf("F_LO"))
+        p.if_(6, "LT", 7, lambda: p.if_(6, "GT", 8, lambda: (p.fconst(0, 1.0), ST(tm("phi"), 0))))
+        p.fop(6, 6, "MAX", 8)
+        p.fop(6, 6, "MIN", 7)
+        p.fconst(12, kf("H_SCALE"))
+        p.fop(7, 6, "*", 12)                    # h (F7)
+        p.fpass(0, 7)
+        leaf("sinp")
+        p.fpass(8, 0)                           # s (F8)
+        p.fpass(0, 7)
+        leaf("cosp")
+        p.fconst(9, 2.0)
+        p.fop(9, 9, "*", 8)
+        p.fop(9, 9, "*", 0)                     # sw (F9)
+        p.fconst(12, 0.001)
+        p.fop(6, 6, "*", 12)                    # fk (F6)
+        L1(10, c("a2"))
+        p.fop(10, 6, "*", 10)
+        L1(11, c("a1"))
+        p.fop(10, 10, "+", 11)
+        p.fop(10, 10, "*", 6)
+        p.fconst(11, 1.0)
+        p.fop(10, 10, "+", 11)                  # den (F10)
+        p.fop(4, 5, "-", 11)
+        p.fconst(11, 0.0)
+        p.fop(4, 4, "MAX", 11)
+        L1(11, c("loss"))
+        p.fop(4, 11, "*", 4)
+        p.fconst(11, 1.0)
+        p.fop(4, 4, "+", 11)                    # lf (F4)
+        L1(11, c("linv"))
+        p.fop(11, 11, "*", 10)
+        p.fop(11, 11, "*", 4)
+        p.fconst(10, 1000.0)
+        p.fop(11, 11, "MIN", 10)                # inv (F11)
+        L1(0, tm("phi"))
+        p.fconst(12, 0.0)
+        p.if_(0, "EQ", 12, lambda: p.fpass(11, 10))
+        p.fconst(12, kf("C_DECAY"))
+        p.fop(0, 11, "*", 12)
+        leaf("expm1")
+        p.fconst(12, -1.0)
+        p.fop(10, 0, "*", 12)                   # q (F10)
+        p.fconst(12, 2.0)
+        p.fop(12, 12, "-", 10)
+        p.fop(12, 10, "*", 12)
+        ST(tm("m"), 12)
+        p.fop(4, 8, "*", 8)                     # s2 (F4)
+        p.fop(11, 10, "*", 10)
+        p.fconst(12, 1.0)
+        p.fop(12, 12, "-", 10)
+        p.fop(12, 12, "*", 4)
+        p.fconst(13, 4.0)
+        p.fop(12, 13, "*", 12)
+        p.fop(11, 11, "+", 12)
+        ST(tm("k"), 11)
+
+        def retune():
+            L1(11, md("s2"))
+            p.fconst(12, 2.0)
+            p.fop(11, 12, "*", 11)
+            L1(12, md("y"))
+            p.fop(11, 11, "*", 12)
+            L1(12, md("d"))
+            p.fop(11, 12, "-", 11)              # q7 (F11)
+            L1(0, md("sw"))
+            p.fconst(12, 1e-6)
+            p.fop(0, 0, "MAX", 12)
+            leaf("recip")
+            p.fop(0, 9, "*", 0)
+            p.fop(0, 11, "*", 0)
+            p.fconst(12, 2.0)
+            p.fop(12, 12, "*", 4)
+            L1(13, md("y"))
+            p.fop(12, 12, "*", 13)
+            p.fop(12, 12, "+", 0)
+            ST(md("d"), 12)
+        self.iflag(ci("retune"), retune)
+        ST(md("s2"), 4)
+        ST(md("sw"), 9)
+        L1(0, bd("spatial"))
+        p.fconst(12, 1.0)
+        p.if_(0, "EQ", 12, lambda: p.fpass(6, 5),
+              lambda: (L1(12, bd("spatial")), p.fop(0, 3, "*", 12), leaf("exp2"), p.fpass(6, 0)))   # sp (F6)
+        L1(12, c("lpos"))
+        p.fop(0, 6, "*", 12)
+        leaf("frac")
+        p.fconst(12, 256.0)
+        p.fop(0, 0, "*", 12)
+        leaf("tab")
+        p.iconst(12, 0x7FFFFFFF)
+        p.iop(6, 0, "AND", 12)                  # sh (F6)
+        L1(12, c("ltilt"))
+        p.fop(0, 3, "*", 12)
+        leaf("exp2")
+        p.fop(0, 6, "*", 0)
+        L1(12, md("aj"))
+        p.fop(0, 0, "*", 12)
+        ST(tm("b"), 0)
+        L1(12, c("S"))
+        p.fop(12, 12, "+", 0)
+        ST(c("S"), 12)
+        L1(0, md("og"))
+        ST(tm("ogp"), 0)
+
+        def morph():
+            L1(12, c("mexp"))
+            p.fop(0, 3, "*", 12)
+            leaf("exp2")
+            ST(md("og"), 0)
+            L1(12, md("mult"))
+            p.fop(0, 0, "*", 12)
+            L1(12, c("Wsum"))
+            p.fop(12, 12, "+", 0)
+            ST(c("Wsum"), 12)
+        L1(0, c("mexp"))
+        p.fconst(12, 0.0)
+        p.if_(0, "GT", 12, morph)
 
     # -- a body's block (live.Body.run, _out, _done) ----------------------------------------
     def run_body(self) -> None:
@@ -3053,7 +3246,7 @@ class FP(Gen):
             self.ptr(3, "u0")
             self.st(md("y"), 0)
             self.st(md("d"), 1)
-        self.mloop("cnt0", mode)
+        self.mloop("cnt0", mode, dl=True)
         self.done_body()
 
     def done_body(self) -> None:

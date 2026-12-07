@@ -3562,8 +3562,19 @@ void rec_screen_draw(void *c)
         LABEL(c, cx, by0 + 16, "%s", !heard ? "NO DSP" : "NO LINK");
         LABEL(c, cx, by0 + 8, "%s", !heard ? "STATUS" : "TO DSP");
     } else if (rec_room < 0x10000u) {
-        LABEL(c, cx, by0 + 16, "%s", smp_slot_empty(rec_dest < 0 ? 0 : rec_dest) ? "NO ROOM" : "NO FREE SLOT");
-        LABEL(c, cx, by0 + 8, "%s", "UNLOAD ONE");
+        /* RIFT v0.50 (the owner, 2026-12-06): NO FREE SLOT only when no slot is empty now (rec_dest was chosen
+         * when the page opened: a slot filled since said NO FREE SLOT), and what holds the recordings' area */
+        extern int rec_any_empty(void), smp_rec_held(int dest);
+        static const char *const HELD[4] = {"UNLOAD ONE", "OTHER PROJS", "FLEX BUFS", "PROJS+FLEX"};
+        static int held_was __attribute__((section(".data"))) = 0;
+        static u32 held_at __attribute__((section(".data"))) = 0;
+        int free_slot = rec_any_empty();
+        if (free_slot && (held_at == 0 || FRAMES_NOW - held_at > 750u)) {   /* half a second (1,500 ticks a second): three allocator passes */
+            held_was = smp_rec_held(rec_dest < 0 ? 0 : rec_dest) & 3;
+            held_at = FRAMES_NOW | 1u;
+        }
+        LABEL(c, cx, by0 + 16, "%s", free_slot ? "NO ROOM" : "NO FREE SLOT");
+        LABEL(c, cx, by0 + 8, "%s", free_slot ? HELD[held_was] : "UNLOAD ONE");
     } else {
         fill(c, bx0 + 4, by0 + 14, bx0 + 18, by0 + 22);   /* YES, cut out of a filled badge */
         glyph(c, bx0 + 6, by0 + 16, 'Y', 0);

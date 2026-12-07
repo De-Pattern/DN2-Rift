@@ -224,6 +224,15 @@ static u32 rec_length(void)
     return f > full ? full : f;
 }
 
+/* RIFT v0.50: some slot of SAMP 1..123 is empty (the RECORDER's NO FREE SLOT) */
+int rec_any_empty(void)
+{
+    for (int k = 0; k < REC_FIRST; k++)
+        if (smp_slot_empty(k))
+            return 1;
+    return 0;
+}
+
 /* RIFT v0.46: the frames R.LEN asks for, for the RECORDER's page (0xFFFFFF: MAX, as long as there is room) */
 u32 rec_wanted_frames(void)
 {
