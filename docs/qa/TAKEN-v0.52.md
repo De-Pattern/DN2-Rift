@@ -32,3 +32,18 @@
 | S-C3 `smp_place_skip` in the fuzz list | deferred (v0.53) | with the fuzz's never-changes list |
 | item 6: counters for steals, KEEP_MAX drops, kept note-offs | deferred (v0.53) | steals no longer happen on the walk; KEPT_OFF's count and KEEP_MAX's on the FUNC line next |
 | item 8: v0.51's O1, G-B2.2, G-B2.3, C-B1.2 | deferred (v0.53) | O1 the per-sample dl store, TRIG_ROOM per machine, strikes vs STEAL_SHORT, the clip's cost row: each with a measurement on the runner |
+
+## QA's reply on Q-R-12 (2026-12-07, read on `archive/v66b` 4ef9d33e)
+
+| item | decision | how / why |
+|---|---|---|
+| Finding A: `dead` cleared only at a note-on, so one late block silences a held FASCIA note | taken | confirmed by reading `program.py` (set in `deadline_f`, cleared only in `strike()`); `run_block` now clears it first, so it means "this block" and `dz` counts as written. New runner step `fdead`: a held pad with one block at K 40 plays on from the next block; the control (K 40 from that block on) is silent after it. Behind v0.51's manual line, which said the note comes back |
+| Q1 why the fault test fires on a dead block | deferred | v0.52 already zeroes Z without ending the voice on a dead block's fault; with Finding A fixed a dead block is one block, so the capture QA asks for waits for a case that still shows it |
+| Q2 a fairness rule for the walk (`starve`) | deferred | QA's own order: Finding A first. qr12's K 2 rows on this tree decide whether it is still needed (v0.53) |
+| Q3 are the reporters at overload | asked | of the owner, for the reporters (by id): the FUNC line's WORST and DEADLINE n when the sound goes, and whether GUARD OFF changes it |
+
+## POOL IS FULL in a new project (the owner, 2026-12-07; DN2 mk2's Discord report, the same pools code)
+
+| item | decision | how / why |
+|---|---|---|
+| every project's samples hold their room for good, so a new project's LOAD TO PROJECT finds none | taken | `pools.c` `smp_pl_soft`: when `pool_room` finds no room, it looks again with another project's library samples (a LIBID, below the recordings' slots, no slice table after the frames, not in the recordings' area) holding none; a LOAD TO PROJECT and a sample coming back may use that room, a preview and a take's move never do. That project's slot fails its sum at its next load (twice: one bad read is read again) and comes back from the library by its LIBID into the pool's own room, as a take does (`ar_sample`), SAMPLES COMING BACK meanwhile; silent until then, never wrong. emu_pools 15a (room only from library samples; LIBID 0 the control) and 15b (7's LIBX back, whole, plays); section 9 is the control with the give-back off (`smp_pl_reload` 0) |

@@ -224,3 +224,19 @@ switched-to pool and its frames against the sample's own bytes (10,409 entry che
 | the DSP | never held another project's sample nor one half sent (10,409 entry checks). The 6 periods in which a slot just emptied *within* a project was still in the DSP (the edit reaches the +Drive's directory one UI pass before the DSP's: the existing order) are counted apart, as that project's own sample |
 
 The gate step passed through `ship_gate.py --only pools` on the merged tree (build sha256 `044fc731...`), and `--only link16` (the existing sample-link scenarios, with the lists' first power-on in them) passed too.
+
+## v0.52: when the pool is full, other projects' library samples give their room
+
+Until v0.52 every list's extents held their room for good (`smp_pl_clash`), so after enough projects a new one
+had none: POOL IS FULL at its first LOAD TO PROJECT (the owner, 2026-12-07). Now `pool_room` (link.c) looks a
+second time when the first finds nothing, for a LOAD TO PROJECT or a sample coming back only, with
+`smp_pl_soft` set: `res_build` then leaves out each extent of another list's slot that the +Drive library can
+give back (a LIBID, a slot below `REC_FIRST`, no slice table after its frames, not in the recordings' area).
+Takes, samples with no library identity and every meta block hold theirs as before.
+
+That project's slot is then overwritten. At its next load the loader reads it, its sum fails, it is read once
+more (v0.36), fails again, and `ar_sample` queues it: `ar_next` finds the library entry whose frames, format and
+`lib_id(sum, old address)` match its LIBID, the frames come into the pool's own room, and the entry is put back
+as it was but for the address (v0.50's take path, `lp_move` 2). Until then the slot is silent, never wrong;
++DRIVE's title says SAMPLES COMING BACK. A sample deleted from the library since stays silent (NOT LOADED).
+`smp_pl_reload` 0 turns both halves off (the gate's control: emu_pools section 9). emu_pools 15a, 15b.

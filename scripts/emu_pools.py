@@ -204,6 +204,11 @@ def run(cx):
             period()
             call("smp_boot")
             check_dsp()
+            if watch.get("words") is not None:       # (v0.52, section 15: the browser's word each period)
+                call("smp_pl_word")
+                w_ = guest_call.returned["d0"] & 0xFFFFFFFF
+                if w_:
+                    watch["words"].add(m.read(w_, 24).split(b"\0")[0].decode("latin1"))
 
     def settle(limit=6000):
         quiet = 0
@@ -316,7 +321,7 @@ def run(cx):
                 best = w
         return best
 
-    def power_cycle(active, limit=8000):
+    def power_cycle(active, limit=8000, until=None):
         """off and on: the DSP's memory gone, our RAM garbage, the counters as the chunk loads them"""
         pool.clear()
         dsp.update(seq=None, state=0, vdone=0, vsum=0, vsum2=0, send=None, ram=0)
@@ -331,7 +336,13 @@ def run(cx):
         for i in range(limit):
             period()
             call("smp_boot")
-            if long("smp_booted") == 2 and i32("smp_pl_state") == 0 and i32("smp_lstate") in (0, 4) and i > 20:
+            if watch.get("words") is not None:       # (v0.52, section 15: the browser's word each period)
+                call("smp_pl_word")
+                w_ = guest_call.returned["d0"] & 0xFFFFFFFF
+                if w_:
+                    watch["words"].add(m.read(w_, 24).split(b"\0")[0].decode("latin1"))
+            if (long("smp_booted") == 2 and i32("smp_pl_state") == 0 and i32("smp_lstate") in (0, 4) and i > 20
+                    and (until is None or until())):
                 break
         watch["target"] = target_from(image_dir())
         watch["phase"] = f"power-on {active}"
@@ -583,6 +594,8 @@ def run(cx):
         return {"facts": facts, "notes": notes, "ok": False, "stopped": 9}
     watch["where"] = "9"
     # 9. frames changed behind our back: silent, never wrong ----------------------------------------
+    # (RIFT v0.52: with the library's give-back off, as v0.35..v0.51; on, section 15 has the slot come back)
+    put("smp_pl_reload", 0)
     sec = STORE_SECTOR + 1 + (x_ent[0] - base) // 512 + 1
     disk[sec] = bytes(b ^ 0x55 for b in disk.get(sec, bytes(512)))
     mis0 = long("smp_pl_mismatch")
@@ -609,6 +622,7 @@ def run(cx):
         written >= 1 and 3 not in dsp_pool() and is_bad(3) == 1 and 3 in pool_names(image_dir()))
     notes["9"] = {"switch": r_x, "mismatch": long("smp_pl_mismatch") - mis0, "dsp": dsp_pool(), "written": written}
     disk[sec] = bytes(b ^ 0x55 for b in disk[sec])         # (put back for what follows)
+    put("smp_pl_reload", 1)
     # 9c. RIFT v0.37 (the v0.36 review's R-B3): the same sector read wrong once, then right: the second read in
     # the same load finds it, the slot plays (its entry at the DSP), no longer marked
     mis1, again1 = long("smp_pl_mismatch"), long("smp_pl_again")
@@ -1136,6 +1150,83 @@ def run(cx):
         left == 2 and kept_now == [e_back, e_kept] and waited is not None and eb[1] == 1500
         and not in_area and eb[0] >= base + SM.DATA_OFFSET and frames_back and wrong_after == e_wrong
         and long("smp_ar_back") - back0 == 1 and long("smp_ar_lost") - lost0 == 1)
+    settle()
+
+    # 15. RIFT v0.52 (POOL IS FULL in a new project, the owner 2026-12-07: every project's samples held their room for
+    # good, so a new project's LOAD TO PROJECT found none). (a) Another list's two library samples over both of the
+    # pool's free areas: no room without the give-back; with it (a LOAD TO PROJECT's), room inside them. The control:
+    # the same two with no library identity (LIBID 0) hold theirs either way. (b) A loaded project's library sample whose
+    # frames another project's sample has since taken (LIBX's frames garbled under it): wrong twice, so it comes back
+    # from the library into the pool's own room and plays, whole, its entry as before but for the address; the word
+    # SAMPLES COMING BACK meanwhile. Section 9 is the control (the give-back off: silent, marked)
+    watch["where"] = "15"
+    settle()
+    owner15 = i32("smp_pl_owner")
+    other15 = next((p for p in range(129) if p != owner15 and m.read(PLR + 0xD3000 + 16 * p, 1)[0]), None)
+    room15 = {}
+    if other15 is not None:
+        ld = PLR + 0x1000 + 0x1000 * other15
+        ka, kb = 60, 61
+        was15 = (m.read(ld + 8 + 16 * ka, 32), m.read(ld + SM.LIBID_OFFSET + 4 * ka, 8))
+        ea = struct.pack("<IIII", base + SM.DATA_OFFSET, (SM.REC_OFFSET - SM.DATA_OFFSET) // 2, 0x3F800000, 1)
+        eb15 = struct.pack("<IIII", base + SM.REC_END, (SM.POOL_BYTES - SM.REC_END) // 2, 0x3F800000, 1)
+        m.write(ld + 8 + 16 * ka, ea + eb15)
+
+        def rebuild15():
+            put("smp_pl_owner", 200)
+            call("smp_pl_res_count")
+            put("smp_pl_owner", owner15)
+
+        def room15_now(soft):
+            call("smp_pool_room", 0x1000, soft)
+            return guest_call.returned["d0"] & 0xFFFFFFFF
+        for tag, ids in (("no_libid", (0, 0)), ("libid", (0x1234567, 0x7654321))):
+            m.write(ld + SM.LIBID_OFFSET + 4 * ka, struct.pack("<II", *ids))
+            rebuild15()
+            u0 = long("smp_pl_soft_used")
+            room15[tag] = (room15_now(0), room15_now(1), long("smp_pl_soft_used") - u0, long("smp_pl_res_soft"))
+        m.write(ld + 8 + 16 * ka, was15[0])
+        m.write(ld + SM.LIBID_OFFSET + 4 * ka, was15[1])
+        rebuild15()
+    nl, l = room15.get("no_libid"), room15.get("libid")
+    notes["15a"] = {"other": other15, "rooms": {k: [hex(x) for x in v] for k, v in room15.items()}}
+    facts["15a v0.52: another project's library samples give their room when the pool has none (POOL IS FULL); a sample without one keeps it"] = (
+        nl is not None and l is not None and nl[0] == 0 and nl[1] == 0 and nl[2] == 0
+        and l[0] == 0 and l[1] >= SM.DATA_OFFSET and l[2] == 1 and l[3] - nl[3] == 2)
+    settle()
+    # (b) project 7 (its slot 3 is LIBX, its sum in 7's list) powered on with its frames wrong, as section 9b
+    l15 = list_dir(7)
+    r15 = {"owner": owner15}
+    if l15 is not None and owner15 != 7 and pool_names(l15[0]).get(3) == "LIBX ON":
+        e0 = entries(l15[0])[3]
+        sec15 = STORE_SECTOR + 1 + (e0[0] - base) // 512 + 1
+        disk[sec15] = bytes(b ^ 0x55 for b in disk.get(sec15, bytes(512)))
+        q0, b0, mis15 = long("smp_ar_samples_q"), long("smp_ar_back"), long("smp_pl_mismatch")
+        disk[sec15] = bytes(b ^ 0x55 for b in disk[sec15])   # (7 loaded whole first: then the frames go wrong under it)
+        r15["switch"] = switch(os_load, 7)
+        disk[sec15] = bytes(b ^ 0x55 for b in disk[sec15])
+        words = watch["words"] = set()
+        r15["case"] = power_cycle(7, limit=16000, until=lambda: long("smp_ar_back") > b0
+                                  and entries(image_dir())[3][0] != e0[0])   # (back, and its directory saved: the watch's target)                # (the DSP's copy gone, as at a LOAD from a project without LIBX)
+        for i in range(6000):
+            step()
+            if long("smp_ar_back") > b0 and i32("smp_pl_state") == 0 and i32("smp_lstate") in (0, 4):
+                break
+        settle()
+        watch["words"] = None
+        disk[sec15] = bytes(b ^ 0x55 for b in disk[sec15])   # (put back: the old place is no one's now)
+        e1 = entries(image_dir())[3]
+        got15 = on_disk(STORE_SECTOR + 1 + (e1[0] - base) // 512, (2 * 1500 + 1023) // 512)
+        o15 = (e1[0] - base) % 512
+        r15.update(queued=long("smp_ar_samples_q") - q0, back=long("smp_ar_back") - b0,
+                   mismatch=long("smp_pl_mismatch") - mis15, moved=e1[0] != e0[0], same_rest=e1[1:] == e0[1:],
+                   whole=got15[o15:o15 + 2 * 1500] == libx, plays=dsp_pool().get(3) == "LIBX ON",
+                   bad=is_bad(3), words=sorted(words), steps=i, at=[hex(e0[0]), hex(e1[0])])
+    notes["15b"] = r15
+    facts["15b v0.52: a loaded project's sample whose room another took comes back from the library, whole, and plays"] = (
+        r15.get("queued") == 1 and r15.get("back") == 1 and r15.get("mismatch") == 2 and r15.get("moved")
+        and r15.get("same_rest") and r15.get("whole") and r15.get("plays") and r15.get("bad") == 0
+        and "SAMPLES COMING BACK" in r15.get("words", []))
     settle()
 
     facts["the DSP never held another project's sample, nor one half sent"] = not watch["bad"] and watch["checked"] > 0
