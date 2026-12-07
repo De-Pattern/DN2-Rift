@@ -941,6 +941,9 @@ def build() -> str:
 
 
 VERSIONS = [
+    ("0.52", "SLICES", ["Slices in order on the keys: on a SLICE or GRID track with SLCE at NOTE, fold the keyboard in C chromatic (KB SETUP: FOLDED, scale CHROMATIC, root C) and TRIG 1 to 16 play slices 1 to 16. Each octave up ([KEYBOARD] + [UP]) plays the next 16: slices 17 to 32, then 33 to 48. A key past the sample's last slice, or an octave below the middle, plays nothing. A trig recorded this way plays the same slice after you unfold the keyboard. In any other keyboard state the keys play as before (stock's notes: C1 is slice 1, wrapping after the last). The keyboard setting is stock's own: the pattern's, or the track's where the track keeps its own.",
+                       "The RECORDER's NO ROOM says TAKES BACK while a loaded project's takes are still returning from RECORDED.",
+                       ]),
     ("0.51", "CLIP", ["MASTER CLIP (RIFT SETTINGS, second row: UP/DOWN picks the row, LEFT/RIGHT or YES changes it): a soft clipper on the master, after the master overdrive. Under -6 dBFS nothing changes; above it the sound rounds off along a quarter sine and never passes full scale, so pushing the overdrive saturates instead of clipping hard. Recording MAIN records it too. OFF, the default, is the stock master exactly.",
                       "The SLICE editor's ZOOM is sixteen times finer (sixteen detents an octave, from kittito's work) and zooms about the point you moved last, START or END, keeping it where it is on the screen.",
                       "A JUNCTION drum struck again with the same knobs, note and velocity costs the DSP up to a third less on that hit (its strike's maths reused), with the same sound.",
