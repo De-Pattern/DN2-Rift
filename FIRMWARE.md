@@ -28,7 +28,8 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
-| **v0.49** | 2026-12-06 | JUNCTION about a fifth lighter, bit for bit; the block after a hit no longer over-asked; sample voices lighter | `builds/v0.49-LEAN/` | yes |
+| **v0.50** | 2026-12-06 | the recorder area cleared per project (NO ROOM fixed); a hard deadline in JUNCTION, SILT and FASCIA: no CPU burst; JUNCTION retrigger fade | `builds/v0.50-DEADLINE/` | yes |
+| v0.49 | 2026-12-06 | JUNCTION about a fifth lighter, bit for bit; the block after a hit no longer over-asked; sample voices lighter | `builds/v0.49-LEAN/` | yes |
 | v0.48 | 2026-12-05 | JUNCTION HAT pages 2 and 3 reshape its metal; no more crushed hits under load; CHORUS chains | `builds/v0.48-METAL/` | yes |
 | v0.47 | 2026-12-05 | JUNCTION SNARE noise, CLAP hands, CYMBAL plunk; kept takes leave the recording area; CHORUS SRC loop closed (with v0.46 HANDS) | `builds/v0.47-PLUNK/` | yes |
 | v0.45 | 2026-12-04 | Five analog-modelled filter types (ANALOG 2's, from w0ts's dn2-wishes) | `builds/v0.45-FILTERS/` | yes |
@@ -72,6 +73,50 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.50 · DEADLINE
+
+- **File:** `RIFT_v0.50_DEADLINE_OS1.11.syx` (`builds/v0.50-DEADLINE/`)
+- **sha256:** `b6cbc0c7ec7b619480fad6db78ef636eaffd9864c30674a65340f7aa0d072978`
+- **Gated:** 2026-12-06 20:41, `CLEARED TO FLASH`
+- **Source:** `eb4d803cb` (this repository; frozen as `rc/v0.50`)
+
+**Changes** (the owner, 2026-12-05: never the CPU burst; Discord Q-R-1; 2026-12-06: the recorder said NO ROOM in an empty project)
+
+*The recorder's area*
+- `smp_rec_place` leaves other projects' lists out: the recordings' area (96 MB .. the tables) is the open project's alone (v0.38..v0.49 reserved every list's takes, deleted projects' too).
+- A loaded list's takes in the area stay named: `apply` holds each to its list's sum (one with no sum held silent and kept); `smp_area_leave` brings back those with a +DRIVE > RECORDED copy (matched by LIBID) into the pool's room, the entry as it was but for the address (the v0.50 review's 2K-A1, 2K-A2, 2K-B1). Pools facts 13 and 14.
+- NO FREE SLOT only when no slot is empty now; NO ROOM's second line says what holds the area (FLEX BUFS).
+
+*The deadline*
+- `guard.HARD` (0x2DE15C), set each frame by `tail_limit`. With a tail measured it is P - TAIL - P/16 (half LIMIT's P/8 margin), and never under LIMIT. With none it is P - P/4.
+- JUNCTION (`deadline`, every 4 samples), SILT (`deadline`, after 8, 16 and 24 samples) and FASCIA (`deadline_f`, every fourth mode of coeffs' passes and run_body) compare EMUCLK - MARK0 with max(HARD, LIMIT). Past it, the voice's last sample decays x 0.5 a sample (-48 dB in the last check's 8; the review's T-B2) and the voice ends. A JUNCTION trig within TRIG_ROOM (40,000) of the deadline is dropped and counted. JUNCTION ends `on`; SILT rests (fade_blk's way); FASCIA's remaining modes are left, and the block fades from `zl` and `ended` is set. Every kill is counted in `guard.KILLS` (0x2DE160).
+- Before a voice starts (the walk's `gbefore` leaf, and `around`), past max(HARD, LIMIT) the voice is left out by the guard's own path in every GUARD mode: a faded block, counted, back next frame (the v0.50 review's D-B3).
+- The deadline is emitted only, so the model's clock never moves and every machine is bit for bit its model as before. `DEADLINE = False` (each program) keeps v0.49's behaviour.
+- Runner `dcrush`: each run's latest end of our voices against the deadline + P/16 (41,666), at K2 SAFE, K3 SAFE, K3 LOOSE, K3 OFF and K3 OFF with a tail of 0.29 P poked (HARD's unit branch); K3 OFF must show kills.
+
+*JUNCTION's retrigger*
+- On KICK, SNARE, CLAP and TOM a trig that cuts a sounding voice fades the step (the last sample out `xl` less the new hit's first) under the new hit's first block in 32 equal steps, held to ±OUT_CEIL (`RETRIG_FADE`, `FADE_TYPES`; the v0.49 review's 2P-B1, the v0.50 review's R-B1 and R-B2). KICK 125 ms apart: the step at the cut 0.133 -> 0.004; TOM DEC 127 0.322 -> 0.010. A lone hit is bit for bit as before.
+
+*FASCIA*
+- coeffs' first pass runs in registers (`pass1_fast`), bit for bit: the tubular bell's ringing block drops 50,339 -> 48,299 run-mode steps.
+
+**Tests** (numbered for the owner)
+1. Seven or more JUNCTION tracks struck on one step, and a SILT chord on LOOSE: you may hear voices end early, never the high-pitched burst.
+2. A FASCIA pad under many drums: the same.
+3. KICK or TOM on 16ths with a long DEC: no clicks between hits.
+4. Each machine at normal load: sounds exactly as in v0.49.
+5. A new, empty project: the RECORDER says RECORD (not NO ROOM) and records.
+6. An older project with takes: LOAD it; its takes play (some may come back a moment later); nothing is deleted.
+
+- Room: `perc.program.half` as one leaf in fascia.asm (`HALF_LEAF`): fascia.asm 157,870 bytes, 1,618 bytes of its L2 span free.
+
+**Known issues**
+- Q-R-10 / RIFT-B-021: SRC MAIN records nothing with a USB cable connected; not explained.
+- Takes coming back from RECORDED after a load show nothing on the screen (the review's 2K-B3).
+- A voice stopped by the deadline doesn't come back for that note.
+- A CLAP that misses with nothing else playing is not explained yet (the v0.49 review's 2Q-B1).
+- RIFT's machines don't follow MASTER TUNE.
 
 ## v0.49 · LEAN
 
