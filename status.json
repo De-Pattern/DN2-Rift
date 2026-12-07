@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-07T04:18:59+00:00",
+ "updated": "2026-12-07T04:21:05+00:00",
  "note": "Gating on the owner's laptop runner (v0.51, source e473efa).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 45,
    "total": 75,
    "frac": 0.6,
-   "status": "running: sharc_waverider_m5",
+   "status": "running: drive_nest",
    "state": "run",
    "last": [
     "SLICE menus and SLICES keys (ColdFire): menu, grid dialog and editor drawn; RIGHT picks slice 2, E move",
@@ -15,7 +15,7 @@
     "MACHINE SEL columns, SYN held (ColdFire): MACHINE SEL: RIGHT from GRID shows the FLTR column from its t",
     "every machine through MACHINE SEL's own list; a power-on with ours on the tracks; ROUTE AUDIO TO (ColdF"
    ],
-   "log_written": "23:17"
+   "log_written": "23:19"
   }
  ]
 }
