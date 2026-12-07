@@ -171,6 +171,12 @@ BLOCKS = 0x2DE118                 # block_count.asm: the blocks counted (dsp.BLO
 # expected cost is eased for its first EASE_AT strikes in a note only, so it is never expected below
 # 0.75^2 x 1.25 = 0.70 of what it last cost (as it never was when the second strike stole it)
 EASE_AT = 2
+# RIFT v0.53 (YT-1, "errors and clicks"; the runner's dtail: a voice left out for one block ramped to 0 from its last
+# sample, then came back the next block at full size: a step, heard as a click under load). True: every machine of
+# the shared walk (not only SHORT_STAMPS) fades out from its last sample when left out, and a voice that runs after a
+# block it did not run (its note not struck this block) fades in over its first block, (j + 1) / 32: a dip of about
+# 1.3 ms in place of two steps. False: v0.48..v0.52 (SHORT_STAMPS fade out only; the rest zeroed)
+CLICKLESS = True
 COST_CAP = 200_000               # RIFT: a slot's cost word read as this at most (one voice's
                                  # measured worst is far below; 1.5 x this is under LIMIT_DEFAULT)
 PERIOD_MIN, PERIOD_MAX = 300_000, 3_000_000
@@ -823,13 +829,74 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                 p.sti(0, 5, 13)
                 p.iconst(12, FORGIVE)
                 p.if_(13, "GE", 12, clear, kind="i")
+            def mark():                        # RIFT v0.53 (CLICKLESS): the rest's last sample and block too (no RUN)
+                from . import program as _PPg
+                p.ld(9, t_word)
+                p.lsh(9, 9, 2)
+                p.iconst(10, _PPg.BUFFERS)
+                p.iop(10, 10, "+", 9)
+                p.seti(5, 10)
+                p.ldi(11, 0, 5)
+                p.seti(5, 11)
+                p.e("R8 = DM(31, I5);", "its last sample")
+                p.iconst(10, LASTS)
+                p.iop(10, 10, "+", 9)
+                p.seti(5, 10)
+                p.sti(0, 5, 8)
+                p.ld(11, BLOCKS)
+                p.iconst(10, AT)
+                p.iop(10, 10, "+", 9)
+                p.seti(5, 10)
+                p.sti(0, 5, 11)
+                clear()
+
+            if CLICKLESS:
+                # RIFT v0.53: back after a block it did not run, its note not struck now: its block fades in
+                def fade_in():
+                    from . import program as _PPg
+                    p.comment("v0.53: back after a left-out block: a fade in over this block")
+                    p.ld(9, t_word)
+                    p.lsh(9, 9, 2)
+                    p.iconst(10, _PPg.BUFFERS)
+                    p.iop(10, 10, "+", 9)
+                    p.seti(5, 10)
+                    p.ldi(11, 0, 5)
+                    p.seti(4, 11, "the slot's buffer")
+                    p.fconst(12, 1.0 / 32.0)
+                    p.e("F9 = F12;", "(j + 1) / 32")
+
+                    def one():
+                        p.ldi(8, 0, 4)
+                        p.e("F8 = F8 * F9;")
+                        p.e("F9 = F9 + F12;")
+                        p.stpost(4, 8)
+                    p.loop(COUNT, 8, lambda: [one() for _ in range(4)], one=13)   # (R12 holds the step)
+                p.ld(9, t_word)
+                p.lsh(9, 9, 2)
+                p.iconst(10, AT)
+                p.iop(10, 10, "+", 9)
+                p.seti(5, 10)
+                p.ldi(8, 0, 5, "the block it last ran")
+                p.iconst(12, 1)
+                p.iop(8, 8, "+", 12)
+                p.ld(11, BLOCKS)
+                p.iconst(10, 0)
+                p.if_(8, "NE", 11, lambda: p.iconst(10, 1), kind="i")     # a gap
+                p.ld(11, trig)
+                p.lsh(11, 11, -16)
+                p.ld(12, t_word)
+                p.iconst(13, 1)
+                p.e("R13 = LSHIFT R13 BY R12;")
+                p.iop(11, 11, "AND", 13)
+                p.ifz(11, "NE", lambda: p.iconst(10, 0))                   # struck now: its attack as it is
+                p.ifz(10, "NE", fade_in)
             # (the review's O1: one stamp test, not two)
             p.ld(8, GSTAMP)
             p.iconst(9, 0)
             for st_ in SHORT_STAMPS:
                 p.iconst(10, st_)
                 p.if_(8, "EQ", 10, lambda: p.iconst(9, 1), kind="i")
-            p.ifz(9, "EQ", clear, keep_last)
+            p.ifz(9, "EQ", mark if CLICKLESS else clear, keep_last)
     p.call("gafter" if strikes is None else "gafters", absolute(after))
 
 
@@ -1073,6 +1140,9 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
         p.fconst(12, 1.0 / 32.0)
         p.e("F9 = F8 * F12;", "a 32nd a sample")
         p.loop(COUNT, 8, lambda: [(p.e("F8 = F8 - F9;"), p.stpost(4, 8)) for _ in range(4)])
+    if CLICKLESS:                              # RIFT v0.53: every machine's left-out block fades from its last sample
+        ramp()
+        return
     p.ld(11, GSTAMP)
     p.iconst(10, 0)
     for st_ in SHORT_STAMPS:

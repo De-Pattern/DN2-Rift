@@ -40,6 +40,10 @@ EM, NM = T_.E_MAX, T_.N_MAX
 TRIG_ROOM = 40_000                      # RIFT v0.50: a trig is struck only this far before the deadline (trig_deadline;
                                         # v0.51: the guard's gbefore leaves such a voice out first, its note kept: a backstop)
 HIT_CACHE = True                        # RIFT v0.51: a hit with the last hit's knobs, note and velocity reuses its words
+DEAD_TAIL = True                        # RIFT v0.53 (YT-1, "errors and clicks"): a voice the deadline met is not ended
+TAIL_K = 0.97                           # in its block: its last sample decays by TAIL_K a sample (-40 dB in about 150
+TAIL_END = 1e-4                         # samples, 3 ms) over the next blocks, nothing else computed, and it ends under TAIL_END.
+                                        # v0.50..v0.52: -48 dB in 8 samples, then off (a click on a loud drum)
 DEADLINE = True                         # RIFT v0.50: the voice fades out and ends at the guard's LIMIT, never past
 FAST_EDGE = True                        # RIFT v0.49: edge_fast (registers) for edge (FASCIA's words); bit for bit
 assert BLOCK == LV.SUB
@@ -386,6 +390,9 @@ class JG(OP.OG):
                     self.set(self.M("fd"), self.M("xl")), self.iset(self.M("fwas", isint=True), 1))))
             p.ld(0, C["trig"])
             p.ifz(0, "NE", note_on)
+            if DEADLINE and DEAD_TAIL:          # RIFT v0.53: a note struck ends a tail (its fade from xl, RETRIG_FADE's)
+                p.ld(0, C["trig"])
+                p.ifz(0, "NE", lambda: self.iset(self.M("dst", isint=True), 0))
             if LV.RETRIG_FADE:                  # (R-B1: the step itself at the first sample; only the four types)
 
                 def ty_ok():
@@ -398,7 +405,11 @@ class JG(OP.OG):
                     p.ifz(1, "NE", lambda: self.iset(self.M("fpend", isint=True), 1))
                 self.iset(self.M("fpend", isint=True), 0)
                 self.icmp(self.M("fwas", isint=True), "NE", 0, ty_ok)
-            self.icmp(V("on"), "EQ", 0, self.zeros, lambda: self.rt("j_render", self.render))
+            if DEADLINE and DEAD_TAIL:
+                self.icmp(V("on"), "EQ", 0, self.zeros, lambda: self.icmp(
+                    self.M("dst", isint=True), "NE", 0, self.tail, lambda: self.rt("j_render", self.render)))
+            else:
+                self.icmp(V("on"), "EQ", 0, self.zeros, lambda: self.rt("j_render", self.render))
             self.vcopy(None, C["vl2"])
         self.ld(1, self.Vi("on"))
         p.ld(0, C["trig"])
@@ -1626,7 +1637,7 @@ class JG(OP.OG):
                 self.deadline()
             if DEADLINE:
                 self.icmp(self.M("dead", isint=True), "EQ", 0, compute, lambda: (
-                    self.set(self.M("dl"), self.M("dl") * k(0.5)), self.set(c("y"), self.M("dl"))))   # (v0.50 review T-B2: -48 dB in 8 samples; 0.75 left -20 dB)
+                    self.set(self.M("dl"), self.M("dl") * k(TAIL_K if DEAD_TAIL else 0.5)), self.set(c("y"), self.M("dl"))))   # (v0.50 review T-B2: -48 dB in 8 samples; 0.75 left -20 dB; v0.53: the tail's rate)
             else:
                 compute()
             self.ptr(4, "outp")
@@ -1642,7 +1653,9 @@ class JG(OP.OG):
         if DEADLINE:                            # (dl: the last sample out, kept from the block before in MET)
             self.iset(self.M("dead", isint=True), 0)
         p.loop(C["cnt0"], BLOCK, sample)
-        if DEADLINE:                            # RIFT v0.50: a voice that met the deadline faded out and ends here
+        if DEADLINE and DEAD_TAIL:              # RIFT v0.53: a voice that met the deadline fades on in tail() blocks
+            self.icmp(self.M("dead", isint=True), "NE", 0, lambda: self.iset(self.M("dst", isint=True), 1))
+        elif DEADLINE:                          # RIFT v0.50: a voice that met the deadline faded out and ends here
             self.icmp(self.M("dead", isint=True), "NE", 0, lambda: self.iset(V("on"), 0))
 
         if LV.RETRIG_FADE:
@@ -1784,6 +1797,34 @@ class JG(OP.OG):
             p.if_(8, "GT", 10, drop, kind="i")
         p.ld(0, C["trig"])
         p.ifz(0, "NE", late)
+
+    def tail(self) -> None:
+        """RIFT v0.53 (YT-1): a block of a voice the deadline met: its last sample (dl) times TAIL_K a sample, nothing
+        else computed; under TAIL_END it ends (on 0, dst 0). xl follows it, so a note struck on it fades from there"""
+        p, C, L = self.p, self.L.C, self.L
+        V, c = self.V, self.c
+        p.ld(9, L.t_word)                       # the slot's buffer, as render
+        p.lsh(12, 9, 2)
+        p.iconst(11, BUFFERS)
+        p.iop(12, 11, "+", 12)
+        p.seti(1, 12)
+        p.ldi(0, 0, 1)
+        p.st(C["outp"], 0)
+
+        def sample():
+            self.set(self.M("dl"), self.M("dl") * k(TAIL_K))
+            self.ptr(4, "outp")
+            self.set(Mv("i", 4, 0), self.M("dl"))
+            self.bump("outp", 4)
+        p.loop(C["cnt0"], BLOCK, sample)
+        if LV.RETRIG_FADE:
+            self.set(self.M("xl"), self.M("dl"))
+        self.set(c("y"), FP_.ab(self.M("dl")))
+
+        def end():
+            self.iset(V("on"), 0)
+            self.iset(self.M("dst", isint=True), 0)
+        self.cmp(c("y"), "LT", k(TAIL_END), end)
 
     def deadline(self) -> None:
         """RIFT v0.50 (the owner, 2026-12-05: "eliminate any instance of that cpu glitch sound"): every 4 samples (8 until the gate's dcrush), the
