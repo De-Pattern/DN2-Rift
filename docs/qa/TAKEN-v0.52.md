@@ -47,3 +47,17 @@
 | item | decision | how / why |
 |---|---|---|
 | every project's samples hold their room for good, so a new project's LOAD TO PROJECT finds none | taken | `pools.c` `smp_pl_soft`: when `pool_room` finds no room, it looks again with another project's library samples (a LIBID, below the recordings' slots, no slice table after the frames, not in the recordings' area) holding none; a LOAD TO PROJECT and a sample coming back may use that room, a preview and a take's move never do. That project's slot fails its sum at its next load (twice: one bad read is read again) and comes back from the library by its LIBID into the pool's own room, as a take does (`ar_sample`), SAMPLES COMING BACK meanwhile; silent until then, never wrong. emu_pools 15a (room only from library samples; LIBID 0 the control) and 15b (7's LIBX back, whole, plays); section 9 is the control with the give-back off (`smp_pl_reload` 0) |
+
+## The v0.52 review's second pass (`qa/v0.52`, on `08b11589`)
+
+v0.52 was published at `71237df9c` at the owner's word (2026-12-08: "publish it with the warning and get 53 out there
+asap with the new fixes"). Every item below was taken in v0.53 (`docs/qa/TAKEN-v0.53.md`); the release notes carry
+P-A1's warning and K-B1.
+
+| item | decision | how / why |
+|---|---|---|
+| P-A1 room given on a LIBID alone | v0.53 | the library asked (lx_build, lx_has); emu_pools 15a's controls |
+| P-A2 a slot with no sum gives its room | v0.53 | LSUM(p)[k] required |
+| G-B1 guardmark cannot finish | taken (71237df9c) | the laptop gate's second run met it |
+| K-B1 a kept note-off shuts the next note | v0.53 | keep_triggers: a note wins; runner koff |
+| D-B1, P-B1, P-B2, Q-B2 | v0.53 | |
