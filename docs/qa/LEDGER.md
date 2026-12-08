@@ -126,3 +126,9 @@ default (ECO) 47,055 / 31,961 -> 33,718 / 19,015; CYMBAL NORM 60,131 / 43,043 ->
 -> 29,494 / 15,849 (the per-sample HALF test: +200 a block on every other type). A HAT at rest under METAL: 10,888.
 `EXPECT` (cycles) was not moved with these: REVIEW-v0.53 2E-B1.
 
+
+v0.53 SMOOTH (rc, `abee7dbd`), the review's third pass, 2026-12-08 (`REVIEW-v0.53-3.md`): CYMBAL back at full rate (v0.52's samples
+bit for bit, 26 renders). Run-mode steps a block, strike / ringing: HAT default (ECO) 34,150 / 20,369, NORM 39,529 / 23,875, heavy
+46,472 / 28,923; CYMBAL default 47,300 / 32,153, NORM 60,392 / 43,235, heavy 78,516 / 56,100, heavy with the plunk 84,683 / 61,911;
+KICK default 29,491 / 18,336. `fascia` 159,374 -> 159,344 bytes (-30). `EXPECT` HAT 99,000 -> 70,000 (arithmetic, no cycle count:
+3E-C1); a default strike is asked 1.5 (KICK) to 2.0 (CYMBAL) times its cost (3E-B1). Steps, not cycles.
