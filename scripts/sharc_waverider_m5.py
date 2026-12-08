@@ -733,7 +733,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,koff,qwrap,dtail,dkept,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,koff,qwrap,dtail,dkept,dstrike,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -918,6 +918,8 @@ def main(argv=None):
                                lambda: step_dtail(warm(), sound, machines)),
                               ("dkept", "3G-C1: a JUNCTION strike the deadline meets keeps its cost word, not eased; a control (RIFT v0.54)",
                                lambda: step_dkept(warm(), sound, machines)),
+                              ("dstrike", "3E-B1: a JUNCTION strike expected at its last measured strike of the TYPE, not the table; controls (RIFT v0.54)",
+                               lambda: step_dstrike(warm(), sound, machines)),
                               ("koff", "a kept note-off is not delivered to a slot with a note that block (K-B1; RIFT v0.52)",
                                lambda: step_koff(warm(), sound, machines)),
                               ("fdead", "QA's Finding A: a held FASCIA note the deadline met once plays on from the next block, a control (RIFT v0.52)",
@@ -6599,6 +6601,90 @@ def step_dkept(init, sound, machines) -> dict:
             checks[f"K {kk}: the kept cost word unchanged"] = after == before
             checks[f"K {kk}: control: the old order's word differs"] = old != before and cb >= 4
     checks["the deadline met the strike in at least one case"] = bool(met)
+    for k, v in checks.items():
+        print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+def step_dstrike(init, sound, machines) -> dict:
+    """RIFT v0.54 (REVIEW-v0.53-3's 3E-B1, perc.guard STRIKE_EXPECT): a JUNCTION slot's strike is expected at its last
+    strike of the same TYPE record x 1.25, not at the type's table. For each type tried (the panel's defaults, ECO), a
+    run at K 1 strikes slot 0 at blocks 2 and 16: STRIKE[0] holds the TYPE record and the strike's cost, and the cost
+    word the eased 3/4 of it (the same measure). Then block 16's walk starts with room between the measured expectation
+    and the table's: the strike plays (no left-out block counted). Controls: STRIKE[0] cleared before block 16, and
+    STRIKE[0] with another TYPE record: the table speaks, the strike is left out (kept for the next block)"""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    from dnfw.junction import bench as DB, program as DPg      # noqa: PLC0415
+    P = 666_667
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    nb, hit = 20, 16
+    checks, out = {"every run returns": True}, {}
+
+    def run(ty, uu=0, poke=None):
+        tracks = {0: (DB.panel_knobs(ty), 48.0)}
+        b_now = {"b": 0}
+        seen, pre = {}, {}
+
+        def used(b):
+            return uu if b == hit else 0
+
+        def clock(r):
+            base = (b_now["b"] + 1) * P + used(b_now["b"])
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r):
+            b = b_now["b"]
+            base = (b + 1) * P
+            seen[b] = {"strike": m2.word(r.state, G.STRIKE), "cost": m2.word(r.state, FSC_L.cost),
+                       "skips": m2.word(r.state, G.SKIPS), "limit": m2.word(r.state, G.LIMIT)}
+            if poke is not None and b == hit:
+                m2.poke(r.state, G.STRIKE, poke(seen[b]["strike"]) & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + used(b) + getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, SMg.SETS_MAGIC)
+            m2.poke(r.state, sets + 4, 0)          # SAFE
+
+        def at_walk(r):
+            pre.setdefault(b_now["b"], getattr(r, "steps_n", 0))
+        hooks = {dsp.PERC_SW: at_perc, dsp.FSC_SW: at_walk}
+        hooks.update({s_: clock for s_ in sites})
+
+        def fb(b):
+            b_now["b"] = b
+            return dd_frame(sound, machines, tracks, trig=(0,) if b in (2, hit) else ())
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        rr.pop("state", None)
+        checks["every run returns"] = checks["every run returns"] and rr["ok"]
+        return seen, pre
+    tested = 0
+    for ty in ("CYMBAL", "CLAP", "SNARE", "HAT"):
+        seen, pre = run(ty)
+        w, cw = seen[3]["strike"], seen[3]["cost"] & G.COST_MASK
+        c, rec = w & G.COST_MASK, w >> G.STAMP_SHIFT
+        table = DPg.EXPECT[ty]
+        lo = max(c + (c >> 2), table >> 1, 53_000)
+        print(f"    dstrike {ty}: STRIKE {w:#x} (record {rec}, cost {c}), cost word {cw}; expected {lo} against the "
+              f"table's {table}", flush=True)
+        checks[f"{ty}: STRIKE kept at the first strike, its record the TYPE's"] = c > 0 and DPg.TYPE_FROM[DPg.TYPES.index(ty)] <= rec
+        checks[f"{ty}: the cost word is the eased 3/4 of STRIKE's cost"] = cw == c - (c >> 2)
+        if table - lo < 12_000 or tested:
+            continue
+        tested += 1
+        room = (lo + table) // 2                   # where the walk starts: this far before LIMIT
+        uu = seen[hit]["limit"] - room - pre.get(hit, 0)
+        if uu <= 0:
+            continue
+        for case, poke in (("measured", None), ("control: STRIKE cleared", lambda w_: 0),
+                           ("control: another TYPE record", lambda w_: w_ ^ (1 << G.STAMP_SHIFT))):
+            sn, _ = run(ty, uu, poke)
+            left = sn[hit + 1]["skips"] - sn[hit]["skips"]
+            out[f"{ty} {case}"] = {"left_out": left, "room": room}
+            print(f"    dstrike {ty} {case}: room {room}, left out at the strike: {left}", flush=True)
+            checks[f"{ty} {case}: " + ("the strike plays" if poke is None else "the table speaks: left out")] = \
+                (left == 0) if poke is None else (left > 0)
+    checks["a type with room between its measure and its table was tested"] = tested > 0
     for k, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}

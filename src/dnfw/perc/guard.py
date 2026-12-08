@@ -118,11 +118,12 @@ KEPT_OFF = 0x2DE164
 # so the next block asks what it asked before the cut: never the cut-short cheap, never more than the voice has cost. (REVIEW-v0.53 G-B1: v0.53's first rule kept COST_MASK, read as the
 # cap for good: a met voice then waited for 250,000 cycles free whatever it really cost, and a held note stayed out)
 KILL0 = 0x2DE168
+JTYPE = 0x2DE16C                 # RIFT v0.54 (3E-B1): the TYPE record JUNCTION's expect read this block (STRIKE below)
 DEAD_COST = True
 OFF_WORD = 0x25C4B0              # the frame's note-off word (perc.program.OFF_WORD, silt's, ligature's)
 # (R-C1) after idle_load's state (dsp.IDLE_STATE_DM + IDLE_STATE_BYTES) and before PERC's (dsp.PERC_STATE_DM), inside
 # the state block's zeroed load (dsp.STATE_DM .. + STATE_BYTES); test_waverider_dsp holds these against dsp
-assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= KEPT_C0 and KEPT_C2 + 4 <= SILT_CLEAN and SILT_CLEAN + 4 <= HARD and KILLS + 4 <= KEPT_OFF and KEPT_OFF + 4 <= KILL0 and KILL0 + 4 <= 0x2DE180
+assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= KEPT_C0 and KEPT_C2 + 4 <= SILT_CLEAN and SILT_CLEAN + 4 <= HARD and KILLS + 4 <= KEPT_OFF and KEPT_OFF + 4 <= KILL0 and KILL0 + 4 <= JTYPE and JTYPE + 4 <= 0x2DE180
 END = GUARD + 0x100
 assert END <= 0x2DE100, "the guard's words end where idle_load's state begins (dsp.IDLE_STATE_DM)"   # (the v0.34 review's C4)
 STAMP_SHIFT = 24                 # RIFT v0.31: a shared walk's cost word: the cycles (bits 0..23), its machine's stamp above
@@ -172,6 +173,13 @@ LASTS = 0x2E4F00
 # GUARD_LASTS_DM loads as zeros, after LASTS
 AT = LASTS + 0x40
 RUN = LASTS + 0x80
+# RIFT v0.54 (REVIEW-v0.53-3's 3E-B1: at the ECO default every JUNCTION strike was asked 1.5 to 2 times its cost):
+# STRIKE[t] a JUNCTION slot's last strike, measured (bits 0..23) with its TYPE record (above bit 24), kept in gafters on
+# a strike block the deadline did not meet; the next strike of the same TYPE record is expected at it x 1.25 (no less
+# than half the type's table), any other at the table (junction.program.guard_expect). JTYPE: the TYPE record
+# guard_expect read this block, for gafters. False: v0.53's table alone
+STRIKE_EXPECT = True
+STRIKE = LASTS + 0xC0
 FORGIVE = 64
 BLOCKS = 0x2DE118                 # block_count.asm: the blocks counted (dsp.BLOCKS_DM), at our entry
 # RIFT v0.32 (the runner's fstress: with voices no longer stolen at the second strike, a voice left out again and
@@ -795,6 +803,22 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                 p.iop(11, 11, "AND", 13)
 
                 def ease():
+                    if STRIKE_EXPECT:
+                        # RIFT v0.54 (3E-B1): its strike measured, for its next strike's expectation; not when the
+                        # deadline met it (a cut strike says how full the frame was, not what it costs)
+                        def keep():
+                            p.ld(12, JTYPE)
+                            p.lsh(12, 12, STAMP_SHIFT)
+                            p.iop(12, 12, "OR", 8)
+                            p.ld(13, t_word)
+                            p.lsh(13, 13, 2)
+                            p.iconst(9, STRIKE)
+                            p.iop(13, 9, "+", 13)
+                            p.seti(4, 13)
+                            p.sti(0, 4, 12)
+                        p.ld(12, KILLS)
+                        p.ld(13, KILL0)
+                        p.if_(12, "EQ", 13, keep, kind="i")
                     p.lsh(12, 8, -2)
                     p.iop(8, 8, "-", 12)
                 p.ifz(11, "NE", ease)

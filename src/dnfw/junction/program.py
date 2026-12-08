@@ -2129,8 +2129,10 @@ EXPECT_V048 = {"KICK": 60_000, "SNARE": 91_000, "HAT": 120_000, "CLAP": 102_000,
 
 def guard_expect(t_word: int):
     """G.around's EXPECT for JUNCTION (the shared walk: R10 is not 0 on a block that triggers this slot):
-    R9 = max(R9, EXPECT[type]) by the slot's TYPE frame word. Keeps R8; clobbers R4, R10..R13."""
+    R9 = max(R9, EXPECT[type]) by the slot's TYPE frame word (RIFT v0.54: or its last strike of that TYPE record).
+    Keeps R8; clobbers R4, R10..R13, I1."""
     from .machines import SLOTS
+    from ..perc import guard as G
     assert SLOTS["TYPE"][2] == 0 and SLOTS["TYPE"][3] == 120
 
     def by_type(p):
@@ -2159,6 +2161,29 @@ def guard_expect(t_word: int):
                 p.if_(4, "LT", 12, over, kind="i")
             p.iconst(12, lo)
             p.if_(4, "GE", 12, in_type, kind="i")
+        if G.STRIKE_EXPECT:
+            # RIFT v0.54 (REVIEW-v0.53-3's 3E-B1): the slot's last strike of this TYPE record, measured (perc.guard
+            # STRIKE, kept by gafters), x 1.25, no less than half the table; none kept, or another record: the table
+            p.st(G.JTYPE, 4)
+            p.ld(11, t_word)
+            p.lsh(11, 11, 2)
+            p.iconst(12, G.STRIKE)
+            p.iop(11, 12, "+", 11)
+            p.seti(1, 11)
+            p.ldi(13, 0, 1, "this slot's last strike")
+            p.lsh(12, 13, -G.STAMP_SHIFT)
+
+            def same():
+                p.iconst(12, G.COST_MASK)
+                p.iop(13, 13, "AND", 12)
+
+                def measured():
+                    p.lsh(12, 13, -2)
+                    p.iop(13, 13, "+", 12)
+                    p.lsh(12, 10, -1)
+                    p.iop(10, 13, "MAX", 12)
+                p.ifz(13, "NE", measured)
+            p.if_(12, "EQ", 4, same, kind="i")
         p.iop(9, 9, "MAX", 10)
 
     def expect(p):
