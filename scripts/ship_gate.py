@@ -4668,7 +4668,7 @@ def main() -> int:
         # corrupted, another project's record refused, ERASE's lock, every write in its region)
         if "tn_poll" in lay:
             tr_syms = work / "tune_syms.json"
-            tr_syms.write_text(json.dumps({k: v for k, v in lay.items() if k.startswith(("smp_", "tn_"))}))
+            tr_syms.write_text(json.dumps({k: v for k, v in lay.items() if k.startswith(("smp_", "tn_", "jmp_clip"))}))
             tr_cmd = [a.venv, "-u", "scripts/emu_waverider_menu.py", "--root", ROOT, "--build", bdir,
                       "--snapshot", snap, "--steps", f"link16:{tr_syms}:tune", "--png-dir", work / "tunerec"]
 
@@ -4679,7 +4679,7 @@ def main() -> int:
                     return False, out[-900:]
                 r = json.loads(res.read_text())
                 facts = r.get("facts", {})
-                good = bool(r.get("ok")) and len(facts) >= 9 and all(facts.values())
+                good = bool(r.get("ok")) and len(facts) >= (10 if "tn_drive_own" in lay else 9) and all(facts.values())
                 return good, ("each project's tuning: written after two seconds into its own sectors, read on "
                               "LOAD and at power-on, reset by NEW, a corrupted copy falls back, another project's "
                               "refused, nothing written under ERASE's lock, every write in its region" if good else

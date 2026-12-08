@@ -86,6 +86,7 @@ u8 jmp_on __attribute__((section(".data"))) = 0;          /* the setting */
 /* RIFT v0.31: RIFT SETTINGS' GUARD (rec.c's +DRIVE menu): SAFE 0, LOOSE 1, OFF 2, kept here beside
  * DIRECT JUMP (an older build reads bit 0 only); the DSP has it from link.c's K_SETS */
 u8 jmp_guard __attribute__((section(".data"))) = GUARD_DEFAULT;
+u8 jmp_clip_unit __attribute__((section(".data"))) = 0;   /* RIFT v0.54: the unit's last MSTR DRIVE: a project's without its own */
 u8 jmp_clip __attribute__((section(".data"))) = 0;        /* RIFT v0.51: RIFT SETTINGS' MASTER CLIP, 0 OFF, 1 ON */
 extern void smp_sets_push(void);
 u8 jmp_armed __attribute__((section(".data"))) = 0;       /* a cue to take on the next tick */
@@ -140,14 +141,20 @@ void jmp_poll(void)
                  * gives LOOSE */
                 u32 g = (sector[2] >> SET_GUARD_SHIFT) & 3u;
                 jmp_guard = (sector[2] & SET_GUARD_SET) && g <= 2u ? (u8)g : (u8)GUARD_DEFAULT;
-                jmp_clip = (sector[2] & SET_CLIP) ? 1u : 0u;
+                {                               /* RIFT v0.54: the unit's last MSTR DRIVE; a project's own (tune.c) wins */
+                    extern u8 tn_drive_own;
+                    jmp_clip_unit = (sector[2] & SET_CLIP) ? 1u : 0u;
+                    if (!tn_drive_own)
+                        jmp_clip = jmp_clip_unit;
+                }
                 if (touched) {
                     if (on0 != 0)
                         jmp_on = on0;
                     if (g0 != (u8)GUARD_DEFAULT)
                         jmp_guard = g0;
-                    if (c0 != 0)
-                        jmp_clip = c0;
+                    extern u8 tn_drive_own;
+                    if (c0 != 0 && !tn_drive_own)
+                        jmp_clip = jmp_clip_unit = c0;
                 }
             }
         }
@@ -161,7 +168,7 @@ void jmp_poll(void)
         sector[0] = SET_MAGIC;
         sector[1] = SET_VERSION;
         sector[2] = (jmp_on ? SET_JUMP : 0) | ((u32)(jmp_guard <= 2u ? jmp_guard : GUARD_DEFAULT) << SET_GUARD_SHIFT)
-                    | SET_GUARD_SET | (jmp_clip ? SET_CLIP : 0u);
+                    | SET_GUARD_SET | (jmp_clip_unit ? SET_CLIP : 0u);   /* RIFT v0.54: the unit's last MSTR DRIVE */
         sector[3] = set_check(sector);
         if (BLK_WRITE(SET_SECTOR, 512u, sector) == 0)
             jmp_writes++;

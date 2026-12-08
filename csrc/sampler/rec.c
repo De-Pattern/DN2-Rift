@@ -1873,6 +1873,12 @@ static void clip_set(int v)
     jmp_dirty = 1;
     smp_sets_push();
     smp_clip_sets++;
+    {                                           /* RIFT v0.54: the project's own, and the unit's last choice */
+        extern u8 jmp_clip_unit;
+        extern void tn_touch(void);
+        jmp_clip_unit = (u8)v;
+        tn_touch();
+    }
 }
 static void set_change(int d)                   /* the selected row's value, D a step (0: YES, round) */
 {
