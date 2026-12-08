@@ -3402,7 +3402,7 @@ def step_pvmix(snap, m2mach, m5: Image, stock: Image) -> dict:
         return [mem.get(SM.MIX_BUF + 4 * k) for k in range(64)], mem.get(C["pva"]), mem.get(C["pvn"])
 
     own = {C[w] for w in ("pva", "pvn", "pvk", "pvs0", "pvs1", "pvs2", "pvs3", "pvs12", "pvs13", "pvsi", "pvsa",
-                          "pvl0", "pvln", "pvg", "pvw")}
+                          "pvl0", "pvln", "pvg", "pvw", "pvdg", "pvdw")}
     own |= {SM.MAIN_TAP + 4 * k for k in range(64)}     # v0.37: the MAIN tap is the preview's too
     out, checks = {}, {}
     # v0.59 MON: on, IN, armed (1) / recording (2): the input added; off, MAIN (1), a track (2),
@@ -6291,7 +6291,9 @@ def step_fdead(init, sound, machines) -> dict:
     """RIFT v0.52 (QA's reply on Q-R-12, Finding A): a FASCIA pad on track 4 struck at block 2 and held, alone; at
     block 20 one block's clock far past the deadline (K 40), every other block K 1. The voice the deadline met plays on
     from the next block (v0.50..v0.51: its flag stayed set until the next note-on, so one late block silenced it).
-    The control: K 40 from block 20 on: silent after it (what the check would see of v0.51's flag)"""
+    The control: K 40 from block 20 on: silent after it (what the check would see of v0.51's flag). REVIEW-v0.53 G-B1:
+    again with the frame busy after the late block (room for the pad, not for the cap): it plays again; its control
+    with no room: silent"""
     from dnfw.perc import guard as G
     from dnfw.sampler import machines as SMg
     P = 666_667
@@ -6303,17 +6305,24 @@ def step_fdead(init, sound, machines) -> dict:
     def frame(b):
         return st_frame(sound, machines, {}, trig=[4] if b == 2 else [], offs=[], fascias={4: (pad, 55.0, 0.9)})
     out, checks = {}, {}
-    for case, kof in (("one late block", lambda b: 40 if b == 20 else 1), ("control: late from 20 on", lambda b: 40 if b >= 20 else 1)):
+    # (REVIEW-v0.53 G-B1) "busy after it": from block 21 the frame already BUSY cycles used when the walk starts (the
+    # tracks before it busy), room for the pad's real cost but not for 250,000 (v0.53's first DEAD_COST read a met
+    # voice as the cap for good). Its control: ROOMLESS used, room for nothing: silent after it
+    BUSY, ROOMLESS = 180_000, 395_000
+    for case, kof, used in (("one late block", lambda b: 40 if b == 20 else 1, lambda b: 0),
+                            ("control: late from 20 on", lambda b: 40 if b >= 20 else 1, lambda b: 0),
+                            ("one late block, busy after it", lambda b: 40 if b == 20 else 1, lambda b: BUSY if b > 20 else 0),
+                            ("control: no room after it", lambda b: 40 if b == 20 else 1, lambda b: ROOMLESS if b > 20 else 0)):
         b_now = {"b": 0}
 
-        def clock(r, kof=kof):
-            base = (b_now["b"] + 1) * P
+        def clock(r, kof=kof, used=used):
+            base = (b_now["b"] + 1) * P + used(b_now["b"])
             r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
 
-        def at_perc(r, kof=kof):
+        def at_perc(r, kof=kof, used=used):
             base = (b_now["b"] + 1) * P
             m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
-            m2.poke(r.state, G.MARK, int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + used(b_now["b"]) + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
             m2.poke(r.state, sets, SMg.SETS_MAGIC)
             m2.poke(r.state, sets + 4, 0)
         hooks = {dsp.PERC_SW: at_perc}
@@ -6332,8 +6341,12 @@ def step_fdead(init, sound, machines) -> dict:
         print(f"    fdead {case}: ok={rr['ok']} {row}", flush=True)
         checks[f"{case}: every block returns"] = rr["ok"]
         checks[f"{case}: heard before block 20"] = row[6:20].count("x") >= 12
-        if case.startswith("one"):
+        if case == "one late block":
             checks[f"{case}: heard again from the next block on"] = row[21:44].count("x") >= 22
+        elif case.startswith("one"):
+            checks[f"{case}: heard again within four blocks and on to the end"] = "x" in row[21:25] and row[25:44].count("x") >= 18
+        elif case == "control: no room after it":
+            checks[f"{case}: silent after it (the room, not the cut, decides)"] = row[23:44].count("x") == 0
         else:
             checks[f"{case}: silent after it (the check sees a silenced voice)"] = row[22:44].count("x") == 0
     for k, v in checks.items():
@@ -6406,7 +6419,7 @@ def step_qwrap(init, sound, machines) -> dict:
 
 def step_dtail(init, sound, machines) -> dict:
     """RIFT v0.53 (YT-1, "errors and clicks"; guard.CLICKLESS, junction.program.DEAD_TAIL): a JUNCTION KICK and TOM (smooth
-    waves: a step in them is a click) and a SNARE struck at block 2 and again at 30, the GUARD OFF. (a) At block 12 one
+    waves: a step in them is a click) and a SNARE struck at block 2 and again at 30, the GUARD OFF (and (b) again on SAFE and LOOSE: REVIEW-v0.53 T-B1). (a) At block 12 one
     block's clock far past the deadline (K 40): the walk leaves the voices out that block. (b) K 3 throughout with four
     more drums (dcrush's): the deadline itself meets voices (KILLS). In both, KICK's and TOM's waves from block 4 never step by more than an eighth of
     their level there (v0.48..v0.52: a left-out block ramped to 0 and the next came back at full size, a step of the
@@ -6422,7 +6435,12 @@ def step_dtail(init, sound, machines) -> dict:
                  ("CYMBAL", dict(RING=120)), ("CYMBAL", dict(DEC=127))]
     nb, late, again = 44, 12, 30
     checks, out = {}, {}
-    for case, kof, nk in (("one late block", lambda b: 40 if b == late else 1, 3), ("K 3 throughout, seven drums", lambda b: 3, 7)):
+    for case, kof, nk, gm in (("one late block", lambda b: 40 if b == late else 1, 3, 2),
+                              ("K 3 throughout, seven drums", lambda b: 3, 7, 2),
+                              # (REVIEW-v0.53 T-B1: dtail ran with the GUARD OFF only, where DEAD_COST leaves nothing
+                              # out; SAFE and LOOSE run the met voice's tail against the walk)
+                              ("K 3 throughout, seven drums, SAFE", lambda b: 3, 7, 0),
+                              ("K 3 throughout, seven drums, LOOSE", lambda b: 3, 7, 1)):
         kinds = kinds_all[:nk]
         tracks = {t: (DB.panel_knobs(ty, **kw), 48.0 + 3 * t) for t, (ty, kw) in enumerate(kinds)}
         b_now = {"b": 0}
@@ -6431,12 +6449,12 @@ def step_dtail(init, sound, machines) -> dict:
             base = (b_now["b"] + 1) * P
             r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
 
-        def at_perc(r, kof=kof):
+        def at_perc(r, kof=kof, gm=gm):
             base = (b_now["b"] + 1) * P
             m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
             m2.poke(r.state, G.MARK, int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
             m2.poke(r.state, sets, SMg.SETS_MAGIC)
-            m2.poke(r.state, sets + 4, 2)          # (GUARD OFF)
+            m2.poke(r.state, sets + 4, gm)         # (the GUARD: OFF, SAFE or LOOSE)
         hooks = {dsp.PERC_SW: at_perc}
         hooks.update({s_: clock for s_ in sites})
 
@@ -6469,7 +6487,7 @@ def step_dtail(init, sound, machines) -> dict:
                 checks[f"{case}: {ty} never steps by more than 1/8 of its level"] = worst <= 0.125
             if case.startswith("one"):
                 checks[f"{case}: {ty} heard again after the late block"] = "x" in rows[late + 1:late + 4]
-        if nk == 7:
+        if nk == 7 and gm == 2:
             checks[f"{case}: the deadline met the voices (KILLS)"] = bool(kills)
         out[case] = res
     # the control: v0.52's left-out block from a sample of size 1 (ramp to 0, then back at 1) fails the measure
