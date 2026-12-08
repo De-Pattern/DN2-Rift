@@ -28,7 +28,8 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
-| **v0.51** | 2026-12-07 | MASTER CLIP (a soft clipper on the master); SLICE zoom 16x finer about the point moved last; cheaper repeated JUNCTION hits; late strikes kept, deadline fades resumed | `builds/v0.51-CLIP/` | yes |
+| **v0.52** | 2026-12-08 | MASTER SLICES (a soft clipper on the master); SLICE zoom 16x finer about the point moved last; cheaper repeated JUNCTION hits; late strikes kept, deadline fades resumed | `builds/v0.52-SLICES/` | yes |
+| v0.51 | 2026-12-07 | MASTER CLIP (a soft clipper on the master); SLICE zoom 16x finer about the point moved last; cheaper repeated JUNCTION hits; late strikes kept, deadline fades resumed | `builds/v0.51-CLIP/` | yes |
 | v0.50 | 2026-12-06 | the recorder area cleared per project (NO ROOM fixed); a hard deadline in JUNCTION, SILT and FASCIA: no CPU burst; JUNCTION retrigger fade | `builds/v0.50-DEADLINE/` | yes |
 | v0.49 | 2026-12-06 | JUNCTION about a fifth lighter, bit for bit; the block after a hit no longer over-asked; sample voices lighter | `builds/v0.49-LEAN/` | yes |
 | v0.48 | 2026-12-05 | JUNCTION HAT pages 2 and 3 reshape its metal; no more crushed hits under load; CHORUS chains | `builds/v0.48-METAL/` | yes |
@@ -74,6 +75,53 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.52 · SLICES
+
+- **File:** `RIFT_v0.52_SLICES_OS1.11.syx` (`builds/v0.52-SLICES/`)
+- **sha256:** `aef7cc5c91c3220e346cffa067e172bcf3c9ce02bb89eb534e0b0ab6d46cb3ca`
+- **Gated:** 2026-12-08 02:29, `CLEARED TO FLASH`
+- **Source:** `71237df9c` (this repository; frozen as `rc/v0.52`)
+
+**Changes**
+
+*The slice keys* (the owner, 2026-12-06: "map to trig keys sequentially (and across pages) when keyboard mode is folded in" C chromatic)
+- `slice.c` `slc_keynotes`: a SLICE or GRID track at SLCE NOTE, the keyboard FOLDED (stock 0x4003bc16 == 1), CHROMATIC (0x4003bdb2 == -1) and root C (0x4003bce2 % 12 == 0), read through stock's getters on the pattern's settings (the track's own where it keeps them): TRIG k plays slice k, each octave above the middle 16 more (TRIG 9's stock note 60 at the middle); past the last slice, or below the middle octave, nothing. The note is 24 + slice. `smp_slice_n` (link.c) reads a slot's count from its entry. Otherwise stock's notes. No stock menu patched (stock 1.11's own hidden SLICES trig mode stays hidden: docs/slices-trigmode.md).
+- slicefine facts 8, 8b, 8c: 4, 5, 7, 8, 16, 40 slices over three octaves; GRID at 16; stock's notes key for key unfolded, Ionian, root D, SLCE fixed, an FM track.
+
+*Voices under load* (Discord Q-R-12, a second report of Q-R-11; the v0.52 review's N-B1)
+- `guard.STEAL_AT` 64 -> never: a held walk voice left out keeps its note and returns when the frame has room (SHORT_STAMPS keep STEAL_SHORT).
+- FASCIA on a block the deadline cut short: not ended by its fault test, its IDLE rule or DEAD_RUN (`on` was cleared by the fault test: the pad silent for its note).
+- `guard.KEPT_OFF` (0x2DE164): a note-off on a left-out block is delivered the next block.
+- Runner qr12: SILT tapped under load rests; held notes heard at K 1; fresh notes heard at every K and mode.
+
+- FASCIA's `dead` cleared at the top of `run_block` (QA's Finding A): it was cleared only at a note-on, so one deadline-cut block silenced a held note for good. Runner fdead, with a control.
+
+*POOL IS FULL in a new project* (the owner, 2026-12-07; DN2 mk2's Discord report, the same pools code)
+- `pools.c` `smp_pl_soft`: when `pool_room` finds no room, a second look in which another project's library samples (LIBID set, below the recordings' slots, no inline slice table, not in the recordings' area) hold none. LOAD TO PROJECT and a sample coming back may use it; a preview and a take's move never do.
+- `link.c` `ar_sample`: a slot whose frames fail their sum twice comes back from the library by its LIBID into the pool's own room (as v0.50's takes), SAMPLES COMING BACK meanwhile; silent until then, never wrong. `smp_pl_reload` 0 is the control.
+- emu_pools 15a, 15b; section 9 the control with the give-back off.
+
+*JUNCTION*
+- TOM's LAYER: the nodes' swing (pv), x 1 at 0 (bit for bit) to x 4 at 127 (`tables.MODS_V052_TOM`; the v0.49 review's 2K-B1).
+
+*The gate*
+- A step's own scripts (every .py/.json its commands name) are inputs of its reuse record: the SHARC runner's `sharc_waverider_m5.py` was never traced, so a new check in it could be "reused" unrun.
+- code-fresh runs every DSP generator and fails on a stale object (v0.50's mverb.asm).
+- dcrush: a 0.5 P tail; KILLS 0 at K2 SAFE; HARD read back against its two formulas. sstress at 0.70 P. pools fact 13's negative control. RETRIG_FADE and FAST_COEFFS against their off positions. qr12 (Discord Q-R-12): FASCIA and STRATA held under two other tracks, then fresh notes.
+- The RECORDER's NO ROOM: TAKES BACK while `smp_ar_pending()`.
+
+**Tests** (numbered for the owner)
+1. A SLICE track (SLCE NOTE), KB SETUP FOLDED, CHROMATIC, root C: TRIG 1..16 play slices 1..16; [KEYBOARD] + [UP]: 17..32.
+2. Unfold the keyboard (or another scale or root): the keys play as in v0.51.
+3. JUNCTION TOM: LAYER 0 sounds as v0.51; turning it up, fuller and longer.
+4. A FASCIA pad and a STRATA drone while other tracks play: if one goes silent, does its next note sound?
+5. Make several projects each with a few library samples (LOAD TO PROJECT), then a NEW project: LOAD TO PROJECT works (no POOL IS FULL). Load an older project again: its samples return (SAMPLES COMING BACK), each in its slot.
+
+**Known issues**
+- At real overload the walk favours earlier slots: a later long note can stay out while the load lasts (fairness: QA).
+- **The second review pass (P-A1, P-A2, K-B1), published as is at the owner's word (2026-12-08), fixed in v0.53:** the give-back trusts a slot's LIBID without asking the library (a sample or a moved-out take deleted from +DRIVE since cannot come back); a slot whose list holds no sum can give its room (a narrow window); a kept note-off can shut a SILT or LIGATURE note struck on the next block.
+- Q-R-10: SRC MAIN records nothing with a USB cable connected; not explained.
 
 ## v0.51 · CLIP
 
