@@ -885,9 +885,33 @@ static u32 ms_mask_now(void)
     return m;
 }
 
+/* RIFT v0.53 (the owner, 2026-12-08): RIFT SETTINGS' MSTR DRIVE LONGHAND (jmp_clip 1): the master overdrive knob drives
+ * the DSP's Longhand saturation (dnfw.sampler.program.mclip) in place of the stock overdrive. Each frame, as built, the
+ * knob's word (block 16 slot 68, Master Overdrive: the frame's FX values from slot 25 at byte 0x9FA, so u16 index
+ * 1277 + 43) is read and set to 0 for the stock master, and its value (0..127) goes to the DSP in the settings words
+ * when it changes. STOCK (0): the frame untouched */
+#define FRAME_MOVD 1320u
+u8 ms_movd __attribute__((section(".data"))) = 0;      /* the knob as last sent (the gate reads it) */
+u32 ms_movd_sends __attribute__((section(".data"))) = 0;
 void ms_frame(void *dst, const void *src, u32 n)
 {
     STOCK_COPY(dst, src, n);                          /* the stock call this replaces */
+    {
+        extern u8 jmp_clip;
+        if (jmp_clip) {
+            volatile u16 *f = CTL_FRAME;
+            u32 k = f[FRAME_MOVD] >> 8;
+            f[FRAME_MOVD] = 0;
+            if (k > 127u)
+                k = 127u;
+            if (k != ms_movd) {
+                extern void smp_sets_push(void);
+                ms_movd = (u8)k;
+                ms_movd_sends++;
+                smp_sets_push();
+            }
+        }
+    }
     extern void tn_retune(volatile u16 *f);           /* v0.61: microtuning (tune.c) */
     tn_retune(CTL_FRAME);
     ms_frames++;

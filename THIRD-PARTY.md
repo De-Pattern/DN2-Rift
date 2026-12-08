@@ -173,7 +173,7 @@ The models are ported from **Optimist** (w0ts's synth firmware, GPL-3.0-only): f
 a2_models.c and the SVF of eng_analog2.c (eng_analog.c: Copyright (C) 2026 Leo Kuroshita (@kurogedelic),
 Hügelton Instruments). GPL-3.0-only code combined with this AGPL-3.0 work, as GPL-3.0 section 13 allows.
 
-## airwindows Longhand (RIFT v0.53: MASTER DRIVE)
+## airwindows Longhand (RIFT v0.53: MSTR DRIVE LONGHAND)
 
 The MASTER DRIVE curve, `y = sin(x · A² · 7.72)`, is airwindows' Longhand by Chris Johnson
 (https://github.com/airwindows/airwindows, plugins/WinVST/Longhand), MIT licence:
@@ -187,4 +187,4 @@ The MASTER DRIVE curve, `y = sin(x · A² · 7.72)`, is airwindows' Longhand by 
 > notice and this permission notice shall be included in all copies or substantial portions of the Software.
 > THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
 
-RIFT's version runs it over A 0.36 to 0.50 in eight steps and holds its argument to ±π/2, so the sine never folds back.
+RIFT's version runs it over A 0.36 to 0.50 on the master overdrive knob, faded in from v0.51's clip over its first 16 steps, and holds its argument to ±π/2, so the sine never folds back.

@@ -1866,7 +1866,7 @@ static void clip_set(int v)
 {
     extern u8 jmp_clip, jmp_dirty;
     extern void smp_sets_push(void);
-    v = v < 0 ? 0 : v > 8 ? 8 : v;               /* RIFT v0.53: MASTER DRIVE, OFF and 1..8 */
+    v = v ? 1 : 0;
     if (v == (int)jmp_clip)
         return;
     jmp_clip = (u8)v;
@@ -1878,7 +1878,7 @@ static void set_change(int d)                   /* the selected row's value, D a
 {
     extern u8 jmp_guard, jmp_clip;
     if (smp_set_row == 1)
-        clip_set(d ? (int)jmp_clip + (d < 0 ? -1 : 1) : (jmp_clip >= 8u ? 0 : (int)jmp_clip + 1));
+        clip_set(d ? (d > 0) : !jmp_clip);
     else if (d)
         guard_set((int)jmp_guard + (d < 0 ? -1 : 1));
     else

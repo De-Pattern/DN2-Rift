@@ -37,7 +37,7 @@ LINK_ENTRIES = ["smp_rx_hook", "kb_rec_hook", "smp_hi", "smp_walk", "smp_booted"
                 # DIRECT JUMP (csrc/jump, docs/jump.md)
                 "jmp_cue", "jmp_tick", "jmp_arm", "jmp_switch", "jmp_tracks", "jmp_key", "jmp_poll",
                 "jmp_on", "jmp_armed", "jmp_pending", "jmp_count", "jmp_last", "jmp_loaded", "jmp_dirty",
-                "jmp_reads", "jmp_writes", "jmp_to", "jmp_from", "jmp_guard", "jmp_clip", "smp_set_row", "smp_clip_sets", "smp_sets_asked", "smp_sets_due", "smp_sets_sent", "smp_guard_sets",  # RIFT v0.31: RIFT SETTINGS
+                "jmp_reads", "jmp_writes", "jmp_to", "jmp_from", "jmp_guard", "jmp_clip", "ms_movd", "ms_movd_sends", "smp_set_row", "smp_clip_sets", "smp_sets_asked", "smp_sets_due", "smp_sets_sent", "smp_guard_sets",  # RIFT v0.31: RIFT SETTINGS
                 # v0.38: per-project pools (pools.c, hooks.S)
                 "smp_pj_begin_hook", "smp_pj_loaded_hook", "smp_pj_end_hook", "smp_pj_new_hook", "smp_pj_begins", "smp_pj_ends", "smp_pj_loads", "smp_pj_news", "smp_pj_slot", "smp_pj_newslot", "smp_pj_last", "smp_blank_req", "smp_blank_sent", "smp_pl_on", "smp_pl_owner", "smp_pl_state", "smp_pl_writes", "smp_pl_switches", "smp_pl_lists_written", "smp_pl_events", "smp_pl_src", "smp_pl_boot_case", "smp_pl_gen", "smp_pl_skipped", "smp_pl_mismatch", "smp_discard", "smp_rename",
                  # v0.38: the count to the DSP after a live add (link.c K_HEAD)
