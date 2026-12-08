@@ -647,8 +647,23 @@ def main() -> int:
                               ("slc_live_sends", "SLICE editor: live edits, zero-crossing snap, deep zoom, a played slice picked (ColdFire)")):
                 if re.search(rf"\b{sym}\b", csrc_text) and sym not in lay:
                     gate(what, False, f"{sym} is in the C but not in the layout: the check cannot run")
-            results["symbols"] = "PASS: every C-keyed check has its symbol in the layout"
-            print("[PASS] symbols: every C-keyed check has its symbol in the layout\n", flush=True)
+            # 2026-12-08 (DN2 mk2's dc01bed, the USB MULTI power-on crash; HANDOFF-ghidra-rift §0.2): stock returns in
+            # d0, but m68k gcc reads a returned pointer from a0, so a stock routine cast to a function returning a
+            # pointer hands back whatever a0 held. None may be declared so in csrc: return u32 and cast the value.
+            # (Its control: the tree before this commit, whose dn2_memset/dn2_memcpy it finds)
+            ptr_ret = re.compile(r"\(\s*(?:const\s+)?[A-Za-z_]\w*(?:\s+[A-Za-z_]\w*)*\s*\*+\s*\(\s*\*\s*\)"
+                                 r"\s*\([^()]*\)\s*\)\s*\(?\s*(0x4[0-9A-Fa-f]{7}u?|[A-Z][A-Z0-9_]*)")
+            bad = [f"{f.relative_to(ROOT)}:{n}: {m.group(0)}"
+                   for f in sorted((ROOT / "csrc").rglob("*")) if f.suffix in (".c", ".h")
+                   for n, line in enumerate(f.read_text(errors="replace").splitlines(), 1)
+                   for m in ptr_ret.finditer(line)]
+            if bad:
+                gate("symbols: no stock routine declared as returning a pointer (it returns in d0)", False,
+                     "; ".join(bad[:6]))
+            results["symbols"] = ("PASS: every C-keyed check has its symbol in the layout; "
+                                  "no stock routine declared as returning a pointer")
+            print("[PASS] symbols: every C-keyed check has its symbol in the layout; "
+                  "no stock routine declared as returning a pointer (it returns in d0)\n", flush=True)
 
         # 4. ColdFire instruction set
         # (va, offset of its image in sec3, length) for every CODE chunk, from the
