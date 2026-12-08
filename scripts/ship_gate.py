@@ -268,6 +268,7 @@ EMU = (("meter", "DSP load meter (ColdFire)"),
        ("keystream", "keys first: a steady stream of key presses starves no poll (ColdFire)"),
        ("mute", "FLEX MUTE SRC: the SRC track out of the mix, still recorded, on both processors (coupled)"),
        ("movd", "MSTR DRIVE: the overdrive knob by stock's path, into LONGHAND (coupled ColdFire)"),
+       ("heaptrap", "HEAPTRAP: its negative control (ColdFire)"),
        ("fineswap", "STRT/LEN/LOOP fine records swapped in and out (ColdFire)"),
        ("fineknob", "STRT's knob against stock's fine FREQ (ColdFire)"),
        ("link16", "sample link (ColdFire)"),
@@ -363,7 +364,7 @@ def run(name, cmd, log_dir, env=None, cwd=ROOT, trace=None):
     out, _ = proc.communicate()
     LIVE.remove(proc)
     (log_dir / f"{name}.log").write_text(out)
-    trap = [ln for ln in out.splitlines() if ln.startswith("LOWTRAP FAIL")]
+    trap = [ln for ln in out.splitlines() if ln.startswith(("LOWTRAP FAIL", "HEAPTRAP FAIL"))]   # (RIFT v0.54: and bad frees)
     if trap:                                    # v0.46: a wild read fails the step it ran in
         LOWTRAP.setdefault(threading.get_ident(), []).append(f"{name}: {trap[0][:600]}")
     print(f"    rc {proc.returncode}, {round(time.time() - t)} s, log {log_dir / (name + '.log')}",
@@ -844,7 +845,8 @@ def main() -> int:
         snap = ROOT.parent / "digikit/out/snapshots/dn2-1.11/ui800M-v014.snap"
         EMU_ENV = {"DT2_MAIN_IMG": str(pathlib.Path(os.environ["DT2_SECTIONS"]) / "section_3_MAIN_OS.bin"),
                    "DNFW_EMU_FLAGS": '{"weakptr": false}',
-                   "DNFW_LOWTRAP": "1"}   # v0.46: every emulator step traps wild reads (emulib/lowtrap.py)
+                   "DNFW_LOWTRAP": "1",   # v0.46: every emulator step traps wild reads (emulib/lowtrap.py)
+                   "DNFW_HEAPTRAP": "1"}  # RIFT v0.54 (DN2 mk2's dc01bed): and bad frees (emulib/heaptrap.py)
         if "smp_tdm_sent" in lay:
             syms = work / "link16_syms.json"
             syms.write_text(json.dumps({k: v for k, v in lay.items() if k.startswith("smp_")}))
@@ -4845,6 +4847,19 @@ def main() -> int:
             later("mute", "FLEX MUTE SRC: the SRC track out of the mix, still recorded, on both processors (coupled)",
                   "FLEX MUTE SRC: the SRC track out of the mix, still recorded, on both processors (coupled)",
                   [mu_cmd, sorted(EMU_ENV.items())], mu_body)
+
+        # RIFT v0.54 (DN2 mk2's dc01bed): HEAPTRAP's negative control: a bad free on the build must fail its process
+        hp_cmd = [a.venv, "-u", "scripts/emu_heaptrap_control.py", "--build", bdir, "--snapshot", snap]
+
+        def hp_body(tdir):
+            rc, out = run("heaptrap control", hp_cmd, logs, env=EMU_ENV, trace=tdir)
+            last = out.strip().splitlines()[-1] if out.strip() else ""
+            if rc != 0 or not last.startswith("PASS"):
+                return False, out[-600:]
+            return True, ("stock's free called on the allocator's own state: the guard fails that process (exit 98), "
+                          "so every other emulator step's HEAPTRAP can fail")
+        later("heaptrap", "HEAPTRAP: its negative control (ColdFire)", "HEAPTRAP: its negative control (ColdFire)",
+              [hp_cmd, sorted(EMU_ENV.items())], hp_body)
 
         # RIFT v0.53 (REVIEW-v0.53 M-B1): MSTR DRIVE LONGHAND's knob by stock's own path: the overdrive's target set,
         # stock's ISR (its smoother as the instrument computes it) builds the frame; STOCK: word 1320 follows the knob;
