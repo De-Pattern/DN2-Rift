@@ -8403,7 +8403,7 @@ def step_guardmark(init, sound, machines) -> dict:
         out[label] = {"ok": rr["ok"], "skipmask": mask, "left_out_on_the_strike": left}
         print(f"    guardmark {label}: {out[label]}", flush=True)
     bell = {0: (pats["01_tubular_bell"][0], 60, 1.0)}
-    steal_n = G.STEAL_AT + 6
+    steal_n = 70                                 # (v0.52: STEAL_AT is 1 << 30, no steal on the walk: past v0.51's 64)
     for label, late in (("steal", lambda b: 3 <= b < 3 + steal_n),
                         ("steal control", lambda b: 3 <= b < 3 + 2 * steal_n and b % 2 == 1)):
         b_now = {"b": 0}
@@ -8478,8 +8478,10 @@ def step_guardmark(init, sound, machines) -> dict:
             m["skipmask"] is not None and m["left_out_on_the_strike"]
             and m["skipmask"] == sum(1 << t for t in m["left_out_on_the_strike"])),
         "MARK control: idle slots never struck set no bit": mc["skipmask"] == 0,
-        "STEAL: left out STEAL_AT blocks in a row, the note is stolen (silent when time is back), the next note sounds":
-            bool(s_["heard_before"] and not s_["heard_when_back"] and s_["heard_after_the_next_note"]),
+        # v0.52 (Q-R-12: a held note stolen at 64 was the reporters' silence): guard.STEAL_AT 1 << 30, so a held note left
+        # out 70 blocks in a row keeps its note and is heard when time is back (v0.36..v0.51: stolen at 64, silent)
+        "STEAL (v0.52: none): left out 70 blocks in a row, the held note is kept (heard when time is back), the next note sounds":
+            bool(s_["heard_before"] and s_["heard_when_back"] and s_["heard_after_the_next_note"]),
         "STEAL control: left out on every other block as long, never stolen (heard when time is back)":
             bool(sc["heard_before"] and sc["heard_when_back"]),
         "KEPT: a note left out on its struck block is kept (bit set), starts on the next (heard, the bit cleared), "
