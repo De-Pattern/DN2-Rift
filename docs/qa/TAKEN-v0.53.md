@@ -21,3 +21,25 @@
 | D-B1: a voice the deadline meets kept costing as if it ran | taken | DEAD_COST: its cost reads COST_MASK for that block, so the walk does not count it twice |
 | P-B1: which room is taken, end to end on the unit | deferred | needs a +Drive with many projects in the emulator; the pool steps cover the choice, the hardware case goes to v0.54 |
 | P-B2: POOL IS FULL naming who holds the room | deferred | the string is stock's and its screen is stock's; a new screen is v0.54 work, not a fix |
+
+## From REVIEW-v0.53 (qa/v0.53 at 2ff348b2, 2026-12-08)
+
+| item | decision | how / why |
+|---|---|---|
+| G-B1: DEAD_COST's COST_MASK read as the cap for good | taken | a met voice keeps its slot's last whole-block cost (held to COST_CAP; what it ran only when there is none), so the next block asks what it asked before the cut. Runner fdead: "busy after it" (180,000 cycles used from the next block: room for the pad, not for 250,000) plays again within four blocks; its control with no room stays silent |
+| T-B1: DEAD_TAIL's tail resumes as a bump after the walk left it out | taken | tail() ends the voice silently when the slot did not run the block before (AT + 1 is not BLOCKS); dtail runs its seven-drum case on SAFE and LOOSE too |
+| M-B1: the overdrive's frame word never seen to move | taken | new step `movd` (scripts/emu_movd.py): the overdrive set at the control side's target and stock's ISR run, with the instrument's smoother. Word 1320 follows the knob as knob << 8 (16 -> 0xf9d.. 0x1000, 127 -> 0x7c1f.. 0x7f00), LONGHAND zeroes it every frame and ms_movd follows; Pattern Volume moves 1321 only. (Without the smoother model the emulator's EMAC halves the filter and the word reads 7.46 a step: an artefact, checked and not taken into the code) |
+| M-B1, USB host attached: is MIX_BUF what is heard | deferred | the owner's unit, one line in his report (LONGHAND, knob up, cable in and out) |
+| M-B2: the knob reaches the DSP in steps | taken | g and w glide from the last block's to the new over the block's 64 samples (pvdg, pvdw); the first block starts at the target. Stock's own smoother already glides the frame word (about 20 ms), so the steps are small; the glide makes a busy-link jump smooth too. pvmix room 0x500 -> 0x580 |
+| M-B2's STOCK -> LONGHAND gap | declined | one frame or two of neither drive on a settings change made by hand on the settings page; no click (the mix passes clean) |
+| M-C1: a saved CLIP ON with overdrive up sounds different | taken | the release post says so |
+| M-C1's question: should the choice travel with the project | deferred | for the owner |
+| M-C2 | nothing to do | measured, holds |
+| S-B1: a setting changed before the +Drive is up wiped the other two | taken | the sector is read whatever jmp_dirty says; a setting changed since power-on keeps the player's value, the others come from the sector |
+| S-B1's failed read | deferred | v0.54: a read that fails once leaves the defaults; needs a retry rule that cannot loop on a bad card |
+| P-C1: lx_build per soft build | deferred | v0.54, with a measurement on a large library |
+| L-C1: the settings range first | deferred | the knob moves rarely and the range is one message; matters only if the drive is ever modulated |
+| D-C1: the LONGHAND row's screen | checked | the settings step's settings_clip_on.png: the arrow is clear of the word |
+| R-C1: the tree's release.yml and FIRMWARE.md | taken | publishing uses main's; the tree's copies brought up to main's at the merge |
+| SC_WORDS' comments run together | taken | split back onto their lines |
+| The single-sector settings store (Part 2) | deferred | v0.54: two copies or the lists' header |
