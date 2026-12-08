@@ -733,7 +733,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,koff,qwrap,dtail,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,koff,qwrap,dtail,dkept,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -916,6 +916,8 @@ def main(argv=None):
                                lambda: step_qwrap(warm(), sound, machines)),
                               ("dtail", "YT-1: a JUNCTION voice the deadline meets fades over the next blocks, no click; a control (RIFT v0.53)",
                                lambda: step_dtail(warm(), sound, machines)),
+                              ("dkept", "3G-C1: a JUNCTION strike the deadline meets keeps its cost word, not eased; a control (RIFT v0.54)",
+                               lambda: step_dkept(warm(), sound, machines)),
                               ("koff", "a kept note-off is not delivered to a slot with a note that block (K-B1; RIFT v0.52)",
                                lambda: step_koff(warm(), sound, machines)),
                               ("fdead", "QA's Finding A: a held FASCIA note the deadline met once plays on from the next block, a control (RIFT v0.52)",
@@ -6481,20 +6483,89 @@ def step_dtail(init, sound, machines) -> dict:
                     sw = max(abs(seg[i + 1] - seg[i]) for i in range(len(seg) - 1)) / lvl
                     if sw > worst:
                         worst, where = sw, (b, [round(v, 3) for v in w[32 * b - 3:32 * b + 3]], [round(v, 3) for v in w[32 * b + 26:32 * b + 34]])
-            res[ty] = {"rows": rows, "worst_step_of_level": round(worst, 4)}
+            # (REVIEW-v0.53-2 2T-C1) after a met or faded voice falls silent, the slot stays silent until its next note: a
+            # block over ten times the silence threshold after a silent one, before the next note, is a voice come back
+            pk = [max(abs(v) for v in w[32 * b:32 * b + 32]) for b in range(nb)]
+            back = [b for b in range(5, again) if pk[b] > 1e-3 and any(pk[x] <= 1e-4 for x in range(4, b))]
+            res[ty] = {"rows": rows, "worst_step_of_level": round(worst, 4), "back": back}
+            checks[f"{case}: {ty} silent from its fade to its next note"] = not back
             print(f"    dtail {case} {ty}: {rows} worst step {worst:.3f} of its level at {where}", flush=True)
             if ty in ("KICK", "TOM"):
                 checks[f"{case}: {ty} never steps by more than 1/8 of its level"] = worst <= 0.125
             if case.startswith("one"):
                 checks[f"{case}: {ty} heard again after the late block"] = "x" in rows[late + 1:late + 4]
-        if nk == 7 and gm == 2:
+        if nk == 7:                           # (2T-C1: on SAFE and LOOSE too, so their tails are tested at all)
             checks[f"{case}: the deadline met the voices (KILLS)"] = bool(kills)
         out[case] = res
     # the control: v0.52's left-out block from a sample of size 1 (ramp to 0, then back at 1) fails the measure
     v52 = [1.0] + [1.0 - (j + 1) / 32 for j in range(32)] + [1.0] * 4
+    # (2T-C1) the silence check's control: a voice faded to silence that bumps back before its note is caught
+    bump = [0.5, 0.2, 0.0, 0.0, 0.3, 0.3]
+    checks["control: a voice back after its fade fails the silence check"] = any(
+        bump[b] > 1e-3 and any(bump[x] <= 1e-4 for x in range(0, b)) for b in range(len(bump)))
     checks["control: v0.52's ramp out and step back fails the measure"] = max(abs(v52[i + 1] - v52[i]) for i in range(len(v52) - 1)) > 0.125
     for kk, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {kk}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+def step_dkept(init, sound, machines) -> dict:
+    """RIFT v0.54 (REVIEW-v0.53-3's 3G-C1): DEAD_COST after STRIKE_EASE. A JUNCTION KICK on track 0 struck at block 2 and
+    again at block 16, the GUARD on SAFE; block 16's clock at K (its strike runs past the deadline: KILLS counts it). The
+    slot's cost word after block 16 is the word it held before it, unchanged: the kept cost is not eased. The control:
+    v0.53's first order (the kept cost, then STRIKE_EASE's three quarters) would store a different word, so the check
+    tells the two orders apart. A K whose strike the deadline does not meet is reported and not judged"""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    from dnfw.junction import bench as DB           # noqa: PLC0415
+    P = 666_667
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    tracks = {0: (DB.panel_knobs("KICK", DEC=127), 40.0)}
+    nb, hit = 20, 16
+    checks, out = {"every case returns": True}, {}
+    met = []
+    for kk in (8, 16, 32):
+        b_now = {"b": 0}
+        seen = {}
+
+        def kof(b, kk=kk):
+            return kk if b == hit else 1
+
+        def clock(r, kof=kof):
+            base = (b_now["b"] + 1) * P
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r, kof=kof, seen=seen):
+            base = (b_now["b"] + 1) * P
+            seen[b_now["b"]] = (m2.word(r.state, FSC_L.cost), m2.word(r.state, G.KILLS))   # as the block starts
+            m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, SMg.SETS_MAGIC)
+            m2.poke(r.state, sets + 4, 0)          # SAFE
+        hooks = {dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+
+        def fb(b):
+            b_now["b"] = b
+            return dd_frame(sound, machines, tracks, trig=(0,) if b in (2, hit) else ())
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        rr.pop("state", None)
+        checks["every case returns"] = checks["every case returns"] and rr["ok"]
+        before, k0 = seen.get(hit, (None, None))
+        after, k1 = seen.get(hit + 1, (None, None))
+        killed = k0 is not None and k1 is not None and k1 > k0
+        out[kk] = {"before": before, "after": after, "killed": killed}
+        print(f"    dkept K {kk}: cost word {before:#x} -> {after:#x}, the deadline met the strike: {killed}", flush=True)
+        if killed:
+            met.append(kk)
+            c = before & G.COST_MASK
+            old = (before & ~G.COST_MASK) | (c - (c >> 2))
+            checks[f"K {kk}: the kept cost word unchanged"] = after == before
+            checks[f"K {kk}: control: the old order's word differs"] = old != before and c >= 4
+    checks["the deadline met the strike in at least one case"] = bool(met)
+    for k, v in checks.items():
+        print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 
