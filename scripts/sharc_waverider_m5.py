@@ -733,7 +733,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,koff,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -912,6 +912,8 @@ def main(argv=None):
                                 lambda: step_strata(warm(), sound, machines)),
                               ("qr12", "Q-R-12: FASCIA and STRATA held under another track's notes, then a fresh note: heard (RIFT v0.52)",
                                lambda: step_qr12(warm(), sound, machines)),
+                              ("koff", "a kept note-off is not delivered to a slot with a note that block (K-B1; RIFT v0.52)",
+                               lambda: step_koff(warm(), sound, machines)),
                               ("fdead", "QA's Finding A: a held FASCIA note the deadline met once plays on from the next block, a control (RIFT v0.52)",
                                lambda: step_fdead(warm(), sound, machines)),
                                ("plateau", "PLATEAU bit-exact to live.Voice on the bus, in FASCIA's walk (RIFT v0.17)",
@@ -6326,6 +6328,59 @@ def step_fdead(init, sound, machines) -> dict:
     for k, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+def step_koff(init, sound, machines) -> dict:
+    """RIFT v0.52 (its review's second pass, K-B1): a note-off kept from a left-out block (KEPT_OFF) is not delivered to a
+    slot that has a note on the block it would be: a note wins. SILT on track 0 struck at block 2 and bowed (its lines clear
+    over 24 blocks); at block 50 its clock far past the deadline (K 40, SAFE: the walk leaves it out) and its note-off
+    there; (a) a new note at 51: it bows (at least a third of its first note's level through 80..110); (b) the control,
+    no new note: it fades (its level by 100..110 below (a)'s)"""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    from dnfw.silt import bench as SIB            # noqa: PLC0415
+    P = 666_667
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    sil = SIB.panel_knobs()
+    nb = 120
+    lv = {}
+    checks = {}
+    for case, renote in (("a new note on the block after", True), ("control: no new note", False)):
+        b_now = {"b": 0}
+
+        def kof(b):
+            return 40 if b == 50 else 1
+
+        def clock(r):
+            base = (b_now["b"] + 1) * P
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r):
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, SMg.SETS_MAGIC)
+            m2.poke(r.state, sets + 4, 0)
+        hooks = {dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+
+        def fb(b, renote=renote):
+            b_now["b"] = b
+            trig = [0] if b == 2 or (renote and b == 51) else []
+            return st_frame(sound, machines, {}, trig=trig, offs=[0] if b == 50 else [], silts={0: (sil, 50.0)})
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        rr.pop("state", None)
+        pk = [V.peak(rr["fsc"][b][0]["out"]) if b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b] else 0.0 for b in range(nb)]
+        lv[case] = (max(pk[40:50]), min(pk[80:110]), max(pk[100:110]))
+        print(f"    koff {case}: ok={rr['ok']} bowed {lv[case][0]:.4f} least 80..110 {lv[case][1]:.4f} most 100..110 {lv[case][2]:.4f}", flush=True)
+        checks[f"{case}: every block returns"] = rr["ok"]
+    a_, c_ = lv["a new note on the block after"], lv["control: no new note"]
+    checks["a new note after a kept note-off bows: never under a third of the first note's level through 80..110"] = a_[0] > 0 and a_[1] >= a_[0] / 3
+    checks["control: without it the note fades: by 100..110 under the new note's level"] = c_[2] < a_[1]
+    for k, v in checks.items():
+        print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "numbers": {k: list(v) for k, v in lv.items()}}
 
 
 def step_mixcut(init, sound, machines) -> dict:

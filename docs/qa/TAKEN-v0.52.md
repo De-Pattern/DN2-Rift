@@ -47,3 +47,16 @@
 | item | decision | how / why |
 |---|---|---|
 | every project's samples hold their room for good, so a new project's LOAD TO PROJECT finds none | taken | `pools.c` `smp_pl_soft`: when `pool_room` finds no room, it looks again with another project's library samples (a LIBID, below the recordings' slots, no slice table after the frames, not in the recordings' area) holding none; a LOAD TO PROJECT and a sample coming back may use that room, a preview and a take's move never do. That project's slot fails its sum at its next load (twice: one bad read is read again) and comes back from the library by its LIBID into the pool's own room, as a take does (`ar_sample`), SAMPLES COMING BACK meanwhile; silent until then, never wrong. emu_pools 15a (room only from library samples; LIBID 0 the control) and 15b (7's LIBX back, whole, plays); section 9 is the control with the give-back off (`smp_pl_reload` 0) |
+
+## The v0.52 review's second pass (`qa/v0.52`, on `08b11589`)
+
+| item | decision | how / why |
+|---|---|---|
+| P-A1 room given on a LIBID alone (a sample or take deleted from +DRIVE since lost for good) | taken | `pools.c` `res_build`: in the soft look an extent gives its room only when the library holds its copy now, found as `ar_next` finds it (the sum its LIBID was mixed from, frames, format), through the library's entries sorted by sum (`lx_build`, `lx_has`, in the list staging). No library read yet: nothing gives room. emu_pools 15a: a LIBID the library lacks keeps its room |
+| P-A2 a slot its list holds no sum for gives its room and plays what lies there | taken | the same test needs `LSUM(p)[k]`; 15a: no sum keeps its room |
+| G-B1 guardmark cannot finish | taken | the laptop gate's second run met it; guardmark's STEAL is now v0.52's rule (70 blocks, kept, heard) |
+| K-B1 a kept note-off shuts the next note | taken | `guard.keep_triggers`: KEPT_OFF is delivered only to slots with no note this block (a note wins). Runner koff: SILT's next note after a kept note-off bows; the control fades |
+| D-B1 DEAD_RUN is SILT's too; a dead voice each block | deferred (v0.53) | v0.53's CLICKLESS and DEAD_TAIL change both halves; the neighbour row with them |
+| P-B1 which room is taken; the robbed project's wait | deferred (v0.53) | the end-to-end case and smallest-fit choice next |
+| P-B2 the notes say more than the code | taken | the manual and the notes now say only samples whose copy the library holds give room, and POOL IS FULL can still appear |
+| Q-B2 Q-R-12's second report | taken in v0.53 | runner qwrap (v0.53) |
