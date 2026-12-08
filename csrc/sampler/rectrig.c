@@ -891,7 +891,8 @@ static u32 ms_mask_now(void)
  * 1277 + 43) is read and set to 0 for the stock master, and its value (0..127) goes to the DSP in the settings words
  * when it changes. STOCK (0): the frame untouched */
 #define FRAME_MOVD 1320u                                  /* (the frame word it lands in; the gate watches it) */
-#define MIRROR_MOVD ((volatile u16 *)0x8000762Eu)         /* block 16 slot 68 in the mirror: 0x800068E4 + 34 + 202 x 16 + 2 x 68 */
+#define MIRROR_CELL(b, s) ((volatile u16 *)(0x800068E4u + 34u + 202u * (u32)(b) + 2u * (u32)(s)))   /* (link.c's) */
+#define MIRROR_MOVD MIRROR_CELL(16, 68)                     /* block 16 slot 68 in the mirror: Master Overdrive */
 u8 ms_movd __attribute__((section(".data"))) = 0;      /* the knob as last sent (the gate reads it) */
 u32 ms_movd_sends __attribute__((section(".data"))) = 0;
 void ms_frame(void *dst, const void *src, u32 n)
