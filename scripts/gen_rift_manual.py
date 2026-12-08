@@ -942,7 +942,7 @@ def build() -> str:
 
 
 VERSIONS = [
-    ("0.54", "LIGHT", ["JUNCTION's HAT and CYMBAL cost the DSP far less: their network runs at half the rate, smoothed back up, so a busy pattern with hats and cymbals no longer pushes other tracks out. The sound is close to v0.53's: the same tone, a slightly different shimmer on the cymbal.",
+    ("0.54", "SHIMMER", ["JUNCTION's HAT and CYMBAL cost the DSP far less: their network runs at half the rate, smoothed back up, so a busy pattern with hats and cymbals no longer pushes other tracks out. The sound is close to v0.53's: the same tone, a slightly different shimmer on the cymbal.",
                         "JUNCTION loads with QUAL on ECO for every type (fewer junctions in the network, lighter on the DSP). Turn QUAL to NORM for the full network. Sounds you saved keep their QUAL.",
                         "Together: a JUNCTION HAT at its defaults costs about 43% less than in v0.53, a CYMBAL about 56% less, and every other type a little less.",
                         ]),
