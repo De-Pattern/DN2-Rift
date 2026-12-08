@@ -768,7 +768,7 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
         p.iop(8, 8, "MAX", 10)
         p.iconst(10, COST_MASK)
         p.iop(8, 8, "MIN", 10)
-        # (RIFT v0.54: the slot's cost word's address once, I5, for DEAD_COST's read and the store below)
+        # (RIFT v0.53: the slot's cost word's address once, I5, for DEAD_COST's read and the store below)
         p.ld(9, t_word)
         p.lsh(9, 9, 2)
         p.iconst(10, cost)
@@ -902,7 +902,7 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                         p.e("F8 = F8 * F9;")
                         p.e("F9 = F9 + F12;")
                         p.stpost(4, 8)
-                    p.loop(COUNT, 16, lambda: [one() for _ in range(2)], one=13)   # (R12 holds the step; RIFT v0.54: two a pass, not four: the DSP image's room)
+                    p.loop(COUNT, 16, lambda: [one() for _ in range(2)], one=13)   # (R12 holds the step; RIFT v0.53: two a pass, not four: the DSP image's room)
                 p.ld(9, t_word)
                 p.lsh(9, 9, 2)
                 p.iconst(10, AT)
@@ -1137,7 +1137,7 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
 
     def zero():
         p.iconst(8, 0)
-        p.loop(COUNT, 16, lambda: [p.stpost(4, 8) for _ in range(2)])   # (RIFT v0.54: two a pass: the DSP image's room)
+        p.loop(COUNT, 16, lambda: [p.stpost(4, 8) for _ in range(2)])   # (RIFT v0.53: two a pass: the DSP image's room)
     if not short:
         zero()
         return
@@ -1171,7 +1171,7 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
         p.e("IF GE R8 = R8 XOR R8;")
         p.fconst(12, 1.0 / 32.0)
         p.e("F9 = F8 * F12;", "a 32nd a sample")
-        p.loop(COUNT, 16, lambda: [(p.e("F8 = F8 - F9;"), p.stpost(4, 8)) for _ in range(2)])   # (RIFT v0.54: two a pass)
+        p.loop(COUNT, 16, lambda: [(p.e("F8 = F8 - F9;"), p.stpost(4, 8)) for _ in range(2)])   # (RIFT v0.53: two a pass)
     if CLICKLESS:                              # RIFT v0.53: every machine's left-out block fades from its last sample
         ramp()
         return

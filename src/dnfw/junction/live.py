@@ -29,7 +29,7 @@ RETRIG_FADE = True                        # RIFT v0.50 (the v0.49 review's 2P-B1
 FADE_TYPES = ("KICK", "SNARE", "CLAP", "TOM")      # (the v0.50 review's R-B1: HAT's and CYMBAL's strike is their edge)
 IDLE = F(2.5e-4)                          # v0.43 review J-B2: -72 dBFS (DIGIDRUM's -100 kept a cymbal's voice 8 s)
 DC_R = F(0.99673)
-# RIFT v0.54 (the owner, 2026-12-08: HAT and CYMBAL "run smoothly"; his pick of the renders): their network runs on every
+# RIFT v0.53 (the owner, 2026-12-08: HAT and CYMBAL "run smoothly"; his pick of the renders): their network runs on every
 # other sample (its rotations at twice the step, its per-step losses squared, a junction's transfer 1 - (1 - tr)^2, the
 # injection's charge doubled; the DC blocker's pole kept, 50 Hz at the half rate) and the samples between are a four-point half-band
 # interpolation of it, one network step late. About a third of HAT's cost, two fifths of CYMBAL's. False: v0.53's
@@ -246,7 +246,7 @@ class Hit:
         il = P["ilen"]
         self.ilen = 2 if il < F(2.0) else 480 if il > F(480.0) else int(il)
         self.w_inj = F(F(2.0) * recip(F(self.ilen)))
-        self.hlf = HALF and ty in HALF_TYPES     # RIFT v0.54 (HALF)
+        self.hlf = HALF and ty in HALF_TYPES     # RIFT v0.53 (HALF)
         if self.hlf:
             self.damp = [F(d * d) for d in self.damp]
             self.sh = [F(x * x) for x in self.sh]
@@ -474,7 +474,7 @@ class Voice:
         self.fenv, self.si, self.hc, self.mz = F(0.0), 0, 0, F(0.0)   # RIFT v0.46: the bursts, the hold
         self.sly = F(0.0)                         # RIFT v0.49: SLEW's low-pass
         self.xl = F(0.0)                          # RIFT v0.50: the last sample out (RETRIG_FADE)
-        self.np = [F(0.0)] * 4                   # RIFT v0.54 (HALF): the network's last four steps
+        self.np = [F(0.0)] * 4                   # RIFT v0.53 (HALF): the network's last four steps
 
     def trig(self, kn: list, note: float, vel: float):
         h = Hit(kn, note, vel)
@@ -521,7 +521,7 @@ class Voice:
         for e in range(h.E):
             f = F(h.rate[e] * F(F(1.0) + F(h.drop[e] * ratio)))
             t = F(f * DT)
-            if h.hlf:                           # RIFT v0.54 (HALF): twice the step
+            if h.hlf:                           # RIFT v0.53 (HALF): twice the step
                 t = F(t * F(2.0))
             self.ss[e] = sin_turns(t)
             self.cc[e] = sin_turns(F(t + F(0.25)))
@@ -552,7 +552,7 @@ class Voice:
         peak = npk = F(0.0)
         for i in range(SUB):
             n = self.n
-            if not self.mnq and h.hlf and n & 1:     # RIFT v0.54 (HALF): between two network steps
+            if not self.mnq and h.hlf and n & 1:     # RIFT v0.53 (HALF): between two network steps
                 y = F(F(H_IN * F(self.np[1] + self.np[2])) - F(H_OUT * F(self.np[0] + self.np[3])))
             elif not self.mnq:                  # RIFT v0.44 (QA M-B2): the network, until it rests under METAL
                 if n < h.ilen:                      # the injection: a raised-cosine pulse of charge
@@ -599,7 +599,7 @@ class Voice:
                 self.dcx, self.dcy = o, hp
                 y = F(F(_sat(F(hp * h.sat)) * h.n_sat) * h.gain)
                 npk = max(npk, F(abs(y)))
-                if h.hlf:                       # RIFT v0.54 (HALF): the network's last four steps; out, the one before
+                if h.hlf:                       # RIFT v0.53 (HALF): the network's last four steps; out, the one before
                     self.np = [self.np[1], self.np[2], self.np[3], y]
                     y = self.np[1]
             else:

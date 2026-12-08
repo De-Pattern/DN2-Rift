@@ -72,7 +72,7 @@ MET.w("fixc")                                  # RIFT v0.46: the voice's coeffic
 MET.w("slw", "sly", "msw", "dw", "rmx", "crush", "chc", "chx", "qa", "qg")
 MET.w("xl", "fd", "fst", "fpend", "fwas")                       # RIFT v0.50: the last sample out; a retrig's fade (live.RETRIG_FADE)
 MET.w("dead", "dl", "dst")                     # RIFT v0.50: the deadline (DEADLINE): met this block; the last sample; the fade's step
-MET.w("hlf", "ti", "np0", "np1", "np2", "np3")     # RIFT v0.54 (live.HALF): the half-rate network, the hit's type index, its last four steps
+MET.w("hlf", "ti", "np0", "np1", "np2", "np3")     # RIFT v0.53 (live.HALF): the half-rate network, the hit's type index, its last four steps
 MET.w("kok").w("key", n=34).w("cmem", "cbias", "ctune", "csemis")   # RIFT v0.51: the last hit's key and hand-ons (HIT_CACHE)
 MET_WORDS = MET.n
 MET_COPY = MET["kok"]                           # RIFT v0.52 (O2): the words vcopy moves to L1; the cache's (kok on) stay in L2
@@ -633,7 +633,7 @@ class JG(OP.OG):
         p, C, L = self.p, self.L.C, self.L
         V, Vi, c, ci = self.V, self.Vi, self.c, self.ci
 
-        def tidx():                             # R0 = the type index (RIFT v0.54: hit_derived's, kept in ti)
+        def tidx():                             # R0 = the type index (RIFT v0.53: hit_derived's, kept in ti)
             if LV.HALF:
                 self.ld(0, self.M("ti", isint=True))
             else:
@@ -1470,7 +1470,7 @@ class JG(OP.OG):
         """live.Hit's last lines (Voice.trig's are hit_state)"""
         p, C, L = self.p, self.L.C, self.L
         V, Vi, c, ci = self.V, self.Vi, self.c, self.ci
-        if LV.HALF:                             # RIFT v0.54 (live.HALF): HAT and CYMBAL, their network at half rate
+        if LV.HALF:                             # RIFT v0.53 (live.HALF): HAT and CYMBAL, their network at half rate
             self.iset(self.M("hlf", isint=True), 0)
             self.ld(0, self.e(0))
             p.trunc(0, 0)
@@ -1641,7 +1641,7 @@ class JG(OP.OG):
                 self.sat(c("sx"), c("sx"))
                 self.set(c("y"), (c("sx") * V("n_sat")) * V("gain"))
                 self.set(c("ratio"), mx(c("ratio"), FP_.ab(c("y"))))
-            if LV.HALF:                         # RIFT v0.54 (live.HALF): on odd samples the half-band between steps
+            if LV.HALF:                         # RIFT v0.53 (live.HALF): on odd samples the half-band between steps
                 M = self.M
 
                 def shift():
@@ -2046,7 +2046,7 @@ class JG(OP.OG):
             o = lambda nm: Mv("i", 4, VOICE[nm] - VOICE["cc"])         # noqa: E731
             self.cmp(o("drop"), "NE", k(0.0), lambda: self.iset(self.M("fixc", isint=True), 0))
             self.set(c("tt"), (o("rate") * (k(1.0) + o("drop") * c("ratio"))) * k(LV.DT))
-            if LV.HALF:                         # RIFT v0.54 (live.HALF): twice the step
+            if LV.HALF:                         # RIFT v0.53 (live.HALF): twice the step
                 self.icmp(self.M("hlf", isint=True), "NE", 0, lambda: self.set(c("tt"), c("tt") * k(2.0)))
             self.set(o("ss"), sin_turns(c("tt")))
             self.set(Mv("i", 4, 0), sin_turns(c("tt") + k(0.25)))

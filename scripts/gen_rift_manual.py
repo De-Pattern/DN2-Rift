@@ -218,7 +218,7 @@ JUNCTION = {
     "PICK": "Pickup: where the sound is listened to. AUTO the type's own; VOLT (a node), CURR (a current), DIFF (between two nodes), FLUX, EDGE (the last junction), BUS (all nodes).",
     "PITCH": "Pitch mode: TRACK (TUNE and the note), FIXED (TUNE only), HARM (the branches snapped to whole multiples), INHARM (stretched apart).",
     "RAIL": "Rail: the supply. PASSIVE, LIMITED (a harder limit), REACT (the supply sags with the load).",
-    "QUAL": "Quality: ECO (the default from v0.54: fewer junctions, lighter on the DSP), or NORM (the full network: a richer tone, more DSP time).",
+    "QUAL": "Quality: ECO (the default from v0.53: fewer junctions, lighter on the DSP), or NORM (the full network: a richer tone, more DSP time).",
     "BEHV": "Behaviour: AUTO the type's own; DISCH (discharge: softer), AVAL (avalanche: wilder), COLL (colliding charges), LTCH (latching junctions).",
 }
 CHORUS = {
@@ -733,7 +733,7 @@ def build() -> str:
 
     s.append("<h2 id=\"junction\">JUNCTION</h2>")
     s.append(p("Drums from circuits: each TYPE is a small electrical network (nodes of charge joined by junctions that conduct, break down and recover), struck by a pulse of charge, and the sound is what a probe hears in it. Six types picked by TYPE, which a trig can p-lock, so one track can play a whole kit. Page 1 is the drum: TYPE, TUNE, PNCH, DEC and the type's own four. Page 2 is the type's own eight circuit controls. Page 3 shapes the charge, page 4 rewires the network (latched at each trig, never modulated). Every control is read at the trig: turning a knob while a drum rings changes the next hit. JUNCTION took DIGIDRUM's place in v0.43: an old DIGIDRUM track opens as JUNCTION on the nearest type (BD to KICK, SD to SNARE and HAT, CP to CLAP, CY to CYMBAL, PC to TOM), not as it sounded, and its pages 3 and 4 hold whatever those records held: pick another machine and JUNCTION again to start from JUNCTION's defaults.",
-               "<b>Tip:</b> start on a type's defaults (pages 1 and 2 at their start sound right), then turn its own four. Page 4's TOPO, JUNC and PICK change the instrument itself; JUNCTION loads with QUAL on ECO (v0.54), the lighter network; turn it to NORM for the full one on a track that needs it."))
+               "<b>Tip:</b> start on a type's defaults (pages 1 and 2 at their start sound right), then turn its own four. Page 4's TOPO, JUNC and PICK change the instrument itself; JUNCTION loads with QUAL on ECO (v0.53), the lighter network; turn it to NORM for the full one on a track that needs it."))
     s.append(p("<span class=\"credit\">Concept: De-Pattern, synthesis from the fundamentals of electrical networks (our own code).</span>"))
     s.append(table(DM, JUNCTION))
     s.append("<h3>HAT's pages 2 and 3 (v0.48)</h3>")
@@ -942,11 +942,10 @@ def build() -> str:
 
 
 VERSIONS = [
-    ("0.54", "SHIMMER", ["JUNCTION's HAT and CYMBAL cost the DSP far less: their network runs at half the rate, smoothed back up, so a busy pattern with hats and cymbals no longer pushes other tracks out. The sound is close to v0.53's: the same tone, a slightly different shimmer on the cymbal.",
+    ("0.53", "SMOOTH", ["JUNCTION's HAT and CYMBAL cost the DSP far less: their network runs at half the rate, smoothed back up, so a busy pattern with hats and cymbals no longer pushes other tracks out. The sound is close to v0.52's: the same tone, a slightly different shimmer on the cymbal.",
                         "JUNCTION loads with QUAL on ECO for every type (fewer junctions in the network, lighter on the DSP). Turn QUAL to NORM for the full network. Sounds you saved keep their QUAL.",
-                        "Together: a JUNCTION HAT at its defaults costs about 43% less than in v0.53, a CYMBAL about 56% less, and every other type a little less.",
-                        ]),
-    ("0.53", "SMOOTH", ["No more clicks when the DSP runs short of time. When a voice had to sit out a moment (0.7 ms) under heavy load, it dropped to silence and came back at full level, a click. Now it fades out and back in over that moment: a tiny dip, no click. Every RIFT machine, and the stock tracks beside them, are covered.",
+                        "Together: a JUNCTION HAT at its defaults costs about 43% less than in v0.52, a CYMBAL about 56% less, and every other type a little less.",
+                        "No more clicks when the DSP runs short of time. When a voice had to sit out a moment (0.7 ms) under heavy load, it dropped to silence and came back at full level, a click. Now it fades out and back in over that moment: a tiny dip, no click. Every RIFT machine, and the stock tracks beside them, are covered.",
                         "A JUNCTION drum that the DSP's deadline has to stop now fades out over about 3 ms instead of being cut in a fraction of a millisecond.",
                         "MSTR DRIVE (RIFT SETTINGS, second row, MASTER CLIP's place): STOCK or LONGHAND. On LONGHAND the master overdrive knob drives a warm sine saturation after airwindows' Longhand in place of the stock overdrive: at 0 v0.51's soft clip, turned up warmer and thicker to clearly driven at the top, never past full scale. STOCK is Elektron's overdrive exactly. A saved MASTER CLIP ON opens as LONGHAND.",
                         "Tracks with a RIFT machine that are not playing cost the DSP less: an idle JUNCTION, STRATA, SPALL or CONTOUR track no longer reads its knobs every moment. More room for the tracks that do play. The sound is exactly the same.",
