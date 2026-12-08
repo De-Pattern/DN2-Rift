@@ -123,7 +123,7 @@ PLA = ("sper", "sbt", "lb", "isk", "slp", "sbow", "sdx", "sdy", "sw", "scnt", "p
 ARRAYS = {"mir": 132, "pl": len(PLA) * 8, "bc": 4, "bs": 4, "mc": 6, "ms": 6, "wpos": 6}
 
 
-IDLE_SKIP = True   # RIFT v0.53: an idle slot (no note, nothing sounding) skips its knobs' read
+IDLE_SKIP = False  # RIFT v0.53: off for SILT (a note waiting for its lines to clear strikes later with the knobs then: the runner's silt step)
 
 class Layout:
     def __init__(self, fascia: FP_.Layout, tables: int, lines: int):
