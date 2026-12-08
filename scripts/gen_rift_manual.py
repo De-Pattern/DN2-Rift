@@ -942,9 +942,9 @@ def build() -> str:
 
 
 VERSIONS = [
-    ("0.53", "SMOOTH", ["JUNCTION's HAT and CYMBAL cost the DSP far less: their network runs at half the rate, smoothed back up, so a busy pattern with hats and cymbals no longer pushes other tracks out. The sound is close to v0.52's: the same tone, a slightly different shimmer on the cymbal.",
+    ("0.53", "SMOOTH", ["JUNCTION's HAT costs the DSP far less: its network runs at half the rate, smoothed back up, under its METAL layer, so the sound is the same (measured within a tenth of a dB in every band). CYMBAL is lighter through QUAL ECO.",
                         "JUNCTION loads with QUAL on ECO for every type (fewer junctions in the network, lighter on the DSP). Turn QUAL to NORM for the full network. Sounds you saved keep their QUAL.",
-                        "Together: a JUNCTION HAT at its defaults costs about 43% less than in v0.52, a CYMBAL about 56% less, and every other type a little less.",
+                        "Together: a JUNCTION HAT at its defaults costs about 43% less than in v0.52, a CYMBAL about 25% less, and every other type a little less.",
                         "No more clicks when the DSP runs short of time. When a voice had to sit out a moment (0.7 ms) under heavy load, it dropped to silence and came back at full level, a click. Now it fades out and back in over that moment: a tiny dip, no click. Every RIFT machine, and the stock tracks beside them, are covered.",
                         "A JUNCTION drum that the DSP's deadline has to stop now fades out over about 3 ms instead of being cut in a fraction of a millisecond.",
                         "MSTR DRIVE (RIFT SETTINGS, second row, MASTER CLIP's place): STOCK or LONGHAND. On LONGHAND the master overdrive knob drives a warm sine saturation after airwindows' Longhand in place of the stock overdrive: at 0 v0.51's soft clip, turned up warmer and thicker to clearly driven at the top, never past full scale. STOCK is Elektron's overdrive exactly. A saved MASTER CLIP ON opens as LONGHAND.",

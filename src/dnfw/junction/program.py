@@ -2121,7 +2121,8 @@ TYPE_FROM = (0, 21, 41, 60, 81, 101)
 # (the v0.49 review's 2E-C1: the worst-panel ratios were v0.43's; counted again on the run mode, 60 random panels a type
 # against the heavy panel's strike: KICK 0.991, SNARE 0.940, HAT 1.027, CLAP 1.062, CYMBAL 0.984, TOM 1.024. Each strike
 # times max(1, that) x 1.05 for panels not drawn, then the seventh over)
-EXPECT = {"KICK": 53_000, "SNARE": 76_000, "HAT": 99_000, "CLAP": 91_000, "CYMBAL": 113_000, "TOM": 61_000}
+# RIFT v0.53 (REVIEW-v0.53-2 2E-B1): HAT at half rate, its strike 0.70 of v0.52's: 99,000 x 46,475 / 66,304
+EXPECT = {"KICK": 53_000, "SNARE": 76_000, "HAT": 70_000, "CLAP": 91_000, "CYMBAL": 113_000, "TOM": 61_000}
 LAYER_EXPECT = {"SNARE": ("O4", 96, 81_000), "CLAP": ("O2", 64, 98_000), "CYMBAL": ("O4", 96, 122_000)}
 EXPECT_V048 = {"KICK": 60_000, "SNARE": 91_000, "HAT": 120_000, "CLAP": 102_000, "CYMBAL": 138_000, "TOM": 73_000}
 

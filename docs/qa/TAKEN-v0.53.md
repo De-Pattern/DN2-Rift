@@ -52,3 +52,21 @@
 | The owner: JUNCTION loads with QUAL ECO, every type; NORM by hand | taken | `machines.OPT_DEFAULTS` QUAL 1, `names.defaults` 95. Saved sounds keep their QUAL. With HALF, at default: HAT 20.4k steps a block (v0.53 35.8k), CYMBAL 19.0k (42.9k), KICK 15.2k (16.4k); strikes HAT 35k (54k), CYMBAL 35k (61k) |
 | The DSP upload's room | taken, and a warning | HALF took the DSP image 43 bytes past the 1 MiB upload buffer. Back under with no change to any sound: net emitted once, the type index kept for the layers' tests (a dead load removed), the guard's cost-word address computed once, CLICKLESS's loops at two a pass. 27 bytes left: v0.55 must free room before it adds code (candidates: the other unrolled loops that run only on rare blocks; FASCIA's tables over the link) |
 | HALF's DC blocker | taken | the pole kept as it is (25 Hz becomes 50 Hz at the half rate: nothing in a hat or cymbal is there), which saved room |
+
+## From REVIEW-v0.53-2 (qa/v0.53 at 12a93d38, 2026-12-08)
+
+| item | decision | how / why |
+|---|---|---|
+| 2E-B1: EXPECT not moved with HALF | taken | HAT 99,000 -> 70,000 (QA's recipe: 99,000 x 46,475 / 66,304). CYMBAL kept at 113,000 (it stays at full rate, below). The QUAL-aware expectation: v0.54, it needs bytes |
+| 2H-B1: CYMBAL's edges past 12 kHz fold at the half rate (+6.1 dB an octave up, +8.4 two; a NORM cymbal's 187 Hz band gone) | taken: QA's choice 3 | `HALF_TYPES = ("HAT",)`. HAT measured unchanged in all 13 of QA's cases. CYMBAL at full rate: v0.52's network bit for bit, lighter only through the ECO default (43k -> 32k steps ringing, 61k -> 48k strike). The owner's renders were at the default pitch; the fold was not in them. CYMBAL at half rate comes back only with a fold-free design and QA's likeness run across TUNE and both QUALs |
+| 2H-B2: an odd injection length loses charge at half rate | deferred | with HAT alone half rate, the network is 19 dB under METAL (QA: nothing heard); QA's patch goes in with CYMBAL's return |
+| 2G-B1: a met voice's kept cost eased, and can be less than it ran | taken in part | the kept cost is now set after STRIKE_EASE (never eased). The MAX with what it ran is declined: a cut runs to the deadline, which measures how full the frame was, not the voice (fdead's busy case would read the late block's whole run as the pad's cost) |
+| 2G-B1's (C): the stored word read whatever its stamp | deferred | v0.54, with the room work |
+| 2T-C1: dtail's SAFE and LOOSE cases cannot fail for T-B1 | deferred | v0.54: the silent-after-fade check with its control |
+| 2M-C1: movd runs a model of stock's smoother; the unit check | taken into the owner's list | his unit: LONGHAND, overdrive 64, hands off ten seconds, the drive stays; then STOCK, the stock overdrive back at once |
+| 2S-C1: the start-up merge's default test | deferred | v0.54: three touched bits |
+| 2H-C1: the kept network steps not cleared at a trig | deferred | under a strike; needs bytes |
+| 2H-C2: every type pays for the per-sample test (+1.3 % on KICK) | deferred | v0.54's room work |
+| 2O-1: rest HAT's network once METAL covers it | deferred | v0.54, with likeness by the charter's method |
+| 2Y-C1: the symbols regex's blind spots | deferred | v0.54 |
+| Q-R-14: the master volume after the clip | deferred | v0.54: a read of where mclip sits against the master volume |

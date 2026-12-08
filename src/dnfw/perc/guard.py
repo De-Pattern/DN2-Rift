@@ -114,8 +114,8 @@ KEPT_OFF = 0x2DE164
 # RIFT v0.53 (the v0.52 review's second pass, D-B1): KILLS as the last voice's after() left it. A voice its deadline met
 # this block cost only what it ran before the cut, so its cost word said it was cheap and it was let in again next
 # block, to run to the deadline again while the voices after it waited. DEAD_COST: such a block keeps the slot's last
-# stored cost (a whole block's, held to COST_CAP; what it ran before the cut only when there is none), so the next block
-# asks what it asked before the cut: never the cut-short cheap, never more than the voice has cost. (REVIEW-v0.53 G-B1: v0.53's first rule kept COST_MASK, read as the
+# stored cost (a whole block's, held to COST_CAP; what it ran only when there is none), not eased (REVIEW-v0.53-2 2G-B1),
+# so the next block asks what it asked before the cut: never the cut-short cheap, never more than the voice has cost. (REVIEW-v0.53 G-B1: v0.53's first rule kept COST_MASK, read as the
 # cap for good: a met voice then waited for 250,000 cycles free whatever it really cost, and a held note stayed out)
 KILL0 = 0x2DE168
 DEAD_COST = True
@@ -774,20 +774,6 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
         p.iconst(10, cost)
         p.iop(9, 10, "+", 9)
         p.seti(5, 9)
-        if DEAD_COST and strikes is not None:      # RIFT v0.53 (D-B1): met by its deadline this block: dear next block
-            p.ld(11, KILLS)
-            p.ld(12, KILL0)
-
-            def killed():                      # RIFT v0.53 (REVIEW-v0.53 G-B1): its last whole block's cost, not COST_MASK
-                p.ldi(9, 0, 5)
-                p.iconst(10, COST_MASK)
-                p.iop(9, 9, "AND", 10)
-                p.iconst(10, COST_CAP)
-                p.iop(9, 9, "MIN", 10)
-                p.iconst(10, 0)
-                p.ifz(9, "NE", lambda: p.iop(8, 9, "+", 10))
-            p.if_(11, "NE", 12, killed, kind="i")
-            p.st(KILL0, 11)
         if strikes is not None and STRIKE_EASE:
             # RIFT v0.49 (REVIEW-v0.48 G-B3; Discord Q-R-2, a CLAP that "doesn't always trigger"): a SHORT_STAMPS
             # voice's strike block is its dearest, and the next block asks its last cost x 1.25 (grow 2). So the
@@ -813,6 +799,21 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                     p.iop(8, 8, "-", 12)
                 p.ifz(11, "NE", ease)
             p.ifz(9, "NE", struck)
+        if DEAD_COST and strikes is not None:      # RIFT v0.53 (D-B1): met by its deadline this block: dear next block
+            # (REVIEW-v0.53-2 2G-B1: after STRIKE_EASE, so a kept cost is not eased. Its MAX with what the voice ran was
+            # not taken: a cut runs to the deadline, which says how full the frame was, not what the voice costs)
+            p.ld(11, KILLS)
+            p.ld(12, KILL0)
+
+            def killed():                      # RIFT v0.53 (REVIEW-v0.53 G-B1): its last whole block's cost, not COST_MASK
+                p.ldi(9, 0, 5)
+                p.iconst(10, COST_MASK)
+                p.iop(9, 9, "AND", 10)
+                p.iconst(10, COST_CAP)
+                p.iop(9, 9, "MIN", 10)
+                p.ifz(9, "NE", lambda: p.iop(8, 9, "MAX", 9))     # R8 = the stored cost (none: what it ran)
+            p.if_(11, "NE", 12, killed, kind="i")
+            p.st(KILL0, 11)
         p.ld(10, GSTAMP)
         p.lsh(10, 10, STAMP_SHIFT)
         p.iop(8, 8, "OR", 10)
