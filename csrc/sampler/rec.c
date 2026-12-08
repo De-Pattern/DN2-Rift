@@ -1854,7 +1854,7 @@ static void guard_set(int v)
     if (v == (int)jmp_guard)
         return;
     jmp_guard = (u8)v;
-    jmp_dirty = 1;
+    jmp_dirty |= 2u;                            /* RIFT v0.54 (2S-C1): the GUARD's bit */
     smp_sets_push();
     smp_guard_sets++;
 }
@@ -1870,7 +1870,7 @@ static void clip_set(int v)
     if (v == (int)jmp_clip)
         return;
     jmp_clip = (u8)v;
-    jmp_dirty = 1;
+    jmp_dirty |= 4u;                            /* RIFT v0.54 (2S-C1): MSTR DRIVE's bit */
     smp_sets_push();
     smp_clip_sets++;
     {                                           /* RIFT v0.54: the project's own, and the unit's last choice */

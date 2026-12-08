@@ -147,13 +147,15 @@ void jmp_poll(void)
                     if (!tn_drive_own)
                         jmp_clip = jmp_clip_unit;
                 }
-                if (touched) {
-                    if (on0 != 0)
-                        jmp_on = on0;
-                    if (g0 != (u8)GUARD_DEFAULT)
-                        jmp_guard = g0;
+                {                               /* RIFT v0.54 (2S-C1): a setting changed since power-on (its bit in
+                                                 * jmp_dirty: 1 DIRECT JUMP, 2 GUARD, 4 MSTR DRIVE) keeps the player's
+                                                 * value, even one back at its default */
                     extern u8 tn_drive_own;
-                    if (c0 != 0 && !tn_drive_own)
+                    if (touched & 1u)
+                        jmp_on = on0;
+                    if (touched & 2u)
+                        jmp_guard = g0;
+                    if ((touched & 4u) && !tn_drive_own)
                         jmp_clip = jmp_clip_unit = c0;
                 }
             }
@@ -211,7 +213,7 @@ int jmp_key(void *view, void *ev)
     if ((code == K_YES || code == K_NO) && EV_PRESSED(ev) && !EV_FUNC(ev)
         && KEY_HELD(K_PTN) && !KEY_HELD(K_FUNC)) {
         jmp_on = code == K_YES;
-        jmp_dirty = 1;
+        jmp_dirty |= 1u;                        /* RIFT v0.54 (REVIEW-v0.53-2 2S-C1): which setting, bit by bit */
         say(view, jmp_on ? "DIRECT JUMP ON" : "DIRECT JUMP OFF");
         return 1;
     }
