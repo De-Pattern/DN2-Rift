@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08T01:31:38+00:00",
+ "updated": "2026-12-08T01:33:56+00:00",
  "note": "Gating on the owner's laptop runner (v0.52, source 2daba1c).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 51,
    "total": 75,
    "frac": 0.68,
-   "status": "running: rectext",
+   "status": "running: sharc_waverider_m5",
    "state": "run",
    "last": [
     "+DRIVE keys and long names (ColdFire): held arrows repeat in the list and the action menu, FUNC + DOWN ",
@@ -15,7 +15,7 @@
     "parameter slides (ColdFire): SLIDE on: FREQ and FDBK ramp over 278 frames (1 step at 81 BPM), exact, la",
     "FLEX on the ColdFire: recorder trigs, ARM, the panel, an older BOUNCE track's trigs (ColdFire): 35/35 c"
    ],
-   "log_written": "20:29"
+   "log_written": "20:33"
   }
  ]
 }
