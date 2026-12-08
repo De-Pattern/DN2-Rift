@@ -52,7 +52,7 @@ BOX = {"KICK": "KICK", "SNARE": "SNAR", "HAT": "HAT", "CLAP": "CLAP", "CYMBAL": 
        "EDGE": "EDGE", "BUS": "BUS", "TRACK": "TRK", "FIXED": "FIX", "HARM": "HARM", "INHARM": "INHR",
        "PASSIVE": "PASS", "LIMITED": "LIM", "REACT": "REAC", "NORM": "NORM", "ECO": "ECO", "DISCH": "DSCH",
        "AVAL": "AVAL", "COLL": "COLL", "LTCH": "LTCH"}
-OPT_DEFAULTS = {"TYPE": 0, **{c: 0 for c in LV.STRUCT}}
+OPT_DEFAULTS = {"TYPE": 0, **{c: 0 for c in LV.STRUCT}, "QUAL": 1}   # RIFT v0.54 (the owner, 2026-12-08): ECO when the machine loads; NORM by hand
 _d = LV.defaults()
 KNOB_DEFAULTS = {c: _d[i] for i, c in enumerate(CONTROLS) if c not in OPT_DEFAULTS}
 NO_LFO = tuple(c for c in CONTROLS if RIDES[c] in FM.NO_LFO)   # (page 4 latched at the trig, as SILT's)
