@@ -11,4 +11,7 @@ where `dnfw.md.rom` looks for it.
   by length, HAT's network alone and METAL alone.
 - `rest.py`, `rest2.py`: how long HAT's network runs under METAL and what it costs (2O-1).
 
+- `2H-B2.patch` (against `4424cc3d`) and `even.py ROOT`: the even injection length, its level against v0.52 and
+  the run mode against `live.Voice`.
+
 `ROOT` is the tree's root. Outputs are in the report; nothing here is a gate step.

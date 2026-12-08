@@ -109,7 +109,14 @@ What a player would meet, most important first:
 - CYMBAL has length 3 for PNCH 94..119. *Measured* at PNCH 100: -3.6 dB against v0.52, every band down 3 to 13.
   HAT has length 3 at its default PNCH (4..30) but its network is 19 dB under its METAL, so nothing is heard.
 - Fix: for a half-rate hit make the length even (`ilen + (ilen & 1)`; 2 and 480 stay), in `live.Hit` and
-  `hit_derived` together. A few instructions inside the existing `hl` branch; 2G-B1's change gives more back.
+  `hit_derived` together.
+- **Done as a patch against `4424cc3d`: `docs/qa/v0.53-pass2/2H-B2.patch`** (this branch does not hold HALF's
+  source, so it is a patch, not a commit; `even.py` beside it is the proof). *Measured* with it: CYMBAL PNCH 100
+  -3.61 -> -0.28 dB against v0.52, PNCH 118 -0.33, PNCH 65 (length 5 -> 6) -0.59, the default unchanged (+0.04);
+  HAT unchanged. The run mode equals `live.Voice` bit for bit on nine panels, all six types, 24 blocks with two
+  strikes each. Cost: 7 steps on a half-rate strike (33,718 -> 33,725), 2 on any other (the test). **Not
+  measured: its bytes.** It is about seven instructions and the image has 27 bytes, so it goes in only with
+  room found (2G-B1's change returns a few instructions in each instance of the guard's `after`).
 
 ### 2G-B1 (B, read): a met voice's kept cost can be less than what it just ran, and is eased on top
 
@@ -218,7 +225,8 @@ the machine pages.**
 
 ## 5. Optimizations
 
-None committed. The one worth doing needs bytes the image does not have.
+No optimization committed: the one worth doing needs bytes the image does not have. One fix is done as a patch
+with its proof (2H-B2).
 
 **Proposed, 2O-1: rest HAT's network when METAL has covered it (about 3 hours, v0.55, after the room work).**
 *Measured* on the model, default HAT: the network alone is 19 dB under the METAL layer over the first quarter
@@ -236,7 +244,8 @@ the charter's method before it goes in.
 1. `junction/program.py` 2124-2125: `EXPECT` HAT 70,000, CYMBAL 75,000, the plunk 84,000, or what rprof says
    (2E-B1). Then the case with a frame where the real strike fits and the old expectation does not.
 2. The owner's choice on CYMBAL (2H-B1): keep, HALF on ECO only, or HAT alone. The renders are with him.
-3. `live.Hit` and `hit_derived`: an even injection length for a half-rate hit (2H-B2).
+3. `live.Hit` and `hit_derived`: an even injection length for a half-rate hit (2H-B2; the patch and its proof are
+   in `docs/qa/v0.53-pass2/`).
 4. `guard.py` `killed()`: `MAX`, and below the strike easing (2G-B1). `fdead` with a strike block killed.
 5. `step_dtail`: assert the kills on SAFE and LOOSE, and silence after a met voice's fade (2T-C1).
 6. The release post: CYMBAL's sound changed for saved projects too; louder when tuned up, if HALF stays on it.

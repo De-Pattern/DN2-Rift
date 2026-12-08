@@ -1,0 +1,36 @@
+diff --git a/src/dnfw/junction/live.py b/src/dnfw/junction/live.py
+index 76861ab2..d9888ead 100644
+--- a/src/dnfw/junction/live.py
++++ b/src/dnfw/junction/live.py
+@@ -245,8 +245,10 @@ class Hit:
+         self.inj = [F(F(inj[i] * g_inj) * F(vel)) for i in range(N)]
+         il = P["ilen"]
+         self.ilen = 2 if il < F(2.0) else 480 if il > F(480.0) else int(il)
+-        self.w_inj = F(F(2.0) * recip(F(self.ilen)))
+         self.hlf = HALF and ty in HALF_TYPES     # RIFT v0.53 (HALF)
++        if self.hlf:                             # (REVIEW-v0.53 2H-B2: an even length, so the even samples carry the
++            self.ilen += self.ilen & 1           # whole pulse: an odd one lost charge, a third of it at length 3)
++        self.w_inj = F(F(2.0) * recip(F(self.ilen)))
+         if self.hlf:
+             self.damp = [F(d * d) for d in self.damp]
+             self.sh = [F(x * x) for x in self.sh]
+diff --git a/src/dnfw/junction/program.py b/src/dnfw/junction/program.py
+index fdfef796..88ab8e56 100644
+--- a/src/dnfw/junction/program.py
++++ b/src/dnfw/junction/program.py
+@@ -1535,6 +1535,15 @@ class JG(OP.OG):
+             p.trunc(0, 0)
+             p.st(C["x"], 0)
+         self.cmp(il, "LT", k(2.0), lo, lambda: self.cmp(il, "GT", k(480.0), hi, mid))
++
++        def even():                             # (REVIEW-v0.53 2H-B2) a half-rate hit: an even length
++            p.ld(8, C["x"])
++            p.iconst(9, 1)
++            p.iop(9, 8, "AND", 9)
++            p.iop(8, 8, "+", 9)
++            p.st(C["x"], 8)
++        if LV.HALF:
++            self.icmp(self.M("hlf", isint=True), "NE", 0, even)
+         p.ld(0, C["x"])
+         self.st(Vi("ilen"), 0)
+         p.iconst(12, 0)
