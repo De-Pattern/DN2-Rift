@@ -111,10 +111,17 @@ KILLS = 0x2DE160                 # RIFT v0.50 (D-B4): voices ended by their dead
 # the note-ons. Before, a note-off on a left-out block was lost: SILT and LIGATURE never rested (a silent voice paying
 # its whole block until the next note) and a FASCIA voice never began its release
 KEPT_OFF = 0x2DE164
+# RIFT v0.53 (the v0.52 review's second pass, D-B1): KILLS as the last voice's after() left it. A voice its deadline met
+# this block cost only what it ran before the cut, so its cost word said it was cheap and it was let in again next
+# block, to run to the deadline again while the voices after it waited. DEAD_COST: such a block's cost is kept as
+# COST_MASK, so the next block expects it dear and leaves it out unless there is room (its expectation eased a
+# quarter a block, as any left-out voice's), and the voices after it run
+KILL0 = 0x2DE168
+DEAD_COST = True
 OFF_WORD = 0x25C4B0              # the frame's note-off word (perc.program.OFF_WORD, silt's, ligature's)
 # (R-C1) after idle_load's state (dsp.IDLE_STATE_DM + IDLE_STATE_BYTES) and before PERC's (dsp.PERC_STATE_DM), inside
 # the state block's zeroed load (dsp.STATE_DM .. + STATE_BYTES); test_waverider_dsp holds these against dsp
-assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= KEPT_C0 and KEPT_C2 + 4 <= SILT_CLEAN and SILT_CLEAN + 4 <= HARD and KILLS + 4 <= KEPT_OFF and KEPT_OFF + 4 <= 0x2DE180
+assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= KEPT_C0 and KEPT_C2 + 4 <= SILT_CLEAN and SILT_CLEAN + 4 <= HARD and KILLS + 4 <= KEPT_OFF and KEPT_OFF + 4 <= KILL0 and KILL0 + 4 <= 0x2DE180
 END = GUARD + 0x100
 assert END <= 0x2DE100, "the guard's words end where idle_load's state begins (dsp.IDLE_STATE_DM)"   # (the v0.34 review's C4)
 STAMP_SHIFT = 24                 # RIFT v0.31: a shared walk's cost word: the cycles (bits 0..23), its machine's stamp above
@@ -212,6 +219,9 @@ def keep_triggers(p, trig_word: int) -> None:
 def entry(p) -> None:
     """Once a frame, at PERC's entry: the GUARD setting (mode_read), the frame's length, and the limit from it."""
     mode_read(p)
+    if DEAD_COST:                              # RIFT v0.53 (D-B1): this block's kills counted from here
+        p.ld(8, KILLS)
+        p.st(KILL0, 8)
     p.comment("v0.27: the frame's length (MARK0 - the last MARK0) and the limit, 0.6 of it")
     keep = p.label("gkeep")
     ok = p.label("gok")
@@ -757,6 +767,11 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
         p.iop(8, 8, "MAX", 10)
         p.iconst(10, COST_MASK)
         p.iop(8, 8, "MIN", 10)
+        if DEAD_COST and strikes is not None:      # RIFT v0.53 (D-B1): met by its deadline this block: dear next block
+            p.ld(11, KILLS)
+            p.ld(12, KILL0)
+            p.if_(11, "NE", 12, lambda: p.iconst(8, COST_MASK), kind="i")
+            p.st(KILL0, 11)
         if strikes is not None and STRIKE_EASE:
             # RIFT v0.49 (REVIEW-v0.48 G-B3; Discord Q-R-2, a CLAP that "doesn't always trigger"): a SHORT_STAMPS
             # voice's strike block is its dearest, and the next block asks its last cost x 1.25 (grow 2). So the

@@ -123,7 +123,9 @@ def run_ui(a, lay, SMx):
     check("DOWN: MASTER CLIP's row, OFF", i32("smp_set_row") == 1 and u8("jmp_clip") == 0,
           f"row {i32('smp_set_row')}, clip {u8('jmp_clip')}")
     screens["clip_row"] = panel.screen("settings_clip_off")
-    for key, kname, want in [(RIGHT, "RIGHT", 1), (RIGHT, "RIGHT", 1), (LEFT, "LEFT", 0), (YES, "YES", 1), (YES, "YES", 0)]:
+    # (v0.53: MASTER DRIVE, OFF and 1..8: RIGHT and LEFT step, YES steps up and wraps past 8 to OFF; the level in bits 5..8)
+    for key, kname, want in [(RIGHT, "RIGHT", 1), (RIGHT, "RIGHT", 2), (LEFT, "LEFT", 1), (LEFT, "LEFT", 0), (LEFT, "LEFT", 0),
+                             (YES, "YES", 1)]:
         asked, sets, mark, was, g0 = i32("smp_sets_asked"), i32("smp_clip_sets"), len(disk.log), u8("jmp_clip"), u8("jmp_guard")
         panel.tap(key, after=6_000_000)
         panel.settle(6_000_000)
@@ -132,10 +134,10 @@ def run_ui(a, lay, SMx):
         f = flags_of(disk)
         if want != was:
             ok = (c == want and i32("smp_sets_asked") == asked + 1 and i32("smp_clip_sets") == sets + 1
-                  and writes == [("W", SET, 1)] and f == (1 | g0 << 1 | 8 | want << 4) and u8("jmp_guard") == g0)
+                  and writes == [("W", SET, 1)] and f == (1 | g0 << 1 | 8 | ((16 | want << 5) if want else 0)) and u8("jmp_guard") == g0)
         else:
             ok = c == want and i32("smp_sets_asked") == asked and not writes and u8("jmp_guard") == g0
-        check(f"{kname}: MASTER CLIP {'ON' if want else 'OFF'}" + (", the DSP's words asked again, the sector written (bit 4; the GUARD kept)"
+        check(f"{kname}: MASTER DRIVE {want if want else 'OFF'}" + (", the DSP's words asked again, the sector written (bits 4..8; the GUARD kept)"
                                                                 if want != was else ", nothing asked or written"),
               ok, f"clip {c}, asked +{i32('smp_sets_asked') - asked}, writes {writes}, flags {f}")
         if want:
@@ -270,7 +272,12 @@ def run_boot(a, lay, after_ui):
              ("GUARD bits 3 chosen (not a mode)", sector(3 << 1 | 8), 1, 0),
              ("a bad check word", sector(1 | 2 << 1 | 8, good=False), 1, 0),
              ("the ui run's +Drive", "ui", 1, 1),
-             ("MASTER CLIP on (bit 4), OFF chosen", sector(2 << 1 | 8 | 16), 2, 0)]
+             ("MASTER CLIP on (bit 4), OFF chosen", sector(2 << 1 | 8 | 16), 2, 0),
+             ("MASTER DRIVE 5 (bit 4, 5 in bits 5..8)", sector(2 << 1 | 8 | 16 | 5 << 5), 2, 0),
+             ("MASTER DRIVE bits 12 (not a level: 1)", sector(2 << 1 | 8 | 16 | 12 << 5), 2, 0),
+             ("bits 5..8 without bit 4 (OFF)", sector(2 << 1 | 8 | 3 << 5), 2, 0)]
+    want_clip = {"MASTER CLIP on (bit 4), OFF chosen": 1, "MASTER DRIVE 5 (bit 4, 5 in bits 5..8)": 5,
+                 "MASTER DRIVE bits 12 (not a level: 1)": 1}
     rows = {}
     for name, sec, guard, jump in cases:
         if sec == "ui":
@@ -285,7 +292,7 @@ def run_boot(a, lay, after_ui):
         check(f"power-on, {name}: the GUARD {('SAFE', 'LOOSE', 'OFF')[guard]}, DIRECT JUMP {'on' if jump else 'off'}, "
               f"the DSP's words asked, nothing written",
               r["loaded"] == 1 and r["guard"] == guard and r["jump"] == jump and r["asked"] >= 1 and not r["writes"]
-              and r["clip"] == (1 if "bit 4" in name else 0)
+              and r["clip"] == want_clip.get(name, 0)
               and r["faults"] == 0 and not r["errors"], json.dumps(r)[:300])
     report["boot"] = rows
 

@@ -1107,7 +1107,7 @@ static int next_range(void)
         smp_sets_due = 0;
         put_le32((u8 *)&sets_words[0], SETS_MAGIC);
         put_le32((u8 *)&sets_words[1], jmp_guard <= 2u ? jmp_guard : 0u);
-        put_le32((u8 *)&sets_words[2], jmp_clip ? 1u : 0u);
+        put_le32((u8 *)&sets_words[2], jmp_clip <= 8u ? (u32)jmp_clip : 8u);   /* RIFT v0.53: MASTER DRIVE's level */
         l_kind = K_SETS;
         l_off = SETS_AREA;
         l_end = SETS_AREA + 12u;

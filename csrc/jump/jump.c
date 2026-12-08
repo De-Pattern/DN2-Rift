@@ -78,6 +78,7 @@ typedef signed char s8;
 #define SET_GUARD_SET 8u                                        /* RIFT v0.31: flags bit 3, a GUARD chosen in RIFT SETTINGS */
 #define GUARD_DEFAULT 1u                                        /* RIFT v0.31 (owner, 2026-11-28): LOOSE, unless chosen */
 #define SET_CLIP 16u                                            /* RIFT v0.51: flags bit 4, MASTER CLIP on (off in any older sector) */
+#define SET_DRIVE_SHIFT 5u                                      /* RIFT v0.53: flags bits 5..8, MASTER DRIVE's level 1..8 (0: v0.51's ON, read as 1) */
 _Static_assert(SET_SECTOR >= POOL_STORE_END && SET_SECTOR < LIB_SECTOR && SET_SECTOR >= STOCK_STORE_END,
                "the settings sector lies in our region, between the pool's image and the library");
 
@@ -86,7 +87,7 @@ u8 jmp_on __attribute__((section(".data"))) = 0;          /* the setting */
 /* RIFT v0.31: RIFT SETTINGS' GUARD (rec.c's +DRIVE menu): SAFE 0, LOOSE 1, OFF 2, kept here beside
  * DIRECT JUMP (an older build reads bit 0 only); the DSP has it from link.c's K_SETS */
 u8 jmp_guard __attribute__((section(".data"))) = GUARD_DEFAULT;
-u8 jmp_clip __attribute__((section(".data"))) = 0;        /* RIFT v0.51: RIFT SETTINGS' MASTER CLIP, 0 OFF, 1 ON */
+u8 jmp_clip __attribute__((section(".data"))) = 0;        /* RIFT v0.51: RIFT SETTINGS' MASTER CLIP, 0 OFF, 1 ON; v0.53: MASTER DRIVE 0 OFF, 1..8 */
 extern void smp_sets_push(void);
 u8 jmp_armed __attribute__((section(".data"))) = 0;       /* a cue to take on the next tick */
 u8 jmp_pending __attribute__((section(".data"))) = 0;     /* armed by us: the switch is ours */
@@ -135,7 +136,8 @@ void jmp_poll(void)
                  * gives LOOSE */
                 u32 g = (sector[2] >> SET_GUARD_SHIFT) & 3u;
                 jmp_guard = (sector[2] & SET_GUARD_SET) && g <= 2u ? (u8)g : (u8)GUARD_DEFAULT;
-                jmp_clip = (sector[2] & SET_CLIP) ? 1u : 0u;
+                u32 lv = (sector[2] >> SET_DRIVE_SHIFT) & 15u;
+                jmp_clip = (sector[2] & SET_CLIP) ? (u8)(lv >= 1u && lv <= 8u ? lv : 1u) : 0u;   /* (v0.51's ON: 1) */
             }
         }
         smp_sets_push();                        /* RIFT v0.31: the GUARD to the DSP, read or not */
@@ -148,7 +150,7 @@ void jmp_poll(void)
         sector[0] = SET_MAGIC;
         sector[1] = SET_VERSION;
         sector[2] = (jmp_on ? SET_JUMP : 0) | ((u32)(jmp_guard <= 2u ? jmp_guard : GUARD_DEFAULT) << SET_GUARD_SHIFT)
-                    | SET_GUARD_SET | (jmp_clip ? SET_CLIP : 0u);
+                    | SET_GUARD_SET | (jmp_clip ? SET_CLIP | ((u32)(jmp_clip <= 8u ? jmp_clip : 8u) << SET_DRIVE_SHIFT) : 0u);
         sector[3] = set_check(sector);
         if (BLK_WRITE(SET_SECTOR, 512u, sector) == 0)
             jmp_writes++;

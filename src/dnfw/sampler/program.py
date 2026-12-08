@@ -53,7 +53,8 @@ SC_WORDS = ("t", "count", "tr", "trig", "sbase", "type", "rate", "kill",
             # frames so far, their limit, source, threshold, its frames' base, the track
             "rst", "rent", "rpos", "rmax", "rsrc", "rthr", "rbase", "rchan", "rpk",
             "rseq", "rmode",
-            "tr0", "note", "segnext")                  # v0.18: TUNE's transposition alone; the note; WERP's boundary                           # v0.15: the last command's sequence; armed on 0 THRES, 1 PLAY
+            "tr0", "note", "segnext",
+            "pvg")                                     # RIFT v0.53: MASTER DRIVE's gain this block                  # v0.18: TUNE's transposition alone; the note; WERP's boundary                           # v0.15: the last command's sequence; armed on 0 THRES, 1 PLAY
 GRAIN = 2048                              # STRETCH's grain, output samples (43 ms); two, half apart
 TEMPO_OFFSET = 216                        # the frame's tempo word: BPM x 120 (docs/modulation-display.md)
 
@@ -3577,33 +3578,35 @@ PREVIEW_AT = 0xFFFF                         # v0.33: CMD_PREVIEW's slot word for
 PREVIEW_BYTES = 10 * 48000 * 2              # its longest: the DT2's ten seconds, int16 mono
 
 
-# RIFT v0.51 (the owner, 2026-12-06: a master clipper "like the ableton saturator ... pleasant and soft and musically
-# useful"; a tester: "when it reaches 0db it clips ... rather than just making stuff louder"): MASTER CLIP, RIFT
-# SETTINGS' second row (the SETS words' third: 1 on). MIX_BUF is the master mix after the master overdrive and volume,
-# as 0x1c9d3f FIXes it into the SPORT page (full scale 1.0, saturated past it): each sample under the knee CLIP_T
-# passes untouched; above it a quarter sine's rise, slope 1 at the knee and 0 at full scale, so nothing goes past
-# full scale and nothing bends under -6 dBFS: y = T + (1 - T) sin((|x| - T) / (1 - T)) up to |x| = T + (1 - T) pi / 2
-# (+2.2 dBFS at T 0.5), full scale past it; the sign kept. OFF (0, or no SETS words yet): MIX_BUF untouched, the
-# stock path bit for bit. Before the MAIN tap, so the recorder's MAIN records what is heard.
-CLIP = True                                                  # False: no MASTER CLIP code (v0.50's pvmix)
-CLIP_T = 0.5
-CLIP_SIN = (-1.0 / 5040.0, 1.0 / 120.0, -1.0 / 6.0, 1.0)     # sin u, u in [0, pi/2]: u (1 - u^2/6 + u^4/120 - u^6/5040)
+# RIFT v0.53 (the owner, 2026-12-08: the v0.51 MASTER CLIP "sounds really bad"; of the renders, airwindows' Longhand
+# "sounds great"): MASTER DRIVE, RIFT SETTINGS' second row (the SETS words' third: 0 OFF, 1..8 the level). Longhand
+# (airwindows, MIT: Chris Johnson's sine saturation, y = sin(x g), g = A^2 7.72) over its sweet stretch, A 0.36 (g 1.0)
+# to 0.50 (g 1.93), in eight steps; the argument held to +-pi/2 so the sine never folds back: past it full scale, so
+# nothing goes past 0 dBFS. MIX_BUF is the master mix after the master overdrive and volume; OFF (0, or no SETS words
+# yet): MIX_BUF untouched, the stock path bit for bit. Before the MAIN tap, so MAIN records what is heard.
+# (v0.51..v0.52: a quarter-sine knee at -6 dBFS, ON/OFF; a saved ON opens as level 1)
+CLIP = True                                                  # False: no MASTER DRIVE code (v0.50's pvmix)
+DRIVE_LEVELS = 8
+DRIVE_A0, DRIVE_A_STEP = 0.34, 0.02                          # A = 0.34 + 0.02 level: 0.36 .. 0.50
+CLIP_SIN = (-1.0 / 5040.0, 1.0 / 120.0, -1.0 / 6.0, 1.0)     # sin u, |u| <= pi/2: u (1 - u^2/6 + u^4/120 - u^6/5040)
 CLIP_TOP = 1.5707963705062866                                # pi / 2 in float32
 
 
-def clip_value(x: float) -> float:
-    """MASTER CLIP's curve in float64 (the model's reference for renders; the DSP's is mclip's float32 run mode)"""
+def drive_gain(level: int) -> float:
+    a = DRIVE_A0 + DRIVE_A_STEP * level
+    return a * a * 7.72
+
+
+def clip_value(x: float, level: int = 1) -> float:
+    """MASTER DRIVE's curve in float64 (the model's reference for renders; the DSP's is mclip's float32 run mode)"""
     import math
-    a, t = abs(x), CLIP_T
-    if a <= t:
-        return x
-    u = (a - t) / (1.0 - t)
-    y = 1.0 if u >= math.pi / 2 else t + (1.0 - t) * math.sin(u)
-    return y if x >= 0 else -y
+    u = max(-math.pi / 2, min(math.pi / 2, x * drive_gain(level)))
+    return math.sin(u)
 
 
 def mclip(p: Prog, L: Layout) -> None:
-    """MASTER CLIP on MIX_BUF's 64 floats, when the ColdFire's SETS words say on. Uses R0..R3, R12, R13, I1, pvk."""
+    """MASTER DRIVE on MIX_BUF's 64 floats, when the ColdFire's SETS words give a level 1..8. Uses R0..R3, R12, R13, I1,
+    pvk, pvg."""
     from ..waverider import dsp as D
     C = L.C
     p.iconst(13, D.SMP_POOL_DDR + SM.SETS_AREA)
@@ -3612,8 +3615,20 @@ def mclip(p: Prog, L: Layout) -> None:
     p.ldi(1, 2, 1)
     p.iconst(12, SM.SETS_MAGIC)
     p.if_(0, "NE", 12, lambda: p.iconst(1, 0), kind="i")
+    p.iconst(12, DRIVE_LEVELS)
+    p.iop(1, 1, "MIN", 12)                     # (a level past 8 is 8)
 
     def on():
+        p.iconst(12, 0)
+        p.float_(2, 1, 12)                     # the level as a float
+        p.fconst(12, DRIVE_A_STEP)
+        p.fop(2, 2, "*", 12)
+        p.fconst(12, DRIVE_A0)
+        p.fop(2, 2, "+", 12)                   # A
+        p.fop(2, 2, "*", 2)
+        p.fconst(12, 7.72)
+        p.fop(2, 2, "*", 12)                   # g = A^2 7.72
+        p.st(C["pvg"], 2)
         p.iconst(1, 0)
         p.st(C["pvk"], 1)
 
@@ -3624,44 +3639,27 @@ def mclip(p: Prog, L: Layout) -> None:
             p.iop(13, 13, "+", 12)
             p.seti(1, 13)
             p.ldi(0, 0, 1)                    # x
-            p.fconst(12, 0.0)
-            p.fop(2, 12, "-", 0)
-            p.fop(2, 0, "MAX", 2)             # |x|
-            p.fconst(12, CLIP_T)
-
-            def bend():
-                p.fop(2, 2, "-", 12)
-                p.fconst(12, 1.0 / (1.0 - CLIP_T))
-                p.fop(2, 2, "*", 12)          # u
-                p.fconst(12, CLIP_TOP)
-
-                def rise():
-                    p.fop(3, 2, "*", 2)       # u^2
-                    p.fconst(13, CLIP_SIN[0])
-                    for c in CLIP_SIN[1:]:
-                        p.fop(13, 13, "*", 3)
-                        p.fconst(12, c)
-                        p.fop(13, 13, "+", 12)
-                    p.fop(2, 13, "*", 2)      # sin u
-                    p.fconst(12, 1.0 - CLIP_T)
-                    p.fop(2, 2, "*", 12)
-                    p.fconst(12, CLIP_T)
-                    p.fop(2, 2, "+", 12)
-                p.if_(2, "LT", 12, rise, lambda: p.fconst(2, 1.0))
-                p.fconst(12, 0.0)
-
-                def neg():
-                    p.fop(2, 12, "-", 2)
-                p.if_(0, "LT", 12, neg)
-                p.sti(0, 1, 2)
-            p.if_(2, "GT", 12, bend)
+            p.ld(2, C["pvg"])
+            p.fop(2, 0, "*", 2)               # u = x g
+            p.fconst(12, CLIP_TOP)
+            p.fop(2, 2, "MIN", 12)
+            p.fconst(13, -CLIP_TOP)
+            p.fop(2, 2, "MAX", 13)            # held to +-pi/2: the sine never folds
+            p.fop(3, 2, "*", 2)               # u^2
+            p.fconst(13, CLIP_SIN[0])
+            for c in CLIP_SIN[1:]:
+                p.fop(13, 13, "*", 3)
+                p.fconst(12, c)
+                p.fop(13, 13, "+", 12)
+            p.fop(2, 13, "*", 2)              # sin u
+            p.sti(0, 1, 2)
             p.ld(1, C["pvk"])
             p.iconst(12, 1)
             p.iop(1, 12, "+", 1)
             p.st(C["pvk"], 1)
         _loop16(p, C, word, 64)
-    p.iconst(12, 1)
-    p.if_(1, "EQ", 12, on, kind="i")
+    p.iconst(12, 0)
+    p.if_(1, "GT", 12, on, kind="i")
 
 
 def pvmix(p: Prog, L: Layout) -> None:

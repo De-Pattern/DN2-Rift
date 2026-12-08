@@ -3402,7 +3402,7 @@ def step_pvmix(snap, m2mach, m5: Image, stock: Image) -> dict:
         return [mem.get(SM.MIX_BUF + 4 * k) for k in range(64)], mem.get(C["pva"]), mem.get(C["pvn"])
 
     own = {C[w] for w in ("pva", "pvn", "pvk", "pvs0", "pvs1", "pvs2", "pvs3", "pvs12", "pvs13", "pvsi", "pvsa",
-                          "pvl0", "pvln")}
+                          "pvl0", "pvln", "pvg")}
     own |= {SM.MAIN_TAP + 4 * k for k in range(64)}     # v0.37: the MAIN tap is the preview's too
     out, checks = {}, {}
     # v0.59 MON: on, IN, armed (1) / recording (2): the input added; off, MAIN (1), a track (2),
@@ -3461,14 +3461,16 @@ def step_pvmix(snap, m2mach, m5: Image, stock: Image) -> dict:
     def fval(w):
         return struct.unpack("<f", struct.pack("<I", w))[0]
     loud = [fbits(-2.0 + 4.0 * k / 63) for k in range(64)]
-    for name, sets in (("clip on", (SM.SETS_MAGIC, 1, 1)), ("clip off", (SM.SETS_MAGIC, 1, 0)),
+    # (v0.53: MASTER DRIVE, the SETS word a level 1..8: levels 1, 4 and 8, and 12 (read as 8))
+    for name, sets in (("drive 1", (SM.SETS_MAGIC, 1, 1)), ("drive 4", (SM.SETS_MAGIC, 1, 4)), ("drive 8", (SM.SETS_MAGIC, 1, 8)),
+                       ("drive 12 (as 8)", (SM.SETS_MAGIC, 1, 12)), ("clip off", (SM.SETS_MAGIC, 1, 0)),
                        ("clip, no magic", (0, 1, 1))):
         want, _, _ = model(0, loud, sets=sets)
         rm, hm, _ = run(m5, 0, mix0=loud, sets=sets)
         rs, hs, _ = run(stock, 0, want)
         ok = hs[0] == "stop" and hm[0] == "stop"
         got = mix(rm)
-        on = sets[0] == SM.SETS_MAGIC and sets[2] == 1
+        on = sets[0] == SM.SETS_MAGIC and sets[2] >= 1
         checks[f"{name}: the mix as the model's"] = ok and got == want
         diffk = {k for k in set(rs.state.uregs) | set(rm.state.uregs) if rs.state.uregs.get(k) != rm.state.uregs.get(k)}
         # (the clip's loop runs the emulator's multiplier on data it merges at the loop's head: it may leave ASTATX's
@@ -3486,12 +3488,12 @@ def step_pvmix(snap, m2mach, m5: Image, stock: Image) -> dict:
         if on:
             ys = [fval(w) for w in got]
             xs = [fval(w) for w in loud]
-            checks["clip on: nothing past full scale; under the knee untouched; the curve within 1e-4 of sin's"] = ok and (
+            lv = min(sets[2], 8)
+            checks[f"{name}: nothing past full scale; the curve within 1e-4 of Longhand's sin(x g), g {SP.drive_gain(lv):.3f}"] = ok and (
                 max(abs(y) for y in ys) <= 1.0
-                and all(y == x for x, y in zip(xs, ys) if abs(x) <= SP.CLIP_T)
-                and all(abs(y - SP.clip_value(x)) < 1e-4 for x, y in zip(xs, ys)))
+                and all(abs(y - SP.clip_value(x, lv)) < 1e-4 for x, y in zip(xs, ys)))
             tap = [m2.word(rm.state, SM.MAIN_TAP + 4 * k) or 0 for k in range(64)]
-            checks["clip on: the MAIN tap holds the clipped mix (what is heard)"] = ok and tap == want
+            checks[f"{name}: the MAIN tap holds the driven mix (what is heard)"] = ok and tap == want
         else:
             checks[f"{name}: the mix untouched"] = ok and got == loud and want == loud
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}

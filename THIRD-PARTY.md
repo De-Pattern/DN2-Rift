@@ -172,3 +172,19 @@ against the frame, the names through RIFT's FLTR page mechanism (`dnfw.glass`). 
 The models are ported from **Optimist** (w0ts's synth firmware, GPL-3.0-only): firmware/src/engines/analog/
 a2_models.c and the SVF of eng_analog2.c (eng_analog.c: Copyright (C) 2026 Leo Kuroshita (@kurogedelic),
 Hügelton Instruments). GPL-3.0-only code combined with this AGPL-3.0 work, as GPL-3.0 section 13 allows.
+
+## airwindows Longhand (RIFT v0.53: MASTER DRIVE)
+
+The MASTER DRIVE curve, `y = sin(x · A² · 7.72)`, is airwindows' Longhand by Chris Johnson
+(https://github.com/airwindows/airwindows, plugins/WinVST/Longhand), MIT licence:
+
+> Copyright (c) 2018 Chris Johnson
+>
+> Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
+> documentation files (the "Software"), to deal in the Software without restriction, including without limitation the
+> rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to
+> permit persons to whom the Software is furnished to do so, subject to the following conditions: The above copyright
+> notice and this permission notice shall be included in all copies or substantial portions of the Software.
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND.
+
+RIFT's version runs it over A 0.36 to 0.50 in eight steps and holds its argument to ±π/2, so the sine never folds back.
