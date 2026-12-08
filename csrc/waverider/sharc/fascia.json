@@ -1,6 +1,6 @@
 {
   "source": "csrc/waverider/sharc/fascia.asm",
-  "source_sha256": "228e2eb932e21b7e038a78dee387dc0040f4e709a80c05909c951e5fb90dd8e0",
+  "source_sha256": "df730dce969d32c74bea5a31e81870898a01c146f918c9a712534aa4718d2939",
   "toolchain": "selache selas -proc ADSP-21569 (js216/selache 2b26d3b, GPL-3.0, WSL)",
   "section": "seg_pmco",
   "load_sw": "0xbde000",
