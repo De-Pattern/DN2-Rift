@@ -1810,6 +1810,7 @@ class JG(OP.OG):
         else computed; under TAIL_END it ends (on 0, dst 0). xl follows it, so a note struck on it fades from there"""
         p, C, L = self.p, self.L.C, self.L
         V, c = self.V, self.c
+        from ..perc import guard as G
         p.ld(9, L.t_word)                       # the slot's buffer, as render
         p.lsh(12, 9, 2)
         p.iconst(11, BUFFERS)
@@ -1817,6 +1818,17 @@ class JG(OP.OG):
         p.seti(1, 12)
         p.ldi(0, 0, 1)
         p.st(C["outp"], 0)
+        # (REVIEW-v0.53 T-B1) the guard left it out since the cut (AT + 1 is not this block): its buffer faded to 0
+        # then, so the tail would come back as a bump. It ends here, silent
+        p.lsh(12, 9, 2)
+        p.iconst(11, G.AT)
+        p.iop(12, 11, "+", 12)
+        p.seti(1, 12)
+        p.ldi(8, 0, 1)
+        p.iconst(12, 1)
+        p.iop(8, 8, "+", 12)
+        p.ld(11, G.BLOCKS)
+        p.if_(8, "NE", 11, lambda: self.set(self.M("dl"), k(0.0)), kind="i")
 
         def sample():
             self.set(self.M("dl"), self.M("dl") * k(TAIL_K))
