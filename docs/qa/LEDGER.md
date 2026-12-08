@@ -110,3 +110,10 @@ H-C3), after v0.51's HIT_CACHE loops and v0.52's O2 (MET's cache words in L2): K
 26,469; SNARE WIRE 127 46,437 / 29,402; HAT 53,991 / 35,803; CLAP 47,952 / 28,683; CLAP REBD 127 CLMP 127 52,530 /
 32,690; CYMBAL 61,138 / 43,008; CYMBAL RING 127 (the plunk) 67,305 / 48,814; TOM 36,979 / 19,530. Against v0.48 METAL's
 HAT 74,248 / 52,356 and CYMBAL RING 127 95,278 / 75,172: about 27 % and 29 % fewer on the strike. Steps, not cycles.
+
+## v0.53 (`rc/v0.53` a1ed8d46): no time measured by the review
+
+The review of 2026-12-08 had no runner, so this release has no row of cycles from it (the build session's run-mode
+steps for IDLE_SKIP are in `docs/qa/TAKEN-v0.53.md`). Measured, the generated objects' bytes (`object_parcels_be`,
+v0.52's tag -> rc/v0.53): `pvmix` 916 -> 1,118 (+202; its room 1,280, 162 left), `perc` 10,768 -> 10,804 (+36),
+`fascia` 158,446 -> 158,982 (+536): +774. Owed: `mclip`'s block on LONGHAND (both curves on every sample now).
