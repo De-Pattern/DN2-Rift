@@ -52,9 +52,9 @@ SC_WORDS = ("t", "count", "tr", "trig", "sbase", "type", "rate", "kill",
             # the recorder: its state (0 idle, 1 armed, 2 recording, 3 full), slot entry,
             # frames so far, their limit, source, threshold, its frames' base, the track
             "rst", "rent", "rpos", "rmax", "rsrc", "rthr", "rbase", "rchan", "rpk",
-            "rseq", "rmode",
-            "tr0", "note", "segnext",
-            "pvg", "pvw")                              # RIFT v0.53: MSTR DRIVE's gain and fade this block                  # v0.18: TUNE's transposition alone; the note; WERP's boundary                           # v0.15: the last command's sequence; armed on 0 THRES, 1 PLAY
+            "rseq", "rmode",                           # v0.15: the last command's sequence; armed on 0 THRES, 1 PLAY
+            "tr0", "note", "segnext",                  # v0.18: TUNE's transposition alone; the note; WERP's boundary
+            "pvg", "pvw", "pvdg", "pvdw")              # RIFT v0.53: MSTR DRIVE's gain and fade, and their steps a sample (a glide over the block)
 GRAIN = 2048                              # STRETCH's grain, output samples (43 ms); two, half apart
 TEMPO_OFFSET = 216                        # the frame's tempo word: BPM x 120 (docs/modulation-display.md)
 
@@ -3623,7 +3623,7 @@ def clip_value(x: float, k: int = 0) -> float:
 
 def mclip(p: Prog, L: Layout) -> None:
     """MSTR DRIVE LONGHAND on MIX_BUF's 64 floats, when the ColdFire's SETS words say so (the third word's bit 0; the
-    knob in bits 8..15). Uses R0..R3, R12, R13, I1, pvk, pvg, pvw."""
+    knob in bits 8..15). Uses R0..R3, R12, R13, I1, pvk, pvg, pvw, pvdg, pvdw."""
     from ..waverider import dsp as D
     C = L.C
     p.iconst(13, D.SMP_POOL_DDR + SM.SETS_AREA)
@@ -3646,12 +3646,29 @@ def mclip(p: Prog, L: Layout) -> None:
         p.fop(3, 3, "*", 3)
         p.fconst(12, 7.72)
         p.fop(3, 3, "*", 12)
-        p.st(C["pvg"], 3)                      # g
-        p.fconst(12, 1.0 / DRIVE_FADE)
+        p.fconst(12, 1.0 / DRIVE_FADE)         # F3 = g
         p.fop(2, 2, "*", 12)
         p.fconst(12, 1.0)
-        p.fop(2, 2, "MIN", 12)
-        p.st(C["pvw"], 2)                      # w
+        p.fop(2, 2, "MIN", 12)                 # F2 = w
+        # (REVIEW-v0.53 M-B2) g and w glide from the last block's to these over the block's 64 samples, so a knob
+        # that jumps (a pattern change, a busy link) is no click; on the first block (pvg never set) they start here
+        p.ld(13, C["pvg"])
+        p.ld(1, C["pvw"])
+        p.fconst(12, 0.0)
+
+        def first():
+            p.fpass(13, 3)
+            p.fpass(1, 2)
+        p.if_(13, "EQ", 12, first)
+        p.st(C["pvg"], 13)
+        p.st(C["pvw"], 1)
+        p.fconst(0, 1.0 / 64.0)
+        p.fop(3, 3, "-", 13)
+        p.fop(3, 3, "*", 0)
+        p.st(C["pvdg"], 3)
+        p.fop(2, 2, "-", 1)
+        p.fop(2, 2, "*", 0)
+        p.st(C["pvdw"], 2)
         p.iconst(1, 0)
         p.st(C["pvk"], 1)
 
@@ -3673,6 +3690,9 @@ def mclip(p: Prog, L: Layout) -> None:
                 p.fop(r, 13, "*", r)
             # Longhand: F1 = sin(clamp(x g))
             p.ld(1, C["pvg"])
+            p.ld(12, C["pvdg"])
+            p.fop(1, 1, "+", 12)
+            p.st(C["pvg"], 1)
             p.fop(1, 0, "*", 1)
             p.fconst(12, CLIP_TOP)
             p.fop(1, 1, "MIN", 12)
@@ -3704,6 +3724,9 @@ def mclip(p: Prog, L: Layout) -> None:
             # y = clip + w (longhand - clip)
             p.fop(1, 1, "-", 2)
             p.ld(3, C["pvw"])
+            p.ld(12, C["pvdw"])
+            p.fop(3, 3, "+", 12)
+            p.st(C["pvw"], 3)
             p.fop(1, 1, "*", 3)
             p.fop(2, 2, "+", 1)
             p.sti(0, 1, 2)
