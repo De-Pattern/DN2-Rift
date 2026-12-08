@@ -3590,7 +3590,7 @@ PREVIEW_BYTES = 10 * 48000 * 2              # its longest: the DT2's ten seconds
 # STOCK (0, or no SETS words yet): MIX_BUF untouched, the stock overdrive and path bit for bit. Before the MAIN tap.
 CLIP = True                                                  # False: no MSTR DRIVE code (v0.50's pvmix)
 CLIP_T = 0.5
-CLIP_SIN = (-1.0 / 5040.0, 1.0 / 120.0, -1.0 / 6.0, 1.0)     # sin u, |u| <= pi/2: u (1 - u^2/6 + u^4/120 - u^6/5040)
+CLIP_SIN = (1.0 / 362880.0, -1.0 / 5040.0, 1.0 / 120.0, -1.0 / 6.0, 1.0)   # sin u, |u| <= pi/2, to u^9 (v0.53: at full Longhand the u^7 series was 1.6e-4 off at pi/2)
 CLIP_TOP = 1.5707963705062866                                # pi / 2 in float32
 DRIVE_A0, DRIVE_A_SPAN, DRIVE_FADE = 0.36, 0.14, 16.0
 
