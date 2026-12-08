@@ -1166,11 +1166,17 @@ def run(cx):
     room15 = {}
     if other15 is not None:
         ld = PLR + 0x1000 + 0x1000 * other15
-        ka, kb = 60, 61
-        was15 = (m.read(ld + 8 + 16 * ka, 32), m.read(ld + SM.LIBID_OFFSET + 4 * ka, 8))
-        ea = struct.pack("<IIII", base + SM.DATA_OFFSET, (SM.REC_OFFSET - SM.DATA_OFFSET) // 2, 0x3F800000, 1)
-        eb15 = struct.pack("<IIII", base + SM.REC_END, (SM.POOL_BYTES - SM.REC_END) // 2, 0x3F800000, 1)
-        m.write(ld + 8 + 16 * ka, ea + eb15)
+        lsum = PLR + 0x82000 + 0x200 * other15
+        ks = (60, 61, 62, 63)
+        was15 = (m.read(ld + 8 + 16 * 60, 64), m.read(ld + SM.LIBID_OFFSET + 4 * 60, 16), m.read(lsum + 4 * 60, 16))
+        X = SM.REC_OFFSET - 0x10000                 # LIBX's copy here in the other list; everything else of both areas held
+        xa = base + X
+        ents = [struct.pack("<IIII", base + SM.DATA_OFFSET, (X - SM.DATA_OFFSET) // 2, 0x3F800000, 1),
+                struct.pack("<IIII", xa, 1500, 0x3F800000, 1),
+                struct.pack("<IIII", base + X + 0x1000, (SM.REC_OFFSET - X - 0x1000) // 2, 0x3F800000, 1),
+                struct.pack("<IIII", base + SM.REC_END, (SM.POOL_BYTES - SM.REC_END) // 2, 0x3F800000, 1)]
+        m.write(ld + 8 + 16 * 60, b"".join(ents))
+        real = (adler(libx) ^ ((xa * 0x9E3779B1) & 0xFFFFFFFF)) & 0xFFFFFFFF or 1
 
         def rebuild15():
             put("smp_pl_owner", 200)
@@ -1178,21 +1184,26 @@ def run(cx):
             put("smp_pl_owner", owner15)
 
         def room15_now(soft):
-            call("smp_pool_room", 0x1000, soft)
+            call("smp_pool_room", 0x800, soft)
             return guest_call.returned["d0"] & 0xFFFFFFFF
-        for tag, ids in (("no_libid", (0, 0)), ("libid", (0x1234567, 0x7654321))):
-            m.write(ld + SM.LIBID_OFFSET + 4 * ka, struct.pack("<II", *ids))
+        # (the review's P-A1: a LIBID the library has no copy for; P-A2: the list holds no sum for the slot)
+        for tag, libid, sm in (("no_libid", 0, 1), ("libid_not_in_the_library", real ^ 0x5A5A, 1),
+                               ("no_sum_in_its_list", real, 0), ("in_the_library", real, 1)):
+            m.write(ld + SM.LIBID_OFFSET + 4 * 60, struct.pack("<IIII", 0, libid, 0, 0))
+            m.write(lsum + 4 * 60, struct.pack("<IIII", 1, sm, 1, 1))
             rebuild15()
             u0 = long("smp_pl_soft_used")
             room15[tag] = (room15_now(0), room15_now(1), long("smp_pl_soft_used") - u0, long("smp_pl_res_soft"))
-        m.write(ld + 8 + 16 * ka, was15[0])
-        m.write(ld + SM.LIBID_OFFSET + 4 * ka, was15[1])
+        m.write(ld + 8 + 16 * 60, was15[0])
+        m.write(ld + SM.LIBID_OFFSET + 4 * 60, was15[1])
+        m.write(lsum + 4 * 60, was15[2])
         rebuild15()
-    nl, l = room15.get("no_libid"), room15.get("libid")
     notes["15a"] = {"other": other15, "rooms": {k: [hex(x) for x in v] for k, v in room15.items()}}
-    facts["15a v0.52: another project's library samples give their room when the pool has none (POOL IS FULL); a sample without one keeps it"] = (
-        nl is not None and l is not None and nl[0] == 0 and nl[1] == 0 and nl[2] == 0
-        and l[0] == 0 and l[1] >= SM.DATA_OFFSET and l[2] == 1 and l[3] - nl[3] == 2)
+    held = [room15.get(t) for t in ("no_libid", "libid_not_in_the_library", "no_sum_in_its_list")]
+    got = room15.get("in_the_library")
+    facts["15a v0.52: another project's sample gives its room when the pool has none only if the library holds its copy and its list its sum (P-A1, P-A2); the rest keep theirs"] = (
+        all(h is not None and h[0] == 0 and h[1] == 0 and h[2] == 0 for h in held)
+        and got is not None and got[0] == 0 and got[1] == SM.REC_OFFSET - 0x10000 and got[2] == 1)
     settle()
     # (b) project 7 (its slot 3 is LIBX, its sum in 7's list) powered on with its frames wrong, as section 9b
     l15 = list_dir(7)

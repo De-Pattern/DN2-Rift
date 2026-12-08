@@ -184,7 +184,7 @@ PERIOD_MIN, PERIOD_MAX = 300_000, 3_000_000
 
 def keep_triggers(p, trig_word: int) -> None:
     """v0.36: first at our entry, before anything reads the note-on word: the notes left out on their struck block
-    last block (KEPT, bit t) are struck again this block, then KEPT is cleared. Clobbers R0, R1."""
+    last block (KEPT, bit t) are struck again this block, then KEPT is cleared. Clobbers R0, R1, R12."""
     p.comment("v0.36: a note left out on its struck block is struck again this block (KEPT)")
     p.ld(0, KEPT)
     p.st(KEPT_NOW, 0)
@@ -194,8 +194,14 @@ def keep_triggers(p, trig_word: int) -> None:
     p.st(trig_word, 1)
     p.iconst(0, 0)
     p.st(KEPT, 0)
-    # RIFT v0.52 (the v0.52 review's N-B1): and the note-offs a left-out slot did not read, delivered now
+    # RIFT v0.52 (the v0.52 review's N-B1): and the note-offs a left-out slot did not read, delivered now; (its second
+    # pass's K-B1) not to a slot with a note this block: a note wins, as the walk's own rule (mnm_ages)
     p.ld(0, KEPT_OFF)
+    p.ld(1, trig_word)
+    p.lsh(1, 1, -16)
+    p.iconst(12, 0xFFFF)
+    p.iop(1, 12, "-", 1, "the slots with no note this block")
+    p.iop(0, 0, "AND", 1)
     p.ld(1, OFF_WORD)
     p.iop(1, 1, "OR", 0)
     p.st(OFF_WORD, 1)

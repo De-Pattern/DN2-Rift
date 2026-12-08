@@ -176,6 +176,50 @@ static int res_owner D_ = -2;
  * it is loaded and comes back from the library (link.c slot_done -> ar queue): never wrong, never lost while the
  * library keeps it */
 int smp_pl_soft D_ = 0;
+/* (its review's P-A1, P-A2: an extent gives its room only when the library holds its copy now, found as link.c's ar_next
+ * finds it (the sum its LIBID was mixed from, the frames, the format), and its list holds the slot's sum, so a wrong
+ * sound can never pass at its project's next load. The library's entries sorted by sum for the look, in the list
+ * staging (W_BASE: used only inside a list's read, write or apply, never while pool_room looks)) */
+extern int smp_lib_state, smp_lib_used(int k), smp_lib_fmt(int k);
+extern u32 smp_lib_sum(int k), smp_lib_frames(int k);
+#define LIB_CAP_P 16384
+#define LX ((unsigned short *)W_BASE)
+_Static_assert(2u * LIB_CAP_P <= 0x200u + DIR_BYTES + META_ROOM + SLAREA_BYTES, "the library's order fits the staging");
+static int lx_n D_ = 0;
+static void lx_build(void)
+{
+    lx_n = 0;
+    for (int k = 0; k < LIB_CAP_P; k++)
+        if (smp_lib_used(k))
+            LX[lx_n++] = (unsigned short)k;
+    for (int gap = lx_n / 2; gap > 0; gap /= 2)
+        for (int i = gap; i < lx_n; i++) {
+            unsigned short v = LX[i];
+            u32 key = smp_lib_sum(v);
+            int j = i;
+            while (j >= gap && smp_lib_sum(LX[j - gap]) > key) {
+                LX[j] = LX[j - gap];
+                j -= gap;
+            }
+            LX[j] = v;
+        }
+}
+static int lx_has(u32 libid, u32 addr, u32 fr, u32 fmt)   /* the library holds this slot's copy now */
+{
+    u32 sum = libid ^ (addr * 0x9E3779B1u);
+    int a = 0, b = lx_n;
+    while (a < b) {
+        int m = (a + b) / 2;
+        if (smp_lib_sum(LX[m]) < sum)
+            a = m + 1;
+        else
+            b = m;
+    }
+    for (; a < lx_n && smp_lib_sum(LX[a]) == sum; a++)
+        if (smp_lib_frames(LX[a]) == fr && (u32)smp_lib_fmt(LX[a]) == fmt)
+            return 1;
+    return 0;
+}
 static int res_soft D_ = 0;
 u32 smp_pl_res_soft D_ = 0;                     /* extents the last soft build left free (the gate reads it) */
 
@@ -486,6 +530,9 @@ static void res_build(void)
     res_n = 0;
     smp_pl_res_bad = 0;                         /* (per build, the v0.51 review: a count of entries, not of rebuilds) */
     smp_pl_res_soft = 0;
+    int soft = smp_pl_soft && smp_lib_state == 2;
+    if (soft)
+        lx_build();
     for (int p = 0; p < PL_N; p++) {
         if (!LINFO[p].valid || p == smp_pl_owner)
             continue;
@@ -506,8 +553,9 @@ static void res_build(void)
             u32 ns = e[13] > 64 ? 64u : e[13];
             if (ns && !(e[14] & 1))
                 n = (((lo + n + 3u) & ~3u) - lo) + 12u * ns;
-            if (smp_pl_soft && k < REC_FIRST && le32(d + LIBID_OFFSET + 4u * k) && !(ns && !(e[14] & 1))
-                && !(lo < REC_END && lo + n > REC_OFFSET)) {
+            if (soft && k < REC_FIRST && le32(d + LIBID_OFFSET + 4u * k) && !(ns && !(e[14] & 1))
+                && !(lo < REC_END && lo + n > REC_OFFSET) && LSUM(p)[k]
+                && lx_has(le32(d + LIBID_OFFSET + 4u * k), addr, fr, fmt)) {
                 smp_pl_res_soft++;                  /* (the library gives it back: v0.52) */
                 continue;
             }
