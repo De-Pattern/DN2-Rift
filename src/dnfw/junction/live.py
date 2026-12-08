@@ -31,8 +31,8 @@ IDLE = F(2.5e-4)                          # v0.43 review J-B2: -72 dBFS (DIGIDRU
 DC_R = F(0.99673)
 # RIFT v0.53 (the owner, 2026-12-08: HAT and CYMBAL "run smoothly"; his pick of the renders): their network runs on every
 # other sample (its rotations at twice the step, its per-step losses squared, a junction's transfer 1 - (1 - tr)^2, the
-# injection's charge doubled; the DC blocker's pole kept, 50 Hz at the half rate) and the samples between are a four-point half-band
-# interpolation of it, one network step late. About a third of HAT's cost, two fifths of CYMBAL's. False: v0.53's
+# injection's charge doubled; the DC blocker's pole kept: 12.5 Hz at the half rate, REVIEW-v0.53-3 3D-B1) and the samples between are a four-point half-band
+# interpolation of it, one network step late. About two fifths of HAT's cost (CYMBAL at full rate: REVIEW-v0.53-2 2H-B1). False: v0.52's
 HALF = True
 HALF_TYPES = ("HAT",)                    # (REVIEW-v0.53-2 2H-B1: CYMBAL's edges past 12 kHz fold at the half rate, +6 dB an octave up; full rate until that is solved)
 H_IN, H_OUT = F(9.0 / 16.0), F(1.0 / 16.0)

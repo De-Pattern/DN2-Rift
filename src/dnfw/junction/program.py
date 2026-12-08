@@ -1470,7 +1470,7 @@ class JG(OP.OG):
         """live.Hit's last lines (Voice.trig's are hit_state)"""
         p, C, L = self.p, self.L.C, self.L
         V, Vi, c, ci = self.V, self.Vi, self.c, self.ci
-        if LV.HALF:                             # RIFT v0.53 (live.HALF): HAT and CYMBAL, their network at half rate
+        if LV.HALF:                             # RIFT v0.53 (live.HALF): the HALF_TYPES (HAT since v0.53), their network at half rate
             self.iset(self.M("hlf", isint=True), 0)
             self.ld(0, self.e(0))
             p.trunc(0, 0)
