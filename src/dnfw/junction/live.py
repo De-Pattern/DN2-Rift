@@ -31,11 +31,10 @@ IDLE = F(2.5e-4)                          # v0.43 review J-B2: -72 dBFS (DIGIDRU
 DC_R = F(0.99673)
 # RIFT v0.54 (the owner, 2026-12-08: HAT and CYMBAL "run smoothly"; his pick of the renders): their network runs on every
 # other sample (its rotations at twice the step, its per-step losses squared, a junction's transfer 1 - (1 - tr)^2, the
-# injection's charge doubled, the DC blocker's pole squared) and the samples between are a four-point half-band
+# injection's charge doubled; the DC blocker's pole kept, 50 Hz at the half rate) and the samples between are a four-point half-band
 # interpolation of it, one network step late. About a third of HAT's cost, two fifths of CYMBAL's. False: v0.53's
 HALF = True
 HALF_TYPES = ("HAT", "CYMBAL")
-DC_R2 = F(DC_R * DC_R)
 H_IN, H_OUT = F(9.0 / 16.0), F(1.0 / 16.0)
 OUT_CEIL = F(0.9)
 OUT_IN = F(F(1.0) / F(0.9))                              # the DC blocker's pole (25 Hz)
@@ -596,7 +595,7 @@ class Voice:
                     o = F(o + F(v[k] * h.pv[k]))
                 for e in range(h.E):
                     o = F(o + F(j[e] * h.pj[e]))
-                hp = F(F(o - self.dcx) + F((DC_R2 if h.hlf else DC_R) * self.dcy))
+                hp = F(F(o - self.dcx) + F(DC_R * self.dcy))
                 self.dcx, self.dcy = o, hp
                 y = F(F(_sat(F(hp * h.sat)) * h.n_sat) * h.gain)
                 npk = max(npk, F(abs(y)))

@@ -72,7 +72,7 @@ MET.w("fixc")                                  # RIFT v0.46: the voice's coeffic
 MET.w("slw", "sly", "msw", "dw", "rmx", "crush", "chc", "chx", "qa", "qg")
 MET.w("xl", "fd", "fst", "fpend", "fwas")                       # RIFT v0.50: the last sample out; a retrig's fade (live.RETRIG_FADE)
 MET.w("dead", "dl", "dst")                     # RIFT v0.50: the deadline (DEADLINE): met this block; the last sample; the fade's step
-MET.w("hlf", "dcr", "np0", "np1", "np2", "np3")     # RIFT v0.54 (live.HALF): the half-rate network, its DC pole, its last four steps
+MET.w("hlf", "ti", "np0", "np1", "np2", "np3")     # RIFT v0.54 (live.HALF): the half-rate network, the hit's type index, its last four steps
 MET.w("kok").w("key", n=34).w("cmem", "cbias", "ctune", "csemis")   # RIFT v0.51: the last hit's key and hand-ons (HIT_CACHE)
 MET_WORDS = MET.n
 MET_COPY = MET["kok"]                           # RIFT v0.52 (O2): the words vcopy moves to L1; the cache's (kok on) stay in L2
@@ -632,10 +632,14 @@ class JG(OP.OG):
     def _trig_layers(self) -> None:
         p, C, L = self.p, self.L.C, self.L
         V, Vi, c, ci = self.V, self.Vi, self.c, self.ci
+
+        def tidx():                             # R0 = the type index (RIFT v0.54: hit_derived's, kept in ti)
+            if LV.HALF:
+                self.ld(0, self.M("ti", isint=True))
+            else:
+                self.ld(0, self.e(0))
+                p.trunc(0, 0)
         # RIFT v0.44: HAT's METAL (live.Hit's and Voice.trig's last lines)
-        self.ld(0, self.e(0))
-        p.trunc(0, 0)
-        p.iconst(1, TYPES.index("HAT"))
         self.iset(self.M("mnq", isint=True), 0)          # (QA M-B2: the network sounds again from every trig)
         self.iset(self.M("mon", isint=True), 0)
         # RIFT v0.49 (its review's H-B1): HAT's page 2 and 3 words cleared at every trig, whatever the type (the
@@ -644,22 +648,18 @@ class JG(OP.OG):
             self.fz(self.M(nm))
         self.iset(self.M("crush", isint=True), 1)
         self.iset(self.M("chc", isint=True), 0)
-        self.ld(0, self.e(0))
-        p.trunc(0, 0)
+        tidx()
         p.iconst(1, TYPES.index("HAT"))
         p.if_(0, "EQ", 1, lambda: self.rt("j_metal", self.metal_hit), kind="i")
         # RIFT v0.46: SNARE's noise (WIRE over 96), CLAP's hands (REBD over 64)
-        self.ld(0, self.e(0))
-        p.trunc(0, 0)
+        tidx()
         p.iconst(1, TYPES.index("SNARE"))
         p.if_(0, "EQ", 1, lambda: self.cmp(self.e(7), "GT", k(96.0), lambda: self.rt("j_snoise", self.snare_hit)), kind="i")
-        self.ld(0, self.e(0))
-        p.trunc(0, 0)
+        tidx()
         p.iconst(1, TYPES.index("CLAP"))
         p.if_(0, "EQ", 1, lambda: self.cmp(self.e(5), "GT", k(64.0), lambda: self.rt("j_hands", self.clap_hit)), kind="i")
         # RIFT v0.47: CYMBAL's plunk (RING over 96)
-        self.ld(0, self.e(0))
-        p.trunc(0, 0)
+        tidx()
         p.iconst(1, TYPES.index("CYMBAL"))
         p.if_(0, "EQ", 1, lambda: self.cmp(self.e(7), "GT", k(96.0), lambda: self.rt("j_plunk", self.plunk_hit)), kind="i")
 
@@ -1472,14 +1472,15 @@ class JG(OP.OG):
         V, Vi, c, ci = self.V, self.Vi, self.c, self.ci
         if LV.HALF:                             # RIFT v0.54 (live.HALF): HAT and CYMBAL, their network at half rate
             self.iset(self.M("hlf", isint=True), 0)
-            self.set(self.M("dcr"), k(LV.DC_R))
+            self.ld(0, self.e(0))
+            p.trunc(0, 0)
+            self.st(self.M("ti", isint=True), 0)        # (the type index, read again by _trig_layers)
 
             def half_on():
                 self.iset(self.M("hlf", isint=True), 1)
-                self.set(self.M("dcr"), k(LV.DC_R2))
-            for ty in LV.HALF_TYPES:
-                self.ld(0, self.e(0))
-                p.trunc(0, 0)
+            for n_, ty in enumerate(LV.HALF_TYPES):
+                if n_:
+                    self.ld(0, self.M("ti", isint=True))
                 p.iconst(1, TYPES.index(ty))
                 p.if_(0, "EQ", 1, half_on, kind="i")
         hl = (lambda body: self.icmp(self.M("hlf", isint=True), "NE", 0, body)) if LV.HALF else (lambda body: None)
@@ -1498,12 +1499,12 @@ class JG(OP.OG):
             self.set(Mv("i", 4, vo["rate"]), Mv("i", 3, o["rate"]))
             self.set(Mv("i", 4, vo["drop"]), Mv("i", 3, o["drop"]))
             self.set(Mv("i", 4, vo["damp"]), decay(Mv("i", 3, o["loss"])))
-            hl(lambda: self.set(Mv("i", 4, vo["damp"]), Mv("i", 4, vo["damp"]) * Mv("i", 4, vo["damp"])))
             self.set(c("x"), mx(Mv("i", 3, o["th"]), k(0.0)))
             self.set(Mv("i", 4, vo["th"]), c("x"))
             self.set(Mv("i", 4, vo["tl"]), c("x") * Mv("i", 3, o["hy"]))
             self.set(Mv("i", 4, vo["tr"]), mn(mx(Mv("i", 3, o["tr"]), k(0.0)), k(0.5)))
-            hl(lambda: self.set(Mv("i", 4, vo["tr"]), (k(2.0) - Mv("i", 4, vo["tr"])) * Mv("i", 4, vo["tr"])))
+            hl(lambda: (self.set(Mv("i", 4, vo["damp"]), Mv("i", 4, vo["damp"]) * Mv("i", 4, vo["damp"])),
+                        self.set(Mv("i", 4, vo["tr"]), (k(2.0) - Mv("i", 4, vo["tr"])) * Mv("i", 4, vo["tr"]))))
             self.set(Mv("i", 4, vo["jit"]), Mv("i", 3, o["jit"]))
             self.set(Mv("i", 4, vo["pj"]), Mv("i", 3, o["pj"]))
         self.each(Vi("E"), edge, [("pa", 4), ("pb", 4)])
@@ -1633,7 +1634,7 @@ class JG(OP.OG):
                     self.each4(Vi("N"), leak_probe, "v")
                     self.each4(Vi("E"), lambda: self.set(
                         c("o"), c("o") + Mv("i", 4, 0) * Mv("i", 4, VOICE["pj"] - VOICE["j"])), "j")
-                self.set(c("hp"), (c("o") - V("dcx")) + (self.M("dcr") if LV.HALF else k(LV.DC_R)) * V("dcy"))
+                self.set(c("hp"), (c("o") - V("dcx")) + k(LV.DC_R) * V("dcy"))
                 self.set(V("dcx"), c("o"))
                 self.set(V("dcy"), c("hp"))
                 self.set(c("sx"), c("hp") * V("sat"))
@@ -1643,25 +1644,25 @@ class JG(OP.OG):
             if LV.HALF:                         # RIFT v0.54 (live.HALF): on odd samples the half-band between steps
                 M = self.M
 
-                def stepped():
-                    net()
+                def shift():
                     self.set(M("np0"), M("np1"))
                     self.set(M("np1"), M("np2"))
                     self.set(M("np2"), M("np3"))
                     self.set(M("np3"), c("y"))
                     self.set(c("y"), M("np1"))
 
+                def stepped():                  # (net emitted once: fascia.asm's L2 span is near full)
+                    net()
+                    self.icmp(M("hlf", isint=True), "NE", 0, shift)
+
                 def between():
                     self.set(c("y"), (k(LV.H_IN) * (M("np1") + M("np2"))) - (k(LV.H_OUT) * (M("np0") + M("np3"))))
 
-                def parity():
+                def gate():                     # between two steps: a half-rate voice on an odd sample
                     self.ld(0, Vi("n"))
-                    p.iconst(1, 1)
+                    self.ld(1, M("hlf", isint=True))
                     p.iop(0, 0, "AND", 1)
                     p.ifz(0, "NE", between, stepped)
-
-                def gate():                     # (the other types: one test a sample)
-                    self.icmp(M("hlf", isint=True), "EQ", 0, net, parity)
                 self.icmp(self.M("mnq", isint=True), "EQ", 0, gate, lambda: self.fz(c("y")))
             else:
                 self.icmp(self.M("mnq", isint=True), "EQ", 0, net, lambda: self.fz(c("y")))
