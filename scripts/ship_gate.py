@@ -4826,6 +4826,27 @@ def main() -> int:
                   "FLEX MUTE SRC: the SRC track out of the mix, still recorded, on both processors (coupled)",
                   [mu_cmd, sorted(EMU_ENV.items())], mu_body)
 
+        # RIFT v0.53 (REVIEW-v0.53 M-B1): MSTR DRIVE LONGHAND's knob by stock's own path: the overdrive's target set,
+        # stock's ISR (its smoother as the instrument computes it) builds the frame; STOCK: word 1320 follows the knob;
+        # LONGHAND: the word 0 in every frame and ms_movd follows; control: Pattern Volume moves word 1321 only
+        if "ms_movd" in lay:
+            mv_js = work / "movd.json"
+            mv_cmd = [a.coupled_py, "-u", "scripts/emu_movd.py", "--build", a.build, "--stock", a.stock,
+                      "--snapshot", snap, "--json", mv_js]
+
+            def mv_body(tdir):
+                rc, out = run("movd coupled", mv_cmd, logs, env=EMU_ENV, trace=tdir)
+                last = out.strip().splitlines()[-1] if out.strip() else ""
+                if rc != 0 or not last.startswith("PASS"):
+                    return False, out[-900:]
+                return True, ("the master overdrive set where the panel sets it and stock's ISR run: on STOCK the "
+                              "frame's word 1320 follows it (knob << 8); on LONGHAND that word is 0 in every frame "
+                              "and ms_movd follows the knob (64, 127, 0), each change sent; Pattern Volume moves "
+                              "word 1321 and not the drive")
+            later("movd", "MSTR DRIVE: the overdrive knob by stock's path, into LONGHAND (coupled ColdFire)",
+                  "MSTR DRIVE: the overdrive knob by stock's path, into LONGHAND (coupled ColdFire)",
+                  [mv_cmd, sorted(EMU_ENV.items())], mv_body)
+
         # v0.48 (a tester, the owner: "exact dt2"): STRT, LEN, LOOP's fine records (fmt.c
         # smp_fine), on the ColdFire emulator: swapped in on ONESHOT/STRETCH/REPITCH/BOUNCE,
         # every byte back on WaveTone, none on GRID/SLICE/WERP, a fresh machine's LEN 120.00
