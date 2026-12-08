@@ -3,6 +3,9 @@
 2026-12-08. The task fired with no message; `rc/v0.53` is the newest `rc/*` with no review. Advisory: the build
 session decides every item.
 
+Fired again the same hour with a message naming this commit (`a1ed8d463`, last tag v0.52): the same commit and
+the same delta this pass read, so the report stands as it is.
+
 **How this pass was done.** By reading, plus two small measurements of my own that need no bench (marked
 *measured*). No SHARC runner, no ColdFire emulator, no stock image, and the models do not import here (the
 Machinedrum ROM is not in this session). **No cycle, step or time below is mine**; every such figure is arithmetic
