@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-08T04:58:52+00:00",
+ "updated": "2026-12-08T05:01:04+00:00",
  "note": "Gating on the owner's laptop runner (v0.52, source 71237df).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 62,
    "total": 75,
    "frac": 0.827,
-   "status": "running: coupled_flexlag",
+   "status": "running: sharc_waverider_m5",
    "state": "run",
    "last": [
     "SLICE editor: live edits, zero-crossing snap, deep zoom, a played slice picked (ColdFire): the slice ed",
@@ -15,7 +15,7 @@
     "FLEX: a recorder trig's take played by a note, on both processors (coupled): on the ColdFire and the DS",
     "FLEX buffers played by a ONESHOT track, on both processors (coupled): on the ColdFire and the DSP toget"
    ],
-   "log_written": "23:58"
+   "log_written": "23:59"
   }
  ]
 }
