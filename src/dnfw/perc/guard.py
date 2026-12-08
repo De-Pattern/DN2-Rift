@@ -106,9 +106,15 @@ SILT_CLEAN = 0x2DE158
 # voice still running there fades out and ends, so the stock's tail keeps P/16 whatever an expectation said
 HARD = 0x2DE15C
 KILLS = 0x2DE160                 # RIFT v0.50 (D-B4): voices ended by their deadline, cumulative
+# RIFT v0.52 (the v0.52 review's N-B1): the note-offs (the frame's mask 36, low half, bit t) that came on a block the guard
+# left the slot out, so the voice never read them: kept_offs() ORs them into the next block's note-off word, as KEPT does
+# the note-ons. Before, a note-off on a left-out block was lost: SILT and LIGATURE never rested (a silent voice paying
+# its whole block until the next note) and a FASCIA voice never began its release
+KEPT_OFF = 0x2DE164
+OFF_WORD = 0x25C4B0              # the frame's note-off word (perc.program.OFF_WORD, silt's, ligature's)
 # (R-C1) after idle_load's state (dsp.IDLE_STATE_DM + IDLE_STATE_BYTES) and before PERC's (dsp.PERC_STATE_DM), inside
 # the state block's zeroed load (dsp.STATE_DM .. + STATE_BYTES); test_waverider_dsp holds these against dsp
-assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= KEPT_C0 and KEPT_C2 + 4 <= SILT_CLEAN and SILT_CLEAN + 4 <= HARD and KILLS + 4 <= 0x2DE180
+assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= KEPT_C0 and KEPT_C2 + 4 <= SILT_CLEAN and SILT_CLEAN + 4 <= HARD and KILLS + 4 <= KEPT_OFF and KEPT_OFF + 4 <= 0x2DE180
 END = GUARD + 0x100
 assert END <= 0x2DE100, "the guard's words end where idle_load's state begins (dsp.IDLE_STATE_DM)"   # (the v0.34 review's C4)
 STAMP_SHIFT = 24                 # RIFT v0.31: a shared walk's cost word: the cycles (bits 0..23), its machine's stamp above
@@ -127,7 +133,14 @@ AUDIBLE_COST = 8_000
 # next note) only after this many blocks left out in one note (about 43 ms), not the second: a moment's overload
 # costs a block or a few, never the rest of the note. (A voice left out keeps its state, so it resumes where it was.)
 # (v0.32, the release review's B4: in a row: a block the voice runs clears its strikes, guard._around_shared)
-STEAL_AT = 64
+# RIFT v0.52 (Discord Q-R-12, a second report of Q-R-11: FASCIA and STRATA "disappear ... upon interacting with any
+# other track", back only after a machine change; the runner's qr12 at twice the instructions: a held FASCIA pad left
+# out while two other tracks played was stolen at 64 and stayed silent for the rest of its note, 100 blocks, long
+# after the others stopped): a walk voice is no longer stolen. Left out, it keeps its state and its note and is tried
+# again every block (its expected cost eased for the first EASE_AT strikes only), so it comes back as soon as the frame
+# has room; the deadline (v0.50) ends a voice that would run the frame over. SHORT_STAMPS (SILT, JUNCTION) keep
+# STEAL_SHORT: a drum hit three blocks late is better dropped. (v0.32..v0.51: 64, about 43 ms)
+STEAL_AT = 1 << 30
 # RIFT v0.48 (owner, 2026-12-04: seven JUNCTION tracks struck together sound crushed; "it should still ... elegantly drop
 # out"): the runner's dcrush step showed hits let in and out block by block (x.x.x), never stolen because a block
 # a voice ran cleared its strikes. For these stamps of the shared walk (SILT 3, JUNCTION 5: perc/program.py's
@@ -175,6 +188,13 @@ def keep_triggers(p, trig_word: int) -> None:
     p.st(trig_word, 1)
     p.iconst(0, 0)
     p.st(KEPT, 0)
+    # RIFT v0.52 (the v0.52 review's N-B1): and the note-offs a left-out slot did not read, delivered now
+    p.ld(0, KEPT_OFF)
+    p.ld(1, OFF_WORD)
+    p.iop(1, 1, "OR", 0)
+    p.st(OFF_WORD, 1)
+    p.iconst(0, 0)
+    p.st(KEPT_OFF, 0)
 
 
 def entry(p) -> None:
@@ -970,6 +990,12 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
     p.e("R10 = LSHIFT R10 BY R9;")
     if p.run:
         p.setR(10, 1 << (p.r[9] & 31))
+    p.comment("v0.52 (N-B1): this slot's note-off, if it came this block, kept for the next (KEPT_OFF)")
+    p.ld(11, OFF_WORD)
+    p.iop(11, 11, "AND", 10)
+    p.ld(12, KEPT_OFF)
+    p.iop(12, 12, "OR", 11)
+    p.st(KEPT_OFF, 12)
     if trig is not None:
         p.comment("v0.36: struck this block: kept for the next (KEPT); v0.43: kept again up to KEEP_MAX blocks in a row")
         p.ld(8, trig)

@@ -209,7 +209,7 @@ JUNCTION = {
     "PULS": "Pulse length: a longer, softer strike.",
     "SLEW": "Slew: softens the network's limits: rounder, less bite.",
     "MORPH": "Morph: pulls alternate branches' rates apart: the tone's partials spread.",
-    "LAYER": "Layer: adds the network's flux and breakdown noise to the sound.",
+    "LAYER": "Layer: adds the network's flux and breakdown noise to the sound (on TOM, a fuller, longer, brighter body).",
     "MEM": "Memory: a share of the last hit's charge is kept into the next: rolls and fast hits build up.",
     "DIFF": "Diffusion: less loss and leakage everywhere: longer, more diffuse ringing.",
     "TOPO": "Topology: how the nodes are wired. AUTO is the type's own; CHAIN, RING, LATT (lattice), BRCH (branches), BRDG (bridge), LAM (two laminated chains). Latched at the trig.",
@@ -941,6 +941,13 @@ def build() -> str:
 
 
 VERSIONS = [
+    ("0.52", "SLICES", ["Slices in order on the keys: on a SLICE or GRID track with SLCE at NOTE, fold the keyboard in C chromatic (KB SETUP: FOLDED, scale CHROMATIC, root C) and TRIG 1 to 16 play slices 1 to 16. Each octave up ([KEYBOARD] + [UP]) plays the next 16: slices 17 to 32, then 33 to 48. A key past the sample's last slice plays nothing; below the middle octave the keys play slices 1 to 16. A trig recorded this way plays the same slice after you unfold the keyboard. In any other keyboard state the keys play as before (stock's notes: C1 is slice 1, wrapping after the last). The keyboard setting is stock's own: the pattern's, or the track's where the track keeps its own.",
+                       "POOL IS FULL in a new project is fixed. Until now every saved project's samples kept their place in the sample memory for good, so after enough projects a new, empty project said POOL IS FULL at the first LOAD TO PROJECT. Now, when there is no free room left, a new sample may take the room of another project's sample that is in the +Drive library. That sample is not lost: when you load its project again, it comes back from the library into the same slot (the +DRIVE title says SAMPLES COMING BACK meanwhile), and it is silent until then, never another sound. A recording, or a sample that is not in the library (from before v0.39, or deleted from +DRIVE since), keeps its place as before. Keep the samples your projects use in the library: one deleted from +DRIVE cannot come back.",
+                       "A FASCIA note the DSP's deadline faded once now really plays on from the next block. v0.51 said it would, but the note stayed silent until it was struck again, so one late moment (a busy pattern, a page change) could silence a held FASCIA pad (Discord Q-R-12).",
+                       "The RECORDER's NO ROOM says TAKES BACK while a loaded project's takes are still returning from RECORDED.",
+                       "JUNCTION's TOM: LAYER now does something: it widens the drum's swing, so the tom gets fuller, rings longer and brightens as you turn it up (at 127 about two and a half times as loud). At 0 the tom is exactly as before. A TOM saved with LAYER up (it did nothing before) now sounds louder: set LAYER to 0 for the old sound.",
+                       "HAT and page 4: HAT's sound is its METAL layer; page 4 (TOPO, INJ, JUNC, PICK, RAIL, QUAL, BEHV) shapes the drum network underneath it, which HAT mixes in quietly. Turn PROBE (page 2) up to hear page 4: at 127, INJ, BEHV, TOPO and QUAL change the hit clearly. JUNC and RAIL do nothing on HAT; PITCH works as on every type.",
+                       ]),
     ("0.51", "CLIP", ["MASTER CLIP (RIFT SETTINGS, second row: UP/DOWN picks the row, LEFT/RIGHT or YES changes it): a soft clipper on the master, after the master overdrive. Under -6 dBFS nothing changes; above it the sound rounds off along a quarter sine and never passes full scale, so pushing the overdrive saturates instead of clipping hard. Recording MAIN records it too. OFF, the default, is the stock master exactly.",
                       "The SLICE editor's ZOOM is sixteen times finer (sixteen detents an octave, from kittito's work) and zooms about the point you moved last, START or END, keeping it where it is on the screen.",
                       "A JUNCTION drum struck again with the same knobs, note and velocity costs the DSP up to a third less on that hit (its strike's maths reused), with the same sound.",

@@ -3580,7 +3580,7 @@ void rec_screen_draw(void *c)
         /* RIFT v0.50 (the owner, 2026-12-06): NO FREE SLOT only when no slot is empty now (rec_dest was chosen
          * when the page opened: a slot filled since said NO FREE SLOT), and what holds the recordings' area */
         extern int rec_any_empty(void), smp_rec_held(int dest);
-        static const char *const HELD[4] = {"UNLOAD ONE", "OTHER PROJS", "FLEX BUFS", "PROJS+FLEX"};
+        static const char *const HELD[4] = {"UNLOAD ONE", "UNLOAD ONE", "FLEX BUFS", "FLEX BUFS"};   /* (v0.52 review S-C2: other lists hold nothing since v0.50) */
         static int held_was __attribute__((section(".data"))) = 0;
         static u32 held_at __attribute__((section(".data"))) = 0;
         int free_slot = rec_any_empty();
@@ -3589,7 +3589,10 @@ void rec_screen_draw(void *c)
             held_at = FRAMES_NOW | 1u;
         }
         LABEL(c, cx, by0 + 16, "%s", free_slot ? "NO ROOM" : "NO FREE SLOT");
-        LABEL(c, cx, by0 + 8, "%s", free_slot ? HELD[held_was] : "UNLOAD ONE");
+        /* RIFT v0.52 (the v0.50 review's 2K-B3): the recordings' area still filling back after a load
+         * says so here too, as the browser does (TAKES COMING BACK) */
+        extern int smp_ar_pending(void);
+        LABEL(c, cx, by0 + 8, "%s", !free_slot ? "UNLOAD ONE" : smp_ar_pending() ? "TAKES BACK" : HELD[held_was]);
     } else {
         fill(c, bx0 + 4, by0 + 14, bx0 + 18, by0 + 22);   /* YES, cut out of a filled badge */
         glyph(c, bx0 + 6, by0 + 16, 'Y', 0);

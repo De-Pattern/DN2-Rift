@@ -169,6 +169,15 @@ static int sw_blank2 D_ = 0, sw_rec D_ = 0;
 static u32 res_rev D_ = 1, res_built D_ = 0;
 static u32 res_n D_ = 0;
 static int res_owner D_ = -2;
+/* RIFT v0.52 (POOL IS FULL, the owner 2026-12-07): 1 while link.c's pool_room looks for room a second time, the first
+ * having found none: then an extent of another project's sample that the +Drive library can give back (its LIBID, a
+ * slot below the recordings', no slice table after its frames, not in the recordings' area) holds nothing; a take, a
+ * sample with no library identity and every meta block still hold theirs. That project's slot then fails its sum when
+ * it is loaded and comes back from the library (link.c slot_done -> ar queue): never wrong, never lost while the
+ * library keeps it */
+int smp_pl_soft D_ = 0;
+static int res_soft D_ = 0;
+u32 smp_pl_res_soft D_ = 0;                     /* extents the last soft build left free (the gate reads it) */
 
 static u32 le32(const u8 *p) { return p[0] | p[1] << 8 | (u32)p[2] << 16 | (u32)p[3] << 24; }
 static void put_le32(u8 *p, u32 v) { p[0] = v; p[1] = v >> 8; p[2] = v >> 16; p[3] = v >> 24; }
@@ -476,6 +485,7 @@ static void res_build(void)
 {
     res_n = 0;
     smp_pl_res_bad = 0;                         /* (per build, the v0.51 review: a count of entries, not of rebuilds) */
+    smp_pl_res_soft = 0;
     for (int p = 0; p < PL_N; p++) {
         if (!LINFO[p].valid || p == smp_pl_owner)
             continue;
@@ -496,6 +506,11 @@ static void res_build(void)
             u32 ns = e[13] > 64 ? 64u : e[13];
             if (ns && !(e[14] & 1))
                 n = (((lo + n + 3u) & ~3u) - lo) + 12u * ns;
+            if (smp_pl_soft && k < REC_FIRST && le32(d + LIBID_OFFSET + 4u * k) && !(ns && !(e[14] & 1))
+                && !(lo < REC_END && lo + n > REC_OFFSET)) {
+                smp_pl_res_soft++;                  /* (the library gives it back: v0.52) */
+                continue;
+            }
             res_add(lo & ~511u, (lo + n + 511u) & ~511u);
         }
         if (le32(d + META_PTR) == META_PTR_MAGIC) {
@@ -530,11 +545,12 @@ static void res_build(void)
     res_n = m;
     res_built = res_rev;
     res_owner = smp_pl_owner;
+    res_soft = smp_pl_soft;
 }
 
 static void res_fresh(void)
 {
-    if (res_built != res_rev || res_owner != smp_pl_owner)
+    if (res_built != res_rev || res_owner != smp_pl_owner || res_soft != smp_pl_soft)
         res_build();
 }
 
@@ -939,6 +955,9 @@ const char *smp_pl_word(void)
     if (smp_pl_boot_case == 10)
         return "LIST UNREAD: RESTART";
     extern int smp_ar_pending(void);
+    extern int smp_ar_samples(void);
+    if (smp_ar_samples())
+        return "SAMPLES COMING BACK";           /* RIFT v0.52: another project's had their room; from the library */
     if (smp_ar_pending())
         return "TAKES COMING BACK";             /* RIFT v0.51 (the v0.50 review's 2K-B3): from RECORDED, after a load */
     return 0;

@@ -262,11 +262,10 @@ def test_v049_the_fast_edge_with_junc_trans(ty):
     assert first is None, (ty, first)
 
 
-@pytest.mark.parametrize("ty,knob", [(t, k) for t in ("KICK", "SNARE", "CLAP", "TOM") for k in ("LAYER", "SLEW", "POL")
-                                      if (t, k) != ("TOM", "LAYER")])
+@pytest.mark.parametrize("ty,knob", [(t, k) for t in ("KICK", "SNARE", "CLAP", "TOM") for k in ("LAYER", "SLEW", "POL")])
 def test_v049_layer_slew_pol_are_heard(ty, knob):
     """RIFT v0.49 (its review's 2K-B1): each of LAYER, SLEW, POL at 127 moves the drum from its default by more than
-    -40 dB of the default's level (TOM's LAYER has no target on TOM's circuit: the manual says so)"""
+    -40 dB of the default's level (v0.52: TOM's LAYER too, its own target, pv)"""
     d = L.render(ty, 0.5)
     m = L.render(ty, 0.5, **{knob: 127})
     n = min(len(d), len(m))
@@ -287,3 +286,76 @@ def test_v050_a_hit_with_the_last_hits_knobs_reuses_its_words(ty):
         return moved if 40 <= k < 60 else base
     a, b, first = B.compare(kn, {1: 60.0, 20: 60.0, 40: 60.0, 50: 60.0, 60: 62.0, 70: 62.0, 80: 60.0}, 90, vel=100)
     assert first is None, (ty, first)
+
+
+def test_v051_random_panels_struck_again_are_live():
+    """RIFT v0.51 (the v0.51 review's H-C1): HIT_CACHE over random panels (page 4's structures, WIRE, REBD and RING over
+    their thresholds, HAT's pages included), each hit struck again with the same knobs, note and velocity (the cached
+    path), then a knob moved and struck twice more: bit for bit live.Voice throughout"""
+    random.seed(51)
+    for _ in range(10):
+        ty = random.choice(L.TYPES)
+        kn = [random.randint(0, 127) for _ in range(32)]
+        kn[0] = L.TYPES.index(ty) * 128 // 6 + 5
+        kn2 = list(kn)
+        kn2[random.randint(1, 31)] = random.randint(0, 127)
+        note = random.choice([36.0, 60.0, 84.0])
+        a, b, first = B.compare(lambda k: kn if k < 30 else kn2, {1: note, 10: note, 20: note, 30: note, 38: note}, 45,
+                                vel=random.randint(20, 127))
+        assert first is None, (ty, kn, kn2, first)
+
+
+def test_v051_two_slots_of_different_types_struck_again():
+    """RIFT v0.51 (H-C1): two JUNCTION slots of different TYPEs struck in the same blocks, each again with its own last
+    knobs (the derive's shared scratch between them): each bit for bit its own live.Voice"""
+    dsp = B.Dsp()
+    kn = {0: B.panel_knobs("KICK"), 1: B.panel_knobs("HAT")}
+    v = {s: L.Voice(s) for s in (0, 1)}
+    for k in range(40):
+        trig = k in (1, 8, 15, 22)
+        f = B.Frame()
+        for s in (0, 1):
+            f.dd(s, B.knobs_words(kn[s]), 60.0 if s == 0 else 72.0, trig, 100)
+        got = dsp.block(f, [0, 1])
+        for s in (0, 1):
+            words = B.knobs_words(kn[s])
+            want = v[s].block(B.knobs_seen(words), trig, B.FB.note_seen(60.0 if s == 0 else 72.0),
+                              B.F(B.F(100) * L.INV127))
+            assert np.array_equal(got[s].view(np.uint32), want.view(np.uint32)), (k, s)
+
+
+def _retrig_steps(type_, fade):
+    """a voice struck every 31 ms (46 blocks of 32 at 48 kHz) for 0.5 s: the largest step between
+    the sample before a retrigger and the first sample after it"""
+    from dnfw.junction import live as L
+    was = L.RETRIG_FADE
+    L.RETRIG_FADE = fade
+    try:
+        kn = L.knobs(type_)
+        v = L.Voice()
+        every = max(1, int(0.031 * L.FS) // L.SUB)
+        last, worst = 0.0, 0.0
+        for b in range(int(0.5 * L.FS) // L.SUB):
+            blk = v.block(kn, trig=(b % every == 0), note=48.0, vel=1.0)
+            if b and b % every == 0:
+                worst = max(worst, abs(float(blk[0]) - last))
+            last = float(blk[-1])
+        return worst
+    finally:
+        L.RETRIG_FADE = was
+
+
+@pytest.mark.parametrize("ty", ["KICK", "TOM"])
+def test_v052_retrig_fade_against_its_control(ty):
+    """v0.52 (the v0.50 review's X-B1: RETRIG_FADE's off position run by nothing): a KICK or TOM struck again while
+    it rings steps from its tail by less with the fade than without it (v0.49's cut, the control)"""
+    with_fade, cut = _retrig_steps(ty, True), _retrig_steps(ty, False)
+    assert cut > 0.02, f"the control must show the click it guards against ({cut:.4f})"
+    assert with_fade < cut / 4, (with_fade, cut)
+
+
+def test_v052_tom_layer_at_0_is_as_before():
+    """RIFT v0.52: TOM's LAYER at 0 is the drum as before, sample for sample (x 1)"""
+    a = L.render("TOM", 0.3)
+    b = L.render("TOM", 0.3, LAYER=0)
+    assert np.array_equal(a.view(np.uint32), b.view(np.uint32))

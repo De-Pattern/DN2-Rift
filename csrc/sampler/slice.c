@@ -1161,14 +1161,74 @@ int slc_pop(u8 *it)
 #define GRID_TYPE 12                            /* dnfw.sampler.machines.TYPE_OF["GRID"] */
 #define KB_C0 60u
 u32 slc_kb_c __attribute__((section(".data"))) = 0;
+/* RIFT v0.52 (the owner, 2026-12-06: "map to trig keys sequentially (and across pages) when
+ * keyboard mode is folded in" C chromatic): stock's keyboard setting, read through stock's own
+ * getters on the pattern's settings (0x4003efa8, as the KeyboardView's 0x40034460 reads them;
+ * each answers the track's own value when that track keeps its own, else the pattern's) */
+#define KB_PATTERN ((u32 (*)(void))0x4018A97Au)
+#define KB_SETS ((u32 (*)(u32))0x4003EFA8u)
+#define KB_MODE ((int (*)(u32))0x4003BC16u)    /* 0 NORMAL, 1 FOLDED, 2.. the chord voicings */
+#define KB_SCALE ((int (*)(u32))0x4003BDB2u)   /* -1 CHROMATIC (0x4020e320's row 0), 0 IONIAN .. */
+#define KB_ROOT ((int (*)(u32))0x4003BCE2u)    /* 0 C .. 11 B */
+#define KB_FOLDED 1
+u32 slc_fold_keys __attribute__((section(".data"))) = 0;   /* keys answered by the rule (the gate's count) */
+int slc_fold_c(void)
+{
+    u32 p = KB_PATTERN();
+    if (!p)
+        return 0;
+    u32 sets = KB_SETS(p);
+    if (!sets)
+        return 0;
+    int root = KB_ROOT(sets);
+    return KB_MODE(sets) == KB_FOLDED && KB_SCALE(sets) == -1 && root >= 0 && root % 12 == 0;
+}
+
+extern int smp_slice_n(int k);
+
 u32 slc_keynotes(u32 kbd, u32 *vec, u32 k)
 {
     /* v0.48 (a tester; the owner: "keep the dt2 stock behavior for slices"): every key plays
      * its own note, as the DT2's KEYBOARD does with SLICE at NOTE ("slices play from C1 and
      * upwards, wrapping around after the last slice", its manual 8.5.2): the same slice as a
-     * trig with that note (v0.26..v0.47 ranked the lit keys' notes instead, which put the
-     * keyboard's C one slice off a C trig's, and on the last slice). The DSP turns the note
-     * into its slice. Kept as the site's target (coldfire.py KEYNOTES_SITE): stock's call */
+     * trig with that note. The DSP turns the note into its slice: (note - 24) mod n.
+     * RIFT v0.52 (the owner): a SLICE or GRID track at SLCE NOTE, its keyboard FOLDED in C
+     * CHROMATIC: TRIG k plays slice k, and each octave up from the middle 16 more (the note
+     * 24 + slice - 1, which the DSP's rule turns into that slice, so a recorded trig replays
+     * it). A key past the last slice plays nothing; an octave below the middle plays the first sixteen. Stock's
+     * notes are asked first, for the octave: TRIG 9's note in a folded chromatic keyboard is
+     * the octave's C (0x4020e320 row 0: key 8 -> 0) */
     slc_kb_c = k;
+    u32 t = ACTIVE_TRACK;
+    if (KIT && t <= 15 && k < 16 && vec && vec[0] && vec[2] >= vec[0] + 4u) {
+        volatile u8 *s = (volatile u8 *)SOUND(t);
+        int ty = (signed char)s[0xDE];
+        int n = 0;
+        if (ty == SLICE_TYPE && (SOUND_VALUE(SOUND(t), SMP_SLICE_ID) >> 1) == 0)
+            n = smp_slice_n(SOUND_VALUE(SOUND(t), SMP_SAMP_ID) - 1);
+        else if (ty == GRID_TYPE && (SOUND_VALUE(SOUND(t), SMP_SLICE_ID) >> 1) == 0) {
+            int gi = SOUND_VALUE(SOUND(t), SMP_GRID_ID) / 24;
+            n = smp_grids[gi > 4 ? 4 : gi < 0 ? 0 : gi];
+        }
+        if (n > 0 && slc_fold_c()) {
+            /* each key's notes go into an EMPTY vector that stock grows on the heap and we
+             * free (v0.38: never a vector on our stack, which stock would free) */
+            u32 tv[3] = {0, 0, 0};
+            u32 got = KEYNOTES(kbd, tv, 8u);
+            int c = got && tv[0] && tv[1] > tv[0] ? (int)*(u32 *)tv[0] : -1;
+            VEC_FREE(tv[0]);
+            if (c < 0)
+                return 0;
+            /* (the v0.52 review's S-C1: an octave below the middle plays the first sixteen, not sixteen dead keys) */
+            int page = c >= (int)KB_C0 ? (c - (int)KB_C0) / 12 : 0;
+            int sl = (int)k + 16 * page;
+            slc_fold_keys++;
+            if (sl < 0 || sl >= n || sl > 103)
+                return 0;                       /* past the last slice: silent ("in order" is the point) */
+            *(u32 *)vec[0] = 24u + (u32)sl;
+            vec[1] = vec[0] + 4u;
+            return 1;
+        }
+    }
     return KEYNOTES(kbd, vec, k);
 }
