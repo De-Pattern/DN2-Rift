@@ -890,7 +890,8 @@ static u32 ms_mask_now(void)
  * knob's word (block 16 slot 68, Master Overdrive: the frame's FX values from slot 25 at byte 0x9FA, so u16 index
  * 1277 + 43) is read and set to 0 for the stock master, and its value (0..127) goes to the DSP in the settings words
  * when it changes. STOCK (0): the frame untouched */
-#define FRAME_MOVD 1320u
+#define FRAME_MOVD 1320u                                  /* (the frame word it lands in; the gate watches it) */
+#define MIRROR_MOVD ((volatile u16 *)0x8000762Eu)         /* block 16 slot 68 in the mirror: 0x800068E4 + 34 + 202 x 16 + 2 x 68 */
 u8 ms_movd __attribute__((section(".data"))) = 0;      /* the knob as last sent (the gate reads it) */
 u32 ms_movd_sends __attribute__((section(".data"))) = 0;
 void ms_frame(void *dst, const void *src, u32 n)
@@ -899,9 +900,13 @@ void ms_frame(void *dst, const void *src, u32 n)
     {
         extern u8 jmp_clip;
         if (jmp_clip) {
-            volatile u16 *f = CTL_FRAME;
-            u32 k = f[FRAME_MOVD] >> 8;
-            f[FRAME_MOVD] = 0;
+            /* REVIEW-v0.53 M-B1, seen in the coupled emulator (emu_movd): the frame builder copies the FX and master
+             * values from the mirror after this hook runs, so a 0 written into the frame here was copied over and the
+             * stock overdrive stayed on. The mirror's cell (B + 3402, the smoother's output: its 32-bit state is
+             * apart and is not touched) is read and zeroed instead, so the builder copies the 0 */
+            volatile u16 *m = MIRROR_MOVD;
+            u32 k = *m >> 8;
+            *m = 0;
             if (k > 127u)
                 k = 127u;
             if (k != ms_movd) {

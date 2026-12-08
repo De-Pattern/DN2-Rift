@@ -143,13 +143,15 @@ def run_ui(a, lay, SMx):
     # RIFT v0.53: MSTR DRIVE LONGHAND takes the master overdrive knob from each frame (block 16 slot 68, the mirror at
     # 0x800068e4 + 34 + 202 x 16 + 2 x 68): the frame's word (CTL_FRAME u16 1320) is 0 for the stock master and the knob
     # goes to the DSP's settings words when it moves; STOCK leaves the frame's word as the knob has it
-    FRAME_MOVD = 0x80005E60 + 2 * 1320
+    # (REVIEW-v0.53 M-B1: the builder copies the mirror into the frame after the hook, so the hook reads and zeroes the
+    # mirror's cell; emu_movd checks the frame itself with stock's ISR)
+    FRAME_MOVD = 0x8000762E
     def movd_case(on, knob):
         panel.tap(DOWN, after=2_000_000)
         while u8("jmp_clip") != on:
             panel.tap(YES, after=6_000_000)
         f0, s0, a0 = i32("ms_frames"), i32("ms_movd_sends"), i32("smp_sets_asked")
-        # (this harness runs no audio interrupt: the frame's word as the builder writes it, then the hook called as the
+        # (this harness runs no audio interrupt: the mirror's word as the smoother writes it, then the hook called as the
         # interrupt calls it, its stock copy of 0 bytes)
         machine.write(FRAME_MOVD, struct.pack(">H", knob << 8))
         E.guest_call(machine, lay["ms_frame"], 0x80005E60, 0x80005E60, 0)
