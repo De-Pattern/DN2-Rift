@@ -13,3 +13,14 @@ Input from the release review and QA's replies, each judged in this tree. Taken,
 | 4.2 SILT's chain as a routine (up to 11,000 bytes) | deferred | Real duplication, but a call per stage per sample in the dearest machine. v0.54 adds nothing on the DSP and needs no room; taken when a release does, measured on rprof first. |
 | 4.3 LIGATURE's samples and one | deferred | As 4.2. |
 | 4.4, 4.5 ORGAN's inline voice; dead code | declined | Nothing duplicated; CHORUS and CONTACT are selectable in RIFT. |
+
+## From REVIEW-v0.53-2 and -3, deferred to v0.54
+
+| item | verdict | what |
+|---|---|---|
+| 3G-C1: no case fails for the kept cost's new place | taken | Step `dkept`: a JUNCTION KICK struck again at block 16 on SAFE; a first run at K 1 measures where the walk starts (27,071 steps) and the strike (23,641); block 16 then runs at K 11 and 12 from the walk's start with the frame already busy, so the strike is admitted and the deadline meets it (KILLS counts it). The slot's cost word is unchanged across the block (0x5004556). The control is arithmetic: the old order's word (three quarters of the kept cost) differs. |
+| 2T-C1: dtail's SAFE and LOOSE cases cannot fail | taken | Their K 3 throughout ran no kill (the walk leaves the voices out first). They now run one block at K 8 from the walk's start, and assert KILLS on all three settings; every drum is checked silent from a fade to its next note, with a control (a voice back after its fade fails it). |
+
+## Room in the DSP image
+
+- A leaf subroutine's return address now goes straight into I12 (`I12 = data32`, as the routines' own calls), not through R12: one instruction a call, 476 bytes back (1,048,022 of 1,048,575). Bit-exact: SHARC stock, smp, fascia, fchords, fsilence, fkeep and silt steps pass.

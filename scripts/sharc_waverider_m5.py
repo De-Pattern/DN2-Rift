@@ -6441,23 +6441,33 @@ def step_dtail(init, sound, machines) -> dict:
                               ("K 3 throughout, seven drums", lambda b: 3, 7, 2),
                               # (REVIEW-v0.53 T-B1: dtail ran with the GUARD OFF only, where DEAD_COST leaves nothing
                               # out; SAFE and LOOSE run the met voice's tail against the walk)
-                              ("K 3 throughout, seven drums, SAFE", lambda b: 3, 7, 0),
-                              ("K 3 throughout, seven drums, LOOSE", lambda b: 3, 7, 1)):
+                              # (v0.54, 2T-C1: K 3 throughout ran no kill on SAFE or LOOSE, whose walk leaves the voices out
+                              # before any deadline; one block at K 8 after their strikes runs voices it admitted past it)
+                              ("K 8 at block 12, seven drums, SAFE", lambda b: 8 if b == late else 1, 7, 0),
+                              ("K 8 at block 12, seven drums, LOOSE", lambda b: 8 if b == late else 1, 7, 1)):
         kinds = kinds_all[:nk]
         tracks = {t: (DB.panel_knobs(ty, **kw), 48.0 + 3 * t) for t, (ty, kw) in enumerate(kinds)}
         b_now = {"b": 0}
+        w0s = {}
+        walk_only = gm != 2                     # (2T-C1: SAFE and LOOSE: K from the walk's start, so it admits the voices first)
 
-        def clock(r, kof=kof):
+        def clock(r, kof=kof, walk_only=walk_only, w0s=w0s):
             base = (b_now["b"] + 1) * P
-            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            n = getattr(r, "steps_n", 0)
+            w0 = w0s.get(b_now["b"]) if walk_only else None
+            eff = kof(b_now["b"]) * n if w0 is None else w0 + kof(b_now["b"]) * (n - w0)
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + eff) & 0xFFFFFFFF)
 
-        def at_perc(r, kof=kof, gm=gm):
+        def at_walk(r, w0s=w0s):
+            w0s.setdefault(b_now["b"], getattr(r, "steps_n", 0))
+
+        def at_perc(r, kof=kof, gm=gm, walk_only=walk_only):
             base = (b_now["b"] + 1) * P
             m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
-            m2.poke(r.state, G.MARK, int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + (1 if walk_only else kof(b_now["b"])) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
             m2.poke(r.state, sets, SMg.SETS_MAGIC)
             m2.poke(r.state, sets + 4, gm)         # (the GUARD: OFF, SAFE or LOOSE)
-        hooks = {dsp.PERC_SW: at_perc}
+        hooks = {dsp.PERC_SW: at_perc, dsp.FSC_SW: at_walk}
         hooks.update({s_: clock for s_ in sites})
 
         def fb(b, tracks=tracks):
@@ -6486,7 +6496,8 @@ def step_dtail(init, sound, machines) -> dict:
             # (REVIEW-v0.53-2 2T-C1) after a met or faded voice falls silent, the slot stays silent until its next note: a
             # block over ten times the silence threshold after a silent one, before the next note, is a voice come back
             pk = [max(abs(v) for v in w[32 * b:32 * b + 32]) for b in range(nb)]
-            back = [b for b in range(5, again) if pk[b] > 1e-3 and any(pk[x] <= 1e-4 for x in range(4, b))]
+            heard = next((b for b in range(2, again) if pk[b] > 1e-3), again)      # (a strike kept a block or two starts late)
+            back = [b for b in range(heard + 1, again) if pk[b] > 1e-3 and any(pk[x] <= 1e-4 for x in range(heard, b))]
             res[ty] = {"rows": rows, "worst_step_of_level": round(worst, 4), "back": back}
             checks[f"{case}: {ty} silent from its fade to its next note"] = not back
             print(f"    dtail {case} {ty}: {rows} worst step {worst:.3f} of its level at {where}", flush=True)
@@ -6511,10 +6522,12 @@ def step_dtail(init, sound, machines) -> dict:
 
 def step_dkept(init, sound, machines) -> dict:
     """RIFT v0.54 (REVIEW-v0.53-3's 3G-C1): DEAD_COST after STRIKE_EASE. A JUNCTION KICK on track 0 struck at block 2 and
-    again at block 16, the GUARD on SAFE; block 16's clock at K (its strike runs past the deadline: KILLS counts it). The
-    slot's cost word after block 16 is the word it held before it, unchanged: the kept cost is not eased. The control:
-    v0.53's first order (the kept cost, then STRIKE_EASE's three quarters) would store a different word, so the check
-    tells the two orders apart. A K whose strike the deadline does not meet is reported and not judged"""
+    again at block 16, the GUARD on SAFE. A first run at K 1 measures the walk's start on block 16 (PRE steps) and the
+    strike's cost (C); then block 16's clock runs at K from the walk's start, U cycles already used (the tracks before it busy), U and K
+    chosen so the strike is admitted (now + its expectation under LIMIT) and then runs past the deadline (KILLS counts
+    it). The slot's cost word after block 16 is the word it held before it, unchanged: the kept cost is not eased. The
+    control: v0.53's first order (the kept cost, then STRIKE_EASE's three quarters) would store a different word, so the
+    check tells the two orders apart"""
     from dnfw.perc import guard as G
     from dnfw.sampler import machines as SMg
     from dnfw.junction import bench as DB           # noqa: PLC0415
@@ -6523,27 +6536,36 @@ def step_dkept(init, sound, machines) -> dict:
     sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
     tracks = {0: (DB.panel_knobs("KICK", DEC=127), 40.0)}
     nb, hit = 20, 16
-    checks, out = {"every case returns": True}, {}
-    met = []
-    for kk in (8, 16, 32):
-        b_now = {"b": 0}
-        seen = {}
+    checks, out = {"every run returns": True}, {}
 
-        def kof(b, kk=kk):
+    def run(kk, uu):
+        b_now = {"b": 0}
+        seen, pre = {}, {}
+
+        def kof(b):
             return kk if b == hit else 1
 
-        def clock(r, kof=kof):
-            base = (b_now["b"] + 1) * P
-            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+        def used(b):
+            return uu if b == hit else 0
 
-        def at_perc(r, kof=kof, seen=seen):
+        def clock(r):                            # K from the walk's start on (the tracks before it as U)
+            base = (b_now["b"] + 1) * P + used(b_now["b"])
+            n = getattr(r, "steps_n", 0)
+            w0 = pre.get(b_now["b"])
+            eff = n if w0 is None else w0 + kof(b_now["b"]) * (n - w0)
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + eff) & 0xFFFFFFFF)
+
+        def at_perc(r):
             base = (b_now["b"] + 1) * P
             seen[b_now["b"]] = (m2.word(r.state, FSC_L.cost), m2.word(r.state, G.KILLS))   # as the block starts
             m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
-            m2.poke(r.state, G.MARK, int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + used(b_now["b"]) + getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
             m2.poke(r.state, sets, SMg.SETS_MAGIC)
             m2.poke(r.state, sets + 4, 0)          # SAFE
-        hooks = {dsp.PERC_SW: at_perc}
+
+        def at_walk(r):
+            pre.setdefault(b_now["b"], getattr(r, "steps_n", 0))
+        hooks = {dsp.PERC_SW: at_perc, dsp.FSC_SW: at_walk}
         hooks.update({s_: clock for s_ in sites})
 
         def fb(b):
@@ -6551,18 +6573,31 @@ def step_dkept(init, sound, machines) -> dict:
             return dd_frame(sound, machines, tracks, trig=(0,) if b in (2, hit) else ())
         rr = run_blocks(init, fb, nb, extra_hooks=hooks)
         rr.pop("state", None)
-        checks["every case returns"] = checks["every case returns"] and rr["ok"]
-        before, k0 = seen.get(hit, (None, None))
-        after, k1 = seen.get(hit + 1, (None, None))
-        killed = k0 is not None and k1 is not None and k1 > k0
-        out[kk] = {"before": before, "after": after, "killed": killed}
-        print(f"    dkept K {kk}: cost word {before:#x} -> {after:#x}, the deadline met the strike: {killed}", flush=True)
+        checks["every run returns"] = checks["every run returns"] and rr["ok"]
+        return seen, pre
+    seen1, pre1 = run(1, 0)
+    pre_n = pre1.get(hit, 0)
+    c = ((seen1.get(hit + 1, (0, 0))[0] & G.COST_MASK) * 4) // 3     # the strike's cost (stored as 3/4 of it)
+    met = []
+    for room in (300_000, 330_000):              # where the walk starts: room under LIMIT for the strike's expectation
+        kk = max(2, -(-(560_000 - room) // max(c, 1)) + 1)
+        uu = room - pre_n
+        if uu < 0 or c <= 0:
+            print(f"    dkept: no case from {room} (K {kk}, PRE {pre_n}, C {c})", flush=True)
+            continue
+        seen, _ = run(kk, uu)
+        before, k0 = seen.get(hit, (0, 0))
+        after, k1 = seen.get(hit + 1, (0, 0))
+        killed = k1 > k0
+        out[f"K {kk} from {uu}"] = {"before": before, "after": after, "killed": killed}
+        print(f"    dkept K {kk} from {uu} (PRE {pre_n}, C {c}): cost word {before:#x} -> {after:#x}, "
+              f"the deadline met the strike: {killed}", flush=True)
         if killed:
             met.append(kk)
-            c = before & G.COST_MASK
-            old = (before & ~G.COST_MASK) | (c - (c >> 2))
+            cb = before & G.COST_MASK
+            old = (before & ~G.COST_MASK) | (cb - (cb >> 2))
             checks[f"K {kk}: the kept cost word unchanged"] = after == before
-            checks[f"K {kk}: control: the old order's word differs"] = old != before and c >= 4
+            checks[f"K {kk}: control: the old order's word differs"] = old != before and cb >= 4
     checks["the deadline met the strike in at least one case"] = bool(met)
     for k, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
