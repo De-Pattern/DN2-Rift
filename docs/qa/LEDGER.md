@@ -117,3 +117,12 @@ The review of 2026-12-08 had no runner, so this release has no row of cycles fro
 steps for IDLE_SKIP are in `docs/qa/TAKEN-v0.53.md`). Measured, the generated objects' bytes (`object_parcels_be`,
 v0.52's tag -> rc/v0.53): `pvmix` 916 -> 1,118 (+202; its room 1,280, 162 left), `perc` 10,768 -> 10,804 (+36),
 `fascia` 158,446 -> 158,982 (+536): +774. Owed: `mclip`'s block on LONGHAND (both curves on every sample now).
+
+v0.53, the second pass (rc/v0.53 at `4424cc3d`, 2026-12-08). Measured by the reviewer on the run mode, steps a block
+(not cycles), HALF off (v0.52's network) -> on, strike / ringing: HAT default (ECO) 43,091 / 28,961 -> 34,153 / 20,369;
+HAT NORM 52,984 / 35,976 -> 39,532 / 23,875; HAT, the runner's heavy panel 66,304 / 47,193 -> 46,475 / 28,923; CYMBAL
+default (ECO) 47,055 / 31,961 -> 33,718 / 19,015; CYMBAL NORM 60,131 / 43,043 -> 41,475 / 24,592; CYMBAL heavy 78,255 /
+55,908 -> 51,918 / 31,361; CYMBAL heavy with the plunk 84,422 / 61,719 -> 58,085 / 37,172; KICK default 29,270 / 15,649
+-> 29,494 / 15,849 (the per-sample HALF test: +200 a block on every other type). A HAT at rest under METAL: 10,888.
+`EXPECT` (cycles) was not moved with these: REVIEW-v0.53 2E-B1.
+
