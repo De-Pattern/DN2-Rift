@@ -763,7 +763,7 @@ def build() -> str:
     if STM:
         s.append("<h2 id=\"strata\">STRATA</h2>")
         s.append(p("Sound made of matter: twelve partials of a material that act on each other. Page 1 (MATTER) chooses the material and how its partials behave together; page 2 (SPECTRAL) bends and colours them; page 3 (TIME) decides how they are born, live and die, and the seed that gives each sound its hidden structure.",
-                   "<b>How to approach it:</b> start from the defaults: a plain harmonic tone. Turn SCAN through the materials (glass, bar, plate, bell...) and DETH for how long they ring. Then COHE for clang, EROD for crumbling, SETL for a sound that settles or falls apart, SPRD for partials entering one by one. Change SEED for another version of the same patch; p-lock it per step.",
+                   "<b>How to approach it:</b> start from the defaults: a plain harmonic tone that holds while the key is down (DETH 127 from v0.55; before, it rang out in about two seconds). Turn SCAN through the materials (glass, bar, plate, bell...) and DETH for how long they ring. Then COHE for clang, EROD for crumbling, SETL for a sound that settles or falls apart, SPRD for partials entering one by one. Change SEED for another version of the same patch; p-lock it per step.",
                    "<b>Like every RIFT synth:</b> a trig starts it; it keeps sounding while the track's AMP lets it, so shape it with the AMP envelope. With every mechanism at full it costs about as much as FASCIA."))
         s.append(p("<span class=\"credit\">Concept: De-Pattern; mechanisms after Forge TME's VHIKK (our own code).</span>"))
         s.append(table(STM, STRATA))
