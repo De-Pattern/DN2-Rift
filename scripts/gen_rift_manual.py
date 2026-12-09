@@ -942,7 +942,7 @@ def build() -> str:
 
 
 VERSIONS = [
-    ("0.53", "SMOOTH", ["JUNCTION's HAT costs the DSP far less: its network runs at half the rate, smoothed back up, under its METAL layer, so the sound is the same (measured within a tenth of a dB in every band). CYMBAL is lighter through QUAL ECO.",
+    ("0.53", "SMOOTH", ["JUNCTION's HAT costs the DSP far less: its network runs at half the rate, smoothed back up, under its METAL layer, so it sounds the same: within a tenth of a dB in every band from 187 Hz up and after its first 5 ms. Its first milliseconds and its lowest end can differ a little, most with SLEW high on a high note or PROBE or PNCH at the top. CYMBAL is lighter through QUAL ECO.",
                         "JUNCTION loads with QUAL on ECO for every type (fewer junctions in the network, lighter on the DSP). Turn QUAL to NORM for the full network. Sounds you saved keep their QUAL.",
                         "Together: a JUNCTION HAT at its defaults costs about 43% less than in v0.52, a CYMBAL about 25% less, and every other type a little less.",
                         "No more clicks when the DSP runs short of time. When a voice had to sit out a moment (0.7 ms) under heavy load, it dropped to silence and came back at full level, a click. Now it fades out and back in over that moment: a tiny dip, no click. Every RIFT machine, and the stock tracks beside them, are covered.",

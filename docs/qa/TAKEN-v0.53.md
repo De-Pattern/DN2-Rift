@@ -49,9 +49,9 @@
 | item | decision | how / why |
 |---|---|---|
 | The 2026-12-08 fade report: JUNCTION HAT and CYMBAL glitch and skip; the owner: "serious optimization ... like an official elektron fw machine" | taken | measured per type in run-mode steps a block: HAT 54k strike / 36k ringing, CYMBAL 61k / 43k (KICK 32k / 16k); over half of it the network's edges, every sample. `junction.live.HALF`: HAT's and CYMBAL's network on every other sample (twice the rotation step, losses squared, the junction's transfer 1 - (1 - tr)^2, the injection doubled), the samples between a four-point half-band (9/16, -1/16), one step late. The owner chose it from the renders (HAT nearly identical: same band levels, difference 23 dB down; CYMBAL the same tone, a different shimmer). HALF False is v0.53's model. The DSP equals its model bit for bit (run mode, every type, CYMBAL's plunk, SNARE's wires, CLAP's hands) |
-| The owner: JUNCTION loads with QUAL ECO, every type; NORM by hand | taken | `machines.OPT_DEFAULTS` QUAL 1, `names.defaults` 95. Saved sounds keep their QUAL. With HALF, at default: HAT 20.4k steps a block (v0.53 35.8k), CYMBAL 19.0k (42.9k), KICK 15.2k (16.4k); strikes HAT 35k (54k), CYMBAL 35k (61k) |
+| The owner: JUNCTION loads with QUAL ECO, every type; NORM by hand | taken | `machines.OPT_DEFAULTS` QUAL 1, `names.defaults` 95. Saved sounds keep their QUAL. At default (with HALF on HAT alone, as shipped): HAT 20.4k steps a block ringing (v0.52 35.8k), CYMBAL 32.1k (42.9k), KICK 15.2k (16.4k); strikes HAT 34.2k (54k), CYMBAL 47.3k (61k) |
 | The DSP upload's room | taken, and a warning | HALF took the DSP image 43 bytes past the 1 MiB upload buffer. Back under with no change to any sound: net emitted once, the type index kept for the layers' tests (a dead load removed), the guard's cost-word address computed once, CLICKLESS's loops at two a pass. 27 bytes left: v0.55 must free room before it adds code (candidates: the other unrolled loops that run only on rare blocks; FASCIA's tables over the link) |
-| HALF's DC blocker | taken | the pole kept as it is (25 Hz becomes 50 Hz at the half rate: nothing in a hat or cymbal is there), which saved room |
+| HALF's DC blocker | taken | the pole kept as it is. (Corrected by REVIEW-v0.53-3 3D-B1: at the half rate the same constant is a 12.5 Hz corner, not 50 Hz; part of a half-rate HAT's low-end and first-millisecond difference, see below), which saved room |
 
 ## From REVIEW-v0.53-2 (qa/v0.53 at 12a93d38, 2026-12-08)
 
@@ -70,3 +70,14 @@
 | 2O-1: rest HAT's network once METAL covers it | deferred | v0.54, with likeness by the charter's method |
 | 2Y-C1: the symbols regex's blind spots | deferred | v0.54 |
 | Q-R-14: the master volume after the clip | deferred | v0.54: a read of where mclip sits against the master volume |
+
+## From REVIEW-v0.53-3 (qa/v0.53 at bbac2186, 2026-12-08, during the gate)
+
+| item | decision | how / why |
+|---|---|---|
+| 3D-B1: the half-rate HAT's first millisecond and low end are not v0.52's (default: -0.9 dB first ms on NORM, sub-60 Hz +8 dB at 55 dB under the hat; edge panels SLEW high on a high note, PROBE or PNCH at the top: up to +4.6 dB over the first 75 ms) | taken as QA's choice 1 for v0.53, the fix for v0.54 | v0.53 was on its gate. The manual and the announcement now say where a HAT differs (its first milliseconds and its lowest end, on extreme SLEW, PROBE or PNCH settings). v0.54: the matched pole (DC_R^2 on a half-rate hit) with 2H-B2's even injection, measured with QA's unwindowed onset and sub-187 Hz checks (`docs/qa/v0.53-pass3/`); HAT goes back to full rate if those do not bring it within the charter |
+| 3E-B1: at the ECO default every strike is asked 1.5 to 2 times its cost | deferred to v0.54 | the slot's own last strike as the expectation (QA's simpler way), with the room work |
+| 3E-C1: HAT's 70,000 is arithmetic, not a measured cycle count | deferred to v0.54 | an rprof strike of the heavy HAT panel, and a gate step holding EXPECT to a measured strike for every type |
+| 3G-C1: no case fails for the kept cost's new place | deferred to v0.54 | a JUNCTION strike met by its deadline, its cost word unchanged, with the old order as the control |
+| The stale comments (live.py "two fifths of CYMBAL's", program.py "HAT and CYMBAL", guard.py MAX(R9, R9)) | v0.54 | comments only; v0.53's source is frozen on its gate |
+| Q-R-14 | deferred to v0.54 | the announcement promises no order of clip and master volume |
