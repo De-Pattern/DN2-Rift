@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-09T10:12:53+00:00",
+ "updated": "2026-12-09T10:15:07+00:00",
  "note": "Gating on the owner's laptop runner (v0.54, source 83884ef).",
  "gates": [
   {
    "label": "v0.54 \u00b7 full gate (laptop)",
-   "done": 70,
+   "done": 71,
    "total": 75,
-   "frac": 0.933,
+   "frac": 0.947,
    "status": "running: waverider_menu",
    "state": "run",
    "last": [
-    "MSTR DRIVE: the overdrive knob by stock's path, into LONGHAND (coupled ColdFire): the master overdrive ",
     "HEAPTRAP: its negative control (ColdFire): stock's free called on the allocator's own state: the guard ",
     "STRT/LEN/LOOP fine records swapped in and out (ColdFire): 28/28 passed: STRT/LEN/LOOP carry FREQ's fine",
-    "STRT's knob against stock's fine FREQ (ColdFire): 1/1 cases; every knob step whose inputs a stock FREQ "
+    "STRT's knob against stock's fine FREQ (ColdFire): 1/1 cases; every knob step whose inputs a stock FREQ ",
+    "sample link (ColdFire): save, fast (a lost packet resent); every byte loaded and saved; the frame's rou"
    ],
-   "log_written": "05:10"
+   "log_written": "05:13"
   }
  ]
 }
