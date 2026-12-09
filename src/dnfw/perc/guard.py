@@ -119,11 +119,13 @@ KEPT_OFF = 0x2DE164
 # cap for good: a met voice then waited for 250,000 cycles free whatever it really cost, and a held note stayed out)
 KILL0 = 0x2DE168
 JTYPE = 0x2DE16C                 # RIFT v0.54 (3E-B1): the TYPE record JUNCTION's expect read this block (STRIKE below)
+TRIGNOW = 0x2DE170               # RIFT v0.55: the slots struck this block (keep_triggers; the rest's test)
+TRIGPREV = 0x2DE174              # RIFT v0.55: and the block before
 DEAD_COST = True
 OFF_WORD = 0x25C4B0              # the frame's note-off word (perc.program.OFF_WORD, silt's, ligature's)
 # (R-C1) after idle_load's state (dsp.IDLE_STATE_DM + IDLE_STATE_BYTES) and before PERC's (dsp.PERC_STATE_DM), inside
 # the state block's zeroed load (dsp.STATE_DM .. + STATE_BYTES); test_waverider_dsp holds these against dsp
-assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= KEPT_C0 and KEPT_C2 + 4 <= SILT_CLEAN and SILT_CLEAN + 4 <= HARD and KILLS + 4 <= KEPT_OFF and KEPT_OFF + 4 <= KILL0 and KILL0 + 4 <= JTYPE and JTYPE + 4 <= 0x2DE180
+assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= KEPT_C0 and KEPT_C2 + 4 <= SILT_CLEAN and SILT_CLEAN + 4 <= HARD and KILLS + 4 <= KEPT_OFF and KEPT_OFF + 4 <= KILL0 and KILL0 + 4 <= JTYPE and JTYPE + 4 <= TRIGNOW and TRIGPREV + 4 <= 0x2DE180
 END = GUARD + 0x100
 assert END <= 0x2DE100, "the guard's words end where idle_load's state begins (dsp.IDLE_STATE_DM)"   # (the v0.34 review's C4)
 STAMP_SHIFT = 24                 # RIFT v0.31: a shared walk's cost word: the cycles (bits 0..23), its machine's stamp above
@@ -227,6 +229,11 @@ def keep_triggers(p, trig_word: int) -> None:
     p.st(trig_word, 1)
     p.iconst(0, 0)
     p.st(KEPT, 0)
+    if REST_HOLD:                              # RIFT v0.55: the strikes of this block and the last (the rest's test)
+        p.ld(0, TRIGNOW)
+        p.st(TRIGPREV, 0)
+        p.lsh(1, 1, -16)
+        p.st(TRIGNOW, 1)
     # RIFT v0.52 (the v0.52 review's N-B1): and the note-offs a left-out slot did not read, delivered now; (its second
     # pass's K-B1) not to a slot with a note this block: a note wins, as the walk's own rule (mnm_ages)
     p.ld(0, KEPT_OFF)
@@ -813,6 +820,11 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                         p.iop(12, 12, "+", 11)
                         p.sti(0, 4, 12)
                     p.if_(12, "LE", 11, lambda: (p.iconst(13, 1 << 29), p.iop(8, 8, "MAX", 13)), back, kind="i")
+                # (qr12 at K 1: a pad left out on the blocks other tracks strike, every second block, rested 32: a
+                # strike's block is a burst, not the steady overload a rest is for. So a left-out block that had strikes
+                # in it never starts a rest)
+                p.ld(12, TRIGPREV)
+                p.ifz(12, "NE", lambda: p.iconst(13, 0))
                 p.ifz(13, "NE", was_out)
                 slot_word(strikes + KEEP_OFF, 11)
                 p.ldi(11, 0, 4, "kept until this block")
