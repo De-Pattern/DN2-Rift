@@ -59,14 +59,19 @@ DETH / 127)`: 1.86 s at 70); `src/dnfw/fascia/machines.py` 52-60 (the vibraphone
   selection. Before that work: the reporter's words fit the init patch.
 - **What the player meets.** Picks STRATA (the manual's heading for its time page is BIRTH AND DEATH; "DETH: ring
   time; 127 holds"), holds a key for a pad, and it is gone in a second. Nothing on the screen says the machine is
-  ringing down by design; the stock machines beside it hold with the key. FASCIA's is a vibraphone and reads as
+  ringing down by design; the stock synth machines beside it hold with the key (as far as I know; not checked on
+  a unit). FASCIA's is a vibraphone and reads as
   one, but a player who expects a held synth voice meets the same thing.
 - **This does not explain the HAT and CYMBAL half** of Q-R-13 ("glitch and skip"), nor a fade on a patch the
   player set to hold. It is the cheapest thing to rule in or out: one question to the reporter (is it the patch as
   selected? does DETH 127 hold?).
 - **Choices** (the sound is the owner's): STRATA's default DETH at 127 (held), so the first note of a pad machine
   holds and DETH turned down is the player's choice; or keep it and say so in the quick guide's FIRST SOUND line.
-  One number in `DEFAULTS` and its DSL twin; no DSP bytes.
+  One number in `strata.live.DEFAULTS` and `strata.machines.KNOB_DEFAULTS` (the words MACHINE SEL writes); no DSP
+  bytes.
+- **For the owner's ear** (`docs/qa/v0.54/render.py`, the models, note 60 held 4 s, sent to him, not committed):
+  STRATA as selected (DETH 70), STRATA with DETH 127 (peak 0.87 for 0.75: it also plays louder, since nothing has
+  rung down by the time the partials are all in), FASCIA as selected.
 
 ### S-B1 (B; steps measured, the table's place in steps arithmetic): a strike after a lighter one of the same TYPE record is under-expected
 
@@ -197,8 +202,9 @@ Q-R-13 points). Read: `smp_machine_commit` (`rec.c` 1248-1340) and the defaults 
 the STRATA and FASCIA init patches held. **Next in turn: the rest of the machine pages (the screens of each machine
 against the owner's rules, in the emulator), then each engine.**
 
-- **Does stock have this and is ours weaker?** Stock's machines hold with the key at their init patch. STRATA's
-  does not (P-B1). That is weaker from the player's seat, whatever the model's reasons.
+- **Does stock have this and is ours weaker?** As far as I know (not checked on a unit or in the image), stock's
+  tonal machines hold with the key at their init patch and only its drum machine rings down. STRATA is offered as a
+  synth and its init patch does not hold (P-B1). That is weaker from the player's seat, whatever the model's reasons.
 - **Measured or assumed?** `EXPECT` is now measured per type (TAKEN 3E-C1, rprof; KICK covered by 1 %). The 1.25
   and the half-table floor of STRIKE_EXPECT are chosen, not measured against panels: S-B1 is that measurement.
   VOICES 1 at MACHINE SEL is the owner's decision; it is on the quick guide.
@@ -242,7 +248,8 @@ None done, none proposed: v0.54 adds no engine work and this pass had no cost mo
   are fresh from their programs (the gate's `code-fresh`): the generated files were not read.
 - The screens in the emulator (no bench): the diff changes no drawing code.
 - Whether stock's malloc has a second exit (G-C2); whether a kept strike (`TRIG_KEPT`) re-enters the trigger word
-  on its next block so `guard_expect` and `keep` see it (read as far as the leaf, not the walk's `keep_struck`).
+  on its next block so `guard_expect` and `keep` see it (`keep_struck` keeps the slot's bit in `KEPT`; where `KEPT`
+  is put back into the word the leaf tests was not followed).
 - Pitch and velocity in S-B1 (note 60, one velocity); retriggers while a voice rings (REVIEW-v0.53-3 measured HAT's
   at 34,184 steps against a 46,472 strike: a fresh strike after a run of retriggers is the same under case).
 - The bench's feedback folder itself (`De-Pattern/DN2-Rift-bench` is not reachable from this scheduled run).
