@@ -733,7 +733,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,koff,qwrap,dtail,dkept,dstrike,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -920,6 +920,8 @@ def main(argv=None):
                                lambda: step_dkept(warm(), sound, machines)),
                               ("dstrike", "3E-B1: a JUNCTION strike expected at its last measured strike of the TYPE, not the table; controls (RIFT v0.54)",
                                lambda: step_dstrike(warm(), sound, machines)),
+                              ("grest", "the guard's rest: an overloaded walk voice out 32 blocks and back 64, not one in three; K 1.5 untouched (RIFT v0.55)",
+                               lambda: step_grest(warm(), sound, machines)),
                               ("koff", "a kept note-off is not delivered to a slot with a note that block (K-B1; RIFT v0.52)",
                                lambda: step_koff(warm(), sound, machines)),
                               ("fdead", "QA's Finding A: a held FASCIA note the deadline met once plays on from the next block, a control (RIFT v0.52)",
@@ -6703,6 +6705,119 @@ def step_dstrike(init, sound, machines) -> dict:
             checks[f"{ty} {case}: " + ("the strike plays" if plays else "the table speaks: left out")] = \
                 (left == 0) if plays else (left > 0)
     checks["a type with room between its measure and its table was tested"] = tested > 0
+    for k, v in checks.items():
+        print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+def step_grest(init, sound, machines) -> dict:
+    """RIFT v0.55 (the owner, 2026-12-09, render D; QA's guard-cadence note): the guard's rest. QA's scene of 2026-12-08:
+    STRATA (t1) and the FASCIA pad 08_glass_harmonica (t4) held from block 2, JUNCTION HAT OPEN 127 (t2) and CYMBAL
+    RING 127 (t3) struck at block 8, SAFE. At K 2 (the overload: v0.53..v0.54 left the pad out one block in three, a
+    500 Hz chop) no track changes between sounding and silent more than twice in any 64 blocks after the hit, the pad
+    rests and comes back (out at least 24 blocks in a row, back at least 48), and the deadline ends nothing. At K 1.5
+    every track sounds every block from its note on (the rest costs nothing where the frame has room). The check's
+    control: v0.54's row (x x . repeated) fails it. 300 blocks (the runner stops near block 350, in any scene)"""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    from dnfw.strata import bench as SB              # noqa: PLC0415
+    from dnfw.junction import bench as DB            # noqa: PLC0415
+    from dnfw.fascia import bench as FB              # noqa: PLC0415
+    P = 666_667
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    pad = fsc_audition()["08_glass_harmonica"][0]
+    skn = SB.panel_knobs()
+    hat = DB.panel_knobs("HAT", OPEN=127, DEC=127)
+    cym = DB.panel_knobs("CYMBAL", RING=127, DEC=127)
+    nb, hit = 300, 8
+    checks, out = {}, {}
+
+    def flips(row, lo, hi):
+        return max((sum(1 for i in range(a + 1, min(a + 64, hi)) if row[i] != row[i - 1]) for a in range(lo, max(lo + 1, hi - 63))),
+                   default=0)
+
+    def runs(row, ch):
+        r, best, cur = [], 0, 0
+        for x in row:
+            cur = cur + 1 if x == ch else 0
+            best = max(best, cur)
+        return best
+    for K in (2.0, 1.5):
+        b_now = {"b": 0}
+        kills = []
+
+        def frame(b):
+            fo = base_frame(sound, machines, t0=FSM.TYPE, trigger=False)
+            trig = []
+            fo.header(FR.MACHINE, 1, STRP.TYPE)
+            for w, ride in zip(SB.knobs_words(skn), SB.RIDES):
+                fo.param(1, FSM.SLOTS[ride][1], w)
+            fo.header(FR.NOTE, 1, FB.note_word(48.0))
+            fo.header(FSP.VEL_OFFSET, 1, 127 << 8)
+            fo.header(FR.MACHINE, 4, FSM.TYPE)
+            for c_, word in FB.panel_words(pad).items():
+                fo.param(4, FSM.SLOTS[c_][1], word)
+            fo.header(FR.NOTE, 4, FB.note_word(55.0))
+            fo.header(FSP.VEL_OFFSET, 4, FB.vel_word(0.9))
+            if b == 2:
+                trig += [1, 4]
+            for t, kn in ((2, hat), (3, cym)):
+                fo.header(FR.MACHINE, t, DDP.TYPE)
+                for w, ride in zip(DB.knobs_words(kn), DB.RIDES):
+                    fo.param(t, FSM.SLOTS[ride][1], w)
+                fo.header(FR.NOTE, t, FB.note_word(60.0))
+                fo.header(FSP.VEL_OFFSET, t, 127 << 8)
+                if b == hit:
+                    trig.append(t)
+            for t in trig:
+                fo.trigger(t, masks=(34,))
+            return fo.to_bytes()
+
+        def clock(r, K=K):
+            base = (b_now["b"] + 1) * P
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r, K=K):
+            kills.append(m2.word(r.state, G.KILLS) or 0)
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, SMg.SETS_MAGIC)
+            m2.poke(r.state, sets + 4, 0)          # SAFE
+        hooks = {dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+
+        def fb(b):
+            b_now["b"] = b
+            return frame(b)
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        rr.pop("state", None)
+        rows = {t: "" for t in range(1, 5)}
+        for b in range(len(rr.get("fsc", []))):
+            fv = rr["fsc"][b]
+            for t in rows:
+                rows[t] += "x" if t in fv and V.peak(fv[t]["out"]) > 1e-4 else "."
+        n = len(rows[1])
+        kn = (kills[-1] - kills[0]) if len(kills) > 1 else 0
+        out[f"K {K}"] = {"blocks": n, "kills": kn, "rows": rows, "halt": rr.get("halt")}
+        for t, r_ in rows.items():
+            print(f"    grest K {K} t{t}: {r_}", flush=True)
+        name = f"K {K}"
+        checks[f"{name}: {nb} blocks run"] = n >= nb
+        checks[f"{name}: the deadline ends nothing"] = kn == 0
+        if K == 2.0:
+            for t, r_ in rows.items():
+                checks[f"{name}: t{t} changes state at most twice in any 64 blocks after the hit"] = flips(r_, hit + 2, n) <= 2
+            pr = rows[4][hit + 2:]
+            checks[f"{name}: the pad rests at least 24 blocks in a row and is back at least 48"] = (
+                runs(pr, ".") >= 24 and runs(pr[pr.find("."):], "x") >= 48)
+        else:
+            for t, r_ in rows.items():
+                start = 3 if t in (1, 4) else hit + 1
+                checks[f"{name}: t{t} sounds every block from its note"] = "." not in r_[start:n]
+    v54 = "xx." * 100
+    checks["control: v0.54's one block in three fails the 64-block check"] = flips(v54, 0, len(v54)) > 2
     for k, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}

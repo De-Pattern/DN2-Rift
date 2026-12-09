@@ -192,6 +192,8 @@ FORGIVE = 64
 # tried again (32: about 21 ms). 0: v0.54's, tried again the next block
 REST_HOLD = 32
 REST_KEEP = 64                    # RIFT v0.55: blocks a voice back from its rest is kept (about 43 ms)
+REST_ARM = 64                     # RIFT v0.55: a voice left out within this many blocks of coming back from a gap rests
+RECENT_OFF = 0xC0                 # RIFT v0.55: RECENT[t] = strikes + RECENT_OFF (fascia.program.Layout.recent)
 KEEP_OFF = 0x80                   # RIFT v0.55: KEEP[t] = strikes + KEEP_OFF (fascia.program.Layout.keep: the walk's
                                   # 16 words after its stolen ones, the routines' return words' place until v0.39)
 BLOCKS = 0x2DE118                 # block_count.asm: the blocks counted (dsp.BLOCKS_DM), at our entry
@@ -773,14 +775,34 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                 p.ldi(13, 0, 4, "its strikes: left out since it last ran (0 at power-on; cleared each block it runs)")
 
                 def was_out():
+                    # (K 1.5 in grest: one left-out block on a strike, then room again; resting it 32 blocks for that
+                    # was a 21 ms hole where v0.54 had a 0.7 ms dip.) Only a voice back from a gap in the last
+                    # REST_ARM blocks (RECENT) rests: one left out block is one block, a second soon after is a rest
+                    slot_word(strikes + RECENT_OFF, 11)
+                    p.ldi(11, 0, 4, "the block it last came back from a gap")
+                    p.ld(12, BLOCKS)
+                    p.iop(12, 12, "-", 11)
+                    p.iconst(11, REST_ARM)
+
+                    def armed():
+                        p.iconst(11, -REST_KEEP)
+                        p.if_(12, "GE", 11, rest_or_back, kind="i")
+                    p.if_(12, "LE", 11, armed, kind="i")
+
+                def rest_or_back():
                     slot_word(AT, 11)
                     p.ldi(11, 0, 4, "the block it last ran")
                     p.ld(12, BLOCKS)
                     p.iop(12, 12, "-", 11)
                     p.iconst(11, REST_HOLD + 1)
 
-                    def back():                # its rest is over: kept REST_KEEP blocks from now
+                    def back():                # its rest is over: kept REST_KEEP blocks from now, armed to their end
                         slot_word(strikes + KEEP_OFF, 11)
+                        p.ld(12, BLOCKS)
+                        p.iconst(11, REST_KEEP)
+                        p.iop(12, 12, "+", 11)
+                        p.sti(0, 4, 12)
+                        slot_word(strikes + RECENT_OFF, 11)
                         p.ld(12, BLOCKS)
                         p.iconst(11, REST_KEEP)
                         p.iop(12, 12, "+", 11)
@@ -978,6 +1000,16 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                 def fade_in():
                     from . import program as _PPg
                     p.comment("v0.53: back after a left-out block: a fade in over this block")
+                    if REST_HOLD:                  # RIFT v0.55: and when (RECENT, the rest's arming), unless a rest's
+                        p.ld(9, t_word)            # end set it later already
+                        p.lsh(9, 9, 2)
+                        p.iconst(10, strikes + RECENT_OFF)
+                        p.iop(10, 10, "+", 9)
+                        p.seti(4, 10)
+                        p.ldi(10, 0, 4)
+                        p.ld(11, BLOCKS)
+                        p.iop(10, 11, "-", 10)
+                        p.ifz(10, "GT", lambda: p.sti(0, 4, 11))
                     p.ld(9, t_word)
                     p.lsh(9, 9, 2)
                     p.iconst(10, _PPg.BUFFERS)

@@ -213,7 +213,9 @@ class Layout:
         self.lasttype = stolen + 0x40 + 0x80     # RIFT: each slot's machine type last block (16 words)
         self.keep = stolen + 0x40                # RIFT v0.55: each slot's REST_KEEP end (perc.guard; 16 words)
         from ..perc import guard as _Gk
-        assert self.keep == strikes + _Gk.KEEP_OFF and self.keep + 0x40 <= self.lasttype
+        self.recent = stolen + 0x80              # RIFT v0.55: each slot's last return from a gap (perc.guard; 16 words)
+        assert self.keep == strikes + _Gk.KEEP_OFF and self.recent == strikes + _Gk.RECENT_OFF
+        assert self.keep + 0x40 <= self.recent and self.recent + 0x40 <= self.lasttype
         at = scratch
         self.C = {}
         for name in _sc_order():                 # the words, the most used first (HOT_WORDS)
