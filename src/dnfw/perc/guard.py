@@ -175,8 +175,8 @@ AT = LASTS + 0x40
 RUN = LASTS + 0x80
 # RIFT v0.54 (REVIEW-v0.53-3's 3E-B1: at the ECO default every JUNCTION strike was asked 1.5 to 2 times its cost):
 # STRIKE[t] a JUNCTION slot's last strike, measured (bits 0..23) with its TYPE record (above bit 24), kept in gafters on
-# a strike block the deadline did not meet; the next strike of the same TYPE record is expected at it x 1.25 (no less
-# than half the type's table), any other at the table (junction.program.guard_expect). JTYPE: the TYPE record
+# a strike block the deadline did not meet; the next strike of the same TYPE record is expected at it x 1.25 (between
+# half the type's table and the table), any other at the table (junction.program.guard_expect). JTYPE: the TYPE record
 # guard_expect read this block, for gafters. False: v0.53's table alone
 STRIKE_EXPECT = True
 STRIKE = LASTS + 0xC0

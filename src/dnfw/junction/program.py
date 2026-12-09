@@ -2163,7 +2163,7 @@ def guard_expect(t_word: int):
             p.if_(4, "GE", 12, in_type, kind="i")
         if G.STRIKE_EXPECT:
             # RIFT v0.54 (REVIEW-v0.53-3's 3E-B1): the slot's last strike of this TYPE record, measured (perc.guard
-            # STRIKE, kept by gafters), x 1.25, no less than half the table; none kept, or another record: the table
+            # STRIKE, kept by gafters), x 1.25, between half the table and the table; none kept, or another record: the table
             p.st(G.JTYPE, 4)
             p.ld(11, t_word)
             p.lsh(11, 11, 2)
@@ -2180,7 +2180,8 @@ def guard_expect(t_word: int):
                 def measured():
                     p.lsh(12, 13, -2)
                     p.iop(13, 13, "+", 12)
-                    p.lsh(12, 10, -1)
+                    p.iop(13, 13, "MIN", 10)       # never over the table (the runner's dcrush at K 2: a slower unit's
+                    p.lsh(12, 10, -1)              # true strikes over it let the walk's first slots crowd out its last)
                     p.iop(10, 13, "MAX", 12)
                 p.ifz(13, "NE", measured)
             p.if_(12, "EQ", 4, same, kind="i")
