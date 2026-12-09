@@ -241,8 +241,7 @@ def _track(p: Prog, S: SLayout) -> None:
             p.e("R9 = R9 - R10;")
             p.sti(0, 5, 9)
             p.ld(8, G.SKIPS)
-            p.iconst(9, 1)
-            p.iop(8, 8, "+", 9)
+            p.inc(8)                          # RIFT v0.56: was R9 = 1; R8 += R9
             p.st(G.SKIPS, 8)
             # RIFT (the owner on v0.27: SMEAR cuts out, no CPU on its page): the slot flagged for the
             # pages' CPU marker, as guard.skipped() does for every other machine

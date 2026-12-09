@@ -2368,7 +2368,7 @@ static int set_draw(void *c)
     TEXT(c, FONT, 6, 43, 0, "%s", "GUARD");
     TEXT(c, FONT, 92, 43, CENTRED, "%s", guard_name[g]);
     TEXT(c, FONT, 6, 32, 0, "%s", "MSTR DRIVE");          /* RIFT v0.53: the master overdrive knob: stock's, or Longhand */
-    TEXT(c, FONT, 92, 32, CENTRED, "%s", jmp_clip ? "LONGHAND" : "STOCK");
+    TEXT(c, FONT, 92, 32, CENTRED, "%s", jmp_clip ? "TAPE" : "STOCK");   /* RIFT v0.56: TAPE in LONGHAND's place */
     box(c, 64, row ? 30 : 41, 121, row ? 40 : 51, 0);
     if (!row) {
         if (g > 0)
@@ -2402,8 +2402,8 @@ static int set_draw(void *c)
         LABEL(c, 64, 20, "%s", guard_say0[g]);
         LABEL(c, 64, 13, "%s", guard_say1[g]);
     } else {
-        LABEL(c, 64, 20, "%s", jmp_clip ? "OVERDRIVE KNOB: A WARM" : "OVERDRIVE AND CLIP AS");
-        LABEL(c, 64, 13, "%s", jmp_clip ? "SINE, NEVER PAST 0 DB" : "STOCK: HARD AT 0 DB");
+        LABEL(c, 64, 20, "%s", jmp_clip ? "KNOB: AIRWINDOWS TAPE" : "OVERDRIVE AND CLIP AS");
+        LABEL(c, 64, 13, "%s", jmp_clip ? "INTO A SOFT CLIP" : "STOCK: HARD AT 0 DB");
     }
     extern volatile u16 smp_kills;
     if (smp_func_held && smp_gtime_seen && (int)(smp_periods - smp_gtime_seen) < 1500)

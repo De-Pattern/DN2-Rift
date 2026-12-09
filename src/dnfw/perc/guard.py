@@ -1056,8 +1056,7 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                 p.iop(10, 10, "+", 9)
                 p.seti(5, 10)
                 p.ldi(8, 0, 5, "the block it last ran")
-                p.iconst(12, 1)
-                p.iop(8, 8, "+", 12)
+                p.inc(8)                          # RIFT v0.56: was R12 = 1; R8 += R12
                 p.ld(11, BLOCKS)
                 p.iconst(10, 0)
                 p.if_(8, "NE", 11, lambda: p.iconst(10, 1), kind="i")     # a gap
@@ -1174,8 +1173,7 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
             p.iop(9, 10, "+", 9)
             p.seti(4, 9)
             p.ldi(9, 0, 4)
-            p.iconst(10, 1)
-            p.iop(9, 10, "+", 9)
+            p.inc(9)                          # RIFT v0.56: was R10 = 1; R9 += R10
             p.sti(0, 4, 9)
             p.st(GSTRK, 9)                     # RIFT v0.32: the strikes, for the easing below
             p.iconst(10, steal_at)
@@ -1228,8 +1226,7 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
     p.iconst(12, EASE_AT)
     p.if_(11, "LE", 12, ease, kind="i")
     p.ld(8, SKIPS)
-    p.iconst(9, 1)
-    p.iop(8, 8, "+", 9)
+    p.inc(8)                          # RIFT v0.56: was R9 = 1; R8 += R9
     p.st(SKIPS, 8)
     p.ld(9, t_word)                            # v0.30: and which slot, for the page's CPU flag
     p.iconst(10, 1)
@@ -1307,8 +1304,7 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
         p.iop(10, 10, "+", 9)
         p.seti(5, 10)
         p.ldi(10, 0, 5, "the block it last ran")
-        p.iconst(12, 1)
-        p.iop(10, 10, "+", 12)
+        p.inc(10)                          # RIFT v0.56: was R12 = 1; R10 += R12
         p.ld(11, BLOCKS)
         p.if_(10, "NE", 11, lambda: p.iconst(8, 0), kind="i")
         p.iconst(12, 0x7FFFFFFF)

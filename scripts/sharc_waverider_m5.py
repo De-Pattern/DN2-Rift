@@ -3413,8 +3413,9 @@ def step_pvmix(snap, m2mach, m5: Image, stock: Image) -> dict:
         return [mem.get(SM.MIX_BUF + 4 * k) for k in range(64)], mem.get(C["pva"]), mem.get(C["pvn"])
 
     own = {C[w] for w in ("pva", "pvn", "pvk", "pvs0", "pvs1", "pvs2", "pvs3", "pvs12", "pvs13", "pvsi", "pvsa",
-                          "pvl0", "pvln", "pvg", "pvw", "pvdg", "pvdw")}
+                          "pvl0", "pvln")}
     own |= {SM.MAIN_TAP + 4 * k for k in range(64)}     # v0.37: the MAIN tap is the preview's too
+    own |= set(range(SM.MDRV, SM.MDRV + 0x100, 4))     # RIFT v0.56: MSTR DRIVE's words (the glide, the saves, TAPE's)
     out, checks = {}, {}
     # v0.59 MON: on, IN, armed (1) / recording (2): the input added; off, MAIN (1), a track (2),
     # idle (0) or done (3): nothing (each its own case, so a MON that ignored any of them fails)
@@ -3484,8 +3485,8 @@ def step_pvmix(snap, m2mach, m5: Image, stock: Image) -> dict:
         rs, hs, _ = run(stock, 0, want)
         ok = hs[0] == "stop" and hm[0] == "stop"
         got = mix(rm)
-        on = sets[0] == SM.SETS_MAGIC and bool(sets[2] & 1)
-        checks[f"{name}: the mix as the model's"] = ok and got == want
+        on = sets[0] == SM.SETS_MAGIC and bool(sets[2] & 1) and SP.LONGHAND   # (RIFT v0.56: LONGHAND's code out: its
+        checks[f"{name}: the mix as the model's"] = ok and got == want       # word, bit 0, leaves the mix as stock)
         diffk = {k for k in set(rs.state.uregs) | set(rm.state.uregs) if rs.state.uregs.get(k) != rm.state.uregs.get(k)}
         # (the clip's loop runs the emulator's multiplier on data it merges at the loop's head: it may leave ASTATX's
         # MN/MV/MU/MI (bits 6..9) not known after pvmix restores ASTAT, which the hardware restores whole. Allowed
@@ -3512,6 +3513,95 @@ def step_pvmix(snap, m2mach, m5: Image, stock: Image) -> dict:
             checks[f"{name}: the MAIN tap holds the driven mix (what is heard)"] = ok and tap == want
         else:
             checks[f"{name}: the mix untouched"] = ok and got == loud and want == loud
+
+    # RIFT v0.56 MSTR DRIVE TAPE (the SETS word 2 | the knob << 8): block after block, the state carried (TAPE's
+    # rollers, head bumps, biquads and clips, and the glide, in SM.MDRV) from each emulated block to the next as the
+    # model carries it: every block's mix as the model's bit for bit, never past ClipSoftly's 0.955, the MAIN tap
+    # the driven mix, every register as stock's (ASTATX's multiplier flags as above). The blocks: a sine at -1 dBFS,
+    # then -2..+2 (6 dB past full scale), then silence (the state's tail), the knob moving between them
+    import math as _m
+    MD0, MD1 = SM.MDRV, SM.MDRV + 0x100
+    blocks = [[fbits(0.89 * _m.sin(2 * _m.pi * (k % 32) / 32 * (1 + k // 32))) for k in range(64)], loud,
+              [fbits(0.89 * _m.sin(2 * _m.pi * 3 * (k % 32) / 32 + 1.0)) for k in range(64)], [0] * 64]
+    for kn_seq in ((0, 0, 0, 0), (127, 127, 127, 127), (64, 127, 30, 300)):
+        from dnfw.perc.dsl import Mem
+        mem = Mem(lambda a: 0)
+        carry = {}
+        tname = f"TAPE knobs {'/'.join(map(str, kn_seq))}"
+        good = True
+        for b, (blk, kn) in enumerate(zip(blocks, kn_seq)):
+            sets = (SM.SETS_MAGIC, 1, 2 | kn << 8)
+            poke_sets(mem.put, sets)
+            for k in range(64):
+                mem.put(SM.MIX_BUF + 4 * k, blk[k])
+            mem.put(C["pvn"], 0)
+            SP.pvmix_run(L, mem)
+            want = [mem.get(SM.MIX_BUF + 4 * k) for k in range(64)]
+            r = init_on(snap, m2mach, m5).fresh_call(dsp.PVMIX_SITE_SW, regs=regs)
+            for a_, v_ in carry.items():
+                m2.poke(r.state, a_, v_)
+            poke_sets(lambda a, v: m2.poke(r.state, a, v), sets)
+            for k in range(64):
+                m2.poke(r.state, SM.MIX_BUF + 4 * k, blk[k])
+            m2.poke(r.state, C["pvn"], 0)
+            hm = fx.run(r, 400000, fx.Fixups(), stop_at=[0x1C9D3F])
+            if hm[0] == "stop":
+                if r.state.call_stack and r.state.call_stack[-1] == dsp.PVMIX_SW + (len(dsp.pvmix_object()) - 6) // 2:
+                    r.state.call_stack[-1] = 0x1C9FDB
+                hm = fx.run(r, 200000, fx.Fixups(), stop_at=[0x1C9FDB])
+            rs, hs, _ = run(stock, 0, want)
+            ok = hs[0] == "stop" and hm[0] == "stop"
+            got = mix(r)
+            saves = {SM.MDRV_AT[w] for w in SM.MDRV_WORDS if w.startswith("pvs")}   # (the registers' saves: the
+            st_at = [a_ for a_ in range(MD0, MD1, 4) if a_ not in saves]            # model runs no save)
+            st_m = [m2.word(r.state, a_) or 0 for a_ in st_at]
+            st_w = [mem.get(a_) for a_ in st_at]
+            carry = dict(zip(st_at, st_m))
+            diffk = {k for k in set(rs.state.uregs) | set(r.state.uregs) if rs.state.uregs.get(k) != r.state.uregs.get(k)}
+            ax = 118
+            a_s, a_m = rs.state.uregs.get(ax), r.state.uregs.get(ax)
+            astat_ok = (diffk <= {ax} and (ax not in diffk or (hasattr(a_s, "mask") and hasattr(a_m, "mask")
+                        and (a_s.bits & a_s.mask & a_m.mask) == (a_m.bits & a_s.mask & a_m.mask)
+                        and (a_s.mask & ~a_m.mask & 0xFFFFFFFF) & ~0x3C0 == 0)))
+            ys = [fval(w) for w in got]
+            tap = [m2.word(r.state, SM.MAIN_TAP + 4 * k) or 0 for k in range(64)]
+            this = {"the mix as the model's": ok and got == want,
+                    "TAPE's state and the glide as the model's": ok and st_m == st_w,
+                    "never past ClipSoftly's 0.955": ok and max(abs(y) for y in ys) <= 0.9549926,
+                    "the MAIN tap the driven mix": ok and tap == want,
+                    "every register as stock's (ASTATX's multiplier flags: see above)": ok and astat_ok}
+            if b == 3:
+                # (Tape's head bump rings down over a second or so, as airwindows' own: under -20 dBFS here)
+                this["silence in: only the head bump's ring-down (under -20 dBFS)"] = ok and max(abs(y) for y in ys) < 0.1
+            for k_, v_ in this.items():
+                if not v_:
+                    good = False
+                    checks[f"{tname}: block {b}: {k_}"] = False
+            out[f"{tname} block {b}"] = {"peak": max(abs(y) for y in ys) if ys else None,
+                                        "regs_differing": sorted(str(k) for k in diffk)}
+        checks[f"{tname}: four blocks, state carried: each block's mix and state as the model's, never past 0.955, "
+               "the tap the driven mix, every register as stock's"] = good
+    # RIFT v0.56: MSTR DRIVE's glide no longer sits on REC_STAGE (v0.53..v0.55 had it there: the recorder's staged block
+    # overwrote its start every block): the second of two TAPE blocks (the knob moving) is the same with audio in the stage
+    def two_blocks(junk):
+        carry = {}
+        for b in range(2):
+            r = init_on(snap, m2mach, m5).fresh_call(dsp.PVMIX_SITE_SW, regs=regs)
+            for a_, v_ in carry.items():
+                m2.poke(r.state, a_, v_)
+            poke_sets(lambda a, v: m2.poke(r.state, a, v), (SM.SETS_MAGIC, 1, 2 | (40 if b == 0 else 120) << 8))
+            for k in range(64):
+                m2.poke(r.state, SM.MIX_BUF + 4 * k, loud[k])
+            if b == 1 and junk:
+                for k in range(32):
+                    m2.poke(r.state, SM.REC_STAGE + 4 * k, fbits(0.3 - 0.02 * k))
+            m2.poke(r.state, C["pvn"], 0)
+            fx.run(r, 200000, fx.Fixups(), stop_at=[0x1C9D3F])
+            carry = {a_: (m2.word(r.state, a_) or 0) for a_ in range(MD0, MD1, 4)}
+        return mix(r)
+    clean, junked = two_blocks(False), two_blocks(True)
+    checks["TAPE, a second block with the recorder's stage full of audio: the same mix as with it empty "
+           "(the glide's words off REC_STAGE)"] = clean == junked and any(w != x for w, x in zip(clean, loud))
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 

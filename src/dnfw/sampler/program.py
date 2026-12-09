@@ -13,6 +13,8 @@ pitch (the note, TUNE, the slot's own rate) and the level follow the knobs every
 
 from __future__ import annotations
 
+import math
+
 from ..perc import machines as PM
 from ..perc import program as PP
 from ..perc.dsl import Prog, s32
@@ -53,8 +55,9 @@ SC_WORDS = ("t", "count", "tr", "trig", "sbase", "type", "rate", "kill",
             # frames so far, their limit, source, threshold, its frames' base, the track
             "rst", "rent", "rpos", "rmax", "rsrc", "rthr", "rbase", "rchan", "rpk",
             "rseq", "rmode",                           # v0.15: the last command's sequence; armed on 0 THRES, 1 PLAY
-            "tr0", "note", "segnext",                  # v0.18: TUNE's transposition alone; the note; WERP's boundary
-            "pvg", "pvw", "pvdg", "pvdw")              # RIFT v0.53: MSTR DRIVE's gain and fade, and their steps a sample (a glide over the block)
+            "tr0", "note", "segnext")                  # v0.18: TUNE's transposition alone; the note; WERP's boundary
+# (RIFT v0.53..v0.55 had MSTR DRIVE's glide words here, past the 64 words the scratch has: on REC_STAGE. v0.56: SM.MDRV_AT)
+assert len(SC_WORDS) * 4 <= 0x100 + 4, "the scratch's words: SEGNEXT, the last, shares REC_STAGE's first (set and read within a voice's call)"
 GRAIN = 2048                              # STRETCH's grain, output samples (43 ms); two, half apart
 TEMPO_OFFSET = 216                        # the frame's tempo word: BPM x 120 (docs/modulation-display.md)
 
@@ -63,6 +66,7 @@ class Layout:
     def __init__(self, state: int, scratch: int, pool: int, exp2: int, tables: int = 0, dec: int = 0):
         self.state, self.pool, self.exp2, self.dec = state, pool, exp2, dec
         self.C = {w: scratch + 4 * k for k, w in enumerate(SC_WORDS)}
+        self.C.update(SM.MDRV_AT)                 # RIFT v0.56: MSTR DRIVE's words (and pvmix's extra saves) in L2
         # PM.exp2 reads the table through L.T; v0.18: the DT2 reader's tables (tables_bytes)
         self.T = {"exp2": exp2, "poly": tables, "decim": tables + 4 * POLY_ROWS * POLY_TAPS,
                   "gain": tables + 4 * POLY_ROWS * POLY_TAPS + 16}
@@ -187,8 +191,7 @@ def relatch(p: Prog, L: Layout) -> None:
         p.iconst(12, RELATCH_BLOCKS)
 
         def check():
-            p.iconst(12, 1)
-            p.iop(8, 12, "+", 8)
+            p.inc(8)                          # RIFT v0.56: was R12 = 1; R8 += R12
             p.sti(2, 5, 8)
             p.ld(0, C["type"])               # SLICE or GRID now, and its note still on
             p.iconst(1, 0)
@@ -3294,8 +3297,7 @@ def verify_step(p: Prog, L: Layout) -> None:
 
                     def bad():
                         p.ld(8, K["vsum"])
-                        p.iconst(12, 1)
-                        p.iop(8, 12, "+", 8)
+                        p.inc(8)                          # RIFT v0.56: was R12 = 1; R8 += R12
                         p.st(K["vsum"], 8)
                         p.ld(8, K["vsum2"])
                         p.iconst(12, SM.SCAN_NONE)
@@ -3535,8 +3537,7 @@ def program(L: Layout, next_sw: int, prefix: str = "sm") -> str:
     vs(p, "on", 0)
     p.place(nxt)
     p.ld(0, PP.MNM_SCRATCH + PP.SMP_I)
-    p.iconst(12, 1)
-    p.iop(0, 12, "+", 0)
+    p.inc(0)                          # RIFT v0.56: was R12 = 1; R0 += R12
     p.st(PP.MNM_SCRATCH + PP.SMP_I, 0)
     p.iconst(12, 16)
     p.e("COMP(R0, R12);")
@@ -3571,6 +3572,7 @@ def run_voice(L: Layout, read, t: int, mtype: int, mem=None):
 # stock's. Every register it uses is saved first and restored after, ASTAT included.
 PVMIX_TAIL = (0x5A5A0001, 0x5A5A0002, 0x5A5A0003)    # `R0 = TAIL[k];`: 48-bit placeholders
 PVMIX_SAVE = (0, 1, 2, 3, 12, 13)
+PVMIX_SAVE_TAPE = (4, 5, 6, 7, 8, 9, 10, 11)   # RIFT v0.56: MSTR DRIVE TAPE's (their words in SM.MDRV)
 
 
 PV_LOOP = 1 << 30                           # v0.30: pvln's loop bit
@@ -3735,9 +3737,304 @@ def mclip(p: Prog, L: Layout) -> None:
             p.iop(1, 12, "+", 1)
             p.st(C["pvk"], 1)
         _loop16(p, C, word, 64)
-    p.lsh(12, 1, 31)                           # bit 0 -> the sign bit: on
-    p.iconst(13, 0)
-    p.if_(12, "NE", 13, on, kind="i")
+    def longhand():
+        p.lsh(12, 1, 31)                       # bit 0 -> the sign bit: on
+        p.iconst(13, 0)
+        p.if_(12, "NE", 13, on, kind="i")
+    if TAPE:
+        p.lsh(12, 1, 30)                       # RIFT v0.56: bit 1 -> the sign bit: TAPE (the word 2 | knob << 8)
+        p.ifz(12, "LT", lambda: mtape(p, L), longhand if LONGHAND else None)
+    elif LONGHAND:
+        longhand()
+
+
+# RIFT v0.56 MSTR DRIVE TAPE (the owner, 2026-12-09, of the renders jungle_tapeclip2_*: "it sounds amazing"; LONGHAND
+# replaced or a third choice, his call left to the build: replaced, since both do not fit the DSP's 1 MiB image):
+# airwindows' Tape into ClipSoftly on the master, the overdrive knob for both (dnfw.sampler.tape has the reference and
+# the constants). TAPE False: no TAPE code (v0.55's mclip). LONGHAND: v0.53..v0.55's Longhand (the SETS word's bit 0),
+# kept here to put back (with TAPE False it fits as before)
+TAPE = True
+LONGHAND = False
+
+
+def _spoly(p: Prog) -> None:
+    """F13 = sin(u) / u, F3 = u^2 (|u| <= pi/2): CLIP_SIN by Horner; uses F12"""
+    p.fconst(13, CLIP_SIN[0])
+    for c in CLIP_SIN[1:]:
+        p.fop(13, 13, "*", 3)
+        p.fconst(12, c)
+        p.fop(13, 13, "+", 12)
+
+
+def _tsin(p: Prog) -> None:
+    """F1 = sin(F1 held to +-pi/2); uses F3, F12, F13"""
+    p.fconst(12, CLIP_TOP)
+    p.fop(1, 1, "MIN", 12)
+    p.fconst(13, -CLIP_TOP)
+    p.fop(1, 1, "MAX", 13)
+    p.fop(3, 1, "*", 1)
+    _spoly(p)
+    p.fop(1, 13, "*", 1)
+
+
+def _tasin(p: Prog) -> None:
+    """F1 = arcsin(F1 held to +-1): pi/2 - sqrt(1 - |x|) P(|x|), the sign put back (Abramowitz and Stegun 4.4.45; the
+    root by 1/sqrt's seed and three Newton steps, w held over 1e-20 so its steps stay finite); uses F2, F3, F7, F8,
+    F11, F12, F13"""
+    from . import tape as TP
+    p.fconst(12, 1.0)
+    p.fop(1, 1, "MIN", 12)
+    p.fconst(13, -1.0)
+    p.fop(1, 1, "MAX", 13)
+    p.fconst(12, 0.0)
+    p.fop(2, 12, "-", 1)
+    p.fop(2, 1, "MAX", 2)                      # |x|
+    p.fconst(12, 1.0)
+    p.fop(3, 12, "-", 2)
+    p.fconst(12, 1e-20)
+    p.fop(3, 3, "MAX", 12)                     # w = 1 - |x|
+    p.lsh(13, 3, -1)
+    p.iconst(12, 0x5F3759DF)
+    p.iop(13, 12, "-", 13)                     # 1/sqrt(w)'s seed
+    p.fconst(12, 0.5)
+    p.fop(7, 3, "*", 12)                       # F7 = w / 2, F8 = 1.5 (the caller sets F7..F10 afresh after)
+    p.fconst(8, 1.5)
+    for _ in range(3):
+        p.fop(11, 13, "*", 13)
+        p.fop(11, 11, "*", 7)
+        p.fop(11, 8, "-", 11)
+        p.fop(13, 13, "*", 11)
+    p.fop(3, 3, "*", 13)                       # sqrt(w)
+    a = TP.ASIN_POLY
+    p.fconst(13, a[-1])
+    for c in a[-2::-1]:
+        p.fop(13, 13, "*", 2)
+        p.fconst(12, c)
+        p.fop(13, 13, "+", 12)
+    p.fop(3, 3, "*", 13)
+    p.fconst(12, math.pi / 2)
+    p.fop(3, 12, "-", 3)                       # arcsin |x|
+    p.fconst(12, 0.0)
+    p.if_(1, "LT", 12, lambda: p.fop(3, 12, "-", 3))
+    p.fpass(1, 3)
+
+
+def _tbq(p: Prog, k: int, c) -> None:
+    """F1 = Tape's biquad (b1 0) of F1, its two state words at DM(k, I1), DM(k + 1, I1); uses F2, F3, F12, F13"""
+    p.ldi(2, k, 1)
+    p.ldi(3, k + 1, 1)
+    p.fconst(12, c[0])
+    p.fop(13, 1, "*", 12)
+    p.fop(13, 13, "+", 2)                      # t = x b0 + s0
+    p.fconst(12, c[3])
+    p.fop(2, 13, "*", 12)
+    p.fop(2, 3, "-", 2)                        # s0 = s1 - t a1
+    p.sti(k, 1, 2)
+    p.fconst(12, c[2])
+    p.fop(3, 1, "*", 12)
+    p.fconst(12, c[4])
+    p.fop(2, 13, "*", 12)
+    p.fop(3, 3, "-", 2)                        # s1 = x b2 - t a2
+    p.sti(k + 1, 1, 3)
+    p.fpass(1, 13)
+
+
+def mtape(p: Prog, L: Layout) -> None:
+    """MSTR DRIVE TAPE on MIX_BUF's 64 floats (L 32 then R 32): R1 the SETS word (2 | the knob << 8). Tape's input gain
+    and ClipSoftly's glide in pvg and pvw (their steps pvdg, pvdw) from the last block's to the knob's over the 64
+    words, as Longhand's g and w do. Each word, as dnfw.sampler.tape.sample. Uses R0..R13, I1, I4, pvk, MDRV."""
+    from . import tape as TP
+    C = L.C
+    p.lsh(1, 1, -8)
+    p.iconst(12, 127)
+    p.iop(1, 1, "MIN", 12)                     # the knob, 0..127
+    p.iconst(12, 0)
+    p.float_(2, 1, 12)
+    p.fconst(12, 1.0 / 127.0)
+    p.fop(2, 2, "*", 12)                       # m
+
+    def poly(d, cs):
+        p.fconst(d, cs[-1])
+        for c in cs[-2::-1]:
+            p.fop(d, d, "*", 2)
+            p.fconst(12, c)
+            p.fop(d, d, "+", 12)
+    poly(4, TP.PG_POLY)                        # F4 = the clip's gain, 10^(0.15 m)
+    p.fop(3, 4, "*", 4)                        # F3 = Tape's, 10^(0.3 m)
+    p.ld(13, C["pvg"])
+    p.ld(1, C["pvw"])
+    p.fconst(12, 0.0)
+
+    def first():
+        p.fpass(13, 3)
+        p.fpass(1, 4)
+    p.if_(13, "EQ", 12, first)
+    p.st(C["pvg"], 13)
+    p.st(C["pvw"], 1)
+    p.fconst(0, 1.0 / 64.0)
+    p.fop(3, 3, "-", 13)
+    p.fop(3, 3, "*", 0)
+    p.st(C["pvdg"], 3)
+    p.fop(4, 4, "-", 1)
+    p.fop(4, 4, "*", 0)
+    p.st(C["pvdw"], 4)
+    p.iconst(1, 0)
+    p.st(C["pvk"], 1)
+
+    def word():
+        p.ld(1, C["pvk"])
+        p.lsh(12, 1, 2)
+        p.iconst(13, SM.MIX_BUF)
+        p.iop(13, 13, "+", 12)
+        p.seti(1, 13)
+        p.ldi(0, 0, 1)                         # F0 = x
+        p.lsh(2, 1, -5)
+        p.lsh(2, 2, 6)
+        p.iconst(13, SM.MDRV_CH)
+        p.iop(2, 13, "+", 2)
+        p.seti(4, 2)                           # I4: the channel's state
+        p.iconst(12, 1)
+        p.iop(3, 1, "AND", 12)
+        p.lsh(12, 3, 4)
+        p.lsh(3, 3, 3)
+        p.iop(3, 12, "+", 3)                   # 24 bytes on odd samples: A
+        p.ipass(12, 3)
+        p.iop(2, 12, "+", 2)
+        p.seti(1, 2)                           # I1: this sample's half (B or A)
+        # the mid roller; F4 = the highs
+        p.ldi(1, 0, 1)
+        p.fconst(12, 1.0 - TP.ROLL)
+        p.fop(1, 1, "*", 12)
+        p.fconst(12, TP.ROLL)
+        p.fop(2, 0, "*", 12)
+        p.fop(1, 1, "+", 2)
+        p.sti(0, 1, 1)
+        p.fop(4, 0, "-", 1)
+        # the head bump
+        p.ldi(1, 1, 1)
+        p.fconst(12, 0.05)
+        p.fop(2, 0, "*", 12)
+        p.fop(1, 1, "+", 2)
+        p.fop(2, 1, "*", 1)
+        p.fop(2, 2, "*", 1)
+        p.fconst(12, TP.HEAD_BUMP_FREQ)
+        p.fop(2, 2, "*", 12)
+        p.fop(1, 1, "-", 2)
+        p.call("tsin", lambda: _tsin(p))
+        _tbq(p, 2, TP.BQ_HEAD)
+        p.call("tasin", lambda: _tasin(p))
+        p.sti(1, 1, 1)
+        # the input: F5 = y, F6 = the ground (UnBox)
+        p.fpass(1, 0)
+        p.call("tsin", lambda: _tsin(p))
+        _tbq(p, 4, TP.BQ_IN)
+        p.call("tasin", lambda: _tasin(p))
+        p.fop(6, 0, "-", 1)
+        p.ld(12, C["pvg"])
+        p.ld(13, C["pvdg"])
+        p.fop(12, 12, "+", 13)
+        p.st(C["pvg"], 12)
+        p.fop(5, 1, "*", 12)                   # Slam
+        # Soften: y -= sign(highs) (1 - cos(min(|highs| pi/2, pi/2)))
+        p.fconst(12, 0.0)
+        p.fop(2, 12, "-", 4)
+        p.fop(2, 4, "MAX", 2)
+        p.fconst(12, 1.57079633)
+        p.fop(2, 2, "*", 12)
+        p.fop(2, 2, "MIN", 12)
+        p.fop(2, 2, "*", 2)                    # t = a^2
+        o = TP.OMC_POLY
+        p.fconst(13, o[-1])
+        for c in o[-2::-1]:
+            p.fop(13, 13, "*", 2)
+            p.fconst(12, c)
+            p.fop(13, 13, "+", 12)
+        p.fop(1, 13, "*", 2)                   # 1 - cos a
+        p.fconst(12, 0.0)
+        p.if_(4, "LT", 12, lambda: p.fop(1, 12, "-", 1))
+        p.fop(5, 5, "-", 1)
+        # Spiral: sin(y |y|) / |y| = y sinc(y^2), y held to +-sqrt(pi/2)
+        p.fconst(12, TP.SPIRAL_TOP)
+        p.fop(5, 5, "MIN", 12)
+        p.fconst(12, -TP.SPIRAL_TOP)
+        p.fop(5, 5, "MAX", 12)
+        p.fop(2, 5, "*", 5)
+        p.fop(3, 2, "*", 2)
+        p.call("spoly", lambda: _spoly(p))
+        p.fop(5, 5, "*", 13)
+        # the head bumps held back: s = (1 - |y|) 0.00013 off each, A and B
+        p.fconst(12, 0.0)
+        p.fop(2, 12, "-", 5)
+        p.fop(2, 5, "MAX", 2)
+        p.fconst(12, 1.0)
+        p.fop(2, 12, "-", 2)
+        p.fconst(12, TP.SUPPRESS)
+        p.fop(2, 2, "*", 12)
+        p.fconst(12, 0.0)
+        p.fop(3, 12, "-", 2)                   # -s
+        for k in (1, 7):                       # (h > s: h - s; h < -s: h + s; else 0: h - clamp(h, -s, s))
+            p.ldi(1, k, 4)
+            p.fop(13, 1, "MIN", 2)
+            p.fop(13, 13, "MAX", 3)
+            p.fop(1, 1, "-", 13)
+            p.sti(k, 4, 1)
+        # UnBox's ground back, and the head bump
+        p.fop(5, 5, "+", 6)
+        p.ldi(1, 1, 4)
+        p.ldi(2, 7, 4)
+        p.fop(1, 1, "+", 2)
+        p.fconst(12, TP.BUMP_GAIN)
+        p.fop(1, 1, "*", 12)
+        p.fop(5, 5, "+", 1)
+        # ADClip: F1 = last; F7 0.99 soft, F8 1 - soft, F9 0.99, F10 -0.99
+        p.ldi(1, 12, 4)
+        p.fconst(7, TP.ADC * TP.SOFT)
+        p.fconst(8, 1.0 - TP.SOFT)
+        p.fconst(9, TP.ADC)
+        p.fconst(10, -TP.ADC)
+        p.if_(1, "GE", 9, lambda: (p.fop(2, 5, "*", 8), p.fop(2, 2, "+", 7), p.fop(1, 2, "MIN", 9)))
+        p.if_(1, "LE", 10, lambda: (p.fop(2, 5, "*", 8), p.fop(2, 2, "-", 7), p.fop(1, 2, "MAX", 10)))
+        p.if_(5, "GT", 9, lambda: (p.fop(2, 1, "*", 8), p.fop(2, 2, "+", 7), p.fop(5, 2, "MIN", 9)))
+        p.if_(5, "LT", 10, lambda: (p.fop(2, 1, "*", 8), p.fop(2, 2, "-", 7), p.fop(5, 2, "MAX", 10)))
+        p.sti(12, 4, 5)                        # (within +-0.99 now: Tape's last clamp changes nothing)
+        # ClipSoftly: s = y pg; sp = 1 / |s| over 1; s = sin(s) 0.955; s = cs + sp (s - cs)
+        p.ld(12, C["pvw"])
+        p.ld(13, C["pvdw"])
+        p.fop(12, 12, "+", 13)
+        p.st(C["pvw"], 12)
+        p.fop(1, 5, "*", 12)
+        p.fconst(12, 0.0)
+        p.fop(2, 12, "-", 1)
+        p.fop(2, 1, "MAX", 2)                  # |s|
+        p.fconst(4, 1.0)
+
+        def recip():                           # F4 = 1 / F2 (F2 > 1): seed, three Newton steps
+            p.iconst(12, 0x7EF311C7)
+            p.iop(4, 12, "-", 2)
+            for _ in range(3):
+                p.fop(3, 2, "*", 4)
+                p.fconst(12, 2.0)
+                p.fop(3, 12, "-", 3)
+                p.fop(4, 4, "*", 3)
+        p.if_(2, "GT", 4, recip)
+        p.call("tsin", lambda: _tsin(p))
+        p.fconst(12, TP.CLIP_SCALE)
+        p.fop(1, 1, "*", 12)
+        p.ldi(2, 13, 4)
+        p.fop(1, 1, "-", 2)
+        p.fop(1, 1, "*", 4)
+        p.fop(1, 1, "+", 2)
+        p.sti(13, 4, 1)
+        p.ld(2, C["pvk"])
+        p.lsh(12, 2, 2)
+        p.iconst(13, SM.MIX_BUF)
+        p.iop(13, 13, "+", 12)
+        p.seti(1, 13)
+        p.sti(0, 1, 1)
+        p.iconst(12, 1)
+        p.iop(2, 12, "+", 2)
+        p.st(C["pvk"], 2)
+    _loop16(p, C, word, 64)
 
 
 def _keep_x(p: Prog) -> None:
@@ -3915,14 +4212,27 @@ def pvmix_program(L: Layout, prefix: str = "pv") -> str:
     p.raw("")
     p.raw(".GLOBAL wr_pvmix.;")
     p.raw("wr_pvmix.:")
-    for r in PVMIX_SAVE:
+    save = PVMIX_SAVE + (PVMIX_SAVE_TAPE if CLIP and TAPE else ())
+    for r in save:
         p.st(C[f"pvs{r}"], r)
     p.e(f"DM({C['pvsi']:#x}) = I1;")
+    if CLIP and TAPE:                         # RIFT v0.56: TAPE's index registers and its subroutines' return
+        p.e(f"DM({C['pvsi4']:#x}) = I4;")
+        p.e(f"DM({C['pvsi12']:#x}) = I12;")
     p.e(f"DM({C['pvsa']:#x}) = ASTAT;")
     pvmix(p, L)
+    if p.subs:                                 # RIFT v0.56: TAPE's subroutines here, jumped over: the stock call and the
+        over = p.label("subs")                 # JUMP back stay the object's last four (dsp.pvmix_object, the runner)
+        p.jump("", over)
+        p.emit_subs()
+        p.subs.clear()
+        p.place(over)
     p.e(f"ASTAT = DM({C['pvsa']:#x});")
+    if CLIP and TAPE:
+        p.e(f"I12 = DM({C['pvsi12']:#x});")
+        p.e(f"I4 = DM({C['pvsi4']:#x});")
     p.e(f"I1 = DM({C['pvsi']:#x});")
-    for r in PVMIX_SAVE:
+    for r in save:
         p.ld(r, C[f"pvs{r}"])
     for w in PVMIX_TAIL:                      # the stock call, copied in by the build
         p.e(f"R0 = {w:#x};", "placeholder: the stock instruction")

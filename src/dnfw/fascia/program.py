@@ -4159,8 +4159,7 @@ def sanitize(p, L: "Layout") -> None:
         p.if_(4, "EQ", 12, lambda: p.iconst(3, 1), kind="i")
     p.ifz(3, "NE", lambda: _sanitize_slot(p, L))
     p.ld(0, L.order_i)
-    p.iconst(12, 1)
-    p.iop(0, 12, "+", 0)
+    p.inc(0)                          # RIFT v0.56: was R12 = 1; R0 += R12
     p.st(L.order_i, 0)
     p.iconst(12, 16)
     p.e("COMP(R0, R12);")
@@ -4460,8 +4459,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     off(g)
     p.place(nxt)
     p.ld(0, L.order_i)
-    p.iconst(12, 1)
-    p.iop(0, 12, "+", 0)
+    p.inc(0)                          # RIFT v0.56: was R12 = 1; R0 += R12
     p.st(L.order_i, 0)
     p.iconst(12, 16)
     p.e("COMP(R0, R12);")

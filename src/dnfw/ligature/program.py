@@ -437,8 +437,7 @@ class LG(OP.OG):
         p.loop_r(10, VOICE_WORDS, lambda: p.stpost(4, 5), one=11)
         # seed = 0x6c696700 + 0x01000193 (t + 1); rng2 = seed ^ 0x5bd1e995, or 1
         p.ld(9, L.t_word)
-        p.iconst(12, 1)
-        p.iop(9, 9, "+", 12)
+        p.inc(9)                          # RIFT v0.56: was R12 = 1; R9 += R12
         p.iconst(12, 0x01000193)
         p.mul_ssi(0, 9, 12)
         p.ipass(8, 0)
