@@ -368,14 +368,16 @@ typedef unsigned char u8;
 #define DN2_MEMSET     0x401344D8
 
 #ifndef __ASSEMBLER__
-static inline void *dn2_memset(void *dst, int c, u32 n)
+/* (2026-12-08, from DN2 mk2's dc01bed: stock returns in d0, m68k gcc reads a returned pointer from a0, so these
+ * return nothing; no caller used the result) */
+static inline void dn2_memset(void *dst, int c, u32 n)
 {
-    return ((void *(*)(void *, int, u32))DN2_MEMSET)(dst, c, n);
+    ((void (*)(void *, int, u32))DN2_MEMSET)(dst, c, n);
 }
 
-static inline void *dn2_memcpy(void *dst, const void *src, u32 n)
+static inline void dn2_memcpy(void *dst, const void *src, u32 n)
 {
-    return ((void *(*)(void *, const void *, u32))DN2_MEMCPY)(dst, src, n);
+    ((void (*)(void *, const void *, u32))DN2_MEMCPY)(dst, src, n);
 }
 #endif /* __ASSEMBLER__ */
 

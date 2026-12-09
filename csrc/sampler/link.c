@@ -1107,7 +1107,8 @@ static int next_range(void)
         smp_sets_due = 0;
         put_le32((u8 *)&sets_words[0], SETS_MAGIC);
         put_le32((u8 *)&sets_words[1], jmp_guard <= 2u ? jmp_guard : 0u);
-        put_le32((u8 *)&sets_words[2], jmp_clip ? 1u : 0u);
+        extern u8 ms_movd;                      /* RIFT v0.53: LONGHAND: 1 | the master overdrive knob << 8 (rectrig.c) */
+        put_le32((u8 *)&sets_words[2], jmp_clip ? 1u | (u32)ms_movd << 8 : 0u);
         l_kind = K_SETS;
         l_off = SETS_AREA;
         l_end = SETS_AREA + 12u;

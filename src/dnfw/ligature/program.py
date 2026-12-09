@@ -138,6 +138,8 @@ WORDS = tuple(sorted(set(re.findall(r'\bc\("([A-Za-z_0-9]+)"\)', _SRC)) | set(re
 ARRAYS = {"eff": NK, "ain": BLOCK, "bin": BLOCK, "tg": BLOCK, "nz": BLOCK, "mc": 3 * LV.NM}
 
 
+IDLE_SKIP = False  # RIFT v0.53: off for LIGATURE (its LFOs and patch move while the slot rests: the unit tests' bit-exact blocks)
+
 class Layout:
     def __init__(self, fascia: FP_.Layout, tables: int, wire: int):
         self.wire = wire                      # v0.12: the WIRE area (dsp.SMP_POOL_DDR + WIRE_AREA)
@@ -355,7 +357,13 @@ class LG(OP.OG):
         PP._shift_by(p, 1, 9)
         p.iop(0, 0, "AND", 1)
         p.st(C["off"], 0)
-        self.read_knobs()
+        if IDLE_SKIP:                           # RIFT v0.53 (optimization): an idle slot reads no knobs (JUNCTION's rule)
+            self.ld(1, self.V("on"))
+            self.p.ld(0, self.L.C["trig"])
+            self.p.iop(0, 0, "OR", 1)
+            self.p.ifz(0, "NE", self.read_knobs)
+        else:
+            self.read_knobs()
         self.ld(0, V("magic"))
         p.iconst(1, MAGIC)
         p.if_(0, "NE", 1, self.fresh, kind="i")

@@ -50,14 +50,13 @@
 
 ## The v0.52 review's second pass (`qa/v0.52`, on `08b11589`)
 
-v0.52 was published at `71237df9c` at the owner's word (2026-12-08: "publish it with the warning and get 53 out there
-asap with the new fixes"). Every item below was taken in v0.53 (`docs/qa/TAKEN-v0.53.md`); the release notes carry
-P-A1's warning and K-B1.
-
 | item | decision | how / why |
 |---|---|---|
-| P-A1 room given on a LIBID alone | v0.53 | the library asked (lx_build, lx_has); emu_pools 15a's controls |
-| P-A2 a slot with no sum gives its room | v0.53 | LSUM(p)[k] required |
-| G-B1 guardmark cannot finish | taken (71237df9c) | the laptop gate's second run met it |
-| K-B1 a kept note-off shuts the next note | v0.53 | keep_triggers: a note wins; runner koff |
-| D-B1, P-B1, P-B2, Q-B2 | v0.53 | |
+| P-A1 room given on a LIBID alone (a sample or take deleted from +DRIVE since lost for good) | taken | `pools.c` `res_build`: in the soft look an extent gives its room only when the library holds its copy now, found as `ar_next` finds it (the sum its LIBID was mixed from, frames, format), through the library's entries sorted by sum (`lx_build`, `lx_has`, in the list staging). No library read yet: nothing gives room. emu_pools 15a: a LIBID the library lacks keeps its room |
+| P-A2 a slot its list holds no sum for gives its room and plays what lies there | taken | the same test needs `LSUM(p)[k]`; 15a: no sum keeps its room |
+| G-B1 guardmark cannot finish | taken | the laptop gate's second run met it; guardmark's STEAL is now v0.52's rule (70 blocks, kept, heard) |
+| K-B1 a kept note-off shuts the next note | taken | `guard.keep_triggers`: KEPT_OFF is delivered only to slots with no note this block (a note wins). Runner koff: SILT's next note after a kept note-off bows; the control fades |
+| D-B1 DEAD_RUN is SILT's too; a dead voice each block | deferred (v0.53) | v0.53's CLICKLESS and DEAD_TAIL change both halves; the neighbour row with them |
+| P-B1 which room is taken; the robbed project's wait | deferred (v0.53) | the end-to-end case and smallest-fit choice next |
+| P-B2 the notes say more than the code | taken | the manual and the notes now say only samples whose copy the library holds give room, and POOL IS FULL can still appear |
+| Q-B2 Q-R-12's second report | taken in v0.53 | runner qwrap (v0.53) |

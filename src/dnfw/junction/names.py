@@ -36,4 +36,4 @@ KNOBS = ("TYPE", "TUNE", "PNCH", "DEC", "O1", "O2", "O3", "O4", *(f"E{i + 1}" fo
 
 def defaults() -> list:
     """the 32 knobs at JUNCTION's start (TYPE KICK)"""
-    return [5, 64, 30, 64, 64, 64, 64, 64, *DEF_P2, *DEF_P3, *([0] * 8)]
+    return [5, 64, 30, 64, 64, 64, 64, 64, *DEF_P2, *DEF_P3, *(95 if nm == "QUAL" else 0 for nm in STRUCT)]   # (RIFT v0.53: QUAL ECO)

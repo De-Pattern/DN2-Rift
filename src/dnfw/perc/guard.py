@@ -111,10 +111,18 @@ KILLS = 0x2DE160                 # RIFT v0.50 (D-B4): voices ended by their dead
 # the note-ons. Before, a note-off on a left-out block was lost: SILT and LIGATURE never rested (a silent voice paying
 # its whole block until the next note) and a FASCIA voice never began its release
 KEPT_OFF = 0x2DE164
+# RIFT v0.53 (the v0.52 review's second pass, D-B1): KILLS as the last voice's after() left it. A voice its deadline met
+# this block cost only what it ran before the cut, so its cost word said it was cheap and it was let in again next
+# block, to run to the deadline again while the voices after it waited. DEAD_COST: such a block keeps the slot's last
+# stored cost (a whole block's, held to COST_CAP; what it ran only when there is none), not eased (REVIEW-v0.53-2 2G-B1),
+# so the next block asks what it asked before the cut: never the cut-short cheap, never more than the voice has cost. (REVIEW-v0.53 G-B1: v0.53's first rule kept COST_MASK, read as the
+# cap for good: a met voice then waited for 250,000 cycles free whatever it really cost, and a held note stayed out)
+KILL0 = 0x2DE168
+DEAD_COST = True
 OFF_WORD = 0x25C4B0              # the frame's note-off word (perc.program.OFF_WORD, silt's, ligature's)
 # (R-C1) after idle_load's state (dsp.IDLE_STATE_DM + IDLE_STATE_BYTES) and before PERC's (dsp.PERC_STATE_DM), inside
 # the state block's zeroed load (dsp.STATE_DM .. + STATE_BYTES); test_waverider_dsp holds these against dsp
-assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= KEPT_C0 and KEPT_C2 + 4 <= SILT_CLEAN and SILT_CLEAN + 4 <= HARD and KILLS + 4 <= KEPT_OFF and KEPT_OFF + 4 <= 0x2DE180
+assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= KEPT_C0 and KEPT_C2 + 4 <= SILT_CLEAN and SILT_CLEAN + 4 <= HARD and KILLS + 4 <= KEPT_OFF and KEPT_OFF + 4 <= KILL0 and KILL0 + 4 <= 0x2DE180
 END = GUARD + 0x100
 assert END <= 0x2DE100, "the guard's words end where idle_load's state begins (dsp.IDLE_STATE_DM)"   # (the v0.34 review's C4)
 STAMP_SHIFT = 24                 # RIFT v0.31: a shared walk's cost word: the cycles (bits 0..23), its machine's stamp above
@@ -171,6 +179,12 @@ BLOCKS = 0x2DE118                 # block_count.asm: the blocks counted (dsp.BLO
 # expected cost is eased for its first EASE_AT strikes in a note only, so it is never expected below
 # 0.75^2 x 1.25 = 0.70 of what it last cost (as it never was when the second strike stole it)
 EASE_AT = 2
+# RIFT v0.53 (YT-1, "errors and clicks"; the runner's dtail: a voice left out for one block ramped to 0 from its last
+# sample, then came back the next block at full size: a step, heard as a click under load). True: every machine of
+# the shared walk (not only SHORT_STAMPS) fades out from its last sample when left out, and a voice that runs after a
+# block it did not run (its note not struck this block) fades in over its first block, (j + 1) / 32: a dip of about
+# 1.3 ms in place of two steps. False: v0.48..v0.52 (SHORT_STAMPS fade out only; the rest zeroed)
+CLICKLESS = True
 COST_CAP = 200_000               # RIFT: a slot's cost word read as this at most (one voice's
                                  # measured worst is far below; 1.5 x this is under LIMIT_DEFAULT)
 PERIOD_MIN, PERIOD_MAX = 300_000, 3_000_000
@@ -178,7 +192,7 @@ PERIOD_MIN, PERIOD_MAX = 300_000, 3_000_000
 
 def keep_triggers(p, trig_word: int) -> None:
     """v0.36: first at our entry, before anything reads the note-on word: the notes left out on their struck block
-    last block (KEPT, bit t) are struck again this block, then KEPT is cleared. Clobbers R0, R1."""
+    last block (KEPT, bit t) are struck again this block, then KEPT is cleared. Clobbers R0, R1, R12."""
     p.comment("v0.36: a note left out on its struck block is struck again this block (KEPT)")
     p.ld(0, KEPT)
     p.st(KEPT_NOW, 0)
@@ -188,8 +202,14 @@ def keep_triggers(p, trig_word: int) -> None:
     p.st(trig_word, 1)
     p.iconst(0, 0)
     p.st(KEPT, 0)
-    # RIFT v0.52 (the v0.52 review's N-B1): and the note-offs a left-out slot did not read, delivered now
+    # RIFT v0.52 (the v0.52 review's N-B1): and the note-offs a left-out slot did not read, delivered now; (its second
+    # pass's K-B1) not to a slot with a note this block: a note wins, as the walk's own rule (mnm_ages)
     p.ld(0, KEPT_OFF)
+    p.ld(1, trig_word)
+    p.lsh(1, 1, -16)
+    p.iconst(12, 0xFFFF)
+    p.iop(1, 12, "-", 1, "the slots with no note this block")
+    p.iop(0, 0, "AND", 1)
     p.ld(1, OFF_WORD)
     p.iop(1, 1, "OR", 0)
     p.st(OFF_WORD, 1)
@@ -200,6 +220,9 @@ def keep_triggers(p, trig_word: int) -> None:
 def entry(p) -> None:
     """Once a frame, at PERC's entry: the GUARD setting (mode_read), the frame's length, and the limit from it."""
     mode_read(p)
+    if DEAD_COST:                              # RIFT v0.53 (D-B1): this block's kills counted from here
+        p.ld(8, KILLS)
+        p.st(KILL0, 8)
     p.comment("v0.27: the frame's length (MARK0 - the last MARK0) and the limit, 0.6 of it")
     keep = p.label("gkeep")
     ok = p.label("gok")
@@ -745,6 +768,12 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
         p.iop(8, 8, "MAX", 10)
         p.iconst(10, COST_MASK)
         p.iop(8, 8, "MIN", 10)
+        # (RIFT v0.53: the slot's cost word's address once, I5, for DEAD_COST's read and the store below)
+        p.ld(9, t_word)
+        p.lsh(9, 9, 2)
+        p.iconst(10, cost)
+        p.iop(9, 10, "+", 9)
+        p.seti(5, 9)
         if strikes is not None and STRIKE_EASE:
             # RIFT v0.49 (REVIEW-v0.48 G-B3; Discord Q-R-2, a CLAP that "doesn't always trigger"): a SHORT_STAMPS
             # voice's strike block is its dearest, and the next block asks its last cost x 1.25 (grow 2). So the
@@ -770,15 +799,25 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                     p.iop(8, 8, "-", 12)
                 p.ifz(11, "NE", ease)
             p.ifz(9, "NE", struck)
+        if DEAD_COST and strikes is not None:      # RIFT v0.53 (D-B1): met by its deadline this block: dear next block
+            # (REVIEW-v0.53-2 2G-B1: after STRIKE_EASE, so a kept cost is not eased. Its MAX with what the voice ran was
+            # not taken: a cut runs to the deadline, which says how full the frame was, not what the voice costs)
+            p.ld(11, KILLS)
+            p.ld(12, KILL0)
+
+            def killed():                      # RIFT v0.53 (REVIEW-v0.53 G-B1): its last whole block's cost, not COST_MASK
+                p.ldi(9, 0, 5)
+                p.iconst(10, COST_MASK)
+                p.iop(9, 9, "AND", 10)
+                p.iconst(10, COST_CAP)
+                p.iop(9, 9, "MIN", 10)
+                p.ifz(9, "NE", lambda: p.iop(8, 9, "MAX", 9))     # R8 = the stored cost (none: what it ran)
+            p.if_(11, "NE", 12, killed, kind="i")
+            p.st(KILL0, 11)
         p.ld(10, GSTAMP)
         p.lsh(10, 10, STAMP_SHIFT)
         p.iop(8, 8, "OR", 10)
-        p.ld(9, t_word)
-        p.lsh(9, 9, 2)
-        p.iconst(10, cost)
-        p.iop(9, 10, "+", 9)
-        p.seti(5, 9)
-        p.sti(0, 5, 8)
+        p.sti(0, 5, 8)                         # (I5: the cost word, set above)
         if strikes is not None:
             # RIFT v0.32 (the release review, B4): a block the voice ran clears its strikes, so STEAL_AT
             # counts blocks left out in a row (about 43 ms), not scattered over a long note
@@ -823,13 +862,74 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                 p.sti(0, 5, 13)
                 p.iconst(12, FORGIVE)
                 p.if_(13, "GE", 12, clear, kind="i")
+            def mark():                        # RIFT v0.53 (CLICKLESS): the rest's last sample and block too (no RUN)
+                from . import program as _PPg
+                p.ld(9, t_word)
+                p.lsh(9, 9, 2)
+                p.iconst(10, _PPg.BUFFERS)
+                p.iop(10, 10, "+", 9)
+                p.seti(5, 10)
+                p.ldi(11, 0, 5)
+                p.seti(5, 11)
+                p.e("R8 = DM(31, I5);", "its last sample")
+                p.iconst(10, LASTS)
+                p.iop(10, 10, "+", 9)
+                p.seti(5, 10)
+                p.sti(0, 5, 8)
+                p.ld(11, BLOCKS)
+                p.iconst(10, AT)
+                p.iop(10, 10, "+", 9)
+                p.seti(5, 10)
+                p.sti(0, 5, 11)
+                clear()
+
+            if CLICKLESS:
+                # RIFT v0.53: back after a block it did not run, its note not struck now: its block fades in
+                def fade_in():
+                    from . import program as _PPg
+                    p.comment("v0.53: back after a left-out block: a fade in over this block")
+                    p.ld(9, t_word)
+                    p.lsh(9, 9, 2)
+                    p.iconst(10, _PPg.BUFFERS)
+                    p.iop(10, 10, "+", 9)
+                    p.seti(5, 10)
+                    p.ldi(11, 0, 5)
+                    p.seti(4, 11, "the slot's buffer")
+                    p.fconst(12, 1.0 / 32.0)
+                    p.e("F9 = PASS F12;", "(j + 1) / 32")
+
+                    def one():
+                        p.ldi(8, 0, 4)
+                        p.e("F8 = F8 * F9;")
+                        p.e("F9 = F9 + F12;")
+                        p.stpost(4, 8)
+                    p.loop(COUNT, 16, lambda: [one() for _ in range(2)], one=13)   # (R12 holds the step; RIFT v0.53: two a pass, not four: the DSP image's room)
+                p.ld(9, t_word)
+                p.lsh(9, 9, 2)
+                p.iconst(10, AT)
+                p.iop(10, 10, "+", 9)
+                p.seti(5, 10)
+                p.ldi(8, 0, 5, "the block it last ran")
+                p.iconst(12, 1)
+                p.iop(8, 8, "+", 12)
+                p.ld(11, BLOCKS)
+                p.iconst(10, 0)
+                p.if_(8, "NE", 11, lambda: p.iconst(10, 1), kind="i")     # a gap
+                p.ld(11, trig)
+                p.lsh(11, 11, -16)
+                p.ld(12, t_word)
+                p.iconst(13, 1)
+                p.e("R13 = LSHIFT R13 BY R12;")
+                p.iop(11, 11, "AND", 13)
+                p.ifz(11, "NE", lambda: p.iconst(10, 0))                   # struck now: its attack as it is
+                p.ifz(10, "NE", fade_in)
             # (the review's O1: one stamp test, not two)
             p.ld(8, GSTAMP)
             p.iconst(9, 0)
             for st_ in SHORT_STAMPS:
                 p.iconst(10, st_)
                 p.if_(8, "EQ", 10, lambda: p.iconst(9, 1), kind="i")
-            p.ifz(9, "EQ", clear, keep_last)
+            p.ifz(9, "EQ", mark if CLICKLESS else clear, keep_last)
     p.call("gafter" if strikes is None else "gafters", absolute(after))
 
 
@@ -1038,7 +1138,7 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
 
     def zero():
         p.iconst(8, 0)
-        p.loop(COUNT, 8, lambda: [p.stpost(4, 8) for _ in range(4)])
+        p.loop(COUNT, 16, lambda: [p.stpost(4, 8) for _ in range(2)])   # (RIFT v0.53: two a pass: the DSP image's room)
     if not short:
         zero()
         return
@@ -1072,7 +1172,10 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
         p.e("IF GE R8 = R8 XOR R8;")
         p.fconst(12, 1.0 / 32.0)
         p.e("F9 = F8 * F12;", "a 32nd a sample")
-        p.loop(COUNT, 8, lambda: [(p.e("F8 = F8 - F9;"), p.stpost(4, 8)) for _ in range(4)])
+        p.loop(COUNT, 16, lambda: [(p.e("F8 = F8 - F9;"), p.stpost(4, 8)) for _ in range(2)])   # (RIFT v0.53: two a pass)
+    if CLICKLESS:                              # RIFT v0.53: every machine's left-out block fades from its last sample
+        ramp()
+        return
     p.ld(11, GSTAMP)
     p.iconst(10, 0)
     for st_ in SHORT_STAMPS:

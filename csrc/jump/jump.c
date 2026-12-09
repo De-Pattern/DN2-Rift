@@ -123,8 +123,13 @@ void jmp_poll(void)
     if (!set_ok())
         return;
     if (!jmp_loaded) {
+        /* RIFT v0.53 (REVIEW-v0.53 S-B1): read whatever jmp_dirty says. A setting changed before the +Drive was up
+         * (its value no longer the power-on default) keeps the player's value; the others come from the sector.
+         * Before, a change in the first moments skipped the read and wrote the defaults over the other two */
+        u8 touched = jmp_dirty;
+        u8 on0 = jmp_on, g0 = jmp_guard, c0 = jmp_clip;
         jmp_loaded = 1;
-        if (!jmp_dirty && BLK_READ(SET_SECTOR, 512u, sector) == 0) {
+        if (BLK_READ(SET_SECTOR, 512u, sector) == 0) {
             jmp_reads++;
             if (sector[0] == SET_MAGIC && sector[1] == SET_VERSION && sector[3] == set_check(sector))
             {
@@ -136,6 +141,14 @@ void jmp_poll(void)
                 u32 g = (sector[2] >> SET_GUARD_SHIFT) & 3u;
                 jmp_guard = (sector[2] & SET_GUARD_SET) && g <= 2u ? (u8)g : (u8)GUARD_DEFAULT;
                 jmp_clip = (sector[2] & SET_CLIP) ? 1u : 0u;
+                if (touched) {
+                    if (on0 != 0)
+                        jmp_on = on0;
+                    if (g0 != (u8)GUARD_DEFAULT)
+                        jmp_guard = g0;
+                    if (c0 != 0)
+                        jmp_clip = c0;
+                }
             }
         }
         smp_sets_push();                        /* RIFT v0.31: the GUARD to the DSP, read or not */

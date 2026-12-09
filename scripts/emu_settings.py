@@ -140,6 +140,31 @@ def run_ui(a, lay, SMx):
               ok, f"clip {c}, asked +{i32('smp_sets_asked') - asked}, writes {writes}, flags {f}")
         if want:
             screens[f"clip_on_{len(screens)}"] = panel.screen("settings_clip_on")
+    # RIFT v0.53: MSTR DRIVE LONGHAND takes the master overdrive knob from each frame (block 16 slot 68, the mirror at
+    # 0x800068e4 + 34 + 202 x 16 + 2 x 68): the frame's word (CTL_FRAME u16 1320) is 0 for the stock master and the knob
+    # goes to the DSP's settings words when it moves; STOCK leaves the frame's word as the knob has it
+    # (REVIEW-v0.53 M-B1: the builder copies the mirror into the frame after the hook, so the hook reads and zeroes the
+    # mirror's cell; emu_movd checks the frame itself with stock's ISR)
+    FRAME_MOVD = 0x8000762E
+    def movd_case(on, knob):
+        panel.tap(DOWN, after=2_000_000)
+        while u8("jmp_clip") != on:
+            panel.tap(YES, after=6_000_000)
+        f0, s0, a0 = i32("ms_frames"), i32("ms_movd_sends"), i32("smp_sets_asked")
+        # (this harness runs no audio interrupt: the mirror's word as the smoother writes it, then the hook called as the
+        # interrupt calls it, its stock copy of 0 bytes)
+        machine.write(FRAME_MOVD, struct.pack(">H", knob << 8))
+        E.guest_call(machine, lay["ms_frame"], 0x80005E60, 0x80005E60, 0)
+        word = struct.unpack(">H", machine.read(FRAME_MOVD, 2))[0]
+        return {"frames": i32("ms_frames") - f0, "word": word, "movd": u8("ms_movd"), "sends": i32("ms_movd_sends") - s0,
+                "asked": i32("smp_sets_asked") - a0}
+    r_on = movd_case(1, 64)
+    check("LONGHAND, the overdrive knob at 64: the frame's word 0 for the stock master, 64 sent to the DSP",
+          r_on["frames"] > 0 and r_on["word"] == 0 and r_on["movd"] == 64 and r_on["sends"] == 1 and r_on["asked"] >= 1, json.dumps(r_on))
+    r_off = movd_case(0, 64)
+    check("STOCK: the frame's word as the knob has it (the stock overdrive), nothing sent for it",
+          r_off["frames"] > 0 and r_off["word"] == 64 << 8 and r_off["sends"] == 0, json.dumps(r_off))
+    machine.write(FRAME_MOVD, struct.pack(">H", 0))
     panel.tap(UP, after=6_000_000)
     check("UP: the GUARD's row again", i32("smp_set_row") == 0, f"row {i32('smp_set_row')}")
     panel.tap(NO, after=6_000_000)

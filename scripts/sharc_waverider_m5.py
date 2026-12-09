@@ -733,7 +733,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,koff,qwrap,dtail,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -912,6 +912,12 @@ def main(argv=None):
                                 lambda: step_strata(warm(), sound, machines)),
                               ("qr12", "Q-R-12: FASCIA and STRATA held under another track's notes, then a fresh note: heard (RIFT v0.52)",
                                lambda: step_qr12(warm(), sound, machines)),
+                              ("qwrap", "Q-R-12's 64 steps: held FASCIA and STRATA across three pattern wraps with a burst past the deadline (RIFT v0.53)",
+                               lambda: step_qwrap(warm(), sound, machines)),
+                              ("dtail", "YT-1: a JUNCTION voice the deadline meets fades over the next blocks, no click; a control (RIFT v0.53)",
+                               lambda: step_dtail(warm(), sound, machines)),
+                              ("koff", "a kept note-off is not delivered to a slot with a note that block (K-B1; RIFT v0.52)",
+                               lambda: step_koff(warm(), sound, machines)),
                               ("fdead", "QA's Finding A: a held FASCIA note the deadline met once plays on from the next block, a control (RIFT v0.52)",
                                lambda: step_fdead(warm(), sound, machines)),
                                ("plateau", "PLATEAU bit-exact to live.Voice on the bus, in FASCIA's walk (RIFT v0.17)",
@@ -3396,7 +3402,7 @@ def step_pvmix(snap, m2mach, m5: Image, stock: Image) -> dict:
         return [mem.get(SM.MIX_BUF + 4 * k) for k in range(64)], mem.get(C["pva"]), mem.get(C["pvn"])
 
     own = {C[w] for w in ("pva", "pvn", "pvk", "pvs0", "pvs1", "pvs2", "pvs3", "pvs12", "pvs13", "pvsi", "pvsa",
-                          "pvl0", "pvln")}
+                          "pvl0", "pvln", "pvg", "pvw", "pvdg", "pvdw")}
     own |= {SM.MAIN_TAP + 4 * k for k in range(64)}     # v0.37: the MAIN tap is the preview's too
     out, checks = {}, {}
     # v0.59 MON: on, IN, armed (1) / recording (2): the input added; off, MAIN (1), a track (2),
@@ -3455,14 +3461,19 @@ def step_pvmix(snap, m2mach, m5: Image, stock: Image) -> dict:
     def fval(w):
         return struct.unpack("<f", struct.pack("<I", w))[0]
     loud = [fbits(-2.0 + 4.0 * k / 63) for k in range(64)]
-    for name, sets in (("clip on", (SM.SETS_MAGIC, 1, 1)), ("clip off", (SM.SETS_MAGIC, 1, 0)),
+    # (v0.53: MSTR DRIVE LONGHAND, the SETS word 1 | the overdrive knob << 8: knob 0 (v0.51's clip), 8 (fading in),
+    # 64, 127, and 300 (read as 127); STOCK (0) and no magic: the stock path)
+    for name, sets in (("knob 0", (SM.SETS_MAGIC, 1, 1)), ("knob 8", (SM.SETS_MAGIC, 1, 1 | 8 << 8)),
+                       ("knob 64", (SM.SETS_MAGIC, 1, 1 | 64 << 8)), ("knob 127", (SM.SETS_MAGIC, 1, 1 | 127 << 8)),
+                       ("knob 300 (as 127)", (SM.SETS_MAGIC, 1, 1 | 300 << 8)),
+                       ("stock", (SM.SETS_MAGIC, 1, 0)), ("stock: knob bits without bit 0", (SM.SETS_MAGIC, 1, 64 << 8)),
                        ("clip, no magic", (0, 1, 1))):
         want, _, _ = model(0, loud, sets=sets)
         rm, hm, _ = run(m5, 0, mix0=loud, sets=sets)
         rs, hs, _ = run(stock, 0, want)
         ok = hs[0] == "stop" and hm[0] == "stop"
         got = mix(rm)
-        on = sets[0] == SM.SETS_MAGIC and sets[2] == 1
+        on = sets[0] == SM.SETS_MAGIC and bool(sets[2] & 1)
         checks[f"{name}: the mix as the model's"] = ok and got == want
         diffk = {k for k in set(rs.state.uregs) | set(rm.state.uregs) if rs.state.uregs.get(k) != rm.state.uregs.get(k)}
         # (the clip's loop runs the emulator's multiplier on data it merges at the loop's head: it may leave ASTATX's
@@ -3480,12 +3491,14 @@ def step_pvmix(snap, m2mach, m5: Image, stock: Image) -> dict:
         if on:
             ys = [fval(w) for w in got]
             xs = [fval(w) for w in loud]
-            checks["clip on: nothing past full scale; under the knee untouched; the curve within 1e-4 of sin's"] = ok and (
+            kn = min(sets[2] >> 8, 127)
+            checks[f"{name}: nothing past full scale; the curve within 1e-4 of the reference (g {SP.drive_gain(kn):.3f})"] = ok and (
                 max(abs(y) for y in ys) <= 1.0
-                and all(y == x for x, y in zip(xs, ys) if abs(x) <= SP.CLIP_T)
-                and all(abs(y - SP.clip_value(x)) < 1e-4 for x, y in zip(xs, ys)))
+                and all(abs(y - SP.clip_value(x, kn)) < 1e-4 for x, y in zip(xs, ys)))
+            if kn == 0:
+                checks[f"{name}: v0.51's clip: under -6 dBFS untouched"] = ok and all(y == x for x, y in zip(xs, ys) if abs(x) <= SP.CLIP_T)
             tap = [m2.word(rm.state, SM.MAIN_TAP + 4 * k) or 0 for k in range(64)]
-            checks["clip on: the MAIN tap holds the clipped mix (what is heard)"] = ok and tap == want
+            checks[f"{name}: the MAIN tap holds the driven mix (what is heard)"] = ok and tap == want
         else:
             checks[f"{name}: the mix untouched"] = ok and got == loud and want == loud
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
@@ -6278,7 +6291,9 @@ def step_fdead(init, sound, machines) -> dict:
     """RIFT v0.52 (QA's reply on Q-R-12, Finding A): a FASCIA pad on track 4 struck at block 2 and held, alone; at
     block 20 one block's clock far past the deadline (K 40), every other block K 1. The voice the deadline met plays on
     from the next block (v0.50..v0.51: its flag stayed set until the next note-on, so one late block silenced it).
-    The control: K 40 from block 20 on: silent after it (what the check would see of v0.51's flag)"""
+    The control: K 40 from block 20 on: silent after it (what the check would see of v0.51's flag). REVIEW-v0.53 G-B1:
+    again with the frame busy after the late block (room for the pad, not for the cap): it plays again; its control
+    with no room: silent"""
     from dnfw.perc import guard as G
     from dnfw.sampler import machines as SMg
     P = 666_667
@@ -6290,17 +6305,24 @@ def step_fdead(init, sound, machines) -> dict:
     def frame(b):
         return st_frame(sound, machines, {}, trig=[4] if b == 2 else [], offs=[], fascias={4: (pad, 55.0, 0.9)})
     out, checks = {}, {}
-    for case, kof in (("one late block", lambda b: 40 if b == 20 else 1), ("control: late from 20 on", lambda b: 40 if b >= 20 else 1)):
+    # (REVIEW-v0.53 G-B1) "busy after it": from block 21 the frame already BUSY cycles used when the walk starts (the
+    # tracks before it busy), room for the pad's real cost but not for 250,000 (v0.53's first DEAD_COST read a met
+    # voice as the cap for good). Its control: ROOMLESS used, room for nothing: silent after it
+    BUSY, ROOMLESS = 180_000, 395_000
+    for case, kof, used in (("one late block", lambda b: 40 if b == 20 else 1, lambda b: 0),
+                            ("control: late from 20 on", lambda b: 40 if b >= 20 else 1, lambda b: 0),
+                            ("one late block, busy after it", lambda b: 40 if b == 20 else 1, lambda b: BUSY if b > 20 else 0),
+                            ("control: no room after it", lambda b: 40 if b == 20 else 1, lambda b: ROOMLESS if b > 20 else 0)):
         b_now = {"b": 0}
 
-        def clock(r, kof=kof):
-            base = (b_now["b"] + 1) * P
+        def clock(r, kof=kof, used=used):
+            base = (b_now["b"] + 1) * P + used(b_now["b"])
             r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
 
-        def at_perc(r, kof=kof):
+        def at_perc(r, kof=kof, used=used):
             base = (b_now["b"] + 1) * P
             m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
-            m2.poke(r.state, G.MARK, int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + used(b_now["b"]) + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
             m2.poke(r.state, sets, SMg.SETS_MAGIC)
             m2.poke(r.state, sets + 4, 0)
         hooks = {dsp.PERC_SW: at_perc}
@@ -6319,13 +6341,214 @@ def step_fdead(init, sound, machines) -> dict:
         print(f"    fdead {case}: ok={rr['ok']} {row}", flush=True)
         checks[f"{case}: every block returns"] = rr["ok"]
         checks[f"{case}: heard before block 20"] = row[6:20].count("x") >= 12
-        if case.startswith("one"):
+        if case == "one late block":
             checks[f"{case}: heard again from the next block on"] = row[21:44].count("x") >= 22
+        elif case.startswith("one"):
+            checks[f"{case}: heard again within four blocks and on to the end"] = "x" in row[21:25] and row[25:44].count("x") >= 18
+        elif case == "control: no room after it":
+            checks[f"{case}: silent after it (the room, not the cut, decides)"] = row[23:44].count("x") == 0
         else:
             checks[f"{case}: silent after it (the check sees a silenced voice)"] = row[22:44].count("x") == 0
     for k, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+def step_qwrap(init, sound, machines) -> dict:
+    """RIFT v0.53 (Q-R-12's second reporter, v0.51: "both faded after 64 steps"; QA's assessment of 2026-12-07, plan 1): a
+    FASCIA pad on track 4 and STRATA on track 1 struck at block 2 and held; every 48 blocks (a pattern's wrap) FASCIA on
+    tracks 2 and 3 and SILT on track 0 struck together, that block's clock at K 4 (the wrap's burst past the deadline), K 1
+    otherwise; three wraps. Both held notes heard again within three blocks of each wrap and through to the next (v0.50..
+    v0.51: a FASCIA voice the deadline met once stayed silent for its note: QA's Finding A, fixed in v0.52)"""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    from dnfw.strata import bench as STB          # noqa: PLC0415
+    from dnfw.silt import bench as SIB            # noqa: PLC0415
+    P = 666_667
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    pad = fsc_audition()["08_glass_harmonica"][0]
+    other = fsc_audition()["20_snare_wires"][0]
+    skn = STB.panel_knobs()
+    sil = SIB.panel_knobs()
+    wraps = (40, 88, 136)
+    nb = 170
+    b_now = {"b": 0}
+
+    def kof(b):
+        return 4 if b in wraps else 1
+
+    def clock(r):
+        base = (b_now["b"] + 1) * P
+        r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+    def at_perc(r):
+        base = (b_now["b"] + 1) * P
+        m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+        m2.poke(r.state, G.MARK, int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+        m2.poke(r.state, sets, SMg.SETS_MAGIC)
+        m2.poke(r.state, sets + 4, 0)
+    hooks = {dsp.PERC_SW: at_perc}
+    hooks.update({s_: clock for s_ in sites})
+
+    def fb(b):
+        b_now["b"] = b
+        trig = [4, 1] if b == 2 else ([2, 3, 0] if b in wraps else [])
+        return st_frame(sound, machines, {1: (skn, 48.0)}, trig=trig, offs=[0] if b - 8 in wraps else [],
+                        silts={0: (sil, 50.0)}, fascias={4: (pad, 55.0, 0.9), 2: (other, 60.0, 0.9), 3: (other, 64.0, 0.9)})
+    rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+    rr.pop("state", None)
+    rows = {t: "" for t in range(5)}
+    for b in range(nb):
+        fv = rr["fsc"][b] if b < len(rr.get("fsc", [])) else {}
+        for t in range(5):
+            rows[t] += "x" if t in fv and V.peak(fv[t]["out"]) > 1e-4 else "."
+    for t, r_ in rows.items():
+        print(f"      t{t} {r_}", flush=True)
+    checks = {"every block returns": rr["ok"]}
+    for t in (4, 1):
+        checks[f"track {t} heard before the first wrap"] = rows[t][10:40].count("x") >= 28
+        for w in wraps:
+            nxt = min([x for x in wraps if x > w] + [nb])
+            checks[f"track {t} back within 3 blocks of the wrap at {w}"] = "x" in rows[t][w + 1:w + 4]
+            checks[f"track {t} heard on to the next wrap after {w}"] = rows[t][w + 4:nxt].count("x") >= (nxt - w - 4) - 2
+    for k, v in checks.items():
+        print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "rows": rows}
+
+
+def step_dtail(init, sound, machines) -> dict:
+    """RIFT v0.53 (YT-1, "errors and clicks"; guard.CLICKLESS, junction.program.DEAD_TAIL): a JUNCTION KICK and TOM (smooth
+    waves: a step in them is a click) and a SNARE struck at block 2 and again at 30, the GUARD OFF (and (b) again on SAFE and LOOSE: REVIEW-v0.53 T-B1). (a) At block 12 one
+    block's clock far past the deadline (K 40): the walk leaves the voices out that block. (b) K 3 throughout with four
+    more drums (dcrush's): the deadline itself meets voices (KILLS). In both, KICK's and TOM's waves from block 4 never step by more than an eighth of
+    their level there (v0.48..v0.52: a left-out block ramped to 0 and the next came back at full size, a step of the
+    whole level; the deadline cut a voice to 0 in 8 samples). The check's control: v0.52's curve from the same sample
+    (ramp out, then back at once) fails it. Every voice heard again after (a)'s late block"""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    from dnfw.junction import bench as DB           # noqa: PLC0415
+    P = 666_667
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    kinds_all = [("KICK", {}), ("TOM", {}), ("SNARE", dict(WIRE=112)), ("HAT", dict(OPEN=60)), ("CLAP", dict(REBD=100)),
+                 ("CYMBAL", dict(RING=120)), ("CYMBAL", dict(DEC=127))]
+    nb, late, again = 44, 12, 30
+    checks, out = {}, {}
+    for case, kof, nk, gm in (("one late block", lambda b: 40 if b == late else 1, 3, 2),
+                              ("K 3 throughout, seven drums", lambda b: 3, 7, 2),
+                              # (REVIEW-v0.53 T-B1: dtail ran with the GUARD OFF only, where DEAD_COST leaves nothing
+                              # out; SAFE and LOOSE run the met voice's tail against the walk)
+                              ("K 3 throughout, seven drums, SAFE", lambda b: 3, 7, 0),
+                              ("K 3 throughout, seven drums, LOOSE", lambda b: 3, 7, 1)):
+        kinds = kinds_all[:nk]
+        tracks = {t: (DB.panel_knobs(ty, **kw), 48.0 + 3 * t) for t, (ty, kw) in enumerate(kinds)}
+        b_now = {"b": 0}
+
+        def clock(r, kof=kof):
+            base = (b_now["b"] + 1) * P
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r, kof=kof, gm=gm):
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, SMg.SETS_MAGIC)
+            m2.poke(r.state, sets + 4, gm)         # (the GUARD: OFF, SAFE or LOOSE)
+        hooks = {dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+
+        def fb(b, tracks=tracks):
+            b_now["b"] = b
+            return dd_frame(sound, machines, tracks, trig=tuple(tracks) if b in (2, again) else ())
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        st = rr.pop("state", None)
+        kills = m2.word(st.state, G.KILLS) if rr["ok"] and st is not None else None
+        checks[f"{case}: every block returns"] = rr["ok"]
+        res = {"kills": kills}
+        for t, (ty, _) in enumerate(kinds):
+            w = []
+            for b in range(nb):
+                fv = rr["fsc"][b] if b < len(rr.get("fsc", [])) else {}
+                o = fv.get(t, {}).get("out") if t in fv else None
+                w.extend(list(o) if o else [0.0] * 32)
+            rows = "".join("x" if max(abs(v) for v in w[32 * b:32 * b + 32]) > 1e-4 else "." for b in range(nb))
+            worst, where = 0.0, None
+            for b in list(range(4, again)) + list(range(again + 2, nb)):
+                seg = w[32 * b - 1:32 * b + 32]
+                lvl = max(abs(v) for v in w[32 * max(0, b - 2):32 * (b + 1)])
+                if lvl > 1e-3:
+                    sw = max(abs(seg[i + 1] - seg[i]) for i in range(len(seg) - 1)) / lvl
+                    if sw > worst:
+                        worst, where = sw, (b, [round(v, 3) for v in w[32 * b - 3:32 * b + 3]], [round(v, 3) for v in w[32 * b + 26:32 * b + 34]])
+            res[ty] = {"rows": rows, "worst_step_of_level": round(worst, 4)}
+            print(f"    dtail {case} {ty}: {rows} worst step {worst:.3f} of its level at {where}", flush=True)
+            if ty in ("KICK", "TOM"):
+                checks[f"{case}: {ty} never steps by more than 1/8 of its level"] = worst <= 0.125
+            if case.startswith("one"):
+                checks[f"{case}: {ty} heard again after the late block"] = "x" in rows[late + 1:late + 4]
+        if nk == 7 and gm == 2:
+            checks[f"{case}: the deadline met the voices (KILLS)"] = bool(kills)
+        out[case] = res
+    # the control: v0.52's left-out block from a sample of size 1 (ramp to 0, then back at 1) fails the measure
+    v52 = [1.0] + [1.0 - (j + 1) / 32 for j in range(32)] + [1.0] * 4
+    checks["control: v0.52's ramp out and step back fails the measure"] = max(abs(v52[i + 1] - v52[i]) for i in range(len(v52) - 1)) > 0.125
+    for kk, v in checks.items():
+        print(f"  {'PASS' if v else 'FAIL'}  {kk}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+def step_koff(init, sound, machines) -> dict:
+    """RIFT v0.52 (its review's second pass, K-B1): a note-off kept from a left-out block (KEPT_OFF) is not delivered to a
+    slot that has a note on the block it would be: a note wins. SILT on track 0 struck at block 2 and bowed (its lines clear
+    over 24 blocks); at block 50 its clock far past the deadline (K 40, SAFE: the walk leaves it out) and its note-off
+    there; (a) a new note at 51: it bows (at least a third of its first note's level through 80..110); (b) the control,
+    no new note: it fades (its level by 100..110 below (a)'s)"""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    from dnfw.silt import bench as SIB            # noqa: PLC0415
+    P = 666_667
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    sil = SIB.panel_knobs()
+    nb = 120
+    lv = {}
+    checks = {}
+    for case, renote in (("a new note on the block after", True), ("control: no new note", False)):
+        b_now = {"b": 0}
+
+        def kof(b):
+            return 40 if b == 50 else 1
+
+        def clock(r):
+            base = (b_now["b"] + 1) * P
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r):
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, SMg.SETS_MAGIC)
+            m2.poke(r.state, sets + 4, 0)
+        hooks = {dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+
+        def fb(b, renote=renote):
+            b_now["b"] = b
+            trig = [0] if b == 2 or (renote and b == 51) else []
+            return st_frame(sound, machines, {}, trig=trig, offs=[0] if b == 50 else [], silts={0: (sil, 50.0)})
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        rr.pop("state", None)
+        pk = [V.peak(rr["fsc"][b][0]["out"]) if b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b] else 0.0 for b in range(nb)]
+        lv[case] = (max(pk[40:50]), min(pk[80:110]), max(pk[100:110]))
+        print(f"    koff {case}: ok={rr['ok']} bowed {lv[case][0]:.4f} least 80..110 {lv[case][1]:.4f} most 100..110 {lv[case][2]:.4f}", flush=True)
+        checks[f"{case}: every block returns"] = rr["ok"]
+    a_, c_ = lv["a new note on the block after"], lv["control: no new note"]
+    checks["a new note after a kept note-off bows: never under a third of the first note's level through 80..110"] = a_[0] > 0 and a_[1] >= a_[0] / 3
+    checks["control: without it the note fades: by 100..110 under the new note's level"] = c_[2] < a_[1]
+    for k, v in checks.items():
+        print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "numbers": {k: list(v) for k, v in lv.items()}}
 
 
 def step_mixcut(init, sound, machines) -> dict:
