@@ -1470,7 +1470,7 @@ class JG(OP.OG):
         """live.Hit's last lines (Voice.trig's are hit_state)"""
         p, C, L = self.p, self.L.C, self.L
         V, Vi, c, ci = self.V, self.Vi, self.c, self.ci
-        if LV.HALF:                             # RIFT v0.53 (live.HALF): HAT and CYMBAL, their network at half rate
+        if LV.HALF:                             # RIFT v0.53 (live.HALF): the HALF_TYPES (HAT since v0.53), their network at half rate
             self.iset(self.M("hlf", isint=True), 0)
             self.ld(0, self.e(0))
             p.trunc(0, 0)
@@ -2127,10 +2127,17 @@ LAYER_EXPECT = {"SNARE": ("O4", 96, 81_000), "CLAP": ("O2", 64, 98_000), "CYMBAL
 EXPECT_V048 = {"KICK": 60_000, "SNARE": 91_000, "HAT": 120_000, "CLAP": 102_000, "CYMBAL": 138_000, "TOM": 73_000}
 
 
+# RIFT v0.54 (REVIEW-v0.54 S-B1): the knobs in a strike's tag (perc.guard STRIKE), each a shift: the run mode's strike
+# moves most with QUAL (+25 %), TOPO (-15 %), O4 (+13 %), PULS (+6 %) and O2 (CLAP's +11 %), at 0 or 127 from the defaults
+STRIKE_KNOBS = (("QUAL", 7), ("TOPO", 8), ("O4", 9), ("PULS", 10), ("O2", 11))
+
+
 def guard_expect(t_word: int):
     """G.around's EXPECT for JUNCTION (the shared walk: R10 is not 0 on a block that triggers this slot):
-    R9 = max(R9, EXPECT[type]) by the slot's TYPE frame word. Keeps R8; clobbers R4, R10..R13."""
+    R9 = max(R9, EXPECT[type]) by the slot's TYPE frame word (RIFT v0.54: or its last strike of that TYPE record).
+    Keeps R8; clobbers R4, R10..R13, I1."""
     from .machines import SLOTS
+    from ..perc import guard as G
     assert SLOTS["TYPE"][2] == 0 and SLOTS["TYPE"][3] == 120
 
     def by_type(p):
@@ -2159,6 +2166,43 @@ def guard_expect(t_word: int):
                 p.if_(4, "LT", 12, over, kind="i")
             p.iconst(12, lo)
             p.if_(4, "GE", 12, in_type, kind="i")
+        if G.STRIKE_EXPECT:
+            # RIFT v0.54 (REVIEW-v0.53-3's 3E-B1): the slot's last strike of this TYPE record, measured (perc.guard
+            # STRIKE, kept by gafters), x 1.25, between half the table and the table; none kept, or another record: the table
+            # (REVIEW-v0.54 S-B1) the tag: the record and a hash of the knobs that move a strike's cost most, so a
+            # panel changed on them (a lock, a knob, QUAL) is expected at the table once, then at its own measure
+            p.st(G.JTYPE, 4)
+            for nm, sh in STRIKE_KNOBS:
+                assert SLOTS[nm][2] == 0
+                PP.half(p, 13, 168 + 2 * SLOTS[nm][1], 11)
+                p.lsh(13, 13, -8)              # the knob's record (0..127)
+                p.lsh(13, 13, sh)              # spread above the TYPE record's bits
+                p.ld(12, G.JTYPE)
+                p.iop(12, 12, "+", 13)
+                p.st(G.JTYPE, 12)
+            p.iconst(13, G.STRIKE_TAG)
+            p.iop(4, 12, "AND", 13)
+            p.st(G.JTYPE, 4)
+            p.ld(11, t_word)
+            p.lsh(11, 11, 2)
+            p.iconst(12, G.STRIKE)
+            p.iop(11, 12, "+", 11)
+            p.seti(1, 11)
+            p.ldi(13, 0, 1, "this slot's last strike")
+            p.lsh(12, 13, -G.STRIKE_SHIFT)
+
+            def same():
+                p.iconst(12, G.STRIKE_COST)
+                p.iop(13, 13, "AND", 12)
+
+                def measured():
+                    p.lsh(12, 13, -2)
+                    p.iop(13, 13, "+", 12)
+                    p.iop(13, 13, "MIN", 10)       # never over the table (the runner's dcrush at K 2: a slower unit's
+                    p.lsh(12, 10, -1)              # true strikes over it let the walk's first slots crowd out its last)
+                    p.iop(10, 13, "MAX", 12)
+                p.ifz(13, "NE", measured)
+            p.if_(12, "EQ", 4, same, kind="i")
         p.iop(9, 9, "MAX", 10)
 
     def expect(p):

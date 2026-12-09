@@ -155,6 +155,21 @@ static void changed(void)
 #define RO_AT 256u
 _Static_assert(20u + 2u * 12u * TN_USER <= RO_AT && RO_AT + 34u <= TN_CHECK_AT,
                "the routes after the user tunings, before the check");
+/* RIFT v0.54 (the owner, 2026-12-08: MSTR DRIVE "per project"): the project's MSTR DRIVE after its routes, 'D' 'R'
+ * then 0 STOCK / 1 LONGHAND. A record without it (made before v0.54) takes the unit's last choice (jmp_clip_unit) */
+#define DR_AT (RO_AT + 34u)
+_Static_assert(DR_AT + 3u <= TN_CHECK_AT, "MSTR DRIVE after the routes, before the check");
+extern u8 jmp_clip, jmp_clip_unit;
+extern void smp_sets_push(void);
+u8 tn_drive_own __attribute__((section(".data"))) = 0;   /* this project has its own MSTR DRIVE: its record had it, or it was
+                                                             * chosen here (rec.c clip_set); jump.c's late read keeps it */
+static void drive_set(u8 v)
+{
+    if (v != jmp_clip) {
+        jmp_clip = v;
+        smp_sets_push();
+    }
+}
 extern u16 ro_mask[16];
 extern void ro_load(const u16 *m);
 extern int ro_none(void);
@@ -168,6 +183,8 @@ void tn_touch(void)                             /* the routes changed: the recor
 static void reset(void)                         /* 12-TET, every track off, the user slots blank */
 {
     ro_load(0);                                 /* RIFT v0.44: and no route */
+    tn_drive_own = 0;
+    drive_set(jmp_clip_unit);                   /* RIFT v0.54: the unit's last MSTR DRIVE */
     for (int u = 0; u < TN_USER; u++)
         for (int k = 0; k < 12; k++)
             tn_user[u][k] = 0;
@@ -289,6 +306,10 @@ static int load(int p, int apply)
             m[t] = has ? (u16)(rec[RO_AT + 2 + 2 * t] << 8 | rec[RO_AT + 3 + 2 * t]) : 0;
         ro_load(m);
     }
+    if (rec[DR_AT] == 'D' && rec[DR_AT + 1] == 'R') {   /* RIFT v0.54: the project's MSTR DRIVE */
+        tn_drive_own = 1;
+        drive_set(rec[DR_AT + 2] ? 1u : 0u);
+    }
     tn_publish();
     return 1;
 }
@@ -319,6 +340,13 @@ static int store(int p)                         /* the state as project P's, int
         rec[RO_AT + 2 + 2 * t] = (u8)(ro_mask[t] >> 8);
         rec[RO_AT + 3 + 2 * t] = (u8)ro_mask[t];
     }
+    if (tn_drive_own) {                         /* RIFT v0.54: the project's MSTR DRIVE, only when it has its own
+                                                 * (REVIEW-v0.54 D-C3: else a later tuning or route edit pinned the
+                                                 * unit's choice of that moment as the project's) */
+        rec[DR_AT] = 'D';
+        rec[DR_AT + 1] = 'R';
+        rec[DR_AT + 2] = jmp_clip ? 1u : 0u;
+    }
     put32(rec + TN_CHECK_AT, csum(rec, TN_CHECK_AT) ^ 0x54554E45u);
     int c = owner_copy ^ 1;
     u32 s = sector_of(p, c);
@@ -332,7 +360,7 @@ static int store(int p)                         /* the state as project P's, int
 
 static int is_default(void)
 {
-    if (tn_cur || tn_root || tn_mask || !ro_none())
+    if (tn_cur || tn_root || tn_mask || !ro_none() || tn_drive_own)   /* (D-C1: its own MSTR DRIVE goes with a copy) */
         return 0;
     for (int u = 0; u < TN_USER; u++)
         for (int k = 0; k < 12; k++)
