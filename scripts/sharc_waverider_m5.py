@@ -505,7 +505,12 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None):
             else:
                 hooks[k] = fn
         f = fixups(hooks)
-        r = m4.unpack_call(state, frames(b))
+        # RIFT v0.55 (QA's reply of 2026-12-09: the stack walked down 288 bytes a block, so near block 350 the C stack
+        # reached the audio's buffers and a return was overwritten): every block called on the first block's stack top,
+        # as the coupled harness does (a unit's caller pops its frame each block)
+        if b == 0:
+            i7_0 = m2.word_reg(state, "I7")
+        r = m4.unpack_call(state, frames(b), i7=i7_0)
         t0 = time.perf_counter()
         res = fx.run(r, 8_000_000, f)
         wall += time.perf_counter() - t0
