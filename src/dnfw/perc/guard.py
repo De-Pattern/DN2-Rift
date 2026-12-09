@@ -192,7 +192,9 @@ FORGIVE = 64
 # tried again (32: about 21 ms). 0: v0.54's, tried again the next block
 REST_HOLD = 32
 REST_KEEP = 64                    # RIFT v0.55: blocks a voice back from its rest is kept (about 43 ms)
-REST_ARM = 64                     # RIFT v0.55: a voice left out within this many blocks of coming back from a gap rests
+REST_ARM = 8                      # RIFT v0.55: a voice left out within this many blocks of coming back from a gap rests
+                                  # (8, about 5 ms: the overload's chop comes back for a block or two; qwrap: bursts 48
+                                  # blocks apart, each one block late, are each a dip, not a rest; 64 rested them)
 RECENT_OFF = 0xC0                 # RIFT v0.55: RECENT[t] = strikes + RECENT_OFF (fascia.program.Layout.recent)
 KEEP_OFF = 0x80                   # RIFT v0.55: KEEP[t] = strikes + KEEP_OFF (fascia.program.Layout.keep: the walk's
                                   # 16 words after its stolen ones, the routines' return words' place until v0.39)

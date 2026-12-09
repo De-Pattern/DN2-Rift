@@ -41720,7 +41720,7 @@ wr_fs_else_3284.:
       IF EQ JUMP 0xbf0ecc;                   // -> wr_fs_else_3287.
       R12 = DM(0x2de118);
       R12 = R12 - R11;
-      R11 = 0x40;
+      R11 = 0x8;
       COMP(R12, R11);
       IF GT JUMP 0xbf0ecc;                   // -> wr_fs_else_3288.
       R11 = -0x40;
