@@ -161,7 +161,8 @@ _Static_assert(20u + 2u * 12u * TN_USER <= RO_AT && RO_AT + 34u <= TN_CHECK_AT,
 _Static_assert(DR_AT + 3u <= TN_CHECK_AT, "MSTR DRIVE after the routes, before the check");
 extern u8 jmp_clip, jmp_clip_unit;
 extern void smp_sets_push(void);
-u8 tn_drive_own __attribute__((section(".data"))) = 0;   /* the project's record set MSTR DRIVE (jump.c's late read keeps it) */
+u8 tn_drive_own __attribute__((section(".data"))) = 0;   /* this project has its own MSTR DRIVE: its record had it, or it was
+                                                             * chosen here (rec.c clip_set); jump.c's late read keeps it */
 static void drive_set(u8 v)
 {
     if (v != jmp_clip) {
@@ -339,9 +340,13 @@ static int store(int p)                         /* the state as project P's, int
         rec[RO_AT + 2 + 2 * t] = (u8)(ro_mask[t] >> 8);
         rec[RO_AT + 3 + 2 * t] = (u8)ro_mask[t];
     }
-    rec[DR_AT] = 'D';                           /* RIFT v0.54: the project's MSTR DRIVE */
-    rec[DR_AT + 1] = 'R';
-    rec[DR_AT + 2] = jmp_clip ? 1u : 0u;
+    if (tn_drive_own) {                         /* RIFT v0.54: the project's MSTR DRIVE, only when it has its own
+                                                 * (REVIEW-v0.54 D-C3: else a later tuning or route edit pinned the
+                                                 * unit's choice of that moment as the project's) */
+        rec[DR_AT] = 'D';
+        rec[DR_AT + 1] = 'R';
+        rec[DR_AT + 2] = jmp_clip ? 1u : 0u;
+    }
     put32(rec + TN_CHECK_AT, csum(rec, TN_CHECK_AT) ^ 0x54554E45u);
     int c = owner_copy ^ 1;
     u32 s = sector_of(p, c);
@@ -355,7 +360,7 @@ static int store(int p)                         /* the state as project P's, int
 
 static int is_default(void)
 {
-    if (tn_cur || tn_root || tn_mask || !ro_none() || jmp_clip != jmp_clip_unit)
+    if (tn_cur || tn_root || tn_mask || !ro_none() || tn_drive_own)   /* (D-C1: its own MSTR DRIVE goes with a copy) */
         return 0;
     for (int u = 0; u < TN_USER; u++)
         for (int k = 0; k < 12; k++)

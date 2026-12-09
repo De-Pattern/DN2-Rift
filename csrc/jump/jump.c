@@ -141,8 +141,8 @@ void jmp_poll(void)
                  * gives LOOSE */
                 u32 g = (sector[2] >> SET_GUARD_SHIFT) & 3u;
                 jmp_guard = (sector[2] & SET_GUARD_SET) && g <= 2u ? (u8)g : (u8)GUARD_DEFAULT;
+                extern u8 tn_drive_own;
                 {                               /* RIFT v0.54: the unit's last MSTR DRIVE; a project's own (tune.c) wins */
-                    extern u8 tn_drive_own;
                     jmp_clip_unit = (sector[2] & SET_CLIP) ? 1u : 0u;
                     if (!tn_drive_own)
                         jmp_clip = jmp_clip_unit;
@@ -150,13 +150,16 @@ void jmp_poll(void)
                 {                               /* RIFT v0.54 (2S-C1): a setting changed since power-on (its bit in
                                                  * jmp_dirty: 1 DIRECT JUMP, 2 GUARD, 4 MSTR DRIVE) keeps the player's
                                                  * value, even one back at its default */
-                    extern u8 tn_drive_own;
                     if (touched & 1u)
                         jmp_on = on0;
                     if (touched & 2u)
                         jmp_guard = g0;
-                    if ((touched & 4u) && !tn_drive_own)
-                        jmp_clip = jmp_clip_unit = c0;
+                    if (touched & 4u) {         /* (REVIEW-v0.54 D-C4: the unit's last choice is the player's,
+                                                 * even in a project with its own) */
+                        jmp_clip_unit = c0;
+                        if (!tn_drive_own)
+                            jmp_clip = c0;
+                    }
                 }
             }
         }

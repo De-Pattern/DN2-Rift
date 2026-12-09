@@ -217,23 +217,36 @@ def run(cx):
 
         def put8(name, v):
             m.write(syms[name], bytes([v]))
+        def choose(v):                         # rec.c's clip_set, its effects (REVIEW-v0.54 G-C1: all of them)
+            put8("jmp_clip", v)
+            put8("jmp_clip_unit", v)
+            put8("tn_drive_own", 1)
+            call("tn_touch")
+            settle()
         os_load(7)
-        put8("jmp_clip_unit", 0)
-        put8("jmp_clip", 1)                    # LONGHAND chosen in 7 (rec.c's clip_set: jmp_clip, then tn_touch)
-        call("tn_touch")
+        choose(1)                              # LONGHAND chosen in 7
+        os_load(9)
+        choose(0)                              # STOCK chosen in 9 (the unit's last choice now STOCK)
+        os_load(13)
+        call("tn_set", 2, 0, 0x0001)           # 13: a tuning edit, no MSTR DRIVE chosen (REVIEW-v0.54 D-C3)
         settle()
-        os_load(9)                             # 9's record (made by v0.54's store: its own, STOCK)
+        put8("jmp_clip_unit", 1)               # the unit's last choice LONGHAND (chosen elsewhere)
+        os_load(9)
         d9 = u8("jmp_clip")
         os_load(7)
         d7 = u8("jmp_clip")
-        put8("jmp_clip_unit", 1)
-        os_load(11)                            # no record: the unit's last choice
+        os_load(11)                            # no record: the unit's choice
         d11 = u8("jmp_clip")
+        os_load(13)                            # a record without its own: the unit's choice, not pinned
+        d13 = u8("jmp_clip")
         put8("jmp_clip_unit", 0)
         os_load(11)
         d11b = u8("jmp_clip")
-        facts["8b MSTR DRIVE per project: 7 LONGHAND kept, 9 its own STOCK, 11 (no record) the unit's choice"] = (
-            (d7, d9, d11, d11b) == (1, 0, 1, 0))
+        os_load(13)
+        d13b = u8("jmp_clip")
+        own13 = u8("tn_drive_own")
+        facts["8b MSTR DRIVE per project: 7 LONGHAND and 9 STOCK kept, 11 (no record) and 13 (a record, no choice) the unit's"] = (
+            (d7, d9, d11, d11b, d13, d13b, own13) == (1, 0, 1, 0, 1, 0, 0))
 
     # 9. every write in the region
     outside = [hex(s) for s, _ in wlog if not TN_AT <= s < TN_END]
