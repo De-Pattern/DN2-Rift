@@ -28,7 +28,8 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
-| **v0.52** | 2026-12-08 | MASTER SLICES (a soft clipper on the master); SLICE zoom 16x finer about the point moved last; cheaper repeated JUNCTION hits; late strikes kept, deadline fades resumed | `builds/v0.52-SLICES/` | yes |
+| **v0.53** | 2026-12-08 | no clicks under load; HAT at half rate, JUNCTION QUAL ECO by default; MSTR DRIVE LONGHAND on the overdrive knob; the pool asks the library; idle tracks lighter | `builds/v0.53-SMOOTH/` | yes |
+| v0.52 | 2026-12-08 | MASTER SLICES (a soft clipper on the master); SLICE zoom 16x finer about the point moved last; cheaper repeated JUNCTION hits; late strikes kept, deadline fades resumed | `builds/v0.52-SLICES/` | yes |
 | v0.51 | 2026-12-07 | MASTER CLIP (a soft clipper on the master); SLICE zoom 16x finer about the point moved last; cheaper repeated JUNCTION hits; late strikes kept, deadline fades resumed | `builds/v0.51-CLIP/` | yes |
 | v0.50 | 2026-12-06 | the recorder area cleared per project (NO ROOM fixed); a hard deadline in JUNCTION, SILT and FASCIA: no CPU burst; JUNCTION retrigger fade | `builds/v0.50-DEADLINE/` | yes |
 | v0.49 | 2026-12-06 | JUNCTION about a fifth lighter, bit for bit; the block after a hit no longer over-asked; sample voices lighter | `builds/v0.49-LEAN/` | yes |
@@ -75,6 +76,79 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.53 · SMOOTH
+
+- **File:** `RIFT_v0.53_SMOOTH_OS1.11.syx` (`builds/v0.53-SMOOTH/`)
+- **sha256:** `bdbcd6602fa2ac78dad32a0751a7f6d12c25b015f88397365d43c78e3bd19cc5`
+- **Gated:** 2026-12-08 19:17, `CLEARED TO FLASH`
+- **Source:** `abee7dbd1` (this repository; frozen as `rc/v0.53`)
+
+**Changes**
+
+*Clicks under load* (YT-1, the JUNCTION video comment)
+- `guard.CLICKLESS`: every shared-walk machine fades out from LASTS when it is left out, and fades in over the block it comes back on (if its note is not struck then).
+- `junction.program.DEAD_TAIL`: a voice its deadline meets decays at 0.97 a sample over the next blocks. It ends silent if the walk left it out since the cut (REVIEW-v0.53 T-B1).
+- Runner dtail: with a control, on OFF, SAFE and LOOSE.
+
+*The guard*
+- `DEAD_COST` (D-B1): a voice its deadline met keeps its last whole-block cost, held to COST_CAP and not eased (G-B1, 2G-B1).
+  - v0.53's first rule stored COST_MASK, which held the voice out for good.
+  - fdead's new cases: "busy after it" (it plays again) and its no-room control.
+- `IDLE_SKIP`: idle JUNCTION, STRATA, SPALL and CONTOUR slots read no knobs.
+  - Run-mode steps of an idle slot: JUNCTION 1,214 -> 185, STRATA 1,185 -> 171, SPALL 922 -> 171, CONTOUR 848 -> 171.
+  - Bit for bit against each model.
+  - LIGATURE and SILT keep reading.
+- `keep_triggers`: a note wins over a kept note-off on the same block (K-B1; runner koff).
+- JUNCTION's EXPECT for HAT: 99,000 -> 70,000, its half-rate strike (2E-B1).
+
+*JUNCTION* (the owner, 2026-12-08)
+- `live.HALF`: HAT's network runs on every other sample.
+  - Rotation at twice the step, losses squared, junction transfer 1 - (1 - tr)^2, injection doubled.
+  - A four-point half-band between steps, one step late.
+  - HAT is measured unchanged from 187 Hz up after its first 5 ms; its first milliseconds and sub-60 Hz differ, most on extreme SLEW, PROBE or PNCH (REVIEW-v0.53-3 3D-B1; v0.54 takes the fix).
+  - Run-mode steps, ringing / strike: 35.8k -> 20.4k / 54k -> 35k at the default panel.
+  - CYMBAL stays at full rate: QA measured its high edges folding at half rate, +6 dB an octave up (2H-B1).
+- QUAL ECO when the machine loads, every type; NORM by hand.
+- Room in the 1 MiB DSP upload, with no sound changed:
+  - net emitted once;
+  - the type index kept for the layers' tests;
+  - the guard's cost-word address computed once;
+  - CLICKLESS's loops at two a pass.
+
+*MSTR DRIVE* (the owner, 2026-12-07/08)
+- RIFT SETTINGS' second row is STOCK or LONGHAND. The v0.51 sector bit is kept, so a saved MASTER CLIP ON opens as LONGHAND.
+- LONGHAND: `ms_frame` reads and zeroes the master overdrive's mirror cell (block 16 slot 68). The knob goes to the DSP in the SETS word.
+- `mclip`: at 0, v0.51's clip. From 1 to 127, Airwindows Longhand's sin(x g) fades in over 16 steps, g 1.00..1.93, held to +-pi/2.
+  - The sine is a degree-9 fit that never passes 1.0.
+  - g and w glide over each block (M-B2).
+- Step `movd` (M-B1): the knob is set where the panel sets it, and stock's ISR runs with its smoother.
+  - It found that the first version's frame write was copied over by the builder.
+
+*Samples*
+- The pool's give-back asks the library (P-A1, P-A2): only a sample whose copy the library holds now gives its room. This lifts v0.52's warning.
+
+*Settings*
+- The settings sector is read whatever was changed at start-up. A changed setting keeps the player's value (S-B1).
+
+*The gate*
+- `symbols`: no stock routine may be declared as returning a pointer (DN2 mk2's dc01bed). `dn2_memset` and `dn2_memcpy` return void.
+- New runner cases: qwrap, dtail, and fdead's busy cases.
+- The settings step calls the frame hook itself.
+
+**Tests** (numbered for the owner)
+1. A busy pattern (several JUNCTION, FASCIA and STRATA tracks): no clicks when voices drop out; HAT hits keep up.
+2. RIFT SETTINGS, MSTR DRIVE LONGHAND, the master overdrive from 0 up: warm saturation, never past 0 dB. STOCK: Elektron's overdrive.
+3. LONGHAND with the overdrive at 64, hands off for ten seconds: the drive stays. Then STOCK: the stock overdrive is back at once.
+4. LONGHAND with the USB cable in and out: does the drive keep working with the cable in? (C-B1.3)
+5. A new JUNCTION track: QUAL reads ECO.
+6. Delete a sample from +DRIVE that another project uses, then fill the pool: that project's sample still comes back.
+
+**Known issues**
+- At real overload the walk favours earlier slots: a later long note can stay out while the load lasts.
+- Q-R-13: the FASCIA and STRATA fade "shortly after selection" is not explained; the reporter's details are asked for.
+- Q-R-10: SRC MAIN records nothing with a USB cable connected; not explained.
+- The DSP image has 77 bytes free; v0.54 must make room before it adds DSP code.
 
 ## v0.52 · SLICES
 
