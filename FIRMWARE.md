@@ -28,7 +28,8 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
-| **v0.53** | 2026-12-08 | no clicks under load; HAT at half rate, JUNCTION QUAL ECO by default; MSTR DRIVE LONGHAND on the overdrive knob; the pool asks the library; idle tracks lighter | `builds/v0.53-SMOOTH/` | yes |
+| **v0.54** | 2026-12-09 | JUNCTION strikes expected at their own measured cost; MSTR DRIVE per project; start-up settings by bit | `builds/v0.54-STRIKE/` | yes |
+| v0.53 | 2026-12-08 | no clicks under load; HAT at half rate, JUNCTION QUAL ECO by default; MSTR DRIVE LONGHAND on the overdrive knob; the pool asks the library; idle tracks lighter | `builds/v0.53-SMOOTH/` | yes |
 | v0.52 | 2026-12-08 | MASTER SLICES (a soft clipper on the master); SLICE zoom 16x finer about the point moved last; cheaper repeated JUNCTION hits; late strikes kept, deadline fades resumed | `builds/v0.52-SLICES/` | yes |
 | v0.51 | 2026-12-07 | MASTER CLIP (a soft clipper on the master); SLICE zoom 16x finer about the point moved last; cheaper repeated JUNCTION hits; late strikes kept, deadline fades resumed | `builds/v0.51-CLIP/` | yes |
 | v0.50 | 2026-12-06 | the recorder area cleared per project (NO ROOM fixed); a hard deadline in JUNCTION, SILT and FASCIA: no CPU burst; JUNCTION retrigger fade | `builds/v0.50-DEADLINE/` | yes |
@@ -76,6 +77,44 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.54 · STRIKE
+
+- **File:** `RIFT_v0.54_STRIKE_OS1.11.syx` (`builds/v0.54-STRIKE/`)
+- **sha256:** `98bef2d00287e53f9a3f7ae80f418871c0d7a9e09ef0861a812b6a1152e7249d`
+- **Gated:** 2026-12-09 06:15, `CLEARED TO FLASH`
+- **Source:** `83884eff1` (this repository; frozen as `rc/v0.54`)
+
+**Changes**
+
+*The guard*
+- `STRIKE_EXPECT` (REVIEW-v0.53-3 3E-B1): a JUNCTION slot's strike is expected at its last measured strike of the same TYPE record x 1.25, between half the type's table and the table; the first strike of a record, the table.
+  - gafters keeps the strike (`STRIKE`, 16 words, zeros at load) unless the deadline met it.
+  - At the ECO default the runner measures CYMBAL 53,509 (table 113,000), CLAP 45,128 (91,000), SNARE 40,028 (76,000), HAT 39,082 (70,000).
+  - Never over the table: dcrush at K 2 found the walk's first slots, measured at a slower unit's cost, crowding out its last CYMBAL.
+  - Step `dstrike`, with controls (STRIKE cleared, another record) and the cap's case.
+- 3E-C1 measured: rprof's heaviest NORM strike is under every type's table (KICK by 1%).
+
+*MSTR DRIVE* (the owner, 2026-12-08)
+- Per project: kept in the project's tuning record after its routes ('D' 'R'). A project without its own takes the unit's last choice. tunerec's fact 8b.
+
+*Start-up*
+- The settings merge by setting bit (2S-C1): `jmp_dirty` is a mask (1 DIRECT JUMP, 2 GUARD, 4 MSTR DRIVE).
+
+*Room in the DSP image* (bit for bit)
+- A leaf's return address straight into I12: one instruction a call, 476 bytes back.
+
+*The gate*
+- HEAPTRAP in every emulator step, and its negative control `heaptrap` (a bad free fails its process, exit 98).
+- The symbols check folds whitespace and sees typedefs, nested arguments and any address name (2Y-C1).
+- `dkept` (3G-C1): a strike the deadline meets keeps its cost word; `dtail` asserts kills on SAFE and LOOSE and silence after a fade (2T-C1).
+
+**Tests:** NUMBERED
+
+**Known issues**
+- Q-R-13's fade "shortly after selection" is not reproduced on the DSP; the ColdFire side of a selection is next.
+- Q-R-14 (master VOLUME against the clip): one recording on a unit settles it.
+- Q-R-10 (SRC MAIN with USB connected) unexplained.
 
 ## v0.53 · SMOOTH
 
