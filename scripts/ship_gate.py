@@ -267,7 +267,7 @@ EMU = (("meter", "DSP load meter (ColdFire)"),
        ("tempoyes", "TEMPO + YES on a slice track is stock's (ColdFire)"),
        ("keystream", "keys first: a steady stream of key presses starves no poll (ColdFire)"),
        ("mute", "FLEX MUTE SRC: the SRC track out of the mix, still recorded, on both processors (coupled)"),
-       ("movd", "MSTR DRIVE: the overdrive knob by stock's path, into LONGHAND (coupled ColdFire)"),
+       ("movd", "MSTR DRIVE: the overdrive knob by stock's path, into TAPE (coupled ColdFire)"),
        ("heaptrap", "HEAPTRAP: its negative control (ColdFire)"),
        ("fineswap", "STRT/LEN/LOOP fine records swapped in and out (ColdFire)"),
        ("fineknob", "STRT's knob against stock's fine FREQ (ColdFire)"),
@@ -4878,8 +4878,8 @@ def main() -> int:
                               "frame's word 1320 follows it (knob << 8); on LONGHAND that word is 0 in every frame "
                               "and ms_movd follows the knob (64, 127, 0), each change sent; Pattern Volume moves "
                               "word 1321 and not the drive")
-            later("movd", "MSTR DRIVE: the overdrive knob by stock's path, into LONGHAND (coupled ColdFire)",
-                  "MSTR DRIVE: the overdrive knob by stock's path, into LONGHAND (coupled ColdFire)",
+            later("movd", "MSTR DRIVE: the overdrive knob by stock's path, into TAPE (coupled ColdFire)",
+                  "MSTR DRIVE: the overdrive knob by stock's path, into TAPE (coupled ColdFire)",
                   [mv_cmd, sorted(EMU_ENV.items())], mv_body)
 
         # v0.48 (a tester, the owner: "exact dt2"): STRT, LEN, LOOP's fine records (fmt.c
