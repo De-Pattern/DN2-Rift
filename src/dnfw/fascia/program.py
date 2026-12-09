@@ -211,6 +211,9 @@ class Layout:
         self.state2 = state + 8 * STRIDE if state2 is None else state2
         self.order, self.order_i, self.cost, self.strikes, self.stolen = order, order_i, cost, strikes, stolen
         self.lasttype = stolen + 0x40 + 0x80     # RIFT: each slot's machine type last block (16 words)
+        self.keep = stolen + 0x40                # RIFT v0.55: each slot's REST_KEEP end (perc.guard; 16 words)
+        from ..perc import guard as _Gk
+        assert self.keep == strikes + _Gk.KEEP_OFF and self.keep + 0x40 <= self.lasttype
         at = scratch
         self.C = {}
         for name in _sc_order():                 # the words, the most used first (HOT_WORDS)
@@ -689,16 +692,20 @@ class Gen:
             self.p.ifz(0, "NE", then, else_)
 
     # -- routines ---------------------------------------------------------------------------
+    def rt_named(self, name: str, body) -> None:
+        """routine NAME emitted with the others, its return word given (RIFT v0.55: for a caller that jumps into it)"""
+        if name not in self.rts:
+            self.rts[name] = body
+            assert len(self.rt_ret) < RETS, f"{len(self.rt_ret) + 1} routines: RETS is {RETS}"
+            self.rt_ret[name] = self.L.rets + 4 * len(self.rt_ret)
+
     def rt(self, name: str, body) -> None:
         """call routine NAME (its own return word; may call leaves and other routines)"""
         p = self.p
         if p.run:
             body()
             return
-        if name not in self.rts:
-            self.rts[name] = body
-            assert len(self.rt_ret) < RETS, f"{len(self.rt_ret) + 1} routines: RETS is {RETS}"
-            self.rt_ret[name] = self.L.rets + 4 * len(self.rt_ret)
+        self.rt_named(name, body)
         ret = p.label("rret")
         p.known.clear()
         p.lines.append("      I12 = 0x0;".ljust(40) + f"// return address - 1: {ret}. - 1")

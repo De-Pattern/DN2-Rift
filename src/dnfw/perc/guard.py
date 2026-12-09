@@ -188,6 +188,12 @@ STRIKE_COST = (1 << STRIKE_SHIFT) - 1
 STRIKE_TAG = (1 << (32 - STRIKE_SHIFT)) - 1
 assert STRIKE + 0x40 <= 0x2E5000, "STRIKE ends where JUNCTION's METAL place begins (dsp.JUNCTION_METAL_L1)"
 FORGIVE = 64
+# RIFT v0.55 (the owner, 2026-12-09: render D over B's one block in three): blocks a left-out voice rests before it is
+# tried again (32: about 21 ms). 0: v0.54's, tried again the next block
+REST_HOLD = 32
+REST_KEEP = 64                    # RIFT v0.55: blocks a voice back from its rest is kept (about 43 ms)
+KEEP_OFF = 0x80                   # RIFT v0.55: KEEP[t] = strikes + KEEP_OFF (fascia.program.Layout.keep: the walk's
+                                  # 16 words after its stolen ones, the routines' return words' place until v0.39)
 BLOCKS = 0x2DE118                 # block_count.asm: the blocks counted (dsp.BLOCKS_DM), at our entry
 # RIFT v0.32 (the runner's fstress: with voices no longer stolen at the second strike, a voice left out again and
 # again had its expected cost eased toward nothing, was let in on that, and ran the frame to 0.96): a voice's
@@ -748,6 +754,57 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
         p.iconst(11, IDLE_FLOOR)
         p.ifz(10, "NE", lambda: p.e("R11 = PASS R13;"))
         _floor_after_mode(p)                   # RIFT v0.41: LOOSE eases the last cost, never the floor
+        if REST_HOLD and strikes is not None:
+            # RIFT v0.55 (the owner, 2026-12-09, render D; QA's guard-cadence note: block-rate switching is the crushed
+            # sound): a voice the walk left out rests REST_HOLD blocks (about 21 ms), then comes back for REST_KEEP
+            # (about 43 ms) in which the walk expects nothing of it (as OFF does), so only the deadline can stop it.
+            # Under a steady overload it is out 32 blocks and in 64, with one fade each way, instead of one block in
+            # three (a 500 Hz chop). Not on a block that strikes it (a struck note is tried at once), and not SILT or
+            # JUNCTION (SHORT_STAMPS: stopped after STEAL_SHORT blocks left out in a row)
+            def slot_word(base, d):
+                p.ld(d, t_word)
+                p.lsh(d, d, 2)
+                p.iconst(12, base)
+                p.iop(d, 12, "+", d)
+                p.seti(4, d)
+
+            def rest_rule():
+                slot_word(strikes, 11)
+                p.ldi(13, 0, 4, "its strikes: left out since it last ran (0 at power-on; cleared each block it runs)")
+
+                def was_out():
+                    slot_word(AT, 11)
+                    p.ldi(11, 0, 4, "the block it last ran")
+                    p.ld(12, BLOCKS)
+                    p.iop(12, 12, "-", 11)
+                    p.iconst(11, REST_HOLD + 1)
+
+                    def back():                # its rest is over: kept REST_KEEP blocks from now
+                        slot_word(strikes + KEEP_OFF, 11)
+                        p.ld(12, BLOCKS)
+                        p.iconst(11, REST_KEEP)
+                        p.iop(12, 12, "+", 11)
+                        p.sti(0, 4, 12)
+                    p.if_(12, "LE", 11, lambda: (p.iconst(13, 1 << 29), p.iop(8, 8, "MAX", 13)), back, kind="i")
+                p.ifz(13, "NE", was_out)
+                slot_word(strikes + KEEP_OFF, 11)
+                p.ldi(11, 0, 4, "kept until this block")
+                p.ld(12, BLOCKS)
+                p.iop(11, 11, "-", 12)         # (a difference: right across BLOCKS' wrap, and 0 at load reads as none)
+
+                def kept():
+                    p.iconst(12, REST_KEEP)
+                    p.if_(11, "LE", 12, lambda: p.iconst(9, -(1 << 28)), kind="i")   # kept: expected at nothing
+                p.ifz(11, "GT", kept)
+
+            def not_short():
+                p.ld(11, GSTAMP)
+                p.iconst(13, 1)
+                for st_ in SHORT_STAMPS:
+                    p.iconst(12, st_)
+                    p.if_(11, "EQ", 12, lambda: p.iconst(13, 0), kind="i")
+                p.ifz(13, "NE", rest_rule)
+            p.ifz(10, "EQ", not_short)
         # RIFT v0.50 (the v0.50 review's D-B3): already past the deadline: "now" made far past any limit, so the walk's
         # test leaves the voice out by its own path in every GUARD mode (once here, in the leaf: fascia.asm's room)
         p.ld(11, HARD)                         # (R10, the trigger bit, kept for expect() and _mask_only)

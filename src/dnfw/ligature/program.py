@@ -140,6 +140,9 @@ ARRAYS = {"eff": NK, "ain": BLOCK, "bin": BLOCK, "tg": BLOCK, "nz": BLOCK, "mc":
 
 IDLE_SKIP = False  # RIFT v0.53: off for LIGATURE (its LFOs and patch move while the slot rests: the unit tests' bit-exact blocks)
 
+# RIFT v0.55: the kernels' dispatch as one chain of compares into the routines (False: v0.54's call a type)
+DISPATCH_ONE = True
+
 class Layout:
     def __init__(self, fascia: FP_.Layout, tables: int, wire: int):
         self.wire = wire                      # v0.12: the WIRE area (dsp.SMP_POOL_DDR + WIRE_AREA)
@@ -966,8 +969,25 @@ class LG(OP.OG):
                  (LVm.DUST, "l_dust", self.k_dust), (LVm.CHAOS, "l_chaos", self.k_chaos),
                  (LVm.CRUSH, "l_crush", self.k_crush), (LVm.VCA, "l_vca", self.k_vca),
                  (LVm.ENV, "l_env", self.k_env), (LVm.LISSA, "l_lissa", self.k_lissa))
+        p = self.p
+        if p.run or not DISPATCH_ONE:
+            for ty, name, body in table:
+                self.icmp(c("ty"), "EQ", ty, lambda name=name, body=body: self.rt(name, body))
+            return
+        # RIFT v0.55 (the DSP image's room): the return address set once, the type loaded once, and each match jumps
+        # straight into its routine, which comes back to the chain's end: three instructions a type, not six. The
+        # same routines run for the same types (the model's loop above); a type with none falls through, as before
+        end = p.label("ldisp")
+        p.known.clear()
+        p.lines.append("      I12 = 0x0;".ljust(40) + f"// return address - 1: {end}. - 1")
+        self.ld(0, c("ty"))
         for ty, name, body in table:
-            self.icmp(c("ty"), "EQ", ty, lambda name=name, body=body: self.rt(name, body))
+            self.rt_named(name, body)
+            p.iconst(1, ty)
+            p.e("COMP(R0, R1);")
+            p.jump("EQ", f"wr_{p.prefix}_rt_{name}")
+        p.place(end)
+        p.known.clear()
 
     # -- the kernels (live.Voice._run) ---------------------------------------------------------
     def k_phase(self) -> None:
