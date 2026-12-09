@@ -35,7 +35,6 @@ EXIT = 98
 def install(uc) -> None:
     from unicorn import UC_HOOK_CODE
     from unicorn import m68k_const as K
-    live: set[int] = set()
     freed: set[int] = set()
     bad = {"n": 0, "first": [], "mallocs": 0, "frees": 0}
     lo, hi = A(STATE_LO), A(STATE_HI)
@@ -51,7 +50,6 @@ def install(uc) -> None:
         p = uc.reg_read(K.UC_M68K_REG_D0) & 0xFFFFFFFF
         bad["mallocs"] += 1
         if p:
-            live.add(p)
             freed.discard(p)
 
     def on_free(uc, address, size, user):
@@ -73,7 +71,6 @@ def install(uc) -> None:
                 bad["first"].append({"free": f"{p:#010x}", "why": why, "callers": callers(sp)})
             return
         freed.add(p)
-        live.discard(p)
 
     uc.hook_add(UC_HOOK_CODE, on_malloc, begin=A(MALLOC_RTS), end=A(MALLOC_RTS))
     uc.hook_add(UC_HOOK_CODE, on_free, begin=A(FREE), end=A(FREE))

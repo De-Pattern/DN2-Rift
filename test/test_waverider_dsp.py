@@ -574,6 +574,8 @@ def test_v048_the_guards_last_samples_load_as_zeros():
     image loads as zeros, below JUNCTION's METAL place"""
     from dnfw.perc import guard as G
     assert G.LASTS == dsp.GUARD_LASTS_DM and dsp.GUARD_LASTS_DM + 64 <= dsp.JUNCTION_METAL_L1
+    # RIFT v0.54 (REVIEW-v0.54 §6): AT, RUN and STRIKE fill the span to its last word
+    assert G.AT == G.LASTS + 0x40 and G.RUN == G.LASTS + 0x80 and G.STRIKE + 0x40 == dsp.JUNCTION_METAL_L1
     span = [(a - dsp.LOAD_ALIAS, p) for _, a, p in dsp.spans() if a - dsp.LOAD_ALIAS <= G.LASTS < a - dsp.LOAD_ALIAS + len(p)]
     assert len(span) == 1
     a, p = span[0]

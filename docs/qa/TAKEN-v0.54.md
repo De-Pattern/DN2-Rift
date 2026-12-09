@@ -26,3 +26,17 @@ Input from the release review and QA's replies, each judged in this tree. Taken,
 ## Room in the DSP image
 
 - A leaf subroutine's return address now goes straight into I12 (`I12 = data32`, as the routines' own calls), not through R12: one instruction a call, 476 bytes back (1,048,022 of 1,048,575). Bit-exact: SHARC stock, smp, fascia, fchords, fsilence, fkeep and silt steps pass.
+
+## REVIEW-v0.54 (qa/v0.54 at da306220, before the gate)
+
+| item | verdict | why |
+|---|---|---|
+| P-B1: the init patches of FASCIA and STRATA fade with the key held (STRATA's DETH 70, 1.9 s; FASCIA's vibraphone) | deferred, to the owner | A default sound is the owner's to set (STRATA's DETH 127, or a line in the quick guide). The likeliest cause of Q-R-13's fade half; the reporter is asked whether the fade is on the patch as selected. |
+| S-B1: a strike after a lighter panel of the same TYPE record is under-expected (up to 1.55 x) | taken | The tag is now the TYPE record and a hash of QUAL, TOPO, O4, PULS and O2, the knobs that moved the run mode's strike most (QUAL +25 %, TOPO -15 %, O4 +13 %, O2 +11 % on CLAP, PULS +6 %, each at 0 or 127 from the defaults); the cost is held to 18 bits. A changed panel on them is expected at the table once, then at its own measure. dstrike's new control: the heavy NORM panel on the same record at block 16 is left out (v0.54 as reviewed let it in). Other knobs move a strike by under 10 %, inside the 1.25. |
+| D-C1: SAVE AS can leave the project's MSTR DRIVE behind | taken | `tn_drive_own` now means the project has its own: set by `clip_set` and by a record that holds it; `is_default()` tests it. |
+| D-C2: the SETTINGS page shows a project's value among unit settings | deferred | A screen change under the owner's rules; the manual and quick guide say "per project" now. |
+| D-C3: a later write of a pre-v0.54 record pinned the unit's choice | taken | The three bytes are written only when the project has its own. Fact 8b's project 13 (a tuning edit, no choice) follows the unit both ways. |
+| D-C4: a first-moments choice in a project with its own lost the unit's last choice | taken | `touched & 4`: the unit's last choice is the player's; the project's value is kept. |
+| G-C1: what the gate does not exercise | partly taken | 8b by `clip_set`'s effects (all three bytes and the record), and a record with no choice. Deferred: SAVE AS, the sector not rewritten by a project's value, and a negative control for 8b. |
+| G-C2: HEAPTRAP's unused `live`; a second malloc exit | taken (tidy); the exit noted | It fails safe; the image's malloc read with Ghidra once the shared install is current. |
+| §6: the span's assert, `dsp.py`'s comment, the doubled extern | taken | |
