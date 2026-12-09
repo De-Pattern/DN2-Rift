@@ -1,0 +1,8 @@
+HAT    QUAL as the panel has it: 40 panels, strike steps 32797..48264 (default ECO 34150, heavy NORM 46472); half the table ~24225 steps, the table ~48451 (arithmetic); pairs where the next strike costs more than it is expected at: 60 of 1600 (3.8 %), worst 1.18 x the expectation; asked over 1.5 x its cost: 0 (0.0 %)
+       4000 random hits, v0.54 (the last strike): under 3.6 % (worst 1.18 x), asked over 1.5 x 0.0 %
+       4000 random hits, a peak, an eighth back a strike: under 3.1 % (worst 1.18 x), asked over 1.5 x 0.0 %
+       the table alone (v0.53): under 0 of 40, asked over 1.5 x: 0 of 40
+HAT    QUAL ECO on every panel: 40 panels, strike steps 31774..41861 (default ECO 34150, heavy NORM 46472); half the table ~24225 steps, the table ~48451 (arithmetic); pairs where the next strike costs more than it is expected at: 14 of 1600 (0.9 %), worst 1.05 x the expectation; asked over 1.5 x its cost: 14 (0.9 %)
+       4000 random hits, v0.54 (the last strike): under 0.9 % (worst 1.05 x), asked over 1.5 x 1.0 %
+       4000 random hits, a peak, an eighth back a strike: under 0.7 % (worst 1.05 x), asked over 1.5 x 1.0 %
+       the table alone (v0.53): under 0 of 40, asked over 1.5 x: 4 of 40

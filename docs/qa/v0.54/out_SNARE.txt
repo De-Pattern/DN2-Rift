@@ -1,0 +1,8 @@
+SNARE  QUAL as the panel has it: 40 panels, strike steps 29294..51388 (default ECO 35464, heavy NORM 50944); half the table ~26791 steps, the table ~53583 (arithmetic); pairs where the next strike costs more than it is expected at: 160 of 1600 (10.0 %), worst 1.40 x the expectation; asked over 1.5 x its cost: 183 (11.4 %)
+       4000 random hits, v0.54 (the last strike): under 9.8 % (worst 1.40 x), asked over 1.5 x 10.9 %
+       4000 random hits, a peak, an eighth back a strike: under 6.6 % (worst 1.31 x), asked over 1.5 x 12.2 %
+       the table alone (v0.53): under 0 of 40, asked over 1.5 x: 12 of 40
+SNARE  QUAL ECO on every panel: 40 panels, strike steps 28218..43127 (default ECO 35464, heavy NORM 50944); half the table ~26791 steps, the table ~53583 (arithmetic); pairs where the next strike costs more than it is expected at: 102 of 1600 (6.4 %), worst 1.22 x the expectation; asked over 1.5 x its cost: 183 (11.4 %)
+       4000 random hits, v0.54 (the last strike): under 6.1 % (worst 1.22 x), asked over 1.5 x 10.9 %
+       4000 random hits, a peak, an eighth back a strike: under 3.5 % (worst 1.22 x), asked over 1.5 x 11.5 %
+       the table alone (v0.53): under 0 of 40, asked over 1.5 x: 23 of 40

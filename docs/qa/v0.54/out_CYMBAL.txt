@@ -1,0 +1,8 @@
+CYMBAL QUAL as the panel has it: 40 panels, strike steps 41260..80177 (default ECO 47300, heavy NORM 78516); half the table ~43254 steps, the table ~86508 (arithmetic); pairs where the next strike costs more than it is expected at: 224 of 1600 (14.0 %), worst 1.55 x the expectation; asked over 1.5 x its cost: 281 (17.6 %)
+       4000 random hits, v0.54 (the last strike): under 14.1 % (worst 1.55 x), asked over 1.5 x 17.4 %
+       4000 random hits, a peak, an eighth back a strike: under 8.3 % (worst 1.48 x), asked over 1.5 x 21.2 %
+       the table alone (v0.53): under 0 of 40, asked over 1.5 x: 26 of 40
+CYMBAL QUAL ECO on every panel: 40 panels, strike steps 35704..61909 (default ECO 47300, heavy NORM 78516); half the table ~43254 steps, the table ~86508 (arithmetic); pairs where the next strike costs more than it is expected at: 155 of 1600 (9.7 %), worst 1.39 x the expectation; asked over 1.5 x its cost: 228 (14.2 %)
+       4000 random hits, v0.54 (the last strike): under 9.3 % (worst 1.39 x), asked over 1.5 x 13.8 %
+       4000 random hits, a peak, an eighth back a strike: under 5.8 % (worst 1.27 x), asked over 1.5 x 14.7 %
+       the table alone (v0.53): under 0 of 40, asked over 1.5 x: 36 of 40

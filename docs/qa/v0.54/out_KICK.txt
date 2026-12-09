@@ -1,0 +1,8 @@
+KICK   QUAL as the panel has it: 40 panels, strike steps 24410..33226 (default ECO 29491, heavy NORM 33391); half the table ~16865 steps, the table ~33730 (arithmetic); pairs where the next strike costs more than it is expected at: 23 of 1600 (1.4 %), worst 1.09 x the expectation; asked over 1.5 x its cost: 0 (0.0 %)
+       4000 random hits, v0.54 (the last strike): under 1.2 % (worst 1.09 x), asked over 1.5 x 0.0 %
+       4000 random hits, a peak, an eighth back a strike: under 0.6 % (worst 1.09 x), asked over 1.5 x 0.0 %
+       the table alone (v0.53): under 0 of 40, asked over 1.5 x: 0 of 40
+KICK   QUAL ECO on every panel: 40 panels, strike steps 24410..32108 (default ECO 29491, heavy NORM 33391); half the table ~16865 steps, the table ~33730 (arithmetic); pairs where the next strike costs more than it is expected at: 6 of 1600 (0.4 %), worst 1.05 x the expectation; asked over 1.5 x its cost: 0 (0.0 %)
+       4000 random hits, v0.54 (the last strike): under 0.4 % (worst 1.05 x), asked over 1.5 x 0.0 %
+       4000 random hits, a peak, an eighth back a strike: under 0.2 % (worst 1.05 x), asked over 1.5 x 0.0 %
+       the table alone (v0.53): under 0 of 40, asked over 1.5 x: 0 of 40

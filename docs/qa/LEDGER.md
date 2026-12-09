@@ -110,3 +110,9 @@ H-C3), after v0.51's HIT_CACHE loops and v0.52's O2 (MET's cache words in L2): K
 26,469; SNARE WIRE 127 46,437 / 29,402; HAT 53,991 / 35,803; CLAP 47,952 / 28,683; CLAP REBD 127 CLMP 127 52,530 /
 32,690; CYMBAL 61,138 / 43,008; CYMBAL RING 127 (the plunk) 67,305 / 48,814; TOM 36,979 / 19,530. Against v0.48 METAL's
 HAT 74,248 / 52,356 and CYMBAL RING 127 95,278 / 75,172: about 27 % and 29 % fewer on the strike. Steps, not cycles.
+
+v0.54 (rc, `5dbdccd5`), the review's run, 2026-12-09 (`REVIEW-v0.54.md` S-B1; `docs/qa/v0.54/panels.py`): JUNCTION run-mode strike steps
+(`dnfw.junction.bench.Dsp.steps`, slot 0, note 60, a fresh Dsp), 40 random panels a type with the TYPE record at its default, QUAL as the
+panel has it, lightest .. heaviest: KICK 24,410 .. 33,226; TOM 32,247 .. 39,052; HAT 32,797 .. 48,264; SNARE 29,294 .. 51,388; CLAP 34,894 ..
+62,819; CYMBAL 41,260 .. 80,177. Steps, not cycles. Bytes to spare in the DSP image: 553 (the build session's count, `TAKEN-v0.54.md`; not
+re-measured).

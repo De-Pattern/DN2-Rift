@@ -1,0 +1,7 @@
+STRATA default, note 48, held 4 s: peak 0.744 | half seconds, dB re the loudest: +0.0 -16.1 -32.6 -49.0 -65.3 -81.6 -97.8 -114.0
+STRATA default, note 60, held 4 s: peak 0.745 | half seconds, dB re the loudest: +0.0 -16.0 -32.6 -49.0 -65.3 -81.6 -97.8 -113.9
+strata 46 s
+FASCIA MACHINE SEL default (the vibraphone), note 48, held 4 s: peak 0.522 | half seconds, dB re the loudest: +0.0 -0.2 -8.5 -24.2 -29.7 -38.0 -47.8 -58.5
+FASCIA MACHINE SEL default (the vibraphone), note 60, held 4 s: peak 0.522 | half seconds, dB re the loudest: +0.0 -0.7 -8.0 -11.2 -21.1 -32.9 -43.1 -53.5
+FASCIA MACHINE SEL default (the vibraphone), note 72, held 4 s: peak 0.522 | half seconds, dB re the loudest: +0.0 -8.4 -17.3 -24.5 -33.7 -45.0 -55.5 -66.8
+fascia 11 s

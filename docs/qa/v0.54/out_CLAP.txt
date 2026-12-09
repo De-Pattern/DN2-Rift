@@ -1,0 +1,8 @@
+CLAP   QUAL as the panel has it: 40 panels, strike steps 34894..62819 (default ECO 39863, heavy NORM 58673); half the table ~33222 steps, the table ~66445 (arithmetic); pairs where the next strike costs more than it is expected at: 157 of 1600 (9.8 %), worst 1.44 x the expectation; asked over 1.5 x its cost: 193 (12.1 %)
+       4000 random hits, v0.54 (the last strike): under 9.2 % (worst 1.44 x), asked over 1.5 x 11.5 %
+       4000 random hits, a peak, an eighth back a strike: under 6.5 % (worst 1.43 x), asked over 1.5 x 14.2 %
+       the table alone (v0.53): under 0 of 40, asked over 1.5 x: 21 of 40
+CLAP   QUAL ECO on every panel: 40 panels, strike steps 34894..52714 (default ECO 39863, heavy NORM 58673); half the table ~33222 steps, the table ~66445 (arithmetic); pairs where the next strike costs more than it is expected at: 89 of 1600 (5.6 %), worst 1.21 x the expectation; asked over 1.5 x its cost: 136 (8.5 %)
+       4000 random hits, v0.54 (the last strike): under 5.6 % (worst 1.21 x), asked over 1.5 x 8.2 %
+       4000 random hits, a peak, an eighth back a strike: under 4.4 % (worst 1.19 x), asked over 1.5 x 9.1 %
+       the table alone (v0.53): under 0 of 40, asked over 1.5 x: 31 of 40
