@@ -180,6 +180,13 @@ RUN = LASTS + 0x80
 # guard_expect read this block, for gafters. False: v0.53's table alone
 STRIKE_EXPECT = True
 STRIKE = LASTS + 0xC0
+# RIFT v0.54 (REVIEW-v0.54 S-B1: a strike after a lighter panel of the same TYPE record was under-expected, up to 1.55 x):
+# the tag is the TYPE record (bits 0..6) and a hash of the knobs that move a strike's cost most (QUAL, TOPO, O4, PULS,
+# O2; junction.program.guard_expect), 14 bits above STRIKE_SHIFT; the cost below it (held to STRIKE_COST)
+STRIKE_SHIFT = 18
+STRIKE_COST = (1 << STRIKE_SHIFT) - 1
+STRIKE_TAG = (1 << (32 - STRIKE_SHIFT)) - 1
+assert STRIKE + 0x40 <= 0x2E5000, "STRIKE ends where JUNCTION's METAL place begins (dsp.JUNCTION_METAL_L1)"
 FORGIVE = 64
 BLOCKS = 0x2DE118                 # block_count.asm: the blocks counted (dsp.BLOCKS_DM), at our entry
 # RIFT v0.32 (the runner's fstress: with voices no longer stolen at the second strike, a voice left out again and
@@ -807,9 +814,11 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                         # RIFT v0.54 (3E-B1): its strike measured, for its next strike's expectation; not when the
                         # deadline met it (a cut strike says how full the frame was, not what it costs)
                         def keep():
+                            p.iconst(13, STRIKE_COST)
+                            p.iop(13, 8, "MIN", 13)
                             p.ld(12, JTYPE)
-                            p.lsh(12, 12, STAMP_SHIFT)
-                            p.iop(12, 12, "OR", 8)
+                            p.lsh(12, 12, STRIKE_SHIFT)
+                            p.iop(12, 12, "OR", 13)
                             p.ld(13, t_word)
                             p.lsh(13, 13, 2)
                             p.iconst(9, STRIKE)

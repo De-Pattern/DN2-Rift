@@ -2127,6 +2127,11 @@ LAYER_EXPECT = {"SNARE": ("O4", 96, 81_000), "CLAP": ("O2", 64, 98_000), "CYMBAL
 EXPECT_V048 = {"KICK": 60_000, "SNARE": 91_000, "HAT": 120_000, "CLAP": 102_000, "CYMBAL": 138_000, "TOM": 73_000}
 
 
+# RIFT v0.54 (REVIEW-v0.54 S-B1): the knobs in a strike's tag (perc.guard STRIKE), each a shift: the run mode's strike
+# moves most with QUAL (+25 %), TOPO (-15 %), O4 (+13 %), PULS (+6 %) and O2 (CLAP's +11 %), at 0 or 127 from the defaults
+STRIKE_KNOBS = (("QUAL", 7), ("TOPO", 8), ("O4", 9), ("PULS", 10), ("O2", 11))
+
+
 def guard_expect(t_word: int):
     """G.around's EXPECT for JUNCTION (the shared walk: R10 is not 0 on a block that triggers this slot):
     R9 = max(R9, EXPECT[type]) by the slot's TYPE frame word (RIFT v0.54: or its last strike of that TYPE record).
@@ -2164,6 +2169,19 @@ def guard_expect(t_word: int):
         if G.STRIKE_EXPECT:
             # RIFT v0.54 (REVIEW-v0.53-3's 3E-B1): the slot's last strike of this TYPE record, measured (perc.guard
             # STRIKE, kept by gafters), x 1.25, between half the table and the table; none kept, or another record: the table
+            # (REVIEW-v0.54 S-B1) the tag: the record and a hash of the knobs that move a strike's cost most, so a
+            # panel changed on them (a lock, a knob, QUAL) is expected at the table once, then at its own measure
+            p.st(G.JTYPE, 4)
+            for nm, sh in STRIKE_KNOBS:
+                assert SLOTS[nm][2] == 0
+                PP.half(p, 13, 168 + 2 * SLOTS[nm][1], 11)
+                p.lsh(13, 13, -8)              # the knob's record (0..127)
+                p.lsh(13, 13, sh)              # spread above the TYPE record's bits
+                p.ld(12, G.JTYPE)
+                p.iop(12, 12, "+", 13)
+                p.st(G.JTYPE, 12)
+            p.iconst(13, G.STRIKE_TAG)
+            p.iop(4, 12, "AND", 13)
             p.st(G.JTYPE, 4)
             p.ld(11, t_word)
             p.lsh(11, 11, 2)
@@ -2171,10 +2189,10 @@ def guard_expect(t_word: int):
             p.iop(11, 12, "+", 11)
             p.seti(1, 11)
             p.ldi(13, 0, 1, "this slot's last strike")
-            p.lsh(12, 13, -G.STAMP_SHIFT)
+            p.lsh(12, 13, -G.STRIKE_SHIFT)
 
             def same():
-                p.iconst(12, G.COST_MASK)
+                p.iconst(12, G.STRIKE_COST)
                 p.iop(13, 13, "AND", 12)
 
                 def measured():

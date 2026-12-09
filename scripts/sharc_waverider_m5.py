@@ -6614,7 +6614,8 @@ def step_dstrike(init, sound, machines) -> dict:
     and the table's: the strike plays (no left-out block counted). Controls: STRIKE[0] cleared before block 16, and
     STRIKE[0] with another TYPE record: the table speaks, the strike is left out (kept for the next block); and STRIKE[0]
     measured at twice the table, the walk started just over the table before LIMIT: expected at the table (the cap), so
-    it plays"""
+    it plays; and (REVIEW-v0.54 S-B1) the heavy NORM panel on the same TYPE record at block 16: another tag, the table,
+    left out"""
     from dnfw.perc import guard as G
     from dnfw.sampler import machines as SMg
     from dnfw.junction import bench as DB, program as DPg      # noqa: PLC0415
@@ -6624,8 +6625,10 @@ def step_dstrike(init, sound, machines) -> dict:
     nb, hit = 20, 16
     checks, out = {"every run returns": True}, {}
 
-    def run(ty, uu=0, poke=None):
+    def run(ty, uu=0, poke=None, heavy=False):
         tracks = {0: (DB.panel_knobs(ty), 48.0)}
+        # the heavy NORM panel (JN_PANEL, its TYPE record kept) for block 16's strike
+        hv = {0: (DB.panel_knobs(ty, **{k: v for k, v in JN_PANEL.items() if k != "TYPE"}), 48.0)}
         b_now = {"b": 0}
         seen, pre = {}, {}
 
@@ -6655,7 +6658,7 @@ def step_dstrike(init, sound, machines) -> dict:
 
         def fb(b):
             b_now["b"] = b
-            return dd_frame(sound, machines, tracks, trig=(0,) if b in (2, hit) else ())
+            return dd_frame(sound, machines, hv if heavy and b >= hit else tracks, trig=(0,) if b in (2, hit) else ())
         rr = run_blocks(init, fb, nb, extra_hooks=hooks)
         rr.pop("state", None)
         checks["every run returns"] = checks["every run returns"] and rr["ok"]
@@ -6664,7 +6667,7 @@ def step_dstrike(init, sound, machines) -> dict:
     for ty in ("CYMBAL", "CLAP", "SNARE", "HAT"):
         seen, pre = run(ty)
         w, cw = seen[3]["strike"], seen[3]["cost"] & G.COST_MASK
-        c, rec = w & G.COST_MASK, w >> G.STAMP_SHIFT
+        c, rec = w & G.STRIKE_COST, (w >> G.STRIKE_SHIFT) & 0x7F
         table = DPg.EXPECT[ty]
         lo = max(min(c + (c >> 2), table), table >> 1, 53_000)
         print(f"    dstrike {ty}: STRIKE {w:#x} (record {rec}, cost {c}), cost word {cw}; expected {lo} against the "
@@ -6678,16 +6681,22 @@ def step_dstrike(init, sound, machines) -> dict:
         # (case, STRIKE[0] at block 16, room, the strike plays)
         for case, poke, rm, plays in (("measured", None, room, True),
                                       ("control: STRIKE cleared", lambda w_: 0, room, False),
-                                      ("control: another TYPE record", lambda w_: w_ ^ (1 << G.STAMP_SHIFT), room, False),
+                                      ("control: another TYPE record", lambda w_: w_ ^ (1 << G.STRIKE_SHIFT), room, False),
                                       # the cap: measured at twice the table, expected at the table, so room just over
                                       # the table lets it in (uncapped, 2.5 x the table would not)
                                       ("measured over the table, room over the table",
-                                       lambda w_, table=table: (w_ & ~G.COST_MASK) | (2 * table), table + 12_000, True)):
+                                       lambda w_, table=table: (w_ & ~G.STRIKE_COST) | (2 * table), table + 12_000, True),
+                                      # (REVIEW-v0.54 S-B1) the type's heavy NORM panel at block 16, the same TYPE record:
+                                      # another tag, so the table, not the light strike's measure: left out
+                                      ("control: a heavier panel on the same record", "heavy", room, False)):
             uu = seen[hit]["limit"] - rm - pre.get(hit, 0)
             if uu <= 0:
                 checks[f"{ty} {case}: room to build it"] = False
                 continue
-            sn, _ = run(ty, uu, poke)
+            if poke == "heavy":
+                sn, _ = run(ty, uu, None, heavy=True)
+            else:
+                sn, _ = run(ty, uu, poke)
             left = sn[hit + 1]["skips"] - sn[hit]["skips"]
             out[f"{ty} {case}"] = {"left_out": left, "room": rm}
             print(f"    dstrike {ty} {case}: room {rm}, left out at the strike: {left}", flush=True)
