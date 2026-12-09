@@ -779,15 +779,18 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                     # was a 21 ms hole where v0.54 had a 0.7 ms dip.) Only a voice back from a gap in the last
                     # REST_ARM blocks (RECENT) rests: one left out block is one block, a second soon after is a rest
                     slot_word(strikes + RECENT_OFF, 11)
-                    p.ldi(11, 0, 4, "the block it last came back from a gap")
-                    p.ld(12, BLOCKS)
-                    p.iop(12, 12, "-", 11)
-                    p.iconst(11, REST_ARM)
+                    p.ldi(11, 0, 4, "the block it last came back from a gap (0: never)")
 
-                    def armed():
-                        p.iconst(11, -REST_KEEP)
-                        p.if_(12, "GE", 11, rest_or_back, kind="i")
-                    p.if_(12, "LE", 11, armed, kind="i")
+                    def ever():
+                        p.ld(12, BLOCKS)
+                        p.iop(12, 12, "-", 11)
+                        p.iconst(11, REST_ARM)
+
+                        def armed():
+                            p.iconst(11, -REST_KEEP)
+                            p.if_(12, "GE", 11, rest_or_back, kind="i")
+                        p.if_(12, "LE", 11, armed, kind="i")
+                    p.ifz(11, "NE", ever)
 
                 def rest_or_back():
                     slot_word(AT, 11)
