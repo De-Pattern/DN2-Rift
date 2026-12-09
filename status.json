@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-09T04:54:21+00:00",
+ "updated": "2026-12-09T04:56:34+00:00",
  "note": "Gating on the owner's laptop runner (v0.54, source 83884ef).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 42,
    "total": 75,
    "frac": 0.56,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_waverider_m5",
    "state": "run",
    "last": [
     "SELECT UNUSED (ColdFire): SELECT UNUSED marks the loaded slots no pattern's kit or SAMP lock uses (5 of",
