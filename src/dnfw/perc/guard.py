@@ -1000,16 +1000,23 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                 def fade_in():
                     from . import program as _PPg
                     p.comment("v0.53: back after a left-out block: a fade in over this block")
-                    if REST_HOLD:                  # RIFT v0.55: and when (RECENT, the rest's arming), unless a rest's
-                        p.ld(9, t_word)            # end set it later already
-                        p.lsh(9, 9, 2)
-                        p.iconst(10, strikes + RECENT_OFF)
+                    if REST_HOLD:                  # RIFT v0.55: and when (RECENT, the rest's arming), if the gap was the
+                        p.ld(9, t_word)            # walk's (its strikes: not a first block after power-on or a machine
+                        p.lsh(9, 9, 2)             # change), unless a rest's end set it later already
+                        p.iconst(10, strikes)
                         p.iop(10, 10, "+", 9)
                         p.seti(4, 10)
-                        p.ldi(10, 0, 4)
-                        p.ld(11, BLOCKS)
-                        p.iop(10, 11, "-", 10)
-                        p.ifz(10, "GT", lambda: p.sti(0, 4, 11))
+                        p.ldi(12, 0, 4)
+
+                        def recent():
+                            p.iconst(10, strikes + RECENT_OFF)
+                            p.iop(10, 10, "+", 9)  # (R9: the slot x 4, above)
+                            p.seti(4, 10)
+                            p.ldi(10, 0, 4)
+                            p.ld(11, BLOCKS)
+                            p.iop(10, 11, "-", 10)
+                            p.ifz(10, "GT", lambda: p.sti(0, 4, 11))
+                        p.ifz(12, "NE", recent)
                     p.ld(9, t_word)
                     p.lsh(9, 9, 2)
                     p.iconst(10, _PPg.BUFFERS)
