@@ -110,3 +110,10 @@ H-C3), after v0.51's HIT_CACHE loops and v0.52's O2 (MET's cache words in L2): K
 26,469; SNARE WIRE 127 46,437 / 29,402; HAT 53,991 / 35,803; CLAP 47,952 / 28,683; CLAP REBD 127 CLMP 127 52,530 /
 32,690; CYMBAL 61,138 / 43,008; CYMBAL RING 127 (the plunk) 67,305 / 48,814; TOM 36,979 / 19,530. Against v0.48 METAL's
 HAT 74,248 / 52,356 and CYMBAL RING 127 95,278 / 75,172: about 27 % and 29 % fewer on the strike. Steps, not cycles.
+
+v0.55 (rc, `4c64bd47`), the review's count, 2026-12-10 (`REVIEW-v0.55.md` §3): no cycles and no steps measured (no
+runner in the review's session). Lines of the generated assembly that carry an instruction (`grep -c ";"`), merge base
+`83884eff` -> rc: `fascia.asm` 39,601 -> 39,579 (LIGATURE's dispatch as one chain, less the guard's rest rule);
+`perc.asm` 2,867 -> 2,880 (`keep_triggers`' TRIGNOW, LASTSTRIKE, TRIGPREV). The rest rule is in `gbefore`, run for
+every slot of the walk on every block with no note: about 20 instructions and three loads from L2 (read, not timed).
+Bytes to spare in the DSP image: not stated in the tree at the review.

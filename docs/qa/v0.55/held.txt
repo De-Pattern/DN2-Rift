@@ -1,0 +1,6 @@
+STRATA v0.55 default (DETH 127), note 36: peak 0.873 | seconds, dB re the loudest: -0.1 -0.0 -0.0 -0.0 -0.0 -0.1 -0.0 -0.0 -0.0 -0.0 -0.0 +0.0
+STRATA v0.55 default (DETH 127), note 60: peak 0.874 | seconds, dB re the loudest: -0.1 +0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0
+STRATA v0.55 default (DETH 127), note 84: peak 0.88 | seconds, dB re the loudest: -0.1 -0.0 -0.0 -0.0 -0.0 -0.0 -0.0 +0.0 -0.0 -0.0 -0.0 -0.0
+STRATA DETH 126, note 60: peak 0.842 | seconds, dB re the loudest: +0.0 -2.3 -4.8 -7.5 -10.2 -12.9 -15.6 -18.3 -21.0 -23.7 -26.4 -29.1
+STRATA v0.54 default (DETH 70), note 60: peak 0.745 | seconds, dB re the loudest: +0.0 -32.6 -65.3 -97.8
+strata 538 s

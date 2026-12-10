@@ -11,7 +11,7 @@ build session decides every item.
   number from it is a cycle of a unit. Its costs are QA's figures of 2026-12-08 (FASCIA pad 109,000, STRATA 74,000,
   LIMIT 401,040) and two assumed ones (said where used). It reproduces the build session's `grest` rows at K 2
   (out 33, back 64, no kill) and v0.54's block-rate chop, which is why I trust the transcription.
-- `held.py`: the STRATA model (`strata.live`) held for 12 s.
+- `held.py`: the STRATA model (`strata.live`) held for 12 s (`held.txt`).
 
 No SHARC runner, no ColdFire emulator, no rprof here: **no cycle count is mine**, and `grest`, `qwrap`, `qr12` as
 run are the build session's. The bench repository is not attached to a scheduled run (a run cannot add it): the
@@ -36,7 +36,7 @@ for it under HARD (the case `grest` runs: K 2, the pad) that gives the cadence t
    `junction` only). A kept voice of theirs runs its whole block from wherever the frame stood: past HARD and into
    the stock's tail. In the arithmetic, STRATA as the walk's last voice: 384 of 600 blocks end past where the
    stock's tail begins from K 2.25 (worst 0.74 P to 0.90 P after MARK0), and with two STRATA and two pads from
-   K 1.5 (0.82 P; 1.00 P at K 3). v0.54 in SAFE never ended a block past LIMIT in the same cases. That is the frame
+   K 1.5 (0.82 P; 1.00 P at K 3). v0.54 in SAFE never ended a block past HARD in the same cases. That is the frame
    running late: the burst the owner ruled out on 2026-12-05, and before v0.55 only the GUARD's OFF could do it.
 
 `grest` cannot see either: one scene, K 1.5 and K 2 only, the rested voice always FASCIA, and "the deadline ends
@@ -45,8 +45,8 @@ nothing" at K 2 holds by 2,700 of 442,706 cycles in the arithmetic (the pad ends
 A way out that keeps the cadence is measured in the same arithmetic (§2, "tested"): never past HARD, same rows as
 v0.55 at K 1.85 and K 2.
 
-What a player would meet otherwise: **STRATA's first note now holds** (measured on the model, 12 s, level steady
-within 0.1 dB); the guide says so. Q-R-13's reporter has since said only one light track was playing: nothing in
+What a player would meet otherwise: **STRATA's first note now holds** (measured on the model: notes 36, 60 and 84 held 12 s, every second within 0.1 dB
+of the loudest); the guide says so. Q-R-13's reporter has since said only one light track was playing: nothing in
 v0.55's guard work answers that report (§4).
 
 ## 2. Findings
@@ -184,7 +184,7 @@ The ways, and what each needs:
 
 | way | needs | seen on the screen |
 |---|---|---|
-| STRATA rings down (DETH under 127) | nothing: it was the init patch until v0.54 | no; **gone as the default in v0.55** (measured: note 36 held 12 s, each second within 0.1 dB) |
+| STRATA rings down (DETH under 127) | nothing: it was the init patch until v0.54 | no; **gone as the default in v0.55** (measured: notes 36, 60, 84 held 12 s, each second within 0.1 dB; DETH 126 loses 2.7 dB a second, so 127 is a step, as the manual says) |
 | FASCIA's init vibraphone rings down | nothing: the owner's choice | no; the quick guide now says so |
 | `quiet_rest` | the key released, then 43 ms quiet after the AMP | no; by design |
 | the walk leaves it out; v0.55: it rests 21 ms | a frame near LIMIT | the CPU mark |
@@ -251,5 +251,5 @@ None done: no cost model in this run. Proposed: none new (TAKEN-v0.54's 4.2 and 
 - The screens (no emulator; the diff has no drawing code). The manual and quick guide as built (the PDFs and HTML
   were not opened; the generators' diff was read).
 - The bench's feedback folder itself (`De-Pattern/DN2-Rift-bench` is not reachable from this scheduled run).
-- STRATA's model at notes 60 and 84 and at DETH 126: still rendering when this was written; added below if they
-  say anything else.
+- STRATA's hold on the DSP (the model only); FASCIA's models were not run this time (REVIEW-v0.54's `held.txt`
+  stands for its init patch).
