@@ -120,12 +120,14 @@ KEPT_OFF = 0x2DE164
 KILL0 = 0x2DE168
 JTYPE = 0x2DE16C                 # RIFT v0.54 (3E-B1): the TYPE record JUNCTION's expect read this block (STRIKE below)
 TRIGNOW = 0x2DE170               # RIFT v0.55: the slots struck this block (keep_triggers; the rest's test)
-TRIGPREV = 0x2DE174              # RIFT v0.55: and the block before
+TRIGPREV = 0x2DE174              # RIFT v0.55: nonzero: a slot was struck within STRIKE_QUIET blocks (keep_triggers)
+LASTSTRIKE = 0x2DE178            # RIFT v0.55: BLOCKS when a slot was last struck (keep_triggers)
+STRIKE_QUIET = 8                 # RIFT v0.55: no rest starts within this many blocks of a strike (a strike's load is a burst)
 DEAD_COST = True
 OFF_WORD = 0x25C4B0              # the frame's note-off word (perc.program.OFF_WORD, silt's, ligature's)
 # (R-C1) after idle_load's state (dsp.IDLE_STATE_DM + IDLE_STATE_BYTES) and before PERC's (dsp.PERC_STATE_DM), inside
 # the state block's zeroed load (dsp.STATE_DM .. + STATE_BYTES); test_waverider_dsp holds these against dsp
-assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= KEPT_C0 and KEPT_C2 + 4 <= SILT_CLEAN and SILT_CLEAN + 4 <= HARD and KILLS + 4 <= KEPT_OFF and KEPT_OFF + 4 <= KILL0 and KILL0 + 4 <= JTYPE and JTYPE + 4 <= TRIGNOW and TRIGPREV + 4 <= 0x2DE180
+assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= KEPT_C0 and KEPT_C2 + 4 <= SILT_CLEAN and SILT_CLEAN + 4 <= HARD and KILLS + 4 <= KEPT_OFF and KEPT_OFF + 4 <= KILL0 and KILL0 + 4 <= JTYPE and JTYPE + 4 <= TRIGNOW and TRIGPREV + 4 <= LASTSTRIKE and LASTSTRIKE + 4 <= 0x2DE180
 END = GUARD + 0x100
 assert END <= 0x2DE100, "the guard's words end where idle_load's state begins (dsp.IDLE_STATE_DM)"   # (the v0.34 review's C4)
 STAMP_SHIFT = 24                 # RIFT v0.31: a shared walk's cost word: the cycles (bits 0..23), its machine's stamp above
@@ -229,11 +231,16 @@ def keep_triggers(p, trig_word: int) -> None:
     p.st(trig_word, 1)
     p.iconst(0, 0)
     p.st(KEPT, 0)
-    if REST_HOLD:                              # RIFT v0.55: the strikes of this block and the last (the rest's test)
-        p.ld(0, TRIGNOW)
-        p.st(TRIGPREV, 0)
+    if REST_HOLD:                              # RIFT v0.55: this block's strikes, and whether any came lately (the rest's test)
         p.lsh(1, 1, -16)
         p.st(TRIGNOW, 1)
+        p.ifz(1, "NE", lambda: (p.ld(0, BLOCKS), p.st(LASTSTRIKE, 0)))
+        p.ld(0, BLOCKS)                        # TRIGPREV: struck within STRIKE_QUIET blocks (once a block, here, so the
+        p.ld(1, LASTSTRIKE)                    # leaf's test is a word: fascia.asm's room)
+        p.iop(0, 0, "-", 1)
+        p.iconst(1, STRIKE_QUIET)
+        p.iop(0, 0, "-", 1)
+        p.st(TRIGPREV, 0)                      # (negative or 0: struck lately; the leaf reads LE)
     # RIFT v0.52 (the v0.52 review's N-B1): and the note-offs a left-out slot did not read, delivered now; (its second
     # pass's K-B1) not to a slot with a note this block: a note wins, as the walk's own rule (mnm_ages)
     p.ld(0, KEPT_OFF)
@@ -799,6 +806,12 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                             p.iconst(11, -REST_KEEP)
                             p.if_(12, "GE", 11, rest_or_back, kind="i")
                         p.if_(12, "LE", 11, armed, kind="i")
+
+                    # (grest at K 2, with STRIKE_QUIET: a rest ended when the arming window closed, 8 blocks on, and
+                    # the pad chopped 7 out, 2 in. A voice out two blocks or more since it last ran is resting (or was
+                    # left out twice in a row): it goes on resting, armed or not; the window only starts a rest)
+                    p.iconst(12, 2)                    # (R13: its left-out blocks since it last ran; two or more: as if
+                    p.if_(13, "GE", 12, lambda: p.ld(11, BLOCKS), kind="i")   # back this block, so armed)
                     p.ifz(11, "NE", ever)
 
                 def rest_or_back():
@@ -821,10 +834,11 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                         p.sti(0, 4, 12)
                     p.if_(12, "LE", 11, lambda: (p.iconst(13, 1 << 29), p.iop(8, 8, "MAX", 13)), back, kind="i")
                 # (qr12 at K 1: a pad left out on the blocks other tracks strike, every second block, rested 32: a
-                # strike's block is a burst, not the steady overload a rest is for. So a left-out block that had strikes
-                # in it never starts a rest)
+                # strike's block is a burst, not the steady overload a rest is for. qwrap: the new notes of a wrap's
+                # burst load the next few blocks too, and a second left-out block there rested the pad 7 blocks. So no
+                # rest starts within STRIKE_QUIET blocks of any strike)
                 p.ld(12, TRIGPREV)
-                p.ifz(12, "NE", lambda: p.iconst(13, 0))
+                p.ifz(12, "LE", lambda: p.iconst(13, 0))
                 p.ifz(13, "NE", was_out)
                 slot_word(strikes + KEEP_OFF, 11)
                 p.ldi(11, 0, 4, "kept until this block")

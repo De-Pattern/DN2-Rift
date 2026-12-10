@@ -6902,9 +6902,13 @@ def step_grest(init, sound, machines) -> dict:
         checks[f"{name}: {nb} blocks run"] = n >= nb
         checks[f"{name}: the deadline ends nothing"] = kn == 0
         if K == 2.0:
+            # (RIFT v0.55's qwrap fix: no rest starts within G.STRIKE_QUIET blocks of a strike, where a burst and a
+            # steady overload look alike; so the hit's own blocks may dip block by block, as v0.54 did, and the count
+            # starts after them)
+            q0 = hit + G.STRIKE_QUIET + 2
             for t, r_ in rows.items():
-                checks[f"{name}: t{t} changes state at most twice in any 64 blocks after the hit"] = flips(r_, hit + 2, n) <= 2
-            pr = rows[4][hit + 2:]
+                checks[f"{name}: t{t} changes state at most twice in any 64 blocks from {q0} (the hit + its quiet)"] = flips(r_, q0, n) <= 2
+            pr = rows[4][q0:]
             checks[f"{name}: the pad rests at least 24 blocks in a row and is back at least 48"] = (
                 runs(pr, ".") >= 24 and runs(pr[pr.find("."):], "x") >= 48)
         else:
