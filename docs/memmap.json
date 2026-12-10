@@ -174,6 +174,26 @@
     "perc"
    ],
    "why": "the link writes samples, takes and the machines' tables (SMP_POOL_DDR: TABLE_AREA, WIRE_AREA, SETS_AREA); the sample machines, the preview and the walks read them"
+  },
+  {
+   "lo": "0x257ee8",
+   "hi": "0x258ee8",
+   "name": "the stock scatter's voice lanes",
+   "owners": [
+    "stock",
+    "route"
+   ],
+   "why": "a track routed into an FX track is taken out of the mix: route zeroes its voice's lanes (route.program.LANES, 256 B a voice) after stock writes them and before stock's mix reads them"
+  },
+  {
+   "lo": "0x200b46c0",
+   "hi": "0x200b4800",
+   "name": "route's data words",
+   "owners": [
+    "route",
+    "fascia"
+   ],
+   "why": "an FX machine in FASCIA's walk (CHORUS, CONTACT) adds the tracks routed to it with route.program.fx_side: it reads SRC and UP, marks SINK and its CS word, and uses k1, v, m as scratch, each written before it is read (fx_side's docstring); route runs at its own site, outside the walk"
   }
  ]
 }
