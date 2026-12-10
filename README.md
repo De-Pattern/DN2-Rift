@@ -28,7 +28,8 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
-| **v0.54** | 2026-12-09 | JUNCTION strikes expected at their own measured cost; MSTR DRIVE per project; start-up settings by bit | `builds/v0.54-STRIKE/` | yes |
+| **v0.56** | 2026-12-10 | MSTR DRIVE TAPE (airwindows Tape into ClipSoftly) in LONGHAND's place; the drive's glide off the recorder's stage; a rested voice tested against HARD; more DSP room | `builds/v0.56-TAPE/` | yes |
+| v0.54 | 2026-12-09 | JUNCTION strikes expected at their own measured cost; MSTR DRIVE per project; start-up settings by bit | `builds/v0.54-STRIKE/` | yes |
 | v0.53 | 2026-12-08 | no clicks under load; HAT at half rate, JUNCTION QUAL ECO by default; MSTR DRIVE LONGHAND on the overdrive knob; the pool asks the library; idle tracks lighter | `builds/v0.53-SMOOTH/` | yes |
 | v0.52 | 2026-12-08 | MASTER SLICES (a soft clipper on the master); SLICE zoom 16x finer about the point moved last; cheaper repeated JUNCTION hits; late strikes kept, deadline fades resumed | `builds/v0.52-SLICES/` | yes |
 | v0.51 | 2026-12-07 | MASTER CLIP (a soft clipper on the master); SLICE zoom 16x finer about the point moved last; cheaper repeated JUNCTION hits; late strikes kept, deadline fades resumed | `builds/v0.51-CLIP/` | yes |
@@ -77,6 +78,85 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.56 · TAPE
+
+- **File:** `RIFT_v0.56_TAPE_OS1.11.syx` (`builds/v0.56-TAPE/`)
+- **sha256:** `6741dac5f7b11536a20b0b3cc07132305349d66b706cf7215fcd611fb19925d5`
+- **Gated:** 2026-12-10 18:26, `CLEARED TO FLASH`
+- **Source:** `79babb68c` (this repository; frozen as `rc/v0.56`)
+
+**Changes**
+
+*MSTR DRIVE TAPE* (the owner, 2026-12-09: "it sounds amazing"; a tester's idea, one knob for both)
+- RIFT SETTINGS' MSTR DRIVE is STOCK / TAPE. On TAPE the master overdrive knob drives airwindows' Tape into
+  airwindows' ClipSoftly (Chris Johnson, MIT; THIRD-PARTY.md): Tape's Slam 0..+6 dB and the clip's input 0..+3 dB
+  (the owner's range: his render's half). Bump 0.5.
+- It takes LONGHAND's place: both do not fit the DSP's 1 MiB image. `sampler.program.LONGHAND` puts it back; a saved
+  LONGHAND (and v0.51's MASTER CLIP ON) opens as TAPE.
+- `sampler/tape.py`: the float64 reference, within -150 dB of airwindows' own C on the owner's jungle sample (sin's
+  argument held to +-pi/2, no ClipSoftly latency, no dither); the DSP (`program.mtape`) within -108 dB (knob 0) and
+  -113 dB (127) of it (`scripts/tape_likeness.py`). The runner's `pvmix`: TAPE over four blocks with its state
+  carried, bit for bit as the model, every register as stock's.
+- Its samples never pass full scale; between samples the peaks can reach about +3.5 dB at the top of the knob.
+
+*A fix* (found building TAPE; the owner heard it on v0.54 on 2026-12-10: a buzz on everything with LONGHAND on, even at knob 0)
+- v0.53..v0.55 kept MSTR DRIVE's glide words past the end of the sample scratch, on the recorder's staged block:
+  with audio on the inputs, LONGHAND's glide began from that audio every block. The words are now in their own
+  place (`SM.MDRV`); `pvmix` checks a block with the stage full of audio is the same as with it empty.
+
+*The guard after a rest* (REVIEW-v0.55 K-B1, the full fix)
+- A voice back from its rest is expected at its last whole block's cost against the hard deadline, for every machine
+  (`guard.KEEP_TESTED`; `WHOLE`, 16 words). It comes back as the owner chose where it fits and stays out where it
+  cannot end in time. `grest` at K 2.5: the deadline ends nothing.
+
+*Room in the DSP image* (bit for bit, after kittito's v0.649 speed-ups and DN2 mk2 v0.95's first)
+- Loops count down with `Rn = Rn - 1`; no PASS after an ALU op that set the flags; `Rn = Rn + 1` where the constant's
+  register is written before it is read (`perc.dsl.STEP_DOWN`). Every engine, every runner step bit-exact.
+
+*From v0.55 (never released on its own): the guard's rest* (the owner, 2026-12-09, render D; QA's guard-cadence note)
+- A walk voice left out again within 8 blocks (about 5 ms) of coming back rests for 32 blocks (about 21 ms), then is kept for 64 (about 43 ms). No rest starts within 8 blocks of a strike on any track (`STRIKE_QUIET`): a strike's load is a burst, and the step `qwrap` (Q-R-12's pattern wrap) keeps the held pad heard through it.
+  While kept, FASCIA is expected at nothing (its own deadline stops it at HARD); the other machines are tested as ever,
+  so none can run the frame late (REVIEW-v0.55 K-B1). One fade out, one fade in.
+  - Before (v0.53..v0.54), an overload left a voice out one block in three: a 500 Hz chop, heard as a buzz.
+  - A single left-out block is still a single block (a 0.7 ms dip).
+  - Not SILT or JUNCTION, whose voices stop after STEAL_SHORT blocks left out in a row.
+  - `perc/guard.py` `REST_HOLD`, `REST_KEEP`, `REST_ARM`; `REST_HOLD = 0` gives v0.54's behaviour back.
+  - The new words live in the walk's former return-word room (`fascia.program.Layout.keep`, `.recent`).
+- Step `grest`, on QA's 2026-12-08 scene:
+  - K 2: no track changes state more than twice in any 64 blocks; the pad is out 32 and back 64; 0 kills.
+  - K 1.5: every track sounds every block.
+  - Control: v0.54's row fails the check.
+- Step `mixcut` runs 96 blocks and asks each voice never out longer than a rest; `qwrap` and `qr12` keep held notes
+  heard through a pattern's bursts.
+
+*From v0.55: STRATA* (the owner, 2026-12-09; REVIEW-v0.54 P-B1, Q-R-13)
+- MACHINE SEL starts STRATA at DETH 127, so its first note holds. Before, it was DETH 70, which rang out in about 2 s.
+- FASCIA keeps the vibraphone; the quick guide says it rings out.
+
+*From v0.55: room in the DSP image* (bit for bit)
+- LIGATURE's kernel dispatch is one chain: the return address set once, three instructions a type. 528 bytes.
+  `ligature.program.DISPATCH_ONE`.
+
+*From v0.55: the runner*
+- Each block is called on the first block's stack top. Before, the stack walked down 288 bytes a block, and near
+  block 350 a return was overwritten. That was the emulator's harness, not a unit (QA's reply).
+
+**Tests**
+1. RIFT SETTINGS -> MSTR DRIVE -> TAPE. Turn the master overdrive up from 0: colour, then glue, then a clear squash, never harsh.
+2. Back to STOCK: Elektron's overdrive exactly, at once.
+3. TAPE in one project, STOCK in another: each keeps its own after LOAD.
+4. Record MAIN with TAPE on: the take sounds as heard.
+5. With something on the inputs and TAPE on, the drive stays steady (the glide fix).
+6. A heavy pattern with a held FASCIA pad: where v0.54 buzzed, the pad drops out for a moment (about 20 ms) and comes back whole.
+7. A pattern's first step with many hits over a held pad: the pad is heard straight through (at most a tiny dip).
+8. MACHINE SEL -> STRATA, hold a key: the note holds. Turn DETH down: it rings out.
+
+**Known issues**
+- Q-R-13 (a cut at low load; FASCIA, STRATA, reported also on SILT and SPALL) open: the stabilization work's first case.
+- Q-R-14 (master VOLUME against the clip): one recording on a unit settles it.
+- Q-R-10 (SRC MAIN with USB connected) unexplained.
+- v0.55 was gated but never released (the owner, 2026-12-10: straight to v0.56).
 
 ## v0.54 · STRIKE
 
