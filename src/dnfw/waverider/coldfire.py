@@ -1178,6 +1178,8 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
                  "smp_er_done", "smp_er_total", "smp_er_trims", "smp_er_reads", "smp_er_checks",
                  "smp_er_nchecks", "smp_er_job", "smp_er_start", "smp_er_poll",
                  "smp_er_retries", "smp_er_waits", "smp_er_resume",   # v0.41
+                 "smp_er_mode", "smp_er_slot", "smp_er_all_n", "smp_er_forget", "smp_er_booted", "smp_er_req_slot",
+                 "smp_er_pick", "smp_er_fw", "smp_er_start_mode",   # Multitone: ERASE ALL MOD DATA (eraseall.c)
                  # v0.40: the slice menus' wait, LINKED points, the playhead's redraw (gate: slice, samplist)
                  "slc_pop", "slc_poll", "slc_stock_asked", "slc_fails", "slc_linked", "smp_norm_state",
                  "smp_pl_quiesce", "smp_analysis_slot", "smp_slot_frames", "wr_draws", "smp_pos_in", "smp_playhead",

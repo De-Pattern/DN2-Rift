@@ -3471,6 +3471,23 @@ void smp_rx(const u8 *msg, u32 len, u32 source)
             rp[3] = 1;
         else
             smp_er_req = 1;
+    } else if ((cmd == 70 && n >= 11) || (cmd == 71 && n >= 10)) {
+        /* Multitone (2026-12-10, Wishes' numbers; eraseall.c): 70 ERASE ALL MOD DATA, "ERASEALL"; 71 REMOVE FIRMWARE,
+         * "REMOVE" + u8 the slot (refused on RIFT: no Multitone receiver). Started at the next UI pass, as 28's; status
+         * 1 when refused here, any later refusal in 29's reply */
+        static const u8 w70[8] = {'E', 'R', 'A', 'S', 'E', 'A', 'L', 'L'}, w71[6] = {'R', 'E', 'M', 'O', 'V', 'E'};
+        const u8 *w = cmd == 70 ? w70 : w71;
+        int ok = 1, len = cmd == 70 ? 8 : 6;
+        for (int k = 0; ok && k < len; k++)
+            ok = rq[3 + k] == w[k];
+        extern int smp_er_req, smp_er_state;
+        extern u32 smp_er_req_slot;
+        if (!ok || smp_er_req || smp_er_state == 1 || smp_er_state == 2)
+            rp[3] = 1;
+        else {
+            smp_er_req_slot = cmd == 71 ? rq[9] : 0;
+            smp_er_req = cmd == 70 ? 2 : 3;     /* (erase.c's poll: 2 ERASE ALL, 3 REMOVE FIRMWARE) */
+        }
     } else if (cmd == 29) {                     /* v0.39: ERASE STATUS (erase.c's smp_er_status) */
         extern u32 smp_er_status(u8 *rp, u32 r);
         r = smp_er_status(rp, r);

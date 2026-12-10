@@ -24,7 +24,8 @@ sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(HERE.parent / "src"))
 from emu_coupled import Coupled, ISR, ISR_RTE                   # noqa: E402
 
-OUR = ((0x46AC0000, 0x46B00000), (0x4670C000, 0x46710000), (0x46708000, 0x4670A000),
+OUR = ((0x47020000, 0x47120000), (0x47000000, 0x47020000), (0x47280000, 0x476E4200),   # Multitone: the renderer, the tables, the carrier
+       (0x4670C000, 0x46710000), (0x46708000, 0x4670A000),
        (0x467A8000, 0x467AA000), (0x467B8000, 0x467BA000))
 
 

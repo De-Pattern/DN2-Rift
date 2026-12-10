@@ -27,6 +27,7 @@ LINK_SOURCES = [SOURCE.parents[1] / "sampler" / "link.c", SOURCE.parents[1] / "s
                 SOURCE.parents[1] / "sampler" / "lib.c",
                 SOURCE.parents[1] / "sampler" / "pools.c",          # v0.38: per-project pools
                 SOURCE.parents[1] / "sampler" / "erase.c",          # v0.39: ERASE MOD DATA
+                SOURCE.parents[1] / "sampler" / "eraseall.c",       # Multitone: ERASE ALL MOD DATA (Wishes' file)
                 SOURCE.parents[1] / "sampler" / "rectrig.c",        # v0.41: REC trigs, buffers, QREC/QPLAY
                 SOURCE.parents[1] / "sampler" / "lig.c",            # RIFT v0.12: LIGATURE's PATCH screen
                 SOURCE.parents[1] / "sampler" / "tune.c",           # v0.61: microtuning
@@ -62,6 +63,8 @@ LINK_ENTRIES = ["smp_rx_hook", "kb_rec_hook", "smp_hi", "smp_walk", "smp_booted"
                  "smp_er_done", "smp_er_total", "smp_er_trims", "smp_er_reads", "smp_er_checks", "smp_er_nchecks",
                  "smp_er_job", "smp_er_start", "smp_er_poll", "smp_fb_menu",
                  "smp_er_retries", "smp_er_waits", "smp_er_resume",   # v0.41
+                 "smp_er_mode", "smp_er_slot", "smp_er_start_mode", "smp_er_all_n", "smp_er_forget", "smp_er_booted",   # Multitone: eraseall.c
+                 "smp_er_req_slot", "smp_er_pick", "smp_er_fw",
                  # v0.40: the slice menus' wait, LINKED points, the playhead's redraw (gate: slice, samplist)
                  "slc_pop", "slc_poll", "slc_stock_asked", "slc_fails", "slc_linked", "smp_norm_state",
                  "smp_pl_quiesce", "smp_analysis_slot", "smp_slot_frames", "wr_draws", "smp_pos_in", "smp_playhead",
@@ -121,6 +124,8 @@ def compile_page(header: str, *, base: int) -> tuple[bytes, dict[str, int], int]
                         "RO_FX_B": __import__("dnfw.chorus.machines", fromlist=["x"]).TYPE})
         from ..multitone import mtfw as _mtfw     # Multitone: what this build is (csrc/sampler/mtdesc.c)
         defines["MT_FW_DESC"] = _mtfw.c_initializer(_mtfw.descriptor())
+        defines["MT_ERASE_ALL"] = _mtfw.erase_all_initializer()   # ERASE ALL MOD DATA's spans (eraseall.c)
+        defines["ER_X_BULK(j)"] = "((j) == 6 || (j) == 8)"      # erase.c's bulk jobs: the pool's frames, the library's
         # Multitone (2026-12-10): boot112.c's +Drive buffer, mtrift.c's (a statement expression: the file stays Wishes')
         defines["MT112_DMA"] = "({ extern unsigned char mt112_dmabuf[]; mt112_dmabuf; })"
         # Multitone (2026-12-10): the record carrier (csrc/wishes/wish.h, hooks.S, store.c), RIFT's section 4

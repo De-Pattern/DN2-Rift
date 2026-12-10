@@ -131,8 +131,16 @@ static u8 er_buf[512] __attribute__((section(".data"), aligned(16)));
 extern u32 smp_lib_ceil(void);                  /* lib.c */
 extern u32 smp_rset_sector(void);               /* jump.c: 0 on a device with no top range */
 #define ER_JOBS 9
+/* Multitone (2026-12-10): ERASE ALL MOD DATA and REMOVE FIRMWARE (eraseall.c, Wishes' file) through this driver: their
+ * jobs, bounds and checks first, then this file's own in mode 0 */
+extern int er_x_njobs(int own), er_x_job(int j, int own, u32 *a, u32 *b), er_x_inside(u32 s, u32 n);   /* eraseall.c */
+extern u32 er_x_nchecks(u32 own);
+extern int er_x_check(u32 k, u32 own, u32 *sector);
+extern int smp_er_mode;                         /* eraseall.c: 0 ERASE MOD DATA, 1 ERASE ALL MOD DATA, 2 REMOVE FIRMWARE */
 static void er_job(int j, u32 *a, u32 *b)
 {
+    if (er_x_job(j, ER_JOBS, a, b))
+        return;
     u32 end = smp_lib_ceil();                   /* Multitone: the library to its ceiling, not the device's end */
     u32 rset = smp_rset_sector();
     switch (j) {
@@ -153,6 +161,9 @@ static void er_job(int j, u32 *a, u32 *b)
 static int er_inside(u32 s, u32 n)
 {
     u32 dev = BLK_SECTORS;
+    int x = er_x_inside(s, n);                  /* Multitone: the other two modes' own bounds (eraseall.c) */
+    if (x >= 0)
+        return x;
     if (!BLK_READY || n == 0 || n > ER_CHUNK || s < ER_FLOOR || s >= dev || n > dev - s)
         return 0;
     if (s >= POOL_SECTOR && s + n <= POOL_STORE_END)
@@ -262,7 +273,9 @@ static u32 er_nhead(void) { return 1u + 2u + 2u * 129u + 1u + 1u + (LIB_DATA - L
 
 static u32 er_check_sector(u32 k)
 {
-    u32 h = er_nhead();
+    u32 h = er_nhead(), xs;
+    if (er_x_check(k, h + 3u * ER_SPREAD, &xs)) /* Multitone: the spans' and the slot's checks (eraseall.c) */
+        return xs;
     if (k == 0)
         return POOL_SECTOR;
     if (k <= 2)
@@ -304,8 +317,13 @@ static int er_erased(const u8 *p)
 
 extern int smp_overlay_dirty;
 
-int smp_er_start(void)
+int er_begin(int lock);
+/* MODE 0 ERASE MOD DATA (this file, link command 28), 1 ERASE ALL MOD DATA (eraseall.c, link 70): a failure a new try
+ * may get past carries on in the mode it failed in, whichever is asked */
+int er_start_as(int mode)
 {
+    if (smp_er_state == 3 && smp_er_mode == 2 && !smp_er_lock)
+        smp_er_state = 0;                       /* a REMOVE FIRMWARE done locks nothing */
     if (smp_er_state == 1 || smp_er_state == 2 || smp_er_state == 3)
         return -1;                              /* under way, or done: restart first */
     if (smp_er_resume && smp_er_lock && BLK_READY) {
@@ -320,14 +338,28 @@ int smp_er_start(void)
         return 0;
     }
     smp_er_resume = 0;
+    smp_er_mode = mode;
+    return er_begin(1);
+}
+
+int smp_er_start(void)
+{
+    return er_start_as(0);
+}
+
+/* the erase's start in any mode (eraseall.c: REMOVE FIRMWARE locks nothing, LOCK 0) */
+int er_begin(int lock)
+{
     if (!BLK_READY || BLK_SECTORS <= LIB_DATA) {
         er_fail(5, 0, BLK_SECTORS);
         return -1;
     }
     extern void rec_halt(void), smp_lib_preview_stop(void);
-    smp_er_lock = 1;                            /* from here on nothing of ours writes */
-    rec_halt();                                 /* a recording stops (its take is not kept) */
-    smp_lib_preview_stop();
+    if (lock) {
+        smp_er_lock = 1;                        /* from here on nothing of ours writes */
+        rec_halt();                             /* a recording stops (its take is not kept) */
+        smp_lib_preview_stop();
+    }
     smp_er_err = 0;
     smp_er_sector = smp_er_value = 0;
     smp_er_done = smp_er_trims = smp_er_reads = smp_er_checks = 0;
@@ -335,12 +367,12 @@ int smp_er_start(void)
     er_hold = 0;
     er_tries = 0;
     smp_er_total = 0;
-    for (int j = 0; j < ER_JOBS; j++) {
+    for (int j = 0; j < er_x_njobs(ER_JOBS); j++) {
         u32 a, b;
         er_job(j, &a, &b);
         smp_er_total += b - a;
     }
-    smp_er_nchecks = er_nhead() + 3u * ER_SPREAD;
+    smp_er_nchecks = er_x_nchecks(er_nhead() + 3u * ER_SPREAD);
     u32 end;
     smp_er_job = 0;
     er_job(0, &er_pos, &end);
@@ -353,8 +385,14 @@ int smp_er_start(void)
 void smp_er_poll(void)
 {
     if (smp_er_req) {
+        extern int smp_er_start_mode(int mode, u32 slot);
+        extern u32 smp_er_req_slot;
+        int req = smp_er_req;
         smp_er_req = 0;
-        smp_er_start();
+        if (req == 2 || req == 3)               /* Multitone: link 70 ERASE ALL MOD DATA (71 REMOVE FIRMWARE) */
+            smp_er_start_mode(req - 1, smp_er_req_slot);
+        else
+            smp_er_start();
     }
     if (smp_er_state != 1 && smp_er_state != 2)
         return;
@@ -367,7 +405,7 @@ void smp_er_poll(void)
         if (er_pos < a)
             er_pos = a;
         if (er_pos >= b) {
-            if (++smp_er_job >= ER_JOBS) {
+            if (++smp_er_job >= er_x_njobs(ER_JOBS)) {
                 smp_er_state = 2;               /* all erased: read back */
                 break;
             }

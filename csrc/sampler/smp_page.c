@@ -2307,12 +2307,13 @@ static void hex6(char *o, u32 v)
 
 static int er_draw(void *c)
 {
-    extern int smp_er_shown(void), smp_er_err, smp_er_can_resume(void);
+    extern int smp_er_shown(void), smp_er_err, smp_er_can_resume(void), smp_er_mode, smp_er_pick;
     extern u32 smp_er_percent(void), smp_er_sector;
     int es = smp_er_shown();
     if ((smp_fb_menu < 4 || smp_fb_menu == 7) && !es)    /* (7: RIFT SETTINGS, set_draw) */
         return 0;
-    LABEL(c, 64, 57, "%s", "ERASE MOD DATA");
+    int all = (es ? smp_er_mode : smp_er_pick) == 1;     /* Multitone: ERASE ALL MOD DATA (eraseall.c) */
+    LABEL(c, 64, 57, "%s", all ? "ERASE ALL MOD DATA" : "ERASE MOD DATA");
     hline(c, 0, 127, 55, 0);
     if (es == 1 || es == 2) {
         int pc = (int)smp_er_percent();
@@ -2328,15 +2329,20 @@ static int er_draw(void *c)
     } else if (es == 4) {
         /* v0.40: what failed, where, and what to do: a failure a new try may get past carries
          * on when asked again (the samples are already gone: their headers went first) */
-        static const char *const why[7] = {"", "REFUSED", "CARD ERASE FAILED", "CARD READ FAILED", "NOT ERASED",
-                                           "+DRIVE NOT READY", "CARD STAYED BUSY"};
+        static const char *const why[11] = {"", "REFUSED", "CARD ERASE FAILED", "CARD READ FAILED", "NOT ERASED",
+                                            "+DRIVE NOT READY", "CARD STAYED BUSY", "NO MULTITONE HERE",
+                                            "NOT A FIRMWARE SLOT", "IT IS RUNNING NOW", "FORGET FAILED"};
         char h[7];
         hex6(h, smp_er_sector);
         int go_on = smp_er_can_resume();
         TEXT(c, FONT, 64, 42, CENTRED, "%s", go_on ? "ERASE PAUSED" : "ERASE FAILED");
-        LABEL(c, 64, 31, "%s", why[smp_er_err >= 1 && smp_er_err <= 6 ? smp_er_err : 0]);
+        LABEL(c, 64, 31, "%s", why[smp_er_err >= 1 && smp_er_err <= 10 ? smp_er_err : 0]);
         LABEL(c, 64, 22, "AT SECTOR %s", h);
         LABEL(c, 64, 10, "%s", go_on ? "ASK AGAIN TO CONTINUE" : "RESTART, THEN AGAIN");
+    } else if (smp_fb_menu == 4 && all) {     /* Multitone: every firmware's (Wishes' words) */
+        TEXT(c, FONT, 64, 40, CENTRED, "%s", "ERASE EVERY FIRMWARE'S");
+        TEXT(c, FONT, 64, 30, CENTRED, "%s", "SAMPLES AND DATA?");
+        LABEL(c, 64, 14, "%s", "YES / NO");
     } else if (smp_fb_menu == 4) {
         TEXT(c, FONT, 64, 40, CENTRED, "%s", "ERASE ALL SAMPLES");
         TEXT(c, FONT, 64, 30, CENTRED, "%s", "AND MOD DATA?");
@@ -2593,7 +2599,10 @@ void smp_fb_draw(void *c, int samp)
         TEXT(c, FONT, 68, 46, 0, "%s", "ERASE MOD");
         TEXT(c, FONT, 68, 37, 0, "%s", "DATA");
         TEXT(c, FONT, 68, 26, 0, "%s", "SETTINGS");    /* RIFT v0.31: RIFT SETTINGS (set_draw) */
-        if (smp_fb_mcur == 1)
+        TEXT(c, FONT, 68, 15, 0, "%s", "ERASE ALL");   /* Multitone: ERASE ALL MOD DATA (eraseall.c) */
+        if (smp_fb_mcur == 2)
+            box(c, 66, 13, 124, 23, 0);
+        else if (smp_fb_mcur == 1)
             box(c, 66, 24, 124, 34, 0);
         else
             box(c, 66, 35, 124, 54, 0);

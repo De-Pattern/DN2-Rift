@@ -58,13 +58,20 @@ C_SPAN = 0x3C000                   # RIFT v0.13: up to the MD graphics at 0x46af
 # engine; perc.program.RIFT is True in this tree), so the renderer has their 16 KB too, up to the pool's mirror
 # (Multitone's checks, csrc/mtdata, took it past 0x3C000)
 C_SPAN = 0x46B00000 - C_LOAD
+# Multitone (2026-12-10): the record carrier filled that span to its last 1.6 KB, and ERASE ALL MOD DATA and the 7D 03
+# receiver follow, so the renderer moves above RIFT's tables chunk (sampler.machines.TABLE_LOAD 0x47000000, 86,536 B),
+# 1 MB of its own below the carrier's table (WISH_RAM). Stock 1.12 never addresses RAM there (Wishes keeps its own
+# chunks and tables in 0x4670C000..0x47800000, the RAM line Multitone's members share).
+C_LOAD = 0x47020000
+C_SPAN = 0x00100000
 # Multitone (2026-12-10): the record carrier's RAM (csrc/wishes/wish.h WISH_O_END: the sorted index, the free stack,
 # the hash cache, the cells waiting for the +Drive, the copies' scratch, 8,192 entries of 512 B), at Wishes' own place:
 # above RIFT's tables chunk (sampler.machines.TABLE_LOAD, 86,536 B), below the stack, Multitone's services
 # (0x47EF0000) and kernel (0x47F00000). Nothing zeroes it at power-on (table.c wish_init sets it up).
 WISH_RAM = 0x47280000
 WISH_BYTES = 0x464200                           # 4 x 8192 + 2 x 8192 x 2 + 2 x 16384 + 512 x 512 + 512 + 6 x 8192 + 512 x 8192
-assert 0x47000000 + 0x20000 <= WISH_RAM and WISH_RAM + WISH_BYTES <= 0x47800000, "tables, carrier, the stack"
+assert 0x47000000 + 0x20000 <= C_LOAD and C_LOAD + C_SPAN <= WISH_RAM and WISH_RAM + WISH_BYTES <= 0x47800000, \
+    "tables, renderer, carrier, the stack"
 C_END = 0x46710000                # the platform runtime starts here
 ACTIVE_TRACK = 0x42432A6C         # byte: the UI's active track, 0..15
 KIT_POINTER = 0x800052A0          # the live kit; sound t at + 52 + 1163 t
@@ -816,7 +823,7 @@ def perc_c_header() -> str:
 MDUI_LOAD = 0x46AFC000                          # the Machinedrum's screen graphics (dnfw.md.ui; 6.8 KB; RIFT v0.13: in
                                                 # the top 16 KB below the pool's mirror, so the renderer has 0x3C000;
                                                 # v0.41: up 64 KB, past the renderer's larger span)
-assert MDUI_LOAD + 0x4000 <= 0x46B00000 and C_LOAD + C_SPAN <= 0x46B00000, "renderer, MD graphics (not on RIFT), the pool's mirror"
+assert MDUI_LOAD + 0x4000 <= 0x46B00000, "MD graphics (not on RIFT), the pool's mirror"   # (the renderer: above, Multitone)
 MD_FX_NIBBLES = 0x31313311                      # AMD-AMF, EQF-EQG, FLTF-FLTW-FLTQ clipped, as the MD's
 TRACK_LEVEL_ID = 10                             # record 10, "Track Level" / LEV, 0..0x7f00 (read from the 1.11 record table)
 

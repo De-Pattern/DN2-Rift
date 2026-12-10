@@ -124,7 +124,7 @@ def _chunks() -> list[tuple[int, bytes, str]]:
         md = _md_ui()     # needs neither firmware file (the link sends no tables: smp_tables -1)
         if md is not None:
             from ..waverider import pages as _pg     # Multitone (2026-12-10): RIFT's renderer spans these 16 KB
-            assert _pg.C_LOAD + _pg.C_SPAN <= _pg.MDUI_LOAD, "the MD graphics inside the renderer's span"
+            assert _pg.C_LOAD >= _pg.MDUI_LOAD + 0x4000 or _pg.C_LOAD + _pg.C_SPAN <= _pg.MDUI_LOAD, "the MD graphics inside the renderer's span"
             out.append(md)
         out.append(_tables())
     else:                 # RIFT v0.16: ORGAN's and SMEAR's tables, over the link at power-on

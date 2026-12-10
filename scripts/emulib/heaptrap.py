@@ -44,7 +44,7 @@ def install(uc) -> None:
             words = struct.unpack(">32I", bytes(uc.mem_read(sp, 128)))
         except Exception:                       # noqa: BLE001
             return []
-        return [f"{v:#010x}" for v in words if 0x40000400 <= v < A(0x40220000) or 0x46700000 <= v < 0x46B00000][:6]
+        return [f"{v:#010x}" for v in words if 0x40000400 <= v < A(0x40220000) or (0x46700000 <= v < 0x46B00000 or 0x47000000 <= v < 0x47120000)][:6]
 
     def on_malloc(uc, address, size, user):
         p = uc.reg_read(K.UC_M68K_REG_D0) & 0xFFFFFFFF
