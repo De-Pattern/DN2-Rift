@@ -16,12 +16,30 @@
  * next power-on, a stamp whose tie is not the current bank was not followed by that write (no power-off write, or
  * another firmware's session wrote since): the project counts as unstamped. (Not caught: a firmware without the
  * kernel running two sessions in a row after ours, landing on the same bank again; its project then reads as ours.)
+ *
+ * The current bank's stamp is kept (2026-12-10, measured on the DN2: Wishes -> RIFT by PICK + RESTART). A restart
+ * makes no power-off write, so the claim a session wrote ahead (its next bank) is never followed by that write, and
+ * it had overwritten the one stamp that said who wrote the CURRENT bank: the next firmware found no stamp for the
+ * current bank and opened another firmware's project as stock's own (RIFT opened a Wishes project, its machine types
+ * clamped by stock's LOAD). Now the stamp sector holds two stamps of the same format, each in its own half
+ * (MT_WS_HALF): the first half the latest claim (what every reader before this one reads), the second half the stamp
+ * of the bank that was current at this power-on, carried over by every claim (mt_ws_keep at the boot check,
+ * mt_ws_claim). The boot check takes the first half tied to the current bank, else the second. A firmware built
+ * before this writes the first half only and zeroes the second (mt_stamp_sector): after it, as before.
  */
 #include "boot.h"
 
 static mt_u32 be32(const mt_u8 *p)
 {
     return (mt_u32)p[0] << 24 | (mt_u32)p[1] << 16 | (mt_u32)p[2] << 8 | p[3];
+}
+
+/* a stamp inside one half of the stamp sector (its length leaves its CRC inside the half), tied to TIE -> 1 */
+static int ws_half(const mt_u8 *h, mt_u32 tie, const mt_u8 **ksec, mt_u32 *klen)
+{
+    if (((mt_u32)h[6] << 8 | h[7]) > MT_WS_HALF - 16u)
+        return 0;
+    return mt_stamp_read(h, tie, ksec, klen);
 }
 
 /* stock's own check of a bank's first 256 B (0x400bb5e8, 0x400bb4ce), without its side effect */
@@ -94,17 +112,43 @@ int mt_boot_check(const struct mt_self *me, const struct mt_io *io, mt_u8 *buf, 
     mt_u32 klen = 0;
 
     *bank = mt_ws_current(io, buf);
-    if (*bank && !io->read(MT_STAMP_WS, buf) && !mt_stamp_read(buf, *bank, &ksec, &klen)) {
+    if (*bank && !io->read(MT_STAMP_WS, buf) && !mt_stamp_read(buf, *bank, &ksec, &klen)
+        && !ws_half(buf + MT_WS_HALF, *bank, &ksec, &klen)) {
         ksec = 0;
         klen = 0;
     }
     return mt_compatible(me, ksec, klen, last_out);
 }
 
-/* the working project's stamp for the session that writes it next: BUF (512 B) to be written at MT_STAMP_WS */
-int mt_ws_claim(mt_u8 *buf, mt_u32 next_bank, const mt_u8 *ksec, mt_u32 klen)
+/* the stamp of BANK in the stamp sector SEC (either half) into KEEP (MT_WS_HALF bytes) -> 1; none: KEEP zeros, 0 */
+int mt_ws_keep(const mt_u8 *sec, mt_u32 bank, mt_u8 *keep)
 {
-    return mt_stamp_sector(buf, next_bank, ksec, klen);
+    const mt_u8 *k, *from = 0;
+    mt_u32 n, i;
+
+    if (bank && ws_half(sec, bank, &k, &n))
+        from = sec;
+    else if (bank && ws_half(sec + MT_WS_HALF, bank, &k, &n))
+        from = sec + MT_WS_HALF;
+    for (i = 0; i < MT_WS_HALF; i++)
+        keep[i] = from ? from[i] : 0u;
+    return from != 0;
+}
+
+/* the working project's stamp for the session that writes it next: BUF (512 B) to be written at MT_STAMP_WS. KEEP
+ * (0: none): mt_ws_keep's copy of the current bank's stamp, carried into the second half when it is the stamp of the
+ * bank this claim does not name and the claim leaves it room */
+int mt_ws_claim(mt_u8 *buf, mt_u32 next_bank, const mt_u8 *ksec, mt_u32 klen, const mt_u8 *keep)
+{
+    const mt_u8 *k;
+    mt_u32 n, i;
+
+    if (mt_stamp_sector(buf, next_bank, ksec, klen))
+        return -1;
+    if (keep && klen <= MT_WS_HALF - 16u && ws_half(keep, mt_ws_next(next_bank), &k, &n))
+        for (i = 0; i < MT_WS_HALF; i++)
+            buf[MT_WS_HALF + i] = keep[i];
+    return 0;
 }
 
 /* a project slot just written by stock (0x40040190 returned true): its stamp, tied to the slot's first sector as it

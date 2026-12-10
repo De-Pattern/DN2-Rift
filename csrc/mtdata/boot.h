@@ -7,6 +7,7 @@
 #include "slotchk.h"                            /* mt_slot_sector, mt_slot_tie: a slot's first sector, its tie */
 
 #define MT_WS_BANK_A 0x40000u           /* stock 1.12's working project, bank A's first sector (0x401ffb08) */
+#define MT_WS_HALF 256u                 /* the stamp sector's halves: the latest claim, the current bank's kept (boot.c) */
 #define MT_WS_BANK_B 0x48000u           /* ... bank B's */
 
 /* the +Drive, as the caller reaches it: one 512 B sector -> 0 ok */
@@ -21,7 +22,8 @@ mt_u32 mt_ws_current(const struct mt_io *io, mt_u8 *buf);
 mt_u32 mt_ws_next(mt_u32 current);
 mt_u32 mt_ksec_build(mt_u8 *out, mt_u32 max, const mt_u8 *me, const struct mt_uses *u);
 int mt_boot_check(const struct mt_self *me, const struct mt_io *io, mt_u8 *buf, mt_u8 *last_out, mt_u32 *bank);
-int mt_ws_claim(mt_u8 *buf, mt_u32 next_bank, const mt_u8 *ksec, mt_u32 klen);
+int mt_ws_keep(const mt_u8 *sec, mt_u32 bank, mt_u8 *keep);
+int mt_ws_claim(mt_u8 *buf, mt_u32 next_bank, const mt_u8 *ksec, mt_u32 klen, const mt_u8 *keep);
 /* a slot just written: its stamp (tie = the CRC-32 of the slot's first sector, read back) -> 0 written, else -1 */
 int mt_slot_stamp(const struct mt_io *io, mt_u32 slot, mt_u8 *buf, const mt_u8 *ksec, mt_u32 klen);
 

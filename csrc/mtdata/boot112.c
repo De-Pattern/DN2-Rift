@@ -80,6 +80,7 @@ volatile u32 mt112_ws_writes D_ = 0, mt112_slot_writes D_ = 0, mt112_fails D_ = 
 volatile u32 mt112_ws_last D_ = 0;    /* the bank and CRC of the working stamp written last (0: none) */
 static volatile u32 ws_crc D_ = 0, ws_at D_ = 0, pending D_ = 0, switched0 D_ = 0, switched_seen D_ = 0;
 static u8 last[MT_ID_BODY] D_;
+static u8 ws_keep[MT_WS_HALF] D_;     /* the stamp of the bank current at power-on, carried by every claim (boot.c) */
 
 static int rd(u32 sector, u8 *buf)
 {
@@ -113,6 +114,7 @@ void mt112_boot(void)
     }
     mt112_verdict = (u32)mt_boot_check(&me, &io, dma, last, &bank);
     mt112_bank = bank;
+    mt_ws_keep(dma, bank, ws_keep);     /* (DMA holds the stamp sector when BANK is not 0: it checks it again) */
     if (mt112_verdict == MT_OK) {
         mt112_state = 1;
         return;
@@ -141,7 +143,7 @@ static void ws_refresh(void)
     mt112_uses(&u);
     klen = mt_ksec_build(ksec, sizeof ksec, me.id, &u);
     bank = next ? MT_WS_BANK_B : MT_WS_BANK_A;
-    if (!klen || mt_ws_claim(dma, bank, ksec, klen))
+    if (!klen || mt_ws_claim(dma, bank, ksec, klen, ws_keep))
         return;
     crc = mt_crc32(dma, 512u) ^ bank;
     if (crc == ws_crc)
