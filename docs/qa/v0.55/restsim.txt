@@ -1,0 +1,76 @@
+LIMIT 401040  HARD 442706  the stock's tail begins 484373  P 666667
+
+QA's scene of 2026-12-08, the FASCIA pad last (hat 17k and cymbal 20k assumed so that it breaks even at K 1.82)
+  K     rule    last voice out  flips/64  kills  blocks past HARD  past the tail's start  worst end / P   drums stopped
+  1.0   v0.54      0%          0         0        0                 0                  0.33          0
+  1.0   v0.55      0%          0         0        0                 0                  0.33          0
+  1.0   tested     0%          0         0        0                 0                  0.33          0
+  1.5   v0.54      0%          0         0        0                 0                  0.49          0
+  1.5   v0.55      0%          0         0        0                 0                  0.49          0
+  1.5   tested     0%          0         0        0                 0                  0.49          0
+  1.85  v0.54     50%         63         0        0                 0                  0.61          0
+  1.85  v0.55     36%          2         0        0                 0                  0.61          0
+  1.85  tested    36%          2         0        0                 0                  0.61          0
+  2.0   v0.54     67%         42         0        0                 0                  0.66          0
+  2.0   v0.55     36%          2         0        0                 0                  0.66          0
+  2.0   tested    36%          2         0        0                 0                  0.66          0
+        v0.55 last voice, blocks 40..240: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.................................xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.................................xxxxxxxxxxxx
+  2.25  v0.54    100%          0         0        0                 0                  0.37          0
+  2.25  v0.55     11%          2       533        0                 0                  0.66          0
+  2.25  tested   100%          0         0        0                 0                  0.37          0
+  2.5   v0.54    100%          0         0        0                 0                  0.42          0
+  2.5   v0.55     11%          2       533        0                 0                  0.66          0
+  2.5   tested   100%          0         0        0                 0                  0.42          0
+  3.0   v0.54    100%          0         0        0                 0                  0.50          0
+  3.0   v0.55     22%          2       467        0                 0                  0.66          0
+  3.0   tested   100%          0         0        0                 0                  0.50          0
+
+the same, STRATA last (no deadline of its own)
+  K     rule    last voice out  flips/64  kills  blocks past HARD  past the tail's start  worst end / P   drums stopped
+  1.0   v0.54      0%          0         0        0                 0                  0.33          0
+  1.0   v0.55      0%          0         0        0                 0                  0.33          0
+  1.0   tested     0%          0         0        0                 0                  0.33          0
+  1.5   v0.54      0%          0         0        0                 0                  0.49          0
+  1.5   v0.55      0%          0         0        0                 0                  0.49          0
+  1.5   tested     0%          0         0        0                 0                  0.49          0
+  1.85  v0.54     50%         63         0        0                 0                  0.61          0
+  1.85  v0.55     36%          2         0        0                 0                  0.61          0
+  1.85  tested    36%          2         0        0                 0                  0.61          0
+  2.0   v0.54     67%         42         0        0                 0                  0.66          0
+  2.0   v0.55     36%          2         0        0                 0                  0.66          0
+  2.0   tested    36%          2         0        0                 0                  0.66          0
+        v0.55 last voice, blocks 40..240: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.................................xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.................................xxxxxxxxxxxx
+  2.25  v0.54    100%          0         0        0                 0                  0.49          0
+  2.25  v0.55     36%          2         0      384               384                  0.74          0
+  2.25  tested   100%          0         0        0                 0                  0.49          0
+  2.5   v0.54    100%          0         0        0                 0                  0.55          0
+  2.5   v0.55     36%          2         0      384               384                  0.82          0
+  2.5   tested   100%          0         0        0                 0                  0.55          0
+  3.0   v0.54    100%          0         0        0                 0                  0.57          1
+  3.0   v0.55     36%          2         0      384               384                  0.90          1
+  3.0   tested   100%          0         0        0                 0                  0.57          1
+
+two STRATA and two FASCIA pads, a STRATA last
+  K     rule    last voice out  flips/64  kills  blocks past HARD  past the tail's start  worst end / P   drums stopped
+  1.0   v0.54      0%          0         0        0                 0                  0.55          0
+  1.0   v0.55      0%          0         0        0                 0                  0.55          0
+  1.0   tested     0%          0         0        0                 0                  0.55          0
+  1.5   v0.54    100%          0         0        0                 0                  0.49          0
+  1.5   v0.55     36%          2         0      384               384                  0.82          0
+  1.5   tested    70%          2         0        0                 0                  0.66          0
+  1.85  v0.54    100%          0         0        0                 0                  0.60          0
+  1.85  v0.55     38%          2         0      554               384                  0.81          0
+  1.85  tested   100%          0         0        0                 0                  0.60          0
+  2.0   v0.54     67%         42         0        0                 0                  0.65          0
+  2.0   v0.55     68%          2         0      396               396                  0.88          0
+  2.0   tested   100%          0         0        0                 0                  0.65          0
+        v0.55 last voice, blocks 40..240: ..........................................................xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..............................................................xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..........
+  2.25  v0.54     67%         42         0        0                 0                  0.62          0
+  2.25  v0.55     70%          2       533      533               533                  0.91          0
+  2.25  tested    70%          2         0        0                 0                  0.62          0
+  2.5   v0.54    100%          0         0        0                 0                  0.41          0
+  2.5   v0.55     70%          2       533      566               533                  0.94          0
+  2.5   tested   100%          0         0        0                 0                  0.41          0
+  3.0   v0.54    100%          0         0        0                 0                  0.49          0
+  3.0   v0.55     70%          2       500      566               566                  1.00          0
+  3.0   tested   100%          0         0        0                 0                  0.49          0
