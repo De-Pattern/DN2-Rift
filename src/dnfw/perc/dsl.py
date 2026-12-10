@@ -444,8 +444,8 @@ class Prog:
     def ifz(self, a: int, cond: str, then, else_=None, kind: str = "i") -> None:
         """if (a COND 0) by PASS (kind 'i': R, 'f': F). RIFT v0.56 (STEP_DOWN's switch): no PASS when the instruction
         just before (no label between) is a fixed-point ALU op that wrote Ra: its AZ and AN are PASS's (the
-        conditions here read only those), about 1.1 KB of the DSP image."""
-        if not (self.fast and kind == "i" and not self.run and self._alu_wrote(a)):
+        conditions EQ and NE read only AZ; after AND, OR, MIN or MAX, which clear AV, every condition), about 1 KB."""
+        if not (self.fast and kind == "i" and not self.run and self._alu_wrote(a, cond)):
             self.e(f"{'R' if kind == 'i' else 'F'}{a} = PASS {'R' if kind == 'i' else 'F'}{a};")
 
         def test():
@@ -453,14 +453,18 @@ class Prog:
             return COND[cond]((x > 0) - (x < 0))
         self._branch(test, cond, then, else_)
 
-    _ALU_W = re.compile(r"^R(\d+) = (?:R\d+ (?:\+|-|AND|OR) (?:R\d+|1)|(?:MIN|MAX)\(R\d+, R\d+\));$")
+    _ALU_W = re.compile(r"^R(\d+) = (?:R\d+ (\+|-|AND|OR) (?:R\d+|1)|(MIN|MAX)\(R\d+, R\d+\));$")
 
-    def _alu_wrote(self, a: int) -> bool:
-        """the last line emitted is a fixed-point ALU op (+, -, AND, OR, MIN, MAX; Rn = Rn - 1) writing Ra"""
+    def _alu_wrote(self, a: int, cond: str) -> bool:
+        """the last line emitted is a fixed-point ALU op writing Ra whose flags are PASS's for COND: AND, OR, MIN, MAX
+        for any condition; + and - (Rn = Rn +- 1 too) for EQ and NE only (REVIEW-v0.56 P-C1: an add or subtract sets
+        AV, which LT, LE, GE and GT read; PASS clears it)"""
         if not self.lines or not self.lines[-1].startswith("      "):
             return False
         m = self._ALU_W.match(self.lines[-1].split("//")[0].strip())
-        return bool(m) and int(m.group(1)) == a
+        if not m or int(m.group(1)) != a:
+            return False
+        return m.group(2) not in ("+", "-") or cond in ("EQ", "NE")
 
     def _branch(self, test, cond, then, else_) -> None:
         if self.run:
