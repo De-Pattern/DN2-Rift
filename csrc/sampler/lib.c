@@ -120,8 +120,24 @@ static u32 adler(const u8 *p, u32 n, u32 s)
     return b << 16 | a;
 }
 
-/* the region, or nothing */
-static int lib_in(u32 sector, u32 bytes)
+/* 2026-11-25, Multitone's library ceiling (the Multitone repository's spec/data-rule.md 2; the User: "we own"):
+ * the library places new samples only below CEIL = the device's sectors less 1 GiB, rounded down to 1 MiB, so the
+ * device's top is free for the ranges Multitone's registry gives, from the end down. Computed from the device,
+ * never a constant. Samples placed above it before stay there and stay readable; nothing new is written there. */
+#define LIB_TOP_RESERVE 0x200000u                                   /* 1 GiB of sectors */
+#define LIB_CEIL_ALIGN 0x800u                                       /* 1 MiB */
+
+/* the first sector the library never takes for a new sample (LIB_DATA: nothing new placed, the device not up or too
+ * small for a reserve) */
+u32 smp_lib_ceil(void)
+{
+    if (!BLK_READY || BLK_SECTORS <= LIB_DATA + LIB_TOP_RESERVE + LIB_CEIL_ALIGN)
+        return LIB_DATA;
+    return (BLK_SECTORS - LIB_TOP_RESERVE) & ~(LIB_CEIL_ALIGN - 1u);
+}
+
+/* the region up to END (the device's end to read, the ceiling to write), or nothing */
+static int lib_in_to(u32 sector, u32 bytes, u32 end)
 {
     u32 n = bytes / 512u;
     if (BLK_READY && !(bytes & 511u) && bytes && BLK_SECTORS > LIB_DATA && sector >= LIB_HI_AT
@@ -131,7 +147,12 @@ static int lib_in(u32 sector, u32 bytes)
         && sector + n <= LIB_X_IDX + LIB_X_SECTORS)
         return 1;                               /* v0.45: entries 2,048..16,383 */
     return BLK_READY && !(bytes & 511u) && bytes && sector >= LIB_SECTOR
-           && BLK_SECTORS > LIB_DATA && sector < BLK_SECTORS && n <= BLK_SECTORS - sector;
+           && BLK_SECTORS > LIB_DATA && end <= BLK_SECTORS && sector < end && n <= end - sector;
+}
+
+static int lib_in(u32 sector, u32 bytes)
+{
+    return lib_in_to(sector, bytes, BLK_SECTORS);
 }
 
 static int lib_rd(u32 sector, u32 bytes, void *buf)
@@ -142,8 +163,8 @@ static int lib_rd(u32 sector, u32 bytes, void *buf)
 extern int smp_er_lock;                         /* v0.39: ERASE MOD DATA (erase.c) */
 static int lib_wr(u32 sector, u32 bytes, const void *buf)
 {
-    if (smp_er_lock || !lib_in(sector, bytes))
-        return -1;
+    if (smp_er_lock || !lib_in_to(sector, bytes, smp_lib_ceil()))
+        return -1;                              /* (2026-11-25: never at or above the ceiling) */
     smp_lib_writes += bytes / 512u;
     return BLK_WRITE(sector, bytes, buf);
 }
@@ -464,7 +485,8 @@ static u32 lib_room(u32 sectors)
         if (EXT[2 * i + 1] > cand)
             cand = EXT[2 * i + 1];
     }
-    return cand < BLK_SECTORS && sectors <= BLK_SECTORS - cand ? cand : 0;
+    u32 top = smp_lib_ceil();                   /* 2026-11-25: new samples below the ceiling only */
+    return cand < top && sectors <= top - cand ? cand : 0;
 }
 
 /* -- a send from the computer: BEGIN, WRITE in order, END ------------------------------- */
@@ -674,7 +696,7 @@ u32 smp_lib_rx(u32 cmd, const u8 *rq, u32 n, u8 *rp, u32 r, u8 *st)
         put32(rp + r, (u32)smp_lib_state); r += 4;
         put32(rp + r, LIB_CAP); r += 4;
         put32(rp + r, smp_lib_state == 2 ? (u32)smp_lib_count() : 0); r += 4;
-        put32(rp + r, BLK_READY ? BLK_SECTORS : 0); r += 4;
+        put32(rp + r, smp_lib_ceil()); r += 4;  /* 2026-11-25: the library's end, the ceiling (was the device's end) */
         put32(rp + r, LIB_DATA); r += 4;
         put32(rp + r, LIB_FOLDERS); r += 4;     /* v0.43: the folders it holds (64 before) */
         return r;

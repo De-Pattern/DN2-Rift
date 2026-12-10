@@ -80,6 +80,16 @@ typedef signed char s8;
 #define SET_CLIP 16u                                            /* RIFT v0.51: flags bit 4, MASTER CLIP on (off in any older sector) */
 _Static_assert(SET_SECTOR >= POOL_STORE_END && SET_SECTOR < LIB_SECTOR && SET_SECTOR >= STOCK_STORE_END,
                "the settings sector lies in our region, between the pool's image and the library");
+/* Multitone (stock 1.12 port, 2026-12-10; Multitone's spec/data-rule.md 1.5, one sector one owner): DN2S is
+ * upstream's (DIRECT JUMP's bit 0); RIFT reads and writes that bit only and keeps every other bit as it read it.
+ * RIFT's own settings (the GUARD, its chosen mark, MSTR DRIVE: the same bit positions as before) live in RSET, the
+ * first sector of RIFT's registered top range END-0x7FF..END (registry line 4), computed from the device's size.
+ * No move from DN2S: there are no RIFT 1.11 settings to carry (the User, 2026-12-10). */
+#define RSET_MAGIC 0x52534554u                                  /* 'RSET': RIFT's settings */
+#define RSET_VERSION 1u
+#define RSET_FROM_END 0x800u                                    /* RSET = the device's sectors - 0x800 = END - 0x7FF */
+#define LIB_TOP_RESERVE 0x200000u                               /* lib.c's ceiling: the top 1 GiB is the registry's */
+_Static_assert(RSET_FROM_END <= LIB_TOP_RESERVE, "RSET lies above the library's ceiling");
 
 /* the state, exported for the emulator check (scripts/emu_jump.py) */
 u8 jmp_on __attribute__((section(".data"))) = 0;          /* the setting */
@@ -103,9 +113,19 @@ u32 jmp_reads __attribute__((section(".data"))) = 0;      /* sectors read / writ
 u32 jmp_writes __attribute__((section(".data"))) = 0;
 static u32 sector[128] __attribute__((section(".data")));
 
+static u32 dn2s_rest __attribute__((section(".data"))) = 0;   /* DN2S's bits as read, but DIRECT JUMP's: upstream's, kept */
+u32 rset_reads __attribute__((section(".data"))) = 0;      /* RSET sectors read / written (the emulator check) */
+u32 rset_writes __attribute__((section(".data"))) = 0;
+
 static int set_ok(void)
 {
     return BLK_READY && BLK_SECTORS > SET_SECTOR;
+}
+
+/* RSET's sector, the first of RIFT's top range; 0 on a device too small for a top range above the library */
+static u32 rset_sector(void)
+{
+    return BLK_READY && BLK_SECTORS > LIB_SECTOR + LIB_TOP_RESERVE ? BLK_SECTORS - RSET_FROM_END : 0u;
 }
 
 static u32 set_check(const u32 *s)
@@ -132,9 +152,16 @@ void jmp_poll(void)
         jmp_loaded = 1;
         if (BLK_READ(SET_SECTOR, 512u, sector) == 0) {
             jmp_reads++;
-            if (sector[0] == SET_MAGIC && sector[1] == SET_VERSION && sector[3] == set_check(sector))
-            {
+            if (sector[0] == SET_MAGIC && sector[1] == SET_VERSION && sector[3] == set_check(sector)) {
                 jmp_on = (sector[2] & SET_JUMP) != 0;
+                dn2s_rest = sector[2] & ~SET_JUMP;      /* upstream's other bits: kept as read */
+            }
+        }
+        if (rset_sector() && BLK_READ(rset_sector(), 512u, sector) == 0) {
+            jmp_reads++;
+            rset_reads++;
+            if (sector[0] == RSET_MAGIC && sector[1] == RSET_VERSION && sector[3] == set_check(sector))
+            {
                 /* RIFT v0.31 (owner, 2026-11-28: SAFE has been leaving out far too many notes): a GUARD
                  * chosen in RIFT SETTINGS from this build on (bit 3) is kept; any other sector (none, an
                  * older build's DIRECT JUMP, v0.30's, which wrote SAFE whenever DIRECT JUMP changed)
@@ -147,36 +174,52 @@ void jmp_poll(void)
                     if (!tn_drive_own)
                         jmp_clip = jmp_clip_unit;
                 }
-                {                               /* RIFT v0.54 (2S-C1): a setting changed since power-on (its bit in
+            }
+        }
+        {                                       /* RIFT v0.54 (2S-C1): a setting changed since power-on (its bit in
                                                  * jmp_dirty: 1 DIRECT JUMP, 2 GUARD, 4 MSTR DRIVE) keeps the player's
-                                                 * value, even one back at its default */
-                    if (touched & 1u)
-                        jmp_on = on0;
-                    if (touched & 2u)
-                        jmp_guard = g0;
-                    if (touched & 4u) {         /* (REVIEW-v0.54 D-C4: the unit's last choice is the player's,
+                                                 * value, even one back at its default (now after both sectors) */
+            extern u8 tn_drive_own;
+            if (touched & 1u)
+                jmp_on = on0;
+            if (touched & 2u)
+                jmp_guard = g0;
+            if (touched & 4u) {                 /* (REVIEW-v0.54 D-C4: the unit's last choice is the player's,
                                                  * even in a project with its own) */
-                        jmp_clip_unit = c0;
-                        if (!tn_drive_own)
-                            jmp_clip = c0;
-                    }
-                }
+                jmp_clip_unit = c0;
+                if (!tn_drive_own)
+                    jmp_clip = c0;
             }
         }
         smp_sets_push();                        /* RIFT v0.31: the GUARD to the DSP, read or not */
     }
     extern int smp_er_lock;                     /* v0.39: ERASE MOD DATA (erase.c): nothing written */
     if (jmp_dirty && !smp_er_lock) {
+        u8 dirty = jmp_dirty;
         jmp_dirty = 0;
-        for (int k = 0; k < 128; k++)
-            sector[k] = 0;
-        sector[0] = SET_MAGIC;
-        sector[1] = SET_VERSION;
-        sector[2] = (jmp_on ? SET_JUMP : 0) | ((u32)(jmp_guard <= 2u ? jmp_guard : GUARD_DEFAULT) << SET_GUARD_SHIFT)
-                    | SET_GUARD_SET | (jmp_clip_unit ? SET_CLIP : 0u);   /* RIFT v0.54: the unit's last MSTR DRIVE */
-        sector[3] = set_check(sector);
-        if (BLK_WRITE(SET_SECTOR, 512u, sector) == 0)
-            jmp_writes++;
+        if ((dirty & 6u) && rset_sector()) {    /* RIFT's own: RSET */
+            for (int k = 0; k < 128; k++)
+                sector[k] = 0;
+            sector[0] = RSET_MAGIC;
+            sector[1] = RSET_VERSION;
+            sector[2] = ((u32)(jmp_guard <= 2u ? jmp_guard : GUARD_DEFAULT) << SET_GUARD_SHIFT)
+                        | SET_GUARD_SET | (jmp_clip_unit ? SET_CLIP : 0u);   /* RIFT v0.54: the unit's last MSTR DRIVE */
+            sector[3] = set_check(sector);
+            if (BLK_WRITE(rset_sector(), 512u, sector) == 0) {
+                jmp_writes++;
+                rset_writes++;
+            }
+        }
+        if (dirty & 1u) {                       /* DIRECT JUMP: upstream's DN2S, its other bits as read */
+            for (int k = 0; k < 128; k++)
+                sector[k] = 0;
+            sector[0] = SET_MAGIC;
+            sector[1] = SET_VERSION;
+            sector[2] = (dn2s_rest & ~SET_JUMP) | (jmp_on ? SET_JUMP : 0);
+            sector[3] = set_check(sector);
+            if (BLK_WRITE(SET_SECTOR, 512u, sector) == 0)
+                jmp_writes++;
+        }
     }
 }
 
