@@ -176,7 +176,16 @@ def test_attribute_rows_5_to_12_are_wavetones(applied, stock):
 
 
 def test_the_stored_sound_load_keeps_types_5_to_12(applied):
-    assert at(applied.payloads[3], CF.LOAD_BOUND, 2) == bytes([0x74, CF.TYPES_LAST + 2])   # v0.19: 13 SLICE kept
+    # Multitone (2026-12-10): the record carrier's LOAD stub owns the site and replays the bound
+    # (dnfw.waverider.carrier, csrc/wishes/hooks.S wish_load_displaced: mvs.b 28(%a2),%d0 ; moveq #bound,%d2)
+    from dnfw.waverider import carrier
+    main = applied.payloads[3]
+    lay = waverider.SPEC["layout"]
+    assert at(main, carrier.WISH_LOAD_SITE, 6) == bytes.fromhex("4ef9") + struct.pack(">I", lay["wish_load_stub"])
+    c = waverider.SPEC["c_chunk"]
+    code = bytes.fromhex(c["code"])
+    disp = lay["wish_load_displaced"] - c["load"]
+    assert code[disp:disp + 6] == bytes.fromhex("712a001c74") + bytes([CF.TYPES_LAST + 2])   # v0.19: 13 SLICE kept
 
 
 def test_the_group_function_gives_the_sample_machines_their_own_section(applied):

@@ -54,6 +54,7 @@ def _boot():
     mod's stamp (scripts/gen_bootscreen_code.py, its ANIZ path): the intro hook's site and
     stock bytes, the stamp's CODE chunk, the ANIZ data chunk"""
     from . import bootscreen as B
+    from ..waverider import pages as _wpg
     from .. import bootanim
     spec = B.SPEC
     return spec, bootanim.chunk()
@@ -68,6 +69,7 @@ def _label():
 def extents(firmware=None, area_length: int = 0) -> list[Extent]:
     out = [Extent(MAIN_OS, e["va"] - BASE, len(e["new"]) // 2, e["what"]) for e in SPEC["edits"]]
     from . import bootscreen as B
+    from ..waverider import pages as _wpg
     if BOOTANIM:
         out.append(Extent(MAIN_OS, B.SPEC["intro_va"] - BASE, 8, "v0.37: the intro hook (the start-up animation)"))
     from . import midiarp as MA                 # RIFT v0.27 (DN2 mk2 v0.67): the arp on MIDI tracks
@@ -168,10 +170,13 @@ def _md_ui() -> tuple[int, bytes, str] | None:
 def ram() -> list[Extent]:
     from ..sampler import machines as SM
     from . import bootscreen as B
+    from ..waverider import pages as _wpg
     return ([Extent(RAM, load, len(code), what) for load, code, what in _chunks()]
             + B.ram()
             + [Extent(RAM, SM.MIRROR, SM.MIRROR_BYTES,
-                      "the sample link's mirror of the pool (csrc/sampler/link.c, v0.14)")])
+                      "the sample link's mirror of the pool (csrc/sampler/link.c, v0.14)"),
+               Extent(RAM, _wpg.WISH_RAM, _wpg.WISH_BYTES,
+                      "Multitone's record carrier: the records, their index and the cells for the +Drive (csrc/wishes)")])
 
 
 def _main_os(original: bytes) -> bytes:

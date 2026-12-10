@@ -42,7 +42,12 @@ LINK_SOURCES = [SOURCE.parents[1] / "sampler" / "link.c", SOURCE.parents[1] / "s
                 SOURCE.parents[1] / "mtdata" / "slotchk112.c", SOURCE.parents[1] / "mtdata" / "slotchk112.S",
                 SOURCE.parents[1] / "sampler" / "mtrift.c",      # ... RIFT's side: its identity, USES, the counts
                 SOURCE.parents[1] / "sampler" / "mtlate.S",      # ... the power-on check, at the eMMC-ready point
-                SOURCE.parent / "wquest.c"]                        # ... the question on a quiet main page
+                SOURCE.parent / "wquest.c",                        # ... the question on a quiet main page
+                # Multitone (2026-12-10, the User: "the whole record carrier"): Wishes' csrc/wishes, RIFT's section 4
+                SOURCE.parents[1] / "wishes" / "table.c", SOURCE.parents[1] / "wishes" / "tlv.c",
+                SOURCE.parents[1] / "wishes" / "store.c", SOURCE.parents[1] / "wishes" / "hooks.S",
+                SOURCE.parents[1] / "wishes" / "item.c", SOURCE.parents[1] / "wishes" / "items.S",
+                SOURCE.parents[1] / "wishes" / "stampw.c", SOURCE.parents[1] / "wishes" / "bootw.c"]
 LINK_ENTRIES = ["smp_rx_hook", "kb_rec_hook", "smp_hi", "smp_walk", "smp_booted", "smp_key", "smp_cmds", "smp_quant_hook", "smp_tdm_hook", "smp_tdm_sent", "smp_tdm_heard", "smp_retries", "smp_saved", "smp_boot", "smp_save_recording", "smp_save_mark", "smp_load", "smp_lstate", "smp_ui_pop", "wr_screen", "lg_force", "bus_mask", "bus_toggle", "bus_stored", "rec_combo", "wr_lfo_mask", "rec_overlay", "rec_src", "rec_dest", "smp_ram", "rec_phase", "trim_slot", "trim_n", "trim_s", "trim_e", "nm_cur", "nm_text", "slc_state", "slc_page_seen", "smp_analyse", "smp_analysis", "smp_onsets", "smp_slices_set", "smp_slices_get", "slc_keynotes", "slc_fold_c", "slc_fold_keys", "smp_slice_n", "slc_nfr", "slc_sl", "slc_ns", "slc_cur", "slc_grid_n", "smp_pos", "smp_pos_at", "smp_periods", "smp_mod_apply", "smp_dir_ok", "smp_meta_ok", "smp_lst_open", "smp_fb_open", "smp_fb_folder", "smp_fb_cur", "rec_pv_on", "smp_func_held", "smp_question_up", "sn_opens", "sn_results", "sn_up", "smp_machine_commit", "smp_fb_store", "smp_lib_refresh", "smp_lib_pending", "smp_lp_queued", "smp_lib_load", "smp_lib_slot_of", "smp_lib_preview", "smp_lib_preview_stop", "smp_fb_rowtext", "smp_mq_off", "smp_fb_mcur", "smp_lp_done", "smp_lp_full", "smp_lib_state", "smp_lib_writes", "smp_held_lo", "smp_held_hi", "smp_knob_d", "smp_knob_at", "smp_knob_code", "smp_dsp_load", "smp_load_peak", "smp_load_seen", "smp_load_at", "rec_state", "rec_heard", "slc_kb_c", "slc_alloc_n", "smp_tables", "smp_pv_state", "trim_zoom", "trim_head_x", "sl_ui_table_now", "smp_push_slot", "sl_rec_knob", "sl_rec_held", "sl_rec_table", "rec_view", "rec_rlen", "rec_link", "rec_room", "as_done", "rec_saved_slot", "rec_rstrt", "rec_thres", "rec_src", "rec_chan", "sl_rec_page", "smp_rec_place", "smp_slot_empty", "smp_pl_dirp", "rec_combo", "rec_overlay", "rt_on", "rt_play", "rt_rplace", "rt_rbytes", "rt_pend", "rt_cur", "rt_manual", "rt_qrec", "rt_qplay", "rt_pos", "rt_steps", "rt_nx_place", "rt_nx_room", "rt_nx_need", "rt_w", "rt_gen", "q_gen", "q_fire", "q_cancel", "rt_fired", "rt_refused", "rt_swaps", "rt_qfired", "rt_why", "rt_trig", "rt_cur_end", "rt_bounce_samp", "rt_is_bounce", "rt_buf_of", "rt_trig_get", "rt_trig_toggle", "rt_rearm", "rt_count", "rt_take_handover", "rt_regions", "rt_rsteps", "rt_last_step", "rt_used", "rt_fired_at", "rt_fired_trk", "rt_why_trk", "rt_last_key", "bn_page", "bn_yes_at", "bn_active", "bn_led_walk", "bn_led_poll", "bn_led_claims", "bn_open", "bn_save", "bn_pages", "bn_said_at", "bn_said_n", "bn_nothing_at", "rt_frame", "rt_poll", "rt_cut", "smp_rt_sent", "rec_rt_take", "rt_q_set", "rt_q_waiting", "rt_knob", "rt_state", "rt_arm", "rt_req", "bn_sub", "rt_flex_req", "rt_req_waiting", "rt_buf_value", "rt_buf_code", "rt_samp_buf", "smp_samp_direct", "rec_gain", "sl_knob_push", "rt_clear", "bn_clear_ask", "bn_cleared", "bn_cleared_at", "fx_get", "fx_set", "fx_valid", "ms_frame", "fsc_clear_hook", "fsc_cleared", "ms_mask", "ms_frames", "ms_playing_mask", "ms_play_force", "rt_mute_knob", "bn_mute", "rec_peak", "rec_mon", "rec_sent_chan", "tn_retune", "tn_poll", "tn_pop", "tn_draw", "tn_kb_draw", "tn_kb_up", "tn_visible", "tn_set", "tn_offset", "tn_publish", "tn_cur", "tn_root", "tn_mask", "tn_ui", "tn_user", "tn_snap", "tn_sel", "tn_frames", "tn_writes", "tn_reads", "tn_bad", "tn_owner", "tn_opens", "tn_note", "tn_from", "slc_view0", "slc_fv_n", "slc_fv_lo", "slc_fv_hi", "slc_fine_views", "slc_live_sends", "slc_grid_jumps", "smp_save_keep", "kh_on", "kh_close", "kh_set", "slc_follows", "slc_snaps", "smp_fine_reads", "smp_frames_read",
                 # DIRECT JUMP (csrc/jump, docs/jump.md)
                 "jmp_cue", "jmp_tick", "jmp_arm", "jmp_switch", "jmp_tracks", "jmp_key", "jmp_poll",
@@ -83,6 +88,10 @@ MT112_ENTRIES = ["mt112_boot", "mt112_poll", "mt112_slot_written", "mt112_mram_s
                  "mt_sc_why", "mt_sc_checks", "mt_sc_asks", "mt_sc_yes", "mt_sc_no", "mt_sc_loads", "mt_sc_skips",
                  "mt_ro_refusals", "rift_late", "mt_sc_line"]   # Multitone (2026-12-10): csrc/mtdata, wquest.c, the late-boot hook
 LINK_ENTRIES = LINK_ENTRIES + MT112_ENTRIES   # Multitone: the MTFW descriptor (csrc/sampler/mtdesc.c)
+# Multitone (2026-12-10): the record carrier (csrc/wishes; dnfw.waverider.carrier makes its edits)
+from . import carrier as _carrier                 # noqa: E402
+WISH_ENTRIES = list(_carrier.EXPORTS) + [s for _a, s, _o, _w in _carrier.ITEM_SITES]
+LINK_ENTRIES = LINK_ENTRIES + WISH_ENTRIES
 
 
 def available() -> bool:
@@ -114,6 +123,16 @@ def compile_page(header: str, *, base: int) -> tuple[bytes, dict[str, int], int]
         defines["MT_FW_DESC"] = _mtfw.c_initializer(_mtfw.descriptor())
         # Multitone (2026-12-10): boot112.c's +Drive buffer, mtrift.c's (a statement expression: the file stays Wishes')
         defines["MT112_DMA"] = "({ extern unsigned char mt112_dmabuf[]; mt112_dmabuf; })"
+        # Multitone (2026-12-10): the record carrier (csrc/wishes/wish.h, hooks.S, store.c), RIFT's section 4
+        from . import pages as _PG
+        from . import coldfire as _cf
+        defines["WISH_AREA"] = hex(_PG.WISH_RAM) + "u"
+        defines["WR_LOAD_BOUND"] = _cf.TYPES_LAST + 2   # the stored-sound LOAD's bound, replayed by wish_load_displaced
+        defines["WISH_SEC_OWN"] = "4u"                  # registry line 4: RIFT's section of a shared record
+        defines["WISH_NO_MATRIX"] = 1                    # no matrix, no converted DEPs (table.c)
+        defines["WISH_NO_GUESTBAR"] = 1                  # no guest boot bar (item.c)
+        defines["WISH_DM_OK()"] = 1                      # no +Drive moves on RIFT (store.c)
+        defines["WISH_PJ_WRITES"] = "({ extern volatile unsigned int mt112_slot_writes; mt112_slot_writes; })"
         defines["WR_RIFT"] = int(_pp.RIFT)       # RIFT v0.17: md_page.c, the Machinedrum's and Monomachine's pages, left out
         _ = _pp
         from ..ligature import wire as _lw          # RIFT v0.12: LIGATURE's wirings (link.c, pools.c)

@@ -446,6 +446,7 @@ int wr_poll(void *screen)
     extern void mt_guest_poll(void);
     mt_guest_poll();                            /* Multitone: the healthy report after 30 s, once (mtguest.c) */
     { extern void mt_slotchk_poll(void); mt_slotchk_poll(); }   /* Multitone: a slot LOAD after its YES (csrc/mtdata) */
+    { extern void wish_poll(void); wish_poll(); }   /* Multitone: the record carrier's cells, read and written (csrc/wishes) */
     { extern void wr_quest_poll(void *screen, int dirty); wr_quest_poll(screen, IS_DIRTY(screen) & 0xFF); }   /* Multitone:
                                                  * the working project's question and the +Drive stamps (wquest.c) */
     rec_poll();

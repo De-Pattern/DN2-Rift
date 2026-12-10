@@ -877,9 +877,10 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
         edit(site + 2, _long(layout["attributes"] + col), f"attribute rows: the {n_rows}-row copy",
              _long(ATTR_STOCK_VA + col))
 
-    # 5. the stored-sound LOAD keeps type 5 (stock turns it into FM Tone)
-    edit(LOAD_BOUND, bytes([0x74, top + 2]), f"stored-sound LOAD: machine types -1..{top} are "
-         "kept (stock keeps -1..4; anything else loads as FM Tone)", bytes.fromhex("7406"))
+    # 5. the stored-sound LOAD keeps type 5 (stock turns it into FM Tone). Multitone (2026-12-10): the record
+    # carrier's LOAD stub owns these bytes and replays `moveq #top + 2,%d2` (carrier.py, csrc/wishes/hooks.S
+    # WR_LOAD_BOUND), so no edit of its own here
+    _need(content, LOAD_BOUND, bytes.fromhex("7406"), "stored-sound LOAD: stock's bound (the carrier replays ours)")
 
     # 5b. RIFT: the keep test reads a set, not a bound (the gone engines load as FM Tone)
     if GONE_TYPES:
@@ -1192,8 +1193,12 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
     # v0.45: PING removed (owner, 2026-11-08). RIFT v0.18: GLASS, filter type 6, in its place
     # (dnfw.glass.coldfire: the FLTR list's 'Glass', the filter names, the LOAD bound, slot_to_id,
     # the descriptor, the curve, in PING's former chunk at 0x4670f000)
+    # Multitone (2026-12-10): the record carrier (carrier.py, csrc/wishes), last of RIFT's own edits: every
+    # memcpy / memset reference but Overbridge's and ms_frame's names the carrier's stubs
+    from . import carrier
+    carrier.compose(content, stock, edit, _need, csyms, layout, top, cimage, pages.C_LOAD)
     from ..glass import coldfire as glass_cf
-    if not glass_cf.ON:                                # RIFT v0.28: RUBBER pulled: the stock FLTR list and LOAD
+    if not glass_cf.ON:                               # RIFT v0.28: RUBBER pulled: the stock FLTR list and LOAD
         return {"content": bytes(content), "edits": edits, "layout": layout,
                 "chunk": {"load": pages.LOAD, "code": chunk},
                 "c_chunk": {"load": pages.C_LOAD, "code": cimage},
