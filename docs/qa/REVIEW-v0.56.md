@@ -20,11 +20,18 @@ not here (`dt2s117/section_7_BLOB.bin`, FASCIA's goldens). Not a full run, and n
 repository is not attached to a scheduled run: the users' reports are QA's assessment of 2026-12-09 as it stands
 in the project (no newer one exists yet today), by id only.
 
+**13:03 UTC: the task fired a second time, with the build session's line** (v0.56 TAPE, `rc/v0.56` at `a8c822013`,
+the diff from `7e9b6113c`). Same commit as reviewed; `7e9b6113c` descends from `4c64bd47`, so the range read here
+contains the one asked for. No second pass was made (the charter: one a release). The line counts 29 `inc` sites
+where this report first said eight: the 18 in the engines had not been read, and now have been. Nothing found in
+them; the sentence in P-C1 and the list below are corrected.
+
 ## 1. Headline
 
 **Nothing found that could harm a unit or lose data.** Examined to say so: every hand-written line of
 `4c64bd47..a8c82201` (`perc/dsl.py`, `perc/guard.py`, `perc/program.py`, `fascia/program.py`, `sampler/program.py`,
-`sampler/tape.py`, `sampler/machines.py`, `waverider/dsp.py`, `csrc/sampler/link.c`, `smp_page.c`, `tune.c`,
+`sampler/tape.py`, `sampler/machines.py`, `waverider/dsp.py`, the one-line `inc` changes in `contour`, `junction`,
+`ligature`, `mnm/dpro.py`, `mverb`, `plateau`, `silt`, `smear` (`program.py`, `stage.py`) and `strata`, `csrc/sampler/link.c`, `smp_page.c`, `tune.c`,
 `csrc/jump/jump.c`, `sharc_waverider_m5.py`, `emu_movd.py`, `ship_gate.py`). No saved record changes shape (the
 project's `'D' 'R'` byte keeps its meaning of 0 / 1); TAPE's words sit in the MAIN tap's unused half behind an
 assert; its output is held under 0.955 of full scale at every knob and level tried.
@@ -123,8 +130,8 @@ these sites:
 
 **The rest of the STEP_DOWN work reads right.** `dec` and `inc` forget the register's known constant through
 `e()`'s `_forget`, so no later constant load is wrongly left out; a comment, a label or a store between the ALU
-op and the `ifz` keeps the PASS (the test is on the last emitted line); all eight `inc` sites write their old
-`one` register again before any read (each read here). What I could not prove by reading is that no loop body
+op and the `ifz` keeps the PASS (the test is on the last emitted line); all 29 `inc` sites load their old
+`one` register afresh before any read (each read here: 11 in the first pass, the 18 in the engines at 13:03). What I could not prove by reading is that no loop body
 anywhere relied on its `one` register being 1 on the second pass: the DSP still equals its model either way, so
 only a comparison of each engine's model against v0.55's would show it. The `*_program` unit tests against the
 `live` models are that comparison; say in `TAKEN` that they passed on this tree.
