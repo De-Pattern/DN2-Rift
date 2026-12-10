@@ -738,7 +738,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -931,6 +931,8 @@ def main(argv=None):
                                lambda: step_koff(warm(), sound, machines)),
                               ("fdead", "QA's Finding A: a held FASCIA note the deadline met once plays on from the next block, a control (RIFT v0.52)",
                                lambda: step_fdead(warm(), sound, machines)),
+                              ("soak", "a randomized session at K 1: machines switched, notes, sounds; every voice its model, finite, nothing wiped or ended, a held pad whole (stabilization)",
+                               lambda: step_soak(warm(), sound, machines)),
                               ("mswitch", "a one-note pattern while the track's machine switches FASCIA / stock: every FASCIA turn heard, loaded late too (a tester's v0.48 video; stabilization)",
                                lambda: step_mswitch(warm(), sound, machines)),
                                ("plateau", "PLATEAU bit-exact to live.Voice on the bus, in FASCIA's walk (RIFT v0.17)",
@@ -6396,6 +6398,87 @@ def step_qr12(init, sound, machines) -> dict:
     for k, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+def step_soak(init, sound, machines, seed: int = 1, nb: int = 300) -> dict:
+    """Stabilization: a randomized session at K 1 (no overload). Sixteen tracks; each block, at random, a track's machine
+    changes (FASCIA, STRATA, SILT or a stock machine), notes start and stop, FASCIA's sound changes. Asked of every block:
+    it returns; every RIFT voice equals its model (output and state, on the DSP's own memory); every output sample is
+    finite; nothing is wiped (BLOWN) and the deadline ends nothing (KILLS). A held FASCIA note on a sustained sound is
+    heard on every block from its note to its note-off (a voice the guard has no reason to touch, at K 1)."""
+    import random
+    from dnfw.perc import guard as G
+    from dnfw.strata import bench as STB          # noqa: PLC0415
+    from dnfw.silt import bench as SIB            # noqa: PLC0415
+    rnd = random.Random(seed)
+    pads = fsc_audition()
+    names = sorted(pads)
+    held_pad = pads["08_glass_harmonica"][0]
+    mach = {t: rnd.choice(("fascia", "strata", "silt", "stock")) for t in range(16)}
+    panel = {t: pads[rnd.choice(names)][0] for t in range(16)}
+    note = {t: float(rnd.choice((43, 48, 55, 60, 67))) for t in range(16)}
+    held = {}                                     # t -> (first block, note-off block): the sustained FASCIA note on track 4
+    events = []                                   # per block: (trig, offs, snapshot of the tracks)
+    for b in range(nb):
+        trig, offs = [], []
+        for t in range(16):
+            if t == 4:
+                continue
+            r = rnd.random()
+            if r < 0.02:
+                mach[t] = rnd.choice(("fascia", "strata", "silt", "stock"))
+            elif r < 0.06:
+                trig.append(t)
+                note[t] = float(rnd.choice((43, 48, 55, 60, 67, 72)))
+            elif r < 0.08:
+                offs.append(t)
+            elif r < 0.09:
+                panel[t] = pads[rnd.choice(names)][0]
+        if b % 100 == 5:
+            trig.append(4)
+            held[b] = b + 80
+        if b % 100 == 85:
+            offs.append(4)
+        events.append((trig, offs, dict(mach), dict(panel), dict(note)))
+    skn, sil = STB.panel_knobs(DETH=127), SIB.panel_knobs()
+
+    def fb(b):
+        trig, offs, m, pn, nt = events[b]
+        fas = {t: (pn[t], nt[t], 0.9) for t in range(16) if t != 4 and m[t] == "fascia"}
+        fas[4] = (held_pad, 55.0, 0.9)
+        spl = {t: (skn, nt[t]) for t in range(16) if t != 4 and m[t] == "strata"}
+        sil_ = {t: (sil, nt[t]) for t in range(16) if t != 4 and m[t] == "silt"}
+        return st_frame(sound, machines, spl, trig=trig, fascias=fas, offs=offs, silts=sil_)
+    rr = run_blocks(init, fb, nb)
+    state = rr.pop("state", None)
+    checks = {"every block returns": rr["ok"]}
+    om = sm = nonfinite = 0
+    row = ""
+    for b, blk in enumerate(rr.get("fsc", [])):
+        for t, v in blk.items():
+            om += v["out_mismatches"]
+            sm += v["state_mismatches"]
+            nonfinite += sum(1 for w in v.get("bits", []) if (w >> 23) & 0xFF == 0xFF)
+        row += "x" if 4 in blk and V.peak(blk[4]["out"]) > 1e-4 else "."
+    checks["every RIFT voice equals its model, every block (output and state)"] = rr["ok"] and om == 0 and sm == 0
+    checks["every output sample finite"] = rr["ok"] and nonfinite == 0
+    if state is not None:
+        st_ = getattr(state, "state", state)
+        blown, kills = m2.word(st_, G.BLOWN_COUNT), m2.word(st_, G.KILLS)
+        checks["nothing wiped (BLOWN_COUNT 0)"] = blown == 0
+        checks["the deadline ended nothing (KILLS 0)"] = kills == 0
+    else:
+        blown = kills = None
+    for a, z in held.items():
+        if z <= nb:
+            checks[f"the held pad on track 4 heard on every block from {a + 2} to {z}"] = row[a + 2:z].count("x") == z - a - 2
+    print(f"    soak seed {seed}: ok={rr['ok']} mismatches {om}/{sm} nonfinite {nonfinite} blown {blown} kills {kills}", flush=True)
+    print(f"    track 4: {row}", flush=True)
+    for k, v in checks.items():
+        print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks,
+            "numbers": {"seed": seed, "blocks": nb, "out_mismatches": om, "state_mismatches": sm, "nonfinite": nonfinite,
+                        "blown": blown, "kills": kills, "row4": row}}
 
 
 def step_mswitch(init, sound, machines) -> dict:
