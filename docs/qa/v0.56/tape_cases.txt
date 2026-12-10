@@ -1,0 +1,14 @@
+STOCK (word 0) steps a block: [847, 847, 847]
+TAPE knob 0 steps a block: [23711, 23743, 23755]
+TAPE knob 127 steps a block: [23711, 24303, 24651]
+sine 220 Hz at -30 dBFS -> k0: rms -0.28 dB re in, peak -30.20 dBFS; k64: rms +4.19 dB re in, peak -25.72 dBFS; k127: rms +8.62 dB re in, peak -21.31 dBFS
+sine 220 Hz at -6 dBFS -> k0: rms -0.59 dB re in, peak -6.64 dBFS; k64: rms +3.24 dB re in, peak -3.08 dBFS; k127: rms +6.02 dB re in, peak -0.98 dBFS
+sine 220 Hz at +6 dBFS -> k0: rms -6.27 dB re in, peak -1.96 dBFS; k64: rms -5.08 dB re in, peak -1.09 dBFS; k127: rms -4.22 dB re in, peak -0.53 dBFS
+NaN one sample in L at block 20; 100 blocks (67 ms) later: L finite False L rms -600.0 R finite True ; L differs from an undisturbed run by 0.0 dB
+Inf one sample in L at block 20; 100 blocks (67 ms) later: L finite False L rms -600.0 R finite True ; L differs from an undisturbed run by 0.0 dB
+1e30 one sample in L at block 20; 100 blocks (67 ms) later: L finite True L rms -11.056036387599493 R finite True ; L differs from an undisturbed run by -81.64323632794982 dB
+after a full-scale 60 Hz stops, block 1 later: peak -23.318178189906998 dBFS
+after a full-scale 60 Hz stops, block 50 later: peak -36.65655540258022 dBFS
+after a full-scale 60 Hz stops, block 200 later: peak -39.017387190517766 dBFS
+after a full-scale 60 Hz stops, block 380 later: peak -42.260876208011844 dBFS
+largest sample step: steady TAPE 0.023591110482811928 at TAPE->STOCK 0.22261705994606018 at STOCK->TAPE 0.2372197061777115

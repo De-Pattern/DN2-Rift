@@ -1,0 +1,26 @@
+fascia.asm 22430 | R0 = DM(364, I5); / R0 = PASS R0; / IF NE JUMP 0xbe7d8f;                   // -> wr_fs_else_1826 / R13 = 0x1; / R6 = R5 - R13; / IF GE JUMP 0xbe7d84;                   // -> wr_fs_else_1827
+fascia.asm 22475 | R0 = DM(364, I5); / R0 = PASS R0; / IF NE JUMP 0xbe7ddc;                   // -> wr_fs_else_1830 / R13 = 0x1; / R6 = R5 - R13; / IF GE JUMP 0xbe7dd1;                   // -> wr_fs_else_1831
+fascia.asm 22590 | COMP(R3, R4); / IF LE JUMP 0xbe7eac;                   // -> wr_fs_else_1837 / R3 = DM(18, I2); / R12 = 0x1; / R3 = R3 - R12; / IF GT JUMP 0xbe7ea4;                   // -> wr_fs_else_1838
+fascia.asm 24421 | R0 = DM(364, I5); / R0 = PASS R0; / IF NE JUMP 0xbe8cd9;                   // -> wr_fs_else_1938 / R13 = 0x1; / R6 = R5 - R13; / IF GE JUMP 0xbe8cce;                   // -> wr_fs_else_1939
+fascia.asm 25333 | R9 = R12 + R9; / .GLOBAL wr_fs_else_1996.; / wr_fs_else_1996.: / R13 = 0x1; / R10 = R9 - R13; / IF GE JUMP 0xbe934a;                   // -> wr_fs_else_1997
+fascia.asm 41573 | R11 = R12 + R11; / I4 = R11; / R11 = DM(0, I4);                  // kept until this block / R12 = DM(0x2de118); / R11 = R11 - R12; / IF LE JUMP 0xbf0d84;                   // -> wr_fs_else_3295
+fascia.asm 41734 | R10 = R10 + R9; / I4 = R10; / R10 = DM(0, I4); / R11 = DM(0x2de118); / R10 = R11 - R10; / IF LE JUMP 0xbf0e7e;                   // -> wr_fs_else_3310
+perc.asm 3136 | IF EQ JUMP 0xbdb853;                   // -> wr_pk_tno_412. / R10 = DM(0x2de028); / R11 = DM(0x2de024); / R10 = R10 - R11;                  // our own time then / R8 = R8 - R10;                    // the stock's tail / IF LE JUMP 0xbdb853;     
+route.asm 317 | wr_rz_else_25.: / R12 = 0xffff; / R2 = R2 AND R12; / R12 = 0x10; / R1 = R2 - R12; / IF GE JUMP 0xbda299;                   // -> wr_rz_else_26.
+smp.asm 1760 | // v0.32: the DSP's load since the last idle packet, permill / R8 = EMUCLK; / R10 = DM(0x2de02c); / DM(0x2de02c) = R8; / R8 = R8 - R10;                    // cycles since / IF LE JUMP 0xbf25f6;                   // -> wr_sm_mzero_129
+('a2f.asm', 'eqne', 'dec') 10
+('cz.asm', 'eqne', 'other') 2
+('fascia.asm', 'eqne', 'dec') 89
+('fascia.asm', 'eqne', 'other') 3
+('fascia.asm', 'signed', 'other') 7
+('machine5_live.asm', 'eqne', 'other') 1
+('mverb.asm', 'eqne', 'dec') 4
+('perc.asm', 'eqne', 'other') 1
+('perc.asm', 'signed', 'other') 1
+('rings.asm', 'eqne', 'other') 5
+('route.asm', 'eqne', 'dec') 6
+('route.asm', 'eqne', 'other') 1
+('route.asm', 'signed', 'other') 1
+('smear.asm', 'eqne', 'dec') 13
+('smp.asm', 'eqne', 'dec') 1
+('smp.asm', 'signed', 'other') 1

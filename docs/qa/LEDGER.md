@@ -10,6 +10,7 @@ about 416,000 on the unit. A row is written only from a measurement, with its so
 | release | FASCIA bell (strike) | CONTOUR 1 / 2 / 4 steps | SPALL dense | ORGAN every rank | DIGIDRUM | LIGATURE | SILT | SMEAR GRN | source |
 |---|---|---|---|---|---|---|---|---|---|
 | v0.27 tree (not released) | 87,800 (112,800) | 25,400 / 44,600 / 82,000 | 27,500 | 26,200 | 27,900 | 39,400 | 15,400 to 35,700 | about 70,000 | the build session's run, 2026-11-25; not re-measured by a review |
+| v0.56 (`rc/v0.56` at `a8c82201`) | 331 to spare (1,048,244 used): the build session's figure in `9091496a`, not measured by the review | not stated | REVIEW-v0.56 §3 |
 
 A slot with no note, same run: FASCIA 900, ORGAN 860, CONTOUR 1,570, SPALL 1,640, LIGATURE
 2,560 instructions.
@@ -110,3 +111,16 @@ H-C3), after v0.51's HIT_CACHE loops and v0.52's O2 (MET's cache words in L2): K
 26,469; SNARE WIRE 127 46,437 / 29,402; HAT 53,991 / 35,803; CLAP 47,952 / 28,683; CLAP REBD 127 CLMP 127 52,530 /
 32,690; CYMBAL 61,138 / 43,008; CYMBAL RING 127 (the plunk) 67,305 / 48,814; TOM 36,979 / 19,530. Against v0.48 METAL's
 HAT 74,248 / 52,356 and CYMBAL RING 127 95,278 / 75,172: about 27 % and 29 % fewer on the strike. Steps, not cycles.
+
+## MSTR DRIVE on the master, run-mode steps a block (from v0.56)
+
+The pvmix program (`sampler.program.pvmix_run`), a 220 Hz sine at -6 dBFS, the state carried; the release review's
+count, 2026-12-10 (`docs/qa/v0.56/tape_cases.py`). Steps, not cycles: the unit's figure is still wanted (rprof).
+
+| setting | steps a block |
+|---|---|
+| STOCK | 847 |
+| TAPE, knob 0 | 23,711 to 23,755 |
+| TAPE, knob 127 | 23,711 to 24,651 |
+
+Instruction lines of `pvmix.asm`: 295 (v0.55) to 564 (v0.56).
