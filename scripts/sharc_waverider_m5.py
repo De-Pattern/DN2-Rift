@@ -738,7 +738,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -931,6 +931,8 @@ def main(argv=None):
                                lambda: step_koff(warm(), sound, machines)),
                               ("fdead", "QA's Finding A: a held FASCIA note the deadline met once plays on from the next block, a control (RIFT v0.52)",
                                lambda: step_fdead(warm(), sound, machines)),
+                              ("mswitch", "a one-note pattern while the track's machine switches FASCIA / stock: every FASCIA turn heard, loaded late too (a tester's v0.48 video; stabilization)",
+                               lambda: step_mswitch(warm(), sound, machines)),
                                ("plateau", "PLATEAU bit-exact to live.Voice on the bus, in FASCIA's walk (RIFT v0.17)",
                                 lambda: step_plateau(warm(), sound, machines)),
                                ("pstress", "a PLATEAU track beside fifteen FASCIA voices under the guard (RIFT v0.17)",
@@ -6391,6 +6393,67 @@ def step_qr12(init, sound, machines) -> dict:
             for t in (4, 1):
                 checks[f"{key}: track {t} heard through the other track's notes (normal load)"] = (
                     rows[t][36:116].count("x") >= 64)    # (v0.52, Finding A: the pad left out every other block while SILT bows, 69 of 80)
+    for k, v in checks.items():
+        print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+def step_mswitch(init, sound, machines) -> dict:
+    """Stabilization (a tester's video on v0.48, 2026-12-10): a one-note pattern on track 4 (a note every 10 blocks) while
+    the track's machine is switched every 20 blocks, FASCIA and a stock machine in turn, four times each. Every FASCIA
+    turn must be heard from its first note to the switch. Case "loaded late": the first block of each FASCIA turn far
+    past the deadline (K 40), as a machine's load can be (v0.48..v0.51 silenced the voice for its note there, so FASCIA
+    played only on some selections); case "clock": K 1 throughout."""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    P = 666_667
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    pad = fsc_audition()["08_glass_harmonica"][0]
+    seg, nb = 20, 160
+
+    def is_fascia(b):
+        return (b // seg) % 2 == 0
+
+    def frame(b):
+        trig = [4] if b % 10 == 2 else []
+        return st_frame(sound, machines, {}, trig=trig, offs=[],
+                        fascias={4: (pad, 55.0, 0.9)} if is_fascia(b) else {})
+    out, checks = {}, {}
+    for case, kof in (("clock", lambda b: 1),
+                      ("loaded late", lambda b: 40 if is_fascia(b) and b % seg == 0 else 1)):
+        b_now = {"b": 0}
+
+        def clock(r, kof=kof):
+            base = (b_now["b"] + 1) * P
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r, kof=kof):
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + kof(b_now["b"]) * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, SMg.SETS_MAGIC)
+            m2.poke(r.state, sets + 4, 0)
+        hooks = {dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+
+        def fb(b):
+            b_now["b"] = b
+            return frame(b)
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        rr.pop("state", None)
+        row = ""
+        for b in range(nb):
+            fv = rr["fsc"][b] if b < len(rr.get("fsc", [])) else {}
+            row += "x" if 4 in fv and V.peak(fv[4]["out"]) > 1e-4 else "."
+        out[case] = {"ok": rr["ok"], "row": row}
+        print(f"    mswitch {case}: ok={rr['ok']} {row}", flush=True)
+        checks[f"{case}: every block returns"] = rr["ok"]
+        for k in range(0, nb // seg, 2):
+            a = k * seg
+            heard = row[a + 4:a + seg].count("x")
+            checks[f"{case}: FASCIA turn {k // 2 + 1} (blocks {a}..{a + seg - 1}) heard from its first note to the switch"] = \
+                heard >= seg - 5
     for k, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}

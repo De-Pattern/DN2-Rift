@@ -56,6 +56,7 @@ GROUPS = (("wipe",), ("stock",), ("garbage",), ("stress",), ("chords",), ("smp",
           ("mixcut",),            # RIFT v0.32: SILT, FASCIA, CONTOUR with FDBK: no voice stolen at its second left-out block
           ("qr12",),              # RIFT v0.52 (Discord Q-R-12): FASCIA and STRATA held under another track, then fresh notes heard
           ("fdead",),             # RIFT v0.52 (QA's Finding A): one late block no longer silences a held FASCIA note
+          ("mswitch",),           # stabilization: FASCIA heard on every selection while the machine is switched (a tester's video, v0.48)
           ("koff",),              # RIFT v0.52 (the second pass's K-B1): a kept note-off never shuts the next note
           ("qwrap",),             # RIFT v0.53 (Q-R-12's 64 steps): held FASCIA and STRATA across pattern wraps past the deadline
           ("dtail",),             # RIFT v0.53 (YT-1): no click when the walk leaves a voice out or the deadline meets it

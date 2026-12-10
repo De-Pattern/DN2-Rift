@@ -45,8 +45,30 @@ DDR = (0x80000000, 0xA0000000)
 EXEMPT = [(0x2F0000, 0x300000), (0x284800, 0x284840)]
 
 OURS: list[tuple[int, int, str]] = []            # (lo_sw, hi_sw, object)
-# word (byte address & ~3) -> {owner: bits}, bits 1 read, 2 write; owner "stock" or one of our objects
-touched: dict[int, dict] = collections.defaultdict(dict)
+# word (byte address & ~3) -> packed bits: owner k's read at bit 2k, its write at 2k+1 (OWNERS[k]; 0 is stock).
+# A plain int per word: the runs touch millions of stock words (DDR delay lines) and a dict per word ran out of memory.
+touched: dict[int, int] = {}
+OWNERS: list[str] = ["stock"]
+_owner_ix: dict[str, int] = {"stock": 0}
+
+
+def unpack(v: int) -> dict:
+    out = {}
+    k = 0
+    while v:
+        if v & 3:
+            out[OWNERS[k]] = v & 3
+        v >>= 2
+        k += 1
+    return out
+
+
+def ix(o: str) -> int:
+    k = _owner_ix.get(o)
+    if k is None:
+        k = _owner_ix[o] = len(OWNERS)
+        OWNERS.append(o)
+    return k
 # word -> a few (owner, kind, pc) examples
 where: dict[int, list] = collections.defaultdict(list)
 counts = collections.Counter()
@@ -107,13 +129,12 @@ def note(state, address, width, write: bool) -> None:
         counts["harness"] += 1
         return
     o = owner(pc)
-    bit = 2 if write else 1
+    bit = (2 if write else 1) << (2 * ix(o))
     for w in range(b & ~3, b + max(1, width), 4):
-        d = touched[w]
-        old = d.get(o, 0)
+        old = touched.get(w, 0)
         if not old & bit:
-            d[o] = old | bit
-            if len(where[w]) < 6:
+            touched[w] = old | bit
+            if (o != "stock" or old & ~3) and len(where[w]) < 6:
                 where[w].append((o, "w" if write else "r", pc))
     counts[("ours" if o != "stock" else "stock", write)] += 1
 
@@ -186,12 +207,14 @@ def analyse() -> dict:
     shared = shared_list()
 
     def known(w):
-        owners = set(touched[w])
+        owners = set(unpack(touched[w]))
         return next((n for lo, hi, n, ok in shared if lo <= w < hi and owners <= ok), None)
-    clash_w = [w for w, d in touched.items() if clash(d)]
+    clash_w = [w for w, v in touched.items() if v > 3 and clash(unpack(v))]
     per_obj = collections.defaultdict(list)
-    for w, d in touched.items():
-        for o in d:
+    for w, v in touched.items():
+        if v <= 3:
+            continue
+        for o in unpack(v):
             if o != "stock":
                 per_obj[o].append(w)
     out = {"counts": {(k if isinstance(k, str) else f"{k[0]} {'write' if k[1] else 'read'}"): n
@@ -201,7 +224,7 @@ def analyse() -> dict:
            "overlaps": []}
     groups = collections.OrderedDict()
     for w in sorted(clash_w):
-        key = tuple(sorted((o, b) for o, b in touched[w].items()))
+        key = tuple(sorted(unpack(touched[w]).items()))
         last = next(reversed(groups), None) if groups else None
         if last and last[1] == key and last[0][1] == w:
             (lo, _hi), k = last
@@ -228,10 +251,11 @@ def main(argv=None) -> int:
     if a.merge:
         for f in a.merge:
             for lo, hi, d in json.loads(f.read_text())["raw"]:
+                bits = 0
+                for o, b in d.items():
+                    bits |= b << (2 * ix(o))
                 for w in range(lo, hi, 4):
-                    t = touched[w]
-                    for o, b in d.items():
-                        t[o] = t.get(o, 0) | b
+                    touched[w] = touched.get(w, 0) | bits
             for w, ex in json.loads(f.read_text()).get("raw_where", {}).items():
                 where[int(w, 16)] = (where[int(w, 16)] + [tuple(e) for e in ex])[:6]
         return report(a.out, 0)
@@ -256,14 +280,13 @@ def report(out: pathlib.Path, rc: int) -> int:
     res["runner_rc"] = rc
     runs = []                                     # [lo, hi, {owner: bits}]: every word, run-length coded
     for w in sorted(touched):
-        d = touched[w]
-        if runs and runs[-1][1] == w and runs[-1][2] == d:
+        v = touched[w]
+        if runs and runs[-1][1] == w and runs[-1][3] == v:
             runs[-1][1] = w + 4
         else:
-            runs.append([w, w + 4, dict(d)])
-    res["raw"] = runs
-    res["raw_where"] = {f"{w:#x}": [list(e) for e in where[w]] for w, d in touched.items()
-                        if len(d) > 1}
+            runs.append([w, w + 4, None, v])
+    res["raw"] = [[lo, hi, unpack(v)] for lo, hi, _n, v in runs]
+    res["raw_where"] = {f"{w:#x}": [list(e) for e in ex] for w, ex in where.items() if ex}
     a_out = out
     a_out.parent.mkdir(parents=True, exist_ok=True)
     a_out.write_text(json.dumps(res))
