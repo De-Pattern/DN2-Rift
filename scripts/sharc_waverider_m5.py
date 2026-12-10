@@ -6722,7 +6722,7 @@ def step_grest(init, sound, machines) -> dict:
     500 Hz chop) no track changes between sounding and silent more than twice in any 64 blocks after the hit, the pad
     rests and comes back (out at least 24 blocks in a row, back at least 48), and the deadline ends nothing. At K 1.5
     every track sounds every block from its note on (the rest costs nothing where the frame has room). The check's
-    control: v0.54's row (x x . repeated) fails it. 300 blocks (the runner stops near block 350, in any scene)"""
+    control: v0.54's row (x x . repeated) fails it. 300 blocks"""
     from dnfw.perc import guard as G
     from dnfw.sampler import machines as SMg
     from dnfw.strata import bench as SB              # noqa: PLC0415
@@ -6818,6 +6818,8 @@ def step_grest(init, sound, machines) -> dict:
             q0 = hit + G.STRIKE_QUIET + 2
             for t, r_ in rows.items():
                 checks[f"{name}: t{t} changes state at most twice in any 64 blocks from {q0} (the hit + its quiet)"] = flips(r_, q0, n) <= 2
+                if t != 4:                         # (REVIEW-v0.55 G-C1: a track that never sounds would pass the count)
+                    checks[f"{name}: t{t} sounds every block from {q0}"] = "." not in r_[q0:n]
             pr = rows[4][q0:]
             checks[f"{name}: the pad rests at least 24 blocks in a row and is back at least 48"] = (
                 runs(pr, ".") >= 24 and runs(pr[pr.find("."):], "x") >= 48)
