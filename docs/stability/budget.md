@@ -1,0 +1,59 @@
+# The fixed budget: replacing the reactive guard (stabilization, step 5)
+
+Status: design, 2026-12-10, for the independent audit (Fable 5.2 QA, branch `qa/stability`) before any code.
+
+## Why
+
+`perc/guard.py` decides, voice by voice and block by block, whether a voice still fits before the frame's
+deadline. When it does not, the voice is left out of that block, rested, struck, stolen or faded. Every
+behaviour bug reported since v0.27 that is not a memory bug comes from those decisions: notes that fade, pads
+that go silent "until reselected", hats that lose their attack, the 500 Hz chop, the rest's dropouts. Each fix
+added a rule (FORGIVE, STEAL_AT, KEPT_OFF, DEAD_COST, STRIKE_EASE, TRIG_ROOM, REST_*, KEEP_*: about 40 named
+constants), and each rule made new edge cases. The guard's rules are no longer something a test can cover.
+
+## What changes
+
+A note's fate is decided once, at its note-on. After that, nothing touches it until its note-off or its own end.
+
+1. **A worst cost per machine and per voice**, held by the DSP: the highest whole-block cost measured for that
+   machine since power-on (the cost words the guard already measures, `COST_*`, kept as a running maximum per
+   machine type), floored by a table measured in the runner (`rcost`, `docs/dsp-cost.md`) so the first note of a
+   session is not admitted on an optimistic guess.
+2. **The budget**: the frame's length less the stock engine's measured peak work (`TAIL`, held at its peak, as
+   today) less a fixed margin. Not a per-block deadline: a sum.
+3. **Admission at note-on**: the sum of the worst costs of every sounding voice, plus the new voice's, must fit the
+   budget. If it does not:
+   - the note waits (`TRIG_KEPT`'s mechanism) at most a few blocks for a voice to end, then
+   - the oldest voice of the lowest priority ends with a short fade (a release, as a hardware synth's voice steal),
+     and the new note starts. Priority: a held note over a ringing tail; lower track numbers first, as now.
+4. **No mid-note decisions.** No rest, no strike, no steal by count, no ease. A sounding voice plays every block.
+5. **The last resort stays**: the hard deadline (`HARD`, `past_hard`) still ends a voice that would run the frame
+   past the point the audio stops. It protects the unit, and it should never fire; each firing is counted
+   (`KILLS`) and shown on RIFT SETTINGS' FUNC line so testers can report it. A firing is a bug in the budget.
+
+## The trade the owner must hear about
+
+FASCIA's worst block is about 103,000 cycles on the runner's cost model (15 % of a frame), CHORUS about 126,000. With
+15 stock WaveTone voices busy (171,000), the room left for RIFT's machines is a few voices at a time, not sixteen.
+Today the guard lets more voices start and then thins them out mid-note, which is exactly what is heard as bugs.
+Under the budget the same pattern plays fewer voices at once, each of them whole. Per-machine voice caps (SMEAR and
+the DT2 machines at VOICES 1, the owner's earlier request) fall out of the same table.
+
+Open for the owner: whether a note that does not fit waits, steals the oldest voice, or is dropped; and whether
+the budget can be loosened per project (the GUARD setting's SAFE / LOOSE / OFF become margins).
+
+## How it is tested
+
+- Every runner scene that today checks the guard's rules (`grest`, `qr12`, `qwrap`, `mixcut`, `dkept`, `dstrike`,
+  `dtail`, `koff`, `fdead`, `mswitch`, `dcrush`) is kept as a scene and asked one new thing: every admitted voice is
+  heard every block from its note to its end, and `KILLS` stays 0.
+- A soak scene: random notes on random machines at K 1..3 for 10,000 blocks; no admitted voice is ever cut.
+- The cost table is checked against the FUNC line on the unit (the owner's checklist).
+
+## Order of work
+
+1. The per-machine worst-cost words and their floor table (no behaviour change; the FUNC line shows them).
+2. Admission at note-on beside the current guard, behind a switch (`guard.BUDGET`), the old guard kept selectable for
+   one release as the backups rule asks.
+3. Remove the mid-note rules from the budget path; the runner scenes above re-pointed at the new rule.
+4. Retire the old guard a release later.
