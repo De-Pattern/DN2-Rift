@@ -1,0 +1,179 @@
+{
+ "note": "DSP words that more than one owner (stock, or one of RIFT's objects) touches ON PURPOSE. scripts/sharc_memmap.py reports any overlap outside these, or with an owner not named here, as a clash. Each entry: why, and what keeps it safe. Stabilization step 2 (docs/stability/budget.md's companion; docs/memmap.md).",
+ "shared": [
+  {
+   "lo": "0x25c4ac",
+   "hi": "0x25c4b4",
+   "name": "the frame's trigger and note-off words",
+   "owners": [
+    "stock",
+    "perc",
+    "fascia",
+    "smp",
+    "smear"
+   ],
+   "why": "the guard keeps a left-out slot's trigger and note-off for its next block (guard.keep_triggers, TRIG_KEPT, KEPT_OFF): it takes the bits it holds before stock reads the words; our machines read them"
+  },
+  {
+   "lo": "0x268438",
+   "hi": "0x268538",
+   "name": "MIX_BUF, the main mix",
+   "owners": [
+    "stock",
+    "pvmix"
+   ],
+   "why": "MSTR DRIVE (pvmix) processes the main mix in place at stock's own site, between stock's write and stock's read (sampler.machines.MIX_BUF)"
+  },
+  {
+   "lo": "0x2c08e8",
+   "hi": "0x2c18e8",
+   "name": "TDM_TX, the DSP's transmit ring",
+   "owners": [
+    "stock",
+    "smp"
+   ],
+   "why": "the fast link: ours writes slots 14..15 of each frame, stock 0..13; stock's transmit reads every slot (sampler.machines TDM_TX)"
+  },
+  {
+   "lo": "0x2dd600",
+   "hi": "0x2dd740",
+   "name": "the bus mask and the walk's order words",
+   "owners": [
+    "smp",
+    "fascia"
+   ],
+   "why": "smp writes the bus's tracks (BUS_MASK_DM) and the walk's per-slot words from the frame; FASCIA's walk reads and keeps them (one owner writes each word in a block's order: smp before the walk)"
+  },
+  {
+   "lo": "0x2dde00",
+   "hi": "0x2dde70",
+   "name": "the save area",
+   "owners": [
+    "perc",
+    "ping"
+   ],
+   "why": "PERC saves the handler's registers (perc.program.SAVE); ping's tail restores them (dsp.STATE_DM)"
+  },
+  {
+   "lo": "0x2de000",
+   "hi": "0x2de180",
+   "name": "the guard's words",
+   "owners": [
+    "perc",
+    "fascia",
+    "smp",
+    "smear",
+    "block_count"
+   ],
+   "why": "perc/guard.py's GUARD block and its v0.31+ words: one guard spread over the walks, each word written by the code that measures it (dnfw.perc.guard)"
+  },
+  {
+   "lo": "0x2def00",
+   "hi": "0x2df700",
+   "name": "the sample voices' state",
+   "owners": [
+    "smp",
+    "smear"
+   ],
+   "why": "SMEAR is a sample machine: it writes its read position into its voice's state word, which smp's link sends (dsp.SMP_STATE_DM, 16 x 128)"
+  },
+  {
+   "lo": "0x2df700",
+   "hi": "0x2df800",
+   "name": "the sample scratch (SC_WORDS)",
+   "owners": [
+    "smp",
+    "pvmix",
+    "fascia"
+   ],
+   "why": "smp's knob words and the master's settings, read by pvmix and FASCIA's walk; pvmix's own state lives in SM.MDRV since v0.56 (the LONGHAND bug was here)"
+  },
+  {
+   "lo": "0x2e0080",
+   "hi": "0x2e0090",
+   "name": "REC_GAIN",
+   "owners": [
+    "smp",
+    "pvmix"
+   ],
+   "why": "a FLEX take's GAIN, written by smp, applied by pvmix's recorder tap (sampler.machines.REC_GAIN)"
+  },
+  {
+   "lo": "0x2e6400",
+   "hi": "0x2e7000",
+   "name": "FASCIA's L1 scratch",
+   "owners": [
+    "fascia",
+    "mverb"
+   ],
+   "why": "transient: written before read in every block by each user; the master reverb runs after FASCIA's walk, never during it (mverb.program, 'Its scratch')"
+  },
+  {
+   "lo": "0x200a3000",
+   "hi": "0x200a3800",
+   "name": "SMEAR's mailboxes",
+   "owners": [
+    "smp",
+    "smear"
+   ],
+   "why": "smp writes each SMEAR voice's commands, SMEAR reads and acknowledges them (dsp.SMEAR_MBOX, 16 x 128)"
+  },
+  {
+   "lo": "0x200a4000",
+   "hi": "0x200a8000",
+   "name": "the walks' bookkeeping in L2 (the former Monomachine scratch)",
+   "owners": [
+    "perc",
+    "fascia",
+    "smp"
+   ],
+   "why": "the guard's per-slot costs, the voice order, rests and strikes (dsp.MNM_SCRATCH_L2; fascia.program.Layout.cost/.whole/.keep/.recent): perc writes the costs it measures, the walks read them"
+  },
+  {
+   "lo": "0x200a9000",
+   "hi": "0x200a9100",
+   "name": "MAIN_TAP, the main mix's tap",
+   "owners": [
+    "pvmix",
+    "smp"
+   ],
+   "why": "pvmix copies the main mix after MSTR DRIVE for the recorder's MAIN; smp records it (sampler.machines.MAIN_TAP)"
+  },
+  {
+   "lo": "0x80058778",
+   "hi": "0x800588f8",
+   "name": "the stock reverb's input and mix stages",
+   "owners": [
+    "stock",
+    "mverb"
+   ],
+   "why": "the plate reverb (mverb) reads stock's input stage and writes stock's mix stage in the stock reverb's place (mverb.program IN_BUF, OUT_L)"
+  },
+  {
+   "lo": "0x804acf90",
+   "hi": "0x804ad790",
+   "name": "the sixteen track buffers",
+   "owners": [
+    "stock",
+    "perc",
+    "fascia",
+    "smp",
+    "smear"
+   ],
+   "why": "each track's 32-float block (voice.TRACK_BUFFERS' pointers): a RIFT machine writes its own track's block in stock's place, GLASS and the walks read their inputs"
+  },
+  {
+   "lo": "0x84000000",
+   "hi": "0x8c000000",
+   "name": "the sample pool in DDR",
+   "owners": [
+    "smp",
+    "smear",
+    "pvmix",
+    "fascia",
+    "perc"
+   ],
+   "why": "the link writes samples, takes and the machines' tables (SMP_POOL_DDR: TABLE_AREA, WIRE_AREA, SETS_AREA); the sample machines, the preview and the walks read them"
+  }
+ ]
+}
