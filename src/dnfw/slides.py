@@ -130,6 +130,8 @@ def md_midnote_measure(names=None, blocks: int = 40, at: int = 4) -> dict[str, s
 # them once a block, coefficients included); its five choices step, never slide
 from .fascia import machines as _fsc        # noqa: E402
 FASCIA_TYPE = _fsc.TYPE
+from .sampler import machines as _smx   # noqa: E402  (Multitone: SMEAR on 35, its row WERP's, the second)
+SMR_TYPE = _smx.SMEAR_TYPE
 FASCIA_SLIDE = tuple(_fsc.SLOTS[c][1] for c in _fsc.CONTROLS if not _fsc.is_choice(c))
 FASCIA_STEP = tuple(_fsc.SLOTS[c][1] for c in _fsc.CONTROLS if _fsc.is_choice(c))
 # RIFT: ORGAN (type 19) the same way: its fifteen knobs slide, STOP steps
@@ -233,6 +235,7 @@ def c_header(stock: bytes) -> str:
             f"static const unsigned int sl_perc_fx[4] = {fx};\n"
             f"static const unsigned int sl_samp[7][4] = {{\n {samp}}};\n"
             f"#define SL_FSC_TYPE {FASCIA_TYPE}\n"
+            f"#define SL_SMR_TYPE {SMR_TYPE}\n"
             f"static const unsigned int sl_fsc[4] = {words(sum(1 << x for x in FASCIA_SLIDE))};\n"
             f"#define SL_ORG_TYPE {ORGAN_TYPE}\n"
             f"static const unsigned int sl_org[4] = {words(sum(1 << x for x in ORGAN_SLIDE))};\n"

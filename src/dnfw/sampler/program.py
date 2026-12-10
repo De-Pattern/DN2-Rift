@@ -345,14 +345,19 @@ def voice(p: Prog, L: Layout, t: int | None = None) -> None:
             v(p, 5, "rate")
             p.fop(4, 4, "*", 5)
             p.st(C["rate"], 4)
-            # the time machines (WERP 9, STRETCH 10, REPITCH 11) take the tempo
+            # the time machines (STRETCH 10, REPITCH 11, and WERP's key: SMEAR, 35 since Multitone 2026-12-10, no
+            # longer next to them) take the tempo
+            assert SM.TYPE_OF["REPITCH"] == SM.TYPE_OF["STRETCH"] + 1
             v(p, 0, "mach")
-            p.iconst(12, SM.TYPE_OF["WERP"])
+            p.iconst(12, SM.TYPE_OF["STRETCH"])
 
             def maybe_timed():
                 p.iconst(12, SM.TYPE_OF["REPITCH"])
                 p.if_(0, "LE", 12, lambda: tempo(p, L), kind="i")
             p.if_(0, "GE", 12, maybe_timed, kind="i")
+            v(p, 0, "mach")                      # (tempo() clobbers R0: a time machine's mach is not WERP's)
+            p.iconst(12, SM.TYPE_OF["WERP"])
+            p.if_(0, "EQ", 12, lambda: tempo(p, L), kind="i")
             v(p, 0, "mach")
             p.iconst(12, SM.TYPE_OF["REPITCH"])
             # REPITCH: the region in BARS, no TUNE, no note (as the DT2's)
@@ -3018,7 +3023,7 @@ def tdm_tx(p: Prog, L: Layout) -> None:
         # COST_PERC, which nothing in RIFT writes: TRK 0K on every track.)
         from ..fascia import program as _FP     # noqa: PLC0415  (the walk's layout; imported here, not at the top)
         walk_cost = _FP.layout().cost
-        assert tuple(SM.TYPES) == (8, 9, 10, 11, 12, 13, 17), SM.TYPES
+        assert tuple(SM.TYPES) == (8, SM.SMEAR_TYPE, 10, 11, 12, 13, 17), SM.TYPES   # Multitone: SMEAR on 35
 
         def cost():
             p.ld(9, K["u"])
@@ -3047,6 +3052,8 @@ def tdm_tx(p: Prog, L: Layout) -> None:
             p.iconst(12, 6)
             p.if_(11, "LT", 12, lambda: p.ifz(11, "GE", smp_word), kind="i")
             p.iconst(11, 17)
+            p.if_(2, "EQ", 11, smp_word, kind="i")
+            p.iconst(11, SM.SMEAR_TYPE)        # Multitone: SMEAR on 35 (9, in the run above, is never held)
             p.if_(2, "EQ", 11, smp_word, kind="i")
             p.ld(0, K["u"])
             p.lsh(8, 8, -2)

@@ -15,7 +15,7 @@ from __future__ import annotations
 from ..fascia import machines as FM
 from ..organ import machines as OM
 
-TYPE = 21                                  # after SILT's 20
+TYPE = 39  # Multitone (2026-12-10): RIFT's own block 35..47 (registry line 4) / was: after SILT's 20
 KIND = TYPE - 4
 LONG, SHORT = "Ligature", "LIG"
 LISTED = True                              # v0.9 (owner, 2026-11-18): listed, on the LINE pages ("use the ligature gui you built"); the block-and-cable screen later

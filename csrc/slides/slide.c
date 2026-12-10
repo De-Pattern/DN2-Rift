@@ -140,8 +140,10 @@ static int continuous(int type, u32 slot, u32 v)
      * the note sounds; PERC's track effects, and the controls of its machine (TYPE's value as
      * the DSP reads it: the voice's target, 0..127 over the machines) that its code hears
      * mid-note. Choices, and controls taken only at the note, never slide */
-    if (type >= 8 && type <= 13)
+    if (type >= 8 && type <= 13 && type != 9)       /* Multitone: 9 is dn2mk2's WERP, which RIFT does not run */
         return (sl_samp[type - 8][slot >> 5] >> (slot & 31)) & 1;
+    if (type == SL_SMR_TYPE)                        /* Multitone: SMEAR (35), WERP's row, the second */
+        return (sl_samp[1][slot >> 5] >> (slot & 31)) & 1;
     if (type == 17)                                 /* v0.44: BOUNCE, the seventh row */
         return (sl_samp[6][slot >> 5] >> (slot & 31)) & 1;
     if (type == SL_FSC_TYPE)                        /* v0.45: FASCIA's continuous controls */

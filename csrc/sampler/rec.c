@@ -1303,9 +1303,9 @@ u32 smp_machine_commit(u32 model, u32 track, u32 type, u32 a, u32 b)
      * the count, 0 DYN; it clamps to the voices free and tells the allocator), as the menu's knob
      * does. Only when the machine is picked: a loaded kit keeps its VOICES, and the menu raises them.
      * (The DN2 mk2 line's v0.637/v0.640, kittito's, read for the setter and the allocator.) */
-    if (track < 16 && KIT && (u32)type < 32u && (WR_ONE_VOICE >> type & 1u)
+    if (track < 16 && KIT && WR_ONE_VOICE(type)
         && SOUND_TYPE(track) == (int)type && was != (int)type
-        && !(was >= 0 && was < 32 && (WR_ONE_SYNTH >> was & 1u) && (WR_ONE_SYNTH >> type & 1u))) {
+        && !(was >= 0 && WR_ONE_SYNTH(was) && WR_ONE_SYNTH(type))) {
         /* RIFT v0.38 (M-C1): from FASCIA, LIGATURE or DIGIDRUM to another of them the player's count is kept;
          * the FX machines always start at one (one effect a track) */
         u32 root = UI_OWNER();
@@ -1317,9 +1317,9 @@ u32 smp_machine_commit(u32 model, u32 track, u32 type, u32 a, u32 b)
     /* RIFT v0.32 (the release review, B3): leaving one of them for a machine outside the three, VOICES
      * back to DYN if it is still the 1 we set (a count the player chose stays theirs). The allocator's
      * rows: a pointer at +16, five bytes a track, the count at +1 (0 = DYN) */
-    else if (track < 16 && KIT && was >= 0 && was < 32 && (WR_ONE_VOICE >> was & 1u)
+    else if (track < 16 && KIT && was >= 0 && WR_ONE_VOICE(was)
              && SOUND_TYPE(track) == (int)type && was != (int)type
-             && !((u32)type < 32u && (WR_ONE_VOICE >> type & 1u))) {
+             && !WR_ONE_VOICE(type)) {
         u32 root = UI_OWNER();
         if (root) {
             u32 rows = *(volatile u32 *)(root + VOICE_ALLOC + 16u);

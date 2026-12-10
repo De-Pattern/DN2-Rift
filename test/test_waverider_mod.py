@@ -136,7 +136,14 @@ def test_the_list_offers_our_machines_then_the_sample_machines_before_midi(appli
     if PP.RIFT:   # RIFT (owner, 2026-11-13): no PERC or Monomachine machine; FASCIA after the stock four
         from dnfw.plateau import machines as PLM
         from dnfw.contact import machines as CNM
-        assert types == [0, 2, 1, 3, 18, 19, 20, *([21] if LGM.LISTED else []), 25, 26, 29, *([22] if RSM.LISTED else []), *([24] if PLM.LISTED else []), *([27] if CNM.LISTED else []), 28, 9, 8, 10, 11, 13, 12, *([17] if SMB.BOUNCE_LISTED else []), 4]   # RIFT v0.18: SMEAR (9) first of the sample machines; v0.25: SPALL (26) after CONTOUR; v0.41: STRATA (29) after SPALL; v0.4: ORGAN after FASCIA; v0.6: SILT after ORGAN; v0.7: LIGATURE after SILT
+        from dnfw.organ import machines as OGM
+        from dnfw.silt import machines as SLM
+        from dnfw.contour import machines as CTM
+        from dnfw.spall import machines as SPM
+        from dnfw.strata import machines as STM
+        from dnfw.chorus import machines as CHM
+        # Multitone (2026-12-10): the same order, RIFT's own types 35..47 named from their modules
+        assert types == [0, 2, 1, 3, FM.TYPE, OGM.TYPE, SLM.TYPE, *([LGM.TYPE] if LGM.LISTED else []), CTM.TYPE, SPM.TYPE, STM.TYPE, *([RSM.TYPE] if RSM.LISTED else []), *([PLM.TYPE] if PLM.LISTED else []), *([CNM.TYPE] if CNM.LISTED else []), CHM.TYPE, SMB.SMEAR_TYPE, 8, 10, 11, 13, 12, *([17] if SMB.BOUNCE_LISTED else []), 4]   # RIFT v0.18: SMEAR (9) first of the sample machines; v0.25: SPALL (26) after CONTOUR; v0.41: STRATA (29) after SPALL; v0.4: ORGAN after FASCIA; v0.6: SILT after ORGAN; v0.7: LIGATURE after SILT
         assert not set(types) & {5, *MM.TYPES}
     else:
         assert types == [0, 2, 1, 3, 5, *MM.TYPES, *([18] if FM.LISTED else []), 8, 9, 10, 11, 13, 12, *([17] if SMB.BOUNCE_LISTED else []), 4]
@@ -181,13 +188,22 @@ def test_the_group_function_gives_the_sample_machines_their_own_section(applied)
         target = struct.unpack(">I", code[2:6])[0]
         assert target == waverider.SPEC["layout"]["group_fn"]
         code = _chunked(target, 96)
-    got = {t: _run_group(code, t) for t in (-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14, 16, 22, 23, 24, 25, 100)}
+    # Multitone (2026-12-10): RIFT's own on 35..47, named from their modules; 9 (dn2mk2's WERP) is in the sample run
+    from dnfw.sampler import machines as SMm
+    from dnfw.fascia import machines as FSm
+    from dnfw.junction import machines as JNm
+    from dnfw.plateau import machines as PLm
+    from dnfw.contour import machines as CTm
+    from dnfw.contact import machines as CNm
+    from dnfw.chorus import machines as CHm
+    ours = (SMm.SMEAR_TYPE, FSm.TYPE, JNm.TYPE, PLm.TYPE, CTm.TYPE, CNm.TYPE, CHm.TYPE)
+    got = {t: _run_group(code, t) for t in (-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14, 16, 23, *ours, 100)}
     want = {-1: 0, 0: 1, 1: 1, 2: 1, 3: 1, 4: 2, 5: 3, 6: 3, 7: 3, 8: 4, 9: 4, 12: 4,
-            13: 4, 14: 3, 16: 3, 22: 3, 23: 3, 24: 3, 25: 3, 100: 3}   # v0.19: 13 SLICE; v0.26: 14.. ours (3)
+            13: 4, 14: 3, 16: 3, 23: 3, SMm.SMEAR_TYPE: 4, FSm.TYPE: 3, CTm.TYPE: 3, 100: 3}   # v0.19: 13 SLICE; v0.26: 14.. ours (3)
     if "group_fn" in waverider.SPEC["layout"]:
-        want.update({24: CF.FX_GROUP})        # RIFT v0.18: PLATEAU (24) a section of its own (v0.20: CONTOUR's 25 a synth)
+        want.update({PLm.TYPE: CF.FX_GROUP, CNm.TYPE: CF.FX_GROUP, CHm.TYPE: CF.FX_GROUP})   # RIFT v0.18..v0.33: the FX machines
         if hasattr(CF, "JUNC_GROUP"):
-            want.update({22: CF.JUNC_GROUP})  # RIFT v0.46: JUNCTION (22) a section of its own
+            want.update({JNm.TYPE: CF.JUNC_GROUP})  # RIFT v0.46: JUNCTION a section of its own
     assert got == want
 
 

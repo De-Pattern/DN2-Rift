@@ -125,10 +125,16 @@ static u32 er_pos D_ = 0;               /* the next sector of the job */
 static u8 er_buf[512] __attribute__((section(".data"), aligned(16)));
 
 /* job -> [start, end) */
-#define ER_JOBS 8
+/* Multitone (2026-12-10; spec/data-rule.md 4, the User): ERASE MOD DATA erases RIFT's formats only: the ones it
+ * implements at dn2mk2's places, as before, and RIFT's own RSET (jump.c, the first sector of its top range); the
+ * library up to its ceiling (lib.c), never above: the device's top is the registered ranges'. */
+extern u32 smp_lib_ceil(void);                  /* lib.c */
+extern u32 smp_rset_sector(void);               /* jump.c: 0 on a device with no top range */
+#define ER_JOBS 9
 static void er_job(int j, u32 *a, u32 *b)
 {
-    u32 end = BLK_SECTORS;
+    u32 end = smp_lib_ceil();                   /* Multitone: the library to its ceiling, not the device's end */
+    u32 rset = smp_rset_sector();
     switch (j) {
     case 0: *a = POOL_SECTOR; *b = POOL_SECTOR + 1u; return;       /* the pool image's header */
     case 1: *a = PL_SB; *b = PL_END; return;                        /* the lists (superblocks first) */
@@ -137,6 +143,7 @@ static void er_job(int j, u32 *a, u32 *b)
     case 4: *a = LIB_HI_AT; *b = LIB_HI_END; return;                /* v0.43: folders 64..127 */
     case 5: *a = LIB_X_AT; *b = LIB_X_END; return;                  /* v0.45: entries 2,048..16,383 */
     case 6: *a = POOL_SECTOR + 1u; *b = POOL_STORE_END; return;     /* the pool's frames */
+    case 7: *a = rset; *b = rset ? rset + 1u : rset; return;      /* Multitone: RSET, RIFT's own settings */
     default: *a = LIB_DATA; *b = end > LIB_DATA ? end : LIB_DATA; return;    /* the library's frames */
     }
 }
@@ -158,7 +165,9 @@ static int er_inside(u32 s, u32 n)
         return 1;
     if (s >= LIB_X_AT && s + n <= LIB_X_END)    /* v0.45 */
         return 1;
-    if (s >= LIB_SECTOR)                        /* to the device's end (checked above) */
+    if (s == smp_rset_sector() && s && n == 1u)  /* Multitone: RSET */
+        return 1;
+    if (s >= LIB_SECTOR && s + n <= smp_lib_ceil())   /* Multitone: to the library's ceiling, never above */
         return 1;
     return 0;
 }
@@ -249,7 +258,7 @@ static int er_trim(u32 s, u32 n)
  * superblocks and each list copy's header; the settings; the library's superblock, index,
  * folders), then 64 a range spread over it, its first and last among them */
 #define ER_SPREAD 64u
-static u32 er_nhead(void) { return 1u + 2u + 2u * 129u + 1u + (LIB_DATA - LIB_SECTOR) + (LIB_HI_END - LIB_HI_AT) + 1u; }   /* v0.45: + the extension's header */
+static u32 er_nhead(void) { return 1u + 2u + 2u * 129u + 1u + 1u + (LIB_DATA - LIB_SECTOR) + (LIB_HI_END - LIB_HI_AT) + 1u; }   /* v0.45: + the extension's header */
 
 static u32 er_check_sector(u32 k)
 {
@@ -262,15 +271,17 @@ static u32 er_check_sector(u32 k)
         return 0x6D0100u + 256u * (k - 3u);
     if (k == 3u + 258u)
         return SET_SECTOR;
+    if (k == 3u + 259u)                         /* Multitone: RSET (none on a small device: the settings again) */
+        return smp_rset_sector() ? smp_rset_sector() : SET_SECTOR;
     if (k < h - 1u - (LIB_HI_END - LIB_HI_AT))
-        return LIB_SECTOR + (k - 262u);
+        return LIB_SECTOR + (k - 263u);
     if (k == h - 1u)                            /* v0.45: the extension's header */
         return LIB_X_AT;
     if (k < h - 1u)                             /* v0.43: folders 64..127's sectors */
         return LIB_HI_AT + (k - (h - 1u - (LIB_HI_END - LIB_HI_AT)));
     k -= h;
     u32 j = k / ER_SPREAD, i = k % ER_SPREAD, a, b;
-    er_job(j == 0 ? 6 : j == 1 ? 1 : 7, &a, &b);    /* the pool's frames, the lists, the library */
+    er_job(j == 0 ? 6 : j == 1 ? 1 : 8, &a, &b);    /* the pool's frames, the lists, the library */
     if (b <= a)
         return a;
     u32 span = b - a - 1u;

@@ -25,7 +25,7 @@ from ..perc.dsl import Mem, f32, bits
 from ..sampler import machines as SM
 from . import live as LV
 
-TYPE = 28
+TYPE = 44  # Multitone (2026-12-10): RIFT's own block 35..47 (registry line 4)
 NK = 16
 MAGIC = 0x43485221                     # 'CHR!' (the voice's; CONTACT's words, its own magic)
 TRACK_MAGIC = 0x43485254               # 'CHRT': the track's chorus state is set up

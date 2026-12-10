@@ -13,7 +13,7 @@ from ..fascia import machines as FM
 from ..organ import machines as OM
 from . import names as LV
 
-TYPE = 22                                  # DIGIDRUM's (RIFT v0.43: JUNCTION in its place)
+TYPE = 40  # Multitone (2026-12-10): RIFT's own block 35..47 (registry line 4) / was: DIGIDRUM's (RIFT v0.43: JUNCTION in its place)
 KIND = TYPE - 4
 LONG, SHORT = "Junction", "JNC"
 LISTED = True

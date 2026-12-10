@@ -38,5 +38,7 @@
 #   for registered ranges, top down. Its RAM is not declared here.
 # - WISH (3): Wishes uses 51..57 today (50 reserved). It implements upstream's formats at upstream's places (it is a fork).
 # - RIFT (4): De-Pattern's RIFT (De-Pattern/DN2-Rift) ported to stock 1.12 as a member by w0ts. Its own engines on
-#   35..45 (46..49 spare); it runs dn2mk2's sample machines (8, 10..13, 17) under dn2mk2's numbers. It implements
+#   35..44 and 47 (35 SMEAR, 36 FASCIA, 37 ORGAN, 38 SILT, 39 LIGATURE, 40 JUNCTION, 41 CONTOUR, 42 SPALL,
+#   43 CONTACT, 44 CHORUS, 46 PLATEAU (built, not run: off the DSP), 47 STRATA; 45, 48, 49 spare); it runs
+#   dn2mk2's sample machines (8, 10..13, 17) under dn2mk2's numbers (its 9 is dn2mk2's WERP: not run). It implements
 #   upstream's formats at upstream's places but DN2P and DN2B (it has neither); its own settings (RSET) in its top range.

@@ -3582,7 +3582,7 @@ static void voice_kinds(void)
         if (!snd)
             continue;
         u32 ty = snd[SOUND_TYPE];
-        if (ty >= 8 && ty <= 13)
+        if ((ty >= 8 && ty <= 13 && ty != 9) || ty == SMEAR_TYPE)   /* Multitone: SMEAR on 35, 9 not run */
             s |= 1u << b;
         else if (ty == BOUNCE_TYPE)
             f |= 1u << b;

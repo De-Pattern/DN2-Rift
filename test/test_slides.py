@@ -76,7 +76,7 @@ def test_sample_slides_are_continuous_only():
     from dnfw.sampler import machines as SM
     choices = {41, 43, 29, 31, 42}
     for t, slots in SL.SAMPLE_SLIDE.items():
-        if t == SM.TYPE_OF["WERP"]:                    # RIFT v0.16 SMEAR: SPD 41 and BLND 42 are knobs; WIN 49 its choice
+        if t in (9, SM.TYPE_OF["WERP"]):               # (Multitone: row 9 is SMEAR's, type 35) RIFT v0.16 SMEAR: SPD 41 and BLND 42 are knobs; WIN 49 its choice
             assert 49 not in slots and 43 not in slots
             continue
         assert not choices & set(slots), t

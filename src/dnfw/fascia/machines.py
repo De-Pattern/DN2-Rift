@@ -27,7 +27,7 @@ FM Tone's 235..237 are not used: their modulation mask is 0 (no LFO destination)
 
 from __future__ import annotations
 
-TYPE = 18                                 # the next free machine type (PERC 5, MnM 6 7 14..16, samples 8..13, BOUNCE 17)
+TYPE = 36  # Multitone (2026-12-10): RIFT's own block 35..47 (registry line 4) / was: the next free machine type (PERC 5, MnM 6 7 14..16, samples 8..13, BOUNCE 17)
 KIND = TYPE - 4                           # is_wr's answer (dnfw.waverider.pages)
 LONG, SHORT = "Fascia", "FSC"             # MACHINE SEL's names (as "Perc"/"PRC", "Oneshot"/"ONE")
 # v0.45 (coordinator, 2026-11-08: v0.44 froze units when BOUNCE was picked in MACHINE SEL, cause

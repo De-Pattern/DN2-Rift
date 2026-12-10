@@ -54,6 +54,10 @@ C_SPAN = 0x3C000                   # RIFT v0.13: up to the MD graphics at 0x46af
                                   # to them at 0x46ae0000, and v0.40's renderer was within 2.5 KB of it;
                                   # REC trigs took it past). 64 KB until v0.28; all unclaimed RAM above
                                   # BSS (docs/memory-map.md); the pool's mirror starts at 0x46b00000
+# Multitone (2026-12-10): on RIFT the Machinedrum's graphics are never loaded (dnfw.mods.waverider._chunks: no MD
+# engine; perc.program.RIFT is True in this tree), so the renderer has their 16 KB too, up to the pool's mirror
+# (Multitone's checks, csrc/mtdata, took it past 0x3C000)
+C_SPAN = 0x46B00000 - C_LOAD
 C_END = 0x46710000                # the platform runtime starts here
 ACTIVE_TRACK = 0x42432A6C         # byte: the UI's active track, 0..15
 KIT_POINTER = 0x800052A0          # the live kit; sound t at + 52 + 1163 t
@@ -72,7 +76,7 @@ from ..spall import machines as _spl         # RIFT v0.25: SPALL, type 26 (kind 
 from ..contact import machines as _cnt       # RIFT: CONTACT, type 27 (kind 23), the FX machine
 from ..chorus import machines as _chr        # RIFT v0.33: CHORUS, type 28 (kind 24), an FX machine (kittito's Monomachine chorus)
 from ..strata import machines as _str        # RIFT v0.41: STRATA, type 29 (kind 25), the matter
-TYPES_LAST = max(13, *_mnm_types.TYPES, _smp.BOUNCE_TYPE, _fsc.TYPE, _org.TYPE, _slt.TYPE, _lig.TYPE, _dgd.TYPE, _plt.TYPE, _ctr.TYPE, _spl.TYPE, _cnt.TYPE, _chr.TYPE, _str.TYPE)   # dnfw.waverider.coldfire.TYPES_LAST: 5.. are ours (v0.20: 13,
+TYPES_LAST = max(13, *_mnm_types.TYPES, *_smp.TYPES, _smp.BOUNCE_TYPE, _fsc.TYPE, _org.TYPE, _slt.TYPE, _lig.TYPE, _dgd.TYPE, _plt.TYPE, _ctr.TYPE, _spl.TYPE, _cnt.TYPE, _chr.TYPE, _str.TYPE)   # dnfw.waverider.coldfire.TYPES_LAST: 5.. are ours (v0.20: 13,
                                   # SLICE, had been left out here: its track got WaveTone's pages;
                                   # v0.26: the Monomachine's from 14 on)
 GET_SHORT_NAME = 0x400372DA
@@ -589,11 +593,15 @@ def c_header() -> str:
     str_ = str_named()
     order = sorted(set(order) | set(fsc) | set(org) | set(slt) | set(lig) | set(res) | set(plt) | set(ctr) | set(spl) | set(cnt) | set(chr_))
     by_kind = {1: wr, **{_smp.TYPE_OF[n] - 4: m for n, m in zip(_smp.NAMES, smp)},
-               **{kd: m for kd, m in zip(MNM_KINDS, mnm)}, _fsc.KIND: fsc, _org.KIND: org, _slt.KIND: slt, _lig.KIND: lig, _dgd.KIND: res, _plt.KIND - 1: {}, _plt.KIND: plt, _ctr.KIND: ctr, _spl.KIND: spl, _cnt.KIND: cnt, _chr.KIND: chr_, _str.KIND: str_}   # RIFT v0.17: THOLET's kind 19, gone: stock's names
+               **{kd: m for kd, m in zip(MNM_KINDS, mnm)}, _fsc.KIND: fsc, _org.KIND: org, _slt.KIND: slt, _lig.KIND: lig, _dgd.KIND: res, _plt.KIND: plt, _ctr.KIND: ctr, _spl.KIND: spl, _cnt.KIND: cnt, _chr.KIND: chr_, _str.KIND: str_}   # RIFT v0.17: THOLET's kind 19, gone: stock's names
+    # Multitone (2026-12-10): RIFT's own on 35..47 (kinds 31..43): every kind between with no machine (9's,
+    # dn2mk2's 14..34, the spare 45) is a gone one, named nothing
+    filled = {k: {} for k in range(1, max(by_kind) + 1) if k not in by_kind}
+    by_kind = {**by_kind, **filled}
     if sorted(by_kind) != list(range(1, len(by_kind) + 1)):
         raise ValueError(f"the kinds are not 1..n: {sorted(by_kind)}")
     if _rift():   # RIFT: the gone machines' kinds (PERC, the Monomachine's, THOLET's, PLATEAU's while off) name nothing
-        gone = {1, *MNM_KINDS, _plt.KIND - 1, *(() if _plt.ON_DSP else (_plt.KIND,))}
+        gone = {1, *MNM_KINDS, *filled, *(() if _plt.ON_DSP else (_plt.KIND,))}
         by_kind = {k: ({} if k in gone else m) for k, m in by_kind.items()}
     kinds = [by_kind[k] for k in sorted(by_kind)]
 
@@ -634,10 +642,17 @@ def smp_c_header() -> str:
     # its tables' row SMP_N0 (page.c's SMP_IDX(kind) gives the row, -1 for another kind)
     return (f"#define SMP_KIND0 4\n#define SMP_N {len(_smp.NAMES)}\n#define SMP_N0 {len(_smp.NAMES) - 1}\n"
             f"#define SMP_BOUNCE_KIND {_smp.BOUNCE_TYPE - 4}\n#define SMP_BUF_ID {_smp.BUF_REC}\n"
-            f"#define SMP_IDX(kind) ((kind) >= SMP_KIND0 && (kind) < SMP_KIND0 + SMP_N0 ? (kind) - SMP_KIND0 : (kind) == SMP_BOUNCE_KIND ? SMP_N0 : -1)\n"
+            f"#define SMP_WERP_ROW {_smp.NAMES.index('WERP')}\n"
+            f"#define SMP_IDX(kind) ((kind) == SMP_WERP_KIND ? SMP_WERP_ROW : (kind) >= SMP_KIND0 && (kind) < SMP_KIND0 + SMP_N0 && (kind) != SMP_KIND0 + SMP_WERP_ROW ? (kind) - SMP_KIND0 : (kind) == SMP_BOUNCE_KIND ? SMP_N0 : -1)\n"
             f"#define WR_TYPES_LAST {TYPES_LAST}\n"
-            f"#define WR_ONE_VOICE {_one_voice_mask():#x}u\n"     # v0.32: VOICES 1 when picked (rec.c)
-            f"#define WR_ONE_SYNTH {_one_synth_mask():#x}u\n"    # RIFT v0.38 (M-C1): the synth machines among them
+            # v0.32: VOICES 1 when picked (rec.c); RIFT v0.38 (M-C1): the synth machines among them. Multitone: a
+            # bit a type in two longs (types 0..31, 32..63), read through WR_TYPE_BIT
+            f"#define WR_ONE_VOICE_LO {_one_voice_mask() & 0xFFFFFFFF:#x}u\n#define WR_ONE_VOICE_HI {_one_voice_mask() >> 32:#x}u\n"
+            f"#define WR_ONE_SYNTH_LO {_one_synth_mask() & 0xFFFFFFFF:#x}u\n#define WR_ONE_SYNTH_HI {_one_synth_mask() >> 32:#x}u\n"
+            "#define WR_TYPE_BIT(lo, hi, t) ((unsigned)(t) < 32u ? ((lo) >> (unsigned)(t)) & 1u "
+            ": (unsigned)(t) < 64u ? ((hi) >> ((unsigned)(t) - 32u)) & 1u : 0u)\n"
+            "#define WR_ONE_VOICE(t) WR_TYPE_BIT(WR_ONE_VOICE_LO, WR_ONE_VOICE_HI, t)\n"
+            "#define WR_ONE_SYNTH(t) WR_TYPE_BIT(WR_ONE_SYNTH_LO, WR_ONE_SYNTH_HI, t)\n"
             f"static const unsigned short smp_ids[SMP_N][8] = {{\n{ids}\n}};\n"
             f"static const unsigned short smp_werp2_ids[8] = {{{', '.join(str(r) for r, _sh, _lo in _smp.PAGES2['WERP'])}}};\n#define SMP_SIZE_ID {_smp.SMEAR_RECORDS['SIZE']}\n"
             f"#define SMR_STRT_ID {_smp.SMEAR_RECORDS['STRT']}\n#define SMR_SPRY_ID {_smp.SMEAR_RECORDS['SPRY']}\n"
@@ -650,11 +665,11 @@ def smp_c_header() -> str:
             f"#define SMP_STRT_ID {_smp.STRT_REC}\n#define SMP_LEN_ID {_smp.LEN_REC}\n"
             f"#define SMP_LOOP_ID {_smp.LOOP_REC}\n#define SMP_GRID_ID {_smp.GRID_REC}\n"
             f"#define SMP_SLICE_ID {_smp.SLICE_REC}\n#define SMP_SLEN_ID {_smp.SLEN_REC}\n"
-            f"#define SMP_GRID_KIND {SMP_FIRST_KIND + _smp.NAMES.index('GRID')}\n"
-            f"#define SMP_WERP_KIND {SMP_FIRST_KIND + _smp.NAMES.index('WERP')}\n"
-            f"#define SMP_SLICE_KIND {SMP_FIRST_KIND + _smp.NAMES.index('SLICE')}\n"
-            f"#define SMP_STRETCH_KIND {SMP_FIRST_KIND + _smp.NAMES.index('STRETCH')}\n"
-            f"#define SMP_REPITCH_KIND {SMP_FIRST_KIND + _smp.NAMES.index('REPITCH')}\n"
+            f"#define SMP_GRID_KIND {_smp.TYPE_OF['GRID'] - 4}\n"
+            f"#define SMP_WERP_KIND {_smp.TYPE_OF['WERP'] - 4}\n"
+            f"#define SMP_SLICE_KIND {_smp.TYPE_OF['SLICE'] - 4}\n"
+            f"#define SMP_STRETCH_KIND {_smp.TYPE_OF['STRETCH'] - 4}\n"
+            f"#define SMP_REPITCH_KIND {_smp.TYPE_OF['REPITCH'] - 4}\n"
             f"#define SMP_BARS_ID {_smp.BARS_REC}\n#define SMP_SEG_ID {_smp.SEG_REC}\n"
             f"#define SMP_MODE_ID {_smp.MODE_REC}\n"
             f"static const unsigned short smp_rec_ids[8] = {{{', '.join(str(r) for r in SMP_REC_IDS)}}};\n"
@@ -794,7 +809,7 @@ def perc_c_header() -> str:
 MDUI_LOAD = 0x46AFC000                          # the Machinedrum's screen graphics (dnfw.md.ui; 6.8 KB; RIFT v0.13: in
                                                 # the top 16 KB below the pool's mirror, so the renderer has 0x3C000;
                                                 # v0.41: up 64 KB, past the renderer's larger span)
-assert C_LOAD + C_SPAN <= MDUI_LOAD and MDUI_LOAD + 0x4000 <= 0x46B00000, "renderer, MD graphics, the pool's mirror"
+assert MDUI_LOAD + 0x4000 <= 0x46B00000 and C_LOAD + C_SPAN <= 0x46B00000, "renderer, MD graphics (not on RIFT), the pool's mirror"
 MD_FX_NIBBLES = 0x31313311                      # AMD-AMF, EQF-EQG, FLTF-FLTW-FLTQ clipped, as the MD's
 TRACK_LEVEL_ID = 10                             # record 10, "Track Level" / LEV, 0..0x7f00 (read from the 1.11 record table)
 
@@ -967,7 +982,10 @@ wr_count:
     bne.s   11f
     moveq   #{len(_str.PAGES)},%d0
     rts
-11: moveq   #2,%d1                         | d0 = kind - 1: 1, 2 and 9.. the Monomachine's
+11: moveq   #{_smp.SMEAR_TYPE - 5},%d1                    | Multitone: SMEAR (35), a sample machine
+    cmp.l   %d1,%d0
+    beq.s   5f
+    moveq   #2,%d1                         | d0 = kind - 1: 1, 2 and 9.. the Monomachine's
     cmp.l   %d1,%d0
     bls.s   4f
     moveq   #8,%d1
@@ -1133,6 +1151,11 @@ wr_page:
     cmp.l   %d1,%d0
     bne.s   10f
     moveq   #{len(_smp.NAMES) + 2},%d0
+    bra.s   4f
+10: moveq   #{_smp.SMEAR_TYPE - 5},%d1                    | Multitone: SMEAR (35) reads as WERP's row
+    cmp.l   %d1,%d0
+    bne.s   10f
+    moveq   #{SMP_FIRST_KIND + _smp.NAMES.index("WERP") - 1},%d0
     bra.s   4f
 10: moveq   #9,%d1
     cmp.l   %d1,%d0
@@ -1371,7 +1394,7 @@ def _one_voice_mask() -> int:
     from ..junction import machines as _d
     m = 0
     for t in ONE_VOICE_TYPES(_f, _l, _d):
-        assert 0 <= t < 32
+        assert 0 <= t < 64                     # Multitone: RIFT's own on 35..47, two longs (WR_TYPE_BIT)
         m |= 1 << t
     return m
 

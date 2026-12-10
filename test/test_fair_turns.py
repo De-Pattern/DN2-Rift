@@ -7,6 +7,11 @@ import struct
 import types
 
 from dnfw.perc import dsl, guard as G, machines as M, program as PP
+from dnfw.contour import machines as _CTR
+from dnfw.fascia import machines as _FSC
+from dnfw.silt import machines as _SLT
+
+FSC = _FSC.TYPE                                     # Multitone (2026-12-10): the types from their modules (36, 38, 41)
 
 SCR = PP.MNM_SCRATCH
 L = types.SimpleNamespace(md=types.SimpleNamespace(mnm=types.SimpleNamespace(scratch=SCR)))
@@ -44,7 +49,7 @@ def _run(types_, blocks, released=(), fair=True):
     return left[2:]
 
 
-THREE = {0: 20, 1: 18, 2: 25}                     # SILT, FASCIA, CONTOUR (the runner's mixcut)
+THREE = {0: _SLT.TYPE, 1: FSC, 2: _CTR.TYPE}                   # SILT, FASCIA, CONTOUR (the runner's mixcut)
 
 
 def test_the_turn_goes_round_all_held_voices_or_the_same_one_waits():
@@ -52,10 +57,10 @@ def test_the_turn_goes_round_all_held_voices_or_the_same_one_waits():
     waits every block, so the guard stops it cleanly after STEAL_AT; on, the turn goes round them all"""
     if G.FAIR_TURNS:
         assert _run(THREE, 14) == [2, 1, 0] * 4
-        assert _run({u: 18 for u in range(5)}, 22) == [4, 3, 2, 1, 0] * 4
+        assert _run({u: FSC for u in range(5)}, 22) == [4, 3, 2, 1, 0] * 4
     else:
         assert _run(THREE, 14) == [2] * 12
-        assert _run({u: 18 for u in range(5)}, 22) == [4] * 20
+        assert _run({u: FSC for u in range(5)}, 22) == [4] * 20
 
 
 def test_the_control_without_turns_leaves_the_same_voice_out():
@@ -81,7 +86,7 @@ def test_the_fx_machines_are_walked_first():
     from dnfw.contact import machines as CN
     from dnfw.chorus import machines as CH
     mem = dsl.Mem()
-    tys = {0: CN.TYPE, 1: 18, 2: CH.TYPE, 3: 18}
+    tys = {0: CN.TYPE, 1: FSC, 2: CH.TYPE, 3: FSC}
     for u in range(16):
         _set_type(mem, u, tys.get(u, 0))
         mem.put(PP.BUFFERS + 4 * u, BUF + 0x100 * u)
@@ -101,8 +106,8 @@ def test_the_fx_machines_are_walked_first():
     got = order_after([0b0100])
     assert got[:2] == [2, 0], got
     # the control: the same history with the FX slots as FASCIA voices: they are the oldest, so last
-    tys.update({0: 18, 2: 18})
+    tys.update({0: FSC, 2: FSC})
     for u in (0, 2):
-        _set_type(mem, u, 18)
+        _set_type(mem, u, FSC)
     got = order_after([0b0101, 0, 0, 0b0010, 0, 0b1000, 0])
     assert got[-2:] == [0, 2], got

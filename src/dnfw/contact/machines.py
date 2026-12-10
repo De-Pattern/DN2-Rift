@@ -17,7 +17,7 @@ from __future__ import annotations
 from ..fascia import machines as FM
 from ..organ import machines as OM
 
-TYPE = 27                                  # after SPALL's 26
+TYPE = 43  # Multitone (2026-12-10): RIFT's own block 35..47 (registry line 4) / was: after SPALL's 26
 KIND = TYPE - 4
 LONG, SHORT = "Contact", "CNT"
 LISTED = False                             # RIFT v0.46 (owner, 2026-12-04: "contact doesnt do anything yet, so pull it"): out of MACHINE SEL; a saved CONTACT track still loads and plays THRU

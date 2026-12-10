@@ -33,7 +33,7 @@ from . import live as LV
 from . import tables as T_
 
 F = np.float32
-TYPE = 22
+TYPE = 40  # Multitone (2026-12-10): RIFT's own block 35..47 (registry line 4)
 NK = 32
 MAGIC = 0x4A4E4321                     # 'JNC!'
 EM, NM = T_.E_MAX, T_.N_MAX

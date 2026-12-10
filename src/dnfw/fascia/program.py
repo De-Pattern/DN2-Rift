@@ -4127,7 +4127,7 @@ def sanitize(p, L: "Layout") -> None:
     p.st(L.order_i, 0)
     top = p.label("san")
     p.place(top)
-    # only a slot our code wrote: a RIFT machine (18..24), SMEAR (9), or GLASS's filter (6); the stock
+    # only a slot our code wrote: a RIFT machine or SMEAR (35..47, Multitone), or GLASS's filter (6); the stock
     # machines' blocks stay exactly as stock leaves them (the runner's stock part, bit for bit)
     from ..glass import program as _GLP
     from ..waverider import dsp as _dsp
@@ -4137,10 +4137,12 @@ def sanitize(p, L: "Layout") -> None:
     p.iop(10, 9, "+", 9)
     PP.half(p, 4, _GLP.FILTER_HDR, 10)
     p.iconst(3, 0)
-    p.iconst(12, 18)
+    from ..sampler import machines as _SMs
+    # Multitone (2026-12-10): RIFT's own block, SMEAR's 35 to the walk's last type (STRATA's 47): one range for
+    # both (45, spare, is never held: a gone type loads as FM Tone)
+    assert _SMs.SMEAR_TYPE == min(_dsp.FASCIA_TYPES) - 1, (_SMs.SMEAR_TYPE, _dsp.FASCIA_TYPES)
+    p.iconst(12, _SMs.SMEAR_TYPE)
     p.if_(2, "GE", 12, lambda: (p.iconst(12, max(_dsp.FASCIA_TYPES)), p.if_(2, "LE", 12, lambda: p.iconst(3, 1), kind="i")), kind="i")   # (v0.20: to CONTOUR's 25; v0.25: SPALL's 26; v0.32, the release review's B1: to the walk's last type, CONTACT's 27 then, so the next machine cannot be missed)
-    p.iconst(12, 9)
-    p.if_(2, "EQ", 12, lambda: p.iconst(3, 1), kind="i")
     from ..a2filters import design as _A2D
     from ..glass import coldfire as _GLC2
     # RIFT v0.45: ANALOG 2's filters (6..10) wrote the slot too; v0.46 (the v0.46 review's F-C3): with them out,

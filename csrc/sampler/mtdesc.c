@@ -12,3 +12,6 @@ typedef unsigned char u8;
 #endif
 
 const u8 rift_mt_desc[] __attribute__((used, aligned(4))) = MT_FW_DESC;
+
+/* (Multitone, 2026-12-10: its length, for mt_desc_self in mtrift.c) */
+const unsigned int rift_mt_desc_bytes = sizeof rift_mt_desc;

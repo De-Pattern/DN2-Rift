@@ -60,11 +60,11 @@ from ..spall import machines as _spl               # noqa: E402  (RIFT v0.25: SP
 from ..contact import machines as _cnt             # noqa: E402  (RIFT: CONTACT, type 27, the FX machine)
 from ..chorus import machines as _chr              # noqa: E402  (RIFT v0.33: CHORUS, type 28, an FX machine)
 from ..strata import machines as _str              # noqa: E402  (RIFT v0.41: STRATA, type 29)
-NEW_TYPES = tuple(range(5, max(13, *_mnm.TYPES, _smpm.BOUNCE_TYPE, _fsc.TYPE, _org.TYPE, _slt.TYPE, _lig.TYPE, _dgd.TYPE, _plt.TYPE, _ctr.TYPE, _spl.TYPE, _cnt.TYPE, _chr.TYPE, _str.TYPE) + 1))   # v0.44: to 17, BOUNCE; v0.45: 18, FASCIA
+NEW_TYPES = tuple(range(5, max(13, *_mnm.TYPES, _smpm.BOUNCE_TYPE, _fsc.TYPE, _org.TYPE, _slt.TYPE, _lig.TYPE, _dgd.TYPE, _plt.TYPE, _ctr.TYPE, _spl.TYPE, _cnt.TYPE, _chr.TYPE, _str.TYPE, *_smpm.TYPES) + 1))   # Multitone: to 47, STRATA (SMEAR 35); v0.44: to 17, BOUNCE; v0.45: 18, FASCIA
 CLONE = 1                               # WaveTone
 LONG_NAME, SHORT_NAME = "Perc", "PRC"           # v0.11: PERC in Waverider's place
 MACHINE_NAMES = {5: ("Perc", "PRC"),
-                 8: ("Oneshot", "ONE"), 9: ("Smear", "SMR"), 10: ("Stretch", "STR"),
+                 8: ("Oneshot", "ONE"), _smpm.SMEAR_TYPE: ("Smear", "SMR"), 10: ("Stretch", "STR"),
                  11: ("Repitch", "RPT"), 12: ("Grid", "GRD"), 13: ("Slice", "SLC"),
                  _smpm.BOUNCE_TYPE: ("Flex", "FLX"),       # v0.44: a section of its own, after the sample machines
                  _fsc.TYPE: (_fsc.LONG, _fsc.SHORT),          # v0.45: FASCIA, in the synth section
@@ -72,7 +72,6 @@ MACHINE_NAMES = {5: ("Perc", "PRC"),
                  _slt.TYPE: (_slt.LONG, _slt.SHORT),          # RIFT: SILT, after ORGAN
                  _lig.TYPE: (_lig.LONG, _lig.SHORT),          # RIFT: LIGATURE, after SILT
                  _dgd.TYPE: (_dgd.LONG, _dgd.SHORT),          # RIFT: DIGIDRUM, after LIGATURE
-                 _plt.TYPE - 1: ("Tholet", "THO"),            # RIFT v0.17: THOLET's 23, gone (never listed; loads as FM Tone)
                  _plt.TYPE: (_plt.LONG, _plt.SHORT),          # RIFT v0.17: PLATEAU, the first FX machine, after DIGIDRUM
                  _ctr.TYPE: (_ctr.LONG, _ctr.SHORT),
                  _spl.TYPE: (_spl.LONG, _spl.SHORT),
@@ -80,6 +79,9 @@ MACHINE_NAMES = {5: ("Perc", "PRC"),
                  _chr.TYPE: (_chr.LONG, _chr.SHORT),          # RIFT v0.33: CHORUS, after CONTACT in the FX section
                  _cnt.TYPE: (_cnt.LONG, _cnt.SHORT),          # RIFT: CONTACT, the FX machine (MACHINE SEL's FX section)          # RIFT v0.25: SPALL, a synth: after CONTOUR          # RIFT v0.20: CONTOUR, a synth: after DIGIDRUM, before PLATEAU's section
                  **{t: _mnm.LIST_NAMES[n] for t, n in zip(_mnm.TYPES, _mnm.NAMES)}}   # v0.26
+# Multitone (2026-12-10): every other type up to TYPES_LAST is one RIFT does not run (9, dn2mk2's WERP; 14..34,
+# dn2mk2's block; THOLET's old 23; 45, 48, 49 spare): a gone type, loaded as FM Tone, never listed
+MACHINE_NAMES.update({t: ("Gone", "---") for t in NEW_TYPES if t not in MACHINE_NAMES})
 if set(MACHINE_NAMES) != set(NEW_TYPES):
     raise ImportError(f"machine types {sorted(set(NEW_TYPES) - set(MACHINE_NAMES))} have no machine")
 # RESONATOR (2026-10-18): the shims, the name table, the attribute rows and the list
@@ -98,14 +100,15 @@ LIST_STOCK = (0, 2, 1, 3, 4)
 # RIFT (owner, 2026-11-12: "no Machinedrum machines and no Monomachine machines"): MACHINE SEL
 # offers the stock machines and FASCIA only. The mod's list, kept for the removals that follow
 # (docs/rift.md): one constant, so it comes out (or back) cleanly.
-LIST_DN2MK2 = (0, 2, 1, 3, 5, *_mnm.TYPES, *((_fsc.TYPE,) if _fsc.LISTED else ()), 8, 9, 10, 11, 13, 12, *((_smpm.BOUNCE_TYPE,) if _smpm.BOUNCE_LISTED else ()), 4)   # v0.19: SLICE before GRID, the DT2's order; v0.44 BOUNCE after them (group 3: its own divider); v0.45 FASCIA after the Monomachine's (group 3, no divider)
+LIST_DN2MK2 = (0, 2, 1, 3, 5, *_mnm.TYPES, *((_fsc.TYPE,) if _fsc.LISTED else ()), 8, _smpm.SMEAR_TYPE, 10, 11, 13, 12, *((_smpm.BOUNCE_TYPE,) if _smpm.BOUNCE_LISTED else ()), 4)   # v0.19: SLICE before GRID, the DT2's order; v0.44 BOUNCE after them (group 3: its own divider); v0.45 FASCIA after the Monomachine's (group 3, no divider)
 # RIFT (owner, 2026-11-13: "remove md and mm. maybe not a good idea to remove sample machines yet"):
 # the mod's list less PERC and the Monomachine machines; FASCIA after the stock four.
 from ..perc import program as _pp           # noqa: E402
-GONE_TYPES = (5, *_mnm.TYPES, _plt.TYPE - 1, *(() if _plt.ON_DSP else (_plt.TYPE,))) if _pp.RIFT else ()   # RIFT v0.17: and THOLET's 23; v0.21: PLATEAU's 24 while off the DSP
+GONE_TYPES = tuple(t for t in NEW_TYPES if MACHINE_NAMES[t] == ("Gone", "---") or t == 5 or t in _mnm.TYPES
+                   or (t == _plt.TYPE and not _plt.ON_DSP)) if _pp.RIFT else ()   # Multitone: every type RIFT does not run   # RIFT v0.17: and THOLET's 23; v0.21: PLATEAU's 24 while off the DSP
 LIST_NEW = tuple(t for t in LIST_DN2MK2 if t not in GONE_TYPES) if not _pp.RIFT else \
     (0, 2, 1, 3, _fsc.TYPE, *((_org.TYPE,) if _org.LISTED else ()), *((_slt.TYPE,) if _slt.LISTED else ()), *((_lig.TYPE,) if _lig.LISTED else ()), *((_ctr.TYPE,) if _ctr.LISTED else ()), *((_spl.TYPE,) if _spl.LISTED else ()), *((_str.TYPE,) if _str.LISTED else ()), *((_dgd.TYPE,) if _dgd.LISTED else ()), *((_plt.TYPE,) if _plt.LISTED else ()), *((_cnt.TYPE,) if _cnt.LISTED else ()), *((_chr.TYPE,) if _chr.LISTED else ()),
-     *(9,), *(t for t in LIST_DN2MK2 if t not in GONE_TYPES and t not in (0, 1, 2, 3, 4, 9, _fsc.TYPE)), 4)   # v0.18: SMEAR (9) first of the sample machines (owner)
+     *(_smpm.SMEAR_TYPE,), *(t for t in LIST_DN2MK2 if t not in GONE_TYPES and t not in (0, 1, 2, 3, 4, _smpm.SMEAR_TYPE, _fsc.TYPE)), 4)   # v0.18: SMEAR (9) first of the sample machines (owner)
 LIST_ALLOC = 0x4004D8E0                 # pea 0x14 -- the vector's storage, 5 longs
 LIST_END = 0x4004D900                   # pea 0x401de17c -- the copy's end
 LIST_CAP = 0x4004D906                   # lea %a0@(20),%a0 -- the vector's capacity
@@ -482,7 +485,10 @@ LOAD_KEEP_SITE = 0x400DD416
 LOAD_KEEP_STOCK = bytes.fromhex("220052817381b48152c1")
 LOAD_KEEP_LAST = TYPES_LAST
 LOAD_KEEP_MASK = sum(1 << (t + 1) for t in range(-1, TYPES_LAST + 1) if t not in GONE_TYPES)
-assert TYPES_LAST + 1 < 32
+# Multitone (2026-12-10): RIFT's own types run to 47, so the mask is two longs: bits 0..31 (types -1..30) and
+# 32..63 (types 31..62); btst on a data register takes the bit number modulo 32, so d1 picks the bit in either
+LOAD_KEEP_LO, LOAD_KEEP_HI = LOAD_KEEP_MASK & 0xFFFFFFFF, LOAD_KEEP_MASK >> 32
+assert TYPES_LAST + 1 < 64
 SHIMS2 += f"""
 | RIFT: the stored-sound LOAD's keep test, from {LOAD_KEEP_SITE:#010x} by jsr: d0 the stored type
 | byte; d1 = 0xff if the type is kept, else 0; d2 as it came (the caller's filter bound
@@ -494,8 +500,11 @@ load_keep:
     mvz.b   %d1,%d1
     cmpi.l  #{LOAD_KEEP_LAST + 2},%d1
     bcc.s   1f
-    move.l  #{LOAD_KEEP_MASK:#x},%d2
-    btst    %d1,%d2
+    move.l  #{LOAD_KEEP_LO:#x},%d2
+    cmpi.l  #32,%d1
+    bcs.s   2f
+    move.l  #{LOAD_KEEP_HI:#x},%d2
+2:  btst    %d1,%d2
     sne     %d1
     move.l  %sp@+,%d2
     rts
@@ -533,6 +542,8 @@ group_fn:
     cmpi.l  #{_chr.TYPE - 4},%d1
     beq.s   9f                                  | (RIFT v0.33: and CHORUS, 28)
     moveq   #{SAMPLER_GROUP},%d0
+    cmpi.l  #{_smpm.SMEAR_TYPE - 4},%d1
+    beq.s   9f                                  | (Multitone: SMEAR, 35, with the sample machines)
     subq.l  #{SAMPLER_FIRST - 4},%d1
     bcs.s   8f
     subq.l  #{SAMPLER_LAST - SAMPLER_FIRST + 1},%d1
@@ -699,6 +710,20 @@ MACHSEL_COMMIT_STOCK = bytes.fromhex("4eb940031880")
 MODAPPLY_SITE = 0x40027196              # v0.25: the per-frame driver's jsr 0x400db390 (apply modulation)
 MODAPPLY_STOCK = bytes.fromhex("4eb9400db390")
 POLL_SITE = 0x4002E464                  # jsr 0x4011d5d4 (isDirty), its argument the screen
+# Multitone (2026-12-10): the data rule 5.2 / 5.3 and the +Drive stamps on stock 1.12 (csrc/mtdata, Wishes' files
+# unchanged; Wishes' dnfw.waverider.coldfire has the same sites, measured on 1.12)
+MT_LATE_SITE = 0x400CF0F2               # move.l %d0,0x4243989c (the eMMC-ready point, before the working project is read)
+MT_LATE_STOCK = bytes.fromhex("23c04243989c")
+MT_MRAM_SITE = 0x400BB4A0               # move.l %d0,0x405ce858 (the empty project's "Write project MRAM" request)
+MT_MRAM_STOCK = bytes.fromhex("23c0405ce858")
+MT_NEXT_SITE = 0x4002F170               # jsr 0x400f2008 (the bank the power-off write fills)
+MT_NEXT_STOCK = bytes.fromhex("4eb9400f2008")
+MT_SLOT_SITE = 0x40040282               # lea 52(%sp),%sp ; rts (the slot write's one exit)
+MT_SLOT_STOCK = bytes.fromhex("4fef00344e75")
+MT_LOAD_SITE = 0x4009DD8C               # link.w %fp,#-164 ; movem.l %d2-%d7/%a2-%a5,(%sp) (ProjectManager's load)
+MT_LOAD_STOCK = bytes.fromhex("4e56ff5c48d73cfc")
+MT_WP_SITE = 0x4012D888                 # lea -24(%sp),%sp ; movem.l %d2-%d5,(%sp) (MmcFs's isWriteProtected)
+MT_WP_STOCK = bytes.fromhex("4fefffe848d7003c")
 # v0.38: per-project pools (csrc/sampler/pools.c, hooks.S, docs/project-pools.md): the OS's
 # project LOAD 0x40042E6E (its entry, its success where it sets the slot, its exit) and NEW
 # 0x400428C0 (where it sets the slot), each a jmp to a cave that replays what it replaced
@@ -894,6 +919,41 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
     edit(POLL_SITE, bytes.fromhex("4eb9") + _long(csyms["wr_poll"]),
          "the UI loop's redraw test: wr_poll asks for a redraw while a modulation marker on "
          "Waverider's page would move, then answers as stock", POLL_STOCK)
+
+    # Multitone (2026-12-10, spec/data-rule.md 5.2 / 5.3, spec/envelope.md 6; csrc/mtdata, csrc/sampler/mtrift.c,
+    # mtlate.S): the working project checked at power-on and held while its firmware is not compatible, a slot's
+    # project checked before a LOAD (read-only when opened anyway), and the +Drive stamps after stock's writes
+    _need(content, MT_LATE_SITE + 6, bytes.fromhex("7040"), "the boot goes on: moveq #64,%d0")
+    edit(MT_LATE_SITE, bytes.fromhex("4eb9") + _long(csyms["rift_late"]),
+         "the eMMC-ready point: replayed, then Multitone's check of the working project (mt112_boot)", MT_LATE_STOCK)
+    _need(content, MT_MRAM_SITE + 6, bytes.fromhex("242effe84e5e4e75"),
+          "the empty project's end goes on: move.l -24(%fp),%d2 ; unlk ; rts")
+    edit(MT_MRAM_SITE, bytes.fromhex("4eb9") + _long(csyms["mt112_mram_store"]),
+         "the empty project's MRAM request: stock's, held back while Multitone holds the working project",
+         MT_MRAM_STOCK)
+    _need(content, MT_NEXT_SITE + 6, bytes.fromhex("588f48794059e214"),
+          "the application task goes on: addq.l #4,%sp ; pea 0x4059e214")
+    edit(MT_NEXT_SITE, bytes.fromhex("4eb9") + _long(csyms["mt112_next"]),
+         "the power-off write's bank picked: stock's, deferred while Multitone holds the working project",
+         MT_NEXT_STOCK)
+    _need(content, MT_SLOT_SITE - 4, bytes.fromhex("4cd77c1c"), "the slot write's exit: movem.l (%sp),... before")
+    edit(MT_SLOT_SITE, bytes.fromhex("4ef9") + _long(csyms["mt112_slot_tail"]),
+         "the slot write's exit: replayed, then the slot's Multitone stamp (a write that succeeded)", MT_SLOT_STOCK)
+    _need(content, MT_LOAD_SITE + 8, bytes.fromhex("242e0010"), "the load goes on: move.l 16(%fp),%d2")
+    _need(content, MT_WP_SITE + 8, bytes.fromhex("282f001c"), "isWriteProtected goes on: move.l 28(%sp),%d4 (fs)")
+    edit(MT_LOAD_SITE, bytes.fromhex("4ef9") + _long(csyms["mt_slotchk_load_hook"]) + bytes.fromhex("4e71"),
+         "the project LOAD's entry: a slot project made by a firmware not compatible is asked about first "
+         "(MADE WITH ... / OPEN READ-ONLY?), the load kept until YES", MT_LOAD_STOCK)
+    edit(MT_WP_SITE, bytes.fromhex("4ef9") + _long(csyms["mt_ro_wp_hook"]) + bytes.fromhex("4e71"),
+         "isWriteProtected: a slot opened read-only this session answers 1 (stock's own refusals)", MT_WP_STOCK)
+    for name in ("mt112_armed", "mt112_state", "mt112_asked", "mt112_verdict", "mt112_bank", "mt112_unsaved",
+                 "mt112_mram_held", "mt112_next_held", "mt112_loads", "mt112_ws_writes", "mt112_slot_writes",
+                 "mt112_fails", "mt112_ws_last", "mt112_boot", "wr_q_idle", "wr_q_dirty", "wr_q_late",
+                 "mt_ro_bits", "mt_sc_state", "mt_sc_slot", "mt_sc_why", "mt_sc_checks", "mt_sc_asks", "mt_sc_yes",
+                 "mt_sc_no", "mt_sc_loads", "mt_sc_skips", "mt_ro_refusals", "mt112_poll", "mt112_next",
+                 "mt112_mram_d0", "mt112_mram_store", "mt112_slot_tail", "mt112_slot_written", "mt_slotchk_load_hook",
+                 "mt_ro_wp_hook", "mt_slotchk_poll", "wr_quest_poll", "rift_late", "mt_sc_line"):
+        layout[name] = csyms[name]              # Multitone: what an emulator check reads (Wishes' emu_wsguard.py, emu_slotchk.py)
 
     # v0.22: the RECORDER's screen -- its keys and knobs, its draw, FUNC + VOICE
     _need(content, UI_POP_SITE - 6, bytes.fromhex("48794059e214"), "the UI loop pushes its queue")

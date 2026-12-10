@@ -306,19 +306,19 @@ static int lg_logo_of(int t, int *label)
 {
     *label = 0;
     switch (t) {
-    case 18: return LOGO_FASCIA;
-    case 19: return LOGO_ORGAN;
-    case 20: return LOGO_SILT;
-    case 21: return LOGO_LIGATURE;
-    case 22: *label = 2; return LOGO_JUNCTION;               /* RIFT v0.43: a transistor (DIGIDRUM's until v0.42) */
+    case FSC_TYPE: return LOGO_FASCIA;                  /* Multitone: RIFT's own on 35..47 (registry line 4) */
+    case ORG_TYPE: return LOGO_ORGAN;
+    case SLT_TYPE: return LOGO_SILT;
+    case LIG_TYPE: return LOGO_LIGATURE;
+    case DGD_TYPE: *label = 2; return LOGO_JUNCTION;               /* RIFT v0.43: a transistor (DIGIDRUM's until v0.42) */
     case 17: *label = 3; return LOGO_FLEX;
-    case 24: *label = 4; return LOGO_PLATEAU;           /* RIFT v0.18: its own logo, FX (owner) */
-    case 28: *label = 4; return LOGO_CHORUS;            /* RIFT v0.33: CHORUS (kittito's Monomachine chorus): one wave, three voices, FX */
-    case 27: *label = 4; return LOGO_CONTACT;           /* RIFT: CONTACT, the FX machine: a contact disc on a ringing surface, FX */
-    case 9: *label = 1; return LOGO_SMEAR;              /* RIFT v0.18: SMEAR's own logo, SAMP */
-    case 25: return LOGO_CONTOUR;
-    case 26: return LOGO_SPALL;                         /* RIFT v0.25: chips thrown off a struck surface */
-    case 29: return LOGO_STRATA;                        /* RIFT v0.41: layers cut by a fault, grains between */
+    case PLT_TYPE: *label = 4; return LOGO_PLATEAU;           /* RIFT v0.18: its own logo, FX (owner) */
+    case CHR_TYPE: *label = 4; return LOGO_CHORUS;            /* RIFT v0.33: CHORUS (kittito's Monomachine chorus): one wave, three voices, FX */
+    case CNT_TYPE: *label = 4; return LOGO_CONTACT;           /* RIFT: CONTACT, the FX machine: a contact disc on a ringing surface, FX */
+    case SMP_WERP_KIND + 4: *label = 1; return LOGO_SMEAR;              /* RIFT v0.18: SMEAR's own logo, SAMP */
+    case CTR_TYPE: return LOGO_CONTOUR;
+    case SPL_TYPE: return LOGO_SPALL;                         /* RIFT v0.25: chips thrown off a struck surface */
+    case STR_TYPE: return LOGO_STRATA;                        /* RIFT v0.41: layers cut by a fault, grains between */
     case 4: *label = 5; return LOGO_MIDI;               /* RIFT v0.25: a 5-pin DIN socket, MIDI (owner) */                       /* RIFT v0.22: a terrain's contour lines (owner) */
     case 8: case 10: case 11: case 12: case 13:
         *label = 1; return LOGO_DT2;
@@ -443,6 +443,11 @@ int wr_poll(void *screen)
     smp_er_poll();                              /* v0.39: ERASE MOD DATA, a step a pass (erase.c) */
     smp_boot();
     jmp_poll();                                 /* DIRECT JUMP's setting, read and written (csrc/jump) */
+    extern void mt_guest_poll(void);
+    mt_guest_poll();                            /* Multitone: the healthy report after 30 s, once (mtguest.c) */
+    { extern void mt_slotchk_poll(void); mt_slotchk_poll(); }   /* Multitone: a slot LOAD after its YES (csrc/mtdata) */
+    { extern void wr_quest_poll(void *screen, int dirty); wr_quest_poll(screen, IS_DIRTY(screen) & 0xFF); }   /* Multitone:
+                                                 * the working project's question and the +Drive stamps (wquest.c) */
     rec_poll();
     wr_names();
 #if GLASS_ON

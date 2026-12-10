@@ -11,7 +11,7 @@ from __future__ import annotations
 from ..fascia import machines as FM
 from ..organ import machines as OM
 
-TYPE = 25                                  # after PLATEAU's 24
+TYPE = 41  # Multitone (2026-12-10): RIFT's own block 35..47 (registry line 4) / was: after PLATEAU's 24
 KIND = TYPE - 4
 LONG, SHORT = "Contour", "CTR"
 LISTED = True

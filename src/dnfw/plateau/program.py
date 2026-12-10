@@ -31,7 +31,7 @@ from ..sampler import machines as SM
 from . import live as LV
 
 F = np.float32
-TYPE = 24                              # RIFT v0.17: after THOLET's 23 (gone: a saved THOLET track loads as FM Tone)
+TYPE = 46  # Multitone (2026-12-10): RIFT's own block 35..47 (registry line 4) / was: RIFT v0.17: after THOLET's 23 (gone: a saved THOLET track loads as FM Tone)
 NK = 16
 MAGIC = 0x504C5421                     # 'PLT!'
 assert BLOCK == LV.SUB

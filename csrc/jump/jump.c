@@ -122,8 +122,9 @@ static int set_ok(void)
     return BLK_READY && BLK_SECTORS > SET_SECTOR;
 }
 
-/* RSET's sector, the first of RIFT's top range; 0 on a device too small for a top range above the library */
-static u32 rset_sector(void)
+/* RSET's sector, the first of RIFT's top range; 0 on a device too small for a top range above the library
+ * (erase.c erases it with ERASE MOD DATA) */
+u32 smp_rset_sector(void)
 {
     return BLK_READY && BLK_SECTORS > LIB_SECTOR + LIB_TOP_RESERVE ? BLK_SECTORS - RSET_FROM_END : 0u;
 }
@@ -157,7 +158,7 @@ void jmp_poll(void)
                 dn2s_rest = sector[2] & ~SET_JUMP;      /* upstream's other bits: kept as read */
             }
         }
-        if (rset_sector() && BLK_READ(rset_sector(), 512u, sector) == 0) {
+        if (smp_rset_sector() && BLK_READ(smp_rset_sector(), 512u, sector) == 0) {
             jmp_reads++;
             rset_reads++;
             if (sector[0] == RSET_MAGIC && sector[1] == RSET_VERSION && sector[3] == set_check(sector))
@@ -197,7 +198,7 @@ void jmp_poll(void)
     if (jmp_dirty && !smp_er_lock) {
         u8 dirty = jmp_dirty;
         jmp_dirty = 0;
-        if ((dirty & 6u) && rset_sector()) {    /* RIFT's own: RSET */
+        if ((dirty & 6u) && smp_rset_sector()) {    /* RIFT's own: RSET */
             for (int k = 0; k < 128; k++)
                 sector[k] = 0;
             sector[0] = RSET_MAGIC;
@@ -205,7 +206,7 @@ void jmp_poll(void)
             sector[2] = ((u32)(jmp_guard <= 2u ? jmp_guard : GUARD_DEFAULT) << SET_GUARD_SHIFT)
                         | SET_GUARD_SET | (jmp_clip_unit ? SET_CLIP : 0u);   /* RIFT v0.54: the unit's last MSTR DRIVE */
             sector[3] = set_check(sector);
-            if (BLK_WRITE(rset_sector(), 512u, sector) == 0) {
+            if (BLK_WRITE(smp_rset_sector(), 512u, sector) == 0) {
                 jmp_writes++;
                 rset_writes++;
             }
