@@ -3317,6 +3317,11 @@ void smp_rx(const u8 *msg, u32 len, u32 source)
 {
     if (source != 2 && source != 4)
         return;
+    if (len > 6 && msg[4] == 0x7D && msg[5] == 0x03) {   /* Multitone (2026-12-10): the guest receiver, 7D 03 */
+        extern int mt_rx(const u8 *msg, u32 len, u32 source);   /* (csrc/multitone/guestrx.c, dn2-wishes' file) */
+        mt_rx(msg, len, source);
+        return;
+    }
     if (len < 10 || len > 7 + (RQ_MAX * 8) / 7)
         return;
     for (int k = 0; k < 6; k++)

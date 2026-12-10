@@ -28,6 +28,10 @@ LINK_SOURCES = [SOURCE.parents[1] / "sampler" / "link.c", SOURCE.parents[1] / "s
                 SOURCE.parents[1] / "sampler" / "pools.c",          # v0.38: per-project pools
                 SOURCE.parents[1] / "sampler" / "erase.c",          # v0.39: ERASE MOD DATA
                 SOURCE.parents[1] / "sampler" / "eraseall.c",       # Multitone: ERASE ALL MOD DATA (Wishes' file)
+                SOURCE.parents[1] / "multitone" / "guestrx.c",      # Multitone: the guest receiver, 7D 03 (Wishes' file)
+                SOURCE.parents[1] / "multitone" / "msg.c",          # ... its panel-quiet before a reset (RESTART; Wishes' file)
+                SOURCE.parents[1] / "mtdata" / "svstub.c",          # ... Multitone's services, for SIDECAR (16)
+                SOURCE.parents[1] / "mtdata" / "svstub.S",
                 SOURCE.parents[1] / "sampler" / "rectrig.c",        # v0.41: REC trigs, buffers, QREC/QPLAY
                 SOURCE.parents[1] / "sampler" / "lig.c",            # RIFT v0.12: LIGATURE's PATCH screen
                 SOURCE.parents[1] / "sampler" / "tune.c",           # v0.61: microtuning
@@ -126,6 +130,10 @@ def compile_page(header: str, *, base: int) -> tuple[bytes, dict[str, int], int]
         defines["MT_FW_DESC"] = _mtfw.c_initializer(_mtfw.descriptor())
         defines["MT_ERASE_ALL"] = _mtfw.erase_all_initializer()   # ERASE ALL MOD DATA's spans (eraseall.c)
         defines["ER_X_BULK(j)"] = "((j) == 6 || (j) == 8)"      # erase.c's bulk jobs: the pool's frames, the library's
+        defines["MT_RX_NUMBER"] = "4u"                  # guestrx.c: INFO's registry number (line 4, RIFT)
+        defines["MT_RX_REMOTE"] = "0u"                  # ... RESTART refused: RIFT has no REMOTE CONTROL setting
+        defines["MT_RX_NO_PAUSE"] = 1                   # ... no install pause box
+        defines["MT_RX_NO_HEALTHY"] = 1                 # ... RIFT's healthy report is mtguest.c's
         # Multitone (2026-12-10): boot112.c's +Drive buffer, mtrift.c's (a statement expression: the file stays Wishes')
         defines["MT112_DMA"] = "({ extern unsigned char mt112_dmabuf[]; mt112_dmabuf; })"
         # Multitone (2026-12-10): the record carrier (csrc/wishes/wish.h, hooks.S, store.c), RIFT's section 4
