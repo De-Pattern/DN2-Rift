@@ -123,6 +123,11 @@ TRIGNOW = 0x2DE170               # RIFT v0.55: unused (REVIEW-v0.55 T-C1); kept 
 TRIGPREV = 0x2DE174              # RIFT v0.55: nonzero: a slot was struck within STRIKE_QUIET blocks (keep_triggers)
 LASTSTRIKE = 0x2DE178            # RIFT v0.55: BLOCKS when a slot was last struck (keep_triggers)
 KEEP_BLIND = 1                   # RIFT v0.55 (REVIEW-v0.55 K-B1): the stamp kept expected at nothing after a rest (FASCIA)
+# RIFT v0.56 (REVIEW-v0.55 K-B1, "tested"): a kept voice is expected at its last whole block's cost (WHOLE: what it ran,
+# never eased nor grown), against HARD instead of LIMIT: the owner's cadence where it fits, and never a voice entered
+# that cannot end by HARD. False: v0.55's KEEP_BLIND
+KEEP_TESTED = True
+WHOLE_OFF = 0x180                # each slot's WHOLE word, bytes past its cost word (fascia.program.Layout.whole)
 STRIKE_QUIET = 8                 # RIFT v0.55: no rest starts within this many blocks of a strike (a strike's load is a burst)
 DEAD_COST = True
 OFF_WORD = 0x25C4B0              # the frame's note-off word (perc.program.OFF_WORD, silt's, ligature's)
@@ -856,8 +861,23 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                         p.ld(11, GSTAMP)
                         p.iconst(12, KEEP_BLIND)
                         p.if_(11, "EQ", 12, lambda: p.iconst(9, -(1 << 28)), kind="i")   # kept: expected at nothing
+
+                    def tested():              # RIFT v0.56: R9 = WHOLE + LIMIT - HARD (so R8 + R9 > LIMIT is R8 + WHOLE > HARD)
+                        slot_word(cost + WHOLE_OFF, 11)
+                        p.ldi(12, 0, 4, "WHOLE: its last whole block's cost, and its machine's stamp")
+                        p.lsh(11, 12, -STAMP_SHIFT)
+                        p.ld(13, GSTAMP)
+
+                        def same():            # (another machine's, or none: the ordinary test, as R9 has it)
+                            p.iconst(13, COST_MASK)
+                            p.iop(12, 12, "AND", 13)
+                            p.ld(13, LIMIT)
+                            p.iop(9, 12, "+", 13)
+                            p.ld(13, HARD)
+                            p.iop(9, 9, "-", 13)
+                        p.if_(11, "EQ", 13, same, kind="i")
                     p.iconst(12, REST_KEEP)
-                    p.if_(11, "LE", 12, blind, kind="i")
+                    p.if_(11, "LE", 12, tested if KEEP_TESTED else blind, kind="i")
                 p.ifz(11, "GT", kept)
 
             def not_short():
@@ -971,6 +991,8 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
         p.lsh(10, 10, STAMP_SHIFT)
         p.iop(8, 8, "OR", 10)
         p.sti(0, 5, 8)                         # (I5: the cost word, set above)
+        if REST_HOLD and KEEP_TESTED and strikes is not None:
+            p.sti(WHOLE_OFF // 4, 5, 8)        # RIFT v0.56: WHOLE, the same (eased never: skipped() eases the cost word only)
         if strikes is not None:
             # RIFT v0.32 (the release review, B4): a block the voice ran clears its strikes, so STEAL_AT
             # counts blocks left out in a row (about 43 ms), not scattered over a long note

@@ -6838,7 +6838,7 @@ def step_grest(init, sound, machines) -> dict:
             cur = cur + 1 if x == ch else 0
             best = max(best, cur)
         return best
-    for K in (2.0, 1.5):
+    for K in (2.0, 1.5, 2.5):                  # (RIFT v0.56, REVIEW-v0.55 K-B1: K 2.5, past what a rest absorbs)
         b_now = {"b": 0}
         kills = []
 
@@ -6913,10 +6913,12 @@ def step_grest(init, sound, machines) -> dict:
             pr = rows[4][q0:]
             checks[f"{name}: the pad rests at least 24 blocks in a row and is back at least 48"] = (
                 runs(pr, ".") >= 24 and runs(pr[pr.find("."):], "x") >= 48)
-        else:
+        elif K == 1.5:
             for t, r_ in rows.items():
                 start = 3 if t in (1, 4) else hit + 1
                 checks[f"{name}: t{t} sounds every block from its note"] = "." not in r_[start:n]
+        # (K 2.5: a kept voice tested against HARD is left out where it cannot end by it: the deadline ends nothing,
+        # above; v0.55's blind keep killed it on most blocks there, by QA's arithmetic)
     v54 = "xx." * 100
     checks["control: v0.54's one block in three fails the 64-block check"] = flips(v54, 0, len(v54)) > 2
     for k, v in checks.items():

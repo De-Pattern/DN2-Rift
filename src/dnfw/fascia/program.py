@@ -216,6 +216,8 @@ class Layout:
         self.recent = stolen + 0x80              # RIFT v0.55: each slot's last return from a gap (perc.guard; 16 words)
         assert self.keep == strikes + _Gk.KEEP_OFF and self.recent == strikes + _Gk.RECENT_OFF
         assert self.keep + 0x40 <= self.recent and self.recent + 0x40 <= self.lasttype
+        self.whole = cost + _Gk.WHOLE_OFF        # RIFT v0.56: each slot's last whole block's cost (perc.guard; 16 words)
+        assert self.whole >= self.lasttype + 0x40, (hex(self.whole), hex(self.lasttype))
         at = scratch
         self.C = {}
         for name in _sc_order():                 # the words, the most used first (HOT_WORDS)
