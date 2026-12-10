@@ -13,8 +13,10 @@ pass read what came after (`4c64bd47..a8c82201`) line by line. Advisory: the bui
 - The SHARC+ Programming Reference (the project's `SC58x-2158x-prm.pdf`), tables 3-2 and 4-20, for the flags.
 
 No SHARC runner, no ColdFire emulator, no rprof: **no cycle count is mine**, and `grest`, `qwrap`, `qr12`, `pvmix`
-as run are the build session's. The unit tests were started here; those that need the bench's files fail on them, and the run had not ended
-when this was written, so I claim nothing from it. The bench
+as run are the build session's. The engines' `*_program` unit tests (the DSL's run mode against the `live` models) were started here with the
+Machinedrum image from the project's files and stopped after 20 minutes: 225 had run, 193 passed (all of
+`test_fascia_program` but one, then `test_contour_program` and on down the list), 32 failed on bench files that are
+not here (`dt2s117/section_7_BLOB.bin`, FASCIA's goldens). Not a full run, and no failure was a wrong sample. The bench
 repository is not attached to a scheduled run: the users' reports are QA's assessment of 2026-12-09 as it stands
 in the project (no newer one exists yet today), by id only.
 
@@ -65,6 +67,9 @@ sample of the left channel replaced at block 20:
   no case that puts one in `MIX_BUF`. What stands between is the stock's filters, FX and master, RIFT's own
   reverbs, and the preview. So this is the charter's "what fails with no sign on the screen", graded B for what
   it costs when it happens (the master gone until a restart, exactly v0.18's report), not for how often.
+- `sanitize`'s own docstring says why it sits before the stock chain: "nothing non-finite reaches the filters,
+  the sends or the master, whose state would keep it for good". So the stock chain is taken to latch too, and
+  TAPE adds one more place that does, after everything else, with a cheap way out that the stock's does not have.
 - **A fix that fits** (a dozen instructions, once a block and a channel, not a sample): after the 64 words, test
   each channel's `cs` word (state word 13) as `sanitize` tests a sample (exponent field 133 or more); if so, zero
   that channel's 16 state words and its 32 words of `MIX_BUF`. One block of silence in place of none ever again.
@@ -226,8 +231,7 @@ cycles. The ledger has a row for both.
 project's byte, the DSP, the model played). It is this release's new feature, so it overlaps the diff; it was
 taken because it is the one subsystem a scheduled run can play (the model runs here), and because Q-R-15 is
 about it. **Still owed, next in turn: the machine pages' screens in the emulator** (since REVIEW-v0.54; no
-emulator in a scheduled run), then each engine. **Still to come in this pass, as a second commit if it turns
-anything up:** the ColdFire side of a held note on a RIFT machine, read for Q-R-13.
+emulator in a scheduled run), then each engine. For Q-R-13, see the paragraph added below.
 
 - **Does stock have this and is ours weaker?** Stock has an overdrive on this knob with no state: it cannot
   latch (T-B1), cannot ring after silence, costs nothing extra and is silent at 0. TAPE is weaker on each of
@@ -243,6 +247,21 @@ anything up:** the ColdFire side of a held note on a RIFT machine, read for Q-R-
 - **Never tested because its builder wrote the test.** Non-finite input; more than four blocks of state; the
   switch under sound; the tail's end.
 - **A simpler way?** For the time: T-C1 (c), (d). For the latch: one test a block.
+
+**Added after the first push (13:01 UTC): Q-R-13, one way a held voice stops that REVIEW-v0.55's table left out.**
+The output guard's wipe (`fascia.program.sanitize`, 4129 on): a RIFT slot's block with one sample at or over
+64, or not finite, is zeroed and the voice is started afresh, which for a held note means silence until the next
+note. It needs no load at all, so it fits "one light track beside it". What the player is shown: `V<n>` and a
+letter on the FUNC line, only while FUNC is held and only for two seconds after (`md_page.c` 121-137); I
+found no word about it in the manual's generator (searched: blown, wiped, fault). Whether FASCIA or STRATA ever gets to 64: **not shown.**
+`docs/qa/v0.56/strata_sweep.py` held 15 random STRATA panels for 1.5 s each on the model: largest peak 0.894, none
+over 1.0. Fifteen panels is a small sample (a render takes 12 s here) and FASCIA was not swept. So Q-R-13 stays
+unexplained; this is one more thing to ask the reporter that needs no numbers read: hold FUNC when it cuts and
+say whether a `V` shows. A cheap aid for the next report of this kind: keep `smp_blown_mask` (already cumulative
+since power-on, `link.c` 340) on the RIFT SETTINGS page as a count, so a wipe can be read minutes later.
+
+The ColdFire side of a held note (what frames follow MACHINE SEL) was not read in this pass: it needs the
+emulator to be worth more than a guess, and stays owed with the machine pages.
 
 **The users' reports, each with a cause** (QA's assessment of 2026-12-09; nothing newer):
 
@@ -274,8 +293,8 @@ change, to be measured for likeness first.
 - Anything in cycles; the SHARC runner's steps; the ColdFire emulator's (`movd` as run is the build session's).
 - Whether the runner's LT, LE, GE, GT read AV (P-C1), and what MODE1's ALUSAT is on the unit.
 - Whether a NaN's MIN and MAX on the SHARC match the model's (T-B1 does not rest on it).
-- That no loop body relied on its `one` register (P-C1's last paragraph): the unit tests were not run to
-  an end here (see the top).
+- That no loop body relied on its `one` register (P-C1's last paragraph): the unit tests were run in
+  part here (see the top): 193 passed, none failed on a sample, the rest not run.
 - The screens: one string pair changed (`smp_page.c` 2371, 2405-2406: "KNOB: AIRWINDOWS TAPE" is 21 characters
   where "OVERDRIVE KNOB: A WARM" was 22, so no wider than before); not drawn.
 - The manual's and quick guide's PDFs, beyond the changed lines of their generators.

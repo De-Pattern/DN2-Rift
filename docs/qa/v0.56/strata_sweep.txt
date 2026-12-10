@@ -1,0 +1,2 @@
+STRATA model, 15 random panels, 1.5 s held each: peak over 1.0 in 0; largest peak 0.894 (-1.0 dB re 1.0) at (72.0, 100, {'SCAN': 95, 'SIZE': 0, 'DENS': 106, 'MASS': 0, 'COHE': 0, 'TURB': 0, 'EROD': 0, 'LEV': 127, 'MRPH': 0, 'BLUR': 36, 'TUNE': 127, 'SHFT': 64, 'FORM': 0, 'WARP': 100, 'BED': 59, 'RING': 0, 'BRTH': 67, 'DETH': 0, 'SPRD': 0, 'FLOW': 0, 'SETL': 1, 'SEED': 0, 'DRV': 0, 'VELS': 64})
+peak at or over 64 (the output guard's wipe), non-finite, or the model raising: 0
