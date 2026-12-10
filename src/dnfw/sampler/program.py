@@ -3743,7 +3743,12 @@ def mclip(p: Prog, L: Layout) -> None:
         p.if_(12, "NE", 13, on, kind="i")
     if TAPE:
         p.lsh(12, 1, 30)                       # RIFT v0.56: bit 1 -> the sign bit: TAPE (the word 2 | knob << 8)
-        p.ifz(12, "LT", lambda: mtape(p, L), longhand if LONGHAND else None)
+        def not_tape():                        # (REVIEW-v0.56 T-B1: pvg 0, so TAPE's next first block zeroes its state)
+            p.iconst(13, 0)
+            p.st(C["pvg"], 13)
+            if LONGHAND:
+                longhand()
+        p.ifz(12, "LT", lambda: mtape(p, L), not_tape)
     elif LONGHAND:
         longhand()
 
@@ -3839,6 +3844,14 @@ def _tbq(p: Prog, k: int, c) -> None:
     p.fpass(1, 13)
 
 
+def _tape_zero(p: Prog, at: int, n: int) -> None:
+    """N words from AT zeroed; uses R0, R2, I1"""
+    p.iconst(2, at)
+    p.seti(1, 2)
+    p.iconst(0, 0)
+    p.loop_r(2, n, lambda: p.stpost(1, 0))
+
+
 def mtape(p: Prog, L: Layout) -> None:
     """MSTR DRIVE TAPE on MIX_BUF's 64 floats (L 32 then R 32): R1 the SETS word (2 | the knob << 8). Tape's input gain
     and ClipSoftly's glide in pvg and pvw (their steps pvdg, pvdw) from the last block's to the knob's over the 64
@@ -3865,9 +3878,10 @@ def mtape(p: Prog, L: Layout) -> None:
     p.ld(1, C["pvw"])
     p.fconst(12, 0.0)
 
-    def first():
+    def first():                               # (REVIEW-v0.56 T-B1: and its state from zero, both channels)
         p.fpass(13, 3)
         p.fpass(1, 4)
+        _tape_zero(p, SM.MDRV_CH, 2 * SM.MDRV_CH_BYTES // 4)
     p.if_(13, "EQ", 12, first)
     p.st(C["pvg"], 13)
     p.st(C["pvw"], 1)
@@ -4035,6 +4049,20 @@ def mtape(p: Prog, L: Layout) -> None:
         p.iop(2, 12, "+", 2)
         p.st(C["pvk"], 2)
     _loop16(p, C, word, 64)
+    # REVIEW-v0.56 T-B1: TAPE's state carries from block to block, so one non-finite sample in the master mix would
+    # keep its channel non-finite for good (a power cycle to clear). Once a block a channel: ClipSoftly's last output
+    # (state word 13, never past 0.955) tested as fascia.program.sanitize tests a sample (exponent field 133 or more:
+    # at or over 64, or not finite); if so the channel's state and its 32 words of the mix are zeroed: a block of
+    # silence on that channel, then TAPE from zero
+    for c in (0, 1):
+        base = SM.MDRV_CH + c * SM.MDRV_CH_BYTES
+        p.ld(1, base + 4 * 13)
+        p.lsh(1, 1, -23)
+        p.iconst(12, 0xFF)
+        p.iop(1, 1, "AND", 12)
+        p.iconst(12, 133)
+        p.if_(1, "GE", 12, lambda base=base, c=c: (_tape_zero(p, base, SM.MDRV_CH_BYTES // 4),
+                                                    _tape_zero(p, SM.MIX_BUF + 128 * c, 32)), kind="i")
 
 
 def _keep_x(p: Prog) -> None:

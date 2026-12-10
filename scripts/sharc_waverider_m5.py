@@ -3523,13 +3523,16 @@ def step_pvmix(snap, m2mach, m5: Image, stock: Image) -> dict:
     MD0, MD1 = SM.MDRV, SM.MDRV + 0x100
     blocks = [[fbits(0.89 * _m.sin(2 * _m.pi * (k % 32) / 32 * (1 + k // 32))) for k in range(64)], loud,
               [fbits(0.89 * _m.sin(2 * _m.pi * 3 * (k % 32) / 32 + 1.0)) for k in range(64)], [0] * 64]
-    for kn_seq in ((0, 0, 0, 0), (127, 127, 127, 127), (64, 127, 30, 300)):
+    nanb = list(blocks[0])
+    nanb[5] = 0x7FC00000                         # (REVIEW-v0.56 T-B1: one NaN in the left channel)
+    for kn_seq, blks in (((0, 0, 0, 0), blocks), ((127, 127, 127, 127), blocks), ((64, 127, 30, 300), blocks),
+                         ((64, 64, 64, 64), [blocks[0], nanb, blocks[2], blocks[2]])):
         from dnfw.perc.dsl import Mem
         mem = Mem(lambda a: 0)
         carry = {}
-        tname = f"TAPE knobs {'/'.join(map(str, kn_seq))}"
+        tname = f"TAPE knobs {'/'.join(map(str, kn_seq))}" + (" (a NaN in block 1)" if blks is not blocks else "")
         good = True
-        for b, (blk, kn) in enumerate(zip(blocks, kn_seq)):
+        for b, (blk, kn) in enumerate(zip(blks, kn_seq)):
             sets = (SM.SETS_MAGIC, 1, 2 | kn << 8)
             poke_sets(mem.put, sets)
             for k in range(64):
@@ -3560,17 +3563,22 @@ def step_pvmix(snap, m2mach, m5: Image, stock: Image) -> dict:
             diffk = {k for k in set(rs.state.uregs) | set(r.state.uregs) if rs.state.uregs.get(k) != r.state.uregs.get(k)}
             ax = 118
             a_s, a_m = rs.state.uregs.get(ax), r.state.uregs.get(ax)
-            astat_ok = (diffk <= {ax} and (ax not in diffk or (hasattr(a_s, "mask") and hasattr(a_m, "mask")
+            # (the NaN case: STKYX's sticky invalid bit, 120, set by the NaN itself, as any float op on it sets it;
+            # TAPE reads no sticky flag and nothing here enables a float exception)
+            stky = {fx.UREG_CODES["STKYX"]} if blks is not blocks and b == 1 else set()
+            astat_ok = (diffk <= {ax} | stky and (ax not in diffk or (hasattr(a_s, "mask") and hasattr(a_m, "mask")
                         and (a_s.bits & a_s.mask & a_m.mask) == (a_m.bits & a_s.mask & a_m.mask)
                         and (a_s.mask & ~a_m.mask & 0xFFFFFFFF) & ~0x3C0 == 0)))
             ys = [fval(w) for w in got]
             tap = [m2.word(r.state, SM.MAIN_TAP + 4 * k) or 0 for k in range(64)]
             this = {"the mix as the model's": ok and got == want,
                     "TAPE's state and the glide as the model's": ok and st_m == st_w,
-                    "never past ClipSoftly's 0.955": ok and max(abs(y) for y in ys) <= 0.9549926,
+                    "never past ClipSoftly's 0.955": ok and max((abs(y) for y in ys if math.isfinite(y)), default=0) <= 0.9549926,
                     "the MAIN tap the driven mix": ok and tap == want,
                     "every register as stock's (ASTATX's multiplier flags: see above)": ok and astat_ok}
-            if b == 3:
+            if blks is not blocks and b >= 2:      # (the NaN's channel wiped at the end of block 1, TAPE from zero)
+                this["finite again from the block after the NaN's"] = ok and all(math.isfinite(y) for y in ys)
+            if b == 3 and blks is blocks:
                 # (Tape's head bump rings down over a second or so, as airwindows' own: under -20 dBFS here)
                 this["silence in: only the head bump's ring-down (under -20 dBFS)"] = ok and max(abs(y) for y in ys) < 0.1
             for k_, v_ in this.items():
