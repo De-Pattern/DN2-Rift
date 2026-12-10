@@ -69,6 +69,7 @@ LINK_ENTRIES = ["smp_rx_hook", "kb_rec_hook", "smp_hi", "smp_walk", "smp_booted"
                  "smp_er_retries", "smp_er_waits", "smp_er_resume",   # v0.41
                  "smp_er_mode", "smp_er_slot", "smp_er_start_mode", "smp_er_all_n", "smp_er_forget", "smp_er_booted",   # Multitone: eraseall.c
                  "smp_er_req_slot", "smp_er_pick", "smp_er_fw",
+                 "set_remote", "rset_writes", "rset_reads",   # Multitone: REMOTE CONTROL (jump.c, RSET)
                  # v0.40: the slice menus' wait, LINKED points, the playhead's redraw (gate: slice, samplist)
                  "slc_pop", "slc_poll", "slc_stock_asked", "slc_fails", "slc_linked", "smp_norm_state",
                  "smp_pl_quiesce", "smp_analysis_slot", "smp_slot_frames", "wr_draws", "smp_pos_in", "smp_playhead",
@@ -131,7 +132,6 @@ def compile_page(header: str, *, base: int) -> tuple[bytes, dict[str, int], int]
         defines["MT_ERASE_ALL"] = _mtfw.erase_all_initializer()   # ERASE ALL MOD DATA's spans (eraseall.c)
         defines["ER_X_BULK(j)"] = "((j) == 6 || (j) == 8)"      # erase.c's bulk jobs: the pool's frames, the library's
         defines["MT_RX_NUMBER"] = "4u"                  # guestrx.c: INFO's registry number (line 4, RIFT)
-        defines["MT_RX_REMOTE"] = "0u"                  # ... RESTART refused: RIFT has no REMOTE CONTROL setting
         defines["MT_RX_NO_PAUSE"] = 1                   # ... no install pause box
         defines["MT_RX_NO_HEALTHY"] = 1                 # ... RIFT's healthy report is mtguest.c's
         # Multitone (2026-12-10): boot112.c's +Drive buffer, mtrift.c's (a statement expression: the file stays Wishes')

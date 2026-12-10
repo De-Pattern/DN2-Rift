@@ -1,6 +1,7 @@
 /* RIFT (Multitone, 2026-12-10): dn2-wishes' guest receiver, its file as Wishes has it but for three switches cpage.py sets
- * for RIFT: MT_RX_NUMBER (INFO's word 13, the registry number: 4), MT_RX_REMOTE (RESTART's permission: RIFT has no
- * REMOTE CONTROL setting, so 0, RESTART refused), MT_RX_NO_PAUSE (no install pause box: the ip_* calls are empty).
+ * for RIFT: MT_RX_NUMBER (INFO's word 13, the registry number: 4), MT_RX_NO_PAUSE (no install pause box: the ip_* calls
+ * are empty), MT_RX_NO_HEALTHY. RESTART follows RIFT's REMOTE CONTROL (RIFT SETTINGS, csrc/jump/jump.c set_remote), as
+ * Wishes'; MT_RX_REMOTE (a fixed permission) is not set.
  * RIFT's healthy report stays its own (csrc/sampler/mtguest.c): MT_RX_NO_HEALTHY leaves this file's out.
  *
  * Multitone in Wishes (docs/design/multitone/multiboot.md, "Stage 1"; s1.h): the guest receiver and the healthy report.

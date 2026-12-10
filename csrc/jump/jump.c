@@ -78,6 +78,9 @@ typedef signed char s8;
 #define SET_GUARD_SET 8u                                        /* RIFT v0.31: flags bit 3, a GUARD chosen in RIFT SETTINGS */
 #define GUARD_DEFAULT 1u                                        /* RIFT v0.31 (owner, 2026-11-28): LOOSE, unless chosen */
 #define SET_CLIP 16u                                            /* RIFT v0.51: flags bit 4, MASTER CLIP on (off in any older sector) */
+#define SET_REMOTE_OFF 32u                                      /* Multitone (2026-12-10): RSET flags bit 5, REMOTE CONTROL off */
+#define BOOT_FLAGS (*(volatile u32 *)0x40287A60u)               /* stock 1.12's boot flags (dn2-wishes jump.c) */
+#define BOOT_FACTORY_RESET 2u
 _Static_assert(SET_SECTOR >= POOL_STORE_END && SET_SECTOR < LIB_SECTOR && SET_SECTOR >= STOCK_STORE_END,
                "the settings sector lies in our region, between the pool's image and the library");
 /* Multitone (stock 1.12 port, 2026-12-10; Multitone's spec/data-rule.md 1.5, one sector one owner): DN2S is
@@ -98,6 +101,12 @@ u8 jmp_on __attribute__((section(".data"))) = 0;          /* the setting */
 u8 jmp_guard __attribute__((section(".data"))) = GUARD_DEFAULT;
 u8 jmp_clip_unit __attribute__((section(".data"))) = 0;   /* RIFT v0.54: the unit's last MSTR DRIVE: a project's without its own */
 u8 jmp_clip __attribute__((section(".data"))) = 0;        /* RIFT v0.51: RIFT SETTINGS' MASTER CLIP, 0 OFF, 1 ON */
+/* Multitone (the User, 2026-12-10: "add a REMOTE CONTROL row to RIFT SETTINGS, so RESTART works when it is on, the same
+ * as in Wishes"): REMOTE CONTROL, 1 ON (the default: no RSET, or one written before it, has bit 5 clear), 0 OFF. Wishes'
+ * setting and meaning (dn2-wishes csrc/jump/jump.c set_remote: OFF after a FACTORY RESET); Multitone's receiver
+ * (csrc/multitone/guestrx.c) answers RESTART only while it is ON */
+u8 set_remote __attribute__((section(".data"))) = 1;
+static u8 set_reset_seen __attribute__((section(".data"))) = 0;
 extern void smp_sets_push(void);
 u8 jmp_armed __attribute__((section(".data"))) = 0;       /* a cue to take on the next tick */
 u8 jmp_pending __attribute__((section(".data"))) = 0;     /* armed by us: the switch is ours */
@@ -142,6 +151,11 @@ void jmp_poll(void)
      * plays; a cue arms only while it plays; this and the cue are both the UI's) */
     if (SEQ_PLAYING != 1)
         jmp_armed = jmp_pending = 0;
+    if ((BOOT_FLAGS & BOOT_FACTORY_RESET) && !set_reset_seen) {
+        set_reset_seen = 1;                     /* Multitone: REMOTE CONTROL OFF after a FACTORY RESET, as Wishes' */
+        set_remote = 0;
+        jmp_dirty |= 8u;
+    }
     if (!set_ok())
         return;
     if (!jmp_loaded) {
@@ -149,7 +163,7 @@ void jmp_poll(void)
          * (its value no longer the power-on default) keeps the player's value; the others come from the sector.
          * Before, a change in the first moments skipped the read and wrote the defaults over the other two */
         u8 touched = jmp_dirty;
-        u8 on0 = jmp_on, g0 = jmp_guard, c0 = jmp_clip;
+        u8 on0 = jmp_on, g0 = jmp_guard, c0 = jmp_clip, r0 = set_remote;
         jmp_loaded = 1;
         if (BLK_READ(SET_SECTOR, 512u, sector) == 0) {
             jmp_reads++;
@@ -175,6 +189,7 @@ void jmp_poll(void)
                     if (!tn_drive_own)
                         jmp_clip = jmp_clip_unit;
                 }
+                set_remote = (sector[2] & SET_REMOTE_OFF) == 0;   /* Multitone: REMOTE CONTROL */
             }
         }
         {                                       /* RIFT v0.54 (2S-C1): a setting changed since power-on (its bit in
@@ -185,6 +200,8 @@ void jmp_poll(void)
                 jmp_on = on0;
             if (touched & 2u)
                 jmp_guard = g0;
+            if (touched & 8u)                   /* Multitone: REMOTE CONTROL changed (or a FACTORY RESET) first */
+                set_remote = r0;
             if (touched & 4u) {                 /* (REVIEW-v0.54 D-C4: the unit's last choice is the player's,
                                                  * even in a project with its own) */
                 jmp_clip_unit = c0;
@@ -198,13 +215,14 @@ void jmp_poll(void)
     if (jmp_dirty && !smp_er_lock) {
         u8 dirty = jmp_dirty;
         jmp_dirty = 0;
-        if ((dirty & 6u) && smp_rset_sector()) {    /* RIFT's own: RSET */
+        if ((dirty & 14u) && smp_rset_sector()) {   /* RIFT's own: RSET (Multitone: 8, REMOTE CONTROL) */
             for (int k = 0; k < 128; k++)
                 sector[k] = 0;
             sector[0] = RSET_MAGIC;
             sector[1] = RSET_VERSION;
             sector[2] = ((u32)(jmp_guard <= 2u ? jmp_guard : GUARD_DEFAULT) << SET_GUARD_SHIFT)
-                        | SET_GUARD_SET | (jmp_clip_unit ? SET_CLIP : 0u);   /* RIFT v0.54: the unit's last MSTR DRIVE */
+                        | SET_GUARD_SET | (jmp_clip_unit ? SET_CLIP : 0u)    /* RIFT v0.54: the unit's last MSTR DRIVE */
+                        | (set_remote ? 0u : SET_REMOTE_OFF);                 /* Multitone: REMOTE CONTROL */
             sector[3] = set_check(sector);
             if (BLK_WRITE(smp_rset_sector(), 512u, sector) == 0) {
                 jmp_writes++;

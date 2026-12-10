@@ -1883,7 +1883,15 @@ static void clip_set(int v)
 }
 static void set_change(int d)                   /* the selected row's value, D a step (0: YES, round) */
 {
-    extern u8 jmp_guard, jmp_clip;
+    extern u8 jmp_guard, jmp_clip, set_remote, jmp_dirty;
+    if (smp_set_row == 2) {                     /* Multitone: REMOTE CONTROL (jump.c set_remote, RSET) */
+        u8 v = d ? (u8)(d > 0) : (u8)!set_remote;
+        if (v != set_remote) {
+            set_remote = v;
+            jmp_dirty |= 8u;
+        }
+        return;
+    }
     if (smp_set_row == 1)
         clip_set(d ? (d > 0) : !jmp_clip);
     else if (d)
@@ -2621,7 +2629,8 @@ u32 smp_ui_pop(void *queue)                   /* -> the item, in d0 as the stock
                 else if (code == K_YES)
                     set_change(0);
                 else if (code == K_UP || code == K_DOWN)
-                    smp_set_row = code == K_DOWN;
+                    smp_set_row = smp_set_row + (code == K_DOWN ? 1 : -1) < 0 ? 0
+                                  : smp_set_row + (code == K_DOWN ? 1 : -1) > 2 ? 2 : smp_set_row + (code == K_DOWN ? 1 : -1);   /* (Multitone: 3 rows) */
                 else if (code == K_NO)
                     smp_fb_menu = 3;            /* back to +DRIVE's menu, SETTINGS selected */
                 return (u32)it;
