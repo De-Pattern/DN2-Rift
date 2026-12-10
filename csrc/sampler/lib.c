@@ -807,14 +807,14 @@ u32 smp_lib_rx(u32 cmd, const u8 *rq, u32 n, u8 *rp, u32 r, u8 *st)
             *st = 1;
         return r;
     }
-    if (cmd == 32) {                            /* v0.79 (link 8): MOVE K (u16) into folder F */
+    if (cmd == 77) {                            /* v0.79 (link 8, cmd 32; link 9, as Wishes: 77): MOVE K (u16) into folder F */
         u32 k = n >= 5 ? (u32)(rq[3] | rq[4] << 8) : 0xFFFFu, f = n >= 6 ? rq[5] : 0xFFu;
         extern int smp_lib_move(int k, int f);
         if (smp_lib_state != 2 || k >= LIB_CAP || f >= LIB_FOLDERS || smp_lib_move((int)k, (int)f) != 0)
             *st = 1;
         return r;
     }
-    if (cmd == 33) {                            /* v0.79 (link 8): MOVE FOLDER F into P (0xFF: the top) */
+    if (cmd == 78) {                            /* v0.79 (link 8, cmd 33; link 9, as Wishes: 78): MOVE FOLDER F into P (0xFF: the top) */
         u32 f = n >= 4 ? rq[3] : 0xFFu;
         int parent = n >= 5 && rq[4] != 0xFFu ? rq[4] : -1;
         extern int smp_lib_folder_move(int f, int parent);

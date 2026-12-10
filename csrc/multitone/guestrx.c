@@ -133,8 +133,14 @@ extern int smp_er_req, smp_er_mode, smp_er_state; /* (erase.c, eraseall.c) REMOV
 extern u8 set_remote;                            /* (csrc/jump/jump.c) REMOTE CONTROL in USB CONFIG: 1 ON, 0 OFF */
 #define RX_REMOTE()   (set_remote != 0u)
 #endif
+#ifdef MT_RX_NO_HEALTHY                          /* RIFT: INFO's healthy words are mtguest.c's report (the same codes) */
+extern u32 mtg_state, mtg_calls;
+#define RX_HL_STATE   mtg_state
+#define RX_HL_CALLS   mtg_calls
+#else
 #define RX_HL_STATE   hl_state
 #define RX_HL_CALLS   hl_calls
+#endif
 #ifdef MT_RX_NUMBER
 #define RX_NUMBER     MT_RX_NUMBER                        /* RIFT: 4 */
 #else
@@ -192,7 +198,7 @@ static u8 rx_note[32] __attribute__((section(".data"))) = {0};     /* BEGIN2's n
 #define NOTE_MAX  32u                            /* its text, at most (layout 1) */
 static struct mt1_slot2 rx_h2 __attribute__((section(".data"), aligned(4)));   /* BEGIN2's fields */
 static const u8 sx[6] = {0xF0, 0x00, 0x20, 0x3C, 0x7D, 0x03};
-#ifndef MT_RX_STAGE1
+#if !defined(MT_RX_STAGE1) && !defined(MT_RX_NO_HEALTHY)   /* (RIFT: mtguest.c's mtg_state, mtg_calls) */
 /* what mt_healthy did (INFO's 10th and 11th words): 0 not run, 1 not booted as a guest, 2 no +Drive or ERASE MOD DATA,
  * 3 the root not read, 4 nothing pending, 5 the root written (pending 0, tries 0), 6 the write failed; and its calls */
 static u32 hl_state __attribute__((section(".data"))) = 0, hl_calls __attribute__((section(".data"))) = 0;

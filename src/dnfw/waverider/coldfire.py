@@ -627,6 +627,17 @@ GRID_STOCK = bytes.fromhex("2f022f0a4ebaf20e508f")
 # to put packets in the frame's words 2650..2681; those are the DSP's per-track routing,
 # so v0.20 leaves the frame builder stock (LINK_FEED_SITE is kept for the test that says so)
 LINK_RX_SITE = 0x4012197A               # lea 0x40207f9e,%a3: F0 00 20 3C, before the compare
+# Multitone (2026-12-10): Wishes' test channel (csrc/devtest; dn2-wishes coldfire.py's, measured there in OS 1.12): the
+# glass inverted while armed: the panel controller's 8-byte group sender and panel_diff, each entered by a jmp to C that
+# replays stock's (glass.S); the fault record: stock 1.12's exception reporter, its first three instructions replaced by
+# a jmp to dt_fault_hook (fault.S), which keeps what the reporter was handed in RAM and replays them
+GLASS_SEND_SITE = 0x40131F04            # lea -16(%sp),%sp ; movem.l %d2-%d4/%a2,(%sp)
+GLASS_SEND_STOCK = bytes.fromhex("4feffff048d7041c")
+PANEL_DIFF_SITE = 0x40131FD2            # lea -40(%sp),%sp ; movem.l %d2-%d6/%a2-%a4,(%sp)
+PANEL_DIFF_STOCK = bytes.fromhex("4fefffd848d71c7c")
+GLASS_WHOLE_SITE = 0x40131F54           # the whole-frame send dt_present calls (lea -28(%sp),%sp ; movem.l ...)
+FAULT_SITE = 0x4011ED4A                 # lea -56(%sp),%sp ; movem.l %d2-%d3/%a2-%a5,(%sp) ; movea.l 60(%sp),%a2
+FAULT_STOCK = bytes.fromhex("4fefffc848d73c0c246f003c")
 LINK_RX_STOCK = bytes.fromhex("47f940207f9e")
 LINK_FEED_SITE = 0x400276A2             # lea 0x40006c4a,%a2: the frame is built
 LINK_FEED_STOCK = bytes.fromhex("45f940006c4a")
@@ -1161,6 +1172,9 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
     # checks [C_LOAD, c_text_end) as code
     layout["c_load"] = pages.C_LOAD
     layout["c_text_end"] = csyms["__text_end"]
+    # Multitone (2026-12-10, as Wishes' remoteui-6): the end of its rodata; [C_LOAD, c_rodata_end) is never written at
+    # run time (Wishes' emulator code guard, emulib/codeguard.py; the test channel's BUILDINFO identity is its CRC)
+    layout["c_rodata_end"] = csyms["__rodata_end"]
     for name in ("smp_hi", "smp_walk", "smp_booted", "smp_cmds", "smp_tdm_sent", "smp_tdm_heard",
                  "smp_retries", "smp_saved", "smp_boot", "smp_save_recording", "smp_save_mark", "smp_load", "smp_lstate",
                  "rec_overlay", "rec_src", "rec_dest", "smp_ram", "rec_phase", "trim_slot",
@@ -1196,6 +1210,29 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
     # v0.45: PING removed (owner, 2026-11-08). RIFT v0.18: GLASS, filter type 6, in its place
     # (dnfw.glass.coldfire: the FLTR list's 'Glass', the filter names, the LOAD bound, slot_to_id,
     # the descriptor, the curve, in PING's former chunk at 0x4670f000)
+    # Multitone (2026-12-10, the User: "add to our rift fork the stuff you need to be able to debug it"): Wishes' test
+    # channel (csrc/devtest), its three stock edits as Wishes makes them (dn2-wishes coldfire.py, the same sites in 1.12):
+    # the glass inverted while armed (the group sender, panel_diff) and the fault record (the exception reporter)
+    _need(content, GLASS_SEND_SITE + 8, bytes.fromhex("282f0018262f0014"),
+          "the sender goes on: move.l 24(%sp),%d4 (page) ; move.l 20(%sp),%d3 (column)")
+    _need(content, PANEL_DIFF_SITE + 8, bytes.fromhex("2479402a10c8"), "panel_diff goes on: movea.l FRONT,%a2")
+    _need(content, GLASS_WHOLE_SITE, bytes.fromhex("4fefffe448d7043c2a39402a10c8"),
+          "the whole-frame send: its frame, then FRONT")
+    edit(GLASS_SEND_SITE, bytes.fromhex("4ef9") + _long(csyms["dt_glass"]) + bytes.fromhex("4e71"),
+         "the glass's 8-byte group sender: the bytes flipped while the test channel is armed (dt_glass)",
+         GLASS_SEND_STOCK)
+    edit(PANEL_DIFF_SITE, bytes.fromhex("4ef9") + _long(csyms["dt_present"]) + bytes.fromhex("4e71"),
+         "panel_diff: the whole frame once when the armed state turns, else stock's diff (dt_present)",
+         PANEL_DIFF_STOCK)
+    _need(content, FAULT_SITE + 12, bytes.fromhex("4283"), "the reporter goes on: clr.l %d3")
+    _need(content, 0x4011EE12, bytes.fromhex("487aff36"), "the reporter is registered by pea 0x4011ed4a(%pc)")
+    edit(FAULT_SITE, bytes.fromhex("4ef9") + _long(csyms["dt_fault_hook"]) + bytes.fromhex("4e714e714e71"),
+         "the exception reporter: what it was handed kept in RAM (dt_fault_hook), then its first three instructions and on",
+         FAULT_STOCK)
+    for name in ("dt_rx", "dt_poll", "dt_sw", "dt_fault_hook", "dt_glass", "dt_present", "dt_inv", "prof_isr",
+                 "prof_audio", "prof_mine", "mtg_state", "mtg_calls"):
+        layout[name] = csyms[name]              # what Wishes' emulator checks read (emu_line_redraw.py, emu_fault_record.py)
+
     # Multitone (2026-12-10): the record carrier (carrier.py, csrc/wishes), last of RIFT's own edits: every
     # memcpy / memset reference but Overbridge's and ms_frame's names the carrier's stubs
     from . import carrier

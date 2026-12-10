@@ -176,7 +176,9 @@ def ram() -> list[Extent]:
             + [Extent(RAM, SM.MIRROR, SM.MIRROR_BYTES,
                       "the sample link's mirror of the pool (csrc/sampler/link.c, v0.14)"),
                Extent(RAM, _wpg.WISH_RAM, _wpg.WISH_BYTES,
-                      "Multitone's record carrier: the records, their index and the cells for the +Drive (csrc/wishes)")])
+                      "Multitone's record carrier: the records, their index and the cells for the +Drive (csrc/wishes)"),
+               Extent(RAM, _wpg.PROF_RAM, _wpg.PROF_BYTES,
+                      "the test channel's RAM: the CPU profiler, the fault record, the debug monitor (csrc/devtest)")])
 
 
 def _main_os(original: bytes) -> bytes:

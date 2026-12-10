@@ -83,7 +83,7 @@ _Static_assert(SMP_MIRROR_BYTES >= 0x10000u + 3u * 0x10000u, "the stages fit in 
 #define TDM_TX(h) ((volatile u32 *)(0x4E6E8100u + ((u32)(h) << 11)))
 #define TDM_RX(h) ((volatile u32 *)(0x4E6E7100u + ((u32)(h) << 11)))
 
-#define PROTO 8                                 /* v0.79: MOVE (32), MOVE FOLDER (33); v0.40: FOLDER IN (30), TREE (31): folders in folders; v0.35: DROP (26); v0.31: the library (16..23); v0.22: 400 MB, the recordings' area a hole */
+#define PROTO 9                                 /* Multitone (2026-12-10): link 9 as Wishes': MOVE (77), MOVE FOLDER (78), 32 TLM and 33..43, 80 the test channel (csrc/devtest); v0.79: MOVE (32), MOVE FOLDER (33); v0.40: FOLDER IN (30), TREE (31): folders in folders; v0.35: DROP (26); v0.31: the library (16..23); v0.22: 400 MB, the recordings' area a hole */
 #define BLK_READ  ((int (*)(u32, u32, void *))0x4012C87Au)          /* (sector, bytes, buf) -> 0 ok */
 #define BLK_WRITE ((int (*)(u32, u32, const void *))0x4012CA60u)
 #define BLK_READY (*(volatile u32 *)0x4461C68Cu)                    /* the device is up */
@@ -3299,12 +3299,12 @@ static u32 pack7(const u8 *src, u32 n, u8 *dst)
     return out;
 }
 
-static void put32(u8 *p, u32 v)
+void put32(u8 *p, u32 v)                        /* (the chunk's one copy: csrc/devtest uses it too, as in Wishes) */
 {
     p[0] = v >> 24; p[1] = v >> 16; p[2] = v >> 8; p[3] = v;
 }
 
-static u32 get32(const u8 *p)
+u32 get32(const u8 *p)
 {
     return (u32)p[0] << 24 | (u32)p[1] << 16 | (u32)p[2] << 8 | p[3];
 }
@@ -3463,7 +3463,7 @@ void smp_rx(const u8 *msg, u32 len, u32 source)
         for (u32 c = 0; c < 8; c++)
             rp[r++] = dir_ok && k < POOL_SLOTS ? NAME(k)[c] : 0;
         put32(rp + r, SMP_POOL_DDR); r += 4;
-    } else if ((cmd >= 16 && cmd <= 23) || cmd == 26 || cmd == 30 || cmd == 31 || cmd == 32 || cmd == 33) {   /* v0.31 (link 5): the +Drive's library (lib.c); v0.40 30, 31; v0.79 32, 33 */
+    } else if ((cmd >= 16 && cmd <= 23) || cmd == 26 || cmd == 30 || cmd == 31 || cmd == 77 || cmd == 78) {   /* v0.31 (link 5): the +Drive's library (lib.c); v0.40 30, 31; link 9 (Multitone, as Wishes): 77 MOVE, 78 MOVE FOLDER (v0.79's 32, 33) */
         extern u32 smp_lib_rx(u32 cmd, const u8 *rq, u32 n, u8 *rp, u32 r, u8 *st);
         r = smp_lib_rx(cmd, rq, n, rp, r, &rp[3]);
     } else if (cmd == 28) {                     /* v0.39: ERASE MOD DATA, "ERASE" -> started at the */
@@ -3518,6 +3518,45 @@ void smp_rx(const u8 *msg, u32 len, u32 source)
         put32(rp + r, ok ? ((u32)h[13] << 16 | h[12]) : 0xFFFFFFFFu); r += 4;
         put32(rp + r, ok ? h[14] : 0); r += 4;
         put32(rp + r, scan_seq); r += 4;
+    } else if (cmd == 32 && n >= 3) {           /* Multitone (2026-12-10): TLM, Wishes' telemetry frame (dn2tools frame.py), */
+        u32 w[32];                              /* RIFT's figures: what it has no figure for reads 0xFFFFFFFF */
+        for (int k = 0; k < 32; k++)
+            w[k] = 0xFFFFFFFFu;
+        w[0] = 0x544C4D31u;                     /* 'TLM1' */
+        w[1] = 0x52490001u;                     /* the build id: 'RI', frame format 1 */
+        w[2] = FRAMES;
+        w[3] = periods;
+        int fresh = smp_load_seen && (int)(periods - smp_load_seen) <= 1500;
+        w[4] = fresh ? smp_load_peak : 0xFFFFFFFFu;   /* D now, permille: the last half second's peak */
+        w[10] = 0;                              /* heap walk faults: none walked */
+        w[11] = 0;                              /* no load labels */
+        u32 sk = 0;
+        for (int t = 0; t < 16; t++)
+            if (smp_skipped(t))
+                sk |= 1u << t;
+        w[15] = sk;                             /* voices skipped for time; no inserts */
+        w[16] = 0;
+        w[18] = w[19] = w[20] = 0;              /* no HOLD latch */
+        w[21] = 0;
+        if (smp_gtime_seen) {                   /* the slots' last costs (smp_vcost: cycles / 4) as Wishes' (cycles / 16) */
+            u32 cost = 0, voices = 0;
+            for (int k = 24; k < 32; k++)
+                w[k] = 0;
+            for (int t = 0; t < 16; t++) {
+                u32 c = smp_vcost[t];
+                cost += c * 4u;
+                voices += c * 4u > 8000u;      /* (dn2tools frame.py SOUNDING_CYCLES) */
+                w[24 + (t >> 1)] |= (c / 4u) << ((t & 1) ? 0 : 16);
+            }
+            w[22] = cost;
+            w[23] = voices;
+        }
+        for (int k = 0; k < 32; k++) {
+            put32(rp + r, w[k]); r += 4;
+        }
+    } else if ((cmd >= 33 && cmd <= 43 && cmd != 39) || cmd == 80) {   /* Multitone (2026-12-10): the test channel (csrc/devtest, Wishes' files): 43 PROFILE, 80 the debug monitor */
+        extern u32 dt_rx(u32 cmd, const u8 *rq, u32 n, u8 *rp, u32 r, u8 *st);
+        r = dt_rx(cmd, rq, n, rp, r, &rp[3]);
     } else if (cmd == 25) {                     /* v0.34: SCAN u32 address, u32 words -> u16 seq */
         if (n < 11) {
             rp[3] = 1;

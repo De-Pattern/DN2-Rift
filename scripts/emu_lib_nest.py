@@ -409,7 +409,7 @@ def run(cx):
 
     def mvf(f, parent):
         io["log"] = []
-        st, _r = sx(33, bytes([f, 0xFF if parent is None else parent]))
+        st, _r = sx(78, bytes([f, 0xFF if parent is None else parent]))   # link 9: MOVE FOLDER (v0.79s 33)
         return st, [s_ for s_, _d in io["log"]]
     a, _ = folder_in(None, "MV A")
     b, _ = folder_in(a, "MV B")
@@ -479,10 +479,10 @@ def run(cx):
     rows = listing(64)
     k0 = rows[0][0] if rows else None
     io["log"] = []
-    st10, _ = sx(32, struct.pack("<HB", k0, b)) if k0 is not None else (None, b"")
+    st10, _ = sx(77, struct.pack("<HB", k0, b)) if k0 is not None else (None, b"")
     w10 = len(io["log"])
     rows2 = {r[0]: r[2] for r in listing(64)}
-    st11, _ = sx(32, struct.pack("<HB", 0x3FFF, b))
+    st11, _ = sx(77, struct.pack("<HB", 0x3FFF, b))
     facts["v0.79: MOVE a sample into a folder: one sector written, listed there; a sample that isn't "
           "there refused"] = st10 == 0 and w10 == 1 and rows2.get(k0) == b and st11 == 1
     _d, par0 = tree()

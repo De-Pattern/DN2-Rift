@@ -72,6 +72,12 @@ WISH_RAM = 0x47280000
 WISH_BYTES = 0x464200                           # 4 x 8192 + 2 x 8192 x 2 + 2 x 16384 + 512 x 512 + 512 + 6 x 8192 + 512 x 8192
 assert 0x47000000 + 0x20000 <= C_LOAD and C_LOAD + C_SPAN <= WISH_RAM and WISH_RAM + WISH_BYTES <= 0x47800000, \
     "tables, renderer, carrier, the stack"
+# Multitone (2026-12-10): Wishes' test channel (csrc/devtest): the CPU profiler's state and ring, the fault record, the
+# debug monitor's RAM, at Wishes' own place (its pages.PROF_RAM): RAM stock 1.12 never writes (Wishes' rammap), above the
+# record carrier, below the stack. Nothing zeroes it at power-on (prof.c, fault.c and monitor.c check their magics).
+PROF_RAM = 0x47700000
+PROF_BYTES = 0x100000
+assert WISH_RAM + WISH_BYTES <= PROF_RAM and PROF_RAM + PROF_BYTES <= 0x47800000, "carrier, profiler, the stack"
 C_END = 0x46710000                # the platform runtime starts here
 ACTIVE_TRACK = 0x42432A6C         # byte: the UI's active track, 0..15
 KIT_POINTER = 0x800052A0          # the live kit; sound t at + 52 + 1163 t
