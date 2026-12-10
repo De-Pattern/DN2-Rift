@@ -218,6 +218,8 @@ class Layout:
         assert self.keep + 0x40 <= self.recent and self.recent + 0x40 <= self.lasttype
         self.whole = cost + _Gk.WHOLE_OFF        # RIFT v0.56: each slot's last whole block's cost (perc.guard; 16 words)
         assert self.whole >= self.lasttype + 0x40, (hex(self.whole), hex(self.lasttype))
+        from ..waverider import dsp as _dw
+        assert self.whole + 0x40 <= _dw.MNM_SCRATCH_L2 + _dw.MNM_SCRATCH_BYTES   # (REVIEW-v0.56 G-C1)
         at = scratch
         self.C = {}
         for name in _sc_order():                 # the words, the most used first (HOT_WORDS)
