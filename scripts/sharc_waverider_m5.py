@@ -7000,7 +7000,9 @@ def step_mixcut(init, sound, machines) -> dict:
     panel = fsc_audition()["20_snare_wires"][0]
     skn = SB.panel_knobs()
     fdbk = (0, 2, 3, 5, 10, 40)
-    nb = 8 * len(fdbk)
+    # (RIFT v0.55: 96 blocks, FDBK 40 from block 40 on. The guard's rest holds a voice out 32 blocks at a time; in 48
+    # a rest begun at block 28 runs past the end, and "heard again in the last 16" read it as silenced for the note)
+    nb = 8 * len(fdbk) + 48
 
     def frame(b):
         ck = CB.panel_knobs(FDBK=fdbk[min(b // 8, len(fdbk) - 1)])
@@ -7074,16 +7076,21 @@ def step_mixcut(init, sound, machines) -> dict:
             print(f"    mixcut {key}: ok={rr['ok']} skips={skips}  (SILT FASCIA CONTOUR; FDBK {fdbk} every 8)", flush=True)
             print("      " + " ".join(row), flush=True)
     def back(key, t, after=8):
-        """track T heard again in the last 16 blocks (not silenced to the end of its note)"""
+        """track T never out longer than a rest from block AFTER on (not silenced for its note). RIFT v0.55: was
+        "heard again in the last 16 blocks", which a 32-block rest (perc.guard.REST_HOLD) ending past the run failed"""
         r = heard.get(key, [])
-        return any(len(x) == 3 and x[t] == "x" for x in r[max(after, len(r) - 16):])
+        run, worst = 0, 0
+        for x in r[after:]:
+            run = run + 1 if not (len(x) == 3 and x[t] == "x") else 0
+            worst = max(worst, run)
+        return worst <= G.REST_HOLD + 9 and any(len(x) == 3 and x[t] == "x" for x in r[after:])
     checks = {"every block returns": all(o["ok"] for o in out.values()),
               "every buffer finite": all("NaN" not in o["blocks"] for o in out.values()),
               "K1: each machine heard throughout once struck (no voice left out)": out["K1 SAFE"]["skips"] == 0,
               # RIFT v0.32: a voice left out is not stolen at the second block: at three times the instructions,
               # with FASCIA struck over them, SILT and CONTOUR come back within the run (until v0.31, CONTOUR was
               # silent from FASCIA's strike to the end)
-              "K3: SILT, FASCIA and CONTOUR each heard again in the last 16 blocks (none silenced for the note)":
+              "K3: SILT, FASCIA and CONTOUR each heard, never out longer than a rest from block 8 (none silenced for the note)":
                   all(back("K3 SAFE", t) for t in range(3)),
               # RIFT v0.34 (fair turns): on LOOSE too (v0.32 left CONTOUR, last in the order, out to the end there)
               **({"K3 LOOSE: SILT, FASCIA and CONTOUR each heard again in the last 16 blocks (fair turns)":
