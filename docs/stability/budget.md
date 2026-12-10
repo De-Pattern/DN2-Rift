@@ -66,6 +66,25 @@ This decides two things for the budget:
 - A soak scene: random notes on random machines at K 1..3 for 10,000 blocks; no admitted voice is ever cut.
 - The cost table is checked against the FUNC line on the unit (the owner's checklist).
 
+## Implementation sketch (on today's code)
+
+- **Sounding** is generic, not per machine: a slot whose last measured cost is above `AUDIBLE_COST` (8,000) is sounding
+  (a walk machine that has ended its note runs its slot for almost nothing). No machine's life words are read.
+- **WORSTM**, a word per machine stamp (`STAMP`, the walk's 12 machines plus the sample machines): the running maximum of
+  the whole-block costs `after()` already measures, floored by a table from `rcost` (halved when the unit's TRK says the
+  runner over-charges). Never lowered within a session.
+- **ENTRYP**: `MARK - MARK0` at our entry, held at its peak and let down by 1/64 a block (the stock's own load moves).
+- **BUDGET = HARD - ENTRYP - margin.** HARD is today's last-resort deadline; the margin is the GUARD setting (SAFE P/16,
+  LOOSE P/32, OFF: no admission at all).
+- **At a slot's trigger** (`keep_triggers`, once a block, before the walks): the sum of WORSTM over the other sounding
+  slots plus the new slot's WORSTM. If it fits, the note starts. If not: the oldest sounding slot (the voice order the
+  walk already keeps) gets a note-off and a 2-block fade (`CLICKLESS`'s fade), and the new note starts the block after.
+- **In the walk**, `before()` asks nothing of an admitted slot: it runs. Only `past_hard` (the frame really about to run
+  out) still ends a voice, counted in KILLS and shown on the FUNC line.
+- What goes: `rest_rule`, `REST_*`, `KEEP_*`, `STRIKE_QUIET`, `TRIG_ROOM`, `STEAL_AT`/`STEAL_SHORT` by count, `STRIKE_EASE`,
+  `DEAD_COST`'s re-expectation, FORGIVE (the shared walk), the per-block expectation test. Their runner steps stay as
+  scenes with the new question (every admitted voice whole).
+
 ## Order of work
 
 1. The per-machine worst-cost words and their floor table (no behaviour change; the FUNC line shows them).
