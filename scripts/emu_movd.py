@@ -76,17 +76,17 @@ def main() -> int:
     settle()
     checks["STOCK: ... and to 16 << 8 when the knob moves"] = abs(fw(WORD) - (16 << 8)) <= 0x100
     checks["STOCK: ms_movd untouched"] = u8("ms_movd") == m0
-    # LONGHAND
+    # TAPE (RIFT v0.56; LONGHAND v0.53..v0.55)
     c.poke(lay["jmp_clip"], b"\x01")
     for k in (64, 127, 0):
         s0 = u32("ms_movd_sends")
         knob(68, k)
         words = settle(watch=True)
         got = u8("ms_movd")
-        nums[f"longhand {k}"] = {"movd": got, "sends": u32("ms_movd_sends") - s0, "words": sorted(set(words))[:4]}
-        checks[f"LONGHAND knob {k}: the word 0 in every frame"] = set(words) == {0}
-        checks[f"LONGHAND knob {k}: ms_movd follows the knob ({got})"] = abs(got - k) <= 1
-        checks[f"LONGHAND knob {k}: sent to the DSP"] = u32("ms_movd_sends") > s0
+        nums[f"tape {k}"] = {"movd": got, "sends": u32("ms_movd_sends") - s0, "words": sorted(set(words))[:4]}
+        checks[f"TAPE knob {k}: the word 0 in every frame"] = set(words) == {0}
+        checks[f"TAPE knob {k}: ms_movd follows the knob ({got})"] = abs(got - k) <= 1
+        checks[f"TAPE knob {k}: sent to the DSP"] = u32("ms_movd_sends") > s0
     # control: Pattern Volume
     knob(69, 33)
     settle()

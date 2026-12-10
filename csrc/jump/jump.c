@@ -87,7 +87,7 @@ u8 jmp_on __attribute__((section(".data"))) = 0;          /* the setting */
  * DIRECT JUMP (an older build reads bit 0 only); the DSP has it from link.c's K_SETS */
 u8 jmp_guard __attribute__((section(".data"))) = GUARD_DEFAULT;
 u8 jmp_clip_unit __attribute__((section(".data"))) = 0;   /* RIFT v0.54: the unit's last MSTR DRIVE: a project's without its own */
-u8 jmp_clip __attribute__((section(".data"))) = 0;        /* RIFT v0.51: RIFT SETTINGS' MASTER CLIP, 0 OFF, 1 ON */
+u8 jmp_clip __attribute__((section(".data"))) = 0;        /* RIFT v0.51: RIFT SETTINGS' MSTR DRIVE: 0 STOCK, 1 TAPE (v0.53..v0.55: LONGHAND) */
 extern void smp_sets_push(void);
 u8 jmp_armed __attribute__((section(".data"))) = 0;       /* a cue to take on the next tick */
 u8 jmp_pending __attribute__((section(".data"))) = 0;     /* armed by us: the switch is ours */

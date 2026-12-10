@@ -100,6 +100,12 @@ the remote as `archive/<branch>`. An engine whose model changes for an optimizat
 previous model beside the new one behind a switch (as `mverb.program.FAST`) until a later release
 retires it. The bench (DN2-Rift-bench) pins the emulators and the released source in `setup.sh`.
 
+**Everything on GitHub (owner, 2026-12-09).** After a lost context or disk, the work must pick up exactly where it
+stopped. So: push every working branch at each commit; keep the bench's `RESUME.md` current at each release and big
+step (read it first in a new session); run the bench's `tools/backup_now.sh` at each release and big step (worktrees'
+uncommitted changes, the session's scripts, drafts and renders; never stock firmware). A feature replaced keeps its
+previous implementation behind a switch, so it can be put back.
+
 ## Discord feedback (owner, 2026-11-26)
 
 Twice a week a scheduled analyst reads what is new in the Discord server and commits this

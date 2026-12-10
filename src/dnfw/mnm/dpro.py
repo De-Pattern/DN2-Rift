@@ -469,15 +469,13 @@ def _build_one(p: Prog, L: C.Layout) -> None:
     p.ifz(1, "EQ", main0, mainl)
     # j, l, w move on
     p.ld(2, G["j"])
-    p.iconst(12, 1)
-    p.iop(2, 12, "+", 2)
+    p.inc(2)                          # RIFT v0.56: was R12 = 1; R2 += R12
     p.ld(3, W["n2"])
 
     def wrap():
         p.iconst(2, 0)
         p.ld(1, G["l"])
-        p.iconst(12, 1)
-        p.iop(1, 12, "+", 1)
+        p.inc(1)                          # RIFT v0.56: was R12 = 1; R1 += R12
         p.iconst(12, 10)
 
         def nextwave():

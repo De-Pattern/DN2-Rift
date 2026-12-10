@@ -195,6 +195,17 @@ MIX_BUF = 0x268438                         # the main mix: filled after our code
 # preview goes in, so a preview is never recorded) and the recorder's MAIN reads this: the
 # block before, L 32 floats then R 32 (dnfw.waverider.dsp.MAIN_TAP_L2)
 MAIN_TAP = 0x200A9000
+# RIFT v0.56: MSTR DRIVE's words, in the tap's unused second half (0x100 bytes, zeros at load; the tap is 64 floats).
+# Until v0.55 its glide words were the sample scratch's 66th..69th, which lie on REC_STAGE (the scratch is 64 words):
+# the recorder's staged block, every block, overwrote LONGHAND's glide start. Here: the glide (Longhand's g and w,
+# TAPE's two gains) and their steps, the saved registers TAPE uses, and TAPE's state, 16 words a channel
+MDRV = MAIN_TAP + 0x100
+MDRV_WORDS = ("pvg", "pvw", "pvdg", "pvdw", "pvs4", "pvs5", "pvs6", "pvs7", "pvs8", "pvs9", "pvs10", "pvs11",
+              "pvsi4", "pvsi12")
+MDRV_AT = {w: MDRV + 4 * k for k, w in enumerate(MDRV_WORDS)}
+MDRV_CH = MDRV + 0x40                       # channel c's TAPE state at + 0x40 c: (B) roller, head bump, its biquad's
+MDRV_CH_BYTES = 0x40                        # 2, the input biquad's 2; (A) the same 6; ADClip's last, ClipSoftly's last
+assert 4 * len(MDRV_WORDS) <= 0x40 and MDRV_CH + 2 * MDRV_CH_BYTES <= MAIN_TAP + 0x200
 TRK_BUF = 0x259F68                         # track t's audio, panned, the last block's: L at
 TRK_STRIDE = 0x100                         # + 0x100 k, R at + 0x80 (Overbridge's per-track source B),
 TRK_ROUTE = 0x257898                       # k = the s16 at TRK_ROUTE + 2t (the ColdFire's slot map)

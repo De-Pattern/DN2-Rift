@@ -330,8 +330,7 @@ class CG(OP.OG):
         self.ld(0, c("sf"))
         p.trunc(0, 0)
         p.st(C["s0"], 0)
-        p.iconst(12, 1)
-        p.iop(0, 12, "+", 0)
+        p.inc(0)                          # RIFT v0.56: was R12 = 1; R0 += R12
         p.iconst(12, 7)
         p.iop(0, 0, "AND", 12)
         p.st(C["s1"], 0)

@@ -459,8 +459,7 @@ class SG(OP.OG):
         """m = m + 1 if m + 1 < n else 0 (an int word)"""
         p = self.p
         self.ld(9, m)
-        p.iconst(12, 1)
-        p.iop(9, 12, "+", 9)
+        p.inc(9)                          # RIFT v0.56: was R12 = 1; R9 += R12
         p.iconst(12, n)
         p.if_(9, "GE", 12, lambda: p.iconst(9, 0), kind="i")
         self.st(m, 9)
@@ -2160,8 +2159,7 @@ class SG(OP.OG):
             self.powf("pw", c("uu"), k(0.5) + c("pos") * k(1.5))
             self.ev(c("pw") * (k(1.0) + c("part") * k(6.0)), 0)
             p.trunc(0, 0)
-            p.iconst(12, 1)
-            p.iop(0, 12, "+", 0)
+            p.inc(0)                          # RIFT v0.56: was R12 = 1; R0 += R12
             p.iconst(12, 0)
             p.float_(0, 0, 12)
             p.st(C["khf"], 0)
@@ -2446,8 +2444,7 @@ class SG(OP.OG):
 
                 def strikes():
                     def tick():
-                        p.iconst(12, 1)
-                        p.iop(4, 12, "+", 4)
+                        p.inc(4)                          # RIFT v0.56: was R12 = 1; R4 += R12
                         p.sti(R("scnt"), 3, 4)
 
                         def add():
@@ -2480,8 +2477,7 @@ class SG(OP.OG):
                 p.iop(8, 8, "+", 7)
                 p.seti(1, 8)
                 p.sti(0, 1, 4)
-                p.iconst(12, 1)
-                p.iop(5, 12, "+", 5)
+                p.inc(5)                          # RIFT v0.56: was R12 = 1; R5 += R12
                 p.iconst(12, NSL)
                 p.if_(5, "GE", 12, lambda: p.iconst(5, 0), kind="i")
                 p.sti(R("sw"), 3, 5)
@@ -2663,8 +2659,7 @@ class SG(OP.OG):
 
         def faded():
             p.ld(1, C["si"])
-            p.iconst(12, 1)
-            p.iop(1, 12, "+", 1)
+            p.inc(1)                          # RIFT v0.56: was R12 = 1; R1 += R12
             p.iconst(12, 0)
             p.float_(1, 1, 12)
             p.fconst(2, 1.0 / LV.SUB)

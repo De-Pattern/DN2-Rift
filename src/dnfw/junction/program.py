@@ -867,8 +867,7 @@ class JG(OP.OG):
         def fewer():                            # QNTY under 64: NQ = 1 + int(k 5/64) oscillators
             self.ev(w(e(16) * k(5.0 / 64.0)), 0)
             p.trunc(0, 0)
-            p.iconst(12, 1)
-            p.iop(0, 12, "+", 0)
+            p.inc(0)                          # RIFT v0.56: was R12 = 1; R0 += R12
             p.st(self.L.C["cnt1"], 0)
             for i in range(LV.M_OSC):
                 self.ld(0, self.ci("cnt1"))

@@ -422,8 +422,7 @@ class TG(OP.OG):
             self.rec_addr(0)
             p.sti(PR["cpa"], 3, 0)
             p.ld(0, C["kj"])
-            p.iconst(12, 1)
-            p.iop(0, 12, "+", 0)
+            p.inc(0)                          # RIFT v0.56: was R12 = 1; R0 += R12
             p.iconst(12, N)
             p.if_(0, "GE", 12, lambda: p.iconst(0, 0), kind="i")
             self.rec_addr(0)

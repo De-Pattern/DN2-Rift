@@ -108,7 +108,7 @@ PAGES = [
                  ("BUZZ", "Snare-wire / sitar-style contact rattle."),
                  ("WATR", "Gurgling upper spectral water tones."),
                  ("VARY", "Per-hit change; less machine-gun repeat.")))],
-         first=("MARIMBA", "BODA BAR -> TYPA STRIKE -> HARD 50 -> DAMP 40"), foot="KNOB BY KNOB"),
+         first=("MARIMBA", "BODA BAR -> TYPA STRIKE -> HARD 50 -> DAMP 40. (It starts on a vibraphone, which rings out with the key held.)"), foot="KNOB BY KNOB"),
     dict(id="organ", title="ORGAN", tag="SYNTH MACHINE", logo="organ",
          sub="Each drawbar changes a pipe rank; other pages add breath, attack, chorus and motion.",
          panels=[("knobs", "SYN1 / RANKS", "DRAWBAR LEVELS", K(
@@ -303,7 +303,7 @@ PAGES = [
                  ("FORM", "A formant, low <- -> high."), ("WARP", "In tune <- -> pushed off."),
                  ("BED", "Noise floor."), ("RING", "Neighbours ring-modulated."))),
              ("knobs", "SYN3 / TIME", "BIRTH AND DEATH", K(
-                 ("BRTH", "Attack."), ("DETH", "Ring time; 127 holds."),
+                 ("BRTH", "Attack."), ("DETH", "Ring time; 127 holds (its start, v0.55)."),
                  ("SPRD", "Partials enter one by one."), ("FLOW", "MRPH moves by itself."),
                  ("SETL", "Settles <- -> falls apart."), ("SEED", "Another matter, same knobs."),
                  ("DRV", "Drive."), ("VELS", "Velocity: darker <- -> brighter.")))],

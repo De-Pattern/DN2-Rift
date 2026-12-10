@@ -638,8 +638,7 @@ def out_guard(p: Prog, L: M.Layout) -> None:
         from . import guard as G
         p.comment("v0.34: the guard's record: count, slot | type << 8, the mask")
         p.ld(1, G.BLOWN_COUNT)
-        p.iconst(12, 1)
-        p.iop(1, 12, "+", 1)
+        p.inc(1)                          # RIFT v0.56: was R12 = 1; R1 += R12
         p.st(G.BLOWN_COUNT, 1)
         p.ld(1, C["type"])
         p.lsh(1, 1, 8)
@@ -972,8 +971,7 @@ def program(L: M.Layout, rings_sw: int, prefix: str = "pk") -> str:
         M.vs(p, "on", 0)
         p.place(nxt)
         p.ld(0, L.md.mnm.scratch + PERC_I)
-        p.iconst(12, 1)
-        p.iop(0, 12, "+", 0)
+        p.inc(0)                          # RIFT v0.56: was R12 = 1; R0 += R12
         p.st(L.md.mnm.scratch + PERC_I, 0)
         p.iconst(12, 16)
         p.e("COMP(R0, R12);")

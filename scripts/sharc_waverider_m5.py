@@ -505,7 +505,12 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None):
             else:
                 hooks[k] = fn
         f = fixups(hooks)
-        r = m4.unpack_call(state, frames(b))
+        # RIFT v0.55 (QA's reply of 2026-12-09: the stack walked down 288 bytes a block, so near block 350 the C stack
+        # reached the audio's buffers and a return was overwritten): every block called on the first block's stack top,
+        # as the coupled harness does (a unit's caller pops its frame each block)
+        if b == 0:
+            i7_0 = m2.word_reg(state, "I7")
+        r = m4.unpack_call(state, frames(b), i7=i7_0)
         t0 = time.perf_counter()
         res = fx.run(r, 8_000_000, f)
         wall += time.perf_counter() - t0
@@ -733,7 +738,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,koff,qwrap,dtail,dkept,dstrike,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -920,6 +925,8 @@ def main(argv=None):
                                lambda: step_dkept(warm(), sound, machines)),
                               ("dstrike", "3E-B1: a JUNCTION strike expected at its last measured strike of the TYPE, not the table; controls (RIFT v0.54)",
                                lambda: step_dstrike(warm(), sound, machines)),
+                              ("grest", "the guard's rest: an overloaded walk voice out 32 blocks and back 64, not one in three; K 1.5 untouched (RIFT v0.55)",
+                               lambda: step_grest(warm(), sound, machines)),
                               ("koff", "a kept note-off is not delivered to a slot with a note that block (K-B1; RIFT v0.52)",
                                lambda: step_koff(warm(), sound, machines)),
                               ("fdead", "QA's Finding A: a held FASCIA note the deadline met once plays on from the next block, a control (RIFT v0.52)",
@@ -3406,8 +3413,9 @@ def step_pvmix(snap, m2mach, m5: Image, stock: Image) -> dict:
         return [mem.get(SM.MIX_BUF + 4 * k) for k in range(64)], mem.get(C["pva"]), mem.get(C["pvn"])
 
     own = {C[w] for w in ("pva", "pvn", "pvk", "pvs0", "pvs1", "pvs2", "pvs3", "pvs12", "pvs13", "pvsi", "pvsa",
-                          "pvl0", "pvln", "pvg", "pvw", "pvdg", "pvdw")}
+                          "pvl0", "pvln")}
     own |= {SM.MAIN_TAP + 4 * k for k in range(64)}     # v0.37: the MAIN tap is the preview's too
+    own |= set(range(SM.MDRV, SM.MDRV + 0x100, 4))     # RIFT v0.56: MSTR DRIVE's words (the glide, the saves, TAPE's)
     out, checks = {}, {}
     # v0.59 MON: on, IN, armed (1) / recording (2): the input added; off, MAIN (1), a track (2),
     # idle (0) or done (3): nothing (each its own case, so a MON that ignored any of them fails)
@@ -3477,8 +3485,8 @@ def step_pvmix(snap, m2mach, m5: Image, stock: Image) -> dict:
         rs, hs, _ = run(stock, 0, want)
         ok = hs[0] == "stop" and hm[0] == "stop"
         got = mix(rm)
-        on = sets[0] == SM.SETS_MAGIC and bool(sets[2] & 1)
-        checks[f"{name}: the mix as the model's"] = ok and got == want
+        on = sets[0] == SM.SETS_MAGIC and bool(sets[2] & 1) and SP.LONGHAND   # (RIFT v0.56: LONGHAND's code out: its
+        checks[f"{name}: the mix as the model's"] = ok and got == want       # word, bit 0, leaves the mix as stock)
         diffk = {k for k in set(rs.state.uregs) | set(rm.state.uregs) if rs.state.uregs.get(k) != rm.state.uregs.get(k)}
         # (the clip's loop runs the emulator's multiplier on data it merges at the loop's head: it may leave ASTATX's
         # MN/MV/MU/MI (bits 6..9) not known after pvmix restores ASTAT, which the hardware restores whole. Allowed
@@ -3505,6 +3513,103 @@ def step_pvmix(snap, m2mach, m5: Image, stock: Image) -> dict:
             checks[f"{name}: the MAIN tap holds the driven mix (what is heard)"] = ok and tap == want
         else:
             checks[f"{name}: the mix untouched"] = ok and got == loud and want == loud
+
+    # RIFT v0.56 MSTR DRIVE TAPE (the SETS word 2 | the knob << 8): block after block, the state carried (TAPE's
+    # rollers, head bumps, biquads and clips, and the glide, in SM.MDRV) from each emulated block to the next as the
+    # model carries it: every block's mix as the model's bit for bit, never past ClipSoftly's 0.955, the MAIN tap
+    # the driven mix, every register as stock's (ASTATX's multiplier flags as above). The blocks: a sine at -1 dBFS,
+    # then -2..+2 (6 dB past full scale), then silence (the state's tail), the knob moving between them
+    import math as _m
+    MD0, MD1 = SM.MDRV, SM.MDRV + 0x100
+    blocks = [[fbits(0.89 * _m.sin(2 * _m.pi * (k % 32) / 32 * (1 + k // 32))) for k in range(64)], loud,
+              [fbits(0.89 * _m.sin(2 * _m.pi * 3 * (k % 32) / 32 + 1.0)) for k in range(64)], [0] * 64]
+    nanb = list(blocks[0])
+    nanb[5] = 0x7FC00000                         # (REVIEW-v0.56 T-B1: one NaN in the left channel)
+    for kn_seq, blks in (((0, 0, 0, 0), blocks), ((127, 127, 127, 127), blocks), ((64, 127, 30, 300), blocks),
+                         ((64, 64, 64, 64), [blocks[0], nanb, blocks[2], blocks[2]])):
+        from dnfw.perc.dsl import Mem
+        mem = Mem(lambda a: 0)
+        carry = {}
+        tname = f"TAPE knobs {'/'.join(map(str, kn_seq))}" + (" (a NaN in block 1)" if blks is not blocks else "")
+        good = True
+        for b, (blk, kn) in enumerate(zip(blks, kn_seq)):
+            sets = (SM.SETS_MAGIC, 1, 2 | kn << 8)
+            poke_sets(mem.put, sets)
+            for k in range(64):
+                mem.put(SM.MIX_BUF + 4 * k, blk[k])
+            mem.put(C["pvn"], 0)
+            SP.pvmix_run(L, mem)
+            want = [mem.get(SM.MIX_BUF + 4 * k) for k in range(64)]
+            r = init_on(snap, m2mach, m5).fresh_call(dsp.PVMIX_SITE_SW, regs=regs)
+            for a_, v_ in carry.items():
+                m2.poke(r.state, a_, v_)
+            poke_sets(lambda a, v: m2.poke(r.state, a, v), sets)
+            for k in range(64):
+                m2.poke(r.state, SM.MIX_BUF + 4 * k, blk[k])
+            m2.poke(r.state, C["pvn"], 0)
+            hm = fx.run(r, 400000, fx.Fixups(), stop_at=[0x1C9D3F])
+            if hm[0] == "stop":
+                if r.state.call_stack and r.state.call_stack[-1] == dsp.PVMIX_SW + (len(dsp.pvmix_object()) - 6) // 2:
+                    r.state.call_stack[-1] = 0x1C9FDB
+                hm = fx.run(r, 200000, fx.Fixups(), stop_at=[0x1C9FDB])
+            rs, hs, _ = run(stock, 0, want)
+            ok = hs[0] == "stop" and hm[0] == "stop"
+            got = mix(r)
+            saves = {SM.MDRV_AT[w] for w in SM.MDRV_WORDS if w.startswith("pvs")}   # (the registers' saves: the
+            st_at = [a_ for a_ in range(MD0, MD1, 4) if a_ not in saves]            # model runs no save)
+            st_m = [m2.word(r.state, a_) or 0 for a_ in st_at]
+            st_w = [mem.get(a_) for a_ in st_at]
+            carry = dict(zip(st_at, st_m))
+            diffk = {k for k in set(rs.state.uregs) | set(r.state.uregs) if rs.state.uregs.get(k) != r.state.uregs.get(k)}
+            ax = 118
+            a_s, a_m = rs.state.uregs.get(ax), r.state.uregs.get(ax)
+            # (the NaN case: STKYX's sticky invalid bit, 120, set by the NaN itself, as any float op on it sets it;
+            # TAPE reads no sticky flag and nothing here enables a float exception)
+            stky = {fx.UREG_CODES["STKYX"]} if blks is not blocks and b == 1 else set()
+            astat_ok = (diffk <= {ax} | stky and (ax not in diffk or (hasattr(a_s, "mask") and hasattr(a_m, "mask")
+                        and (a_s.bits & a_s.mask & a_m.mask) == (a_m.bits & a_s.mask & a_m.mask)
+                        and (a_s.mask & ~a_m.mask & 0xFFFFFFFF) & ~0x3C0 == 0)))
+            ys = [fval(w) for w in got]
+            tap = [m2.word(r.state, SM.MAIN_TAP + 4 * k) or 0 for k in range(64)]
+            this = {"the mix as the model's": ok and got == want,
+                    "TAPE's state and the glide as the model's": ok and st_m == st_w,
+                    "never past ClipSoftly's 0.955": ok and max((abs(y) for y in ys if math.isfinite(y)), default=0) <= 0.9549926,
+                    "the MAIN tap the driven mix": ok and tap == want,
+                    "every register as stock's (ASTATX's multiplier flags: see above)": ok and astat_ok}
+            if blks is not blocks and b >= 2:      # (the NaN's channel wiped at the end of block 1, TAPE from zero)
+                this["finite again from the block after the NaN's"] = ok and all(math.isfinite(y) for y in ys)
+            if b == 3 and blks is blocks:
+                # (Tape's head bump rings down over a second or so, as airwindows' own: under -20 dBFS here)
+                this["silence in: only the head bump's ring-down (under -20 dBFS)"] = ok and max(abs(y) for y in ys) < 0.1
+            for k_, v_ in this.items():
+                if not v_:
+                    good = False
+                    checks[f"{tname}: block {b}: {k_}"] = False
+            out[f"{tname} block {b}"] = {"peak": max(abs(y) for y in ys) if ys else None,
+                                        "regs_differing": sorted(str(k) for k in diffk)}
+        checks[f"{tname}: four blocks, state carried: each block's mix and state as the model's, never past 0.955, "
+               "the tap the driven mix, every register as stock's"] = good
+    # RIFT v0.56: MSTR DRIVE's glide no longer sits on REC_STAGE (v0.53..v0.55 had it there: the recorder's staged block
+    # overwrote its start every block): the second of two TAPE blocks (the knob moving) is the same with audio in the stage
+    def two_blocks(junk):
+        carry = {}
+        for b in range(2):
+            r = init_on(snap, m2mach, m5).fresh_call(dsp.PVMIX_SITE_SW, regs=regs)
+            for a_, v_ in carry.items():
+                m2.poke(r.state, a_, v_)
+            poke_sets(lambda a, v: m2.poke(r.state, a, v), (SM.SETS_MAGIC, 1, 2 | (40 if b == 0 else 120) << 8))
+            for k in range(64):
+                m2.poke(r.state, SM.MIX_BUF + 4 * k, loud[k])
+            if b == 1 and junk:
+                for k in range(32):
+                    m2.poke(r.state, SM.REC_STAGE + 4 * k, fbits(0.3 - 0.02 * k))
+            m2.poke(r.state, C["pvn"], 0)
+            fx.run(r, 200000, fx.Fixups(), stop_at=[0x1C9D3F])
+            carry = {a_: (m2.word(r.state, a_) or 0) for a_ in range(MD0, MD1, 4)}
+        return mix(r)
+    clean, junked = two_blocks(False), two_blocks(True)
+    checks["TAPE, a second block with the recorder's stage full of audio: the same mix as with it empty "
+           "(the glide's words off REC_STAGE)"] = clean == junked and any(w != x for w, x in zip(clean, loud))
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 
@@ -6708,6 +6813,127 @@ def step_dstrike(init, sound, machines) -> dict:
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 
+def step_grest(init, sound, machines) -> dict:
+    """RIFT v0.55 (the owner, 2026-12-09, render D; QA's guard-cadence note): the guard's rest. QA's scene of 2026-12-08:
+    STRATA (t1) and the FASCIA pad 08_glass_harmonica (t4) held from block 2, JUNCTION HAT OPEN 127 (t2) and CYMBAL
+    RING 127 (t3) struck at block 8, SAFE. At K 2 (the overload: v0.53..v0.54 left the pad out one block in three, a
+    500 Hz chop) no track changes between sounding and silent more than twice in any 64 blocks after the hit, the pad
+    rests and comes back (out at least 24 blocks in a row, back at least 48), and the deadline ends nothing. At K 1.5
+    every track sounds every block from its note on (the rest costs nothing where the frame has room). The check's
+    control: v0.54's row (x x . repeated) fails it. 300 blocks"""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    from dnfw.strata import bench as SB              # noqa: PLC0415
+    from dnfw.junction import bench as DB            # noqa: PLC0415
+    from dnfw.fascia import bench as FB              # noqa: PLC0415
+    P = 666_667
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    pad = fsc_audition()["08_glass_harmonica"][0]
+    skn = SB.panel_knobs()
+    hat = DB.panel_knobs("HAT", OPEN=127, DEC=127)
+    cym = DB.panel_knobs("CYMBAL", RING=127, DEC=127)
+    nb, hit = 300, 8
+    checks, out = {}, {}
+
+    def flips(row, lo, hi):
+        return max((sum(1 for i in range(a + 1, min(a + 64, hi)) if row[i] != row[i - 1]) for a in range(lo, max(lo + 1, hi - 63))),
+                   default=0)
+
+    def runs(row, ch):
+        r, best, cur = [], 0, 0
+        for x in row:
+            cur = cur + 1 if x == ch else 0
+            best = max(best, cur)
+        return best
+    for K in (2.0, 1.5, 2.5):                  # (RIFT v0.56, REVIEW-v0.55 K-B1: K 2.5, past what a rest absorbs)
+        b_now = {"b": 0}
+        kills = []
+
+        def frame(b):
+            fo = base_frame(sound, machines, t0=FSM.TYPE, trigger=False)
+            trig = []
+            fo.header(FR.MACHINE, 1, STRP.TYPE)
+            for w, ride in zip(SB.knobs_words(skn), SB.RIDES):
+                fo.param(1, FSM.SLOTS[ride][1], w)
+            fo.header(FR.NOTE, 1, FB.note_word(48.0))
+            fo.header(FSP.VEL_OFFSET, 1, 127 << 8)
+            fo.header(FR.MACHINE, 4, FSM.TYPE)
+            for c_, word in FB.panel_words(pad).items():
+                fo.param(4, FSM.SLOTS[c_][1], word)
+            fo.header(FR.NOTE, 4, FB.note_word(55.0))
+            fo.header(FSP.VEL_OFFSET, 4, FB.vel_word(0.9))
+            if b == 2:
+                trig += [1, 4]
+            for t, kn in ((2, hat), (3, cym)):
+                fo.header(FR.MACHINE, t, DDP.TYPE)
+                for w, ride in zip(DB.knobs_words(kn), DB.RIDES):
+                    fo.param(t, FSM.SLOTS[ride][1], w)
+                fo.header(FR.NOTE, t, FB.note_word(60.0))
+                fo.header(FSP.VEL_OFFSET, t, 127 << 8)
+                if b == hit:
+                    trig.append(t)
+            for t in trig:
+                fo.trigger(t, masks=(34,))
+            return fo.to_bytes()
+
+        def clock(r, K=K):
+            base = (b_now["b"] + 1) * P
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r, K=K):
+            kills.append(m2.word(r.state, G.KILLS) or 0)
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, SMg.SETS_MAGIC)
+            m2.poke(r.state, sets + 4, 0)          # SAFE
+        hooks = {dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+
+        def fb(b):
+            b_now["b"] = b
+            return frame(b)
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        rr.pop("state", None)
+        rows = {t: "" for t in range(1, 5)}
+        for b in range(len(rr.get("fsc", []))):
+            fv = rr["fsc"][b]
+            for t in rows:
+                rows[t] += "x" if t in fv and V.peak(fv[t]["out"]) > 1e-4 else "."
+        n = len(rows[1])
+        kn = (kills[-1] - kills[0]) if len(kills) > 1 else 0
+        out[f"K {K}"] = {"blocks": n, "kills": kn, "rows": rows, "halt": rr.get("halt")}
+        for t, r_ in rows.items():
+            print(f"    grest K {K} t{t}: {r_}", flush=True)
+        name = f"K {K}"
+        checks[f"{name}: {nb} blocks run"] = n >= nb
+        checks[f"{name}: the deadline ends nothing"] = kn == 0
+        if K == 2.0:
+            # (RIFT v0.55's qwrap fix: no rest starts within G.STRIKE_QUIET blocks of a strike, where a burst and a
+            # steady overload look alike; so the hit's own blocks may dip block by block, as v0.54 did, and the count
+            # starts after them)
+            q0 = hit + G.STRIKE_QUIET + 2
+            for t, r_ in rows.items():
+                checks[f"{name}: t{t} changes state at most twice in any 64 blocks from {q0} (the hit + its quiet)"] = flips(r_, q0, n) <= 2
+                if t != 4:                         # (REVIEW-v0.55 G-C1: a track that never sounds would pass the count)
+                    checks[f"{name}: t{t} sounds every block from {q0}"] = "." not in r_[q0:n]
+            pr = rows[4][q0:]
+            checks[f"{name}: the pad rests at least 24 blocks in a row and is back at least 48"] = (
+                runs(pr, ".") >= 24 and runs(pr[pr.find("."):], "x") >= 48)
+        elif K == 1.5:
+            for t, r_ in rows.items():
+                start = 3 if t in (1, 4) else hit + 1
+                checks[f"{name}: t{t} sounds every block from its note"] = "." not in r_[start:n]
+        # (K 2.5: a kept voice tested against HARD is left out where it cannot end by it: the deadline ends nothing,
+        # above; v0.55's blind keep killed it on most blocks there, by QA's arithmetic)
+    v54 = "xx." * 100
+    checks["control: v0.54's one block in three fails the 64-block check"] = flips(v54, 0, len(v54)) > 2
+    for k, v in checks.items():
+        print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
 def step_koff(init, sound, machines) -> dict:
     """RIFT v0.52 (its review's second pass, K-B1): a note-off kept from a left-out block (KEPT_OFF) is not delivered to a
     slot that has a note on the block it would be: a note wins. SILT on track 0 struck at block 2 and bowed (its lines clear
@@ -6782,7 +7008,9 @@ def step_mixcut(init, sound, machines) -> dict:
     panel = fsc_audition()["20_snare_wires"][0]
     skn = SB.panel_knobs()
     fdbk = (0, 2, 3, 5, 10, 40)
-    nb = 8 * len(fdbk)
+    # (RIFT v0.55: 96 blocks, FDBK 40 from block 40 on. The guard's rest holds a voice out 32 blocks at a time; in 48
+    # a rest begun at block 28 runs past the end, and "heard again in the last 16" read it as silenced for the note)
+    nb = 8 * len(fdbk) + 48
 
     def frame(b):
         ck = CB.panel_knobs(FDBK=fdbk[min(b // 8, len(fdbk) - 1)])
@@ -6856,16 +7084,21 @@ def step_mixcut(init, sound, machines) -> dict:
             print(f"    mixcut {key}: ok={rr['ok']} skips={skips}  (SILT FASCIA CONTOUR; FDBK {fdbk} every 8)", flush=True)
             print("      " + " ".join(row), flush=True)
     def back(key, t, after=8):
-        """track T heard again in the last 16 blocks (not silenced to the end of its note)"""
+        """track T never out longer than a rest from block AFTER on (not silenced for its note). RIFT v0.55: was
+        "heard again in the last 16 blocks", which a 32-block rest (perc.guard.REST_HOLD) ending past the run failed"""
         r = heard.get(key, [])
-        return any(len(x) == 3 and x[t] == "x" for x in r[max(after, len(r) - 16):])
+        run, worst = 0, 0
+        for x in r[after:]:
+            run = run + 1 if not (len(x) == 3 and x[t] == "x") else 0
+            worst = max(worst, run)
+        return worst <= G.REST_HOLD + 9 and any(len(x) == 3 and x[t] == "x" for x in r[after:])
     checks = {"every block returns": all(o["ok"] for o in out.values()),
               "every buffer finite": all("NaN" not in o["blocks"] for o in out.values()),
               "K1: each machine heard throughout once struck (no voice left out)": out["K1 SAFE"]["skips"] == 0,
               # RIFT v0.32: a voice left out is not stolen at the second block: at three times the instructions,
               # with FASCIA struck over them, SILT and CONTOUR come back within the run (until v0.31, CONTOUR was
               # silent from FASCIA's strike to the end)
-              "K3: SILT, FASCIA and CONTOUR each heard again in the last 16 blocks (none silenced for the note)":
+              "K3: SILT, FASCIA and CONTOUR each heard, never out longer than a rest from block 8 (none silenced for the note)":
                   all(back("K3 SAFE", t) for t in range(3)),
               # RIFT v0.34 (fair turns): on LOOSE too (v0.32 left CONTOUR, last in the order, out to the end there)
               **({"K3 LOOSE: SILT, FASCIA and CONTOUR each heard again in the last 16 blocks (fair turns)":
