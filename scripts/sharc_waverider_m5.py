@@ -6482,7 +6482,9 @@ def step_soak(init, sound, machines, seed: int = 1, nb: int = 300) -> dict:
 
 
 def step_mswitch(init, sound, machines) -> dict:
-    """Stabilization (a tester's video on v0.48, 2026-12-10): a one-note pattern on track 4 (a note every 10 blocks) while
+    """Stabilization (after a tester's video on v0.48, 2026-12-10; NOT a reproduction of it: v0.51's tree passes this too,
+    so the video's cause lies outside a DSP-only scene, likely MACHINE SEL on the ColdFire; kept as a regression scene):
+    a one-note pattern on track 4 (a note every 10 blocks) while
     the track's machine is switched every 20 blocks, FASCIA and a stock machine in turn, four times each. Every FASCIA
     turn must be heard from its first note to the switch. Case "loaded late": the first block of each FASCIA turn far
     past the deadline (K 40), as a machine's load can be (v0.48..v0.51 silenced the voice for its note there, so FASCIA
