@@ -238,12 +238,47 @@ def analyse() -> dict:
         out["overlaps"].append({"lo": f"{lo:#x}", "hi": f"{hi:#x}", "bytes": hi - lo, "who": who,
                                 "shared": known(lo), "examples": ex})
     out["clashes"] = [o for o in out["overlaps"] if not o["shared"]]
+    # the footprint against the reviewed baseline (docs/memmap-footprint.json): a word an object touches outside every
+    # span recorded for it is new memory for that object, to be reviewed (the LONGHAND bug was pvmix reaching words it
+    # had never used before)
+    base = footprint_baseline()
+    new = {}
+    if base is not None:
+        for o, ws in per_obj.items():
+            spans = base.get(o, [])
+            outside = [w for w in ws if not any(lo <= w < hi for lo, hi in spans)]
+            if outside:
+                new[o] = [(f"{lo:#x}", f"{hi:#x}") for lo, hi in ranges(outside)]
+    out["new_footprint"] = new
+    out["spans"] = {o: [(f"{lo:#x}", f"{hi:#x}") for lo, hi in coalesce(ws)] for o, ws in per_obj.items()}
     return out
+
+
+GAP = 0x40                                        # words this close are one span (a scene may touch every other word)
+
+
+def coalesce(words: list[int]) -> list[tuple[int, int]]:
+    out = []
+    for lo, hi in ranges(words):
+        if out and lo - out[-1][1] <= GAP:
+            out[-1][1] = hi
+        else:
+            out.append([lo, hi])
+    return [tuple(x) for x in out]
+
+
+def footprint_baseline():
+    p = ROOT / "docs/memmap-footprint.json"
+    if not p.exists():
+        return None
+    return {o: [(int(lo, 16), int(hi, 16)) for lo, hi in spans] for o, spans in json.loads(p.read_text())["spans"].items()}
 
 
 def main(argv=None) -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--out", type=pathlib.Path, default=ROOT / "out/memmap.json")
+    p.add_argument("--write-baseline", action="store_true",
+                   help="with --merge: record the merged footprint as docs/memmap-footprint.json (after review)")
     p.add_argument("--merge", nargs="+", type=pathlib.Path,
                    help="no run: merge the raw traces of earlier runs (their --out files) and report")
     a, rest = p.parse_known_args(argv)
@@ -258,7 +293,14 @@ def main(argv=None) -> int:
                     touched[w] = touched.get(w, 0) | bits
             for w, ex in json.loads(f.read_text()).get("raw_where", {}).items():
                 where[int(w, 16)] = (where[int(w, 16)] + [tuple(e) for e in ex])[:6]
-        return report(a.out, 0)
+        rc = report(a.out, 0)
+        if a.write_baseline:
+            res = json.loads(a.out.read_text())
+            (ROOT / "docs/memmap-footprint.json").write_text(json.dumps(
+                {"note": "each RIFT DSP object's reviewed footprint (word spans, GAP-coalesced), from sharc_memmap.py's "
+                         "merged traces; a word outside its object's spans is reported as new memory",
+                 "spans": res["spans"]}, indent=1))
+        return rc
     import sharc_waverider_m5 as G
     bind = G.fx.bind
 
@@ -294,8 +336,10 @@ def report(out: pathlib.Path, rc: int) -> int:
     print(f"  {len(res['overlaps'])} overlapping ranges, {len(res['clashes'])} not listed as shared:")
     for o in res["clashes"][:60]:
         print(f"   {o['lo']}..{o['hi']} ({o['bytes']} B) {o['who']}  e.g. {o['examples'][:3]}")
+    for o, rs in res["new_footprint"].items():
+        print(f"  NEW memory for {o}: {rs[:8]}{' ...' if len(rs) > 8 else ''}")
     print(f"  written to {a_out}")
-    return 1 if res["clashes"] else 0
+    return 1 if res["clashes"] or res["new_footprint"] else 0
 
 
 if __name__ == "__main__":

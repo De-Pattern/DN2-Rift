@@ -15,6 +15,12 @@ the parameters) are inputs, not clashes.
 **Proven:** on v0.55's tree it reports LONGHAND's glide words (pvmix) on the recorder's stage (smp),
 `0x2df804..0x2df814`, unprompted: the buzz the owner heard, fixed in v0.56. On v0.56's tree that overlap is gone.
 
+**New memory.** `docs/memmap-footprint.json` is each object's reviewed footprint (word spans) from the merged traces of
+v0.56's tree. A later run that finds an object touching a word outside its spans reports it as NEW memory, and the
+check fails until the change is reviewed and the baseline rewritten (`--merge ... --write-baseline`) in the same
+commit. Checked against v0.55's tree: `NEW memory for pvmix: 0x2df804..0x2df814`, the LONGHAND bug again, from a
+different angle (it needs no other owner on those words).
+
 **Limits.**
 - A trace sees only what the scenes run. Code the scenes never reach is not in it.
 - Two uses by the *same* object (a table and a take in one pool, a scratch word reused within one walk) are one
