@@ -277,6 +277,8 @@ def footprint_baseline():
 def main(argv=None) -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--out", type=pathlib.Path, default=ROOT / "out/memmap.json")
+    p.add_argument("--runner-rc", action="store_true",
+                   help="exit with the runner's own code (the gate's parts: the memory verdict is the merge's, later)")
     p.add_argument("--write-baseline", action="store_true",
                    help="with --merge: record the merged footprint as docs/memmap-footprint.json (after review)")
     p.add_argument("--merge", nargs="+", type=pathlib.Path,
@@ -311,10 +313,12 @@ def main(argv=None) -> int:
     G.fx.bind = bound
     rc = 0
     try:
-        G.main(rest)
-    except SystemExit as e:                       # the runner's own verdict does not matter here
-        rc = e.code if isinstance(e.code, int) else 0
-    return report(a.out, rc)
+        r = G.main(rest)
+        rc = r if isinstance(r, int) else 0
+    except SystemExit as e:
+        rc = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
+    verdict = report(a.out, rc)
+    return rc if a.runner_rc else (rc or verdict)
 
 
 def report(out: pathlib.Path, rc: int) -> int:
