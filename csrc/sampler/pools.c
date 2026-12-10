@@ -41,12 +41,12 @@ typedef unsigned char u8;
 #error "the sampler's constants are passed by the build (dnfw.waverider.cpage)"
 #endif
 
-#define BLK_READ  ((int (*)(u32, u32, void *))0x4012C59Au)
-#define BLK_WRITE ((int (*)(u32, u32, const void *))0x4012C780u)
-#define BLK_READY (*(volatile u32 *)0x4461B68Cu)
-#define BLK_SECTORS (*(volatile u32 *)0x4461B6B0u)
+#define BLK_READ  ((int (*)(u32, u32, void *))0x4012C87Au)
+#define BLK_WRITE ((int (*)(u32, u32, const void *))0x4012CA60u)
+#define BLK_READY (*(volatile u32 *)0x4461C68Cu)
+#define BLK_SECTORS (*(volatile u32 *)0x4461C6B0u)
 /* the active project's slot: 0..127, -1 unsaved (docs/project-pools-research.md section 1) */
-#define ACTIVE_PROJECT (*(volatile signed char *)0x405CD899u)
+#define ACTIVE_PROJECT (*(volatile signed char *)0x405CE899u)
 
 #define POOL_STORE_END (0x600000u + 1u + POOL_BYTES / 512u)   /* link.c's image ends below */
 #define LIB_SECTOR 0x700000u                                   /* lib.c's library */
@@ -802,7 +802,7 @@ static void owe(void)
     dirty = 1;
     smp_pl_wr_fails++;
     held(pl_wr_held + 1u);
-    pl_wr_at = *(volatile u32 *)0x4058E8D4u;
+    pl_wr_at = *(volatile u32 *)0x4058F8D4u;
 }
 
 static int write_owner(void)
@@ -1020,7 +1020,7 @@ void smp_pl_say(void)
     const char *w = smp_pl_word();
     if (w) {
         smp_fb_say = w;
-        smp_fb_say_at = *(volatile u32 *)0x4058E8D4u;
+        smp_fb_say_at = *(volatile u32 *)0x4058F8D4u;
     }
     smp_overlay_dirty = 1;
 }
@@ -1122,7 +1122,7 @@ void smp_pl_poll(void)
             /* RIFT v0.38 (the v0.38 review's T-B1): refused: no switch. The pool stays its owner's, whose list
              * is tried again as before (PROJECT LIST NOT SAVED); once written the word says LOAD again */
             held(pl_wr_held + 1u);
-            pl_wr_at = *(volatile u32 *)0x4058E8D4u;
+            pl_wr_at = *(volatile u32 *)0x4058F8D4u;
             smp_pl_state = 0;
             pl_refused_act = sw_slot;
             smp_pl_say();
@@ -1150,13 +1150,13 @@ void smp_pl_poll(void)
     /* RIFT v0.38 (the v0.36 review's R-B4 ceiling): two seconds after the first refusal, then twice as
      * long after each, up to a minute; pl_wr_held counts the refusals in a row */
     u32 gap = 3000u << (pl_wr_held > 6u ? 5u : pl_wr_held ? pl_wr_held - 1u : 0u);
-    if (dirty && smp_pl_list_ok() && (!pl_wr_held || *(volatile u32 *)0x4058E8D4u - pl_wr_at >= gap)) {
+    if (dirty && smp_pl_list_ok() && (!pl_wr_held || *(volatile u32 *)0x4058F8D4u - pl_wr_at >= gap)) {
         /* RIFT v0.36 (the KEEP review's K-P1): a list the +Drive will not take is tried again every two
          * seconds, not on every pass (the fill step below waited on it for good); smp_pl_wr_fails counts */
         held(write_owner() != 0 ? pl_wr_held + 1u : 0u);
         if (pl_wr_held) {
             smp_pl_wr_fails++;
-            pl_wr_at = *(volatile u32 *)0x4058E8D4u;
+            pl_wr_at = *(volatile u32 *)0x4058F8D4u;
         }
         return;
     }

@@ -7,22 +7,22 @@ unpack maps any filter type above 5 to its "no filter" (measured, PING's P0), an
 slot's buffer reading the track's Multi-Mode records. So the ColdFire's job is this, and only this:
 
 1. **offer it** -- the FLTR type list is a static `{0, 1, 4, 3, 5, 2}` at
-   `0x401ddd40`, copied once into a vector by `0x4004dae2` (storage `pea 0x18`,
+   `0x401de150`, copied once into a vector by `0x4004dae2` (storage `pea 0x18`,
    capacity `lea %a0@(24)`, the copy's begin and end). The list gains a 6 at its end;
    the list is the four edits that W5 made to MACHINE SEL's;
-2. **name it** -- the long and short name accessors (`0x400dc3a4`, `0x400dc3ca`) are
-   bounded at 5 and read 12-byte rows at `0x401f77ac`; they get a seventh row,
+2. **name it** -- the long and short name accessors (`0x400dc508`, `0x400dc52e`) are
+   bounded at 5 and read 12-byte rows at `0x401f7bbc`; they get a seventh row,
    `Ping` / `PING`, in a copy of the table;
 3. **keep it** -- the stored-sound LOAD keeps filter types -1..5 (`moveb #7,%d2` at
-   `0x400dd2bc`, the bound of an unsigned `type + 1 < 7`), and anything else loads
+   `0x400dd420`, the bound of an unsigned `type + 1 < 7`), and anything else loads
    as Multi-Mode; it keeps -1..6;
 4. **behave as Multi-Mode** -- `param_set_slot_to_id(slot, type, filter)`
-   (`0x400dc02a`) resolves the three filter-type slots 66..68 through a table of six
-   rows (`moveq #5,%d2 ; cmp.l %a1,%d2 ; bcs` at `0x400dc096`), and returns id 0
+   (`0x400dc18e`) resolves the three filter-type slots 66..68 through a table of six
+   rows (`moveq #5,%d2 ; cmp.l %a1,%d2 ; bcs` at `0x400dc1fa`), and returns id 0
    above it. Filter 6 reads row 0. So the FLTR page's parameters are Multi-Mode's
    records, which is what `dnfw.ping.live` reads on the DSP side (+0x1C8 TYPE, FREQ,
-   RESO); and the FLTR page's descriptor, `0x400c24b0(filter)` (six rows of 44 at
-   `0x424329cc`, an empty page above 5), reads row 0 for 6.
+   RESO); and the FLTR page's descriptor, `0x400c2614(filter)` (six rows of 44 at
+   `0x424339cc`, an empty page above 5), reads row 0 for 6.
 
 What is **not** changed: the sound's filter byte (`sound+0xDF`) stays 6, so it is
 saved and loaded by the stock mechanism and the frame builder sends it from the
@@ -34,7 +34,7 @@ on page id 12) would draw nothing for 6, leaving FREQ and RING blank (emulator,
 2026-10-13), so it draws Multi-Mode's.
 
 The parameter-ownership test (`0x40036bfa`) owns every filter parameter whatever the
-type (`0x400dbee6`), so p-locks and LFO destinations need nothing.
+type (`0x400dc04a`), so p-locks and LFO destinations need nothing.
 
 All new code and data are one platform `CODE` chunk in RAM at `LOAD`, below the
 platform runtime and above Waverider's page chunk. Every edit carries the stock bytes
@@ -67,35 +67,35 @@ assert NEW_FILTERS == tuple(range(6, 6 + len(NEW_FILTERS))), "the name rows foll
 LOAD = 0x4670F000                       # Waverider's region (pages.LOAD..C_END): PING's room, until the machines chunk
 END = 0x4670F800                        # the machines chunk (dnfw.waverider.coldfire.MCHUNK) starts here
 
-LIST_STOCK_VA = 0x401DDD40              # {0, 1, 4, 3, 5, 2}, six longs
+LIST_STOCK_VA = 0x401DE150              # {0, 1, 4, 3, 5, 2}, six longs
 LIST_STOCK = (0, 1, 4, 3, 5, 2)
 LIST_NEW = LIST_STOCK + NEW_FILTERS     # Glass, at the end
 LIST_ALLOC = 0x4004DB0C                 # pea 0x18 -- the vector's storage
-LIST_END = 0x4004DB2C                   # pea 0x401ddd58 -- the copy's end
+LIST_END = 0x4004DB2C                   # pea 0x401de168 -- the copy's end
 LIST_CAP = 0x4004DB32                   # lea %a0@(24),%a0 -- the capacity
-LIST_BEGIN = 0x4004DB36                 # pea 0x401ddd40 -- the copy's start
+LIST_BEGIN = 0x4004DB36                 # pea 0x401de150 -- the copy's start
 
-NAMES_STOCK_VA = 0x401F77AC             # 6 rows of {long, short, 0}
+NAMES_STOCK_VA = 0x401F7BBC             # 6 rows of {long, short, 0}
 NAME_ROW = 12
 NAME_SITES = (                          # (bound site, base instruction, column)
-    (0x400DC3A4, 0x400DC3B4, "41f9", 0),     # long: moveq #5 ; lea 0x401f77ac,%a0
-    (0x400DC3CA, 0x400DC3DC, "0680", 4),     # short: moveq #5 ; addil #0x401f77b0,%d0
+    (0x400DC508, 0x400DC518, "41f9", 0),     # long: moveq #5 ; lea 0x401f7bbc,%a0
+    (0x400DC52E, 0x400DC540, "0680", 4),     # short: moveq #5 ; addil #0x401f7bc0,%d0
 )
 
-LOAD_BOUND = 0x400DD2BC                 # moveb #7,%d2: filter types -1..5 kept
+LOAD_BOUND = 0x400DD420                 # moveb #7,%d2: filter types -1..5 kept
 LOAD_BOUND_STOCK = bytes.fromhex("143c0007")
 
-SLOT_SITE = 0x400DC096                  # moveq #5,%d2 ; cmp.l %a1,%d2 ; bcs.s 0x400dc05e
+SLOT_SITE = 0x400DC1FA                  # moveq #5,%d2 ; cmp.l %a1,%d2 ; bcs.s 0x400dc1c2
 SLOT_STOCK = bytes.fromhex("7405b48965c2")
-SLOT_ZERO = 0x400DC05E                  # clrl %d0 ; bra exit -- "no parameter"
-SLOT_ROW = 0x400DC09C                   # lea %a1@(0,%a1:l:2),%a1 -- the row's lookup
+SLOT_ZERO = 0x400DC1C2                  # clrl %d0 ; bra exit -- "no parameter"
+SLOT_ROW = 0x400DC200                   # lea %a1@(0,%a1:l:2),%a1 -- the row's lookup
 
 GRAPH_SITE = 0x4006ECA0                 # moveq #5,%d0 ; cmp.l %d4,%d0 ; bcs.w 0x4006ed3a
 GRAPH_STOCK = bytes.fromhex("7005b08465000094")
 GRAPH_CASES = 0x4006ECA8                # the six-case jump on d4, the filter type
 GRAPH_NONE = 0x4006ED3A                 # past the cases: no response curve
 
-OVER_SITE = 0x400C24B0                  # moveq #5,%d1 ; move.l %sp@(4),%d0
+OVER_SITE = 0x400C2614                  # moveq #5,%d1 ; move.l %sp@(4),%d0
 # RIFT v0.45 (the release review's F-B3: the init sound's SUS is 0, so FRQ2 closed filter 2 at 30 Hz, -36 dB): the
 # filter setter's store of the new type and its compare with the old, `moveb %d2,%a0@(223) ; cmpl %d5,%d2`
 # (%a0 the sound, %d2 the new type, %d5 the old), become `jsr glass_fset`, which does both and, on a change from
@@ -109,24 +109,24 @@ OVER_STOCK = bytes.fromhex("7205202f0004")
 # Read, never written: what the edits rely on.
 GUARDS = (
     (0x4004DAE2, "4feffff4", "the FLTR list builder 0x4004dae2"),
-    (0x4004DB10, "42b9405ccfa4", "... builds its vector once, into 0x405ccfa4"),
+    (0x4004DB10, "42b9405cdfa4", "... builds its vector once, into 0x405cdfa4"),
     (0x4005B4DE, "4eb94004dae2", "the FLTR type list asks the builder"),
-    (0x4005A904, "4eb9400dc3a4", "... and names each row with the long-name accessor"),
-    (0x400DC3A6, "202f0004b2806514", "long names: d0 = filter; unsigned bound in d1"),
-    (0x400DC3CC, "202f0004b2806514", "short names: the same"),
-    # (0x400dd2b8's cmp/shi was PING's guard; RIFT's load_keep shim (dnfw.waverider.coldfire) now
-    # holds 0x400dd2b2..0x400dd2bb, the machine type's test; it keeps d2, whose low byte the filter's
+    (0x4005A904, "4eb9400dc508", "... and names each row with the long-name accessor"),
+    (0x400DC50A, "202f0004b2806514", "long names: d0 = filter; unsigned bound in d1"),
+    (0x400DC530, "202f0004b2806514", "short names: the same"),
+    # (0x400dd41c's cmp/shi was PING's guard; RIFT's load_keep shim (dnfw.waverider.coldfire) now
+    # holds 0x400dd416..0x400dd41f, the machine type's test; it keeps d2, whose low byte the filter's
     # bound below sets)
-    (0x400DD2C0, "c0811540", "... and keeps the type or makes it 0"),
-    (0x400DD2DA, "154000df", "... into sound+0xDF"),
-    (0x400DC08A, "41f942c64d18", "slot_to_id's machine-slot table (resolved before)"),
-    (0x400DC0A4, "41f942c64cd0", "slot_to_id's filter-slot table, rows of three"),
-    (0x400DC05E, "4280604a", "slot_to_id: clrl %d0 ; bra exit"),
-    (0x400DC09C, "43f19a00", "slot_to_id: the row's lookup"),
-    (0x400C24B6, "b2806510", "the FLTR descriptor accessor: compares, then branches"),
+    (0x400DD424, "c0811540", "... and keeps the type or makes it 0"),
+    (0x400DD43E, "154000df", "... into sound+0xDF"),
+    (0x400DC1EE, "41f942c65d18", "slot_to_id's machine-slot table (resolved before)"),
+    (0x400DC208, "41f942c65cd0", "slot_to_id's filter-slot table, rows of three"),
+    (0x400DC1C2, "4280604a", "slot_to_id: clrl %d0 ; bra exit"),
+    (0x400DC200, "43f19a00", "slot_to_id: the row's lookup"),
+    (0x400C261A, "b2806510", "the FLTR descriptor accessor: compares, then branches"),
     (0x40027586, "10280d8d", "the frame builder takes each track's filter from its mirror"),
     (0x40027590, "374000b2", "... and writes it at frame offset 178 + 2t"),
-    (0x400DBEDA, "5b80b280", "filter records are pages 5.. (type + 5)"),
+    (0x400DC03E, "5b80b280", "filter records are pages 5.. (type + 5)"),
     (0x4006EC9E, "2800", "the FLTR page's curve: d4 = getFilterType(track)"),
     (0x4006ECA8, "303b4a0848c04efb0802", "... then a six-case jump on d4"),
     (0x4006ED90, "7801", "... d4 is next written, not read, past the cases"),

@@ -30,24 +30,24 @@ typedef unsigned char u8;
 
 #define VOICE_TRACK ((volatile u32 *)0x80005308u)
 #define FRAME_NOTE(v) (1u + (v))                       /* u16 index: byte 2 + 2v */
-#define UI_TRACK (*(volatile u8 *)0x42431A6Cu)
+#define UI_TRACK (*(volatile u8 *)0x42432A6Cu)
 #define KIT (*(volatile u32 *)0x800052A0u)
 #define SOUND_TYPE(t) (*(volatile signed char *)(KIT + 52u + 1163u * (u32)(t) + 0xDEu))
 #define GRID_TYPE 12                            /* dnfw.sampler.machines.TYPE_OF */
 #define SLICE_TYPE 13
-#define NOW (*(volatile u32 *)0x4058E8D4u)               /* the UI's clock (1,500 a second) */
-#define ACTIVE_PROJECT (*(volatile signed char *)0x405CD899u)
+#define NOW (*(volatile u32 *)0x4058F8D4u)               /* the UI's clock (1,500 a second) */
+#define ACTIVE_PROJECT (*(volatile signed char *)0x405CE899u)
 
-#define BLK_READ  ((int (*)(u32, u32, void *))0x4012C59Au)
-#define BLK_WRITE ((int (*)(u32, u32, const void *))0x4012C780u)
-#define BLK_READY (*(volatile u32 *)0x4461B68Cu)
-#define BLK_SECTORS (*(volatile u32 *)0x4461B6B0u)
+#define BLK_READ  ((int (*)(u32, u32, void *))0x4012C87Au)
+#define BLK_WRITE ((int (*)(u32, u32, const void *))0x4012CA60u)
+#define BLK_READY (*(volatile u32 *)0x4461C68Cu)
+#define BLK_SECTORS (*(volatile u32 *)0x4461C6B0u)
 
-#define SET_PIXEL ((void (*)(void *, int, int, int))0x40113B90)
-#define TEXT      ((void (*)(void *, u32, int, int, int, const char *, ...))0x4011545C)
-#define FONT      0x44507ED8u
-#define LABEL_FONT 0x40291760u
-#define LABEL_TEXT ((void (*)(void *, u32, int, int, int, int, const char *, const char *, ...))0x40115668u)
+#define SET_PIXEL ((void (*)(void *, int, int, int))0x40113E70)
+#define TEXT      ((void (*)(void *, u32, int, int, int, const char *, ...))0x4011573C)
+#define FONT      0x44508ED8u
+#define LABEL_FONT 0x40291ca0u
+#define LABEL_TEXT ((void (*)(void *, u32, int, int, int, int, const char *, const char *, ...))0x40115948u)
 #define LABEL(c, x, y, fmt, ...) LABEL_TEXT((c), LABEL_FONT, (x), (y), 1, 0, 0, fmt, __VA_ARGS__)
 #define CENTRED 2
 
@@ -68,7 +68,7 @@ typedef unsigned char u8;
 #define TN_BAR_Y1 41
 #define TN_KVALUE_Y 9
 #define TN_KLABEL_Y 0
-#define KB_VT 0x401D5650u                               /* KeyboardSetup's vtable ("KeyboardSetup", +0x24) */
+#define KB_VT 0x401D5A60u                               /* KeyboardSetup's vtable ("KeyboardSetup", +0x24) */
 
 #define IT_KEY 0
 #define IT_KNOB 1
@@ -435,7 +435,7 @@ void tn_poll(void)
 
 /* -- the screens --------------------------------------------------------------------------- */
 
-static int ram_ok(u32 a) { return a >= 0x44000000u && a < 0x48000000u && !(a & 1u); }
+static int ram_ok(u32 a) { return a >= 0x44001000u && a < 0x48000000u && !(a & 1u); }
 
 int tn_kb_up(void)                              /* KB SETUP is the screen's top view */
 {

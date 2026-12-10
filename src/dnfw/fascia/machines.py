@@ -60,7 +60,7 @@ DEFAULTS = {
 }
 
 # -- the slot table: control -> (record id, frame slot, low, top) -----------------------------
-# The stock record's own range (0x401f7f94 + 60 id: +4 slot, +8 min, +12 max): value =
+# The stock record's own range (0x401f83a4 + 60 id: +4 slot, +8 min, +12 max): value =
 # clamp((word >> 8) - low, 0, top); on the DSP the frame word is at 168 + 2 slot + 146 t.
 # RIFT: the 16 continuous and 5 choice controls v2 shared with pass 3 keep v2's records; the
 # rest: FORM, CLIK, CHAR on WaveTone's DEC, BASE, CHAR (freed by v2's SKIN, CLIK, DRIVE);

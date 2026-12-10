@@ -22,11 +22,11 @@ typedef unsigned int u32;
 typedef unsigned short u16;
 typedef unsigned char u8;
 
-#define FRAMES (*(volatile u32 *)0x4058E8D4u)
+#define FRAMES (*(volatile u32 *)0x4058F8D4u)
 #define KIT (*(volatile u32 *)0x800052A0u)
-#define ACTIVE_TRACK (*(volatile u8 *)0x42431A6Cu)
+#define ACTIVE_TRACK (*(volatile u8 *)0x42432A6Cu)
 #define SOUND(t) (KIT + 52u + 1163u * (u32)(t))
-#define RECORD(id) ((const int *)(0x401F7F94u + 60u * (id)))
+#define RECORD(id) ((const int *)(0x401F83A4u + 60u * (id)))
 #define SOUND_VALUE(snd, id) ((int)(*(volatile u16 *)((snd) + 20u + 2u * (u32)RECORD(id)[1]) >> 8) - (RECORD(id)[2] >> 8))
 
 #define IT_KEY 0
