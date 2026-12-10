@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-10T12:31:17+00:00",
+ "updated": "2026-12-10T12:33:37+00:00",
  "note": "Gating on the owner's laptop runner (v0.55, source 7e9b611).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 61,
    "total": 75,
    "frac": 0.813,
-   "status": "running: coupled_flex",
+   "status": "running: sharc_waverider_m5",
    "state": "run",
    "last": [
     "microtuning: each project's tuning record (ColdFire): each project's tuning: written after two seconds ",
@@ -15,7 +15,7 @@
     "THRES on both processors (coupled): 2/2 checks: on the ColdFire and the DSP together, a -34 dB tone on ",
     "FLEX: a recorder trig's take played by a note, on both processors (coupled): on the ColdFire and the DS"
    ],
-   "log_written": "07:30"
+   "log_written": "07:31"
   }
  ]
 }
