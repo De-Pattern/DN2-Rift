@@ -979,7 +979,9 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
             p.ld(12, KILL0)
 
             def killed():                      # RIFT v0.53 (REVIEW-v0.53 G-B1): its last whole block's cost, not COST_MASK
-                p.ldi(9, 0, 5)
+                # (RIFT v0.56, REVIEW-v0.56 W-C1: WHOLE, never eased, where it is kept: the cost word may be eased, and
+                # stored back into WHOLE it let a kept voice in where it could not end by HARD)
+                p.ldi(9, WHOLE_OFF // 4 if (REST_HOLD and KEEP_TESTED) else 0, 5)
                 p.iconst(10, COST_MASK)
                 p.iop(9, 9, "AND", 10)
                 p.iconst(10, COST_CAP)
