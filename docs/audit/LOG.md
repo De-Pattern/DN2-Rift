@@ -7,7 +7,10 @@ the build session ports what it accepts by hand. To undo anything of the auditor
 
 | time (ET) | commit | what | why | what it changes |
 |---|---|---|---|---|
-| 13:45 | this one | Second report appended to `STABILITY-AUDIT.md`; `TO-BUILD.md` entry; this log | F14 (the long frame reproduced in the runner), F15 (stale footprint baseline), the stock footprint trace | documents only |
+| 14:10 | this one | Third report appended; `TO-BUILD.md` entry; this log | F16 written up | documents only |
+| 14:10 | previous | `scripts/audit_long_frame.py` gains `--frames N` and models `TAIL_TWO`; `docs/audit/data/tail_two_*.json` | to test F16 against a load that stays | the script's check is now "LIMIT stays above the entry"; it fails on today's rule by design |
+| 14:10 | before that | `src/dnfw/perc/guard.py`: `TAIL_TWO = False`, `TAIL_R1`, three instructions in `tail_limit` behind the switch | F16: one long frame must not set TAIL | **nothing while the switch is off** (`perc.asm` regenerates byte for byte). To undo: revert that commit |
+| 13:45 | `b9a15a4` | Second report appended to `STABILITY-AUDIT.md`; `TO-BUILD.md` entry; this log | F14 (the long frame reproduced in the runner), F15 (stale footprint baseline), the stock footprint trace | documents only |
 | 13:45 | previous | `scripts/audit_mswitch_tail.py`, `docs/audit/data/mswitch_tail*.json` | the reproduction behind F14 | a new script and its results; imports the runner, replaces nothing in it on disk |
 | 13:45 | before that | `scripts/audit_long_frame.py`, `docs/audit/data/f3_long_frame.json`, `stock_footprint_stock_step.json` | F3's recursion checked against the DSP; stock's traced footprint | a new script and results |
 | 13:05 | `0173a13` | `docs/audit/TO-BUILD.md` | check of `48ebda1`, `05ec992`; F13; A1 to A3 | documents only |
@@ -25,8 +28,12 @@ SHARC side only:
   Digitakt II 1.17 (its section 7), Machinedrum 1.63 (flash image), Monomachine 1.32B. They stay outside every
   repository.
 - The bench's `m2_init` snapshots and goldens copied in.
-- Not set up: the ColdFire emulator (patched Unicorn, snapshots), the m68k toolchain, selache. So no ColdFire
-  step, no build and no gate can run here, and none is meant to.
+- selache at the bench's pin (`2b26d3b`), built with cargo, linked at `/root/selache-target/release/selas` where
+  the scripts look for it. With it `gen_waverider_sharc.py --assemble` reproduces every object unchanged.
+- Not set up: the ColdFire emulator (patched Unicorn, snapshots) and the m68k toolchain. So no ColdFire step, no
+  build and no gate can run here, and none is meant to.
+- A DSP change is tried in the scratch worktree only (`/home/claude/dn2/rift`, restored with `git checkout .`
+  afterwards); what is committed to `audit/stability` has every switch off.
 
 Commands used:
 

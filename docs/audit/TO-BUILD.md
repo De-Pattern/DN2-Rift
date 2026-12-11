@@ -2,6 +2,13 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-11 14:10 ET: F16, proposed code for F3 and F14 (switch off), tried in the runner
+
+`guard.TAIL_TWO` on this branch: the stock's tail is raised only by a reading two frames in a row reach. Off: the
+generated `perc.asm` is byte for byte today's. On: the 450,000 spike no longer silences FASCIA in the `mswitch`
+scene (16 of 16 blocks heard, against 0), and a load that stays is taken one frame late. Three instructions. The
+cost and what it does not fix are in the third report. It leans on F1 for the one late frame.
+
 ## 2026-12-11 13:45 ET: second report is in `STABILITY-AUDIT.md` (F14, F15)
 
 **F14.** F3 and F4 are now reproduced in the runner on `05ec992`: with a stock entry of 222,000, one stock-tail

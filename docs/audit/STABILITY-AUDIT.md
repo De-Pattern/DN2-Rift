@@ -435,3 +435,40 @@ The handoff asked me to derive stock's buffers myself. A partial answer, from a 
 
 The ColdFire side of MACHINE SEL and CLEAR. I looked for what a track CLEAR does to a sample's link state in
 `csrc/sampler/` and did not find the path in the time I gave it. It is next.
+
+---
+
+# Third report, 2026-12-11 14:10 ET: a proposed fix for the long frame, tried in the runner
+
+RIFT Stability Auditor, 2026-12-11 14:10 ET. Tree: `stab/v0.57` at `05ec992`. Input, not instructions.
+
+## F16. Proposed code for F3 and F14: the tail is raised only by a reading two frames in a row reach (`guard.TAIL_TWO`)
+
+- **The change** (`src/dnfw/perc/guard.py` on `audit/stability`, switch **off**): in `tail_limit`,
+  `TAIL = max(TAIL, min(this frame's reading, the last frame's))` in place of `max(TAIL, this frame's reading)`.
+  The last reading is kept in `TAIL_R1`, which is `TRIGNOW`'s word (`0x2de170`, free since v0.55 and named nowhere
+  else in `src`, `scripts` or `csrc`). Three instructions, 16 bytes of `perc`.
+- **With the switch off the generated code is unchanged:** `scripts/gen_perc_asm.py` rewrites `perc.asm` byte for
+  byte (`git status` clean but for `guard.py`).
+- **With the switch on** (assembled in the auditor's bench with selache at the bench's pin; with the switch off
+  the same toolchain reproduces every object in `sharc_code.json`, so it can be trusted for this):
+
+  | scene | v0.32 rule (today) | `TAIL_TWO` |
+  |---|---|---|
+  | one reading of 450,000 in a 190,000 tail (`audit_long_frame.py`) | LIMIT 393,380 to 166,666; a struck FASCIA out 1.58 s | LIMIT stays 393,380; nothing left out |
+  | three readings of 450,000 in a row (`--frames 3`) | LIMIT falls on the first | LIMIT falls on the second (block 9, not 8), then as today |
+  | `audit_mswitch_tail.py`, 450,000 on the block FASCIA comes up | FASCIA heard 0 of 16 blocks | **16 of 16** |
+  | the same, control (190,000 throughout) | 16 of 16 | 16 of 16 |
+
+  The DSP's LIMIT, HARD and TAIL equal the script's integer recursion on every block in both modes. Results:
+  `docs/audit/data/tail_two_*.json`.
+- **What it costs.** A load that really rises is taken one frame (0.67 ms) late. For that one frame LIMIT is too
+  high by the size of the rise; the P/8 under LIMIT (83,000 cycles) covers a rise up to that size, and above it
+  the frame leans on HARD, which only FASCIA, SILT and JUNCTION can act on (F1). So I would take it together with
+  F1's generic pre-entry test, or accept the one frame knowingly.
+- **What it does not fix.** The 2.7-second ease after a load that really was there (a stock chord's tail keeps
+  RIFT's room small for seconds after it stops), and the steady-state case of F2 and F4 (a held tail above about
+  245,000 at an entry of 222,000 admits no FASCIA or STRATA note). Those need the margins and the budget.
+- **Not tested:** on a unit; with the first power-on frames (the first reading alone now raises nothing, so LIMIT
+  is 0.6 P for one more frame than today: 401,040 against 393,380 in the control's first block); the gate (the
+  auditor's bench has no ColdFire emulator, so no gate step other than the SHARC runner's can run there).
