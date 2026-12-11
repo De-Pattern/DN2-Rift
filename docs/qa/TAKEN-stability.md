@@ -20,3 +20,18 @@ each item checked against the source on `stab/v0.57` and decided by the build se
 
 Order (the auditor's, kept): instruments on the FUNC line first, then the TAIL/margin fix behind a switch, the generic
 steal and fade, admission, the scenes.
+
+## Reports 2 to 6 (2026-12-11 13:40 to 16:20 ET; decided 2026-12-11 15:20 ET)
+
+| item | decision | why / where |
+|---|---|---|
+| F13 LO is sampled (idle packets, not every frame) | **noted, deferred** | LO is a hint for the owner's FUNC line, not a gate; a DSP-side minimum costs words and code the budget needs first |
+| F14 one long tail reading silences a FASCIA pick (high entry only, per the correction) | **taken** with F16 | the guard must not let one frame set TAIL |
+| F15 the footprint baseline predates the sine move | **taken now in part**: the sine's span added to `fascia`'s reviewed footprint; **deferred** to after v0.57: footprints from declared structures | the gate's `memmap` step must pass on today's tree |
+| F16 `guard.TAIL_TWO` (the tail raised only by a reading two frames in a row reach) | **taken**, behind the switch, `TAIL_R1` at `0x2DE17C` (checked free on e182426, see F19); **on** once F1's generic last resort is in (the one late frame leans on it) | the auditor's runner rows reproduced here before the switch goes on |
+| F17 RIFT's fixed cost (~17,000 instructions idle; 12,800 between ENTRY and the first voice) | **taken** into the budget's admission (the fixed stretch measured and subtracted); `smp`'s 7,168 idle cost **deferred** (a look for time to give back after v0.57) | |
+| F18 `quiet_rest` ends a released voice after 43 ms of post-AMP silence, whatever made it | **taken**: STRATA leaves `quiet_rest` (it ends by its own decay); ORGAN, CONTOUR, SPALL wait 1,500 blocks (1 s) instead of 64 | still frees a voice behind a finished envelope (the owner's 2026-12-01 rule), no longer ends a tail behind a level dip; the owner may ask for another length (his to-do D3) |
+| F19 a guard word claimed twice | **taken**: a table of the guard's words and a unit test that no two share an address unless declared an alias | |
+| F20 a FASCIA voice lives seconds at full cost; the steal's victim | **the victim: the owner's** (he chose "oldest" 2026-12-11; the auditor recommends "quietest released"; on his to-do as D1). The budget builds the victim choice as one routine, so either is a small change. The -80 dB end (D2) is a sound change: **his ear first** | |
+| A4 (does the ColdFire send anything at a MACHINE SEL pick?) | answered by the auditor's sixth report: nothing found | |
+| A5 (the Q-R-13 reporter's VOICES) | **passed to QA** (the reporter's settings are QA's to ask) | |

@@ -4285,8 +4285,12 @@ def quiet_rest_case(init, frame_of, label: str) -> tuple[bool, dict]:
     RIFT v0.41 (the release review's Q-B1): only a released voice rests: the note-off on block 2; a third run,
     hushed the same way with no note-off (held), must not rest."""
     import numpy as np                           # noqa: PLC0415
+    # stabilization (F18): the count is RIFT_QUIET_BLOCKS (1 s). The runs skip ahead: on block 3 slot 0's silence
+    # count is set to RIFT_QUIET_BLOCKS - MNM_QUIET_BLOCKS, so it rests where v0.56's did; a fourth run, hushed the
+    # same with no skip, must still be ringing there (a 64-block dip no longer ends the tail)
+    quiet_n = getattr(PP, "RIFT_QUIET_BLOCKS", PP.MNM_QUIET_BLOCKS)
     rest_at = PP.MNM_QUIET_BLOCKS + 4
-    cur = {"b": 0, "hush": True}
+    cur = {"b": 0, "hush": True, "skip": True}
 
     def frames(b, offs=True):
         cur["b"] = b
@@ -4297,8 +4301,13 @@ def quiet_rest_case(init, frame_of, label: str) -> tuple[bool, dict]:
             buf = m2.word(r.state, PP.BUFFERS) or 0
             for k in range(BLOCK):
                 m2.poke(r.state, buf + 4 * k, 0)
+        if cur["skip"] and cur["b"] == 3 and quiet_n > PP.MNM_QUIET_BLOCKS:
+            a = PP.MNM_SCRATCH + PP.RESTS_OFF       # slot 0's count
+            m2.poke(r.state, a, (m2.word(r.state, a) or 0) + quiet_n - PP.MNM_QUIET_BLOCKS)
     rr = _slim(run_blocks(init, frames, rest_at + 3, extra_hooks={AMP_RETURN: hush}))
     rh = _slim(run_blocks(init, lambda b: frames(b, offs=False), rest_at + 3, extra_hooks={AMP_RETURN: hush}))
+    cur["skip"] = False
+    rl = _slim(run_blocks(init, frames, rest_at + 3, extra_hooks={AMP_RETURN: hush})) if quiet_n > PP.MNM_QUIET_BLOCKS else None
     cur["hush"] = False
     rc = _slim(run_blocks(init, lambda b: frame_of(b, (0,) if b == 1 else (), (0,) if b == 2 else ()), rest_at + 3))
 
@@ -4308,13 +4317,16 @@ def quiet_rest_case(init, frame_of, label: str) -> tuple[bool, dict]:
             return None
         return float(np.max(np.abs(np.array(got[b], np.uint32).view(np.float32))))
     quiet, ctl, held = pk(rr, rest_at - 2), pk(rc, rest_at - 2), pk(rh, rest_at - 2)
+    dip = pk(rl, rest_at - 2) if rl is not None else 1.0     # released, silent 64 blocks: still ringing (F18)
+    exl = fsc_exact(rl) if rl is not None else (0, 0, 0)
     wake = max((pk(rr, b) or 0.0) for b in (rest_at, rest_at + 1))
     ex, exc, exh = fsc_exact(rr), fsc_exact(rc), fsc_exact(rh)
     ok = bool(rr["ok"] and rc["ok"] and rh["ok"] and ex[1:] == (0, 0) and exc[1:] == (0, 0) and exh[1:] == (0, 0)
-              and quiet == 0.0 and ctl is not None and ctl > 1e-5 and wake > 1e-5 and held is not None and held > 1e-5)
+              and quiet == 0.0 and ctl is not None and ctl > 1e-5 and wake > 1e-5 and held is not None and held > 1e-5
+              and (rl is None or (rl["ok"] and exl[1:] == (0, 0))) and dip is not None and dip > 1e-5)
     print(f"    {label} quiet rest: {'ok' if ok else 'FAIL'} (released and silent: rested {quiet}; held and silent: "
-          f"{held}; control {ctl}; woken {wake})", flush=True)
-    return ok, {"rested_peak": quiet, "held_peak": held, "control_peak": ctl, "woken_peak": wake,
+          f"{held}; control {ctl}; woken {wake}; released, silent 64 blocks only: {dip})", flush=True)
+    return ok, {"rested_peak": quiet, "held_peak": held, "control_peak": ctl, "woken_peak": wake, "dip_64_peak": dip,
                 "model_mismatch": (ex[1:], exc[1:], exh[1:])}
 
 

@@ -870,7 +870,7 @@ wr_fs_else_68.:
       R12 = R11 + R12;
       I1 = R12;
       R0 = DM(0, I1);
-      R12 = 0x40;
+      R12 = 0x5dc;
       COMP(R0, R12);
       IF LT JUMP 0xbde656;                   // -> wr_fs_else_70.
       R0 = R0 - R0;                     // 0
@@ -3703,7 +3703,7 @@ wr_fs_else_318.:
       R12 = R11 + R12;
       I1 = R12;
       R0 = DM(0, I1);
-      R12 = 0x40;
+      R12 = 0x5dc;
       COMP(R0, R12);
       IF LT JUMP 0xbdfa74;                   // -> wr_fs_else_320.
       R0 = R0 - R0;                     // 0
@@ -3940,7 +3940,7 @@ wr_fs_else_336.:
       R12 = R11 + R12;
       I1 = R12;
       R0 = DM(0, I1);
-      R12 = 0x40;
+      R12 = 0x5dc;
       COMP(R0, R12);
       IF LT JUMP 0xbdfc31;                   // -> wr_fs_else_338.
       R0 = R0 - R0;                     // 0
@@ -4196,7 +4196,7 @@ wr_fs_else_356.:
       R12 = R11 + R12;
       I1 = R12;
       R0 = DM(0, I1);
-      R12 = 0x40;
+      R12 = 0x5dc;
       COMP(R0, R12);
       IF LT JUMP 0xbdfe0e;                   // -> wr_fs_else_358.
       R0 = R0 - R0;                     // 0

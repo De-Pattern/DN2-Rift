@@ -95,12 +95,17 @@ OFF_WORD = 0x25C4B0                        # the frame's mask 36: the note-off, 
 RELEASED_BIAS = 1 << 30                    # above every age key (< 2^30), below MNM_NONE
 MNM_QUIET_LEVEL = 2.0 ** -16                # -96 dB: an AMP envelope's tail and a filter's are under it
 MNM_QUIET_BLOCKS = 64                      # 43 ms
+# stabilization (the Stability Auditor's F18, 2026-12-11): RIFT's quiet_rest waits 1,500 blocks (1 s) of post-AMP silence,
+# not 64: a level, a filter or an LFO that dips the track for 43 ms no longer ends a released tail for good. The
+# Monomachine's own rests keep MNM_QUIET_BLOCKS. QUIET_REST_64 = True puts v0.56's 64 back.
+QUIET_REST_64 = False
+RIFT_QUIET_BLOCKS = MNM_QUIET_BLOCKS if QUIET_REST_64 else 1500
 
 
 def quiet_rest(p, quiet: int | None, slot_word, rest) -> None:
     """RIFT v0.41 (the owner, 2026-12-01: "cant we just cut the note off after it's silent?"): a
-    voice that never ends by itself (ORGAN, CONTOUR, SPALL) rests, REST(), once its track's buffer
-    has stayed under MNM_QUIET_LEVEL after the AMP for MNM_QUIET_BLOCKS blocks since its note: the
+    voice that never ends by itself (ORGAN, CONTOUR, SPALL; STRATA at DETH 127) rests, REST(), once its track's buffer
+    has stayed under MNM_QUIET_LEVEL after the AMP for RIFT_QUIET_BLOCKS blocks (1 s since F18; 64 until v0.56) since its note: the
     count mnm_ages keeps for every slot of ours (RESTS_OFF, QUIET; a note sets it to 0, so a note
     this block always plays). SLOT_WORD(base): I1 = base + 4 t. QUIET None (a bench): nothing read.
     RIFT v0.41 (the release review's Q-B1, Q-B2): only a RELEASED voice rests (mnm_ages's RELS word: its
@@ -113,7 +118,7 @@ def quiet_rest(p, quiet: int | None, slot_word, rest) -> None:
     def held_or_quiet():
         slot_word(quiet)
         p.ldi(0, 0, 1)
-        p.iconst(12, MNM_QUIET_BLOCKS)
+        p.iconst(12, RIFT_QUIET_BLOCKS)
         p.if_(0, "GE", 12, rest, kind="i")
     p.ldi(0, 0, 1)
     p.ifz(0, "NE", held_or_quiet)

@@ -667,6 +667,10 @@
     "0x8bf75200"
    ],
    [
+    "0x8bf75200",
+    "0x8bf75708"
+   ],
+   [
     "0x8bfa0000",
     "0x8bfa0004"
    ],
@@ -951,5 +955,13 @@
     "0x2dde70"
    ]
   ]
- }
+ },
+ "reviewed_additions": [
+  {
+   "object": "fascia",
+   "lo": "0x8bf75200",
+   "hi": "0x8bf75708",
+   "why": "the walk's sine table, moved over the link to dsp.SHFT_TABLES_DDR (53f659e, 2026-12-10) five minutes after the baseline was written; the whole table declared, not the entries a scene happened to read (the Stability Auditor's F15, 2026-12-11)"
+  }
+ ]
 }

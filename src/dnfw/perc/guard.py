@@ -121,6 +121,13 @@ KILL0 = 0x2DE168
 JTYPE = 0x2DE16C                 # RIFT v0.54 (3E-B1): the TYPE record JUNCTION's expect read this block (STRIKE below)
 TRIGNOW = 0x2DE170               # RIFT v0.55: unused (REVIEW-v0.55 T-C1); kept free
 DROPS = TRIGNOW                  # stabilization (the Stability Auditor's F4): struck notes dropped after KEEP_MAX blocks kept, cumulative
+# stabilization (the Stability Auditor's F16 for F3/F14, ported by hand 2026-12-11 from audit/stability 6b1a5f7): with
+# TAIL_TWO the stock's tail is raised only by a reading two readings in a row reach: TAIL = max(TAIL, min(this reading,
+# the last one)). One long frame then moves nothing; a load that stays is taken one frame late (the P/8 under LIMIT and
+# HARD stand for that frame; F1's generic last resort should be in before this goes on). TAIL_R1 keeps the last
+# reading (zero at load). Off: the v0.32 rule, byte for byte. 0x2DE17C: checked free (test/test_guard_words.py).
+TAIL_TWO = False
+TAIL_R1 = 0x2DE17C
 TRIGPREV = 0x2DE174              # RIFT v0.55: nonzero: a slot was struck within STRIKE_QUIET blocks (keep_triggers)
 LASTSTRIKE = 0x2DE178            # RIFT v0.55: BLOCKS when a slot was last struck (keep_triggers)
 KEEP_BLIND = 1                   # RIFT v0.55 (REVIEW-v0.55 K-B1): the stamp kept expected at nothing after a rest (FASCIA)
@@ -134,6 +141,7 @@ DEAD_COST = True
 OFF_WORD = 0x25C4B0              # the frame's note-off word (perc.program.OFF_WORD, silt's, ligature's)
 # (R-C1) after idle_load's state (dsp.IDLE_STATE_DM + IDLE_STATE_BYTES) and before PERC's (dsp.PERC_STATE_DM), inside
 # the state block's zeroed load (dsp.STATE_DM .. + STATE_BYTES); test_waverider_dsp holds these against dsp
+assert LASTSTRIKE + 4 <= TAIL_R1 < 0x2DE180
 assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= KEPT_C0 and KEPT_C2 + 4 <= SILT_CLEAN and SILT_CLEAN + 4 <= HARD and KILLS + 4 <= KEPT_OFF and KEPT_OFF + 4 <= KILL0 and KILL0 + 4 <= JTYPE and JTYPE + 4 <= TRIGNOW and TRIGPREV + 4 <= LASTSTRIKE and LASTSTRIKE + 4 <= 0x2DE180
 END = GUARD + 0x100
 assert END <= 0x2DE100, "the guard's words end where idle_load's state begins (dsp.IDLE_STATE_DM)"   # (the v0.34 review's C4)
@@ -416,6 +424,10 @@ def tail_limit(p) -> None:
     p.iop(10, 10, "+", 11)
     p.e("COMP(R8, R10);")
     p.jump("GE", no)
+    if TAIL_TWO:
+        p.ld(10, TAIL_R1)
+        p.st(TAIL_R1, 8)
+        p.iop(8, 8, "MIN", 10)                 # a reading counts only as far as the last one reached too
     p.ld(10, TAIL)
     p.iop(8, 8, "MAX", 10)
     p.st(TAIL, 8)
