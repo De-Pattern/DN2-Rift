@@ -7,7 +7,8 @@ the build session ports what it accepts by hand. To undo anything of the auditor
 
 | time (ET) | commit | what | why | what it changes |
 |---|---|---|---|---|
-| 16:20 | this one | Sixth report appended; F18's heading marked CONFIRMED; `TO-BUILD.md`; this log | F18 reproduced; the ColdFire reading | documents only |
+| 16:25 | this one | This row only | The way the audit runs changed (project doc `claude/HANDOFF-rift-stability-auditor-how-it-runs-2026-12-11.md`, written by the build session at the owner's request, 15:05 ET): one bounded pass per firing of the scheduled task "RIFT stability audit pass", no self-scheduled wake-ups, no new areas while more than 8 findings await a decision. The auditor's own 45-minute follow-up was replaced with that notice; the coupled-emulator pass was not started. Nothing was unpushed. | nothing; the auditor now waits for a firing |
+| 16:20 | `c1b2880` | Sixth report appended; F18's heading marked CONFIRMED; `TO-BUILD.md`; this log | F18 reproduced; the ColdFire reading | documents only |
 | 16:20 | previous | `scripts/audit_quiet_rest.py`, `docs/audit/data/quiet_rest_*.json` | F18's reproduction and its held-note control | a new script and results |
 | 15:40 | `8b7a99d` | Fifth report appended; `TO-BUILD.md`; this log | F19, F20, the check of four build commits | documents only |
 | 15:40 | previous | `scripts/audit_fascia_voice_life.py`, `scripts/audit_fascia_tail_cost.py`, their data | F20's measurements | new scripts and results |
