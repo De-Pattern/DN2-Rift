@@ -44,3 +44,17 @@ strikes fill the frame (CLICKLESS fades a left-out voice out and back in, so the
 modulation at the drums' rhythm). The voice budget's first stage is the fix (admitted voices are never thinned
 mid-note); its runner scenes get this one: six JUNCTION tracks on a pattern and a 4-note ORGAN chord, every ORGAN
 voice heard whole on every block.
+
+## Owner reports, 2026-12-11 15:47-15:48 ET
+
+- **The ORGAN ducking (above), more detail:** the same on SAFE and LOOSE; muting the JUNCTION tracks stops it; with
+  all six playing, one or two chords pass before it starts. Matches the runner's jorgan rows on v0.56 (the first
+  drum hits pass, then the guard's rest takes the chord out 32 blocks). Budget stage 1 part 1 (`guard.BUDGET`) keeps
+  the chord whole at K 2; being regression-tested with it on.
+- **SPALL: some LFOs "didn't fully work".** Taken as a bug to find. SPALL's controls ride FASCIA's frame slots; the
+  ones riding ATK, FDBK and VARY are in FASCIA's NO_LFO set (`fascia/machines.py:114`), so an LFO aimed at them
+  does nothing by design of the slot, which would read as "doesn't work". Which SPALL parameters, and which LFO
+  destinations: asked of the owner (to-do), with the reading of the slot map meanwhile.
+- **FUNC + knob on JUNCTION's (and maybe other RIFT machines') tuning knobs does not step in semitones** as stock's
+  pitch knobs do. Taken as a parity bug (a stock behaviour our machines lack): the ColdFire knob path needs each RIFT
+  machine's pitch controls and their units per semitone. Which engines and knobs: asked of the owner (to-do).
