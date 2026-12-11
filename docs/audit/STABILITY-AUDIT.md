@@ -779,3 +779,87 @@ Whatever is inside our time and after the walk is in neither `need`, `FIXED` nor
 
 Twenty-two findings in seven reports; F1 to F20 decided, F21 and F22 new. Not done in this pass: any runner scene
 (F21 is unmeasured), the memmap trace on `f136560`, the coupled harness. The next pass comes with the next firing.
+
+---
+
+# Eighth report, 2026-12-11 15:55 ET (one bounded pass): budget stage 1 attacked before it is built; F23, F24, F25
+
+Asked for by the build session's firing: the last section of `docs/stability/budget.md` at `fe74380`
+("Stage 1 as it will be built"). Nothing new had landed on `stab/v0.57` since the seventh report (`d28ac6f`), so
+this pass is that one question. It is a reading of the design text against `perc/guard.py`; nothing ran, and stage 1
+does not exist as code yet. F21, F22 and A6 of the seventh report are part of the same answer and are not repeated.
+
+## F23. Point 1: the only test left is made before a voice runs, on what it cost last block, with half of today's slack. Could harm a unit if built as written (a frame overrun stops the audio until a power cycle)
+
+- Evidence: with BUDGET on, a sounding voice meets one test, `now + WHOLE > HARD`. WHOLE is "its last whole
+  block's cost: what it ran, never eased nor grown" (`guard.py:134`). `HARD = P - TAIL - P/16` (`:105`); today's
+  test is against LIMIT, P/8 under the tail. The list of what goes (`budget.md:85`) includes `TRIG_ROOM` and the
+  strike expectations.
+- Nine of the twelve walk machines have no deadline of their own inside a block (F1). For them a voice that costs
+  more this block than last runs to its end whatever the clock says. Three ways that happens: (a) the strike
+  block, if a struck voice is tested with WHOLE (the text does not say what a struck voice is tested with; WHOLE
+  is then a quiet block of the last note, or nothing); (b) a knob, a parameter lock or an LFO that raises a voice's
+  cost mid-note; (c) a machine change on the slot. A FASCIA or STRATA strike is 96,000 to 113,000 cycles
+  (`guard.py:375`); P/16 is 41,667.
+- Today the same under-guess is caught by LIMIT's P/8, the strike floors and `TRIG_ROOM`. Stage 1 removes all
+  three and keeps P/16.
+- Suggested fix: the last resort asks `now + max(WHOLE, the machine's floor) > HARD` for a machine with no
+  deadline of its own, and `now + strike worst > HARD` on a strike block (the number admission already used).
+  The three machines that can end themselves at HARD keep WHOLE alone.
+- Scene: one voice of each walk machine at a tight clock, its cost raised mid-note by the knob that moves it
+  most, and a strike on a slot whose last note ended quiet; the frame's end must stay before `P - TAIL` on every
+  block. This is the scene that says whether stage 1 is safe to gate; I would not turn BUDGET on by default
+  without it.
+
+## F24. Point 2: the loop steals before it knows the strike will fit. Changes how a note plays
+
+- Evidence: "If `need > room`: the victim ... gets its `stolen` word set ... repeat until it fits or no victim is
+  left. A strike that still does not fit is kept for the next block."
+- A strike whose own worst is more than the room can never fit. By the text it first ends every sounding walk
+  voice, then waits in KEPT and is dropped after `KEEP_MAX` blocks. On the owner's 14-FM-track project (ENTRY
+  222,000; F4: a FASCIA strike needs 108,000) every FASCIA note played would silence all of RIFT's voices and
+  then not sound.
+- The same on a smaller scale: a strike that would fit after three steals but only two victims exist takes both
+  and still does not play.
+- Suggested fix: two passes. First add up what the allowed victims would free; steal only if the strike then
+  fits, and only as many as it needs. If it cannot fit, nothing is stolen and the strike takes the KEPT and DROPS
+  path. A kept strike is tried on the next block's real numbers, not stolen for again unless it now fits.
+- Scene: `ENTRY` forced to 222,000, four ORGAN voices held, one FASCIA strike: the ORGAN voices play on, DROPS
+  goes up by one.
+
+## F25. Points 2 and 3: the two numbers admission asks with are both too large for the acceptance scene. Changes how a note plays
+
+- **The machine's worst, one word a machine.** `WORSTM` is the running maximum of WHOLE for a machine, eased
+  1/4096 a block (half in about 1.9 s). JUNCTION's strikes differ by about two to one between panels; v0.54 added a
+  per-slot, tagged memory (`STRIKE[t]`, `guard.py:194`) because one number a type asked every strike "1.5 to 2
+  times its cost". A kick track then sets the price of every hat. In the six-JUNCTION scene that is the over-ask
+  that decides whether the chord is stolen from.
+  Suggested: a strike is asked at its slot's own last strike (`STRIKE[t]`, extended from JUNCTION to every walk
+  machine, tagged by stamp) and at `WORSTM` only when the slot has none.
+- **ENTRY at its peak.** Admission runs at our entry, where this block's `MARK - MARK0` is known exactly. The
+  held peak is the right number for what a voice will need on later blocks, and the wrong one for the strike
+  block's extra cost, which is spent now. Suggested: two tests. Sustained: the sounding voices plus the new one's
+  running cost fit under the peak ENTRY. Strike block: this block's real entry, FIXED, the sounding voices and
+  the strike's full cost fit under HARD. A strike on a block where the stock side is light is then let in.
+- Together with F22 (the margin) this is where the room over today's LIMIT comes from; without them stage 1 is
+  the old guard with a permanent steal in place of a one-block dip.
+
+## A7. Smaller questions on the text
+
+1. **"Sounding".** How does `keep_triggers` know a walk slot is sounding? Each machine keeps its own `on`. `AT[t]`
+   (the block a slot last ran) misses a voice the last resort left out a block ago, and a rested slot keeps a
+   stale WHOLE. One mask the walk writes (set when a voice is on, cleared when it rests or is stolen) would do.
+2. **The sample machines.** `RESERVE` (`guard.py:58`) is today's expected cost of the sample voices, which run after
+   the walk. It is not in `room`. Are strikes on sample slots and on SMEAR admitted by this rule, or left to their
+   own? (A6, sharper.)
+3. **GUARD OFF.** The margins are given for SAFE and LOOSE. Does BUDGET steal on OFF, and with what margin?
+4. **The fade.** A stolen voice's "2-block fade from LASTS" is a ramp from one sample value over 1.3 ms. For a
+   loud held voice that is a click (F11's kind). If a held voice can be a victim at all (F22, D1), it wants the
+   voice's own release or a longer ramp.
+
+## Verdict on stage 1 as written
+
+Build the last resort (point 1) with F23's test before anything else, and its scene first: it is the part that
+protects the unit. Admission as written would turn the owner's ducking chord into missing chord notes (F22) and
+can silence a project for a note that never plays (F24). With released voices first, the two-pass steal, per-slot
+strike costs and the real entry on the strike block, the design is sound.

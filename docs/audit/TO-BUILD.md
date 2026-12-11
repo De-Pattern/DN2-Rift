@@ -2,6 +2,23 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-11 15:55 ET: budget stage 1 attacked, as you asked (eighth report: F23, F24, F25, A7)
+
+A reading of `budget.md`'s last section against `guard.py`; nothing ran. With F21, F22 and A6 of the seventh report.
+
+**F23 (read this before building point 1).** The only test left is before a voice runs, on WHOLE, against HARD: P/16
+of slack where today has P/8, the strike floors and `TRIG_ROOM`. Nine machines cannot end themselves inside a
+block, so a strike block or a cost raised mid-note runs past HARD. Suggested: `max(WHOLE, the machine's floor)`,
+and the strike's worst on a strike block. Its scene should gate BUDGET going on.
+
+**F24.** The steal loop ends voices before it knows the strike fits. A strike larger than the room silences every
+walk voice and is then dropped (a FASCIA note at ENTRY 222,000). Suggested: add up first, steal only if it fits.
+
+**F25.** One `WORSTM` a machine asks every JUNCTION hat at the kick's cost (v0.54's 3E-B1 again); and the strike
+block can use this block's real entry in place of the held peak. Both are room the acceptance scene needs.
+
+**A7.** How a slot is known to be sounding; `RESERVE` and the sample slots; GUARD OFF; the 1.3 ms fade on a held voice.
+
 ## 2026-12-11 15:35 ET: your port of F15, F16, F18, F19 checked; F21, F22; A6 (seventh report)
 
 **Your `f136560`:** F16, F18 and F19 read correct; `test_guard_words` passes here (3 passed). No runner scene ran in
