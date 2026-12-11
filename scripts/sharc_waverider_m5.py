@@ -895,6 +895,8 @@ def main(argv=None):
                                 lambda: step_dstress(warm(), sound, machines)),
                                ("dcrush", "seven JUNCTION tracks struck together under the guard: whole hits, no flicker (RIFT v0.48)",
                                 lambda: step_dcrush(warm(), sound, machines)),
+                               ("jorgan", "the owner's 2026-12-11 pattern: six JUNCTION tracks on a beat and a 4-note ORGAN chord: the chord never thinned while the frame has room (stabilization, the budget's stage 1)",
+                                lambda: step_jorgan(warm(), sound, machines)),
                                ("dhold", "a held SILT note left out three times far apart plays on; in a row, stopped (RIFT v0.48)",
                                 lambda: step_dhold(warm(), sound, machines)),
                                ("smpcost", "a ringing sample voice's DDR accesses and cost a block, the DT2 reader's table from L2 (RIFT v0.49)",
@@ -5979,6 +5981,110 @@ def _is_ramp(buf) -> bool:
 
 
 DEADLINE_SLACK = 666_667 // 16   # RIFT v0.50 (its review's D-B2): the most our voices may run past the deadline: the margin HARD keeps, P/16, at any K
+
+
+def step_jorgan(init, sound, machines) -> dict:
+    """stabilization (the owner, 2026-12-11 15:20: six JUNCTION tracks sequenced as percussion and a 4-note ORGAN
+    chord; the chord "ducks" in the drums' rhythm, an almost tremolo, only while the drums play). JUNCTION on tracks
+    0-5 (KICK, SNARE, HAT, CLAP, TOM, HAT) struck in a beat (all on every 8th block, the hats every 2nd), ORGAN on
+    tracks 6-9 holding C, E, G, B from block 1; the clock moved at K x the instructions (as dcrush), SAFE, with no tail
+    and with a measured tail of 0.29 P. Per block and ORGAN track: x heard, f fading, . silent; DUCKS counts an ORGAN
+    track going x -> f/. -> x after its first block. With guard.BUDGET on the chord must never duck while no voice
+    was ended by the deadline (KILLS 0); with it off (v0.56's guard) the rows are reported, not judged."""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    from dnfw.junction import bench as DB           # noqa: PLC0415
+    from dnfw.fascia import bench as FB             # noqa: PLC0415
+    from dnfw.organ import bench as OB, live as OL  # noqa: PLC0415
+    P = 666_667
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    kinds = [("KICK", {}), ("SNARE", dict(WIRE=112)), ("HAT", dict(OPEN=60)), ("CLAP", dict(REBD=100)),
+             ("TOM", {}), ("HAT", {})]
+    drums = {t: (DB.panel_knobs(ty, **kw), 48.0 + 3 * t) for t, (ty, kw) in enumerate(kinds)}
+    import importlib.util                        # noqa: PLC0415
+    spec = importlib.util.spec_from_file_location("organ_ref", ROOT / "scripts" / "organ_ref.py")
+    OR = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(OR)
+    panel = {c: int(v) for c, v in zip(OL.CONTROLS, OR.CASES["INFINITE"][0])}   # a held pipe organ preset
+    chord = {6: 60.0, 7: 64.0, 8: 67.0, 9: 71.0}
+    nb = 48
+
+    def frame(b):
+        f = base_frame(sound, machines, t0=DDP.TYPE, trigger=False)
+        for t, (kn, note) in drums.items():
+            f.header(FR.MACHINE, t, DDP.TYPE)
+            for w, ride in zip(DB.knobs_words(kn), DB.RIDES):
+                f.param(t, FSM.SLOTS[ride][1], w)
+            f.header(FR.NOTE, t, FB.note_word(note))
+            f.header(FSP.VEL_OFFSET, t, 127 << 8)
+        for t, note in chord.items():
+            f.header(FR.MACHINE, t, OGP.TYPE)
+            if panel is not None:
+                for w, ride in zip(OB.knobs_words(panel), OL.RIDES):
+                    f.param(t, FSM.SLOTS[ride][1], w)
+            f.header(FR.NOTE, t, FB.note_word(note))
+        for t in chord:
+            if b == 1:
+                f.trigger(t)
+        for t in drums:
+            if b >= 4 and (b % 8 == 4 or (t in (2, 5) and b % 2 == 0)):
+                f.trigger(t, masks=(34,))
+        return f.to_bytes()
+    out, ok_all = {}, True
+    for K, tail in ((2, 0), (3, 0), (3, 193_333)):
+        b_now = {"b": 0}
+
+        def clock(r, K=K):
+            base = (b_now["b"] + 1) * P
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r, K=K, tail=tail):
+            if tail:
+                m2.poke(r.state, G.TAIL, tail)
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, SMg.SETS_MAGIC)
+            m2.poke(r.state, sets + 4, 0)            # SAFE
+        hooks = {dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+
+        def fb(b):
+            b_now["b"] = b
+            return frame(b)
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        st = rr.get("state")
+        kills = m2.word(st.state, G.KILLS) if rr["ok"] else None
+        rr.pop("state", None)
+        rows = {t: "" for t in chord}
+        for b in range(nb):
+            fv = rr["fsc"][b] if b < len(rr.get("fsc", [])) else {}
+            bufs = rr["buffers"][b] if b < len(rr.get("buffers", [])) else None
+            for t in chord:
+                if t in fv and V.peak(fv[t]["out"]) > 1e-4:
+                    rows[t] += "x"
+                elif bufs is not None and max(abs(v) for v in bufs[t]) > 1e-4:
+                    rows[t] += "f"
+                else:
+                    rows[t] += "."
+        ducks = {t: r[2:].strip(".").replace("f", ".").count("x.") for t, r in rows.items()}
+        heard = all("x" in r for r in rows.values())
+        key = f"K{K}" + (f" tail {tail / P:.2f} P" if tail else "")
+        # (K 2: the frame has room for the chord beside the drums under HARD, and v0.56's guard still ducks it at
+        # LIMIT: judged. K 3: a real overload; stage 1 keeps v0.56's rest cadence there and admission at the strike
+        # (stage 2) decides it: reported)
+        judged = K == 2
+        good = bool(rr["ok"] and heard and (not G.BUDGET or not judged or kills or all(n == 0 for n in ducks.values())))
+        ok_all = ok_all and good
+        out[key] = {"ok": good, "ducks": ducks, "kills": kills, "rows": rows}
+        print(f"    jorgan {key}: ducks {ducks}, KILLS {kills}", flush=True)
+        for t, r in rows.items():
+            print(f"      t{t} {r}", flush=True)
+    checks = {"every block returns and the chord is heard": all("x" in "".join(o["rows"].values()) for o in out.values()),
+              ("BUDGET on: at K 2 (room under HARD) the chord never ducks; K 3 (overload) reported" if G.BUDGET else
+               "BUDGET off (v0.56's guard): the rows reported, not judged"): ok_all or not G.BUDGET}
+    return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 
 def step_dcrush(init, sound, machines) -> dict:

@@ -128,6 +128,12 @@ DROPS = TRIGNOW                  # stabilization (the Stability Auditor's F4): s
 # reading (zero at load). Off: the v0.32 rule, byte for byte. 0x2DE17C: checked free (test/test_guard_words.py).
 TAIL_TWO = False
 TAIL_R1 = 0x2DE17C
+# stabilization, the voice budget's stage 1 (docs/stability/budget.md, its last section). BUDGET on: a walk voice on a
+# block with no strike of its own meets one test, the last resort: now + WHOLE (its last whole block, this machine's)
+# > HARD leaves it out (CLICKLESS's fade). No LIMIT test, no rest rule (REST_HOLD/REST_KEEP), so a sounding voice is
+# never thinned while the frame still has room (the owner, 2026-12-11 15:20: an ORGAN chord ducking with six JUNCTION
+# tracks). Admission at the strike comes next. Off: v0.56's guard, byte for byte.
+BUDGET = False
 TRIGPREV = 0x2DE174              # RIFT v0.55: nonzero: a slot was struck within STRIKE_QUIET blocks (keep_triggers)
 LASTSTRIKE = 0x2DE178            # RIFT v0.55: BLOCKS when a slot was last struck (keep_triggers)
 KEEP_BLIND = 1                   # RIFT v0.55 (REVIEW-v0.55 K-B1): the stamp kept expected at nothing after a rest (FASCIA)
@@ -791,6 +797,29 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
         p.iconst(11, IDLE_FLOOR)
         p.ifz(10, "NE", lambda: p.e("R11 = PASS R13;"))
         _floor_after_mode(p)                   # RIFT v0.41: LOOSE eases the last cost, never the floor
+        if BUDGET:
+            def budget_sounding():             # R9 = WHOLE + LIMIT - HARD: R8 + R9 > LIMIT is R8 + WHOLE > HARD
+                p.ld(11, t_word)
+                p.lsh(11, 11, 2)
+                p.iconst(12, cost + WHOLE_OFF)
+                p.iop(11, 12, "+", 11)
+                p.seti(4, 11)
+                p.ldi(12, 0, 4, "WHOLE: its last whole block's cost, and its machine's stamp")
+                p.lsh(11, 12, -STAMP_SHIFT)
+                p.ld(13, GSTAMP)
+
+                def same():                    # (another machine's, or none: the ordinary test, as R9 has it)
+                    p.iconst(13, COST_MASK)
+                    p.iop(12, 12, "AND", 13)
+                    p.ld(13, LIMIT)
+                    p.iop(9, 12, "+", 13)
+                    p.ld(13, HARD)
+                    p.iop(9, 9, "-", 13)
+                p.if_(11, "EQ", 13, same, kind="i")
+            p.ifz(10, "EQ", budget_sounding)
+        # (with BUDGET the rest rule below stays: a voice the last resort leaves out on two blocks rests REST_HOLD and
+        # comes back, as v0.56's; stealing it instead (STEAL_AT 2, tried in the runner's jorgan at K 3) ended the whole
+        # chord for good, Q-R-12's fault again: steals wait for admission at the strike)
         if REST_HOLD and strikes is not None:
             # RIFT v0.55 (the owner, 2026-12-09, render D; QA's guard-cadence note: block-rate switching is the crushed
             # sound): a voice the walk left out rests REST_HOLD blocks (about 21 ms), then comes back for REST_KEEP
