@@ -39,7 +39,7 @@ Today the guard lets more voices start and then thins them out mid-note, which i
 Under the budget the same pattern plays fewer voices at once, each of them whole. Per-machine voice caps (SMEAR and
 the DT2 machines at VOICES 1, the owner's earlier request) fall out of the same table.
 
-Open for the owner: whether a note that does not fit waits, steals the oldest voice, or is dropped; and whether
+**Decided by the owner, 2026-12-11: a note that does not fit steals the oldest voice (a short fade, then the new note), as a hardware synth does.** Still open: and whether
 the budget can be loosened per project (the GUARD setting's SAFE / LOOSE / OFF become margins).
 
 ## What the unit already says (the owner's FUNC line, 2026-12-10)
