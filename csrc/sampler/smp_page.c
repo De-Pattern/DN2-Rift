@@ -2389,7 +2389,9 @@ static int set_draw(void *c)
         for (int v = 0; v < 16; v++)                            /* its voices: the ColdFire's slot -> track table (link.c) */
             if (((volatile u32 *)0x80005308u)[v] == tk && smp_vcost[v] > worst)
                 worst = smp_vcost[v];
-        LABEL(c, 64, 20, "TRK %dK  LIMIT %dK", (int)((worst * 4u + 500u) / 1000u), (int)((smp_gtime[0] * 16u + 500u) / 1000u));
+        extern volatile u16 smp_limit_lo;       /* stabilization (the audit's F3): LIMIT's lowest while FUNC is held */
+        LABEL(c, 64, 20, "TRK %dK LIMIT %dK LO %dK", (int)((worst * 4u + 500u) / 1000u), (int)((smp_gtime[0] * 16u + 500u) / 1000u),
+              (int)((smp_limit_lo * 16u + 500u) / 1000u));
         /* (v0.42's review, B2: WORST is the least headroom since FUNC went down, signed: below 0 a frame ran
          * past LIMIT by that much; "-" before any reading) */
         if (smp_gtime[3] == 0xFFFFu)
@@ -2406,8 +2408,13 @@ static int set_draw(void *c)
         LABEL(c, 64, 13, "%s", jmp_clip ? "INTO A SOFT CLIP" : "STOCK: HARD AT 0 DB");
     }
     extern volatile u16 smp_kills;
+    extern volatile u32 smp_blown_count;
+    extern volatile u16 smp_gtime[4];
     if (smp_func_held && smp_gtime_seen && (int)(smp_periods - smp_gtime_seen) < 1500)
-        LABEL(c, 64, 3, "DEADLINE %d", (int)smp_kills);   /* RIFT v0.51 (D-B4, K-B1): the deadline's acts since power-on */
+        /* RIFT v0.51 (D-B4, K-B1): the deadline's acts since power-on; stabilization (the audit's F3, F10): the voices wiped
+         * since power-on, and the stock's tail as the guard holds it (thousands of cycles a block) */
+        LABEL(c, 64, 3, "DEADLINE %d WIPE %d TAIL %dK", (int)smp_kills, (int)smp_blown_count,
+              (int)((smp_gtime[2] * 16u + 500u) / 1000u));
     else
         LABEL(c, 64, 3, "%s", "UP/DN ROW L/R SET NO BACK");
     return 1;

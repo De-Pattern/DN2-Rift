@@ -325,6 +325,8 @@ volatile u32 smp_load_peak __attribute__((section(".data"))) = 0;
  * packet before, each in cycles / 16 (RIFT SETTINGS shows them with FUNC held) */
 volatile u16 smp_vcost[16] __attribute__((section(".data")));
 volatile u16 smp_gtime[4] __attribute__((section(".data")));
+/* stabilization (the audit's F3, 2026-12-11): LIMIT's lowest since FUNC went down (/16), so a sag after one long frame shows */
+volatile u16 smp_limit_lo __attribute__((section(".data"))) = 0xFFFFu;
 volatile u32 smp_gtime_seen __attribute__((section(".data"))) = 0;
 volatile u16 smp_kills __attribute__((section(".data"))) = 0;   /* RIFT v0.51: guard.KILLS's low 16 bits, as the DSP sent them */
 volatile u32 smp_load_at __attribute__((section(".data"))) = 0;
@@ -574,6 +576,8 @@ void smp_tdm(u32 h)
                 smp_vcost[t] = v[23 + t];
         for (int k = 0; k < 3; k++)
             smp_gtime[k] = v[39 + k];
+        if (!hold || v[39] < smp_limit_lo)
+            smp_limit_lo = v[39];
         if (v[42] != 0xFFFFu && (!hold || smp_gtime[3] == 0xFFFFu || v[42] < smp_gtime[3]))
             smp_gtime[3] = v[42];
         else if (!hold)
