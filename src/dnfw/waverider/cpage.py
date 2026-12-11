@@ -38,7 +38,6 @@ LINK_SOURCES = [SOURCE.parents[1] / "sampler" / "link.c", SOURCE.parents[1] / "s
                 SOURCE.parents[1] / "jump" / "jump.c", SOURCE.parents[1] / "jump" / "hooks.S",   # DIRECT JUMP
                 SOURCE.parents[1] / "slides" / "slide.c", SOURCE.parents[1] / "slides" / "hooks.S",   # parameter slides
                 SOURCE.parent / "route.c", SOURCE.parent / "route_hooks.S",   # RIFT v0.44: ROUTE AUDIO TO (kittito's)
-                SOURCE.parents[1] / "sampler" / "mtdesc.c",      # Multitone: the MTFW descriptor (dnfw.multitone.mtfw)
                 SOURCE.parents[1] / "sampler" / "mtguest.c",     # Multitone: the healthy report (a guest with a kernel)
                 # Multitone (2026-12-10): the data rule 5.2 / 5.3 and the +Drive stamps, Wishes' csrc/mtdata unchanged
                 SOURCE.parents[1] / "mtdata" / "record.c", SOURCE.parents[1] / "mtdata" / "stamp.c",
@@ -95,7 +94,7 @@ ROUTE_ENTRIES = ["ro_menu_first", "ro_ctor", "ro_draw", "ro_key", "ro_leds", "ro
                  "ro_menu_add", "ro_mask", "ro_words", "ro_cur", "ro_gen", "ro_view", "ro_held", "ro_refused",
                  "ro_toggles", "ro_solves", "ro_targets", "ro_load", "ro_said", "ro_watch", "ro_noted", "tn_touch", "smp_ro_sends"]
 LINK_ENTRIES = LINK_ENTRIES + ROUTE_ENTRIES
-LINK_ENTRIES = LINK_ENTRIES + ["rift_mt_desc", "mtg_state", "mtg_calls"]
+LINK_ENTRIES = LINK_ENTRIES + ["mtg_state", "mtg_calls"]   # the MTFW descriptor is wish_mt_desc (csrc/wishes/stampw.c): one per build
 MT112_ENTRIES = ["mt112_boot", "mt112_poll", "mt112_slot_written", "mt112_mram_store", "mt112_next", "mt112_slot_tail",
                  "mt112_armed", "mt112_state", "mt112_asked", "mt112_mram_d0", "mt112_verdict", "mt112_bank", "mt112_unsaved",
                  "mt112_mram_held", "mt112_next_held", "mt112_loads", "mt112_ws_writes", "mt112_slot_writes",
@@ -103,7 +102,7 @@ MT112_ENTRIES = ["mt112_boot", "mt112_poll", "mt112_slot_written", "mt112_mram_s
                  "mt_slotchk_load_hook", "mt_ro_wp_hook", "mt_slotchk_poll", "mt_ro_bits", "mt_sc_state", "mt_sc_slot",
                  "mt_sc_why", "mt_sc_checks", "mt_sc_asks", "mt_sc_yes", "mt_sc_no", "mt_sc_loads", "mt_sc_skips",
                  "mt_ro_refusals", "rift_late", "mt_sc_line"]   # Multitone (2026-12-10): csrc/mtdata, wquest.c, the late-boot hook
-LINK_ENTRIES = LINK_ENTRIES + MT112_ENTRIES   # Multitone: the MTFW descriptor (csrc/sampler/mtdesc.c)
+LINK_ENTRIES = LINK_ENTRIES + MT112_ENTRIES   # Multitone: the MTFW descriptor (csrc/wishes/stampw.c)
 # Multitone (2026-12-10): the record carrier (csrc/wishes; dnfw.waverider.carrier makes its edits)
 from . import carrier as _carrier                 # noqa: E402
 WISH_ENTRIES = list(_carrier.EXPORTS) + [s for _a, s, _o, _w in _carrier.ITEM_SITES]
@@ -140,7 +139,7 @@ def compile_page(header: str, *, base: int) -> tuple[bytes, dict[str, int], int]
                         "RO_FX_A": __import__("dnfw.contact.machines", fromlist=["x"]).TYPE,
                         "RO_FX_B": __import__("dnfw.chorus.machines", fromlist=["x"]).TYPE})
         from . import pages as _PG_PROF
-        from ..multitone import mtfw as _mtfw     # Multitone: what this build is (csrc/sampler/mtdesc.c)
+        from ..multitone import mtfw as _mtfw     # Multitone: what this build is (csrc/wishes/stampw.c)
         defines["MT_FW_DESC"] = _mtfw.c_initializer(_mtfw.descriptor())
         defines["MT_ERASE_ALL"] = _mtfw.erase_all_initializer()   # ERASE ALL MOD DATA's spans (eraseall.c)
         defines["ER_X_BULK(j)"] = "((j) == 6 || (j) == 8)"      # erase.c's bulk jobs: the pool's frames, the library's

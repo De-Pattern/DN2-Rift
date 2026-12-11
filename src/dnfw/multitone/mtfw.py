@@ -1,7 +1,7 @@
 """RIFT's MTFW descriptor (the Multitone repository's spec/identity.md 3.4): what a RIFT build says it is.
 
 Made at build time from RIFT's registry line (registry/firmwares.txt, line 4: w0ts . RIFT), the build's VERSION and
-the machine types the build runs; passed to the C as MT_FW_DESC (dnfw.waverider.cpage, csrc/sampler/mtdesc.c), where
+the machine types the build runs; passed to the C as MT_FW_DESC (dnfw.waverider.cpage, csrc/wishes/stampw.c), where
 the conformance kit finds it (conformance/check.py BUILD --registry).
 """
 from __future__ import annotations
