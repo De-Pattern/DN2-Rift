@@ -16,6 +16,7 @@ def opt(name, default):
         i = args.index(name); v = args[i + 1]; del args[i:i + 2]; return v
     return default
 BLOCKS, BASE, SPIKE, AT = int(opt("--blocks", 40)), int(opt("--base", 190000)), int(opt("--spike", 450000)), int(opt("--at", 8))
+LAST = int(opt("--frames", 1))            # how many frames in a row read SPIKE (1: one long frame)
 OUT = opt("--json", "")
 REPO = pathlib.Path(opt("--repo", "."))
 sys.path.insert(0, str(REPO / "scripts")); sys.path.insert(0, str(REPO / "src"))
@@ -23,9 +24,13 @@ import sharc_waverider_m5 as M  # noqa: E402
 P = 666_667
 
 def model(tails, ours=100_000):
-    tail, out = 0, []
+    from dnfw.perc import guard as G
+    two = getattr(G, "TAIL_TWO", False)
+    tail, r1, out = 0, 0, []
     for d in tails:
         if 0 < d < (P >> 1) + (P >> 3) + (P >> 4):
+            if two:
+                d, r1 = min(d, r1), d
             tail = max(tail, d)
         tail -= tail >> 12
         lim = min((P >> 1) + (P >> 4) + (P >> 5) + (P >> 7), max(P - tail - (P >> 3), P >> 2))
@@ -37,7 +42,7 @@ def step(init, sound, machines, blocks):
     from dnfw.perc import guard as G
     from dnfw.waverider import dsp
     m2 = M.m2
-    tails = [SPIKE if b == AT else BASE for b in range(BLOCKS)]
+    tails = [SPIKE if AT <= b < AT + LAST else BASE for b in range(BLOCKS)]
     blk, got = {"b": -1}, []
     def at_perc(r):
         blk["b"] += 1
@@ -55,20 +60,22 @@ def step(init, sound, machines, blocks):
     want = model(tails)
     same = [g == w for g, w in zip(got, want)]
     # the recursion run on: frames until a voice expected at E fits again above an entry of ENTRY
-    long_tails = [SPIKE if b == AT else BASE for b in range(6000)]
+    long_tails = [SPIKE if AT <= b < AT + LAST else BASE for b in range(6000)]
     lm = model(long_tails)
     back = {}
     for entry, e in ((222_000, 62_000), (222_000, 108_000), (222_000, 30_000)):
         fits = [lim - entry >= e for lim, _, _ in lm]
         before = fits[AT - 1]
-        n = next((k for k in range(AT, 6000) if fits[k]), None)
-        back[f"entry {entry} expect {e}"] = {"fit before": before, "blocks out": None if n is None else n - AT,
-                                             "seconds": None if n is None else round((n - AT) / 1500, 3)}
+        first_out = next((k for k in range(AT, 6000) if not fits[k]), None)
+        n = None if first_out is None else next((k for k in range(first_out, 6000) if fits[k]), None)
+        back[f"entry {entry} expect {e}"] = {"fit before": before, "first block out": first_out,
+                                             "blocks out": 0 if first_out is None else None if n is None else n - first_out,
+                                             "seconds": 0 if first_out is None else None if n is None else round((n - first_out) / 1500, 3)}
     numbers = {"dsp (LIMIT, HARD, TAIL) by block": got, "model": want[:BLOCKS], "recovery": back,
                "LIMIT before, at and after the long frame": [got[AT - 1][0], got[AT][0], got[-1][0]] if len(got) > AT else None}
     checks = {"every block returns": bool(rr["ok"]),
               "the DSP's LIMIT, HARD and TAIL equal the recursion on every block": len(got) == BLOCKS and all(same),
-              "one long frame takes LIMIT under the stock's entry (222,000)": len(got) > AT and got[AT][0] < 222_000}
+              "LIMIT stays above the stock's entry (222,000) through the long frame": len(got) > AT and min(g[0] for g in got[AT:]) >= 222_000}
     print("    long frame:", json.dumps(numbers["LIMIT before, at and after the long frame"]), json.dumps(back), flush=True)
     if OUT:
         pathlib.Path(OUT).write_text(json.dumps({"checks": checks, "numbers": numbers}, indent=1))
