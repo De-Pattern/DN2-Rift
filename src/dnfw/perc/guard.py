@@ -120,6 +120,13 @@ KEPT_OFF = 0x2DE164
 KILL0 = 0x2DE168
 JTYPE = 0x2DE16C                 # RIFT v0.54 (3E-B1): the TYPE record JUNCTION's expect read this block (STRIKE below)
 TRIGNOW = 0x2DE170               # RIFT v0.55: unused (REVIEW-v0.55 T-C1); kept free
+# The audit's F3/F14 (proposed, 2026-12-11): with TAIL_TWO the stock's tail is raised only by a reading that two
+# frames in a row reach: TAIL = max(TAIL, min(this frame's reading, the last frame's)). One long frame then moves
+# nothing; a load that stays is taken one frame late (the P/8 under LIMIT and HARD stand for that frame). The last
+# reading is kept in TAIL_R1 (TRIGNOW's free word, zero at load: the first reading alone raises nothing). Off: the
+# v0.32 rule, byte for byte.
+TAIL_TWO = False
+TAIL_R1 = TRIGNOW
 TRIGPREV = 0x2DE174              # RIFT v0.55: nonzero: a slot was struck within STRIKE_QUIET blocks (keep_triggers)
 LASTSTRIKE = 0x2DE178            # RIFT v0.55: BLOCKS when a slot was last struck (keep_triggers)
 KEEP_BLIND = 1                   # RIFT v0.55 (REVIEW-v0.55 K-B1): the stamp kept expected at nothing after a rest (FASCIA)
@@ -415,6 +422,10 @@ def tail_limit(p) -> None:
     p.iop(10, 10, "+", 11)
     p.e("COMP(R8, R10);")
     p.jump("GE", no)
+    if TAIL_TWO:
+        p.ld(10, TAIL_R1)
+        p.st(TAIL_R1, 8)
+        p.iop(8, 8, "MIN", 10)                 # a reading counts only as far as the last frame's reached too
     p.ld(10, TAIL)
     p.iop(8, 8, "MAX", 10)
     p.st(TAIL, 8)
