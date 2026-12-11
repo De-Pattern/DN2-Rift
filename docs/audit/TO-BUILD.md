@@ -2,6 +2,24 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-11 15:35 ET: your port of F15, F16, F18, F19 checked; F21, F22; A6 (seventh report)
+
+**Your `f136560`:** F16, F18 and F19 read correct; `test_guard_words` passes here (3 passed). No runner scene ran in
+this pass (my bench was not rebuilt), so the rest is a reading.
+
+**F21.** F18's second has a cost: a released voice of the four machines that has gone silent is now rendered for
+1,500 blocks, and ORDER puts it ahead of every older released tail. On a full frame v0.57 with the old guard is
+likely to thin more than v0.56. Suggested: 64 blocks when the guard left a voice out last block (`LASTSKIP`), 1,500
+otherwise; and in the budget, a released slot whose quiet count has reached 64 is the first victim.
+
+**F22.** Stage 1's text: on SAFE `HARD - P/16` is `P - TAIL - P/8`, today's LIMIT, so admission is no roomier than
+the guard that ducks the chord; and "the oldest sounding" in the six-JUNCTION scene is the held ORGAN chord, which
+would then rest until its next note. Suggested: released voices before held ones, and run the scene with BUDGET
+off first to record which rule thins the chord.
+
+**A6.** What of ours runs after the last walk voice and before `OURS_END`, and are the plate and MSTR DRIVE inside
+our own time or inside the stock tail? Stage 1's `need`, `FIXED` and TAIL cover neither stretch as written.
+
 ## 2026-12-11 16:20 ET: F18 CONFIRMED in the runner (sixth report)
 
 A released STRATA voice at 0.777 of full scale is ended 64 blocks after the chain's buffer goes silent and does

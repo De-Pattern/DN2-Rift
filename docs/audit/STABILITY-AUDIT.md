@@ -688,3 +688,94 @@ measurements. Corrected: F3, F4 and F14's reach. Open and needing someone else: 
 (ENTRY on a light project first), the build session's decisions on reports 2 to 6, and VOICES on the Q-R-13
 reporter's track. What I can still do alone is stand up the ColdFire emulator and the coupled harness in my
 bench; that is the next pass.
+
+---
+
+# Seventh report, 2026-12-11 15:35 ET (one bounded pass): the build session's port of F15, F16, F18, F19 checked; F21, F22
+
+Read against `stab/v0.57` at `d28ac6f` (new since the last pass: `f136560`, `68ad714`, `fe74380`, `d28ac6f`).
+What ran here: `test/test_guard_words.py` (3 passed) and a listing of the guard's words. **No runner scene ran**: the
+bench is gone with the container and was not rebuilt in this pass, so everything else below is a reading of the code.
+All twenty earlier findings now have a decision in `docs/qa/TAKEN-stability.md`; the backlog is empty.
+
+## The commits made from reports 2 to 6, checked
+
+- **F18 (`f136560`): correct as ported.** `RIFT_QUIET_BLOCKS = 1500` reaches the four sites in `fascia.asm`
+  (`0x40` to `0x5dc`: ORGAN, CONTOUR, SPALL, STRATA). The Monomachine's and the Machinedrum's own rests keep 64
+  (`perc/program.py:262`, `:566`, `:583`). The cost table that calls a slot "free" at 64 is not a mismatch on RIFT:
+  with `RIFT` set no slot gets a cost there (`:208`), so it is zero either way. The runner's new case skips the count
+  ahead instead of waiting 1,500 blocks, which tests the compare and not the wait; that is enough.
+  Keeping STRATA on the rule is right: I had missed that it never ends by itself at DETH 127. **The port has a cost
+  the decision does not mention: F21 below.**
+- **F16 (`f136560`): the same three instructions as mine, switch off.** `TAIL_R1 = 0x2DE17C` is inside the zeroed
+  state load (`dsp.STATE_DM + STATE_BYTES = 0x2DE180`) and inside `memmap.json`'s reviewed range. A note on my own
+  design, not on the port: `TAIL_R1` is written only when a reading is taken, so "two frames in a row" is really
+  "two readings in a row"; frames with no idle time between two long ones do not reset it. Small; worth a line in
+  the comment before the switch goes on.
+- **F19 (`f136560`): the test does what it says.** It covers names in `guard.py` and literals in `src/dnfw`. It does
+  not see a guard-range address written in `csrc/` or `scripts/`, or one another module builds from a base plus an
+  offset. With `TAIL_R1` the stretch `0x2DE140..0x2DE17F` is full. By the test's own listing 33 words are free in
+  `0x2DE000..0x2DE0FF` on `d28ac6f`; stage 1 needs about twenty (16 `WORSTM`, ENTRY's peak, FIXED), so they fit
+  there, and should be claimed through the test.
+- **F15 (`f136560`): the span is the table's** (`0x8bf75200..0x8bf75708`). Not re-traced here.
+
+## F21. Since F18's port a silent released ORGAN, CONTOUR, SPALL or STRATA voice is rendered for a second instead of 43 ms, ahead of older tails. Changes how a note plays (a reading, not measured)
+
+- Evidence: `quiet_rest` now rests a released voice at 1,500 silent blocks (`perc/program.py:121`). Until then the
+  voice is on and takes its full render. The walk goes through PERC's ORDER (`fascia/program.py:4297`): held voices
+  first, then released ones, the newest first (`perc/program.py:70`, `RELEASED_BIAS`). So a released voice that
+  went silent a moment ago is rendered before every older released voice, including a FASCIA or STRATA tail that is
+  still ringing (F20: most of a FASCIA note's life is such a tail).
+- What it does on today's guard: on a full frame the voices at the end of ORDER are the ones left out. Until v0.56 a
+  finished voice left the queue after 43 ms; now it holds its place for a second. A line of short notes on a track
+  with VOICES 4 used to keep about one voice running and now keeps up to four. Q-R-13's fades and the owner's
+  JUNCTION and ORGAN ducking are both a frame that is already full, so v0.57 with this change and the old guard is
+  likely to thin more than v0.56, not less.
+- What it does to the budget (stage 1, point 2): `need` sums every sounding walk slot. A silent voice counts for a
+  second, and "the oldest sounding" may be a held note while a silent released voice stays.
+- Suggested fix, two small parts:
+  1. Old guard: keep the second when there is room and the 43 ms when there is not. Once a block, where
+     `mnm_ages` already runs, set one word to 64 if the guard left a voice out on the last block (`LASTSKIP` is not
+     zero) and to 1,500 otherwise; `quiet_rest` compares against that word in place of the constant. A dip in level
+     ends a tail only on a frame that was already dropping voices. (One new word: pick it with
+     `test_guard_words`.)
+  2. Budget: `budget_victim` first takes any released slot whose quiet count has reached `MNM_QUIET_BLOCKS`. Its
+     track's output has been at zero for 43 ms, so this needs no decision from the owner; his choice (D1) applies
+     to the voices that can be heard.
+- Scenes: an ORGAN line of eight short notes a second at VOICES 4, counting voices rendered a block with
+  `QUIET_REST_64` on and off (the measurement I did not make); the same line beside a FASCIA tail at a tight clock:
+  the tail's heard blocks must not fall when `QUIET_REST_64` goes off.
+
+## F22. Budget stage 1 as written: on SAFE its room is today's LIMIT again, and "the oldest" takes the held chord in the owner's own scene. Changes how a note plays (design text, `budget.md` at `fe74380`)
+
+- Evidence, the room: `room = HARD - ENTRY - FIXED - margin`, with `HARD = P - TAIL - P/16` (`guard.py`, v0.50)
+  and SAFE's margin P/16. So the room's top is `P - TAIL - P/8`, which is LIMIT (`tail_limit`). On LOOSE it is
+  P/32 higher. `need` is summed from eased worst costs, which are at or above what a voice really takes. So on SAFE
+  admission is as tight as today's guard or tighter. This is F2 in its new form.
+- Evidence, the victim: the acceptance scene is six JUNCTION tracks and a held 4-note ORGAN chord, "no voice of
+  the chord thinned". The chord ducks today because that load does not fit under LIMIT. With the same room, a
+  JUNCTION strike will not fit at admission either, and the victim is "the oldest sounding": the held chord, older
+  than every drum hit. Its `stolen` word is set and it rests until its next note. Today the chord ducks; by the
+  text it would lose notes for good. The scene as written can pass only if the load fits, and the report says it
+  does not.
+- Suggested fix:
+  1. The victim's order: a released and silent voice (F21), then a released voice, and a held voice last or never
+     (the strike waits in KEPT and counts in DROPS instead). Whether a new note may take a held one is the owner's;
+     it is D1 on his list, now with his own scene as the example.
+  2. The margin: measure admission against HARD with only the strike's own uncertainty taken off (the difference
+     between the machine's worst and its typical strike), not a second fixed share of the frame, and say in the
+     text how much higher than LIMIT the room then is on SAFE.
+  3. Run the acceptance scene with BUDGET off first and record which rule thins the chord (LIMIT, a rest rule or a
+     strike floor). If it is not LIMIT, the arithmetic above is not the cause and the scene tells us which rule is.
+
+## A6. A question on stage 1's room
+
+`FIXED` covers our code before the first walk voice. What of ours runs after the last walk voice and before
+`OURS_END` (the sample machines' voices, the recorder), and where do the plate and MSTR DRIVE run: inside our own
+time, or inside the stock tail that TAIL reads? TAPE alone is about 23,000 steps a block (`TAKEN-v0.56`, T-C1).
+Whatever is inside our time and after the walk is in neither `need`, `FIXED` nor TAIL as the text stands.
+
+## Where the audit stands
+
+Twenty-two findings in seven reports; F1 to F20 decided, F21 and F22 new. Not done in this pass: any runner scene
+(F21 is unmeasured), the memmap trace on `f136560`, the coupled harness. The next pass comes with the next firing.
