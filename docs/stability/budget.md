@@ -103,3 +103,39 @@ first. Candidates, cheapest first:
    one release as the backups rule asks.
 3. Remove the mid-note rules from the budget path; the runner scenes above re-pointed at the new rule.
 4. Retire the old guard a release later.
+
+## Stage 1 as it will be built (2026-12-11, after the Stability Auditor's reports 1-6)
+
+The sketch above is amended by the audit (F1, F2, F5-F7, F17, F20) and by the owner's report of 2026-12-11 15:20
+(six JUNCTION tracks and a 4-note ORGAN chord: the chord ducks in the drums' rhythm, an almost tremolo). That
+report is the stage's acceptance scene. Everything is behind `guard.BUDGET` (default off: v0.56's guard, byte for
+byte, as `TAIL_TWO` and `QUIET_REST_64` are).
+
+1. **The last resort first (F1).** Today only FASCIA, SILT and JUNCTION carry their own deadline inside a block. Every
+   walk voice gets the generic test `KEEP_TESTED` already makes for a kept voice: before it runs, `now + WHOLE > HARD`
+   leaves it out (with CLICKLESS's fade from LASTS). With BUDGET on this is the *only* test a sounding voice meets:
+   no LIMIT test, no rest rule, no REST_HOLD/REST_KEEP cadence. A voice is thinned only when the frame is really out.
+   Counted in KILLS (the FUNC line's DEADLINE).
+2. **Admission at the strike (F5, F7).** Once a block, in `keep_triggers`, for each walk slot struck this block:
+   `need = sum over sounding walk slots of their WHOLE (eased worst, F6) + the struck slot's machine worst`, summed over
+   every strike of the block (F7: two strikes in one block are summed, not tested apart). `room = HARD - ENTRY -
+   FIXED - margin`, where ENTRY is `MARK - MARK0` held at its peak and let down 1/64 a block, FIXED the measured
+   stretch between our entry and the first walk voice (F17: about 12,800 instructions on an idle block; measured as
+   `first voice's START - MARK`, held at its peak), and the margin the GUARD setting's (SAFE P/16, LOOSE P/32).
+   If `need > room`: the victim (one routine, `budget_victim`: oldest sounding, per the owner 2026-12-11; the
+   auditor's "quietest released" is the owner's D1) gets its `stolen` word set and a 2-block fade from LASTS, and is
+   counted out of `need`; repeat until it fits or no victim is left. FX slots (CHORUS, CONTACT) are never victims.
+   A strike that still does not fit is kept for the next block (KEPT, as today) and counted in DROPS after KEEP_MAX.
+3. **The machine's worst (F6).** One word per stamp (`WORSTM`, 16 words: the walk's 12 machines and the sample
+   machines' share), the running maximum of WHOLE, eased 1/4096 a block (not "never lowered"). Floored by the
+   machine's measured strike (FASCIA/STRATA 108,000 as today's floor).
+4. **What stays.** `past_hard` and the per-machine deadlines; TAIL's measurement (with `TAIL_TWO` turned on in this
+   stage, now that 1 is in); the sanitizer; KEPT/DROPS.
+5. **Scenes (runner, all with BUDGET on, and the old ones unchanged with it off):** the owner's 6 JUNCTION + ORGAN
+   chord at a unit-like clock (every ORGAN voice heard whole on every block, no voice of the chord thinned); a FASCIA
+   line of four notes a second at VOICES 4 on the init vibraphone (the oldest voice ends with a fade, no
+   fade-and-return); `grest`, `qr12`, `qwrap`, `mixcut`, `dkept`, `dstrike`, `dtail`, `koff`, `fdead`, `mswitch`,
+   `dcrush` with the question "every admitted voice heard whole, KILLS 0"; the auditor's long-frame and mswitch-tail
+   scripts (F14, F16) passing; soak at K 1..3.
+6. **Room.** About 1,000 bytes of DSP image are free (1,047,650 of 1,048,575 on f136560). If stage 1 does not fit,
+   the rest rules' code (REST_*, KEEP_*, STRIKE_QUIET) is compiled out under BUDGET (it is dead there).
