@@ -50,5 +50,5 @@ def test_defaults_read_back_as_the_init_sound():
 
 def test_the_header_fits():
     hdr = M.c_header()
-    assert "#define LIG_TYPE 21" in hdr and "#define LIG_N 32" in hdr and "#define LIG_PAGES 4" in hdr
+    assert f"#define LIG_TYPE {M.TYPE}" in hdr and M.TYPE == 39 and "#define LIG_N 32" in hdr and "#define LIG_PAGES 4" in hdr
     assert M.NO_LFO == ("S11B", "S12A", "S12B")
