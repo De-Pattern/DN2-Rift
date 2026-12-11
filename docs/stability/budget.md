@@ -85,6 +85,16 @@ This decides two things for the budget:
   `DEAD_COST`'s re-expectation, FORGIVE (the shared walk), the per-block expectation test. Their runner steps stay as
   scenes with the new question (every admitted voice whole).
 
+## Room in the DSP image
+
+The image is 77 bytes under its 1 MiB limit (v0.56). The admission code (about 150 instructions, ~900 bytes) needs room
+first. Candidates, cheapest first:
+- **PERC's amp-modulation sine (1,288 bytes, `dsp.SHFT_TABLES_DDR`)** sent over the link like FASCIA's, ORGAN's,
+  CONTOUR's and SPALL's tables (`link_tables`, v0.49), instead of carried in the image. Nothing heard changes.
+- The rest rules' code (`REST_*`, `KEEP_*`) once admission makes them rare, in step 3.
+- First stage, lowest risk: admission ON TOP of today's guard (it refuses or steals at note-on, so the walk rarely
+  needs to thin), the mid-note rules kept as the safety net until the runner and the unit show they never act.
+
 ## Order of work
 
 1. The per-machine worst-cost words and their floor table (no behaviour change; the FUNC line shows them).
