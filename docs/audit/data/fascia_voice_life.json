@@ -1,0 +1,237 @@
+{
+ "note": "live.Voice, note 55, velocity 0.9, note-off after 10 ms; 1500 blocks a second; a voice not ended by 8 s is cut off there",
+ "patches": {
+  "01_tubular_bell": {
+   "peak": 0.5222,
+   "ended block": 4441,
+   "ended s": 2.96,
+   "last block within 60 dB of its peak": 3262,
+   "s": 2.17,
+   "share of its life under -60 dB": 0.27
+  },
+  "02_wind_chimes": {
+   "peak": 0.5208,
+   "ended block": 3604,
+   "ended s": 2.4,
+   "last block within 60 dB of its peak": 2400,
+   "s": 1.6,
+   "share of its life under -60 dB": 0.33
+  },
+  "03_vibraphone": {
+   "peak": 0.5215,
+   "ended block": 7625,
+   "ended s": 5.08,
+   "last block within 60 dB of its peak": 5579,
+   "s": 3.72,
+   "share of its life under -60 dB": 0.27
+  },
+  "04_marimba": {
+   "peak": 0.2093,
+   "ended block": 540,
+   "ended s": 0.36,
+   "last block within 60 dB of its peak": 416,
+   "s": 0.28,
+   "share of its life under -60 dB": 0.23
+  },
+  "05_plonk_membrane": {
+   "peak": 0.4026,
+   "ended block": 359,
+   "ended s": 0.24,
+   "last block within 60 dB of its peak": 227,
+   "s": 0.15,
+   "share of its life under -60 dB": 0.37
+  },
+  "06_plasticine": {
+   "peak": 0.3506,
+   "ended block": 168,
+   "ended s": 0.11,
+   "last block within 60 dB of its peak": 168,
+   "s": 0.11,
+   "share of its life under -60 dB": 0.0
+  },
+  "07_glass_bowl": {
+   "peak": 0.5223,
+   "ended block": 4466,
+   "ended s": 2.98,
+   "last block within 60 dB of its peak": 4313,
+   "s": 2.88,
+   "share of its life under -60 dB": 0.03
+  },
+  "08_glass_harmonica": {
+   "peak": 0.5209,
+   "ended block": 10352,
+   "ended s": 6.9,
+   "last block within 60 dB of its peak": 10196,
+   "s": 6.8,
+   "share of its life under -60 dB": 0.02
+  },
+  "09_kalimba": {
+   "peak": 0.2018,
+   "ended block": 1388,
+   "ended s": 0.93,
+   "last block within 60 dB of its peak": 1030,
+   "s": 0.69,
+   "share of its life under -60 dB": 0.26
+  },
+  "10_steel_pan": {
+   "peak": 0.3596,
+   "ended block": 1754,
+   "ended s": 1.17,
+   "last block within 60 dB of its peak": 1170,
+   "s": 0.78,
+   "share of its life under -60 dB": 0.33
+  },
+  "11_bell_tower": {
+   "peak": 0.5221,
+   "ended block": null,
+   "ended s": null,
+   "last block within 60 dB of its peak": 11515,
+   "s": 7.68,
+   "share of its life under -60 dB": null
+  },
+  "12_gong_morph": {
+   "peak": 0.522,
+   "ended block": 11176,
+   "ended s": 7.45,
+   "last block within 60 dB of its peak": 11020,
+   "s": 7.35,
+   "share of its life under -60 dB": 0.01
+  },
+  "13_tabla": {
+   "peak": 0.3894,
+   "ended block": 604,
+   "ended s": 0.4,
+   "last block within 60 dB of its peak": 387,
+   "s": 0.26,
+   "share of its life under -60 dB": 0.36
+  },
+  "14_tuned_kick": {
+   "peak": 0.5606,
+   "ended block": 701,
+   "ended s": 0.47,
+   "last block within 60 dB of its peak": 700,
+   "s": 0.47,
+   "share of its life under -60 dB": 0.0
+  },
+  "15_tzfm_clank": {
+   "peak": 0.575,
+   "ended block": 3003,
+   "ended s": 2.0,
+   "last block within 60 dB of its peak": 3003,
+   "s": 2.0,
+   "share of its life under -60 dB": 0.0
+  },
+  "16_wood_to_glass_morph": {
+   "peak": 0.5217,
+   "ended block": 6078,
+   "ended s": 4.05,
+   "last block within 60 dB of its peak": 4370,
+   "s": 2.91,
+   "share of its life under -60 dB": 0.28
+  },
+  "17_snap_click_perc": {
+   "peak": 0.5032,
+   "ended block": 146,
+   "ended s": 0.1,
+   "last block within 60 dB of its peak": 82,
+   "s": 0.05,
+   "share of its life under -60 dB": 0.44
+  },
+  "18_tick_on_glass": {
+   "peak": 0.4422,
+   "ended block": 4805,
+   "ended s": 3.2,
+   "last block within 60 dB of its peak": 2922,
+   "s": 1.95,
+   "share of its life under -60 dB": 0.39
+  },
+  "19_thump_tom_choke": {
+   "peak": 0.4188,
+   "ended block": 880,
+   "ended s": 0.59,
+   "last block within 60 dB of its peak": 541,
+   "s": 0.36,
+   "share of its life under -60 dB": 0.39
+  },
+  "20_snare_wires": {
+   "peak": 0.5212,
+   "ended block": 432,
+   "ended s": 0.29,
+   "last block within 60 dB of its peak": 261,
+   "s": 0.17,
+   "share of its life under -60 dB": 0.4
+  },
+  "21_sitar_jawari_string": {
+   "peak": 0.522,
+   "ended block": 5310,
+   "ended s": 3.54,
+   "last block within 60 dB of its peak": 3444,
+   "s": 2.3,
+   "share of its life under -60 dB": 0.35
+  },
+  "22_col_legno_strings": {
+   "peak": 0.5212,
+   "ended block": 685,
+   "ended s": 0.46,
+   "last block within 60 dB of its peak": 346,
+   "s": 0.23,
+   "share of its life under -60 dB": 0.49
+  },
+  "23_bowed_string_resin": {
+   "peak": 0.5212,
+   "ended block": 8431,
+   "ended s": 5.62,
+   "last block within 60 dB of its peak": 7236,
+   "s": 4.82,
+   "share of its life under -60 dB": 0.14
+  },
+  "24_bow_scrape_plate": {
+   "peak": 0.5221,
+   "ended block": 8802,
+   "ended s": 5.87,
+   "last block within 60 dB of its peak": 6535,
+   "s": 4.36,
+   "share of its life under -60 dB": 0.26
+  },
+  "25_blown_tube": {
+   "peak": 0.5209,
+   "ended block": 5493,
+   "ended s": 3.66,
+   "last block within 60 dB of its peak": 4290,
+   "s": 2.86,
+   "share of its life under -60 dB": 0.22
+  },
+  "26_bend_coupled_drums": {
+   "peak": 0.4331,
+   "ended block": 787,
+   "ended s": 0.52,
+   "last block within 60 dB of its peak": 475,
+   "s": 0.32,
+   "share of its life under -60 dB": 0.4
+  },
+  "27_trade_bar_bell": {
+   "peak": 0.5223,
+   "ended block": null,
+   "ended s": null,
+   "last block within 60 dB of its peak": 11999,
+   "s": 8.0,
+   "share of its life under -60 dB": null
+  },
+  "28_swell_attack_vibe": {
+   "peak": 0.0798,
+   "ended block": 6642,
+   "ended s": 4.43,
+   "last block within 60 dB of its peak": 5726,
+   "s": 3.82,
+   "share of its life under -60 dB": 0.14
+  },
+  "29_water_droplet_vibe": {
+   "peak": 0.4692,
+   "ended block": 7358,
+   "ended s": 4.91,
+   "last block within 60 dB of its peak": 5128,
+   "s": 3.42,
+   "share of its life under -60 dB": 0.3
+  }
+ }
+}
