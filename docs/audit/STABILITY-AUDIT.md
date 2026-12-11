@@ -1,0 +1,358 @@
+# RIFT stability audit: first report
+
+RIFT Stability Auditor, 2026-12-11 (first pass). Tree: `audit/stability` at `807d4f5`
+(= `stab/v0.57`'s head). Nothing here is an instruction to the build session: take, defer or decline each item.
+
+**How this pass was done.** By reading the source and the generated DSP assembly, and by arithmetic on the
+numbers already in `docs/stability/budget.md`. No emulator was run, nothing was measured on a unit, and the
+ColdFire side was not read. Each finding says what it rests on. Section 4 lists what was not checked; by the
+handoff's rule those are open risks, not passes.
+
+**The short version.**
+
+1. The fixed budget, as sketched, gives the owner's 14-FM-track project the same 51,000 cycles the guard gives it
+   today. It would turn that project's fades into refused or stolen notes, not into whole notes (F2).
+2. The fades reported at light load are not explained by `budget.md`; the bench ledger says so itself. The
+   guard's limit hangs on a peak-held measurement of the stock tail, and one long frame can starve every RIFT
+   voice for about a second. This is the first thing I would test on a unit (F3).
+3. The budget removes the mid-note tests, but only three of the walk's machines can be ended by the hard
+   deadline. For the others nothing would stand between a wrong cost table and a frame overrun (F1).
+4. The memory trace files accesses by code object, and one object (`fascia`) holds twelve machines, the guard and
+   the sanitizer. A clash between two of them is invisible to it (F8).
+
+---
+
+## 1. Findings, worst first
+
+Severity is one of: **could harm a unit**, **changes how a note plays**, **cosmetic**. "Plan" marks a finding
+about the design in `budget.md`, not about v0.56 as shipped.
+
+### F1. Plan: the "last resort" exists for three machines only. Could harm a unit (a frame overrun stops the audio until a power cycle)
+
+`budget.md` (lines 30-32, 82-83) keeps `HARD` / `past_hard` as the last resort that "still ends a voice that would
+run the frame past the point the audio stops", and removes every mid-note test.
+
+- **Evidence.** A voice is only ended mid-block where its own render checks the clock: FASCIA
+  (`fascia/program.py:1140`, `deadline_f`), SILT (`silt/program.py:1619`), JUNCTION (`junction/program.py:1824`,
+  `1890`). There is no such check in `strata`, `organ`, `ligature`, `contour`, `spall`, `contact`, `chorus`,
+  `smear` or the sample machines (`grep deadline src/dnfw/*/program.py`). REVIEW-v0.55's K-B1 found the same gap
+  for kept voices, and v0.56 closed it with `KEEP_TESTED` (`guard.py:865`), which is a mid-note test.
+- `past_hard` (`guard.py:1131`) only asks "is the frame already past HARD?" before a voice. A STRATA voice
+  (strike up to 93,367 cycles, `fascia/program.py:141`) or a CHORUS (126,000 on the runner, `budget.md:36`) entered
+  just under HARD runs its whole block past it.
+- **Suggested fix.** Keep one generic test in `gbefore` after admission: `now + WHOLE[t] > frame's end - margin`
+  leaves the voice out for that block with the existing fade, counted in `KILLS`. It is `KEEP_TESTED`'s rule with
+  a different bound, so it costs no new code. It should never fire if the budget is right, which is exactly what a
+  last resort is. Do not remove it until every machine has its own deadline.
+
+### F2. Plan: on the owner's own FUNC reading the budget equals today's limit. Changes how a note plays
+
+- **Evidence (arithmetic from `budget.md:47-49` and `guard.py:390-461`).** P = 666,667. LIMIT 273,000 means
+  `P - TAIL - P/8 = 273,000`, so TAIL is about 310,000. HARD = `P - TAIL - P/16` = about 315,000. The sketch's
+  `BUDGET = HARD - ENTRYP - margin` (line 77) = 315,000 - 222,000 - 41,667 = **51,000 on SAFE**, 72,000 on LOOSE.
+  Today's room is LIMIT - ENTRY = 51,000.
+- So the budget admits no FASCIA voice there at the runner's 103,000, and is borderline at "half that". The project
+  goes from a FASCIA that fades to a FASCIA that is refused or steals itself.
+- **Where the time is.** At peak tail the frame still has `P - ENTRY - TAIL` = 135,000 cycles free. The guard
+  hands out 51,000 of them. The rest is margin stacked three deep: TAIL held at its peak, P/16 inside HARD, and
+  another P/16 (SAFE) in the budget.
+- **`budget.md` misreads WORST.** Line 49 calls it "the least time left at any frame's end ... the frame was
+  nearly full". `end_mark` (`guard.py:508-519`) keeps `LIMIT - (OURS_END - MARK0)`: the headroom to LIMIT when our
+  voices finish, not to the frame's end. WORST 3,000 says the walk came within 3,000 of LIMIT; the frame then
+  still had P/8 plus whatever TAIL over-states.
+- **A second gap: our own fixed work is in neither term.** ENTRY is taken at `MARK` (`block_count.asm`). Between
+  MARK and the first walk voice run `keep_triggers`, `mnm_ages` (unrolled 16 times), all of `smp.asm` (the sample
+  machines, the recorder, the link's packets, SMEAR's stage) and the walk's dispatch for 16 slots. TAIL subtracts
+  all our time (`guard.py:406-409`), so this work is in neither ENTRYP nor TAIL, and the sum of WORSTM does not
+  hold it either. A recording in progress or a link burst moves it.
+- **Suggested fix.** (a) Measure before designing: put ENTRY, TAIL now and TAIL held, LIMIT's minimum, and
+  `(OURS_END - MARK) - sum of voice costs` on the FUNC line, and read them on an empty project, on the 14-FM
+  project, with MSTR DRIVE on STOCK, and with the plate off. That splits the 310,000 into stock's part and RIFT's
+  own always-on part (plate, drive, sanitizer, routing). (b) One margin, not three. (c) Subtract our measured
+  fixed work.
+
+### F3. The limit follows a single-frame peak of the stock tail; one long frame starves every RIFT voice for about a second. Changes how a note plays (candidate cause of Q-R-13 at light load)
+
+- **Evidence.** `tail_limit` (`guard.py:390-441`): TAIL = max(TAIL, this frame's reading), then eased by 1/4096 a
+  frame. At 1,500 frames a second that is a time constant of 2.7 s. A reading is taken whenever it is under
+  0.6875 P (458,000).
+- The reading is `AFTER`'s move, and `idle_load.asm` adds `now - MARK` to AFTER at the idle task's first pass
+  after the busy stretch. So it holds everything that ran before the DSP went idle: the per-track chain, FX and
+  mix, and also any other task or interrupt work that happened to follow the audio work in that frame.
+- **What one long frame does.** A reading of 458,000 gives LIMIT = max(P - 458,000 - 83,333, P/4) = 166,667.
+  The stock's own entry is above that even on a silent project (`docs/sharc-load.md:25`: silent stock is 62.4 % of
+  a frame; the guard's docstring puts the tail at 0.29 of it, which leaves the entry near 220,000). Every RIFT
+  voice is then "already past the limit" and is left out, rested and faded. A sounding voice expected at
+  62,000 (FASCIA at the "half the runner" estimate, times 1.25) fits again when TAIL has eased to about 298,000: 2.73 x ln(458/298) = **1.2 s later**. A smaller bump
+  does the same in proportion: TAIL 200,000 to 300,000 takes the room from 160,000 to 60,000 for half a second.
+- **Why it matters for Q-R-13.** The bench ledger records that on 12-09 the reporter had one light stock track
+  playing, "so probably not load". `budget.md:51-52` attributes the light-load fades to a full frame. Those two
+  do not agree. A transient that poisons TAIL needs no load at all.
+- **Not reproduced.** I have not shown what makes a long frame on a unit (a pattern change, a sample preview, a
+  +Drive access, the link's table transfer are candidates). The check is cheap: on a light project hold [FUNC] on
+  RIFT SETTINGS and watch LIMIT while doing those things. If LIMIT sags below about 330,000 and creeps back over
+  a second or two, this is the fade.
+- **Suggested fix.** Make TAIL robust to one frame: hold the second-highest of the last N readings, or raise by
+  at most a fraction of the difference per frame, and ease faster (tens of milliseconds, not seconds). The fixed
+  budget inherits this input unchanged (`budget.md:22`, "held at its peak, as today"), so it inherits the fault:
+  for a second after one long frame, every new note would steal a playing one for no reason.
+
+### F4. A struck FASCIA or STRATA note needs 108,000 cycles under LIMIT on SAFE and LOOSE, and is lost after six blocks if it does not get them. Changes how a note plays
+
+- **Evidence.** `FASCIA_FLOOR` and `STRATA_FLOOR` are 108,000 (`fascia/program.py:145`, `152`).
+  `_floor_after_mode` (`guard.py:346`) raises a trigger block's expectation to the floor in every mode but OFF.
+  A note left out on its struck block is kept (`keep_struck`, `guard.py:1149`) for at most `KEEP_MAX` = 6 blocks,
+  then dropped silently.
+- On the owner's reading (room 51,000) no FASCIA or STRATA note can start on SAFE or LOOSE at all. If he did hear
+  FASCIA on that project with the guard on SAFE, I have misread one of the FUNC numbers, and that is worth
+  knowing before the budget is built on them.
+- With F3, the same happens on a light project for the second after a long frame: notes vanish, they do not fade.
+- **Suggested fix.** This goes away with admission (a note that does not fit steals). Until then, the FUNC line
+  should count dropped notes (a KEPT count reaching 7) apart from SKIPS, so a report can say which it was.
+
+### F5. Plan: "a note that is already playing is never touched" cannot hold when the load moves after admission. Changes how a note plays
+
+- The stock voices run before ours and are never refused. A stock chord struck after a RIFT voice was admitted
+  raises ENTRY; the admitted voices no longer fit, and the sketch has no rule for that block except HARD (F1).
+- A voice's own cost moves mid-note: FASCIA's cost by patch spans 2.5 times (`docs/rift.md`: 3.2 to 8.2 voices
+  across the 30 patches), JUNCTION needed a hash of five knobs to predict a strike (`guard.py:193-198`), CONTOUR
+  has its own `guard_expect`. An LFO or a knob turn on those parameters changes the cost of a held note.
+- The recorder, the link and SMEAR's stage move our fixed work (F2). Overbridge was not examined (section 4).
+- **Suggested fix.** Say what happens, and make it one clean act instead of a per-block rule: when the sum stops
+  fitting, the same steal as at note-on (oldest released voice first, one fade, counted), at most one per so many
+  blocks. That is a mid-note decision, but it is the hardware-synth one the owner already chose, and it replaces
+  about forty constants with one.
+
+### F6. Plan: WORSTM "never lowered within a session", one word per machine. Changes how a note plays, and only a reboot undoes it
+
+- **Evidence.** `budget.md:73-75`. Costs are EMUCLK differences around a voice (`guard.py:919-925`), so a
+  measurement that an interrupt lands in, or one extreme patch played once, raises that machine's worst cost for
+  every later note of every patch until power-off. Polyphony then shrinks through a session and comes back after
+  a restart, which is the class of fault the month is meant to remove.
+- One word per machine also charges FASCIA's cheapest patch at its dearest patch's price.
+- **Suggested fix.** For a sounding voice use its own measured peak since its note-on (the `WHOLE` word already
+  exists per slot, `guard.py:130`). Use the machine-level figure only for the new note, whose cost is not yet
+  known, and let it ease back (as TAIL does) instead of only rising. Reject a sample that is far above the
+  machine's table.
+
+### F7. Plan: a note-off does not free a voice's time; the steal must end the voice. Changes how a note plays
+
+This answers the handoff's question on how a steal should end a voice.
+
+- `budget.md:80-81` gives the stolen voice "a note-off and a 2-block fade". A note-off starts a release: a FASCIA
+  body, a STRATA tail at DETH 127 or a SILT string rings on for seconds at full cost. The new note would start
+  the block after into a frame that is no emptier.
+- **Use the `stolen` word.** Every walk machine already reads it at the top of its block and goes to rest
+  (`stolen_check` in `fascia`, `organ`, `silt`, `ligature`, `junction`, `contour`, `spall`, `strata`, `contact`,
+  `chorus`). The fade should be done once, in the walk, not per machine: run the voice one last block and ramp its
+  buffer to zero (the mirror of `fade_in`, `guard.py:1065`), set `stolen[t]`, and clear the slot's cost word so it
+  stops counting as sounding. A 32-sample ramp is 0.67 ms; two blocks need the voice run twice.
+- **Details the sketch leaves open.**
+  - FX slots (CONTACT, CHORUS) must never be the victim; they sit first in the order by design
+    (`perc/program.py`, `fx_first`) and are "never stolen" today.
+  - Two notes struck in one block: the second's sum must include the first, whose cost word still reads idle.
+  - A slot whose cost word carries another machine's stamp reads as zero (`guard.py:761-765`), so "sounding" by
+    `AUDIBLE_COST` misses a voice on its first block after a machine change.
+  - The ColdFire still believes the stolen voice is allocated. Its later note-off reaches a resting voice; that
+    looks harmless in the machines I read, but it is not tested anywhere.
+  - Heavy machines default to VOICES 1, so most steals will take another track's only voice. Released tails
+    first, then the same track, then the oldest held note, is closer to what a player expects than age alone.
+
+### F8. The memory trace's owner is the code object, which is too coarse to find the next LONGHAND. Changes how a note plays (it is the tool that guards against unit-level memory faults)
+
+- **Evidence.** `scripts/sharc_memmap.py:78-100` files an access under the object whose address range holds the
+  PC. There are twelve objects, eleven of them in the build. `fascia` (158,634 parcels) is FASCIA, ORGAN, SILT, LIGATURE, JUNCTION, CONTOUR,
+  SPALL, STRATA, CONTACT, CHORUS, the guard's leaves and the sanitizer. `smp` is every sample machine, the
+  recorder, FLEX and the link. `docs/memmap.md`'s limits say "two uses by the same object are one owner"; in
+  practice that covers most of RIFT. LONGHAND was caught only because `pvmix` happens to be its own object.
+- **The reviewed shares are wide.** "The sample pool in DDR" whitelists 128 MB for five owners. Inside it sit
+  the takes, the slice tables, every machine's link tables, LIGATURE's wirings and the GUARD setting
+  (`sampler/machines.py:155-180`). A take written over the tables would pass. "The walks' bookkeeping in L2"
+  whitelists 16 KB for three owners.
+- **Three objects were never traced.** The static scan below finds no traced footprint at all for `idle_load`
+  and `entry_mark` (the runner's clock does not move and its scenes never run the idle task), and none for `a2f`
+  (not in the build: `glass.coldfire.ON` is False). `idle_load` writes six words in stock's reply pages
+  (`0x2c49d4..`, `0x2c59d4..`); that share is argued in the source's comments but is not in `docs/memmap.json`.
+  SMEAR's use of the KEPT words (`0x2de140..0x2de158`) was never traced either: no scene leaves a SMEAR note out.
+- **`GAP = 0x40` words.** Spans closer than 256 bytes are merged (`sharc_memmap.py:257`), so another owner's
+  word inside such a gap is inside the baseline.
+- **Suggested fix.** (a) Sub-owners inside `fascia` and `smp`: the walk already stores the machine it is running
+  in `GSTAMP` (`guard.py:63`), so the recorder can file each access under object + stamp at no cost to the
+  firmware. (b) Split the pool share into its named areas, each with its own owners. (c) Add
+  `scripts/audit_static_addrs.py` (proposed on this branch) as the static half: it lists every fixed data address
+  each generated `.asm` names, those no trace has touched, and those named by two objects outside the reviewed
+  shares. Its output today is clean apart from the items above (its other hits are constants that look like
+  addresses: 3,000,000 is `0x2dc6c0`).
+- **What a trace can never see, in my reading:** code the scenes do not run (every guard path that needs a
+  moving clock); a pointer computed from data (a pool entry, a link packet's target, a record index); stock's
+  stack depth and heap high-water under interrupt nesting or Overbridge; hardware writes (DMA, the SPORT rings);
+  and the ColdFire's side of the link.
+
+### F9. After the sanitizer wipes a SILT slot, SILT keeps its delay lines. Changes how a note plays, possibly until power-off (conditional, not reproduced)
+
+- **Evidence.** The sanitizer zeroes a block that is not finite **or is 64 or more in size**, and sets the slot's
+  last type to -1 (`fascia/program.py:4131-4228`). The next block's type-change path clears SILT's magic, and
+  `fresh()` then keeps the lines if the slot's `SILT_CLEAN` bit is set (`silt/program.py:566-571`). The bit is set
+  on every block the lines are ready and nothing in the sanitizer clears it.
+- SILT's own in-voice wipe does it properly (`blown`, `silt/program.py:1607-1611`: `clear_at = 0`,
+  `clean_out()`), and so does the model (`live.py:326`, `_check` calls `become()`). But that path fires on a
+  non-finite sample only. A finite runaway of 64 or more takes the sanitizer's path, the lines keep the runaway,
+  the next note reads them, and the slot is wiped again on every note. Slots are voices, so a SILT track would
+  lose notes whenever the allocator lands on that voice.
+- **Not shown:** that SILT's lines can reach 64 without going non-finite. If its feedback is bounded below that,
+  this cannot happen. The fix is two instructions either way.
+- **Suggested fix.** The sanitizer's `bad()` clears the slot's bit in `SILT_CLEAN`, so "afresh" means the same in
+  both wipe paths. More generally: the gate's `sanitize` step pokes empty SMEAR slots and checks the zeroing and
+  the mark (`sharc_waverider_m5.py:8566`). It does not check that any machine plays its next note after a wipe.
+  CHORUS and CONTACT also keep lines in DDR outside the voice state.
+
+### F10. `finite.md` is wrong about the sample machines, and the plate should get its wipe. Could harm a unit only in the loud-noise sense; otherwise changes how a note plays
+
+- **Evidence.** The sanitizer covers machine types 18 to the walk's last, type 9 (SMEAR) and filter type 6
+  (`fascia/program.py:4150-4159`). ONESHOT (8), STRETCH (10), REPITCH (11), GRID (12), SLICE (13) and FLEX (17)
+  are not covered. `finite.md`'s row for the recorder and FLEX says a bad take "plays back ... into a sanitized
+  slot"; `docs/SAFETY.md` says every engine sanitises its output. Neither is true of those six.
+- The practical risk is small if takes are int16 (they cannot hold a NaN), but pool entries may also be float32
+  (`sampler/program.py:653`, format 0), and I did not trace who writes those.
+- **The plate.** `finite.md` leaves `mverb` unchecked because its inputs "cannot be non-finite unless a stock
+  machine produces one". Its state is 270 KB of DDR that lives until power-off, and it is fed from a bus the
+  sanitizer does not own: the gate's own step shows a NaN on a stock slot passing through untouched. This is the
+  one place where a single bad sample still costs a reboot. **Take the 60-byte wipe.**
+- **Suggested fix.** Add the six types to the sanitizer's test (a compare each), correct the two documents, and
+  put `BLOWN_COUNT` on the FUNC line as `finite.md` already proposes.
+
+### F11. A machine change cuts the old voice with no fade. Cosmetic (the "click when switching")
+
+- **Evidence.** On a type change the walk zeroes `on`, `pending`, `fading` and every machine's magic at once
+  (`fascia/program.py:4286-4306`), and a slot that left the walk gets `off()` (`4121`). A sounding voice's block
+  goes from signal to nothing in one sample. `CLICKLESS` (`guard.py:222`) fades a voice the guard leaves out, but
+  nothing fades this.
+- **Suggested fix.** On a type change with `AT[t]` equal to the last block, write the guard's ramp from `LASTS[t]`
+  for that block. The code and the words exist.
+
+### F12. The guard's rules only ever run at the clock values their own gate steps chose. Changes how a note plays
+
+The runner's EMUCLK does not move unless a step feeds it (`guard.py:19-21`). Every rule in the guard, the kept
+notes, the rests and the deadlines are exercised only in the steps written for them, at the clock values those
+steps chose. The soak runs at K 1, where by design nothing is ever left out. So the gate shows that the
+arithmetic of each rule is right in isolation, and says little about how the rules meet under a real frame. This is
+the same point as the plan's premise; I add only that the fixed budget will have the same blind spot unless the
+soak feeds a clock that behaves like the unit's (F3's long frames included).
+
+---
+
+## 2. Verdict on the plan
+
+**Is the fixed budget sound on this hardware?** The principle is: decide once at note-on, steal like a synth, keep
+one last resort. I would build it. As sketched it has four faults that would ship as new bugs: no last resort for
+most machines (F1), inputs that are peak-held or that only rise (F3, F6), no rule for load that moves after
+admission (F5), and a steal that does not free time (F7).
+
+**Is the 50,000-cycle reading the cause of the fades?** On that project, yes in effect, but not because the frame
+is full: the guard hands out 51,000 of about 135,000 free cycles, and the budget as written would hand out the
+same (F2). For the light-load reports, no; F3 is my candidate and it needs one look at a unit.
+
+**What I would change, in order.**
+
+1. **Instruments first (two or three days).** The FUNC line gets TAIL now and held, LIMIT's minimum since the
+   last look, our fixed work, dropped notes, wipes and kills. The owner reads it on four projects. Everything
+   after this rests on one FUNC reading today.
+2. **Fix TAIL and the stacked margins on today's guard.** Small, behind a switch, and it may remove most of the
+   fades before any rework. If F3 is confirmed this is the release with the most effect for the least risk.
+3. **The generic steal and fade in the walk** (F7, F11), tested on every machine.
+4. **Admission on top of the guard** (`budget.md`'s own first stage), with per-voice measured costs (F6), our
+   fixed work subtracted (F2) and the overload rule (F5).
+5. **Only then** retire the mid-note rules, one at a time, each when the FUNC counters show it never acts.
+
+**In parallel from day one: the replay harness.** `mswitch` does not reproduce the v0.48 video, and
+`emu_reselect.py` plays no live note with the DSP running. Machine switching, load and reload, CLEAR and long play
+are the behaviours no gate step exercises, and they all need that harness. It is the critical path, not the
+budget.
+
+**Timeline.** Steps 1 to 4 by January 3 is realistic if step 2 is allowed to ship alone as soon as it is ready.
+Removing the old guard (the sketch's steps 3 and 4) by January 10 is not, and I would not try: "stable" should
+mean the counters read zero on testers' units for a week with the old rules still present as the net. Two unit
+checks from the owner gate the whole schedule (the FUNC readings, and the v0.48 video on v0.56), so they should
+be asked for now.
+
+---
+
+## 3. Test scenes the replay harness and the soak must contain
+
+**Clock and load (runner, with a fed clock)**
+1. A long frame: one block whose tail reads 0.65 P, on an otherwise light scene. Every sounding voice must be
+   heard on every block after it. (Fails today, by F3.)
+2. Stock load that rises after admission: a held RIFT pad, then 8 stock voices struck. One clean steal or none;
+   never a rest, never a kill.
+3. A strike with exactly less room than its floor, held there for 10 blocks: the note sounds late or steals; it
+   is never dropped. (F4.)
+4. A cost that grows mid-note: FASCIA with an LFO on its dearest parameter; JUNCTION's QUAL and TOPO swept on a
+   ringing CYMBAL; CONTOUR's FDBK.
+5. The recorder recording, a FLEX take playing and a link transfer under way while the walk is at its budget.
+6. Two, four and eight notes struck in one block on one machine and on mixed machines: admitted in order, the
+   sum never over the budget on any block.
+7. The soak at K 1 to 3 with a clock model taken from unit readings, 10,000 blocks, `KILLS` and wipes zero.
+
+**Steals**
+8. For each walk machine: steal a held note and a released tail. No sample-to-sample step over a set size, the
+   slot's cost near idle within three blocks, the next note on that slot whole.
+9. A stolen voice's late note-off arriving on the resting slot, and arriving on the block of a new note there.
+10. An FX slot (CHORUS, CONTACT) is never chosen while any synth voice sounds.
+
+**Wipes and non-finite values**
+11. For each machine with state outside its voice (SILT's lines, CHORUS, CONTACT, SMEAR's lanes): poison the
+    state with a NaN and, separately, with 100.0; require the wipe, then a whole note on the same slot. (F9.)
+12. A NaN and a 100.0 on a stock slot's send: the plate must be finite 100 blocks later. (F10.)
+13. A NaN on each sample machine's slot (8, 10 to 13, 17). (F10.)
+
+**Machine switching, loads, CLEAR (both processors; needs the harness)**
+14. The v0.48 video as recorded: a one-note pattern, MACHINE SEL through every machine and back, every pick heard
+    on its first note. Also with the switch on the note's own block, one block before and one after.
+15. Every ordered pair of walk machines on one slot, with the first still ringing: no click over a set size
+    (F11), the second machine's first note whole.
+16. A project load and a pattern change with RIFT voices ringing; SAVE, power cycle in the emulator, reload: the
+    first note of every RIFT track sounds, and the GUARD setting and LIGATURE's wirings are the saved ones.
+17. CLEAR on a sample track, then its next trig: heard on the first trig. CLEAR on each walk machine's track.
+18. Voice allocation moving a track's notes across all 16 voices (the DN2's dynamic allocation), each voice
+    having last held a different machine.
+19. Thirty minutes of pattern play with parameter locks on every page of every machine, compared block for
+    block with the model.
+
+**Memory**
+20. The memmap trace on all of the above, with sub-owners (F8), plus the static scan in the gate.
+21. A take recorded to the last byte of its room, and a pool filled to its last byte: the link tables' checksum
+    unchanged afterwards.
+
+---
+
+## 4. Not checked (open risks)
+
+- **Nothing was run.** No emulator, no gate step, no model render: I did not set the emulators up in this
+  pass. F3, F4 and F9 are code readings and arithmetic, not reproductions.
+- **Nothing on a unit.** Every cycle figure is the runner's or the owner's single FUNC reading.
+- **The ColdFire side, entirely:** `csrc/`, MACHINE SEL, SAVE and LOAD, CLEAR, the link's sender, the pool's
+  allocator, the +Drive previews. So for the open bugs:
+  - *The v0.48 video:* not explained. I checked the DSP's type-change path and the `stolen` word across machines
+    and found nothing that alternates. The lead (the machine word on the link against the note) is untouched.
+  - *A sample after CLEAR:* not looked at. One thing to rule out first: `entry_check`
+    (`sampler/program.py:720`) plays an untrusted pool entry as an empty slot, so a directory entry re-sent over
+    the link after CLEAR would be silent until the last packet lands.
+  - *JUNCTION hats and cymbals:* not explained. Under F3 or F4 a hit is kept up to 4 ms late and then dropped,
+    and `STEAL_SHORT` stops a hit left out three blocks; both would be heard as glitches and skips.
+  - *Previews very loud:* the preview is added after MSTR DRIVE at a fixed gain and passes no track level
+    (`sampler/program.py:4073-4128`). Its gain has been retuned more than once. I did not measure it.
+- **The stock engine's buffers.** The handoff asked me to derive them myself, including circular buffers set up
+  through index, base and length registers, and DMA. I did not. What exists is `docs/waverider-dsp-compare.md`'s
+  static argument for the L1 region and `_check_ddr`'s test against the boot stream's blocks, which cannot see
+  memory stock only allocates at run time. `DDR_FLOOR` (`0x80600000`) is 1.3 MB above the track buffers (`0x804ad790`), the
+  highest stock DDR words named in `docs/memmap.json`; I do not know where stock's delay and reverb lines end.
+- **Whether the frame repeats a note's pitch and velocity on the blocks after its trigger.** A kept note reads
+  them from the later frame (`docs/fascia.md`, "Velocity", "Note"). The runner builds its own frames. One run of
+  the coupled emulator settles it.
+- **Whether stock's per-track chain reads the trigger word after our entry.** If it does, a kept note retriggers
+  the stock envelopes once per kept block. `docs/memmap.json` says stock reads it before; I did not verify.
+- **Overbridge and USB audio**, the recorder's cost, and the link's cost while tables load.
+- **Each machine's DSP beyond its guard hooks**; `smp.asm`, `smear`, `mverb`, `pvmix` and `route` beyond what is
+  cited; the earlier reviews (`docs/qa/REVIEW-*`, `TAKEN-*`) beyond v0.55's K-B1 and the lines quoted.
+- **The tables in the pool.** The link tables and the GUARD setting live in DDR inside the recordings' area and
+  are sent at power-on. I did not find, or look for, a check that they are still intact later (scene 21).
