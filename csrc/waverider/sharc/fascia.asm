@@ -42235,7 +42235,7 @@ wr_fs_sub_tab.:
       F13 = FLOAT R14 BY R12;
       F15 = F15 - F13;
       R14 = LSHIFT R14 BY 2;
-      R12 = -0x7edee000;
+      R12 = -0x7408ae00;
       R14 = R12 + R14;
       I1 = R14;
       R13 = DM(0, I1);

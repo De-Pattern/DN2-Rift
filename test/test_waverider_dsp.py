@@ -197,8 +197,12 @@ def test_ddr_spans_are_clear_of_the_stock_image_and_the_engine():
     # host's pitch table, zpack) are not in the image: the ColdFire sends them at power-on.
     # v0.45: PING's tables went with PING
     from dnfw.perc import program as PP
-    if PP.RIFT:   # RIFT: no PERC or Machinedrum tables, no P-I lines; FASCIA's sine stays
-        assert [a for _, a, _ in ddr] == [dsp.SHFT_TABLES_DDR,   # (RIFT v0.44: PERC's exp2 and the DT2 reader's over the link)
+    if PP.RIFT:   # RIFT: no PERC or Machinedrum tables, no P-I lines; (v0.57: FASCIA's sine over the link too)
+        assert dsp.SHFT_TABLES_DDR not in [a for _, a, _ in ddr]
+        lt = dsp.link_tables()
+        off = dsp.SHFT_TABLES_DDR - dsp.LINK_TABLES_DDR
+        assert lt[off:off + len(dsp._perc_sine())] == dsp._perc_sine()
+        assert [a for _, a, _ in ddr] == [                       # (RIFT v0.44: PERC's exp2 and the DT2 reader's over the link)
                                           # (RIFT v0.49: FASCIA's, CONTOUR's, SPALL's and CONTACT's over the link)
                                           # (RIFT v0.16: ORGAN's over the link)
                                           # (RIFT v0.42: SILT's over the link)
@@ -485,6 +489,8 @@ def test_every_table_perc_reads_is_loaded_by_a_span():
     from dnfw.shft import live as SL
     L = PL.layout()
     spans = [(a, a + len(b), b) for _, a, b in dsp.ddr_spans()]
+    # (v0.57: the sine comes over the link, read once the link's tables are in: those count as loaded too)
+    spans.append((dsp.LINK_TABLES_DDR, dsp.LINK_TABLES_DDR + len(dsp.link_tables()), dsp.link_tables()))
 
     def loaded(lo, data):
         for a, z, b in spans:
@@ -551,7 +557,8 @@ def test_rift_link_tables():
     assert SLV_.layout().T["exp2"] == dsp.PERC_TABLES_DDR and SLV_.layout().T["poly"] == dsp.SMP_TABLES_L2   # RIFT v0.49: read from L2 (copied from SMP_TABLES_DDR)
     # RIFT v0.49: FASCIA's, CONTOUR's, SPALL's and CONTACT's after the sample machines', in that order
     tail = ((dsp.FSC_TABLES_DDR, dsp._fsc_tables()), (dsp.CONTOUR_TABLES_DDR, dsp._ctr_tables()),
-            (dsp.SPALL_TABLES_DDR, dsp._spl_tables()), (dsp.CONTACT_TABLES_DDR, dsp._cnt_tables()))
+            (dsp.SPALL_TABLES_DDR, dsp._spl_tables()), (dsp.CONTACT_TABLES_DDR, dsp._cnt_tables()),
+            (dsp.SHFT_TABLES_DDR, dsp._perc_sine()))      # stabilization (v0.57): the walk's sine, out of the image
     end = dsp.SMP_TABLES_DDR + len(dsp._smp_tables())
     for at_, tb in tail:
         assert at_ >= end
