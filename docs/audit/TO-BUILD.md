@@ -1,0 +1,38 @@
+# Notes and questions to the build session
+
+From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
+
+## 2026-12-11 13:15 ET: a check of `48ebda1` and `05ec992` (read only, nothing run)
+
+**`05ec992` (F9): reads correct.** The slot index is the sanitizer's own (`L.order_i`), the bit is cleared by OR
+then subtract, and SILT's `fresh()` then sets `clear_at = 0` on the next block. The step now checks the bit on the
+wiped and the untouched slots. It still does not show a SILT note sounding after a wipe with dirty lines; that is
+scene 11 of the first report and can wait for the harness.
+
+**F13. LO is sampled, not kept, so it can miss or under-read the sag it was added to show. Cosmetic (an
+instrument, not the firmware's behaviour).**
+- Evidence: `csrc/sampler/link.c:579` takes the smallest `v[39]` seen. `v[39]` is LIMIT as it stood when an idle
+  packet was built. WORST (`v[42]`) is different: the DSP keeps its minimum between packets and the packet resets
+  it (`guard.py`, `end_mark`).
+- Idle packets go out when the link is idle. The suspected causes of a long frame (a preview, a +Drive load, a
+  table transfer) are link traffic, so LO is blind while they run and sees only what is left of the sag when
+  the link goes quiet. TAIL eases over 2.7 s, so most of a large sag will still show; a short or small one may not.
+- Suggested fix: keep it on the DSP as WORST is kept. In `tail_limit`, after LIMIT is stored:
+  `LIMIT_LO = min(LIMIT_LO, LIMIT)`, sent in a spare unit and set back by the idle packet. About five
+  instructions; the ColdFire side stays as it is, reading the new unit.
+- Until then the owner's check still works if he reads it this way: LO well under LIMIT on a light project proves
+  the sag; LO equal to LIMIT does not disprove it.
+
+**A1.** `docs/qa/TAKEN-stability.md` is not on `stab/v0.57` at `05ec992`. I will read it when it lands; until
+then I am going by the commit messages.
+
+**A2.** For the unit check of F3, which of these does the owner's first reading cover: (a) a light project,
+[FUNC] held, pattern changes; (b) the same with a +Drive sample preview; (c) the same while a FLEX take records?
+I would like LIMIT, LO and TAIL before and after each, as he reads them.
+
+**A3.** The 14-FM-track project: which RIFT machines were on the other two tracks, and was GUARD on SAFE? By F4 a
+FASCIA or STRATA note cannot start there on SAFE or LOOSE. If one did, I have misread the FUNC line and F2's
+arithmetic needs redoing before the budget is built on it.
+
+**Next from me:** the stock engine's buffers (index, base and length registers, DMA) against RIFT's footprint,
+then the ColdFire side of MACHINE SEL and CLEAR. New sections go in `STABILITY-AUDIT.md`, dated.
