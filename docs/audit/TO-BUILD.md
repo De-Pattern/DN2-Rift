@@ -2,6 +2,23 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-11 15:40 ET: F19 (read this before porting F16), F20, and a check of your four commits
+
+**F19.** F16 as first pushed used `TRIGNOW`'s word for `TAIL_R1`. Your `e182426` had made that word `DROPS` 15
+minutes earlier. Corrected on this branch (`6b1a5f7`): `TAIL_R1 = 0x2DE17C`. If you port F16, check the word in
+your tree. A unit test that no two guard names share an address would catch this class.
+
+**F20.** A FASCIA note runs for seconds at full cost (the init vibraphone 5.1 s; a quarter of it more than 60 dB
+under its own peak). With more than one voice on the track that alone fills the frame, with no stock load. My
+candidate for the light-load Q-R-13 reports. For the budget's steal: the quietest released voice is a better
+victim than the oldest. That choice is the owner's and is on his list.
+
+**Your commits `752c3c6`, `e182426`, `8fc42b7`, `d407d42`:** read, correct as far as I can see without running
+them. Notes in the fifth report.
+
+**A5.** Does the Q-R-13 reporter's project have VOICES above 1 on the FASCIA or STRATA track? If QA can ask, that
+one answer separates F20 from everything else.
+
 ## 2026-12-11 14:45 ET: CORRECTION to F3, F4, F14; F17, F18 (fourth report)
 
 **Correction.** The long frame silences FASCIA only where the stock entry is high (it does at the owner's 222,000;

@@ -553,3 +553,68 @@ does not run: another DSP task after the audio work, or what the ColdFire sends 
 - **Suggested check.** A runner scene: STRATA at DETH 127, a short note, the track's filter closed for 80 blocks
   and opened again. If the tail is gone, this is confirmed. I have not run it: the stock filter's parameters in a
   frame are the build session's ground and I did not want to guess them.
+
+---
+
+# Fifth report, 2026-12-11 15:40 ET: a word taken twice; how long a FASCIA voice lives; the new commits
+
+RIFT Stability Auditor, 2026-12-11 15:40 ET. Tree: `stab/v0.57` at `e182426`. Input, not instructions.
+
+## F19. My own proposal (F16) and the build session's `e182426` took the same free guard word the same afternoon. Would change how a note plays if F16 were ported as first written
+
+- **What happened.** `guard.TRIGNOW` (`0x2DE170`) was marked "unused, kept free" since v0.55. At 13:55 `e182426`
+  made it `DROPS` (F4's counter). At 14:10 I pushed F16 with `TAIL_R1 = TRIGNOW`, from a tree fetched at 13:15.
+  Ported together, the dropped-note count would be overwritten by every tail reading, and the tail's two-frame
+  test would read the count as last frame's tail.
+- **Fixed on my side** (`6b1a5f7`): `TAIL_R1 = 0x2DE17C`, the last word under PERC's state at `0x2DE180`, named in
+  no source of `src`, `csrc` or `scripts` on `e182426`. Whoever ports F16 should check that word again.
+- **Why it is a finding and not only my slip.** This is the hand-picked-address fault of the handoff's second
+  belief, happening live between two careful parties in 75 minutes. The memmap trace would not have seen it:
+  both users are in the guard's reviewed share, and `perc` and `smp` are both listed owners of it.
+- **Suggested fix.** One table for the guard's words (name, address, who writes it), with a unit test that no two
+  names share an address unless declared as an alias, and "free" words listed in it instead of in comments. Five
+  lines of test; it turns this class into a failing unit step.
+
+## F20. A FASCIA note lives for seconds at full cost, and a quarter of that is more than 60 dB below its own peak. Changes how a note plays (my candidate for the light-load fades; partly measured, not shown on a unit)
+
+- **Measured, the model** (`scripts/audit_fascia_voice_life.py`, `docs/audit/data/fascia_voice_life.json`):
+  each of the audition patches, one note released after 10 ms, run until the IDLE rule ends it (a block peaking
+  under 1e-5, `model.py:35`). Of 29 patches, 17 run for 2 seconds or more and 2 are still running at 8 seconds.
+  The init patch, the vibraphone, runs 5.08 s; it is within 60 dB of its own peak for 3.72 s. Across the 27 that
+  end, the median share of a voice's life spent more than 60 dB under its peak is 27 %, and it is 25 % or more
+  for 17 of them.
+- **Measured, the DSP** (`scripts/audit_fascia_tail_cost.py`, the vibraphone, 240 blocks): the `fascia` object
+  runs 63,143 instructions on the strike's block, 51,260 for the next 80 blocks and 39,660 after that, flat. The
+  idle walk is about 4,500. I did not run the DSP to the note's end (it is 7,600 blocks); the model says the
+  voice is on that long, and nothing in what I read makes a quiet voice cheaper than a loud one.
+- **What follows.** With more than one voice on a FASCIA or STRATA track, a line of four notes a second on the
+  init patch has twenty voices wanting to ring at once, each at the cost of a loud one. The guard thins the
+  oldest, rests them for 32 blocks and brings them back for 64: tails that fade and return. This needs no stock
+  load at all, which fits the Q-R-13 reporter's "one light stock track". With VOICES 1 (the default since
+  v0.41 for heavy machines) each new note cuts the last one's tail instead, by design; a tester on an older
+  project, or one who raised VOICES, gets the thinning.
+- **Not shown.** That this is what the reporter heard. It needs the reporter's VOICES setting and patch, which
+  the ledger says are still wanted.
+- **Suggestions, in order of cost.**
+  1. **Steal the quietest released voice, not the oldest.** The walk already keeps each slot's last sample
+     (`LASTS`) and could keep a block peak for a few instructions. A quarter of every voice's life is a tail
+     nobody hears; taking that one is free. Oldest-first takes the loudest long note as often as not. The owner's
+     decision (2026-12-11) says oldest; his plan of 12-05 said "oldest, quietest". This is his to decide and is
+     on his to-do list; it does not block stage 1, where the victim's choice is one routine.
+  2. **End a FASCIA voice at a higher floor**, as a render for the owner: -80 dB instead of -100 dB shortens the
+     vibraphone's 5.1 s by about a second. It is a sound change by the letter, so it goes to him first.
+  3. Count voices per machine on the FUNC line, so a report can say how many were ringing.
+
+## The commits made from the first report, checked (read only, nothing of theirs run)
+
+- **`752c3c6` (F10): reads correct.** The sanitizer's test now holds every sample machine's type and the
+  Monomachine's; the plate scans its 64 output samples with the sanitizer's own exponent test and, on a bad
+  block, zeroes it and clears its magic. One thing to know, not to change: a sample slot wiped by the sanitizer
+  gets `lasttype = -1`, which resets a walk machine's voice but nothing in `smp`. If a sample voice's own state
+  were the source it would be wiped again every block until its next note. I found no path that makes it so.
+- **`e182426` (F4): reads correct**, apart from F19. `DROPS` counts where the kept count passes `KEEP_MAX`.
+- **`8fc42b7` (F8, in part)** and **`d407d42`** (the FUNC line's gate step): documents and tests; read, no remark.
+
+## Still not done
+
+The ColdFire side of MACHINE SEL and CLEAR, and the F18 scene. They are next, in that order.
