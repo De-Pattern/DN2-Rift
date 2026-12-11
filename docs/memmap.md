@@ -16,7 +16,9 @@ the parameters) are inputs, not clashes.
 `0x2df804..0x2df814`, unprompted: the buzz the owner heard, fixed in v0.56. On v0.56's tree that overlap is gone.
 
 **New memory.** `docs/memmap-footprint.json` is each object's reviewed footprint (word spans) from the merged traces of
-v0.56's tree. A later run that finds an object touching a word outside its spans reports it as NEW memory, and the
+v0.56's tree, all 54 SHARC gate parts (2026-12-10). Reviewed before it was written: every span past the first baseline
+(three groups of scenes) lies in a known structure (the frame, the voice states, the track buffers, SMEAR's mailboxes
+and cost words, the link's words, SILT's delay lines, the sine table's last words). A later run that finds an object touching a word outside its spans reports it as NEW memory, and the
 check fails until the change is reviewed and the baseline rewritten (`--merge ... --write-baseline`) in the same
 commit. Checked against v0.55's tree: `NEW memory for pvmix: 0x2df804..0x2df814`, the LONGHAND bug again, from a
 different angle (it needs no other owner on those words).
