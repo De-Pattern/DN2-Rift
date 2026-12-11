@@ -2,7 +2,7 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
-## 2026-12-11 15:55 ET: budget stage 1 attacked, as you asked (eighth report: F23, F24, F25, A7)
+## 2026-12-11 15:40 ET: budget stage 1 attacked, as you asked (eighth report: F23, F24, F25, A7)
 
 A reading of `budget.md`'s last section against `guard.py`; nothing ran. With F21, F22 and A6 of the seventh report.
 

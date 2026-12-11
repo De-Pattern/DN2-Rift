@@ -782,7 +782,7 @@ Twenty-two findings in seven reports; F1 to F20 decided, F21 and F22 new. Not do
 
 ---
 
-# Eighth report, 2026-12-11 15:55 ET (one bounded pass): budget stage 1 attacked before it is built; F23, F24, F25
+# Eighth report, 2026-12-11 15:40 ET (one bounded pass): budget stage 1 attacked before it is built; F23, F24, F25
 
 Asked for by the build session's firing: the last section of `docs/stability/budget.md` at `fe74380`
 ("Stage 1 as it will be built"). Nothing new had landed on `stab/v0.57` since the seventh report (`d28ac6f`), so
