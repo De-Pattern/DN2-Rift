@@ -194,6 +194,26 @@
     "fascia"
    ],
    "why": "an FX machine in FASCIA's walk (CHORUS, CONTACT) adds the tracks routed to it with route.program.fx_side: it reads SRC and UP, marks SINK and its CS word, and uses k1, v, m as scratch, each written before it is read (fx_side's docstring); route runs at its own site, outside the walk"
+  },
+  {
+   "lo": "0x2c49d4",
+   "hi": "0x2c49e4",
+   "name": "the DSP->ColdFire reply pages' words 1-3 (page A)",
+   "owners": [
+    "stock",
+    "idle_load"
+   ],
+   "why": "idle_load writes the idle task's load total and its marks there (scripts/sharc_idle_load_check.py); stock's reply DMA sends the pages, and no ColdFire code reads bytes 4..0x15 of a reply (scripts/build_waverider_disc_wtplace.py). Never traced: the runner's clock does not run the idle task (the Stability Auditor's F8, 2026-12-11)"
+  },
+  {
+   "lo": "0x2c59d4",
+   "hi": "0x2c59e4",
+   "name": "the DSP->ColdFire reply pages' words 1-3 (page B)",
+   "owners": [
+    "stock",
+    "idle_load"
+   ],
+   "why": "idle_load writes the idle task's load total and its marks there (scripts/sharc_idle_load_check.py); stock's reply DMA sends the pages, and no ColdFire code reads bytes 4..0x15 of a reply (scripts/build_waverider_disc_wtplace.py). Never traced: the runner's clock does not run the idle task (the Stability Auditor's F8, 2026-12-11)"
   }
  ]
 }
