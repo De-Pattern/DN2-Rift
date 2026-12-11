@@ -320,8 +320,7 @@ def emit_ola(p: Prog, L: Layout) -> None:
         p.ldi(1, 0, 0)
         p.fop(1, 1, "+", 0)
         p.sti(0, 0, 1)
-        p.iconst(12, 1)
-        p.iop(13, 13, "+", 12)
+        p.inc(13)                          # RIFT v0.56: was R12 = 1; R13 += R12
         p.iconst(12, N - 1)
         p.iop(13, 13, "AND", 12)
     p.loop_r(15, N, body)
@@ -964,8 +963,7 @@ def emit_voice(p: Prog, V: VLayout) -> None:
             p.stpost(5, 1)
             p.iconst(1, 0)
             p.sti(0, 0, 1)
-            p.iconst(12, 1)
-            p.iop(13, 13, "+", 12)
+            p.inc(13)                          # RIFT v0.56: was R12 = 1; R13 += R12
             p.iconst(12, N - 1)
             p.iop(13, 13, "AND", 12)
         p.loop_r(15, 32, ring1)
@@ -1227,8 +1225,7 @@ def emit_voice(p: Prog, V: VLayout) -> None:
 
                 def found():
                     p.ld(8, V.KC)
-                    p.iconst(12, 1)
-                    p.iop(8, 8, "+", 12)
+                    p.inc(8)                          # RIFT v0.56: was R12 = 1; R8 += R12
                     p.st(V.KC, 8)
                     p.ld(11, V.RKX)
                     p.ifz(0, "LT", lambda: p.ld(11, V.RKN))

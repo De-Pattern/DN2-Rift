@@ -100,7 +100,7 @@ u8 jmp_on __attribute__((section(".data"))) = 0;          /* the setting */
  * DIRECT JUMP (an older build reads bit 0 only); the DSP has it from link.c's K_SETS */
 u8 jmp_guard __attribute__((section(".data"))) = GUARD_DEFAULT;
 u8 jmp_clip_unit __attribute__((section(".data"))) = 0;   /* RIFT v0.54: the unit's last MSTR DRIVE: a project's without its own */
-u8 jmp_clip __attribute__((section(".data"))) = 0;        /* RIFT v0.51: RIFT SETTINGS' MASTER CLIP, 0 OFF, 1 ON */
+u8 jmp_clip __attribute__((section(".data"))) = 0;        /* RIFT v0.51: RIFT SETTINGS' MSTR DRIVE: 0 STOCK, 1 TAPE (v0.53..v0.55: LONGHAND) */
 /* Multitone (the User, 2026-12-10: "add a REMOTE CONTROL row to RIFT SETTINGS, so RESTART works when it is on, the same
  * as in Wishes"): REMOTE CONTROL, 1 ON (the default: no RSET, or one written before it, has bit 5 clear), 0 OFF. Wishes'
  * setting and meaning (dn2-wishes csrc/jump/jump.c set_remote: OFF after a FACTORY RESET); Multitone's receiver

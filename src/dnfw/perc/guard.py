@@ -119,11 +119,21 @@ KEPT_OFF = 0x2DE164
 # cap for good: a met voice then waited for 250,000 cycles free whatever it really cost, and a held note stayed out)
 KILL0 = 0x2DE168
 JTYPE = 0x2DE16C                 # RIFT v0.54 (3E-B1): the TYPE record JUNCTION's expect read this block (STRIKE below)
+TRIGNOW = 0x2DE170               # RIFT v0.55: unused (REVIEW-v0.55 T-C1); kept free
+TRIGPREV = 0x2DE174              # RIFT v0.55: nonzero: a slot was struck within STRIKE_QUIET blocks (keep_triggers)
+LASTSTRIKE = 0x2DE178            # RIFT v0.55: BLOCKS when a slot was last struck (keep_triggers)
+KEEP_BLIND = 1                   # RIFT v0.55 (REVIEW-v0.55 K-B1): the stamp kept expected at nothing after a rest (FASCIA)
+# RIFT v0.56 (REVIEW-v0.55 K-B1, "tested"): a kept voice is expected at its last whole block's cost (WHOLE: what it ran,
+# never eased nor grown), against HARD instead of LIMIT: the owner's cadence where it fits, and never a voice entered
+# that cannot end by HARD. False: v0.55's KEEP_BLIND
+KEEP_TESTED = True
+WHOLE_OFF = 0x180                # each slot's WHOLE word, bytes past its cost word (fascia.program.Layout.whole)
+STRIKE_QUIET = 8                 # RIFT v0.55: no rest starts within this many blocks of a strike (a strike's load is a burst)
 DEAD_COST = True
 OFF_WORD = 0x25C4B0              # the frame's note-off word (perc.program.OFF_WORD, silt's, ligature's)
 # (R-C1) after idle_load's state (dsp.IDLE_STATE_DM + IDLE_STATE_BYTES) and before PERC's (dsp.PERC_STATE_DM), inside
 # the state block's zeroed load (dsp.STATE_DM .. + STATE_BYTES); test_waverider_dsp holds these against dsp
-assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= KEPT_C0 and KEPT_C2 + 4 <= SILT_CLEAN and SILT_CLEAN + 4 <= HARD and KILLS + 4 <= KEPT_OFF and KEPT_OFF + 4 <= KILL0 and KILL0 + 4 <= JTYPE and JTYPE + 4 <= 0x2DE180
+assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= KEPT_C0 and KEPT_C2 + 4 <= SILT_CLEAN and SILT_CLEAN + 4 <= HARD and KILLS + 4 <= KEPT_OFF and KEPT_OFF + 4 <= KILL0 and KILL0 + 4 <= JTYPE and JTYPE + 4 <= TRIGNOW and TRIGPREV + 4 <= LASTSTRIKE and LASTSTRIKE + 4 <= 0x2DE180
 END = GUARD + 0x100
 assert END <= 0x2DE100, "the guard's words end where idle_load's state begins (dsp.IDLE_STATE_DM)"   # (the v0.34 review's C4)
 STAMP_SHIFT = 24                 # RIFT v0.31: a shared walk's cost word: the cycles (bits 0..23), its machine's stamp above
@@ -188,6 +198,16 @@ STRIKE_COST = (1 << STRIKE_SHIFT) - 1
 STRIKE_TAG = (1 << (32 - STRIKE_SHIFT)) - 1
 assert STRIKE + 0x40 <= 0x2E5000, "STRIKE ends where JUNCTION's METAL place begins (dsp.JUNCTION_METAL_L1)"
 FORGIVE = 64
+# RIFT v0.55 (the owner, 2026-12-09: render D over B's one block in three): blocks a left-out voice rests before it is
+# tried again (32: about 21 ms). 0: v0.54's, tried again the next block
+REST_HOLD = 32
+REST_KEEP = 64                    # RIFT v0.55: blocks a voice back from its rest is kept (about 43 ms)
+REST_ARM = 8                      # RIFT v0.55: a voice left out within this many blocks of coming back from a gap rests
+                                  # (8, about 5 ms: the overload's chop comes back for a block or two; qwrap: bursts 48
+                                  # blocks apart, each one block late, are each a dip, not a rest; 64 rested them)
+RECENT_OFF = 0xC0                 # RIFT v0.55: RECENT[t] = strikes + RECENT_OFF (fascia.program.Layout.recent)
+KEEP_OFF = 0x80                   # RIFT v0.55: KEEP[t] = strikes + KEEP_OFF (fascia.program.Layout.keep: the walk's
+                                  # 16 words after its stolen ones, the routines' return words' place until v0.39)
 BLOCKS = 0x2DE118                 # block_count.asm: the blocks counted (dsp.BLOCKS_DM), at our entry
 # RIFT v0.32 (the runner's fstress: with voices no longer stolen at the second strike, a voice left out again and
 # again had its expected cost eased toward nothing, was let in on that, and ran the frame to 0.96): a voice's
@@ -200,6 +220,7 @@ EASE_AT = 2
 # block it did not run (its note not struck this block) fades in over its first block, (j + 1) / 32: a dip of about
 # 1.3 ms in place of two steps. False: v0.48..v0.52 (SHORT_STAMPS fade out only; the rest zeroed)
 CLICKLESS = True
+assert CLICKLESS or not REST_HOLD, "the rest reads AT, which only CLICKLESS's mark() keeps (REVIEW-v0.55)"
 COST_CAP = 200_000               # RIFT: a slot's cost word read as this at most (one voice's
                                  # measured worst is far below; 1.5 x this is under LIMIT_DEFAULT)
 PERIOD_MIN, PERIOD_MAX = 300_000, 3_000_000
@@ -217,6 +238,15 @@ def keep_triggers(p, trig_word: int) -> None:
     p.st(trig_word, 1)
     p.iconst(0, 0)
     p.st(KEPT, 0)
+    if REST_HOLD:                              # RIFT v0.55: this block's strikes, and whether any came lately (the rest's test)
+        p.lsh(1, 1, -16)                       # (REVIEW-v0.55 T-C1: TRIGNOW no longer kept: nothing read it)
+        p.ifz(1, "NE", lambda: (p.ld(0, BLOCKS), p.st(LASTSTRIKE, 0)))
+        p.ld(0, BLOCKS)                        # TRIGPREV: struck within STRIKE_QUIET blocks (once a block, here, so the
+        p.ld(1, LASTSTRIKE)                    # leaf's test is a word: fascia.asm's room)
+        p.iop(0, 0, "-", 1)
+        p.iconst(1, STRIKE_QUIET)
+        p.iop(0, 0, "-", 1)
+        p.st(TRIGPREV, 0)                      # (negative or 0: struck lately; the leaf reads LE)
     # RIFT v0.52 (the v0.52 review's N-B1): and the note-offs a left-out slot did not read, delivered now; (its second
     # pass's K-B1) not to a slot with a note this block: a note wins, as the walk's own rule (mnm_ages)
     p.ld(0, KEPT_OFF)
@@ -699,7 +729,7 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
     the test before the voice and the cost after it are leaf subroutines (one copy each), and a voice left
     out goes to SHARED, the walk's one copy of skipped(), which the caller places (and which goes on to the
     walk's next slot; its RESTS given, so it sets I5 itself). The same instructions as around()'s, in the
-    same order. Emit only, as the rest of the guard. Clobbers R8..R13, I5, I12.
+    same order. Emit only, as the rest of the guard. Clobbers R8..R13, I4 (the rest rule's words), I5, I12.
     RIFT v0.31 (a tester: DIGIDRUM dropping its first notes after it was loaded): the walk's machines share
     each slot's cost word, so a slot switched from a heavy FASCIA patch to DIGIDRUM was expected to cost what
     FASCIA last cost there, and left out (and stolen) until the eased cost came down. Now each cost word
@@ -748,6 +778,116 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
         p.iconst(11, IDLE_FLOOR)
         p.ifz(10, "NE", lambda: p.e("R11 = PASS R13;"))
         _floor_after_mode(p)                   # RIFT v0.41: LOOSE eases the last cost, never the floor
+        if REST_HOLD and strikes is not None:
+            # RIFT v0.55 (the owner, 2026-12-09, render D; QA's guard-cadence note: block-rate switching is the crushed
+            # sound): a voice the walk left out rests REST_HOLD blocks (about 21 ms), then comes back for REST_KEEP
+            # (about 43 ms) in which the walk expects nothing of it (as OFF does), so only the deadline can stop it.
+            # Under a steady overload it is out 32 blocks and in 64, with one fade each way, instead of one block in
+            # three (a 500 Hz chop). Not on a block that strikes it (a struck note is tried at once), and not SILT or
+            # JUNCTION (SHORT_STAMPS: stopped after STEAL_SHORT blocks left out in a row)
+            def slot_word(base, d):
+                p.ld(d, t_word)
+                p.lsh(d, d, 2)
+                p.iconst(12, base)
+                p.iop(d, 12, "+", d)
+                p.seti(4, d)
+
+            def rest_rule():
+                slot_word(strikes, 11)
+                p.ldi(13, 0, 4, "its strikes: left out since it last ran (0 at power-on; cleared each block it runs)")
+
+                def was_out():
+                    # (K 1.5 in grest: one left-out block on a strike, then room again; resting it 32 blocks for that
+                    # was a 21 ms hole where v0.54 had a 0.7 ms dip.) Only a voice back from a gap in the last
+                    # REST_ARM blocks (RECENT) rests: one left out block is one block, a second soon after is a rest
+                    slot_word(strikes + RECENT_OFF, 11)
+                    p.ldi(11, 0, 4, "the block it last came back from a gap (0: never)")
+
+                    def ever():
+                        p.ld(12, BLOCKS)
+                        p.iop(12, 12, "-", 11)
+                        p.iconst(11, REST_ARM)
+
+                        def armed():
+                            p.iconst(11, -REST_KEEP)
+                            p.if_(12, "GE", 11, rest_or_back, kind="i")
+                        p.if_(12, "LE", 11, armed, kind="i")
+
+                    # (grest at K 2, with STRIKE_QUIET: a rest ended when the arming window closed, 8 blocks on, and
+                    # the pad chopped 7 out, 2 in. A voice out two blocks or more since it last ran is resting (or was
+                    # left out twice in a row): it goes on resting, armed or not; the window only starts a rest)
+                    p.iconst(12, 2)                    # (R13: its left-out blocks since it last ran; two or more: as if
+                    p.if_(13, "GE", 12, lambda: p.ld(11, BLOCKS), kind="i")   # back this block, so armed)
+                    p.ifz(11, "NE", ever)
+
+                def rest_or_back():
+                    slot_word(AT, 11)
+                    p.ldi(11, 0, 4, "the block it last ran")
+                    p.ld(12, BLOCKS)
+                    p.iop(12, 12, "-", 11)
+                    p.iconst(11, REST_HOLD + 1)
+
+                    def back():                # its rest is over: kept REST_KEEP blocks from now, armed to their end
+                        slot_word(strikes + KEEP_OFF, 11)
+                        p.ld(12, BLOCKS)
+                        p.iconst(11, REST_KEEP)
+                        p.iop(12, 12, "+", 11)
+                        p.sti(0, 4, 12)
+                        slot_word(strikes + RECENT_OFF, 11)
+                        p.ld(12, BLOCKS)
+                        p.iconst(11, REST_KEEP)
+                        p.iop(12, 12, "+", 11)
+                        p.sti(0, 4, 12)
+                    p.if_(12, "LE", 11, lambda: (p.iconst(13, 1 << 29), p.iop(8, 8, "MAX", 13)), back, kind="i")
+                # (qr12 at K 1: a pad left out on the blocks other tracks strike, every second block, rested 32: a
+                # strike's block is a burst, not the steady overload a rest is for. qwrap: the new notes of a wrap's
+                # burst load the next few blocks too, and a second left-out block there rested the pad 7 blocks. So no
+                # rest starts within STRIKE_QUIET blocks of any strike)
+                # (REVIEW-v0.55 R-C1: only where a rest would start, one left-out block; a rest under way, two or more,
+                # goes on to its end through a strike)
+                p.ld(12, TRIGPREV)
+                p.ifz(12, "LE", lambda: (p.iconst(12, 2), p.if_(13, "LT", 12, lambda: p.iconst(13, 0), kind="i")))
+                p.ifz(13, "NE", was_out)
+                slot_word(strikes + KEEP_OFF, 11)
+                p.ldi(11, 0, 4, "kept until this block")
+                p.ld(12, BLOCKS)
+                p.iop(11, 11, "-", 12)         # (a difference: right across BLOCKS' wrap, and 0 at load reads as none)
+
+                def kept():
+                    # (REVIEW-v0.55 K-B1: kept blind, a voice with no deadline of its own, STRATA, ORGAN, LIGATURE,
+                    # CONTOUR, SPALL, could run the frame past HARD into the stock's tail where it did not fit. Only
+                    # FASCIA, whose own deadline cuts it at HARD, is kept so; the others are tested as ever)
+                    def blind():
+                        p.ld(11, GSTAMP)
+                        p.iconst(12, KEEP_BLIND)
+                        p.if_(11, "EQ", 12, lambda: p.iconst(9, -(1 << 28)), kind="i")   # kept: expected at nothing
+
+                    def tested():              # RIFT v0.56: R9 = WHOLE + LIMIT - HARD (so R8 + R9 > LIMIT is R8 + WHOLE > HARD)
+                        slot_word(cost + WHOLE_OFF, 11)
+                        p.ldi(12, 0, 4, "WHOLE: its last whole block's cost, and its machine's stamp")
+                        p.lsh(11, 12, -STAMP_SHIFT)
+                        p.ld(13, GSTAMP)
+
+                        def same():            # (another machine's, or none: the ordinary test, as R9 has it)
+                            p.iconst(13, COST_MASK)
+                            p.iop(12, 12, "AND", 13)
+                            p.ld(13, LIMIT)
+                            p.iop(9, 12, "+", 13)
+                            p.ld(13, HARD)
+                            p.iop(9, 9, "-", 13)
+                        p.if_(11, "EQ", 13, same, kind="i")
+                    p.iconst(12, REST_KEEP)
+                    p.if_(11, "LE", 12, tested if KEEP_TESTED else blind, kind="i")
+                p.ifz(11, "GT", kept)
+
+            def not_short():
+                p.ld(11, GSTAMP)
+                p.iconst(13, 1)
+                for st_ in SHORT_STAMPS:
+                    p.iconst(12, st_)
+                    p.if_(11, "EQ", 12, lambda: p.iconst(13, 0), kind="i")
+                p.ifz(13, "NE", rest_rule)
+            p.ifz(10, "EQ", not_short)
         # RIFT v0.50 (the v0.50 review's D-B3): already past the deadline: "now" made far past any limit, so the walk's
         # test leaves the voice out by its own path in every GUARD mode (once here, in the leaf: fascia.asm's room)
         p.ld(11, HARD)                         # (R10, the trigger bit, kept for expect() and _mask_only)
@@ -839,7 +979,9 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
             p.ld(12, KILL0)
 
             def killed():                      # RIFT v0.53 (REVIEW-v0.53 G-B1): its last whole block's cost, not COST_MASK
-                p.ldi(9, 0, 5)
+                # (RIFT v0.56, REVIEW-v0.56 W-C1: WHOLE, never eased, where it is kept: the cost word may be eased, and
+                # stored back into WHOLE it let a kept voice in where it could not end by HARD)
+                p.ldi(9, WHOLE_OFF // 4 if (REST_HOLD and KEEP_TESTED) else 0, 5)
                 p.iconst(10, COST_MASK)
                 p.iop(9, 9, "AND", 10)
                 p.iconst(10, COST_CAP)
@@ -851,6 +993,8 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
         p.lsh(10, 10, STAMP_SHIFT)
         p.iop(8, 8, "OR", 10)
         p.sti(0, 5, 8)                         # (I5: the cost word, set above)
+        if REST_HOLD and KEEP_TESTED and strikes is not None:
+            p.sti(WHOLE_OFF // 4, 5, 8)        # RIFT v0.56: WHOLE, the same (eased never: skipped() eases the cost word only)
         if strikes is not None:
             # RIFT v0.32 (the release review, B4): a block the voice ran clears its strikes, so STEAL_AT
             # counts blocks left out in a row (about 43 ms), not scattered over a long note
@@ -921,6 +1065,23 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                 def fade_in():
                     from . import program as _PPg
                     p.comment("v0.53: back after a left-out block: a fade in over this block")
+                    if REST_HOLD:                  # RIFT v0.55: and when (RECENT, the rest's arming), if the gap was the
+                        p.ld(9, t_word)            # walk's (its strikes: not a first block after power-on or a machine
+                        p.lsh(9, 9, 2)             # change), unless a rest's end set it later already
+                        p.iconst(10, strikes)
+                        p.iop(10, 10, "+", 9)
+                        p.seti(4, 10)
+                        p.ldi(12, 0, 4)
+
+                        def recent():
+                            p.iconst(10, strikes + RECENT_OFF)
+                            p.iop(10, 10, "+", 9)  # (R9: the slot x 4, above)
+                            p.seti(4, 10)
+                            p.ldi(10, 0, 4)
+                            p.ld(11, BLOCKS)
+                            p.iop(10, 11, "-", 10)
+                            p.ifz(10, "GT", lambda: p.sti(0, 4, 11))
+                        p.ifz(12, "NE", recent)
                     p.ld(9, t_word)
                     p.lsh(9, 9, 2)
                     p.iconst(10, _PPg.BUFFERS)
@@ -943,8 +1104,7 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                 p.iop(10, 10, "+", 9)
                 p.seti(5, 10)
                 p.ldi(8, 0, 5, "the block it last ran")
-                p.iconst(12, 1)
-                p.iop(8, 8, "+", 12)
+                p.inc(8)                          # RIFT v0.56: was R12 = 1; R8 += R12
                 p.ld(11, BLOCKS)
                 p.iconst(10, 0)
                 p.if_(8, "NE", 11, lambda: p.iconst(10, 1), kind="i")     # a gap
@@ -1061,8 +1221,7 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
             p.iop(9, 10, "+", 9)
             p.seti(4, 9)
             p.ldi(9, 0, 4)
-            p.iconst(10, 1)
-            p.iop(9, 10, "+", 9)
+            p.inc(9)                          # RIFT v0.56: was R10 = 1; R9 += R10
             p.sti(0, 4, 9)
             p.st(GSTRK, 9)                     # RIFT v0.32: the strikes, for the easing below
             p.iconst(10, steal_at)
@@ -1115,8 +1274,7 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
     p.iconst(12, EASE_AT)
     p.if_(11, "LE", 12, ease, kind="i")
     p.ld(8, SKIPS)
-    p.iconst(9, 1)
-    p.iop(8, 8, "+", 9)
+    p.inc(8)                          # RIFT v0.56: was R9 = 1; R8 += R9
     p.st(SKIPS, 8)
     p.ld(9, t_word)                            # v0.30: and which slot, for the page's CPU flag
     p.iconst(10, 1)
@@ -1194,8 +1352,7 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
         p.iop(10, 10, "+", 9)
         p.seti(5, 10)
         p.ldi(10, 0, 5, "the block it last ran")
-        p.iconst(12, 1)
-        p.iop(10, 10, "+", 12)
+        p.inc(10)                          # RIFT v0.56: was R12 = 1; R10 += R12
         p.ld(11, BLOCKS)
         p.if_(10, "NE", 11, lambda: p.iconst(8, 0), kind="i")
         p.iconst(12, 0x7FFFFFFF)

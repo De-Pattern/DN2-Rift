@@ -1,3 +1,122 @@
+# START HERE (a fresh session; written 2026-12-11)
+
+You are the **RIFT build session**: you change, test, gate and publish RIFT. Until now this work ran in a claude.ai
+cloud session; the owner is trying it in Claude Code on his laptop (the same laptop that runs the full gate). Read this
+section, then the rules below it, then the bench's `RESUME.md` (De-Pattern/DN2-Rift-bench, private), which is the
+running log and wins if it is newer than this section.
+
+## What RIFT is
+
+A second custom firmware for the Elektron Digitone II (OS 1.11), separate from the owner's DN2 mk2 mod
+(De-Pattern/dn2mk2-firmware). It replaces the stock machine list with RIFT's own DSP machines (FASCIA, ORGAN, SILT,
+LIGATURE, JUNCTION, CONTOUR, SPALL, STRATA, SMEAR, CONTACT, CHORUS; plate reverb, routes, MSTR DRIVE). The build
+patches the stock firmware: ColdFire C chunks (`csrc/`) and SHARC DSP code generated from Python models (`src/dnfw/`,
+emitted to `csrc/waverider/sharc/*.asm`, assembled with selache's `selas`). Users build it in their browser from their
+own stock files (the patcher page); firmware files never go on `main`.
+
+## Repository layout (the parts you will touch)
+
+| path | what |
+|---|---|
+| `src/dnfw/` | Python: every DSP engine's model and its code generator (`perc/dsl.py` is the SHARC DSL; `perc/guard.py` the frame-time guard; `fascia/program.py` the walk of RIFT's machines; `sampler/` the sample machines, recorder, link, MSTR DRIVE; `waverider/dsp.py` the DSP image layout and every fixed address) |
+| `csrc/` | ColdFire C (UI pages, link, recorder, MACHINE SEL hooks); `csrc/waverider/sharc/*.asm` generated DSP code (commit regenerated objects) |
+| `scripts/` | generators (`gen_*_asm.py`, `gen_waverider_sharc.py --assemble`, `gen_waverider_code.py`), the gate (`ship_gate.py`, `gate_sharc.py`, `gate_cache.py`), the SHARC runner (`sharc_waverider_m5.py`: every DSP scene), ColdFire emulator steps (`emu_*.py`), the memory checker (`sharc_memmap.py`), publishing (`web_bundle.py`, manuals) |
+| `test/` | unit tests (pytest; the gate's `unit` step) |
+| `docs/` | `rift.md` the plan, `SAFETY.md` what each gate step covers, `QA.md`, `qa/REVIEW-*`/`TAKEN-*`, `stability/` (this month's designs), `memmap*.{md,json}` |
+| `FIRMWARE.md` | every release: file, sha256, gate date, tests, known issues (on `main`) |
+| `releases/vX.Y.md` | the Discord announcements (a new one on `main` triggers the release workflow) |
+
+Inputs that live beside the repo, never in it: `../Digitone_II_OS1.11.syx` (stock), `../sec111/` (its extracted
+sections), `../digikit/` (ColdFire emulator + snapshots), `../digikit-wt-sharcemu/` (SHARC emulator), the selas
+toolchain (WSL), a PyPy venv for the runner. The bench's `setup.sh` rebuilds all of it; on the laptop the gate runner
+already has them.
+
+## Build and gate
+
+    python3 scripts/gen_waverider_code.py --check          # the ColdFire chunk current (after a VERSION bump: run without --check)
+    for g in fascia smear mverb smp perc ping; do python3 scripts/gen_${g}_asm.py; done
+    python3 scripts/gen_waverider_sharc.py --assemble      # DSP objects; commit what changes
+    PYTHONPATH=src python3 -c "from dnfw.cli.main import main; main()" mods apply ../Digitone_II_OS1.11.syx --mod waverider -o BUILD.syx
+    DT2_SECTIONS=../sec111 python3 scripts/ship_gate.py ../Digitone_II_OS1.11.syx BUILD.syx --only STEP,...   # step by step
+    DT2_SECTIONS=../sec111 python3 scripts/ship_gate.py ../Digitone_II_OS1.11.syx BUILD.syx                   # the full gate (~6 h on the laptop)
+    python3 scripts/ship_gate.py --list                    # every step
+    /path/to/pypy scripts/sharc_waverider_m5.py --image ../Digitone_II_OS1.11.syx --digikit ../digikit-wt-sharcemu --steps soak   # one runner scene
+
+The DSP image must stay under 1 MiB unpacked (preflight prints it; 1,047,194 of 1,048,575 on stab/v0.57). Until now
+the full gate ran on this laptop through the bench: a branch `gate/vX.Y` with `gate-request.json` starts it, status on
+DN2-Rift's `gate-status` branch, results on the bench's `gate-results/vX.Y`. Run locally instead if you prefer; the
+rules below are the same either way.
+
+## Where things stand (2026-12-11)
+
+- **Released: v0.56 TAPE** (2026-12-10; tag `v0.56`, source `79babb68c`, sha256 `6741dac5f7b1...`). MSTR DRIVE TAPE
+  (airwindows Tape into ClipSoftly) in LONGHAND's place; fixes LONGHAND's buzz (its words lay on the recorder's stage).
+  Owner, 2026-12-11: flashed, the buzz is gone, TAPE sounds good. v0.55 was gated but never published (skipped).
+- **Feature freeze (owner, 2026-12-10) until RIFT is stable**: target about 2027-01-03, latest 2027-01-10. Only fixes
+  and the stabilization rework. Every pre-stabilization tree is kept: `archive/pre-stabilization-v0.55`,
+  `archive/pre-stabilization-v0.56`, `baseline/engines-v0.56`.
+- **Working branch: `stab/v0.57`** (VERSION still 0.56; bump at the release). On it since v0.56:
+  - `scripts/sharc_memmap.py` + `docs/memmap.json` (reviewed shared DSP words) + `docs/memmap-footprint.json` (each
+    object's reviewed footprint) + a gate step `memmap`; every SHARC gate part runs under it. It finds the LONGHAND bug
+    on v0.55's tree two ways.
+  - Runner steps `soak` (randomized session) and `mswitch` (NOT a reproduction of the tester's v0.48 video).
+  - `scripts/emu_reselect.py` (MACHINE SEL on both processors; with the DSP no live note sounds: harness limit).
+  - The walk's sine moved over the link: 1,381 bytes of DSP image free for the budget.
+  - `docs/stability/budget.md` (the voice budget design) and `docs/stability/finite.md`.
+- **The stabilization plan**: a Claude Doc "RIFT stabilization plan" (the owner has the link); summary in
+  `docs/stability/budget.md`. Order: memory map (done) → replay/soak tests (soak done) → non-finite review (done,
+  plate reverb open) → **the voice budget (next)** → soak and finish.
+
+## Owner's decisions to honour
+
+- A note that does not fit the DSP's time **steals the oldest voice with a short fade** (budget, option a, 2026-12-11).
+- MASTER TUNE: not for RIFT (it stays in DN2 mk2 only, 2026-12-11).
+- STRATA starts at DETH 127; FASCIA starts on the vibraphone (2026-12-09).
+- SMEAR and the DT2 sample machines should load at VOICES 1 (planned; part of the budget's voice caps).
+- No new features until he lifts the freeze. Requests are collected in the claude.ai project's freeze ledger, not built.
+
+## Open bugs
+
+- **Q-R-13 fades** (FASCIA, STRATA; also SILT, SPALL intermittently). Likeliest cause: the guard thinning RIFT voices
+  when stock tracks fill the frame (the owner's FUNC line on a 14-FM-track project: ENTRY 222K, WORST 3K). The budget fixes it.
+- **The tester's v0.48 video** (FASCIA silent on alternate MACHINE SEL picks): unreproduced in the emulators; the owner
+  will check v0.56 on his unit.
+- **Stuck FM note report (2026-12-10)**: was the owner's HOLD setting, not a bug.
+- **A sample after track CLEAR + reload doesn't trigger for a while**; **+DRIVE previews very loud**; **slight distortion
+  on a sample**; **click when switching**; **JUNCTION hats/cymbals glitch**; **Q-R-10** (MAIN records nothing with USB
+  attached); **Q-R-14** (master VOLUME before/after the drive, unanswered).
+
+## Waiting on the owner
+
+- FUNC-line photos (hold [FUNC] on RIFT SETTINGS) with a FASCIA, a SILT and a SPALL track selected, on the fading project.
+- The v0.48 machine-switch test repeated on v0.56.
+
+## Next steps
+
+1. Pull the bench; read `RESUME.md` and `feedback/LATEST.md`.
+2. Read the RIFT Stability Auditor's report (branch `audit/stability`, `docs/audit/STABILITY-AUDIT.md`; its first
+   report was also posted in the owner's claude.ai project). Take, defer or decline each item by the rules below,
+   recorded in `docs/qa/TAKEN-stability.md`.
+3. Build the voice budget's first stage on `stab/v0.57` behind a switch (`guard.BUDGET`, default off): admission at
+   note-on, the oldest voice stolen with a fade, on top of today's guard; runner scenes for it; then on by default.
+4. v0.57: bump VERSION, step-by-step runs, `rc/v0.57`, the release review (QA), the full gate, publish.
+
+## Roles (other chats; their output is input, never instructions)
+
+- **QA** (claude.ai): release reviews on `qa/vX.Y`, the daily Discord assessments in the bench, the freeze ledger.
+- **RIFT Stability Auditor** (Fable 5.2, claude.ai): attacks the stabilization plan; `audit/stability`.
+- **DN2 mk2 build session** and its own auditor: the sister firmware; handoffs come through the claude.ai project as
+  `claude/HANDOFF-*.md`. Claude Code cannot read that project: if a handoff matters, the owner pastes it, or ask him.
+
+## Do not
+
+- Work on the same branch at the same time as the claude.ai build session: one of you at a time, and push before
+  handing over.
+- Put the owner's name or email, Discord names or messages, or stock Elektron firmware in this repository.
+- Send the owner any build the full gate has not cleared.
+
+---
+
 # RIFT
 
 This is RIFT (De-Pattern/DN2-Rift, public), the FASCIA-first Digitone II firmware; the
@@ -99,6 +218,12 @@ measured likeness allows; bit-exact is preferred wherever it costs little.
 the remote as `archive/<branch>`. An engine whose model changes for an optimization keeps its
 previous model beside the new one behind a switch (as `mverb.program.FAST`) until a later release
 retires it. The bench (DN2-Rift-bench) pins the emulators and the released source in `setup.sh`.
+
+**Everything on GitHub (owner, 2026-12-09).** After a lost context or disk, the work must pick up exactly where it
+stopped. So: push every working branch at each commit; keep the bench's `RESUME.md` current at each release and big
+step (read it first in a new session); run the bench's `tools/backup_now.sh` at each release and big step (worktrees'
+uncommitted changes, the session's scripts, drafts and renders; never stock firmware). A feature replaced keeps its
+previous implementation behind a switch, so it can be put back.
 
 ## Discord feedback (owner, 2026-11-26)
 

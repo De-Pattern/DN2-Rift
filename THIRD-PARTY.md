@@ -173,6 +173,14 @@ The models are ported from **Optimist** (w0ts's synth firmware, GPL-3.0-only): f
 a2_models.c and the SVF of eng_analog2.c (eng_analog.c: Copyright (C) 2026 Leo Kuroshita (@kurogedelic),
 Hügelton Instruments). GPL-3.0-only code combined with this AGPL-3.0 work, as GPL-3.0 section 13 allows.
 
+## airwindows Tape and ClipSoftly (RIFT v0.56: MSTR DRIVE TAPE)
+
+MSTR DRIVE TAPE (`dnfw.sampler.tape`, `dnfw.sampler.program.mtape`) is airwindows' Tape into airwindows' ClipSoftly
+by Chris Johnson (https://github.com/airwindows/airwindows, plugins/LinuxVST/src/Tape and ClipSoftly), ported sample
+for sample at 48 kHz, MIT licence (the notice as under Longhand below, Copyright (c) 2016 airwindows). RIFT's version
+holds sin's argument to ±π/2, leaves out ClipSoftly's one sample of latency and the dither, and runs both on the master
+overdrive knob (Tape's Slam 0..+6 dB, ClipSoftly's input 0..+3 dB; Bump 0.5). One knob for both was a tester's idea.
+
 ## airwindows Longhand (RIFT v0.53: MSTR DRIVE LONGHAND)
 
 The MASTER DRIVE curve, `y = sin(x · A² · 7.72)`, is airwindows' Longhand by Chris Johnson

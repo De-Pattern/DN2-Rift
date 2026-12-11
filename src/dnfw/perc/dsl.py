@@ -76,10 +76,18 @@ class Mem:
         self.w[a & 0xFFFFFFFF] = v & 0xFFFFFFFF
 
 
+STEP_DOWN = True                          # RIFT v0.56: see Prog.__init__
+
+
 class Prog:
-    def __init__(self, mode: str = "emit", mem: Mem | None = None, prefix: str = "pk"):
+    def __init__(self, mode: str = "emit", mem: Mem | None = None, prefix: str = "pk", fast: bool | None = None):
         assert mode in ("emit", "run")
         self.mode, self.mem = mode, mem or Mem()
+        # RIFT v0.56 (after kittito's v0.649 speed-ups, as DN2 mk2 v0.95's cc264891): a loop's count steps down with the
+        # ALU's decrement, Rn = Rn - 1, one instruction, instead of R<one> = 1; Rn = Rn - R<one>. Every program here
+        # (STEP_DOWN; mk2 took PERC's and the sampler's): about 1.7 KB of the DSP image, and one instruction a pass.
+        # False: the two instructions, as until v0.55
+        self.fast = STEP_DOWN if fast is None else fast
         self.lines: list[str] = []
         self.r = [0] * 16                 # R0..R15 (F aliases R)
         self.i = [0] * 8                  # I0..I7 (byte addresses)
@@ -310,6 +318,27 @@ class Prog:
         if self.run:
             self.setR(d, s32(self.r[a]) * s32(self.r[b]))
 
+    def dec(self, d: int, note: str = "") -> None:
+        """RIFT v0.56: Rd = Rd - 1 (the ALU's decrement; the flags as a subtract's). R12 untouched."""
+        self.e(f"R{d} = R{d} - 1;", note)
+        if self.run:
+            self.setR(d, self.r[d] - 1)
+
+    def inc(self, d: int, note: str = "") -> None:
+        """RIFT v0.56: Rd = Rd + 1 (the ALU's increment; the flags as an add's): one instruction for R<k> = 1;
+        Rd = R<k> + Rd, R<k> untouched (callers whose R<k> is written again before it is read)"""
+        self.e(f"R{d} = R{d} + 1;", note)
+        if self.run:
+            self.setR(d, self.r[d] + 1)
+
+    def _step_down(self, reg: int, one: int) -> None:
+        """a loop's count, one less: Rreg = Rreg - 1 when FAST; else Rone = 1, Rreg = Rreg - Rone"""
+        if self.fast:
+            self.dec(reg)
+        else:
+            self.iconst(one, 1)
+            self.iop(reg, reg, "-", one)
+
     def ipass(self, d: int, a: int, note: str = "") -> None:
         self.e(f"R{d} = PASS R{a};", note)
         if self.run:
@@ -413,13 +442,29 @@ class Prog:
         self._branch(lambda: COND[cond](self._cmp(a, b, kind)), cond, then, else_)
 
     def ifz(self, a: int, cond: str, then, else_=None, kind: str = "i") -> None:
-        """if (a COND 0) by PASS (kind 'i': R, 'f': F)."""
-        self.e(f"{'R' if kind == 'i' else 'F'}{a} = PASS {'R' if kind == 'i' else 'F'}{a};")
+        """if (a COND 0) by PASS (kind 'i': R, 'f': F). RIFT v0.56 (STEP_DOWN's switch): no PASS when the instruction
+        just before (no label between) is a fixed-point ALU op that wrote Ra: its AZ and AN are PASS's (the
+        conditions EQ and NE read only AZ; after AND, OR, MIN or MAX, which clear AV, every condition), about 1 KB."""
+        if not (self.fast and kind == "i" and not self.run and self._alu_wrote(a, cond)):
+            self.e(f"{'R' if kind == 'i' else 'F'}{a} = PASS {'R' if kind == 'i' else 'F'}{a};")
 
         def test():
             x = s32(self.r[a]) if kind == "i" else self.F(a)
             return COND[cond]((x > 0) - (x < 0))
         self._branch(test, cond, then, else_)
+
+    _ALU_W = re.compile(r"^R(\d+) = (?:R\d+ (\+|-|AND|OR) (?:R\d+|1)|(MIN|MAX)\(R\d+, R\d+\));$")
+
+    def _alu_wrote(self, a: int, cond: str) -> bool:
+        """the last line emitted is a fixed-point ALU op writing Ra whose flags are PASS's for COND: AND, OR, MIN, MAX
+        for any condition; + and - (Rn = Rn +- 1 too) for EQ and NE only (REVIEW-v0.56 P-C1: an add or subtract sets
+        AV, which LT, LE, GE and GT read; PASS clears it)"""
+        if not self.lines or not self.lines[-1].startswith("      "):
+            return False
+        m = self._ALU_W.match(self.lines[-1].split("//")[0].strip())
+        if not m or int(m.group(1)) != a:
+            return False
+        return m.group(2) not in ("+", "-") or cond in ("EQ", "NE")
 
     def _branch(self, test, cond, then, else_) -> None:
         if self.run:
@@ -451,16 +496,14 @@ class Prog:
             while True:
                 body()
                 self.ld(0, counter)
-                self.iconst(one, 1)
-                self.iop(0, 0, "-", one)
+                self._step_down(0, one)
                 self.st(counter, 0)
                 if self.r[0] == 0:
                     break
             return
         body()
         self.ld(0, counter)
-        self.iconst(one, 1)
-        self.iop(0, 0, "-", one)
+        self._step_down(0, one)
         self.st(counter, 0)
         self.jump("NE", top)
 
@@ -479,14 +522,12 @@ class Prog:
                 before = self.r[counter]
                 body()
                 assert self.r[counter] == before, f"loop_r: the body changed its count R{counter}"
-                self.iconst(one, 1)
-                self.iop(counter, counter, "-", one)
+                self._step_down(counter, one)
                 if self.r[counter] == 0:
                     break
             return
         body()
-        self.iconst(one, 1)
-        self.iop(counter, counter, "-", one)
+        self._step_down(counter, one)
         self.jump("NE", top)
 
     def loop_par(self, counter: int, n_from: int, body, one: int, tail=None) -> None:

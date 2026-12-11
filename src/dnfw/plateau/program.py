@@ -526,8 +526,7 @@ class PG(OP.OG):
         """the owner word = t + 1"""
         p, L = self.p, self.L
         p.ld(9, L.t_word)
-        p.iconst(12, 1)
-        p.iop(9, 9, "+", 12)
+        p.inc(9)                          # RIFT v0.56: was R12 = 1; R9 += R12
         p.iconst(12, L.ddr)
         p.seti(1, 12)
         p.sti(0, 1, 9)
@@ -823,8 +822,7 @@ class PG(OP.OG):
         self.set(c("ma"), c("ma") + c("dma"))
         self.set(c("mb"), c("mb") + c("dmb"))
         p.ld(9, C["wi"])
-        p.iconst(12, 1)
-        p.iop(9, 9, "+", 12)
+        p.inc(9)                          # RIFT v0.56: was R12 = 1; R9 += R12
         p.iconst(12, LV.WMASK)
         p.iop(9, 9, "AND", 12)
         p.st(C["wi"], 9)

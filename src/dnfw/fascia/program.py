@@ -211,6 +211,15 @@ class Layout:
         self.state2 = state + 8 * STRIDE if state2 is None else state2
         self.order, self.order_i, self.cost, self.strikes, self.stolen = order, order_i, cost, strikes, stolen
         self.lasttype = stolen + 0x40 + 0x80     # RIFT: each slot's machine type last block (16 words)
+        self.keep = stolen + 0x40                # RIFT v0.55: each slot's REST_KEEP end (perc.guard; 16 words)
+        from ..perc import guard as _Gk
+        self.recent = stolen + 0x80              # RIFT v0.55: each slot's last return from a gap (perc.guard; 16 words)
+        assert self.keep == strikes + _Gk.KEEP_OFF and self.recent == strikes + _Gk.RECENT_OFF
+        assert self.keep + 0x40 <= self.recent and self.recent + 0x40 <= self.lasttype
+        self.whole = cost + _Gk.WHOLE_OFF        # RIFT v0.56: each slot's last whole block's cost (perc.guard; 16 words)
+        assert self.whole >= self.lasttype + 0x40, (hex(self.whole), hex(self.lasttype))
+        from ..waverider import dsp as _dw
+        assert self.whole + 0x40 <= _dw.MNM_SCRATCH_L2 + _dw.MNM_SCRATCH_BYTES   # (REVIEW-v0.56 G-C1)
         at = scratch
         self.C = {}
         for name in _sc_order():                 # the words, the most used first (HOT_WORDS)
@@ -689,16 +698,20 @@ class Gen:
             self.p.ifz(0, "NE", then, else_)
 
     # -- routines ---------------------------------------------------------------------------
+    def rt_named(self, name: str, body) -> None:
+        """routine NAME emitted with the others, its return word given (RIFT v0.55: for a caller that jumps into it)"""
+        if name not in self.rts:
+            self.rts[name] = body
+            assert len(self.rt_ret) < RETS, f"{len(self.rt_ret) + 1} routines: RETS is {RETS}"
+            self.rt_ret[name] = self.L.rets + 4 * len(self.rt_ret)
+
     def rt(self, name: str, body) -> None:
         """call routine NAME (its own return word; may call leaves and other routines)"""
         p = self.p
         if p.run:
             body()
             return
-        if name not in self.rts:
-            self.rts[name] = body
-            assert len(self.rt_ret) < RETS, f"{len(self.rt_ret) + 1} routines: RETS is {RETS}"
-            self.rt_ret[name] = self.L.rets + 4 * len(self.rt_ret)
+        self.rt_named(name, body)
         ret = p.label("rret")
         p.known.clear()
         p.lines.append("      I12 = 0x0;".ljust(40) + f"// return address - 1: {ret}. - 1")
@@ -4152,8 +4165,7 @@ def sanitize(p, L: "Layout") -> None:
         p.if_(4, "EQ", 12, lambda: p.iconst(3, 1), kind="i")
     p.ifz(3, "NE", lambda: _sanitize_slot(p, L))
     p.ld(0, L.order_i)
-    p.iconst(12, 1)
-    p.iop(0, 12, "+", 0)
+    p.inc(0)                          # RIFT v0.56: was R12 = 1; R0 += R12
     p.st(L.order_i, 0)
     p.iconst(12, 16)
     p.e("COMP(R0, R12);")
@@ -4453,8 +4465,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     off(g)
     p.place(nxt)
     p.ld(0, L.order_i)
-    p.iconst(12, 1)
-    p.iop(0, 12, "+", 0)
+    p.inc(0)                          # RIFT v0.56: was R12 = 1; R0 += R12
     p.st(L.order_i, 0)
     p.iconst(12, 16)
     p.e("COMP(R0, R12);")

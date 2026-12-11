@@ -32,9 +32,10 @@ LONG_NAMES = {"SCAN": "Material Scan", "SIZE": "Spread", "DENS": "Density", "MAS
               "SETL": "Settle", "SEED": "Seed", "DRV": "Drive", "VELS": "Velocity"}
 BOX: dict = {}
 OPT_DEFAULTS: dict = {}
+# RIFT v0.55 (the owner, 2026-12-09; QA's P-B1, Q-R-13): DETH 127 at MACHINE SEL, so the first note holds; v0.41..v0.54: 70
 KNOB_DEFAULTS = dict(SCAN=0, SIZE=64, DENS=80, MASS=70, COHE=0, TURB=10, EROD=0, LEV=100,
                      MRPH=0, BLUR=0, TUNE=64, SHFT=64, FORM=64, WARP=64, BED=0, RING=0,
-                     BRTH=8, DETH=70, SPRD=10, FLOW=0, SETL=64, SEED=0, DRV=0, VELS=64)
+                     BRTH=8, DETH=127, SPRD=10, FLOW=0, SETL=64, SEED=0, DRV=0, VELS=64)
 NO_LFO = tuple(c for c in CONTROLS if RIDES[c] in FM.NO_LFO)
 BIPOLAR = ("TUNE", "SHFT", "FORM", "WARP", "SETL", "VELS")
 PAGE_TITLES = tuple(PAGES)

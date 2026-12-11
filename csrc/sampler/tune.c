@@ -156,7 +156,7 @@ static void changed(void)
 _Static_assert(20u + 2u * 12u * TN_USER <= RO_AT && RO_AT + 34u <= TN_CHECK_AT,
                "the routes after the user tunings, before the check");
 /* RIFT v0.54 (the owner, 2026-12-08: MSTR DRIVE "per project"): the project's MSTR DRIVE after its routes, 'D' 'R'
- * then 0 STOCK / 1 LONGHAND. A record without it (made before v0.54) takes the unit's last choice (jmp_clip_unit) */
+ * then 0 STOCK / 1 LONGHAND (v0.56: 1 TAPE, in its place). A record without it (made before v0.54) takes the unit's last choice (jmp_clip_unit) */
 #define DR_AT (RO_AT + 34u)
 _Static_assert(DR_AT + 3u <= TN_CHECK_AT, "MSTR DRIVE after the routes, before the check");
 extern u8 jmp_clip, jmp_clip_unit;
