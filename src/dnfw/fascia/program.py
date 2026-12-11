@@ -4158,6 +4158,12 @@ def sanitize(p, L: "Layout") -> None:
     from ..glass import coldfire as _GLC2
     # RIFT v0.45: ANALOG 2's filters (6..10) wrote the slot too; v0.46 (the v0.46 review's F-C3): with them out,
     # v0.44's test of 6 alone
+    # stabilization (the audit's F10, 2026-12-11): the sample machines (ONESHOT 8, STRETCH 10, REPITCH 11, GRID 12,
+    # SLICE 13, FLEX 17) and the Monomachine machines write their slots too: sanitized as ours (SMEAR's 9 above;
+    # the machine type in R2, as SMEAR's; the loop below is GLASS's filter header in R4)
+    for mt in sorted((set(_dsp.SMP_TYPES) | set(_dsp.MNM_TYPES)) - {9}):
+        p.iconst(12, mt)
+        p.if_(2, "EQ", 12, lambda: p.iconst(3, 1), kind="i")
     for ft in (sorted(set(_A2D.TYPES) | {6}) if _GLC2.ON else (6,)):
         p.iconst(12, ft)
         p.if_(4, "EQ", 12, lambda: p.iconst(3, 1), kind="i")

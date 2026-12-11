@@ -46,8 +46,9 @@ the budget can be loosened per project (the GUARD setting's SAFE / LOOSE / OFF b
 
 On his project with 14 FM Tone tracks and a LONGHAND master, held [FUNC] on RIFT SETTINGS read: ENTRY 222K, LIMIT
 270-276K, WORST 3K, DEADLINE 0. RIFT's part of the frame starts 222,000 cycles in (the stock voices before it), the
-guard's limit is about 50,000 cycles later, and the least time left at any frame's end was 3,000 cycles: the frame was
-nearly full. A FASCIA voice costs about 103,000 on the runner's model (perhaps half that on the unit, QA's A2). So on
+guard's limit is about 50,000 cycles later, and the least headroom left **before LIMIT** in any frame was 3,000 cycles
+(WORST is headroom to LIMIT, not to the frame's end: corrected after the Stability Auditor's F2, 2026-12-11; the margin
+past LIMIT, P/8 or more, is still there). So our part was nearly at the guard's limit. A FASCIA voice costs about 103,000 on the runner's model (perhaps half that on the unit, QA's A2). So on
 that project the guard cannot fit even one whole FASCIA voice and thins it: the fades reported at "light load" (Q-R-13,
 now also on SILT and SPALL) are most likely this, light for RIFT's tracks but not for the frame. The runner's soak at
 K 1 (`soak`: 300 blocks, everything whole) agrees: nothing goes wrong without load.

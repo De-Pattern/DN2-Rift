@@ -65,6 +65,8 @@ HOT = ("shA", "shB", "endA", "endB")
 # the same operations in the same order: bit for bit live.Verb, as v0.21..v0.27's loop (MG.sample, kept: False
 # puts it back). The runner's rprof MVERB: 27,284 instructions and 43,263 cycles a block before.
 FAST = True
+WIPE = True                             # stabilization (F10): the output check and wipe (False: v0.56's plate, no check)
+assert OUT_R == OUT_L + 4 * BLOCK       # (the wipe scans both as one run)
 # RIFT v0.29: the short lines in L2 (4 cycles an access on the cost model, not DDR's 10): the four input diffusers and
 # the A side's modulated allpass, 16 KB, in SMEAR's unused VOC lane (SMEAR_LANE0_L2: the FFT vocoder is off). The
 # same arithmetic on the same values: bit for bit live.Verb. Cleared with the DDR lines while a fresh instance starts
@@ -169,6 +171,31 @@ class MG(PLP.PG):
             self.iset(si("magic"), MAGIC)
         self.icmp(si("magic"), "NE", MAGIC, fresh)
         self.icmp(si("clr"), "LT", LV.TOTAL, self.clearing, self.render)
+        if WIPE:
+            self.wipe()
+
+    def wipe(self) -> None:
+        """stabilization (the audit's F10, 2026-12-11): the block's output not finite or past 64 (the sanitizer's
+        test: the largest exponent field at 2^6 or more) -> the block silent and the instance fresh (its magic out:
+        the next blocks clear its lines, silent meanwhile). Its state lives until power-off otherwise."""
+        p = self.p
+        p.iconst(9, OUT_L)
+        p.seti(4, 9)
+        p.iconst(8, 0)
+
+        def scan():
+            p.ldpost(0, 4)
+            p.lsh(0, 0, -23)
+            p.iconst(14, 0xFF)
+            p.iop(0, 0, "AND", 14)
+            p.iop(8, 8, "MAX", 0)
+        p.loop_r(10, 2 * BLOCK, scan, one=11)
+        p.iconst(14, 127 + 6)
+
+        def bad():
+            self.out_zeros()
+            self.iset(self.si("magic"), 0)
+        p.if_(8, "GE", 14, bad, kind="i")
 
     def out_zeros(self) -> None:
         p = self.p

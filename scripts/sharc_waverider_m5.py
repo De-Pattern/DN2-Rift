@@ -8554,12 +8554,44 @@ def step_mverb(warm, sound, machines) -> dict:
               noise(3), 70)
     neg = case("negative control: live with PRE one step longer", lambda b: (0, 0x6000, 0x4000, 0x4000), noise(4), 60,
                skew=lambda w_: (w_[0] + 0x100, w_[1], w_[2], w_[3]))
+    # stabilization (the audit's F10): a NaN in the plate's tank (as one from a stock slot would leave it): the
+    # block silent, the instance fresh (its lines cleared over the next blocks, silent), then the plate sounds again
+    wipe = {}
+    if getattr(MVP, "WIPE", False):
+        outs, k_nan = [], 40
+
+        def at_in_w(r):
+            rs = np.random.RandomState(len(outs) + 7)
+            x = (rs.randn(32) * 0.3).astype(np.float32)
+            for i in range(32):
+                m2.poke(r.state, MVP.IN_BUF + 4 * i, int(x[i].view(np.uint32)))
+            if len(outs) == k_nan:               # (a NaN on the input is absorbed on its way in: the tank's end)
+                m2.poke(r.state, dsp.MVERB_DDR + MVP.ST["endA"], 0x7FC00000)
+
+        def at_out_w(r):
+            outs.append([V.bits_f32(m2.word(r.state, MVP.OUT_L + 4 * i)) for i in range(64)])
+        n_w = 100
+        rr = run_blocks(warm(), lambda b: mv_frame(sound, machines, (0, 0x6000, 0x4000, 0x4000)), n_w,
+                        extra_hooks={dsp.MVERB_SW: at_in_w, MVP.RESUME_SW: at_out_w})
+        fin = all(math.isfinite(x) for o in outs for x in o)
+        pk = [max(abs(x) if math.isfinite(x) else 1e9 for x in o) for o in outs]
+        # (the NaN reaches the output once the tank's taps read it: the wipe is the first silent block after it)
+        w_at = next((b for b in range(k_nan, len(pk)) if pk[b] == 0), None)
+        wipe = {"blocks": len(outs), "finite": fin, "before": max(pk[k_nan - 10:k_nan], default=0), "wiped_at": w_at,
+                "silent_while_clearing": w_at is not None and all(p_ == 0 for p_ in pk[w_at:w_at + 16]),
+                "after": max(pk[w_at + 30:], default=0) if w_at is not None else 0}
+        wipe["ok"] = bool(rr["ok"] and len(outs) == n_w and fin and wipe["before"] > 1e-4 and w_at is not None
+                          and w_at <= k_nan + 20 and wipe["silent_while_clearing"] and wipe["after"] > 1e-4)
+        print(f"    mverb NaN in: {wipe}", flush=True)
     checks = {"silence in, the controls at 0: silence out, every block": r_sil["ok"],
               "noise through the plate: bit-exact to live.Verb, every block": r1["ok"],
               "the longest pre-delay: bit-exact": r2["ok"],
               "the controls moving: bit-exact": r3["ok"],
               "the comparison tells a wrong program apart (negative control)": neg["first_mismatch"] is not None,
               "wr_mv runs once a block": all(v_["calls"] == v_["blocks"] for v_ in res.values())}
+    if wipe:
+        checks["a NaN in: every output finite, the plate silent while it clears, then sounding again (stabilization, F10)"] = wipe["ok"]
+        res["NaN in"] = wipe
     return {"ok": all(checks.values()), "checks": checks, "numbers": res}
 
 
@@ -8573,8 +8605,10 @@ def step_sanitize(init, sound, machines) -> dict:
     from dnfw.perc import guard as GD          # noqa: PLC0415
     nan, inf = 0x7FC00000, 0x7F800000
     pokes = {2: nan, 3: inf, 4: 0xFF800000, 5: 0x42C80000, 6: 0xC2800000, 7: 0x3F800000, 8: 0xC27F999A,
-             10: nan}                           # 10: a stock machine's slot: left as stock leaves it
-    bad_slots, kept_slots = {2, 3, 4, 5, 6}, {7, 8}
+             10: nan,                           # 10: a stock machine's slot: left as stock leaves it
+             11: nan, 12: 0x42C80000}           # stabilization (F10): ONESHOT's and FLEX's slots, ours too
+    bad_slots, kept_slots = {2, 3, 4, 5, 6, 11, 12}, {7, 8}
+    smp_slots = {11: 8, 12: 17}                 # (the sample machines with no sample: the poke stands)
     got, before = {}, {}
     L = FPg.layout() if hasattr(FPg, "layout") else None
 
@@ -8595,8 +8629,20 @@ def step_sanitize(init, sound, machines) -> dict:
             got["last"] = {t: m2.word(r.state, L.lasttype + 4 * t) for t in range(16)}
     # the poked slots are SMEAR's with an empty slot (the stage writes nothing there, fascia's walk passes
     # them): our code's slots; the rest stay stock's machines, never touched (the runner's stock part)
-    ours = {t: dict(SAMP=0) for t in bad_slots | kept_slots}
-    rr = run_blocks(init, lambda b: smr_frame(sound, machines, ours, trig=()), 3,
+    ours = {t: dict(SAMP=0) for t in (bad_slots | kept_slots) - set(smp_slots)}
+
+    def frame(_b):
+        f = base_frame(sound, machines, t0=0, trigger=False)
+        for t, kn in ours.items():
+            f.header(FR.MACHINE, t, SMR)
+            f.header(FR.NOTE, t, 0x3C00)
+            for slot, w in smr_words(kn).items():
+                f.param(t, slot, w)
+        for t, ty in smp_slots.items():
+            f.header(FR.MACHINE, t, ty)
+            f.header(FR.NOTE, t, 0x3C00)
+        return f.to_bytes()
+    rr = run_blocks(init, frame, 3,
                     extra_hooks={dsp.FSC_SW: at_entry, dsp.PING_SW: at_end})
     bufs = got.get("bufs", {})
     zeroed = {t: all(w == 0 for w in bufs.get(t, [1])) for t in bad_slots}
@@ -8608,7 +8654,7 @@ def step_sanitize(init, sound, machines) -> dict:
     clean_ok = (all(not (clean >> t) & 1 for t in bad_slots)
                 and all((clean >> t) & 1 for t in set(range(16)) - bad_slots))
     checks = {"every block returns": bool(rr["ok"]),
-              "NaN, +inf, -inf, 100.0 and -64.0 blocks zeroed": all(zeroed.values()),
+              "NaN, +inf, -inf, 100.0 and -64.0 blocks zeroed (and ONESHOT's and FLEX's, F10)": all(zeroed.values()),
               "a wiped slot's SILT lines no longer clean, every other slot's bit kept (stabilization, F9)": clean_ok,
               "their voices marked to start afresh (last-type -1)": marked,
               "negative controls: 1.0 and -63.9 kept, and every other slot's block, bit for bit": all(kept.values())}
