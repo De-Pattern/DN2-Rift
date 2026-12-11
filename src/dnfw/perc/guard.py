@@ -123,10 +123,12 @@ TRIGNOW = 0x2DE170               # RIFT v0.55: unused (REVIEW-v0.55 T-C1); kept 
 # The audit's F3/F14 (proposed, 2026-12-11): with TAIL_TWO the stock's tail is raised only by a reading that two
 # frames in a row reach: TAIL = max(TAIL, min(this frame's reading, the last frame's)). One long frame then moves
 # nothing; a load that stays is taken one frame late (the P/8 under LIMIT and HARD stand for that frame). The last
-# reading is kept in TAIL_R1 (TRIGNOW's free word, zero at load: the first reading alone raises nothing). Off: the
-# v0.32 rule, byte for byte.
+# reading is kept in TAIL_R1 (zero at load: the first reading alone raises nothing). Off: the v0.32 rule, byte for byte.
+# 2026-12-11 15:10: TAIL_R1 was TRIGNOW's word (0x2DE170) when this was proposed at 14:10; stab/v0.57's e182426
+# (13:55) had already given that word to DROPS. Moved to 0x2DE17C, the last word under PERC's state (0x2DE180), named
+# by no source in src, csrc or scripts. Whoever ports this: check the word again in your own tree.
 TAIL_TWO = False
-TAIL_R1 = TRIGNOW
+TAIL_R1 = 0x2DE17C
 TRIGPREV = 0x2DE174              # RIFT v0.55: nonzero: a slot was struck within STRIKE_QUIET blocks (keep_triggers)
 LASTSTRIKE = 0x2DE178            # RIFT v0.55: BLOCKS when a slot was last struck (keep_triggers)
 KEEP_BLIND = 1                   # RIFT v0.55 (REVIEW-v0.55 K-B1): the stamp kept expected at nothing after a rest (FASCIA)
