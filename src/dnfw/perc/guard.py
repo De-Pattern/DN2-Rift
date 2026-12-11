@@ -120,6 +120,7 @@ KEPT_OFF = 0x2DE164
 KILL0 = 0x2DE168
 JTYPE = 0x2DE16C                 # RIFT v0.54 (3E-B1): the TYPE record JUNCTION's expect read this block (STRIKE below)
 TRIGNOW = 0x2DE170               # RIFT v0.55: unused (REVIEW-v0.55 T-C1); kept free
+DROPS = TRIGNOW                  # stabilization (the Stability Auditor's F4): struck notes dropped after KEEP_MAX blocks kept, cumulative
 TRIGPREV = 0x2DE174              # RIFT v0.55: nonzero: a slot was struck within STRIKE_QUIET blocks (keep_triggers)
 LASTSTRIKE = 0x2DE178            # RIFT v0.55: BLOCKS when a slot was last struck (keep_triggers)
 KEEP_BLIND = 1                   # RIFT v0.55 (REVIEW-v0.55 K-B1): the stamp kept expected at nothing after a rest (FASCIA)
@@ -1186,6 +1187,13 @@ def keep_struck(p) -> None:
         p.ld(12, KEPT_C2)
         p.iop(11, 11, "AND", 12)
         p.iop(11, 11, "AND", 8)
+
+        def dropped():                     # stabilization (F4): the note is lost; counted for the FUNC line
+            p.ld(12, DROPS)
+            p.iconst(13, 1)
+            p.iop(12, 12, "+", 13)
+            p.st(DROPS, 12)
+        p.ifz(11, "NE", dropped)
         p.iop(8, 8, "-", 11)
         p.ld(11, KEPT)
         p.iop(11, 11, "OR", 8)

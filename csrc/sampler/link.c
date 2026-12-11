@@ -327,6 +327,7 @@ volatile u16 smp_vcost[16] __attribute__((section(".data")));
 volatile u16 smp_gtime[4] __attribute__((section(".data")));
 /* stabilization (the audit's F3, 2026-12-11): LIMIT's lowest since FUNC went down (/16), so a sag after one long frame shows */
 volatile u16 smp_limit_lo __attribute__((section(".data"))) = 0xFFFFu;
+volatile u16 smp_drops __attribute__((section(".data")));
 volatile u32 smp_gtime_seen __attribute__((section(".data"))) = 0;
 volatile u16 smp_kills __attribute__((section(".data"))) = 0;   /* RIFT v0.51: guard.KILLS's low 16 bits, as the DSP sent them */
 volatile u32 smp_load_at __attribute__((section(".data"))) = 0;
@@ -584,6 +585,7 @@ void smp_tdm(u32 h)
             smp_gtime[3] = 0xFFFFu;
         smp_gtime_seen = periods | 1u;
         smp_kills = v[43];                      /* RIFT v0.51 (the v0.50 review's D-B4): the deadline's kills since power-on */
+        smp_drops = v[44];                      /* stabilization (the audit's F4): struck notes dropped since power-on */
         smp_blown_mask |= v[19];                /* v0.34: the output guard's record */
         if (v[22] != smp_blown_count) {
             smp_blown_count = v[22];

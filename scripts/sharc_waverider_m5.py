@@ -9156,10 +9156,12 @@ def step_guardmark(init, sound, machines) -> dict:
         rr = run_blocks(init, fb, nb, extra_hooks=hooks_for(b_now, lambda b: b in late_b if isinstance(late_b, tuple) else b == late_b))
         st = rr.get("state")
         kept = m2.word(st.state, G.KEPT) if rr["ok"] and st is not None else None
+        drops[label] = m2.word(st.state, G.DROPS) if rr["ok"] and st is not None and hasattr(G, "DROPS") else None
         rr.pop("state", None)
         outs = [rr["fsc"][b][0]["out"] if rr["ok"] and b < len(rr["fsc"]) and 0 in rr["fsc"][b] else None
                 for b in range(nb)]
         return rr["ok"], kept, outs
+    drops = {}
     ok1, kept1, _ = one("kept after the strike", 1, 1, 2)
     ok2, kept2, late_o = one("kept, started", 1, 1, 3)
     ok3, kept3, ref_o = one("on time", 2, -1, 3)
@@ -9193,7 +9195,7 @@ def step_guardmark(init, sound, machines) -> dict:
     same = bool(late_o[2] is not None and ref_o[2] is not None and list(late_o[2]) == list(ref_o[2]))
     out["kept"] = {"ok": ok1 and ok2 and ok3 and okc and ok4 and ok5 and ok6, "kept_after_twice": kept4,
                    "kept_max_heard": [o is not None and V.peak(o) > 1e-6 for o in late5], "kept_after_max_plus_one": kept6, "kept_after_strike": kept1, "kept_after_next": kept2,
-                   "kept_control": keptc, "heard": late_heard, "same_as_on_time": same}
+                   "kept_control": keptc, "heard": late_heard, "same_as_on_time": same, "drops": drops}
     print(f"    guardmark kept: {out['kept']}", flush=True)
     m, mc, s_, sc = out["mark"], out["mark control"], out["steal"], out["steal control"]
     checks = {
@@ -9217,6 +9219,10 @@ def step_guardmark(init, sound, machines) -> dict:
         "KEPT up to KEEP_MAX blocks: left out KEEP_MAX times in a row, the note is heard on the block after":
             bool(out["kept"]["kept_max_heard"]) and out["kept"]["kept_max_heard"][1 + G.KEEP_MAX],
         "KEPT no further: left out KEEP_MAX + 1 times in a row, nothing is kept after": (out["kept"]["kept_after_max_plus_one"] or 0) & 1 == 0,
+        # stabilization (the Stability Auditor's F4): the note lost after KEEP_MAX + 1 is counted (DROPS, the FUNC line's DROP)
+        "DROPS (F4): the note lost after KEEP_MAX + 1 counted once; kept KEEP_MAX times and heard, none counted":
+            not hasattr(G, "DROPS") or (drops.get("left out KEEP_MAX + 1 times") == 1
+                                        and drops.get("left out KEEP_MAX times, then heard") == 0 and drops.get("control") == 0),
         "SMEAR KEPT (R-B3): its note left out on its struck block is kept, then heard": bool(
             out["smear kept"]["kept_after_strike"] == 1 and out["smear kept"]["kept_after_next"] == 0
             and not out["smear kept"]["heard"][1] and any(out["smear kept"]["heard"][2:])),

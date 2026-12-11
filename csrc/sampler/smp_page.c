@@ -2390,15 +2390,17 @@ static int set_draw(void *c)
             if (((volatile u32 *)0x80005308u)[v] == tk && smp_vcost[v] > worst)
                 worst = smp_vcost[v];
         extern volatile u16 smp_limit_lo;       /* stabilization (the audit's F3): LIMIT's lowest while FUNC is held */
+        extern volatile u16 smp_drops;          /* stabilization (the audit's F4): struck notes dropped since power-on */
         LABEL(c, 64, 20, "TRK %dK LIMIT %dK LO %dK", (int)((worst * 4u + 500u) / 1000u), (int)((smp_gtime[0] * 16u + 500u) / 1000u),
               (int)((smp_limit_lo * 16u + 500u) / 1000u));
         /* (v0.42's review, B2: WORST is the least headroom since FUNC went down, signed: below 0 a frame ran
          * past LIMIT by that much; "-" before any reading) */
         if (smp_gtime[3] == 0xFFFFu)
-            LABEL(c, 64, 13, "ENTRY %dK  WORST -", (int)((smp_gtime[1] * 16u + 500u) / 1000u));
+            LABEL(c, 64, 13, "ENTRY %dK WORST - DROP %d", (int)((smp_gtime[1] * 16u + 500u) / 1000u), (int)smp_drops);
         else {
             int w = ((int)smp_gtime[3] - 0x8000) * 16;
-            LABEL(c, 64, 13, "ENTRY %dK  WORST %dK", (int)((smp_gtime[1] * 16u + 500u) / 1000u), (w + (w < 0 ? -500 : 500)) / 1000);
+            LABEL(c, 64, 13, "ENTRY %dK WORST %dK DROP %d", (int)((smp_gtime[1] * 16u + 500u) / 1000u), (w + (w < 0 ? -500 : 500)) / 1000,
+                  (int)smp_drops);
         }
     } else if (!row) {
         LABEL(c, 64, 20, "%s", guard_say0[g]);

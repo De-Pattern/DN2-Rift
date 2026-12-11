@@ -88,8 +88,12 @@ def func_line(machine, panel, lay, screens):
     w("smp_func_held", 1, 4)
     panel.settle(6_000_000)
     shots["held"] = shot("func_held")
+    if "smp_drops" in lay:
+        w("smp_drops", 0, 2)
     for name, (sym, v, size) in {"lo": ("smp_limit_lo", 150_000 // 16, 2), "wipe": ("smp_blown_count", 3, 4),
-                                 "tail": ("smp_gtime", None, 0)}.items():
+                                 "tail": ("smp_gtime", None, 0), "drop": ("smp_drops", 2, 2)}.items():
+        if sym not in lay:
+            continue
         if sym == "smp_gtime":
             machine.write(lay[sym] + 4, (90_000 // 16).to_bytes(2, "big"))   # word 2: the tail
         else:
@@ -101,8 +105,11 @@ def func_line(machine, panel, lay, screens):
     shots["let_go"] = shot("func_letgo")
     check("FUNC held on RIFT SETTINGS: the timing lines in place of the page's own", bool(shots["held"]) and shots["held"] != shots["off"],
           "the screen did not change")
-    for name, label in (("lo", "LIMIT's lowest (LO)"), ("wipe", "the voices wiped (WIPE)"), ("tail", "the stock's tail (TAIL)")):
-        prev = {"lo": "held", "wipe": "lo", "tail": "wipe"}[name]
+    for name, label in (("lo", "LIMIT's lowest (LO)"), ("wipe", "the voices wiped (WIPE)"), ("tail", "the stock's tail (TAIL)"),
+                        ("drop", "the struck notes dropped (DROP)")):
+        if name not in shots:
+            continue
+        prev = {"lo": "held", "wipe": "lo", "tail": "wipe", "drop": "tail"}[name]
         check(f"FUNC held: {label} drawn (its word changed alone changes the screen)", shots[name] != shots[prev],
               "the screen did not change")
     check("FUNC let go: the page's own lines back", bool(shots["off"]) and shots["let_go"] == shots["off"], "the screen differs")
