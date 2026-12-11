@@ -58,3 +58,18 @@ voice heard whole on every block.
 - **FUNC + knob on JUNCTION's (and maybe other RIFT machines') tuning knobs does not step in semitones** as stock's
   pitch knobs do. Taken as a parity bug (a stock behaviour our machines lack): the ColdFire knob path needs each RIFT
   machine's pitch controls and their units per semitone. Which engines and knobs: asked of the owner (to-do).
+
+## Reports 7 and 8 (2026-12-11 15:35-15:40 ET; decided 2026-12-11 18:40 ET)
+
+| item | decision | why / where |
+|---|---|---|
+| F21 F18's 1 s keeps silent released voices rendering ahead of older tails | **taken** (34c… on stab/v0.57): `guard.QUIET_N`, set by the walk each block: 1,500 blocks, or 64 when SKIPS moved last block (a voice was left out) | its part 2 (silent released voices are the first victims) goes into admission |
+| F22 stage 1 as written: SAFE's room is LIMIT again; "oldest" takes the held chord | **taken**: admission is redesigned (budget.md, "Stage 1, revised"): victims released-and-silent first, then released; a held voice only by the owner's D1; room against HARD less the strike's own uncertainty, not a second share of the frame. Its point 3 done: the acceptance scene with BUDGET off thins the chord by **LIMIT** (the rows: out at the first drum hits, back after REST_HOLD) | |
+| F23 the last resort tests last block's cost with half today's slack | **taken in part**: a strike block keeps today's test (LIMIT, floors, TRIG_ROOM) under BUDGET, so (a) does not arise; (c) a machine change reads no WHOLE (stamp), so today's test; (b) a cost raised mid-note: WHOLE x 1.25 (today's growth). The auditor's per-machine scene (every walk machine, cost raised mid-note by its heaviest knob, frame end before P - TAIL) **taken as the gate for BUDGET on by default** | |
+| F24 admission steals before it knows the strike fits | **taken**: two passes (sum what allowed victims free; steal only if the strike then fits, only as many as needed; else KEPT/DROPS, nothing stolen) | |
+| F25 WORSTM per machine and ENTRY at its peak over-ask | **taken**: strikes asked at the slot's own last strike (STRIKE[t], extended to every walk machine, stamped), WORSTM only when none; two tests: sustained under the peak ENTRY, strike block on this block's real entry | |
+| A6 what runs after the walk inside our time (sample voices, recorder; plate and MSTR DRIVE) | **to measure** in the runner (F17's script): the plate runs in the stock FX function's place (inside the stock tail TAIL reads), pvmix at the handler's site; the sample voices after the walk are in our time and go into admission's FIXED+RESERVE | |
+| A7.1 "sounding" | **taken**: one SOUNDING mask the walk writes (set when a voice is on, cleared on rest or steal) | |
+| A7.2 sample machines and SMEAR | **deferred to stage 2**: stage 1 admits walk strikes only; RESERVE (today's sample expectation) is subtracted from the room | |
+| A7.3 GUARD OFF | **decided**: OFF admits everything (no steal), as OFF tests nothing today; the last resort (HARD) stays | |
+| A7.4 the steal's fade | **taken**: a longer ramp (8 blocks, ~5 ms) from LASTS, or the voice's own release where it has one | |

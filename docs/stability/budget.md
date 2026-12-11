@@ -139,3 +139,21 @@ byte, as `TAIL_TWO` and `QUIET_REST_64` are).
    scripts (F14, F16) passing; soak at K 1..3.
 6. **Room.** About 1,000 bytes of DSP image are free (1,047,650 of 1,048,575 on f136560). If stage 1 does not fit,
    the rest rules' code (REST_*, KEEP_*, STRIKE_QUIET) is compiled out under BUDGET (it is dead there).
+
+## Stage 1, revised (2026-12-11 18:40 ET, after the auditor's reports 7 and 8)
+
+Built so far (`guard.BUDGET`, off by default): **the last resort only** for a sounding voice on a block with no strike
+of its own: `now + 1.25 x WHOLE > HARD` (F23), with v0.56's rest cadence kept for a real overload. In the runner it
+keeps the owner's chord whole at K 2 (v0.56: out 32 blocks at the drums' first hits) and keeps v0.56's behaviour
+at K 3. Before it goes on by default: the auditor's per-machine scene (F23) and the full gate.
+
+Admission (next), changed from the first text:
+- **Victims:** released and silent (quiet count past 64) first, then released; a held voice only if the owner says
+  so (his D1). FX slots never.
+- **Two passes (F24):** sum what the allowed victims would free; steal only if the strike then fits, and only as
+  many as needed; otherwise nothing is stolen and the strike takes KEPT/DROPS.
+- **Costs (F25):** a strike at its slot's own last strike (`STRIKE[t]`, stamped), WORSTM only when there is none;
+  sustained test under the peak ENTRY, strike-block test on this block's real entry + FIXED + RESERVE under HARD.
+- **Room (F22):** HARD less the strike's own uncertainty (machine worst minus its typical strike), not a share of P.
+- **Fade (A7.4):** 8 blocks from LASTS, or the voice's own release.
+- **OFF:** no admission (A7.3).
