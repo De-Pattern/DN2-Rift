@@ -6684,6 +6684,10 @@ def step_fdead(init, sound, machines) -> dict:
     # tracks before it busy), room for the pad's real cost but not for 250,000 (v0.53's first DEAD_COST read a met
     # voice as the cap for good). Its control: ROOMLESS used, room for nothing: silent after it
     BUSY, ROOMLESS = 180_000, 395_000
+    if G.BUDGET:
+        # (the budget's stage 1: a sounding voice is tested against HARD, 0.75 P with no tail measured, not LIMIT's
+        # 0.6 P: "room for nothing" is then past HARD less the pad)
+        ROOMLESS = 495_000
     for case, kof, used in (("one late block", lambda b: 40 if b == 20 else 1, lambda b: 0),
                             ("control: late from 20 on", lambda b: 40 if b >= 20 else 1, lambda b: 0),
                             ("one late block, busy after it", lambda b: 40 if b == 20 else 1, lambda b: BUSY if b > 20 else 0),
@@ -7185,14 +7189,24 @@ def step_grest(init, sound, machines) -> dict:
                 if t != 4:                         # (REVIEW-v0.55 G-C1: a track that never sounds would pass the count)
                     checks[f"{name}: t{t} sounds every block from {q0}"] = "." not in r_[q0:n]
             pr = rows[4][q0:]
-            checks[f"{name}: the pad rests at least 24 blocks in a row and is back at least 48"] = (
-                runs(pr, ".") >= 24 and runs(pr[pr.find("."):], "x") >= 48)
+            if G.BUDGET:
+                # (stabilization, the budget's stage 1: a sounding voice meets only the last resort, now + WHOLE > HARD;
+                # at K 2 the pad fits under HARD, so it is not rested: whole, every block. The rest cadence is K 2.5's)
+                checks[f"{name} (BUDGET): the pad fits under HARD and sounds every block from {q0}"] = "." not in pr
+            else:
+                checks[f"{name}: the pad rests at least 24 blocks in a row and is back at least 48"] = (
+                    runs(pr, ".") >= 24 and runs(pr[pr.find("."):], "x") >= 48)
         elif K == 1.5:
             for t, r_ in rows.items():
                 start = 3 if t in (1, 4) else hit + 1
                 checks[f"{name}: t{t} sounds every block from its note"] = "." not in r_[start:n]
         # (K 2.5: a kept voice tested against HARD is left out where it cannot end by it: the deadline ends nothing,
         # above; v0.55's blind keep killed it on most blocks there, by QA's arithmetic)
+        elif G.BUDGET:
+            # (the budget's stage 1, K 2.5: a real overload under HARD; v0.56's rest cadence keeps the pad from a
+            # block-rate chop: it changes state at most twice in any 64 blocks after the hit's quiet)
+            q0 = hit + G.STRIKE_QUIET + 2
+            checks[f"{name} (BUDGET): the pad changes state at most twice in any 64 blocks from {q0}"] = flips(rows[4], q0, n) <= 2
     v54 = "xx." * 100
     checks["control: v0.54's one block in three fails the 64-block check"] = flips(v54, 0, len(v54)) > 2
     for k, v in checks.items():

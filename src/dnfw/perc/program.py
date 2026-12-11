@@ -118,7 +118,11 @@ def quiet_rest(p, quiet: int | None, slot_word, rest) -> None:
     def held_or_quiet():
         slot_word(quiet)
         p.ldi(0, 0, 1)
-        p.iconst(12, RIFT_QUIET_BLOCKS)
+        if QUIET_REST_64:
+            p.iconst(12, RIFT_QUIET_BLOCKS)
+        else:
+            from . import guard as _Gq
+            p.ld(12, _Gq.QUIET_N)              # (F21: the walk sets it each block: 1,500, or 64 on a full frame)
         p.if_(0, "GE", 12, rest, kind="i")
     p.ldi(0, 0, 1)
     p.ifz(0, "NE", held_or_quiet)

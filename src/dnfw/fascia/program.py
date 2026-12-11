@@ -4283,6 +4283,16 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.ld(0, _dsp.SMP_SCRATCH_DM + 4 * _SPg.SC_WORDS.index("rsrc"))
     p.iconst(12, _SMg.SRC_BUS)
     p.if_(0, "EQ", 12, lambda: _SPg.emit_bus(p), kind="i")
+    # stabilization (the Stability Auditor's F21): quiet_rest's count for this block: 1,500 blocks (1 s), or 64 when the
+    # guard left a voice out on the last block (SKIPS moved): a silent released voice gives its time back on a full frame
+    from ..perc import guard as _Gw, program as _PPw
+    if not _PPw.QUIET_REST_64:
+        p.ld(0, _Gw.SKIPS)
+        p.ld(12, _Gw.SKIPS_PREV)
+        p.st(_Gw.SKIPS_PREV, 0)
+        p.iconst(11, _PPw.RIFT_QUIET_BLOCKS)
+        p.if_(0, "NE", 12, lambda: p.iconst(11, _PPw.MNM_QUIET_BLOCKS), kind="i")
+        p.st(_Gw.QUIET_N, 11)
     p.iconst(0, 0)
     p.st(L.order_i, 0)
     top = p.label("slot")

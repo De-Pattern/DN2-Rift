@@ -128,6 +128,12 @@ DROPS = TRIGNOW                  # stabilization (the Stability Auditor's F4): s
 # reading (zero at load). Off: the v0.32 rule, byte for byte. 0x2DE17C: checked free (test/test_guard_words.py).
 TAIL_TWO = False
 TAIL_R1 = 0x2DE17C
+# stabilization (the Stability Auditor's F21, 2026-12-11): quiet_rest's count, set once a block by the walk: the second
+# (perc.program.RIFT_QUIET_BLOCKS) while the guard left nothing out on the last block, MNM_QUIET_BLOCKS (43 ms) when it
+# did (SKIPS moved since SKIPS_PREV). A silent released voice then gives its time back at once on a full frame, and a
+# level dip ends a tail only on a frame that was already dropping voices. Both words checked free (test_guard_words).
+QUIET_N = GUARD + 0x34
+SKIPS_PREV = GUARD + 0x38
 # stabilization, the voice budget's stage 1 (docs/stability/budget.md, its last section). BUDGET on: a walk voice on a
 # block with no strike of its own meets one test, the last resort: now + WHOLE (its last whole block, this machine's)
 # > HARD leaves it out (CLICKLESS's fade). No LIMIT test, no rest rule (REST_HOLD/REST_KEEP), so a sounding voice is
@@ -811,6 +817,12 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                 def same():                    # (another machine's, or none: the ordinary test, as R9 has it)
                     p.iconst(13, COST_MASK)
                     p.iop(12, 12, "AND", 13)
+                    # (the Stability Auditor's F23: the test is made before the voice runs, on last block's cost, and
+                    # nine machines have no deadline of their own inside a block: WHOLE grown by a quarter, as today's
+                    # expectation grows (grow 2), so a cost a knob or an LFO raises mid-note is covered for a block;
+                    # the next block measures it. A strike block keeps today's test; a machine change reads no WHOLE)
+                    p.lsh(13, 12, -2)
+                    p.iop(12, 12, "+", 13)
                     p.ld(13, LIMIT)
                     p.iop(9, 12, "+", 13)
                     p.ld(13, HARD)

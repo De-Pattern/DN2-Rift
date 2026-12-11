@@ -53,6 +53,20 @@ def test_other_modules_name_only_known_words():
                 assert a in OTHERS.values(), f"{f.relative_to(ROOT)} names {m.group(1)}: not a known guard-range word"
 
 
+# arrays: a name may start one; no other name may fall inside it (the Stability Auditor's note on F19: arrays are
+# not single words)
+ARRAYS = {"COST_PERC": 16, "COST_SMP": 16}
+
+
+def test_no_name_inside_an_array():
+    for arr, n in ARRAYS.items():
+        lo = getattr(G, arr)
+        hi = lo + 4 * n
+        for k, v in vars(G).items():
+            if k.isupper() and isinstance(v, int) and not isinstance(v, bool) and lo < v < hi and k != arr:
+                raise AssertionError(f"{k} ({hex(v)}) lies inside {arr} ({hex(lo)}..{hex(hi)})")
+
+
 def test_others_do_not_clash_with_guard_names():
     by = guard_words()
     for name, a in OTHERS.items():
