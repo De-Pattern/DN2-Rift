@@ -7,7 +7,9 @@ the build session ports what it accepts by hand. To undo anything of the auditor
 
 | time (ET) | commit | what | why | what it changes |
 |---|---|---|---|---|
-| 14:10 | this one | Third report appended; `TO-BUILD.md` entry; this log | F16 written up | documents only |
+| 14:45 | this one | Fourth report appended; F3 and F14 headings marked CORRECTED; `TO-BUILD.md`; this log | the auditor's own error on the stock entry at light load; F17, F18 | documents only |
+| 14:45 | previous | `scripts/audit_fixed_cost.py`, `scripts/audit_tail_steps.py`, `audit_mswitch_tail.py` results at `--entry 30000`; data | F17; the machine change's effect on the stock side; the correction's evidence | new scripts and results |
+| 14:10 | `70d37d9` | Third report appended; `TO-BUILD.md` entry; this log | F16 written up | documents only |
 | 14:10 | previous | `scripts/audit_long_frame.py` gains `--frames N` and models `TAIL_TWO`; `docs/audit/data/tail_two_*.json` | to test F16 against a load that stays | the script's check is now "LIMIT stays above the entry"; it fails on today's rule by design |
 | 14:10 | before that | `src/dnfw/perc/guard.py`: `TAIL_TWO = False`, `TAIL_R1`, three instructions in `tail_limit` behind the switch | F16: one long frame must not set TAIL | **nothing while the switch is off** (`perc.asm` regenerates byte for byte). To undo: revert that commit |
 | 13:45 | `b9a15a4` | Second report appended to `STABILITY-AUDIT.md`; `TO-BUILD.md` entry; this log | F14 (the long frame reproduced in the runner), F15 (stale footprint baseline), the stock footprint trace | documents only |

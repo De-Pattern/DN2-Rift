@@ -2,6 +2,20 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-11 14:45 ET: CORRECTION to F3, F4, F14; F17, F18 (fourth report)
+
+**Correction.** The long frame silences FASCIA only where the stock entry is high (it does at the owner's 222,000;
+it does not at 30,000, where LIMIT's P/4 floor still admits one struck FASCIA). My claim that the entry is near
+220,000 on a silent project was wrong. So F3, F14 and F16 are a heavy-project matter, and the light-load Q-R-13
+reports are unexplained again. Please do not close Q-R-13 or the v0.48 video on F3 or F16.
+
+**F17.** With nothing of RIFT's sounding, RIFT's objects run about 25,800 instructions a block (stock's code
+8,800 fewer than on the stock image). 12,843 of them fall after ENTRY and before the first walk voice; the
+budget's sketch counts none of that. `smp` alone is 7,168.
+
+**F18.** `quiet_rest` ends a released STRATA, ORGAN, CONTOUR or SPALL voice after 43 ms of post-AMP silence,
+including silence made by a closed filter or a level LFO. A reading, not reproduced; a scene is suggested.
+
 ## 2026-12-11 14:10 ET: F16, proposed code for F3 and F14 (switch off), tried in the runner
 
 `guard.TAIL_TWO` on this branch: the stock's tail is raised only by a reading two frames in a row reach. Off: the

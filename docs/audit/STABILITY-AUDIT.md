@@ -71,7 +71,7 @@ run the frame past the point the audio stops", and removes every mid-note test.
   own always-on part (plate, drive, sanitizer, routing). (b) One margin, not three. (c) Subtract our measured
   fixed work.
 
-### F3. The limit follows a single-frame peak of the stock tail; one long frame starves every RIFT voice for about a second. Changes how a note plays (candidate cause of Q-R-13 at light load)
+### F3. (CORRECTED in the fourth report: holds only at a high stock entry.) The limit follows a single-frame peak of the stock tail; one long frame starves every RIFT voice for about a second. Changes how a note plays (candidate cause of Q-R-13 at light load)
 
 - **Evidence.** `tail_limit` (`guard.py:390-441`): TAIL = max(TAIL, this frame's reading), then eased by 1/4096 a
   frame. At 1,500 frames a second that is a time constant of 2.7 s. A reading is taken whenever it is under
@@ -368,7 +368,7 @@ stock files taken from the owner's project and kept outside git). So F3 and F4 a
 they are reproduced on the DSP's own code. The clock values fed to it are still mine, not a unit's. Whether a unit
 ever produces them is the one thing left for the owner's FUNC line to show.
 
-## F14. One stock-tail reading of 250,000 cycles on the block a machine comes up silences FASCIA for the whole pick. Changes how a note plays (candidate cause of the v0.48 video and of Q-R-13 at light load)
+## F14. (CORRECTED in the fourth report: holds only at a high stock entry.) One stock-tail reading of 250,000 cycles on the block a machine comes up silences FASCIA for the whole pick. Changes how a note plays (candidate cause of the v0.48 video and of Q-R-13 at light load)
 
 - **Reproduction.** `scripts/audit_mswitch_tail.py` (proposed on this branch). It is the runner's own `mswitch`
   scene (a note on track 4 every 10 blocks, the track's machine switched every 20 blocks, FASCIA and a stock
@@ -472,3 +472,84 @@ RIFT Stability Auditor, 2026-12-11 14:10 ET. Tree: `stab/v0.57` at `05ec992`. In
 - **Not tested:** on a unit; with the first power-on frames (the first reading alone now raises nothing, so LIMIT
   is 0.6 P for one more frame than today: 401,040 against 393,380 in the control's first block); the gate (the
   auditor's bench has no ColdFire emulator, so no gate step other than the SHARC runner's can run there).
+
+---
+
+# Fourth report, 2026-12-11 14:45 ET: a correction to F3, F4 and F14; RIFT's fixed cost
+
+RIFT Stability Auditor, 2026-12-11 14:45 ET. Tree: `stab/v0.57` at `05ec992`. Input, not instructions.
+
+## CORRECTION to F3, F4 and F14: the long frame silences FASCIA only on a project whose stock entry is high. It does not explain fades on a light project
+
+I was wrong on one point in the first and second reports, and it changes what those findings explain.
+
+- **What I said.** That the stock's entry is near 220,000 cycles "even on a silent project", so one long frame
+  starves RIFT's voices on any project (first report, F3), and that this is a candidate for Q-R-13 at light load
+  and for the v0.48 video (F14).
+- **Why that was wrong.** I took `docs/sharc-load.md`'s 62.4 % busy for silent stock, less the tail's 0.29 P, as
+  the entry. That remainder also holds the handler's own stretch before `MARK0` (idle_load's A), which is not in
+  ENTRY. In the runner a silent block runs 16,700 instructions before our entry and about 140,000 after it
+  (`docs/audit/data/tail_steps.json`), so on a light project ENTRY is a small part of the frame. The owner's
+  222,000 is fourteen FM voices rendering.
+- **What the runner shows at a low entry** (`audit_mswitch_tail.py --entry 30000`): a 450,000 spike takes LIMIT
+  to its floor, P/4 = 166,666, and FASCIA still plays 16 of 16 blocks. The floor leaves room for one struck
+  FASCIA (108,000) whenever the entry is under about 55,000.
+- **What stands.** Everything measured at an entry of 222,000: there one reading of 250,000 silences the pick,
+  and a held tail above about 245,000 admits no FASCIA or STRATA note at all (F2, F4, F14's table). F16's fix is
+  still right for that case. The arithmetic on the owner's 14-FM project is unchanged.
+- **What falls.** F3 and F14 as an explanation of the light-load reports and, unless that tester's project had a
+  high entry, of the v0.48 video. **Q-R-13 at light load is unexplained again.** F15's and F16's evidence is not
+  affected.
+- **What settles it.** ENTRY on a light project, from the owner's FUNC line. If it reads tens of thousands, the
+  long frame is a heavy-project fault only.
+
+## F17. RIFT's code costs about 17,000 instructions a block with nothing of RIFT's sounding, 11 % over stock; 12,800 of them fall between ENTRY and the first walk voice, where the budget's sketch counts nothing. Changes how a note plays
+
+- **Evidence.** `scripts/audit_fixed_cost.py` (proposed on this branch): the runner's `stock` scene pair, the same
+  silent frames on RIFT's image and on the stock image, instructions attributed by the runner's PC histogram.
+
+  | per silent block | instructions |
+  |---|---|
+  | stock image, whole routine | 152,888 |
+  | RIFT image, whole routine | 169,929 |
+  | of which in stock's code | 144,126 |
+  | `perc` (the chain head, the voice order) | 2,429 |
+  | `smp` (sample machines, recorder, link) | 7,168 |
+  | `smear` (its stage) | 604 |
+  | `fascia` (the walk and the sanitizer, 16 idle slots) | 2,642 |
+  | `mverb` (the plate, in the stock reverb's place) | 12,572 |
+  | `route`, `ping`, `block_count` | 388 |
+
+  `pvmix` (MSTR DRIVE, the preview) runs at the handler's site outside this routine and is not in these numbers.
+- **Reading it.** The plate costs 12,572 where stock's reverb cost about 8,800 (stock's code runs 8,762 fewer
+  instructions on RIFT's image). The 12,843 in `perc`, `smp`, `smear` and the idle walk run after ENTRY is taken
+  and before any voice. Today's guard sees them, because it reads the clock at each voice. The budget's
+  `HARD - ENTRYP - margin` does not (F2). At stock's average of about 2.7 cycles an instruction (416,000 cycles
+  for 152,888) that is of the order of 35,000 cycles: most of the 51,000 the owner's project has.
+- **Instructions are not cycles.** `smp`'s share will be dearer than its count if it reads DDR. This gives the
+  split, not the price.
+- **Suggested fix.** As F2: measure this stretch on the unit and subtract it. And `smp`'s 7,168 with no sample
+  voice sounding is the first place I would look for time to give back; it is nearly three times the idle walk.
+
+## A machine change does not lengthen the DSP's stock side (answers part of F14's open question)
+
+`scripts/audit_tail_steps.py`: the `mswitch` scene, 44 blocks, instructions per block from the runner's own count.
+Before our entry: 16,659 to 17,143. After our last object: 140,416 to 142,269. Neither moves on the blocks where the
+track's machine changes. So if a MACHINE SEL pick makes a long frame on a unit, it comes from something the runner
+does not run: another DSP task after the audio work, or what the ColdFire sends at the pick (A4).
+
+## F18. A released STRATA, ORGAN, CONTOUR or SPALL voice is ended for good after 43 ms of silence after the AMP, whatever silenced it. Changes how a note plays (a reading of the code, not reproduced)
+
+- **Evidence.** `quiet_rest` (`perc/program.py:100`, used by `strata/program.py:312`, `organ:418`, `contour:195`,
+  `spall:247`): once the note is released and the track's buffer after the AMP has stayed under 2^-16 for 64
+  blocks, the voice's `on` word is cleared. A sequenced note is released as soon as its length ends, so this
+  covers nearly every note a pattern plays.
+- **When it would be heard.** The silence does not have to be the voice's own. A filter closed by an LFO or an
+  envelope, a volume LFO at the bottom of a square or ramp, or a level brought down for longer than 43 ms ends a
+  tail that was still ringing, and it does not come back when the filter or level opens. The owner's rule
+  (2026-12-01) was to free a voice once silent after the note; the v0.41 review limited it to released voices for
+  the held-note case. This is the same case after the note-off.
+- **Is it Q-R-13?** STRATA is in that report; FASCIA, which does not use `quiet_rest`, is too. So at most part.
+- **Suggested check.** A runner scene: STRATA at DETH 127, a short note, the track's filter closed for 80 blocks
+  and opened again. If the tail is gone, this is confirmed. I have not run it: the stock filter's parameters in a
+  frame are the build session's ground and I did not want to guess them.
