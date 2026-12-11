@@ -4212,6 +4212,16 @@ def _sanitize_slot(p, L: "Layout") -> None:
         p.seti(1, 12)
         p.iconst(0, 0)
         p.sti(0, 1, 0)
+        # stabilization (the audit's F9, 2026-12-11): SILT's clean bit for this slot out, so its next note clears its
+        # lines (a runaway's lines are not clean; S-B1 would otherwise keep them)
+        from ..perc import guard as _GDs
+        p.iconst(1, 1)
+        p.ld(9, L.order_i)
+        PP._shift_by(p, 1, 9)
+        p.ld(0, _GDs.SILT_CLEAN)
+        p.iop(0, 0, "OR", 1)
+        p.iop(0, 0, "-", 1)
+        p.st(_GDs.SILT_CLEAN, 0)
         # RIFT v0.45: ANALOG 2's filters' slot too (its model tag cleared: its state starts from zeros);
         # v0.46 (F-C3): only while they are in the build (their room is not loaded without them)
         from ..a2filters import program as _A2P

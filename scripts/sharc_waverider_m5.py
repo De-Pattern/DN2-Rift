@@ -8570,6 +8570,7 @@ def step_sanitize(init, sound, machines) -> dict:
     fascia.asm's entry, read at its end: NaN, +inf, -inf, 100.0 and -64.0 blocks zeroed; 1.0 and -63.9
     blocks kept bit for bit (the negative controls); the untouched slots' blocks as they were."""
     from dnfw.fascia import program as FPg     # noqa: PLC0415
+    from dnfw.perc import guard as GD          # noqa: PLC0415
     nan, inf = 0x7FC00000, 0x7F800000
     pokes = {2: nan, 3: inf, 4: 0xFF800000, 5: 0x42C80000, 6: 0xC2800000, 7: 0x3F800000, 8: 0xC27F999A,
              10: nan}                           # 10: a stock machine's slot: left as stock leaves it
@@ -8584,8 +8585,10 @@ def step_sanitize(init, sound, machines) -> dict:
                 for k in range(32):
                     m2.poke(r.state, a + 4 * k, pokes[t] if k == 9 else 0x3E800000)
             before[t] = [m2.word(r.state, a + 4 * k) for k in range(32)]
+        m2.poke(r.state, GD.SILT_CLEAN, 0xFFFF)  # stabilization (F9): every slot's SILT lines "clean" going in
 
     def at_end(r):
+        got["clean"] = m2.word(r.state, GD.SILT_CLEAN)
         got["bufs"] = {t: [m2.word(r.state, m2.word(r.state, V.TRACK_BUFFERS + 4 * t) + 4 * k) for k in range(32)]
                        for t in range(16)}
         if L is not None:
@@ -8601,11 +8604,15 @@ def step_sanitize(init, sound, machines) -> dict:
     # (slot 10, a stock machine's, keeps its NaN: the pass is ours only; the stock part holds stock's blocks)
     last = got.get("last", {})
     marked = all((last.get(t, 0) & 0xFFFFFFFF) == 0xFFFFFFFF for t in bad_slots) if L is not None else True
+    clean = got.get("clean", 0)
+    clean_ok = (all(not (clean >> t) & 1 for t in bad_slots)
+                and all((clean >> t) & 1 for t in set(range(16)) - bad_slots))
     checks = {"every block returns": bool(rr["ok"]),
               "NaN, +inf, -inf, 100.0 and -64.0 blocks zeroed": all(zeroed.values()),
+              "a wiped slot's SILT lines no longer clean, every other slot's bit kept (stabilization, F9)": clean_ok,
               "their voices marked to start afresh (last-type -1)": marked,
               "negative controls: 1.0 and -63.9 kept, and every other slot's block, bit for bit": all(kept.values())}
-    print(f"    sanitize: zeroed {zeroed}, kept {kept}, last {last}", flush=True)
+    print(f"    sanitize: zeroed {zeroed}, kept {kept}, last {last}, SILT_CLEAN {clean:#06x}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": {"zeroed": zeroed, "kept": kept}}
 
 
