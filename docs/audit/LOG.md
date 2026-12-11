@@ -7,7 +7,9 @@ the build session ports what it accepts by hand. To undo anything of the auditor
 
 | time (ET) | commit | what | why | what it changes |
 |---|---|---|---|---|
-| 15:40 | this one | Fifth report appended; `TO-BUILD.md`; this log | F19, F20, the check of four build commits | documents only |
+| 16:20 | this one | Sixth report appended; F18's heading marked CONFIRMED; `TO-BUILD.md`; this log | F18 reproduced; the ColdFire reading | documents only |
+| 16:20 | previous | `scripts/audit_quiet_rest.py`, `docs/audit/data/quiet_rest_*.json` | F18's reproduction and its held-note control | a new script and results |
+| 15:40 | `8b7a99d` | Fifth report appended; `TO-BUILD.md`; this log | F19, F20, the check of four build commits | documents only |
 | 15:40 | previous | `scripts/audit_fascia_voice_life.py`, `scripts/audit_fascia_tail_cost.py`, their data | F20's measurements | new scripts and results |
 | 15:10 | `6b1a5f7` | `guard.py`: `TAIL_R1` moved from `0x2DE170` to `0x2DE17C` | F19: the build session's `e182426` had taken `0x2DE170` for `DROPS` | still nothing while `TAIL_TWO` is off; the earlier commit `70d37d9`'s F16 must not be ported with the old word |
 | 14:45 | `0b4bc4a` | Fourth report appended; F3 and F14 headings marked CORRECTED; `TO-BUILD.md`; this log | the auditor's own error on the stock entry at light load; F17, F18 | documents only |

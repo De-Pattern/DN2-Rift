@@ -2,6 +2,15 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-11 16:20 ET: F18 CONFIRMED in the runner (sixth report)
+
+A released STRATA voice at 0.777 of full scale is ended 64 blocks after the chain's buffer goes silent and does
+not return; held, it survives; the control rings on. `scripts/audit_quiet_rest.py`, results in
+`docs/audit/data/quiet_rest_*.json`. A track level at zero for 43 ms after the note-off is enough. Three fixes are
+listed, the cheapest being to take `quiet_rest` off STRATA, which has its own end.
+
+MACHINE SEL on the ColdFire: read, nothing found. A sample after CLEAR: a place to look in `slot_range`, no finding.
+
 ## 2026-12-11 15:40 ET: F19 (read this before porting F16), F20, and a check of your four commits
 
 **F19.** F16 as first pushed used `TRIGNOW`'s word for `TAIL_R1`. Your `e182426` had made that word `DROPS` 15

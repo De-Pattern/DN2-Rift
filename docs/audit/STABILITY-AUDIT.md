@@ -538,7 +538,7 @@ Before our entry: 16,659 to 17,143. After our last object: 140,416 to 142,269. N
 track's machine changes. So if a MACHINE SEL pick makes a long frame on a unit, it comes from something the runner
 does not run: another DSP task after the audio work, or what the ColdFire sends at the pick (A4).
 
-## F18. A released STRATA, ORGAN, CONTOUR or SPALL voice is ended for good after 43 ms of silence after the AMP, whatever silenced it. Changes how a note plays (a reading of the code, not reproduced)
+## F18. (CONFIRMED in the sixth report.) A released STRATA, ORGAN, CONTOUR or SPALL voice is ended for good after 43 ms of silence after the AMP, whatever silenced it. Changes how a note plays (a reading of the code, not reproduced)
 
 - **Evidence.** `quiet_rest` (`perc/program.py:100`, used by `strata/program.py:312`, `organ:418`, `contour:195`,
   `spall:247`): once the note is released and the track's buffer after the AMP has stayed under 2^-16 for 64
@@ -618,3 +618,73 @@ RIFT Stability Auditor, 2026-12-11 15:40 ET. Tree: `stab/v0.57` at `e182426`. In
 ## Still not done
 
 The ColdFire side of MACHINE SEL and CLEAR, and the F18 scene. They are next, in that order.
+
+---
+
+# Sixth report, 2026-12-11 16:20 ET: F18 confirmed in the runner; the ColdFire side, read
+
+RIFT Stability Auditor, 2026-12-11 16:20 ET. Tree: `stab/v0.57` at `e182426` (no new commits since 13:55; no
+decisions yet on reports 2 to 5). Input, not instructions.
+
+## F18, CONFIRMED: 43 ms of silence after the stock chain ends a released STRATA voice that is still ringing, for good. Changes how a note plays
+
+- **Reproduction.** `scripts/audit_quiet_rest.py` (proposed on this branch), on `e182426`. STRATA on track 0 at
+  DETH 127, a note struck at block 1 and released at block 6. In the "silenced" case the track's buffer is zeroed
+  as our code is entered on blocks 12 to 89, which is exactly what `mnm_ages`'s `listen` reads as "the block the
+  chain left" (`perc/program.py:238-252`). The voice's own output, before the chain, is then read.
+
+  | case | the voice's own output | peak after block 90 |
+  |---|---|---|
+  | released, control | sounds on every block to 129 | 0.777 |
+  | released, chain silent on blocks 12 to 89 | **stops at block 75 and never returns** | 0 |
+  | held, chain silent on blocks 12 to 89 | sounds on every block | 0.777 |
+
+  Results: `docs/audit/data/quiet_rest_released.json`, `quiet_rest_held.json`.
+- **What it means on a unit.** The voice was at 0.777 of full scale when the rule ended it. Anything that makes
+  the track's buffer read under 2^-16 for 64 blocks after the note-off does this: the track's level or AMP volume
+  at zero from a knob, an LFO or a parameter lock, and possibly a closed filter or a mute. I have not shown which
+  of those reach a true zero in stock's chain; the level at zero must. The same rule is on ORGAN, CONTOUR and
+  SPALL (`organ/program.py:418`, `contour:195`, `spall:247`).
+- **Why the rule reads the chain.** ORGAN, CONTOUR and SPALL never go quiet by themselves, so their end can only
+  be seen after the AMP envelope. That is sound. The fault is treating any silence there as the envelope's end.
+- **Suggested fixes, cheapest first.**
+  1. For STRATA only, drop the rule: STRATA has its own decay (DETH) and its own end. It was added in v0.41 with
+     the other three; I found no note of why STRATA needs it.
+  2. For all four, a longer count. 64 blocks is 43 ms. At 3,000 blocks (2 s) a gate or a slow LFO no longer
+     ends a tail, and a voice behind a finished envelope is still freed. It costs up to 2 s of a silent voice's
+     time, which under the budget is exactly the voice a steal would take first (F20's quietest-first).
+  3. Properly: end the voice on the AMP envelope's own state, if a word in stock's record says the envelope has
+     finished. I did not look for one.
+- **Is this Q-R-13?** It can be part of the STRATA reports (a level lock or LFO on a STRATA track would do it).
+  It cannot be the FASCIA ones.
+
+## The ColdFire side of MACHINE SEL: read, nothing found
+
+- A machine's type reaches the DSP in the frame's header word `148 + 2t`, from the per-track mirror stock's frame
+  builder already keeps (`waverider/coldfire.py:29-31`, the edit at `0x4002757C`). MACHINE SEL's commit is
+  stock's `commit(model, track, type, 1, 1)` at `0x4005BBA0`, hooked only to keep SAMP between two sample
+  machines. So a pick changes the frame's type word and the sound's parameters through stock's own path. I found
+  nothing RIFT adds at the pick that is sent over the link (A4 stands as a question; the link's kinds are frames,
+  entries, tables, wirings and settings, and none is queued by the commit that I could see).
+- In the runner the DSP's stock side does not lengthen on a type change (fourth report). The build session's
+  `emu_reselect.py` says every FASCIA pick puts the type and a trigger in the frame.
+- So I have no mechanism for the v0.48 video on v0.56's code. `step_mswitch`'s docstring already names the
+  v0.48 to v0.51 fault (a voice silenced for its note when its first block ran late, fixed in v0.52) as what made
+  FASCIA play "only on some selections". The owner's retest on v0.56 is the test of that. If it still fails
+  there, the project's ENTRY and VOICES on that track are the two things to record with it.
+
+## A sample after CLEAR: not explained
+
+I read `link.c`'s send queue (`slot_range`, lines 1040-1200). After a load the link walks every slot; a slot whose
+bytes the DSP already holds, with a matching sum, is sent as its 16-byte entry only, and any other is read from
+the +Drive again at the link's pace. If CLEAR followed by a reload leaves a slot's sum or span not matching, that
+slot is silent until its frames have all gone over again, which is "for a while" and scales with the sample's
+length. That is a place to look, not a finding: I did not find what CLEAR changes.
+
+## Where the audit stands
+
+Twenty findings in six reports. Confirmed by a run: F9's fix, F14 (at a high entry), F15, F16, F17, F18, F20's
+measurements. Corrected: F3, F4 and F14's reach. Open and needing someone else: the owner's FUNC readings
+(ENTRY on a light project first), the build session's decisions on reports 2 to 6, and VOICES on the Q-R-13
+reporter's track. What I can still do alone is stand up the ColdFire emulator and the coupled harness in my
+bench; that is the next pass.
