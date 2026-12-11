@@ -64,6 +64,50 @@ def flags_of(disk):
     return f if ok else None
 
 
+def func_line(machine, panel, lay, screens):
+    """stabilization (the Stability Auditor's F3 and F10, 2026-12-11): FUNC held on RIFT SETTINGS draws the DSP's
+    timing as the idle packet gives it, now with LIMIT's lowest since FUNC went down (LO), the voices wiped (WIPE)
+    and the stock's tail (TAIL). The emulator runs no audio periods: the words are set by hand, as the link would
+    leave them, and each one is changed alone; each change must change the screen, and FUNC let go must give the
+    page's own lines back."""
+    w = lambda n, v, size: machine.write(lay[n], v.to_bytes(size, "big"))      # noqa: E731
+
+    def shot(name):                                     # the frame's pixels (the path is kept for the report)
+        screens[name] = panel.screen(f"settings_{name}")
+        fr = panel.capture.frames if panel.capture else None
+        return bytes(fr[-1]) if fr else b""
+    w("smp_periods", 0x10000, 4)
+    w("smp_gtime_seen", 0x10000, 4)
+    gt = [270_000 // 16, 222_000 // 16, 40_000 // 16, 0x8000 + 3_000 // 16]
+    machine.write(lay["smp_gtime"], b"".join(v.to_bytes(2, "big") for v in gt))
+    w("smp_limit_lo", 270_000 // 16, 2)
+    w("smp_kills", 0, 2)
+    w("smp_blown_count", 0, 4)
+    panel.settle(6_000_000)
+    shots = {"off": shot("func_off")}
+    w("smp_func_held", 1, 4)
+    panel.settle(6_000_000)
+    shots["held"] = shot("func_held")
+    for name, (sym, v, size) in {"lo": ("smp_limit_lo", 150_000 // 16, 2), "wipe": ("smp_blown_count", 3, 4),
+                                 "tail": ("smp_gtime", None, 0)}.items():
+        if sym == "smp_gtime":
+            machine.write(lay[sym] + 4, (90_000 // 16).to_bytes(2, "big"))   # word 2: the tail
+        else:
+            w(sym, v, size)
+        panel.settle(6_000_000)
+        shots[name] = shot(f"func_{name}")
+    w("smp_func_held", 0, 4)
+    panel.settle(6_000_000)
+    shots["let_go"] = shot("func_letgo")
+    check("FUNC held on RIFT SETTINGS: the timing lines in place of the page's own", bool(shots["held"]) and shots["held"] != shots["off"],
+          "the screen did not change")
+    for name, label in (("lo", "LIMIT's lowest (LO)"), ("wipe", "the voices wiped (WIPE)"), ("tail", "the stock's tail (TAIL)")):
+        prev = {"lo": "held", "wipe": "lo", "tail": "wipe"}[name]
+        check(f"FUNC held: {label} drawn (its word changed alone changes the screen)", shots[name] != shots[prev],
+              "the screen did not change")
+    check("FUNC let go: the page's own lines back", bool(shots["off"]) and shots["let_go"] == shots["off"], "the screen differs")
+
+
 def run_ui(a, lay, SMx):
     from emulib.panel import DOWN, LEFT, NO, RIGHT, UP, YES, Panel
     disk = E.Disk()
@@ -96,6 +140,8 @@ def run_ui(a, lay, SMx):
     screens["loose"] = panel.screen("settings_loose")
     check("YES: RIFT SETTINGS, the GUARD LOOSE", i32("smp_fb_menu") == 7 and u8("jmp_guard") == 1,
           f"menu {i32('smp_fb_menu')}, guard {u8('jmp_guard')}")
+    if "smp_limit_lo" in lay:
+        func_line(machine, panel, lay, screens)
 
     steps = [(RIGHT, "RIGHT", 2), (RIGHT, "RIGHT", 2), (LEFT, "LEFT", 1), (LEFT, "LEFT", 0), (LEFT, "LEFT", 0),
              (YES, "YES", 1), (YES, "YES", 2), (YES, "YES", 0), (YES, "YES", 1)]
