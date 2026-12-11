@@ -356,3 +356,82 @@ be asked for now.
   cited; the earlier reviews (`docs/qa/REVIEW-*`, `TAKEN-*`) beyond v0.55's K-B1 and the lines quoted.
 - **The tables in the pool.** The link tables and the GUARD setting live in DDR inside the recordings' area and
   are sent at power-on. I did not find, or look for, a check that they are still intact later (scene 21).
+
+---
+
+# Second report, 2026-12-11 13:40 ET: the long frame, in the runner
+
+RIFT Stability Auditor, 2026-12-11 13:40 ET. Tree: `stab/v0.57` at `05ec992`. Input, not instructions.
+
+**What changed since the first report.** The SHARC runner now runs in the auditor's session (the bench's pins, the
+stock files taken from the owner's project and kept outside git). So F3 and F4 are no longer readings of the code:
+they are reproduced on the DSP's own code. The clock values fed to it are still mine, not a unit's. Whether a unit
+ever produces them is the one thing left for the owner's FUNC line to show.
+
+## F14. One stock-tail reading of 250,000 cycles on the block a machine comes up silences FASCIA for the whole pick. Changes how a note plays (candidate cause of the v0.48 video and of Q-R-13 at light load)
+
+- **Reproduction.** `scripts/audit_mswitch_tail.py` (proposed on this branch). It is the runner's own `mswitch`
+  scene (a note on track 4 every 10 blocks, the track's machine switched every 20 blocks, FASCIA and a stock
+  machine in turn; GUARD on SAFE) with two things added: every clock read is 222,000 cycles into the frame (the
+  owner's ENTRY reading), and `AFTER` moves on each block by our time plus a stock tail.
+
+  | case | stock tail fed | LIMIT | FASCIA blocks heard per pick (of 16) |
+  |---|---|---|---|
+  | control | 190,000 on every block | 393,380 | 16, 16 |
+  | spike | 450,000 on the first block of each FASCIA pick, 190,000 otherwise | 166,666 | **0, 0** |
+  | spike | 300,000 on that block | 283,407 rising 73 a block | **0** |
+  | spike | 250,000 on that block | 333,395 rising 60 a block | **0** |
+
+  Results: `docs/audit/data/mswitch_tail*.json` (the row of every block, LIMIT and TAIL by block).
+- **What it shows.** With a stock entry of 222,000, a struck FASCIA note needs LIMIT above about 335,000, which
+  is a held tail under about 245,000. The control's 190,000 passes; one reading of 250,000 does not, and because
+  TAIL eases by 1/4096 a frame the pick stays silent for all of its 20 blocks. Both of its notes are kept six
+  blocks and dropped (F4). The stock machine in the other turns is not under the guard and plays.
+- **How long.** `scripts/audit_long_frame.py` feeds one 450,000 reading into a 190,000 tail and compares the
+  DSP's LIMIT, HARD and TAIL with the integer recursion read off `guard.tail_limit`: equal on all 24 blocks
+  (`docs/audit/data/f3_long_frame.json`). Run on, the recursion gives the time until a voice fits again above an
+  entry of 222,000: 0.84 s for a voice expected at 30,000, 1.12 s at 62,000, **1.58 s for a struck FASCIA or
+  STRATA note** (the 108,000 floor).
+- **Why this could be the video.** "FASCIA loads silent; the next machine plays; back to FASCIA, it plays" is what
+  this gives if a MACHINE SEL pick sometimes makes one long frame on the DSP: the pick is silent for a second or
+  more, a stock machine is unaffected, and a later pick that falls outside the sag plays. `step_mswitch`'s
+  "loaded late" case tests the late block itself (K 40) and passes; it never feeds a tail, so it cannot see this.
+- **What is not shown.** That a pick, or anything else, makes a long tail reading on a unit, and what ENTRY is on
+  a light project (at a lower entry the threshold tail is higher by the same amount). The FUNC line's new LO and
+  TAIL fields can show both, with F13's caveat that LO is sampled.
+- **Suggested fix.** As F3: do not let one frame set TAIL. With that alone the three spike rows above would
+  play. A runner step for it is this script with its check inverted; it fails today by design.
+
+## F15. The footprint baseline is older than the sine move, and table lookups make it report "new memory" for unchanged code. Cosmetic today; it decides whether the memmap gate step can be trusted
+
+- **Evidence.** `scripts/sharc_memmap.py --steps stock` on `05ec992` ends with `NEW memory for fascia`: 59 ranges,
+  580 bytes, `0x8bf7522c..0x8bf756f0`. That is the walk's sine table in the link's table area. The baseline
+  (`docs/memmap-footprint.json`, `17a541b`, 12-10 19:02) was written five minutes before the sine moved there
+  (`53f659e`, 19:07). If the gate's `memmap` step fails on new footprint, it fails on `stab/v0.57` as it stands.
+- **The wider point.** The baseline is the set of words the scenes happened to read. A lookup reads the entries
+  its data selects, so a new patch or scene reads other entries of the same table and is "new memory" again. A
+  check that fires on unchanged code gets its baseline rewritten without review, and then it guards nothing.
+- **Suggested fix.** Take the baseline's spans from the declared structures (each `Layout`'s rooms, the table
+  area's entries with their lengths, the pool's named areas) and let the trace check that every access lies in a
+  declared span of its owner. That also gives F8's sub-areas of the pool for free.
+
+## The stock engine's buffers: what I checked, and what it does not cover
+
+The handoff asked me to derive stock's buffers myself. A partial answer, from a trace and not from the code:
+
+- `sharc_memmap.py`'s raw trace keeps stock's own accesses. In the `stock` step (types 0 to 4 and the stock
+  filters, modified image against stock) stock code touched 191 spans
+  (`docs/audit/data/stock_footprint_stock_step.json`): L1 up to `0x2d0404`, plus RIFT's relocated machine lookup
+  at `0x2dee04..0x2dee50` (the intended share); L2 up to `0x20078200`; DDR up to `0x8052fbd0`.
+- RIFT's lowest words are L1 `0x2dd600`, L2 `0x20098400` and DDR `0x80600000`. Nothing stock touched in that
+  step is within 53 KB (L1), 128 KB (L2) or 848 KB (DDR) of them. This agrees with the static work already in
+  `docs/link-research.md` (every DDR immediate in stock's code is under `0x80530be8`).
+- **Not covered:** a few blocks of one scene do not walk a delay or reverb line through its whole length; the
+  runner does not run FreeRTOS, the idle task, USB or Overbridge; and I have not read stock's code for buffers
+  set up through index, base and length registers or for DMA descriptors. `docs/waverider-dsp-compare.md` records
+  that no stock render or dispatch routine writes an L or B register. That is the render path only.
+
+## Not done in this pass
+
+The ColdFire side of MACHINE SEL and CLEAR. I looked for what a track CLEAR does to a sample's link state in
+`csrc/sampler/` and did not find the path in the time I gave it. It is next.

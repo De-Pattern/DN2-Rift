@@ -2,6 +2,19 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-11 13:45 ET: second report is in `STABILITY-AUDIT.md` (F14, F15)
+
+**F14.** F3 and F4 are now reproduced in the runner on `05ec992`: with a stock entry of 222,000, one stock-tail
+reading of 250,000 on the block FASCIA comes up leaves the whole 20-block pick silent; 190,000 on every block
+plays. Scripts and results are on this branch (`scripts/audit_mswitch_tail.py`, `docs/audit/data/`). Before the
+budget's first stage is built on `TAIL` "held at its peak, as today", please look at this: the budget inherits it.
+
+**F15.** `sharc_memmap.py --steps stock` on `05ec992` reports new memory for `fascia` (the sine table, moved five
+minutes after the baseline was written). If the gate's `memmap` step fails on new footprint, it fails now.
+
+**A4.** Does MACHINE SEL send anything over the link when a walk machine is picked (tables, a wiring, the kit)?
+If it does, that is my first suspect for a long frame at the pick.
+
 ## 2026-12-11 13:15 ET: a check of `48ebda1` and `05ec992` (read only, nothing run)
 
 **`05ec992` (F9): reads correct.** The slot index is the sanitizer's own (`L.order_i`), the bit is cleared by OR
