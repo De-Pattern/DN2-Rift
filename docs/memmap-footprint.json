@@ -169,6 +169,10 @@
     "0x2de168"
    ],
    [
+    "0x2de170",
+    "0x2de174"
+   ],
+   [
     "0x2def00",
     "0x2df8e0"
    ],
@@ -371,6 +375,10 @@
     "0x2de03c"
    ],
    [
+    "0x2de0c0",
+    "0x2de0c4"
+   ],
+   [
     "0x2de0e4",
     "0x2de0e8"
    ],
@@ -515,8 +523,68 @@
     "0x82680024"
    ],
    [
+    "0x82680060",
+    "0x82680064"
+   ],
+   [
     "0x826800a0",
     "0x826801a4"
+   ],
+   [
+    "0x826800a0",
+    "0x826800a4"
+   ],
+   [
+    "0x826800e0",
+    "0x826800e4"
+   ],
+   [
+    "0x82680120",
+    "0x82680124"
+   ],
+   [
+    "0x82680160",
+    "0x82680164"
+   ],
+   [
+    "0x826801a0",
+    "0x826801a4"
+   ],
+   [
+    "0x826801e0",
+    "0x826801e4"
+   ],
+   [
+    "0x82680220",
+    "0x82680224"
+   ],
+   [
+    "0x82680260",
+    "0x82680264"
+   ],
+   [
+    "0x826802a0",
+    "0x826802a4"
+   ],
+   [
+    "0x826802e0",
+    "0x826802e4"
+   ],
+   [
+    "0x82680320",
+    "0x82680324"
+   ],
+   [
+    "0x82680360",
+    "0x82680364"
+   ],
+   [
+    "0x826803a0",
+    "0x826803a4"
+   ],
+   [
+    "0x826803e0",
+    "0x826803e4"
    ],
    [
     "0x8bf60004",
@@ -889,6 +957,10 @@
     "0x25ceb0"
    ],
    [
+    "0x2de0c0",
+    "0x2de0c4"
+   ],
+   [
     "0x2e66c4",
     "0x2e6760"
    ],
@@ -982,6 +1054,30 @@
    "lo": "0x2de0e4",
    "hi": "0x2de0e8",
    "why": "guard.GMODE, read by BUDGET's _budget_quarter (REVIEW-v0.57 G-C1) (the v0.57 gate's memmap step, 2026-12-12)"
+  },
+  {
+   "object": "smp",
+   "lo": "0x2de170",
+   "hi": "0x2de174",
+   "why": "guard.DROPS (TRIGNOW's word, free since v0.55): notes that could not start, counted by the sample walk; read by the idle packet (unit 44) (the v0.57 gate's memmap step, gfloor part, 2026-12-12)"
+  },
+  {
+   "object": "fascia",
+   "lo": "0x2de0c0",
+   "hi": "0x2de0c4",
+   "why": "guard.BLOWN_COUNT: the walk's sanitizer counts a wiped voice (REVIEW-v0.57 W-B1), as perc's and mverb's do (the local run of the contact part, 2026-12-12)"
+  },
+  {
+   "object": "fascia",
+   "lo": "GLASS_STATE_DDR + 64 t + 0x20, t 0..15",
+   "hi": "",
+   "why": "the sanitizer's bad(): RUBBER's magic word of the wiped slot cleared (v0.26); since F10 the sanitize scene wipes sample slots too (11, 12), so every slot's word is listed (the local run of the sanitize part, 2026-12-12)"
+  },
+  {
+   "object": "mverb",
+   "lo": "0x2de0c0",
+   "hi": "0x2de0c4",
+   "why": "guard.BLOWN_COUNT: the plate's wipe counted (REVIEW-v0.57 W-B1; mverb.program.wipe) (the local run of the mverb part, 2026-12-12)"
   }
  ]
 }

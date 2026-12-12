@@ -5637,7 +5637,10 @@ def step_chorus(init, sound, machines) -> dict:
         return rr["ok"], sk, fin_
     ok_a, sk_a, fin_a = stress(True)
     ok_b, sk_b, fin_b = stress(False)
-    st_ok = bool(ok_a and ok_b and fin_a and fin_b and sk_a is not None and sk_b is not None and sk_a <= sk_b + 1)
+    # (v0.57, BUDGET: SKIPS counts each block a sounding voice is left out, so an overloaded walk counts every block,
+    # not each voice once: CHORUS's cost may leave out at most one more voice a block, 16 over the run's 16 blocks)
+    st_ok = bool(ok_a and ok_b and fin_a and fin_b and sk_a is not None and sk_b is not None
+                 and sk_a <= sk_b + (16 if G.BUDGET else 1))
     res["beside fifteen FASCIA voices"] = {"ok": st_ok, "skips_with_chorus": sk_a, "skips_without": sk_b}
     print(f"    chorus beside fifteen FASCIA: {'ok' if st_ok else 'FAIL'} (skips {sk_a} with, {sk_b} without)", flush=True)
     checks = {
@@ -7655,7 +7658,7 @@ def step_gfloor(init, sound, machines) -> dict:
     M_ = SMg.SETS_MAGIC
     panel = dict(DEC=90, MIX=40)
 
-    def run(mode, room, at_block, strike_block, blocks):
+    def run(mode, room, at_block, strike_block, blocks, hard=False):
         b_now = {"b": 0}
         seen = {}
 
@@ -7673,6 +7676,8 @@ def step_gfloor(init, sound, machines) -> dict:
         def at_fsc(r):
             if b_now["b"] == at_block:
                 m2.poke(r.state, G.LIMIT, (K * getattr(r, "steps_n", 0) + room) & 0xFFFFFFFF)
+                if hard:                   # v0.57 (BUDGET: a sounding voice is tested against HARD): HARD the same
+                    m2.poke(r.state, G.HARD, (K * getattr(r, "steps_n", 0) + room) & 0xFFFFFFFF)
                 seen["skips0"] = m2.word(r.state, G.SKIPS)
         hooks = {dsp.PERC_SW: at_perc, dsp.FSC_SW: at_fsc}
         hooks.update({s_: clock for s_ in sites})
@@ -7698,7 +7703,7 @@ def step_gfloor(init, sound, machines) -> dict:
     # (b) OFF: a strike at block 4 with 18,000 of room; a voice struck at block 2 and sounding, 18,000 at block 8
     b_strike = run(2, 18_000, 4, 4, 5)
     b_sound = run(2, 18_000, 8, 2, 9)
-    b_safe = run(0, 18_000, 8, 2, 9)
+    b_safe = run(0, 18_000, 8, 2, 9, hard=G.BUDGET)   # (BUDGET: with HARD as low as LIMIT, as v0.56's test)
     allr = (a_loose, a_safe, a_room, a_on, b_strike, b_sound, b_safe)
     ok_runs = all(x["ok"] for x in allr)
     checks = {
