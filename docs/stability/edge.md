@@ -50,3 +50,23 @@ deadline's fixed P/16 not covering the work after FASCIA at K 3, a pre-existing 
    For the auditor to attack before any code.
 
 Ideas, not decisions. Nothing here changes v0.57.
+
+## Measured after (2026-12-12 07:30): where the time past the deadline goes
+
+- In RIFT the FASCIA walk runs last, and `end_mark` (OURS_END) follows it at once. GLASS, ANALOG 2, the sanitizer and
+  ping's tail come after OURS_END and are measured inside TAIL. So "the work after the walk" in the proposal above is
+  not where the time goes.
+- **fsingle, K 1, the vibraphone, OFF (deadline only).** ENTRY 183,000 plays, ending at 271,678 (HARD 297,000).
+  ENTRY 215,000 and up: no note sounds, and our part ends at ENTRY + 29,700, the walk with no voice. The deadline ends
+  the voice before it is heard once ENTRY + the voice passes HARD. That is the unit's OFF crackle: its ENTRY wanders
+  across that line (183-207K).
+- **fsingle, K 3, TAIL 0.29 P.** The worst end is 482,504 with HARD at 431,667: about 51,000 (about 17,000 at K 1) runs
+  past the deadline's check before OURS_END. That is the voice's own work after its last check (the body is checked
+  only at modes 4, 8, 12 ..., then the output stage and the fade) plus the walk's fixed epilogue. P/16 (41,667) under
+  P - TAIL covers it at K 1 and not at K 3.
+- **So the proposal changes:** POST is the time from FASCIA's last deadline check to OURS_END, per block, peak-held.
+  It is about 17K on a unit-like clock, so DEADLINE = P - TAIL - POST - P/64 gives about 14K more room than HARD
+  at K 1. At K 3 it is 20K less, which fixes the overshoot. Measuring it needs the check's clock kept (one transient
+  word) and POST (one word).
+- **The tester's unit needs more than that:** OFF ends at about 305K with P - TAIL about 322K, so even P - TAIL - P/64
+  (about 312K) is only just enough. The TAIL readout comes first.
