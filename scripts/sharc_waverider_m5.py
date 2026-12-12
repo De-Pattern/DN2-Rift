@@ -6004,6 +6004,20 @@ def step_f23(init, sound, machines) -> dict:
                            SB.panel_knobs(), _spl_heavy()),
                  "CONTOUR": (lambda kn, b: ct_frame(sound, machines, {0: (kn, 48.0)}, trig=(0,) if b == 1 else ()),
                              CB.panel_knobs(), _ctr_heavy())}
+    # (REVIEW-v0.57 T-B1: more of the machines with no deadline of their own: STRATA, its default and every
+    # density/size/blur/ring knob up; ORGAN, a held preset and every control up)
+    from dnfw.strata import bench as STB           # noqa: PLC0415
+    from dnfw.organ import live as OLf             # noqa: PLC0415
+    import importlib.util                          # noqa: PLC0415
+    _spec = importlib.util.spec_from_file_location("organ_ref", ROOT / "scripts" / "organ_ref.py")
+    _OR = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(_OR)
+    org_light = {c: int(v) for c, v in zip(OLf.CONTROLS, _OR.CASES["INFINITE"][0])}
+    org_heavy = {c: (127 if c[0] == "R" and c[1:].isdigit() else v) for c, v in org_light.items()}   # every rank drawn
+    machines_["STRATA"] = (lambda kn, b: st_frame(sound, machines, {0: (kn, 48.0)}, trig=(0,) if b == 1 else ()),
+                           STB.panel_knobs(), STB.panel_knobs(SIZE=127, DENS=127, MRPH=127, BLUR=127, RING=127, TURB=127))
+    machines_["ORGAN"] = (lambda kn, b: og_frame(sound, machines, {0: (kn, 48.0)}, trig=(0,) if b == 1 else ()),
+                          org_light, org_heavy)
     out, checks = {}, {}
     for name, (mk, light, heavy) in machines_.items():
         # (E: the entry from block 20 on; the note is struck at 150,000 so it starts, then the stock side grows to E, then
@@ -6038,7 +6052,8 @@ def step_f23(init, sound, machines) -> dict:
                         and V.peak(rr["fsc"][b][0]["out"]) > 1e-5)
             worst = max(ends) if ends else None
             key = f"{name} ENTRY {E}"
-            ok = bool(rr["ok"] and worst is not None and worst <= P - TAILP)
+            # (REVIEW-v0.57 T-B1: at the lowest entry the voice must sound, so a voice silent throughout cannot pass)
+            ok = bool(rr["ok"] and worst is not None and worst <= P - TAILP and (E > 150_000 or heard >= nb - 5))
             out[key] = {"ok": ok, "worst_end": worst, "limit": P - TAILP, "heard_blocks": heard, "ends_after_jump": ends[jump - 2:jump + 6]}
             checks[f"{key}{' (BUDGET)' if G.BUDGET else ''}: our part ends by P - TAIL on every block (worst {worst})"] = ok
             print(f"    f23 {key}: worst end {worst} (limit {P - TAILP}), heard {heard}/{nb}, ends at the jump {out[key]['ends_after_jump']}", flush=True)
@@ -6137,7 +6152,7 @@ def step_jorgan(init, sound, machines) -> dict:
         # LIMIT: judged. K 3: a real overload; stage 1 keeps v0.56's rest cadence there and admission at the strike
         # (stage 2) decides it: reported)
         judged = K == 2
-        good = bool(rr["ok"] and heard and (not G.BUDGET or not judged or kills or all(n == 0 for n in ducks.values())))
+        good = bool(rr["ok"] and heard and (not G.BUDGET or not judged or all(n == 0 for n in ducks.values())))   # (REVIEW-v0.57 T-B1: no "or kills")
         ok_all = ok_all and good
         out[key] = {"ok": good, "ducks": ducks, "kills": kills, "rows": rows}
         print(f"    jorgan {key}: ducks {ducks}, KILLS {kills}", flush=True)
@@ -8762,8 +8777,12 @@ def step_mverb(warm, sound, machines) -> dict:
             if len(outs) == k_nan:               # (a NaN on the input is absorbed on its way in: the tank's end)
                 m2.poke(r.state, dsp.MVERB_DDR + MVP.ST["endA"], 0x7FC00000)
 
+        blown_w = {}
+
         def at_out_w(r):
             outs.append([V.bits_f32(m2.word(r.state, MVP.OUT_L + 4 * i)) for i in range(64)])
+            from dnfw.perc import guard as _Gb       # noqa: PLC0415  (REVIEW-v0.57 W-B1: the wipe counted)
+            blown_w["n"] = m2.word(r.state, _Gb.BLOWN_COUNT)
         n_w = 100
         rr = run_blocks(warm(), lambda b: mv_frame(sound, machines, (0, 0x6000, 0x4000, 0x4000)), n_w,
                         extra_hooks={dsp.MVERB_SW: at_in_w, MVP.RESUME_SW: at_out_w})
@@ -8774,7 +8793,9 @@ def step_mverb(warm, sound, machines) -> dict:
         wipe = {"blocks": len(outs), "finite": fin, "before": max(pk[k_nan - 10:k_nan], default=0), "wiped_at": w_at,
                 "silent_while_clearing": w_at is not None and all(p_ == 0 for p_ in pk[w_at:w_at + 16]),
                 "after": max(pk[w_at + 30:], default=0) if w_at is not None else 0}
+        wipe["blown_count"] = blown_w.get("n")
         wipe["ok"] = bool(rr["ok"] and len(outs) == n_w and fin and wipe["before"] > 1e-4 and w_at is not None
+                          and (blown_w.get("n") or 0) >= 1
                           and w_at <= k_nan + 20 and wipe["silent_while_clearing"] and wipe["after"] > 1e-4)
         print(f"    mverb NaN in: {wipe}", flush=True)
     checks = {"silence in, the controls at 0: silence out, every block": r_sil["ok"],
@@ -8817,6 +8838,7 @@ def step_sanitize(init, sound, machines) -> dict:
 
     def at_end(r):
         got["clean"] = m2.word(r.state, GD.SILT_CLEAN)
+        got.setdefault("blown", m2.word(r.state, GD.BLOWN_COUNT))   # (the first block's: the pokes' wipes)
         got["bufs"] = {t: [m2.word(r.state, m2.word(r.state, V.TRACK_BUFFERS + 4 * t) + 4 * k) for k in range(32)]
                        for t in range(16)}
         if L is not None:
@@ -8845,11 +8867,13 @@ def step_sanitize(init, sound, machines) -> dict:
     last = got.get("last", {})
     marked = all((last.get(t, 0) & 0xFFFFFFFF) == 0xFFFFFFFF for t in bad_slots) if L is not None else True
     clean = got.get("clean", 0)
+    blown = got.get("blown")
     clean_ok = (all(not (clean >> t) & 1 for t in bad_slots)
                 and all((clean >> t) & 1 for t in set(range(16)) - bad_slots))
     checks = {"every block returns": bool(rr["ok"]),
               "NaN, +inf, -inf, 100.0 and -64.0 blocks zeroed (and ONESHOT's and FLEX's, F10)": all(zeroed.values()),
               "a wiped slot's SILT lines no longer clean, every other slot's bit kept (stabilization, F9)": clean_ok,
+              "each wipe counted (BLOWN_COUNT, the FUNC line's WIPE; REVIEW-v0.57 W-B1)": blown == len(bad_slots),
               "their voices marked to start afresh (last-type -1)": marked,
               "negative controls: 1.0 and -63.9 kept, and every other slot's block, bit for bit": all(kept.values())}
     print(f"    sanitize: zeroed {zeroed}, kept {kept}, last {last}, SILT_CLEAN {clean:#06x}", flush=True)

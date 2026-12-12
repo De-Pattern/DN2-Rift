@@ -139,6 +139,7 @@ SKIPS_PREV = GUARD + 0x38
 # > HARD leaves it out (CLICKLESS's fade). No LIMIT test, no rest rule (REST_HOLD/REST_KEEP), so a sounding voice is
 # never thinned while the frame still has room (the owner, 2026-12-11 15:20: an ORGAN chord ducking with six JUNCTION
 # tracks). Admission at the strike comes next. Off: v0.56's guard, byte for byte.
+EASE_WHOLE = False               # REVIEW-v0.57 G-B1's easing of WHOLE: tried, unsafe (see skipped())
 BUDGET = True                    # on from stab/v0.57 (2026-12-11, after jorgan, f23 and the guard scenes); False: v0.56's guard
 TRIGPREV = 0x2DE174              # RIFT v0.55: nonzero: a slot was struck within STRIKE_QUIET blocks (keep_triggers)
 LASTSTRIKE = 0x2DE178            # RIFT v0.55: BLOCKS when a slot was last struck (keep_triggers)
@@ -406,6 +407,14 @@ def _mask_only(p, floor: int = FLOOR) -> None:
             p.iconst(11, off)
             p.iop(9, 9, "MAX", 11)
         p.ifz(10, "NE", raise_off)
+
+
+def _budget_quarter(p) -> None:
+    """BUDGET (the auditor's F23; REVIEW-v0.57 G-C1): R12, a voice's WHOLE (masked), grown by a quarter, except on LOOSE,
+    which asks WHOLE as it is (LOOSE: more voices, a little less margin). Clobbers R11, R13."""
+    p.ld(13, GMODE)
+    p.iconst(11, 1)
+    p.if_(13, "NE", 11, lambda: (p.lsh(13, 12, -2), p.iop(12, 12, "+", 13)), kind="i")
 
 
 def tail_limit(p) -> None:
@@ -821,8 +830,7 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                     # nine machines have no deadline of their own inside a block: WHOLE grown by a quarter, as today's
                     # expectation grows (grow 2), so a cost a knob or an LFO raises mid-note is covered for a block;
                     # the next block measures it. A strike block keeps today's test; a machine change reads no WHOLE)
-                    p.lsh(13, 12, -2)
-                    p.iop(12, 12, "+", 13)
+                    _budget_quarter(p)
                     p.ld(13, LIMIT)
                     p.iop(9, 12, "+", 13)
                     p.ld(13, HARD)
@@ -925,6 +933,8 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                         def same():            # (another machine's, or none: the ordinary test, as R9 has it)
                             p.iconst(13, COST_MASK)
                             p.iop(12, 12, "AND", 13)
+                            if BUDGET:         # (REVIEW-v0.57 G-B2: the kept window asks what the rest of the time asks,
+                                _budget_quarter(p)   # so a voice that fitted all its window is not rested at its end)
                             p.ld(13, LIMIT)
                             p.iop(9, 12, "+", 13)
                             p.ld(13, HARD)
@@ -1331,6 +1341,25 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
             p.lsh(10, 9, -2)
             p.e("R9 = R9 - R10;")
         p.sti(0, 5, 9)
+        if BUDGET and stamped and EASE_WHOLE:
+            # (REVIEW-v0.57 G-B1: under BUDGET a sounding voice is tested on WHOLE, which only a block it runs measures;
+            # a voice left out after its cost rose stays out until its next note or until the frame has room for its
+            # last WHOLE. Easing WHOLE as the cost word is eased was tried and is OFF: in the runner's f23 (STRATA,
+            # entry 150k -> 250k) the eased WHOLE let the heavy voice run and our part ended at 489,469, past
+            # P - TAIL (473,334). Out until there is room is the safe side)
+            p.ld(9, t_word)
+            p.lsh(9, 9, 2)
+            p.iconst(10, cost + WHOLE_OFF)
+            p.iop(9, 10, "+", 9)
+            p.seti(4, 9)
+            p.ldi(9, 0, 4)
+            p.iconst(11, COST_MASK)
+            p.iop(10, 9, "AND", 11)
+            p.iop(9, 9, "-", 10)
+            p.lsh(11, 10, -2)
+            p.iop(10, 10, "-", 11)
+            p.iop(9, 9, "OR", 10)
+            p.sti(0, 4, 9)
     p.ld(11, GSTRK)                            # RIFT v0.32: eased for the note's first EASE_AT strikes only
     p.iconst(12, EASE_AT)
     p.if_(11, "LE", 12, ease, kind="i")

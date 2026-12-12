@@ -78,10 +78,12 @@ def func_line(machine, panel, lay, screens):
         return bytes(fr[-1]) if fr else b""
     w("smp_periods", 0x10000, 4)
     w("smp_gtime_seen", 0x10000, 4)
-    gt = [270_000 // 16, 222_000 // 16, 40_000 // 16, 0x8000 + 3_000 // 16]
+    # (REVIEW-v0.57 S-B1: drawn at their longest: a negative WORST, three-digit counters past 999 shown as 999, a
+    # three-digit TAIL; the shot "func_long" is kept for a look at the edges)
+    gt = [270_000 // 16, 222_000 // 16, 193_000 // 16, 0x8000 - 12_000 // 16]
     machine.write(lay["smp_gtime"], b"".join(v.to_bytes(2, "big") for v in gt))
     w("smp_limit_lo", 270_000 // 16, 2)
-    w("smp_kills", 0, 2)
+    w("smp_kills", 4321, 2)
     w("smp_blown_count", 0, 4)
     panel.settle(6_000_000)
     shots = {"off": shot("func_off")}
@@ -90,12 +92,12 @@ def func_line(machine, panel, lay, screens):
     shots["held"] = shot("func_held")
     if "smp_drops" in lay:
         w("smp_drops", 0, 2)
-    for name, (sym, v, size) in {"lo": ("smp_limit_lo", 150_000 // 16, 2), "wipe": ("smp_blown_count", 3, 4),
-                                 "tail": ("smp_gtime", None, 0), "drop": ("smp_drops", 2, 2)}.items():
+    for name, (sym, v, size) in {"lo": ("smp_limit_lo", 150_000 // 16, 2), "wipe": ("smp_blown_count", 1500, 4),
+                                 "tail": ("smp_gtime", None, 0), "drop": ("smp_drops", 1234, 2)}.items():
         if sym not in lay:
             continue
         if sym == "smp_gtime":
-            machine.write(lay[sym] + 4, (90_000 // 16).to_bytes(2, "big"))   # word 2: the tail
+            machine.write(lay[sym] + 4, (99_000 // 16).to_bytes(2, "big"))   # word 2: the tail
         else:
             w(sym, v, size)
         panel.settle(6_000_000)

@@ -73,3 +73,13 @@ voice heard whole on every block.
 | A7.2 sample machines and SMEAR | **deferred to stage 2**: stage 1 admits walk strikes only; RESERVE (today's sample expectation) is subtracted from the room | |
 | A7.3 GUARD OFF | **decided**: OFF admits everything (no steal), as OFF tests nothing today; the last resort (HARD) stays | |
 | A7.4 the steal's fade | **taken**: a longer ramp (8 blocks, ~5 ms) from LASTS, or the voice's own release where it has one | |
+
+## Reports 9 and 10 (2026-12-11 20:35-23:00 ET; decided 2026-12-12 01:40 ET)
+
+| item | decision | why / where |
+|---|---|---|
+| F26 one left-out block ends every released tail quiet for 43 ms | **taken** (the auditor's rule, as tried): QUIET_N falls 180 a skipped block, never under 64, back to 1,500 on a block with no skip | |
+| F27 jorgan judges BUDGET only with no tail (K 2, tail 0.29 P: two voices still rest) | **taken as a correction of the claim**: the release note says "much less ducking", not "no ducking"; the judged case stays K 2 without a tail until the owner's FUNC reading (A8) sets the scene's K and tail | |
+| F28 | withdrawn by the auditor (the sample voices run before the walk); TAKEN A6's order corrected here: the sample voices and SMEAR run between our entry and the first walk voice | |
+| F29 the kept window's test has no quarter (STRATA past P - TAIL at K 3 after a rest) | **taken** before this report arrived, as REVIEW-v0.57 G-B2: under BUDGET `tested()` asks WHOLE x 1.25 | the auditor's own scratch run shows the quarter in `tested()` brings STRATA to -26,453 |
+| A8 which K is the unit | **owner's FUNC reading** (on his list) | |

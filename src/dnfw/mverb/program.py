@@ -195,6 +195,10 @@ class MG(PLP.PG):
         def bad():
             self.out_zeros()
             self.iset(self.si("magic"), 0)
+            from ..perc import guard as _GDb   # (REVIEW-v0.57 W-B1: counted, the FUNC line's WIPE)
+            p.ld(0, _GDb.BLOWN_COUNT)
+            p.inc(0)
+            p.st(_GDb.BLOWN_COUNT, 0)
         p.if_(8, "GE", 14, bad, kind="i")
 
     def out_zeros(self) -> None:

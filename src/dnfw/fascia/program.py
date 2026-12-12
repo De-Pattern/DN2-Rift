@@ -4218,6 +4218,11 @@ def _sanitize_slot(p, L: "Layout") -> None:
         p.seti(1, 12)
         p.iconst(0, 0)
         p.sti(0, 1, 0)
+        # REVIEW-v0.57 W-B1: counted (BLOWN_COUNT, the FUNC line's WIPE; nothing of RIFT's counted a wipe before)
+        from ..perc import guard as _GDb
+        p.ld(0, _GDb.BLOWN_COUNT)
+        p.inc(0)
+        p.st(_GDb.BLOWN_COUNT, 0)
         # stabilization (the audit's F9, 2026-12-11): SILT's clean bit for this slot out, so its next note clears its
         # lines (a runaway's lines are not clean; S-B1 would otherwise keep them)
         from ..perc import guard as _GDs
@@ -4291,7 +4296,14 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
         p.ld(12, _Gw.SKIPS_PREV)
         p.st(_Gw.SKIPS_PREV, 0)
         p.iconst(11, _PPw.RIFT_QUIET_BLOCKS)
-        p.if_(0, "NE", 12, lambda: p.iconst(11, _PPw.MNM_QUIET_BLOCKS), kind="i")
+
+        def fall():                            # (the auditor's F26: the word falls 180 a skipped block, never under 64,
+            p.ld(11, _Gw.QUIET_N)              # so one stray skip ends nothing quiet for less than 0.88 s, and eight in a
+            p.iconst(12, 180)                  # row, a real overload, reach 64 as F21 wants)
+            p.iop(11, 11, "-", 12)
+            p.iconst(12, _PPw.MNM_QUIET_BLOCKS)
+            p.iop(11, 11, "MAX", 12)
+        p.if_(0, "NE", 12, fall, kind="i")
         p.st(_Gw.QUIET_N, 11)
     p.iconst(0, 0)
     p.st(L.order_i, 0)

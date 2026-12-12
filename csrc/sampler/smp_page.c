@@ -2391,16 +2391,16 @@ static int set_draw(void *c)
                 worst = smp_vcost[v];
         extern volatile u16 smp_limit_lo;       /* stabilization (the audit's F3): LIMIT's lowest while FUNC is held */
         extern volatile u16 smp_drops;          /* stabilization (the audit's F4): struck notes dropped since power-on */
-        LABEL(c, 64, 20, "TRK %dK LIMIT %dK LO %dK", (int)((worst * 4u + 500u) / 1000u), (int)((smp_gtime[0] * 16u + 500u) / 1000u),
+        LABEL(c, 64, 20, "TRK %dK LIM %dK LO %dK", (int)((worst * 4u + 500u) / 1000u), (int)((smp_gtime[0] * 16u + 500u) / 1000u),
               (int)((smp_limit_lo * 16u + 500u) / 1000u));
         /* (v0.42's review, B2: WORST is the least headroom since FUNC went down, signed: below 0 a frame ran
          * past LIMIT by that much; "-" before any reading) */
         if (smp_gtime[3] == 0xFFFFu)
-            LABEL(c, 64, 13, "ENTRY %dK WORST - DROP %d", (int)((smp_gtime[1] * 16u + 500u) / 1000u), (int)smp_drops);
+            LABEL(c, 64, 13, "ENT %dK WST - DRP %d", (int)((smp_gtime[1] * 16u + 500u) / 1000u), (int)(smp_drops > 999 ? 999 : smp_drops));
         else {
             int w = ((int)smp_gtime[3] - 0x8000) * 16;
-            LABEL(c, 64, 13, "ENTRY %dK WORST %dK DROP %d", (int)((smp_gtime[1] * 16u + 500u) / 1000u), (w + (w < 0 ? -500 : 500)) / 1000,
-                  (int)smp_drops);
+            LABEL(c, 64, 13, "ENT %dK WST %dK DRP %d", (int)((smp_gtime[1] * 16u + 500u) / 1000u), (w + (w < 0 ? -500 : 500)) / 1000,
+                  (int)(smp_drops > 999 ? 999 : smp_drops));
         }
     } else if (!row) {
         LABEL(c, 64, 20, "%s", guard_say0[g]);
@@ -2413,9 +2413,10 @@ static int set_draw(void *c)
     extern volatile u32 smp_blown_count;
     extern volatile u16 smp_gtime[4];
     if (smp_func_held && smp_gtime_seen && (int)(smp_periods - smp_gtime_seen) < 1500)
-        /* RIFT v0.51 (D-B4, K-B1): the deadline's acts since power-on; stabilization (the audit's F3, F10): the voices wiped
+        /* (REVIEW-v0.57 S-B1: short words and counters shown to 999, so no line passes the 25 characters this page
+         * has always drawn) RIFT v0.51 (D-B4, K-B1): the deadline's acts since power-on; stabilization (the audit's F3, F10): the voices wiped
          * since power-on, and the stock's tail as the guard holds it (thousands of cycles a block) */
-        LABEL(c, 64, 3, "DEADLINE %d WIPE %d TAIL %dK", (int)smp_kills, (int)smp_blown_count,
+        LABEL(c, 64, 3, "DEAD %d WIPE %d TAIL %dK", (int)(smp_kills > 999 ? 999 : smp_kills), (int)(smp_blown_count > 999 ? 999 : smp_blown_count),
               (int)((smp_gtime[2] * 16u + 500u) / 1000u));
     else
         LABEL(c, 64, 3, "%s", "UP/DN ROW L/R SET NO BACK");
