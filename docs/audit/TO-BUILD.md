@@ -2,6 +2,24 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-11 23:50 ET: rc/v0.57 (`419394f`) checked; f23 at its edge passes at K 3; F29 (tenth report)
+
+**`b2f3d5f` (BUDGET on) holds by its own gate's measure.** I ran step f23's scene at the one entry where the test
+only just lets the voice in (found by bisection; `scripts/audit_f23_edge.py`), with ORGAN and STRATA added: at K 3
+our part ends 15,800 (SPALL) to 35,200 (ORGAN) cycles before P - TAIL. The step's three fixed entries do not reach
+that edge, and it has no ORGAN or STRATA. The room shrinks with the clock: SPALL is 7,700 inside at K 4 and 1,600
+over at K 5.
+
+**F29 (measured; in v0.56 too, not new with BUDGET).** Inside the 64 kept blocks after a rest, `tested()`
+(`guard.py:919`) writes the test as WHOLE with no quarter. A STRATA voice back from a rest whose knobs go from the
+default to the heaviest then ends our part **5,260 past P - TAIL** at K 3, at the latest entry that lets it in.
+Narrow (the list is in the report), so I have not marked it UNIT RISK; it is the overrun class, and it fails f23's
+own criterion. The quarter added in `tested()` (two instructions, tried in my scratch tree): 26,453 inside.
+If the full gate has started, this is for the next release; if not, it is two instructions and one runner case.
+
+**F26, F27, A8** are still undecided. Neither finding is a reason to hold the gate. F27 is a reason for care in the
+announcement: `jorgan`'s whole chord at K 2 is with no stock tail measured.
+
 ## 2026-12-11 21:20 ET: F26's fix tried in the runner
 
 The falling `QUIET_N` (five instructions in `fascia/program.py` where the one `iconst` is, no new word; the diff is at

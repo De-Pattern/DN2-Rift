@@ -1046,3 +1046,88 @@ Five instructions in place of one, no new word. `audit_quiet_n.py` again, the sa
 
 Not checked: the image's size with the four extra instructions, and the runner's own `quiet` cases (they poke the
 count, so they should not notice).
+
+# Tenth report, 2026-12-11 23:50 ET: `fc38361`, `b2f3d5f`, `419394f` (rc/v0.57) checked; the f23 scene at its edge; F29
+
+Against `stab/v0.57` = `rc/v0.57` = `419394f`. The SHARC bench was rebuilt (35 minutes) and
+`gen_waverider_sharc.py --assemble` reproduces every object of that tree unchanged, so `b2f3d5f`'s `fascia.asm` is
+the tree's own with `BUDGET = True`. `test_guard_words`: 4 passed. Not checkable here: `419394f` (the ColdFire chunk).
+
+## What `fc38361`'s step f23 covers, and what it leaves
+
+The step holds a SPALL or CONTOUR voice, raises its cost at block 30, and checks our part's end against P - TAIL at
+three fixed entries (150,000, 250,000, 330,000). With BUDGET a sounding voice is let in while
+`now + 1.25 x WHOLE <= HARD`, so the latest possible end is at one entry: the last that still lets the voice in.
+Three fixed entries meet it only by chance (the step's own worst, 461,042, looks like the light voice before the
+jump at 330,000, not the jump). Two more gaps against what `TAKEN-stability.md` took for F23 ("every walk machine"):
+ORGAN and STRATA are not in it, and no cost is raised inside the 64 kept blocks after a rest (the ninth report's
+note on `tested()`).
+
+`scripts/audit_f23_edge.py` (new, read-only: it replaces the step in memory) runs the same scene and finds that
+entry by bisection (8 or 9 runs a machine, to about 1,000 cycles). The note begins at entry 150,000 and the entry
+rises at block 4 (a strike is tested against LIMIT, so it cannot begin at the edge); the knobs jump at block 12.
+TAIL 193,333 poked, SAFE, HARD 431,715, P - TAIL 473,334.
+
+| machine, K | X before | Y after | latest entry let in | worst end | against P - TAIL |
+|---|---|---|---|---|---|
+| SPALL, 3 | 25,350 | 52,932 | 317,656 | 457,537 | -15,797 |
+| CONTOUR, 3 | 37,845 | 57,345 | 301,796 | 446,441 | -26,893 |
+| CONTOUR note 84, 3 | 38,955 | 57,297 | 300,663 | 445,248 | -28,086 |
+| ORGAN (one rank to all, celeste, tremolo), 3 | 30,114 | 39,411 | 311,425 | 438,097 | -35,237 |
+| STRATA (default to `_str_heavy`), 3 | 127,968 | 172,989 | 188,515 | 448,600 | -24,734 |
+| SPALL, 4 | 33,800 | 70,576 | 279,140 | 465,648 | -7,686 |
+| SPALL, 5 | 42,250 | 88,220 | 241,757 | 474,892 | **+1,558** |
+
+(`docs/audit/data/f23_edge_k3.json`, `f23_edge_spall_k45.json`.)
+
+**Reading.** At K 3, the clock the step uses, part 1 holds at the edge for all five, the closest SPALL with 15,800
+cycles left. So `b2f3d5f` is sound by its own gate's measure, and I have nothing against it going out on that.
+The room left is what the P/16 under HARD gives (41,667) less `Y - 1.25 X` and about 4,500 of ours after the walk,
+and both scale with the clock: SPALL's goes at about K 4.8. Which K a unit is stays open (A8); the rule has no room
+to spare for a machine whose worst knob jump is larger than SPALL's, and LIGATURE, SILT and FASCIA were not run.
+
+## F29. Inside the 64 kept blocks after a rest the test asks WHOLE with no quarter, and a STRATA voice whose knobs move there runs our part past P - TAIL at K 3. Could stop the audio (a frame overrun) in a narrow case; in v0.56 as released, not new with BUDGET (measured)
+
+- Where: `guard.py:919`, `tested()` (v0.56's `KEEP_TESTED`). On a block inside `REST_KEEP` it writes R9 again as
+  `WHOLE + LIMIT - HARD`, over the `1.25 x WHOLE` that `budget_sounding` (BUDGET) or the ordinary expectation
+  (v0.56) had put there. The ninth report noted it from reading; this is the run.
+- Scene (`audit_f23_edge.py --rest`): as above, but three blocks at entry 440,000 from block 10: the voice is left
+  out, rests (33 blocks out, the rows show it), comes back at block 43 kept for 64; the knobs jump at block 54.
+
+| machine, K 3 | X | Y | latest entry let in | worst end | against P - TAIL |
+|---|---|---|---|---|---|
+| STRATA | 128,517 | 171,054 | 220,234 | 478,594 | **+5,260** |
+| SPALL | 25,395 | 52,941 | 323,319 | 463,557 | -9,777 |
+| STRATA, the quarter added in `tested()` (scratch tree) | 128,523 | 171,060 | 188,515 | 446,881 | -26,453 |
+
+  (`docs/audit/data/f23_edge_rest_k3.json`, `f23_edge_rest_k3_quarter.json`.) The latest entry moves by 31,700,
+  a quarter of X, which is the missing quarter exactly.
+- How narrow: STRATA (the one machine here whose `Y - X` is over P/16: 42,500); a rest in the last 43 ms, which
+  needs a frame already overloaded; the heaviest panel reached from the default in one block (an LFO or a p-lock
+  on DENS, COHE, RING and the rest moves less); an entry inside the last 5,500 cycles before the test says no; and
+  the stock's tail really at its held peak that block, since P - TAIL is where a tail of that length stops fitting,
+  not the frame's end. I am not marking it UNIT RISK for those reasons, and because v0.56, on the owner's unit now,
+  has the same rule. It is the frame-overrun class all the same, and it fails the criterion step f23 was written to
+  hold.
+- Suggested fix (tried): the quarter in `tested()` too, two instructions in the leaf (`fascia.asm` 36,001 to
+  36,003 instructions):
+
+      p.iop(12, 12, "AND", 13)
+      p.lsh(13, 12, -2)
+      p.iop(12, 12, "+", 13)
+
+  With BUDGET on, `tested()` then writes what `budget_sounding` already wrote, so under BUDGET the kept branch
+  could instead be left out of the emit altogether (smaller, same result); I did not try that form. Scratch tree
+  only, restored afterwards.
+- Suggested for the step: the entry found by bisection (or computed from WHOLE and the voice's start), ORGAN and
+  STRATA added, and one case with a rest first.
+
+## Where the audit stands
+
+Twenty-nine findings in ten reports; F1 to F25 decided; F26, F27 and F29 waiting, A8 open (three waiting: under the
+limit of 8). F26 and F27 were not answered before `rc/v0.57` was pushed; both change how a note plays, neither is a
+safety matter, so nothing in them argues against the gate. F27 does bear on what the announcement may say: the
+chord is whole at K 2 only with no tail measured.
+
+Not done in this pass: LIGATURE, SILT, FASCIA in the edge scene; the memmap trace on `419394f`; the ColdFire
+emulator and the coupled harness (still not started: the SHARC bench took the first 35 minutes again).
