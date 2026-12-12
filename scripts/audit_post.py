@@ -11,7 +11,13 @@ in Python by the proposal's rule from the block before. The admission tests are 
 
     PYTHONPATH=src ../pypy-venv/bin/python -u scripts/audit_post.py --repo . --image ../Digitone_II_OS1.11.syx \
         [--scene f|fc|cf|ff] [--k 1] [--tail 328000] [--entries 183000,215000] [--gmode 2] [--rule today|post]
-        [--post0 0] [--nb 40] [--every 8] [--json OUT.json]
+        [--post0 0] [--nb 40] [--every 8] [--json OUT.json] [--patch NAME] [--patch2 NAME --swap 18]
+
+--patch2 (2026-12-12, the twelfth report): the slot's patch changes to NAME at block --swap (a strike block when
+--swap % --every == 2), as a sound lock or a preset change does; the rows then show the post stage's cost word
+(guard.POSTC[t], v0.58) and FASCIA's STRIKE[t] carried from one patch to the other. --panel "WATR=127,RING=127"
+sets knobs over --patch's own; --panel2 the same for the patch from --swap on (with no --patch2: the same patch with
+those knobs moved, at a block that is not a strike: a knob turned in a held note).
 
 Scenes: s one SILT voice (its default panel); j:KIND one JUNCTION voice (KICK, SNARE, ...); f one FASCIA voice (the vibraphone) on track 0; fc the same with a CONTOUR voice on track 1 struck at
 --cstrike (default block 20) ; ff two FASCIA voices (tracks 0 and 1, the second struck at --cstrike).
@@ -27,7 +33,9 @@ A = dict(scene=opt("--scene", "f"), K=float(opt("--k", "1")), tail=int(opt("--ta
          rule=opt("--rule", "today"), post0=int(opt("--post0", "0")), nb=int(opt("--nb", "40")),
          every=int(opt("--every", "8")), cstrike=int(opt("--cstrike", "20")), patch=opt("--patch", "03_vibraphone"),
          cheavy=int(opt("--cheavy", "0")), floor=int(opt("--floor", "0")), e0=int(opt("--e0", "0")), rise=int(opt("--rise", "0")),
-         fired=int(opt("--fired", "0")), adm=int(opt("--adm", "0")))
+         fired=int(opt("--fired", "0")), adm=int(opt("--adm", "0")),
+         patch2=opt("--patch2", ""), swap=int(opt("--swap", "18")),
+         panel=opt("--panel", ""), panel2=opt("--panel2", ""))
 OUT, REPO = opt("--json", ""), pathlib.Path(opt("--repo", "."))
 sys.path.insert(0, str(REPO / "scripts")); sys.path.insert(0, str(REPO / "src"))
 import sharc_waverider_m5 as M  # noqa: E402
@@ -61,7 +69,12 @@ def step_aud_post(init, sound, machines):
     fsites = _aud_sites()
     other = (set(_after_emuclk("perc")) | set(_after_emuclk("smp"))) - set(fsites)
     sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
-    bell = (fsc_audition()[a["patch"]][0], 60.0, 1.0)
+    def _pan(name, over):                      # --panel / --panel2 "WATR=127,RING=127": knobs set over the patch's own
+        d = dict(fsc_audition()[name][0])
+        d.update({k: int(v) for k, v in (x.split("=") for x in over.split(",") if x)})
+        return d
+    bell1 = (_pan(a["patch"], a["panel"]), 60.0, 1.0)
+    bell2 = (_pan(a["patch2"] or a["patch"], a["panel2"]), 60.0, 1.0) if (a["patch2"] or a["panel2"]) else bell1   # --patch2 NAME --swap B: the slot's patch from block B on
     nb, every = a["nb"], a["every"]
     strikes = [b for b in range(nb) if b % every == 2]
     res = {}
@@ -136,6 +149,7 @@ def step_aud_post(init, sound, machines):
         def fb(b):
             b_now["b"] = b
             tr = (0,) if b in strikes else ()
+            bell = bell2 if b >= a["swap"] else bell1
             if a["scene"] == "f":
                 return fsc_frame(sound, machines, {0: bell}, trig=tr)
             if a["scene"] == "ff":

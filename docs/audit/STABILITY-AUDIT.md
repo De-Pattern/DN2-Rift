@@ -1424,3 +1424,133 @@ leaves.
 
 Not done in this pass: other notes, velocities and VOICES for F30's table; SILT's and JUNCTION's heavier panels;
 the ColdFire emulator and the coupled harness, still not started.
+
+# Twelfth report, 2026-12-12 18:40 ET: F30's port checked in the runner (`2e0ac81`, `3f66b31`); F35 to F37
+
+Against `stab/v0.58` at `ab72b69`. `stab/v0.57` is at `e1ac765` (a memmap owner added; read). A firing at 17:28 ET
+with no message. The SHARC bench was rebuilt (about 15 minutes). The objects regenerate unchanged and
+`test_guard_words` passes (4).
+
+**Read this first.** `DEAD_GATES` does what F30 asked: in every run below our part now ends inside P - TAIL, where
+the same scene ran up to 25,900 cycles past it before. But the test in front of the post stage holds a slot silent
+for good in a wide band of entries (F35). **The vibraphone, FASCIA's first patch, is silent on every block from
+ENTRY 164,000 to 188,000 at K 1.3, and at 185,000 and 200,000 at K 1 (TAIL 328,000, SAFE). The tree without the
+gates plays every note there, and ends 35,000 to 65,000 cycles inside P - TAIL.** Nothing released has this:
+it is on `stab/v0.58` only. It is not a unit risk (a silent track, no overrun). `FSTRIKE` changes none of these
+runs: every number is the same with it off.
+
+## How it was measured
+
+`scripts/audit_post.py`, as in the eleventh report, with 40 blocks and a strike every 8 (five notes). New options:
+`--patch2 NAME --swap B` changes the slot's patch at block B, and `--panel` / `--panel2 "WATR=127,..."` set knobs
+over a patch. One FASCIA voice on track 0, note 60, full velocity, TAIL 328,000, SAFE. So HARD is 297,081 and
+P - TAIL is 338,667.
+
+Three trees, each a scratch worktree regenerated from `ab72b69`, nothing of them committed:
+
+- **tip**: as committed (`DEAD_GATES` and `FSTRIKE` on).
+- **no FSTRIKE**: `guard.FSTRIKE = False`.
+- **no gates**: `fascia.program.DEAD_GATES = False` and `FSTRIKE = False`. This is `ea95b48`'s FASCIA.
+
+"Heard" is a block whose output peak is over 1e-5. "Killed" is a block on which KILLS moved.
+The results are `docs/audit/data/gates_*.json`.
+
+## The new commits, checked
+
+- **`2e0ac81` (`DEAD_GATES`): the overrun of F30 is gone.** Water glass, the worst end over five notes:
+
+  | K | ENTRY | no gates | tip |
+  |---|---|---|---|
+  | 1.3 | 140,000 | -11,566 | -39,473 |
+  | 1.3 | 152,000 | **+434** | -53,819 |
+  | 1.3 | 164,000 | **+12,434** | -41,819 |
+  | 1.3 | 176,000 (after the vibraphone) | **+23,450** | -31,293 |
+  | 1.3 | 188,000 (after the vibraphone) | **+25,901** | -28,846 |
+  | 1.6 | 100,000 | -8,389 | -42,736 |
+  | 1.6 | 112,000 | **+3,611** | -30,736 |
+  | 1.6 | 124,000 | **+15,611** | -19,525 |
+
+  edge.md's -19,536 (K 1.6, ENTRY 124,000) is reproduced as -19,525; its K 1.8 run was not repeated. What the tip pays for it
+  is F35.
+- **`3f66b31` (`FSTRIKE`, `POST_FIRST`):** read, and run with the switch on and off. In these scenes the two trees
+  give the same notes, the same killed blocks and ends within 60 cycles of each other. A strike after a lighter
+  patch is expected lower than the floor (the vibraphone's 72,509 x 1.25 = 90,636 at K 1.3, where water glass
+  costs about 148,000), but the new checks cut it before it runs late: after the change the strike blocks end
+  44,000 to 49,000 inside P - TAIL. So I found no overrun from the lower expectation. Not measured: the strike's
+  expectation at the edge with two FASCIA voices.
+- **`POST_CAP` is defined and never used** (`fascia/program.py:148`; `post_gate` reads the word as it is). See F37.
+- **`e1ac765` / `1decc40`, `32feaa9`, `ab72b69`:** read. Nothing to add.
+
+## F35. The test in front of the post stage never corrects itself: a slot whose stage is refused stays silent, and nothing rests it. Changes how a note plays (FASCIA silent on a track), measured
+
+**The rule.** Before the post stage `post_gate` asks: now + POSTC[t] > max(HARD, LIMIT)? If so the block is
+killed and the stage is skipped. POSTC[t] is the stage's last measured cost on the slot, and the image loads it as
+52,000 (`POST_FIRST`, "WATR's 49,900 and a little"). Only the stage itself writes the word, after it has run.
+
+**So a refusal cannot end.** A stage that is refused is not measured, so the word stays, so it is refused again
+on the next block, for as long as the entry stays where it is. Two ways into that state, both measured:
+
+1. **The first value is ten times the vibraphone's stage.** The vibraphone's post stage costs 3,993 cycles at K 1
+   and 5,191 at K 1.3. It is expected at 52,000 until it has run once. From the entry where the last check
+   plus 52,000 passes HARD it never runs:
+
+   | K | ENTRY | no gates: notes, blocks heard, end | tip: notes, blocks heard, killed, end |
+   |---|---|---|---|
+   | 1 | 170,000 | 5 of 5, 38 of 40, -79,989 | 5 of 5, 37, 1, -79,910 |
+   | 1 | 185,000 | 5 of 5, 38, -64,989 | **0 of 5, 0, 37**, -68,209 |
+   | 1 | 200,000 | 5 of 5, 38, -49,989 | **0 of 5, 0, 37**, -53,209 |
+   | 1 | 215,000 | 0 of 5 (the strike test refuses it) | the same |
+   | 1.3 | 140,000 | 5 of 5, 38, -83,386 | 5 of 5, 37, 1, -83,283 |
+   | 1.3 | 152,000 | 5 of 5, 38, -71,386 | 5 of 5, 37, 1, -71,283 |
+   | 1.3 | 164,000 | 5 of 5, 38, -59,386 | **0 of 5, 0, 37**, -63,572 |
+   | 1.3 | 176,000 | 5 of 5, 38, -47,386 | **0 of 5, 0, 37**, -51,572 |
+   | 1.3 | 188,000 | 5 of 5, 38, -35,386 | **0 of 5, 0, 37**, -39,572 |
+
+   At K 1 and ENTRY 185,000 the voice's last check is at 254,341 and the whole voice would end at about 261,700:
+   35,000 cycles before HARD itself. It is refused because 254,341 + 52,000 is over 297,081. By the arithmetic the
+   silence starts at ENTRY 175,700 at K 1 and 155,000 at K 1.3, and for another TAIL at 503,700 - TAIL (K 1).
+2. **A heavy stage's cost outlives it.** Water glass's stage costs 55,270 at K 1.3 and 68,566 at K 1.6. Once it
+   has run once at an entry where last check + that cost passes HARD, it never runs again:
+   - Water glass alone, K 1.6, ENTRY 112,000 and 124,000: the first note is heard for 2 blocks, then 36 killed
+     blocks and four notes that never sound. Without the gates all five notes play (and the frame ends +3,611 and
+     +15,611 late on one block of each note: F30).
+   - Water glass alone, K 1.3, ENTRY 152,000 and 164,000: nothing is heard at all.
+   - Water glass, then the vibraphone on the same slot from the third note (a preset change or a sound lock),
+     K 1.3, ENTRY 152,000: the two water notes are silent and the vibraphone plays. At 164,000 to 188,000 both
+     are silent. The other way round (the vibraphone, then water glass) at 152,000: the water note sounds for 2
+     blocks and the next two notes never start.
+
+**Nothing rests the slot.** On every one of those blocks the voice is entered, runs 44,000 to 80,000 cycles up to
+the post stage, is killed and gives no sound. SKIPS never moves (it reads 1 in every run) and KILLS climbs by one
+a block. So the last resort does not see it as a voice that does not fit: the cost it stores never holds a post
+stage that did not run. The time is spent, the voices behind it get later entries, and the FUNC line's kill count
+means "a silent FASCIA slot", not "a cut block".
+
+**A first note loses its first block.** On the tip the first strike on a slot is killed in every run that plays
+(140,000 to 170,000: "killed 1", 37 blocks heard for 38), with 80,000 cycles of room: the strike block's last
+check plus 52,000 is over HARD. Water glass loses the block after each strike the same way (5 killed blocks for 5
+notes at K 1.3, ENTRY 140,000, ending 39,000 inside). A killed block's output is the fade from the last sample,
+so the note's first 1.5 ms are missing.
+
+**How much it matters.** The band is where a unit already has little room (a late entry under a heavy stock
+load), which is where the fades of Q-R-13 are reported. There the tree before the gates played these notes inside
+P - TAIL, and the tip is silent on the slot until the load changes. For the vibraphone that is a new fault, not a
+trade for F30: its stage never ran late.
+
+**Suggested fix. The build session's choice; the first is what F30 (2) meant.**
+1. **Checks inside the post stage, and no expectation.** The stage is seven effects in a loop (`post()`: RING,
+   SHIFT, FORM, WATR, FOLD, CHAR, the VCA). A deadline check before each (the `fdl` leaf that exists, one call
+   each) and inside WATR's sample loop if WATR alone is long, with the rest skipped on a met block as body B is.
+   Then there is no cost word, no first value and nothing to go stale. The costs of each effect alone are in
+   "The post stage's effects" below.
+2. **If the test ahead stays:**
+   - The first value by what is on, not WATR's for every patch (the vibraphone has only the VCA on).
+   - The word tagged with the set of effects that are on, as JUNCTION's STRIKE carries its knob hash, so a cost
+     measured under WATR is not used for a patch without it, or the other way round (F36).
+   - A refused stage must lead somewhere. Either its expected cost goes into the slot's WHOLE, so the last resort
+     and the rest rule take the slot and their retry measures it again; or the stage is tried again every few
+     blocks against P - TAIL - P/64, where a measured cost is safe (every refused block above would have ended
+     19,000 to 68,000 cycles inside P - TAIL).
+3. **The scene must listen.** The scene taken as F30 (4) ("every audition patch at its latest entry, our part
+   inside P - TAIL") passes a silent slot. Beside the end it should ask that every note the no-gates tree plays
+   inside P - TAIL is heard on the tip. `audit_post.py --patch NAME --entries ...` prints both.
