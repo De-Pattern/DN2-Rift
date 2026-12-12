@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12T10:31:01+00:00",
+ "updated": "2026-12-12T10:33:12+00:00",
  "note": "Gating on the owner's laptop runner (v0.57, source 05c5fd9).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 24,
    "total": 75,
    "frac": 0.32,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "recorder screen (ColdFire): FUNC+VOICE opens it, knob A moves SRC four detents a choice (3: none, 12: t",
@@ -15,7 +15,7 @@
     "nothing of ours over a stock dialog (ColdFire): with the RECORDER open, a stock question, SAVING and it",
     "FASCIA: MACHINE SEL, pages, p-locks, LFO names (ColdFire): FASCIA: MACHINE SEL's commit gives it its mo"
    ],
-   "log_written": "05:29"
+   "log_written": "05:32"
   }
  ]
 }
