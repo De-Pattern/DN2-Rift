@@ -375,8 +375,16 @@
     "0x2de03c"
    ],
    [
+    "0x2de03c",
+    "0x2de080"
+   ],
+   [
     "0x2de0c0",
     "0x2de0c4"
+   ],
+   [
+    "0x2de0e0",
+    "0x2de0e4"
    ],
    [
     "0x2de0e4",
@@ -1078,6 +1086,18 @@
    "lo": "0x2de0c0",
    "hi": "0x2de0c4",
    "why": "guard.BLOWN_COUNT: the plate's wipe counted (REVIEW-v0.57 W-B1; mverb.program.wipe) (the local run of the mverb part, 2026-12-12)"
+  },
+  {
+   "object": "fascia",
+   "lo": "0x2de03c",
+   "hi": "0x2de080",
+   "why": "RIFT v0.58 (the auditor's F30, Ask 2): guard.POST_T0 (the post stage's start clock) and guard.POSTC[16] (COST_PERC's words, free in RIFT: each slot's post stage cost)"
+  },
+  {
+   "object": "fascia",
+   "lo": "0x2de0e0",
+   "hi": "0x2de0e4",
+   "why": "RIFT v0.58: guard.RES_I (free in RIFT) holds the POSTC word's address across the post stage"
   }
  ]
 }

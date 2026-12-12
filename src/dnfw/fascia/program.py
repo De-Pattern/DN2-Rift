@@ -1216,13 +1216,9 @@ class FP(Gen):
             p.iop(10, 10, "MAX", 11)
             p.if_(8, "GT", 10, lambda: (G.count_kill(p), self.iset(self.V("dead"), 1)), kind="i")
         slot_word()
-        p.ldi(1, 0, 1)
-        p.iconst(0, POST_FIRST)                 # (none measured on this slot yet: the heaviest post stage's, about WATR's)
-        p.ifz(1, "EQ", lambda: p.e("R1 = PASS R0;"))
-        p.iconst(0, POST_CAP)
-        p.iop(1, 1, "MIN", 0)
-        p.iconst(0, 0)
-        p.iop(1, 1, "MAX", 0)
+        p.st(G.RES_I, 12)                       # (the word's address, for the store after the stage; RES_I: free in RIFT)
+        p.ldi(1, 0, 1)                          # (the image loads each word as POST_FIRST: a slot's first post stage is
+        # expected at WATR's; only this stage writes them after, with a measured cost; waverider.dsp's state block)
         p.call("fdla", ahead)
 
         def run():
@@ -1232,7 +1228,8 @@ class FP(Gen):
             p.e("R8 = EMUCLK;")
             p.ld(9, G.POST_T0)
             p.e("R8 = R8 - R9;")
-            slot_word()
+            p.ld(12, G.RES_I)
+            p.seti(1, 12)
             p.sti(0, 1, 8)
         self.icmp(self.V("dead"), "EQ", 0, run)
 
@@ -2685,10 +2682,7 @@ class FP(Gen):
         self.set(c("linv"), c("c_inv_t60"))
         self.set(c("lpos"), c("c_pos"))
         self.set_body("A")
-        if DEAD_GATES and DEADLINE and not p.run:   # RIFT v0.58 (F30): a met block skips body A's coefficients too
-            self.icmp(V("dead"), "EQ", 0, lambda: self.rt("coeffs", lambda: self.coeffs()))
-        else:
-            self.rt("coeffs", lambda: self.coeffs())
+        self.rt("coeffs", lambda: self.coeffs())   # (on a met block its modes are skipped; the coefficients are cheap)
         # the forces: a driven exciter with pressure this block and gain >= 1e-4
         self.iset(ci("drv"), 0)
         self.iset(ci("fa"), 0)
@@ -2773,7 +2767,7 @@ class FP(Gen):
                 self.mloop("cnt0", sc)
             self.icmp(xm, "EQ", 3, trade)
             self.jloop(lambda: self.set(self.OBP(), J("OB")), obp=True)
-        self.icmp(V("kb"), "NE", OFF, lambda: self.dead_gate(body_b))   # RIFT v0.58 (F30): checked before body B
+        self.icmp(V("kb"), "NE", OFF, lambda: (self.dl_now(), body_b()))   # RIFT v0.58 (F30): checked before body B (its modes then skipped)
         # y = oa + ob (+ bz)
         self.jloop(lambda: self.set(J("Y"), J("OA") + J("OB")))
         self.iflag(ci("bzon"), lambda: self.jloop(lambda: self.set(J("Y"), J("Y") + J("BZ"))))
@@ -4141,6 +4135,35 @@ class FP(Gen):
         p.sti(0, 1, 0)
 
 
+def fascia_floor(p, t_word: int, floor: int) -> None:
+    """RIFT v0.58 (the Stability Auditor's F30 (3), F34): R13, the strike's floor for G.around (read only on a trigger
+    block): this slot's last FASCIA strike x 1.25 when its STRIKE word carries FASCIA's tag (guard.FTAG, kept by gafters
+    on a strike block the deadline did not meet), else FLOOR (the slot's first note). JTYPE = FTAG, the tag gafters keeps
+    it under. So the expectation scales with the unit's K and the patch; the floor (108,000) was under nine audition
+    strikes and 36,000 over the vibraphone's. Clobbers R4, R11, R12, I1"""
+    from ..perc import guard as G
+    p.iconst(4, G.FTAG)
+    p.st(G.JTYPE, 4)
+    p.iconst(13, floor)
+    p.ld(11, t_word)
+    p.lsh(11, 11, 2)
+    p.iconst(12, G.STRIKE)
+    p.iop(11, 12, "+", 11)
+    p.seti(1, 11)
+    p.ldi(11, 0, 1, "this slot's last strike")
+    p.lsh(12, 11, -G.STRIKE_SHIFT)
+
+    def mine():
+        p.iconst(12, G.STRIKE_COST)
+        p.iop(11, 11, "AND", 12)
+
+        def measured():
+            p.lsh(12, 11, -2)
+            p.iop(13, 11, "+", 12)             # x 1.25
+        p.ifz(11, "NE", measured)
+    p.if_(12, "EQ", 4, mine, kind="i")
+
+
 def voice(p: Prog, L: Layout, t: int | None = None) -> "FP":
     """one slot's block (run mode: T is the slot)"""
     g = FP(p, L)
@@ -4507,7 +4530,8 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     tables_in(p, notready)                     # RIFT v0.49: FASCIA's tables come over the link
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: _voice(g, None),
              rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=1,
-             floor=FASCIA_FLOOR_EDGE if G.EDGE_FASCIA else FASCIA_FLOOR)
+             floor=FASCIA_FLOOR_EDGE if G.EDGE_FASCIA else FASCIA_FLOOR,
+             floor_code=(lambda fl: fascia_floor(p, L.C["t"], fl)) if (G.FSTRIKE and G.STRIKE_EXPECT) else None)
     p.jump("", nxt)
     p.place(organ)
     tables_in(p, notready)                     # RIFT v0.16: ORGAN's tables come over the link

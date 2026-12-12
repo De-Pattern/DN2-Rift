@@ -452,7 +452,7 @@ def spans() -> list[tuple[str, int, bytes]]:
     obj = objects()
     raw = [
         ("free since v0.11 (Waverider's reader and osc 2; zeros)", REGION[0], b""),
-        ("state: save area, PERC scratch, idle_load's counters (zeros)", STATE_DM, bytes(STATE_BYTES)),
+        ("state: save area, PERC scratch, idle_load's counters (zeros; RIFT v0.58: FASCIA's post costs at their first)", STATE_DM, _state_block()),
         ("PERC state: 16 voices x 128 bytes (zeros)", PERC_STATE_DM, bytes(16 * PERC_STATE_STRIDE)),
         ("idle_load.asm (wr_idle)", IDLE_DM, obj["idle_load"]),
         ("block_count.asm (wr_count)", COUNT_DM, obj["block_count"]),
@@ -911,6 +911,20 @@ def section7_idle_only(stock: bytes) -> bytes:
         stock, b"".join(bootstream.block(at, payload) for _, at, payload in added)))
     bootstream.write_span(out, l2_sw_to_load(IDLE_SITE_SW), obj["idle_jump"])
     return _finish(out)
+
+
+def _state_block() -> bytes:
+    """the state block (zeros), but for RIFT v0.58's guard.POSTC words (fascia.program.post_gate): each slot's FASCIA
+    post stage expected at POST_FIRST until it is measured"""
+    b = bytearray(STATE_BYTES)
+    from ..perc import guard as _G
+    from ..fascia import program as _FP
+    if _FP.DEAD_GATES and _FP.DEADLINE:
+        for t in range(16):
+            off = _G.POSTC + 4 * t - STATE_DM
+            assert 0 <= off < STATE_BYTES
+            b[off:off + 4] = _FP.POST_FIRST.to_bytes(4, "little")
+    return bytes(b)
 
 
 def section7(stock: bytes) -> bytes:

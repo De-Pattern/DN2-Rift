@@ -220,6 +220,12 @@ RUN = LASTS + 0x80
 # guard_expect read this block, for gafters. False: v0.53's table alone
 STRIKE_EXPECT = True
 STRIKE = LASTS + 0xC0
+# RIFT v0.58 (the Stability Auditor's F30 (3), F34): FASCIA's strikes kept in STRIKE[t] too, under its own tag (FTAG, above
+# STRIKE_SHIFT), on a strike block the deadline did not meet; its next strike is expected at it x 1.25 instead of its floor
+# (fascia.program.fascia_floor). Its first note on a slot keeps the floor. False: the floor alone (v0.57)
+FSTRIKE = True
+FSTAMP = 1                       # FASCIA's stamp (fascia.program's around, stamp=1)
+FTAG = (1 << (32 - 18)) - 1      # its tag in STRIKE (STRIKE_TAG's top value; JUNCTION's tags are its TYPE record and knob hash)
 # RIFT v0.54 (REVIEW-v0.54 S-B1: a strike after a lighter panel of the same TYPE record was under-expected, up to 1.55 x):
 # the tag is the TYPE record (bits 0..6) and a hash of the knobs that move a strike's cost most (QUAL, TOPO, O4, PULS,
 # O2; junction.program.guard_expect), 14 bits above STRIKE_SHIFT; the cost below it (held to STRIKE_COST)
@@ -651,7 +657,7 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
            rest_blocks: int = 0, strikes: int | None = None, steal_at: int = 1,
            limit: int = LIMIT, struck: int | None = None, stop=None, expect=None,
            grow: int = 1, trig: int | None = None, floor: int = FLOOR, shared: str | None = None,
-           stamp: int | None = None) -> None:
+           stamp: int | None = None, floor_code=None) -> None:
     """VOICE() if it fits, else the slot's buffer zeroed and the skip counted. T_WORD:
     the scratch word holding the slot; COST: the slots' cost words; BUFFERS: the track
     buffers' pointers (0x254a60). v0.36: RESTS (the slots' rest counters) given, a voice
@@ -679,7 +685,7 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
     assert expect is None or floor <= OFF_MARGIN, (floor, OFF_MARGIN)
     if shared is not None:
         assert stamp is not None and 1 <= stamp <= 0xFF, "a shared walk's slot names its machine (STAMP)"
-        _around_shared(p, t_word, cost, voice, limit, expect, grow, trig, floor, shared, stamp, strikes)
+        _around_shared(p, t_word, cost, voice, limit, expect, grow, trig, floor, shared, stamp, strikes, floor_code)
         return
     # RIFT: a walk's slot of its own call (CONTACT's: never stolen) names its machine too (STAMP), as the
     # shared calls do, since its cost word is the walk's
@@ -766,7 +772,7 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
 
 
 def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: int, trig: int,
-                   floor: int, shared: str, stamp: int, strikes: int | None = None) -> None:
+                   floor: int, shared: str, stamp: int, strikes: int | None = None, floor_code=None) -> None:
     """RIFT v0.27: around() for a walk whose slots all share the guard's words (FASCIA's: seven machines):
     the test before the voice and the cost after it are leaf subroutines (one copy each), and a voice left
     out goes to SHARED, the walk's one copy of skipped(), which the caller places (and which goes on to the
@@ -994,7 +1000,10 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
         p.if_(8, "GT", 11, lambda: p.iconst(8, 1 << 29), kind="i")
     p.iconst(13, stamp)
     p.st(GSTAMP, 13)                           # RIFT v0.31: this slot's machine
-    p.iconst(13, floor)                        # R13: the least on a trigger block
+    if floor_code is not None:
+        floor_code(floor)                      # RIFT v0.58: R13 by the machine (FASCIA: its last strike x 1.25, else the floor)
+    else:
+        p.iconst(13, floor)                    # R13: the least on a trigger block
     p.call(f"gbefore{grow}", absolute(before))
     if expect is not None:
         expect(p)                              # may raise R9 (keeps R8); R10 is not 0 on a trigger block
@@ -1030,6 +1039,9 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
             p.iconst(9, 0)
             p.iconst(11, EASE_STAMP)
             p.if_(10, "EQ", 11, lambda: p.iconst(9, 1), kind="i")
+            if FSTRIKE and STRIKE_EXPECT:          # RIFT v0.58 (F30 (3)): FASCIA's strike kept too (JTYPE: fascia_floor's FTAG); not eased
+                p.iconst(11, FSTAMP)
+                p.if_(10, "EQ", 11, lambda: p.iconst(9, 1), kind="i")
 
             def struck():
                 p.ld(11, trig)
@@ -1058,8 +1070,12 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                         p.ld(12, KILLS)
                         p.ld(13, KILL0)
                         p.if_(12, "EQ", 13, keep, kind="i")
-                    p.lsh(12, 8, -2)
-                    p.iop(8, 8, "-", 12)
+                    if FSTRIKE and STRIKE_EXPECT:      # (R10: GSTAMP still; JUNCTION's strike alone is eased)
+                        p.iconst(12, EASE_STAMP)
+                        p.if_(10, "EQ", 12, lambda: (p.lsh(12, 8, -2), p.iop(8, 8, "-", 12)), kind="i")
+                    else:
+                        p.lsh(12, 8, -2)
+                        p.iop(8, 8, "-", 12)
                 p.ifz(11, "NE", ease)
             p.ifz(9, "NE", struck)
         if DEAD_COST and strikes is not None:      # RIFT v0.53 (D-B1): met by its deadline this block: dear next block
