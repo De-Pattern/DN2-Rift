@@ -895,6 +895,8 @@ def main(argv=None):
                                 lambda: step_dstress(warm(), sound, machines)),
                                ("dcrush", "seven JUNCTION tracks struck together under the guard: whole hits, no flicker (RIFT v0.48)",
                                 lambda: step_dcrush(warm(), sound, machines)),
+                               ("f23", "the Stability Auditor's F23: a held SPALL or CONTOUR voice whose cost jumps mid-note (light knobs, then the heaviest): our part of every frame ends before P - TAIL at a tight entry (stabilization)",
+                                lambda: step_f23(warm(), sound, machines)),
                                ("jorgan", "the owner's 2026-12-11 pattern: six JUNCTION tracks on a beat and a 4-note ORGAN chord: the chord never thinned while the frame has room (stabilization, the budget's stage 1)",
                                 lambda: step_jorgan(warm(), sound, machines)),
                                ("dhold", "a held SILT note left out three times far apart plays on; in a row, stopped (RIFT v0.48)",
@@ -5981,6 +5983,63 @@ def _is_ramp(buf) -> bool:
 
 
 DEADLINE_SLACK = 666_667 // 16   # RIFT v0.50 (its review's D-B2): the most our voices may run past the deadline: the margin HARD keeps, P/16, at any K
+
+
+def step_f23(init, sound, machines) -> dict:
+    """stabilization (the Stability Auditor's F23, 2026-12-11): the guard's test is made before a voice runs, on what it
+    cost before, and SPALL and CONTOUR have no deadline of their own inside a block. A held voice struck at block 1 on
+    its machine's default knobs, its knobs moved to its heaviest (rcost's) at block 30, 60 blocks; the clock at K 3,
+    a measured tail of 0.29 P poked each block, and the frame's start moved back by ENTRY (150,000, 250,000, 330,000
+    cycles of stock work before ours). Each block: our part's end (OURS_END - MARK0) must stay at or before
+    P - TAIL, where the stock's tail would run out of frame. With guard.BUDGET on and off."""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    from dnfw.spall import bench as SB            # noqa: PLC0415
+    from dnfw.contour import bench as CB          # noqa: PLC0415
+    P, K, TAILP = 666_667, 3, 193_333
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    nb, jump = 60, 30
+    machines_ = {"SPALL": (lambda kn, b: sp_frame(sound, machines, {0: (kn, 48.0)}, trig=(0,) if b == 1 else ()),
+                           SB.panel_knobs(), _spl_heavy()),
+                 "CONTOUR": (lambda kn, b: ct_frame(sound, machines, {0: (kn, 48.0)}, trig=(0,) if b == 1 else ()),
+                             CB.panel_knobs(), _ctr_heavy())}
+    out, checks = {}, {}
+    for name, (mk, light, heavy) in machines_.items():
+        for E in (150_000, 250_000, 330_000):
+            b_now = {"b": 0}
+            ends = []
+
+            def clock(r, E=E):
+                base = (b_now["b"] + 1) * P
+                r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+            def at_perc(r, E=E):
+                if b_now["b"] > 0:
+                    ends.append(((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF))
+                m2.poke(r.state, G.TAIL, TAILP)
+                base = (b_now["b"] + 1) * P
+                m2.poke(r.state, G.MARK0, (base - E) & 0xFFFFFFFF)
+                m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+                m2.poke(r.state, sets, SMg.SETS_MAGIC)
+                m2.poke(r.state, sets + 4, 0)            # SAFE
+            hooks = {dsp.PERC_SW: at_perc}
+            hooks.update({s_: clock for s_ in sites})
+
+            def fb(b, mk=mk, light=light, heavy=heavy):
+                b_now["b"] = b
+                return mk(heavy if b >= jump else light, b)
+            rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+            rr.pop("state", None)
+            heard = sum(1 for b in range(nb) if b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b]
+                        and V.peak(rr["fsc"][b][0]["out"]) > 1e-5)
+            worst = max(ends) if ends else None
+            key = f"{name} ENTRY {E}"
+            ok = bool(rr["ok"] and worst is not None and worst <= P - TAILP)
+            out[key] = {"ok": ok, "worst_end": worst, "limit": P - TAILP, "heard_blocks": heard, "ends_after_jump": ends[jump - 2:jump + 6]}
+            checks[f"{key}{' (BUDGET)' if G.BUDGET else ''}: our part ends by P - TAIL on every block (worst {worst})"] = ok
+            print(f"    f23 {key}: worst end {worst} (limit {P - TAILP}), heard {heard}/{nb}, ends at the jump {out[key]['ends_after_jump']}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 
 def step_jorgan(init, sound, machines) -> dict:
