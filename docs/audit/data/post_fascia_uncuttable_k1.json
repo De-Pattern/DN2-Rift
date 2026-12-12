@@ -1,0 +1,790 @@
+{
+ "rows": {
+  "01_tubular_bell": {
+   "strike": {
+    "cost": 76022,
+    "checks": 24,
+    "pre": 37913,
+    "post": 11353,
+    "gap": 4327,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 53581,
+    "checks": 24,
+    "pre": 15456,
+    "post": 11368,
+    "gap": 4327,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 53581,
+    "checks": 24,
+    "pre": 15456,
+    "post": 11368,
+    "gap": 4327,
+    "tail": 1706
+   }
+  },
+  "02_wind_chimes": {
+   "strike": {
+    "cost": 76158,
+    "checks": 24,
+    "pre": 38049,
+    "post": 11353,
+    "gap": 4327,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 53581,
+    "checks": 24,
+    "pre": 15456,
+    "post": 11368,
+    "gap": 4327,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 53581,
+    "checks": 24,
+    "pre": 15456,
+    "post": 11368,
+    "gap": 4327,
+    "tail": 1706
+   }
+  },
+  "03_vibraphone": {
+   "strike": {
+    "cost": 59029,
+    "checks": 18,
+    "pre": 27337,
+    "post": 10898,
+    "gap": 4327,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 48200,
+    "checks": 18,
+    "pre": 16492,
+    "post": 10913,
+    "gap": 4327,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 47155,
+    "checks": 18,
+    "pre": 15452,
+    "post": 10904,
+    "gap": 4327,
+    "tail": 1706
+   }
+  },
+  "04_marimba": {
+   "strike": {
+    "cost": 58469,
+    "checks": 18,
+    "pre": 26777,
+    "post": 10898,
+    "gap": 4327,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 47160,
+    "checks": 18,
+    "pre": 15452,
+    "post": 10913,
+    "gap": 4327,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 47160,
+    "checks": 18,
+    "pre": 15452,
+    "post": 10913,
+    "gap": 4327,
+    "tail": 1706
+   }
+  },
+  "05_plonk_membrane": {
+   "strike": {
+    "cost": 76284,
+    "checks": 24,
+    "pre": 38171,
+    "post": 11353,
+    "gap": 4327,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 53581,
+    "checks": 24,
+    "pre": 15452,
+    "post": 11368,
+    "gap": 4327,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 53581,
+    "checks": 24,
+    "pre": 15452,
+    "post": 11368,
+    "gap": 4327,
+    "tail": 1706
+   }
+  },
+  "06_plasticine": {
+   "strike": {
+    "cost": 98112,
+    "checks": 30,
+    "pre": 51313,
+    "post": 14225,
+    "gap": 4467,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 64692,
+    "checks": 30,
+    "pre": 17868,
+    "post": 14249,
+    "gap": 4467,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 62133,
+    "checks": 30,
+    "pre": 15308,
+    "post": 14250,
+    "gap": 4467,
+    "tail": 1706
+   }
+  },
+  "07_glass_bowl": {
+   "strike": {
+    "cost": 75738,
+    "checks": 24,
+    "pre": 37610,
+    "post": 11380,
+    "gap": 4327,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 53596,
+    "checks": 24,
+    "pre": 15452,
+    "post": 11395,
+    "gap": 4327,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 53595,
+    "checks": 24,
+    "pre": 15452,
+    "post": 11394,
+    "gap": 4327,
+    "tail": 1706
+   }
+  },
+  "08_glass_harmonica": {
+   "strike": {
+    "cost": 99389,
+    "checks": 19,
+    "pre": 38210,
+    "post": 11422,
+    "gap": 34160,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 76709,
+    "checks": 19,
+    "pre": 15513,
+    "post": 11436,
+    "gap": 34162,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 76629,
+    "checks": 19,
+    "pre": 15433,
+    "post": 11436,
+    "gap": 34162,
+    "tail": 1706
+   }
+  },
+  "09_kalimba": {
+   "strike": {
+    "cost": 57209,
+    "checks": 18,
+    "pre": 25497,
+    "post": 10934,
+    "gap": 4327,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 47180,
+    "checks": 18,
+    "pre": 15452,
+    "post": 10949,
+    "gap": 4327,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 47180,
+    "checks": 18,
+    "pre": 15452,
+    "post": 10949,
+    "gap": 4327,
+    "tail": 1706
+   }
+  },
+  "10_steel_pan": {
+   "strike": {
+    "cost": 94116,
+    "checks": 30,
+    "pre": 49725,
+    "post": 11817,
+    "gap": 4467,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 59715,
+    "checks": 30,
+    "pre": 15308,
+    "post": 11832,
+    "gap": 4467,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 59715,
+    "checks": 30,
+    "pre": 15308,
+    "post": 11832,
+    "gap": 4467,
+    "tail": 1706
+   }
+  },
+  "11_bell_tower": {
+   "strike": {
+    "cost": 75608,
+    "checks": 24,
+    "pre": 37499,
+    "post": 11353,
+    "gap": 4327,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 53581,
+    "checks": 24,
+    "pre": 15456,
+    "post": 11368,
+    "gap": 4327,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 53581,
+    "checks": 24,
+    "pre": 15456,
+    "post": 11368,
+    "gap": 4327,
+    "tail": 1706
+   }
+  },
+  "12_gong_morph": {
+   "strike": {
+    "cost": 77802,
+    "checks": 24,
+    "pre": 39689,
+    "post": 11353,
+    "gap": 4327,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 56692,
+    "checks": 24,
+    "pre": 16910,
+    "post": 11359,
+    "gap": 4487,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 55413,
+    "checks": 24,
+    "pre": 15630,
+    "post": 11360,
+    "gap": 4487,
+    "tail": 1706
+   }
+  },
+  "13_tabla": {
+   "strike": {
+    "cost": 75904,
+    "checks": 24,
+    "pre": 37791,
+    "post": 11353,
+    "gap": 4327,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 53581,
+    "checks": 24,
+    "pre": 15452,
+    "post": 11368,
+    "gap": 4327,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 53581,
+    "checks": 24,
+    "pre": 15452,
+    "post": 11368,
+    "gap": 4327,
+    "tail": 1706
+   }
+  },
+  "14_tuned_kick": {
+   "strike": {
+    "cost": 79020,
+    "checks": 24,
+    "pre": 38499,
+    "post": 13761,
+    "gap": 4327,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 55999,
+    "checks": 24,
+    "pre": 15452,
+    "post": 13786,
+    "gap": 4327,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 55999,
+    "checks": 24,
+    "pre": 15452,
+    "post": 13786,
+    "gap": 4327,
+    "tail": 1706
+   }
+  },
+  "15_tzfm_clank": {
+   "strike": {
+    "cost": 85803,
+    "checks": 24,
+    "pre": 45282,
+    "post": 13761,
+    "gap": 4327,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 63379,
+    "checks": 24,
+    "pre": 22833,
+    "post": 13785,
+    "gap": 4327,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 62859,
+    "checks": 24,
+    "pre": 22313,
+    "post": 13785,
+    "gap": 4327,
+    "tail": 1706
+   }
+  },
+  "16_wood_to_glass_morph": {
+   "strike": {
+    "cost": 66019,
+    "checks": 18,
+    "pre": 34327,
+    "post": 10898,
+    "gap": 4327,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 57688,
+    "checks": 18,
+    "pre": 24682,
+    "post": 10905,
+    "gap": 4487,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 57687,
+    "checks": 18,
+    "pre": 24682,
+    "post": 10904,
+    "gap": 4487,
+    "tail": 1706
+   }
+  },
+  "17_snap_click_perc": {
+   "strike": {
+    "cost": 77218,
+    "checks": 24,
+    "pre": 37386,
+    "post": 13220,
+    "gap": 4311,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 53739,
+    "checks": 24,
+    "pre": 15440,
+    "post": 11686,
+    "gap": 4311,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 53739,
+    "checks": 24,
+    "pre": 15440,
+    "post": 11686,
+    "gap": 4311,
+    "tail": 1706
+   }
+  },
+  "18_tick_on_glass": {
+   "strike": {
+    "cost": 78578,
+    "checks": 24,
+    "pre": 37613,
+    "post": 14221,
+    "gap": 4327,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 56433,
+    "checks": 24,
+    "pre": 15452,
+    "post": 14236,
+    "gap": 4327,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 56433,
+    "checks": 24,
+    "pre": 15452,
+    "post": 14236,
+    "gap": 4327,
+    "tail": 1706
+   }
+  },
+  "19_thump_tom_choke": {
+   "strike": {
+    "cost": 99554,
+    "checks": 30,
+    "pre": 52201,
+    "post": 15074,
+    "gap": 3460,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 63860,
+    "checks": 30,
+    "pre": 16492,
+    "post": 15088,
+    "gap": 3460,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 62821,
+    "checks": 30,
+    "pre": 15452,
+    "post": 15089,
+    "gap": 3460,
+    "tail": 1706
+   }
+  },
+  "20_snare_wires": {
+   "strike": {
+    "cost": 121828,
+    "checks": 25,
+    "pre": 48200,
+    "post": 15560,
+    "gap": 36085,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 87620,
+    "checks": 25,
+    "pre": 13961,
+    "post": 15575,
+    "gap": 36100,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 87626,
+    "checks": 25,
+    "pre": 13961,
+    "post": 15575,
+    "gap": 36106,
+    "tail": 1706
+   }
+  },
+  "21_sitar_jawari_string": {
+   "strike": {
+    "cost": 77617,
+    "checks": 24,
+    "pre": 37063,
+    "post": 11645,
+    "gap": 7180,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 55878,
+    "checks": 24,
+    "pre": 15308,
+    "post": 11660,
+    "gap": 7180,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 55869,
+    "checks": 24,
+    "pre": 15308,
+    "post": 11660,
+    "gap": 7171,
+    "tail": 1706
+   }
+  },
+  "22_col_legno_strings": {
+   "strike": {
+    "cost": 96994,
+    "checks": 30,
+    "pre": 48604,
+    "post": 13976,
+    "gap": 7167,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 62144,
+    "checks": 30,
+    "pre": 15296,
+    "post": 12442,
+    "gap": 7158,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 62144,
+    "checks": 30,
+    "pre": 15296,
+    "post": 12442,
+    "gap": 7158,
+    "tail": 1706
+   }
+  },
+  "23_bowed_string_resin": {
+   "strike": {
+    "cost": 100776,
+    "checks": 19,
+    "pre": 40316,
+    "post": 11395,
+    "gap": 34160,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 78332,
+    "checks": 19,
+    "pre": 17855,
+    "post": 11409,
+    "gap": 34162,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 78332,
+    "checks": 19,
+    "pre": 17855,
+    "post": 11409,
+    "gap": 34162,
+    "tail": 1706
+   }
+  },
+  "24_bow_scrape_plate": {
+   "strike": {
+    "cost": 98375,
+    "checks": 19,
+    "pre": 37215,
+    "post": 11395,
+    "gap": 34160,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 76610,
+    "checks": 19,
+    "pre": 15433,
+    "post": 11409,
+    "gap": 34162,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 76924,
+    "checks": 19,
+    "pre": 15433,
+    "post": 11723,
+    "gap": 34162,
+    "tail": 1706
+   }
+  },
+  "25_blown_tube": {
+   "strike": {
+    "cost": 73644,
+    "checks": 15,
+    "pre": 26842,
+    "post": 10929,
+    "gap": 24052,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 63202,
+    "checks": 15,
+    "pre": 16383,
+    "post": 10943,
+    "gap": 24054,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 63202,
+    "checks": 15,
+    "pre": 16383,
+    "post": 10943,
+    "gap": 24054,
+    "tail": 1706
+   }
+  },
+  "26_bend_coupled_drums": {
+   "strike": {
+    "cost": 94252,
+    "checks": 30,
+    "pre": 50149,
+    "post": 11817,
+    "gap": 3479,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 59571,
+    "checks": 30,
+    "pre": 15452,
+    "post": 11832,
+    "gap": 3479,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 59571,
+    "checks": 30,
+    "pre": 15452,
+    "post": 11832,
+    "gap": 3479,
+    "tail": 1706
+   }
+  },
+  "27_trade_bar_bell": {
+   "strike": {
+    "cost": 79455,
+    "checks": 24,
+    "pre": 40213,
+    "post": 11930,
+    "gap": 4479,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 57216,
+    "checks": 24,
+    "pre": 17958,
+    "post": 11945,
+    "gap": 4479,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 57216,
+    "checks": 24,
+    "pre": 17958,
+    "post": 11945,
+    "gap": 4479,
+    "tail": 1706
+   }
+  },
+  "28_swell_attack_vibe": {
+   "strike": {
+    "cost": 64653,
+    "checks": 18,
+    "pre": 32897,
+    "post": 10964,
+    "gap": 4325,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 52262,
+    "checks": 18,
+    "pre": 20546,
+    "post": 10921,
+    "gap": 4327,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 52093,
+    "checks": 18,
+    "pre": 20386,
+    "post": 10912,
+    "gap": 4327,
+    "tail": 1706
+   }
+  },
+  "29_water_droplet_vibe": {
+   "strike": {
+    "cost": 96354,
+    "checks": 18,
+    "pre": 26137,
+    "post": 49423,
+    "gap": 4327,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 83299,
+    "checks": 18,
+    "pre": 15452,
+    "post": 47052,
+    "gap": 4327,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 83284,
+    "checks": 18,
+    "pre": 15452,
+    "post": 47037,
+    "gap": 4327,
+    "tail": 1706
+   }
+  },
+  "30_water_glass": {
+   "strike": {
+    "cost": 114275,
+    "checks": 24,
+    "pre": 37634,
+    "post": 49893,
+    "gap": 4327,
+    "tail": 1707
+   },
+   "after": {
+    "cost": 89741,
+    "checks": 24,
+    "pre": 15452,
+    "post": 47540,
+    "gap": 4327,
+    "tail": 1706
+   },
+   "held": {
+    "cost": 89712,
+    "checks": 24,
+    "pre": 15452,
+    "post": 47511,
+    "gap": 4327,
+    "tail": 1706
+   }
+  }
+ },
+ "max": {
+  "pre": 52201,
+  "post": 49893,
+  "unc": 87527,
+  "cost": 121828
+ }
+}

@@ -1,0 +1,185 @@
+"""Audit of the measured-deadline proposal (docs/stability/edge.md on stab/v0.58, "What would settle it", item 2, as
+revised under "Measured after"): FASCIA's deadline at  P - TAIL - POST - P/64 , POST the time from FASCIA's last
+deadline check to OURS_END on a block, held at its peak and eased by 1/4096 a block (as TAIL is).
+
+Nothing in the DSP code is changed. Every `R8 = EMUCLK;` in fascia.asm is hooked (as the runner's fsingle does) and
+each read is logged with its kind: before (a walk voice begins), after (its cost), end (end_mark), dead (a deadline
+check). With --rule post the clock a deadline check reads is moved by  max(HARD, LIMIT) - D , so the check, which
+compares against max(HARD, LIMIT), fires exactly when the clock passes D = P - TAIL - POST - P/64; POST is kept here
+in Python by the proposal's rule from the block before. The admission tests are the tree's own (against HARD).
+--rule today leaves the clock alone (the deadline at HARD) and only measures.
+
+    PYTHONPATH=src ../pypy-venv/bin/python -u scripts/audit_post.py --repo . --image ../Digitone_II_OS1.11.syx \
+        [--scene f|fc|cf|ff] [--k 1] [--tail 328000] [--entries 183000,215000] [--gmode 2] [--rule today|post]
+        [--post0 0] [--nb 40] [--every 8] [--json OUT.json]
+
+Scenes: f one FASCIA voice (the vibraphone) on track 0; fc the same with a CONTOUR voice on track 1 struck at
+--cstrike (default block 20) ; ff two FASCIA voices (tracks 0 and 1, the second struck at --cstrike).
+"""
+import json, sys, pathlib
+args = sys.argv[1:]
+def opt(name, default):
+    if name in args:
+        i = args.index(name); v = args[i + 1]; del args[i:i + 2]; return v
+    return default
+A = dict(scene=opt("--scene", "f"), K=float(opt("--k", "1")), tail=int(opt("--tail", "328000")),
+         entries=[int(x) for x in opt("--entries", "183000").split(",")], gmode=int(opt("--gmode", "2")),
+         rule=opt("--rule", "today"), post0=int(opt("--post0", "0")), nb=int(opt("--nb", "40")),
+         every=int(opt("--every", "8")), cstrike=int(opt("--cstrike", "20")), patch=opt("--patch", "03_vibraphone"),
+         cheavy=int(opt("--cheavy", "0")), floor=int(opt("--floor", "0")), e0=int(opt("--e0", "0")), rise=int(opt("--rise", "0")),
+         fired=int(opt("--fired", "0")), adm=int(opt("--adm", "0")))
+OUT, REPO = opt("--json", ""), pathlib.Path(opt("--repo", "."))
+sys.path.insert(0, str(REPO / "scripts")); sys.path.insert(0, str(REPO / "src"))
+import sharc_waverider_m5 as M  # noqa: E402
+
+SRC = r'''
+def _aud_sites():
+    name = "fascia"
+    spec = json.loads((SHARC / f"{name}.json").read_text(encoding="utf-8"))
+    raw = [ln for ln in (SHARC / f"{name}.asm").read_text().splitlines()]
+    src = [(ln.split("//", 1)[0].strip(), ln) for ln in raw]
+    src = [(c, ln) for c, ln in src if c and not c.startswith(".") and not c.endswith(":")]
+    offs = spec["instruction_offsets"]
+    base = int(spec["load_sw"], 0) if isinstance(spec["load_sw"], str) else spec["load_sw"]
+    out = {}
+    for k, (c, ln) in enumerate(src):
+        if c != "R8 = EMUCLK;":
+            continue
+        nxt = src[k + 1][0]
+        kind = ("dead" if "deadline" in ln else "before" if nxt == "DM(0x2de00c) = R8;" else
+                "after" if nxt == "R9 = DM(0x2de00c);" else "end" if nxt == "DM(0x2de028) = R8;" else "other")
+        out[base + offs[k + 1] // 2] = (kind, k)
+    return out
+
+
+def step_aud_post(init, sound, machines):
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    from dnfw.contour import bench as CB
+    a = AUD
+    P, K, TAILP = 666_667, a["K"], a["tail"]
+    fsites = _aud_sites()
+    other = (set(_after_emuclk("perc")) | set(_after_emuclk("smp"))) - set(fsites)
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    bell = (fsc_audition()[a["patch"]][0], 60.0, 1.0)
+    nb, every = a["nb"], a["every"]
+    strikes = [b for b in range(nb) if b % every == 2]
+    res = {}
+    for E in a["entries"]:
+        b_now = {"b": 0}
+        rows = {}
+        st = {"post": float(a["post0"]), "D": None}
+
+        def ent(E=E):
+            return a["e0"] if (a["e0"] and b_now["b"] < a["rise"]) else E
+
+        def now(r):
+            return int(base_of() + K * getattr(r, "steps_n", 0))
+
+        def base_of():
+            return (b_now["b"] + 1) * P
+
+        def mk(site):
+            kind, k = fsites[site]
+
+            def h(r, kind=kind, k=k, E=E):
+                t = now(r)
+                rel = t - (base_of() - ent())
+                rows[b_now["b"]]["ev"].append((kind, k, rel))
+                if kind == "dead" and a["rule"] == "post":
+                    hm = max(m2.word(r.state, G.HARD), m2.word(r.state, G.LIMIT))
+                    D = int(P - TAILP - max(st["post"], a["floor"]) - P // 64)
+                    st["D"] = D
+                    rows[b_now["b"]]["line"] = D
+                    t += hm - D
+                elif kind == "dead":
+                    rows[b_now["b"]]["line"] = max(m2.word(r.state, G.HARD), m2.word(r.state, G.LIMIT))
+                elif kind in ("before", "after") and a["rule"] == "post" and a["adm"]:
+                    hm = max(m2.word(r.state, G.HARD), m2.word(r.state, G.LIMIT))
+                    t += hm - int(P - TAILP - max(st["post"], a["floor"]) - P // 64)
+                r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(t & 0xFFFFFFFF)
+            return h
+
+        def clock(r):
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(now(r) & 0xFFFFFFFF)
+
+        def at_perc(r, E=E):
+            b = b_now["b"]
+            if b > 0 and b - 1 in rows:
+                pr = rows[b - 1]
+                end = (m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF
+                pr["end"] = end - (1 << 32) if end >> 31 else end
+                pr["kills"] = m2.word(r.state, G.KILLS)
+                pr["skips"] = m2.word(r.state, G.SKIPS)
+                pr["hard"] = m2.word(r.state, G.HARD)
+                dead = [e for e in pr["ev"] if e[0] == "dead"]
+                st["post"] -= st["post"] / 4096.0
+                if dead:
+                    hm_ = pr.get("line")
+                    fired = [e for e in dead if hm_ is not None and e[2] > hm_]
+                    pr["fired_at"] = fired[0][2] if fired else None
+                    pr["post_fired"] = pr["end"] - fired[0][2] if fired else None
+                    ref = fired[0][2] if (fired and a["fired"]) else dead[-1][2]
+                    pr["post_read"] = pr["end"] - ref
+                    st["post"] = max(st["post"], pr["post_read"])
+                pr["post_held"] = int(st["post"])
+            rows[b] = {"ev": [], "D": st["D"]}
+            m2.poke(r.state, G.TAIL, TAILP)
+            m2.poke(r.state, G.MARK0, (base_of() - ent()) & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, now(r) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, SMg.SETS_MAGIC)
+            m2.poke(r.state, sets + 4, a["gmode"])
+        hooks = {dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in other})
+        hooks.update({s_: mk(s_) for s_ in fsites})
+
+        def fb(b):
+            b_now["b"] = b
+            tr = (0,) if b in strikes else ()
+            if a["scene"] == "f":
+                return fsc_frame(sound, machines, {0: bell}, trig=tr)
+            if a["scene"] == "ff":
+                return fsc_frame(sound, machines, {0: bell, 1: (bell[0], 67.0, 1.0)}, trig=tr + ((1,) if b == a["cstrike"] else ()))
+            kn = _ctr_heavy() if a["cheavy"] else CB.panel_knobs()
+            return ct_frame(sound, machines, {1: (kn, 48.0)}, trig=tr + ((1,) if b == a["cstrike"] else ()),
+                            fascias={0: bell})
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        rr.pop("state", None)
+        heard = [b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b] and V.peak(rr["fsc"][b][0]["out"]) > 1e-5 for b in range(nb)]
+        table = []
+        for b in sorted(rows):
+            r_ = rows[b]
+            if "end" not in r_:
+                continue
+            dead = [e[2] for e in r_["ev"] if e[0] == "dead"]
+            bef = [e[2] for e in r_["ev"] if e[0] == "before"]
+            aft = [e[2] for e in r_["ev"] if e[0] == "after"]
+            table.append({"b": b, "strike": b in strikes, "heard": bool(heard[b]), "end": r_["end"], "over": r_["end"] - (P - TAILP),
+                          "checks": len(dead), "first_check": dead[0] if dead else None, "last_check": dead[-1] if dead else None,
+                          "post_read": r_.get("post_read"), "line": r_.get("line"), "fired_at": r_.get("fired_at"), "post_fired": r_.get("post_fired"), "dead_times": dead, "post_held": r_.get("post_held"), "D": r_["D"], "hard": r_["hard"],
+                          "kills": r_["kills"], "skips": r_["skips"], "before": bef, "after": aft, "ev": [(e[0], e[1], e[2]) for e in r_["ev"] if e[0] != "dead"]})
+        worst = max(t["end"] for t in table)
+        started = sum(1 for s_ in strikes if any(heard[s_:s_ + 3]))
+        k0 = 0
+        for t in table:
+            t["killed"] = t["kills"] != k0; k0 = t["kills"]
+        res[f"ENTRY {E}"] = {"started": started, "strikes": len(strikes), "worst_end": worst, "P - TAIL": P - TAILP,
+                             "worst over P - TAIL": worst - (P - TAILP), "heard_blocks": sum(heard),
+                             "blocks_killed": sum(t["killed"] for t in table), "ok": bool(rr["ok"]), "table": table}
+        print(f"    post {a['scene']} K {K} {a['rule']} ENTRY {E}: started {started}/{len(strikes)}, heard {sum(heard)}/{nb}, "
+              f"killed blocks {res[f'ENTRY {E}']['blocks_killed']}, worst end {worst} = P - TAIL {worst - (P - TAILP):+d}", flush=True)
+        for t in table:
+            print(f"      b{t['b']:3d} {'S' if t['strike'] else ' '}{'h' if t['heard'] else '.'}{'K' if t['killed'] else ' '} end {t['end']:7d} ({t['over']:+7d}) "
+                  f"checks {t['checks']:2d} first {t['first_check']} last {t['last_check']} line {t['line']} fired {t['fired_at']} post {t['post_read']} (from the firing check {t['post_fired']}) held {t['post_held']} "
+                  f"voices {[(x, y - x) for x, y in zip(t['before'], t['after'])]} ev {[(e[0][0], e[1], e[2]) for e in t['ev']]}", flush=True)
+    AUD_RES.update(res)
+    return {"ok": True, "checks": {}, "numbers": {k: {kk: vv for kk, vv in v.items() if kk != "table"} for k, v in res.items()}}
+'''
+RES = {}
+M.AUD, M.AUD_RES = A, RES
+exec(compile(SRC, "step_aud_post", "exec"), M.__dict__)
+M.step_fsingle = M.step_aud_post
+rc = M.main(args + ["--steps", "fsingle", "--no-selmap", "--tag", "audPOST"])
+if OUT:
+    pathlib.Path(OUT).write_text(json.dumps({"args": A, "results": RES}, indent=1, default=str))
+sys.exit(rc)
