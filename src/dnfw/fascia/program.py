@@ -141,6 +141,7 @@ VOICE_WORDS = VOICE.n
 # (G-C1, G-C2): STRATA's heaviest strike is 93,367, so STRATA_FLOOR 108,000 (an underestimated floor can run the
 # frame over); LIGATURE's 37,690, so 44,000 (it was booked the default 60,000). FASCIA keeps 60,000 (its heaviest
 # audition patch strikes at 94,510): it has played on units since v0.45 under it; a measured reserve first
+FADE_ON_CHANGE = True            # v0.58 (the auditor's F11): a machine change fades the old voice out over one block
 LIGHT_FLOOR = 30_000
 STRATA_FLOOR = 108_000
 # RIFT v0.43: JUNCTION in DIGIDRUM's slot: its floor from its rprof (set after it, below)
@@ -4347,6 +4348,30 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.sti(STP.VOICE["magic"], 2, 0)            # RIFT v0.41: and STRATA's
     p.sti(CNP.VOICE["magic"], 2, 0)            # RIFT: and CONTACT's (the FX machine; CHORUS's the same word)
     assert CHP.VOICE["magic"] == CNP.VOICE["magic"]
+    if FADE_ON_CHANGE:
+        # v0.58 (the Stability Auditor's F11, "a click when switching"): a machine change cut the old voice from its
+        # last sample to nothing in one sample. On the change's block, unless the slot is struck on it, the old
+        # voice's last sample (LASTS, if it ran the block before) fades to 0 over the block (CLICKLESS's ramp) and the
+        # new machine starts on the next block, 0.67 ms later. A strike on the change's block plays at once, as before
+        from ..perc import guard as _Gf
+        p.ld(0, TRIG_WORD)
+        p.lsh(0, 0, -16)
+        p.iconst(1, 1)
+        p.ld(9, L.C["t"])
+        PP._shift_by(p, 1, 9)
+        p.iop(0, 0, "AND", 1)
+
+        def fade_and_wait():
+            p.ld(9, L.C["t"])
+            p.lsh(12, 9, 2)
+            p.iconst(11, BUFFERS)
+            p.iop(12, 11, "+", 12)
+            p.seti(1, 12)
+            p.ldi(9, 0, 1)
+            p.seti(4, 9, "the slot's buffer")
+            _Gf.fade_lasts(p, L.C["t"])
+            p.jump("", nxt)
+        p.ifz(0, "EQ", fade_and_wait)
     p.place(changed)
     PP.raw_type(p, 2)
     p.ipass(0, 2)

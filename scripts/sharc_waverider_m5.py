@@ -897,6 +897,8 @@ def main(argv=None):
                                 lambda: step_dcrush(warm(), sound, machines)),
                                ("f23", "the Stability Auditor's F23: a held SPALL or CONTOUR voice whose cost jumps mid-note (light knobs, then the heaviest): our part of every frame ends before P - TAIL at a tight entry (stabilization)",
                                 lambda: step_f23(warm(), sound, machines)),
+                               ("fsingle", "a tester's unit (2026-12-11): one FASCIA track, VOICES 1, a note every 8 blocks at a unit-like entry and tail: every note starts where the frame has room for it under HARD; our part ends by P - TAIL (v0.58)",
+                                lambda: step_fsingle(warm(), sound, machines)),
                                ("jorgan", "the owner's 2026-12-11 pattern: six JUNCTION tracks on a beat and a 4-note ORGAN chord: the chord never thinned while the frame has room (stabilization, the budget's stage 1)",
                                 lambda: step_jorgan(warm(), sound, machines)),
                                ("dhold", "a held SILT note left out three times far apart plays on; in a row, stopped (RIFT v0.48)",
@@ -6057,6 +6059,60 @@ def step_f23(init, sound, machines) -> dict:
             out[key] = {"ok": ok, "worst_end": worst, "limit": P - TAILP, "heard_blocks": heard, "ends_after_jump": ends[jump - 2:jump + 6]}
             checks[f"{key}{' (BUDGET)' if G.BUDGET else ''}: our part ends by P - TAIL on every block (worst {worst})"] = ok
             print(f"    f23 {key}: worst end {worst} (limit {P - TAILP}), heard {heard}/{nb}, ends at the jump {out[key]['ends_after_jump']}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+def step_fsingle(init, sound, machines) -> dict:
+    """v0.58 (a tester's unit, 2026-12-11, #claude-troubleshooting-rift: one FASCIA track, VOICES 1, a note on every
+    step; GUARD OFF plays every note clean, SAFE and LOOSE start none): FASCIA's bell on track 0, struck every 8
+    blocks, 64 blocks; K 3, a tail of 0.29 P poked, the frame's start moved back by ENTRY (120,000 to 260,000). Per
+    entry: the strikes heard (a note sounds within two blocks of its strike) and our part's latest end. With
+    guard.BUDGET_STRIKE the strike is tested against HARD; every note must start at the entries where its floor fits
+    under HARD, and our part must end by P - TAIL on every block."""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    P, K, TAILP = 666_667, 3, 193_333
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    bell = (fsc_audition()["01_tubular_bell"][0], 60.0, 1.0)
+    nb, every = 64, 8
+    strikes = [b for b in range(nb) if b % every == 2]
+    out, checks = {}, {}
+    for E in (120_000, 160_000, 200_000, 230_000, 260_000):
+        b_now = {"b": 0}
+        ends = []
+
+        def clock(r):
+            base = (b_now["b"] + 1) * P
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r, E=E):
+            if b_now["b"] > 0:
+                ends.append(((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF))
+            m2.poke(r.state, G.TAIL, TAILP)
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, (base - E) & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, SMg.SETS_MAGIC)
+            m2.poke(r.state, sets + 4, 0)            # SAFE
+        hooks = {dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+
+        def fb(b):
+            b_now["b"] = b
+            return fsc_frame(sound, machines, {0: bell}, trig=(0,) if b in strikes else ())
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        rr.pop("state", None)
+        heard_b = [b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b] and V.peak(rr["fsc"][b][0]["out"]) > 1e-5
+                   for b in range(nb)]
+        started = sum(1 for s_ in strikes if any(heard_b[s_:s_ + 3]))
+        worst = max(ends) if ends else None
+        key = f"ENTRY {E}"
+        out[key] = {"started": started, "strikes": len(strikes), "worst_end": worst, "limit": P - TAILP}
+        checks[f"{key}: our part ends by P - TAIL on every block (worst {worst})"] = bool(rr["ok"] and worst is not None and worst <= P - TAILP)
+        if E <= 160_000:
+            checks[f"{key}: every note starts ({started} of {len(strikes)})"] = started == len(strikes)
+        print(f"    fsingle {key}: started {started}/{len(strikes)}, worst end {worst} (limit {P - TAILP})", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 

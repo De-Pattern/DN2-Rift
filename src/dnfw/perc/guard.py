@@ -139,6 +139,7 @@ SKIPS_PREV = GUARD + 0x38
 # > HARD leaves it out (CLICKLESS's fade). No LIMIT test, no rest rule (REST_HOLD/REST_KEEP), so a sounding voice is
 # never thinned while the frame still has room (the owner, 2026-12-11 15:20: an ORGAN chord ducking with six JUNCTION
 # tracks). Admission at the strike comes next. Off: v0.56's guard, byte for byte.
+BUDGET_STRIKE = True             # v0.58: a strike is tested against HARD under BUDGET (False: against LIMIT, v0.57)
 EASE_WHOLE = False               # REVIEW-v0.57 G-B1's easing of WHOLE: tried, unsafe (see skipped())
 BUDGET = True                    # on from stab/v0.57 (2026-12-11, after jorgan, f23 and the guard scenes); False: v0.56's guard
 TRIGPREV = 0x2DE174              # RIFT v0.55: nonzero: a slot was struck within STRIKE_QUIET blocks (keep_triggers)
@@ -836,7 +837,12 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                     p.ld(13, HARD)
                     p.iop(9, 9, "-", 13)
                 p.if_(11, "EQ", 13, same, kind="i")
-            p.ifz(10, "EQ", budget_sounding)
+            def budget_strike():               # v0.58 (a tester's unit, 2026-12-11: GUARD OFF plays one FASCIA voice
+                p.ld(13, LIMIT)                # clean, SAFE and LOOSE never start its notes): a strike is tested against
+                p.iop(9, 9, "+", 13)           # HARD, as a sounding voice is, not LIMIT; its expectation (the machine's
+                p.ld(13, HARD)                 # floor, or its last cost grown) is unchanged. R9 + LIMIT - HARD
+                p.iop(9, 9, "-", 13)
+            p.ifz(10, "EQ", budget_sounding, budget_strike if BUDGET_STRIKE else None)
         # (with BUDGET the rest rule below stays: a voice the last resort leaves out on two blocks rests REST_HOLD and
         # comes back, as v0.56's; stealing it instead (STEAL_AT 2, tried in the runner's jorgan at K 3) ended the whole
         # chord for good, Q-R-12's fault again: steals wait for admission at the strike)
@@ -1263,6 +1269,40 @@ def keep_struck(p) -> None:
         p.st(KEPT, 11)
     p.ifz(8, "NE", counted)
 
+def fade_lasts(p, t_word: int) -> None:
+    """RIFT v0.48 / v0.53: the slot's block (I4 its buffer) a fade from the voice's last sample (LASTS, when it ran
+    the block before; once, then 0) to 0 over the block. Shared by skipped() and, from v0.58, the walk's machine
+    change (the auditor's F11). Clobbers R8-R12, I5."""
+    # RIFT v0.48: a SHORT_STAMPS voice left out fades from its last sample (LASTS: the last block it ran; read
+    # once, then 0) to 0 over the block, instead of a step to 0. A last sample not finite or 2 or more
+    # in size (its bits' magnitude, so a NaN or an inf counts) starts the ramp from 0: silence, as before
+    p.comment("v0.48: a fade from the voice's last sample to 0 over this block")
+    p.ld(9, t_word)
+    p.lsh(9, 9, 2)
+    p.iconst(12, LASTS)
+    p.iop(9, 12, "+", 9)
+    p.seti(5, 9)
+    p.ldi(8, 0, 5, "its last sample (LASTS: the last block it ran)")
+    p.iconst(12, 0)
+    p.sti(0, 5, 12)                        # once: a second block left out is silent
+    # (the review's G-B4: only when it ran the block before; else LASTS is an earlier note's: silence)
+    p.iconst(10, AT - LASTS)
+    p.iop(10, 10, "+", 9)
+    p.seti(5, 10)
+    p.ldi(10, 0, 5, "the block it last ran")
+    p.inc(10)                          # RIFT v0.56: was R12 = 1; R10 += R12
+    p.ld(11, BLOCKS)
+    p.if_(10, "NE", 11, lambda: p.iconst(8, 0), kind="i")
+    p.iconst(12, 0x7FFFFFFF)
+    p.e("R9 = R8 AND R12;")
+    p.iconst(12, 0x40000000)
+    p.e("COMP(R9, R12);", "|x| >= 2, inf or NaN: from 0")
+    p.e("IF GE R8 = R8 XOR R8;")
+    p.fconst(12, 1.0 / 32.0)
+    p.e("F9 = F8 * F12;", "a 32nd a sample")
+    p.loop(COUNT, 16, lambda: [(p.e("F8 = F8 - F9;"), p.stpost(4, 8)) for _ in range(2)])   # (RIFT v0.53: two a pass)
+
+
 def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, rest_blocks: int = 0,
             strikes: int | None = None, steal_at: int = 1, struck: int | None = None, stop=None,
             stamped: bool = False, trig: int | None = None, short: bool = False) -> None:
@@ -1425,34 +1465,8 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
         return
 
     def ramp():
-        # RIFT v0.48: a SHORT_STAMPS voice left out fades from its last sample (LASTS: the last block it ran; read
-        # once, then 0) to 0 over the block, instead of a step to 0. A last sample not finite or 2 or more
-        # in size (its bits' magnitude, so a NaN or an inf counts) starts the ramp from 0: silence, as before
-        p.comment("v0.48: a fade from the voice's last sample to 0 over this block")
-        p.ld(9, t_word)
-        p.lsh(9, 9, 2)
-        p.iconst(12, LASTS)
-        p.iop(9, 12, "+", 9)
-        p.seti(5, 9)
-        p.ldi(8, 0, 5, "its last sample (LASTS: the last block it ran)")
-        p.iconst(12, 0)
-        p.sti(0, 5, 12)                        # once: a second block left out is silent
-        # (the review's G-B4: only when it ran the block before; else LASTS is an earlier note's: silence)
-        p.iconst(10, AT - LASTS)
-        p.iop(10, 10, "+", 9)
-        p.seti(5, 10)
-        p.ldi(10, 0, 5, "the block it last ran")
-        p.inc(10)                          # RIFT v0.56: was R12 = 1; R10 += R12
-        p.ld(11, BLOCKS)
-        p.if_(10, "NE", 11, lambda: p.iconst(8, 0), kind="i")
-        p.iconst(12, 0x7FFFFFFF)
-        p.e("R9 = R8 AND R12;")
-        p.iconst(12, 0x40000000)
-        p.e("COMP(R9, R12);", "|x| >= 2, inf or NaN: from 0")
-        p.e("IF GE R8 = R8 XOR R8;")
-        p.fconst(12, 1.0 / 32.0)
-        p.e("F9 = F8 * F12;", "a 32nd a sample")
-        p.loop(COUNT, 16, lambda: [(p.e("F8 = F8 - F9;"), p.stpost(4, 8)) for _ in range(2)])   # (RIFT v0.53: two a pass)
+        fade_lasts(p, t_word)
+
     if CLICKLESS:                              # RIFT v0.53: every machine's left-out block fades from its last sample
         ramp()
         return
