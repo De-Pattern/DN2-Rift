@@ -27,3 +27,23 @@ machine back within a rest), grest PASS. The quarter is reconsidered for v0.58 t
 The same run's memmap step named two spans of fascia's as new: 0x2de034-0x2de03c (QUIET_N, SKIPS_PREV; F21/F26)
 and 0x2de0e4-0x2de0e8 (GMODE, read by `_budget_quarter`, G-C1). Both reviewed and added to
 `docs/memmap-footprint.json`.
+
+## After the laptop gate's second run (2026-12-12)
+
+The run on 05c5fd971 stopped at step 50, SHARC `gfloor`, at the check "(b) the control: SAFE leaves that sounding
+voice out". The scene pokes LIMIT only. Under BUDGET a sounding voice is tested against HARD, so with LIMIT low and HARD
+untouched SAFE now keeps it. That is the intended rule, not a fault. The control now pokes HARD to the same room under
+BUDGET, which is v0.56's test. The same run's memmap named smp's DROPS word (0x2de170) as new.
+
+Before the third run every SHARC part from `gfloor` to the end was run here under `sharc_memmap.py`. Two more fixes
+came out of that:
+- **`chorus` beside fifteen FASCIA:** 182 skips with CHORUS against 174 without, with "at most one more" as the bound.
+  Under BUDGET, SKIPS counts each block a sounding voice is left out, so the bound is now one voice a block (16 over the
+  run).
+- **New memory, all reviewed and added to `docs/memmap-footprint.json`:**
+  - fascia's and mverb's BLOWN_COUNT (W-B1).
+  - smp's DROPS.
+  - The RUBBER magic word of every slot, written by the sanitizer's wipe (F10 extended the sanitize scene to sample
+    slots).
+
+Every part passes.
