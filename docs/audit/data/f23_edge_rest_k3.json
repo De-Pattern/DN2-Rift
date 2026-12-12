@@ -1,0 +1,280 @@
+{
+ "STRATA K 3": {
+  "X (WHOLE before the jump)": 128517,
+  "Y at the jump": 171054,
+  "Y worst after": 173310,
+  "HARD": 431715,
+  "LIMIT": 390048,
+  "P - TAIL": 473334,
+  "latest entry that lets it in": 220234,
+  "first found that does not": 221367,
+  "worst end": 478594,
+  "over P - TAIL by": 5260,
+  "over HARD by": 46879,
+  "Y - 1.25 X": 10408,
+  "trail": [
+   {
+    "E": 295000,
+    "ran at the jump": false,
+    "ran the block before": false,
+    "end": 383224,
+    "ends": [
+     383224,
+     383224,
+     383224,
+     383224,
+     383224,
+     383224
+    ],
+    "skipped": "..........sssssssssssssssssssssssssssssssssssssssssssssssss"
+   },
+   {
+    "E": 222500,
+    "ran at the jump": false,
+    "ran the block before": false,
+    "end": 310724,
+    "ends": [
+     310724,
+     310724,
+     310724,
+     310724,
+     310724,
+     310724
+    ],
+    "skipped": "..........sssssssssssssssssssssssssssssssssssssssssssssssss"
+   },
+   {
+    "E": 186250,
+    "ran at the jump": true,
+    "ran the block before": true,
+    "end": 444610,
+    "ends": [
+     402151,
+     402073,
+     444610,
+     274345,
+     274453,
+     274432
+    ],
+    "skipped": "..........sssssssssssssssssssssssssssssssss............ssss"
+   },
+   {
+    "E": 204375,
+    "ran at the jump": true,
+    "ran the block before": true,
+    "end": 462735,
+    "ends": [
+     420276,
+     420198,
+     462735,
+     292470,
+     292578,
+     292557
+    ],
+    "skipped": "..........sssssssssssssssssssssssssssssssss............ssss"
+   },
+   {
+    "E": 213437,
+    "ran at the jump": true,
+    "ran the block before": true,
+    "end": 471797,
+    "ends": [
+     429338,
+     429260,
+     471797,
+     301532,
+     301640,
+     301619
+    ],
+    "skipped": "..........sssssssssssssssssssssssssssssssss............ssss"
+   },
+   {
+    "E": 217968,
+    "ran at the jump": true,
+    "ran the block before": true,
+    "end": 476328,
+    "ends": [
+     433869,
+     433791,
+     476328,
+     306063,
+     306171,
+     306150
+    ],
+    "skipped": "..........sssssssssssssssssssssssssssssssss............ssss"
+   },
+   {
+    "E": 220234,
+    "ran at the jump": true,
+    "ran the block before": true,
+    "end": 478594,
+    "ends": [
+     436135,
+     436057,
+     478594,
+     308329,
+     308437,
+     308416
+    ],
+    "skipped": "..........sssssssssssssssssssssssssssssssss............ssss"
+   },
+   {
+    "E": 221367,
+    "ran at the jump": false,
+    "ran the block before": false,
+    "end": 309591,
+    "ends": [
+     309591,
+     309591,
+     309591,
+     309591,
+     309591,
+     309591
+    ],
+    "skipped": "..........sssssssssssssssssssssssssssssssssssssssssssssssss"
+   }
+  ],
+  "BUDGET": true,
+  "rest first": true,
+  "skipped, the run at 150,000": "..........sssssssssssssssssssssssssssssssss................"
+ },
+ "SPALL K 3": {
+  "X (WHOLE before the jump)": 25395,
+  "Y at the jump": 52941,
+  "Y worst after": 53424,
+  "HARD": 431715,
+  "LIMIT": 390048,
+  "P - TAIL": 473334,
+  "latest entry that lets it in": 323319,
+  "first found that does not": 324452,
+  "worst end": 463557,
+  "over P - TAIL by": -9777,
+  "over HARD by": 31842,
+  "Y - 1.25 X": 21198,
+  "trail": [
+   {
+    "E": 295000,
+    "ran at the jump": true,
+    "ran the block before": true,
+    "end": 435238,
+    "ends": [
+     407692,
+     407692,
+     435238,
+     435028,
+     435505,
+     435721
+    ],
+    "skipped": "..........sssssssssssssssssssssssssssssssss................"
+   },
+   {
+    "E": 367500,
+    "ran at the jump": false,
+    "ran the block before": false,
+    "end": 455718,
+    "ends": [
+     455718,
+     455718,
+     455718,
+     455718,
+     455718,
+     455718
+    ],
+    "skipped": "..........sssssssssssssssssssssssssssssssssssssssssssssssss"
+   },
+   {
+    "E": 331250,
+    "ran at the jump": false,
+    "ran the block before": false,
+    "end": 419465,
+    "ends": [
+     419465,
+     419465,
+     419465,
+     419465,
+     419465,
+     419465
+    ],
+    "skipped": "..........sssssssssssssssssssssssssssssssssssssssssssssssss"
+   },
+   {
+    "E": 313125,
+    "ran at the jump": true,
+    "ran the block before": true,
+    "end": 453363,
+    "ends": [
+     425817,
+     425817,
+     453363,
+     401205,
+     401313,
+     401292
+    ],
+    "skipped": "..........sssssssssssssssssssssssssssssssss............ssss"
+   },
+   {
+    "E": 322187,
+    "ran at the jump": true,
+    "ran the block before": true,
+    "end": 462425,
+    "ends": [
+     434879,
+     434879,
+     462425,
+     410267,
+     410375,
+     410354
+    ],
+    "skipped": "..........sssssssssssssssssssssssssssssssss............ssss"
+   },
+   {
+    "E": 326718,
+    "ran at the jump": false,
+    "ran the block before": false,
+    "end": 414933,
+    "ends": [
+     414933,
+     414933,
+     414933,
+     414933,
+     414933,
+     414933
+    ],
+    "skipped": "..........sssssssssssssssssssssssssssssssssssssssssssssssss"
+   },
+   {
+    "E": 324452,
+    "ran at the jump": false,
+    "ran the block before": false,
+    "end": 412667,
+    "ends": [
+     412667,
+     412667,
+     412667,
+     412667,
+     412667,
+     412667
+    ],
+    "skipped": "..........sssssssssssssssssssssssssssssssssssssssssssssssss"
+   },
+   {
+    "E": 323319,
+    "ran at the jump": true,
+    "ran the block before": true,
+    "end": 463557,
+    "ends": [
+     436011,
+     436011,
+     463557,
+     411399,
+     411507,
+     411486
+    ],
+    "skipped": "..........sssssssssssssssssssssssssssssssss............ssss"
+   }
+  ],
+  "BUDGET": true,
+  "rest first": true,
+  "skipped, the run at 150,000": "..........sssssssssssssssssssssssssssssssss................"
+ }
+}
