@@ -81,7 +81,7 @@ voice heard whole on every block.
 | F26 one left-out block ends every released tail quiet for 43 ms | **taken** (the auditor's rule, as tried): QUIET_N falls 180 a skipped block, never under 64, back to 1,500 on a block with no skip | |
 | F27 jorgan judges BUDGET only with no tail (K 2, tail 0.29 P: two voices still rest) | **taken as a correction of the claim**: the release note says "much less ducking", not "no ducking"; the judged case stays K 2 without a tail until the owner's FUNC reading (A8) sets the scene's K and tail | |
 | F28 | withdrawn by the auditor (the sample voices run before the walk); TAKEN A6's order corrected here: the sample voices and SMEAR run between our entry and the first walk voice | |
-| F29 the kept window's test has no quarter (STRATA past P - TAIL at K 3 after a rest) | **taken** before this report arrived, as REVIEW-v0.57 G-B2: under BUDGET `tested()` asks WHOLE x 1.25 | the auditor's own scratch run shows the quarter in `tested()` brings STRATA to -26,453 |
+| F29 the kept window's test has no quarter (STRATA past P - TAIL at K 3 after a rest) | **deferred** (corrected 2026-12-12): taken as REVIEW-v0.57 G-B2, then put behind `guard.KEPT_QUARTER`, off, for v0.57 (the gate's mixcut at K 3 silenced a held FASCIA for its whole note with it: G-B1's stale WHOLE). Open, with G-B1, for v0.58 | the auditor's own scratch run shows the quarter in `tested()` brings STRATA to -26,453 |
 | A8 which K is the unit | **owner's FUNC reading** (on his list) | |
 
 ## Owner and tester reports, 2026-12-12 00:45-02:10 ET
@@ -101,3 +101,15 @@ voice heard whole on every block.
   12 ... of the body loop only (`fascia/program.py` `deadline_f`), so the work outside the mode loop runs past HARD
   unchecked. Open: a deadline margin or a check outside the loop; for the auditor's next pass. fsingle stays out of
   the gate until then; f23 and jorgan are in the gate from v0.58 (`gate_sharc.GROUPS`).
+
+## Report 11 (2026-12-12 14:45 ET; decided 2026-12-12 15:20 ET)
+
+| item | decision | why |
+|---|---|---|
+| F30 FASCIA's strike floor under its real strikes; five patches with 24,000-50,000 instructions unchecked | **taken** (v0.58), in parts: (1) `EDGE_FASCIA` stays off; (2) **`DEAD_GATES`**: the deadline also checked after the exciters (before body A's coefficients), before body B and before the post stage, and body A's coefficients, body B and the post stage skipped on a met block (their output is the fade from the last sample anyway). 58 bytes of image. (3) The strike's expectation from the slot's own last strike (`STRIKE[t]`, in COST_PERC's free words): next, its own commit. (4) The scene (every audition patch at the latest entry, K 1.3 and 2): added with (3) | measured with the auditor's `audit_post.py` (below, once run) |
+| F31 POST counts the voices behind FASCIA | **taken**: the measured-deadline proposal as written is withdrawn (edge.md); if it comes back, POST is measured inside the voice | the auditor's numbers |
+| F32 POST at 0 at the start | **taken** with F31 (withdrawn) | |
+| F33 "the last check" is not the check that fired | **taken** with F31; the check skipped once dead is considered with (3) | |
+| F34 the strike test refuses, not the deadline; two edge.md lines wrong | **taken**: edge.md corrected; admission work moves to the strike's expectation (F30 (3)) | |
+| Ask 2: 17 free words (COST_PERC's 16, GUARD+0x3C, RES_I) | **taken**: COST_PERC's words for STRIKE[t]; `test_guard_words` to check no object names the old array | |
+| Ask 3: the raw TAIL reading beside the held one | **taken** for v0.58 (TAIL_R1 stored always, shown on the FUNC line) if the image has room; the tester asked about USB/Overbridge/effects | |

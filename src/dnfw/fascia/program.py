@@ -141,6 +141,11 @@ VOICE_WORDS = VOICE.n
 # (G-C1, G-C2): STRATA's heaviest strike is 93,367, so STRATA_FLOOR 108,000 (an underestimated floor can run the
 # frame over); LIGATURE's 37,690, so 44,000 (it was booked the default 60,000). FASCIA keeps 60,000 (its heaviest
 # audition patch strikes at 94,510): it has played on units since v0.45 under it; a measured reserve first
+DEAD_GATES = True                # RIFT v0.58 (the Stability Auditor's F30): the deadline also checked before body A's coefficients,
+                                 # before body B and before the post stage, and body B and the post stage skipped on a met block
+                                 # (five audition patches ran 24,000 to 50,000 instructions with no check). False: v0.57's checks
+POST_FIRST = 52_000               # RIFT v0.58: a slot's first post stage expected at WATR's measured 49,900 (K 1) and a little
+POST_CAP = 200_000               # RIFT v0.58: a post cost word read as at most this (garbage after a power-on is bounded)
 FADE_ON_CHANGE = False           # v0.58 (the auditor's F11): a machine change fades the old voice out over one block. OFF: skipping the new machine for the change's block breaks the runner's models (state not fresh on that block); to redo as a fade added after the new machine runs, with the models taught
 LIGHT_FLOOR = 30_000
 STRATA_FLOOR = 108_000
@@ -1149,18 +1154,87 @@ class FP(Gen):
         from ..perc import guard as G
         p, C = self.p, self.L.C
 
-        def check():
-            p.e("R8 = EMUCLK;", "the deadline")
-            p.ld(9, G.MARK0)
-            p.e("R8 = R8 - R9;")
-            p.ld(10, G.HARD)
-            p.ld(11, G.LIMIT)
-            p.iop(10, 10, "MAX", 11)
-            p.if_(8, "GT", 10, lambda: (G.count_kill(p), self.iset(self.V("dead"), 1)), kind="i")
+        check = self._fdl_check
         p.ld(0, C["idx"])
         p.iconst(1, 3)
         p.iop(1, 0, "AND", 1)
         p.ifz(1, "EQ", lambda: p.ifz(0, "NE", lambda: p.call("fdl", check)))   # (one copy: fascia.asm's room)
+
+    def _fdl_check(self) -> None:
+        """deadline_f's leaf (fdl): the clock against max(HARD, LIMIT); past it V('dead') = 1"""
+        from ..perc import guard as G
+        p = self.p
+        p.e("R8 = EMUCLK;", "the deadline")
+        p.ld(9, G.MARK0)
+        p.e("R8 = R8 - R9;")
+        p.ld(10, G.HARD)
+        p.ld(11, G.LIMIT)
+        p.iop(10, 10, "MAX", 11)
+        p.if_(8, "GT", 10, lambda: (G.count_kill(p), self.iset(self.V("dead"), 1)), kind="i")
+
+    def dl_now(self) -> None:
+        """RIFT v0.58 (the Stability Auditor's F30): the deadline checked here, between the voice's long stretches (the
+        exciters and body A's coefficients, the two bodies, the post stage), not only at every fourth mode. The same
+        leaf as deadline_f's. Emit only (the model's clock never moves); DEAD_GATES off: nothing"""
+        if DEADLINE and DEAD_GATES and not self.p.run:
+            self.p.call("fdl", self._fdl_check)
+
+    def dead_gate(self, body) -> None:
+        """RIFT v0.58 (F30): BODY only while the deadline has not been met this block (a met block's output is the fade
+        from its last sample whatever runs, so the rest is skipped and cannot run the frame late)"""
+        if DEADLINE and DEAD_GATES and not self.p.run:
+            self.dl_now()
+            self.icmp(self.V("dead"), "EQ", 0, body)
+        else:
+            body()
+
+    def post_gate(self) -> None:
+        """RIFT v0.58 (the Stability Auditor's F30: WATR's patches ran about 50,000 instructions after their last check,
+        more than P/16 under P - TAIL): the post stage runs only if the clock plus its own last cost on this slot
+        (guard.POSTC[t], at most POST_CAP; 0 on a slot's first note) stays under the deadline; then its cost is measured
+        again. Emit only. DEAD_GATES off: the stage as before"""
+        from ..perc import guard as G
+        p, C = self.p, self.L.C
+        if not (DEADLINE and DEAD_GATES and not p.run):
+            self.rt("post", lambda: self.post())
+            return
+
+        def slot_word():                        # I1 = POSTC + 4 t
+            p.ld(9, C["t"])
+            p.lsh(12, 9, 2)
+            p.iconst(11, G.POSTC)
+            p.iop(12, 11, "+", 12)
+            p.seti(1, 12)
+
+        def ahead():                            # the leaf fdla: R1 = the stage's expected cost
+            p.e("R8 = EMUCLK;", "the deadline, ahead of the post stage")
+            p.ld(9, G.MARK0)
+            p.e("R8 = R8 - R9;")
+            p.iop(8, 8, "+", 1)
+            p.ld(10, G.HARD)
+            p.ld(11, G.LIMIT)
+            p.iop(10, 10, "MAX", 11)
+            p.if_(8, "GT", 10, lambda: (G.count_kill(p), self.iset(self.V("dead"), 1)), kind="i")
+        slot_word()
+        p.ldi(1, 0, 1)
+        p.iconst(0, POST_FIRST)                 # (none measured on this slot yet: the heaviest post stage's, about WATR's)
+        p.ifz(1, "EQ", lambda: p.e("R1 = PASS R0;"))
+        p.iconst(0, POST_CAP)
+        p.iop(1, 1, "MIN", 0)
+        p.iconst(0, 0)
+        p.iop(1, 1, "MAX", 0)
+        p.call("fdla", ahead)
+
+        def run():
+            p.e("R8 = EMUCLK;", "the post stage's cost")
+            p.st(G.POST_T0, 8)
+            self.rt("post", lambda: self.post())
+            p.e("R8 = EMUCLK;")
+            p.ld(9, G.POST_T0)
+            p.e("R8 = R8 - R9;")
+            slot_word()
+            p.sti(0, 1, 8)
+        self.icmp(self.V("dead"), "EQ", 0, run)
 
     def _mstart(self) -> None:
         """u0 = I0's modes (from the body pointer word 'u2'), u1 = the coefficients"""
@@ -2606,11 +2680,15 @@ class FP(Gen):
         self.set(V("menv"), V("menv") * onepole(mn(c("c_inv_t60") * Kc(1.0 / 0.35), 20.0), blocks=True))
         self.flushw(V("menv"))
         # body A's coefficients, then its block
+        self.dl_now()                           # RIFT v0.58 (F30): after the exciters, before body A's coefficients
         self.set(c("lf0"), c("f0") * c("bend"))
         self.set(c("linv"), c("c_inv_t60"))
         self.set(c("lpos"), c("c_pos"))
         self.set_body("A")
-        self.rt("coeffs", lambda: self.coeffs())
+        if DEAD_GATES and DEADLINE and not p.run:   # RIFT v0.58 (F30): a met block skips body A's coefficients too
+            self.icmp(V("dead"), "EQ", 0, lambda: self.rt("coeffs", lambda: self.coeffs()))
+        else:
+            self.rt("coeffs", lambda: self.coeffs())
         # the forces: a driven exciter with pressure this block and gain >= 1e-4
         self.iset(ci("drv"), 0)
         self.iset(ci("fa"), 0)
@@ -2695,7 +2773,7 @@ class FP(Gen):
                 self.mloop("cnt0", sc)
             self.icmp(xm, "EQ", 3, trade)
             self.jloop(lambda: self.set(self.OBP(), J("OB")), obp=True)
-        self.icmp(V("kb"), "NE", OFF, body_b)
+        self.icmp(V("kb"), "NE", OFF, lambda: self.dead_gate(body_b))   # RIFT v0.58 (F30): checked before body B
         # y = oa + ob (+ bz)
         self.jloop(lambda: self.set(J("Y"), J("OA") + J("OB")))
         self.iflag(ci("bzon"), lambda: self.jloop(lambda: self.set(J("Y"), J("Y") + J("BZ"))))
@@ -2762,7 +2840,7 @@ class FP(Gen):
             self.set(c("tmp0"), Kc(kf("LIM_TH")) * recip(V("lim")))
             self.jloop(lambda: self.set(J("Z"), J("Z") * c("tmp0")))
         self.cmp(V("lim"), "GT", kf("LIM_TH"), guard)
-        self.rt("post", lambda: self.post())
+        self.post_gate()                        # RIFT v0.58 (F30): the post stage tested at its own last cost
 
         def rel():                              # RIFT v0.39: a bounded voice released: its fade
             self.set(c("tmp5"), V("rg"))

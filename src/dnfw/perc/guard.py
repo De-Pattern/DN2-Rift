@@ -45,6 +45,9 @@ AFTER = 0x2DE12C                 # idle_load.asm: AFTER, cumulative (MARK to the
 MARK = 0x2DE124                  # block_count.asm: EMUCLK at our entry
 IDLE_TOTAL = 0x2DE110            # idle_load.asm: the idle task's cycles, cumulative
 COST_PERC = GUARD + 0x40         # 16 words: each PERC slot's last cost, cycles
+POSTC = COST_PERC                # RIFT v0.58 (the auditor's F30, Ask 2): RIFT has no PERC walk; these 16 words hold each slot's
+                                 # FASCIA post stage's last cost (cycles), read before the stage against the deadline
+POST_T0 = GUARD + 0x3C           # RIFT v0.58: the post stage's start clock (transient, within one voice)
 COST_SMP = GUARD + 0x80          # 16 words: each sample slot's
 # v0.34: the output guard's record (docs/timing-model.md): which voice went non-finite and
 # where its memory first held a non-finite word, so the unit can say what poisons a voice
