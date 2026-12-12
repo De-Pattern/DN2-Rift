@@ -72,6 +72,14 @@ ZM_K = F(0.125)
 RESCUE = True
 RESCUE_N = F(512.0)
 RESCUE_TOL = F(2.0 ** -20)                 # z within this of the last for RESCUE_N samples: stopped (v0.35 review K-B1: 2^-12 took slow orbits at RATIO 0; 2^-20 and 512: 4 of 48 there)
+# RIFT v0.58 (the owner, 2026-12-12: EDGE, WARP 104, FOLD 22, FM 17, GRIT 27, RATIO 1, C3, FDBK 3-5: a burst, then
+# silence; FDBK 6 starts late): the orbit does not stop dead but settles into a period-2 cycle 5.7e-5 wide, so z moves
+# more than RESCUE_TOL every sample and the rescue never comes; the output is under -85 dB. RESCUE_RANGE: stillness is z's
+# whole range since the count began (zlo .. zhi) under RESCUE_RANGE_TOL (2^-10, -60 dB peak to peak) for RESCUE_N samples,
+# so a tiny cycle counts as stopped; a voice that moves is never touched (its range passes 2^-10 within the window).
+# False: v0.35's sample-to-sample test.
+RESCUE_RANGE = True
+RESCUE_RANGE_TOL = F(2.0 ** -10)
 AM_RESCUE = F(IXREF * ZM_K)                # a rescued voice's mean as fast as B3's at least
 # Every operation below is the DSP program's, in its order (dnfw.contour.program): float32 after each,
 # phases wrapped by frac (fascia's leaf), no floor elsewhere.
@@ -118,6 +126,7 @@ class Voice:
         self.zm = F(0.0)
         self.st = F(0.0)
         self.rs = False
+        self.zlo = self.zhi = F(0.0)
 
     def note_on(self):
         self.on = True
@@ -125,6 +134,7 @@ class Voice:
         self.zm = F(0.0)
         self.st = F(0.0)
         self.rs = False
+        self.zlo = self.zhi = F(0.0)
 
     def block(self, k: dict, note: float, trig: bool = False, n: int = BLOCK) -> np.ndarray:
         if trig:
@@ -187,7 +197,19 @@ class Voice:
                     z = F(z + F(mo * F(zb - z)))
                 if fold > F(0.0):
                     z = sin_turns(F(F(z * fold1) * QUART))
-                if watch:                          # v0.35: S-B1's rescue
+                if watch and RESCUE_RANGE:         # v0.58: z's range since the count began
+                    self.zlo = F(min(self.zlo, z))
+                    self.zhi = F(max(self.zhi, z))
+                    if F(self.zhi - self.zlo) < RESCUE_RANGE_TOL:
+                        self.st = F(self.st + F(1.0))
+                    else:
+                        self.st = F(0.0)
+                        self.zlo = z
+                        self.zhi = z
+                    if self.st >= RESCUE_N and not self.rs:
+                        self.rs = True
+                        self.zm = z
+                elif watch:                        # v0.35: S-B1's rescue
                     self.st = F(self.st + F(1.0)) if abs(F(z - self.z)) < RESCUE_TOL else F(0.0)
                     if self.st >= RESCUE_N and not self.rs:
                         self.rs = True

@@ -103,3 +103,23 @@ At ENTRY 190,000, ORGAN + SMEAR + ONESHOT idle: CONTOUR is still heard from the 
 against 1: the idle slots' own tests). In the emulator an idle track costs RIFT almost nothing. On the unit one of the
 three must cost much more, or must not be idle at all. SMEAR processes its input, and a sample track may hold a
 voice. Next: which one, from the FUNC line with each loaded alone.
+
+### Solved (2026-12-12 11:58): CONTOUR's silence was a rescue that never came (not the guard)
+
+The owner's patch:
+- ORBIT: TUNE 0, RATIO 40 (1.0), SIZX 90, SIZY 90, CNTX 0, CNTY 0, ROT 0, DRFT 0.
+- LAND: EDGE, MORPH 0, WARP 104, FOLD 22, FM 17, FDBK 5, GRIT 27, LEV 100.
+- Played at C3, with GUARD OFF, ENTRY 46-58K and DEADLINE 0: the DSP was not short of time.
+
+What happens: below B3 the orbit settles into a period-2 cycle 5.7e-5 wide. z moves more than RESCUE_TOL (2^-20)
+every sample, so v0.35's rescue never counts it as stopped, and the output sits under -85 dB. At FDBK 6 it creeps for
+a while, which is the late start.
+
+The fix is `live.RESCUE_RANGE`, with the DSP the same: stillness is z's whole range since the count began, under 2^-10
+(-60 dB peak to peak), for RESCUE_N samples. Two voice words were added (zlo, zhi).
+- **The owner's patch:** C2 and C3 at FDBK 2-6 are all heard, rescued after about 11 ms of silence. C4 and up are
+  unchanged.
+- **120 random patches:** 103 are bit-identical. The 17 that differ had all stood still for 512 samples first; 12 of
+  them were silent or nearly silent before and now sound.
+- **Runner `contour`:** bit-exact, with a new case for the owner's patch over 40 blocks (the rescue and after).
+- The old test stays behind `RESCUE_RANGE = False`.

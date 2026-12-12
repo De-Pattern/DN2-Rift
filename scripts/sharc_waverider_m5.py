@@ -738,7 +738,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -5662,6 +5662,7 @@ def step_contour(init, sound, machines) -> dict:
     import random                                # noqa: PLC0415
     import numpy as np                           # noqa: PLC0415
     from dnfw.contour import bench as CB         # noqa: PLC0415
+    from dnfw.contour import live as LV_CT       # noqa: PLC0415
     res, bad = {}, []
 
     def judge(name, rr, want, t=0, need_sound=True):
@@ -5703,6 +5704,18 @@ def step_contour(init, sound, machines) -> dict:
         rr = run_blocks(init, lambda b, kx=kx, note=note: ct_frame(sound, machines, {0: (kx, note)}, trig=(0,) if b == 1 else ()), 8)
         judge(f"extreme panel {seed}", rr, ct_live(lambda b, kx=kx: kx, {1: note}, 8), need_sound=False)
         ok_x = ok_x and res[f"extreme panel {seed}"]["ok"]
+    # RIFT v0.58 (the owner, 2026-12-12: EDGE, WARP 104, FOLD 22, FM 17, FDBK 5, GRIT 27, RATIO 1, C3: a burst, then
+    # silence): the orbit settles into a tiny period-2 cycle and live.RESCUE_RANGE rescues it after 512 samples. 40 blocks,
+    # so the rescue (about block 18) and the rescued sound after it are compared bit for bit
+    ko = CB.panel_knobs(RATIO=40, SIZX=90, SIZY=90, SURF=80, WARP=104, FOLD=22, FM=17, FDBK=5, GRIT=27)
+    rr = run_blocks(init, lambda b: ct_frame(sound, machines, {0: (ko, 48.0)}, trig=(0,) if b == 1 else ()), 40)
+    judge("the owner's EDGE patch, FDBK 5, C3: the rescue and after", rr, ct_live(lambda b: ko, {1: 48.0}, 40))
+    if LV_CT.RESCUE_RANGE:
+        tail = [np.array(b_, np.uint32).view(np.float32) for b_ in fsc_bits(rr, 0)[30:] if b_ is not None]
+        heard = bool(tail) and float(max(np.max(np.abs(g)) for g in tail)) > 0.01
+        res["the owner's EDGE patch heard after the rescue (RESCUE_RANGE)"] = {"ok": heard}
+        if not heard:
+            bad.append("the owner's EDGE patch heard after the rescue")
     k2 = CB.panel_knobs(SURF=70, RATIO=90, SIZX=120, CNTX=20)
     rr = run_blocks(init, lambda b: ct_frame(sound, machines, {0: (dk, 45.0), 1: (k2, 64.0)},
                                              trig=(0, 1) if b == 1 else ()), 10)
