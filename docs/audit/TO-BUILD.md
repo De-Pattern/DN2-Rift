@@ -2,6 +2,33 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-11 20:35 ET: part 1 and the ports of F21 and F23 checked in the runner (ninth report: F26, F27, F28, A8)
+
+Against `a7b3918`. The SHARC bench is back; these ran (`scripts/audit_quiet_n.py`, `scripts/audit_jorgan_tail.py`,
+results in `docs/audit/data/`). `39df58a` and `31be9f2` read correct as coded; the three findings are about what the
+rules do, not slips in the port.
+
+**F26 (measured).** `QUIET_N` drops to 64 for a block after any single skip, and the compare has no memory: one
+left-out block anywhere ends every released tail that has been quiet for 43 ms (a STRATA tail behind a 59 ms dip:
+rings on in the control, gone for good with `SKIPS` raised once). My own suggestion's hole. Fix without a new word:
+`QUIET_N = 1,500` after a block with no skip, else `max(64, QUIET_N - 180)`: eight skipped blocks in a row reach 64.
+
+**F27 (measured).** `jorgan` judges BUDGET at K 2 with no tail measured (HARD - LIMIT = 100,000). With the scene's own
+0.29 P tail (HARD - LIMIT = 41,667, as on a unit) the chord still loses two voices to a rest at K 2 and one at
+K 1.75; v0.56's guard loses four and three. Part 1 helps; "whole at K 2" is true only of the frame without a tail.
+The check is also waived whenever KILLS is not zero.
+
+**F28 (frame ends measured, the consequence read).** With BUDGET on our time ends past LIMIT on 24 to 43 blocks of 46
+(10 to 12 on v0.56's guard). The sample voices run after the walk, are tested against LIMIT and are stopped for the
+note at their second left-out block: a ONESHOT hit beside a chord in the LIMIT-to-HARD band would be lost whole.
+Suggested: the last resort leaves RESERVE free (`HARD - RESERVE`), before BUDGET goes on by default; scene in the report.
+
+**A8.** Which K is the owner's unit on this pattern? One FUNC-line reading with the drums playing sets the scene; I
+have put it on his list (U1).
+
+Small: under `REST_KEEP` the older `tested()` puts WHOLE back without F23's quarter; BUDGET relies on
+`REST_HOLD and KEEP_TESTED` (an assert would say so).
+
 ## 2026-12-11 15:40 ET: budget stage 1 attacked, as you asked (eighth report: F23, F24, F25, A7)
 
 A reading of `budget.md`'s last section against `guard.py`; nothing ran. With F21, F22 and A6 of the seventh report.

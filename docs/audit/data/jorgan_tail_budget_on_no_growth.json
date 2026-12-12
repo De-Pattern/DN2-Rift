@@ -1,0 +1,78 @@
+{
+ "ok": false,
+ "checks": {
+  "every block returns and the chord is heard": true,
+  "BUDGET on: at K 2 (room under HARD) the chord never ducks; K 3 (overload) reported": false
+ },
+ "numbers": {
+  "K2 tail 0.29 P": {
+   "ok": false,
+   "ducks": {
+    "6": 0,
+    "7": 0,
+    "8": 1,
+    "9": 1
+   },
+   "kills": 0,
+   "rows": {
+    "6": ".xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "7": ".xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "8": ".xxxx................................xxx........",
+    "9": ".xxxx....................................xxxxxxx"
+   }
+  },
+  "K1.75 tail 0.29 P": {
+   "ok": true,
+   "ducks": {
+    "6": 0,
+    "7": 0,
+    "8": 0,
+    "9": 0
+   },
+   "kills": 0,
+   "rows": {
+    "6": ".xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "7": ".xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "8": ".xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+    "9": ".xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+   }
+  }
+ },
+ "audit words": {
+  "K2 tail 193333": {
+   "LIMIT": 390048,
+   "HARD": 431715,
+   "SKIPS": 103,
+   "KILLS": 0,
+   "TAIL": 193286,
+   "WORST": 4294935708
+  },
+  "K1.75 tail 193333": {
+   "LIMIT": 390048,
+   "HARD": 431715,
+   "SKIPS": 9,
+   "KILLS": 0,
+   "TAIL": 193286,
+   "WORST": 4294950443
+  }
+ },
+ "BUDGET": true,
+ "frame ends": {
+  "K2 tail 193333": {
+   "blocks": 46,
+   "max": 429884,
+   "over LIMIT": 36,
+   "over LIMIT - 37,500 (no room for a 30,000-cycle sample voice at x 1.25)": 43,
+   "over LIMIT - 12,000 (an idle slot's floor)": 43,
+   "over HARD": 0
+  },
+  "K1.75 tail 193333": {
+   "blocks": 46,
+   "max": 432915,
+   "over LIMIT": 43,
+   "over LIMIT - 37,500 (no room for a 30,000-cycle sample voice at x 1.25)": 43,
+   "over LIMIT - 12,000 (an idle slot's floor)": 43,
+   "over HARD": 3
+  }
+ }
+}

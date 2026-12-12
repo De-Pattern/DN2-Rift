@@ -863,3 +863,130 @@ Build the last resort (point 1) with F23's test before anything else, and its sc
 protects the unit. Admission as written would turn the owner's ducking chord into missing chord notes (F22) and
 can silence a project for a note that never plays (F24). With released voices first, the two-pass steal, per-slot
 strike costs and the real entry on the strike block, the design is sound.
+
+---
+
+# Ninth report, 2026-12-11 20:35 ET (one bounded pass): budget stage 1 part 1 and the port of F21 and F23 checked in the runner; F26, F27, F28
+
+Read against `stab/v0.57` at `a7b3918` (new since the eighth report: `39df58a`, `1153211`, `31be9f2`, `3f86e90`,
+`a7b3918`). `TAKEN-stability.md` now decides F21 to F25, A6 and A7; nothing of mine is waiting. No reply doc and no
+firing message. The SHARC bench was rebuilt for this pass (the list in `LOG.md`), so most of what follows ran:
+
+- `scripts/audit_quiet_n.py` (new): the port of F21, one left-out block. 4 min.
+- `scripts/audit_jorgan_tail.py` (new): the runner's own `jorgan` scene, its cases changed to carry a measured stock
+  tail, with `guard.BUDGET` off (the committed objects) and on (regenerated in the scratch tree, restored after).
+- `test/test_guard_words.py`: 4 passed, with BUDGET off and on.
+- `gen_*_asm.py` and `gen_waverider_sharc.py --assemble` on `a7b3918`: every committed object reproduced unchanged.
+
+K below is the runner's clock factor, as in `dcrush` and `jorgan`: I do not know which K the owner's unit is on
+this pattern (A8).
+
+## The new commits, checked
+
+- **`31be9f2`, F21 (`QUIET_N`, `SKIPS_PREV`): does what its comment says.** The walk sets the word once a block
+  before the first slot (`fascia/program.py:4286`), and the four callers of `quiet_rest` are all walk machines, so
+  none reads it stale. `SKIPS` is only ever added to (`guard.py:1337`, `smear/stage.py:243`), so "moved" cannot be
+  a reset. `GUARD + 0x34` and `+ 0x38` are named nowhere else in `src`, `csrc`, `scripts` or `memmap.json`. I had
+  suggested `LASTSKIP`; `SKIPS` is the better word (it also sees the sample voices and SMEAR). **The rule itself,
+  which was my suggestion, has a hole: F26.**
+- **`31be9f2`, F23 (WHOLE x 1.25): as described.** One thing the comment does not say: on a block inside
+  `REST_KEEP` the older `tested()` (`guard.py:919`) writes R9 again as WHOLE without the quarter, so for the 64
+  blocks after a rest a voice is tested at WHOLE alone. That is v0.56's rule for those blocks, so nothing new, but
+  the per-machine scene (your gate for BUDGET on) should raise a cost inside those 64 blocks too.
+- **`39df58a`, BUDGET part 1: reads correct.** The registers it uses (R11 to R13, I4) are free at that point; the
+  strike block and a machine change fall through to today's test as the comment says; JUNCTION's `expect` acts on
+  strike blocks only and CONTOUR's is off (`contour.live.CENTRED`), so no `expect` puts LIMIT back on a sounding
+  voice. Two small things: the block relies on WHOLE being written, which happens only under
+  `REST_HOLD and KEEP_TESTED` (`guard.py:1050`): an `assert` beside `BUDGET` would say so. And if `CENTRED` ever
+  goes off, CONTOUR's every-block `expect` (`contour/program.py:562`) would test a sounding CONTOUR voice against
+  LIMIT again.
+- **`jorgan`: what it judges is narrower than the claim built on it: F27.** Also, its check is waived whenever
+  KILLS is not zero (`... or kills or all(n == 0 ...)`). KILLS was 0 in every run here, so it changed nothing today;
+  with admission, deadlines will fire in this scene and the waiver would pass a ducking chord.
+
+## F26. One left-out block anywhere ends every released tail that has been quiet for 43 ms. Changes how a note plays (measured)
+
+- Evidence: `QUIET_N` is 64 on any block after one on which `SKIPS` moved, and `quiet_rest` compares a slot's
+  quiet count against it with no memory. So a single block on which any voice was left out (one kept strike of a
+  chord, one late block, an idle slot's 12,000-cycle floor not fitting) ends, on the next block, every released
+  ORGAN, CONTOUR, SPALL and STRATA voice whose count is anywhere from 64 to 1,499. That is F18 again, behind a
+  coincidence instead of always.
+- Measured (`audit_quiet_n.py`, `docs/audit/data/quiet_n_one_skip.json`): STRATA at DETH 127, struck at block 1,
+  released at 6; its track's buffer zeroed after the chain on blocks 12 to 99 (a 59 ms dip: a level LFO, a closed
+  filter). Control: it rings on after the dip (peak 0.77), `QUIET_N` 1,500 throughout. With `SKIPS` raised by one
+  at block 90: `QUIET_N` reads 64 for that one block, the voice ends there and stays silent after the dip.
+- How often a single skip happens at an ordinary load: in `jorgan` at K 1.5 with a measured tail the chord plays
+  whole and the frame stays under LIMIT on every block, and `SKIPS` still rose by 8 in 48 blocks on v0.56's
+  guard (by 1 with BUDGET on). `guard.py:89` records the same of a 4-note FASCIA chord (a note or two a block).
+- Suggested fix (no new word, about three instructions): let the word fall instead of jump.
+  `QUIET_N = 1,500` on a block after one with no skip; after one with a skip, `QUIET_N = max(64, QUIET_N - 180)`.
+  Eight skipped blocks in a row (5 ms: any real overload, and every rest of `REST_HOLD`) reach 64 as today; one
+  stray skip only lowers it to 1,320 for a block, which can end nothing that was not already silent for 0.88 s.
+  Zero at load reads as "no skip": 1,500 on the first block.
+- Scene: mine, with the skip on one block (the voice must survive) and on eight in a row (it must rest).
+
+## F27. `jorgan` judges BUDGET only with no stock tail measured, where it has 100,000 cycles of room; with a tail, as on a unit, it has 41,667 and the chord still ducks at K 2. Changes how a note plays (measured; a test gap)
+
+- Evidence: the judged case is `(K 2, tail 0)`. With `TAIL` 0, `tail_limit` leaves LIMIT at 0.6 P and HARD at
+  0.75 P (`guard.py:467`): 401,040 and 500,001 as the DSP left them. With any tail measured HARD is LIMIT + P/16:
+  390,048 and 431,715 at the scene's own 0.29 P. A unit has a measured tail from its first idle stretch on. The
+  only case with a tail is K 3, which is reported and not judged.
+- Measured (`audit_jorgan_tail.py`; ORGAN voices of the chord that go out for a rest, of 4; 48 blocks):
+
+  | case | BUDGET off (v0.56's guard) | BUDGET on | BUDGET on, without F23's quarter |
+  |---|---|---|---|
+  | K 2, no tail (the judged case) | 3 | **0** | |
+  | K 2, tail 0.29 P | 4 | **2** (t8 out 32 blocks, back 3, out again; t9 out 36) | 2 |
+  | K 1.75, tail 0.29 P | 3 | **1** | 0 (three blocks end up to 1,200 cycles past HARD) |
+  | K 1.5, tail 0.29 P | 0 | 0 | |
+
+  KILLS 0 everywhere. So part 1 helps at every K (fewer voices rest), and "keeps the owner's chord whole at K 2"
+  (`budget.md`, "Stage 1, revised") holds only for the frame without a tail. At K 1.75 the one voice still resting
+  is the price of F23's quarter; I would keep the quarter (without it today's P/16 is already overrun) and say so
+  in the text.
+- A side reading from the same runs: v0.56's guard itself ends one block 1,138 cycles past HARD at K 1.75 with the
+  tail (432,853 against 431,715; P - TAIL is 473,381, so the stock's tail still fits). Not new and not a unit
+  risk, but it is the size of today's under-guess, measured.
+- Suggested fix: judge `jorgan` with the tail poked (0.29 P, and one heavier, since sixteen voices lengthen it),
+  at the K the owner's unit turns out to be (A8), and drop the KILLS waiver or bound it. Until then the text should
+  say which frame the claim is for.
+
+## F28. With BUDGET on, our time ends past LIMIT on most blocks, and the sample machines, which run after the walk and are tested against LIMIT, pay for it with their notes. Changes how a note plays (the frame ends measured; the consequence a reading)
+
+- Evidence, measured (the same runs; blocks of 46 on which `OURS_END - MARK0` is past the mark):
+
+  | case | past LIMIT, off | past LIMIT, on | past LIMIT - 37,500, off | past LIMIT - 37,500, on |
+  |---|---|---|---|---|
+  | K 2, no tail | 11 | 43 | 41 | 43 |
+  | K 2, tail 0.29 P | 12 | 36 | 37 | 43 |
+  | K 1.75, tail 0.29 P | 10 | 24 | 23 | 43 |
+  | K 1.5, tail 0.29 P | 0 | 1 | 18 | 18 |
+
+  37,500 is a 30,000-cycle sample voice at x 1.25 (the comment above `sampler/program.py:3518`: ONESHOT and GRID about 30,000).
+- Evidence, read: the sample voices' `around` (`sampler/program.py:3518`) keeps `limit=LIMIT`, and a sample voice
+  left out a second time in one note is stopped until its next note (`struck`, in `guard.skipped`). BUDGET lets the
+  walk's sounding voices use LIMIT to HARD on every block, not only on strike blocks. So a ONESHOT or FLEX note
+  beside a held chord that sits in that band is left out on its strike, left out again, and stopped: the note is
+  lost whole, where on v0.56 the chord's last voice rested and made room. `TAKEN-stability` A7.2 subtracts RESERVE
+  in admission, which is not built yet; part 1 as it stands subtracts nothing.
+- I did not run a sample voice in this scene, so the lost note is a reading. The scene is small: `jorgan` with one
+  ONESHOT track struck every 8th block at K 1.75 with the tail; count its notes heard with BUDGET off and on.
+- Suggested fix, either: (a) the last resort leaves RESERVE free: `now + 1.25 x WHOLE > HARD - RESERVE` (RESERVE
+  is already this block's sample expectation, `guard.py:58`; today only PERC's limit uses it); or (b) under BUDGET
+  the sample voices are tested against HARD as the walk's are. (a) keeps the owner's order of who gives way (a
+  sustained voice rests, a sample hit plays); (b) is two instructions but lets a sample voice run into the P/16.
+  This should be in before BUDGET goes on by default, with the scene.
+
+## A8. Which K is the unit?
+
+Everything about whether stage 1 fixes the owner's chord turns on where his unit sits between K 1.5 (whole
+either way) and K 2 (two voices rest even with BUDGET). One FUNC-line reading on that project (ENTRY, LIMIT, TAIL,
+WORST, with the drums playing) gives the real LIMIT, tail and headroom, and the scene can then be set to it. It is
+on his to-do list from me as U1.
+
+## Where the audit stands
+
+Twenty-eight findings in nine reports; F1 to F25 decided, F26 to F28 new (three waiting: under the limit of 8).
+Not done in this pass: the per-machine scene of F23 (yours, as the gate), a sample voice in `jorgan` (F28's scene),
+the memmap trace on `a7b3918`, the ColdFire emulator and the coupled harness (not started; the SHARC bench alone
+took the first forty minutes of this pass).

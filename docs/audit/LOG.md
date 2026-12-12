@@ -7,6 +7,7 @@ the build session ports what it accepts by hand. To undo anything of the auditor
 
 | time (ET) | commit | what | why | what it changes |
 |---|---|---|---|---|
+| 20:35 | this one | Ninth report appended; `TO-BUILD.md` (F26, F27, F28, A8); `scripts/audit_quiet_n.py`, `scripts/audit_jorgan_tail.py`; `docs/audit/data/quiet_n_one_skip.json`, `jorgan_tail_budget_{off,on,on_no_growth}.json`; this log. Read `stab/v0.57` up to `a7b3918` (`39df58a`, `1153211`, `31be9f2`, `3f86e90`, `a7b3918`) and `TAKEN-stability.md` (F1 to F25, A6, A7 decided). The SHARC bench rebuilt (below) and used: both scripts, `test_guard_words` (4 passed), the generators (objects reproduce). **Stopped here; next pass:** check whatever answers F26 to F28; then F28's scene (one ONESHOT track in `jorgan`, BUDGET off and on) if the build session has not run it; then the long task, not started: the ColdFire emulator and the coupled harness (digikit's patched Unicorn, the bench's boot ladder snapshots, the m68k toolchain; `setup.sh` from its "uv" section on) | the scheduled 19:47 pass: the new commits checked in the runner | two new read-only scripts and results; documents |
 | 15:40 | `658f802` and the next (the time corrected) | Eighth report appended; `TO-BUILD.md` (F23, F24, F25, A7); this log. Nothing new on `stab/v0.57` since `d28ac6f`; the firing's message asked for budget stage 1 (`budget.md` at `fe74380`) to be attacked before it is built | the question put to the auditor, answered from the text and `guard.py`; nothing ran | documents only |
 | 15:35 (the container's clock; the rows below were written an hour ahead) | this one | Seventh report appended; `TO-BUILD.md` (F21, F22, A6); this log. Read `stab/v0.57` up to `d28ac6f` (`f136560`, `68ad714`, `fe74380`, `d28ac6f`) and `TAKEN-stability.md` (F1 to F20 all decided). Ran `test/test_guard_words.py` only; no runner scene, the bench was not rebuilt | the firing's pass: the port of F15, F16, F18, F19 checked; two findings on what changed | documents only |
 | 16:25 | this one | This row only | The way the audit runs changed (project doc `claude/HANDOFF-rift-stability-auditor-how-it-runs-2026-12-11.md`, written by the build session at the owner's request, 15:05 ET): one bounded pass per firing of the scheduled task "RIFT stability audit pass", no self-scheduled wake-ups, no new areas while more than 8 findings await a decision. The auditor's own 45-minute follow-up was replaced with that notice; the coupled-emulator pass was not started. Nothing was unpushed. | nothing; the auditor now waits for a firing |
@@ -54,4 +55,7 @@ Commands used:
     ... scripts/audit_mswitch_tail.py ... --blocks 40 --spike 300000 --cases spike
     ... scripts/sharc_memmap.py --out OUT.json --image ../Digitone_II_OS1.11.syx --steps stock --no-selmap   # 5 min
 
-The container restarts now and then and loses this bench; the list above rebuilds it in about ten minutes.
+The container restarts now and then and loses this bench; the list above rebuilds it in about forty minutes
+(rebuilt 2026-12-11 19:55 to 20:10 ET at `a7b3918`: PyPy's Unicorn wheel alone builds for five minutes; selache's
+pinned commit needs `git fetch origin 2b26d3b75c53063575bc5c820fa0d38879335187` after the clone; the stock files
+come from the owner's project with the Projects tool; goldens and `m2_init` snapshots from the bench repo).
