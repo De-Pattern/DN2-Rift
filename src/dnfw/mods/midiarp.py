@@ -90,17 +90,17 @@ def apply(firmware) -> Result:
     # identify the build.
     if len(original) < SPEC["stock_length"]:
         raise ModError(f"MAIN OS is {len(original):,} B, shorter than "
-                       f"{SPEC['stock_length']:,}: not Digitone II 1.11")
+                       f"{SPEC['stock_length']:,}: not Digitone II 1.12")
     for g in SPEC["guards"]:
         want = bytes.fromhex(g["bytes"])
         if original[g["va"] - BASE:g["va"] - BASE + len(want)] != want:
             raise ModError(f"0x{g['va']:08x} is not stock; this mod is for unmodified "
-                           "Digitone II 1.11")
+                           "Digitone II 1.12")
     for e in SPEC["edits"]:
         want = bytes.fromhex(e["stock"])
         if original[e["va"] - BASE:e["va"] - BASE + len(want)] != want:
             raise ModError(f"0x{e['va']:08x} is not stock; this mod is for unmodified "
-                           "Digitone II 1.11, or another mod already wrote there")
+                           "Digitone II 1.12, or another mod already wrote there")
 
     content = bytearray(original)
     write(content, original)

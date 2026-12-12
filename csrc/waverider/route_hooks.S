@@ -1,12 +1,12 @@
 | v0.640, ROUTE AUDIO TO (csrc/waverider/route.c): the two pieces C cannot be.
 |
 | ro_name_fn: the menu item's name, a std::function invoker returning a std::string by value, its
-| place in a0 (as TRACK LAYERING's own, 0x400b5858): the string made there from our text by stock's
-| constructor (0x401ce69e: this, the text, an allocator), its address back in d0.
+| place in a0 (as TRACK LAYERING's own, 0x400b59bc): the string made there from our text by stock's
+| constructor (0x401ceab8: this, the text, an allocator), its address back in d0.
 |
 | ro_menu_first (v0.642; v0.640's ro_menu_stub was at the builder's end): in the SETUP menu builder
-| (0x400b899c), just before its first TRACK item (PLAY MODE), `movea.l (a4),a0 ; movea.l 8(a0),a6` (the
-| menu's append, 0x400b8d28, 6 bytes) becomes a jsr here: the menu (a4) gets our item first (ro_menu_add),
+| (0x400b8b00), just before its first TRACK item (PLAY MODE), `movea.l (a4),a0 ; movea.l 8(a0),a6` (the
+| menu's append, 0x400b8e8c, 6 bytes) becomes a jsr here: the menu (a4) gets our item first (ro_menu_add),
 | then the look-up, replayed. d0, d1, a0 and a1 are not live there (a0 is set by the look-up, d0 by the
 | next NEW); ro_menu_add keeps d2-d7 and a2-a6 (the C ABI)
 
@@ -20,7 +20,7 @@ ro_name_fn:
         pea     ro_name_text
         move.l  %a0, %d2
         move.l  %a0, -(%sp)
-        jsr     0x401ce69e
+        jsr     0x401ceab8
         lea     12(%sp), %sp
         move.l  %d2, %d0
         move.l  -8(%fp), %d2

@@ -61,4 +61,4 @@ def test_the_page_renderer_stops_before_the_md_graphics():
                        / "src/dnfw/mods/waverider_code.json").read_text())
     c = spec["c_chunk"]
     assert c["load"] == pages.C_LOAD and c["load"] + len(bytes.fromhex(c["code"])) <= pages.C_LOAD + pages.C_SPAN
-    assert pages.C_LOAD + pages.C_SPAN <= pages.MDUI_LOAD and pages.C_LOAD > 0x466B74D0
+    assert (pages.C_LOAD >= pages.MDUI_LOAD + 0x4000 or pages.C_LOAD + pages.C_SPAN <= pages.MDUI_LOAD) and pages.C_LOAD > 0x466B74D0

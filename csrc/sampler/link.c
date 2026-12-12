@@ -11,7 +11,7 @@
  * recorder's slots too. Ours is a region of the eMMC the DN2 never uses: the stock
  * storage code reads and writes nothing above 2,224 MiB (docs/drive-storage-research.md);
  * ours starts at sector 0x600000 (3 GiB): a header sector, then the image. Read and
- * written through the stock block driver (0x4012c59a / 0x4012c780, under its own mutex),
+ * written through the stock block driver (0x4012c87a / 0x4012ca60, under its own mutex),
  * and only inside that region and inside the device.
  *
  * Loading: at power-on (and after a send), the image's directory decides what is read:
@@ -60,9 +60,9 @@ typedef unsigned int u32;
 typedef unsigned short u16;
 typedef unsigned char u8;
 
-#define SYSEX_SEND ((int (*)(const u8 *, u32, void *, u32))0x401233F2u)  /* (buf, len, abort*, port) */
+#define SYSEX_SEND ((int (*)(const u8 *, u32, void *, u32))0x401236D2u)  /* (buf, len, abort*, port) */
 #define PORT_USB 2
-#define FRAMES (*(volatile u32 *)0x4058E8D4u)
+#define FRAMES (*(volatile u32 *)0x4058F8D4u)
 
 /* dnfw.sampler.machines' constants come from the build (cpage.py's defines): SMP_MIRROR,
  * SMP_POOL_DDR, POOL_BYTES, the link's and the pool's, the recorder's, the commands', the
@@ -80,14 +80,14 @@ typedef unsigned char u8;
 _Static_assert(SMP_MIRROR_BYTES >= 0x10000u + 3u * 0x10000u, "the stages fit in our RAM");
 
 #define REPLY_TAIL ((volatile u16 *)0x80005E40u)                    /* 0x800053a4 + 0xa9c: the DSP's status */
-#define TDM_TX(h) ((volatile u32 *)(0x4E6E0100u + ((u32)(h) << 11)))
-#define TDM_RX(h) ((volatile u32 *)(0x4E6DF100u + ((u32)(h) << 11)))
+#define TDM_TX(h) ((volatile u32 *)(0x4E6E8100u + ((u32)(h) << 11)))
+#define TDM_RX(h) ((volatile u32 *)(0x4E6E7100u + ((u32)(h) << 11)))
 
-#define PROTO 8                                 /* v0.79: MOVE (32), MOVE FOLDER (33); v0.40: FOLDER IN (30), TREE (31): folders in folders; v0.35: DROP (26); v0.31: the library (16..23); v0.22: 400 MB, the recordings' area a hole */
-#define BLK_READ  ((int (*)(u32, u32, void *))0x4012C59Au)          /* (sector, bytes, buf) -> 0 ok */
-#define BLK_WRITE ((int (*)(u32, u32, const void *))0x4012C780u)
-#define BLK_READY (*(volatile u32 *)0x4461B68Cu)                    /* the device is up */
-#define BLK_SECTORS (*(volatile u32 *)0x4461B6B0u)                  /* its size, sectors */
+#define PROTO 9                                 /* Multitone (2026-12-10): link 9 as Wishes': MOVE (77), MOVE FOLDER (78), 32 TLM and 33..43, 80 the test channel (csrc/devtest); v0.79: MOVE (32), MOVE FOLDER (33); v0.40: FOLDER IN (30), TREE (31): folders in folders; v0.35: DROP (26); v0.31: the library (16..23); v0.22: 400 MB, the recordings' area a hole */
+#define BLK_READ  ((int (*)(u32, u32, void *))0x4012C87Au)          /* (sector, bytes, buf) -> 0 ok */
+#define BLK_WRITE ((int (*)(u32, u32, const void *))0x4012CA60u)
+#define BLK_READY (*(volatile u32 *)0x4461C68Cu)                    /* the device is up */
+#define BLK_SECTORS (*(volatile u32 *)0x4461C6B0u)                  /* its size, sectors */
 #ifndef STORE_SECTOR
 #define STORE_SECTOR 0x600000u
 #endif
@@ -143,7 +143,11 @@ static u8 rq[RQ_MAX] __attribute__((section(".data")));
 static u8 rp[132] __attribute__((section(".data")));
 _Static_assert(6u + 132u + (132u + 6u) / 7u + 1u <= TX_MAX, "the longest reply packs into tx");
 static u8 tx[TX_MAX] __attribute__((section(".data")));
+#ifdef WR_SEC_LINK_HDR                                  /* stock's block read fills it by DMA: outside the C chunk (pages.py DMA_SEC, 2026-12-12); one sector */
+static u32 *const hdr = (u32 *)WR_SEC_LINK_HDR;
+#else
 static u32 hdr[128] __attribute__((section(".data"), aligned(16)));   /* one sector */
+#endif
 int smp_booted __attribute__((section(".data"))) = 0;
 u32 smp_cmds __attribute__((section(".data"))) = 0;                /* commands sent */
 u32 smp_hi __attribute__((section(".data"))) = 0;                  /* the image's bytes (0: none) */
@@ -3299,12 +3303,12 @@ static u32 pack7(const u8 *src, u32 n, u8 *dst)
     return out;
 }
 
-static void put32(u8 *p, u32 v)
+void put32(u8 *p, u32 v)                        /* (the chunk's one copy: csrc/devtest uses it too, as in Wishes) */
 {
     p[0] = v >> 24; p[1] = v >> 16; p[2] = v >> 8; p[3] = v;
 }
 
-static u32 get32(const u8 *p)
+u32 get32(const u8 *p)
 {
     return (u32)p[0] << 24 | (u32)p[1] << 16 | (u32)p[2] << 8 | p[3];
 }
@@ -3317,6 +3321,11 @@ void smp_rx(const u8 *msg, u32 len, u32 source)
 {
     if (source != 2 && source != 4)
         return;
+    if (len > 6 && msg[4] == 0x7D && msg[5] == 0x03) {   /* Multitone (2026-12-10): the guest receiver, 7D 03 */
+        extern int mt_rx(const u8 *msg, u32 len, u32 source);   /* (csrc/multitone/guestrx.c, dn2-wishes' file) */
+        mt_rx(msg, len, source);
+        return;
+    }
     if (len < 10 || len > 7 + (RQ_MAX * 8) / 7)
         return;
     for (int k = 0; k < 6; k++)
@@ -3448,6 +3457,9 @@ void smp_rx(const u8 *msg, u32 len, u32 source)
             for (u32 c = 0; c < 8; c++)
                 rp[r++] = dir_ok && k < POOL_SLOTS && fr ? NAME(k)[c] : 0;
         }
+    } else if (cmd == 12 || cmd == 13) {        /* Multitone (2026-12-10): a record, PUT and GET (csrc/wishes/store.c, */
+        extern u32 wish_rx(u32 cmd, const u8 *rq, u32 n, u8 *rp, u32 r, u8 *st);   /* Wishes' numbers) */
+        r = wish_rx(cmd, rq, n, rp, r, &rp[3]);
     } else if (cmd == 27) {                     /* v0.35: ENTRY K -> the slot's 16-byte entry as the DSP reads it, */
         u32 k = n >= 4 ? rq[3] : 0xFFu;          /*   its 8-byte name, u32 the pool's DSP address (for dn2diag's */
         for (u32 c = 0; c < 16; c++)            /*   own entry check: a slot that previews but will not play, M5) */
@@ -3455,7 +3467,7 @@ void smp_rx(const u8 *msg, u32 len, u32 source)
         for (u32 c = 0; c < 8; c++)
             rp[r++] = dir_ok && k < POOL_SLOTS ? NAME(k)[c] : 0;
         put32(rp + r, SMP_POOL_DDR); r += 4;
-    } else if ((cmd >= 16 && cmd <= 23) || cmd == 26 || cmd == 30 || cmd == 31 || cmd == 32 || cmd == 33) {   /* v0.31 (link 5): the +Drive's library (lib.c); v0.40 30, 31; v0.79 32, 33 */
+    } else if ((cmd >= 16 && cmd <= 23) || cmd == 26 || cmd == 30 || cmd == 31 || cmd == 77 || cmd == 78) {   /* v0.31 (link 5): the +Drive's library (lib.c); v0.40 30, 31; link 9 (Multitone, as Wishes): 77 MOVE, 78 MOVE FOLDER (v0.79's 32, 33) */
         extern u32 smp_lib_rx(u32 cmd, const u8 *rq, u32 n, u8 *rp, u32 r, u8 *st);
         r = smp_lib_rx(cmd, rq, n, rp, r, &rp[3]);
     } else if (cmd == 28) {                     /* v0.39: ERASE MOD DATA, "ERASE" -> started at the */
@@ -3468,6 +3480,23 @@ void smp_rx(const u8 *msg, u32 len, u32 source)
             rp[3] = 1;
         else
             smp_er_req = 1;
+    } else if ((cmd == 70 && n >= 11) || (cmd == 71 && n >= 10)) {
+        /* Multitone (2026-12-10, Wishes' numbers; eraseall.c): 70 ERASE ALL MOD DATA, "ERASEALL"; 71 REMOVE FIRMWARE,
+         * "REMOVE" + u8 the slot (refused on RIFT: no Multitone receiver). Started at the next UI pass, as 28's; status
+         * 1 when refused here, any later refusal in 29's reply */
+        static const u8 w70[8] = {'E', 'R', 'A', 'S', 'E', 'A', 'L', 'L'}, w71[6] = {'R', 'E', 'M', 'O', 'V', 'E'};
+        const u8 *w = cmd == 70 ? w70 : w71;
+        int ok = 1, len = cmd == 70 ? 8 : 6;
+        for (int k = 0; ok && k < len; k++)
+            ok = rq[3 + k] == w[k];
+        extern int smp_er_req, smp_er_state;
+        extern u32 smp_er_req_slot;
+        if (!ok || smp_er_req || smp_er_state == 1 || smp_er_state == 2)
+            rp[3] = 1;
+        else {
+            smp_er_req_slot = cmd == 71 ? rq[9] : 0;
+            smp_er_req = cmd == 70 ? 2 : 3;     /* (erase.c's poll: 2 ERASE ALL, 3 REMOVE FIRMWARE) */
+        }
     } else if (cmd == 29) {                     /* v0.39: ERASE STATUS (erase.c's smp_er_status) */
         extern u32 smp_er_status(u8 *rp, u32 r);
         r = smp_er_status(rp, r);
@@ -3493,6 +3522,45 @@ void smp_rx(const u8 *msg, u32 len, u32 source)
         put32(rp + r, ok ? ((u32)h[13] << 16 | h[12]) : 0xFFFFFFFFu); r += 4;
         put32(rp + r, ok ? h[14] : 0); r += 4;
         put32(rp + r, scan_seq); r += 4;
+    } else if (cmd == 32 && n >= 3) {           /* Multitone (2026-12-10): TLM, Wishes' telemetry frame (dn2tools frame.py), */
+        u32 w[32];                              /* RIFT's figures: what it has no figure for reads 0xFFFFFFFF */
+        for (int k = 0; k < 32; k++)
+            w[k] = 0xFFFFFFFFu;
+        w[0] = 0x544C4D31u;                     /* 'TLM1' */
+        w[1] = 0x52490001u;                     /* the build id: 'RI', frame format 1 */
+        w[2] = FRAMES;
+        w[3] = periods;
+        int fresh = smp_load_seen && (int)(periods - smp_load_seen) <= 1500;
+        w[4] = fresh ? smp_load_peak : 0xFFFFFFFFu;   /* D now, permille: the last half second's peak */
+        w[10] = 0;                              /* heap walk faults: none walked */
+        w[11] = 0;                              /* no load labels */
+        u32 sk = 0;
+        for (int t = 0; t < 16; t++)
+            if (smp_skipped(t))
+                sk |= 1u << t;
+        w[15] = sk;                             /* voices skipped for time; no inserts */
+        w[16] = 0;
+        w[18] = w[19] = w[20] = 0;              /* no HOLD latch */
+        w[21] = 0;
+        if (smp_gtime_seen) {                   /* the slots' last costs (smp_vcost: cycles / 4) as Wishes' (cycles / 16) */
+            u32 cost = 0, voices = 0;
+            for (int k = 24; k < 32; k++)
+                w[k] = 0;
+            for (int t = 0; t < 16; t++) {
+                u32 c = smp_vcost[t];
+                cost += c * 4u;
+                voices += c * 4u > 8000u;      /* (dn2tools frame.py SOUNDING_CYCLES) */
+                w[24 + (t >> 1)] |= (c / 4u) << ((t & 1) ? 0 : 16);
+            }
+            w[22] = cost;
+            w[23] = voices;
+        }
+        for (int k = 0; k < 32; k++) {
+            put32(rp + r, w[k]); r += 4;
+        }
+    } else if ((cmd >= 33 && cmd <= 43 && cmd != 39) || cmd == 80) {   /* Multitone (2026-12-10): the test channel (csrc/devtest, Wishes' files): 43 PROFILE, 80 the debug monitor */
+        extern u32 dt_rx(u32 cmd, const u8 *rq, u32 n, u8 *rp, u32 r, u8 *st);
+        r = dt_rx(cmd, rq, n, rp, r, &rp[3]);
     } else if (cmd == 25) {                     /* v0.34: SCAN u32 address, u32 words -> u16 seq */
         if (n < 11) {
             rp[3] = 1;
@@ -3513,7 +3581,7 @@ void smp_rx(const u8 *msg, u32 len, u32 source)
 /* -- v0.25: an LFO (or any modulation) on SAMP steps through the loaded samples ----------
  *
  * The ColdFire applies modulation each tick into the per-voice parameter mirror the frame
- * is built from (0x400db22c(mirror); docs/engine-state.md): mirror block b's parameter s
+ * is built from (0x400db390(mirror); docs/engine-state.md): mirror block b's parameter s
  * at the mirror base (MIRROR_CELL) + 34 + 202 b + 2 s, the sound on voice b at 0x800052A8 + 4 b. SAMP
  * modulated over the 128 slots mostly landed on empty ones, so a note played nothing.
  * Here, after the stock apply, a sample machine's modulated SAMP is moved by the same
@@ -3525,13 +3593,13 @@ void smp_rx(const u8 *msg, u32 len, u32 source)
  * changes when you move the default track SAMP value, so the p-lock seems relative"): what
  * the voice is set to is its TARGET cell (the smoother's source, 0x80003af0, the same
  * layout as the mirror; docs/slides.md), which holds the sound's value or the trig's p-lock
- * (stock's lock applier 0x400db092 writes it, and jumps the smoother there). v0.25..v0.39
+ * (stock's lock applier 0x400db1f6 writes it, and jumps the smoother there). v0.25..v0.39
  * took the sound's own SAMP (and SLCE) instead, so a lock was a "modulation" of lock - SAMP,
  * scaled by mod_scale to n/128 of it over the n loaded samples and counted from the track's
  * SAMP: about one sample per 5 or 6 lock values with 20-odd loaded, moving with the track's
  * SAMP. Now the modulation is what the stock apply added on top of the target, and it steps
  * from the target: a locked trig plays its slot (or slice) exactly. */
-#define MOD_APPLY ((void (*)(void *))0x400DB22Cu)
+#define MOD_APPLY ((void (*)(void *))0x400DB390u)
 #define MIRROR_CELL(b, s) ((volatile u16 *)(0x800068E4u + 34u + 202u * (u32)(b) + 2u * (u32)(s)))
 #define TARGET_CELL(b, s) ((volatile u16 *)(0x80003AF0u + 34u + 202u * (u32)(b) + 2u * (u32)(s)))
 #define VOICE_SOUND(b) (*(u8 *volatile *)(0x800052A8u + 4u * (u32)(b)))
@@ -3560,7 +3628,7 @@ static int mod_scale(int k, int n)              /* a stock offset (+-127) -> +-n
 #define SLICE_TYPE 13
 
 /* v0.45 (the owner, v0.44: scrolling SAMP past the loaded samples, trigs played the last
- * loaded one): the frame's smoother (0x400db12a, before this) glides every parameter toward
+ * loaded one): the frame's smoother (0x400db28e, before this) glides every parameter toward
  * the sound's, SAMP and SLCE too, so for a while after SAMP moves, the heard value differs
  * from the set one -- which this code took for modulation and moved onto the loaded slots,
  * at the end of the list clamped to the last one, every frame. A slot number (and a slice)
@@ -3582,7 +3650,7 @@ static void voice_kinds(void)
         if (!snd)
             continue;
         u32 ty = snd[SOUND_TYPE];
-        if (ty >= 8 && ty <= 13)
+        if ((ty >= 8 && ty <= 13 && ty != 9) || ty == SMEAR_TYPE)   /* Multitone: SMEAR on 35, 9 not run */
             s |= 1u << b;
         else if (ty == BOUNCE_TYPE)
             f |= 1u << b;

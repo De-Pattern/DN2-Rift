@@ -21,7 +21,7 @@ Two sections, both from committed data:
 
 Saved as its machine type by the stock SAVE. This build keeps 5-7 on LOAD; stock
 firmware (and any build without this mod) loads them as **FM Tone**, the stock LOAD
-bound's own fallback (`0x400dd286`), with their parameters as they were. A sound saved
+bound's own fallback (`0x400dd3ea`), with their parameters as they were. A sound saved
 with Waverider (type 5) on v0.10 or earlier loads as PERC here, its WaveTone values
 read as PERC's controls.
 """
@@ -54,6 +54,7 @@ def _boot():
     mod's stamp (scripts/gen_bootscreen_code.py, its ANIZ path): the intro hook's site and
     stock bytes, the stamp's CODE chunk, the ANIZ data chunk"""
     from . import bootscreen as B
+    from ..waverider import pages as _wpg
     from .. import bootanim
     spec = B.SPEC
     return spec, bootanim.chunk()
@@ -68,6 +69,7 @@ def _label():
 def extents(firmware=None, area_length: int = 0) -> list[Extent]:
     out = [Extent(MAIN_OS, e["va"] - BASE, len(e["new"]) // 2, e["what"]) for e in SPEC["edits"]]
     from . import bootscreen as B
+    from ..waverider import pages as _wpg
     if BOOTANIM:
         out.append(Extent(MAIN_OS, B.SPEC["intro_va"] - BASE, 8, "v0.37: the intro hook (the start-up animation)"))
     from . import midiarp as MA                 # RIFT v0.27 (DN2 mk2 v0.67): the arp on MIDI tracks
@@ -121,6 +123,8 @@ def _chunks() -> list[tuple[int, bytes, str]]:
     if not _pp.RIFT:      # RIFT: no Machinedrum or Monomachine engine reads these, so the build
         md = _md_ui()     # needs neither firmware file (the link sends no tables: smp_tables -1)
         if md is not None:
+            from ..waverider import pages as _pg     # Multitone (2026-12-10): RIFT's renderer spans these 16 KB
+            assert _pg.C_LOAD >= _pg.MDUI_LOAD + 0x4000 or _pg.C_LOAD + _pg.C_SPAN <= _pg.MDUI_LOAD, "the MD graphics inside the renderer's span"
             out.append(md)
         out.append(_tables())
     else:                 # RIFT v0.16: ORGAN's and SMEAR's tables, over the link at power-on
@@ -166,29 +170,37 @@ def _md_ui() -> tuple[int, bytes, str] | None:
 def ram() -> list[Extent]:
     from ..sampler import machines as SM
     from . import bootscreen as B
+    from ..waverider import pages as _wpg
     return ([Extent(RAM, load, len(code), what) for load, code, what in _chunks()]
             + B.ram()
             + [Extent(RAM, SM.MIRROR, SM.MIRROR_BYTES,
-                      "the sample link's mirror of the pool (csrc/sampler/link.c, v0.14)")])
+                      "the sample link's mirror of the pool (csrc/sampler/link.c, v0.14)"),
+               Extent(RAM, _wpg.WISH_RAM, _wpg.WISH_BYTES,
+                      "Multitone's record carrier: the records, their index and the cells for the +Drive (csrc/wishes)"),
+               Extent(RAM, _wpg.MT_DMA_SECS, _wpg.MT_DMA_BYTES,
+                      "the +Drive sectors stock's DMA fills: boot112.c's, the healthy report's and pages.DMA_SECS "
+                      "(2026-12-12)"),
+               Extent(RAM, _wpg.PROF_RAM, _wpg.PROF_BYTES,
+                      "the test channel's RAM: the CPU profiler, the fault record, the debug monitor (csrc/devtest)")])
 
 
 def _main_os(original: bytes) -> bytes:
     if len(original) < SPEC["stock_length"]:
         raise ModError(f"MAIN OS is {len(original):,} B, shorter than "
-                       f"{SPEC['stock_length']:,}: not Digitone II 1.11")
+                       f"{SPEC['stock_length']:,}: not Digitone II 1.12")
     for g in SPEC["guards"]:
         want = bytes.fromhex(g["bytes"])
         at = g["va"] - BASE
         if original[at:at + len(want)] != want:
             raise ModError(f"0x{g['va']:08x} ({g['what']}) is not stock; this mod is "
-                           "for unmodified Digitone II 1.11")
+                           "for unmodified Digitone II 1.12")
     content = bytearray(original)
     for e in SPEC["edits"]:
         old, new = bytes.fromhex(e["stock"]), bytes.fromhex(e["new"])
         at = e["va"] - BASE
         if bytes(content[at:at + len(old)]) != old:
             raise ModError(f"0x{e['va']:08x} ({e['what']}) is not stock; this mod is for "
-                           "unmodified Digitone II 1.11, or another mod already wrote there")
+                           "unmodified Digitone II 1.12, or another mod already wrote there")
         content[at:at + len(new)] = new
     return bytes(content)
 
@@ -215,7 +227,7 @@ def apply(firmware) -> Result:
         at, stock = bspec["intro_va"] - BASE, bytes.fromhex(bspec["intro_stock"])
         if bytes(base_os[at:at + 8]) != stock:
             raise ModError(f"0x{bspec['intro_va']:08x} (the intro routine) is not stock; this mod is "
-                           "for unmodified Digitone II 1.11")
+                           "for unmodified Digitone II 1.12")
         base_os[at:at + 8] = b"\x4e\xf9" + struct.pack(">I", bspec["stamp"]) + b"\x4e\x71"
         codes += [(platform.area.CODE, platform.area.CodeChunk(bspec["load"], bytes.fromhex(bspec["code"])).pack()),
                   (bspec["aniz_chunk"].encode(), aniz), _label()]

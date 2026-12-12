@@ -33,7 +33,7 @@ from ..perc.dsl import Mem, f32, bits
 from . import live as LV
 
 F = np.float32
-TYPE = 21
+TYPE = 39  # Multitone (2026-12-10): RIFT's own block 35..47 (registry line 4)
 NK = len(LV.CONTROLS)
 NB = LV.NB
 assert NK == 32 and BLOCK == LV.SUB

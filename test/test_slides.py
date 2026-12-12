@@ -10,13 +10,13 @@ from dnfw import slides as SL
 from dnfw.mods import waverider
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-STOCK_111 = ROOT / "00_Resources/00_Firmware/Digitone_II_OS1.11_dist.zip"
+STOCK_111 = ROOT / "00_Resources/00_Firmware/Digitone_II_OS1.12_dist.zip"  # the shipping build targets 1.12
 
 
 @pytest.fixture(scope="module")
 def stock():
     if not STOCK_111.exists():
-        pytest.skip("Digitone II 1.11 is not in 00_Resources")
+        pytest.skip("Digitone II 1.12 is not in 00_Resources")
     from dnfw.cli.files import read_image
     from dnfw.firmware.load import load
     return load(read_image(STOCK_111)).container.find(3).unpack()
@@ -76,7 +76,7 @@ def test_sample_slides_are_continuous_only():
     from dnfw.sampler import machines as SM
     choices = {41, 43, 29, 31, 42}
     for t, slots in SL.SAMPLE_SLIDE.items():
-        if t == SM.TYPE_OF["WERP"]:                    # RIFT v0.16 SMEAR: SPD 41 and BLND 42 are knobs; WIN 49 its choice
+        if t in (9, SM.TYPE_OF["WERP"]):               # (Multitone: row 9 is SMEAR's, type 35) RIFT v0.16 SMEAR: SPD 41 and BLND 42 are knobs; WIN 49 its choice
             assert 49 not in slots and 43 not in slots
             continue
         assert not choices & set(slots), t

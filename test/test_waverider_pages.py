@@ -156,7 +156,7 @@ def test_every_new_type_has_our_pages():
     assert P.TYPES_LAST == CF.TYPES_LAST == max(CF.NEW_TYPES)
     assert P.NEW_TYPE == CF.NEW_TYPES[0]
     assert len(P.SMP_PAGES) == CF.SAMPLER_LAST - CF.SAMPLER_FIRST + 2 == len(SM.NAMES)   # v0.44: and BOUNCE (17)
-    assert all(SM.TYPE_OF[n] == CF.SAMPLER_FIRST + k for k, n in enumerate(SM.NAMES[:6]))
+    assert all(SM.TYPE_OF[n] == (SM.SMEAR_TYPE if n == "WERP" else CF.SAMPLER_FIRST + k) for k, n in enumerate(SM.NAMES[:6]))   # Multitone: WERP's key is SMEAR, 35
     assert SM.TYPE_OF["BOUNCE"] == SM.BOUNCE_TYPE == 17 and 17 in CF.NEW_TYPES and (17 in CF.LIST_NEW) == SM.BOUNCE_LISTED
     # v0.44: BOUNCE's kind (13) reaches the sample tables' seventh row through SMP_IDX
     h = P.c_header()

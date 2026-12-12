@@ -19,14 +19,14 @@ from dnfw.mods import platform, waverider
 from dnfw.waverider import coldfire as CF
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-STOCK_111 = ROOT / "00_Resources/00_Firmware/Digitone_II_OS1.11_dist.zip"
+STOCK_111 = ROOT / "00_Resources/00_Firmware/Digitone_II_OS1.12_dist.zip"  # the shipping build targets 1.12
 BASE = waverider.BASE
 
 
 @pytest.fixture(scope="module")
 def dn2_111():
     if not STOCK_111.exists():
-        pytest.skip("Digitone II 1.11 is not in 00_Resources")
+        pytest.skip("Digitone II 1.12 is not in 00_Resources")
     from dnfw.cli.files import read_image
     from dnfw.firmware.load import load
     return load(read_image(STOCK_111))
@@ -136,7 +136,14 @@ def test_the_list_offers_our_machines_then_the_sample_machines_before_midi(appli
     if PP.RIFT:   # RIFT (owner, 2026-11-13): no PERC or Monomachine machine; FASCIA after the stock four
         from dnfw.plateau import machines as PLM
         from dnfw.contact import machines as CNM
-        assert types == [0, 2, 1, 3, 18, 19, 20, *([21] if LGM.LISTED else []), 25, 26, 29, *([22] if RSM.LISTED else []), *([24] if PLM.LISTED else []), *([27] if CNM.LISTED else []), 28, 9, 8, 10, 11, 13, 12, *([17] if SMB.BOUNCE_LISTED else []), 4]   # RIFT v0.18: SMEAR (9) first of the sample machines; v0.25: SPALL (26) after CONTOUR; v0.41: STRATA (29) after SPALL; v0.4: ORGAN after FASCIA; v0.6: SILT after ORGAN; v0.7: LIGATURE after SILT
+        from dnfw.organ import machines as OGM
+        from dnfw.silt import machines as SLM
+        from dnfw.contour import machines as CTM
+        from dnfw.spall import machines as SPM
+        from dnfw.strata import machines as STM
+        from dnfw.chorus import machines as CHM
+        # Multitone (2026-12-10): the same order, RIFT's own types 35..47 named from their modules
+        assert types == [0, 2, 1, 3, FM.TYPE, OGM.TYPE, SLM.TYPE, *([LGM.TYPE] if LGM.LISTED else []), CTM.TYPE, SPM.TYPE, STM.TYPE, *([RSM.TYPE] if RSM.LISTED else []), *([PLM.TYPE] if PLM.LISTED else []), *([CNM.TYPE] if CNM.LISTED else []), CHM.TYPE, SMB.SMEAR_TYPE, 8, 10, 11, 13, 12, *([17] if SMB.BOUNCE_LISTED else []), 4]   # RIFT v0.18: SMEAR (9) first of the sample machines; v0.25: SPALL (26) after CONTOUR; v0.41: STRATA (29) after SPALL; v0.4: ORGAN after FASCIA; v0.6: SILT after ORGAN; v0.7: LIGATURE after SILT
         assert not set(types) & {5, *MM.TYPES}
     else:
         assert types == [0, 2, 1, 3, 5, *MM.TYPES, *([18] if FM.LISTED else []), 8, 9, 10, 11, 13, 12, *([17] if SMB.BOUNCE_LISTED else []), 4]
@@ -147,7 +154,7 @@ def test_the_list_offers_our_machines_then_the_sample_machines_before_midi(appli
 
 def test_rows_5_to_12_of_the_name_table(applied):
     main = applied.payloads[3]
-    table = long_at(main, 0x400DC344)
+    table = long_at(main, 0x400DC4A8)
     # v0.26: 6, 7 (and 14..) the Monomachine's machines (RESONATOR's and CZ's until v0.25)
     assert CF.MACHINE_NAMES[5] == ("Perc", "PRC") and CF.MACHINE_NAMES[13] == ("Slice", "SLC")
     assert CF.MACHINE_NAMES[6] == ("SID 6581", "SID") and CF.MACHINE_NAMES[7] == ("DPRO Wave", "DPW")
@@ -155,21 +162,30 @@ def test_rows_5_to_12_of_the_name_table(applied):
         lo, sh = (n.encode() + b"\0" for n in CF.MACHINE_NAMES[row])
         long_ptr, short_ptr = _clong(table + 12 * row), _clong(table + 12 * row + 4)
         assert _chunked(long_ptr, len(lo)) == lo and _chunked(short_ptr, len(sh)) == sh
-    for bound in (0x400DC332, 0x400DC358, 0x400DC37E):
+    for bound in (0x400DC496, 0x400DC4BC, 0x400DC4E2):
         assert at(main, bound, 2) == bytes([0x72, CF.TYPES_LAST])    # rows to TYPES_LAST (v0.19: 13)
 
 
 def test_attribute_rows_5_to_12_are_wavetones(applied, stock):
     main = applied.payloads[3]
-    rows = long_at(main, 0x400DC168)
+    rows = long_at(main, 0x400DC2CC)
     assert _chunked(rows, 20) == at(stock, CF.ATTR_STOCK_VA, 20)
     for row in CF.NEW_TYPES:
         assert _chunked(rows + 4 * row, 4) == at(stock, CF.ATTR_STOCK_VA + 4, 4)
-    assert at(main, 0x400DC19C, 2) == bytes([0x74, CF.TYPES_LAST])   # v0.19: to 13 (v0.26: TYPES_LAST)
+    assert at(main, 0x400DC300, 2) == bytes([0x74, CF.TYPES_LAST])   # v0.19: to 13 (v0.26: TYPES_LAST)
 
 
 def test_the_stored_sound_load_keeps_types_5_to_12(applied):
-    assert at(applied.payloads[3], CF.LOAD_BOUND, 2) == bytes([0x74, CF.TYPES_LAST + 2])   # v0.19: 13 SLICE kept
+    # Multitone (2026-12-10): the record carrier's LOAD stub owns the site and replays the bound
+    # (dnfw.waverider.carrier, csrc/wishes/hooks.S wish_load_displaced: mvs.b 28(%a2),%d0 ; moveq #bound,%d2)
+    from dnfw.waverider import carrier
+    main = applied.payloads[3]
+    lay = waverider.SPEC["layout"]
+    assert at(main, carrier.WISH_LOAD_SITE, 6) == bytes.fromhex("4ef9") + struct.pack(">I", lay["wish_load_stub"])
+    c = waverider.SPEC["c_chunk"]
+    code = bytes.fromhex(c["code"])
+    disp = lay["wish_load_displaced"] - c["load"]
+    assert code[disp:disp + 6] == bytes.fromhex("712a001c74") + bytes([CF.TYPES_LAST + 2])   # v0.19: 13 SLICE kept
 
 
 def test_the_group_function_gives_the_sample_machines_their_own_section(applied):
@@ -181,13 +197,22 @@ def test_the_group_function_gives_the_sample_machines_their_own_section(applied)
         target = struct.unpack(">I", code[2:6])[0]
         assert target == waverider.SPEC["layout"]["group_fn"]
         code = _chunked(target, 96)
-    got = {t: _run_group(code, t) for t in (-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14, 16, 22, 23, 24, 25, 100)}
+    # Multitone (2026-12-10): RIFT's own on 35..47, named from their modules; 9 (dn2mk2's WERP) is in the sample run
+    from dnfw.sampler import machines as SMm
+    from dnfw.fascia import machines as FSm
+    from dnfw.junction import machines as JNm
+    from dnfw.plateau import machines as PLm
+    from dnfw.contour import machines as CTm
+    from dnfw.contact import machines as CNm
+    from dnfw.chorus import machines as CHm
+    ours = (SMm.SMEAR_TYPE, FSm.TYPE, JNm.TYPE, PLm.TYPE, CTm.TYPE, CNm.TYPE, CHm.TYPE)
+    got = {t: _run_group(code, t) for t in (-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13, 14, 16, 23, *ours, 100)}
     want = {-1: 0, 0: 1, 1: 1, 2: 1, 3: 1, 4: 2, 5: 3, 6: 3, 7: 3, 8: 4, 9: 4, 12: 4,
-            13: 4, 14: 3, 16: 3, 22: 3, 23: 3, 24: 3, 25: 3, 100: 3}   # v0.19: 13 SLICE; v0.26: 14.. ours (3)
+            13: 4, 14: 3, 16: 3, 23: 3, SMm.SMEAR_TYPE: 4, FSm.TYPE: 3, CTm.TYPE: 3, 100: 3}   # v0.19: 13 SLICE; v0.26: 14.. ours (3)
     if "group_fn" in waverider.SPEC["layout"]:
-        want.update({24: CF.FX_GROUP})        # RIFT v0.18: PLATEAU (24) a section of its own (v0.20: CONTOUR's 25 a synth)
+        want.update({PLm.TYPE: CF.FX_GROUP, CNm.TYPE: CF.FX_GROUP, CHm.TYPE: CF.FX_GROUP})   # RIFT v0.18..v0.33: the FX machines
         if hasattr(CF, "JUNC_GROUP"):
-            want.update({22: CF.JUNC_GROUP})  # RIFT v0.46: JUNCTION (22) a section of its own
+            want.update({JNm.TYPE: CF.JUNC_GROUP})  # RIFT v0.46: JUNCTION a section of its own
     assert got == want
 
 
@@ -317,12 +342,12 @@ def test_the_key_handler_slot_points_into_the_renderer_and_stock_is_kept():
 
 def test_the_recorder_screen_hooks_replace_exactly_the_stock_calls():
     # v0.22: the UI loop's queue receive and screen draw become jsr's into the renderer
-    # chunk (which call stock's own: 0x40001928, 0x4011d32a); FUNC + VOICE's branch of the
+    # chunk (which call stock's own: 0x40001928, 0x4011d60a); FUNC + VOICE's branch of the
     # key handler becomes jsr rec_combo + bra to the handler's common exit
     c = waverider.SPEC["c_chunk"]
     lo, hi = c["load"], c["load"] + len(bytes.fromhex(c["code"]))
     for site, stock_bytes, called in ((CF.UI_POP_SITE, CF.UI_POP_STOCK, 0x40001928),
-                                      (CF.SCREEN_SITE, CF.SCREEN_STOCK, 0x4011D32A)):
+                                      (CF.SCREEN_SITE, CF.SCREEN_STOCK, 0x4011D60A)):
         e = _edit(site)
         assert bytes.fromhex(e["stock"]) == stock_bytes
         new = bytes.fromhex(e["new"])
@@ -458,9 +483,9 @@ def test_v045_ping_is_gone_and_its_sites_are_stock(applied, dn2_111):
     # descriptor and its response curve -- so a sound saved with filter 6 loads as stock
     # loads it, as Multi-Mode (the gate's engine step round-trips 6, 7 and 8 to 0)
     sites = (0x4004DB0C, 0x4004DB2C, 0x4004DB32, 0x4004DB36,      # the FLTR list
-             0x400DC3A4, 0x400DC3B6, 0x400DC3CA, 0x400DC3DE,      # the name accessors
-             0x400DD2BC,                                          # the LOAD bound
-             0x400DC096, 0x400C24B0, 0x4006ECA0)                  # slot_to_id, descriptor, curve
+             0x400DC508, 0x400DC51A, 0x400DC52E, 0x400DC542,      # the name accessors
+             0x400DD420,                                          # the LOAD bound
+             0x400DC1FA, 0x400C2614, 0x4006ECA0)                  # slot_to_id, descriptor, curve
     if "glass_chunk" in waverider.SPEC:                # RIFT v0.18: GLASS (filter 6) takes these sites back
         pytest.skip("GLASS edits PING's former sites: test_glass_coldfire holds them")
     for e in waverider.SPEC["edits"]:
@@ -469,5 +494,5 @@ def test_v045_ping_is_gone_and_its_sites_are_stock(applied, dn2_111):
     stock = dn2_111.container.find(3).unpack()
     for va in sites:
         assert at(main, va, 8) == at(stock, va, 8), hex(va)
-    assert at(main, 0x401DDD40, 24) == struct.pack(">6I", 0, 1, 4, 3, 5, 2)   # stock's six filters
+    assert at(main, 0x401DE150, 24) == struct.pack(">6I", 0, 1, 4, 3, 5, 2)   # stock's six filters
     assert "ping_chunk" not in waverider.SPEC and not any(k.startswith("ping_") for k in waverider.SPEC["layout"])

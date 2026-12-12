@@ -3,13 +3,13 @@ knob labels a Waverider track shows. `docs/waverider-m7-pages.md` has the eviden
 
 A Waverider track is WaveTone to most of the UI (`coldfire`, M5): the SYN page readers
 are asked about type 1, whatever the track. So these routines do not trust the type
-they are handed. They ask whether the **active track** (the byte `0x42431a6c`, whose
+they are handed. They ask whether the **active track** (the byte `0x42432a6c`, whose
 sound is `[0x800052a0] + 52 + 1163 * t`) is a Waverider (`sound+0xDE` = 5), and only
 then answer with Waverider's pages and labels:
 
-- `wr_count`, entered by `jsr` from the page-count reader `0x400c24d2` (in place of M5's
+- `wr_count`, entered by `jsr` from the page-count reader `0x400c2636` (in place of M5's
   `canon_arg` there): 2 pages; otherwise exactly what `canon_arg` does.
-- `wr_page`, entered by `jsr` from the page reader `0x400c24ee` at `0x400c24f2` (in
+- `wr_page`, entered by `jsr` from the page reader `0x400c2652` at `0x400c2656` (in
   place of M5's `canon_page`): our descriptor for pages 0-1, the stock empty page past
   them; otherwise exactly what `canon_page` does.
 - `wr_icons`, entered by `jsr` from the SYN page draw at `0x4001821e`: on a Waverider
@@ -54,8 +54,55 @@ C_SPAN = 0x3C000                   # RIFT v0.13: up to the MD graphics at 0x46af
                                   # to them at 0x46ae0000, and v0.40's renderer was within 2.5 KB of it;
                                   # REC trigs took it past). 64 KB until v0.28; all unclaimed RAM above
                                   # BSS (docs/memory-map.md); the pool's mirror starts at 0x46b00000
+# Multitone (2026-12-10): on RIFT the Machinedrum's graphics are never loaded (dnfw.mods.waverider._chunks: no MD
+# engine; perc.program.RIFT is True in this tree), so the renderer has their 16 KB too, up to the pool's mirror
+# (Multitone's checks, csrc/mtdata, took it past 0x3C000)
+C_SPAN = 0x46B00000 - C_LOAD
+# Multitone (2026-12-10): the record carrier filled that span to its last 1.6 KB, and ERASE ALL MOD DATA and the 7D 03
+# receiver follow, so the renderer moves above RIFT's tables chunk (sampler.machines.TABLE_LOAD 0x47000000, 86,536 B),
+# 1 MB of its own below the carrier's table (WISH_RAM). Stock 1.12 never addresses RAM there (Wishes keeps its own
+# chunks and tables in 0x4670C000..0x47800000, the RAM line Multitone's members share).
+C_LOAD = 0x47020000
+C_SPAN = 0x00100000
+# Multitone (2026-12-10): the record carrier's RAM (csrc/wishes/wish.h WISH_O_END: the sorted index, the free stack,
+# the hash cache, the cells waiting for the +Drive, the copies' scratch, 8,192 entries of 512 B), at Wishes' own place:
+# above RIFT's tables chunk (sampler.machines.TABLE_LOAD, 86,536 B), below the stack, Multitone's services
+# (0x47EF0000) and kernel (0x47F00000). Nothing zeroes it at power-on (table.c wish_init sets it up).
+WISH_RAM = 0x47280000
+WISH_BYTES = 0x464200                           # 4 x 8192 + 2 x 8192 x 2 + 2 x 16384 + 512 x 512 + 512 + 6 x 8192 + 512 x 8192
+# Multitone (2026-12-12): every 512 B sector our C hands to stock's +Drive block read (0x4012c87a), which fills a
+# 16-aligned whole-sector destination by eSDHC DMA, lies outside every placed image (dn2-wishes' RAM guard: no DMA
+# write into a chunk's bytes), at the top of the renderer's span, which the renderer never reaches (coldfire.compose):
+# boot112.c's (MT112_DMA, was mtrift.c's mt112_dmabuf), the healthy report's (csrc/sampler/mtguest.c, MTG_SEC), and
+# the ones dn2-wishes 45c8eeb2 moved out of Wishes' C chunk, by the same names (cpage.py passes each as WR_SEC_<NAME>;
+# test/test_dma_secs.py holds the sources to the rule). Nothing zeroes them: each is read or cleared before it is
+# looked at.
+DMA_SECS = ("GUESTRX",            # csrc/multitone/guestrx.c sec: the 7D 03 receiver (an install's read-back, SLOT, ...)
+            "SLOTCHK_HEAD",       # csrc/mtdata/slotchk112.c head: a slot project's header, before stock's LOAD
+            "SLOTCHK_STAMP",      # ... stamp: its stamp
+            "ERASE",              # csrc/sampler/erase.c er_buf: ERASE's cell scan and read-back
+            "ERASEALL",           # csrc/sampler/eraseall.c fw_sec: REMOVE FIRMWARE's slot headers
+            "LINK_HDR",           # csrc/sampler/link.c hdr: the pool image's header
+            "LIB_HI",             # csrc/sampler/lib.c hi_sec: folders 64..127's header
+            "LIB_X",              # csrc/sampler/lib.c x_sec: the library's extension header
+            "JUMP",               # csrc/jump/jump.c sector: the settings sectors (DN2S, WSET, RSET)
+            "TUNE")               # csrc/sampler/tune.c rec: the microtuning record
+MT_DMA_SECS = C_LOAD + C_SPAN - 0x200 * (2 + len(DMA_SECS))
+MT112_SEC = MT_DMA_SECS
+MTG_SEC = MT_DMA_SECS + 0x200
+DMA_SEC = {n: MT_DMA_SECS + 0x400 + 0x200 * k for k, n in enumerate(DMA_SECS)}
+MT_DMA_BYTES = 0x200 * (2 + len(DMA_SECS))
+assert MT_DMA_SECS % 16 == 0 and MT_DMA_SECS + MT_DMA_BYTES == C_LOAD + C_SPAN, "the DMA wants 16-byte alignment"
+assert 0x47000000 + 0x20000 <= C_LOAD and C_LOAD + C_SPAN <= WISH_RAM and WISH_RAM + WISH_BYTES <= 0x47800000, \
+    "tables, renderer, carrier, the stack"
+# Multitone (2026-12-10): Wishes' test channel (csrc/devtest): the CPU profiler's state and ring, the fault record, the
+# debug monitor's RAM, at Wishes' own place (its pages.PROF_RAM): RAM stock 1.12 never writes (Wishes' rammap), above the
+# record carrier, below the stack. Nothing zeroes it at power-on (prof.c, fault.c and monitor.c check their magics).
+PROF_RAM = 0x47700000
+PROF_BYTES = 0x100000
+assert WISH_RAM + WISH_BYTES <= PROF_RAM and PROF_RAM + PROF_BYTES <= 0x47800000, "carrier, profiler, the stack"
 C_END = 0x46710000                # the platform runtime starts here
-ACTIVE_TRACK = 0x42431A6C         # byte: the UI's active track, 0..15
+ACTIVE_TRACK = 0x42432A6C         # byte: the UI's active track, 0..15
 KIT_POINTER = 0x800052A0          # the live kit; sound t at + 52 + 1163 t
 SOUND_BASE, SOUND_STRIDE, SOUND_TYPE = 52, 1163, 0xDE
 NEW_TYPE, CLONE = 5, 1
@@ -72,11 +119,11 @@ from ..spall import machines as _spl         # RIFT v0.25: SPALL, type 26 (kind 
 from ..contact import machines as _cnt       # RIFT: CONTACT, type 27 (kind 23), the FX machine
 from ..chorus import machines as _chr        # RIFT v0.33: CHORUS, type 28 (kind 24), an FX machine (kittito's Monomachine chorus)
 from ..strata import machines as _str        # RIFT v0.41: STRATA, type 29 (kind 25), the matter
-TYPES_LAST = max(13, *_mnm_types.TYPES, _smp.BOUNCE_TYPE, _fsc.TYPE, _org.TYPE, _slt.TYPE, _lig.TYPE, _dgd.TYPE, _plt.TYPE, _ctr.TYPE, _spl.TYPE, _cnt.TYPE, _chr.TYPE, _str.TYPE)   # dnfw.waverider.coldfire.TYPES_LAST: 5.. are ours (v0.20: 13,
+TYPES_LAST = max(13, *_mnm_types.TYPES, *_smp.TYPES, _smp.BOUNCE_TYPE, _fsc.TYPE, _org.TYPE, _slt.TYPE, _lig.TYPE, _dgd.TYPE, _plt.TYPE, _ctr.TYPE, _spl.TYPE, _cnt.TYPE, _chr.TYPE, _str.TYPE)   # dnfw.waverider.coldfire.TYPES_LAST: 5.. are ours (v0.20: 13,
                                   # SLICE, had been left out here: its track got WaveTone's pages;
                                   # v0.26: the Monomachine's from 14 on)
 GET_SHORT_NAME = 0x400372DA
-EMPTY_PAGE = 0x42432BD4           # the readers' own empty-page fallback
+EMPTY_PAGE = 0x42433BD4           # the readers' own empty-page fallback
 TAG = 10                          # the tag every stock SYN descriptor ends with
 
 # PERC (machine 5, docs/perc.md; Waverider's place until v0.11): two pages on WaveTone
@@ -589,11 +636,15 @@ def c_header() -> str:
     str_ = str_named()
     order = sorted(set(order) | set(fsc) | set(org) | set(slt) | set(lig) | set(res) | set(plt) | set(ctr) | set(spl) | set(cnt) | set(chr_))
     by_kind = {1: wr, **{_smp.TYPE_OF[n] - 4: m for n, m in zip(_smp.NAMES, smp)},
-               **{kd: m for kd, m in zip(MNM_KINDS, mnm)}, _fsc.KIND: fsc, _org.KIND: org, _slt.KIND: slt, _lig.KIND: lig, _dgd.KIND: res, _plt.KIND - 1: {}, _plt.KIND: plt, _ctr.KIND: ctr, _spl.KIND: spl, _cnt.KIND: cnt, _chr.KIND: chr_, _str.KIND: str_}   # RIFT v0.17: THOLET's kind 19, gone: stock's names
+               **{kd: m for kd, m in zip(MNM_KINDS, mnm)}, _fsc.KIND: fsc, _org.KIND: org, _slt.KIND: slt, _lig.KIND: lig, _dgd.KIND: res, _plt.KIND: plt, _ctr.KIND: ctr, _spl.KIND: spl, _cnt.KIND: cnt, _chr.KIND: chr_, _str.KIND: str_}   # RIFT v0.17: THOLET's kind 19, gone: stock's names
+    # Multitone (2026-12-10): RIFT's own on 35..47 (kinds 31..43): every kind between with no machine (9's,
+    # dn2mk2's 14..34, the spare 45) is a gone one, named nothing
+    filled = {k: {} for k in range(1, max(by_kind) + 1) if k not in by_kind}
+    by_kind = {**by_kind, **filled}
     if sorted(by_kind) != list(range(1, len(by_kind) + 1)):
         raise ValueError(f"the kinds are not 1..n: {sorted(by_kind)}")
     if _rift():   # RIFT: the gone machines' kinds (PERC, the Monomachine's, THOLET's, PLATEAU's while off) name nothing
-        gone = {1, *MNM_KINDS, _plt.KIND - 1, *(() if _plt.ON_DSP else (_plt.KIND,))}
+        gone = {1, *MNM_KINDS, *filled, *(() if _plt.ON_DSP else (_plt.KIND,))}
         by_kind = {k: ({} if k in gone else m) for k, m in by_kind.items()}
     kinds = [by_kind[k] for k in sorted(by_kind)]
 
@@ -634,10 +685,17 @@ def smp_c_header() -> str:
     # its tables' row SMP_N0 (page.c's SMP_IDX(kind) gives the row, -1 for another kind)
     return (f"#define SMP_KIND0 4\n#define SMP_N {len(_smp.NAMES)}\n#define SMP_N0 {len(_smp.NAMES) - 1}\n"
             f"#define SMP_BOUNCE_KIND {_smp.BOUNCE_TYPE - 4}\n#define SMP_BUF_ID {_smp.BUF_REC}\n"
-            f"#define SMP_IDX(kind) ((kind) >= SMP_KIND0 && (kind) < SMP_KIND0 + SMP_N0 ? (kind) - SMP_KIND0 : (kind) == SMP_BOUNCE_KIND ? SMP_N0 : -1)\n"
+            f"#define SMP_WERP_ROW {_smp.NAMES.index('WERP')}\n"
+            f"#define SMP_IDX(kind) ((kind) == SMP_WERP_KIND ? SMP_WERP_ROW : (kind) >= SMP_KIND0 && (kind) < SMP_KIND0 + SMP_N0 && (kind) != SMP_KIND0 + SMP_WERP_ROW ? (kind) - SMP_KIND0 : (kind) == SMP_BOUNCE_KIND ? SMP_N0 : -1)\n"
             f"#define WR_TYPES_LAST {TYPES_LAST}\n"
-            f"#define WR_ONE_VOICE {_one_voice_mask():#x}u\n"     # v0.32: VOICES 1 when picked (rec.c)
-            f"#define WR_ONE_SYNTH {_one_synth_mask():#x}u\n"    # RIFT v0.38 (M-C1): the synth machines among them
+            # v0.32: VOICES 1 when picked (rec.c); RIFT v0.38 (M-C1): the synth machines among them. Multitone: a
+            # bit a type in two longs (types 0..31, 32..63), read through WR_TYPE_BIT
+            f"#define WR_ONE_VOICE_LO {_one_voice_mask() & 0xFFFFFFFF:#x}u\n#define WR_ONE_VOICE_HI {_one_voice_mask() >> 32:#x}u\n"
+            f"#define WR_ONE_SYNTH_LO {_one_synth_mask() & 0xFFFFFFFF:#x}u\n#define WR_ONE_SYNTH_HI {_one_synth_mask() >> 32:#x}u\n"
+            "#define WR_TYPE_BIT(lo, hi, t) ((unsigned)(t) < 32u ? ((lo) >> (unsigned)(t)) & 1u "
+            ": (unsigned)(t) < 64u ? ((hi) >> ((unsigned)(t) - 32u)) & 1u : 0u)\n"
+            "#define WR_ONE_VOICE(t) WR_TYPE_BIT(WR_ONE_VOICE_LO, WR_ONE_VOICE_HI, t)\n"
+            "#define WR_ONE_SYNTH(t) WR_TYPE_BIT(WR_ONE_SYNTH_LO, WR_ONE_SYNTH_HI, t)\n"
             f"static const unsigned short smp_ids[SMP_N][8] = {{\n{ids}\n}};\n"
             f"static const unsigned short smp_werp2_ids[8] = {{{', '.join(str(r) for r, _sh, _lo in _smp.PAGES2['WERP'])}}};\n#define SMP_SIZE_ID {_smp.SMEAR_RECORDS['SIZE']}\n"
             f"#define SMR_STRT_ID {_smp.SMEAR_RECORDS['STRT']}\n#define SMR_SPRY_ID {_smp.SMEAR_RECORDS['SPRY']}\n"
@@ -650,11 +708,11 @@ def smp_c_header() -> str:
             f"#define SMP_STRT_ID {_smp.STRT_REC}\n#define SMP_LEN_ID {_smp.LEN_REC}\n"
             f"#define SMP_LOOP_ID {_smp.LOOP_REC}\n#define SMP_GRID_ID {_smp.GRID_REC}\n"
             f"#define SMP_SLICE_ID {_smp.SLICE_REC}\n#define SMP_SLEN_ID {_smp.SLEN_REC}\n"
-            f"#define SMP_GRID_KIND {SMP_FIRST_KIND + _smp.NAMES.index('GRID')}\n"
-            f"#define SMP_WERP_KIND {SMP_FIRST_KIND + _smp.NAMES.index('WERP')}\n"
-            f"#define SMP_SLICE_KIND {SMP_FIRST_KIND + _smp.NAMES.index('SLICE')}\n"
-            f"#define SMP_STRETCH_KIND {SMP_FIRST_KIND + _smp.NAMES.index('STRETCH')}\n"
-            f"#define SMP_REPITCH_KIND {SMP_FIRST_KIND + _smp.NAMES.index('REPITCH')}\n"
+            f"#define SMP_GRID_KIND {_smp.TYPE_OF['GRID'] - 4}\n"
+            f"#define SMP_WERP_KIND {_smp.TYPE_OF['WERP'] - 4}\n"
+            f"#define SMP_SLICE_KIND {_smp.TYPE_OF['SLICE'] - 4}\n"
+            f"#define SMP_STRETCH_KIND {_smp.TYPE_OF['STRETCH'] - 4}\n"
+            f"#define SMP_REPITCH_KIND {_smp.TYPE_OF['REPITCH'] - 4}\n"
             f"#define SMP_BARS_ID {_smp.BARS_REC}\n#define SMP_SEG_ID {_smp.SEG_REC}\n"
             f"#define SMP_MODE_ID {_smp.MODE_REC}\n"
             f"static const unsigned short smp_rec_ids[8] = {{{', '.join(str(r) for r in SMP_REC_IDS)}}};\n"
@@ -794,7 +852,7 @@ def perc_c_header() -> str:
 MDUI_LOAD = 0x46AFC000                          # the Machinedrum's screen graphics (dnfw.md.ui; 6.8 KB; RIFT v0.13: in
                                                 # the top 16 KB below the pool's mirror, so the renderer has 0x3C000;
                                                 # v0.41: up 64 KB, past the renderer's larger span)
-assert C_LOAD + C_SPAN <= MDUI_LOAD and MDUI_LOAD + 0x4000 <= 0x46B00000, "renderer, MD graphics, the pool's mirror"
+assert MDUI_LOAD + 0x4000 <= 0x46B00000, "MD graphics (not on RIFT), the pool's mirror"   # (the renderer: above, Multitone)
 MD_FX_NIBBLES = 0x31313311                      # AMD-AMF, EQF-EQG, FLTF-FLTW-FLTQ clipped, as the MD's
 TRACK_LEVEL_ID = 10                             # record 10, "Track Level" / LEV, 0..0x7f00 (read from the 1.11 record table)
 
@@ -900,7 +958,7 @@ is_wr:
     movea.l %sp@+,%a0
     rts
 
-| -- 0x400c24d2 pages(type), from its first instruction by jsr. The stack: our return
+| -- 0x400c2636 pages(type), from its first instruction by jsr. The stack: our return
 | into the reader, the caller's return, the type. A Waverider track: 2, straight back
 | to the caller. Otherwise M5's canon_arg: the displaced loads, 5 read as 1.
 wr_count:
@@ -967,7 +1025,10 @@ wr_count:
     bne.s   11f
     moveq   #{len(_str.PAGES)},%d0
     rts
-11: moveq   #2,%d1                         | d0 = kind - 1: 1, 2 and 9.. the Monomachine's
+11: moveq   #{_smp.SMEAR_TYPE - 5},%d1                    | Multitone: SMEAR (35), a sample machine
+    cmp.l   %d1,%d0
+    beq.s   5f
+    moveq   #2,%d1                         | d0 = kind - 1: 1, 2 and 9.. the Monomachine's
     cmp.l   %d1,%d0
     bls.s   4f
     moveq   #8,%d1
@@ -986,7 +1047,7 @@ wr_count:
 2:  moveq   #4,%d1
     rts
 
-| -- 0x400c24ee page(type, n), from 0x400c24f2 by jsr (after its own push of d2). The
+| -- 0x400c2652 page(type, n), from 0x400c2656 by jsr (after its own push of d2). The
 | stack: our return, the saved d2, the caller's return, the type, the page. A Waverider
 | track: our descriptor n (0..1) or the stock empty page, and back to the caller with d2
 | restored. Otherwise M5's canon_page.
@@ -1133,6 +1194,11 @@ wr_page:
     cmp.l   %d1,%d0
     bne.s   10f
     moveq   #{len(_smp.NAMES) + 2},%d0
+    bra.s   4f
+10: moveq   #{_smp.SMEAR_TYPE - 5},%d1                    | Multitone: SMEAR (35) reads as WERP's row
+    cmp.l   %d1,%d0
+    bne.s   10f
+    moveq   #{SMP_FIRST_KIND + _smp.NAMES.index("WERP") - 1},%d0
     bra.s   4f
 10: moveq   #9,%d1
     cmp.l   %d1,%d0
@@ -1371,7 +1437,7 @@ def _one_voice_mask() -> int:
     from ..junction import machines as _d
     m = 0
     for t in ONE_VOICE_TYPES(_f, _l, _d):
-        assert 0 <= t < 32
+        assert 0 <= t < 64                     # Multitone: RIFT's own on 35..47, two longs (WR_TYPE_BIT)
         m |= 1 << t
     return m
 

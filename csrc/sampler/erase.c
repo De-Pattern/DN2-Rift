@@ -1,9 +1,9 @@
 /* v0.39: ERASE MOD DATA (docs/erase-mod-data.md; owner-approved 2026-11-02).
  *
  * Erases exactly the mod's own +Drive regions (docs/memory-map.md's +Drive table) with the
- * eMMC's erase command, the stock block driver's TRIM (0x4012c4b2(sector, count): CMD35
+ * eMMC's erase command, the stock block driver's TRIM (0x4012c792(sector, count): CMD35
  * start, CMD36 end, CMD38 argument 1), in calls of 2,048 sectors (1 MiB) as stock's FORMAT
- * +DRIVE makes them (0x4012f3cc): the call size proven on every unit. Then reads back every
+ * +DRIVE makes them (0x4012f6ac): the call size proven on every unit. Then reads back every
  * header sector and a sampled set across every range: each must read as erased (all 0x00 or
  * all 0xFF, the card's ERASED_MEM_CONT).
  *
@@ -33,13 +33,13 @@
  * link command 28 (link.c); stepped from the UI loop (page.c's wr_poll) about 40 ms a pass.
  *
  * v0.40 (a unit's report: "TRIM ERROR AT 817905", then further on a second try): the stock
- * TRIM returns non-zero only when one of CMD35/36/38 got no answer (its ISR 0x4012b99e sets -1
+ * TRIM returns non-zero only when one of CMD35/36/38 got no answer (its ISR 0x4012bc7e sets -1
  * on the controller's command timeout, CTOE, and on nothing else), and a card answers no
- * CMD35 while it is still programming the previous erase. Stock's own wait for that (0x4012c52c:
+ * CMD35 while it is still programming the previous erase. Stock's own wait for that (0x4012c80c:
  * the DAT0 edge interrupt armed BEFORE DAT0 is tested) leaves a stale post when DAT0 rises in
  * between -- likely after a short TRIM of an unmapped range -- and the next TRIM's wait then
  * returns at once with the card still busy. So before every call we read the eSDHC's present
- * state (PRSSTAT, read-only, as 0x4012c544 does) and call only when the card is idle: DAT0 high,
+ * state (PRSSTAT, read-only, as 0x4012c824 does) and call only when the card is idle: DAT0 high,
  * no command or data inhibit. A call that still fails is tried again after a pause (ER_TRIES in
  * all), as is a verify read; a failure leaves the place it stopped, and asking again (without a
  * restart) carries on from there. */
@@ -53,18 +53,18 @@ typedef unsigned char u8;
 #error "the sampler's constants are passed by the build (dnfw.waverider.cpage)"
 #endif
 
-#define BLK_READ  ((int (*)(u32, u32, void *))0x4012C59Au)          /* (sector, bytes, buf) -> 0 ok */
-#define BLK_TRIM  ((int (*)(u32, u32))0x4012C4B2u)                  /* (sector, count) -> 0 ok: CMD35/36/38(1) */
-#define BLK_READY (*(volatile u32 *)0x4461B68Cu)
-#define BLK_SECTORS (*(volatile u32 *)0x4461B6B0u)
-#define FRAMES_NOW (*(volatile u32 *)0x4058E8D4u)                   /* 1,500 a second */
+#define BLK_READ  ((int (*)(u32, u32, void *))0x4012C87Au)          /* (sector, bytes, buf) -> 0 ok */
+#define BLK_TRIM  ((int (*)(u32, u32))0x4012C792u)                  /* (sector, count) -> 0 ok: CMD35/36/38(1) */
+#define BLK_READY (*(volatile u32 *)0x4461C68Cu)
+#define BLK_SECTORS (*(volatile u32 *)0x4461C6B0u)
+#define FRAMES_NOW (*(volatile u32 *)0x4058F8D4u)                   /* 1,500 a second */
 /* v0.40: the eSDHC's present state (MCF5441x PRSSTAT): bit 24 DAT0's level (low: the card is
  * busy), bit 1 CDIHB, bit 0 CIHB. Only ever read (stock's TRIM tests the same bit 24) */
 #define SD_PRSSTAT (*(volatile u32 *)0xFC0CC024u)
 #define SD_IDLE(p) (((p) & (1u << 24)) && !((p) & 3u))
 /* the EXT_CSD as the driver read it at power-on (docs/drive-storage-research.md: byte-swapped
- * per word; SEC_COUNT, byte 212, at 0x4e6f11d4), for the status only */
-#define EXT_CSD 0x4E6F1100u
+ * per word; SEC_COUNT, byte 212, at 0x4e6f91d4 on 1.12; 0x4e6f11d4 on 1.11), for the status only */
+#define EXT_CSD 0x4E6F9100u
 #define CSD_BYTE(b) (*(volatile u8 *)(EXT_CSD + ((u32)(b) & ~3u) + (3u - ((u32)(b) & 3u))))
 
 /* the regions, as the files that own them define them */
@@ -122,13 +122,31 @@ static u32 er_tries D_ = 0;             /* this call's failed tries */
 static u32 er_hold_fr D_ = 0, er_hold_n D_ = 0;     /* a pause or a busy wait: since (frames), passes */
 static int er_hold D_ = 0;              /* 0 none, 1 a pause before a try again, 2 waiting for the card */
 static u32 er_pos D_ = 0;               /* the next sector of the job */
+#ifdef WR_SEC_ERASE                                  /* stock's block read fills it by DMA: outside the C chunk (pages.py DMA_SEC, 2026-12-12) */
+static u8 *const er_buf = (u8 *)WR_SEC_ERASE;
+#else
 static u8 er_buf[512] __attribute__((section(".data"), aligned(16)));
+#endif
 
 /* job -> [start, end) */
-#define ER_JOBS 8
+/* Multitone (2026-12-10; spec/data-rule.md 4, the User): ERASE MOD DATA erases RIFT's formats only: the ones it
+ * implements at dn2mk2's places, as before, and RIFT's own RSET (jump.c, the first sector of its top range); the
+ * library up to its ceiling (lib.c), never above: the device's top is the registered ranges'. */
+extern u32 smp_lib_ceil(void);                  /* lib.c */
+extern u32 smp_rset_sector(void);               /* jump.c: 0 on a device with no top range */
+#define ER_JOBS 9
+/* Multitone (2026-12-10): ERASE ALL MOD DATA and REMOVE FIRMWARE (eraseall.c, Wishes' file) through this driver: their
+ * jobs, bounds and checks first, then this file's own in mode 0 */
+extern int er_x_njobs(int own), er_x_job(int j, int own, u32 *a, u32 *b), er_x_inside(u32 s, u32 n);   /* eraseall.c */
+extern u32 er_x_nchecks(u32 own);
+extern int er_x_check(u32 k, u32 own, u32 *sector);
+extern int smp_er_mode;                         /* eraseall.c: 0 ERASE MOD DATA, 1 ERASE ALL MOD DATA, 2 REMOVE FIRMWARE */
 static void er_job(int j, u32 *a, u32 *b)
 {
-    u32 end = BLK_SECTORS;
+    if (er_x_job(j, ER_JOBS, a, b))
+        return;
+    u32 end = smp_lib_ceil();                   /* Multitone: the library to its ceiling, not the device's end */
+    u32 rset = smp_rset_sector();
     switch (j) {
     case 0: *a = POOL_SECTOR; *b = POOL_SECTOR + 1u; return;       /* the pool image's header */
     case 1: *a = PL_SB; *b = PL_END; return;                        /* the lists (superblocks first) */
@@ -137,6 +155,7 @@ static void er_job(int j, u32 *a, u32 *b)
     case 4: *a = LIB_HI_AT; *b = LIB_HI_END; return;                /* v0.43: folders 64..127 */
     case 5: *a = LIB_X_AT; *b = LIB_X_END; return;                  /* v0.45: entries 2,048..16,383 */
     case 6: *a = POOL_SECTOR + 1u; *b = POOL_STORE_END; return;     /* the pool's frames */
+    case 7: *a = rset; *b = rset ? rset + 1u : rset; return;      /* Multitone: RSET, RIFT's own settings */
     default: *a = LIB_DATA; *b = end > LIB_DATA ? end : LIB_DATA; return;    /* the library's frames */
     }
 }
@@ -146,6 +165,9 @@ static void er_job(int j, u32 *a, u32 *b)
 static int er_inside(u32 s, u32 n)
 {
     u32 dev = BLK_SECTORS;
+    int x = er_x_inside(s, n);                  /* Multitone: the other two modes' own bounds (eraseall.c) */
+    if (x >= 0)
+        return x;
     if (!BLK_READY || n == 0 || n > ER_CHUNK || s < ER_FLOOR || s >= dev || n > dev - s)
         return 0;
     if (s >= POOL_SECTOR && s + n <= POOL_STORE_END)
@@ -158,7 +180,9 @@ static int er_inside(u32 s, u32 n)
         return 1;
     if (s >= LIB_X_AT && s + n <= LIB_X_END)    /* v0.45 */
         return 1;
-    if (s >= LIB_SECTOR)                        /* to the device's end (checked above) */
+    if (s == smp_rset_sector() && s && n == 1u)  /* Multitone: RSET */
+        return 1;
+    if (s >= LIB_SECTOR && s + n <= smp_lib_ceil())   /* Multitone: to the library's ceiling, never above */
         return 1;
     return 0;
 }
@@ -249,11 +273,13 @@ static int er_trim(u32 s, u32 n)
  * superblocks and each list copy's header; the settings; the library's superblock, index,
  * folders), then 64 a range spread over it, its first and last among them */
 #define ER_SPREAD 64u
-static u32 er_nhead(void) { return 1u + 2u + 2u * 129u + 1u + (LIB_DATA - LIB_SECTOR) + (LIB_HI_END - LIB_HI_AT) + 1u; }   /* v0.45: + the extension's header */
+static u32 er_nhead(void) { return 1u + 2u + 2u * 129u + 1u + 1u + (LIB_DATA - LIB_SECTOR) + (LIB_HI_END - LIB_HI_AT) + 1u; }   /* v0.45: + the extension's header */
 
 static u32 er_check_sector(u32 k)
 {
-    u32 h = er_nhead();
+    u32 h = er_nhead(), xs;
+    if (er_x_check(k, h + 3u * ER_SPREAD, &xs)) /* Multitone: the spans' and the slot's checks (eraseall.c) */
+        return xs;
     if (k == 0)
         return POOL_SECTOR;
     if (k <= 2)
@@ -262,15 +288,17 @@ static u32 er_check_sector(u32 k)
         return 0x6D0100u + 256u * (k - 3u);
     if (k == 3u + 258u)
         return SET_SECTOR;
+    if (k == 3u + 259u)                         /* Multitone: RSET (none on a small device: the settings again) */
+        return smp_rset_sector() ? smp_rset_sector() : SET_SECTOR;
     if (k < h - 1u - (LIB_HI_END - LIB_HI_AT))
-        return LIB_SECTOR + (k - 262u);
+        return LIB_SECTOR + (k - 263u);
     if (k == h - 1u)                            /* v0.45: the extension's header */
         return LIB_X_AT;
     if (k < h - 1u)                             /* v0.43: folders 64..127's sectors */
         return LIB_HI_AT + (k - (h - 1u - (LIB_HI_END - LIB_HI_AT)));
     k -= h;
     u32 j = k / ER_SPREAD, i = k % ER_SPREAD, a, b;
-    er_job(j == 0 ? 6 : j == 1 ? 1 : 7, &a, &b);    /* the pool's frames, the lists, the library */
+    er_job(j == 0 ? 6 : j == 1 ? 1 : 8, &a, &b);    /* the pool's frames, the lists, the library */
     if (b <= a)
         return a;
     u32 span = b - a - 1u;
@@ -293,8 +321,13 @@ static int er_erased(const u8 *p)
 
 extern int smp_overlay_dirty;
 
-int smp_er_start(void)
+int er_begin(int lock);
+/* MODE 0 ERASE MOD DATA (this file, link command 28), 1 ERASE ALL MOD DATA (eraseall.c, link 70): a failure a new try
+ * may get past carries on in the mode it failed in, whichever is asked */
+int er_start_as(int mode)
 {
+    if (smp_er_state == 3 && smp_er_mode == 2 && !smp_er_lock)
+        smp_er_state = 0;                       /* a REMOVE FIRMWARE done locks nothing */
     if (smp_er_state == 1 || smp_er_state == 2 || smp_er_state == 3)
         return -1;                              /* under way, or done: restart first */
     if (smp_er_resume && smp_er_lock && BLK_READY) {
@@ -309,14 +342,28 @@ int smp_er_start(void)
         return 0;
     }
     smp_er_resume = 0;
+    smp_er_mode = mode;
+    return er_begin(1);
+}
+
+int smp_er_start(void)
+{
+    return er_start_as(0);
+}
+
+/* the erase's start in any mode (eraseall.c: REMOVE FIRMWARE locks nothing, LOCK 0) */
+int er_begin(int lock)
+{
     if (!BLK_READY || BLK_SECTORS <= LIB_DATA) {
         er_fail(5, 0, BLK_SECTORS);
         return -1;
     }
     extern void rec_halt(void), smp_lib_preview_stop(void);
-    smp_er_lock = 1;                            /* from here on nothing of ours writes */
-    rec_halt();                                 /* a recording stops (its take is not kept) */
-    smp_lib_preview_stop();
+    if (lock) {
+        smp_er_lock = 1;                        /* from here on nothing of ours writes */
+        rec_halt();                             /* a recording stops (its take is not kept) */
+        smp_lib_preview_stop();
+    }
     smp_er_err = 0;
     smp_er_sector = smp_er_value = 0;
     smp_er_done = smp_er_trims = smp_er_reads = smp_er_checks = 0;
@@ -324,12 +371,12 @@ int smp_er_start(void)
     er_hold = 0;
     er_tries = 0;
     smp_er_total = 0;
-    for (int j = 0; j < ER_JOBS; j++) {
+    for (int j = 0; j < er_x_njobs(ER_JOBS); j++) {
         u32 a, b;
         er_job(j, &a, &b);
         smp_er_total += b - a;
     }
-    smp_er_nchecks = er_nhead() + 3u * ER_SPREAD;
+    smp_er_nchecks = er_x_nchecks(er_nhead() + 3u * ER_SPREAD);
     u32 end;
     smp_er_job = 0;
     er_job(0, &er_pos, &end);
@@ -342,8 +389,14 @@ int smp_er_start(void)
 void smp_er_poll(void)
 {
     if (smp_er_req) {
+        extern int smp_er_start_mode(int mode, u32 slot);
+        extern u32 smp_er_req_slot;
+        int req = smp_er_req;
         smp_er_req = 0;
-        smp_er_start();
+        if (req == 2 || req == 3)               /* Multitone: link 70 ERASE ALL MOD DATA (71 REMOVE FIRMWARE) */
+            smp_er_start_mode(req - 1, smp_er_req_slot);
+        else
+            smp_er_start();
     }
     if (smp_er_state != 1 && smp_er_state != 2)
         return;
@@ -356,7 +409,7 @@ void smp_er_poll(void)
         if (er_pos < a)
             er_pos = a;
         if (er_pos >= b) {
-            if (++smp_er_job >= ER_JOBS) {
+            if (++smp_er_job >= er_x_njobs(ER_JOBS)) {
                 smp_er_state = 2;               /* all erased: read back */
                 break;
             }

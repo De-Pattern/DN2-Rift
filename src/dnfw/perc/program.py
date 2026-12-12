@@ -217,7 +217,11 @@ def mnm_ages(p: Prog, L: M.Layout) -> None:
         from ..contact import machines as CNx       # RIFT: and CONTACT (27), the FX machine
         from ..chorus import machines as CHx        # RIFT v0.33: and CHORUS (28), an FX machine
         from ..strata import machines as STx        # RIFT v0.41: and STRATA (29)
-        for lo, hi in _runs(((() if RIFT else (MACHINE_TYPE,)) + (*SMx.TYPES, FSx.TYPE, OGx.TYPE, SLx.TYPE, LGx.TYPE, DGx.TYPE, PLx.TYPE, CTx.TYPE, SPx.TYPE, CNx.TYPE, CHx.TYPE, STx.TYPE))):
+        # Multitone (2026-12-10): RIFT's own on 35..47 (SMEAR 35). 9 (dn2mk2's WERP) and 45 (spare) are types RIFT
+        # never holds (LOAD reads them as FM Tone, MACHINE SEL lists neither): counted in the runs, so the runs stay
+        # three (8..13, 17, 35..47), as many compares as before (8..13, 17..22, 24..29)
+        FILL = (9, 45) if RIFT else ()
+        for lo, hi in _runs(((() if RIFT else (MACHINE_TYPE,)) + (*SMx.TYPES, *FILL, FSx.TYPE, OGx.TYPE, SLx.TYPE, LGx.TYPE, DGx.TYPE, PLx.TYPE, CTx.TYPE, SPx.TYPE, CNx.TYPE, CHx.TYPE, STx.TYPE))):
             p.iconst(12, lo)
             if lo == hi:
                 p.if_(2, "EQ", 12, lambda: p.iconst(14, 1), kind="i")

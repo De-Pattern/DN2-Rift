@@ -17,7 +17,7 @@ from __future__ import annotations
 from ..fascia import machines as FM
 from ..organ import machines as OM
 
-TYPE = 28                                  # after CONTACT's 27
+TYPE = 44  # Multitone (2026-12-10): RIFT's own block 35..47 (registry line 4) / was: after CONTACT's 27
 KIND = TYPE - 4
 LONG, SHORT = "Chorus", "CHR"
 LISTED = True

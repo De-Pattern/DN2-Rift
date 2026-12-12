@@ -26,7 +26,7 @@ from ..perc.dsl import Mem, f32, bits
 from ..sampler import machines as SM
 from . import live as LV
 
-TYPE = 27
+TYPE = 43  # Multitone (2026-12-10): RIFT's own block 35..47 (registry line 4)
 NK = 16
 MAGIC = 0x434E5421                     # 'CNT!'
 TRACK_OF = 0xA5A                       # the frame's slot -> track words (as PLATEAU's)

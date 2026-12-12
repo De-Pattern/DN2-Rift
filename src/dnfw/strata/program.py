@@ -31,7 +31,7 @@ from ..perc.dsl import Mem, f32, bits
 from . import live as LV
 
 F = np.float32
-TYPE = 29
+TYPE = 47  # Multitone (2026-12-10): RIFT's own block 35..47 (registry line 4)
 NK = 24
 N = LV.N
 MAGIC = 0x53545241                     # 'STRA'

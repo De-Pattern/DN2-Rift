@@ -23,19 +23,19 @@ typedef unsigned char u8;
 typedef unsigned short u16;
 
 #define GET_VALUE ((int (*)(void *, u32, u8 *))0x4006538E)
-#define SET_PIXEL ((void (*)(void *, int, int, int))0x40113B90)
-#define TEXT      ((void (*)(void *, u32, int, int, int, const char *, ...))0x4011545C)
-#define FONT      0x44507ED8u
-#define RECORD_FMT(id) (*(void **)(0x401F7F94u + 60u * (id) + 0x34u))   /* v0.35: its value text */
-#define LABEL_FONT 0x40291760u                  /* the stock grid's 4 x 5 label font: the DT2's labels' */
-/* the stock grid's label text (0x40115668, as 0x4006448a calls it for each cell's name):
+#define SET_PIXEL ((void (*)(void *, int, int, int))0x40113E70)
+#define TEXT      ((void (*)(void *, u32, int, int, int, const char *, ...))0x4011573C)
+#define FONT      0x44508ED8u
+#define RECORD_FMT(id) (*(void **)(0x401F83A4u + 60u * (id) + 0x34u))   /* v0.35: its value text */
+#define LABEL_FONT 0x40291ca0u                  /* the stock grid's 4 x 5 label font: the DT2's labels' */
+/* the stock grid's label text (0x40115948, as 0x4006448a calls it for each cell's name):
  * (canvas, font, x, y, align 1 centred, frame 0 none, width template 0, format, ...) */
-#define LABEL_TEXT ((void (*)(void *, u32, int, int, int, int, const char *, const char *, ...))0x40115668u)
+#define LABEL_TEXT ((void (*)(void *, u32, int, int, int, int, const char *, const char *, ...))0x40115948u)
 #define LABEL(c, x, y, fmt, ...) LABEL_TEXT((c), LABEL_FONT, (x), (y), 1, 0, 0, fmt, __VA_ARGS__)
 #define CENTRED   2
-#define RECORD(id) ((const int *)(0x401F7F94u + 60u * (id)))
+#define RECORD(id) ((const int *)(0x401F83A4u + 60u * (id)))
 extern int smp_values_held(void);                /* v0.35: SYN held long: the pages show their values (rec.c) */
-#define NAME_SHORT(id) (*(const char **)(0x401F7F94u + 60u * (id) + 0x30u))
+#define NAME_SHORT(id) (*(const char **)(0x401F83A4u + 60u * (id) + 0x30u))
 
 #define CELL_X(k) (21 + 26 * (k))         /* v0.20: the DT2's centres, 33 + 26 k (its own screen, measured) */
 #define TOP_Y 34
@@ -480,7 +480,7 @@ static void w_gridicon(void *c, int x, int y, int n)
 /* v0.27: a p-locked control drawn as stock draws it, its cell inverted (owner's photo: a
  * trig held, its locked parameters lit). The stock getter's flag (0x4006538e's third
  * argument) is what the stock grid (0x40017498) tests to draw a cell highlighted. The
- * canvas, as 0x40113b90 reads it: +4 width, +8 height, +12 words a column, +16 the bits
+ * canvas, as 0x40113e70 reads it: +4 width, +8 height, +12 words a column, +16 the bits
  * (a column's words, bit 31 - (y & 31) of word y >> 5). */
 static int locked(void *view, u32 id)
 {
@@ -512,7 +512,7 @@ static int shows(int i)
     extern int smp_knob_code;
     extern u32 smp_knob_at;
     return smp_values_held() || (i >= 0 && smp_knob_code == i + 1
-                                 && *(volatile u32 *)0x4058E8D4u - smp_knob_at < VALUE_SHOW);
+                                 && *(volatile u32 *)0x4058F8D4u - smp_knob_at < VALUE_SHOW);
 }
 /* RIFT v0.7 (owner, 2026-11-17: "the p locked parameters [must] display values when the knob
  * is turned while holding down a p locked trig, on all custom machines"): the same rule for
@@ -655,7 +655,7 @@ static int fsc_knob(const wr_mach_t *M, int j, int v)   /* a record's 0..top -> 
  *   held: shows(), v0.48's rule); a p-locked cell is inverted while its trig is held, as stock.
  *   A changed choice scrolls its word up in its box. The cells are 30 columns apart across the
  *   page (owner: no side panel); the page dots stay at the right. Nothing touches: one clear pixel apart. */
-#define FRAMES_NOW (*(volatile u32 *)0x4058E8D4u)
+#define FRAMES_NOW (*(volatile u32 *)0x4058F8D4u)
 /* RIFT v0.19 (owner: "the gui icons seem to be too small ... a large gap at the bottom"): a glyph is
  * drawn in its 17 x 12 design and scaled to stock's 22 x 16 here: while gs_on, a design pixel (x, r)
  * inside the glyph at (gs_x, gs_r) fills its scaled block at (gs_X, gs_R) */
@@ -1319,7 +1319,7 @@ static void marker(void *c, int x, int cy, int dotted)
  * is reading (the DSP sends each track's position every block, link.c), cleared either
  * side so it reads over the wave */
 extern int smp_playhead(int t);
-#define UI_TRACK (*(volatile u8 *)0x42431A6Cu)
+#define UI_TRACK (*(volatile u8 *)0x42432A6Cu)
 
 static int ph_was __attribute__((section(".data"))) = -1;         /* the playhead it drew (-1 none) */
 /* v0.40 (owner: "the slice machine's on-screen indicators are a little slow to catch up"; the
@@ -1518,7 +1518,7 @@ static void fit_name(const char *n, int w, int off, char *out)
  * characters a second to its end, rests a second there and starts again; a new selection
  * starts it from the start, and the row left shows head...tail again. smp_marquee_poll
  * (rec_poll, every UI pass) asks for a redraw only when the shown part moves */
-#define MQ_REST 1500u                           /* the 1.5 kHz ticks of 0x4058e8d4: a second */
+#define MQ_REST 1500u                           /* the 1.5 kHz ticks of 0x4058f8d4: a second */
 #define MQ_STEP 300u                            /* a character each 0.2 s */
 static u32 mq_key __attribute__((section(".data"))) = 0xFFFFFFFFu;
 static u32 mq_at __attribute__((section(".data"))) = 0;
@@ -1532,7 +1532,7 @@ static int mq_steps __attribute__((section(".data"))) = 0;  /* its characters pa
 /* the row KEY selected now (its name N in W characters; N 0: none) */
 static void mq_follow(u32 key, const char *n, int w)
 {
-    u32 now = *(volatile u32 *)0x4058E8D4u;
+    u32 now = *(volatile u32 *)0x4058F8D4u;
     if (key != mq_key) {
         mq_key = key;
         mq_at = now;
@@ -1563,7 +1563,7 @@ int smp_list_up(void *view)
 
 void smp_list_hold(void)
 {
-    list_at = *(volatile u32 *)0x4058E8D4u;
+    list_at = *(volatile u32 *)0x4058F8D4u;
     smp_overlay_dirty = 1;
 }
 
@@ -1607,7 +1607,7 @@ static int list_kind __attribute__((section(".data"))) = -1;    /* and its machi
 static void sample_list(void *c, void *view, int slot, int kind)
 {
     (void)c;
-    u32 now = *(volatile u32 *)0x4058E8D4u;
+    u32 now = *(volatile u32 *)0x4058F8D4u;
     lst_seen_at = now;
     int trk = UI_TRACK;
     /* first sight of this page, another track or another machine: SAMP's value is taken as it is, and no
@@ -1651,7 +1651,7 @@ static void sample_list(void *c, void *view, int slot, int kind)
  * knob D is SAMP (rec.c's smp_ui_pop takes a turn up past 127 onto the FLEX buffers) */
 int smp_samp_page(void)
 {
-    u32 now = *(volatile u32 *)0x4058E8D4u;
+    u32 now = *(volatile u32 *)0x4058F8D4u;
     return now - lst_seen_at < 300u && list_trk == (int)UI_TRACK
         && list_kind >= SMP_KIND0 && list_kind < SMP_KIND0 + SMP_N0;
 }
@@ -1665,7 +1665,7 @@ int smp_list_elsewhere(void)
  * DT2's header in the title bar, the bank, five slots around SAMP's, the scroll bar */
 int smp_list_visible(void)
 {
-    u32 now = *(volatile u32 *)0x4058E8D4u;
+    u32 now = *(volatile u32 *)0x4058F8D4u;
     return smp_lst_open && now - lst_seen_at < 3000u;
 }
 
@@ -1834,7 +1834,7 @@ void smp_fb_unmark_all(void)
  * or any SAMP p-lock (slot 43) of that pattern's track names it. The project's base is
  * found from the playing pattern and the live kit, which must agree on one pattern index;
  * if they don't, nothing is marked (never a guess that unloads a sample in use). */
-#define SEQ_PATTERN_PTR (*(u8 *volatile *)0x42C5A9A0u)
+#define SEQ_PATTERN_PTR (*(u8 *volatile *)0x42C5B9A0u)
 #define KIT_LIVE (*(u8 *volatile *)0x800052A0u)
 #define PRJ_PATTERNS 0x1Cu
 #define PRJ_PATTERN_BYTES 122478u
@@ -2307,12 +2307,13 @@ static void hex6(char *o, u32 v)
 
 static int er_draw(void *c)
 {
-    extern int smp_er_shown(void), smp_er_err, smp_er_can_resume(void);
+    extern int smp_er_shown(void), smp_er_err, smp_er_can_resume(void), smp_er_mode, smp_er_pick;
     extern u32 smp_er_percent(void), smp_er_sector;
     int es = smp_er_shown();
     if ((smp_fb_menu < 4 || smp_fb_menu == 7) && !es)    /* (7: RIFT SETTINGS, set_draw) */
         return 0;
-    LABEL(c, 64, 57, "%s", "ERASE MOD DATA");
+    int all = (es ? smp_er_mode : smp_er_pick) == 1;     /* Multitone: ERASE ALL MOD DATA (eraseall.c) */
+    LABEL(c, 64, 57, "%s", all ? "ERASE ALL MOD DATA" : "ERASE MOD DATA");
     hline(c, 0, 127, 55, 0);
     if (es == 1 || es == 2) {
         int pc = (int)smp_er_percent();
@@ -2328,15 +2329,20 @@ static int er_draw(void *c)
     } else if (es == 4) {
         /* v0.40: what failed, where, and what to do: a failure a new try may get past carries
          * on when asked again (the samples are already gone: their headers went first) */
-        static const char *const why[7] = {"", "REFUSED", "CARD ERASE FAILED", "CARD READ FAILED", "NOT ERASED",
-                                           "+DRIVE NOT READY", "CARD STAYED BUSY"};
+        static const char *const why[11] = {"", "REFUSED", "CARD ERASE FAILED", "CARD READ FAILED", "NOT ERASED",
+                                            "+DRIVE NOT READY", "CARD STAYED BUSY", "NO MULTITONE HERE",
+                                            "NOT A FIRMWARE SLOT", "IT IS RUNNING NOW", "FORGET FAILED"};
         char h[7];
         hex6(h, smp_er_sector);
         int go_on = smp_er_can_resume();
         TEXT(c, FONT, 64, 42, CENTRED, "%s", go_on ? "ERASE PAUSED" : "ERASE FAILED");
-        LABEL(c, 64, 31, "%s", why[smp_er_err >= 1 && smp_er_err <= 6 ? smp_er_err : 0]);
+        LABEL(c, 64, 31, "%s", why[smp_er_err >= 1 && smp_er_err <= 10 ? smp_er_err : 0]);
         LABEL(c, 64, 22, "AT SECTOR %s", h);
         LABEL(c, 64, 10, "%s", go_on ? "ASK AGAIN TO CONTINUE" : "RESTART, THEN AGAIN");
+    } else if (smp_fb_menu == 4 && all) {     /* Multitone: every firmware's (Wishes' words) */
+        TEXT(c, FONT, 64, 40, CENTRED, "%s", "ERASE EVERY FIRMWARE'S");
+        TEXT(c, FONT, 64, 30, CENTRED, "%s", "SAMPLES AND DATA?");
+        LABEL(c, 64, 14, "%s", "YES / NO");
     } else if (smp_fb_menu == 4) {
         TEXT(c, FONT, 64, 40, CENTRED, "%s", "ERASE ALL SAMPLES");
         TEXT(c, FONT, 64, 30, CENTRED, "%s", "AND MOD DATA?");
@@ -2357,26 +2363,31 @@ static const char *const guard_say0[3] = {"LEAVES A VOICE OUT BEFORE", "LEAVES A
 static const char *const guard_say1[3] = {"THE DSP CAN RUN LATE", "MORE VOICES, MAY CRACKLE", "FULL PATCHES CRACKLE"};   /* (two arrays: no 8-byte stride) */
 static int set_draw(void *c)
 {
-    extern u8 jmp_guard, jmp_clip;
+    extern u8 jmp_guard, jmp_clip, set_remote;
     extern int smp_set_row;
     if (smp_fb_menu != 7)
         return 0;
-    int g = jmp_guard <= 2u ? jmp_guard : 0, row = smp_set_row == 1;
+    int g = jmp_guard <= 2u ? jmp_guard : 0, row = smp_set_row < 0 ? 0 : smp_set_row > 2 ? 2 : smp_set_row;
     LABEL(c, 64, 57, "%s", "RIFT SETTINGS");
     hline(c, 0, 127, 55, 0);
     /* RIFT v0.51: two rows, the GUARD and MASTER CLIP; the selected one's value boxed, its arrows shown */
-    TEXT(c, FONT, 6, 43, 0, "%s", "GUARD");
-    TEXT(c, FONT, 92, 43, CENTRED, "%s", guard_name[g]);
-    TEXT(c, FONT, 6, 32, 0, "%s", "MSTR DRIVE");          /* RIFT v0.53: the master overdrive knob: stock's, or Longhand */
-    TEXT(c, FONT, 92, 32, CENTRED, "%s", jmp_clip ? "TAPE" : "STOCK");   /* RIFT v0.56: TAPE in LONGHAND's place */
-    box(c, 64, row ? 30 : 41, 121, row ? 40 : 51, 0);
-    if (!row) {
+    /* (Multitone, 2026-12-10: a third row, REMOTE CONTROL; the rows 10 pixels apart, from y 45) */
+    TEXT(c, FONT, 6, 45, 0, "%s", "GUARD");
+    TEXT(c, FONT, 92, 45, CENTRED, "%s", guard_name[g]);
+    TEXT(c, FONT, 6, 35, 0, "%s", "MSTR DRIVE");          /* RIFT v0.53: the master overdrive knob: stock's, or Longhand */
+    TEXT(c, FONT, 92, 35, CENTRED, "%s", jmp_clip ? "TAPE" : "STOCK");   /* RIFT v0.56: TAPE in LONGHAND's place */
+    TEXT(c, FONT, 6, 25, 0, "%s", "REMOTE");             /* Multitone: REMOTE CONTROL (jump.c set_remote) */
+    TEXT(c, FONT, 92, 25, CENTRED, "%s", set_remote ? "ON" : "OFF");
+    box(c, 64, 43 - 10 * row, 121, 53 - 10 * row, 0);
+    if (row == 0) {
         if (g > 0)
-            LABEL(c, 69, 45, "%s", "<");
+            LABEL(c, 69, 47, "%s", "<");
         if (g < 2)
-            LABEL(c, 116, 45, "%s", ">");
+            LABEL(c, 116, 47, "%s", ">");
+    } else if (row == 1) {
+        LABEL(c, jmp_clip ? 69 : 116, 37, "%s", jmp_clip ? "<" : ">");
     } else {
-        LABEL(c, jmp_clip ? 69 : 116, 34, "%s", jmp_clip ? "<" : ">");
+        LABEL(c, set_remote ? 69 : 116, 27, "%s", set_remote ? "<" : ">");
     }
     extern int smp_func_held;
     extern volatile u32 smp_gtime_seen, smp_periods;
@@ -2385,31 +2396,34 @@ static int set_draw(void *c)
          * selected track's heaviest voice (its slots' last costs), LIMIT, our entry into the frame, the least
          * headroom left before LIMIT since FUNC went down (a frame is about 667); each held while FUNC is (B2) */
         extern volatile u16 smp_vcost[16], smp_gtime[4];
-        u32 tk = *(volatile u8 *)0x42431A6Cu, worst = 0;        /* the active track (slice.c's ACTIVE_TRACK) */
+        u32 tk = *(volatile u8 *)0x42432A6Cu, worst = 0;        /* the active track (slice.c's ACTIVE_TRACK) */
         for (int v = 0; v < 16; v++)                            /* its voices: the ColdFire's slot -> track table (link.c) */
             if (((volatile u32 *)0x80005308u)[v] == tk && smp_vcost[v] > worst)
                 worst = smp_vcost[v];
-        LABEL(c, 64, 20, "TRK %dK  LIMIT %dK", (int)((worst * 4u + 500u) / 1000u), (int)((smp_gtime[0] * 16u + 500u) / 1000u));
+        LABEL(c, 64, 15, "TRK %dK  LIMIT %dK", (int)((worst * 4u + 500u) / 1000u), (int)((smp_gtime[0] * 16u + 500u) / 1000u));
         /* (v0.42's review, B2: WORST is the least headroom since FUNC went down, signed: below 0 a frame ran
          * past LIMIT by that much; "-" before any reading) */
         if (smp_gtime[3] == 0xFFFFu)
-            LABEL(c, 64, 13, "ENTRY %dK  WORST -", (int)((smp_gtime[1] * 16u + 500u) / 1000u));
+            LABEL(c, 64, 9, "ENTRY %dK  WORST -", (int)((smp_gtime[1] * 16u + 500u) / 1000u));
         else {
             int w = ((int)smp_gtime[3] - 0x8000) * 16;
-            LABEL(c, 64, 13, "ENTRY %dK  WORST %dK", (int)((smp_gtime[1] * 16u + 500u) / 1000u), (w + (w < 0 ? -500 : 500)) / 1000);
+            LABEL(c, 64, 9, "ENTRY %dK  WORST %dK", (int)((smp_gtime[1] * 16u + 500u) / 1000u), (w + (w < 0 ? -500 : 500)) / 1000);
         }
+    } else if (row == 2) {                      /* Multitone: what REMOTE CONTROL allows (Wishes' meaning) */
+        LABEL(c, 64, 15, "%s", set_remote ? "THE HOST MAY RESTART" : "THE HOST MAY NOT");
+        LABEL(c, 64, 9, "%s", set_remote ? "THE DIGITONE" : "RESTART THE DIGITONE");
     } else if (!row) {
-        LABEL(c, 64, 20, "%s", guard_say0[g]);
-        LABEL(c, 64, 13, "%s", guard_say1[g]);
+        LABEL(c, 64, 15, "%s", guard_say0[g]);
+        LABEL(c, 64, 9, "%s", guard_say1[g]);
     } else {
-        LABEL(c, 64, 20, "%s", jmp_clip ? "KNOB: AIRWINDOWS TAPE" : "OVERDRIVE AND CLIP AS");
-        LABEL(c, 64, 13, "%s", jmp_clip ? "INTO A SOFT CLIP" : "STOCK: HARD AT 0 DB");
+        LABEL(c, 64, 15, "%s", jmp_clip ? "KNOB: AIRWINDOWS TAPE" : "OVERDRIVE AND CLIP AS");
+        LABEL(c, 64, 9, "%s", jmp_clip ? "INTO A SOFT CLIP" : "STOCK: HARD AT 0 DB");
     }
     extern volatile u16 smp_kills;
     if (smp_func_held && smp_gtime_seen && (int)(smp_periods - smp_gtime_seen) < 1500)
-        LABEL(c, 64, 3, "DEADLINE %d", (int)smp_kills);   /* RIFT v0.51 (D-B4, K-B1): the deadline's acts since power-on */
+        LABEL(c, 64, 2, "DEADLINE %d", (int)smp_kills);   /* RIFT v0.51 (D-B4, K-B1): the deadline's acts since power-on */
     else
-        LABEL(c, 64, 3, "%s", "UP/DN ROW L/R SET NO BACK");
+        LABEL(c, 64, 2, "%s", "UP/DN ROW L/R SET NO BACK");
     return 1;
 }
 
@@ -2488,7 +2502,7 @@ void smp_fb_draw(void *c, int samp)
     int marks = smp_fb_mark_count(), pend = smp_lib_pending();
     extern const char *smp_fb_say;              /* RIFT v0.37: a word for two seconds (SEL UNUSED's answer) */
     extern u32 smp_fb_say_at;
-    u32 now_f = *(volatile u32 *)0x4058E8D4u;
+    u32 now_f = *(volatile u32 *)0x4058F8D4u;
     if (pend)                                   /* v0.31: LOAD TO PROJECT under way */
         LABEL(c, 64, 57, "LOADING TO PROJECT %d", pend);
     else if (smp_fb_say && now_f - smp_fb_say_at < 3000u)
@@ -2593,7 +2607,10 @@ void smp_fb_draw(void *c, int samp)
         TEXT(c, FONT, 68, 46, 0, "%s", "ERASE MOD");
         TEXT(c, FONT, 68, 37, 0, "%s", "DATA");
         TEXT(c, FONT, 68, 26, 0, "%s", "SETTINGS");    /* RIFT v0.31: RIFT SETTINGS (set_draw) */
-        if (smp_fb_mcur == 1)
+        TEXT(c, FONT, 68, 15, 0, "%s", "ERASE ALL");   /* Multitone: ERASE ALL MOD DATA (eraseall.c) */
+        if (smp_fb_mcur == 2)
+            box(c, 66, 13, 124, 23, 0);
+        else if (smp_fb_mcur == 1)
             box(c, 66, 24, 124, 34, 0);
         else
             box(c, 66, 35, 124, 54, 0);
@@ -2948,7 +2965,7 @@ void smp_page_draw(void *view, void *c, int kind, int wave)
 extern int rec_src, rec_thres, rec_dest, rec_rlen, rec_rstrt, rec_saved_slot;
 extern int rec_state, rec_peak, rec_link;
 extern u32 rec_frames, rec_heard, rec_room;
-#define FRAMES_NOW (*(volatile u32 *)0x4058E8D4u)
+#define FRAMES_NOW (*(volatile u32 *)0x4058F8D4u)
 
 static void clear(void *c, int x0, int y0, int x1, int y1)
 {

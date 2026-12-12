@@ -40,7 +40,7 @@ def install(uc) -> None:
                 words = struct.unpack(">32I", bytes(uc.mem_read(sp, 128)))
             except Exception:                   # noqa: BLE001
                 words = ()
-            callers = [f"{v:#010x}" for v in words if 0x40000400 <= v < 0x40220000 or 0x46700000 <= v < 0x46B00000][:6]
+            callers = [f"{v:#010x}" for v in words if 0x40000400 <= v < 0x40220000 or (0x46700000 <= v < 0x46B00000 or 0x47000000 <= v < 0x47120000)][:6]
             seen["first"].append({"address": f"{address:#010x}", "pc": f"{pc:#010x}", "callers": callers})
 
     uc.hook_add(UC_HOOK_MEM_READ, low, begin=0, end=LOW_END)

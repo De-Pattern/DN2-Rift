@@ -31,5 +31,5 @@ def test_defaults_read_back_as_the_init_sound():
 
 def test_the_header_fits():
     hdr = M.c_header()
-    assert "#define SLT_TYPE 20" in hdr and "#define SLT_N 32" in hdr and "#define SLT_PAGES 4" in hdr
+    assert f"#define SLT_TYPE {M.TYPE}" in hdr and M.TYPE == 38 and "#define SLT_N 32" in hdr and "#define SLT_PAGES 4" in hdr
     assert M.NO_LFO == ("SHAPE", "TUNE", "QUAL")

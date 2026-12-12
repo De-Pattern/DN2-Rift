@@ -10,8 +10,9 @@
   active track by degrees of its scale, -7..+7, kept per track in each pattern, MIDI tracks
   included. Reported working on w-winter's unit (upstream docs/flashing.md, 2026-10-12..14).
 
-The 1.11 specs (`arpscale_code.json`, `degreetranspose_code.json`) are upstream's, byte for byte:
-each edit's stock bytes and every guard are checked in the image first (none of them is a site
+Upstream's 1.11 specs (`arpscale_code.json`, `degreetranspose_code.json`) stay as they came; this
+build applies their OS 1.12 port (`*_code_1.12.json`, made by dn2-wishes' `scripts/gen_inkey_code.py`
+from the same 1.11 specs: upstream's generators run with `--os 1.12`). Each edit's stock bytes and every guard are checked in the image first (none of them is a site
 the DN2 mk2 mod writes), the edits written, and each CODE chunk loaded at its own address
 (0x467A8000, 0x467B8000), clear of ours. The sources that assembled them are in
 `scripts/upstream_inkey/` (upstream's, unchanged). `docs/inkey.md`.
@@ -26,8 +27,8 @@ from . import Extent, ModError
 BASE = 0x40000400
 SECTION = 3
 HERE = pathlib.Path(__file__).resolve().parent
-SPECS = {m: json.loads((HERE / f"{m}_code.json").read_text()) for m in ("arpscale", "degreetranspose")}
-FLAG = 0x405CD8AF                     # ARP OFS IN SCALE (arpscale's toggle, the settings block's tail)
+SPECS = {m: json.loads((HERE / f"{m}_code_1.12.json").read_text()) for m in ("arpscale", "degreetranspose")}
+FLAG = SPECS["arpscale"]["flag"]      # ARP OFS IN SCALE (arpscale's toggle, the settings block's tail; 1.11 0x405CD8AF)
 
 
 def extents() -> list[Extent]:

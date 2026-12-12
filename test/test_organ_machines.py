@@ -46,7 +46,7 @@ def test_defaults_are_ravels():
 
 def test_the_header_and_the_lists():
     h = pages.c_header()
-    assert "#define ORG_TYPE 19" in h and "wr_mach_org" in h and "org_default" in h
+    assert f"#define ORG_TYPE {OM.TYPE}" in h and "wr_mach_org" in h and "org_default" in h
     assert OM.TYPE in coldfire.NEW_TYPES and coldfire.MACHINE_NAMES[OM.TYPE] == ("Organ", "ORG")
     lst = coldfire.LIST_NEW
     assert lst.index(OM.TYPE) == lst.index(FM.TYPE) + 1

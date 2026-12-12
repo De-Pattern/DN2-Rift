@@ -16,7 +16,7 @@ Two idioms name an address just outside a range without using it: a base
 minus a field offset (lfo4's table accessors hold `0x468fffcc`, the relocated
 table less 52, as stock holds its own table less 52) and an end pointer a loop
 compares against. So a value within `SLACK` bytes of a declared range counts as
-that range's. The scan stops at `0x47000000`: nothing is placed above it, and
+that range's. The scan stops at `0x47800000` (Multitone, 2026-12-10: RIFT's renderer and record carrier lie below), and
 the stack descends from `0x48000000`.
 
 What is left is reported: a missing declaration, or bytes that only look like an
@@ -34,7 +34,7 @@ import struct
 from . import RAM, platform
 from ..patch import area
 
-LO, HI = 0x466B74D0, 0x47000000
+LO, HI = 0x466B74D0, 0x47800000            # Multitone (2026-12-10): RIFT places its renderer and the record carrier up to 0x476E4200
 SLACK = 64
 
 

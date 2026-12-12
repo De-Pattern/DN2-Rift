@@ -13,7 +13,7 @@ from __future__ import annotations
 from ..fascia import machines as FM
 from ..organ import machines as OM
 
-TYPE = 24                                  # RIFT v0.17 (23, THOLET's, is a gone type: it loads as FM Tone)
+TYPE = 46  # Multitone (2026-12-10): RIFT's own block 35..47 (registry line 4) / was: RIFT v0.17 (23, THOLET's, is a gone type: it loads as FM Tone)
 KIND = TYPE - 4
 LONG, SHORT = "Plateau", "PLT"
 ON_DSP = False                              # v0.21: its DSP program out of the build (the master reverb takes its room); a saved PLATEAU track loads as FM Tone. True puts it back

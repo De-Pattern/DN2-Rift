@@ -2,9 +2,9 @@
 where their controls sit.
 
 The machines are the DT2's own -- ONESHOT, WERP, STRETCH, REPITCH, GRID, in the DT2's
-MACHINE SEL order (DT2 1.17 MAIN OS, the list at 0x4020ef78) -- as machine types 8..12
+MACHINE SEL order (DT2 1.17 MAIN OS, the list at 0x4020f430) -- as machine types 8..12
 of the DN2. Their controls and ranges are read from the DT2's parameter descriptors
-(0x401eb76c.., docs/dt2-port-map.md); the DSP code is our own (dnfw.sampler.program),
+(0x401ebb7c.., docs/dt2-port-map.md); the DSP code is our own (dnfw.sampler.program),
 since the DT2's is built around its own engine.
 
 Like every machine of ours, a sample machine's controls are WaveTone records: their
@@ -35,7 +35,10 @@ FLEX_TYPE = BOUNCE_TYPE
 # breaking or affecting anything else"): only MACHINE SEL's row goes; a project holding a
 # BOUNCE track loads and plays as on v0.46 (the gate's `machines` power-on still boots one)
 BOUNCE_LISTED = True                      # v0.49: FLEX, listed (the name kept for the tables that read it)
-TYPE_OF = {n: FIRST_TYPE + k for k, n in enumerate(NAMES[:6])} | {"FLEX": FLEX_TYPE, "BOUNCE": FLEX_TYPE}
+# Multitone (2026-12-10): SMEAR (WERP's key) on 35, the first of RIFT's own block (registry line 4); 9 is
+# dn2mk2's WERP, which RIFT does not run (a 9 loads as FM Tone)
+SMEAR_TYPE = 35
+TYPE_OF = {n: FIRST_TYPE + k for k, n in enumerate(NAMES[:6])} | {"WERP": SMEAR_TYPE, "FLEX": FLEX_TYPE, "BOUNCE": FLEX_TYPE}
 TYPES = tuple(TYPE_OF[n] for n in NAMES)  # in NAMES' order
 ENGINED = NAMES                           # the machines this build renders (v0.15: all five)
 

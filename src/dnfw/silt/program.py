@@ -34,7 +34,7 @@ from ..perc.dsl import Mem, f32, bits, flt
 from . import live as LV
 
 F = np.float32
-TYPE = 20
+TYPE = 38  # Multitone (2026-12-10): RIFT's own block 35..47 (registry line 4)
 NK = len(LV.CONTROLS)
 assert NK == 32 and BLOCK == LV.SUB
 OFF_WORD = 0x25C4B0                          # the frame's mask 36: the note-off, low half, bit t

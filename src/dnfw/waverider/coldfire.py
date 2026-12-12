@@ -5,22 +5,22 @@ The DSP renders type 5 with our own code (section 7, `dnfw.waverider.dsp`). The
 ColdFire's job is smaller and is only this:
 
 1. **offer it** -- MACHINE SEL lists the machine types from a static list
-   (`{0, 2, 1, 3, 4}` at `0x401ddd58`, copied into a `std::vector` by
+   (`{0, 2, 1, 3, 4}` at `0x401de168`, copied into a `std::vector` by
    `0x4004d8b6`) and draws a divider wherever the group `0x40059274(type)`
    changes. The list gains a 5 before MIDI, and 5 (with 6, reserved for
    a second sample machine) is a group of its own, so it reads synths | WAVERIDER | MIDI;
-2. **name it** -- the three name accessors (`0x400dc332` long, `0x400dc358`
-   short, `0x400dc37e` the third column) are bounded at 4 and read 12-byte rows
-   at `0x401f77f4`. The 192 zero bytes after that table are a live 16-long
-   array (`0x400dc1fe`, `docs/machine-list.md`), so the table moves to a cave
+2. **name it** -- the three name accessors (`0x400dc496` long, `0x400dc4bc`
+   short, `0x400dc4e2` the third column) are bounded at 4 and read 12-byte rows
+   at `0x401f7c04`. The 192 zero bytes after that table are a live 16-long
+   array (`0x400dc362`, `docs/machine-list.md`), so the table moves to a cave
    with a sixth row, `Waverider` / `WVR`;
-3. **permit it** -- the per-type attribute rows at `0x401f7930` (a byte, then a
-   16-bit track mask) are read by the permission test `0x400dc19a(type, track)`
+3. **permit it** -- the per-type attribute rows at `0x401f7d40` (a byte, then a
+   16-bit track mask) are read by the permission test `0x400dc2fe(type, track)`
    that the machine setter `0x4004cc08` asks before it writes `sound+0xDE`, and
-   by two neighbours. Row 5 would be the 16-long table at `0x401f7944`, so these
+   by two neighbours. Row 5 would be the 16-long table at `0x401f7d54`, so these
    move too, with WaveTone's row as the sixth;
 4. **behave as WaveTone** -- the one place the sound's machine parameters are
-   resolved, `param_set_slot_to_id(slot, type, filter)` (`0x400dc02a`), sends
+   resolved, `param_set_slot_to_id(slot, type, filter)` (`0x400dc18e`), sends
    type 5 to WaveTone's forty machine slots. So the SYN pages are WaveTone's
    pages, WaveTone's defaults load when the machine is chosen, and the frame
    carries WaveTone's machine parameters -- `WAV1` (index 26) is Waverider's
@@ -60,11 +60,11 @@ from ..spall import machines as _spl               # noqa: E402  (RIFT v0.25: SP
 from ..contact import machines as _cnt             # noqa: E402  (RIFT: CONTACT, type 27, the FX machine)
 from ..chorus import machines as _chr              # noqa: E402  (RIFT v0.33: CHORUS, type 28, an FX machine)
 from ..strata import machines as _str              # noqa: E402  (RIFT v0.41: STRATA, type 29)
-NEW_TYPES = tuple(range(5, max(13, *_mnm.TYPES, _smpm.BOUNCE_TYPE, _fsc.TYPE, _org.TYPE, _slt.TYPE, _lig.TYPE, _dgd.TYPE, _plt.TYPE, _ctr.TYPE, _spl.TYPE, _cnt.TYPE, _chr.TYPE, _str.TYPE) + 1))   # v0.44: to 17, BOUNCE; v0.45: 18, FASCIA
+NEW_TYPES = tuple(range(5, max(13, *_mnm.TYPES, _smpm.BOUNCE_TYPE, _fsc.TYPE, _org.TYPE, _slt.TYPE, _lig.TYPE, _dgd.TYPE, _plt.TYPE, _ctr.TYPE, _spl.TYPE, _cnt.TYPE, _chr.TYPE, _str.TYPE, *_smpm.TYPES) + 1))   # Multitone: to 47, STRATA (SMEAR 35); v0.44: to 17, BOUNCE; v0.45: 18, FASCIA
 CLONE = 1                               # WaveTone
 LONG_NAME, SHORT_NAME = "Perc", "PRC"           # v0.11: PERC in Waverider's place
 MACHINE_NAMES = {5: ("Perc", "PRC"),
-                 8: ("Oneshot", "ONE"), 9: ("Smear", "SMR"), 10: ("Stretch", "STR"),
+                 8: ("Oneshot", "ONE"), _smpm.SMEAR_TYPE: ("Smear", "SMR"), 10: ("Stretch", "STR"),
                  11: ("Repitch", "RPT"), 12: ("Grid", "GRD"), 13: ("Slice", "SLC"),
                  _smpm.BOUNCE_TYPE: ("Flex", "FLX"),       # v0.44: a section of its own, after the sample machines
                  _fsc.TYPE: (_fsc.LONG, _fsc.SHORT),          # v0.45: FASCIA, in the synth section
@@ -72,7 +72,6 @@ MACHINE_NAMES = {5: ("Perc", "PRC"),
                  _slt.TYPE: (_slt.LONG, _slt.SHORT),          # RIFT: SILT, after ORGAN
                  _lig.TYPE: (_lig.LONG, _lig.SHORT),          # RIFT: LIGATURE, after SILT
                  _dgd.TYPE: (_dgd.LONG, _dgd.SHORT),          # RIFT: DIGIDRUM, after LIGATURE
-                 _plt.TYPE - 1: ("Tholet", "THO"),            # RIFT v0.17: THOLET's 23, gone (never listed; loads as FM Tone)
                  _plt.TYPE: (_plt.LONG, _plt.SHORT),          # RIFT v0.17: PLATEAU, the first FX machine, after DIGIDRUM
                  _ctr.TYPE: (_ctr.LONG, _ctr.SHORT),
                  _spl.TYPE: (_spl.LONG, _spl.SHORT),
@@ -80,6 +79,9 @@ MACHINE_NAMES = {5: ("Perc", "PRC"),
                  _chr.TYPE: (_chr.LONG, _chr.SHORT),          # RIFT v0.33: CHORUS, after CONTACT in the FX section
                  _cnt.TYPE: (_cnt.LONG, _cnt.SHORT),          # RIFT: CONTACT, the FX machine (MACHINE SEL's FX section)          # RIFT v0.25: SPALL, a synth: after CONTOUR          # RIFT v0.20: CONTOUR, a synth: after DIGIDRUM, before PLATEAU's section
                  **{t: _mnm.LIST_NAMES[n] for t, n in zip(_mnm.TYPES, _mnm.NAMES)}}   # v0.26
+# Multitone (2026-12-10): every other type up to TYPES_LAST is one RIFT does not run (9, dn2mk2's WERP; 14..34,
+# dn2mk2's block; THOLET's old 23; 45, 48, 49 spare): a gone type, loaded as FM Tone, never listed
+MACHINE_NAMES.update({t: ("Gone", "---") for t in NEW_TYPES if t not in MACHINE_NAMES})
 if set(MACHINE_NAMES) != set(NEW_TYPES):
     raise ImportError(f"machine types {sorted(set(NEW_TYPES) - set(MACHINE_NAMES))} have no machine")
 # RESONATOR (2026-10-18): the shims, the name table, the attribute rows and the list
@@ -91,87 +93,88 @@ PAGES_END = 0x4670F000                  # the pages assembly's room ends here (P
 MCHUNK_END = 0x46710000
 
 # -- 1. the MACHINE SEL list -------------------------------------------------------------
-LIST_STOCK_VA = 0x401DDD58             # {0, 2, 1, 3, 4}, five longs
+LIST_STOCK_VA = 0x401DE168             # {0, 2, 1, 3, 4}, five longs
 LIST_STOCK = (0, 2, 1, 3, 4)
 # PERC, RESONATOR, CZ after Swarmer; then the Digitakt II's sample machines in its own
 # order (v0.15: all five; v0.13 offered ONESHOT and GRID); then MIDI
 # RIFT (owner, 2026-11-12: "no Machinedrum machines and no Monomachine machines"): MACHINE SEL
 # offers the stock machines and FASCIA only. The mod's list, kept for the removals that follow
 # (docs/rift.md): one constant, so it comes out (or back) cleanly.
-LIST_DN2MK2 = (0, 2, 1, 3, 5, *_mnm.TYPES, *((_fsc.TYPE,) if _fsc.LISTED else ()), 8, 9, 10, 11, 13, 12, *((_smpm.BOUNCE_TYPE,) if _smpm.BOUNCE_LISTED else ()), 4)   # v0.19: SLICE before GRID, the DT2's order; v0.44 BOUNCE after them (group 3: its own divider); v0.45 FASCIA after the Monomachine's (group 3, no divider)
+LIST_DN2MK2 = (0, 2, 1, 3, 5, *_mnm.TYPES, *((_fsc.TYPE,) if _fsc.LISTED else ()), 8, _smpm.SMEAR_TYPE, 10, 11, 13, 12, *((_smpm.BOUNCE_TYPE,) if _smpm.BOUNCE_LISTED else ()), 4)   # v0.19: SLICE before GRID, the DT2's order; v0.44 BOUNCE after them (group 3: its own divider); v0.45 FASCIA after the Monomachine's (group 3, no divider)
 # RIFT (owner, 2026-11-13: "remove md and mm. maybe not a good idea to remove sample machines yet"):
 # the mod's list less PERC and the Monomachine machines; FASCIA after the stock four.
 from ..perc import program as _pp           # noqa: E402
-GONE_TYPES = (5, *_mnm.TYPES, _plt.TYPE - 1, *(() if _plt.ON_DSP else (_plt.TYPE,))) if _pp.RIFT else ()   # RIFT v0.17: and THOLET's 23; v0.21: PLATEAU's 24 while off the DSP
+GONE_TYPES = tuple(t for t in NEW_TYPES if MACHINE_NAMES[t] == ("Gone", "---") or t == 5 or t in _mnm.TYPES
+                   or (t == _plt.TYPE and not _plt.ON_DSP)) if _pp.RIFT else ()   # Multitone: every type RIFT does not run   # RIFT v0.17: and THOLET's 23; v0.21: PLATEAU's 24 while off the DSP
 LIST_NEW = tuple(t for t in LIST_DN2MK2 if t not in GONE_TYPES) if not _pp.RIFT else \
     (0, 2, 1, 3, _fsc.TYPE, *((_org.TYPE,) if _org.LISTED else ()), *((_slt.TYPE,) if _slt.LISTED else ()), *((_lig.TYPE,) if _lig.LISTED else ()), *((_ctr.TYPE,) if _ctr.LISTED else ()), *((_spl.TYPE,) if _spl.LISTED else ()), *((_str.TYPE,) if _str.LISTED else ()), *((_dgd.TYPE,) if _dgd.LISTED else ()), *((_plt.TYPE,) if _plt.LISTED else ()), *((_cnt.TYPE,) if _cnt.LISTED else ()), *((_chr.TYPE,) if _chr.LISTED else ()),
-     *(9,), *(t for t in LIST_DN2MK2 if t not in GONE_TYPES and t not in (0, 1, 2, 3, 4, 9, _fsc.TYPE)), 4)   # v0.18: SMEAR (9) first of the sample machines (owner)
+     *(_smpm.SMEAR_TYPE,), *(t for t in LIST_DN2MK2 if t not in GONE_TYPES and t not in (0, 1, 2, 3, 4, _smpm.SMEAR_TYPE, _fsc.TYPE)), 4)   # v0.18: SMEAR (9) first of the sample machines (owner)
 LIST_ALLOC = 0x4004D8E0                 # pea 0x14 -- the vector's storage, 5 longs
-LIST_END = 0x4004D900                   # pea 0x401ddd6c -- the copy's end
+LIST_END = 0x4004D900                   # pea 0x401de17c -- the copy's end
 LIST_CAP = 0x4004D906                   # lea %a0@(20),%a0 -- the vector's capacity
-LIST_BEGIN = 0x4004D90A                 # pea 0x401ddd58 -- the copy's start
+LIST_BEGIN = 0x4004D90A                 # pea 0x401de168 -- the copy's start
 
 GROUP_FN = 0x40059274                   # group(type): <0 or >4 -> 0, 0..3 -> 1, 4 -> 2
 GROUP_STOCK = bytes.fromhex("202f00046d147203b2806c0a123c0004b280670a600470014e7542004e7570024e75")
 
 # -- 2. the name table -------------------------------------------------------------------
-NAMES_STOCK_VA = 0x401F77F4             # 5 rows of {long, short, third}
+NAMES_STOCK_VA = 0x401F7C04             # 5 rows of {long, short, third}
 NAME_ROW = 12
 NAME_SITES = (                          # (bound site, base site, stock base, column)
-    (0x400DC332, 0x400DC342, "41f9", 0),     # long:  moveq #4 / lea table,%a0
-    (0x400DC358, 0x400DC36A, "0680", 4),     # short: moveq #4 / addil table+4,%d0
-    (0x400DC37E, 0x400DC390, "0680", 8),     # third: moveq #4 / addil table+8,%d0
+    (0x400DC496, 0x400DC4A6, "41f9", 0),     # long:  moveq #4 / lea table,%a0
+    (0x400DC4BC, 0x400DC4CE, "0680", 4),     # short: moveq #4 / addil table+4,%d0
+    (0x400DC4E2, 0x400DC4F4, "0680", 8),     # third: moveq #4 / addil table+8,%d0
 )
 
 # -- 3. the per-type attribute rows ------------------------------------------------------
-ATTR_STOCK_VA = 0x401F7930              # 5 rows of {byte, 0, u16 track mask}
+ATTR_STOCK_VA = 0x401F7D40              # 5 rows of {byte, 0, u16 track mask}
 ATTR_ROW = 4
-ATTR_BOUNDS = (0x400DC15C, 0x400DC19C)  # moveq #4 (byte getter), moveq #4 (permission)
-ATTR_BASES = ((0x400DC166, 0), (0x400DC180, 2), (0x400DC1B2, 2))   # lea site, column
+ATTR_BOUNDS = (0x400DC2C0, 0x400DC300)  # moveq #4 (byte getter), moveq #4 (permission)
+ATTR_BASES = ((0x400DC2CA, 0), (0x400DC2E4, 2), (0x400DC316, 2))   # lea site, column
 
 # -- 4. param_set_slot_to_id: type 5 resolves as WaveTone ---------------------------------
-SLOT_TO_ID = 0x400DC02A
-SLOT_HOOK = 0x400DC032                  # movel %sp@(12),%d0 ; moveal %sp@(16),%a1
+SLOT_TO_ID = 0x400DC18E
+SLOT_HOOK = 0x400DC196                  # movel %sp@(12),%d0 ; moveal %sp@(16),%a1
 SLOT_HOOK_STOCK = bytes.fromhex("202f000c226f0010")
-SLOT_RESUME = 0x400DC03A
+SLOT_RESUME = 0x400DC19E
 
-# -- 5. the stored-sound LOAD (0x400dd1ea) --------------------------------------------------
+# -- 5. the stored-sound LOAD (0x400dd34e) --------------------------------------------------
 # `d1 = (stored[244] + 1) & 0xff; keep the type if 6 > d1, else 0`. The bound is
 # a `moveq #6,%d2` reused for nothing else before the compare (the filter type
 # loads its own `moveq #7`). SAVE copies `sound+0xDE` to `stored+244` as it is.
-LOAD_BOUND = 0x400DD286
+LOAD_BOUND = 0x400DD3EA
 
 # the caves: clean runs from `dnfw cave scan` that no other mod writes, entered
 # 4 bytes in and left 4 bytes short, as arpmodes does (docs/memory-map.md).
-# (W5 to v0.5: DATA_CAVE 0x4028e958, CODE_CAVE 0x4029037c, NAME_CAVE 0x4028db24; now unused)
+# (W5 to v0.5: DATA_CAVE 0x4028ee98, CODE_CAVE 0x402908bc, NAME_CAVE 0x4028e064; now unused)
 
 # RIFT v0.44: ROUTE AUDIO TO's hooks (csrc/waverider/route.c, route_hooks.S; kittito's fork, its v0.640..v0.642,
 # renamed ro_*): the SETUP builder before its first TRACK item (PLAY MODE): `movea.l (a4),a0 ; movea.l 8(a0),a6`,
 # the append's look-up, becomes a jsr (ro_menu_first); TRACK LAYERING's view, made by our item, is ours (ro_ctor)
 ROUTE_SITES = (
-    (0x400B8D28, "20542c680008", "ro_menu_first", "SETUP's menu builder, before its first TRACK item: ROUTE AUDIO TO... added first (ro_menu_first)"),
-    (0x400B9C36, "4eb94010f99e", "ro_ctor", "TRACK LAYERING's view made: ours when ROUTE AUDIO TO made it (ro_ctor)"),
+    (0x400B8E8C, "20542c680008", "ro_menu_first", "SETUP's menu builder, before its first TRACK item: ROUTE AUDIO TO... added first (ro_menu_first)"),
+    (0x400B9D9A, "4eb94010fc7e", "ro_ctor", "TRACK LAYERING's view made: ours when ROUTE AUDIO TO made it (ro_ctor)"),
 )
 ROUTE_SLOTS = (
-    (0x40205DC0, 0x401101FC, "ro_key", "TRACK LAYERING's view's keys (vtable +8): route mode's (ro_key)"),
-    (0x40205DC8, 0x4010FB0A, "ro_draw", "TRACK LAYERING's view's draw (vtable +16): route mode's (ro_draw)"),
-    (0x40205E00, 0x4011003A, "ro_leds", "TRACK LAYERING's view's [TRIG] lights (vtable +72): route mode's (ro_leds)"),
-    (0x40205E74, 0x401101F2, "ro_leds_thunk", "... and through its LED interface (+104's vtable +8, ro_leds_thunk)"),
+    (0x40206278, 0x401104DC, "ro_key", "TRACK LAYERING's view's keys (vtable +8): route mode's (ro_key)"),
+    (0x40206280, 0x4010FDEA, "ro_draw", "TRACK LAYERING's view's draw (vtable +16): route mode's (ro_draw)"),
+    (0x402062B8, 0x4011031A, "ro_leds", "TRACK LAYERING's view's [TRIG] lights (vtable +72): route mode's (ro_leds)"),
+    (0x4020632C, 0x401104D2, "ro_leds_thunk", "... and through its LED interface (+104's vtable +8, ro_leds_thunk)"),
 )
 ROUTE_GUARDS = (
-    (0x4011D386, "206800104e90", "the screen's draw loop calls a view's draw (vtable +16) and reads no d0 after"),
-    (0x400B8D18, "2f054e922f044e922f034e922f024e92", "the SETUP builder's last PATTERN item done (its four dtors) where ro_menu_first goes"),
-    (0x400B8D2E, "42af008848780001", "... then the first TRACK item begins (clr, pea 1): d0, d1, a0, a1 not live"),
-    (0x400B8D9C, "4878000848780002", "... that item is the TRACK section's (2): ours goes in before it"),
-    (0x401101F2, "7098d1af0004", "the LED interface's thunk takes 104 off this (ro_leds_thunk does)"),
+    (0x4011D666, "206800104e90", "the screen's draw loop calls a view's draw (vtable +16) and reads no d0 after"),
+    (0x400B8E7C, "2f054e922f044e922f034e922f024e92", "the SETUP builder's last PATTERN item done (its four dtors) where ro_menu_first goes"),
+    (0x400B8E92, "42af008848780001", "... then the first TRACK item begins (clr, pea 1): d0, d1, a0, a1 not live"),
+    (0x400B8F00, "4878000848780002", "... that item is the TRACK section's (2): ours goes in before it"),
+    (0x401104D2, "7098d1af0004", "the LED interface's thunk takes 104 off this (ro_leds_thunk does)"),
 )
 
 # Read, never written: what the edits rely on.
 GUARDS = (
-    (0x400DC02A, "2f027264206f0008", "slot_to_id: saves d2, d1 = 100, a0 = slot"),
-    (0x400DC03A, "b288", "slot_to_id resumes with cmpl %a0,%d1"),
-    (0x400DC040, "7402", "... and overwrites d2 before it reads it"),
-    (0x4004CC42, "4eb9400dc19a", "the machine setter asks the permission test"),
+    (0x400DC18E, "2f027264206f0008", "slot_to_id: saves d2, d1 = 100, a0 = slot"),
+    (0x400DC19E, "b288", "slot_to_id resumes with cmpl %a0,%d1"),
+    (0x400DC1A4, "7402", "... and overwrites d2 before it reads it"),
+    (0x4004CC42, "4eb9400dc2fe", "the machine setter asks the permission test"),
     (0x4004CC94, "114200de", "... and writes the type byte at sound+0xDE"),
     (0x4002757C, "10280d8c", "the frame builder takes each track's type from its mirror"),
     (0x40027582, "37400092", "... and writes it at frame offset 148 + 2t"),
@@ -323,7 +326,7 @@ canon_arg:
 1:  moveq   #4,%d1
     rts
 
-| The page accessor 0x400c24ee(type, page): its `move.l %sp@(8),%d1 ; move.l
+| The page accessor 0x400c2652(type, page): its `move.l %sp@(8),%d1 ; move.l
 | %sp@(12),%d0` (after its own push of d2), now `jsr` here, with types {NEW_TYPE}..{TYPES_LAST}
 | read as {CLONE}. d2 holds its bound 4 and is left alone; it compares next.
 canon_page:
@@ -370,7 +373,7 @@ raw_track:
 
 | v0.35: MACHINE SEL's LEFT / RIGHT (0x4005ba9c..0x4005babc) switches the column (+424),
 | sets the cursor (+420) from the current type (+412 / +416, as if types were rows) and
-| redraws (jsr 0x4011c7ba) without the scroll-follow 0x4005a956 that UP / DOWN run. Stock's
+| redraws (jsr 0x4011ca9a) without the scroll-follow 0x4005a956 that UP / DOWN run. Stock's
 | lists fit the screen, so the top row (+428) was always 0; ours scrolls, so RIGHT from a
 | machine low in the SRC list kept a top row past the FLTR list's end: an empty FLTR
 | column (flupperich6l, v0.33). Here, from the redraw's jsr: the cursor on the first row
@@ -411,7 +414,7 @@ colsw:
     addq.l  #4,%sp
     movem.l %sp@,%d2-%d5/%a2
     lea     %sp@(20),%sp
-    jmp     0x4011c7ba
+    jmp     0x4011ca9a
 """
 SHIM_LABELS = ("slot_shim", "canon_arg", "canon_page", "canon_track", "raw_track", "colsw")
 
@@ -422,11 +425,11 @@ SHIM_LABELS = ("slot_shim", "canon_arg", "canon_page", "canon_track", "raw_track
 # shim that reads the type as WaveTone's and replays the push it displaced.
 VALID_SITE = 0x40036C24                 # mvs.b %a0@(222),%d3 ; move.l %d2,-(%sp)
 VALID_STOCK = bytes.fromhex("772800de2f02")
-VALID_NEXT = bytes.fromhex("4eb9400dbce8")   # jsr record page(param)
+VALID_NEXT = bytes.fromhex("4eb9400dbe4c")   # jsr record page(param)
 SHIMS2 = f"""
 | from {VALID_SITE:#010x} by jsr: the type byte into d3, {NEW_TYPE}..{TYPES_LAST} read as {CLONE}, then
 | the displaced `move.l %d2,-(%sp)` under the return address. a1 is free: the jsr
-| that follows (0x400dbce8) is a scratch-register call.
+| that follows (0x400dbe4c) is a scratch-register call.
 | v0.45: a FASCIA sound also owns FM Tone's records on slots {_fsc.FM_SLOT_FIRST}..{_fsc.FM_SLOT_LAST} (ids
 | {_fsc.FM_OWNED[0][0]}..{_fsc.FM_OWNED[0][1]}, {_fsc.FM_OWNED[1][0]}..{_fsc.FM_OWNED[1][1]}: record page 0), as slot_shim gives them; d2 is the parameter id.
 canon_valid:
@@ -471,18 +474,21 @@ canon_valid:
     move.l  %d2,%sp@-
     jmp     %a1@
 """
-# RIFT: the stored-sound LOAD's keep test (0x400dd2b2, `move.l %d0,%d1; addq.l #1,%d1;
+# RIFT: the stored-sound LOAD's keep test (0x400dd416, `move.l %d0,%d1; addq.l #1,%d1;
 # mvz.b %d1,%d1; cmp.l %d1,%d2; shi %d1`, 10 bytes) becomes a jsr to load_keep, which
 # answers d1 = 0xff for a type RIFT has (-1..4, the sample machines, FASCIA) and 0 for any
 # other, so a DN2 mk2 sound with a PERC or Monomachine machine loads as FM Tone, as stock
 # loads any type it lacks. d2 is kept: the next instruction (`moveb #7,%d2`, the filter
 # type's bound) sets only its low byte, so a d2 left holding the mask widened the filter
 # bound (the gate's engine step: filter types 6..8 kept).
-LOAD_KEEP_SITE = 0x400DD2B2
+LOAD_KEEP_SITE = 0x400DD416
 LOAD_KEEP_STOCK = bytes.fromhex("220052817381b48152c1")
 LOAD_KEEP_LAST = TYPES_LAST
 LOAD_KEEP_MASK = sum(1 << (t + 1) for t in range(-1, TYPES_LAST + 1) if t not in GONE_TYPES)
-assert TYPES_LAST + 1 < 32
+# Multitone (2026-12-10): RIFT's own types run to 47, so the mask is two longs: bits 0..31 (types -1..30) and
+# 32..63 (types 31..62); btst on a data register takes the bit number modulo 32, so d1 picks the bit in either
+LOAD_KEEP_LO, LOAD_KEEP_HI = LOAD_KEEP_MASK & 0xFFFFFFFF, LOAD_KEEP_MASK >> 32
+assert TYPES_LAST + 1 < 64
 SHIMS2 += f"""
 | RIFT: the stored-sound LOAD's keep test, from {LOAD_KEEP_SITE:#010x} by jsr: d0 the stored type
 | byte; d1 = 0xff if the type is kept, else 0; d2 as it came (the caller's filter bound
@@ -494,8 +500,11 @@ load_keep:
     mvz.b   %d1,%d1
     cmpi.l  #{LOAD_KEEP_LAST + 2},%d1
     bcc.s   1f
-    move.l  #{LOAD_KEEP_MASK:#x},%d2
-    btst    %d1,%d2
+    move.l  #{LOAD_KEEP_LO:#x},%d2
+    cmpi.l  #32,%d1
+    bcs.s   2f
+    move.l  #{LOAD_KEEP_HI:#x},%d2
+2:  btst    %d1,%d2
     sne     %d1
     move.l  %sp@+,%d2
     rts
@@ -533,6 +542,8 @@ group_fn:
     cmpi.l  #{_chr.TYPE - 4},%d1
     beq.s   9f                                  | (RIFT v0.33: and CHORUS, 28)
     moveq   #{SAMPLER_GROUP},%d0
+    cmpi.l  #{_smpm.SMEAR_TYPE - 4},%d1
+    beq.s   9f                                  | (Multitone: SMEAR, 35, with the sample machines)
     subq.l  #{SAMPLER_FIRST - 4},%d1
     bcs.s   8f
     subq.l  #{SAMPLER_LAST - SAMPLER_FIRST + 1},%d1
@@ -555,10 +566,10 @@ IDENTITY_SITES = (
     (0x4005A4AC, "47f9", "MACHINE SEL: the current machine's marker (lea into a3)"),
     (0x40071912, "4eb9", "the track's machine name, drawn from the long-name table"),
     (0x4002DB2C, "4eb9", "re-commit of the track's own machine type (0x40031880)"),
-    (0x400D5A72, "4eb9", "the track state message: machine type byte"),
-    (0x400D675E, "4eb9", "an incoming machine type, compared with the track's before commit"),
+    (0x400D5BD6, "4eb9", "the track state message: machine type byte"),
+    (0x400D68C2, "4eb9", "an incoming machine type, compared with the track's before commit"),
     # v0.22: TRK + CLEAR (0x40071e80, "CLEAR TRK %d PRESET") re-initialises the sound as
-    # the machine it reads here (0x4004d5f0 -> 0x400e7d4c: the type into +0xde, every slot's
+    # the machine it reads here (0x4004d5f0 -> 0x400e7eb0: the type into +0xde, every slot's
     # record through param_set_slot_to_id, which reads ours as WaveTone's); canonical, a
     # cleared PERC, sample or RESONATOR track became WaveTone (the owner's v0.21 report)
     (0x40071EB6, "4eb9", "TRK + CLEAR: the machine the cleared preset is made for"),
@@ -574,28 +585,28 @@ IDENTITY_SITES = (
 # wrote 5, and the view at once re-read 1 and marked WAVETONE; a second YES found
 # 1 != 5 and committed 5 again; reopening marked WAVETONE (hardware, 2026-09-27;
 # `out/fix-select/`, emulator). Three more re-commit the type they read: the track
-# swap `0x40041bca`, and the two "restore the old machine" paths `0x400a7f92` /
-# `0x400b15e8` -- each would turn a Waverider track into a WaveTone one for real.
+# swap `0x40041bca`, and the two "restore the old machine" paths `0x400a80f6` /
+# `0x400b174c` -- each would turn a Waverider track into a WaveTone one for real.
 # The rest ask "is it MIDI?" (compare 4), or hand the type to the SYN overview and
-# page accessors (0x400c248e, 0x400c24ee), which read 5 as WaveTone's rows already.
+# page accessors (0x400c25f2, 0x400c2652), which read 5 as WaveTone's rows already.
 # So the tail jump goes to raw_track, and all twelve see 5.
 MODEL_TRACK_TYPE_JMP = 0x40031394      # jmp 0x4004b7f2, the tail of 0x4003134e
 
-# -- 6. the per-machine UI tables (0x42432ad4, 0x42432b24): the SYN pages ---------------
+# -- 6. the per-machine UI tables (0x42433ad4, 0x42433b24): the SYN pages ---------------
 # `pages(type)`, `page(type, n)` and `overview(type)` read five-row tables built
 # at boot and fall back to an empty page above 4 -- which is what a type-5 track's
 # SYN page showed in the emulator before this. Type 5 reads WaveTone's rows.
 CANON_ARG_SITES = (
-    (0x400C248E, "overview descriptor(type): 0x42432b24 + 44 type"),
+    (0x400C25F2, "overview descriptor(type): 0x42433b24 + 44 type"),
 )
 # Milestone 7 (dnfw.waverider.pages): the page count and the page reader answer a
 # Waverider track with its own two pages, and the SYN page's label fetch gives it
 # its own labels. Everything else behaves as the M5 shims did.
-COUNT_SITE = 0x400C24D2                 # SYN page count(type): 0x42432ad4[type].count
+COUNT_SITE = 0x400C2636                 # SYN page count(type): 0x42433ad4[type].count
 LABEL_SITE = 0x40064622                 # the SYN page's jsr getShortName(this, id)
 LABEL_STOCK = bytes.fromhex("4eb9400372da")
 CANON_ARG_STOCK = bytes.fromhex("7204202f0004")
-PAGE_SITE = 0x400C24F2                  # 0x400c24ee: after `move.l %d2,-(%sp) ; moveq #4,%d2`
+PAGE_SITE = 0x400C2656                  # 0x400c2652: after `move.l %d2,-(%sp) ; moveq #4,%d2`
 PAGE_STOCK = bytes.fromhex("222f0008202f000c")
 # the SYN page draw (0x40018118), after the grid of a type-1 page: page id 7 (WaveTone's
 # OSC page) goes on to draw WaveTone's two oscillator icons at B and F from WAV1/TBL1
@@ -606,99 +617,124 @@ ICON_STOCK = bytes.fromhex("7007b083660000a2")
 # the grid 0x40017428 (a pc-relative jsr), pop them. wr_grid draws Waverider's own page.
 GRID_SITE = 0x40018214
 GRID_STOCK = bytes.fromhex("2f022f0a4ebaf20e508f")
-# the UI task's loop asks its screen `isDirty()` (0x4011d2f4, the byte at screen +32) once
-# a pass, and redraws every view on it when set (0x4011d32a). The stock UI sets it on a
+# the UI task's loop asks its screen `isDirty()` (0x4011d5d4, the byte at screen +32) once
+# a pass, and redraws every view on it when set (0x4011d60a). The stock UI sets it on a
 # change: at rest a shown page redraws once a second, and a modulation never redraws it
 # (instrument, modview1). wr_poll asks the same question, first setting the byte through
-# the stock 0x4011d2fe while a modulation marker on Waverider's page would move.
+# the stock 0x4011d5de while a modulation marker on Waverider's page would move.
 # v0.14, the sample link (csrc/sampler, docs/sampler.md): the SysEx router's hook (the USB
 # probe's site, docs/usbprobe.md). v0.14..v0.19 also hooked the frame builder (0x400276a2)
 # to put packets in the frame's words 2650..2681; those are the DSP's per-track routing,
 # so v0.20 leaves the frame builder stock (LINK_FEED_SITE is kept for the test that says so)
-LINK_RX_SITE = 0x4012169A               # lea 0x40207ae6,%a3: F0 00 20 3C, before the compare
-LINK_RX_STOCK = bytes.fromhex("47f940207ae6")
+LINK_RX_SITE = 0x4012197A               # lea 0x40207f9e,%a3: F0 00 20 3C, before the compare
+# Multitone (2026-12-10): Wishes' test channel (csrc/devtest; dn2-wishes coldfire.py's, measured there in OS 1.12): the
+# glass inverted while armed: the panel controller's 8-byte group sender and panel_diff, each entered by a jmp to C that
+# replays stock's (glass.S); the fault record: stock 1.12's exception reporter, its first three instructions replaced by
+# a jmp to dt_fault_hook (fault.S), which keeps what the reporter was handed in RAM and replays them
+GLASS_SEND_SITE = 0x40131F04            # lea -16(%sp),%sp ; movem.l %d2-%d4/%a2,(%sp)
+GLASS_SEND_STOCK = bytes.fromhex("4feffff048d7041c")
+PANEL_DIFF_SITE = 0x40131FD2            # lea -40(%sp),%sp ; movem.l %d2-%d6/%a2-%a4,(%sp)
+PANEL_DIFF_STOCK = bytes.fromhex("4fefffd848d71c7c")
+GLASS_WHOLE_SITE = 0x40131F54           # the whole-frame send dt_present calls (lea -28(%sp),%sp ; movem.l ...)
+FAULT_SITE = 0x4011ED4A                 # lea -56(%sp),%sp ; movem.l %d2-%d3/%a2-%a5,(%sp) ; movea.l 60(%sp),%a2
+FAULT_STOCK = bytes.fromhex("4fefffc848d73c0c246f003c")
+LINK_RX_STOCK = bytes.fromhex("47f940207f9e")
 LINK_FEED_SITE = 0x400276A2             # lea 0x40006c4a,%a2: the frame is built
 LINK_FEED_STOCK = bytes.fromhex("45f940006c4a")
-KEY_SLOT = 0x401D49A8                    # the parameter page view's key handler, in its vtable (v0.15)
+KEY_SLOT = 0x401D4DB8                    # the parameter page view's key handler, in its vtable (v0.15)
 KEY_STOCK = 0x40016480                   # stock's: code 2 cycles the pages, the rest to its base
 QUANT_SITE = 0x40037BE6                  # the setter's write: movea.l %d0,%a0 ; move.w %d3,14(%a0,%d2.l*2)
 QUANT_STOCK = bytes.fromhex("204031832a14")
 CLEAR_SITE, CLEAR_STOCK = 0x40071F1E, "4fef001c4a00"   # RIFT v0.4: TRK + CLEAR, after 0x4004d5f0 re-inits the sound
-MUTE_SITE, MUTE_STOCK = 0x400275B0, "4eb940134490"   # v0.52: the frame ISR, after its voice loop: jsr 0x40134490 (a copy)
+MUTE_SITE, MUTE_STOCK = 0x400275B0, "4eb940134770"   # v0.52: the frame ISR, after its voice loop: jsr 0x40134770 (a copy)
 TDM_SITE = 0x40026098                    # the SSI ISR, its transmit fill done: move.l %fp,%d2 ; addi.l #-72,%d2 (v0.16)
 TDM_STOCK = bytes.fromhex("240e0682ffffffb8")
 # DIRECT JUMP (csrc/jump, docs/jump.md): the PTN view's single cue, the sequencer tick ISR's
 # queue test, arming, switch and per-track positions, and the PTN view's key handler
-JUMP_CUE_SITE = 0x400FA1DA               # jsr 0x400d93f0: the PTN view's one-pattern cue (0x400fa11e)
-JUMP_CUE_STOCK = bytes.fromhex("4eb9400d93f0")
+JUMP_CUE_SITE = 0x400FA3A6               # jsr 0x400d9554: the PTN view's one-pattern cue (0x400fa2ea)
+JUMP_CUE_STOCK = bytes.fromhex("4eb9400d9554")
 JUMP_ISR_SITES = (                       # (site, stock bytes, its symbol, the instruction)
-    (0x400DA406, "123942c5a91e", "jmp_tick", "move.b 0x42c5a91e,%d1: the tick's queue test (tick 2)"),
-    (0x400DA45A, "737942c5aab4", "jmp_arm", "mvs.w 0x42c5aab4,%d1: the change-length test before arming"),
-    (0x400DA6E6, "43f942c5a9c4", "jmp_switch", "lea 0x42c5a9c4,%a1: the switch's start step"),
-    (0x400DA8CC, "4879401f6b25", "jmp_tracks", "pea 0x401f6b25: the per-track positions' end"),
+    (0x400DA56A, "123942c5b91e", "jmp_tick", "move.b 0x42c5b91e,%d1: the tick's queue test (tick 2)"),
+    (0x400DA5BE, "737942c5bab4", "jmp_arm", "mvs.w 0x42c5bab4,%d1: the change-length test before arming"),
+    (0x400DA84A, "43f942c5b9c4", "jmp_switch", "lea 0x42c5b9c4,%a1: the switch's start step"),
+    (0x400DAA30, "4879401f6f35", "jmp_tracks", "pea 0x401f6f35: the per-track positions' end"),
 )
-JUMP_KEY_SLOT = 0x402008CC               # the PTN view's key handler, in its vtable
-JUMP_KEY_STOCK = 0x400FA6BE
+JUMP_KEY_SLOT = 0x40200CDC               # the PTN view's key handler, in its vtable
+JUMP_KEY_STOCK = 0x400FA88A
 JUMP_GUARDS = (                          # what the shims jump back to and rely on
-    (0x400DA40C, "7c027b01bc85", "jmp_tick resumes: moveq #2,%d6 ; mvs.b %d1,%d5 ; cmp.l %d5,%d6"),
-    (0x400DA416, "227942c5aac0", "the queue's path: movea.l 0x42c5aac0,%a1"),
-    (0x400DA460, "7e01", "jmp_arm's stock way resumes: moveq #1,%d7"),
-    (0x400DA4D2, "23c042c5a9a4", "stock's arming: move.l %d0,0x42c5a9a4 (the next pattern)"),
-    (0x400DA6EC, "4df942c5a9c8", "jmp_switch resumes: lea 0x42c5a9c8,%fp"),
-    (0x400DA6F8, "23d142c5a9bc", "... then 0x42c5a9bc = (a1): the start step"),
-    (0x400DA7CA, "1e350800", "the per-track positions read the mode from a5"),
-    (0x400DA81C, "264d", "... and the tracks from a5 (movea.l %a5,%a3)"),
-    (0x400DA904, "4bf942c5a9ea", "... until a5 is set again (lea 0x42c5a9ea,%a5)"),
-    (0x400DA8D2, "2f394028c1fc", "jmp_tracks resumes: move.l 0x4028c1fc,-(%sp)"),
-    (0x400FA1E0, "4fef001c", "the cue's caller pops its arguments"),
-    (0x400DA902, "42024bf942c5a9ea", "v0.40: jmp_arm's forced tick ends as stock's ticks past 2 (clr.b %d2 ; lea 0x42c5a9ea,%a5)"),
-    (0x400DA41C, "42b942c5aaac", "v0.40: stock's tick 2 clears the arming (why jmp_tick never takes tick 1)"),
-    (0x400DA52A, "4a01660003d4", "v0.40: ... and its ticks past 2 go to 0x400da902 (tst.b %d1 ; bne.w)"),
+    (0x400DA570, "7c027b01bc85", "jmp_tick resumes: moveq #2,%d6 ; mvs.b %d1,%d5 ; cmp.l %d5,%d6"),
+    (0x400DA57A, "227942c5bac0", "the queue's path: movea.l 0x42c5bac0,%a1"),
+    (0x400DA5C4, "7e01", "jmp_arm's stock way resumes: moveq #1,%d7"),
+    (0x400DA636, "23c042c5b9a4", "stock's arming: move.l %d0,0x42c5b9a4 (the next pattern)"),
+    (0x400DA850, "4df942c5b9c8", "jmp_switch resumes: lea 0x42c5b9c8,%fp"),
+    (0x400DA85C, "23d142c5b9bc", "... then 0x42c5b9bc = (a1): the start step"),
+    (0x400DA92E, "1e350800", "the per-track positions read the mode from a5"),
+    (0x400DA980, "264d", "... and the tracks from a5 (movea.l %a5,%a3)"),
+    (0x400DAA68, "4bf942c5b9ea", "... until a5 is set again (lea 0x42c5b9ea,%a5)"),
+    (0x400DAA36, "2f394028c73c", "jmp_tracks resumes: move.l 0x4028c73c,-(%sp)"),
+    (0x400FA3AC, "4fef001c", "the cue's caller pops its arguments"),
+    (0x400DAA66, "42024bf942c5b9ea", "v0.40: jmp_arm's forced tick ends as stock's ticks past 2 (clr.b %d2 ; lea 0x42c5b9ea,%a5)"),
+    (0x400DA580, "42b942c5baac", "v0.40: stock's tick 2 clears the arming (why jmp_tick never takes tick 1)"),
+    (0x400DA68E, "4a01660003d4", "v0.40: ... and its ticks past 2 go to 0x400daa66 (tst.b %d1 ; bne.w)"),
 )
 # v0.40, parameter slides' SLD/SLEN drawn as stock draws RTRG and LEN (csrc/slides/slide.c,
 # sl_draw_sld / sl_draw_slen): the stock routines called, and the cell routine's and LEN
 # widget's own calls whose arguments they copy
 SLIDE_DRAW_GUARDS = (
     (0x40036560, "4fefffec48d7007c", "slides: the widget routine (id, value, ..., canvas, x, y)"),
-    (0x400BC414, "4feffff4202f0014", "slides: RTRG's toggle widget (its sheet's frame value >> 8)"),
-    (0x40115668, "4e56ff44", "slides: the cell's label text routine"),
-    (0x40114842, "4fefffd4", "slides: the fill / invert routine (the p-lock look)"),
-    (0x40115E6C, "206f0004", "slides: the box font's set-up"),
-    (0x40115CE8, "206f0004", "slides: ... and its release"),
-    (0x40114626, "4fefffd4", "slides: the box's rectangle"),
-    (0x400CC2CE, "41f9402a0f48487940293c64", "slides: LEN's box: its table and font 0x40293c64"),
-    (0x400CC2EE, "2f04487940219c2d48780002486b0006486a00092f022f034eb94011545c",
+    (0x400BC578, "4feffff4202f0014", "slides: RTRG's toggle widget (its sheet's frame value >> 8)"),
+    (0x40115948, "4e56ff44", "slides: the cell's label text routine"),
+    (0x40114b22, "4fefffd4", "slides: the fill / invert routine (the p-lock look)"),
+    (0x4011614C, "206f0004", "slides: the box font's set-up"),
+    (0x40115FC8, "206f0004", "slides: ... and its release"),
+    (0x40114906, "4fefffd4", "slides: the box's rectangle"),
+    (0x400CC432, "41f9402a14884879402941a4", "slides: LEN's box: its table and font 0x402941a4"),
+    (0x400CC452, "2f0448794021a0e548780002486b0006486a00092f022f034eb94011573c",
      "slides: LEN's box text: centred (2) at (x + 9, y + 6)"),
-    (0x40064630, "487940219c2d4879402170b942a7487800012f0a486b00094879402917602f03",
-     "slides: the cell's label: font 0x40291760 at (x + 9, y), 'XXXX' wide"),
+    (0x40064630, "48794021a0e548794021757142a7487800012f0a486b0009487940291ca02f03",
+     "slides: the cell's label: font 0x40291ca0 at (x + 9, y), 'XXXX' wide"),
 )
 # v0.22, the RECORDER as a screen of its own (csrc/sampler/rec.c): the UI loop's queue
 # receive (every key and knob item passes it first), its draw of the screen (the recorder
 # over it), and the main key handler's FUNC + VOICE (stock: unison on/off) opening it
 UI_POP_SITE = 0x4002F17E                # jsr 0x40001928: the UI queue's receive, in the UI loop
 UI_POP_STOCK = bytes.fromhex("4eb940001928")
-SCREEN_SITE = 0x4002E4CA                # jsr 0x4011d32a(screen, canvas): the views drawn
-SCREEN_STOCK = bytes.fromhex("4eb94011d32a")
+SCREEN_SITE = 0x4002E4CA                # jsr 0x4011d60a(screen, canvas): the views drawn
+SCREEN_STOCK = bytes.fromhex("4eb94011d60a")
 # v0.45: the trig LEDs show recorder trigs while the BOUNCE REC panel is up (csrc/sampler/rec.c
-# bn_led_walk): the LED compose's walk of the views (0x4002c854's jsr 0x4011d3b2(screen))
+# bn_led_walk): the LED compose's walk of the views (0x4002c854's jsr 0x4011d692(screen))
 LED_SITE = 0x4002C880
-LED_STOCK = bytes.fromhex("4eb94011d3b2")
+LED_STOCK = bytes.fromhex("4eb94011d692")
 REC_COMBO_SITE = 0x4005F008             # the VOICE case's FUNC branch: push, jsr 0x40046bfe (unison)
 REC_COMBO_STOCK = bytes.fromhex("2f2a00a44eb940046bfe")
 REC_COMBO_EXIT = 0x4005FC50             # the handler's common exit (the key offered to the base)
-LFO_MASK_LEA = 0x40039570               # the LFO destination list's lea 0x400dc30e,%a2 (v0.22)
-LFO_MASK_STOCK = 0x400DC30E
+LFO_MASK_LEA = 0x40039570               # the LFO destination list's lea 0x400dc472,%a2 (v0.22)
+LFO_MASK_STOCK = 0x400DC472
 KB_REC_SITES = (0x40072D74, 0x40072DCA)    # v0.48: the RECORD key's jsr 0x40055cca (grid recording on?), both toggles
 KB_REC_STOCK = bytes.fromhex("4eb940055cca")
 KEYNOTES_SITE = 0x40058BE8              # v0.23: KeyboardView's jsr 0x40034460(kbd, &notes, key)
 KEYNOTES_STOCK = bytes.fromhex("4eb940034460")
-MACHSEL_COLSW_SITE = 0x4005BABE         # v0.35: MACHINE SEL's redraw after LEFT / RIGHT (jsr 0x4011c7ba)
-MACHSEL_COLSW_STOCK = bytes.fromhex("4eb94011c7ba")
+MACHSEL_COLSW_SITE = 0x4005BABE         # v0.35: MACHINE SEL's redraw after LEFT / RIGHT (jsr 0x4011ca9a)
+MACHSEL_COLSW_STOCK = bytes.fromhex("4eb94011ca9a")
 MACHSEL_COMMIT_SITE = 0x4005BBA0        # v0.30: MACHINE SEL's jsr 0x40031880 (commit(model, track, type, 1, 1))
 MACHSEL_COMMIT_STOCK = bytes.fromhex("4eb940031880")
-MODAPPLY_SITE = 0x40027196              # v0.25: the per-frame driver's jsr 0x400db22c (apply modulation)
-MODAPPLY_STOCK = bytes.fromhex("4eb9400db22c")
-POLL_SITE = 0x4002E464                  # jsr 0x4011d2f4 (isDirty), its argument the screen
+MODAPPLY_SITE = 0x40027196              # v0.25: the per-frame driver's jsr 0x400db390 (apply modulation)
+MODAPPLY_STOCK = bytes.fromhex("4eb9400db390")
+POLL_SITE = 0x4002E464                  # jsr 0x4011d5d4 (isDirty), its argument the screen
+# Multitone (2026-12-10): the data rule 5.2 / 5.3 and the +Drive stamps on stock 1.12 (csrc/mtdata, Wishes' files
+# unchanged; Wishes' dnfw.waverider.coldfire has the same sites, measured on 1.12)
+MT_LATE_SITE = 0x400CF0F2               # move.l %d0,0x4243989c (the eMMC-ready point, before the working project is read)
+MT_LATE_STOCK = bytes.fromhex("23c04243989c")
+MT_MRAM_SITE = 0x400BB4A0               # move.l %d0,0x405ce858 (the empty project's "Write project MRAM" request)
+MT_MRAM_STOCK = bytes.fromhex("23c0405ce858")
+MT_NEXT_SITE = 0x4002F170               # jsr 0x400f2008 (the bank the power-off write fills)
+MT_NEXT_STOCK = bytes.fromhex("4eb9400f2008")
+MT_SLOT_SITE = 0x40040282               # lea 52(%sp),%sp ; rts (the slot write's one exit)
+MT_SLOT_STOCK = bytes.fromhex("4fef00344e75")
+MT_LOAD_SITE = 0x4009DD8C               # link.w %fp,#-164 ; movem.l %d2-%d7/%a2-%a5,(%sp) (ProjectManager's load)
+MT_LOAD_STOCK = bytes.fromhex("4e56ff5c48d73cfc")
+MT_WP_SITE = 0x4012D888                 # lea -24(%sp),%sp ; movem.l %d2-%d5,(%sp) (MmcFs's isWriteProtected)
+MT_WP_STOCK = bytes.fromhex("4fefffe848d7003c")
 # v0.38: per-project pools (csrc/sampler/pools.c, hooks.S, docs/project-pools.md): the OS's
 # project LOAD 0x40042E6E (its entry, its success where it sets the slot, its exit) and NEW
 # 0x400428C0 (where it sets the slot), each a jmp to a cave that replays what it replaced
@@ -710,7 +746,7 @@ PJ_END_SITE = 0x40042EE6                # move.b %d4,%d0 ; movem.l (%sp),%d2-%d5
 PJ_END_STOCK = bytes.fromhex("10044cd7043c4fef0024")
 PJ_NEW_SITE = 0x40042AF0                # move.l 12(%fp),(%sp) ; move.l %a2,-(%sp) ; jsr 0x4003eb62
 PJ_NEW_STOCK = bytes.fromhex("2eae000c2f0a4ebac06a")
-POLL_STOCK = bytes.fromhex("4eb94011d2f4")
+POLL_STOCK = bytes.fromhex("4eb94011d5d4")
 
 
 def _cave_free(content: bytes, cave: tuple[int, int]) -> None:
@@ -768,8 +804,8 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
         _pl.Path(_os.environ["WR_ALL_SYMS"]).write_text(_json.dumps(csyms, indent=0))
     if cbss:
         raise ComposeError(f"the page renderer has {cbss} bytes of BSS; nothing zeroes it")
-    if len(cimage) > pages.C_SPAN:
-        raise ComposeError(f"the page renderer ({len(cimage)} B) is larger than its {pages.C_SPAN:#x}")
+    if pages.C_LOAD + len(cimage) > pages.MT_DMA_SECS:   # (2026-12-12: the span's top 6 KB are the DMA sectors)
+        raise ComposeError(f"the page renderer ({len(cimage)} B) runs into the DMA sectors at {pages.MT_DMA_SECS:#010x}")
     ptable = "\n    .align 2\n" + "\n".join(f"    .long {n}" for n in pages.LABELS_OUT) + "\n"
     pblob = assemble(pages.source(csyms["wr_page_draw"], csyms["wr_cell"]) + ptable, base=pages.LOAD)
     asm = pblob[:-4 * len(pages.LABELS_OUT)]
@@ -844,17 +880,18 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
 
     # 3. the attribute rows
     for bound in ATTR_BOUNDS:
-        edit(bound, bytes([0x74 if bound == 0x400DC19C else 0x72, top]),
+        edit(bound, bytes([0x74 if bound == 0x400DC300 else 0x72, top]),
              f"attribute rows: bound 4 -> {top}",
-             bytes.fromhex("7404" if bound == 0x400DC19C else "7204"))
+             bytes.fromhex("7404" if bound == 0x400DC300 else "7204"))
     for site, col in ATTR_BASES:
         _need(content, site, bytes.fromhex("41f9"), "the attribute accessor's lea")
         edit(site + 2, _long(layout["attributes"] + col), f"attribute rows: the {n_rows}-row copy",
              _long(ATTR_STOCK_VA + col))
 
-    # 5. the stored-sound LOAD keeps type 5 (stock turns it into FM Tone)
-    edit(LOAD_BOUND, bytes([0x74, top + 2]), f"stored-sound LOAD: machine types -1..{top} are "
-         "kept (stock keeps -1..4; anything else loads as FM Tone)", bytes.fromhex("7406"))
+    # 5. the stored-sound LOAD keeps type 5 (stock turns it into FM Tone). Multitone (2026-12-10): the record
+    # carrier's LOAD stub owns these bytes and replays `moveq #top + 2,%d2` (carrier.py, csrc/wishes/hooks.S
+    # WR_LOAD_BOUND), so no edit of its own here
+    _need(content, LOAD_BOUND, bytes.fromhex("7406"), "stored-sound LOAD: stock's bound (the carrier replays ours)")
 
     # 5b. RIFT: the keep test reads a set, not a bound (the gone engines load as FM Tone)
     if GONE_TYPES:
@@ -888,15 +925,50 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
          "WaveTone's page-3 grid", bytes.fromhex(pages.ID9_STOCK))
     edit(ICON_SITE, bytes.fromhex("4eb9") + _long(playout["wr_icons"]) + bytes.fromhex("4e71"),
          "the SYN page draw: no WaveTone oscillator icons on a Waverider track (M7)", ICON_STOCK)
-    _need(content, PAGE_SITE - 4, bytes.fromhex("2f027404"), "0x400c24ee's push of d2 and its bound")
+    _need(content, PAGE_SITE - 4, bytes.fromhex("2f027404"), "0x400c2652's push of d2 and its bound")
     _need(content, POLL_SITE - 2, bytes.fromhex("2f0a"), "the UI loop pushes the screen")
     _need(content, POLL_SITE + 6, bytes.fromhex("588f4a00"), "... and tests the answer's low byte")
     edit(POLL_SITE, bytes.fromhex("4eb9") + _long(csyms["wr_poll"]),
          "the UI loop's redraw test: wr_poll asks for a redraw while a modulation marker on "
          "Waverider's page would move, then answers as stock", POLL_STOCK)
 
+    # Multitone (2026-12-10, spec/data-rule.md 5.2 / 5.3, spec/envelope.md 6; csrc/mtdata, csrc/sampler/mtrift.c,
+    # mtlate.S): the working project checked at power-on and held while its firmware is not compatible, a slot's
+    # project checked before a LOAD (read-only when opened anyway), and the +Drive stamps after stock's writes
+    _need(content, MT_LATE_SITE + 6, bytes.fromhex("7040"), "the boot goes on: moveq #64,%d0")
+    edit(MT_LATE_SITE, bytes.fromhex("4eb9") + _long(csyms["rift_late"]),
+         "the eMMC-ready point: replayed, then Multitone's check of the working project (mt112_boot)", MT_LATE_STOCK)
+    _need(content, MT_MRAM_SITE + 6, bytes.fromhex("242effe84e5e4e75"),
+          "the empty project's end goes on: move.l -24(%fp),%d2 ; unlk ; rts")
+    edit(MT_MRAM_SITE, bytes.fromhex("4eb9") + _long(csyms["mt112_mram_store"]),
+         "the empty project's MRAM request: stock's, held back while Multitone holds the working project",
+         MT_MRAM_STOCK)
+    _need(content, MT_NEXT_SITE + 6, bytes.fromhex("588f48794059e214"),
+          "the application task goes on: addq.l #4,%sp ; pea 0x4059e214")
+    edit(MT_NEXT_SITE, bytes.fromhex("4eb9") + _long(csyms["mt112_next"]),
+         "the power-off write's bank picked: stock's, deferred while Multitone holds the working project",
+         MT_NEXT_STOCK)
+    _need(content, MT_SLOT_SITE - 4, bytes.fromhex("4cd77c1c"), "the slot write's exit: movem.l (%sp),... before")
+    edit(MT_SLOT_SITE, bytes.fromhex("4ef9") + _long(csyms["mt112_slot_tail"]),
+         "the slot write's exit: replayed, then the slot's Multitone stamp (a write that succeeded)", MT_SLOT_STOCK)
+    _need(content, MT_LOAD_SITE + 8, bytes.fromhex("242e0010"), "the load goes on: move.l 16(%fp),%d2")
+    _need(content, MT_WP_SITE + 8, bytes.fromhex("282f001c"), "isWriteProtected goes on: move.l 28(%sp),%d4 (fs)")
+    edit(MT_LOAD_SITE, bytes.fromhex("4ef9") + _long(csyms["mt_slotchk_load_hook"]) + bytes.fromhex("4e71"),
+         "the project LOAD's entry: a slot project made by a firmware not compatible is asked about first "
+         "(MADE WITH ... / OPEN READ-ONLY?), the load kept until YES", MT_LOAD_STOCK)
+    edit(MT_WP_SITE, bytes.fromhex("4ef9") + _long(csyms["mt_ro_wp_hook"]) + bytes.fromhex("4e71"),
+         "isWriteProtected: a slot opened read-only this session answers 1 (stock's own refusals)", MT_WP_STOCK)
+    for name in ("mt112_armed", "mt112_state", "mt112_asked", "mt112_verdict", "mt112_bank", "mt112_unsaved",
+                 "mt112_mram_held", "mt112_next_held", "mt112_loads", "mt112_ws_writes", "mt112_slot_writes",
+                 "mt112_fails", "mt112_ws_last", "mt112_boot", "wr_q_idle", "wr_q_dirty", "wr_q_late",
+                 "mt_ro_bits", "mt_sc_state", "mt_sc_slot", "mt_sc_why", "mt_sc_checks", "mt_sc_asks", "mt_sc_yes",
+                 "mt_sc_no", "mt_sc_loads", "mt_sc_skips", "mt_ro_refusals", "mt112_poll", "mt112_next",
+                 "mt112_mram_d0", "mt112_mram_store", "mt112_slot_tail", "mt112_slot_written", "mt_slotchk_load_hook",
+                 "mt_ro_wp_hook", "mt_slotchk_poll", "wr_quest_poll", "rift_late", "mt_sc_line"):
+        layout[name] = csyms[name]              # Multitone: what an emulator check reads (Wishes' emu_wsguard.py, emu_slotchk.py)
+
     # v0.22: the RECORDER's screen -- its keys and knobs, its draw, FUNC + VOICE
-    _need(content, UI_POP_SITE - 6, bytes.fromhex("48794059d214"), "the UI loop pushes its queue")
+    _need(content, UI_POP_SITE - 6, bytes.fromhex("48794059e214"), "the UI loop pushes its queue")
     _need(content, UI_POP_SITE + 6, bytes.fromhex("588f72292440"), "... then takes the item: moveq #41 ; movea d0,a2")
     edit(UI_POP_SITE, bytes.fromhex("4eb9") + _long(csyms["smp_ui_pop"]),
          "the UI loop's queue receive: smp_ui_pop takes the recorder's keys and knobs while "
@@ -909,7 +981,7 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
          "the LED compose's walk of the views: bn_led_walk claims the 16 trig LEDs for the "
          "page's recorder trigs while the BOUNCE REC panel is up, then stock's walk", LED_STOCK)
     _need(content, REC_COMBO_SITE - 4, bytes.fromhex("60000ff4"), "the VOICE case without FUNC ends just before")
-    _need(content, REC_COMBO_EXIT, bytes.fromhex("2f022f0a4eb94011c674"), "the key handler's common exit")
+    _need(content, REC_COMBO_EXIT, bytes.fromhex("2f022f0a4eb94011c954"), "the key handler's common exit")
     disp = REC_COMBO_EXIT - (REC_COMBO_SITE + 8)
     edit(REC_COMBO_SITE, bytes.fromhex("4eb9") + _long(csyms["rec_combo"]) + bytes.fromhex("6000")
          + disp.to_bytes(2, "big"),
@@ -957,15 +1029,15 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
     # v0.25: modulation on SAMP steps through the loaded samples (link.c, smp_mod_apply)
     _need(content, MODAPPLY_SITE - 4, bytes.fromhex("2f002440"), "the driver pushes the mirror (move.l %d0,-(sp); movea.l %d0,%a2)")
     edit(MODAPPLY_SITE, bytes.fromhex("4eb9") + _long(csyms["smp_mod_apply"]),
-         "the per-frame modulation apply: stock's 0x400db22c, then a sample machine's modulated SAMP "
+         "the per-frame modulation apply: stock's 0x400db390, then a sample machine's modulated SAMP "
          "moved through the loaded slots", MODAPPLY_STOCK)
 
     # v0.22: the LFOs' destination list leaves out the WaveTone records our machines do not use
-    _need(content, LFO_MASK_LEA, bytes.fromhex("45f9400dc30e"), "the destination list: lea 0x400dc30e,%a2")
+    _need(content, LFO_MASK_LEA, bytes.fromhex("45f9400dc472"), "the destination list: lea 0x400dc472,%a2")
     _need(content, LFO_MASK_LEA + 0x30, bytes.fromhex("4e92"), "... called once a slot (jsr %a2@)")
     edit(LFO_MASK_LEA + 2, _long(csyms["wr_lfo_mask"]),
          "the LFO destination list's mask lookup: wr_lfo_mask answers 0 for a record our "
-         "machine leaves unused (named -), stock's 0x400dc30e for everything else",
+         "machine leaves unused (named -), stock's 0x400dc472 for everything else",
          _long(LFO_MASK_STOCK))
 
     # v0.38: per-project pools: the four detours, entered by jmp (the stack as stock left it)
@@ -992,7 +1064,7 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
          "the SysEx router: the sample link's requests (F0 00 20 3C 7D 01) to smp_rx", LINK_RX_STOCK)
 
     # the fast link (v0.16): the SSI ISR, its transmit fill done, through smp_tdm_hook
-    _need(content, TDM_SITE + 8, bytes.fromhex("2f024eb94012a4e6"), "the ISR goes on: push d2 ; jsr 0x4012a4e6")
+    _need(content, TDM_SITE + 8, bytes.fromhex("2f024eb94012a7c6"), "the ISR goes on: push d2 ; jsr 0x4012a7c6")
     edit(TDM_SITE, bytes.fromhex("4eb9") + _long(csyms["smp_tdm_hook"]) + bytes.fromhex("4e71"),
          "the SSI audio ISR after its transmit fill: smp_tdm writes the sample link's packet "
          "into TDM slots 8..15 and reads the DSP's from slots 14..15", TDM_STOCK)
@@ -1011,7 +1083,7 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
              f"DIRECT JUMP, the sequencer tick: {what} -> {sym}, which replays it", bytes.fromhex(stock_hex))
     edit(JUMP_KEY_SLOT, _long(csyms["jmp_key"]),
          "DIRECT JUMP: the PTN view's key handler (vtable): PTN held + YES / NO sets it on / off; "
-         "everything else to stock's 0x400fa6be", _long(JUMP_KEY_STOCK))
+         "everything else to stock's 0x400fa88a", _long(JUMP_KEY_STOCK))
 
     # the RECORDER page's YES (v0.15): the parameter page's key handler through smp_key,
     # which takes YES on that page and hands everything else to stock's
@@ -1056,7 +1128,7 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
          bytes.fromhex(SL.PRE_STOCK))
     _need(content, SL.PRE_SITE + 6, bytes.fromhex("49ec05ee670e"), "... then lea 1518(%a4),%a4 ; beq.s")
     edit(SL.APPLY_SITE, bytes.fromhex("4ef9") + _long(csyms["sl_apply"]) + bytes.fromhex("4e71"),
-         "slides: the lock applier 0x400db092 through sl_apply (stock's, then the trig's slide)",
+         "slides: the lock applier 0x400db1f6 through sl_apply (stock's, then the trig's slide)",
          bytes.fromhex(SL.APPLY_STOCK))
     # v0.52 MUTE SRC (rectrig.c ms_frame): the frame ISR's first copy after its voice loop (the
     # loop that writes each voice's LEVEL, slots and routing into the frame, 0x400274fa..0x4002759e)
@@ -1100,6 +1172,9 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
     # checks [C_LOAD, c_text_end) as code
     layout["c_load"] = pages.C_LOAD
     layout["c_text_end"] = csyms["__text_end"]
+    # Multitone (2026-12-10, as Wishes' remoteui-6): the end of its rodata; [C_LOAD, c_rodata_end) is never written at
+    # run time (Wishes' emulator code guard, emulib/codeguard.py; the test channel's BUILDINFO identity is its CRC)
+    layout["c_rodata_end"] = csyms["__rodata_end"]
     for name in ("smp_hi", "smp_walk", "smp_booted", "smp_cmds", "smp_tdm_sent", "smp_tdm_heard",
                  "smp_retries", "smp_saved", "smp_boot", "smp_save_recording", "smp_save_mark", "smp_load", "smp_lstate",
                  "rec_overlay", "rec_src", "rec_dest", "smp_ram", "rec_phase", "trim_slot",
@@ -1117,6 +1192,9 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
                  "smp_er_done", "smp_er_total", "smp_er_trims", "smp_er_reads", "smp_er_checks",
                  "smp_er_nchecks", "smp_er_job", "smp_er_start", "smp_er_poll",
                  "smp_er_retries", "smp_er_waits", "smp_er_resume",   # v0.41
+                 "smp_er_mode", "smp_er_slot", "smp_er_all_n", "smp_er_forget", "smp_er_booted", "smp_er_req_slot",
+                 "smp_er_pick", "smp_er_fw", "smp_er_start_mode",   # Multitone: ERASE ALL MOD DATA (eraseall.c)
+                 "set_remote", "rset_writes", "rset_reads",   # Multitone: REMOTE CONTROL (jump.c, RSET)
                  # v0.40: the slice menus' wait, LINKED points, the playhead's redraw (gate: slice, samplist)
                  "slc_pop", "slc_poll", "slc_stock_asked", "slc_fails", "slc_linked", "smp_norm_state",
                  "smp_pl_quiesce", "smp_analysis_slot", "smp_slot_frames", "wr_draws", "smp_pos_in", "smp_playhead",
@@ -1132,8 +1210,35 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
     # v0.45: PING removed (owner, 2026-11-08). RIFT v0.18: GLASS, filter type 6, in its place
     # (dnfw.glass.coldfire: the FLTR list's 'Glass', the filter names, the LOAD bound, slot_to_id,
     # the descriptor, the curve, in PING's former chunk at 0x4670f000)
+    # Multitone (2026-12-10, the User: "add to our rift fork the stuff you need to be able to debug it"): Wishes' test
+    # channel (csrc/devtest), its three stock edits as Wishes makes them (dn2-wishes coldfire.py, the same sites in 1.12):
+    # the glass inverted while armed (the group sender, panel_diff) and the fault record (the exception reporter)
+    _need(content, GLASS_SEND_SITE + 8, bytes.fromhex("282f0018262f0014"),
+          "the sender goes on: move.l 24(%sp),%d4 (page) ; move.l 20(%sp),%d3 (column)")
+    _need(content, PANEL_DIFF_SITE + 8, bytes.fromhex("2479402a10c8"), "panel_diff goes on: movea.l FRONT,%a2")
+    _need(content, GLASS_WHOLE_SITE, bytes.fromhex("4fefffe448d7043c2a39402a10c8"),
+          "the whole-frame send: its frame, then FRONT")
+    edit(GLASS_SEND_SITE, bytes.fromhex("4ef9") + _long(csyms["dt_glass"]) + bytes.fromhex("4e71"),
+         "the glass's 8-byte group sender: the bytes flipped while the test channel is armed (dt_glass)",
+         GLASS_SEND_STOCK)
+    edit(PANEL_DIFF_SITE, bytes.fromhex("4ef9") + _long(csyms["dt_present"]) + bytes.fromhex("4e71"),
+         "panel_diff: the whole frame once when the armed state turns, else stock's diff (dt_present)",
+         PANEL_DIFF_STOCK)
+    _need(content, FAULT_SITE + 12, bytes.fromhex("4283"), "the reporter goes on: clr.l %d3")
+    _need(content, 0x4011EE12, bytes.fromhex("487aff36"), "the reporter is registered by pea 0x4011ed4a(%pc)")
+    edit(FAULT_SITE, bytes.fromhex("4ef9") + _long(csyms["dt_fault_hook"]) + bytes.fromhex("4e714e714e71"),
+         "the exception reporter: what it was handed kept in RAM (dt_fault_hook), then its first three instructions and on",
+         FAULT_STOCK)
+    for name in ("dt_rx", "dt_poll", "dt_sw", "dt_fault_hook", "dt_glass", "dt_present", "dt_inv", "prof_isr",
+                 "prof_audio", "prof_mine", "mtg_state", "mtg_calls"):
+        layout[name] = csyms[name]              # what Wishes' emulator checks read (emu_line_redraw.py, emu_fault_record.py)
+
+    # Multitone (2026-12-10): the record carrier (carrier.py, csrc/wishes), last of RIFT's own edits: every
+    # memcpy / memset reference but Overbridge's and ms_frame's names the carrier's stubs
+    from . import carrier
+    carrier.compose(content, stock, edit, _need, csyms, layout, top, cimage, pages.C_LOAD)
     from ..glass import coldfire as glass_cf
-    if not glass_cf.ON:                                # RIFT v0.28: RUBBER pulled: the stock FLTR list and LOAD
+    if not glass_cf.ON:                               # RIFT v0.28: RUBBER pulled: the stock FLTR list and LOAD
         return {"content": bytes(content), "edits": edits, "layout": layout,
                 "chunk": {"load": pages.LOAD, "code": chunk},
                 "c_chunk": {"load": pages.C_LOAD, "code": cimage},

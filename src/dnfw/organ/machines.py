@@ -15,7 +15,7 @@ from __future__ import annotations
 
 from ..fascia import machines as FM
 
-TYPE = 19                                  # after FASCIA's 18: a new type (never PERC's or the MnM's freed ones)
+TYPE = 37  # Multitone (2026-12-10): RIFT's own block 35..47 (registry line 4) / was: after FASCIA's 18: a new type (never PERC's or the MnM's freed ones)
 KIND = TYPE - 4                            # is_wr's answer (dnfw.waverider.pages)
 LONG, SHORT = "Organ", "ORG"               # MACHINE SEL's names
 LISTED = True

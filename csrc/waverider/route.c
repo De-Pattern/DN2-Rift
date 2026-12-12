@@ -31,27 +31,27 @@ typedef unsigned char u8;
 #define D __attribute__((section(".data")))
 #define RL_STATIC static __attribute__((section(".data")))
 
-#define SET_PIXEL ((void (*)(void *, int, int, int))0x40113B90u)
+#define SET_PIXEL ((void (*)(void *, int, int, int))0x40113E70u)
 #define RL_PUT(ctx, x, y) SET_PIXEL((ctx), (x), (y), 1)
 #include "route_layout.h"
 
-#define NOW (*(volatile u32 *)0x4058E8D4u)              /* the UI's clock (1,500 a second) */
+#define NOW (*(volatile u32 *)0x4058F8D4u)              /* the UI's clock (1,500 a second) */
 
-/* stock: TRACK LAYERING's view and its menu item (0x400b9bf0 makes and shows the view) */
-#define LAYER_OPEN ((void (*)(void *))0x400B9BF0u)      /* its action: (the item's functor storage) */
-#define LAYER_CTOR ((void (*)(void *))0x4010F99Eu)
-#define LAYER_KEY ((int (*)(void *, void *))0x401101FCu)
-#define LAYER_DRAW ((int (*)(void *, void *))0x4010FB0Au)
-#define LAYER_LEDS ((void (*)(void *, u32, u32))0x4011003Au)
-#define VIEW_DIRTY ((void (*)(void *))0x4011C7BAu)
+/* stock: TRACK LAYERING's view and its menu item (0x400b9d54 makes and shows the view) */
+#define LAYER_OPEN ((void (*)(void *))0x400B9D54u)      /* its action: (the item's functor storage) */
+#define LAYER_CTOR ((void (*)(void *))0x4010FC7Eu)
+#define LAYER_KEY ((int (*)(void *, void *))0x401104DCu)
+#define LAYER_DRAW ((int (*)(void *, void *))0x4010FDEAu)
+#define LAYER_LEDS ((void (*)(void *, u32, u32))0x4011031Au)
+#define VIEW_DIRTY ((void (*)(void *))0x4011CA9Au)
 #define VIEW_PAGES 368                                  /* the view's page count (2: TRIGGER, CHOKES) */
-#define CLEAR ((void (*)(void *, int, int))0x40114D94u)
-#define TEXT ((void (*)(void *, u32, int, int, int, const char *, ...))0x4011545Cu)
-#define BOX ((void (*)(void *, int, int, int, int, const void *, int, int))0x4010F7BCu)
-#define FILL ((void (*)(void *, int, int, int, int, int))0x40114954u)   /* -1 inverts */
-#define BOX_FONT 0x44507EE0u
-#define MSG_FONT 0x44507EF8u
-#define LEDS ((u32 (*)(void))0x4018AABCu)
+#define CLEAR ((void (*)(void *, int, int))0x40115074u)
+#define TEXT ((void (*)(void *, u32, int, int, int, const char *, ...))0x4011573Cu)
+#define BOX ((void (*)(void *, int, int, int, int, const void *, int, int))0x4010FA9Cu)
+#define FILL ((void (*)(void *, int, int, int, int, int))0x40114c34u)   /* -1 inverts */
+#define BOX_FONT 0x44508EE0u
+#define MSG_FONT 0x44508EF8u
+#define LEDS ((u32 (*)(void))0x4018AD9Cu)
 #define LED ((void (*)(u32, u32, u32, u32))0x4002C318u)  /* (leds, 26 + track, 2, colour) */
 #define LED_ACTIVE 17
 #define LED_ON 65
@@ -60,13 +60,13 @@ typedef unsigned char u8;
 /* the menu: an item is made from four std::function (name, action, its right-hand text, unused) */
 /* The firmware returns in d0 only; this GCC reads a pointer result from a0, so its
    routines are declared as returning u32 and the value cast. */
-#define NEW(n) ((void *)((u32 (*)(u32))0x40120264u)(n))
-#define FN_DTOR ((void (*)(void *))0x40188086u)
-#define ITEM_CTOR ((void (*)(void *, void *, void *, void *, void *, u32, u32))0x401170D8u)
-#define NAME_MGR 0x400B5E9Au                            /* TRACK LAYERING's: an empty lambda's */
-#define OPEN_MGR 0x400B5EECu                            /* its action's: a lambda holding the menu */
-#define DOTS_MGR 0x400B5F48u                            /* its "..." */
-#define DOTS_FN 0x400B5B0Au
+#define NEW(n) ((void *)((u32 (*)(u32))0x40120544u)(n))
+#define FN_DTOR ((void (*)(void *))0x40188366u)
+#define ITEM_CTOR ((void (*)(void *, void *, void *, void *, void *, u32, u32))0x401173B8u)
+#define NAME_MGR 0x400B5FFEu                            /* TRACK LAYERING's: an empty lambda's */
+#define OPEN_MGR 0x400B6050u                            /* its action's: a lambda holding the menu */
+#define DOTS_MGR 0x400B60ACu                            /* its "..." */
+#define DOTS_FN 0x400B5C6Eu
 #define SECTION_TRACK 2
 
 typedef struct { void *p, *p2; u32 mgr, fn; } fn_t;
@@ -282,7 +282,7 @@ void ro_open(void *anydata)
     pending = 0;
 }
 
-static int addr_ok(u32 a) { return a >= 0x44000000u && a < 0x48000000u && !(a & 1u); }
+static int addr_ok(u32 a) { return a >= 0x44001000u && a < 0x48000000u && !(a & 1u); }
 
 static int screen_holds(const void *view)        /* v0.643: VIEW is in the screen's list (alive, up) */
 {
@@ -303,7 +303,7 @@ static int screen_holds(const void *view)        /* v0.643: VIEW is in the scree
 /* (RIFT v0.44: the fork's FX-page shortcuts and STOP twice are not ported: RIFT has no FX page; its
  * FX machines are tracks) */
 
-/* TRACK LAYERING's constructor (its one call, 0x400b9c36): the view made for us is ours */
+/* TRACK LAYERING's constructor (its one call, 0x400b9d9a): the view made for us is ours */
 void ro_ctor(void *view)
 {
     LAYER_CTOR(view);
@@ -339,13 +339,13 @@ static char *put_num(char *p, int n)
 
 /* v0.643 (owner, 2026-11-26: "holding down ptn brings up A??, no message menus for pattern clear etc"):
  * this screen is drawn whole, over stock's title bar, so a pattern's CLEAR, COPY or PASTE said nothing here.
- * Stock's title bar keeps its message in one object (its pointer at 0x446478c8; 0x4005628c SAY puts the
+ * Stock's title bar keeps its message in one object (its pointer at 0x446488c8; 0x4005628c SAY puts the
  * text in its std::string at +72 and a countdown at +76, 120 UI ticks, ticked down by 0x40055b7e; +69 set:
  * no messages). A message said while this screen is up (a new text, or its countdown started again) is
  * this bar's until its countdown ends (two seconds at most), as on stock's pages; one said before it opened
  * (a page's name: MASTER FX) is not. Nothing draws this screen again when stock says something (PTN held,
  * the PTN view has the keys), so the UI loop watches the bar's object and asks (ro_watch) */
-#define TITLE_OBJ (*(u8 *volatile *)0x446478C8u)
+#define TITLE_OBJ (*(u8 *volatile *)0x446488C8u)
 u32 ro_said D = 0;                              /* titles that were stock's message (the gate's check) */
 static char said_text[33] D;                     /* what the bar said when last looked at */
 static int said_left D = 0, said_on D = 0;
@@ -354,7 +354,7 @@ static u32 said_at D = 0;
 static const u8 *title_obj(void)
 {
     const u8 *o = TITLE_OBJ;
-    return (u32)o < 0x44000000u || (u32)o >= 0x48000000u || ((u32)o & 1u) ? 0 : o;
+    return (u32)o < 0x44001000u || (u32)o >= 0x48000000u || ((u32)o & 1u) ? 0 : o;
 }
 
 static const char *title_text(const u8 *o)
