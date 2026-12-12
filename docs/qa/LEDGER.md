@@ -19,6 +19,7 @@ A slot with no note, same run: FASCIA 900, ORGAN 860, CONTOUR 1,570, SPALL 1,640
 | release | DSP upload (of 1,048,575 unpacked) | 2 MiB image | source |
 |---|---|---|---|
 | v0.27 tree (not released) | about 181 before FASCIA's walk shared the guard code, which gave about 2 KB back | reported as about 3.2 KB and as about 800 bytes the same day | the build session's notes, 2026-11-25; to be measured at the first review |
+| v0.57 (`rc/v0.57` 419394ff) | not measured by the review (no bench in its session); the tree's last figure is 1,047,194 at `53f659e9`, before F9, F10, F21, DROPS and BUDGET added code | not measured | REVIEW-v0.57 section 3; the build session's preflight to fill in |
 
 ## Known places to give time back (2026-11-25)
 
