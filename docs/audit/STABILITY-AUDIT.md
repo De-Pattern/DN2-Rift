@@ -982,7 +982,7 @@ this pattern (A8).
 Everything about whether stage 1 fixes the owner's chord turns on where his unit sits between K 1.5 (whole
 either way) and K 2 (two voices rest even with BUDGET). One FUNC-line reading on that project (ENTRY, LIMIT, TAIL,
 WORST, with the drums playing) gives the real LIMIT, tail and headroom, and the scene can then be set to it. It is
-on his to-do list from me as U1.
+item 8 on his to-do list from me, now with TAIL added.
 
 ## Where the audit stands
 
@@ -1015,3 +1015,34 @@ took the first forty minutes of this pass).
     for one thing: a sample voice's real cost is known by the time the walk starts, so the walk's own tests need no
     RESERVE at all; only admission, which runs before `wr_smp`, does.
 - What I checked again after finding this: F26 and F27 rest on runs, not on the order, and stand.
+
+## F26's suggested rule, tried in the runner (21:20 ET)
+
+The rule from F26, in the scratch tree on `a7b3918` (restored afterwards; nothing of it is committed to `src`):
+
+    @@ -4291,7 +4291,13 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
+             p.ld(12, _Gw.SKIPS_PREV)
+             p.st(_Gw.SKIPS_PREV, 0)
+             p.iconst(11, _PPw.RIFT_QUIET_BLOCKS)
+    -        p.if_(0, "NE", 12, lambda: p.iconst(11, _PPw.MNM_QUIET_BLOCKS), kind="i")
+    +        def fall():                            # (audit F26, tried: the word falls 180 a skipped block, never under 64)
+    +            p.ld(11, _Gw.QUIET_N)
+    +            p.iconst(12, 180)
+    +            p.iop(11, 11, "-", 12)
+    +            p.iconst(12, _PPw.MNM_QUIET_BLOCKS)
+    +            p.iop(11, 11, "MAX", 12)
+    +        p.if_(0, "NE", 12, fall, kind="i")
+             p.st(_Gw.QUIET_N, 11)
+         p.iconst(0, 0)
+         p.st(L.order_i, 0)
+
+Six instructions in place of one, no new word. `audit_quiet_n.py` again, the same STRATA tail behind the same dip
+(`docs/audit/data/quiet_n_fall_one_skip.json`, `quiet_n_fall_eight_skips.json`):
+
+- one skipped block (`--skips 1`): `QUIET_N` reads 1,320 for a block, then 1,500; **the tail rings on** (peak 0.77,
+  as the control). On `a7b3918` as it is, this case ends the voice.
+- eight skipped blocks in a row (`--skips 8`): `QUIET_N` falls 1,320, 1,140, ... 240, 64; **the voice rests on the
+  eighth**, as F21 wants on a frame that is really dropping voices.
+
+Not checked: the image's size with the five extra instructions, and the runner's own `quiet` cases (they poke the
+count, so they should not notice).

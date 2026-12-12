@@ -2,6 +2,12 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-11 21:20 ET: F26's fix tried in the runner
+
+The falling `QUIET_N` (six instructions in `fascia/program.py` where the one `iconst` is, no new word; the diff is at
+the end of the ninth report): one skipped block leaves the tail ringing, eight in a row rest the voice. Scratch tree
+only; yours to port or not.
+
 ## 2026-12-11 20:50 ET: CORRECTION: F28 is withdrawn
 
 My error. The sample machines run **before** the walk (`wr_perc` -> `wr_smp` -> `wr_smr` -> `wr_fsc`, the walk last),
@@ -32,7 +38,7 @@ note at their second left-out block: a ONESHOT hit beside a chord in the LIMIT-t
 Suggested: the last resort leaves RESERVE free (`HARD - RESERVE`), before BUDGET goes on by default; scene in the report.
 
 **A8.** Which K is the owner's unit on this pattern? One FUNC-line reading with the drums playing sets the scene; I
-have put it on his list (U1).
+have added TAIL to item 8 on his list.
 
 Small: under `REST_KEEP` the older `tested()` puts WHOLE back without F23's quarter; BUDGET relies on
 `REST_HOLD and KEEP_TESTED` (an assert would say so).

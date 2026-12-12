@@ -1,0 +1,29 @@
+{
+ "checks": {
+  "control: the released voice still rings after the dip": true,
+  "one skip: the released voice still rings after the dip": true
+ },
+ "numbers": {
+  "control": {
+   "ok": true,
+   "row": "..xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "peak after TO": 0.7704611420631409,
+   "QUIET_N values seen at our entry": [
+    1500
+   ]
+  },
+  "one skip": {
+   "ok": true,
+   "row": "..xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "peak after TO": 0.7704611420631409,
+   "QUIET_N values seen at our entry": [
+    1320,
+    1500
+   ]
+  }
+ },
+ "from": 12,
+ "to": 100,
+ "at": 90,
+ "skips": 1
+}
