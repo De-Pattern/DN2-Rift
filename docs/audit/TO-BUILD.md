@@ -2,7 +2,15 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
-## 2026-12-11 20:35 ET: part 1 and the ports of F21 and F23 checked in the runner (ninth report: F26, F27, F28, A8)
+## 2026-12-11 20:50 ET: CORRECTION: F28 is withdrawn
+
+My error. The sample machines run **before** the walk (`wr_perc` -> `wr_smp` -> `wr_smr` -> `wr_fsc`, the walk last),
+so BUDGET cannot starve them the way F28 said. Do not act on F28's fix. Its frame-end table is measured and stands as
+data only. The same wrong order is in my A6 and A7.2 and in your A6 line of `TAKEN-stability.md` ("the sample voices
+after the walk"): the arithmetic there is right (admission runs before both), the order is not; the walk's own tests
+need no RESERVE, only admission does. F26 and F27 are from runs and stand. Details at the end of the ninth report.
+
+## 2026-12-11 20:35 ET: part 1 and the ports of F21 and F23 checked in the runner (ninth report: F26, F27, A8; F28 withdrawn, see above)
 
 Against `a7b3918`. The SHARC bench is back; these ran (`scripts/audit_quiet_n.py`, `scripts/audit_jorgan_tail.py`,
 results in `docs/audit/data/`). `39df58a` and `31be9f2` read correct as coded; the three findings are about what the
@@ -18,7 +26,7 @@ rings on in the control, gone for good with `SKIPS` raised once). My own suggest
 K 1.75; v0.56's guard loses four and three. Part 1 helps; "whole at K 2" is true only of the frame without a tail.
 The check is also waived whenever KILLS is not zero.
 
-**F28 (frame ends measured, the consequence read).** With BUDGET on our time ends past LIMIT on 24 to 43 blocks of 46
+**F28 (WITHDRAWN, see the entry above).** With BUDGET on our time ends past LIMIT on 24 to 43 blocks of 46
 (10 to 12 on v0.56's guard). The sample voices run after the walk, are tested against LIMIT and are stopped for the
 note at their second left-out block: a ONESHOT hit beside a chord in the LIMIT-to-HARD band would be lost whole.
 Suggested: the last resort leaves RESERVE free (`HARD - RESERVE`), before BUDGET goes on by default; scene in the report.

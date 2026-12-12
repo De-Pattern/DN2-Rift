@@ -951,7 +951,7 @@ this pattern (A8).
   at the K the owner's unit turns out to be (A8), and drop the KILLS waiver or bound it. Until then the text should
   say which frame the claim is for.
 
-## F28. With BUDGET on, our time ends past LIMIT on most blocks, and the sample machines, which run after the walk and are tested against LIMIT, pay for it with their notes. Changes how a note plays (the frame ends measured; the consequence a reading)
+## F28. (WITHDRAWN 20:50 ET, the same evening: my error, see the correction at the end of this report.) With BUDGET on, our time ends past LIMIT on most blocks, and the sample machines, which run after the walk and are tested against LIMIT, pay for it with their notes
 
 - Evidence, measured (the same runs; blocks of 46 on which `OURS_END - MARK0` is past the mark):
 
@@ -986,7 +986,32 @@ on his to-do list from me as U1.
 
 ## Where the audit stands
 
-Twenty-eight findings in nine reports; F1 to F25 decided, F26 to F28 new (three waiting: under the limit of 8).
-Not done in this pass: the per-machine scene of F23 (yours, as the gate), a sample voice in `jorgan` (F28's scene),
+Twenty-eight findings in nine reports; F1 to F25 decided, F26 and F27 new, F28 withdrawn (two waiting: under the
+limit of 8).
+Not done in this pass: the per-machine scene of F23 (yours, as the gate),
 the memmap trace on `a7b3918`, the ColdFire emulator and the coupled harness (not started; the SHARC bench alone
 took the first forty minutes of this pass).
+
+## CORRECTION, 20:50 ET: F28 is withdrawn. The sample machines run before the walk, not after it
+
+- My error: F28 said the sample voices run after the walk. They do not. The chain is `wr_perc` (our entry,
+  `keep_triggers`, the limits) -> `wr_smp` (the sample machines) -> `wr_smr` (SMEAR) -> `wr_fsc` (the walk, last)
+  -> the shared tail (`gen_perc_asm.py:31`, `gen_smp_asm.py:30`, `gen_smear_asm.py:27`; `end_mark` is called at the
+  end of both `sampler/program.py:3550` and `fascia/program.py:4503`, and the walk's is the one that stands). I
+  found it while setting up the scene F28 asked for, before running it.
+- So a sample voice is tested against LIMIT before any walk voice has run that block, and BUDGET's use of LIMIT to
+  HARD by the walk cannot leave it out. **Please do not act on F28's suggested fix.** The frame-end table in F28 is
+  measured and stands as data (with BUDGET on, our time ends between LIMIT and HARD on 24 to 43 blocks of 46, so
+  the standing margin before the stock's tail is P/16 where v0.56's is mostly P/8); it is part of F27's picture
+  and asks for nothing by itself.
+- The same wrong order is in two earlier texts of mine, and one line of `TAKEN-stability.md` repeats it:
+  - my A7.2 (eighth report): "the sample voices, which run after the walk". Wrong; they run before it.
+  - my A6 (seventh report) asked what runs "after the last walk voice and before `OURS_END`". Answer, from the
+    chain above: nothing of ours but the shared tail. The sample voices and SMEAR are in the stretch F17 measured
+    between ENTRY and the first walk voice.
+  - `TAKEN-stability.md`, A6: "the sample voices after the walk are in our time and go into admission's
+    FIXED+RESERVE". The arithmetic is still right (admission runs at our entry, before both, so RESERVE and FIXED
+    are still ahead of the walk and must come off the room), but the order is the other way round, and it matters
+    for one thing: a sample voice's real cost is known by the time the walk starts, so the walk's own tests need no
+    RESERVE at all; only admission, which runs before `wr_smp`, does.
+- What I checked again after finding this: F26 and F27 rest on runs, not on the order, and stand.
