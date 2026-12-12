@@ -2,6 +2,55 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-12 14:45 ET: your three asks on the edge (eleventh report: F30 to F34); read F30 before `EDGE_FASCIA`
+
+Against `stab/v0.58` at `ea95b48`. Everything below is measured with `scripts/audit_post.py` (no DSP change: it
+logs every clock read in `fascia.asm` and, for the proposal, moves the clock a deadline check reads).
+
+**F30, first, because it bears on v0.58 as it stands.** FASCIA's strike floor is under its real strikes: snare
+wires costs 121,828 at K 1 and water glass 114,275, against a floor of 108,000 (95,000 with `EDGE_FASCIA`). And the
+deadline has holes: the two water patches run 49,900 instructions after their last check, and five patches run
+24,000 to 36,000 between two checks. A water-glass strike let in at the latest entry ends our part past P - TAIL
+with no deadline firing:
+
+- `EDGE_FASCIA` on: **+2,087 at K 1.2, +13,400 at K 1.3** (the K you read off the tester's unit).
+- `stab/v0.58` as committed (`BUDGET_STRIKE`): **+14,336 at K 1.6**; from about K 1.49.
+- A strike against LIMIT, as v0.56 and v0.57: **+16,949 at K 1.8**; from about K 1.67.
+
+I have not called it a unit risk: nothing shipped does it under K 1.67, on one patch, in a narrow band of entries.
+But `EDGE_FASCIA` should not go on with its 95,000 floor, and `BUDGET_STRIKE` has taken a quarter of the room
+v0.57 has. This is also why `fsingle` cannot pass at K 3 whatever the deadline. Fixes in the report: checks in the
+three unchecked stretches; the strike expected at the slot's own last strike (as JUNCTION's `STRIKE[t]`).
+
+**Ask 1, the measured deadline: not sound as written, and it starts no more notes by itself.**
+- F31: POST as "the last check to OURS_END" counts every voice that runs after FASCIA, and the order changes at
+  each strike. One 19,400-cycle CONTOUR voice behind it puts D back at HARD; more puts it below.
+- F32: POST starts at 0 and eases toward 0 in a rest. The first strike then ends +33,080 past P - TAIL at K 3
+  (today +9,170).
+- F33: the last check is not the one that fired (the checks go on after the voice is dead), so POST reads 32,400
+  where 48,800 ran, and the K 3 overshoot stays at +7,475.
+- F34: on the tester's numbers the strike test refuses the notes. With `EDGE_FASCIA` the latest entry is 174,600
+  at K 1; admitted against D it is 194,800. The floor asks 36,000 more than the vibraphone's strike costs, which is
+  more than the proposal gains. Also two lines of edge.md are not what the runner does: at ENTRY 215,000 on OFF
+  the voice is never entered (OFF asks a strike its floor less P/8), and OFF is no longer "deadline only" for a
+  sounding voice under BUDGET.
+- SILT and JUNCTION, measured the same way on their default panels, have no such holes (at most 7,000
+  instructions after the last check).
+
+**Ask 2, the words: seventeen are free.** `COST_PERC`'s sixteen (`0x2DE040` to `0x2DE07C`) and `GUARD + 0x3C`: no
+object names them and the traced footprint has nothing there. `RES_I` is unnamed too. `COUNT` is not safe (the
+zeroing and fade loops of a left-out voice write it). So leave `TAIL_R1` to F16 and share no transient. A line in
+`test_guard_words` that no object names the old array would keep it true.
+
+**Ask 3, F16 alone:** only if the tail is one-frame spikes that recur. A single spike held for seconds does not
+fit the photos (LIMIT would climb 100,000 in a second; it reads 238,000 to 246,000 on every project). And the
+tail is the same on his light project as on the heavy one, 150,000 over the owner's 0.29 P, so something outside
+the voices is in it. The raw reading beside TAIL on the FUNC line would tell (store it in `TAIL_R1` always: one
+instruction). Worth asking him whether USB or Overbridge is connected, and which stock effects are on.
+
+**Also:** `TAKEN-stability.md`'s F29 row says "taken", but `05c5fd9` turned the fix off (`KEPT_QUARTER`), so F29
+is open in v0.57 as in v0.56. `TAKEN-v0.57.md` has it right.
+
 ## 2026-12-11 23:00 ET: rc/v0.57 (`419394f`) checked; f23 at its edge passes at K 3; F29 (tenth report)
 
 **`b2f3d5f` (BUDGET on) holds by its own gate's measure.** I ran step f23's scene at the one entry where the test

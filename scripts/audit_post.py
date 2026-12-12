@@ -13,7 +13,7 @@ in Python by the proposal's rule from the block before. The admission tests are 
         [--scene f|fc|cf|ff] [--k 1] [--tail 328000] [--entries 183000,215000] [--gmode 2] [--rule today|post]
         [--post0 0] [--nb 40] [--every 8] [--json OUT.json]
 
-Scenes: f one FASCIA voice (the vibraphone) on track 0; fc the same with a CONTOUR voice on track 1 struck at
+Scenes: s one SILT voice (its default panel); j:KIND one JUNCTION voice (KICK, SNARE, ...); f one FASCIA voice (the vibraphone) on track 0; fc the same with a CONTOUR voice on track 1 struck at
 --cstrike (default block 20) ; ff two FASCIA voices (tracks 0 and 1, the second struck at --cstrike).
 """
 import json, sys, pathlib
@@ -140,6 +140,12 @@ def step_aud_post(init, sound, machines):
                 return fsc_frame(sound, machines, {0: bell}, trig=tr)
             if a["scene"] == "ff":
                 return fsc_frame(sound, machines, {0: bell, 1: (bell[0], 67.0, 1.0)}, trig=tr + ((1,) if b == a["cstrike"] else ()))
+            if a["scene"] == "s":
+                from dnfw.silt import bench as SIB
+                return sl_frame(sound, machines, {0: (SIB.panel_knobs(), 55.0, 110)}, trig=tr)
+            if a["scene"].startswith("j:"):
+                from dnfw.junction import bench as JB
+                return dd_frame(sound, machines, {0: (JB.panel_knobs(a["scene"][2:]), 55.0)}, trig=tr)
             kn = _ctr_heavy() if a["cheavy"] else CB.panel_knobs()
             return ct_frame(sound, machines, {1: (kn, 48.0)}, trig=tr + ((1,) if b == a["cstrike"] else ()),
                             fascias={0: bell})

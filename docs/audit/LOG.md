@@ -3,6 +3,12 @@
 Newest first. Everything the auditor commits is on `audit/stability` only. Nothing here changes the firmware:
 the build session ports what it accepts by hand. To undo anything of the auditor's, revert the commit named.
 
+## 2026-12-12
+
+| time (ET) | commit | what | why | what it changes |
+|---|---|---|---|---|
+| 14:50 | `ba6f427` (script, data), `ed73607` (the report) and this one | Eleventh report appended (F30 to F34; the edge handoff's three asks answered); `TO-BUILD.md`; `scripts/audit_post.py`, `scripts/audit_post_sweep_table.py`; `docs/audit/data/post_*.json`; this log. The scheduled 13:47 pass, no message. New since the last row: `2aae4d4`, `05c5fd9`, `c275b15` on `stab/v0.57` (= `rc/v0.57`); `stab/v0.58` up to `ea95b48`; `TAKEN-stability.md` (F26, F27, F29, A8 decided; F29's fix then turned off by `05c5fd9`); the project doc `claude/HANDOFF-rift-to-stability-auditor-edge-2026-12-12.md` (three asks). The SHARC bench rebuilt at `ea95b48` (about 15 minutes) and used: `fsingle`'s number reproduced; the proposal emulated; all 30 audition patches swept; SILT and JUNCTION measured. Three scratch trees regenerated and restored (`EDGE_FASCIA = True`; `BUDGET_STRIKE = False`); nothing of them committed. **The pass ended here.** Next pass: whatever answers F30 to F34; then F30's table at other notes, velocities and VOICES, and SILT's and JUNCTION's heavier panels (`audit_post.py --scene s`, `j:KIND`); then the long task, still not started: the ColdFire emulator and the coupled harness (digikit's patched Unicorn, the bench's boot ladder snapshots, the m68k toolchain; `setup.sh` from its uv section on). To reach it, start it first, beside the SHARC bench | the questions put to the auditor, answered in the runner | two new read-only scripts and results; documents |
+
 ## 2026-12-11
 
 | time (ET) | commit | what | why | what it changes |

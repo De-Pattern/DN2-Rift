@@ -1132,7 +1132,7 @@ chord is whole at K 2 only with no tail measured.
 Not done in this pass: LIGATURE, SILT, FASCIA in the edge scene; the memmap trace on `419394f`; the ColdFire
 emulator and the coupled harness (still not started: this pass went to the runner checks).
 
-# Eleventh report, 2026-12-12 15:00 ET: the edge handoff's three asks answered in the runner; F30 to F34
+# Eleventh report, 2026-12-12 14:45 ET: the edge handoff's three asks answered in the runner; F30 to F34
 
 Against `stab/v0.58` at `ea95b48` (the handoff names `8c968a6`; the four commits after it change nothing asked
 about). `stab/v0.57` = `rc/v0.57` = `c275b15`. The SHARC bench was rebuilt (about 15 minutes); the runner's own
@@ -1398,12 +1398,29 @@ object names an address in the old array, so the next claim is checked by the te
 - **Worth asking the tester:** whether USB is attached or Overbridge is running, and which stock effects are on,
   since the tail is the same with nothing playing.
 
+## SILT's and JUNCTION's own deadlines, measured the same way
+
+One voice each on its default panel, K 1 (`post_silt_junction_k1.json`):
+
+| machine | strike block | checks a block | start to the first check (strike) | widest gap | last check to OURS_END |
+|---|---|---|---|---|---|
+| JUNCTION KICK | 32,899 | 8 | 14,235 | 2,215 | 4,898 |
+| JUNCTION SNARE | 39,649 | 8 | 16,203 | 3,207 | 5,274 |
+| JUNCTION HAT | 38,700 | 8 | 16,120 | 3,020 | 5,287 |
+| JUNCTION CLAP | 44,806 | 8 | 15,563 | 3,571 | 6,254 |
+| JUNCTION CYMBAL | 52,995 | 8 | 17,831 | 4,814 | 6,786 |
+| JUNCTION TOM | 36,587 | 8 | 15,395 | 2,531 | 5,214 |
+| SILT | 25,614 | 3 | 11,227 | 4,571 | 6,958 |
+
+Nothing here is like F30: a cut voice ends at most about 7,000 instructions after its last check, which P/16
+covers up to about K 6. FASCIA is the one machine whose deadline has holes. Default panels only; SILT's heavier
+panels and JUNCTION's knobs up are not measured.
+
 ## Where the audit stands
 
 Thirty-four findings in eleven reports. Waiting for a decision: F30 to F34 and the three asks' answers (five, under
 the limit of 8). F29 is open again in fact (its fix is off). A8, the unit's K, now decides how much room F30
 leaves.
 
-Not done in this pass: SILT's and JUNCTION's own deadlines measured the same way (how far past HARD a cut voice
-ends, and their widest gap between checks); other notes, velocities and VOICES for F30's table; the ColdFire
-emulator and the coupled harness, still not started.
+Not done in this pass: other notes, velocities and VOICES for F30's table; SILT's and JUNCTION's heavier panels;
+the ColdFire emulator and the coupled harness, still not started.
