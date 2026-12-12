@@ -6087,6 +6087,7 @@ def step_csingle(init, sound, machines) -> dict:
     fm = int(os.environ.get("CS_FM", 8))
     nb = int(os.environ.get("CS_NB", 120))
     fdbks = tuple(int(x) for x in os.environ.get("CS_FDBK", "0,2,3,5,6,10").split(","))
+    idle = tuple(int(x) for x in os.environ["CS_IDLE"].split(",")) if os.environ.get("CS_IDLE") else ()   # machine types on tracks 1.., never struck
     sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
     sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
     out, ok_all = {}, True
@@ -6096,8 +6097,11 @@ def step_csingle(init, sound, machines) -> dict:
         ends = []
 
         def frame(b):
-            f = base_frame(sound, machines, t0=CTP.TYPE, trigger=False)
+            f = base_frame(sound, machines, t0=CTP.TYPE, trigger=False,
+                           others={1 + i: ty for i, ty in enumerate(idle)})
             f.header(FR.MACHINE, 0, CTP.TYPE)
+            for i, ty in enumerate(idle):
+                f.header(FR.MACHINE, 1 + i, ty)
             for w, ride in zip(CB.knobs_words(ck), CB.RIDES):
                 f.param(0, FSM.SLOTS[ride][1], w)
             f.header(FR.NOTE, 0, FB.note_word(note))

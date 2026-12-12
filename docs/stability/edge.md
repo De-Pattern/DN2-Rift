@@ -86,3 +86,20 @@ Ideas, not decisions. Nothing here changes v0.57.
 - **Likeliest reading.** On a busy unit a kept strike waits until LIMIT comes up. TAIL eases by 1/4096 a frame, so
   that takes seconds. A note a little dearer waits longer or never.
 - **Asked of the owner:** the same note on GUARD OFF, and the FUNC line with FDBK 5 held.
+
+### The owner's answer (11:11): CONTOUR fine once the idle ORGAN, SMEAR and ONESHOT tracks were removed (seven JUNCTION stayed)
+
+csingle with `CS_IDLE` (machines on tracks 1.., never struck), K 1:
+
+| idle tracks | our part's end at ENTRY 60,000 |
+|---|---|
+| none | 102,555 |
+| ORGAN | 103,258 (+700) |
+| SMEAR | 103,724 (+1,200) |
+| ONESHOT | 103,359 (+800) |
+| seven JUNCTION | 107,420 (+4,900) |
+
+At ENTRY 190,000, ORGAN + SMEAR + ONESHOT idle: CONTOUR is still heard from the block after its strike (skips 4
+against 1: the idle slots' own tests). In the emulator an idle track costs RIFT almost nothing. On the unit one of the
+three must cost much more, or must not be idle at all. SMEAR processes its input, and a sample track may hold a
+voice. Next: which one, from the FUNC line with each loaded alone.
