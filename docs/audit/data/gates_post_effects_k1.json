@@ -1,0 +1,40 @@
+{
+ "what": "the vibraphone with one post effect set, K 1, tip ab72b69: the post stage cost (cycles)",
+ "rows": {
+  "CHAR=127": {
+   "strike_block_cost": 61487,
+   "post_strike": 6074,
+   "post_held": 6099
+  },
+  "FOLD=127": {
+   "strike_block_cost": 61012,
+   "post_strike": 5599,
+   "post_held": 5616
+  },
+  "FORM=127": {
+   "strike_block_cost": 63395,
+   "post_strike": 7982,
+   "post_held": 7648
+  },
+  "LPG=0": {
+   "strike_block_cost": 58062,
+   "post_strike": 2649,
+   "post_held": 2654
+  },
+  "RING=127": {
+   "strike_block_cost": 63654,
+   "post_strike": 8241,
+   "post_held": 8266
+  },
+  "SHIFT=100": {
+   "strike_block_cost": 66971,
+   "post_strike": 11558,
+   "post_held": 11549
+  },
+  "WATR=127": {
+   "strike_block_cost": 97620,
+   "post_strike": 42207,
+   "post_held": 39813
+  }
+ }
+}

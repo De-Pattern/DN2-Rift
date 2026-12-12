@@ -37,6 +37,7 @@ A = dict(scene=opt("--scene", "f"), K=float(opt("--k", "1")), tail=int(opt("--ta
          patch2=opt("--patch2", ""), swap=int(opt("--swap", "18")),
          panel=opt("--panel", ""), panel2=opt("--panel2", ""))
 OUT, REPO = opt("--json", ""), pathlib.Path(opt("--repo", "."))
+STEP = opt("--as-step", "fsingle")
 sys.path.insert(0, str(REPO / "scripts")); sys.path.insert(0, str(REPO / "src"))
 import sharc_waverider_m5 as M  # noqa: E402
 
@@ -198,8 +199,8 @@ def step_aud_post(init, sound, machines):
 RES = {}
 M.AUD, M.AUD_RES = A, RES
 exec(compile(SRC, "step_aud_post", "exec"), M.__dict__)
-M.step_fsingle = M.step_aud_post
-rc = M.main(args + ["--steps", "fsingle", "--no-selmap", "--tag", "audPOST"])
+setattr(M, "step_" + STEP, M.step_aud_post)     # --as-step f23: on a tree whose runner has no fsingle (stab/v0.57)
+rc = M.main(args + ["--steps", STEP, "--no-selmap", "--tag", "audPOST"])
 if OUT:
     pathlib.Path(OUT).write_text(json.dumps({"args": A, "results": RES}, indent=1, default=str))
 sys.exit(rc)

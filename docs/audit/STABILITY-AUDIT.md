@@ -1425,7 +1425,7 @@ leaves.
 Not done in this pass: other notes, velocities and VOICES for F30's table; SILT's and JUNCTION's heavier panels;
 the ColdFire emulator and the coupled harness, still not started.
 
-# Twelfth report, 2026-12-12 18:40 ET: F30's port checked in the runner (`2e0ac81`, `3f66b31`); F35 to F37
+# Twelfth report, 2026-12-12 19:00 ET: F30's port checked in the runner (`2e0ac81`, `3f66b31`); F35 to F37
 
 Against `stab/v0.58` at `ab72b69`. `stab/v0.57` is at `e1ac765` (a memmap owner added; read). A firing at 17:28 ET
 with no message. The SHARC bench was rebuilt (about 15 minutes). The objects regenerate unchanged and
@@ -1438,6 +1438,16 @@ ENTRY 164,000 to 188,000 at K 1.3, and at 185,000 and 200,000 at K 1 (TAIL 328,0
 gates plays every note there, and ends 35,000 to 65,000 cycles inside P - TAIL.** Nothing released has this:
 it is on `stab/v0.58` only. It is not a unit risk (a silent track, no overrun). `FSTRIKE` changes none of these
 runs: every number is the same with it off.
+
+**And one that is older than the gates (F36).** A FASCIA voice that is already sounding is never cut for its post
+stage, and with the post effects on that stage is 60,000 cycles at K 1. When the entry rises under a held note,
+or the effects are turned on in one, our part ends past P - TAIL on every block of the note: **+9,700 at K 1
+(ENTRY 215,000) and +10,600 to +38,500 at K 1.3 (ENTRY 170,000 to 198,000), the same in v0.56 as released, in
+`stab/v0.57` (the release candidate) and in `stab/v0.58` without the gates.** With the gates it is one block
+(+25,670, +38,670), then the slot is silent (F35). I have not called it a unit risk, as with F29 and F30: it
+needs a heavy stock load and a late entry under a ringing FASCIA voice with WATR or several effects on, the
+overrun is against the held peak of the stock's tail, and v0.57 does nothing here that v0.56 does not. But it is
+in what testers run, at the K read off a tester's unit.
 
 ## How it was measured
 
@@ -1554,3 +1564,91 @@ trade for F30: its stage never ran late.
 3. **The scene must listen.** The scene taken as F30 (4) ("every audition patch at its latest entry, our part
    inside P - TAIL") passes a silent slot. Beside the end it should ask that every note the no-gates tree plays
    inside P - TAIL is heard on the tip. `audit_post.py --patch NAME --entries ...` prints both.
+
+## F36. A sounding FASCIA voice's post stage is not covered: it can be 60,000 cycles at K 1, and it is expected at what it cost last block. Could stop the audio (a frame overrun); in v0.56 as released and in the release candidate; measured
+
+**The post stage's effects, each alone, K 1** (the vibraphone with one knob set; `gates_post_effects_k1.json`):
+
+| on | the post stage, a held block | the strike block, whole voice |
+|---|---|---|
+| nothing (LPG 0) | 2,654 | 58,062 |
+| the vibraphone as it is (the VCA) | 3,993 | 55,776 |
+| FOLD 127 | 5,616 | 61,012 |
+| CHAR 127 | 6,099 | 61,487 |
+| FORM 127 | 7,648 | 63,395 |
+| RING 127 | 8,266 | 63,654 |
+| SHIFT 100 | 11,549 | 66,971 |
+| WATR 127 | 39,813 (42,207 on the strike) | 97,620 |
+| all six on water glass | 60,600 (63,286 on the strike) | 135,432 |
+
+So `POST_FIRST` (52,000, "WATR's 49,900 and a little") is under a patch with WATR and the others on by 8,600 to
+11,300 at K 1, and the heaviest strike is 135,432, not snare wires' 121,828 (F30's table had only the audition
+patches, where no patch has more than one of these on).
+
+**The case.** One vibraphone note, struck at an early entry (130,000 at K 1.3, 110,000 at K 1) and left ringing;
+the entry then rises, as it does when stock tracks start playing; TAIL 328,000, SAFE. The end of our part, a
+block, against P - TAIL:
+
+| tree | K | what | ENTRY | the block it changes | every block after |
+|---|---|---|---|---|---|
+| v0.56 as released (`79babb68c`) | 1 | all six effects on from the strike | 200,000 | -5,292 | -5,500 |
+| v0.56 as released | 1 | the same | 215,000 | **+9,708** | **+9,400** |
+| v0.56 as released | 1.3 | the six turned on at block 13 | 150,000 | -9,438 | -13,000 to -15,700 |
+| v0.56 as released | 1.3 | the same | 170,000 | **+10,562** | **+4,300 to +7,000** |
+| v0.56 as released | 1.3 | the same | 185,000 | **+25,522** | **+19,300 to +21,900** |
+| v0.56 as released | 1.3 | the same | 198,000 | **+38,522** | **+32,300 to +34,900** |
+| `stab/v0.57` (`e1ac765`) | 1.3 | the same | 170,000 / 185,000 / 198,000 | **+10,606 / +25,566 / +38,566** | **+4,300 to +34,900** |
+| `stab/v0.58`, no gates | 1.3 | the same | 185,000 / 198,000 | **+25,567 / +38,567** | **+21,900 / +34,900** (the next two blocks) |
+| `stab/v0.58` tip | 1.3 | the same | 185,000 / 198,000 | **+25,670 / +38,670** | silent (F35), -45,700 to -58,700 |
+| `stab/v0.58` tip | 1.3 | WATR alone turned on | 185,000 / 198,000 | -3,944 / **+9,056** | silent, the same |
+| `stab/v0.58` tip | 1 | the six turned on at block 13 | 200,000 / 215,000 | -715 / **+14,285** | silent |
+
+In the three trees without the gates KILLS never moves and SKIPS stays at 1 or 2: the voice passes its last
+deadline check before HARD (the mode loops are done by then), the post stage then runs 60,000 x K cycles, and
+nothing leaves the voice out on the next block. It goes on for as long as the note rings.
+
+**Why the gates do not close it.** `post_gate` asks with the stage's last cost on the slot. A knob, a sound lock
+or a preset change moves the real cost from 5,200 to about 85,000 (K 1.3) in one block, and the test passes on the old
+number. HARD is only P/16 = 41,667 under P - TAIL, so the block can end well past it (+38,670 measured). This is F23's case (a
+cost that jumps in a note) inside FASCIA's own stage, and it is the reason F30 (2) asked for checks in the stretch
+and not for an expectation.
+
+**How much it matters.** It needs all of: a heavy stock tail (328,000 here; a tester's unit read 343,000), an
+entry of 170,000 or more while a FASCIA voice still rings, and WATR or several post effects on that voice. P - TAIL
+is the tail's held peak, so a block that ends 10,000 past it is not always a late frame. The released firmware has
+had this since the post effects existed. I do not call it a unit risk; it is the widest of the overruns found so
+far, because it lasts for the whole note and starts at K 1.
+
+**Suggested fix.**
+1. F35's first: deadline checks inside the post stage (before each effect, and inside WATR's loop, which is
+   38,000 of it at K 1), the rest of the stage skipped on a met block. That closes this, F35 and the first-value
+   question with one mechanism, and needs no cost word.
+2. If the test ahead stays: expect the stage at the heaviest it can be for the effects that are on this block
+   (the knobs are read before the stage runs: `ons` in `post()`), not at what it cost last block.
+3. A runner scene: a held FASCIA note with the six effects on, the entry rising under it to the latest that
+   still enters the voice, at K 1 and 1.3; and the same with the effects turned on in the note. Our part inside
+   P - TAIL on every block. `audit_post.py --panel/--panel2 ... --e0 E0 --rise 6 --every 64` is that scene.
+
+Not measured: two FASCIA voices; notes other than 60; SILT's, STRATA's and JUNCTION's heavier panels with a
+rising entry (the eleventh report measured their default panels at a fixed entry only).
+
+## F37. `POST_CAP` is never applied, and the post cost word takes whatever one measurement gives. Cosmetic today; it becomes F35 if a measurement is ever long
+
+`fascia/program.py:148` defines `POST_CAP = 200_000` ("a post cost word read as at most this"), and `post_gate`'s
+docstring says "at most POST_CAP", but the code loads the word and adds it as it is. The word is written with
+clock-after minus clock-before around the stage. Anything that lengthens one measurement (an interrupt inside
+the stage on the unit, which the runner does not have) is kept as the stage's cost, and by F35 a cost that does
+not fit is never measured again. A MIN with `POST_CAP` on the read does not help that (200,000 never fits
+either). What helps is F35's fix; with it this line can go.
+
+**Suggested fix:** with F35. If the word stays, bound what is stored at a small multiple of the heaviest stage
+(about 100,000 x the K margin), and let a refusal lead back to a measurement.
+
+## The scene the build session plans (F30 (4)), and what it should assert
+
+"Every audition patch at its latest entry, K 1.3 and 2, our part inside P - TAIL" would have passed the tip: every
+run in F35 ends inside P - TAIL, most of them because nothing sounds. Three things to add:
+- **Heard.** Each note the same scene plays inside P - TAIL with `DEAD_GATES` off is heard on the tip.
+- **The effects.** A panel with WATR and the other five on (no audition patch has it): the heaviest strike and
+  the heaviest post stage.
+- **Change.** A patch change on the slot between notes, and a knob turned in a held note (F36's scene).
