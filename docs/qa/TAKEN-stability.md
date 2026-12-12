@@ -94,3 +94,10 @@ voice heard whole on every block.
   v0.58: strikes tested against HARD under BUDGET (`BUDGET_STRIKE`), with a margin set once the TAIL reading is in.
 - **The owner, 02:05 ET:** SMEAR page 2's bottom row to mirror page 1's STRT, SIZE, DENS as text labels beside FRZ.
   Taken for v0.58 (his own request; a UI parity item, not a new feature): knobs E-G, FRZ on H.
+- **v0.58's strike test, measured (fsingle, K 3, TAIL 0.29 P):** against HARD itself our part ran 482,489 at entry
+  230,000 (9,155 past P - TAIL), so the strike is tested halfway, LIMIT + (HARD - LIMIT) / 2: entry 200,000 starts 8
+  notes of 8 (v0.56: 1) and ends 476,447, as v0.56's 476,381. **Pre-existing in v0.56** (also in v0.57): at entry
+  200,000 one FASCIA strike ends our part about 3,000 cycles past P - TAIL. FASCIA's deadline is checked at modes 4, 8,
+  12 ... of the body loop only (`fascia/program.py` `deadline_f`), so the work outside the mode loop runs past HARD
+  unchecked. Open: a deadline margin or a check outside the loop; for the auditor's next pass. fsingle stays out of
+  the gate until then; f23 and jorgan are in the gate from v0.58 (`gate_sharc.GROUPS`).

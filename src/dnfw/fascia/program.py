@@ -141,7 +141,7 @@ VOICE_WORDS = VOICE.n
 # (G-C1, G-C2): STRATA's heaviest strike is 93,367, so STRATA_FLOOR 108,000 (an underestimated floor can run the
 # frame over); LIGATURE's 37,690, so 44,000 (it was booked the default 60,000). FASCIA keeps 60,000 (its heaviest
 # audition patch strikes at 94,510): it has played on units since v0.45 under it; a measured reserve first
-FADE_ON_CHANGE = True            # v0.58 (the auditor's F11): a machine change fades the old voice out over one block
+FADE_ON_CHANGE = False           # v0.58 (the auditor's F11): a machine change fades the old voice out over one block. OFF: skipping the new machine for the change's block breaks the runner's models (state not fresh on that block); to redo as a fade added after the new machine runs, with the models taught
 LIGHT_FLOOR = 30_000
 STRATA_FLOOR = 108_000
 # RIFT v0.43: JUNCTION in DIGIDRUM's slot: its floor from its rprof (set after it, below)

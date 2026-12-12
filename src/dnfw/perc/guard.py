@@ -839,9 +839,11 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                 p.if_(11, "EQ", 13, same, kind="i")
             def budget_strike():               # v0.58 (a tester's unit, 2026-12-11: GUARD OFF plays one FASCIA voice
                 p.ld(13, LIMIT)                # clean, SAFE and LOOSE never start its notes): a strike is tested against
-                p.iop(9, 9, "+", 13)           # HARD, as a sounding voice is, not LIMIT; its expectation (the machine's
-                p.ld(13, HARD)                 # floor, or its last cost grown) is unchanged. R9 + LIMIT - HARD
-                p.iop(9, 9, "-", 13)
+                p.ld(11, HARD)                 # HARD, as a sounding voice is, not LIMIT; its expectation (the machine's
+                p.iop(11, 11, "MAX", 13)       # floor, or its last cost grown) is unchanged. R9 + LIMIT - max(HARD, LIMIT):
+                p.iop(13, 13, "-", 11)         # never raised (HARD is not yet set on the first blocks, and the runner's
+                p.ash(13, 13, -1)              # clock does not move). Halfway (fsingle: a strike against HARD itself ran
+                p.iop(9, 9, "+", 13)           # our part 9,000 cycles past P - TAIL at K 3): LIMIT + (HARD - LIMIT) / 2
             p.ifz(10, "EQ", budget_sounding, budget_strike if BUDGET_STRIKE else None)
         # (with BUDGET the rest rule below stays: a voice the last resort leaves out on two blocks rests REST_HOLD and
         # comes back, as v0.56's; stealing it instead (STEAL_AT 2, tried in the runner's jorgan at K 3) ended the whole

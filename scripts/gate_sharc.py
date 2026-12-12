@@ -41,6 +41,7 @@ GROUPS = (("wipe",), ("stock",), ("garbage",), ("stress",), ("chords",), ("smp",
           # v0.45: FASCIA (type 18): bit-exact to live.py (the audition, idle, a steal, p-locks);
           # chords and beside the other machines, untriggered silence; garbage; the stress test
           ("fascia",), ("fchords", "fsilence"), ("fgarbage",), ("fstress",),
+          ("f23",), ("jorgan",),   # v0.58: the budget's gate scenes (REVIEW-v0.57 T-B1: they ran by hand for v0.57)
           ("fkeep",),             # RIFT v0.11: a held chord kept under a melody and REUSE re-strikes
           ("gstress",),           # RIFT v0.29: sixteen sample voices retriggered together, the guard's floors
           ("organ",),             # RIFT: ORGAN (type 19) bit-exact, beside FASCIA, a machine switch
