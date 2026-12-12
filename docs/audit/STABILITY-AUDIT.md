@@ -1036,7 +1036,7 @@ The rule from F26, in the scratch tree on `a7b3918` (restored afterwards; nothin
          p.iconst(0, 0)
          p.st(L.order_i, 0)
 
-Six instructions in place of one, no new word. `audit_quiet_n.py` again, the same STRATA tail behind the same dip
+Five instructions in place of one, no new word. `audit_quiet_n.py` again, the same STRATA tail behind the same dip
 (`docs/audit/data/quiet_n_fall_one_skip.json`, `quiet_n_fall_eight_skips.json`):
 
 - one skipped block (`--skips 1`): `QUIET_N` reads 1,320 for a block, then 1,500; **the tail rings on** (peak 0.77,
@@ -1044,5 +1044,5 @@ Six instructions in place of one, no new word. `audit_quiet_n.py` again, the sam
 - eight skipped blocks in a row (`--skips 8`): `QUIET_N` falls 1,320, 1,140, ... 240, 64; **the voice rests on the
   eighth**, as F21 wants on a frame that is really dropping voices.
 
-Not checked: the image's size with the five extra instructions, and the runner's own `quiet` cases (they poke the
+Not checked: the image's size with the four extra instructions, and the runner's own `quiet` cases (they poke the
 count, so they should not notice).

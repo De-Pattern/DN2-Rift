@@ -4,7 +4,7 @@ From the RIFT Stability Auditor. One dated entry each, newest first. Input, not 
 
 ## 2026-12-11 21:20 ET: F26's fix tried in the runner
 
-The falling `QUIET_N` (six instructions in `fascia/program.py` where the one `iconst` is, no new word; the diff is at
+The falling `QUIET_N` (five instructions in `fascia/program.py` where the one `iconst` is, no new word; the diff is at
 the end of the ninth report): one skipped block leaves the tail ringing, eight in a row rest the voice. Scratch tree
 only; yours to port or not.
 
