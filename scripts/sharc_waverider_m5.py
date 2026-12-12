@@ -899,6 +899,8 @@ def main(argv=None):
                                 lambda: step_f23(warm(), sound, machines)),
                                ("fsingle", "a tester's unit (2026-12-11): one FASCIA track, VOICES 1, a note every 8 blocks at a unit-like entry and tail: every note starts where the frame has room for it under HARD; our part ends by P - TAIL (v0.58)",
                                 lambda: step_fsingle(warm(), sound, machines)),
+                               ("stages", "a probe: instructions from our entry to each stage's entry (PERC, SMP, SMEAR, FSC, ping, mverb...) on an idle frame and with one voice (not gated)",
+                                lambda: step_stages(warm(), sound, machines)),
                                ("csingle", "the owner (2026-12-12): one CONTOUR note, FDBK past 2, starts late or not at all: one note held at a unit-like entry and tail, per FDBK, the blocks before it is heard (diagnosis, not gated)",
                                 lambda: step_csingle(warm(), sound, machines)),
                                ("jorgan", "the owner's 2026-12-11 pattern: six JUNCTION tracks on a beat and a 4-note ORGAN chord: the chord never thinned while the frame has room (stabilization, the budget's stage 1)",
@@ -6078,6 +6080,29 @@ def step_f23(init, sound, machines) -> dict:
             checks[f"{key}{' (BUDGET)' if G.BUDGET else ''}: our part ends by P - TAIL on every block (worst {worst})"] = ok
             print(f"    f23 {key}: worst end {worst} (limit {P - TAILP}), heard {heard}/{nb}, ends at the jump {out[key]['ends_after_jump']}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+def step_stages(init, sound, machines) -> dict:
+    """a probe (2026-12-12, the walk's fixed cost): the instruction count at each of our routines' entries, per block,
+    on an idle frame (every track FM Tone) and with STG_MACH's voice on track 0 (fascia: the vibraphone)."""
+    names = [n for n in dir(dsp) if n.endswith("_SW") and isinstance(getattr(dsp, n), int)]
+    out = {}
+    for label, fb in (("idle", lambda b: fsc_frame(sound, machines, {}, trig=())),
+                      ("FASCIA vib", lambda b: fsc_frame(sound, machines, {0: (fsc_audition()["03_vibraphone"][0], 60.0, 1.0)},
+                                                        trig=(0,) if b == 1 else ()))):
+        seen = []
+        hooks = {}
+        for n in names:
+            a = getattr(dsp, n)
+            hooks[a] = (lambda r, n=n: seen.append((n, getattr(r, "steps_n", 0))))
+        rr = run_blocks(init, fb, 6, extra_hooks=hooks)
+        print(f"    stages {label}: total instructions {rr.get('instructions')}", flush=True)
+        # the last block's entries
+        last = seen[-40:]
+        for n, st in last:
+            print(f"      {n} at {st}", flush=True)
+        out[label] = last
+    return {"ok": True, "checks": {"probe": True}, "numbers": out}
 
 
 def step_csingle(init, sound, machines) -> dict:
