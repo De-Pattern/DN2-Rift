@@ -123,3 +123,25 @@ The fix is `live.RESCUE_RANGE`, with the DSP the same: stillness is z's whole ra
   them were silent or nearly silent before and now sound.
 - **Runner `contour`:** bit-exact, with a new case for the owner's patch over 40 blocks (the rescue and after).
 - The old test stays behind `RESCUE_RANGE = False`.
+
+## After the auditor's report 11 (F30-F34; 2026-12-12 15:20 ET)
+
+- **Corrections (F34).**
+  - At ENTRY 215,000 and up in `fsingle`, the voice is never entered. OFF still tests a strike against its floor less
+    P/8 (`_mask_only`), so it is not the deadline cutting it.
+  - Since BUDGET, OFF is not "deadline only" for a sounding voice: the last resort leaves it out.
+- **The measured deadline as proposed is withdrawn (F31-F33).**
+  - POST counts the voices behind FASCIA, so it jumps on FASCIA's own strike.
+  - It starts at 0.
+  - "The last check" is not the check that fired.
+- **What is taken instead (F30): `fascia.program.DEAD_GATES`.**
+  - The deadline is also checked after the exciters (before body A's coefficients) and before body B. Body A's
+    coefficients and body B are skipped on a met block.
+  - The post stage is tested ahead at its own last cost on the slot: `guard.POSTC[t]`, in COST_PERC's free words (Ask
+    2). A slot's first note is tested at 52,000 (WATR's 49,900). The stage is measured again each block.
+- **Measured with the auditor's `audit_post.py`** (water glass, SAFE, TAIL 328,000):
+  - Before: K 1.6 ENTRY 124,000 ended at +14,403 past P - TAIL, and K 1.8 ENTRY 98,000 at +17,037.
+  - After: -19,536 and -20,257. The deadline now meets the block (2-4 blocks killed, faded) instead of the frame
+    running late.
+- **Next:** the strike's expectation from the slot's own last strike (F30 (3)). Then the scene with every audition
+  patch at its latest entry, at K 1.3 and 2.
