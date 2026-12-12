@@ -13,3 +13,17 @@ The release review (`qa/v0.57`, f27b49e, by reading only) against `rc/v0.57` at 
 | M-C1 the plate's 64 threshold assumed | **deferred**: an honest plate output past 64 (+36 dBFS) is not reachable from sends of 16 tracks at full scale through a reverb with decay under 1; the scene with hot sends goes with the next release's scenes | |
 | K-C1 memmap records not tied to their pass; skipped step silent; no negative control | **deferred** to after v0.57 (tooling, with the auditor's F8/F15 rework) | |
 | X-C1 a sample voice whose own state is not finite | **answered**: the slot is zeroed each block until the track's next note re-reads the sample from its start (the voice's state is positions and gains, set at the note); a NaN in a float32 pool entry would recur at the same point. Noted in finite.md's next revision | |
+
+## After the laptop gate's first run (2026-12-12)
+
+The full gate on 2aae4d44f stopped at step 46/75, SHARC `mixcut`: at K 3 SAFE a held FASCIA was out from block 8
+for the rest of its note (90 skips). Cause: G-B2 / F29's quarter in the kept window. Under BUDGET a voice's WHOLE
+stays at its overloaded value after a left-out (EASE_WHOLE is off, measured unsafe), so `WHOLE x 1.25` never fits
+again and the voice is never re-measured. **G-B2 / F29 now behind `guard.KEPT_QUARTER`, off**: the kept window is
+v0.56's again (every scene passed with it before the review). Re-run: mixcut PASS (K3 SAFE 34 skips, every
+machine back within a rest), grest PASS. The quarter is reconsidered for v0.58 together with a safe re-measure
+(G-B1).
+
+The same run's memmap step named two spans of fascia's as new: 0x2de034-0x2de03c (QUIET_N, SKIPS_PREV; F21/F26)
+and 0x2de0e4-0x2de0e8 (GMODE, read by `_budget_quarter`, G-C1). Both reviewed and added to
+`docs/memmap-footprint.json`.
