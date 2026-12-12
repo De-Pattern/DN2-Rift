@@ -139,7 +139,7 @@ SKIPS_PREV = GUARD + 0x38
 # > HARD leaves it out (CLICKLESS's fade). No LIMIT test, no rest rule (REST_HOLD/REST_KEEP), so a sounding voice is
 # never thinned while the frame still has room (the owner, 2026-12-11 15:20: an ORGAN chord ducking with six JUNCTION
 # tracks). Admission at the strike comes next. Off: v0.56's guard, byte for byte.
-BUDGET = False
+BUDGET = True                    # on from stab/v0.57 (2026-12-11, after jorgan, f23 and the guard scenes); False: v0.56's guard
 TRIGPREV = 0x2DE174              # RIFT v0.55: nonzero: a slot was struck within STRIKE_QUIET blocks (keep_triggers)
 LASTSTRIKE = 0x2DE178            # RIFT v0.55: BLOCKS when a slot was last struck (keep_triggers)
 KEEP_BLIND = 1                   # RIFT v0.55 (REVIEW-v0.55 K-B1): the stamp kept expected at nothing after a rest (FASCIA)

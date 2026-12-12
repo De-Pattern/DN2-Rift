@@ -6006,7 +6006,9 @@ def step_f23(init, sound, machines) -> dict:
                              CB.panel_knobs(), _ctr_heavy())}
     out, checks = {}, {}
     for name, (mk, light, heavy) in machines_.items():
-        for E in (150_000, 250_000, 330_000):
+        # (E: the entry from block 20 on; the note is struck at 150,000 so it starts, then the stock side grows to E, then
+        # the knobs jump at block 30: E near HARD less the light voice is the case that tests the last resort)
+        for E in (150_000, 250_000, 300_000, 310_000, 320_000, 330_000):
             b_now = {"b": 0}
             ends = []
 
@@ -6019,7 +6021,8 @@ def step_f23(init, sound, machines) -> dict:
                     ends.append(((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF))
                 m2.poke(r.state, G.TAIL, TAILP)
                 base = (b_now["b"] + 1) * P
-                m2.poke(r.state, G.MARK0, (base - E) & 0xFFFFFFFF)
+                e_now = E if b_now["b"] >= 20 else min(E, 150_000)
+                m2.poke(r.state, G.MARK0, (base - e_now) & 0xFFFFFFFF)
                 m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
                 m2.poke(r.state, sets, SMg.SETS_MAGIC)
                 m2.poke(r.state, sets + 4, 0)            # SAFE
