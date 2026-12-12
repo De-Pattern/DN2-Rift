@@ -899,6 +899,8 @@ def main(argv=None):
                                 lambda: step_f23(warm(), sound, machines)),
                                ("fsingle", "a tester's unit (2026-12-11): one FASCIA track, VOICES 1, a note every 8 blocks at a unit-like entry and tail: every note starts where the frame has room for it under HARD; our part ends by P - TAIL (v0.58)",
                                 lambda: step_fsingle(warm(), sound, machines)),
+                               ("csingle", "the owner (2026-12-12): one CONTOUR note, FDBK past 2, starts late or not at all: one note held at a unit-like entry and tail, per FDBK, the blocks before it is heard (diagnosis, not gated)",
+                                lambda: step_csingle(warm(), sound, machines)),
                                ("jorgan", "the owner's 2026-12-11 pattern: six JUNCTION tracks on a beat and a 4-note ORGAN chord: the chord never thinned while the frame has room (stabilization, the budget's stage 1)",
                                 lambda: step_jorgan(warm(), sound, machines)),
                                ("dhold", "a held SILT note left out three times far apart plays on; in a row, stopped (RIFT v0.48)",
@@ -6063,6 +6065,79 @@ def step_f23(init, sound, machines) -> dict:
             checks[f"{key}{' (BUDGET)' if G.BUDGET else ''}: our part ends by P - TAIL on every block (worst {worst})"] = ok
             print(f"    f23 {key}: worst end {worst} (limit {P - TAILP}), heard {heard}/{nb}, ends at the jump {out[key]['ends_after_jump']}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+def step_csingle(init, sound, machines) -> dict:
+    """the owner (2026-12-12, on his unit): CONTOUR with FDBK above 2 starts its note almost a second late, and around
+    5 or 6 not at all, alone (one note). CONTOUR on track 0, struck at block 2 and held to the end, C4 (CS_NOTE),
+    FM CS_FM; per FDBK (CS_FDBK, default 0,2,3,5,6,10): the first block heard after the strike, the blocks heard, the
+    skips; K CS_K (1), TAIL CS_TAIL (328,000), ENTRY CS_E (183,000), GUARD CS_MODE (0 SAFE). A diagnosis: reported,
+    judged only on every block returning and every buffer finite."""
+    import math                                  # noqa: PLC0415
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    from dnfw.fascia import bench as FB          # noqa: PLC0415
+    from dnfw.contour import bench as CB         # noqa: PLC0415
+    P = 666_667
+    K = float(os.environ.get("CS_K", 1))
+    TAILP = int(os.environ.get("CS_TAIL", 328_000))
+    E = int(os.environ.get("CS_E", 183_000))
+    mode = int(os.environ.get("CS_MODE", 0))
+    note = float(os.environ.get("CS_NOTE", 60))
+    fm = int(os.environ.get("CS_FM", 8))
+    nb = int(os.environ.get("CS_NB", 120))
+    fdbks = tuple(int(x) for x in os.environ.get("CS_FDBK", "0,2,3,5,6,10").split(","))
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    out, ok_all = {}, True
+    for fd in fdbks:
+        ck = CB.panel_knobs(FDBK=fd, FM=fm)
+        b_now = {"b": 0}
+        ends = []
+
+        def frame(b):
+            f = base_frame(sound, machines, t0=CTP.TYPE, trigger=False)
+            f.header(FR.MACHINE, 0, CTP.TYPE)
+            for w, ride in zip(CB.knobs_words(ck), CB.RIDES):
+                f.param(0, FSM.SLOTS[ride][1], w)
+            f.header(FR.NOTE, 0, FB.note_word(note))
+            f.header(FSP.VEL_OFFSET, 0, 127 << 8)
+            if b == 2:
+                f.trigger(0, masks=(34,))
+            return f.to_bytes()
+
+        def clock(r):
+            base = (b_now["b"] + 1) * P
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r):
+            if b_now["b"] > 0:
+                ends.append(((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF))
+            m2.poke(r.state, G.TAIL, TAILP)
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, (base - E) & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, SMg.SETS_MAGIC)
+            m2.poke(r.state, sets + 4, mode)
+        hooks = {dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+
+        def fb(b):
+            b_now["b"] = b
+            return frame(b)
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        st = rr.get("state")
+        heard = [max(abs(x) for x in blk[0]) > 1e-4 for blk in rr.get("buffers", [])]
+        fin = rr["ok"] and all(math.isfinite(x) for blk in rr["buffers"] for x in blk[0])
+        first = next((b for b in range(2, len(heard)) if heard[b]), None)
+        row = "".join("x" if h else "." for h in heard)
+        skips = m2.word(st.state, G.SKIPS) if rr["ok"] else None
+        ok_all = ok_all and bool(rr["ok"] and fin)
+        out[f"FDBK {fd}"] = {"first_heard": first, "heard": sum(heard), "skips": skips,
+                             "worst_end": max(ends) if ends else None, "row": row}
+        print(f"    csingle FDBK {fd}: first heard {first}, heard {sum(heard)}/{nb}, skips {skips}, worst end "
+              f"{max(ends) if ends else None} (P - TAIL {P - TAILP})\n      {row}", flush=True)
+    return {"ok": ok_all, "checks": {"every block returns, every buffer finite": ok_all}, "numbers": out}
 
 
 def step_fsingle(init, sound, machines) -> dict:

@@ -70,3 +70,19 @@ Ideas, not decisions. Nothing here changes v0.57.
   word) and POST (one word).
 - **The tester's unit needs more than that:** OFF ends at about 305K with P - TAIL about 322K, so even P - TAIL - P/64
   (about 312K) is only just enough. The TAIL readout comes first.
+
+## CONTOUR's late notes (the owner, 2026-12-12 08:24): "FDBK past 2 delays the note almost a second; 5-6 inaudible"
+
+- **The model** (live.py, which the DSP equals bit for bit):
+  - 432 combinations (8 surfaces x FM 0/8/20 x FDBK 2-8 x C2/C3/C4) all start in their first block.
+  - 250 random patches at FDBK 3-6: one starts late, at 100 blocks (67 ms), and none is silent.
+  - So the synthesis does not make this delay.
+- **The runner's new `csingle`** (one CONTOUR note held, K 1, TAIL 328,000; a diagnosis step, not gated):
+  - v0.58 at ENTRY 183,000: FDBK 0, 3 and 6 are each heard from the block after the strike.
+  - v0.56 at ENTRY 200,000: none is heard in 80 blocks, at any FDBK. The strike is left out and kept, and waits for
+    LIMIT.
+  - v0.56 at ENTRY 60,000: every FDBK is heard at once.
+  - A voice costs about 42,000 at K 1, and FDBK adds about 500.
+- **Likeliest reading.** On a busy unit a kept strike waits until LIMIT comes up. TAIL eases by 1/4096 a frame, so
+  that takes seconds. A note a little dearer waits longer or never.
+- **Asked of the owner:** the same note on GUARD OFF, and the FUNC line with FDBK 5 held.
