@@ -63,9 +63,10 @@
     "fascia",
     "smp",
     "smear",
-    "block_count"
+    "block_count",
+    "mverb"
    ],
-   "why": "perc/guard.py's GUARD block and its v0.31+ words: one guard spread over the walks, each word written by the code that measures it (dnfw.perc.guard)"
+   "why": "perc/guard.py's GUARD block and its v0.31+ words: one guard spread over the walks, each word written by the code that measures it (dnfw.perc.guard) (RIFT v0.57: mverb counts the plate's wipe in BLOWN_COUNT, REVIEW-v0.57 W-B1; the laptop gate's memmap step, 2026-12-12)"
   },
   {
    "lo": "0x2def00",

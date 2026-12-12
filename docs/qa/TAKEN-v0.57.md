@@ -47,3 +47,9 @@ came out of that:
     slots).
 
 Every part passes.
+
+## After the laptop gate's third run (2026-12-12)
+
+Every step passed but the last, the DSP memory map's merge (80 of 80 run). BLOWN_COUNT (0x2de0c0) is written by fascia
+and mverb (W-B1) and read by smp, but the guard's shared range in `docs/memmap.json` did not list mverb among its owners.
+mverb is now listed. A local merge of this session's part records passes (155 overlapping ranges, 0 unlisted).
