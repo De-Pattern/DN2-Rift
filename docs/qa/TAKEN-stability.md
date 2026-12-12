@@ -83,3 +83,14 @@ voice heard whole on every block.
 | F28 | withdrawn by the auditor (the sample voices run before the walk); TAKEN A6's order corrected here: the sample voices and SMEAR run between our entry and the first walk voice | |
 | F29 the kept window's test has no quarter (STRATA past P - TAIL at K 3 after a rest) | **taken** before this report arrived, as REVIEW-v0.57 G-B2: under BUDGET `tested()` asks WHOLE x 1.25 | the auditor's own scratch run shows the quarter in `tested()` brings STRATA to -26,453 |
 | A8 which K is the unit | **owner's FUNC reading** (on his list) | |
+
+## Owner and tester reports, 2026-12-12 00:45-02:10 ET
+
+- **A tester's results in #claude-troubleshooting-rift** (bench `feedback/2026-12-12/`): on v0.56, GUARD OFF plays one
+  FASCIA voice clean, SAFE and LOOSE start none; SILT and STRATA lose one note of 4-6 tracks. His FUNC photos: LIMIT
+  238-246K on every project (ENTRY 20K light, 182K heavy), DEADLINE 562-748. Reading: the guard believes the stock's
+  tail after RIFT is about 343K of a 667K frame, or his frame is shorter than 667K; v0.57's FUNC line (TAIL) tells
+  which. In the runner with his numbers (TAIL 343K, ENTRY 20K) FASCIA starts every note, so the unit differs.
+  v0.58: strikes tested against HARD under BUDGET (`BUDGET_STRIKE`), with a margin set once the TAIL reading is in.
+- **The owner, 02:05 ET:** SMEAR page 2's bottom row to mirror page 1's STRT, SIZE, DENS as text labels beside FRZ.
+  Taken for v0.58 (his own request; a UI parity item, not a new feature): knobs E-G, FRZ on H.
