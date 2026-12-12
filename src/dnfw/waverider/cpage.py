@@ -157,6 +157,8 @@ def compile_page(header: str, *, base: int) -> tuple[bytes, dict[str, int], int]
         from . import coldfire as _cf
         defines["WISH_AREA"] = hex(_PG.WISH_RAM) + "u"
         defines["MTG_SEC"] = hex(_PG.MTG_SEC) + "u"     # (2026-12-12) mtguest.c's +Drive sector, outside the image
+        for name, va in _PG.DMA_SEC.items():       # (2026-12-12) the other +Drive sectors stock's DMA fills, outside the image
+            defines["WR_SEC_" + name] = hex(va) + "u"
         defines["WR_LOAD_BOUND"] = _cf.TYPES_LAST + 2   # the stored-sound LOAD's bound, replayed by wish_load_displaced
         defines["WISH_SEC_OWN"] = "4u"                  # registry line 4: RIFT's section of a shared record
         defines["WISH_NO_MATRIX"] = 1                    # no matrix, no converted DEPs (table.c)

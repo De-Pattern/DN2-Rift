@@ -143,7 +143,11 @@ static u8 rq[RQ_MAX] __attribute__((section(".data")));
 static u8 rp[132] __attribute__((section(".data")));
 _Static_assert(6u + 132u + (132u + 6u) / 7u + 1u <= TX_MAX, "the longest reply packs into tx");
 static u8 tx[TX_MAX] __attribute__((section(".data")));
+#ifdef WR_SEC_LINK_HDR                                  /* stock's block read fills it by DMA: outside the C chunk (pages.py DMA_SEC, 2026-12-12); one sector */
+static u32 *const hdr = (u32 *)WR_SEC_LINK_HDR;
+#else
 static u32 hdr[128] __attribute__((section(".data"), aligned(16)));   /* one sector */
+#endif
 int smp_booted __attribute__((section(".data"))) = 0;
 u32 smp_cmds __attribute__((section(".data"))) = 0;                /* commands sent */
 u32 smp_hi __attribute__((section(".data"))) = 0;                  /* the image's bytes (0: none) */

@@ -177,8 +177,9 @@ def ram() -> list[Extent]:
                       "the sample link's mirror of the pool (csrc/sampler/link.c, v0.14)"),
                Extent(RAM, _wpg.WISH_RAM, _wpg.WISH_BYTES,
                       "Multitone's record carrier: the records, their index and the cells for the +Drive (csrc/wishes)"),
-               Extent(RAM, _wpg.MT_DMA_SECS, 0x400,
-                      "two +Drive sectors stock's DMA fills: boot112.c's and the healthy report's (2026-12-12)"),
+               Extent(RAM, _wpg.MT_DMA_SECS, _wpg.MT_DMA_BYTES,
+                      "the +Drive sectors stock's DMA fills: boot112.c's, the healthy report's and pages.DMA_SECS "
+                      "(2026-12-12)"),
                Extent(RAM, _wpg.PROF_RAM, _wpg.PROF_BYTES,
                       "the test channel's RAM: the CPU profiler, the fault record, the debug monitor (csrc/devtest)")])
 

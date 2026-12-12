@@ -122,7 +122,11 @@ static u32 er_tries D_ = 0;             /* this call's failed tries */
 static u32 er_hold_fr D_ = 0, er_hold_n D_ = 0;     /* a pause or a busy wait: since (frames), passes */
 static int er_hold D_ = 0;              /* 0 none, 1 a pause before a try again, 2 waiting for the card */
 static u32 er_pos D_ = 0;               /* the next sector of the job */
+#ifdef WR_SEC_ERASE                                  /* stock's block read fills it by DMA: outside the C chunk (pages.py DMA_SEC, 2026-12-12) */
+static u8 *const er_buf = (u8 *)WR_SEC_ERASE;
+#else
 static u8 er_buf[512] __attribute__((section(".data"), aligned(16)));
+#endif
 
 /* job -> [start, end) */
 /* Multitone (2026-12-10; spec/data-rule.md 4, the User): ERASE MOD DATA erases RIFT's formats only: the ones it

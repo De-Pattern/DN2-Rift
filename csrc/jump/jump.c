@@ -120,7 +120,11 @@ int jmp_loaded __attribute__((section(".data"))) = 0;     /* the sector read (or
 u8 jmp_dirty __attribute__((section(".data"))) = 0;       /* to be written */
 u32 jmp_reads __attribute__((section(".data"))) = 0;      /* sectors read / written, for the check */
 u32 jmp_writes __attribute__((section(".data"))) = 0;
+#ifdef WR_SEC_JUMP                                  /* stock's block read fills it by DMA: outside the C chunk (pages.py DMA_SEC, 2026-12-12) */
+static u32 *const sector = (u32 *)WR_SEC_JUMP;
+#else
 static u32 sector[128] __attribute__((section(".data")));
+#endif
 
 static u32 dn2s_rest __attribute__((section(".data"))) = 0;   /* DN2S's bits as read, but DIRECT JUMP's: upstream's, kept */
 u32 rset_reads __attribute__((section(".data"))) = 0;      /* RSET sectors read / written (the emulator check) */

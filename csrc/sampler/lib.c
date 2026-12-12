@@ -251,7 +251,11 @@ int smp_lib_used(int k)                         /* entry K holds a sample */
 }
 
 /* v0.43: folders 64..127 (LIB_HI_AT): their header, read at boot; none there until it checks */
+#ifdef WR_SEC_LIB_HI                                  /* stock's block read fills it by DMA: outside the C chunk (pages.py DMA_SEC, 2026-12-12) */
+static u32 *const hi_sec = (u32 *)WR_SEC_LIB_HI;
+#else
 static u32 hi_sec[128] __attribute__((section(".data"), aligned(16)));
+#endif
 int smp_lib_hi __attribute__((section(".data"))) = 0;        /* 1: the header checks (records read) */
 static u32 hi_check(void) { return ~hi_sec[0] ^ hi_sec[1] ^ hi_sec[2] ^ 0x3CC35AA5u; }
 
@@ -303,7 +307,11 @@ static int sb_write(void)
 }
 
 /* v0.45: the extension (entries 2,048..16,383) -- its header, read at boot; none there until it checks */
+#ifdef WR_SEC_LIB_X                                  /* stock's block read fills it by DMA: outside the C chunk (pages.py DMA_SEC, 2026-12-12) */
+static u32 *const x_sec = (u32 *)WR_SEC_LIB_X;
+#else
 static u32 x_sec[128] __attribute__((section(".data"), aligned(16)));
+#endif
 int smp_lib_x __attribute__((section(".data"))) = 0;         /* 1: the header checks (entries read) */
 static u32 x_check(void) { return ~x_sec[0] ^ x_sec[1] ^ x_sec[2] ^ 0xA55AC33Cu; }
 

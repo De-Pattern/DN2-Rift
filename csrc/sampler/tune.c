@@ -115,7 +115,11 @@ static u32 dirty_at D = 0;
 static u32 seen_loads D = 0, seen_news D = 0;
 static u32 owner_seq D = 0;                     /* the owner's newest record's sequence */
 static int owner_copy D = 1;                    /* and its copy */
+#ifdef WR_SEC_TUNE                                  /* stock's block read fills it by DMA: outside the C chunk (pages.py DMA_SEC, 2026-12-12) */
+static u8 *const rec = (u8 *)WR_SEC_TUNE;
+#else
 static u8 rec[512] D = {0};
+#endif
 
 static int clamp(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 

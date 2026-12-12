@@ -70,14 +70,29 @@ C_SPAN = 0x00100000
 # (0x47EF0000) and kernel (0x47F00000). Nothing zeroes it at power-on (table.c wish_init sets it up).
 WISH_RAM = 0x47280000
 WISH_BYTES = 0x464200                           # 4 x 8192 + 2 x 8192 x 2 + 2 x 16384 + 512 x 512 + 512 + 6 x 8192 + 512 x 8192
-# Multitone (2026-12-12): the +Drive sectors of Multitone's checks, which stock's +Drive driver fills by DMA, so they lie
-# outside every placed image (dn2-wishes' RAM guard: no DMA write into a chunk's bytes), at the top of the renderer's
-# span, which the renderer never reaches (coldfire.compose): boot112.c's (MT112_DMA, was mtrift.c's mt112_dmabuf) and
-# the healthy report's (csrc/sampler/mtguest.c, MTG_SEC). Nothing zeroes them: each reads a sector into its own first.
-MT_DMA_SECS = C_LOAD + C_SPAN - 0x400
+# Multitone (2026-12-12): every 512 B sector our C hands to stock's +Drive block read (0x4012c87a), which fills a
+# 16-aligned whole-sector destination by eSDHC DMA, lies outside every placed image (dn2-wishes' RAM guard: no DMA
+# write into a chunk's bytes), at the top of the renderer's span, which the renderer never reaches (coldfire.compose):
+# boot112.c's (MT112_DMA, was mtrift.c's mt112_dmabuf), the healthy report's (csrc/sampler/mtguest.c, MTG_SEC), and
+# the ones dn2-wishes 45c8eeb2 moved out of Wishes' C chunk, by the same names (cpage.py passes each as WR_SEC_<NAME>;
+# test/test_dma_secs.py holds the sources to the rule). Nothing zeroes them: each is read or cleared before it is
+# looked at.
+DMA_SECS = ("GUESTRX",            # csrc/multitone/guestrx.c sec: the 7D 03 receiver (an install's read-back, SLOT, ...)
+            "SLOTCHK_HEAD",       # csrc/mtdata/slotchk112.c head: a slot project's header, before stock's LOAD
+            "SLOTCHK_STAMP",      # ... stamp: its stamp
+            "ERASE",              # csrc/sampler/erase.c er_buf: ERASE's cell scan and read-back
+            "ERASEALL",           # csrc/sampler/eraseall.c fw_sec: REMOVE FIRMWARE's slot headers
+            "LINK_HDR",           # csrc/sampler/link.c hdr: the pool image's header
+            "LIB_HI",             # csrc/sampler/lib.c hi_sec: folders 64..127's header
+            "LIB_X",              # csrc/sampler/lib.c x_sec: the library's extension header
+            "JUMP",               # csrc/jump/jump.c sector: the settings sectors (DN2S, WSET, RSET)
+            "TUNE")               # csrc/sampler/tune.c rec: the microtuning record
+MT_DMA_SECS = C_LOAD + C_SPAN - 0x200 * (2 + len(DMA_SECS))
 MT112_SEC = MT_DMA_SECS
 MTG_SEC = MT_DMA_SECS + 0x200
-assert MT_DMA_SECS % 16 == 0, "the DMA wants 16-byte alignment"
+DMA_SEC = {n: MT_DMA_SECS + 0x400 + 0x200 * k for k, n in enumerate(DMA_SECS)}
+MT_DMA_BYTES = 0x200 * (2 + len(DMA_SECS))
+assert MT_DMA_SECS % 16 == 0 and MT_DMA_SECS + MT_DMA_BYTES == C_LOAD + C_SPAN, "the DMA wants 16-byte alignment"
 assert 0x47000000 + 0x20000 <= C_LOAD and C_LOAD + C_SPAN <= WISH_RAM and WISH_RAM + WISH_BYTES <= 0x47800000, \
     "tables, renderer, carrier, the stack"
 # Multitone (2026-12-10): Wishes' test channel (csrc/devtest): the CPU profiler's state and ring, the fault record, the

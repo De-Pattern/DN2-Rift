@@ -179,7 +179,11 @@ extern u32 mtg_state, mtg_calls;
 #define RQ_MAX  520u                             /* the largest request: WRITE, 3 + 4 + 512 B (BEGIN2 147, LOCK 147) */
 #define SLOT_HDR 128u
 
+#ifdef WR_SEC_GUESTRX                                  /* stock's block read fills it by DMA: outside the C chunk (pages.py DMA_SEC, 2026-12-12); the receiver's sector; stage 1 (s1rx.c) keeps its .data copy */
+static u8 *const sec = (u8 *)WR_SEC_GUESTRX;
+#else
 static u8 sec[512] __attribute__((section(".data"), aligned(16)));
+#endif
 static u8 rq[RQ_MAX] __attribute__((section(".data")));
 #ifdef MT_RX_STAGE1
 #define RP_MAX (4u + SLOT_HDR)

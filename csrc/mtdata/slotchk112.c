@@ -53,8 +53,16 @@ u32 mt_ro_refusals D_ = 0;                      /* isWriteProtected answered 1 f
 char mt_sc_line[MT_QLINE] D_ = {0};             /* the question's first line, as asked */
 static u32 kept_fn[4] D_ = {0, 0, 0, 0};        /* the cloned std::function: 8 bytes of functor, manager, invoker */
 static u32 kept_a D_ = 0, kept_b D_ = 0;
+#ifdef WR_SEC_SLOTCHK_HEAD                                  /* stock's block read fills it by DMA: outside the C chunk (pages.py DMA_SEC, 2026-12-12); stage 1 (s1slot.c) keeps its .data copies */
+static u8 *const head = (u8 *)WR_SEC_SLOTCHK_HEAD;
+#else
 static u8 head[512] __attribute__((section(".data"), aligned(16)));
+#endif
+#ifdef WR_SEC_SLOTCHK_STAMP                                  /* stock's block read fills it by DMA: outside the C chunk (pages.py DMA_SEC, 2026-12-12) */
+static u8 *const stamp = (u8 *)WR_SEC_SLOTCHK_STAMP;
+#else
 static u8 stamp[512] __attribute__((section(".data"), aligned(16)));
+#endif
 
 static int ram_ok(u32 a)
 {
