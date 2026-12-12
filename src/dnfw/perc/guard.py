@@ -140,6 +140,9 @@ SKIPS_PREV = GUARD + 0x38
 # never thinned while the frame still has room (the owner, 2026-12-11 15:20: an ORGAN chord ducking with six JUNCTION
 # tracks). Admission at the strike comes next. Off: v0.56's guard, byte for byte.
 BUDGET_STRIKE = True             # v0.58: a strike is tested against HARD under BUDGET (False: against LIMIT, v0.57)
+EDGE_FASCIA = False              # v0.58 (a tester's unit, 2026-12-11; runner fsingle K 1): FASCIA, whose own deadline fades it
+                                 # at HARD, is admitted on its cost against HARD itself: no quarter on a sounding voice, a strike
+                                 # at HARD, not halfway (the quarter and the halfway are for the machines with no deadline)
 KEPT_QUARTER = False             # REVIEW-v0.57 G-B2 / audit F29: the quarter in the kept window (off: see tested())
 EASE_WHOLE = False               # REVIEW-v0.57 G-B1's easing of WHOLE: tried, unsafe (see skipped())
 BUDGET = True                    # on from stab/v0.57 (2026-12-11, after jorgan, f23 and the guard scenes); False: v0.56's guard
@@ -832,7 +835,11 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                     # nine machines have no deadline of their own inside a block: WHOLE grown by a quarter, as today's
                     # expectation grows (grow 2), so a cost a knob or an LFO raises mid-note is covered for a block;
                     # the next block measures it. A strike block keeps today's test; a machine change reads no WHOLE)
-                    _budget_quarter(p)
+                    if EDGE_FASCIA:            # (R11: this word's stamp, here the machine's own; FASCIA's is 1)
+                        p.iconst(13, 1)
+                        p.if_(11, "NE", 13, lambda: _budget_quarter(p), kind="i")
+                    else:
+                        _budget_quarter(p)
                     p.ld(13, LIMIT)
                     p.iop(9, 12, "+", 13)
                     p.ld(13, HARD)
@@ -843,8 +850,13 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                 p.ld(11, HARD)                 # HARD, as a sounding voice is, not LIMIT; its expectation (the machine's
                 p.iop(11, 11, "MAX", 13)       # floor, or its last cost grown) is unchanged. R9 + LIMIT - max(HARD, LIMIT):
                 p.iop(13, 13, "-", 11)         # never raised (HARD is not yet set on the first blocks, and the runner's
-                p.ash(13, 13, -1)              # clock does not move). Halfway (fsingle: a strike against HARD itself ran
-                p.iop(9, 9, "+", 13)           # our part 9,000 cycles past P - TAIL at K 3): LIMIT + (HARD - LIMIT) / 2
+                if EDGE_FASCIA:                # clock does not move). Halfway (fsingle: a strike against HARD itself ran
+                    p.ld(12, GSTAMP)           # our part 9,000 cycles past P - TAIL at K 3): LIMIT + (HARD - LIMIT) / 2;
+                    p.iconst(11, 1)            # FASCIA (EDGE_FASCIA) at HARD itself, where its own deadline stands
+                    p.if_(12, "NE", 11, lambda: p.ash(13, 13, -1), kind="i")
+                else:
+                    p.ash(13, 13, -1)
+                p.iop(9, 9, "+", 13)
             p.ifz(10, "EQ", budget_sounding, budget_strike if BUDGET_STRIKE else None)
         # (with BUDGET the rest rule below stays: a voice the last resort leaves out on two blocks rests REST_HOLD and
         # comes back, as v0.56's; stealing it instead (STEAL_AT 2, tried in the runner's jorgan at K 3) ended the whole

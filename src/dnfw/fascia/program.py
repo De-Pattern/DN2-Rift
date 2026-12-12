@@ -151,6 +151,10 @@ LIG_FLOOR = 44_000
 # strike (rprof NOHOOK, 94,510) with STRATA's margin. It was the default FLOOR (60,000): a note struck on a resting
 # slot was expected at 60,000 (45,000 on LOOSE) and cost 94,510, so a third voice fitted on paper and ran late.
 FASCIA_FLOOR = 108_000
+# v0.58 (guard.EDGE_FASCIA; a tester's unit, 2026-12-11: one FASCIA track, ENTRY 183-207K, SAFE starts no note): with
+# FASCIA admitted against HARD, where its own deadline fades it, its floor is its heaviest measured strike itself
+# (94,510 -> 95,000), not a seventh over: an underestimate now meets the deadline, not the frame's end
+FASCIA_FLOOR_EDGE = 95_000
 STRIDE = 0xF80                                   # 3,968 bytes a slot: 4096 - 128 (shifts, no multiply)
 assert 4 * VOICE_WORDS <= STRIDE, VOICE_WORDS
 
@@ -4425,7 +4429,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     tables_in(p, notready)                     # RIFT v0.49: FASCIA's tables come over the link
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: _voice(g, None),
              rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=1,
-             floor=FASCIA_FLOOR)
+             floor=FASCIA_FLOOR_EDGE if G.EDGE_FASCIA else FASCIA_FLOOR)
     p.jump("", nxt)
     p.place(organ)
     tables_in(p, notready)                     # RIFT v0.16: ORGAN's tables come over the link

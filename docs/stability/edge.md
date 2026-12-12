@@ -1,0 +1,52 @@
+# FASCIA on a busy frame: the tester's unit (2026-12-12; for v0.58, not decided)
+
+## What the unit shows (v0.56, #claude-troubleshooting-rift, 2026-12-11; photos read 2026-12-12)
+
+One FASCIA track (the vibraphone), VOICES 1, a note every other step; the stock machines idle.
+RIFT SETTINGS' FUNC lines:
+
+| GUARD | TRK | LIMIT | ENTRY | WORST | DEADLINE |
+|---|---|---|---|---|---|
+| SAFE | 3K | 248K | 207K | -15K | 31 |
+| LOOSE | 63K | 246K | 182K | -48K | 675 |
+| OFF | 79K | 239K | 183K | -66K | 562 |
+
+ENTRY is the stock's time before our part: about 183-207K on a one-track project (the owner's 14-FM-track project:
+222K). WORST is LIMIT less our part's end, so OFF ends about 305K into the frame. LIMIT = P - TAIL - P/8 gives
+P - TAIL about 322K (P about 667K): the stock's measured tail is about 345K. That leaves RIFT about 140K of the frame,
+about 100K of it under HARD (P - TAIL - P/16, where FASCIA's own deadline stands).
+
+## The runner reproduces it (fsingle, K 1, TAIL 328,000, the vibraphone)
+
+- OFF at ENTRY 183,000 ends at 271,678. The unit ends at about 305K, so the unit's K is about 1.1-1.3: the
+  emulator's K 1 is close to a unit, and K 3 is a stress three times over.
+- SAFE and LOOSE: **0 of 3 notes start** at ENTRY 183,000 and 207,000, on stab/v0.58 (strike halfway between LIMIT
+  and HARD) and so on v0.56/v0.57 (strike against LIMIT).
+- The walk's own cost with no voice is about 29,700 at K 1. The vibraphone's voice is about 59,000. FASCIA's strike
+  floor is 108,000 (its heaviest audition strike, 94,510, plus a seventh).
+
+## Why
+
+On paper a strike needs ENTRY + the walk before FASCIA + 108,000 to be under the strike line. On the unit, FASCIA's
+real cost lands at the deadline itself: the crackles on OFF are that deadline cutting it on some blocks (DEADLINE
+562/675). On this unit and project, one voice really is at the edge of the time the guard allows.
+
+## Tried (stab/v0.58, `guard.EDGE_FASCIA`, committed OFF: the generated code is unchanged)
+
+FASCIA is admitted against HARD itself (no quarter on a sounding voice, a strike at HARD, not halfway), with its floor
+the heaviest measured strike (95,000). fsingle K 1: notes start up to ENTRY about 170,000 (before: 150,000), not at
+183,000. At K 3 (TAIL 0.29 P) our part still ends past P - TAIL at ENTRY 200-230K (476-482K against 473K). That is the
+deadline's fixed P/16 not covering the work after FASCIA at K 3, a pre-existing overshoot (v0.56 too).
+
+## What would settle it
+
+1. **The TAIL readout** (v0.57's third FUNC line, `DEAD WIPE TAIL`) on this unit. If TAIL is a spike held for
+   seconds, the auditor's F16 (`TAIL_TWO`: the tail raised only by a reading two frames in a row reach) frees the
+   room. If it is steady, the frame is really that full.
+2. **A measured deadline instead of P/16** (proposal): DEADLINE = P - TAIL - POST - P/64, where POST is the work
+   after the FASCIA walk (OURS_END less the walk's end), peak-held like TAIL. It calibrates itself: about 25K on the
+   unit gives about 17K more room than HARD; at K 3 it shrinks, so no overshoot. It needs two guard words (one
+   transient). Only GUARD+0x3C and TAIL_R1 are free, and TAIL_R1 is F16's, so the memory map needs a decision first.
+   For the auditor to attack before any code.
+
+Ideas, not decisions. Nothing here changes v0.57.
