@@ -1131,3 +1131,279 @@ chord is whole at K 2 only with no tail measured.
 
 Not done in this pass: LIGATURE, SILT, FASCIA in the edge scene; the memmap trace on `419394f`; the ColdFire
 emulator and the coupled harness (still not started: this pass went to the runner checks).
+
+# Eleventh report, 2026-12-12 15:00 ET: the edge handoff's three asks answered in the runner; F30 to F34
+
+Against `stab/v0.58` at `ea95b48` (the handoff names `8c968a6`; the four commits after it change nothing asked
+about). `stab/v0.57` = `rc/v0.57` = `c275b15`. The SHARC bench was rebuilt (about 15 minutes); the runner's own
+`fsingle` number is reproduced (K 1, TAIL 328,000, the vibraphone, OFF, ENTRY 183,000: our part ends at 271,678).
+
+**Read this first.** The measured deadline is not sound as written (F31, F32, F33), and by itself it starts no
+more notes: on the tester's numbers the test at the strike is what refuses them (F34). While measuring it I found
+something that matters more than the proposal: **FASCIA's strike floor is below its real strikes, and several
+patches run 34,000 to 50,000 instructions with no deadline check (F30). With `EDGE_FASCIA` on, a struck note runs
+our part 13,400 cycles past P - TAIL at K 1.3, which is the K the build session reads off the tester's unit.**
+`EDGE_FASCIA` is committed off, so nothing shipped has this at that K. As committed, `stab/v0.58` does it from
+about K 1.5, and the strike rule of v0.56 and v0.57 from about K 1.67.
+
+## How it was measured
+
+`scripts/audit_post.py` changes nothing in the DSP code. It hooks every `R8 = EMUCLK;` in `fascia.asm`, as
+`fsingle` does, and logs each read with its kind: a walk voice begins, its cost is taken, a deadline check, the
+end mark. So each block gives the time of every deadline check, the voice's start and end, and OURS_END.
+
+With `--rule post` it emulates the proposal exactly: the clock a deadline check reads is moved by
+max(HARD, LIMIT) - D, so the check fires when the real clock passes D = P - TAIL - POST - P/64. POST is kept in
+Python by the proposal's rule (the last check to OURS_END, held at its peak, eased by 1/4096 a block, 0 at the
+start). With `--adm 1` the voice's own two clock reads are moved the same way, so FASCIA is also admitted against D
+(with `EDGE_FASCIA` on, that is the whole of FASCIA's test). `--fired 1` measures POST from the check that fired
+instead of the last check.
+
+Three trees were used, each regenerated in the scratch worktree and restored: as committed; `EDGE_FASCIA = True`;
+`BUDGET_STRIKE = False` (the strike rule of v0.56 and v0.57). The results are `docs/audit/data/post_*.json`.
+
+## The new commits, checked
+
+- **`2aae4d4` (reports 9 and 10 taken):** F26's falling `QUIET_N` is in `fascia/program.py` as tried. Read, not run
+  again.
+- **`05c5fd9`: F29's fix is off.** `KEPT_QUARTER = False`, because the gate's `mixcut` at K 3 silenced a held FASCIA
+  for its whole note with it. So v0.57 has F29's case as v0.56 has it (STRATA 5,260 past P - TAIL at K 3, narrow).
+  `TAKEN-stability.md`'s F29 row still says "taken"; `TAKEN-v0.57.md` has it right. The row wants correcting, and
+  F29 stays open on my list.
+- **`c275b15`:** the gate's own scenes and footprint spans. Nothing of mine in it.
+
+## F30. FASCIA's strike floor is under its real strikes, and five patches have long stretches with no deadline check. Could stop the audio (a frame overrun), measured
+
+**What the floor is.** A struck FASCIA note is expected at 108,000 cycles (`FASCIA_FLOOR`, "its heaviest audition
+strike, 94,510, plus a seventh"), or 95,000 with `EDGE_FASCIA`. The floor is in cycles. The cost is instructions
+times K.
+
+**What the strikes cost.** All 30 audition patches at K 1 (note 60, full velocity, the first strike after load;
+`post_fascia_uncuttable_k1.json`, from `scripts/audit_post_sweep_table.py`):
+
+| patch | strike block | start to the first check | widest gap between checks | last check to OURS_END |
+|---|---|---|---|---|
+| 20 snare wires | 121,828 | 48,200 | 36,085 | 15,560 |
+| 30 water glass | 114,275 | 37,634 | 4,327 | 49,893 |
+| 23 bowed string resin | 100,776 | 40,316 | 34,160 | 11,395 |
+| 19 thump tom choke | 99,554 | 52,201 | 3,460 | 15,074 |
+| 08 glass harmonica | 99,389 | 38,210 | 34,160 | 11,422 |
+| 24 bow scrape plate | 98,375 | 37,215 | 34,160 | 11,395 |
+| 06 plasticine | 98,112 | 51,313 | 4,467 | 14,225 |
+| 22 col legno strings | 96,994 | 48,604 | 7,167 | 13,976 |
+| 29 water droplet vibe | 96,354 | 26,137 | 4,327 | 49,423 |
+| 25 blown tube | 73,644 | 26,842 | 24,052 | 10,929 |
+| 03 vibraphone | 59,029 | 27,337 | 4,327 | 10,898 |
+| the other 19 | 57,209 to 94,252 | 25,497 to 50,149 | 3,479 to 7,180 | 10,898 to 14,221 |
+
+- Nine strikes cost more than 94,510 at K 1, and two cost more than the 108,000 floor itself.
+- Snare wires, the two bowed patches, glass harmonica and blown tube run 24,000 to 36,000 instructions between two
+  checks (between the two bodies' mode loops).
+- The two water patches run 49,400 and 49,900 instructions after their last check. HARD stands P/16 = 41,667 under
+  P - TAIL. So for them the deadline cannot keep our part inside P - TAIL even at K 1.
+
+**Where it overruns.** A strike is let in when now + floor reaches the strike's line, and then costs K times its
+instructions. For water glass no check can cut the last 49,900 K, so our part passes P - TAIL when
+K x 114,275 - floor is more than the room between the line and P - TAIL:
+
+| tree | floor | room | overruns from | measured (TAIL 328,000, SAFE, water glass) |
+|---|---|---|---|---|
+| v0.56 and v0.57's rule (a strike against LIMIT) | 108,000 | 83,333 | K 1.67 | K 1.8, ENTRY 98,000: **+16,949** |
+| `stab/v0.58` as committed (halfway to HARD) | 108,000 | 62,500 | K 1.49 | K 1.6, ENTRY 124,000: **+14,336** |
+| `EDGE_FASCIA` on (HARD itself) | 95,000 | 41,667 | K 1.20 | K 1.2, ENTRY 169,000: **+2,087**; K 1.3, ENTRY 166,000: **+13,400** |
+
+In all three the deadline never fired (KILLS did not move): the voice passed its last check before HARD and ran
+on. Snare wires with `EDGE_FASCIA` at K 1.2 stayed 5,236 inside, because a check happened to fall 15,800 past
+HARD; its 36,000-instruction gap can sit across HARD as easily.
+
+**How much it matters.** The first row is the released firmware, and K 1.67 is above the 1.1 to 1.3 read off the
+tester's unit, on one patch, in a band of entries about 17,000 wide, with the stock's tail at its held peak. I do
+not call that a unit risk. It is why v0.58's two changes need care: each takes room from the same margin, and
+`EDGE_FASCIA` leaves none at the unit's own K. The unit's K is still A8.
+
+**This is also `fsingle`'s K 3 overshoot.** edge.md puts it down to P/16 not covering the work after the check.
+On the bell at K 3 the first check of the heavy block comes 113,805 cycles after the voice starts, and 49,000 more
+follow the check that fires: 163,000 that no deadline can cut, against a floor of 95,000 or 108,000. No placing of
+the deadline passes that scene (measured below, F33).
+
+**Suggested fix, in the order I would take it:**
+1. Do not turn `EDGE_FASCIA` on with a 95,000 floor.
+2. Put a deadline check in the three unchecked stretches (between the bodies' loops; in the water patches' last
+   49,900; before the first mode on a strike block). That bounds what cannot be cut for every patch.
+3. Take the strike's expectation from the slot's own last strike, as JUNCTION's `STRIKE[t]` does since v0.54, and
+   keep the floor for a slot with no strike measured. Then the expectation scales with K, which a constant cannot.
+4. Add the scene to the runner: every audition patch struck at the latest entry that lets it in, at K 1.3 and
+   K 2, our part inside P - TAIL. `audit_post.py --patch NAME` is that scene for one patch.
+
+Not measured: other notes and velocities (a lower note may run more modes), and VOICES above 1.
+
+## F31. The proposal's POST counts every walk voice that runs after FASCIA, and the order changes at each strike. Changes how a note plays, measured
+
+POST is "the time from FASCIA's last deadline check to OURS_END". The walk runs the newest strike first. So
+whatever was struck before the FASCIA note runs after it, inside POST.
+
+FASCIA (the vibraphone) on track 0, a CONTOUR voice on track 1, K 1, TAIL 328,000, ENTRY 160,000 to 165,000
+(`post_fc_k1_*.json`, `post_fc_heavy_k1_*.json`):
+
+| | POST read | the deadline D |
+|---|---|---|
+| CONTOUR struck last (it runs first) | 10,796 | 316,990 |
+| FASCIA struck again (CONTOUR, 12,600, now runs after it) | 23,726 | 304,525 |
+| the same with CONTOUR's heavy panel (19,400) | 30,524 | 297,730 |
+
+- POST steps by the other voice's whole cost on the block FASCIA is struck. That is the "jump within one frame".
+- With one 19,400-cycle voice behind it, D is back at today's HARD (297,081), and the proposal has gained nothing.
+- With more behind it (a 42,000 CONTOUR as edge.md measures, a STRATA, an ORGAN chord), D is below today's HARD,
+  and FASCIA is cut and refused earlier than today. A second FASCIA voice behind does not count: its checks move
+  the "last check".
+- Held at its peak, one such block keeps D down for seconds after the other voice has stopped.
+
+The voices behind FASCIA are let in by their own tests against HARD. POST does not need to cover them.
+
+**Suggested fix:** measure inside the voice, from the check to the voice's own end (the cost read in `after()`),
+and add the walk's fixed end as a constant (1,707 instructions here).
+
+## F32. POST starts at 0 and eases toward 0 when no FASCIA voice sounds, and then the deadline is too late. Could stop the audio at a high K, measured
+
+With POST 0, D = P - TAIL - P/64. A voice the deadline cuts then ends POST later.
+
+| scene (SAFE, `EDGE_FASCIA` on) | today | the proposal, the first strike |
+|---|---|---|
+| the bell, K 3, TAIL 193,333, ENTRY 230,000 | +9,170 | **+33,080** past P - TAIL |
+| the vibraphone, K 3, ENTRY 230,000, admitted against D too | -3,982 | **+20,315** |
+
+- At K 1 the loss is small: POST is about 11,000 and P/64 is 10,417, so a cut voice ends about 500 past P - TAIL.
+  At K 1.3 it is about 3,800 past.
+- It is not only the first frames. Eased by 1/4096 a block, POST loses a third in 1.1 s and two thirds in 3 s of a
+  pattern with no FASCIA note. The next note is the one with the late deadline, and it is a strike, the heaviest
+  block.
+- ENTRY 196,000 at K 1 shows the other side: the first note starts while POST is 0 (D 328,251) and the second is
+  refused once POST is read (D 317,347).
+- The proposal also needs today's branch for no tail measured (TAIL 0 means no reading, not no tail). As written,
+  D would be P - POST - P/64.
+
+**Suggested fix:** start POST at 3P/64, so D begins at today's HARD. Never ease it on a block with no reading.
+On a block with a reading, take a higher one at once and move a fraction toward a lower one.
+
+## F33. "The last check" is not the check that fired, so the overshoot the proposal is for stays. Measured
+
+`deadline_f` goes on being called at every fourth mode after the voice is dead. So on a cut block the last check
+is late in the loop, and POST as worded reads short.
+
+The bell, K 3, ENTRY 230,000 (`post_bell_k3_*.json`):
+
+| | POST read on a cut block | from the check that fired | the heavy block after a strike |
+|---|---|---|---|
+| today (HARD) | | 48,414 to 48,792 | **+7,475** |
+| the proposal as worded | 32,415 to 32,742 | 43,215 to 48,792 | **+7,475**, unchanged (D 430,494; HARD is 431,715) |
+| POST from the check that fired | 49,173 | | **+3,401** (D 413,828) |
+
+- As worded, D at K 3 comes out within 1,500 of today's HARD, and nothing changes.
+- Measured from the firing check, D is 17,900 earlier and the block still overshoots. Its first check comes at
+  427,562, after D: the voice cannot be cut before its first check. That is F30's point again. The strike was let
+  in on a floor of 95,000 and needs 163,000 that cannot be cut.
+
+**Suggested fix:** store the check's clock only while the voice is not dead (or skip the check once it is, which
+also saves its instructions). And do not judge the proposal by `fsingle` at K 3 until F30's floor is dealt with.
+
+## F34. On the tester's numbers the test at the strike refuses the notes, not the deadline; and two lines of edge.md are not what the runner does. Changes how a note plays, measured
+
+**Two corrections to edge.md ("Measured after").**
+- "ENTRY 215,000 and up: no note sounds ... the deadline ends the voice before it is heard." The voice is never
+  entered. The log shows the read before the voice and nothing after it: no check, no cost, KILLS unchanged. OFF
+  still asks a strike for its floor less P/8 (`_mask_only`, since v0.41), so a strike starts only while
+  now + 108,000 is at most P - TAIL. At K 1 that is ENTRY 203,000.
+- OFF is not "deadline only" for a sounding voice since BUDGET. A held note with the entry raised to 240,000 is
+  left out by the last resort on every block and is heard on 5 blocks of 12 (`post_f_k1_today_rise.json`).
+
+**What sets the latest entry.** The walk's first voice begins 27,400 instructions after our entry. A strike starts
+while ENTRY + 27,400 K + its expectation is at most its line. In the runner (K 1, TAIL 328,000, SAFE,
+`EDGE_FASCIA` on; `post_edge_k1_safe_*.json`):
+
+| | line | latest ENTRY | ENTRY 183,000 | 196,000 | 207,000 |
+|---|---|---|---|---|---|
+| today | HARD 297,081 | 174,600 | 0 of 2 | | 0 of 2 |
+| the proposal, admitted against D | D 317,300 | 194,800 | 2 of 2 | the first only | 0 of 2 |
+
+(At 196,000 the JSON's `started` says 2 of 2: it counts a strike as started while the first note still rings. The
+log has no voice entered on the second strike.)
+
+The vibraphone's strike block really costs 59,029. The 95,000 floor asks 36,000 more than that, and the whole
+proposal moves the line by 20,000. With the deadline alone (admission left at HARD) no note starts that does not
+start today.
+
+**The same sums with the unit's numbers** (K 1.2, P - TAIL 322,000, so HARD 280,300; the vibraphone's strike
+70,800; its unit's ENTRY 183,000 to 207,000; not run, the measured costs scaled):
+
+| the strike is expected at | against | latest ENTRY |
+|---|---|---|
+| 108,000 | halfway (v0.58) | 118,600 |
+| 95,000 | HARD (`EDGE_FASCIA`) | 152,400 |
+| 95,000 | D (the proposal, POST 13,100) | 170,600 |
+| its own last strike x 1.25 | HARD | 158,900 |
+| its own last strike | HARD | 176,600 |
+| its own last strike | D | 194,800 |
+| what fits at all (the strike ends at P - TAIL) | | 218,000 |
+
+Only the last rule but one reaches 183,000, and none reaches 207,000. On these numbers the frame is that full,
+unless the tail is not what LIMIT says (ask 3).
+
+## Ask 1, the questions as put
+
+- **Is it sound?** Not as written: F31, F32, F33. With the three fixes it is a sound way to place the deadline of
+  one voice. It gains about 20,000 cycles at K 1 for a voice with nothing behind it, and only if admission moves
+  with it.
+- **POST jumping within one frame.** F31: it jumps on FASCIA's own strike by the cost of the voices behind it.
+  Upward, the frame of the jump is covered only by P/64, 10,417 cycles.
+- **SILT's and JUNCTION's deadlines.** Untouched if D is a word of FASCIA's own and HARD stays. But a FASCIA voice
+  let in to end between HARD and D leaves every voice behind it in the walk out for that block (`past_hard`). On
+  the blocks FASCIA is struck it runs first, so the others are what gives. Read, not measured.
+- **The first frames.** F32.
+- **The margin.** P/16 under HARD is also what covers a step up in the stock's tail from one frame to the next,
+  and F16 (`TAIL_TWO`) leans on it for the frame it lets pass. P/64 leaves a quarter of that. The two proposals
+  draw on the same margin and want deciding together. Read, not measured.
+
+## Ask 2: the memory words. Seventeen are free, checked against `ea95b48`
+
+- **`COST_PERC`'s sixteen words, `0x2DE040` to `0x2DE07C`, and `GUARD + 0x3C`.** No generated object names an
+  address from `0x2DE03C` to `0x2DE07F` (every `0x2de...` literal in `csrc/waverider/sharc/*.asm` listed), and the
+  traced footprint has no object touching them (`memmap-footprint.json`: smp's spans end at `0x2DE034` and begin
+  again at `0x2DE080`; fascia's reach `0x2DE03C`). RIFT has no PERC walk; `sampler/program.py` says the same of
+  the words ("which nothing in RIFT writes"). They are in the guard's reviewed share and in the block loaded as
+  zeros (`STATE_DM`, `0x380` bytes).
+- **`RES_I` (`0x2DE0E0`)** is unnamed in the objects too: `perc_limit` is not emitted in RIFT.
+- **`COUNT` is not safe to reuse.** The zeroing and fade loops write it (`skipped()`, `fade_lasts`, the fade in
+  `after()`), and a left-out voice behind FASCIA runs them between a check and the end mark.
+- **`TAIL_R1`** stays F16's.
+
+So no transient needs sharing. I would name two of `COST_PERC`'s words, and add to `test_guard_words` that no
+object names an address in the old array, so the next claim is checked by the test and not by a grep.
+
+## Ask 3: would F16 alone fix this unit? Only if the tail is one-frame spikes, and the photos already argue against a single held spike
+
+- **A spike held "for seconds" would not look like the photos.** TAIL eases by 1/4096 a frame, so LIMIT climbs
+  8,000 cycles in 65 ms and 100,000 in about a second after a spike. LIMIT reads 238,000 to 246,000 on every one
+  of the tester's projects. So either the tail is steady, or it is re-armed at least about fifteen times a second.
+- **The tail does not follow the load.** LIMIT is the same on his light project (ENTRY 20,000) as on the heavy one
+  (182,000). A tail of about 343,000 with almost nothing playing is 150,000 more than the 0.29 P measured on the
+  owner's unit with few voices. Something outside the voices is in it.
+- **If it is one-frame spikes that recur,** `TAIL_TWO` removes every one of them, TAIL falls to the steady level,
+  and this unit's one-track case is fixed: one FASCIA voice ends near 290,000, and even a spike frame of 343,000
+  after it fits in 666,667. A fuller project would then run over on each spike frame, which is what F16 gives up.
+- **If it is steady,** F16 changes nothing and the frame is that full (F34's last table).
+- **What tells them apart.** v0.57's TAIL readout shows the held peak, which is the same in both cases. The raw
+  reading beside it tells: store this frame's reading in `TAIL_R1` whatever `TAIL_TWO` is (one instruction) and
+  show it. Without new firmware: watch LIMIT on the FUNC line for a few seconds on the light project. Climbing
+  digits that snap back are spikes.
+- **Worth asking the tester:** whether USB is attached or Overbridge is running, and which stock effects are on,
+  since the tail is the same with nothing playing.
+
+## Where the audit stands
+
+Thirty-four findings in eleven reports. Waiting for a decision: F30 to F34 and the three asks' answers (five, under
+the limit of 8). F29 is open again in fact (its fix is off). A8, the unit's K, now decides how much room F30
+leaves.
+
+Not done in this pass: SILT's and JUNCTION's own deadlines measured the same way (how far past HARD a cut voice
+ends, and their widest gap between checks); other notes, velocities and VOICES for F30's table; the ColdFire
+emulator and the coupled harness, still not started.
