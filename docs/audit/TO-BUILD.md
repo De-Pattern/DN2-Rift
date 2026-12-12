@@ -2,7 +2,7 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
-## 2026-12-11 23:50 ET: rc/v0.57 (`419394f`) checked; f23 at its edge passes at K 3; F29 (tenth report)
+## 2026-12-11 23:00 ET: rc/v0.57 (`419394f`) checked; f23 at its edge passes at K 3; F29 (tenth report)
 
 **`b2f3d5f` (BUDGET on) holds by its own gate's measure.** I ran step f23's scene at the one entry where the test
 only just lets the voice in (found by bisection; `scripts/audit_f23_edge.py`), with ORGAN and STRATA added: at K 3

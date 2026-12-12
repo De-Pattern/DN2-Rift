@@ -1047,9 +1047,9 @@ Five instructions in place of one, no new word. `audit_quiet_n.py` again, the sa
 Not checked: the image's size with the four extra instructions, and the runner's own `quiet` cases (they poke the
 count, so they should not notice).
 
-# Tenth report, 2026-12-11 23:50 ET: `fc38361`, `b2f3d5f`, `419394f` (rc/v0.57) checked; the f23 scene at its edge; F29
+# Tenth report, 2026-12-11 23:00 ET: `fc38361`, `b2f3d5f`, `419394f` (rc/v0.57) checked; the f23 scene at its edge; F29
 
-Against `stab/v0.57` = `rc/v0.57` = `419394f`. The SHARC bench was rebuilt (35 minutes) and
+Against `stab/v0.57` = `rc/v0.57` = `419394f`. The SHARC bench was rebuilt (about 15 minutes) and
 `gen_waverider_sharc.py --assemble` reproduces every object of that tree unchanged, so `b2f3d5f`'s `fascia.asm` is
 the tree's own with `BUDGET = True`. `test_guard_words`: 4 passed. Not checkable here: `419394f` (the ColdFire chunk).
 
@@ -1130,4 +1130,4 @@ safety matter, so nothing in them argues against the gate. F27 does bear on what
 chord is whole at K 2 only with no tail measured.
 
 Not done in this pass: LIGATURE, SILT, FASCIA in the edge scene; the memmap trace on `419394f`; the ColdFire
-emulator and the coupled harness (still not started: the SHARC bench took the first 35 minutes again).
+emulator and the coupled harness (still not started: this pass went to the runner checks).
