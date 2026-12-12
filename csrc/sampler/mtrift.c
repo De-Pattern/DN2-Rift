@@ -6,14 +6,10 @@
  *                       stampw.c), every live kit's sounds' machine types and every carried record's sections, the
  *                       project switches pools.c counts
  *   mt_me               slotchk.c's name for this build's identity
- *   mt112_dmabuf        the 512 B boot112.c reads and writes the +Drive through (MT112_DMA, cpage.py)
+ *   (boot112.c's +Drive sector, MT112_DMA, is a fixed address outside the image since 2026-12-12: cpage.py, pages.py)
  *
  * Multitone (2026-12-10): spec/data-rule.md 5.2 and 5.3, spec/envelope.md 6. */
 #include "../mtdata/boot.h"
-
-typedef unsigned char u8;
-
-u8 mt112_dmabuf[512] __attribute__((section(".data"), aligned(16)));
 
 int mt_me(struct mt_self *s)
 {

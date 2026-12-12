@@ -70,6 +70,14 @@ C_SPAN = 0x00100000
 # (0x47EF0000) and kernel (0x47F00000). Nothing zeroes it at power-on (table.c wish_init sets it up).
 WISH_RAM = 0x47280000
 WISH_BYTES = 0x464200                           # 4 x 8192 + 2 x 8192 x 2 + 2 x 16384 + 512 x 512 + 512 + 6 x 8192 + 512 x 8192
+# Multitone (2026-12-12): the +Drive sectors of Multitone's checks, which stock's +Drive driver fills by DMA, so they lie
+# outside every placed image (dn2-wishes' RAM guard: no DMA write into a chunk's bytes), at the top of the renderer's
+# span, which the renderer never reaches (coldfire.compose): boot112.c's (MT112_DMA, was mtrift.c's mt112_dmabuf) and
+# the healthy report's (csrc/sampler/mtguest.c, MTG_SEC). Nothing zeroes them: each reads a sector into its own first.
+MT_DMA_SECS = C_LOAD + C_SPAN - 0x400
+MT112_SEC = MT_DMA_SECS
+MTG_SEC = MT_DMA_SECS + 0x200
+assert MT_DMA_SECS % 16 == 0, "the DMA wants 16-byte alignment"
 assert 0x47000000 + 0x20000 <= C_LOAD and C_LOAD + C_SPAN <= WISH_RAM and WISH_RAM + WISH_BYTES <= 0x47800000, \
     "tables, renderer, carrier, the stack"
 # Multitone (2026-12-10): Wishes' test channel (csrc/devtest): the CPU profiler's state and ring, the fault record, the

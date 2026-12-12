@@ -804,8 +804,8 @@ def compose(stock: bytes, assemble, compile_c) -> dict:
         _pl.Path(_os.environ["WR_ALL_SYMS"]).write_text(_json.dumps(csyms, indent=0))
     if cbss:
         raise ComposeError(f"the page renderer has {cbss} bytes of BSS; nothing zeroes it")
-    if len(cimage) > pages.C_SPAN:
-        raise ComposeError(f"the page renderer ({len(cimage)} B) is larger than its {pages.C_SPAN:#x}")
+    if pages.C_LOAD + len(cimage) > pages.MT_DMA_SECS:   # (2026-12-12: the span's top 1 KB are two DMA sectors)
+        raise ComposeError(f"the page renderer ({len(cimage)} B) runs into the DMA sectors at {pages.MT_DMA_SECS:#010x}")
     ptable = "\n    .align 2\n" + "\n".join(f"    .long {n}" for n in pages.LABELS_OUT) + "\n"
     pblob = assemble(pages.source(csyms["wr_page_draw"], csyms["wr_cell"]) + ptable, base=pages.LOAD)
     asm = pblob[:-4 * len(pages.LABELS_OUT)]

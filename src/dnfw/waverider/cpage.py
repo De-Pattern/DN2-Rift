@@ -149,12 +149,14 @@ def compile_page(header: str, *, base: int) -> tuple[bytes, dict[str, int], int]
         defines["PROF_RAM"] = hex(_PG_PROF.PROF_RAM)    # Multitone (2026-12-10): the profiler's state and ring, the fault record,
         defines["PROF_BYTES"] = hex(_PG_PROF.PROF_BYTES)  # the monitor's RAM (csrc/devtest; Wishes' place: pages.PROF_RAM)
         defines["MBX_ON"] = "0u"                       # ... no DSP peek in RIFT (monitor.c: status 2)
-        # Multitone (2026-12-10): boot112.c's +Drive buffer, mtrift.c's (a statement expression: the file stays Wishes')
-        defines["MT112_DMA"] = "({ extern unsigned char mt112_dmabuf[]; mt112_dmabuf; })"
+        # Multitone (2026-12-10): boot112.c's +Drive buffer; 2026-12-12: outside the image (pages.MT112_SEC), as Wishes'
+        # own MT112_DMA is a fixed free 512 B: stock's DMA fills it (dn2-wishes' RAM guard)
+        defines["MT112_DMA"] = hex(_PG_PROF.MT112_SEC) + "u"
         # Multitone (2026-12-10): the record carrier (csrc/wishes/wish.h, hooks.S, store.c), RIFT's section 4
         from . import pages as _PG
         from . import coldfire as _cf
         defines["WISH_AREA"] = hex(_PG.WISH_RAM) + "u"
+        defines["MTG_SEC"] = hex(_PG.MTG_SEC) + "u"     # (2026-12-12) mtguest.c's +Drive sector, outside the image
         defines["WR_LOAD_BOUND"] = _cf.TYPES_LAST + 2   # the stored-sound LOAD's bound, replayed by wish_load_displaced
         defines["WISH_SEC_OWN"] = "4u"                  # registry line 4: RIFT's section of a shared record
         defines["WISH_NO_MATRIX"] = 1                    # no matrix, no converted DEPs (table.c)
