@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-12T16:08:37+00:00",
+ "updated": "2026-12-12T16:10:47+00:00",
  "note": "Gating on the owner's laptop runner (v0.57, source c275b15).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 45,
    "total": 75,
    "frac": 0.6,
-   "status": "running: sharc_memmap",
+   "status": "running: route_screen",
    "state": "run",
    "last": [
     "stock NAME screen: NO, and its fallback (ColdFire): the stock NAME screen opens on TRIM's YES and its N",
