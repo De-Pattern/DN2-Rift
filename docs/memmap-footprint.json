@@ -367,6 +367,14 @@
     "0x2de02c"
    ],
    [
+    "0x2de034",
+    "0x2de03c"
+   ],
+   [
+    "0x2de0e4",
+    "0x2de0e8"
+   ],
+   [
     "0x2de0e8",
     "0x2de178"
    ],
@@ -962,6 +970,18 @@
    "lo": "0x8bf75200",
    "hi": "0x8bf75708",
    "why": "the walk's sine table, moved over the link to dsp.SHFT_TABLES_DDR (53f659e, 2026-12-10) five minutes after the baseline was written; the whole table declared, not the entries a scene happened to read (the Stability Auditor's F15, 2026-12-11)"
+  },
+  {
+   "object": "fascia",
+   "lo": "0x2de034",
+   "hi": "0x2de03c",
+   "why": "guard.QUIET_N and SKIPS_PREV (the auditor's F21/F26), written by the walk once a block (the v0.57 gate's memmap step, 2026-12-12)"
+  },
+  {
+   "object": "fascia",
+   "lo": "0x2de0e4",
+   "hi": "0x2de0e8",
+   "why": "guard.GMODE, read by BUDGET's _budget_quarter (REVIEW-v0.57 G-C1) (the v0.57 gate's memmap step, 2026-12-12)"
   }
  ]
 }

@@ -140,6 +140,7 @@ SKIPS_PREV = GUARD + 0x38
 # never thinned while the frame still has room (the owner, 2026-12-11 15:20: an ORGAN chord ducking with six JUNCTION
 # tracks). Admission at the strike comes next. Off: v0.56's guard, byte for byte.
 BUDGET_STRIKE = True             # v0.58: a strike is tested against HARD under BUDGET (False: against LIMIT, v0.57)
+KEPT_QUARTER = False             # REVIEW-v0.57 G-B2 / audit F29: the quarter in the kept window (off: see tested())
 EASE_WHOLE = False               # REVIEW-v0.57 G-B1's easing of WHOLE: tried, unsafe (see skipped())
 BUDGET = True                    # on from stab/v0.57 (2026-12-11, after jorgan, f23 and the guard scenes); False: v0.56's guard
 TRIGPREV = 0x2DE174              # RIFT v0.55: nonzero: a slot was struck within STRIKE_QUIET blocks (keep_triggers)
@@ -941,8 +942,10 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                         def same():            # (another machine's, or none: the ordinary test, as R9 has it)
                             p.iconst(13, COST_MASK)
                             p.iop(12, 12, "AND", 13)
-                            if BUDGET:         # (REVIEW-v0.57 G-B2: the kept window asks what the rest of the time asks,
-                                _budget_quarter(p)   # so a voice that fitted all its window is not rested at its end)
+                            if BUDGET and KEPT_QUARTER:   # (REVIEW-v0.57 G-B2 / F29: the kept window asks what the rest of
+                                _budget_quarter(p)   # the time asks. OFF for v0.57: with it the gate's mixcut silenced a held
+                                                     # FASCIA for its whole note at K 3 (its WHOLE never fits again, G-B1);
+                                                     # without it, v0.56's kept window, as every scene passed with)
                             p.ld(13, LIMIT)
                             p.iop(9, 12, "+", 13)
                             p.ld(13, HARD)
