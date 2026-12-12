@@ -6071,14 +6071,16 @@ def step_fsingle(init, sound, machines) -> dict:
     under HARD, and our part must end by P - TAIL on every block."""
     from dnfw.perc import guard as G
     from dnfw.sampler import machines as SMg
-    P, K, TAILP = 666_667, 3, 193_333
+    P, K, TAILP = 666_667, float(os.environ.get("FS_K", 3)), int(os.environ.get("FS_TAIL", 193_333))
     sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
     sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
-    bell = (fsc_audition()["01_tubular_bell"][0], 60.0, 1.0)
-    nb, every = 64, 8
+    bell = (fsc_audition()[os.environ.get("FS_PATCH", "01_tubular_bell")][0], 60.0, 1.0)
+    nb, every = int(os.environ.get("FS_NB", 64)), int(os.environ.get("FS_EVERY", 8))
+    mode = int(os.environ.get("FS_MODE", 0))
+    entries = tuple(int(x) for x in os.environ["FS_E"].split(",")) if os.environ.get("FS_E") else (120_000, 160_000, 200_000, 230_000, 260_000)
     strikes = [b for b in range(nb) if b % every == 2]
     out, checks = {}, {}
-    for E in (120_000, 160_000, 200_000, 230_000, 260_000):
+    for E in entries:
         b_now = {"b": 0}
         ends = []
 
@@ -6094,7 +6096,7 @@ def step_fsingle(init, sound, machines) -> dict:
             m2.poke(r.state, G.MARK0, (base - E) & 0xFFFFFFFF)
             m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
             m2.poke(r.state, sets, SMg.SETS_MAGIC)
-            m2.poke(r.state, sets + 4, 0)            # SAFE
+            m2.poke(r.state, sets + 4, mode)         # SAFE (FS_MODE: 1 LOOSE, 2 OFF)
         hooks = {dsp.PERC_SW: at_perc}
         hooks.update({s_: clock for s_ in sites})
 
