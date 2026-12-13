@@ -2438,4 +2438,57 @@ thirteenth report's "it holds" attacked overruns and patch changes and did not l
 
 Not a unit risk: every run above ends 70,000 cycles or more inside P - TAIL.
 
-(More of this report follows: the long task.)
+## The long task: FASCIA's own voice after each pick, on v0.48's released file (the tester's video) and on v0.56
+
+`scripts/audit_reselect_slots.py` gained `--fsc` (each held period, read from the DSP: every voice slot whose
+`on` word is 1, its `blocks` count, and on v0.56 its `lim`, the voice's own output peak follower, and the walk's
+record of the slot's machine) and `--gap`. So a pick no longer rests on the track buffer, which can hold the note
+before's tail. Both released files from `builds` (sha256 checked against their gate records), each booted with
+`emu_machine_boot.py` (PASS) in a worktree at its source (`f94aadf`, `79babb6`); picks 18, 19, 18, 20, 18, 0, 18,
+2, 18 on track 1, the smoother's model in, the frame's amp attack at 0, hold 6, gap 8.
+
+**v0.48 (`docs/audit/data/reselect_v048_alt_fsc.log`): FASCIA's voice runs after every FASCIA pick.**
+
+| pick | machine | the note's voice slot | FASCIA's voice (slot 0) over the 6 held periods | track buffer heard |
+|---|---|---|---|---|
+| 0 | FASCIA | 0 | on, blocks 1 to 6 | 5 of 6 |
+| 1 | 19 | 1 | the old note rings on (blocks 18 to 23) | 6 |
+| 2 | FASCIA | 0 | off in the first period, then on, blocks 1 to 5 | 6 |
+| 3 | 20 | 2 | rings on (17 to 22) | 6 |
+| 4 | FASCIA | 0 | off, then on, 1 to 5 | 6 |
+| 5 | FM TONE | 3 | rings on (17 to 22) | 6 |
+| 6 | FASCIA | 0 | off, then on, 1 to 5 | 6 |
+| 7 | FM DRUM | 4 | rings on (17 to 22) | 6 |
+| 8 | FASCIA | 0 | off, then on, 1 to 5 | 6 |
+
+- **Not reproduced.** On every alternate FASCIA pick the voice is struck and counts its blocks. The one visible
+  difference between the first FASCIA pick and the later ones is a single period (0.7 ms): on a re-pick the old
+  voice on slot 0 is ended and the new one is on from the second held period.
+- **Each machine's note takes a fresh slot and FASCIA's always comes back to slot 0**, while the notes before ring
+  on in their slots (stock's allocation, the fourteenth report's source bytes: 18, 19, 18, 20, 18, 0, 18, 2, 18 on
+  slots 0, 1, 0, 2, 0, 3, 0, 4, 0). So after a few picks the track has several machines' voices alive at once.
+  That is load the single-machine scenes do not have, and it is where I would look next for the video: the
+  emulated scene runs with an almost empty frame, the guard far from any line.
+- The largest |Z| I also print is the shared scratch: after a pick of another walk machine it holds that machine's
+  numbers (96.0, 74.0). Read `on`, `blocks` and `lim`; ignore Z unless FASCIA is the only walk machine alive.
+
+**v0.56 (`docs/audit/data/reselect_v056_alt_fsc.log`): the same, with the voice's own level.** FASCIA's voice on
+slot 0 after every FASCIA pick (picks 0, 2, 4, 6, 8): blocks 1 to 5 or 6, its `lim` 0.118, 0.137, 0.136, 0.135,
+0.196 each time (the same five numbers on every pick: the same note), the walk's record of the slot's machine 18.
+During the other machines' picks it rings on at `lim` 0.24 to 0.27. The same slots as v0.48 (0, 1, 0, 2, 0, 3, 0,
+4, 0), the same one-period start on a re-pick. The script's verdict: PASS on both files.
+
+**Where the long task stops, and what comes next:** the same scene with the frame made tight during the picks
+(the DSP's clock moved as `fsingle` does, through `emu_coupled`'s `taps`: ENTRY and TAIL poked each block), on
+v0.48's file first, at the entries where a FASCIA strike is at the guard's edge. If the alternate silence is the
+guard's (a refused strike, a rest), it will show there and not in an empty frame. One pick costs about two
+minutes with the DSP; nine picks are 20 to 25 minutes a file.
+
+## Where the audit stands
+
+Forty-three findings in fifteen reports. New: F41 (low), F42 (sound, OFF), F43 (function, SAFE). Every earlier
+finding has a decision. Waiting for one: F41, F42, F43 and the one-line assert. Under the limit.
+
+Checked this pass: `62240d2` (F40's port: good; the move: sound; `fascia` bit-exact), `RESCUE_PERIOD` in the
+model (29 sounding notes taken down to 2). Not run: `fdead`, the 30-patch sweep on the new tree beyond the six
+patches above, the hardware rules.

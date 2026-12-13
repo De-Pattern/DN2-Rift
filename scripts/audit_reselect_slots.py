@@ -254,8 +254,13 @@ def main() -> int:
                     from dnfw.fascia import program as FPG       # noqa: PLC0415
                     FL = FPG.layout()
                     vbs = [(FL.state if s_ < 8 else FL.state2) + FPG.STRIDE * (s_ & 7) for s_ in range(16)]
-                    on_ = [(s_, c.dsp_word(vbs[s_] + 4 * FPG.VOICE["blocks"])) for s_ in range(16)
-                           if c.dsp_word(vbs[s_] + 4 * FPG.VOICE["on"])]      # (the voices are by slot, as the frame's words)
+                    import struct as _st                         # noqa: PLC0415
+                    held_w = all_words()                         # (a slot whose frame word is not 18 holds another machine's
+                    on_ = [(s_, c.dsp_word(vbs[s_] + 4 * FPG.VOICE["blocks"]),   # state: its words read as FASCIA's mean nothing)
+                            round(_st.unpack("<f", _st.pack("<I", c.dsp_word(vbs[s_] + 4 * FPG.VOICE["lim"])))[0], 6),
+                            c.dsp_word(FL.lasttype + 4 * s_) if hasattr(FL, "lasttype") else None)   # (the walk's record of the slot's machine last block)
+                           for s_ in range(16)                   # lim: the voice's own output peak follower (its limiter's)
+                           if held_w[s_] == 18 and c.dsp_word(vbs[s_] + 4 * FPG.VOICE["on"]) == 1]
                     fsc_rows.append((on_, max((abs(x) for x in c.dsp_floats(FL.A["Z"], FPG.BLOCK)), default=0.0)))
         held_words, held_src = all_words(), src_bytes()
         phase["s"] = "released"
@@ -268,7 +273,7 @@ def main() -> int:
         if a.dsp:
             print(f"    pick {i} (type {t}): the track buffer's peak in the last of {a.gap} periods after the release {gap_peak:.3g}", flush=True)
         if a.fsc and fsc_rows:
-            print(f"    pick {i} (type {t}): FASCIA's own voice each held period ([(slot on, its blocks)], max |Z|): "
+            print(f"    pick {i} (type {t}): FASCIA's own voice each held period ([(slot on, its blocks, its lim, the walk's last type there)], max |Z| (shared scratch: another walk machine's when one runs after)): "
                   f"{[(o, round(z, 6)) for o, z in fsc_rows]}", flush=True)
         print(f"    pick {i} (type {t}): every slot's frame word at the end of the hold {held_words}; the source bytes {held_src}; "
               f"8 periods after the release {all_words()}", flush=True)

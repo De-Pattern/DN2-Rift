@@ -1,0 +1,80 @@
+active track 1; picks [18, 19, 18, 20, 18, 0, 18, 2, 18]
+  start: kit type 0 (row 0 is type 0); frame machine word 1; every track's: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    after pick 0 (type 18), before the trigger: frame machine word over 3 periods [1, 1, 1]
+    pick 0 (type 18): the track buffer's peak in the last of 8 periods after the release 0.00855
+    pick 0 (type 18): FASCIA's own voice each held period ([(slot on, its blocks)], max |Z|): [([(0, 1)], 0.11689), ([(0, 2)], 0.134949), ([(0, 3)], 0.074546), ([(0, 4)], 0.125679), ([(0, 5)], 0.19077), ([(0, 6)], 0.133715)]
+    pick 0 (type 18): every slot's frame word at the end of the hold [18, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; the source bytes [18, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; 8 periods after the release [18, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    pick 0: each slot's buffer peak over the hold [0.00705, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  ok    pick 0: type 18: kit 18, frame [18], trigger in 1 periods, heard in 5/6
+    after pick 1 (type 19), before the trigger: frame machine word over 3 periods [18, 18, 18]
+    pick 1 (type 19): the track buffer's peak in the last of 8 periods after the release 0.0106
+    pick 1 (type 19): FASCIA's own voice each held period ([(slot on, its blocks)], max |Z|): [([(0, 18), (1, 976143166)], 0.187254), ([(0, 19), (1, 984531774)], 0.494284), ([(0, 20), (1, 990057070)], 0.542895), ([(0, 21), (1, 992920382)], 0.543311), ([(0, 22), (1, 995783694)], 0.541767), ([(0, 23), (1, 998445679)], 0.525795)]
+    pick 1 (type 19): every slot's frame word at the end of the hold [18, 19, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; the source bytes [18, 19, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; 8 periods after the release [18, 19, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    pick 1: each slot's buffer peak over the hold [0.0127, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  ok    pick 1: type 19: kit 19, frame [18], trigger in 1 periods, heard in 6/6
+    after pick 2 (type 18), before the trigger: frame machine word over 3 periods [18, 18, 18]
+    pick 2 (type 18): the track buffer's peak in the last of 8 periods after the release 0.00581
+    pick 2 (type 18): FASCIA's own voice each held period ([(slot on, its blocks)], max |Z|): [([(1, 1011129255)], 104.0), ([(0, 1), (1, 1011845083)], 96.0), ([(0, 2), (1, 1012560911)], 96.0), ([(0, 3), (1, 1013276739)], 96.0), ([(0, 4), (1, 1013992567)], 96.0), ([(0, 5), (1, 1014708395)], 96.0)]
+    pick 2 (type 18): every slot's frame word at the end of the hold [18, 19, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; the source bytes [18, 19, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; 8 periods after the release [18, 19, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    pick 2: each slot's buffer peak over the hold [0.00943, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  ok    pick 2: type 18: kit 18, frame [18], trigger in 1 periods, heard in 6/6
+    after pick 3 (type 20), before the trigger: frame machine word over 3 periods [18, 18, 18]
+    pick 3 (type 20): the track buffer's peak in the last of 8 periods after the release 0.0144
+    pick 3 (type 20): FASCIA's own voice each held period ([(slot on, its blocks)], max |Z|): [([(0, 17), (1, 1019159949)], 92.0), ([(0, 18), (1, 1019517863)], 74.0), ([(0, 19), (1, 1019875777)], 74.0), ([(0, 20), (1, 1020233691)], 74.0), ([(0, 21), (1, 1020591605)], 74.0), ([(0, 22), (1, 1020949519)], 74.0)]
+    pick 3 (type 20): every slot's frame word at the end of the hold [18, 19, 20, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; the source bytes [18, 19, 20, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; 8 periods after the release [18, 19, 20, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    pick 3: each slot's buffer peak over the hold [0.01651, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  ok    pick 3: type 20: kit 20, frame [18], trigger in 1 periods, heard in 6/6
+    after pick 4 (type 18), before the trigger: frame machine word over 3 periods [18, 18, 18]
+    pick 4 (type 18): the track buffer's peak in the last of 8 periods after the release 0.00581
+    pick 4 (type 18): FASCIA's own voice each held period ([(slot on, its blocks)], max |Z|): [([(1, 1024327331)], 72.0), ([(0, 1), (1, 1024506288)], 96.0), ([(0, 2), (1, 1024685245)], 96.0), ([(0, 3), (1, 1024864202)], 96.0), ([(0, 4), (1, 1025043159)], 96.0), ([(0, 5), (1, 1025222116)], 96.0)]
+    pick 4 (type 18): every slot's frame word at the end of the hold [18, 19, 20, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; the source bytes [18, 19, 20, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; 8 periods after the release [18, 19, 20, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    pick 4: each slot's buffer peak over the hold [0.0071, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  ok    pick 4: type 18: kit 18, frame [18], trigger in 1 periods, heard in 6/6
+    after pick 5 (type 0), before the trigger: frame machine word over 3 periods [18, 18, 18]
+    pick 5 (type 0): the track buffer's peak in the last of 8 periods after the release 0.00233
+    pick 5 (type 0): FASCIA's own voice each held period ([(slot on, its blocks)], max |Z|): [([(0, 17)], 0.213761), ([(0, 18)], 0.214924), ([(0, 19)], 0.240015), ([(0, 20)], 0.24883), ([(0, 21)], 0.216895), ([(0, 22)], 0.230265)]
+    pick 5 (type 0): every slot's frame word at the end of the hold [18, 19, 20, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; the source bytes [18, 19, 20, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; 8 periods after the release [18, 19, 20, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    pick 5: each slot's buffer peak over the hold [0.00985, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  ok    pick 5: type 0: kit 0, frame [18], trigger in 1 periods, heard in 6/6
+    after pick 6 (type 18), before the trigger: frame machine word over 3 periods [18, 18, 18]
+    pick 6 (type 18): the track buffer's peak in the last of 8 periods after the release 0.00581
+    pick 6 (type 18): FASCIA's own voice each held period ([(slot on, its blocks)], max |Z|): [([], 0.378103), ([(0, 1)], 0.187254), ([(0, 2)], 0.187254), ([(0, 3)], 0.187254), ([(0, 4)], 0.187254), ([(0, 5)], 0.19077)]
+    pick 6 (type 18): every slot's frame word at the end of the hold [18, 19, 20, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; the source bytes [18, 19, 20, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; 8 periods after the release [18, 19, 20, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    pick 6: each slot's buffer peak over the hold [0.0071, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  ok    pick 6: type 18: kit 18, frame [18], trigger in 1 periods, heard in 6/6
+    after pick 7 (type 2), before the trigger: frame machine word over 3 periods [18, 18, 18]
+    pick 7 (type 2): the track buffer's peak in the last of 8 periods after the release 0.00233
+    pick 7 (type 2): FASCIA's own voice each held period ([(slot on, its blocks)], max |Z|): [([(0, 17)], 0.213761), ([(0, 18)], 0.214924), ([(0, 19)], 0.240015), ([(0, 20)], 0.24883), ([(0, 21)], 0.216895), ([(0, 22)], 0.230265)]
+    pick 7 (type 2): every slot's frame word at the end of the hold [18, 19, 20, 0, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; the source bytes [18, 19, 20, 0, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; 8 periods after the release [18, 19, 20, 0, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    pick 7: each slot's buffer peak over the hold [0.00985, 0.0, 0.0, 0.0, 0.0159, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  ok    pick 7: type 2: kit 2, frame [18], trigger in 1 periods, heard in 6/6
+    after pick 8 (type 18), before the trigger: frame machine word over 3 periods [18, 18, 18]
+    pick 8 (type 18): the track buffer's peak in the last of 8 periods after the release 0.00581
+    pick 8 (type 18): FASCIA's own voice each held period ([(slot on, its blocks)], max |Z|): [([], 0.378103), ([(0, 1)], 0.187254), ([(0, 2)], 0.187254), ([(0, 3)], 0.187254), ([(0, 4)], 0.187254), ([(0, 5)], 0.19077)]
+    pick 8 (type 18): every slot's frame word at the end of the hold [18, 19, 20, 0, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; the source bytes [18, 19, 20, 0, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; 8 periods after the release [18, 19, 20, 0, 2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    pick 8: each slot's buffer peak over the hold [0.0071, 0.0, 0.0, 0.0, 0.01482, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  ok    pick 8: type 18: kit 18, frame [18], trigger in 1 periods, heard in 6/6
+  writes to the frame's machine word (pc, offset, size, value, first phase: count, a0, a1):
+    pc 0x40027582 +0 size 2 value 0x1 in pick 0 (type 18): x3 a0 0x80003af0 a1 0x80005fcc
+    pc 0x40027582 +0 size 2 value 0x12 in pick 0 (type 18): x14 a0 0x80003af0 a1 0x80005fcc
+    pc 0x40027582 +0 size 2 value 0x12 in pick 1 (type 19): x17 a0 0x80003af0 a1 0x80005fcc
+    pc 0x40027582 +0 size 2 value 0x12 in pick 2 (type 18): x17 a0 0x80003af0 a1 0x80005fcc
+    pc 0x40027582 +0 size 2 value 0x12 in pick 3 (type 20): x17 a0 0x80003af0 a1 0x80005fcc
+    pc 0x40027582 +0 size 2 value 0x12 in pick 4 (type 18): x17 a0 0x80003af0 a1 0x80005fcc
+    pc 0x40027582 +0 size 2 value 0x12 in pick 5 (type 0): x17 a0 0x80003af0 a1 0x80005fcc
+    pc 0x40027582 +0 size 2 value 0x12 in pick 6 (type 18): x17 a0 0x80003af0 a1 0x80005fcc
+    pc 0x40027582 +0 size 2 value 0x12 in pick 7 (type 2): x17 a0 0x80003af0 a1 0x80005fcc
+    pc 0x40027582 +0 size 2 value 0x12 in pick 8 (type 18): x17 a0 0x80003af0 a1 0x80005fcc
+    pc 0x40027582 +0 size 2 value 0x1 in start: x4 a0 0x80003af0 a1 0x80005fcc
+  writes to byte 0 of a voice slot's block (slot, value, pc, return address, phase: count):
+    slot 0 value 18 pc 0x401344ac ret 0x00000000 in pick 0 (type 18): x1
+    slot 1 value 19 pc 0x401344ac ret 0x00000001 in pick 1 (type 19): x1
+    slot 0 value 18 pc 0x401344ac ret 0x00000000 in pick 2 (type 18): x1
+    slot 2 value 20 pc 0x401344ac ret 0x00000002 in pick 3 (type 20): x1
+    slot 0 value 18 pc 0x401344ac ret 0x00000000 in pick 4 (type 18): x1
+    slot 3 value 0 pc 0x401344ac ret 0x00000003 in pick 5 (type 0): x1
+    slot 0 value 18 pc 0x401344ac ret 0x00000000 in pick 6 (type 18): x1
+    slot 4 value 2 pc 0x401344ac ret 0x00000004 in pick 7 (type 2): x1
+    slot 0 value 18 pc 0x401344ac ret 0x00000000 in pick 8 (type 18): x1
+  the smoother's model ran 157 times
+reselect: PASS

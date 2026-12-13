@@ -3,6 +3,12 @@
 Newest first. Everything the auditor commits is on `audit/stability` only. Nothing here changes the firmware:
 the build session ports what it accepts by hand. To undo anything of the auditor's, revert the commit named.
 
+## 2026-12-13
+
+| time (ET) | commit | what | why | what it changes |
+|---|---|---|---|---|
+| 00:20 | `c986975`, `2e32e75`, `b9c4263`, `bd10e78`, `d57bff5` and this one | **The pass that started 2026-12-12 21:49 ET** (a firing with no message, a minute after `c11096f`). Fifteenth report appended in five pushes (F41, F42, F43; `62240d2` checked; F38's fix checked in the model; the long task on v0.48's and v0.56's released files); `TO-BUILD.md`; `scripts/audit_post.py` gains `--words` (body A's peak and level, WATR's sums and gain, each block's output peak; read-only) and `--oafill`; `scripts/audit_reselect_slots.py` gains `--fsc` (FASCIA's own voice per held period) and `--gap`; `docs/audit/data/f40_driven_off_62240d2.json`, `f41_*`, `f42_*`, `f43_*`, `rescue_range_62240d2*.json`, `reselect_v048_alt_fsc.log`, `reselect_v056_alt_fsc.log`; the owner's to-do doc (item 7, item 10); this log. New since the last row: `62240d2`, `c11096f` on `stab/v0.58` (report 14, the correction and F40 decided: all taken or noted). The container had restarted: the SHARC bench rebuilt at `62240d2` (10 minutes), then the ColdFire side (5 more, beside it), both released files booted. Scratch worktrees at `62240d2`, `ab72b69`, `b778442`, `1a6bdcf`, `f94aadf`, `79babb6`; one of them regenerated with `guard.FSTRIKE = False` and restored; nothing of them committed, nothing built. **The pass ended here.** Next pass: whatever answers F41 to F43; `fdead` and the 30-patch sweep on the tip that then is (`--gmode 2` and `--gmode 0`, the setting named in every table); then the long task: the coupled alternate-pick scene with the frame made tight (the DSP's clock moved through `emu_coupled`'s `taps`, as `fsingle` does it) on v0.48's file, then v0.56's | the new commits checked in the runner; three findings from what they changed; the long task | two scripts' options, results; documents |
+
 ## 2026-12-12
 
 | time (ET) | commit | what | why | what it changes |
@@ -105,3 +111,24 @@ The container restarts now and then and loses this bench; the list above rebuild
 (rebuilt 2026-12-11 19:55 to 20:10 ET at `a7b3918`: PyPy's Unicorn wheel alone builds for five minutes; selache's
 pinned commit needs `git fetch origin 2b26d3b75c53063575bc5c820fa0d38879335187` after the clone; the stock files
 come from the owner's project with the Projects tool; goldens and `m2_init` snapshots from the bench repo).
+
+**Rebuilt again 2026-12-12 21:52 to 22:20 ET, and what was quicker this time.** One script for the SHARC side
+(the stock files with the Projects tool, the goldens, `export_sections_for_digikit.py` and `dnfw extract` run from
+the RIFT worktree itself, digikit and its SHARC worktree, the PyPy venv, selache): 10 minutes, most of it PyPy's
+Unicorn wheel. The ColdFire side beside it: 5 minutes; the bench's archived `emulator/libunicorn.so.2` goes over
+BOTH venvs' copies (digikit's CPython one and `pypy-venv/lib/pypy3.11/site-packages/unicorn/lib/`), since the
+coupled scene with `--dsp` runs the ColdFire under PyPy. `emu_machine_boot.py` on a released file: 6 minutes
+(`--types` is `sorted(coldfire.NEW_TYPES, reverse=True)` of that file's own source tree). One coupled pick with
+the DSP (3 + 6 + 8 periods): 2 to 2.5 minutes. A cell of `audit_post.py` (14 blocks): 20 to 25 s; 34 blocks: 45 s.
+The runner's `fascia` step: 12 minutes; `fsingle`: 4; `contour`: over 10 (stopped).
+
+    # the alternate-pick scene on a released file, FASCIA's own voice read (this pass)
+    cd /home/claude/dn2/rift48        # a worktree at the file's source commit, audit_reselect_slots.py copied in
+    ../pypy-venv/bin/python -u scripts/audit_reselect_slots.py --build ../rel48/RIFT_v0.48_METAL_OS1.11.syx \
+        --snapshot ../rel48/machines-boot.snap --stock ../Digitone_II_OS1.11.syx --dsp --smoother-model \
+        --frame-param 81=0000 --fsc --picks 18,19,18,20,18,0,18,2,18 --hold 6 --gap 8        # 22 min
+    # F43's band, F42's burst, F41 (in a worktree at the tip, audit_post.py copied in)
+    ... scripts/audit_post.py --patch 01_tubular_bell --k 1.3 --gmode 0 --tail 328000 --nb 34 --entries 110000,122000,134000
+    ... scripts/audit_post.py --patch 30_water_glass --k 1.3 --gmode 2 --words 1 --e0 165000 --rise 3 --entries 60000
+    ... scripts/audit_post.py --patch 23_bowed_string_resin --panel BEND=100 --k 1.3 --gmode 2 --words 1 --e0 190000 --rise 6 --entries 60000 [--oafill 4]
+
