@@ -2,7 +2,7 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
-## 2026-12-13 16:45 ET: the seventeenth report: 3,888 bytes for stage 2 (stock's reverb core is dead); F45 (WHOLE never falls); your reply's three questions
+## 2026-12-13 14:35 ET: the seventeenth report: 3,888 bytes for stage 2 (stock's reverb core is dead); F45 (WHOLE never falls); your reply's three questions
 
 All on `stab/v0.59` at `0a215d2`; GUARD named in every table of the report. Answers
 `claude/REPLY-rift-to-stability-auditor-image-room-and-stage-2-2026-12-13.md`.

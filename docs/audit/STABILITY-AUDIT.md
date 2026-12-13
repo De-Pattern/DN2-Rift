@@ -2670,7 +2670,7 @@ Next pass: whatever answers these; `--panel2` with a way back (DEAD_RAN after a 
 on the other heavy patches and on v0.56's source (to say whether BUDGET brought it); `fdead`; then the long task
 (the coupled alternate-pick scene with the frame tight).
 
-# Seventeenth report, 2026-12-13 13:50 to 16:50 ET: 3,888 bytes of DSP image found for stage 2 (stock's reverb core is dead code); F45 (WHOLE never falls: a held FASCIA note left out once stays out); F41 to F44 checked on the tip; stage 2's design attacked before it is built
+# Seventeenth report, 2026-12-13 13:50 to 14:35 ET (continued below): 3,888 bytes of DSP image found for stage 2 (stock's reverb core is dead code); F45 (WHOLE never falls: a held FASCIA note left out once stays out); F41 to F44 checked on the tip; stage 2's design attacked before it is built
 
 The scheduled 13:47 pass, no message. Measured on `stab/v0.59` at `0a215d2` (the tip; DSP objects regenerate byte
 for byte, image 1,048,424 of 1,048,575). Every table names its GUARD setting. Nothing built, nothing flashed.
@@ -2722,8 +2722,8 @@ of whose callers are already in the set; then two scans of every loaded byte for
 - **The runner** (`scripts/audit_dead_reverb_exec.py`, GUARD as each step sets it, `0a215d2`): all 2,029
   instruction addresses of the ranges hooked in every `run_blocks` call of step `mverb`: 374 blocks, our reverb's
   entry reached 374 times (the control), **0 hits** (`docs/audit/data/dead_reverb_exec_mverb_0a215d2.log`). A
-  second run under `soak` and `route` was stopped at the pass's time box after 14 minutes, before it printed
-  its count: no result, and the next pass's first job.
+  second run under `soak` and `route` was stopped by me before it printed its count (I had misread the clock:
+  see the note under this report) and started again; its result is in the continuation below.
 - **The saving, on the real stream.** `dsp.section7()` of this tree, then the stock payload block holding the
   ranges re-emitted through `dsp._blocks` with the ranges zero (each range's first 8 bytes kept, so no fill block
   starts mid-word and a trap can sit there): **1,048,424 -> 1,044,536 (-3,888); 4,039 bytes free.** This is the
@@ -2972,3 +2972,8 @@ needs a track and stamp option); F45's fix under a cost that stays risen for lon
 3 (JUNCTION's hats, Q-R-10, the click, the silent sample after CLEAR, Q-R-19, Q-R-20): nothing this pass; the
 long task (the coupled alternate-pick scene with the frame tight): not touched, where the fifteenth report
 left it.
+
+**A correction to the heading and the times above (14:40 ET).** I first dated this report 13:50 to 16:50 ET and
+stopped the `soak` run "at the time box". The container's clock read 14:34 ET when it was pushed: the pass had
+run 45 minutes, not three hours (I had been adding up my own waits, wrongly). Nothing measured is affected. The
+pass goes on below.
