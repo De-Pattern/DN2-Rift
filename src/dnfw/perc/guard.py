@@ -169,6 +169,16 @@ DEAD_COST = True
 # by HARD from where it started is left out (rested, eased) instead of entered and cut. False: v0.53..v0.58's rule
 # (the stored cost alone; what it ran only when none is stored)
 DEAD_RAN = True
+# stabilization (2026-12-13, the Stability Auditor's F43, F44; FASCIA now has a deadline check at every stretch, the
+# worst left after one fires 19,900 instructions, under P/16 to K 2): FSTRIKE_GROW False: a slot's next FASCIA strike
+# expected at its last strike as measured, not x 1.25 (a band of entries where the first note played and no later one
+# started). FSTRIKE_EASE True: a FASCIA strike block's cost eased by a quarter for the next block, as JUNCTION's
+# (snare wires' strike 159,000, its ring 114,500: the block after a strike was asked 1.25 x the strike and the note
+# left out with the frame two thirds empty). FASCIA_WHOLE True: a sounding FASCIA voice tested at its WHOLE, not grown
+# by a quarter (EDGE_FASCIA's sounding half alone). All three at False/False/False: 3f66b31..7d1ca2a's rule
+FSTRIKE_GROW = False
+FSTRIKE_EASE = True
+FASCIA_WHOLE = True
 OFF_WORD = 0x25C4B0              # the frame's note-off word (perc.program.OFF_WORD, silt's, ligature's)
 # (R-C1) after idle_load's state (dsp.IDLE_STATE_DM + IDLE_STATE_BYTES) and before PERC's (dsp.PERC_STATE_DM), inside
 # the state block's zeroed load (dsp.STATE_DM .. + STATE_BYTES); test_waverider_dsp holds these against dsp
@@ -856,7 +866,7 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                     # nine machines have no deadline of their own inside a block: WHOLE grown by a quarter, as today's
                     # expectation grows (grow 2), so a cost a knob or an LFO raises mid-note is covered for a block;
                     # the next block measures it. A strike block keeps today's test; a machine change reads no WHOLE)
-                    if EDGE_FASCIA:            # (R11: this word's stamp, here the machine's own; FASCIA's is 1)
+                    if EDGE_FASCIA or FASCIA_WHOLE:   # (R11: this word's stamp, here the machine's own; FASCIA's is 1)
                         p.iconst(13, 1)
                         p.if_(11, "NE", 13, lambda: _budget_quarter(p), kind="i")
                     else:
@@ -1082,7 +1092,7 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                         p.ld(12, KILLS)
                         p.ld(13, KILL0)
                         p.if_(12, "EQ", 13, keep, kind="i")
-                    if FSTRIKE and STRIKE_EXPECT:      # (R10: GSTAMP still; JUNCTION's strike alone is eased)
+                    if FSTRIKE and STRIKE_EXPECT and not FSTRIKE_EASE:   # (R10: GSTAMP still; JUNCTION's strike alone eased)
                         p.iconst(12, EASE_STAMP)
                         p.if_(10, "EQ", 12, lambda: (p.lsh(12, 8, -2), p.iop(8, 8, "-", 12)), kind="i")
                     else:

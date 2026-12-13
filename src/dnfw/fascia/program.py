@@ -3549,7 +3549,12 @@ class FP(Gen):
                 j_all()
         self.jloop(j, need_j=True)
         self.iset(ci("best"), L.A["OA"])
-        self.done_body()
+        if DEADLINE and DEAD_GATES and not POST_AHEAD and not p.run:
+            # (the Stability Auditor's F41: a block met inside the driven body left OA's tail as the last writer had it;
+            # its peak then set the body's level for the rest of the note. A met block keeps the last block's peak)
+            self.icmp(self.V("dead"), "EQ", 0, self.done_body)
+        else:
+            self.done_body()
 
     # -- the click (live.Click.block) --------------------------------------------------------
     def click(self) -> None:
@@ -4107,13 +4112,22 @@ class FP(Gen):
         def acc():
             self.set(wa("ss"), wa("ss") + J("BZ") * J("BZ"))
             self.set(wa("sw"), wa("sw") + J("E") * J("E"))
-        self.jloop(acc)
+        gated = DEADLINE and DEAD_GATES and not POST_AHEAD and not p.run
+        if gated:                               # (the Stability Auditor's F42: a block met inside WATR fed the level
+            self.icmp(V("dead"), "EQ", 0, lambda: self.jloop(acc))   # match its skin and not its wet: a gain burst next block)
+        else:
+            self.jloop(acc)
         self.set(c("w0"), Kc(1.0))
         self.cmp(wa("sw"), "GT", 1e-20, lambda: self.set(c("w0"), sqrt(wa("ss") * recip(wa("sw")))))
         self.set(c("w0"), mn(c("w0"), kf("GMAX")))                                # g
         self.iflag(wa("gok"), lambda: self.set(c("w1"), wa("g")), lambda: self.set(c("w1"), c("w0")))   # g0
-        self.set(wa("g"), c("w0"))
-        self.iset(wa("gok"), 1)
+        def keep_g():
+            self.set(wa("g"), c("w0"))
+            self.iset(wa("gok"), 1)
+        if gated:                               # (F42: a met block does not store it)
+            self.icmp(V("dead"), "EQ", 0, keep_g)
+        else:
+            keep_g()
         self.iflag(wa("amtok"), lambda: self.set(c("tmp6"), wa("amt")), lambda: self.set(c("tmp6"), c("tmp5")))  # a0
         self.set(wa("amt"), c("tmp5"))
         self.iset(wa("amtok"), 1)
@@ -4186,8 +4200,11 @@ def fascia_floor(p, t_word: int, floor: int) -> None:
         p.iop(11, 11, "AND", 12)
 
         def measured():
-            p.lsh(12, 11, -2)
-            p.iop(13, 11, "+", 12)             # x 1.25
+            if G.FSTRIKE_GROW:
+                p.lsh(12, 11, -2)
+                p.iop(13, 11, "+", 12)         # x 1.25
+            else:                              # (the auditor's F43: as measured; its checks cut an under-guess)
+                p.e("R13 = PASS R11;")
         p.ifz(11, "NE", measured)
     p.if_(12, "EQ", 4, mine, kind="i")
 
