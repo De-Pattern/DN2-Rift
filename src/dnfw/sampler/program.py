@@ -3103,7 +3103,11 @@ def tdm_tx(p: Prog, L: Layout) -> None:
         p.iconst(12, 0xFFFF)
         p.iop(8, 8, "AND", 12)
         p.st(SM.LINK_BUF + 4 * 44, 8)
-        p.iconst(0, 45)
+        # stabilization (the Stability Auditor's report 11, Ask 3): unit 45, the stock's tail's last reading / 16
+        # (guard.TAIL_R1, raw: TAIL is its held peak, eased), so the FUNC line shows the peak and what a frame reads now
+        if G.TAIL_RAW:
+            word16(G.TAIL_R1, 45)
+        p.iconst(0, 46 if G.TAIL_RAW else 45)
         p.st(K["u"], 0)
 
         def zero():
@@ -3117,7 +3121,7 @@ def tdm_tx(p: Prog, L: Layout) -> None:
             p.iconst(12, 1)
             p.iop(0, 12, "+", 0)
             p.st(K["u"], 0)
-        p.loop(K["v"], SM.TX_UNITS - 1 - 44, zero)
+        p.loop(K["v"], SM.TX_UNITS - 1 - (45 if G.TAIL_RAW else 44), zero)
         _tx_out(p, K)
 
     def busy():

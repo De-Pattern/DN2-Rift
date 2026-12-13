@@ -131,6 +131,9 @@ DROPS = TRIGNOW                  # stabilization (the Stability Auditor's F4): s
 # reading (zero at load). Off: the v0.32 rule, byte for byte. 0x2DE17C: checked free (test/test_guard_words.py).
 TAIL_TWO = False
 TAIL_R1 = 0x2DE17C
+# stabilization (report 11, Ask 3): TAIL_R1 holds the last valid reading always (not only with TAIL_TWO), sent as the
+# idle packet's unit 45 for the FUNC line. False: v0.57's (TAIL_R1 only with TAIL_TWO; unit 45 zero)
+TAIL_RAW = True
 # stabilization (the Stability Auditor's F21, 2026-12-11): quiet_rest's count, set once a block by the walk: the second
 # (perc.program.RIFT_QUIET_BLOCKS) while the guard left nothing out on the last block, MNM_QUIET_BLOCKS (43 ms) when it
 # did (SKIPS moved since SKIPS_PREV). A silent released voice then gives its time back at once on a full frame, and a
@@ -470,6 +473,8 @@ def tail_limit(p) -> None:
         p.ld(10, TAIL_R1)
         p.st(TAIL_R1, 8)
         p.iop(8, 8, "MIN", 10)                 # a reading counts only as far as the last one reached too
+    elif TAIL_RAW:
+        p.st(TAIL_R1, 8)                       # (Ask 3: the reading itself, for the FUNC line)
     p.ld(10, TAIL)
     p.iop(8, 8, "MAX", 10)
     p.st(TAIL, 8)

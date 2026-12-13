@@ -173,6 +173,10 @@
     "0x2de174"
    ],
    [
+    "0x2de17c",
+    "0x2de180"
+   ],
+   [
     "0x2def00",
     "0x2df8e0"
    ],
@@ -1098,6 +1102,12 @@
    "lo": "0x2de0e0",
    "hi": "0x2de0e4",
    "why": "RIFT v0.58: guard.RES_I (free in RIFT) holds the POSTC word's address across the post stage"
+  },
+  {
+   "object": "smp",
+   "lo": "0x2de17c",
+   "hi": "0x2de180",
+   "why": "stabilization (report 11, Ask 3): guard.TAIL_R1, the stock tail's last reading, stored by tail_limit and sent as the idle packet's unit 45 (guard.TAIL_RAW)"
   }
  ]
 }

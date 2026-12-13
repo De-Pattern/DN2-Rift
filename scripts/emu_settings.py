@@ -83,6 +83,8 @@ def func_line(machine, panel, lay, screens):
     gt = [270_000 // 16, 222_000 // 16, 193_000 // 16, 0x8000 - 12_000 // 16]
     machine.write(lay["smp_gtime"], b"".join(v.to_bytes(2, "big") for v in gt))
     w("smp_limit_lo", 270_000 // 16, 2)
+    if "smp_tail_raw" in lay:                           # (report 11, Ask 3: the tail's last reading, three digits)
+        w("smp_tail_raw", 344_000 // 16, 2)
     w("smp_kills", 4321, 2)
     w("smp_blown_count", 0, 4)
     panel.settle(6_000_000)
@@ -93,7 +95,8 @@ def func_line(machine, panel, lay, screens):
     if "smp_drops" in lay:
         w("smp_drops", 0, 2)
     for name, (sym, v, size) in {"lo": ("smp_limit_lo", 150_000 // 16, 2), "wipe": ("smp_blown_count", 1500, 4),
-                                 "tail": ("smp_gtime", None, 0), "drop": ("smp_drops", 1234, 2)}.items():
+                                 "tail": ("smp_gtime", None, 0), "raw": ("smp_tail_raw", 251_000 // 16, 2),
+                                 "drop": ("smp_drops", 1234, 2)}.items():
         if sym not in lay:
             continue
         if sym == "smp_gtime":
@@ -108,10 +111,11 @@ def func_line(machine, panel, lay, screens):
     check("FUNC held on RIFT SETTINGS: the timing lines in place of the page's own", bool(shots["held"]) and shots["held"] != shots["off"],
           "the screen did not change")
     for name, label in (("lo", "LIMIT's lowest (LO)"), ("wipe", "the voices wiped (WIPE)"), ("tail", "the stock's tail (TAIL)"),
-                        ("drop", "the struck notes dropped (DROP)")):
+                        ("raw", "the tail's last reading (T held/raw)"), ("drop", "the struck notes dropped (DROP)")):
         if name not in shots:
             continue
-        prev = {"lo": "held", "wipe": "lo", "tail": "wipe", "drop": "tail"}[name]
+        order = [n for n in ("held", "lo", "wipe", "tail", "raw", "drop") if n in shots]
+        prev = order[order.index(name) - 1]
         check(f"FUNC held: {label} drawn (its word changed alone changes the screen)", shots[name] != shots[prev],
               "the screen did not change")
     check("FUNC let go: the page's own lines back", bool(shots["off"]) and shots["let_go"] == shots["off"], "the screen differs")

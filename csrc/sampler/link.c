@@ -325,6 +325,7 @@ volatile u32 smp_load_peak __attribute__((section(".data"))) = 0;
  * packet before, each in cycles / 16 (RIFT SETTINGS shows them with FUNC held) */
 volatile u16 smp_vcost[16] __attribute__((section(".data")));
 volatile u16 smp_gtime[4] __attribute__((section(".data")));
+volatile u16 smp_tail_raw __attribute__((section(".data")));
 /* stabilization (the audit's F3, 2026-12-11): LIMIT's lowest since FUNC went down (/16), so a sag after one long frame shows */
 volatile u16 smp_limit_lo __attribute__((section(".data"))) = 0xFFFFu;
 volatile u16 smp_drops __attribute__((section(".data")));
@@ -586,6 +587,7 @@ void smp_tdm(u32 h)
         smp_gtime_seen = periods | 1u;
         smp_kills = v[43];                      /* RIFT v0.51 (the v0.50 review's D-B4): the deadline's kills since power-on */
         smp_drops = v[44];                      /* stabilization (the audit's F4): struck notes dropped since power-on */
+        smp_tail_raw = v[45];                   /* stabilization (report 11, Ask 3): the stock's tail's last reading / 16 */
         smp_blown_mask |= v[19];                /* v0.34: the output guard's record */
         if (v[22] != smp_blown_count) {
             smp_blown_count = v[22];
