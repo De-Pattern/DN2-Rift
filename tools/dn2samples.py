@@ -59,6 +59,7 @@ HEADER = bytes([0xF0, 0x00, 0x20, 0x3C, 0x7D, 0x01])
 HELLO, WRITE, STATUS, CLEAR, SAVE, LOAD, FORGET, BEGIN, END, DIR = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 # v0.31 (sample link 5): the +Drive's library (csrc/sampler/lib.c); replies little-endian
 L_INFO, L_FOLDER, L_BEGIN, L_WRITE, L_END, L_LIST, L_DELETE, L_FOLDERS = 16, 17, 18, 19, 20, 21, 22, 23
+L_TREE, L_READ, L_ENTRY = 31, 34, 35                                 # v0.59 (link 9): the export
 STATUS_TEXT = {0: "ok", 1: "refused", 2: "unknown command", 3: "the +Drive refused the write"}
 DSP_RATE = 48000
 LINK_BYTES_PER_S = 24 * 1500
@@ -388,6 +389,83 @@ def lib_send(link, paths, folder, chunk):
         print(f"  {name.decode():35s} {len(s) / r:6.2f} s  -> entry {idx} ({len(data) / max(dt, 1e-3) / 1024:.0f} KB/s)")
 
 
+def lib_paths(link):
+    """v0.59: each folder's path (\"PACK/KICKS\"), from FOLDERS' names and TREE's parents"""
+    folders = []
+    for f0 in range(0, 128, 4):
+        p = link.call(L_FOLDERS, bytes([f0]))
+        for j in range(4):
+            folders.append(p[24 * j:24 * j + 24].split(b"\0")[0].decode("ascii", "replace"))
+    par = []
+    for f0 in (0, 64):
+        t = link.call(L_TREE, bytes([f0]))
+        par += list(t[1:65])
+    out = []
+    for f in range(len(folders)):
+        parts, g, seen = [], f, 0
+        while 0 <= g < len(folders) and seen < 8:
+            parts.append(folders[g] or f"FOLDER{g}")
+            g = par[g] if g < len(par) and par[g] != 0xFF else -1
+            seen += 1
+        out.append("/".join(reversed(parts)))
+    return out
+
+
+def wav_bytes(frames: bytes, fmt: int, rate: int) -> bytes:
+    """a mono WAV: int16 PCM (fmt 1, as the library holds sends and recordings) or 32-bit float (fmt 0)"""
+    if fmt:
+        tag, bits, ext = 1, 16, b""
+    else:
+        tag, bits, ext = 3, 32, b""
+    ba = bits // 8
+    fmt_chunk = struct.pack("<HHIIHH", tag, 1, rate, rate * ba, ba, bits)
+    return (b"RIFF" + struct.pack("<I", 4 + 8 + len(fmt_chunk) + 8 + len(frames)) + b"WAVE"
+            + b"fmt " + struct.pack("<I", len(fmt_chunk)) + fmt_chunk + b"data" + struct.pack("<I", len(frames)) + frames)
+
+
+def lib_get(link, picks, out_dir):
+    """v0.59 (link 9): copy samples from the +Drive's library to OUT_DIR as WAVs, each in its folder's path.
+    PICKS: entry numbers, folder paths (everything inside), or nothing (everything). Read only on the instrument."""
+    if getattr(link, "proto", 0) < 9:
+        raise SystemExit("the export needs RIFT v0.59 or later on the instrument (sample link 9)")
+    paths = lib_paths(link)
+    want = []
+    for idx, fo, nm, fr in lib_list(link):
+        e = link.call(L_ENTRY, struct.pack("<H", idx))
+        fold = e[13]
+        path = paths[fold] if fold < len(paths) else fo
+        if picks and not any(x == str(idx) or path.upper() == x.upper().strip("/")
+                             or path.upper().startswith(x.upper().strip("/") + "/") for x in picks):
+            continue
+        want.append((idx, path, nm, e))
+    print(f"{len(want)} sample(s) to {out_dir}")
+    for idx, path, nm, e in want:
+        frames, ratio = struct.unpack_from("<If", e, 4)
+        fmt, total = e[12], frames * (2 if e[12] else 4)
+        rate = max(1000, round(ratio * DSP_RATE))
+        data, o, t0 = bytearray(), 0, time.time()
+        while o < total:
+            d = link.call(L_READ, struct.pack("<HI", idx, o))
+            if not d:
+                raise SystemExit(f"  {nm}: the instrument stopped answering at byte {o}")
+            data += d
+            o += len(d)
+        if lib_adler(bytes(data)) != struct.unpack_from("<I", e, 16)[0]:
+            print(f"  {nm}: its check does not match (read again)")
+            continue
+        safe = "".join(ch if ch.isalnum() or ch in " -_.()" else "_" for ch in nm).strip() or f"SAMPLE{idx}"
+        d_ = pathlib.Path(out_dir, *[q for q in path.split("/") if q])
+        d_.mkdir(parents=True, exist_ok=True)
+        f_ = d_ / f"{safe}.wav"
+        n_ = 2
+        while f_.exists():
+            f_ = d_ / f"{safe} ({n_}).wav"
+            n_ += 1
+        f_.write_bytes(wav_bytes(bytes(data), fmt, rate))
+        dt = max(time.time() - t0, 1e-3)
+        print(f"  {path + '/' + nm:50s} {frames / rate:6.2f} s  -> {f_} ({total / dt / 1024:.0f} KB/s)")
+
+
 def lib_list(link):
     names = []
     folders = []
@@ -418,7 +496,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=("hello", "send", "status", "clear", "build", "save", "load", "forget", "dir",
-                                        "lib-info", "lib-send", "lib-list", "lib-delete"))
+                                        "lib-info", "lib-send", "lib-list", "lib-delete", "lib-get"))
     ap.add_argument("--folder", default="INCOMING", help="lib-send: the library folder (made if new)")
     ap.add_argument("--keep", action="store_true", help="send: then save on the +Drive")
     ap.add_argument("files", nargs="*")
@@ -463,6 +541,8 @@ def main(argv=None):
                       f"the region is about {free_gb:.1f} GB")
             elif a.command == "lib-send":
                 lib_send(link, wav_list(a.files), a.folder, a.chunk)
+            elif a.command == "lib-get":                   # v0.59: the export (entries, folder paths, or all)
+                lib_get(link, a.files, a.out or ".")
             elif a.command == "lib-list":
                 for idx, fo, nm, fr in lib_list(link):
                     print(f"  {idx:4d}  {fo:16s} {nm:35s} {fr / DSP_RATE:7.2f} s")
