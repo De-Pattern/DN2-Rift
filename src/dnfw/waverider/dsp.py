@@ -918,18 +918,8 @@ def section7_idle_only(stock: bytes) -> bytes:
 
 
 def _state_block() -> bytes:
-    """the state block (zeros), but for RIFT v0.58's guard.POSTC words (fascia.program.post_gate): each slot's FASCIA
-    post stage expected at POST_FIRST until it is measured"""
-    b = bytearray(STATE_BYTES)
-    from ..perc import guard as _G
-    from ..fascia import program as _FP
-    if _FP.DEAD_GATES and _FP.DEADLINE and _FP.POST_AHEAD:
-        for t in range(16):
-            off = _G.POSTC + 4 * t - STATE_DM
-            assert 0 <= off < STATE_BYTES
-            b[off:off + 4] = _FP.POST_FIRST.to_bytes(4, "little")
-    return bytes(b)
-
+    """the state block (zeros; v0.58's POSTC words, for the post stage's test ahead, went with POST_AHEAD in v0.59)"""
+    return bytes(STATE_BYTES)
 
 def section7(stock: bytes) -> bytes:
     """DN2 1.11's section 7 -> the mod's. Refuses anything else."""
