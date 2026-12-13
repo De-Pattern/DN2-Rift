@@ -1,0 +1,6 @@
+active track 1; picks [2, 18, 0]
+  start: kit type 0 (row 0 is type 0); frame machine word 1; every track's: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    after pick 0 (type 2), before the trigger: frame machine word over 3 periods [1, 1, 1]
+    pick 0 (type 2): every slot's frame word at the end of the hold [2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; the source bytes [2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; 8 periods after the release [2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    pick 0: each slot's buffer peak over the hold [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  FAIL  pick 0: type 2: kit 2, frame [2], trigger in 1 periods, heard in 0/8

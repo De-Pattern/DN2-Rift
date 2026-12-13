@@ -1,0 +1,559 @@
+{
+ "emulated_emac": [
+  {
+   "period": 4,
+   "phase": "before",
+   "level_slot0": 726,
+   "volume_slot0": 1794,
+   "filter_freq_slot0": 1371,
+   "amp_decay_slot0": 904,
+   "machine_slot0": 1,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 5,
+   "phase": "before",
+   "level_slot0": 736,
+   "volume_slot0": 1358,
+   "filter_freq_slot0": 1038,
+   "amp_decay_slot0": 684,
+   "machine_slot0": 1,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 6,
+   "phase": "before",
+   "level_slot0": 741,
+   "volume_slot0": 1146,
+   "filter_freq_slot0": 876,
+   "amp_decay_slot0": 578,
+   "machine_slot0": 1,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 7,
+   "phase": "held",
+   "level_slot0": 743,
+   "volume_slot0": 16256,
+   "filter_freq_slot0": 12428,
+   "amp_decay_slot0": 8192,
+   "machine_slot0": 2,
+   "trig_masks": [
+    1,
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "period": 8,
+   "phase": "held",
+   "level_slot0": 744,
+   "volume_slot0": 8372,
+   "filter_freq_slot0": 6400,
+   "amp_decay_slot0": 4219,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 9,
+   "phase": "held",
+   "level_slot0": 745,
+   "volume_slot0": 4548,
+   "filter_freq_slot0": 3477,
+   "amp_decay_slot0": 2292,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 10,
+   "phase": "held",
+   "level_slot0": 745,
+   "volume_slot0": 2693,
+   "filter_freq_slot0": 2059,
+   "amp_decay_slot0": 1357,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 11,
+   "phase": "held",
+   "level_slot0": 745,
+   "volume_slot0": 1794,
+   "filter_freq_slot0": 1371,
+   "amp_decay_slot0": 904,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 12,
+   "phase": "held",
+   "level_slot0": 746,
+   "volume_slot0": 1358,
+   "filter_freq_slot0": 1038,
+   "amp_decay_slot0": 684,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 13,
+   "phase": "released",
+   "level_slot0": 746,
+   "volume_slot0": 1146,
+   "filter_freq_slot0": 876,
+   "amp_decay_slot0": 578,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    1,
+    0,
+    1
+   ]
+  },
+  {
+   "period": 14,
+   "phase": "released",
+   "level_slot0": 746,
+   "volume_slot0": 1044,
+   "filter_freq_slot0": 798,
+   "amp_decay_slot0": 526,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 15,
+   "phase": "released",
+   "level_slot0": 746,
+   "volume_slot0": 994,
+   "filter_freq_slot0": 760,
+   "amp_decay_slot0": 501,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 16,
+   "phase": "released",
+   "level_slot0": 746,
+   "volume_slot0": 970,
+   "filter_freq_slot0": 741,
+   "amp_decay_slot0": 489,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 17,
+   "phase": "released",
+   "level_slot0": 746,
+   "volume_slot0": 958,
+   "filter_freq_slot0": 732,
+   "amp_decay_slot0": 483,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 18,
+   "phase": "released",
+   "level_slot0": 746,
+   "volume_slot0": 952,
+   "filter_freq_slot0": 728,
+   "amp_decay_slot0": 480,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 19,
+   "phase": "released",
+   "level_slot0": 746,
+   "volume_slot0": 950,
+   "filter_freq_slot0": 726,
+   "amp_decay_slot0": 478,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 20,
+   "phase": "released",
+   "level_slot0": 746,
+   "volume_slot0": 948,
+   "filter_freq_slot0": 725,
+   "amp_decay_slot0": 478,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "smoother_model": [
+  {
+   "period": 4,
+   "phase": "before",
+   "level_slot0": 3616,
+   "volume_slot0": 32512,
+   "filter_freq_slot0": 24855,
+   "amp_decay_slot0": 16384,
+   "machine_slot0": 1,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 5,
+   "phase": "before",
+   "level_slot0": 4276,
+   "volume_slot0": 32512,
+   "filter_freq_slot0": 24855,
+   "amp_decay_slot0": 16384,
+   "machine_slot0": 1,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 6,
+   "phase": "before",
+   "level_slot0": 4915,
+   "volume_slot0": 32512,
+   "filter_freq_slot0": 24855,
+   "amp_decay_slot0": 16384,
+   "machine_slot0": 1,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 7,
+   "phase": "held",
+   "level_slot0": 5536,
+   "volume_slot0": 32512,
+   "filter_freq_slot0": 24855,
+   "amp_decay_slot0": 16384,
+   "machine_slot0": 2,
+   "trig_masks": [
+    1,
+    0,
+    1,
+    0
+   ]
+  },
+  {
+   "period": 8,
+   "phase": "held",
+   "level_slot0": 25600,
+   "volume_slot0": 32512,
+   "filter_freq_slot0": 24855,
+   "amp_decay_slot0": 16384,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 9,
+   "phase": "held",
+   "level_slot0": 25600,
+   "volume_slot0": 32512,
+   "filter_freq_slot0": 24855,
+   "amp_decay_slot0": 16384,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 10,
+   "phase": "held",
+   "level_slot0": 25600,
+   "volume_slot0": 32512,
+   "filter_freq_slot0": 24855,
+   "amp_decay_slot0": 16384,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 11,
+   "phase": "held",
+   "level_slot0": 25600,
+   "volume_slot0": 32512,
+   "filter_freq_slot0": 24855,
+   "amp_decay_slot0": 16384,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 12,
+   "phase": "held",
+   "level_slot0": 25600,
+   "volume_slot0": 32512,
+   "filter_freq_slot0": 24855,
+   "amp_decay_slot0": 16384,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 13,
+   "phase": "held",
+   "level_slot0": 25600,
+   "volume_slot0": 32512,
+   "filter_freq_slot0": 24855,
+   "amp_decay_slot0": 16384,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 14,
+   "phase": "held",
+   "level_slot0": 25600,
+   "volume_slot0": 32512,
+   "filter_freq_slot0": 24855,
+   "amp_decay_slot0": 16384,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 15,
+   "phase": "released",
+   "level_slot0": 25600,
+   "volume_slot0": 32512,
+   "filter_freq_slot0": 24855,
+   "amp_decay_slot0": 16384,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    1,
+    0,
+    1
+   ]
+  },
+  {
+   "period": 16,
+   "phase": "released",
+   "level_slot0": 25600,
+   "volume_slot0": 32512,
+   "filter_freq_slot0": 24855,
+   "amp_decay_slot0": 16384,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 17,
+   "phase": "released",
+   "level_slot0": 25600,
+   "volume_slot0": 32512,
+   "filter_freq_slot0": 24855,
+   "amp_decay_slot0": 16384,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 18,
+   "phase": "released",
+   "level_slot0": 25600,
+   "volume_slot0": 32512,
+   "filter_freq_slot0": 24855,
+   "amp_decay_slot0": 16384,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 19,
+   "phase": "released",
+   "level_slot0": 25600,
+   "volume_slot0": 32512,
+   "filter_freq_slot0": 24855,
+   "amp_decay_slot0": 16384,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 20,
+   "phase": "released",
+   "level_slot0": 25600,
+   "volume_slot0": 32512,
+   "filter_freq_slot0": 24855,
+   "amp_decay_slot0": 16384,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 21,
+   "phase": "released",
+   "level_slot0": 25600,
+   "volume_slot0": 32512,
+   "filter_freq_slot0": 24855,
+   "amp_decay_slot0": 16384,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "period": 22,
+   "phase": "released",
+   "level_slot0": 25600,
+   "volume_slot0": 32512,
+   "filter_freq_slot0": 24855,
+   "amp_decay_slot0": 16384,
+   "machine_slot0": 2,
+   "trig_masks": [
+    0,
+    0,
+    0,
+    0
+   ]
+  }
+ ],
+ "prediction_halved": {
+  "a": 0.4850006103515625,
+  "fixed_point_fraction": 0.02912506296109745,
+  "volume_from_7f00": [
+   16256,
+   8372,
+   4548,
+   2693,
+   1794,
+   1358,
+   1146
+  ]
+ }
+}

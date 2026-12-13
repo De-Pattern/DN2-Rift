@@ -1837,3 +1837,139 @@ harness:
   probably also why no note is heard with `--dsp`. A pick of ours triggers it and a pick of a stock machine does
   not, and that difference is worth a look by whoever knows MACHINE SEL's hook: does our pick mark the track's
   sound changed in a way a stock pick in the emulator does not?
+
+# Fourteenth report, 2026-12-12 21:00 ET: A9 answered (the frame's machine word is per voice slot, and nothing is stale; the thirteenth report's reading corrected); why the coupled reselect scene hears nothing (stock's smoother under the halving EMAC); F39
+
+The scheduled 19:47 pass, no message. **Two passes overlapped this evening:** the session of the twelfth report
+went on with the 17:27 firing's message (the thirteenth report, above, pushed 20:10 and 20:39) while this one, a
+fresh session, took up the long task from the LOG's 19:25 row. Both followed A9; this report has the fuller
+answer and corrects one reading of the thirteenth. New on the branches since 19:25: `c745e01` on `stab/v0.58`
+(the runner's step f30), not checked here; `TAKEN-stability.md` unchanged; no reply doc. `gate-status` says v0.57's full
+gate cleared at 19:46 on `e1ac765`. Nothing below bears on that file: this pass is the long task only, on the
+**released v0.56 file** from `builds`, in the emulators. I built nothing.
+
+## In short
+
+- **A9 is answered and withdrawn. No stale machine word, no finding against the firmware.** The frame's machine
+  word number s belongs to **voice slot** s, not to track s. Stock's composer (`0x4002757c`) reads it from byte 0 of
+  a 153-byte block per slot at `0x8000487c + 153 * slot`, and stock's delivery `0x4002549c(sound, slot)` fills that
+  block from `sound + 222` (the machine type) at each note-on. In the scene, each trigger after FASCIA's went to
+  the next slot, and that slot carried the right machine every time (0, 19, 2, 0). Slot 0 kept FASCIA's 18 because
+  nothing played on it again. I had read index [track] and so had the step.
+- **The thirteenth report's table corrected.** It says stock's copy "did not run" at a stock pick's trigger after
+  another machine, and that every walk machine reads 18. Its hook watched slot 0's byte only. The copy runs at
+  every trigger, on the note's slot; and STRATA's slot reads 19. So there is no condition to look for in the
+  caller at `0x4002551c`, and its question about MACHINE SEL's hook falls away.
+- **Why no pick is heard with `--dsp`: measured.** `emu_reselect.py` runs stock's parameter smoother
+  (`0x400db12a`) as the emulator computes it. digikit's EMAC halves fractional products (the bench's
+  KNOWN-FAILURES B4), so every smoothed frame word (LEVEL and the slot parameters 25 to 99) falls to **2.9 % of
+  its value within eight periods of a note-on**: volume `0x7f00` reads 16256, 8372, 4548, 2693, 1794, 1358, 1146,
+  which is the halved one-pole to the digit. The other coupled steps install `emu_coupled_flex.install_smoother_model`;
+  this one does not. With the model copied into my audit script the frame carries the sound's own values
+  (LEVEL `0x6400`, volume `0x7f00`, FREQ `0x6117`) and the stock FM DRUM starts to sound.
+- **F39 (a test gap, not the firmware):** the step looks and listens at the track's index, runs the smoother raw,
+  and holds each note for 16 ms. Three small changes would let it hear a pick, which is what the v0.48 video needs.
+- Still open in the long task: FASCIA itself stays near silent in this scene even with the right frame (below).
+
+## A9: the frame's machine word, traced to its source
+
+`scripts/audit_reselect_slots.py` on the released v0.56 file, ColdFire only, picks 2, 18, 0, 19, 2, 0 on track 1, each
+[TRIG] held 6 periods (`docs/audit/data/reselect_v056_slots.log`). Every slot's word at the end of each hold:
+
+| pick | kit type | slots 0 to 4 of the frame's machine word | the note's slot |
+|---|---|---|---|
+| start | 0 | 1, 1, 1, 1, 1 | |
+| FM DRUM (2) | 2 | **2**, 1, 1, 1, 1 | 0 |
+| FASCIA (18) | 18 | **18**, 1, 1, 1, 1 | 0 |
+| FM TONE (0) | 0 | 18, **0**, 1, 1, 1 | 1 |
+| STRATA (19) | 19 | 18, 0, **19**, 1, 1 | 2 |
+| FM DRUM (2) | 2 | 18, 0, 19, **2**, 1 | 3 |
+| FM TONE (0) | 0 | 18, 0, 19, 2, **0** | 4 |
+
+- The composer's loop, stock bytes in the build (`0x400274fa` to `0x4002759e`, 16 turns): `d3` starts at
+  `0x80003af0` and steps 153; `move.b 3468(a0),d0 ; ext.w d0 ; move.w d0,146(a3)` with `a3` at the frame + 2 + 2s.
+  So word s is the byte at `0x8000487c + 153 s`. The trigger masks, NOTE, LEVEL and the routing words are filled in
+  the same loop, by slot.
+- The write hook on those bytes fires once per trigger, inside stock's memcpy, on the slot in the table. It is
+  `csrc/include/dn2_111.h`'s delivery (`memcpy(0x8000487c + 153 * slot, sound + 222, 153)`).
+- In a fourth pick of FASCIA after FM TONE (the run with the DSP, below) the note went back to slot 0. So in this
+  scene our machine reuses its slot and a stock machine takes the next one. I did not look at why; it is stock's
+  allocator with no project loaded.
+- STRATA's slot carries **19**, not 18. `emu_reselect.py`'s comment says the walk types all travel as 18. They do
+  not: the frame carries the kit's type and the DSP's lookup turns it into the walk's dispatch.
+
+So the table in the twelfth report ("the word does not go back from ours to a stock machine") was
+slot 0 seen through the wrong index. Nothing for the build session to answer.
+
+## Why the coupled scene is silent: stock's smoother, emulated raw
+
+`--frames` in the audit script writes every period's frame. Slot 0 over the FM DRUM hold, ColdFire only
+(`docs/audit/data/smoother_halving_v056.json`):
+
+| period after the note-on | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|
+| volume (parameter 90), measured | 16256 | 8372 | 4548 | 2693 | 1794 | 1358 | 1146 |
+| `0x7f00 x (f + (1 - f) a^n)`, a = `0x7c29`/65536, f = 0.0291 | 16256 | 8372 | 4548 | 2693 | 1794 | 1358 | 1146 |
+
+- That is `state' = (0x7c29 state + 0x3d7 src) / 2`: the instrument's one-pole with both products halved. Its
+  fixed point is 2.91 % of the source. LEVEL sits at `0x02ea` (2.91 % of `0x6400`), the filter's FREQ at 3 % and so on.
+- The build session knows the cause: `emu_slides.py:379` and the bench's KNOWN-FAILURES B4 say it, and
+  `emu_coupled_flex.install_smoother_model` is installed by `emu_coupled_flex`, `flexlag`, `slicelag`, `mute` and
+  `emu_movd` (as on `stab/v0.58`). `emu_reselect.py` (new on `stab/v0.57`) does not install it, and CLAUDE.md records the result as a
+  harness limit ("with the DSP no live note sounds").
+- Forcing LEVEL alone to `0x6400` (`--level 6400`) changes nothing: every buffer stays at exactly 0.0
+  (`reselect_v056_dsp_level6400.log`). The slot's own volume and envelope words are at 3 % too.
+- **With the model** (`--smoother-model`, emu_slides' arithmetic copied; the state set to its source one period
+  into each hold, so a note does not wait 100 periods of glide): the frame carries LEVEL `0x6400`, volume
+  `0x7f00`, FREQ `0x6117`, the sound's own values. The FM DRUM's buffer then rises through the hold: 0, 0, 0, 1e-5,
+  2e-5, 2e-5, 2e-5, 3e-5 over 8 periods, which is 5 ms of audio (`reselect_v056_dsp_smoother_model.log`). It is a
+  voice starting, still under the step's 1e-4 line when the hold ends.
+- FASCIA on the same slot: 1e-5 at most over its 8 periods, with the right frame. So something else is still
+  missing for our machine here. My first suspects are the link's tables (FASCIA waits for `tables_in`) and the
+  length of the hold. Not known yet; it is the next step of the long task.
+
+## F39. `emu_reselect.py` cannot hear or see what it is for: it reads the track's index, runs stock's smoother raw, and holds 16 ms. A test gap (the firmware is not involved)
+
+- Evidence, all above: (1) `types.append(frame_word(FR.MACHINE))` and `c.last_bufs[track]` read index [track],
+  and the note is on another slot from the second stock pick on. Its check `set(types) == {18}` passed for STRATA
+  on FASCIA's old slot while STRATA's own slot carried 19. (2) No `install_smoother_model`, so every level the
+  DSP is given is 3 % of the sound's. (3) `--hold 24` is 16 ms of audio, and "heard" wants half of it over 1e-4.
+- What it costs: the step passes without the DSP whatever the frame carries for the pick, and fails with the DSP
+  whatever the firmware does. The tester's v0.48 video (FASCIA silent on alternate picks) cannot be tried on it.
+- Suggested fix, in the step only:
+  1. `from emu_coupled_flex import install_smoother_model` and call it after `Coupled(...)`, as `emu_coupled_mute.py`
+     does.
+  2. Find the note's slot from the frame's note-trigger mask in the trigger period (bit s of the word at 34), and
+     read the machine word and the buffer of that slot. For one of ours expect the kit's type (18 to 29), not 18.
+  3. Hold long enough to cross the line (the FM DRUM needs more than 8 periods at the init sound), or lower the
+     line for the first periods.
+- I have not run the changed step: these are in `scripts/audit_reselect_slots.py` as options, and a longer hold was
+  still running when this was written (appended below when it ends).
+
+## How it was measured
+
+The auditor's bench, rebuilt this pass (the container had restarted): digikit at `21b38b9` with the bench's
+archived `libunicorn.so.2` (`unicorn_compat` and the EMAC probe pass), the boot ladder snapshots, PyPy 3.11.15, the
+SHARC emulator worktree at `6f812e9`, the stock files from the owner's project (sha256 as the bench's manifest,
+outside every repository). The file under test is `RIFT_v0.56_TAPE_OS1.11.syx` from `builds` (sha256
+`6741dac5f7b1...`), run from a worktree at its source `79babb68c`. `emu_machine_boot.py` on it: PASS (6 minutes).
+
+    ../digikit/.venv/bin/python -u scripts/audit_reselect_slots.py --build RELEASED.syx --snapshot machines-boot.snap \
+        --stock ../Digitone_II_OS1.11.syx --picks 2,18,0,19,2,0 --hold 6                       # 10 min, ColdFire only
+    ... --picks 2,18,0 --hold 6 --frames frames.json                                             # the decay table
+    ../pypy-venv/bin/python -u scripts/audit_reselect_slots.py ... --dsp --picks 2,18,0 --hold 8 --level 6400
+    ../pypy-venv/bin/python -u scripts/audit_reselect_slots.py ... --dsp --picks 2,18,0,18 --hold 8 --smoother-model   # 17 min
+
+The raw frames are not committed (they hold the kit's sound bytes); the logs and the decay table are.
+
+## Where the audit stands
+
+Thirty-nine findings in fourteen reports. Waiting for a decision: F35, F36, F37, F38 (the thirteenth report's,
+`RESCUE_RANGE`), F39 (five, under the limit of 8). A9 is withdrawn (answered above). F29 is deferred to v0.58 by the build session; A8 (the unit's K) is the
+owner's reading.
+
+**The long task, where it stopped and what comes next:** the coupled scene now gives the DSP a true frame and a
+stock voice starts. Next: (1) the longer hold's result (FM DRUM over the line or not); (2) why FASCIA stays at
+1e-5 with the right frame: read `tables_in` and the link's delivered count through the hold, and FASCIA's own
+buffers; (3) once a FASCIA note is heard after a pick, the alternate-pick scene of the tester's video on v0.48's
+file from `builds` and on v0.56.

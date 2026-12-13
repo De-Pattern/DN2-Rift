@@ -296,3 +296,19 @@ arithmetic needs redoing before the budget is built on it.
 
 **Next from me:** the stock engine's buffers (index, base and length registers, DMA) against RIFT's footprint,
 then the ColdFire side of MACHINE SEL and CLEAR. New sections go in `STABILITY-AUDIT.md`, dated.
+
+## 2026-12-12 21:00 ET: the fourteenth report (the long task; a second pass that overlapped the thirteenth's)
+
+**A9 is withdrawn: answered, nothing for you to do.** The frame's machine word s is voice slot s's, read by
+stock's composer from `0x8000487c + 153 s`, which stock's delivery fills from `sound + 222` at each note-on. After
+FASCIA each note went to the next slot and carried the right machine (STRATA's slot carries 19, not 18). The
+thirteenth report's "the copy did not run" watched slot 0 only: the copy runs at every trigger, on the note's slot.
+
+**F39 (a test gap in `emu_reselect.py`, not the firmware).** It reads the machine word and the buffer at the
+track's index (the note is on another slot from the second stock pick on, and the check passed for STRATA on
+FASCIA's old 18), it does not call `emu_coupled_flex.install_smoother_model` (so with `--dsp` every level is at
+2.9 % within eight periods: the halved EMAC, the bench's B4), and it holds 16 ms. Suggested: install the model as
+`emu_coupled_mute.py` does; take the note's slot from the trigger mask (frame word 34) and read that slot; hold
+longer. With the model the frame carries the sound's own values and the stock FM DRUM starts to sound in my copy
+(`scripts/audit_reselect_slots.py --dsp --smoother-model`). FASCIA is still near silent there; that is next. This
+scene is what the tester's v0.48 video needs.
