@@ -921,6 +921,63 @@ def _state_block() -> bytes:
     """the state block (zeros; v0.58's POSTC words, for the post stage's test ahead, went with POST_AHEAD in v0.59)"""
     return bytes(STATE_BYTES)
 
+# v0.59 (the Stability Auditor's seventeenth report, section 1): stock's reverb core (sw 0xb82d1a) and the three helpers
+# only it calls are dead in RIFT: their one reference from outside themselves is the call v0.21 made `JUMP MVERB_SW`
+# (MVERB_SITE_SW). Their bytes leave the image (3,888 bytes of the 1 MiB stream: budget stage 2's room). Each function's
+# first instruction becomes `JUMP (PC, 0)` (a trap: a wrong entry stops the DSP silently, never runs on into garbage)
+# and the rest is zero (fill blocks, free). The gate's SHARC parts assert no instruction inside them ever runs
+# (scripts/sharc_memmap.py, DEAD_CODE). Load addresses; the stock bytes are pinned by their sha256.
+DEAD_REVERB = True
+DEAD_REVERB_FUNCS = ((0x200053E0, 0x2000542E), (0x2000542E, 0x200054B6), (0x20005872, 0x20005A34), (0x20005A34, 0x20006776))
+DEAD_REVERB_SHA256 = "5f7d488648d0a13ae0ff64d65dac607f9ec93d9786798e49dd46b4812fd39496"
+DEAD_TRAP = bytes.fromhex("3e0700000000")        # JUMP (PC, 0)
+
+
+def dead_code_sw() -> list[tuple[int, int]]:
+    """the dead functions as short-word ranges [lo, hi) (what the SHARC runner's pc reads)"""
+    return [((lo - 0x20000000) // 2 + 0xB80000, (hi - 0x20000000) // 2 + 0xB80000) for lo, hi in DEAD_REVERB_FUNCS]
+
+
+def _drop_dead(stream: bytes, stock: bytes) -> bytes:
+    h = hashlib.sha256()
+    for lo, hi in DEAD_REVERB_FUNCS:
+        h.update(bootstream.read_span(stock, lo, hi - lo))
+    if h.hexdigest() != DEAD_REVERB_SHA256:
+        raise DspError("the stock reverb core's bytes are not the ones audited as dead")
+    zones = []
+    for lo, hi in DEAD_REVERB_FUNCS:                  # contiguous functions are one zone
+        if zones and zones[-1][1] == lo:
+            zones[-1][1] = hi
+        else:
+            zones.append([lo, hi])
+    out, off, touched = bytearray(), 0, 0
+    while off < len(stream):
+        code, target, count, _arg = struct.unpack_from("<4I", stream, off)
+        flags = (code >> 8) & 0xFF
+        has = not (flags & bootstream.FLAG_FILL) and not (flags & bootstream.FLAG_FINAL and count == 0)
+        n = 16 + (count if has else 0)
+        hit = has and flags == 0 and any(lo < target + count and target < hi for lo, hi in zones)
+        if hit:
+            pay = bytearray(stream[off + 16:off + n])
+            for lo, hi in zones:
+                a, b = max(lo, target), min(hi, target + count)
+                if a < b:
+                    pay[a - target:b - target] = bytes(b - a)
+            for lo, _hi in DEAD_REVERB_FUNCS:
+                if target <= lo and lo + 6 <= target + count:
+                    pay[lo - target:lo - target + 6] = DEAD_TRAP
+                    touched += 1
+            out += _blocks(target, bytes(pay))
+        else:
+            out += stream[off:off + n]
+        off += n
+        if flags & bootstream.FLAG_FINAL:
+            break
+    if touched != len(DEAD_REVERB_FUNCS):
+        raise DspError(f"the dead reverb core: {touched} of {len(DEAD_REVERB_FUNCS)} entries found in one payload block")
+    return bytes(out) + stream[off:]
+
+
 def section7(stock: bytes) -> bytes:
     """DN2 1.11's section 7 -> the mod's. Refuses anything else."""
     digest = hashlib.sha256(stock).hexdigest()
@@ -977,6 +1034,8 @@ def section7(stock: bytes) -> bytes:
     bootstream.write_span(out, l2_sw_to_load(MVERB_SITE_SW), obj["mverb_jump"])
     bootstream.write_span(out, sw_to_load(ROUTE_SITE_SW), obj["route_jump"])   # RIFT v0.44
     result = bytes(out)
+    if DEAD_REVERB:
+        result = _drop_dead(result, stock)
     walked = bootstream.walk(result)
     if not walked.complete or walked.stopped_at != len(result):
         raise DspError(f"the result does not walk as a boot stream ({walked.reason})")
