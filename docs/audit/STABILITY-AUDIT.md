@@ -2160,7 +2160,7 @@ unit risk, and that judgement is easier now, not harder.
 - Not run: the vibraphone and water-glass tables of F35 on the new tree (the build session's own numbers are in
   TAKEN), `RESCUE_PERIOD` (F38's fix, in `1a6bdcf`), step f30 (`c745e01`). For the next pass.
 
-# Fifteenth report, 2026-12-12 22:15 ET: `62240d2` checked (F40's fix holds where F40 was measured; the code's move is sound); F41
+# Fifteenth report, 2026-12-12 22:15 ET to 2026-12-13 00:25 ET: `62240d2` checked (F40's fix holds where F40 was measured; the code's move is sound); F41, F42, F43; the long task on v0.48's and v0.56's files
 
 A firing at 21:49 ET with no message, right after `c11096f` (your decisions on report 14, the correction and F40).
 New since my last row: `62240d2` and `c11096f` on `stab/v0.58`. Nothing new on `stab/v0.57` or `rc/v0.57`; no reply
@@ -2185,6 +2185,19 @@ doc. Every finding of mine has a decision. The container had restarted: the SHAR
   of the shared scratch array `OA` as the last writer left it, and `done_body` still takes the body's peak from
   it. The peak never falls within a note, so the body's level stays low for the rest of the note: BEND and COUP
   play wrong until the next strike. Measured; a two-line fix suggested.
+- **F42 (sound, OFF, since `b778442`):** a block cut inside WATR still feeds the note's level match; the wet's
+  gain jumps (to 16 when the strike's block is the one cut) and the next block bursts to the voice's limiter,
+  +10.7 dB against the clean note. Measured; a small fix suggested.
+- **F43 (function, SAFE, since `b778442`; the one to read first):** with strikes now kept, `FSTRIKE` asks a slot's
+  later notes for 1.25 x the first one's cost while the first was asked the floor. In a band of entries 16,000
+  cycles wide (tubular bell, K 1.3) the first note plays and no later note ever starts, with 70,000 cycles or
+  more of the frame unused. Your `fsingle` fell from 8 of 8 to 2 of 8 at ENTRY 120,000 at `b778442` (bisected).
+- **F38's fix checked in the model:** playing notes the new CONTOUR rule takes: 29 before, 2 now.
+- **The long task:** FASCIA's own voice read from the DSP after each of nine alternate picks on the released
+  v0.48 and v0.56 files: it starts after every FASCIA pick on both. The tester's video is not reproduced in an
+  empty frame; the next step is the same scene with the frame tight.
+- **`65d42e7` (F39's port), read at the end:** its "heard" can still be the note before's tail.
+- No unit risk in any of it.
 
 ## `62240d2` checked
 
