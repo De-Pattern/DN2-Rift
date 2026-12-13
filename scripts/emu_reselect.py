@@ -113,6 +113,7 @@ def main() -> int:
         snd = c.read(kit + 52 + 1163 * track, 1163)              # the track's sound after the pick (its parameters)
         pn.hold(key(25 + track), 1_000_000)
         types, trigs, peaks, slots = [], 0, [], []
+        own = []                                                   # (F39 follow-up: FASCIA's own voice on the note's slot)
         for k in range(a.hold):
             c.period()
             ns = note_slots()
@@ -121,6 +122,15 @@ def main() -> int:
                 slots = ns
             if slots:                                              # (the machine word of the note's slot, F39)
                 types.append(frame_word(FR.MACHINE, slots[0]))
+            if a.dsp and t == 18 and slots:
+                # (the Stability Auditor's note on 65d42e7: the track's buffer can hold the note before's tail; for a
+                # FASCIA pick read the note's own voice from the DSP: its slot `on`, its `blocks` counting, its `lim`)
+                from dnfw.fascia import program as FPG             # noqa: PLC0415
+                FL = FPG.layout()
+                s_ = slots[0]
+                vb = (FL.state if s_ < 8 else FL.state2) + FPG.STRIDE * (s_ & 7)
+                own.append((c.dsp_word(vb + 4 * FPG.VOICE["on"]), c.dsp_word(vb + 4 * FPG.VOICE["blocks"]),
+                            struct.unpack("<f", struct.pack("<I", c.dsp_word(vb + 4 * FPG.VOICE["lim"]) & 0xFFFFFFFF))[0]))
             if a.dsp:
                 try:
                     peaks.append(max((abs(x) for x in c.last_bufs[track]), default=0.0))
@@ -131,10 +141,14 @@ def main() -> int:
             c.period()
         heard = sum(1 for x in peaks if x and x > 1e-4)
         row = {"i": i, "want": t, "kit_type": got, "sound": snd.hex(), "frame_types": sorted(set(types)), "slots": slots, "trigger_periods": trigs,
-               "heard_periods": heard if a.dsp else None, "peaks": [round(x, 5) if x else x for x in peaks]}
+               "heard_periods": heard if a.dsp else None, "fascia_own": own, "peaks": [round(x, 5) if x else x for x in peaks]}
         # (F39: the note's slot carries the kit's type, 18..29 for ours too; the DSP's lookup turns it into the walk's
         # dispatch. Heard: a quarter of the hold over 1e-4 (the attack rises over the first periods))
         good = got == t and (set(types) == {t} or (t < 18 and len(set(types)) == 1)) and trigs >= 1 and (not a.dsp or heard >= a.hold // 4)
+        if a.dsp and t == 18:                                      # FASCIA's own voice: on, counting, sounding
+            ons = [x for x in own if x[0] == 1]
+            row_own = len(ons) >= a.hold // 2 and ons and ons[-1][1] > ons[0][1] and max(x[2] for x in ons) > 1e-3
+            good = good and bool(row_own)
         row["ok"] = good
         ok = ok and good
         out.append(row)
