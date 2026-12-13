@@ -113,3 +113,18 @@ voice heard whole on every block.
 | F34 the strike test refuses, not the deadline; two edge.md lines wrong | **taken**: edge.md corrected; admission work moves to the strike's expectation (F30 (3)) | |
 | Ask 2: 17 free words (COST_PERC's 16, GUARD+0x3C, RES_I) | **taken**: COST_PERC's words for STRIKE[t]; `test_guard_words` to check no object names the old array | |
 | Ask 3: the raw TAIL reading beside the held one | **taken** for v0.58 (TAIL_R1 stored always, shown on the FUNC line) if the image has room; the tester asked about USB/Overbridge/effects | |
+
+## Reports 12 and 13 (2026-12-12 18:29-21:15 ET; decided 2026-12-13 early)
+
+Note: `audit_post.py`'s default `--gmode 2` is GUARD OFF (SAFE 0, LOOSE 1, OFF 2), not SAFE; the reports' tables are OFF's
+unless they say otherwise. Re-measured here on both.
+
+| item | decision | why |
+|---|---|---|
+| F35 the post stage's test ahead never corrects itself (a refused slot silent; `fsingle` fails on the tip) | **taken** (v0.58, `b778442`): `fascia.program.POST_AHEAD` off, the auditor's fix 1: no cost word; the deadline checked before SHIFT and FOLD and every eighth sample of WATR, WATR's bands skipped on a met block. 3f66b31's `post_gate` kept behind the switch | measured (OFF): the vibraphone at K 1, ENTRY 140-200K: 5 of 5 notes, 38 blocks heard, 0 killed (tip: 0 of 5 from 185K); K 1.3, 152-188K: 5 of 5, 38 heard; water glass K 1.6, 112K/124K: 5 of 5, 37 heard, ends -19,936/-20,285 inside P - TAIL (tip: silent after 2 blocks; no gates: +3,611/+15,611) |
+| F36 a sounding voice's post stage not covered (six effects turned on in a note) | **taken** with F35, and **`guard.DEAD_RAN`**: a killed block keeps max(stored cost, what it ran), so a voice whose cost rose is left out after one cut instead of entered and cut every block | measured K 1.3, rise to 150/185/198K, six effects at block 13: OFF worst -14,987/-12,077/-3,594 (tip +25,670/+38,670); SAFE: one killed block, then left out (no time spent) |
+| F37 POST_CAP never applied | **moot** with POST_AHEAD off (no cost word) | |
+| F38 RESCUE_RANGE takes slow sounding orbits at RATIO 0 | **taken**, to try in the model and the DSP: the stillness counted over one period of the slower phase (never under 512); renders both ways for the owner | the owner's rule: at or below B3 every sample is v0.30's |
+| FSTRIKE attacked (holds); FTAG vs JUNCTION's tag | **taken**: an assert that JUNCTION's record stays under 127 | |
+| A9 the frame's machine word has one writer | noted; no change | |
+| The scene (F30 (4)) must listen | **taken**: runner step f30 reports blocks heard; the F35/F36 scenes run with `audit_post.py` (OFF and SAFE) | |
