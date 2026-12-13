@@ -1,0 +1,31 @@
+{
+ "which": "rift",
+ "stream_sha256": "a2c350670d32af9653661e725b1ce9bacf3c77ae5cc1a53e6e660e303630e765",
+ "stream_len": 1044562,
+ "machine_sha": "362c5e8ce6b3",
+ "ok": true,
+ "instructions": 5019618,
+ "halt": "return without followed call at 0x1c1733",
+ "wall_s": 108.1,
+ "hooked": 2029,
+ "ranges_sw": [
+  [
+   "0xb829f0",
+   "0xb82a17"
+  ],
+  [
+   "0xb82a17",
+   "0xb82a5b"
+  ],
+  [
+   "0xb82c39",
+   "0xb82d1a"
+  ],
+  [
+   "0xb82d1a",
+   "0xb833bb"
+  ]
+ ],
+ "hits": 0,
+ "hit_addresses": []
+}

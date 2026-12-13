@@ -1,0 +1,85 @@
+diff --git a/src/dnfw/fascia/program.py b/src/dnfw/fascia/program.py
+index 0b906e9..425c631 100644
+--- a/src/dnfw/fascia/program.py
++++ b/src/dnfw/fascia/program.py
+@@ -4160,6 +4160,15 @@ def fascia_floor(p, t_word: int, floor: int) -> None:
+                 p.e("R13 = PASS R11;")
+         p.ifz(11, "NE", measured)
+     p.if_(12, "EQ", 4, mine, kind="i")
++    if G.FKEPT_HALF:                           # AUDIT TRIAL: a strike refused last block, struck again as kept: half
++        p.ld(11, G.KEPT_NOW)
++        p.ld(12, t_word)
++        p.iconst(4, 1)
++        p.e("R4 = LSHIFT R4 BY R12;")
++        if p.run:
++            p.setR(4, 1 << (p.r[12] & 31))
++        p.iop(11, 11, "AND", 4)
++        p.ifz(11, "NE", lambda: p.lsh(13, 13, -1))
+ 
+ 
+ def voice(p: Prog, L: Layout, t: int | None = None) -> "FP":
+@@ -4544,7 +4553,8 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
+     SL_ = SP.Layout(L, _dsp.SILT_TABLES_DDR, _dsp.SILT_DELAY_DDR)
+     sg = []
+     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: sg.append(SP.voice(p, SL_)),
+-             rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=3, floor=LIGHT_FLOOR)
++             rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=3, floor=LIGHT_FLOOR,
++             floor_code=(lambda fl: G.kept_floor(p, L.C["t"], fl)) if G.SKEPT_HALF else None)
+     p.jump("", nxt)
+     p.place(lig)                               # RIFT: LIGATURE (type 21, dnfw.ligature.program)
+     tables_in(p, notready)                     # RIFT v0.41: LIGATURE's patches come over the link
+diff --git a/src/dnfw/perc/guard.py b/src/dnfw/perc/guard.py
+index cefe9e8..c74a6dd 100644
+--- a/src/dnfw/perc/guard.py
++++ b/src/dnfw/perc/guard.py
+@@ -177,6 +177,10 @@ FSTRIKE_CAP = True               # REVIEW-v0.58 G-B1: the kept strike only ever
+ FSTRIKE_EASE = True
+ FASCIA_WHOLE = True
+ WHOLE_FALLS = True
++FKEPT_HALF = False               # AUDIT TRIAL (the auditor's eighteenth report): a kept FASCIA strike asked half its floor
++STEAL_STRUCK = 0                 # AUDIT TRIAL: a walk voice left out this many blocks in a row within STRIKE_QUIET of a strike is stolen (0: off; tried at 2)
++DEAD_RAN_ALL = False             # AUDIT TRIAL (F47): a cut block's run is a floor of the kept cost for every machine with a deadline
++SKEPT_HALF = False               # AUDIT TRIAL (F48): a kept SILT strike asked half its floor (its own deadline cuts it)
+ WHOLE_BUMP = True
+ OFF_WORD = 0x25C4B0              # the frame's note-off word (perc.program.OFF_WORD, silt's, ligature's)
+ # (R-C1) after idle_load's state (dsp.IDLE_STATE_DM + IDLE_STATE_BYTES) and before PERC's (dsp.PERC_STATE_DM), inside
+@@ -1125,7 +1129,8 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
+                     p.ld(10, GSTAMP)           # of its cost: FASCIA's (stamp 1) R8 = max(the stored cost, what it ran);
+                     p.iconst(13, FSTAMP)       # the others as before (JUNCTION's and SILT's short notes end after a few
+                     if WHOLE_FALLS and WHOLE_BUMP:   # (F45: a cut block's cost kept half again, so the next try is ~26 blocks on)
+-                        p.if_(10, "EQ", 13, lambda: (p.lsh(12, 8, -1), p.iop(12, 12, "+", 8), p.iop(9, 9, "MAX", 12)), kind="i")
++                        p.if_(10, "EQ", 13, lambda: (p.lsh(12, 8, -1), p.iop(12, 12, "+", 8), p.iop(9, 9, "MAX", 12)),
++                              (lambda: p.iop(9, 9, "MAX", 8)) if DEAD_RAN_ALL else None, kind="i")
+                     else:
+                         p.if_(10, "EQ", 13, lambda: p.iop(9, 9, "MAX", 8), kind="i")   # blocks left out: dkept; R11: KILLS, kept)
+                 p.ifz(9, "NE", lambda: p.iop(8, 9, "MAX", 9))     # R8 = the stored cost (none: what it ran)
+@@ -1288,6 +1293,19 @@ def count_kill(p) -> None:
+     p.iop(13, 12, "+", 13)
+     p.st(KILLS, 13)
+ 
++def kept_floor(p, t_word: int, floor: int) -> None:
++    """AUDIT TRIAL (F48): R13 = FLOOR, halved for a strike struck again as kept (KEPT_NOW). Clobbers R4, R11, R12"""
++    p.iconst(13, floor)
++    p.ld(11, KEPT_NOW)
++    p.ld(12, t_word)
++    p.iconst(4, 1)
++    p.e("R4 = LSHIFT R4 BY R12;")
++    if p.run:
++        p.setR(4, 1 << (p.r[12] & 31))
++    p.iop(11, 11, "AND", 4)
++    p.ifz(11, "NE", lambda: p.lsh(13, 13, -1))
++
++
+ def keep_struck(p) -> None:
+     """R8: this slot's bit if its note was struck this block (or struck again, kept). Kept for the next block
+     (KEPT) unless it has been kept KEEP_MAX blocks in a row (RIFT v0.43, G-B1). skipped() and SMEAR's stage
+@@ -1408,6 +1426,9 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
+             p.sti(0, 4, 9)
+             p.st(GSTRK, 9)                     # RIFT v0.32: the strikes, for the easing below
+             p.iconst(10, steal_at)
++            if STEAL_STRUCK:                   # AUDIT TRIAL: struck lately (TRIGPREV <= 0): the oldest left out twice ends
++                p.ld(11, TRIGPREV)
++                p.ifz(11, "LE", lambda: p.iconst(10, STEAL_STRUCK))
+             if short:                          # RIFT v0.48: SHORT_STAMPS' machines stopped at STEAL_SHORT
+                 p.ld(11, GSTAMP)
+                 for st_ in SHORT_STAMPS:

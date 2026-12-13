@@ -42,7 +42,7 @@ A = dict(scene=opt("--scene", "f"), K=float(opt("--k", "1")), tail=int(opt("--ta
          panel=opt("--panel", ""), panel2=opt("--panel2", ""), words=int(opt("--words", "0")),
          oafill=float(opt("--oafill", "0")), back=int(opt("--back", "0")),
          poke=[(w, int(b), int(v)) for w, b, v in (x.split(":") for x in opt("--poke", "").split(",") if x)],
-         poke_t=int(opt("--poke-t", "0")), poke_stamp=int(opt("--poke-stamp", "0")))   # --poke-t 1 --poke-stamp 6: track 1's word, CONTOUR's stamp (0: FASCIA's)
+         stagger=int(opt("--stagger", "0")), poke_t=int(opt("--poke-t", "0")), poke_stamp=int(opt("--poke-stamp", "0")))   # --poke-t 1 --poke-stamp 6: track 1's word, CONTOUR's stamp (0: FASCIA's)
 _sp = opt("--spike", "")
 A["spike"] = [int(x) for x in _sp.split(":")[0].split(",")] if _sp else []
 A["spike_e"] = int(_sp.split(":")[1]) if _sp else 0
@@ -196,6 +196,22 @@ def step_aud_post(init, sound, machines):
             if a["scene"] == "s":
                 from dnfw.silt import bench as SIB
                 return sl_frame(sound, machines, {0: (SIB.panel_knobs(), 55.0, 110)}, trig=tr)
+            if a["scene"][0] == "s" and a["scene"][1:].isdigit():   # sN (2026-12-13, the eighteenth report; Q-R-20):
+                from dnfw.silt import bench as SIB                 # N SILT tracks, one note each, all struck on the strike
+                n_ = int(a["scene"][1:])                           # blocks (--stagger S: track t struck t * S blocks later)
+                sg_ = a["stagger"]
+                trn = tuple(t for t in range(n_) if (b - t * sg_) in strikes)
+                return sl_frame(sound, machines, {t: (SIB.panel_knobs(), 48.0 + 5 * t, 110) for t in range(n_)}, trig=trn)
+            if a["scene"][0] == "o" and a["scene"][1:].isdigit():   # oN (the eighteenth report; Q-R-19): N ORGAN tracks on
+                if "opanel" not in a:                              # jorgan's held pipe organ preset, all struck on the strike blocks
+                    import importlib.util
+                    from dnfw.organ import live as OL_
+                    sp_ = importlib.util.spec_from_file_location("organ_ref", ROOT / "scripts" / "organ_ref.py")
+                    OR_ = importlib.util.module_from_spec(sp_); sp_.loader.exec_module(OR_)
+                    a["opanel"] = {c: int(v) for c, v in zip(OL_.CONTROLS, OR_.CASES["INFINITE"][0])}
+                n_ = int(a["scene"][1:])
+                trn = tuple(t for t in range(n_) if (b - t * a["stagger"]) in strikes)
+                return og_frame(sound, machines, {t: (a["opanel"], 48.0 + 2 * t) for t in range(n_)}, trig=trn)
             if a["scene"].startswith("j:"):
                 from dnfw.junction import bench as JB
                 return dd_frame(sound, machines, {0: (JB.panel_knobs(a["scene"][2:]), 55.0)}, trig=tr)
@@ -208,6 +224,27 @@ def step_aud_post(init, sound, machines):
         heard1 = "".join("h" if (b < len(rr.get("fsc", [])) and 1 in rr["fsc"][b] and V.peak(rr["fsc"][b][1]["out"]) > 1e-5) else "." for b in range(nb))
         print(f"    track 0 by block: {''.join('h' if x else '.' for x in heard)}", flush=True)
         print(f"    track 1 by block: {heard1}", flush=True)
+        byt, byz = {}, {}
+        if a["scene"][0] in "so" and a["scene"][1:].isdigit():
+            for t_ in range(int(a["scene"][1:])):
+                pk_ = [(V.peak(rr["fsc"][b][t_]["out"]) if (b < len(rr.get("fsc", [])) and t_ in rr["fsc"][b]) else 0.0) for b in range(nb)]
+                byt[t_] = pk_
+                # each block's trailing exact zeros (a block its deadline cut ends in them) and its largest sample-to-sample
+                # step, the block boundary's included, as a fraction of the note's peak so far
+                tz_, st_, last_, top_ = [], [], 0.0, 1e-9
+                for b in range(nb):
+                    o_ = [V.bits_f32(x) if isinstance(x, int) else float(x) for x in rr["fsc"][b][t_]["out"]] if (b < len(rr.get("fsc", [])) and t_ in rr["fsc"][b]) else []
+                    z_ = 0
+                    for x in reversed(o_):
+                        if x != 0.0:
+                            break
+                        z_ += 1
+                    top_ = max([top_] + [abs(x) for x in o_])
+                    st_.append(round(max([abs(x - y) for x, y in zip(o_, [last_] + o_[:-1])] or [0.0]) / top_, 3))
+                    tz_.append(z_ if any(o_) else -1)
+                    last_ = o_[-1] if o_ else 0.0
+                byz[t_] = (tz_, st_)
+                print(f"    track {t_} by block: {''.join('h' if x > 1e-5 else '.' for x in pk_)}  started {sum(1 for s_ in strikes if any(x > 1e-5 for x in pk_[s_ + t_ * a['stagger']:s_ + t_ * a['stagger'] + 3]))}/{len(strikes)}", flush=True)
         table = []
         for b in sorted(rows):
             r_ = rows[b]
@@ -227,7 +264,11 @@ def step_aud_post(init, sound, machines):
             t["killed"] = t["kills"] != k0; k0 = t["kills"]
         res[f"ENTRY {E}"] = {"started": started, "strikes": len(strikes), "worst_end": worst, "P - TAIL": P - TAILP,
                              "worst over P - TAIL": worst - (P - TAILP), "heard_blocks": sum(heard),
-                             "blocks_killed": sum(t["killed"] for t in table), "ok": bool(rr["ok"]), "table": table}
+                             "blocks_killed": sum(t["killed"] for t in table), "ok": bool(rr["ok"]), "table": table,
+                             "by_track_started": {t_: sum(1 for s_ in strikes if any(x > 1e-5 for x in pk_[s_ + t_ * a["stagger"]:s_ + t_ * a["stagger"] + 3])) for t_, pk_ in byt.items()},
+                             "by_track_peak": {t_: [round(x, 6) for x in pk_] for t_, pk_ in byt.items()},
+                             "by_track_trailing_zeros": {t_: z_[0] for t_, z_ in byz.items()}, "by_track_step": {t_: z_[1] for t_, z_ in byz.items()},
+                             "by_track_heard": {t_: "".join("h" if x > 1e-5 else "." for x in pk_) for t_, pk_ in byt.items()}}
         print(f"    post {a['scene']} K {K} {a['rule']} GUARD {('SAFE', 'LOOSE', 'OFF')[a['gmode']]} ENTRY {E}: started {started}/{len(strikes)}, heard {sum(heard)}/{nb}, "
               f"killed blocks {res[f'ENTRY {E}']['blocks_killed']}, worst end {worst} = P - TAIL {worst - (P - TAILP):+d}", flush=True)
         for t in table:
@@ -235,6 +276,7 @@ def step_aud_post(init, sound, machines):
                   f"checks {t['checks']:2d} first {t['first_check']} last {t['last_check']} line {t['line']} fired {t['fired_at']} post {t['post_read']} (from the firing check {t['post_fired']}) held {t['post_held']} "
                   + (f"A peak {t['A_peak']:.6g} level {t['A_level']:.4g} dead {t['dead']} max|OA| {max(abs(x) for x in t['OA']):.6g} WATR ss {t['WA'][0]:.4g} sw {t['WA'][1]:.4g} g {t['WA'][2]:.4g} out peak {t['out_peak']} " if t.get("OA") else "") +
                   f"words {t['gw']} " f"voices {[(x, y - x) for x, y in zip(t['before'], t['after'])]} ev {[(e[0][0], e[1], e[2]) for e in t['ev']]}", flush=True)
+    a.pop("opanel", None)
     AUD_RES.update(res)
     return {"ok": True, "checks": {}, "numbers": {k: {kk: vv for kk, vv in v.items() if kk != "table"} for k, v in res.items()}}
 '''
