@@ -159,6 +159,13 @@ KEEP_TESTED = True
 WHOLE_OFF = 0x180                # each slot's WHOLE word, bytes past its cost word (fascia.program.Layout.whole)
 STRIKE_QUIET = 8                 # RIFT v0.55: no rest starts within this many blocks of a strike (a strike's load is a burst)
 DEAD_COST = True
+# stabilization (2026-12-13, the Stability Auditor's F35/F36 seen in the runner): a block its deadline met keeps
+# max(the slot's stored whole cost, what the voice ran before the cut). A voice whose cost rose in a note (a knob, the
+# post effects turned on) was admitted on its old cost and cut on every block, silent, its time spent (KILLS climbing
+# a block); what it ran is never more than its cost, so the next block asks at least that, and a voice that cannot end
+# by HARD from where it started is left out (rested, eased) instead of entered and cut. False: v0.53..v0.58's rule
+# (the stored cost alone; what it ran only when none is stored)
+DEAD_RAN = True
 OFF_WORD = 0x25C4B0              # the frame's note-off word (perc.program.OFF_WORD, silt's, ligature's)
 # (R-C1) after idle_load's state (dsp.IDLE_STATE_DM + IDLE_STATE_BYTES) and before PERC's (dsp.PERC_STATE_DM), inside
 # the state block's zeroed load (dsp.STATE_DM .. + STATE_BYTES); test_waverider_dsp holds these against dsp
@@ -1092,7 +1099,10 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                 p.iop(9, 9, "AND", 10)
                 p.iconst(10, COST_CAP)
                 p.iop(9, 9, "MIN", 10)
-                p.ifz(9, "NE", lambda: p.iop(8, 9, "MAX", 9))     # R8 = the stored cost (none: what it ran)
+                if DEAD_RAN:                   # stabilization (the auditor's F35/F36): what it ran before the cut is a floor
+                    p.iop(8, 8, "MAX", 9)      # of its cost: R8 = max(the stored cost, what it ran)
+                else:
+                    p.ifz(9, "NE", lambda: p.iop(8, 9, "MAX", 9))     # R8 = the stored cost (none: what it ran)
             p.if_(11, "NE", 12, killed, kind="i")
             p.st(KILL0, 11)
         p.ld(10, GSTAMP)

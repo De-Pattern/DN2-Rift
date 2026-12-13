@@ -919,7 +919,7 @@ def _state_block() -> bytes:
     b = bytearray(STATE_BYTES)
     from ..perc import guard as _G
     from ..fascia import program as _FP
-    if _FP.DEAD_GATES and _FP.DEADLINE:
+    if _FP.DEAD_GATES and _FP.DEADLINE and _FP.POST_AHEAD:
         for t in range(16):
             off = _G.POSTC + 4 * t - STATE_DM
             assert 0 <= off < STATE_BYTES
