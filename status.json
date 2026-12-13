@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T22:51:08+00:00",
+ "updated": "2026-12-13T22:53:19+00:00",
  "note": "Gating on the owner's laptop runner (v0.58, source ffe310b).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 74,
    "total": 75,
    "frac": 0.987,
-   "status": "running: boot_engine",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "sample link (ColdFire): save, fast (a lost packet resent); every byte loaded and saved; the frame's rou",
@@ -15,7 +15,7 @@
     "ERASE MOD DATA (ColdFire): ERASE MOD DATA: NO at each question and LEFT erase nothing; three YES: 20458",
     "RIFT SETTINGS: the GUARD (ColdFire): RIFT SETTINGS: +DRIVE, RIGHT, DOWN, YES, and [-]+[+]; the GUARD SA"
    ],
-   "log_written": "17:48"
+   "log_written": "17:51"
   }
  ]
 }
