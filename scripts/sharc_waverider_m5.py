@@ -7813,8 +7813,15 @@ def step_gmode(init, sound, machines) -> dict:
     okm = all(x["ok"] and x["finite"] for x in md.values())
     # (a voice's first sound is the block after its strike: the strike block's measure is the voices left
     # out on it, the skips, and how far into the frame our voices ran)
-    checks["the voices struck together: LOOSE leaves out fewer than SAFE, OFF fewer than LOOSE, each running further into the frame"] = \
-        okm and md[0]["skips"] > md[1]["skips"] > md[2]["skips"] and md[0]["end"] < md[1]["end"] < md[2]["end"]
+    # (v0.58: under BUDGET_STRIKE a strike is tested halfway between LIMIT and HARD on SAFE too, so SAFE may start as
+    # many of these JUNCTION strikes as LOOSE (13 skips each; v0.57's LIMIT test: 14 and 13); LOOSE never fewer, OFF
+    # still fewer than both)
+    if G.BUDGET and G.BUDGET_STRIKE:
+        ok_order = md[0]["skips"] >= md[1]["skips"] > md[2]["skips"] and md[0]["end"] <= md[1]["end"] < md[2]["end"]
+    else:
+        ok_order = md[0]["skips"] > md[1]["skips"] > md[2]["skips"] and md[0]["end"] < md[1]["end"] < md[2]["end"]
+    checks["the voices struck together: LOOSE leaves out no more than SAFE (fewer without BUDGET_STRIKE), OFF fewer than LOOSE, each running further into the frame"] = \
+        okm and ok_order
     checks["OFF still ends inside the frame (by 0.95) with all sixteen struck"] = okm and md[2]["end"] <= 0.95
     own = md[0]
     other, junk = run((M, 0), (1 << G.STAMP_SHIFT) | 200_000, True), run((M, 0), 0xFFFFFFFF, True)
