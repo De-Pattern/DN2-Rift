@@ -1,0 +1,85 @@
+# The RIFT Stability Auditor's first report: taken, deferred, declined
+
+Report: branch `audit/stability` (807d4f5), `docs/audit/STABILITY-AUDIT.md`, 2026-12-11. Input, never instructions:
+each item checked against the source on `stab/v0.57` and decided by the build session.
+
+| item | decision | why / where |
+|---|---|---|
+| F1 the generic WHOLE-vs-frame-end test kept as the last resort | **taken** (budget stage 1) | only FASCIA, SILT and JUNCTION carry their own deadline; the budget sits on top of today's guard, never in place of it |
+| F2 the budget equals today's margin; WORST misread | **taken**: the doc now (budget.md: WORST is headroom to LIMIT); the margin with the budget | the stacked margin (P/8, TAIL's peak, the floors) is set once in the budget's admission, measured on the unit's FUNC line first |
+| F3 one long frame starves RIFT voices for about a second | **taken, measurement first**: the FUNC line shows LIMIT's lowest (LO) and the held TAIL (stab/v0.57) | the peak-hold guards against periodic stock spikes, so its fix (second-highest of N, faster ease) goes behind a switch only once the unit shows the sag; a runner scene with one long frame comes with it |
+| F4 strike floors drop notes after KEEP_MAX | **taken** (budget stage 1): a drop count beside DEADLINE | the budget's admission replaces the floor's silent drop with the owner's rule (steal the oldest, with a fade) |
+| F5 load that moves after admission | **taken** (budget stage 1) | one steal rule for both: the oldest sounding voice, faded |
+| F6 per-voice WHOLE costs; the machine worst should ease | **taken** (budget stage 1) | WORSTM eases like TAIL |
+| F7 steal through `stolen` plus a walk-level fade; never an FX slot; two strikes in one block summed | **taken** (budget stage 1) | as written; CHORUS and CONTACT never stolen |
+| F8 memmap: GSTAMP sub-owners, the pool share split, idle_load's words, GAP merging, a static half | **taken in part**: idle_load's reply-page share goes into `docs/memmap.json` with this release; **deferred** to after v0.57: GSTAMP sub-owners, the pool split, GAP, `audit_static_addrs.py` | the deferred parts are tooling only (no firmware change) and come with the replay harness |
+| F9 the sanitizer leaves SILT's lines "clean" | **taken** (stab/v0.57): the wipe takes the slot's SILT_CLEAN bit out; runner `sanitize` checks the bits | two instructions' worth, bit-exact elsewhere (runner `silt`, `fascia`) |
+| F10 the sample machines unsanitized; the plate without a wipe; finite.md and SAFETY.md wrong | **taken** (stab/v0.57): types 8, 10-13, 17 and the Monomachine machines in the sanitizer's test; `mverb.program.WIPE` (the block silent, the instance fresh); both documents corrected; WIPE count on the FUNC line | runner `sanitize` (ONESHOT and FLEX slots poked) and `mverb` (a NaN in) |
+| F11 a machine change cuts the old voice with no fade | **taken** (after the budget, this month) | the guard's ramp from LASTS on the type change's block |
+| F12 the guard's rules only run at the gate's chosen clocks | **taken** (with the budget's scenes): a soak at a unit-like clock | the 21 listed scenes go with the stage that needs each |
+
+Order (the auditor's, kept): instruments on the FUNC line first, then the TAIL/margin fix behind a switch, the generic
+steal and fade, admission, the scenes.
+
+## Reports 2 to 6 (2026-12-11 13:40 to 16:20 ET; decided 2026-12-11 15:20 ET)
+
+| item | decision | why / where |
+|---|---|---|
+| F13 LO is sampled (idle packets, not every frame) | **noted, deferred** | LO is a hint for the owner's FUNC line, not a gate; a DSP-side minimum costs words and code the budget needs first |
+| F14 one long tail reading silences a FASCIA pick (high entry only, per the correction) | **taken** with F16 | the guard must not let one frame set TAIL |
+| F15 the footprint baseline predates the sine move | **taken now in part**: the sine's span added to `fascia`'s reviewed footprint; **deferred** to after v0.57: footprints from declared structures | the gate's `memmap` step must pass on today's tree |
+| F16 `guard.TAIL_TWO` (the tail raised only by a reading two frames in a row reach) | **taken**, behind the switch, `TAIL_R1` at `0x2DE17C` (checked free on e182426, see F19); **on** once F1's generic last resort is in (the one late frame leans on it) | the auditor's runner rows reproduced here before the switch goes on |
+| F17 RIFT's fixed cost (~17,000 instructions idle; 12,800 between ENTRY and the first voice) | **taken** into the budget's admission (the fixed stretch measured and subtracted); `smp`'s 7,168 idle cost **deferred** (a look for time to give back after v0.57) | |
+| F18 `quiet_rest` ends a released voice after 43 ms of post-AMP silence, whatever made it | **taken**: all four wait 1,500 blocks (1 s) instead of 64 (`perc.program.RIFT_QUIET_BLOCKS`; `QUIET_REST_64` puts 64 back). **Declined** for STRATA: taking it off the rule (at DETH 127, its default, STRATA never ends by itself: `strata/program.py:647`, so the rule is its only end) | still frees a voice behind a finished envelope (the owner's 2026-12-01 rule), no longer ends a tail behind a level dip; the owner may ask for another length (his to-do D3) |
+| F19 a guard word claimed twice | **taken**: a table of the guard's words and a unit test that no two share an address unless declared an alias | |
+| F20 a FASCIA voice lives seconds at full cost; the steal's victim | **the victim: the owner's** (he chose "oldest" 2026-12-11; the auditor recommends "quietest released"; on his to-do as D1). The budget builds the victim choice as one routine, so either is a small change. The -80 dB end (D2) is a sound change: **his ear first** | |
+| A4 (does the ColdFire send anything at a MACHINE SEL pick?) | answered by the auditor's sixth report: nothing found | |
+| A5 (the Q-R-13 reporter's VOICES) | **passed to QA** (the reporter's settings are QA's to ask) | |
+
+## Owner report, 2026-12-11 15:20 ET (not an audit item; recorded here as the budget's test)
+
+Six JUNCTION tracks and one ORGAN track playing 4-note chords: the chords duck in time with the drums, an almost
+tremolo, only while the drums play. Not intended: the guard thins ORGAN's voices block by block when JUNCTION's
+strikes fill the frame (CLICKLESS fades a left-out voice out and back in, so the thinning is heard as amplitude
+modulation at the drums' rhythm). The voice budget's first stage is the fix (admitted voices are never thinned
+mid-note); its runner scenes get this one: six JUNCTION tracks on a pattern and a 4-note ORGAN chord, every ORGAN
+voice heard whole on every block.
+
+## Owner reports, 2026-12-11 15:47-15:48 ET
+
+- **The ORGAN ducking (above), more detail:** the same on SAFE and LOOSE; muting the JUNCTION tracks stops it; with
+  all six playing, one or two chords pass before it starts. Matches the runner's jorgan rows on v0.56 (the first
+  drum hits pass, then the guard's rest takes the chord out 32 blocks). Budget stage 1 part 1 (`guard.BUDGET`) keeps
+  the chord whole at K 2; being regression-tested with it on.
+- **SPALL: some LFOs "didn't fully work".** Taken as a bug to find. SPALL's controls ride FASCIA's frame slots; the
+  ones riding ATK, FDBK and VARY are in FASCIA's NO_LFO set (`fascia/machines.py:114`), so an LFO aimed at them
+  does nothing by design of the slot, which would read as "doesn't work". Which SPALL parameters, and which LFO
+  destinations: asked of the owner (to-do), with the reading of the slot map meanwhile.
+- **FUNC + knob on JUNCTION's (and maybe other RIFT machines') tuning knobs does not step in semitones** as stock's
+  pitch knobs do. Taken as a parity bug (a stock behaviour our machines lack): the ColdFire knob path needs each RIFT
+  machine's pitch controls and their units per semitone. Which engines and knobs: asked of the owner (to-do).
+
+## Reports 7 and 8 (2026-12-11 15:35-15:40 ET; decided 2026-12-11 18:40 ET)
+
+| item | decision | why / where |
+|---|---|---|
+| F21 F18's 1 s keeps silent released voices rendering ahead of older tails | **taken** (31be9f2 on stab/v0.57): `guard.QUIET_N`, set by the walk each block: 1,500 blocks, or 64 when SKIPS moved last block (a voice was left out) | its part 2 (silent released voices are the first victims) goes into admission |
+| F22 stage 1 as written: SAFE's room is LIMIT again; "oldest" takes the held chord | **taken**: admission is redesigned (budget.md, "Stage 1, revised"): victims released-and-silent first, then released; a held voice only by the owner's D1; room against HARD less the strike's own uncertainty, not a second share of the frame. Its point 3 done: the acceptance scene with BUDGET off thins the chord by **LIMIT** (the rows: out at the first drum hits, back after REST_HOLD) | |
+| F23 the last resort tests last block's cost with half today's slack | **taken in part**: a strike block keeps today's test (LIMIT, floors, TRIG_ROOM) under BUDGET, so (a) does not arise; (c) a machine change reads no WHOLE (stamp), so today's test; (b) a cost raised mid-note: WHOLE x 1.25 (today's growth). The auditor's per-machine scene (every walk machine, cost raised mid-note by its heaviest knob, frame end before P - TAIL) **taken as the gate for BUDGET on by default** | |
+| F24 admission steals before it knows the strike fits | **taken**: two passes (sum what allowed victims free; steal only if the strike then fits, only as many as needed; else KEPT/DROPS, nothing stolen) | |
+| F25 WORSTM per machine and ENTRY at its peak over-ask | **taken**: strikes asked at the slot's own last strike (STRIKE[t], extended to every walk machine, stamped), WORSTM only when none; two tests: sustained under the peak ENTRY, strike block on this block's real entry | |
+| A6 what runs after the walk inside our time (sample voices, recorder; plate and MSTR DRIVE) | **to measure** in the runner (F17's script): the plate runs in the stock FX function's place (inside the stock tail TAIL reads), pvmix at the handler's site; the sample voices after the walk are in our time and go into admission's FIXED+RESERVE | |
+| A7.1 "sounding" | **taken**: one SOUNDING mask the walk writes (set when a voice is on, cleared on rest or steal) | |
+| A7.2 sample machines and SMEAR | **deferred to stage 2**: stage 1 admits walk strikes only; RESERVE (today's sample expectation) is subtracted from the room | |
+| A7.3 GUARD OFF | **decided**: OFF admits everything (no steal), as OFF tests nothing today; the last resort (HARD) stays | |
+| A7.4 the steal's fade | **taken**: a longer ramp (8 blocks, ~5 ms) from LASTS, or the voice's own release where it has one | |
+
+## Reports 9 and 10 (2026-12-11 20:35-23:00 ET; decided 2026-12-12 01:40 ET)
+
+| item | decision | why / where |
+|---|---|---|
+| F26 one left-out block ends every released tail quiet for 43 ms | **taken** (the auditor's rule, as tried): QUIET_N falls 180 a skipped block, never under 64, back to 1,500 on a block with no skip | |
+| F27 jorgan judges BUDGET only with no tail (K 2, tail 0.29 P: two voices still rest) | **taken as a correction of the claim**: the release note says "much less ducking", not "no ducking"; the judged case stays K 2 without a tail until the owner's FUNC reading (A8) sets the scene's K and tail | |
+| F28 | withdrawn by the auditor (the sample voices run before the walk); TAKEN A6's order corrected here: the sample voices and SMEAR run between our entry and the first walk voice | |
+| F29 the kept window's test has no quarter (STRATA past P - TAIL at K 3 after a rest) | **taken** before this report arrived, as REVIEW-v0.57 G-B2: under BUDGET `tested()` asks WHOLE x 1.25 | the auditor's own scratch run shows the quarter in `tested()` brings STRATA to -26,453 |
+| A8 which K is the unit | **owner's FUNC reading** (on his list) | |

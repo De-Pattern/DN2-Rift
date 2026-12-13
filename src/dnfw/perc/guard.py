@@ -120,6 +120,28 @@ KEPT_OFF = 0x2DE164
 KILL0 = 0x2DE168
 JTYPE = 0x2DE16C                 # RIFT v0.54 (3E-B1): the TYPE record JUNCTION's expect read this block (STRIKE below)
 TRIGNOW = 0x2DE170               # RIFT v0.55: unused (REVIEW-v0.55 T-C1); kept free
+DROPS = TRIGNOW                  # stabilization (the Stability Auditor's F4): struck notes dropped after KEEP_MAX blocks kept, cumulative
+# stabilization (the Stability Auditor's F16 for F3/F14, ported by hand 2026-12-11 from audit/stability 6b1a5f7): with
+# TAIL_TWO the stock's tail is raised only by a reading two readings in a row reach: TAIL = max(TAIL, min(this reading,
+# the last one)). One long frame then moves nothing; a load that stays is taken one frame late (the P/8 under LIMIT and
+# HARD stand for that frame; F1's generic last resort should be in before this goes on). TAIL_R1 keeps the last
+# reading (zero at load). Off: the v0.32 rule, byte for byte. 0x2DE17C: checked free (test/test_guard_words.py).
+TAIL_TWO = False
+TAIL_R1 = 0x2DE17C
+# stabilization (the Stability Auditor's F21, 2026-12-11): quiet_rest's count, set once a block by the walk: the second
+# (perc.program.RIFT_QUIET_BLOCKS) while the guard left nothing out on the last block, MNM_QUIET_BLOCKS (43 ms) when it
+# did (SKIPS moved since SKIPS_PREV). A silent released voice then gives its time back at once on a full frame, and a
+# level dip ends a tail only on a frame that was already dropping voices. Both words checked free (test_guard_words).
+QUIET_N = GUARD + 0x34
+SKIPS_PREV = GUARD + 0x38
+# stabilization, the voice budget's stage 1 (docs/stability/budget.md, its last section). BUDGET on: a walk voice on a
+# block with no strike of its own meets one test, the last resort: now + WHOLE (its last whole block, this machine's)
+# > HARD leaves it out (CLICKLESS's fade). No LIMIT test, no rest rule (REST_HOLD/REST_KEEP), so a sounding voice is
+# never thinned while the frame still has room (the owner, 2026-12-11 15:20: an ORGAN chord ducking with six JUNCTION
+# tracks). Admission at the strike comes next. Off: v0.56's guard, byte for byte.
+KEPT_QUARTER = False             # REVIEW-v0.57 G-B2 / audit F29: the quarter in the kept window (off: see tested())
+EASE_WHOLE = False               # REVIEW-v0.57 G-B1's easing of WHOLE: tried, unsafe (see skipped())
+BUDGET = True                    # on from stab/v0.57 (2026-12-11, after jorgan, f23 and the guard scenes); False: v0.56's guard
 TRIGPREV = 0x2DE174              # RIFT v0.55: nonzero: a slot was struck within STRIKE_QUIET blocks (keep_triggers)
 LASTSTRIKE = 0x2DE178            # RIFT v0.55: BLOCKS when a slot was last struck (keep_triggers)
 KEEP_BLIND = 1                   # RIFT v0.55 (REVIEW-v0.55 K-B1): the stamp kept expected at nothing after a rest (FASCIA)
@@ -133,6 +155,7 @@ DEAD_COST = True
 OFF_WORD = 0x25C4B0              # the frame's note-off word (perc.program.OFF_WORD, silt's, ligature's)
 # (R-C1) after idle_load's state (dsp.IDLE_STATE_DM + IDLE_STATE_BYTES) and before PERC's (dsp.PERC_STATE_DM), inside
 # the state block's zeroed load (dsp.STATE_DM .. + STATE_BYTES); test_waverider_dsp holds these against dsp
+assert LASTSTRIKE + 4 <= TAIL_R1 < 0x2DE180
 assert 0x2DE100 + 0x40 <= KEPT and KEPT_NOW + 4 <= WORST and WORST + 4 <= KEPT_C0 and KEPT_C2 + 4 <= SILT_CLEAN and SILT_CLEAN + 4 <= HARD and KILLS + 4 <= KEPT_OFF and KEPT_OFF + 4 <= KILL0 and KILL0 + 4 <= JTYPE and JTYPE + 4 <= TRIGNOW and TRIGPREV + 4 <= LASTSTRIKE and LASTSTRIKE + 4 <= 0x2DE180
 END = GUARD + 0x100
 assert END <= 0x2DE100, "the guard's words end where idle_load's state begins (dsp.IDLE_STATE_DM)"   # (the v0.34 review's C4)
@@ -387,6 +410,14 @@ def _mask_only(p, floor: int = FLOOR) -> None:
         p.ifz(10, "NE", raise_off)
 
 
+def _budget_quarter(p) -> None:
+    """BUDGET (the auditor's F23; REVIEW-v0.57 G-C1): R12, a voice's WHOLE (masked), grown by a quarter, except on LOOSE,
+    which asks WHOLE as it is (LOOSE: more voices, a little less margin). Clobbers R11, R13."""
+    p.ld(13, GMODE)
+    p.iconst(11, 1)
+    p.if_(13, "NE", 11, lambda: (p.lsh(13, 12, -2), p.iop(12, 12, "+", 13)), kind="i")
+
+
 def tail_limit(p) -> None:
     """v0.32: LIMIT = min(0.6 P, max(P - TAIL - P/8, P/4)), P the frame's length (R9 on entry).
     TAIL: the last frame's busy stretch after our entry (idle_load's AFTER moved on: the idle
@@ -415,6 +446,10 @@ def tail_limit(p) -> None:
     p.iop(10, 10, "+", 11)
     p.e("COMP(R8, R10);")
     p.jump("GE", no)
+    if TAIL_TWO:
+        p.ld(10, TAIL_R1)
+        p.st(TAIL_R1, 8)
+        p.iop(8, 8, "MIN", 10)                 # a reading counts only as far as the last one reached too
     p.ld(10, TAIL)
     p.iop(8, 8, "MAX", 10)
     p.st(TAIL, 8)
@@ -778,6 +813,34 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
         p.iconst(11, IDLE_FLOOR)
         p.ifz(10, "NE", lambda: p.e("R11 = PASS R13;"))
         _floor_after_mode(p)                   # RIFT v0.41: LOOSE eases the last cost, never the floor
+        if BUDGET:
+            def budget_sounding():             # R9 = WHOLE + LIMIT - HARD: R8 + R9 > LIMIT is R8 + WHOLE > HARD
+                p.ld(11, t_word)
+                p.lsh(11, 11, 2)
+                p.iconst(12, cost + WHOLE_OFF)
+                p.iop(11, 12, "+", 11)
+                p.seti(4, 11)
+                p.ldi(12, 0, 4, "WHOLE: its last whole block's cost, and its machine's stamp")
+                p.lsh(11, 12, -STAMP_SHIFT)
+                p.ld(13, GSTAMP)
+
+                def same():                    # (another machine's, or none: the ordinary test, as R9 has it)
+                    p.iconst(13, COST_MASK)
+                    p.iop(12, 12, "AND", 13)
+                    # (the Stability Auditor's F23: the test is made before the voice runs, on last block's cost, and
+                    # nine machines have no deadline of their own inside a block: WHOLE grown by a quarter, as today's
+                    # expectation grows (grow 2), so a cost a knob or an LFO raises mid-note is covered for a block;
+                    # the next block measures it. A strike block keeps today's test; a machine change reads no WHOLE)
+                    _budget_quarter(p)
+                    p.ld(13, LIMIT)
+                    p.iop(9, 12, "+", 13)
+                    p.ld(13, HARD)
+                    p.iop(9, 9, "-", 13)
+                p.if_(11, "EQ", 13, same, kind="i")
+            p.ifz(10, "EQ", budget_sounding)
+        # (with BUDGET the rest rule below stays: a voice the last resort leaves out on two blocks rests REST_HOLD and
+        # comes back, as v0.56's; stealing it instead (STEAL_AT 2, tried in the runner's jorgan at K 3) ended the whole
+        # chord for good, Q-R-12's fault again: steals wait for admission at the strike)
         if REST_HOLD and strikes is not None:
             # RIFT v0.55 (the owner, 2026-12-09, render D; QA's guard-cadence note: block-rate switching is the crushed
             # sound): a voice the walk left out rests REST_HOLD blocks (about 21 ms), then comes back for REST_KEEP
@@ -871,6 +934,10 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                         def same():            # (another machine's, or none: the ordinary test, as R9 has it)
                             p.iconst(13, COST_MASK)
                             p.iop(12, 12, "AND", 13)
+                            if BUDGET and KEPT_QUARTER:   # (REVIEW-v0.57 G-B2 / F29: the kept window asks what the rest of
+                                _budget_quarter(p)   # the time asks. OFF for v0.57: with it the gate's mixcut silenced a held
+                                                     # FASCIA for its whole note at K 3 (its WHOLE never fits again, G-B1);
+                                                     # without it, v0.56's kept window, as every scene passed with)
                             p.ld(13, LIMIT)
                             p.iop(9, 12, "+", 13)
                             p.ld(13, HARD)
@@ -1186,6 +1253,13 @@ def keep_struck(p) -> None:
         p.ld(12, KEPT_C2)
         p.iop(11, 11, "AND", 12)
         p.iop(11, 11, "AND", 8)
+
+        def dropped():                     # stabilization (F4): the note is lost; counted for the FUNC line
+            p.ld(12, DROPS)
+            p.iconst(13, 1)
+            p.iop(12, 12, "+", 13)
+            p.st(DROPS, 12)
+        p.ifz(11, "NE", dropped)
         p.iop(8, 8, "-", 11)
         p.ld(11, KEPT)
         p.iop(11, 11, "OR", 8)
@@ -1270,6 +1344,25 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
             p.lsh(10, 9, -2)
             p.e("R9 = R9 - R10;")
         p.sti(0, 5, 9)
+        if BUDGET and stamped and EASE_WHOLE:
+            # (REVIEW-v0.57 G-B1: under BUDGET a sounding voice is tested on WHOLE, which only a block it runs measures;
+            # a voice left out after its cost rose stays out until its next note or until the frame has room for its
+            # last WHOLE. Easing WHOLE as the cost word is eased was tried and is OFF: in the runner's f23 (STRATA,
+            # entry 150k -> 250k) the eased WHOLE let the heavy voice run and our part ended at 489,469, past
+            # P - TAIL (473,334). Out until there is room is the safe side)
+            p.ld(9, t_word)
+            p.lsh(9, 9, 2)
+            p.iconst(10, cost + WHOLE_OFF)
+            p.iop(9, 10, "+", 9)
+            p.seti(4, 9)
+            p.ldi(9, 0, 4)
+            p.iconst(11, COST_MASK)
+            p.iop(10, 9, "AND", 11)
+            p.iop(9, 9, "-", 10)
+            p.lsh(11, 10, -2)
+            p.iop(10, 10, "-", 11)
+            p.iop(9, 9, "OR", 10)
+            p.sti(0, 4, 9)
     p.ld(11, GSTRK)                            # RIFT v0.32: eased for the note's first EASE_AT strikes only
     p.iconst(12, EASE_AT)
     p.if_(11, "LE", 12, ease, kind="i")

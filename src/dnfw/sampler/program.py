@@ -3098,7 +3098,12 @@ def tdm_tx(p: Prog, L: Layout) -> None:
         p.iconst(12, 0xFFFF)
         p.iop(8, 8, "AND", 12)
         p.st(SM.LINK_BUF + 4 * 43, 8)
-        p.iconst(0, 44)
+        # stabilization (the Stability Auditor's F4): unit 44, the struck notes dropped since power-on (DROPS), low 16 bits
+        p.ld(8, G.DROPS)
+        p.iconst(12, 0xFFFF)
+        p.iop(8, 8, "AND", 12)
+        p.st(SM.LINK_BUF + 4 * 44, 8)
+        p.iconst(0, 45)
         p.st(K["u"], 0)
 
         def zero():

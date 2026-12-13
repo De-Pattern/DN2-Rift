@@ -4158,6 +4158,12 @@ def sanitize(p, L: "Layout") -> None:
     from ..glass import coldfire as _GLC2
     # RIFT v0.45: ANALOG 2's filters (6..10) wrote the slot too; v0.46 (the v0.46 review's F-C3): with them out,
     # v0.44's test of 6 alone
+    # stabilization (the audit's F10, 2026-12-11): the sample machines (ONESHOT 8, STRETCH 10, REPITCH 11, GRID 12,
+    # SLICE 13, FLEX 17) and the Monomachine machines write their slots too: sanitized as ours (SMEAR's 9 above;
+    # the machine type in R2, as SMEAR's; the loop below is GLASS's filter header in R4)
+    for mt in sorted((set(_dsp.SMP_TYPES) | set(_dsp.MNM_TYPES)) - {9}):
+        p.iconst(12, mt)
+        p.if_(2, "EQ", 12, lambda: p.iconst(3, 1), kind="i")
     for ft in (sorted(set(_A2D.TYPES) | {6}) if _GLC2.ON else (6,)):
         p.iconst(12, ft)
         p.if_(4, "EQ", 12, lambda: p.iconst(3, 1), kind="i")
@@ -4212,6 +4218,21 @@ def _sanitize_slot(p, L: "Layout") -> None:
         p.seti(1, 12)
         p.iconst(0, 0)
         p.sti(0, 1, 0)
+        # REVIEW-v0.57 W-B1: counted (BLOWN_COUNT, the FUNC line's WIPE; nothing of RIFT's counted a wipe before)
+        from ..perc import guard as _GDb
+        p.ld(0, _GDb.BLOWN_COUNT)
+        p.inc(0)
+        p.st(_GDb.BLOWN_COUNT, 0)
+        # stabilization (the audit's F9, 2026-12-11): SILT's clean bit for this slot out, so its next note clears its
+        # lines (a runaway's lines are not clean; S-B1 would otherwise keep them)
+        from ..perc import guard as _GDs
+        p.iconst(1, 1)
+        p.ld(9, L.order_i)
+        PP._shift_by(p, 1, 9)
+        p.ld(0, _GDs.SILT_CLEAN)
+        p.iop(0, 0, "OR", 1)
+        p.iop(0, 0, "-", 1)
+        p.st(_GDs.SILT_CLEAN, 0)
         # RIFT v0.45: ANALOG 2's filters' slot too (its model tag cleared: its state starts from zeros);
         # v0.46 (F-C3): only while they are in the build (their room is not loaded without them)
         from ..a2filters import program as _A2P
@@ -4267,6 +4288,23 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.ld(0, _dsp.SMP_SCRATCH_DM + 4 * _SPg.SC_WORDS.index("rsrc"))
     p.iconst(12, _SMg.SRC_BUS)
     p.if_(0, "EQ", 12, lambda: _SPg.emit_bus(p), kind="i")
+    # stabilization (the Stability Auditor's F21): quiet_rest's count for this block: 1,500 blocks (1 s), or 64 when the
+    # guard left a voice out on the last block (SKIPS moved): a silent released voice gives its time back on a full frame
+    from ..perc import guard as _Gw, program as _PPw
+    if not _PPw.QUIET_REST_64:
+        p.ld(0, _Gw.SKIPS)
+        p.ld(12, _Gw.SKIPS_PREV)
+        p.st(_Gw.SKIPS_PREV, 0)
+        p.iconst(11, _PPw.RIFT_QUIET_BLOCKS)
+
+        def fall():                            # (the auditor's F26: the word falls 180 a skipped block, never under 64,
+            p.ld(11, _Gw.QUIET_N)              # so one stray skip ends nothing quiet for less than 0.88 s, and eight in a
+            p.iconst(12, 180)                  # row, a real overload, reach 64 as F21 wants)
+            p.iop(11, 11, "-", 12)
+            p.iconst(12, _PPw.MNM_QUIET_BLOCKS)
+            p.iop(11, 11, "MAX", 12)
+        p.if_(0, "NE", 12, fall, kind="i")
+        p.st(_Gw.QUIET_N, 11)
     p.iconst(0, 0)
     p.st(L.order_i, 0)
     top = p.label("slot")

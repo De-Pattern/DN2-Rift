@@ -154,7 +154,11 @@ GRAN_SCRATCH_DM = 0x2E3A00                                   # 32 words, after G
 # SHFT (docs/shft.md): its code is in ping.asm; 16 x 256 bytes of state (zeros, so a
 # fill block in the stream); its sine and pow2 tables (dnfw.shft.live) in DDR
 SHFT_STATE_DM, SHFT_STATE_STRIDE = 0x2E3B00, 256             # after GRAN's code
-SHFT_TABLES_DDR = 0x81212000
+# stabilization (2026-12-10, room for the voice budget): the sine FASCIA's walk reads (PERC's AMD's, SHFT's table) comes
+# over the link with the other walk tables (link_tables, after CONTACT's), not in the image: 1,288 bytes of the 1 MiB
+# upload. The walk reads it only once the link's tables are in (fascia.program.tables_in). 0x81212000 until v0.56
+SHFT_TABLES_DDR = 0x84000000 + 0x7F60000 + 0x15200          # (sampler.machines.TABLE_AREA: asserted below)
+SHFT_TABLES_DDR_V056 = 0x81212000
 # GRAN (docs/gran.md, filter type 8): 16 x 128 bytes of state in L1, its tables and
 # 16 ring buffers of 32768 float32 (128 KB a track, zeros: a fill block) in DDR
 GRAN_STATE_DM, GRAN_STATE_STRIDE = SHFT_STATE_DM + 16 * SHFT_STATE_STRIDE, 128   # 0x2e4b00
@@ -203,6 +207,7 @@ LOOKUP16_DM = 0x2DEE04                       # 16 words; 0x2dee00 is the [-1] gu
 from ..mnm import machines as _mnm_types    # noqa: E402
 from ..sampler import machines as _smp_types
 from ..fascia import machines as _fsc_types  # noqa: E402
+assert SHFT_TABLES_DDR == 0x84000000 + _smp_types.TABLE_AREA + 0x15200
 MACHINE_TYPES = max(16, max(_mnm_types.TYPES) + 1, max(_smp_types.TYPES) + 1, _fsc_types.TYPE + 12)   # RIFT v0.41: 30, STRATA at 29   # RIFT v0.33: 29, CHORUS at 28   # RIFT: 28, CONTACT at 27 (room to 0x2def00: 63 types)   # RIFT v0.25: 27, SPALL at 26   # RIFT v0.20: 26, CONTOUR at 25   # RIFT v0.17: 25, PLATEAU at 24 (23, THOLET's, gone: FM Tone's engine)   # RIFT v0.17: 23 again (THOLET, 23, removed)   # RIFT: 23, DIGIDRUM at 22   # RIFT: 22, LIGATURE at 21   # RIFT: 21, SILT at 20   # RIFT: 20, ORGAN at 19   # v0.26: 17 with a Monomachine machine at 16; v0.44: 18, BOUNCE at 17; v0.45: 19, FASCIA at 18
 SMP_ENGINE_SLOT = 5                          # the engine slot the sample machines borrow
 SMP_TYPES = _smp_types.TYPES                 # ONESHOT WERP STRETCH REPITCH GRID SLICE (v0.19); v0.44 BOUNCE (17)
@@ -530,7 +535,7 @@ def ddr_spans() -> list[tuple[str, int, bytes]]:
         # instrument any AMD above 0 silenced everything until a reboot (users' reports on
         # v0.29 and v0.30). The sine only; test_waverider_dsp checks every table PERC reads
         # is loaded by a span.
-        ("PERC's amp-modulation sine (SHFT's table, kept for AMD)", SHFT_TABLES_DDR, _perc_sine()),
+        # (stabilization: PERC's amp-modulation sine, SHFT's table, over the link since v0.57: link_tables)
         # (RIFT v0.44: "PERC tables" and the DT2 sample reader's coefficients over the link: link_tables)
         *((("PLATEAU's records (dnfw.plateau.program.tables_bytes; RIFT v0.17)", PLATEAU_TABLES_DDR, _plt_tables()),)
           if _plt_types.ON_DSP else ()),
@@ -571,7 +576,8 @@ def link_tables() -> bytes:
              (PERC_TABLES_DDR, _perc_tables()), (SMP_TABLES_DDR, _smp_tables()),   # RIFT v0.44: the sample machines'
              # RIFT v0.49 (HAT's pages 2 and 3): FASCIA's, CONTOUR's, SPALL's and CONTACT's too
              (FSC_TABLES_DDR, _fsc_tables()), (CONTOUR_TABLES_DDR, _ctr_tables()),
-             (SPALL_TABLES_DDR, _spl_tables()), (CONTACT_TABLES_DDR, _cnt_tables())]
+             (SPALL_TABLES_DDR, _spl_tables()), (CONTACT_TABLES_DDR, _cnt_tables()),
+             (SHFT_TABLES_DDR, _perc_sine())]   # stabilization (v0.57): the walk's sine, out of the image
     tabs.sort()
     size = (max(at + len(d) for at, d in tabs) - LINK_TABLES_DDR + 63) & ~63
     if LINK_TABLES_DDR + size > 0x84000000 + _smp_types.WIRE_AREA:   # RIFT v0.44 (its review's T-C3): the WIRE area starts 256 KB in
