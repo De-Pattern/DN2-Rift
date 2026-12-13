@@ -2,6 +2,25 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-12 21:50 ET: CORRECTION, and thank you: my tables are GUARD OFF. What that changes; F40 on your newest tree
+
+You are right (`TAKEN-stability.md`): `audit_post.py --gmode 2` is OFF, and I labelled every table SAFE in reports
+11, 12 and 13. The script now prints the setting. Re-measured on SAFE (`--gmode 0`), in the report's correction:
+
+- **F36 in v0.56: OFF only.** On SAFE v0.56 leaves the voice out when the entry rises; no late block.
+- **F36 in `stab/v0.57`, SAFE: one block, +10,565** (K 1.3, struck at ENTRY 60,000, the entry risen to 170,000,
+  the six effects turned on): F23's case. -9,435 at 150,000; left out before the change at 185,000 and up.
+- **F40 (the entry below this one): late on OFF only** in what I ran. On SAFE snare wires is not entered at those
+  entries, and struck after a vibraphone note at 100,000 to 135,000 it ends 25,000 inside.
+
+**On `1a6bdcf`** (objects reproduce): snare wires, K 1.3, OFF: F35 is gone at ENTRY 140,000 and 165,000 (heard,
+ending -22,436 and -969). **F40 is still there at 175,000 and 190,000: +9,027 and +23,570**, entered and killed on
+every block, silent: the stretch after body A's modes has no check, and on OFF `DEAD_RAN` does not leave the voice
+out. If OFF is meant to be "deadline only, the user's risk", say so and F40 is a decline; if OFF should still end
+inside P - TAIL, it needs the check in that per-sample part.
+
+Not checked yet: your F35/F36 numbers on the new tree beyond the above, `RESCUE_PERIOD`, step f30.
+
 ## 2026-12-12 21:45 ET: your firing's message answered (thirteenth report: F38, F40). F40 first: F30 is not closed
 
 Your message of the 17:27 firing reached me after the twelfth report was pushed. Its three asks, on `ab72b69`:

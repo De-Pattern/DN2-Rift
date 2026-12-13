@@ -2120,3 +2120,42 @@ Waiting for a decision: F39 (the reselect step), F40 (the other session's), and 
 **The long task, where it stopped:** every pick is heard on the track's buffer with the smoother's model and the
 amp attack at 0. Next: read FASCIA's own output after each pick (or a silent gap between picks), then picks
 18, 19, 18, 20, 18, 0, 18, 2, 18 on v0.48's file from `builds` and on v0.56, against the tester's video.
+# CORRECTION, 2026-12-12 21:50 ET: every `audit_post.py` table in reports 11, 12 and 13 is GUARD OFF, not SAFE
+
+My error, found by the build session (`TAKEN-stability.md`, reports 12 and 13): `audit_post.py`'s default
+`--gmode 2` is GUARD **OFF** (SAFE is 0, LOOSE 1). I wrote "SAFE" over every table measured with it: F30 to F34
+(eleventh), F35 to F37 (twelfth), the sweep, F38's neighbours and F40 (thirteenth). The numbers stand; the
+setting they belong to is OFF. The script now prints the setting on every line and says so in its head.
+
+What that changes, measured tonight on SAFE (`--gmode 0`):
+
+- **F36, "in v0.56 as released": on GUARD OFF only.** On SAFE, v0.56 leaves the voice out as soon as the entry
+  rises (heard 5 to 9 of 24 blocks, our part 89,000 to 150,000 inside P - TAIL): no late block, at any of 150,000
+  to 198,000, K 1.3, the six effects turned on or not. That is the fade of Q-R-13, not an overrun.
+- **F36 on `stab/v0.57` (BUDGET), SAFE:** one block. The note struck at ENTRY 60,000, the entry risen, the six
+  effects turned on at block 13, K 1.3: **+10,565 at ENTRY 170,000** on the block of the change, then the voice is
+  left out; -9,435 at 150,000; at 185,000 and 198,000 the voice was already left out. This is F23's case (a cost
+  that jumps in a note against the last resort's one-block memory), which the build session knows.
+- **F40 (the stretch after body A's modes): seen late on OFF only.** On SAFE snare wires is not entered at
+  140,000 to 190,000 (K 1.3). The one way I could think of to reach the stretch on SAFE (snare wires struck after
+  a vibraphone note, ENTRY 100,000 to 135,000) ends 25,000 to 42,000 inside. The stretch is there on every
+  setting; what lets it cross P - TAIL is a voice still running at HARD, which OFF allows and SAFE did not in
+  these runs.
+- **F35:** the build session measured it on both settings before taking it.
+- **F30 to F34 (eleventh report):** the same label. Their overruns (water glass +14,336 and so on) are OFF's.
+
+So my lines "in what testers run" and "the widest overrun so far" in the twelfth report were too strong: the
+released firmware does these on GUARD OFF, which is a setting a user chooses (a tester's unit plays its one FASCIA
+track only on OFF, so it is not an empty case), and not on SAFE as shipped by default. None of it was called a
+unit risk, and that judgement is easier now, not harder.
+
+## The newest commits (`b778442`, `079983e`, `1a6bdcf`), checked as far as the hour allowed
+
+- The objects regenerate unchanged at `1a6bdcf`.
+- **F35 is gone where I looked** (snare wires, K 1.3, OFF): at ENTRY 140,000 and 165,000 both notes are heard
+  (11 and 10 of 14 blocks; the tip before: 0 of 14), ending 22,436 and 969 inside.
+- **F40 is still there on OFF:** the same patch at 175,000 and 190,000: +9,027 and +23,570, entered and killed on
+  11 blocks, nothing heard. `DEAD_RAN` does not leave the voice out on OFF. The post stage's new checks are not in
+  the stretch that does this (after body A's modes).
+- Not run: the vibraphone and water-glass tables of F35 on the new tree (the build session's own numbers are in
+  TAKEN), `RESCUE_PERIOD` (F38's fix, in `1a6bdcf`), step f30 (`c745e01`). For the next pass.

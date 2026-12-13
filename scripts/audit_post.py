@@ -19,6 +19,9 @@ in Python by the proposal's rule from the block before. The admission tests are 
 sets knobs over --patch's own; --panel2 the same for the patch from --swap on (with no --patch2: the same patch with
 those knobs moved, at a block that is not a strike: a knob turned in a held note).
 
+**--gmode is the GUARD setting: 0 SAFE, 1 LOOSE, 2 OFF. The default, 2, is GUARD OFF.** (Reports 11 to 13 called the
+default SAFE; corrected 2026-12-12 21:50 ET. Pass --gmode 0 for SAFE.)
+
 Scenes: s one SILT voice (its default panel); j:KIND one JUNCTION voice (KICK, SNARE, ...); f one FASCIA voice (the vibraphone) on track 0; fc the same with a CONTOUR voice on track 1 struck at
 --cstrike (default block 20) ; ff two FASCIA voices (tracks 0 and 1, the second struck at --cstrike).
 """
@@ -187,7 +190,7 @@ def step_aud_post(init, sound, machines):
         res[f"ENTRY {E}"] = {"started": started, "strikes": len(strikes), "worst_end": worst, "P - TAIL": P - TAILP,
                              "worst over P - TAIL": worst - (P - TAILP), "heard_blocks": sum(heard),
                              "blocks_killed": sum(t["killed"] for t in table), "ok": bool(rr["ok"]), "table": table}
-        print(f"    post {a['scene']} K {K} {a['rule']} ENTRY {E}: started {started}/{len(strikes)}, heard {sum(heard)}/{nb}, "
+        print(f"    post {a['scene']} K {K} {a['rule']} GUARD {('SAFE', 'LOOSE', 'OFF')[a['gmode']]} ENTRY {E}: started {started}/{len(strikes)}, heard {sum(heard)}/{nb}, "
               f"killed blocks {res[f'ENTRY {E}']['blocks_killed']}, worst end {worst} = P - TAIL {worst - (P - TAILP):+d}", flush=True)
         for t in table:
             print(f"      b{t['b']:3d} {'S' if t['strike'] else ' '}{'h' if t['heard'] else '.'}{'K' if t['killed'] else ' '} end {t['end']:7d} ({t['over']:+7d}) "
