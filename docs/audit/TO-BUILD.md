@@ -346,3 +346,21 @@ FASCIA's old 18), it does not call `emu_coupled_flex.install_smoother_model` (so
 longer. With the model the frame carries the sound's own values and the stock FM DRUM starts to sound in my copy
 (`scripts/audit_reselect_slots.py --dsp --smoother-model`). FASCIA is still near silent there; that is next. This
 scene is what the tester's v0.48 video needs.
+
+## 2026-12-12 21:40 ET: the fourteenth report, continued
+
+**The coupled reselect scene hears every pick** once stock's smoother is modelled (F39) and the frame's amp attack
+is 0 (it reads `0x7232` in the booted snapshot, a slow attack): FM DRUM, FASCIA, FM TONE, FASCIA, 7 or 8 of 8
+periods each, on the released v0.56 file (`scripts/audit_reselect_slots.py --dsp --smoother-model --frame-param
+81=0000`). The buffer is by track, so a pick's periods can hold the note before's tail: FASCIA's own output is
+the next thing to read.
+
+**Step f30 (`c745e01`) passes with nothing sounding, before and after F35's fix.** Vibraphone and water glass,
+K 1.3: heard at ENTRY 100K only; at 150K, 200K, 250K no block is heard and the end is ENTRY + 38,459 (no FASCIA
+voice ran) on `c745e01` and on `1a6bdcf` alike. The step judges the end only.
+
+**A10.** Your F35 row says 5 of 5 vibraphone notes at K 1.3, ENTRY 152K to 188K, `POST_AHEAD` off (`audit_post`,
+TAIL 328,000). f30 on `1a6bdcf` with `F30_TAIL=328000` hears none at 140K, 152K, 164K, 188K, and with its own
+TAIL refuses from 120K. f30 strikes once, on a fresh image. Is a slot's first strike refused by `FSTRIKE`'s first
+expectation (about 123,000 to 133,000 by the arithmetic, for a voice of 76,000)? If so nothing measures the
+refused strike and the slot stays silent while the entry stays. One f30 run with two strikes would say.

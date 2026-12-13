@@ -8,10 +8,11 @@ the word for a pick of one of our types; this shows it for a stock pick after on
       DNFW_EMU_FLAGS='{"weakptr": false}' ../digikit/.venv/bin/python -u scripts/audit_reselect.py \\
         --build RELEASED.syx --snapshot BOOTED.snap --stock ../Digitone_II_OS1.11.syx [--dsp] --picks 2,18,0,19,2 --hold 6
 
-Added 2026-12-12 evening (the thirteenth report): every voice slot's word and its source byte (0x8000487c + 153 * slot)
+Added 2026-12-12 evening (the fourteenth report): every voice slot's word and its source byte (0x8000487c + 153 * slot)
 at the end of each hold, each write to those source bytes, `--frames OUT.json` (every period's raw frame),
 `--level HEX` (force the LEVEL words the DSP reads), `--smoother-model` (stock's smoother 0x400db12a as the instrument
-computes it: emu_slides.py's model) and, with --dsp, each slot's buffer peak.
+computes it: emu_slides.py's model), `--frame-param IDX=HEX` (force a slot parameter in the frame the DSP reads),
+`--poke-param IDX=HEX` (write a word of the track's sound) and, with --dsp, each slot's buffer peak.
 
 RELEASED.syx is a gated build from the `builds` branch (the auditor builds nothing); BOOTED.snap is
 scripts/emu_machine_boot.py's for it. Run from a worktree at that build's source commit.
@@ -59,6 +60,10 @@ def main() -> int:
                         "copied): digikit's EMAC halves fractional products, so under the emulator every smoothed frame "
                         "word settles at 2.9 % of its value. The state is also set to its source one period into each "
                         "hold, so a note need not wait 100 periods of glide (a harness aid, not the instrument)")
+    p.add_argument("--poke-param", default=None, help="IDX=HEX[,IDX=HEX]: after each pick, before the trigger, write these "
+                   "parameter words into the track's sound (sound + 20 + 2 * IDX), e.g. 81=0000 for the amp attack")
+    p.add_argument("--frame-param", default=None, help="IDX=HEX[,IDX=HEX]: force these slot parameters (frame indices 25..99) "
+                   "on every slot in the frame the DSP reads, e.g. 81=0000: the amp attack, 0x7232 in this booted state")
     p.add_argument("--frames", default=None, help="write every period's raw frame (hex) from the first pick on, with its phase")
     a = p.parse_args()
     from dnfw.waverider import coldfire as CF                   # noqa: PLC0415
@@ -145,6 +150,18 @@ def main() -> int:
     def sm_seed():
         src = struct.unpack(f">{SM_N}H", c.read(SM_SRC, 2 * SM_N))
         c.poke(SM_STATE, struct.pack(f">{SM_N}i", *[x << 16 for x in src]))
+    if a.frame_param:
+        fp = [(int(kv.split("=")[0]), struct.pack(">H", int(kv.split("=")[1], 16))) for kv in a.frame_param.split(",")]
+        prev_filter = c.frame_filter
+
+        def force_params(fb):
+            fb = bytearray(prev_filter(fb) if prev_filter else fb)
+            for ix, wd in fp:
+                for sl in range(16):
+                    o = FR.slot_offset(sl, ix)
+                    fb[o:o + 2] = wd
+            return bytes(fb)
+        c.frame_filter = force_params
     frames = []
     if a.frames:
         _period = c.period
@@ -196,6 +213,11 @@ def main() -> int:
         pn.tap(NO)
         pn.settle(5_000_000)
         cursor = want
+        if a.poke_param:
+            kit_ = c.long(KIT)
+            for kv in a.poke_param.split(","):
+                ix, hx = kv.split("=")
+                c.poke(kit_ + 52 + 1163 * track + 20 + 2 * int(ix), struct.pack(">H", int(hx, 16)))
         got = kit_type()
         pre = []
         for _ in range(3):

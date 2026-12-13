@@ -1,0 +1,34 @@
+active track 1; picks [2, 18, 0, 18]
+  start: kit type 0 (row 0 is type 0); frame machine word 1; every track's: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    after pick 0 (type 2), before the trigger: frame machine word over 3 periods [1, 1, 1]
+    pick 0 (type 2): every slot's frame word at the end of the hold [2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; the source bytes [2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; 8 periods after the release [2, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    pick 0: each slot's buffer peak over the hold [0.01591, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  ok    pick 0: type 2: kit 2, frame [2], trigger in 1 periods, heard in 7/8
+    after pick 1 (type 18), before the trigger: frame machine word over 3 periods [2, 2, 2]
+    pick 1 (type 18): every slot's frame word at the end of the hold [18, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; the source bytes [18, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; 8 periods after the release [18, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    pick 1: each slot's buffer peak over the hold [0.0142, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  ok    pick 1: type 18: kit 18, frame [18], trigger in 1 periods, heard in 8/8
+    after pick 2 (type 0), before the trigger: frame machine word over 3 periods [18, 18, 18]
+    pick 2 (type 0): every slot's frame word at the end of the hold [18, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; the source bytes [18, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; 8 periods after the release [18, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    pick 2: each slot's buffer peak over the hold [0.01065, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  ok    pick 2: type 0: kit 0, frame [18], trigger in 1 periods, heard in 8/8
+    after pick 3 (type 18), before the trigger: frame machine word over 3 periods [18, 18, 18]
+    pick 3 (type 18): every slot's frame word at the end of the hold [18, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; the source bytes [18, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]; 8 periods after the release [18, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    pick 3: each slot's buffer peak over the hold [0.0071, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  ok    pick 3: type 18: kit 18, frame [18], trigger in 1 periods, heard in 8/8
+  writes to the frame's machine word (pc, offset, size, value, first phase: count, a0, a1):
+    pc 0x40027582 +0 size 2 value 0x1 in pick 0 (type 2): x3 a0 0x80003af0 a1 0x80005fcc
+    pc 0x40027582 +0 size 2 value 0x2 in pick 0 (type 2): x16 a0 0x80003af0 a1 0x80005fcc
+    pc 0x40027582 +0 size 2 value 0x2 in pick 1 (type 18): x3 a0 0x80003af0 a1 0x80005fcc
+    pc 0x40027582 +0 size 2 value 0x12 in pick 1 (type 18): x16 a0 0x80003af0 a1 0x80005fcc
+    pc 0x40027582 +0 size 2 value 0x12 in pick 2 (type 0): x19 a0 0x80003af0 a1 0x80005fcc
+    pc 0x40027582 +0 size 2 value 0x12 in pick 3 (type 18): x19 a0 0x80003af0 a1 0x80005fcc
+    pc 0x40027582 +0 size 2 value 0x1 in start: x4 a0 0x80003af0 a1 0x80005fcc
+  writes to byte 0 of a voice slot's block (slot, value, pc, return address, phase: count):
+    slot 0 value 0 pc 0x401344ac ret 0x00000000 in pick 0 (type 2): x1
+    slot 0 value 0 pc 0x401344ac ret 0x00000000 in pick 1 (type 18): x1
+    slot 1 value 0 pc 0x401344ac ret 0x00000001 in pick 2 (type 0): x1
+    slot 0 value 0 pc 0x401344ac ret 0x00000000 in pick 3 (type 18): x1
+  the smoother's model ran 80 times
+
+reselect: PASS

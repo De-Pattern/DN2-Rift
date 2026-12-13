@@ -2054,3 +2054,69 @@ slot whose every block is killed.
 Not done by this session: `c745e01` (the runner's step f30, pushed while the sweep ran; the fourteenth report did
 not check it either); two FASCIA voices; the sweep at other notes and velocities; a machine change between two
 FASCIA notes; `RESCUE_RANGE` on the DSP (the model only).
+
+# Fourteenth report, continued, 2026-12-12 21:40 ET: every pick heard in the coupled scene; the runner's step f30 run on `c745e01` and on `1a6bdcf`; A10
+
+Read since the first part: `TAKEN-stability.md` at `079983e` (F35, F36 taken as `b778442`; F37 moot; F38 taken;
+A9 noted), `b778442` and `1a6bdcf` on `stab/v0.58`. The other session's F40 is above.
+
+## The coupled scene now hears every pick (the long task)
+
+Two more runs of `scripts/audit_reselect_slots.py --dsp --smoother-model` on the released v0.56 file:
+
+- **Hold 40** (`reselect_v056_dsp_smoother_model_hold40.log`): the FM DRUM and FASCIA both rise in a straight line
+  from 0 to 2e-4 over 27 ms. The same shape on a stock machine and on ours, so it is not the machine. The frame's
+  amp attack word (parameter 81) reads `0x7232` in this booted state: a slow attack on the track's sound.
+- **The same with the frame's amp attack forced to 0** (`--frame-param 81=0000`, hold 8;
+  `reselect_v056_dsp_smoother_model_attack0.log`): picks FM DRUM, FASCIA, FM TONE, FASCIA all heard, 7 or 8 of 8
+  periods, peaks 0.016, 0.014, 0.011, 0.007. The script's own verdict is PASS with the DSP.
+
+So the harness limit CLAUDE.md records ("with the DSP no live note sounds") is two things, both curable in the
+step: stock's smoother emulated raw (F39) and this snapshot's slow amp attack. One caution before anyone leans on
+it: all four notes show in buffer 0, the FM TONE too although its voice is on slot 1, so `TRACK_BUFFERS` is by
+track here, and a pick's 8 periods may hold the note before's tail. To say "FASCIA sounds after this pick" the
+scene must read FASCIA's own output (the runner's `fsc` tap) or leave a silent gap first. That is the next step,
+then the alternate-pick scene on v0.48's file.
+
+Where the `0x7232` comes from I do not know: writing 0 to the sound's word 81 (`--poke-param`) moved the frame's
+word to `0x6332`, not to 0, so the frame's index 81 is not the sound's word 81.
+
+## Step f30 (`c745e01`), run on two trees
+
+`F30_ONLY=03_vibraphone,30_water_glass F30_K=1.3`, the step's own TAIL 344,000 (limit 322,667). A row is the 16
+blocks, x heard; the number is the worst end (`docs/audit/data/f30_step_*.log`):
+
+| tree | patch | ENTRY 100K | 150K | 200K | 250K | verdict |
+|---|---|---|---|---|---|---|
+| `c745e01` (before F35's fix) | vibraphone | 15 heard, 214,364 | none, 188,459 | none, 238,459 | none, 288,460 | PASS |
+| | water glass | 2 heard, 286,184 | none | none | none | PASS |
+| `1a6bdcf` (`POST_AHEAD` off) | vibraphone | 15 heard, 214,329 | none, 188,459 | none, 238,459 | none, 288,460 | PASS |
+| | water glass | 2 heard, 286,732 | none | none | none | PASS |
+
+- **The step passes with nothing sounding**, as the twelfth report said it would: its check is the end against
+  P - TAIL only, and the row of blocks heard is printed, not judged. On `c745e01` it would not have caught F35.
+- **On `1a6bdcf` the rows did not change.** At 150K and up the end is ENTRY + 38,459 on both trees: no FASCIA
+  voice ran at all, so the strike was refused. The vibraphone costs 76,000 here (224,338 at ENTRY 110K) and would
+  end near 264,000 at ENTRY 150K, 58,000 inside the limit.
+- Where it stops, vibraphone, K 1.3, `1a6bdcf`: heard at ENTRY 110K, **refused at 120K, 130K, 140K** (TAIL 344,000);
+  with `F30_TAIL=328000`, refused at 140K, 152K, 164K and 188K.
+
+**A10 (a question, not a finding yet).** `TAKEN-stability.md`'s F35 row says the vibraphone at K 1.3 plays 5 of 5
+notes at ENTRY 152,000 to 188,000 with `POST_AHEAD` off, measured with `audit_post.py` (TAIL 328,000). Step f30 on
+`1a6bdcf` at the same K, TAIL and entries hears none of its one note. Which is right for a unit? The scenes differ
+in at least this: f30 starts every run from a fresh image and strikes once at block 1, so it is always a slot's
+first strike. If the refusal is `FSTRIKE`'s first expectation (by the arithmetic it is between 123,000 and
+133,000 cycles for a voice that costs 76,000), then a slot's first note is refused wherever the entry is over
+about 120,000 at K 1.3, and nothing measures the strike that was refused. That would be F35's shape again at the
+strike. I have not shown that: the other session's attack on `FSTRIKE` found it holds, with strikes that had
+already been measured. Worth one run of f30 with two strikes, and a line in the step that fails a patch heard at
+no entry where it fits.
+
+## Where the audit stands
+
+Forty findings in fourteen reports. Decided since the first part: F35, F36 (taken), F37 (moot), F38 (taken).
+Waiting for a decision: F39 (the reselect step), F40 (the other session's), and the question A10. Under the limit.
+
+**The long task, where it stopped:** every pick is heard on the track's buffer with the smoother's model and the
+amp attack at 0. Next: read FASCIA's own output after each pick (or a silent gap between picks), then picks
+18, 19, 18, 20, 18, 0, 18, 2, 18 on v0.48's file from `builds` and on v0.56, against the tester's video.
