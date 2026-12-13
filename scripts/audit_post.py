@@ -41,7 +41,8 @@ A = dict(scene=opt("--scene", "f"), K=float(opt("--k", "1")), tail=int(opt("--ta
          patch2=opt("--patch2", ""), swap=int(opt("--swap", "18")),
          panel=opt("--panel", ""), panel2=opt("--panel2", ""), words=int(opt("--words", "0")),
          oafill=float(opt("--oafill", "0")), back=int(opt("--back", "0")),
-         poke=[(w, int(b), int(v)) for w, b, v in (x.split(":") for x in opt("--poke", "").split(",") if x)])
+         poke=[(w, int(b), int(v)) for w, b, v in (x.split(":") for x in opt("--poke", "").split(",") if x)],
+         poke_t=int(opt("--poke-t", "0")), poke_stamp=int(opt("--poke-stamp", "0")))   # --poke-t 1 --poke-stamp 6: track 1's word, CONTOUR's stamp (0: FASCIA's)
 _sp = opt("--spike", "")
 A["spike"] = [int(x) for x in _sp.split(":")[0].split(",")] if _sp else []
 A["spike_e"] = int(_sp.split(":")[1]) if _sp else 0
@@ -164,11 +165,12 @@ def step_aud_post(init, sound, machines):
             # --poke WORD:BLOCK:VALUE[,..] (2026-12-13, the seventeenth report): track 0's guard word forced to VALUE
             # cycles before block BLOCK (WHOLE and COST with FASCIA's stamp, STRIKE with FASCIA's tag), emulator
             # memory only; every row shows the three words as the block found them
-            _W = {"WHOLE": FSC_L.whole, "COST": FSC_L.cost, "STRIKE": G.STRIKE}
+            _pt = a.get("poke_t", 0)
+            _W = {"WHOLE": FSC_L.whole + 4 * _pt, "COST": FSC_L.cost + 4 * _pt, "STRIKE": G.STRIKE + 4 * _pt}
             rows[b]["gw"] = {k_: m2.word(r.state, v_) or 0 for k_, v_ in _W.items()}
             for w_, pb_, pv_ in a.get("poke", []):
                 if pb_ == b:
-                    m2.poke(r.state, _W[w_], (pv_ | (G.FTAG << G.STRIKE_SHIFT)) if w_ == "STRIKE" else (pv_ | (G.FSTAMP << G.STAMP_SHIFT)))
+                    m2.poke(r.state, _W[w_], (pv_ | (G.FTAG << G.STRIKE_SHIFT)) if w_ == "STRIKE" else (pv_ | ((a.get("poke_stamp") or G.FSTAMP) << G.STAMP_SHIFT)))
             if a.get("oafill"):                # --oafill X: the shared scratch array OA holds X before the block (as a
                 import struct as _s2             # louder voice on another track would leave it); emulator memory only
                 from dnfw.fascia import program as _FP2
@@ -203,6 +205,9 @@ def step_aud_post(init, sound, machines):
         rr = run_blocks(init, fb, nb, extra_hooks=hooks)
         rr.pop("state", None)
         heard = [b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b] and V.peak(rr["fsc"][b][0]["out"]) > 1e-5 for b in range(nb)]
+        heard1 = "".join("h" if (b < len(rr.get("fsc", [])) and 1 in rr["fsc"][b] and V.peak(rr["fsc"][b][1]["out"]) > 1e-5) else "." for b in range(nb))
+        print(f"    track 0 by block: {''.join('h' if x else '.' for x in heard)}", flush=True)
+        print(f"    track 1 by block: {heard1}", flush=True)
         table = []
         for b in sorted(rows):
             r_ = rows[b]

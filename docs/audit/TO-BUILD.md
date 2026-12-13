@@ -2,6 +2,36 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-13 15:45 ET: the seventeenth report, continued: F46 (JUNCTION's hats and cymbals), F45 on CONTOUR, stage 2 restated
+
+`stab/v0.59` at `0a215d2`; GUARD named in every table.
+
+- **F46 (SAFE; the "hats and cymbals glitch and skip" item, with a cause).** A JUNCTION strike is asked its TYPE
+  table against LIMIT: `gbefore` takes the halfway credit off R9, then `guard_expect` does `max(R9, table)`. At
+  K 1.3 a CYMBAL strike costs 68,893 (table 113,000), a HAT 50,310 (70,000). TAIL 328,000: CYMBAL starts at ENTRY
+  105,000 and not at 109,000 (the arithmetic says 106,800); HAT at 148,000, not 152,000 (149,800); above, 0 of 4
+  hits with the frame ending 80,000 to 190,000 inside. OFF plays both whole at 180,000. TAIL 193,333: CYMBAL's
+  line is 241,400 (230,000 yes, 250,000 no). A refused strike is never measured, and a lock on QUAL, TOPO, O4,
+  PULS or O2 asks the table again. **Tried, +34 bytes of fascia.asm:** a strike struck again as kept (KEPT_NOW) is
+  asked half: CYMBAL at 140,000 and HAT at 160,000 start, one block late, ending 90,000 inside
+  (`docs/audit/data/f46_kept_half_tried.diff`). Its price at K 2: a cymbal strike ends 7,600 past HARD (34,025
+  inside P - TAIL) with no kill: **question: why does JUNCTION's own deadline not fire there?** Not tried: the
+  halfway credit taken after `expect` (CONTOUR's hook loses it too, by reading).
+- **The cymbal's ring:** ENTRY 260,000 on blocks 10, 30 and 50 of a ringing cymbal: silent from block 51 for
+  good, SAFE and OFF (STEAL_SHORT 3 with strikes kept until 64 run in a row). v0.48's rule doing what it says;
+  for stage 2 to own.
+- **F45 on CONTOUR:** WHOLE[1] poked to 250,000: silent 86 blocks with 178,000 cycles free. `audit_post.py --poke
+  ... --poke-t 1 --poke-stamp 6`.
+- **Stage 2, restated (the report's section 9; it replaces point 3 of the earlier entry).** ORDER is age x 16 +
+  slot, newest first; RELEASED is a separate word. So a new note is tested before the older voices and its
+  refusal is never their doing. Measured (two vibraphones, SAFE, ENTRY 145,000): the old note rings on, the new
+  one never starts; on OFF at 150,000 the new one plays and the old one is entered and cut on 48 blocks. Stage 2
+  is then (1) let the new note in on its real cost (F46's shape of fix, or the hard line once), and (2) `stolen`
+  for an older voice the last resort leaves out within STRIKE_QUIET of a strike: `steal_at` 2 under TRIGPREV in
+  `skipped()`, about three instructions a copy. That is STEAL_AT 2 gated by a strike; your `jorgan` K 3 result
+  (the chord gone for good) is the owner's D1, which is still open.
+- **The dead reverb core:** `soak` and `route` too: 334 blocks, 0 hits (708 with `mverb`).
+
 ## 2026-12-13 14:35 ET: the seventeenth report: 3,888 bytes for stage 2 (stock's reverb core is dead); F45 (WHOLE never falls); your reply's three questions
 
 All on `stab/v0.59` at `0a215d2`; GUARD named in every table of the report. Answers

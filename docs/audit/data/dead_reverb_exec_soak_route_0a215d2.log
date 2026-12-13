@@ -1,0 +1,33 @@
+
+step 3soak: a randomized session at K 1: machines switched, notes, sounds; every voice its model, finite, nothing wiped or ended, a held pad whole (stabilization)
+    soak seed 1: ok=True mismatches 0/0 nonfinite 0 blown 0 kills 0
+    track 4: .....xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+  PASS  every block returns
+  PASS  every RIFT voice equals its model, every block (output and state)
+  PASS  every output sample finite
+  PASS  nothing wiped (BLOWN_COUNT 0)
+  PASS  the deadline ended nothing (KILLS 0)
+  PASS  the held pad on track 4 heard on every block from 7 to 85
+  PASS  the held pad on track 4 heard on every block from 107 to 185
+  PASS  the held pad on track 4 heard on every block from 207 to 285
+  PASS  every block returns
+  PASS  every RIFT voice equals its model, every block (output and state)
+  PASS  every output sample finite
+  PASS  nothing wiped (BLOWN_COUNT 0)
+  PASS  the deadline ended nothing (KILLS 0)
+  PASS  the held pad on track 4 heard on every block from 7 to 85
+  PASS  the held pad on track 4 heard on every block from 107 to 185
+  PASS  the held pad on track 4 heard on every block from 207 to 285
+
+step 3route: track routing: an FX track's routed source added bit-exact, its lanes zeroed (RIFT v0.44)
+    route routed: ok (max |dsp - live| 0; lanes before [True, True, True, True, True, True, True, True, True, True], after [True, False, False, False, False, False, False, False, False, False])
+    route no record: ok (max |dsp - live| 0; lanes before [True, True, True, True, True, True, True, True, True, True], after [True, True, True, True, True, True, True, True, True, True])
+    route a bad sum: ok (max |dsp - live| 0; lanes before [True, True, True, True, True, True, True, True, True, True], after [True, True, True, True, True, True, True, True, True, True])
+  PASS  track 2 routed to CONTACT on track 1: CONTACT bit-exact with track 2 added (model, live); track 2's lanes zeroed at stock's routing once CONTACT runs; SRC set
+  PASS  control, no record: CONTACT as before (bit-exact), track 2's lanes keep their sound
+  PASS  control, a record whose sum is wrong: the same as none
+
+WAVs:
+
+  PASS  (700 s; report: out/waverider/m5_report.json)
+audit_dead_reverb_exec: 5 run_blocks calls, 334 blocks; our reverb's entry reached 334 times (the control); instruction addresses hooked 2029; hits inside the stock core's ranges: 0 at 0 addresses []

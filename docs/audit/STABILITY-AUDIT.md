@@ -2977,3 +2977,180 @@ left it.
 stopped the `soak` run "at the time box". The container's clock read 14:34 ET when it was pushed: the pass had
 run 45 minutes, not three hours (I had been adding up my own waits, wrongly). Nothing measured is affected. The
 pass goes on below.
+
+# Seventeenth report, continued, 2026-12-13 14:40 to 15:45 ET: F46 (JUNCTION's hats and cymbals: a strike is asked its table against LIMIT, so on a unit with a long stock tail no hit starts from ENTRY 107,000 / 150,000 with half the frame free; three busy frames end a ringing cymbal); F45 on CONTOUR; the dead core under `soak`; stage 2: the walk is newest first, so a note that does not fit is today the NEW one
+
+The same pass, the same bench, `stab/v0.59` at `0a215d2`. Every table names its GUARD setting.
+
+## In short
+
+- **F46 (function and sound; SAFE; measured on the tip only; the table against LIMIT is older than v0.58, which I did
+  not run).** Direction 3's first
+  item, with a cause. A JUNCTION strike is asked its TYPE table (CYMBAL 113,000, HAT 70,000) against LIMIT; the
+  halfway line v0.58 gave strikes is lost for JUNCTION because `guard_expect` raises the expectation after the
+  credit is taken off. At K 1.3 a CYMBAL strike costs 68,893 and a HAT 50,310. With TAIL 328,000 (the tester's
+  unit) **no CYMBAL hit starts above ENTRY 106,800 and no HAT above 149,800**, though each would end 80,000 to
+  110,000 inside P - TAIL; GUARD OFF plays them whole at 180,000. A refused strike is never measured, so the
+  table is never corrected: the first-note deadlock again. And a ringing cymbal is ended for good by three
+  left-out blocks less than 64 blocks apart (v0.48's STEAL_SHORT), on SAFE and OFF alike. Skips and cut rings:
+  what the report describes. A 34-byte fix for the first part is tried below.
+- **F45 on CONTOUR:** the same poke, the same result (silent for 86 blocks with 178,000 cycles free). So it is
+  the walk's rule, not FASCIA's.
+- **The dead reverb core under `soak` and `route`:** 334 more blocks, our reverb reached 334 times, 0 hits. 708
+  blocks in all.
+- **Stage 2, a correction to my own section 6:** the walk runs the newest note first, so a new note's test never
+  sees the older voices. The note that "does not fit" is today the new one, refused by its floor while the old
+  one rings on (measured below); "steal the oldest" is then two changes, neither of them a sum.
+
+## 7. F46. JUNCTION: a strike is asked the TYPE table against LIMIT, and a refused strike is never measured. HAT and CYMBAL hits do not start on a unit whose stock tail is long, with half the frame free. Function; SAFE (LOOSE by reading); measured on the tip only
+
+**The smallest reproduction** (`audit_post.py --scene j:CYMBAL --k 1.3 --gmode 0 --tail 328000 --every 8 --nb 34
+--entries E`; one JUNCTION track at the bench's default panel for the type, a hit every 8 blocks; `0a215d2`):
+
+| type | GUARD | TAIL | ENTRY | hits started | heard | worst end against P - TAIL |
+|---|---|---|---|---|---|---|
+| CYMBAL | SAFE | 328,000 | 100,000 / 105,000 | 4 of 4 | 32 of 34 | -132,248 / -127,248 |
+| CYMBAL | SAFE | 328,000 | **109,000 / 130,000 / 140,000 / 160,000 / 180,000 / 200,000 / 220,000** | **0 of 4** | 0 | not entered; the frame ends at ENTRY + 39,900 (-189,780 to -80,024) |
+| CYMBAL | OFF | 328,000 | 180,000 | 4 of 4 | 32 of 34 | -52,247 |
+| CYMBAL | OFF | 328,000 | 220,000 | 4 of 4, two blocks each | 8 of 34 | -33,963 (the frame is full there: now is past LIMIT) |
+| HAT | SAFE | 328,000 | 100,000 / 140,000 / 148,000 | 4 of 4 | 32 of 34 | -150,832 / -110,832 / -102,832 |
+| HAT | SAFE | 328,000 | **152,000 / 160,000 / 180,000 / 200,000 / 220,000** | **0 of 4** | 0 | not entered (-146,803 to -80,061) |
+| HAT | OFF | 328,000 | 180,000 | 4 of 4 | 32 of 34 | -70,830 |
+| CYMBAL | SAFE | 193,333 (the owner's unit, under a third) | 230,000 / 250,000 | 4 of 4 / **0 of 4** | 32 / 0 | -136,915 / not entered |
+| CYMBAL | SAFE, K 2 | 328,000 | 60,000 / 100,000 / 140,000 | 4 of 4 / **0** / **0** | 32 / 0 / 0 | -114,945 / not entered |
+
+**What a hit costs there** (ENTRY 100,000, K 1.3): CYMBAL first strike 68,893, later strikes 52,277, a ringing
+block 47,100. HAT 50,310, ringing 30,650 to 30,950. The tables: 113,000 and 70,000.
+
+**Why, and the arithmetic matches to the thousand.** `gbefore` takes v0.58's halfway credit off R9 (the floor);
+then JUNCTION's `guard_expect` does `R9 = max(R9, table)`, which puts the table back whole; the compare is
+against LIMIT. With TAIL 328,000 LIMIT is 255,400 and our fixed stretch before the walk is 35,640:
+
+- CYMBAL: ENTRY + 35,640 + 113,000 <= 255,400 gives ENTRY <= 106,800. Measured: starts at 105,000, not at 109,000.
+- HAT: ENTRY + 35,640 + 70,000 <= 255,400 gives 149,800. Measured: starts at 148,000, not at 152,000.
+- TAIL 193,333 (LIMIT 390,000): CYMBAL 241,400. Measured: 230,000 yes, 250,000 no.
+
+A kept strike lowers the expectation to 1.25 x the measured one (never under half the table), but only a strike
+that ran is kept, and the tag carries the knobs QUAL, TOPO, O4, PULS and O2: every lock or turn of one of those
+asks the table again, once. So in a pattern the first hit, and each hit after such a change, is the one
+refused; a refused hit is kept six blocks (4 ms), then dropped (DROP on the FUNC line counts it). On a unit whose
+ENTRY moves around the line that is hits that come and go: "skip".
+
+**Who has it.** Every unit in proportion to its TAIL. The tester whose FUNC line reads TAIL near half the frame
+has the line at ENTRY 107,000 for a cymbal: a handful of stock voices. The owner's unit (TAIL under a third) has it at
+241,000, so his 14-FM project (ENTRY 222K) is near it and a light project is far from it. CONTOUR has an
+`expect` hook too and by reading loses the halfway credit the same way; I did not run it.
+
+**The other half: a ringing cymbal ended by three busy frames** (`--every 400 --nb 100 --entries 100000 --spike
+10,30,50:260000`; SAFE and OFF the same):
+
+| | SAFE | OFF |
+|---|---|---|
+| one hit, nothing else | 98 of 100 heard (it rings past the run) | |
+| ENTRY 260,000 on blocks 10, 30 and 50 only | **49 of 100: silent from block 51 to the end** | the same |
+
+That is v0.48's rule as written (SILT and JUNCTION are stopped at the third left-out block unless 64 blocks ran
+in a row between), so it is a decision, not a slip; but it is what a player hears as a cymbal's tail chopped
+off when other tracks' hits land three times within 43 ms of each other, and QA's 12-08 note guessed it without
+a run. It is also the one place the walk still steals, which stage 2 will want to own. (My `--spike` moves the
+frame's start mark, so the block after each spike reads a long-frame line; it does not change who is left out.)
+
+**A fix for the first half, tried** (`docs/audit/data/f46_kept_half_tried.diff`; scratch tree, restored): in
+`guard_expect`, a strike that was refused last block and is struck again as kept (its KEPT_NOW bit) is expected
+at half of what it was asked. JUNCTION has its own deadline inside its loops, so an under-asked strike is cut,
+not late. **+34 bytes of fascia.asm (+14 of image as `section7()` measures it).** SAFE, TAIL 328,000:
+
+| scene | tip | with it |
+|---|---|---|
+| CYMBAL, K 1.3, ENTRY 140,000 | 0 of 4 | **4 of 4, each one block late (0.67 ms); 31 of 34; ends -91,650** |
+| CYMBAL, K 1.3, ENTRY 180,000 / 200,000 / 220,000 | 0 | 0 (half the table still does not fit under LIMIT) |
+| HAT, K 1.3, ENTRY 160,000 | 0 of 4 | **4 of 4, one block late; ends -90,234** |
+| HAT, K 1.3, ENTRY 200,000 / 220,000 | 0 | 0 |
+| CYMBAL, K 2, ENTRY 140,000 | 0 of 4 | 4 of 4; **the strike block ends 7,600 past HARD, 34,025 inside P - TAIL, no kill** |
+
+The K 2 row is the price, said plainly: at twice the instructions the cymbal's strike is 106,000 where the fix
+asked 56,500, and it ran to the end with no check firing. It is inside the frame, but JUNCTION's own deadline
+did not catch it, which I did not expect and did not chase.
+
+The second step, not tried: give JUNCTION's (and CONTOUR's) strike the halfway line the others got in v0.58
+(take the credit off after `expect`, not before). With both, a cymbal would start to about ENTRY 184,000 at TAIL
+328,000 by the arithmetic above. And the tables themselves: at K 1.3 they ask 1.64 x (CYMBAL) and 1.39 x (HAT)
+the measured first strike.
+
+**The scene that would hold it:** `j:CYMBAL` and `j:HAT`, SAFE, K 1.3, TAIL 328,000, ENTRY 140,000 / 160,000:
+"a hit whose measured strike ends inside HARD starts within two blocks"; today both fail.
+
+## 8. F45 on CONTOUR (`--scene fc --cstrike 4 --entries 60000 --poke WHOLE:13:250000 --poke-t 1 --poke-stamp 6`; SAFE, K 1.3)
+
+A vibraphone on track 0 and a CONTOUR voice on track 1 (16,450 cycles a block), ENTRY 60,000, the frame ending at
+176,200 of 338,667. CONTOUR's WHOLE forced to 250,000 before block 13: **CONTOUR is silent from block 14 to the
+end of the run (86 blocks)**, the vibraphone plays on, the frame ends at 160,000. WHOLE[1] reads 250,000
+throughout; its cost word eases 16,474 -> 12,356 -> 9,267. So F45 is every walk machine's. The tried fix is
+FASCIA's only, for the reason given there (the others have no check inside a block); for them the honest options
+are a voice left out past REST_HOLD is stolen (ended), or WHOLE is eased down to no less than 4/5 of itself
+(which takes back the quarter and nothing more).
+
+## 9. Stage 2 again: the walk is newest first (this replaces point 3's framing in section 6)
+
+`mnm_ages` gives every slot a key, age in blocks x 16 + slot, and ORDER is the slots by key, the newest first;
+FASCIA's walk follows it. RELEASED is a separate word per slot and is not in the key (my question 2 of the
+earlier entry, answered by reading). So:
+
+- **A new note is tested before every older walk voice.** Its refusal cannot be caused by them; only by ENTRY,
+  the sample machines, newer notes, and its own floor.
+- **The older voices are tested after it, and it is they who meet the last resort.**
+
+Measured, two vibraphones on two tracks (`--scene ff`, the second struck at block 20; K 1.3, TAIL 328,000):
+
+| GUARD | ENTRY | the first note | the second note | worst end |
+|---|---|---|---|---|
+| SAFE | 110,000 / 130,000 | whole | whole | -52,399 / -45,766 |
+| SAFE | 145,000 (the first struck at ENTRY 60,000, risen by block 6) | **whole, to the end** | **never starts (40 blocks)** | -92,980 |
+| SAFE | 150,000 (both struck there) | never starts | never starts | not entered (-148,789) |
+| OFF | 130,000 | whole (one cut block) | whole | -36,680 |
+| OFF | 150,000 | **silent from the second note's strike: entered and cut on 48 blocks** | whole | -31,569 |
+
+So on SAFE the note that does not fit is the NEW one, and it is dropped (the owner's rule says the opposite); on
+OFF the new one plays and the old one is entered and cut every block, silent, at the cost of the frame up to the
+deadline. Neither is "the oldest ends with a short fade".
+
+What stage 2 has to change, then, is small and is not a sum:
+
+1. **Let the new note in on its real cost.** The second vibraphone is refused at ENTRY 145,000 by the floor
+   (108,000 against the halfway line) though its strike costs 76,782 and would end at 257,400. Attack 4 of
+   section 6 and F46 are this same refusal. A strike with no record needs a way to be measured once: asked half
+   on its kept block (F46's fix), or the last resort's line.
+2. **End the old voice it displaced, once.** After the new note has run, the older voices that fail the last
+   resort are the oldest ones (the walk reaches them last). Today they are left out, rest 32 blocks, and come
+   back or do not (F45). The owner's rule is `stolen` for a voice left out on a block within STRIKE_QUIET of a
+   strike (TRIGPREV, already kept): the existing `steal()` in `skipped()` with `steal_at` 2 when TRIGPREV says a
+   note was just struck, and never otherwise. That is about three instructions in each copy of `skipped()`; with
+   the released-first preference, one more read (the slot's RELEASED word).
+3. **This is STEAL_AT 2 again, gated by a recent strike**, and you tried STEAL_AT 2 in `jorgan` at K 3: the drums
+   took the whole chord for good. The gate does not change that scene (the drums strike all the time). It is the
+   owner's open decision D1, not a design gap: "oldest" ends a held chord under busy drums; "released first, a
+   held note never" keeps today's thinning for held notes. Code for both is the same three instructions plus the
+   RELEASED read.
+4. Every machine already ends a stolen voice (`stolen_check` in each voice routine: `on` and `fading` cleared
+   on its next entry). A stolen voice must be entered once for that, at a block where it is otherwise tested and
+   may be left out: stolen slots should pass `gbefore` at the idle floor.
+
+## 10. The dead core under `soak` and `route`
+
+`audit_dead_reverb_exec.py --steps soak,route` (GUARD as the steps set it; `0a215d2`): both steps pass; 5
+`run_blocks` calls, 334 blocks, our reverb's entry reached 334 times, **0 hits** in the four ranges
+(`docs/audit/data/dead_reverb_exec_soak_route_0a215d2.log`). With `mverb`'s 374: 708 blocks, 0 hits.
+
+## Where the audit stands (15:45 ET)
+
+Forty-six findings in seventeen reports. Waiting for a decision: F45, F46, the dead reverb core (a proposal),
+stage 2's points. Under the limit.
+
+Direction 3 after this pass: the JUNCTION item has a cause and a tried fix (F46). Not touched: Q-R-10, the click
+when switching (F11), the silent sample after CLEAR + reload, the loud +Drive preview, Q-R-19, Q-R-20. The long
+task: not touched.
+
+One thing seen and not chased: on GUARD OFF a sounding voice is run only while now is under LIMIT, with nothing
+expected; on SAFE under BUDGET it is run while now + WHOLE is under HARD. For a light voice late in a full frame
+(a HAT's ring at ENTRY 220,000, TAIL 328,000) OFF leaves it out where SAFE's arithmetic would run it. OFF is the
+testers' workaround, so it may be worth a line in the notes; I did not measure the band.
