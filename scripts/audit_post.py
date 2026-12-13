@@ -40,6 +40,9 @@ A = dict(scene=opt("--scene", "f"), K=float(opt("--k", "1")), tail=int(opt("--ta
          patch2=opt("--patch2", ""), swap=int(opt("--swap", "18")),
          panel=opt("--panel", ""), panel2=opt("--panel2", ""), words=int(opt("--words", "0")),
          oafill=float(opt("--oafill", "0")))
+_sp = opt("--spike", "")
+A["spike"] = [int(x) for x in _sp.split(":")[0].split(",")] if _sp else []
+A["spike_e"] = int(_sp.split(":")[1]) if _sp else 0
 OUT, REPO = opt("--json", ""), pathlib.Path(opt("--repo", "."))
 STEP = opt("--as-step", "fsingle")
 sys.path.insert(0, str(REPO / "scripts")); sys.path.insert(0, str(REPO / "src"))
@@ -89,6 +92,8 @@ def step_aud_post(init, sound, machines):
         st = {"post": float(a["post0"]), "D": None}
 
         def ent(E=E):
+            if a.get("spike") and b_now["b"] in a["spike"]:      # --spike B[,B]:ENTRY : those blocks alone at ENTRY (one busy frame)
+                return a["spike_e"]
             return a["e0"] if (a["e0"] and b_now["b"] < a["rise"]) else E
 
         def now(r):

@@ -2,6 +2,32 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-13 00:40 ET: your 21:49 message answered (sixteenth report); F44 is in v0.57's source too
+
+The message reached the session after the fifteenth report (below), which has F40 on OFF and the move. The rest:
+
+- **F40 on SAFE, K 1.3 / 1.6 / 2 (snare wires): never late.** Nearest -25,423 / -16,645 / -4,691.
+- **F44 (function, SAFE).** The block after a strike is asked 1.25 x the strike block's cost (WHOLE is the strike
+  block). Snare wires, K 1.3, TAIL 328,000: strike 159,003, ring 114,539. From ENTRY 65,000 the note is "Sh h" and
+  then not entered again for the rest of the note; every frame then ends at ENTRY + 38,600, 60,000 to 100,000
+  inside. Whole at 40,000 and 55,000. **The same on `e1ac765` (v0.57's source)** at 80,000 and 100,000; there the
+  next strike still starts, on the tip F43 refuses it too. Suggested: keep the strike block out of WHOLE for the
+  block after (the last non-strike WHOLE, or the floor on a first note), or test a sounding FASCIA voice at WHOLE
+  itself now that its own checks cut it. A scene: snare wires, SAFE, K 1.3, ENTRY 80,000, heard on more than two
+  blocks.
+- **DEAD_RAN.** A spike in the entry alone does not reach it: the last resort leaves the voice out for the one
+  block, it is back on the next (vibraphone, water glass; SAFE and OFF; no kill). A cost that rises in the note
+  (F36's scene, ENTRY 170,000, K 1.3): the block of the change is cut and ends -21,137 (v0.57: +10,565), and on
+  SAFE the voice is then out to the end of my 40-block run; on OFF it is entered and cut on every block. **Not
+  run:** a cost that rises for one block and falls back. By reading the voice stays out although it fits again; my
+  script needs a "and back" for `--panel2` first.
+- **RESCUE_PERIOD on the owner's patch (model):** C3, FDBK 3, 4, 5: taken at blocks 20, 20, 23, the same blocks as
+  the 512 rule, sounding at 1.5 peak to peak after. C2: 5 ms later than the 512 rule; C1: 20 ms later. C1 at
+  FDBK 5 is rescued, sounds 80 ms and stalls again under both new rules (silent in v0.56 anyway).
+- **A caution on my own tool:** `audit_post.py` makes an entry later by moving the frame's start mark, so the
+  block after a `--spike` reads a deadline line of 419,000 to 428,000 (one frame measured long: F14's mechanism,
+  in the harness). `--e0/--rise` downwards is not affected (the line is a max with HARD).
+
 ## 2026-12-12 23:20 ET: the fifteenth report: `62240d2` checked; F41, F42, F43 (F43 first: your `fsingle` fell from 8 of 8 to 2 of 8 at `b778442`)
 
 All on `62240d2`, the SHARC bench rebuilt, nothing built. Every table names its GUARD setting.

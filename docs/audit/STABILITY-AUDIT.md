@@ -2528,3 +2528,144 @@ OFF, K 1.3: 140,000: -26,391 (11 heard); 160,000: -23,869 (0 heard); 180,000: -2
 Checked this pass: `62240d2` (F40's port: good; the move: sound; `fascia` bit-exact), `RESCUE_PERIOD` in the
 model (29 sounding notes taken down to 2). Not run: `fdead`, the 30-patch sweep on the new tree beyond the six
 patches above, the hardware rules.
+
+# Sixteenth report, 2026-12-13 00:40 ET: the firing's message answered (it reached the session after the fifteenth report); F44
+
+Your message for the 21:49 firing (62240d2 landed; attack F40 on OFF and SAFE at K 1.3, 1.6 and 2, the move, DEAD_RAN
+after one spike on a held FASCIA voice, RESCUE_PERIOD on the owner's patch) arrived when the fifteenth report was
+already pushed. That report answers F40 on OFF and the move. This one answers the rest, on `62240d2`, the same
+bench. Every table names its GUARD setting. No unit risk.
+
+## In short
+
+- **F40 on SAFE, K 1.3, 1.6 and 2: never late** (snare wires; the nearest -4,691 at K 2, -16,645 at K 1.6, -25,423
+  at K 1.3). But the runs show something else, which is F44.
+- **F44 (function, SAFE, in v0.57's source too):** after a heavy strike the voice's next block is tested at 1.25 x
+  the strike block's cost. Snare wires' strike block costs 159,000 cycles at K 1.3 and its held blocks 114,500. So
+  from ENTRY about 60,000 the note is left out straight after its strike, for the rest of the note, while a held
+  block would end 100,000 cycles inside P - TAIL. On the tip F43 then refuses every later strike as well.
+- **The move:** nothing else names `0x200BB800..0x200BC000` (fifteenth report). Nothing to add.
+- **DEAD_RAN:** a spike in the entry alone never reaches it (the voice is left out for the one block and is back
+  on the next, both settings, no kill). A cost that rises in a held note does: one cut block, now inside (-21,137,
+  where `stab/v0.57` ran +10,565 late), then the voice is out for at least the 25 blocks my run went on.
+- **RESCUE_PERIOD on the owner's patch:** C3, FDBK 3, 4, 5 sound from block 20 to 23 (13 to 15 ms), the same blocks
+  as the 512-sample rule. Nothing lost there. At C1 it costs 20 ms more silence; one cell at C1 fades again.
+
+## F40 on SAFE (snare wires, `audit_post.py --patch 20_snare_wires --gmode 0 --nb 14`, TAIL 328,000)
+
+| K | ENTRY | worst end against P - TAIL | the two notes, block by block (S strike, h heard, K a cut) |
+|---|---|---|---|
+| 1.3 | 40,000 | -101,084 | both whole |
+| 1.3 | 55,000 | -87,102 | the first whole; **the second never starts** (F43) |
+| 1.3 | 65,000 / 80,000 / 100,000 | -77,102 / -62,102 / -42,102 | **Sh h, then left out**; the second never starts |
+| 1.3 | 115,000 / 130,000 | -30,347 / -25,423 | the first strike cut (so not kept); the second starts, one or two blocks |
+| 1.6 | 50,000 | -46,741 | Sh h, then left out; the second never starts |
+| 1.6 | 70,000 / 90,000 / 110,000 | -30,735 / -21,085 / -16,645 | first strike cut; the second starts, one or two blocks |
+| 2 | 20,000 / 40,000 / 60,000 | -21,811 / -16,753 / -10,921 | first strike cut; the second one block |
+| 2 | 80,000 | -4,691 | both strikes cut, nothing heard |
+
+No block past P - TAIL on SAFE at any K. The driven body's new check is doing the cutting in the K 1.6 and K 2
+rows (the cut blocks end 4,700 to 31,000 inside).
+
+## F44. Under BUDGET the block after a strike is asked 1.25 x the strike block's cost; a patch whose strike is much dearer than its ring is left out after two blocks, for the rest of the note, with 60,000 to 100,000 cycles free. SAFE; in `stab/v0.57` at `e1ac765` and on the tip; function, not safety
+
+**Measured** (snare wires, K 1.3, SAFE, TAIL 328,000; `docs/audit/data/f44_and_firing_asks_62240d2.json`):
+
+| tree | ENTRY 40,000 | 55,000 | 65,000 | 80,000 | 100,000 |
+|---|---|---|---|---|---|
+| `e1ac765` (v0.57's source, `--as-step f23`) | both notes whole | | | **Sh h, then out**; the second note starts and plays | the same |
+| `62240d2` | both whole | first whole, second refused | **Sh h, then out**; second refused | the same | the same |
+
+The strike block runs 159,003 cycles (158,364 on v0.57) and ends inside: 276,565 at ENTRY 80,000, 62,000 short of
+P - TAIL. The block after costs 114,539 where it is run (ENTRY 40,000 and 55,000). At 65,000 and up it is not
+entered, nor is any block after it: SKIPS climbs by one a block, KILLS stays 0, and every frame ends at ENTRY +
+38,600.
+
+**Why, by the arithmetic** (I did not trace the test's registers): a sounding voice is tested by the last resort,
+now + 1.25 x WHOLE against HARD (297,000 here). WHOLE after the strike block is the strike block: 1.25 x 159,003 =
+198,750, and 38,600 + 198,750 passes 297,000 from ENTRY 59,600. That is where it starts (whole at 55,000, out at
+65,000). The ring's own cost, 114,539, would fit to ENTRY 143,000 with the same 1.25, and a block of it at 80,000
+would end at 233,000. WHOLE is never eased and a voice left out is not measured, so nothing brings it back
+within the note.
+
+**Who has it.** Any FASCIA patch whose strike block is well above its ring: snare wires here (1.39 x); the bell is
+1.42 x (98,873 against 69,706) but light enough that the line is further off (it would start near ENTRY 137,000
+with TAIL 328,000, past where the bell's first strike is refused at all). v0.57 is released with BUDGET on, so this is in testers' hands on
+SAFE: a heavy patch that plays whole on OFF and gives a two-block tick on SAFE at a moderate entry is this.
+
+**Suggested** (yours to weigh):
+1. Do not let the strike block set WHOLE for the block after: keep the strike apart (it already has STRIKE[t]) and
+   test the first block after a strike at the slot's last non-strike WHOLE, or at the floor on a first note. Or
+2. test a sounding FASCIA voice at WHOLE, not 1.25 x WHOLE: its own checks now cut it within 19,900 instructions
+   of the deadline (fifteenth report), which is what the 1.25 was standing in for.
+3. A scene: snare wires, SAFE, K 1.3, ENTRY 80,000, asserting the note is heard on more than two blocks.
+
+## DEAD_RAN on a held FASCIA voice
+
+**One busy block (the entry alone).** `--spike 13:E` (new: that block alone at ENTRY E), a note struck at block 2
+and held, K 1.3:
+
+| patch, resting ENTRY | the spike | SAFE | OFF |
+|---|---|---|---|
+| vibraphone, 100,000 | 230,000 | not entered on block 13 (the fade), back on 14; 38 of 40 heard; no kill | the same |
+| vibraphone, 100,000 | 170,000 | the same | |
+| water glass, 60,000 | 200,000 | the same | the same |
+
+So a spike in the entry does not reach DEAD_RAN: the last resort leaves the voice out for that block before any
+check can cut it, on OFF as well, and the stored cost is untouched. One caution about my own scene: `audit_post.py`
+makes an entry later by moving the frame's start mark earlier, so the block after a spike sees one frame measured
+longer and its deadline line read 419,000 to 428,000 instead of 297,081 (in the data's `line` column). With a
+voice that fits, that changed nothing here; it is F14's long frame showing in the harness, not a new finding, and
+it does mean this scene cannot say what a late frame does to a voice at the edge.
+
+**A cost that rises in the held note (F36's scene; this is what DEAD_RAN is for).** Vibraphone struck at ENTRY
+60,000, the entry risen to 170,000, the six post effects turned on at block 13, K 1.3:
+
+| | block 13 | after |
+|---|---|---|
+| SAFE | cut by a check, ends **-21,137** (`stab/v0.57`: +10,565) | not entered on blocks 14 to 38 (the run's end): out, as DEAD_RAN means it |
+| OFF | cut, -21,136 | entered and cut on every block (26 killed), each ending 20,900 inside, silent |
+| SAFE, ENTRY 150,000 | cut, -22,431 | out to the run's end |
+
+- F36's late block is gone on both settings.
+- On SAFE the voice is out from the next block. The cost kept is what it ran before the cut (109,629), and
+  nothing measures the voice again, so it stays out while the entry stays; whether REST_HOLD brings it back after
+  32 blocks I did not see (the run was 40 blocks). **What I could not run and you asked for:** a cost that rises
+  for one block only and falls back (an LFO peak, a knob flicked). By reading, DEAD_RAN keeps the cut block's
+  number just the same, and the voice is out for the rest of the note although it fits again. `--panel2` has no
+  "and back"; that option and a 100-block run are the next pass's first job.
+- On OFF DEAD_RAN changes nothing (known): entered and cut every block, about 109,000 cycles a block for silence.
+
+## RESCUE_PERIOD on the owner's patch (the model; `scripts/audit_rescue_owner.py`, the runner scene's own knobs)
+
+EDGE, WARP 104, FOLD 22, FM 17, GRIT 27, RATIO 1 (knob 40), SIZ 90, 600 blocks. The block each rule takes the voice
+at, and the output's peak to peak over 0 to 20 ms / 20 to 100 ms / 100 to 400 ms
+(`docs/audit/data/rescue_owner_patch_62240d2.json`):
+
+| note | FDBK | v0.56 | 512 samples (`b6f663c`) | the tip |
+|---|---|---|---|---|
+| C3 | 3 | never; 1.02 / 0.007 / 0 | 20; 1.02 / 1.61 / 1.53 | **20; the same** |
+| C3 | 4 | never; 0.92 / 0.005 / 0 | 20; 0.92 / 1.53 / 1.49 | **20; the same** |
+| C3 | 5 | never; 0.83 / 0.005 / 0 | 23; 0.90 / 1.46 / 1.46 | **23; the same** |
+| C3 | 6 | 24; 1.01 / 0.17 / 1.46 | 19; 1.01 / 0.10 / 1.46 | 19; the same |
+| C3 | 8 | never; 0.10 / 0.001 / 0 | 17; 1.21 / 0.16 / 1.41 | 17; the same |
+| C2 | 4, 5, 6, 8 | never; silent | 16 or 17; sounding | 23 or 24 (5 ms later); sounding |
+| C1 | 2, 3, 4 | never; silent | 17 to 20 | 46 to 50 (20 ms later); sounding after |
+| C1 | 5 | never; silent | 16; 0.04 / 0.84 / **0.0005** | 46; 0.04 / 0.84 / **0.04** |
+| C1 | 6, 8 | never (8: block 16) | 16 | 46; sounding after 100 ms |
+| C4 | 2 to 8 | never taken, sounding | the same | the same |
+
+- **His patch at C3, FDBK 3 to 5, is unchanged by the period rule:** at C3 a period of the slower phase is under 512
+  samples, so the tip is the 512 rule there. FDBK 8 at C3, silent in v0.56, sounds too.
+- **C1, FDBK 5: rescued, sounds for 80 ms, then falls silent again** under both new rules (a second stall; the
+  rescue is once a note). Below his patch's notes, and silent in v0.56 anyway; for the record.
+
+## Where the audit stands
+
+Forty-four findings in sixteen reports. Waiting for a decision: F41, F42, F43, F44, the assert, and the note on
+`65d42e7`. Under the limit. F43 and F44 together are why a heavy FASCIA patch gives one tick on SAFE at entries
+where the frame is two thirds empty; F44 is in v0.57 as released.
+
+Next pass: whatever answers these; `--panel2` with a way back (DEAD_RAN after a one-block rise), 100 blocks; F44
+on the other heavy patches and on v0.56's source (to say whether BUDGET brought it); `fdead`; then the long task
+(the coupled alternate-pick scene with the frame tight).
