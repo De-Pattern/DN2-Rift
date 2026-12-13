@@ -177,6 +177,8 @@ DEAD_RAN = True
 # left out with the frame two thirds empty). FASCIA_WHOLE True: a sounding FASCIA voice tested at its WHOLE, not grown
 # by a quarter (EDGE_FASCIA's sounding half alone). All three at False/False/False: 3f66b31..7d1ca2a's rule
 FSTRIKE_GROW = False
+FSTRIKE_CAP = True               # REVIEW-v0.58 G-B1: the kept strike only ever lowers the expectation (min with the floor):
+                                 # a heavy record on a slot refused the light notes after it, and never fell
 FSTRIKE_EASE = True
 FASCIA_WHOLE = True
 OFF_WORD = 0x25C4B0              # the frame's note-off word (perc.program.OFF_WORD, silt's, ligature's)
@@ -867,7 +869,7 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                     # expectation grows (grow 2), so a cost a knob or an LFO raises mid-note is covered for a block;
                     # the next block measures it. A strike block keeps today's test; a machine change reads no WHOLE)
                     if EDGE_FASCIA or FASCIA_WHOLE:   # (R11: this word's stamp, here the machine's own; FASCIA's is 1)
-                        p.iconst(13, 1)
+                        p.iconst(13, FSTAMP)
                         p.if_(11, "NE", 13, lambda: _budget_quarter(p), kind="i")
                     else:
                         _budget_quarter(p)
@@ -883,7 +885,7 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                 p.iop(13, 13, "-", 11)         # never raised (HARD is not yet set on the first blocks, and the runner's
                 if EDGE_FASCIA:                # clock does not move). Halfway (fsingle: a strike against HARD itself ran
                     p.ld(12, GSTAMP)           # our part 9,000 cycles past P - TAIL at K 3): LIMIT + (HARD - LIMIT) / 2;
-                    p.iconst(11, 1)            # FASCIA (EDGE_FASCIA) at HARD itself, where its own deadline stands
+                    p.iconst(11, FSTAMP)           # FASCIA (EDGE_FASCIA) at HARD itself, where its own deadline stands
                     p.if_(12, "NE", 11, lambda: p.ash(13, 13, -1), kind="i")
                 else:
                     p.ash(13, 13, -1)
@@ -1092,7 +1094,7 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                         p.ld(12, KILLS)
                         p.ld(13, KILL0)
                         p.if_(12, "EQ", 13, keep, kind="i")
-                    if FSTRIKE and STRIKE_EXPECT and not FSTRIKE_EASE:   # (R10: GSTAMP still; JUNCTION's strike alone eased)
+                    if FSTRIKE and STRIKE_EXPECT and not FSTRIKE_EASE:   # (R10: GSTAMP still; with FSTRIKE_EASE FASCIA's strike is eased too)
                         p.iconst(12, EASE_STAMP)
                         p.if_(10, "EQ", 12, lambda: (p.lsh(12, 8, -2), p.iop(8, 8, "-", 12)), kind="i")
                     else:

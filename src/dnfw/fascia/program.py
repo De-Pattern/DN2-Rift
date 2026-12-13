@@ -4179,7 +4179,7 @@ class FP(Gen):
 
 def fascia_floor(p, t_word: int, floor: int) -> None:
     """RIFT v0.58 (the Stability Auditor's F30 (3), F34): R13, the strike's floor for G.around (read only on a trigger
-    block): this slot's last FASCIA strike x 1.25 when its STRIKE word carries FASCIA's tag (guard.FTAG, kept by gafters
+    block): this slot's last FASCIA strike (x 1.25 with guard.FSTRIKE_GROW; at most FLOOR with FSTRIKE_CAP) when its STRIKE word carries FASCIA's tag (guard.FTAG, kept by gafters
     on a strike block the deadline did not meet), else FLOOR (the slot's first note). JTYPE = FTAG, the tag gafters keeps
     it under. So the expectation scales with the unit's K and the patch; the floor (108,000) was under nine audition
     strikes and 36,000 over the vibraphone's. Clobbers R4, R11, R12, I1"""
@@ -4203,7 +4203,9 @@ def fascia_floor(p, t_word: int, floor: int) -> None:
             if G.FSTRIKE_GROW:
                 p.lsh(12, 11, -2)
                 p.iop(13, 11, "+", 12)         # x 1.25
-            else:                              # (the auditor's F43: as measured; its checks cut an under-guess)
+            elif G.FSTRIKE_CAP:                # (REVIEW-v0.58 G-B1: never above the floor, so a heavy patch's record never
+                p.iop(13, 11, "MIN", 13)       # refuses a note v0.57 would have started; its checks cut an under-guess)
+            else:                              # (the auditor's F43: as measured)
                 p.e("R13 = PASS R11;")
         p.ifz(11, "NE", measured)
     p.if_(12, "EQ", 4, mine, kind="i")

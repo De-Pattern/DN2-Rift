@@ -2417,8 +2417,9 @@ static int set_draw(void *c)
         /* (REVIEW-v0.57 S-B1: short words and counters shown to 999, so no line passes the 25 characters this page
          * has always drawn) RIFT v0.51 (D-B4, K-B1): the deadline's acts since power-on; stabilization (the audit's F3, F10): the voices wiped
          * since power-on, and the stock's tail as the guard holds it (thousands of cycles a block) */
-        /* (report 11, Ask 3: the held tail, then its last reading: "T 344/251K") */
-        LABEL(c, 64, 3, "DEAD %d WIPE %d T %d/%dK", (int)(smp_kills > 999 ? 999 : smp_kills), (int)(smp_blown_count > 999 ? 999 : smp_blown_count),
+        /* (report 11, Ask 3: the held tail, then its last reading; REVIEW-v0.58 S-B1: D and W, so "D 999 W 999 T 999/999K"
+         * is 24 characters, inside the page's 25) */
+        LABEL(c, 64, 3, "D %d W %d T %d/%dK", (int)(smp_kills > 999 ? 999 : smp_kills), (int)(smp_blown_count > 999 ? 999 : smp_blown_count),
               (int)((smp_gtime[2] * 16u + 500u) / 1000u), (int)((smp_tail_raw * 16u + 500u) / 1000u));
     else
         LABEL(c, 64, 3, "%s", "UP/DN ROW L/R SET NO BACK");

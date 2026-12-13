@@ -738,7 +738,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -6253,19 +6253,25 @@ def step_fsingle(init, sound, machines) -> dict:
     blocks, 64 blocks; K 3, a tail of 0.29 P poked, the frame's start moved back by ENTRY (120,000 to 260,000). Per
     entry: the strikes heard (a note sounds within two blocks of its strike) and our part's latest end. With
     guard.BUDGET_STRIKE the strike is tested against HARD; every note must start at the entries where its floor fits
-    under HARD, and our part must end by P - TAIL on every block."""
+    under HARD, and our part must end by P - TAIL on every block.
+    v0.58 (REVIEW-v0.58 T-B1, into the gate): the unit's numbers by default (K 1.3, TAIL 328,000, the tester's FUNC
+    photos), the entries round F43's band (60,000 to 160,000): every note starts up to 126,000 (F43: from the second
+    note on, none did at 118,000 to 130,000), and again with the slot's first strike a heavy patch (snare wires) and
+    the bell after it (REVIEW-v0.58 G-B1: a heavy strike's record refused the light notes after it)."""
     from dnfw.perc import guard as G
     from dnfw.sampler import machines as SMg
-    P, K, TAILP = 666_667, float(os.environ.get("FS_K", 3)), int(os.environ.get("FS_TAIL", 193_333))
+    P, K, TAILP = 666_667, float(os.environ.get("FS_K", 1.3)), int(os.environ.get("FS_TAIL", 328_000))
     sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
     sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
     bell = (fsc_audition()[os.environ.get("FS_PATCH", "01_tubular_bell")][0], 60.0, 1.0)
     nb, every = int(os.environ.get("FS_NB", 64)), int(os.environ.get("FS_EVERY", 8))
     mode = int(os.environ.get("FS_MODE", 0))
-    entries = tuple(int(x) for x in os.environ["FS_E"].split(",")) if os.environ.get("FS_E") else (120_000, 160_000, 200_000, 230_000, 260_000)
+    entries = tuple(int(x) for x in os.environ["FS_E"].split(",")) if os.environ.get("FS_E") else (60_000, 100_000, 118_000, 126_000, 160_000)
     strikes = [b for b in range(nb) if b % every == 2]
     out, checks = {}, {}
-    for E in entries:
+    first = fsc_audition()[os.environ.get("FS_FIRST", "20_snare_wires")][0]
+    runs = [(E, False) for E in entries] + ([(E, True) for E in (100_000, 118_000)] if not os.environ.get("FS_E") else [])
+    for E, heavy in runs:
         b_now = {"b": 0}
         ends = []
 
@@ -6287,19 +6293,21 @@ def step_fsingle(init, sound, machines) -> dict:
 
         def fb(b):
             b_now["b"] = b
-            return fsc_frame(sound, machines, {0: bell}, trig=(0,) if b in strikes else ())
+            pnl = (first, 60.0, 1.0) if heavy and b < strikes[1] else bell
+            return fsc_frame(sound, machines, {0: pnl}, trig=(0,) if b in strikes else ())
         rr = run_blocks(init, fb, nb, extra_hooks=hooks)
         rr.pop("state", None)
         heard_b = [b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b] and V.peak(rr["fsc"][b][0]["out"]) > 1e-5
                    for b in range(nb)]
-        started = sum(1 for s_ in strikes if any(heard_b[s_:s_ + 3]))
+        judged = strikes[1:] if heavy else strikes   # (after the heavy first strike: the bell's)
+        started = sum(1 for s_ in judged if any(heard_b[s_:s_ + 3]))
         worst = max(ends) if ends else None
-        key = f"ENTRY {E}"
-        out[key] = {"started": started, "strikes": len(strikes), "worst_end": worst, "limit": P - TAILP}
+        key = f"ENTRY {E}" + (" after a heavy strike" if heavy else "")
+        out[key] = {"started": started, "strikes": len(judged), "worst_end": worst, "limit": P - TAILP}
         checks[f"{key}: our part ends by P - TAIL on every block (worst {worst})"] = bool(rr["ok"] and worst is not None and worst <= P - TAILP)
-        if E <= 160_000:
-            checks[f"{key}: every note starts ({started} of {len(strikes)})"] = started == len(strikes)
-        print(f"    fsingle {key}: started {started}/{len(strikes)}, worst end {worst} (limit {P - TAILP})", flush=True)
+        if E <= int(os.environ.get("FS_ALL_TO", 126_000)):
+            checks[f"{key}: every note starts ({started} of {len(judged)})"] = started == len(judged)
+        print(f"    fsingle {key}: started {started}/{len(judged)}, worst end {worst} (limit {P - TAILP})", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 
