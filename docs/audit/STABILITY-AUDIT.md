@@ -2159,3 +2159,121 @@ unit risk, and that judgement is easier now, not harder.
   the stretch that does this (after body A's modes).
 - Not run: the vibraphone and water-glass tables of F35 on the new tree (the build session's own numbers are in
   TAKEN), `RESCUE_PERIOD` (F38's fix, in `1a6bdcf`), step f30 (`c745e01`). For the next pass.
+
+# Fifteenth report, 2026-12-12 22:15 ET: `62240d2` checked (F40's fix holds where F40 was measured; the code's move is sound); F41
+
+A firing at 21:49 ET with no message, right after `c11096f` (your decisions on report 14, the correction and F40).
+New since my last row: `62240d2` and `c11096f` on `stab/v0.58`. Nothing new on `stab/v0.57` or `rc/v0.57`; no reply
+doc. Every finding of mine has a decision. The container had restarted: the SHARC bench rebuilt at `62240d2`
+(10 minutes), nothing built, no firmware made.
+
+**Every number below names its GUARD setting.** `audit_post.py --gmode 2` is OFF, `--gmode 0` is SAFE.
+
+## In short
+
+- **F40's fix does what it says, on OFF, where F40 was measured.** Snare wires at K 1.3, ENTRY 175,000 and 190,000:
+  +9,027 and +23,570 on `1a6bdcf`, now **-16,502 and -14,117**. K 1.6: all inside (nearest -10,354). K 2: one block
+  at **+469** (ENTRY 135,000), from +47,079. Table below.
+- **Its price, on OFF:** the same patch that played at ENTRY 165,000 on `1a6bdcf` (10 of 14 blocks, ending 969
+  inside) is now entered on every block, cut on every block and silent, at about 100,000 cycles a block. That is
+  the safe side of the trade, and it is F35's shape again for this patch family on OFF. Not a finding: a number
+  for the admission step you have said waits on the tester's photo.
+- **The move of `fascia.asm` 2 KB lower is sound.** The reverb's L2 lines end exactly where the code now starts
+  (gap 0), every access to them is masked to its line, and nothing else in the source names that 2 KB. One assert
+  is worth adding (below).
+- **F41 (low, sound only, new in `62240d2`):** a block the deadline meets inside the driven body leaves the rest
+  of the shared scratch array `OA` as the last writer left it, and `done_body` still takes the body's peak from
+  it. The peak never falls within a note, so the body's level stays low for the rest of the note: BEND and COUP
+  play wrong until the next strike. Measured; a two-line fix suggested.
+
+## `62240d2` checked
+
+**The objects regenerate unchanged** (the six generators and `gen_waverider_sharc.py --assemble`, selache at the
+bench's pin, in a scratch worktree: `git status` empty). `test_fascia_program.py::test_the_layout_fits` passes.
+
+**The layout** (computed from the tree, not read off the comments):
+
+| | from | to (exclusive) |
+|---|---|---|
+| mverb's register save area | `0x200B7700` | `0x200B7774` |
+| mverb's L2 lines `i0 i1 i2 i3 a_ap` (256 + 256 + 1024 + 512 + 2048 words) | `0x200B7800` | `0x200BB800` |
+| `fascia.asm` (159,574 bytes + 256 of padding, 2,218 free) | `0x200BB800` | `0x200E3000` (smp.asm) |
+
+- Gap 0. The last line before the code is `a_ap`, the modulated allpass, written every sample the reverb runs.
+- Every address into those lines is `base + ((4 wi - 4 d) & (4 SIZE - 1))` (`MG._at`, and the allpass's two taps
+  each masked on their own), so no tap or interpolation neighbour can leave its line. The clearing loop writes
+  exactly `l2_words` (4,096) words. The reviewed footprint has mverb at `0x200b7800..0x200bb800` and nothing in
+  `0x200bb800..0x200bc000`, and the memmap step would call a write past the lines new memory.
+- Nothing in `src`, `scripts`, `test` or the ColdFire C names `0x200BB800..0x200BC000` or the old `0xbde000`
+  except `smear.asm`'s jump to `wr_fsc`, which the commit regenerated (`JUMP 0xbddc00`).
+- **Suggested (one line, no code):** `mverb.program.layout()` asserts `l2_words * 4 <= 0x4000`, a number that
+  was true of the lane and is now also the wall of FASCIA's first instruction. Assert it against the code:
+  `dsp.SMEAR_LANE0_L2 + 4 * L.l2_words <= dsp.FSC_L2_LOAD`, and the same for SMEAR's WF and WB under `VOC_ON`
+  (the switch is kept, and the lane was "to 0x200bb800" with 2 KB of nothing after it until today). `dsp.py`'s
+  line 243 ("0x200b1000..0x200bc000 is free again") and the `FSC_L2_LOAD` comment still describe the old start.
+- Not checked here: the DSP hardware rules (`gate_hwrules.py` needs a build, which I never make). The new call
+  to `fdl` sits inside `jloop`'s software loop (`sloop`, a counter in memory), not at the end of a hardware loop,
+  by my reading.
+
+**F40 re-measured** (`audit_post.py --patch 20_snare_wires --nb 14 --gmode 2`, GUARD OFF, TAIL 328,000; "end" is
+our part's worst end against P - TAIL; `1a6bdcf`'s column from the correction's runs and F40's table on `ab72b69`):
+
+| K | ENTRY | before | `62240d2` | heard, `62240d2` |
+|---|---|---|---|---|
+| 1.3 | 150,000 | -15,933 | -17,595 | 11 of 14 |
+| 1.3 | 165,000 | -933 (`1a6bdcf`: -969, heard 10) | -16,955 | **0 of 14**, cut on 11 blocks |
+| 1.3 | 170,000 / 175,000 / 180,000 | +4,067 / +9,067 / +14,067 | -16,729 / -16,502 / -16,684 | 0 |
+| 1.3 | 190,000 | +23,616 | -14,117 | 0 |
+| 1.3 | 200,000 | | -100,063 (not entered) | 0 |
+| 1.6 | 120,000 | -6,071 | -11,064 | 11 of 14 |
+| 1.6 | 130,000 / 140,000 / 150,000 / 160,000 | +3,929 / +13,929 / +23,929 / | -11,379 / -10,354 / -10,981 / -11,263 | 0 |
+| 2 | 70,000 | | -3,637 | 11 of 14 |
+| 2 | 95,000 / 120,000 | +22,079 / +47,079 | -2,755 / -3,903 | 0 |
+| 2 | 135,000 | | **+469** (one block, the one after the second strike) | 0 |
+
+What is left after a check fires, on this patch: 19,900 instructions on a strike's heavy block (the widest gap
+between two checks after the firing is 7,000) and 11,200 to 14,900 on a held block. P/16 covers 19,900 to K 2.09,
+and a check that passes just under HARD adds its own stretch, hence the +469 at K 2. At K 1.3 the worst is 14,000
+inside. The strike's heavy block still runs 46,600 instructions before its first check (the note's set-up); on
+OFF the last resort stops entering the voice between ENTRY 190,000 and 200,000 at K 1.3, before that stretch
+alone could reach P - TAIL (it would need the voice to start after 252,000).
+
+## F41. A block the deadline meets inside the driven body takes the body's peak from stale scratch; the level then stays wrong for the rest of the note. Sound only, low; new in `62240d2`
+
+**Where.** `run_driven`'s new `j()` skips `j_all` for the rest of the block once `dead` is set, so `OA[j]` is not
+written for those samples. `OA` is one of the shared scratch arrays (`L.A["OA"]`), the same words for every FASCIA
+voice. Straight after the loop `done_body()` takes `pk = max |OA|` over all 32 samples and sets
+`peak = max(peak, pk)`, `level = pk / peak`. `peak` is cleared only at a note's start, and `DEAD_RESUME` lets the
+voice play on, so one stale value lasts the note. `level` feeds BEND (`exp2((c_bend x level + ch) / 12)`), body
+B's pitch and time under COUP.
+
+Before `62240d2` the driven body wrote all 32 samples whatever the clock said, so this is new. (The modal body is
+different: its checks sit between modes, every sample of `OA` is written, and a cut block gives a low `pk`, never
+someone else's.)
+
+**Measured** (`audit_post.py --patch 23_bowed_string_resin --panel BEND=100 --k 1.3 --gmode 2 --e0 190000
+--rise 6 --entries 60000 --words 1`, GUARD OFF: the note struck at ENTRY 190,000, the entry falling to 60,000 at
+block 6; `--words 1` reads body A's `peak` and `level` after each block, read-only):
+
+| | blocks 2 to 5 (deadline met in the driven body) | blocks 6 to 10 (the frame has room, the note plays) |
+|---|---|---|
+| `OA` as the voice's own last block left it | peak 0.0009, 0.019, 0.028, 0.034 (each the scratch's max) | peak 0.038 to 0.051, **level 1** |
+| `OA` holding 4.0 before each block (`--oafill 4`, as a loud voice on another track could leave something) | **peak 4** | peak 4, **level 0.009 to 0.017** |
+
+The first row already shows the mechanism with nothing injected: snare wires at ENTRY 190,000 takes
+`peak = 0.0176577` on the block after its second strike, which is exactly the largest value in `OA` from the
+block before (the note before's last output), with `dead` met at sample 0. The second row makes it visible: with
+BEND at 100 the note should bend about 5.5 semitones at level 1 and bends 0.05 to 0.09. 4.0 is larger than a
+voice normally leaves there; a second FASCIA track at full level leaves values of the order of 0.3 to 1, so the
+real error is a level of a few percent to a few tenths instead of 1, on a patch with a bow or breath and BEND or
+COUP, after a block that was already cut. Hence low.
+
+**Suggested fix** (either; both emit-only, a few instructions, and you have 2,218 bytes):
+1. Run `done_body()` only while `dead` is 0 after the driven loop (`self.icmp(self.V("dead"), "EQ", 0,
+   self.done_body)`), leaving `peak` and `level` as the block before had them. The block's output is the fade
+   anyway.
+2. Or have the skipped branch write 0.0 into `OA[j]`, so `pk` is the played part's own.
+I would take 1: `Y = OA + OB` and body B's drive from `OA` are already skipped on a met block by the gate before
+body B, so `OA`'s content matters only to `done_body`.
+
+Data: `docs/audit/data/f41_*.json`. (More of this report follows as the sweeps finish.)

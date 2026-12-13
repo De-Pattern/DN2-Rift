@@ -38,7 +38,8 @@ A = dict(scene=opt("--scene", "f"), K=float(opt("--k", "1")), tail=int(opt("--ta
          cheavy=int(opt("--cheavy", "0")), floor=int(opt("--floor", "0")), e0=int(opt("--e0", "0")), rise=int(opt("--rise", "0")),
          fired=int(opt("--fired", "0")), adm=int(opt("--adm", "0")),
          patch2=opt("--patch2", ""), swap=int(opt("--swap", "18")),
-         panel=opt("--panel", ""), panel2=opt("--panel2", ""))
+         panel=opt("--panel", ""), panel2=opt("--panel2", ""), words=int(opt("--words", "0")),
+         oafill=float(opt("--oafill", "0")))
 OUT, REPO = opt("--json", ""), pathlib.Path(opt("--repo", "."))
 STEP = opt("--as-step", "fsingle")
 sys.path.insert(0, str(REPO / "scripts")); sys.path.insert(0, str(REPO / "src"))
@@ -129,6 +130,16 @@ def step_aud_post(init, sound, machines):
                 pr["kills"] = m2.word(r.state, G.KILLS)
                 pr["skips"] = m2.word(r.state, G.SKIPS)
                 pr["hard"] = m2.word(r.state, G.HARD)
+                if a.get("words"):             # --words 1 (2026-12-12, the fifteenth report): body A's peak and level, the
+                    import struct as _s          # voice's dead word and the largest |OA| in the scratch array, after the block
+                    from dnfw.fascia import program as _FP
+                    _L = _FP.layout()
+                    vb_ = _L.state               # track 0's voice
+                    fw = lambda ad: _s.unpack("<f", _s.pack("<I", m2.word(r.state, ad) & 0xFFFFFFFF))[0]
+                    pr["A_peak"] = fw(vb_ + 4 * (_FP.VOICE["A"] + _FP.BODY["peak"]))
+                    pr["A_level"] = fw(vb_ + 4 * (_FP.VOICE["A"] + _FP.BODY["level"]))
+                    pr["dead"] = m2.word(r.state, vb_ + 4 * _FP.VOICE["dead"])
+                    pr["OA"] = [fw(_L.A["OA"] + 4 * j) for j in range(_FP.BLOCK)]
                 dead = [e for e in pr["ev"] if e[0] == "dead"]
                 st["post"] -= st["post"] / 4096.0
                 if dead:
@@ -141,6 +152,11 @@ def step_aud_post(init, sound, machines):
                     st["post"] = max(st["post"], pr["post_read"])
                 pr["post_held"] = int(st["post"])
             rows[b] = {"ev": [], "D": st["D"]}
+            if a.get("oafill"):                # --oafill X: the shared scratch array OA holds X before the block (as a
+                import struct as _s2             # louder voice on another track would leave it); emulator memory only
+                from dnfw.fascia import program as _FP2
+                for j in range(_FP2.BLOCK):
+                    m2.poke(r.state, _FP2.layout().A["OA"] + 4 * j, _s2.unpack("<I", _s2.pack("<f", a["oafill"]))[0])
             m2.poke(r.state, G.TAIL, TAILP)
             m2.poke(r.state, G.MARK0, (base_of() - ent()) & 0xFFFFFFFF)
             m2.poke(r.state, G.MARK, now(r) & 0xFFFFFFFF)
@@ -181,7 +197,7 @@ def step_aud_post(init, sound, machines):
             table.append({"b": b, "strike": b in strikes, "heard": bool(heard[b]), "end": r_["end"], "over": r_["end"] - (P - TAILP),
                           "checks": len(dead), "first_check": dead[0] if dead else None, "last_check": dead[-1] if dead else None,
                           "post_read": r_.get("post_read"), "line": r_.get("line"), "fired_at": r_.get("fired_at"), "post_fired": r_.get("post_fired"), "dead_times": dead, "post_held": r_.get("post_held"), "D": r_["D"], "hard": r_["hard"],
-                          "kills": r_["kills"], "skips": r_["skips"], "before": bef, "after": aft, "ev": [(e[0], e[1], e[2]) for e in r_["ev"] if e[0] != "dead"]})
+                          "kills": r_["kills"], "skips": r_["skips"], "A_peak": r_.get("A_peak"), "A_level": r_.get("A_level"), "dead": r_.get("dead"), "OA": r_.get("OA"), "before": bef, "after": aft, "ev": [(e[0], e[1], e[2]) for e in r_["ev"] if e[0] != "dead"]})
         worst = max(t["end"] for t in table)
         started = sum(1 for s_ in strikes if any(heard[s_:s_ + 3]))
         k0 = 0
@@ -195,6 +211,7 @@ def step_aud_post(init, sound, machines):
         for t in table:
             print(f"      b{t['b']:3d} {'S' if t['strike'] else ' '}{'h' if t['heard'] else '.'}{'K' if t['killed'] else ' '} end {t['end']:7d} ({t['over']:+7d}) "
                   f"checks {t['checks']:2d} first {t['first_check']} last {t['last_check']} line {t['line']} fired {t['fired_at']} post {t['post_read']} (from the firing check {t['post_fired']}) held {t['post_held']} "
+                  + (f"A peak {t['A_peak']:.6g} level {t['A_level']:.4g} dead {t['dead']} max|OA| {max(abs(x) for x in t['OA']):.6g} " if t.get("OA") else "") +
                   f"voices {[(x, y - x) for x, y in zip(t['before'], t['after'])]} ev {[(e[0][0], e[1], e[2]) for e in t['ev']]}", flush=True)
     AUD_RES.update(res)
     return {"ok": True, "checks": {}, "numbers": {k: {kk: vv for kk, vv in v.items() if kk != "table"} for k, v in res.items()}}
