@@ -1530,6 +1530,11 @@ on the next block, for as long as the entry stays where it is. Two ways into tha
      are silent. The other way round (the vibraphone, then water glass) at 152,000: the water note sounds for 2
      blocks and the next two notes never start.
 
+**The runner's own `fsingle` says the same.** Run as it stands on the tip (TAIL 193,333, its five entries; 5.5
+minutes): ENTRY 120,000 starts 8 of 8; **ENTRY 160,000 starts 0 of 8 and the step fails ("every note starts")**;
+ENTRY 200,000 starts 0 of 8, where `463b3d4` reported 8 of 8. The step is not in the gate, so nothing stopped on
+it.
+
 **Nothing rests the slot.** On every one of those blocks the voice is entered, runs 44,000 to 80,000 cycles up to
 the post stage, is killed and gives no sound. SKIPS never moves (it reads 1 in every run) and KILLS climbs by one
 a block. So the last resort does not see it as a voice that does not fit: the cost it stores never holds a post
@@ -1693,9 +1698,17 @@ harness until shown otherwise, and it is not a finding. But `emu_reselect.py` pa
 pick, it does not look at the word (`good = got == t and (t < 18 or set(types) == {18})`), so the script as it
 stands cannot see a stale 18 either way.
 
-**Next for this task:** hook the writes to the frame's machine word (`FRAME_CF + 148 + 2 x track`) in the
-emulator and name the code that writes 18 and the code that writes 2: stock's composer or ours, and from which
-kit. Then the same scene on v0.48's build (also on `builds`) against the tester's video.
+**The writer, found at the end of the pass** (`audit_reselect.py` now hooks every write to the word;
+`reselect_v056_writes.log`): one place writes it in every phase, 3 or 4 times before a trigger and 12 to 15
+through one, at pc `0x40027582` as Unicorn reports it (the start of the translated block, so the instruction is
+near there, not at it). The bytes there are stock's, unchanged by the build. So stock's composer copies the word
+every period from somewhere else, and that source went 1, 2, 18 and then stayed 18. Our code does not write the
+frame's word itself.
+
+**Next for this task:** find the source the composer reads (a read hook in the same block) and who writes it at
+a trigger: stock's voice set-up or our hook, and why it is not written at a stock machine's trigger after one of
+ours. Then why no note is heard with `--dsp`, and the same scene on v0.48's build (also on `builds`) against the
+tester's video.
 
 ## Where the audit stands
 

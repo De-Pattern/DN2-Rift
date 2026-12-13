@@ -57,6 +57,19 @@ def main() -> int:
     pn.settle(20_000_000)
     track = c.read(ACTIVE, 1)[0]
     print(f"active track {track + 1}; picks {picks}", flush=True)
+    # every write to this track's machine word in the frame: the writing pc, the value, how often, and the phase it
+    # was first seen in (2026-12-12, TO-BUILD A9)
+    from unicorn import UC_HOOK_MEM_WRITE                        # noqa: PLC0415
+    from unicorn.m68k_const import UC_M68K_REG_PC, UC_M68K_REG_A0, UC_M68K_REG_A1   # noqa: PLC0415
+    W_AT = FRAME_CF + FR.header_offset(FR.MACHINE, track)
+    writes, phase = {}, {"p": "start"}
+
+    def wrote(uc, access, addr, size, value, _u):
+        k = (uc.reg_read(UC_M68K_REG_PC), addr - W_AT, size, value & 0xFFFFFFFF, phase["p"])
+        if k not in writes:
+            writes[k] = [0, uc.reg_read(UC_M68K_REG_A0), uc.reg_read(UC_M68K_REG_A1)]
+        writes[k][0] += 1
+    c.uc.hook_add(UC_HOOK_MEM_WRITE, wrote, begin=W_AT, end=W_AT + 1)
 
     def kit_type():
         kit = c.long(KIT)
@@ -87,6 +100,7 @@ def main() -> int:
           f"every track's: {[struct.unpack('>H', c.read(FRAME_CF + FR.header_offset(FR.MACHINE, t), 2))[0] for t in range(16)]}", flush=True)
     out, ok = [], True
     for i, t in enumerate(picks):
+        phase["p"] = f"pick {i} (type {t})"
         machine_sel()
         want = rows.index(t)
         # the menu opens with the cursor on the track's current machine (the last pick); move from there
@@ -130,7 +144,10 @@ def main() -> int:
         out.append(row)
         print(f"  {'ok  ' if good else 'FAIL'}  pick {i}: type {t}: kit {got}, frame {sorted(set(types))}, "
               f"trigger in {trigs} periods" + (f", heard in {heard}/{a.hold}" if a.dsp else ""), flush=True)
-    res = {"ok": ok, "track": track, "picks": out, "faults": [str(f) for f in c.faults()][:5]}
+    print("  writes to the frame's machine word (pc, offset, size, value, first phase: count, a0, a1):", flush=True)
+    for k, v in sorted(writes.items(), key=lambda kv: (kv[0][4], kv[0][0])):
+        print(f"    pc {k[0]:#010x} +{k[1]} size {k[2]} value {k[3]:#x} in {k[4]}: x{v[0]} a0 {v[1]:#010x} a1 {v[2]:#010x}", flush=True)
+    res = {"ok": ok, "track": track, "writes": [[*k, *v] for k, v in writes.items()], "picks": out, "faults": [str(f) for f in c.faults()][:5]}
     if a.json:
         pathlib.Path(a.json).write_text(json.dumps(res, indent=1))
     print(f"\nreselect: {'PASS' if ok else 'FAIL'}")

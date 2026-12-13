@@ -50,8 +50,14 @@ K 1), and change the patch and turn a knob in a held note.
 build, ColdFire only: from a fresh boot a pick of FM DRUM (2) puts 2 in the frame's machine word at the trigger.
 After a walk machine has been picked on the track (18 or 19), a pick of FM TONE (0) or FM DRUM (2) leaves the
 word at 18 for every period of the held trigger. The script passes it, because for a stock pick it does not look
-at the word. Is that the harness without the DSP (the word needs the DSP's reply), or does the ColdFire leave 18
-there? I am running the same with `--dsp` and will put the result in the LOG.
+at the word. With `--dsp` it is the same (and no pick is heard, FM DRUM included: the harness limit you named).
+The one writer of the word is stock's code (near pc `0x40027582`, stock's bytes), copying it every period from a
+source that went 1, 2, 18 and stayed 18. Is that the harness (which state does a stock trigger need that the
+emulator does not give it?), or does the track's dispatch stay 18 on a unit too? Not a finding until I know; on
+the owner's list as one step of his machine-switch test (FM TONE after FASCIA: does it sound at once).
+
+**Your own `fsingle` fails on the tip**, as it stands (not gated): ENTRY 160,000 starts 0 of 8, and 200,000
+starts 0 of 8 where `463b3d4` had 8 of 8. That is F35.
 
 ## 2026-12-12 14:45 ET: your three asks on the edge (eleventh report: F30 to F34); read F30 before `EDGE_FASCIA`
 

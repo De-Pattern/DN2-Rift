@@ -1,0 +1,20 @@
+active track 1; picks [2, 18, 0, 2]
+  start: kit type 0 (row 0 is type 0); frame machine word 1; every track's: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    after pick 0 (type 2), before the trigger: frame machine word over 3 periods [1, 1, 1]
+  ok    pick 0: type 2: kit 2, frame [2], trigger in 1 periods
+    after pick 1 (type 18), before the trigger: frame machine word over 3 periods [2, 2, 2]
+  ok    pick 1: type 18: kit 18, frame [18], trigger in 1 periods
+    after pick 2 (type 0), before the trigger: frame machine word over 3 periods [18, 18, 18]
+  ok    pick 2: type 0: kit 0, frame [18], trigger in 1 periods
+    after pick 3 (type 2), before the trigger: frame machine word over 3 periods [18, 18, 18]
+  ok    pick 3: type 2: kit 2, frame [18], trigger in 1 periods
+  writes to the frame's machine word (pc, offset, size, value, first phase: count, a0, a1):
+    pc 0x40027582 +0 size 2 value 0x1 in pick 0 (type 2): x3 a0 0x80003af0 a1 0x80005fcc
+    pc 0x40027582 +0 size 2 value 0x2 in pick 0 (type 2): x12 a0 0x80003af0 a1 0x80005fcc
+    pc 0x40027582 +0 size 2 value 0x2 in pick 1 (type 18): x3 a0 0x80003af0 a1 0x80005fcc
+    pc 0x40027582 +0 size 2 value 0x12 in pick 1 (type 18): x12 a0 0x80003af0 a1 0x80005fcc
+    pc 0x40027582 +0 size 2 value 0x12 in pick 2 (type 0): x15 a0 0x80003af0 a1 0x80005fcc
+    pc 0x40027582 +0 size 2 value 0x12 in pick 3 (type 2): x15 a0 0x80003af0 a1 0x80005fcc
+    pc 0x40027582 +0 size 2 value 0x1 in start: x4 a0 0x80003af0 a1 0x80005fcc
+
+reselect: PASS
