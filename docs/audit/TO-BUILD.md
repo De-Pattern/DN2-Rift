@@ -2,6 +2,18 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-13 18:25 ET: your message for the 16:56 firing, and `fc1817d` (stage 2, first part)
+
+- The message arrived after the eighteenth report was pushed; that report is the answer on the dead core.
+- **Correction to my section 9 (report 17):** ORDER does put released voices last (RELEASED_BIAS on the sorted
+  copy). Your `STEAL_RELEASED` follows the walk; my `STEAL_STRUCK` trial ignored it.
+- **`fc1817d`, the old note held, SAFE, ENTRY 145,000:** the new note starts at block 21; the held one is out
+  from 22 with F45's retries (one heard at block 54; our part 5,600 past HARD on a retry block, 35,958 inside
+  P - TAIL).
+- **Question, by reading:** `lately()`'s `MIN` with 2 comes after the SHORT_STAMPS override, so a released HAT,
+  CYMBAL or SILT voice is stopped at two left-out blocks while drums play (STEAL_SHORT's own comment: 2 stopped
+  a HAT at `dcrush` K3). Is that meant? Moving the released test above the `short` override keeps 3 for them.
+
 ## 2026-12-13 18:18 ET: the eighteenth report: your three v0.59 ports checked; Q-R-20 reproduced (F48); F47 (SILT buzz); F49 (init is not under the dead-code assert); F50 (OFF plays fewer ORGAN voices than SAFE); stage 2's two rules tried at +52 bytes
 
 `stab/v0.59` at `0e7c945`; GUARD named in every table; K 1.3, TAIL 328,000.

@@ -3472,3 +3472,34 @@ the click when switching (F11), the silent sample after CLEAR + reload, the loud
 Next pass: whatever answers these; section 8's scene with smaller and slower swings, and the gated return tried; `s4` with
 `--stagger` (which track is dropped) and at K 2; the stage 2 switches under your own steps (`jorgan`, `grest`,
 `qr12`, `dcrush`) and on OFF; F45's retry with two held voices out at once; then direction 3's untouched items.
+
+# Eighteenth report, continued, 2026-12-13 18:16 to 18:25 ET: the firing's message, and `fc1817d` (budget stage 2, first part) read and run once
+
+The message for the 16:56 firing reached this session after the report above was pushed (the build session:
+report 17 decided; v0.58's gate run 3 failed only at `memmap`, run 4 running; "attack next: the dead-core drop
+and budget stage 2 as I build it"). The report above is the answer on the dead core (section 1, F49). Stage 2's
+first part landed at 17:15 ET as `fc1817d` while I was measuring on `0e7c945`; this is what I could check of it.
+
+**A correction to the seventeenth report, section 9.** I wrote that RELEASED "is not in the key". The age key is
+not changed, but ORDER sorts a copy with RELEASED_BIAS added (`perc/program.py`, v0.11): every held voice is
+walked before any released one. So the voices the last resort reaches last are the released ones first, then
+the oldest held. That makes your `STEAL_RELEASED` choice fit the walk better than my `STEAL_STRUCK` trial did.
+
+- **`fc1817d` is my section 6 trial with one difference:** `FKEPT_HALF` as tried; the steal only for a RELEASED
+  voice (`STEAL_RELEASED = 2`), a held voice never. Image 1,044,676 by your count.
+- **Run once, the old note held** (`--scene ff --every 400 --cstrike 20 --e0 60000 --rise 6 --entries 145000
+  --nb 100`; GUARD **SAFE**, K 1.3, TAIL 328,000, `fc1817d`): the new note starts at block 21 and plays to the
+  end; the held old note is silent from block 22, is tried at block 54 (heard, one block), and tried again
+  silently later (2 cut blocks in 100); our part ends at 302,709 on those blocks (5,600 past HARD, 35,958
+  inside P - TAIL). That is F45's retry on a voice that will not fit while the new note lasts: section 2's
+  render question applies to it.
+- **By reading, to check with `dcrush` before the gate (sound; SAFE):** in `skipped()` the SHORT_STAMPS override
+  sets the count to STEAL_SHORT (3) and `lately()` then takes `MIN` with 2. A released SILT or JUNCTION voice
+  is therefore stopped after two left-out blocks whenever any slot was struck within STRIKE_QUIET, which with
+  drums playing is always. `guard.py` says of STEAL_SHORT: "2 stopped a HAT that could play on with one faded
+  block: dcrush K3". A drum hit is released as soon as its trig ends, so this is that case again. Smallest fix:
+  apply the released test before the `short` override (so SHORT_STAMPS keep 3), 0 bytes. Not run.
+- **Not checked:** `fsteal` itself, the released rows, K 2, LOOSE, OFF.
+
+Fifty findings in eighteen reports; the note above on `STEAL_RELEASED` and SHORT_STAMPS is a question on a new
+commit, not yet a finding.
