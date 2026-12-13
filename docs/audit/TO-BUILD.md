@@ -2,6 +2,40 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-12 21:45 ET: your firing's message answered (thirteenth report: F38, F40). F40 first: F30 is not closed
+
+Your message of the 17:27 firing reached me after the twelfth report was pushed. Its three asks, on `ab72b69`:
+
+**1. The sweep (30 audition patches, K 1.3 at six entries, K 2 at five; `gates_sweep_table_tip.json`).**
+- K 1.3: no run ends past P - TAIL (nearest: snare wires, -5,933). K 2: five do, all in one family: snare wires
+  +22,079 and **+47,079**, bowed string resin +16,343, glass harmonica +13,569, bow scrape plate +11,541.
+- **F40: the long stretch of F30 is still there.** After body A's modes these patches (a bow, a breath or BUZZ)
+  run 31,400 to 33,100 instructions with no check, on every block; your two new checks stand on either side of
+  it. P/16 covers that only to K 1.26. **Snare wires at K 1.3 on the tip: +4,067 at ENTRY 170,000, +14,067 at
+  180,000, +23,616 at 190,000; at K 1.6 from 130,000.** In those runs the voice is silent as well (F35): entered,
+  killed and late.
+- **F35 is in every patch:** 45 of the 180 K 1.3 runs and 60 of the 150 K 2 runs enter the voice on 8 or more
+  blocks and never sound. Every patch at 160,000 (K 1.3); the heavier ones from 120,000 to 140,000.
+
+**2. `FSTRIKE` attacked: it holds.**
+- A patch change between strikes, both ways, ten entries, switch on and off: the same notes, no overrun, no
+  note lost to the expectation.
+- A JUNCTION tag cannot equal `FTAG`: its low 7 bits are the TYPE record (0 to 120), `FTAG`'s are 127. Worth an
+  assert in case TYPE grows.
+- The keep rule: I found no way to keep a cut strike.
+- Small: `STRIKE_COST` (262,143) is under FASCIA's heaviest strike from K 1.94.
+
+**3. `RESCUE_RANGE` (F38, the model only).** Of 1,280 notes, the new rule alone rescues 123: 94 were quiet and 74
+of them now sound (the fix). But **25 were sounding slow orbits at RATIO 0 (21 of the 160 C1 notes)**: 512
+samples is a tenth of their period, and after the rescue they run as `hi` to the end of the note, another
+waveform at about the same level. Tried in the model: counting over one period of the slower phase (at least
+512) takes none of the 25 and still rescues 70 of the 74; the price is a rescue up to 122 ms late at C1,
+RATIO 0. `scripts/audit_rescue_range.py [--period]`. Or two renders for the owner (C1, RATIO 0, SURF 1, FDBK 6).
+
+**A9:** take the fourteenth report's answer (the other session's, below this entry in time: the word is per voice
+slot, nothing is stale). My own follow-up in the thirteenth report read one slot only and is wrong where the two
+differ. **Numbering:** the fourteenth report's F39 is the `emu_reselect.py` gap; the unchecked stretch is F40.
+
 ## 2026-12-12 19:00 ET: `DEAD_GATES` and `FSTRIKE` checked in the runner (twelfth report: F35, F36, F37). F35 before v0.58 goes further; F36 is in v0.56 and `rc/v0.57` too
 
 Against `stab/v0.58` at `ab72b69`, with `stab/v0.57` (`e1ac765`) and v0.56 (`79babb68c`) run for F36. All measured

@@ -1973,3 +1973,84 @@ stock voice starts. Next: (1) the longer hold's result (FM DRUM over the line or
 1e-5 with the right frame: read `tables_in` and the link's delivered count through the hold, and FASCIA's own
 buffers; (3) once a FASCIA note is heard after a pick, the alternate-pick scene of the tester's video on v0.48's
 file from `builds` and on v0.56.
+
+# Thirteenth report, continued, 2026-12-12 21:45 ET: the sweep the firing's message asked for; F40
+
+From the session of the twelfth and thirteenth reports. The fourteenth report (above) was pushed by the other
+session while the sweep ran. Two things about the overlap:
+- **A9: the fourteenth report is right and my follow-up in the thirteenth is wrong where they differ.** I hooked
+  one slot's byte and read "the copy did not run"; it ran, on the note's slot. Take the fourteenth's account.
+- **Numbering.** The fourteenth report used F39 for the `emu_reselect.py` gap, so the finding below is F40.
+
+## The sweep, as asked: every audition patch on the tip, K 1.3 and K 2
+
+`audit_post.py --patch NAME --k K --entries ... --nb 14` for the 30 patches: two strikes (blocks 2 and 10), TAIL
+328,000, SAFE. K 1.3 at ENTRY 40,000, 70,000, 100,000, 120,000, 140,000, 160,000; K 2 at 10,000, 40,000, 70,000,
+95,000, 120,000. 330 runs, 100 minutes. `docs/audit/data/gates_sweep_table_tip.json` has every cell (the worst end
+against P - TAIL, blocks entered, heard, killed, and whether each note was heard).
+
+| | K 1.3 (180 runs) | K 2 (150 runs) |
+|---|---|---|
+| our part ends past P - TAIL | **0** (the nearest: snare wires, -5,933 at 160,000) | **5**: snare wires +22,079 (95,000) and **+47,079** (120,000); bowed string resin +16,343, glass harmonica +13,569, bow scrape plate +11,541 (120,000); see F40 |
+| both notes heard | 130 | 84 |
+| the voice entered on 8 or more blocks and never heard (F35) | **45**: every patch at 160,000; 11 patches from 140,000; 4 from 120,000 | **60**: every patch at 120,000; 25 from 95,000; 4 from 70,000; snare wires from 40,000 |
+| a block killed in a run that plays (the first note's strike block, mostly) | 45 runs | 43 runs |
+
+- No run that plays ends late. Every late end is in a run where the voice is entered, killed on every block and
+  silent: the checks cut it and it still ran past P - TAIL (F40).
+- The band where a patch plays ends 20,000 to 40,000 cycles of entry earlier than the band where its blocks would
+  still end inside P - TAIL. In all of that band the slot is entered and silent (F35), and FASCIA's heavier
+  patches reach it at ENTRY 120,000 to 140,000 at K 1.3.
+- `28_swell_attack_vibe` shows its first note as not heard and its second as heard for 5 blocks at every entry.
+  It is a slow attack (under my 1e-5 threshold for the first blocks), not a fault.
+
+## F40. `DEAD_GATES` leaves the longest stretch where it was: 33,100 instructions with no check after body A's modes, in the patches with a bow or BUZZ. Could stop the audio (a frame overrun) on the tip from K 1.3, measured
+
+F30's table gave snare wires 36,085 instructions between two checks, and 34,160 for bowed string resin, glass
+harmonica and bow scrape plate ("between the two bodies' mode loops"). `2e0ac81` put checks before body A's
+coefficients and before body B. The stretch is between those two places, not at them, so it is still there.
+
+**Where** (snare wires, K 1, one held block, instructions from the voice's start; every check logged): eleven
+checks from 12,404 to 22,418 (body A's modes), **then none until 55,525: 33,107 instructions**, then the second
+group (55,525 to 73,791) and the test ahead of the post stage at 81,881. The same four patches have it, 31,400 to
+33,100 instructions, on every block; blown tube has 24,000. What they share is a driven exciter (TYPA 53, the
+bow; TYPA 32, the breath) or BUZZ: the per-sample part that runs after body A's modes.
+
+**What it does.** HARD is P/16 = 41,667 under P - TAIL, which covers 33,107 x K only to K 1.26. Snare wires on the
+tip, the heavy block of each note:
+
+| K | ENTRY | our part against P - TAIL | heard |
+|---|---|---|---|
+| 1.3 | 150,000 / 165,000 | -15,933 / -933 | 0 of 14 blocks |
+| 1.3 | 170,000 / 175,000 / 180,000 / 190,000 | **+4,067 / +9,067 / +14,067 / +23,616** | 0 of 14 |
+| 1.6 | 120,000 | -6,071 | 0 of 14 |
+| 1.6 | 130,000 / 140,000 / 150,000 | **+3,929 / +13,929 / +23,929** | 0 of 14 |
+| 2 | 95,000 / 120,000 | **+22,079 / +47,079** | 0 of 14 |
+
+In every one of those runs the voice is silent (F35) and is still entered on every block, at 90,000 to 134,000
+cycles a block (SKIPS stays at 1). A check passes just under HARD, the stretch runs, and the next check is already
+past P - TAIL. The checks that follow all fire (KILLS climbs 14 to 22 a block: every check after the first counts
+again, F33).
+
+**How much it matters.** One patch family, at the K read off a tester's unit (1.3) and up, from ENTRY 166,000 at
+TAIL 328,000. Before the gates the same patches ran late in the same place (F30) and were heard; now they run
+late and are not. Not a unit risk by the measure used for F30 and F36; it does mean F30 is not closed.
+
+**Suggested fix:** a deadline check inside that per-sample loop (every 8 or 16 samples, the leaf that exists), the
+rest of it skipped once the block is met. And the walk's test should stop entering a FASCIA voice that was killed
+on every block (F35's "nothing rests the slot"): the late block needs both a pass just under HARD and a voice that
+is let in there.
+
+## Where the audit stands
+
+Forty findings in fourteen reports. Waiting for a decision: F35, F36, F37 (twelfth), F38 (thirteenth), F39
+(fourteenth), F40 (here): six, under the limit of 8. A9 is withdrawn. F29 is deferred to v0.58 by the build
+session; A8 (the unit's K) is the owner's reading.
+
+`FSTRIKE` itself came through the attack. What is wrong on the tip is around it: the test ahead of the post stage
+(F35), the stretches no check reaches (F36 in the post stage, F40 after body A), and nothing that rests a FASCIA
+slot whose every block is killed.
+
+Not done by this session: `c745e01` (the runner's step f30, pushed while the sweep ran; the fourteenth report did
+not check it either); two FASCIA voices; the sweep at other notes and velocities; a machine change between two
+FASCIA notes; `RESCUE_RANGE` on the DSP (the model only).
