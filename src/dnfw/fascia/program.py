@@ -148,7 +148,7 @@ POST_AHEAD = False               # RIFT v0.58 (the Stability Auditor's F35, F36)
                                  # before each effect and every eighth sample of WATR, a met block skipping the rest (no cost word);
                                  # True: 3f66b31's post_gate (the stage tested ahead at its own last cost, POSTC/POST_FIRST),
                                  # which held a slot silent once refused (F35) and missed a cost that jumps in a note (F36)
-POST_CHECKED = ("shift",)   # the effects the deadline is checked before (POST_AHEAD off); WATR also inside
+POST_CHECKED = ("shift", "fold")   # the effects the deadline is checked before (POST_AHEAD off); WATR also inside
 POST_FIRST = 52_000               # RIFT v0.58: a slot's first post stage expected at WATR's measured 49,900 (K 1) and a little
 POST_CAP = 200_000               # RIFT v0.58: a post cost word read as at most this (garbage after a power-on is bounded)
 FADE_ON_CHANGE = False           # v0.58 (the auditor's F11): a machine change fades the old voice out over one block. OFF: skipping the new machine for the change's block breaks the runner's models (state not fresh on that block); to redo as a fade added after the new machine runs, with the models taught
@@ -1207,7 +1207,7 @@ class FP(Gen):
             self.rt("post", lambda: self.post())
             return
         if not POST_AHEAD:                      # (F35/F36: the checks are inside the stage, post() and water())
-            self.icmp(self.V("dead"), "EQ", 0, lambda: self.rt("post", lambda: self.post()))
+            self.dead_gate(lambda: self.rt("post", lambda: self.post()))   # (checked here too, before RING)
             return
 
         def slot_word():                        # I1 = POSTC + 4 t
@@ -3430,7 +3430,7 @@ class FP(Gen):
         p.st(C["nn"], 0)
         self._mstart()
 
-        def j():
+        def j_all():
             # v = 40 sum(phi d), from -0
             p.ld(10, C["u0"])
             p.ld(11, C["u1"])
@@ -3537,6 +3537,16 @@ class FP(Gen):
                                                                                   lambda: um(0), kind="i")), kind="i")
             p.fpass(0, 8)
             self.st(J("OA"), 0)
+
+        def j():
+            if DEADLINE and DEAD_GATES and not POST_AHEAD and not p.run:
+                # RIFT v0.58 (the Stability Auditor's F40): the driven body (the bow, the breath) runs every mode every
+                # sample after body A's modes' checks: 33,000 instructions unchecked. The deadline each sample, the
+                # rest of the block skipped once met (its output is the fade from the last sample)
+                self.dl_now()
+                self.icmp(self.V("dead"), "EQ", 0, j_all)
+            else:
+                j_all()
         self.jloop(j, need_j=True)
         self.iset(ci("best"), L.A["OA"])
         self.done_body()
@@ -3664,8 +3674,8 @@ class FP(Gen):
             def stage(st=st):
                 self.stage(st, c("pcur"))
                 self.rt("mix", self.mix)
-            if not POST_AHEAD and st in POST_CHECKED:   # RIFT v0.58 (F35, F36): the deadline before SHIFT, WATR inside (fascia.asm's
-                stage = (lambda st=st, run=stage: self.dead_gate(run))   # room: RING 8K, SHIFT+FORM 19K, WATR's last 8 samples+FOLD+CHAR+VCA 23K at K 1)
+            if not POST_AHEAD and st in POST_CHECKED:   # RIFT v0.58 (F35, F36): the deadline before the stage, SHIFT and FOLD, WATR inside
+                stage = (lambda st=st, run=stage: self.dead_gate(run))   # (RING 8K, SHIFT+FORM 19K, FOLD+CHAR+VCA 13K at K 1)
             # both levels 0: the stage is dropped (its state goes), else it runs and is mixed
             self.cmp(c("lv0"), "EQ", 0.0, lambda: self.cmp(c("lv1"), "EQ", 0.0, drop, stage), stage)
         # the knee

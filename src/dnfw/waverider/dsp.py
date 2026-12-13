@@ -241,7 +241,7 @@ FSC_STATE_SPAN = 8 * 0xF80                   # dnfw.fascia.program.STRIDE
 # RIFT (SILT, 2026-11-17): the code moved into PERC's former room (RIFT's perc.asm, its chain head and
 # the sample machines' shared code, is 7.7 KB there): FASCIA, ORGAN and SILT need about 84 KB;
 # 0x200b1000..0x200bc000 is free again (44 KB; to 0x200c0000 until v0.14)
-FSC_L2_LOAD = 0x200BC000                     # RIFT v0.41: perc.asm's old place, 10 KB more for fascia.asm (STRATA); until v0.40 PERC_L2_LOAD + 0x2800 =
+FSC_L2_LOAD = 0x200BB800                     # RIFT v0.41: perc.asm's old place, 10 KB more for fascia.asm (STRATA); until v0.40 PERC_L2_LOAD + 0x2800 =
 # 0x200be800          # 0x200be800, 10 KB after perc.asm's start (RIFT v0.18, GLASS: perc.asm is 9 KB; 16 KB, 0x200c0000, v0.15..v0.17; 0x200c4000 until v0.14)
 assert FSC_L2_LOAD % CODE_SPAN == 0
 FSC_L2_SPAN = SMP_L2_LOAD - FSC_L2_LOAD        # to smp.asm's 0x200e3000: 140 KB (124 KB until v0.14)
