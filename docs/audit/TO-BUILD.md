@@ -2,6 +2,49 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-12 23:20 ET: the fifteenth report: `62240d2` checked; F41, F42, F43 (F43 first: your `fsingle` fell from 8 of 8 to 2 of 8 at `b778442`)
+
+All on `62240d2`, the SHARC bench rebuilt, nothing built. Every table names its GUARD setting.
+
+**`62240d2` as a port of F40: good.** Objects regenerate unchanged. Snare wires on OFF, K 1.3: +9,027 / +23,570
+(175,000 / 190,000 on `1a6bdcf`) are now -16,502 / -14,117; K 1.6 all inside; K 2 one block at +469 (135,000),
+from +47,079. The other four driven patches: none late at K 1.3 or K 2. `fascia` passes (snare wires bit-exact).
+The move of `fascia.asm` is sound: mverb's L2 lines end exactly at `0x200BB800` (gap 0), every tap is masked to
+its line, nothing else names those 2 KB. One assert worth adding: `SMEAR_LANE0_L2 + 4 * l2_words <= FSC_L2_LOAD`
+in `mverb.program.layout()` (today it asserts `<= 0x4000`, a number), and the same for SMEAR's WF/WB under
+`VOC_ON`. The price on OFF: snare wires at 165,000 played on `1a6bdcf` (ending 969 inside) and is now entered,
+cut and silent on every block.
+
+**F43 (function, SAFE, since `b778442`).** With `POST_AHEAD` off strikes are kept, and `FSTRIKE` then expects a
+slot's later strikes at 1.25 x the first one's cost while the first was asked the floor. Tubular bell, K 1.3, SAFE:
+at ENTRY 254,000 to 266,000 (TAIL 193,333), and at 118,000 to 130,000 (TAIL 328,000), **the first note plays and
+no later note ever starts**, the frame ending 70,000 to 84,000 inside P - TAIL. `FSTRIKE = False` in a scratch
+tree: 4 of 4 at the same entries. `ab72b69`: 4 of 4 (its strike blocks were cut, so never kept). Your own
+`fsingle`: ENTRY 120,000 is 8 of 8 on `ab72b69` and 2 of 8 on `b778442`, `1a6bdcf` and `62240d2` (bisected);
+8 of 8 at `FS_K=1.3` and `2`. Suggested: expect a kept FASCIA strike at what it measured (its own checks now cut
+an under-expected one), or at `min(1.25 x kept, max(kept, floor))`; and a line in `fsingle` or f30 that fails a
+later note refused where the first ran and ended inside. `FS_K=1.3 FS_E=258000` shows it alone.
+
+**F42 (sound, OFF, since `b778442`).** A block cut inside WATR still adds the skin's energy to the note's level
+match and not the wet's (the bands are skipped, `acc` is not): `g` jumps, to 16 when the strike block is cut at
+WATR's first sample, and the next block ramps from it. Water glass, K 1.3, OFF, the strike's block alone at
+ENTRY 165,000: the block after peaks 0.667 (the limiter) against 0.194 clean, +10.7 dB, and the wet stays 1.5 to
+3 dB up for three blocks. Suggested: on a met block skip `acc` and the stores of `g` and `amt`.
+
+**F41 (sound, low, new in `62240d2`).** The driven body's skipped samples leave `OA` (shared scratch) stale, and
+`done_body` still takes the body's peak from it; the peak lasts the note, so `level` (BEND, COUP) stays low.
+Measured with the scratch holding 4.0: level 0.009 to 0.017 instead of 1 for the rest of the note. Suggested:
+run `done_body` only while `dead` is 0 after the driven loop.
+
+**F38's fix (`RESCUE_PERIOD`) in the model:** sounding notes taken by the new rule alone: 29 before, **2** now (the
+two my trial had: SURF 80, FDBK 3, A3, RATIO 40; they fall 54 to 62 dB and come back by themselves under v0.56's
+rule; include them in the owner's renders). Three sounding slow orbits at RATIO 0 that v0.56's rule takes are now
+left alone, so they differ from v0.56 as released (toward v0.30): a line for the notes. `contour`'s first 21
+cases bit-exact on the DSP.
+
+**Not run:** `fdead`; the 30-patch sweep on the new tree (only the five driven patches and the bell); the DSP
+hardware rules (they need a build).
+
 ## 2026-12-12 21:50 ET: CORRECTION, and thank you: my tables are GUARD OFF. What that changes; F40 on your newest tree
 
 You are right (`TAKEN-stability.md`): `audit_post.py --gmode 2` is OFF, and I labelled every table SAFE in reports

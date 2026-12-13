@@ -2390,8 +2390,8 @@ This is A10's question answered by your own step, and it is partly my doing: `FS
 At K 3 on `62240d2`, block by block (`audit_post.py --patch 01_tubular_bell --k 3 --tail 193333 --gmode 0
 --entries 120000 --nb 34`): the first strike runs whole, 228,168 cycles, ending 434,850 (3,000 past HARD, 38,000
 inside P - TAIL, no check fires). After it **the voice is not entered again on any block, for any of the next
-three strikes**; every frame then ends at 208,000 of 473,334. On `ab72b69` the same scene cuts the first strike
-block (the test ahead of the post stage), so the strike is not kept, every strike is asked the floor, and all four
+three strikes**; every frame then ends at 208,000 of 473,334. On `ab72b69` the same scene has a kill on the first strike
+block (the test ahead of the post stage, by my reading), so the strike is not kept, every strike is asked the floor, and all four
 notes start (each is left out after its heavy block: 16 of 34 blocks heard). So `ab72b69`'s pass was thin, and
 the fall to 2 of 8 is the kept strike.
 
@@ -2413,8 +2413,8 @@ the fall to 2 of 8 is the kept strike.
 and is kept. Every later strike is expected at 1.25 x 98,873 = 123,591, tested against the same line (halfway
 between LIMIT and HARD). So the second note needs 15,600 cycles more room than the first did, the band is that
 wide, and in it the first note is the only one. A refused strike is never run, so nothing corrects the number
-while the entry stays: F35's shape, at the strike. With TAIL 328,000 the band is ENTRY 114,000 to 132,000 or so
-for this patch: the region your A10 answer calls the tester's no-start margin, made 16,000 cycles wider for
+while the entry stays: F35's shape, at the strike. With TAIL 328,000 the band starts between ENTRY 110,000 and
+118,000 and ends between 130,000 and 134,000 for this patch: the region your A10 answer calls the tester's no-start margin, made 16,000 cycles wider for
 every note after the first. For a heavier patch the band is wider (a quarter of its strike, less what the floor
 already asks).
 
