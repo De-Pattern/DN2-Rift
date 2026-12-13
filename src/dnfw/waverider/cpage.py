@@ -28,10 +28,11 @@ LINK_SOURCES = [SOURCE.parents[1] / "sampler" / "link.c", SOURCE.parents[1] / "s
                 SOURCE.parents[1] / "sampler" / "pools.c",          # v0.38: per-project pools
                 SOURCE.parents[1] / "sampler" / "erase.c",          # v0.39: ERASE MOD DATA
                 SOURCE.parents[1] / "sampler" / "eraseall.c",       # Multitone: ERASE ALL MOD DATA (Wishes' file)
-                SOURCE.parents[1] / "multitone" / "guestrx.c",      # Multitone: the guest receiver, 7D 03 (Wishes' file)
-                SOURCE.parents[1] / "multitone" / "msg.c",          # ... its panel-quiet before a reset (RESTART; Wishes' file)
-                SOURCE.parents[1] / "mtdata" / "svstub.c",          # ... Multitone's services, for SIDECAR (16)
-                SOURCE.parents[1] / "mtdata" / "svstub.S",
+                SOURCE.parents[1] / "multitone" / "guestrx.c",      # Multitone: the guest receiver, 7D 03 (the Multitone kit's)
+                SOURCE.parents[1] / "multitone" / "msg.c",          # ... its panel-quiet before a reset (RESTART; the kit's)
+                SOURCE.parents[1] / "mtdata" / "svstub.c",          # ... Multitone's services: the limits (MT_SV_LIMITS)
+                SOURCE.parents[1] / "mtdata" / "svstub.S",          # ... (MT_SV_OWN: no forwarders)
+                SOURCE.parents[1] / "mtdata" / "sidecar.c",         # ... SIDECAR (16): RIFT's own copy (MT_SV_OWN)
                 SOURCE.parents[1] / "sampler" / "rectrig.c",        # v0.41: REC trigs, buffers, QREC/QPLAY
                 SOURCE.parents[1] / "sampler" / "lig.c",            # RIFT v0.12: LIGATURE's PATCH screen
                 SOURCE.parents[1] / "sampler" / "tune.c",           # v0.61: microtuning
@@ -39,7 +40,7 @@ LINK_SOURCES = [SOURCE.parents[1] / "sampler" / "link.c", SOURCE.parents[1] / "s
                 SOURCE.parents[1] / "slides" / "slide.c", SOURCE.parents[1] / "slides" / "hooks.S",   # parameter slides
                 SOURCE.parent / "route.c", SOURCE.parent / "route_hooks.S",   # RIFT v0.44: ROUTE AUDIO TO (kittito's)
                 SOURCE.parents[1] / "sampler" / "mtguest.c",     # Multitone: the healthy report (a guest with a kernel)
-                # Multitone (2026-12-10): the data rule 5.2 / 5.3 and the +Drive stamps, Wishes' csrc/mtdata unchanged
+                # Multitone (2026-12-10): the data rule 5.2 / 5.3 and the +Drive stamps, csrc/mtdata (the kit's)
                 SOURCE.parents[1] / "mtdata" / "record.c", SOURCE.parents[1] / "mtdata" / "stamp.c",
                 SOURCE.parents[1] / "mtdata" / "boot.c", SOURCE.parents[1] / "mtdata" / "boot112.c",
                 SOURCE.parents[1] / "mtdata" / "boot112.S", SOURCE.parents[1] / "mtdata" / "slotchk.c",
@@ -53,7 +54,7 @@ LINK_SOURCES = [SOURCE.parents[1] / "sampler" / "link.c", SOURCE.parents[1] / "s
                 SOURCE.parents[1] / "wishes" / "item.c", SOURCE.parents[1] / "wishes" / "items.S",
                 SOURCE.parents[1] / "wishes" / "stampw.c", SOURCE.parents[1] / "wishes" / "bootw.c",
                 # Multitone (2026-12-10, the User: "add to our rift fork the stuff you need to be able to debug it"):
-                # Wishes' test channel (csrc/devtest, its files unchanged; docs/guides/tools/remote-ui.md there)
+                # Wishes' test channel (csrc/devtest, the kit's files; docs/guides/tools/remote-ui.md there)
                 SOURCE.parents[1] / "devtest" / "devtest.c", SOURCE.parents[1] / "devtest" / "whitelist.c",
                 SOURCE.parents[1] / "devtest" / "prof.c", SOURCE.parents[1] / "devtest" / "prof.S",   # the CPU profiler
                 SOURCE.parents[1] / "devtest" / "monitor.c", SOURCE.parents[1] / "devtest" / "dumps.c",   # the debug monitor
@@ -146,6 +147,7 @@ def compile_page(header: str, *, base: int) -> tuple[bytes, dict[str, int], int]
         defines["MT_RX_NUMBER"] = "4u"                  # guestrx.c: INFO's registry number (line 4, RIFT)
         defines["MT_RX_NO_PAUSE"] = 1                   # ... no install pause box
         defines["MT_RX_NO_HEALTHY"] = 1                 # ... RIFT's healthy report is mtguest.c's
+        defines["MT_SV_OWN"] = 1                        # ... SIDECAR from RIFT's own sidecar.c: works without stage 1
         defines["PROF_RAM"] = hex(_PG_PROF.PROF_RAM)    # Multitone (2026-12-10): the profiler's state and ring, the fault record,
         defines["PROF_BYTES"] = hex(_PG_PROF.PROF_BYTES)  # the monitor's RAM (csrc/devtest; Wishes' place: pages.PROF_RAM)
         defines["MBX_ON"] = "0u"                       # ... no DSP peek in RIFT (monitor.c: status 2)

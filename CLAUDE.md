@@ -33,6 +33,11 @@ already has them.
 
 ## Build and gate
 
+Multitone's shared C (`csrc/multitone/*`, `csrc/mtdata/*`, the test channel's `csrc/devtest/*` but `rift.c`,
+`csrc/sampler/mtguest.c`, `csrc/safemode/stock7.h`, `csrc/include/reply.h`) are relative symlinks into the Multitone
+kit, the git submodule `third_party/multitone` (`kit/csrc/`, `kit/README.md`), pinned to a commit. A fresh checkout
+needs `git submodule update --init third_party/multitone` before any build.
+
     python3 scripts/gen_waverider_code.py --check          # the ColdFire chunk current (after a VERSION bump: run without --check)
     for g in fascia smear mverb smp perc ping; do python3 scripts/gen_${g}_asm.py; done
     python3 scripts/gen_waverider_sharc.py --assemble      # DSP objects; commit what changes

@@ -67,12 +67,26 @@ def test_the_scan_finds_the_buffers():
             ("jump.c", "sector"), ("tune.c", "rec")} <= names
 
 
+def _placed(lines: list[str], i: int, name: str) -> bool:
+    """line I (NAME's .data copy) is the #else of an #ifdef WR_SEC_<X> whose first line places NAME at WR_SEC_<X>; the
+    Multitone kit's files (2026-12-13) may put one #elif defined(MT_SEC_BSS) branch (a BSS copy, for a member without
+    fixed places; RIFT always sets WR_SEC_<X>) between them"""
+    if i < 3 or lines[i - 1].strip() != "#else":
+        return False
+    k = i - 2
+    while k >= 0 and not lines[k].startswith("#ifdef "):
+        if lines[k].startswith("#") and lines[k].strip() != "#elif defined(MT_SEC_BSS)":
+            return False
+        k -= 1
+    return (k >= 0 and lines[k].startswith("#ifdef WR_SEC_") and k + 1 < i
+            and re.search(rf"\b{name}\s*=\s*\(\w+\s*\*\)WR_SEC_", lines[k + 1]) is not None)
+
+
 def test_every_drive_buffer_has_its_place_outside_the_chunk():
     bad = []
     for f, i, name in drive_buffers():
         lines = f.read_text(errors="replace").splitlines()
-        placed = (i >= 3 and lines[i - 1].strip() == "#else" and lines[i - 3].startswith("#ifdef WR_SEC_")
-                  and re.search(rf"\b{name}\s*=\s*\(\w+\s*\*\)WR_SEC_", lines[i - 2]))
+        placed = _placed(lines, i, name)
         older = (i >= 3 and lines[i - 1].strip() == "#else" and lines[i - 3].strip() == "#ifdef BANK_RAM"
                  and re.match(rf"#define {name} \(\(\w+ \*\)\(BANK_RAM \+ ", lines[i - 2]))   # lzma7cache.c (v0.69.2)
         if not (placed or older):
