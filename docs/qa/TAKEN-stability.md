@@ -138,3 +138,18 @@ unless they say otherwise. Re-measured here on both.
 | F39 `emu_reselect.py` cannot hear a pick (track index, raw smoother, 16 ms hold) | **taken**, next: install the smoother model, read the note's slot from the trigger mask, a longer hold and the amp attack at 0 | the auditor's runs show every pick heard with those |
 | A9 withdrawn | noted | |
 | A10 f30 (SAFE) vs the F35 row (OFF) | answered: the F35 row was measured on OFF (the row says so); f30 runs SAFE, where a slot's first strike is expected at FASCIA_FLOOR (108,000) and refused from ENTRY about 115,000 at K 1.3. That is the tester's no-start margin, not F35; the next admission step waits on the tester's v0.57 TAIL photo. f30 to report a patch heard at no entry where its measured cost fits | |
+
+## Reports 15 and 16 (2026-12-12 22:15 - 2026-12-13 00:40 ET; decided 2026-12-13)
+
+| item | decision | why |
+|---|---|---|
+| 62240d2 checked (F40 holds; the move sound) | noted | |
+| The assert: lane 0 ends by fascia.asm | **taken** (`22bfa05`): `dsp.py` asserts `SMEAR_LANE0_L2 + 0x4000 <= FSC_L2_LOAD`; the stale comments fixed | |
+| F41 driven body: a met block's peak from stale OA | **taken** (`22bfa05`): `done_body` only while `dead` is 0 (the auditor's fix 1) | |
+| F42 WATR: a met block feeds the level match | **taken** (`22bfa05`): the `acc` loop and the store of `g` skipped on a met block | |
+| F43 FSTRIKE asks later strikes 1.25 x the first | **taken** (`22bfa05`): `guard.FSTRIKE_GROW` off, a kept FASCIA strike expected as measured (fix 1); its checks cut an under-guess | |
+| F44 the block after a strike asked 1.25 x the strike block (in v0.57) | **taken** (`22bfa05`): `FSTRIKE_EASE` (a FASCIA strike block's cost eased by a quarter for the next block, as JUNCTION's) and `FASCIA_WHOLE` (a sounding FASCIA voice tested at WHOLE, fix 2). v0.57 carries F44; v0.58 fixes it | |
+| `65d42e7`'s "heard" can be the note before | **taken**, next: judge a pick of ours by the slot's own `on`/`blocks`/`lim` from the DSP | |
+| DEAD_RAN after a one-block rise (not run) | open: the auditor's next pass; if the voice stays out after the cost falls back, REST_HOLD's return or an ease is the fix | |
+| RESCUE_PERIOD on the owner's patch: C3 unchanged; C1 20 ms later | noted; release notes to say three slow RATIO 0 notes now play as v0.30 (no rescue) | |
+| The long task: alternate picks on v0.48 and v0.56 heard in an empty frame | noted; next with the frame tight | |
