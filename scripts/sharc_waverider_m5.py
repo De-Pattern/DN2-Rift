@@ -7893,10 +7893,13 @@ def step_gfloor(init, sound, machines) -> dict:
               f"{ {k: v for k, v in out.items() if k != 'sound'} }", flush=True)
         return out
     # (a) the strike block is 4; runs to it (its skips and kept bit), then on (the kept note heard)
-    a_loose = run(1, 80_000, 4, 4, 5)
-    a_safe = run(0, 80_000, 4, 4, 5)
-    a_room = run(1, 140_000, 4, 4, 5)
-    a_on = run(1, 80_000, 4, 4, 14)
+    # (v0.58: under BUDGET_STRIKE a strike is tested halfway between LIMIT and HARD: the room is set on both, as (b)'s
+    # control does for a sounding voice; with HARD left at P - P/4 the strike fitted under the halfway line)
+    hs = bool(G.BUDGET and G.BUDGET_STRIKE)
+    a_loose = run(1, 80_000, 4, 4, 5, hard=hs)
+    a_safe = run(0, 80_000, 4, 4, 5, hard=hs)
+    a_room = run(1, 140_000, 4, 4, 5, hard=hs)
+    a_on = run(1, 80_000, 4, 4, 14, hard=hs)
     # (b) OFF: a strike at block 4 with 18,000 of room; a voice struck at block 2 and sounding, 18,000 at block 8
     b_strike = run(2, 18_000, 4, 4, 5)
     b_sound = run(2, 18_000, 8, 2, 9)
