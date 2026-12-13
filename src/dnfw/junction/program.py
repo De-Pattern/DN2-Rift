@@ -2128,6 +2128,7 @@ EXPECT_V048 = {"KICK": 60_000, "SNARE": 91_000, "HAT": 120_000, "CLAP": 102_000,
 
 # RIFT v0.54 (REVIEW-v0.54 S-B1): the knobs in a strike's tag (perc.guard STRIKE), each a shift: the run mode's strike
 # moves most with QUAL (+25 %), TOPO (-15 %), O4 (+13 %), PULS (+6 %) and O2 (CLAP's +11 %), at 0 or 127 from the defaults
+KEPT_HALF = True                 # v0.59: the auditor's F46 (seventeenth report)
 STRIKE_KNOBS = (("QUAL", 7), ("TOPO", 8), ("O4", 9), ("PULS", 10), ("O2", 11))
 
 
@@ -2205,6 +2206,16 @@ def guard_expect(t_word: int):
                     p.iop(10, 13, "MAX", 12)
                 p.ifz(13, "NE", measured)
             p.if_(12, "EQ", 4, same, kind="i")
+        if KEPT_HALF:
+            # (the auditor's F46, tried: a strike refused last block and struck again as kept (KEPT_NOW) is expected at
+            # half of what it was asked: an unmeasured strike is asked the table, which nothing corrects while it is
+            # refused; JUNCTION's own deadline cuts a strike that does not fit)
+            p.ld(12, G.KEPT_NOW)
+            p.ld(11, t_word)
+            p.iconst(13, 1)
+            p.e("R13 = LSHIFT R13 BY R11;")
+            p.iop(12, 12, "AND", 13)
+            p.ifz(12, "NE", lambda: p.lsh(10, 10, -1))
         p.iop(9, 9, "MAX", 10)
 
     def expect(p):

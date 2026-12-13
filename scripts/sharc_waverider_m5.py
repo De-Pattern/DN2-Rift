@@ -738,7 +738,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fwhole")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fwhole,jkept")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -903,6 +903,8 @@ def main(argv=None):
                                 lambda: step_fsingle(warm(), sound, machines)),
                                ("fwhole", "the auditor's F45 (v0.59): a held FASCIA note whose WHOLE is once too high for the frame (poked to 250,000) sounds again within 64 blocks; our part ends by P - TAIL",
                                 lambda: step_fwhole(warm(), sound, machines)),
+                               ("jkept", "the auditor's F46 (v0.59): JUNCTION's CYMBAL and HAT hits start within two blocks at entries where their measured strike fits (K 1.3, TAIL 328,000, SAFE); our part ends by P - TAIL",
+                                lambda: step_jkept(warm(), sound, machines)),
                                ("stages", "a probe: instructions from our entry to each stage's entry (PERC, SMP, SMEAR, FSC, ping, mverb...) on an idle frame and with one voice (not gated)",
                                 lambda: step_stages(warm(), sound, machines)),
                                ("csingle", "the owner (2026-12-12): one CONTOUR note, FDBK past 2, starts late or not at all: one note held at a unit-like entry and tail, per FDBK, the blocks before it is heard (diagnosis, not gated)",
@@ -6363,6 +6365,59 @@ def step_fwhole(init, sound, machines) -> dict:
               f"our part ends by P - TAIL on every block (worst {worst})": worst is not None and worst <= P - TAILP}
     print(f"    fwhole: heard {sum(heard)}/{nb}, back at block {back}, worst end {worst} (limit {P - TAILP})", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": {"heard": sum(heard), "back": back, "worst_end": worst}}
+
+
+def step_jkept(init, sound, machines) -> dict:
+    """v0.59 (the Stability Auditor's F46, seventeenth report: a JUNCTION strike is asked its TYPE table against LIMIT,
+    and a refused strike is never measured: on a unit with a long stock tail no CYMBAL hit started above ENTRY 106,800
+    and no HAT above 149,800, with half the frame free). One JUNCTION track at the bench's panel for the type, a hit
+    every 8 blocks, 34 blocks; K 1.3, TAIL 328,000, SAFE. CYMBAL at ENTRY 140,000 and HAT at 160,000 (both refused
+    before junction.KEPT_HALF): every hit starts within two blocks of its trig. CYMBAL at 100,000 (started before
+    too) the control. Our part ends by P - TAIL on every block."""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    from dnfw.junction import bench as JB
+    P, K, TAILP = 666_667, 1.3, 328_000
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    nb, every = 34, 8
+    strikes = [b for b in range(nb) if b % every == 2]
+    out, checks = {}, {}
+    for kind, E in (("CYMBAL", 100_000), ("CYMBAL", 140_000), ("HAT", 160_000)):
+        b_now = {"b": 0}
+        ends = []
+
+        def clock(r):
+            base = (b_now["b"] + 1) * P
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r, E=E):
+            if b_now["b"] > 0:
+                ends.append(((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF))
+            m2.poke(r.state, G.TAIL, TAILP)
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, (base - E) & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, SMg.SETS_MAGIC)
+            m2.poke(r.state, sets + 4, 0)          # SAFE
+        hooks = {dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+        kn = JB.panel_knobs(kind)
+
+        def fb(b):
+            b_now["b"] = b
+            return dd_frame(sound, machines, {0: (kn, 55.0)}, trig=(0,) if b in strikes else ())
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        rr.pop("state", None)
+        heard = [b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b] and V.peak(rr["fsc"][b][0]["out"]) > 1e-5 for b in range(nb)]
+        started = sum(1 for s_ in strikes if any(heard[s_:s_ + 3]))
+        worst = max(ends) if ends else None
+        key = f"{kind} ENTRY {E}"
+        out[key] = {"started": started, "strikes": len(strikes), "heard": sum(heard), "worst_end": worst}
+        checks[f"{key}: every hit starts within two blocks ({started} of {len(strikes)})"] = started == len(strikes)
+        checks[f"{key}: our part ends by P - TAIL on every block (worst {worst})"] = bool(rr["ok"] and worst is not None and worst <= P - TAILP)
+        print(f"    jkept {key}: started {started}/{len(strikes)}, heard {sum(heard)}/{nb}, worst end {worst} (limit {P - TAILP})", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 
 def step_jorgan(init, sound, machines) -> dict:
