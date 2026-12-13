@@ -64,6 +64,12 @@ def main() -> int:
                    "parameter words into the track's sound (sound + 20 + 2 * IDX), e.g. 81=0000 for the amp attack")
     p.add_argument("--frame-param", default=None, help="IDX=HEX[,IDX=HEX]: force these slot parameters (frame indices 25..99) "
                    "on every slot in the frame the DSP reads, e.g. 81=0000: the amp attack, 0x7232 in this booted state")
+    p.add_argument("--fsc", action="store_true", help="with --dsp (2026-12-12, the fifteenth report): FASCIA's own voice on "
+                   "this track each held period, read from the DSP: every voice slot that is `on` with its `blocks` word, and the largest |Z| "
+                   "(the shared scratch array of the last FASCIA voice run), so a pick's periods cannot be the "
+                   "note before's tail in the track buffer")
+    p.add_argument("--gap", type=int, default=8, help="periods after the release before the next pick (8); the track "
+                   "buffer's peak over the last of them is printed")
     p.add_argument("--frames", default=None, help="write every period's raw frame (hex) from the first pick on, with its phase")
     a = p.parse_args()
     from dnfw.waverider import coldfire as CF                   # noqa: PLC0415
@@ -229,6 +235,7 @@ def main() -> int:
         phase["s"] = "held"
         pn.hold(key(25 + track), 1_000_000)
         types, trigs, peaks, slot_peaks = [], 0, [], [0.0] * 16
+        fsc_rows = []
         for k in range(a.hold):
             c.period()
             if a.smoother_model and k == 0:
@@ -243,16 +250,31 @@ def main() -> int:
                     peaks.append(None)
                 for sl in range(16):
                     slot_peaks[sl] = max(slot_peaks[sl], max((abs(x) for x in c.last_bufs[sl]), default=0.0))
+                if a.fsc:
+                    from dnfw.fascia import program as FPG       # noqa: PLC0415
+                    FL = FPG.layout()
+                    vbs = [(FL.state if s_ < 8 else FL.state2) + FPG.STRIDE * (s_ & 7) for s_ in range(16)]
+                    on_ = [(s_, c.dsp_word(vbs[s_] + 4 * FPG.VOICE["blocks"])) for s_ in range(16)
+                           if c.dsp_word(vbs[s_] + 4 * FPG.VOICE["on"])]      # (the voices are by slot, as the frame's words)
+                    fsc_rows.append((on_, max((abs(x) for x in c.dsp_floats(FL.A["Z"], FPG.BLOCK)), default=0.0)))
         held_words, held_src = all_words(), src_bytes()
         phase["s"] = "released"
         pn.let_go(key(25 + track), 1_000_000)
-        for _ in range(8):
+        gap_peak = 0.0
+        for g_ in range(a.gap):
             c.period()
+            if a.dsp and g_ == a.gap - 1:
+                gap_peak = max((abs(x) for x in c.last_bufs[track]), default=0.0)
+        if a.dsp:
+            print(f"    pick {i} (type {t}): the track buffer's peak in the last of {a.gap} periods after the release {gap_peak:.3g}", flush=True)
+        if a.fsc and fsc_rows:
+            print(f"    pick {i} (type {t}): FASCIA's own voice each held period ([(slot on, its blocks)], max |Z|): "
+                  f"{[(o, round(z, 6)) for o, z in fsc_rows]}", flush=True)
         print(f"    pick {i} (type {t}): every slot's frame word at the end of the hold {held_words}; the source bytes {held_src}; "
               f"8 periods after the release {all_words()}", flush=True)
         heard = sum(1 for x in peaks if x and x > 1e-4)
         row = {"i": i, "want": t, "kit_type": got, "sound": snd.hex(), "frame_types": sorted(set(types)), "frame_types_each": types, "frame_before_trigger": pre, "all_slots_held": held_words, "slot_peaks": [round(x, 6) for x in slot_peaks], "source_bytes_held": held_src, "trigger_periods": trigs,
-               "heard_periods": heard if a.dsp else None, "peaks": [round(x, 5) if x else x for x in peaks]}
+               "heard_periods": heard if a.dsp else None, "fsc_own": fsc_rows, "gap_peak": gap_peak, "peaks": [round(x, 5) if x else x for x in peaks]}
         # (the frame's machine word is the DSP's dispatch type: the sample machines share 8; RIFT walk types all 18: the walk dispatch, the machine itself travels on the link)
         good = got == t and (t < 18 or set(types) == {18}) and trigs >= 1 and (not a.dsp or heard >= a.hold // 2)
         row["ok"] = good

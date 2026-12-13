@@ -1,0 +1,137 @@
+[
+ {
+  "kw": {
+   "SURF": 0,
+   "FDBK": 64,
+   "SIZX": 40,
+   "SIZY": 40,
+   "RATIO": 0
+  },
+  "note": 24.0,
+  "old": 18,
+  "new": 185,
+  "new_pp_between": 0.0018149364041164517,
+  "old_pp_after": 0.0006998280296102166,
+  "new_pp_after": 0.00045082252472639084
+ },
+ {
+  "kw": {
+   "SURF": 16,
+   "FDBK": 20,
+   "SIZX": 40,
+   "SIZY": 40,
+   "RATIO": 0
+  },
+  "note": 24.0,
+  "old": 27,
+  "new": null,
+  "new_pp_between": 0.19219228625297546,
+  "old_pp_after": 0.15917514264583588,
+  "new_pp_after": null
+ },
+ {
+  "kw": {
+   "SURF": 16,
+   "FDBK": 64,
+   "SIZX": 40,
+   "SIZY": 40,
+   "RATIO": 0
+  },
+  "note": 24.0,
+  "old": 31,
+  "new": null,
+  "new_pp_between": 0.12973394989967346,
+  "old_pp_after": 0.1084364652633667,
+  "new_pp_after": null
+ },
+ {
+  "kw": {
+   "SURF": 32,
+   "FDBK": 6,
+   "SIZX": 127,
+   "SIZY": 20,
+   "RATIO": 0
+  },
+  "note": 24.0,
+  "old": 18,
+  "new": 185,
+  "new_pp_between": 0.0048728263936936855,
+  "old_pp_after": 0.0007885666564106941,
+  "new_pp_after": 0.000398208387196064
+ },
+ {
+  "kw": {
+   "SURF": 32,
+   "FDBK": 20,
+   "SIZX": 127,
+   "SIZY": 20,
+   "RATIO": 0
+  },
+  "note": 24.0,
+  "old": 17,
+  "new": 184,
+  "new_pp_between": 0.00250842422246933,
+  "old_pp_after": 0.00011906726285815239,
+  "new_pp_after": 7.518823258578777e-05
+ },
+ {
+  "kw": {
+   "SURF": 32,
+   "FDBK": 64,
+   "SIZX": 40,
+   "SIZY": 40,
+   "RATIO": 0
+  },
+  "note": 24.0,
+  "old": 17,
+  "new": 184,
+  "new_pp_between": 0.002123854588717222,
+  "old_pp_after": 0.00026199209969490767,
+  "new_pp_after": 0.00017012248281389475
+ },
+ {
+  "kw": {
+   "SURF": 32,
+   "FDBK": 64,
+   "SIZX": 127,
+   "SIZY": 20,
+   "RATIO": 0
+  },
+  "note": 24.0,
+  "old": 44,
+  "new": 183,
+  "new_pp_between": 1.4585699318558909e-05,
+  "old_pp_after": 1.6276142559945583e-05,
+  "new_pp_after": 1.1582276783883572e-05
+ },
+ {
+  "kw": {
+   "SURF": 96,
+   "FDBK": 64,
+   "SIZX": 40,
+   "SIZY": 40,
+   "RATIO": 0
+  },
+  "note": 24.0,
+  "old": 26,
+  "new": 185,
+  "new_pp_between": 0.0005599173600785434,
+  "old_pp_after": 0.004196005407720804,
+  "new_pp_after": 0.002250947989523411
+ },
+ {
+  "kw": {
+   "SURF": 112,
+   "FDBK": 1,
+   "SIZX": 40,
+   "SIZY": 40,
+   "RATIO": 0
+  },
+  "note": 36.0,
+  "old": 28,
+  "new": null,
+  "new_pp_between": 0.8855764269828796,
+  "old_pp_after": 1.0827021598815918,
+  "new_pp_after": null
+ }
+]

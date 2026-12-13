@@ -1,0 +1,202 @@
+{
+"08_glass_harmonica_k13|K1.3|160000": {
+"over": -27139,
+"heard": 11,
+"killed": 2
+},
+"08_glass_harmonica_k13|K1.3|175000": {
+"over": -26785,
+"heard": 0,
+"killed": 11
+},
+"08_glass_harmonica_k13|K1.3|190000": {
+"over": -26636,
+"heard": 0,
+"killed": 11
+},
+"08_glass_harmonica_k2|K2.0|95000": {
+"over": -19751,
+"heard": 11,
+"killed": 2
+},
+"08_glass_harmonica_k2|K2.0|120000": {
+"over": -19503,
+"heard": 0,
+"killed": 11
+},
+"08_glass_harmonica_k2|K2.0|135000": {
+"over": -17831,
+"heard": 0,
+"killed": 11
+},
+"23_bowed_string_resin_k13|K1.3|160000": {
+"over": -27606,
+"heard": 11,
+"killed": 2
+},
+"23_bowed_string_resin_k13|K1.3|175000": {
+"over": -26395,
+"heard": 0,
+"killed": 11
+},
+"23_bowed_string_resin_k13|K1.3|190000": {
+"over": -26071,
+"heard": 0,
+"killed": 11
+},
+"23_bowed_string_resin_k2|K2.0|95000": {
+"over": -18881,
+"heard": 10,
+"killed": 3
+},
+"23_bowed_string_resin_k2|K2.0|120000": {
+"over": -18633,
+"heard": 0,
+"killed": 11
+},
+"23_bowed_string_resin_k2|K2.0|135000": {
+"over": -18865,
+"heard": 0,
+"killed": 11
+},
+"24_bow_scrape_plate_k13|K1.3|160000": {
+"over": -27905,
+"heard": 11,
+"killed": 2
+},
+"24_bow_scrape_plate_k13|K1.3|175000": {
+"over": -26866,
+"heard": 0,
+"killed": 11
+},
+"24_bow_scrape_plate_k13|K1.3|190000": {
+"over": -26717,
+"heard": 0,
+"killed": 11
+},
+"24_bow_scrape_plate_k2|K2.0|95000": {
+"over": -19875,
+"heard": 11,
+"killed": 2
+},
+"24_bow_scrape_plate_k2|K2.0|120000": {
+"over": -19627,
+"heard": 0,
+"killed": 11
+},
+"24_bow_scrape_plate_k2|K2.0|135000": {
+"over": -17955,
+"heard": 0,
+"killed": 11
+},
+"25_blown_tube_k13|K1.3|160000": {
+"over": -43722,
+"heard": 12,
+"killed": 0
+},
+"25_blown_tube_k13|K1.3|175000": {
+"over": -32985,
+"heard": 11,
+"killed": 2
+},
+"25_blown_tube_k13|K1.3|190000": {
+"over": -29027,
+"heard": 0,
+"killed": 11
+},
+"25_blown_tube_k2|K2.0|95000": {
+"over": -36059,
+"heard": 12,
+"killed": 0
+},
+"25_blown_tube_k2|K2.0|120000": {
+"over": -26015,
+"heard": 8,
+"killed": 5
+},
+"25_blown_tube_k2|K2.0|135000": {
+"over": -21187,
+"heard": 0,
+"killed": 11
+},
+"snare_k13|K1.3|150000": {
+"over": -17595,
+"heard": 11,
+"killed": 2
+},
+"snare_k13|K1.3|165000": {
+"over": -16955,
+"heard": 0,
+"killed": 11
+},
+"snare_k13|K1.3|170000": {
+"over": -16729,
+"heard": 0,
+"killed": 11
+},
+"snare_k13|K1.3|175000": {
+"over": -16502,
+"heard": 0,
+"killed": 11
+},
+"snare_k13|K1.3|180000": {
+"over": -16684,
+"heard": 0,
+"killed": 11
+},
+"snare_k13|K1.3|190000": {
+"over": -14117,
+"heard": 0,
+"killed": 11
+},
+"snare_k13|K1.3|200000": {
+"over": -100063,
+"heard": 0,
+"killed": 0
+},
+"snare_k16|K1.6|120000": {
+"over": -11064,
+"heard": 11,
+"killed": 2
+},
+"snare_k16|K1.6|130000": {
+"over": -11379,
+"heard": 0,
+"killed": 11
+},
+"snare_k16|K1.6|140000": {
+"over": -10354,
+"heard": 0,
+"killed": 11
+},
+"snare_k16|K1.6|150000": {
+"over": -10981,
+"heard": 0,
+"killed": 11
+},
+"snare_k16|K1.6|160000": {
+"over": -11263,
+"heard": 0,
+"killed": 11
+},
+"snare_k2|K2.0|70000": {
+"over": -3637,
+"heard": 11,
+"killed": 2
+},
+"snare_k2|K2.0|95000": {
+"over": -2755,
+"heard": 0,
+"killed": 11
+},
+"snare_k2|K2.0|120000": {
+"over": -3903,
+"heard": 0,
+"killed": 11
+},
+"snare_k2|K2.0|135000": {
+"over": 469,
+"heard": 0,
+"killed": 11
+}
+}

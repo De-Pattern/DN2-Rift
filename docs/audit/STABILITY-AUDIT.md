@@ -2276,4 +2276,51 @@ COUP, after a block that was already cut. Hence low.
 I would take 1: `Y = OA + OB` and body B's drive from `OA` are already skipped on a met block by the gate before
 body B, so `OA`'s content matters only to `done_body`.
 
-Data: `docs/audit/data/f41_*.json`. (More of this report follows as the sweeps finish.)
+Data: `docs/audit/data/f41_*.json`.
+
+## The other driven patches after `62240d2`, GUARD OFF
+
+`audit_post.py --patch NAME --nb 14 --gmode 2`, two strikes, TAIL 328,000 (`docs/audit/data/f40_driven_off_62240d2.json`).
+The thirteenth report's sweep had three of them late at K 2, ENTRY 120,000 (+16,343, +13,569, +11,541).
+
+| patch | K 1.3: 160,000 / 175,000 / 190,000 | K 2: 95,000 / 120,000 / 135,000 |
+|---|---|---|
+| bowed string resin | -27,606 (11 heard) / -26,395 (0) / -26,071 (0) | -18,881 (10) / **-18,633** (0) / -18,865 (0) |
+| glass harmonica | -27,139 (11) / -26,785 (0) / -26,636 (0) | -19,751 (11) / **-19,503** (0) / -17,831 (0) |
+| bow scrape plate | -27,905 (11) / -26,866 (0) / -26,717 (0) | -19,875 (11) / **-19,627** (0) / -17,955 (0) |
+| blown tube | -43,722 (12) / -32,985 (11) / -29,027 (0) | -36,059 (12) / -26,015 (8) / -21,187 (0) |
+
+None late. Wherever "0" stands the voice is entered and cut on 11 of the 14 blocks (the price above). On SAFE
+at these entries the voice is not entered at all (snare wires, K 1.3, 150,000 to 200,000: the end is ENTRY +
+38,600 on every block), as the correction said; I stopped that half of the sweep, it measures nothing.
+
+## F38's fix (`RESCUE_PERIOD`, in `1a6bdcf`) checked in the model
+
+`audit_rescue_range.py` on `62240d2` (the same 1,280-note grid, the tree's rule against `RESCUE_RANGE = False`,
+which is v0.56's; `docs/audit/data/rescue_range_62240d2.json`):
+
+| | `b6f663c` (512 samples) | my trial of the period rule | **`62240d2`** |
+|---|---|---|---|
+| notes that differ from v0.56's rule | 424 | 462 | 442 |
+| taken by the new rule alone | 123 | 90 | 70 |
+| of those, still sounding under v0.56's rule after that point | **29** | 2 | **2** |
+
+- **The 27 slow orbits at RATIO 0 are left alone.** The two that remain are the two my trial had: SURF 80, FDBK 3,
+  A3, RATIO 40 (SIZ 90,90 and 40,40). Under v0.56's rule they fall 54 and 62 dB under their peak around block 55
+  and come back by themselves to full level; the new rule takes them at blocks 56 and 55 and they come back as a
+  different waveform at about the same level (1.19 against 1.01 peak to peak). They are a fall and a return, not
+  a held orbit; I do not see a period rule that tells them from a stopped voice. For the renders you promised the
+  owner, these two are the pair to include.
+- **The delay you bought, in the model:** a voice both rules take is taken later at low notes: C1 at RATIO 40, 22
+  to 30 blocks later (15 to 20 ms); C2, up to 9 later; C3 and A3, the same block or up to 9 earlier. At C1 and
+  RATIO 0 it is block 183 to 185 instead of 17 to 44 (123 ms instead of 12 to 29;
+  `rescue_range_62240d2_long.json`, 420 blocks). Those six are silent meanwhile and near silent after under
+  either rule (under 0.005 peak to peak), so nothing is lost there.
+- **Three notes v0.56's rule takes and the new one never does** (within 280 ms): SURF 16, FDBK 20 and 64, SIZ 40,40,
+  C1; SURF 112, FDBK 1, SIZ 40,40, C2; all RATIO 0. They are sounding slow orbits (0.13 to 0.89 peak to peak) that
+  v0.56 switches to the centred feedback at 512 samples (the K-B1 kind). Leaving them is the owner's rule (below
+  B3, v0.30's samples), and it means these three now differ from v0.56 as released. Worth a line in the notes.
+- 50 notes that end silent after v0.56's rescue sound after the new one; none the other way.
+- Not checked: the DSP against this model (the runner's `contour` step; queued below).
+
+(More of this report follows: the runner's own steps on `62240d2`, then the long task.)
