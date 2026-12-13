@@ -738,7 +738,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fwhole,jkept")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fwhole,jkept,fsteal")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -905,6 +905,8 @@ def main(argv=None):
                                 lambda: step_fwhole(warm(), sound, machines)),
                                ("jkept", "the auditor's F46 (v0.59): JUNCTION's CYMBAL and HAT hits start within two blocks at entries where their measured strike fits (K 1.3, TAIL 328,000, SAFE); our part ends by P - TAIL",
                                 lambda: step_jkept(warm(), sound, machines)),
+                               ("fsteal", "budget stage 2 (v0.59): a new FASCIA note beside a ringing one starts; where both do not fit, a released voice is stolen and a held one never; our part ends by P - TAIL",
+                                lambda: step_fsteal(warm(), sound, machines)),
                                ("stages", "a probe: instructions from our entry to each stage's entry (PERC, SMP, SMEAR, FSC, ping, mverb...) on an idle frame and with one voice (not gated)",
                                 lambda: step_stages(warm(), sound, machines)),
                                ("csingle", "the owner (2026-12-12): one CONTOUR note, FDBK past 2, starts late or not at all: one note held at a unit-like entry and tail, per FDBK, the blocks before it is heard (diagnosis, not gated)",
@@ -6417,6 +6419,74 @@ def step_jkept(init, sound, machines) -> dict:
         checks[f"{key}: every hit starts within two blocks ({started} of {len(strikes)})"] = started == len(strikes)
         checks[f"{key}: our part ends by P - TAIL on every block (worst {worst})"] = bool(rr["ok"] and worst is not None and worst <= P - TAILP)
         print(f"    jkept {key}: started {started}/{len(strikes)}, heard {sum(heard)}/{nb}, worst end {worst} (limit {P - TAILP})", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+def step_fsteal(init, sound, machines) -> dict:
+    """v0.59, budget stage 2 (the owner, 2026-12-11: a note that does not fit steals the oldest voice with a short fade;
+    the Stability Auditor's report 17, section 9: on SAFE the NEW note was the one that lost, a second FASCIA note beside
+    a ringing one never starting at ENTRY 145,000). Two vibraphones, K 1.3, TAIL 328,000, SAFE: track 0 struck at block 2
+    (ENTRY 60,000, risen to E from block 6), track 1 struck at block 20; 60 blocks.
+    released: track 0's note-off at block 4. The new note starts within 3 blocks of its strike (guard.FKEPT_HALF: a kept
+    strike tried at half); every block ends by P - TAIL; where the frame cannot hold both, the released voice is the one
+    that goes (guard.STEAL_RELEASED: its stolen word set, silent to the end) and the new note plays on.
+    held: no note-off. The new note starts as above; the held voice is never stolen (the owner's D1, open)."""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    P, K, TAILP = 666_667, 1.3, 328_000
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    vib = fsc_audition()["03_vibraphone"][0]
+    nb, s2 = 60, 20
+    out, checks = {}, {}
+    for E in (145_000, 180_000):        # (where the strike's 76,800 still fits; at 200,000 it does not, and no rule starts it)
+        for rel in (True, False):
+            b_now = {"b": 0}
+            ends, stolen0 = [], []
+
+            def clock(r):
+                base = (b_now["b"] + 1) * P
+                r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+            def ent(E=E):
+                return 60_000 if b_now["b"] < 6 else E
+
+            def at_perc(r):
+                if b_now["b"] > 0:
+                    ends.append(((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF))
+                    stolen0.append(m2.word(r.state, FSC_L.stolen))
+                m2.poke(r.state, G.TAIL, TAILP)
+                base = (b_now["b"] + 1) * P
+                m2.poke(r.state, G.MARK0, (base - ent()) & 0xFFFFFFFF)
+                m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+                m2.poke(r.state, sets, SMg.SETS_MAGIC)
+                m2.poke(r.state, sets + 4, 0)      # SAFE
+            hooks = {dsp.PERC_SW: at_perc}
+            hooks.update({s_: clock for s_ in sites})
+
+            def fb(b, rel=rel):
+                b_now["b"] = b
+                tr = ((0,) if b == 2 else ()) + ((1,) if b == s2 else ())
+                return fsc_frame(sound, machines, {0: (vib, 60.0, 1.0), 1: (vib, 67.0, 1.0)}, trig=tr,
+                                 offs=(0,) if (rel and b == 4) else ())
+            rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+            rr.pop("state", None)
+
+            def heard(t):
+                return [b < len(rr.get("fsc", [])) and t in rr["fsc"][b] and V.peak(rr["fsc"][b][t]["out"]) > 1e-5 for b in range(nb)]
+            h0, h1 = heard(0), heard(1)
+            started = any(h1[s2:s2 + 4])
+            worst = max(ends) if ends else None
+            key = f"ENTRY {E}, track 0 {'released' if rel else 'held'}"
+            was_stolen = any(stolen0)
+            out[key] = {"new_starts": started, "new_heard": sum(h1), "old_heard_after": sum(h0[s2:]), "old_stolen": was_stolen,
+                        "worst_end": worst}
+            checks[f"{key}: the new note starts within 3 blocks"] = started
+            checks[f"{key}: our part ends by P - TAIL on every block (worst {worst})"] = bool(rr["ok"] and worst is not None and worst <= P - TAILP)
+            if not rel:
+                checks[f"{key}: the held voice is never stolen"] = not was_stolen
+            print(f"    fsteal {key}: new note started {started}, heard {sum(h1)}/{nb}; old heard {sum(h0[s2:])}/{nb - s2} after the new strike, "
+                  f"stolen {was_stolen}; worst end {worst} (limit {P - TAILP})", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 

@@ -172,6 +172,7 @@ DEAD_RAN = True
 # left out with the frame two thirds empty). FASCIA_WHOLE True: a sounding FASCIA voice tested at its WHOLE, not grown
 # by a quarter (EDGE_FASCIA's sounding half alone). All three at False/False/False: 3f66b31..7d1ca2a's rule
 FSTRIKE_GROW = False
+FKEPT_HALF = True                # v0.59 budget stage 2: a kept FASCIA strike expected at half (fascia.program.fascia_floor)
 FSTRIKE_CAP = True               # REVIEW-v0.58 G-B1: the kept strike only ever lowers the expectation (min with the floor):
                                  # a heavy record on a slot refused the light notes after it, and never fell
 FSTRIKE_EASE = True
@@ -220,6 +221,8 @@ TRIG_ROOM = 40_000                # RIFT v0.51: a strike begins only this far be
 TRIG_KEPT = True                  # RIFT v0.51: ... else it is left out, its note kept (False: v0.50's drop in JUNCTION alone)
 STRIKE_EASE = True                # RIFT v0.49 (G-B3): a JUNCTION voice's strike cost kept as 3/4 (gafters)
 EASE_STAMP = 5                    # JUNCTION's walk stamp (fascia.program's shared walk)
+STEAL_RELEASED = 2                # v0.59 budget stage 2: a released voice left out this many blocks in a row while notes
+                                  # are struck is stolen (skipped(released=...); 0: off)
 STEAL_SHORT = 3                   # (2 stopped a HAT that could play on with one faded block: dcrush K3)
 # RIFT v0.48: each slot's last sample (its block's last word, written after every block a SHORT_STAMPS voice runs), so a
 # left-out block can fade from it: the slot's buffer does not keep it from one block to the next
@@ -1377,7 +1380,7 @@ def fade_lasts(p, t_word: int) -> None:
 
 def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, rest_blocks: int = 0,
             strikes: int | None = None, steal_at: int = 1, struck: int | None = None, stop=None,
-            stamped: bool = False, trig: int | None = None, short: bool = False) -> None:
+            stamped: bool = False, trig: int | None = None, short: bool = False, released: int | None = None) -> None:
     """around()'s voice left out: stolen or struck, its cost eased, counted, flagged, its buffer zeroed.
     SHORT (v0.48, the shared walk's: the review's G-C2): a SHORT_STAMPS slot (GSTAMP) is stolen at STEAL_SHORT
     and fades from LASTS.
@@ -1413,6 +1416,25 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
                 for st_ in SHORT_STAMPS:
                     p.iconst(12, st_)
                     p.if_(11, "EQ", 12, lambda: p.iconst(10, STEAL_SHORT), kind="i")
+            if released is not None and STEAL_RELEASED:
+                # v0.59, budget stage 2 (the owner, 2026-12-11: a note that does not fit steals the oldest voice with a
+                # short fade; the Stability Auditor's report 17, sections 6 and 9): the walk runs the newest note first,
+                # so the voices it leaves out are the oldest. A RELEASED voice (its note-off came, no note since:
+                # RELEASED, the slot's word) left out STEAL_RELEASED blocks in a row while notes are being struck
+                # (TRIGPREV: within STRIKE_QUIET blocks) is stolen: it fades (CLICKLESS, from LASTS) and rests until its
+                # next note, so its time goes to the new notes for good instead of returning after REST_HOLD. A held
+                # voice is never stolen here (the owner's D1, open: whether a new note may take a held one)
+                def lately():
+                    p.ld(11, t_word)
+                    p.lsh(11, 11, 2)
+                    p.iconst(12, released)
+                    p.iop(11, 12, "+", 11)
+                    p.seti(4, 11)
+                    p.ldi(11, 0, 4, "RELEASED: its note-off came, no note since")
+                    p.iconst(12, STEAL_RELEASED)
+                    p.ifz(11, "NE", lambda: p.iop(10, 10, "MIN", 12))
+                p.ld(11, TRIGPREV)
+                p.ifz(11, "LE", lately)
             p.if_(9, "GE", 10, steal, kind="i")
         p.ld(9, t_word)                        # I5 again: the slot's cost word
         p.lsh(9, 9, 2)

@@ -4160,6 +4160,19 @@ def fascia_floor(p, t_word: int, floor: int) -> None:
                 p.e("R13 = PASS R11;")
         p.ifz(11, "NE", measured)
     p.if_(12, "EQ", 4, mine, kind="i")
+    if G.FKEPT_HALF:
+        # v0.59, budget stage 2 (the Stability Auditor's report 17, section 6 attack 4 and section 9 point 1: a refused
+        # strike is never run, so nothing measures it; the first note's floor refused the bell at ENTRY 134,000 for good,
+        # and a second FASCIA note beside a ringing one at 145,000): a strike refused last block and struck again as kept
+        # (KEPT_NOW) is expected at half, as JUNCTION's (F46). FASCIA's own checks cut an under-guess inside the deadline
+        p.ld(12, G.KEPT_NOW)
+        p.ld(11, t_word)
+        p.iconst(4, 1)
+        p.e("R4 = LSHIFT R4 BY R11;")
+        if p.run:
+            p.setR(4, 1 << (p.r[11] & 31))
+        p.iop(12, 12, "AND", 4)
+        p.ifz(12, "NE", lambda: p.lsh(13, 13, -1))
 
 
 def voice(p: Prog, L: Layout, t: int | None = None) -> "FP":
@@ -4614,7 +4627,8 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     # RIFT v0.27: the walk's one copy of the guard's "left out" (perc.guard.skipped), for all seven machines
     p.place(gskip)
     G.skipped(p, L.C["t"], L.cost, BUFFERS, rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT,
-              stamped=True, trig=TRIG_WORD, short=True)   # RIFT v0.31: each cost word carries its machine (guard._around_shared); v0.48: SHORT_STAMPS
+              stamped=True, trig=TRIG_WORD, short=True,
+              released=_dsp.MNM_SCRATCH_L2 + PP.RELS_OFF)   # (v0.59: budget stage 2, guard.STEAL_RELEASED)   # RIFT v0.31: each cost word carries its machine (guard._around_shared); v0.48: SHORT_STAMPS
     p.jump("", nxt)
     p.place(notready)                          # RIFT v0.16: before the link's tables: silence
     p.ld(9, L.C["t"])
