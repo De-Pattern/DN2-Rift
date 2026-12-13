@@ -738,7 +738,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fwhole")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -901,6 +901,8 @@ def main(argv=None):
                                 lambda: step_f23(warm(), sound, machines)),
                                ("fsingle", "a tester's unit (2026-12-11): one FASCIA track, VOICES 1, a note every 8 blocks at a unit-like entry and tail: every note starts where the frame has room for it under HARD; our part ends by P - TAIL (v0.58)",
                                 lambda: step_fsingle(warm(), sound, machines)),
+                               ("fwhole", "the auditor's F45 (v0.59): a held FASCIA note whose WHOLE is once too high for the frame (poked to 250,000) sounds again within 64 blocks; our part ends by P - TAIL",
+                                lambda: step_fwhole(warm(), sound, machines)),
                                ("stages", "a probe: instructions from our entry to each stage's entry (PERC, SMP, SMEAR, FSC, ping, mverb...) on an idle frame and with one voice (not gated)",
                                 lambda: step_stages(warm(), sound, machines)),
                                ("csingle", "the owner (2026-12-12): one CONTOUR note, FDBK past 2, starts late or not at all: one note held at a unit-like entry and tail, per FDBK, the blocks before it is heard (diagnosis, not gated)",
@@ -6309,6 +6311,58 @@ def step_fsingle(init, sound, machines) -> dict:
             checks[f"{key}: every note starts ({started} of {len(judged)})"] = started == len(judged)
         print(f"    fsingle {key}: started {started}/{len(judged)}, worst end {worst} (limit {P - TAILP})", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+def step_fwhole(init, sound, machines) -> dict:
+    """v0.59 (the Stability Auditor's F45, seventeenth report: WHOLE[t] only changed on a block its voice ran, so a held
+    FASCIA note left out once at a too-high WHOLE stayed out until its next note, with a third of the frame free). The
+    DN2 mk2 poke test: the vibraphone struck once at block 2 and held, K 1.3, TAIL 328,000, ENTRY 100,000, SAFE;
+    WHOLE[0] forced to 250,000 (FASCIA's stamp) before block 13, 130 blocks. The voice must sound again within 64
+    blocks of the poke, and our part end by P - TAIL on every block. The control: the poke is seen (the voice falls
+    silent within 4 blocks of it, after CLICKLESS's fade). On the tip before guard.WHOLE_FALLS: never back (12 of 130 heard)."""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    P, K, TAILP, E = 666_667, 1.3, 328_000, 100_000
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    vib = (fsc_audition()["03_vibraphone"][0], 60.0, 1.0)
+    nb, poke_b, within = 130, 13, 64
+    b_now = {"b": 0}
+    ends = []
+
+    def clock(r):
+        base = (b_now["b"] + 1) * P
+        r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+    def at_perc(r):
+        if b_now["b"] > 0:
+            ends.append(((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF))
+        if b_now["b"] == poke_b:
+            m2.poke(r.state, FSC_L.whole, 250_000 | (G.FSTAMP << G.STAMP_SHIFT))
+        m2.poke(r.state, G.TAIL, TAILP)
+        base = (b_now["b"] + 1) * P
+        m2.poke(r.state, G.MARK0, (base - E) & 0xFFFFFFFF)
+        m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+        m2.poke(r.state, sets, SMg.SETS_MAGIC)
+        m2.poke(r.state, sets + 4, 0)              # SAFE
+    hooks = {dsp.PERC_SW: at_perc}
+    hooks.update({s_: clock for s_ in sites})
+
+    def fb(b):
+        b_now["b"] = b
+        return fsc_frame(sound, machines, {0: vib}, trig=(0,) if b == 2 else ())
+    rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+    rr.pop("state", None)
+    heard = [b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b] and V.peak(rr["fsc"][b][0]["out"]) > 1e-5 for b in range(nb)]
+    back = next((b for b in range(poke_b + 1, nb) if heard[b]), None)
+    worst = max(ends) if ends else None
+    checks = {"every run returns": bool(rr["ok"]),
+              f"heard before the poke (blocks 3 to 12: {sum(heard[3:poke_b])} of 10)": all(heard[3:poke_b]),
+              f"the poke is seen: silent on a block from {poke_b} to {poke_b + 3} (after the one-block fade)": not all(heard[poke_b:poke_b + 4]),
+              f"back within {within} blocks of the poke (block {back})": back is not None and back <= poke_b + within,
+              f"our part ends by P - TAIL on every block (worst {worst})": worst is not None and worst <= P - TAILP}
+    print(f"    fwhole: heard {sum(heard)}/{nb}, back at block {back}, worst end {worst} (limit {P - TAILP})", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "numbers": {"heard": sum(heard), "back": back, "worst_end": worst}}
 
 
 def step_jorgan(init, sound, machines) -> dict:

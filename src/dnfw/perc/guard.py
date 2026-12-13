@@ -176,6 +176,8 @@ FSTRIKE_CAP = True               # REVIEW-v0.58 G-B1: the kept strike only ever 
                                  # a heavy record on a slot refused the light notes after it, and never fell
 FSTRIKE_EASE = True
 FASCIA_WHOLE = True
+WHOLE_FALLS = True
+WHOLE_BUMP = True
 OFF_WORD = 0x25C4B0              # the frame's note-off word (perc.program.OFF_WORD, silt's, ligature's)
 # (R-C1) after idle_load's state (dsp.IDLE_STATE_DM + IDLE_STATE_BYTES) and before PERC's (dsp.PERC_STATE_DM), inside
 # the state block's zeroed load (dsp.STATE_DM .. + STATE_BYTES); test_waverider_dsp holds these against dsp
@@ -865,7 +867,19 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                     # the next block measures it. A strike block keeps today's test; a machine change reads no WHOLE)
                     if FASCIA_WHOLE:   # (R11: this word's stamp, here the machine's own; FASCIA's is 1)
                         p.iconst(13, FSTAMP)
-                        p.if_(11, "NE", 13, lambda: _budget_quarter(p), kind="i")
+                        if WHOLE_FALLS:
+                            # (the auditor's F45, tried: WHOLE falls by 1/64 on every block it is tested, run or not; a
+                            # block that runs stores the measured cost over it (after()), so only a voice left out sees
+                            # it fall, and comes back when it fits again. FASCIA only: its own checks cut a wrong guess)
+                            def falls():
+                                p.lsh(13, 12, -6)
+                                p.iop(13, 12, "-", 13)
+                                p.iconst(11, FSTAMP << STAMP_SHIFT)
+                                p.iop(13, 13, "OR", 11)
+                                p.sti(0, 4, 13)
+                            p.if_(11, "NE", 13, lambda: _budget_quarter(p), falls, kind="i")
+                        else:
+                            p.if_(11, "NE", 13, lambda: _budget_quarter(p), kind="i")
                     else:
                         _budget_quarter(p)
                     p.ld(13, LIMIT)
@@ -1110,7 +1124,10 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                 if DEAD_RAN:                   # stabilization (the auditor's F35/F36): what it ran before the cut is a floor
                     p.ld(10, GSTAMP)           # of its cost: FASCIA's (stamp 1) R8 = max(the stored cost, what it ran);
                     p.iconst(13, FSTAMP)       # the others as before (JUNCTION's and SILT's short notes end after a few
-                    p.if_(10, "EQ", 13, lambda: p.iop(9, 9, "MAX", 8), kind="i")   # blocks left out: dkept; R11: KILLS, kept)
+                    if WHOLE_FALLS and WHOLE_BUMP:   # (F45: a cut block's cost kept half again, so the next try is ~26 blocks on)
+                        p.if_(10, "EQ", 13, lambda: (p.lsh(12, 8, -1), p.iop(12, 12, "+", 8), p.iop(9, 9, "MAX", 12)), kind="i")
+                    else:
+                        p.if_(10, "EQ", 13, lambda: p.iop(9, 9, "MAX", 8), kind="i")   # blocks left out: dkept; R11: KILLS, kept)
                 p.ifz(9, "NE", lambda: p.iop(8, 9, "MAX", 9))     # R8 = the stored cost (none: what it ran)
             p.if_(11, "NE", 12, killed, kind="i")
             p.st(KILL0, 11)
