@@ -1,21 +1,16 @@
 {
- "updated": "2026-12-13T13:17:44+00:00",
- "note": "Gating on the owner's laptop runner (v0.58, source 2f5fdca).",
+ "updated": "2026-12-13T14:05:45+00:00",
+ "note": "Gating on the owner's laptop runner (v0.58, source 547c4b8).",
  "gates": [
   {
    "label": "v0.58 \u00b7 full gate (laptop)",
-   "done": 61,
+   "done": 0,
    "total": 75,
-   "frac": 0.813,
-   "status": "FAILED: SHARC runner: gmode:  PASS  SAFE leaves voices out on this load (the control)",
-   "state": "bad",
-   "last": [
-    "microtuning: each project's tuning record (ColdFire): each project's tuning: written after two seconds ",
-    "SLICE editor: live edits, zero-crossing snap, deep zoom, a played slice picked (ColdFire): the slice ed",
-    "THRES on both processors (coupled): 2/2 checks: on the ColdFire and the DSP together, a -34 dB tone on ",
-    "FLEX: a recorder trig's take played by a note, on both processors (coupled): on the ColdFire and the DS"
-   ],
-   "log_written": "08:17"
+   "frac": 0.0,
+   "status": "running: setting up",
+   "state": "run",
+   "last": [],
+   "log_written": "09:05"
   }
  ]
 }
