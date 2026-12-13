@@ -80,6 +80,12 @@ RESCUE_TOL = F(2.0 ** -20)                 # z within this of the last for RESCU
 # False: v0.35's sample-to-sample test.
 RESCUE_RANGE = True
 RESCUE_RANGE_TOL = F(2.0 ** -10)
+# RIFT v0.58 (the Stability Auditor's F38): with RESCUE_RANGE the stillness must also last one period of the slower
+# phase (st x min(ix, iy) >= 1, never under RESCUE_N samples): a slow orbit at RATIO 0 and a low note (5,870 samples a
+# period at C1) can sit on a flat part of the surface for 512 samples and still be a playing note (27 of 1,280 notes
+# taken by 512 alone, in the auditor's grid); a voice stopped on a point stays still for as long as one waits.
+# False: 512 samples always (b6f663c)
+RESCUE_PERIOD = True
 AM_RESCUE = F(IXREF * ZM_K)                # a rescued voice's mean as fast as B3's at least
 # Every operation below is the DSP program's, in its order (dnfw.contour.program): float32 after each,
 # phases wrapped by frac (fascia's leaf), no floor elsewhere.
@@ -168,6 +174,7 @@ class Voice:
         nsub, hn = 1, F(1.0)
         hi = CENTRED and (ix > IXREF or self.rs)   # RIFT v0.33: the centred feedback above B3; v0.35: or rescued
         watch = RESCUE and CENTRED and not hi and fb > F(0.0)
+        mi = F(min(F(min(ix, iy)), F(1.0 / 512.0)))   # v0.58 (F38): the slower phase's step, at most 1/RESCUE_N
         am = F(ix * ZM_K) if not self.rs else AM_RESCUE   # v0.35: a rescued voice (at or below B3) at B3's rate
         if fb > F(0.0) and ix > IXREF:
             fb = F(fb * F(ix * INV_IXREF))
@@ -206,7 +213,7 @@ class Voice:
                         self.st = F(0.0)
                         self.zlo = z
                         self.zhi = z
-                    if self.st >= RESCUE_N and not self.rs:
+                    if (F(self.st * mi) >= F(1.0) if RESCUE_PERIOD else self.st >= RESCUE_N) and not self.rs:
                         self.rs = True
                         self.zm = z
                 elif watch:                        # v0.35: S-B1's rescue

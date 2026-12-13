@@ -159,7 +159,7 @@ KEEP_TESTED = True
 WHOLE_OFF = 0x180                # each slot's WHOLE word, bytes past its cost word (fascia.program.Layout.whole)
 STRIKE_QUIET = 8                 # RIFT v0.55: no rest starts within this many blocks of a strike (a strike's load is a burst)
 DEAD_COST = True
-# stabilization (2026-12-13, the Stability Auditor's F35/F36 seen in the runner): a block its deadline met keeps
+# stabilization (2026-12-13, the Stability Auditor's F35/F36 seen in the runner): a FASCIA block its deadline met keeps
 # max(the slot's stored whole cost, what the voice ran before the cut). A voice whose cost rose in a note (a knob, the
 # post effects turned on) was admitted on its old cost and cut on every block, silent, its time spent (KILLS climbing
 # a block); what it ran is never more than its cost, so the next block asks at least that, and a voice that cannot end
@@ -1100,9 +1100,10 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                 p.iconst(10, COST_CAP)
                 p.iop(9, 9, "MIN", 10)
                 if DEAD_RAN:                   # stabilization (the auditor's F35/F36): what it ran before the cut is a floor
-                    p.iop(8, 8, "MAX", 9)      # of its cost: R8 = max(the stored cost, what it ran)
-                else:
-                    p.ifz(9, "NE", lambda: p.iop(8, 9, "MAX", 9))     # R8 = the stored cost (none: what it ran)
+                    p.ld(10, GSTAMP)           # of its cost: FASCIA's (stamp 1) R8 = max(the stored cost, what it ran);
+                    p.iconst(13, FSTAMP)       # the others as before (JUNCTION's and SILT's short notes end after a few
+                    p.if_(10, "EQ", 13, lambda: p.iop(9, 9, "MAX", 8), kind="i")   # blocks left out: dkept; R11: KILLS, kept)
+                p.ifz(9, "NE", lambda: p.iop(8, 9, "MAX", 9))     # R8 = the stored cost (none: what it ran)
             p.if_(11, "NE", 12, killed, kind="i")
             p.st(KILL0, 11)
         p.ld(10, GSTAMP)

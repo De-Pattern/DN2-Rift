@@ -2138,6 +2138,9 @@ def guard_expect(t_word: int):
     from .machines import SLOTS
     from ..perc import guard as G
     assert SLOTS["TYPE"][2] == 0 and SLOTS["TYPE"][3] == 120
+    # (the Stability Auditor's 13th report: the tag's low 7 bits are the TYPE record alone, so it never meets FASCIA's
+    # FTAG, whose low 7 bits are 127, while the record stays under 127)
+    assert SLOTS["TYPE"][3] < 127 and (G.FTAG & 0x7F) == 0x7F
 
     def by_type(p):
         p.ld(10, t_word)
