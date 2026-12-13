@@ -376,10 +376,6 @@
    ],
    [
     "0x2de034",
-    "0x2de03c"
-   ],
-   [
-    "0x2de03c",
     "0x2de080"
    ],
    [
@@ -388,14 +384,6 @@
    ],
    [
     "0x2de0e0",
-    "0x2de0e4"
-   ],
-   [
-    "0x2de0e4",
-    "0x2de0e8"
-   ],
-   [
-    "0x2de0e8",
     "0x2de178"
    ],
    [
@@ -460,42 +448,22 @@
    ],
    [
     "0x200ac280",
-    "0x200acf84"
-   ],
-   [
-    "0x200acfe0",
     "0x200ad1b8"
    ],
    [
     "0x200ad200",
-    "0x200adf04"
-   ],
-   [
-    "0x200adf60",
     "0x200ae138"
    ],
    [
     "0x200ae180",
-    "0x200aee84"
-   ],
-   [
-    "0x200aeee0",
     "0x200af0b8"
    ],
    [
     "0x200af100",
-    "0x200afe04"
-   ],
-   [
-    "0x200afe60",
     "0x200b0038"
    ],
    [
     "0x200b0080",
-    "0x200b0d84"
-   ],
-   [
-    "0x200b0de0",
     "0x200b0fb8"
    ],
    [
@@ -540,26 +508,6 @@
    ],
    [
     "0x826800a0",
-    "0x826801a4"
-   ],
-   [
-    "0x826800a0",
-    "0x826800a4"
-   ],
-   [
-    "0x826800e0",
-    "0x826800e4"
-   ],
-   [
-    "0x82680120",
-    "0x82680124"
-   ],
-   [
-    "0x82680160",
-    "0x82680164"
-   ],
-   [
-    "0x826801a0",
     "0x826801a4"
    ],
    [
@@ -752,10 +700,6 @@
    ],
    [
     "0x8bf75100",
-    "0x8bf75200"
-   ],
-   [
-    "0x8bf75200",
     "0x8bf75708"
    ],
    [
@@ -1108,6 +1052,12 @@
    "lo": "0x2de17c",
    "hi": "0x2de180",
    "why": "stabilization (report 11, Ask 3): guard.TAIL_R1, the stock tail's last reading, stored by tail_limit and sent as the idle packet's unit 45 (guard.TAIL_RAW)"
+  },
+  {
+   "object": "fascia",
+   "lo": "0x20098400",
+   "hi": "0x200b1000",
+   "why": "each of the 16 FASCIA voice records whole (program.VOICE, 974 words a slot, at layout().state / state2 + STRIDE x slot; not the gaps between them): the v0.58 gate's memmap step (run 3, 2026-12-13) found the SHIFT and FORM stage words (VOICE SH, FO) of slots 11 to 14 touched for the first time, no other owner (0 clashes). Every word of a voice record is the walk's by its layout, so the record is declared, not the words a scene happened to reach (as F15's table)"
   }
  ]
 }
