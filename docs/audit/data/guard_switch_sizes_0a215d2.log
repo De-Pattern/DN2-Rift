@@ -1,0 +1,22 @@
+{} -> 1048424 +0 {'fascia': 159610, 'smp': 25070, 'perc': 10638, 'smear': 6914, 'a2f': 6134}
+{"REST_HOLD": "0"} -> 1047778 -646 {'fascia': 159036, 'smp': 25070, 'perc': 10586, 'smear': 6914, 'a2f': 6134}
+{"STRIKE_EASE": "False"} -> 1048260 -164 {'fascia': 159446, 'smp': 25070, 'perc': 10638, 'smear': 6914, 'a2f': 6134}
+{"FSTRIKE": "False"} -> 1048336 -88 {'fascia': 159522, 'smp': 25070, 'perc': 10638, 'smear': 6914, 'a2f': 6134}
+{"STRIKE_EXPECT": "False"} -> 1047912 -512 {'fascia': 159098, 'smp': 25070, 'perc': 10638, 'smear': 6914, 'a2f': 6134}
+{"FASCIA_WHOLE": "False"} -> 1048412 -12 {'fascia': 159598, 'smp': 25070, 'perc': 10638, 'smear': 6914, 'a2f': 6134}
+{"DEAD_RAN": "False"} -> 1048400 -24 {'fascia': 159586, 'smp': 25070, 'perc': 10638, 'smear': 6914, 'a2f': 6134}
+{"DEAD_COST": "False"} -> 1048328 -96 {'fascia': 159526, 'smp': 25070, 'perc': 10626, 'smear': 6914, 'a2f': 6134}
+{"TRIG_KEPT": "False"} -> 1048474 +50 {'fascia': 159680, 'smp': 25070, 'perc': 10638, 'smear': 6914, 'a2f': 6134}
+{"BUDGET_STRIKE": "False"} -> 1048370 -54 {'fascia': 159576, 'smp': 25070, 'perc': 10638, 'smear': 6914, 'a2f': 6134}
+{"CLICKLESS": "False"} -> None  fascia: AssertionError: the rest reads AT, which only CLICKLESS's mark() keeps (REVIEW-v0.55)
+{"KEEP_TESTED": "False"} -> 1048364 -60 {'fascia': 159550, 'smp': 25070, 'perc': 10638, 'smear': 6914, 'a2f': 6134}
+{"FSTRIKE_EASE": "False"} -> 1048436 +12 {'fascia': 159622, 'smp': 25070, 'perc': 10638, 'smear': 6914, 'a2f': 6134}
+{"FSTRIKE_CAP": "False"} -> 1048402 -22 {'fascia': 159608, 'smp': 25070, 'perc': 10638, 'smear': 6914, 'a2f': 6134}
+{"TAIL_RAW": "False"} -> 1048362 -62 {'fascia': 159610, 'smp': 25034, 'perc': 10632, 'smear': 6914, 'a2f': 6134}
+{"REST_HOLD": "0", "STRIKE_EASE": "False", "FSTRIKE": "False", "STRIKE_EXPECT": "False", "FASCIA_WHOLE": "False", "DEAD_RAN": "False", "TRIG_KEPT": "False", "BUDGET_STRIKE": "False"} -> 1047212 -1212 {'fascia': 158450, 'smp': 25070, 'perc': 10586, 'smear': 6914, 'a2f': 6134}
+ M csrc/waverider/sharc/fascia.asm
+ M csrc/waverider/sharc/fascia.json
+ M csrc/waverider/sharc/perc.asm
+ M csrc/waverider/sharc/perc.json
+ M src/dnfw/waverider/sharc_code.json
+?? scripts/audit_image_room.py

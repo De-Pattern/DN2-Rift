@@ -12,6 +12,7 @@ in Python by the proposal's rule from the block before. The admission tests are 
     PYTHONPATH=src ../pypy-venv/bin/python -u scripts/audit_post.py --repo . --image ../Digitone_II_OS1.11.syx \
         [--scene f|fc|cf|ff] [--k 1] [--tail 328000] [--entries 183000,215000] [--gmode 2] [--rule today|post]
         [--post0 0] [--nb 40] [--every 8] [--json OUT.json] [--patch NAME] [--patch2 NAME --swap 18]
+        [--poke WHOLE:13:250000] [--panel2 ... --swap 13 --back 14]
 
 --patch2 (2026-12-12, the twelfth report): the slot's patch changes to NAME at block --swap (a strike block when
 --swap % --every == 2), as a sound lock or a preset change does; the rows then show the post stage's cost word
@@ -39,7 +40,8 @@ A = dict(scene=opt("--scene", "f"), K=float(opt("--k", "1")), tail=int(opt("--ta
          fired=int(opt("--fired", "0")), adm=int(opt("--adm", "0")),
          patch2=opt("--patch2", ""), swap=int(opt("--swap", "18")),
          panel=opt("--panel", ""), panel2=opt("--panel2", ""), words=int(opt("--words", "0")),
-         oafill=float(opt("--oafill", "0")))
+         oafill=float(opt("--oafill", "0")), back=int(opt("--back", "0")),
+         poke=[(w, int(b), int(v)) for w, b, v in (x.split(":") for x in opt("--poke", "").split(",") if x)])
 _sp = opt("--spike", "")
 A["spike"] = [int(x) for x in _sp.split(":")[0].split(",")] if _sp else []
 A["spike_e"] = int(_sp.split(":")[1]) if _sp else 0
@@ -159,6 +161,14 @@ def step_aud_post(init, sound, machines):
                     st["post"] = max(st["post"], pr["post_read"])
                 pr["post_held"] = int(st["post"])
             rows[b] = {"ev": [], "D": st["D"]}
+            # --poke WORD:BLOCK:VALUE[,..] (2026-12-13, the seventeenth report): track 0's guard word forced to VALUE
+            # cycles before block BLOCK (WHOLE and COST with FASCIA's stamp, STRIKE with FASCIA's tag), emulator
+            # memory only; every row shows the three words as the block found them
+            _W = {"WHOLE": FSC_L.whole, "COST": FSC_L.cost, "STRIKE": G.STRIKE}
+            rows[b]["gw"] = {k_: m2.word(r.state, v_) or 0 for k_, v_ in _W.items()}
+            for w_, pb_, pv_ in a.get("poke", []):
+                if pb_ == b:
+                    m2.poke(r.state, _W[w_], (pv_ | (G.FTAG << G.STRIKE_SHIFT)) if w_ == "STRIKE" else (pv_ | (G.FSTAMP << G.STAMP_SHIFT)))
             if a.get("oafill"):                # --oafill X: the shared scratch array OA holds X before the block (as a
                 import struct as _s2             # louder voice on another track would leave it); emulator memory only
                 from dnfw.fascia import program as _FP2
@@ -176,7 +186,7 @@ def step_aud_post(init, sound, machines):
         def fb(b):
             b_now["b"] = b
             tr = (0,) if b in strikes else ()
-            bell = bell2 if b >= a["swap"] else bell1
+            bell = bell2 if (b >= a["swap"] and not (a["back"] and b >= a["back"])) else bell1   # --back B: --panel2's knobs go back at block B
             if a["scene"] == "f":
                 return fsc_frame(sound, machines, {0: bell}, trig=tr)
             if a["scene"] == "ff":
@@ -204,7 +214,7 @@ def step_aud_post(init, sound, machines):
             table.append({"b": b, "strike": b in strikes, "heard": bool(heard[b]), "end": r_["end"], "over": r_["end"] - (P - TAILP),
                           "checks": len(dead), "first_check": dead[0] if dead else None, "last_check": dead[-1] if dead else None,
                           "post_read": r_.get("post_read"), "line": r_.get("line"), "fired_at": r_.get("fired_at"), "post_fired": r_.get("post_fired"), "dead_times": dead, "post_held": r_.get("post_held"), "D": r_["D"], "hard": r_["hard"],
-                          "kills": r_["kills"], "skips": r_["skips"], "A_peak": r_.get("A_peak"), "A_level": r_.get("A_level"), "dead": r_.get("dead"), "OA": r_.get("OA"), "WA": r_.get("WA"), "out_peak": float(V.peak(rr["fsc"][b][0]["out"])) if (b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b]) else None, "before": bef, "after": aft, "ev": [(e[0], e[1], e[2]) for e in r_["ev"] if e[0] != "dead"]})
+                          "kills": r_["kills"], "skips": r_["skips"], "gw": {k_: (v_ & 0xFFFFFF if k_ != "STRIKE" else v_ & 0x3FFFF) for k_, v_ in r_.get("gw", {}).items()}, "A_peak": r_.get("A_peak"), "A_level": r_.get("A_level"), "dead": r_.get("dead"), "OA": r_.get("OA"), "WA": r_.get("WA"), "out_peak": float(V.peak(rr["fsc"][b][0]["out"])) if (b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b]) else None, "before": bef, "after": aft, "ev": [(e[0], e[1], e[2]) for e in r_["ev"] if e[0] != "dead"]})
         worst = max(t["end"] for t in table)
         started = sum(1 for s_ in strikes if any(heard[s_:s_ + 3]))
         k0 = 0
@@ -219,7 +229,7 @@ def step_aud_post(init, sound, machines):
             print(f"      b{t['b']:3d} {'S' if t['strike'] else ' '}{'h' if t['heard'] else '.'}{'K' if t['killed'] else ' '} end {t['end']:7d} ({t['over']:+7d}) "
                   f"checks {t['checks']:2d} first {t['first_check']} last {t['last_check']} line {t['line']} fired {t['fired_at']} post {t['post_read']} (from the firing check {t['post_fired']}) held {t['post_held']} "
                   + (f"A peak {t['A_peak']:.6g} level {t['A_level']:.4g} dead {t['dead']} max|OA| {max(abs(x) for x in t['OA']):.6g} WATR ss {t['WA'][0]:.4g} sw {t['WA'][1]:.4g} g {t['WA'][2]:.4g} out peak {t['out_peak']} " if t.get("OA") else "") +
-                  f"voices {[(x, y - x) for x, y in zip(t['before'], t['after'])]} ev {[(e[0][0], e[1], e[2]) for e in t['ev']]}", flush=True)
+                  f"words {t['gw']} " f"voices {[(x, y - x) for x, y in zip(t['before'], t['after'])]} ev {[(e[0][0], e[1], e[2]) for e in t['ev']]}", flush=True)
     AUD_RES.update(res)
     return {"ok": True, "checks": {}, "numbers": {k: {kk: vv for kk, vv in v.items() if kk != "table"} for k, v in res.items()}}
 '''

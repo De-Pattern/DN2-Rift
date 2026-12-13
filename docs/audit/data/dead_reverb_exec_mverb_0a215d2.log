@@ -1,0 +1,20 @@
+
+step 3mverb: the master reverb in the stock core's place, bit-exact to live.Verb (RIFT v0.21)
+    mverb silence in, the controls at 0: silence out: {'ok': True, 'blocks': 30, 'calls': 30, 'first_mismatch': None, 'peak': 0.0, 'halt': None}
+    mverb noise, PRE 0, DEC 0x6000, FREQ and GAIN mid: {'ok': True, 'blocks': 70, 'calls': 70, 'first_mismatch': None, 'peak': 0.2767082154750824, 'halt': None}
+    mverb noise, everything at 0x7f00 (the longest pre-delay): {'ok': True, 'blocks': 40, 'calls': 40, 'first_mismatch': None, 'peak': 0.0, 'halt': None}
+    mverb noise, the controls moving: {'ok': True, 'blocks': 70, 'calls': 70, 'first_mismatch': None, 'peak': 0.07874526083469391, 'halt': None}
+    mverb negative control: live with PRE one step longer: {'ok': False, 'blocks': 60, 'calls': 60, 'first_mismatch': 26, 'peak': 0.20450182259082794, 'halt': None}
+    mverb NaN in: {'blocks': 100, 'finite': True, 'before': 0.1132899597287178, 'wiped_at': 53, 'silent_while_clearing': True, 'after': 0.1071842685341835, 'blown_count': 1, 'ok': True}
+  PASS  silence in, the controls at 0: silence out, every block
+  PASS  noise through the plate: bit-exact to live.Verb, every block
+  PASS  the longest pre-delay: bit-exact
+  PASS  the controls moving: bit-exact
+  PASS  the comparison tells a wrong program apart (negative control)
+  PASS  wr_mv runs once a block
+  PASS  a NaN in: every output finite, the plate silent while it clears, then sounding again (stabilization, F10)
+
+WAVs:
+
+  PASS  (320 s; report: out/waverider/m5_report.json)
+audit_dead_reverb_exec: 7 run_blocks calls, 374 blocks; our reverb's entry reached 374 times (the control); instruction addresses hooked 2029; hits inside the stock core's ranges: 0 at 0 addresses []
