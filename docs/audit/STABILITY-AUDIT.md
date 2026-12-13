@@ -2360,8 +2360,82 @@ loop and the store of `g` (and of `amt`) while `dead` is set. The block's own ou
 fade), so `W` can be whatever the skipped ramp leaves. A scene for it: the row at 165,000 above, asserting the
 block after the cut peaks within, say, 3 dB of the clean run's.
 
-**Worth a look for the same shape** (not checked): anything else in the post stage that keeps a per-note sum or
-follower and is now skipped part-way: FORM's and SHIFT's states only stall (no sum), by my reading; the bands'
-followers `e` and `es` are skipped together, which is fine.
+**The same shape elsewhere, read not run:** WATR and the driven body (F41) are the only two places a stage is cut
+part-way. SHIFT and FOLD are gated before the stage (run whole or skipped whole), RING, FORM, CHAR and VCA have no
+check inside, and the modal body's checks sit between modes with `OA` cleared first. Inside WATR the bands'
+followers `e` and `es` are skipped together with the wet, so they only stall.
 
-(More of this report follows: the runner's own steps on `62240d2`, then the long task.)
+## The runner's own steps on `62240d2`
+
+- **`fascia`: PASS.** Tubular bell and snare wires (the driven body, so the new per-sample check) bit-exact to the
+  model and to live.py on every block; the runaway bound, the idle rule, the steal and the p-locks too.
+- **`contour`: the first 21 cases bit-exact** (defaults, the negative control, the seven surfaces, the feedback
+  cases), so `RESCUE_PERIOD` in the DSP equals its model where I looked; I stopped the step there for time.
+- **`fsingle`: FAIL, and worse than on `ab72b69`.** Next section.
+- `fdead` was queued behind `contour` and did not run.
+
+## F43. With the strikes now kept (`POST_AHEAD` off), `FSTRIKE` asks a slot's second note for more than its first: in a band of entries the first note plays and no later note ever starts, with 70,000 to 90,000 cycles of the frame unused. SAFE, K 1.3, measured; since `b778442`. Function, not safety
+
+This is A10's question answered by your own step, and it is partly my doing: `FSTRIKE` was F30 (3).
+
+**Your step first.** `fsingle` (tubular bell, SAFE, K 3, TAIL 193,333, a note every 8 blocks), per commit
+(`docs/audit/data/f43_fsingle_bisect.log`):
+
+| | ENTRY 120,000 | ENTRY 160,000 |
+|---|---|---|
+| `ab72b69` | **8 of 8** start | 0 of 8 |
+| `b778442`, `1a6bdcf`, `62240d2` | **2 of 8** | 1 of 8 |
+| `62240d2` at `FS_K=1.3` and `FS_K=2` | 8 of 8 | 8 of 8 |
+
+At K 3 on `62240d2`, block by block (`audit_post.py --patch 01_tubular_bell --k 3 --tail 193333 --gmode 0
+--entries 120000 --nb 34`): the first strike runs whole, 228,168 cycles, ending 434,850 (3,000 past HARD, 38,000
+inside P - TAIL, no check fires). After it **the voice is not entered again on any block, for any of the next
+three strikes**; every frame then ends at 208,000 of 473,334. On `ab72b69` the same scene cuts the first strike
+block (the test ahead of the post stage), so the strike is not kept, every strike is asked the floor, and all four
+notes start (each is left out after its heavy block: 16 of 34 blocks heard). So `ab72b69`'s pass was thin, and
+the fall to 2 of 8 is the kept strike.
+
+**At the K read off a unit, the same thing in a band** (the same command, `--k 1.3`, SAFE, four strikes, 34 blocks;
+`docs/audit/data/f43_strike_band.json`):
+
+| TAIL | ENTRY | `62240d2` | heard | worst end against P - TAIL |
+|---|---|---|---|---|
+| 193,333 | 230,000 / 250,000 | 4 of 4 notes | 32 of 34 | -105,882 / -85,882 |
+| 193,333 | **254,000 / 258,000 / 262,000 / 266,000** | **the first note only** | 9 of 34 | -82,899 to -70,899 |
+| 193,333 | 270,000 | none | 0 | (not entered) |
+| 328,000 | 110,000 | 4 of 4 | 32 of 34 | -91,215 |
+| 328,000 | **118,000 / 122,000 / 126,000 / 130,000** | **the first note only** | 9 of 34 | -84,232 to -72,232 |
+| 328,000 | 134,000 | none | 0 | (not entered) |
+| 193,333 | 258,000 on `ab72b69` | 4 of 4 | 31 of 34 (one block killed) | -77,861 |
+| 193,333 | 250,000 / 258,000 / 266,000, **`FSTRIKE = False`** (scratch tree, objects regenerated, restored) | **4 of 4** | 32 of 34 | -85,917 / -77,917 / -69,917 |
+
+**Why.** A slot's first strike is expected at the floor (108,000). It runs, costs 98,873 here (held blocks 69,706),
+and is kept. Every later strike is expected at 1.25 x 98,873 = 123,591, tested against the same line (halfway
+between LIMIT and HARD). So the second note needs 15,600 cycles more room than the first did, the band is that
+wide, and in it the first note is the only one. A refused strike is never run, so nothing corrects the number
+while the entry stays: F35's shape, at the strike. With TAIL 328,000 the band is ENTRY 114,000 to 132,000 or so
+for this patch: the region your A10 answer calls the tester's no-start margin, made 16,000 cycles wider for
+every note after the first. For a heavier patch the band is wider (a quarter of its strike, less what the floor
+already asks).
+
+To the user it reads as: the first note after power-on or a patch change plays, then the track is dead on SAFE
+and LOOSE until the project gets lighter, while GUARD OFF plays every note. Until `b778442` the test ahead of the
+post stage kept cutting strike blocks in these scenes, strikes were rarely kept, and `FSTRIKE` rarely bit; my
+thirteenth report's "it holds" attacked overruns and patch changes and did not look at a repeated note at the edge.
+
+**Suggested** (yours to weigh; each is a constant or a line in `guard.py`):
+1. Expect a kept FASCIA strike at what it measured, not at 1.25 x it. The 1.25 was for machines whose strike can
+   grow with nothing to stop it; FASCIA now has a check at every stretch (the worst left after a check fires is
+   19,900 instructions, above), so an under-expected strike is cut, not late. Or
+2. never ask a kept strike more than the first one was asked: expect `min(1.25 x kept, max(kept, floor))`. For a
+   patch under the floor that is the floor every time (today's first-note rule); for a heavy patch it is its
+   measured strike.
+3. Whichever: let `fsingle` (or f30, where you plan the "heard at no entry where its cost fits" line) fail on
+   "a later note refused at an entry where the first note of the same patch ran and ended inside", so the band
+   cannot come back unseen. `fsingle` at K 3 will stay red at 120,000 for another reason (the bell's strike is
+   228,000 cycles there and does end 3,000 past HARD); at `FS_K=1.3` with `FS_E=258000` it shows this finding
+   alone.
+
+Not a unit risk: every run above ends 70,000 cycles or more inside P - TAIL.
+
+(More of this report follows: the long task.)
