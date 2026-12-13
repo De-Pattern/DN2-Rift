@@ -128,3 +128,13 @@ unless they say otherwise. Re-measured here on both.
 | FSTRIKE attacked (holds); FTAG vs JUNCTION's tag | **taken**: an assert that JUNCTION's record stays under 127 | |
 | A9 the frame's machine word has one writer | noted; no change | |
 | The scene (F30 (4)) must listen | **taken**: runner step f30 reports blocks heard; the F35/F36 scenes run with `audit_post.py` (OFF and SAFE) | |
+
+## Report 14 and the correction (2026-12-12 21:00-21:50 ET; decided 2026-12-13)
+
+| item | decision | why |
+|---|---|---|
+| CORRECTION: reports 11-13's `audit_post.py` tables are GUARD OFF | noted; OFF matters (the v0.57 announcement gives GUARD OFF as the workaround for a busy unit), so OFF's overruns stay in scope | |
+| F40 the driven body (bow, breath) runs 33,000 instructions unchecked after body A's modes | **taken** (`62240d2`): the deadline every sample of `run_driven`, the rest of the block skipped once met. Room: fascia.asm moved 2 KB lower (`FSC_L2_LOAD` 0x200BB800, unused L2 between mverb's lines and the old start); the post stage's start and FOLD checks back | runner chain and the auditor's scenes to follow |
+| F39 `emu_reselect.py` cannot hear a pick (track index, raw smoother, 16 ms hold) | **taken**, next: install the smoother model, read the note's slot from the trigger mask, a longer hold and the amp attack at 0 | the auditor's runs show every pick heard with those |
+| A9 withdrawn | noted | |
+| A10 f30 (SAFE) vs the F35 row (OFF) | answered: the F35 row was measured on OFF (the row says so); f30 runs SAFE, where a slot's first strike is expected at FASCIA_FLOOR (108,000) and refused from ENTRY about 115,000 at K 1.3. That is the tester's no-start margin, not F35; the next admission step waits on the tester's v0.57 TAIL photo. f30 to report a patch heard at no entry where its measured cost fits | |
