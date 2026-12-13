@@ -60,7 +60,7 @@ def main() -> int:
     # every write to this track's machine word in the frame: the writing pc, the value, how often, and the phase it
     # was first seen in (2026-12-12, TO-BUILD A9)
     from unicorn import UC_HOOK_MEM_WRITE                        # noqa: PLC0415
-    from unicorn.m68k_const import UC_M68K_REG_PC, UC_M68K_REG_A0, UC_M68K_REG_A1   # noqa: PLC0415
+    from unicorn.m68k_const import UC_M68K_REG_PC, UC_M68K_REG_A0, UC_M68K_REG_A1, UC_M68K_REG_A7   # noqa: PLC0415
     W_AT = FRAME_CF + FR.header_offset(FR.MACHINE, track)
     writes, phase = {}, {"p": "start"}
 
@@ -70,6 +70,24 @@ def main() -> int:
             writes[k] = [0, uc.reg_read(UC_M68K_REG_A0), uc.reg_read(UC_M68K_REG_A1)]
         writes[k][0] += 1
     c.uc.hook_add(UC_HOOK_MEM_WRITE, wrote, begin=W_AT, end=W_AT + 1)
+    # the composer's source (found 2026-12-12: move.b $d8c(a0),d0 / ext.w d0 / move.w d0,$92(a3) at 0x4002757c, a0 the
+    # track's 0x99-byte record from 0x80003af0): every write to that byte, the same way
+    S_AT = 0x80003AF0 + 0x99 * track + 0xD8C
+    swrites, callers = {}, {}
+
+    def swrote(uc, access, addr, size, value, _u):
+        k = (uc.reg_read(UC_M68K_REG_PC), addr - S_AT, size, value & 0xFFFFFFFF, phase["p"])
+        swrites[k] = swrites.get(k, 0) + 1
+        sp = uc.reg_read(UC_M68K_REG_A7)       # the stack's longs that look like code addresses: the callers
+        st = struct.unpack(">48I", bytes(uc.mem_read(sp, 192)))
+        callers[k] = [f"{x:#x}" for x in st if 0x40000000 <= x < 0x48000000][:10]
+    c.uc.hook_add(UC_HOOK_MEM_WRITE, swrote, begin=S_AT, end=S_AT)
+    # the code around the writer: every pc executed in [0x40027400, 0x40027700) and that range's bytes as the emulator
+    # holds them, so the writing instruction and its source can be read off (Unicorn's pc in a write hook is the block's)
+    from unicorn import UC_HOOK_CODE                             # noqa: PLC0415
+    T_LO, T_HI = 0x40027400, 0x40027700
+    seen_pc = set()
+    c.uc.hook_add(UC_HOOK_CODE, lambda uc, addr, size, _u: seen_pc.add((addr, size)), begin=T_LO, end=T_HI - 1)
 
     def kit_type():
         kit = c.long(KIT)
@@ -147,7 +165,14 @@ def main() -> int:
     print("  writes to the frame's machine word (pc, offset, size, value, first phase: count, a0, a1):", flush=True)
     for k, v in sorted(writes.items(), key=lambda kv: (kv[0][4], kv[0][0])):
         print(f"    pc {k[0]:#010x} +{k[1]} size {k[2]} value {k[3]:#x} in {k[4]}: x{v[0]} a0 {v[1]:#010x} a1 {v[2]:#010x}", flush=True)
-    res = {"ok": ok, "track": track, "writes": [[*k, *v] for k, v in writes.items()], "picks": out, "faults": [str(f) for f in c.faults()][:5]}
+    print(f"  writes to the composer's source byte {S_AT:#x} (pc, offset, size, value, phase: count):", flush=True)
+    for k, v in sorted(swrites.items(), key=lambda kv: (kv[0][4], kv[0][0])):
+        print(f"    pc {k[0]:#010x} +{k[1]} size {k[2]} value {k[3]:#x} in {k[4]}: x{v}; callers on the stack {callers.get(k)}", flush=True)
+    print(f"  the source byte now: {c.read(S_AT, 1)[0]}; kit type {kit_type()}", flush=True)
+    code = c.read(T_LO, T_HI - T_LO)
+    print(f"  code {T_LO:#x}: {code.hex()}", flush=True)
+    print(f"  executed there: {sorted(seen_pc)}", flush=True)
+    res = {"ok": ok, "track": track, "source_writes": [[*k, v] for k, v in swrites.items()], "code_lo": T_LO, "code": code.hex(), "executed": sorted(seen_pc), "writes": [[*k, *v] for k, v in writes.items()], "picks": out, "faults": [str(f) for f in c.faults()][:5]}
     if a.json:
         pathlib.Path(a.json).write_text(json.dumps(res, indent=1))
     print(f"\nreselect: {'PASS' if ok else 'FAIL'}")

@@ -1769,15 +1769,15 @@ and off for 400 blocks: the 8 surfaces; C1, C2, C3, A3; FDBK 1, 3, 6, 20, 64; fo
 | rescued by the new rule alone | 123 |
 | of them quiet under the old rule (under 0.02 peak to peak afterwards) | 94 |
 | ... that now sound: the fix doing its work | 74 |
-| of them **still sounding under the old rule** (0.17 to 1.26 peak to peak afterwards) | **29** |
-| ... at RATIO 0 | 27 (22 at C1, 5 at C2) |
+| of them **not quiet under the old rule** (over 0.02 peak to peak afterwards) | **29** |
+| ... at RATIO 0 | 27 (22 at C1, 5 at C2): 25 sounding at 0.17 to 1.26, 2 nearly quiet (0.02) and louder now |
 | rescued by the old rule and not by the new | 0 |
 
-For the 27, the new rule's rescue comes 16 to 82 blocks into the note, where the old output had dipped 5 to 50 dB
+For the 25, the new rule's rescue comes 16 to 82 blocks into the note, where the old output had dipped 5 to 50 dB
 for a moment, and the voice then runs as `hi` (the centred feedback of the notes above B3) until its next
 note-on. The level afterwards is about the same (0.63 against 0.64, 1.23 against 1.24) or up to 2 dB lower (SURF
 1: 0.56 to 0.47), and the waveform is another one: the difference is 0.7 to 1.6 times the old rule's own rms. So
-22 of the 160 C1 notes at RATIO 0 in this grid (14%) play differently from v0.56. The owner's own rule for this
+21 of the 160 C1 notes at RATIO 0 in this grid (13%) play differently from v0.56. The owner's own rule for this
 machine is that at or below B3 every sample is v0.30's. The other 2 of the 29 are the late start the change is
 for (A3, EDGE, FDBK 3: 54 and 62 dB down for 11 ms, then the old rule came back by itself).
 
@@ -1791,7 +1791,7 @@ stopped on a point or in a tiny cycle stays still for as long as you wait; a slo
 | | 512 always (committed) | one period (tried) |
 |---|---|---|
 | quiet notes rescued that now sound | 74 | 70 |
-| sounding notes at RATIO 0 taken | 27 | **0** |
+| sounding notes at RATIO 0 taken | 25 | **0** |
 | the two late starts at A3 | rescued | rescued |
 | rescued by the old rule, not by the new (within 400 blocks) | 0 | 3 |
 | the latest rescue | block 82 | block 244 (C1, RATIO 0: one period is 122 ms) |
@@ -1800,4 +1800,40 @@ The price is a later rescue for a stuck low note at a low RATIO (up to 122 ms at
 patch (RATIO 40, C2 and C3) has a period of 734 and 367 samples, so its rescue stays at about 15 ms and 11 ms.
 In the DSP it needs the count as a per-note word (one reciprocal at note-on). I have not written the DSP side or
 measured its room. The other way is to leave it and send the owner two renders (C1, RATIO 0, SURF 1, FDBK 6, with
-the switch on and off): it is his ear that decides whether the 27 matter.
+the switch on and off): it is his ear that decides whether the 25 matter.
+
+## A9 followed up in the emulator: the stale machine word is not about our machines
+
+The long task, continued beside the sweep (ColdFire only, the released v0.56 file; `scripts/audit_reselect.py`,
+`docs/audit/data/reselect_v056_source.log`, `reselect_v056_callers.log`).
+
+- **The writer.** The frame's machine word is written at `0x40027582` (exact: `move.b $d8c(a0),d0`, `ext.w d0`,
+  `move.w d0,$92(a3)`, in a loop over the tracks with a 0x99-byte step). It is stock's composer. Its source is one
+  byte of the track's record, `0x8000487c` for track 1.
+- **The source's writer.** That byte is written only by a block copy at `0x401344ac`, four bytes at a time; the
+  stack at the write holds return addresses in stock's code (`0x4002551c`, `0x40026c02`) and none in ours
+  (`0x4670c000` up): `02 00 03 00` at the trigger after FM DRUM was picked,
+  `12 00 03 00` at the trigger after FASCIA was picked.
+- **When it runs, in this emulator.** Picks 2, 3, 18, 2, 2 (FM DRUM, SWARMER, FASCIA, FM DRUM, FM DRUM), each
+  followed by a held trigger:
+
+  | pick | kit type | the frame's word at the trigger | the copy ran |
+  |---|---|---|---|
+  | FM DRUM (from the boot) | 2 | 2 | yes |
+  | SWARMER | 3 | **2** | no |
+  | FASCIA | 18 | 18 | yes |
+  | FM DRUM | 2 | **18** | no |
+  | FM DRUM again | 2 | **18** | no |
+
+So the word also stays from one stock machine to the next. It is the emulator (or the way the script picks and
+triggers) that does not make stock copy the track's record, except on the first pick and on a pick of one of
+ours. **A9 is answered as far as I can take it: not a finding against the firmware.** Two things follow for the
+harness:
+- `emu_reselect.py` cannot tell a FASCIA pick that reached the frame from a word left at 18 by the pick before,
+  because every walk machine reads 18 and the stock picks between them leave it at 18 too. Its "frame [18]" check
+  proves less than it looks. A check on the source byte's copy (did it run at this pick's trigger) would be the
+  real one.
+- What makes stock run that copy is the next thing to find (the condition in the caller at `0x4002551c`); it is
+  probably also why no note is heard with `--dsp`. A pick of ours triggers it and a pick of a stock machine does
+  not, and that difference is worth a look by whoever knows MACHINE SEL's hook: does our pick mark the track's
+  sound changed in a way a stock pick in the emulator does not?
