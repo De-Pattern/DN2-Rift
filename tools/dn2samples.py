@@ -59,7 +59,7 @@ HEADER = bytes([0xF0, 0x00, 0x20, 0x3C, 0x7D, 0x01])
 HELLO, WRITE, STATUS, CLEAR, SAVE, LOAD, FORGET, BEGIN, END, DIR = 1, 2, 3, 4, 5, 6, 7, 8, 9, 10
 # v0.31 (sample link 5): the +Drive's library (csrc/sampler/lib.c); replies little-endian
 L_INFO, L_FOLDER, L_BEGIN, L_WRITE, L_END, L_LIST, L_DELETE, L_FOLDERS = 16, 17, 18, 19, 20, 21, 22, 23
-L_TREE, L_READ, L_ENTRY = 31, 34, 35                                 # v0.59 (link 9): the export
+L_TREE, L_READ, L_ENTRY = 31, 38, 39                                 # v0.59 (link 12): the export
 STATUS_TEXT = {0: "ok", 1: "refused", 2: "unknown command", 3: "the +Drive refused the write"}
 DSP_RATE = 48000
 LINK_BYTES_PER_S = 24 * 1500
@@ -426,8 +426,8 @@ def wav_bytes(frames: bytes, fmt: int, rate: int) -> bytes:
 def lib_get(link, picks, out_dir):
     """v0.59 (link 9): copy samples from the +Drive's library to OUT_DIR as WAVs, each in its folder's path.
     PICKS: entry numbers, folder paths (everything inside), or nothing (everything). Read only on the instrument."""
-    if getattr(link, "proto", 0) < 9:
-        raise SystemExit("the export needs RIFT v0.59 or later on the instrument (sample link 9)")
+    if getattr(link, "proto", 0) < 12:
+        raise SystemExit("the export needs RIFT v0.59 or later on the instrument (sample link 12)")
     paths = lib_paths(link)
     want = []
     for idx, fo, nm, fr in lib_list(link):

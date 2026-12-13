@@ -83,7 +83,7 @@ _Static_assert(SMP_MIRROR_BYTES >= 0x10000u + 3u * 0x10000u, "the stages fit in 
 #define TDM_TX(h) ((volatile u32 *)(0x4E6E0100u + ((u32)(h) << 11)))
 #define TDM_RX(h) ((volatile u32 *)(0x4E6DF100u + ((u32)(h) << 11)))
 
-#define PROTO 9                                 /* v0.59: READ (34), ENTRY (35): the +Drive's export; v0.79: MOVE (32), MOVE FOLDER (33); v0.40: FOLDER IN (30), TREE (31): folders in folders; v0.35: DROP (26); v0.31: the library (16..23); v0.22: 400 MB, the recordings' area a hole */
+#define PROTO 12                                /* v0.59: the library's READ (38) and ENTRY (39), the +Drive's export; DN2 mk2's link 9..10 taken up: the names' ends (34, 35), PEEK (36); 37 (DN2 mk2's GUARDW) not in RIFT; v0.79: MOVE (32), MOVE FOLDER (33); v0.40: FOLDER IN (30), TREE (31): folders in folders; v0.35: DROP (26); v0.31: the library (16..23); v0.22: 400 MB, the recordings' area a hole */
 #define BLK_READ  ((int (*)(u32, u32, void *))0x4012C59Au)          /* (sector, bytes, buf) -> 0 ok */
 #define BLK_WRITE ((int (*)(u32, u32, const void *))0x4012C780u)
 #define BLK_READY (*(volatile u32 *)0x4461B68Cu)                    /* the device is up */
@@ -3463,7 +3463,7 @@ void smp_rx(const u8 *msg, u32 len, u32 source)
         for (u32 c = 0; c < 8; c++)
             rp[r++] = dir_ok && k < POOL_SLOTS ? NAME(k)[c] : 0;
         put32(rp + r, SMP_POOL_DDR); r += 4;
-    } else if ((cmd >= 16 && cmd <= 23) || cmd == 26 || (cmd >= 30 && cmd <= 35)) {   /* v0.31 (link 5): the +Drive's library (lib.c); v0.40 30, 31; v0.79 32, 33; v0.59 34 READ, 35 ENTRY (the export) */
+    } else if ((cmd >= 16 && cmd <= 23) || cmd == 26 || (cmd >= 30 && cmd <= 35) || cmd == 38 || cmd == 39) {   /* v0.31 (link 5): the +Drive's library (lib.c); v0.40 30, 31; v0.79 32, 33; v0.59 (DN2 mk2's link 9) 34, 35 the names' ends; v0.59 38 READ, 39 ENTRY (the export) */
         extern u32 smp_lib_rx(u32 cmd, const u8 *rq, u32 n, u8 *rp, u32 r, u8 *st);
         r = smp_lib_rx(cmd, rq, n, rp, r, &rp[3]);
     } else if (cmd == 28) {                     /* v0.39: ERASE MOD DATA, "ERASE" -> started at the */
@@ -3501,6 +3501,31 @@ void smp_rx(const u8 *msg, u32 len, u32 source)
         put32(rp + r, ok ? ((u32)h[13] << 16 | h[12]) : 0xFFFFFFFFu); r += 4;
         put32(rp + r, ok ? h[14] : 0); r += 4;
         put32(rp + r, scan_seq); r += 4;
+    } else if (cmd == 36) {                     /* v0.59 (DN2 mk2 v0.83's, link 10): PEEK u32 offset -> it, 112 bytes */
+        /* of the pool image on the +Drive as it is now (the active project's directory, meta,
+         * slices and frames: the computer saves a project's samples). Read only, one sector
+         * kept; outside the image, or with the store not ready, status 1 and nothing read */
+        static u8 pk_sec[512] __attribute__((section(".data")));
+        static u32 pk_at __attribute__((section(".data"))) = 0xFFFFFFFFu;
+        u32 off = n >= 7 ? get32(rq + 3) : 0xFFFFFFFFu;
+        if (off >= POOL_BYTES || off + 112u > POOL_BYTES || up_bytes) {
+            rp[3] = 1;
+        } else {
+            put32(rp + r, off); r += 4;
+            for (u32 c = 0; c < 112u; c++) {
+                u32 at = (off + c) & ~511u;
+                if (at != pk_at) {
+                    if (image_read(at, 512u, pk_sec) != 0) {
+                        pk_at = 0xFFFFFFFFu;
+                        rp[3] = 1;
+                        r = 4;
+                        break;
+                    }
+                    pk_at = at;
+                }
+                rp[r++] = pk_sec[(off + c) & 511u];
+            }
+        }
     } else if (cmd == 25) {                     /* v0.34: SCAN u32 address, u32 words -> u16 seq */
         if (n < 11) {
             rp[3] = 1;

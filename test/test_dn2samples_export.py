@@ -7,7 +7,7 @@ import dn2samples as D  # noqa: E402
 
 
 class FakeLink:
-    proto = 9
+    proto = 12
 
     def __init__(self, entries, folders, parents):
         self.e, self.f, self.p = entries, folders, parents
