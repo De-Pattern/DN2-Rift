@@ -895,6 +895,8 @@ def main(argv=None):
                                 lambda: step_dstress(warm(), sound, machines)),
                                ("dcrush", "seven JUNCTION tracks struck together under the guard: whole hits, no flicker (RIFT v0.48)",
                                 lambda: step_dcrush(warm(), sound, machines)),
+                               ("f30", "the Stability Auditor's F30: every FASCIA audition patch at entries up to 250,000 and K 1.3 and 2 against a 344,000 tail: our part ends by P - TAIL (stabilization; a probe, not in the default steps)",
+                                lambda: step_f30(warm(), sound, machines)),
                                ("f23", "the Stability Auditor's F23: a held SPALL or CONTOUR voice whose cost jumps mid-note (light knobs, then the heaviest): our part of every frame ends before P - TAIL at a tight entry (stabilization)",
                                 lambda: step_f23(warm(), sound, machines)),
                                ("fsingle", "a tester's unit (2026-12-11): one FASCIA track, VOICES 1, a note every 8 blocks at a unit-like entry and tail: every note starts where the frame has room for it under HARD; our part ends by P - TAIL (v0.58)",
@@ -6080,6 +6082,69 @@ def step_f23(init, sound, machines) -> dict:
             checks[f"{key}{' (BUDGET)' if G.BUDGET else ''}: our part ends by P - TAIL on every block (worst {worst})"] = ok
             print(f"    f23 {key}: worst end {worst} (limit {P - TAILP}), heard {heard}/{nb}, ends at the jump {out[key]['ends_after_jump']}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+def step_f30(init, sound, machines) -> dict:
+    """stabilization (the Stability Auditor's F30, report 11, 2026-12-12): every FASCIA audition patch alone on track 0,
+    struck at block 1 and held F30_NB (16) blocks, the frame's start moved back by ENTRY from the first block (F30_E:
+    100,000, 150,000, 200,000, 250,000 cycles of stock work before ours), the clock at K F30_K (1.3, 2), a measured tail
+    of F30_TAIL (344,000, the units' FUNC lines) poked each block. Each block our part's end (OURS_END - MARK0) must stay
+    at or before P - TAIL; the blocks heard are reported (a patch not admitted at an entry is no failure, an overrun is).
+    F30_ONLY limits the patches (comma-separated names)."""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    P = 666_667
+    TAILP = int(os.environ.get("F30_TAIL", 344_000))
+    nb = int(os.environ.get("F30_NB", 16))
+    Es = tuple(int(x) for x in os.environ.get("F30_E", "100000,150000,200000,250000").split(","))
+    Ks = tuple(float(x) for x in os.environ.get("F30_K", "1.3,2").split(","))
+    pats = fsc_audition()
+    names = os.environ["F30_ONLY"].split(",") if os.environ.get("F30_ONLY") else list(pats)
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    out, checks = {}, {}
+    for name in names:
+        panel = pats[name][0]
+        for K in Ks:
+            row_txt = []
+            for E in Es:
+                b_now = {"b": 0}
+                ends = []
+
+                def clock(r, K=K):
+                    base = (b_now["b"] + 1) * P
+                    r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+                def at_perc(r, K=K, E=E):
+                    if b_now["b"] > 0:
+                        ends.append(((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF))
+                    m2.poke(r.state, G.TAIL, TAILP)
+                    base = (b_now["b"] + 1) * P
+                    m2.poke(r.state, G.MARK0, (base - E) & 0xFFFFFFFF)
+                    m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+                    m2.poke(r.state, sets, SMg.SETS_MAGIC)
+                    m2.poke(r.state, sets + 4, 0)            # SAFE
+                hooks = {dsp.PERC_SW: at_perc}
+                hooks.update({s_: clock for s_ in sites})
+
+                def fb(b, panel=panel):
+                    b_now["b"] = b
+                    return fsc_frame(sound, machines, {0: (panel, 60.0, 1.0)}, trig=(0,) if b == 1 else ())
+                rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+                rr.pop("state", None)
+                row = "".join("x" if b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b] and V.peak(rr["fsc"][b][0]["out"]) > 1e-5
+                              else "." for b in range(nb))
+                worst = max(ends) if ends else None
+                ok = bool(rr["ok"] and worst is not None and worst <= P - TAILP)
+                key = f"{name} K {K} ENTRY {E}"
+                out[key] = {"ok": ok, "worst_end": worst, "limit": P - TAILP, "row": row}
+                checks[f"{key}: our part ends by P - TAIL on every block (worst {worst})"] = ok
+                row_txt.append(f"E{E // 1000}K {row} {worst}")
+            print(f"    f30 {name} K {K}: " + " | ".join(row_txt) + f" (limit {P - TAILP})", flush=True)
+    bad = [k for k, v in checks.items() if not v]
+    for k in bad:
+        print(f"  FAIL  {k}", flush=True)
+    return {"ok": not bad, "checks": checks, "numbers": out}
 
 
 def step_stages(init, sound, machines) -> dict:
