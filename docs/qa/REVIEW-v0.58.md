@@ -97,7 +97,7 @@ that rises for one block under a full frame, then falls back) before it is calle
 `guard.py:869-870` and `:887` compare against `iconst(…, 1)`; `FSTAMP` exists since this release (`:247`) and
 `DEAD_RAN` uses it. If the walk's stamps ever move, two of three tests go quietly wrong.
 
-### X-C1 (C): nine switches added in one release, four of them for code that never shipped
+### X-C1 (C): thirteen switches added in one release, three of them for code that never shipped
 
 `DEAD_GATES`, `POST_AHEAD`, `FADE_ON_CHANGE`, `EDGE_FASCIA`, `BUDGET_STRIKE`, `FSTRIKE`, `FSTRIKE_GROW`,
 `FSTRIKE_EASE`, `FASCIA_WHOLE`, `DEAD_RAN`, `TAIL_RAW`, `RESCUE_RANGE`, `RESCUE_PERIOD`. The backup rule keeps a
@@ -123,7 +123,7 @@ of 1,048,575, **173 bytes spare**. That is the tightest any release has been: no
 instructions can be taken into v0.58 or any hotfix after it without giving bytes back first. **No cycle was measured
 by the review.** The new checks' cost a block (a call to `fdl` every sample of the driven body and of WATR, 64 a
 block each, by the code) is on no ledger row; the build session's comment says "about 250 cycles a block" for WATR,
-which cannot be right for 64 calls of a nine-instruction leaf and needs a measured row.
+which by the code (64 calls of a leaf of about nine instructions) looks low and needs a measured row.
 
 ## 4. What nobody asked
 
