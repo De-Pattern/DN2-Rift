@@ -2312,7 +2312,8 @@ which is v0.56's; `docs/audit/data/rescue_range_62240d2.json`):
   a held orbit; I do not see a period rule that tells them from a stopped voice. For the renders you promised the
   owner, these two are the pair to include.
 - **The delay you bought, in the model:** a voice both rules take is taken later at low notes: C1 at RATIO 40, 22
-  to 30 blocks later (15 to 20 ms); C2, up to 9 later; C3 and A3, the same block or up to 9 earlier. At C1 and
+  to 30 blocks later (15 to 20 ms); C2, between 9 blocks earlier and 9 later; C3 and A3, the same block or up to
+  9 earlier. At C1 and
   RATIO 0 it is block 183 to 185 instead of 17 to 44 (123 ms instead of 12 to 29;
   `rescue_range_62240d2_long.json`, 420 blocks). Those six are silent meanwhile and near silent after under
   either rule (under 0.005 peak to peak), so nothing is lost there.
@@ -2322,5 +2323,45 @@ which is v0.56's; `docs/audit/data/rescue_range_62240d2.json`):
   B3, v0.30's samples), and it means these three now differ from v0.56 as released. Worth a line in the notes.
 - 50 notes that end silent after v0.56's rescue sound after the new one; none the other way.
 - Not checked: the DSP against this model (the runner's `contour` step; queued below).
+
+## F42. A block the deadline meets inside WATR still feeds the note's level match: the wet gain jumps (to 16 when the strike block is the one cut) and the next block plays it. Sound only: a burst to the voice's limiter, about +11 dB, measured on OFF. Since `b778442`
+
+F41's kind, in the post stage. I looked for it after F41; it is the larger of the two.
+
+**Where** (`water()`, `fascia/program.py`). WATR matches the wet's level to the skin's with two sums kept for the
+whole note: `ss += BZ^2` and `sw += E^2` over every sample, `g = min(sqrt(ss / sw), 16)`, and the block ramps the
+wet's gain from the last `g` to the new one. Since the checks went inside the stage (`b778442`, every sample in
+`1a6bdcf`), a met block skips the bands, so `E[j]` is 0 from the cut on, while `BZ[j]` is still computed for all
+32 samples and the `acc` loop still adds both. The skin's energy goes in, the wet's does not, `g` comes out high,
+and it is stored. The cut block is the fade and nobody hears it; the block after starts its ramp from that `g`.
+
+**Measured** (`audit_post.py --patch 30_water_glass --k 1.3 --gmode 2 --words 1`, GUARD OFF, TAIL 328,000; ENTRY
+60,000 except where the row says; `--words 1` reads `ss`, `sw`, `g` and the block's output peak;
+`docs/audit/data/f42_watr_level_match_62240d2.json`):
+
+| | the strike's block | the block after | the three after that |
+|---|---|---|---|
+| no busy block | g 0.617, peak 0.249 | g 0.647, **peak 0.194** | g 0.56, 0.56, 0.55; peak 0.27, 0.24, 0.19 |
+| the strike's block alone at ENTRY 155,000 (cut late in WATR) | cut; sw 0.53 of 1.15; g 0.91 | g 0.667, peak 0.307 | g 0.58, 0.60, 0.54 |
+| the same at 160,000 | cut; sw 0.32; g 1.17 | g 0.730, peak 0.348 | g 0.60, 0.62, 0.55 |
+| **the same at 165,000 (cut at WATR's first sample)** | cut; sw 0.0001; **g 16** | g 1.015, **peak 0.667** (the voice's limiter) | g 0.76, 0.73, 0.65; peak 0.34, 0.24, 0.27 |
+| the entry at 165,000 for four blocks, then 60,000 | cut; g 16 | cut; 1.30 | cut; then heard at g 0.44 (clean 0.55) |
+
+- One busy block at the strike is enough: the next block is 3.4 times the clean block's peak (+10.7 dB), stopped
+  by the limiter, and the wet stays 1.5 to 3 dB up for the next three blocks. Water glass's own loudest block in
+  the clean note is 0.356.
+- On SAFE the same scene refuses the strike at 165,000 (the block is not entered) and plays it a block late with
+  the clean numbers: no burst. A cut inside WATR on SAFE is F36's case (a cost that rises in a held note); there
+  the sums are already large and one block moves `g` little. So: OFF, or a cut on a note's first WATR block.
+- It was not there with `POST_AHEAD` (the stage ran whole or not at all), nor before the gates.
+
+**Suggested fix** (emit-only, a few instructions): on a met block leave the level match alone: skip the `acc`
+loop and the store of `g` (and of `amt`) while `dead` is set. The block's own output does not matter (it is the
+fade), so `W` can be whatever the skipped ramp leaves. A scene for it: the row at 165,000 above, asserting the
+block after the cut peaks within, say, 3 dB of the clean run's.
+
+**Worth a look for the same shape** (not checked): anything else in the post stage that keeps a per-note sum or
+follower and is now skipped part-way: FORM's and SHIFT's states only stall (no sum), by my reading; the bands'
+followers `e` and `es` are skipped together, which is fine.
 
 (More of this report follows: the runner's own steps on `62240d2`, then the long task.)

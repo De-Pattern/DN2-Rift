@@ -140,6 +140,8 @@ def step_aud_post(init, sound, machines):
                     pr["A_level"] = fw(vb_ + 4 * (_FP.VOICE["A"] + _FP.BODY["level"]))
                     pr["dead"] = m2.word(r.state, vb_ + 4 * _FP.VOICE["dead"])
                     pr["OA"] = [fw(_L.A["OA"] + 4 * j) for j in range(_FP.BLOCK)]
+                    wa_ = vb_ + 4 * _FP.VOICE["WA"]   # WATR's level match: the note's running sums and the gain from them
+                    pr["WA"] = [fw(wa_ + 4 * _FP.WAT[f]) for f in ("ss", "sw", "g")]
                 dead = [e for e in pr["ev"] if e[0] == "dead"]
                 st["post"] -= st["post"] / 4096.0
                 if dead:
@@ -197,7 +199,7 @@ def step_aud_post(init, sound, machines):
             table.append({"b": b, "strike": b in strikes, "heard": bool(heard[b]), "end": r_["end"], "over": r_["end"] - (P - TAILP),
                           "checks": len(dead), "first_check": dead[0] if dead else None, "last_check": dead[-1] if dead else None,
                           "post_read": r_.get("post_read"), "line": r_.get("line"), "fired_at": r_.get("fired_at"), "post_fired": r_.get("post_fired"), "dead_times": dead, "post_held": r_.get("post_held"), "D": r_["D"], "hard": r_["hard"],
-                          "kills": r_["kills"], "skips": r_["skips"], "A_peak": r_.get("A_peak"), "A_level": r_.get("A_level"), "dead": r_.get("dead"), "OA": r_.get("OA"), "before": bef, "after": aft, "ev": [(e[0], e[1], e[2]) for e in r_["ev"] if e[0] != "dead"]})
+                          "kills": r_["kills"], "skips": r_["skips"], "A_peak": r_.get("A_peak"), "A_level": r_.get("A_level"), "dead": r_.get("dead"), "OA": r_.get("OA"), "WA": r_.get("WA"), "out_peak": float(V.peak(rr["fsc"][b][0]["out"])) if (b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b]) else None, "before": bef, "after": aft, "ev": [(e[0], e[1], e[2]) for e in r_["ev"] if e[0] != "dead"]})
         worst = max(t["end"] for t in table)
         started = sum(1 for s_ in strikes if any(heard[s_:s_ + 3]))
         k0 = 0
@@ -211,7 +213,7 @@ def step_aud_post(init, sound, machines):
         for t in table:
             print(f"      b{t['b']:3d} {'S' if t['strike'] else ' '}{'h' if t['heard'] else '.'}{'K' if t['killed'] else ' '} end {t['end']:7d} ({t['over']:+7d}) "
                   f"checks {t['checks']:2d} first {t['first_check']} last {t['last_check']} line {t['line']} fired {t['fired_at']} post {t['post_read']} (from the firing check {t['post_fired']}) held {t['post_held']} "
-                  + (f"A peak {t['A_peak']:.6g} level {t['A_level']:.4g} dead {t['dead']} max|OA| {max(abs(x) for x in t['OA']):.6g} " if t.get("OA") else "") +
+                  + (f"A peak {t['A_peak']:.6g} level {t['A_level']:.4g} dead {t['dead']} max|OA| {max(abs(x) for x in t['OA']):.6g} WATR ss {t['WA'][0]:.4g} sw {t['WA'][1]:.4g} g {t['WA'][2]:.4g} out peak {t['out_peak']} " if t.get("OA") else "") +
                   f"voices {[(x, y - x) for x, y in zip(t['before'], t['after'])]} ev {[(e[0][0], e[1], e[2]) for e in t['ev']]}", flush=True)
     AUD_RES.update(res)
     return {"ok": True, "checks": {}, "numbers": {k: {kk: vv for kk, vv in v.items() if kk != "table"} for k, v in res.items()}}
