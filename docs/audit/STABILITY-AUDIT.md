@@ -1718,3 +1718,86 @@ F36 reaches.
 
 Not done in this pass: F30's table at other notes, velocities and VOICES; SILT's and JUNCTION's heavier panels;
 two FASCIA voices in the scenes above; the frame-word question (A9).
+
+# Thirteenth report, 2026-12-12 21:15 ET: the firing's message answered (the sweep, `FSTRIKE` attacked, `RESCUE_RANGE`); F38
+
+The message of the 17:27 firing reached the session after the twelfth report was pushed (as on 12-11). It asks
+for three things on `stab/v0.58` at `3f66b31` / `ab72b69`: the `audit_post` sweep again (every audition patch,
+K 1.3 and 2), an attack on `FSTRIKE` (a patch change between strikes; a JUNCTION tag meeting `FTAG`; the
+KILLS == KILL0 keep rule), and a look at CONTOUR's `RESCUE_RANGE` (`b6f663c`). This report is those three. The
+twelfth report already holds the main result on the same tree (F35, F36).
+
+## `FSTRIKE` attacked: it holds; two small notes
+
+- **A patch change between strikes: no overrun, and no note lost to it.** Water glass then the vibraphone, and the
+  vibraphone then water glass, on one slot, K 1.3, ENTRY 30,000 to 188,000 (ten entries), `FSTRIKE` on and off.
+  The two trees give the same notes, the same killed blocks, and ends within 60 cycles. After a heavy strike is
+  kept, the light patch's notes all start (30,000 to 120,000: 5 of 5). After a light strike is kept, the heavy
+  patch's strike is expected low (90,636 for a strike of about 148,000), and the new checks cut it: its blocks end
+  44,000 to 49,000 inside P - TAIL. What goes wrong in those runs from 152,000 up is F35, with the switch on or off.
+- **A JUNCTION tag cannot be `FTAG`.** JUNCTION's tag is the TYPE record plus five knobs shifted by 7 to 11 bits,
+  cut to 14 bits. Its low 7 bits are the record alone, 0 to 120. `FTAG` is 0x3FFF, low 7 bits 127. So no panel
+  reaches it, for as long as the record stays under 127 (`junction.program` asserts the slot's range is 0 to 120).
+  A line in `test_guard_words`, or an assert beside `FTAG`, would keep that true if TYPE ever grows.
+- **The keep rule (KILLS == KILL0).** Read: KILL0 is set at our entry and again after every voice of a walk with
+  strikes, so a kill in one voice does not stop the next voice's strike being kept. A FASCIA strike block cut by
+  any of its checks, or refused at the post stage, is not kept, which is right (it did not run whole). I found no
+  way to keep a cut strike. One thing follows from F35: a slot whose strike blocks are always refused at the post
+  stage never keeps a strike, so it stays on the floor. Harmless.
+- **Small: 18 bits.** The kept cost is held to `STRIKE_COST` = 262,143 cycles. That was sized for JUNCTION (53,000
+  at K 1). FASCIA's heaviest strike is 135,432 at K 1 with the six post effects on (snare wires 121,828), so from
+  K 1.94 (2.15) the kept number stops at 262,143 and the expectation at 327,679 while the strike costs more. Above
+  the K read off a unit, and the checks still cut the voice. For the record only.
+- **Not attacked:** two FASCIA voices at the edge; a machine change on the track between two FASCIA notes (the word
+  keeps its `FTAG` strike across another machine, so the first note back is expected at the old patch's strike: the
+  same as a patch change, by reading).
+
+## F38. `RESCUE_RANGE` takes slow orbits that were sounding: at RATIO 0 and low notes it switches a playing voice to the feedback of the notes above B3 for the rest of the note. Changes how a note plays, measured in the model
+
+**The claim in `live.py`:** "a voice that moves is never touched (its range passes 2^-10 within the window)". The
+window is 512 samples, 10.7 ms. At C1 with RATIO 0 (y at a quarter of x's rate) the slower phase's period is
+5,870 samples, so the orbit can sit on a flat part of the surface for 512 samples and still be a playing note.
+This is the case v0.35's review found with the first tolerance (K-B1: "2^-12 took slow orbits at RATIO 0").
+
+**Measured** (`scripts/audit_rescue_range.py`, the Python model only, which the DSP equals bit for bit by the
+runner's `contour` step; `docs/audit/data/rescue_range_committed.json`): 1,280 notes, each run with the switch on
+and off for 400 blocks: the 8 surfaces; C1, C2, C3, A3; FDBK 1, 3, 6, 20, 64; four SIZX/SIZY pairs; RATIO 0 and
+40; the rest at the panel's defaults.
+
+| | notes |
+|---|---|
+| rescued by the new rule alone | 123 |
+| of them quiet under the old rule (under 0.02 peak to peak afterwards) | 94 |
+| ... that now sound: the fix doing its work | 74 |
+| of them **still sounding under the old rule** (0.17 to 1.26 peak to peak afterwards) | **29** |
+| ... at RATIO 0 | 27 (22 at C1, 5 at C2) |
+| rescued by the old rule and not by the new | 0 |
+
+For the 27, the new rule's rescue comes 16 to 82 blocks into the note, where the old output had dipped 5 to 50 dB
+for a moment, and the voice then runs as `hi` (the centred feedback of the notes above B3) until its next
+note-on. The level afterwards is about the same (0.63 against 0.64, 1.23 against 1.24) or up to 2 dB lower (SURF
+1: 0.56 to 0.47), and the waveform is another one: the difference is 0.7 to 1.6 times the old rule's own rms. So
+22 of the 160 C1 notes at RATIO 0 in this grid (14%) play differently from v0.56. The owner's own rule for this
+machine is that at or below B3 every sample is v0.30's. The other 2 of the 29 are the late start the change is
+for (A3, EDGE, FDBK 3: 54 and 62 dB down for 11 ms, then the old rule came back by itself).
+
+The build session's own check found the same thing smaller: of 120 random patches 17 differ and 12 were silent
+before, so 5 were not.
+
+**Suggested fix, tried in the model (`--period`; `rescue_range_period_tried.json`):** count the stillness over
+one period of the slower phase, 1 / min(ix, iy) samples and never under 512, instead of 512 always. A voice
+stopped on a point or in a tiny cycle stays still for as long as you wait; a slow orbit does not.
+
+| | 512 always (committed) | one period (tried) |
+|---|---|---|
+| quiet notes rescued that now sound | 74 | 70 |
+| sounding notes at RATIO 0 taken | 27 | **0** |
+| the two late starts at A3 | rescued | rescued |
+| rescued by the old rule, not by the new (within 400 blocks) | 0 | 3 |
+| the latest rescue | block 82 | block 244 (C1, RATIO 0: one period is 122 ms) |
+
+The price is a later rescue for a stuck low note at a low RATIO (up to 122 ms at C1, against 11). The owner's
+patch (RATIO 40, C2 and C3) has a period of 734 and 367 samples, so its rescue stays at about 15 ms and 11 ms.
+In the DSP it needs the count as a per-note word (one reciprocal at note-on). I have not written the DSP side or
+measured its room. The other way is to leave it and send the owner two renders (C1, RATIO 0, SURF 1, FDBK 6, with
+the switch on and off): it is his ear that decides whether the 27 matter.
