@@ -2669,3 +2669,306 @@ where the frame is two thirds empty; F44 is in v0.57 as released.
 Next pass: whatever answers these; `--panel2` with a way back (DEAD_RAN after a one-block rise), 100 blocks; F44
 on the other heavy patches and on v0.56's source (to say whether BUDGET brought it); `fdead`; then the long task
 (the coupled alternate-pick scene with the frame tight).
+
+# Seventeenth report, 2026-12-13 13:50 to 16:50 ET: 3,888 bytes of DSP image found for stage 2 (stock's reverb core is dead code); F45 (WHOLE never falls: a held FASCIA note left out once stays out); F41 to F44 checked on the tip; stage 2's design attacked before it is built
+
+The scheduled 13:47 pass, no message. Measured on `stab/v0.59` at `0a215d2` (the tip; DSP objects regenerate byte
+for byte, image 1,048,424 of 1,048,575). Every table names its GUARD setting. Nothing built, nothing flashed.
+Answers `claude/REPLY-rift-to-stability-auditor-image-room-and-stage-2-2026-12-13.md`.
+
+**Corrections to my own reports first.** The sixteenth report left open whether REST_HOLD brings a voice back
+after DEAD_RAN kept a cut block's cost ("I did not see"). It does not: F45 below. Nothing else withdrawn.
+
+## In short
+
+- **The room for stage 2 exists: 3,888 bytes, with no RIFT code touched.** Stock's reverb core (sw `0xb82d1a`,
+  3,394 bytes) and the three helpers only it calls (78, 136 and 450 bytes) have one reference from outside
+  themselves in the whole image: the call RIFT replaced with `JUMP MVERB_SW` in v0.21. With those four ranges as
+  zeros the stream is 1,044,536 bytes: **4,039 free** instead of 151. Zero executions inside them in 374 runner
+  blocks with our reverb running.
+- **F45 (sound; SAFE measured, LOOSE by reading; the rule is in v0.57, the worst case needs v0.58's DEAD_RAN, and
+  v0.58 is in its full gate as I write).** WHOLE[t] only changes on a block the
+  voice runs. A held FASCIA voice whose WHOLE is once too high for the frame is left out on every later block,
+  with 130,000 to 200,000 cycles of the frame free, until its next note. A cost that rises for ONE block (six post
+  knobs up and back) does it. This is your DN2 mk2 lesson, measured here. A fix that fits today's 151 bytes
+  (+36) is tried below.
+- **F41 to F44 as ported (`22bfa05`, `352a6bb`): F43's band and F44 are gone** on the scenes that showed them.
+- **The guard machinery is small:** every switchable rule off together frees 1,212 bytes. Stage 2 cannot be paid
+  for by deleting it; the reverb core pays for it four times over.
+- **fascia.asm:** three groups of its leaf subroutines are byte-identical (286 bytes for nothing); the ten largest
+  repeated straight-line runs hold about 6,200 bytes, mostly loop scaffolding and the noise generator.
+- **Stage 2:** five attacks on the design as written, and the smallest version I can see (about 30 instructions),
+  below.
+
+## 1. Stock's reverb core is dead code: 3,888 bytes (`scripts/audit_image_room.py STOCK dead 0xb82d1a`)
+
+Method: `scripts/sharc_callgraph.py`'s cjump call graph of stock section 7 (461 entries), then every function all
+of whose callers are already in the set; then two scans of every loaded byte for any other reference.
+
+| range (load) | sw | bytes | cjump callers |
+|---|---|---|---|
+| `0x200053e0..0x2000542e` | `0xb829f0` | 78 | the core, 1 site |
+| `0x2000542e..0x200054b6` | `0xb82a17` | 136 | the core, 8 sites |
+| `0x20005872..0x20005a34` | `0xb82c39` | 450 | the core, 2 sites |
+| `0x20005a34..0x20006776` | `0xb82d1a` (the core) | 3,394 | the FX function, 1 site: sw `0xb8370c`, RIFT's `JUMP MVERB_SW` |
+| | | **4,058** | |
+
+- **Operands.** Every 4-byte window at a 2-byte step in both code regions, read as a 48-bit instruction's low 24
+  bits (the layout of the call at `0xb8370c`: `04 18 | b8 00 | 1a 2d`), for any address inside the four ranges:
+  24 hits. 23 are inside the ranges themselves (the core's own calls to its helpers and the return addresses it
+  pushes). **One is outside: `0x20006e18`, the call RIFT replaces.** The same window also catches a 32-bit
+  immediate load of such an address (a function pointer taken): none.
+- **Data.** Every 4-aligned loaded word equal to a sw address or a load address inside the ranges: **0**.
+- **The runner** (`scripts/audit_dead_reverb_exec.py`, GUARD as each step sets it, `0a215d2`): all 2,029
+  instruction addresses of the ranges hooked in every `run_blocks` call of step `mverb`: 374 blocks, our reverb's
+  entry reached 374 times (the control), **0 hits** (`docs/audit/data/dead_reverb_exec_mverb_0a215d2.log`). A
+  second run under `soak` and `route` was stopped at the pass's time box after 14 minutes, before it printed
+  its count: no result, and the next pass's first job.
+- **The saving, on the real stream.** `dsp.section7()` of this tree, then the stock payload block holding the
+  ranges re-emitted through `dsp._blocks` with the ranges zero (each range's first 8 bytes kept, so no fill block
+  starts mid-word and a trap can sit there): **1,048,424 -> 1,044,536 (-3,888); 4,039 bytes free.** This is the
+  stock stream rewritten, which `section7()` does not do today (it only inserts and patches), so it is new
+  builder code and new rules for `dsp-identity` and `hwrules` (the four ranges are allowed to differ from stock,
+  and must be zero).
+
+What I did not prove, and what would. A jump by PC-relative displacement from a neighbouring stock function into
+a range would not show in an absolute-operand scan; a compiler does not emit one across functions, and the
+callers' frames would not match, but it is not excluded by this scan. The cheap proof is the one above made
+permanent: the gate's SHARC parts already run under `sharc_memmap.py`'s recorder; add the four ranges as "never
+executed" to it (an execute hook, as `audit_dead_reverb_exec.py` does), so the whole SHARC set says it on every
+build. **Unit risk if the claim were wrong:** execution would enter zeros in L2 and run on into the next
+function with the wrong frame: audio garbage or a stopped DSP until power-cycle; not a brick (the bootstrap,
+updater and ColdFire image are untouched, and the DSP image is loaded at every boot). Keep each range's first
+instruction as a jump-to-self rather than zeros and that failure is a silent DSP that the idle meter shows, not
+garbage in the outputs. I rate it low, and it is yours and the release reviewer's to weigh.
+
+Also free with this: nothing in RIFT's own objects names `0xb829f0..0xb833bb` (grep of the generated .asm).
+
+## 2. What deleting guard rules frees (`docs/audit/data/guard_switch_sizes_0a215d2.log`; scratch tree, restored)
+
+`guard.py` with one switch changed, all six generators and `--assemble` run, `len(section7())` read:
+
+| switch off | image bytes |
+|---|---|
+| `REST_HOLD = 0` (the rest rule, KEEP, RECENT, TRIGPREV) | -646 |
+| `STRIKE_EXPECT` (JUNCTION's and FASCIA's kept strikes) | -512 |
+| `STRIKE_EASE` | -164 |
+| `DEAD_COST` | -96 |
+| `FSTRIKE` | -88 |
+| `TAIL_RAW` | -62 |
+| `KEEP_TESTED` | -60 |
+| `BUDGET_STRIKE` | -54 |
+| `DEAD_RAN` | -24 |
+| `FSTRIKE_CAP` | -22 |
+| `FASCIA_WHOLE` | -12 |
+| `FSTRIKE_EASE` | +12 (off costs more) |
+| `TRIG_KEPT` | +50 (off costs more: JUNCTION's own drop comes back) |
+| `CLICKLESS` | does not generate (the rest reads AT) |
+| **REST_HOLD, STRIKE_EASE, FSTRIKE, STRIKE_EXPECT, FASCIA_WHOLE, DEAD_RAN, TRIG_KEPT, BUDGET_STRIKE together** | **-1,212** |
+
+For scale: the two guard leaves in fascia.asm are `gbefore2` 868 bytes and `gafters` 912 (one copy each, 8 call
+sites). So the whole per-block guard of the walk is under 2 KB plus `skipped()`; the rules stage 2 replaces are
+about 1.2 KB of it. Your question 3's answer: deleting them cannot pay for 900 bytes of admission and leave
+anything over, and they cannot go before admission has proven them idle anyway. The room has to come from
+section 1.
+
+## 3. fascia.asm's duplication (`0a215d2`; 36,116 instructions, 159,610 bytes; leaves: 37, 5,166 bytes)
+
+**Free, bit-exact, no time cost: identical leaves.** `sb1`, `tbi` and `sbi` are the same 70 bytes of text;
+`sb2` and `tnb` the same 70; `lrg` and `tnu` the same 76. `Prog.call` keys a leaf by name, so the same body
+under two names is emitted twice. Keying by the emitted body (or sharing the names) gives back **286 bytes**.
+
+**Repeated straight-line runs** (8 or more identical instructions, no branch or label inside, exact text; what
+each group would give back as a leaf at 12 bytes a call and 6 for the return; `R12`/`I12` are the call's own
+scratch, so a run that carries R12 across needs a register moved first):
+
+| copies | bytes each | would save | what it is |
+|---|---|---|---|
+| 28 | 68 | 1,494 | a loop's tail: four counters in the scratch stepped (`DM(227,I5) += 4`, `DM(263,I5) += 4`, `DM(158,I5) += 1`, `DM(129,I5) -= 1`) |
+| 28 | 42 | 792 | the same loop's head (`DM(227,I5) = 0x2e69a0`, ... `DM(129,I5) = 0x20`) |
+| 27 | 42 | 762 | the noise generator's three xorshift steps on R15 (R13, R14 scratch; no R12) |
+| 21 | 48 | 702 | another loop tail (`DM(-60,I5) += 0x28`, `DM(-62,I5) += 0x14`, `DM(-61,I5) += 1`) |
+| 23 + 14 | 44 | 686 + 398 | two more loop tails |
+| 20 | 38 | 476 | "the slot's buffer" address set-up |
+| 21, 14, 15 | 30 to 38 | 342 + 320 + 290 | smaller loop tails and a table address |
+
+The ten largest groups: about 6,260 bytes; all 161 groups: 11,500 (an upper bound: many overlap what a rewrite
+of the loop emitter would remove anyway). (Your own count in the bench's RESUME, 12:55 ET, agrees: about 11 KB.) The pattern is one thing: `p.loop` keeps its counters in scratch words
+and emits the stepping in line at every loop, so a 28-times-unrolled stage carries 28 copies. Each call adds two
+jumps a pass to the time, so the head (once a loop) is cheaper to share than the tail (once a pass); the
+xorshift runs once a sample where it is used. I measured none of the time. With section 1 none of this is needed
+for stage 2; it is the next 1 to 2 KB if the image fills again.
+
+## 4. F45. WHOLE never falls while its voice is left out: a held FASCIA note that is left out once at a too-high WHOLE is silent until its next note, with a third of the frame free. Sound; SAFE measured, LOOSE by reading; the rule is v0.57's, the knob scene needs v0.58's DEAD_RAN
+
+**Severity:** sound (a note that dies and does not come back). Not a unit risk: every run ends 120,000 cycles or
+more inside P - TAIL. This is Q-R-13's shape ("fades", "gone until retriggered") by a second road.
+
+**Your note in the bench's RESUME (12:55 ET) expected the rest rule to bring the voice back after 32 blocks. It
+does not**, in 116 blocks: the rest ends, the kept window opens, and the kept window's test is the same WHOLE.
+
+**Why.** Under BUDGET a sounding voice is tested at `now + WHOLE > HARD` (x 1.25 for the machines other than
+FASCIA). WHOLE[t] is stored by `gafters` on a block the voice runs, and nowhere else: `skipped()` eases the cost
+word only (the logs show COST falling 61,343 -> 46,002 -> 34,502 while WHOLE stands). A voice left out is not
+measured. So a WHOLE that is too high stays too high, and the rest rule's kept window tests at the same WHOLE
+(`KEEP_TESTED`). `DEAD_RAN` makes it certain for FASCIA: the cut block's own run is stored as the cost.
+
+**The smallest reproductions** (`audit_post.py`, vibraphone, one note struck at block 2 and held, K 1.3,
+TAIL 328,000, `0a215d2`; H = heard blocks):
+
+| scene | GUARD | result |
+|---|---|---|
+| ENTRY 100,000, nothing done | SAFE | 38 of 40 heard (the note is whole; a block costs 61,343; ends 214,333) |
+| **the poke test: WHOLE[0] forced to 250,000 before block 13** (`--poke WHOLE:13:250000`), 130 blocks | SAFE | **12 of 130 heard.** Not entered again on any of 117 blocks; WHOLE reads 250,000 on every one; every frame ends at 138,222 of 338,667 |
+| the same, a note every 32 blocks | SAFE | out for 21 blocks, back at the next strike (3 of 3 start): a strike is tested at its own record, and its block stores WHOLE again |
+| the same poke | OFF | 58 of 60: OFF does not test |
+| COST[0] forced to 190,000 | SAFE | 58 of 60: the cost word is eased, it recovers |
+| STRIKE[0] forced to 250,000, a note every 8 | SAFE | 5 of 5 start (`FSTRIKE_CAP`: never above the floor) |
+| **a real one: struck at ENTRY 60,000, ENTRY 170,000 from block 6; WATR, RING, SHIFT, FORM, FOLD, CHAR up at block 13 and back at block 14** (`--panel2 ... --swap 13 --back 14`), 130 blocks | SAFE | **12 of 130 heard.** Block 13 is cut by a check (ends -21,935, one kill); WHOLE = 108,841 (what it ran) from then on; the voice is never entered again although its blocks cost 61,343 again and would end at 267,000 of 338,667 |
+| the same | OFF | 57 of 60: two cut blocks, then whole |
+
+**The other words you asked about, as far as this pass got:**
+
+| word | falls when its voice is left out? | how I know |
+|---|---|---|
+| WHOLE[t] | **no** | the poke test |
+| the cost word | yes (a quarter a block, to the floor) | the poke test |
+| STRIKE[t], FASCIA | cannot rise above the floor (`FSTRIKE_CAP`) | the poke test |
+| STRIKE[t], JUNCTION | never over the TYPE table, never under half of it (`guard_expect`'s MIN and MAX) | read, not run |
+| DEAD_RAN's kept cost | is WHOLE: **no** | the knob scene |
+| TAIL | yes, 1/4096 a block on every block, run or not (`tail_limit`) | read; reports 3 and 8 measured it |
+
+WHOLE for the other walk machines (ORGAN, STRATA, LIGATURE, CONTOUR, SPALL, SILT, JUNCTION) is the same word by
+the same code with a quarter added; I did not run them (the script pokes track 0's FASCIA). CONTOUR and SPALL
+are the likely ones (their cost moves with knobs in a note: F23's scene).
+
+**A fix, tried** (`docs/audit/data/f45_whole_falls_tried.diff`; scratch trees only, restored; FASCIA only):
+in `gbefore`'s `budget_sounding`, where WHOLE is already in R12 and its address in I4, store it back less 1/64
+(five instructions). A block that runs stores the measured cost over it, so only a left-out voice sees it fall.
+FASCIA only, because its own checks cut a wrong guess inside the deadline; the others have no check inside a
+block (that is why `EASE_WHOLE` ran STRATA to 489,000 in your f23). And in `DEAD_RAN`, keep a cut block's cost
+half again (two instructions), or the voice is entered and cut every other block under a lasting overload.
+
+- **DSP bytes: +36** (1,048,460 of 1,048,575; +28 without the half-again). It fits today's 151 bytes; your
+  `EASE_WHOLE` for FASCIA cost 202 because it sat in `skipped()`.
+- Measured with it (SAFE, K 1.3, the scenes above):
+
+| scene | tip | with the fix |
+|---|---|---|
+| the poke test | 12 of 130, never back | **96 of 130**: out 34 blocks (the rest's 32 and the fall), then whole |
+| knobs up and back | 12 of 130, never back | **55 of 130**: cut at 13, out 36, entered and cut once more at block 50 (ends -21,416), out 36, whole from block 87 (49 ms after the knobs went back) |
+| the knobs up and left up (a cost that stays risen), 130 blocks | 12 of 60: one cut block (-21,935), then never entered | 12 of 130: four cut blocks, one about every 37 blocks, each ending about -21,300; silent between, as it should be while it does not fit |
+| snare wires, ENTRY 80,000 (F44's scene) | 12 of 14 | 12 of 14 (unchanged) |
+| bell, ENTRY 126,000 (F43's scene) | 4 of 4 start, 32 of 34 | 4 of 4, 32 of 34 (unchanged) |
+
+  The second cut at block 50 is worth a look before you take it: the knobs had been back for 36 blocks, yet the
+  voice's first block back ran 109,000 again (by my reading the six stages ramp out on the first block that
+  runs, at full cost). Without the half-again it would be tried sooner and oftener; with a smaller one (a
+  quarter) the wait is 18 blocks. Yours to tune.
+- **The scene that would hold it** (runner, SAFE, K 1.3): a held vibraphone at ENTRY 100,000; poke WHOLE[t] to
+  250,000 at block 13; assert the voice is heard again within 64 blocks and every block ends inside P - TAIL.
+  The same poke for each word stage 2 sums. It is the DN2 mk2 poke test, and it fails on the tip.
+
+## 5. F41 to F44 as ported (`22bfa05`, `352a6bb`), on `0a215d2`
+
+| finding's scene | GUARD | before (`62240d2`) | `0a215d2` |
+|---|---|---|---|
+| F43: bell, K 1.3, TAIL 328,000, four strikes, ENTRY 118,000 / 126,000 | SAFE | the first note only, 9 of 34 | **4 of 4, 32 of 34**; ends -83,229 / -75,229 |
+| the same, ENTRY 110,000 | SAFE | 4 of 4 | 4 of 4 |
+| the same, ENTRY 134,000 | SAFE | none | none (0 of 34; the frame ends at 172,594 of 338,667: see stage 2, attack 4) |
+| F44: snare wires, K 1.3, TAIL 328,000, ENTRY 40,000 / 55,000 / 65,000 / 80,000 / 100,000 | SAFE | "Sh h, then out" from 65,000; second note refused | **both notes whole at all five, 12 of 14**; worst end -41,708 |
+| the same, ENTRY 65,000 / 80,000 / 100,000 | OFF | | both whole; worst end -41,093 |
+
+F41 and F42 I read (`done_body` only while `dead` is 0; the `acc` loop and the store of `g` skipped on a met
+block) and did not re-run. `0646d7b` (the unshipped switches removed): the objects regenerate unchanged here
+too. `0a215d2` (`emu_reselect.py` judging a FASCIA pick by its own slot): read, right; not run (no ColdFire
+bench this pass).
+
+## 6. Stage 2, attacked before it is built
+
+Facts from this pass's runs to design with (SAFE, K 1.3, TAIL 328,000, `0a215d2`): our fixed stretch from ENTRY
+to the first walk voice is 35,642 cycles and 2,232 after the last; HARD reads 297,081, LIMIT is about
+255,400 by `tail_limit`'s rule (not read), P - TAIL is 338,667. A held block costs 61,343 (vibraphone), 69,706 (bell), 114,539 (snare wires); strike blocks 76,782,
+98,873, 159,003. So at ENTRY 100,000 the frame holds two held vibraphones and a third does not fit (135,642 +
+3 x 61,343 = 319,671 > 297,081, by this arithmetic; not run): three notes of a chord on one VOICES 4 track is already a steal.
+
+1. **Every word in the sum must pass the poke test first (F45).** `need = sum of WHOLE over sounding slots`
+   inherits WHOLE as it is: one stuck-high WHOLE on a left-out voice is counted on every later strike, so
+   admission steals for a load that is not there, forever. Fix F45 (or its like for all machines) before
+   admission reads the word.
+2. **"Sounding" cannot be "cost word above AUDIBLE_COST".** A left-out voice's cost word eases to its floor and
+   stops (34,502 here, above 8,000): it would be counted as sounding at its full WHOLE while it costs the frame
+   nothing. Count a slot only if it ran last block (`AT[t] == BLOCKS - 1`, a word the walk already keeps), or
+   make a voice the last resort has left out for REST_HOLD blocks the first victim.
+3. **"The oldest" has a ready meaning: the last sounding slot in `ORDER`.** The walk already runs the slots in
+   `perc.program.ORDER`, newest note first, so under load the oldest voices are the ones the last resort reaches
+   last and leaves out. Taking the victim from ORDER's end is the same choice the frame already makes, made once
+   and with a fade instead of block by block. Across machines it needs no table: ORDER is by note age, whatever
+   the machine. Leave out: FX slots (CHORUS, CONTACT: no note), a slot struck this block, and the slot being
+   admitted. Your 18:40 text prefers released voices first; whether ORDER's key already puts a released slot
+   after a held one for the walk's machines I did not check (`mnm_ages` keeps a RELEASED word per slot).
+4. **The first note's floor is its own deadlock, and stage 2 as written keeps it.** Bell, ENTRY 134,000, SAFE:
+   no note ever starts, the frame ends at 172,594 of 338,667. The strike is asked the floor (108,000) against
+   the halfway line (about 276,200): 169,642 + 108,000 is about 1,400 past it. Its measured strike is 98,873 and would end at
+   270,700. A refused strike is never run, so nothing ever measures it: F43's shape with no word to blame. If
+   admission uses "the machine's worst" for a slot with no record, the same patch is refused the same way and
+   an older voice is stolen for nothing. Proposal: a strike refused KEEP_MAX times with no record is tried once
+   at the hard line (FASCIA only; its checks cut it), so the record exists; cost a few instructions in
+   `keep_struck`.
+5. **A note that arrives while a steal fades** needs nothing new if the steal is the existing `stolen` word
+   (`rests`, "silent until its next note") set at the refusal: the struck note is already kept for the next
+   block (KEPT, up to KEEP_MAX = 6 blocks), by which time the victim is out of the walk and its time is free.
+   The victim's own next note clears `stolen` as today.
+
+**The smallest stage 2 I can see ("steal on refusal"), for you to weigh against the summed admission.** Do not
+predict; let the test that already exists decide, and act on its refusal once:
+
+- Where the walk refuses a struck slot and keeps its note (`keep_struck`'s call in the walk's `skipped()`; as a
+  leaf if that is emitted more than once), walk ORDER from its end and set
+  `stolen` on the first slot that ran last block, is not FX, and is not struck; count it (a STEALS word beside
+  DROPS for the FUNC line). About 25 to 30 instructions, 130 to 170 bytes; no new per-slot word, no sum, no
+  table of worsts.
+- The victim leaves through today's CLICKLESS fade from LASTS (one block, 0.67 ms). That is shorter than "a short
+  fade": for a real one the victim needs a note-off (the KEPT_OFF bit, existing) and `stolen` set N blocks
+  later, which is a counter per slot; I would hear the one-block version in a render before paying for it.
+- The new note is one block late per victim (0.67 ms), at most KEEP_MAX victims, then DROPS as today.
+- What it saves is the victim's real cost, since it simply stops running: 61,000 to 115,000 cycles a block for the
+  patches above. Nothing is estimated, so nothing can be stale; F45's word is not read.
+- What it does not do: it cannot protect a held chord from drum hits (the owner's D1); every refusal takes the
+  oldest. That is the owner's decision as it stands ("steals the OLDEST").
+- Then the rules to delete (section 2's 1,212 bytes) are the ones a strike no longer needs once refusals steal:
+  REST_HOLD's cadence for a voice that is now simply gone, and the halfway line.
+
+Not built, not run: this is a design on paper; the byte count is an estimate from the size of like loops in
+`guard.py`, not a measurement.
+
+## How it was measured
+
+The SHARC bench rebuilt in the container (stock files from the owner's project, sha256 checked; digikit and its
+SHARC worktree and selache at the bench's pins; PyPy 3.11.15 with the bench's freeze; the bench's
+`m2_init_9a6cd04f3db7.snap`). No ColdFire bench this pass. Two scratch worktrees at `0a215d2` under
+`/home/claude/dn2`; `guard.py` changed in them for section 2 and for F45's fix, regenerated, measured, restored
+(`git status` clean); nothing of them committed, nothing built.
+
+    PYTHONPATH=src python3 scripts/audit_image_room.py ../Digitone_II_OS1.11.syx size
+    PYTHONPATH=src python3 scripts/audit_image_room.py ../Digitone_II_OS1.11.syx dead 0xb82d1a --json OUT.json
+    DT2_SECTIONS=../sec111 PYTHONPATH=src PYPY -u scripts/audit_dead_reverb_exec.py --ranges OUT.json \
+        --image ../Digitone_II_OS1.11.syx --digikit ../digikit-wt-sharcemu --steps mverb --no-selmap --tag deadrv
+    PYPY -u scripts/audit_post.py --repo . --image ../Digitone_II_OS1.11.syx --patch 03_vibraphone --k 1.3 --gmode 0 \
+        --every 400 --nb 130 --entries 100000 --poke WHOLE:13:250000
+    ... --entries 170000 --e0 60000 --rise 6 --panel2 WATR=127,RING=127,SHIFT=100,FORM=127,FOLD=127,CHAR=127 --swap 13 --back 14
+
+Harness limits, said plainly: K 1.3 is one tester's ratio, not a measurement of the owner's unit; `audit_post.py`
+sets TAIL and the entry by hand each block, so nothing here says how often a unit's frame is this full. The
+dead-code claim rests on the static scans; the runner's 0 hits cover the scenes run, not every path.
+
+## Where the audit stands
+
+Forty-five findings in seventeen reports. Waiting for a decision: F45; the dead reverb core (a proposal, not a
+finding); stage 2's five points. Under the limit.
+
+Not done this pass, in the order I would take them: the poke test on CONTOUR's and SPALL's WHOLE (the script
+needs a track and stamp option); F45's fix under a cost that stays risen for longer runs and on LOOSE; direction
+3 (JUNCTION's hats, Q-R-10, the click, the silent sample after CLEAR, Q-R-19, Q-R-20): nothing this pass; the
+long task (the coupled alternate-pick scene with the frame tight): not touched, where the fifteenth report
+left it.
