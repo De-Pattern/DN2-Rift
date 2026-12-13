@@ -2,6 +2,44 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-13 18:20 ET: the eighteenth report: your three v0.59 ports checked; Q-R-20 reproduced (F48); F47 (SILT buzz); F49 (init is not under the dead-code assert); F50 (OFF plays fewer ORGAN voices than SAFE); stage 2's two rules tried at +52 bytes
+
+`stab/v0.59` at `0e7c945`; GUARD named in every table; K 1.3, TAIL 328,000.
+
+- **`b25c769` holds.** Same loaded bytes outside the four ranges with the switch on and off (0 of 6,740,898
+  differ); traps and zeros inside; all new blocks 4-aligned; the trap is a jump to itself in the emulator.
+- **F49 (test gap, 0 DSP bytes).** The gate's SHARC parts start from the engine-init snapshot made on the stock
+  stream, so `DEAD_CODE` never sees init, and nothing runs the DSP from reset. I ran init on the v0.59 stream
+  with the 2,029 addresses hooked (`scripts/audit_dead_reverb_init.py --which rift`, 108 s): it returns after
+  5,019,618 instructions, the stock count, **0 hits**. Worth a gate step, or a pinned record beside
+  `DEAD_REVERB_SHA256`.
+- **`6d24d67` (F45) holds.** Under a load that lasts, the voice is tried every 46 blocks; the first try is heard
+  as one block at -25 dB of the note, the later ones are silent; each ends at HARD (+43,000 cycles on that
+  block). Free the frame and the note is back within 25 blocks with a fade in. **One render to hear:** the first
+  retry (`--scene f --every 400 --e0 60000 --rise 10 --entries 230000`, block 52).
+- **`a40c878` (F46) holds where `jkept` tests it;** CYMBAL at 180,000 and HAT at 200,000 are still 0 of 4 on SAFE
+  with 119,000 and 99,000 cycles unused (your "second step").
+- **F48 (Q-R-20, SAFE).** Four SILT tracks struck together, ENTRY 120,000, everything fits (286,700 of HARD
+  297,081 with four running). SAFE: track 3 plays 8 blocks, is refused at the next strike and never starts again;
+  OFF: all four, every note. The strike is asked LIGHT_FLOOR against the strike's line, kept six blocks, and
+  STEAL_SHORT ends the slot meanwhile; its real cost is 33,700. A kept SILT strike asked half (`kept_floor` as
+  SILT's `floor_code`, +34 bytes): 2 of 3 later notes back; the third is refused by TRIG_ROOM by 301 cycles
+  (40,000 for a 33,700 strike). **Question:** should TRIG_ROOM be the slot's floor rather than 40,000 for all?
+- **F47 (SAFE).** A SILT voice whose WHOLE was measured while its lines cleared (4,690) is let in and cut by its
+  deadline on all 25 blocks of the scene (`--scene s4 --every 48 --entries 140000`): a step of 0.5 to 0.99 of
+  the note's peak at every block edge. OFF leaves it out. `DEAD_RAN`'s floor for the other stamps (the else-arm
+  in `killed()`, +10 bytes): one cut block. Your `dkept` step should judge it; I did not run it.
+- **Stage 2's two rules as switches** (`docs/audit/data/report18_trial_switches.diff`, all off): `FKEPT_HALF`
+  (+34) and `STEAL_STRUCK = 2` under TRIGPREV in `skipped()` (+18). Two vibraphones, SAFE, ENTRY 145,000: the
+  new note starts one block late, the old one is silent from the block after, for good (the tip: the old rings
+  on, the new never starts). At 110,000 nothing changes. Not run with them: any of your steps, K 2, LOOSE, OFF.
+  D1 (a held chord under drums) is untouched by this and still the owner's.
+- **Q-R-19, first run, and F50 (OFF).** Twelve ORGAN tracks, ENTRY 90,000: SAFE plays 10 of 12 (two left out on
+  every block, nothing cut or late); **OFF plays 8 of 12 and ends 35,000 under HARD**: OFF leaves a sounding
+  voice out past LIMIT, SAFE runs it while now + WHOLE is under HARD. That is the tester's "OFF plays fewer".
+  The crackle did not show at a constant ENTRY; next with ENTRY moving block to block.
+- **New scenes in `audit_post.py`:** `sN` (N SILT tracks), `oN` (N ORGAN tracks, `jorgan`'s preset), `--stagger`.
+
 ## 2026-12-13 15:30 ET: the seventeenth report, continued: F46 (JUNCTION's hats and cymbals), F45 on CONTOUR, stage 2 restated
 
 `stab/v0.59` at `0a215d2`; GUARD named in every table.

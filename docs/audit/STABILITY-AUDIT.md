@@ -3154,3 +3154,291 @@ One thing seen and not chased: on GUARD OFF a sounding voice is run only while n
 expected; on SAFE under BUDGET it is run while now + WHOLE is under HARD. For a light voice late in a full frame
 (a HAT's ring at ENTRY 220,000, TAIL 328,000) OFF leaves it out where SAFE's arithmetic would run it. OFF is the
 testers' workaround, so it may be worth a line in the notes; I did not measure the band.
+
+# Eighteenth report, 2026-12-13 16:56 to 18:20 ET: v0.59's three ports checked (the dead core, F45, F46); Q-R-20 reproduced with a cause (F48: SILT's last-walked strike is refused with room, SAFE drops the track, OFF plays it); F47 (a SILT voice cut by its deadline on every block: a block-rate buzz, 25 blocks in a row); F49 (no gate part runs the DSP's init under the dead-code assert; run here: 0 hits); stage 2's two rules tried: +52 bytes, the new note plays and the oldest ends; Q-R-19's first run (F50: OFF plays fewer voices than SAFE)
+
+A firing at 16:56 ET with no message, a minute after `0e7c945` ("TAKEN-stability: report 17 decided"). Measured on
+`stab/v0.59` at `0e7c945` (the tip; the DSP objects regenerate byte for byte; image 1,044,562 of 1,048,575, 4,013
+free). Every table names its GUARD setting; K 1.3 and TAIL 328,000 throughout (the tester's unit, as before).
+Nothing built, nothing flashed. Trial changes lived in a scratch worktree only.
+
+**Corrections to my own reports first.**
+
+- The seventeenth report gave "0 hits in 708 runner blocks" as the runtime evidence that stock's reverb core is
+  dead. I did not say, and should have, that **every runner scene starts from an engine-init snapshot made on the
+  stock image** (`sharc_waverider_m5.py`, `snapshot_path` and `init_on`), so the DSP's init had never run under
+  that hook, in my runs or in the gate's new `DEAD_CODE` assert. It has now (F49 below): 0 hits. The claim
+  stands; the evidence for it was thinner than I wrote.
+- The seventeenth report's times: the container's clock is New York time and I misread it twice. This pass reads
+  `date` before each row.
+
+## In short
+
+- **`b25c769` (the dead core) holds.** With and without `DEAD_REVERB` the two streams load the same 6,740,898
+  bytes outside the four ranges (0 differences); inside, each entry is `3e 07 00 00 00 00` and every other byte
+  loads as zero; every new block's target and count is a multiple of 4, as stock's fill blocks are. The trap is a
+  jump to itself in the emulator at all four entries. **Engine init on the v0.59 image itself: returns after
+  5,019,618 instructions, the same count as the stock snapshot's record, 0 hits in the ranges.**
+- **F49 (test gap).** The gate asserts the ranges never run, but no SHARC part runs init, and no part runs the
+  DSP from reset. `scripts/audit_dead_reverb_init.py` is the missing run (108 s under PyPy).
+- **`6d24d67` (F45) holds, with one thing to hear.** A held FASCIA voice that does not fit is tried again every 46
+  blocks (31 ms); the first try is audible as one block at -25 dB of the note, the later ones are silent; each
+  try costs that block about 43,000 cycles and ends at HARD. When the frame frees, the note is back within 25
+  blocks, with a fade in.
+- **`a40c878` (F46) holds at the two entries its step tests; the band above is still shut.** CYMBAL at 180,000
+  and HAT at 200,000: 0 of 4 on SAFE with 119,000 and 99,000 cycles of the frame unused. You have this down as
+  "the second step, with stage 2"; these are its numbers on the tip.
+- **F48 (function; SAFE; Q-R-20 reproduced).** Four SILT tracks struck together, ENTRY 120,000: all four fit (the
+  frame ends at 286,700 with four running; HARD 297,081). **SAFE: the fourth track plays 8 blocks, is refused at
+  the next strike and never starts again (0 of 3 later notes). OFF: four of four, every note.** The strike is asked
+  LIGHT_FLOOR against the halfway line and TRIG_ROOM; its real cost is 33,700. A kept SILT strike asked half
+  (+34 bytes, tried) brings back 2 of 3.
+- **F47 (sound; SAFE only).** A SILT voice whose WHOLE was measured while it waited (4,690) is let in on every
+  block and cut by its own deadline on every block: 25 blocks in a row, a step of 0.5 to 0.99 of the note's peak
+  at each block edge (the neighbour track, once sounding: 0.005 to 0.07). A buzz at the block rate for as long as the load lasts.
+  OFF leaves the same voice out, silent. `DEAD_RAN` for every machine with a deadline (+10 bytes, tried): 1 cut
+  block instead of 25.
+- **Q-R-19 (twelve ORGAN tracks), first run.** ENTRY 90,000: SAFE plays 10 of 12 (the frame is full: two voices
+  left out on every block, nothing cut, nothing late); **OFF plays 8 of 12 with 35,000 cycles unused under HARD
+  (F50)**: OFF's line is LIMIT, SAFE's is HARD. The crackle is not reproduced.
+- **Stage 2, tried rather than argued (+52 bytes for both rules).** Two vibraphones, SAFE, ENTRY 145,000: on the
+  tip the old note rings on and the new one never starts; with a kept FASCIA strike asked half its floor and
+  `steal_at` 2 under TRIGPREV, **the new note starts one block late and the old one ends one block after that,
+  for good.** At 110,000, where both fit, nothing changes. All four trial switches together: +96 bytes (3,917
+  free).
+
+## 1. `b25c769`: stock's dead reverb core out of the image
+
+| check | result |
+|---|---|
+| `dsp.section7(stock)` with and without `DEAD_REVERB` | 1,044,562 and 1,048,474 bytes; 6,740,898 loaded bytes each; **0 differing outside the four ranges** |
+| inside the ranges | each function's first 6 bytes `3e 07 00 00 00 00`; all else zero (payload or fill); no address left unloaded |
+| the new blocks | the stock payload block at `0x20000000` (125,056 bytes) becomes five payload blocks and 4 fill blocks (72, 132, 448, 3,388 bytes); every target and count a multiple of 4. (RIFT's three 2-byte payload blocks at `0x200b2c00`, `0x200b466c`, `0x200b720c` are older: they are in the stream with the switch off too) |
+| the trap, emulated | a runner started at each of `0xb829f0`, `0xb82a17`, `0xb82c39`, `0xb82d1a`: 50 instructions later the pc is the entry |
+| engine init on the v0.59 stream (`audit_dead_reverb_init.py --which rift`) | returns ("return without followed call at 0x1c1733") after **5,019,618** instructions, the count in the bench's `m2_init_75fdd2cdcbab.json`; 2,029 addresses hooked; **0 hits** |
+
+### F49. No gate part runs the DSP's init with the dead ranges trapped. Test gap (the unit risk it guards is the one I rated low in the seventeenth report: a silent DSP until power-cycle)
+
+- **What.** `sharc_memmap.py`'s `DEAD_CODE` assert sees what the SHARC parts execute. They all start from
+  `m2_init_<sha>.snap`, built once by `sharc_waverider_voice.py` on the **stock** stream and re-pointed at the
+  build's memory (`init_on`: "engine init never touches the spans we add or the two words we patch"). The dead
+  ranges are a third kind of difference and that sentence no longer covers them. Nothing in the gate runs sw
+  `0x1c1445` (init) on the build, and nothing runs the DSP from its reset vector.
+- **Smallest reproduction of the gap.** `grep run_init scripts/ship_gate.py scripts/gate_sharc.py
+  scripts/sharc_memmap.py`: nothing; `snapshot_path()` exits if the snapshot is missing rather than build it.
+- **Measured.** The run above: 0 hits, the stock instruction count.
+- **Fix, 0 DSP bytes.** Either a gate step that is this script (108 s under PyPy, no cache), or the snapshot's
+  builder run once per `DEAD_REVERB_FUNCS` value with the result's sha pinned beside `DEAD_REVERB_SHA256`.
+- **Still not run by anything:** the DSP from reset to the audio task (the runner enters at init and at the
+  block's dispatch), and stock's handlers for ColdFire messages the scenes never send. The static evidence for
+  those is the seventeenth report's: one operand reference from outside (the call RIFT replaced) and no data word.
+- **Harness limit, said plainly:** the emulator's init is accelerated (the additive loops and sinf run native);
+  those loops are in L1 (`0x1c....`), not in the ranges.
+
+## 2. `6d24d67` (F45: WHOLE falls by 1/64; a cut block's cost kept half again), attacked
+
+One vibraphone on track 0, struck at block 2 with ENTRY 60,000, the frame tight from block 10
+(`audit_post.py --scene f --every 400 --e0 60000 --rise 10 --entries E --words 1`). GUARD **SAFE**, `0e7c945`.
+The held voice costs 61,350 a block; at ENTRY 230,000 it is reached at about 265,400, so 31,700 remain to HARD.
+
+| GUARD | scene | what the voice does | our part ends (P - TAIL 338,667; HARD 297,081) |
+|---|---|---|---|
+| SAFE | ENTRY 230,000 from block 10 to the end (130 blocks) | left out from block 10; tried at block 52 (WHOLE fallen 61,349 -> 31,679) and cut at 297,941, **heard: one block, peak 0.0115 (the note's was 0.20)**; WHOLE 64,210 after; tried again at block 98, cut at 297,944, **silent** (the voice's `dead` word is still 1) | 268,200 on the blocks it is out; **310,995** on the two tried blocks (-27,672) |
+| SAFE | ENTRY 270,000 from block 10 (no room at all) | never tried; WHOLE falls on (10,878 at block 120) | 308,275 |
+| SAFE | ENTRY 230,000 on blocks 10 to 60, then 60,000 again | cut at block 52 as above; the frame is free from block 61 (ends at 98,253); **back at block 86**, peaks 0.04, 0.10, 0.15, then the note's level | 310,992 once |
+
+- **It does what it says:** no deadlock; the word falls on blocks the voice is left out, and a wrong low guess
+  is cut by FASCIA's own checks at HARD. The return waits for the rest after the cut (34 blocks from the cut), not
+  for WHOLE.
+- **To hear before the release:** under a load that lasts, the first retry is one 0.67 ms piece of the note at
+  -25 dB, 28 ms after it went. Later retries are silent. A render of the first row would say whether it is a
+  tick. If it is: skip the try while the voice's `dead` word is clear (it is the first cut that sounds), or end
+  the voice at the first failed try (stage 2's victim rule; you have said that is where the other machines go).
+- **Each retry costs the frame the room up to HARD** (about 43,000 cycles on that block). Inside P - TAIL by
+  27,600 here. With several held voices out at once their retries are not in step, so several blocks in 46 would
+  end at HARD; not run.
+- **By reading:** `WHOLE_BUMP` stores 1.5 x what ran with no COST_CAP (200,000). A voice cut after running
+  180,000 would hold 270,000; it falls 1/64 a block like any other value (64 blocks back to 100,000). No overflow:
+  the cycles field is 24 bits.
+- **Not run:** LOOSE; 600 blocks (the cycle is periodic after block 52).
+
+## 3. `a40c878` (F46: a kept JUNCTION strike asked half its table), on the tip
+
+`audit_post.py --scene j:KIND --nb 34`, strikes every 8 blocks; GUARD **SAFE**, K 1.3, `0e7c945`.
+
+| GUARD | kind | ENTRY | hits started | our part ends against P - TAIL |
+|---|---|---|---|---|
+| SAFE | CYMBAL | 106,000 | 4 of 4 | -126,240 |
+| SAFE | CYMBAL | 140,000 | **4 of 4** (0 of 4 before) | -91,650 |
+| SAFE | CYMBAL | 180,000 | **0 of 4** | -118,803 |
+| SAFE | HAT | 150,000 | 4 of 4 | -100,824 |
+| SAFE | HAT | 160,000 | **4 of 4** (0 of 4 before) | -90,234 |
+| SAFE | HAT | 200,000 | **0 of 4** | -98,803 |
+
+Your `jkept` numbers reproduce. The line has moved from 106,800 to about 163,000 for CYMBAL (half the table,
+56,500, more) and from 149,800 to about 185,000 for HAT; by its measured strike a CYMBAL (68,900) fits up to
+about 190,000 and a HAT (50,300) to about 209,000. So a band of about 25,000 cycles of ENTRY is left for each
+where the hit fits and is refused. K 2 and OFF: started and stopped by me for time (the batch was eight runs);
+not measured on the tip.
+
+## 4. F48. Four SILT tracks: the last-walked strike is refused with room for it, and the track never plays again. Function; SAFE (LOOSE not run); OFF plays it. Q-R-20's shape
+
+- **Smallest reproduction** (`audit_post.py --scene s4 --every 30 --nb 100 --entries 120000 --gmode 0 --poke-t 3`;
+  new this pass: `sN` is N SILT tracks on the default panel, notes a fourth apart, all struck on the strike
+  blocks 2, 32, 62, 92). A held SILT voice costs 31,750 to 32,250 a block, its strike block 33,700.
+
+| GUARD | ENTRY | tracks 0 to 2 | track 3 (walked last) | our part ends | 
+|---|---|---|---|---|
+| **SAFE** | 120,000 | every note | **sounds on blocks 25 to 32, then never again: 0 of 3 later notes** | 286,700 with four voices; 258,000 with three (-80,000) |
+| **OFF** | 120,000 | every note | **every note** (one block out after the strike at 92) | 290,786 (-47,881) |
+| SAFE | 128,000 | every note | 2 blocks, then never | 264,300 with three |
+| OFF | 128,000 | every note | never (left out on every block; by reading, it is reached past LIMIT) | 267,609 |
+| SAFE, a kept SILT strike asked half (tried, +34 bytes) | 120,000 | every note | the note at 32 one block late; **the note at 62 lost**; the note at 92 one block late | 292,611 (-46,056) |
+
+- **Cause, from the rows.** On a strike block the fourth voice is reached at 253,900 to 257,400. Its strike is
+  asked LIGHT_FLOOR (30,000) and must end by the strike's line (`budget_strike`: halfway between LIMIT and
+  HARD; about 276,200 if LIMIT is the 255,400 that `tail_limit`'s rule gives; I did not read LIMIT): 283,900
+  does not. It is kept for up to six blocks and asked the same each block, then dropped (SKIPS 4 -> 8
+  -> 11). While it is kept it is left out, three blocks in a row, so STEAL_SHORT stops the slot until its next
+  note, which is refused the same way. The voice's real strike block is 33,700 and would end at 287,600 to
+  291,100, under HARD (297,081). SILT has its own deadline (`silt/program.py` `deadline()`), so a wrong guess
+  is cut, as FASCIA's and JUNCTION's.
+- **Why "a different track each time" on a unit:** the walk is newest first by age x 16 + slot; four trigs on one
+  step tie on age and the highest slot is last. Trigs a step apart make the oldest note's track last.
+  (`--stagger` is in the script for that; not run.) "Transposed up a step": not reproduced, no cause named.
+- **The second line, TRIG_ROOM (40,000).** With the half floor, the note at block 62 is still lost: the voice is
+  reached at 257,382 and a strike may not begin after HARD - 40,000 = 257,081 (301 cycles late). A SILT strike
+  costs 33,700; 40,000 is JUNCTION's size.
+- **Fix, in the order I would take it.** (1) F46's fix for SILT: a kept strike asked half (`guard.kept_floor`
+  as SILT's `floor_code` in the trial; +34 bytes; one helper could serve FASCIA's and JUNCTION's kept strikes
+  too). (2) TRIG_ROOM by machine: the slot's floor, not 40,000 for all (R13 already holds the floor where
+  TRIG_ROOM is subtracted: a register for a constant, about +2 instructions). (3) Under stage 2: SILT's strike
+  measured, as FASCIA's (F30) and JUNCTION's are; then it is asked 33,700 x K and neither guess is needed.
+- **The scene that holds it:** `s4` as a runner step: four SILT tracks, a note each every 30 blocks, ENTRY
+  120,000, TAIL 328,000: every track starts every note on SAFE (today: track 3 starts 0 of 3).
+- **Harness limits.** ENTRY 120,000 is my choice (the tester's FUNC line is not in the bench). Measured: at
+  100,000 SAFE and OFF both play all four; at 120,000 only OFF does; at 128,000 neither. By the arithmetic SAFE's
+  refusals begin near 109,000 at this K and TAIL, so the band where the two settings differ is roughly 109,000
+  to somewhere between 120,000 and 128,000 here; I did not find its edges. The first note of each slot waits 24 blocks (the lines' clear), so the first cycle is not the
+  steady state; the table's later notes are.
+
+## 5. F47. A SILT voice let in on a stale WHOLE is cut by its own deadline on every block: a buzz at the block rate. Sound; SAFE (OFF does not do it; LOOSE not run); measured on the tip, the releases that carry it not checked
+
+- **Smallest reproduction** (`--scene s4 --every 48 --nb 60 --entries 140000 --gmode 0 --poke-t 3`): four SILT
+  tracks, the frame too full for the fourth (140,000 + 35,600 + 4 x 31,800 is past HARD).
+
+| GUARD | track 3, blocks 25 to 49 | KILLS | track 3's largest step at a block edge / the note's peak | our part ends |
+|---|---|---|---|---|
+| **SAFE** | **entered at 273,023 and cut at 298,039 on all 25 blocks**; WHOLE[3] reads 4,690 on every one | +25 | **0.50 to 0.99** (track 2: 0.005 to 0.07) | 300,800 to 302,656 (-36,011) |
+| **OFF** | left out on every block (SKIPS +1 a block); silent | 0 | 0 | 275,000 to 279,582 |
+| SAFE, `DEAD_RAN` for every stamp (tried, **+10 bytes**) | cut once (block 25), WHOLE 22,052 after, left out from block 26; stopped by STEAL_SHORT | +1 | one block | 275,200 after the first |
+
+- **Cause.** `killed()` in `_around_shared` keeps a cut block's cost as the slot's last WHOLE ("a cut runs to the
+  deadline, which says how full the frame was, not what the voice costs", 2G-B1). `DEAD_RAN` (F35/F36) made what
+  the voice ran a floor of that for FASCIA only. Here WHOLE is 4,690: the cost of the blocks on which the voice
+  waited for its lines to clear. The sounding test asks 1.25 x 4,690 at 273,000 and lets it in; it costs
+  31,800; SILT's deadline cuts it at HARD and fades the block's last sample in 8 samples; DEAD_RESUME plays it on
+  next block (`DEAD_RUN` is 1 << 30); WHOLE is still 4,690. So the word that must rise never does: F45's mirror.
+- **When a unit meets it.** A SILT note that starts sounding without a strike test at its real cost: the first
+  note of a slot after it becomes SILT (24 blocks of clear, measured here), and by reading
+  (`silt/live.py` `note()`) a note whose MATERIAL differs from the one sounding (the old one fades, the lines
+  clear, the note waits). Then it lasts until the next strike on any track, 25 blocks here, a whole long note on
+  a pad. JUNCTION: its strike is tested at the table, so I expect it rarely; not run.
+- **Fix tried:** the else-arm of the FASCIA test in `killed()`: `R9 = MAX(R9, R8)` for the other stamps
+  (`DEAD_RAN_ALL` in the trial diff). +10 bytes of fascia.asm. Your comment there says JUNCTION's and SILT's short
+  notes then end after a few blocks left out (`dkept`); that is what the table's third row shows, and it is the
+  better of the two sounds. Your `dkept` step should be run with it; I did not.
+- **The scene that holds it:** the reproduction as a runner step, asserting KILLS rises by at most 2 over blocks
+  25 to 49 on SAFE.
+- **Also seen in these rows, SAFE, not chased:** on the first sounding block at ENTRY 128,000 four voices let in
+  on WHOLE 4,690 end our part at 300,580, 3,500 past HARD with no kill (SILT checks at samples 8, 16 and 24; the
+  last 8 are unchecked). Inside P - TAIL by 38,000.
+
+## 6. Stage 2's two rules, tried in the generator: +52 bytes
+
+The seventeenth report's section 9 said stage 2 is (1) let the new note in on its real cost and (2) end the old
+voice it displaced, once. Both are now switches in a scratch tree (`docs/audit/data/report18_trial_switches.diff`;
+off in the diff):
+
+- `FKEPT_HALF`: in `fascia_floor`, a strike struck again as kept (KEPT_NOW) is asked half. +34 bytes.
+- `STEAL_STRUCK = 2`: in `skipped()`, `steal_at` is 2 while TRIGPREV says a slot was struck within STRIKE_QUIET
+  blocks; SHORT_STAMPS keep STEAL_SHORT. +18 bytes (the shared walk's `skipped()` is emitted once).
+
+Two vibraphones on two tracks, the first struck at block 2 at ENTRY 60,000 (risen by block 6), the second at
+block 20 (`--scene ff --every 400 --cstrike 20 --e0 60000 --rise 6`). GUARD **SAFE**.
+
+| tree | ENTRY | the first (older) note | the second (new) note | our part ends |
+|---|---|---|---|---|
+| `0e7c945` | 145,000 | whole, to the end (62 of 64 blocks) | **never starts** | 245,701 (-92,966) |
+| both switches | 145,000 | **ends: heard to block 21, silent from 22** | **starts at block 21, whole to the end** | 260,313 (-78,354) |
+| all four trial switches | 110,000 (both fit) | whole | whole, on its strike block | 286,290 (-52,377) |
+
+- That is the owner's rule (2026-12-11, option a) on this scene: the new note is one block (0.67 ms) late, the
+  oldest leaves through CLICKLESS's fade one block later and stays out until its next note.
+- **What it does not settle.** (a) D1: with drums striking all the time TRIGPREV is always set, so a held chord
+  that is left out twice is ended (your `jorgan` at K 3 with STEAL_AT 2); the released-first test is one more
+  read and is not in the trial. (b) The fade is one block from LASTS; "a short fade" may want more, to be heard
+  in a render first. (c) It is FASCIA's strike only; SILT's is F48, JUNCTION's is `KEPT_HALF`; one helper for
+  the three would be smaller than three copies. (d) The victim is whichever older voice the last resort reaches
+  first on two blocks, which is the oldest that does not fit, not always the oldest of all.
+- **Not run with it:** your own steps (`jorgan`, `fsingle`, `fwhole`, `jkept`, `grest`, `qr12`, `dcrush`); K 2;
+  LOOSE; OFF (the rule is in `skipped()`, which OFF's path reaches by reading: to check).
+
+**All four trial switches together** (`FKEPT_HALF`, `STEAL_STRUCK` 2, `DEAD_RAN_ALL`, `SKEPT_HALF`): fascia.asm
+159,680 -> 159,776 bytes, the image 1,044,562 -> 1,044,658 (**+96; 3,917 free**). GUARD SAFE: the SILT scene at
+120,000 is the half-floor row of section 4 unchanged (`STEAL_STRUCK` does not touch SILT: SHORT_STAMPS keep
+their own count); the SILT scene at 140,000 is section 5's third row unchanged (1 cut block).
+
+## 7. Q-R-19 (twelve ORGAN tracks), first run: the dropouts and "OFF plays fewer" reproduce; the crackle does not. F50 (function; OFF): OFF leaves voices out at LIMIT that SAFE runs up to HARD
+
+`audit_post.py --scene o12 --every 44 --nb 90 --entries 90000` (new: `oN` is N ORGAN tracks on `jorgan`'s held
+pipe organ preset, notes a tone apart, all struck on blocks 2 and 46). The last voice costs 16,900 to 17,300 a block; twelve
+cost about 194,000 after our fixed 38,000 (the 60,000 run), so they fit only below ENTRY about 65,000 at this K and
+TAIL.
+
+| GUARD | ENTRY | tracks that play their whole note | the others | KILLS | our part ends |
+|---|---|---|---|---|---|
+| SAFE | 60,000 | 12 of 12 (tracks 10 and 11 one block late; track 9 out for one block) | | 0 | 292,100 (-46,567) |
+| **SAFE** | 90,000 | **10 of 12** | tracks 6 and 7: two blocks at each strike, then silent for the note | 0 | 289,100 to 293,901 (-44,766) |
+| **OFF** | 90,000 | **8 of 12** | four tracks: two blocks, then silent (4 to 7 on the first note; 5 to 8 on the second) | 0 | 258,000 to 262,300 (**35,000 under HARD**) |
+
+- **The dropouts on SAFE are the frame being full:** two voices do not fit and the same two are left out on every
+  block (SKIPS +2 a block); nothing is cut and nothing runs late. Which two: the four tracks refused on the strike
+  block start a block later, so they are the newest and are walked first; the last two of those that started on
+  time are the ones left out. Stage 2's question (which voice goes) in one picture.
+- **F50, OFF plays fewer.** OFF leaves a sounding voice out once the clock is past LIMIT; SAFE under BUDGET runs
+  it while now + WHOLE is under HARD. With a long stock tail the two lines are about 40,000 apart: two ORGAN
+  voices. This is the tester's "OFF seems to play fewer notes"; REUSE (fewer voices allocated) would hide it. It
+  is also the note I left unmeasured at the end of the seventeenth report. Fix, not tried, no byte count: OFF's
+  sounding test at HARD with WHOLE for the machines that have no deadline of their own (what SAFE does), keeping
+  "nothing expected" for strikes. Scene to hold it: this one, asserting OFF plays at least as many tracks as SAFE.
+- **The crackle on SAFE and LOOSE: not reproduced.** No voice is cut (ORGAN has no deadline), our part ends under
+  HARD on every block, and the edge-step measure shows no block-rate pattern on the tracks that play. What I did
+  not run and where it could be: ENTRY moving from block to block (a real project's stock load is not constant,
+  so the two left-out voices would change from block to block: in and out at the block rate is the crushed sound
+  of v0.48's report); LOOSE; twelve notes not struck together. **Harness limit:** my ENTRY is one constant per
+  run.
+
+## How it was measured
+
+The auditor's bench rebuilt in this container (16:57 to 17:02 ET; the SHARC side only). `rift` and `rift2`: two
+scratch worktrees at `0e7c945`; `rift2` carries the trial switches and was regenerated for each row that names
+one; nothing of it is committed but the diff. New: `scripts/audit_dead_reverb_init.py`; `scripts/audit_post.py`
+gains scene `sN` (N SILT tracks), `--stagger`, and per-track peaks, trailing zeros and edge steps. Data:
+`docs/audit/data/dead_reverb_init_0e7c945.json`, `f45_tight_*`, `f46_*_k1.3_g0_0e7c945.json`, `qr20_s4_*`,
+`f47_s4_safe_DEAD_RAN_ALL.json`, `st2_ff_safe_*`, `qr19_o12_*`, `report18_trial_switches.diff`. A cell of `s4` (60 blocks):
+2 minutes; `o12` (90 blocks): 2 minutes; engine init: 108 s.
+
+## Where the audit stands (18:20 ET)
+
+Fifty findings in eighteen reports. Waiting for a decision: F47, F48, F49, F50, and the trial of stage 2's two
+rules. Under the limit.
+
+Direction 3: Q-R-20 has a reproduction and a cause (F48); Q-R-19's dropouts and its OFF half have one (section
+7, F50), its crackle does not; the JUNCTION item's remaining band is measured (section 3). Not touched: Q-R-10,
+the click when switching (F11), the silent sample after CLEAR + reload, the loud +Drive preview, the
+"transposed" half of Q-R-20. The long task: not touched.
+
+Next pass: whatever answers these; `o12` with ENTRY moving block to block and on LOOSE (the crackle); `s4` with
+`--stagger` (which track is dropped) and at K 2; the stage 2 switches under your own steps (`jorgan`, `grest`,
+`qr12`, `dcrush`) and on OFF; F45's retry with two held voices out at once; then direction 3's untouched items.
