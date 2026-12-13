@@ -28,7 +28,8 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
-| **v0.56** | 2026-12-10 | MSTR DRIVE TAPE (airwindows Tape into ClipSoftly) in LONGHAND's place; the drive's glide off the recorder's stage; a rested voice tested against HARD; more DSP room | `builds/v0.56-TAPE/` | yes |
+| **v0.57** | 2026-12-12 | STEADY: a playing voice kept while the frame has room (much less ducking); ringing tails kept a second; the sanitizer on the sample machines and the plate; FUNC lines LO, DROP, WIPE, TAIL | `builds/v0.57-STEADY/` | yes |
+| v0.56 | 2026-12-10 | MSTR DRIVE TAPE (airwindows Tape into ClipSoftly) in LONGHAND's place; the drive's glide off the recorder's stage; a rested voice tested against HARD; more DSP room | `builds/v0.56-TAPE/` | yes |
 | v0.54 | 2026-12-09 | JUNCTION strikes expected at their own measured cost; MSTR DRIVE per project; start-up settings by bit | `builds/v0.54-STRIKE/` | yes |
 | v0.53 | 2026-12-08 | no clicks under load; HAT at half rate, JUNCTION QUAL ECO by default; MSTR DRIVE LONGHAND on the overdrive knob; the pool asks the library; idle tracks lighter | `builds/v0.53-SMOOTH/` | yes |
 | v0.52 | 2026-12-08 | MASTER SLICES (a soft clipper on the master); SLICE zoom 16x finer about the point moved last; cheaper repeated JUNCTION hits; late strikes kept, deadline fades resumed | `builds/v0.52-SLICES/` | yes |
@@ -78,6 +79,61 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.57 · STEADY
+
+- **File:** `RIFT_v0.57_STEADY_OS1.11.syx` (`builds/v0.57-STEADY/`)
+- **sha256:** `85dc52c3ee18eec35234776e2b7e66a2bd7a31d516aeef5b9eac74d9bd73b989`
+- **Gated:** 2026-12-12 19:46, `CLEARED TO FLASH`
+- **Source:** `e1ac765f9` (this repository; frozen as `rc/v0.57`)
+
+The first release of the stability month (the owner's feature freeze, 2026-12-10). No new features.
+
+**Changes**
+
+*The guard keeps a playing voice playing* (the voice budget, stage 1; the owner's 2026-12-11 pattern: six JUNCTION
+tracks and a 4-note ORGAN chord ducking in the drums' rhythm)
+- With `guard.BUDGET` (on), a voice already sounding is tested only against the hard deadline (HARD), at its last whole
+  block's cost plus a quarter (the Stability Auditor's F23; LOOSE without the quarter). It is no longer thinned while
+  the frame still has room. v0.56's rest cadence stays for a real overload. A strike is tested as before.
+- The runner's `jorgan` (the owner's pattern) keeps the chord whole at K 2, where v0.56 took it out for 32 blocks.
+  `f23` (SPALL, CONTOUR, STRATA and ORGAN whose cost jumps mid-note) ends our part before P - TAIL on every block.
+
+*Ringing tails* (the auditor's F21, F26)
+- A released voice is ended for silence only after it has been quiet for about a second (QUIET_N 1,500 blocks), not
+  43 ms. The count falls when the walk is short of time.
+
+*Safety* (the auditor's F9, F10; REVIEW-v0.57 W-B1)
+- The sanitizer covers the sample machines (ONESHOT, STRETCH, REPITCH, GRID, SLICE, FLEX) and the plate reverb: a
+  non-finite or runaway block is cleared, and the plate's tank clears itself (no reboot needed).
+- A SILT voice wiped by the sanitizer clears its delay lines on its next note.
+- Every wipe is counted (WIPE on the FUNC line).
+
+*RIFT SETTINGS, [FUNC] held*
+- `TRK  LIM  LO`, `ENT  WST  DRP` and `DEAD  WIPE  TAIL`: LO is the lowest LIMIT since FUNC was pressed, DRP the
+  notes that could not start, TAIL the stock's measured work after ours. A photo of these lines on a project that
+  fades or drops notes tells us why.
+
+*Memory* (`scripts/sharc_memmap.py`, `docs/memmap.json`, `docs/memmap-footprint.json`; a gate step)
+- Every SHARC runner part runs under the memory checker. A word written by two parts of the code that is not on the
+  reviewed list fails the gate. It finds LONGHAND's v0.55 bug both ways it happened.
+
+**Tests after flashing (5 minutes)**
+
+1. The owner's pattern: six JUNCTION tracks on a beat and a 4-note ORGAN chord, GUARD SAFE. The chord should hold
+   steady through the drums, with no tremolo.
+2. A long STRATA or ORGAN release: it should ring out whole, even with the track's level turned down for a moment.
+3. Hold [FUNC] on RIFT SETTINGS while a busy project plays: three lines (TRK/LIM/LO, ENT/WST/DRP, DEAD/WIPE/TAIL).
+
+**Known issues**
+
+- **FASCIA on a busy unit:** on some units one FASCIA track starts no notes on SAFE or LOOSE (it plays on OFF). This is
+  reproduced in the runner: the stock leaves RIFT little DSP time there. Use GUARD OFF for FASCIA until v0.58. A
+  photo of the FUNC lines (TAIL) from such a unit settles the fix.
+- **CONTOUR**, below B3 with FDBK 3-5 on some patches: a burst, then silence (a rescue that never comes). Fixed in
+  v0.58. Until then: a note at C4 or above, or FDBK 2 or 6+.
+- Still open: Q-R-10 (MAIN records nothing with USB attached), Q-R-14 (VOLUME before/after the drive), the JUNCTION
+  hats/cymbals glitch, the click when switching machines.
 
 ## v0.56 · TAPE
 
