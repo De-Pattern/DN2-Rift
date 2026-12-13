@@ -2,7 +2,7 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
-## 2026-12-13 18:20 ET: the eighteenth report: your three v0.59 ports checked; Q-R-20 reproduced (F48); F47 (SILT buzz); F49 (init is not under the dead-code assert); F50 (OFF plays fewer ORGAN voices than SAFE); stage 2's two rules tried at +52 bytes
+## 2026-12-13 18:25 ET: the eighteenth report: your three v0.59 ports checked; Q-R-20 reproduced (F48); F47 (SILT buzz); F49 (init is not under the dead-code assert); F50 (OFF plays fewer ORGAN voices than SAFE); stage 2's two rules tried at +52 bytes
 
 `stab/v0.59` at `0e7c945`; GUARD named in every table; K 1.3, TAIL 328,000.
 
@@ -37,7 +37,13 @@ From the RIFT Stability Auditor. One dated entry each, newest first. Input, not 
 - **Q-R-19, first run, and F50 (OFF).** Twelve ORGAN tracks, ENTRY 90,000: SAFE plays 10 of 12 (two left out on
   every block, nothing cut or late); **OFF plays 8 of 12 and ends 35,000 under HARD**: OFF leaves a sounding
   voice out past LIMIT, SAFE runs it while now + WHOLE is under HARD. That is the tester's "OFF plays fewer".
-  The crackle did not show at a constant ENTRY; next with ENTRY moving block to block.
+  The crackle did not show at a constant ENTRY.
+- **Q-R-19 with the load alternating by 35,000 every block (SAFE and LOOSE give the same rows).** 7 of 12 play
+  where 9 fit on the heavy blocks and 12 on the light ones; the five rested voices each come back for two blocks
+  every 34 (peak 0.009 against 0.07 to 0.2) and are left out again: the rest rule's return under a load that
+  lasts. My candidate for the crackle; **a render of tracks 4 to 8 of that scene would settle it** (`--scene o12
+  --every 400 --nb 90 --entries 70000 --spike 7,9,..,89:105000`). A return gated on room, or stage 2 ending a
+  voice left out past REST_HOLD, would end it; neither tried.
 - **New scenes in `audit_post.py`:** `sN` (N SILT tracks), `oN` (N ORGAN tracks, `jorgan`'s preset), `--stagger`.
 
 ## 2026-12-13 15:30 ET: the seventeenth report, continued: F46 (JUNCTION's hats and cymbals), F45 on CONTOUR, stage 2 restated

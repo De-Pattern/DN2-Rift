@@ -3155,7 +3155,7 @@ expected; on SAFE under BUDGET it is run while now + WHOLE is under HARD. For a 
 (a HAT's ring at ENTRY 220,000, TAIL 328,000) OFF leaves it out where SAFE's arithmetic would run it. OFF is the
 testers' workaround, so it may be worth a line in the notes; I did not measure the band.
 
-# Eighteenth report, 2026-12-13 16:56 to 18:20 ET: v0.59's three ports checked (the dead core, F45, F46); Q-R-20 reproduced with a cause (F48: SILT's last-walked strike is refused with room, SAFE drops the track, OFF plays it); F47 (a SILT voice cut by its deadline on every block: a block-rate buzz, 25 blocks in a row); F49 (no gate part runs the DSP's init under the dead-code assert; run here: 0 hits); stage 2's two rules tried: +52 bytes, the new note plays and the oldest ends; Q-R-19's first run (F50: OFF plays fewer voices than SAFE)
+# Eighteenth report, 2026-12-13 16:56 to 18:25 ET: v0.59's three ports checked (the dead core, F45, F46); Q-R-20 reproduced with a cause (F48: SILT's last-walked strike is refused with room, SAFE drops the track, OFF plays it); F47 (a SILT voice cut by its deadline on every block: a block-rate buzz, 25 blocks in a row); F49 (no gate part runs the DSP's init under the dead-code assert; run here: 0 hits); stage 2's two rules tried: +52 bytes, the new note plays and the oldest ends; Q-R-19's first run (F50: OFF plays fewer voices than SAFE)
 
 A firing at 16:56 ET with no message, a minute after `0e7c945` ("TAKEN-stability: report 17 decided"). Measured on
 `stab/v0.59` at `0e7c945` (the tip; the DSP objects regenerate byte for byte; image 1,044,562 of 1,048,575, 4,013
@@ -3200,7 +3200,9 @@ Nothing built, nothing flashed. Trial changes lived in a scratch worktree only.
   block instead of 25.
 - **Q-R-19 (twelve ORGAN tracks), first run.** ENTRY 90,000: SAFE plays 10 of 12 (the frame is full: two voices
   left out on every block, nothing cut, nothing late); **OFF plays 8 of 12 with 35,000 cycles unused under HARD
-  (F50)**: OFF's line is LIMIT, SAFE's is HARD. The crackle is not reproduced.
+  (F50)**: OFF's line is LIMIT, SAFE's is HARD. **With the load alternating block to block, SAFE and LOOSE alike
+  hold 7 of 12 where 9 fit, and each of the five left out comes back for two blocks every 34 at about -20 dB
+  (section 8): my candidate for the crackle, not yet heard.**
 - **Stage 2, tried rather than argued (+52 bytes for both rules).** Two vibraphones, SAFE, ENTRY 145,000: on the
   tip the old note rings on and the new one never starts; with a kept FASCIA strike asked half its floor and
   `steal_at` 2 under TRIGPREV, **the new note starts one block late and the old one ends one block after that,
@@ -3412,12 +3414,39 @@ TAIL.
   is also the note I left unmeasured at the end of the seventeenth report. Fix, not tried, no byte count: OFF's
   sounding test at HARD with WHOLE for the machines that have no deadline of their own (what SAFE does), keeping
   "nothing expected" for strikes. Scene to hold it: this one, asserting OFF plays at least as many tracks as SAFE.
-- **The crackle on SAFE and LOOSE: not reproduced.** No voice is cut (ORGAN has no deadline), our part ends under
+- **The crackle on SAFE and LOOSE: not in this scene (see section 8 for the next one).** No voice is cut (ORGAN has no deadline), our part ends under
   HARD on every block, and the edge-step measure shows no block-rate pattern on the tracks that play. What I did
   not run and where it could be: ENTRY moving from block to block (a real project's stock load is not constant,
   so the two left-out voices would change from block to block: in and out at the block rate is the crushed sound
   of v0.48's report); LOOSE; twelve notes not struck together. **Harness limit:** my ENTRY is one constant per
   run.
+
+## 8. Q-R-19 again, the load moving from block to block: SAFE and LOOSE alike hold 7 of 12 where 9 fit, and each voice left out comes back for two blocks every 34. A candidate for the crackle; sound; not a finding number until it is heard
+
+`--scene o12 --every 400 --nb 90 --entries 70000 --spike 7,9,...,89:105000`: twelve ORGAN tracks struck at block 2,
+ENTRY 70,000 on the even blocks and 105,000 on the odd ones from block 7 (a stock load that alternates by 35,000
+cycles). `0e7c945`.
+
+| GUARD | tracks playing throughout | the other five (4 to 8) | SKIPS | our part ends |
+|---|---|---|---|---|
+| **SAFE** | 7 of 12 | out from block 12 (track 8 from block 4); **back for two blocks at 44-45 and 78-79 (track 8: 36-37, 70-71), peak 0.009 against the note's 0.07 to 0.2**, then out again | +5 a block | 224,300 to 226,000 (even blocks), 259,100 to 260,900 (odd): **36,000 and 71,000 under HARD** |
+| **LOOSE** | the same 7 | the same blocks | the same | 289,347 worst, as SAFE's 289,369 |
+
+- **What fits and what plays.** A voice costs about 17,000. On the odd (heavy) blocks seven voices end at
+  259,600 and the sounding test (now + 1.25 x WHOLE under HARD) would pass an eighth and, by 1,000 cycles, a
+  ninth; on the even blocks all twelve fit. Seven play.
+- **Why, from the rows.** The five were left out on two heavy blocks soon after the load began, so the rest rule
+  holds them REST_HOLD (32) blocks whatever the room. They come back on a light block (SKIPS +1 on block 43,
+  WHOLE measured at 15,623), are left out on the next heavy block, which is a second gap inside REST_ARM, and
+  rest again. So under a load that alternates, a rested voice is in 2 blocks of 34: a 1.3 ms piece of its note
+  at about -20 dB every 23 ms, five tracks here, four of them on the same blocks.
+- **Is that the tester's crackle?** It is periodic, it is on SAFE and LOOSE alike (his words), and OFF has no
+  rest rule. I have not heard it: a render of tracks 4 to 8 of this scene would say. I call it a candidate.
+- **What would end it:** stage 2's victim rule (a voice left out past REST_HOLD is ended, as you wrote for F45
+  on the other machines), or the return gated on room (come back only if now + WHOLE is under HARD on the block
+  it would return: one compare where `back()` is taken). Neither tried.
+- **Harness limit:** a square wave of ENTRY is my invention; a unit's stock load moves less regularly. Not run:
+  smaller swings, a swing every N blocks.
 
 ## How it was measured
 
@@ -3426,19 +3455,20 @@ scratch worktrees at `0e7c945`; `rift2` carries the trial switches and was regen
 one; nothing of it is committed but the diff. New: `scripts/audit_dead_reverb_init.py`; `scripts/audit_post.py`
 gains scene `sN` (N SILT tracks), `--stagger`, and per-track peaks, trailing zeros and edge steps. Data:
 `docs/audit/data/dead_reverb_init_0e7c945.json`, `f45_tight_*`, `f46_*_k1.3_g0_0e7c945.json`, `qr20_s4_*`,
-`f47_s4_safe_DEAD_RAN_ALL.json`, `st2_ff_safe_*`, `qr19_o12_*`, `report18_trial_switches.diff`. A cell of `s4` (60 blocks):
+`f47_s4_safe_DEAD_RAN_ALL.json`, `st2_ff_safe_*`, `qr19_o12_*` (`_alt_` for section 8), `report18_trial_switches.diff`. A cell of `s4` (60 blocks):
 2 minutes; `o12` (90 blocks): 2 minutes; engine init: 108 s.
 
-## Where the audit stands (18:20 ET)
+## Where the audit stands (18:25 ET)
 
 Fifty findings in eighteen reports. Waiting for a decision: F47, F48, F49, F50, and the trial of stage 2's two
 rules. Under the limit.
 
 Direction 3: Q-R-20 has a reproduction and a cause (F48); Q-R-19's dropouts and its OFF half have one (section
-7, F50), its crackle does not; the JUNCTION item's remaining band is measured (section 3). Not touched: Q-R-10,
+7, F50), its crackle has a candidate to be heard (section 8); the JUNCTION item's remaining band is measured
+(section 3). Not touched: Q-R-10,
 the click when switching (F11), the silent sample after CLEAR + reload, the loud +Drive preview, the
 "transposed" half of Q-R-20. The long task: not touched.
 
-Next pass: whatever answers these; `o12` with ENTRY moving block to block and on LOOSE (the crackle); `s4` with
+Next pass: whatever answers these; section 8's scene with smaller and slower swings, and the gated return tried; `s4` with
 `--stagger` (which track is dropped) and at K 2; the stage 2 switches under your own steps (`jorgan`, `grest`,
 `qr12`, `dcrush`) and on OFF; F45's retry with two held voices out at once; then direction 3's untouched items.
