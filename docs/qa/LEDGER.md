@@ -110,3 +110,5 @@ H-C3), after v0.51's HIT_CACHE loops and v0.52's O2 (MET's cache words in L2): K
 26,469; SNARE WIRE 127 46,437 / 29,402; HAT 53,991 / 35,803; CLAP 47,952 / 28,683; CLAP REBD 127 CLMP 127 52,530 /
 32,690; CYMBAL 61,138 / 43,008; CYMBAL RING 127 (the plunk) 67,305 / 48,814; TOM 36,979 / 19,530. Against v0.48 METAL's
 HAT 74,248 / 52,356 and CYMBAL RING 127 95,278 / 75,172: about 27 % and 29 % fewer on the strike. Steps, not cycles.
+
+v0.58 (rc, `bd8758a8`), the review's count, 2026-12-13 (`REVIEW-v0.58.md`): objects from `sharc_code.json` against `baseline/engines-v0.57`: `fascia` 159,100 -> 159,608 bytes (+508), `smp` 25,034 -> 25,070 (+36), `perc` 10,632 -> 10,638 (+6), the others unchanged; all objects 216,414 -> 216,964 (+550); the image's room not counted by the review (the build session's: 1,048,402 of 1,048,575, 173 spare). **No cycle was measured by the review** (no runner in its session). Rows the build session owes: a FASCIA block with the deadline checked every sample of the driven body and of WATR (`DEAD_GATES`) against v0.57's; the FUNC line's unit 45 in the link packet.
