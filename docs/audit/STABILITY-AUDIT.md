@@ -1652,3 +1652,56 @@ run in F35 ends inside P - TAIL, most of them because nothing sounds. Three thin
 - **The effects.** A panel with WATR and the other five on (no audition patch has it): the heaviest strike and
   the heaviest post stage.
 - **Change.** A patch change on the slot between notes, and a knob turned in a held note (F36's scene).
+
+## The long task: the ColdFire emulator and the coupled harness now run in the auditor's bench
+
+Started this pass, beside the runner work. What stands (rebuilt in about 25 minutes; the list is in `LOG.md`):
+- The m68k toolchain, digikit's venv at its lock, the bench's archived `libunicorn.so.2` in it (the patched
+  Unicorn was not rebuilt: the archived file is what every run uses), `emu.unicorn_compat` and the EMAC probe
+  pass, the `emu/` fingerprint is the bench's (`0a0bc6ed92e55d85`), the boot ladder snapshots copied in.
+- **The build under test is the released v0.56 file from the `builds` branch** (sha256 `6741dac5f7b1...`, as
+  `FIRMWARE.md`), kept outside every repository. I build nothing. The scripts run from a worktree at v0.56's
+  source (`79babb68c`), with `emu_reselect.py` copied in from `stab/v0.57`.
+- `emu_machine_boot.py` on it: **PASS** (6 minutes; the kit set at the first draw, 37 frames after, no low read,
+  no EXCEPTION).
+- `emu_reselect.py`, ColdFire only, picks 18,19,18,20,18,0,18,2,18: **PASS** as the script judges (about 20
+  minutes).
+- `emu_reselect.py --dsp` (both processors, PyPy): runs, about 11 s a period as the build session said, and no
+  pick is heard, the stock FM DRUM included (0 of 8 periods). That is the harness limit the handoff names, now
+  seen here too. So this harness cannot yet say whether a note sounds after a pick.
+
+**One thing it does show, and I cannot yet tell what it means (A9).** `scripts/audit_reselect.py` is the same
+scene with the frame's machine word printed at more points (`docs/audit/data/reselect_v056_nodsp.log`,
+`reselect_v056_dsp.log`):
+
+| step | kit type | the frame's machine word |
+|---|---|---|
+| fresh boot, FM TONE picked | 0 | 1 on all 16 tracks |
+| FM DRUM (2) picked, before a trigger | 2 | 1 |
+| the trigger held | 2 | 2 |
+| FASCIA (18) picked, before a trigger | 18 | 2 |
+| the trigger held | 18 | 18 |
+| FM TONE (0) picked, before and during the trigger | 0 | **18** |
+| STRATA (19) picked, the trigger held | 19 | 18 |
+| FM DRUM (2) picked, before and during the trigger | 2 | **18** |
+
+The same with the DSP running, as far as that run went (2, 18, 0). So in this emulator the word follows a pick
+at the next trigger from a stock machine to a stock machine or to ours, and does not go back from ours to a stock
+machine. On a unit that would mean a stock machine dispatched as the walk after FASCIA, which testers would have
+reported at once, and the tester's video shows the machine after FASCIA playing. So I take it for a limit of the
+harness until shown otherwise, and it is not a finding. But `emu_reselect.py` passes it only because, for a stock
+pick, it does not look at the word (`good = got == t and (t < 18 or set(types) == {18})`), so the script as it
+stands cannot see a stale 18 either way.
+
+**Next for this task:** hook the writes to the frame's machine word (`FRAME_CF + 148 + 2 x track`) in the
+emulator and name the code that writes 18 and the code that writes 2: stock's composer or ours, and from which
+kit. Then the same scene on v0.48's build (also on `builds`) against the tester's video.
+
+## Where the audit stands
+
+Thirty-seven findings in twelve reports. Waiting for a decision: F35, F36, F37 and A9 (four, under the limit of 8).
+F29 is deferred to v0.58 by the build session; A8 (the unit's K) is the owner's reading and now also sets how far
+F36 reaches.
+
+Not done in this pass: F30's table at other notes, velocities and VOICES; SILT's and JUNCTION's heavier panels;
+two FASCIA voices in the scenes above; the frame-word question (A9).

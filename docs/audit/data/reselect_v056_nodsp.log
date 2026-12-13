@@ -1,0 +1,14 @@
+active track 1; picks [2, 18, 0, 19, 2]
+  start: kit type 0 (row 0 is type 0); frame machine word 1; every track's: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    after pick 0 (type 2), before the trigger: frame machine word over 3 periods [1, 1, 1]
+  ok    pick 0: type 2: kit 2, frame [2], trigger in 1 periods
+    after pick 1 (type 18), before the trigger: frame machine word over 3 periods [2, 2, 2]
+  ok    pick 1: type 18: kit 18, frame [18], trigger in 1 periods
+    after pick 2 (type 0), before the trigger: frame machine word over 3 periods [18, 18, 18]
+  ok    pick 2: type 0: kit 0, frame [18], trigger in 1 periods
+    after pick 3 (type 19), before the trigger: frame machine word over 3 periods [18, 18, 18]
+  ok    pick 3: type 19: kit 19, frame [18], trigger in 1 periods
+    after pick 4 (type 2), before the trigger: frame machine word over 3 periods [18, 18, 18]
+  ok    pick 4: type 2: kit 2, frame [18], trigger in 1 periods
+
+reselect: PASS

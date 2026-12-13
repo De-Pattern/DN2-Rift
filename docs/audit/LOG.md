@@ -7,6 +7,7 @@ the build session ports what it accepts by hand. To undo anything of the auditor
 
 | time (ET) | commit | what | why | what it changes |
 |---|---|---|---|---|
+| 19:15 | `54f07b4`, `6dd9f9f` and this one | Twelfth report appended (F35, F36, F37; A9); `TO-BUILD.md`; `scripts/audit_post.py` gains `--patch2/--swap`, `--panel/--panel2`, `--as-step`; `scripts/audit_reselect.py` (a logging copy of `emu_reselect.py`); `docs/audit/data/gates_*.json`, `reselect_v056_*.log`; this log. A firing at 17:28 ET, no message. New since the last row: `e1ac765` on `stab/v0.57`; `2e0ac81`, `32feaa9`, `1decc40`, `3f66b31`, `ab72b69` on `stab/v0.58`; `TAKEN-stability.md` (report 11 decided: F30 to F34 and the asks taken; F29 deferred); no reply doc. The SHARC bench rebuilt at `ab72b69` and used: objects reproduce, `test_guard_words` (4 passed), `audit_post.py` about 40 times on five trees (the tip; `FSTRIKE` off; `DEAD_GATES` and `FSTRIKE` off; `stab/v0.57`; v0.56), each its own scratch worktree under `/home/claude/dn2`, nothing of them committed. **The long task started:** the ColdFire emulator stands (below), `emu_machine_boot.py` passes on the released v0.56 file, `emu_reselect.py` runs with and without the DSP. **The pass ended here.** Next pass: whatever answers F35 to F37 and A9; the scene the build session adds for F30 (4) checked against F35's table; then the long task where it stopped: hook the writes to the frame's machine word (`FRAME_CF + 148 + 2t`) in `emu_coupled` and name the writer of 18 and of 2 (A9), then the same scene on v0.48's file from `builds`; and why no note is heard with `--dsp` (the stock FM DRUM is silent too: start from what `emu_coupled_thres.py` does to hear its tone) | the new commits checked in the runner; the long task | two scripts' options, one new read-only script, results; documents |
 | 14:50 | `ba6f427` (script, data), `ed73607` (the report) and this one | Eleventh report appended (F30 to F34; the edge handoff's three asks answered); `TO-BUILD.md`; `scripts/audit_post.py`, `scripts/audit_post_sweep_table.py`; `docs/audit/data/post_*.json`; this log. The scheduled 13:47 pass, no message. New since the last row: `2aae4d4`, `05c5fd9`, `c275b15` on `stab/v0.57` (= `rc/v0.57`); `stab/v0.58` up to `ea95b48`; `TAKEN-stability.md` (F26, F27, F29, A8 decided; F29's fix then turned off by `05c5fd9`); the project doc `claude/HANDOFF-rift-to-stability-auditor-edge-2026-12-12.md` (three asks). The SHARC bench rebuilt at `ea95b48` (about 15 minutes) and used: `fsingle`'s number reproduced; the proposal emulated; all 30 audition patches swept; SILT and JUNCTION measured. Three scratch trees regenerated and restored (`EDGE_FASCIA = True`; `BUDGET_STRIKE = False`); nothing of them committed. **The pass ended here.** Next pass: whatever answers F30 to F34; then F30's table at other notes, velocities and VOICES, and SILT's and JUNCTION's heavier panels (`audit_post.py --scene s`, `j:KIND`); then the long task, still not started: the ColdFire emulator and the coupled harness (digikit's patched Unicorn, the bench's boot ladder snapshots, the m68k toolchain; `setup.sh` from its uv section on). To reach it, start it first, beside the SHARC bench | the questions put to the auditor, answered in the runner | two new read-only scripts and results; documents |
 
 ## 2026-12-11
@@ -64,6 +65,37 @@ Commands used:
     ... scripts/audit_mswitch_tail.py --repo . --image ../Digitone_II_OS1.11.syx --blocks 80 --json OUT.json   # 3 min
     ... scripts/audit_mswitch_tail.py ... --blocks 40 --spike 300000 --cases spike
     ... scripts/sharc_memmap.py --out OUT.json --image ../Digitone_II_OS1.11.syx --steps stock --no-selmap   # 5 min
+
+**The ColdFire side (added 2026-12-12 17:45 to 18:00 ET; about 10 minutes beside the SHARC bench):**
+
+- `apt-get install gcc-m68k-linux-gnu gcc-13-m68k-linux-gnu cpp-13-m68k-linux-gnu binutils-m68k-linux-gnu cmake
+  python3.12 python3.12-venv git-lfs`.
+- `cd digikit && uv sync --frozen --python /usr/bin/python3.12`; the bench's `emulator/libunicorn.so.2` copied over
+  the venv's (the patched Unicorn is not rebuilt); `python -m emu.unicorn_compat` and the bench's
+  `tools/emac_fractional_probe.py` pass.
+- `setup.sh`'s `/mnt/d/01_Code/Z_Personal` links (digikit-up, the scripts, the stock .syx); the `emu/` fingerprint
+  checked (`0a0bc6ed92e55d85`).
+- `digikit/out/snapshots/dn2-1.11/`: the bench's `snapshots/dn2-1.11/*`, `.ladder.json`, and
+  `snapshots/candidates/ui800M-v014.snap`.
+- The build under test: `git show origin/builds:v0.56-TAPE/RIFT_v0.56_TAPE_OS1.11.syx` into `/home/claude/dn2/rel56/`
+  (sha256 checked against its gate record), its section 3 and stock's unpacked with `dnfw.firmware.load` (as
+  `ship_gate.py` does) into `rel56/build/` and `rel56/stock_section_3_MAIN_OS.bin`. Never committed.
+- A worktree at the build's source (`rift56` at `79babb68c`), `emu_reselect.py` copied in.
+
+Commands:
+
+    cd /home/claude/dn2/rift56
+    export DT2_SYX=/home/claude/dn2/Digitone_II_OS1.11.syx DT2_SECTIONS=../sec111 \
+           DT2_MAIN_IMG=../sec111/section_3_MAIN_OS.bin DNFW_EMU_FLAGS='{"weakptr": false}'
+    ../digikit/.venv/bin/python -u scripts/emu_machine_boot.py --build ../rel56/build \
+        --stock ../rel56/stock_section_3_MAIN_OS.bin --snapshot ../digikit/out/snapshots/dn2-1.11/boot400M.snap \
+        --types 29,28,...,5 --out ../rel56/machines-boot.snap --json ../rel56/machines-boot.json      # 6 min
+    ../digikit/.venv/bin/python -u scripts/audit_reselect.py --build ../rel56/RIFT_v0.56_TAPE_OS1.11.syx \
+        --snapshot ../rel56/machines-boot.snap --stock ../Digitone_II_OS1.11.syx --picks 2,18,0,19,2 --hold 6   # 12 min
+    ../pypy-venv/bin/python -u scripts/audit_reselect.py ... --dsp --picks 2,18,0,18 --hold 8             # 15 min
+
+Run them in the background (a foreground call is cut at 10 minutes). The PyPy runner holds 2.6 GB; the ColdFire
+emulator alone under CPython about 0.2 GB, so the two can run together.
 
 The container restarts now and then and loses this bench; the list above rebuilds it in about forty minutes
 (rebuilt 2026-12-11 19:55 to 20:10 ET at `a7b3918`: PyPy's Unicorn wheel alone builds for five minutes; selache's

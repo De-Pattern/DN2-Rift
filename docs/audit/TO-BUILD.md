@@ -2,6 +2,57 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-12 19:00 ET: `DEAD_GATES` and `FSTRIKE` checked in the runner (twelfth report: F35, F36, F37). F35 before v0.58 goes further; F36 is in v0.56 and `rc/v0.57` too
+
+Against `stab/v0.58` at `ab72b69`, with `stab/v0.57` (`e1ac765`) and v0.56 (`79babb68c`) run for F36. All measured
+with `scripts/audit_post.py` (new: `--patch2 NAME --swap B`, `--panel/--panel2 "WATR=127,..."`, `--as-step f23` for
+a tree whose runner has no `fsingle`). Data: `docs/audit/data/gates_*.json`.
+
+**What holds.** `DEAD_GATES` ends F30's overrun: water glass at K 1.3 and 1.6 now ends 19,500 to 53,800 inside
+P - TAIL where the tree without the gates ends up to +25,900 past it. `FSTRIKE` on or off changes none of my runs.
+
+**F35 (the tip only; a silent FASCIA slot).** `post_gate` refuses the post stage when last check + POSTC[t] is over
+HARD, and only the stage writes POSTC[t]. So a refusal never ends while the entry stays:
+- The vibraphone's stage costs 3,993 (K 1) and is expected at `POST_FIRST` = 52,000. **K 1, ENTRY 185,000 and
+  200,000: 0 of 5 notes, 0 of 40 blocks heard, 37 kills. K 1.3: the same from 164,000 to 188,000.** Without the
+  gates every note plays and ends 35,000 to 65,000 inside P - TAIL. The threshold is ENTRY 175,700 at K 1
+  (155,000 at K 1.3) for TAIL 328,000.
+- Water glass (stage 68,566 at K 1.6): heard for 2 blocks, then never again (K 1.6, ENTRY 112,000 and 124,000).
+  A patch change on the slot carries the heavy cost to the light patch.
+- The slot is not rested: the voice is entered and killed on every block (SKIPS still, KILLS +1 a block), 44,000
+  to 80,000 cycles each.
+- A slot's first note loses its strike block (52,000 again), with 80,000 cycles of room.
+
+**F36 (older than the gates; in v0.56 as released and in `stab/v0.57`).** A sounding FASCIA voice is never cut
+for its post stage, and with WATR and the other five effects on the stage is 60,600 at K 1 (WATR alone 39,800).
+A held note, the entry rising under it:
+- v0.56, K 1, the six on, ENTRY 215,000: **+9,700 past P - TAIL on every block of the note.**
+- v0.56 and `stab/v0.57`, K 1.3, the six turned on in the note: **+10,600 at 170,000, +25,600 at 185,000, +38,600
+  at 198,000**, and +4,300 to +34,900 on every block after. KILLS 0.
+- The tip: the same on the one block of the change (+25,670, +38,670; WATR alone +9,056), because the test asks
+  with the stage's last cost; then F35's silence.
+I have not called it a unit risk (a heavy tail, a late entry under a ringing voice and the effects on, all three;
+and v0.57 does here what v0.56 does). It is the widest overrun so far. Nothing in it argues against v0.57's
+gate; it does argue for the fix being in v0.58.
+
+**One fix for both, as F30 (2) meant:** deadline checks inside the post stage (before each of its seven effects,
+and inside WATR's loop), the rest skipped on a met block, and no cost word. If the test ahead stays: expect the
+stage by the effects that are on this block, tag the word with them, and let a refusal lead to a measurement
+again (its cost into WHOLE so the rest rule takes the slot, or a retry against P - TAIL - P/64).
+
+**F37:** `POST_CAP` is defined and never applied.
+
+**The scene you plan for F30 (4)** would pass the tip while it is silent. It should also ask that the notes are
+heard, use a panel with the six effects on (heavier than any audition patch: strike 135,432, stage 63,286 at
+K 1), and change the patch and turn a knob in a held note.
+
+**A9, a question (the ColdFire emulator now runs in my bench; see the report).** `emu_reselect.py` on the v0.56
+build, ColdFire only: from a fresh boot a pick of FM DRUM (2) puts 2 in the frame's machine word at the trigger.
+After a walk machine has been picked on the track (18 or 19), a pick of FM TONE (0) or FM DRUM (2) leaves the
+word at 18 for every period of the held trigger. The script passes it, because for a stock pick it does not look
+at the word. Is that the harness without the DSP (the word needs the DSP's reply), or does the ColdFire leave 18
+there? I am running the same with `--dsp` and will put the result in the LOG.
+
 ## 2026-12-12 14:45 ET: your three asks on the edge (eleventh report: F30 to F34); read F30 before `EDGE_FASCIA`
 
 Against `stab/v0.58` at `ea95b48`. Everything below is measured with `scripts/audit_post.py` (no DSP change: it
