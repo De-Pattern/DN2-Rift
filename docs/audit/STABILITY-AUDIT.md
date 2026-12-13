@@ -3155,7 +3155,7 @@ expected; on SAFE under BUDGET it is run while now + WHOLE is under HARD. For a 
 (a HAT's ring at ENTRY 220,000, TAIL 328,000) OFF leaves it out where SAFE's arithmetic would run it. OFF is the
 testers' workaround, so it may be worth a line in the notes; I did not measure the band.
 
-# Eighteenth report, 2026-12-13 16:56 to 18:25 ET: v0.59's three ports checked (the dead core, F45, F46); Q-R-20 reproduced with a cause (F48: SILT's last-walked strike is refused with room, SAFE drops the track, OFF plays it); F47 (a SILT voice cut by its deadline on every block: a block-rate buzz, 25 blocks in a row); F49 (no gate part runs the DSP's init under the dead-code assert; run here: 0 hits); stage 2's two rules tried: +52 bytes, the new note plays and the oldest ends; Q-R-19's first run (F50: OFF plays fewer voices than SAFE)
+# Eighteenth report, 2026-12-13 16:56 to 18:18 ET: v0.59's three ports checked (the dead core, F45, F46); Q-R-20 reproduced with a cause (F48: SILT's last-walked strike is refused with room, SAFE drops the track, OFF plays it); F47 (a SILT voice cut by its deadline on every block: a block-rate buzz, 25 blocks in a row); F49 (no gate part runs the DSP's init under the dead-code assert; run here: 0 hits); stage 2's two rules tried: +52 bytes, the new note plays and the oldest ends; Q-R-19's first run (F50: OFF plays fewer voices than SAFE)
 
 A firing at 16:56 ET with no message, a minute after `0e7c945` ("TAKEN-stability: report 17 decided"). Measured on
 `stab/v0.59` at `0e7c945` (the tip; the DSP objects regenerate byte for byte; image 1,044,562 of 1,048,575, 4,013
@@ -3458,7 +3458,7 @@ gains scene `sN` (N SILT tracks), `--stagger`, and per-track peaks, trailing zer
 `f47_s4_safe_DEAD_RAN_ALL.json`, `st2_ff_safe_*`, `qr19_o12_*` (`_alt_` for section 8), `report18_trial_switches.diff`. A cell of `s4` (60 blocks):
 2 minutes; `o12` (90 blocks): 2 minutes; engine init: 108 s.
 
-## Where the audit stands (18:25 ET)
+## Where the audit stands (18:18 ET)
 
 Fifty findings in eighteen reports. Waiting for a decision: F47, F48, F49, F50, and the trial of stage 2's two
 rules. Under the limit.

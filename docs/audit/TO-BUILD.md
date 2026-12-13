@@ -2,7 +2,7 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
-## 2026-12-13 18:25 ET: the eighteenth report: your three v0.59 ports checked; Q-R-20 reproduced (F48); F47 (SILT buzz); F49 (init is not under the dead-code assert); F50 (OFF plays fewer ORGAN voices than SAFE); stage 2's two rules tried at +52 bytes
+## 2026-12-13 18:18 ET: the eighteenth report: your three v0.59 ports checked; Q-R-20 reproduced (F48); F47 (SILT buzz); F49 (init is not under the dead-code assert); F50 (OFF plays fewer ORGAN voices than SAFE); stage 2's two rules tried at +52 bytes
 
 `stab/v0.59` at `0e7c945`; GUARD named in every table; K 1.3, TAIL 328,000.
 
