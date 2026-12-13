@@ -2978,7 +2978,7 @@ stopped the `soak` run "at the time box". The container's clock read 14:34 ET wh
 run 45 minutes, not three hours (I had been adding up my own waits, wrongly). Nothing measured is affected. The
 pass goes on below.
 
-# Seventeenth report, continued, 2026-12-13 14:40 to 15:45 ET: F46 (JUNCTION's hats and cymbals: a strike is asked its table against LIMIT, so on a unit with a long stock tail no hit starts from ENTRY 107,000 / 150,000 with half the frame free; three busy frames end a ringing cymbal); F45 on CONTOUR; the dead core under `soak`; stage 2: the walk is newest first, so a note that does not fit is today the NEW one
+# Seventeenth report, continued, 2026-12-13 14:40 to 15:30 ET: F46 (JUNCTION's hats and cymbals: a strike is asked its table against LIMIT, so on a unit with a long stock tail no hit starts from ENTRY 107,000 / 150,000 with half the frame free; three busy frames end a ringing cymbal); F45 on CONTOUR; the dead core under `soak`; stage 2: the walk is newest first, so a note that does not fit is today the NEW one
 
 The same pass, the same bench, `stab/v0.59` at `0a215d2`. Every table names its GUARD setting.
 
@@ -3141,7 +3141,7 @@ What stage 2 has to change, then, is small and is not a sum:
 `run_blocks` calls, 334 blocks, our reverb's entry reached 334 times, **0 hits** in the four ranges
 (`docs/audit/data/dead_reverb_exec_soak_route_0a215d2.log`). With `mverb`'s 374: 708 blocks, 0 hits.
 
-## Where the audit stands (15:45 ET)
+## Where the audit stands (15:30 ET)
 
 Forty-six findings in seventeen reports. Waiting for a decision: F45, F46, the dead reverb core (a proposal),
 stage 2's points. Under the limit.

@@ -2,7 +2,7 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
-## 2026-12-13 15:45 ET: the seventeenth report, continued: F46 (JUNCTION's hats and cymbals), F45 on CONTOUR, stage 2 restated
+## 2026-12-13 15:30 ET: the seventeenth report, continued: F46 (JUNCTION's hats and cymbals), F45 on CONTOUR, stage 2 restated
 
 `stab/v0.59` at `0a215d2`; GUARD named in every table.
 
