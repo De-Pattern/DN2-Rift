@@ -42,6 +42,17 @@ rule; include them in the owner's renders). Three sounding slow orbits at RATIO 
 left alone, so they differ from v0.56 as released (toward v0.30): a line for the notes. `contour`'s first 21
 cases bit-exact on the DSP.
 
+**The long task:** FASCIA's own voice (`on`, `blocks`, `lim`, read from the DSP: `audit_reselect_slots.py --fsc`)
+after each of picks 18, 19, 18, 20, 18, 0, 18, 2, 18 on the released v0.48 and v0.56 files: struck and running
+after every FASCIA pick on both. The video is not reproduced in an empty frame. Each machine's note takes a fresh
+slot (0, 1, 0, 2, 0, 3, 0, 4, 0) and rings on, so the track carries several machines' voices after a few picks;
+next I make the frame tight during the picks.
+
+**`65d42e7` (F39's port), read:** the slot's word is the kit's type on every pick, stock too (0 and 2 on slots 3
+and 4), so the stock branch can be strict as well. "Heard" can still be the note before: the track buffer peaks
+0.0023 to 0.0144 eight periods after a release (your threshold is 1e-4), and a 24-period gap is 16 ms. For a pick
+of ours, judge the note's own voice (`on`, `blocks` counting, `lim`), as `--fsc` does.
+
 **Not run:** `fdead`; the 30-patch sweep on the new tree (only the five driven patches and the bell); the DSP
 hardware rules (they need a build).
 

@@ -2484,10 +2484,33 @@ v0.48's file first, at the entries where a FASCIA strike is at the guard's edge.
 guard's (a refused strike, a rest), it will show there and not in an empty frame. One pick costs about two
 minutes with the DSP; nine picks are 20 to 25 minutes a file.
 
+## `65d42e7` (your port of F39 into `emu_reselect.py`), read, not run
+
+It landed a minute after this pass's first fetch; I saw it at the end. Against what the two runs above show:
+
+- **The slot's machine word is the kit's type on every pick**, stock ones too: slots 0 to 4 read 18, 19, 20, 0, 2
+  on both files. So your `set(types) == {t}` is right for ours, and the stock branch
+  (`t < 18 and len(set(types)) == 1`) can be the same strict test.
+- **"Heard" can still be the note before.** The buffer is by track, and 8 periods after a release it peaks 0.0023
+  to 0.0144 (FM TONE the least, type 20 the most): 20 to 140 times the step's 1e-4. A 24-period gap is 16 ms; the
+  vibraphone rings 5 s and each machine's last note rings on in its own slot. A FASCIA pick that struck nothing
+  would pass on the tail of the pick before, which is the case the step exists for (the v0.48 video). Suggested:
+  for a pick of ours, judge the note's own voice from the DSP: `c.dsp_word` of the slot's `on` (1) and `blocks`
+  (counting up from 1 within the hold) and `lim` above a floor; that is what `--fsc` prints
+  (`audit_reselect_slots.py`, about fifteen lines). For a stock pick the slot's own buffer is not available here;
+  the slot's trigger and machine word are what there is.
+- The 48-period hold with a quarter heard fits the booted sound's slow attack (my hold-40 run crossed 1e-4 about
+  half-way); forcing the frame's amp attack to 0 (`--frame-param 81=0000`) gives 5 or 6 heard of 6 and a scene
+  eight times shorter, if the step's time matters.
+
 ## Where the audit stands
 
 Forty-three findings in fifteen reports. New: F41 (low), F42 (sound, OFF), F43 (function, SAFE). Every earlier
 finding has a decision. Waiting for one: F41, F42, F43 and the one-line assert. Under the limit.
+
+The 30-patch sweep on `62240d2` was started as the pass ended and stopped after its first patch. Water glass,
+OFF, K 1.3: 140,000: -26,391 (11 heard); 160,000: -23,869 (0 heard); 180,000: -24,030 (0 heard). K 2: 95,000:
+-13,543 (0 heard); 120,000: -14,355 (0 heard). None late.
 
 Checked this pass: `62240d2` (F40's port: good; the move: sound; `fascia` bit-exact), `RESCUE_PERIOD` in the
 model (29 sounding notes taken down to 2). Not run: `fdead`, the 30-patch sweep on the new tree beyond the six
