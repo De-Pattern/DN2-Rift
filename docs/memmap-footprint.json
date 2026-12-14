@@ -548,7 +548,7 @@
    ],
    [
     "0x82780000",
-    "0x82783000"
+    "0x82785000"
    ],
    [
     "0x8bf60004",
@@ -1066,8 +1066,8 @@
   {
    "object": "fascia",
    "lo": "0x82780000",
-   "hi": "0x82783000",
-   "why": "render ahead (fascia.ahead, docs/stability/ahead.md): the walk's frame count, pass, the slot being rendered, the saved frame words, each slot's backlog, history (16 x 4 x 8 words) and ring (16 x 4 blocks); DDR above SMEAR's span, no other owner"
+   "hi": "0x82785000",
+   "why": "render ahead (fascia.ahead, docs/stability/ahead.md): the walk's frame count, pass, the slot being rendered, the saved frame words, each slot's backlog, history and ring (1 KB a slot); DDR above SMEAR's span, no other owner"
   }
  ]
 }

@@ -30,10 +30,13 @@ SAVE = AH + 0x14                               # while a slot renders: W32, W36,
 MAGIC_W = AH + 0x3C
 MAGIC = 0x41484431                             # "AHD1"
 C = AH + 0x40                                  # each slot's backlog (16 words)
-HIST = AH + 0x100                              # [16][R] entries of 8 words: W32, W36 (the slot's bits), the note's and velocity's words
-RING = AH + 0x1000                             # [16][R][32] words
-END = RING + 16 * R * 32 * 4
-assert HIST + 16 * R * 32 <= RING
+SLOTS = AH + 0x1000                            # each slot's 1 KB: its history (R entries of 8 words: W32, W36 (the slot's
+SLOT = 0x400                                   # bits), the note's and velocity's words, the kept flag) at +0, its ring
+HIST = SLOTS                                   # (R blocks) at +RING_OFF
+RING_OFF = 0x200
+RING = SLOTS + RING_OFF
+END = SLOTS + 16 * SLOT
+assert R * 32 <= RING_OFF and RING_OFF + R * 128 <= SLOT
 
 DEBUG_LOG = False                              # a debug build only (no room in fascia.asm's span with DEAD_GATES on)
 LOGP = AH + 0x30
@@ -60,7 +63,7 @@ def types() -> tuple[int, ...]:
 
 
 def ring_of(t: int, f: int) -> int:
-    return RING + ((t * R + (f & (R - 1))) * 32) * 4
+    return RING + t * SLOT + (f & (R - 1)) * 128
 
 
 def _aht(p, t_word):
@@ -83,7 +86,7 @@ def _ahh(p):
         p.iconst(12, R - 1)
         p.iop(13, 0, "AND", 12)
         p.lsh(13, 13, 5)
-        p.lsh(12, 4, 7)
+        p.lsh(12, 4, 10)
         p.iop(13, 13, "+", 12)
         p.iconst(12, HIST)
         p.iop(13, 13, "+", 12)
@@ -113,7 +116,7 @@ def _ring(p, d):
         p.iconst(12, R - 1)
         p.iop(13, 0, "AND", 12)
         p.lsh(13, 13, 7)
-        p.lsh(12, 4, 9)
+        p.lsh(12, 4, 10)
         p.iop(13, 13, "+", 12)
         p.iconst(12, RING)
         p.iop(13, 13, "+", 12)
@@ -180,17 +183,16 @@ def frame_start(p) -> None:
 
 
 def reset_slot(p, t_word: int) -> None:
-    """the slot's machine changed: its backlog L (its due block next frame is silence), its history zeroed.
+    """the slot's machine changed: its backlog 0 (its first block, this frame's, rendered as a fresh slot's), its history
+    and ring zeroed (the blocks emitted before its first are silence).
     Clobbers R0..R5, R12, R13, I1, I4"""
     if not AHEAD_L:
         return
     _aht(p, t_word)
-    p.iconst(0, AHEAD_L)
-    p.sti(0, 4, 0)
     p.iconst(0, 0)
-    _ahh(p)                                      # (f = 0: the slot's first entry; its four are one span)
-    p.loop_r(2, R * 8, lambda: p.stpost(1, 0), one=12)
-    # (its ring needs nothing: every block emitted is rendered first, in pass 0)
+    p.sti(0, 4, 0)
+    _ahh(p)                                      # (f = 0: the slot's span's start: its history, then its ring)
+    p.loop_r(2, SLOT // 4, lambda: p.stpost(1, 0), one=12)
 
 
 def slot(p, t_word: int, cost: int, nxt: str) -> None:

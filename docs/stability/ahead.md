@@ -60,3 +60,35 @@ stock tracks (1.3 ms at L = 2).
 
 `stab/v0.59` / v0.59 STEAL is the revert. Every stage is a switch; L = 0 regenerates today's objects byte for byte
 (a gate test). Test builds as `v0.60-tN`, gated like a release.
+
+## As built (2026-12-14, `src/dnfw/fascia/ahead.py`, AHEAD_L = 2)
+
+The frame-swap design above (stages 1-3) became a smaller one: only what a block's *events* are is kept per frame.
+
+- **History, not frames.** Pass 0 records, for every walk machine's slot, its bits of the trigger and note-off words
+  (masks 32/34, 36/38), the words holding its note and velocity halves, and whether keep_triggers struck a kept note
+  again this frame (KEPT_NOW). Knobs and p-locks are read live: they reach a block up to L blocks early (1.3 ms).
+- **Backlog C per slot**: frames received, not yet rendered. Pass 0 renders the due block (C = L + 1) under the
+  guard as today; pass k renders a slot whose backlog is L + 1 - k (the furthest behind first) only if its WHOLE,
+  a quarter over (a strike: twice that, at least 108,000), fits under max(HARD, LIMIT). A render swaps the block's
+  history into the frame words and points BUFFERS[t] at the slot's ring entry; the next slot's code puts both back.
+- **Emit** after pass 0: each slot seen this frame gets its ring entry for frame m - L in its track buffer. The FX
+  machines (CONTACT, CHORUS, PLATEAU) and other types run in the last pass, after the emit.
+- **The guard's per-block words follow the block**: BLOCKS is the rendered block's own count during its render (AT,
+  RUN, the rest and CLICKLESS's gap test: without it every frame a slot did not render faded the next one in). A
+  strike the guard keeps goes to the next frame's history with its KEPT_NOW flag (to the live words when that frame
+  has not come yet); a kept note-off is left to keep_triggers.
+- **A machine change** zeroes the slot's history and ring and sets C = 0: its first block is this frame's, as today.
+- Memory: DDR 0x82780000..0x82785000 (docs/memmap-footprint.json). fascia.asm is within ~20 bytes of its L2 span.
+
+### Measured (runner `ahead2`; `fascia`, `organ`, `junction`, `contour`, `spall`, `strata`, `fchords` bit-exact)
+
+| ENTRY | L 0 (v0.59) | L 2 |
+|---|---|---|
+| 60,000 / 100,000 / 115,000 | clean | clean |
+| 125,000 | 36 + 16 blocks off, notes lost | 17 + 31 blocks off, every note starts |
+| 130,000-135,000 | 52 blocks off, 2 notes lost | 36 blocks off, 1 note lost |
+
+At 125,000 and over, two vibraphone voices do not fit the frame on average (one held voice ~61,000, our walk's other
+work ~44,000, HARD 297,000 at TAIL 328,000): no scheduling makes that fit. That band needs the overload policy (a
+fixed voice count that fits, the oldest ended with a fade) and cheaper voices.

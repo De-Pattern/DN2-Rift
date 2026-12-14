@@ -567,6 +567,8 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None):
                                "state_mismatches": sum(1 for x, y in zip(model[t]["state"], got.get(t, {}).get("state", [])) if x != y)
                                + (0 if t in got else model[t]["nw"]),
                                "type": model[t]["type"],
+                               **({"state_diff": [(k_, hex(x or 0), hex(y or 0)) for k_, (x, y) in enumerate(zip(model[t]["state"], got.get(t, {}).get("state", []))) if x != y][:6]}
+                                  if os.environ.get("SILT_DEBUG") else {}),
                                "out": [V.bits_f32(x) for x in got.get(t, {}).get("out", [])],
                                "bits": list(got.get(t, {}).get("out", [])),
                                "model_steps": model[t]["steps"],
@@ -4555,7 +4557,7 @@ def step_silt(init, sound, machines) -> dict:
     def judge(name, rr, want, t=0, need_sound=True):
         ex = fsc_exact(rr)
         if os.environ.get("SILT_DEBUG"):
-            print("     per block (out, state mismatches):", [(b_, v_["out_mismatches"], v_["state_mismatches"]) for b_, blk_ in enumerate(rr.get("fsc", []))
+            print("     per block (out, state mismatches):", [(b_, v_["out_mismatches"], v_["state_mismatches"], v_.get("state_diff")) for b_, blk_ in enumerate(rr.get("fsc", []))
                                                              for t_, v_ in blk_.items() if t_ == t and (v_["out_mismatches"] or v_["state_mismatches"])][:12], flush=True)
         lb, dmax = fsc_vs_live(rr, t, want)
         got = [np.array(b_, np.uint32).view(np.float32) for b_ in fsc_bits(rr, t) if b_ is not None]
@@ -4715,7 +4717,7 @@ def step_ligature(init, sound, machines) -> dict:
     def judge(name, rr, want, t=0, need_sound=True):
         ex = fsc_exact(rr)
         if os.environ.get("SILT_DEBUG"):
-            print("     per block (out, state mismatches):", [(b_, v_["out_mismatches"], v_["state_mismatches"]) for b_, blk_ in enumerate(rr.get("fsc", []))
+            print("     per block (out, state mismatches):", [(b_, v_["out_mismatches"], v_["state_mismatches"], v_.get("state_diff")) for b_, blk_ in enumerate(rr.get("fsc", []))
                                                              for t_, v_ in blk_.items() if t_ == t and (v_["out_mismatches"] or v_["state_mismatches"])][:12], flush=True)
         lb, dmax = fsc_vs_live(rr, t, want)
         got = [np.array(b_, np.uint32).view(np.float32) for b_ in fsc_bits(rr, t) if b_ is not None]
@@ -4983,7 +4985,7 @@ def step_spall(init, sound, machines) -> dict:
     def judge(name, rr, want, t=0, need_sound=True):
         ex = fsc_exact(rr)
         if os.environ.get("SILT_DEBUG"):
-            print("     per block (out, state mismatches):", [(b_, v_["out_mismatches"], v_["state_mismatches"]) for b_, blk_ in enumerate(rr.get("fsc", []))
+            print("     per block (out, state mismatches):", [(b_, v_["out_mismatches"], v_["state_mismatches"], v_.get("state_diff")) for b_, blk_ in enumerate(rr.get("fsc", []))
                                                              for t_, v_ in blk_.items() if t_ == t and (v_["out_mismatches"] or v_["state_mismatches"])][:12], flush=True)
         lb, dmax = fsc_vs_live(rr, t, want)
         got = [np.array(b_, np.uint32).view(np.float32) for b_ in fsc_bits(rr, t) if b_ is not None]
@@ -5142,7 +5144,7 @@ def step_strata(init, sound, machines) -> dict:
     def judge(name, rr, want, t=0, need_sound=True):
         ex = fsc_exact(rr)
         if os.environ.get("SILT_DEBUG"):
-            print("     per block (out, state mismatches):", [(b_, v_["out_mismatches"], v_["state_mismatches"]) for b_, blk_ in enumerate(rr.get("fsc", []))
+            print("     per block (out, state mismatches):", [(b_, v_["out_mismatches"], v_["state_mismatches"], v_.get("state_diff")) for b_, blk_ in enumerate(rr.get("fsc", []))
                                                              for t_, v_ in blk_.items() if t_ == t and (v_["out_mismatches"] or v_["state_mismatches"])][:12], flush=True)
         lb, dmax = fsc_vs_live(rr, t, want)
         got = [np.array(b_, np.uint32).view(np.float32) for b_ in fsc_bits(rr, t) if b_ is not None]
@@ -5289,7 +5291,7 @@ def step_contact(init, sound, machines) -> dict:
     def judge(name, rr, want, t=0, need_sound=True):
         ex = fsc_exact(rr)
         if os.environ.get("SILT_DEBUG"):
-            print("     per block (out, state mismatches):", [(b_, v_["out_mismatches"], v_["state_mismatches"]) for b_, blk_ in enumerate(rr.get("fsc", []))
+            print("     per block (out, state mismatches):", [(b_, v_["out_mismatches"], v_["state_mismatches"], v_.get("state_diff")) for b_, blk_ in enumerate(rr.get("fsc", []))
                                                              for t_, v_ in blk_.items() if t_ == t and (v_["out_mismatches"] or v_["state_mismatches"])][:12], flush=True)
         lb, dmax = fsc_vs_live(rr, t, want)
         got = [np.array(b_, np.uint32).view(np.float32) for b_ in fsc_bits(rr, t) if b_ is not None]
@@ -5600,7 +5602,7 @@ def step_chorus(init, sound, machines) -> dict:
     def judge(name, rr, want, t=0, need_sound=True):
         ex = fsc_exact(rr)
         if os.environ.get("SILT_DEBUG"):
-            print("     per block (out, state mismatches):", [(b_, v_["out_mismatches"], v_["state_mismatches"]) for b_, blk_ in enumerate(rr.get("fsc", []))
+            print("     per block (out, state mismatches):", [(b_, v_["out_mismatches"], v_["state_mismatches"], v_.get("state_diff")) for b_, blk_ in enumerate(rr.get("fsc", []))
                                                              for t_, v_ in blk_.items() if t_ == t and (v_["out_mismatches"] or v_["state_mismatches"])][:12], flush=True)
         lb, dmax = fsc_vs_live(rr, t, want)
         got = [np.array(b_, np.uint32).view(np.float32) for b_ in fsc_bits(rr, t) if b_ is not None]
@@ -5750,7 +5752,7 @@ def step_contour(init, sound, machines) -> dict:
     def judge(name, rr, want, t=0, need_sound=True):
         ex = fsc_exact(rr)
         if os.environ.get("SILT_DEBUG"):
-            print("     per block (out, state mismatches):", [(b_, v_["out_mismatches"], v_["state_mismatches"]) for b_, blk_ in enumerate(rr.get("fsc", []))
+            print("     per block (out, state mismatches):", [(b_, v_["out_mismatches"], v_["state_mismatches"], v_.get("state_diff")) for b_, blk_ in enumerate(rr.get("fsc", []))
                                                              for t_, v_ in blk_.items() if t_ == t and (v_["out_mismatches"] or v_["state_mismatches"])][:12], flush=True)
         lb, dmax = fsc_vs_live(rr, t, want)
         got = [np.array(b_, np.uint32).view(np.float32) for b_ in fsc_bits(rr, t) if b_ is not None]
@@ -5921,7 +5923,7 @@ def step_junction(init, sound, machines) -> dict:
     def judge(name, rr, want, t=0, need_sound=True):
         ex = fsc_exact(rr)
         if os.environ.get("SILT_DEBUG"):
-            print("     per block (out, state mismatches):", [(b_, v_["out_mismatches"], v_["state_mismatches"]) for b_, blk_ in enumerate(rr.get("fsc", []))
+            print("     per block (out, state mismatches):", [(b_, v_["out_mismatches"], v_["state_mismatches"], v_.get("state_diff")) for b_, blk_ in enumerate(rr.get("fsc", []))
                                                              for t_, v_ in blk_.items() if t_ == t and (v_["out_mismatches"] or v_["state_mismatches"])][:12], flush=True)
         lb, dmax = fsc_vs_live(rr, t, want)
         got = [np.array(b_, np.uint32).view(np.float32) for b_ in fsc_bits(rr, t) if b_ is not None]
