@@ -102,8 +102,9 @@ other encoding. **Measured here** on stock section 7 (836,956 bytes, sha256 `336
 - the four addresses as 32-bit words (either byte order, short-word or load form): none.
 - 6-byte words outside the dropped code starting `3e..` whose 24-bit relative operand lands inside it: none.
 - one loose match to look at with seldump, because this scan does not decode instructions: load 0x20004f64
-  (sw 0xb827b2), bytes `0081 0000 3e02`, which read as a relative operand would name 0xb829f0. It is most likely the
-  tail of one instruction and the head of the next; not established.
+  (sw 0xb827b2), bytes `0081 0000 3e02`, which read as a relative operand would name 0xb829f0. The stock bytes
+  around it read `... be57 0081 0000 3e02 1000 0180 ...`, and `3e02 1000 ....` stands as a six-byte word of its own
+  sixteen bytes earlier, so this is most likely the end of one instruction and the start of the next. Not decoded.
 - the two tests pass here; the built image is 1,044,942 bytes (the commit's figure), the four entries are
   `3e0700000000` and the rest zero.
 
@@ -154,7 +155,8 @@ its sound. And "left out two blocks in a row while notes are struck" reads the s
 separately: a voice already in its 32-block rest is stolen by the first strike anywhere within `STRIKE_QUIET`. Both
 follow the owner's decision (the oldest voice goes, with a fade). Two things to confirm: that a stolen tail is
 counted somewhere the FUNC line shows (I did not find which counter takes it), and that the held-only protection is
-understood to protect live playing and held pads, not patterns.
+understood to protect live playing and held pads, not patterns. (`steal()` sets the slot's rest and nothing else:
+by reading, a stolen tail has no counter of its own.)
 
 ### X-C1 (C): tidiness
 
@@ -215,9 +217,9 @@ itself was not readable here, ids only):
 | Q-R-20 | SILT notes dropped, a different track each time | named: F48, the last-walked strike refused for good (`SKEPT_HALF`); TAKEN-stability keeps one case open (a re-struck sounding slot) |
 | Q-R-19, Q-R-21 | ORGAN and STRATA voices dropped with the guard on | **unexplained** in the tree; G-B1 makes their way back stricter in v0.59. Grade B by the charter |
 | Q-R-13 | fades on FASCIA, STRATA (SILT, SPALL at times) | named as likeliest (the guard thinning under full stock frames); awaiting the owner's FUNC photos |
-| CLEAR + reload, the sample silent for a while | | named: F52. Fixed by reading; unrun (T-B1) |
-| Q-D-20 | samples back off the +Drive | answered by `lib-get` and link 12 in this release. A tool, not a feature of the instrument: check it against the freeze before it is announced |
-| click when switching; JUNCTION hats glitch; +DRIVE previews loud; Q-R-10; Q-R-14 | | **unexplained** / open in CLAUDE.md; nothing in this diff touches them |
+| (CLAUDE.md, open bugs) | a sample silent for a while after CLEAR + reload | named: F52. Fixed by reading; unrun (T-B1) |
+| Q-D-20 | samples back off the +Drive | answered by `lib-get` and link 12 in this release (the owner's word of 2026-12-13, by the commit). Not yet run against a unit |
+| (CLAUDE.md, open bugs), Q-R-10, Q-R-14 | click when switching; JUNCTION hats glitch; +DRIVE previews loud; MAIN records nothing with USB; VOLUME before or after the drive | **unexplained** / open; nothing in this diff touches them |
 
 ## 5. Optimizations
 
