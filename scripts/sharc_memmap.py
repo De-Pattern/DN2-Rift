@@ -146,6 +146,7 @@ DEAD_CODE = _dsp.dead_code_sw() if _dsp.DEAD_REVERB else []
 DEAD_LO = min((lo for lo, _ in DEAD_CODE), default=0)
 DEAD_HI = max((hi for _, hi in DEAD_CODE), default=0)
 dead_hits: dict = {}
+stock_dead_runs = [0]                             # the control: stock's image runs its core
 
 
 def install(runner_cls) -> None:
@@ -153,8 +154,16 @@ def install(runner_cls) -> None:
 
     def traced_step(self):
         EXEC[0] = pc = self.state.pc_sw
-        if DEAD_LO <= pc < DEAD_HI and any(lo <= pc < hi for lo, hi in DEAD_CODE):
-            dead_hits[pc] = dead_hits.get(pc, 0) + 1
+        if DEAD_LO <= pc < DEAD_HI:
+            lo_ = next((lo for lo, hi in DEAD_CODE if lo <= pc < hi), None)
+            if lo_ is not None:
+                # (v0.59 gate run 3: the parts also run the STOCK image, beside ours, for the types 0-4 identity, and
+                # there stock's reverb core is live. Only an image whose function entry here is our trap counts)
+                ours = getattr(self._decode(lo_), "type_name", "") == "8a_rel"   # (the runner's own decode cache)
+                if ours:
+                    dead_hits[pc] = dead_hits.get(pc, 0) + 1
+                else:
+                    stock_dead_runs[0] += 1
         try:
             return step(self)
         finally:
@@ -358,7 +367,8 @@ def report(out: pathlib.Path, rc: int) -> int:
         print(f"  NEW memory for {o}: {rs[:8]}{' ...' if len(rs) > 8 else ''}")
     res_dead = {f"{k:#x}": v for k, v in sorted(dead_hits.items())}
     if DEAD_CODE:
-        print(f"  dead code (stock's reverb core, dropped): {sum(dead_hits.values())} instructions run inside it"
+        print(f"  dead code (stock's reverb core, dropped): {sum(dead_hits.values())} instructions run inside it in our image"
+              f" ({stock_dead_runs[0]} in the stock image's runs, where it is live)"
               + (f" ** at {list(res_dead)[:8]} **" if dead_hits else ""))
     print(f"  written to {a_out}")
     return 1 if res["clashes"] or res["new_footprint"] or dead_hits else 0
