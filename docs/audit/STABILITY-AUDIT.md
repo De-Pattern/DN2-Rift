@@ -3503,3 +3503,184 @@ the oldest held. That makes your `STEAL_RELEASED` choice fit the walk better tha
 
 Fifty findings in eighteen reports; the note above on `STEAL_RELEASED` and SHORT_STAMPS is a question on a new
 commit, not yet a finding.
+
+# Nineteenth report, 2026-12-13 19:48 to 21:25 ET: `fc1817d` (budget stage 2, first part) measured: a released voice is stolen only where the pair does not fit, and never at the entries where it does; the question on SHORT_STAMPS answered (one block sooner, nothing heard; 0 bytes to keep v0.58's count); F51 (no gate scene ever releases a drum: `dcrush` sends no note-off); F52 (a sample loaded to a track from +DRIVE is assigned before the DSP has it: the "silent after CLEAR + reload" item, a cause by reading)
+
+The scheduled 19:47 pass, no message. Nothing new on `stab/v0.59` since `fc1817d` (which the last pass read and
+ran once); `TAKEN-stability.md` unchanged (report 18 not decided yet); no new reply doc; v0.58 CLEAR published
+at 19:11 ET. So this pass is direction 1 on what is built (`fc1817d`), and one item of direction 3.
+
+**Every table: commit `fc1817d` (`stab/v0.59`'s tip), TAIL 328,000 unless said, the GUARD setting named in its
+header.** "Control" is the same tree with `STEAL_RELEASED = 0` (FKEPT_HALF still on), regenerated and assembled
+in a scratch worktree, never committed.
+
+## Corrections to my own reports
+
+- **Report 18, continued, the SHORT_STAMPS question** ("a released SILT or JUNCTION voice is stopped after two
+  left-out blocks ... check with `dcrush`"). Two things were wrong in how I put it. `dcrush` cannot answer it:
+  its frames never send a note-off, so no drum in it is ever RELEASED (F51 below). And measured with note-offs
+  (section 2) the difference is one block in the rest word and nothing in what is heard. It stays a 0-byte tidy,
+  not a regression.
+- **A harness trap I walked into this pass and withdraw before it becomes a finding.** With the drums' note-off
+  4 blocks after the strike, section 2's scene at ENTRY 120,000 showed cymbal, snare and tom hits of 2 to 4
+  blocks (a click). It is the note-off landing inside the kept window (a kept strike has no note-off yet, so it
+  is "held" and walks ahead of its released siblings, which then collect three left-out blocks). With the
+  note-off 16 blocks after the strike, every hit that starts is whole and the overflow drops cleanly, tip and
+  control alike. No sequencer LEN is under 6 blocks (4 ms), so I do not count it. It is not the hats' glitch.
+
+## In short
+
+1. **`fc1817d` does what it says, and no more.** Two vibraphones, the old one released: at ENTRY 60,000 to
+   130,000 (where both fit under HARD) nothing is stolen and both ring to the end; at 145,000 and 180,000 the
+   old one is stolen on the second block after the new strike and the new note plays whole. SAFE and LOOSE
+   alike. The objects reproduce; `dcrush` passes on the tip (957 s).
+2. **Against the control the steal is the cleaner sound**: without it the released voice rests, comes back for
+   one block at block 54 on a WHOLE that fell while it was out, is cut by its deadline (5,303 past HARD)
+   and goes again. With it: one fade, then silence, no block past HARD.
+3. **OFF is not covered by stage 2** (by design: no guard). There the old voice is never left out, so never
+   stolen; it runs last and is cut by its deadline on 38 of 38 blocks, silent, costing the frame to HARD + 6,654
+   every block while the new note lasts.
+4. **F51 (test gap).** No gate scene releases a JUNCTION or SILT voice, so `STEAL_RELEASED` on the two
+   SHORT_STAMPS machines, and `KEPT_OFF`'s deferred note-off beside kept strikes, are not under test.
+5. **F52 (function; ColdFire, by reading, not run).** LOAD TO TRK from +DRIVE sets the track's SAMP when the
+   copy into the pool image is done, before the DSP has the frames, the entry and the count. A note struck in
+   between latches an empty slot and, on SMEAR, stays silent until the next trig after delivery (about 0.2 s
+   for a 1 s sample, about 5 s for a 30 s one, then the wait for the trig). Fits "after CLEAR and a reload the
+   sample did not trigger for a while". 0 DSP bytes to fix.
+
+## 1. `fc1817d`: the released voice (`audit_post.py --scene ff --every 400 --cstrike 20 --off0 4 --e0 60000 --rise 6`; K 1.3)
+
+Track 0: a vibraphone struck at block 2, note-off at block 4 (new option `--off0`), ENTRY 60,000 rising to the
+row's value from block 6. Track 1: a vibraphone struck at block 20. 80 blocks (60 for LOOSE, OFF, K 2). A voice
+measures 61,370 a block here, the work before the first voice 36,100, HARD 297,000, P - TAIL 338,667.
+
+| GUARD | ENTRY | tree | old note (track 0) | new note | worst end | past HARD |
+|---|---|---|---|---|---|---|
+| **SAFE** | 60,000 / 90,000 / 110,000 | tip | rings on, 78 of 80 | block 20, whole | 236,293 / 266,293 / 286,293 | no |
+| **SAFE** | 130,000 | tip | rings on, 78 of 80 | block 20, whole | 292,932 | no (4,068 under) |
+| **SAFE** | 145,000 | tip | out from block 22, **stolen** (rest word set after block 22), silent to the end | block 21, whole | 260,328 | no |
+| **SAFE** | 180,000 | tip | the same | block 21, whole | 295,328 | no (1,672 under) |
+| **SAFE** | 60,000 to 130,000 | control | as the tip, to the cycle | as the tip | as the tip | no |
+| **SAFE** | 145,000 | control | out from 22; **back for one block at 54, cut by its deadline** (WHOLE had fallen 61,354 to 36,499 while it was out; the block bumps it to 85,705); out again | block 21, whole | **302,303** | **5,303** (36,364 inside P - TAIL) |
+| **SAFE** | 180,000 | control | out from 22, not back in 80 blocks | block 21, whole | 295,311 | no |
+| **LOOSE** | 145,000 | tip | stolen as on SAFE | block 21, whole | 260,329 | no |
+| **OFF** | 145,000 | tip | never left out; **cut by its deadline on 38 of 38 blocks**, nothing heard after block 21 | block 20, whole | **303,655** every block | **6,654** (35,012 inside P - TAIL) |
+| **SAFE**, K 2 | 60,000 / 100,000 | tip | out from block 21, stolen | block 20, whole | 237,482 / 277,344 | no |
+
+- **The steal fires only where it must.** Two voices end at ENTRY + 162,900; that passes HARD from ENTRY
+  134,100. At 130,000 nothing is stolen; at 145,000 the pair would end 9,600 past HARD and the released one
+  goes. I looked for the steal firing on the strike's own burst (the strike block costs 76,800 against 61,400)
+  at entries where the pair fits afterwards: it does not, in 60,000 to 130,000.
+- **What it saves.** After the steal the frame ends about 61,400 earlier than the pair would have (245,200
+  against about 306,600 at ENTRY 145,000), on every block, and the control's retry (one block in 34 past
+  HARD, a cut block heard) is gone. A stolen slot is still tested each block: its WHOLE goes on falling by 1/64
+  (56,712, 55,826, ...), a few instructions a block, no harm seen.
+- **The held half is still F45's retry** (report 18, continued: heard for one block at 54, 5,600 past HARD).
+  That is the control's row above, and it is what D1 decides: with the owner's "never a held note" the held
+  voice keeps knocking about once every 32 blocks for as long as the new note lasts. If the answer to D1 is "never",
+  the smallest honest rule is that a held voice's WHOLE does not fall below what the voice last measured (the
+  61,354 here), so it returns when the room is real and not on a guess: one word a slot in data memory, about
+  6 instructions where `WHOLE_FALLS` eases. Not tried.
+- **OFF (testers use it as the workaround).** No rule of stage 2 runs there, so "a note that does not fit
+  steals the oldest" is SAFE's and LOOSE's behaviour only. On OFF the old voice costs its whole time to the
+  deadline on every block and gives no sound. Smallest fix in the spirit of stage 2: on OFF a voice its
+  deadline cut `STEAL_RELEASED` blocks in a row, released, is stolen (the test is the one already in
+  `skipped()`; it needs a call from the dead path, an estimated 10 to 14 bytes). Scene: this row.
+
+## 2. The SHORT_STAMPS question, measured (new scene `--scene d7`: `dcrush`'s seven JUNCTION tracks with note-offs)
+
+HAT, CYMBAL (RING 120) and CYMBAL (DEC 127) struck at blocks 2 and 50 and released `--offafter` blocks later;
+KICK, SNARE, CLAP and TOM struck at block 26. Three trees: the tip; the control; and "reordered" (the released
+test placed before the SHORT_STAMPS override, so those two machines keep STEAL_SHORT 3; the diff is
+`docs/audit/data/report19_released_before_short.diff`, fascia.asm 159,774 bytes either way: **0 bytes**).
+
+| GUARD, K, TAIL, ENTRY, note-off | tip | control | reordered |
+|---|---|---|---|
+| **SAFE**, K 3, TAIL 0, ENTRY 0, +4 (`dcrush`'s own setting) | the three ring voices' rest words set after block 27 (2 left out) | after block 28 (3 left out) | after block 28 |
+| the same, what is heard | every track's row identical in the three trees | | |
+| **SAFE**, K 1.3, 328,000, 60,000, +4 | HAT whole; both cymbals end at block 27 to 28 | identical | identical |
+| **SAFE**, K 1.3, 328,000, 120,000, +16 | KICK, SNARE, HAT, CYMBAL, TOM whole; CLAP and the second CYMBAL never start (dropped cleanly) | identical | not run |
+
+- So on the drums `STEAL_RELEASED` moves the stop one block earlier and changes nothing heard in these three
+  scenes. If you want the count of v0.48's `dcrush` tuning kept exactly, the reorder is free.
+- **F46's other half (a ringing cymbal ended by three busy frames) does not show as a fault here.** At ENTRY
+  60,000, K 1.3 both cymbals are ended by the next bar's four strikes, but the frame after those strikes has
+  34,000 free and the cymbals cost 47,000 and 56,000 a block: they do not fit, and released and oldest is the
+  right victim under your rule. Same in all three trees.
+
+### F51. No gate scene releases a JUNCTION or SILT voice. Test gap
+
+- `dd_frame` (and `sl_frame`) take no `offs`; `dcrush`, `jkept`, `jorgan` strike and never release. On a unit
+  every trig has a note-off.
+- Not under test because of it: `STEAL_RELEASED` on SHORT_STAMPS (section 2 is the only run of it), the walk's
+  released-last order for drums, and `KEPT_OFF` beside kept strikes (the trap in my corrections above is that
+  path).
+- Fix: `offs=` on `dd_frame` as `fsc_frame` has it (two lines; `audit_post.py`'s `d7` does it by patching the
+  source at run time), and one `dcrush` case with the note-off 16 blocks after the strike, asserting what the
+  K 1.3 row above shows: every hit that starts is heard to its end or its fade; DROP counts the rest. 0 DSP
+  bytes. About 2 minutes of gate time.
+
+## 3. F52. LOAD TO TRK from +DRIVE assigns the sample before the DSP holds it. Function; ColdFire; by reading on `fc1817d` (the same lines are in v0.54); not run: this container has no ColdFire bench this pass
+
+The item: "a sample silent after track CLEAR + reload" (the owner, v0.54: SMEAR, DYN voices; "after CLEAR and a
+reload, the sample did not trigger for a while").
+
+- **TRK + CLEAR itself is innocent**: `fsc_cleared` (`csrc/sampler/rec.c`) rewrites SMEAR's own knob defaults
+  and sends nothing over the link; SAMP and the pool are not touched by RIFT. (What stock's clear leaves in
+  SAMP I did not find.)
+- **The reload is where a wait can come from.** `rec.c`, LOAD TO TRK from +DRIVE: if the sample is already in
+  a pool slot (`smp_lib_slot_of(slot) >= 0`), SAMP is set at once. Otherwise `smp_lib_load` queues a copy and
+  `trk_pend_k` remembers the track. `lrpt_poll` then sets SAMP as soon as
+  `smp_lib_slot_of(trk_pend_k) >= 0 && !smp_lib_pending()`.
+- `lp_poll` (`csrc/sampler/link.c`) ends the copy with `one_due = lp_slot; smp_lp_done++; lp_k = -1;`. From
+  that moment `smp_lib_pending()` is 0 and the slot is found, so SAMP is set on the next poll. **Only then**
+  does the loader take `one_due` (`smp_lstate = L_READ`) and send the frames over the TDM link (124 words a
+  period: `docs/sampler.md`'s 0.7 MB/s), each 64 KB chunk verified, then the entry, then the count.
+- On the DSP a note latches its slot on the trigger block only (`sampler/program.py`, `smear_latch`: `on` is 1
+  only if the entry's frames > 0 and SAMP is under the count). A note struck before the entry and the count
+  land latches nothing. SMEAR's note runs until another replaces it, so the track is silent until the next
+  trig after delivery.
+- **How long:** int16 mono at 48 kHz is 96 KB a second of sample: about 0.2 s for 1 s, 0.9 s for 5 s, 5 s for
+  30 s, by the documented rate (my arithmetic, not measured), plus the time to the next trig, plus anything
+  queued ahead (`lp_q`, a preview, a power-on load share the one loader).
+- **What I cannot say:** which path the owner's reload took. A sample already in the project's pool with its
+  LIBID is assigned at once and this does not apply. A slot without a LIBID ("an older pool's, a recording")
+  matches nothing and is copied again on every load: that case always waits.
+- **Fix (ColdFire, 0 DSP bytes):** in `lrpt_poll`, set SAMP only once the loader has delivered that slot:
+  `one_due < 0 && smp_lstate == L_IDLE` after `smp_lp_done` rose (`one_due` is static in `link.c`; an accessor
+  beside `smp_lib_pending`). The screen can show the name at once; only the frame's SAMP waits.
+- **Scene:** `emu_waverider_menu.py`'s `live` scenario waits for `smp_lp_done` and the loader before it
+  triggers. One case that triggers on the period SAMP changes and asserts the note sounds (or that SAMP has
+  not changed yet) would hold it. The DSP half exists: `step_smear`'s "an empty slot" is silent.
+- Severity: function, not a unit risk. A reading, with the lines checked twice; a reproduction needs the
+  ColdFire bench (next pass, if you want it before you decide).
+
+## How it was measured
+
+The container was fresh: the SHARC bench rebuilt (19:50 to 19:59 ET; stock files from the project, sha256
+against the bench's manifest; PyPy 3.11.15, digikit `21b38b9` and its SHARC worktree `6f812e9`, selache
+`2b26d3b`). Three scratch worktrees at `fc1817d`: `rift` (the tip, untouched; every object reproduces),
+`rift2` (`STEAL_RELEASED = 0`: fascia.asm 159,714 bytes, so the rule is 60 of the commit's 214), `rift3` (the
+reorder). Nothing of them committed but the diff; nothing built. `scripts/audit_post.py` gains `--off0`,
+`--off1` (a FASCIA track's note-off), scene `d7` with `--ring` and `--offafter`, and the walk's rest words for
+tracks 0 to 7 on every row. Data: `docs/audit/data/dcrush_fc1817d.log`, `ffrel_*_fc1817d.json`,
+`d7_*_fc1817d.json`, `report19_released_before_short.diff`. A cell of `ff` (80 blocks): 2 minutes; `d7` (74
+blocks): 1.7 minutes; `dcrush`: 16 minutes. F52's first reading was done by a helper agent over `csrc/sampler`;
+I then read the lines it rests on myself (`rec.c` `lrpt_poll` and the LOAD TO TRK branch, `link.c` `lp_poll`'s
+end, `one_due`, `smp_lib_pending`, `program.py`'s latch).
+
+## Where the audit stands (21:25 ET)
+
+Fifty-two findings in nineteen reports. Waiting for a decision: F47, F48, F49, F50, F51, F52, and the stage 2
+trial of report 18. Under the limit.
+
+Direction 1: the first part is measured on SAFE, LOOSE, OFF and at K 2; what is open is D1 (the held note) and
+OFF. Direction 2: nothing new; the stolen slot's WHOLE and the control's retry are in section 1. Direction 3:
+the cleared-track item has a cause by reading (F52); the hats' glitch is not explained beyond F46. Not touched:
+Q-R-10, the click when switching (F11), the +Drive preview's level, Q-R-19's crackle (section 8 of report 18),
+the "transposed" half of Q-R-20. The long task: not touched.
+
+Next pass: whatever answers these; F52 run in the ColdFire emulator (the bench's ColdFire side, 15 minutes,
+then `live` with a trigger on the period SAMP changes); the stage 2 switches under `jorgan`, `grest`, `qr12`
+(not run this pass; `dcrush` was); Q-R-19's alternating load with smaller swings and the gated return; then
+Q-R-10 and the +Drive preview's level by the same kind of reading as F52.

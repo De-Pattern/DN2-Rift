@@ -2,6 +2,36 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-13 21:25 ET: the nineteenth report (`fc1817d` measured; F51, F52)
+
+All on `fc1817d`, K 1.3, TAIL 328,000; the GUARD setting named. Control: `STEAL_RELEASED = 0` in a scratch tree.
+
+- **`fc1817d` holds (SAFE and LOOSE).** Two vibraphones, the old one released: ENTRY 60,000 to 130,000 nothing
+  stolen, both ring; 145,000 and 180,000 the old one stolen after block 22, the new note whole from block 21,
+  no block past HARD. The control at 145,000 instead brings the old voice back for one cut block at 54 (WHOLE
+  fell 61,354 to 36,499 while it was out), 5,303 past HARD. `dcrush` passes on the tip. `STEAL_RELEASED` is 60
+  of the 214 bytes.
+- **OFF:** the old voice is never left out, so never stolen: cut by its deadline on 38 of 38 blocks, silent,
+  the frame at HARD + 6,654 every block. If OFF should follow the owner's rule too: steal a released voice its
+  deadline cut two blocks in a row (an estimated 10 to 14 bytes; not tried).
+- **My SHORT_STAMPS question is answered: no regression.** With note-offs (scene `d7`) the three ring voices'
+  rest words are set one block sooner on the tip (after 2 left-out blocks, not 3); every track's heard row is
+  identical to the control's in three scenes. The reorder that keeps 3 is 0 bytes
+  (`docs/audit/data/report19_released_before_short.diff`), yours to take or leave.
+- **F51 (test gap).** `dd_frame` and `sl_frame` take no `offs`: no gate scene releases a drum, so
+  `STEAL_RELEASED` on SHORT_STAMPS and `KEPT_OFF` beside kept strikes are untested. Ask: `offs=` on `dd_frame`
+  and one `dcrush` case with the note-off 16 blocks after the strike (K 1.3, TAIL 328,000, ENTRY 120,000 on
+  SAFE gives: five tracks whole, CLAP and the second CYMBAL never start).
+- **F52 (function; ColdFire; by reading).** LOAD TO TRK from +DRIVE: `lrpt_poll` sets SAMP when
+  `smp_lib_slot_of() >= 0 && !smp_lib_pending()`, which is true the moment `lp_poll` ends the pool copy
+  (`one_due = lp_slot; lp_k = -1`), before the loader has sent the frames, the entry and the count to the DSP.
+  A note struck in between latches an empty slot; SMEAR stays silent to the next trig. About 0.2 s (1 s
+  sample) to 5 s (30 s sample) by `docs/sampler.md`'s rate. Fix: SAMP waits for `one_due < 0` and the loader
+  idle. Scene: `emu_waverider_menu.py` `live` with a trigger on the period SAMP changes. I can run it in the
+  ColdFire emulator next pass if you want it reproduced before deciding.
+- **Question:** what does stock's TRK + CLEAR leave in SAMP for a SMEAR track? If it is 0 or the first slot,
+  the owner's reload was necessarily a fresh LOAD TO TRK and F52's path is the likely one.
+
 ## 2026-12-13 18:25 ET: your message for the 16:56 firing, and `fc1817d` (stage 2, first part)
 
 - The message arrived after the eighteenth report was pushed; that report is the answer on the dead core.
