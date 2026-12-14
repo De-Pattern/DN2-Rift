@@ -21,8 +21,7 @@ from dnfw.perc import guard as G  # noqa: E402
 LO, HI = 0x2DE000, 0x2DE180
 # names that are the same word on purpose
 ALIASES = [{"GUARD", "LIMIT"},          # the guard's base is its first word
-           {"TRIGNOW", "DROPS"},        # TRIGNOW unused since v0.55; the word is DROPS (F4)
-           {"COST_PERC", "POSTC"}]      # RIFT v0.58 (the auditor's Ask 2): no PERC walk in RIFT; FASCIA's post costs
+           {"TRIGNOW", "DROPS"}]        # TRIGNOW unused since v0.55; the word is DROPS (F4)
 # words other modules name (their own constant for a word another owns)
 OTHERS = {"BLOCKS": 0x2DE118, "BLOCKS_DM": 0x2DE118, "IDLE_STATE_DM": 0x2DE100}
 SHARED_WITH_OTHERS = {0x2DE118, 0x2DE100}   # block_count's counter and idle_load's state: read by name elsewhere

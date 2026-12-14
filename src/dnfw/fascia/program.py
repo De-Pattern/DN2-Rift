@@ -144,14 +144,8 @@ VOICE_WORDS = VOICE.n
 DEAD_GATES = True                # RIFT v0.58 (the Stability Auditor's F30): the deadline also checked before body A's coefficients,
                                  # before body B and before the post stage, and body B and the post stage skipped on a met block
                                  # (five audition patches ran 24,000 to 50,000 instructions with no check). False: v0.57's checks
-POST_AHEAD = False               # RIFT v0.58 (the Stability Auditor's F35, F36): False: the post stage's deadline checked inside it,
-                                 # before each effect and every eighth sample of WATR, a met block skipping the rest (no cost word);
-                                 # True: 3f66b31's post_gate (the stage tested ahead at its own last cost, POSTC/POST_FIRST),
-                                 # which held a slot silent once refused (F35) and missed a cost that jumps in a note (F36)
-POST_CHECKED = ("shift", "fold")   # the effects the deadline is checked before (POST_AHEAD off); WATR also inside
-POST_FIRST = 52_000               # RIFT v0.58: a slot's first post stage expected at WATR's measured 49,900 (K 1) and a little
-POST_CAP = 200_000               # RIFT v0.58: a post cost word read as at most this (garbage after a power-on is bounded)
-FADE_ON_CHANGE = False           # v0.58 (the auditor's F11): a machine change fades the old voice out over one block. OFF: skipping the new machine for the change's block breaks the runner's models (state not fresh on that block); to redo as a fade added after the new machine runs, with the models taught
+POST_CHECKED = ("shift", "fold")   # the effects the deadline is checked before ; WATR also inside
+FADE_ON_CHANGE = False           # v0.58 (the auditor's F11): a machine change fades the old voice out over one block. OFF: skipping the new machine for the change's block breaks the runner's models (state not fresh on that block); to redo as a fade added after the new machine runs, with the models taught (kept: F11 is open work, not a retired path)
 LIGHT_FLOOR = 30_000
 STRATA_FLOOR = 108_000
 # RIFT v0.43: JUNCTION in DIGIDRUM's slot: its floor from its rprof (set after it, below)
@@ -161,10 +155,6 @@ LIG_FLOOR = 44_000
 # strike (rprof NOHOOK, 94,510) with STRATA's margin. It was the default FLOOR (60,000): a note struck on a resting
 # slot was expected at 60,000 (45,000 on LOOSE) and cost 94,510, so a third voice fitted on paper and ran late.
 FASCIA_FLOOR = 108_000
-# v0.58 (guard.EDGE_FASCIA; a tester's unit, 2026-12-11: one FASCIA track, ENTRY 183-207K, SAFE starts no note): with
-# FASCIA admitted against HARD, where its own deadline fades it, its floor is its heaviest measured strike itself
-# (94,510 -> 95,000), not a seventh over: an underestimate now meets the deadline, not the frame's end
-FASCIA_FLOOR_EDGE = 95_000
 STRIDE = 0xF80                                   # 3,968 bytes a slot: 4096 - 128 (shifts, no multiply)
 assert 4 * VOICE_WORDS <= STRIDE, VOICE_WORDS
 
@@ -1197,52 +1187,13 @@ class FP(Gen):
             body()
 
     def post_gate(self) -> None:
-        """RIFT v0.58 (the Stability Auditor's F30: WATR's patches ran about 50,000 instructions after their last check,
-        more than P/16 under P - TAIL): the post stage runs only if the clock plus its own last cost on this slot
-        (guard.POSTC[t], at most POST_CAP; 0 on a slot's first note) stays under the deadline; then its cost is measured
-        again. Emit only. DEAD_GATES off: the stage as before"""
-        from ..perc import guard as G
-        p, C = self.p, self.L.C
-        if not (DEADLINE and DEAD_GATES and not p.run):
+        """RIFT v0.58 (the Stability Auditor's F30, F35, F36): the post stage, skipped on a block the deadline has met;
+        its own checks are inside it (before SHIFT and FOLD, every sample of WATR: post(), water()). Emit only.
+        (v0.59: 3f66b31's test ahead at the stage's last cost, POST_AHEAD, never shipped on, is removed)"""
+        if not (DEADLINE and DEAD_GATES and not self.p.run):
             self.rt("post", lambda: self.post())
             return
-        if not POST_AHEAD:                      # (F35/F36: the checks are inside the stage, post() and water())
-            self.dead_gate(lambda: self.rt("post", lambda: self.post()))   # (checked here too, before RING)
-            return
-
-        def slot_word():                        # I1 = POSTC + 4 t
-            p.ld(9, C["t"])
-            p.lsh(12, 9, 2)
-            p.iconst(11, G.POSTC)
-            p.iop(12, 11, "+", 12)
-            p.seti(1, 12)
-
-        def ahead():                            # the leaf fdla: R1 = the stage's expected cost
-            p.e("R8 = EMUCLK;", "the deadline, ahead of the post stage")
-            p.ld(9, G.MARK0)
-            p.e("R8 = R8 - R9;")
-            p.iop(8, 8, "+", 1)
-            p.ld(10, G.HARD)
-            p.ld(11, G.LIMIT)
-            p.iop(10, 10, "MAX", 11)
-            p.if_(8, "GT", 10, lambda: (G.count_kill(p), self.iset(self.V("dead"), 1)), kind="i")
-        slot_word()
-        p.st(G.RES_I, 12)                       # (the word's address, for the store after the stage; RES_I: free in RIFT)
-        p.ldi(1, 0, 1)                          # (the image loads each word as POST_FIRST: a slot's first post stage is
-        # expected at WATR's; only this stage writes them after, with a measured cost; waverider.dsp's state block)
-        p.call("fdla", ahead)
-
-        def run():
-            p.e("R8 = EMUCLK;", "the post stage's cost")
-            p.st(G.POST_T0, 8)
-            self.rt("post", lambda: self.post())
-            p.e("R8 = EMUCLK;")
-            p.ld(9, G.POST_T0)
-            p.e("R8 = R8 - R9;")
-            p.ld(12, G.RES_I)
-            p.seti(1, 12)
-            p.sti(0, 1, 8)
-        self.icmp(self.V("dead"), "EQ", 0, run)
+        self.dead_gate(lambda: self.rt("post", lambda: self.post()))   # (checked here too, before RING)
 
     def _mstart(self) -> None:
         """u0 = I0's modes (from the body pointer word 'u2'), u1 = the coefficients"""
@@ -3539,7 +3490,7 @@ class FP(Gen):
             self.st(J("OA"), 0)
 
         def j():
-            if DEADLINE and DEAD_GATES and not POST_AHEAD and not p.run:
+            if DEADLINE and DEAD_GATES and not p.run:
                 # RIFT v0.58 (the Stability Auditor's F40): the driven body (the bow, the breath) runs every mode every
                 # sample after body A's modes' checks: 33,000 instructions unchecked. The deadline each sample, the
                 # rest of the block skipped once met (its output is the fade from the last sample)
@@ -3549,7 +3500,7 @@ class FP(Gen):
                 j_all()
         self.jloop(j, need_j=True)
         self.iset(ci("best"), L.A["OA"])
-        if DEADLINE and DEAD_GATES and not POST_AHEAD and not p.run:
+        if DEADLINE and DEAD_GATES and not p.run:
             # (the Stability Auditor's F41: a block met inside the driven body left OA's tail as the last writer had it;
             # its peak then set the body's level for the rest of the note. A met block keeps the last block's peak)
             self.icmp(self.V("dead"), "EQ", 0, self.done_body)
@@ -3679,7 +3630,7 @@ class FP(Gen):
             def stage(st=st):
                 self.stage(st, c("pcur"))
                 self.rt("mix", self.mix)
-            if not POST_AHEAD and st in POST_CHECKED:   # RIFT v0.58 (F35, F36): the deadline before the stage, SHIFT and FOLD, WATR inside
+            if st in POST_CHECKED:   # RIFT v0.58 (F35, F36): the deadline before the stage, SHIFT and FOLD, WATR inside
                 stage = (lambda st=st, run=stage: self.dead_gate(run))   # (RING 8K, SHIFT+FORM 19K, FOLD+CHAR+VCA 13K at K 1)
             # both levels 0: the stage is dropped (its state goes), else it runs and is mixed
             self.cmp(c("lv0"), "EQ", 0.0, lambda: self.cmp(c("lv1"), "EQ", 0.0, drop, stage), stage)
@@ -4079,7 +4030,7 @@ class FP(Gen):
         self.iflag(wa("kok"), same, setup)
 
         def j():
-            if DEADLINE and DEAD_GATES and not POST_AHEAD and not p.run:   # RIFT v0.58 (F36): WATR is most of the stage;
+            if DEADLINE and DEAD_GATES and not p.run:   # RIFT v0.58 (F36): WATR is most of the stage;
                 self.dl_now()                   # checked every sample (about 250 cycles a block; fewer instructions than every eighth)
             self.svf_tick(J("Z"), lrec[0], "sv1", "u1")
             self.svf_tick(c("u1"), lrec[1], "sv1", "u2")
@@ -4102,7 +4053,7 @@ class FP(Gen):
                 self.set(c("dmax"), mn(c("dmax") * c("dmax"), 6.0))              # gate
                 self.cmp(wb("use"), "EQ", 0.0, lambda: self.set(c("ws"), c("ws") + Kc(0.0)),
                          lambda: self.set(c("ws"), c("ws") + c("u1") * c("dmax")))
-            if DEADLINE and DEAD_GATES and not POST_AHEAD and not p.run:
+            if DEADLINE and DEAD_GATES and not p.run:
                 self.icmp(V("dead"), "EQ", 0, lambda: each(band))               # (a met block: the bands no more)
             else:
                 each(band)
@@ -4112,7 +4063,7 @@ class FP(Gen):
         def acc():
             self.set(wa("ss"), wa("ss") + J("BZ") * J("BZ"))
             self.set(wa("sw"), wa("sw") + J("E") * J("E"))
-        gated = DEADLINE and DEAD_GATES and not POST_AHEAD and not p.run
+        gated = DEADLINE and DEAD_GATES and not p.run
         if gated:                               # (the Stability Auditor's F42: a block met inside WATR fed the level
             self.icmp(V("dead"), "EQ", 0, lambda: self.jloop(acc))   # match its skin and not its wet: a gain burst next block)
         else:
@@ -4209,6 +4160,19 @@ def fascia_floor(p, t_word: int, floor: int) -> None:
                 p.e("R13 = PASS R11;")
         p.ifz(11, "NE", measured)
     p.if_(12, "EQ", 4, mine, kind="i")
+    if G.FKEPT_HALF:
+        # v0.59, budget stage 2 (the Stability Auditor's report 17, section 6 attack 4 and section 9 point 1: a refused
+        # strike is never run, so nothing measures it; the first note's floor refused the bell at ENTRY 134,000 for good,
+        # and a second FASCIA note beside a ringing one at 145,000): a strike refused last block and struck again as kept
+        # (KEPT_NOW) is expected at half, as JUNCTION's (F46). FASCIA's own checks cut an under-guess inside the deadline
+        p.ld(12, G.KEPT_NOW)
+        p.ld(11, t_word)
+        p.iconst(4, 1)
+        p.e("R4 = LSHIFT R4 BY R11;")
+        if p.run:
+            p.setR(4, 1 << (p.r[11] & 31))
+        p.iop(12, 12, "AND", 4)
+        p.ifz(12, "NE", lambda: p.lsh(13, 13, -1))
 
 
 def voice(p: Prog, L: Layout, t: int | None = None) -> "FP":
@@ -4577,7 +4541,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     tables_in(p, notready)                     # RIFT v0.49: FASCIA's tables come over the link
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: _voice(g, None),
              rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=1,
-             floor=FASCIA_FLOOR_EDGE if G.EDGE_FASCIA else FASCIA_FLOOR,
+             floor=FASCIA_FLOOR,
              floor_code=(lambda fl: fascia_floor(p, L.C["t"], fl)) if (G.FSTRIKE and G.STRIKE_EXPECT) else None)
     p.jump("", nxt)
     p.place(organ)
@@ -4593,7 +4557,8 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     SL_ = SP.Layout(L, _dsp.SILT_TABLES_DDR, _dsp.SILT_DELAY_DDR)
     sg = []
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: sg.append(SP.voice(p, SL_)),
-             rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=3, floor=LIGHT_FLOOR)
+             rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=3, floor=LIGHT_FLOOR,
+             floor_code=(lambda fl: G.kept_floor(p, L.C["t"], fl, L.cost)) if G.SKEPT_HALF else None)   # (v0.59: F48)
     p.jump("", nxt)
     p.place(lig)                               # RIFT: LIGATURE (type 21, dnfw.ligature.program)
     tables_in(p, notready)                     # RIFT v0.41: LIGATURE's patches come over the link
@@ -4663,7 +4628,8 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     # RIFT v0.27: the walk's one copy of the guard's "left out" (perc.guard.skipped), for all seven machines
     p.place(gskip)
     G.skipped(p, L.C["t"], L.cost, BUFFERS, rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT,
-              stamped=True, trig=TRIG_WORD, short=True)   # RIFT v0.31: each cost word carries its machine (guard._around_shared); v0.48: SHORT_STAMPS
+              stamped=True, trig=TRIG_WORD, short=True,
+              released=_dsp.MNM_SCRATCH_L2 + PP.RELS_OFF)   # (v0.59: budget stage 2, guard.STEAL_RELEASED)   # RIFT v0.31: each cost word carries its machine (guard._around_shared); v0.48: SHORT_STAMPS
     p.jump("", nxt)
     p.place(notready)                          # RIFT v0.16: before the link's tables: silence
     p.ld(9, L.C["t"])

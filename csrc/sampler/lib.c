@@ -140,8 +140,12 @@ static int lib_rd(u32 sector, u32 bytes, void *buf)
 }
 
 extern int smp_er_lock;                         /* v0.39: ERASE MOD DATA (erase.c) */
+/* v0.59: READ's sector, kept between calls (each reply is a quarter of it); any write to the library forgets it */
+static u32 rd_buf[128] __attribute__((section(".data"), aligned(16)));
+static u32 rd_sec __attribute__((section(".data"))) = 0xFFFFFFFFu;
 static int lib_wr(u32 sector, u32 bytes, const void *buf)
 {
+    rd_sec = 0xFFFFFFFFu;                       /* (v0.59: READ's kept sector is stale after any write) */
     if (smp_er_lock || !lib_in(sector, bytes))
         return -1;
     smp_lib_writes += bytes / 512u;
@@ -771,6 +775,24 @@ u32 smp_lib_rx(u32 cmd, const u8 *rq, u32 n, u8 *rp, u32 r, u8 *st)
         }
         return r;
     }
+    if (cmd == 34) {                            /* v0.59 (link 12; DN2 mk2 v0.82's, link 9): the names' ends from K, four entries */
+        u32 k = n >= 5 ? (u32)(rq[3] | rq[4] << 8) : 0;
+        put32(rp + r, smp_lib_state == 2 ? (u32)smp_lib_count() : 0); r += 4;
+        for (int j = 0; j < 4; j++, k++) {      /* LIST sends a name's first 24 of its 35 letters */
+            int used = k < LIB_CAP && smp_lib_used((int)k);
+            rp[r++] = (u8)k; rp[r++] = (u8)(k >> 8);
+            for (u32 c = 24; c < LIB_NAME; c++)
+                rp[r++] = used ? E(k)[24 + c] : 0;
+        }
+        return r;
+    }
+    if (cmd == 35) {                            /* v0.59 (DN2 mk2 v0.82's): the folders' names' ends from F, four */
+        u32 f = n >= 4 ? rq[3] : 0;              /* FOLDERS sends 24 of a name's 30 or 31 letters */
+        for (int j = 0; j < 4; j++, f++)
+            for (u32 c = 24; c < LIB_FOLDER_BYTES - 1u; c++)
+                rp[r++] = f < LIB_FOLDERS && smp_lib_state == 2 ? FOLD[LIB_FOLDER_BYTES * f + c] : 0;
+        return r;
+    }
     if (cmd == 22) {                            /* DELETE K */
         u32 k = n >= 5 ? (u32)(rq[3] | rq[4] << 8) : 0xFFFFu;
         extern int smp_lib_delete(int k);
@@ -798,6 +820,46 @@ u32 smp_lib_rx(u32 cmd, const u8 *rq, u32 n, u8 *rp, u32 r, u8 *st)
         extern int smp_lib_folder_move(int f, int parent);
         if (f >= LIB_FOLDERS || smp_lib_folder_move((int)f, parent) != 0)
             *st = 1;
+        return r;
+    }
+    if (cmd == 39) {                            /* v0.59 (link 12): ENTRY K (u16) -> its 64 bytes as the index holds them */
+        u32 k = n >= 5 ? (u32)(rq[3] | rq[4] << 8) : 0xFFFFu;   /* (first sector, frames, rate, format, folder, */
+        if (smp_lib_state != 2 || k >= LIB_CAP || !smp_lib_used((int)k)) {   /* check, sectors, name: the export */
+            *st = 1;                            /* reads the frames with READ and writes a WAV) */
+            return r;
+        }
+        for (u32 b = 0; b < LIB_ENTRY; b++)
+            rp[r++] = E(k)[b];
+        return r;
+    }
+    if (cmd == 38) {                            /* v0.59 (link 12): READ K (u16), offset (u32) -> up to 128 bytes of */
+        u32 k = n >= 9 ? (u32)(rq[3] | rq[4] << 8) : 0xFFFFu;   /* its frames from offset (the export: read only, */
+        u32 at = n >= 9 ? lget(rq + 5) : 0;     /* the +Drive is never written here) */
+        if (smp_lib_state != 2 || k >= LIB_CAP || !smp_lib_used((int)k) || w_idx >= 0) {   /* (not while a send */
+            *st = 1;                            /* or a recording is going in: one transfer at a time) */
+            return r;
+        }
+        u32 bytes = smp_lib_frames((int)k) * (E(k)[12] ? 2u : 4u);
+        if (at >= bytes) {
+            *st = 1;
+            return r;
+        }
+        u32 sec = lget(E(k)) + at / 512u, off = at % 512u;
+        if (sec != rd_sec) {
+            if (lib_rd(sec, 512u, rd_buf) != 0) {
+                rd_sec = 0xFFFFFFFFu;
+                *st = 3;
+                return r;
+            }
+            rd_sec = sec;
+        }
+        u32 m = bytes - at;
+        if (m > 128u)
+            m = 128u;
+        if (m > 512u - off)
+            m = 512u - off;
+        for (u32 b = 0; b < m; b++)
+            rp[r++] = ((const u8 *)rd_buf)[off + b];
         return r;
     }
     if (cmd == 23) {                            /* FOLDERS from F: four names */

@@ -139,11 +139,31 @@ def note(state, address, width, write: bool) -> None:
     counts[("ours" if o != "stock" else "stock", write)] += 1
 
 
+# v0.59 (the Stability Auditor's seventeenth report): stock's reverb core and its three helpers are dropped from the image
+# (dsp.DEAD_REVERB; their entries are traps): no instruction inside them may run in any SHARC part
+from dnfw.waverider import dsp as _dsp            # noqa: E402
+DEAD_CODE = _dsp.dead_code_sw() if _dsp.DEAD_REVERB else []
+DEAD_LO = min((lo for lo, _ in DEAD_CODE), default=0)
+DEAD_HI = max((hi for _, hi in DEAD_CODE), default=0)
+dead_hits: dict = {}
+stock_dead_runs = [0]                             # the control: stock's image runs its core
+
+
 def install(runner_cls) -> None:
     step = getattr(runner_cls.step, "__wrapped_memmap__", runner_cls.step)
 
     def traced_step(self):
-        EXEC[0] = self.state.pc_sw
+        EXEC[0] = pc = self.state.pc_sw
+        if DEAD_LO <= pc < DEAD_HI:
+            lo_ = next((lo for lo, hi in DEAD_CODE if lo <= pc < hi), None)
+            if lo_ is not None:
+                # (v0.59 gate run 3: the parts also run the STOCK image, beside ours, for the types 0-4 identity, and
+                # there stock's reverb core is live. Only an image whose function entry here is our trap counts)
+                ours = getattr(self._decode(lo_), "type_name", "") == "8a_rel"   # (the runner's own decode cache)
+                if ours:
+                    dead_hits[pc] = dead_hits.get(pc, 0) + 1
+                else:
+                    stock_dead_runs[0] += 1
         try:
             return step(self)
         finally:
@@ -293,6 +313,8 @@ def main(argv=None) -> int:
                     bits |= b << (2 * ix(o))
                 for w in range(lo, hi, 4):
                     touched[w] = touched.get(w, 0) | bits
+            for k, v in json.loads(f.read_text()).get("dead_code_hits", {}).items():
+                dead_hits[int(k, 16)] = dead_hits.get(int(k, 16), 0) + v
             for w, ex in json.loads(f.read_text()).get("raw_where", {}).items():
                 where[int(w, 16)] = (where[int(w, 16)] + [tuple(e) for e in ex])[:6]
         rc = report(a.out, 0)
@@ -333,6 +355,7 @@ def report(out: pathlib.Path, rc: int) -> int:
             runs.append([w, w + 4, None, v])
     res["raw"] = [[lo, hi, unpack(v)] for lo, hi, _n, v in runs]
     res["raw_where"] = {f"{w:#x}": [list(e) for e in ex] for w, ex in where.items() if ex}
+    res["dead_code_hits"] = {f"{k:#x}": v for k, v in sorted(dead_hits.items())}
     a_out = out
     a_out.parent.mkdir(parents=True, exist_ok=True)
     a_out.write_text(json.dumps(res))
@@ -342,8 +365,13 @@ def report(out: pathlib.Path, rc: int) -> int:
         print(f"   {o['lo']}..{o['hi']} ({o['bytes']} B) {o['who']}  e.g. {o['examples'][:3]}")
     for o, rs in res["new_footprint"].items():
         print(f"  NEW memory for {o}: {rs[:8]}{' ...' if len(rs) > 8 else ''}")
+    res_dead = {f"{k:#x}": v for k, v in sorted(dead_hits.items())}
+    if DEAD_CODE:
+        print(f"  dead code (stock's reverb core, dropped): {sum(dead_hits.values())} instructions run inside it in our image"
+              f" ({stock_dead_runs[0]} in the stock image's runs, where it is live)"
+              + (f" ** at {list(res_dead)[:8]} **" if dead_hits else ""))
     print(f"  written to {a_out}")
-    return 1 if res["clashes"] or res["new_footprint"] else 0
+    return 1 if res["clashes"] or res["new_footprint"] or dead_hits else 0
 
 
 if __name__ == "__main__":

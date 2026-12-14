@@ -1017,6 +1017,32 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             return b"".join(disk.get(at + k, bytes(512)) for k in range((n + 511) // 512))[:n]
         machine.write(syms["smp_lib_state"], bytes(4))      # as at power-on: read it all again
         st_l, lst = sx(21, struct.pack("<H", 0))
+        # v0.59 (the export, link 12): ENTRY and READ give back each sample's frames byte for byte, in 128-byte
+        # replies, and write nothing; a deleted entry and an offset past the end are refused
+        exp = {}
+        if out.get("proto", 9) and rb and rc:
+            w0 = long("smp_lib_writes")
+
+            def read_all(k, n):
+                got, o = b"", 0
+                while o < n:
+                    st_r, d = sx(38, struct.pack("<HI", k, o))
+                    if st_r != 0 or not d or len(d) > 128:
+                        return None
+                    got += d
+                    o += len(d)
+                return got
+            st_e, ent = sx(39, struct.pack("<H", rb[0]))
+            exp["entry"] = st_e == 0 and len(ent) == 64 and struct.unpack_from("<I", ent, 4)[0] == len(b) // 2 \
+                and ent[24:24 + 7] == b"SNARE B"
+            exp["b"] = read_all(rb[0], len(b)) == b
+            exp["c"] = read_all(rc[0], len(c)) == c
+            st_x, _ = sx(38, struct.pack("<HI", rb[0], len(b)))
+            exp["past_end_refused"] = st_x == 1
+            st_free, _ = sx(38, struct.pack("<HI", 9999, 0))
+            exp["free_refused"] = st_free == 1
+            exp["no_writes"] = long("smp_lib_writes") == w0
+        out["export"] = exp
         names = [lst[4 + 31 * j + 7:4 + 31 * j + 31].split(b"\0")[0].decode() for j in range(4)] if lst else []
         wrote = sorted(disk)
         out.update(info0=list(struct.unpack_from("<5I", info0)) if info0 else None, folder=rf[0] if rf else None,
@@ -1027,6 +1053,7 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
               and rb[1] >= LIB_DATA + 12 and st_d == 0
               and on_disk(rb[1], len(b)) == b and on_disk(rc[1], len(c)) == c
               and names[:2] == ["HAT C", "SNARE B"]
+              and bool(out.get("export")) and all(out["export"].values())
               # (v0.38: and the per-project pools' first power-on, its superblock and legacy list:
               # their own region, csrc/sampler/pools.c, checked by the `pools` scenario)
               # (v0.43: and folders 64..127's header and four sectors, lib.c LIB_HI_AT, written

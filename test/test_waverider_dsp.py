@@ -122,6 +122,14 @@ def test_loaded_image_holds_our_bytes(built):
 
 
 def test_the_five_patches_and_nothing_else_in_the_stock_blocks(stock7, built):
+    # (v0.59: the dead reverb core's drop rewrites one stock payload block; that is test_dead_reverb_core_dropped's.
+    # Here the stream without it, whose stock blocks keep their offsets)
+    if dsp.DEAD_REVERB:
+        dsp.DEAD_REVERB = False
+        try:
+            built = dsp.section7(stock7)
+        finally:
+            dsp.DEAD_REVERB = True
     entry = bootstream.read_span(built, dsp.sw_to_load(dsp.ENTRY_SW), 8)
     assert entry == bytes.fromhex("3e06160000f60100")          # jump 0x16f600 (the block counter) ; nop
     # v0.13: the stock 8-entry lookup stays stock; its base pointer (sw 0x1c2958) moves to
@@ -603,3 +611,41 @@ def test_v049_nothing_else_in_the_l2_table_span():
     assert dsp.SMP_TABLES_L2 == dsp.MNM_SCRATCH_L2 and end <= dsp.SMP_TABLES_L2_END
     offs = [v for k, v in vars(PP).items() if k.endswith("_OFF") and isinstance(v, int)] + [FP.MISC_OFF]
     assert offs and all(dsp.MNM_SCRATCH_L2 + o >= end for o in offs), sorted(hex(o) for o in offs)
+
+
+# -- v0.59: stock's dead reverb core dropped (the Stability Auditor's seventeenth report) -------------------------
+
+def test_dead_reverb_core_dropped(stock7, built):
+    """the four functions' entries are traps (JUMP (PC, 0)) and the rest of them zero; every other loaded byte is the
+    image without the drop's; the stream is at least 3,800 bytes shorter"""
+    assert dsp.DEAD_REVERB
+    ends = {0x200054B6, 0x20006776}                  # the two zones' ends: a trap there too (REVIEW-v0.59 D-C1)
+    for lo, hi in dsp.DEAD_REVERB_FUNCS:
+        got = bootstream.read_span(built, lo, hi - lo)
+        assert got[:6] == dsp.DEAD_TRAP
+        if hi in ends:
+            assert got[-6:] == dsp.DEAD_TRAP
+            got = got[:-6]
+        assert got[6:] == bytes(len(got) - 6)
+    dsp.DEAD_REVERB = False
+    try:
+        kept = dsp.section7(stock7)
+    finally:
+        dsp.DEAD_REVERB = True
+    assert len(kept) - len(built) >= 3_800
+    lo0, hi0 = dsp.DEAD_REVERB_FUNCS[0][0] - 0x400, dsp.DEAD_REVERB_FUNCS[-1][1] + 0x400
+    a, b = bootstream.read_span(kept, lo0, hi0 - lo0), bootstream.read_span(built, lo0, hi0 - lo0)
+    for i in range(hi0 - lo0):
+        if not any(lo <= lo0 + i < hi for lo, hi in dsp.DEAD_REVERB_FUNCS):
+            assert a[i] == b[i], hex(lo0 + i)
+
+
+def test_dead_reverb_core_has_no_caller_but_the_patched_site(stock7):
+    """the one operand in the stock code naming the core (sw 0xb82d1a) is the call MVERB_SITE_SW replaces"""
+    import re
+    # (REVIEW-v0.59 D-C1: all four entries, each operand's place: the core's one outside reference is the patched
+    # call; the helpers' are inside the dropped functions)
+    for sw, n in ((0xB82D1A, 1), (0xB829F0, 1), (0xB82A17, 8), (0xB82C39, 2)):
+        pat = bytes([sw >> 16, 0, sw & 0xFF, (sw >> 8) & 0xFF])
+        at = [m.start() for m in re.finditer(re.escape(pat), stock7)]
+        assert len(at) == n, (hex(sw), len(at))

@@ -153,3 +153,61 @@ unless they say otherwise. Re-measured here on both.
 | DEAD_RAN after a one-block rise (not run) | open: the auditor's next pass; if the voice stays out after the cost falls back, REST_HOLD's return or an ease is the fix | |
 | RESCUE_PERIOD on the owner's patch: C3 unchanged; C1 20 ms later | noted; release notes to say three slow RATIO 0 notes now play as v0.30 (no rescue) | |
 | The long task: alternate picks on v0.48 and v0.56 heard in an empty frame | noted; next with the frame tight | |
+
+## Report 17 (2026-12-13 13:50 - 15:30 ET; decided 2026-12-13 17:10 ET, on `stab/v0.59`)
+
+| item | decision | why |
+|---|---|---|
+| §1 stock's reverb core is dead: 3,888 bytes | **taken** (`b25c769`): `dsp.DEAD_REVERB`; the four functions' entries a trap (`JUMP (PC, 0)`), the rest zero; the stock bytes pinned by sha256; `sharc_memmap.py` asserts no instruction inside them runs in any gate part (`DEAD_CODE`; its control on `wr_mv` sees 8,228). 4,013 bytes free | the room budget stage 2 needs; a wrong entry stops the DSP silently instead of running into garbage |
+| §2 guard rules' sizes (1,212 bytes together) | noted | stage 2 is paid by §1; the rules go only once stage 2 has made them idle |
+| §3 fascia.asm duplication (identical leaves 286 B; loop scaffolding ~6 KB) | deferred | not needed now; the leaves first if the image fills again |
+| F45 WHOLE never falls (FASCIA, and CONTOUR measured) | **taken for FASCIA** (`6d24d67`): `WHOLE_FALLS` (1/64 a tested block) and `WHOLE_BUMP` (a cut block's cost kept half again); runner step `fwhole` (the poke test) in the gate: back at block 46; control off: never | the other walk machines: stage 2's victim rule (a voice left out past REST_HOLD is ended) is the fix there, not an ease without a check inside the block |
+| F46 JUNCTION strike asked the table against LIMIT | **taken** (`a40c878`): `junction.KEPT_HALF` (a kept strike expected at half); runner step `jkept` in the gate: CYMBAL 140,000 and HAT 160,000 4 of 4; control 0 of 4. The K 2 row (7,600 past HARD, inside P - TAIL): the walk's deadline is HARD; what runs after the walk (post stages, guard) is what HARD's margin to P - TAIL is for | the second step (the halfway credit after `expect` for JUNCTION and CONTOUR): next, with stage 2 |
+| F46's other half: three busy frames end a ringing cymbal (STEAL_SHORT) | deferred to stage 2 | the one place the walk still steals; stage 2 owns stealing |
+| §6/§9 stage 2 design points | taken as the design input: count a slot only if it ran last block; the victim from ORDER's end; a refused first strike measured once; steal on refusal, gated by a recent strike; stolen slots pass `gbefore` at the idle floor | the owner's rule stands (2026-12-11, option a): the oldest steals with a short fade |
+| The OFF band note (OFF leaves a light late voice out where SAFE runs it) | noted for the release notes | |
+
+## Report 18 (2026-12-13 16:56 - 18:25 ET; decided 2026-12-13 19:40 ET, on `stab/v0.59`)
+
+| item | decision | why |
+|---|---|---|
+| §1 the dead core holds; the correction (init never ran under the hook) | noted | |
+| F49 no gate part runs init with the core dropped | **taken**: runner step `deadinit` (init fresh on the build's stream, every dropped address hooked), its own gate part | 0 DSP bytes |
+| §2 F45's retries: a -25 dB piece every ~30 ms; the runner's `grest` K 2.5 fails on them | **taken**: `PROBE_SILENT` (a cut block of a held FASCIA voice that was left out before it is zeroed: the try is silent; it comes back with CLICKLESS's fade in only on a block it runs whole). `grest` K 2.5 now asserts the deadline ends no block that is heard (a cut try is allowed, silent); K 2.0 still asserts no kill at all | the try is how a stale WHOLE learns the room; it must not be heard |
+| §3 F46's band above (CYMBAL 163,000 to 190,000; HAT 185,000 to 209,000) | deferred to stage 2's strike measurement | the halfway credit after `expect`: next |
+| F48 SILT's last-walked strike refused for good (Q-R-20) | **taken in part**: `SKEPT_HALF` (one helper `guard.kept_floor`) and `SILT_TRIG_ROOM` (30,000, SILT's floor, for TRIG_ROOM's 40,000); runner step `silt4` (a): track 3 starts 2 of 3 later notes (0 of 3 before). **Open:** a re-struck SOUNDING SILT slot is expected at its last cost x 1.25 (gbefore's grow), which the kept half does not reach: its note at block 62 is still refused | the strike measured, as FASCIA's and JUNCTION's are, under stage 2 |
+| F47 SILT let in on a stale WHOLE, cut every block (a buzz) | **taken**: `DEAD_RAN_ALL`; `silt4` (b) asserts at most 2 cuts in blocks 25 to 49; `dkept` run with it | |
+| F50 OFF leaves voices out at LIMIT that SAFE runs to HARD | deferred, recorded for the release notes | OFF's test is the testers' workaround; changing it is a behaviour change to make with care, after stage 2 |
+| §8 the crackle candidate (a rested voice back 2 blocks in 34 under an alternating load) | open: a render first; then the gated return | |
+| §6 / continued: stage 2's trial; `fc1817d` read | taken as `fc1817d` (FKEPT_HALF, STEAL_RELEASED) | |
+| the STEAL_RELEASED x SHORT_STAMPS question | **taken**: the released test now precedes the SHORT_STAMPS override, so a released SILT or JUNCTION voice keeps STEAL_SHORT (3) | 0 bytes |
+
+## Report 19 (2026-12-13 19:48 - 21:25 ET; decided 2026-12-13 23:10 ET)
+
+| item | decision | why |
+|---|---|---|
+| §1 `fc1817d` measured: the steal fires only where the pair does not fit | noted | |
+| The held half (F45's retry) | **taken in another form** (`0fe6f35`): PROBE_SILENT, WHOLE_FALL_SHIFT 8, RETURN_MARGIN; `grest` K 2.5 passes. The floor at the last measured WHOLE (one word a slot) is the cleaner rule: next, if a render of `grest` shows the remaining two-block return (one every ~110 blocks at K 2.5) | |
+| OFF not covered by stage 2 | deferred with F50 | OFF's tests: after the release, with care |
+| §2 SHORT_STAMPS reorder | **taken** (`0fe6f35`) | 0 bytes |
+| F51 no released drum in any scene | **taken** (`0fe6f35`): `dd_frame(offs=)`, step `drel` | |
+| F52 LOAD TO TRK assigns before delivery | **taken** (`1b7831a`): `lrpt_poll` also waits for `smp_lib_delivering()`. Not run in the ColdFire emulator here (no ColdFire bench in this container); the full gate's link steps run it | the ColdFire scene that triggers on the SAMP period: next |
+
+## 2026-12-14 01:50 ET: F46 back out of v0.59
+
+The laptop's gate (v0.59 run 1, `6205e5b`) failed at `jorgan`: the owner's pattern at K 2 (room under HARD) ducked a
+chord note about 32 blocks at the drums' first hits. With `junction.KEPT_HALF` off (this tree, the runner): K 2 no duck,
+the step passes. A kept hit let in on half its table runs one block late inside the burst of new strikes, and the held
+chord's oldest voice meets the last resort twice and rests. **F46 deferred** to the next release, with the halfway
+credit after `expect`, and `jorgan` as its acceptance scene; `jkept` stays in the runner, out of the gate's parts.
+
+## Report 20 (2026-12-13 22:33 - 2026-12-14 00:35 ET; decided 2026-12-14 03:30 ET, on `stab/v0.59`)
+
+| item | decision | why |
+|---|---|---|
+| §1 F47, the silent retry, F52's port hold | noted | |
+| F53 a stolen SILT slot's cost word frozen; kept strike asked 0.70 x the note before's | **taken**: `KEPT_CLEARS` (`guard.kept_floor` clears a kept SILT strike's cost cycles, the stamp kept) | +30 bytes; `silt4` (a) now asserts every note |
+| F54 `silt4` and `drel` pass on less than they say | **taken**: `silt4` counts a start only if heard on s+1..s+3 and still heard at s+8, and asserts every note; `drel` asserts each track's number of hits that start (today's as the floor) | |
+| F55 RETURN_MARGIN turns a one-block dip into a 32-56 block hole | **taken in part**: the margin only for a voice out two blocks or more (`RETURN_MIN`, the auditor's trial, the same as this session's): a one-block dip is back the next block (measured: heard 10 to 12 where it fitted). After a rest the return still waits for WHOLE's fall (56 blocks against 32 after one busy frame): the two-block rule (fits now and fitted last block, a slot word) is **next release** | `grest` K 2.5 passes with it; the two-block rule needs a memory-map review |
+| F56 Q-R-10: stock's INT TO MAIN | noted; the owner's check (INT TO MAIN = ON, cable in, record MAIN) goes on his to-do. The recorder's "INT TO MAIN OFF" sign: after his check | |
+| §6 Q-R-19's candidate on all settings; the preview's level | noted; a render first | |
