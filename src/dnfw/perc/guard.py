@@ -174,7 +174,9 @@ DEAD_RAN = True
 FSTRIKE_GROW = False
 WHOLE_FALL_SHIFT = 8             # v0.59: WHOLE falls by 1/256 a tested block (1/64 tried: a held pad came back for two blocks
                                  # in 34 under a lasting overload, grest K 2.5: its 32-block rest took 40 % off its true cost)
-RETURN_MARGIN = 1                # v0.59: a FASCIA voice back from a gap is tested at WHOLE + WHOLE >> RETURN_MARGIN (budget_sounding;
+RETURN_MARGIN = 1                # v0.59: a FASCIA voice back from a gap of two blocks or more (a rest) is tested at WHOLE +
+                                 # WHOLE >> RETURN_MARGIN (the auditor's F55: on a one-block dip the margin made a 56-block
+                                 # hole where the voice fitted; budget_sounding;
                                  # 0: off). 1/4 tried: grest K 2.5's pad still came back two blocks in 34 (its rest took ~12 % off WHOLE)
 PROBE_SILENT = True              # v0.59: a cut try of a held FASCIA voice (WHOLE_FALLS) is silent (killed())
 DEAD_RAN_ALL = True              # v0.59 (the auditor's F47): a cut block's run is a floor of SILT's kept cost too (not JUNCTION's: dkept)
@@ -901,7 +903,7 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                                     p.iop(11, 13, "+", 11)
                                     p.seti(4, 11)
                                     p.ldi(11, 0, 4, "its strikes: left out last block")
-                                    p.ifz(11, "NE", lambda: (p.lsh(13, 12, -RETURN_MARGIN), p.iop(12, 12, "+", 13)))
+                                    (p.iconst(13, 2), p.if_(11, "GE", 13, lambda: (p.lsh(13, 12, -RETURN_MARGIN), p.iop(12, 12, "+", 13)), kind="i"))
                             p.if_(11, "NE", 13, lambda: _budget_quarter(p), falls, kind="i")
                         else:
                             p.if_(11, "NE", 13, lambda: _budget_quarter(p), kind="i")
@@ -1025,7 +1027,7 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                                     p.iop(11, 13, "+", 11)
                                     p.seti(4, 11)
                                     p.ldi(11, 0, 4, "its strikes: left out last block")
-                                    p.ifz(11, "NE", lambda: (p.lsh(13, 12, -RETURN_MARGIN), p.iop(12, 12, "+", 13)))
+                                    (p.iconst(13, 2), p.if_(11, "GE", 13, lambda: (p.lsh(13, 12, -RETURN_MARGIN), p.iop(12, 12, "+", 13)), kind="i"))
                                 p.iconst(13, FSTAMP)
                                 p.if_(11, "EQ", 13, fmargin, kind="i")
                             if BUDGET and KEPT_QUARTER:   # (REVIEW-v0.57 G-B2 / F29: the kept window asks what the rest of
@@ -1359,7 +1361,10 @@ def count_kill(p) -> None:
     p.iop(13, 12, "+", 13)
     p.st(KILLS, 13)
 
-def kept_floor(p, t_word: int, floor: int) -> None:
+KEPT_CLEARS = True               # v0.59 (the auditor's F53): a kept SILT strike's cost word cleared (kept_floor)
+
+
+def kept_floor(p, t_word: int, floor: int, cost: int | None = None) -> None:
     """v0.59 (the auditor's F48): R13 = FLOOR, halved for a strike struck again as kept (KEPT_NOW): a refused strike is
     never run, so nothing measures it; the machine's own deadline cuts an under-guess. Clobbers R4, R11, R12"""
     p.iconst(13, floor)
@@ -1370,7 +1375,17 @@ def kept_floor(p, t_word: int, floor: int) -> None:
     if p.run:
         p.setR(4, 1 << (p.r[12] & 31))
     p.iop(11, 11, "AND", 4)
-    p.ifz(11, "NE", lambda: p.lsh(13, 13, -1))
+
+    def kept():
+        p.lsh(13, 13, -1)
+        if KEPT_CLEARS and cost is not None:   # (the auditor's F53: a kept strike's last cost is the note before's, eased
+            p.lsh(12, 12, 2)                   # twice and then frozen once the slot is stopped: it asked 0.70 x that, over
+            p.iconst(11, cost)                 # the half floor. Cleared, the stamp kept, so the kept strike asks the half)
+            p.iop(12, 11, "+", 12)
+            p.seti(4, 12)
+            p.iconst(12, SSTAMP << STAMP_SHIFT)
+            p.sti(0, 4, 12)
+    p.ifz(11, "NE", kept)
 
 
 def keep_struck(p) -> None:

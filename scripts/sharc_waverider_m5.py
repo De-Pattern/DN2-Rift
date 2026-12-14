@@ -6584,7 +6584,9 @@ def step_silt4(init, sound, machines) -> dict:
         hs = {t: heard(t) for t in range(4)}
         # (the first note of a slot waits for its lines to clear, about 24 blocks: judged from the second note on)
         later = strikes[1:]
-        started = {t: sum(1 for s_ in later if any(hs[t][s_:s_ + 3])) for t in range(4)}
+        # (REVIEW F54: a start is the track heard on a block of s+1..s+3 AND still heard 8 blocks on: the old note's
+        # last block on the strike block itself is not a start)
+        started = {t: sum(1 for s_ in later if any(hs[t][s_ + 1:s_ + 4]) and hs[t][min(s_ + 8, nb - 1)]) for t in range(4)}
         cut25 = (kills[50] - kills[25]) if len(kills) > 50 else None
         out[key] = {"started_later_notes": started, "worst_end": worst, "kills_25_49": cut25,
                     "rows": {t: "".join("h" if x else "." for x in hs[t]) for t in range(4)}}
@@ -6593,8 +6595,7 @@ def step_silt4(init, sound, machines) -> dict:
             # (tracks 0 to 2 every note; track 3, walked last, at least 2 of 3: before SKEPT_HALF 0 of 3. Its note at block
             # 62 is still refused: a sounding SILT slot's strike is expected at its last cost x 1.25 (gbefore's grow), which
             # the kept half does not reach. Open, TAKEN-stability report 18)
-            checks[f"{key}: tracks 0 to 2 start every later note within two blocks, track 3 at least {len(later) - 1} ({started})"] = (
-                all(started[t] == len(later) for t in range(3)) and started[3] >= len(later) - 1)
+            checks[f"{key}: every track starts every later note within three blocks ({started})"] = all(v == len(later) for v in started.values())
         else:
             checks[f"{key}: the deadline cuts at most 2 of blocks 25 to 49 ({cut25})"] = cut25 is not None and cut25 <= 2
         print(f"    silt4 {key}: later notes started {started} of {len(later)}, kills 25..49 {cut25}, worst end {worst} (limit {P - TAILP})", flush=True)
@@ -6662,6 +6663,10 @@ def step_drel(init, sound, machines) -> dict:
             # heard from its start without a gap, then silent: no hit that sounds, stops and starts again
             segs.append("h" not in tail[tail.find(".") :] if "." in tail else True)
         checks[f"t{t}: every hit that starts is heard whole to its end (no restart)"] = all(segs)
+        started_n = len(segs)
+        want_n = {0: 1, 1: 0, 2: 2, 3: 0, 4: 1, 5: 0, 6: 0}[t]   # (the auditor's F54: today's count as the floor. With F46
+        checks[f"t{t}: at least {want_n} hit(s) start ({started_n})"] = started_n >= want_n   # off (v0.59) SNARE, CLAP and both
+        # CYMBALs are refused at this ENTRY; raise these when F46 returns)
         print(f"    drel t{t}: {r_}", flush=True)
     print(f"    drel: worst end {worst} (limit {P - TAILP})", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": {"rows": rows, "worst_end": worst}}

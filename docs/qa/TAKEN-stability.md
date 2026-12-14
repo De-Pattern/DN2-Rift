@@ -200,3 +200,14 @@ chord note about 32 blocks at the drums' first hits. With `junction.KEPT_HALF` o
 the step passes. A kept hit let in on half its table runs one block late inside the burst of new strikes, and the held
 chord's oldest voice meets the last resort twice and rests. **F46 deferred** to the next release, with the halfway
 credit after `expect`, and `jorgan` as its acceptance scene; `jkept` stays in the runner, out of the gate's parts.
+
+## Report 20 (2026-12-13 22:33 - 2026-12-14 00:35 ET; decided 2026-12-14 03:30 ET, on `stab/v0.59`)
+
+| item | decision | why |
+|---|---|---|
+| §1 F47, the silent retry, F52's port hold | noted | |
+| F53 a stolen SILT slot's cost word frozen; kept strike asked 0.70 x the note before's | **taken**: `KEPT_CLEARS` (`guard.kept_floor` clears a kept SILT strike's cost cycles, the stamp kept) | +30 bytes; `silt4` (a) now asserts every note |
+| F54 `silt4` and `drel` pass on less than they say | **taken**: `silt4` counts a start only if heard on s+1..s+3 and still heard at s+8, and asserts every note; `drel` asserts each track's number of hits that start (today's as the floor) | |
+| F55 RETURN_MARGIN turns a one-block dip into a 32-56 block hole | **taken in part**: the margin only for a voice out two blocks or more (`RETURN_MIN`, the auditor's trial, the same as this session's): a one-block dip is back the next block (measured: heard 10 to 12 where it fitted). After a rest the return still waits for WHOLE's fall (56 blocks against 32 after one busy frame): the two-block rule (fits now and fitted last block, a slot word) is **next release** | `grest` K 2.5 passes with it; the two-block rule needs a memory-map review |
+| F56 Q-R-10: stock's INT TO MAIN | noted; the owner's check (INT TO MAIN = ON, cable in, record MAIN) goes on his to-do. The recorder's "INT TO MAIN OFF" sign: after his check | |
+| §6 Q-R-19's candidate on all settings; the preview's level | noted; a render first | |
