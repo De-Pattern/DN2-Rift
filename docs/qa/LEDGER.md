@@ -110,3 +110,5 @@ H-C3), after v0.51's HIT_CACHE loops and v0.52's O2 (MET's cache words in L2): K
 26,469; SNARE WIRE 127 46,437 / 29,402; HAT 53,991 / 35,803; CLAP 47,952 / 28,683; CLAP REBD 127 CLMP 127 52,530 /
 32,690; CYMBAL 61,138 / 43,008; CYMBAL RING 127 (the plunk) 67,305 / 48,814; TOM 36,979 / 19,530. Against v0.48 METAL's
 HAT 74,248 / 52,356 and CYMBAL RING 127 95,278 / 75,172: about 27 % and 29 % fewer on the strike. Steps, not cycles.
+
+v0.59 (rc, `0d151056`), the review's count, 2026-12-14 (`REVIEW-v0.59.md`): **measured by the review** from stock OS 1.11 and this tree: the DSP image 1,044,942 of 1,048,575 bytes, 3,633 spare (stock's dead reverb core dropped: 3,912 stream bytes saved; with `dsp.DEAD_REVERB` off the tree is 1,048,854, 279 over). Objects from `sharc_code.json` against v0.58: `fascia` 159,610 -> 160,060 bytes (+450), the others unchanged; all objects 217,126 -> 217,576. **No cycle was measured by the review** (no runner in its session). Rows the build session owes: a FASCIA block with WHOLE's fall and the return margin's test; a non-FASCIA sounding block with the margin (G-B1); v0.58's WATR row.
