@@ -3685,7 +3685,7 @@ then `live` with a trigger on the period SAMP changes); the stage 2 switches und
 (not run this pass; `dcrush` was); Q-R-19's alternating load with smaller swings and the gated return; then
 Q-R-10 and the +Drive preview's level by the same kind of reading as F52.
 
-# Twentieth report, 2026-12-13 22:33 ET to 2026-12-14 00:45 ET: `rc/v0.59` (`0d15105`) checked: F47, the silent retry and F52's port hold; Q-R-20 is half fixed and its own gate step passes on a count that is wrong (F53, F54); the return margin turns a one-block dip into 32 to 56 silent blocks (F55); Q-R-10 has a cause by reading: stock's INT TO MAIN rule (F56)
+# Twentieth report, 2026-12-13 22:33 ET to 2026-12-14 00:20 ET: `rc/v0.59` (`0d15105`) checked: F47, the silent retry and F52's port hold; Q-R-20 is half fixed and its own gate step passes on a count that is wrong (F53, F54); the return margin turns a one-block dip into 32 to 56 silent blocks (F55); Q-R-10 has a cause by reading: stock's INT TO MAIN rule (F56)
 
 A firing at 22:33 ET with no message, a minute after `0d15105` ("VERSION 0.59") and `b39f75a` ("TAKEN-stability:
 report 19 decided"); `rc/v0.59` is the same commit. The LOG's last row was "stopped, 21:25": no overlap. New since
@@ -3975,7 +3975,7 @@ arrays). A cell of `s4` (100 blocks): 2.5 minutes; `f` at 300 blocks: 5.5; `o12`
 `grest`: about 10 minutes a K. Two helper agents read for Q-R-10 and the preview; every line the report rests
 on I read again, and the ColdFire rule in section 4 is my own disassembly.
 
-## Where the audit stands (2026-12-14 00:45 ET)
+## Where the audit stands (2026-12-14 00:20 ET)
 
 Fifty-six findings in twenty reports. Waiting for a decision: F53, F54, F55, F56. Under the limit.
 

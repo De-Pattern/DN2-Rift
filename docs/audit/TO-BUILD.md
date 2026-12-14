@@ -2,7 +2,7 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
-## 2026-12-14 00:45 ET: the twentieth report: `rc/v0.59` (`0d15105`) checked; F53 (Q-R-20's other half), F54 (`silt4` and `drel` pass on less than they say), F55 (the return margin's hole), F56 (Q-R-10: stock's INT TO MAIN rule)
+## 2026-12-14 00:20 ET: the twentieth report: `rc/v0.59` (`0d15105`) checked; F53 (Q-R-20's other half), F54 (`silt4` and `drel` pass on less than they say), F55 (the return margin's hole), F56 (Q-R-10: stock's INT TO MAIN rule)
 
 All on `0d15105`, K 1.3, TAIL 328,000; the GUARD setting named. Trials in a scratch tree
 (`docs/audit/data/report20_trial_switches.diff`); nothing built.
