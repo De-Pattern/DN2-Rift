@@ -82,8 +82,10 @@ PAGES = {        # v0.15: the DT2's own SRC layout -- A TUNE, B PLAY, C (empty),
 }
 # RIFT v0.16: a sample machine with a page 2 of its own (else page 2 is page 1 over the waveform)
 PAGES2 = {"WERP": ((260, "OVLP", "Grain Overlap"), (245, "SPRY", "Grain Spray"), (261, "PRND", "Pitch Random"),
-                   (262, "WIN", "Grain Window"), (246, "FRZ", "Freeze"), (0, "-", "Unused"), (0, "-", "Unused"),
-                   (0, "-", "Unused"))}   # RIFT v0.22: FRZ (owner: "a FREEZE param")
+                   (262, "WIN", "Grain Window"), (239, "STRT", "Start"), (258, "SIZE", "Loop Size"),
+                   (257, "DENS", "Grain Density"), (246, "FRZ", "Freeze"))}
+# RIFT v0.22: FRZ (owner: "a FREEZE param"); v0.58 (the owner, 2026-12-12): page 2's bottom row mirrors page 1's STRT,
+# SIZE and DENS on their own knobs (E, F, G, as on page 1) as text labels, FRZ on H (LEV's place on page 1)
 # SMEAR's knobs in the voice's order (dnfw.smear.live.CONTROLS) -> their records; and the
 # values MACHINE SEL writes (the voice's DEFAULTS, live.DEFAULTS)
 SMEAR_RECORDS = dict(TUNE=238, SPD=254, BLND=255, SAMP=256, STRT=239, SIZE=258, DENS=257, OVLP=260,

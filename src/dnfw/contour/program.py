@@ -21,7 +21,7 @@ import struct
 import numpy as np
 
 from ..fascia import program as FP_
-from ..fascia.program import E, Kc, Mv, St, recip, ab, frac, BLOCK, BUFFERS, STRIDE
+from ..fascia.program import E, Kc, Mv, St, recip, ab, frac, mn, mx, BLOCK, BUFFERS, STRIDE
 from ..organ import program as OP
 from ..organ.program import sin_turns
 from ..perc import program as PP
@@ -40,6 +40,7 @@ assert [VOICE[x] for x in ("on", "pending", "fading")] == [FP_.VOICE[x] for x in
 VOICE.w("magic", "px", "py", "pd", "z", "hold", "gc", "dcx", "dcy")
 VOICE.w("zm")                         # RIFT v0.33: z's slow mean (live.CENTRED)
 VOICE.w("st", "rs")                   # RIFT v0.35: samples z has stood still; rescued (1.0) (live.RESCUE)
+VOICE.w("zlo", "zhi")                 # RIFT v0.58: z's range since the stillness count began (live.RESCUE_RANGE)
 VOICE_WORDS = VOICE.n
 assert 4 * VOICE_WORDS <= STRIDE
 
@@ -172,7 +173,7 @@ class CG(OP.OG):
         def note_on():
             self.new_note()
             self.iset(V("on"), 1)
-            for wd in ("px", "py", "z", "hold", "gc", "dcx", "dcy", "zm", "st", "rs"):
+            for wd in ("px", "py", "z", "hold", "gc", "dcx", "dcy", "zm", "st", "rs", "zlo", "zhi"):
                 self.fz(V(wd))
         p.ld(0, C["trig"])
         p.ifz(0, "NE", note_on)
@@ -316,6 +317,8 @@ class CG(OP.OG):
         p.ldi(0, 0, 3)
         p.st(C["rat"], 0)
         self.set(c("iy"), c("ix") * c("rat"))
+        if LV.RESCUE_RANGE and LV.RESCUE_PERIOD:
+            self.set(c("mi"), mn(mn(c("ix"), c("iy")), k(1.0 / 512.0)))   # RIFT v0.58 (F38): the slower step, at most 1/512
         self.set(c("sx"), q("SIZX"))
         self.set(c("sy"), q("SIZY"))
         self.set(c("cx"), (e("CNTX") - k(64.0)) * k(LV.INV64))
@@ -433,10 +436,22 @@ class CG(OP.OG):
             self.cmp(c("fold"), "GT", k(0.0), lambda: self.set(c("zz"), sin_turns((c("zz") * c("fold1")) * Q)))
             if LV.CENTRED and LV.RESCUE:
                 def watch():
-                    self.cmp(ab(c("zz") - V("z")), "LT", k(LV.RESCUE_TOL), lambda: self.set(V("st"), V("st") + k(1.0)),
-                             lambda: self.set(V("st"), k(0.0)))
-                    self.cmp(V("st"), "GE", k(LV.RESCUE_N), lambda: self.cmp(V("rs"), "LT", k(0.5), lambda: (
-                        self.set(V("rs"), k(1.0)), self.set(V("zm"), c("zz")))))
+                    if LV.RESCUE_RANGE:        # RIFT v0.58: z's range since the count began (live.RESCUE_RANGE)
+                        self.set(V("zlo"), mn(V("zlo"), c("zz")))
+                        self.set(V("zhi"), mx(V("zhi"), c("zz")))
+                        self.cmp(V("zhi") - V("zlo"), "LT", k(LV.RESCUE_RANGE_TOL),
+                                 lambda: self.set(V("st"), V("st") + k(1.0)),
+                                 lambda: (self.set(V("st"), k(0.0)), self.set(V("zlo"), c("zz")),
+                                          self.set(V("zhi"), c("zz"))))
+                    else:
+                        self.cmp(ab(c("zz") - V("z")), "LT", k(LV.RESCUE_TOL), lambda: self.set(V("st"), V("st") + k(1.0)),
+                                 lambda: self.set(V("st"), k(0.0)))
+                    def rescue():
+                        self.cmp(V("rs"), "LT", k(0.5), lambda: (self.set(V("rs"), k(1.0)), self.set(V("zm"), c("zz"))))
+                    if LV.RESCUE_RANGE and LV.RESCUE_PERIOD:   # (F38: and one period of the slower phase)
+                        self.cmp(V("st") * c("mi"), "GE", k(1.0), rescue)   # (st >= 512 and one period)
+                    else:
+                        self.cmp(V("st"), "GE", k(LV.RESCUE_N), rescue)
                 self.icmp(Mv("a", C["wa"], isint=True), "NE", 0, watch)
             self.set(V("z"), c("zz"))
             if LV.CENTRED:

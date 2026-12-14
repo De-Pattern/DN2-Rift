@@ -48,7 +48,8 @@ def main() -> int:
     p.add_argument("--digikit", default=str(HERE.parent.parent / "digikit-wt-sharcemu"))
     p.add_argument("--dsp", action="store_true", help="run the DSP too (about 11 s a period)")
     p.add_argument("--picks", default="18,19,18,20,18,0,18,2,18")
-    p.add_argument("--hold", type=int, default=24, help="periods the [TRIG] is held after each pick")
+    p.add_argument("--hold", type=int, default=48, help="periods the [TRIG] is held after each pick (the Stability Auditor's F39: "
+                   "the booted sound's amp attack is slow, 24 periods did not reach the line)")
     p.add_argument("--json", default=None)
     a = p.parse_args()
     from dnfw.waverider import coldfire as CF                   # noqa: PLC0415
@@ -57,6 +58,10 @@ def main() -> int:
     rows = list(CF.LIST_NEW)
     picks = [int(x) for x in a.picks.split(",")]
     c = EC.Coupled(a.build, a.snapshot, a.stock, a.digikit if a.dsp else None, dsp=a.dsp)
+    # (F39: stock's smoother as the instrument computes it; digikit's EMAC halves fractional products, so raw every
+    # smoothed frame word fell to 2.9 % of the sound's value and no pick could be heard)
+    import emu_coupled_flex as ECF                               # noqa: PLC0415
+    ECF.install_smoother_model(c)
     pn = c.panel
     pn.settle(20_000_000)
     track = c.read(ACTIVE, 1)[0]
@@ -66,9 +71,14 @@ def main() -> int:
         kit = c.long(KIT)
         return struct.unpack(">b", c.read(kit + 52 + 1163 * track + 0xDE, 1))[0]
 
-    def frame_word(array):
-        off = FR.header_offset(array, track)
+    def frame_word(array, slot=None):
+        off = FR.header_offset(array, track if slot is None else slot)
         return struct.unpack(">H", c.read(FRAME_CF + off, 2))[0]
+
+    def note_slots():
+        """F39: the note-trigger mask is one word (bit s = voice slot s), not a word per track"""
+        m = frame_word(FR.TRIG_NOTE, 0)
+        return [s_ for s_ in range(16) if m >> s_ & 1]
 
     def machine_sel():
         pn.hold(FUNC, 3_000_000)
@@ -102,25 +112,29 @@ def main() -> int:
         kit = c.long(KIT)
         snd = c.read(kit + 52 + 1163 * track, 1163)              # the track's sound after the pick (its parameters)
         pn.hold(key(25 + track), 1_000_000)
-        types, trigs, peaks = [], 0, []
+        types, trigs, peaks, slots = [], 0, [], []
         for k in range(a.hold):
             c.period()
-            types.append(frame_word(FR.MACHINE))
-            if frame_word(FR.TRIG_NOTE):
+            ns = note_slots()
+            if ns:
                 trigs += 1
+                slots = ns
+            if slots:                                              # (the machine word of the note's slot, F39)
+                types.append(frame_word(FR.MACHINE, slots[0]))
             if a.dsp:
                 try:
                     peaks.append(max((abs(x) for x in c.last_bufs[track]), default=0.0))
                 except Exception:                                 # noqa: BLE001
                     peaks.append(None)
         pn.let_go(key(25 + track), 1_000_000)
-        for _ in range(8):
+        for _ in range(24):                                       # (a gap, so the next pick's buffer holds no tail)
             c.period()
         heard = sum(1 for x in peaks if x and x > 1e-4)
-        row = {"i": i, "want": t, "kit_type": got, "sound": snd.hex(), "frame_types": sorted(set(types)), "trigger_periods": trigs,
+        row = {"i": i, "want": t, "kit_type": got, "sound": snd.hex(), "frame_types": sorted(set(types)), "slots": slots, "trigger_periods": trigs,
                "heard_periods": heard if a.dsp else None, "peaks": [round(x, 5) if x else x for x in peaks]}
-        # (the frame's machine word is the DSP's dispatch type: the sample machines share 8; RIFT walk types all 18: the walk dispatch, the machine itself travels on the link)
-        good = got == t and (t < 18 or set(types) == {18}) and trigs >= 1 and (not a.dsp or heard >= a.hold // 2)
+        # (F39: the note's slot carries the kit's type, 18..29 for ours too; the DSP's lookup turns it into the walk's
+        # dispatch. Heard: a quarter of the hold over 1e-4 (the attack rises over the first periods))
+        good = got == t and (set(types) == {t} or (t < 18 and len(set(types)) == 1)) and trigs >= 1 and (not a.dsp or heard >= a.hold // 4)
         row["ok"] = good
         ok = ok and good
         out.append(row)

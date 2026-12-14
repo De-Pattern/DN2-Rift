@@ -3110,10 +3110,10 @@ wr_pk_else_409.:
       R9 = R8 - R9;                     // the frame's length
       R10 = 0x493e0;
       COMP(R9, R10);
-      IF LT JUMP 0xbdb89a;                   // -> wr_pk_gkeep_410.
+      IF LT JUMP 0xbdb89d;                   // -> wr_pk_gkeep_410.
       R10 = 0x2dc6c0;
       COMP(R9, R10);
-      IF GT JUMP 0xbdb89a;                   // -> wr_pk_gkeep_410.
+      IF GT JUMP 0xbdb89d;                   // -> wr_pk_gkeep_410.
       DM(0x2de010) = R9;
       R8 = LSHIFT R9 BY -1;
       R10 = LSHIFT R9 BY -4;
@@ -3129,19 +3129,20 @@ wr_pk_else_409.:
       R10 = DM(0x2de020);
       DM(0x2de020) = R8;
       R8 = R8 - R10;                    // AFTER's move: the last stretch from our entry
-      IF EQ JUMP 0xbdb853;                   // -> wr_pk_tno_412.
+      IF EQ JUMP 0xbdb856;                   // -> wr_pk_tno_412.
       R10 = DM(0x2de028);
       R11 = DM(0x2de024);
       R10 = R10 - R11;                  // our own time then
       R8 = R8 - R10;                    // the stock's tail
-      IF LE JUMP 0xbdb853;                   // -> wr_pk_tno_412.
+      IF LE JUMP 0xbdb856;                   // -> wr_pk_tno_412.
       R10 = LSHIFT R13 BY -1;
       R11 = LSHIFT R13 BY -3;
       R10 = R10 + R11;
       R11 = LSHIFT R13 BY -4;
       R10 = R10 + R11;
       COMP(R8, R10);
-      IF GE JUMP 0xbdb853;                   // -> wr_pk_tno_412.
+      IF GE JUMP 0xbdb856;                   // -> wr_pk_tno_412.
+      DM(0x2de17c) = R8;
       R10 = DM(0x2de01c);
       R8 = MAX(R8, R10);
       DM(0x2de01c) = R8;
@@ -3158,25 +3159,25 @@ wr_pk_tno_412.:
       R10 = R10 - R11;                  // less P/8
       R11 = LSHIFT R13 BY -2;
       COMP(R10, R11);
-      IF GE JUMP 0xbdb871;                   // -> wr_pk_tdone_413.
+      IF GE JUMP 0xbdb874;                   // -> wr_pk_tdone_413.
       R10 = PASS R11;                   // at least P/4
 .GLOBAL wr_pk_tdone_413.;
 wr_pk_tdone_413.:
       R8 = DM(0x2de000);
       COMP(R10, R8);
-      IF GE JUMP 0xbdb87b;                   // -> wr_pk_tkeep_414.
+      IF GE JUMP 0xbdb87e;                   // -> wr_pk_tkeep_414.
       DM(0x2de000) = R10;
 .GLOBAL wr_pk_tkeep_414.;
 wr_pk_tkeep_414.:
       R8 = DM(0x2de000);
       R10 = DM(0x2de01c);
       R10 = PASS R10;
-      IF EQ JUMP 0xbdb890;                   // -> wr_pk_hnone_416.
+      IF EQ JUMP 0xbdb893;                   // -> wr_pk_hnone_416.
       R11 = R13 - R10;                  // P - TAIL
       R12 = LSHIFT R13 BY -4;
       R11 = R11 - R12;                  // less P/16
       R8 = MAX(R8, R11);
-      JUMP 0xbdb897;                         // -> wr_pk_hkeep_415.
+      JUMP 0xbdb89a;                         // -> wr_pk_hkeep_415.
 .GLOBAL wr_pk_hnone_416.;
 wr_pk_hnone_416.:
       R12 = LSHIFT R13 BY -2;
@@ -3189,7 +3190,7 @@ wr_pk_hkeep_415.:
 wr_pk_gkeep_410.:
       R8 = DM(0x2de000);
       R8 = PASS R8;
-      IF NE JUMP 0xbdb8a7;                   // -> wr_pk_gok_411.
+      IF NE JUMP 0xbdb8aa;                   // -> wr_pk_gok_411.
       R8 = 0x61a80;
       DM(0x2de000) = R8;
 .GLOBAL wr_pk_gok_411.;

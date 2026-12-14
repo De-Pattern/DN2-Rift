@@ -81,5 +81,75 @@ voice heard whole on every block.
 | F26 one left-out block ends every released tail quiet for 43 ms | **taken** (the auditor's rule, as tried): QUIET_N falls 180 a skipped block, never under 64, back to 1,500 on a block with no skip | |
 | F27 jorgan judges BUDGET only with no tail (K 2, tail 0.29 P: two voices still rest) | **taken as a correction of the claim**: the release note says "much less ducking", not "no ducking"; the judged case stays K 2 without a tail until the owner's FUNC reading (A8) sets the scene's K and tail | |
 | F28 | withdrawn by the auditor (the sample voices run before the walk); TAKEN A6's order corrected here: the sample voices and SMEAR run between our entry and the first walk voice | |
-| F29 the kept window's test has no quarter (STRATA past P - TAIL at K 3 after a rest) | **taken** before this report arrived, as REVIEW-v0.57 G-B2: under BUDGET `tested()` asks WHOLE x 1.25 | the auditor's own scratch run shows the quarter in `tested()` brings STRATA to -26,453 |
+| F29 the kept window's test has no quarter (STRATA past P - TAIL at K 3 after a rest) | **deferred** (corrected 2026-12-12): taken as REVIEW-v0.57 G-B2, then put behind `guard.KEPT_QUARTER`, off, for v0.57 (the gate's mixcut at K 3 silenced a held FASCIA for its whole note with it: G-B1's stale WHOLE). Open, with G-B1, for v0.58 | the auditor's own scratch run shows the quarter in `tested()` brings STRATA to -26,453 |
 | A8 which K is the unit | **owner's FUNC reading** (on his list) | |
+
+## Owner and tester reports, 2026-12-12 00:45-02:10 ET
+
+- **A tester's results in #claude-troubleshooting-rift** (bench `feedback/2026-12-12/`): on v0.56, GUARD OFF plays one
+  FASCIA voice clean, SAFE and LOOSE start none; SILT and STRATA lose one note of 4-6 tracks. His FUNC photos: LIMIT
+  238-246K on every project (ENTRY 20K light, 182K heavy), DEADLINE 562-748. Reading: the guard believes the stock's
+  tail after RIFT is about 343K of a 667K frame, or his frame is shorter than 667K; v0.57's FUNC line (TAIL) tells
+  which. In the runner with his numbers (TAIL 343K, ENTRY 20K) FASCIA starts every note, so the unit differs.
+  v0.58: strikes tested against HARD under BUDGET (`BUDGET_STRIKE`), with a margin set once the TAIL reading is in.
+- **The owner, 02:05 ET:** SMEAR page 2's bottom row to mirror page 1's STRT, SIZE, DENS as text labels beside FRZ.
+  Taken for v0.58 (his own request; a UI parity item, not a new feature): knobs E-G, FRZ on H.
+- **v0.58's strike test, measured (fsingle, K 3, TAIL 0.29 P):** against HARD itself our part ran 482,489 at entry
+  230,000 (9,155 past P - TAIL), so the strike is tested halfway, LIMIT + (HARD - LIMIT) / 2: entry 200,000 starts 8
+  notes of 8 (v0.56: 1) and ends 476,447, as v0.56's 476,381. **Pre-existing in v0.56** (also in v0.57): at entry
+  200,000 one FASCIA strike ends our part about 3,000 cycles past P - TAIL. FASCIA's deadline is checked at modes 4, 8,
+  12 ... of the body loop only (`fascia/program.py` `deadline_f`), so the work outside the mode loop runs past HARD
+  unchecked. Open: a deadline margin or a check outside the loop; for the auditor's next pass. fsingle stays out of
+  the gate until then; f23 and jorgan are in the gate from v0.58 (`gate_sharc.GROUPS`).
+
+## Report 11 (2026-12-12 14:45 ET; decided 2026-12-12 15:20 ET)
+
+| item | decision | why |
+|---|---|---|
+| F30 FASCIA's strike floor under its real strikes; five patches with 24,000-50,000 instructions unchecked | **taken** (v0.58), in parts: (1) `EDGE_FASCIA` stays off; (2) **`DEAD_GATES`**: the deadline also checked after the exciters (before body A's coefficients), before body B and before the post stage, and body A's coefficients, body B and the post stage skipped on a met block (their output is the fade from the last sample anyway). 58 bytes of image. (3) The strike's expectation from the slot's own last strike (`STRIKE[t]`, in COST_PERC's free words): next, its own commit. (4) The scene (every audition patch at the latest entry, K 1.3 and 2): added with (3) | measured with the auditor's `audit_post.py` (below, once run) |
+| F31 POST counts the voices behind FASCIA | **taken**: the measured-deadline proposal as written is withdrawn (edge.md); if it comes back, POST is measured inside the voice | the auditor's numbers |
+| F32 POST at 0 at the start | **taken** with F31 (withdrawn) | |
+| F33 "the last check" is not the check that fired | **taken** with F31; the check skipped once dead is considered with (3) | |
+| F34 the strike test refuses, not the deadline; two edge.md lines wrong | **taken**: edge.md corrected; admission work moves to the strike's expectation (F30 (3)) | |
+| Ask 2: 17 free words (COST_PERC's 16, GUARD+0x3C, RES_I) | **taken**: COST_PERC's words for STRIKE[t]; `test_guard_words` to check no object names the old array | |
+| Ask 3: the raw TAIL reading beside the held one | **taken** for v0.58 (TAIL_R1 stored always, shown on the FUNC line) if the image has room; the tester asked about USB/Overbridge/effects | |
+
+## Reports 12 and 13 (2026-12-12 18:29-21:15 ET; decided 2026-12-13 early)
+
+Note: `audit_post.py`'s default `--gmode 2` is GUARD OFF (SAFE 0, LOOSE 1, OFF 2), not SAFE; the reports' tables are OFF's
+unless they say otherwise. Re-measured here on both.
+
+| item | decision | why |
+|---|---|---|
+| F35 the post stage's test ahead never corrects itself (a refused slot silent; `fsingle` fails on the tip) | **taken** (v0.58, `b778442`): `fascia.program.POST_AHEAD` off, the auditor's fix 1: no cost word; the deadline checked before SHIFT and FOLD and every eighth sample of WATR, WATR's bands skipped on a met block. 3f66b31's `post_gate` kept behind the switch | measured (OFF): the vibraphone at K 1, ENTRY 140-200K: 5 of 5 notes, 38 blocks heard, 0 killed (tip: 0 of 5 from 185K); K 1.3, 152-188K: 5 of 5, 38 heard; water glass K 1.6, 112K/124K: 5 of 5, 37 heard, ends -19,936/-20,285 inside P - TAIL (tip: silent after 2 blocks; no gates: +3,611/+15,611) |
+| F36 a sounding voice's post stage not covered (six effects turned on in a note) | **taken** with F35, and **`guard.DEAD_RAN`**: a killed block keeps max(stored cost, what it ran), so a voice whose cost rose is left out after one cut instead of entered and cut every block | measured K 1.3, rise to 150/185/198K, six effects at block 13: OFF worst -14,987/-12,077/-3,594 (tip +25,670/+38,670); SAFE: one killed block, then left out (no time spent) |
+| F37 POST_CAP never applied | **moot** with POST_AHEAD off (no cost word) | |
+| F38 RESCUE_RANGE takes slow sounding orbits at RATIO 0 | **taken**, to try in the model and the DSP: the stillness counted over one period of the slower phase (never under 512); renders both ways for the owner | the owner's rule: at or below B3 every sample is v0.30's |
+| FSTRIKE attacked (holds); FTAG vs JUNCTION's tag | **taken**: an assert that JUNCTION's record stays under 127 | |
+| A9 the frame's machine word has one writer | noted; no change | |
+| The scene (F30 (4)) must listen | **taken**: runner step f30 reports blocks heard; the F35/F36 scenes run with `audit_post.py` (OFF and SAFE) | |
+
+## Report 14 and the correction (2026-12-12 21:00-21:50 ET; decided 2026-12-13)
+
+| item | decision | why |
+|---|---|---|
+| CORRECTION: reports 11-13's `audit_post.py` tables are GUARD OFF | noted; OFF matters (the v0.57 announcement gives GUARD OFF as the workaround for a busy unit), so OFF's overruns stay in scope | |
+| F40 the driven body (bow, breath) runs 33,000 instructions unchecked after body A's modes | **taken** (`62240d2`): the deadline every sample of `run_driven`, the rest of the block skipped once met. Room: fascia.asm moved 2 KB lower (`FSC_L2_LOAD` 0x200BB800, unused L2 between mverb's lines and the old start); the post stage's start and FOLD checks back | measured on `62240d2`: snare wires K 1.3 OFF, ENTRY 175K/190K: -16,502/-14,117 inside P - TAIL (before: +9,067/+23,616); SAFE refuses them. Runner chain green (contour fascia dkept fdead dstrike qr12 qwrap mixcut fkeep fchords guardmark f23 soak junction dcrush sanitize jorgan; no NEW memory) |
+| F39 `emu_reselect.py` cannot hear a pick (track index, raw smoother, 16 ms hold) | **taken**, next: install the smoother model, read the note's slot from the trigger mask, a longer hold and the amp attack at 0 | the auditor's runs show every pick heard with those |
+| A9 withdrawn | noted | |
+| A10 f30 (SAFE) vs the F35 row (OFF) | answered: the F35 row was measured on OFF (the row says so); f30 runs SAFE, where a slot's first strike is expected at FASCIA_FLOOR (108,000) and refused from ENTRY about 115,000 at K 1.3. That is the tester's no-start margin, not F35; the next admission step waits on the tester's v0.57 TAIL photo. f30 to report a patch heard at no entry where its measured cost fits | |
+
+## Reports 15 and 16 (2026-12-12 22:15 - 2026-12-13 00:40 ET; decided 2026-12-13)
+
+| item | decision | why |
+|---|---|---|
+| 62240d2 checked (F40 holds; the move sound) | noted | |
+| The assert: lane 0 ends by fascia.asm | **taken** (`22bfa05`): `dsp.py` asserts `SMEAR_LANE0_L2 + 0x4000 <= FSC_L2_LOAD`; the stale comments fixed | |
+| F41 driven body: a met block's peak from stale OA | **taken** (`22bfa05`): `done_body` only while `dead` is 0 (the auditor's fix 1) | |
+| F42 WATR: a met block feeds the level match | **taken** (`22bfa05`): the `acc` loop and the store of `g` skipped on a met block | |
+| F43 FSTRIKE asks later strikes 1.25 x the first | **taken** (`22bfa05`): `guard.FSTRIKE_GROW` off, a kept FASCIA strike expected as measured (fix 1); its checks cut an under-guess | |
+| F44 the block after a strike asked 1.25 x the strike block (in v0.57) | **taken** (`22bfa05`): `FSTRIKE_EASE` (a FASCIA strike block's cost eased by a quarter for the next block, as JUNCTION's) and `FASCIA_WHOLE` (a sounding FASCIA voice tested at WHOLE, fix 2). v0.57 carries F44; v0.58 fixes it | |
+| `65d42e7`'s "heard" can be the note before | **taken**, next: judge a pick of ours by the slot's own `on`/`blocks`/`lim` from the DSP | |
+| DEAD_RAN after a one-block rise (not run) | open: the auditor's next pass; if the voice stays out after the cost falls back, REST_HOLD's return or an ease is the fix | |
+| RESCUE_PERIOD on the owner's patch: C3 unchanged; C1 20 ms later | noted; release notes to say three slow RATIO 0 notes now play as v0.30 (no rescue) | |
+| The long task: alternate picks on v0.48 and v0.56 heard in an empty frame | noted; next with the frame tight | |
