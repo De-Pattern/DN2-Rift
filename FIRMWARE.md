@@ -28,7 +28,8 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
-| **v0.57** | 2026-12-12 | STEADY: a playing voice kept while the frame has room (much less ducking); ringing tails kept a second; the sanitizer on the sample machines and the plate; FUNC lines LO, DROP, WIPE, TAIL | `builds/v0.57-STEADY/` | yes |
+| **v0.58** | 2026-12-13 | CLEAR: CONTOUR's feedback fixed; FASCIA's deadline checked at every stretch; FASCIA's repeated and heavy notes kept on SAFE; FUNC line T held/now | `builds/v0.58-CLEAR/` | yes |
+| v0.57 | 2026-12-12 | STEADY: a playing voice kept while the frame has room (much less ducking); ringing tails kept a second; the sanitizer on the sample machines and the plate; FUNC lines LO, DROP, WIPE, TAIL | `builds/v0.57-STEADY/` | yes |
 | v0.56 | 2026-12-10 | MSTR DRIVE TAPE (airwindows Tape into ClipSoftly) in LONGHAND's place; the drive's glide off the recorder's stage; a rested voice tested against HARD; more DSP room | `builds/v0.56-TAPE/` | yes |
 | v0.54 | 2026-12-09 | JUNCTION strikes expected at their own measured cost; MSTR DRIVE per project; start-up settings by bit | `builds/v0.54-STRIKE/` | yes |
 | v0.53 | 2026-12-08 | no clicks under load; HAT at half rate, JUNCTION QUAL ECO by default; MSTR DRIVE LONGHAND on the overdrive knob; the pool asks the library; idle tracks lighter | `builds/v0.53-SMOOTH/` | yes |
@@ -79,6 +80,53 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.58 · CLEAR
+
+- **File:** `RIFT_v0.58_CLEAR_OS1.11.syx` (`builds/v0.58-CLEAR/`)
+- **sha256:** `ba5569e3e39840bb0daa68d6a5b9da18a3d6be9ca0f5e463ae161b75e472a7e0`
+- **Gated:** 2026-12-13 17:57, `CLEARED TO FLASH`
+- **Source:** `ffe310b36` (this repository; frozen as `rc/v0.58`)
+
+The stability month, continued. No new features. Every item below is a Stability Auditor finding (docs/qa/TAKEN-stability.md).
+
+**Changes**
+
+*CONTOUR*
+- `contour.live.RESCUE_RANGE`: a voice is rescued when z's whole range since the count began stays under 2^-10, so a
+  period-2 cycle 5.7e-5 wide (FDBK > 2) no longer delays or silences the note. `RESCUE_PERIOD` (F38): the stillness must
+  also last one period of the slower phase, so slow sounding orbits at RATIO 0 are left as v0.30/v0.56 played them.
+
+*FASCIA's deadline checked at every long stretch* (F30, F35, F36, F40)
+- `DEAD_GATES`: checks after the exciters, before body B, every sample of the driven body (bow, breath), before the post
+  stage, SHIFT and FOLD, and every sample of WATR; a met block skips the rest. The post stage is no longer tested
+  ahead (`POST_AHEAD` off: it held a slot silent once refused).
+- `fascia.asm` starts 2 KB lower in L2 (0x200BB800, right after mverb's lines) for the room.
+
+*FASCIA admission* (F43, F44)
+- A kept FASCIA strike is expected as measured (`FSTRIKE_GROW` off) and never above the floor (`FSTRIKE_CAP`, REVIEW-v0.58 G-B1); a strike block's cost is eased by a quarter for the
+  next block (`FSTRIKE_EASE`); a sounding FASCIA voice is tested at its WHOLE (`FASCIA_WHOLE`). `DEAD_RAN`: a FASCIA
+  block cut by its deadline keeps max(stored cost, what it ran), so a voice whose cost rose is left out, not cut every
+  block. The deadline's kill count counts a voice once.
+
+*Sound after a cut block* (F41, F42): the driven body keeps its last peak; WATR's level match is left alone.
+
+*FUNC line*: `D n W n T held/nowK` (guard.TAIL_RAW: the stock tail's last reading, idle packet unit 45).
+
+*SMEAR page 2*: the bottom row mirrors page 1's STRT, SIZE, DENS on E-G and FRZ on H (the owner's request, 2026-12-12).
+
+*Gate*: `fsingle` (FASCIA's notes at the unit's K 1.3 and tail 328,000, and after a heavy strike) is a gate step.
+
+**Tests after flashing (5 minutes)**
+1. CONTOUR alone, C3, FM a little, FDBK 2, 3, 5, 6: each note starts at once and sounds.
+2. A FASCIA snare wires or tubular bell track playing a note every step with a few FM tracks, GUARD SAFE: every note
+   plays, not only the first.
+3. Hold [FUNC] on RIFT SETTINGS while a busy project plays: the last line shows `D n W n T held/nowK`.
+
+**Known issues**
+- A FASCIA track's first note can be refused on SAFE/LOOSE on a very busy unit (FASCIA_FLOOR 108,000 at the first
+  strike); GUARD OFF plays it. The tester's v0.57 FUNC photo decides the fix.
+- Still open: Q-R-10, Q-R-14, the JUNCTION hats/cymbals glitch, the click when switching machines.
 
 ## v0.57 · STEADY
 
