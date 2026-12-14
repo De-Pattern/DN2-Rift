@@ -3684,3 +3684,309 @@ Next pass: whatever answers these; F52 run in the ColdFire emulator (the bench's
 then `live` with a trigger on the period SAMP changes); the stage 2 switches under `jorgan`, `grest`, `qr12`
 (not run this pass; `dcrush` was); Q-R-19's alternating load with smaller swings and the gated return; then
 Q-R-10 and the +Drive preview's level by the same kind of reading as F52.
+
+# Twentieth report, 2026-12-13 22:33 ET to 2026-12-14 00:45 ET: `rc/v0.59` (`0d15105`) checked: F47, the silent retry and F52's port hold; Q-R-20 is half fixed and its own gate step passes on a count that is wrong (F53, F54); the return margin turns a one-block dip into 32 to 56 silent blocks (F55); Q-R-10 has a cause by reading: stock's INT TO MAIN rule (F56)
+
+A firing at 22:33 ET with no message, a minute after `0d15105` ("VERSION 0.59") and `b39f75a` ("TAKEN-stability:
+report 19 decided"); `rc/v0.59` is the same commit. The LOG's last row was "stopped, 21:25": no overlap. New since
+then: `0fe6f35` (report 18 taken), `1b7831a` (F52), `b39f75a`, `0d15105`; `TAKEN-stability.md` (reports 18 and 19
+decided: nothing of mine is waiting); no new reply doc.
+
+**Every table: commit `0d15105` (`stab/v0.59` = `rc/v0.59`), K 1.3, TAIL 328,000, the GUARD setting named in its
+header.** "fc1817d" is v0.59's first commit (the control for the margin); "trial" is `0d15105` with a switch of
+mine in a scratch worktree, regenerated and assembled, never committed (`docs/audit/data/report20_trial_switches.diff`).
+
+## Corrections to my own reports
+
+- **Report 18, section 8: "OFF has no rest rule".** Wrong, and I had not run it. Measured this pass (section 5):
+  with GUARD OFF the same scene leaves 7 of 12 ORGAN voices out and brings each back for two blocks every 34,
+  the same cadence as SAFE (5 voices). So the crackle's candidate is in all three settings.
+- **Report 19, F52's fix as I wrote it** ("`one_due < 0 && smp_lstate == L_IDLE`") would never have assigned the
+  sample after a clean load (the loader ends in `L_DONE`). Your port tests `!= L_IDLE && != L_DONE`, which is
+  right.
+
+## In short
+
+1. **What holds on `0d15105`.** The objects regenerate unchanged; the image is 1,044,942 (3,633 free). F47: the
+   SILT voice is cut once, not on every block. The held note's retry is silent and far rarer (one try in 275
+   blocks; it was one in 46, the first heard). When the load lifts, the held note is back on the very next block
+   (it was 25 blocks later). A WHOLE forced to 250,000 recovers in 158 blocks (105 ms). F52's port leaves no gap
+   that I can find by reading.
+2. **F53 (function; SAFE; OFF plays it). Q-R-20 is half fixed.** Four SILT tracks, ENTRY 120,000: track 3 now
+   starts its note at block 32 (one block late) and then loses the notes at 62 and 92: silent from block 63 to
+   the end. Cause, measured: a stolen SILT slot's cost word is eased twice and then never again, and a kept
+   strike is asked `max(that x 1.25, half the floor)` = 22,687, not the 15,000 `SKEPT_HALF` means. A poke of
+   that word to 0 starts the note at 92; a 30-byte trial starts every note, one block late.
+3. **F54 (test gap). `silt4` passes with track 3 silent for 37 blocks.** It counts a note as started if the track
+   is heard on the strike block or the two after; block 62 is heard because the OLD note is still sounding. Its
+   own printed row shows the silence. `drel`'s "every hit that starts is heard whole" passes if no hit starts.
+4. **F55 (sound; SAFE and LOOSE). `RETURN_MARGIN` makes a one-block dip a 32 to 56 block hole.** A held
+   vibraphone, the stock load stepping up at block 10 to a level the voice still fits under (it ends 9,400
+   under HARD): on `fc1817d` it is left out for that one block and plays on; on `0d15105` it is silent for 56
+   blocks (37 ms) at ENTRY 188,000 and 32 blocks at 170,000, with room for it the whole time.
+5. **F56 (function; stock's own rule; by reading stock's ColdFire). Q-R-10 has a cause.** Stock sets a word in
+   every DSP frame (+0xa7e) when AUDIO ROUTING > INT TO MAIN is OFF, or when it is AUTO and a run-time byte is
+   set. That is Elektron's "internal audio leaves the main outs while a USB host takes the audio". RIFT's
+   recorder taps the main mix. What the DSP does with the word I could not show in the runner (harness limit,
+   section 4). One setting on a unit confirms or kills it: INT TO MAIN = ON, cable in, record MAIN.
+6. **Q-R-19's candidate is unchanged** on the tip (the margin does not reach it: the return's block is a light
+   one) and is on OFF too.
+7. **The +DRIVE preview's level, by reading: no new cause.** The numbers are in section 6; one question on a
+   unit splits what is left.
+
+## 1. What I checked of `0fe6f35` and `1b7831a`
+
+| item | GUARD | scene (`scripts/audit_post.py`) | on `0d15105` | before |
+|---|---|---|---|---|
+| F47 `DEAD_RAN_ALL` | SAFE | `--scene s4 --every 48 --nb 60 --entries 140000 --poke-t 3` | track 3 let in at block 25, cut once at 298,095; its WHOLE 22,062 after; left out from 26, stopped at 28; our part ends 275,200 after (301,436 on the cut block, P - TAIL - 37,231) | cut on all of blocks 25 to 49 (`0e7c945`) |
+| F45 `PROBE_SILENT`, `WHOLE_FALL_SHIFT` 8 | SAFE | `--scene f --every 400 --e0 60000 --rise 10 --entries 230000 --words 1 --nb 300` | out from block 10; **first try at block 285** (WHOLE 61,360 -> 21,001), cut at 297,980, **output peak 0.0**; WHOLE 64,249 after; our part 311,183 on that block (P - TAIL - 27,484), 268,300 otherwise | first try at block 52, heard (peak 0.0115), then every 46 blocks |
+| the same, the load lifted at block 61 | SAFE | `--scene f --every 400 --entries 60000 --spike 10..60:230000 --words 1 --nb 110` | **back on block 61** (WHOLE had fallen to 50,280; it ran 61,464) | back at block 86 |
+| the same | OFF | as the first row, `--gmode 2 --nb 130` | out from block 10, never tried, nothing cut; WHOLE falls (50,477 at block 60) | the same |
+| a peak word must fall (direction 2) | SAFE | `--scene f --every 400 --entries 60000 --words 1 --nb 300 --poke WHOLE:13:250000` | out 158 blocks (105 ms), **back at block 171** when WHOLE read 134,759 (x 1.5 = the room, 201,400); no deadlock | about 14 blocks at 1/64 with no margin (my arithmetic; `fwhole`'s bound was 64 and is now 560) |
+
+- **F52 (`1b7831a`), by reading `link.c` on the tip.** After `one_due` is taken the loader goes `L_READ` (frames) ->
+  the entry -> the count without passing through `L_IDLE` or `L_DONE`: the entry's verify sets `smp_head_due` and
+  the same statement asks `next_range()`, which queues `K_HEAD` (`l_slot` is `POOL_SLOTS + 1`). So
+  `smp_lib_delivering()` stays true until the count has gone. No gap left. It cannot hang: every exit of the
+  loader is `L_IDLE` or `L_DONE`. One case where SAMP is still set with the DSP empty: the link gives up after
+  six tries (`smp_lstate = L_IDLE`, a retry owed in ten seconds). That is a dead link, not this bug. Not run in
+  the ColdFire emulator by me either: I spent the time on sections 2 to 4.
+- **`deadinit`, `drel`, the `STEAL_RELEASED` reorder:** read. `deadinit` is my script's method inside the runner.
+  The reorder is the diff I sent. `drel`: see F54.
+
+## 2. F53. A stolen SILT slot's cost word stops falling, and a kept strike is asked 0.70 x the last note's cost, not half the floor. Q-R-20's remaining half. Function; SAFE (LOOSE not run); OFF plays every note
+
+**Smallest reproduction** (report 18's, unchanged): `--scene s4 --every 30 --nb 100 --entries 120000 --gmode 0
+--poke-t 3`: four SILT tracks, the default panel, struck together at blocks 2, 32, 62, 92.
+
+| GUARD, tree | track 3 heard on blocks | later notes started (32, 62, 92) | our part ends, worst |
+|---|---|---|---|
+| **SAFE, `0d15105`** | 25 to 32, 34 to 62, **then never** | **1 of 3** (the note at 32, at block 34) | 292,653 (P - TAIL - 46,014) |
+| OFF, `0d15105` | 26 to 92, 94 to 99 | 3 of 3 | 290,856 |
+| SAFE, `0d15105`, `--poke COST:91:0 --poke-stamp 3` (track 3's cost word cleared before block 91) | as the first row, **and 93 to 99** | 2 of 3 | 292,653 |
+| **SAFE, trial `KEPT_CLEARS` (+30 bytes), 130 blocks** | **every block from 25** | **4 of 4** (each one block late) | 292,653 |
+| SAFE, trial, ENTRY 128,000 (the fourth does not fit) | 25, 26, 34, 35, then never | 1 of 3, for two blocks | 300,653 (P - TAIL - 38,014) |
+| SAFE, trial, ENTRY 140,000 (F47's scene) | 50, 51 | as the tip | 301,436, one cut block, as the tip |
+
+**Cause, from the rows of the first line.**
+
+- Block 62 (the strike): the fourth voice is reached at 257,402. Its slot is sounding, so the strike is asked
+  the last cost x 1.25 (40,331): refused, kept. Your note in `TAKEN-stability.md` says this much.
+- Blocks 63 and 64: left out, so `skipped()` eases the cost word by a quarter each time: 32,265 -> 24,199 ->
+  18,150. `EASE_AT` is 2, so that is the last easing. At block 64 the slot has been left out three blocks and
+  `STEAL_SHORT` stops it. **From here the word reads 18,150 on every block to the end of the run** (35 rows).
+- The kept strike is asked `max(cost x 1.25, R13)` with R13 the halved floor: `max(22,687, 15,000)`. Block 63:
+  255,319 + 30,249 (the word was still 24,199). Block 64: 254,037 + 22,687 = 276,724. The strike's line
+  (halfway between LIMIT and HARD) lies between 274,937 (what passed at block 34) and 276,724: refused by a few
+  hundred cycles, then the kept note is dropped.
+- Block 92 (the next strike): asked the full floor: 257,555 + 30,000: refused. Block 93, kept: 255,482 +
+  22,687 = 278,169: refused. Block 94: 254,153 + 22,687 = 276,840: refused. The frozen 18,150 is what refuses
+  it; the voice itself costs 33,700 on its strike block and would end at 291,300, 5,800 under HARD.
+- **So `SKEPT_HALF`'s 15,000 is asked only of a slot whose cost word is under 12,000**: in practice a slot's
+  first note after it became SILT. Every later kept strike is asked 0.70 x the previous note's cost. The note at
+  32 started because its sum (252,602 + 22,335) fell 1,263 under the line, not because of the half.
+- This is direction 2's shape: a cost word that falls for two blocks and then only when the voice runs, on a
+  slot that is no longer walked.
+
+**The fix I tried (`KEPT_CLEARS` in the diff): `guard.kept_floor` clears the slot's cost cycles (the stamp kept)
+when the strike is a kept one.** Six instructions inside the kept branch: `fascia.asm` 160,060 -> 160,090,
+**+30 bytes**; the image 1,044,972. Then a kept strike asks the half floor, as `SKEPT_HALF` says. Measured:
+every note of track 3 starts, one block (0.67 ms) late; nothing cut; the worst end is unchanged. Where the
+fourth does not fit (128,000) the under-asked strike plays two blocks and is stopped, twice, then stays out:
+two short pieces of a note where the tip has one. Your `silt4` on the trial tree: 3 of 3 on every track, (b)
+unchanged. `dkept`, `dcrush`, `sstress` not run on it.
+
+**What I would rather you did under stage 2 (design input, not tried).** All three guesses here (the floor
+30,000, the kept half 15,000, the last cost x 1.25) exist because a strike is tested against the halfway line.
+The line was put there because the floors under-guessed (`fsingle` at K 3). A SILT strike costs 33,700 and is
+steady: keep it in `STRIKE[t]` as FASCIA's and JUNCTION's are (`gafters`' `keep()` is there; SILT's stamp joins
+the two that set R9, about 3 instructions; a tag for SILT; `fascia_floor`'s read as one shared leaf), and test
+a MEASURED strike against HARD, a guessed one against the halfway line. In this scene the measured strike ends
+at 291,100 on its own block: no kept block, no late note, and `SKEPT_HALF`, `SILT_TRIG_ROOM` and `KEPT_CLEARS`
+could all go. At 128,000 it is refused on the first block (299,100), which is where the owner's rule (steal the
+oldest) takes over.
+
+**The scene that holds it:** `silt4` (a) with F54's count: track 3 starts 3 of 3.
+
+## 3. F54. Two of v0.59's new gate steps pass on less than they say. Test gap
+
+- **`silt4` (a).** `started[t]` counts a strike `s` when `any(hs[t][s:s + 3])`. A struck slot's old note is
+  still heard on block `s` itself (the strike was refused; the voice ran or faded). On `0d15105` the step
+  prints `t3 .........................hhhhhhhh.hhhhhhhhhhhhhhhhhhhhhhhhhhhhh.....` and reports "track 3 at least
+  2 ({0: 3, 1: 3, 2: 3, 3: 2})": the 2 are the note at 32 and the old note's last block at 62. By the row,
+  track 3 starts 1 of 3 and is silent for the last 37 blocks (`docs/audit/data/silt4_step_0d15105.log`).
+  **Ask:** count a start only if the track is heard on a block of `s + 1 .. s + 3` AND is still heard at
+  `s + 8` (or: heard on at least 20 of the 30 blocks after each strike). Then today's tree reads 1 of 3 and the
+  open half is visible in the gate.
+- **`drel`.** For each hit, `first = seg.find("h")`; if no block is heard the hit is skipped (`continue`), so a
+  track on which nothing ever starts passes "every hit that starts is heard whole". **Ask:** also assert how
+  many hits start (today's numbers as the floor), so a change that drops a drum for good fails the step.
+
+## 4. F56. Q-R-10 (MAIN records nothing with a USB host attached): stock sets a frame word from INT TO MAIN and a run-time byte. Function; stock's rule, not a RIFT fault in the tap; read in stock OS 1.11's ColdFire code, the DSP half not shown
+
+**What I read (stock section 3, base 0x40000400; `m68k-linux-gnu-objdump`; nothing of it is in git).**
+
+- The DSP frame is built at 0x80005E60. Stock's frame filler writes three words near its end from settings
+  bytes: +0xa7a from byte 0x8000536A (`docs/link-research.md` has this one: the A or B source of the USB
+  channel table), +0xa7c from 0x80005369, **+0xa7e at 0x40027682 to 0x4002769C**:
+
+      d0 = byte 0x80005361
+      if d0 == 0:                          word +0xa7e = 1
+      else if d0 == 1 and byte 0x80005360: word +0xa7e = 1
+
+- 0x80005361 is written in one place (0x40025A84), from a settings structure's field at +248, clamped to 0..2.
+  The same routine writes 0x8000536A from +244 (clamped to 0..1), 0x80005369 from +260 (0..3), the routing bytes
+  0x80005362.. from +252 and +256. Stock's strings for the AUDIO ROUTING menu, in order: `USB IN`, `USB OUT`,
+  `INT TO MAIN`, `USB TO MAIN [dB]`, `PRE/POST FADER`, with `AUTO` among the values. A three-way setting beside
+  a two-way PRE/POST: **0x80005361 is INT TO MAIN (0 OFF, 1 AUTO, 2 ON)** (my inference from the ranges and the
+  rule; I did not walk the menu's table).
+- 0x80005360 is a run-time byte: one setter (0x40027D26) and one getter, reached only through a wrapper
+  (0x4002BE86, "set if changed") that is registered as a callback at 0x4002D100. What fires the callback I did
+  not find. By the rule it is "a USB host is taking the audio".
+- So the frame says "internal audio not to main" when INT TO MAIN is OFF, or AUTO with that byte set. AUTO is
+  the default on Elektron's boxes as far as I know (not read here).
+
+**Why it fits the report.** RIFT's recorder with SRC MAIN reads `MAIN_TAP`, a copy of `MIX_BUF` (the DAC's
+mix) made in `wr_pvmix`. Tracks are read from `TRK_BUF` (Overbridge's per-track source) and IN from the input
+buffer, so both record whatever the main mix does. "NO WAVEFORM" is drawn when every overview column of the
+take is zero: the take exists and is silence. With the cable out the run-time byte is clear and MAIN records.
+
+**Also ruled out, statically:** a second caller of the mix routine. `scripts/sharc_callgraph.py` on the stock
+image finds one call of sw 0x1c9d3f, the one at sw 0x1c9fd2 that `wr_pvmix` replaces, and between the engine's
+call (sw 0x1c9fbc) and it there is no branch (digikit's `tools/sharc_disasm.py` over sw 0x1c9d6b to 0x1c9fed).
+So in the engine's arm the hook always runs.
+
+**What I could not show: what the DSP does with +0xa7e** (`scripts/audit_int_to_main.py`, new, read-only;
+`docs/audit/data/qr10_frame_word_a7e_*`). Four stock tracks sounding, six blocks of sw 0x1c2712 run twice from
+one state, the word 0 and 1; every instruction address of sw 0x1c2712, 0x1c244d, 0x1c1f1e and 0x1c1738 hooked;
+all emulator memory compared afterwards; then with a known mix poked at sw 0x1c3064 and the driver's mix call
+run (`--pokemix 1`).
+
+| frame word set to 1 | instructions that ran differently | memory words that differ after the last block | MAIN_TAP, DAC page |
+|---|---|---|---|
+| +0xa7a (PRE/POST: the control) | none (it is used by conditional moves) | 252 to 254 (the TDM page, the flag's copies) | the same |
+| **+0xa7e** | none | **1: the frame copy's own word** | **the same** |
+
+- So from sw 0x1c3064 on (the USB writer 0x1c244d, `wr_pvmix`, 0x1c9d3f) the word changes nothing. If the DSP
+  acts on it, it does so where the main mix is made, before sw 0x1c3064.
+- **Harness limit, plainly:** in the runner `MIX_BUF` is all zeros at sw 0x1c3064 even with four tracks
+  sounding (peak 0.015 in their buffers) and the word 0. The runner does not model stock's master path
+  (`docs/waverider-dsp-silence.md`). A gain of 0 on a mix that is already 0 cannot be seen. This experiment
+  cannot confirm or refute the DSP half; only the first row shows the method sees a used word.
+
+**What settles it, on a unit (one minute; in the owner's list as item 15):** SETTINGS > AUDIO ROUTING > INT TO
+MAIN to ON, the USB cable in, record MAIN. If it records: this is the cause, and with AUTO the main outs are
+silent in that state too (stock's behaviour, RIFT or not).
+
+**If it is confirmed, the smallest change (ColdFire, 0 DSP bytes):** the recorder already means to say when
+MAIN is unavailable (`feedback/TAKEN-2026-12-06.md` in the bench). The condition is two byte reads:
+`*(u8 *)0x80005361 == 0 || (*(u8 *)0x80005361 == 1 && *(u8 *)0x80005360)`. Show "INT TO MAIN OFF" on the
+recorder page for SRC MAIN, and one line in the manual. Recording the mix while stock keeps it from the outs
+would mean a tap before stock's mute, which is a feature; the freeze is on.
+
+Severity: function. Not a unit risk. A reading of stock's code, with the DSP half open.
+
+## 5. F55. `RETURN_MARGIN`: a held FASCIA voice left out for one block needs 1.5 x its WHOLE to come back, and waits for WHOLE to fall by 1/256 a block until it has it. Sound; SAFE and LOOSE; `0d15105` against `fc1817d`
+
+**Smallest reproduction:** `--scene f --every 400 --e0 60000 --rise 10 --entries 188000 --spike 13:250000
+--words 1 --nb 160`: one vibraphone struck at block 2, ENTRY 60,000; from block 10 the stock load is 188,000
+(one busy frame of 250,000 at block 13). The voice costs 61,360 and is reached at 223,650: it fits, ending at
+287,600, 9,400 under HARD (297,081). The room is 1.20 x its cost.
+
+| GUARD, tree | the voice | silent blocks | our part ends, worst |
+|---|---|---|---|
+| SAFE, `fc1817d` | left out at block 10 (the step up), back at 11; left out at 13 (the busy frame), rests, back at 46 | 0 after the step; 32 after the busy frame | 288,199 |
+| **SAFE, `0d15105`** | left out at block 10, **back at 67** (WHOLE 61,360 -> 49,116: x 1.5 = the room) | **56 (37 ms)** | 288,253 (P - TAIL - 50,414) |
+| LOOSE, `0d15105` | the same | 56 | 288,255 |
+| OFF, `0d15105` | as `fc1817d`'s row: left out at 10, back at 11; left out at 13, back at 46 | 0 after the step; 32 after the busy frame | 288,210 |
+| SAFE, `0d15105`, ENTRY 170,000 (room 1.49 x) | left out at 10, back at 43 | **32** | 288,253 |
+| SAFE, trial `RETURN_MIN` 2 (+8 bytes) | left out at 10, back at 11; left out at 13, back at 70 | 0 after the step; **56** after the busy frame (32 on `fc1817d`) | 288,210 |
+
+- **Cause.** `budget_sounding` adds `WHOLE >> RETURN_MARGIN` for a voice whose strikes word is not 0 (left out
+  last block). With room between 1.0 and 1.5 x WHOLE the voice that was running a block ago is refused. Nothing
+  measures it while it is out, so it waits for `WHOLE_FALLS`: 256 x ln(1.5 x WHOLE / room) blocks, 104 blocks
+  (69 ms) at the worst. At 170,000 the margin misses by 600 cycles on block 11, which is a second left-out
+  block, so the rest rule takes over: 32.
+- **What a player hears:** a held or ringing FASCIA note drops out for 20 to 70 ms when the project gets
+  busier by one step, although it fits. Before the margin: one faded block. This is the fade-and-return shape
+  of Q-R-13, made longer.
+- **Why it is there** (your comment): `grest` at K 2.5, a pad back for two blocks in 34. That is a voice that
+  does NOT fit on the heavy blocks. The margin cannot tell the two apart: it measures room on the return's
+  block only.
+- **Trial (`RETURN_MIN` in the diff, +8 bytes: the margin only when the strikes word is 2 or more).** It mends
+  the step (back at block 11). It does not mend the rest's return: after one busy frame the voice is out 56
+  blocks, not 32, for the same reason. `grest` on the trial tree: K 2.0 and K 1.5 printed every track sounding
+  on every block; K 2.5 did not finish inside my 25-minute cap. So the trial is half a fix and not checked
+  against the scene the margin was written for.
+- **What I think the rule should be (not tried; a per-slot word is needed, so check the memory map first):**
+  a voice comes back if it fits now AND would have fitted on the last block: test `max(now, where the walk
+  stood at this slot last block) + WHOLE` against HARD. `gbefore` runs for a left-out slot too, so it can store
+  its R8 in a slot word (4 instructions) and read it at the return (5): about 45 bytes, in place of the margin
+  (two sites of nine instructions today). A step up passes on the second block; an alternating load never passes;
+  a single busy frame costs one block more.
+- **The scene that holds it:** this one as a runner step on SAFE: after block 10 the voice is silent for at
+  most 2 blocks before the busy frame.
+
+Not a unit risk: every row ends more than 50,000 under P - TAIL.
+
+## 6. Q-R-19's candidate again, and the +DRIVE preview's level
+
+**Q-R-19 (`--scene o12 --every 400 --nb 150 --entries 70000 --spike 7,9,..,149:105000`: twelve ORGAN tracks,
+the load alternating by 35,000 cycles block to block).**
+
+| GUARD | tracks sounding throughout | the others | our part ends, worst |
+|---|---|---|---|
+| SAFE, `0d15105` | 7 of 12 | tracks 4 to 7: out from block 12, **back for two blocks at 44, 78, 112, 146**; track 8 at 36, 70, 104, 138 | 289,494 |
+| OFF, `0d15105` | **5 of 12** | tracks 3 to 9, the same two blocks in 34 (track 3 from block 22) | 272,603 |
+
+- Unchanged from `0e7c945` on SAFE: `RETURN_MARGIN` is asked on the return's block, which is a light one with
+  room for 1.5 x and more. The voice is then left out on the next heavy block and rests again.
+- OFF does it on more tracks (F50's line at LIMIT). So "the same on every GUARD setting" is what this scene
+  predicts.
+- Still a candidate: nobody has heard it. Your TAKEN says a render comes first; this scene at 150 blocks is the
+  one to render (tracks 4 to 8). Section 5's last bullet would end it for SAFE.
+- Harness limit as before: a square wave of ENTRY is my invention.
+
+**The +DRIVE preview (by reading on `0d15105`; a helper read `sampler/program.py`, I re-read the lines).**
+
+- `pvmix` scales the preview's int16 by 1/131072 (`p.iconst(12, -33)`): a full-scale sample peaks at 0.25 on
+  each side of `MIX_BUF`. It is added after MSTR DRIVE and after the MAIN tap, with no level argument in
+  `CMD_PREVIEW`, the same for TRIM and +DRIVE.
+- A track's voice reads int16 / 32768 and then passes the stock amp, pan, LEVEL and master. The code's own
+  estimate for a default track is 0.48 before pan and master; the one figure from a unit (L2 in
+  `docs/user-reports.md`: "roughly 12 dB louder" when the preview was at half scale) puts a default track near
+  0.125, so today's preview would still be about 6 dB over it.
+- **No new cause.** What is not known is where the master VOLUME acts (Q-R-14). If it acts before `MIX_BUF`,
+  the preview ignores it and is "very loud" whenever the knob is low; if after, the preview is a fixed 6 dB or
+  so over a default track. Item 16 in the owner's list asks the one thing that splits them.
+- If it should simply be lower: `-33` -> `-34` is 0 bytes and moves TRIM's preview too (the owner tuned that
+  in v0.47); +DRIVE alone is 3 to 5 instructions.
+
+## How it was measured
+
+The container was fresh: the bench rebuilt 22:34 to 22:40 ET, SHARC and ColdFire sides (stock files from the
+project, sha256 against the bench's manifest; PyPy 3.11.15; digikit `21b38b9`, its SHARC worktree `6f812e9`;
+selache `2b26d3b`; gcc-m68k for the disassembly). Three scratch worktrees: `rift` at `0d15105` (untouched; every
+object regenerates unchanged), `rift2` at `0d15105` with the two trial switches (regenerated; nothing of it
+committed but the diff), `rift3` at `fc1817d`. Nothing built. New: `scripts/audit_int_to_main.py`.
+`audit_post.py` is unchanged. Data: `docs/audit/data/*_0d15105.json`, `f55_*`, `*_trial.json`,
+`silt4_step_*.log`, `qr10_*.log`, `report20_trial_switches.diff` (the tables' rows without the per-block
+arrays). A cell of `s4` (100 blocks): 2.5 minutes; `f` at 300 blocks: 5.5; `o12` at 150: 3.8; `silt4`: 3.6;
+`grest`: about 10 minutes a K. Two helper agents read for Q-R-10 and the preview; every line the report rests
+on I read again, and the ColdFire rule in section 4 is my own disassembly.
+
+## Where the audit stands (2026-12-14 00:45 ET)
+
+Fifty-six findings in twenty reports. Waiting for a decision: F53, F54, F55, F56. Under the limit.
+
+Direction 1: stage 2's next piece has a concrete shape from F53 (a measured strike against HARD, a guessed one
+against the halfway line) and F55 (the return tested on two blocks, not with a margin); neither is tried.
+Direction 2: WHOLE recovers from a poke on the tip; a stolen SILT slot's cost word does not fall (F53); TAIL,
+STRIKE[t] and DEAD_RAN's kept cost not poked this pass. Direction 3: Q-R-10 has a cause to confirm on a unit
+(F56); Q-R-20 is half fixed with the rest named (F53); the cleared-track item is ported (F52); Q-R-19 a
+candidate in all three settings; the preview has no cause; not touched: the hats' glitch beyond F46, the click
+when switching (F11), the "transposed" half of Q-R-20. Direction 4: not touched.
+
+Next pass: whatever answers F53 to F56; `grest` K 2.5 on any change to the margin; the two-block return tried
+if you want it before you build it; F52's scene in the ColdFire emulator if you have not run it by then; the
+hats' glitch with `drel`'s scene as the base; then the long task where the fifteenth report left it.

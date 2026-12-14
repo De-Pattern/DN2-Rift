@@ -22,14 +22,14 @@ def opt(name, default):
         i = args.index(name); v = args[i + 1]; del args[i:i + 2]; return v
     return default
 A = dict(nb=int(opt("--nb", "4")), pcs=json.loads(pathlib.Path(opt("--pcs", "pcs.json")).read_text()),
-         t0=int(opt("--t0", "0")))
+         t0=int(opt("--t0", "0")), pokemix=int(opt("--pokemix", "0")))
 OUT, REPO = opt("--json", ""), pathlib.Path(opt("--repo", "."))
 sys.path.insert(0, str(REPO / "scripts")); sys.path.insert(0, str(REPO / "src"))
 import sharc_waverider_m5 as M  # noqa: E402
 
 SRC = r'''
 def step_aud_itm(init, sound, machines):
-    import math
+    import math, struct
     a = AUD
     allpcs = sorted({pc for v in a["pcs"].values() for pc in v})
     res = {}
@@ -47,6 +47,10 @@ def step_aud_itm(init, sound, machines):
         def mk(pc):
             def h(r, pc=pc):
                 seen[pc] = seen.get(pc, 0) + 1
+                if pc == 0x1C3064 and a.get("pokemix"):      # --pokemix 1: mainrec's known mix, poked where stock leaves it whole
+                    for k_ in range(32):
+                        m2.poke(r.state, 0x268438 + 4 * k_, struct.unpack("<I", struct.pack("<f", 0.4 * math.sin(k_ / 5.0)))[0])
+                        m2.poke(r.state, 0x268438 + 0x80 + 4 * k_, struct.unpack("<I", struct.pack("<f", 0.3 * math.cos(k_ / 7.0)))[0])
                 if pc == 0x1C3064:
                     cur["at3064"] = [m2.word(r.state, 0x268438 + 4 * k) or 0 for k in range(64)]
                     cur["fw"] = (frame_word(r.state, 0xa7a), frame_word(r.state, 0xa7c), frame_word(r.state, 0xa7e))
@@ -59,6 +63,20 @@ def step_aud_itm(init, sound, machines):
                 rows.append({"b": b, "halt": str(rr.get("halt"))}); break
             state = rr["state"]
             end = [m2.word(state.state, 0x268438 + 4 * k) or 0 for k in range(64)]
+            if a.get("pokemix"):                 # then the driver's master-mix call from its site, as mainrec runs it
+                idx = m2.word(state.state, 0x268A38) or 0
+                r2 = state.fresh_call(dsp.PVMIX_SITE_SW, regs={"R4": 0x2C0478 + (idx << 8), "R13": 4})
+                how = fx.run(r2, 400000, fx.Fixups(), stop_at=[0x1C9D3F])
+                if how[0] == "stop":
+                    if r2.state.call_stack and r2.state.call_stack[-1] == dsp.PVMIX_SW + (len(dsp.pvmix_object()) - 6) // 2:
+                        r2.state.call_stack[-1] = 0x1C9FDB
+                    how = fx.run(r2, 400000, fx.Fixups(), stop_at=[0x1C9FDB])
+                from dnfw.sampler import machines as _SM
+                tapw = [m2.word(r2.state, _SM.MAIN_TAP + 4 * k) or 0 for k in range(64)]
+                dacw = [m2.word(r2.state, 0x2C0478 + (idx << 8) + 4 * k) or 0 for k in range(64)]
+                fin.setdefault("tap", []).append(tapw); fin.setdefault("dac", []).append(dacw)
+                print(f"      the mix call: {how[0]}; MAIN_TAP peak {max(abs(fl(w)) for w in tapw):.4g}; DAC page words not 0: {sum(1 for w in dacw if w)}", flush=True)
+                state = r2
             trk = [w_ for t_ in range(1, 5) for w_ in rr["buffer_bits"][0][t_]] if rr.get("buffer_bits") else [0]
             def pk(ws):
                 xs = [fl(w) for w in ws]
@@ -71,6 +89,7 @@ def step_aud_itm(init, sound, machines):
     fin = {}
     base_seen, base_rows = run(0, 0)
     base_ov = fin["ov"]
+    base_tap, base_dac = fin.pop("tap", None), fin.pop("dac", None)
     for name, (e, s) in (("a7e=1", (1, 0)), ("a7a=1", (0, 1))):
         seen, rows = run(e, s)
         only0 = sorted(pc for pc in base_seen if pc not in seen)
@@ -78,6 +97,10 @@ def step_aud_itm(init, sound, machines):
         cnt = sorted(pc for pc in seen if pc in base_seen and seen[pc] != base_seen[pc])
         same_mix = [r0.get("mix_at_3064") == r1.get("mix_at_3064") and r0.get("mix_end") == r1.get("mix_end") for r0, r1 in zip(base_rows, rows)]
         ov = fin["ov"]
+        if base_tap is not None:
+            tap_, dac_ = fin.pop("tap"), fin.pop("dac")
+            print(f"   MAIN_TAP the same on each block: {[x == y for x, y in zip(base_tap, tap_)]}; the DAC page the same: {[x == y for x, y in zip(base_dac, dac_)]}", flush=True)
+            res.setdefault("tapdac", {})[name] = {"tap_same": [x == y for x, y in zip(base_tap, tap_)], "dac_same": [x == y for x, y in zip(base_dac, dac_)]}
         dif = sorted(a_ for a_ in set(ov) | set(base_ov) if ov.get(a_) != base_ov.get(a_))
         # the words that differ at the end of the last block, outside the frame's own copies (whatever the DSP derived from the word)
         print(f"   memory words that differ after the last block: {len(dif)}: " + " ".join(f"{a_:#x}:{base_ov.get(a_)}->{ov.get(a_)}" for a_ in dif[:60]), flush=True)

@@ -1,0 +1,34 @@
+
+step 3fsingle: a tester's unit (2026-12-11): one FASCIA track, VOICES 1, a note every 8 blocks at a unit-like entry and tail: every note starts where the frame has room for it under HARD; our part ends by P - TAIL (v0.58)
+   a7e 0 a7a 0 b 0 frame words (a7a, a7c, a7e) (0, 0, 0) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 tracks 1 to 4's buffers peak 0.0
+   a7e 0 a7a 0 b 1 frame words (a7a, a7c, a7e) (0, 0, 0) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 tracks 1 to 4's buffers peak 0.0
+   a7e 0 a7a 0 b 2 frame words (a7a, a7c, a7e) (0, 0, 0) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 tracks 1 to 4's buffers peak 0.004697985015809536
+   a7e 0 a7a 0 b 3 frame words (a7a, a7c, a7e) (0, 0, 0) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 tracks 1 to 4's buffers peak 0.009544368833303452
+   a7e 0 a7a 0 b 4 frame words (a7a, a7c, a7e) (0, 0, 0) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 tracks 1 to 4's buffers peak 0.013446630910038948
+   a7e 0 a7a 0 b 5 frame words (a7a, a7c, a7e) (0, 0, 0) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 tracks 1 to 4's buffers peak 0.01503684651106596
+   a7e 1 a7a 0 b 0 frame words (a7a, a7c, a7e) (0, 0, 1) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 tracks 1 to 4's buffers peak 0.0
+   a7e 1 a7a 0 b 1 frame words (a7a, a7c, a7e) (0, 0, 1) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 tracks 1 to 4's buffers peak 0.0
+   a7e 1 a7a 0 b 2 frame words (a7a, a7c, a7e) (0, 0, 1) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 tracks 1 to 4's buffers peak 0.004697985015809536
+   a7e 1 a7a 0 b 3 frame words (a7a, a7c, a7e) (0, 0, 1) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 tracks 1 to 4's buffers peak 0.009544368833303452
+   a7e 1 a7a 0 b 4 frame words (a7a, a7c, a7e) (0, 0, 1) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 tracks 1 to 4's buffers peak 0.013446630910038948
+   a7e 1 a7a 0 b 5 frame words (a7a, a7c, a7e) (0, 0, 1) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 tracks 1 to 4's buffers peak 0.01503684651106596
+   memory words that differ after the last block: 1: 0x2825cf0a:0->1
+== a7e=1: instructions run only with the word 0: 0 []
+   only with it 1: 0 []
+   run a different number of times: 0 []
+   MIX_BUF the same on each block: [True, True, True, True, True, True]
+   a7e 0 a7a 1 b 0 frame words (a7a, a7c, a7e) (1, 0, 0) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 tracks 1 to 4's buffers peak 0.0
+   a7e 0 a7a 1 b 1 frame words (a7a, a7c, a7e) (1, 0, 0) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 tracks 1 to 4's buffers peak 0.0
+   a7e 0 a7a 1 b 2 frame words (a7a, a7c, a7e) (1, 0, 0) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 tracks 1 to 4's buffers peak 0.004697985015809536
+   a7e 0 a7a 1 b 3 frame words (a7a, a7c, a7e) (1, 0, 0) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 tracks 1 to 4's buffers peak 0.009544368833303452
+   a7e 0 a7a 1 b 4 frame words (a7a, a7c, a7e) (1, 0, 0) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 tracks 1 to 4's buffers peak 0.013446630910038948
+   a7e 0 a7a 1 b 5 frame words (a7a, a7c, a7e) (1, 0, 0) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 tracks 1 to 4's buffers peak 0.01503684651106596
+   memory words that differ after the last block: 252: 0x200b4760:0->1 0x2825cf06:0->1 0x282c08f1:9->163 0x282c08f2:69->6 0x282c08f3:25->11 0x282c08f5:9->163 0x282c08f6:69->6 0x282c08f7:25->11 0x282c0930:0->128 0x282c0931:124->67 0x282c0932:97->252 0x282c0933:52->88 0x282c0934:0->128 0x282c0935:124->67 0x282c0936:97->252 0x282c0937:52->88 0x282c0970:32->24 0x282c0971:79->139 0x282c0972:66->247 0x282c0973:18->7 0x282c0974:32->24 0x282c0975:79->139 0x282c0976:66->247 0x282c0977:18->7 0x282c09b1:169->241 0x282c09b2:185->186 0x282c09b3:58->125 0x282c09b5:169->241 0x282c09b6:185->186 0x282c09b7:58->125 0x282c09f0:64->128 0x282c09f1:62->10 0x282c09f2:6->170 0x282c09f3:29->12 0x282c09f4:64->128 0x282c09f5:62->10 0x282c09f6:6->170 0x282c09f7:29->12 0x282c0a30:128->0 0x282c0a31:101->239 0x282c0a32:14->24 0x282c0a33:50->108 0x282c0a34:128->0 0x282c0a35:101->239 0x282c0a36:14->24 0x282c0a37:50->108 0x282c0a70:128->32 0x282c0a71:217->157 0x282c0a72:78->29 0x282c0a73:16->7 0x282c0a74:128->32 0x282c0a75:217->157 0x282c0a76:78->29 0x282c0a77:16->7 0x282c0ab0:128->0 0x282c0ab1:143->62 0x282c0ab2:19->170 0x282c0ab3:49->109 0x282c0ab4:128->0 0x282c0ab5:143->62
+== a7a=1: instructions run only with the word 0: 0 []
+   only with it 1: 0 []
+   run a different number of times: 0 []
+   MIX_BUF the same on each block: [True, True, True, True, True, True]
+
+WAVs:
+
+  PASS  (45 s; report: out/waverider/m5_report.json)

@@ -2,6 +2,50 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-14 00:45 ET: the twentieth report: `rc/v0.59` (`0d15105`) checked; F53 (Q-R-20's other half), F54 (`silt4` and `drel` pass on less than they say), F55 (the return margin's hole), F56 (Q-R-10: stock's INT TO MAIN rule)
+
+All on `0d15105`, K 1.3, TAIL 328,000; the GUARD setting named. Trials in a scratch tree
+(`docs/audit/data/report20_trial_switches.diff`); nothing built.
+
+- **Holds:** objects regenerate unchanged; F47 (one cut block, not 25); the held note's retry (first try at
+  block 285 where it was 52, output peak 0.0; back on the block the load lifts, where it was 25 blocks later); a
+  WHOLE poked to 250,000 is back in 158 blocks; F52's port by reading (the count rides the same loader chain as
+  the entry, so `smp_lib_delivering()` covers it; no way to hang).
+- **F53 (function; SAFE; before the gate if you can).** `--scene s4 --every 30 --nb 100 --entries 120000
+  --gmode 0`: track 3 starts the note at 32 and then never again (63 to 99 silent; OFF plays all). After
+  `STEAL_SHORT` stops the slot its cost word has been eased twice (`EASE_AT` 2) and stays at 18,150; a kept
+  strike is asked `max(18,150 x 1.25, 15,000)` = 22,687 and misses the halfway line by 500 to 2,000 cycles on
+  every kept block. `--poke COST:91:0 --poke-stamp 3` starts the note at 92. **Trial `KEPT_CLEARS` (+30 bytes):
+  `kept_floor` clears the slot's cost cycles on a kept strike: every note starts, one block late; your `silt4`
+  reads 3 of 3; (b) unchanged.** Not run on it: `dkept`, `dcrush`, `sstress`.
+- **F54 (test gap).** `silt4` (a) counts `any(hs[t][s:s + 3])`, and block `s` is heard because the old note is
+  still sounding: it reports track 3 "2 of 3" on a row that is silent from block 63. Ask: a start is heard on
+  `s + 1 .. s + 3` and still at `s + 8`. `drel`: a track on which no hit starts passes; ask: assert the number
+  of hits that start.
+- **F55 (sound; SAFE, LOOSE).** `--scene f --every 400 --e0 60000 --rise 10 --entries 188000 --spike 13:250000
+  --words 1 --nb 160`: the vibraphone fits after the step up (ends 9,400 under HARD). `fc1817d`: left out at
+  block 10, back at 11. `0d15105`: back at 67 (56 silent blocks, 37 ms); at ENTRY 170,000 back at 43.
+  `RETURN_MARGIN` asks 1.5 x WHOLE of a voice that was running a block ago, and only `WHOLE_FALLS` (1/256 a
+  block) lets it back. Trial `RETURN_MIN` 2 (+8 bytes, the margin only from the second left-out block): mends
+  the step, not the rest's return (56 blocks after one busy frame, 32 on `fc1817d`). Proposal, not tried: drop
+  the margin and test the return on two blocks (`max(now, this slot's now last block) + WHOLE` against HARD;
+  about 45 bytes and one word a slot: check the memory map).
+- **F56 (Q-R-10; by reading stock's ColdFire; one check on a unit).** Stock's frame filler (0x40027682) sets
+  frame word +0xa7e when byte 0x80005361 is 0, or is 1 with byte 0x80005360 set. 0x80005361 is a 0..2 setting
+  written beside PRE/POST FADER's byte: INT TO MAIN (OFF, AUTO, ON) by the menu's strings. 0x80005360 is a
+  run-time byte set through a callback. The recorder's MAIN is the main mix. The DSP half I could not show: the
+  runner's `MIX_BUF` is zero before sw 0x1c3064 whatever the word is (`scripts/audit_int_to_main.py`). Also
+  ruled out: a second caller of sw 0x1c9d3f (one call in the image, no branch before it in the engine's arm).
+  If the owner's test confirms it: the recorder page can say so from those two bytes (0 DSP bytes).
+- **Stage 2 input from F53:** a MEASURED strike tested against HARD, a guessed one against the halfway line.
+  SILT's strike (33,700) kept in `STRIKE[t]` as FASCIA's and JUNCTION's are would start every note of the `s4`
+  scene on its own block (it ends at 291,100) and retire `SKEPT_HALF`, `SILT_TRIG_ROOM` and the trial above.
+- **Q-R-19's candidate:** unchanged on the tip on SAFE (two blocks in 34 at 44, 78, 112, 146) and present on
+  OFF on 7 tracks. My "OFF has no rest rule" in report 18 was wrong.
+- **The +DRIVE preview:** no cause found; the numbers are in section 6.
+- **Question:** did `grest` K 2.5 need the margin on the block after ONE left-out block, or only on a rest's
+  return? If only the second, `RETURN_MIN` is a cheap half.
+
 ## 2026-12-13 21:25 ET: the nineteenth report (`fc1817d` measured; F51, F52)
 
 All on `fc1817d`, K 1.3, TAIL 328,000; the GUARD setting named. Control: `STEAL_RELEASED = 0` in a scratch tree.
