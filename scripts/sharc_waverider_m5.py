@@ -6269,6 +6269,12 @@ def step_csingle(init, sound, machines) -> dict:
         def at_perc(r):
             if b_now["b"] > 0:
                 ends.append(((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF))
+            if os.environ.get("AHEAD2_RING") and 17 <= b_now["b"] <= 23:
+                M0 = m2.word(r.state, _AHm.M_)
+                for f_ in range(M0 - 3, M0 + 1):
+                    a_ = _AHm.ring_of(0, f_)
+                    w_ = [m2.word(r.state, a_ + 4 * k_) for k_ in range(4)]
+                    print(f"     ring E {E} at b {b_now['b']} (M {M0}) slot 0 f {f_ - 4}: {[hex(x or 0) for x in w_]}", flush=True)
             if os.environ.get("AHEAD2_DEBUG") and int(os.environ.get("AHEAD2_DEBUG")) <= b_now["b"] < int(os.environ.get("AHEAD2_DEBUG")) + 14:
                 A = _AHm
                 print("     ahdbg", b_now["b"], [m2.word(r.state, a_) for a_ in (A.M_, A.PASS, A.IN, A.F_, A.ACT, A.MAGIC_W)],
@@ -6276,7 +6282,7 @@ def step_csingle(init, sound, machines) -> dict:
                       "cost", [hex(m2.word(r.state, FSC_L.cost + 4 * t_) or 0) for t_ in (0, 1)],
                       "whole", [hex(m2.word(r.state, FSC_L.cost + G.WHOLE_OFF + 4 * t_) or 0) for t_ in (0, 1)],
                       "stolen", [m2.word(r.state, FSC_L.stolen + 4 * t_) for t_ in (0, 1)], "strikes", [m2.word(r.state, FSC_L.strikes + 4 * t_) for t_ in (0, 1)],
-                      "skips", m2.word(r.state, G.SKIPS), "kept", hex(m2.word(r.state, G.KEPT) or 0), "end", ends[-1] if ends else None, flush=True)
+                      "skips", m2.word(r.state, G.SKIPS), "kills", m2.word(r.state, G.KILLS), "kept", hex(m2.word(r.state, G.KEPT) or 0), "end", ends[-1] if ends else None, flush=True)
             m2.poke(r.state, G.TAIL, TAILP)
             base = (b_now["b"] + 1) * P
             m2.poke(r.state, G.MARK0, (base - E) & 0xFFFFFFFF)
@@ -6573,6 +6579,12 @@ def step_ahead2(init, sound, machines) -> dict:
         def at_perc(r):
             if b_now["b"] > 0:
                 ends.append(((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF))
+            if os.environ.get("AHEAD2_RING") and 17 <= b_now["b"] <= 23:
+                M0 = m2.word(r.state, _AHm.M_)
+                for f_ in range(M0 - 3, M0 + 1):
+                    a_ = _AHm.ring_of(0, f_)
+                    w_ = [m2.word(r.state, a_ + 4 * k_) for k_ in range(4)]
+                    print(f"     ring E {E} at b {b_now['b']} (M {M0}) slot 0 f {f_ - 4}: {[hex(x or 0) for x in w_]}", flush=True)
             if os.environ.get("AHEAD2_DEBUG") and int(os.environ.get("AHEAD2_DEBUG")) <= b_now["b"] < int(os.environ.get("AHEAD2_DEBUG")) + 14:
                 A = _AHm
                 print("     ahdbg", b_now["b"], [m2.word(r.state, a_) for a_ in (A.M_, A.PASS, A.IN, A.F_, A.ACT, A.MAGIC_W)],
@@ -6580,7 +6592,7 @@ def step_ahead2(init, sound, machines) -> dict:
                       "cost", [hex(m2.word(r.state, FSC_L.cost + 4 * t_) or 0) for t_ in (0, 1)],
                       "whole", [hex(m2.word(r.state, FSC_L.cost + G.WHOLE_OFF + 4 * t_) or 0) for t_ in (0, 1)],
                       "stolen", [m2.word(r.state, FSC_L.stolen + 4 * t_) for t_ in (0, 1)], "strikes", [m2.word(r.state, FSC_L.strikes + 4 * t_) for t_ in (0, 1)],
-                      "skips", m2.word(r.state, G.SKIPS), "kept", hex(m2.word(r.state, G.KEPT) or 0), "end", ends[-1] if ends else None, flush=True)
+                      "skips", m2.word(r.state, G.SKIPS), "kills", m2.word(r.state, G.KILLS), "kept", hex(m2.word(r.state, G.KEPT) or 0), "end", ends[-1] if ends else None, flush=True)
             m2.poke(r.state, G.TAIL, TAILP)
             base = (b_now["b"] + 1) * P
             m2.poke(r.state, G.MARK0, (base - E) & 0xFFFFFFFF)
@@ -6596,6 +6608,13 @@ def step_ahead2(init, sound, machines) -> dict:
             of = tuple(t for t in (0, 1) if b - gate in strikes[t])
             return fsc_frame(sound, machines, {0: (vib, notes[0], 1.0), 1: (vib, notes[1], 1.0)}, trig=tr, offs=of)
         rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        if os.environ.get("AHEAD2_LOG") and "state" in rr:
+            st_ = rr["state"].state if hasattr(rr["state"], "state") else rr["state"]
+            n_ = ((m2.word(st_, _AHm.LOGP) or _AHm.LOG) - _AHm.LOG) // 20
+            for k_ in range(n_):
+                e_ = [m2.word(st_, _AHm.LOG + 20 * k_ + 4 * j_) for j_ in range(5)]
+                if e_[1] in (0, 1) and 14 <= e_[0] - 4 <= 24:
+                    print(f"     log E {E}: frame {e_[0] - 4} slot {e_[1]} f {e_[2] - 4} pass {e_[3]} now {e_[4]}", flush=True)
         outs = {t: [np.asarray(rr["fsc"][b][t]["out"] if b < len(rr["fsc"]) and t in rr["fsc"][b] else [0.0] * BLOCK, np.float32)
                     for b in range(nb)] for t in (0, 1)}
         return rr, outs, (max(ends) if ends else None)
@@ -6610,6 +6629,14 @@ def step_ahead2(init, sound, machines) -> dict:
             checks[f"ENTRY {E}: ran"] = False
             print(f"    ahead2 ENTRY {E}: did not run: {rr.get('halt')}", flush=True)
             continue
+        if os.environ.get("AHEAD2_WHO"):
+            for b in range(nb):
+                for t in (0, 1):
+                    g = got[t][b]
+                    if V.peak(g) <= 1e-7 or any(np.array_equal(g, ref[t][b2]) for b2 in [b]):
+                        continue
+                    hit = [(t2, b2) for t2 in (0, 1) for b2 in range(nb) if np.array_equal(g, ref[t2][b2])]
+                    print(f"     who: track {t} block {b} equals ref {hit[:4]}", flush=True)
         row = {}
         for t in (0, 1):
             clean = hole = crush = 0
@@ -6635,7 +6662,7 @@ def step_ahead2(init, sound, machines) -> dict:
                         bad.append((b + d, "hole"))
                     else:
                         crush += 1
-                        bad.append((b + d, "crush"))
+                        bad.append((b + d, "crush", round(float(np.max(np.abs(g - w))) / max(1e-9, V.peak(w)), 4)))
             row[t] = {"clean": clean, "hole": hole, "crush": crush, "late": late, "first_bad": bad[:6]}
         out[f"ENTRY {E}"] = {"tracks": row, "worst_end": worst}
         checks[f"ENTRY {E}: our part ends by P - TAIL (worst {worst})"] = worst is not None and worst <= P - TAILP

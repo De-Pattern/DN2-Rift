@@ -26,7 +26,7 @@ PASS = AH + 0x04                               # the walk's pass (0..L)
 IN = AH + 0x08                                 # the slot being rendered from its history, + 1 (0: none)
 F_ = AH + 0x0C                                 # the frame it renders
 ACT = AH + 0x10                                # the slots whose due block is emitted this frame (bit t)
-SAVE = AH + 0x14                               # while a slot renders: W32, W36, -, note word, vel word, buffer
+SAVE = AH + 0x14                               # while a slot renders: W32, W36, BLOCKS, note word, vel word, buffer
 MAGIC_W = AH + 0x3C
 MAGIC = 0x41484431                             # "AHD1"
 C = AH + 0x40                                  # each slot's backlog (16 words)
@@ -35,6 +35,9 @@ RING = AH + 0x1000                             # [16][R][32] words
 END = RING + 16 * R * 32 * 4
 assert HIST + 16 * R * 32 <= RING
 
+DEBUG_LOG = False                              # a debug build only (no room in fascia.asm's span with DEAD_GATES on)
+LOGP = AH + 0x30
+LOG = AH + 0x10000
 STRIKE_EST = 108_000                           # a strike ahead is expected at least this (FASCIA's floor)
 FRAME = 0x25C48C
 TRIG_W, OFF_W = FRAME + 0x20, FRAME + 0x24       # masks 32/34 (the note) and 36/38 (the note-off); 40/42 only stock reads
@@ -164,6 +167,9 @@ def frame_start(p) -> None:
         p.iconst(0, 0)
         p.loop_r(2, (END - AH) // 4, lambda: p.stpost(1, 0), one=12)
         p.st(MAGIC_W, 1)
+        if DEBUG_LOG:
+            p.iconst(0, LOG)
+            p.st(LOGP, 0)
     p.if_(0, "NE", 1, init, kind="i")
     p.ld(0, M_)
     p.inc(0)
@@ -174,7 +180,7 @@ def frame_start(p) -> None:
 
 
 def reset_slot(p, t_word: int) -> None:
-    """the slot's machine changed: its backlog L (its due block next frame is silence), its history and ring zeroed.
+    """the slot's machine changed: its backlog L (its due block next frame is silence), its history zeroed.
     Clobbers R0..R5, R12, R13, I1, I4"""
     if not AHEAD_L:
         return
@@ -184,10 +190,7 @@ def reset_slot(p, t_word: int) -> None:
     p.iconst(0, 0)
     _ahh(p)                                      # (f = 0: the slot's first entry; its four are one span)
     p.loop_r(2, R * 8, lambda: p.stpost(1, 0), one=12)
-    _ring(p, 13)
-    p.seti(1, 13)
-    p.iconst(0, 0)
-    p.loop_r(2, R * 32, lambda: p.stpost(1, 0), one=12)
+    # (its ring needs nothing: every block emitted is rendered first, in pass 0)
 
 
 def slot(p, t_word: int, cost: int, nxt: str) -> None:
@@ -238,8 +241,10 @@ def slot(p, t_word: int, cost: int, nxt: str) -> None:
             _ahw(p, off)
             p.ldi(8, 0, 2)                       # (the whole word: the swap takes the slot's half of it)
             p.stpost(1, 8)
-        p.iconst(8, 0)
-        p.stpost(1, 8)                           # word 4: not a kept strike
+        from ..perc import guard as G
+        p.ld(8, G.KEPT_NOW)                      # word 4: a kept strike (keep_triggers struck it again this frame)
+        p.iop(8, 8, "AND", 7)
+        p.stpost(1, 8)
         p.inc(5)
         p.iconst(12, AHEAD_L + 1)
         p.iop(5, 5, "MIN", 12)
@@ -271,8 +276,7 @@ def slot(p, t_word: int, cost: int, nxt: str) -> None:
         p.lsh(11, 10, -G.STAMP_SHIFT)
         p.e("COMP(R9, R11);")
         p.jump("NE", nxt)
-        p.e("R11 = PASS R11;")
-        p.jump("EQ", nxt)
+        # (a WHOLE no block has measured yet, stamp 0 on both: never here, since a slot's first block is due, in pass 0)
         p.iconst(12, G.COST_MASK)
         p.iop(10, 10, "AND", 12)
         p.lsh(12, 10, -2)
@@ -298,6 +302,26 @@ def slot(p, t_word: int, cost: int, nxt: str) -> None:
     p.iop(0, 0, "-", 5)
     p.inc(0)
     p.st(F_, 0)
+    p.ld(8, G.BLOCKS)                            # the guard's block count as the block's own (f's): its gap and rest tests
+    p.st(SAVE + 8, 8)                            # (AT, RUN, REST) count the slot's blocks, not the frames
+    p.iop(8, 8, "-", 5)
+    p.inc(8)
+    p.st(G.BLOCKS, 8)
+    if DEBUG_LOG:                                # (a debug build's log: M, t, f, pass, now; DEBUG_LOG words from LOG)
+        p.ld(8, LOGP)
+        p.seti(2, 8)
+        p.ld(9, M_)
+        p.stpost(2, 9)
+        p.stpost(2, 4)
+        p.stpost(2, 0)
+        p.ld(9, PASS)
+        p.stpost(2, 9)
+        p.e("R9 = EMUCLK;")
+        p.ld(10, G.MARK0)
+        p.iop(9, 9, "-", 10)
+        p.stpost(2, 9)
+        p.e("R8 = I2;")
+        p.st(LOGP, 8)
     p.ipass(8, 4)
     p.inc(8)
     p.st(IN, 8)                                  # (t + 1: 0 is none)
@@ -332,8 +356,7 @@ def slot(p, t_word: int, cost: int, nxt: str) -> None:
 
 def after(p, t_word: int) -> None:
     """at the walk's next slot: a slot that rendered from its history gets the frame's words and its buffer back; its
-    backlog one less; a strike or note-off the guard kept (it left the block out) goes to the slot's next frame's
-    history. Clobbers R0..R13, I1, I2, I4"""
+    backlog one less; a strike the guard kept (it left the block out) goes to the slot's next frame's history. Clobbers R0..R13, I1, I2, I4"""
     if not AHEAD_L:
         return
     from ..perc import guard as G
@@ -345,6 +368,8 @@ def after(p, t_word: int) -> None:
         _buf(p)
         p.ld(8, SAVE + 20)
         p.sti(0, 2, 8)
+        p.ld(8, SAVE + 8)
+        p.st(G.BLOCKS, 8)
         for k, w in enumerate((TRIG_W, OFF_W)):
             p.ld(8, SAVE + 4 * k)
             p.st(w, 8)
@@ -358,8 +383,13 @@ def after(p, t_word: int) -> None:
         p.e("R6 = NOT R7;")
         p.ld(0, F_)
         p.inc(0)
+        skip = p.label("ahkeep")
+        p.ld(13, M_)                             # (f + 1 not yet recorded: the guard's words stay, for keep_triggers)
+        p.e("COMP(R0, R13);")
+        p.jump("GT", skip)
         _ahh(p)
-        for k, word, sh in ((0, G.KEPT, 16), (1, G.KEPT_OFF, 0)):
+        # (KEPT_OFF stays: keep_triggers gives the note-off to the next frame, heard L blocks later at most)
+        for k, word, sh in ((0, G.KEPT, 16),):
             p.ld(8, word)
             p.iop(9, 8, "AND", 7)
             p.iop(8, 8, "AND", 6)
@@ -370,6 +400,7 @@ def after(p, t_word: int) -> None:
                 p.sti(4, 1, 9)                   # (word 4: a kept strike, tried as keep_triggers' KEPT_NOW)
             p.iop(8, 8, "OR", 9)
             p.sti(k, 1, 8)
+        p.place(skip)
         p.dec(5)                                 # C one less (at least 1 here: it rendered)
         p.sti(0, 4, 5)
         p.iconst(0, 0)
