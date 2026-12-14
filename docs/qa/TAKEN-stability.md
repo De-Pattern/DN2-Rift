@@ -166,3 +166,18 @@ unless they say otherwise. Re-measured here on both.
 | F46's other half: three busy frames end a ringing cymbal (STEAL_SHORT) | deferred to stage 2 | the one place the walk still steals; stage 2 owns stealing |
 | §6/§9 stage 2 design points | taken as the design input: count a slot only if it ran last block; the victim from ORDER's end; a refused first strike measured once; steal on refusal, gated by a recent strike; stolen slots pass `gbefore` at the idle floor | the owner's rule stands (2026-12-11, option a): the oldest steals with a short fade |
 | The OFF band note (OFF leaves a light late voice out where SAFE runs it) | noted for the release notes | |
+
+## Report 18 (2026-12-13 16:56 - 18:25 ET; decided 2026-12-13 19:40 ET, on `stab/v0.59`)
+
+| item | decision | why |
+|---|---|---|
+| §1 the dead core holds; the correction (init never ran under the hook) | noted | |
+| F49 no gate part runs init with the core dropped | **taken**: runner step `deadinit` (init fresh on the build's stream, every dropped address hooked), its own gate part | 0 DSP bytes |
+| §2 F45's retries: a -25 dB piece every ~30 ms; the runner's `grest` K 2.5 fails on them | **taken**: `PROBE_SILENT` (a cut block of a held FASCIA voice that was left out before it is zeroed: the try is silent; it comes back with CLICKLESS's fade in only on a block it runs whole). `grest` K 2.5 now asserts the deadline ends no block that is heard (a cut try is allowed, silent); K 2.0 still asserts no kill at all | the try is how a stale WHOLE learns the room; it must not be heard |
+| §3 F46's band above (CYMBAL 163,000 to 190,000; HAT 185,000 to 209,000) | deferred to stage 2's strike measurement | the halfway credit after `expect`: next |
+| F48 SILT's last-walked strike refused for good (Q-R-20) | **taken in part**: `SKEPT_HALF` (one helper `guard.kept_floor`) and `SILT_TRIG_ROOM` (30,000, SILT's floor, for TRIG_ROOM's 40,000); runner step `silt4` (a): track 3 starts 2 of 3 later notes (0 of 3 before). **Open:** a re-struck SOUNDING SILT slot is expected at its last cost x 1.25 (gbefore's grow), which the kept half does not reach: its note at block 62 is still refused | the strike measured, as FASCIA's and JUNCTION's are, under stage 2 |
+| F47 SILT let in on a stale WHOLE, cut every block (a buzz) | **taken**: `DEAD_RAN_ALL`; `silt4` (b) asserts at most 2 cuts in blocks 25 to 49; `dkept` run with it | |
+| F50 OFF leaves voices out at LIMIT that SAFE runs to HARD | deferred, recorded for the release notes | OFF's test is the testers' workaround; changing it is a behaviour change to make with care, after stage 2 |
+| §8 the crackle candidate (a rested voice back 2 blocks in 34 under an alternating load) | open: a render first; then the gated return | |
+| §6 / continued: stage 2's trial; `fc1817d` read | taken as `fc1817d` (FKEPT_HALF, STEAL_RELEASED) | |
+| the STEAL_RELEASED x SHORT_STAMPS question | **taken**: the released test now precedes the SHORT_STAMPS override, so a released SILT or JUNCTION voice keeps STEAL_SHORT (3) | 0 bytes |

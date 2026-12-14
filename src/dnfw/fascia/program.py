@@ -4557,7 +4557,8 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     SL_ = SP.Layout(L, _dsp.SILT_TABLES_DDR, _dsp.SILT_DELAY_DDR)
     sg = []
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: sg.append(SP.voice(p, SL_)),
-             rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=3, floor=LIGHT_FLOOR)
+             rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=3, floor=LIGHT_FLOOR,
+             floor_code=(lambda fl: G.kept_floor(p, L.C["t"], fl)) if G.SKEPT_HALF else None)   # (v0.59: F48)
     p.jump("", nxt)
     p.place(lig)                               # RIFT: LIGATURE (type 21, dnfw.ligature.program)
     tables_in(p, notready)                     # RIFT v0.41: LIGATURE's patches come over the link
