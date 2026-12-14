@@ -1,0 +1,421 @@
+"""Render ahead (docs/stability/ahead.md, the owner 2026-12-14: "we need this to be stable without any of these voice
+stealing, dropouts, glitchy bug sounds"): RIFT's walk machines heard L blocks after their frame, so a block may be
+rendered in any frame from its own to L frames later. Each frame the walk runs L + 1 passes:
+
+  pass 0   records this frame's events for every walk machine's slot (its trigger and note-off bits, its note and
+           velocity) and renders each slot's DUE block (frame m - L), under the guard as today;
+  emit     copies every such slot's due block into its track's buffer (what stock's tail mixes);
+  pass k   renders, oldest backlog first, a slot's next block only if it fits whole under the guard's LIMIT (WHOLE, a
+           quarter over; a strike at twice that, at least STRIKE_EST): never a cut block, never a block left out;
+  pass L   also runs every slot that is not a walk machine of its own (the FX machines, idle and other types), as today.
+
+Each slot keeps C, its backlog: the frames received and not yet rendered (0..L+1). A block is rendered with its own
+frame's events swapped into the frame copy (restored after) and its output pointed at the slot's ring (4 blocks). The
+guard's kept strike and note-off of a block left out go to the slot's next frame in its history, not the next live one.
+
+L = 0 (AHEAD_L): none of this is emitted; the objects are v0.59's byte for byte. Emit only (the walk has no run mode)."""
+from __future__ import annotations
+
+AHEAD_L = 2                                    # blocks of latency (0 = off: today's walk, bit for bit)
+R = 4                                          # ring and history depth (L + 1 <= R)
+assert 0 <= AHEAD_L < R
+
+AH = 0x82780000                                # DDR: free (above SMEAR's 0x82700000 + 0x24800; docs/memmap.json)
+M_ = AH + 0x00                                 # the frame count
+PASS = AH + 0x04                               # the walk's pass (0..L)
+IN = AH + 0x08                                 # the slot being rendered from its history, + 1 (0: none)
+F_ = AH + 0x0C                                 # the frame it renders
+ACT = AH + 0x10                                # the slots whose due block is emitted this frame (bit t)
+SAVE = AH + 0x14                               # while a slot renders: W32, W36, -, note word, vel word, buffer
+MAGIC_W = AH + 0x3C
+MAGIC = 0x41484431                             # "AHD1"
+C = AH + 0x40                                  # each slot's backlog (16 words)
+HIST = AH + 0x100                              # [16][R] entries of 8 words: W32, W36 (the slot's bits), the note's and velocity's words
+RING = AH + 0x1000                             # [16][R][32] words
+END = RING + 16 * R * 32 * 4
+assert HIST + 16 * R * 32 <= RING
+
+STRIKE_EST = 108_000                           # a strike ahead is expected at least this (FASCIA's floor)
+FRAME = 0x25C48C
+TRIG_W, OFF_W = FRAME + 0x20, FRAME + 0x24       # masks 32/34 (the note) and 36/38 (the note-off); 40/42 only stock reads
+NOTE_OFF, VEL_OFF = 2, 52                      # header words 2 + 2t, 52 + 2t
+assert TRIG_W == 0x25C4AC and OFF_W == 0x25C4B0
+
+
+def types() -> tuple[int, ...]:
+    """the walk's machines that render ahead: every one with notes (the FX machines, CONTACT and CHORUS, and PLATEAU stay
+    in the frame: they read other tracks' buffers)"""
+    from ..organ import program as OP
+    from ..silt import program as SP
+    from ..ligature import program as LP
+    from ..junction import program as DP
+    from ..contour import program as CP
+    from ..spall import program as SPP
+    from ..strata import program as STP
+    from . import program as FSP
+    return (FSP.TYPE, OP.TYPE, SP.TYPE, LP.TYPE, DP.TYPE, CP.TYPE, SPP.TYPE, STP.TYPE)
+
+
+def ring_of(t: int, f: int) -> int:
+    return RING + ((t * R + (f & (R - 1))) * 32) * 4
+
+
+def _aht(p, t_word):
+    """R4 = t (from T_WORD; None: R4 holds it); leaf: I4 = &C[t], R5 = C[t]"""
+    if t_word is not None:
+        p.ld(4, t_word)
+
+    def body():
+        p.lsh(13, 4, 2)
+        p.iconst(12, C)
+        p.iop(13, 13, "+", 12)
+        p.seti(4, 13)
+        p.ldi(5, 0, 4)
+    p.call("aht", body)
+
+
+def _ahh(p):
+    """leaf: R0 = f (R4 = t) -> I1 = &HIST[t][f & 3]. Clobbers R13"""
+    def body():
+        p.iconst(12, R - 1)
+        p.iop(13, 0, "AND", 12)
+        p.lsh(13, 13, 5)
+        p.lsh(12, 4, 7)
+        p.iop(13, 13, "+", 12)
+        p.iconst(12, HIST)
+        p.iop(13, 13, "+", 12)
+        p.seti(1, 13)
+    p.call("ahh", body)
+
+
+def _ahw(p, off):
+    """R11 = FRAME + OFF; leaf: I2 = the aligned word holding its half for t (R4), R10 = its shift (0 or 16). Clobbers R9"""
+    p.iconst(11, FRAME + off)
+
+    def body():
+        p.lsh(9, 4, 1)
+        p.iop(9, 9, "+", 11)
+        p.iconst(12, 2)
+        p.iop(10, 9, "AND", 12)
+        p.lsh(10, 10, 3)
+        p.iconst(12, -4)
+        p.iop(9, 9, "AND", 12)
+        p.seti(2, 9)
+    p.call("ahw", body)
+
+
+def _ring(p, d):
+    """Rd = &RING[t][f & 3] (R0 = f, R4 = t). Clobbers R12, R13"""
+    def body():
+        p.iconst(12, R - 1)
+        p.iop(13, 0, "AND", 12)
+        p.lsh(13, 13, 7)
+        p.lsh(12, 4, 9)
+        p.iop(13, 13, "+", 12)
+        p.iconst(12, RING)
+        p.iop(13, 13, "+", 12)
+    p.call("ahr", body)
+    if d != 13:
+        p.ipass(d, 13)
+
+
+def _buf(p):
+    """I2 = &BUFFERS[t] (R4 = t). Clobbers R12, R13"""
+    from ..perc import program as PP
+
+    def body():
+        p.lsh(13, 4, 2)
+        p.iconst(12, PP.BUFFERS)
+        p.iop(13, 13, "+", 12)
+        p.seti(2, 13)
+    p.call("ahb", body)
+
+
+def _swap_half(p, off):
+    """the frame's half-word OFF + 2t: its word saved through I4 (post-modified), the slot's half from I1's history
+    (post-modified) put in its place. Clobbers R8..R13, I2"""
+    _ahw(p, off)
+
+    def body():
+        p.ldi(8, 0, 2)
+        p.stpost(4, 8)
+        p.iconst(11, 0xFFFF)
+        p.e("R11 = LSHIFT R11 BY R10;")
+        p.ldpost(9, 1)
+        p.iop(9, 9, "AND", 11)
+        p.e("R11 = NOT R11;")
+        p.iop(8, 8, "AND", 11)
+        p.iop(8, 8, "OR", 9)
+        p.sti(0, 2, 8)
+    p.call("ahs", body)
+
+
+def frame_start(p) -> None:
+    """once a frame, before pass 0: the frame count on, the pass 0, nothing rendering, nothing to emit; the first frame
+    ever (no MAGIC) zeroes every slot's backlog, history and ring. Clobbers R0..R2, I1"""
+    if not AHEAD_L:
+        return
+    p.ld(0, MAGIC_W)
+    p.iconst(1, MAGIC)
+
+    def init():
+        p.iconst(0, AH)
+        p.seti(1, 0)
+        p.iconst(0, 0)
+        p.loop_r(2, (END - AH) // 4, lambda: p.stpost(1, 0), one=12)
+        p.st(MAGIC_W, 1)
+    p.if_(0, "NE", 1, init, kind="i")
+    p.ld(0, M_)
+    p.inc(0)
+    p.st(M_, 0)
+    p.iconst(0, 0)
+    p.st(PASS, 0)
+    p.st(ACT, 0)
+
+
+def reset_slot(p, t_word: int) -> None:
+    """the slot's machine changed: its backlog L (its due block next frame is silence), its history and ring zeroed.
+    Clobbers R0..R5, R12, R13, I1, I4"""
+    if not AHEAD_L:
+        return
+    _aht(p, t_word)
+    p.iconst(0, AHEAD_L)
+    p.sti(0, 4, 0)
+    p.iconst(0, 0)
+    _ahh(p)                                      # (f = 0: the slot's first entry; its four are one span)
+    p.loop_r(2, R * 8, lambda: p.stpost(1, 0), one=12)
+    _ring(p, 13)
+    p.seti(1, 13)
+    p.iconst(0, 0)
+    p.loop_r(2, R * 32, lambda: p.stpost(1, 0), one=12)
+
+
+def slot(p, t_word: int, cost: int, nxt: str) -> None:
+    """at a slot, its machine type in R2: decide what this pass does with it. A walk machine's slot either renders a
+    block from its history (its words swapped in, IN set) or goes to NXT; any other slot runs only in the last pass.
+    Clobbers R0..R13, I1, I2, I4"""
+    if not AHEAD_L:
+        return
+    from ..perc import guard as G
+    ty = types()
+    lo = min(ty)
+    bits = sum(1 << (x - lo) for x in ty)
+    other = p.label("ahother")
+    go = p.label("ahgo")
+    span = max(ty) - lo + 1                      # (bit SPAN is 0: a type above the last clips to it)
+    p.iconst(12, lo)
+    p.iop(3, 2, "-", 12)
+    p.iconst(12, span)
+    p.iop(3, 3, "MIN", 12)                       # (a type under LO: a left shift, bit 0 clear)
+    p.iconst(12, bits)
+    p.e("R13 = -R3;")
+    p.e("R12 = LSHIFT R12 BY R13;")
+    p.iconst(13, 1)
+    p.iop(12, 12, "AND", 13)
+    p.jump("EQ", other)
+    _aht(p, t_word)
+    p.ld(6, PASS)
+    lat = p.label("ahlater")
+    p.e("R6 = PASS R6;")
+    p.jump("NE", lat)
+    if True:                                 # pass 0: this frame's events into its history; C on; its due block
+        p.ld(0, ACT)                             # once a frame: a slot the order names twice is taken once
+        p.iconst(13, 1)
+        p.e("R13 = LSHIFT R13 BY R4;")
+        p.iop(12, 0, "AND", 13)
+        p.jump("NE", nxt)
+        p.iop(0, 0, "OR", 13)
+        p.st(ACT, 0)
+        p.ld(0, M_)
+        _ahh(p)
+        p.iconst(7, 0x10001)
+        p.e("R7 = LSHIFT R7 BY R4;")
+        for w in (TRIG_W, OFF_W):
+            p.ld(8, w)
+            p.iop(8, 8, "AND", 7)
+            p.stpost(1, 8)
+        for off in (NOTE_OFF, VEL_OFF):
+            _ahw(p, off)
+            p.ldi(8, 0, 2)                       # (the whole word: the swap takes the slot's half of it)
+            p.stpost(1, 8)
+        p.iconst(8, 0)
+        p.stpost(1, 8)                           # word 4: not a kept strike
+        p.inc(5)
+        p.iconst(12, AHEAD_L + 1)
+        p.iop(5, 5, "MIN", 12)
+        p.sti(0, 4, 5)
+        p.e("COMP(R5, R12);")
+        p.jump("EQ", go)
+        p.jump("", nxt)
+    p.place(lat)
+    if True:                                 # pass k: the next block, if its backlog is L + 1 - k and it fits whole
+        p.iconst(12, AHEAD_L + 1)
+        p.iop(12, 12, "-", 6)
+        p.e("COMP(R5, R12);")
+        p.jump("NE", nxt)
+        p.ld(0, M_)                              # f = m - C + 1, and its trigger bit
+        p.iop(0, 0, "-", 5)
+        p.inc(0)
+        _ahh(p)
+        p.ldi(8, 0, 1, "its W32: the trigger bit")
+        p.iconst(13, 0x10000)
+        p.e("R13 = LSHIFT R13 BY R4;")
+        p.iop(8, 8, "AND", 13)
+        p.lsh(13, 4, 2)                          # WHOLE, if the machine that measured it is the cost word's
+        p.iconst(12, cost)
+        p.iop(13, 13, "+", 12)
+        p.seti(2, 13)
+        p.ldi(9, 0, 2, "its cost word")
+        p.ldi(10, G.WHOLE_OFF // 4, 2, "its WHOLE")
+        p.lsh(9, 9, -G.STAMP_SHIFT)
+        p.lsh(11, 10, -G.STAMP_SHIFT)
+        p.e("COMP(R9, R11);")
+        p.jump("NE", nxt)
+        p.e("R11 = PASS R11;")
+        p.jump("EQ", nxt)
+        p.iconst(12, G.COST_MASK)
+        p.iop(10, 10, "AND", 12)
+        p.lsh(12, 10, -2)
+        p.iop(10, 10, "+", 12)                   # a quarter over
+        p.ifz(8, "NE", lambda: (p.iop(10, 10, "+", 10), p.iconst(12, STRIKE_EST), p.iop(10, 10, "MAX", 12)))
+        p.e("R8 = EMUCLK;")
+        p.ld(9, G.MARK0)
+        p.iop(8, 8, "-", 9)
+        p.iop(8, 8, "+", 10)
+        p.ld(9, G.HARD)
+        p.e("COMP(R8, R9);")
+        p.jump("GT", nxt)
+        p.jump("", go)
+    p.place(other)                               # not a walk machine: the last pass only
+    p.ld(6, PASS)
+    p.iconst(12, AHEAD_L)
+    p.e("COMP(R6, R12);")
+    p.jump("NE", nxt)
+    done = p.label("ahdone")
+    p.jump("", done)
+    p.place(go)                                  # render f = m - C + 1 from its history (R4 = t, R5 = C)
+    p.ld(0, M_)
+    p.iop(0, 0, "-", 5)
+    p.inc(0)
+    p.st(F_, 0)
+    p.ipass(8, 4)
+    p.inc(8)
+    p.st(IN, 8)                                  # (t + 1: 0 is none)
+    _ahh(p)
+    p.iconst(7, 0x10001)
+    p.e("R7 = LSHIFT R7 BY R4;")
+    p.e("R6 = NOT R7;")
+    for k, w in enumerate((TRIG_W, OFF_W)):
+        p.ld(8, w)
+        p.st(SAVE + 4 * k, 8)
+        p.iop(8, 8, "AND", 6)
+        p.ldpost(9, 1)
+        p.iop(8, 8, "OR", 9)
+        p.st(w, 8)
+    p.iconst(8, SAVE + 12)
+    p.seti(4, 8)
+    for off in (NOTE_OFF, VEL_OFF):
+        _swap_half(p, off)
+    from ..perc import guard as G
+    p.ldpost(9, 1)                               # word 4: a strike the guard kept: KEPT_NOW's bit as keep_triggers sets it
+    p.ld(8, G.KEPT_NOW)
+    p.iop(8, 8, "AND", 6)
+    p.ifz(9, "NE", lambda: p.iop(8, 8, "OR", 7))
+    p.st(G.KEPT_NOW, 8)
+    _buf(p)                                      # the slot's output: its ring entry for f
+    p.ldi(8, 0, 2)
+    p.st(SAVE + 20, 8)
+    _ring(p, 8)
+    p.sti(0, 2, 8)
+    p.place(done)
+
+
+def after(p, t_word: int) -> None:
+    """at the walk's next slot: a slot that rendered from its history gets the frame's words and its buffer back; its
+    backlog one less; a strike or note-off the guard kept (it left the block out) goes to the slot's next frame's
+    history. Clobbers R0..R13, I1, I2, I4"""
+    if not AHEAD_L:
+        return
+    from ..perc import guard as G
+    p.ld(0, IN)
+
+    def back():
+        p.e("R4 = R0 - 1;", "the slot IN names (t + 1)")
+        _aht(p, None)
+        _buf(p)
+        p.ld(8, SAVE + 20)
+        p.sti(0, 2, 8)
+        for k, w in enumerate((TRIG_W, OFF_W)):
+            p.ld(8, SAVE + 4 * k)
+            p.st(w, 8)
+        for k, off in enumerate((NOTE_OFF, VEL_OFF)):
+            _ahw(p, off)
+            p.ld(8, SAVE + 12 + 4 * k)
+            p.sti(0, 2, 8)
+        # the guard's kept strike (KEPT, bit t) and note-off (KEPT_OFF, bit t): to frame f + 1's history
+        p.iconst(7, 1)
+        p.e("R7 = LSHIFT R7 BY R4;")
+        p.e("R6 = NOT R7;")
+        p.ld(0, F_)
+        p.inc(0)
+        _ahh(p)
+        for k, word, sh in ((0, G.KEPT, 16), (1, G.KEPT_OFF, 0)):
+            p.ld(8, word)
+            p.iop(9, 8, "AND", 7)
+            p.iop(8, 8, "AND", 6)
+            p.st(word, 8)
+            p.ldi(8, k, 1)
+            if sh:
+                p.lsh(9, 9, sh)
+                p.sti(4, 1, 9)                   # (word 4: a kept strike, tried as keep_triggers' KEPT_NOW)
+            p.iop(8, 8, "OR", 9)
+            p.sti(k, 1, 8)
+        p.dec(5)                                 # C one less (at least 1 here: it rendered)
+        p.sti(0, 4, 5)
+        p.iconst(0, 0)
+        p.st(IN, 0)
+    p.ifz(0, "NE", back)
+
+
+def pass_end(p, top_reset) -> None:
+    """after the walk's last slot: after pass 0, every ACT slot's due block (frame m - L) into its track's buffer; then
+    the next pass, until L. TOP_RESET(): set the walk's slot index to 0 and jump to its top. Clobbers R0..R13, I1, I2"""
+    if not AHEAD_L:
+        return
+    p.ld(6, PASS)
+    emit_ = p.label("ahemit")
+    p.e("R6 = PASS R6;")
+    p.jump("NE", emit_)
+    p.iconst(4, 0)                               # pass 0 just ended: emit (R4 = t)
+    et = p.label("ahet")
+    p.place(et)
+    p.ld(1, ACT)
+    p.e("R12 = -R4;")
+    p.e("R1 = LSHIFT R1 BY R12;")
+    p.iconst(12, 1)
+    p.iop(1, 1, "AND", 12)
+
+    def copy():
+        p.ld(0, M_)
+        p.iconst(12, AHEAD_L)
+        p.iop(0, 0, "-", 12)
+        _ring(p, 13)
+        p.seti(1, 13)
+        _buf(p)
+        p.ldi(13, 0, 2)
+        p.seti(2, 13)
+        p.loop_r(10, 32, lambda: (p.ldpost(0, 1), p.stpost(2, 0)), one=12)
+    p.ifz(1, "NE", copy)
+    p.inc(4)
+    p.iconst(12, 16)
+    p.e("COMP(R4, R12);")
+    p.jump("LT", et)
+    p.place(emit_)                               # (R6: the pass, on both ways here)
+    p.iconst(12, AHEAD_L)
+    fin = p.label("ahfin")
+    p.e("COMP(R6, R12);")
+    p.jump("GE", fin)
+    p.inc(6)
+    p.st(PASS, 6)
+    top_reset()
+    p.place(fin)

@@ -4422,6 +4422,8 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
             p.iop(11, 11, "MAX", 12)
         p.if_(0, "NE", 12, fall, kind="i")
         p.st(_Gw.QUIET_N, 11)
+    from . import ahead as AH
+    AH.frame_start(p)                          # render ahead (docs/stability/ahead.md): the frame's count; pass 0
     p.iconst(0, 0)
     p.st(L.order_i, 0)
     top = p.label("slot")
@@ -4464,6 +4466,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.sti(STP.VOICE["magic"], 2, 0)            # RIFT v0.41: and STRATA's
     p.sti(CNP.VOICE["magic"], 2, 0)            # RIFT: and CONTACT's (the FX machine; CHORUS's the same word)
     assert CHP.VOICE["magic"] == CNP.VOICE["magic"]
+    AH.reset_slot(p, L.C["t"])                 # render ahead: a changed machine's backlog, history and ring afresh
     if FADE_ON_CHANGE:
         # v0.58 (the Stability Auditor's F11, "a click when switching"): a machine change cut the old voice from its
         # last sample to nothing in one sample. On the change's block, unless the slot is struck on it, the old
@@ -4490,6 +4493,10 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
         p.ifz(0, "EQ", fade_and_wait)
     p.place(changed)
     PP.raw_type(p, 2)
+    if AH.AHEAD_L:
+        AH.slot(p, L.C["t"], L.cost, nxt)      # render ahead: what this pass does with the slot
+        p.ld(9, L.C["t"])
+        PP.raw_type(p, 2)
     p.ipass(0, 2)
     organ = p.label("organ")
     silt = p.label("silt")
@@ -4644,12 +4651,14 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.place(other)
     off(g)
     p.place(nxt)
+    AH.after(p, L.C["t"])                      # render ahead: a slot that rendered from its history put back
     p.ld(0, L.order_i)
     p.inc(0)                          # RIFT v0.56: was R12 = 1; R0 += R12
     p.st(L.order_i, 0)
     p.iconst(12, 16)
     p.e("COMP(R0, R12);")
     p.jump("LT", top)
+    AH.pass_end(p, lambda: (p.iconst(0, 0), p.st(L.order_i, 0), p.jump("", top)))   # render ahead: emit; next pass
     # RIFT v0.18: GLASS, the FLTR type 6: every slot on it filtered in place, every machine's buffer
     # whole (dnfw.glass.program; the stock chain skips its filter stage for it)
     # RIFT v0.22 (the owner: GLASS "weirdly bitcrushed, like the Monomachine's overload"): our voices'

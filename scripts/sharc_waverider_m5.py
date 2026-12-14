@@ -942,6 +942,8 @@ def main(argv=None):
                                 lambda: step_jkept(warm(), sound, machines)),
                                ("fsteal", "budget stage 2 (v0.59): a new FASCIA note beside a ringing one starts; where both do not fit, a released voice is stolen and a held one never; our part ends by P - TAIL",
                                 lambda: step_fsteal(warm(), sound, machines)),
+                               ("ahead2", "render ahead's acceptance scene (2026-12-14): two FASCIA voices struck in turn, K 1.3, TAIL 328,000, SAFE: every sounding block equals live.py's voice, AHEAD_L blocks later; our part ends by P - TAIL",
+                                lambda: step_ahead2(warm(), sound, machines)),
                                ("silt4", "the auditor's F48 (Q-R-20) and F47 (v0.59): four SILT tracks struck together start every note where they fit; where the fourth does not, the deadline cuts it at most twice, not every block; our part ends by P - TAIL",
                                 lambda: step_silt4(warm(), sound, machines)),
                                ("drel", "the auditor's F51 (v0.59): seven JUNCTION tracks, every note released 16 blocks after its strike: every hit that starts is heard whole; our part ends by P - TAIL",
@@ -6267,6 +6269,14 @@ def step_csingle(init, sound, machines) -> dict:
         def at_perc(r):
             if b_now["b"] > 0:
                 ends.append(((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF))
+            if os.environ.get("AHEAD2_DEBUG") and int(os.environ.get("AHEAD2_DEBUG")) <= b_now["b"] < int(os.environ.get("AHEAD2_DEBUG")) + 14:
+                A = _AHm
+                print("     ahdbg", b_now["b"], [m2.word(r.state, a_) for a_ in (A.M_, A.PASS, A.IN, A.F_, A.ACT, A.MAGIC_W)],
+                      "C", [m2.word(r.state, A.C + 4 * t_) for t_ in (0, 1)],
+                      "cost", [hex(m2.word(r.state, FSC_L.cost + 4 * t_) or 0) for t_ in (0, 1)],
+                      "whole", [hex(m2.word(r.state, FSC_L.cost + G.WHOLE_OFF + 4 * t_) or 0) for t_ in (0, 1)],
+                      "stolen", [m2.word(r.state, FSC_L.stolen + 4 * t_) for t_ in (0, 1)], "strikes", [m2.word(r.state, FSC_L.strikes + 4 * t_) for t_ in (0, 1)],
+                      "skips", m2.word(r.state, G.SKIPS), "kept", hex(m2.word(r.state, G.KEPT) or 0), "end", ends[-1] if ends else None, flush=True)
             m2.poke(r.state, G.TAIL, TAILP)
             base = (b_now["b"] + 1) * P
             m2.poke(r.state, G.MARK0, (base - E) & 0xFFFFFFFF)
@@ -6530,6 +6540,110 @@ def step_fsteal(init, sound, machines) -> dict:
                   f"stolen {was_stolen}; worst end {worst} (limit {P - TAILP})", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
+
+def step_ahead2(init, sound, machines) -> dict:
+    """render ahead's acceptance scene (docs/stability/ahead.md; a tester's v0.58 test, 2026-12-14: one FASCIA track,
+    VOICES 2, a note every other step: distortion at each note's start). Two vibraphone voices on tracks 0 and 1,
+    struck in turn every 16 blocks, each released 8 blocks after its strike, K 1.3, TAIL 328,000, SAFE. The truth is
+    the same scene with room to spare (ENTRY 10,000); each loaded run's notes are compared with it, note by note,
+    each note allowed to start up to 3 blocks late (counted as LATE): a block is clean (equal), a hole (silent where
+    the voice sounds) or crushed (neither). Acceptance: no hole, no crushed block, no note late by more than
+    AHEAD_L + 1 blocks; our part ends by P - TAIL on every block."""
+    import numpy as np
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    from dnfw.fascia import ahead as _AHm
+    Lh = _AHm.AHEAD_L
+    P, K, TAILP = 666_667, 1.3, 328_000
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    vib = fsc_audition()["03_vibraphone"][0]
+    nb, gap, gate = int(os.environ.get("AHEAD2_NB", "100")), 16, 8
+    strikes = {t: [s for i, s in enumerate(range(2, nb - 4, gap)) if i % 2 == t] for t in (0, 1)}
+    notes = {0: 60.0, 1: 67.0}
+
+    def run(E):
+        b_now = {"b": 0}
+        ends = []
+
+        def clock(r):
+            base = (b_now["b"] + 1) * P
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r):
+            if b_now["b"] > 0:
+                ends.append(((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF))
+            if os.environ.get("AHEAD2_DEBUG") and int(os.environ.get("AHEAD2_DEBUG")) <= b_now["b"] < int(os.environ.get("AHEAD2_DEBUG")) + 14:
+                A = _AHm
+                print("     ahdbg", b_now["b"], [m2.word(r.state, a_) for a_ in (A.M_, A.PASS, A.IN, A.F_, A.ACT, A.MAGIC_W)],
+                      "C", [m2.word(r.state, A.C + 4 * t_) for t_ in (0, 1)],
+                      "cost", [hex(m2.word(r.state, FSC_L.cost + 4 * t_) or 0) for t_ in (0, 1)],
+                      "whole", [hex(m2.word(r.state, FSC_L.cost + G.WHOLE_OFF + 4 * t_) or 0) for t_ in (0, 1)],
+                      "stolen", [m2.word(r.state, FSC_L.stolen + 4 * t_) for t_ in (0, 1)], "strikes", [m2.word(r.state, FSC_L.strikes + 4 * t_) for t_ in (0, 1)],
+                      "skips", m2.word(r.state, G.SKIPS), "kept", hex(m2.word(r.state, G.KEPT) or 0), "end", ends[-1] if ends else None, flush=True)
+            m2.poke(r.state, G.TAIL, TAILP)
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, (base - E) & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, SMg.SETS_MAGIC)
+            m2.poke(r.state, sets + 4, 0)      # SAFE
+        hooks = {dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+
+        def fb(b):
+            b_now["b"] = b
+            tr = tuple(t for t in (0, 1) if b in strikes[t])
+            of = tuple(t for t in (0, 1) if b - gate in strikes[t])
+            return fsc_frame(sound, machines, {0: (vib, notes[0], 1.0), 1: (vib, notes[1], 1.0)}, trig=tr, offs=of)
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        outs = {t: [np.asarray(rr["fsc"][b][t]["out"] if b < len(rr["fsc"]) and t in rr["fsc"][b] else [0.0] * BLOCK, np.float32)
+                    for b in range(nb)] for t in (0, 1)}
+        return rr, outs, (max(ends) if ends else None)
+
+    rr0, ref, _w = run(10_000)
+    out, checks = {}, {}
+    checks["the reference run (ENTRY 10,000) ran"] = bool(rr0["ok"])
+    entries = [int(x) for x in os.environ.get("AHEAD2_E", "120000,150000,180000,200000").split(",")]
+    for E in entries:
+        rr, got, worst = run(E)
+        if not rr["ok"]:
+            checks[f"ENTRY {E}: ran"] = False
+            print(f"    ahead2 ENTRY {E}: did not run: {rr.get('halt')}", flush=True)
+            continue
+        row = {}
+        for t in (0, 1):
+            clean = hole = crush = 0
+            late, bad = [], []
+            seg = strikes[t] + [nb]
+            for i, s0 in enumerate(seg[:-1]):
+                s1 = seg[i + 1]
+                r0 = next((b for b in range(s0, min(s1, nb)) if V.peak(ref[t][b]) > 1e-6), None)
+                if r0 is None:
+                    continue
+                d = next((d for d in range(0, 4) if r0 + d < nb and np.array_equal(got[t][r0 + d], ref[t][r0])), None)
+                late.append(d)
+                if d is None:
+                    d = 0
+                for b in range(r0, s1 - 0):
+                    if b + d >= nb or V.peak(ref[t][b]) <= 1e-6:
+                        continue
+                    g, w = got[t][b + d], ref[t][b]
+                    if np.array_equal(g, w):
+                        clean += 1
+                    elif V.peak(g) <= 1e-7:
+                        hole += 1
+                        bad.append((b + d, "hole"))
+                    else:
+                        crush += 1
+                        bad.append((b + d, "crush"))
+            row[t] = {"clean": clean, "hole": hole, "crush": crush, "late": late, "first_bad": bad[:6]}
+        out[f"ENTRY {E}"] = {"tracks": row, "worst_end": worst}
+        checks[f"ENTRY {E}: our part ends by P - TAIL (worst {worst})"] = worst is not None and worst <= P - TAILP
+        checks[f"ENTRY {E}: no hole, no crushed block, no note late by more than {Lh + 1}"] = all(
+            row[t]["hole"] == 0 and row[t]["crush"] == 0 and all(x is not None and x <= Lh + 1 for x in row[t]["late"]) for t in (0, 1))
+        print(f"    ahead2 L {Lh} ENTRY {E}: " + "; ".join(f"track {t}: clean {row[t]['clean']}, holes {row[t]['hole']}, "
+              f"crushed {row[t]['crush']}, late {row[t]['late']} {row[t]['first_bad']}" for t in (0, 1)) + f"; worst end {worst}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 def step_silt4(init, sound, machines) -> dict:
     """v0.59 (the Stability Auditor's report 18: F48, Discord Q-R-20; F47). Four SILT tracks on the default panel, notes a
