@@ -890,19 +890,19 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                                 p.iconst(11, FSTAMP << STAMP_SHIFT)
                                 p.iop(13, 13, "OR", 11)
                                 p.sti(0, 4, 13)
+                                if RETURN_MARGIN and strikes is not None:   # (REVIEW-v0.59 G-B1: FASCIA's only, inside falls)
+                                    # v0.59 (the runner's grest at K 2.5; the auditor's report 18, section 8): a FASCIA voice
+                                    # left out last block comes back only with room to spare (R12, its WHOLE, + WHOLE >> RETURN_MARGIN),
+                                    # so a return is one it can keep, not two blocks and out again (a 1.3 ms piece of the
+                                    # note every ~23 ms, the crackle's candidate). A voice sounding last block: WHOLE as is
+                                    p.ld(11, t_word)
+                                    p.lsh(11, 11, 2)
+                                    p.iconst(13, strikes)
+                                    p.iop(11, 13, "+", 11)
+                                    p.seti(4, 11)
+                                    p.ldi(11, 0, 4, "its strikes: left out last block")
+                                    p.ifz(11, "NE", lambda: (p.lsh(13, 12, -RETURN_MARGIN), p.iop(12, 12, "+", 13)))
                             p.if_(11, "NE", 13, lambda: _budget_quarter(p), falls, kind="i")
-                            if RETURN_MARGIN and strikes is not None:
-                                # v0.59 (the runner's grest at K 2.5; the auditor's report 18, section 8): a FASCIA voice
-                                # left out last block comes back only with room to spare (R12, its WHOLE, + WHOLE >> RETURN_MARGIN),
-                                # so a return is one it can keep, not two blocks and out again (a 1.3 ms piece of the
-                                # note every ~23 ms, the crackle's candidate). A voice sounding last block: WHOLE as is
-                                p.ld(11, t_word)
-                                p.lsh(11, 11, 2)
-                                p.iconst(13, strikes)
-                                p.iop(11, 13, "+", 11)
-                                p.seti(4, 11)
-                                p.ldi(11, 0, 4, "its strikes: left out last block")
-                                p.ifz(11, "NE", lambda: (p.lsh(13, 12, -RETURN_MARGIN), p.iop(12, 12, "+", 13)))
                         else:
                             p.if_(11, "NE", 13, lambda: _budget_quarter(p), kind="i")
                     else:
@@ -1017,14 +1017,17 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                         def same():            # (another machine's, or none: the ordinary test, as R9 has it)
                             p.iconst(13, COST_MASK)
                             p.iop(12, 12, "AND", 13)
-                            if RETURN_MARGIN:      # v0.59: the rest's return asks room to spare too (budget_sounding's)
-                                p.ld(11, t_word)
-                                p.lsh(11, 11, 2)
-                                p.iconst(13, strikes)
-                                p.iop(11, 13, "+", 11)
-                                p.seti(4, 11)
-                                p.ldi(11, 0, 4, "its strikes: left out last block")
-                                p.ifz(11, "NE", lambda: (p.lsh(13, 12, -RETURN_MARGIN), p.iop(12, 12, "+", 13)))
+                            if RETURN_MARGIN:      # v0.59: the rest's return asks room to spare too (budget_sounding's);
+                                def fmargin():     # FASCIA's only (REVIEW-v0.59 G-B1: the others' WHOLE never falls)
+                                    p.ld(11, t_word)
+                                    p.lsh(11, 11, 2)
+                                    p.iconst(13, strikes)
+                                    p.iop(11, 13, "+", 11)
+                                    p.seti(4, 11)
+                                    p.ldi(11, 0, 4, "its strikes: left out last block")
+                                    p.ifz(11, "NE", lambda: (p.lsh(13, 12, -RETURN_MARGIN), p.iop(12, 12, "+", 13)))
+                                p.iconst(13, FSTAMP)
+                                p.if_(11, "EQ", 13, fmargin, kind="i")
                             if BUDGET and KEPT_QUARTER:   # (REVIEW-v0.57 G-B2 / F29: the kept window asks what the rest of
                                 _budget_quarter(p)   # the time asks. OFF for v0.57: with it the gate's mixcut silenced a held
                                                      # FASCIA for its whole note at K 3 (its WHOLE never fits again, G-B1);
