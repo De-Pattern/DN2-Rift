@@ -181,3 +181,14 @@ unless they say otherwise. Re-measured here on both.
 | §8 the crackle candidate (a rested voice back 2 blocks in 34 under an alternating load) | open: a render first; then the gated return | |
 | §6 / continued: stage 2's trial; `fc1817d` read | taken as `fc1817d` (FKEPT_HALF, STEAL_RELEASED) | |
 | the STEAL_RELEASED x SHORT_STAMPS question | **taken**: the released test now precedes the SHORT_STAMPS override, so a released SILT or JUNCTION voice keeps STEAL_SHORT (3) | 0 bytes |
+
+## Report 19 (2026-12-13 19:48 - 21:25 ET; decided 2026-12-13 23:10 ET)
+
+| item | decision | why |
+|---|---|---|
+| §1 `fc1817d` measured: the steal fires only where the pair does not fit | noted | |
+| The held half (F45's retry) | **taken in another form** (`0fe6f35`): PROBE_SILENT, WHOLE_FALL_SHIFT 8, RETURN_MARGIN; `grest` K 2.5 passes. The floor at the last measured WHOLE (one word a slot) is the cleaner rule: next, if a render of `grest` shows the remaining two-block return (one every ~110 blocks at K 2.5) | |
+| OFF not covered by stage 2 | deferred with F50 | OFF's tests: after the release, with care |
+| §2 SHORT_STAMPS reorder | **taken** (`0fe6f35`) | 0 bytes |
+| F51 no released drum in any scene | **taken** (`0fe6f35`): `dd_frame(offs=)`, step `drel` | |
+| F52 LOAD TO TRK assigns before delivery | **taken** (`1b7831a`): `lrpt_poll` also waits for `smp_lib_delivering()`. Not run in the ColdFire emulator here (no ColdFire bench in this container); the full gate's link steps run it | the ColdFire scene that triggers on the SAMP period: next |
