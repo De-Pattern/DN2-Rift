@@ -439,6 +439,11 @@ def lib_get(link, picks, out_dir):
             continue
         want.append((idx, path, nm, e))
     print(f"{len(want)} sample(s) to {out_dir}")
+    bad = []
+
+    def part(q):                               # (REVIEW-v0.59 K-C3: a folder name from the instrument as a safe directory
+        q = "".join(ch if ch.isalnum() or ch in " -_.()" else "_" for ch in q).strip(" .")   # name: no "..", nothing
+        return q or "_"                        # Windows refuses)
     for idx, path, nm, e in want:
         frames, ratio = struct.unpack_from("<If", e, 4)
         fmt, total = e[12], frames * (2 if e[12] else 4)
@@ -451,10 +456,20 @@ def lib_get(link, picks, out_dir):
             data += d
             o += len(d)
         if lib_adler(bytes(data)) != struct.unpack_from("<I", e, 16)[0]:
-            print(f"  {nm}: its check does not match (read again)")
-            continue
+            # one more read before giving up (REVIEW-v0.59 K-C3: "read again" said and not done)
+            data, o = bytearray(), 0
+            while o < total:
+                d = link.call(L_READ, struct.pack("<HI", idx, o))
+                if not d:
+                    break
+                data += d
+                o += len(d)
+            if lib_adler(bytes(data)) != struct.unpack_from("<I", e, 16)[0]:
+                print(f"  {nm}: its check does not match twice: skipped")
+                bad.append(f"{path}/{nm}")
+                continue
         safe = "".join(ch if ch.isalnum() or ch in " -_.()" else "_" for ch in nm).strip() or f"SAMPLE{idx}"
-        d_ = pathlib.Path(out_dir, *[q for q in path.split("/") if q])
+        d_ = pathlib.Path(out_dir, *[part(q) for q in path.split("/") if q])
         d_.mkdir(parents=True, exist_ok=True)
         f_ = d_ / f"{safe}.wav"
         n_ = 2
@@ -464,6 +479,10 @@ def lib_get(link, picks, out_dir):
         f_.write_bytes(wav_bytes(bytes(data), fmt, rate))
         dt = max(time.time() - t0, 1e-3)
         print(f"  {path + '/' + nm:50s} {frames / rate:6.2f} s  -> {f_} ({total / dt / 1024:.0f} KB/s)")
+    if bad:
+        print(f"{len(bad)} sample(s) NOT exported (their check did not match): {', '.join(bad)}")
+        return 1
+    return 0
 
 
 def lib_list(link):
