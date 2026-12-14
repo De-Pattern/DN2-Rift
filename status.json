@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-14T20:16:54+00:00",
+ "updated": "2026-12-14T20:19:10+00:00",
  "note": "Gating on the owner's laptop runner (v0.59, source 3ea878b).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "UI fuzz, two seeds, the audio interrupt at its real rate (ColdFire): 3/3 runs pass (the arp scenario an",
     "sample link, dead link (ColdFire): dead (nothing gets through): the RAM check gives up after four secon"
    ],
-   "log_written": "15:00"
+   "log_written": "15:18"
   }
  ]
 }
