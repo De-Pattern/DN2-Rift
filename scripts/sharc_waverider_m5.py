@@ -469,7 +469,19 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None):
             if "glass_in" in tap:                    # RIFT v0.18: what GLASS left in its slots
                 tap["glass_dsp"] = {t: [m2.word(r.state, tap["bufs"][t] + 4 * k) or 0 for k in range(BLOCK)]
                                     for t in tap["glass_in"]}
-            tap["fsc_dsp"] = {t: {"out": [m2.word(r.state, tap["bufs"][t] + 4 * k) or 0 for k in range(BLOCK)],
+            from dnfw.fascia import ahead as _AHf   # noqa: PLC0415
+            # render ahead (fascia.ahead): a walk machine's block for this frame is in its ring (the track's buffer holds the
+            # block of AHEAD_L frames ago); the model at the walk's entry renders this frame's, so the two are compared
+            ah_m = m2.word(r.state, _AHf.M_) if _AHf.AHEAD_L else None
+            ah_types = set(_AHf.types()) if _AHf.AHEAD_L else set()
+            tap["fsc_real"] = {t: [m2.word(r.state, tap["bufs"][t] + 4 * k) or 0 for k in range(BLOCK)]
+                               for t in tap.get("fsc_model", {})}
+
+            def _src(t, m_):
+                if ah_m is not None and m_["type"] in ah_types:
+                    return _AHf.ring_of(t, ah_m)
+                return tap["bufs"][t]
+            tap["fsc_dsp"] = {t: {"out": [m2.word(r.state, _src(t, m_) + 4 * k) or 0 for k in range(BLOCK)],
                                   "state": [m2.word(r.state, fsc_base(t) + 4 * k) or 0
                                             for k in range(m_["nw"])]}
                               for t, m_ in tap.get("fsc_model", {}).items()}
@@ -549,6 +561,7 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None):
                                     for t in sm["state"]),
             "steps": sm["steps"]})
         model, got = tap.get("fsc_model", {}), tap.get("fsc_dsp", {})
+        out.setdefault("fsc_real", []).append({t: [V.bits_f32(x) for x in w_] for t, w_ in tap.get("fsc_real", {}).items()})
         out["fsc"].append({t: {"out_mismatches": sum(1 for x, y in zip(model[t]["out"], got.get(t, {}).get("out", [])) if x != y)
                                + (0 if t in got else BLOCK),
                                "state_mismatches": sum(1 for x, y in zip(model[t]["state"], got.get(t, {}).get("state", [])) if x != y)
@@ -6615,7 +6628,7 @@ def step_ahead2(init, sound, machines) -> dict:
                 e_ = [m2.word(st_, _AHm.LOG + 20 * k_ + 4 * j_) for j_ in range(5)]
                 if e_[1] in (0, 1) and 14 <= e_[0] - 4 <= 24:
                     print(f"     log E {E}: frame {e_[0] - 4} slot {e_[1]} f {e_[2] - 4} pass {e_[3]} now {e_[4]}", flush=True)
-        outs = {t: [np.asarray(rr["fsc"][b][t]["out"] if b < len(rr["fsc"]) and t in rr["fsc"][b] else [0.0] * BLOCK, np.float32)
+        outs = {t: [np.asarray(rr["fsc_real"][b][t] if b < len(rr["fsc_real"]) and t in rr["fsc_real"][b] else [0.0] * BLOCK, np.float32)
                     for b in range(nb)] for t in (0, 1)}
         return rr, outs, (max(ends) if ends else None)
 

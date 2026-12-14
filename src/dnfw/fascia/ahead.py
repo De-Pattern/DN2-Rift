@@ -287,6 +287,8 @@ def slot(p, t_word: int, cost: int, nxt: str) -> None:
         p.iop(8, 8, "-", 9)
         p.iop(8, 8, "+", 10)
         p.ld(9, G.HARD)
+        p.ld(11, G.LIMIT)                        # (HARD is not set on the first blocks: max(HARD, LIMIT), as the guard)
+        p.iop(9, 9, "MAX", 11)
         p.e("COMP(R8, R9);")
         p.jump("GT", nxt)
         p.jump("", go)
