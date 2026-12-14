@@ -141,6 +141,8 @@ static u8 rq[RQ_MAX] __attribute__((section(".data")));
 /* v0.40: the longest reply, LIST's four entries, is 132 bytes (4 + 4 + 4 x 31): rp was 96 and
  * LIST ran on into rq (read before, so harmless, but never meant). Packed, 132 fits TX_MAX */
 static u8 rp[132] __attribute__((section(".data")));
+/* (REVIEW-v0.59 K-C2) READ (cmd 38) fills 4 + 128 of rp, PEEK (36) 4 + 4 + 112: rp and the packed frame (TX_MAX) are full */
+_Static_assert(4 + 128 <= sizeof rp && 4 + 4 + 112 <= sizeof rp, "rp too small for READ/PEEK");
 _Static_assert(6u + 132u + (132u + 6u) / 7u + 1u <= TX_MAX, "the longest reply packs into tx");
 static u8 tx[TX_MAX] __attribute__((section(".data")));
 static u32 hdr[128] __attribute__((section(".data"), aligned(16)));   /* one sector */
@@ -631,8 +633,10 @@ static int image_read(u32 off, u32 bytes, void *buf)              /* OFF, BYTES:
 
 static void span_drop(u32 lo, u32 hi);
 extern int smp_er_lock;                         /* v0.39: ERASE MOD DATA under way or done (erase.c) */
-static int image_write(u32 off, u32 bytes, const void *buf)
+static u32 pk_at __attribute__((section(".data"))) = 0xFFFFFFFFu;   /* PEEK's kept sector (cmd 36); forgotten on */
+static int image_write(u32 off, u32 bytes, const void *buf)            /* every image or header write (REVIEW-v0.59 K-C1) */
 {
+    pk_at = 0xFFFFFFFFu;
     if (smp_er_lock || !store_ok() || off + bytes > POOL_BYTES || (off | bytes) & 511u)
         return -1;
     span_drop(off, off + bytes);                /* v0.38: the DSP's copy there is the old one */
@@ -641,6 +645,7 @@ static int image_write(u32 off, u32 bytes, const void *buf)
 
 static int header_write(u32 bytes)              /* 0 marks the image empty */
 {
+    pk_at = 0xFFFFFFFFu;                        /* (REVIEW-v0.59 K-C1) */
     if (smp_er_lock || !store_ok())
         return -1;
     for (int k = 0; k < 128; k++)
@@ -3510,7 +3515,6 @@ void smp_rx(const u8 *msg, u32 len, u32 source)
          * slices and frames: the computer saves a project's samples). Read only, one sector
          * kept; outside the image, or with the store not ready, status 1 and nothing read */
         static u8 pk_sec[512] __attribute__((section(".data")));
-        static u32 pk_at __attribute__((section(".data"))) = 0xFFFFFFFFu;
         u32 off = n >= 7 ? get32(rq + 3) : 0xFFFFFFFFu;
         if (off >= POOL_BYTES || off + 112u > POOL_BYTES || up_bytes) {
             rp[3] = 1;

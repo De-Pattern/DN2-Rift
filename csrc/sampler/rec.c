@@ -1943,6 +1943,9 @@ static void lrpt_poll(void)
         int s = smp_lib_slot_of(trk_pend_k);
         if (!smp_lib_used(trk_pend_k))
             trk_pend_k = -1;
+        else if (s < 0 && !smp_lib_pending() && !smp_lib_delivering())
+            trk_pend_k = -1;                    /* (REVIEW-v0.59 L-B1: the copy is over and the entry is not in the
+                                                 * pool: refused; the assignment is dropped, not left armed) */
         else if (s >= 0 && !smp_lib_pending() && !smp_lib_delivering()) {   /* (v0.59, F52: and the DSP has it) */
             smp_set_samp(trk_pend_t, s + 1);
             trk_pend_k = -1;
