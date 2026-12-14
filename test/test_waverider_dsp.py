@@ -619,10 +619,14 @@ def test_dead_reverb_core_dropped(stock7, built):
     """the four functions' entries are traps (JUMP (PC, 0)) and the rest of them zero; every other loaded byte is the
     image without the drop's; the stream is at least 3,800 bytes shorter"""
     assert dsp.DEAD_REVERB
+    ends = {0x200054B6, 0x20006776}                  # the two zones' ends: a trap there too (REVIEW-v0.59 D-C1)
     for lo, hi in dsp.DEAD_REVERB_FUNCS:
         got = bootstream.read_span(built, lo, hi - lo)
         assert got[:6] == dsp.DEAD_TRAP
-        assert got[6:] == bytes(hi - lo - 6)
+        if hi in ends:
+            assert got[-6:] == dsp.DEAD_TRAP
+            got = got[:-6]
+        assert got[6:] == bytes(len(got) - 6)
     dsp.DEAD_REVERB = False
     try:
         kept = dsp.section7(stock7)
@@ -638,7 +642,10 @@ def test_dead_reverb_core_dropped(stock7, built):
 
 def test_dead_reverb_core_has_no_caller_but_the_patched_site(stock7):
     """the one operand in the stock code naming the core (sw 0xb82d1a) is the call MVERB_SITE_SW replaces"""
-    pat = bytes.fromhex("b8001a2d")
     import re
-    at = [m.start() for m in re.finditer(re.escape(pat), stock7)]
-    assert len(at) == 1
+    # (REVIEW-v0.59 D-C1: all four entries, each operand's place: the core's one outside reference is the patched
+    # call; the helpers' are inside the dropped functions)
+    for sw, n in ((0xB82D1A, 1), (0xB829F0, 1), (0xB82A17, 8), (0xB82C39, 2)):
+        pat = bytes([sw >> 16, 0, sw & 0xFF, (sw >> 8) & 0xFF])
+        at = [m.start() for m in re.finditer(re.escape(pat), stock7)]
+        assert len(at) == n, (hex(sw), len(at))

@@ -924,10 +924,11 @@ def _state_block() -> bytes:
 # v0.59 (the Stability Auditor's seventeenth report, section 1): stock's reverb core (sw 0xb82d1a) and the three helpers
 # only it calls are dead in RIFT: their one reference from outside themselves is the call v0.21 made `JUMP MVERB_SW`
 # (MVERB_SITE_SW). Their bytes leave the image (3,888 bytes of the 1 MiB stream: budget stage 2's room). Each function's
-# first instruction becomes `JUMP (PC, 0)` (a trap: a wrong entry stops the DSP silently, never runs on into garbage)
-# and the rest is zero (fill blocks, free). The gate's SHARC parts assert no instruction inside them ever runs
+# first instruction and each zone's last become `JUMP (PC, 0)` (a trap: a wrong entry stops the DSP silently, never runs
+# on into garbage) and the rest is zero (fill blocks, free). The gate's SHARC parts assert no instruction inside them ever runs
 # (scripts/sharc_memmap.py, DEAD_CODE). Load addresses; the stock bytes are pinned by their sha256.
-DEAD_REVERB = True
+DEAD_REVERB = True                               # (not a switch to turn off: without the drop this tree's image is
+                                                 # 1,048,854 bytes, 279 over the 1 MiB limit; REVIEW-v0.59 D-C1)
 DEAD_REVERB_FUNCS = ((0x200053E0, 0x2000542E), (0x2000542E, 0x200054B6), (0x20005872, 0x20005A34), (0x20005A34, 0x20006776))
 DEAD_REVERB_SHA256 = "5f7d488648d0a13ae0ff64d65dac607f9ec93d9786798e49dd46b4812fd39496"
 DEAD_TRAP = bytes.fromhex("3e0700000000")        # JUMP (PC, 0)
@@ -967,6 +968,9 @@ def _drop_dead(stream: bytes, stock: bytes) -> bytes:
                 if target <= lo and lo + 6 <= target + count:
                     pay[lo - target:lo - target + 6] = DEAD_TRAP
                     touched += 1
+            for _lo, hi in zones:                     # (REVIEW-v0.59 D-C1: and a trap at each zone's end, so an entry
+                if target <= hi - 6 and hi <= target + count:   # anywhere inside runs through the zeros into it, never
+                    pay[hi - 6 - target:hi - target] = DEAD_TRAP   # out into live stock code)
             out += _blocks(target, bytes(pay))
         else:
             out += stream[off:off + n]
