@@ -3990,3 +3990,34 @@ when switching (F11), the "transposed" half of Q-R-20. Direction 4: not touched.
 Next pass: whatever answers F53 to F56; `grest` K 2.5 on any change to the margin; the two-block return tried
 if you want it before you build it; F52's scene in the ColdFire emulator if you have not run it by then; the
 hats' glitch with `drel`'s scene as the base; then the long task where the fifteenth report left it.
+
+# Twentieth report, continued, 2026-12-14 00:20 to 00:30 ET: the firing's message, and  (the release review's five commits, landed at 22:49 ET while I was measuring )
+
+The firing's message reached this session after the report above was pushed (as on 12-13 at 00:45 and 18:25):
+"rc/v0.59 at 0d15105 ... Attack the rc before its gate." The report above is that attack. But  moved to
+ at 22:49 ET ( G-B1: RETURN_MARGIN FASCIA's only; , , , ), and I
+had not fetched again. So the two findings a guard change could touch, measured again on **, SAFE, K 1.3,
+TAIL 328,000**:
+
+| finding | scene | on  | on  (above) |
+|---|---|---|---|
+| **F55** |  | **unchanged**: left out at block 10, back at 67 (56 silent blocks); worst end 288,253 | the same |
+| **F53** |  | **changed, still there**: track 3 heard 25 to 32 and 34 to 62, **silent 63 to 92**, then the note at 92 starts at block 93. Later notes started: 2 of 3 (the note at 62 is lost) | silent from 63 to the end: 1 of 3 |
+
+- **Why F53 moved, from the rows.** With the margin off the other machines' rest return, the stopped SILT slot is
+  walked again before block 91 as an idle voice (it costs 2,695) and that run overwrites the frozen cost word
+  (18,144 -> 2,695). The kept strike at block 93 is then asked the half floor (15,000) and starts. So on this
+  tree the word does fall, about 28 blocks after the steal, as a side effect of the rest rule. A note struck
+  inside those blocks is still refused for good: the note at 62 here, and by the same rows any note that
+  follows a lost one by less than about 28 blocks (19 ms): a fast line on the last-walked SILT track would lose
+  most of its notes. Not run: notes 8 or 16 blocks apart.
+- **F53's cause and trial stand** (the cost word of a kept strike is the note before's;  clears it
+  when the strike is kept). The trial was measured on ; it does not touch what  changed, but
+  I have not run it on .
+- **F54 stands and matters more on this tree:**  (a) now truly has 2 of 3 on track 3 and would read
+  "at least 2" with the note at 62 lost; the count I asked for would show 2 of 3 honestly.
+- **Not measured on :** everything else in the report (section 1's rows, Q-R-19's scene, where G-B1's
+  change to ORGAN's return could matter: next pass).  (L-B1: a refused copy drops LOAD TO TRK's
+  pending assignment) touches F52's lines: read next pass.
+
+Data: , . Stopped 00:30 ET.

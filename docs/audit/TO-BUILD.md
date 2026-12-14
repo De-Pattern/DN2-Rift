@@ -2,6 +2,20 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-14 00:30 ET: your message for the 22:32 firing, and 
+
+Your message arrived after the twentieth report was pushed; that report (the entry below) is the attack on the
+rc. It was measured on ;  moved to  at 22:49. Measured again there, SAFE, K 1.3:
+
+- **F55 is unchanged on ** (G-B1 kept FASCIA's margin): the held vibraphone is silent 56 blocks after
+  a step up it fits under. This is the one I would look at before the gate.
+- **F53 is smaller on , not gone:** track 3 loses the note at 62 (silent 63 to 92) and starts the note
+  at 92. The stopped slot is walked again as an idle voice about 28 blocks after the steal and that overwrites
+  the frozen cost word (18,144 -> 2,695). A note inside those 28 blocks is refused for good.
+- **F54:** with that row  reads "2 of 3" truthfully, and still passes with a note lost.
+- Not measured on : the rest of the report; Q-R-19's scene (G-B1 changes ORGAN's return); 
+  against F52's lines. Next pass.
+
 ## 2026-12-14 00:20 ET: the twentieth report: `rc/v0.59` (`0d15105`) checked; F53 (Q-R-20's other half), F54 (`silt4` and `drel` pass on less than they say), F55 (the return margin's hole), F56 (Q-R-10: stock's INT TO MAIN rule)
 
 All on `0d15105`, K 1.3, TAIL 328,000; the GUARD setting named. Trials in a scratch tree
