@@ -28,7 +28,8 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
-| **v0.58** | 2026-12-13 | CLEAR: CONTOUR's feedback fixed; FASCIA's deadline checked at every stretch; FASCIA's repeated and heavy notes kept on SAFE; FUNC line T held/now | `builds/v0.58-CLEAR/` | yes |
+| **v0.59** | 2026-12-14 | STEAL: +DRIVE sample export; a new note gets its place (released voices stolen); held FASCIA notes come back; hats and cymbals start; 4 KB of DSP room | `builds/v0.59-STEAL/` | yes |
+| v0.58 | 2026-12-13 | CLEAR: CONTOUR's feedback fixed; FASCIA's deadline checked at every stretch; FASCIA's repeated and heavy notes kept on SAFE; FUNC line T held/now | `builds/v0.58-CLEAR/` | yes |
 | v0.57 | 2026-12-12 | STEADY: a playing voice kept while the frame has room (much less ducking); ringing tails kept a second; the sanitizer on the sample machines and the plate; FUNC lines LO, DROP, WIPE, TAIL | `builds/v0.57-STEADY/` | yes |
 | v0.56 | 2026-12-10 | MSTR DRIVE TAPE (airwindows Tape into ClipSoftly) in LONGHAND's place; the drive's glide off the recorder's stage; a rested voice tested against HARD; more DSP room | `builds/v0.56-TAPE/` | yes |
 | v0.54 | 2026-12-09 | JUNCTION strikes expected at their own measured cost; MSTR DRIVE per project; start-up settings by bit | `builds/v0.54-STRIKE/` | yes |
@@ -80,6 +81,50 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.59 · STEAL
+
+- **File:** `RIFT_v0.59_STEAL_OS1.11.syx` (`builds/v0.59-STEAL/`)
+- **sha256:** `62ee0f136b0a16707420ad4061b68393b59fe1149fa8411074a24a91de00504e`
+- **Gated:** 2026-12-14 16:17, `CLEARED TO FLASH`
+- **Source:** `3ea878b31` (this repository; frozen as `rc/v0.59`)
+
+The stability month, continued, and one requested tool (the owner, 2026-12-13: sample export). Stability items are the
+Stability Auditor's (docs/qa/TAKEN-stability.md).
+
+**Changes**
+
+*Sample export (link 12)*: link commands 38 READ (a library entry's bytes, 128 at a time) and 39 ENTRY; 34/35 TAILS and
+36 PEEK taken up from DN2 mk2's link 11. `tools/dn2samples.py lib-get`; the patcher's "Export selected…" (folders or
+samples, WAV, into a chosen folder or a zip).
+
+*DSP image*: stock's master reverb core (sw 0xb82d1a) and its three helpers dropped (`dsp.DEAD_REVERB`): entries are
+traps, the rest zero, the stock bytes pinned by sha256; 4 KB freed. Gate: `sharc_memmap.py` asserts none of it runs;
+step `deadinit` runs the DSP's init on the build's stream.
+
+*Budget stage 2, first part*: `FKEPT_HALF` (a refused FASCIA strike tried at half when kept), `STEAL_RELEASED` (a
+released voice left out two blocks in a row while notes are struck is stolen with CLICKLESS's fade).
+
+*Words that must fall* (F45): `WHOLE_FALLS` (1/256 a tested block), `WHOLE_BUMP`, `PROBE_SILENT` (a cut try is silent),
+`RETURN_MARGIN` (a voice back from a gap asks WHOLE x 1.5).
+
+*JUNCTION* (F46): a kept strike at half its table was tried and is OFF (`junction.KEPT_HALF`): it ducked the owner's chord pattern at K 2. *SILT* (F47, F48): a cut block's run floors its kept cost;
+a kept strike at half; TRIG_ROOM 30,000. *+DRIVE* (F52): LOAD TO TRK assigns SAMP after delivery.
+
+*Removed*: the unshipped switches (POST_AHEAD, POSTC, POST_T0, POST_FIRST, POST_CAP, EDGE_FASCIA, FASCIA_FLOOR_EDGE).
+
+*Gate*: new runner steps `fwhole`, `fsteal`, `deadinit`, `silt4`, `drel` (`jkept` in the runner, not the gate, while F46 is off).
+
+**Tests after flashing (5 minutes)**
+1. Patcher page, connected: open the +DRIVE library, tick two samples and a folder, Export selected…: WAVs in the folder you chose, playable.
+2. Two FASCIA tracks on a busy project, GUARD SAFE: hold a note on track 1, release it, play a note on track 2: the new note plays.
+3. Load a sample to a track from +DRIVE and play it at once: it sounds from the first trig after the load ends.
+
+**Known issues**
+- JUNCTION hats/cymbals on very busy units (F46: deferred).
+- GUARD OFF has no budget (F50: it can play fewer voices than SAFE).
+- Four SILT tracks struck together on a busy unit: the last can miss one note (F48, open).
+- Still open: Q-R-10, Q-R-14, the click when switching machines (F11), Q-R-19's crackle candidate.
 
 ## v0.58 · CLEAR
 
