@@ -1,0 +1,67 @@
+diff --git a/src/dnfw/fascia/program.py b/src/dnfw/fascia/program.py
+index e70f72d4..f5d1a81e 100644
+--- a/src/dnfw/fascia/program.py
++++ b/src/dnfw/fascia/program.py
+@@ -4558,7 +4558,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
+     sg = []
+     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: sg.append(SP.voice(p, SL_)),
+              rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=3, floor=LIGHT_FLOOR,
+-             floor_code=(lambda fl: G.kept_floor(p, L.C["t"], fl)) if G.SKEPT_HALF else None)   # (v0.59: F48)
++             floor_code=(lambda fl: G.kept_floor(p, L.C["t"], fl, L.cost)) if G.SKEPT_HALF else None)   # (v0.59: F48)
+     p.jump("", nxt)
+     p.place(lig)                               # RIFT: LIGATURE (type 21, dnfw.ligature.program)
+     tables_in(p, notready)                     # RIFT v0.41: LIGATURE's patches come over the link
+diff --git a/src/dnfw/perc/guard.py b/src/dnfw/perc/guard.py
+index aa0f5b02..5c0159b2 100644
+--- a/src/dnfw/perc/guard.py
++++ b/src/dnfw/perc/guard.py
+@@ -902,7 +902,7 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
+                                 p.iop(11, 13, "+", 11)
+                                 p.seti(4, 11)
+                                 p.ldi(11, 0, 4, "its strikes: left out last block")
+-                                p.ifz(11, "NE", lambda: (p.lsh(13, 12, -RETURN_MARGIN), p.iop(12, 12, "+", 13)))
++                                (p.iconst(13, RETURN_MIN), p.if_(11, "GE", 13, lambda: (p.lsh(13, 12, -RETURN_MARGIN), p.iop(12, 12, "+", 13)), kind="i"))   # the auditor's trial (report 20, F55): only a voice out RETURN_MIN blocks or more
+                         else:
+                             p.if_(11, "NE", 13, lambda: _budget_quarter(p), kind="i")
+                     else:
+@@ -1024,7 +1024,7 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
+                                 p.iop(11, 13, "+", 11)
+                                 p.seti(4, 11)
+                                 p.ldi(11, 0, 4, "its strikes: left out last block")
+-                                p.ifz(11, "NE", lambda: (p.lsh(13, 12, -RETURN_MARGIN), p.iop(12, 12, "+", 13)))
++                                (p.iconst(13, RETURN_MIN), p.if_(11, "GE", 13, lambda: (p.lsh(13, 12, -RETURN_MARGIN), p.iop(12, 12, "+", 13)), kind="i"))   # the auditor's trial (report 20, F55): only a voice out RETURN_MIN blocks or more
+                             if BUDGET and KEPT_QUARTER:   # (REVIEW-v0.57 G-B2 / F29: the kept window asks what the rest of
+                                 _budget_quarter(p)   # the time asks. OFF for v0.57: with it the gate's mixcut silenced a held
+                                                      # FASCIA for its whole note at K 3 (its WHOLE never fits again, G-B1);
+@@ -1356,7 +1356,11 @@ def count_kill(p) -> None:
+     p.iop(13, 12, "+", 13)
+     p.st(KILLS, 13)
+ 
+-def kept_floor(p, t_word: int, floor: int) -> None:
++KEPT_CLEARS = True
++RETURN_MIN = 2                   # the auditor's trial (report 20, F55)
++
++
++def kept_floor(p, t_word: int, floor: int, cost: int | None = None) -> None:
+     """v0.59 (the auditor's F48): R13 = FLOOR, halved for a strike struck again as kept (KEPT_NOW): a refused strike is
+     never run, so nothing measures it; the machine's own deadline cuts an under-guess. Clobbers R4, R11, R12"""
+     p.iconst(13, floor)
+@@ -1367,7 +1371,17 @@ def kept_floor(p, t_word: int, floor: int) -> None:
+     if p.run:
+         p.setR(4, 1 << (p.r[12] & 31))
+     p.iop(11, 11, "AND", 4)
+-    p.ifz(11, "NE", lambda: p.lsh(13, 13, -1))
++
++    def kept():
++        p.lsh(13, 13, -1)
++        if KEPT_CLEARS and cost is not None:   # the auditor's trial (report 20, F53): a kept strike's last cost is the note
++            p.lsh(12, 12, 2)                   # before's, eased twice and then frozen: it asked 0.70 x that, over the half
++            p.iconst(11, cost)                 # floor. Cleared (the stamp kept), so the kept strike asks the half floor
++            p.iop(12, 11, "+", 12)
++            p.seti(4, 12)
++            p.iconst(12, SSTAMP << STAMP_SHIFT)
++            p.sti(0, 4, 12)
++    p.ifz(11, "NE", kept)
+ 
+ 
+ def keep_struck(p) -> None:

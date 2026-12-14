@@ -1,0 +1,34 @@
+
+step 3fsingle: a tester's unit (2026-12-11): one FASCIA track, VOICES 1, a note every 8 blocks at a unit-like entry and tail: every note starts where the frame has room for it under HARD; our part ends by P - TAIL (v0.58)
+   a7e 0 a7a 0 b 0 frame words (a7a, a7c, a7e) (0, 0, 0) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 TRK_BUF[0] peak 0.0
+   a7e 0 a7a 0 b 1 frame words (a7a, a7c, a7e) (0, 0, 0) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 TRK_BUF[0] peak 0.0
+   a7e 0 a7a 0 b 2 frame words (a7a, a7c, a7e) (0, 0, 0) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 TRK_BUF[0] peak 0.0
+   a7e 0 a7a 0 b 3 frame words (a7a, a7c, a7e) (0, 0, 0) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 TRK_BUF[0] peak 0.0
+   a7e 0 a7a 0 b 4 frame words (a7a, a7c, a7e) (0, 0, 0) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 TRK_BUF[0] peak 0.0
+   a7e 0 a7a 0 b 5 frame words (a7a, a7c, a7e) (0, 0, 0) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 TRK_BUF[0] peak 0.0
+   a7e 1 a7a 0 b 0 frame words (a7a, a7c, a7e) (0, 0, 1) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 TRK_BUF[0] peak 0.0
+   a7e 1 a7a 0 b 1 frame words (a7a, a7c, a7e) (0, 0, 1) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 TRK_BUF[0] peak 0.0
+   a7e 1 a7a 0 b 2 frame words (a7a, a7c, a7e) (0, 0, 1) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 TRK_BUF[0] peak 0.0
+   a7e 1 a7a 0 b 3 frame words (a7a, a7c, a7e) (0, 0, 1) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 TRK_BUF[0] peak 0.0
+   a7e 1 a7a 0 b 4 frame words (a7a, a7c, a7e) (0, 0, 1) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 TRK_BUF[0] peak 0.0
+   a7e 1 a7a 0 b 5 frame words (a7a, a7c, a7e) (0, 0, 1) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 TRK_BUF[0] peak 0.0
+   memory words that differ after the last block: 1: 0x2825cf0a:0->1
+== a7e=1: instructions run only with the word 0: 0 []
+   only with it 1: 0 []
+   run a different number of times: 0 []
+   MIX_BUF the same on each block: [True, True, True, True, True, True]
+   a7e 0 a7a 1 b 0 frame words (a7a, a7c, a7e) (1, 0, 0) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 TRK_BUF[0] peak 0.0
+   a7e 0 a7a 1 b 1 frame words (a7a, a7c, a7e) (1, 0, 0) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 TRK_BUF[0] peak 0.0
+   a7e 0 a7a 1 b 2 frame words (a7a, a7c, a7e) (1, 0, 0) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 TRK_BUF[0] peak 0.0
+   a7e 0 a7a 1 b 3 frame words (a7a, a7c, a7e) (1, 0, 0) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 TRK_BUF[0] peak 0.0
+   a7e 0 a7a 1 b 4 frame words (a7a, a7c, a7e) (1, 0, 0) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 TRK_BUF[0] peak 0.0
+   a7e 0 a7a 1 b 5 frame words (a7a, a7c, a7e) (1, 0, 0) MIX_BUF peak at 0x1c3064 0.0 at the end 0.0 TRK_BUF[0] peak 0.0
+   memory words that differ after the last block: 4: 0x200b4760:0->1 0x2825cf06:0->1 0x282ff5ac:0->1 0x282ff5b0:0->1
+== a7a=1: instructions run only with the word 0: 0 []
+   only with it 1: 0 []
+   run a different number of times: 0 []
+   MIX_BUF the same on each block: [True, True, True, True, True, True]
+
+WAVs:
+
+  PASS  (40 s; report: out/waverider/m5_report.json)

@@ -1,0 +1,20 @@
+
+step 3silt4: the auditor's F48 (Q-R-20) and F47 (v0.59): four SILT tracks struck together start every note where they fit; where the fourth does not, the deadline cuts it at most twice, not every block; our part ends by P - TAIL
+    silt4 ENTRY 120000: later notes started {0: 3, 1: 3, 2: 3, 3: 3} of 3, kills 25..49 0, worst end 292658 (limit 338667)
+      t0 ..........................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+      t1 ..........................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+      t2 .........................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+      t3 .........................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+    silt4 ENTRY 140000: later notes started {0: 1, 1: 1, 2: 1, 3: 1} of 1, kills 25..49 2, worst end 301441 (limit 338667)
+      t0 ..........................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+      t1 ..........................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+      t2 .........................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+      t3 ..................................................hh........
+  PASS  ENTRY 120000: our part ends by P - TAIL on every block (worst 292658)
+  PASS  ENTRY 120000: tracks 0 to 2 start every later note within two blocks, track 3 at least 2 ({0: 3, 1: 3, 2: 3, 3: 3})
+  PASS  ENTRY 140000: our part ends by P - TAIL on every block (worst 301441)
+  PASS  ENTRY 140000: the deadline cuts at most 2 of blocks 25 to 49 (2)
+
+WAVs:
+
+  PASS  (217 s; report: out/waverider/m5_report.json)
