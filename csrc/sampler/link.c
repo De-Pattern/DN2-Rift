@@ -2564,6 +2564,10 @@ int smp_lib_load(int k)                          /* -> 0 queued */
 }
 
 int smp_lib_pending(void) { return (int)(lp_head - lp_tail) + (lp_k >= 0 && !lp_move); }   /* (v0.47 F-C1: not a move) */
+/* v0.59 (the Stability Auditor's F52): a copied slot not yet with the DSP: its frames, entry and count still to send
+   (one_due), or the loader still at work. LOAD TO TRK sets the track's SAMP only after this is 0, so a note struck in
+   between does not latch an empty slot (SMEAR stayed silent until the next trig after delivery) */
+int smp_lib_delivering(void) { return one_due >= 0 || (smp_lstate != L_IDLE && smp_lstate != L_DONE); }
 
 /* the pool slot holding library entry K (same frames, same short name), or -1 */
 static void stem7(const char *ln, char *st)

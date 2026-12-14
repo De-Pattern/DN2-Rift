@@ -89,6 +89,7 @@ extern void smp_fb_delete(int slot, int folder);
 extern int smp_fb_store, smp_fb_last_store;                         /* v0.31: +DRIVE / PROJECT RAM */
 extern int smp_fb_action(int on_folder, int a), smp_fb_load_project(int slot, int folder);
 extern int smp_lib_slot_of(int k), smp_lib_used(int k), smp_lib_pending(void), smp_lib_load(int k);
+extern int smp_lib_delivering(void);   /* v0.59 (F52) */
 static int trk_pend_k __attribute__((section(".data"))) = -1;       /* LOAD TO TRK from +DRIVE: the entry, */
 static int trk_pend_t __attribute__((section(".data"))) = 0;        /* and the track, until it is in the pool */
 static u32 no_at __attribute__((section(".data"))) = 0;             /* NO pressed (held: to the top) */
@@ -1942,7 +1943,7 @@ static void lrpt_poll(void)
         int s = smp_lib_slot_of(trk_pend_k);
         if (!smp_lib_used(trk_pend_k))
             trk_pend_k = -1;
-        else if (s >= 0 && !smp_lib_pending()) {
+        else if (s >= 0 && !smp_lib_pending() && !smp_lib_delivering()) {   /* (v0.59, F52: and the DSP has it) */
             smp_set_samp(trk_pend_t, s + 1);
             trk_pend_k = -1;
         }
