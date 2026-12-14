@@ -2128,7 +2128,10 @@ EXPECT_V048 = {"KICK": 60_000, "SNARE": 91_000, "HAT": 120_000, "CLAP": 102_000,
 
 # RIFT v0.54 (REVIEW-v0.54 S-B1): the knobs in a strike's tag (perc.guard STRIKE), each a shift: the run mode's strike
 # moves most with QUAL (+25 %), TOPO (-15 %), O4 (+13 %), PULS (+6 %) and O2 (CLAP's +11 %), at 0 or 127 from the defaults
-KEPT_HALF = True                 # v0.59: the auditor's F46 (seventeenth report)
+KEPT_HALF = False                # v0.59: the auditor's F46 (seventeenth report). OFF for v0.59: the laptop's gate (run 1)
+                                 # found the owner's jorgan pattern at K 2 ducking a chord note ~32 blocks at the drums'
+                                 # first hits (a kept hit let in on half its table, one block late, in the burst). Next
+                                 # release, with the halfway credit after expect (TAKEN-stability report 17)
 STRIKE_KNOBS = (("QUAL", 7), ("TOPO", 8), ("O4", 9), ("PULS", 10), ("O2", 11))
 
 

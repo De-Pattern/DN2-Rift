@@ -192,3 +192,11 @@ unless they say otherwise. Re-measured here on both.
 | §2 SHORT_STAMPS reorder | **taken** (`0fe6f35`) | 0 bytes |
 | F51 no released drum in any scene | **taken** (`0fe6f35`): `dd_frame(offs=)`, step `drel` | |
 | F52 LOAD TO TRK assigns before delivery | **taken** (`1b7831a`): `lrpt_poll` also waits for `smp_lib_delivering()`. Not run in the ColdFire emulator here (no ColdFire bench in this container); the full gate's link steps run it | the ColdFire scene that triggers on the SAMP period: next |
+
+## 2026-12-14 01:50 ET: F46 back out of v0.59
+
+The laptop's gate (v0.59 run 1, `6205e5b`) failed at `jorgan`: the owner's pattern at K 2 (room under HARD) ducked a
+chord note about 32 blocks at the drums' first hits. With `junction.KEPT_HALF` off (this tree, the runner): K 2 no duck,
+the step passes. A kept hit let in on half its table runs one block late inside the burst of new strikes, and the held
+chord's oldest voice meets the last resort twice and rests. **F46 deferred** to the next release, with the halfway
+credit after `expect`, and `jorgan` as its acceptance scene; `jkept` stays in the runner, out of the gate's parts.
