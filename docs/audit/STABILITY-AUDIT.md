@@ -4024,3 +4024,262 @@ TAIL 328,000**:
   measurements were not affected.
 
 Data: `docs/audit/data/f55_rise188_safe_6205e5b.json`, `qr20_s4_safe_6205e5b.json`. Stopped 00:35 ET.
+
+# Twenty-first report, 2026-12-14 13:49 to 16:40 ET (the scheduled 13:47 pass, no message): a correction to my own harness first (every row of reports 15 to 20 made with a changing load moved the frame's start mark; F55's table and Q-R-19's numbers change); `8c3dc60` and `3ea878b` checked on the tip; the rest's return tried as a falling peak (`RETURN_PEAK`, -52 bytes, one new word a slot): it ends F55's remaining half and the two-blocks-in-34 return
+
+Tree: **`3ea878b`** (`stab/v0.59` = `rc/v0.59`, in its full gate on the laptop since 11:05 ET). K 1.3, TAIL 328,000,
+`audit_post.py`, GUARD named on every row, SAFE first. Nothing built, nothing flashed.
+
+## Corrections to my own reports (read this first)
+
+**1. `audit_post.py` moved the frame's start mark whenever the load changed.** With `--e0/--rise` or `--spike` the
+script kept OUR entry one period apart and set MARK0 = entry - ENTRY. So on a block where ENTRY rose by X the DSP
+measured a frame X cycles SHORT (LIMIT and HARD low for that block), and X long on the way back. On a unit MARK0
+is the handler's call (the audio clock): the period does not move when stock's work before us grows. I had noted
+the long frame after a spike (LOG, 2026-12-13 00:45) and treated it as a caveat. It is more than that.
+
+- `audit_post.py` now has `--mark periodic` (the default from this report: MARK0 one period apart, our entry
+  later or sooner) and `--mark moving` (the old behaviour). Every table prints which.
+- **F55's table (report 20, section 5) is wrong in its first half.** "Left out at block 10 (the step up)" was the
+  short frame my script made at the step (HARD read 177,000 for that block), not the guard. With the mark
+  periodic, on the tip: the step leaves nothing out, and **one busy frame costs one faded block** (table in
+  section 1). The 56-block hole needs a REST first (two blocks left out in a row, or two within 8). That half
+  of F55 stands and is measured again below with a scene a unit can produce.
+- **Q-R-19's candidate (report 18 section 8, report 20 section 6): the numbers were wrong, the shape stands.**
+  My square wave of ENTRY also made HARD alternate (329,893 on light blocks, 264,268 on heavy ones). With the
+  mark periodic SAFE holds **9 of 12** ORGAN voices (I wrote 7), which is every voice that fits on the heavy
+  blocks; the three that fit only on light blocks still come back for two blocks in every 34. OFF holds 8.
+- **Rows that used a changing load and were not run again this pass** (the block of the change, and the block
+  after a spike, had a wrong LIMIT and HARD; conclusions that rest on a steady entry after the change are not
+  touched): report 15 F41's scene (`--e0 190000 --rise 6`); report 16 `--spike 13:E` (F44's asks); report 17
+  `--panel2 ... --rise 6` and the cymbal's three busy frames (each spike was also a short frame; a frame at
+  260,000 leaves the cymbal out either way); report 18 section 2 and report 20 section 1 (F45 at 230,000: the
+  voice does not fit there with either mark); report 18 section 6 and report 19 section 1 (`ff ... --rise 6`:
+  the step is 14 blocks before the second strike). If any of these matters to a decision, ask and I run it again.
+- What this cost you: `RETURN_MIN` (`8c3dc60`) was built on a table whose first row was my artifact. The port is
+  still right (a one-block dip should not pay a margin) and its `grest` evidence is yours, not mine.
+
+**2. Report 20 said `silt4`'s track 3 "starts one block late" under `KEPT_CLEARS` as if that were the trial's
+cost.** It is the kept strike's, with or without the clear: on the strike block the last-walked SILT voice is
+left out whole (the old note has a one-block faded gap) and starts on the next. Section 1 has the rows.
+
+## In short
+
+- **(a) `8c3dc60` on the tip, SAFE: F53's fix holds and Q-R-20's scene plays every note**, also at 16 and 8
+  blocks between notes (the case report 20 said was not run) and with the four notes one block apart. Where the
+  fourth voice does not fit (ENTRY 128,000) it gives two 2-block pieces and is then silent: stage 2's case.
+- **(a) F55 as ported, mark periodic: a single busy frame is one faded block on SAFE and OFF.** After a real
+  rest (two busy frames in a row) the tip is silent **56 blocks on SAFE and LOOSE, 32 on OFF**: the margin's
+  remaining half, as your TAKEN row says.
+- **Direction 1, tried twice: the return tested from a falling peak of the walk's position (`RETURN_PEAK`).**
+  One word a slot (16 words at 0x200A7400, outside today's footprint: your review). **Trial 1 (the margin
+  off, -52 bytes) fails your `grest` at K 2.5**: the margin is also what keeps WHOLE's fall from bringing the
+  pad back two blocks in 34, and I had not seen that. **Trial 2 (the peak; the margin an eighth at the rest's
+  end, a half for later tries; +112 bytes) passes `grest` K 2.5**, is back in **32 blocks** after a rest on
+  SAFE and LOOSE (56 on the tip), and under the alternating load the three ORGAN voices that do not fit on
+  heavy blocks **stay out: no two-block pieces**. `fwhole`, `jorgan`, `qr12` and `grest`'s other two K were
+  not run on trial 2. An offer with its evidence and its gaps, section 2.
+- **Direction 2, word by word** (section 3): STRIKE[t] is bounded by its floor (poked: the next note starts
+  two blocks late, the one after on time); TAIL falls on every frame (read); a SILT cost word no longer
+  freezes a kept strike; WHOLE falls for FASCIA only. **Still open by your own decision: a held ORGAN, STRATA,
+  CONTOUR, SPALL or LIGATURE voice whose WHOLE is too high stays out until its next note** (report 17 section
+  8): shown again on ORGAN on the tip, silent from the poke to the end of the run.
+- **Direction 3:** no new cause this pass. Q-R-20 looks fixed in v0.59 where four fit; Q-R-19's two-in-34
+  return has a tried fix; Q-R-10 waits for the owner's check (F56); the rest untouched.
+- No unit risk: every row ends at least 38,000 cycles before P - TAIL.
+
+## 1. What I checked of the new commits (`a992e63`, `8c3dc60`, `3ea878b`; `00227cb` read as promised)
+
+**F53, `KEPT_CLEARS` (`--scene s4 --nb 100 --entries 120000 --poke-t 3`; four SILT tracks; `3ea878b`).**
+
+| GUARD | notes every | track 3 (walked last) | the others | kept blocks | our part ends, worst |
+|---|---|---|---|---|---|
+| **SAFE** | 30 blocks | heard on every block from 25; every strike starts one block late | every note on its block | one at each strike (32, 62, 92) | 292,611 (P - TAIL - 46,056) |
+| **SAFE** | 16 | the same | the same | one at each strike | 292,611 |
+| **SAFE** | 8 | the same: 10 of 10 strikes start, each one block late (33,700 cycles on s+1) | the same | one at each strike | 292,611 |
+| **SAFE** | 30, the tracks struck one block apart (`--stagger 1`) | every note on its own block | the same | **none** | 292,611 |
+| **SAFE** | 30, ENTRY 128,000 (the fourth does not fit) | blocks 25, 26, 34, 35, then silent to the end | every note | every block from 26 | 300,611 (P - TAIL - 38,056) |
+| OFF | 8 | every strike starts; one block late, twice two (blocks 25/26, 90/91) | every note | 12 in 100 blocks | 290,843 |
+
+- The newest note is walked first (`fc1817d`), so a line or an arpeggio never meets the kept path: only a chord
+  struck on one block does, and then the last-walked track is one block (0.67 ms) late. That fits the tester's
+  "a different track each time" on v0.56 and should be gone where the four fit.
+- The 128,000 row is where the owner's rule (steal the oldest) has to decide; today it is two short pieces
+  of the fourth note and silence. Not new (report 20's trial row); it is the tip's now.
+- Harness limit: one pitch a track, so "transposed" cannot be heard here; a chord with one note missing is
+  the tester's own reading of it.
+
+**F55 as ported (`RETURN_MIN` 2), mark periodic** (`--scene f --every 400 --e0 60000 --rise 10 --entries 188000
+--words 1`: one vibraphone, 61,360 cycles, reached at 223,650 from block 10; room 1.20 x its cost).
+
+| scene | GUARD, tree | the voice | silent blocks | our part ends, worst |
+|---|---|---|---|---|
+| one busy frame (`--spike 13:250000`) | **SAFE, `3ea878b`** | the step at 10 leaves nothing out; block 13 faded (peak 0.016 after 0.27), back at 14 | **0** (one faded block) | 288,209 (P - TAIL - 50,458) |
+| | OFF, `3ea878b` | the same | 0 | 288,210 |
+| two busy frames in a row (`--spike 13,14:250000`) | **SAFE, `3ea878b`** | out 14 to 69 | **56 (37 ms)** | 288,231 |
+| | LOOSE, `3ea878b` | out 14 to 69 | 56 | 288,233 |
+| | OFF, `3ea878b` | out 14 to 45 | 32 | 288,233 |
+| | **SAFE, trial 2 (section 2)** | out 14 to 45 | **32** | 288,231 |
+
+- So on the tip the margin costs nothing on a single dip, and 24 blocks (16 ms) more silence than the rest
+  itself after a rest, where the room is between 1.0 and 1.5 x WHOLE (up to 104 blocks by report 20's
+  arithmetic). The rest is 32 blocks by the owner's choice (2026-12-09); the 24 on top are the margin's.
+
+**By reading.**
+
+- `a992e63` (`junction.KEPT_HALF` off): the generated code is `a40c878`'s parent's for JUNCTION; `jkept` out of
+  the gate's parts and the step list, kept in the runner. `drel`'s floors (F54) are today's counts with F46 off,
+  as its comment says: when F46 returns they must be raised or the step holds nothing.
+- `8c3dc60`, F54: `silt4` (a) now asserts every note on every track, a start counted on s+1..s+3 and still
+  heard at s+8. Sound for this scene (a SILT note rings past 8 blocks). It still cannot tell a new strike from
+  the old note ringing on: my rows above use the strike's cost (33,700 on s+1) for that. One line would do it in
+  the step: the track's cost on s+1 above 33,000.
+- `3ea878b` (`sharc_memmap` DEAD_CODE counts only an image whose function entry decodes as the trap). Right
+  for the failure it fixes. **What it gives up:** if a later tree loses the trap at one entry (a changed
+  `DEAD_REVERB_FUNCS`, a failed zeroing), runs inside the core in OUR image are counted as "the stock
+  image's" and the assert passes. `test_waverider_dsp.py` holds the entries in the built image, so this is a
+  second line only. Cheap to close: the merge fails if a part that never runs stock's image (all but the
+  types 0 to 4 identity) reports `stock_dead_runs` above 0. Not a finding; 0 DSP bytes.
+- `00227cb` (L-B1) against F52: `smp_lib_load` queues before `trk_pend_k` is armed, and the dequeue sets
+  `lp_k` or refuses in the same call, as the copy's end sets `one_due` in the call that clears `lp_k`. So
+  "not pending, not delivering, not in the pool" is only ever a refusal (pool full, the +Drive's read failed,
+  the entry gone). Holds by reading; not run (no ColdFire bench this pass).
+
+## 2. Direction 1: the rest's return, tried as a falling peak (`RETURN_PEAK`; `docs/audit/data/report21_return_peak_trial.diff`)
+
+**What is wrong with the margin, in one line:** it asks room on the return's block only, so it cannot tell a
+voice that fits (and pays 24 to 72 blocks for it) from one that fits on this block and not the next (the
+alternating load passes it every 34 blocks, two blocks at a time).
+
+**The rule tried.** While a voice rests, the walk still reaches its slot every block (`gbefore` runs; the rest
+rule then forces it out). There, keep `PEAK[t] = max(PEAK[t] - PEAK[t] / 64, min(R8, HARD))`: where the walk
+stood at this slot on the blocks it was out, held at its peak, falling by 1/64 a block. On the block the rest
+ends, and on every block after it until the voice runs, test from `max(R8, PEAK[t])` instead of R8.
+
+- **Trial 1: that, and `RETURN_MARGIN` 0.** `fascia.asm` 160,072 -> 160,020 (**-52 bytes**).
+- **Trial 2: that, and the margin kept in two sizes** (both sites): a voice out fewer than 36 blocks (the
+  rest's end and the three tries after it) is asked WHOLE + WHOLE / 8, which puts back the 12 % the 32-block
+  rest took off WHOLE, so the test is against what the voice cost when it last ran; from 36 blocks out the
+  tries are WHOLE's fall probing, and keep today's WHOLE + WHOLE / 2. `fascia.asm` 160,072 -> 160,184
+  (**+112 bytes**). The diff in the data folder is trial 2; trial 1 is the same with `RETURN_MARGIN = 0` and
+  the two-size test taken out.
+- **It falls by itself**, run or not (direction 2's rule): a peak at HARD is under any room of 0.6 x HARD or
+  more after the 32-block rest, so one busy frame never lengthens a rest; a garbage word of 2^31 is gone in
+  about 580 blocks (0.4 s), and the span is loaded as zeros.
+- **All rest-rule machines, not FASCIA alone** (the margin had to be FASCIA's only because the others' WHOLE
+  never falls; a peak that falls needs no such limit). It only ever makes a test stricter, so no voice
+  without a deadline of its own is let in where today's test refuses it.
+- **The peak's code:** 13 instructions in `rest_or_back` (the update before the AT test, one MAX in `back()`).
+- **The word:** `PEAK[t] = strikes + 0x180` = 0x200A7400..0x200A743F, the 16 words after WHOLE[t]. Inside
+  `MNM_SCRATCH_L2`'s zeroed span (to 0x200A8000); **outside every span of `docs/memmap-footprint.json`**
+  (`fascia` ends at 0x200A7400), and no `src/dnfw` source names an offset there. I did not run a memmap trace
+  on it: that review is yours, as you said for the two-block rule.
+
+**Measured (SAFE unless said; `3ea878b` against the trial tree, mark periodic).**
+
+| scene | `3ea878b` | trial 1 (peak, no margin) | trial 2 (peak, margin 1/8 then 1/2) |
+|---|---|---|---|
+| one vibraphone, one busy frame (section 1's first scene) | one faded block; 288,209 | the same; 288,197 | not run |
+| the same, two busy frames in a row (a rest), SAFE | silent 56 blocks; 288,231 | silent 32; 288,220 | **silent 32** (the rest alone); 288,231 |
+| the same, LOOSE | silent 56; 288,233 | not run | **silent 32**; 288,233 |
+| the same, SAFE, PEAK forced to 600,000 at block 20 (`--poke PEAK:20:600000`) | | silent 61: back 29 blocks later, by itself | not run |
+| twelve ORGAN tracks, ENTRY 70,000 and 105,000 on alternate blocks (`--scene o12 ... --spike 7,9,..,149:105000`, 150 blocks), SAFE | 9 of 12 throughout; tracks 6 and 7 back for two blocks at 44, 78, 112, 146, track 8 at 36, 70, 104, 138; 291,152 | 9 of 12; tracks 6, 7, 8 out from 12, 12, 4, never back, no piece; 291,251 | **the same as trial 1**; 291,262 |
+| the same, OFF | 8 of 12; tracks 5 to 8 two blocks in 34; 273,697 | not run (OFF's test is not the walk's: F50) | not run |
+| the runner's `grest`, K 2.0 and K 1.5 | (yours: pass) | pass: every track every block | **not run** |
+| the runner's `grest`, K 2.5 | (yours: pass; your note: a two-block return about every 110 blocks) | **FAIL**: the pad out from block 9, back at 161 for two blocks, then two blocks in every 34 | **pass**: the pad back for two blocks at about 160 and 272, 0 cut |
+| `fwhole`, `jorgan`, `qr12`, `fsteal`, `mixcut` | (yours) | not run | **not run** |
+
+- **Why trial 1 fails `grest`, which I should have seen before running it:** at K 2.5 the pad does not fit
+  and the load is steady, so the peak says nothing. WHOLE falls by 1/256 a block until the fallen figure
+  fits; the voice is then let in on a figure under its cost, runs one light block whole, is measured, and is
+  out on the next. Your margin is what makes that try wait until the fallen figure has room to spare. So the
+  margin answers "is this figure too low?" and the peak answers "was this block a light one?". They are
+  two questions; trial 2 keeps both and only stops charging the probe's margin at the rest's end, where the
+  figure is 12 % low and no more.
+- **What trial 2 has not shown:** `grest` at K 2.0 and 1.5 (run on trial 1 only), `fwhole`'s poke (the margin's
+  two sizes change when a poked WHOLE is first tried: block 46 on the tip by your step), `jorgan`, `qr12`,
+  `fsteal`, `mixcut`, the memmap trace for the new word, and anything on OFF. It is half an afternoon's work
+  from being a candidate, not a patch.
+- **What it does not do:** it does not bring back a voice that fits on no block (nothing should), and under a
+  load that never lets up the three ORGAN voices are silent for good while held. That is the honest state of
+  a frame that is full; whether a held voice that cannot play is stolen, or tried again after N seconds, is
+  stage 2's and the owner's rule, not the return's.
+- **Against the rule you planned** ("fits now and fitted last block", a slot word of R8): the same word, about
+  the same code. The peak also covers a heavy block every third or fourth block (it holds 94 % after four),
+  where "last block" would let the voice back to be cut on the next heavy one.
+- **The scene that would hold it:** the two-busy-frame row as a runner step (SAFE: back within 34 blocks of
+  the second busy frame), and the twelve-ORGAN row (no track changes between sounding and silent after
+  block 20). The second needs the mark held periodic in the runner too: `run_blocks` scenes that move the
+  entry should be checked for the same slip as mine.
+
+## 3. Direction 2: every peak or worst-case word, where it stands on `3ea878b`
+
+| word | falls when its voice does not run? | how I know |
+|---|---|---|
+| WHOLE[t], FASCIA | yes, 1/256 a tested block (`WHOLE_FALLS`) | `fwhole` (yours); report 20 |
+| WHOLE[t], ORGAN, STRATA, CONTOUR, SPALL, LIGATURE | **no** | by reading (`falls` is behind the FASCIA stamp); pokes below |
+| WHOLE[t], SILT and JUNCTION | no, but the slot is stopped after 3 blocks out (STEAL_SHORT) and the next strike is tested on the cost word, not WHOLE | by reading |
+| cost word, SILT, a stopped slot | cleared when its strike is kept (`KEPT_CLEARS`); otherwise overwritten by the idle run about 28 blocks on | section 1; report 20 |
+| cost word, any sounding walk voice | not read under BUDGET (WHOLE is); overwritten each block it runs | `--poke COST:61:250000` and `COST:40:250000` on SILT, SAFE: nothing changes |
+| STRIKE[t], FASCIA | bounded: read as min(record, floor) (`FSTRIKE_CAP`) | `--scene f --every 30 --entries 183000 --poke STRIKE:31:250000`, SAFE: the note at 32 starts at 34 with one silent block at 33, exactly as the unpoked notes at 62 and 92 do at this entry (the kept strike's path); the record reads 61,478 after it; worst 297,977 |
+| STRIKE[t], JUNCTION | bounded: between half the table and the table (`guard_expect`) | by reading; not poked (my poke writes FASCIA's tag) |
+| TAIL | yes: eased by 1/4096 on every frame, read or not | by reading `tail_limit` (the easing is after the `no` label). A single reading of 0.6 P still takes about 0.5 s to fall back (F16's subject; `TAIL_TWO` off by your decision) |
+| PEAK[t] (the trial) | yes, 1/64 a block out | the poke above |
+
+**The non-FASCIA WHOLE, poked on ORGAN** (`--scene o12 --every 400 --nb 120 --entries 95000 --poke-t 8
+--poke-stamp 2 --poke WHOLE:13:V`; SAFE, `3ea878b`; twelve held ORGAN voices, nine of which fit at this entry;
+track 8 is walked first, at 135,500).
+
+| V | track 8 | its WHOLE word afterwards |
+|---|---|---|
+| 22,000, 40,000, 80,000, 120,000 | heard on every block: walked first, it still fits at 1.25 x V, runs, and the block measures it again | 16,287 on the next block |
+| **200,000** | **heard to block 13, then silent to the end of the run (106 blocks)** | **200,000 on every block** |
+
+- So a wrong WHOLE costs nothing while the voice still fits at 1.25 x the wrong figure (one run mends it), and
+  everything once it does not: nothing lowers the word, and a held ORGAN note has no next strike. For the
+  LAST-walked voice of a full frame the wrong figure need only be a few thousand cycles over.
+- Harness limit, plainly: a poke is not a cause. I have not shown what on a unit would write a WHOLE that
+  much over the voice's cost (a knob that raises the cost for one block is the candidate I can test next;
+  an interrupt landing inside a voice is one I cannot). Your decision stands as recorded (report 17: stage 2's
+  victim rule for these machines); note only that ending the voice leaves a held drone just as silent.
+- A smaller thing the same runs show: at this entry three of twelve ORGAN voices are out from the first
+  blocks and take turns (tracks 5 and 6 back at block 36, track 7 at 100 as 6 goes out), each change a rest's
+  end. That is the rest rule working, and Q-R-19's "drop out" as a player would meet it.
+
+## 4. Direction 3, where each item stands
+
+- **Q-R-20:** every note plays on the tip where the four fit (section 1); the one-block-late chord note is the
+  kept path. Open only as stage 2's case (the fourth does not fit).
+- **Q-R-19:** the dropouts are voices that do not fit; the candidate for the crackle (two blocks in 34) is
+  still on the tip on all three settings, now with a tried end to it for SAFE and LOOSE (section 2). Nobody
+  has heard it: a render of tracks 6 to 8 from the trial's scene would settle whether it is the crackle.
+- **Q-R-10:** F56, the owner's check (his to-do, item 15). **+DRIVE preview:** item 16. **F11's click:**
+  yours, taken. **Hats and cymbals:** F46 is off again in v0.59, so the band where a kept hat is refused
+  (HAT 185,000 to 209,000 on SAFE) is back; nothing new from me. **The cleared-track sample:** F52 ported;
+  L-B1 read. **Direction 4** (the alternate-pick scene with the frame tight): not touched.
+
+## How it was measured
+
+The container was fresh: the SHARC bench rebuilt 13:50 to 13:57 ET (stock files from the project, sha256 against
+the bench's manifest; PyPy 3.11.15; digikit `21b38b9`, its SHARC worktree `6f812e9`; selache `2b26d3b`); no
+ColdFire side. Two scratch worktrees at `3ea878b`: `rift` (untouched; every object regenerates unchanged) and
+`rift2` (the two trials in turn; regenerated; in it `grest` cut to K 2.5 for trial 2; nothing of it committed
+but the diff). Nothing built. `audit_post.py` gains `--mark periodic|moving` (periodic the default from now)
+and a raw `--poke PEAK:B:V` for the trial tree. One heavy job at a time. Data: `docs/audit/data/r21_*.json`
+(the rows without the per-block sample arrays; `r21_mov_*` are the four made with the old moving mark before I
+found it), `report21_return_peak_trial.diff`, `r21_step_grest_trial1.log`, `r21_step_grest_trial2_k25.log`. A
+cell: `f` 100 blocks 2.5 minutes, `s4` 100 blocks 2.7, `o12` 150 blocks 4.4; `grest` 9 to 10 minutes a K. No
+helper agents this pass. The first four ORGAN pokes were wasted on a track I took for the last walked; it is
+the first.
+
+## Where the audit stands (2026-12-14 16:40 ET)
+
+Fifty-six findings in twenty-one reports; none new this pass (a correction, checks, a trial). Waiting for a
+decision: nothing with a number; the trial (`RETURN_PEAK`) and the memmap control are offers. Under the limit.
+
+Next pass: fetch first, and again before writing. Whatever answers this report; v0.59's published tree if the
+gate has cleared it; trial 2 under `fwhole`, `jorgan`, `qr12` and `grest`'s other K if you want it taken
+further; the changing-load rows listed in the correction, run again with the mark periodic, where you say one
+matters (F44's asks first if none is named); JUNCTION's STRIKE poke with its own tag; the non-FASCIA
+WHOLE as a real scene, not a poke (a knob that raises ORGAN's or STRATA's cost for one block: `--panel2` for
+those machines is not in `audit_post.py` yet); then the long task where the fifteenth report left it.

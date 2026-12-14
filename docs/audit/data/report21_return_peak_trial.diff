@@ -1,0 +1,60 @@
+diff --git a/src/dnfw/perc/guard.py b/src/dnfw/perc/guard.py
+index c4071ba1..8de009d3 100644
+--- a/src/dnfw/perc/guard.py
++++ b/src/dnfw/perc/guard.py
+@@ -174,6 +174,12 @@ DEAD_RAN = True
+ FSTRIKE_GROW = False
+ WHOLE_FALL_SHIFT = 8             # v0.59: WHOLE falls by 1/256 a tested block (1/64 tried: a held pad came back for two blocks
+                                  # in 34 under a lasting overload, grest K 2.5: its 32-block rest took 40 % off its true cost)
++RETURN_PEAK = 6                  # TRIAL (the auditor, report 21): a resting voice's walk position kept as a peak that
++                                 # falls by 1 / 2**RETURN_PEAK a block out (capped at HARD), and its return is tested from
++                                 # there: it comes back when it would have fitted on the blocks it was out. 0: off
++PEAK_OFF = 0x180                 # PEAK[t] = strikes + PEAK_OFF (the 16 words after WHOLE[t]; NOT in the reviewed footprint)
++RETURN_REST = 3                  # TRIAL 2: at the rest's end (out fewer than RETURN_PROBE_AT blocks) the margin is WHOLE >> 3:
++RETURN_PROBE_AT = 36             # the 12 % the 32-block rest took off WHOLE, put back; later tries (WHOLE's fall as a probe) keep RETURN_MARGIN
+ RETURN_MARGIN = 1                # v0.59: a FASCIA voice back from a gap of two blocks or more (a rest) is tested at WHOLE +
+                                  # WHOLE >> RETURN_MARGIN (the auditor's F55: on a one-block dip the margin made a 56-block
+                                  # hole where the voice fitted; budget_sounding;
+@@ -903,7 +909,7 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
+                                     p.iop(11, 13, "+", 11)
+                                     p.seti(4, 11)
+                                     p.ldi(11, 0, 4, "its strikes: left out last block")
+-                                    (p.iconst(13, 2), p.if_(11, "GE", 13, lambda: (p.lsh(13, 12, -RETURN_MARGIN), p.iop(12, 12, "+", 13)), kind="i"))
++                                    (p.iconst(13, 2), p.if_(11, "GE", 13, lambda: (p.iconst(13, RETURN_PROBE_AT), p.if_(11, "GE", 13, lambda: (p.lsh(13, 12, -RETURN_MARGIN), p.iop(12, 12, "+", 13)), lambda: (p.lsh(13, 12, -RETURN_REST), p.iop(12, 12, "+", 13)), kind="i")), kind="i"))
+                             p.if_(11, "NE", 13, lambda: _budget_quarter(p), falls, kind="i")
+                         else:
+                             p.if_(11, "NE", 13, lambda: _budget_quarter(p), kind="i")
+@@ -969,6 +975,15 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
+                     p.ifz(11, "NE", ever)
+ 
+                 def rest_or_back():
++                    if RETURN_PEAK:
++                        slot_word(strikes + PEAK_OFF, 13)
++                        p.ldi(13, 0, 4, "PEAK: where the walk stood at this slot while it was out, falling")
++                        p.lsh(12, 13, -RETURN_PEAK)
++                        p.iop(13, 13, "-", 12)
++                        p.ld(12, HARD)
++                        p.iop(12, 8, "MIN", 12)
++                        p.iop(13, 13, "MAX", 12)
++                        p.sti(0, 4, 13)
+                     slot_word(AT, 11)
+                     p.ldi(11, 0, 4, "the block it last ran")
+                     p.ld(12, BLOCKS)
+@@ -986,6 +1001,8 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
+                         p.iconst(11, REST_KEEP)
+                         p.iop(12, 12, "+", 11)
+                         p.sti(0, 4, 12)
++                        if RETURN_PEAK:
++                            p.iop(8, 8, "MAX", 13)   # (R13: PEAK, kept through back())
+                     p.if_(12, "LE", 11, lambda: (p.iconst(13, 1 << 29), p.iop(8, 8, "MAX", 13)), back, kind="i")
+                 # (qr12 at K 1: a pad left out on the blocks other tracks strike, every second block, rested 32: a
+                 # strike's block is a burst, not the steady overload a rest is for. qwrap: the new notes of a wrap's
+@@ -1027,7 +1044,7 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
+                                     p.iop(11, 13, "+", 11)
+                                     p.seti(4, 11)
+                                     p.ldi(11, 0, 4, "its strikes: left out last block")
+-                                    (p.iconst(13, 2), p.if_(11, "GE", 13, lambda: (p.lsh(13, 12, -RETURN_MARGIN), p.iop(12, 12, "+", 13)), kind="i"))
++                                    (p.iconst(13, 2), p.if_(11, "GE", 13, lambda: (p.iconst(13, RETURN_PROBE_AT), p.if_(11, "GE", 13, lambda: (p.lsh(13, 12, -RETURN_MARGIN), p.iop(12, 12, "+", 13)), lambda: (p.lsh(13, 12, -RETURN_REST), p.iop(12, 12, "+", 13)), kind="i")), kind="i"))
+                                 p.iconst(13, FSTAMP)
+                                 p.if_(11, "EQ", 13, fmargin, kind="i")
+                             if BUDGET and KEPT_QUARTER:   # (REVIEW-v0.57 G-B2 / F29: the kept window asks what the rest of

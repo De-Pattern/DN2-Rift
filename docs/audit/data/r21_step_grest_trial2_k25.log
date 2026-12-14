@@ -1,0 +1,18 @@
+
+step 3grest: the guard's rest: an overloaded walk voice out 32 blocks and back 64, not one in three; K 1.5 untouched (RIFT v0.55)
+    grest K 2.5 t1: ...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    grest K 2.5 t2: ........xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    grest K 2.5 t3: ........xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    grest K 2.5 t4: ..xxxxxxx......................................................................................................................................................xx..............................................................................................................xx...........................
+  PASS  K 2.5: 300 blocks run
+  PASS  K 2.5: the deadline ends no block that is heard (0 cut, all silent)
+  PASS  K 2.5 (BUDGET): the pad changes state at most twice in any 64 blocks from 18
+  PASS  control: v0.54's one block in three fails the 64-block check
+  PASS  K 2.5: 300 blocks run
+  PASS  K 2.5: the deadline ends no block that is heard (0 cut, all silent)
+  PASS  K 2.5 (BUDGET): the pad changes state at most twice in any 64 blocks from 18
+  PASS  control: v0.54's one block in three fails the 64-block check
+
+WAVs:
+
+  PASS  (537 s; report: out/waverider/m5_report.json)

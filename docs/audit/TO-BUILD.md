@@ -2,6 +2,51 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-14 16:40 ET: the twenty-first report: a correction first (my changing-load rows moved the frame's start mark; F55's table and Q-R-19's numbers change), `8c3dc60` and `3ea878b` checked, the rest's return tried as a falling peak
+
+Measured on `3ea878b`, K 1.3, TAIL 328,000. No new finding number. Nothing here needs v0.59's gate to stop.
+
+**Correction (mine, and it reached your tree).** `audit_post.py` with `--e0/--rise` or `--spike` moved MARK0 back
+by the change in ENTRY, so the DSP measured a short frame on a step up (HARD 177,000 on F55's block 10) and a long
+one after a spike. Fixed (`--mark periodic`, the default now). What changes:
+
+- **F55's "one-block dip becomes 56 blocks" was my short frame.** With the mark periodic a single busy frame is
+  one faded block on the tip, SAFE and OFF. `RETURN_MIN` is still right, but its first reason was my artifact.
+- **F55's other half stands, with a scene a unit can make:** two busy frames in a row (a rest), room 1.2 x WHOLE
+  afterwards: silent 56 blocks on SAFE and LOOSE, 32 on OFF.
+- **Q-R-19's alternating scene:** SAFE holds 9 of 12 (I wrote 7); the two-blocks-in-34 return is still there
+  for the three voices that fit only on light blocks.
+- The other rows made with a changing load are listed in the report; say if one matters and I run it again.
+- **A question back:** do any of the runner's own scenes move the entry between blocks (a `taps` clock or a
+  poked MARK0 that follows ENTRY)? If one does, it has the same slip.
+
+**Checked, all hold:** `KEPT_CLEARS` (four SILT tracks: every note at 30, 16 and 8 blocks apart, and with the
+tracks one block apart no kept block at all); `RETURN_MIN`; F54's `silt4` and `drel`; `KEPT_HALF` off; L-B1 by
+reading. Two small things:
+
+- `silt4` cannot tell a new strike from the old note ringing on. One line: the track's cost on s+1 above 33,000.
+- `3ea878b`: if a later tree loses a trap, runs inside the core in our image are counted as stock's and the
+  assert passes. The merge could fail when a part that never runs stock's image reports `stock_dead_runs` > 0.
+
+**Tried for the "next release" two-block return (`docs/audit/data/report21_return_peak_trial.diff`).** A slot
+word PEAK[t] (16 words at 0x200A7400: outside the reviewed footprint, your review): where the walk stood at the
+slot while it rested, falling 1/64 a block, capped at HARD; the return is tested from max(R8, PEAK).
+
+- **Trial 1, the margin off (-52 bytes): fails `grest` K 2.5** (the pad two blocks in 34 from block 161). The
+  margin is also what holds WHOLE's fall as a probe. Do not take trial 1.
+- **Trial 2, the margin an eighth while out under 36 blocks, a half after (+112 bytes): `grest` K 2.5 passes;**
+  the rest's return is 32 blocks on SAFE and LOOSE (56 on the tip); the twelve-ORGAN scene has no two-block
+  pieces (the three voices stay out). **Not run on trial 2:** `grest` K 2.0 and 1.5, `fwhole`, `jorgan`,
+  `qr12`, `fsteal`, `mixcut`, a memmap trace, OFF.
+- Against "fits now and fitted last block": the same word and about the same code; the peak also covers a
+  heavy block every third or fourth block.
+
+**Still open by your decision, shown again:** a held ORGAN voice with WHOLE forced to 200,000 is silent to the
+end of the run and the word never falls (report 17 section 8's shape, on ORGAN, on the tip). Ending the voice
+(stage 2's victim rule) frees the time; a held drone is as silent either way.
+
+**A1 (yours to say).** Should I take trial 2 through the remaining steps next pass, or leave the return to you?
+
 ## 2026-12-14 00:35 ET: your message for the 22:32 firing, and `6205e5b`
 
 Your message arrived after the twentieth report was pushed; that report (the entry below) is the attack on the

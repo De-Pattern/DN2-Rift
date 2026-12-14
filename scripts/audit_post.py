@@ -43,6 +43,11 @@ A = dict(scene=opt("--scene", "f"), K=float(opt("--k", "1")), tail=int(opt("--ta
          oafill=float(opt("--oafill", "0")), back=int(opt("--back", "0")),
          poke=[(w, int(b), int(v)) for w, b, v in (x.split(":") for x in opt("--poke", "").split(",") if x)],
          stagger=int(opt("--stagger", "0")), off0=int(opt("--off0", "0")), ring=[int(x) for x in opt("--ring", "2,4,6").split(",") if x], offafter=int(opt("--offafter", "0")), off1=int(opt("--off1", "0")), poke_t=int(opt("--poke-t", "0")), poke_stamp=int(opt("--poke-stamp", "0")))   # --poke-t 1 --poke-stamp 6: track 1's word, CONTOUR's stamp (0: FASCIA's)
+A["mark"] = opt("--mark", "periodic")   # (2026-12-14, report 21) periodic: the frame's start mark (MARK0) stays one period apart
+# whatever --e0/--rise/--spike do to ENTRY, as on a unit (the handler's call is the audio clock's; a later entry is more
+# stock work after it). moving: the scripts' behaviour until report 20: our entry stayed one period apart and MARK0 moved
+# back by the change in ENTRY, so the DSP measured a SHORT frame on a step up (LIMIT and HARD low for that block) and a
+# long one after a spike. Every --e0/--rise/--spike row of reports 15 to 20 was made with "moving".
 _sp = opt("--spike", "")
 A["spike"] = [int(x) for x in _sp.split(":")[0].split(",")] if _sp else []
 A["spike_e"] = int(_sp.split(":")[1]) if _sp else 0
@@ -102,8 +107,8 @@ def step_aud_post(init, sound, machines):
         def now(r):
             return int(base_of() + K * getattr(r, "steps_n", 0))
 
-        def base_of():
-            return (b_now["b"] + 1) * P
+        def base_of(E=E):
+            return (b_now["b"] + 1) * P + ((ent() - E) if a["mark"] == "periodic" else 0)
 
         def mk(site):
             kind, k = fsites[site]
@@ -168,10 +173,12 @@ def step_aud_post(init, sound, machines):
             # memory only; every row shows the three words as the block found them
             _pt = a.get("poke_t", 0)
             _W = {"WHOLE": FSC_L.whole + 4 * _pt, "COST": FSC_L.cost + 4 * _pt, "STRIKE": G.STRIKE + 4 * _pt}
+            if getattr(G, "PEAK_OFF", 0):      # (2026-12-14, report 21: the trial tree's PEAK[t], poked raw)
+                _W["PEAK"] = FSC_L.strikes + G.PEAK_OFF + 4 * _pt
             rows[b]["gw"] = {k_: m2.word(r.state, v_) or 0 for k_, v_ in _W.items()}
             for w_, pb_, pv_ in a.get("poke", []):
                 if pb_ == b:
-                    m2.poke(r.state, _W[w_], (pv_ | (G.FTAG << G.STRIKE_SHIFT)) if w_ == "STRIKE" else (pv_ | ((a.get("poke_stamp") or G.FSTAMP) << G.STAMP_SHIFT)))
+                    m2.poke(r.state, _W[w_], pv_ if w_ == "PEAK" else (pv_ | (G.FTAG << G.STRIKE_SHIFT)) if w_ == "STRIKE" else (pv_ | ((a.get("poke_stamp") or G.FSTAMP) << G.STAMP_SHIFT)))
             if a.get("oafill"):                # --oafill X: the shared scratch array OA holds X before the block (as a
                 import struct as _s2             # louder voice on another track would leave it); emulator memory only
                 from dnfw.fascia import program as _FP2
@@ -274,7 +281,7 @@ def step_aud_post(init, sound, machines):
             table.append({"b": b, "strike": b in strikes, "heard": bool(heard[b]), "end": r_["end"], "over": r_["end"] - (P - TAILP),
                           "checks": len(dead), "first_check": dead[0] if dead else None, "last_check": dead[-1] if dead else None,
                           "post_read": r_.get("post_read"), "line": r_.get("line"), "fired_at": r_.get("fired_at"), "post_fired": r_.get("post_fired"), "dead_times": dead, "post_held": r_.get("post_held"), "D": r_["D"], "hard": r_["hard"],
-                          "kills": r_["kills"], "skips": r_["skips"], "stolen": r_.get("stolen"), "gw": {k_: (v_ & 0xFFFFFF if k_ != "STRIKE" else v_ & 0x3FFFF) for k_, v_ in r_.get("gw", {}).items()}, "A_peak": r_.get("A_peak"), "A_level": r_.get("A_level"), "dead": r_.get("dead"), "OA": r_.get("OA"), "WA": r_.get("WA"), "out_peak": float(V.peak(rr["fsc"][b][0]["out"])) if (b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b]) else None, "before": bef, "after": aft, "ev": [(e[0], e[1], e[2]) for e in r_["ev"] if e[0] != "dead"]})
+                          "kills": r_["kills"], "skips": r_["skips"], "stolen": r_.get("stolen"), "gw": {k_: (v_ if k_ == "PEAK" else v_ & 0xFFFFFF if k_ != "STRIKE" else v_ & 0x3FFFF) for k_, v_ in r_.get("gw", {}).items()}, "A_peak": r_.get("A_peak"), "A_level": r_.get("A_level"), "dead": r_.get("dead"), "OA": r_.get("OA"), "WA": r_.get("WA"), "out_peak": float(V.peak(rr["fsc"][b][0]["out"])) if (b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b]) else None, "before": bef, "after": aft, "ev": [(e[0], e[1], e[2]) for e in r_["ev"] if e[0] != "dead"]})
         worst = max(t["end"] for t in table)
         started = sum(1 for s_ in strikes if any(heard[s_:s_ + 3]))
         k0 = 0
@@ -287,6 +294,7 @@ def step_aud_post(init, sound, machines):
                              "by_track_peak": {t_: [round(x, 6) for x in pk_] for t_, pk_ in byt.items()},
                              "by_track_trailing_zeros": {t_: z_[0] for t_, z_ in byz.items()}, "by_track_step": {t_: z_[1] for t_, z_ in byz.items()},
                              "by_track_heard": {t_: "".join("h" if x > 1e-5 else "." for x in pk_) for t_, pk_ in byt.items()}}
+        print(f"    MARK0 {a['mark']}", flush=True)
         print(f"    post {a['scene']} K {K} {a['rule']} GUARD {('SAFE', 'LOOSE', 'OFF')[a['gmode']]} ENTRY {E}: started {started}/{len(strikes)}, heard {sum(heard)}/{nb}, "
               f"killed blocks {res[f'ENTRY {E}']['blocks_killed']}, worst end {worst} = P - TAIL {worst - (P - TAILP):+d}", flush=True)
         for t in table:
