@@ -160,6 +160,13 @@ assert 4 * VOICE_WORDS <= STRIDE, VOICE_WORDS
 
 # the block's scratch (L1, transient): arrays of 32, the modes' coefficients, the words
 ARRAYS = ("X", "Z", "W", "XB", "RJ", "E", "OA", "BZ", "Y", "P1", "OB", "P0", "D0", "D1")
+# 2026-12-15 (perf: the runner's fprof: the driven body read and wrote every mode's y and d in L2 every sample, 3,943 L2
+# accesses a block of snare wires, ~38 % of the voice): while the driven body runs, its modes' y and d sit in L1, in BZ
+# and Y (64 contiguous words, both free then: BZ is written by BUZZ and Y by the mix, after body A), y at [2i], d at
+# [2i + 1]; copied in before the samples and back after; the mode loop reads them by post-modify and writes them back
+# by offset (no pointer arithmetic a mode). The same values: the output is the same to the bit
+DRIVEN_L1 = True
+assert ARRAYS.index("Y") == ARRAYS.index("BZ") + 1
 TMODE = ("m", "k", "b", "phi", "ogp")
 TW = len(TMODE)
 SC_WORDS = (
@@ -3382,6 +3389,34 @@ class FP(Gen):
         p.iop(0, 0, "MIN", 1)
         p.st(C["nn"], 0)
         self._mstart()
+        cache = L.A["BZ"]
+
+        def copy(into: bool):
+            """the modes' y and d: from their records (L2) into BZ/Y (L1), or back"""
+            p.ld(10, C["u0"])
+            p.iconst(11, cache)
+            p.ld(9, C["nn"])
+
+            def one():
+                p.seti(3, 10)
+                p.seti(1, 11)
+                if into:
+                    p.ldi(0, MODE["y"], 3)
+                    p.ldi(2, MODE["d"], 3)
+                    p.sti(0, 1, 0)
+                    p.sti(1, 1, 2)
+                else:
+                    p.ldi(0, 0, 1)
+                    p.ldi(2, 1, 1)
+                    p.sti(MODE["y"], 3, 0)
+                    p.sti(MODE["d"], 3, 2)
+                p.iconst(12, 4 * MW)
+                p.iop(10, 12, "+", 10)
+                p.iconst(12, 8)
+                p.iop(11, 12, "+", 11)
+            p.loop_r(9, None, one, one=12)
+        if DRIVEN_L1:
+            copy(True)
 
         def j_all():
             # v = 40 sum(phi d), from -0
@@ -3390,14 +3425,17 @@ class FP(Gen):
             p.ld(9, C["nn"])
             p.iconst(0, NEG0)
 
+            if DRIVEN_L1:
+                p.iconst(10, cache)
+
             def vm():
                 p.seti(3, 10)
                 p.seti(0, 11)
                 p.ldi(1, TMODE.index("phi"), 0)
-                p.ldi(2, MODE["d"], 3)
+                p.ldi(2, 1 if DRIVEN_L1 else MODE["d"], 3)
                 p.fop(1, 1, "*", 2)
                 p.fop(0, 0, "+", 1)
-                p.iconst(12, 4 * MW)
+                p.iconst(12, 8 if DRIVEN_L1 else 4 * MW)
                 p.iop(10, 12, "+", 10)
                 p.iconst(12, 4 * TW)
                 p.iop(11, 12, "+", 11)
@@ -3451,11 +3489,20 @@ class FP(Gen):
             p.ldi(6, 0, 1)
 
             def um(og: int):
+                if DRIVEN_L1:
+                    p.iconst(13, cache)
+                    p.seti(1, 13)                  # (after r_j's read through I1, above)
+
                 def m():
-                    p.seti(3, 10)
+                    if og or not DRIVEN_L1:
+                        p.seti(3, 10)
                     p.seti(0, 11)
-                    p.ldi(0, MODE["y"], 3)
-                    p.ldi(1, MODE["d"], 3)
+                    if DRIVEN_L1:
+                        p.ldpost(0, 1)
+                        p.ldpost(1, 1)
+                    else:
+                        p.ldi(0, MODE["y"], 3)
+                        p.ldi(1, MODE["d"], 3)
                     p.ldi(2, TMODE.index("m"), 0)
                     p.fop(2, 2, "*", 1)
                     p.fop(1, 1, "-", 2)
@@ -3466,8 +3513,12 @@ class FP(Gen):
                     p.fop(2, 2, "*", 5)
                     p.fop(1, 1, "+", 2)
                     p.fop(0, 0, "+", 1)
-                    p.sti(MODE["y"], 3, 0)
-                    p.sti(MODE["d"], 3, 1)
+                    if DRIVEN_L1:
+                        p.sti(-2, 1, 0)
+                        p.sti(-1, 1, 1)
+                    else:
+                        p.sti(MODE["y"], 3, 0)
+                        p.sti(MODE["d"], 3, 1)
                     if og == 1:
                         p.ldi(2, MODE["og"], 3)
                         p.fop(0, 0, "*", 2)
@@ -3479,8 +3530,9 @@ class FP(Gen):
                         p.fop(2, 2, "+", 3)
                         p.fop(0, 0, "*", 2)
                     p.fop(8, 8, "+", 0)
-                    p.iconst(12, 4 * MW)
-                    p.iop(10, 12, "+", 10)
+                    if og or not DRIVEN_L1:
+                        p.iconst(12, 4 * MW)
+                        p.iop(10, 12, "+", 10)
                     p.iconst(12, 4 * TW)
                     p.iop(11, 12, "+", 11)
                 p.loop_r(9, None, m, one=12)
@@ -3501,6 +3553,8 @@ class FP(Gen):
             else:
                 j_all()
         self.jloop(j, need_j=True)
+        if DRIVEN_L1:
+            copy(False)
         self.iset(ci("best"), L.A["OA"])
         if DEADLINE and DEAD_GATES and not p.run:
             # (the Stability Auditor's F41: a block met inside the driven body left OA's tail as the last writer had it;
