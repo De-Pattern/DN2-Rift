@@ -43,7 +43,9 @@ assert R * 32 <= RING_OFF and RING_OFF + R * 128 <= SLOT
 DEBUG_LOG = False                              # a debug build only (no room in fascia.asm's span with DEAD_GATES on)
 LOGP = AH + 0x30
 LOG = AH + 0x10000
-OTHER_PASS = 1 if AHEAD_L else 0                # the pass the walk's other slots (the FX machines) run in
+OTHER_PASS = 0                                 # the pass the walk's other slots (the FX machines) run in: pass 0, at their
+                                               # walk place as with L 0 (12-15: in pass 1, after the due blocks, CONTACT was
+                                               # starved under load, its output gone; its sources are what it read, as v0.59)
 STRIKE_EST = 108_000                           # a strike ahead is expected at least this (FASCIA's floor)
 FRAME = 0x25C48C
 TRIG_W, OFF_W = FRAME + 0x20, FRAME + 0x24       # masks 32/34 (the note) and 36/38 (the note-off); 40/42 only stock reads
