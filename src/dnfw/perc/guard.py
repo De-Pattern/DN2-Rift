@@ -695,7 +695,7 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
            rest_blocks: int = 0, strikes: int | None = None, steal_at: int = 1,
            limit: int = LIMIT, struck: int | None = None, stop=None, expect=None,
            grow: int = 1, trig: int | None = None, floor: int = FLOOR, shared: str | None = None,
-           stamp: int | None = None, floor_code=None) -> None:
+           stamp: int | None = None, floor_code=None, set_stamp: bool = True) -> None:
     """VOICE() if it fits, else the slot's buffer zeroed and the skip counted. T_WORD:
     the scratch word holding the slot; COST: the slots' cost words; BUFFERS: the track
     buffers' pointers (0x254a60). v0.36: RESTS (the slots' rest counters) given, a voice
@@ -727,7 +727,7 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
         return
     # RIFT: a walk's slot of its own call (CONTACT's: never stolen) names its machine too (STAMP), as the
     # shared calls do, since its cost word is the walk's
-    if stamp is not None:
+    if stamp is not None and set_stamp:       # (SET_STAMP False: the caller set GSTAMP: one call for two machines)
         assert 1 <= stamp <= 0xFF and not p.run
         p.iconst(9, stamp)
         p.st(GSTAMP, 9)

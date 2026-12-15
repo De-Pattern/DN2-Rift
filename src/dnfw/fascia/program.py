@@ -2065,7 +2065,14 @@ class FP(Gen):
             p.st(C["q5"], 0)
             self.ld(0, ex("l_f0"))
             p.st(C["q6"], 0)
-        self.cmp(ex("atk"), "GT", 0.0, lambda: self.iflag(ex("driven"), use_block, use_latch), use_block)
+        if p.run:
+            self.cmp(ex("atk"), "GT", 0.0, lambda: self.iflag(ex("driven"), use_block, use_latch), use_block)
+        else:                    # (2026-12-15, handoff R5: one copy of use_block, the same tests)
+            ub_end = p.label("ubend")
+            self.cmp(ex("atk"), "GT", 0.0, lambda: self.iflag(ex("driven"), None,
+                                                              lambda: (use_latch(), p.jump("", ub_end))), None)
+            use_block()
+            p.place(ub_end)
         # n_end = trunc((dec 4 + 0.01 + atk) R)
         self.ev(((c("q0") * Kc(4.0) + Kc(0.01)) + ex("atk")) * Kc(RATE), 0)
         p.trunc(0, 0)
@@ -2705,8 +2712,18 @@ class FP(Gen):
 
             def choke():
                 self.set(c("invtb"), c("invtb") * (Kc(1.0) + (c("c_coup") * Kc(30.0)) * self.vb("A", "level")))
-            self.icmp(xm, "EQ", 0, excite, lambda: self.icmp(xm, "EQ", 3, excite, lambda: self.icmp(
-                xm, "EQ", 1, bendx, lambda: self.icmp(xm, "EQ", 2, choke))))
+            if p.run:
+                self.icmp(xm, "EQ", 0, excite, lambda: self.icmp(xm, "EQ", 3, excite, lambda: self.icmp(
+                    xm, "EQ", 1, bendx, lambda: self.icmp(xm, "EQ", 2, choke))))
+            else:                # (2026-12-15, handoff R5: one copy of excite, the same tests in the same order)
+                ex_go, ex_end = p.label("exgo"), p.label("exend")
+                self.icmp(xm, "EQ", 0, lambda: p.jump("", ex_go))
+                self.icmp(xm, "EQ", 3, lambda: p.jump("", ex_go))
+                self.icmp(xm, "EQ", 1, bendx, lambda: self.icmp(xm, "EQ", 2, choke))
+                p.jump("", ex_end)
+                p.place(ex_go)
+                excite()
+                p.place(ex_end)
             self.set(c("lf0"), (c("f0") * V("bratio")) * c("bb"))
             self.set(c("linv"), c("invtb"))
             self.set(c("lpos"), c("c_pos") * Kc(0.73))
@@ -3633,7 +3650,14 @@ class FP(Gen):
             if st in POST_CHECKED:   # RIFT v0.58 (F35, F36): the deadline before the stage, SHIFT and FOLD, WATR inside
                 stage = (lambda st=st, run=stage: self.dead_gate(run))   # (RING 8K, SHIFT+FORM 19K, FOLD+CHAR+VCA 13K at K 1)
             # both levels 0: the stage is dropped (its state goes), else it runs and is mixed
-            self.cmp(c("lv0"), "EQ", 0.0, lambda: self.cmp(c("lv1"), "EQ", 0.0, drop, stage), stage)
+            if self.p.run:
+                self.cmp(c("lv0"), "EQ", 0.0, lambda: self.cmp(c("lv1"), "EQ", 0.0, drop, stage), stage)
+            else:                # (2026-12-15, the owner's handoff R5: one copy of the stage, not two: the same tests)
+                done = self.p.label("stdone")
+                self.cmp(c("lv0"), "EQ", 0.0, lambda: self.cmp(c("lv1"), "EQ", 0.0,
+                                                               lambda: (drop(), self.p.jump("", done)), None), None)
+                stage()
+                self.p.place(done)
         # the knee
         self.jloop(lambda: self.set(J("Z"), tanh(J("Z") * Kc(1.5)) * Kc(kf("I15"))))
 
@@ -4025,9 +4049,18 @@ class FP(Gen):
                 p.iop(0, 12, "+", 0)
                 p.st(C["idx"], 0)
             each(band)
-        same = lambda: self.cmp(wa("kf0"), "EQ", c("f0"), lambda: self.cmp(wa("kamt"), "EQ", c("tmp5"), None, setup),
-                                setup)
-        self.iflag(wa("kok"), same, setup)
+        if p.run:
+            same = lambda: self.cmp(wa("kf0"), "EQ", c("f0"), lambda: self.cmp(wa("kamt"), "EQ", c("tmp5"), None, setup),
+                                    setup)
+            self.iflag(wa("kok"), same, setup)
+        else:
+            # (2026-12-15, the owner's handoff R5: one copy of setup(), not three, ~1 KB of fascia.asm: the same tests,
+            # setup() skipped only when all three hold, as above)
+            keep = p.label("wkeep")
+            self.iflag(wa("kok"), lambda: self.cmp(wa("kf0"), "EQ", c("f0"), lambda: self.cmp(
+                wa("kamt"), "EQ", c("tmp5"), lambda: p.jump("", keep), None), None), None)
+            setup()
+            p.place(keep)
 
         def j():
             if DEADLINE and DEAD_GATES and not p.run:   # RIFT v0.58 (F36): WATR is most of the stage;
@@ -4619,18 +4652,25 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     tables_in(p, notready)                     # RIFT v0.49: its tables come over the link
     CNL_ = CNP.Layout(L, _dsp.CONTACT_TABLES_DDR, _dsp.CONTACT_DDR)
     cng = []
-    # never stolen (as PLATEAU was): left out of a block, the effect is tried again the next, so a held
-    # note's effect is never lost; its own skipped (no RESTS), the cost word stamped as the walk's are
-    G.around(p, L.C["t"], L.cost, BUFFERS, lambda: cng.append(CNP.voice(p, CNL_)),
-             grow=2, trig=TRIG_WORD, floor=G.IDLE_FLOOR, stamp=8)
-    p.jump("", nxt)
+    fx = p.label("fx")
+    p.iconst(9, 8)
+    p.st(G.GSTAMP, 9)                          # (2026-12-15, the owner's handoff R5: CONTACT and CHORUS share one guard call,
+    p.jump("", fx)                             # GSTAMP telling them apart: one copy of around()'s ~230 instructions, not two)
     p.place(chr_)                              # RIFT v0.33: CHORUS (type 28, dnfw.chorus.program), an FX machine
     tables_in(p, notready)                     # RIFT v0.42: its tables come over the link
     CHL_ = CHP.Layout(L, _dsp.CHORUS_TABLES_DDR, _dsp.CHORUS_OWN_DDR, _dsp.CHORUS_DDR)
     chg = []
-    # as CONTACT: never stolen, its own skipped, its cost word stamped
-    G.around(p, L.C["t"], L.cost, BUFFERS, lambda: chg.append(CHP.voice(p, CHL_)),
-             grow=2, trig=TRIG_WORD, floor=G.IDLE_FLOOR, stamp=9)
+    p.iconst(9, 9)
+    p.st(G.GSTAMP, 9)
+    p.place(fx)
+
+    def fx_voice():
+        p.ld(9, G.GSTAMP)
+        p.iconst(12, 8)
+        p.if_(9, "EQ", 12, lambda: cng.append(CNP.voice(p, CNL_)), lambda: chg.append(CHP.voice(p, CHL_)), kind="i")
+    # never stolen (as PLATEAU was): left out of a block, the effect is tried again the next, so a held
+    # note's effect is never lost; its own skipped (no RESTS), the cost word stamped as the walk's are
+    G.around(p, L.C["t"], L.cost, BUFFERS, fx_voice, grow=2, trig=TRIG_WORD, floor=G.IDLE_FLOOR, stamp=8, set_stamp=False)
     p.jump("", nxt)
     # RIFT v0.27: the walk's one copy of the guard's "left out" (perc.guard.skipped), for all seven machines
     p.place(gskip)
