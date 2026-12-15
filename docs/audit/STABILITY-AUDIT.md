@@ -4849,3 +4849,239 @@ With the rule on, a FASCIA strike's expectation is one word, STRIKE[t], through 
   release; F61's two fixes tried; the same three scenes on `arch/ahead`'s tip (`feaf9f0` or later); report 22's
   leftovers (the low WHOLE poke where the mis-started block does not fit; Q1's trace of the walk's frame reads);
   then report 21's list; then the long task where the fifteenth report left it.
+
+---
+
+# Twenty-fourth report (2026-12-15, 12:20 ET on; `rc/v0.60` = `stab/v0.60` = `d36fe2b`, in its full gate while I measured)
+
+A firing at about 12:20 ET, a minute after `d36fe2b` and the bench's "v0.60 on the gate"; no message reached this
+session. Everything below is measured on `d36fe2b` (objects regenerated here: unchanged), GUARD SAFE unless a row says
+OFF, K 1.3, TAIL 328,000, in the runner's `fsingle` driven by environment hooks I added in a scratch copy
+(`docs/audit/data/r24_fsingle_hooks.diff`). Comparison trees: `3ea878b` (v0.59) and three scratch trials. Nothing built,
+nothing committed outside `audit/stability`.
+
+## No corrections this time
+
+Nothing in reports 1 to 23 was contradicted by this pass. One number to carry: the image has **2,727 bytes free** on
+`d36fe2b` (1,045,848 of 1,048,575; `audit_image_room.py ... size`), not the 4,761 report 23 gave for `aac0715`.
+
+## The short version
+
+1. **F64, unit-facing, in every release including v0.59 and in v0.60 as it stands. One late block makes the guard
+   let the next blocks run late too, and stock's audio loop then loses its page for good.** The guard takes the frame's
+   length from one block's start to the next and accepts any reading from 300,000 to 3,000,000 cycles. After a block
+   that starts 0.6 frames late, LIMIT goes from 255,414 to 605,414 and HARD from 297,081 to 672,081; eight vibraphone
+   tracks then run our part to 643,815 (305,148 past P - TAIL), and the next five blocks are 1.46, 1.37, 1.21, 1.11
+   and 1.02 frames long. Fed to stock's own loop in RIFT's image, the single 1.6-frame block is recovered from; the
+   same block followed by that series is not: one pass is skipped, the page word is one out, and every later block is
+   written into the page being played, every track, until a power cycle. This is DN2 mk2's F30 feeding its F28
+   (handoff `claude/HANDOFF-dn2mk2-to-rift-f28-page-slip-and-f30-2026-12-15.md`, 10:32 ET today, not yet answered),
+   measured here on RIFT's code. **The band narrowed to DN2 mk2's 600,000..733,000 removes it: 0 bytes, two
+   constants, tried.** DN2 mk2's page flip (about 7 instructions) removes the "until a power cycle" from every other
+   overrun too.
+2. **`d36fe2b` (FSTRIKE_SAME with the choice-option fingerprint) does what it says.** The bell after snare wires: 7
+   of 7. Snare wires on every strike at 118,700: silent, no cut piece. A load that eases (118,700 for 26 blocks,
+   then 100,000): the snare is back on the first block that has room, as v0.59. GUARD OFF: every note.
+3. **F65, sound; not a regression. Two patches by turns on one track (snare wires, bell, snare wires, ...) at
+   118,700: every bell plays, every snare strike is struck and cut (KILLS +1 a strike, a block at 0.326 then
+   0.011).** v0.59 plays nothing at all in that scene, so v0.60 is better; but it is F61's tick again by another
+   road, and the fingerprint cannot stop it: the snare is "the patch last cut", so it is asked what v0.59 asked,
+   the slot's last cost grown, and that cost is the bell's.
+4. **CUTFP never clears, and a poke shows what that can do (direction 2).** With CUTFP[0] forced to the bell's
+   fingerprint after the snare's cut, the bell is locked out for the whole run, 0 of 7: v0.59's fault exactly. I did
+   not reach that state without the poke (the bell is never cut by its own weight); a middle-weight patch could.
+5. **Two trials of "the cut patch keeps its own cost" (+40 bytes), neither the fix.** Trial 1 takes the alternating
+   scene from 6 cut blocks to 2 and leaves the other rows as they are, but does not help the poke. Trial 2 recovers
+   from the poke in two notes but makes the lone snare tick 3 notes in 11. The data is below for stage 2's design.
+
+## F64. One late block raises LIMIT and HARD for the blocks after it, they run over a frame, and the output page slips until a power cycle. Unit-facing (recoverable: a power cycle; nothing is written anywhere); every release; measured in two halves
+
+**What the code does.** `guard.entry` (in `perc.asm`): P = MARK0 - the last MARK0, taken if
+`PERIOD_MIN <= P <= PERIOD_MAX`, which is 300,000..3,000,000 (0.45 to 4.5 frames). LIMIT = min(0.6 P, max(P - TAIL
+- P/8, P/4)) and HARD = max(LIMIT, P - TAIL - P/16) follow from it. A block that starts late is a long P, so the
+guard believes the frame is long and gives our voices the difference.
+
+**Smallest reproduction (the DSP's own code, `d36fe2b`, SAFE).** `fsingle` with eight tracks of FASCIA's vibraphone
+struck every 8 blocks, ENTRY 118,700; block 20 starts 0.6 frames late (`FS_LATE=20:0.6`: MARK0 and the clock moved
+on by 400,000 once, whatever the cause). `FS_CLOSED=1` then starts each block where the one before ended: late by
+max(0, our end + TAIL - P).
+
+| block | P the guard read | LIMIT | HARD | our part ended (P - TAIL is 338,667) | the block's length |
+|---|---|---|---|---|---|
+| 19 (before) | 666,667 | 255,414 | 297,081 | 243,943 | 1.00 |
+| 20 (starts 0.6 late) | 1,066,667 | 605,414 | 672,081 | **643,815** | **1.46** |
+| 21 | 971,815 | 522,419 | 583,157 | 584,220 | 1.37 |
+| 22 | 912,220 | 470,273 | 527,287 | 475,254 | 1.21 |
+| 23 | 803,254 | 374,928 | 425,131 | 411,543 | 1.11 |
+| 24 | 739,543 | 319,181 | 365,402 | 350,545 | 1.02 |
+| 25 | 678,545 | 265,807 | 308,216 | 289,553 | 1.00 |
+
+| scene, SAFE, ENTRY 118,700 | blocks over a frame after the late one | our worst end |
+|---|---|---|
+| eight vibraphones, no late block (control) | 0 | 312,999 |
+| eight vibraphones, block 20 0.6 late | **5** (1.46 1.37 1.21 1.11 1.02) | 643,815 |
+| eight vibraphones, block 20 0.2 late | 2 (1.08 1.02) | 394,721 |
+| four snare wires (silent at this entry), no late block | 0 | 315,882 |
+| four snare wires, block 20 0.6 late | 3 (1.42 1.21 1.14); the four tracks, refused until then, all start | 619,417 |
+| eight vibraphones, block 20 0.6 late, **GUARD OFF** (its control, no late block: 0, 311,883) | **5** (1.48 1.35 1.20 1.11 1.02) | 655,978 |
+| eight vibraphones, block 20 0.6 late, **v0.59 (`3ea878b`)** | **5** (1.45 1.36 1.20 1.10 1.01) | 638,490 |
+| eight vibraphones, block 20 0.6 late, **the band 600,000..733,000 (trial)** | **0** | 312,999 |
+| four snare wires, block 20 0.6 late, the band (trial) | **0**; still silent | 315,882 |
+
+**The second half: stock's loop, in RIFT's image.** `scripts/audit_page_slip.py` is DN2 mk2's gate script
+(`sharc_page_slip.py`, `ac2dc55d`) with a `--loads` option; it runs stock's audio task loop (sw 0x1c9fe7) against
+the codec's two pages with the block lengths given, then twelve normal blocks. RIFT's image behaves as stock's in
+all eight of DN2 mk2's scenes (one block of 2.2 frames slips, twelve of 1.10 slip), so F28 is RIFT's too. With the
+series measured above:
+
+| blocks (frames), then normal | passes skipped | afterwards each block writes |
+|---|---|---|
+| 1.6 alone | 0 | the page not being played (right) |
+| 1.6, then 1.458 1.368 1.205 1.109 1.018 (eight vibraphones) | 1 | **the page being played, and it stays** |
+| 1.6, then 1.421 1.211 1.144 (four snare wires) | 1 | **the page being played, and it stays** |
+| 1.2 alone; 1.2, then 1.084 1.024; 1.4 alone; 1.8 alone | 0 | right |
+
+So a late block that stock alone absorbs becomes the slip through our guard, when RIFT voices are waiting for room
+(a busy project: the case the fades and the lost notes come from).
+
+**What I did not measure, said plainly.** The two halves are joined by a model, not by one run: the runner has no
+codec and no stock tail, so a block's length is "our end + a constant TAIL", and the first late block is given, not
+produced. How often a unit sees a block start 0.6 frames late I do not know; anything outside our deadline can make
+one (stock's own work on a pattern or project change, a sample operation, one of the uncovered stretches of F36 and
+F40). The slipped state itself I have not heard; DN2 mk2's auditor describes it as every track torn, "8-bit". One
+RIFT report in the bench reads like it (a GUARD OFF recording, `feedback/2026-11-30`); not checked.
+
+**Severity.** Unit-facing by the measure this audit has used since F1 (audio wrong until a power cycle). Nothing is
+written to flash and a power cycle clears it. It is not new in v0.60 and v0.60 does not make it worse, so it is no
+reason to stop v0.60's gate; it is a reason for v0.61 to be this.
+
+**Fixes, both small.**
+1. **The band: `PERIOD_MIN, PERIOD_MAX = 600_000, 733_000`** (DN2 mk2 v1.06's). A reading outside it keeps the last
+   frame's P, LIMIT, HARD and TAIL (`entry`'s `keep` path, already there). **0 bytes**: `perc.asm` regenerates with
+   the same 2,365 instructions, two literals changed; no other object changes
+   (`docs/audit/data/r24_period_band_trial.diff`). Tried: the rows above; the bell after snare wires still 7 of 7.
+   One thing to check on a unit before trusting it: that a real frame reads inside the band (the FUNC line's
+   numbers say P is 666,667; before the first good reading LIMIT is LIMIT_DEFAULT, 400,000, as today).
+2. **DN2 mk2's page flip on a skipped pass** (their `2514a0c2`: the jump at sw 0x1c9ff1 retargeted to about 7
+   instructions that toggle DM(0x268a38) and go back to the loop; some 42 bytes and a home of RIFT's own choosing).
+   RIFT's sample machines read the page word already (`smp.asm`), so the memmap entry exists in spirit. This is the
+   one that takes "until a power cycle" off F1, F23, F29, F30, F36 and F40 as well: an overrun then costs the
+   blocks it covers and nothing after.
+
+**Scenes that would hold it.** (a) `fsingle`'s eight-vibraphone row with one block 0.6 late and the closed timing:
+no block after it over a frame, our part under P - TAIL on every block but the late one's own; control, today's
+band: 5 blocks. (b) DN2 mk2's `pageslip` part as it is, on RIFT's image, with the build's flip. (c) DN2 mk2's
+`lateguard`: one 1.6-frame block, LIMIT must not rise.
+
+## 2. `d36fe2b` checked (FSTRIKE_OWN, FSTRIKE_SAME, the choice-option fingerprint)
+
+| scene, one FASCIA track, strikes every 8 blocks | v0.59 `3ea878b` | v0.60 `d36fe2b` |
+|---|---|---|
+| snare wires first, then the bell, ENTRY 118,700, SAFE | 0 of 7 (report 23) | **7 of 7**, worst end 311,526 |
+| snare wires on every strike, 118,700, SAFE, 96 blocks | silent | silent, 0 cut pieces, KILLS 1 (the first strike) |
+| the same, **GUARD OFF** | not run | every note sounds, each cut once on its strike (KILLS 8, as report 23 found), worst end 312,556 |
+| snare wires every strike; 118,700 for blocks 0 to 25, then 100,000 | back at block 26, 9 of 11 | **the same**: back at block 26, 9 of 11 |
+| the bell on every strike; one frame at 300,000 on its first strike | not run | refused that block, kept, starts the next: 8 of 8 |
+| the bell on every strike; blocks 10 to 40 at 200,000, then 118,700 | not run | left out through the busy stretch (no kill), back at block 42, every note after |
+| snare wires and the bell by turns, 100,000 | not run | 11 of 11, no kill |
+
+The fingerprint reads as designed: the bell 0x11c020, snare wires 0x40482a, FASCIA slots only. Of the thirty
+audition patches twenty-five have their own; the ones that share are light patches of one family (vibraphone,
+marimba and the swell; plonk, tabla and the tuned kick; the bell and the wind chimes), so no heavy patch hides
+behind a light one's fingerprint there. Recovery when the load eases is as v0.59's, so FSTRIKE_SAME adds no
+deadlock on the path it was built for. The words sit in memory the runner's start shows as zero.
+
+## F65. Two patches by turns on one track: the heavy one is struck and cut on every one of its strikes. Sound; SAFE; better than v0.59, which plays neither
+
+- **Smallest reproduction:** `FS_HEAVY=118700 FS_ALT=1 FS_NB=96` (snare wires on strikes 0, 2, 4, ...; the bell on
+  1, 3, 5, ...; a sound lock on alternate steps is the musical case).
+
+| ENTRY 118,700, SAFE, 96 blocks | the bell's 6 notes | the snare's 5 later strikes | KILLS |
+|---|---|---|---|
+| v0.59 `3ea878b` | **none** | none: the track is silent for the whole run | 1 |
+| v0.60 `d36fe2b` | all 6 | **each struck and cut**: a block at 0.326 (the clean attack is 0.521), one at 0.011, then nothing | **6** |
+| trial 1 (below) | all 6 | silent, but for one retry (block 40) | 2 |
+
+- **Why.** At a snare strike the slot's fingerprint equals CUTFP (snare wires was the patch last cut), so the
+  strike is asked v0.59's figure: max(the slot's last cost grown, the record). The last cost is now the bell's
+  (69,728, grown 87,160) and the record the bell's strike. Both fit; the snare starts; its second block, the dearest
+  (159,064 where it fits at 100,000, against 115,000 for the strike block), does not; the deadline cuts it. FSTRIKE_SAME
+  can only choose between two figures, and for this strike neither is the snare's.
+- **A second thing the numbers show.** For both patches the block after the strike is the dearest: the bell 98,930
+  against about 70,000, snare wires 159,064 against about 115,000. The strike's record (STRIKE[t]) holds the strike
+  block only. A note that fits on its strike block and not on its second is the tick in every form it has taken
+  (F61, this). A record of max(strike block, the block after) would refuse such a note before it sounds.
+- **The neighbour:** not run in this scene; F61's measurement (two crushed blocks of a held voice on another track
+  at each cut strike) should carry over, since the cut is the same.
+- **Severity:** sound. Not a unit risk (worst end 312,554). Not a reason to hold v0.60: v0.59 is silent here.
+- **Scene that would hold it:** `fsingle` "two patches by turns": KILLS rises by at most 1 after the first strike;
+  every bell note starts.
+
+## 4. CUTFP has no way down (direction 2), and two trials
+
+**The poke.** `FS_HEAVY=118700 FS_POKE=CUTFP:6:0x11c020`: snare wires struck and cut at block 2, CUTFP[0] forced to
+the bell's fingerprint before block 6, the bell from block 10.
+
+| tree, SAFE, ENTRY 118,700 | bell notes started | |
+|---|---|---|
+| `d36fe2b` | **0 of 7**, silent to the end of the run | v0.59's lock-out: the bell reads as "the patch last cut" and is asked the cut snare's cost grown |
+| trial 1 | 0 of 7 | |
+| trial 2 (96 blocks) | 9 of 11: the first two lost, then every note | CUTC eases 1/32 a block asked |
+
+CUTFP is written on a FASCIA kill and never cleared or aged. For the state the poke stands for, the slot must have
+last cut the light patch and then hold a heavier voice's cost without that voice being cut. The bell cannot get
+there by its own weight (its strike is under the capped record), so I did not reproduce it without the poke; a
+patch whose strike is over FLOOR (the bowed ones, glass harmonica) is cut on a first strike in a tight frame and
+could. Smallest repair inside today's rule: clear CUTFP[t] when a strike on the slot runs its first two blocks
+uncut (about 8 instructions), so "the patch last cut" cannot outlive a patch that has since played.
+
+**The trials** (`docs/audit/data/r24_cutc_trial1.diff`, `r24_cutc_trial2.diff`; +9 instructions, +40 bytes in
+`fascia.asm`; sixteen words after FPW at 0x200a7444, which the footprint review shows unused, not otherwise checked):
+on a FASCIA kill, CUTC[t] = the cost the cut block was charged; a strike of the patch last cut is asked
+max(X, CUTC[t]), and CUTC[t] loses 1/32 on each block it is asked. Trial 1: X is today's figure (the slot's last
+cost grown). Trial 2: X is the strike's own record.
+
+| scene, SAFE, 118,700 | `d36fe2b` | trial 1 | trial 2 |
+|---|---|---|---|
+| snare first, then the bell | 7 of 7 | 7 of 7 | 7 of 7 |
+| snare on every strike, 96 blocks | silent, KILLS 1 | silent, KILLS 1 | **3 ticks in 11 notes** (a retry each time CUTC has eased) |
+| two patches by turns, 96 blocks: KILLS | 6 | **2** | 2 |
+| 118,700 then 100,000 from block 26: snare back at | 26 | 26 | 44 (a retry's cut at block 23 sets it back) |
+| the poke above | 0 of 7 | 0 of 7 | 9 of 11 |
+
+Neither is the fix. Trial 1 is harmless and takes most of F65's ticks but leaves the poke; trial 2 trades the
+lock-out for a periodic tick, which is what the release review refused in F61. What both say for stage 2: the
+figure a strike needs is the patch's own dearest early block, kept per fingerprint and learned where the patch
+completes (at 100,000 the snare's is 159,064, a number the slot had and threw away at FSTRIKE_CAP's 108,000); a
+cut gives only "more than this". With that figure the snare is refused silently at 118,700 for as long as the
+entry stays there, admitted at 100,000, and no easing is needed, so nothing ticks and nothing deadlocks.
+
+## The owner's standing asks
+
+1. **Carry proven fixes across:** nothing of RIFT's has both passed the gate and held on a unit since the last
+   pass (v0.60 is in its gate). No handoff drafted.
+2. **Handoffs from DN2 mk2:** the F28/F30 handoff of today (10:32 ET) has no answer yet; F64 above is RIFT's
+   measurement for it, and the answer I would give is "take both". QA's ledger (last updated 12-14 19:21) still
+   shows the 12-05 "L2 tables" row open. `claude/HANDOFF-dn2mk2-to-stability-auditor-v106-table-floor-2026-12-15.md`
+   is addressed to DN2 mk2's audit passes, not this task; not taken up here.
+3. **S1 and S2:** neither has landed in RIFT. Nothing to compare.
+
+## Tools and data
+
+- `scripts/audit_page_slip.py`: DN2 mk2's `sharc_page_slip.py` for RIFT's image, with `--loads`.
+- `docs/audit/data/r24_fsingle_hooks.diff`: the hooks for `scripts/sharc_waverider_m5.py` at `d36fe2b`
+  (`FS_SPIKE`, `FS_POKE`, `FS_ALT`, `FS_NOTES`, `FS_TRACKS`, `FS_LATE`, `FS_CLOSED`, `FS_DT`; every block's COST,
+  WHOLE, CUTFP, FPW, KEPT, PERIOD, LIMIT, HARD under `FS_DEBUG`).
+- `docs/audit/data/r24_*.log`: every run above, the command in each file's first line; `r24_pageslip_*.log`.
+- `docs/audit/data/r24_period_band_trial.diff`, `r24_cutc_trial1.diff`, `r24_cutc_trial2.diff`: the three trials.
+- The container was fresh: the SHARC bench rebuilt in about ten minutes (no ColdFire side). Scratch worktrees at
+  `d36fe2b` (four) and `3ea878b`; nothing of them committed; one runner at a time; no helper agents.
+
+## Where this pass stopped, and what comes next
+
+- Findings F1 to F65. Undecided in `TAKEN-stability.md`: report 21's A1, F62 and F63 (render ahead, parked with
+  it), F64, F65. F61 was decided in `TAKEN-v0.60.md` (G-B1).
+- Not done, in order: F64 with a first late block the DSP makes itself (a scene with stock's tail run, not given),
+  and the same on GUARD LOOSE; the two-block strike record tried (F65's second point); CUTFP's clear tried; F65
+  with a held voice on a second track; then report 23's list for render ahead when `arch/ahead` moves again (F63's
+  cause, F62 on ORGAN); then direction 3 and the long task where the fifteenth report left it.

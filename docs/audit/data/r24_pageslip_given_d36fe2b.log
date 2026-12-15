@@ -1,0 +1,48 @@
+# scripts/audit_page_slip.py on RIFT's image at d36fe2b with --loads (see the lines 'given:')
+    given: 1.6: skipped passes 0
+    given: 1.6,1.458,1.368,1.205,1.109,1.018: skipped passes 1
+    given: 1.6,1.421,1.211,1.144: skipped passes 1
+    given: 1.2: skipped passes 0
+    given: 1.2,1.084,1.024: skipped passes 0
+    given: 1.4: skipped passes 0
+    given: 1.8: skipped passes 0
+stock:
+  [ok ] every block on time (0.65)             right (want right)
+  [ok ] one block of 1.5 frames                right (want right)
+  [ok ] one block of 2.2 frames                slipped (want slipped)
+  [ok ] one block of 3.2 frames                right (want right)
+  [ok ] 8 blocks of 1.10 in a row              right (want right)
+  [ok ] 12 blocks of 1.10 in a row             slipped (want slipped)
+  [ok ] 25 blocks of 1.10 in a row             right (want right)
+  [ok ] two blocks of 2.2, ten blocks apart    right (want right)
+  [ok ] given: 1.6                             right (want right)
+  [ok ] given: 1.6,1.458,1.368,1.205,1.109,1.018 slipped (want slipped)
+  [ok ] given: 1.6,1.421,1.211,1.144           slipped (want slipped)
+  [ok ] given: 1.2                             right (want right)
+  [ok ] given: 1.2,1.084,1.024                 right (want right)
+  [ok ] given: 1.4                             right (want right)
+  [ok ] given: 1.8                             right (want right)
+    given: 1.6: skipped passes 0
+    given: 1.6,1.458,1.368,1.205,1.109,1.018: skipped passes 1
+    given: 1.6,1.421,1.211,1.144: skipped passes 1
+    given: 1.2: skipped passes 0
+    given: 1.2,1.084,1.024: skipped passes 0
+    given: 1.4: skipped passes 0
+    given: 1.8: skipped passes 0
+build:
+  [ok ] every block on time (0.65)             right (want right)
+  [ok ] one block of 1.5 frames                right (want right)
+  [ok ] one block of 2.2 frames                slipped (want slipped)
+  [ok ] one block of 3.2 frames                right (want right)
+  [ok ] 8 blocks of 1.10 in a row              right (want right)
+  [ok ] 12 blocks of 1.10 in a row             slipped (want slipped)
+  [ok ] 25 blocks of 1.10 in a row             right (want right)
+  [ok ] two blocks of 2.2, ten blocks apart    right (want right)
+  [ok ] given: 1.6                             right (want right)
+  [ok ] given: 1.6,1.458,1.368,1.205,1.109,1.018 slipped (want slipped)
+  [ok ] given: 1.6,1.421,1.211,1.144           slipped (want slipped)
+  [ok ] given: 1.2                             right (want right)
+  [ok ] given: 1.2,1.084,1.024                 right (want right)
+  [ok ] given: 1.4                             right (want right)
+  [ok ] given: 1.8                             right (want right)
+PASS

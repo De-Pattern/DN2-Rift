@@ -1,0 +1,41 @@
+diff --git a/src/dnfw/perc/guard.py b/src/dnfw/perc/guard.py
+index 587bb51..1af5563 100644
+--- a/src/dnfw/perc/guard.py
++++ b/src/dnfw/perc/guard.py
+@@ -186,6 +186,7 @@ SSTAMP = 3                       # SILT's cost stamp (fascia.program: around(...
+                                  # with a deadline (SILT let in on a WHOLE measured while it waited was cut on every block: a buzz)
+ SKEPT_HALF = True                # v0.59 (the auditor's F48, Q-R-20): a kept SILT strike asked half its floor (kept_floor)
+ FKEPT_HALF = True                # v0.59 budget stage 2: a kept FASCIA strike expected at half (fascia.program.fascia_floor)
++CUTC_TRIAL = True
+ FSTRIKE_SAME = True              # v0.60 (REVIEW-v0.60 G-B1, F61): FSTRIKE_OWN only for a patch other than the one last cut
+ CUTFP = 0x200A7400               # v0.60: each slot's fingerprint of the FASCIA panel its voice was last cut on (16 words;
+ FPW = 0x200A7440                 # fascia.program.Layout.cutfp); FPW this slot's panel fingerprint this block (the walk)
+@@ -886,7 +887,16 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
+                     p.seti(4, 12)
+                     p.ldi(12, 0, 4, "the panel this slot was last cut on")
+                     p.ld(13, FPW)
+-                    p.if_(12, "NE", 13, lambda: p.e("R9 = PASS R11;"), kind="i")
++                    if CUTC_TRIAL:
++                        def same():            # (auditor's trial) the patch last cut: asked at least what its cut block
++                            p.ldi(12, 17, 4)   # was charged (CUTC[t]), which eases 1/32 each block it is asked
++                            p.iop(9, 11, "MAX", 12)   # (trial 2: and its own record; never the slot's last cost, another voice's)
++                            p.lsh(13, 12, -5)
++                            p.iop(12, 12, "-", 13)
++                            p.sti(17, 4, 12)
++                        p.if_(12, "NE", 13, lambda: p.e("R9 = PASS R11;"), same, kind="i")
++                    else:
++                        p.if_(12, "NE", 13, lambda: p.e("R9 = PASS R11;"), kind="i")
+                 else:
+                     p.e("R9 = PASS R11;")
+             p.ld(12, GSTAMP)
+@@ -1253,6 +1263,10 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
+                         p.seti(4, 9)
+                         p.ld(10, FPW)
+                         p.sti(0, 4, 10)
++                        if CUTC_TRIAL:
++                            p.iconst(10, COST_MASK)
++                            p.iop(10, 8, "AND", 10)
++                            p.sti(17, 4, 10)
+                     p.ld(10, GSTAMP)
+                     p.iconst(13, FSTAMP)
+                     p.if_(10, "EQ", 13, cut_on, kind="i")

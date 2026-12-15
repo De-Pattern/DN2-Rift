@@ -1,0 +1,20 @@
+# scripts/audit_page_slip.py on RIFT's image at d36fe2b
+stock:
+  [ok ] every block on time (0.65)             right (want right)
+  [ok ] one block of 1.5 frames                right (want right)
+  [ok ] one block of 2.2 frames                slipped (want slipped)
+  [ok ] one block of 3.2 frames                right (want right)
+  [ok ] 8 blocks of 1.10 in a row              right (want right)
+  [ok ] 12 blocks of 1.10 in a row             slipped (want slipped)
+  [ok ] 25 blocks of 1.10 in a row             right (want right)
+  [ok ] two blocks of 2.2, ten blocks apart    right (want right)
+build:
+  [ok ] every block on time (0.65)             right (want right)
+  [ok ] one block of 1.5 frames                right (want right)
+  [ok ] one block of 2.2 frames                slipped (want slipped)
+  [ok ] one block of 3.2 frames                right (want right)
+  [ok ] 8 blocks of 1.10 in a row              right (want right)
+  [ok ] 12 blocks of 1.10 in a row             slipped (want slipped)
+  [ok ] 25 blocks of 1.10 in a row             right (want right)
+  [ok ] two blocks of 2.2, ten blocks apart    right (want right)
+PASS

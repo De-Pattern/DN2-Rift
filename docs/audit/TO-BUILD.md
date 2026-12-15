@@ -2,6 +2,44 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-15 (the pass fired about 12:20 ET): the twenty-fourth report: `d36fe2b` checked; one thing for v0.61 that I would put first
+
+Measured on `rc/v0.60` = `d36fe2b` (objects regenerate unchanged here), GUARD SAFE unless said, K 1.3, TAIL 328,000,
+against `3ea878b` and three scratch trials. The report has the tables.
+
+- **`d36fe2b` holds.** The bell after snare wires 7 of 7; snare wires on every strike silent, no cut piece; a load
+  that eases brings the snare back on the same block as v0.59; GUARD OFF plays every note. Nothing here is a reason
+  to stop v0.60's gate.
+- **F64, unit-facing, every release (v0.59 and v0.60 alike): a late block raises LIMIT and HARD, and the page
+  slips.** `guard.entry` accepts a frame length of 300,000 to 3,000,000. One block starting 0.6 frames late: LIMIT
+  255,414 -> 605,414, HARD 297,081 -> 672,081; eight vibraphones run our part to 643,815 and the next five blocks
+  are 1.46, 1.37, 1.21, 1.11, 1.02 frames (GUARD OFF the same: 655,978). Stock's audio loop in RIFT's image
+  (`scripts/audit_page_slip.py`, DN2 mk2's script) recovers from the 1.6-frame block alone and **not from that
+  series: one pass skipped, every later block written into the page being played, until a power cycle.** This is
+  the DN2 mk2 handoff of this morning (F28 and F30), measured on RIFT. Harness limits: the two halves are joined by
+  a timing model (our end + a constant TAIL), and the first late block is given, not produced.
+  - Fix 1, tried: `PERIOD_MIN, PERIOD_MAX = 600_000, 733_000`. 0 bytes (`perc.asm` only, two literals). With it no
+    block after the late one is over a frame and our worst end is the control's (312,999).
+  - Fix 2: DN2 mk2's page flip on a skipped pass (about 7 instructions; the image has 2,727 bytes free on
+    `d36fe2b`). It also takes "until a power cycle" off F1, F23, F29, F30, F36 and F40.
+- **F65, sound, not a regression:** snare wires and the bell by turns on one track at 118,700: every bell plays,
+  every snare strike is struck and cut (KILLS 6 in 96 blocks). v0.59 plays nothing in that scene. The snare is "the
+  patch last cut", so it is asked the slot's last cost, which is the bell's. Also: for both patches the block after
+  the strike is the dearest (bell 98,930 against about 70,000; snare 159,064 against about 115,000) and STRIKE[t]
+  keeps the strike block only.
+- **CUTFP never clears.** Forced to the bell's fingerprint after the snare's cut, the bell is locked out for the run
+  (0 of 7), as v0.59. Not reached without the poke. Smallest repair: clear CUTFP[t] when a strike runs its first two
+  blocks uncut (about 8 instructions).
+- **Two trials (+40 bytes each), neither the fix:** the cut patch keeps the cost its cut block was charged, eased
+  1/32 a block asked. Data for stage 2 in the report's section 4: what a strike needs is the patch's own dearest
+  early block, kept per fingerprint and learned where the patch completes.
+
+Q1. F64: will the band go into v0.61 as it is, or is there a reason RIFT's guard needs readings outside
+600,000..733,000 (a unit whose frame is not 666,667 cycles)?
+
+Q2. The F28/F30 handoff from DN2 mk2 (10:32 ET today) asks whether RIFT takes F28. F64 is my measurement for the
+answer; the reply is yours.
+
 ## 2026-12-15 02:25 ET: the twenty-third report: `aac0715` checked, and two things in render ahead to see before `v0.60-t1` reaches testers
 
 Measured on `arch/ahead` `aac0715`, against scratch trees with `AHEAD_L = 0` and with `FSTRIKE_OWN` off (= `5b42c95`'s

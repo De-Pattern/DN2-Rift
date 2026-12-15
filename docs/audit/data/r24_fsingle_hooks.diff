@@ -1,0 +1,77 @@
+diff --git a/scripts/sharc_waverider_m5.py b/scripts/sharc_waverider_m5.py
+index 49afcb3..c4bba13 100644
+--- a/scripts/sharc_waverider_m5.py
++++ b/scripts/sharc_waverider_m5.py
+@@ -6336,17 +6336,39 @@ def step_fsingle(init, sound, machines) -> dict:
+         b_now = {"b": 0}
+         ends = []
+ 
++        _late = {int(x.split(":")[0]): float(x.split(":")[1]) for x in os.environ.get("FS_LATE", "").split(",") if x}
++        lens = []
++
+         def clock(r):
+-            base = (b_now["b"] + 1) * P
++            base = (b_now["b"] + 1) * P + b_now.get("off", 0)
+             r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+ 
+         def at_perc(r, E=E):
+-            if os.environ.get("FS_DEBUG") and b_now["b"] < 20:
+-                print(f"     b {b_now['b']} KILLS {m2.word(r.state, G.KILLS)}", flush=True)
++            if os.environ.get("FS_DEBUG"):
++                _t = int(os.environ.get("FS_DT", 0))
++                _w = lambda a_: m2.word(r.state, a_ + 4 * _t)
++                print(f"     b {b_now['b']} KILLS {m2.word(r.state, G.KILLS)} COST {_w(FSC_L.cost):#x} WHOLE {_w(FSC_L.whole):#x} STRIKE {_w(FSC_L.strikes):#x} CUTFP {_w(G.CUTFP):#x} FPW {m2.word(r.state, G.FPW):#x} KEPT {m2.word(r.state, G.KEPT):#x}", flush=True)
++            if os.environ.get("FS_POKE"):            # (auditor: "word:block:value", word one of COST WHOLE STRIKE CUTFP)
++                for _pk in os.environ["FS_POKE"].split(","):
++                    _n, _b, _v = _pk.split(":")
++                    if int(_b) == b_now["b"]:
++                        m2.poke(r.state, {"COST": FSC_L.cost, "WHOLE": FSC_L.whole, "STRIKE": FSC_L.strikes, "CUTFP": G.CUTFP}[_n], int(_v, 0))
++            if os.environ.get("FS_SPIKE"):           # (auditor: "b0:b1:E": those blocks enter at E)
++                _b0, _b1, _e2 = (int(x) for x in os.environ["FS_SPIKE"].split(":"))
++                if _b0 <= b_now["b"] <= _b1:
++                    E = _e2
+             if b_now["b"] > 0:
+                 ends.append(((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF))
++                if os.environ.get("FS_CLOSED"):      # (auditor: a block whose end + the tail passes P starts the next one late)
++                    _over = max(0, ends[-1] + TAILP - P)
++                    b_now["off"] = b_now.get("off", 0) + _over
++                    lens.append(round((P + _over) / P, 3))
++            if b_now["b"] in _late:                  # (auditor: this block starts FRAC frames late, whatever the cause)
++                b_now["off"] = b_now.get("off", 0) + int(_late[b_now["b"]] * P)
++            if os.environ.get("FS_DEBUG"):
++                print(f"     b {b_now['b']} PERIOD {m2.word(r.state, G.PERIOD)} LIMIT {m2.word(r.state, G.LIMIT)} HARD {m2.word(r.state, G.HARD)} last end {ends[-1] if ends else None}", flush=True)
+             m2.poke(r.state, G.TAIL, TAILP)
+-            base = (b_now["b"] + 1) * P
++            base = (b_now["b"] + 1) * P + b_now.get("off", 0)
+             m2.poke(r.state, G.MARK0, (base - E) & 0xFFFFFFFF)
+             m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+             m2.poke(r.state, sets, SMg.SETS_MAGIC)
+@@ -6368,11 +6390,19 @@ def step_fsingle(init, sound, machines) -> dict:
+                 pnl = (pt, 60.0, 1.0)
+             else:
+                 pnl = (first, 60.0, 1.0) if (heavy and b < strikes[1]) else bell
++                if os.environ.get("FS_ALT"):         # (auditor: the first patch and the bell on alternate strikes)
++                    pnl = (first, 60.0, 1.0) if ((b - 2) // every) % 2 == 0 else bell
++                if os.environ.get("FS_NOTES"):       # (auditor: the bell's note by strike)
++                    _ns = [float(x) for x in os.environ["FS_NOTES"].split(",")]
++                    pnl = (pnl[0], _ns[max(0, (b - 2) // every) % len(_ns)], 1.0)
+             if heavy == "pair":
+                 tr = {1: vib} if alone else {0: pnl, 1: vib}
+                 return fsc_frame(sound, machines, tr, trig=tuple(x for x in ((0,) if (b in strikes and not alone) else ()) + ((1,) if b == 1 else ())))
+-            return fsc_frame(sound, machines, {0: pnl}, trig=(0,) if b in strikes else ())
++            _nt = int(os.environ.get("FS_TRACKS", 1))
++            return fsc_frame(sound, machines, {t_: pnl for t_ in range(_nt)}, trig=tuple(range(_nt)) if b in strikes else ())
+         rr = run_blocks(init, fb, nb, extra_hooks=hooks)
++        if lens:
++            print("    fsingle block lengths (frames): " + " ".join(str(x) for x in lens), flush=True)
+         pair_bad, lag = None, 0
+         if heavy == "pair":
+             ra = run_blocks(init, lambda b: fb(b, alone=True), nb, extra_hooks=hooks)
+@@ -6404,6 +6434,7 @@ def step_fsingle(init, sound, machines) -> dict:
+                               "lock": " snare wires on every strike, HARD locked by turns",
+                               "pair": " snare wires on every strike beside a held vibraphone"}.get(heavy, " after a heavy strike" if heavy else "")
+         if os.environ.get("FS_DEBUG"):
++            print("    fsingle peaks: " + " ".join((f"{V.peak(rr['fsc'][b][0]['out']):.3g}" if (b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b]) else "-") for b in range(nb)), flush=True)
+             print("    fsingle heard: " + "".join("x" if h else "." for h in heard_b), flush=True)
+         out[key] = {"started": started, "strikes": len(judged), "worst_end": worst, "limit": P - TAILP}
+         checks[f"{key}: our part ends by P - TAIL on every block (worst {worst})"] = bool(rr["ok"] and worst is not None and worst <= P - TAILP)
