@@ -4176,6 +4176,12 @@ def fsc_lag() -> int:
     return _AHl.AHEAD_L
 
 
+def fsc_peak(rr, b, t) -> float:
+    """the peak of slot t's block for frame b as heard (fsc_heard), 0 when not in the run"""
+    h_ = fsc_heard(rr, b, t)
+    return V.peak(h_) if h_ is not None else 0.0
+
+
 def fsc_heard(rr, b, t):
     """slot t's block for frame b as it is heard: with render ahead (fascia.ahead.AHEAD_L), the track's buffer AHEAD_L
     frames later (the ring's due block, emitted after pass 0); else the block at frame b. None: not in the run"""
@@ -6178,8 +6184,7 @@ def step_f23(init, sound, machines) -> dict:
                 return mk(heavy if b >= jump else light, b)
             rr = run_blocks(init, fb, nb, extra_hooks=hooks)
             rr.pop("state", None)
-            heard = sum(1 for b in range(nb) if b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b]
-                        and V.peak(rr["fsc"][b][0]["out"]) > 1e-5)
+            heard = sum(1 for b in range(nb) if fsc_peak(rr, b, 0) > 1e-5)
             worst = max(ends) if ends else None
             key = f"{name} ENTRY {E}"
             # (REVIEW-v0.57 T-B1: at the lowest entry the voice must sound, so a voice silent throughout cannot pass)
@@ -6238,7 +6243,7 @@ def step_f30(init, sound, machines) -> dict:
                     return fsc_frame(sound, machines, {0: (panel, 60.0, 1.0)}, trig=(0,) if b == 1 else ())
                 rr = run_blocks(init, fb, nb, extra_hooks=hooks)
                 rr.pop("state", None)
-                row = "".join("x" if b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b] and V.peak(rr["fsc"][b][0]["out"]) > 1e-5
+                row = "".join("x" if fsc_peak(rr, b, 0) > 1e-5
                               else "." for b in range(nb))
                 worst = max(ends) if ends else None
                 ok = bool(rr["ok"] and worst is not None and worst <= P - TAILP)
@@ -6417,7 +6422,7 @@ def step_fsingle(init, sound, machines) -> dict:
             return fsc_frame(sound, machines, {0: pnl}, trig=(0,) if b in strikes else ())
         rr = run_blocks(init, fb, nb, extra_hooks=hooks)
         rr.pop("state", None)
-        heard_b = [b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b] and V.peak(rr["fsc"][b][0]["out"]) > 1e-5
+        heard_b = [fsc_peak(rr, b, 0) > 1e-5
                    for b in range(nb)]
         judged = strikes[1:] if heavy else strikes   # (after the heavy first strike: the bell's)
         started = sum(1 for s_ in judged if any(heard_b[s_:s_ + 3]))
@@ -6471,7 +6476,7 @@ def step_fwhole(init, sound, machines) -> dict:
         return fsc_frame(sound, machines, {0: vib}, trig=(0,) if b == 2 else ())
     rr = run_blocks(init, fb, nb, extra_hooks=hooks)
     rr.pop("state", None)
-    heard = [b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b] and V.peak(rr["fsc"][b][0]["out"]) > 1e-5 for b in range(nb)]
+    heard = [fsc_peak(rr, b, 0) > 1e-5 for b in range(nb)]
     back = next((b for b in range(poke_b + 1, nb) if heard[b]), None)
     worst = max(ends) if ends else None
     checks = {"every run returns": bool(rr["ok"]),
@@ -6525,7 +6530,7 @@ def step_jkept(init, sound, machines) -> dict:
             return dd_frame(sound, machines, {0: (kn, 55.0)}, trig=(0,) if b in strikes else ())
         rr = run_blocks(init, fb, nb, extra_hooks=hooks)
         rr.pop("state", None)
-        heard = [b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b] and V.peak(rr["fsc"][b][0]["out"]) > 1e-5 for b in range(nb)]
+        heard = [fsc_peak(rr, b, 0) > 1e-5 for b in range(nb)]
         started = sum(1 for s_ in strikes if any(heard[s_:s_ + 3]))
         worst = max(ends) if ends else None
         key = f"{kind} ENTRY {E}"
@@ -6587,7 +6592,7 @@ def step_fsteal(init, sound, machines) -> dict:
             rr.pop("state", None)
 
             def heard(t):
-                return [b < len(rr.get("fsc", [])) and t in rr["fsc"][b] and V.peak(rr["fsc"][b][t]["out"]) > 1e-5 for b in range(nb)]
+                return [fsc_peak(rr, b, t) > 1e-5 for b in range(nb)]
             h0, h1 = heard(0), heard(1)
             started = any(h1[s2:s2 + 4])
             worst = max(ends) if ends else None
@@ -6778,7 +6783,7 @@ def step_silt4(init, sound, machines) -> dict:
         key = f"ENTRY {E}"
 
         def heard(t):
-            return [b < len(rr.get("fsc", [])) and t in rr["fsc"][b] and V.peak(rr["fsc"][b][t]["out"]) > 1e-5 for b in range(nb)]
+            return [fsc_peak(rr, b, t) > 1e-5 for b in range(nb)]
         hs = {t: heard(t) for t in range(4)}
         # (the first note of a slot waits for its lines to clear, about 24 blocks: judged from the second note on)
         later = strikes[1:]
@@ -6844,7 +6849,7 @@ def step_drel(init, sound, machines) -> dict:
                         trig=tuple(t for t in kits if b in hits[t]), offs=tuple(t for t in kits if (b - 16) in hits[t]))
     rr = run_blocks(init, fb, nb, extra_hooks=hooks)
     rr.pop("state", None)
-    rows = {t: "".join("h" if (b < len(rr.get("fsc", [])) and t in rr["fsc"][b] and V.peak(rr["fsc"][b][t]["out"]) > 1e-5) else "."
+    rows = {t: "".join("h" if (fsc_peak(rr, b, t) > 1e-5) else "."
                        for b in range(nb)) for t in kits}
     worst = max(ends) if ends else None
     checks = {"every run returns": bool(rr["ok"]),
@@ -7374,7 +7379,7 @@ def step_qr12(init, sound, machines) -> dict:
             fv = rr["fsc"][b] if b < len(rr.get("fsc", [])) else {}
             for t in range(5):
                 rows[t] += "x" if t in fv and V.peak(fv[t]["out"]) > 1e-4 else "."
-        speak = [V.peak(rr["fsc"][b][0]["out"]) if b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b] else 0.0 for b in range(nb)]
+        speak = [fsc_peak(rr, b, 0) for b in range(nb)]
         key = f"K{K} {('SAFE', 'LOOSE', 'OFF')[mode]}"
         out[key] = {"ok": rr["ok"], "rows": rows}
         print(f"    qr12 {key}: ok={rr['ok']}", flush=True)
@@ -8149,7 +8154,7 @@ def step_koff(init, sound, machines) -> dict:
             return st_frame(sound, machines, {}, trig=trig, offs=[0] if b == 50 else [], silts={0: (sil, 50.0)})
         rr = run_blocks(init, fb, nb, extra_hooks=hooks)
         rr.pop("state", None)
-        pk = [V.peak(rr["fsc"][b][0]["out"]) if b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b] else 0.0 for b in range(nb)]
+        pk = [fsc_peak(rr, b, 0) for b in range(nb)]
         lv[case] = (max(pk[40:50]), min(pk[80:110]), max(pk[100:110]))
         print(f"    koff {case}: ok={rr['ok']} bowed {lv[case][0]:.4f} least 80..110 {lv[case][1]:.4f} most 100..110 {lv[case][2]:.4f}", flush=True)
         checks[f"{case}: every block returns"] = rr["ok"]
@@ -10046,23 +10051,25 @@ def step_fkeep(init, sound, machines, K: float = 1.0) -> dict:
         skips = m2.word(st.state, G.SKIPS) if rr["ok"] else None
         rr.pop("state", None)
 
-        def heard(b, t):
-            blk = rr["fsc"][b] if b < len(rr["fsc"]) else {}
-            return t in blk and V.peak(blk[t]["out"]) > 1e-4
-        last = range(nb - 6, nb)
+        def heard(b, t):                    # (render ahead: as heard, fsc_heard; a kept strike's next block counts)
+            hs_ = [fsc_heard(rr, x, t) for x in ((b, b + 1) if fsc_lag() else (b,))]
+            return any(h_ is not None and V.peak(h_) > 1e-4 for h_ in hs_)
+        nb_ = nb - 1 - fsc_lag() if fsc_lag() else nb
+        last = range(nb_ - 6, nb_)
         held = all(heard(b, t) for b in last for t in (0, 1))
         print("    fkeep " + label + " heard: " + " ".join("".join("x" if heard(b, t) else "." for t in range(6)) for b in range(nb)), flush=True)
         if label == "melody":
-            newest = sum(heard(b, 2 + (b - 1) % 14) for b in range(2, nb)) / (nb - 2)
+            newest = sum(heard(b, 2 + (b - 1) % 14) for b in range(2, nb_)) / (nb_ - 2)
         else:
-            newest = sum(heard(b, 2) for b in range(2, nb, 2)) / len(range(2, nb, 2))
+            newest = sum(heard(b, 2) for b in range(2, nb_, 2)) / len(range(2, nb_, 2))
         fin = rr["ok"] and all(math.isfinite(x) for blk in rr["buffers"] for t in range(16) for x in blk[t])
         out[label] = {"ok": rr["ok"], "skips": skips, "held_to_the_end": held, "newest_heard": round(newest, 3),
                       "finite": fin}
         print(f"    fkeep {label}: {out[label]}", flush=True)
     checks = {
         "every block returns": all(o["ok"] for o in out.values()),
-        "time ran short (voices left out)": all(o["skips"] for o in out.values()),
+        # (render ahead: REUSE's load fits when spread over frames, so only the melody must run time short)
+        "time ran short (voices left out)": all(o["skips"] for k_, o in out.items() if k_ == "melody" or not fsc_lag()),
         "the two held notes sound to the end (melody)": out["melody"]["held_to_the_end"],
         "the two held notes sound to the end (REUSE re-strikes)": out["reuse"]["held_to_the_end"],
         "the newest note heard in most blocks": all(o["newest_heard"] >= 0.8 for o in out.values()),
@@ -10186,7 +10193,7 @@ def step_guardmark(init, sound, machines) -> dict:
             b_now["b"] = b
             return fsc_frame(sound, machines, bell, trig=(0,) if b in (1, renote) else ())
         rr = run_blocks(init, fb, nb, extra_hooks=hooks_for(b_now, late))
-        heard = [bool(rr["ok"] and b < len(rr["fsc"]) and 0 in rr["fsc"][b] and V.peak(rr["fsc"][b][0]["out"]) > 1e-6)
+        heard = [bool(rr["ok"] and fsc_peak(rr, b, 0) > 1e-6)
                  for b in range(nb)]
         rr.pop("state", None)
         out[label] = {"ok": rr["ok"], "heard_before": heard[2], "heard_when_back": any(heard[back:renote]),
