@@ -43,9 +43,12 @@ assert R * 32 <= RING_OFF and RING_OFF + R * 128 <= SLOT
 DEBUG_LOG = False                              # a debug build only (no room in fascia.asm's span with DEAD_GATES on)
 LOGP = AH + 0x30
 LOG = AH + 0x10000
-OTHER_PASS = 0                                 # the pass the walk's other slots (the FX machines) run in: pass 0, at their
-                                               # walk place as with L 0 (12-15: in pass 1, after the due blocks, CONTACT was
-                                               # starved under load, its output gone; its sources are what it read, as v0.59)
+OTHER_PASS = 1                                 # the pass the walk's other slots run in, after the emit: their walk cost
+                                               # out of pass 0's way (12-15: in pass 0, fsteal's new note at ENTRY 180,000
+                                               # beside a held one no longer started)
+FX_TYPES = (24, 27, 28)                        # PLATEAU, CONTACT, CHORUS: the FX machines run in pass 0, at their walk
+                                               # place as with L 0 (12-15: after the due blocks, CONTACT was left out on
+                                               # every block under load, its output gone; their sources are what they read)
 STRIKE_EST = 108_000                           # a strike ahead is expected at least this (FASCIA's floor)
 FRAME = 0x25C48C
 TRIG_W, OFF_W = FRAME + 0x20, FRAME + 0x24       # masks 32/34 (the note) and 36/38 (the note-off); 40/42 only stock reads
@@ -339,9 +342,12 @@ def slot(p, t_word: int, cost: int, nxt: str) -> None:
         p.e("COMP(R8, R9);")
         p.jump("GT", nxt)
         p.jump("", go)
-    p.place(other)                               # not a walk machine: pass 1 only, right after the emit (12-15: in the
-    p.ld(6, PASS)                                # last pass the ahead work came first, and CONTACT was left out more)
+    p.place(other)                               # not a walk machine: an FX machine in pass 0, any other in OTHER_PASS
+    p.ld(6, PASS)
     p.iconst(12, OTHER_PASS)
+    for fx_ in FX_TYPES:
+        p.iconst(13, fx_)
+        p.if_(2, "EQ", 13, lambda: p.iconst(12, 0), kind="i")
     p.e("COMP(R6, R12);")
     p.jump("NE", nxt)
     done = p.label("ahdone")
