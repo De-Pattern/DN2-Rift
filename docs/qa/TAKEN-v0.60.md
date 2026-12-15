@@ -31,3 +31,13 @@ until the next cut). fsingle on stab/v0.60: every bell row 7 of 7 (118,000, 118,
 snare wires on every strike at 118,700: 0 started, **0 cut pieces** (silent, as v0.59); all rows' worst end under
 P - TAIL. Memory: CUTFP and FPW at 0x200a7400..0x200a7444, reviewed into docs/memmap-footprint.json.
 G-B1 is taken this way; G-C1 (SAFE and LOOSE equal on a strike of a different patch) stands as a note for the manual.
+
+## REVIEW-v0.60 second pass (qa/v0.60, ebe29487/ed4b4cb6), decided 2026-12-15 15:10 ET
+
+| item | decision | why |
+|---|---|---|
+| 2G-B1 the fingerprint is of the modulated frame (LFO, slides, locks make a heavy patch "another") | **taken** as the reviewer proposed: the fingerprint is the six choice controls' options ((knob n) >> 7: TYPA, TYPB, BODA, BODB, CTYP, XMOD) and one "not 0" bit each for DUST, TZFM, CLIK, FDBK, BUZZ, WATR. fsingle gains "HARD and TUNE moving every block" and "HARD locked by turns": 0 cut pieces in both | an LFO's wobble inside an option, or any continuous control, no longer reads as a new patch |
+| 2G-B2 the window took in other machines' slots | **taken**: only FASCIA's own control words are read (their slots, half by half) | |
+| 2T-B1 the two-track row and G-C2's STRATA scene not in the tree; no negative control | **two-track row taken**: fsingle "beside a held vibraphone": every vibraphone block equals its run alone at one lag after the first strike (the first strike has no record and can leave it out once; it then runs that block late, never crushed). **STRATA scene and the rule-off control deferred to v0.61** (each is a gate part's run of ~10 minutes; the rule-off control needs second objects) | |
+| 2G-C1 cost a FASCIA slot a block | **noted**: now about 180 instructions (12 controls through two leaves) a FASCIA slot a block, about 0.03 % of the frame each; computing it only on a strike or a cut block is for v0.61 (the cut is found after the voice ran) | small against the 114-cycle margins the release is about, but measured, not hidden |
+| 2G-C2 a sum confuses traded values | moot: the fingerprint is now packed fields, not a sum | |

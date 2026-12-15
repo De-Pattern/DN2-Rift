@@ -6326,8 +6326,12 @@ def step_fsingle(init, sound, machines) -> dict:
     # finish in the frame: each note either starts or is silent, never a cut piece; with FSTRIKE_OWN and no
     # guard.STRIKE_SILENT each note was a two-block tick)
     runs += [(118_700, "every")] if not os.environ.get("FS_E") else []
-    if os.environ.get("FS_HEAVY"):                   # (debug: one heavy run at that entry)
-        runs = [(int(os.environ["FS_HEAVY"]), True)]
+    # (v0.60, REVIEW-v0.60's second pass 2G-B1 and 2T-B1: the same with its continuous controls moving every block, as
+    # an LFO does (HARD and TUNE, outside the fingerprint), and with HARD locked differently on alternate strikes; and a
+    # vibraphone held on track 1 beside it, every one of its blocks equal to its run alone after the first strike's)
+    runs += [(118_700, "lfo"), (118_700, "lock"), (118_700, "pair")] if not os.environ.get("FS_E") else []
+    if os.environ.get("FS_HEAVY"):                   # (debug: one heavy run at that entry; FS_KIND every/lfo/lock/pair)
+        runs = [(int(os.environ["FS_HEAVY"]), os.environ.get("FS_KIND") or True)]
     for E, heavy in runs:
         b_now = {"b": 0}
         ends = []
@@ -6350,11 +6354,43 @@ def step_fsingle(init, sound, machines) -> dict:
         hooks = {dsp.PERC_SW: at_perc}
         hooks.update({s_: clock for s_ in sites})
 
-        def fb(b):
+        vib = (fsc_audition()["03_vibraphone"][0], 67.0, 1.0)
+
+        def fb(b, heavy=heavy, alone=False):
             b_now["b"] = b
-            pnl = (first, 60.0, 1.0) if (heavy == "every" or (heavy and b < strikes[1])) else bell
+            if heavy in ("every", "lfo", "lock", "pair"):
+                pt = dict(first)
+                if heavy == "lfo":
+                    pt["HARD"] = 100 + (b % 16)
+                    pt["TUNE"] = 64 + (b % 9)
+                elif heavy == "lock":
+                    pt["HARD"] = 115 if (b // every) % 2 else 90
+                pnl = (pt, 60.0, 1.0)
+            else:
+                pnl = (first, 60.0, 1.0) if (heavy and b < strikes[1]) else bell
+            if heavy == "pair":
+                tr = {1: vib} if alone else {0: pnl, 1: vib}
+                return fsc_frame(sound, machines, tr, trig=tuple(x for x in ((0,) if (b in strikes and not alone) else ()) + ((1,) if b == 1 else ())))
             return fsc_frame(sound, machines, {0: pnl}, trig=(0,) if b in strikes else ())
         rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        pair_bad, lag = None, 0
+        if heavy == "pair":
+            ra = run_blocks(init, lambda b: fb(b, alone=True), nb, extra_hooks=hooks)
+            def blk(r_, b):
+                f_ = r_.get("fsc", [])
+                return list(f_[b][1]["out"]) if b < len(f_) and 1 in f_[b] else None
+            # (the first strike has no record: struck at the floor and cut, it can leave the vibraphone out once, which
+            # then runs that block late (a held voice is paused, not lost). After it, every block must be the run
+            # alone's at one lag: never crushed, never a second gap)
+            after = [b for b in range(strikes[0] + 3, nb - 2)]
+            lag = max((0, 1, 2), key=lambda d: sum(blk(rr, b) == blk(ra, b - d) for b in after))
+            pair_bad = [b for b in after if blk(rr, b) != blk(ra, b - lag)]
+            if os.environ.get("FS_DEBUG"):
+                pk = lambda x: (f"{V.peak(x):.3g}" if x is not None else "-")
+                print("    pair vib alone: " + " ".join(pk(blk(ra, b)) for b in range(min(nb, 16))), flush=True)
+                print("    pair vib pair : " + " ".join(pk(blk(rr, b)) for b in range(min(nb, 16))), flush=True)
+                f0 = lambda b: (rr["fsc"][b][0]["out"] if b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b] else None)
+                print("    pair snare    : " + " ".join(pk(f0(b)) for b in range(min(nb, 16))), flush=True)
         rr.pop("state", None)
         heard_b = [b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b] and V.peak(rr["fsc"][b][0]["out"]) > 1e-5
                    for b in range(nb)]
@@ -6364,13 +6400,17 @@ def step_fsingle(init, sound, machines) -> dict:
         started = sum(1 for s_ in judged if sum(heard_b[s_:s_ + 6]) >= 4)
         ticks = sum(1 for s_ in judged if 0 < sum(heard_b[s_:s_ + 6]) < 4)
         worst = max(ends) if ends else None
-        key = f"ENTRY {E}" + (" snare wires on every strike" if heavy == "every" else " after a heavy strike" if heavy else "")
+        key = f"ENTRY {E}" + {"every": " snare wires on every strike", "lfo": " snare wires on every strike, HARD and TUNE moving",
+                              "lock": " snare wires on every strike, HARD locked by turns",
+                              "pair": " snare wires on every strike beside a held vibraphone"}.get(heavy, " after a heavy strike" if heavy else "")
         if os.environ.get("FS_DEBUG"):
             print("    fsingle heard: " + "".join("x" if h else "." for h in heard_b), flush=True)
         out[key] = {"started": started, "strikes": len(judged), "worst_end": worst, "limit": P - TAILP}
         checks[f"{key}: our part ends by P - TAIL on every block (worst {worst})"] = bool(rr["ok"] and worst is not None and worst <= P - TAILP)
-        if heavy == "every":
+        if heavy in ("every", "lfo", "lock", "pair"):
             checks[f"{key}: no note is a cut piece ({ticks} of {len(judged)})"] = ticks == 0
+            if heavy == "pair":
+                checks[f"{key}: the vibraphone's every block as alone (lag {lag}), after the first strike's ({pair_bad[:6]})"] = not pair_bad
         elif E <= int(os.environ.get("FS_ALL_TO", 126_000)):
             checks[f"{key}: every note starts ({started} of {len(judged)})"] = started == len(judged)
         print(f"    fsingle {key}: started {started}/{len(judged)}, cut pieces {ticks}, worst end {worst} (limit {P - TAILP})", flush=True)

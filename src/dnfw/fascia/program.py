@@ -4130,23 +4130,60 @@ class FP(Gen):
         p.sti(0, 1, 0)
 
 
-PANEL_LO = 168 + 2 * min(v[1] for v in FM.SLOTS.values())     # the panel's frame bytes (offset in a track's frame)
-PANEL_HI = 168 + 2 * max(v[1] for v in FM.SLOTS.values()) + 2
+FP_CHOICES = ("TYPA", "TYPB", "BODA", "BODB", "CTYP", "XMOD")      # v0.60: what decides a strike's weight, decoded
+FP_ONS = ("DUST", "TZFM", "CLIK", "FDBK", "BUZZ", "WATR")          # and the stages that switch on from 0
 
 
 def panel_fp(p, t_word: int) -> None:
-    """v0.60 (REVIEW-v0.60 G-B1): guard.FPW = a fingerprint of slot t's FASCIA panel this block (the sum of the frame
-    words its 32 knobs sit in), so the guard can tell the patch a voice was cut on from another. Clobbers R8..R13, I1"""
+    """v0.60 (REVIEW-v0.60 G-B1; the second pass's 2G-B1/2G-B2): guard.FPW = slot t's patch, as far as a strike's weight
+    goes: each of FP_CHOICES as the option it picks ((knob n) >> 7, the model's choice(), so an LFO's wobble inside an
+    option does not move it), 4 bits each, and one bit each for FP_ONS not 0. Only FASCIA's own control words are read
+    (the second pass's 2G-B2: the old window took in other machines' slots). Two leaves (fpw: a control's frame value,
+    fpo: its option), fascia.asm's room. Clobbers R0..R13, F4..F6, I1"""
     from ..perc import guard as G
+
+    def fpw():                                  # R4 = the frame value at byte R1 (its half), at least 0; R2, R12, I1
+        p.iconst(12, 2)
+        p.iop(2, 1, "AND", 12)
+        p.iconst(12, -4)
+        p.iop(1, 1, "AND", 12)
+        p.seti(1, 1)
+        p.ldi(4, 0, 1)
+        p.ifz(2, "NE", lambda: p.lsh(4, 4, -16))
+        p.iconst(12, 0xFFFF)
+        p.iop(4, 4, "AND", 12)
+        p.lsh(4, 4, -8)
+        p.iconst(12, 0)
+        p.iop(4, 4, "MAX", 12)
+
+    def fpo():                                  # R4 = the option of value R4: knob = v F6 + 0.502, (knob F5) >> 7
+        p.iconst(12, 0)
+        p.float_(4, 4, 12)
+        p.fop(4, 4, "*", 6)
+        p.fconst(6, 0.502)
+        p.fop(4, 4, "+", 6)
+        p.trunc(4, 4)
+        p.iconst(12, -7)
+        p.float_(4, 4, 12)
+        p.fop(4, 4, "*", 5)
+        p.trunc(4, 4)
     p.ld(9, t_word)
-    PP.t146(p, 10, 9)
-    p.iconst(11, (FRAME + PANEL_LO) & ~3)
-    p.iop(10, 11, "+", 10)
-    p.iconst(12, -4)
-    p.iop(10, 10, "AND", 12)
-    p.seti(1, 10)
-    p.iconst(8, 0)
-    p.loop_r(10, (PANEL_HI - (PANEL_LO & ~3) + 3) // 4 + 1, lambda: (p.ldpost(9, 1), p.iop(8, 8, "+", 9)), one=11)
+    PP.t146(p, 0, 9)                            # R0 = 146 t: the track's frame
+    p.iconst(8, 0)                              # R8: the fingerprint
+    for c in FP_CHOICES + FP_ONS:
+        _rid, slot, _lo, top = FM.SLOTS[c]
+        p.iconst(12, FRAME + 168 + 2 * slot)
+        p.iop(1, 12, "+", 0)
+        p.call("fpw", fpw)
+        p.iconst(12, top if c in FP_CHOICES else 1)
+        p.iop(4, 4, "MIN", 12)                  # (an "on": not 0 is 1)
+        if c in FP_CHOICES:
+            assert top in (100, 120) and len(FM.CHOICES[c]) <= 16
+            p.fconst(6, 254.0 / (2 * top))
+            p.fconst(5, float(len(FM.CHOICES[c])))
+            p.call("fpo", fpo)
+        p.lsh(8, 8, 4 if c in FP_CHOICES else 1)
+        p.iop(8, 8, "OR", 4)
     p.st(G.FPW, 8)
 
 
