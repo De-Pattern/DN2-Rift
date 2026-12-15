@@ -1042,6 +1042,19 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             st_free, _ = sx(38, struct.pack("<HI", 9999, 0))
             exp["free_refused"] = st_free == 1
             exp["no_writes"] = long("smp_lib_writes") == w0
+        # v0.61 (link 13): TIMING (40) gives 100 bytes, the slots' largest costs since the last TIMING, then clears
+        # them; it reads only (the owner's calibration page)
+        exp["timing"] = False
+        if "smp_tv_max" in syms and "smp_tv" in syms:
+            machine.write(syms["smp_tv_max"], struct.pack(">16H", *range(0x101, 0x111)))
+            machine.write(syms["smp_tv"] + 2 * 7, struct.pack(">H", 0x4321))     # unit 23, slot 0's last cost
+            w0 = long("smp_lib_writes")
+            st_t, tm = sx(40)
+            st_t2, tm2 = sx(40)
+            exp["timing"] = (st_t == 0 and len(tm) == 100 and struct.unpack_from(">16H", tm, 68) == tuple(range(0x101, 0x111))
+                             and struct.unpack_from(">H", tm, 8 + 2 * 7)[0] == 0x4321
+                             and st_t2 == 0 and struct.unpack_from(">16H", tm2, 68) == (0,) * 16
+                             and long("smp_lib_writes") == w0)
         out["export"] = exp
         names = [lst[4 + 31 * j + 7:4 + 31 * j + 31].split(b"\0")[0].decode() for j in range(4)] if lst else []
         wrote = sorted(disk)
