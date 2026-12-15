@@ -1,0 +1,24 @@
+step 3mswitch: a one-note pattern while the track's machine switches FASCIA / stock: every FASCIA turn heard, loaded late too (a tester's v0.48 video; stabilization)
+      frame 27: the runner's tap of track 4 peak 0.52108
+      frame 28: the runner's tap of track 4 peak 0.43338
+      frame 29: the runner's tap of track 4 peak 0.19532
+      frame 30: the runner's tap of track 4 peak 0.00000
+      frame 31: the runner's tap of track 4 peak 0.01934
+      frame 32: the runner's tap of track 4 peak 0.04980
+      frame 33: the runner's tap of track 4 peak 0.07891
+      frame 34: the runner's tap of track 4 peak 0.09339
+      frame 35: the runner's tap of track 4 peak 0.09390
+      frame 36: the runner's tap of track 4 peak 0.08120
+      frame 37: the runner's tap of track 4 peak 0.04547
+      frame 38: the runner's tap of track 4 peak 0.09504
+    ahead switch audit L 0 GUARD SAFE K 1 (FASCIA 08_glass_harmonica note 43.0 held on track 4, to STRATA at block 30, struck 0 blocks later): the buffer read at the next frame's start equals the runner's tap on 0 of 25 held blocks; the held note's peak 0.06240, its largest sample-to-sample step 0.01618; the largest step across a block boundary around the change +0.01210 at block 28 (0.7 x the note's own slope, 0.19 of its peak)
+      b 25: first +0.01769 last +0.02739 peak 0.02739 step in +0.00728 largest step inside 0.00882
+      b 26: first +0.03568 last +0.02574 peak 0.04180 step in +0.00829 largest step inside 0.01468
+      b 27: first +0.03751 last +0.01801 peak 0.04609 step in +0.01177 largest step inside 0.01715
+      b 28: first +0.03011 last +0.00066 peak 0.03855 step in +0.01210 largest step inside 0.01654
+      b 29: first +0.00483 last -0.02723 peak 0.02723 step in +0.00418 largest step inside 0.00807
+      b 30 <- the change: first -0.01803 last -0.00000 peak 0.01803 step in +0.00920 largest step inside 0.00719
+      b 31: first +0.00000 last +0.00048 peak 0.00048 step in +0.00000 largest step inside 0.00003
+      b 32: first +0.00073 last +0.00242 peak 0.00242 step in +0.00025 largest step inside 0.00025
+      b 33: first +0.00357 last +0.00528 peak 0.00528 step in +0.00114 largest step inside 0.00134
+  PASS  (78 s; report: out/waverider/m5_report.json)

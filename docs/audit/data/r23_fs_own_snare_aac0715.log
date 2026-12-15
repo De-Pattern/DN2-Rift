@@ -1,0 +1,19 @@
+step 3fsingle: a tester's unit (2026-12-11): one FASCIA track, VOICES 1, a note every 8 blocks at a unit-like entry and tail: every note starts where the frame has room for it under HARD; our part ends by P - TAIL (v0.58)
+    fsingle heard: ..xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..
+    fsingle peaks: 0 0 0.521 0.146 0.115 0.0761 0.058 0.049 0.142 0.168 0.054 0.521 0.146 0.115 0.0761 0.058 0.049 0.142 0.12 0.521 0.146 0.115 0.0761 0.058 0.049 0.142 0.12 0.521 0.146 0.115 0.0761 0.058 0.049 0.142 0.12 0.521 0.146 0.115 0.0761 0.058 0.049 0.142 0.12 0.521 0.146 0.115 0.0761 0.058 0.049 0.142 0.12 0.521 0.146 0.115 0.0761 0.058 0.049 0.142 0.12 0.521 0.146 0.115 0 0
+    fsingle ENTRY 100000: started 8/8, worst end 301418 (limit 338667)
+    fsingle heard: ..........xx......xx......xx......xx......xx......xx......xx....
+    fsingle peaks: 0 0 0 0 0 0 0 0 0 0 0.137 0.0171 0 0 0 0 0 0 0.137 0.0171 0 0 0 0 0 0 0.137 0.0171 0 0 0 0 0 0 0.137 0.0171 0 0 0 0 0 0 0.137 0.0171 0 0 0 0 0 0 0.137 0.0171 0 0 0 0 0 0 0.137 0.0171 0 0 0 0
+    fsingle ENTRY 118700: started 7/8, worst end 314658 (limit 338667)
+    fsingle heard: ................................................................
+    fsingle peaks: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+    fsingle ENTRY 134000: started 0/8, worst end 318756 (limit 338667)
+    fsingle heard: ................................................................
+    fsingle peaks: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+    fsingle ENTRY 150000: started 0/8, worst end 324479 (limit 338667)
+  PASS  ENTRY 100000: our part ends by P - TAIL on every block (worst 301418)
+  PASS  ENTRY 118700: our part ends by P - TAIL on every block (worst 314658)
+  PASS  ENTRY 134000: our part ends by P - TAIL on every block (worst 318756)
+  PASS  ENTRY 150000: our part ends by P - TAIL on every block (worst 324479)
+  PASS  (332 s; report: out/waverider/m5_report.json)
+rc 0

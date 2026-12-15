@@ -41,7 +41,7 @@ A = dict(K=float(opt("--k", "1.3")), tail=int(opt("--tail", "328000")), gmode=in
          spike=[int(x) for x in _sp.split(":")[0].split(",")] if _sp else [], spike_e=int(_sp.split(":")[1]) if _sp else 0,
          every=[int(x) for x in _ev.split(":")] if _ev else [],
          poke=[(w, int(b), int(t), int(v)) for w, b, t, v in (x.split(":") for x in opt("--poke", "").split(",") if x)],
-         patch=opt("--patch", "03_vibraphone"), verbose=int(opt("--verbose", "1")), mem=int(opt("--mem", "0")))
+         patch=opt("--patch", "03_vibraphone"), patch1=opt("--patch1", ""), dump=[int(x) for x in opt("--dump", "").split(":") if x], verbose=int(opt("--verbose", "1")), mem=int(opt("--mem", "0")))
 OUT, REPO = opt("--json", ""), pathlib.Path(opt("--repo", "."))
 sys.path.insert(0, str(REPO / "scripts")); sys.path.insert(0, str(REPO / "src"))
 import sharc_waverider_m5 as M  # noqa: E402
@@ -58,6 +58,7 @@ def step_aud_ahead(init, sound, machines):
     sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
     sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
     vib = fsc_audition()[a["patch"]][0]
+    vib1 = fsc_audition()[a["patch1"]][0] if a["patch1"] else vib      # --patch1 (2026-12-15): track 1's own patch
     nb, gap, gate = a["nb"], a["gap"], a["gate"]
     strikes = {t: ([] if a["idle"] else [s for i, s in enumerate(range(2, nb - 4, gap)) if i % 2 == t]) for t in (0, 1)}
     notes = {0: 60.0, 1: 67.0}
@@ -112,7 +113,7 @@ def step_aud_ahead(init, sound, machines):
             b_now["b"] = b
             tr = tuple(t for t in (0, 1) if b in strikes[t])
             of = tuple(t for t in (0, 1) if b - gate in strikes[t])
-            return fsc_frame(sound, machines, {0: (vib, notes[0], 1.0), 1: (vib, notes[1], 1.0)}, trig=tr, offs=of)
+            return fsc_frame(sound, machines, {0: (vib, notes[0], 1.0), 1: (vib1, notes[1], 1.0)}, trig=tr, offs=of)
         rr = run_blocks(init, fb, nb, extra_hooks=hooks)
         outs = {t: [np.asarray(rr["fsc_real"][b][t] if b < len(rr.get("fsc_real", [])) and t in rr["fsc_real"][b] else [0.0] * BLOCK, np.float32)
                     for b in range(nb)] for t in (0, 1)}
@@ -159,6 +160,13 @@ def step_aud_ahead(init, sound, machines):
         for t in (0, 1):
             print(f"      track {t} blocks : {''.join(verdict[t])}", flush=True)
             print(f"      track {t} C      : {res[f'ENTRY {E}']['C'][t]}", flush=True)
+        if a["dump"]:                              # --dump B0:B1: each track's peak, reference and got, and which reference block each got block equals
+            b0_, b1_ = a["dump"]
+            for t in (0, 1):
+                for b in range(b0_, min(b1_, nb)):
+                    eq = [j for j in range(-3, 8) if 0 <= b - j < nb and np.array_equal(got[t][b], ref[t][b - j])]
+                    print(f"      dump t{t} b{b:3d}: ref peak {V.peak(ref[t][b]):.4g}  got peak {V.peak(got[t][b]):.4g}  got == ref[b - j] for j in {eq}"
+                          f"  maxdiff {float(np.max(np.abs(got[t][b] - ref[t][b]))):.3g}", flush=True)
         if a["mem"]:
             hb = [b for b in sorted(rows) if "mem" in rows[b] and b >= nb - 12]
             av = {k_: sum(rows[b]["mem"][k_] for b in hb) / max(1, len(hb)) for k_ in AUD_MEM}

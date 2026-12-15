@@ -1,0 +1,21 @@
+step 3mswitch: a one-note pattern while the track's machine switches FASCIA / stock: every FASCIA turn heard, loaded late too (a tester's v0.48 video; stabilization)
+      frame 27: the runner's tap of track 4 peak 0.52108; after it the slot's ring entries' peaks (entry = frame & 3) ['0.52108', '0.26714', '0.52108', '0.52108'], backlog 0; the entry emitted this frame is 1
+      frame 28: the runner's tap of track 4 peak 0.52108; after it the slot's ring entries' peaks (entry = frame & 3) ['0.52108', '0.43338', '0.52108', '0.52108'], backlog 0; the entry emitted this frame is 2
+      frame 29: the runner's tap of track 4 peak 0.52108; after it the slot's ring entries' peaks (entry = frame & 3) ['0.52108', '0.43338', '0.19532', '0.52108'], backlog 0; the entry emitted this frame is 3
+      frame 30: the runner's tap of track 4 peak 0.04598; after it the slot's ring entries' peaks (entry = frame & 3) ['0.52108', '0.42661', '0.09111', '0.52108'], backlog 0; the entry emitted this frame is 0
+      frame 31: the runner's tap of track 4 peak 0.09111; after it the slot's ring entries' peaks (entry = frame & 3) ['0.00000', '0.42661', '0.09111', '0.52108'], backlog 0; the entry emitted this frame is 1
+      frame 32: the runner's tap of track 4 peak 0.52108; after it the slot's ring entries' peaks (entry = frame & 3) ['0.00000', '0.00000', '0.09111', '0.52108'], backlog 0; the entry emitted this frame is 2
+      frame 33: the runner's tap of track 4 peak 0.00000; after it the slot's ring entries' peaks (entry = frame & 3) ['0.00000', '0.00000', '0.00000', '0.52108'], backlog 0; the entry emitted this frame is 3
+      frame 34: the runner's tap of track 4 peak 0.00000; after it the slot's ring entries' peaks (entry = frame & 3) ['0.00000', '0.00000', '0.00000', '0.00000'], backlog 0; the entry emitted this frame is 0
+    ahead switch audit L 2 GUARD SAFE K 1 (FASCIA 08_glass_harmonica note 43.0 held on track 4, to STRATA at block 30, struck on that block): the buffer read at the next frame's start equals the runner's tap on 0 of 25 held blocks; the held note's peak 0.06228, its largest sample-to-sample step 0.01615; the largest step across a block boundary around the change -0.01823 at block 30 (1.1 x the note's own slope, 0.29 of its peak)
+      b 25: first +0.02081 last +0.00741 peak 0.02574 step in +0.00753 largest step inside 0.01123
+      b 26: first +0.01279 last +0.01038 peak 0.01606 step in +0.00538 largest step inside 0.00861
+      b 27: first +0.01764 last +0.02733 peak 0.02733 step in +0.00726 largest step inside 0.00880
+      b 28: first +0.03560 last +0.02568 peak 0.04170 step in +0.00827 largest step inside 0.01465
+      b 29: first +0.03742 last +0.01796 peak 0.04598 step in +0.01175 largest step inside 0.01712
+      b 30 <- the change: first -0.00027 last -0.00000 peak 0.01198 step in -0.01823 largest step inside 0.01171
+      b 31: first +0.00004 last -0.00005 peak 0.00023 step in +0.00004 largest step inside 0.00015
+      b 32: first +0.01232 last +0.02526 peak 0.02526 step in +0.01237 largest step inside 0.00952
+      b 33: first +0.00720 last -0.00217 peak 0.00720 step in -0.01806 largest step inside 0.01322
+  PASS  (76 s; report: out/waverider/m5_report.json)
+rc 0

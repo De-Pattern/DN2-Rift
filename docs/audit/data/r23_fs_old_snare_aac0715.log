@@ -1,0 +1,19 @@
+step 3fsingle: a tester's unit (2026-12-11): one FASCIA track, VOICES 1, a note every 8 blocks at a unit-like entry and tail: every note starts where the frame has room for it under HARD; our part ends by P - TAIL (v0.58)
+    fsingle heard: ..xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..
+    fsingle peaks: 0 0 0.521 0.146 0.115 0.0761 0.058 0.049 0.142 0.168 0.0216 0.054 0.521 0.146 0.115 0.0761 0.058 0.049 0.0475 0.0569 0.521 0.146 0.115 0.0761 0.058 0.049 0.0475 0.0569 0.521 0.146 0.115 0.0761 0.058 0.049 0.0475 0.0569 0.521 0.146 0.115 0.0761 0.058 0.049 0.0475 0.0569 0.521 0.146 0.115 0.0761 0.058 0.049 0.0475 0.0569 0.521 0.146 0.115 0.0761 0.058 0.049 0.0475 0.0569 0.521 0.146 0 0
+    fsingle ENTRY 100000: started 8/8, worst end 301409 (limit 338667)
+    fsingle heard: ................................................................
+    fsingle peaks: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+    fsingle ENTRY 118700: started 0/8, worst end 314612 (limit 338667)
+    fsingle heard: ................................................................
+    fsingle peaks: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+    fsingle ENTRY 134000: started 0/8, worst end 318739 (limit 338667)
+    fsingle heard: ................................................................
+    fsingle peaks: 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+    fsingle ENTRY 150000: started 0/8, worst end 324462 (limit 338667)
+  PASS  ENTRY 100000: our part ends by P - TAIL on every block (worst 301409)
+  PASS  ENTRY 118700: our part ends by P - TAIL on every block (worst 314612)
+  PASS  ENTRY 134000: our part ends by P - TAIL on every block (worst 318739)
+  PASS  ENTRY 150000: our part ends by P - TAIL on every block (worst 324462)
+  PASS  (322 s; report: out/waverider/m5_report.json)
+rc 0

@@ -1,0 +1,11 @@
+step 3fsingle: a tester's unit (2026-12-11): one FASCIA track, VOICES 1, a note every 8 blocks at a unit-like entry and tail: every note starts where the frame has room for it under HARD; our part ends by P - TAIL (v0.58)
+    fsingle heard: ...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..
+    fsingle peaks: 0 0 0 0.146 0.115 0.0761 0.058 0.0491 0.142 0.168 0.054 0.067 0.146 0.115 0.0761 0.058 0.0491 0.142 0.12 0.0216 0.146 0.115 0.0761 0.058 0.0491 0.142 0.12 0.0216 0.146 0.115 0.0761 0.058 0.0491 0.142 0.12 0.0216 0.146 0.115 0.0761 0.058 0.0491 0.142 0.12 0.0216 0.146 0.115 0.0761 0.058 0.0491 0.142 0.12 0.0216 0.146 0.115 0.0761 0.058 0.0491 0.142 0.12 0.0216 0.146 0.115 0 0
+    fsingle ENTRY 118700: started 8/8, worst end 314659 (limit 338667)
+    fsingle heard: ...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx..
+    fsingle peaks: 0 0 0 0.217 0.0641 0.0884 0.0447 0.0401 0.181 0.203 0.0591 0.0221 0.217 0.064 0.0884 0.0448 0.0401 0.181 0.14 0.0283 0.217 0.0641 0.0885 0.0447 0.0401 0.181 0.14 0.0282 0.217 0.0641 0.0885 0.0447 0.0401 0.181 0.14 0.0282 0.217 0.0641 0.0885 0.0447 0.0401 0.181 0.14 0.0282 0.217 0.0641 0.0885 0.0447 0.0401 0.181 0.14 0.0282 0.217 0.0641 0.0885 0.0447 0.0401 0.181 0.14 0.0282 0.217 0.0641 0 0
+    fsingle ENTRY 150000: started 8/8, worst end 324501 (limit 338667)
+  PASS  ENTRY 118700: our part ends by P - TAIL on every block (worst 314659)
+  PASS  ENTRY 150000: our part ends by P - TAIL on every block (worst 324501)
+  PASS  (194 s; report: out/waverider/m5_report.json)
+rc 0
