@@ -8,3 +8,17 @@
 | G-C2 the lock-out for the other walk machines | taken as a test: fsingle's heavy-then-light scene on STRATA, with the next rule | |
 | V-C1 the ColdFire chunk shifts by 2 bytes | noted, no action | |
 | S-B1 SELECT UNUSED and preset locks | deferred to the release after, a ColdFire read | not touched by v0.60 |
+
+## The next rule (design, 2026-12-15 05:20 ET; not built)
+
+A FASCIA strike's expectation by whether the new note is **the patch that was just cut**:
+
+- On a FASCIA kill (guard `killed()`, FSTAMP), keep a fingerprint of the track's panel (the 32 knobs' frame words at
+  `FRAME + 168 + 146 t`, XOR-folded) in a per-slot word: CUTFP[t].
+- At a FASCIA strike (`_around_shared.before`): the same fingerprint of the track's panel now. Equal to CUTFP[t]: the
+  v0.59 rule, max(the cost word grown, the record): a patch that could not keep its notes is refused, silent. Different:
+  `FSTRIKE_OWN`, its own record: the bell after a snare starts.
+- A completed whole block clears CUTFP[t] (the patch fits now).
+- Cost: about 30 instructions in `fascia.asm` and 16 words. The guard's LASTS span (0x100) is full; the words need a
+  reviewed home (memmap) first. Runner: fsingle's "every" row must read 0 cut pieces, the bell rows 7 of 7, and a
+  two-track row (a held vibraphone beside the snare) every vibraphone block clean.
