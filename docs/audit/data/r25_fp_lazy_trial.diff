@@ -1,0 +1,84 @@
+diff --git a/src/dnfw/fascia/program.py b/src/dnfw/fascia/program.py
+index f5009d3d..dc869728 100644
+--- a/src/dnfw/fascia/program.py
++++ b/src/dnfw/fascia/program.py
+@@ -226,7 +226,7 @@ class Layout:
+         from ..waverider import dsp as _dw
+         assert self.whole + 0x40 <= _dw.MNM_SCRATCH_L2 + _dw.MNM_SCRATCH_BYTES   # (REVIEW-v0.56 G-C1)
+         self.cutfp = self.whole + 0x40           # v0.60: each slot's panel fingerprint its voice was last cut on (guard.CUTFP)
+-        assert self.cutfp == _Gk.CUTFP and self.cutfp + 0x40 == _Gk.FPW and _Gk.FPW + 4 <= _dw.MNM_SCRATCH_L2 + _dw.MNM_SCRATCH_BYTES
++        assert self.cutfp == _Gk.CUTFP and self.cutfp + 0x40 == _Gk.FPW and _Gk.FPW + 0x40 <= _dw.MNM_SCRATCH_L2 + _dw.MNM_SCRATCH_BYTES
+         at = scratch
+         self.C = {}
+         for name in _sc_order():                 # the words, the most used first (HOT_WORDS)
+@@ -4184,7 +4184,15 @@ def panel_fp(p, t_word: int) -> None:
+             p.call("fpo", fpo)
+         p.lsh(8, 8, 4 if c in FP_CHOICES else 1)
+         p.iop(8, 8, "OR", 4)
+-    p.st(G.FPW, 8)
++    if G.FP_LAZY:
++        p.ld(9, t_word)
++        p.lsh(9, 9, 2)
++        p.iconst(12, G.FPW)
++        p.iop(9, 12, "+", 9)
++        p.seti(1, 9)
++        p.sti(0, 1, 8)
++    else:
++        p.st(G.FPW, 8)
+ 
+ 
+ def fascia_floor(p, t_word: int, floor: int) -> None:
+@@ -4599,7 +4607,16 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
+     gskip = p.label("gskipped")
+     tables_in(p, notready)                     # RIFT v0.49: FASCIA's tables come over the link
+     if G.FSTRIKE_SAME and G.FSTRIKE_OWN:
+-        panel_fp(p, L.C["t"])                  # v0.60: this slot's panel fingerprint, for the guard (FPW)
++        if G.FP_LAZY:
++            p.ld(10, TRIG_WORD)
++            p.lsh(10, 10, -16)
++            p.ld(11, L.C["t"])
++            p.iconst(12, 1)
++            p.e("R12 = LSHIFT R12 BY R11;")
++            p.iop(10, 10, "AND", 12)
++            p.ifz(10, "NE", lambda: panel_fp(p, L.C["t"]))
++        else:
++            panel_fp(p, L.C["t"])                  # v0.60: this slot's panel fingerprint, for the guard (FPW)
+     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: _voice(g, None),
+              rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=1,
+              floor=FASCIA_FLOOR,
+diff --git a/src/dnfw/perc/guard.py b/src/dnfw/perc/guard.py
+index 587bb516..c94afb34 100644
+--- a/src/dnfw/perc/guard.py
++++ b/src/dnfw/perc/guard.py
+@@ -189,6 +189,7 @@ FKEPT_HALF = True                # v0.59 budget stage 2: a kept FASCIA strike ex
+ FSTRIKE_SAME = True              # v0.60 (REVIEW-v0.60 G-B1, F61): FSTRIKE_OWN only for a patch other than the one last cut
+ CUTFP = 0x200A7400               # v0.60: each slot's fingerprint of the FASCIA panel its voice was last cut on (16 words;
+ FPW = 0x200A7440                 # fascia.program.Layout.cutfp); FPW this slot's panel fingerprint this block (the walk)
++FP_LAZY = True                   # AUDIT TRIAL (report 25): the fingerprint only on a strike block, kept per slot (FPW[t])
+ FSTRIKE_OWN = True               # v0.60: a FASCIA strike expected at its own record alone (_around_shared's before)
+ FSTRIKE_CAP = True               # REVIEW-v0.58 G-B1: the kept strike only ever lowers the expectation (min with the floor):
+                                  # a heavy record on a slot refused the light notes after it, and never fell
+@@ -885,7 +886,10 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
+                     p.iop(12, 13, "+", 12)
+                     p.seti(4, 12)
+                     p.ldi(12, 0, 4, "the panel this slot was last cut on")
+-                    p.ld(13, FPW)
++                    if FP_LAZY:
++                        p.ldi(13, 16, 4, "this slot's panel at this strike (FPW[t])")
++                    else:
++                        p.ld(13, FPW)
+                     p.if_(12, "NE", 13, lambda: p.e("R9 = PASS R11;"), kind="i")
+                 else:
+                     p.e("R9 = PASS R11;")
+@@ -1251,7 +1255,10 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
+                         p.iconst(13, CUTFP)
+                         p.iop(9, 13, "+", 9)
+                         p.seti(4, 9)
+-                        p.ld(10, FPW)
++                        if FP_LAZY:
++                            p.ldi(10, 16, 4)
++                        else:
++                            p.ld(10, FPW)
+                         p.sti(0, 4, 10)
+                     p.ld(10, GSTAMP)
+                     p.iconst(13, FSTAMP)

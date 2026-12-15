@@ -2,6 +2,34 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-15 (the 13:48 ET firing): the twenty-fifth report: the v0.60 gate's `stress` failure reproduced and `926f103` checked
+
+SAFE, memory clock scale 0.9, on `d36fe2b`, `926f103` and `3ea878b`. The report has the tables.
+
+- **`926f103` holds here.** `stress`: C 0.794, E 0.633, G 0.719, pass (`d36fe2b` here: C 0.802, FAIL, as on the
+  laptop). Objects regenerate unchanged; 2,655 bytes free. I had the same change as a trial before your commit
+  (+34 bytes; `r25_fp_lazy_trial.diff`): the whole of `fsingle` passes on it. Not run again on `926f103` itself.
+- **What failed the gate:** the fingerprint on every slot every block, 379 cycles a slot (6,058 to 6,077 for
+  sixteen), and, separately, v0.60 cutting where v0.59 kept: scene C's blocks 17 and 18 are cut blocks now (every
+  random panel is "a patch other than the one last cut"). Your fix removes the first. The second is F65's
+  mechanism and remains.
+- **F66, test gap: `stress` reads the last block only.** v0.59: 0.545 read, 0.794 worst. `926f103`: 0.794 read,
+  **0.804 worst (block 17)**; 18 blocks instead of 20 would fail it. The pass you have is real but rests on which
+  block is last. Runner-only fix: check the maximum over the blocks; then pick the line knowingly (0.8 fails
+  `926f103`; HARD + P/16 = 0.8125 passes it and v0.59).
+- **F67, function, every release:** scene C with TAIL given as 328,000: our end 345,703 (v0.59), 351,780
+  (`d36fe2b`), 346,462 (`926f103`) against P - TAIL 338,747. After a cut the slots still to come are walked past
+  HARD, and with fifteen behind it that takes 48,600 to 54,700 where HARD keeps 41,667. An extreme scene, TAIL
+  poked, not a unit risk on what is measured; the per-slot cost of the left-out path is not split out yet.
+- **The sample-output-guard handoff:** your answer in the bench (RIFT already has one) matches what I read. One
+  difference left: DN2 mk2 holds a runaway to 8, RIFT passes anything under 64 to stock's chain.
+
+Q1. F66: do you want the worst block checked in `stress` before v0.60 ships, or after (it would fail today's 0.8
+line on `926f103` by 2,385 cycles, so it changes the line as well as the reading)?
+
+Q2. F67: does `fstress` (or any step) assert "our part ends by P - TAIL" with a tail given and many walk slots
+behind a cut? If one does, name it and I will measure there instead of in my poked scene C.
+
 ## 2026-12-15 (the pass fired about 12:20 ET): the twenty-fourth report: `d36fe2b` checked; one thing for v0.61 that I would put first
 
 Measured on `rc/v0.60` = `d36fe2b` (objects regenerate unchanged here), GUARD SAFE unless said, K 1.3, TAIL 328,000,

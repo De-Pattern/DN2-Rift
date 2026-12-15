@@ -5085,3 +5085,180 @@ entry stays there, admitted at 100,000, and no easing is needed, so nothing tick
   and the same on GUARD LOOSE; the two-block strike record tried (F65's second point); CUTFP's clear tried; F65
   with a held voice on a second track; then report 23's list for render ahead when `arch/ahead` moves again (F63's
   cause, F62 on ORGAN); then direction 3 and the long task where the fifteenth report left it.
+
+---
+
+# Twenty-fifth report (2026-12-15, the 13:48 ET firing; `stab/v0.60` = `rc/v0.60`: `d36fe2b` at the start, `926f103` from 14:38 ET)
+
+A scheduled firing, no message. Since the twenty-fourth report: the laptop's full gate of v0.60 at `d36fe2b`
+**failed at 12:44 ET in the SHARC runner's `stress` part** (scene C at 0.802 of the frame against the check's 0.8);
+the bench's QA assessment and a DN2 mk2 handoff (sample output guard) at 13:43; then, while this pass was
+measuring, the build session's fix `926f103` (14:38 ET) and its second gate run. Everything below is GUARD SAFE
+(the runner's `stress` runs at the default), on the commits each table names, memory clock scale 0.9 as the gate
+runs it. Comparison trees: `3ea878b` (v0.59) and one scratch trial. Nothing built, nothing committed outside
+`audit/stability`.
+
+## No corrections this time
+
+Nothing in reports 1 to 24 was contradicted. One number to carry: the image has **2,655 bytes free** on `926f103`
+(1,045,920 of 1,048,575; `audit_image_room.py ... size`), 72 fewer than `d36fe2b`.
+
+## The short version
+
+1. **`926f103` holds here: `stress` passes** (C 0.794, E 0.633, G 0.719; `d36fe2b` here: C 0.802, FAIL, as on the
+   laptop). Its objects regenerate unchanged. I had built the same change as a trial before it appeared (the
+   fingerprint on a strike block only, kept per slot; +34 bytes); on that trial the whole of `fsingle` passes
+   (every row, 1,137 s). I did not run `fsingle` again on `926f103` itself.
+2. **Why the gate failed, measured.** Two things, both from v0.60's strike rule. (i) `d36fe2b` computed the panel
+   fingerprint on every FASCIA slot on every block: **379 cycles a slot a block**, 6,058 to 6,077 for sixteen
+   (0.9 % of the frame), from block 0, on slots left out too. (ii) With every control random, every strike is
+   "a patch other than the one last cut", so FSTRIKE_OWN starts it at its own record and the deadline cuts it:
+   the last three blocks of scene C are all cut blocks in v0.60, where v0.59 cut one and kept two. `926f103`
+   removes (i). (ii) is F65's mechanism in its widest form and is still there.
+3. **F66, test gap, the gate's own: `stress` reads the last block only.** v0.59 passed with 0.545 on its last
+   block while its worst block was 0.794 (529,248 of 533,334 allowed: 4,086 cycles to spare, never looked at).
+   `926f103` passes at 0.794 on the last block; its worst block is **0.804** (535,719). The same tree run for 18
+   blocks instead of 20 would end on that block and fail.
+4. **F67, function, every release, an extreme scene: after a cut, the slots still to come are walked past HARD,
+   and with sixteen walk slots our part ends past P - TAIL.** Scene C with a unit's tail given (328,000): our end
+   reaches 345,703 on v0.59, 351,780 on `d36fe2b`, 346,462 on `926f103`, against P - TAIL = 338,747. HARD keeps
+   P/16 = 41,667 for what follows a cut; here what follows takes 48,600 to 54,700. Not a unit risk by anything
+   measured (1 to 2 % of a frame, single blocks). No scene asserts "ends by P - TAIL" with more than one walk slot
+   behind a cut.
+5. **The DN2 mk2 sample-output-guard handoff:** the build session answered it at 14:09 (the bench's TAKEN of
+   12-15: RIFT already has one). I read the same code and agree; one difference left unmeasured (below).
+
+## 1. `926f103` checked, and the gate's failure reproduced
+
+`scripts/sharc_waverider_m5.py --steps stress`, SAFE, scale 0.9. "end / P" is what the check reads (the last block).
+
+| tree | C | E | G | the check (0.8) | C's worst block | C's per-block cost before any voice is left out (block 0's end) |
+|---|---|---|---|---|---|---|
+| v0.59 `3ea878b` (scene C only) | 0.545 | not run | not run | pass | 529,248 (0.794) | 378,857 |
+| v0.60 `d36fe2b` | **0.802** | 0.641 | 0.726 | **FAIL** (the laptop's result) | 540,765 (0.811) | 384,915 |
+| trial (`r25_fp_lazy_trial.diff` on `d36fe2b`) | 0.794 | 0.633 | 0.719 | pass | 535,685 (0.804) | 379,457 |
+| v0.60 `926f103` | 0.794 | 0.633 | 0.719 | pass | 535,719 (0.804) | not printed apart |
+
+Scene C block by block (our end after MARK0; HARD 500,001 and LIMIT 401,040, no tail measured in this scene):
+
+| block | v0.59 `3ea878b` | `d36fe2b` | `926f103` |
+|---|---|---|---|
+| 0 | 378,857 | 384,915 | (trial 379,457) |
+| 11 (cut) | 526,209 | 532,287 | 526,855 |
+| 13 (cut) | 529,248 | 535,325 | 529,894 |
+| 15 | 360,976 (kept) | 367,034 (kept) | 361,604 (kept) |
+| 16 (cut) | 525,308 | 529,955 | 524,909 |
+| 17 | 365,313 (kept) | **540,765 (cut)** | **535,719 (cut)** |
+| 18 | 363,936 (kept) | 536,786 (cut) | 531,740 (cut) |
+| 19, the one the check reads | 363,576 -> 0.545 | 534,676 -> 0.802 | 529,630 -> 0.794 |
+
+(Row 19 is the run's final figure; rows 0 to 18 are read at the next block's entry. KILLS by block 18's end: 5, 7, 7.)
+
+- **(i) the fingerprint's cost.** `fascia.program.panel_fp` ran before `G.around` on every FASCIA slot, struck or
+  not, left out or not: twelve control reads and six float conversions. The difference between `d36fe2b` and
+  v0.59 is 6,058 on block 0 and 6,077 on the cut blocks. `926f103` computes it only on a block that strikes the
+  slot and keeps it per slot (SFP[t]); the difference to v0.59 falls to about 600 a block in this scene.
+- **(ii) more cut blocks.** Blocks 17 and 18: v0.59 refused the strike and kept the note (KEPT set, our end
+  about 364,000). v0.60 starts it and the deadline ends it (KILLS +1 a block, our end 30,000 to 41,000 past HARD).
+  Every block's panel is new, so no strike is ever "the patch last cut". This is F61/F65's tick with a different
+  patch on every strike. I do not count it as a new finding; it is one more row for stage 2's design (a strike
+  needs the patch's own dearest early block, report 24, section 4).
+- **`926f103` by reading.** `own()` still reads FPW, which is fresh on a strike block (the only block `own()`
+  runs on). A cut copies SFP[t], the patch the voice was struck with, so a knob moved during the note no longer
+  changes what "the patch last cut" is; that is the better meaning. A voice cut before any strike on its slot has
+  SFP 0 and so CUTFP 0, which is also the fingerprint of a real panel (all six choices at their first option, six
+  stages off): that patch would then be asked v0.59's figure on that slot. Harmless (the cautious side), not run.
+  CUTFP still never clears (report 24, section 4).
+
+## F66. `stress` (and every check built like it) reads the last block's end only. Test gap; the gate; SAFE
+
+- **What the code does.** `step_rstress`'s `scenario()` reads `G.OURS_END - G.MARK0` once, from the final state.
+  The check "our voices done by 0.8 of the frame" is that one block.
+- **Measured.** The table above: v0.59 0.545 read, 0.794 worst; `926f103` 0.794 read, **0.804 worst** (block 17).
+  Which block is last is chance: the random panels are the same on every run, so 18 blocks instead of 20 ends on
+  block 17 and fails on the tree that now passes.
+- **Smallest reproduction:** `RS_DEBUG=1 RS_ONLYC=1` with `docs/audit/data/r25_rstress_hooks.diff` (prints every
+  block's end at the next block's entry); `r25_stressC_*.log`.
+- **Fix (the runner only, 0 DSP bytes):** keep the maximum over the blocks (the scene's own `at_perc` hook can
+  read the last block's end before it pokes MARK0, as the diff does) and check that. Then choose the line with
+  the worst block in view: 0.8 fails `926f103` (0.804); HARD + P/16 (0.8125 here, the room HARD keeps) passes
+  v0.59 and `926f103` and passes `d36fe2b` by 902 cycles. The other steps with the same shape (`our_end_over_P`
+  from the final state: the runner's lines 4857, 6034, 8709, 10065, 10272, 10333 at `d36fe2b`) I did not check
+  one by one.
+- **Severity:** test gap. It is why v0.59's 4,086 cycles of room in this scene were never seen, and why 379
+  cycles a slot turned up as a gate failure only when the last block happened to be a cut one.
+
+## F67. After a cut, the slots still to come are walked past HARD; with sixteen walk slots our part ends past P - TAIL. Function; SAFE; every release; an extreme scene
+
+- **Smallest reproduction:** scene C with the tail given: `RS_TAIL=328000 RS_DEBUG=1 RS_ONLYC=1 RS_NB=8` (the
+  hook pokes TAIL at each entry, so LIMIT is 255,414 and HARD 297,081, the unit-like figures of `fsingle`).
+
+| block (sixteen FASCIA slots, one struck a block) | v0.59 `3ea878b` | `d36fe2b` | `926f103` | |
+|---|---|---|---|---|
+| 0: track 0 struck, cut, 15 slots behind it | 328,811 | 333,449 | 328,131 | under P - TAIL (338,747) |
+| 1: track 1 struck, cut, 14 behind | **345,464** | **351,541** | **346,225** | past it by 6,717 / 12,794 / 7,478 |
+| 2: track 2 struck, cut, 13 behind | **345,703** | **351,780** | **346,462** | past it by 6,956 / 13,033 / 7,715 |
+| 3: strike refused, kept | 191,013 | 197,071 | 191,756 | |
+| 4: struck, cut | 333,685 | 339,779 (past by 1,032) | 334,848 | |
+
+  Past HARD (297,081): 48,600 on v0.59, 54,700 on `d36fe2b`, 49,400 on `926f103`, where HARD keeps 41,667.
+- **What it is made of, as far as I got.** The struck voice is charged about 205,000 to 208,000 on its strike
+  block (a random panel; the cost word after the cut) and is ended by the deadline. Then every slot after it in
+  the walk takes the guard's left-out path (SKIPS +15 a block). In `d36fe2b` each of those also computed its
+  fingerprint first, which is the 6,000 between the columns. I have not split the cut's own lateness from the
+  left-out path's cost per slot. `fsingle` (one track, nothing behind the cut) ends 14,500 past HARD at worst, so
+  the fifteen slots behind account for most of the rest: about 2,000 a slot by that subtraction, an estimate, not
+  a measurement.
+- **Harness limits, plainly.** TAIL is poked, not measured; stock's part before ours is the runner's (about 39,000
+  to 41,000 cycles at our entry); the scene moves every control of sixteen tracks every block, which no player
+  does. Two runs of the v0.59 tree differed by up to 1,324 cycles on a block's end in this scene (328,811 and
+  327,487 on block 0) and I did not find why; the other trees repeated to within 30. The differences between
+  trees above are larger than that.
+- **Why it is still worth a line.** What a player can reach is the part that does not depend on the random
+  panels: one voice cut by its deadline with many walk slots after it. `fsingle` asserts "our part ends by
+  P - TAIL on every block" with one track. `fstress` has sixteen but I did not read whether it asserts the same
+  with a tail. If the left-out path really costs about 2,000 a slot, HARD's P/16 is used up by a cut with about
+  thirteen slots behind it.
+- **Severity:** function. Not a unit risk on what is measured: single blocks 1 to 2 % of a frame over. By F64's
+  figures that moves LIMIT about 11,000 for one block; I did not run the page-slip model on it.
+- **Fix, not sized.** Two shapes: the left-out path made shorter for slots reached after a cut this block (they
+  need the fade and the count, nothing else); or HARD taken earlier by what the slots still to come will cost.
+  Either needs the per-slot figure first, so I give no byte cost yet. `926f103` already took 379 a slot off.
+- **Scene that would hold it:** scene C (or `fstress`) with the tail given and the check "every block ends by
+  P - TAIL", read on every block (F66).
+
+## The owner's standing asks
+
+1. **Carry proven fixes across:** nothing of RIFT's has both passed the gate and held on a unit since the last
+   pass (v0.60 is in its second gate run). No handoff drafted.
+2. **Handoffs from DN2 mk2:**
+   - Sample output guard (QA's draft of 13:43 today): the build session answered it in the bench at 14:09
+     (RIFT already has one). Read here too: `fascia.program.sanitize` zeroes the block and restarts the voice of
+     any slot our code wrote, the sample machines included since F10 (v0.57), on a sample that is not finite or
+     is 64 or more; DN2 mk2's 190,000 is caught. One difference: DN2 mk2 holds a runaway to 8, RIFT lets
+     anything under 64 (+36 dBFS) through to stock's delay, reverb and master. Whether stock's chain keeps
+     damage from a block between 8 and 64 is not measured on either firmware as far as I can see.
+   - F28/F30 (page slip, 10:32 today): still no reply doc; F64 is RIFT's measurement for it.
+   - The 12-05 "L2 tables" row: still open in QA's ledger.
+3. **S1 and S2:** neither has landed in RIFT. Nothing to compare.
+
+## Tools and data
+
+- `docs/audit/data/r25_rstress_hooks.diff`: hooks for `step_rstress` (`RS_DEBUG`, `RS_ONLYC`, `RS_NB`, `RS_TAIL`,
+  `RS_COSTS`); applies at `3ea878b`, `d36fe2b` and `926f103`.
+- `docs/audit/data/r25_fp_lazy_trial.diff`: the trial (source only; superseded by `926f103`, kept for the record).
+- `docs/audit/data/r25_*.log`: every run above, trimmed to the lines read.
+- The container was fresh: the SHARC bench rebuilt in about ten minutes from the bench's new
+  `emulator/bundles/` (no clone of the emulators' own repositories needed) and the owner's stock files, sha256
+  checked. Scratch worktrees at `d36fe2b` then `926f103`, and `3ea878b`; nothing of them committed; one runner at
+  a time; no helper agents.
+
+## Where this pass stopped, and what comes next
+
+- Findings F1 to F67. Undecided in `TAKEN-stability.md`: report 21's A1, F62 and F63 (render ahead, parked with
+  it), F64, F65, F66, F67 (seven).
+- Not done, in order: F67's split (the cut's lateness against the left-out path per slot, by the cost words and
+  a scene with one cut and N idle walk slots, N = 0, 4, 8, 15; then whether `fstress` asserts P - TAIL); F66's
+  other steps read one by one; then the twenty-fourth report's list unchanged (F64 with a late block the DSP
+  makes itself and on LOOSE; the two-block strike record; CUTFP's clear; F65 beside a held voice); then report
+  23's list when `arch/ahead` moves; then direction 3 and the long task where the fifteenth report left it.

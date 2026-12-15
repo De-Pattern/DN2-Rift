@@ -1,0 +1,31 @@
+diff --git a/scripts/sharc_waverider_m5.py b/scripts/sharc_waverider_m5.py
+index 0e75ff5b..aec517db 100644
+--- a/scripts/sharc_waverider_m5.py
++++ b/scripts/sharc_waverider_m5.py
+@@ -1857,8 +1857,15 @@ def step_rstress(init, sound, machines) -> dict:
+ 
+         def at_perc(r):
+             base = (b_now["b"] + 1) * P
++            if os.environ.get("RS_DEBUG"):
++                _w = lambda a: m2.word(r.state, a)
++                print("      RS b=%d prev_end=%d LIMIT=%d HARD=%d SKIPS=%d KILLS=%d TAIL=%d PERIOD=%d KEPT=%x" % (b_now["b"], (_w(G.OURS_END) - _w(G.MARK0)) & 0xFFFFFFFF, _w(G.LIMIT), _w(G.HARD), _w(G.SKIPS), _w(G.KILLS), _w(G.TAIL), _w(G.PERIOD), _w(G.KEPT)), flush=True)
++                if os.environ.get("RS_COSTS"):
++                    print("        ENTRY %d" % cycles(r)); print("        COST " + " ".join("%d:%d" % (_w(FSC_L.cost + 4 * _t) >> 24, _w(FSC_L.cost + 4 * _t) & 0xFFFFFF) for _t in range(16)), flush=True)
+             m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+             m2.poke(r.state, G.MARK, (base + cycles(r)) & 0xFFFFFFFF)
++            if os.environ.get("RS_TAIL"):
++                m2.poke(r.state, G.TAIL, int(os.environ["RS_TAIL"]))
+         hooks = {dsp.PERC_SW: at_perc, m3.DISPATCH: at_dispatch}
+         hooks.update({x: clock for x in sites})
+ 
+@@ -1893,7 +1900,9 @@ def step_rstress(init, sound, machines) -> dict:
+         trig = ((15,) if b == 1 else ()) + (() if alone else (b % 13,))
+         return fsc_frame(sound, machines, tracks, trig=trig, others=others)
+     try:
+-        rc, sc, oc, fc = scenario(20, c_frame)
++        rc, sc, oc, fc = scenario(int(os.environ.get("RS_NB", "20")), c_frame)
++        if os.environ.get("RS_ONLYC"):
++            raise SystemExit(f"C: skips {sc} over {oc} fin {fc}")
+         re_, se, oe, fe = scenario(16, e_frame)
+         rg, sg, og, fg = scenario(16, g_frame)
+         rg0, _, _, _ = scenario(16, lambda b: g_frame(b, alone=True))

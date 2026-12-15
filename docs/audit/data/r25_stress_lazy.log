@@ -1,0 +1,8 @@
+step 3s: the stress test (the clock made to move)
+    rstress: {'skips': {'C': 211, 'E': 208, 'G': 102}, 'our_end_over_P': {'C': 0.794, 'E': 0.633, 'G': 0.719}, 'oneshot_same_as_alone': True, 'oneshot_blocks_heard': 14, 'memory_clock_scale': 0.9}
+  PASS  C (16 FASCIA voices, every control random every block), E (a retrigger every block beside 15 voices), G and G0: every block returns
+  PASS  in C, E and G, our voices done by 0.8 of the frame (the guard leaves voices out instead)
+  PASS  with time short, voices are left out and counted (C and G)
+  PASS  every track buffer finite, no NaN, in C, E and G
+  PASS  G: the ONESHOT's output is, block for block, its output alone (G0): never left out
+  PASS  (166 s; report: out/waverider/m5_report.json)
