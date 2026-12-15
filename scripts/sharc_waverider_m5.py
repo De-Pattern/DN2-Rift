@@ -4170,6 +4170,24 @@ def fsc_live(panel, notes: dict, blocks: int, slot: int, controls=None, offs=())
     return [np.asarray(x, np.float32) for x in out]
 
 
+def fsc_lag() -> int:
+    """render ahead's latency in blocks (fascia.ahead.AHEAD_L; 0 without it)"""
+    from dnfw.fascia import ahead as _AHl   # noqa: PLC0415
+    return _AHl.AHEAD_L
+
+
+def fsc_heard(rr, b, t):
+    """slot t's block for frame b as it is heard: with render ahead (fascia.ahead.AHEAD_L), the track's buffer AHEAD_L
+    frames later (the ring's due block, emitted after pass 0); else the block at frame b. None: not in the run"""
+    from dnfw.fascia import ahead as _AHh   # noqa: PLC0415
+    if _AHh.AHEAD_L:
+        bb = b + _AHh.AHEAD_L
+        real = rr.get("fsc_real", [])
+        return real[bb][t] if bb < len(real) and t in real[bb] else None
+    blk = rr["fsc"][b] if b < len(rr.get("fsc", [])) else {}
+    return blk[t]["out"] if t in blk else None
+
+
 def fsc_exact(rr) -> tuple[int, int, int]:
     """(blocks with FASCIA voices, output words differing from the model, state words differing)"""
     n = om = sm = 0
@@ -4868,11 +4886,11 @@ def step_lstress(init, sound, machines) -> dict:
     mark0 = m2.word(st.state, G.MARK0) if rr["ok"] else None
     rr.pop("state", None)
     heard = tot = 0
-    for b in range(4, nb - 1):
+    for b in range(4, nb - 1 - fsc_lag()):
         t = b % 16
         tot += 1
-        blks = [rr["fsc"][x] if x < len(rr["fsc"]) else {} for x in (b, b + 1)]
-        if any(t in blk and V.peak(blk[t]["out"]) > 1e-4 for blk in blks):
+        hs_ = [fsc_heard(rr, x, t) for x in (b, b + 1)]   # (render ahead: as heard, fsc_heard)
+        if any(h_ is not None and V.peak(h_) > 1e-4 for h_ in hs_):
             heard += 1
     fin = rr["ok"] and all(math.isfinite(x) for blk in rr["buffers"] for t in range(16) for x in blk[t])
     out = {"ok": rr["ok"], "skips": skips, "our_end_over_P": round(((end - mark0) & 0xFFFFFFFF) / P, 3)
@@ -6063,11 +6081,11 @@ def step_dstress(init, sound, machines) -> dict:
     mark0 = m2.word(st.state, G.MARK0) if rr["ok"] else None
     rr.pop("state", None)
     heard = tot = 0
-    for b in range(4, nb - 1):
+    for b in range(4, nb - 1 - fsc_lag()):
         t = b % 16
         tot += 1
-        blks = [rr["fsc"][x] if x < len(rr["fsc"]) else {} for x in (b, b + 1)]
-        if any(t in blk and V.peak(blk[t]["out"]) > 1e-4 for blk in blks):
+        hs_ = [fsc_heard(rr, x, t) for x in (b, b + 1)]   # (render ahead: as heard, fsc_heard)
+        if any(h_ is not None and V.peak(h_) > 1e-4 for h_ in hs_):
             heard += 1
     fin = rr["ok"] and all(math.isfinite(x) for blk in rr["buffers"] for t in range(16) for x in blk[t])
     out = {"ok": rr["ok"], "skips": skips, "our_end_over_P": round(((end - mark0) & 0xFFFFFFFF) / P, 3)
@@ -10298,11 +10316,12 @@ def step_fstress(init, sound, machines) -> dict:
         mark0 = m2.word(st.state, G.MARK0) if rr["ok"] else None
         rr.pop("state", None)
         heard = tot = 0
-        for b in range(2, nb):
+        from dnfw.fascia import ahead as _AHs   # noqa: PLC0415
+        for b in range(2, nb - _AHs.AHEAD_L):   # (render ahead: a frame's note is heard AHEAD_L blocks later)
             t = b % 16
             tot += 1
-            blk = rr["fsc"][b] if b < len(rr["fsc"]) else {}
-            if t in blk and V.peak(blk[t]["out"]) > 1e-4:
+            h_ = fsc_heard(rr, b, t)
+            if h_ is not None and V.peak(h_) > 1e-4:
                 heard += 1
         fin = rr["ok"] and all(math.isfinite(x) for blk in rr["buffers"] for t in range(16) for x in blk[t])
         out[label] = {"ok": rr["ok"], "skips": skips, "our_end_over_P": round(((end - mark0) & 0xFFFFFFFF) / P, 3)
@@ -10359,11 +10378,11 @@ def step_sstress(init, sound, machines) -> dict:
     mark0 = m2.word(st.state, G.MARK0) if rr["ok"] else None
     rr.pop("state", None)
     heard = tot = 0
-    for b in range(27, nb - 1):                   # SILT's amp opens over its first block: its block or the next
+    for b in range(27, nb - 1 - fsc_lag()):                   # SILT's amp opens over its first block: its block or the next
         t = b % 16
         tot += 1
-        blks = [rr["fsc"][x] if x < len(rr["fsc"]) else {} for x in (b, b + 1)]
-        if any(t in blk and V.peak(blk[t]["out"]) > 1e-4 for blk in blks):
+        hs_ = [fsc_heard(rr, x, t) for x in (b, b + 1)]   # (render ahead: as heard, fsc_heard)
+        if any(h_ is not None and V.peak(h_) > 1e-4 for h_ in hs_):
             heard += 1
     fin = rr["ok"] and all(math.isfinite(x) for blk in rr["buffers"] for t in range(16) for x in blk[t])
     out = {"ok": rr["ok"], "skips": skips, "our_end_over_P": round(((end - mark0) & 0xFFFFFFFF) / P, 3)
