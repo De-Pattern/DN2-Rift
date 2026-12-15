@@ -4580,3 +4580,272 @@ Render ahead changes what the budget's admission test should be. What I would ca
 - The long task (the coupled alternate-pick scene with the frame tight) is where the fifteenth report left it.
 - The owner's standing asks: (1) nothing new has both passed the gate and held, so no handoff drafted this pass;
   (2) checked again, see `TO-BUILD.md`; (3) S1 and S2 have not landed in RIFT.
+
+# Twenty-third report, 2026-12-15 00:08 to 02:25 ET by the container's clock (a firing a minute after `aac0715`; its message did not reach this session): `aac0715` (FSTRIKE_OWN) holds and has a cost (F61); under render ahead a kept note-off releases the note struck after it (F62); a machine change between two walk machines replays one stale block of the old voice at full level and loses a note struck on the change's block (F63); a correction to F60
+
+Everything below is measured on **`arch/ahead` at `aac0715`** (AHEAD_L 2) unless a row names another tree. Two
+scratch trees beside it, both regenerated from `aac0715` and never committed: **L 0** (`AHEAD_L = 0`) and **rule off**
+(`guard.FSTRIKE_OWN = False`; its objects are `5b42c95`'s byte for byte, checked). The tip itself regenerates
+unchanged. **GUARD SAFE on every table unless a row says OFF.** K 1.3 and TAIL 328,000 where a scene sets them.
+
+New since the last row: on `arch/ahead` `6f2ce2d`, `d27ee57`, `80d5a58`, `bfd37f7` (report 22's fixes), `5b42c95`
+(`TAKEN-stability.md`: report 22 decided), `aac0715` (FSTRIKE_OWN); the bench's RESUME to 00:15 ET ("Auditor fired
+with it"); the project doc `claude/REPLY-rift-to-dn2mk2-auditor-guard-lessons-2026-12-15.md`. Nothing on `stab/*` or
+`rc/*`. **While this pass measured, `arch/ahead` moved to `feaf9f0`** (00:39 `ebb6e01`, 01:47 `feaf9f0`: which pass
+the FX machines run in; `reset_slot`, `after()` and the guard are unchanged in both, so F62 and F63 carry over by
+reading; nothing here was measured on them). The bench says v0.60-t1's gate run 3 was requested at `ebb6e01`.
+
+## Two corrections first
+
+1. **F60's premise was wrong (mine).** Report 22 said v0.58 and v0.59 fade a changed machine's old voice from the
+   sample the listener just heard, and that render ahead moved that ramp two blocks ahead. `FADE_ON_CHANGE` has been
+   `False` since `463b3d4` (2026-12-12, before v0.58 was gated): the fade I read was never emitted, on `560f80b` or
+   in any release. So F11 (the click when switching machines) is **open in v0.58 and v0.59**: the old voice is cut
+   from its last sample to nothing. F60's two measured numbers stand, but they compare two cuts, not a fade with a
+   late fade. What `bfd37f7` built instead is checked in F63 below.
+2. **The `TO-BUILD.md` entry of 12-14 19:35 is closed.** The DN2 mk2 v0.99 guard-lessons handoff was answered at
+   20:51 ET that evening (`docs/DECISIONS.md` `d1478b6`, and the reply doc above). One sentence of that reply does not
+   match the code: section 5.
+
+## The short version
+
+1. **`aac0715` does what it says.** A bell after a heavy first strike, one track, the runner's `fsingle` with its
+   debug hooks: 0 of 7 notes start with the rule off at ENTRY 118,700, 7 of 7 with it on, and 7 of 7 at 134,000.
+2. **Its cost (F61): a patch whose strike does not fit is now struck and cut on every note.** Snare wires on every
+   strike at ENTRY 118,700: the rule off plays nothing, the tip plays a 1.3 ms piece of each note (two blocks, the
+   second 18 dB under the first), and `fsingle` counts seven of the eight as started. With a held vibraphone on a
+   second track, each of those strikes also costs the vibraphone two crushed blocks, where the rule off left all 80
+   of its blocks clean. GUARD OFF is the same with and without the rule.
+3. **F62, render ahead only: a note-off kept from a left-out block is delivered after the next note, and releases
+   it.** One SILT voice, a note-off and a new note within two blocks of each other, three busy frames: on L 0 the new
+   note bows on (level 0.038 to 0.052 through blocks 80 to 110); on the tip it fades exactly as if no new note had
+   been struck (0.020 to 0.026, the no-note control 0.021 to 0.025). The gate's `koff` cannot see it: its one busy
+   frame is absorbed by render ahead, so it no longer leaves any block out.
+4. **F63, render ahead only: a machine change between two walk machines (FASCIA to STRATA measured).** The two
+   banked blocks fade as `bfd37f7` intends. Then the track plays **one stale block of the old voice at full level**
+   (peak 0.521, after the fade's 0.427 and 0.091), because the change frame's own block is never written to the
+   slot's ring. And **a STRATA note struck on the change's block never sounds** (struck one block later it does; on
+   L 0 it does). A change to a stock machine is still the plain cut: nothing of the fade is emitted.
+5. `bfd37f7`'s other items hold: `ahead2`'s new gated scene fails on L 0 (27 and 11 blocks not clean) and passes on
+   L 2; F59 (i) and the OR'd word 4 read right. One hole by reading in the STRIKE_EST test (section 4).
+
+**None of this is a unit risk.** Our part ended under P - TAIL (338,667) in every run that sets a tail: worst
+316,244 on the tip against 315,258 with the rule off (the two-track scene), 314,658 against 314,612 (`fsingle`).
+
+## 1. `aac0715`, FSTRIKE_OWN: the fix checked
+
+The runner's `fsingle` driven by its own environment hooks (`FS_HEAVY`, `FS_PATCH`, `FS_E`, `FS_MODE`, `FS_DEBUG`),
+K 1.3, TAIL 328,000, a strike every 8 blocks, 64 blocks. "Heard" is the runner's own read (as heard, L blocks later).
+
+| scene (SAFE) | ENTRY | rule off (= `5b42c95`) | `aac0715` | worst end, off / on |
+|---|---|---|---|---|
+| snare wires first, then the bell | 118,700 | 0 of 7 start | 7 of 7 | 314,612 / 314,621 |
+| the same | 134,000 | not run | 7 of 7 | - / 318,748 |
+| snare wires on every strike | 100,000 | 8 of 8, every block heard | the same | 301,409 / 301,418 |
+| snare wires on every strike | 118,700 | 0 of 8, silent | "7 of 8": each a two-block piece | 314,612 / 314,658 |
+| snare wires on every strike | 134,000 and 150,000 | 0 of 8 | 0 of 8 | 318,739 / 318,756; 324,462 / 324,479 |
+| snare wires on every strike, **GUARD OFF** | 118,700 | not run (OFF masks the expectation: the two-track rows below are equal) | 8 of 8, every block heard, each note without its first block | - / 314,659 |
+
+The bell's row is your result, reproduced. The fix is right for the case it names.
+
+## F61. With FSTRIKE_OWN a FASCIA patch whose strike does not fit is struck and cut on every note. Sound; and a test gap in `fsingle`
+
+- **Smallest reproduction:** `FS_PATCH=20_snare_wires FS_E=118700 FS_DEBUG=1 FS_ALL_TO=0` on `fsingle`, SAFE.
+- **Before (rule off):** silence, 0 of 8. The cut first strike's cost, grown, refused every later strike.
+- **After (`aac0715`):** block peaks from the second note on: `0.137 0.0171 0 0 0 0 0 0`, eight times. The clean
+  note (ENTRY 100,000) is `0.521 0.146 0.115 0.076 0.058 0.049 0.048 0.057`. So each note is a cut strike block at a
+  quarter of the attack's level and one faded block: a tick every 5.3 ms in this scene, where there was silence.
+  Why: the record is capped at FLOOR (108,000, FSTRIKE_CAP) and written only by a strike the deadline did not meet,
+  so for a patch that never completes a strike it stays at the cap; the room under the halfway line holds 108,000 at
+  this entry, the strike does not finish, the deadline cuts it, and WHOLE (bumped by the cut) keeps the rest out.
+- **The test gap:** `fsingle` counts a note as started when any of its first three blocks is heard. It reports 7 of
+  8 for the row above. A count such as "four of the note's first six blocks heard" reads 0 of 8 there and leaves
+  every passing row as it is.
+- **The neighbour (two tracks).** `audit_ahead.py --patch 20_snare_wires --patch1 03_vibraphone --gate 200 --entries
+  118700`: snare wires on track 0 struck at blocks 2, 34, 66; a vibraphone on track 1 struck at 18, 50, 82 and held.
+  Verdict per block against the same tree at ENTRY 10,000.
+
+| ENTRY 118,700 | track 0 (snare wires) | track 1 (vibraphone, 80 sounding blocks) | worst end |
+|---|---|---|---|
+| SAFE, rule off | 6 late, then silent | **80 clean** | 315,258 |
+| SAFE, `aac0715` | the same, plus 2 crushed blocks at each later strike | **48 clean, 6 crushed, 26 late**: at each snare strike two crushed blocks, then the note runs late to its next strike | 316,244 |
+| OFF, rule off | 54 crushed, 41 holes | 42 clean, 34 holes, 4 crushed | 324,187 |
+| OFF, `aac0715` | the same | the same | 324,202 |
+
+  At ENTRY 100,000 the two SAFE trees are equal block for block (both poor: the pair does not fit there either).
+- **Severity:** sound. Not a unit risk (the frame ends where it did). It only shows for a patch whose strike cannot
+  fit the frame at all; the bell after it is the commoner case and is fixed. But silence reads as "too much for the
+  machine" and a tick on every step reads as a bug, and the tick now reaches a second track.
+- **Fixes, smallest first; neither tried.**
+  1. A strike block the deadline cut is silenced, as PROBE_SILENT already does for a cut block of a voice that was
+     left out before it: the same zeroing, its condition widened to "or this block struck". About 6 instructions
+     (some 36 bytes). The tick goes; the neighbour's two blocks stay, because the strike still runs to the deadline.
+  2. To spare the neighbour the slot must remember that its last strike was cut: one bit beside the STRIKE tag, set
+     in `gafters` on a struck block where KILLS moved, cleared where the strike completes. While it is set, the
+     strike is expected at what the cut strike ran (the cost word DEAD_RAN already keeps), not at the capped record.
+     To keep your bell alive the bit must not outlive the patch: clear it after two refused strikes, so a different
+     patch is tried again on the third (a bell after a snare loses two notes at most; a snare that never fits ticks
+     once in three, silenced by fix 1). About 14 instructions (some 84 bytes).
+  The image has 4,761 bytes free on `aac0715` (`audit_image_room.py size`: 1,043,814 of 1,048,575); whether
+  `fascia.asm`'s own span has them I did not check.
+- **Scenes that would hold it:** the `fsingle` row above with the stricter count; and the two-track row with
+  "track 1: every block clean or late, none crushed".
+- **For the budget (direction 1):** this is the case stage 2 cannot steal its way out of. One voice, one track,
+  a strike dearer than the frame's room. Admission needs the patch's own strike cost, and the slot's record cannot
+  give it for a strike that never completes. What the cut strike ran before the deadline is a floor of that cost
+  and is already measured; fix 2 is that idea at its smallest.
+
+## F62. Render ahead: a note-off kept from a left-out block lands after the note struck next, and releases it. Sound and function (a note lost under load)
+
+- **By reading (`ahead.py` `after()`, `guard.keep_triggers`):** when the guard leaves a slot's block out, `skipped()`
+  keeps a note-off that came on it in KEPT_OFF, and `keep_triggers` gives it to the next frame unless that frame
+  strikes the slot (v0.52: a note wins). `after()` moves a kept strike into the slot's next history frame, f + 1,
+  but leaves KEPT_OFF where it is (its comment: "heard L blocks later at most"). A block the guard leaves out under
+  render ahead is the slot's due block, f = m - L. So the note-off goes to the live frame m + 1 = f + L + 1, and any
+  note struck in frames f + 1 to f + L is already in the history before it. The live frame's trigger word, the only
+  thing "a note wins" looks at, does not hold that note.
+- **Smallest reproduction:** new script `scripts/audit_ahead_koff.py` (the runner's `koff` scene with the busy
+  frames, the note-off's block and the new note's block as options): one SILT voice bowed from block 2, K 1, the
+  clock run 40 times fast in the busy frames, 120 blocks. Levels as `koff` prints them.
+
+| tree | busy frames | note-off / new note at | bowed (40 to 49) | least, 80 to 110 | most, 100 to 110 |
+|---|---|---|---|---|---|
+| L 0 | 50, 51, 52 | 50 / 51 | 0.0491 | **0.0379** | **0.0516** (bowing) |
+| L 2 | 50 | 50 / 51 | 0.0491 | 0.0378 | 0.0517 (bowing; no block left out at all) |
+| L 2 | 50, 51, 52 | 50 / 51 | 0.0491 | **0.0198** | **0.0256** (released) |
+| L 2 | 50, 51, 52 | 50 / 52 | 0.0491 | 0.0198 | 0.0256 (released) |
+| L 2 | 50, 51, 52 | 50 / 50 (the same frame) | 0.0491 | 0.0198 | 0.0256 (released) |
+| L 2 | 50, 51, 52 | 50 / none (the control) | 0.0491 | 0.0210 | 0.0253 (released) |
+
+  In the L 2 rows the frame words show it: the due block 50 is left out in frame 52, KEPT_OFF is 0x1 at the start of
+  frame 53, and the new note (struck in frame 51 or 52, rendered in frame 53 or 54) fades from there.
+- **Who meets it:** a sequenced line whose note length reaches the next step puts the note-off in the next trig's
+  frame or just before it, which is the third and fifth rows. It needs L + 1 busy frames in a row, which is F57's
+  state (the backlog spent). SILT's default release is slow, so the scene shows a fade; a short release, or ORGAN,
+  would lose the note outright (not measured). FASCIA mostly ignores note-offs (only a bounded voice fades), which
+  is why `ahead2` and my vibraphone scenes are blind to it.
+- **Fix, not tried:** `after()` already has the loop for it (`for k, word, sh in ((0, G.KEPT, 16),)`): give
+  KEPT_OFF's bit to frame f + 1's W36 too, and drop it if f + 1's W32 holds the slot's trigger bit or the kept
+  strike was just moved there (the note wins, as v0.52's rule). Where f + 1 is not yet recorded the words stay and
+  `keep_triggers` applies the live rule, as today. About 9 instructions (some 54 bytes).
+- **Test gap, same cause:** the gate's `koff` makes one busy frame (block 50). Under render ahead that frame is
+  absorbed (row 2: no block left out), so `koff` passes without a kept note-off ever being made. It needs L + 1 busy
+  frames: `audit_ahead_koff.py --busy 50,51,52` with `--note 50`, `51` and `52`, each asking what `koff` asks (never
+  under a third of the first note's level through 80 to 110), is the scene.
+
+## F63. Render ahead, `bfd37f7`'s machine-change fade: a stale block of the old voice after the fade, a note on the change's block lost, and no fade at all on a change to a stock machine. Sound and function
+
+`scripts/audit_ahead_switch.py` with three new options: `--to strata` (the new machine is a walk machine), `--strike
+N` (it is struck N - 1 blocks after the change), and a read of the slot's four ring blocks after every frame. One
+glass-harmonica note held on track 4, the machine changed at block 30, K 1, SAFE, an empty frame, backlog 0
+throughout. Peaks; the held note sits at its ceiling, 0.521.
+
+**FASCIA to STRATA, no strike.** The ring entry for a frame is frame & 3; the frame count runs one ahead of the
+runner's block number.
+
+| after frame | entry 0 | entry 1 | entry 2 | entry 3 | the track at this frame (the runner's tap) |
+|---|---|---|---|---|---|
+| 29 | 0.521 | 0.433 | 0.195 | 0.521 | 0.521 |
+| 30, the change | 0.521 | **0.427** (faded, 1 to 0.5) | **0.091** (faded, 0.5 to 0) | **0.521, not written** | 0.046 |
+| 31 | 0 | 0.427 | 0.091 | 0.521 | 0.091 |
+| 32 | 0 | 0 | 0.091 | 0.521 | **0.521** |
+| 33 | 0 | 0 | 0 | 0.521 | 0 |
+| 34 | 0 | 0 | 0 | 0 | 0 |
+
+- The two banked blocks are faded as designed. The change frame's own block belongs in entry 3. Nothing writes it:
+  it still holds the old voice's block from four frames earlier, and two frames after the change it is emitted
+  whole. The listener gets the fade, then a 0.67 ms piece of the old note at full level, then silence. The backlog
+  reads 0 at every frame's start, so the walk counted that block as rendered. I did not find by reading where its
+  output goes; `ahead.DEBUG_LOG` on the change frame would show which pass takes the slot and with what frame.
+  (The tap's 0.046 in the change frame is not the faded 0.427 either; I cannot say what that frame's tap reads for a
+  track that has just become STRATA, so I rest nothing on it.)
+- **A note struck on the change's block (`--strike 1`) never sounds:** the ring is the table above to the digit, all
+  zeros from frame 33 on. Struck one block after the change (`--strike 2`) the note is there (first heard at frame
+  34, 0.019, rising), and four blocks after (`--strike 5`) too. On L 0 the note struck on the change's block sounds
+  from the next frame (0.019, 0.050, 0.079, ...). A pattern or kit change that changes a track's machine and
+  strikes it on the same step is this case.
+- **FASCIA to a stock machine:** the ring is faded in memory and never emitted (the slot is no longer a walk
+  machine's, so no emit runs for it): the ring's four entries stay as the change left them for good. The track's
+  output is bit for bit what `560f80b` gave before the fix: the old voice cut after its last emitted block. That is
+  F11's click, as in v0.59, two blocks earlier. The same must hold for a change to CONTACT, CHORUS or PLATEAU (by
+  reading: they take the `other` path too).
+- **Severity:** sound (a full-level fragment is louder than the cut it replaced) and function (a lost note). On
+  `arch/ahead` only; no release has it. Not a unit risk.
+- **Fixes, not tried.**
+  1. Find why the change frame's block does not reach the ring; that is both the stale block and the lost note.
+  2. Whatever 1 finds, `reset_slot` should leave no old audio behind: zero the R - L ring entries it does not fade
+     (frames m and m + 1). About 6 instructions (some 36 bytes).
+  3. For a change to a machine that is not the walk's: add the ramp from the last emitted block's last sample
+     (word 31 of the ring entry for frame m - L - 1) into the track's buffer on the change frame, added to what the
+     new machine writes rather than stored over it. About 12 instructions (some 72 bytes). This is F11's fix for
+     v0.59 too, with LASTS as the sample, and it does not skip the new machine's block (the reason
+     `FADE_ON_CHANGE` was switched off).
+- **Scenes that would hold it:** `audit_ahead_switch.py --to strata` asking that no block after the change's second
+  has a peak over the block before it; `--to strata --strike 1` asking that the note is heard within L + 2 blocks;
+  and the default (to a stock machine) asking that the step into the change's block is under the note's own slope,
+  on a patch whose level at the cut is high (this one's is 0.018 of a 0.062 peak after stock's chain: a weak test).
+
+## 4. The rest of `bfd37f7`, and the kept strike
+
+- **F58, taken: holds.** The runner's `ahead2` on the L 0 tree: the three entries pass, "one busy frame at block
+  40: every sounding block clean" **fails** (27 and 11 blocks not clean, worst end 369,193), the every-12 scene prints
+  87 and 72. The step now tells the two trees apart.
+- **F59 (i), taken:** by reading, right. After pass 1 (the other slots'), a frame past max(HARD, LIMIT) runs no
+  further pass.
+- **Word 4 OR'd:** by reading, right.
+- **"A stamp mismatch or a zero stamp is tested at STRIKE_EST": one hole, by reading.** `slot()` compares the cost
+  word's stamp with WHOLE's stamp. After a machine change both words still carry the old machine's stamp, and they
+  are equal, so the new machine's first ahead block is tested on the old machine's WHOLE and a quarter: the case
+  the fix was written for. (A light old voice lets a heavy new one start ahead where it does not fit; the guard's
+  own test in `around()` reads GSTAMP and is right, so this costs a block left out in an ahead pass, not a late frame.) Smallest fix:
+  `reset_slot` clears the slot's cost word and WHOLE, two stores (about 4 instructions).
+- **A kept strike is carried up to KEEP_MAX (6) blocks, not once.** The reply to the DN2 mk2 auditor (lesson 3)
+  says "carried once, never twice (KEPT_NOW, since v0.33)". `keep_struck` has counted to KEEP_MAX since v0.43, and
+  it measures so: `audit_ahead.py --gate 32 --spike 34,35,36,37:300000` (ENTRY 100,000, four busy frames on a strike)
+  starts the note two blocks late on L 2 and four blocks late on L 0, kept each block in between. The carry through
+  the history keeps the count (word 4 becomes KEPT_NOW), so KEEP_MAX holds under render ahead too. The reply's
+  sentence wants correcting before the other auditor builds on it.
+- **Context for F57, same scenes:** after those four busy frames the held voice on the other track rests (REST_HOLD)
+  on both trees, 15 blocks silent until its next strike. Render ahead saves the struck track two blocks of four; it
+  does not change the rest. Known design; no new finding.
+
+## 5. Direction 2: the words FSTRIKE_OWN now rests on
+
+With the rule on, a FASCIA strike's expectation is one word, STRIKE[t], through `fascia_floor`. By reading:
+
+- It cannot deadlock high: FSTRIKE_CAP holds it at FLOOR (108,000) whatever the word says, and a strike refused once
+  is asked at half (54,000) on the next block. A poke would show one block's delay at most where 54,000 fits; I did
+  not run it, since both bounds are constants.
+- It can stay wrong low or stale: it is written only by a strike the deadline did not meet. A slot whose strikes are
+  all cut keeps the record of the last patch that completed one, or the cap. That is F61. There is no fall and no
+  rise on a cut; the word that does know (what the cut strike ran) is the cost word, which the rule no longer reads
+  on a strike block.
+
+## The owner's standing asks
+
+1. **Carry proven fixes across:** nothing new has both passed the gate and held on a unit. No handoff drafted.
+2. **Handoffs from DN2 mk2:** the v0.99 guard-lessons row is answered (correction 2; QA's ledger, last updated
+   12-14 19:21, still says "no answer found"). The 12-05 "L2 tables" row has no answer that I can find in `docs/`
+   on `main` or `arch/ahead` or in the bench: still open, one line would close it.
+3. **S1 and S2:** neither has landed in RIFT (`DECISIONS.md`: S2 confirmed by reading, the fix planned after
+   v0.60-t1; S1's soak waits for render ahead's gate). Nothing to compare yet.
+
+## Tools and data
+
+- `scripts/audit_ahead_koff.py` (new): F62's scene.
+- `scripts/audit_ahead.py`: `--dump B0:B1` (each block's peak, reference and got, and which reference block it
+  equals) and `--patch1 NAME` (track 1's own patch).
+- `scripts/audit_ahead_switch.py`: `--to strata`, `--strike N`, and the slot's ring and backlog after every frame.
+- `docs/audit/data/r23_*_aac0715.json` and `.log`: every run above (`fs_own_*` the tip, `fs_old_*` the rule off;
+  `two_*`; `koff_*`; `sw_*`; `ah_*` the note-off scenes on FASCIA, which is where I learned FASCIA ignores them;
+  `step_ahead2_L0`).
+- The container was fresh: the SHARC bench rebuilt in about ten minutes (no ColdFire side). Three scratch worktrees, nothing
+  of them committed; nothing built; one heavy job at a time; no helper agents.
+
+## Where this pass stopped, and what comes next
+
+- Findings F1 to F63. Undecided in `TAKEN-stability.md`: report 21's A1 (the falling return peak), F61 to F63.
+- Not done, in order: F63's cause (a DEBUG_LOG tree, the change frame's passes); F62 on ORGAN and on a short SILT
+  release; F61's two fixes tried; the same three scenes on `arch/ahead`'s tip (`feaf9f0` or later); report 22's
+  leftovers (the low WHOLE poke where the mis-started block does not fit; Q1's trace of the walk's frame reads);
+  then report 21's list; then the long task where the fifteenth report left it.

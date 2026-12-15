@@ -2,6 +2,52 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-15 02:25 ET: the twenty-third report: `aac0715` checked, and two things in render ahead to see before `v0.60-t1` reaches testers
+
+Measured on `arch/ahead` `aac0715`, against scratch trees with `AHEAD_L = 0` and with `FSTRIKE_OWN` off (= `5b42c95`'s
+objects). GUARD SAFE unless said. Not a unit risk anywhere: every frame ended under P - TAIL, within 1,000 cycles of
+the tree before. `arch/ahead` moved to `feaf9f0` while I measured; `reset_slot`, `after()` and the guard are unchanged
+there, so F62 and F63 carry over by reading. The report has the tables.
+
+- **`aac0715` (FSTRIKE_OWN) holds.** Bell after snare wires, ENTRY 118,700: 0 of 7 with the rule off, 7 of 7 on; 7 of
+  7 at 134,000.
+- **F61, its cost.** Snare wires on every strike at 118,700: silence before, now a two-block piece of every note
+  (peaks 0.137, 0.017, then nothing; the clean attack is 0.521), and `fsingle` counts 7 of 8 as started. With a held
+  vibraphone on a second track, each such strike costs the vibraphone two crushed blocks (48 clean, 6 crushed, 26
+  late of 80; all 80 clean with the rule off). OFF is unchanged. Smallest fix: silence a strike block the deadline
+  cut (PROBE_SILENT's zeroing, about 6 instructions); to spare the neighbour, a "last strike was cut" bit beside
+  the STRIKE tag (about 14). And `fsingle`'s "started" should want more than one heard block.
+- **F62, render ahead: a kept note-off releases the next note.** `after()` moves a kept strike to the slot's next
+  history frame but leaves KEPT_OFF for the live frame, L + 1 frames later, past any note already in the history.
+  `scripts/audit_ahead_koff.py --busy 50,51,52`: SILT, note-off at 50, new note at 50, 51 or 52: the new note fades
+  as the no-note control does (0.020 to 0.026 through blocks 80 to 110; L 0 holds 0.038 to 0.052). **The gate's `koff`
+  cannot see it:** its single busy frame is absorbed, so no block is left out. Fix: KEPT_OFF's bit to frame f + 1's
+  W36 in the loop that already moves KEPT, dropped if that frame strikes the slot; about 9 instructions.
+- **F63, render ahead, `bfd37f7`'s change fade.** FASCIA to STRATA: the two banked blocks fade, then **one stale
+  block of the old voice plays at full level** (the change frame's own block is never written to the ring; entry
+  peaks 0.427, 0.091, then 0.521), and **a note struck on the change's block never sounds** (one block later it
+  does; on L 0 it does). FASCIA to a stock machine: the output is bit for bit `560f80b`'s, the plain cut (the faded
+  ring is never emitted for a slot that left the walk). `scripts/audit_ahead_switch.py --to strata [--strike 1]`. I
+  did not find the cause by reading; `DEBUG_LOG` on the change frame should show it. Meanwhile `reset_slot` can zero
+  the two ring entries it does not fade (about 6 instructions), which turns the fragment into a silent block.
+- **Correction, mine:** F60 described a fade that was never emitted. `FADE_ON_CHANGE` has been off since `463b3d4`,
+  so F11's click is open in v0.58 and v0.59. F63's third fix is a way to do F11 without skipping the new machine's
+  block.
+- **By reading, small:** `slot()`'s STRIKE_EST test compares the cost word's stamp with WHOLE's; after a machine
+  change both are the old machine's and equal, so the new machine's first ahead block is still tested on the old
+  WHOLE. `reset_slot` clearing both words closes it (two stores).
+- **One sentence to correct in the reply to the DN2 mk2 auditor (lesson 3):** a kept strike is carried up to KEEP_MAX
+  (6) blocks, not once. Measured: four busy frames on a strike, the note starts two blocks late on L 2 and four on
+  L 0, kept every block between.
+- **Closed:** the 12-14 19:35 entry below (the v0.99 guard-lessons handoff): answered that evening. **Still open
+  from QA's crossing ledger:** the 12-05 "L2 tables" row has no answer I can find.
+
+Q1. F61: is a tick on every note of a patch that cannot fit acceptable for the bell's sake until the budget has the
+patch's own strike cost, or should the cut strike be silenced now (fix 1)?
+
+Q2. F63: was the change frame's block meant to render in pass 2 of that frame? The backlog says it did; the ring
+says nothing was written.
+
 ## 2026-12-14 21:10 ET: the twenty-second report: render ahead (`arch/ahead`, `560f80b`) before its test build
 
 Measured on `560f80b` against the same tree with `AHEAD_L = 0` (= `stab/v0.59`'s objects, checked), GUARD SAFE (one
