@@ -185,6 +185,7 @@ SSTAMP = 3                       # SILT's cost stamp (fascia.program: around(...
                                  # with a deadline (SILT let in on a WHOLE measured while it waited was cut on every block: a buzz)
 SKEPT_HALF = True                # v0.59 (the auditor's F48, Q-R-20): a kept SILT strike asked half its floor (kept_floor)
 FKEPT_HALF = True                # v0.59 budget stage 2: a kept FASCIA strike expected at half (fascia.program.fascia_floor)
+FSTRIKE_OWN = True               # v0.60: a FASCIA strike expected at its own record alone (_around_shared's before)
 FSTRIKE_CAP = True               # REVIEW-v0.58 G-B1: the kept strike only ever lowers the expectation (min with the floor):
                                  # a heavy record on a slot refused the light notes after it, and never fell
 FSTRIKE_EASE = True
@@ -864,6 +865,15 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
         p.iconst(11, IDLE_FLOOR)
         p.ifz(10, "NE", lambda: p.e("R11 = PASS R13;"))
         _floor_after_mode(p)                   # RIFT v0.41: LOOSE eases the last cost, never the floor
+        if FSTRIKE_OWN:
+            # v0.60 (render ahead's fsingle, 2026-12-15): a FASCIA strike is expected at its own record (fascia_floor:
+            # its last strike, at most FLOOR; half when kept), never at the slot's last cost grown. That last cost is
+            # the voice before's, and after a heavy patch was cut it is the cut voice's: v0.59 at ENTRY 118,700 after
+            # a snare-wires strike never started one bell note of seven (refused, kept, refused again, for good),
+            # at 118,000 every one by 114 cycles. As FSTRIKE_CAP: a heavy record never refuses a note
+            p.ld(12, GSTAMP)
+            p.iconst(13, FSTAMP)
+            p.if_(12, "EQ", 13, lambda: p.ifz(10, "NE", lambda: p.e("R9 = PASS R11;")), kind="i")
         if BUDGET:
             def budget_sounding():             # R9 = WHOLE + LIMIT - HARD: R8 + R9 > LIMIT is R8 + WHOLE > HARD
                 p.ld(11, t_word)
