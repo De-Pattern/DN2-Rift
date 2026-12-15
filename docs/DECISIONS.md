@@ -126,6 +126,7 @@ rift = DN2-Rift, rift bench = DN2-Rift-bench (private); "idx" = a chat message i
 
 | Date | Item | Decision or state | Owner | Status | Source |
 |---|---|---|---|---|---|
+| 2026-12-15 | mk2 auditor to RIFT: guard lessons 1-5 and the --poke test | Answered: lesson 1 covered (f23); 2 half (FASCIA's WHOLE falls, fwhole pokes it; a poke scene over every machine's WHOLE/STRIKE goes on the budget's list); 3 carried once (TRIG_KEPT, KEPT_NOW; render ahead moves it to the next frame's history); 4 immune (stamped cost words, tagged STRIKE); 5 noted | RIFT chat | done | project doc claude/REPLY-rift-to-dn2mk2-auditor-guard-lessons-2026-12-15.md |
 | 2026-12-15 | Standing rule: auditors and QA watch for proven, significant fixes in either builder and draft a handoff to the other, both ways | the owner asked; carrying stability fixes across is fine in the freeze | owner | decided | working-notes 00:17Z |
 | 2026-12-15 | Per-builder handoffs (shared items S1 harness/soak, S2 FLEX recycling, S3 one decisions list) | Drafted in the thread only; not sent | owner | waiting on owner | working-notes 00:16Z |
 | 2026-12-10 | Owner: hand the PR #6 improvements to the RIFT chat once fleshed out | Handoff written Dec 11 (master tune + recclear) | mk2 chat | done | mk2 bench STATE.md PR #6 section |
