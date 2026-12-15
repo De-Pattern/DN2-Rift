@@ -6317,7 +6317,11 @@ def step_fsingle(init, sound, machines) -> dict:
     strikes = [b for b in range(nb) if b % every == 2]
     out, checks = {}, {}
     first = fsc_audition()[os.environ.get("FS_FIRST", "20_snare_wires")][0]
-    runs = [(E, False) for E in entries] + ([(E, True) for E in (100_000, 118_000)] if not os.environ.get("FS_E") else [])
+    # (v0.60: 118,700 after a heavy strike started none of seven notes on v0.59: the cut strike's cost refused every
+    # bell note after it; guard.FSTRIKE_OWN)
+    runs = [(E, False) for E in entries] + ([(E, True) for E in (100_000, 118_000, 118_700, 125_000)] if not os.environ.get("FS_E") else [])
+    if os.environ.get("FS_HEAVY"):                   # (debug: one heavy run at that entry)
+        runs = [(int(os.environ["FS_HEAVY"]), True)]
     for E, heavy in runs:
         b_now = {"b": 0}
         ends = []
@@ -6350,6 +6354,8 @@ def step_fsingle(init, sound, machines) -> dict:
         started = sum(1 for s_ in judged if any(heard_b[s_:s_ + 3]))
         worst = max(ends) if ends else None
         key = f"ENTRY {E}" + (" after a heavy strike" if heavy else "")
+        if os.environ.get("FS_DEBUG"):
+            print("    fsingle heard: " + "".join("x" if h else "." for h in heard_b), flush=True)
         out[key] = {"started": started, "strikes": len(judged), "worst_end": worst, "limit": P - TAILP}
         checks[f"{key}: our part ends by P - TAIL on every block (worst {worst})"] = bool(rr["ok"] and worst is not None and worst <= P - TAILP)
         if E <= int(os.environ.get("FS_ALL_TO", 126_000)):
