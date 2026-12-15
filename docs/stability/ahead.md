@@ -70,10 +70,12 @@ The frame-swap design above (stages 1-3) became a smaller one: only what a block
   again this frame (KEPT_NOW). Knobs and p-locks are read live: they reach a block up to L blocks early (1.3 ms).
 - **Backlog C per slot**: frames received, not yet rendered. Pass 0 renders the due block (C = L + 1) under the
   guard as today; pass k renders a slot whose backlog is L + 1 - k (the furthest behind first) only if its WHOLE,
-  a quarter over (a strike: twice that, at least 108,000), fits under max(HARD, LIMIT). A render swaps the block's
+  a quarter over (a strike: twice that, at least 108,000), fits under max(HARD, LIMIT); a strike only under LIMIT, so
+  around() never refuses it there (runner `fstress` B: a strike refused in an ahead pass spent its one kept retry). A render swaps the block's
   history into the frame words and points BUFFERS[t] at the slot's ring entry; the next slot's code puts both back.
 - **Emit** after pass 0: each slot seen this frame gets its ring entry for frame m - L in its track buffer. The FX
-  machines (CONTACT, CHORUS, PLATEAU) and other types run in the last pass, after the emit.
+  machines (CONTACT, CHORUS, PLATEAU) and other types run in pass 1, right after the emit (in the last pass the ahead
+  work came first and CONTACT was left out more: runner `contact`).
 - **The guard's per-block words follow the block**: BLOCKS is the rendered block's own count during its render (AT,
   RUN, the rest and CLICKLESS's gap test: without it every frame a slot did not render faded the next one in). A
   strike the guard keeps goes to the next frame's history with its KEPT_NOW flag (to the live words when that frame

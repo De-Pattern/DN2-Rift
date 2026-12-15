@@ -7,7 +7,8 @@ rendered in any frame from its own to L frames later. Each frame the walk runs L
   emit     copies every such slot's due block into its track's buffer (what stock's tail mixes);
   pass k   renders, oldest backlog first, a slot's next block only if it fits whole under the guard's LIMIT (WHOLE, a
            quarter over; a strike at twice that, at least STRIKE_EST): never a cut block, never a block left out;
-  pass L   also runs every slot that is not a walk machine of its own (the FX machines, idle and other types), as today.
+  pass 1   also runs every slot that is not a walk machine of its own (the FX machines, idle and other types), as today,
+           right after the emit (so before most of the ahead work).
 
 Each slot keeps C, its backlog: the frames received and not yet rendered (0..L+1). A block is rendered with its own
 frame's events swapped into the frame copy (restored after) and its output pointed at the slot's ring (4 blocks). The
@@ -41,6 +42,7 @@ assert R * 32 <= RING_OFF and RING_OFF + R * 128 <= SLOT
 DEBUG_LOG = False                              # a debug build only (no room in fascia.asm's span with DEAD_GATES on)
 LOGP = AH + 0x30
 LOG = AH + 0x10000
+OTHER_PASS = 1 if AHEAD_L else 0                # the pass the walk's other slots (the FX machines) run in
 STRIKE_EST = 108_000                           # a strike ahead is expected at least this (FASCIA's floor)
 FRAME = 0x25C48C
 TRIG_W, OFF_W = FRAME + 0x20, FRAME + 0x24       # masks 32/34 (the note) and 36/38 (the note-off); 40/42 only stock reads
@@ -268,6 +270,7 @@ def slot(p, t_word: int, cost: int, nxt: str) -> None:
         p.iconst(13, 0x10000)
         p.e("R13 = LSHIFT R13 BY R4;")
         p.iop(8, 8, "AND", 13)
+        p.ipass(7, 8)                            # (R7: a strike block)
         p.lsh(13, 4, 2)                          # WHOLE, if the machine that measured it is the cost word's
         p.iconst(12, cost)
         p.iop(13, 13, "+", 12)
@@ -291,12 +294,15 @@ def slot(p, t_word: int, cost: int, nxt: str) -> None:
         p.ld(9, G.HARD)
         p.ld(11, G.LIMIT)                        # (HARD is not set on the first blocks: max(HARD, LIMIT), as the guard)
         p.iop(9, 9, "MAX", 11)
+        # a strike ahead only under LIMIT (12-15, fstress B: the guard tests a strike at halfway to HARD, so a strike this
+        # pass admitted past that was left out by around() and spent its one kept retry: notes lost under heavy load)
+        p.ifz(7, "NE", lambda: p.ipass(9, 11))
         p.e("COMP(R8, R9);")
         p.jump("GT", nxt)
         p.jump("", go)
-    p.place(other)                               # not a walk machine: the last pass only
-    p.ld(6, PASS)
-    p.iconst(12, AHEAD_L)
+    p.place(other)                               # not a walk machine: pass 1 only, right after the emit (12-15: in the
+    p.ld(6, PASS)                                # last pass the ahead work came first, and CONTACT was left out more)
+    p.iconst(12, OTHER_PASS)
     p.e("COMP(R6, R12);")
     p.jump("NE", nxt)
     done = p.label("ahdone")

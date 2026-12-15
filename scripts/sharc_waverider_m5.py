@@ -5421,7 +5421,7 @@ def step_contact(init, sound, machines) -> dict:
         return rr["ok"], sk, fin
     ok_a, sk_a, fin_a = stress(True)
     ok_b, sk_b, fin_b = stress(False)
-    st_ok = bool(ok_a and ok_b and fin_a and fin_b and sk_a is not None and sk_b is not None and sk_a <= sk_b + 1)
+    st_ok = bool(ok_a and ok_b and fin_a and fin_b and sk_a is not None and sk_b is not None and sk_a <= sk_b + 1 + fsc_lag())   # (render ahead: CONTACT's block may push one ahead block a pass to a later frame)
     res["beside fifteen FASCIA voices"] = {"ok": st_ok, "skips_with_contact": sk_a, "skips_without": sk_b}
     print(f"    contact beside fifteen FASCIA: {'ok' if st_ok else 'FAIL'} (skips {sk_a} with, {sk_b} without)", flush=True)
     checks = {
@@ -10317,11 +10317,11 @@ def step_fstress(init, sound, machines) -> dict:
         rr.pop("state", None)
         heard = tot = 0
         from dnfw.fascia import ahead as _AHs   # noqa: PLC0415
-        for b in range(2, nb - _AHs.AHEAD_L):   # (render ahead: a frame's note is heard AHEAD_L blocks later)
+        for b in range(2, nb - 1 - _AHs.AHEAD_L):   # (render ahead: a frame's note is heard AHEAD_L blocks later)
             t = b % 16
             tot += 1
-            h_ = fsc_heard(rr, b, t)
-            if h_ is not None and V.peak(h_) > 1e-4:
+            hs_ = [fsc_heard(rr, x, t) for x in ((b, b + 1) if fsc_lag() else (b,))]   # (render ahead: its strike kept to
+            if any(h_ is not None and V.peak(h_) > 1e-4 for h_ in hs_):              # the next block counts, as lstress's)
                 heard += 1
         fin = rr["ok"] and all(math.isfinite(x) for blk in rr["buffers"] for t in range(16) for x in blk[t])
         out[label] = {"ok": rr["ok"], "skips": skips, "our_end_over_P": round(((end - mark0) & 0xFFFFFFFF) / P, 3)
