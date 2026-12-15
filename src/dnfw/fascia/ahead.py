@@ -28,6 +28,7 @@ IN = AH + 0x08                                 # the slot being rendered from it
 F_ = AH + 0x0C                                 # the frame it renders
 ACT = AH + 0x10                                # the slots whose due block is emitted this frame (bit t)
 SAVE = AH + 0x14                               # while a slot renders: W32, W36, BLOCKS, note word, vel word, buffer
+OLDT = AH + 0x34                               # the machine a changed slot had (the walk's change block keeps it here)
 MAGIC_W = AH + 0x3C
 MAGIC = 0x41484431                             # "AHD1"
 C = AH + 0x40                                  # each slot's backlog (16 words)
@@ -112,6 +113,21 @@ def _ahw(p, off):
     p.call("ahw", body)
 
 
+def _is_ahead(p, ty: int, d: int) -> None:
+    """Rd != 0 iff the type in R(ty) renders ahead (a bit of types() from its lowest). Clobbers R12, R13"""
+    t_ = types()
+    lo = min(t_)
+    p.iconst(12, lo)
+    p.iop(d, ty, "-", 12)
+    p.iconst(12, max(t_) - lo + 1)               # (bit SPAN is 0: a type above the last clips to it)
+    p.iop(d, d, "MIN", 12)                       # (a type under LO: a left shift, bit 0 clear)
+    p.iconst(12, sum(1 << (x - lo) for x in t_))
+    p.e(f"R13 = -R{d};")
+    p.e("R12 = LSHIFT R12 BY R13;")
+    p.iconst(13, 1)
+    p.iop(d, 12, "AND", 13)
+
+
 def _ring(p, d):
     """Rd = &RING[t][f & 3] (R0 = f, R4 = t). Clobbers R12, R13"""
     def body():
@@ -185,16 +201,44 @@ def frame_start(p) -> None:
 
 
 def reset_slot(p, t_word: int) -> None:
-    """the slot's machine changed: its backlog 0 (its first block, this frame's, rendered as a fresh slot's), its history
-    and ring zeroed (the blocks emitted before its first are silence).
-    Clobbers R0..R5, R12, R13, I1, I4"""
+    """the slot's machine changed: its backlog 0 (its first block is this frame's, rendered as a fresh slot's), its
+    history zeroed. The old machine's blocks still to be heard (frames m - L .. m - 1, emitted this frame and the next
+    L - 1) fade out over those L blocks where it rendered them (an old walk machine), else are silence: the click F11
+    named (a voice cut from a sample to nothing) is gone without rendering the old voice again (the auditor's F60 and
+    report 22's section 5). Clobbers R0..R13, F8, F9, F12, I1, I4 (R7: this block's flag)"""
     if not AHEAD_L:
         return
-    _aht(p, t_word)
+    _aht(p, t_word)                              # R4 = t, I4 = &C[t], R5 = C[t]
+    p.ld(3, OLDT)
+    _is_ahead(p, 3, 6)                           # R6: the old machine rendered ahead (its ring is its own)
+    n = 32 * AHEAD_L
+    for j in range(AHEAD_L):
+        p.ld(0, M_)
+        p.iconst(12, AHEAD_L - j)
+        p.iop(0, 0, "-", 12)                     # f = m - L + j
+        _ring(p, 13)
+        p.seti(1, 13)
+        p.ld(12, M_)
+        p.iop(12, 12, "-", 5)
+        p.dec(12)                                # the last frame it rendered: m - 1 - C
+        p.ipass(7, 6)
+        p.e("COMP(R0, R12);")
+        p.iconst(12, 0)
+        p.e("IF GT R7 = PASS R12;")              # (not rendered: silence)
+        p.fconst(9, 1.0 - (32 * j + 1) / n)
+        p.fconst(12, -1.0 / n)
+        p.ifz(7, "EQ", lambda: (p.fconst(9, 0.0), p.fconst(12, 0.0)))
+
+        def one():
+            p.ldi(8, 0, 1)
+            p.e("F8 = F8 * F9;")
+            p.e("F9 = F9 + F12;")
+            p.stpost(1, 8)
+        p.loop_r(2, 32, one, one=13)
     p.iconst(0, 0)
     p.sti(0, 4, 0)
-    _ahh(p)                                      # (f = 0: the slot's span's start: its history, then its ring)
-    p.loop_r(2, SLOT // 4, lambda: p.stpost(1, 0), one=12)
+    _ahh(p)                                      # (f = 0: the slot's span's start: its history)
+    p.loop_r(2, 32, lambda: p.stpost(1, 0), one=12)
 
 
 def slot(p, t_word: int, cost: int, nxt: str) -> None:
@@ -204,21 +248,10 @@ def slot(p, t_word: int, cost: int, nxt: str) -> None:
     if not AHEAD_L:
         return
     from ..perc import guard as G
-    ty = types()
-    lo = min(ty)
-    bits = sum(1 << (x - lo) for x in ty)
     other = p.label("ahother")
     go = p.label("ahgo")
-    span = max(ty) - lo + 1                      # (bit SPAN is 0: a type above the last clips to it)
-    p.iconst(12, lo)
-    p.iop(3, 2, "-", 12)
-    p.iconst(12, span)
-    p.iop(3, 3, "MIN", 12)                       # (a type under LO: a left shift, bit 0 clear)
-    p.iconst(12, bits)
-    p.e("R13 = -R3;")
-    p.e("R12 = LSHIFT R12 BY R13;")
-    p.iconst(13, 1)
-    p.iop(12, 12, "AND", 13)
+    _is_ahead(p, 2, 3)
+    p.e("R3 = PASS R3;")
     p.jump("EQ", other)
     _aht(p, t_word)
     p.ld(6, PASS)
@@ -279,13 +312,17 @@ def slot(p, t_word: int, cost: int, nxt: str) -> None:
         p.ldi(10, G.WHOLE_OFF // 4, 2, "its WHOLE")
         p.lsh(9, 9, -G.STAMP_SHIFT)
         p.lsh(11, 10, -G.STAMP_SHIFT)
-        p.e("COMP(R9, R11);")
-        p.jump("NE", nxt)
-        # (a WHOLE no block has measured yet, stamp 0 on both: never here, since a slot's first block is due, in pass 0)
         p.iconst(12, G.COST_MASK)
         p.iop(10, 10, "AND", 12)
         p.lsh(12, 10, -2)
         p.iop(10, 10, "+", 12)                   # a quarter over
+        # a cost no block of this machine measured (stamps differ: a machine change; or 0: never measured) is
+        # expected at STRIKE_EST (report 22, section 4: the old machine's WHOLE was used for the new one's first block)
+        p.iconst(12, STRIKE_EST)
+        p.e("COMP(R9, R11);")
+        p.e("IF NE R10 = PASS R12;")
+        p.e("R11 = PASS R11;")
+        p.e("IF EQ R10 = PASS R12;")
         p.ifz(8, "NE", lambda: (p.iop(10, 10, "+", 10), p.iconst(12, STRIKE_EST), p.iop(10, 10, "MAX", 12)))
         p.e("R8 = EMUCLK;")
         p.ld(9, G.MARK0)
@@ -407,7 +444,9 @@ def after(p, t_word: int) -> None:
             p.ldi(8, k, 1)
             if sh:
                 p.lsh(9, 9, sh)
-                p.sti(4, 1, 9)                   # (word 4: a kept strike, tried as keep_triggers' KEPT_NOW)
+                p.ldi(10, 4, 1)                  # (word 4: a kept strike, tried as keep_triggers' KEPT_NOW; OR'd, so
+                p.iop(10, 10, "OR", 9)           # pass 0's record of it stays: report 22's note)
+                p.sti(4, 1, 10)
             p.iop(8, 8, "OR", 9)
             p.sti(k, 1, 8)
         p.place(skip)
@@ -456,6 +495,20 @@ def pass_end(p, top_reset) -> None:
     fin = p.label("ahfin")
     p.e("COMP(R6, R12);")
     p.jump("GE", fin)
+    from ..perc import guard as G
+    p.iconst(12, OTHER_PASS)                     # (the auditor's F59 (i): past HARD after the other slots' pass, no more
+    p.e("COMP(R6, R12);")                        # passes: nothing could fit, and their walk costs ~1,800 cycles each)
+    skip_ = p.label("ahgo2")
+    p.jump("LT", skip_)
+    p.e("R8 = EMUCLK;")
+    p.ld(9, G.MARK0)
+    p.iop(8, 8, "-", 9)
+    p.ld(9, G.HARD)
+    p.ld(11, G.LIMIT)
+    p.iop(9, 9, "MAX", 11)
+    p.e("COMP(R8, R9);")
+    p.jump("GT", fin)
+    p.place(skip_)
     p.inc(6)
     p.st(PASS, 6)
     top_reset()

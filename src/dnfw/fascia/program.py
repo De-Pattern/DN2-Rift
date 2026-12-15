@@ -4484,6 +4484,8 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.e("COMP(R0, R2);")
     changed = p.label("same")
     p.jump("EQ", changed)
+    if AH.AHEAD_L:
+        p.st(AH.OLDT, 0)                       # render ahead: the old machine, for reset_slot's fade
     p.sti(0, 1, 2)
     vbase(g)
     p.iconst(0, 0)

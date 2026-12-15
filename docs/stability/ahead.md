@@ -9,7 +9,7 @@ A RIFT voice is rendered inside stock's per-block routine, after stock's machine
 chain, FX, mix). It must be done by HARD (P - TAIL - P/16) or stock's tail runs late. Every block is therefore a
 cliff: a voice block either fits whole before HARD, or it is left out (a hole) or cut by its own checks (a crushed
 block). A FASCIA voice is 10 to 17 % of a frame and its first block (the strike) about 1.3 to 1.4 x a held block.
-InductiveOne's v0.58 tests (2026-12-14, 1 FASCIA track, a note every other step): VOICES 1 clean on every setting;
+A tester's v0.58 tests (2026-12-14, 1 FASCIA track, a note every other step): VOICES 1 clean on every setting;
 VOICES 2: distortion at each note's start on SAFE and LOOSE (the strike that does not fit is cut), a crackle all
 through on OFF (both voices run to the deadline and are cut every block). Every guard rule since v0.50 trades one
 of these for another; none can make a block that does not fit fit.
@@ -36,7 +36,7 @@ held 61,000 and strike 80,000 cycles):
 | steady 115,000 (two held do not fit) | 5,803 | ~5,700 | ~5,700 | ~5,670: polyphony, the steal's job |
 | alternating 150,000 / 110,000 | 2,901 | 2,868 | 2,835 | 2,770: whole-block granularity wastes the light frame's spare (28,000 < one block); per-slot granularity and L >= 2 only partly help |
 
-So L = 1 already removes InductiveOne's case; L = 2 gives margin. The cost: RIFT tracks sound L x 0.67 ms after
+So L = 1 already removes the tester's case; L = 2 gives margin. The cost: RIFT tracks sound L x 0.67 ms after
 stock tracks (1.3 ms at L = 2).
 
 ## How, in the DSP (stages, each behind `ahead.L`; L = 0 is today, bit for bit)

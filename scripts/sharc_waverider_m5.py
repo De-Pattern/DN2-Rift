@@ -6630,7 +6630,7 @@ def step_ahead2(init, sound, machines) -> dict:
     strikes = {t: [s for i, s in enumerate(range(2, nb - 4, gap)) if i % 2 == t] for t in (0, 1)}
     notes = {0: 60.0, 1: 67.0}
 
-    def run(E):
+    def run(E, spike=None):
         b_now = {"b": 0}
         ends = []
 
@@ -6657,7 +6657,8 @@ def step_ahead2(init, sound, machines) -> dict:
                       "skips", m2.word(r.state, G.SKIPS), "kills", m2.word(r.state, G.KILLS), "kept", hex(m2.word(r.state, G.KEPT) or 0), "end", ends[-1] if ends else None, flush=True)
             m2.poke(r.state, G.TAIL, TAILP)
             base = (b_now["b"] + 1) * P
-            m2.poke(r.state, G.MARK0, (base - E) & 0xFFFFFFFF)
+            e_ = spike(b_now["b"]) if spike else E
+            m2.poke(r.state, G.MARK0, (base - e_) & 0xFFFFFFFF)
             m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
             m2.poke(r.state, sets, SMg.SETS_MAGIC)
             m2.poke(r.state, sets + 4, 0)      # SAFE
@@ -6732,6 +6733,27 @@ def step_ahead2(init, sound, machines) -> dict:
             row[t]["hole"] == 0 and row[t]["crush"] == 0 and all(x is not None and x <= Lh + 1 for x in row[t]["late"]) for t in (0, 1))
         print(f"    ahead2 L {Lh} ENTRY {E}: " + "; ".join(f"track {t}: clean {row[t]['clean']}, holes {row[t]['hole']}, "
               f"crushed {row[t]['crush']}, late {row[t]['late']} {row[t]['first_bad']}" for t in (0, 1)) + f"; worst end {worst}", flush=True)
+    # the auditor's F58 (report 22): scenes that tell render ahead from v0.59's walk. One busy frame (stock's at ENTRY
+    # 330,000 for block 40 in a project at 100,000): gated, no hole and no cut block (AHEAD_L 0 cuts two blocks a
+    # voice). A busy frame every 12 blocks: printed only, the limit F57 records (render ahead absorbs the first few)
+    for key, fn, gated in (("one busy frame at block 40", lambda b: 330_000 if b == 40 else 100_000, True),
+                           ("a busy frame every 12 blocks", lambda b: 330_000 if b % 12 == 6 else 100_000, False)):
+        if nb <= 42:
+            continue
+        rr, got, worst = run(None, fn)
+        bad = {}
+        for t in (0, 1):
+            n_bad = 0
+            for b in range(nb):
+                if V.peak(ref[t][b]) <= 1e-6:
+                    continue
+                if not np.array_equal(got[t][b], ref[t][b]):
+                    n_bad += 1
+            bad[t] = n_bad
+        out[key] = {"blocks_not_clean": bad, "worst_end": worst}
+        print(f"    ahead2 L {Lh} {key}: blocks not clean {bad}, worst end {worst}", flush=True)
+        if gated:
+            checks[f"{key}: every sounding block clean (render ahead absorbs it)"] = bool(rr["ok"]) and all(v == 0 for v in bad.values())
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 def step_silt4(init, sound, machines) -> dict:
