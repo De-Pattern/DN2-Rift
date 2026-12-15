@@ -2,6 +2,21 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-14 19:35 ET: handoffs from DN2 mk2 with no answer on RIFT's side (the owner's ask; not from a pass)
+
+The owner asked the auditor (19:22 ET) to check that DN2 mk2's handoffs were taken up. QA's
+`claude/CROSSING-LEDGER-fixes-between-firmwares.md` lists them; I checked its two open RIFT rows against this
+repository and the bench.
+
+- **`claude/HANDOFF-dn2mk2-to-rift-v099-guard-lessons-2026-12-13.md`: no answer found.** No `v0.99` or "guard
+  lessons" in `docs/` on `stab/v0.59`, none in the bench's `RESUME.md` or `feedback/TAKEN-*`, no reply doc. Its
+  second lesson (every peak or worst word must fall, also on blocks a voice is left out) is being worked here
+  through the audit (F45, the poke tests), so the substance is not lost; what is missing is RIFT's own line:
+  taken, deferred or declined, for each of its items, and whether `audit_reserve.py --poke` comes over.
+- **L2 tables (12-05): no answer found** by QA; I did not look further. One line from the build session settles it.
+- Answered, for the record: master tune and recording clear (12-11), speed-ups (12-10), the guard glitch
+  question (12-10). The outside contributor's items 2 to 4 have not been sent to RIFT yet; that is DN2 mk2's to send.
+
 ## 2026-12-14 16:40 ET: the twenty-first report: a correction first (my changing-load rows moved the frame's start mark; F55's table and Q-R-19's numbers change), `8c3dc60` and `3ea878b` checked, the rest's return tried as a falling peak
 
 Measured on `3ea878b`, K 1.3, TAIL 328,000. No new finding number. Nothing here needs v0.59's gate to stop.
