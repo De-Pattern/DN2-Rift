@@ -400,7 +400,9 @@ def mode(p) -> None:
     but 1 and 2): as it was. LOOSE (1): three quarters of it, so a voice is left out only when the
     frame is nearly full. OFF (2): none, so a voice is left out only once the frame's time up to
     the limit is already spent (the limit itself stays: the stock's tail and the frame's last
-    eighth are never given away, so a heavy patch crackles rather than overrunning the frame).
+    eighth are never given away). Not every machine has a deadline check of its own inside a block
+    (FASCIA's DEAD_GATES and the post stage do; the auditor's F50, open), so OFF is not a safe
+    workaround for a busy unit: no release note recommends it (the owner's handoff R2, 2026-12-15).
     Branch-free, from mode_read's two words: R9 - (R9 >> -GSHIFT), AND GMASK.
     Keeps R8; clobbers R10, R11."""
     p.ld(10, GSHIFT)
