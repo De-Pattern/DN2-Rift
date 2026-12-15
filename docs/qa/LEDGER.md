@@ -112,3 +112,5 @@ H-C3), after v0.51's HIT_CACHE loops and v0.52's O2 (MET's cache words in L2): K
 HAT 74,248 / 52,356 and CYMBAL RING 127 95,278 / 75,172: about 27 % and 29 % fewer on the strike. Steps, not cycles.
 
 v0.60 (rc, `d6ed64a7`), the review's count, 2026-12-15 (`REVIEW-v0.60.md`): objects from `sharc_code.json` against v0.59's source `3ea878b3`: `fascia` 160,076 -> 160,104 bytes (+28: `guard.FSTRIKE_OWN`, 7 instructions in the walk's `before` leaf), every other object unchanged; all objects 217,208 -> 217,236; the ColdFire chunk 238,644 bytes, the same length (22,356 bytes differ: the version's last digit now shares a string, V-C1); the image's room not counted. **No cycle was measured by the review** (no runner in its session).
+
+v0.60 (rc, `1d724bf1`), the review's second count, 2026-12-15 (`REVIEW-v0.60-2.md`): against `d6ed64a7`: `fascia` 36,226 -> 36,264 instructions, its object +172 bytes (`guard.FSTRIKE_SAME`, `panel_fp`: 98 instructions executed a FASCIA slot a block, counted from `fascia.asm`), every other object unchanged; L2 +17 words (CUTFP, FPW); the image's room not counted. **No cycle was measured by the review** (no runner in its session).

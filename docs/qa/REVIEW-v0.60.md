@@ -1,5 +1,8 @@
 # Release review: v0.60 (rc/v0.60 at `d6ed64a7`, against v0.59's source `3ea878b3`)
 
+> **Second pass, 2026-12-15:** `rc/v0.60` moved to `1d724bf1` (`guard.FSTRIKE_SAME`) after this report. The four
+> commits since are reviewed in `REVIEW-v0.60-2.md` (2G-B1: the fix holds only for a patch whose panel stands still).
+
 Reviewer's pass of 2026-12-15, a fresh session. **Reviewed by reading only**: no SHARC or ColdFire bench could be
 set up here (the bench repository was not attached to this run, and the generators need inputs that live beside the
 repo), so **nothing below was run by this review** and it writes no cycle count of its own. Where a number appears it
