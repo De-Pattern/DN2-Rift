@@ -1,21 +1,16 @@
 {
- "updated": "2026-12-15T06:38:23+00:00",
- "note": "Gating on the owner's laptop runner (v0.60-t1, source ebb6e01).",
+ "updated": "2026-12-15T17:21:22+00:00",
+ "note": "Gating on the owner's laptop runner (v0.60, source d36fe2b).",
  "gates": [
   {
-   "label": "v0.60-t1 \u00b7 full gate (laptop)",
-   "done": 18,
+   "label": "v0.60 \u00b7 full gate (laptop)",
+   "done": 0,
    "total": 75,
-   "frac": 0.24,
-   "status": "FAILED: SHARC runner: stock:  (69 s; report: out/waverider/m5_report.json)",
-   "state": "bad",
-   "last": [
-    "stock start-up: the intro routine is stock's and no animation chunk is in the image",
-    "unit tests: 1260 passed, 13 skipped, 15 warnings in 925.83s (0:15:25)",
-    "DSP load meter (ColdFire): the DSP load meter: the half second's peak in percent, none when the DSP is ",
-    "SAMP kept across sample machines (ColdFire): MACHINE SEL from ONESHOT to the next sample machine keeps "
-   ],
-   "log_written": "01:38"
+   "frac": 0.0,
+   "status": "running: setting up",
+   "state": "run",
+   "last": [],
+   "log_written": "12:21"
   }
  ]
 }
