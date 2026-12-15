@@ -14,6 +14,8 @@ The v0.59 tag sits on `main` (the announcement commit); the source diff is `3ea8
   admission line (halfway between LIMIT and HARD) and FASCIA's deadline inside the block are untouched, and `fsingle`
   asserts "our part ends by P - TAIL on every block" on the new rows. By reading; the build session's run is the
   evidence, not mine.
+- **Part 2 turned up one thing to check before anyone trusts SELECT UNUSED (S-B1):** it reads kits and SAMP locks, not
+  preset locks from the pool; if those can carry our sample machines, it ticks a sample in use for UNLOAD.
 - **The fix is right for the case it names, and it has a cost the release does not record (G-B1).** A FASCIA strike
   now ignores the slot's last cost altogether. After one refusal it is retried at half its record with nothing else
   holding it, so a strike that does not fit is started one block late and cut by the deadline: a tick per trig where
@@ -130,9 +132,10 @@ number once this ships, and the announcement says in a line that v0.60 is not th
   grown"; `_around_shared`'s docstring and `fascia_floor`'s (`FSTRIKE_GROW`'s x 1.25, off since v0.58) likewise
   describe the rule before this one.
 - The `FSTRIKE_OWN` comment cites "render ahead's fsingle", a tree a reader of `stab/v0.60` does not have.
-- `step_fsingle`: `FS_HEAVY` and `FS_DEBUG` are read from the environment inside a gated step. They are traced by the
-  reuse cache only if the cache hashes the environment; if it does not, a pass recorded with `FS_HEAVY` set (one run
-  instead of nine) could be reused as the full step. Worth one look at `gate_cache.py` (not read in this pass).
+- `step_fsingle`: `FS_HEAVY` and `FS_DEBUG` are read from the environment inside a gated step, and `gate_cache.py`
+  has no mention of the environment (`environ`, `getenv`: none). If the gate's own inputs do not carry these
+  variables some other way, a standalone pass recorded with `FS_HEAVY` set (one run instead of nine) would be reused
+  as the full step. Worth confirming where `FS_*`, `FS_ALL_TO` above all, enter the step's record.
 - No `docs/` file mentions `FSTRIKE_OWN`; `docs/stability/budget.md` still describes a strike's expectation as
   before.
 
@@ -147,9 +150,65 @@ count 4 instructions a slot a block, 16 slots.
 
 ## 4. What nobody asked
 
-**Subsystem taken: the sampler's pages, lists and naming screens** (next in turn since REVIEW-v0.58; the users'
-reports name nothing newer: QA's assessment of 2026-12-14, read from the owner's project copy, has no new RIFT bug).
-**Still to come in this report's second commit**; this first commit was pushed for the 45 minutes with Part 1.
+**Subsystem taken: the sampler's pages, lists and naming screens, in part.** Next in turn since REVIEW-v0.58; the
+users' reports name nothing newer (QA's assessment of 2026-12-14, read from the owner's project copy, has no new RIFT
+bug). Read, from the player's seat: the browser's SAMPLE ACTION menu and what each action takes (`smp_page.c`
+`smp_fb_action`, `lib_actions`, `smp_fb_delete`, `smp_fb_delete_count`, `smp_fb_load_project`, the tick words),
+SELECT UNUSED end to end (`smp_fb_unused_scan`, `smp_fb_mark_unused`, its branch in `rec.c`), and the SAMP list's
+names (`slot_name`, `name_len`, `fit_name`). **Not read**: the list's and the browser's drawing, the marquee, the
+NAME screen's glue in `rec.c`, `pools.c`, `slice.c`, `tune.c`. So this subsystem is **not finished and stays next**;
+then FLEX and the recorder. Nothing here was played in the emulator.
+
+#### S-B1 (B, to check; A if it holds): SELECT UNUSED does not look at preset locks
+
+`csrc/sampler/smp_page.c` `smp_fb_unused_scan`. Read.
+
+A slot counts as used if a pattern's kit has a sample machine (types 8 to 13) with that SAMP, or a SAMP parameter
+lock on that pattern's track names it. That is all it reads: 128 kits and 128 lock tables. The stock instrument can
+also lock a whole preset from the project's pool to a step. If a pool preset holding one of our sample machines can
+be locked that way on RIFT, its sample is named only inside the pool, which the scan never opens: SELECT UNUSED ticks
+it, the question reads `UNLOAD n?`, and YES unloads a sample a pattern plays. A recording not yet saved to the +DRIVE
+is then gone. No file in `csrc/` or `docs/` mentions preset locks or the pool beside this scan, and the gate's
+`unused` step is the builder's own five-sample case. I did not establish where the pool sits in the project, or
+whether our machine types survive a preset lock at all (if they do not, that is its own finding: a stock feature
+silently dead on our machines). Ask: one emulator case (a pool preset on a sample machine with SAMP n, locked to a
+step, slot n otherwise unused: `smp_fb_mark_unused` must not tick n), or the pool added to the scan. Until then the
+manual's line for SELECT UNUSED should say what it reads.
+
+#### S-C1 (C): SELECT UNUSED's own guard is the menu table
+
+`smp_fb_mark_unused` ticks slot numbers 0 to 127 through `smp_fb_mark`, which, when the +DRIVE store is open, ticks
+*library entries* of those numbers instead. Today that cannot happen: action 8 is only in the PROJECT RAM lists
+(`ram_s`, `ram_f`), not in `lib_actions`. But the next step after it is DELETE asked, on the +DRIVE a real delete of
+unrelated samples, and the only thing between is a table two functions away. One line (`if (smp_fb_store == 1)
+return -1;`) makes the routine safe by itself.
+
+#### S-C2 (C): weaker than stock: no RENAME on the +DRIVE
+
+`lib_actions` offers LOAD TO PROJ, LOAD TRK, SELECT ALL, MOVE, DELETE, CREATE FOLDER. A sample on the +DRIVE can be
+renamed only by loading it, renaming it in RAM and saving it again; the Digitakt II renames in place. Unasked so far
+in the reports I could read; noted for after the freeze (it is a feature).
+
+**The questions, for what was read.**
+
+- *Does stock have it, and is ours weaker?* The NAME screen is stock's since v0.54 (the charter's own example,
+  taken), with our own screen kept as the fallback: two mechanisms for one job; when the fallback is ever reached on
+  a unit was not read. RENAME on the +DRIVE: S-C2. SELECT UNUSED follows the DT2's wording ("not used in any
+  pattern"); whether the DT2 counts preset locks I do not know: S-B1.
+- *Measured or assumed?* The scan's layout constants (pattern and kit sizes, the lock table's offsets) are from
+  `dn2_111.h` and guarded by one consistency test (the playing pattern and the live kit must give one index, else
+  `CAN'T TELL WHAT'S USED`). That is a good refusal with a sign. Lock records are capped at 80 (`LK_RECS`) by
+  assumption of stock's table; an index beyond it is skipped, which errs toward "unused": the unsafe direction for
+  this feature. One line would err the other way (an unreadable index marks nothing unused on that track).
+- *The first five minutes.* An empty slot reads `---`, a nameless one `SAMPLE`, the recorder's four slots `---` while
+  it is on: a player cannot tell the recorder's reserved slots from empty ones in the SAMP list.
+- *What can never be seen.* S-B1's case (a tick on a sample in use looks like any other tick). A long name's
+  extension is dropped only for WAV, AIF(F), MP3 and FLAC, so two files differing only in another extension look
+  alike: cosmetic.
+- *Never tested because the builder wrote the test.* The `unused` step (five unused of a made-up project). No case
+  with locks beyond the first records, with a damaged index, or with the +DRIVE store open.
+- *A simpler way?* S-C1's one line. For the scan, reading "used" from the DSP's own slot references would not be
+  simpler; the project walk is right, it is only short of the pool.
 
 **The users' reports and their causes** (ids only; the bench was not readable from this run, so this is from the
 tree, the last review, and the project copy of QA's assessment of 2026-12-14):
@@ -160,10 +219,10 @@ tree, the last review, and the project copy of QA's assessment of 2026-12-14):
 | Q-R-13 | fades on FASCIA, STRATA (SILT, SPALL at times) | named as likeliest (the guard thinning under full stock frames); waits on the owner's FUNC photos. G-B1's tick would be heard on the same projects |
 | Q-R-20 | SILT notes dropped, a different track each time | named (the auditor's F48; `SKEPT_HALF`, `KEPT_CLEARS`) |
 | Q-R-19, Q-R-21 | ORGAN and STRATA voices dropped with the guard on | **unexplained**; G-C2 above is a candidate to try for STRATA. Grade B by the charter, a second release running |
-| the click when switching machines | named by the auditor's report 23: `FADE_ON_CHANGE` has been off since before v0.58, so the old voice is cut from its last sample. **Open in v0.58, v0.59 and v0.60**; no fix in a release tree |
+| (CLAUDE.md, open bugs; the auditor's F11) | the click when switching machines | named by the auditor's report 23: `FADE_ON_CHANGE` has been off since before v0.58, so the old voice is cut from its last sample. **Open in v0.58, v0.59 and v0.60**; no fix in a release tree |
 | Q-R-10 | MAIN records nothing with USB attached | candidate (stock's INT TO MAIN, the auditor's F56); waits on the owner's check |
-| a sample silent after CLEAR + reload | named (F52), fixed in v0.59 by reading; its trigger-during-delivery scene still deferred |
-| +DRIVE previews loud; slight distortion on a sample; JUNCTION hats glitch; Q-R-14 | **unexplained** / open; nothing in this diff touches them |
+| (CLAUDE.md, open bugs) | a sample silent after CLEAR + reload | named (F52), fixed in v0.59 by reading; its trigger-during-delivery scene still deferred |
+| (CLAUDE.md, open bugs), Q-R-14 | +DRIVE previews loud; slight distortion on a sample; JUNCTION hats glitch; VOLUME before or after the drive | **unexplained** / open; nothing in this diff touches them |
 
 ## 5. Optimizations
 
@@ -172,6 +231,7 @@ proposed from this diff.
 
 ## 6. For the build session
 
+0. S-B1 (Part 2): SELECT UNUSED and preset locks: one emulator case, or the pool in the scan. S-C1: the one-line guard.
 1. G-B1: run the two scenes on `stab/v0.60`; take the silenced cut strike block or record the tick as known.
 2. T-B1: `fsingle`'s started count as `silt4`'s; a control for the 118,700 row; one two-track row.
 3. Decide F61 in `docs/qa/TAKEN-stability.md` (F62 and F63 are render ahead's: not this release's).
@@ -201,5 +261,6 @@ Not checked:
   is that source assembled. The gate's `code-fresh`, `rebuild` and `dsp-identity` steps do.
 - G-B1 on this tree (the measurement is the auditor's, on `arch/ahead`).
 - The image's room; any cycle count; the screens (no ColdFire source changed); the manuals.
-- `gate_cache.py` (X-C1's question); `releases/v0.60.md` and `FIRMWARE.md` (not on the branch yet).
+- How the reuse cache records a step's environment (X-C1; only searched for the words); `releases/v0.60.md` and `FIRMWARE.md` (not on the branch yet).
+- Part 2's unread files (listed in section 4); nothing of Part 2 was played.
 - The bench's `feedback/LATEST.md` itself: `De-Pattern/DN2-Rift-bench` was not attached to this scheduled run.
