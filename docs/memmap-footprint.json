@@ -1058,6 +1058,12 @@
    "lo": "0x20098400",
    "hi": "0x200b1000",
    "why": "each of the 16 FASCIA voice records whole (program.VOICE, 974 words a slot, at layout().state / state2 + STRIDE x slot; not the gaps between them): the v0.58 gate's memmap step (run 3, 2026-12-13) found the SHIFT and FORM stage words (VOICE SH, FO) of slots 11 to 14 touched for the first time, no other owner (0 clashes). Every word of a voice record is the walk's by its layout, so the record is declared, not the words a scene happened to reach (as F15's table)"
+  },
+  {
+   "object": "fascia",
+   "lo": "0x200a7400",
+   "hi": "0x200a7444",
+   "why": "v0.60 (REVIEW-v0.60 G-B1, the auditor's F61): guard.CUTFP (16 words, each slot's panel fingerprint its FASCIA voice was last cut on; Layout.cutfp = whole + 0x40) and guard.FPW (this slot's fingerprint this block, written by fascia.program.panel_fp before the guard reads it), in the walks' L2 bookkeeping after WHOLE (0x200a4000..0x200a8000, zeroed at load); nothing else uses 0x200a7400.. (perc's offsets end at 0x3200, FASCIA's MISC at 0x3400)"
   }
  ]
 }

@@ -225,6 +225,8 @@ class Layout:
         assert self.whole >= self.lasttype + 0x40, (hex(self.whole), hex(self.lasttype))
         from ..waverider import dsp as _dw
         assert self.whole + 0x40 <= _dw.MNM_SCRATCH_L2 + _dw.MNM_SCRATCH_BYTES   # (REVIEW-v0.56 G-C1)
+        self.cutfp = self.whole + 0x40           # v0.60: each slot's panel fingerprint its voice was last cut on (guard.CUTFP)
+        assert self.cutfp == _Gk.CUTFP and self.cutfp + 0x40 == _Gk.FPW and _Gk.FPW + 4 <= _dw.MNM_SCRATCH_L2 + _dw.MNM_SCRATCH_BYTES
         at = scratch
         self.C = {}
         for name in _sc_order():                 # the words, the most used first (HOT_WORDS)
@@ -4128,6 +4130,26 @@ class FP(Gen):
         p.sti(0, 1, 0)
 
 
+PANEL_LO = 168 + 2 * min(v[1] for v in FM.SLOTS.values())     # the panel's frame bytes (offset in a track's frame)
+PANEL_HI = 168 + 2 * max(v[1] for v in FM.SLOTS.values()) + 2
+
+
+def panel_fp(p, t_word: int) -> None:
+    """v0.60 (REVIEW-v0.60 G-B1): guard.FPW = a fingerprint of slot t's FASCIA panel this block (the sum of the frame
+    words its 32 knobs sit in), so the guard can tell the patch a voice was cut on from another. Clobbers R8..R13, I1"""
+    from ..perc import guard as G
+    p.ld(9, t_word)
+    PP.t146(p, 10, 9)
+    p.iconst(11, (FRAME + PANEL_LO) & ~3)
+    p.iop(10, 11, "+", 10)
+    p.iconst(12, -4)
+    p.iop(10, 10, "AND", 12)
+    p.seti(1, 10)
+    p.iconst(8, 0)
+    p.loop_r(10, (PANEL_HI - (PANEL_LO & ~3) + 3) // 4 + 1, lambda: (p.ldpost(9, 1), p.iop(8, 8, "+", 9)), one=11)
+    p.st(G.FPW, 8)
+
+
 def fascia_floor(p, t_word: int, floor: int) -> None:
     """RIFT v0.58 (the Stability Auditor's F30 (3), F34): R13, the strike's floor for G.around (read only on a trigger
     block): this slot's last FASCIA strike (x 1.25 with guard.FSTRIKE_GROW; at most FLOOR with FSTRIKE_CAP) when its STRIKE word carries FASCIA's tag (guard.FTAG, kept by gafters
@@ -4539,6 +4561,8 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.jump("NE", other)
     gskip = p.label("gskipped")
     tables_in(p, notready)                     # RIFT v0.49: FASCIA's tables come over the link
+    if G.FSTRIKE_SAME and G.FSTRIKE_OWN:
+        panel_fp(p, L.C["t"])                  # v0.60: this slot's panel fingerprint, for the guard (FPW)
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: _voice(g, None),
              rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=1,
              floor=FASCIA_FLOOR,

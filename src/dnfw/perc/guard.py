@@ -186,6 +186,9 @@ SSTAMP = 3                       # SILT's cost stamp (fascia.program: around(...
                                  # with a deadline (SILT let in on a WHOLE measured while it waited was cut on every block: a buzz)
 SKEPT_HALF = True                # v0.59 (the auditor's F48, Q-R-20): a kept SILT strike asked half its floor (kept_floor)
 FKEPT_HALF = True                # v0.59 budget stage 2: a kept FASCIA strike expected at half (fascia.program.fascia_floor)
+FSTRIKE_SAME = True              # v0.60 (REVIEW-v0.60 G-B1, F61): FSTRIKE_OWN only for a patch other than the one last cut
+CUTFP = 0x200A7400               # v0.60: each slot's fingerprint of the FASCIA panel its voice was last cut on (16 words;
+FPW = 0x200A7440                 # fascia.program.Layout.cutfp); FPW this slot's panel fingerprint this block (the walk)
 FSTRIKE_OWN = True               # v0.60: a FASCIA strike expected at its own record alone (_around_shared's before)
 FSTRIKE_CAP = True               # REVIEW-v0.58 G-B1: the kept strike only ever lowers the expectation (min with the floor):
                                  # a heavy record on a slot refused the light notes after it, and never fell
@@ -870,9 +873,25 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
             # the voice before's, and after a heavy patch was cut it is the cut voice's: v0.59 at ENTRY 118,700 after
             # a snare-wires strike never started one bell note of seven (refused, kept, refused again, for good),
             # at 118,000 every one by 114 cycles. As FSTRIKE_CAP: a heavy record never refuses a note
+            def own():
+                if FSTRIKE_SAME:
+                    # v0.60 (REVIEW-v0.60 G-B1, the auditor's F61): not for the patch the slot's voice was last cut on
+                    # (CUTFP[t] equal to this block's panel fingerprint): a patch that could not keep its notes is
+                    # expected as v0.59 did (refused, silent), not struck and cut on every note (a tick; and it
+                    # crushed a held voice beside it). A different patch: its own record (the bell after the snare)
+                    p.ld(12, t_word)
+                    p.lsh(12, 12, 2)
+                    p.iconst(13, CUTFP)
+                    p.iop(12, 13, "+", 12)
+                    p.seti(4, 12)
+                    p.ldi(12, 0, 4, "the panel this slot was last cut on")
+                    p.ld(13, FPW)
+                    p.if_(12, "NE", 13, lambda: p.e("R9 = PASS R11;"), kind="i")
+                else:
+                    p.e("R9 = PASS R11;")
             p.ld(12, GSTAMP)
             p.iconst(13, FSTAMP)
-            p.if_(12, "EQ", 13, lambda: p.ifz(10, "NE", lambda: p.e("R9 = PASS R11;")), kind="i")
+            p.if_(12, "EQ", 13, lambda: p.ifz(10, "NE", own), kind="i")
         if BUDGET:
             def budget_sounding():             # R9 = WHOLE + LIMIT - HARD: R8 + R9 > LIMIT is R8 + WHOLE > HARD
                 p.ld(11, t_word)
@@ -1225,6 +1244,18 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                     p.ld(10, GSTAMP)
                     p.iconst(13, FSTAMP)
                     p.if_(10, "EQ", 13, probe, kind="i")
+                if FSTRIKE_SAME and FSTRIKE_OWN:
+                    def cut_on():              # v0.60: the panel this FASCIA voice was cut on (CUTFP[t] = FPW)
+                        p.ld(9, t_word)
+                        p.lsh(9, 9, 2)
+                        p.iconst(13, CUTFP)
+                        p.iop(9, 13, "+", 9)
+                        p.seti(4, 9)
+                        p.ld(10, FPW)
+                        p.sti(0, 4, 10)
+                    p.ld(10, GSTAMP)
+                    p.iconst(13, FSTAMP)
+                    p.if_(10, "EQ", 13, cut_on, kind="i")
             p.if_(11, "NE", 12, killed, kind="i")
             p.st(KILL0, 11)
         p.ld(10, GSTAMP)

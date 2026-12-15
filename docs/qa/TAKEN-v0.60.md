@@ -22,3 +22,12 @@ A FASCIA strike's expectation by whether the new note is **the patch that was ju
 - Cost: about 30 instructions in `fascia.asm` and 16 words. The guard's LASTS span (0x100) is full; the words need a
   reviewed home (memmap) first. Runner: fsingle's "every" row must read 0 cut pieces, the bell rows 7 of 7, and a
   two-track row (a held vibraphone beside the snare) every vibraphone block clean.
+
+## Built (2026-12-15 12:30 ET): guard.FSTRIKE_SAME
+
+As designed above, with the panel fingerprint the sum of the frame words the 32 knobs sit in
+(`fascia.program.panel_fp`, ~25 instructions a FASCIA slot a block) and no clearing (CUTFP keeps the last cut patch
+until the next cut). fsingle on stab/v0.60: every bell row 7 of 7 (118,000, 118,700, 125,000 after the heavy strike);
+snare wires on every strike at 118,700: 0 started, **0 cut pieces** (silent, as v0.59); all rows' worst end under
+P - TAIL. Memory: CUTFP and FPW at 0x200a7400..0x200a7444, reviewed into docs/memmap-footprint.json.
+G-B1 is taken this way; G-C1 (SAFE and LOOSE equal on a strike of a different patch) stands as a note for the manual.
