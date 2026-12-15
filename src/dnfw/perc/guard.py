@@ -178,6 +178,7 @@ RETURN_MARGIN = 1                # v0.59: a FASCIA voice back from a gap of two 
                                  # WHOLE >> RETURN_MARGIN (the auditor's F55: on a one-block dip the margin made a 56-block
                                  # hole where the voice fitted; budget_sounding;
                                  # 0: off). 1/4 tried: grest K 2.5's pad still came back two blocks in 34 (its rest took ~12 % off WHOLE)
+STRIKE_SILENT = False            # v0.60 (REVIEW-v0.60 G-B1, F61 fix 1), tried: no effect here; the snare's strike block completes and the block after it is cut (KILLS moves a block later)
 PROBE_SILENT = True              # v0.59: a cut try of a held FASCIA voice (WHOLE_FALLS) is silent (killed())
 DEAD_RAN_ALL = True              # v0.59 (the auditor's F47): a cut block's run is a floor of SILT's kept cost too (not JUNCTION's: dkept)
 SILT_TRIG_ROOM = 30_000          # v0.59 (F48): SILT's TRIG_ROOM (its LIGHT_FLOOR); 0: TRIG_ROOM for all
@@ -1199,6 +1200,18 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                         p.iop(10, 10, "+", 9)
                         p.seti(4, 10)
                         p.ldi(10, 0, 4, "its strikes: left out before this block")
+                        if STRIKE_SILENT:
+                            # v0.60 (the release review's G-B1, the auditor's F61 fix 1): or a strike block the deadline
+                            # cut: with FSTRIKE_OWN a strike that cannot finish in the frame was struck and cut on every
+                            # note, a two-block tick where v0.59 was silent. Silenced, as a cut try is (R11: KILLS, kept)
+                            p.ld(12, trig)
+                            p.lsh(12, 12, -16)
+                            p.ld(13, t_word)
+                            p.e("R13 = -R13;")
+                            p.e("R12 = LSHIFT R12 BY R13;")
+                            p.iconst(13, 1)
+                            p.iop(12, 12, "AND", 13)
+                            p.iop(10, 10, "OR", 12)
 
                         def zero_buf():
                             p.iconst(10, _PPz.BUFFERS)

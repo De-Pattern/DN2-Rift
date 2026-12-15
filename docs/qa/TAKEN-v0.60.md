@@ -1,0 +1,10 @@
+# TAKEN v0.60 (REVIEW-v0.60 on qa/v0.60, decided 2026-12-15 05:00 ET)
+
+| item | decision | why |
+|---|---|---|
+| G-B1 a FASCIA strike that does not fit is started and cut on every note (with F61) | **confirmed, and v0.60 held back** | Measured on stab/v0.60: snare wires on every strike at ENTRY 118,700 plays `xx` (two blocks) per note, 7 of 8. Fix 1 (silence a cut strike block, `STRIKE_SILENT`) tried: no effect, because the strike block completes and the block *after* it is cut (KILLS moves one block later). The tick comes from admitting a note whose sustained cost cannot fit. The right rule needs to know whether the new note is the same patch as the one that was cut (a heavy patch repeated: refuse, silent as v0.59; a different patch: its own record, the bell's fix). Designed next; v0.60 waits for it rather than trading a lost-notes bug for a tick bug. |
+| T-B1 fsingle counts a tick as a start | **taken**: a note starts when 4 of its first 6 blocks are heard; a strike with 1-3 heard is a cut piece; a "snare wires on every strike" row at 118,700 asserts no cut piece | it fails on stab/v0.60 today (7 cut pieces), as it should until the rule above lands |
+| G-C1 SAFE and LOOSE equal on a FASCIA strike | deferred with G-B1 (depends on the final rule) | |
+| G-C2 the lock-out for the other walk machines | taken as a test: fsingle's heavy-then-light scene on STRATA, with the next rule | |
+| V-C1 the ColdFire chunk shifts by 2 bytes | noted, no action | |
+| S-B1 SELECT UNUSED and preset locks | deferred to the release after, a ColdFire read | not touched by v0.60 |

@@ -6320,6 +6320,10 @@ def step_fsingle(init, sound, machines) -> dict:
     # (v0.60: 118,700 after a heavy strike started none of seven notes on v0.59: the cut strike's cost refused every
     # bell note after it; guard.FSTRIKE_OWN)
     runs = [(E, False) for E in entries] + ([(E, True) for E in (100_000, 118_000, 118_700, 125_000)] if not os.environ.get("FS_E") else [])
+    # (v0.60, REVIEW-v0.60 G-B1 / the auditor's F61: snare wires on every strike at 118,700, where its strike cannot
+    # finish in the frame: each note either starts or is silent, never a cut piece; with FSTRIKE_OWN and no
+    # guard.STRIKE_SILENT each note was a two-block tick)
+    runs += [(118_700, "every")] if not os.environ.get("FS_E") else []
     if os.environ.get("FS_HEAVY"):                   # (debug: one heavy run at that entry)
         runs = [(int(os.environ["FS_HEAVY"]), True)]
     for E, heavy in runs:
@@ -6331,6 +6335,8 @@ def step_fsingle(init, sound, machines) -> dict:
             r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
 
         def at_perc(r, E=E):
+            if os.environ.get("FS_DEBUG") and b_now["b"] < 20:
+                print(f"     b {b_now['b']} KILLS {m2.word(r.state, G.KILLS)}", flush=True)
             if b_now["b"] > 0:
                 ends.append(((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF))
             m2.poke(r.state, G.TAIL, TAILP)
@@ -6344,23 +6350,28 @@ def step_fsingle(init, sound, machines) -> dict:
 
         def fb(b):
             b_now["b"] = b
-            pnl = (first, 60.0, 1.0) if heavy and b < strikes[1] else bell
+            pnl = (first, 60.0, 1.0) if (heavy == "every" or (heavy and b < strikes[1])) else bell
             return fsc_frame(sound, machines, {0: pnl}, trig=(0,) if b in strikes else ())
         rr = run_blocks(init, fb, nb, extra_hooks=hooks)
         rr.pop("state", None)
         heard_b = [b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b] and V.peak(rr["fsc"][b][0]["out"]) > 1e-5
                    for b in range(nb)]
-        judged = strikes[1:] if heavy else strikes   # (after the heavy first strike: the bell's)
-        started = sum(1 for s_ in judged if any(heard_b[s_:s_ + 3]))
+        judged = strikes[1:] if heavy else strikes   # (after the heavy first strike: the bell's; with "every", the notes after the first)
+        # (v0.60, REVIEW-v0.60 T-B1: a note starts when four of its first six blocks are heard, as silt4's F54 rule; a
+        # strike with one to three of them heard is a cut piece, a tick)
+        started = sum(1 for s_ in judged if sum(heard_b[s_:s_ + 6]) >= 4)
+        ticks = sum(1 for s_ in judged if 0 < sum(heard_b[s_:s_ + 6]) < 4)
         worst = max(ends) if ends else None
-        key = f"ENTRY {E}" + (" after a heavy strike" if heavy else "")
+        key = f"ENTRY {E}" + (" snare wires on every strike" if heavy == "every" else " after a heavy strike" if heavy else "")
         if os.environ.get("FS_DEBUG"):
             print("    fsingle heard: " + "".join("x" if h else "." for h in heard_b), flush=True)
         out[key] = {"started": started, "strikes": len(judged), "worst_end": worst, "limit": P - TAILP}
         checks[f"{key}: our part ends by P - TAIL on every block (worst {worst})"] = bool(rr["ok"] and worst is not None and worst <= P - TAILP)
-        if E <= int(os.environ.get("FS_ALL_TO", 126_000)):
+        if heavy == "every":
+            checks[f"{key}: no note is a cut piece ({ticks} of {len(judged)})"] = ticks == 0
+        elif E <= int(os.environ.get("FS_ALL_TO", 126_000)):
             checks[f"{key}: every note starts ({started} of {len(judged)})"] = started == len(judged)
-        print(f"    fsingle {key}: started {started}/{len(judged)}, worst end {worst} (limit {P - TAILP})", flush=True)
+        print(f"    fsingle {key}: started {started}/{len(judged)}, cut pieces {ticks}, worst end {worst} (limit {P - TAILP})", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 
