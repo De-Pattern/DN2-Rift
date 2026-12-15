@@ -1014,6 +1014,8 @@ def main(argv=None):
                                 lambda: step_rcost(warm(), sound, machines)),
                                ("rprof", "RIFT v0.27 (a probe, not a gate step): every RIFT machine's cost a block, idle, struck and ringing",
                                 lambda: step_rprof(warm(), sound, machines)),
+                               ("fprof", "2026-12-15 (a probe, not a gate step): where a FASCIA voice's cycles go, by routine (instructions, L2, DDR)",
+                                lambda: step_fprof(warm(), sound, machines)),
                                ("sanitize", "no block leaves our code not finite or past 64: zeroed, the voice afresh (RIFT v0.18)",
                                 lambda: step_sanitize(warm(), sound, machines)),
                                ("smear", "SMEAR (smear.asm) bit-exact to its program, lanes, notes, an empty slot (RIFT v0.16)",
@@ -9133,6 +9135,91 @@ def _str_heavy() -> list:
     from dnfw.strata import bench as STB         # noqa: PLC0415
     return STB.panel_knobs(DENS=127, COHE=127, RING=127, BED=127, BLUR=127, DRV=127, EROD=60, FLOW=90, MRPH=40,
                            FORM=100, SETL=20, TURB=90, DETH=127)
+
+
+def _asm_regions(name: str):
+    """NAME.asm's instructions by sw address -> the region each sits in: the nearest label before it that names a
+    routine or leaf (wr_*_rt_X, wr_*_sub_X, or the walk's machine labels), else the last label"""
+    spec = json.loads((SHARC / f"{name}.json").read_text(encoding="utf-8"))
+    base = int(spec["load_sw"], 0) if isinstance(spec["load_sw"], str) else spec["load_sw"]
+    offs = spec["instruction_offsets"]
+    region, k, out = "(top)", 0, {}
+    for ln in (SHARC / f"{name}.asm").read_text().splitlines():
+        c = ln.split("//", 1)[0].strip()
+        if not c or c.startswith("."):
+            continue
+        if c.endswith(":"):
+            lab = c[:-1].rstrip(".")
+            import re as _re
+            m = _re.search(r"_(rt|sub)_(\w+)$", lab)
+            if m:
+                region = f"{m.group(1)}:{m.group(2)}"
+            elif not _re.search(r"_(loop|else|fi|ret|rret|vloop|skip|then|end|top|go|next|nx|l|lbl)\w*_?\d+$", lab) and not _re.search(r"\d+$", lab):
+                region = lab                     # (a named label, not a generated one)
+            continue
+        out[base + offs[k] // 2] = region
+        k += 1
+    return out
+
+
+def step_fprof(init, sound, machines) -> dict:
+    """2026-12-15 (the owner: "really optimize the way this code works"; a probe, not a gate step): one FASCIA voice
+    (FPROF_PATCH, default the tubular bell), struck on block 2 and left ringing, FPROF_N blocks. Per block and per
+    routine of fascia.asm: instructions, L2 and DDR accesses and the unit's cost (instructions + 0.95 (4 L2 + 10 DDR)),
+    less an idle FASCIA slot's. Prints the routines by cost: where the cycles go, the first input to any rewrite."""
+    counts, undo = _count_memory()
+    fpn = os.environ.get("FPROF_PATCH", "01_tubular_bell")
+    fp = fsc_audition()[fpn][0]
+    n = int(os.environ.get("FPROF_N", 10))
+    reg = _asm_regions("fascia")
+    res = {}
+    try:
+        def run(with_note):
+            st, per = init, []
+            for b in range(n):
+                hist, mh = {}, {}
+                fx.PCHIST, counts["mhist"] = hist, mh
+                counts["on"] = True
+                fb = (lambda _b, b=b: fsc_frame(sound, machines, {0: (fp, 60, 1.0)}, trig=(0,) if b == 2 else ())) if with_note \
+                    else (lambda _b: fsc_frame(sound, machines, {0: (fp, 60, 1.0)}, trig=()))
+                rr = run_blocks(st, fb, 1)
+                counts["on"] = False
+                fx.PCHIST, counts["mhist"] = None, None
+                st = rr["state"]
+                by = {}
+                for pc, c in hist.items():
+                    r_ = reg.get(pc)
+                    if r_ is None:
+                        continue
+                    e = by.setdefault(r_, [0, 0, 0])
+                    e[0] += c
+                for (pc, g), c in mh.items():
+                    r_ = reg.get(pc)
+                    if r_ is None:
+                        continue
+                    e = by.setdefault(r_, [0, 0, 0])
+                    e[1 if g == "L2" else 2] += c
+                per.append(by)
+            return per
+        idle = run(False)
+        note = run(True)
+
+        def cost(e):
+            return e[0] + 0.95 * (4 * e[1] + 10 * e[2])
+        for b in range(n):
+            tot = {r_: [a - (idle[b].get(r_, [0, 0, 0])[i]) for i, a in enumerate(e)] for r_, e in note[b].items()}
+            allc = sum(cost(e) for e in tot.values())
+            top = sorted(tot.items(), key=lambda kv: -cost(kv[1]))[:14]
+            print(f"    fprof {fpn} block {b}: voice cost {round(allc)} (instructions {sum(e[0] for e in tot.values())}, "
+                  f"L2 {sum(e[1] for e in tot.values())}, DDR {sum(e[2] for e in tot.values())})", flush=True)
+            for r_, e in top:
+                if cost(e) > 200:
+                    print(f"      {r_:28s} {round(cost(e)):>7} ({100 * cost(e) / max(1, allc):4.1f} %)  instr {e[0]:>6}  L2 {e[1]:>5}  DDR {e[2]:>4}", flush=True)
+            res[b] = {r_: e for r_, e in tot.items()}
+    finally:
+        fx.PCHIST = None
+        undo()
+    return {"ok": True, "checks": {"ran": True}, "numbers": {str(k): v for k, v in res.items()}}
 
 
 def step_rprof(init, sound, machines) -> dict:
