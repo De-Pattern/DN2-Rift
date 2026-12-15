@@ -211,3 +211,16 @@ credit after `expect`, and `jorgan` as its acceptance scene; `jkept` stays in th
 | F55 RETURN_MARGIN turns a one-block dip into a 32-56 block hole | **taken in part**: the margin only for a voice out two blocks or more (`RETURN_MIN`, the auditor's trial, the same as this session's): a one-block dip is back the next block (measured: heard 10 to 12 where it fitted). After a rest the return still waits for WHOLE's fall (56 blocks against 32 after one busy frame): the two-block rule (fits now and fitted last block, a slot word) is **next release** | `grest` K 2.5 passes with it; the two-block rule needs a memory-map review |
 | F56 Q-R-10: stock's INT TO MAIN | noted; the owner's check (INT TO MAIN = ON, cable in, record MAIN) goes on his to-do. The recorder's "INT TO MAIN OFF" sign: after his check | |
 | §6 Q-R-19's candidate on all settings; the preview's level | noted; a render first | |
+
+## Report 22 (2026-12-14, render ahead on `arch/ahead`; decided 2026-12-14 23:50 ET)
+
+| item | decision | why |
+|---|---|---|
+| F57 the backlog is spent after the first L busy frames and comes back only when a whole block and a quarter fit | **fix 1 taken** (the test build's known issues say so); **fix 3 taken in part**: a block whose machine has no measured cost is tested at STRIKE_EST; **fix 2 (a spare block in the budget) goes to the budget**, its trade-off to the owner | render ahead absorbs peaks, not a load over the frame; the budget is what holds a sustained load |
+| F58 `ahead2` passes with L 0 | **taken**: two scenes in `ahead2`, one busy frame at block 40 (gated: every sounding block clean) and a busy frame every 12 blocks (printed, F57's limit) | the gated scene fails with `AHEAD_L` 0 (two blocks a voice cut) |
+| F59 5,366 cycles a frame and DDR | **(i) taken**: past max(HARD, LIMIT) after the other slots' pass, no further pass; (ii) and (iii) deferred | (i) is the case where nothing could fit; (ii)/(iii) need the memory map's review, after the test build |
+| F60 a machine change fades from LASTS, two blocks ahead of the listener | **taken, differently**: the old voice's blocks still to be heard (m-L..m-1) fade out over those L blocks in the ring where the old machine rendered them, silence where it did not; history and backlog cleared | no click on a change, and nothing heard of the new machine until its own first block |
+| §4 a changed machine's first block tested on the old WHOLE; zero-stamp hole | **taken**: a stamp mismatch or a zero stamp is tested at STRIKE_EST | |
+| §4 after()'s word-4 store | **taken**: OR | pass 0's record of a kept strike is not lost |
+| §4 tester names in public docs | **taken** (`docs/slides.md` on main, `docs/stability/ahead.md`; the name stays in history from 205b5bf) | |
+| §5 notes for the budget | noted for the budget's design (a steal fades the ring blocks; a steal clears backlog and history) | |
