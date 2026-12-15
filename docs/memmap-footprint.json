@@ -436,7 +436,7 @@
    ],
    [
     "0x200a7400",
-    "0x200a7444"
+    "0x200a74c0"
    ],
    [
     "0x200a9400",
@@ -1066,8 +1066,8 @@
   {
    "object": "fascia",
    "lo": "0x200a7400",
-   "hi": "0x200a7444",
-   "why": "v0.60 (REVIEW-v0.60 G-B1, the auditor's F61): guard.CUTFP (16 words, each slot's panel fingerprint its FASCIA voice was last cut on; Layout.cutfp = whole + 0x40) and guard.FPW (this slot's fingerprint this block, written by fascia.program.panel_fp before the guard reads it), in the walks' L2 bookkeeping after WHOLE (0x200a4000..0x200a8000, zeroed at load); nothing else uses 0x200a7400.. (perc's offsets end at 0x3200, FASCIA's MISC at 0x3400)"
+   "hi": "0x200a74c0",
+   "why": "v0.60 (REVIEW-v0.60 G-B1, the auditor's F61): guard.CUTFP (16 words, each slot's panel fingerprint its FASCIA voice was last cut on; Layout.cutfp = whole + 0x40) and guard.FPW (this slot's fingerprint this block, written by fascia.program.panel_fp before the guard reads it), in the walks' L2 bookkeeping after WHOLE (0x200a4000..0x200a8000, zeroed at load); nothing else uses 0x200a7400.. (perc's offsets end at 0x3200, FASCIA's MISC at 0x3400) v0.60 (the gate's stress part): and guard.SFP (16 words at 0x200a7480: each slot's fingerprint at its last strike, written by the walk on a strike block only; CUTFP takes it at a cut)"
   }
  ]
 }

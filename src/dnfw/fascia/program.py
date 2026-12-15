@@ -226,7 +226,8 @@ class Layout:
         from ..waverider import dsp as _dw
         assert self.whole + 0x40 <= _dw.MNM_SCRATCH_L2 + _dw.MNM_SCRATCH_BYTES   # (REVIEW-v0.56 G-C1)
         self.cutfp = self.whole + 0x40           # v0.60: each slot's panel fingerprint its voice was last cut on (guard.CUTFP)
-        assert self.cutfp == _Gk.CUTFP and self.cutfp + 0x40 == _Gk.FPW and _Gk.FPW + 4 <= _dw.MNM_SCRATCH_L2 + _dw.MNM_SCRATCH_BYTES
+        assert self.cutfp == _Gk.CUTFP and self.cutfp + 0x40 == _Gk.FPW and _Gk.SFP == _Gk.FPW + 0x40
+        assert _Gk.SFP + 0x40 <= _dw.MNM_SCRATCH_L2 + _dw.MNM_SCRATCH_BYTES and (_Gk.CUTFP - _Gk.SFP) // 4 >= -32
         at = scratch
         self.C = {}
         for name in _sc_order():                 # the words, the most used first (HOT_WORDS)
@@ -4599,7 +4600,26 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     gskip = p.label("gskipped")
     tables_in(p, notready)                     # RIFT v0.49: FASCIA's tables come over the link
     if G.FSTRIKE_SAME and G.FSTRIKE_OWN:
-        panel_fp(p, L.C["t"])                  # v0.60: this slot's panel fingerprint, for the guard (FPW)
+        # v0.60: on a block that strikes the slot only (the v0.60 gate's stress part: every slot every block ran our
+        # part past 0.8 of the frame), its patch's fingerprint into FPW for the guard, and SFP[t] (the patch it was
+        # struck with, for a cut later)
+        def fp_strike():
+            panel_fp(p, L.C["t"])
+            p.ld(9, L.C["t"])
+            p.lsh(9, 9, 2)
+            p.iconst(13, G.SFP)
+            p.iop(9, 13, "+", 9)
+            p.seti(1, 9)
+            p.ld(8, G.FPW)
+            p.sti(0, 1, 8)
+        p.ld(8, TRIG_WORD)
+        p.lsh(8, 8, -16)
+        p.ld(9, L.C["t"])
+        p.e("R9 = -R9;")
+        p.e("R8 = LSHIFT R8 BY R9;")
+        p.iconst(12, 1)
+        p.iop(8, 8, "AND", 12)
+        p.ifz(8, "NE", fp_strike)
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: _voice(g, None),
              rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=1,
              floor=FASCIA_FLOOR,

@@ -188,7 +188,8 @@ SKEPT_HALF = True                # v0.59 (the auditor's F48, Q-R-20): a kept SIL
 FKEPT_HALF = True                # v0.59 budget stage 2: a kept FASCIA strike expected at half (fascia.program.fascia_floor)
 FSTRIKE_SAME = True              # v0.60 (REVIEW-v0.60 G-B1, F61): FSTRIKE_OWN only for a patch other than the one last cut
 CUTFP = 0x200A7400               # v0.60: each slot's fingerprint of the FASCIA panel its voice was last cut on (16 words;
-FPW = 0x200A7440                 # fascia.program.Layout.cutfp); FPW this slot's panel fingerprint this block (the walk)
+FPW = 0x200A7440                 # fascia.program.Layout.cutfp); FPW this slot's panel fingerprint on a strike block (the walk)
+SFP = 0x200A7480                 # v0.60: each slot's fingerprint at its last strike (16 words): the patch a cut voice was struck with
 FSTRIKE_OWN = True               # v0.60: a FASCIA strike expected at its own record alone (_around_shared's before)
 FSTRIKE_CAP = True               # REVIEW-v0.58 G-B1: the kept strike only ever lowers the expectation (min with the floor):
                                  # a heavy record on a slot refused the light notes after it, and never fell
@@ -1245,14 +1246,14 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                     p.iconst(13, FSTAMP)
                     p.if_(10, "EQ", 13, probe, kind="i")
                 if FSTRIKE_SAME and FSTRIKE_OWN:
-                    def cut_on():              # v0.60: the panel this FASCIA voice was cut on (CUTFP[t] = FPW)
+                    def cut_on():              # v0.60: the patch this FASCIA voice was struck with, cut (CUTFP[t] = SFP[t])
                         p.ld(9, t_word)
                         p.lsh(9, 9, 2)
-                        p.iconst(13, CUTFP)
+                        p.iconst(13, SFP)
                         p.iop(9, 13, "+", 9)
                         p.seti(4, 9)
-                        p.ld(10, FPW)
-                        p.sti(0, 4, 10)
+                        p.ldi(10, 0, 4)
+                        p.sti((CUTFP - SFP) // 4, 4, 10)
                     p.ld(10, GSTAMP)
                     p.iconst(13, FSTAMP)
                     p.if_(10, "EQ", 13, cut_on, kind="i")
