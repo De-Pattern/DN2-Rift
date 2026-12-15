@@ -1,21 +1,16 @@
 {
- "updated": "2026-12-15T03:14:07+00:00",
- "note": "Gating on the owner's laptop runner (v0.60-t1, source d27ee57).",
+ "updated": "2026-12-15T06:19:46+00:00",
+ "note": "Gating on the owner's laptop runner (v0.60-t1, source ebb6e01).",
  "gates": [
   {
    "label": "v0.60-t1 \u00b7 full gate (laptop)",
-   "done": 17,
+   "done": 0,
    "total": 75,
-   "frac": 0.227,
-   "status": "running: waverider_menu",
+   "frac": 0.0,
+   "status": "running: setting up",
    "state": "run",
-   "last": [
-    "Overbridge's code untouched: 1907 instructions of Overbridge's path, 0 touched by the build; 38 indirec",
-    "stock start-up: the intro routine is stock's and no animation chunk is in the image",
-    "unit tests: 1260 passed, 13 skipped, 15 warnings in 952.28s (0:15:52)",
-    "DSP load meter (ColdFire): the DSP load meter: the half second's peak in percent, none when the DSP is "
-   ],
-   "log_written": "22:13"
+   "last": [],
+   "log_written": "01:19"
   }
  ]
 }
