@@ -4283,3 +4283,300 @@ further; the changing-load rows listed in the correction, run again with the mar
 matters (F44's asks first if none is named); JUNCTION's STRIKE poke with its own tag; the non-FASCIA
 WHOLE as a real scene, not a poke (a knob that raises ORGAN's or STRATA's cost for one block: `--panel2` for
 those machines is not in `audit_post.py` yet); then the long task where the fifteenth report left it.
+
+# Twenty-second report, 2026-12-14 19:49 to 21:10 ET by the container's clock (the scheduled 19:47 pass, no message): render ahead (`arch/ahead`, `560f80b`) attacked before its test build: it absorbs the first L busy frames and then nothing, because the backlog only falls when a whole extra block fits (F57); its gate scene passes with render ahead switched off (F58); what it costs every frame (F59); the machine-change fade starts from a sample the listener has not reached (F60, by reading)
+
+Everything below is measured on **`arch/ahead` at `560f80b`** (AHEAD_L 2), against the same tree with `AHEAD_L = 0`
+regenerated in a scratch worktree (its objects are `stab/v0.59`'s byte for byte: I checked, your claim holds).
+**GUARD SAFE** on every table unless a row says OFF. K 1.3, TAIL 328,000, the frame's start mark one period apart
+(`--mark periodic`'s rule). The scene is your `ahead2` (two vibraphone voices on tracks 0 and 1, struck in turn every
+16 blocks, released 8 blocks later), driven by a new script, `scripts/audit_ahead.py`, which also prints each slot's
+backlog `C` at the start of every frame. No correction to an earlier report this time.
+
+New since the last row: v0.59 STEAL published (17:08 ET, `3ea878b`); `arch/ahead` (eight commits, `205b5bf` to
+`560f80b`); the bench's `qa/TAKEN-handoff-2026-12-15.md` and `drafts/v0.60-t1.md`; `docs/DECISIONS.md` on `main`.
+Nothing new on `stab/*` or `rc/*`, `TAKEN-stability.md` unchanged (report 21's A1 is undecided), no reply doc. So
+(a) and (b) were empty and the pass went to the branch that is about to become a test build on testers' units.
+
+**While this pass measured, `arch/ahead` moved to `2c1b5c3`** (20:53 `0a4f7f2`, VERSION; 21:02 `2c1b5c3`, 2.9 KB of
+`fascia.asm` freed: CONTACT and CHORUS share a guard call, four pieces of FASCIA emitted once). `ahead.py` is unchanged
+in both, so F57 to F60 carry over by reading; nothing here was measured on `2c1b5c3`, and where this report says
+`fascia.asm` has 24 bytes left, that is `560f80b`: the small fixes below now have room. Next pass measures the tip.
+
+## The short version
+
+1. **Render ahead works exactly as designed for the first busy frame, and the second.** One frame of stock's at
+   ENTRY 330,000 in a project at ENTRY 100,000: v0.59 fades each sounding voice out and in (two cut blocks a voice);
+   `arch/ahead` plays every block clean.
+2. **Then the protection is gone and does not come back while the notes hold (F57).** Each absorbed busy frame
+   leaves every sounding slot one block behind. A slot only catches up in a frame where one whole extra block fits
+   with a quarter to spare (76,700 cycles for a vibraphone voice). At ENTRY 100,000 this scene has 30,000 spare, so it
+   never does. With a busy frame every 12 blocks (8 ms), the first three are absorbed and from the fourth on
+   `arch/ahead` and v0.59 lose the same two blocks a voice, every time. On steady load the two trees fail at the
+   same entry (clean at 120,000, not at 125,000), and from 120,000 up `arch/ahead` runs with every slot at its full
+   backlog from the first strike: v0.59's walk, two blocks late.
+3. **The gate's `ahead2` passes with render ahead off (F58).** Its three entries (60,000, 100,000, 115,000) are
+   clean on `AHEAD_L = 0` too. The step would not notice if render ahead stopped working. A scene that does tell
+   them apart is below.
+4. **What it costs every frame (F59):** 5,366 cycles at K 1.3 of our walk (39,360 to 44,726 with two silent FASCIA
+   slots: +13.6 %), plus 333 DDR and 166 L2 accesses a frame that the runner's clock does not count (about 3,800
+   cycles more by `docs/dsp-cost.md`'s unit model). On steady load that is why `arch/ahead` ends each frame 4,750
+   later than v0.59 at the same entry.
+5. **By reading, not yet settled by a clean measurement (F60):** on a machine change with no strike, v0.58's fade
+   starts from the voice's last *rendered* sample, which with render ahead is two blocks past the last sample the
+   listener heard. The click F11 removed is partly back.
+
+None of this is a unit risk: in every run our part ended where v0.59's does, give or take the 5,000 cycles above, and
+the frames that ran past P - TAIL are the same eight in both trees (the busy frames themselves).
+
+## 1. One busy frame, and a busy frame every 12 blocks (SAFE, ENTRY 100,000)
+
+`audit_ahead.py --entries 100000 --spike 40:330000` and `--every 12:6:330000`. Verdict per block against the same
+tree at ENTRY 10,000: `c` clean, `s` whole but late (the voice was left out and its state kept), `X` a cut or faded
+block, `.` nothing due. `C` is the slot's backlog at the frame's start (0: nothing waiting; 2: its due block is still
+to render when the frame begins, which is v0.59's situation).
+
+**One busy frame (block 40).**
+
+| tree | track 0 | track 1 | our end in the busy frame |
+|---|---|---|---|
+| `AHEAD_L 0` (= v0.59) | 2 cut blocks, then 24 late | 2 cut blocks, then 8 late | 369,176 |
+| `AHEAD_L 2` | all 96 clean | all 80 clean | 372,918 |
+
+    L 2  track 0 blocks : ....cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+         track 0 C      : 0000000000000000000000000000000000000000011111111111111111111111111111111111111111111111111111111111
+    L 0  track 0 blocks : ..ccccccccccccccccccccccccccccccccccccccXXssssssssssssssssssssssssXccccccccccccccccccccccccccccccccc
+
+The backlog goes to 1 at the busy frame and is still 1 sixty blocks later. At ENTRY 115,000 the same single frame
+takes both slots to 2 for the rest of the run (the first strike had already taken them to 1).
+
+**A busy frame every 12 blocks (blocks 6, 18, 30, 42, ...).**
+
+| tree, GUARD | track 0: clean / late / cut | track 1: clean / late / cut |
+|---|---|---|
+| `AHEAD_L 0`, SAFE | 11 / 70 / 17 | 10 / 58 / 14 |
+| `AHEAD_L 2`, SAFE | 47 / 38 / 11 | 28 / 40 / 12 |
+| `AHEAD_L 2`, OFF | 47 / 38 / 11 | 28 / 40 / 12 |
+
+    L 2  track 0 blocks : ....ccccccccccccccccccccccccccccccccccccccXXssssssssssXXssssssssssXXXcccccccccXXssssssssssXXssssssss
+         track 0 C      : 0000000100000000000111111111111222222222222222222222222222222222222222222222222222222222222222222222
+         track 1 blocks : ....................ccccccccccccccccccccccXXssssssssXcXXssssssssssXXssssssssssXXssssXcccccXXssssssss
+    L 0  track 0 blocks : ..ccccXXssssssssssXXssssssssssXXssXcccccccXXssssssssssXXssssssssssXXssssssssssXXssssssssssXXssssssss
+         track 1 blocks : ..................ssssssssssssXXssssssssssXXssssssXcccXXssssssssssXXssssssssssXXssXcccccccXXssssssss
+
+Blocks 6, 18 and 30 are absorbed (at 6 only one voice sounds and the frame has room to catch up; 18 and 30 each
+cost one level). From block 42 on the two trees are the same: `XX` at every busy frame. The difference in the totals
+is the first 24 ms. SAFE and OFF are identical here, as the design says they should be.
+
+## 2. Steady load: the same threshold as v0.59, and why
+
+| ENTRY | `AHEAD_L 0`: cut blocks (t0 / t1), worst end | `AHEAD_L 2`: cut blocks, worst end | L 2's backlog once both voices sound |
+|---|---|---|---|
+| 60,000 | (clean by your table) | 0 / 0, 242,725 | 0, 0 |
+| 100,000 | (clean by your table) | 0 / 0, 282,729 | 0, 0 |
+| 115,000 | 0 / 0, 292,362 | 0 / 0, 297,331 | 1, 1 |
+| 120,000 | 0 / 0, 297,362 | 0 / 0, 302,115 | 2, 2 from block 22 |
+| 125,000 | 8 / 6 (42 / 26 late), 287,952 | 5 / 6 (26 / 26 late), 293,303 | 2, 2 from block 22 |
+
+At 125,000 the two held voices fit: the held frames end at 291,650, under HARD (297,081). So this is the case the
+design doc's simulation gives to render ahead ("two held fit, a strike with one held does not": 0 holes at L 1). The
+DSP does not get there because the backlog is already full four blocks after track 1's first strike:
+
+    b 18  C [0, 0]   track 1 struck
+    b 19  C [1, 0]
+    b 20  C [1, 1]
+    b 21  C [2, 1]
+    b 22  C [2, 2]   both due every frame from here on: pass 0 under the guard, as v0.59
+
+(The C values are measured. My reading of them from `slot()`'s test: at block 18 track 1's strike is rendered in pass
+2 and track 0's block then fails, 227k + 76.7k against 297k; from block 20 the second slot of pass 1 fails the
+quarter-over test, 231k + 78k, though its block would have ended at 292k.)
+
+Two things make it so, and they are separate:
+
+- **Whole blocks only.** The spare time in a frame can be banked only if it holds one more whole block. At 125,000
+  the spare is 5,400 a frame; at 100,000 it is 30,000; a block is 61,400. By that arithmetic the backlog can return
+  to 0 only below about ENTRY 55,000 (spare 76,700), and there v0.59 has no trouble either. `sim_ahead.py`'s own last row says this for
+  alternating load; it is true of steady load as well.
+- **The quarter over.** `slot()` asks for WHOLE x 1.25 (a strike: x 2.5, at least 108,000). For this voice WHOLE moves
+  by 15 cycles in 61,400 from block to block. The quarter is 15,300 of the frame that the ahead passes may not use,
+  which is the difference between a backlog of 1 and of 2 at 120,000, and it is what turned block 20 above.
+
+## F57. Render ahead's slack is spent by the first L busy frames (or strikes) and is not rebuilt while the voices hold. Sound (the thing the test build is for)
+
+- **Severity:** sound. It is not a regression against v0.59 in any run above; it is the feature not doing more than
+  v0.59 after the first few events, at the price of F59 and 1.3 ms.
+- **Smallest reproduction:** `audit_ahead.py --entries 100000 --every 12:6:330000` (SAFE), 4 minutes. Read the `C`
+  row: it steps 0, 1, 2 and stays; the `XX` pairs begin at the first busy frame after it reaches 2.
+- **Before / after:** section 1's tables.
+- **What would fix it, with costs (your call; the first is free):**
+  1. **Count on it only for what it does.** Render ahead as built turns "every busy frame is heard" into "the third
+     busy frame in a row without a rest is heard". For a project with a busy frame now and then and a spare block
+     in the others, that is the whole fix. For the testers' case (a voice at each note's start, steady stock load
+     near the edge) it is not, and the announcement draft's test 1 ("is the distortion at each note's start gone?")
+     will read "yes" only on a project with a spare block a frame. I would say so in the test build's known issues.
+  2. **Let stage 2's admission keep one block spare.** Render ahead stays armed only while
+     sum of WHOLE + 1.25 x the largest WHOLE fits. If the budget's test at note-on is "the sounding voices plus the new
+     one plus one spare block of the largest fit on average", the backlog returns to 0 between events and every
+     later busy frame is absorbed like the first. The price is stated in voices: one voice of the largest machine
+     less than the frame could hold. That is a trade worth putting to the owner once, in those words (polyphony N
+     with busy frames heard, or N - 1 with up to L of them in a row absorbed). No DSP bytes beyond the budget's own.
+  3. **Shrink the quarter.** With (2) in place the quarter matters less; without it, a margin from the slot's own
+     measured jitter (the difference between the last two WHOLEs, floor 1/32) would have kept 120,000 at backlog 1.
+     About 6 instructions in `slot()`, and `fascia.asm` has 24 bytes: it needs room first. I did not try it:
+     a voice whose cost moves more than the vibraphone's (water glass, snare wires, SILT) needs measuring before
+     the margin shrinks, and that is next pass's first job (below).
+  4. **Suspend instead of cut** (a block in an ahead pass that reaches the deadline is parked and finished next
+     frame). It is the only thing that banks spare time smaller than a block. It is a rewrite of every machine's
+     deadline exits and I am not proposing it for January.
+- **The runner scene that would hold it:** F58's second scene.
+
+## F58. The gate's `ahead2` passes with `AHEAD_L = 0`. Test gap
+
+- **Severity:** test gap.
+- **Reproduction:** `AHEAD_L = 0`, regenerate, run the step (or `audit_ahead.py --entries 115000,120000`): clean at
+  every gated entry. The step's own docstring names the tester's case (distortion at each note's start); no entry
+  in it shows that on v0.59's walk.
+- **Two scenes that do tell the trees apart** (both are `step_ahead2` with one more argument: the entry as a function
+  of the block; `audit_ahead.py` is that code):
+  1. **One busy frame**: ENTRY 100,000, block 40 at 330,000. Acceptance as `ahead2`'s (no hole, no cut block).
+     `AHEAD_L 2`: passes. `AHEAD_L 0`: 2 cut blocks on each track. This is the regression scene for what works.
+  2. **A busy frame every 12 blocks**, same entries. Today: fails on both trees from the fourth busy frame. It is the
+     acceptance scene for whichever of F57's fixes you take, and until then it records the limit.
+- **Also:** the step compares each loaded run with the same tree at ENTRY 10,000, so a fault that is the same at
+  every entry passes it. The `fascia` step's bit-exact ring compare covers that for one voice; nothing covers two
+  slots rendering in passes 1 and 2 of the same frame against the model. One line would: compare `ahead2`'s
+  ENTRY 10,000 run with `live.py`'s two voices, as the docstring's first sentence already says it does.
+
+## F59. What render ahead costs in every frame, used or not. Function (frame time)
+
+Measured with two FASCIA slots, SAFE, K 1.3 (`--idle 1`, and `--mem 1` at ENTRY 60,000 with both voices sounding):
+
+| | `AHEAD_L 0` | `AHEAD_L 2` | difference |
+|---|---|---|---|
+| our walk, no note (cycles at K 1.3) | 39,360 | 44,726 | +5,366 (+13.6 %) |
+| our end, two voices held, ENTRY 60,000 | 221,229 | 226,596 | +5,367 |
+| L2 data accesses a frame (all code) | 9,040 | 9,206 | +166 |
+| DDR data accesses a frame (all code) | 24,127 | 24,061 + 399 in render ahead's span | +333 |
+| `fascia.asm` | 160,076 bytes | 161,512 bytes | +1,436 |
+
+- The 5,366 is the same on every block, sounding or not: three passes over sixteen slots, the history, the emit.
+- The runner's clock counts instructions. `docs/dsp-cost.md`'s model for a unit (4 an L2 access, 10 a DDR access,
+  x 0.95) adds about 3,800 cycles for the accesses above. The history and the ring are in DDR; `dsp.py`'s own note
+  on v0.32 is that voices' working state was moved out of DDR for this reason. I counted two slots only: the
+  history and emit are per walk slot (about 200 DDR accesses each), so eight RIFT tracks would be about four times
+  the DDR part. **Harness limit:** I have no unit figure, only the model.
+- It matters where the owner's fades come from: his 14-FM project leaves our walk about 50,000 cycles. 9,000 of
+  that, every frame, is the price of a protection that project cannot use (it has no spare block).
+- **Fixes, smallest first:** (i) in a frame our walk enters past HARD, skip passes 1 to L (nothing can fit): about
+  5 instructions in `pass_end`, saves two passes' walk in exactly the frames that are already late (372,918 against
+  v0.59's 369,176 in the busy frame above). (ii) Passes 1 to L visit only slots with a backlog and a walk machine:
+  a 16-bit mask built in pass 0 instead of sixteen type tests a pass. (iii) The ring and history to L2 if 5 KB can
+  be found there (R5's subject). Each needs bytes `fascia.asm` does not have today; (i) is the one I would take
+  first.
+
+## F60. The machine-change fade starts two blocks ahead of the listener. Sound (a click; by reading, with one weak measurement)
+
+- **By reading (`program.py`'s change block on `560f80b`):** on a change with no strike, `reset_slot` zeroes the
+  ring, then `fade_lasts` writes a ramp from LASTS[t] into the track's buffer and the slot waits a block. LASTS is the
+  last sample the voice rendered. With a backlog of 0 that is the end of block m - 1, and the last block emitted was
+  m - 3. So the listener hears block m - 3, then a ramp that starts at the level of a sample 64 samples later. For
+  anything above a few hundred Hz the two are unrelated: the step is of the order of the signal itself, followed by
+  the 32-sample fade. v0.58 to v0.59 start the ramp at the sample the listener just heard (F11's fix). Blocks m - 2
+  and m - 1 of the old voice are dropped, which nobody will hear.
+- With a strike on the change's block the old voice is cut from block m - 3 straight to the zeroed ring: the same
+  cut as before v0.58 in that case, and as v0.59 (a strike plays at once there and masks it; here the strike is
+  heard two blocks after the cut).
+- **Measured, weakly** (`scripts/audit_ahead_switch.py`: a glass-harmonica note held on track 4, the machine changed
+  to a stock one at block 30, K 1, SAFE, an empty frame): the step into the change's block is 0.0182 on `AHEAD_L 2`
+  and 0.0096 on `AHEAD_L 0`; the note's own largest sample-to-sample step is 0.0162 and its peak 0.062. So twice
+  v0.59's and just over the signal's own slope. **Harness limit, mine:** the patch is bright (its own slope is a
+  quarter of its peak), and I read the buffer at the next frame's start, after stock's chain, not at our walk's end
+  (it matched the runner's tap on no block). A sine-like patch read at the walk's end would settle it; I did not
+  get to it.
+- **Fix:** in `reset_slot`, before the zeroing, LASTS[t] = word 31 of the ring entry for frame M - 1 - L (the block
+  emitted last frame), and AT[t] = BLOCKS - 1 so `fade_lasts` takes it. About 9 instructions (some 50 bytes). The
+  runner scene: `mswitch` with the step across the change's block bounded by the held note's largest in-block step.
+
+## 3. Direction 2 under render ahead: WHOLE poked both ways (SAFE, ENTRY 100,000, `--poke WHOLE:40:0:V`)
+
+| poke | `AHEAD_L 2` | `AHEAD_L 0` |
+|---|---|---|
+| WHOLE[0] = 20,000 (too low) | nothing heard; WHOLE reads 61,361 again after the next block; backlog stays 0 | (not run) |
+| WHOLE[0] = 400,000 (too high) | track 0 silent from block 41 to the run's end (block 70), one skip a frame, backlog 2; WHOLE falls 1/256 a block: 364,147 at block 66; the frame ends at 205,600 with 91,000 to spare | the same: silent from 41 to the end |
+
+- The low poke is harmless **at this entry** because the block that started on a wrong estimate still fit. It is
+  the case to try next at an entry where it does not fit (does a block started in pass 1 or 2 get cut, against "a
+  block is never started unless it fits"?), together with a patch whose cost really moves.
+- The high poke is not render ahead's: it is v0.59's `WHOLE_FALL_SHIFT = 8`. From 400,000 the word needs about 380
+  blocks (a quarter of a second) to fall under the 91,000 the frame has free, and the held note is silent all that
+  time on both trees. Report 21 listed this word as falling; this is how long. What could put a number like that
+  in WHOLE on a unit is one block measured across something long (an interrupt inside the voice's render); I have
+  no evidence that it happens. A cap at the frame's room would not help (from 297,000 it is still about 300
+  blocks); the lever is the fall's rate, which you set at 1/256 for a reason (report 18's pad). So this is a
+  question, Q2 in `TO-BUILD.md`, not a fix.
+
+## 4. Smaller things on `arch/ahead` (by reading)
+
+- **A changed machine's first block is tested on the old machine's WHOLE.** After `reset_slot` the backlog is 0, so the
+  new machine's first block comes up in pass 2, not as a due block in pass 0. `slot()`'s stamp test compares the
+  cost word's stamp with WHOLE's: both are still the old machine's until the new one has run, so they match, and the
+  test uses the old WHOLE x 1.25. The comment there ("never here, since a slot's first block is due, in pass 0") was
+  true before `163aa98` made a change start at C 0. A cheap old machine followed by an expensive new one starts a
+  block that may not fit. Clearing the slot's WHOLE in `reset_slot` (1 instruction, it has the slot's address
+  arithmetic already) makes the stamps differ and sends the first block to pass 0.
+- **Frames in which a slot is rendered zero times or twice.** With a backlog of 0 or of L + 1 every frame renders
+  each slot once. Each time the backlog grows there is a frame with no render of that slot, and each time it
+  shrinks a frame with two. The history carries the trigger and note-off bits, the note and the velocity; every
+  other frame word is read live. Anything else a walk machine reads that is true for one frame only (a pulse, not a
+  level) is missed in the first kind of frame and seen twice in the second. The design's stage 3 had a generated
+  swap list and a runner step that checked every frame read during a render against it; as built there is neither.
+  I do not know of such a word and did not find one in the time I had. See Q1 in `TO-BUILD.md`.
+- **`after()` writes history word 4 of frame f + 1 unconditionally** (0 when no strike was kept), over the KEPT_NOW
+  bits pass 0 recorded for that frame. I could not construct a case where that word was non-zero at that moment
+  (a kept strike goes to history, not to `keep_triggers`, exactly when f + 1 is already recorded), so this is a
+  note, not a finding: an OR instead of the store costs nothing and removes the question.
+- **A tester's Discord name is in two public files on `arch/ahead`** (`docs/stability/ahead.md`, lines 12 and 39)
+  and one already on the released branches (`docs/slides.md`, line 276; it is on `main` too). CLAUDE.md's rule is ids only.
+
+## 5. For stage 2's design (direction 1)
+
+Render ahead changes what the budget's admission test should be. What I would carry from this pass:
+
+- The test is on averages now ("do the sounding voices' WHOLEs plus the new note's fit"), as your TAKEN note says.
+  Add the spare block (F57, fix 2) or render ahead is idle whenever the budget is full, which is when it is needed.
+- The steal's fade can be free of the deadline: a stolen voice's remaining blocks in the ring (up to L of them,
+  already rendered) can carry the fade. Scaling two ring blocks by a ramp at the steal is about 12 instructions and
+  needs no render of the stolen voice at all, so the steal saves its whole WHOLE in the frame it happens. That is
+  better than v0.59's steal, where the fade block still has to be rendered.
+- "The oldest" should not be read from the walk's order alone once slots render in different passes: the order in
+  which a frame's renders happen is now by backlog, then by walk order. The note-on stamp is unaffected.
+- A steal must set the stolen slot's backlog to 0 and clear its history's trigger bits, or a strike recorded for
+  frame f but not yet rendered starts the stolen note again from history.
+
+## How it was measured
+
+- A fresh container. The SHARC bench rebuilt in 9 minutes (stock files from the project, sha256 checked against
+  the bench's manifest; selache, PyPy, digikit's SHARC worktree at the bench's pins). No ColdFire side. Nothing
+  built, nothing flashed.
+- Three scratch worktrees: `rift` at `560f80b` untouched; `rift0` the same with `AHEAD_L = 0`, `gen_fascia_asm.py`
+  and `gen_waverider_sharc.py --assemble` run (no difference from `stab/v0.59` under `csrc/waverider/sharc/`);
+  `rift59` unused. Nothing of them committed.
+- `scripts/audit_ahead.py` (new): `--spike`, `--every`, `--idle`, `--poke`, `--mem`, `--gmode`. One run of 100 blocks
+  is about 110 s; one heavy job at a time (a runner is 2.4 GB here).
+- `scripts/audit_ahead_switch.py` (new): F60's scene.
+- Data: `docs/audit/data/r22_ahead_*.json` (and `.log` for the per-block rows).
+- My first verdict rule called every block after a left-out one "crushed" (it compared block for block; a voice
+  left out for a block plays the rest of its note one block late). The tables above use the corrected rule (`s`);
+  the one file made with the old rule is named `_oldverdict`.
+
+## Where the audit stands (2026-12-14 21:10 ET)
+
+- Findings F1 to F60. Undecided in `TAKEN-stability.md`: report 21's A1 (the falling return peak), and F57 to F60.
+- **Next pass, in order:** whatever answers this report; section 1's two scenes again on `arch/ahead`'s tip; the low WHOLE poke at an entry where the mis-started block
+  does not fit, and the same scene with a patch whose cost moves (water glass with WATR up, snare wires, a SILT and a
+  JUNCTION slot): is a block started in pass 1 or 2 ever cut; Q1's frame-word trace; F60 with a sine-like patch read
+  at the walk's end; then report 21's list (the changing-load rows of reports 15 to 19 with the mark periodic).
+- The long task (the coupled alternate-pick scene with the frame tight) is where the fifteenth report left it.
+- The owner's standing asks: (1) nothing new has both passed the gate and held, so no handoff drafted this pass;
+  (2) checked again, see `TO-BUILD.md`; (3) S1 and S2 have not landed in RIFT.

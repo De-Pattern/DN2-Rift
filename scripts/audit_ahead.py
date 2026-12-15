@@ -5,13 +5,16 @@ gate's scene holds still made to move. Nothing in the DSP code is changed; it ru
 
     PYTHONPATH=src ../pypy-venv/bin/python -u scripts/audit_ahead.py --repo . --image ../Digitone_II_OS1.11.syx \
         [--gmode 0] [--k 1.3] [--tail 328000] [--entries 60000,100000] [--nb 100] [--gap 16] [--gate 8]
-        [--spike 40,41:400000] [--every 12:6:300000] [--idle 1] [--poke WHOLE:30:0:20000] [--json OUT.json]
+        [--spike 40,41:400000] [--every 12:6:300000] [--idle 1] [--poke WHOLE:30:0:20000] [--mem 1] [--json OUT.json]
 
 --gmode is the GUARD setting: 0 SAFE (the default here and on a unit), 1 LOOSE, 2 OFF.
 --spike B[,B]:E   those frames alone enter at E (one busy frame of stock's); --every N:PH:E  every frame with
                   b % N == PH enters at E (a stock track's own strike every N blocks).
                   The frame's start mark stays one period apart (as on a unit): a later entry is more stock work.
 --idle 1          no note is struck: what our walk costs with two silent FASCIA slots (OURS_END - our entry).
+--mem 1           counts every data access a frame by region: L2, DDR, and DDR inside render ahead's own span
+                  (the runner's clock counts instructions only; docs/dsp-cost.md: on a unit an L2 access costs about 4
+                  and a DDR access about 10).
 --poke W:B:T:V    before frame B, slot T's word W (WHOLE, COST: the low 24 bits kept under the stamp) is set to V.
 
 Per frame it prints each slot's backlog C at the frame's start (0: its last frame's block is already rendered; L + 1:
@@ -38,7 +41,7 @@ A = dict(K=float(opt("--k", "1.3")), tail=int(opt("--tail", "328000")), gmode=in
          spike=[int(x) for x in _sp.split(":")[0].split(",")] if _sp else [], spike_e=int(_sp.split(":")[1]) if _sp else 0,
          every=[int(x) for x in _ev.split(":")] if _ev else [],
          poke=[(w, int(b), int(t), int(v)) for w, b, t, v in (x.split(":") for x in opt("--poke", "").split(",") if x)],
-         patch=opt("--patch", "03_vibraphone"), verbose=int(opt("--verbose", "1")))
+         patch=opt("--patch", "03_vibraphone"), verbose=int(opt("--verbose", "1")), mem=int(opt("--mem", "0")))
 OUT, REPO = opt("--json", ""), pathlib.Path(opt("--repo", "."))
 sys.path.insert(0, str(REPO / "scripts")); sys.path.insert(0, str(REPO / "src"))
 import sharc_waverider_m5 as M  # noqa: E402
@@ -82,6 +85,10 @@ def step_aud_ahead(init, sound, machines):
             if b > 0 and b - 1 in rows:
                 rows[b - 1]["end"] = (m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF
                 rows[b - 1]["skips1"], rows[b - 1]["kills1"] = m2.word(r.state, G.SKIPS), m2.word(r.state, G.KILLS)
+            if b > 0 and b - 1 in rows:
+                rows[b - 1]["mem"] = dict(AUD_MEM)
+            for k_ in AUD_MEM:
+                AUD_MEM[k_] = 0
             rows[b] = {"E": ent(), "C": [m2.word(r.state, AHm.C + 4 * t_) for t_ in (0, 1)] if Lh else None,
                        "whole": [(m2.word(r.state, FSC_L.cost + G.WHOLE_OFF + 4 * t_) or 0) & G.COST_MASK for t_ in (0, 1)],
                        "cost": [(m2.word(r.state, FSC_L.cost + 4 * t_) or 0) & G.COST_MASK for t_ in (0, 1)],
@@ -152,6 +159,12 @@ def step_aud_ahead(init, sound, machines):
         for t in (0, 1):
             print(f"      track {t} blocks : {''.join(verdict[t])}", flush=True)
             print(f"      track {t} C      : {res[f'ENTRY {E}']['C'][t]}", flush=True)
+        if a["mem"]:
+            hb = [b for b in sorted(rows) if "mem" in rows[b] and b >= nb - 12]
+            av = {k_: sum(rows[b]["mem"][k_] for b in hb) / max(1, len(hb)) for k_ in AUD_MEM}
+            res[f"ENTRY {E}"]["mem_last12"] = av
+            print(f"      data accesses a frame, the last 12 frames' mean (every code, stock's too): {({k_: round(v_, 1) for k_, v_ in av.items()})}; "
+                  f"docs/dsp-cost.md's unit model adds 0.95 x (4 x L2 + 10 x DDR) = {0.95 * (4 * av['l2'] + 10 * (av['ddr'] + av['ahead_span'])):.0f} cycles to the instructions", flush=True)
         if a["verbose"] > 1:
             for b in sorted(rows):
                 r_ = rows[b]
@@ -160,7 +173,47 @@ def step_aud_ahead(init, sound, machines):
     return {"ok": True, "checks": {}, "numbers": {k: {kk: vv for kk, vv in v.items() if kk != "rows"} for k, v in res.items()}}
 '''
 RES = {}
-M.AUD, M.AUD_RES = A, RES
+MEM = {"l2": 0, "ddr": 0, "ahead_span": 0}
+M.AUD, M.AUD_RES, M.AUD_MEM = A, RES, MEM
+if A["mem"]:                                   # --mem 1: every data access counted by region (sharc_memmap.py's wrapping)
+    import sharc_memmap as MM  # noqa: E402
+    from dnfw.fascia import ahead as _AH  # noqa: E402
+    _bind = M.fx.bind
+
+    def _bound(*a_, **kw):
+        r_ = _bind(*a_, **kw)
+        import sharc_core.memory as mem
+        if getattr(mem._dm_read, "_aud", None) is None:
+            o_r, o_w = mem._dm_read, mem._dm_write
+
+            def cnt(address):
+                x = getattr(address, "value", address)
+                if not isinstance(x, int):
+                    return
+                if MM.ALIAS <= x < MM.ALIAS + 0x400000:
+                    x -= MM.ALIAS
+                if MM.L2[0] <= x < MM.L2[1]:
+                    MEM["l2"] += 1
+                elif MM.DDR[0] <= x < MM.DDR[1]:
+                    MEM["ahead_span" if _AH.AH <= x < _AH.END else "ddr"] += 1
+
+            def r(state, address, width, *args, **kw2):
+                cnt(address)
+                return o_r(state, address, width, *args, **kw2)
+
+            def w(state, address, width, value):
+                cnt(address)
+                return o_w(state, address, width, value)
+            r._aud = w._aud = True
+            for m_ in list(sys.modules.values()):
+                for name, new, old in (("_dm_read", r, o_r), ("_dm_write", w, o_w)):
+                    if getattr(m_, name, None) is old:
+                        try:
+                            setattr(m_, name, new)
+                        except (AttributeError, TypeError):
+                            pass
+        return r_
+    M.fx.bind = _bound
 exec(compile(SRC, "step_aud_ahead", "exec"), M.__dict__)
 M.step_ahead2 = M.step_aud_ahead
 rc = M.main(args + ["--steps", "ahead2", "--no-selmap", "--tag", "audAHEAD"])

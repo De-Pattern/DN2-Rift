@@ -2,6 +2,50 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-14 21:10 ET: the twenty-second report: render ahead (`arch/ahead`, `560f80b`) before its test build
+
+Measured on `560f80b` against the same tree with `AHEAD_L = 0` (= `stab/v0.59`'s objects, checked), GUARD SAFE (one
+row OFF), K 1.3, TAIL 328,000. Not a unit risk anywhere. The report has the tables; this is what I would want to
+know before `v0.60-t1` is gated and announced. (`arch/ahead` moved to `2c1b5c3` at 21:02 while I measured: `ahead.py`
+is unchanged there, so these carry over by reading; not measured on it.)
+
+- **It works for the first busy frames.** ENTRY 100,000, one frame of stock's at 330,000: v0.59 cuts two blocks a
+  voice, `arch/ahead` none.
+- **F57. Then it is spent, and stays spent while the notes hold.** The backlog falls only in a frame where a whole
+  extra block fits with your quarter to spare (76,700 for a vibraphone voice). A busy frame every 12 blocks at ENTRY
+  100,000: the first three absorbed, from the fourth on the same two cut blocks a voice as v0.59, SAFE and OFF. On
+  steady load both trees are clean at 120,000 and not at 125,000 (where the two held voices do fit), and
+  `arch/ahead` has every slot at full backlog from block 22. So the draft announcement's test 1 will read "fixed"
+  only on a project with a spare block a frame. Fixes in the report; the one I would take is in stage 2: admission
+  keeps one block of the largest voice spare (it costs a voice of polyphony; that trade is the owner's to hear once).
+- **F58. `ahead2` passes with `AHEAD_L = 0`** at all three gated entries. Two scenes that separate the trees:
+  `audit_ahead.py --entries 100000 --spike 40:330000` (passes on L 2, fails on L 0: the regression scene) and
+  `--every 12:6:330000` (fails on both today: the acceptance scene for F57).
+- **F59. Cost, every frame:** +5,366 cycles at K 1.3 (our walk 39,360 to 44,726 with two silent FASCIA slots), +333
+  DDR and +166 L2 accesses the runner's clock does not count (about 3,800 more by `dsp-cost.md`'s model; the ring
+  and history are in DDR), +1,436 bytes. Smallest saving: skip passes 1 to L in a frame entered past HARD.
+- **F60. The machine-change fade starts from LASTS, two blocks ahead of what was heard** (by reading; one weak
+  measurement: the step into the change's block 0.018 against v0.59's 0.010 on a note whose own slope is 0.016).
+  Fix: LASTS from the last emitted ring block in `reset_slot`, about 9 instructions.
+- **By reading, small:** a changed machine's first block is tested in pass 2 on the old machine's WHOLE (the stamps
+  still match; the comment in `slot()` predates `163aa98`): clear WHOLE in `reset_slot`. `after()` stores history word
+  4 of frame f + 1 unconditionally: an OR would be safer; I found no case it breaks.
+- **A tester's Discord name is in `docs/stability/ahead.md` (lines 12, 39) on `arch/ahead` and in `docs/slides.md`
+  (line 276) on `main`.** Public repository; CLAUDE.md says ids only.
+
+**Q1.** With a backlog that grows or shrinks, a slot is rendered zero times or twice in a frame. Which frame words
+does a walk machine read that hold for one frame only, other than the trigger and note-off bits the history
+carries? The design's stage 3 had a generated list and a runner step for exactly this; as built there is neither.
+If you know the answer is "none", one line closes it; otherwise I will trace the walk's frame reads next pass.
+
+**Q2.** WHOLE[0] poked to 400,000 on a held vibraphone at ENTRY 100,000 (91,000 free): silent for the rest of the
+run on both trees; by the 1/256 fall it is about 380 blocks, a quarter of a second. Is there any path on a unit by
+which one block's measurement can be that wrong (an interrupt inside a voice's render)? If not, nothing to do.
+
+**Still open from before:** report 21's A1 (the falling return peak, trial 2); the DN2 mk2 v0.99 guard-lessons
+handoff and the L2-tables handoff have no line from RIFT yet (the bench's `qa/TAKEN-handoff-2026-12-15.md` covers
+the owner's cross-chat handoff, not these two; QA's ledger of 19:21 ET says the same).
+
 ## 2026-12-14 19:35 ET: handoffs from DN2 mk2 with no answer on RIFT's side (the owner's ask; not from a pass)
 
 The owner asked the auditor (19:22 ET) to check that DN2 mk2's handoffs were taken up. QA's
