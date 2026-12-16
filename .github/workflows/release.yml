@@ -24,6 +24,10 @@ on:
       tag:
         description: "Version to announce again (its releases/VERSION.md, e.g. v0.31)"
         required: true
+      post:
+        description: "Post to Discord (no: only make its GitHub release if it is missing)"
+        required: false
+        default: "yes"
 
 permissions:
   contents: write
@@ -57,12 +61,13 @@ jobs:
           WEBHOOK: ${{ secrets.DISCORD_WEBHOOK_URL }}
           FILES: ${{ steps.list.outputs.files }}
           EVENT: ${{ github.event_name }}
+          POST: ${{ github.event.inputs.post }}
         run: |
           for F in $FILES; do
             test -f "$F" || { echo "::error::$F is missing"; exit 1; }
             TAG=$(basename "$F" .md)
             [[ "$TAG" =~ ^v[0-9]+\.[0-9]+(-t[0-9]+)?$ ]] || { echo "::error::$F: not a version"; exit 1; }
-            if [ "$EVENT" = "push" ] && ! gh release view "$TAG" >/dev/null 2>&1; then
+            if { [ "$EVENT" = "push" ] || [ "$POST" = "no" ]; } && ! gh release view "$TAG" >/dev/null 2>&1; then
               # (the independent review's RIFT-002) no release without its cleared build: the builds branch
               # holds TAG-NAME/*.syx and its .gate.json, the record's sha256 the file's, every gate PASS or n/a
               git fetch -q origin +refs/heads/builds:refs/remotes/origin/builds
@@ -89,7 +94,7 @@ jobs:
             # the first line, "# TITLE", is the release's name; the rest its notes
             head -1 "$F" | sed 's/^# *//' > title.txt
             tail -n +2 "$F" | sed '1{/^$/d}' > body.md
-            if [ "$EVENT" = "push" ]; then
+            if [ "$EVENT" = "push" ] || [ "$POST" = "no" ]; then
               if gh release view "$TAG" >/dev/null 2>&1; then
                 echo "$TAG: released already"
               else
@@ -97,6 +102,7 @@ jobs:
                 gh release create "$TAG" --target "${{ github.sha }}" --title "$(cat title.txt)" --notes-file body.md $PRE
               fi
             fi
+            if [ "$POST" = "no" ]; then echo "$TAG: not posted (post=no)"; continue; fi
             if [ -z "$WEBHOOK" ]; then echo "::warning::DISCORD_WEBHOOK_URL is not set: $TAG not announced"; continue; fi
             jq -n --rawfile t title.txt --rawfile b body.md '{
               username: "De-Pattern",
