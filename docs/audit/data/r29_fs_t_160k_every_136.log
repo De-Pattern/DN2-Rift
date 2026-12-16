@@ -1,0 +1,27 @@
+step 3fsingle: a tester's unit (2026-12-11): one FASCIA track, VOICES 1, a note every 8 blocks at a unit-like entry and tail: every note starts where the frame has room for it under HARD; our part ends by P - TAIL (v0.58)
+     b 0 KILLS 0 SKIPS 0
+     b 1 KILLS 0 SKIPS 1
+     b 2 KILLS 0 SKIPS 1
+     b 3 KILLS 0 SKIPS 2
+     b 4 KILLS 1 SKIPS 2
+     b 5 KILLS 1 SKIPS 3
+     b 6 KILLS 1 SKIPS 4
+     b 7 KILLS 1 SKIPS 5
+     b 8 KILLS 1 SKIPS 6
+     b 9 KILLS 1 SKIPS 7
+     b 10 KILLS 1 SKIPS 8
+     b 11 KILLS 1 SKIPS 9
+     b 12 KILLS 1 SKIPS 10
+     b 13 KILLS 1 SKIPS 11
+     b 14 KILLS 1 SKIPS 12
+     b 15 KILLS 1 SKIPS 13
+     b 16 KILLS 1 SKIPS 14
+     b 17 KILLS 1 SKIPS 15
+     b 18 KILLS 1 SKIPS 16
+     b 19 KILLS 1 SKIPS 17
+    fsingle heard: ........................................................................................................................................
+    fsingle ENTRY 160000 snare wires on every strike: started 0/16, cut pieces 0, worst end 321764 (limit 338667)
+  PASS  ENTRY 160000 snare wires on every strike: our part ends by P - TAIL on every block (worst 321764)
+  PASS  ENTRY 160000 snare wires on every strike: no note is a cut piece (0 of 16)
+WAVs:
+  PASS  (184 s; report: out/waverider/m5_report.json)

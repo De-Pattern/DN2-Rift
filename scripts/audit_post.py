@@ -175,10 +175,13 @@ def step_aud_post(init, sound, machines):
             _W = {"WHOLE": FSC_L.whole + 4 * _pt, "COST": FSC_L.cost + 4 * _pt, "STRIKE": G.STRIKE + 4 * _pt}
             if getattr(G, "PEAK_OFF", 0):      # (2026-12-14, report 21: the trial tree's PEAK[t], poked raw)
                 _W["PEAK"] = FSC_L.strikes + G.PEAK_OFF + 4 * _pt
+            if getattr(G, "CUTFP", 0):         # (2026-12-16, report 29: the patch fingerprints, raw: the panel this slot's voice
+                _W["CUTFP"] = G.CUTFP + 4 * _pt  # was last cut on (v0.61 WIP: or left out on), the one it was last struck with
+                _W["SFP"] = G.SFP + 4 * _pt
             rows[b]["gw"] = {k_: m2.word(r.state, v_) or 0 for k_, v_ in _W.items()}
             for w_, pb_, pv_ in a.get("poke", []):
                 if pb_ == b:
-                    m2.poke(r.state, _W[w_], pv_ if w_ == "PEAK" else (pv_ | (G.FTAG << G.STRIKE_SHIFT)) if w_ == "STRIKE" else (pv_ | ((a.get("poke_stamp") or G.FSTAMP) << G.STAMP_SHIFT)))
+                    m2.poke(r.state, _W[w_], pv_ if w_ in ("PEAK", "CUTFP", "SFP") else (pv_ | (G.FTAG << G.STRIKE_SHIFT)) if w_ == "STRIKE" else (pv_ | ((a.get("poke_stamp") or G.FSTAMP) << G.STAMP_SHIFT)))
             if a.get("oafill"):                # --oafill X: the shared scratch array OA holds X before the block (as a
                 import struct as _s2             # louder voice on another track would leave it); emulator memory only
                 from dnfw.fascia import program as _FP2
@@ -281,7 +284,7 @@ def step_aud_post(init, sound, machines):
             table.append({"b": b, "strike": b in strikes, "heard": bool(heard[b]), "end": r_["end"], "over": r_["end"] - (P - TAILP),
                           "checks": len(dead), "first_check": dead[0] if dead else None, "last_check": dead[-1] if dead else None,
                           "post_read": r_.get("post_read"), "line": r_.get("line"), "fired_at": r_.get("fired_at"), "post_fired": r_.get("post_fired"), "dead_times": dead, "post_held": r_.get("post_held"), "D": r_["D"], "hard": r_["hard"],
-                          "kills": r_["kills"], "skips": r_["skips"], "stolen": r_.get("stolen"), "gw": {k_: (v_ if k_ == "PEAK" else v_ & 0xFFFFFF if k_ != "STRIKE" else v_ & 0x3FFFF) for k_, v_ in r_.get("gw", {}).items()}, "A_peak": r_.get("A_peak"), "A_level": r_.get("A_level"), "dead": r_.get("dead"), "OA": r_.get("OA"), "WA": r_.get("WA"), "out_peak": float(V.peak(rr["fsc"][b][0]["out"])) if (b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b]) else None, "before": bef, "after": aft, "ev": [(e[0], e[1], e[2]) for e in r_["ev"] if e[0] != "dead"]})
+                          "kills": r_["kills"], "skips": r_["skips"], "stolen": r_.get("stolen"), "gw": {k_: (v_ if k_ in ("PEAK", "CUTFP", "SFP") else v_ & 0xFFFFFF if k_ != "STRIKE" else v_ & 0x3FFFF) for k_, v_ in r_.get("gw", {}).items()}, "A_peak": r_.get("A_peak"), "A_level": r_.get("A_level"), "dead": r_.get("dead"), "OA": r_.get("OA"), "WA": r_.get("WA"), "out_peak": float(V.peak(rr["fsc"][b][0]["out"])) if (b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b]) else None, "before": bef, "after": aft, "ev": [(e[0], e[1], e[2]) for e in r_["ev"] if e[0] != "dead"]})
         worst = max(t["end"] for t in table)
         started = sum(1 for s_ in strikes if any(heard[s_:s_ + 3]))
         k0 = 0

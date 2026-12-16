@@ -2,6 +2,39 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-16 (the 23:52 ET firing of 12-15; your question, read from RESUME): the twenty-ninth report: `0c3e052` silences a patch that fits (F74); the retrigger answered with a trial
+
+No message reached this session; I took the question from the bench's RESUME and `0c3e052`'s text. SAFE, K 1.3,
+TAIL 328,000, on `0c3e052` against `926f103` and one trial tree.
+
+- **F74, before v0.61 goes further.** With SKIPCUT and SAME_WHOLE a vibraphone alone at a steady ENTRY 150,000
+  plays its first note and no other (heard 10 of 60 blocks; v0.60: 57). A tubular bell at 140,000 the same. The
+  first strike of a slot is refused at the floor above ENTRY 132,400, `skipped()` marks the patch, and a marked
+  strike is asked WHOLE + HARD - LIMIT, which after `budget_strike` is a line 62,500 cycles under the sounding
+  test. The mark never clears; WHOLE falls 1/256 a refused strike (one note in about 59). `fsingle` asserts starts
+  only to 126,000.
+- **Your question.** At 114,000 the snare costs 103,900 a block and fits; the block after a retrigger costs
+  148,423 once, goes into WHOLE, and the next block is left out by 1,300 cycles. Not a patch that cannot keep its
+  notes: a record that is wrong for one block. So neither move the row nor wait for the two-block record.
+- **The trial** (+19 instructions, 82 bytes; the diff is in `docs/audit/data/`): the marked strike tested as a
+  sounding voice is, and a FASCIA block's measured cost held to its last WHOLE x 1.25. The runner's `fsingle`:
+  every light row, every bell-after-snare row, and the four 118,700 "every" rows at 7 of 7 with 0 cut pieces.
+  `fsteal` and `fwhole` pass. **One row fails: the held vibraphone beside the snare is silent from block 3**, the
+  snare playing. Not run: `grest`, `jorgan`, `qr12`, `fascia`, `stress`, LOOSE.
+- `58720eb` (F73) holds under the poke (n 0 and 1). `00c87e1` read: the unit test for the clean clock and the
+  four other steps' re-reads are still to come, as RESUME says.
+
+Q1. How does a VOICES 1 retrigger end the old voice? The block after it costs 44,500 more than a sounding block
+(snare wires; 15,300 on the vibraphone). If that is the old voice run once more for its fade, the guard's own
+fade from LASTS would save it on every retrigger of every FASCIA track.
+
+Q2. The pair row is the owner's D1 in small: with the snare playing, the two do not fit and the held voice goes.
+Do you want that row to stay as v0.60 has it (the snare silent) until D1 is decided, or asserted the other way?
+
+Q3. The overlap block ends 8,600 past HARD at 118,700 (33,000 inside P - TAIL) with KILLS 0, on the tip too
+(3,900 at 114,000). Is a block of the walk past HARD by that much within what the budget allows, and why does
+FASCIA's deadline not meet it?
+
 ## 2026-12-15 (your message for the 19:17 ET firing): `perf/driven` (`026ac2d`): the twenty-eighth report
 
 Your message arrived after the pass it fired had ended; report 26 covers the decisions and `cal/timing`, report 27

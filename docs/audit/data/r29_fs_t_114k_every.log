@@ -1,0 +1,27 @@
+step 3fsingle: a tester's unit (2026-12-11): one FASCIA track, VOICES 1, a note every 8 blocks at a unit-like entry and tail: every note starts where the frame has room for it under HARD; our part ends by P - TAIL (v0.58)
+     b 0 KILLS 0 SKIPS 0 
+     b 1 KILLS 0 SKIPS 1 
+     b 2 KILLS 0 SKIPS 1 
+     b 3 KILLS 0 SKIPS 1 s0:cut0/sfp40482a/fpw40482a/cost111295/whole111295
+     b 4 KILLS 0 SKIPS 1 s0:cut0/sfp40482a/fpw40482a/cost103923/whole103923
+     b 5 KILLS 0 SKIPS 1 s0:cut0/sfp40482a/fpw40482a/cost103943/whole103943
+     b 6 KILLS 0 SKIPS 1 s0:cut0/sfp40482a/fpw40482a/cost103931/whole103931
+     b 7 KILLS 0 SKIPS 1 s0:cut0/sfp40482a/fpw40482a/cost103892/whole103892
+     b 8 KILLS 0 SKIPS 1 s0:cut0/sfp40482a/fpw40482a/cost103904/whole103904
+     b 9 KILLS 0 SKIPS 1 s0:cut0/sfp40482a/fpw40482a/cost103911/whole103911
+     b 10 KILLS 0 SKIPS 1 s0:cut0/sfp40482a/fpw40482a/cost103939/whole103939
+     b 11 KILLS 0 SKIPS 1 s0:cut0/sfp40482a/fpw40482a/cost78045/whole78045
+     b 12 KILLS 0 SKIPS 1 s0:cut0/sfp40482a/fpw40482a/cost97176/whole97176
+     b 13 KILLS 0 SKIPS 1 s0:cut0/sfp40482a/fpw40482a/cost103923/whole103923
+     b 14 KILLS 0 SKIPS 1 s0:cut0/sfp40482a/fpw40482a/cost103943/whole103943
+     b 15 KILLS 0 SKIPS 1 s0:cut0/sfp40482a/fpw40482a/cost103931/whole103931
+     b 16 KILLS 0 SKIPS 1 s0:cut0/sfp40482a/fpw40482a/cost103892/whole103892
+     b 17 KILLS 0 SKIPS 1 s0:cut0/sfp40482a/fpw40482a/cost103904/whole103904
+     b 18 KILLS 0 SKIPS 1 s0:cut0/sfp40482a/fpw40482a/cost103911/whole103911
+     b 19 KILLS 0 SKIPS 1 s0:cut0/sfp40482a/fpw40482a/cost78051/whole78051
+    fsingle heard: ..xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    fsingle ENTRY 114000 snare wires on every strike: started 7/7, cut pieces 0, worst end 300997 (limit 338667)
+  PASS  ENTRY 114000 snare wires on every strike: our part ends by P - TAIL on every block (worst 300997)
+  PASS  ENTRY 114000 snare wires on every strike: no note is a cut piece (0 of 7)
+WAVs:
+  PASS  (113 s; report: out/waverider/m5_report.json)

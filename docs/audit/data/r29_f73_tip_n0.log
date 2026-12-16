@@ -1,0 +1,5 @@
+step 3sanitize: no block leaves our code not finite or past 64: zeroed, the voice afresh (RIFT v0.18)
+    23_bowed_string_resin: n poked to 0 at block 8; every block returned: True; n by block [0, 0, 0, 24, 24, 24, 24, 24, 24, 0, 0, 0]; instructions [172187, 171965, 265025, 242878, 242386, 242403, 242266, 242266, 214606, 214605, 214605, 214601]
+  PASS  ran
+WAVs:
+  PASS  (41 s; report: out/waverider/m5_report.json)

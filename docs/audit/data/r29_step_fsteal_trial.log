@@ -1,0 +1,17 @@
+step 3fsteal: budget stage 2 (v0.59): a new FASCIA note beside a ringing one starts; where both do not fit, a released voice is stolen and a held one never; our part ends by P - TAIL
+    fsteal ENTRY 145000, track 0 released: new note started True, heard 39/60; old heard 2/40 after the new strike, stolen True; worst end 260934 (limit 338667)
+    fsteal ENTRY 145000, track 0 held: new note started True, heard 39/60; old heard 2/40 after the new strike, stolen False; worst end 260930 (limit 338667)
+    fsteal ENTRY 180000, track 0 released: new note started True, heard 39/60; old heard 2/40 after the new strike, stolen True; worst end 295934 (limit 338667)
+    fsteal ENTRY 180000, track 0 held: new note started True, heard 39/60; old heard 2/40 after the new strike, stolen False; worst end 295930 (limit 338667)
+  PASS  ENTRY 145000, track 0 released: the new note starts within 3 blocks
+  PASS  ENTRY 145000, track 0 released: our part ends by P - TAIL on every block (worst 260934)
+  PASS  ENTRY 145000, track 0 held: the new note starts within 3 blocks
+  PASS  ENTRY 145000, track 0 held: our part ends by P - TAIL on every block (worst 260930)
+  PASS  ENTRY 145000, track 0 held: the held voice is never stolen
+  PASS  ENTRY 180000, track 0 released: the new note starts within 3 blocks
+  PASS  ENTRY 180000, track 0 released: our part ends by P - TAIL on every block (worst 295934)
+  PASS  ENTRY 180000, track 0 held: the new note starts within 3 blocks
+  PASS  ENTRY 180000, track 0 held: our part ends by P - TAIL on every block (worst 295930)
+  PASS  ENTRY 180000, track 0 held: the held voice is never stolen
+WAVs:
+  PASS  (358 s; report: out/waverider/m5_report.json)

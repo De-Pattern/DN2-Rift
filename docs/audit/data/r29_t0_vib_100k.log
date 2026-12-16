@@ -1,0 +1,23 @@
+    track 0 by block: ..hhhhhhhhhhhhhhhhhh
+    track 1 by block: ....................
+    MARK0 periodic
+    post f K 1.3 today GUARD SAFE ENTRY 100000: started 3/3, heard 18/20, killed blocks 0, worst end 215391 = P - TAIL -123276
+      b  0  .  end  138643 (-200024) words {'WHOLE': 0, 'COST': 0, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0} stolen 00000000 voices [(135687, 449)]
+      b  1  .  end  138355 (-200312) words {'WHOLE': 449, 'COST': 449, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0} stolen 00000000 voices [(135646, 477)]
+      b  2 Sh  end  214865 (-123802) words {'WHOLE': 477, 'COST': 477, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0} stolen 00000000 voices [(135800, 76809)]
+      b  3  h  end  201288 (-137379) words {'WHOLE': 57607, 'COST': 57607, 'STRIKE': 76809, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [(136323, 62733)]
+      b  4  h  end  199273 (-139394) words {'WHOLE': 62733, 'COST': 62733, 'STRIKE': 76809, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [(135660, 61381)]
+      b  5  h  end  199266 (-139401) words {'WHOLE': 61381, 'COST': 61381, 'STRIKE': 76809, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [(135660, 61374)]
+      b  6  h  end  199265 (-139402) words {'WHOLE': 61374, 'COST': 61374, 'STRIKE': 76809, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [(135660, 61373)]
+      b  7  h  end  199261 (-139406) words {'WHOLE': 61373, 'COST': 61373, 'STRIKE': 76809, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [(135660, 61369)]
+      b  8  h  end  199261 (-139406) words {'WHOLE': 61369, 'COST': 61369, 'STRIKE': 76809, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [(135660, 61369)]
+      b  9  h  end  199261 (-139406) words {'WHOLE': 61369, 'COST': 61369, 'STRIKE': 76809, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [(135660, 61369)]
+      b 10 Sh  end  199576 (-139091) words {'WHOLE': 61369, 'COST': 61369, 'STRIKE': 76809, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [(135817, 61503)]
+      b 11  h  end  215391 (-123276) words {'WHOLE': 46128, 'COST': 46128, 'STRIKE': 61503, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [(136320, 76839)]
+      b 12  h  end  200625 (-138042) words {'WHOLE': 76839, 'COST': 76839, 'STRIKE': 61503, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [(135660, 62733)]
+      b 13  h  end  199273 (-139394) words {'WHOLE': 62733, 'COST': 62733, 'STRIKE': 61503, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [(135660, 61381)]
+      b 14  h  end  199266 (-139401) words {'WHOLE': 61381, 'COST': 61381, 'STRIKE': 61503, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [(135660, 61374)]
+      b 15  h  end  199265 (-139402) words {'WHOLE': 61374, 'COST': 61374, 'STRIKE': 61503, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [(135660, 61373)]
+      b 16  h  end  199261 (-139406) words {'WHOLE': 61373, 'COST': 61373, 'STRIKE': 61503, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [(135660, 61369)]
+      b 17  h  end  199261 (-139406) words {'WHOLE': 61369, 'COST': 61369, 'STRIKE': 61503, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [(135660, 61369)]
+      b 18 Sh  end  199570 (-139097) words {'WHOLE': 61369, 'COST': 61369, 'STRIKE': 61503, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [(135817, 61498)]

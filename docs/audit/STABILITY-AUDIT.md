@@ -5835,3 +5835,201 @@ margin there was already "either way", and is now inside this uncertainty too.
 - Next: as the twenty-sixth report's list. If `perf/driven` goes on: its `fsingle` and `stress` figures on the
   merged tree (the saving moves FASCIA's strike records and floors), and the same count-of-0 check on any other
   loop that is peeled.
+
+# Twenty-ninth report (2026-12-15 23:52 ET firing, a minute after `0c3e052`; its message did not reach this session): the v0.61 WIP guard rule silences a patch that fits (F74); the retrigger question answered with a measured trial
+
+The bench's RESUME (00:45 ET entry) says the auditor was fired with a question: `stab/v0.61` `0c3e052` fails
+`fsingle`'s 118,700 "every" rows by one note; is the answer an overlap rule, or moving the row. No message arrived
+here, so I took the question from RESUME and the commit. Everything below is on **`stab/v0.61` at `0c3e052`**
+(called the tip), against **`rc/v0.60` `926f103`** (v0.60 FIRM as published) and one **trial tree** (the tip with two
+switches, section 3; never committed, its diff is in the data folder). **GUARD SAFE on every table unless a row says
+OFF** (`audit_post.py --gmode 0`). K 1.3, TAIL 328,000, one FASCIA track, a strike every 8 blocks. The frame mark is
+periodic. The tip regenerates unchanged from its source. Nothing built; nothing committed outside `audit/stability`.
+
+New since the last row: `58720eb` (F73 taken), `00c87e1` (F72 and F66 in the runner), the merge of `perf/driven`,
+`0c3e052` (FSTRIKE_SKIPCUT, FSTRIKE_SAME_WHOLE; WIP), `0ad4c83` (`TAKEN-stability.md`: reports 26 to 28 decided;
+**backlog 0**); v0.60 FIRM published 22:22 ET; no reply doc.
+
+## No corrections to earlier reports
+
+## The short version
+
+1. **F74. On the tip, a FASCIA patch that fits plays its first note and then no other.** A vibraphone alone at a
+   steady ENTRY 150,000: v0.60 starts 8 of 8 notes and is heard on 57 of 60 blocks; the tip is heard on 10. A
+   tubular bell at 140,000: the same. No busy frame is needed. It is `0c3e052`'s two rules together: any left-out
+   block, a refused first strike included, now marks the patch as cut (SKIPCUT), and a marked patch's strike is
+   asked WHOLE + HARD - LIMIT (SAME_WHOLE), which is a test 62,500 cycles stricter than the one a sounding voice
+   of the same patch passes. The mark never clears, and WHOLE falls by 1/256 only on each refused strike: one note
+   in about 59 at this entry. This is direction 2's deadlock, by the rules as written, with no poke. **In no
+   build; not a unit risk** (every run ends inside P - TAIL). `fsingle` cannot see it: its light rows assert
+   starts up to ENTRY 126,000 and the band begins at 132,400.
+2. **The question (overlap rule or move the row): neither.** At ENTRY 114,000 snare wires costs 103,900 cycles a
+   block and fits. The block after a retrigger costs 148,423 once; that figure goes into WHOLE, and the next
+   block's test (entry + WHOLE against HARD) leaves the voice out by about 1,300 cycles, though that block would
+   have cost 103,900. The voice is not too dear; its record is wrong for one block.
+3. **A trial, +19 instructions (82 bytes of `fascia.asm`), two switches:** the marked patch's strike is tested as
+   a sounding voice is (entry + WHOLE against HARD), and a FASCIA block's measured cost goes into the slot's words
+   at most a quarter above its last WHOLE. On it the runner's own `fsingle` passes every row but one: all eight
+   light rows, all four bell-after-snare rows, and the four 118,700 "every" rows with **7 of 7 notes started and
+   0 cut pieces** (v0.60: silent after the first note; the tip: fails). The row that fails is the held vibraphone
+   beside the snare: with the snare now playing, the pair does not fit, and the vibraphone is the one that gives.
+   That is the budget's stage 2 decision (who yields), not a guard bug; section 3 has what I measured of it.
+4. (a) `58720eb` (F73) checked with the poke test; `00c87e1` (F72, F66) read. Section 4.
+
+## F74. `0c3e052`: a marked patch's strike is asked 62,500 cycles more than its sounding voice, and every left-out block marks it. Sound (notes missing, for good); `stab/v0.61` WIP, in no build
+
+- **The numbers the rule works with** (read from the runs): LIMIT 255,414, HARD 297,081 (LIMIT + P/16). The walk
+  reaches the slot about 35,800 cycles after ENTRY. A strike is tested against LIMIT + (HARD - LIMIT) / 2 =
+  276,247 (`budget_strike`); a sounding voice against HARD.
+- **The code.** `same()` in `_around_shared`: R12 = WHOLE + HARD - LIMIT, R9 = MAX(R9, R12); `budget_strike`
+  then takes (HARD - LIMIT) / 2 off. Net: refused when entry + WHOLE > LIMIT - (HARD - LIMIT) / 2 = 234,581. The
+  sounding test is entry + WHOLE > HARD = 297,081. The comment says "a strike fits only where the voice's dearest
+  block will"; the arithmetic puts the strike's line 62,500 under that one. (The comment also has the two limits
+  the other way round: `budget_sounding` holds a sounding voice to HARD, `budget_strike` a strike to the halfway
+  line.) The WHOLE read there is not checked for FASCIA's stamp (by reading; not exercised).
+- **The vibraphone** (WHOLE 61,369, strike record 61,503): its own record is refused above ENTRY 178,900; the
+  marked rule refuses it above 137,400; the sounding voice fits to 199,900. Between 137,400 and 178,900 a marked
+  vibraphone is silent where v0.60 plays every note.
+- **How the mark is set without any overload.** `skipped()` now sets CUTFP[t] = SFP[t] for FASCIA, and
+  `skipped()` is also where a refused strike goes. A slot's first strike has no record and is asked the floor
+  (108,000): refused above ENTRY 132,400, kept, started a block later at half (FKEPT_HALF). So at any steady entry
+  from 132,400 up, the first note marks its own patch, and every later strike is refused.
+- **Smallest reproductions** (60 blocks; "heard" of 60):
+
+  | scene, SAFE | v0.60 `926f103` | tip `0c3e052` | trial (section 3) |
+  |---|---|---|---|
+  | vibraphone, steady ENTRY 150,000 | 8 of 8 start, heard 57 | **heard 10** (blocks 3 to 10, and 49, 50) | 8 of 8, heard 57 |
+  | tubular bell, steady ENTRY 140,000 | 8 of 8, heard 57 | **heard 10** | not run |
+  | vibraphone: first strike at 100,000, ENTRY 160,000 from block 9, one busy frame (block 13 at 262,000) | 8 of 8, heard 58 | **heard 19**: every strike after the busy frame refused (18, 26, 34, 42, 50) | 8 of 8, heard 58 |
+  | the same without the busy frame (control) | not run | 8 of 8, heard 58 | not run |
+  | the same with it, **GUARD OFF** | not run | 8 of 8, heard 58 | not run |
+  | vibraphone, steady 190,000 (control: the floor never fits) | 0 of 8 | 0 of 8 | not run |
+
+  `audit_post.py --scene f --patch 03_vibraphone --k 1.3 --gmode 0 --nb 60 --entries 150000`; the third row adds
+  `--entries 160000 --e0 100000 --rise 9 --spike 13:262000`. Worst end in every row is inside P - TAIL (338,667):
+  300,260 at most, on the busy frame.
+- **It does not come back** (direction 2). After the mark, WHOLE moves only on a strike block: 61,369, 61,130,
+  60,892, 60,655, 60,419 at strikes 26 to 50 (1/256 each). At ENTRY 150,000 the strike fits once WHOLE is under
+  48,780: about 59 refused notes. Then one note runs, WHOLE is the measured 61,369 again, and the next 59 are
+  refused. At 160,000: about 117. CUTFP[t] is cleared by nothing (report 24); a different patch, or a power cycle,
+  ends it. I did not look into the two heard blocks at 49 and 50 in the first two rows.
+- **Fix, smallest first.** (1) The sign: the marked strike asked WHOLE - (HARD - LIMIT) / 2, so that after
+  `budget_strike` its test is the sounding one. 0 bytes net (six instructions for five: +1). Tried, section 3. It
+  ends F74 as measured, because a patch whose sounding voice fits is no longer refused by the mark. (2) The mark
+  still never clears. With (1) that only matters for a patch near its limit; a clear on a block the voice runs
+  whole is about 5 instructions. Not tried.
+- **Scenes that would hold it:** `fsingle`'s light rows asserted ("every note starts") at 140,000 and 150,000 as
+  well, where v0.60 starts all of them; and one row with a single busy frame after the first note
+  (`--spike`-like: one block at ENTRY 262,000), every later note starting.
+
+## 2. The question: the 118,700 "every" rows, and what a retrigger costs
+
+The tip, `FS_HEAVY=114000 FS_KIND=every FS_DEBUG=1 FS_DEBUG2=1` on `fsingle` (the row `0c3e052`'s message names),
+the slot's cost word as each block found it:
+
+| block | what ran | cost stored | note |
+|---|---|---|---|
+| 2 | the first strike | 111,295 | |
+| 3 to 9 | the voice | 103,892 to 103,943 | it fits: the walk is reached near 150,000, the block ends near 254,000 |
+| 10 | the second strike (the voice still sounding, VOICES 1) | 78,045 | the strike's 104,060 eased by a quarter |
+| 11 | the block after it | **148,423** | your message's "old voice's fade plus the new strike"; I did not take it apart. It ran, and ended at 300,975: 3,900 past HARD, 37,700 inside P - TAIL |
+| 12 | left out | WHOLE 148,423 | 150,000 + 148,423 is over HARD by about 1,300; SKIPCUT marks the patch |
+| 13 on | left out; every later strike refused | WHOLE falls 1/256 a block to 144,981, then stands | `fsingle`: started 0 of 7, 1 cut piece |
+
+So at this entry the patch is not one "that could not keep its notes". It keeps them at 103,900 a block. One
+block in eight costs 44,500 more, it is already run and paid for when the guard reads its cost, and the guard then
+charges every following block for it. Moving the row to an entry where 148,423 fits under HARD would hide this: a
+player's project sits wherever it sits. An overlap rule at admission (the two-block record) is the full answer for
+entries where the overlap block truly does not fit in the frame, and it is stage 2's; but it is not needed to stop
+the silence here, and it costs a slot word and a memory-map review.
+
+What I would look at first for stage 2, from the same table: **the overlap block is the dearest thing a FASCIA
+track does, and it buys one block of the old note's fade.** The guard already owns a fade that costs almost
+nothing (CLICKLESS, from LASTS, used for every left-out voice). If a retrigger at VOICES 1 ended the old voice with
+that fade, block 11 would cost what block 3 does and the 44,500 would be saved on every retrigger of every FASCIA
+track (15,300 on the vibraphone: 76,800 against 61,400). I have not read how the retrigger is built, so this is a
+question, not a proposal with a byte count: TO-BUILD Q1.
+
+## 3. The trial: the sounding test for a marked strike, and a slew on the measured cost
+
+Two switches in `guard.py` on the tip (`docs/audit/data/report29_trial_same_hard_whole_slew.diff`):
+
+- `AUD_SAME_HARD`: in `same()`, R12 = WHOLE - (MAX(HARD, LIMIT) - LIMIT) / 2 (F74's fix 1).
+- `AUD_WHOLE_SLEW`: in `after()`, FASCIA only, before anything reads R8: if the slot's WHOLE carries FASCIA's
+  stamp and is at least 16,384 (an idle slot's is a few hundred), the measured cost is held to WHOLE x 1.25. So the
+  overlap block goes into the words as 97,176 (78,045 x 1.25), the next block as its measured 103,923.
+
+Size: `fascia.asm` 36,509 to 36,528 instructions, its last offset 161,436 to 161,518 (+82 bytes); it generates and
+assembles. I did not run the image-size preflight.
+
+| the runner's own `fsingle`, SAFE | v0.60 (your figures) | tip `0c3e052` | trial |
+|---|---|---|---|
+| bell, ENTRY 60,000 to 126,000 (4 rows) | all start | not run here | 8 of 8 each |
+| bell, 160,000 (end only) | | not run here | 8 of 8; worst end 297,621 |
+| bell after a heavy strike, 100,000 to 125,000 (4 rows) | all start | not run here | 7 of 7 each; worst end 307,223 |
+| snare wires every strike, 114,000 | 1 cut piece | started 0 of 7, 1 cut piece (run here) | **7 of 7, 0 cut pieces**; worst end 300,997 |
+| snare wires every strike, 118,700 | silent after the first, 0 cut pieces | fails by one note (your message) | **7 of 7, 0 cut pieces**; worst end 305,697 |
+| the same, HARD and TUNE moving | pass | fails | 7 of 7, 0; 305,776 |
+| the same, HARD locked by turns | pass | fails | 7 of 7, 0; 305,866 |
+| the same beside a held vibraphone | pass (the snare silent, the vibraphone clean) | fails | snare 7 of 7, 0 cut pieces; **the vibraphone's blocks are not as alone**: silent from block 3 on (the debug line shows blocks 0 to 15: alone 0.17 to 0.26, beside the snare 0), while the snare's every block is heard |
+
+Every row ends inside P - TAIL (338,667); the worst is 306,780. KILLS stays 0 in the "every" rows.
+
+What the trial does not settle, plainly:
+
+- **The overlap block runs past HARD on every retrigger** (305,697 at 118,700: 8,600 past HARD, 33,000 inside
+  P - TAIL) and FASCIA's own deadline did not meet it. On the tip the same block runs to the same place (300,975
+  at 114,000), so this is not new with the trial; but the trial makes it happen on every note where the tip and
+  v0.60 fall silent after the first. Whether 8,600 past HARD once in eight blocks is acceptable is the budget's
+  call; why the deadline let it through I did not look into.
+- **The slew under-asks for up to three blocks when a slot's cost truly rises** (a heavier patch on a slot whose
+  last WHOLE was a lighter one's: the ask climbs a quarter a block). FASCIA's in-voice checks are the backstop, as
+  for any under-guess. The 16,384 line is a guess of mine.
+- **A patch that cannot keep its notes** (snare wires on every strike at ENTRY 160,000, 136 blocks, 16 judged
+  notes): the trial and the tip are the same: 0 of 16 started, 0 cut pieces, silent; worst end 321,764 and 321,743.
+  An entry only just over the fit, where WHOLE's 1/256 fall could let a note in every so often, I did not try.
+- **The pair row** is the real cost. With the snare silent (v0.60) the vibraphone is clean; with the snare playing
+  the two do not fit together at 118,700 and the held voice loses blocks. The owner's rule (the oldest voice
+  yields to a new note, with a fade) and his open D1 (a held voice is never stolen) decide which of the two
+  outcomes is right; the guard cannot.
+- `fwhole` on the trial: passes (back at block 228 of 600; the tip's own figure not run here to compare). `fsteal`: passes, all four rows. Not run: `grest`, `jorgan`, `qr12`, `fascia`, `stress`,
+  LOOSE, and OFF beyond the one row in F74's table.
+- My first version of the slew capped from an idle slot's WHOLE (448) and blinded the guard for some 25 blocks;
+  its rows passed for the wrong reason and are not in the data folder. The 16,384 line is what replaced it.
+
+## 4. The new commits that port findings
+
+- **`58720eb` (F73).** The loop is skipped when its count is 0. Poke test on the tip (`audit_driven_n.py`, one
+  bowed voice, body A's n set at block 8): n 0 and n 1, every block returned in
+  both, 214,605 instructions a block after the poke against 242,266 before. **It holds.**
+  The scene is not in `fascia`'s runaway part yet (TAKEN says with v0.61).
+- **`00c87e1` (F72, F66), by reading, not run:** the hooks' accesses are counted apart and left off the clock by
+  default (`MEMCLK_HOOKED=1` for the old clock); `stress` keeps each block's end, read at the next entry, and
+  checks the worst. Two things TAKEN promised with it are not there yet: the unit test that hook accesses on the
+  clock are zero, and `chords`, `cost`, `rcost`, `fcost` read again on the clean clock (RESUME lists them as next).
+  The line is still 0.8.
+
+## The owner's standing asks
+
+1. Nothing new has both passed the gate and held on a unit; no handoff drafted. F74 is a v0.61 WIP matter only.
+2. The crossing ledger was not read again this pass (the time went to the tip); its open RIFT rows stand as report
+   25 left them.
+3. S1 and S2 have not landed in RIFT.
+
+## Tools and data
+
+- `scripts/audit_post.py`: every row's words now include CUTFP and SFP (raw), and `--poke` takes them.
+- `docs/audit/data/r29_*`: the `audit_post.py` runs (logs trimmed to the tables), the `fsingle` logs, the trial's
+  diff.
+- The container was fresh: the SHARC bench rebuilt from the bench's `emulator/bundles/` (about 15 minutes; the
+  bundle's branches arrive as `origin/pin/*`, so the SHARC worktree is added by its commit). Scratch worktrees
+  `rift` (`0c3e052`, untouched), `rift60` (`926f103`), `rift2` (the trial); nothing of them committed but the diff;
+  nothing built; one runner at a time; no helper agents.
+
+## Where this pass stopped, and what comes next
+
+- Findings F1 to F74. Undecided: F74, and Q1 below.
+- Next: whatever answers this report; the trial (or what the build session makes of it) through `grest`, `jorgan`,
+  `qr12`, `fstress` and on LOOSE and OFF; the pair row counted block by block against the owner's D1; how the
+  retrigger's old voice is ended (Q1), read in `fascia/program.py`; why the deadline lets the overlap block past
+  HARD; then direction 3 and the long task where the fifteenth report left them.

@@ -1,0 +1,9 @@
+step 3fwhole: the auditor's F45 (v0.59): a held FASCIA note whose WHOLE is once too high for the frame (poked to 250,000) sounds again within 64 blocks; our part ends by P - TAIL
+    fwhole: heard 384/600, back at block 228, worst end 214883 (limit 338667)
+  PASS  every run returns
+  PASS  heard before the poke (blocks 3 to 12: 10 of 10)
+  PASS  the poke is seen: silent on a block from 13 to 16 (after the one-block fade)
+  PASS  back within 560 blocks of the poke (block 228)
+  PASS  our part ends by P - TAIL on every block (worst 214883)
+WAVs:
+  PASS  (792 s; report: out/waverider/m5_report.json)
