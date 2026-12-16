@@ -242,7 +242,7 @@ FSC_STATE_SPAN = 8 * 0xF80                   # dnfw.fascia.program.STRIDE
 # the sample machines' shared code, is 7.7 KB there): FASCIA, ORGAN and SILT need about 84 KB;
 # 0x200b1000..0x200bc000 was free again (44 KB; to 0x200c0000 until v0.14); SMEAR, route and mverb's L2 lines took it, and
 # from v0.58 fascia.asm starts at 0x200bb800, right after mverb's lines (lane 0 ends there)
-FSC_L2_LOAD = 0x200BB800                     # v0.58: 2 KB lower (the deadline checks); v0.41..v0.57 0x200BC000, perc.asm's old place (STRATA); until v0.40 PERC_L2_LOAD + 0x2800 =
+FSC_L2_LOAD = 0x200BB400                     # 2026-12-16 (FASCIA lean, docs/stability/fascia-lean.md): 1 KB lower again, lane 0 with it (perc.asm's end + 128 B stays under mverb's save area); v0.58: 2 KB lower (the deadline checks); v0.41..v0.57 0x200BC000, perc.asm's old place (STRATA); until v0.40 PERC_L2_LOAD + 0x2800 =
 # 0x200be800          # 0x200be800, 10 KB after perc.asm's start (RIFT v0.18, GLASS: perc.asm is 9 KB; 16 KB, 0x200c0000, v0.15..v0.17; 0x200c4000 until v0.14)
 assert FSC_L2_LOAD % CODE_SPAN == 0
 FSC_L2_SPAN = SMP_L2_LOAD - FSC_L2_LOAD        # to smp.asm's 0x200e3000: 140 KB (124 KB until v0.14)
@@ -296,7 +296,7 @@ assert CONTACT_RB_DDR + 16 * 4 <= GLASS_STATE_DDR and CHORUS_OWN_DDR + 16 * 4 <=
 # L2 (RIFT loads none of it); its tables, states and lane 1 in DDR.
 SMEAR_L2_LOAD = 0x200B1000
 SMEAR_SW = 0xB80000 + (SMEAR_L2_LOAD - 0x20000000) // 2
-SMEAR_LANE0_L2 = 0x200B7800                  # WF, WB (16 KB) to 0x200bb800
+SMEAR_LANE0_L2 = 0x200B7400                  # WF, WB (16 KB) to 0x200bb400 (2026-12-16 FASCIA lean: 1 KB lower, with fascia.asm; 0x200b7800 until then)
 SMEAR_L2_SPAN = SMEAR_LANE0_L2 - SMEAR_L2_LOAD   # the code's room: 26 KB
 # (v0.58, the Stability Auditor's 15th report: lane 0 (mverb's L2 lines, at most 16 KB: mverb.program.layout) now ends
 # exactly where fascia.asm starts)

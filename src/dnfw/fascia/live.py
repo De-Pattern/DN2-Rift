@@ -520,7 +520,8 @@ class Body:
         mexp = MORPH's exponent this block (0: off). LEAN (2026-12-16, the owner: one FASCIA voice must cost far
         less): after a full block, a quarter of the modes a block (mode i when (i + block) % LEAN_R == 0); FULL (the
         strike, a retune, MORPH on) and split bodies always every mode."""
-        if LEAN and not full and self.lean_ok and mexp == F(0.0) and not M.SPLIT[self.kind]:
+        # (a test's model draws, ddraw, ask for the model's drift every block: the full block, as without LEAN)
+        if LEAN and not full and self.lean_ok and mexp == F(0.0) and not M.SPLIT[self.kind] and self.ddraw is None:
             return self._coeffs_lean(rng, f0b, inv_t60, matl, loss)
         self.lean_ok = False
         if self.ddraw is not None and self.nblk < len(self.ddraw):

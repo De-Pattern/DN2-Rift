@@ -52,7 +52,24 @@ LEAN differs from today far less than two notes of today's engine differ from ea
 A first try (frequency staggered too) decayed up to 8 dB faster: the two bodies' tuning against each other is what
 the vibraphone's sustain rests on, so the frequency stays every block. Recorded so nobody tries it again.
 
+### Stage 1 measured (the runner's fprof, 03_vibraphone note 60, `perf/fascia-lean`)
+
+| block | before (c802c79f) | LEAN | |
+|---|---|---|---|
+| strike (block 2) | 72,137 | 73,652 | +1,515 (keeping rg, q, amp) |
+| ringing (blocks 4..7) | 53,835 | 44,229 | **-9,606 (-18 %)** |
+
+coeffs + its leaves: about 14,300 -> 5,600 a ringing block. The DSP equals the model bit for bit with LEAN on and off
+(`test_fascia_program.py::test_lean_both_ways_bit_exact`, and the whole file with LEAN on: 39 + the new ones pass).
+
+**Code room.** fascia.asm grew 1,062 bytes (162,550; the span was 161,792 with 256 to keep). Two changes made room:
+- `dsp.FSC_L2_LOAD` 0x200BB800 -> 0x200BB400 and `SMEAR_LANE0_L2` (mverb's L2 lines) 0x200B7800 -> 0x200B7400 with it;
+  mverb's save area follows (0x200B7300); perc.asm's end + 128 B is 0x200B722A, under it. +1 KB for fascia.asm.
+- MATL's a1/a2 computed once in `coeffs` for both paths (`matl_a`): -106 bytes.
+fascia.asm is 162,444 bytes, 372 free of the new span (256 to keep).
+
 ## Where things are, how to undo
 
-- Switch: `src/dnfw/fascia/live.py` `LEAN` and `program.py` `LEAN` (False = today's engine, bit for bit).
+- Switch: `src/dnfw/fascia/live.py` `LEAN` and `program.py` `LEAN` (False = today's engine, bit for bit). On this
+  branch both are True. The L2 move (dsp.py) is independent of the switch; revert those two lines to undo it.
 - Backups: `archive/pre-stabilization-*`, `baseline/engines-v0.60`; this branch starts at `c802c79f` (stab/v0.61).

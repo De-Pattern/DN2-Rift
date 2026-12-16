@@ -245,7 +245,23 @@ def test_v052_fast_coeffs_off_is_bit_exact_too(name, monkeypatch):
     """v0.52 (the v0.50 review's X-B1: FAST_COEFFS's off position run by nothing): the compiler's pass 1 (the
     switch off) gives the model's words as the register pass does"""
     monkeypatch.setattr(P, "FAST_COEFFS", False)
+    monkeypatch.setattr(P, "LEAN", False)        # (LEAN rides on the register pass)
+    monkeypatch.setattr(LV, "LEAN", False)
     p, evs, _secs, _trem = A.PATCHES[name]
     got, want, first = B.compare_voice(p, [(0.0, evs[0][1], evs[0][2])], 40, slot=0)
     assert first is None, (name, first)
     assert np.max(np.abs(want)) > 0.001
+
+
+@pytest.mark.parametrize("name", ["03_vibraphone", "04_marimba", "28_swell_attack_vibe"])
+def test_lean_both_ways_bit_exact(name, monkeypatch):
+    """2026-12-16 (docs/stability/fascia-lean.md): the vibraphone family (two non-split bodies) with LEAN on and off,
+    the DSP's words the model's every block"""
+    p, evs, _secs, _trem = A.PATCHES[name]
+    for on in (True, False):
+        monkeypatch.setattr(P, "LEAN", on)
+        monkeypatch.setattr(LV, "LEAN", on)
+        n = 160 if name == "28_swell_attack_vibe" else 60
+        got, want, first = B.compare_voice(p, [(0.0, evs[0][1], evs[0][2])], n, slot=0)
+        assert first is None, (name, on, first)
+        assert np.max(np.abs(want)) > 0.001

@@ -100,7 +100,7 @@ class St:
 MODE = St().w("L", "aj", "offs", "mult", "y", "d", "drift", "s2", "sw", "og")
 MW = MODE.n
 BODY = St().w("kind", "n", "split", "spatial", "bias", "dsig", "peak", "level", "nfull", "ogok",
-              "ogokp", "pad1")
+              "ogokp", "pad1", "lean", "nblk")   # 2026-12-16 LEAN: kept coefficients valid; blocks since the strike (live.Body.nblk)
 BODY_MODES = BODY.n
 BODY.n += NMAX * MW
 TZR = ("mph", "cph", "ei", "eo", "ci", "fm", "d6", "ki", "ko")
@@ -129,6 +129,7 @@ VOICE.w("lv", n=7).w("par", n=7).w("parok", n=7).w("obp", n=BLOCK)
 VOICE.sub("A", BODY).sub("B", BODY).sub("EA", EXC).sub("EB", EXC).sub("CK", CLK) \
     .sub("SH", SHF).sub("FO", FORM).sub("WA", WAT)
 VOICE.w("zl", "dead")                     # RIFT v0.50: the block's last sample out; the deadline met (DEADLINE)
+VOICE.w("lfull")                          # 2026-12-16 LEAN: every mode every block this block (the strike, a retune, a driven exciter)
 VOICE.w("dz")                             # RIFT v0.51: blocks in a row the deadline met (DEAD_RESUME's bound, DEAD_RUN)
 VOICE_WORDS = VOICE.n
 # RIFT v0.27: the guard's least cost on a trigger block for ORGAN, CONTOUR and SPALL (perc.guard.around's
@@ -489,6 +490,8 @@ DEAD_RUN = 1 << 30        # RIFT v0.51 (the v0.51 review's G-B1): DEAD_RESUME fo
 DEAD_RESUME = True        # RIFT v0.51 (the v0.50 review's T-B3): a voice the deadline met fades this block and plays on
                           # next block (as the guard's left-out path), not ended for its note; False: v0.50's end
 DEADLINE = True           # RIFT v0.50: past guard.HARD the modes stop and the voice fades out and ends (emit only)
+LEAN = True               # 2026-12-16 (docs/stability/fascia-lean.md): staggered slow coefficients (live.LEAN); False: today's, bit for bit
+LEAN_R = 4                # a mode's drift and decay every LEAN_R blocks (the code below assumes 4: idx + nblk AND 3)
 FAST_COEFFS = True        # RIFT v0.50: coeffs' first pass in registers (pass1_fast), bit for bit; False: the compiler's
 
 
@@ -1692,6 +1695,8 @@ class FP(Gen):
         p.fconst(0, 1.0)
         self.st(bd("level"), 0)
         self.iset(bd("ogok"), 0)
+        self.iset(bd("lean"), 0)
+        self.iset(bd("nblk"), 0)
         self.iset(self.ci("q3"), 0)
         self.icmp(bd("kind"), "EQ", KINDS.index("CHIME"), lambda: self.iset(self.ci("q3"), 1))
         # every mode's state zero (all 24 records, a word at a time: I1 post-modified)
@@ -2652,6 +2657,13 @@ class FP(Gen):
         self.flushw(V("menv"))
         # body A's coefficients, then its block
         self.dl_now()                           # RIFT v0.58 (F30): after the exciters, before body A's coefficients
+        if LEAN:                                # every mode every block: the strike, a retune, a driven exciter running
+            self.ld(0, ci("retune"))
+            self.st(V("lfull"), 0)
+            self.icmp(V("blocks"), "EQ", 0, lambda: self.iset(V("lfull"), 1))
+            for which in ("EA", "EB"):
+                exw = lambda n, which=which: Mv("i", 2, VOICE[which] + EXC[n])
+                self.iflag(exw("driven"), lambda exw=exw: self.iflag(exw("done"), None, lambda: self.iset(V("lfull"), 1)))
         self.set(c("lf0"), c("f0") * c("bend"))
         self.set(c("linv"), c("c_inv_t60"))
         self.set(c("lpos"), c("c_pos"))
@@ -2958,15 +2970,156 @@ class FP(Gen):
 
     # -- a body's coefficients (live.Body.coeffs, and retune) --------------------------------
     def coeffs(self) -> None:
-        """I0 = the body (u2); lf0 = f0 x bend, lgeom = c_geom_e, linv, c_matl, loss, lpos,
-        c_tilt, mexp; retune: re-express the state for the new pitch"""
+        """LEAN (2026-12-16): the lean block (lean_pass) when the body's kept coefficients are valid, it is not split,
+        MORPH is off and nothing asks for a full block (lfull: the strike, a retune, a driven exciter running); else
+        the full block (_coeffs_full). LEAN off: the full block, as before"""
+        if not LEAN:
+            return self._coeffs_full()
+        assert FAST_COEFFS and LEAN_R == 4
         p, C = self.p, self.L.C
-        c, bd, md, tm, ci = self.c, self.bd, self.md, self.tm, self.ci
+        c, bd, ci = self.c, self.bd, self.ci
+        V = self.V
+        self.matl_a()                           # (both paths: MATL's a1, a2)
+        self.iset(ci("tmp6"), 0)
+        self.iflag(V("lfull"), None, lambda: self.iflag(bd("lean"), lambda: self.cmp(bd("split"), "NE", 0.0, None,
+                   lambda: self.cmp(c("mexp"), "GT", 0.0, None, lambda: self.iset(ci("tmp6"), 1)))))
+        self.iflag(ci("tmp6"), self.lean_pass, self._coeffs_full)
+        # live.Body.coeffs: nblk counts every block, full or lean
+        self.ld(0, bd("nblk"))
+        p.iconst(12, 1)
+        p.iop(0, 12, "+", 0)
+        self.st(bd("nblk"), 0)
+
+    def matl_a(self) -> None:
+        """MATL's damping polynomial for the body (I0): mt, omt, a1, a2"""
+        p, C = self.p, self.L.C
+        c, bd = self.c, self.bd
         self.ev(mn(mx(c("c_matl") + bd("bias"), 0.0), 1.0), 0)
         p.st(C["mt"], 0)
         self.set(c("omt"), Kc(1.0) - c("mt"))
         self.set(c("a1"), Kc(4.0) * (c("omt") * c("omt")) + Kc(0.015))
         self.set(c("a2"), Kc(2.0) * ((c("omt") * c("omt")) * c("omt")) + Kc(0.002))
+
+    def lean_pass(self) -> None:
+        """live.Body._coeffs_lean, bit for bit: every mode's frequency this block, the drift and decay of the modes due
+        (idx + nblk AND 3 == 0); rg, q and amp kept in the record's offs, mult and og. I0 the body"""
+        p, C = self.p, self.L.C
+        c, bd = self.c, self.bd
+        self.mloop("cnt0", self.lean_mode, dl=True)
+
+    def lean_mode(self) -> None:
+        """one mode of lean_pass (I3 its record, I4 its T). R11: alive; R1..R11 survive the leaves"""
+        p, C = self.p, self.L.C
+        c, md, tm = self.c, self.md, self.tm
+        L1 = lambda d, m: self.ld(d, m)          # noqa: E731
+        ST = lambda m, s_: self.st(m, s_)        # noqa: E731
+        leaf = lambda name: self.call_at(name, 0)   # noqa: E731
+        # due: (idx + nblk) AND 3 == 0 -> R3
+        p.ld(3, C["idx"])
+        self.ld(12, self.bd("nblk"))
+        p.iop(3, 12, "+", 3)
+        p.iconst(12, 3)
+        p.iop(3, 12, "AND", 3)
+        L1(2, md("drift"))
+
+        def drift():                            # drift x 0.995^4 + draw x dsig2
+            leaf("vbi")
+            L1(1, self.bd("dsig"))
+            p.fconst(12, 2.0)
+            p.fop(1, 1, "*", 12)                # dsig x sqrt(R)
+            p.fop(0, 0, "*", 1)                 # inc
+            p.fconst(12, f32(0.995 ** LEAN_R))
+            p.fop(2, 2, "*", 12)
+            p.fop(2, 2, "+", 0)
+            ST(md("drift"), 2)
+        p.ifz(3, "EQ", drift)
+        L1(1, md("offs"))                       # rg
+        p.fconst(4, 1.0)
+        p.fop(4, 4, "+", 2)
+        p.fop(5, 1, "*", 4)                     # ratio (F5)
+        L1(6, c("lf0"))
+        p.fop(6, 5, "*", 6)                     # f (F6)
+        p.iconst(11, 0)                         # alive (R11)
+        p.fconst(7, kf("F_HI"))
+        p.fconst(8, kf("F_LO"))
+        p.if_(6, "LT", 7, lambda: p.if_(6, "GT", 8, lambda: p.iconst(11, 1)))
+        p.fop(6, 6, "MAX", 8)
+        p.fop(6, 6, "MIN", 7)
+        p.fconst(12, kf("H_SCALE"))
+        p.fop(7, 6, "*", 12)                    # h (F7)
+        p.fpass(0, 7)
+        leaf("sinp")
+        p.fpass(8, 0)                           # s (F8)
+        p.fpass(0, 7)
+        leaf("cosp")
+        p.fconst(9, 2.0)
+        p.fop(9, 9, "*", 8)
+        p.fop(9, 9, "*", 0)                     # sw (F9)
+
+        def decay():                            # q (F10), kept in mult
+            p.fconst(12, 0.001)
+            p.fop(6, 6, "*", 12)                # fk
+            L1(10, c("a2"))
+            p.fop(10, 6, "*", 10)
+            L1(4, c("a1"))
+            p.fop(10, 10, "+", 4)
+            p.fop(10, 10, "*", 6)
+            p.fconst(4, 1.0)
+            p.fop(10, 10, "+", 4)               # den (F10)
+            p.fop(4, 5, "-", 4)
+            p.fconst(12, 0.0)
+            p.fop(4, 4, "MAX", 12)
+            L1(1, c("loss"))
+            p.fop(4, 1, "*", 4)
+            p.fconst(12, 1.0)
+            p.fop(4, 4, "+", 12)                # lf (F4)
+            L1(1, c("linv"))
+            p.fop(1, 1, "*", 10)
+            p.fop(1, 1, "*", 4)
+            p.fconst(10, 1000.0)
+            p.fop(1, 1, "MIN", 10)              # inv (F1)
+            p.ifz(11, "EQ", lambda: p.fpass(1, 10))
+            p.fconst(12, kf("C_DECAY"))
+            p.fop(0, 1, "*", 12)
+            leaf("expm1")
+            p.fconst(12, -1.0)
+            p.fop(10, 0, "*", 12)               # q
+            ST(md("mult"), 10)
+        p.ifz(3, "EQ", decay, lambda: L1(10, md("mult")))
+        p.fconst(12, 2.0)
+        p.fop(12, 12, "-", 10)
+        p.fop(12, 10, "*", 12)
+        ST(tm("m"), 12)                         # q (2 - q)
+        p.fop(4, 8, "*", 8)                     # s2 (F4)
+        p.fop(13, 10, "*", 10)
+        p.fconst(12, 1.0)
+        p.fop(12, 12, "-", 10)
+        p.fop(12, 12, "*", 4)
+        p.fconst(14, 4.0)
+        p.fop(12, 14, "*", 12)
+        p.fop(13, 13, "+", 12)
+        ST(tm("k"), 13)                         # q q + 4 (r s2)
+        ST(md("s2"), 4)
+        ST(md("sw"), 9)
+        L1(0, md("og"))                         # amp
+        p.fconst(12, kf("OUT4"))
+        p.fop(1, 0, "*", 12)
+        ST(tm("phi"), 1)                        # the kept amp's phi (live keeps the full block's)
+        p.ifz(11, "EQ", lambda: p.fconst(0, 0.0))
+        p.fop(0, 0, "*", 9)
+        ST(tm("b"), 0)
+
+    def _coeffs_full(self) -> None:
+        """I0 = the body (u2); lf0 = f0 x bend, lgeom = c_geom_e, linv, c_matl, loss, lpos,
+        c_tilt, mexp; retune: re-express the state for the new pitch"""
+        p, C = self.p, self.L.C
+        c, bd, md, tm, ci = self.c, self.bd, self.md, self.tm, self.ci
+        if LEAN:                                # bd lean: keep rg, q, amp for lean_pass (a non-split body, MORPH off); it is
+            self.iset(bd("lean"), 0)            # also live's lean_ok after this block (a split body never goes lean)
+            self.cmp(bd("split"), "EQ", 0.0, lambda: self.cmp(c("mexp"), "GT", 0.0, None,
+                                                                lambda: self.iset(bd("lean"), 1)))
+        if not LEAN:                            # (LEAN: coeffs did it)
+            self.matl_a()
         self.set(c("ltilt"), Kc(-0.7) * c("c_tilt"))
         self.set(c("lpos"), c("lpos") * Kc(0.5))
         p.iconst(0, NEG0)
@@ -3031,6 +3184,9 @@ class FP(Gen):
             self.set(tm("b"), c("q0") * md("sw"))
             self.set(tm("phi"), c("q0") * Kc(kf("OUT4")))
             self.iflag(bd("ogok"), lambda: self.set(md("og"), md("og") * c("Wsum")))
+            if LEAN:                            # a non-split body, MORPH off: amp kept in og (lean_pass)
+                self.cmp(bd("split"), "EQ", 0.0, lambda: self.cmp(c("mexp"), "GT", 0.0, None,
+                                                                    lambda: self.set(md("og"), c("q0"))))
         self.mloop("cnt0", pass2, dl=True)
 
     def pass1_fast(self) -> None:
@@ -3056,13 +3212,21 @@ class FP(Gen):
         p.fop(3, 3, "*", 4)                     # lr (F3)
         p.fpass(0, 3)
         leaf("exp2")
+        if LEAN:                                # a non-split body, MORPH off: rg kept in offs (lean_pass)
+            self.ld(12, bd("lean"))
+            p.ifz(12, "NE", lambda: ST(md("offs"), 0))
         p.fconst(4, 1.0)
         p.fop(4, 4, "+", 2)
         p.fop(5, 0, "*", 4)                     # ratio (F5)
         L1(6, c("lf0"))
         p.fop(6, 5, "*", 6)
-        L1(7, md("offs"))
-        p.fop(6, 6, "+", 7)                     # f (F6)
+        if LEAN:                                # a non-split body's offs is 0 (its word may hold rg): f + 0 = f
+            L1(7, bd("split"))
+            p.fconst(12, 0.0)
+            p.if_(7, "NE", 12, lambda: (L1(7, md("offs")), p.fop(6, 6, "+", 7)))
+        else:
+            L1(7, md("offs"))
+            p.fop(6, 6, "+", 7)                 # f (F6)
         p.fconst(0, 0.0)
         ST(tm("phi"), 0)                        # alive
         p.fconst(7, kf("F_HI"))
@@ -3109,6 +3273,9 @@ class FP(Gen):
         leaf("expm1")
         p.fconst(12, -1.0)
         p.fop(10, 0, "*", 12)                   # q (F10)
+        if LEAN:                                # q kept in mult (lean_pass)
+            self.ld(12, bd("lean"))
+            p.ifz(12, "NE", lambda: ST(md("mult"), 10))
         p.fconst(12, 2.0)
         p.fop(12, 12, "-", 10)
         p.fop(12, 10, "*", 12)
@@ -3176,8 +3343,13 @@ class FP(Gen):
             p.fop(0, 3, "*", 12)
             leaf("exp2")
             ST(md("og"), 0)
-            L1(12, md("mult"))
-            p.fop(0, 0, "*", 12)
+            if LEAN:                            # a non-split body's mult is 1 (its word may hold q): x 1 = x
+                L1(12, bd("split"))
+                p.fconst(13, 0.0)
+                p.if_(12, "NE", 13, lambda: (L1(12, md("mult")), p.fop(0, 0, "*", 12)))
+            else:
+                L1(12, md("mult"))
+                p.fop(0, 0, "*", 12)
             L1(12, c("Wsum"))
             p.fop(12, 12, "+", 0)
             ST(c("Wsum"), 12)
