@@ -333,8 +333,10 @@ volatile u16 smp_tv[30] __attribute__((section(".data")));
 volatile u16 smp_tv_max[16] __attribute__((section(".data")));
 volatile u32 smp_tv_at __attribute__((section(".data")));
 /* (the Stability Auditor's F68) and, across every idle packet since the last TIMING: the skip masks ORed, the least
- * LIMIT, the largest entry, the least headroom (0xFFFF none), the largest stock tail, the packets counted */
-volatile u16 smp_tv_acc[6] __attribute__((section(".data"))) = { 0, 0xFFFFu, 0, 0xFFFFu, 0, 0 };
+ * LIMIT, the largest entry, the least headroom (0xFFFF none), the largest stock tail, the packets counted. LIMIT's
+ * LARGEST (the Auditor's report 27, section 3: F64's late block raises LIMIT for a few blocks; its least is the FUNC
+ * line's smp_limit_lo) */
+volatile u16 smp_tv_acc[6] __attribute__((section(".data"))) = { 0, 0, 0, 0xFFFFu, 0, 0 };
 volatile u16 smp_tail_raw __attribute__((section(".data")));
 /* stabilization (the audit's F3, 2026-12-11): LIMIT's lowest since FUNC went down (/16), so a sag after one long frame shows */
 volatile u16 smp_limit_lo __attribute__((section(".data"))) = 0xFFFFu;
@@ -605,7 +607,7 @@ void smp_tdm(u32 h)
                 smp_tv_max[t] = v[23 + t];
         smp_tv_at = periods | 1u;
         smp_tv_acc[0] |= v[17];
-        if (v[39] < smp_tv_acc[1]) smp_tv_acc[1] = v[39];
+        if (v[39] > smp_tv_acc[1]) smp_tv_acc[1] = v[39];
         if (v[40] > smp_tv_acc[2]) smp_tv_acc[2] = v[40];
         if (v[42] != 0xFFFFu && v[42] < smp_tv_acc[3]) smp_tv_acc[3] = v[42];
         if (v[45] > smp_tv_acc[4]) smp_tv_acc[4] = v[45];
@@ -3351,7 +3353,7 @@ static const u8 sx_hdr[6] = {0xF0, 0x00, 0x20, 0x3C, 0x7D, 0x01};
 /* from the SysEx router (hooks.S, smp_rx_hook): MSG F0..F7, LEN bytes, from SOURCE.
  * Anything not ours, or not from USB, is left to the router as it was. */
 /* v0.61 (link 13): TIMING (cmd 40) -> u32 the packet's period, u32 now, the last idle packet's units 16..45 (u16 each),
- * each slot's largest cost / 4 since the last TIMING (u16 each; then cleared): 8 + 60 + 32 bytes; then (F68) the skip masks ORed, the least LIMIT, the largest
+ * each slot's largest cost / 4 since the last TIMING (u16 each; then cleared): 8 + 60 + 32 bytes; then (F68) the skip masks ORed, the largest LIMIT, the largest
  * entry, the least headroom, the largest stock tail and the packets counted since the last TIMING (6 x u16, set
  * back), and (F70) each slot's first byte of its 153-byte sound block (16 bytes): 128 bytes. Read only. Its own
  * function, reached from the dispatch's last branch: a case in the chain's jump table put a table word that decodes
@@ -3371,7 +3373,7 @@ static int __attribute__((noinline)) timing_reply(int r)
         rp[r++] = (u8)m;
     }
     /* (F68) the six running words, then set back */
-    static const u16 acc0[6] = { 0, 0xFFFFu, 0, 0xFFFFu, 0, 0 };
+    static const u16 acc0[6] = { 0, 0, 0, 0xFFFFu, 0, 0 };
     for (int k = 0; k < 6; k++) {
         u16 x = smp_tv_acc[k];
         smp_tv_acc[k] = acc0[k];

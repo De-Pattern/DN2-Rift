@@ -1054,7 +1054,7 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             st_t2, tm2 = sx(40)
             exp["timing"] = (st_t == 0 and len(tm) == 128
                              and struct.unpack_from(">6H", tm, 100) == (0x0005, 0x1111, 0x2222, 0x3333, 0x4444, 7)
-                             and struct.unpack_from(">6H", tm2, 100) == (0, 0xFFFF, 0, 0xFFFF, 0, 0)
+                             and struct.unpack_from(">6H", tm2, 100) == (0, 0, 0, 0xFFFF, 0, 0)
                              and tm[112:128] == bytes(machine.read(0x8000487C + 153 * t, 1)[0] for t in range(16)) and struct.unpack_from(">16H", tm, 68) == tuple(range(0x101, 0x111))
                              and struct.unpack_from(">H", tm, 8 + 2 * 7)[0] == 0x4321
                              and st_t2 == 0 and struct.unpack_from(">16H", tm2, 68) == (0,) * 16

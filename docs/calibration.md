@@ -29,7 +29,7 @@ Big-endian, 128 bytes after the usual 4 (seq, cmd | 0x80, status):
 | 4..7 | the period now |
 | 8..67 | units 16..45 of that packet, u16 each: 17 the slots the guard skipped, 18 the DSP load (per mille), 19..22 the output guard's record, 23..38 each slot's last cost / 4, 39 LIMIT / 16, 40 our entry / 16, 41 the stock's tail / 16, 42 the worst headroom / 16 + 0x8000 (0xFFFF none), 43 the deadline's kills, 44 dropped struck notes, 45 the stock's tail's raw reading / 16 |
 | 68..99 | each slot's largest cost / 4 since the last TIMING, u16 each; cleared by this reply |
-| 100..111 | across every idle packet since the last TIMING (the Stability Auditor's F68; one poll sees about one packet in 150): the skip masks ORed, the least LIMIT / 16, the largest entry / 16, the least headroom / 16 + 0x8000 (0xFFFF none), the largest stock tail / 16, the packets counted; set back by this reply |
+| 100..111 | across every idle packet since the last TIMING (the Stability Auditor's F68; one poll sees about one packet in 150): the skip masks ORed, the largest LIMIT / 16 (F64's late block raises it for a few blocks; the Auditor's report 27), the largest entry / 16, the least headroom / 16 + 0x8000 (0xFFFF none), the largest stock tail / 16, the packets counted; set back by this reply |
 | 112..127 | each voice slot's first byte of the 153-byte block stock's delivery (0x4002549c) copies from the sound, read as data (F70: the Auditor reads it as the machine type; a slot's cost word is not rewritten once it carries a stock voice, so the reader keeps a slot's cost only while the byte says ours, once that meaning is checked) |
 
 The command sits in the dispatch's last branch, in its own function: as a case in the dispatch's
@@ -57,6 +57,11 @@ Export: `rift-cal-<time>.json` (every poll, every MIDI event with its time and r
 scene's summary) and `rift-cal-<time>.wav` (16-bit stereo at the interface's rate).
 
 ## How the results are used
+
+The frame itself, as built (report 27, section 3): LIMIT = P - TAIL - P/8 while that is under 0.6 P, so
+P = (unit 39 + unit 41) x 16 x 8/7 on every poll, to about 40 cycles; `cal_read.py` prints it per scene. Replays
+run with the runner's model-compare hooks off the memory clock (F72), or the fit carries the runner's own reads.
+
 
 1. Each scene is replayed in the SHARC runner from the same starting sounds and the same events
    (the JSON carries them), giving the emulator's cost words for the same slots.

@@ -16,6 +16,9 @@ def main(path: str) -> int:
     print(f"{'scene':16s} {'T1':>8s} {'T2':>8s} {'T3':>8s} {'T4':>8s} {'load%':>6s} {'headroom':>9s} kills drops skips packets settled")
     for s in r["scenes"]:
         m = s["summary"]
+        ps = [(q["limit"] + q["tail"]) * 8 / 7 for q in s["polls"] if "limit" in q and q["limit"]]
+        if ps:
+            print(f"  frame P from LIMIT + TAIL: {min(ps):,.0f} .. {max(ps):,.0f}  (report 27: is it inside 600,000..733,000?)")
         sm = m["slot_max"]
         print(f"{s['name']:16s} " + " ".join(f"{v:8d}" for v in sm[:4])
               + f" {m['load_max'] / 10:6.1f} {str(m['headroom_min']):>9s} {m['kills']!s:>5s} {m['drops']!s:>5s} {m['skips']:#06x}"
