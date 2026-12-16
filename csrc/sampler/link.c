@@ -142,7 +142,7 @@ static u8 rq[RQ_MAX] __attribute__((section(".data")));
  * LIST ran on into rq (read before, so harmless, but never meant). Packed, 132 fits TX_MAX */
 static u8 rp[132] __attribute__((section(".data")));
 /* (REVIEW-v0.59 K-C2) READ (cmd 38) fills 4 + 128 of rp, PEEK (36) 4 + 4 + 112: rp and the packed frame (TX_MAX) are full */
-_Static_assert(4 + 128 <= sizeof rp && 4 + 4 + 112 <= sizeof rp && 4 + 8 + 60 + 32 <= sizeof rp, "rp too small for READ/PEEK/TIMING");
+_Static_assert(4 + 128 <= sizeof rp && 4 + 4 + 112 <= sizeof rp && 4 + 8 + 60 + 32 + 12 + 16 <= sizeof rp, "rp too small for READ/PEEK/TIMING");
 _Static_assert(6u + 132u + (132u + 6u) / 7u + 1u <= TX_MAX, "the longest reply packs into tx");
 static u8 tx[TX_MAX] __attribute__((section(".data")));
 static u32 hdr[128] __attribute__((section(".data"), aligned(16)));   /* one sector */
@@ -332,6 +332,9 @@ volatile u16 smp_gtime[4] __attribute__((section(".data")));
 volatile u16 smp_tv[30] __attribute__((section(".data")));
 volatile u16 smp_tv_max[16] __attribute__((section(".data")));
 volatile u32 smp_tv_at __attribute__((section(".data")));
+/* (the Stability Auditor's F68) and, across every idle packet since the last TIMING: the skip masks ORed, the least
+ * LIMIT, the largest entry, the least headroom (0xFFFF none), the largest stock tail, the packets counted */
+volatile u16 smp_tv_acc[6] __attribute__((section(".data"))) = { 0, 0xFFFFu, 0, 0xFFFFu, 0, 0 };
 volatile u16 smp_tail_raw __attribute__((section(".data")));
 /* stabilization (the audit's F3, 2026-12-11): LIMIT's lowest since FUNC went down (/16), so a sag after one long frame shows */
 volatile u16 smp_limit_lo __attribute__((section(".data"))) = 0xFFFFu;
@@ -601,6 +604,12 @@ void smp_tdm(u32 h)
             if (v[23 + t] > smp_tv_max[t])
                 smp_tv_max[t] = v[23 + t];
         smp_tv_at = periods | 1u;
+        smp_tv_acc[0] |= v[17];
+        if (v[39] < smp_tv_acc[1]) smp_tv_acc[1] = v[39];
+        if (v[40] > smp_tv_acc[2]) smp_tv_acc[2] = v[40];
+        if (v[42] != 0xFFFFu && v[42] < smp_tv_acc[3]) smp_tv_acc[3] = v[42];
+        if (v[45] > smp_tv_acc[4]) smp_tv_acc[4] = v[45];
+        if (smp_tv_acc[5] != 0xFFFFu) smp_tv_acc[5]++;
         smp_blown_mask |= v[19];                /* v0.34: the output guard's record */
         if (v[22] != smp_blown_count) {
             smp_blown_count = v[22];
@@ -3342,7 +3351,9 @@ static const u8 sx_hdr[6] = {0xF0, 0x00, 0x20, 0x3C, 0x7D, 0x01};
 /* from the SysEx router (hooks.S, smp_rx_hook): MSG F0..F7, LEN bytes, from SOURCE.
  * Anything not ours, or not from USB, is left to the router as it was. */
 /* v0.61 (link 13): TIMING (cmd 40) -> u32 the packet's period, u32 now, the last idle packet's units 16..45 (u16 each),
- * each slot's largest cost / 4 since the last TIMING (u16 each; then cleared): 8 + 60 + 32 bytes. Read only. Its own
+ * each slot's largest cost / 4 since the last TIMING (u16 each; then cleared): 8 + 60 + 32 bytes; then (F68) the skip masks ORed, the least LIMIT, the largest
+ * entry, the least headroom, the largest stock tail and the packets counted since the last TIMING (6 x u16, set
+ * back), and (F70) each slot's first byte of its 153-byte sound block (16 bytes): 128 bytes. Read only. Its own
  * function, reached from the dispatch's last branch: a case in the chain's jump table put a table word that decodes
  * as a 68020 scaled index (cbuild's check reads the table as code) */
 static int __attribute__((noinline)) timing_reply(int r)
@@ -3359,6 +3370,19 @@ static int __attribute__((noinline)) timing_reply(int r)
         rp[r++] = (u8)(m >> 8);
         rp[r++] = (u8)m;
     }
+    /* (F68) the six running words, then set back */
+    static const u16 acc0[6] = { 0, 0xFFFFu, 0, 0xFFFFu, 0, 0 };
+    for (int k = 0; k < 6; k++) {
+        u16 x = smp_tv_acc[k];
+        smp_tv_acc[k] = acc0[k];
+        rp[r++] = (u8)(x >> 8);
+        rp[r++] = (u8)x;
+    }
+    /* (F70) each voice slot's first byte of the 153-byte block stock's delivery (0x4002549c) copies from the sound
+     * (dn2_111.h): read as data only; what the byte means is the reader's to check (the Auditor's report 14, A9:
+     * the machine type) */
+    for (int t = 0; t < 16; t++)
+        rp[r++] = *(volatile const u8 *)(0x8000487Cu + 153u * (u32)t);
     return r;
 }
 

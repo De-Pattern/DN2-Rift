@@ -13,12 +13,13 @@ def main(path: str) -> int:
     print(f"page {r.get('page')}  link {r.get('proto')}  periods/s {r.get('period_rate_hz')}  "
           f"audio {r.get('audio', {}).get('rate')} Hz  level {r.get('level')}")
     print(f"channels T1..T4: {r.get('chmap')}  stopped early: {r.get('stopped_early')}")
-    print(f"{'scene':16s} {'T1':>8s} {'T2':>8s} {'T3':>8s} {'T4':>8s} {'load%':>6s} {'headroom':>9s} kills drops skips")
+    print(f"{'scene':16s} {'T1':>8s} {'T2':>8s} {'T3':>8s} {'T4':>8s} {'load%':>6s} {'headroom':>9s} kills drops skips packets settled")
     for s in r["scenes"]:
         m = s["summary"]
         sm = m["slot_max"]
         print(f"{s['name']:16s} " + " ".join(f"{v:8d}" for v in sm[:4])
-              + f" {m['load_max'] / 10:6.1f} {str(m['headroom_min']):>9s} {m['kills']!s:>5s} {m['drops']!s:>5s} {m['skips']:#06x}")
+              + f" {m['load_max'] / 10:6.1f} {str(m['headroom_min']):>9s} {m['kills']!s:>5s} {m['drops']!s:>5s} {m['skips']:#06x}"
+              + f" {m.get('packets', 0):7d} {s['start'].get('settle', {}).get('settled', '-')!s:>7s}")
     return 0
 
 

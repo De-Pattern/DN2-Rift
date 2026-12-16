@@ -21,7 +21,7 @@ published as a test build (`0.60-t1 CAL`) like any other.
 
 ## TIMING's reply (cmd 40, no payload)
 
-Big-endian, 100 bytes after the usual 4 (seq, cmd | 0x80, status):
+Big-endian, 128 bytes after the usual 4 (seq, cmd | 0x80, status):
 
 | bytes | what |
 |---|---|
@@ -29,6 +29,8 @@ Big-endian, 100 bytes after the usual 4 (seq, cmd | 0x80, status):
 | 4..7 | the period now |
 | 8..67 | units 16..45 of that packet, u16 each: 17 the slots the guard skipped, 18 the DSP load (per mille), 19..22 the output guard's record, 23..38 each slot's last cost / 4, 39 LIMIT / 16, 40 our entry / 16, 41 the stock's tail / 16, 42 the worst headroom / 16 + 0x8000 (0xFFFF none), 43 the deadline's kills, 44 dropped struck notes, 45 the stock's tail's raw reading / 16 |
 | 68..99 | each slot's largest cost / 4 since the last TIMING, u16 each; cleared by this reply |
+| 100..111 | across every idle packet since the last TIMING (the Stability Auditor's F68; one poll sees about one packet in 150): the skip masks ORed, the least LIMIT / 16, the largest entry / 16, the least headroom / 16 + 0x8000 (0xFFFF none), the largest stock tail / 16, the packets counted; set back by this reply |
+| 112..127 | each voice slot's first byte of the 153-byte block stock's delivery (0x4002549c) copies from the sound, read as data (F70: the Auditor reads it as the machine type; a slot's cost word is not rewritten once it carries a stock voice, so the reader keeps a slot's cost only while the byte says ours, once that meaning is checked) |
 
 The command sits in the dispatch's last branch, in its own function: as a case in the dispatch's
 chain, GCC's jump table gained a word that disassembles as a 68020 scaled index, and cbuild's
@@ -45,7 +47,7 @@ period rate); the audio input (rate, channels, no browser processing); which MID
 slot (a note on each channel, the slot whose cost rose); the level (FASCIA at full velocity between
 -18 and -3 dBFS).
 
-Scenes, each with TIMING polled about every 100 ms: idle; one note on each of T1..T4 and T5; FASCIA at
+Before each scene the page waits (up to 8 s) until every slot's last cost is back near its idle figure (F71: the vibraphone rings for about 5 s). The channel check takes the slot whose cost *rose* by more than 2,000 cycles, not the largest (F69). Scenes, each with TIMING polled about every 100 ms: idle; one note on each of T1..T4 and T5; FASCIA at
 three velocities; FASCIA 1, 2, 3, 4, 6, 8 notes at once; FASCIA sixteenths at 140 BPM; T1..T4 together;
 4, 8 and 12 stock tracks with four notes each plus FASCIA's three (the Q-R-13 shape); then FASCIA's
 TYPA, BODA, BODB, CTYP and XMOD through every option (CCs 41, 42, 46, 52, 48: `dnfw.fascia.machines.CC`,
