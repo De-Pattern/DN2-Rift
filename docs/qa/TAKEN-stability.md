@@ -235,3 +235,15 @@ The laptop's second full gate of v0.60 (`926f103`) is running; nothing below cha
 | F69 the page's channel check takes the largest, not the rise | **taken** (dn2mk2 `calibrate.html` cal-2): the slot that rose by more than 2,000 cycles | |
 | F70 a slot's cost word stays FASCIA's once the slot carries a stock voice | **taken** (`48a3afa`): each slot's first byte of its 153-byte sound block in the reply, as data; the reader uses it once its meaning is checked against a run. The DSP-side zeroing not taken (image bytes, not needed for this) | |
 | F71 the scenes overlap | **taken** (cal-2): before each scene the page waits up to 8 s for every slot's last cost to come back within 1,500 cycles of its idle figure, and records whether it did; the summary keeps the first poll's largest (strike) and a late poll's last costs (steady) for the fit | |
+
+## Reports 27 and 28 (2026-12-15 19:47 ET and the 19:17 ET firing with a message; decided 2026-12-15 21:35 ET)
+
+| item | decision | why |
+|---|---|---|
+| Report 27's corrections (F67 was mostly the hooks; F66's worst block 0.795 clean) | noted | |
+| F72 the memory clock counts the runner's model-compare hooks | **taken for v0.61** (runner only), in the same change as F66: `counts["nohook"]` at every memory-clock site, then `chords`, `cost`, `rcost`, `fcost` and `stress` read again on the clean clock before their lines are trusted; a unit test that hook accesses on the clock are zero | not during v0.60's gate; it moves which voices play in `stress`, so it needs its own step-by-step runs |
+| F67 restated (a cut voice runs ~23,100 cycles more) | **the trial `DEAD_SKIP_OUT` taken as a v0.61 candidate**, behind a switch, after `fascia`, `fsingle`, `qr12` and a render on it; a check at the head of the voice (the 58,574 with none) with it; the flushes' share deferred to the budget | 5,940 cycles for 3 instructions; the cut block's output is the fade either way |
+| Report 27 §3: LIMIT's largest | **taken** on `cal/timing`: the running words keep LIMIT's largest in place of its least (the least is the FUNC line's `smp_limit_lo`); `cal_read.py` prints P = (LIMIT + TAIL) x 8/7 per scene for F64's band | 0 DSP bytes; the reply stays 128 |
+| Report 27 §3: replays on the clean clock | **taken** (`docs/calibration.md`) | |
+| F73 `DRIVEN_PIPE` loops 2^32 times on a body with n = 1 | **taken** on `perf/driven`: the loop is skipped when the count is 0 (`ifz`, +1 instruction; R9's flags reused), so n = 1 runs the peeled mode only, as the serial loop. The poke scene (n poked to 0 and 1 mid-note, every block returns) goes into `fascia`'s runaway part with v0.61 | the clamp stays at 1 so the copy loops are unchanged |
+| Report 28's saving (8,218 cycles a block, one bowed voice) | noted; `fsingle` and `stress` on the merged tree before v0.61's gate, as the report asks | |
