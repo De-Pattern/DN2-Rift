@@ -1857,8 +1857,13 @@ def step_rstress(init, sound, machines) -> dict:
                 counts[k] = 0
             counts["on"] = True
 
+        worst = {"over": 0}
+
         def at_perc(r):
             base = (b_now["b"] + 1) * P
+            if b_now["b"] > 0:                  # RIFT v0.61 (the Stability Auditor's F66): every block's end, not the last only
+                e_, m_ = m2.word(r.state, G.OURS_END), m2.word(r.state, G.MARK0)
+                worst["over"] = max(worst["over"], ((e_ - m_) & 0xFFFFFFFF) / P)
             m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
             m2.poke(r.state, G.MARK, (base + cycles(r)) & 0xFFFFFFFF)
         hooks = {dsp.PERC_SW: at_perc, m3.DISPATCH: at_dispatch}
@@ -1874,6 +1879,8 @@ def step_rstress(init, sound, machines) -> dict:
         mark0 = m2.word(st.state, G.MARK0) if rr["ok"] else None
         rr.pop("state", None)
         over = ((end - mark0) & 0xFFFFFFFF) / P if end is not None else None
+        if over is not None:
+            over = max(over, worst["over"])     # (F66) the worst block's end
         fin = rr["ok"] and all(math.isfinite(x) for blk in rr["buffers"] for t in range(16) for x in blk[t])
         return rr, skips, over, fin
 
@@ -1914,7 +1921,7 @@ def step_rstress(init, sound, machines) -> dict:
     checks = {
         "C (16 FASCIA voices, every control random every block), E (a retrigger every block beside 15 voices), "
         "G and G0: every block returns": rc["ok"] and re_["ok"] and rg["ok"] and rg0["ok"],
-        "in C, E and G, our voices done by 0.8 of the frame (the guard leaves voices out instead)":
+        "in C, E and G, our voices done by 0.8 of the frame on every block (the guard leaves voices out instead; v0.61: the worst block, the clean clock)":
             all(x is not None and x <= 0.8 for x in (oc, oe, og)),
         "with time short, voices are left out and counted (C and G)": bool(sc) and bool(sg),
         "every track buffer finite, no NaN, in C, E and G": fc and fe and fg,
@@ -2153,7 +2160,11 @@ def _slice_one_voice(init, sound, machines, res, nums):
 def _count_memory():
     """wrap every module's DM read and write: -> (counts dict, undo). Counts by region:
     L1 (the core's own), L2 (0x20000000..), DDR (0x80000000..)"""
-    counts = {"L1": 0, "L2": 0, "DDR": 0, "on": False}
+    # RIFT v0.61 (the Stability Auditor's F72): the runner's model-compare hooks' own reads (fx.HOOKING) are not the
+    # DSP's: off the clock by default in every memory-clock step (they were 13 to 46 % of a frame in `stress`). The
+    # old clock, hooks counted, with MEMCLK_HOOKED=1. The hooks' accesses are counted apart in "hook" either way.
+    counts = {"L1": 0, "L2": 0, "DDR": 0, "on": False, "hook": 0,
+              "nohook": not os.environ.get("MEMCLK_HOOKED")}
 
     import sys as _s0
     conc = _s0.modules["sharc_core.memory"]._concrete_address
@@ -2181,6 +2192,8 @@ def _count_memory():
     orig_r, orig_w = fx._dm_read, fx._dm_write
 
     def rd(state, address, width, *a, **k):
+        if counts["on"] and fx.HOOKING:
+            counts["hook"] += 1
         if counts["on"] and not (counts.get("nohook") and fx.HOOKING):
             g = region(address)
             if g:
@@ -2188,6 +2201,8 @@ def _count_memory():
         return orig_r(state, address, width, *a, **k)
 
     def wr(state, address, width, value):
+        if counts["on"] and fx.HOOKING:
+            counts["hook"] += 1
         if counts["on"] and not (counts.get("nohook") and fx.HOOKING):
             g = region(address)
             if g:
@@ -9270,7 +9285,7 @@ def step_rprof(init, sound, machines) -> dict:
     from dnfw.ligature import bench as LB        # noqa: PLC0415
     from dnfw.junction import bench as DB        # noqa: PLC0415
     counts, undo = _count_memory()
-    counts["nohook"] = bool(os.environ.get("RPROF_NOHOOK"))    # v0.40 (QA): the runner's hooks' reads left out
+    counts["nohook"] = counts["nohook"] or bool(os.environ.get("RPROF_NOHOOK"))    # v0.40 (QA): the runner's hooks' reads left out
 
     def rows(fb, n):
         st, out = init, []
