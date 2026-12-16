@@ -2213,10 +2213,9 @@ def guard_expect(t_word: int):
                     # that ducked the owner's jorgan chord a block at K 2, as F46 did; 3/4 alone left the tester's SNARE
                     # refused at ENTRY 199,000)
                     def seeded():
-                        p.lsh(12, 10, -2)              # t/4
-                        p.iop(10, 10, "-", 12)         # 3/4
-                        p.iconst(11, 2)
-                        p.if_(13, "GE", 11, lambda: p.iop(10, 10, "-", 12), kind="i")   # 1/2
+                        p.lsh(11, 10, -2)              # t/4 (R12 still 2, the test's below)
+                        p.iop(10, 10, "-", 11)         # 3/4
+                        p.if_(13, "GE", 12, lambda: p.iop(10, 10, "-", 11), kind="i")   # 1/2
                     p.iconst(12, 2)
                     p.if_(13, "LE", 12, lambda: p.ifz(13, "NE", seeded), lambda: p.ifz(13, "NE", measured), kind="i")
                 else:

@@ -923,12 +923,14 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                             p.sti(0, 4, 12)
                             p.iconst(13, COST_MASK)
                             p.iop(12, 12, "AND", 13)
-                            # a strike is held to HARD, a sounding voice to LIMIT (the first voice was left out at its
-                            # third block, WHOLE + entry over LIMIT): asked WHOLE + HARD - LIMIT, a strike fits only
-                            # where the voice's dearest block will
-                            p.ld(13, HARD)
-                            p.iop(12, 13, "+", 12)
-                            p.ld(13, LIMIT)
+                            # (the Stability Auditor's F74, report 29: the line above was 62,500 cycles the wrong side:
+                            # with budget_strike's halfway line a marked vibraphone that fits was refused for good. Now
+                            # WHOLE - (HARD - LIMIT) / 2, so after budget_strike the strike's test is the sounding voice's:
+                            # entry + WHOLE against HARD. The report's fix 1)
+                            p.ld(11, LIMIT)            # (HARD is never under LIMIT: its own definition, above;
+                            p.ld(13, HARD)             # the trial's MAX left out for fascia.asm's span)
+                            p.iop(13, 13, "-", 11)
+                            p.lsh(13, 13, -1)
                             p.iop(12, 12, "-", 13)
                             p.iop(9, 9, "MAX", 12)
                         p.if_(12, "NE", 13, lambda: p.e("R9 = PASS R11;"), same, kind="i")
