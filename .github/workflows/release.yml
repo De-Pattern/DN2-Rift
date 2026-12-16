@@ -67,6 +67,8 @@ jobs:
               # holds TAG-NAME/*.syx and its .gate.json, the record's sha256 the file's, every gate PASS or n/a
               git fetch -q origin +refs/heads/builds:refs/remotes/origin/builds
               D=$(git ls-tree --name-only origin/builds | grep -E "^${TAG}-[A-Z0-9]+$" | head -1)
+              # (a test build, vX.Y-tN, is published under test/ on the builds branch: CLAUDE.md, test builds)
+              [ -n "$D" ] || D=$(git ls-tree --name-only origin/builds test/ | grep -E "^test/${TAG}-[A-Z0-9]+$" | head -1)
               [ -n "$D" ] || { echo "::error::$TAG: no builds/$TAG-NAME/"; exit 1; }
               SYX=$(git ls-tree --name-only origin/builds "$D/" | grep -E '\.syx$' | head -1)
               [ -n "$SYX" ] || { echo "::error::$TAG: no .syx in builds/$D"; exit 1; }
