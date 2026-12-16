@@ -1014,7 +1014,7 @@ def main(argv=None):
                                 lambda: step_rcost(warm(), sound, machines)),
                                ("rprof", "RIFT v0.27 (a probe, not a gate step): every RIFT machine's cost a block, idle, struck and ringing",
                                 lambda: step_rprof(warm(), sound, machines)),
-                               ("jlumbre", "2026-12-16 (a probe, not a gate step): a tester's KICK and SNARE at his unit's entry and tail, the stock's part heavier for a while: does the snare come back",
+                               ("jlumbre", "v0.61 (a tester's report; REVIEW-v0.61 T-B1): KICK and SNARE at his unit's entry and tail, a busy moment between: the SNARE's table is lowered by refused hits and every hit starts; control: seeds cleared, the SNARE never starts",
                                 lambda: step_jlumbre(warm(), sound, machines)),
                                ("fprof", "2026-12-15 (a probe, not a gate step): where a FASCIA voice's cycles go, by routine (instructions, L2, DDR)",
                                 lambda: step_fprof(warm(), sound, machines)),
@@ -6690,68 +6690,75 @@ def step_silt4(init, sound, machines) -> dict:
 
 
 def step_jlumbre(init, sound, machines) -> dict:
-    """2026-12-16 (a probe, not a gate step): a tester's report (two JUNCTION tracks, KICK and SNARE, and a MIDI track;
-    selecting an FM TONE track stopped the snare until GUARD OFF; his FUNC line ENT 199K, T 318/298K, DRP 31). KICK on
-    t0 and SNARE on t1, a hit each every 8 blocks; TAIL J_TAIL (310,000), ENTRY J_E (199,000), and from block J_S0 to
-    J_S1 (30..46) ENTRY J_SPIKE (240,000): the stock's part made heavier for a while. Prints each track's blocks heard
-    and the snare's hits started before, during and after the spike."""
+    """v0.61 (a tester's report 2026-12-15: KICK and SNARE, the SNARE silent unless GUARD OFF; REVIEW-v0.61 T-B1). KICK
+    on t0 and SNARE on t1, a hit each every 8 blocks, K 1, TAIL 310,000, SAFE. At ENTRY 185,000 and 199,000 (his FUNC
+    line: ENT 199K), from block 30 to 46 the stock's part 240,000 (a busy moment), then back. A hit starts when 4 of
+    its first 6 blocks are heard (fsingle's rule since REVIEW-v0.60 T-B1). Checks: at 185,000 every SNARE hit before
+    the busy moment after the first two (the seed's two steps) starts, and every one after it; at 199,000 the SNARE
+    starts again after the busy moment (every hit). The control: guard.JSEED_DOWN off, 185,000: the SNARE starts no
+    hit before the busy moment (the table refused for good, v0.60)."""
     from dnfw.perc import guard as G
     from dnfw.sampler import machines as SMg
     from dnfw.junction import bench as DB
-    P, K = 666_667, float(os.environ.get("J_K", "1"))
-    TAILP, E0, ES = int(os.environ.get("J_TAIL", 310_000)), int(os.environ.get("J_E", 199_000)), int(os.environ.get("J_SPIKE", 240_000))
-    s0, s1, nb = int(os.environ.get("J_S0", 30)), int(os.environ.get("J_S1", 46)), int(os.environ.get("J_NB", 110))
-    mode = int(os.environ.get("J_MODE", 0))
+    P, K, TAILP, ES = 666_667, float(os.environ.get("J_K", "1")), int(os.environ.get("J_TAIL", 310_000)), 240_000
+    s0, s1, nb = 30, 46, 110
     sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
     sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
     kits = {0: DB.panel_knobs("KICK"), 1: DB.panel_knobs("SNARE")}
     hits = {0: tuple(b for b in range(nb) if b % 8 == 2), 1: tuple(b for b in range(nb) if b % 8 == 6)}
-    b_now = {"b": 0}
-    words = []
 
-    def E():
-        return ES if s0 <= b_now["b"] < s1 else E0
+    def run(E0, control=False):
+        b_now = {"b": 0}
 
-    def clock(r):
-        base = (b_now["b"] + 1) * P
-        r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+        def E():
+            return ES if s0 <= b_now["b"] < s1 else E0
 
-    def at_perc(r):
-        m2.poke(r.state, G.TAIL, TAILP)
-        base = (b_now["b"] + 1) * P
-        words.append((b_now["b"], m2.word(r.state, G.LIMIT), m2.word(r.state, G.DROPS) if hasattr(G, "DROPS") else 0,
-                      m2.word(r.state, G.STRIKE + 4) if hasattr(G, "STRIKE") else 0, m2.word(r.state, FSC_L.cost + 4)))
-        m2.poke(r.state, G.MARK0, (base - E()) & 0xFFFFFFFF)
-        m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
-        m2.poke(r.state, sets, SMg.SETS_MAGIC)
-        m2.poke(r.state, sets + 4, mode)
-    hooks = {dsp.PERC_SW: at_perc}
-    hooks.update({s_: clock for s_ in sites})
+        def clock(r):
+            base = (b_now["b"] + 1) * P
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
 
-    def fb(b):
-        b_now["b"] = b
-        return dd_frame(sound, machines, {t: (kn, 55.0) for t, kn in kits.items()},
-                        trig=tuple(t for t in kits if b in hits[t]), offs=tuple(t for t in kits if (b - 4) in hits[t]))
-    rr = run_blocks(init, fb, nb, extra_hooks=hooks)
-    rr.pop("state", None)
-    rows = {t: "".join("h" if (b < len(rr.get("fsc", [])) and t in rr["fsc"][b] and V.peak(rr["fsc"][b][t]["out"]) > 1e-5) else "."
-                       for b in range(nb)) for t in kits}
-    started = {ph: [h for h in hits[1] if f(h) and "h" in rows[1][h:h + 3]] for ph, f in
-               (("before", lambda h: h < s0), ("during", lambda h: s0 <= h < s1), ("after", lambda h: h >= s1))}
-    tot = {ph: len([h for h in hits[1] if f(h)]) for ph, f in
-           (("before", lambda h: h < s0), ("during", lambda h: s0 <= h < s1), ("after", lambda h: h >= s1))}
-    for t, r_ in rows.items():
-        print(f"    jlumbre t{t}: {r_}", flush=True)
-    print("    jlumbre snare hits started: " + ", ".join(f"{k} {len(v)}/{tot[k]}" for k, v in started.items()), flush=True)
-    if os.environ.get("J_WORDS"):
-        for w in words:
-            print("      b %d LIMIT %d DROPS %d STRIKE1 %#x COST1 %#x" % w, flush=True)
-    checks = {"every run returns": bool(rr["ok"]),
-              "the snare comes back after the spike (as many hits as before it, by rate)":
-                  len(started["after"]) * max(tot["before"], 1) >= len(started["before"]) * tot["after"]}
+        def at_perc(r):
+            m2.poke(r.state, G.TAIL, TAILP)
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, (base - E()) & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, SMg.SETS_MAGIC)
+            m2.poke(r.state, sets + 4, 0)          # SAFE
+            if control:                            # the control: every seed (a record of 1 or 2 cycles) cleared, as v0.60
+                for t_ in range(16):
+                    w_ = m2.word(r.state, G.STRIKE + 4 * t_)
+                    if w_ and (w_ & G.STRIKE_COST) <= 2:
+                        m2.poke(r.state, G.STRIKE + 4 * t_, 0)
+        hooks = {dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+
+        def fb(b):
+            b_now["b"] = b
+            return dd_frame(sound, machines, {t: (kn, 55.0) for t, kn in kits.items()},
+                            trig=tuple(t for t in kits if b in hits[t]), offs=tuple(t for t in kits if (b - 4) in hits[t]))
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        rr.pop("state", None)
+        rows = {t: "".join("h" if (b < len(rr.get("fsc", [])) and t in rr["fsc"][b] and V.peak(rr["fsc"][b][t]["out"]) > 1e-5)
+                           else "." for b in range(nb)) for t in kits}
+        st = {h: rows[1][h:h + 6].count("h") >= 4 for h in hits[1]}
+        before = [h for h in hits[1] if h < s0]
+        after = [h for h in hits[1] if h >= s1]
+        print(f"    jlumbre {E0}: t0 {rows[0]}", flush=True)
+        print(f"    jlumbre {E0}: t1 {rows[1]}", flush=True)
+        return rr["ok"], st, before, after
+    checks = {}
+    ok, st, before, after = run(185_000)
+    checks["185,000: every run returns"] = ok
+    checks[f"185,000: the SNARE starts every hit before the busy moment after its first two ({sum(st[h] for h in before[2:])} of {len(before[2:])})"] = all(st[h] for h in before[2:])
+    checks[f"185,000: the SNARE starts every hit after it ({sum(st[h] for h in after)} of {len(after)})"] = all(st[h] for h in after)
+    ok, st, before, after = run(199_000)
+    checks["199,000: every run returns"] = ok
+    checks[f"199,000: the SNARE starts every hit after the busy moment ({sum(st[h] for h in after)} of {len(after)})"] = all(st[h] for h in after)
+    ok, st, before, after = run(185_000, control=True)
+    checks[f"control (every seed cleared, v0.60's rule): the SNARE starts no hit before the busy moment ({sum(st[h] for h in before)} of {len(before)})"] = ok and not any(st[h] for h in before)
     for k, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
-    return {"ok": all(checks.values()), "checks": checks, "numbers": {"rows": rows}}
+    return {"ok": all(checks.values()), "checks": checks, "numbers": {}}
 
 def step_drel(init, sound, machines) -> dict:
     """v0.59 (the Stability Auditor's F51: no gate scene released a drum, so STEAL_RELEASED on JUNCTION and KEPT_OFF beside
