@@ -4829,7 +4829,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.place(gskip)
     G.skipped(p, L.C["t"], L.cost, BUFFERS, rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT,
               stamped=True, trig=TRIG_WORD, short=True,
-              released=_dsp.MNM_SCRATCH_L2 + PP.RELS_OFF)   # (v0.59: budget stage 2, guard.STEAL_RELEASED)   # RIFT v0.31: each cost word carries its machine (guard._around_shared); v0.48: SHORT_STAMPS
+              released=_dsp.MNM_SCRATCH_L2 + PP.RELS_OFF, walk=True)   # (v0.59: budget stage 2, guard.STEAL_RELEASED)   # RIFT v0.31: each cost word carries its machine (guard._around_shared); v0.48: SHORT_STAMPS
     p.jump("", nxt)
     p.place(notready)                          # RIFT v0.16: before the link's tables: silence
     p.ld(9, L.C["t"])

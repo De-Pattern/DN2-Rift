@@ -262,6 +262,7 @@ RUN = LASTS + 0x80
 # half the type's table and the table), any other at the table (junction.program.guard_expect). JTYPE: the TYPE record
 # guard_expect read this block, for gafters. False: v0.53's table alone
 STRIKE_EXPECT = True
+JSEED_DOWN = True                # v0.61: a refused, unmeasured JUNCTION strike seeds its record (see skipped())
 STRIKE = LASTS + 0xC0
 # RIFT v0.58 (the Stability Auditor's F30 (3), F34): FASCIA's strikes kept in STRIKE[t] too, under its own tag (FTAG, above
 # STRIKE_SHIFT), on a strike block the deadline did not meet; its next strike is expected at it x 1.25 instead of its floor
@@ -935,7 +936,7 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                         p.if_(12, "NE", 13, lambda: p.e("R9 = PASS R11;"), kind="i")
                 else:
                     p.e("R9 = PASS R11;")
-            p.ld(12, GSTAMP)
+            p.ld(12, GSTAMP)                   # (run time: gbefore is one leaf for every machine of the walk)
             p.iconst(13, FSTAMP)
             p.if_(12, "EQ", 13, lambda: p.ifz(10, "NE", own), kind="i")
         if BUDGET:
@@ -1577,7 +1578,8 @@ def fade_lasts(p, t_word: int) -> None:
 
 def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, rest_blocks: int = 0,
             strikes: int | None = None, steal_at: int = 1, struck: int | None = None, stop=None,
-            stamped: bool = False, trig: int | None = None, short: bool = False, released: int | None = None) -> None:
+            stamped: bool = False, trig: int | None = None, short: bool = False, released: int | None = None,
+            walk: bool = False) -> None:
     """around()'s voice left out: stolen or struck, its cost eased, counted, flagged, its buffer zeroed.
     SHORT (v0.48, the shared walk's: the review's G-C2): a SHORT_STAMPS slot (GSTAMP) is stolen at STEAL_SHORT
     and fades from LASTS.
@@ -1699,7 +1701,7 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
     p.ld(8, SKIPS)
     p.inc(8)                          # RIFT v0.56: was R9 = 1; R8 += R9
     p.st(SKIPS, 8)
-    if FSTRIKE_SAME and FSTRIKE_OWN and FSTRIKE_SKIPCUT:
+    if FSTRIKE_SAME and FSTRIKE_OWN and FSTRIKE_SKIPCUT and walk:   # (the shared walk's copy only: FASCIA's)
         # v0.61 (perf/driven moved FASCIA's costs; fsingle 'every' at ENTRY 114,000): a FASCIA voice the guard LEAVES
         # OUT is a patch that could not keep its notes as much as one the deadline cuts. v0.60 set CUTFP only on a
         # kill, so a snare that stopped being killed (cheaper) and was left out instead had every repeat admitted at its
@@ -1715,6 +1717,40 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
         p.ld(10, GSTAMP)
         p.iconst(13, FSTAMP)
         p.if_(10, "EQ", 13, skip_cut, kind="i")
+    if JSEED_DOWN and STRIKE_EXPECT and trig is not None and walk:   # (the shared walk's copy only: JUNCTION's)
+        # v0.61 (a tester's report 2026-12-16: KICK and SNARE, the snare silent on his unit unless GUARD OFF; the runner's
+        # jlumbre: at ENTRY 175,000-199,000 the SNARE never once struck, DROPS +1 a note). An unmeasured JUNCTION strike is
+        # asked its type's table (SNARE 76,000; it costs about 40,000), and a refused strike is never run, so nothing
+        # measured it again: the table was a figure refusal could not lower (DN2 mk2's v1.06 lesson). A refused JUNCTION
+        # strike (any block a JUNCTION voice is left out) leaves its slot a record of this TYPE tag at 1 cycle, unless one is there: the next note of the same
+        # tag is asked half the table (guard_expect's floor), and the strike it runs is measured and kept as before
+        def jseed():
+            p.ld(9, t_word)
+            p.lsh(9, 9, 2)
+            p.iconst(13, STRIKE)
+            p.iop(9, 13, "+", 9)
+            p.seti(4, 9)
+            p.ldi(9, 0, 4)
+            p.lsh(9, 9, -STRIKE_SHIFT)
+            p.ld(13, JTYPE)
+
+            def seed():
+                p.lsh(13, 13, STRIKE_SHIFT)
+                p.iconst(9, 1)
+                p.iop(13, 13, "OR", 9)
+                p.sti(0, 4, 13)
+
+            def step():                        # the same tag: a seed (1) one step lower (2); a measure left as it is
+                p.ldi(9, 0, 4)
+                p.iconst(13, STRIKE_COST)
+                p.iop(13, 9, "AND", 13)
+                p.iconst(10, 2)
+                p.if_(13, "LT", 10, lambda: (p.iconst(10, 1), p.iop(9, 9, "+", 10), p.sti(0, 4, 9)), kind="i")
+            p.if_(9, "NE", 13, seed, step, kind="i")
+
+        p.ld(10, GSTAMP)                       # (any block it is left out: JTYPE is this block's, read by its expect;
+        p.iconst(13, EASE_STAMP)               # a sounding voice's other tag seeds too: its next strike asked 3/4)
+        p.if_(10, "EQ", 13, jseed, kind="i")
     p.ld(9, t_word)                            # v0.30: and which slot, for the page's CPU flag
     p.iconst(10, 1)
     p.e("R10 = LSHIFT R10 BY R9;")

@@ -1014,6 +1014,8 @@ def main(argv=None):
                                 lambda: step_rcost(warm(), sound, machines)),
                                ("rprof", "RIFT v0.27 (a probe, not a gate step): every RIFT machine's cost a block, idle, struck and ringing",
                                 lambda: step_rprof(warm(), sound, machines)),
+                               ("jlumbre", "2026-12-16 (a probe, not a gate step): a tester's KICK and SNARE at his unit's entry and tail, the stock's part heavier for a while: does the snare come back",
+                                lambda: step_jlumbre(warm(), sound, machines)),
                                ("fprof", "2026-12-15 (a probe, not a gate step): where a FASCIA voice's cycles go, by routine (instructions, L2, DDR)",
                                 lambda: step_fprof(warm(), sound, machines)),
                                ("sanitize", "no block leaves our code not finite or past 64: zeroed, the voice afresh (RIFT v0.18)",
@@ -6679,6 +6681,71 @@ def step_silt4(init, sound, machines) -> dict:
             print(f"      t{t} {out[key]['rows'][t]}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
+
+
+def step_jlumbre(init, sound, machines) -> dict:
+    """2026-12-16 (a probe, not a gate step): a tester's report (two JUNCTION tracks, KICK and SNARE, and a MIDI track;
+    selecting an FM TONE track stopped the snare until GUARD OFF; his FUNC line ENT 199K, T 318/298K, DRP 31). KICK on
+    t0 and SNARE on t1, a hit each every 8 blocks; TAIL J_TAIL (310,000), ENTRY J_E (199,000), and from block J_S0 to
+    J_S1 (30..46) ENTRY J_SPIKE (240,000): the stock's part made heavier for a while. Prints each track's blocks heard
+    and the snare's hits started before, during and after the spike."""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    from dnfw.junction import bench as DB
+    P, K = 666_667, float(os.environ.get("J_K", "1"))
+    TAILP, E0, ES = int(os.environ.get("J_TAIL", 310_000)), int(os.environ.get("J_E", 199_000)), int(os.environ.get("J_SPIKE", 240_000))
+    s0, s1, nb = int(os.environ.get("J_S0", 30)), int(os.environ.get("J_S1", 46)), int(os.environ.get("J_NB", 110))
+    mode = int(os.environ.get("J_MODE", 0))
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    kits = {0: DB.panel_knobs("KICK"), 1: DB.panel_knobs("SNARE")}
+    hits = {0: tuple(b for b in range(nb) if b % 8 == 2), 1: tuple(b for b in range(nb) if b % 8 == 6)}
+    b_now = {"b": 0}
+    words = []
+
+    def E():
+        return ES if s0 <= b_now["b"] < s1 else E0
+
+    def clock(r):
+        base = (b_now["b"] + 1) * P
+        r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+    def at_perc(r):
+        m2.poke(r.state, G.TAIL, TAILP)
+        base = (b_now["b"] + 1) * P
+        words.append((b_now["b"], m2.word(r.state, G.LIMIT), m2.word(r.state, G.DROPS) if hasattr(G, "DROPS") else 0,
+                      m2.word(r.state, G.STRIKE + 4) if hasattr(G, "STRIKE") else 0, m2.word(r.state, FSC_L.cost + 4)))
+        m2.poke(r.state, G.MARK0, (base - E()) & 0xFFFFFFFF)
+        m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+        m2.poke(r.state, sets, SMg.SETS_MAGIC)
+        m2.poke(r.state, sets + 4, mode)
+    hooks = {dsp.PERC_SW: at_perc}
+    hooks.update({s_: clock for s_ in sites})
+
+    def fb(b):
+        b_now["b"] = b
+        return dd_frame(sound, machines, {t: (kn, 55.0) for t, kn in kits.items()},
+                        trig=tuple(t for t in kits if b in hits[t]), offs=tuple(t for t in kits if (b - 4) in hits[t]))
+    rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+    rr.pop("state", None)
+    rows = {t: "".join("h" if (b < len(rr.get("fsc", [])) and t in rr["fsc"][b] and V.peak(rr["fsc"][b][t]["out"]) > 1e-5) else "."
+                       for b in range(nb)) for t in kits}
+    started = {ph: [h for h in hits[1] if f(h) and "h" in rows[1][h:h + 3]] for ph, f in
+               (("before", lambda h: h < s0), ("during", lambda h: s0 <= h < s1), ("after", lambda h: h >= s1))}
+    tot = {ph: len([h for h in hits[1] if f(h)]) for ph, f in
+           (("before", lambda h: h < s0), ("during", lambda h: s0 <= h < s1), ("after", lambda h: h >= s1))}
+    for t, r_ in rows.items():
+        print(f"    jlumbre t{t}: {r_}", flush=True)
+    print("    jlumbre snare hits started: " + ", ".join(f"{k} {len(v)}/{tot[k]}" for k, v in started.items()), flush=True)
+    if os.environ.get("J_WORDS"):
+        for w in words:
+            print("      b %d LIMIT %d DROPS %d STRIKE1 %#x COST1 %#x" % w, flush=True)
+    checks = {"every run returns": bool(rr["ok"]),
+              "the snare comes back after the spike (as many hits as before it, by rate)":
+                  len(started["after"]) * max(tot["before"], 1) >= len(started["before"]) * tot["after"]}
+    for k, v in checks.items():
+        print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "numbers": {"rows": rows}}
 
 def step_drel(init, sound, machines) -> dict:
     """v0.59 (the Stability Auditor's F51: no gate scene released a drum, so STEAL_RELEASED on JUNCTION and KEPT_OFF beside
