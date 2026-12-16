@@ -3,9 +3,10 @@
 Reviewer's pass of 2026-12-16, a fresh session, fired by the schedule with no message: `rc/v0.61` is the newest
 `rc/*` with no review on `main` or a `qa/*` branch.
 
-**Reviewed by reading only.** The bench repository is not attached to this scheduled run (GitHub refused the clone),
-and the inputs that live beside the repo are not here, so **nothing below was run by this review**: no runner scene,
-no unit test, no generator. Every number is a constant in the source, counted from a committed file, or quoted with
+**Reviewed by reading, with one exception.** The bench repository is not attached to this scheduled run (GitHub
+refused the clone), and the inputs that live beside the repo are not here: no runner scene, no generator, no cycle
+count. The one thing run is the guard's left-out leaf (`guard.skipped`) in the DSL's run mode, which needs no input
+beside the repo: it confirms J-B1 and carries its fix's unit test (section 5). Every number is a constant in the source, counted from a committed file, or quoted with
 its source. Each finding says what to run. The users' reports were read from the owner's project copies (QA's
 assessment of 2026-12-15, the Stability Auditor's report 29), not from the bench.
 
@@ -34,7 +35,7 @@ block, `fsingle`'s pair row changed.
 
 ## 2. Findings
 
-### J-B1 (B, to run): `JSEED_DOWN` seeds a JUNCTION slot with whatever tag `JTYPE` last held
+### J-B1 (B, confirmed on the leaf in run mode; a fix on this branch): `JSEED_DOWN` seeds a JUNCTION slot with whatever tag `JTYPE` last held
 
 `src/dnfw/perc/guard.py` `skipped()` (`jseed`, about line 1748); `src/dnfw/junction/program.py` `guard_expect`
 (`expect`, the last lines); `src/dnfw/fascia/program.py` `fascia_floor` (line 4317). Read.
@@ -46,6 +47,20 @@ block, `fsingle`'s pair row changed.
   FASCIA slot on every block.
 - So on a sounding block (no trigger) `JTYPE` is the tag of the last JUNCTION slot that was struck, on any track and
   any earlier block, or `FTAG` if a FASCIA slot was walked since.
+
+**Run** (`guard.skipped` in the DSL's run mode, the walk's copy, slot 3 holding a measured record, tag 0x19 at
+40,000 cycles, no trigger this block):
+
+| stamp, JTYPE before | STRIKE[3] after |
+|---|---|
+| JUNCTION, FASCIA's FTAG | **tag 0x3fff, cost 1** |
+| JUNCTION, another drum's tag (0x2d) | **tag 0x2d, cost 1** |
+| JUNCTION, its own tag | tag 0x19, cost 40,000 |
+| control: `JSEED_DOWN` off, FTAG | tag 0x19, cost 40,000 |
+| control: a FASCIA slot, FTAG | tag 0x19, cost 40,000 |
+
+That `JTYPE` is stale on such a block is by reading (the two writers above), not run: `junction.program` does not
+import here.
 
 What follows, by the code as written:
 
@@ -296,9 +311,18 @@ the page, METAL. Nothing was played.
 | (open bugs) | JUNCTION hats and cymbals glitch | **unexplained**. A candidate from this pass: a HAT is the type most often left out for one faded block (`STEAL_SHORT`), and its table (70,000) is the only one that may sit under its heavy strike. Not established |
 | Q-R-10, Q-R-14, +DRIVE previews loud, slight distortion on a sample | | unexplained or waiting, as REVIEW-v0.60; nothing in this diff touches them |
 
-## 5. Optimizations
+## 5. Fixes and optimizations
 
-None done: no bench, so no cost and no likeness could be measured, and the charter allows none without them.
+**One fix, commit `J-B1` on this branch (source and test only; the objects are NOT regenerated, the generators need
+the inputs beside the repo):** `guard.JSEED_STRUCK` (default on): `jseed` runs only on a block that triggers the
+slot. `skipped()` emits 229 lines against 221 (+8 instructions in `fascia.asm` by count; its span is tight, so the
+build session measures whether it fits). `test/test_guard_jseed.py`, 9 cases in run mode, all pass here: a sounding
+block keeps the record under each of the three JTYPE values; a refused strike seeds at 1; a seed steps once to 2 and
+a measure is left; another slot's trigger does not seed this one; a FASCIA slot is never seeded; and the **negative
+control**, the switch off, replaces the record (v0.61 as first built). Not proven by it: the walk as a whole
+(`dcrush`, `jorgan`, `jlumbre` again on regenerated objects).
+
+No optimization done: no bench, so no cost and no likeness could be measured, and the charter allows none without them.
 Proposed: the default-panel tables for JUNCTION (section 4); small in code (six constants and a second column), but
 it needs `rprof` at the default panel for each type and `dcrush`, `jorgan` at K 2 and 3 again. About two hours of
 session time with the bench up.
@@ -328,7 +352,8 @@ imported, to read the choices and the defaults for G-C1.
 
 Not checked:
 
-- **Nothing was run.** J-B1, G-B1 and G-B2 are derived from the code and the constants; each needs the run named.
+- **No runner scene was run.** G-B1 and G-B2 are derived from the code and the constants; each needs the run named.
+  J-B1 was run on its leaf only (section 2).
 - Whether `fascia.asm` and `perc.asm` regenerate unchanged from this source, and whether `waverider_code.json` is
   this `link.c` compiled (the gate's `code-fresh` and `rebuild`).
 - The multifunction lines of `DRIVEN_PAR` / `DRIVEN_PIPE` against the SHARC's register rules: read once, they look
