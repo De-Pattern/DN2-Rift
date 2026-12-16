@@ -42370,55 +42370,32 @@ wr_fs_sub_gafters.:
       R9 = R10 + R9;
       I5 = R9;
       R10 = DM(0x2de0e8);
-      R11 = 0x1;
-      COMP(R10, R11);
-      IF NE JUMP 0xbf0eed;                   // -> wr_fs_else_3387.
-      R12 = DM(96, I5);                 // the slot's last WHOLE
-      R13 = LSHIFT R12 BY -24;
-      R11 = 0xffffff;
-      R12 = R12 AND R11;
-      R11 = 0x1;
-      R10 = 0x4000;
-      COMP(R13, R11);
-      IF NE JUMP 0xbf0eed;                   // -> wr_fs_else_3388.
-      COMP(R12, R10);
-      IF LT JUMP 0xbf0eed;                   // -> wr_fs_else_3389.
-      R11 = LSHIFT R12 BY -2;
-      R12 = R12 + R11;
-      R8 = MIN(R8, R12);
-.GLOBAL wr_fs_else_3389.;
-wr_fs_else_3389.:
-.GLOBAL wr_fs_else_3388.;
-wr_fs_else_3388.:
-.GLOBAL wr_fs_else_3387.;
-wr_fs_else_3387.:
-      R10 = DM(0x2de0e8);
       R9 = R9 - R9;                     // 0
       R11 = 0x5;
       COMP(R10, R11);
-      IF NE JUMP 0xbf0ef9;                   // -> wr_fs_else_3390.
+      IF NE JUMP 0xbf0ed4;                   // -> wr_fs_else_3387.
       R9 = 0x1;
-.GLOBAL wr_fs_else_3390.;
-wr_fs_else_3390.:
+.GLOBAL wr_fs_else_3387.;
+wr_fs_else_3387.:
       R11 = 0x1;
       COMP(R10, R11);
-      IF NE JUMP 0xbf0f01;                   // -> wr_fs_else_3391.
+      IF NE JUMP 0xbf0edc;                   // -> wr_fs_else_3388.
       R9 = 0x1;
-.GLOBAL wr_fs_else_3391.;
-wr_fs_else_3391.:
+.GLOBAL wr_fs_else_3388.;
+wr_fs_else_3388.:
       R9 = PASS R9;
-      IF EQ JUMP 0xbf0f3f;                   // -> wr_fs_else_3392.
+      IF EQ JUMP 0xbf0f1a;                   // -> wr_fs_else_3389.
       R11 = DM(0x25c4ac);
       R11 = LSHIFT R11 BY -16;
       R12 = DM(0x2e64a8);
       R13 = 0x1;
       R13 = LSHIFT R13 BY R12;
       R11 = R11 AND R13;
-      IF EQ JUMP 0xbf0f3f;                   // -> wr_fs_else_3393.
+      IF EQ JUMP 0xbf0f1a;                   // -> wr_fs_else_3390.
       R12 = DM(0x2de160);
       R13 = DM(0x2de168);
       COMP(R12, R13);
-      IF NE JUMP 0xbf0f3b;                   // -> wr_fs_else_3394.
+      IF NE JUMP 0xbf0f16;                   // -> wr_fs_else_3391.
       R13 = 0x3ffff;
       R13 = MIN(R8, R13);
       R12 = DM(0x2de16c);
@@ -42430,10 +42407,33 @@ wr_fs_else_3391.:
       R13 = R9 + R13;
       I4 = R13;
       DM(0, I4) = R12;
-.GLOBAL wr_fs_else_3394.;
-wr_fs_else_3394.:
+.GLOBAL wr_fs_else_3391.;
+wr_fs_else_3391.:
       R12 = LSHIFT R8 BY -2;
       R8 = R8 - R12;
+.GLOBAL wr_fs_else_3390.;
+wr_fs_else_3390.:
+.GLOBAL wr_fs_else_3389.;
+wr_fs_else_3389.:
+      R10 = DM(0x2de0e8);
+      R11 = 0x1;
+      COMP(R10, R11);
+      IF NE JUMP 0xbf0f3f;                   // -> wr_fs_else_3392.
+      R12 = DM(96, I5);                 // the slot's last WHOLE
+      R13 = LSHIFT R12 BY -24;
+      R11 = 0xffffff;
+      R12 = R12 AND R11;
+      R11 = 0x1;
+      R10 = 0x4000;
+      COMP(R13, R11);
+      IF NE JUMP 0xbf0f3f;                   // -> wr_fs_else_3393.
+      COMP(R12, R10);
+      IF LT JUMP 0xbf0f3f;                   // -> wr_fs_else_3394.
+      R11 = LSHIFT R12 BY -2;
+      R12 = R12 + R11;
+      R8 = MIN(R8, R12);
+.GLOBAL wr_fs_else_3394.;
+wr_fs_else_3394.:
 .GLOBAL wr_fs_else_3393.;
 wr_fs_else_3393.:
 .GLOBAL wr_fs_else_3392.;

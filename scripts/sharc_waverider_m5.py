@@ -6366,7 +6366,9 @@ def step_fsingle(init, sound, machines) -> dict:
                 ends.append(((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF))
             m2.poke(r.state, G.TAIL, TAILP)
             base = (b_now["b"] + 1) * P
-            m2.poke(r.state, G.MARK0, (base - E) & 0xFFFFFFFF)
+            sp_ = os.environ.get("FS_SPIKE")       # (debug: "b:E", one busy frame: the stock's part E on block b)
+            E_ = int(sp_.split(":")[1]) if sp_ and b_now["b"] == int(sp_.split(":")[0]) else E
+            m2.poke(r.state, G.MARK0, (base - E_) & 0xFFFFFFFF)
             m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
             m2.poke(r.state, sets, SMg.SETS_MAGIC)
             m2.poke(r.state, sets + 4, mode)         # SAFE (FS_MODE: 1 LOOSE, 2 OFF)

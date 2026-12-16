@@ -1184,28 +1184,6 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
         p.iconst(10, cost)
         p.iop(9, 10, "+", 9)
         p.seti(5, 9)
-        if WHOLE_SLEW and strikes is not None:
-            # v0.61 (the Stability Auditor's report 29, its trial AUD_WHOLE_SLEW, taken): a FASCIA block's measured cost
-            # goes into the slot's words at most a quarter over its last WHOLE (when that is a sounding FASCIA voice's,
-            # 16,384 or more). The block after a VOICES-1 retrigger costs the old voice's tail and the new strike once
-            # (148,423 against 103,900 a block for snare wires); taken whole into WHOLE it left the voice out on the
-            # next block and every note was a three-block piece. FASCIA's in-voice checks back an under-guess
-            def slew():
-                p.ldi(12, WHOLE_OFF // 4, 5, "the slot's last WHOLE")
-                p.lsh(13, 12, -STAMP_SHIFT)
-                p.iconst(11, COST_MASK)
-                p.iop(12, 12, "AND", 11)
-
-                def cap():
-                    p.lsh(11, 12, -2)
-                    p.iop(12, 12, "+", 11)
-                    p.iop(8, 8, "MIN", 12)
-                p.iconst(11, FSTAMP)
-                p.iconst(10, SLEW_MIN)
-                p.if_(13, "EQ", 11, lambda: p.if_(12, "GE", 10, cap, kind="i"), kind="i")
-            p.ld(10, GSTAMP)
-            p.iconst(11, FSTAMP)
-            p.if_(10, "EQ", 11, slew, kind="i")
         if strikes is not None and STRIKE_EASE:
             # RIFT v0.49 (REVIEW-v0.48 G-B3; Discord Q-R-2, a CLAP that "doesn't always trigger"): a SHORT_STAMPS
             # voice's strike block is its dearest, and the next block asks its last cost x 1.25 (grow 2). So the
@@ -1256,6 +1234,29 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                         p.iop(8, 8, "-", 12)
                 p.ifz(11, "NE", ease)
             p.ifz(9, "NE", struck)
+        if WHOLE_SLEW and strikes is not None:
+            # v0.61 (the Stability Auditor's report 29, its trial AUD_WHOLE_SLEW, taken): a FASCIA block's measured cost
+            # goes into the slot's words at most a quarter over its last WHOLE (when that is a sounding FASCIA voice's,
+            # 16,384 or more). The block after a VOICES-1 retrigger costs the old voice's tail and the new strike once
+            # (148,423 against 103,900 a block for snare wires); taken whole into WHOLE it left the voice out on the
+            # next block and every note was a three-block piece. FASCIA's in-voice checks back an under-guess. (REVIEW-v0.61
+            # G-B2 (1): after the strike record (struck()'s keep()), so a strike is recorded at what it cost, not capped)
+            def slew():
+                p.ldi(12, WHOLE_OFF // 4, 5, "the slot's last WHOLE")
+                p.lsh(13, 12, -STAMP_SHIFT)
+                p.iconst(11, COST_MASK)
+                p.iop(12, 12, "AND", 11)
+
+                def cap():
+                    p.lsh(11, 12, -2)
+                    p.iop(12, 12, "+", 11)
+                    p.iop(8, 8, "MIN", 12)
+                p.iconst(11, FSTAMP)
+                p.iconst(10, SLEW_MIN)
+                p.if_(13, "EQ", 11, lambda: p.if_(12, "GE", 10, cap, kind="i"), kind="i")
+            p.ld(10, GSTAMP)
+            p.iconst(11, FSTAMP)
+            p.if_(10, "EQ", 11, slew, kind="i")
         if DEAD_COST and strikes is not None:      # RIFT v0.53 (D-B1): met by its deadline this block: dear next block
             # (REVIEW-v0.53-2 2G-B1: after STRIKE_EASE, so a kept cost is not eased. Its MAX with what the voice ran was
             # not taken: a cut runs to the deadline, which says how full the frame was, not what the voice costs)
