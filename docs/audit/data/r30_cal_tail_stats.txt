@@ -1,0 +1,10 @@
+polls 1214
+TAIL (held) min/max 341808 356048
+tail_raw min/max 315760 354928
+acc.tail_max min/max 317248 357792
+window tail_max - held TAIL at poll: max 8944   count>0 1114  >4000 406  >8000 7
+LIMIT+TAIL min/max 582320 584416  -> P - P/8 = 583334
+stock slots 8 polls 52 entry median 121688.0 min 121360 max 123040
+stock slots 10 polls 167 entry median 146832 min 146416 max 148592
+stock slots 11 polls 315 entry median 159424 min 159072 max 160896
+stock slots 14 polls 680 entry median 197424.0 min 196928 max 199216

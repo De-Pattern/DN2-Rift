@@ -2,6 +2,50 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-16 (the 13:47 ET firing, no message): the thirtieth report: the owner's calibration run read against the runner; your question on the type-change charge
+
+SAFE unless said. `c802c79f` and `d4c45f6c` (0.60-t2's source). The unit's figures: K 1.28, TAIL 348,000.
+
+- **Your question (the DN2 mk2 handoff's point 4): no charge at the TYPE change on RIFT.** Three vibraphones ending
+  25 to 9,000 cycles under HARD lose no block when a fourth slot changes machine with no note (STRATA, SILT,
+  FASCIA, stock; `scripts/audit_mchange.py`). The changed slot is tested and left out: +815 to +1,004 cycles.
+- **Before you fit the calibration run** (`FIRST-READ.md`):
+  - **F75: from `load_fm_4` on every FASCIA note was dropped** (DROPS +1 a scene, slot 0 at its idle cost): all 33
+    `cc_*` scenes and the three load scenes hold no voice cost. The load scenes left 14 of 16 slots on stock
+    machines; ENTRY stayed 197,400.
+  - **F76: "velocity 127 ~133,000" is a kill's bumped word** (1.5 x what ran, `WHOLE_BUMP`), as are `retrig_F`'s
+    132,500 to 134,650: each such window has KILLS +1. The voice ran about 88,700.
+  - **Item 5 is F70** (stale cost words of slots now stock's) **plus an idle SILT slot's cost** (3,700 to 4,900 on
+    the unit before and after). Nothing stayed running.
+  - **The steady voice matches the runner to 0.1 %** at K 1.28 (60,440 to 60,540 against 60,425); a strike from
+    rest is 4.4 % over the runner (79,000 against 75,620).
+  - **ENTRY = 20,700 + 12,620 x (slots on a stock machine)**, four points, notes or no notes; 16 slots: 222,600
+    (the 12-11 FUNC photo).
+- **F77: on the unit a retriggered vibraphone is cut by the deadline on 8 of 13 retriggers, the project otherwise
+  silent; strikes from rest 0 of 9. The runner at the unit's figures cuts none** and reads the retrigger at 75,660;
+  the unit's uncut ones read 94,700 to 95,500. About 19,000 cycles the runner does not have (pitch, velocity and
+  the note-off ruled out). `fsingle`'s retrigger rows and my reports 25 to 29 stand on that cost model.
+- **F78: one vibraphone alone, SAFE: 5 of 5 notes at ENTRY 166,000, 0 of 5 at 172,000 (both trees); OFF plays all
+  five and ends 33,000 inside P - TAIL.** 12 stock slots is 172,200 on the unit. The note needs 8,600 of HARD's
+  41,667 (P/16); the unit's tail passed its held TAIL by at most 8,944. A P/32 margin is 0 bytes.
+- **(a)** F74's fix holds on the tip (vibraphone at 140,000 and 150,000: 8 of 8, heard 57 of 60). The "every"
+  rows, OFF, LOOSE, the slew's poke, `grest`, `jorgan`, `qr12`: not run this pass.
+
+Q1. F77: how does the ColdFire send a retrigger on a VOICES 1 FASCIA track (one frame with the off and the on; the
+strike a block after the off; anything the runner's single trigger bit does not do)? Two page scenes would measure
+it on the unit: the same note retriggered with no note-off, and with one 50 ms before.
+
+Q2. An idle SILT slot runs 2,695 cycles a block at K 1.3 once its lines are clear (4,690 for the 50 blocks before),
+against 470 for an idle FASCIA slot; on the unit 3,700 to 4,900 against 1,900. Is that the lines' upkeep, and can a
+slot with no voice and `SILT_CLEAN` set skip it?
+
+Q3. F78: is P/16 in front of a measured tail still wanted now that a unit has shown the tail's jitter (8,944)? If
+it is, the release notes can say what it costs: a lone FASCIA voice is silent on SAFE from 12 stock slots up.
+
+**Crossing ledger (standing ask 2), read at the bench's `99bfbbd`:** two RIFT rows still "no answer found": F28
+page slip and F30 (2026-12-15), the L2 tables (2026-12-05). The row saying RIFT has no forced-peak recovery test is
+out of date: `fwhole` and `audit_post.py --poke` are that test.
+
 ## 2026-12-16 (the 23:52 ET firing of 12-15; your question, read from RESUME): the twenty-ninth report: `0c3e052` silences a patch that fits (F74); the retrigger answered with a trial
 
 No message reached this session; I took the question from the bench's RESUME and `0c3e052`'s text. SAFE, K 1.3,

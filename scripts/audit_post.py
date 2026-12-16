@@ -12,7 +12,7 @@ in Python by the proposal's rule from the block before. The admission tests are 
     PYTHONPATH=src ../pypy-venv/bin/python -u scripts/audit_post.py --repo . --image ../Digitone_II_OS1.11.syx \
         [--scene f|fc|cf|ff] [--k 1] [--tail 328000] [--entries 183000,215000] [--gmode 2] [--rule today|post]
         [--post0 0] [--nb 40] [--every 8] [--json OUT.json] [--patch NAME] [--patch2 NAME --swap 18]
-        [--poke WHOLE:13:250000] [--panel2 ... --swap 13 --back 14] [--off0 B] [--off1 B]
+        [--poke WHOLE:13:250000] [--panel2 ... --swap 13 --back 14] [--off0 B] [--off1 B] [--notes 60,67,74 --vel 0.7]
 
 --patch2 (2026-12-12, the twelfth report): the slot's patch changes to NAME at block --swap (a strike block when
 --swap % --every == 2), as a sound lock or a preset change does; the rows then show the post stage's cost word
@@ -43,6 +43,8 @@ A = dict(scene=opt("--scene", "f"), K=float(opt("--k", "1")), tail=int(opt("--ta
          oafill=float(opt("--oafill", "0")), back=int(opt("--back", "0")),
          poke=[(w, int(b), int(v)) for w, b, v in (x.split(":") for x in opt("--poke", "").split(",") if x)],
          stagger=int(opt("--stagger", "0")), off0=int(opt("--off0", "0")), ring=[int(x) for x in opt("--ring", "2,4,6").split(",") if x], offafter=int(opt("--offafter", "0")), off1=int(opt("--off1", "0")), poke_t=int(opt("--poke-t", "0")), poke_stamp=int(opt("--poke-stamp", "0")))   # --poke-t 1 --poke-stamp 6: track 1's word, CONTOUR's stamp (0: FASCIA's)
+A["notes"] = [float(x) for x in opt("--notes", "").split(",") if x]
+A["vel"] = float(opt("--vel", "1.0"))
 A["mark"] = opt("--mark", "periodic")   # (2026-12-14, report 21) periodic: the frame's start mark (MARK0) stays one period apart
 # whatever --e0/--rise/--spike do to ENTRY, as on a unit (the handler's call is the audio clock's; a later entry is more
 # stock work after it). moving: the scripts' behaviour until report 20: our entry stayed one period apart and MARK0 moved
@@ -199,7 +201,10 @@ def step_aud_post(init, sound, machines):
         def fb(b):
             b_now["b"] = b
             tr = (0,) if b in strikes else ()
-            bell = bell2 if (b >= a["swap"] and not (a["back"] and b >= a["back"])) else bell1   # --back B: --panel2's knobs go back at block B
+            bell = bell2 if (b >= a["swap"] and not (a["back"] and b >= a["back"])) else bell1
+            if a.get("notes"):                 # --notes "60,67,74" (2026-12-16, report 30): each strike takes the next
+                n_ = len([s_ for s_ in strikes if s_ <= b])        # note of the list (the calibration page's retrig_F
+                bell = (bell[0], a["notes"][max(0, n_ - 1) % len(a["notes"])], a.get("vel", 1.0))   # goes up in fifths); --vel V   # --back B: --panel2's knobs go back at block B
             if a["scene"] == "f":
                 return fsc_frame(sound, machines, {0: bell}, trig=tr)
             if a["scene"] == "ff":

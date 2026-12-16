@@ -6044,3 +6044,263 @@ the patch that really is too dear. The other rows, and STRUCK_FORGIVE, I did not
   `qr12`, `fstress` and on LOOSE and OFF; the pair row counted block by block against the owner's D1; how the
   retrigger's old voice is ended (Q1), read in `fascia/program.py`; why the deadline lets the overlap block past
   HARD; then direction 3 and the long task where the fifteenth report left them.
+
+# Thirtieth report, 2026-12-16 13:50 to 17:00 ET (the scheduled 13:47 firing, no message): the owner's first hardware calibration read against the emulator; the machine-change charge answered; F74's fix checked
+
+Measured on `stab/v0.61` `c802c79f` (the tip; its objects regenerate unchanged) and on `d4c45f6c` (the source of
+0.60-t2 CAL, the build the owner ran). **GUARD SAFE unless a row says OFF** (`--gmode 0`; OFF is `--gmode 2`).
+The frame mark is periodic. Nothing built; nothing committed outside `audit/stability`.
+
+New since the last row: `704dea17` to `c802c79f` on `stab/v0.61` (JSEED_DOWN, F74's fix 1, WHOLE_SLEW, the pair
+row, VERSION 0.61, the release review's items); `3c3081c7` (`TAKEN-stability.md`: report 29 decided, **backlog 0**,
+and one question put to me: the type-change charge); `rc/v0.61` at `bb87b64a`; the bench's
+`calibration/2026-12-16/` (the owner's first run of 0.60-t2 CAL on his unit, 13:38 ET) and its `FIRST-READ.md`;
+the DN2 mk2 handoff of 12-16 and its reply. No reply doc addressed to me.
+
+## A correction to my own tables first
+
+Reports 11 to 29 used K 1.3 and TAIL 328,000 as "a unit". The owner's run says, for his unit and project: **K 1.28
+for a sounding FASCIA voice** (section 1; my K was right to 2 %), and **TAIL 342,000 to 356,000** (mine was 14,000
+to 28,000 too kind). Every "fits by N cycles" in those reports is that much tighter on his unit. The rows below use
+K 1.28 and TAIL 348,000 where they say "unit figures".
+
+## The short version
+
+1. **The emulator's steady cost matches the unit to 0.1 %.** A vibraphone voice (T1's starting sound, note 60):
+   unit 60,440 to 60,540 cycles a block (the median of every FASCIA scene); the runner at K 1.28: 60,425. A first
+   strike: unit 78,900 to 80,100; the runner 75,620 (4.4 % under).
+2. **F75. 36 of the run's 51 scenes measured nothing.** From `load_fm_4` on, every FASCIA note was refused (DROPS
+   +1 a scene, skip bit 0, slot 0 never over 3,400): the 33 `cc_*` scenes and the three load scenes hold no voice
+   cost. Cause: the load scenes left 14 of the 16 voice slots on stock machines, and ENTRY stayed at 197,400.
+3. **F76. "Velocity 127: 133,000" and retrig's 134,648 are not costs.** They are the word a kill leaves: 1.5 x what
+   the voice ran before its deadline cut it (`WHOLE_BUMP`). Every window that shows 132,500 to 134,650 is a window
+   where KILLS rose by one; the voice ran about 88,700.
+4. **F77. On the unit a retriggered vibraphone is cut by its deadline on 8 of 13 retriggers, with nothing else
+   playing** (`retrig_F` 7 of 11, `vel_F` 1 of 2); a strike from rest never (0 of 9). The runner at the unit's
+   figures cuts none: it reads a retrigger at the same 75,660 as a strike from rest, and the unit's uncut
+   retriggers read 94,700 to 95,500. **A harness limit, about 19,000 cycles, on the block that decides it.** Not
+   reproduced here.
+5. **F78. One vibraphone alone is silent on SAFE from ENTRY 172,000 (the runner, unit figures; 5 of 5 notes at
+   166,000, 0 of 5 at 172,000, both trees). GUARD OFF plays all five and ends 33,000 cycles inside P - TAIL.**
+   The unit's ENTRY fits a line: **20,700 + 12,620 x (slots on a stock machine)**, sounding or not; 12 stock slots
+   is 172,200, and all 16 is 222,600 (the owner's FUNC photo of 12-11: 222K). So on his unit a FASCIA track is
+   silent whenever 12 or more of the 16 voices were last used by stock tracks. The unit showed it at 14 (item 2).
+   This is a named cause for the "FASCIA silent or fading until GUARD OFF" reports, in the unit's own numbers.
+6. **(b) The type-change charge: none on RIFT.** A slot changing machine with no note costs the ringing voices no
+   block (three vibraphones ending 25 to 9,000 cycles under HARD; STRATA, SILT, FASCIA, back to stock). Section 3.
+7. **(a) F74's fix holds on the tip**: the vibraphone at 140,000 and 150,000 starts 8 of 8 and is heard on 57 of 60
+   blocks (K 1.3, TAIL 328,000, SAFE), as v0.60. `FIRST-READ.md`'s item 5 ("after all_rift nothing settles; slots
+   6 and 7 cost 4,800 and 3,700 from then on") is F70's stale word plus what an idle SILT slot costs. Section 4.
+
+No unit risk found: every run here ends inside P - TAIL, and the unit's own kills are the deadline doing its job.
+
+## 1. The unit against the runner (K, TAIL, P)
+
+`calibration/2026-12-16/rift-cal-*.json` (private bench), read per scene into `docs/audit/data/r30_cal_read_by_scene.txt`
+(numbers only). The runner: `audit_post.py --patch 03_vibraphone --k 1.28 --tail 348000 --entries 160000 --every 16`,
+SAFE, on `d4c45f6c` and on `c802c79f` (the two agree to 30 cycles).
+
+| vibraphone, note 60, cycles | the unit (0.60-t2) | the runner, K 1.28 | ratio |
+|---|---|---|---|
+| a sounding block (slot 0's cost, median of a scene) | 60,440 to 60,540 | 60,425 | 1.000 to 1.002 |
+| the dearest block of a strike from rest (slot max, 9 scenes) | 78,872 to 80,136 | 75,623 | 1.04 to 1.06 |
+| the dearest block of a retrigger, not cut (5 windows) | 94,680 to 95,476; twice 78,300 to 78,400 | 75,657 to 75,679 | 1.25 |
+| a window with a kill (8 windows) | 132,532 to 134,648 (the bumped word, F76) | no kill | |
+| our fixed part (LIMIT - ENTRY - headroom, idle) | about 41,300 | 37,780 | 1.09 |
+| TAIL (the held word) | 341,808 to 356,048 | 348,000 (poked) | |
+| LIMIT + TAIL | 582,320 to 584,416 | P - P/8 = 583,334 | |
+
+- K 1.28 is the unit's figure for FASCIA's steady voice only. SILT's strike (65,744 rise on the unit), SPALL's
+  (11,340) and STRATA's (69,784) were not run here at K 1.28; that is next.
+- The tail: within one 91 ms window the raw tail's largest was over the held TAIL (read at the poll) by more than
+  4,000 cycles in 406 of 1,214 windows and by more than 8,000 in 7; the most was 8,944
+  (`r30_cal_tail_stats.txt`). One unit, one project, 7.5 minutes.
+- **ENTRY by slots on stock machines** (`slot_byte` 0), every poll of the run:
+
+  | slots on a stock machine | polls | ENTRY, median | min to max |
+  |---|---|---|---|
+  | 8 (`all_rift`) | 52 | 121,688 | 121,360 to 123,040 |
+  | 10 (idle to `single_T`) | 167 | 146,832 | 146,416 to 148,592 |
+  | 11 (`single_M` to `retrig_F`) | 315 | 159,424 | 159,072 to 160,896 |
+  | 14 (`load_fm_4` to the end) | 680 | 197,424 | 196,928 to 199,216 |
+
+  12,570 to 12,670 a slot; the intercept 20,700. It does not move with notes: 14 slots read 197,400 with sixteen FM
+  notes held and for the six minutes of `cc_*` scenes after them with none. Sixteen slots: 222,600. **What I cannot
+  tell from this run:** whether a stock slot that has never played costs the same (the ten at idle had a history I
+  do not know), and whether the FM voices were still in a long release during the `cc_*` scenes.
+- On this unit a slot handed to a RIFT machine gives back 12,620 cycles of stock time and costs, idle: FASCIA about
+  1,900, STRATA 1,000, SPALL 900 to 1,200, SILT 3,700 to 4,900 (the cost words at idle). A sounding vibraphone
+  costs 60,440. That exchange rate is the budget's.
+
+## F75. From `load_fm_4` on, every FASCIA note of the calibration run was refused: 36 of 51 scenes hold no voice cost. Measurement (the page); and the unit showing F78. 0.60-t2 CAL, page cal-6
+
+- **Seen:** `r30_cal_read_by_scene.txt`. Every scene from `load_fm_4` to `cc_XMOD_3`: KILLS +0, DROPS +1, skip mask
+  0x0001, slot 0's largest cost 2,324 to 3,388 (its idle figure is 1,900), ENTRY 196,900 to 199,200, headroom
+  +200 to +4,700 with nothing running. The scenes before it show the voice (60,400 a block).
+- **Why:** the three load scenes play FM chords on twelve tracks; the allocator hands them 12 of the 14 slots that
+  T1 and T4 were not holding, and no later scene takes them back. ENTRY is 197,400 from then on (section 1), LIMIT
+  232,000, our fixed part 41,300: there are no 79,000 cycles for a strike, and the guard drops every note.
+- **What it costs the fit:** TYPA, BODA, BODB, CTYP and XMOD have no measured point. The per-option costs the run
+  was built for are not in it.
+- **Fixes (the page; 0 DSP bytes):** run the `cc_*` scenes before the load scenes; or end each load scene by
+  playing T1 to T4 so the slots come back; and mark a scene void when DROPS rose and slot 0 never left its idle
+  figure (`cal_read.py` can print it today from the json).
+- **The scene that would hold it:** the page's own check, as above. For the DSP: F78's.
+
+## F76. TIMING's largest cost for a slot is 1.5 x what the voice ran on a block its deadline cut. Measurement; `cal_read.py` and `FIRST-READ.md` item 3
+
+- **Seen:** `vel_F`'s polls: the first note (velocity 30, from rest) 80,136, no kill; the second (70) 94,680, no
+  kill; the third (127) 133,044 with KILLS +1 in the same window. `retrig_F`: seven windows at 132,532 to 134,648,
+  each with KILLS +1; the windows with no kill read 78,308 to 95,476.
+- **Why:** `guard._around_shared`'s `killed()`: with `WHOLE_FALLS and WHOLE_BUMP` a cut FASCIA block stores
+  max(WHOLE, ran + ran / 2) as the slot's cost (F45's "kept half again"). 133,044 / 1.5 = 88,696 cycles run before
+  the cut; the block's headroom agrees (LIMIT + 56,960 = 289,760 is where our part ended, with the voice begun
+  near 200,700).
+- **So:** a strike at velocity 127 does not cost 133,000. Velocity moved nothing I can see: 30 and 100 from rest
+  both read 79,000 to 80,100. What `vel_F` measured on its second and third notes is a retrigger (F77).
+- **Fix:** `cal_read.py`: a window where KILLS rose reports max / 1.5 as "ran, cut" and is left out of the costs.
+  0 DSP bytes. (TIMING could send the unbumped run instead; that is a DSP word and bytes, not worth it.)
+
+## F77. On the unit a retriggered vibraphone note is cut by its deadline about two times in three, the project otherwise silent; the runner cuts none and reads the retrigger 19,000 cycles low. Sound (a note's first blocks, then a fade: the player hears a short or missing note); 0.60-t2 (v0.60's guard); **the runner does not reproduce it: a harness limit**
+
+- **Seen (the unit):** `retrig_F`, sixteenths at 140 BPM on T1, ENTRY 159,400, LIMIT 232,000: KILLS +7 over twelve
+  notes (eleven retriggers). `vel_F`: +1 over two retriggers. Strikes from rest (`single_F`, `poly_F_1` to `_8`,
+  the first notes of `vel_F` and `retrig_F`): 0 kills in 9.
+- **The runner at the unit's figures** (K 1.28, TAIL 348,000, ENTRY 160,000, SAFE, a strike every 16 blocks,
+  `r30_unit128_retrig_*.log`): 0 kills on `d4c45f6c` and on the tip; the retrigger's dearest block 75,657 to
+  75,679, the same as the strike from rest (75,623); our part ends 273,000 to 273,700 against HARD 277,085.
+  Rising notes as the page plays them (`--notes 60,67,74`), a lower velocity (`--vel 0.71`), and a note-off before
+  the retrigger (`--scene ff --off0 12`): the same to 30 cycles.
+- **The gap:** the unit's uncut retriggers read 94,680 to 95,476 in five windows (and 78,300 to 78,400 in two),
+  against 78,900 to 80,100 from rest. About 16,000 cycles the runner does not have, on the one block that sits
+  3,400 cycles under HARD. I did not find what they are. What I ruled out: pitch, velocity, the note-off. What I
+  did not test: how the ColdFire sends a retrigger on a VOICES 1 track (the runner's frame sets one trigger bit;
+  the unit may send the note-off and the note-on in one frame, or the strike a block later), and memory time (the
+  runner's clock here counts instructions x K; a strike that reads link tables from DDR is dearer on the unit, and
+  the strike from rest is already 4.4 % over).
+- **What it means for the gate:** `fsingle`'s "every" rows, `fsteal`, the pair row and my own reports 25 to 29 all
+  judge retriggers on this cost model. A row that passes a retrigger with less than about 20,000 cycles in hand
+  says nothing about the unit yet.
+- **What would settle it (0 DSP bytes):** two page scenes on T1 with nothing else: the same note retriggered
+  without a note-off, and with one 50 ms before; TIMING polled as now. With F76's reading the windows give the
+  uncut retrigger's cost directly. And in the runner: `fprof` on a retrigger block under the memory clock.
+- **The fix it points at** is report 29's Q1 (deferred to stage 2 on the ground that "the overlap block is paid
+  once a note; with the slew it no longer silences anything"): on the unit that block is what the deadline cuts.
+  WHOLE_SLEW keeps the bumped figure out of WHOLE, so v0.61 should keep the following notes; it does not stop the
+  cut itself. I have not measured v0.61 against a retrigger of 95,000 (the runner cannot make one).
+
+## F78. One vibraphone alone: all notes at ENTRY 166,000, none at 172,000, and GUARD OFF plays them with 33,000 cycles to spare. Sound (a silent track); SAFE; `d4c45f6c` and `c802c79f`; the unit shows it at 14 stock slots
+
+`audit_post.py --patch 03_vibraphone --k 1.28 --tail 348000 --nb 72 --every 16 --notes 60,67,74`
+(`r30_unit128_tight_*.log`):
+
+| ENTRY | GUARD | tree | notes started | heard blocks of 72 | kills | our part's worst end | against P - TAIL (318,667) |
+|---|---|---|---|---|---|---|---|
+| 166,000 | SAFE | `d4c45f6c` | 5 of 5 | 69 | 0 | 279,717 | -38,950 |
+| 166,000 | SAFE | `c802c79f` | 5 of 5 | 69 | 0 | 279,742 | -38,925 |
+| 172,000 | SAFE | `d4c45f6c` | **0 of 5** | **0** | 0 | 210,406 | -108,261 |
+| 172,000 | SAFE | `c802c79f` | **0 of 5** | **0** | 0 | 210,420 | -108,247 |
+| 166,000 | OFF | `c802c79f` | 5 of 5 | 70 | 0 | 279,670 | -38,997 |
+| 172,000 | OFF | `c802c79f` | 5 of 5 | 70 | 0 | 285,670 | **-32,997** |
+
+- **Why 0 of 5:** the voice would begin at 210,000 and its strike costs 75,650: it would end at 285,700, 8,600 past
+  HARD (277,085 = P - TAIL - P/16). Every strike is refused, so none is ever measured: STRIKE stays 0 and WHOLE
+  441 for the whole run. Not a deadlock of a word (direction 2): the line itself. HARD keeps P/16 = 41,667 cycles
+  in front of the stock tail; the note needs 8,600 of them.
+- **Where the unit is:** ENTRY = 20,700 + 12,620 x stock slots (section 1). 11 slots: 159,400 (plays, as the run
+  shows). 12: 172,200 (the runner: silent). 14: 197,400 (the unit: silent, 36 scenes). The owner's own project of
+  12-11 (ENTRY 222K): no FASCIA voice at all. The unit's strike is 4.4 % dearer than the runner's, so its cliff is
+  a little under the runner's.
+- **What the margin is for, and what the unit measured:** the stock tail arriving late. On this run the raw tail
+  passed the held TAIL by at most 8,944 cycles (section 1).
+- **Fixes (the build session's to weigh; none tried on a tree):**
+  1. HARD at P - TAIL - P/32: **0 bytes** (a shift count where HARD is made). 20,833 cycles back: the cliff moves
+     up by that much ENTRY, which is 1.65 more stock slots on this unit. It leaves 20,833 against a
+     tail jitter measured at 8,944 on one unit.
+  2. The measured deadline of reports 11 to 13 (P - TAIL - POST - P/64; `audit_post.py --rule post`).
+  3. Stage 2 proper: at a note that does not fit, the oldest voice is stolen. Here there is no other voice to
+     steal: the note is alone. So stage 2 does not fix this case; only the line does.
+- **The scene that would hold it:** `fsingle` light rows at the unit's figures (K 1.28, TAIL 348,000) at ENTRY
+  160,000, 172,000 and 185,000, asserting starts, with `stress`'s assertion that our part ends inside P - TAIL.
+  Today's light rows stop at 126,000 with TAIL 328,000.
+- **Not measured:** LOOSE; other patches; K for testers' units (one unit so far).
+
+## 3. (b) The question in `TAKEN-stability.md`: is a machine change charged at the TYPE change? No
+
+DN2 mk2's F32 was a guard keyed on the frame's TYPE that charged a reset at once. RIFT's guard has no such key:
+by reading, no test reads the slot's type, only the stamp in the slot's own words, and a sounding voice is tested
+against the clock (entry + its own WHOLE), never against another slot's word. Measured, because reading is not
+enough: `scripts/audit_mchange.py` (new). Three tracks hold a vibraphone (struck at blocks 2, 6, 10); slot 8
+carries no note and goes stock, STRATA, stock, SILT, stock, FASCIA, stock, eight blocks each from block 20; a
+control run never changes it. K 1.3, TAIL 328,000, SAFE, `c802c79f`.
+
+| ENTRY | ringing blocks lost, with the changes | control | kills | our part's worst end (HARD 297,081) |
+|---|---|---|---|---|
+| 62,000 | 0 | 0 | 0 | 287,830 |
+| 68,000 | 0 | 0 | 0 | 293,830 |
+| 72,000 | 0 | 0 | 0 | 297,830 |
+| 73,000 | 0 | 0 | 0 | 298,830 |
+| 74,000 to 76,000 | the third voice never starts, in both runs alike (its strike does not fit) | the same | 0 | |
+
+(The worst end is a strike's block, which the guard lets up to 1,750 past HARD here with no kill; report 29's Q3.)
+
+- At 72,000 the three voices end 295,237: 1,844 under HARD. On the blocks slot 8 is a walk machine's the end moves
+  +815 to +1,004 (the slot is tested and left out: SKIPS +1 a block), to 25 cycles under HARD at the closest, and
+  no ringing block is lost. On the change's own block: +851 to +1,004, the same as the blocks after it. Going back
+  to stock: +36 once.
+- With room (ENTRY 62,000, `r30_mc_idle_long.log`) the changed slot runs: FASCIA 450 to 478 a block (K 1.3) from
+  its first block; **SILT 4,690 a block for about 50 blocks, then 2,695 for as long as I ran (60 blocks)**, never
+  struck. An idle SILT slot costs nearly six idle FASCIA slots. The unit agrees in kind: its two idle SILT slots
+  read 3,700 and 4,700 to 4,900, FASCIA 1,900, STRATA 1,000, SPALL 900 to 1,200.
+- So: nothing to port from mk2's F32. A note for the budget instead (Q2 below): what an idle SILT slot runs.
+- F11 (the click: the old voice cut on the change's block) is as the earlier reports left it; this scene's
+  changed slot never sounded.
+
+## 4. (a) The commits that answer report 29, and `FIRST-READ.md` item 5
+
+- **`b26aef8a` (F74, fix 1) with `75866b8e`, `14f0df36`, `c802c79f` (WHOLE_SLEW and its two corrections): F74 is
+  gone on the tip.** `audit_post.py --patch 03_vibraphone --k 1.3 --gmode 0 --tail 328000 --nb 60`, `c802c79f`:
+  ENTRY 140,000 and 150,000 both start 8 of 8, heard 57 of 60, 0 kills (report 29 on `0c3e052`: heard 10; on
+  `014842a`: 3 of 8). **Not run this pass:** the 114,000 and 118,700 "every" rows, OFF and LOOSE, a poke of WHOLE
+  under the slew (force it low under a heavy voice and count the blocks to the true cost: by the code, x 1.25 a
+  block from 16,384 is nine blocks, with FASCIA's own checks as the only brake), `grest`, `jorgan`, `qr12`. The
+  time went to the unit's data. They are first on the next pass's list.
+- **`704dea17`, `9319835a` (JSEED_DOWN, JSEED_STRUCK):** read only. The seed is a word that is written on a refused
+  strike and replaced by the first measured one; its way down is two steps (3/4, 1/2). No poke run.
+- **`FIRST-READ.md` item 5, explained.** In `all_rift` the allocator gave slots 6 to 9 to T2 (SILT, type 20) and T3
+  (SPALL, 26). After it slots 6 and 7 read 4,800 to 4,990 and 3,700 to 3,760: what the idle SILT slots 5 and 15
+  read before the scene (4,720 and 3,690). From `load_fm_4` on those slots are stock's (`slot_byte` 0) and the
+  words do not move again: F70 (a walk cost word is not rewritten once the slot leaves the walk). Nothing stayed
+  running. "Settled False" and "drops +1 a scene" are F75.
+
+## The owner's standing asks
+
+1. Nothing new has both passed the gate and held on a unit. One thing for DN2 mk2's side, not drafted as a handoff
+   (the build session decides): the entry-by-stock-slots line is stock's behaviour, so it should hold for the mod
+   too, and F76's reading applies to any guard that bumps a cut voice's word.
+2. The crossing ledger (`feedback/CROSSING-LEDGER.md`, read at `99bfbbd`): two RIFT rows still say "no answer
+   found": F28 page slip and F30 (2026-12-15), and the L2 tables (2026-12-05). A third row (the mod's
+   `audit_reserve.py --poke`, "RIFT has no such test on record") is out of date: `fwhole` and `audit_post.py
+   --poke` are that test. Flagged in `TO-BUILD.md`.
+3. S1 and S2 have not landed in RIFT.
+
+## Tools and data
+
+- `scripts/audit_mchange.py` (new, read-only): the machine-change scene of section 3; `--poke` for the changed
+  slot's words (not used this pass).
+- `scripts/audit_post.py`: `--notes 60,67,74` (each strike takes the next note) and `--vel`.
+- `docs/audit/data/r30_*`: the runs above; `r30_cal_read_by_scene.txt` and `r30_cal_tail_stats.txt` are my reading
+  of the owner's json (numbers only; the json stays in the private bench). `r30_unit_retrig_*.log` are two runs at
+  K 1.7, my first and wrong guess at the unit's K (nothing starts); kept so the guess is on record.
+- The container was fresh: the SHARC bench rebuilt from the bench's `emulator/bundles/` and the owner's stock
+  files, sha256 checked (about 25 minutes, most of it PyPy's Unicorn wheel; the runner now wants
+  `m2_init_9a6cd04f3db7.snap` from the bench's `snapshots/sharc/`). Scratch worktrees `rift` (`c802c79f`) and
+  `rift60t2` (`d4c45f6c`), nothing of them committed; nothing built; one runner at a time; no helper agents.
+
+## Where this pass stopped, and what comes next
+
+- Findings F1 to F78. Undecided: F75 to F78, Q1 to Q3 of `TO-BUILD.md`'s entry for this report.
+- Next: whatever answers this report; the list section 4 says was not run; SILT's, SPALL's and STRATA's strikes at
+  K 1.28 against the unit's rises; F77's 16,000 cycles (`fprof` on a retrigger under the memory clock; how
+  `rec.c` and the frame send a VOICES 1 retrigger); F78's rows on LOOSE; then direction 3 and the long task where
+  the fifteenth report left them.
