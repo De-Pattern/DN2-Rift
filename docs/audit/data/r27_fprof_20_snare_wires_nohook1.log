@@ -1,0 +1,48 @@
+step 3fprof: 2026-12-15 (a probe, not a gate step): where a FASCIA voice's cycles go, by routine (instructions, L2, DDR)
+    fprof 20_snare_wires block 0: voice cost 0 (instructions 0, L2 0, DDR 0)
+    fprof 20_snare_wires block 1: voice cost 0 (instructions 0, L2 0, DDR 0)
+    fprof 20_snare_wires block 2: voice cost 158365 (instructions 122358, L2 8558, DDR 367)
+      rt:run_driven                  45171 (28.5 %)  instr  30188  L2  3943  DDR    0
+      rt:body_init                   29268 (18.5 %)  instr  22724  L2  1462  DDR  104
+      rt:coeffs                      12836 ( 8.1 %)  instr  10054  L2   732  DDR    0
+      sub:exp2                       10696 ( 6.8 %)  instr  10696  L2     0  DDR    0
+      rt:run                         10361 ( 6.5 %)  instr   9191  L2   308  DDR    0
+      rt:run_body                     8587 ( 5.4 %)  instr   8021  L2   149  DDR    0
+      sub:vgauss                      6938 ( 4.4 %)  instr   4992  L2   512  DDR    0
+      rt:exc_block                    5948 ( 3.8 %)  instr   4189  L2   463  DDR    0
+      sub:tab                         3569 ( 2.3 %)  instr   1992  L2     0  DDR  166
+      rt:click                        3545 ( 2.2 %)  instr   1843  L2   448  DDR    0
+      wr_fsc                          3275 ( 2.1 %)  instr   2232  L2   112  DDR   65
+      rt:gen                          2562 ( 1.6 %)  instr   2258  L2     0  DDR   32
+      sub:vbi                         2128 ( 1.3 %)  instr   1520  L2   160  DDR    0
+      rt:post                         1953 ( 1.2 %)  instr   1805  L2    39  DDR    0
+    fprof 20_snare_wires block 3: voice cost 114561 (instructions 87763, L2 6572, DDR 192)
+      rt:run_driven                  45171 (39.4 %)  instr  30188  L2  3943  DDR    0
+      rt:coeffs                      12836 (11.2 %)  instr  10054  L2   732  DDR    0
+      rt:run                         10423 ( 9.1 %)  instr   9226  L2   315  DDR    0
+      rt:run_body                     8587 ( 7.5 %)  instr   8021  L2   149  DDR    0
+      rt:exc_block                    5948 ( 5.2 %)  instr   4189  L2   463  DDR    0
+      sub:vgauss                      5203 ( 4.5 %)  instr   3744  L2   384  DDR    0
+      sub:exp2                        5184 ( 4.5 %)  instr   5184  L2     0  DDR    0
+      rt:click                        3545 ( 3.1 %)  instr   1843  L2   448  DDR    0
+      rt:gen                          2514 ( 2.2 %)  instr   2210  L2     0  DDR   32
+      wr_fsc                          2269 ( 2.0 %)  instr   1665  L2    -1  DDR   64
+      sub:tab                         2064 ( 1.8 %)  instr   1152  L2     0  DDR   96
+      rt:post                         1962 ( 1.7 %)  instr   1814  L2    39  DDR    0
+      sub:tanh                        1472 ( 1.3 %)  instr   1472  L2     0  DDR    0
+      sub:vbi                         1277 ( 1.1 %)  instr    912  L2    96  DDR    0
+    fprof 20_snare_wires block 4: voice cost 114580 (instructions 87782, L2 6572, DDR 192)
+      rt:run_driven                  45171 (39.4 %)  instr  30188  L2  3943  DDR    0
+      rt:coeffs                      12836 (11.2 %)  instr  10054  L2   732  DDR    0
+      rt:run                         10438 ( 9.1 %)  instr   9241  L2   315  DDR    0
+      rt:run_body                     8587 ( 7.5 %)  instr   8021  L2   149  DDR    0
+      rt:exc_block                    5948 ( 5.2 %)  instr   4189  L2   463  DDR    0
+      sub:vgauss                      5203 ( 4.5 %)  instr   3744  L2   384  DDR    0
+      sub:exp2                        5184 ( 4.5 %)  instr   5184  L2     0  DDR    0
+      rt:click                        3545 ( 3.1 %)  instr   1843  L2   448  DDR    0
+      rt:gen                          2514 ( 2.2 %)  instr   2210  L2     0  DDR   32
+      wr_fsc                          2269 ( 2.0 %)  instr   1665  L2    -1  DDR   64
+      sub:tab                         2064 ( 1.8 %)  instr   1152  L2     0  DDR   96
+      rt:post                         1962 ( 1.7 %)  instr   1814  L2    39  DDR    0
+      sub:tanh                        1472 ( 1.3 %)  instr   1472  L2     0  DDR    0
+      sub:vbi                         1277 ( 1.1 %)  instr    912  L2    96  DDR    0

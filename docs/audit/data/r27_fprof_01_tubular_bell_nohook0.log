@@ -1,0 +1,48 @@
+step 3fprof: 2026-12-15 (a probe, not a gate step): where a FASCIA voice's cycles go, by routine (instructions, L2, DDR)
+    fprof 01_tubular_bell block 0: voice cost 0 (instructions 0, L2 0, DDR 0)
+    fprof 01_tubular_bell block 1: voice cost 0 (instructions 0, L2 0, DDR 0)
+    fprof 01_tubular_bell block 2: voice cost 91898 (instructions 76101, L2 2437, DDR 688)
+      rt:body_init                   19200 (20.9 %)  instr  14300  L2  1072  DDR   87
+      rt:run_body                    14416 (15.7 %)  instr  13466  L2   250  DDR    0
+      rt:coeffs                      10623 (11.6 %)  instr   8358  L2   596  DDR    0
+      rt:run                          7554 ( 8.2 %)  instr   6760  L2   209  DDR    0
+      sub:exp2                        7256 ( 7.9 %)  instr   7256  L2     0  DDR    0
+      rt:gen                          5156 ( 5.6 %)  instr   4548  L2     0  DDR   64
+      rt:exc_block                    4426 ( 4.8 %)  instr   2974  L2   382  DDR    0
+      wr_fsc                          3924 ( 4.3 %)  instr   2220  L2  -574  DDR  409
+      sub:tab                         2752 ( 3.0 %)  instr   1536  L2     0  DDR  128
+      sub:ggauss                      2496 ( 2.7 %)  instr   2496  L2     0  DDR    0
+      rt:post                         1953 ( 2.1 %)  instr   1805  L2    39  DDR    0
+      sub:vbi                         1915 ( 2.1 %)  instr   1368  L2   144  DDR    0
+      sub:vgauss                      1734 ( 1.9 %)  instr   1248  L2   128  DDR    0
+      sub:tanh                        1472 ( 1.6 %)  instr   1472  L2     0  DDR    0
+    fprof 01_tubular_bell block 3: voice cost 64616 (instructions 53273, L2 1945, DDR 416)
+      rt:run_body                    14416 (22.3 %)  instr  13466  L2   250  DDR    0
+      rt:coeffs                      10623 (16.4 %)  instr   8358  L2   596  DDR    0
+      rt:run                          7601 (11.8 %)  instr   6780  L2   216  DDR    0
+      wr_fsc                          5685 ( 8.8 %)  instr   1665  L2   378  DDR  272
+      rt:gen                          5028 ( 7.8 %)  instr   4420  L2     0  DDR   64
+      rt:exc_block                    4426 ( 6.8 %)  instr   2974  L2   382  DDR    0
+      sub:exp2                        3844 ( 5.9 %)  instr   3844  L2     0  DDR    0
+      sub:ggauss                      2496 ( 3.9 %)  instr   2496  L2     0  DDR    0
+      rt:post                         1962 ( 3.0 %)  instr   1814  L2    39  DDR    0
+      sub:tab                         1720 ( 2.7 %)  instr    960  L2     0  DDR   80
+      sub:tanh                        1472 ( 2.3 %)  instr   1472  L2     0  DDR    0
+      sub:vbi                         1064 ( 1.6 %)  instr    760  L2    80  DDR    0
+      sub:cosp                         820 ( 1.3 %)  instr    820  L2     0  DDR    0
+      sub:expm1                        800 ( 1.2 %)  instr    800  L2     0  DDR    0
+    fprof 01_tubular_bell block 4: voice cost 64620 (instructions 53277, L2 1945, DDR 416)
+      rt:run_body                    14416 (22.3 %)  instr  13466  L2   250  DDR    0
+      rt:coeffs                      10623 (16.4 %)  instr   8358  L2   596  DDR    0
+      rt:run                          7601 (11.8 %)  instr   6780  L2   216  DDR    0
+      wr_fsc                          5685 ( 8.8 %)  instr   1665  L2   378  DDR  272
+      rt:gen                          5028 ( 7.8 %)  instr   4420  L2     0  DDR   64
+      rt:exc_block                    4426 ( 6.8 %)  instr   2974  L2   382  DDR    0
+      sub:exp2                        3844 ( 5.9 %)  instr   3844  L2     0  DDR    0
+      sub:ggauss                      2496 ( 3.9 %)  instr   2496  L2     0  DDR    0
+      rt:post                         1962 ( 3.0 %)  instr   1814  L2    39  DDR    0
+      sub:tab                         1720 ( 2.7 %)  instr    960  L2     0  DDR   80
+      sub:tanh                        1472 ( 2.3 %)  instr   1472  L2     0  DDR    0
+      sub:vbi                         1064 ( 1.6 %)  instr    760  L2    80  DDR    0
+      sub:cosp                         820 ( 1.3 %)  instr    820  L2     0  DDR    0
+      sub:expm1                        800 ( 1.2 %)  instr    800  L2     0  DDR    0

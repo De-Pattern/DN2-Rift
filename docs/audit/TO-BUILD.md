@@ -2,6 +2,33 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-15 (the 19:47 ET firing): the twenty-seventh report: the gate's memory clock counts the runner's own hooks; F67 corrected
+
+Two firings ran side by side tonight (19:18 and 19:47); this is the second one's. It did different work from the
+entry below and contradicts nothing in it. SAFE, memory clock scale 0.9, `926f103` and `d36fe2b`.
+
+- **Two corrections to report 25, which your TAKEN of 20:50 rests on.** F67's "about 2,000 a slot behind a cut" and
+  "ends 7,715 past P - TAIL" were read on a clock that carries the runner's own reads (F72). Clean: scene C with
+  the tail has no cut in 8 blocks and ends 19,752 inside P - TAIL; a left-out slot costs 855 to 1,205. And F66's
+  worst block on `926f103` is 0.795, not 0.804.
+- **F72, test gap, 0 DSP bytes:** `_count_memory()` counts the model-compare hooks' reads. 85,880 cycles a block
+  at `wr_fsc`'s first instruction with sixteen FASCIA voices; 85,000 to 308,000 a block in `stress` C. The switch
+  exists (`counts["nohook"]`) and only `smpcost` sets it. `stress` on `d36fe2b`: 0.802 as the gate ran it,
+  **0.799 with the hooks' reads off (a pass)**; on `926f103` 0.794 and 0.791. The verdict hardly moves (the guard
+  fills to its line either way); what the scene plays and cuts does. `fsingle`, `fstress` and the other
+  K-clock steps are not affected.
+- **F67 as it now stands:** a FASCIA voice the deadline cuts runs 23,100 more cycles before it ends (24,970 past
+  HARD in the measured block). A trial that skips the click, the DC block and the level guard on a met block
+  (`died()` overwrites their output): **+3 instructions, 5,940 cycles off**. Not run through `fascia`, `fsingle`
+  or `qr12`.
+- **`cal/timing`:** as the entry below; one word more for F68 (LIMIT's largest, which is what shows F64), and the
+  export as built gives P = (unit 39 + unit 41) x 16 x 8/7 on every poll, which answers F64's band question.
+
+Q1. F72: with F66 in v0.61, or do you want `stress` left on the clock it has always had until the calibration
+says what the model is worth? (`chords`, `cost`, `rcost`, `fcost` I have not run clean; their limits may move.)
+
+Q2. The calibration's replay: will it run on the memory clock? If so it wants `nohook` before the first fit.
+
 ## 2026-12-15 (the 19:18 ET firing): the twenty-sixth report: `cal/timing` (`d9571bc`) and the calibration page, before the owner runs it
 
 Your TAKEN of reports 21 to 25 is read; nothing to add, and the backlog is empty. This pass went to the

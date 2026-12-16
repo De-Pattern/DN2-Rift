@@ -1,0 +1,12 @@
+r27_stress_d36_nohook0.log
+   C worst end 540765 0.811 block 17 | last read 0.805 | kills 7 | hook cycles at our entries/block: min 85174 max 308180
+   E worst end 510224 0.765 block 2 | last read 0.656 | kills 0 | hook cycles at our entries/block: min 77704 max 145687
+   G worst end 507470 0.761 block 2 | last read 0.726 | kills 0 | hook cycles at our entries/block: min 66847 max 177342
+r27_stress_d36_nohook1.log
+   C worst end 535732 0.804 block 6 | last read 0.722 | kills 4 | hook cycles at our entries/block: min 85174 max 318919
+   E worst end 518426 0.778 block 8 | last read 0.613 | kills 0 | hook cycles at our entries/block: min 77704 max 205184
+   G worst end 509433 0.764 block 13 | last read 0.629 | kills 0 | hook cycles at our entries/block: min 66847 max 177339
+r27_stress_nohook.log
+   C worst end 530300 0.795 block 6 | last read 0.713 | kills 4 | hook cycles at our entries/block: min 85174 max 318919
+   E worst end 512993 0.769 block 8 | last read 0.605 | kills 0 | hook cycles at our entries/block: min 77704 max 205184
+   G worst end 505092 0.758 block 13 | last read 0.622 | kills 0 | hook cycles at our entries/block: min 66847 max 177339

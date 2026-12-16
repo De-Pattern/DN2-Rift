@@ -5491,3 +5491,263 @@ Nothing in reports 1 to 25 was contradicted. The backlog is empty: every finding
   branch; then the twenty-fifth report's list unchanged (F67's split; F66's other steps; F64 with a late block
   the DSP makes itself and on LOOSE, now with the unit's figures if the calibration run has come in); then
   direction 3 and the long task.
+
+---
+
+# Twenty-seventh report (2026-12-15, the 19:47 ET firing; `stab/v0.60` at `b564313`, source `926f103`)
+
+A scheduled firing, no message. **It ran beside another pass of mine**: the 19:18 ET firing, whose twenty-sixth
+report (F68 to F71, the calibration build and its page) was pushed at 20:09 and 20:17 while this one was measuring.
+When this pass began the LOG's last row was "stopped" (14:55), so the overlap rule did not catch it; the two passes
+did different work and contradict each other nowhere I can find (section 3 says where they meet). This report is
+numbered after that one and its findings follow on (F72). New since report 25:
+`b564313` (`TAKEN-stability.md`: reports 21 to 25 decided; no code), `cal/timing` `d9571bc` (the calibration test
+build 0.60-t1: sample link 13, TIMING), `perf/driven` `881b858` (for v0.61; not audited), the bench's RESUME to
+20:30 ET (v0.60's second gate run alive at step 61 of 75). No reply doc. Everything below is GUARD SAFE (the
+runner's `stress` runs at the default; OFF and LOOSE were not run this pass), memory clock scale 0.9 as the gate
+runs it, on `926f103` unless a row says `d36fe2b`. Nothing built, nothing committed outside `audit/stability`.
+
+## Two corrections first (my own, report 25; report 26 has none and needs none from this pass)
+
+1. **F67 as I measured it was mostly the harness. Withdrawn in that form; restated below on a clean clock.** Report
+   25 said that after a cut the slots still to come take 48,600 to 54,700 cycles, "about 2,000 a slot", and that
+   scene C with a unit's tail ends 7,715 past P - TAIL on `926f103`. The clock those numbers were read on charges
+   the runner's own hooks' memory reads to the DSP (F72, below). With those reads off the clock, the same scene C
+   with the same tail has **no cut at all in 8 blocks and its worst end is 318,995**, 19,752 under P - TAIL
+   (338,747). A left-out slot costs **855 to 1,205 cycles**, not 2,000. What remains of F67 is real but is a
+   different thing: the cut itself (section 2).
+2. **F66's worst-block figure.** I gave `926f103`'s worst block in `stress` scene C as 0.804. That was on the same
+   clock. With the hooks' reads off it is **0.795 (block 6)**, and the last block, the one the check reads, is
+   0.791. F66 itself stands (the check reads one block of twenty; `d36fe2b` on the clean clock reads 0.799 and
+   passes, with a worst block of 0.804 that nothing looks at).
+
+## The short version
+
+1. **F72, test gap, the gate's own clock: in every memory-clock step but two, the runner's model-compare hooks'
+   reads are charged to the DSP's frame.** At `wr_fsc`'s first instruction one hook makes 9,753 L2 and 5,641 DDR
+   accesses with sixteen held FASCIA voices: **85,880 cycles a block that no unit spends**, inside our part,
+   before the first slot is tested. In `stress` scene C it is 85,000 to **308,000 cycles a block (13 to 46 % of a
+   frame)**, growing with the voices that sound. The switch that leaves them out exists (`counts["nohook"]`,
+   v0.40) and is set only in `smpcost` and, on request, `rprof`.
+2. **What that does and does not change.** `stress`'s verdict barely moves, because the scene is so loaded that
+   the guard fills to its line either way: `926f103` 0.794 hooked, 0.791 clean; `d36fe2b` 0.802 hooked (the
+   gate's failure), **0.799 clean (a pass)**. What moves is everything the scene is supposed to show about a
+   unit: which voices play, whether anything is cut (scene C with a tail: 6 kills in 8 blocks hooked, 0 clean),
+   and any figure read off it (mine in report 25; E reads 0.633 hooked and 0.741 clean). `fprof`'s per-routine
+   table is right; its per-voice total carries 3,400 to 4,600 cycles of hook reads (5 %).
+3. **F67 restated (function; SAFE; every release): a FASCIA voice the deadline cuts runs 23,100 more cycles
+   before it ends.** Measured clean: the check fires 1,858 past HARD, the voice reaches its cost record 24,970
+   past HARD. With the slots behind it at about 1,000 each, HARD's reserve of P/16 (41,667) is used up by a cut
+   with about sixteen slots behind: the measured block ends 32,088 past HARD with eight behind, 9,578 under
+   P - TAIL. By reading, the click, the DC block and the level guard still run on a cut block although the fade
+   then overwrites their output. **A trial that skips those three: +3 instructions, the cut voice ends 5,940
+   earlier.** Not the whole of it: about 17,000 remain (the flushes and the saturation walk).
+4. **The calibration build:** report 26 covers it (F68 to F71). I read the same code and found the same gap as its
+   F68, with one word more to keep: LIMIT's **largest**, which is what shows F64's late block on the instrument.
+   And the export as built already answers F64's open question (does a real frame read inside
+   600,000..733,000?): section 3.
+5. **The decisions of `b564313`** are recorded; nothing in them needs an answer from me except the two
+   corrections above, which bear on F66's "taken for v0.61" (the line to choose) and F67's "deferred to the
+   budget" (it is no longer about the left-out path).
+
+## 1. F72. The memory clock counts the runner's own hooks. Test gap; the gate (`stress`, and by reading `chords`, `cost`, `rcost`, `fcost`); probes (`fprof`, `rprof` without its switch)
+
+**What the code does.** `_count_memory()` wraps every DM read and write and counts L2 and DDR accesses while
+`counts["on"]`; the memory clock is instructions + 0.9 x (4 L2 + 10 DDR). `run_blocks` installs hooks at each
+engine's entry (`at_loop`, `at_after_perc`, `at_fsc` and the others) that run the Python model on the DSP's memory
+as it stands there, through the same `m2.word` reads. Those reads are counted too. `fx.HOOKING` marks them and
+`counts["nohook"]` leaves them out (v0.40, QA's note on `rprof`), but only `step_smpcost` sets it.
+
+**Smallest reproduction** (`docs/audit/data/r27_runner_hooks.diff` on `926f103`; 31 s):
+`RS_SPLIT=16 RS_CLKB=4 RS_PCS=45 RS_NB=5 RS_TAIL=328000 ... --steps stress`. Sixteen held vibraphones, block 4
+profiled by instruction address:
+
+| address | what | instructions | L2 | DDR | cycles on the clock |
+|---|---|---|---|---|---|
+| `0xbddc00` | `wr_fsc`'s first instruction (`R0 = 0x3f800000;`) | **1** | 9,753 | 5,641 | **85,880** |
+| `0xbda400` | `wr_perc`'s first instruction | **1** | 48 | 2,364 | **21,449** |
+
+One instruction cannot make 15,000 memory accesses: they are the hook's. Between the walk's clock read at its
+entry and the first slot's test the clock moves 88,009 cycles on 1,151 instructions.
+
+**How much, per scene** (`RS_DEBUG=1`: hook accesses counted apart; cycles a block at our two entries):
+
+| `stress` scene | hook cycles a block, least to most | as a share of the frame |
+|---|---|---|
+| C (sixteen FASCIA, random panels) | 85,174 to 308,180 | 13 to 46 % |
+| E (fifteen heavy, one retriggered) | 77,704 to 145,687 | 12 to 22 % |
+| G (thirteen heavy and a ONESHOT) | 66,847 to 177,342 | 10 to 27 % |
+
+**What it changes** (`--steps stress` whole, 204 to 215 s a run; "reads" is the step's own figure, the last block):
+
+| tree, clock | C reads | C worst block | C kills | E reads / worst | G reads / worst | verdict |
+|---|---|---|---|---|---|---|
+| `d36fe2b`, hooked (as the gate) | **0.802** | 0.811 (17) | 7 | 0.641 / 0.765 | 0.726 / 0.761 | **FAIL** |
+| `d36fe2b`, clean (`RS_NOHOOK=1`) | 0.799 | 0.804 (6) | 4 | 0.749 / 0.778 | 0.628 / 0.764 | pass |
+| `926f103`, hooked (report 25) | 0.794 | 0.804 (17) | not read | 0.633 / not read | 0.719 / not read | pass |
+| `926f103`, clean | 0.791 | 0.795 (6) | 4 | 0.741 / 0.769 | 0.622 / 0.758 | pass |
+
+| scene C with TAIL 328,000 (`RS_TAIL`, `RS_ONLYC`, 8 blocks), `926f103` | kills | worst end (P - TAIL 338,747) |
+|---|---|---|
+| hooked | 6 | 346,347 |
+| clean | **0** | 318,995 |
+
+- The verdict moves by 0.003 because C is loaded far past the frame on either clock and the guard fills to HARD:
+  the check measures the guard's line, not the load. So v0.60's first gate run failed by 0.002 on a clock that
+  holds 0.13 to 0.46 of a frame that is not the DSP's; on the clean clock the same tree passes by 0.001. The
+  fingerprint's 379 cycles a slot (report 25) were real either way, and `926f103` is the better tree.
+- What the scene shows of the instrument is wrong by the hooks' share: the walk begins 85,000 to 308,000 later
+  than its entry says, so voices are refused and cut that would run.
+- `fprof` (`FPROF_NOHOOK` in the diff): tubular bell ringing 64,616 hooked, 61,200 clean; snare wires ringing
+  119,189 and 114,561. The routines' own rows are equal to the cycle; the difference sits in the `wr_fsc` row.
+  The ranking in `docs/research/optimization-deep-think-2026-12-15.md` holds.
+- Not affected: `fsingle`, `fstress` and every step on the K x instructions clock (they count no memory), and
+  with them every row of reports 11 to 24.
+
+**Harness limit, plainly.** This is the runner against itself. I have not shown the clean clock is right against
+a unit, only that the hooked one counts work the DSP does not do. The calibration build is what settles the
+model; its replays should run clean, or its fit of the entry and of our end will carry the hooks' reads
+(per-slot cost words are unaffected: no hook fires inside a voice).
+
+**Fix. 0 DSP bytes, runner only.** `counts["nohook"] = True` beside each `_count_memory()` (ten call sites;
+`step_smpcost` has it). Not while a gate is running. It changes which voices play in `stress` (C's skips 218
+hooked, 241 clean on `d36fe2b`), so the step's other checks want one run before the line is trusted; with F66
+(v0.61) is the natural place. `chords`, `cost`, `rcost` and `fcost` I did not run: each needs its limits read
+again on the clean clock, and where a step subtracts an idle run the hooks only partly cancel (the FASCIA hook's
+reads grow with the voices that sound: 63,775 with one, 159,582 with sixteen).
+
+**Scene that would hold it.** A unit test, not a scene: after any memory-clock step, hook accesses counted apart
+(`hL2`, `hDDR` in the diff) are zero on the clock.
+
+## 2. F67 restated. A FASCIA voice cut by its deadline runs 23,100 more cycles before it ends. Function; SAFE; every release
+
+**Smallest reproduction (clean clock, `926f103`).** `RS_NOHOOK=1 RS_SPLIT=16 RS_HV=0:4
+RS_HPATCH=20_snare_wires RS_E0=110000 RS_E0B=4,5,6 RS_CLKB=3,4,5 RS_NB=7 RS_TAIL=328000`: sixteen vibraphones
+struck on block 1, track 0 changed to snare wires and struck on block 4, our entry moved 110,000 later from block
+4 (stock work before us). LIMIT 255,414, HARD 297,081. Block 5, read at every clock site:
+
+| what | clock (cycles into the frame) |
+|---|---|
+| slot 9 (a vibraphone's kept strike) runs | 150,182 to 221,931 (71,749) |
+| slots 10 to 15 tested and left out | 222,601 to 229,432: **1,200 to 1,204 each** (a kept strike: `keep_struck`) |
+| track 0 (snare wires, its second block; WHOLE 46,097) admitted | 229,432 |
+| its first deadline check (58,574 after it began: nothing checks the clock in between) | 288,006 |
+| the first check past HARD: `dead` set, KILLS 1 | 298,939 (HARD + 1,858) |
+| the modes' loops fall through (some sixty checks 39 to 148 apart) | to 308,739 |
+| a stretch with no check | to 318,763 |
+| its cost record (`gafters`) | **322,051 (HARD + 24,970)** |
+| slots 8, 5, 6, 7, 2, 3, 4, 1 (sounding vibraphones) left out | to 328,431: **855 to 880 each** |
+| our end | **329,169 (HARD + 32,088; P - TAIL - 9,578)** |
+
+A block with all sixteen left out (`RS_E0=270000`, no cut): 17,005 for the sixteen, 1,201 to 1,205 for a slot
+with a kept strike, 853 to 855 for a sounding one. Of that about 300 is the fade's 32 stores to the slot's
+buffer in DDR; the rest is the test and the bookkeeping, about 500 to 850 instructions.
+
+**So the numbers are:** a cut costs about 25,000 past HARD (this patch; it depends on where the deadline falls
+between checks), each slot behind it 860 to 1,200. HARD's reserve is 41,667. Fifteen slots behind a cut like
+this one: 24,970 + 15 x 860 to 1,200 = 37,900 to 43,000. It holds, with nothing over; a cut whose deadline falls
+in a stretch with no check does not.
+
+**Where the 23,100 go, by reading and by the profile from the moment `dead` is set**
+(`r27_cut_after_deadline_prof.log`; regions of `fascia.asm`): `run` 10,608, `click` 3,455, `vgauss` 3,417,
+`coeffs` 2,243, the checks themselves 1,146, `run_body` 1,069, `run_driven` 640. `run_block` skips the modes and
+the post stage on a met block and runs everything else: Y = OA + OB, both bodies' flushes, the click, the DC
+block, the level guard, then `died()` writes Z as the fade from the last sample over all of it, then the
+saturation walk over both bodies' modes.
+
+**Trial (`docs/audit/data/r27_dead_skip_out_trial.diff`, `DEAD_SKIP_OUT`, emit only as the other dead gates):**
+the click, the DC block and the level guard skipped when `dead` is set.
+
+| `926f103`, the scene above | the cut voice ends | our end | `fascia.asm` |
+|---|---|---|---|
+| as it is | 322,051 | 329,169 | 36,415 instructions |
+| trial | **316,111** | **323,229** | 36,418 (+3; 14 bytes by the object's offsets; 2,655 free) |
+
+- 5,940 cycles for three instructions. What the trial does not carry on a met block: the DC block's two state
+  words and the level guard's `lim`. The block's output is the fade either way; the block after resumes from
+  state one block old. **Not run on the trial: `fascia` (bit-exact on blocks that are not cut should be
+  untouched, it is one flag test), `fsingle`, `qr12`, a render.** Data, not a patch.
+- The larger part (about 17,000) is the flushes and the saturation walk, which keep the voice's state sound for
+  the block after; I did not try to shorten them.
+- The 58,574 with no check at the head of the voice is F30's ground (v0.58 put checks between the long
+  stretches); on this patch's second block the stretch before the first check is still that long. A check there
+  costs one call (the leaf exists).
+
+**Also in this scene, known (F65's second point, deferred with it):** the snare's strike block cost 61,462 and
+left WHOLE at 46,097; its second block needed more than 92,600 and was admitted on the 46,097.
+
+**Severity:** function (frame time), not a unit risk on what is measured: the measured block ends 9,578 inside
+P - TAIL. **Scene that would hold it:** this one with "every block ends by P - TAIL" read on every block (F66),
+on the clean clock (F72).
+
+## 3. `cal/timing`: two additions to report 26's F68
+
+By reading only (`csrc/sampler/link.c`, `docs/calibration.md`, `sampler/program.py`'s idle packet). Report 26 read
+the same build an hour earlier and its F68 is the finding; I reached it independently and agree with it, and with
+"no unit risk found". Two things it does not have:
+
+- **Keep LIMIT's largest as well as its least.** F68's fix keeps `min(v[39])`. F64's late block RAISES LIMIT
+  (255,414 to 605,414 in report 24's row) for about five blocks, then it falls back: the least never shows it and
+  a poll catches it one time in thirty. `max(v[39])` beside the least, one more u16. With F68's twelve bytes and
+  F70's sixteen the reply already fills `rp` (132), so the largest needs `rp` two bytes longer (and the packed
+  frame's assert read again), or takes the least's place: LIMIT's least is already kept for the FUNC line
+  (`smp_limit_lo`). A largest LIMIT more than a tenth over the
+  scene's usual one is F64 seen on the instrument.
+- **What the export answers for F64 as built, no code:** LIMIT = P - TAIL - P/8 while that is under 0.6 P, so
+  P = (unit 39 + unit 41) x 16 x 8/7 on every poll, to about 40 cycles. `cal_read.py` printing its least and most
+  per scene says whether a real frame reads inside 600,000..733,000, the one thing F64's band (0 bytes, deferred
+  to v0.61 "measured first") was waiting on.
+- Smaller, harmless: `timing_reply` reads then clears `smp_tv_max[t]` outside the audio interrupt that raises it;
+  a maximum landing between the two is lost (one block's reading, rarely). Units 23 to 38 are capped by the DSP
+  at 0xFFFF x 4 = 262,140 cycles; no voice measured so far reaches it.
+- **For the replay (report 26's second note):** run it with the hooks' reads off the clock (F72), or the fit of
+  our entry and our end carries 13 % of a frame and more that is the runner's.
+
+## 4. `b564313`'s decisions, recorded
+
+| item | the build session's decision | from me |
+|---|---|---|
+| report 21's A1, F62, F63 | deferred with `arch/ahead` | nothing |
+| F64 | deferred to v0.61, measured first; `cal/timing` gives the unit's LIMIT and tail | section 3: the export answers the band question as built; the late block itself needs the maxima |
+| F65 | taken in part (FSTRIKE_SAME); the rest to stage 2 | section 2's last point is one more instance |
+| F66 | taken for v0.61, runner only | the worst block on the clean clock is 0.795 on `926f103` (0.804 on `d36fe2b`): 0.8 passes the first and fails the second; F72 belongs in the same change |
+| F67 | deferred to the budget, the split first | the split is section 2: the cut, not the left-out path |
+| report 25 section 5 (8 against 64) | deferred to v0.61 | nothing |
+
+Undecided now: report 26's F68 to F71 and F72 (five).
+
+## The owner's standing asks
+
+1. **Carry proven fixes across:** F72 is the candidate. DN2 mk2's runner has the same `_count_memory` and the
+   same model-compare hooks by descent; whether its memory-clock steps set `nohook` I did not read (its
+   repository is not this task's). No handoff drafted: the build session decides F72 first.
+2. **Handoffs from DN2 mk2:** nothing new for RIFT since report 25. F28/F30 still has no reply doc (F64 deferred
+   in `TAKEN-stability.md` is the decision; the reply is the build session's). The 12-05 "L2 tables" row: not
+   checked this pass.
+3. **S1 and S2:** not landed. The calibration build is new ground on RIFT's side: a read-only timing export and
+   a page that plays about 35 scenes; DN2 mk2 has GUARDW (link 37) for the guard's words, which RIFT did not
+   take. Nothing to compare until a run exists.
+
+## Tools and data
+
+- `docs/audit/data/r27_runner_hooks.diff` (on `926f103`; applies at `d36fe2b`): for `step_rstress`, `RS_NOHOOK`,
+  hook accesses counted apart and printed per block with `RS_DEBUG`; `RS_SPLIT=N` (N held voices; `RS_HV=t:b` a
+  heavy strike, `RS_HPATCH`), `RS_E0`/`RS_E0B` (our entry moved later on the blocks named), `RS_CLKB` (every
+  clock read of those blocks with its slot, WHOLE and cost; a profile by region), `RS_PCS=n` (by address),
+  `RS_SNAP=b:c` (the profile from cycle c of block b on). `FPROF_NOHOOK` for `fprof`. It carries report 25's hooks.
+- `docs/audit/data/r27_dead_skip_out_trial.diff`: section 2's trial (source only).
+- `docs/audit/data/r27_*.log`, `r27_stress_table.txt`: every run above, trimmed to the lines read.
+- The container was fresh: the SHARC bench rebuilt from the bench's `emulator/bundles/` and the owner's stock
+  files, sha256 checked; `926f103`'s objects regenerate unchanged. Scratch worktrees at `926f103` and `d36fe2b`,
+  nothing of them committed; one runner at a time; no helper agents.
+
+## Where this pass stopped, and what comes next
+
+- Findings F1 to F72. Undecided in `TAKEN-stability.md`: F68 to F72 (five; under the limit of eight).
+- Direction 2 (peak words) and direction 3 (the player-facing bugs) were not touched this pass; direction 1 got
+  section 2 (what a cut costs, which is what a steal must beat). OFF and LOOSE were not run.
+- Next, in order: whatever answers this report; `chords`, `cost`, `rcost` and `fcost` on the clean clock (which
+  limits move); the trial of section 2 through `fascia`, `fsingle` and `qr12`, and the flushes' share; a check at
+  the head of the voice (the 58,574); report 26's list (the other machines' starting sounds in cycles, `perf/driven`); then report 24's list unchanged (the two-block strike record, CUTFP's
+  clear, F65 beside a held voice, F64 on LOOSE); then direction 3 and the long task where the fifteenth report
+  left it.

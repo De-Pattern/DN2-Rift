@@ -1,0 +1,239 @@
+diff --git a/scripts/sharc_waverider_m5.py b/scripts/sharc_waverider_m5.py
+index 49afcb3c..8abb84ff 100644
+--- a/scripts/sharc_waverider_m5.py
++++ b/scripts/sharc_waverider_m5.py
+@@ -1650,10 +1650,62 @@ def step_stress(init, sound, machines) -> dict:
+         hooks.update({s: clock for s in sites})
+         got = {"limit": [], "end": [], "skips": []}
+ 
++        _hist = {}
++
+         def fb(b):
++            if fx.PCHIST is not None and b_now["b"] in _CLKB:
++                _hist[b_now["b"]] = (fx.PCHIST, counts.get("mhist"))
++                if "snap" in b_now:
++                    _h0, _m0 = b_now.pop("snap")
++                    _hist[b_now["b"]] = ({k: v - _h0.get(k, 0) for k, v in fx.PCHIST.items() if v - _h0.get(k, 0)}, {k: v - _m0.get(k, 0) for k, v in (counts.get("mhist") or {}).items() if v - _m0.get(k, 0)})
+             b_now["b"] = b
++            if b in _CLKB:
++                fx.PCHIST, counts["mhist"] = {}, {}
++            else:
++                fx.PCHIST, counts["mhist"] = None, None
+             return frame_of(b)
+         rr = run_blocks(init, fb, blocks, extra_hooks=hooks)
++        if fx.PCHIST is not None and b_now["b"] in _CLKB:
++            _hist[b_now["b"]] = (fx.PCHIST, counts.get("mhist"))
++        fx.PCHIST, counts["mhist"] = None, None
++        if _hist:
++            regs = {}
++            for nm in ("fascia", "perc", "smp"):
++                try:
++                    for k_, v_ in _asm_regions(nm).items():
++                        regs[k_] = nm + ":" + v_
++                except Exception as ex:
++                    print("        (no regions for %s: %s)" % (nm, ex))
++            for bb, (hh, mm) in sorted(_hist.items()):
++                by = {}
++                for pc, c in hh.items():
++                    e = by.setdefault(regs.get(pc, "(elsewhere)"), [0, 0, 0]); e[0] += c
++                for (pc, g), c in (mm or {}).items():
++                    e = by.setdefault(regs.get(pc, "(elsewhere)"), [0, 0, 0]); e[1 if g == "L2" else 2] += c
++                cst = lambda e: e[0] + MEM_SCALE * (4 * e[1] + 10 * e[2])
++                if os.environ.get("RS_PCS"):
++                    txt = {}
++                    for nm in ("fascia", "perc", "smp"):
++                        spec = json.loads((SHARC / f"{nm}.json").read_text(encoding="utf-8"))
++                        base = int(spec["load_sw"], 0) if isinstance(spec["load_sw"], str) else spec["load_sw"]
++                        offs = spec["instruction_offsets"]; k_ = 0; lab = ""
++                        for ln in (SHARC / f"{nm}.asm").read_text().splitlines():
++                            c = ln.split("//", 1)[0].strip()
++                            if not c or c.startswith("."):
++                                continue
++                            if c.endswith(":"):
++                                lab = c; continue
++                            txt[base + offs[k_] // 2] = "%s %s | %s" % (nm, lab, ln.strip()[:110]); k_ += 1
++                    bp = {}
++                    for pc, c in hh.items():
++                        bp.setdefault(pc, [0, 0, 0])[0] += c
++                    for (pc, g), c in (mm or {}).items():
++                        bp.setdefault(pc, [0, 0, 0])[1 if g == "L2" else 2] += c
++                    for pc, e in sorted(bp.items(), key=lambda kv: -cst(kv[1]))[:int(os.environ["RS_PCS"])]:
++                        print("          PC %x %8d instr %6d L2 %6d DDR %5d  %s" % (pc, cst(e), e[0], e[1], e[2], txt.get(pc, "?")), flush=True)
++                print("        PROF b=%d total %d" % (bb, sum(cst(e) for e in by.values())))
++                for r_, e in sorted(by.items(), key=lambda kv: -cst(kv[1]))[:int(os.environ.get("RS_TOP", "30"))]:
++                    print("          %-44s %8d  instr %7d  L2 %6d  DDR %5d" % (r_, cst(e), e[0], e[1], e[2]), flush=True)
+         st = rr.get("state")
+         skips = m2.word(st.state, G.SKIPS) if rr["ok"] else None
+         end = m2.word(st.state, G.OURS_END) if rr["ok"] else None
+@@ -1846,28 +1898,102 @@ def step_rstress(init, sound, machines) -> dict:
+     def scenario(blocks, frame_of):
+         b_now = {"b": 0}
+ 
++        _E0 = int(os.environ.get("RS_E0", "0")); _E0B = [int(x) for x in os.environ.get("RS_E0B", "").split(",") if x]
++        _CLKB = [int(x) for x in os.environ.get("RS_CLKB", "").split(",") if x]
++
+         def cycles(r):
+-            return int(getattr(r, "steps_n", 0) + MEM_SCALE * (4 * counts["L2"] + 10 * counts["DDR"]))
++            return int(getattr(r, "steps_n", 0) + MEM_SCALE * (4 * counts["L2"] + 10 * counts["DDR"])) + (_E0 if b_now["b"] in _E0B else 0)
+ 
+         def clock(r):
++            _sn = os.environ.get("RS_SNAP")
++            if _sn and b_now["b"] == int(_sn.split(":")[0]) and cycles(r) > int(_sn.split(":")[1]) and "snap" not in b_now and fx.PCHIST is not None:
++                b_now["snap"] = (dict(fx.PCHIST), dict(counts.get("mhist") or {}))
++                print("        SNAP at c=%d" % cycles(r), flush=True)
++            if b_now["b"] in _CLKB:
++                _t = m2.word(r.state, FSC_L.C["t"]) or 0
++                print("        CLK b=%d pc=%x c=%d n=%d L2=%d DDR=%d t=%d whole=%d cost=%d strike=%x" % (b_now["b"], r.state.pc_sw, cycles(r), getattr(r, "steps_n", 0), counts["L2"], counts["DDR"], _t, (m2.word(r.state, FSC_L.cost + G.WHOLE_OFF + 4 * (_t & 15)) or 0) & 0xFFFFFF, (m2.word(r.state, FSC_L.cost + 4 * (_t & 15)) or 0) & 0xFFFFFF, m2.word(r.state, G.STRIKE + 4 * (_t & 15)) or 0), flush=True)
+             r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(((b_now["b"] + 1) * P + cycles(r)) & 0xFFFFFFFF)
+ 
++        counts["nohook"] = bool(os.environ.get("RS_NOHOOK"))
++
+         def at_dispatch(r):
+-            for k in ("L1", "L2", "DDR"):
++            if os.environ.get("RS_DEBUG"):
++                print("      HOOKS b=%d (the block before): hL2=%d hDDR=%d = %d cycles; by pc %s" % (b_now["b"], counts.get("hL2", 0), counts.get("hDDR", 0), int(MEM_SCALE * (4 * counts.get("hL2", 0) + 10 * counts.get("hDDR", 0))), {hex(k): int(MEM_SCALE * v) for k, v in sorted(counts.get("hpc", {}).items())}), flush=True)
++            for k in ("L1", "L2", "DDR", "hL2", "hDDR"):
+                 counts[k] = 0
++            counts["hpc"] = {}
+             counts["on"] = True
+ 
+         def at_perc(r):
+             base = (b_now["b"] + 1) * P
++            if os.environ.get("RS_DEBUG"):
++                _w = lambda a: m2.word(r.state, a)
++                print("      RS b=%d prev_end=%d LIMIT=%d HARD=%d SKIPS=%d KILLS=%d TAIL=%d PERIOD=%d KEPT=%x" % (b_now["b"], (_w(G.OURS_END) - _w(G.MARK0)) & 0xFFFFFFFF, _w(G.LIMIT), _w(G.HARD), _w(G.SKIPS), _w(G.KILLS), _w(G.TAIL), _w(G.PERIOD), _w(G.KEPT)), flush=True)
++                if os.environ.get("RS_COSTS"):
++                    print("        ENTRY %d" % cycles(r)); print("        COST " + " ".join("%d:%d" % (_w(FSC_L.cost + 4 * _t) >> 24, _w(FSC_L.cost + 4 * _t) & 0xFFFFFF) for _t in range(16)), flush=True)
+             m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+             m2.poke(r.state, G.MARK, (base + cycles(r)) & 0xFFFFFFFF)
++            if os.environ.get("RS_TAIL"):
++                m2.poke(r.state, G.TAIL, int(os.environ["RS_TAIL"]))
+         hooks = {dsp.PERC_SW: at_perc, m3.DISPATCH: at_dispatch}
+         hooks.update({x: clock for x in sites})
+ 
++        _hist = {}
++
+         def fb(b):
++            if fx.PCHIST is not None and b_now["b"] in _CLKB:
++                _hist[b_now["b"]] = (fx.PCHIST, counts.get("mhist"))
++                if "snap" in b_now:
++                    _h0, _m0 = b_now.pop("snap")
++                    _hist[b_now["b"]] = ({k: v - _h0.get(k, 0) for k, v in fx.PCHIST.items() if v - _h0.get(k, 0)}, {k: v - _m0.get(k, 0) for k, v in (counts.get("mhist") or {}).items() if v - _m0.get(k, 0)})
+             b_now["b"] = b
++            if b in _CLKB:
++                fx.PCHIST, counts["mhist"] = {}, {}
++            else:
++                fx.PCHIST, counts["mhist"] = None, None
+             return frame_of(b)
+         rr = run_blocks(init, fb, blocks, extra_hooks=hooks)
++        if fx.PCHIST is not None and b_now["b"] in _CLKB:
++            _hist[b_now["b"]] = (fx.PCHIST, counts.get("mhist"))
++        fx.PCHIST, counts["mhist"] = None, None
++        if _hist:
++            regs = {}
++            for nm in ("fascia", "perc", "smp"):
++                try:
++                    for k_, v_ in _asm_regions(nm).items():
++                        regs[k_] = nm + ":" + v_
++                except Exception as ex:
++                    print("        (no regions for %s: %s)" % (nm, ex))
++            for bb, (hh, mm) in sorted(_hist.items()):
++                by = {}
++                for pc, c in hh.items():
++                    e = by.setdefault(regs.get(pc, "(elsewhere)"), [0, 0, 0]); e[0] += c
++                for (pc, g), c in (mm or {}).items():
++                    e = by.setdefault(regs.get(pc, "(elsewhere)"), [0, 0, 0]); e[1 if g == "L2" else 2] += c
++                cst = lambda e: e[0] + MEM_SCALE * (4 * e[1] + 10 * e[2])
++                if os.environ.get("RS_PCS"):
++                    txt = {}
++                    for nm in ("fascia", "perc", "smp"):
++                        spec = json.loads((SHARC / f"{nm}.json").read_text(encoding="utf-8"))
++                        base = int(spec["load_sw"], 0) if isinstance(spec["load_sw"], str) else spec["load_sw"]
++                        offs = spec["instruction_offsets"]; k_ = 0; lab = ""
++                        for ln in (SHARC / f"{nm}.asm").read_text().splitlines():
++                            c = ln.split("//", 1)[0].strip()
++                            if not c or c.startswith("."):
++                                continue
++                            if c.endswith(":"):
++                                lab = c; continue
++                            txt[base + offs[k_] // 2] = "%s %s | %s" % (nm, lab, ln.strip()[:110]); k_ += 1
++                    bp = {}
++                    for pc, c in hh.items():
++                        bp.setdefault(pc, [0, 0, 0])[0] += c
++                    for (pc, g), c in (mm or {}).items():
++                        bp.setdefault(pc, [0, 0, 0])[1 if g == "L2" else 2] += c
++                    for pc, e in sorted(bp.items(), key=lambda kv: -cst(kv[1]))[:int(os.environ["RS_PCS"])]:
++                        print("          PC %x %8d instr %6d L2 %6d DDR %5d  %s" % (pc, cst(e), e[0], e[1], e[2], txt.get(pc, "?")), flush=True)
++                print("        PROF b=%d total %d" % (bb, sum(cst(e) for e in by.values())))
++                for r_, e in sorted(by.items(), key=lambda kv: -cst(kv[1]))[:int(os.environ.get("RS_TOP", "30"))]:
++                    print("          %-44s %8d  instr %7d  L2 %6d  DDR %5d" % (r_, cst(e), e[0], e[1], e[2]), flush=True)
+         st = rr.get("state")
+         skips = m2.word(st.state, G.SKIPS) if rr["ok"] else None
+         end = m2.word(st.state, G.OURS_END) if rr["ok"] else None
+@@ -1894,8 +2020,29 @@ def step_rstress(init, sound, machines) -> dict:
+         others = {15: (one, smp_words({SM.SAMP_REC: 4}))}
+         trig = ((15,) if b == 1 else ()) + (() if alone else (b % 13,))
+         return fsc_frame(sound, machines, tracks, trig=trig, others=others)
++    if os.environ.get("RS_SPLIT") is not None:
++        _N = int(os.environ["RS_SPLIT"]); _vib = pats[os.environ.get("RS_PATCH", "03_vibraphone")][0]
++        _hv = [int(x) for x in os.environ.get("RS_HV", "").split(":") if x]      # track:block of a heavy strike
++        _hp = pats[os.environ.get("RS_HPATCH", "29_water_droplet_vibe")][0]
++        _re = int(os.environ.get("RS_RETRIG", "0"))
++
++        def s_frame(b):
++            tracks = {t: (_vib, 48 + t, 0.8) for t in range(_N)}
++            trig = tuple(range(_N)) if b == 1 or (_re and b % _re == 1) else ()
++            if _hv:
++                tracks[_hv[0]] = (_hp if b >= _hv[1] else _vib, 60, 1.0)
++                if b == _hv[1]:
++                    trig = trig + (_hv[0],)
++            return fsc_frame(sound, machines, tracks, trig=trig)
++        try:
++            rs_, ss_, os_, fs_ = scenario(int(os.environ.get("RS_NB", "8")), s_frame)
++        finally:
++            undo_counts()
++        raise SystemExit(f"SPLIT N={_N}: skips {ss_} over {os_} fin {fs_}")
+     try:
+-        rc, sc, oc, fc = scenario(20, c_frame)
++        rc, sc, oc, fc = scenario(int(os.environ.get("RS_NB", "20")), c_frame)
++        if os.environ.get("RS_ONLYC"):
++            raise SystemExit(f"C: skips {sc} over {oc} fin {fc}")
+         re_, se, oe, fe = scenario(16, e_frame)
+         rg, sg, og, fg = scenario(16, g_frame)
+         rg0, _, _, _ = scenario(16, lambda b: g_frame(b, alone=True))
+@@ -2181,6 +2328,13 @@ def _count_memory():
+     orig_r, orig_w = fx._dm_read, fx._dm_write
+ 
+     def rd(state, address, width, *a, **k):
++        if counts["on"] and fx.HOOKING:
++            _a = conc(address)
++            if _a is not None and (_a >= 0x80000000 or 0x20000000 <= _a < 0x20200000):
++                _k = ("hDDR" if _a >= 0x80000000 else "hL2")
++                counts[_k] = counts.get(_k, 0) + 1
++                _hp = counts.setdefault("hpc", {}); _hk = (state.pc_sw if hasattr(state, "pc_sw") else 0)
++                _hp[_hk] = _hp.get(_hk, 0) + (10 if _a >= 0x80000000 else 4)
+         if counts["on"] and not (counts.get("nohook") and fx.HOOKING):
+             g = region(address)
+             if g:
+@@ -2188,6 +2342,13 @@ def _count_memory():
+         return orig_r(state, address, width, *a, **k)
+ 
+     def wr(state, address, width, value):
++        if counts["on"] and fx.HOOKING:
++            _a = conc(address)
++            if _a is not None and (_a >= 0x80000000 or 0x20000000 <= _a < 0x20200000):
++                _k = ("hDDR" if _a >= 0x80000000 else "hL2")
++                counts[_k] = counts.get(_k, 0) + 1
++                _hp = counts.setdefault("hpc", {}); _hk = (state.pc_sw if hasattr(state, "pc_sw") else 0)
++                _hp[_hk] = _hp.get(_hk, 0) + (10 if _a >= 0x80000000 else 4)
+         if counts["on"] and not (counts.get("nohook") and fx.HOOKING):
+             g = region(address)
+             if g:
+@@ -9208,6 +9369,7 @@ def step_fprof(init, sound, machines) -> dict:
+     routine of fascia.asm: instructions, L2 and DDR accesses and the unit's cost (instructions + 0.95 (4 L2 + 10 DDR)),
+     less an idle FASCIA slot's. Prints the routines by cost: where the cycles go, the first input to any rewrite."""
+     counts, undo = _count_memory()
++    counts["nohook"] = bool(os.environ.get("FPROF_NOHOOK"))
+     fpn = os.environ.get("FPROF_PATCH", "01_tubular_bell")
+     fp = fsc_audition()[fpn][0]
+     n = int(os.environ.get("FPROF_N", 10))

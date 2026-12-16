@@ -1,0 +1,143 @@
+      HOOKS b=0 (the block before): hL2=0 hDDR=0 = 0 cycles; by pc {}
+      RS b=0 prev_end=0 LIMIT=0 HARD=0 SKIPS=0 KILLS=0 TAIL=0 PERIOD=0 KEPT=0
+      HOOKS b=1 (the block before): hL2=30324 hDDR=4656 = 151070 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 246, '0xbda400': 21153, '0xbddc00': 63775}
+      RS b=1 prev_end=384915 LIMIT=401040 HARD=500001 SKIPS=0 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=2 (the block before): hL2=32380 hDDR=5921 = 169857 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 82553}
+      RS b=2 prev_end=403230 LIMIT=401040 HARD=500001 SKIPS=1 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=3 (the block before): hL2=34073 hDDR=7026 = 185896 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 98593}
+      RS b=3 prev_end=403058 LIMIT=401040 HARD=500001 SKIPS=3 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=4 (the block before): hL2=35486 hDDR=7971 = 199488 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 112185}
+      RS b=4 prev_end=394484 LIMIT=401040 HARD=500001 SKIPS=6 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=5 (the block before): hL2=37106 hDDR=8975 = 214356 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 127053}
+      RS b=5 prev_end=474451 LIMIT=401040 HARD=500001 SKIPS=10 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=6 (the block before): hL2=38390 hDDR=10357 = 231417 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 144113}
+      RS b=6 prev_end=489766 LIMIT=401040 HARD=500001 SKIPS=15 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=7 (the block before): hL2=40172 hDDR=11363 = 246886 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 159582}
+      RS b=7 prev_end=501670 LIMIT=401040 HARD=500001 SKIPS=23 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=8 (the block before): hL2=41188 hDDR=12333 = 259273 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 171970}
+      RS b=8 prev_end=517442 LIMIT=401040 HARD=500001 SKIPS=38 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=9 (the block before): hL2=41991 hDDR=13507 = 272730 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 185427}
+      RS b=9 prev_end=507132 LIMIT=401040 HARD=500001 SKIPS=52 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=10 (the block before): hL2=43468 hDDR=14410 = 286174 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 198871}
+      RS b=10 prev_end=500113 LIMIT=401040 HARD=500001 SKIPS=67 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=11 (the block before): hL2=45051 hDDR=15375 = 300558 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 213255}
+      RS b=11 prev_end=494308 LIMIT=401040 HARD=500001 SKIPS=82 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=12 (the block before): hL2=46922 hDDR=16234 = 315025 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 227721}
+      RS b=12 prev_end=532287 LIMIT=401040 HARD=500001 SKIPS=97 KILLS=1 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=13 (the block before): hL2=48317 hDDR=17092 = 327769 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 240465}
+      RS b=13 prev_end=530645 LIMIT=401040 HARD=500001 SKIPS=112 KILLS=2 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=14 (the block before): hL2=48720 hDDR=18351 = 340551 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 253247}
+      RS b=14 prev_end=535325 LIMIT=401040 HARD=500001 SKIPS=127 KILLS=3 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=15 (the block before): hL2=50539 hDDR=19234 = 355046 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 267742}
+      RS b=15 prev_end=523378 LIMIT=401040 HARD=500001 SKIPS=142 KILLS=4 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=16 (the block before): hL2=51954 hDDR=20210 = 368924 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 281620}
+      RS b=16 prev_end=367034 LIMIT=401040 HARD=500001 SKIPS=158 KILLS=4 TAIL=0 PERIOD=666667 KEPT=8000
+      HOOKS b=17 (the block before): hL2=51968 hDDR=20081 = 367813 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 280510}
+      RS b=17 prev_end=529955 LIMIT=401040 HARD=500001 SKIPS=173 KILLS=5 TAIL=0 PERIOD=666667 KEPT=1
+      HOOKS b=18 (the block before): hL2=53635 hDDR=20110 = 374076 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 286772}
+      RS b=18 prev_end=540765 LIMIT=401040 HARD=500001 SKIPS=188 KILLS=6 TAIL=0 PERIOD=666667 KEPT=2
+      HOOKS b=19 (the block before): hL2=50733 hDDR=19758 = 360460 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 273157}
+      RS b=19 prev_end=536786 LIMIT=401040 HARD=500001 SKIPS=203 KILLS=7 TAIL=0 PERIOD=666667 KEPT=4
+      HOOKS b=0 (the block before): hL2=48205 hDDR=19886 = 352512 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 265208}
+      RS b=0 prev_end=0 LIMIT=0 HARD=0 SKIPS=0 KILLS=0 TAIL=0 PERIOD=0 KEPT=0
+      HOOKS b=1 (the block before): hL2=30474 hDDR=3766 = 143600 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 246, '0xbda400': 21153, '0xbddc00': 56305}
+      RS b=1 prev_end=273762 LIMIT=401040 HARD=500001 SKIPS=0 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=2 (the block before): hL2=21456 hDDR=8307 = 152004 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 16725, '0xbddc00': 69129}
+      RS b=2 prev_end=373910 LIMIT=401040 HARD=500001 SKIPS=14 KILLS=0 TAIL=0 PERIOD=666667 KEPT=fffc
+      HOOKS b=3 (the block before): hL2=21490 hDDR=8787 = 156447 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 69143}
+      RS b=3 prev_end=510224 LIMIT=401040 HARD=500001 SKIPS=27 KILLS=0 TAIL=0 PERIOD=666667 KEPT=fff8
+      HOOKS b=4 (the block before): hL2=26812 hDDR=8481 = 172852 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 85548}
+      RS b=4 prev_end=505133 LIMIT=401040 HARD=500001 SKIPS=40 KILLS=0 TAIL=0 PERIOD=666667 KEPT=fff0
+      HOOKS b=5 (the block before): hL2=26816 hDDR=8481 = 172866 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 85563}
+      RS b=5 prev_end=415988 LIMIT=401040 HARD=500001 SKIPS=54 KILLS=0 TAIL=0 PERIOD=666667 KEPT=ffe0
+      HOOKS b=6 (the block before): hL2=32138 hDDR=8175 = 189271 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 101968}
+      RS b=6 prev_end=414510 LIMIT=401040 HARD=500001 SKIPS=68 KILLS=0 TAIL=0 PERIOD=666667 KEPT=ffc0
+      HOOKS b=7 (the block before): hL2=32142 hDDR=8175 = 189286 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 101982}
+      RS b=7 prev_end=434121 LIMIT=401040 HARD=500001 SKIPS=82 KILLS=0 TAIL=0 PERIOD=666667 KEPT=ff80
+      HOOKS b=8 (the block before): hL2=37464 hDDR=7869 = 205691 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 118387}
+      RS b=8 prev_end=432657 LIMIT=401040 HARD=500001 SKIPS=96 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=9 (the block before): hL2=43724 hDDR=5109 = 203387 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 116083}
+      RS b=9 prev_end=438007 LIMIT=401040 HARD=500001 SKIPS=110 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=10 (the block before): hL2=46383 hDDR=4956 = 211582 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 124279}
+      RS b=10 prev_end=427158 LIMIT=401040 HARD=500001 SKIPS=124 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=11 (the block before): hL2=43724 hDDR=5109 = 203387 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 116083}
+      RS b=11 prev_end=437649 LIMIT=401040 HARD=500001 SKIPS=138 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=12 (the block before): hL2=46383 hDDR=4956 = 211582 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 124279}
+      RS b=12 prev_end=427183 LIMIT=401040 HARD=500001 SKIPS=152 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=13 (the block before): hL2=43724 hDDR=5109 = 203387 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 116083}
+      RS b=13 prev_end=437648 LIMIT=401040 HARD=500001 SKIPS=166 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=14 (the block before): hL2=46382 hDDR=4956 = 211579 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 124275}
+      RS b=14 prev_end=427187 LIMIT=401040 HARD=500001 SKIPS=180 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=15 (the block before): hL2=43724 hDDR=5109 = 203387 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 116083}
+      RS b=15 prev_end=437588 LIMIT=401040 HARD=500001 SKIPS=194 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=0 (the block before): hL2=46383 hDDR=4956 = 211582 cycles; by pc {'0x170280': 60710, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 255, '0xbda400': 21153, '0xbddc00': 124279}
+      RS b=0 prev_end=0 LIMIT=0 HARD=0 SKIPS=0 KILLS=0 TAIL=0 PERIOD=0 KEPT=0
+      HOOKS b=1 (the block before): hL2=24636 hDDR=3634 = 121395 cycles; by pc {'0x170280': 49327, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 534, '0xbda400': 20556, '0xbddc00': 45757, '0xbf1800': 36}
+      RS b=1 prev_end=282298 LIMIT=401040 HARD=500001 SKIPS=0 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=2 (the block before): hL2=27224 hDDR=4023 = 134213 cycles; by pc {'0x170280': 49327, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 20260, '0xbddc00': 54484, '0xbf1800': 4413}
+      RS b=2 prev_end=391019 LIMIT=401040 HARD=500001 SKIPS=0 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=3 (the block before): hL2=29107 hDDR=4241 = 142954 cycles; by pc {'0x170280': 49327, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 20556, '0xbddc00': 62983, '0xbf1800': 4359}
+      RS b=3 prev_end=507470 LIMIT=401040 HARD=500001 SKIPS=6 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=4 (the block before): hL2=30988 hDDR=4433 = 151453 cycles; by pc {'0x170280': 49327, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 20556, '0xbddc00': 71483, '0xbf1800': 4359}
+      RS b=4 prev_end=413295 LIMIT=401040 HARD=500001 SKIPS=8 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=5 (the block before): hL2=32869 hDDR=4625 = 159953 cycles; by pc {'0x170280': 49327, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 20556, '0xbddc00': 79983, '0xbf1800': 4359}
+      RS b=5 prev_end=416394 LIMIT=401040 HARD=500001 SKIPS=11 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=6 (the block before): hL2=34750 hDDR=4817 = 168453 cycles; by pc {'0x170280': 49327, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 20556, '0xbddc00': 88482, '0xbf1800': 4359}
+      RS b=6 prev_end=425325 LIMIT=401040 HARD=500001 SKIPS=15 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=7 (the block before): hL2=36631 hDDR=5009 = 176952 cycles; by pc {'0x170280': 49327, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 20556, '0xbddc00': 96982, '0xbf1800': 4359}
+      RS b=7 prev_end=433374 LIMIT=401040 HARD=500001 SKIPS=20 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=8 (the block before): hL2=38512 hDDR=5201 = 185452 cycles; by pc {'0x170280': 49327, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 20556, '0xbddc00': 105481, '0xbf1800': 4359}
+      RS b=8 prev_end=442174 LIMIT=401040 HARD=500001 SKIPS=26 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=9 (the block before): hL2=40393 hDDR=5393 = 193951 cycles; by pc {'0x170280': 49327, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 20556, '0xbddc00': 113981, '0xbf1800': 4359}
+      RS b=9 prev_end=450130 LIMIT=401040 HARD=500001 SKIPS=33 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=10 (the block before): hL2=42274 hDDR=5585 = 202451 cycles; by pc {'0x170280': 49327, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 20556, '0xbddc00': 122481, '0xbf1800': 4359}
+      RS b=10 prev_end=459008 LIMIT=401040 HARD=500001 SKIPS=41 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=11 (the block before): hL2=44155 hDDR=5777 = 210951 cycles; by pc {'0x170280': 49327, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 20556, '0xbddc00': 130980, '0xbf1800': 4359}
+      RS b=11 prev_end=466960 LIMIT=401040 HARD=500001 SKIPS=50 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=12 (the block before): hL2=46036 hDDR=5969 = 219450 cycles; by pc {'0x170280': 49327, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 20556, '0xbddc00': 139480, '0xbf1800': 4359}
+      RS b=12 prev_end=475684 LIMIT=401040 HARD=500001 SKIPS=60 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=13 (the block before): hL2=47917 hDDR=6161 = 227950 cycles; by pc {'0x170280': 49327, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 20556, '0xbddc00': 147979, '0xbf1800': 4359}
+      RS b=13 prev_end=483686 LIMIT=401040 HARD=500001 SKIPS=71 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=14 (the block before): hL2=50575 hDDR=6016 = 236214 cycles; by pc {'0x170280': 49327, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 20556, '0xbddc00': 156243, '0xbf1800': 4359}
+      RS b=14 prev_end=473835 LIMIT=401040 HARD=500001 SKIPS=82 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=15 (the block before): hL2=47919 hDDR=6161 = 227957 cycles; by pc {'0x170280': 49327, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 20556, '0xbddc00': 147987, '0xbf1800': 4359}
+      RS b=15 prev_end=484185 LIMIT=401040 HARD=500001 SKIPS=93 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=0 (the block before): hL2=47919 hDDR=6161 = 227957 cycles; by pc {'0x170280': 49327, '0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 20556, '0xbddc00': 147987, '0xbf1800': 4359}
+      RS b=0 prev_end=0 LIMIT=0 HARD=0 SKIPS=0 KILLS=0 TAIL=0 PERIOD=0 KEPT=0
+      HOOKS b=1 (the block before): hL2=107 hDDR=2497 = 22858 cycles; by pc {'0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 534, '0xbda400': 16966, '0xbddc00': 136, '0xbf1800': 36}
+      RS b=1 prev_end=80048 LIMIT=401040 HARD=500001 SKIPS=0 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=2 (the block before): hL2=751 hDDR=2694 = 26949 cycles; by pc {'0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 16671, '0xbddc00': 136, '0xbf1800': 4413}
+      RS b=2 prev_end=70713 LIMIT=401040 HARD=500001 SKIPS=0 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=3 (the block before): hL2=753 hDDR=2720 = 27190 cycles; by pc {'0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 16966, '0xbddc00': 136, '0xbf1800': 4359}
+      RS b=3 prev_end=71449 LIMIT=401040 HARD=500001 SKIPS=0 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=4 (the block before): hL2=753 hDDR=2720 = 27190 cycles; by pc {'0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 16966, '0xbddc00': 136, '0xbf1800': 4359}
+      RS b=4 prev_end=71398 LIMIT=401040 HARD=500001 SKIPS=0 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=5 (the block before): hL2=753 hDDR=2720 = 27190 cycles; by pc {'0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 16966, '0xbddc00': 136, '0xbf1800': 4359}
+      RS b=5 prev_end=71398 LIMIT=401040 HARD=500001 SKIPS=0 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=6 (the block before): hL2=753 hDDR=2720 = 27190 cycles; by pc {'0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 16966, '0xbddc00': 136, '0xbf1800': 4359}
+      RS b=6 prev_end=71438 LIMIT=401040 HARD=500001 SKIPS=0 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=7 (the block before): hL2=753 hDDR=2720 = 27190 cycles; by pc {'0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 16966, '0xbddc00': 136, '0xbf1800': 4359}
+      RS b=7 prev_end=71526 LIMIT=401040 HARD=500001 SKIPS=0 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=8 (the block before): hL2=753 hDDR=2720 = 27190 cycles; by pc {'0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 16966, '0xbddc00': 136, '0xbf1800': 4359}
+      RS b=8 prev_end=71526 LIMIT=401040 HARD=500001 SKIPS=0 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=9 (the block before): hL2=753 hDDR=2720 = 27190 cycles; by pc {'0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 16966, '0xbddc00': 136, '0xbf1800': 4359}
+      RS b=9 prev_end=71526 LIMIT=401040 HARD=500001 SKIPS=0 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=10 (the block before): hL2=753 hDDR=2720 = 27190 cycles; by pc {'0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 16966, '0xbddc00': 136, '0xbf1800': 4359}
+      RS b=10 prev_end=71524 LIMIT=401040 HARD=500001 SKIPS=0 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=11 (the block before): hL2=753 hDDR=2720 = 27190 cycles; by pc {'0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 16966, '0xbddc00': 136, '0xbf1800': 4359}
+      RS b=11 prev_end=71526 LIMIT=401040 HARD=500001 SKIPS=0 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=12 (the block before): hL2=753 hDDR=2720 = 27190 cycles; by pc {'0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 16966, '0xbddc00': 136, '0xbf1800': 4359}
+      RS b=12 prev_end=71402 LIMIT=401040 HARD=500001 SKIPS=0 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=13 (the block before): hL2=753 hDDR=2720 = 27190 cycles; by pc {'0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 16966, '0xbddc00': 136, '0xbf1800': 4359}
+      RS b=13 prev_end=71398 LIMIT=401040 HARD=500001 SKIPS=0 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=14 (the block before): hL2=753 hDDR=2720 = 27190 cycles; by pc {'0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 16966, '0xbddc00': 136, '0xbf1800': 4359}
+      RS b=14 prev_end=71398 LIMIT=401040 HARD=500001 SKIPS=0 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+      HOOKS b=15 (the block before): hL2=753 hDDR=2720 = 27190 cycles; by pc {'0x1c944c': 4608, '0x1c99d3': 288, '0xb80345': 288, '0xbd8800': 543, '0xbda400': 16966, '0xbddc00': 136, '0xbf1800': 4359}
+      RS b=15 prev_end=71398 LIMIT=401040 HARD=500001 SKIPS=0 KILLS=0 TAIL=0 PERIOD=666667 KEPT=0
+    rstress: {'skips': {'C': 218, 'E': 208, 'G': 104}, 'our_end_over_P': {'C': 0.802, 'E': 0.641, 'G': 0.726}, 'oneshot_same_as_alone': True, 'oneshot_blocks_heard': 14, 'memory_clock_scale': 0.9}
+  PASS  C (16 FASCIA voices, every control random every block), E (a retrigger every block beside 15 voices), G and G0: every block returns
+  FAIL  in C, E and G, our voices done by 0.8 of the frame (the guard leaves voices out instead)
+  PASS  with time short, voices are left out and counted (C and G)
+  PASS  every track buffer finite, no NaN, in C, E and G
+  PASS  G: the ONESHOT's output is, block for block, its output alone (G0): never left out
+  FAIL  (176 s; report: out/waverider/m5_report.json)

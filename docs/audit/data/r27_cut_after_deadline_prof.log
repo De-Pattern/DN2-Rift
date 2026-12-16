@@ -1,0 +1,17 @@
+        PROF b=5 total 415669
+          (elsewhere)                                    375265  instr  141723  L2    158  DDR 25886
+          fascia:wr_fsc                                   15669  instr    7811  L2    163  DDR   808
+          fascia:rt:run                                   10608  instr    8963  L2    457  DDR     0
+          fascia:rt:click                                  3455  instr    1843  L2    448  DDR     0
+          fascia:sub:vgauss                                3417  instr    2496  L2    256  DDR     0
+          fascia:rt:coeffs                                 2243  instr    1977  L2     74  DDR     0
+          fascia:sub:gbefore2                              1335  instr    1148  L2     52  DDR     0
+          fascia:sub:fdl                                   1146  instr     758  L2    108  DDR     0
+          fascia:rt:run_body                               1069  instr     965  L2     29  DDR     0
+          fascia:rt:run_driven                              640  instr     511  L2     36  DDR     0
+          fascia:sub:half                                   552  instr     552  L2      0  DDR     0
+          fascia:sub:gafters                                169  instr     135  L2      7  DDR     1
+          fascia:sub:exp2                                    32  instr      32  L2      0  DDR     0
+          fascia:sub:recip                                   32  instr      32  L2      0  DDR     0
+          fascia:sub:fl                                      32  instr      32  L2      0  DDR     0
+SPLIT N=16: skips 82 over 0.43929728035135984 fin True

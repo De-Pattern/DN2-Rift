@@ -1,0 +1,74 @@
+diff --git a/src/dnfw/fascia/program.py b/src/dnfw/fascia/program.py
+index dafff55e..4f0cd4fc 100644
+--- a/src/dnfw/fascia/program.py
++++ b/src/dnfw/fascia/program.py
+@@ -2776,29 +2776,36 @@ class FP(Gen):
+         else:
+             self.iflag(ci("excdone"), lambda: clk_done(maybe))
+         # the click, straight to the output
+-        self.iflag(V("clk"), lambda: (self.ld(0, ck("k")), self.ld(1, ck("len")),
+-                                      p.if_(0, "LT", 1, lambda: self.rt("click", lambda: self.click()), kind="i")))
+-        # the DC block
+-        self.set(c("x1"), V("dc_x"))
+-        self.set(c("y1"), V("dc_y"))
+-
+-        def dc():
+-            self.set(c("y1"), (J("Y") - c("x1")) + Kc(kf("DC_A")) * c("y1"))
+-            self.set(c("x1"), J("Y"))
+-            self.set(J("Z"), c("y1"))
+-        self.jloop(dc)
+-        self.set(V("dc_x"), c("x1"))
+-        self.set(V("dc_y"), c("y1"))
+-        self.flushw(V("dc_y"))
+-        # the level guard
+-        self.peak_of("Z", "pk")
+-        self.cmp(c("pk"), "GT", V("lim"), lambda: self.set(V("lim"), c("pk")),
+-                 lambda: self.set(V("lim"), V("lim") * Kc(kf("LIM_KR"))))
+-
+-        def guard():
+-            self.set(c("tmp0"), Kc(kf("LIM_TH")) * recip(V("lim")))
+-            self.jloop(lambda: self.set(J("Z"), J("Z") * c("tmp0")))
+-        self.cmp(V("lim"), "GT", kf("LIM_TH"), guard)
++        # (audit trial, report 26: on a block the deadline met, died() below overwrites Z with the fade from zl, so the
++        # click, the DC block and the level guard are skipped: DEAD_SKIP_OUT)
++        def _out_stages():
++            self.iflag(V("clk"), lambda: (self.ld(0, ck("k")), self.ld(1, ck("len")),
++                                          p.if_(0, "LT", 1, lambda: self.rt("click", lambda: self.click()), kind="i")))
++            # the DC block
++            self.set(c("x1"), V("dc_x"))
++            self.set(c("y1"), V("dc_y"))
++
++            def dc():
++                self.set(c("y1"), (J("Y") - c("x1")) + Kc(kf("DC_A")) * c("y1"))
++                self.set(c("x1"), J("Y"))
++                self.set(J("Z"), c("y1"))
++            self.jloop(dc)
++            self.set(V("dc_x"), c("x1"))
++            self.set(V("dc_y"), c("y1"))
++            self.flushw(V("dc_y"))
++            # the level guard
++            self.peak_of("Z", "pk")
++            self.cmp(c("pk"), "GT", V("lim"), lambda: self.set(V("lim"), c("pk")),
++                     lambda: self.set(V("lim"), V("lim") * Kc(kf("LIM_KR"))))
++
++            def guard():
++                self.set(c("tmp0"), Kc(kf("LIM_TH")) * recip(V("lim")))
++                self.jloop(lambda: self.set(J("Z"), J("Z") * c("tmp0")))
++            self.cmp(V("lim"), "GT", kf("LIM_TH"), guard)
++        if DEADLINE and DEAD_SKIP_OUT and not p.run:
++            self.icmp(V("dead"), "EQ", 0, _out_stages)
++        else:
++            _out_stages()
+         self.post_gate()                        # RIFT v0.58 (F30): the post stage tested at its own last cost
+ 
+         def rel():                              # RIFT v0.39: a bounded voice released: its fade
+@@ -4135,6 +4142,9 @@ FP_CHOICES = ("TYPA", "TYPB", "BODA", "BODB", "CTYP", "XMOD")      # v0.60: what
+ FP_ONS = ("DUST", "TZFM", "CLIK", "FDBK", "BUZZ", "WATR")          # and the stages that switch on from 0
+ 
+ 
++import os as _os
++DEAD_SKIP_OUT = bool(_os.environ.get('DEAD_SKIP_OUT'))
++
+ def panel_fp(p, t_word: int) -> None:
+     """v0.60 (REVIEW-v0.60 G-B1; the second pass's 2G-B1/2G-B2): guard.FPW = slot t's patch, as far as a strike's weight
+     goes: each of FP_CHOICES as the option it picks ((knob n) >> 7, the model's choice(), so an LFO's wobble inside an

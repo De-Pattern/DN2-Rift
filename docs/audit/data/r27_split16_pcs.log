@@ -1,0 +1,30 @@
+          PC bddc00    85880 instr      1 L2   9753 DDR  5641  fascia wr_fsc.: | R0 = 0x3f800000;
+          PC 170280    60711 instr      1 L2  15584 DDR   512  ?
+          PC bd98b2    40960 instr   4096 L2      0 DDR  4096  ?
+          PC bda400    21449 instr      1 L2     48 DDR  2364  perc wr_perc.: | DM(0x2dde00) = R0;
+          PC 1c3156     9217 instr      1 L2      0 DDR  1024  ?
+          PC b80c60     5760 instr    576 L2      0 DDR   576  ?
+          PC b813b2     5700 instr    570 L2      0 DDR   570  ?
+          PC b813be     5700 instr    570 L2      0 DDR   570  ?
+          PC b80c54     5184 instr    576 L2      0 DDR   512  ?
+          PC be066d     5120 instr    512 L2      0 DDR   512  fascia wr_fs_loop_499.: | R0 = DM(I1, M6);
+          PC 1c9b1b     4960 instr    496 L2      0 DDR   496  ?
+          PC 1c253f     4960 instr    496 L2      0 DDR   496  ?
+          PC b8255f     4864 instr    256 L2      0 DDR   512  ?
+          PC b82562     4864 instr    256 L2      0 DDR   512  ?
+          PC b8269c     4864 instr    256 L2      0 DDR   512  ?
+          PC b8269f     4864 instr    256 L2      0 DDR   512  ?
+          PC 1cdbe1     4800 instr    480 L2      0 DDR   480  ?
+          PC 1cdbe4     4800 instr    480 L2      0 DDR   480  ?
+          PC b823e1     4800 instr    480 L2      0 DDR   480  ?
+          PC b8240a     4800 instr    480 L2      0 DDR   480  ?
+          PC 1c944c     4609 instr      1 L2      0 DDR   512  ?
+          PC bd98b3     4096 instr   4096 L2      0 DDR     0  ?
+          PC bd98b4     4096 instr   4096 L2      0 DDR     0  ?
+          PC be0541     2560 instr    256 L2      0 DDR   256  fascia wr_fs_loop_477.: | DM(I4, M6) = F8;
+          PC be0543     2560 instr    256 L2      0 DDR   256  fascia wr_fs_loop_477.: | DM(I4, M6) = F8;
+          PC b804dc     2560 instr    256 L2      0 DDR   256  ?
+          PC b804e5     2560 instr    256 L2      0 DDR   256  ?
+          PC b82ab1     2560 instr    256 L2      0 DDR   256  ?
+          PC b82ab3     2560 instr    256 L2      0 DDR   256  ?
+          PC b82ac7     2560 instr    256 L2      0 DDR   256  ?

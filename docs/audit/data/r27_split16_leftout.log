@@ -1,0 +1,118 @@
+
+step 3s: the stress test (the clock made to move)
+      RS b=0 prev_end=0 LIMIT=0 HARD=0 SKIPS=0 KILLS=0 TAIL=0 PERIOD=0 KEPT=0
+      RS b=1 prev_end=141294 LIMIT=255414 HARD=297081 SKIPS=0 KILLS=0 TAIL=327920 PERIOD=666667 KEPT=0
+      RS b=2 prev_end=212684 LIMIT=255414 HARD=297081 SKIPS=15 KILLS=0 TAIL=327920 PERIOD=666667 KEPT=fffe
+      RS b=3 prev_end=295761 LIMIT=255414 HARD=297081 SKIPS=29 KILLS=0 TAIL=327920 PERIOD=666667 KEPT=fff8
+        CLK b=3 pc=bf25ad c=49407 n=23626 L2=804 DDR=2543
+        CLK b=3 pc=bf4193 c=54634 n=28561 L2=885 DDR=2543
+        CLK b=3 pc=bf0ba4 c=137548 n=29712 L2=8877 DDR=8431
+        CLK b=3 pc=bf0dce c=209272 n=88762 L2=11340 DDR=8854
+        CLK b=3 pc=bf0ba4 c=209942 n=89375 L2=11351 DDR=8856
+        CLK b=3 pc=bf0dce c=281692 n=148451 L2=13814 DDR=9279
+        CLK b=3 pc=bf0ba4 c=282367 n=149068 L2=13825 DDR=9281
+        CLK b=3 pc=bf0ba4 c=283568 n=149918 L2=13840 DDR=9314
+        CLK b=3 pc=bf0ba4 c=284773 n=150772 L2=13855 DDR=9347
+        CLK b=3 pc=bf0ba4 c=285974 n=151622 L2=13870 DDR=9380
+        CLK b=3 pc=bf0ba4 c=287179 n=152476 L2=13885 DDR=9413
+        CLK b=3 pc=bf0ba4 c=288380 n=153326 L2=13900 DDR=9446
+        CLK b=3 pc=bf0ba4 c=289585 n=154180 L2=13915 DDR=9479
+        CLK b=3 pc=bf0ba4 c=290786 n=155030 L2=13930 DDR=9512
+        CLK b=3 pc=bf0ba4 c=291991 n=155884 L2=13945 DDR=9545
+        CLK b=3 pc=bf0ba4 c=293192 n=156734 L2=13960 DDR=9578
+        CLK b=3 pc=bf0ba4 c=294397 n=157588 L2=13975 DDR=9611
+        CLK b=3 pc=bf0ba4 c=295218 n=158069 L2=13987 DDR=9644
+        CLK b=3 pc=bf0ba4 c=296070 n=158563 L2=14004 DDR=9677
+        CLK b=3 pc=bf0ba4 c=296922 n=159057 L2=14021 DDR=9710
+        CLK b=3 pc=be05a4 c=297636 n=159432 L2=14035 DDR=9742
+      RS b=4 prev_end=297636 LIMIT=255414 HARD=297081 SKIPS=43 KILLS=0 TAIL=327920 PERIOD=666667 KEPT=ffe0
+        CLK b=4 pc=bf25ad c=320958 n=24140 L2=932 DDR=2607
+        CLK b=4 pc=bf4193 c=326184 n=29075 L2=1013 DDR=2607
+        CLK b=4 pc=bf0ba4 c=414193 n=30226 L2=11035 DDR=8249
+        CLK b=4 pc=bf0ba4 c=415394 n=31076 L2=11050 DDR=8282
+        CLK b=4 pc=bf0ba4 c=416599 n=31930 L2=11065 DDR=8315
+        CLK b=4 pc=bf0ba4 c=417800 n=32780 L2=11080 DDR=8348
+        CLK b=4 pc=bf0ba4 c=419005 n=33634 L2=11095 DDR=8381
+        CLK b=4 pc=bf0ba4 c=420206 n=34484 L2=11110 DDR=8414
+        CLK b=4 pc=bf0ba4 c=421411 n=35338 L2=11125 DDR=8447
+        CLK b=4 pc=bf0ba4 c=422612 n=36188 L2=11140 DDR=8480
+        CLK b=4 pc=bf0ba4 c=423817 n=37042 L2=11155 DDR=8513
+        CLK b=4 pc=bf0ba4 c=425018 n=37892 L2=11170 DDR=8546
+        CLK b=4 pc=bf0ba4 c=426223 n=38746 L2=11185 DDR=8579
+        CLK b=4 pc=bf0ba4 c=427044 n=39227 L2=11197 DDR=8612
+        CLK b=4 pc=bf0ba4 c=427897 n=39722 L2=11214 DDR=8645
+        CLK b=4 pc=bf0ba4 c=428752 n=40219 L2=11231 DDR=8678
+        CLK b=4 pc=bf0ba4 c=429606 n=40715 L2=11248 DDR=8711
+        CLK b=4 pc=bf0ba4 c=430461 n=41211 L2=11265 DDR=8744
+        CLK b=4 pc=be05a4 c=431198 n=41614 L2=11278 DDR=8776
+      RS b=5 prev_end=431198 LIMIT=255414 HARD=297081 SKIPS=59 KILLS=0 TAIL=327920 PERIOD=666667 KEPT=ffe0
+        CLK b=5 pc=bf25ad c=320886 n=24068 L2=932 DDR=2607
+        CLK b=5 pc=bf4193 c=326112 n=29003 L2=1013 DDR=2607
+        CLK b=5 pc=bf0ba4 c=414121 n=30154 L2=11035 DDR=8249
+        CLK b=5 pc=bf0ba4 c=415322 n=31004 L2=11050 DDR=8282
+        CLK b=5 pc=bf0ba4 c=416527 n=31858 L2=11065 DDR=8315
+        CLK b=5 pc=bf0ba4 c=417728 n=32708 L2=11080 DDR=8348
+        CLK b=5 pc=bf0ba4 c=418933 n=33562 L2=11095 DDR=8381
+        CLK b=5 pc=bf0ba4 c=420134 n=34412 L2=11110 DDR=8414
+        CLK b=5 pc=bf0ba4 c=421339 n=35266 L2=11125 DDR=8447
+        CLK b=5 pc=bf0ba4 c=422540 n=36116 L2=11140 DDR=8480
+        CLK b=5 pc=bf0ba4 c=423745 n=36970 L2=11155 DDR=8513
+        CLK b=5 pc=bf0ba4 c=424946 n=37820 L2=11170 DDR=8546
+        CLK b=5 pc=bf0ba4 c=426151 n=38674 L2=11185 DDR=8579
+        CLK b=5 pc=bf0ba4 c=426972 n=39155 L2=11197 DDR=8612
+        CLK b=5 pc=bf0ba4 c=427826 n=39651 L2=11214 DDR=8645
+        CLK b=5 pc=bf0ba4 c=428682 n=40149 L2=11231 DDR=8678
+        CLK b=5 pc=bf0ba4 c=429560 n=40672 L2=11247 DDR=8711
+        CLK b=5 pc=bf0ba4 c=430437 n=41195 L2=11263 DDR=8744
+        CLK b=5 pc=be05a4 c=431175 n=41598 L2=11276 DDR=8776
+      RS b=6 prev_end=431175 LIMIT=255414 HARD=297081 SKIPS=75 KILLS=0 TAIL=327920 PERIOD=666667 KEPT=ffe0
+        PROF b=3 total 749943
+          (elsewhere)                                    461753  instr  160509  L2  16004  DDR 27070
+          fascia:wr_fsc                                  109790  instr   16664  L2   8226  DDR  7057
+          perc:wr_perc                                    29109  instr    4057  L2    804  DDR  2462
+          fascia:rt:run_body                              23234  instr   21780  L2    404  DDR     0
+          fascia:rt:coeffs                                16847  instr   13420  L2    952  DDR     0
+          fascia:rt:body_init                             16380  instr   10296  L2   1340  DDR   140
+          fascia:rt:run                                   13924  instr   12592  L2    370  DDR     0
+          fascia:rt:gen                                   12040  instr   10888  L2      0  DDR   128
+          fascia:rt:exc_block                              8698  instr    5948  L2    764  DDR     0
+          fascia:sub:exp2                                  8592  instr    8592  L2      0  DDR     0
+          fascia:sub:tab                                   8064  instr    4608  L2      0  DDR   384
+          smp:wr_smp                                       7460  instr    7160  L2     81  DDR     1
+          fascia:sub:ggauss                                4992  instr    4992  L2      0  DDR     0
+          fascia:rt:post                                   3890  instr    3610  L2     78  DDR     0
+          fascia:sub:vgauss                                3417  instr    2496  L2    256  DDR     0
+          fascia:sub:vbi                                   3353  instr    2432  L2    256  DDR     0
+          fascia:sub:tanh                                  2944  instr    2944  L2      0  DDR     0
+          fascia:sub:fpw                                   2263  instr    2263  L2      0  DDR     0
+          fascia:sub:gbefore2                              1631  instr    1426  L2     57  DDR     0
+          fascia:sub:cosp                                  1360  instr    1360  L2      0  DDR     0
+          fascia:sub:expm1                                 1280  instr    1280  L2      0  DDR     0
+          fascia:sub:sinp                                  1224  instr    1224  L2      0  DDR     0
+          fascia:rt:gen_init                               1115  instr     496  L2    172  DDR     0
+          fascia:sub:fl                                    1104  instr    1104  L2      0  DDR     0
+          fascia:rt:bctl                                    887  instr     844  L2     12  DDR     0
+          fascia:sub:fpo                                    858  instr     858  L2      0  DDR     0
+          fascia:sub:half                                   782  instr     782  L2      0  DDR     0
+          fascia:sub:frac                                   576  instr     576  L2      0  DDR     0
+          fascia:rt:mix                                     482  instr     482  L2      0  DDR     0
+          fascia:rt:exc_init                                479  instr     220  L2     72  DDR     0
+        PROF b=4 total 613642
+          (elsewhere)                                    461817  instr  160573  L2  16004  DDR 27070
+          fascia:wr_fsc                                  108469  instr   12268  L2  10020  DDR  6681
+          perc:wr_perc                                    30732  instr    4643  L2    932  DDR  2526
+          smp:wr_smp                                       7460  instr    7160  L2     81  DDR     1
+          fascia:sub:fpw                                   1915  instr    1915  L2      0  DDR     0
+          fascia:sub:gbefore2                              1786  instr    1556  L2     64  DDR     0
+          fascia:sub:half                                   736  instr     736  L2      0  DDR     0
+          fascia:sub:fpo                                    726  instr     726  L2      0  DDR     0
+        PROF b=5 total 612523
+          (elsewhere)                                    460649  instr  159405  L2  16004  DDR 27070
+          fascia:wr_fsc                                  108440  instr   12254  L2  10016  DDR  6681
+          perc:wr_perc                                    30732  instr    4643  L2    932  DDR  2526
+          smp:wr_smp                                       7460  instr    7160  L2     81  DDR     1
+          fascia:sub:fpw                                   1915  instr    1915  L2      0  DDR     0
+          fascia:sub:gbefore2                              1863  instr    1626  L2     66  DDR     0
+          fascia:sub:half                                   736  instr     736  L2      0  DDR     0
+          fascia:sub:fpo                                    726  instr     726  L2      0  DDR     0
+SPLIT N=16: skips 91 over 0.6468326765836617 fin True
