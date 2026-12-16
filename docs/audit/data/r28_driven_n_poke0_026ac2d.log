@@ -1,0 +1,10 @@
+      .. block 0: 172546 instructions; n as entered 0
+      .. block 1: 172324 instructions; n as entered 0
+      .. block 2: 264977 instructions; n as entered 0
+      .. block 3: 243205 instructions; n as entered 24
+      .. block 4: 242713 instructions; n as entered 24
+      .. block 5: 242730 instructions; n as entered 24
+    p.loop_r(9, None, mq, one=12)
+  File "/home/claude/dn2/rift/src/dnfw/perc/dsl.py", line 517, in loop_r
+    assert s32(self.r[counter]) > 0, "loop_r: a count of 0 or less would run 2^32 times"
+AssertionError: loop_r: a count of 0 or less would run 2^32 times

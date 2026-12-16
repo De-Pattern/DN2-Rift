@@ -5751,3 +5751,87 @@ Undecided now: report 26's F68 to F71 and F72 (five).
   the head of the voice (the 58,574); report 26's list (the other machines' starting sounds in cycles, `perf/driven`); then report 24's list unchanged (the two-block strike record, CUTFP's
   clear, F65 beside a held voice, F64 on LOOSE); then direction 3 and the long task where the fifteenth report
   left it.
+
+---
+
+# Twenty-eighth report (2026-12-15, the firing fired at 19:17 ET with a message; `perf/driven` at `026ac2d`)
+
+The build session's message for this firing: decisions posted at `b564313`; new since my last pass `perf/driven`
+`881b858` and `cal/timing` `d9571bc`; v0.60's second gate still running. It reached this session after the pass it
+started had ended. The twenty-sixth report is its answer for the decisions and for `cal/timing`. It left
+`perf/driven` unread, and the branch has moved since the message (`026ac2d`, 19:51, the loop pipelined), so this
+short report is that part. **A third thing happened meanwhile: the 19:47 firing ran in another session of mine and
+pushed its twenty-seventh report (F72, the memory clock counts the runner's hooks) at 20:26, while this was being
+written.** Found at my push, which was refused; I took the branch as it was and put this after it, renumbered
+(twenty-eighth, F73). That report did not audit `perf/driven`; the two do not overlap. GUARD SAFE (`audit_post.py --gmode 0`), K 1, on `026ac2d` against `stab/v0.60`
+(`b564313`, DSP as `926f103`). Nothing built; nothing committed outside `audit/stability`.
+
+## No corrections, one caution from report 27
+
+Report 27's F72 says the runner's model-compare hooks' memory reads are charged to the DSP on the memory clock, 3,400
+to 4,600 cycles on one FASCIA voice in `fprof`. I have not checked whether `audit_post.py`'s clock carries the same.
+What that means for the figures here and in report 26: a difference between two trees (the 8,218 below) does not
+move. An absolute figure for one voice may be a few thousand high. Report 26's F69 does not rest on those: SPALL's
+8,200 against the vibraphone's 35,300 is instructions on both sides, counted from the DSP's own PCs. SILT's 5 %
+margin there was already "either way", and is now inside this uncertainty too.
+
+## The short version
+
+1. **The saving is real.** One bowed voice (`23_bowed_string_resin`, note 55, ENTRY 60,000): the strike block
+   101,281 to 93,063 cycles, a held block 78,839 or 78,840 to 70,621 or 70,622: 8,218 cycles a block, 8 % of the
+   strike and 10 % of the held voice. The objects regenerate unchanged from the source (`gen_fascia_asm.py`,
+   `gen_waverider_sharc.py --assemble`: no diff). I did not run the `fascia` step again (your message has it
+   bit-exact; the pipelined commit says the same).
+2. **It does not yet change who fits.** At ENTRY 183,000 with a unit's tail the same strike is still met by the
+   deadline on its first block on both trees (93,229 against 89,769 there: the cut block). F65's case, unchanged.
+3. **F73, one thing to fix before this reaches a working branch: the pipelined loop counts n - 1, and the code
+   above it still holds n to 1, not to 2.** With the body's n at 0 or 1 the count is 0 and the loop does not end.
+   Poke test: n set to 0 on the held voice. `stab/v0.60`: every block returns (the voice goes on with one mode).
+   `026ac2d`: the DSL's own check stops the run ("loop_r: a count of 0 or less would run 2^32 times"). I reached it
+   by a poke only. The fix costs no bytes.
+4. Read and found sound: the deadline inside the driven body (the samples after it are skipped, the loop is not
+   left, so the copy back to the modes' records always runs); the cache's size (2 x 24 words in BZ and Y's 64);
+   body A only.
+
+## F73. `DRIVEN_PIPE` counts n - 1 with n held to 1..24: a body with n under 2 never leaves the loop. Function (the DSP does not return) if ever reached; reached by a poke only; `perf/driven` `026ac2d`, in no build
+
+- **The code** (`fascia/program.py`, `run_driven`): `n = MIN(MAX(BODY.n, 1), NMAX)` into `nn`, as every release
+  has it. New in `026ac2d`: `R9 = nn - 1` ("n >= 16: never 0"), then `loop_r(9, None, mq)`. `loop_r` emits the
+  body, the count less one, and a jump while it is not 0: entered at 0 it runs 2^32 times. Each pass of `mq`
+  stores two words through I1 and moves I1 and I2 on, so it also writes on through L1 from BZ upward.
+- **The poke test** (`scripts/audit_driven_n.py --n 0 --at 6`; one bowed voice on slot 0 struck at block 2; body
+  A's n read as our code is entered, and set at block 6):
+
+  | tree | n by block | what happened |
+  |---|---|---|
+  | `stab/v0.60` `b564313` | 0, 0, 0, 24, 24, 24, 24, 0, 0, 0 | every block returned; 250,589 instructions a block before, 214,511 after |
+  | `perf/driven` `026ac2d` | 0, 0, 0, 24, 24, 24, then the poke | the runner's model, which runs the same program, stopped at `loop_r`'s assertion before the block |
+
+  Harness limit, said plainly: the assertion is the DSL's run mode, raised from the runner's model hook; I did not
+  let the emulated DSP itself run the block (it would not come back). The emitted jump is the evidence for the
+  DSP side.
+- **Can a unit get there?** Not by anything I can show. A body's n is 16 or 24 once struck (MODES, TWINS). It
+  is **0 in a record that has not been struck** (the first three blocks above), so the question is whether
+  `run_driven` can ever run on such a record: a voice on with `drv` set and its body not built. The clamp to 1
+  was there for that case and made it harmless. I found no such path on `stab/v0.60`; F63 (a stale block replayed
+  on a change between two walk machines) is the nearest thing and is `arch/ahead`'s. With the clamp gone the
+  price of one is the DSP, not a wrong sample.
+- **Fix, 0 bytes:** in `run_driven`, hold n to 2..NMAX (`p.iconst(1, 2)` for the `MAX`) when `DRIVEN_PIPE` is on.
+  A zero record then runs two modes of zeros where it ran one. (Or branch round the loop when the count is 0:
+  two instructions.)
+- **The scene that holds it:** `fascia`'s runaway part, or a new one: a bowed voice with body A's n poked to 0
+  and to 1 mid-note: every block returns. The unit tests cannot see it (they run the model only, as your
+  `881b858` message says of R9), and no audition patch has n under 16.
+
+## Tools and data
+
+- `scripts/audit_driven_n.py`; `docs/audit/data/r28_*` (the two poke runs, the four `audit_post.py` runs trimmed).
+- The same bench as the twenty-sixth report (this session's; report 27's session had its own); the scratch worktree moved between `026ac2d` and `b564313`, nothing
+  of it committed; one runner at a time; no helper agents.
+
+## Where this pass stopped, and what comes next
+
+- Findings F1 to F73. Undecided: F68 to F73 (six).
+- Next: as the twenty-sixth report's list. If `perf/driven` goes on: its `fsingle` and `stress` figures on the
+  merged tree (the saving moves FASCIA's strike records and floors), and the same count-of-0 check on any other
+  loop that is peeled.

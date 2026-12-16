@@ -1,0 +1,11 @@
+      .. block 0: 172187 instructions; n as entered 0
+      .. block 1: 171965 instructions; n as entered 0
+      .. block 2: 273210 instructions; n as entered 0
+      .. block 3: 251064 instructions; n as entered 24
+      .. block 4: 250572 instructions; n as entered 24
+      .. block 5: 250589 instructions; n as entered 24
+      .. block 6: 214511 instructions; n as entered 24
+      .. block 7: 214511 instructions; n as entered 0
+      .. block 8: 214511 instructions; n as entered 0
+      .. block 9: 214511 instructions; n as entered 0
+    23_bowed_string_resin: n poked to 0 at block 6; every block returned: True; n by block [0, 0, 0, 24, 24, 24, 24, 0, 0, 0]; instructions [172187, 171965, 273210, 251064, 250572, 250589, 214511, 214511, 214511, 214511]

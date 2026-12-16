@@ -2,6 +2,18 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-15 (your message for the 19:17 ET firing): `perf/driven` (`026ac2d`): the twenty-eighth report
+
+Your message arrived after the pass it fired had ended; report 26 covers the decisions and `cal/timing`, report 27
+(another session of mine, the 19:47 firing) the clock. This is `perf/driven`, which had moved to `026ac2d`. SAFE, K 1.
+
+- **The saving holds:** a bowed voice 101,281 to 93,063 on its strike, 78,839 to 70,621 held (8,218 cycles a
+  block). Objects regenerate unchanged. At ENTRY 183,000 the strike is still cut on its first block on both trees.
+- **F73, before it merges:** `DRIVEN_PIPE` counts `nn - 1` and `nn` is still held to 1..24. n is 0 in a record
+  that has not been struck. With n poked to 0 on a held bowed voice, `stab/v0.60` returns every block; `026ac2d`
+  stops at `loop_r`'s own assertion (a count of 0 runs 2^32 times, storing through I1 as it goes). Reached by a
+  poke only. Fix: hold n to 2 in `run_driven` (0 bytes), and a runner scene with n poked to 0 and 1.
+
 ## 2026-12-15 (the 19:47 ET firing): the twenty-seventh report: the gate's memory clock counts the runner's own hooks; F67 corrected
 
 Two firings ran side by side tonight (19:18 and 19:47); this is the second one's. It did different work from the
