@@ -83,6 +83,21 @@ that block. The vibraphone's exciter ends after 40 blocks instead of 78; the lik
 
 fascia.asm 162,558 bytes: 258 free (256 to keep). The room is the next limit: see "Code room" above.
 
+## Stage 3: FAST_GLUE (`program.FAST_GLUE`; bit for bit, the model unchanged)
+
+The block's glue loops were the compiler's jloops (a scratch-word counter, 4 to 5 instructions an iteration, and
+every operand through scratch). As register loops (`rloop`: I1/I2 read, I4 write, R10 the count; I0, I3, I5 never
+moved, the walk's rule): B's input (XB = X (+ BZ/2)), its coupling (one loop: XB = (1 - coup) XB + (coup clip(OA))
+0.5 and any OA != 0), ob_prev, Y = OA + OB (+ BZ), the DC block (x1, y1 in registers). The flush and the walk for the
+largest |y|, |d| as a record scan (`mscan`, no mloop overhead, magnitudes as bits). fascia.asm got 366 bytes
+smaller (162,082: 734 free).
+
+| fprof, 03_vibraphone note 60 | before | stages 1 + 2 + 3 |
+|---|---|---|
+| strike block | 72,137 | 71,722 |
+| blocks 1..40 | 53,835 | 42,250 |
+| the long ring | ~40,000 | **27,803** |
+
 ## Where things are, how to undo
 
 - Switch: `src/dnfw/fascia/live.py` `LEAN` and `program.py` `LEAN` (False = today's engine, bit for bit). On this

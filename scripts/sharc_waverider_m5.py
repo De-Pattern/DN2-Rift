@@ -9307,6 +9307,24 @@ def _asm_regions(name: str):
     return out
 
 
+def _asm_lines(name: str) -> dict:
+    """NAME.asm's instructions by sw address -> the line's text (for FPROF_LINES)"""
+    spec = json.loads((SHARC / f"{name}.json").read_text(encoding="utf-8"))
+    base = int(spec["load_sw"], 0) if isinstance(spec["load_sw"], str) else spec["load_sw"]
+    offs = spec["instruction_offsets"]
+    k, out, last = 0, {}, ""
+    for ln in (SHARC / f"{name}.asm").read_text().splitlines():
+        c = ln.split("//", 1)[0].strip()
+        if not c or c.startswith("."):
+            continue
+        if c.endswith(":"):
+            last = c
+            continue
+        out[base + offs[k] // 2] = f"{last:28.28s} {ln.strip()[:110]}"
+        k += 1
+    return out
+
+
 def step_fprof(init, sound, machines) -> dict:
     """2026-12-15 (the owner: "really optimize the way this code works"; a probe, not a gate step): one FASCIA voice
     (FPROF_PATCH, default the tubular bell), struck on block 2 and left ringing, FPROF_N blocks. Per block and per
@@ -9345,7 +9363,10 @@ def step_fprof(init, sound, machines) -> dict:
                     e = by.setdefault(r_, [0, 0, 0])
                     e[1 if g == "L2" else 2] += c
                 per.append(by)
+                if with_note:
+                    note_hist.append(dict(hist))
             return per
+        note_hist = []
         idle = run(False)
         note = run(True)
 
@@ -9361,6 +9382,16 @@ def step_fprof(init, sound, machines) -> dict:
                 if cost(e) > 200:
                     print(f"      {r_:28s} {round(cost(e)):>7} ({100 * cost(e) / max(1, allc):4.1f} %)  instr {e[0]:>6}  L2 {e[1]:>5}  DDR {e[2]:>4}", flush=True)
             res[b] = {r_: e for r_, e in tot.items()}
+            if os.environ.get("FPROF_LINES") and b == n - 1:      # 2026-12-16 (fascia lean): the hottest lines of one routine
+                want = os.environ["FPROF_LINES"]
+                txt = _asm_lines("fascia")
+                agg = {}
+                for pc, c_ in note_hist[-1].items():
+                    if reg.get(pc) == want:
+                        lab = txt.get(pc, "?").split()[0]
+                        agg[lab] = agg.get(lab, 0) + c_
+                for lab, c_ in sorted(agg.items(), key=lambda kv: -kv[1])[:40]:
+                    print(f"      {c_:6d}  {lab}", flush=True)
     finally:
         fx.PCHIST = None
         undo()

@@ -491,6 +491,7 @@ DEAD_RESUME = True        # RIFT v0.51 (the v0.50 review's T-B3): a voice the de
                           # next block (as the guard's left-out path), not ended for its note; False: v0.50's end
 DEADLINE = True           # RIFT v0.50: past guard.HARD the modes stop and the voice fades out and ends (emit only)
 LEAN = True               # 2026-12-16 (docs/stability/fascia-lean.md): staggered slow coefficients (live.LEAN); False: today's, bit for bit
+FAST_GLUE = True          # 2026-12-16 (fascia-lean stage 3): B's input, ob_prev, the output sum and the DC block as register loops (bit for bit)
 QUIET_STRIKE = True       # 2026-12-16 (fascia-lean stage 2, live.QUIET_STRIKE): STRIKE's contact noise ends at CFLOOR, the exciter with it
 LEAN_R = 4                # a mode's drift and decay every LEAN_R blocks (the code below assumes 4: idx + nblk AND 3)
 FAST_COEFFS = True        # RIFT v0.50: coeffs' first pass in registers (pass1_fast), bit for bit; False: the compiler's
@@ -2727,8 +2728,13 @@ class FP(Gen):
         def body_b():
             self.set(c("invtb"), c("c_inv_t60"))
             self.set(c("bb"), exp2((c("c_bend") * self.vb("B", "level") + c("ch")) * Kc(1.0 / 12.0)))
-            self.iflag(ci("bzon"), lambda: self.jloop(lambda: self.set(J("XB"), J("X") + J("BZ") * Kc(0.5))),
-                       lambda: self.jloop(lambda: self.set(J("XB"), J("X"))))
+            if FAST_GLUE:
+                self.iflag(ci("bzon"), lambda: self.rloop(("X", "BZ"), "XB", lambda: (
+                    p.fconst(12, 0.5), p.fop(1, 1, "*", 12), p.fop(0, 0, "+", 1))),
+                    lambda: self.rloop(("X",), "XB", lambda: None))
+            else:
+                self.iflag(ci("bzon"), lambda: self.jloop(lambda: self.set(J("XB"), J("X") + J("BZ") * Kc(0.5))),
+                           lambda: self.jloop(lambda: self.set(J("XB"), J("X"))))
             p.ld(0, C["hasx"])
             p.ld(1, C["bzon"])
             p.iop(0, 0, "OR", 1)
@@ -2736,6 +2742,29 @@ class FP(Gen):
             xm = ci("c_xmod")
 
             def excite():
+                if FAST_GLUE:                   # one loop: XB = (1 - coup) XB + (coup clip(OA)) 0.5, and any OA != 0 (R4)
+                    self.ld(5, c("c_coup"))
+                    p.fconst(6, 1.0)
+                    p.fop(6, 6, "-", 5)         # 1 - coup
+                    p.fconst(7, 0.5)
+                    p.fconst(8, -1.0)
+                    p.fconst(9, 1.0)
+                    p.iconst(4, 0)
+                    p.iconst(13, 0x7FFFFFFF)
+
+                    def one():
+                        p.iop(2, 1, "AND", 13)
+                        p.iop(4, 4, "OR", 2)
+                        p.fop(1, 1, "MAX", 8)
+                        p.fop(1, 1, "MIN", 9)
+                        p.fop(1, 5, "*", 1)
+                        p.fop(1, 1, "*", 7)
+                        p.fop(0, 6, "*", 0)
+                        p.fop(0, 0, "+", 1)
+                    self.rloop(("XB", "OA"), "XB", one)
+                    p.fconst(12, 0.0)
+                    p.if_(5, "GT", 12, lambda: p.ifz(4, "NE", lambda: self.iset(ci("hasxb"), 1)))
+                    return
                 self.jloop(lambda: self.set(J("XB"), (Kc(1.0) - c("c_coup")) * J("XB")
                                             + (c("c_coup") * mn(mx(J("OA"), -1.0), 1.0)) * Kc(0.5)))
                 self.cmp(c("c_coup"), "GT", 0.0, lambda: self.jloop(
@@ -2769,15 +2798,32 @@ class FP(Gen):
                     self.set(self.md("d"), self.md("d") - c("tmp1"))
                 self.mloop("cnt0", sc)
             self.icmp(xm, "EQ", 3, trade)
-            self.jloop(lambda: self.set(self.OBP(), J("OB")), obp=True)
+            if FAST_GLUE:                       # ob_prev = OB: a copy, I1 -> I3
+                p.iconst(0, L.A["OB"])
+                p.seti(1, 0)
+                p.ld(12, C["vbase"])
+                p.iconst(0, 4 * VOICE["obp"])
+                p.iop(0, 12, "+", 0)
+                p.seti(4, 0)
+                p.loop_r(10, BLOCK, lambda: (p.ldpost(0, 1), p.stpost(4, 0)), one=11)
+            else:
+                self.jloop(lambda: self.set(self.OBP(), J("OB")), obp=True)
         self.icmp(V("kb"), "NE", OFF, lambda: (self.dl_now(), body_b()))   # RIFT v0.58 (F30): checked before body B (its modes then skipped)
         # y = oa + ob (+ bz)
-        self.jloop(lambda: self.set(J("Y"), J("OA") + J("OB")))
-        self.iflag(ci("bzon"), lambda: self.jloop(lambda: self.set(J("Y"), J("Y") + J("BZ"))))
+        if FAST_GLUE:
+            self.rloop(("OA", "OB"), "Y", lambda: p.fop(0, 0, "+", 1))
+            self.iflag(ci("bzon"), lambda: self.rloop(("Y", "BZ"), "Y", lambda: p.fop(0, 0, "+", 1)))
+        else:
+            self.jloop(lambda: self.set(J("Y"), J("OA") + J("OB")))
+            self.iflag(ci("bzon"), lambda: self.jloop(lambda: self.set(J("Y"), J("Y") + J("BZ"))))
         # the flushes
         self.set_body("A")
-        self.mloop("cnt0", self.flush_mode)
-        self.icmp(V("kb"), "NE", OFF, lambda: (self.set_body("B"), self.mloop("cnt0", self.flush_mode)))
+        if FAST_GLUE:
+            self.flush_fast()
+            self.icmp(V("kb"), "NE", OFF, lambda: (self.set_body("B"), self.flush_fast()))
+        else:
+            self.mloop("cnt0", self.flush_mode)
+            self.icmp(V("kb"), "NE", OFF, lambda: (self.set_body("B"), self.mloop("cnt0", self.flush_mode)))
         for which in ("EA", "EB"):
             exw = lambda n, which=which: Mv("i", 2, VOICE[which] + EXC[n])
 
@@ -2824,9 +2870,24 @@ class FP(Gen):
             self.set(c("y1"), (J("Y") - c("x1")) + Kc(kf("DC_A")) * c("y1"))
             self.set(c("x1"), J("Y"))
             self.set(J("Z"), c("y1"))
-        self.jloop(dc)
-        self.set(V("dc_x"), c("x1"))
-        self.set(V("dc_y"), c("y1"))
+        if FAST_GLUE:                           # x1 F5, y1 F6 in registers: y1 = (Y - x1) + DC_A y1; x1 = Y; Z = y1
+            self.ld(5, V("dc_x"))
+            self.ld(6, V("dc_y"))
+            p.fconst(7, kf("DC_A"))
+
+            def one():
+                p.fop(1, 0, "-", 5)
+                p.fop(2, 7, "*", 6)
+                p.fop(6, 1, "+", 2)
+                p.fpass(5, 0)
+                p.fpass(0, 6)
+            self.rloop(("Y",), "Z", one)
+            self.st(V("dc_x"), 5)
+            self.st(V("dc_y"), 6)
+        else:
+            self.jloop(dc)
+            self.set(V("dc_x"), c("x1"))
+            self.set(V("dc_y"), c("y1"))
         self.flushw(V("dc_y"))
         # the level guard
         self.peak_of("Z", "pk")
@@ -2881,9 +2942,22 @@ class FP(Gen):
                 p.ld(1, C["tmp6"])
                 p.iop(1, 1, "MAX", 0)
                 p.st(C["tmp6"], 1)
-        self.set_body("A")
-        self.mloop("cnt0", walk)
-        self.icmp(V("kb"), "NE", OFF, lambda: (self.set_body("B"), self.mloop("cnt0", walk)))
+        if FAST_GLUE:                           # the largest in R8 across both bodies (mscan)
+            def wfast():
+                p.iconst(13, 0x7FFFFFFF)
+                for f in ("y", "d"):
+                    self.ld(0, Mv("i", 1, MODE[f]))
+                    p.iop(0, 0, "AND", 13)
+                    p.iop(8, 8, "MAX", 0)
+            p.iconst(8, 0)
+            self.set_body("A")
+            self.mscan(wfast)
+            self.icmp(V("kb"), "NE", OFF, lambda: (self.set_body("B"), self.mscan(wfast)))
+            p.st(C["tmp6"], 8)
+        else:
+            self.set_body("A")
+            self.mloop("cnt0", walk)
+            self.icmp(V("kb"), "NE", OFF, lambda: (self.set_body("B"), self.mloop("cnt0", walk)))
         self.iset(ci("pon"), 0)
 
         def bound():
@@ -4234,6 +4308,66 @@ class FP(Gen):
         for b in bands:
             self.flushw(b["ic1"])
             self.flushw(b["ic2"])
+
+    def mscan(self, body) -> None:
+        """FAST_GLUE: for each of the body's (I0) modes, I1 = its record (DM(MODE[f], I1)); no deadline check, no
+        coefficients pointer (flush and walk only). BODY may use R0..R8 and R12..R14; R9 is the record, R10, R11 the count"""
+        p, C = self.p, self.L.C
+        p.ldi(10, BODY["n"], 0)
+        p.iconst(11, 1)
+        p.iop(10, 10, "MAX", 11)
+        p.iconst(11, NMAX)
+        p.iop(10, 10, "MIN", 11)
+        p.ld(13, C["u2"])
+        p.iconst(12, 4 * BODY_MODES)
+        p.iop(9, 12, "+", 13)
+        p.seti(1, 9)
+
+        def it():
+            body()
+            p.iconst(12, 4 * MW)
+            p.iop(9, 12, "+", 9)
+            p.seti(1, 9)
+        p.loop_r(10, None, it, one=11)
+
+    def flush_fast(self) -> None:
+        """flush_mode for every mode of the body (I0), by mscan: |y| and |d| as bits against FLOOR's"""
+        p = self.p
+        y, d = Mv("i", 1, MODE["y"]), Mv("i", 1, MODE["d"])
+
+        def one():
+            self.ld(0, y)
+            self.ld(1, d)
+            p.iconst(13, 0x7FFFFFFF)
+            p.iop(0, 0, "AND", 13)
+            p.iop(1, 1, "AND", 13)
+            p.iconst(13, bits(f32(kf("FLOOR"))))
+            p.if_(0, "LT", 13, lambda: p.if_(1, "LT", 13, lambda: (p.iconst(2, 0), self.st(y, 2), self.st(d, 2)),
+                                                kind="i"), kind="i")
+        self.mscan(one)
+
+    def rloop(self, srcs: tuple, dst: str, body) -> None:
+        """FAST_GLUE: for j in 0..31: F0 (, F1) = srcs[k][j] (read through I1 (, I2)), BODY leaves the result in F0,
+        stored to dst[j] through I4 (dst may be srcs[0]: each sample is read before it is written). BODY may use F0..F9
+        and R12..R14, not R10, R11 (the count). I2 (the voice) is put back after; I0, I3, I5 are never moved"""
+        p, A, C = self.p, self.L.A, self.L.C
+        regs = (1, 2)[:len(srcs)]
+        assert 1 <= len(srcs) <= 2
+        for k, a in enumerate(srcs):
+            p.iconst(12, A[a])
+            p.seti(regs[k], 12)
+        p.iconst(12, A[dst])
+        p.seti(4, 12)
+
+        def it():
+            for k in range(len(srcs)):
+                p.ldpost(k, regs[k])
+            body()
+            p.stpost(4, 0)
+        p.loop_r(10, BLOCK, it, one=11)
+        if len(srcs) > 1:
+            p.ld(12, C["vbase"])
+            p.seti(2, 12)
 
     def jloop1(self, body) -> None:
         """a jloop with C['jj1'] = j + 1"""
