@@ -1,0 +1,9 @@
+step 3sanitize: no block leaves our code not finite or past 64: zeroed, the voice afresh (RIFT v0.18)
+    stock             : 0 0 100beef 100beef 100beef 100beef 100beef 100beef 100beef 100beef 100beef 100beef 100beef 100beef 100beef 100beef
+    fascia idle       : 0 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000
+    fascia then stock : 0 1000000 1000000 1000000 1000000 1000000 1000000 1000000 1000000 100beef 100beef 100beef 100beef 100beef 100beef 100beef
+  PASS  ran
+
+WAVs:
+
+  PASS  (72 s; report: out/waverider/m5_report.json)

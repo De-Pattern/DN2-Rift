@@ -5262,3 +5262,216 @@ Scene C block by block (our end after MARK0; HARD 500,001 and LIMIT 401,040, no 
   other steps read one by one; then the twenty-fourth report's list unchanged (F64 with a late block the DSP
   makes itself and on LOOSE; the two-block strike record; CUTFP's clear; F65 beside a held voice); then report
   23's list when `arch/ahead` moves; then direction 3 and the long task where the fifteenth report left it.
+
+---
+
+# Twenty-sixth report (2026-12-15, the 19:18 ET firing; `stab/v0.60` at `b564313`; `cal/timing` at `d9571bc`, the calibration test build's source)
+
+A scheduled firing, no message. Since the twenty-fifth report: `b564313` on `stab/v0.60` (`TAKEN-stability.md`:
+reports 21 to 25's open items decided; no code); the new branch `cal/timing` (`47575cf`, `d1d738b`, `d9571bc`:
+TIMING, sample link 13, VERSION 0.60-t1) with `docs/calibration.md`, and its page `calibrate.html` on the DN2 mk2
+site (`73cf8ec`); `perf/driven` (`c42c0ce`, `881b858`; not read this pass); the laptop's second full gate of v0.60
+(`926f103`) at 61 of 75 steps when I looked. No reply doc, no question put to me.
+
+This pass went to the calibration build, because it is the next thing to reach the owner's unit, F64's decision
+waits on its figures, and every limit the guard has will be re-fitted from what it returns. Runner figures below
+are GUARD SAFE (`audit_post.py --gmode 0`), K 1, on `d9571bc`, whose DSP source and objects are those of `926f103`
+(the diff over `csrc/waverider/sharc`, `src/dnfw/perc`, `fascia`, `sampler` is empty). Nothing built; nothing
+committed outside `audit/stability`.
+
+## No corrections this time
+
+Nothing in reports 1 to 25 was contradicted. The backlog is empty: every finding to F67 has a decision.
+
+## The short version
+
+1. **`cal/timing` changes no DSP code and I found no unit risk in it.** TIMING (cmd 40) writes three ColdFire
+   arrays and the reply buffer, nothing else; the reply is 104 of `rp`'s 132 bytes; every SAFE figure measured on
+   `926f103` holds for this build's DSP. By reading only: the ColdFire emulator is not set up here, and the gate's
+   `link16` scene is what checks the reply.
+2. **F68, measurement gap: TIMING keeps a running largest for the slots' costs only.** The skip mask, the worst
+   headroom and the load are per packet on the DSP (each idle packet clears or restarts them), the ColdFire keeps
+   the last packet, and the page asks about every 100 ms: about one packet in 150 is seen. A scene's
+   `headroom_min` and `skips` are a 0.7 % sample. Those are the two figures Q-R-13 and F64 need from the unit.
+   ColdFire and page only, 0 DSP bytes.
+3. **F69, the page's first check picks the wrong slot in the emulator's own cost model.** "Which channel plays
+   which track" takes the slot with the largest cost since the poll before the note, not the slot that rose.
+   FASCIA's vibraphone rings for 4.9 s after a 220 ms note at 35,622 cycles a block; SILT's strike is 33,700.
+   So channel 2's note reads as slot 0, and the page either stops ("Tracks 1-4 ... bad") or maps SILT to a later
+   channel. The margin is 5 % of the model being calibrated, so the unit may go either way. Page only.
+4. **F70, a cost word that never falls (direction 2), and TIMING cannot tell whose it is.** A slot's walk cost
+   word is only rewritten while the slot is a walk machine's. Poke test: 0x00BEEF on a slot that is on a stock
+   machine stays for every block run; on an idle FASCIA slot it is rewritten on the next block. A slot is a
+   voice, not a track (report 14), so FASCIA's notes move onto slots that later carry stock voices, and those
+   slots go on reporting FASCIA's last cost. TIMING does not return the slots' machines. ColdFire only, 0 DSP bytes.
+5. **F71, the scenes overlap.** Gaps of 0.9 to 1.8 s between notes; the vibraphone's voice lives 4.2 to 4.9 s
+   after its note-off (the model, the page's own notes), SILT's slot 435 to 502 ms (the runner), STRATA's until
+   the track is quiet for 1 s. A scene replayed in the runner "from the same starting sounds" starts from
+   silence; the unit did not. Page only: wait for the slots to come back to their idle costs before each scene.
+
+## 1. `cal/timing` read
+
+- **What it adds:** `smp_tdm` (the audio interrupt) copies units 16..45 of each idle packet into `smp_tv[30]`,
+  keeps each slot's largest unit 23..38 in `smp_tv_max[16]`, stamps `smp_tv_at`; `timing_reply` (the MIDI input
+  task, from `smp_rx`) writes 100 bytes and clears `smp_tv_max`. PROTO 13. The version check accepts `X.Y-tN`.
+- **Reads only**, as `docs/calibration.md` says: no +Drive call, no command to the DSP, no write outside
+  `smp_tv*` and `rp`. `4 + 8 + 60 + 32 = 104 <= sizeof rp` is asserted.
+- **Two small things, neither a risk.** (i) The reply is built in the task while the interrupt writes the same
+  arrays: a reply can hold units from two packets, and a largest cost that arrives between `m = smp_tv_max[t]`
+  and `smp_tv_max[t] = 0` is lost. One packet in thousands; the fit will not notice. (ii) `VERSION` is
+  `0.60-t1`, the number the render-ahead test build was gated under on 12-14 (`gate/v0.60-t1`,
+  `gate-results/v0.60-t1` at `ebb6e01` in the bench; never published). A gate request for this build lands on
+  the same branch names. The record is tied to the file's sha256, so nothing unsafe follows; `0.60-t2` would
+  keep the two apart.
+
+## F68. TIMING keeps a running largest for the slots' costs only; skips, headroom and load are one packet in about 150. Measurement gap; ColdFire and page; `d9571bc`
+
+- **The DSP side** (`sampler/program.py`, `tdm_tx`'s idle packet, one a block): unit 17 is `SKIPMASK`, cleared as
+  each packet is made; unit 42 is `WORST`, set back to `0x7FFFFFFF` as each packet is made; unit 18 is the load
+  between two packets; unit 40 is this block's entry.
+- **The ColdFire side:** `smp_tv[i] = v[16 + i]` on every packet (the last one wins). Only `smp_tv_max` is kept
+  across packets.
+- **The page:** one TIMING every 90 ms plus the round trip. At 1,500 packets a second that is one packet in
+  about 150. `summary.skips` is the OR of the polls' unit 17; `headroom_min` the least of the polls' unit 42;
+  `load_max` the largest of the polls' unit 18.
+- **What follows.** A slot the guard left out on 10 blocks of a 3 s scene is in the summary with probability
+  about 7 %. The worst frame's headroom is missed the same way. KILLS and DROPS are counters since power-on and
+  are right. LIMIT (39) and TAIL (41) move slowly and are sampled well enough; the entry (40) is per block.
+- **Fix, 0 DSP bytes.** In `smp_tdm`, beside `smp_tv_max`: `acc[0] |= v[17]`; `acc[1] = min(acc[1], v[39])`;
+  `acc[2] = max(acc[2], v[40])`; `acc[3] = min(acc[3], v[42])` where `v[42] != 0xFFFF`;
+  `acc[4] = max(acc[4], v[45])`; `acc[5]++` (the packets counted, which also shows the page how many it missed
+  and how many blocks a largest cost was taken over). `timing_reply` appends the six words (12 bytes) and sets
+  them back (0, 0xFFFF, 0, 0xFFFF, 0, 0). The first 100 bytes stay as they are, so the page as published still
+  reads them. With F70's 16 bytes the reply is 4 + 128, which is `rp` exactly; the assert needs the new sum.
+- **The scene that holds it:** `link16`'s TIMING check, with two packets given between two TIMINGs: unit 17 set
+  in the first only, unit 42 lower in the first; the reply's `acc` holds both.
+- Not run: by reading, both sides and the page.
+
+## F69. The page's channel check takes the largest cost, not the rise: FASCIA's ringing voice outweighs SILT's strike. Function (the page); the emulator's cost model; SAFE, K 1, `d9571bc`
+
+- **The check** (`calibrate.html`, `precheck`): for each channel 1..16: TIMING (clears the largest), a note for
+  220 ms, 120 ms, TIMING; `best` is the slot with the largest `max`; then 250 ms. Track t is "the first channel
+  whose best slot is t - 1"; if any of T1..T4 has none the page stops; if they are not channels 1..4 it warns
+  and runs on.
+- **Measured** (`audit_post.py --scene f --gmode 0 --k 1 --nb 100 --every 200`, the vibraphone, one voice):
+
+  | block after the strike | the slot's cost, cycles |
+  |---|---|
+  | the strike | 59,081 |
+  | 1 to 79 | 47,202 to 47,530 |
+  | 80 on | 35,621 or 35,622 |
+  | an idle FASCIA slot | 345 |
+
+  The voice then lives 4,943 ms after a 220 ms note's note-off (the model, note 60, velocity 100;
+  `r26_cal_voice_life_model.json`), and F20 found its cost flat to the end. An idle SILT slot costs 3,607 (this
+  pass); a held SILT voice 31,750 to 32,250 and its strike 33,700 (report 18, v0.59's tree; `--scene s` did not
+  start its voice on this tree, so not measured again: harness, not looked into).
+- **So at channel 2** (0.6 s after channel 1's note): slot 0 reads 35,622, slot 1 at most 33,700. `best` is
+  slot 0. The same at channels 3 to 8 while the vibraphone rings, unless SPALL's or STRATA's starting sound costs
+  more than 35,622 (not measured). The stock channels 5..16 always give a RIFT slot (their own slots' words are
+  0), so `found` holds sixteen entries whatever is set up, and a wrong setup can pass on them.
+- **The margin is 1,900 cycles in 35,000**, and the model is what the page exists to correct. On the unit it can
+  fall either side.
+- **Fix, page only:** take the rise: the poll before the note already returns each slot's last cost
+  (`cost[s]`); `best` = the largest `max[s] - before.cost[s]`, and require it over a floor (a few thousand
+  cycles). SILT's slot then reads 33,700 - 3,607 against FASCIA's 0. Better with F70's fix: read the slot's
+  machine from the reply and do not assume slot t - 1 at all.
+
+## F70. A slot's walk cost word is not rewritten once the slot leaves the walk's machines, and TIMING does not say which machine a slot carries. A word that does not fall; measurement; `d9571bc` (the word: every release since v0.42)
+
+- **Poke test** (`scripts/audit_cal_stale.py`; the walk's cost word of slot 4 set to stamp 1, cost 0x00BEEF; its
+  value as our code is entered on each later block; the runner's EMUCLK stands still, so a measured cost reads 0):
+
+  | case | the word, block by block |
+  |---|---|
+  | slot 4 on the snapshot's stock machine, poked before block 1 | `100beef` on all 14 blocks after |
+  | slot 4 an idle FASCIA slot, poked before block 1 (control) | `1000000` from the next block |
+  | FASCIA struck at block 2, the slot a stock machine from block 8, poked at block 8 | `100beef` on all 7 blocks after |
+
+- **Who reads it.** The idle packet's units 23..38 take the walk's word for every slot that is not a sample
+  machine, stamp dropped. The guard itself does not (a stock slot is not walked), so this is not F45's kind of
+  lock-out: nothing is left out because of it. It is what RIFT SETTINGS' FUNC line and TIMING show.
+- **Why it matters for the calibration.** A slot is a voice slot (report 14: stock's allocator; in the coupled
+  scene each machine's note took a fresh slot and the old notes rang on in theirs). `poly_F_8` puts FASCIA on
+  eight slots; the `load_fm_*` scenes then put stock voices on slots FASCIA has used. Those slots report
+  FASCIA's last cost for as long as they carry stock voices, and `smp_tv_max` fills again with it after every
+  TIMING. The reply has no way to tell them from a running FASCIA voice. `cal_read.py` prints slots 0..3 as
+  T1..T4, which holds only while each track's note comes back to its first slot.
+- **Fix, 0 DSP bytes:** `timing_reply` appends each slot's machine type, 16 bytes, read from where stock's
+  composer reads it: byte 0 of the 153-byte block at `0x8000487C + 153 * slot` (report 14, A9, traced on
+  v0.56's file; it is stock's own memory, so the address is OS 1.11's, but check it against your symbols before
+  using it). The reader then keeps a slot's cost only while its type is one of ours, and names the machine from
+  the slot, not from its number. The DSP-side alternative (zero the unit when the type is stock's, in `tdm_tx`'s
+  cost loop) costs image bytes and is not needed for this.
+- **The scene that holds it:** `link16`'s TIMING check with the type byte of two slots set (18 and 0): the reply
+  carries them.
+
+## F71. The scenes run into each other: a scene starts with the voices of the ones before still running. Measurement; the page
+
+- **Voice life against the page's gaps** (the model `fascia.live.Voice`, the vibraphone, the page's own notes;
+  `r26_cal_voice_life_model.json`):
+
+  | the page's note | held | the voice ends after the note-off | the page's gap after it |
+  |---|---|---|---|
+  | channel check | 220 ms | 4,943 ms | 370 ms |
+  | `cc_*` | 500 ms | 4,663 ms | 900 ms |
+  | `single_F` | 1,000 ms | 4,163 ms | 1,500 ms |
+  | `poly_F_*`, note 48 / 72 | 1,500 ms | 3,261 / 3,105 ms | 1,500 ms |
+  | `vel_F`, 30 / 127 | 600 ms | 4,176 / 4,754 ms | 0 between notes, 1,800 ms after |
+
+  SILT (the runner, `audit_cal_ringout.py --machine silt --on 45`, instructions in RIFT's objects a block,
+  SAFE, nothing thinned): 38,800 to 39,200 until some block between 700 and 800, then 16,495: the slot runs 435
+  to 502 ms after the note-off of a 30 ms note (the run was stopped at block 900; the exact block not read).
+  STRATA at DETH 127: its model is still within 60 dB of its peak 12 s after the strike; on the unit the
+  walk's quiet rest ends it 1 s after the track goes quiet. SPALL: not measured.
+- **What it does to the fit.** In the `cc_*` scenes a note is struck every 1.6 s on a track whose last voice
+  has 3 s still to run, and the CC just sent applies to that voice too. Whether the new note takes the old slot
+  (the old voice ended and the new one struck in the same blocks) or a fresh one, the unit's figures for the
+  scene include a voice the replay does not have. `docs/calibration.md` step 1 replays each scene from the
+  starting sounds.
+- **A replay of the whole run is not a way out:** the runner here does 100 blocks in about 120 s with the
+  model beside it. The page's run is about two minutes of audio, 180,000 blocks.
+- **Fix, page only:** before each scene, poll until every slot's last cost is back within a margin of what the
+  `idle` scene recorded for it (give up after 8 s and say so in the scene's record). About 3 minutes more over
+  the run. And for the fit, use the two figures a short replay can match: the strike block (the largest cost
+  of the scene's first poll after the note) and the steady blocks (the polls' last costs, which are one block
+  each, not a largest over 150 blocks: a largest picks up whatever interrupt landed inside the slot once in
+  150 blocks, a single block's cost mostly does not).
+
+## Two notes on what the run will and will not show
+
+- **The unit is on USB for the whole run.** Its entry and tail figures (units 40, 41, 45) are the stock code's
+  cost with USB MIDI busy and SysEx answered ten times a second. Q-R-13's fades were reported from instruments
+  playing on their own. One FUNC-line photo with the cable out and one with it in, on the same project, says
+  whether the two differ; it is on the owner's list.
+- **The replay's cost.** 26 blocks of one scene take 46 s here (start-up included), 120 blocks with the
+  model beside them 173 s. Strike plus 100 blocks per scene is one to two hours for the 35 scenes; the scenes'
+  full length is not replayable in a night.
+
+## The owner's standing asks
+
+1. Carry proven fixes across: nothing new has held on a unit since the last pass. Not done.
+2. Handoffs from DN2 mk2: the crossing ledger was last changed before the twenty-fifth report and was read then;
+   the sample-output-guard handoff is answered (deferred to v0.61 in the bench's TAKEN of 12-15). Nothing new.
+3. S1, S2: nothing landed in RIFT since the last pass. The calibration page is new on RIFT's side only; DN2 mk2's
+   GUARDW (link cmd 37) is the nearest thing there, and it returns the guard's words, not a running record.
+
+## Tools and data
+
+- `scripts/audit_cal_ringout.py` (a machine's note, instructions a block to the end of its ring; prints every
+  100 blocks, so a long run can be read while it goes), `scripts/audit_cal_stale.py` (the poke test).
+- `docs/audit/data/r26_*`: the model's voice lives, the two runner logs as far as they went, the poke test, the
+  two `audit_post.py` runs trimmed.
+- The container was fresh: the SHARC bench rebuilt from the bench's bundles and the owner's stock files (sha256
+  checked against the bench's manifest), about 25 minutes, most of it PyPy's Unicorn. One scratch worktree at
+  `d9571bc`, nothing of it committed. One runner at a time; no helper agents. Two long runs were stopped early
+  (the first plan was 3,400 blocks a machine, which is over an hour each); what they gave is in the data.
+
+## Where this pass stopped, and what comes next
+
+- Findings F1 to F71. Undecided: F68 to F71 (four).
+- Not done, in order: SPALL's and STRATA's starting sounds in cycles and SILT's again on this tree (F69's other
+  channels; `--scene s` first, since it did not start its voice); `perf/driven` when it reaches a working
+  branch; then the twenty-fifth report's list unchanged (F67's split; F66's other steps; F64 with a late block
+  the DSP makes itself and on LOOSE, now with the unit's figures if the calibration run has come in); then
+  direction 3 and the long task.

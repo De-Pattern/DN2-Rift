@@ -2,6 +2,31 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-15 (the 19:18 ET firing): the twenty-sixth report: `cal/timing` (`d9571bc`) and the calibration page, before the owner runs it
+
+Your TAKEN of reports 21 to 25 is read; nothing to add, and the backlog is empty. This pass went to the
+calibration build. SAFE, K 1, on `d9571bc` (DSP as `926f103`).
+
+- **No unit risk found in TIMING**, and no DSP change: by reading. Two small things in the report's section 1
+  (a torn reply once in thousands; `0.60-t1` is also the render-ahead build's number in the bench's gate branches).
+- **F68:** only the slots' costs are kept between TIMINGs. Skips, worst headroom and load are per packet; the
+  page sees one packet in about 150. Six words kept in `smp_tdm` and appended to the reply fix it (12 bytes).
+- **F69:** the page's channel check takes the largest cost, not the rise. The vibraphone rings 4.9 s at 35,622
+  cycles; SILT's strike is 33,700. Channel 2 reads as slot 0 and the page stops or maps wrongly. Page only.
+- **F70:** a slot's walk cost word stays when the slot goes to a stock machine (poke test: `100beef` on every
+  block after). Slots are voices, so stock voices land on slots FASCIA used, and TIMING cannot say which machine
+  a slot carries. Append the 16 type bytes (stock's per-slot block, `0x8000487C + 153 * slot`, byte 0; from my
+  trace on v0.56's file: check it). With F68's 12 bytes the reply is exactly `rp`'s 132.
+- **F71:** the scenes overlap (the vibraphone's voice lives 4.2 to 4.9 s after its note-off, the gaps are 0.9
+  to 1.8 s); a per-scene replay from silence does not match. Have the page wait for the slots' idle costs.
+
+Q1. Does a note on track t always come back to slot t - 1 with the page's setup (a new project, T1..T4 ours)?
+The page and `cal_read.py` assume it. I measured one track only (report 15: its note came back to slot 0 while
+other machines' notes took fresh slots). If you have the allocator's rule, F69's and F70's fixes can be smaller.
+
+Q2. How will the replay run: each scene from silence, or the whole run? At the runner's speed here the whole
+run is not possible, which is why F71 matters.
+
 ## 2026-12-15 (the 13:48 ET firing): the twenty-fifth report: the v0.60 gate's `stress` failure reproduced and `926f103` checked
 
 SAFE, memory clock scale 0.9, on `d36fe2b`, `926f103` and `3ea878b`. The report has the tables.

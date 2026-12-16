@@ -1,0 +1,55 @@
+{
+ "channel-finding (220 ms)": {
+  "note": 60,
+  "vel": 100,
+  "held ms": 220,
+  "voice ends, ms after the note-off": 4943,
+  "within 60 dB of its peak until, ms after the note-off": 3648
+ },
+ "cc scenes (500 ms)": {
+  "note": 60,
+  "vel": 100,
+  "held ms": 500,
+  "voice ends, ms after the note-off": 4663,
+  "within 60 dB of its peak until, ms after the note-off": 3368
+ },
+ "single_F (1000 ms)": {
+  "note": 60,
+  "vel": 100,
+  "held ms": 1000,
+  "voice ends, ms after the note-off": 4163,
+  "within 60 dB of its peak until, ms after the note-off": 2868
+ },
+ "poly_F low note 48 (1500 ms)": {
+  "note": 48,
+  "vel": 100,
+  "held ms": 1500,
+  "voice ends, ms after the note-off": 3261,
+  "within 60 dB of its peak until, ms after the note-off": 2043
+ },
+ "poly_F high note 72 (1500 ms)": {
+  "note": 72,
+  "vel": 100,
+  "held ms": 1500,
+  "voice ends, ms after the note-off": 3105,
+  "within 60 dB of its peak until, ms after the note-off": 1749
+ },
+ "vel 30 (600 ms)": {
+  "note": 60,
+  "vel": 30,
+  "held ms": 600,
+  "voice ends, ms after the note-off": 4176,
+  "within 60 dB of its peak until, ms after the note-off": 2864
+ },
+ "vel 127 (600 ms)": {
+  "note": 60,
+  "vel": 127,
+  "held ms": 600,
+  "voice ends, ms after the note-off": 4754,
+  "within 60 dB of its peak until, ms after the note-off": 3405
+ },
+ "STRATA DETH 127": {
+  "voice ends, ms after the strike": null,
+  "within 60 dB of its peak until, ms": 11998
+ }
+}
