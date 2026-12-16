@@ -59,6 +59,7 @@ BLOWN_MASK = GUARD + 0xD0        # bit t: slot t wiped since the ColdFire last h
 RESERVE = GUARD + 0xD4           # the sample voices' expected cost this block (sounding or triggered)
 LIMIT_PERC = GUARD + 0xD8        # LIMIT less RESERVE: PERC's and the Monomachine's limit
 STRUCK = GUARD + 0xDC            # bit t: sample slot t left out once in its current note
+STRUCK_FORGIVE = True            # v0.61 (DN2 mk2's F33): STRUCK cleared every 64 blocks, not only by the next note
 RES_I = GUARD + 0xE0             # perc_limit's loop counter
 GMODE = GUARD + 0xE4             # RIFT v0.31: the GUARD setting this frame (SAFE 0, LOOSE 1, OFF 2; mode())
 GSTAMP = GUARD + 0xE8            # RIFT v0.31: the shared walk's machine now (_around_shared's STAMP)
@@ -628,6 +629,14 @@ def perc_limit(p, smp_types, smp_state: int, smp_stride: int, on_word: int, trig
     if p.run:
         p.setR(8, p.r[8] - p.r[9])
     p.st(STRUCK, 8)
+    if STRUCK_FORGIVE:
+        # v0.61 (DN2 mk2's F33, its handoff of 2026-12-16): a sample voice left out once in a note was stopped on its
+        # second left-out block however far apart, and only its next note cleared the bit: a held loop could go
+        # minutes without one. Every 64 blocks (BLOCKS & 63, ~43 ms) the strikes are forgiven, as FORGIVE is for SILT
+        p.ld(9, BLOCKS)
+        p.iconst(10, 63)
+        p.iop(9, 9, "AND", 10)
+        p.ifz(9, "EQ", lambda: (p.iconst(8, 0), p.st(STRUCK, 8)))
     p.iconst(0, 0)
     p.st(RESERVE, 0)
     from .program import RIFT as _RIFT
@@ -901,6 +910,16 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                             p.iop(12, 13, "+", 12)
                             p.seti(4, 12)
                             p.ldi(12, 0, 4, "WHOLE: the voice's last whole block")
+                            # (DN2 mk2's v1.06 lesson, its handoff of 2026-12-16: a figure refusal cannot lower is a
+                            # lock-out for good once the load stays. WHOLE falls only on a block its voice is tested; a
+                            # slot whose voice has ended keeps it. So each strike of the same patch lowers it 1/64,
+                            # stamp kept: a refused patch is tried again within a few notes, and its run measures WHOLE
+                            # afresh. R8 (the clock) and R10 (the trigger) are live here: R12, R13 only)
+                            p.iconst(13, COST_MASK)
+                            p.iop(13, 12, "AND", 13)
+                            p.lsh(13, 13, -6)
+                            p.iop(12, 12, "-", 13)
+                            p.sti(0, 4, 12)
                             p.iconst(13, COST_MASK)
                             p.iop(12, 12, "AND", 13)
                             # a strike is held to HARD, a sounding voice to LIMIT (the first voice was left out at its
