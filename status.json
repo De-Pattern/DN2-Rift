@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16T00:48:56+00:00",
+ "updated": "2026-12-16T00:51:02+00:00",
  "note": "Gating on the owner's laptop runner (v0.60, source 926f103).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "FLEX: a recorder trig's take played by a note, on both processors (coupled): on the ColdFire and the DS",
     "FLEX buffers played by a ONESHOT track, on both processors (coupled): on the ColdFire and the DSP toget"
    ],
-   "log_written": "19:48"
+   "log_written": "19:49"
   }
  ]
 }
