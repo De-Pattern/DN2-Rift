@@ -1,0 +1,58 @@
+# FASCIA lean: one voice at a fraction of today's cost (2026-12-16)
+
+Owner, 2026-12-16: "what do we need to do in order to determine the cause of the single fascia voice size and how to
+trim that down? ... test a full rewrite with cpu in mind ... you have permission ... if its close enough in sound, you
+can even push it in the normal build ... back everything up and keep good notes of EVERYTHING."
+
+Branch `perf/fascia-lean` (from `stab/v0.61` `c802c79f`). Every change sits behind a switch whose default keeps
+today's engine until the change is measured; the old code is never deleted (CLAUDE.md: "a feature replaced keeps its
+previous implementation behind a switch").
+
+## Why one voice is so dear (measured)
+
+The owner's unit (calibration 2026-12-16): a ringing vibraphone voice 60,440 cycles a block, its strike 79,000; the
+runner agrees (K 1.28). On his unit ENTRY = 20,700 + 12,620 x stock slots, so with 12+ stock slots a FASCIA strike
+never fits (auditor report 30, F78).
+
+`fprof` (the runner, 03_vibraphone, note 60; instructions + memory, before K), block 3..5 (ringing, exciter still on):
+
+| routine | cycles | share | what |
+|---|---|---|---|
+| run_body | 11,658 | 21 % | 32 modes (VIBE 16 + TUBE 16) x 32 samples, already in the SHARC's multifunction form |
+| coeffs (+ exp2 3,040, cosp 660, expm1 640, tab ~1,400) | ~14,300 | 26 % | every mode's frequency, decay, shape, gain, every block |
+| run | 7,066 | 13 % | the voice's own glue (jloops) |
+| gen + ggauss + exc_block | ~12,000 | 22 % | the exciters, for their first ~79 blocks (DEC 20: (4 x 0.0106 + 0.01) s) |
+| post, tanh, wr_fsc, vbi... | ~6,000 | 11 % | the post stage, the frame's write |
+
+Total about 54,000 a block (x 1.28 on the unit). The coefficients are recomputed for every mode every block because
+VARY's drift and BEND's glide move every mode a little every block, and the coefficients live in the block's scratch,
+not in the voice.
+
+## Stage 1: LEAN coefficients (`live.LEAN`, `program.LEAN`)
+
+- Every block, every mode: its frequency (rg x (1 + drift) x f0 x bend), sin, cos (s2, sw), k from the kept q, b from
+  the kept amp. BEND's glide and the chirp stay exact every block.
+- A quarter of the modes a block (mode i when (i + block) % 4 == 0): the drift (4 blocks at once: x 0.995^4, one
+  draw x 2) and the decay q (MATL, LPG's loss).
+- Kept from the last full block: rg = 2^(GEOM L), amp = shape x gain.
+- Full (every mode, as today) on: the strike, a retune (TUNE/GEOM moved), MORPH on, a driven exciter running (BOW,
+  BLOW), and every block of a split body (MEMB, PLATE, CHIME, BELL, GLASS, STRING: their twins use offs and mult).
+- The DSP keeps rg, q and amp in the mode record's offs, mult and og words, which a non-split body with MORPH off
+  never reads (the full path treats offs as 0 and mult as 1 for a non-split body).
+
+Likeness (model, `scripts/fascia_lean_likeness.py`, log-spectral distance over 2 s, notes 48/60/72):
+
+| | today seed 1 vs today seed 2 | LEAN vs today, same seed |
+|---|---|---|
+| vibraphone 48 | 7.93 dB | 1.59 dB |
+| vibraphone 60 | 6.10 dB | 1.65 dB |
+| vibraphone 72 | 3.69 dB | 0.97 dB |
+
+LEAN differs from today far less than two notes of today's engine differ from each other (VARY's own randomness).
+A first try (frequency staggered too) decayed up to 8 dB faster: the two bodies' tuning against each other is what
+the vibraphone's sustain rests on, so the frequency stays every block. Recorded so nobody tries it again.
+
+## Where things are, how to undo
+
+- Switch: `src/dnfw/fascia/live.py` `LEAN` and `program.py` `LEAN` (False = today's engine, bit for bit).
+- Backups: `archive/pre-stabilization-*`, `baseline/engines-v0.60`; this branch starts at `c802c79f` (stab/v0.61).

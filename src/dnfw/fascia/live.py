@@ -126,6 +126,10 @@ INV127 = F(1.0 / 127.0)
 INVR = F(1.0 / RATE)
 
 
+LEAN = True           # 2026-12-16 (FASCIA lean, docs/stability/fascia-lean.md): staggered coefficients; False: every mode every block
+LEAN_R = 4
+
+
 def c32(x) -> np.float32:
     return np.float32(x)
 
@@ -509,10 +513,16 @@ class Body:
         self.ramp_og = False
         self.amp = np.zeros(self.n, F)
         self.s2 = self.sw = None
+        self.lean_ok = False
 
-    def coeffs(self, rng: XS, f0b, geom_e, inv_t60, matl, loss, pos, tilt, mexp) -> None:
+    def coeffs(self, rng: XS, f0b, geom_e, inv_t60, matl, loss, pos, tilt, mexp, full: bool = False) -> None:
         """the block's coefficients (model.Body.coeffs). f0b = f0 x bend; inv_t60 = 1 / T60;
-        mexp = MORPH's exponent this block (0: off)."""
+        mexp = MORPH's exponent this block (0: off). LEAN (2026-12-16, the owner: one FASCIA voice must cost far
+        less): after a full block, a quarter of the modes a block (mode i when (i + block) % LEAN_R == 0); FULL (the
+        strike, a retune, MORPH on) and split bodies always every mode."""
+        if LEAN and not full and self.lean_ok and mexp == F(0.0) and not M.SPLIT[self.kind]:
+            return self._coeffs_lean(rng, f0b, inv_t60, matl, loss)
+        self.lean_ok = False
         if self.ddraw is not None and self.nblk < len(self.ddraw):
             inc = self.ddraw[self.nblk]                       # the model's (a test's draws)
         else:
@@ -521,6 +531,7 @@ class Body:
         self.drift = self.drift * F(0.995) + inc
         lr = F(geom_e) * self.L
         rg = exp2(lr)
+        self.lr_full, self.rg_full = lr, rg
         ratio = rg * (F(1.0) + self.drift)
         f = ratio * F(f0b) + self.offs
         alive = (f < F_HI) & (f > F_LO)
@@ -540,6 +551,7 @@ class Body:
         # of ringing on at the clamp; static, such a mode was never excited (the model's)
         inv = np.where(alive, inv, F(1000.0)).astype(F)
         q = -expm1(inv * C_DECAY)                                 # 1 - r
+        self.q = q
         r = F(1.0) - q
         self.m = q * (F(2.0) - q)                                 # 1 - r^2
         s2 = s * s
@@ -562,6 +574,49 @@ class Body:
             self.og = we * (self.nfull * recip(W))
         else:
             self.og = None
+        self.lean_ok = LEAN and mexp == F(0.0)
+
+    def _coeffs_lean(self, rng: XS, f0b, inv_t60, matl, loss) -> None:
+        """LEAN's block (2026-12-16): every mode's frequency this block (f, sin, cos: s2, sw, k, b); the slow parts a
+        quarter of the modes a block (mode i when (i + block) % LEAN_R == 0): its drift (R blocks at once: x 0.995^R
+        and one draw x sqrt(R)) and its decay q (1 - r; MATL, LPG's loss). amp (the strike's shape x gain) and rg
+        (2^(GEOM L)) are the last full block's. Kept per mode: rg, q, amp (the DSP: in offs, mult, og, which a
+        non-split body with MORPH off does not use)."""
+        R = LEAN_R
+        due = np.array([(i + self.nblk) % R == 0 for i in range(self.n)])
+        self.nblk += 1
+        idx = np.nonzero(due)[0]
+        if len(idx):
+            inc = np.array([rng.bi() for _ in idx], F) * (self.dsig * F(math.sqrt(R)))
+            self.drift = self.drift.copy()
+            self.drift[idx] = self.drift[idx] * F(0.995 ** R) + inc
+        ratio = self.rg_full * (F(1.0) + self.drift)
+        f = ratio * F(f0b) + self.offs
+        alive = (f < F_HI) & (f > F_LO)
+        f = np.minimum(np.maximum(f, F_LO), F_HI)
+        h = f * H_SCALE
+        s = sinp(h)
+        sw = (F(2.0) * s) * cosp(h)
+        if len(idx):
+            mt = min(max(F(matl) + self.bias, F(0.0)), F(1.0))
+            om = F(1.0) - mt
+            a1 = F(4.0) * (om * om) + F(0.015)
+            a2 = F(2.0) * ((om * om) * om) + F(0.002)
+            fk = f[idx] * F(0.001)
+            den = (fk * a2 + a1) * fk + F(1.0)
+            lf = F(loss) * np.maximum(ratio[idx] - F(1.0), F(0.0)) + F(1.0)
+            inv = np.minimum((F(inv_t60) * den) * lf, F(1000.0))
+            inv = np.where(alive[idx], inv, F(1000.0)).astype(F)
+            self.q = self.q.copy()
+            self.q[idx] = -expm1(inv * C_DECAY)
+        q = self.q
+        r = F(1.0) - q
+        s2 = s * s
+        self.m = q * (F(2.0) - q)
+        self.k = q * q + F(4.0) * (r * s2)
+        self.s2, self.sw = s2, sw
+        self.b = np.where(alive, self.amp, F(0.0)).astype(F) * sw
+        self.prev = (self.s2, self.sw)
 
     def _out(self, Y: np.ndarray) -> np.ndarray:
         """Y: modes x 32 -> the block: the sum over modes, in mode order (og-weighted; when
@@ -1423,8 +1478,10 @@ class Voice:
             prog = F(1.0) - self.menv
             mexp = (self.morph * prog) * F(0.5)
         self.menv = _fl(self.menv * onepole_inv(min(c["inv_t60"] * F(1.0 / 0.35), F(20.0)), BLOCK))
+        # LEAN: every mode every block on the strike, a retune, and while a driven exciter (BOW, BLOW) runs
+        full = retune or self.blocks == 0 or any(e.driven and not e.done for e in (self.ea, self.eb))
         a.coeffs(self.rng, f0 * bend, c["geom_e"], c["inv_t60"], c["matl"], loss, c["pos"],
-                 c["tilt"], mexp)
+                 c["tilt"], mexp, full=full)
         if retune:
             a.retune()
             cost += COST["retune"] * a.n
@@ -1476,7 +1533,7 @@ class Voice:
             elif xmod == "CHOKE":
                 inv_tb = inv_tb * (F(1.0) + (coup * F(30.0)) * a.level)
             b.coeffs(self.rng, (f0 * self.bratio) * bb, c["geom_e"], inv_tb, c["matl"], loss,
-                     c["pos"] * F(0.73), c["tilt"], mexp)
+                     c["pos"] * F(0.73), c["tilt"], mexp, full=full)
             if retune:
                 b.retune()
                 cost += COST["retune"] * b.n
