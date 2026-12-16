@@ -253,7 +253,7 @@ The laptop's second full gate of v0.60 (`926f103`) is running; nothing below cha
 | item | decision | why |
 |---|---|---|
 | F74 a marked patch's strike asked 62,500 more than its sounding voice | **taken**: fix 1 (`b26aef8`), the marked strike asked WHOLE - (HARD - LIMIT)/2, so its test is the sounding voice's; the trial's MAX left out (HARD never under LIMIT) for fascia.asm's span | |
-| The trial's WHOLE_SLEW | **taken** (`c...`, `guard.WHOLE_SLEW`): fsingle 118,700 'every' rows 7 of 7, 0 cut pieces, as the trial measured | FSTRIKE_SKIPCUT and the 1/64 fall (FSTRIKE_SAME_FALL) kept behind switches, off: with the slew WHOLE no longer takes the overlap spike, and their bytes paid for it |
+| The trial's WHOLE_SLEW | **taken** (`75866b8`, `guard.WHOLE_SLEW`): fsingle 118,700 'every' rows 7 of 7, 0 cut pieces, as the trial measured | FSTRIKE_SKIPCUT and the 1/64 fall (FSTRIKE_SAME_FALL) kept behind switches, off: with the slew WHOLE no longer takes the overlap spike, and their bytes paid for it |
 | The pair row (the held vibraphone gives way) | **taken as the owner's rule**: a note that does not fit takes the room; the held voice is paused, never ended (D1 'keep'). The row now asserts every vibraphone block is its run alone's or silent (never crushed). D1 is on the owner's to-do | |
 | Q1: end the old voice with CLICKLESS's fade at a VOICES-1 retrigger | **deferred** to the budget's stage 2 | the overlap block is paid once a note; with the slew it no longer silences anything |
 | The DN2 mk2 handoff (2026-12-16) | STRUCK_FORGIVE (`014842a`) taken; JUNCTION's table given a way down (`JSEED_DOWN`, `704dea1`, 3/4 then 1/2; jorgan passes); VERIFY's chunk to be measured; the type-change charge asked of the auditor | |
