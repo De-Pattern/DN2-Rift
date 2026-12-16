@@ -28,6 +28,7 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
+| v0.60-t2 | 2026-12-16 | CAL (TEST build): v0.60 FIRM + the read-only timing link for the calibration page | `builds/test/v0.60-t2-CAL/` | yes |
 | **v0.60** | 2026-12-15 | FIRM: FASCIA notes after a cut heavy patch start again (a strike judged by its own cost); a patch that can never fit stays quiet instead of ticking | `builds/v0.60-FIRM/` | yes |
 | v0.59 | 2026-12-14 | STEAL: +DRIVE sample export; a new note gets its place (released voices stolen); held FASCIA notes come back; hats and cymbals start; 4 KB of DSP room | `builds/v0.59-STEAL/` | yes |
 | v0.58 | 2026-12-13 | CLEAR: CONTOUR's feedback fixed; FASCIA's deadline checked at every stretch; FASCIA's repeated and heavy notes kept on SAFE; FUNC line T held/now | `builds/v0.58-CLEAR/` | yes |
