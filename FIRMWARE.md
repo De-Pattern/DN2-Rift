@@ -83,6 +83,25 @@ Every flash, every version:
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
 
+## v0.60-t2 · CAL (TEST build)
+
+- **File:** `RIFT_v0.60-t2_CAL_OS1.11.syx` (`builds/test/v0.60-t2-CAL/`)
+- **sha256:** `c1306da2361aa8724b51efbd9ce1d594c82340587710a9b06190293cd4216cf7`
+- **Gated:** 2026-12-16 07:05, `CLEARED TO FLASH` (the laptop's runner)
+- **Source:** `d4c45f6c` (branch `cal/timing`, on v0.60 FIRM's `926f103`)
+
+A test build for measuring a unit against the emulators (`docs/calibration.md` on `cal/timing`). v0.60 FIRM plus
+sample link 13: TIMING (link cmd 40), read only. It returns the DSP's own timing words, a running record of each
+slot's largest cost, skips, LIMIT, entry, headroom and tail, and each slot's sound-block byte. The DSP is
+v0.60's, unchanged. The page is de-pattern.github.io/dn2mk2/calibrate.html. Back to v0.60 FIRM after testing.
+
+**Tests**
+1. The boot label reads RIFT 0.60-T2; the sample browser reads RIFT v0.60-t2.
+2. The calibration page's pre-checks all show ticks.
+3. The sample page still sends, lists and exports samples, as on v0.60.
+
+**Known issues**: as v0.60 FIRM. The page turns FASCIA's knobs on T1 in its last part: don't save that project.
+
 ## v0.60 · FIRM
 
 - **File:** `RIFT_v0.60_FIRM_OS1.11.syx` (`builds/v0.60-FIRM/`)
