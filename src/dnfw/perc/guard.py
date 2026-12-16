@@ -1253,7 +1253,11 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                     p.iop(8, 8, "MIN", 12)
                 p.iconst(11, FSTAMP)
                 p.iconst(10, SLEW_MIN)
-                p.if_(13, "EQ", 11, lambda: p.if_(12, "GE", 10, cap, kind="i"), kind="i")
+
+                def fresh():                   # (v0.61's step runs, grest K 2.5; REVIEW-v0.61 G-B2 (2)): not a voice
+                    p.ldi(11, (strikes - cost) // 4, 5, "its strikes: left out before in this note")   # back from a
+                    p.ifz(11, "EQ", cap)       # rest: its first block back is measured whole, as before the slew
+                p.if_(13, "EQ", 11, lambda: p.if_(12, "GE", 10, fresh, kind="i"), kind="i")
             p.ld(10, GSTAMP)
             p.iconst(11, FSTAMP)
             p.if_(10, "EQ", 11, slew, kind="i")

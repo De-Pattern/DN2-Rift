@@ -166,7 +166,7 @@ ARRAYS = ("X", "Z", "W", "XB", "RJ", "E", "OA", "BZ", "Y", "P1", "OB", "P0", "D0
 # [2i + 1]; copied in before the samples and back after; the mode loop reads them by post-modify and writes them back
 # by offset (no pointer arithmetic a mode). The same values: the output is the same to the bit
 DRIVEN_L1 = True
-DRIVEN_PIPE = True         # 2026-12-15 (perf): and the next mode's m, k, D, Y loads ride on this mode's trailing adds (the last mode peeled)
+DRIVEN_PIPE = False        # (v0.61: OFF, its 11 instructions for the guard's fixes in fascia.asm's span; bit-exact either way) 2026-12-15 (perf): and the next mode's m, k, D, Y loads ride on this mode's trailing adds (the last mode peeled)
 DRIVEN_PAR = True          # 2026-12-15 (perf): og 0's mode loop in the SHARC's multifunction form (run_body's fast(), v0.40)
 assert ARRAYS.index("Y") == ARRAYS.index("BZ") + 1
 TMODE = ("m", "k", "b", "phi", "ogp")
