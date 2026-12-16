@@ -75,3 +75,12 @@ run with the runner's model-compare hooks off the memory clock (F72), or the fit
 
 Nothing here changes a build. A fitted model changes the runner's numbers; every limit that rests on
 them is then rechecked by the gate as usual.
+
+## Notes (REVIEW-v0.61 L-C1, G-B2 (4))
+
+- TIMING clears its maxima and running words on each reply: two programs polling it at once spoil each other's
+  figures. Run one page at a time.
+- From v0.61 a FASCIA slot's cost word is the measured block cost held to 1.25 x its last WHOLE (`guard.WHOLE_SLEW`):
+  an overlap block after a retrigger reads lower than it cost. A calibration run on v0.61 reads that capped figure.
+- The 16 slot bytes are read from stock's RAM (0x8000487C + 153 t) on every reply: a stock address is now part of
+  sample link 13's contract.

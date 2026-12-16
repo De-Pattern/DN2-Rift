@@ -6390,11 +6390,13 @@ def step_fsingle(init, sound, machines) -> dict:
             else:
                 pnl = (first, 60.0, 1.0) if (heavy and b < strikes[1]) else bell
             if heavy == "pair":
-                tr = {1: vib} if alone else {0: pnl, 1: vib}
+                # (REVIEW-v0.61 T-B2: the snare track empties after nb blocks and the run goes 24 more: the paused
+                # vibraphone must be heard again)
+                tr = {1: vib} if (alone or b >= nb) else {0: pnl, 1: vib}
                 return fsc_frame(sound, machines, tr, trig=tuple(x for x in ((0,) if (b in strikes and not alone) else ()) + ((1,) if b == 1 else ())))
             return fsc_frame(sound, machines, {0: pnl}, trig=(0,) if b in strikes else ())
-        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
-        pair_bad, lag = None, 0
+        rr = run_blocks(init, fb, nb + (24 if heavy == "pair" else 0), extra_hooks=hooks)
+        pair_bad, lag, back = None, 0, None
         if heavy == "pair":
             ra = run_blocks(init, lambda b: fb(b, alone=True), nb, extra_hooks=hooks)
             def blk(r_, b):
@@ -6412,6 +6414,9 @@ def step_fsingle(init, sound, machines) -> dict:
             # on the owner's to-do)
             silent = lambda x: x is None or V.peak(x) <= 1e-5        # noqa: E731
             pair_bad = [b for b in after if not silent(blk(rr, b)) and blk(rr, b) != blk(ra, b - lag)]
+            back = sum(1 for b in range(nb + 8, nb + 24) if not silent(blk(rr, b)))   # (T-B2) heard again, 16 blocks
+            paused = sum(1 for b in after if silent(blk(rr, b)))
+            print(f"    pair: the vibraphone paused {paused} of {len(after)} blocks beside the snare; heard {back} of 16 after it", flush=True)
             if os.environ.get("FS_DEBUG"):
                 pk = lambda x: (f"{V.peak(x):.3g}" if x is not None else "-")
                 print("    pair vib alone: " + " ".join(pk(blk(ra, b)) for b in range(min(nb, 16))), flush=True)
@@ -6438,6 +6443,7 @@ def step_fsingle(init, sound, machines) -> dict:
             checks[f"{key}: no note is a cut piece ({ticks} of {len(judged)})"] = ticks == 0
             if heavy == "pair":
                 checks[f"{key}: the vibraphone's every block as alone (lag {lag}) or paused (silent), after the first strike's ({pair_bad[:6]})"] = not pair_bad
+                checks[f"{key}: the paused vibraphone is heard again once the snare stops ({back} of 16 blocks)"] = back == 16
         elif E <= int(os.environ.get("FS_ALL_TO", 126_000)):
             checks[f"{key}: every note starts ({started} of {len(judged)})"] = started == len(judged)
         print(f"    fsingle {key}: started {started}/{len(judged)}, cut pieces {ticks}, worst end {worst} (limit {P - TAILP})", flush=True)
