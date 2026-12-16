@@ -166,6 +166,7 @@ ARRAYS = ("X", "Z", "W", "XB", "RJ", "E", "OA", "BZ", "Y", "P1", "OB", "P0", "D0
 # [2i + 1]; copied in before the samples and back after; the mode loop reads them by post-modify and writes them back
 # by offset (no pointer arithmetic a mode). The same values: the output is the same to the bit
 DRIVEN_L1 = True
+DRIVEN_PIPE = True         # 2026-12-15 (perf): and the next mode's m, k, D, Y loads ride on this mode's trailing adds (the last mode peeled)
 DRIVEN_PAR = True          # 2026-12-15 (perf): og 0's mode loop in the SHARC's multifunction form (run_body's fast(), v0.40)
 assert ARRAYS.index("Y") == ARRAYS.index("BZ") + 1
 TMODE = ("m", "k", "b", "phi", "ogp")
@@ -3561,7 +3562,38 @@ class FP(Gen):
                         P(("+", 10, 10, 0))                                     # the sum += Y
                         p.sti(-1, 1, 0)
                     assert TMODE[:3] == ("m", "k", "b") and TW == 5
-                    p.loop_r(9, None, mp, one=12)
+                    if DRIVEN_PIPE:
+                        # software-pipelined: mode i's three trailing adds carry mode i+1's m, k and D loads; the
+                        # loop runs n-1 modes, the last is mp() without its loads. Every mode's operations and their
+                        # order are mp()'s; no word read past the last mode (the loads are always the next mode's)
+                        def head():
+                            P(("*", 12, 2, 8), ("ld", 6, 2))
+                            P(("*", 13, 0, 4), ("-", 11, 8, 12), ("ld", 7, 2))
+                            P(("*", 14, 1, 6), ("-", 11, 11, 13), ("ld", 7, 2))
+
+                        def mq():
+                            head()
+                            P(("+", 8, 11, 14), ("ld", 2, 2))                       # D = d2 + t3; next m
+                            P(("+", 0, 0, 8), ("ld", 4, 2))                         # Y += D; next k
+                            p.sti(-2, 1, 8)                                         # D back
+                            P(("+", 10, 10, 0), ("ld", 8, 1))                       # the sum += Y; next D (I1 on)
+                            p.sti(-2, 1, 0)                                         # Y back (I1 one on: -2)
+                            p.ldpost(0, 1)                                          # next Y
+                        p.ldpost(8, 1)
+                        p.ldpost(0, 1)
+                        p.ldpost(2, 2)
+                        p.ldpost(4, 2)
+                        p.iconst(12, 1)
+                        p.iop(9, 9, "-", 12)                                        # n - 1 (n >= 16: never 0)
+                        p.loop_r(9, None, mq, one=12)
+                        head()
+                        P(("+", 8, 11, 14))
+                        P(("+", 0, 0, 8))
+                        p.sti(-2, 1, 8)
+                        P(("+", 10, 10, 0))
+                        p.sti(-1, 1, 0)
+                    else:
+                        p.loop_r(9, None, mp, one=12)
                     p.ipass(8, 10)
                     p.ld(12, C["vbase"])
                     p.seti(2, 12)                   # I2: the voice again (the exciters' words, next sample)
