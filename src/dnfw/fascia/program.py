@@ -338,7 +338,7 @@ def _consts() -> dict:
     c = {
         "INV127": LV.INV127, "INVR": LV.INVR, "LOG2E": LV.LOG2E, "C_DECAY": LV.C_DECAY,
         "F_HI": LV.F_HI, "F_LO": LV.F_LO, "H_SCALE": LV.H_SCALE, "OUT": LV.OUT, "IDLE": LV.IDLE,
-        "FLOOR": F(LV.FLOOR), "SQ15": LV._SQ15, "TANH_TOP": LV.TANH_TOP, "K_RAMP": LV.K_RAMP,
+        "FLOOR": F(LV.FLOOR), "CFLOOR": F(LV.CFLOOR), "SQ15": LV._SQ15, "TANH_TOP": LV.TANH_TOP, "K_RAMP": LV.K_RAMP,
         "K_PE": LV.K_PE, "BOW_LO": LV.BOW_LO, "BOW_HI": LV.BOW_HI, "LIM_TH": LV.LIM_TH,
         "LIM_KR": LV.LIM_KR, "DC_A": LV.DC_A, "K_CHIRP": LV.K_CHIRP, "SQ2": LV.SQ2,
         "LOG2_440": F(LV.LOG2_440), "FADE_STEP": LV.FADE_STEP,
@@ -491,6 +491,7 @@ DEAD_RESUME = True        # RIFT v0.51 (the v0.50 review's T-B3): a voice the de
                           # next block (as the guard's left-out path), not ended for its note; False: v0.50's end
 DEADLINE = True           # RIFT v0.50: past guard.HARD the modes stop and the voice fades out and ends (emit only)
 LEAN = True               # 2026-12-16 (docs/stability/fascia-lean.md): staggered slow coefficients (live.LEAN); False: today's, bit for bit
+QUIET_STRIKE = True       # 2026-12-16 (fascia-lean stage 2, live.QUIET_STRIKE): STRIKE's contact noise ends at CFLOOR, the exciter with it
 LEAN_R = 4                # a mode's drift and decay every LEAN_R blocks (the code below assumes 4: idx + nblk AND 3)
 FAST_COEFFS = True        # RIFT v0.50: coeffs' first pass in registers (pass1_fast), bit for bit; False: the compiler's
 
@@ -2100,6 +2101,16 @@ class FP(Gen):
             self.ld(0, ex("t"))
             self.ld(1, ex("n_end"))
             p.if_(0, "GE", 1, lambda: self.iset(ex("done"), 1), kind="i")
+            if QUIET_STRIKE:                    # live.Exciter.gen_block: a STRIKE past its pulse, its contact ended: done
+                gn = self.gn
+
+                def quiet():
+                    self.set_gen("G")
+                    done = lambda: self.iset(ex("done"), 1)   # noqa: E731
+                    self.icmp(gn("kind"), "EQ", TYPES.index("STRIKE"), lambda: self.iflag(gn("burst"), None, lambda: (
+                        self.ld(0, gn("k")), self.ld(1, gn("pn")),
+                        p.if_(0, "GE", 1, lambda: self.cmp(gn("en"), "EQ", 0.0, done), kind="i"))))
+                self.iflag(ex("driven"), None, lambda: self.iflag(ex("lag"), None, quiet))
         # done, or k0 >= n_end
         self.ld(0, ex("t"))
         self.ld(1, ex("n_end"))
@@ -2296,6 +2307,12 @@ class FP(Gen):
                 self.set(c("w0"), (c("w1") * gn("en")) * gn("cn"))
                 self.set(gn("en"), gn("en") * gn("kn"))
                 self.flushw(gn("en"))
+                if QUIET_STRIKE:
+                    self.ld(1, gn("en"))
+                    self.ld(2, gn("cn"))
+                    p.fop(1, 1, "*", 2)
+                    p.fconst(2, kf("CFLOOR"))
+                    p.if_(1, "LT", 2, lambda: self.fz(gn("en")))
             # RIFT v0.40 (the speed pass): once its envelope is flushed to 0 the contact's noise adds only zeros:
             # no more draws (its generator's state is read by nothing else: STRIKE's only draw)
             self.cmp(gn("cn"), "NE", 0.0, lambda: self.cmp(gn("en"), "NE", 0.0, contact))
@@ -3101,10 +3118,7 @@ class FP(Gen):
         ST(tm("k"), 13)                         # q q + 4 (r s2)
         ST(md("s2"), 4)
         ST(md("sw"), 9)
-        L1(0, md("og"))                         # amp
-        p.fconst(12, kf("OUT4"))
-        p.fop(1, 0, "*", 12)
-        ST(tm("phi"), 1)                        # the kept amp's phi (live keeps the full block's)
+        L1(0, md("og"))                         # amp (no phi: only a driven body reads it, and a driven exciter means a full block)
         p.ifz(11, "EQ", lambda: p.fconst(0, 0.0))
         p.fop(0, 0, "*", 9)
         ST(tm("b"), 0)
@@ -3221,9 +3235,8 @@ class FP(Gen):
         L1(6, c("lf0"))
         p.fop(6, 5, "*", 6)
         if LEAN:                                # a non-split body's offs is 0 (its word may hold rg): f + 0 = f
-            L1(7, bd("split"))
-            p.fconst(12, 0.0)
-            p.if_(7, "NE", 12, lambda: (L1(7, md("offs")), p.fop(6, 6, "+", 7)))
+            L1(7, bd("split"))                  # (+0.0's bits are 0: the integer test)
+            p.ifz(7, "NE", lambda: (L1(7, md("offs")), p.fop(6, 6, "+", 7)))
         else:
             L1(7, md("offs"))
             p.fop(6, 6, "+", 7)                 # f (F6)
@@ -3345,8 +3358,7 @@ class FP(Gen):
             ST(md("og"), 0)
             if LEAN:                            # a non-split body's mult is 1 (its word may hold q): x 1 = x
                 L1(12, bd("split"))
-                p.fconst(13, 0.0)
-                p.if_(12, "NE", 13, lambda: (L1(12, md("mult")), p.fop(0, 0, "*", 12)))
+                p.ifz(12, "NE", lambda: (L1(12, md("mult")), p.fop(0, 0, "*", 12)))
             else:
                 L1(12, md("mult"))
                 p.fop(0, 0, "*", 12)

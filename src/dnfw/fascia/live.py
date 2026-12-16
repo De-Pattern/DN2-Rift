@@ -128,6 +128,8 @@ INVR = F(1.0 / RATE)
 
 LEAN = True           # 2026-12-16 (FASCIA lean, docs/stability/fascia-lean.md): staggered coefficients; False: every mode every block
 LEAN_R = 4
+QUIET_STRIKE = True   # 2026-12-16 (fascia-lean stage 2): STRIKE's contact noise ends at CFLOOR (en x cn), and the exciter with it
+CFLOOR = 1.0e-6       # -114 dB under OUT: the contact noise's last audible sample is long before it
 
 
 def c32(x) -> np.float32:
@@ -826,6 +828,8 @@ class Gen:
             if self.cn != F(0.0) and self.en != F(0.0):    # RIFT v0.40: a flushed contact draws no more noise
                 rest = (rng.gauss() * self.en) * self.cn
                 self.en = _fl(self.en * self.kn)
+                if QUIET_STRIKE and self.en * self.cn < F(CFLOOR):
+                    self.en = F(0.0)
         elif kind == "DUST":
             ev = F(0.0)
             if rng.u01() < self.pd * self.en:
@@ -951,6 +955,11 @@ class Exciter:
             out[j] = y * self.cS
         self.t = k0 + BLOCK
         if self.t >= self.n_end:
+            self.done = True
+        # QUIET_STRIKE: a STRIKE (no ATK window, no TZFM burst) past its pulse with its contact noise ended adds only
+        # zeros from here: done now (its n_end, DEC x 4 + 10 ms, is long after)
+        if QUIET_STRIKE and g.kind == "STRIKE" and lag is None and g.burst is None and g.k >= g.pn \
+                and g.en == F(0.0):
             self.done = True
         return out
 

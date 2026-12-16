@@ -68,6 +68,21 @@ coeffs + its leaves: about 14,300 -> 5,600 a ringing block. The DSP equals the m
 - MATL's a1/a2 computed once in `coeffs` for both paths (`matl_a`): -106 bytes.
 fascia.asm is 162,444 bytes, 372 free of the new span (256 to keep).
 
+## Stage 2: QUIET_STRIKE (`live.QUIET_STRIKE`, `program.QUIET_STRIKE`)
+
+STRIKE's contact noise decays as en x cn (time constant DEC x 0.25) but was drawn until the float flushed (1e-10)
+and the exciter ran to its n_end (DEC x 4 + 10 ms: 79 blocks at DEC 20). Now en is set to 0 once en x cn < CFLOOR
+(1e-6, -114 dB under OUT), and a STRIKE (no ATK window, no TZFM burst) past its pulse with en 0 is done at the end of
+that block. The vibraphone's exciter ends after 40 blocks instead of 78; the likeness above is unchanged (it is in it).
+
+| fprof, 03_vibraphone note 60 | before | stages 1 + 2 |
+|---|---|---|
+| strike block | 72,137 | 74,089 |
+| blocks 1..40 (27 ms) | 53,835 | 44,615 |
+| from block 41 (the long ring) | ~40,000 (exciter to block 78 at ~53,800) | **30,170** |
+
+fascia.asm 162,558 bytes: 258 free (256 to keep). The room is the next limit: see "Code room" above.
+
 ## Where things are, how to undo
 
 - Switch: `src/dnfw/fascia/live.py` `LEAN` and `program.py` `LEAN` (False = today's engine, bit for bit). On this
