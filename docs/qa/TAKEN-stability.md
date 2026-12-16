@@ -211,3 +211,17 @@ credit after `expect`, and `jorgan` as its acceptance scene; `jkept` stays in th
 | F55 RETURN_MARGIN turns a one-block dip into a 32-56 block hole | **taken in part**: the margin only for a voice out two blocks or more (`RETURN_MIN`, the auditor's trial, the same as this session's): a one-block dip is back the next block (measured: heard 10 to 12 where it fitted). After a rest the return still waits for WHOLE's fall (56 blocks against 32 after one busy frame): the two-block rule (fits now and fitted last block, a slot word) is **next release** | `grest` K 2.5 passes with it; the two-block rule needs a memory-map review |
 | F56 Q-R-10: stock's INT TO MAIN | noted; the owner's check (INT TO MAIN = ON, cable in, record MAIN) goes on his to-do. The recorder's "INT TO MAIN OFF" sign: after his check | |
 | §6 Q-R-19's candidate on all settings; the preview's level | noted; a render first | |
+
+## Reports 21 to 25, the items still open (decided 2026-12-15 20:50 ET, on `stab/v0.60` at `926f103` + this file)
+
+The laptop's second full gate of v0.60 (`926f103`) is running; nothing below changes that tree.
+
+| item | decision | why |
+|---|---|---|
+| Report 21's A1 (render ahead) | **deferred** with `arch/ahead` | render ahead is parked until its three regressions (SILT's first strike late, the stock-identity part, drel's winners) are fixed |
+| F62, F63 (render ahead) | **deferred** with `arch/ahead` | as A1 |
+| F64 (a late block raises LIMIT; page slip) | **deferred** to v0.61, measured first | the late block the DSP makes itself, and on LOOSE, as the report's own next list; the calibration build (`cal/timing`, `docs/calibration.md`) gives the unit's own LIMIT and tail figures to set it against |
+| F65 (a strike asked at its own record and cut: the tick) | **taken in part** in v0.60 (`1d724bf`, `d36fe2b`, `926f103`: FSTRIKE_SAME, a repeat of the patch last cut stays silent as v0.59); **the rest deferred** to the budget's stage 2 | a different patch on every strike (report 25's scene C) still starts and is cut; the fix is the patch's own dearest early block (report 24, section 4), not another guard rule |
+| F66 (`stress` reads the last block only) | **taken for v0.61** (runner only, 0 DSP bytes) | keep the worst block of each scene and check that; the line chosen with the worst block in view (0.8 fails `926f103` at 0.804; HARD + P/16 is the report's candidate). Not in v0.60: no test edit while its gate runs. The other steps of the same shape read one by one with it |
+| F67 (after a cut, the slots behind are walked past HARD) | **deferred** to the budget | the per-slot split (the cut's lateness against the left-out path) first, as the report says; 1 to 2 % of a frame on single blocks of an extreme scene, not a unit risk on what is measured |
+| Report 25 §5, sample output guard: 8 against 64 | **deferred** to v0.61 (TAKEN-2026-12-15 in the bench) | the tighter clamp with a scene that shows stock's chain past 8 first |
