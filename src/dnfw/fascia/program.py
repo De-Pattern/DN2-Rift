@@ -3584,8 +3584,10 @@ class FP(Gen):
                         p.ldpost(2, 2)
                         p.ldpost(4, 2)
                         p.iconst(12, 1)
-                        p.iop(9, 9, "-", 12)                                        # n - 1 (n >= 16: never 0)
-                        p.loop_r(9, None, mq, one=12)
+                        p.iop(9, 9, "-", 12)                                        # n - 1 (16 or 24 once struck)
+                        # (the Stability Auditor's F73) n is held to 1..NMAX above: at 1 the count is 0 and loop_r would
+                        # run 2^32 times, so the loop is skipped and only the peeled last mode runs, as the serial loop
+                        p.ifz(9, "NE", lambda: p.loop_r(9, None, mq, one=12))
                         head()
                         P(("+", 8, 11, 14))
                         P(("+", 0, 0, 8))
