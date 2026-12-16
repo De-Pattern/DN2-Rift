@@ -6357,7 +6357,9 @@ def step_fsingle(init, sound, machines) -> dict:
 
         def at_perc(r, E=E):
             if os.environ.get("FS_DEBUG") and b_now["b"] < 20:
-                print(f"     b {b_now['b']} KILLS {m2.word(r.state, G.KILLS)}", flush=True)
+                print(f"     b {b_now['b']} KILLS {m2.word(r.state, G.KILLS)} SKIPS {m2.word(r.state, G.SKIPS)}"
+                      + (" " + " ".join(f"s{t_}:cut{m2.word(r.state, G.CUTFP + 4 * t_):x}/sfp{m2.word(r.state, G.SFP + 4 * t_):x}/fpw{m2.word(r.state, G.FPW):x}/cost{m2.word(r.state, FSC_L.cost + 4 * t_) & 0xFFFFFF}/whole{m2.word(r.state, FSC_L.cost + G.WHOLE_OFF + 4 * t_) & 0xFFFFFF}"
+                                        for t_ in range(16) if m2.word(r.state, G.SFP + 4 * t_)) if os.environ.get("FS_DEBUG2") else ""), flush=True)
             if b_now["b"] > 0:
                 ends.append(((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF))
             m2.poke(r.state, G.TAIL, TAILP)

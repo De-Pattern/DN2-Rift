@@ -189,6 +189,8 @@ FKEPT_HALF = True                # v0.59 budget stage 2: a kept FASCIA strike ex
 FSTRIKE_SAME = True              # v0.60 (REVIEW-v0.60 G-B1, F61): FSTRIKE_OWN only for a patch other than the one last cut
 CUTFP = 0x200A7400               # v0.60: each slot's fingerprint of the FASCIA panel its voice was last cut on (16 words;
 FPW = 0x200A7440                 # fascia.program.Layout.cutfp); FPW this slot's panel fingerprint on a strike block (the walk)
+FSTRIKE_SAME_WHOLE = True        # v0.61: the same patch asked at least its WHOLE (see own())
+FSTRIKE_SKIPCUT = True           # v0.61: a FASCIA voice left out marks its patch as cut too (see skipped())
 SFP = 0x200A7480                 # v0.60: each slot's fingerprint at its last strike (16 words): the patch a cut voice was struck with
 FSTRIKE_OWN = True               # v0.60: a FASCIA strike expected at its own record alone (_around_shared's before)
 FSTRIKE_CAP = True               # REVIEW-v0.58 G-B1: the kept strike only ever lowers the expectation (min with the floor):
@@ -887,7 +889,31 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                     p.seti(4, 12)
                     p.ldi(12, 0, 4, "the panel this slot was last cut on")
                     p.ld(13, FPW)
-                    p.if_(12, "NE", 13, lambda: p.e("R9 = PASS R11;"), kind="i")
+                    if FSTRIKE_SAME_WHOLE:
+                        # v0.61 (perf/driven's cheaper FASCIA; fsingle 'every' at ENTRY 114,000): the same patch is
+                        # asked at least its last WHOLE (never eased), not only the slot's eased last cost: a voice the
+                        # guard left out (no kill) had its cost word eased down, and the next strike of the same patch
+                        # fitted on it, ran three blocks and was out again (a tick a note)
+                        def same():
+                            p.ld(12, t_word)
+                            p.lsh(12, 12, 2)
+                            p.iconst(13, cost + WHOLE_OFF)
+                            p.iop(12, 13, "+", 12)
+                            p.seti(4, 12)
+                            p.ldi(12, 0, 4, "WHOLE: the voice's last whole block")
+                            p.iconst(13, COST_MASK)
+                            p.iop(12, 12, "AND", 13)
+                            # a strike is held to HARD, a sounding voice to LIMIT (the first voice was left out at its
+                            # third block, WHOLE + entry over LIMIT): asked WHOLE + HARD - LIMIT, a strike fits only
+                            # where the voice's dearest block will
+                            p.ld(13, HARD)
+                            p.iop(12, 13, "+", 12)
+                            p.ld(13, LIMIT)
+                            p.iop(12, 12, "-", 13)
+                            p.iop(9, 9, "MAX", 12)
+                        p.if_(12, "NE", 13, lambda: p.e("R9 = PASS R11;"), same, kind="i")
+                    else:
+                        p.if_(12, "NE", 13, lambda: p.e("R9 = PASS R11;"), kind="i")
                 else:
                     p.e("R9 = PASS R11;")
             p.ld(12, GSTAMP)
@@ -1654,6 +1680,22 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
     p.ld(8, SKIPS)
     p.inc(8)                          # RIFT v0.56: was R9 = 1; R8 += R9
     p.st(SKIPS, 8)
+    if FSTRIKE_SAME and FSTRIKE_OWN and FSTRIKE_SKIPCUT:
+        # v0.61 (perf/driven moved FASCIA's costs; fsingle 'every' at ENTRY 114,000): a FASCIA voice the guard LEAVES
+        # OUT is a patch that could not keep its notes as much as one the deadline cuts. v0.60 set CUTFP only on a
+        # kill, so a snare that stopped being killed (cheaper) and was left out instead had every repeat admitted at its
+        # own record: three blocks, then out (a tick a note). CUTFP[t] = SFP[t] here too
+        def skip_cut():
+            p.ld(9, t_word)
+            p.lsh(9, 9, 2)
+            p.iconst(13, SFP)
+            p.iop(9, 13, "+", 9)
+            p.seti(4, 9)
+            p.ldi(10, 0, 4)
+            p.sti((CUTFP - SFP) // 4, 4, 10)
+        p.ld(10, GSTAMP)
+        p.iconst(13, FSTAMP)
+        p.if_(10, "EQ", 13, skip_cut, kind="i")
     p.ld(9, t_word)                            # v0.30: and which slot, for the page's CPU flag
     p.iconst(10, 1)
     p.e("R10 = LSHIFT R10 BY R9;")
