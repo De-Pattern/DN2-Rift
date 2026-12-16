@@ -6009,6 +6009,17 @@ What the trial does not settle, plainly:
   clock are zero, and `chords`, `cost`, `rcost`, `fcost` read again on the clean clock (RESUME lists them as next).
   The line is still 0.8.
 
+## Fetched before stopping: `stab/v0.61` had moved to `014842a` (00:40 ET), and F74 is still there, smaller
+
+While this pass measured, `014842a` landed: each strike of a marked patch now lowers its slot's WHOLE by 1/64
+(DN2 mk2's v1.06 lesson), and STRUCK is forgiven every 64 blocks. Everything above is on `0c3e052`. One run on
+`014842a` (regenerated; SAFE, K 1.3): **the vibraphone at a steady ENTRY 150,000 starts 3 of 8 notes (strikes 2,
+26, 50; heard 26 of 60 blocks); v0.60 starts 8 of 8.** The way down works as written: a note comes back every
+third strike. But the line it must get under is still the one 62,500 below the sounding test, and the run that
+gets in measures WHOLE afresh, so the cycle repeats: two notes in three are missing from a patch that fits with
+a third of the frame to spare. F74's fix 1 (the sign) is what ends it; the 1/64 fall is then a sound way down for
+the patch that really is too dear. The other rows, and STRUCK_FORGIVE, I did not measure on `014842a`.
+
 ## The owner's standing asks
 
 1. Nothing new has both passed the gate and held on a unit; no handoff drafted. F74 is a v0.61 WIP matter only.

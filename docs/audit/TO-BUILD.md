@@ -24,6 +24,10 @@ TAIL 328,000, on `0c3e052` against `926f103` and one trial tree.
 - `58720eb` (F73) holds under the poke (n 0 and 1). `00c87e1` read: the unit test for the clean clock and the
   four other steps' re-reads are still to come, as RESUME says.
 
+- **`014842a` (landed while I measured): F74 is smaller, not gone.** The vibraphone at 150,000 starts 3 of 8
+  notes there (one in three; v0.60 8 of 8): the 1/64 fall gets it under a line that is still 62,500 too low, and the
+  note that runs measures WHOLE afresh. One run only; nothing else measured on it.
+
 Q1. How does a VOICES 1 retrigger end the old voice? The block after it costs 44,500 more than a sounding block
 (snare wires; 15,300 on the vibraphone). If that is the old voice run once more for its fade, the guard's own
 fade from LASTS would save it on every retrigger of every FASCIA track.
