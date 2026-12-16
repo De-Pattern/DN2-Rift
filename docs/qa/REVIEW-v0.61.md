@@ -316,7 +316,7 @@ the page, METAL. Nothing was played.
 **One fix, commit `J-B1` on this branch (source and test only; the objects are NOT regenerated, the generators need
 the inputs beside the repo):** `guard.JSEED_STRUCK` (default on): `jseed` runs only on a block that triggers the
 slot. `skipped()` emits 229 lines against 221 (+8 instructions in `fascia.asm` by count; its span is tight, so the
-build session measures whether it fits). `test/test_guard_jseed.py`, 9 cases in run mode, all pass here: a sounding
+build session measures whether it fits). `test/test_guard_jseed.py`, 8 cases in run mode, all pass here: a sounding
 block keeps the record under each of the three JTYPE values; a refused strike seeds at 1; a seed steps once to 2 and
 a measure is left; another slot's trigger does not seed this one; a FASCIA slot is never seeded; and the **negative
 control**, the switch off, replaces the record (v0.61 as first built). Not proven by it: the walk as a whole
