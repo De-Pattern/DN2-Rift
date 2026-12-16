@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-16T08:13:49+00:00",
+ "updated": "2026-12-16T08:15:58+00:00",
  "note": "Gating on the owner's laptop runner (v0.60-t2, source d4c45f6).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "THRES on both processors (coupled): 2/2 checks: on the ColdFire and the DSP together, a -34 dB tone on ",
     "FLEX: a recorder trig's take played by a note, on both processors (coupled): on the ColdFire and the DS"
    ],
-   "log_written": "03:08"
+   "log_written": "03:15"
   }
  ]
 }
