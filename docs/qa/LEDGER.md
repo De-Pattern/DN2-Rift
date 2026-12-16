@@ -19,6 +19,7 @@ A slot with no note, same run: FASCIA 900, ORGAN 860, CONTOUR 1,570, SPALL 1,640
 | release | DSP upload (of 1,048,575 unpacked) | 2 MiB image | source |
 |---|---|---|---|
 | v0.27 tree (not released) | about 181 before FASCIA's walk shared the guard code, which gave about 2 KB back | reported as about 3.2 KB and as about 800 bytes the same day | the build session's notes, 2026-11-25; to be measured at the first review |
+| v0.61 (rc/v0.61 `bb87b64a`) | not measured: `fascia` 161,530 bytes of code (v0.60: 161,006), `perc` 10,660 (10,632), `smp` 25,066 (the same) | not measured | counted from `csrc/waverider/sharc/*.json` by REVIEW-v0.61 (by reading; no bench). No cycle measured; the driven body's saving (8,218 cycles a block, one bowed voice) is the Stability Auditor's report 28 |
 
 ## Known places to give time back (2026-11-25)
 
