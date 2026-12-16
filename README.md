@@ -28,7 +28,8 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
-| **v0.59** | 2026-12-14 | STEAL: +DRIVE sample export; a new note gets its place (released voices stolen); held FASCIA notes come back; hats and cymbals start; 4 KB of DSP room | `builds/v0.59-STEAL/` | yes |
+| **v0.60** | 2026-12-15 | FIRM: FASCIA notes after a cut heavy patch start again (a strike judged by its own cost); a patch that can never fit stays quiet instead of ticking | `builds/v0.60-FIRM/` | yes |
+| v0.59 | 2026-12-14 | STEAL: +DRIVE sample export; a new note gets its place (released voices stolen); held FASCIA notes come back; hats and cymbals start; 4 KB of DSP room | `builds/v0.59-STEAL/` | yes |
 | v0.58 | 2026-12-13 | CLEAR: CONTOUR's feedback fixed; FASCIA's deadline checked at every stretch; FASCIA's repeated and heavy notes kept on SAFE; FUNC line T held/now | `builds/v0.58-CLEAR/` | yes |
 | v0.57 | 2026-12-12 | STEADY: a playing voice kept while the frame has room (much less ducking); ringing tails kept a second; the sanitizer on the sample machines and the plate; FUNC lines LO, DROP, WIPE, TAIL | `builds/v0.57-STEADY/` | yes |
 | v0.56 | 2026-12-10 | MSTR DRIVE TAPE (airwindows Tape into ClipSoftly) in LONGHAND's place; the drive's glide off the recorder's stage; a rested voice tested against HARD; more DSP room | `builds/v0.56-TAPE/` | yes |
@@ -81,6 +82,36 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.60 · FIRM
+
+- **File:** `RIFT_v0.60_FIRM_OS1.11.syx` (`builds/v0.60-FIRM/`)
+- **sha256:** `e6f7d7d160d95468c1f5efe53d8876bf45d8699b3a6a464af37995eb6536de7b`
+- **Gated:** 2026-12-15 22:22, `CLEARED TO FLASH` (the laptop's runner, run 2)
+- **Source:** `926f1039a` (this repository; frozen as `rc/v0.60`)
+
+One fix, on top of v0.59 STEAL (docs/qa/TAKEN-v0.60.md; the Stability Auditor's F61, F65; the release review's G-B1).
+
+**Changes**
+
+*FASCIA's strike record* (`guard.FSTRIKE_OWN`): a FASCIA strike is expected at its own record, not at the cut voice
+before it on the slot. On v0.59 a heavy patch cut by the deadline (snare wires) could leave a lighter patch's notes
+refused on a moderately busy project (0 of 7 at ENTRY 118,700 in the emulator).
+
+*The same patch* (`guard.FSTRIKE_SAME`): a fingerprint of the panel (TYPA, TYPB, BODA, BODB, CTYP, XMOD as options;
+DUST, TZFM, CLIK, FDBK, BUZZ, WATR on or off), taken on a strike block only (`SFP`) and kept per slot when a voice is
+cut (`CUTFP`). A strike of the patch last cut is asked v0.59's figure (it stays silent, no tick); another patch its
+own record. LFOs, slides and p-locks on other knobs do not change it.
+
+*Gate*: `fsingle` rows at ENTRY 118,700 and 125,000 (every, lfo, lock, pair); the fingerprint's words in the memory map.
+
+**Tests after flashing (5 minutes)**
+1. A busy project, GUARD SAFE: a FASCIA track on snare wires on every step, then switch the track to the vibraphone: its notes start.
+2. Snare wires on every step on a project too busy for it: no tick on each note (silent, as v0.59), and a held note on another track stays smooth.
+
+**Known issues**
+- Everything listed for v0.59.
+- A patch with every control moving every block (no player does this) still starts and is cut (F65's rest, for the budget).
 
 ## v0.59 · STEAL
 
