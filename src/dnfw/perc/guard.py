@@ -266,6 +266,7 @@ RUN = LASTS + 0x80
 # guard_expect read this block, for gafters. False: v0.53's table alone
 STRIKE_EXPECT = True
 JSEED_DOWN = True                # v0.61: a refused, unmeasured JUNCTION strike seeds its record (see skipped())
+JSEED_STRUCK = True              # REVIEW-v0.61 J-B1: only on a block that strikes the slot (JTYPE is its own only then)
 STRIKE = LASTS + 0xC0
 # RIFT v0.58 (the Stability Auditor's F30 (3), F34): FASCIA's strikes kept in STRIKE[t] too, under its own tag (FTAG, above
 # STRIKE_SHIFT), on a strike block the deadline did not meet; its next strike is expected at it x 1.25 instead of its floor
@@ -1764,21 +1765,20 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
 
             def seed():
                 p.lsh(13, 13, STRIKE_SHIFT)
-                p.iconst(9, 1)
-                p.iop(13, 13, "OR", 9)
+                p.inc(13)                      # (the low bits are 0: + 1 is OR 1)
                 p.sti(0, 4, 13)
 
             def step():                        # the same tag: a seed (1) one step lower (2); a measure left as it is
                 p.ldi(9, 0, 4)
                 p.iconst(13, STRIKE_COST)
                 p.iop(13, 9, "AND", 13)
-                p.iconst(10, 2)
-                p.if_(13, "LT", 10, lambda: (p.iconst(10, 1), p.iop(9, 9, "+", 10), p.sti(0, 4, 9)), kind="i")
+                p.iconst(12, 2)
+                p.if_(13, "LT", 12, lambda: (p.inc(9), p.sti(0, 4, 9)), kind="i")
             p.if_(9, "NE", 13, seed, step, kind="i")
-
-        p.ld(10, GSTAMP)                       # (any block it is left out: JTYPE is this block's, read by its expect;
-        p.iconst(13, EASE_STAMP)               # a sounding voice's other tag seeds too: its next strike asked 3/4)
-        p.if_(10, "EQ", 13, jseed, kind="i")
+        if not JSEED_STRUCK:                   # (v0.61 as first built: any block it is left out; REVIEW-v0.61 J-B1's control)
+            p.ld(10, GSTAMP)
+            p.iconst(13, EASE_STAMP)
+            p.if_(10, "EQ", 13, jseed, kind="i")
     p.ld(9, t_word)                            # v0.30: and which slot, for the page's CPU flag
     p.iconst(10, 1)
     p.e("R10 = LSHIFT R10 BY R9;")
@@ -1795,6 +1795,16 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
         p.ld(8, trig)
         p.lsh(8, 8, -16)
         p.iop(8, 8, "AND", 10)                 # R8: this slot's bit if its note was struck this block (or again)
+        if JSEED_DOWN and JSEED_STRUCK and STRIKE_EXPECT and walk:
+            # (REVIEW-v0.61 J-B1) the seed only on a block that strikes this slot (R8): JTYPE is written by JUNCTION's
+            # expect on its trigger block alone (and by fascia_floor, FTAG, for every FASCIA slot), so on a sounding
+            # block it was another slot's tag and the seed replaced this slot's measured record with it. jseed keeps
+            # R8 and R10 (keep_struck and the CPU flag below read them)
+            def jstamp():
+                p.ld(11, GSTAMP)
+                p.iconst(12, EASE_STAMP)
+                p.if_(11, "EQ", 12, jseed, kind="i")
+            p.ifz(8, "NE", jstamp)
 
         keep_struck(p)
     # RIFT v0.32: only a slot that had sound to make (its last cost AUDIBLE_COST or more; the stamp masked off)
