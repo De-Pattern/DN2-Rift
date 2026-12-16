@@ -225,3 +225,13 @@ The laptop's second full gate of v0.60 (`926f103`) is running; nothing below cha
 | F66 (`stress` reads the last block only) | **taken for v0.61** (runner only, 0 DSP bytes) | keep the worst block of each scene and check that; the line chosen with the worst block in view (0.8 fails `926f103` at 0.804; HARD + P/16 is the report's candidate). Not in v0.60: no test edit while its gate runs. The other steps of the same shape read one by one with it |
 | F67 (after a cut, the slots behind are walked past HARD) | **deferred** to the budget | the per-slot split (the cut's lateness against the left-out path) first, as the report says; 1 to 2 % of a frame on single blocks of an extreme scene, not a unit risk on what is measured |
 | Report 25 §5, sample output guard: 8 against 64 | **deferred** to v0.61 (TAKEN-2026-12-15 in the bench) | the tighter clamp with a scene that shows stock's chain past 8 first |
+
+## Report 26 (2026-12-15 19:18 ET firing; decided 2026-12-15 21:10 ET, on `cal/timing`)
+
+| item | decision | why |
+|---|---|---|
+| §1 (ii) `0.60-t1` collides with the render-ahead test build's gate branches | **taken**: the calibration build is `0.60-t2` (`48a3afa`) | |
+| F68 TIMING keeps a running largest for the costs only | **taken** (`48a3afa`): six running words (skips ORed, least LIMIT, largest entry, least headroom, largest tail, packets), set back by each reply; `link16` checks them | 0 DSP bytes |
+| F69 the page's channel check takes the largest, not the rise | **taken** (dn2mk2 `calibrate.html` cal-2): the slot that rose by more than 2,000 cycles | |
+| F70 a slot's cost word stays FASCIA's once the slot carries a stock voice | **taken** (`48a3afa`): each slot's first byte of its 153-byte sound block in the reply, as data; the reader uses it once its meaning is checked against a run. The DSP-side zeroing not taken (image bytes, not needed for this) | |
+| F71 the scenes overlap | **taken** (cal-2): before each scene the page waits up to 8 s for every slot's last cost to come back within 1,500 cycles of its idle figure, and records whether it did; the summary keeps the first poll's largest (strike) and a late poll's last costs (steady) for the fit | |
