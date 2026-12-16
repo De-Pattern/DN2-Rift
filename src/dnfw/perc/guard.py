@@ -191,7 +191,10 @@ FSTRIKE_SAME = True              # v0.60 (REVIEW-v0.60 G-B1, F61): FSTRIKE_OWN o
 CUTFP = 0x200A7400               # v0.60: each slot's fingerprint of the FASCIA panel its voice was last cut on (16 words;
 FPW = 0x200A7440                 # fascia.program.Layout.cutfp); FPW this slot's panel fingerprint on a strike block (the walk)
 FSTRIKE_SAME_WHOLE = True        # v0.61: the same patch asked at least its WHOLE (see own())
-FSTRIKE_SKIPCUT = True           # v0.61: a FASCIA voice left out marks its patch as cut too (see skipped())
+WHOLE_SLEW = True                # v0.61 (report 29): see _around_shared's after
+SLEW_MIN = 16384
+FSTRIKE_SAME_FALL = False        # v0.61: WHOLE lowered 1/64 a same-patch strike: OFF with WHOLE_SLEW (WHOLE no longer takes the overlap spike; fascia.asm's span)
+FSTRIKE_SKIPCUT = False          # v0.61: a FASCIA voice left out marks its patch as cut too (see skipped())
 SFP = 0x200A7480                 # v0.60: each slot's fingerprint at its last strike (16 words): the patch a cut voice was struck with
 FSTRIKE_OWN = True               # v0.60: a FASCIA strike expected at its own record alone (_around_shared's before)
 FSTRIKE_CAP = True               # REVIEW-v0.58 G-B1: the kept strike only ever lowers the expectation (min with the floor):
@@ -916,11 +919,12 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                             # slot whose voice has ended keeps it. So each strike of the same patch lowers it 1/64,
                             # stamp kept: a refused patch is tried again within a few notes, and its run measures WHOLE
                             # afresh. R8 (the clock) and R10 (the trigger) are live here: R12, R13 only)
-                            p.iconst(13, COST_MASK)
-                            p.iop(13, 12, "AND", 13)
-                            p.lsh(13, 13, -6)
-                            p.iop(12, 12, "-", 13)
-                            p.sti(0, 4, 12)
+                            if FSTRIKE_SAME_FALL:
+                                p.iconst(13, COST_MASK)
+                                p.iop(13, 12, "AND", 13)
+                                p.lsh(13, 13, -6)
+                                p.iop(12, 12, "-", 13)
+                                p.sti(0, 4, 12)
                             p.iconst(13, COST_MASK)
                             p.iop(12, 12, "AND", 13)
                             # (the Stability Auditor's F74, report 29: the line above was 62,500 cycles the wrong side:
@@ -1179,6 +1183,28 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
         p.iconst(10, cost)
         p.iop(9, 10, "+", 9)
         p.seti(5, 9)
+        if WHOLE_SLEW and strikes is not None:
+            # v0.61 (the Stability Auditor's report 29, its trial AUD_WHOLE_SLEW, taken): a FASCIA block's measured cost
+            # goes into the slot's words at most a quarter over its last WHOLE (when that is a sounding FASCIA voice's,
+            # 16,384 or more). The block after a VOICES-1 retrigger costs the old voice's tail and the new strike once
+            # (148,423 against 103,900 a block for snare wires); taken whole into WHOLE it left the voice out on the
+            # next block and every note was a three-block piece. FASCIA's in-voice checks back an under-guess
+            def slew():
+                p.ldi(12, WHOLE_OFF // 4, 5, "the slot's last WHOLE")
+                p.lsh(13, 12, -STAMP_SHIFT)
+                p.iconst(11, COST_MASK)
+                p.iop(12, 12, "AND", 11)
+
+                def cap():
+                    p.lsh(11, 12, -2)
+                    p.iop(12, 12, "+", 11)
+                    p.iop(8, 8, "MIN", 12)
+                p.iconst(11, FSTAMP)
+                p.iconst(10, SLEW_MIN)
+                p.if_(13, "EQ", 11, lambda: p.if_(12, "GE", 10, cap, kind="i"), kind="i")
+            p.ld(10, GSTAMP)
+            p.iconst(11, FSTAMP)
+            p.if_(10, "EQ", 11, slew, kind="i")
         if strikes is not None and STRIKE_EASE:
             # RIFT v0.49 (REVIEW-v0.48 G-B3; Discord Q-R-2, a CLAP that "doesn't always trigger"): a SHORT_STAMPS
             # voice's strike block is its dearest, and the next block asks its last cost x 1.25 (grow 2). So the
