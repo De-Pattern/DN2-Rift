@@ -266,6 +266,7 @@ RUN = LASTS + 0x80
 # guard_expect read this block, for gafters. False: v0.53's table alone
 STRIKE_EXPECT = True
 JSEED_DOWN = True                # v0.61: a refused, unmeasured JUNCTION strike seeds its record (see skipped())
+JSEED_STRUCK = True              # REVIEW-v0.61 J-B1: only on a block that triggers the slot (JTYPE is its own only then)
 STRIKE = LASTS + 0xC0
 # RIFT v0.58 (the Stability Auditor's F30 (3), F34): FASCIA's strikes kept in STRIKE[t] too, under its own tag (FTAG, above
 # STRIKE_SHIFT), on a strike block the deadline did not meet; its next strike is expected at it x 1.25 instead of its floor
@@ -1776,9 +1777,23 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
                 p.if_(13, "LT", 10, lambda: (p.iconst(10, 1), p.iop(9, 9, "+", 10), p.sti(0, 4, 9)), kind="i")
             p.if_(9, "NE", 13, seed, step, kind="i")
 
-        p.ld(10, GSTAMP)                       # (any block it is left out: JTYPE is this block's, read by its expect;
-        p.iconst(13, EASE_STAMP)               # a sounding voice's other tag seeds too: its next strike asked 3/4)
-        p.if_(10, "EQ", 13, jseed, kind="i")
+        if JSEED_STRUCK:
+            # (REVIEW-v0.61 J-B1) only on a block that triggers this slot: JTYPE is written by JUNCTION's expect on a
+            # trigger block alone (and by fascia_floor, FTAG, for every FASCIA slot every block), so on a sounding
+            # block it is another slot's tag, and the seed replaced this slot's measured record with it
+            def struck_now():
+                p.ld(9, trig)
+                p.lsh(9, 9, -16)
+                p.ld(13, t_word)
+                p.iconst(10, 1)
+                p.e("R10 = LSHIFT R10 BY R13;")
+                if p.run:
+                    p.setR(10, 1 << (p.r[13] & 31))
+                p.iop(9, 9, "AND", 10)
+                p.ifz(9, "NE", jseed)
+        p.ld(10, GSTAMP)                       # (JSEED_STRUCK False, v0.61 as first built: any block it is left out)
+        p.iconst(13, EASE_STAMP)
+        p.if_(10, "EQ", 13, struck_now if JSEED_STRUCK else jseed, kind="i")
     p.ld(9, t_word)                            # v0.30: and which slot, for the page's CPU flag
     p.iconst(10, 1)
     p.e("R10 = LSHIFT R10 BY R9;")
