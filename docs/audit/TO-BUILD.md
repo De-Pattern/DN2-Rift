@@ -12,7 +12,9 @@ calibration build. SAFE, K 1, on `d9571bc` (DSP as `926f103`).
 - **F68:** only the slots' costs are kept between TIMINGs. Skips, worst headroom and load are per packet; the
   page sees one packet in about 150. Six words kept in `smp_tdm` and appended to the reply fix it (12 bytes).
 - **F69:** the page's channel check takes the largest cost, not the rise. The vibraphone rings 4.9 s at 35,622
-  cycles; SILT's strike is 33,700. Channel 2 reads as slot 0 and the page stops or maps wrongly. Page only.
+  cycles; SILT's strike is 33,700 and SPALL's starting sound about 8,200. Channel 3 (and by 5 %, channel 2)
+  reads as slot 0, track 3 gets no channel, and the page stops on a correct setup. Page only: take
+  `max[s] - before.cost[s]`.
 - **F70:** a slot's walk cost word stays when the slot goes to a stock machine (poke test: `100beef` on every
   block after). Slots are voices, so stock voices land on slots FASCIA used, and TIMING cannot say which machine
   a slot carries. Append the 16 type bytes (stock's per-slot block, `0x8000487C + 153 * slot`, byte 0; from my

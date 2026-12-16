@@ -5297,8 +5297,9 @@ Nothing in reports 1 to 25 was contradicted. The backlog is empty: every finding
 3. **F69, the page's first check picks the wrong slot in the emulator's own cost model.** "Which channel plays
    which track" takes the slot with the largest cost since the poll before the note, not the slot that rose.
    FASCIA's vibraphone rings for 4.9 s after a 220 ms note at 35,622 cycles a block; SILT's strike is 33,700.
-   So channel 2's note reads as slot 0, and the page either stops ("Tracks 1-4 ... bad") or maps SILT to a later
-   channel. The margin is 5 % of the model being calibrated, so the unit may go either way. Page only.
+   SPALL's starting sound costs about 8,200. So channel 3's note (and by 5 %, channel 2's) reads as slot 0, track
+   3 gets no channel, and the page stops at "Tracks 1-4" on a correct setup. SILT's margin is small enough to go
+   either way on the unit; SPALL's is a factor of four. Page only.
 4. **F70, a cost word that never falls (direction 2), and TIMING cannot tell whose it is.** A slot's walk cost
    word is only rewritten while the slot is a walk machine's. Poke test: 0x00BEEF on a slot that is on a stock
    machine stays for every block run; on an idle FASCIA slot it is rewritten on the next block. A slot is a
@@ -5366,12 +5367,27 @@ Nothing in reports 1 to 25 was contradicted. The backlog is empty: every finding
   `r26_cal_voice_life_model.json`), and F20 found its cost flat to the end. An idle SILT slot costs 3,607 (this
   pass); a held SILT voice 31,750 to 32,250 and its strike 33,700 (report 18, v0.59's tree; `--scene s` did not
   start its voice on this tree, so not measured again: harness, not looked into).
-- **So at channel 2** (0.6 s after channel 1's note): slot 0 reads 35,622, slot 1 at most 33,700. `best` is
-  slot 0. The same at channels 3 to 8 while the vibraphone rings, unless SPALL's or STRATA's starting sound costs
-  more than 35,622 (not measured). The stock channels 5..16 always give a RIFT slot (their own slots' words are
-  0), so `found` holds sixteen entries whatever is set up, and a wrong setup can pass on them.
-- **The margin is 1,900 cycles in 35,000**, and the model is what the page exists to correct. On the unit it can
-  fall either side.
+- **The other starting sounds** (added at the end of the pass; `audit_cal_ringout.py --on 60 --blocks 90`,
+  instructions a block in the walk's object over the idle slot's, SAFE; for the vibraphone instructions and
+  cycles agree within 1 %: 59,100 / 46,800 / 35,300 against the table above):
+
+  | machine, its starting sound | the strike block | held |
+  |---|---|---|
+  | SILT | no peak | 21,200 (31,750 to 32,250 cycles in report 18: SILT's memory costs more than its instructions) |
+  | SPALL | 8,200 | 8,200 |
+  | STRATA, DETH 127 | 46,200 | 42,400 to 42,600 |
+
+  (SILT's voice began some blocks after its trigger here: idle at block 10, the largest at block 24, for a
+  strike at block 2. The first note on a slot only, or every note: not looked into. It is why `--scene s` with
+  26 blocks heard nothing. If it is the firmware's, the page's "onsets give the note-to-sound latency" will show
+  it as 15 ms on SILT.)
+- **So at channel 2** (0.6 s after channel 1's note): slot 0 reads 35,622, slot 1 at most 33,700: `best` is
+  slot 0, by 5 %. **At channel 3, SPALL: 8,200 instructions against 35,622 cycles: `best` is slot 0 by a factor
+  of four**, and no error in the cost model turns that round. At channel 4 STRATA outweighs the vibraphone and
+  is found. Track 3 then has no channel, and the page stops at "Tracks 1-4 (FASCIA, SILT, SPALL, STRATA)" on a
+  correct setup. The stock channels 5..16 always give a RIFT slot (their own slots' words are 0), so `found`
+  holds sixteen entries whatever is set up.
+- **SILT's margin is 1,900 cycles in 35,000** and could fall either side on the unit. SPALL's is not a margin.
 - **Fix, page only:** take the rise: the poll before the note already returns each slot's last cost
   (`cost[s]`); `best` = the largest `max[s] - before.cost[s]`, and require it over a floor (a few thousand
   cycles). SILT's slot then reads 33,700 - 3,607 against FASCIA's 0. Better with F70's fix: read the slot's
@@ -5470,8 +5486,8 @@ Nothing in reports 1 to 25 was contradicted. The backlog is empty: every finding
 ## Where this pass stopped, and what comes next
 
 - Findings F1 to F71. Undecided: F68 to F71 (four).
-- Not done, in order: SPALL's and STRATA's starting sounds in cycles and SILT's again on this tree (F69's other
-  channels; `--scene s` first, since it did not start its voice); `perf/driven` when it reaches a working
+- Not done, in order: SILT's late start (the first note on a slot, or every note; firmware or harness), and
+  SPALL's and STRATA's starting sounds in cycles (done in instructions only); `perf/driven` when it reaches a working
   branch; then the twenty-fifth report's list unchanged (F67's split; F66's other steps; F64 with a late block
   the DSP makes itself and on LOOSE, now with the unit's figures if the calibration run has come in); then
   direction 3 and the long task.

@@ -1,0 +1,12 @@
+    block     0 (     -41 ms after the note-off):   15022 instructions  {'block_count': 16, 'perc': 2768, 'smp': 7162, 'smear': 604, 'fascia': 4100, 'ping': 31, 'mverb': 13027, 'route': 341}
+    block     1 (     -41 ms after the note-off):   14712 instructions  {'block_count': 16, 'perc': 2768, 'smp': 7162, 'smear': 604, 'fascia': 3790, 'ping': 31, 'mverb': 13027, 'route': 341}
+    block     2 (     -40 ms after the note-off):   22599 instructions  {'block_count': 16, 'perc': 2476, 'smp': 7162, 'smear': 604, 'fascia': 11969, 'ping': 31, 'mverb': 13027, 'route': 341}
+    block     3 (     -39 ms after the note-off):   22885 instructions  {'block_count': 16, 'perc': 2770, 'smp': 7162, 'smear': 604, 'fascia': 11961, 'ping': 31, 'mverb': 13027, 'route': 341}
+    block     4 (     -39 ms after the note-off):   22883 instructions  {'block_count': 16, 'perc': 2768, 'smp': 7162, 'smear': 604, 'fascia': 11961, 'ping': 31, 'mverb': 13027, 'route': 341}
+    block    10 (     -35 ms after the note-off):   22879 instructions  {'block_count': 16, 'perc': 2768, 'smp': 7162, 'smear': 604, 'fascia': 11957, 'ping': 31, 'mverb': 13027, 'route': 341}
+    block    61 (      -1 ms after the note-off):   22875 instructions  {'block_count': 16, 'perc': 2768, 'smp': 7162, 'smear': 604, 'fascia': 11953, 'ping': 31, 'mverb': 14731, 'route': 341}
+    block    62 (       0 ms after the note-off):   22896 instructions  {'block_count': 16, 'perc': 2772, 'smp': 7162, 'smear': 604, 'fascia': 11970, 'ping': 31, 'mverb': 14731, 'route': 341}
+    block    63 (       1 ms after the note-off):   22882 instructions  {'block_count': 16, 'perc': 2770, 'smp': 7162, 'smear': 604, 'fascia': 11958, 'ping': 31, 'mverb': 14731, 'route': 341}
+    block    89 (      18 ms after the note-off):   22886 instructions  {'block_count': 16, 'perc': 2770, 'smp': 7162, 'smear': 604, 'fascia': 11962, 'ping': 31, 'mverb': 14731, 'route': 341}
+    spall: idle 14712, the strike block 22599, the largest 22898 (block 73); the last block over idle + 2 % after the note-off: 89 (18 ms after it); ran 90 blocks; ok True
+    steps of more than a tenth: [(2, 22599)]
