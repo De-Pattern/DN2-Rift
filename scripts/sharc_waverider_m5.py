@@ -6403,7 +6403,13 @@ def step_fsingle(init, sound, machines) -> dict:
             # alone's at one lag: never crushed, never a second gap)
             after = [b for b in range(strikes[0] + 3, nb - 2)]
             lag = max((0, 1, 2), key=lambda d: sum(blk(rr, b) == blk(ra, b - d) for b in after))
-            pair_bad = [b for b in after if blk(rr, b) != blk(ra, b - lag)]
+            # (v0.61: with WHOLE_SLEW the snare plays its notes (v0.60 refused them all), and at this ENTRY the pair does
+            # not fit: the held vibraphone is the one paused, by the owner's rule of 2026-12-11 (a note that does not fit
+            # takes the room; a held voice is paused, never ended: D1 'keep', v0.59). So a vibraphone block is either
+            # its run alone's at the lag or silent (paused): never a crushed or partial block. Who yields is D1's,
+            # on the owner's to-do)
+            silent = lambda x: x is None or V.peak(x) <= 1e-5        # noqa: E731
+            pair_bad = [b for b in after if not silent(blk(rr, b)) and blk(rr, b) != blk(ra, b - lag)]
             if os.environ.get("FS_DEBUG"):
                 pk = lambda x: (f"{V.peak(x):.3g}" if x is not None else "-")
                 print("    pair vib alone: " + " ".join(pk(blk(ra, b)) for b in range(min(nb, 16))), flush=True)
@@ -6429,7 +6435,7 @@ def step_fsingle(init, sound, machines) -> dict:
         if heavy in ("every", "lfo", "lock", "pair"):
             checks[f"{key}: no note is a cut piece ({ticks} of {len(judged)})"] = ticks == 0
             if heavy == "pair":
-                checks[f"{key}: the vibraphone's every block as alone (lag {lag}), after the first strike's ({pair_bad[:6]})"] = not pair_bad
+                checks[f"{key}: the vibraphone's every block as alone (lag {lag}) or paused (silent), after the first strike's ({pair_bad[:6]})"] = not pair_bad
         elif E <= int(os.environ.get("FS_ALL_TO", 126_000)):
             checks[f"{key}: every note starts ({started} of {len(judged)})"] = started == len(judged)
         print(f"    fsingle {key}: started {started}/{len(judged)}, cut pieces {ticks}, worst end {worst} (limit {P - TAILP})", flush=True)
