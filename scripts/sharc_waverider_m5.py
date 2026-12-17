@@ -6320,18 +6320,32 @@ def step_fretrig(init, sound, machines) -> dict:
     vibraphone at VOICES 1, a note every 16 blocks, 80 blocks, at the owner's unit's figures (K 1.28, TAIL 348,000):
     ENTRY 166,000, then 180,000 from block 30 (before the fix the line went silent at the first retrigger there, where
     it fits). fsingle's checks: every note starts (no cut piece), our part ends by P - TAIL"""
-    env = {"FS_K": "1.28", "FS_TAIL": "348000", "FS_PATCH": "03_vibraphone", "FS_EVERY": "16", "FS_NB": "80",
-           "FS_E": "166000", "FS_RISE": "30:180000", "FS_ALL_TO": "200000"}
-    old = {k: os.environ.get(k) for k in env}
-    os.environ.update(env)
-    try:
-        return step_fsingle(init, sound, machines)
-    finally:
-        for k, v in old.items():
-            if v is None:
-                os.environ.pop(k, None)
-            else:
-                os.environ[k] = v
+    res = {}
+    # (2026-12-17, the auditor's F84: the same line on GUARD OFF, which must start every note SAFE starts)
+    for mode in ("0", "2"):
+        env = {"FS_K": "1.28", "FS_TAIL": "348000", "FS_PATCH": "03_vibraphone", "FS_EVERY": "16", "FS_NB": "80",
+               "FS_E": "166000", "FS_RISE": "30:180000", "FS_ALL_TO": "200000", "FS_MODE": mode}
+        old = {k: os.environ.get(k) for k in env}
+        os.environ.update(env)
+        try:
+            r = step_fsingle(init, sound, machines)
+        finally:
+            for k, v in old.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+        res[mode] = r
+    if not isinstance(res["0"], dict):
+        return res["0"]
+    out = dict(res["0"])
+    out["ok"] = bool(res["0"].get("ok")) and bool(res["2"].get("ok"))
+    out["numbers"] = {"SAFE": res["0"].get("numbers"), "OFF": res["2"].get("numbers")}
+    for key in ("checks",):
+        if key in res["0"] and key in res["2"]:
+            out[key] = {**{f"SAFE: {k}": v for k, v in res["0"][key].items()},
+                        **{f"OFF: {k}": v for k, v in res["2"][key].items()}}
+    return out
 
 
 PAIR_PAUSES = True   # fsingle's pair: a pause per snare strike allowed (perf/fascia-lean, 2026-12-17); False: one lag only
@@ -8487,7 +8501,9 @@ def step_gfloor(init, sound, machines) -> dict:
     a_room = run(1, 140_000, 4, 4, 5, hard=hs)
     a_on = run(1, 80_000, 4, 4, 14, hard=hs)
     # (b) OFF: a strike at block 4 with 18,000 of room; a voice struck at block 2 and sounding, 18,000 at block 8
-    b_strike = run(2, 18_000, 4, 4, 5)
+    # (2026-12-17, the auditor's F84: with OFF asking min(SAFE's, floor - P/8), the strike's room is the halfway line's
+    # unless HARD is poked beside LIMIT, as (a) and (b)'s control already do)
+    b_strike = run(2, 18_000, 4, 4, 5, hard=hs if G.F84_OFF_MIN else False)
     b_sound = run(2, 18_000, 8, 2, 9)
     b_safe = run(0, 18_000, 8, 2, 9, hard=G.BUDGET)   # (BUDGET: with HARD as low as LIMIT, as v0.56's test)
     allr = (a_loose, a_safe, a_room, a_on, b_strike, b_sound, b_safe)

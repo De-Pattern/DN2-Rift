@@ -497,7 +497,7 @@ INC_ONE = True            # 2026-12-16 (fascia-lean): Rd = R<1> + Rb as `Rd = Rb
 L2_TABLES = True          # 2026-12-16 (fascia-lean stage 4): FASCIA's tables and the walk's sine read from an L2 copy (dsp.FSC_TABLES_L2), not DDR
 FAST_GLUE = True          # 2026-12-16 (fascia-lean stage 3): B's input, ob_prev, the output sum and the DC block as register loops (bit for bit)
 STRIKE_DEFER = False
-FSC_FIRST = True          # 2026-12-16 (fascia-lean): the walk's machine test asks FASCIA first
+FSC_FIRST = False         # 2026-12-16 (fascia-lean): the walk's machine test asks FASCIA first
 DEAD_SKIP = True          # 2026-12-16 (fascia-lean; fstress at K 3): a voice past the deadline skips BUZZ, body B, the flushes,
                           # the click, the DC block and the level guard (died() replaces its Z); off: v0.61's walk       # 2026-12-16 (fascia-lean; runner fstress at K 3): a strike past the deadline, before or after its set-up, waits a block
 FAST_STRIKE_RNG = True    # 2026-12-16: and its contact noise's xorshift in R11 (no leaf, no L2 word a draw)
@@ -5047,7 +5047,7 @@ def fascia_floor(p, t_word: int, floor: int) -> None:
                 p.iop(13, 11, "MIN", 13)       # refuses a note v0.57 would have started; its checks cut an under-guess)
             else:                              # (the auditor's F43: as measured)
                 p.e("R13 = PASS R11;")
-            if G.F79_STRUCK:
+            if G.F79_STRUCK and not G.F82_FLOOR_HARD:
                 # (2026-12-17, report 34's trial 2: a measured strike record is asked against HARD, not the halfway
                 # line: less budget_strike's half of HARD - LIMIT, which gbefore adds back; HARD is never under LIMIT)
                 p.ld(11, G.HARD)
@@ -5057,6 +5057,14 @@ def fascia_floor(p, t_word: int, floor: int) -> None:
                 p.iop(13, 13, "-", 11)
         p.ifz(11, "NE", measured)
     p.if_(12, "EQ", 4, mine, kind="i")
+    if G.F79_STRUCK and G.F82_FLOOR_HARD:
+        # (2026-12-17, the auditor's F82, report 35's trial B: the same five instructions after the choice, so the floor
+        # (a slot's first strike) is asked against HARD as a measured record is; 0 bytes)
+        p.ld(11, G.HARD)
+        p.ld(12, G.LIMIT)
+        p.iop(11, 11, "-", 12)
+        p.ash(11, 11, -1)
+        p.iop(13, 13, "-", 11)
     if G.FKEPT_HALF:
         # v0.59, budget stage 2 (the Stability Auditor's report 17, section 6 attack 4 and section 9 point 1: a refused
         # strike is never run, so nothing measures it; the first note's floor refused the bell at ENTRY 134,000 for good,
