@@ -1068,6 +1068,18 @@
    "lo": "0x200a7400",
    "hi": "0x200a74c0",
    "why": "v0.60 (REVIEW-v0.60 G-B1, the auditor's F61): guard.CUTFP (16 words, each slot's panel fingerprint its FASCIA voice was last cut on; Layout.cutfp = whole + 0x40) and guard.FPW (this slot's fingerprint this block, written by fascia.program.panel_fp before the guard reads it), in the walks' L2 bookkeeping after WHOLE (0x200a4000..0x200a8000, zeroed at load); nothing else uses 0x200a7400.. (perc's offsets end at 0x3200, FASCIA's MISC at 0x3400) v0.60 (the gate's stress part): and guard.SFP (16 words at 0x200a7480: each slot's fingerprint at its last strike, written by the walk on a strike block only; CUTFP takes it at a cut)"
+  },
+  {
+   "object": "fascia",
+   "lo": "0x2e4b00",
+   "hi": "0x2e4cdc",
+   "why": "2026-12-16 fascia-lean WINDOW: FASCIA's modes' coefficients T (NMAX x TW words) moved out of its scratch into GRAN's former L1 state (dsp.FSC_T_DM; nothing traced reads 0x2e4b00..0x2e4f00)"
+  },
+  {
+   "object": "fascia",
+   "lo": "0x200a6000",
+   "hi": "0x200a69b4",
+   "why": "2026-12-16 fascia-lean L2_TABLES: FASCIA's tables and the walk's sine copied once into the Monomachine scratch's free, zero-loaded room (dsp.FSC_TABLES_L2), its flag word at 0x200a69b4"
   }
  ]
 }

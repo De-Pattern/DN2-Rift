@@ -197,10 +197,15 @@ SC_WORDS = (
 
 # the scratch words most used (counted in fascia.asm, 2026-11-08), first: within -64..63 words of
 # I5 (the scratch's base + 64 words) a word is DM(k, I5) in a 32-bit instruction, else 48
-HOT_WORDS = ('cnt3', 'tmp0', 'u1', 'idx', 'u0', 'u2', 'tmp3', 'tmp1', 'vbase', 'w1', 'tmp2', 'tmp4', 'cnt0', 'cnt2', 'bests', 'tmp5', 'jj', 'pcur', 'pon', 'pmove', 'sfc', 'cnt1', 'w0', 'tmp6', 'pk', 'lv0', 'f0', 'q5', 'svr', 'q0', 'q3', 'dmax', 'ymax', 'q4', 'lv1', 'p0', 'q1', 'y1', 'q8', 'q9', 'skk', 'q6', 't', 'best', 'ended', 'q2', 'c_coup', 'ws', 'omt', 'fa', 'x1', 'q7', 'ramp', 'lf0', 'lpos', 'fb', 'c_hard', 'dw', 'g', 'vv', 'c_inv_t60', 'hasx', 'c_xmod', 'c_udust', 'first', 'sx', 'Q_DUST', 'l2f0', 'fcount', 'Wsum', 'nn', 'Q_HARD', 'linv', 'c_pos', 'c_ga', 'c_gb', 'c_geom_e', 'mexp', 'hasxb', 'bzon', 'c_dec', 'sv1', 'Q_LPG', 'Q_ATK', 'Q_CLIK', 'Q_RING', 'Q_FORM', 'Q_WATR', 'Q_FOLD', 'ltilt', 'back', 'retune', 'ramp_og', 'drv', 'c_buzz', 'invtb', 'bb', 'c_ubend', 'c_utz', 'c_side', 'mt', 'a1', 'a2', 'S', 'fa_g', 'fb_g', 'gauss_a', 'Q_BEND', 'Q_SHIFT', 'Q_TZFM', 'Q_CTYP', 'Q_XMOD', 'Q_COUP', 'Q_CHAR', 'c_tilt', 'ch')
+WINDOW = True             # 2026-12-16 (fascia-lean): T out of the scratch (dsp.FSC_T_DM) and the I5 window recounted (HOT_WORDS, POOL)
+HOT_WORDS_V061 = ('cnt3', 'tmp0', 'u1', 'idx', 'u0', 'u2', 'tmp3', 'tmp1', 'vbase', 'w1', 'tmp2', 'tmp4', 'cnt0', 'cnt2', 'bests', 'tmp5', 'jj', 'pcur', 'pon', 'pmove', 'sfc', 'cnt1', 'w0', 'tmp6', 'pk', 'lv0', 'f0', 'q5', 'svr', 'q0', 'q3', 'dmax', 'ymax', 'q4', 'lv1', 'p0', 'q1', 'y1', 'q8', 'q9', 'skk', 'q6', 't', 'best', 'ended', 'q2', 'c_coup', 'ws', 'omt', 'fa', 'x1', 'q7', 'ramp', 'lf0', 'lpos', 'fb', 'c_hard', 'dw', 'g', 'vv', 'c_inv_t60', 'hasx', 'c_xmod', 'c_udust', 'first', 'sx', 'Q_DUST', 'l2f0', 'fcount', 'Wsum', 'nn', 'Q_HARD', 'linv', 'c_pos', 'c_ga', 'c_gb', 'c_geom_e', 'mexp', 'hasxb', 'bzon', 'c_dec', 'sv1', 'Q_LPG', 'Q_ATK', 'Q_CLIK', 'Q_RING', 'Q_FORM', 'Q_WATR', 'Q_FOLD', 'ltilt', 'back', 'retune', 'ramp_og', 'drv', 'c_buzz', 'invtb', 'bb', 'c_ubend', 'c_utz', 'c_side', 'mt', 'a1', 'a2', 'S', 'fa_g', 'fb_g', 'gauss_a', 'Q_BEND', 'Q_SHIFT', 'Q_TZFM', 'Q_CTYP', 'Q_XMOD', 'Q_COUP', 'Q_CHAR', 'c_tilt', 'ch')
+HOT_WORDS_LEAN = ('t', 'cnt3', 'u1', 'tmp0', 'u0', 'idx', 'u2', 'vbase', 'tmp3', 'tmp1', 'w1', 'tmp2', 'tmp4', 'tmp5', 'first', 'tmp6', 'cnt2', 'bests', 'cnt0', 'pcur', 'pmove', 'sfc', 'pon', 'w0', 'jj', 'lv0', 'pk', 'f0', 'svr', 'cnt1', 'lv1', 'p0', 'dmax', 'ymax', 'q5', 'best', 'skk', 'y1', 'q1', 'q8', 'q0', 'q4', 'q9', 'ws', 'q6', 'ramp', 'lf0', 'fa', 'q2', 'q3', 'c_hard', 'mexp', 'g', 'ended', 'lpos', 'fb', 'dw', 'c_inv_t60', 'c_coup', 'c_xmod', 'c_udust', 'hasx', 'nn', 'vv', 'sx', 'c_dec', 'l2f0', 'fcount', 'invtb', 'x1', 'Wsum', 'linv', 'Q_DUST', 'c_geom_e', 'c_pos', 'c_ga', 'c_gb', 'bend', 'retune', 'hasxb', 'bzon', 'omt', 'sv1', 'q7', 'Q_HARD', 'c_ubend', 'c_buzz', 'c_utz', 'c_side', 'back', 'drv', 'bb', 'S', 'a1', 'a2', 'ltilt', 'ramp_og', 'gauss_a', 'fa_g')
 # the constants most loaded (48-bit immediates), in the window too: filled at FASCIA's entry (and by
 # run_voice for the model); JBASE, TBASE: the jloop's I4 base and the modes' coefficients
-POOL = (1065353216, 'JBASE', 1056964608, 2147483647, 1006699012, 'TBASE', 1132462080, 1073741824, 934200126, 3086754069, 1048576000, 1082130432)
+POOL_V061 = (1065353216, 'JBASE', 1056964608, 2147483647, 1006699012, 'TBASE', 1132462080, 1073741824, 934200126, 3086754069, 1048576000, 1082130432)
+POOL_LEAN = ('JBASE', 'TBASE', 1065353216, 1, 1056964608, 32, 4, 1006699012, 1073741824, 2, 2147483647, 1048576000, 934200126, 3212836864, 3, 1058642330, 1082130432, 8, 1115684864, 16, 1077936128, 2443872, 1050253722, 127, 1195081728, 1086324736, 1069547520, 1053609165, 56)   # 2026-12-16 (fascia-lean WINDOW): recounted from fascia.asm (scripts/fascia_window.py): 29 constants, the scratch's room
+HOT_WORDS = HOT_WORDS_LEAN if WINDOW else HOT_WORDS_V061
+POOL = POOL_LEAN if WINDOW else POOL_V061
 WIN = 64                                   # words: I5 = scratch + 4 WIN; I4 (a jloop) = the arrays + 4 (j + WIN)
 
 
@@ -248,8 +253,14 @@ class Layout:
         for name in ARRAYS:                      # the arrays, the most used first
             self.A[name] = at
             at += 4 * BLOCK
-        self.T = at                              # NMAX x TW words: m k b phi ogp
-        at += 4 * NMAX * TW
+        if WINDOW:                               # 2026-12-16: in L1 outside the scratch (dsp.FSC_T_DM); its old room kept
+            from ..waverider import dsp as _dT    # as the other machines' overlay (SILT's words reach into it), less the
+            self.T = _dT.FSC_T_DM                 # pool's extra words
+            assert _dT.FSC_T_DM + 4 * NMAX * TW <= _dT.GUARD_LASTS_DM
+            at += 4 * (NMAX * TW - (len(POOL) - len(POOL_V061)))
+        else:
+            self.T = at                          # NMAX x TW words: m k b phi ogp
+            at += 4 * NMAX * TW
         self.scratch_end = at
         # v0.40 (the speed pass): the routines' return words (Gen.rt: RETS of them) in L1, after the
         # scratch (its span's free tail, to REGION's end), not in L2 (stolen + 0x40, until v0.39): every
@@ -519,7 +530,11 @@ class FProg(Prog):
         later use loads it again)"""
         if INC_ONE and op == "+" and not self.run and getattr(self, "fast", False) and b != a \
                 and self.known.get(a) == 1:
-            if self.lines and self.lines[-1].split("//")[0].strip() == f"R{a} = 0x1;":
+            last = self.lines[-1].split("//")[0].strip() if self.lines else ""
+            forms = {f"R{a} = 0x1;"}
+            if self.scr_on and 1 in self.pool and self.scr:
+                forms.add(f"R{a} = DM({(self.pool[1] - self.scr[2]) // 4}, I5);")
+            if last in forms:
                 self.lines.pop()
                 self.known.pop(a, None)
             self.e(f"R{d} = R{b} + 1;", note)

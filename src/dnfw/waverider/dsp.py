@@ -365,6 +365,10 @@ FSC_TABLES_L2 = MNM_SCRATCH_L2 + 0x2000
 # nothing of RIFT's reads: inside GRAN's former state (GRAN retired, not built; 0x2e4b00..0x2e5300), below the
 # Monomachine's render scratch (0x2e5400) and past v0.45's a2f state (to 0x2e4800). (The v0.44 review's M-C2.)
 JUNCTION_METAL_L1 = 0x2E5000
+# 2026-12-16 (FASCIA lean, WINDOW): FASCIA's modes' coefficients (fascia.program T: NMAX x TW words, 480 B) in GRAN's former
+# state's free head (0x2e4b00..0x2e4f00: nothing traced reads it; the guard's LASTS start at 0x2e4f00), out of FASCIA's
+# scratch, which then holds a bigger constant pool in its I5 window
+FSC_T_DM = 0x2E4B00
 GUARD_LASTS_DM = JUNCTION_METAL_L1 - 0x100                      # RIFT v0.48: perc.guard.LASTS, then AT, RUN (v0.48) and STRIKE (v0.54): 4 x 16 words, in the filters' former room
 SMEAR_STATE_DDR = SMEAR_DDR + 0x14000        # 16 x 512 B
 SMEAR_LANE0_DDR = SMEAR_DDR + 0x18000        # P, RING (16,392 B each lane)

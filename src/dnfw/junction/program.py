@@ -192,7 +192,9 @@ class Layout:
         # v0.43: the voice worked on in L1, copied in from its L2 home at the block's start and back at its end,
         # in FASCIA's transient arrays after our words (FASCIA's coefficients T follow: never reached)
         self.vl1 = at
-        assert self.vl1 + 4 * VOICE_WORDS <= fascia.T and fascia.T <= fascia.scratch_end, \
+        # (2026-12-16, fascia WINDOW: T may live outside the scratch, in L1 at dsp.FSC_T_DM: then the scratch's end bounds it)
+        t_in = fascia.scratch <= fascia.T <= fascia.scratch_end
+        assert self.vl1 + 4 * VOICE_WORDS <= (fascia.T if t_in else fascia.scratch_end), \
             (hex(self.vl1 + 4 * VOICE_WORDS), hex(fascia.T))
 
 
