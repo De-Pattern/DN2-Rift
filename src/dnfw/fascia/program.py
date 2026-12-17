@@ -1281,6 +1281,8 @@ class FP(Gen):
         p.st(C["k146"], 10)
         assert all(FM.SLOTS[c][2] == 0 for c in CONTROLS)
         assert all(f"Q_{c}" in SC_WORDS for c in CONTROLS)
+        if FAST_GLUE:                               # 2026-12-16: the same reads, in registers: SLOT through I4, QOFF through
+            return self._read_frame_fast()          # I2 (put back), k146 in R8; no scratch word an iteration
         p.iconst(0, 0)
         p.st(C["idx"], 0)
 
@@ -1336,6 +1338,59 @@ class FP(Gen):
             p.st(C["idx"], 0)
         self.sloop("cnt0", len(CONTROLS), one)
         assert {FM.SLOTS[c][3] for c in CONTROLS} == {100, 120, 127}
+
+    def _read_frame_fast(self) -> None:
+        """read_frame's loop (FAST_GLUE), bit for bit: R8 k146, I4 the SLOT table, I2 the QOFF table, R10/R11 the count"""
+        p, C, L = self.p, self.L.C, self.L
+        p.ld(8, C["k146"])
+        p.iconst(12, L.TB["SLOT"])
+        p.seti(4, 12)
+        p.iconst(12, L.TB["QOFF"])
+        p.seti(2, 12)
+
+        def one():
+            p.ldpost(4, 4)                          # the frame word's address | top << 24
+            p.lsh(5, 4, -24)                        # top
+            p.iconst(12, 0xFFFFFF)
+            p.iop(4, 4, "AND", 12)
+            p.iop(4, 8, "+", 4)
+            p.iconst(12, 2)
+            p.iop(1, 4, "AND", 12)
+            p.iconst(12, -4)
+            p.iop(4, 4, "AND", 12)
+            p.seti(1, 4)
+            p.ldi(4, 0, 1)
+            p.ifz(1, "NE", lambda: p.lsh(4, 4, -16))
+            p.iconst(12, 0xFFFF)
+            p.iop(4, 4, "AND", 12)
+            p.lsh(4, 4, -8)
+            p.iconst(12, 0)
+            p.iop(4, 4, "MAX", 12)
+            p.iop(4, 4, "MIN", 5)
+
+            def knob():                             # machines.knob: (v 254 + top) // (2 top)
+                p.iconst(12, 0)
+                p.float_(4, 4, 12)
+                p.iconst(12, 100)
+
+                def c100():
+                    p.fconst(6, 254.0 / 200)
+                p.fconst(6, 254.0 / 240)
+                p.if_(5, "EQ", 12, c100, kind="i")
+                p.fop(4, 4, "*", 6)
+                p.fconst(6, 0.502)
+                p.fop(4, 4, "+", 6)
+                p.trunc(4, 4)
+            p.iconst(12, 127)
+            p.if_(5, "NE", 12, knob, kind="i")
+            p.ldpost(0, 2)                          # Q_<control>'s place
+            p.iconst(12, L.scratch)
+            p.iop(0, 12, "+", 0)
+            p.seti(1, 0)
+            p.sti(0, 1, 4)
+        p.loop_r(10, len(CONTROLS), one, one=11)
+        p.ld(12, C["vbase"])
+        p.seti(2, 12)
 
     def read_note(self) -> None:
         """the trig, the note and the velocity"""
@@ -3468,10 +3523,16 @@ class FP(Gen):
                 self.ld(r, md(f))
             for f, r in (("m", 2), ("k", 3), ("b", 4)):
                 self.ld(r, tm(f))
-            self.ld(5, md("og"))
-            self.ld(6, tm("ogp"))
-            p.fop(6, 5, "-", 6)                 # og - og_prev
-            self.ld(7, tm("ogp"))
+            def ogs():                          # og, og - og_prev, og_prev (F5, F6, F7): og 1 and 2 only
+                self.ld(5, md("og"))
+                self.ld(6, tm("ogp"))
+                p.fop(6, 5, "-", 6)             # og - og_prev
+                self.ld(7, tm("ogp"))
+            if not FAST_GLUE:
+                ogs()
+            else:                               # (before I4 becomes the input pointer)
+                p.ld(12, C["ramp"])
+                p.ifz(12, "NE", ogs)
             # (post-modified: I4 the input, I1 the output, I2 the ramp; I2 is put back after)
             p.ld(12, C["sel"])
             p.seti(4, 12)
@@ -4015,7 +4076,26 @@ class FP(Gen):
             # both levels 0: the stage is dropped (its state goes), else it runs and is mixed
             self.cmp(c("lv0"), "EQ", 0.0, lambda: self.cmp(c("lv1"), "EQ", 0.0, drop, stage), stage)
         # the knee
-        self.jloop(lambda: self.set(J("Z"), tanh(J("Z") * Kc(1.5)) * Kc(kf("I15"))))
+        if FAST_GLUE:                           # the output's soft clip, the tanh leaf inline (its operations, in registers)
+            def tz():
+                p.fconst(1, 1.5)
+                p.fop(0, 0, "*", 1)
+                top = kf("TANH_TOP")
+                p.fconst(1, -top)
+                p.fop(0, 0, "MAX", 1)
+                p.fconst(1, top)
+                p.fop(0, 0, "MIN", 1)
+                p.fop(2, 0, "*", 0)             # x2
+                _horner(p, 3, 2, K_()["TANH_N"])
+                p.fop(3, 0, "*", 3)             # x n
+                _horner(p, 4, 2, K_()["TANH_D"])
+                _recip_body(p, 4, 5, 6)         # 1/d
+                p.fop(0, 3, "*", 5)
+                p.fconst(1, kf("I15"))
+                p.fop(0, 0, "*", 1)
+            self.rloop(("Z",), "Z", tz)
+        else:
+            self.jloop(lambda: self.set(J("Z"), tanh(J("Z") * Kc(1.5)) * Kc(kf("I15"))))
 
     def lvstep(self) -> None:
         """a stage's levels: the first block lv0 = lv1 = on; else lv1 = lv0 -+ FADE_STEP, clamped"""
