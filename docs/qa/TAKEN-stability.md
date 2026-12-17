@@ -261,3 +261,22 @@ The laptop's second full gate of v0.60 (`926f103`) is running; nothing below cha
 Regression on the slew tree (`stab/v0.61`, SAFE): unit (guard, junction, fascia, sampler: 264 passed), fsingle, jorgan,
 fascia, dcrush, dstrike, dkept, dstress, junction, drel, dhold, dtail, fwhole, fsteal, silt4, stress: all PASS. jkept
 (not a gate step while F46 is open) 2 of its 6 rows short, as before F46.
+
+## Reports 30 to 33 (2026-12-16 13:47 ET to 2026-12-17 00:45 ET; decided 2026-12-17 00:40 ET, on `perf/fascia-lean`)
+
+| item | decision | why |
+|---|---|---|
+| F75 the calibration page's load scenes dropped every FASCIA note from `load_fm_4` on | **taken** for the page's next version: the `cc_*` scenes run before the load scenes, and `cal_read.py` says when a scene's FASCIA notes were dropped | the page's order, not the firmware |
+| F76 "velocity 127 ~133,000" is a kill's bumped word | **taken**: `cal_read.py` marks a window with KILLS +1 as a kill's word, not a cost | reading only |
+| F77 the unit's retrigger costs ~19,000 more than the runner's | **deferred**: two page scenes on the unit (no note-off / note-off 50 ms before) to measure it; on the owner's to-do | needs the unit |
+| F78 one vibraphone alone silent on SAFE from 12 stock slots (P/16 margin) | **deferred** to the budget's stage 2; P/16 kept (the unit's tail jitter 8,944 is real); release notes say it | a margin cut needs the stage-2 admission with it |
+| F79 a VOICES-1 retrigger's strike recorded on S+1 (the old voice's last block) | **deferred** to stage 2 (it is on v0.61 too; not a unit risk; the lean tree is no worse: report 33's pair at the unit's figures fails on both trees). The fix wants a per-slot "struck this block" from the walk, a word in the guard's L2 bookkeeping and its memmap entry | code room 280 bytes; designed with stage 2's admission |
+| F80 lean: a TUNE step in a held note is a full block (+12,855) | **deferred, documented**: lean's lean pass sets `prev` to the new s2/sw, so a TUNE move must stay a full block for `retune()` to hold the amplitude. A held lean vibraphone at ENTRY 198,000 plays and a step can cut it; v0.61 at that ENTRY plays no note at all (F78), so it is not a regression against the release. A cheaper retune (prev kept on lean blocks) is a model change for stage 2 | model change |
+| F81 lean: POS moved in a held note acts at the next strike or retune | **accepted, documented** (`docs/stability/fascia-lean.md`) | POS shapes the strike; a held note's POS move was 12 dB under the note on v0.61 |
+| F82 a slot's first strike asked a constant (starts only while ENTRY <= 166,366) | **deferred with F79** (the auditor: a lower floor wants F79's fix with it) | |
+| Report 33: stage 6 in order; LATE_FAST: WHOLE does not fall on late blocks (no lock-out, measured) | noted | |
+| Report 33: DEAD_SKIP leaves DC/level/click state a block old (0.7 % decaying offset, OFF) | accepted | under the cut it follows |
+| Report 33: on OFF a met block's return starts at full level with no fade-in | **deferred** (a `died()` flag reusing CLICKLESS's ramp; code room) | OFF only, and SAFE inside REST_KEEP |
+| Report 33: `fsingle`'s pair once more at K 1.28, TAIL 348,000 | **taken** (runner only) with the next runner change | test gap |
+| Report 32: `test_v049` and memmap don't know `FSC_TABLES_L2` | **taken**: test (`perf/fascia-lean`); the footprint from a full memmap run of every gate part on the lean tree (running, `/home/claude/lean/l3.sh`) | gate step |
+| Report 33: the crossing ledger's L2-tables row | answer: the lean branch's `L2_TABLES` copies FASCIA's tables and the walk's sine to L2 once (`fbee4ec4`) | |
