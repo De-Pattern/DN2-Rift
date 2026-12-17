@@ -160,6 +160,15 @@ assert 4 * VOICE_WORDS <= STRIDE, VOICE_WORDS
 
 # the block's scratch (L1, transient): arrays of 32, the modes' coefficients, the words
 ARRAYS = ("X", "Z", "W", "XB", "RJ", "E", "OA", "BZ", "Y", "P1", "OB", "P0", "D0", "D1")
+# 2026-12-15 (perf: the runner's fprof: the driven body read and wrote every mode's y and d in L2 every sample, 3,943 L2
+# accesses a block of snare wires, ~38 % of the voice): while the driven body runs, its modes' y and d sit in L1, in BZ
+# and Y (64 contiguous words, both free then: BZ is written by BUZZ and Y by the mix, after body A), y at [2i], d at
+# [2i + 1]; copied in before the samples and back after; the mode loop reads them by post-modify and writes them back
+# by offset (no pointer arithmetic a mode). The same values: the output is the same to the bit
+DRIVEN_L1 = True
+DRIVEN_PIPE = False        # (v0.61: OFF, its 11 instructions for the guard's fixes in fascia.asm's span; bit-exact either way) 2026-12-15 (perf): and the next mode's m, k, D, Y loads ride on this mode's trailing adds (the last mode peeled)
+DRIVEN_PAR = True          # 2026-12-15 (perf): og 0's mode loop in the SHARC's multifunction form (run_body's fast(), v0.40)
+assert ARRAYS.index("Y") == ARRAYS.index("BZ") + 1
 TMODE = ("m", "k", "b", "phi", "ogp")
 TW = len(TMODE)
 SC_WORDS = (
@@ -225,6 +234,9 @@ class Layout:
         assert self.whole >= self.lasttype + 0x40, (hex(self.whole), hex(self.lasttype))
         from ..waverider import dsp as _dw
         assert self.whole + 0x40 <= _dw.MNM_SCRATCH_L2 + _dw.MNM_SCRATCH_BYTES   # (REVIEW-v0.56 G-C1)
+        self.cutfp = self.whole + 0x40           # v0.60: each slot's panel fingerprint its voice was last cut on (guard.CUTFP)
+        assert self.cutfp == _Gk.CUTFP and self.cutfp + 0x40 == _Gk.FPW and _Gk.SFP == _Gk.FPW + 0x40
+        assert _Gk.SFP + 0x40 <= _dw.MNM_SCRATCH_L2 + _dw.MNM_SCRATCH_BYTES and (_Gk.CUTFP - _Gk.SFP) // 4 >= -32
         at = scratch
         self.C = {}
         for name in _sc_order():                 # the words, the most used first (HOT_WORDS)
@@ -3380,6 +3392,34 @@ class FP(Gen):
         p.iop(0, 0, "MIN", 1)
         p.st(C["nn"], 0)
         self._mstart()
+        cache = L.A["BZ"]
+
+        def copy(into: bool):
+            """the modes' y and d: from their records (L2) into BZ/Y (L1), or back"""
+            p.ld(10, C["u0"])
+            p.iconst(11, cache)
+            p.ld(9, C["nn"])
+
+            def one():
+                p.seti(3, 10)
+                p.seti(1, 11)
+                if into:                       # [2i] d, [2i + 1] y
+                    p.ldi(0, MODE["y"], 3)
+                    p.ldi(2, MODE["d"], 3)
+                    p.sti(1, 1, 0)
+                    p.sti(0, 1, 2)
+                else:
+                    p.ldi(0, 1, 1)
+                    p.ldi(2, 0, 1)
+                    p.sti(MODE["y"], 3, 0)
+                    p.sti(MODE["d"], 3, 2)
+                p.iconst(12, 4 * MW)
+                p.iop(10, 12, "+", 10)
+                p.iconst(12, 8)
+                p.iop(11, 12, "+", 11)
+            p.loop_r(9, None, one, one=12)
+        if DRIVEN_L1:
+            copy(True)
 
         def j_all():
             # v = 40 sum(phi d), from -0
@@ -3388,14 +3428,17 @@ class FP(Gen):
             p.ld(9, C["nn"])
             p.iconst(0, NEG0)
 
+            if DRIVEN_L1:
+                p.iconst(10, cache)
+
             def vm():
                 p.seti(3, 10)
                 p.seti(0, 11)
                 p.ldi(1, TMODE.index("phi"), 0)
-                p.ldi(2, MODE["d"], 3)
+                p.ldi(2, 0 if DRIVEN_L1 else MODE["d"], 3)
                 p.fop(1, 1, "*", 2)
                 p.fop(0, 0, "+", 1)
-                p.iconst(12, 4 * MW)
+                p.iconst(12, 8 if DRIVEN_L1 else 4 * MW)
                 p.iop(10, 12, "+", 10)
                 p.iconst(12, 4 * TW)
                 p.iop(11, 12, "+", 11)
@@ -3449,11 +3492,20 @@ class FP(Gen):
             p.ldi(6, 0, 1)
 
             def um(og: int):
+                if DRIVEN_L1:
+                    p.iconst(13, cache)
+                    p.seti(1, 13)                  # (after r_j's read through I1, above)
+
                 def m():
-                    p.seti(3, 10)
+                    if og or not DRIVEN_L1:
+                        p.seti(3, 10)
                     p.seti(0, 11)
-                    p.ldi(0, MODE["y"], 3)
-                    p.ldi(1, MODE["d"], 3)
+                    if DRIVEN_L1:
+                        p.ldpost(1, 1)             # d
+                        p.ldpost(0, 1)             # y
+                    else:
+                        p.ldi(0, MODE["y"], 3)
+                        p.ldi(1, MODE["d"], 3)
                     p.ldi(2, TMODE.index("m"), 0)
                     p.fop(2, 2, "*", 1)
                     p.fop(1, 1, "-", 2)
@@ -3464,8 +3516,12 @@ class FP(Gen):
                     p.fop(2, 2, "*", 5)
                     p.fop(1, 1, "+", 2)
                     p.fop(0, 0, "+", 1)
-                    p.sti(MODE["y"], 3, 0)
-                    p.sti(MODE["d"], 3, 1)
+                    if DRIVEN_L1:
+                        p.sti(-1, 1, 0)
+                        p.sti(-2, 1, 1)
+                    else:
+                        p.sti(MODE["y"], 3, 0)
+                        p.sti(MODE["d"], 3, 1)
                     if og == 1:
                         p.ldi(2, MODE["og"], 3)
                         p.fop(0, 0, "*", 2)
@@ -3477,10 +3533,74 @@ class FP(Gen):
                         p.fop(2, 2, "+", 3)
                         p.fop(0, 0, "*", 2)
                     p.fop(8, 8, "+", 0)
-                    p.iconst(12, 4 * MW)
-                    p.iop(10, 12, "+", 10)
+                    if og or not DRIVEN_L1:
+                        p.iconst(12, 4 * MW)
+                        p.iop(10, 12, "+", 10)
                     p.iconst(12, 4 * TW)
                     p.iop(11, 12, "+", 11)
+                if og == 0 and DRIVEN_L1 and DRIVEN_PAR:
+                    # the same operations, in the same order a mode (so the same bits), packed as run_body's fast():
+                    # D F8, Y F0, m F2, k F4, b F6, the force F1; t1..t3 F12..F14, d1/d2 F11 (R9 is the loop's count); the sum F10. I1 reads the
+                    # cache ([d, y] a mode) and writes it back by offset, I2 walks the coefficients (m k b, then phi and ogp
+                    # skipped by two loads that ride on computes)
+                    p.ld(12, C["u1"])
+                    p.seti(2, 12)                   # (I2, the voice, put back after: the walk keeps I0)
+                    p.fpass(1, 5)
+                    p.ipass(10, 8)                  # the sum, from -0
+                    P = p.par
+
+                    def mp():
+                        p.ldpost(8, 1)              # D
+                        p.ldpost(0, 1)              # Y
+                        p.ldpost(2, 2)              # m
+                        p.ldpost(4, 2)              # k
+                        P(("*", 12, 2, 8), ("ld", 6, 2))                        # t1 = m D; b
+                        P(("*", 13, 0, 4), ("-", 11, 8, 12), ("ld", 7, 2))      # t2 = Y k; d1 = D - t1; (phi)
+                        P(("*", 14, 1, 6), ("-", 11, 11, 13), ("ld", 7, 2))     # t3 = f b; d2 = d1 - t2; (ogp)
+                        P(("+", 8, 11, 14))                                     # D = d2 + t3
+                        P(("+", 0, 0, 8))                                       # Y += D
+                        p.sti(-2, 1, 8)                                         # D, Y back (I3 is the walk's)
+                        P(("+", 10, 10, 0))                                     # the sum += Y
+                        p.sti(-1, 1, 0)
+                    assert TMODE[:3] == ("m", "k", "b") and TW == 5
+                    if DRIVEN_PIPE:
+                        # software-pipelined: mode i's three trailing adds carry mode i+1's m, k and D loads; the
+                        # loop runs n-1 modes, the last is mp() without its loads. Every mode's operations and their
+                        # order are mp()'s; no word read past the last mode (the loads are always the next mode's)
+                        def head():
+                            P(("*", 12, 2, 8), ("ld", 6, 2))
+                            P(("*", 13, 0, 4), ("-", 11, 8, 12), ("ld", 7, 2))
+                            P(("*", 14, 1, 6), ("-", 11, 11, 13), ("ld", 7, 2))
+
+                        def mq():
+                            head()
+                            P(("+", 8, 11, 14), ("ld", 2, 2))                       # D = d2 + t3; next m
+                            P(("+", 0, 0, 8), ("ld", 4, 2))                         # Y += D; next k
+                            p.sti(-2, 1, 8)                                         # D back
+                            P(("+", 10, 10, 0), ("ld", 8, 1))                       # the sum += Y; next D (I1 on)
+                            p.sti(-2, 1, 0)                                         # Y back (I1 one on: -2)
+                            p.ldpost(0, 1)                                          # next Y
+                        p.ldpost(8, 1)
+                        p.ldpost(0, 1)
+                        p.ldpost(2, 2)
+                        p.ldpost(4, 2)
+                        p.iconst(12, 1)
+                        p.iop(9, 9, "-", 12)                                        # n - 1 (16 or 24 once struck)
+                        # (the Stability Auditor's F73) n is held to 1..NMAX above: at 1 the count is 0 and loop_r would
+                        # run 2^32 times, so the loop is skipped and only the peeled last mode runs, as the serial loop
+                        p.ifz(9, "NE", lambda: p.loop_r(9, None, mq, one=12))
+                        head()
+                        P(("+", 8, 11, 14))
+                        P(("+", 0, 0, 8))
+                        p.sti(-2, 1, 8)
+                        P(("+", 10, 10, 0))
+                        p.sti(-1, 1, 0)
+                    else:
+                        p.loop_r(9, None, mp, one=12)
+                    p.ipass(8, 10)
+                    p.ld(12, C["vbase"])
+                    p.seti(2, 12)                   # I2: the voice again (the exciters' words, next sample)
+                    return
                 p.loop_r(9, None, m, one=12)
             p.ld(12, C["ramp"])
             p.iconst(13, 1)
@@ -3499,6 +3619,8 @@ class FP(Gen):
             else:
                 j_all()
         self.jloop(j, need_j=True)
+        if DRIVEN_L1:
+            copy(False)
         self.iset(ci("best"), L.A["OA"])
         if DEADLINE and DEAD_GATES and not p.run:
             # (the Stability Auditor's F41: a block met inside the driven body left OA's tail as the last writer had it;
@@ -4128,6 +4250,63 @@ class FP(Gen):
         p.sti(0, 1, 0)
 
 
+FP_CHOICES = ("TYPA", "TYPB", "BODA", "BODB", "CTYP", "XMOD")      # v0.60: what decides a strike's weight, decoded
+FP_ONS = ("DUST", "TZFM", "CLIK", "FDBK", "BUZZ", "WATR")          # and the stages that switch on from 0
+
+
+def panel_fp(p, t_word: int) -> None:
+    """v0.60 (REVIEW-v0.60 G-B1; the second pass's 2G-B1/2G-B2): guard.FPW = slot t's patch, as far as a strike's weight
+    goes: each of FP_CHOICES as the option it picks ((knob n) >> 7, the model's choice(), so an LFO's wobble inside an
+    option does not move it), 4 bits each, and one bit each for FP_ONS not 0. Only FASCIA's own control words are read
+    (the second pass's 2G-B2: the old window took in other machines' slots). Two leaves (fpw: a control's frame value,
+    fpo: its option), fascia.asm's room. Clobbers R0..R13, F4..F6, I1"""
+    from ..perc import guard as G
+
+    def fpw():                                  # R4 = the frame value at byte R1 (its half), at least 0; R2, R12, I1
+        p.iconst(12, 2)
+        p.iop(2, 1, "AND", 12)
+        p.iconst(12, -4)
+        p.iop(1, 1, "AND", 12)
+        p.seti(1, 1)
+        p.ldi(4, 0, 1)
+        p.ifz(2, "NE", lambda: p.lsh(4, 4, -16))
+        p.iconst(12, 0xFFFF)
+        p.iop(4, 4, "AND", 12)
+        p.lsh(4, 4, -8)
+        p.iconst(12, 0)
+        p.iop(4, 4, "MAX", 12)
+
+    def fpo():                                  # R4 = the option of value R4: knob = v F6 + 0.502, (knob F5) >> 7
+        p.iconst(12, 0)
+        p.float_(4, 4, 12)
+        p.fop(4, 4, "*", 6)
+        p.fconst(6, 0.502)
+        p.fop(4, 4, "+", 6)
+        p.trunc(4, 4)
+        p.iconst(12, -7)
+        p.float_(4, 4, 12)
+        p.fop(4, 4, "*", 5)
+        p.trunc(4, 4)
+    p.ld(9, t_word)
+    PP.t146(p, 0, 9)                            # R0 = 146 t: the track's frame
+    p.iconst(8, 0)                              # R8: the fingerprint
+    for c in FP_CHOICES + FP_ONS:
+        _rid, slot, _lo, top = FM.SLOTS[c]
+        p.iconst(12, FRAME + 168 + 2 * slot)
+        p.iop(1, 12, "+", 0)
+        p.call("fpw", fpw)
+        p.iconst(12, top if c in FP_CHOICES else 1)
+        p.iop(4, 4, "MIN", 12)                  # (an "on": not 0 is 1)
+        if c in FP_CHOICES:
+            assert top in (100, 120) and len(FM.CHOICES[c]) <= 16
+            p.fconst(6, 254.0 / (2 * top))
+            p.fconst(5, float(len(FM.CHOICES[c])))
+            p.call("fpo", fpo)
+        p.lsh(8, 8, 4 if c in FP_CHOICES else 1)
+        p.iop(8, 8, "OR", 4)
+    p.st(G.FPW, 8)
+
+
 def fascia_floor(p, t_word: int, floor: int) -> None:
     """RIFT v0.58 (the Stability Auditor's F30 (3), F34): R13, the strike's floor for G.around (read only on a trigger
     block): this slot's last FASCIA strike (x 1.25 with guard.FSTRIKE_GROW; at most FLOOR with FSTRIKE_CAP) when its STRIKE word carries FASCIA's tag (guard.FTAG, kept by gafters
@@ -4539,6 +4718,27 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.jump("NE", other)
     gskip = p.label("gskipped")
     tables_in(p, notready)                     # RIFT v0.49: FASCIA's tables come over the link
+    if G.FSTRIKE_SAME and G.FSTRIKE_OWN:
+        # v0.60: on a block that strikes the slot only (the v0.60 gate's stress part: every slot every block ran our
+        # part past 0.8 of the frame), its patch's fingerprint into FPW for the guard, and SFP[t] (the patch it was
+        # struck with, for a cut later)
+        def fp_strike():
+            panel_fp(p, L.C["t"])
+            p.ld(9, L.C["t"])
+            p.lsh(9, 9, 2)
+            p.iconst(13, G.SFP)
+            p.iop(9, 13, "+", 9)
+            p.seti(1, 9)
+            p.ld(8, G.FPW)
+            p.sti(0, 1, 8)
+        p.ld(8, TRIG_WORD)
+        p.lsh(8, 8, -16)
+        p.ld(9, L.C["t"])
+        p.e("R9 = -R9;")
+        p.e("R8 = LSHIFT R8 BY R9;")
+        p.iconst(12, 1)
+        p.iop(8, 8, "AND", 12)
+        p.ifz(8, "NE", fp_strike)
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: _voice(g, None),
              rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=1,
              floor=FASCIA_FLOOR,
@@ -4629,7 +4829,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.place(gskip)
     G.skipped(p, L.C["t"], L.cost, BUFFERS, rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT,
               stamped=True, trig=TRIG_WORD, short=True,
-              released=_dsp.MNM_SCRATCH_L2 + PP.RELS_OFF)   # (v0.59: budget stage 2, guard.STEAL_RELEASED)   # RIFT v0.31: each cost word carries its machine (guard._around_shared); v0.48: SHORT_STAMPS
+              released=_dsp.MNM_SCRATCH_L2 + PP.RELS_OFF, walk=True)   # (v0.59: budget stage 2, guard.STEAL_RELEASED)   # RIFT v0.31: each cost word carries its machine (guard._around_shared); v0.48: SHORT_STAMPS
     p.jump("", nxt)
     p.place(notready)                          # RIFT v0.16: before the link's tables: silence
     p.ld(9, L.C["t"])

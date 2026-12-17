@@ -1042,6 +1042,23 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             st_free, _ = sx(38, struct.pack("<HI", 9999, 0))
             exp["free_refused"] = st_free == 1
             exp["no_writes"] = long("smp_lib_writes") == w0
+        # v0.61 (link 13): TIMING (40) gives 128 bytes: the slots' largest costs since the last TIMING (then cleared), the
+        # running words (F68, then set back) and each slot's sound-block byte (F70); it reads only (the owner's calibration page)
+        exp["timing"] = False
+        if all(k in syms for k in ("smp_tv_max", "smp_tv", "smp_tv_acc")):
+            machine.write(syms["smp_tv_max"], struct.pack(">16H", *range(0x101, 0x111)))
+            machine.write(syms["smp_tv"] + 2 * 7, struct.pack(">H", 0x4321))     # unit 23, slot 0's last cost
+            machine.write(syms["smp_tv_acc"], struct.pack(">6H", 0x0005, 0x1111, 0x2222, 0x3333, 0x4444, 7))   # (F68)
+            w0 = long("smp_lib_writes")
+            st_t, tm = sx(40)
+            st_t2, tm2 = sx(40)
+            exp["timing"] = (st_t == 0 and len(tm) == 128
+                             and struct.unpack_from(">6H", tm, 100) == (0x0005, 0x1111, 0x2222, 0x3333, 0x4444, 7)
+                             and struct.unpack_from(">6H", tm2, 100) == (0, 0, 0, 0xFFFF, 0, 0)
+                             and tm[112:128] == bytes(machine.read(0x8000487C + 153 * t, 1)[0] for t in range(16)) and struct.unpack_from(">16H", tm, 68) == tuple(range(0x101, 0x111))
+                             and struct.unpack_from(">H", tm, 8 + 2 * 7)[0] == 0x4321
+                             and st_t2 == 0 and struct.unpack_from(">16H", tm2, 68) == (0,) * 16
+                             and long("smp_lib_writes") == w0)
         out["export"] = exp
         names = [lst[4 + 31 * j + 7:4 + 31 * j + 31].split(b"\0")[0].decode() for j in range(4)] if lst else []
         wrote = sorted(disk)

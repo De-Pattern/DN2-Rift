@@ -2207,7 +2207,19 @@ def guard_expect(t_word: int):
                     p.iop(13, 13, "MIN", 10)       # never over the table (the runner's dcrush at K 2: a slower unit's
                     p.lsh(12, 10, -1)              # true strikes over it let the walk's first slots crowd out its last)
                     p.iop(10, 13, "MAX", 12)
-                p.ifz(13, "NE", measured)
+                if G.JSEED_DOWN:
+                    # v0.61 (guard.JSEED_DOWN): a record of 1..3 cycles is a refused strike's seed, never a measure: asked
+                    # 3/4, then 1/2 of the table (guard_expect's floor), a step lower after a note refused (half at once let a drum in
+                    # that ducked the owner's jorgan chord a block at K 2, as F46 did; 3/4 alone left the tester's SNARE
+                    # refused at ENTRY 199,000)
+                    def seeded():
+                        p.lsh(11, 10, -2)              # t/4 (R12 still 2, the test's below)
+                        p.iop(10, 10, "-", 11)         # 3/4
+                        p.if_(13, "GE", 12, lambda: p.iop(10, 10, "-", 11), kind="i")   # 1/2
+                    p.iconst(12, 2)
+                    p.if_(13, "LE", 12, lambda: p.ifz(13, "NE", seeded), lambda: p.ifz(13, "NE", measured), kind="i")
+                else:
+                    p.ifz(13, "NE", measured)
             p.if_(12, "EQ", 4, same, kind="i")
         if KEPT_HALF:
             # (the auditor's F46, tried: a strike refused last block and struck again as kept (KEPT_NOW) is expected at

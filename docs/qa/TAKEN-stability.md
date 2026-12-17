@@ -211,3 +211,53 @@ credit after `expect`, and `jorgan` as its acceptance scene; `jkept` stays in th
 | F55 RETURN_MARGIN turns a one-block dip into a 32-56 block hole | **taken in part**: the margin only for a voice out two blocks or more (`RETURN_MIN`, the auditor's trial, the same as this session's): a one-block dip is back the next block (measured: heard 10 to 12 where it fitted). After a rest the return still waits for WHOLE's fall (56 blocks against 32 after one busy frame): the two-block rule (fits now and fitted last block, a slot word) is **next release** | `grest` K 2.5 passes with it; the two-block rule needs a memory-map review |
 | F56 Q-R-10: stock's INT TO MAIN | noted; the owner's check (INT TO MAIN = ON, cable in, record MAIN) goes on his to-do. The recorder's "INT TO MAIN OFF" sign: after his check | |
 | §6 Q-R-19's candidate on all settings; the preview's level | noted; a render first | |
+
+## Reports 21 to 25, the items still open (decided 2026-12-15 20:50 ET, on `stab/v0.60` at `926f103` + this file)
+
+The laptop's second full gate of v0.60 (`926f103`) is running; nothing below changes that tree.
+
+| item | decision | why |
+|---|---|---|
+| Report 21's A1 (render ahead) | **deferred** with `arch/ahead` | render ahead is parked until its three regressions (SILT's first strike late, the stock-identity part, drel's winners) are fixed |
+| F62, F63 (render ahead) | **deferred** with `arch/ahead` | as A1 |
+| F64 (a late block raises LIMIT; page slip) | **deferred** to v0.61, measured first | the late block the DSP makes itself, and on LOOSE, as the report's own next list; the calibration build (`cal/timing`, `docs/calibration.md`) gives the unit's own LIMIT and tail figures to set it against |
+| F65 (a strike asked at its own record and cut: the tick) | **taken in part** in v0.60 (`1d724bf`, `d36fe2b`, `926f103`: FSTRIKE_SAME, a repeat of the patch last cut stays silent as v0.59); **the rest deferred** to the budget's stage 2 | a different patch on every strike (report 25's scene C) still starts and is cut; the fix is the patch's own dearest early block (report 24, section 4), not another guard rule |
+| F66 (`stress` reads the last block only) | **taken for v0.61** (runner only, 0 DSP bytes) | keep the worst block of each scene and check that; the line chosen with the worst block in view (0.8 fails `926f103` at 0.804; HARD + P/16 is the report's candidate). Not in v0.60: no test edit while its gate runs. The other steps of the same shape read one by one with it |
+| F67 (after a cut, the slots behind are walked past HARD) | **deferred** to the budget | the per-slot split (the cut's lateness against the left-out path) first, as the report says; 1 to 2 % of a frame on single blocks of an extreme scene, not a unit risk on what is measured |
+| Report 25 §5, sample output guard: 8 against 64 | **deferred** to v0.61 (TAKEN-2026-12-15 in the bench) | the tighter clamp with a scene that shows stock's chain past 8 first |
+
+## Report 26 (2026-12-15 19:18 ET firing; decided 2026-12-15 21:10 ET, on `cal/timing`)
+
+| item | decision | why |
+|---|---|---|
+| §1 (ii) `0.60-t1` collides with the render-ahead test build's gate branches | **taken**: the calibration build is `0.60-t2` (`48a3afa`) | |
+| F68 TIMING keeps a running largest for the costs only | **taken** (`48a3afa`): six running words (skips ORed, least LIMIT, largest entry, least headroom, largest tail, packets), set back by each reply; `link16` checks them | 0 DSP bytes |
+| F69 the page's channel check takes the largest, not the rise | **taken** (dn2mk2 `calibrate.html` cal-2): the slot that rose by more than 2,000 cycles | |
+| F70 a slot's cost word stays FASCIA's once the slot carries a stock voice | **taken** (`48a3afa`): each slot's first byte of its 153-byte sound block in the reply, as data; the reader uses it once its meaning is checked against a run. The DSP-side zeroing not taken (image bytes, not needed for this) | |
+| F71 the scenes overlap | **taken** (cal-2): before each scene the page waits up to 8 s for every slot's last cost to come back within 1,500 cycles of its idle figure, and records whether it did; the summary keeps the first poll's largest (strike) and a late poll's last costs (steady) for the fit | |
+
+## Reports 27 and 28 (2026-12-15 19:47 ET and the 19:17 ET firing with a message; decided 2026-12-15 21:35 ET)
+
+| item | decision | why |
+|---|---|---|
+| Report 27's corrections (F67 was mostly the hooks; F66's worst block 0.795 clean) | noted | |
+| F72 the memory clock counts the runner's model-compare hooks | **taken for v0.61** (runner only), in the same change as F66: `counts["nohook"]` at every memory-clock site, then `chords`, `cost`, `rcost`, `fcost` and `stress` read again on the clean clock before their lines are trusted; a unit test that hook accesses on the clock are zero | not during v0.60's gate; it moves which voices play in `stress`, so it needs its own step-by-step runs |
+| F67 restated (a cut voice runs ~23,100 cycles more) | **the trial `DEAD_SKIP_OUT` taken as a v0.61 candidate**, behind a switch, after `fascia`, `fsingle`, `qr12` and a render on it; a check at the head of the voice (the 58,574 with none) with it; the flushes' share deferred to the budget | 5,940 cycles for 3 instructions; the cut block's output is the fade either way |
+| Report 27 §3: LIMIT's largest | **taken** on `cal/timing`: the running words keep LIMIT's largest in place of its least (the least is the FUNC line's `smp_limit_lo`); `cal_read.py` prints P = (LIMIT + TAIL) x 8/7 per scene for F64's band | 0 DSP bytes; the reply stays 128 |
+| Report 27 §3: replays on the clean clock | **taken** (`docs/calibration.md`) | |
+| F73 `DRIVEN_PIPE` loops 2^32 times on a body with n = 1 | **taken** on `perf/driven`: the loop is skipped when the count is 0 (`ifz`, +1 instruction; R9's flags reused), so n = 1 runs the peeled mode only, as the serial loop. The poke scene (n poked to 0 and 1 mid-note, every block returns) goes into `fascia`'s runaway part with v0.61 | the clamp stays at 1 so the copy loops are unchanged |
+| Report 28's saving (8,218 cycles a block, one bowed voice) | noted; `fsingle` and `stress` on the merged tree before v0.61's gate, as the report asks | |
+
+## Report 29 (2026-12-15 23:52 ET firing; decided 2026-12-16 07:30 ET, on `stab/v0.61`)
+
+| item | decision | why |
+|---|---|---|
+| F74 a marked patch's strike asked 62,500 more than its sounding voice | **taken**: fix 1 (`b26aef8`), the marked strike asked WHOLE - (HARD - LIMIT)/2, so its test is the sounding voice's; the trial's MAX left out (HARD never under LIMIT) for fascia.asm's span | |
+| The trial's WHOLE_SLEW | **taken** (`75866b8`, `guard.WHOLE_SLEW`): fsingle 118,700 'every' rows 7 of 7, 0 cut pieces, as the trial measured | FSTRIKE_SKIPCUT and the 1/64 fall (FSTRIKE_SAME_FALL) kept behind switches, off: with the slew WHOLE no longer takes the overlap spike, and their bytes paid for it |
+| The pair row (the held vibraphone gives way) | **taken as the owner's rule**: a note that does not fit takes the room; the held voice is paused, never ended (D1 'keep'). The row now asserts every vibraphone block is its run alone's or silent (never crushed). D1 is on the owner's to-do | |
+| Q1: end the old voice with CLICKLESS's fade at a VOICES-1 retrigger | **deferred** to the budget's stage 2 | the overlap block is paid once a note; with the slew it no longer silences anything |
+| The DN2 mk2 handoff (2026-12-16) | STRUCK_FORGIVE (`014842a`) taken; JUNCTION's table given a way down (`JSEED_DOWN`, `704dea1`, 3/4 then 1/2; jorgan passes); VERIFY's chunk to be measured; the type-change charge asked of the auditor | |
+
+Regression on the slew tree (`stab/v0.61`, SAFE): unit (guard, junction, fascia, sampler: 264 passed), fsingle, jorgan,
+fascia, dcrush, dstrike, dkept, dstress, junction, drel, dhold, dtail, fwhole, fsteal, silt4, stress: all PASS. jkept
+(not a gate step while F46 is open) 2 of its 6 rows short, as before F46.

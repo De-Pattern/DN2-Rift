@@ -3202,6 +3202,14 @@ wr_pk_gok_411.:
       R9 = R8 AND R3;
       R8 = R8 - R9;
       DM(0x2de0dc) = R8;
+      R9 = DM(0x2de118);
+      R10 = 0x3f;
+      R9 = R9 AND R10;
+      IF NE JUMP 0xbdb8c7;                   // -> wr_pk_else_417.
+      R8 = 0x0;
+      DM(0x2de0dc) = R8;
+.GLOBAL wr_pk_else_417.;
+wr_pk_else_417.:
       R0 = 0x0;
       DM(0x2de0d4) = R0;
       R8 = DM(0x2de000);

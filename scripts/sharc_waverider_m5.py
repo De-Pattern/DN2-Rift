@@ -738,7 +738,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fwhole,fsteal,deadinit,silt4,drel")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fwhole,fsteal,deadinit,silt4,drel,jlumbre")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -1014,6 +1014,10 @@ def main(argv=None):
                                 lambda: step_rcost(warm(), sound, machines)),
                                ("rprof", "RIFT v0.27 (a probe, not a gate step): every RIFT machine's cost a block, idle, struck and ringing",
                                 lambda: step_rprof(warm(), sound, machines)),
+                               ("jlumbre", "v0.61 (a tester's report; REVIEW-v0.61 T-B1): KICK and SNARE at his unit's entry and tail, a busy moment between: the SNARE's table is lowered by refused hits and every hit starts; control: seeds cleared, the SNARE never starts",
+                                lambda: step_jlumbre(warm(), sound, machines)),
+                               ("fprof", "2026-12-15 (a probe, not a gate step): where a FASCIA voice's cycles go, by routine (instructions, L2, DDR)",
+                                lambda: step_fprof(warm(), sound, machines)),
                                ("sanitize", "no block leaves our code not finite or past 64: zeroed, the voice afresh (RIFT v0.18)",
                                 lambda: step_sanitize(warm(), sound, machines)),
                                ("smear", "SMEAR (smear.asm) bit-exact to its program, lanes, notes, an empty slot (RIFT v0.16)",
@@ -1855,8 +1859,13 @@ def step_rstress(init, sound, machines) -> dict:
                 counts[k] = 0
             counts["on"] = True
 
+        worst = {"over": 0}
+
         def at_perc(r):
             base = (b_now["b"] + 1) * P
+            if b_now["b"] > 0:                  # RIFT v0.61 (the Stability Auditor's F66): every block's end, not the last only
+                e_, m_ = m2.word(r.state, G.OURS_END), m2.word(r.state, G.MARK0)
+                worst["over"] = max(worst["over"], ((e_ - m_) & 0xFFFFFFFF) / P)
             m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
             m2.poke(r.state, G.MARK, (base + cycles(r)) & 0xFFFFFFFF)
         hooks = {dsp.PERC_SW: at_perc, m3.DISPATCH: at_dispatch}
@@ -1872,6 +1881,8 @@ def step_rstress(init, sound, machines) -> dict:
         mark0 = m2.word(st.state, G.MARK0) if rr["ok"] else None
         rr.pop("state", None)
         over = ((end - mark0) & 0xFFFFFFFF) / P if end is not None else None
+        if over is not None:
+            over = max(over, worst["over"])     # (F66) the worst block's end
         fin = rr["ok"] and all(math.isfinite(x) for blk in rr["buffers"] for t in range(16) for x in blk[t])
         return rr, skips, over, fin
 
@@ -1912,7 +1923,7 @@ def step_rstress(init, sound, machines) -> dict:
     checks = {
         "C (16 FASCIA voices, every control random every block), E (a retrigger every block beside 15 voices), "
         "G and G0: every block returns": rc["ok"] and re_["ok"] and rg["ok"] and rg0["ok"],
-        "in C, E and G, our voices done by 0.8 of the frame (the guard leaves voices out instead)":
+        "in C, E and G, our voices done by 0.8 of the frame on every block (the guard leaves voices out instead; v0.61: the worst block, the clean clock)":
             all(x is not None and x <= 0.8 for x in (oc, oe, og)),
         "with time short, voices are left out and counted (C and G)": bool(sc) and bool(sg),
         "every track buffer finite, no NaN, in C, E and G": fc and fe and fg,
@@ -2151,7 +2162,11 @@ def _slice_one_voice(init, sound, machines, res, nums):
 def _count_memory():
     """wrap every module's DM read and write: -> (counts dict, undo). Counts by region:
     L1 (the core's own), L2 (0x20000000..), DDR (0x80000000..)"""
-    counts = {"L1": 0, "L2": 0, "DDR": 0, "on": False}
+    # RIFT v0.61 (the Stability Auditor's F72): the runner's model-compare hooks' own reads (fx.HOOKING) are not the
+    # DSP's: off the clock by default in every memory-clock step (they were 13 to 46 % of a frame in `stress`). The
+    # old clock, hooks counted, with MEMCLK_HOOKED=1. The hooks' accesses are counted apart in "hook" either way.
+    counts = {"L1": 0, "L2": 0, "DDR": 0, "on": False, "hook": 0,
+              "nohook": not os.environ.get("MEMCLK_HOOKED")}
 
     import sys as _s0
     conc = _s0.modules["sharc_core.memory"]._concrete_address
@@ -2179,6 +2194,8 @@ def _count_memory():
     orig_r, orig_w = fx._dm_read, fx._dm_write
 
     def rd(state, address, width, *a, **k):
+        if counts["on"] and fx.HOOKING:
+            counts["hook"] += 1
         if counts["on"] and not (counts.get("nohook") and fx.HOOKING):
             g = region(address)
             if g:
@@ -2186,6 +2203,8 @@ def _count_memory():
         return orig_r(state, address, width, *a, **k)
 
     def wr(state, address, width, value):
+        if counts["on"] and fx.HOOKING:
+            counts["hook"] += 1
         if counts["on"] and not (counts.get("nohook") and fx.HOOKING):
             g = region(address)
             if g:
@@ -6317,7 +6336,19 @@ def step_fsingle(init, sound, machines) -> dict:
     strikes = [b for b in range(nb) if b % every == 2]
     out, checks = {}, {}
     first = fsc_audition()[os.environ.get("FS_FIRST", "20_snare_wires")][0]
-    runs = [(E, False) for E in entries] + ([(E, True) for E in (100_000, 118_000)] if not os.environ.get("FS_E") else [])
+    # (v0.60: 118,700 after a heavy strike started none of seven notes on v0.59: the cut strike's cost refused every
+    # bell note after it; guard.FSTRIKE_OWN)
+    runs = [(E, False) for E in entries] + ([(E, True) for E in (100_000, 118_000, 118_700, 125_000)] if not os.environ.get("FS_E") else [])
+    # (v0.60, REVIEW-v0.60 G-B1 / the auditor's F61: snare wires on every strike at 118,700, where its strike cannot
+    # finish in the frame: each note either starts or is silent, never a cut piece; with FSTRIKE_OWN and no
+    # guard.STRIKE_SILENT each note was a two-block tick)
+    runs += [(118_700, "every")] if not os.environ.get("FS_E") else []
+    # (v0.60, REVIEW-v0.60's second pass 2G-B1 and 2T-B1: the same with its continuous controls moving every block, as
+    # an LFO does (HARD and TUNE, outside the fingerprint), and with HARD locked differently on alternate strikes; and a
+    # vibraphone held on track 1 beside it, every one of its blocks equal to its run alone after the first strike's)
+    runs += [(118_700, "lfo"), (118_700, "lock"), (118_700, "pair")] if not os.environ.get("FS_E") else []
+    if os.environ.get("FS_HEAVY"):                   # (debug: one heavy run at that entry; FS_KIND every/lfo/lock/pair)
+        runs = [(int(os.environ["FS_HEAVY"]), os.environ.get("FS_KIND") or True)]
     for E, heavy in runs:
         b_now = {"b": 0}
         ends = []
@@ -6327,34 +6358,95 @@ def step_fsingle(init, sound, machines) -> dict:
             r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
 
         def at_perc(r, E=E):
+            if os.environ.get("FS_DEBUG") and b_now["b"] < 20:
+                print(f"     b {b_now['b']} KILLS {m2.word(r.state, G.KILLS)} SKIPS {m2.word(r.state, G.SKIPS)}"
+                      + (" " + " ".join(f"s{t_}:cut{m2.word(r.state, G.CUTFP + 4 * t_):x}/sfp{m2.word(r.state, G.SFP + 4 * t_):x}/fpw{m2.word(r.state, G.FPW):x}/cost{m2.word(r.state, FSC_L.cost + 4 * t_) & 0xFFFFFF}/whole{m2.word(r.state, FSC_L.cost + G.WHOLE_OFF + 4 * t_) & 0xFFFFFF}"
+                                        for t_ in range(16) if m2.word(r.state, G.SFP + 4 * t_)) if os.environ.get("FS_DEBUG2") else ""), flush=True)
             if b_now["b"] > 0:
                 ends.append(((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF))
             m2.poke(r.state, G.TAIL, TAILP)
             base = (b_now["b"] + 1) * P
-            m2.poke(r.state, G.MARK0, (base - E) & 0xFFFFFFFF)
+            sp_ = os.environ.get("FS_SPIKE")       # (debug: "b:E", one busy frame: the stock's part E on block b)
+            E_ = int(sp_.split(":")[1]) if sp_ and b_now["b"] == int(sp_.split(":")[0]) else E
+            m2.poke(r.state, G.MARK0, (base - E_) & 0xFFFFFFFF)
             m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
             m2.poke(r.state, sets, SMg.SETS_MAGIC)
             m2.poke(r.state, sets + 4, mode)         # SAFE (FS_MODE: 1 LOOSE, 2 OFF)
         hooks = {dsp.PERC_SW: at_perc}
         hooks.update({s_: clock for s_ in sites})
 
-        def fb(b):
+        vib = (fsc_audition()["03_vibraphone"][0], 67.0, 1.0)
+
+        def fb(b, heavy=heavy, alone=False):
             b_now["b"] = b
-            pnl = (first, 60.0, 1.0) if heavy and b < strikes[1] else bell
+            if heavy in ("every", "lfo", "lock", "pair"):
+                pt = dict(first)
+                if heavy == "lfo":
+                    pt["HARD"] = 100 + (b % 16)
+                    pt["TUNE"] = 64 + (b % 9)
+                elif heavy == "lock":
+                    pt["HARD"] = 115 if (b // every) % 2 else 90
+                pnl = (pt, 60.0, 1.0)
+            else:
+                pnl = (first, 60.0, 1.0) if (heavy and b < strikes[1]) else bell
+            if heavy == "pair":
+                # (REVIEW-v0.61 T-B2: the snare track empties after nb blocks and the run goes 24 more: the paused
+                # vibraphone must be heard again)
+                tr = {1: vib} if (alone or b >= nb) else {0: pnl, 1: vib}
+                return fsc_frame(sound, machines, tr, trig=tuple(x for x in ((0,) if (b in strikes and not alone) else ()) + ((1,) if b == 1 else ())))
             return fsc_frame(sound, machines, {0: pnl}, trig=(0,) if b in strikes else ())
-        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        rr = run_blocks(init, fb, nb + (24 if heavy == "pair" else 0), extra_hooks=hooks)
+        pair_bad, lag, back = None, 0, None
+        if heavy == "pair":
+            ra = run_blocks(init, lambda b: fb(b, alone=True), nb, extra_hooks=hooks)
+            def blk(r_, b):
+                f_ = r_.get("fsc", [])
+                return list(f_[b][1]["out"]) if b < len(f_) and 1 in f_[b] else None
+            # (the first strike has no record: struck at the floor and cut, it can leave the vibraphone out once, which
+            # then runs that block late (a held voice is paused, not lost). After it, every block must be the run
+            # alone's at one lag: never crushed, never a second gap)
+            after = [b for b in range(strikes[0] + 3, nb - 2)]
+            lag = max((0, 1, 2), key=lambda d: sum(blk(rr, b) == blk(ra, b - d) for b in after))
+            # (v0.61: with WHOLE_SLEW the snare plays its notes (v0.60 refused them all), and at this ENTRY the pair does
+            # not fit: the held vibraphone is the one paused, by the owner's rule of 2026-12-11 (a note that does not fit
+            # takes the room; a held voice is paused, never ended: D1 'keep', v0.59). So a vibraphone block is either
+            # its run alone's at the lag or silent (paused): never a crushed or partial block. Who yields is D1's,
+            # on the owner's to-do)
+            silent = lambda x: x is None or V.peak(x) <= 1e-5        # noqa: E731
+            pair_bad = [b for b in after if not silent(blk(rr, b)) and blk(rr, b) != blk(ra, b - lag)]
+            back = sum(1 for b in range(nb + 8, nb + 24) if not silent(blk(rr, b)))   # (T-B2) heard again, 16 blocks
+            paused = sum(1 for b in after if silent(blk(rr, b)))
+            print(f"    pair: the vibraphone paused {paused} of {len(after)} blocks beside the snare; heard {back} of 16 after it", flush=True)
+            if os.environ.get("FS_DEBUG"):
+                pk = lambda x: (f"{V.peak(x):.3g}" if x is not None else "-")
+                print("    pair vib alone: " + " ".join(pk(blk(ra, b)) for b in range(min(nb, 16))), flush=True)
+                print("    pair vib pair : " + " ".join(pk(blk(rr, b)) for b in range(min(nb, 16))), flush=True)
+                f0 = lambda b: (rr["fsc"][b][0]["out"] if b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b] else None)
+                print("    pair snare    : " + " ".join(pk(f0(b)) for b in range(min(nb, 16))), flush=True)
         rr.pop("state", None)
         heard_b = [b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b] and V.peak(rr["fsc"][b][0]["out"]) > 1e-5
                    for b in range(nb)]
-        judged = strikes[1:] if heavy else strikes   # (after the heavy first strike: the bell's)
-        started = sum(1 for s_ in judged if any(heard_b[s_:s_ + 3]))
+        judged = strikes[1:] if heavy else strikes   # (after the heavy first strike: the bell's; with "every", the notes after the first)
+        # (v0.60, REVIEW-v0.60 T-B1: a note starts when four of its first six blocks are heard, as silt4's F54 rule; a
+        # strike with one to three of them heard is a cut piece, a tick)
+        started = sum(1 for s_ in judged if sum(heard_b[s_:s_ + 6]) >= 4)
+        ticks = sum(1 for s_ in judged if 0 < sum(heard_b[s_:s_ + 6]) < 4)
         worst = max(ends) if ends else None
-        key = f"ENTRY {E}" + (" after a heavy strike" if heavy else "")
+        key = f"ENTRY {E}" + {"every": " snare wires on every strike", "lfo": " snare wires on every strike, HARD and TUNE moving",
+                              "lock": " snare wires on every strike, HARD locked by turns",
+                              "pair": " snare wires on every strike beside a held vibraphone"}.get(heavy, " after a heavy strike" if heavy else "")
+        if os.environ.get("FS_DEBUG"):
+            print("    fsingle heard: " + "".join("x" if h else "." for h in heard_b), flush=True)
         out[key] = {"started": started, "strikes": len(judged), "worst_end": worst, "limit": P - TAILP}
         checks[f"{key}: our part ends by P - TAIL on every block (worst {worst})"] = bool(rr["ok"] and worst is not None and worst <= P - TAILP)
-        if E <= int(os.environ.get("FS_ALL_TO", 126_000)):
+        if heavy in ("every", "lfo", "lock", "pair"):
+            checks[f"{key}: no note is a cut piece ({ticks} of {len(judged)})"] = ticks == 0
+            if heavy == "pair":
+                checks[f"{key}: the vibraphone's every block as alone (lag {lag}) or paused (silent), after the first strike's ({pair_bad[:6]})"] = not pair_bad
+                checks[f"{key}: the paused vibraphone is heard again once the snare stops ({back} of 16 blocks)"] = back == 16
+        elif E <= int(os.environ.get("FS_ALL_TO", 126_000)):
             checks[f"{key}: every note starts ({started} of {len(judged)})"] = started == len(judged)
-        print(f"    fsingle {key}: started {started}/{len(judged)}, worst end {worst} (limit {P - TAILP})", flush=True)
+        print(f"    fsingle {key}: started {started}/{len(judged)}, cut pieces {ticks}, worst end {worst} (limit {P - TAILP})", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 
@@ -6603,6 +6695,78 @@ def step_silt4(init, sound, machines) -> dict:
             print(f"      t{t} {out[key]['rows'][t]}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
+
+
+def step_jlumbre(init, sound, machines) -> dict:
+    """v0.61 (a tester's report 2026-12-15: KICK and SNARE, the SNARE silent unless GUARD OFF; REVIEW-v0.61 T-B1). KICK
+    on t0 and SNARE on t1, a hit each every 8 blocks, K 1, TAIL 310,000, SAFE. At ENTRY 185,000 and 199,000 (his FUNC
+    line: ENT 199K), from block 30 to 46 the stock's part 240,000 (a busy moment), then back. A hit starts when 4 of
+    its first 6 blocks are heard (fsingle's rule since REVIEW-v0.60 T-B1). Checks: at 185,000 every SNARE hit before
+    the busy moment after the first two (the seed's two steps) starts, and every one after it; at 199,000 the SNARE
+    starts again after the busy moment (every hit). The control: guard.JSEED_DOWN off, 185,000: the SNARE starts no
+    hit before the busy moment (the table refused for good, v0.60)."""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    from dnfw.junction import bench as DB
+    P, K, TAILP, ES = 666_667, float(os.environ.get("J_K", "1")), int(os.environ.get("J_TAIL", 310_000)), 240_000
+    s0, s1, nb = 30, 46, 110
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    kits = {0: DB.panel_knobs("KICK"), 1: DB.panel_knobs("SNARE")}
+    hits = {0: tuple(b for b in range(nb) if b % 8 == 2), 1: tuple(b for b in range(nb) if b % 8 == 6)}
+
+    def run(E0, control=False):
+        b_now = {"b": 0}
+
+        def E():
+            return ES if s0 <= b_now["b"] < s1 else E0
+
+        def clock(r):
+            base = (b_now["b"] + 1) * P
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r):
+            m2.poke(r.state, G.TAIL, TAILP)
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, (base - E()) & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, SMg.SETS_MAGIC)
+            m2.poke(r.state, sets + 4, 0)          # SAFE
+            if control:                            # the control: every seed (a record of 1 or 2 cycles) cleared, as v0.60
+                for t_ in range(16):
+                    w_ = m2.word(r.state, G.STRIKE + 4 * t_)
+                    if w_ and (w_ & G.STRIKE_COST) <= 2:
+                        m2.poke(r.state, G.STRIKE + 4 * t_, 0)
+        hooks = {dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+
+        def fb(b):
+            b_now["b"] = b
+            return dd_frame(sound, machines, {t: (kn, 55.0) for t, kn in kits.items()},
+                            trig=tuple(t for t in kits if b in hits[t]), offs=tuple(t for t in kits if (b - 4) in hits[t]))
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        rr.pop("state", None)
+        rows = {t: "".join("h" if (b < len(rr.get("fsc", [])) and t in rr["fsc"][b] and V.peak(rr["fsc"][b][t]["out"]) > 1e-5)
+                           else "." for b in range(nb)) for t in kits}
+        st = {h: rows[1][h:h + 6].count("h") >= 4 for h in hits[1]}
+        before = [h for h in hits[1] if h < s0]
+        after = [h for h in hits[1] if h >= s1]
+        print(f"    jlumbre {E0}: t0 {rows[0]}", flush=True)
+        print(f"    jlumbre {E0}: t1 {rows[1]}", flush=True)
+        return rr["ok"], st, before, after
+    checks = {}
+    ok, st, before, after = run(185_000)
+    checks["185,000: every run returns"] = ok
+    checks[f"185,000: the SNARE starts every hit before the busy moment after its first two ({sum(st[h] for h in before[2:])} of {len(before[2:])})"] = all(st[h] for h in before[2:])
+    checks[f"185,000: the SNARE starts every hit after it ({sum(st[h] for h in after)} of {len(after)})"] = all(st[h] for h in after)
+    ok, st, before, after = run(199_000)
+    checks["199,000: every run returns"] = ok
+    checks[f"199,000: the SNARE starts every hit after the busy moment ({sum(st[h] for h in after)} of {len(after)})"] = all(st[h] for h in after)
+    ok, st, before, after = run(185_000, control=True)
+    checks[f"control (every seed cleared, v0.60's rule): the SNARE starts no hit before the busy moment ({sum(st[h] for h in before)} of {len(before)})"] = ok and not any(st[h] for h in before)
+    for k, v in checks.items():
+        print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "numbers": {}}
 
 def step_drel(init, sound, machines) -> dict:
     """v0.59 (the Stability Auditor's F51: no gate scene released a drum, so STEAL_RELEASED on JUNCTION and KEPT_OFF beside
@@ -9118,6 +9282,91 @@ def _str_heavy() -> list:
                            FORM=100, SETL=20, TURB=90, DETH=127)
 
 
+def _asm_regions(name: str):
+    """NAME.asm's instructions by sw address -> the region each sits in: the nearest label before it that names a
+    routine or leaf (wr_*_rt_X, wr_*_sub_X, or the walk's machine labels), else the last label"""
+    spec = json.loads((SHARC / f"{name}.json").read_text(encoding="utf-8"))
+    base = int(spec["load_sw"], 0) if isinstance(spec["load_sw"], str) else spec["load_sw"]
+    offs = spec["instruction_offsets"]
+    region, k, out = "(top)", 0, {}
+    for ln in (SHARC / f"{name}.asm").read_text().splitlines():
+        c = ln.split("//", 1)[0].strip()
+        if not c or c.startswith("."):
+            continue
+        if c.endswith(":"):
+            lab = c[:-1].rstrip(".")
+            import re as _re
+            m = _re.search(r"_(rt|sub)_(\w+)$", lab)
+            if m:
+                region = f"{m.group(1)}:{m.group(2)}"
+            elif not _re.search(r"_(loop|else|fi|ret|rret|vloop|skip|then|end|top|go|next|nx|l|lbl)\w*_?\d+$", lab) and not _re.search(r"\d+$", lab):
+                region = lab                     # (a named label, not a generated one)
+            continue
+        out[base + offs[k] // 2] = region
+        k += 1
+    return out
+
+
+def step_fprof(init, sound, machines) -> dict:
+    """2026-12-15 (the owner: "really optimize the way this code works"; a probe, not a gate step): one FASCIA voice
+    (FPROF_PATCH, default the tubular bell), struck on block 2 and left ringing, FPROF_N blocks. Per block and per
+    routine of fascia.asm: instructions, L2 and DDR accesses and the unit's cost (instructions + 0.95 (4 L2 + 10 DDR)),
+    less an idle FASCIA slot's. Prints the routines by cost: where the cycles go, the first input to any rewrite."""
+    counts, undo = _count_memory()
+    fpn = os.environ.get("FPROF_PATCH", "01_tubular_bell")
+    fp = fsc_audition()[fpn][0]
+    n = int(os.environ.get("FPROF_N", 10))
+    reg = _asm_regions("fascia")
+    res = {}
+    try:
+        def run(with_note):
+            st, per = init, []
+            for b in range(n):
+                hist, mh = {}, {}
+                fx.PCHIST, counts["mhist"] = hist, mh
+                counts["on"] = True
+                fb = (lambda _b, b=b: fsc_frame(sound, machines, {0: (fp, 60, 1.0)}, trig=(0,) if b == 2 else ())) if with_note \
+                    else (lambda _b: fsc_frame(sound, machines, {0: (fp, 60, 1.0)}, trig=()))
+                rr = run_blocks(st, fb, 1)
+                counts["on"] = False
+                fx.PCHIST, counts["mhist"] = None, None
+                st = rr["state"]
+                by = {}
+                for pc, c in hist.items():
+                    r_ = reg.get(pc)
+                    if r_ is None:
+                        continue
+                    e = by.setdefault(r_, [0, 0, 0])
+                    e[0] += c
+                for (pc, g), c in mh.items():
+                    r_ = reg.get(pc)
+                    if r_ is None:
+                        continue
+                    e = by.setdefault(r_, [0, 0, 0])
+                    e[1 if g == "L2" else 2] += c
+                per.append(by)
+            return per
+        idle = run(False)
+        note = run(True)
+
+        def cost(e):
+            return e[0] + 0.95 * (4 * e[1] + 10 * e[2])
+        for b in range(n):
+            tot = {r_: [a - (idle[b].get(r_, [0, 0, 0])[i]) for i, a in enumerate(e)] for r_, e in note[b].items()}
+            allc = sum(cost(e) for e in tot.values())
+            top = sorted(tot.items(), key=lambda kv: -cost(kv[1]))[:14]
+            print(f"    fprof {fpn} block {b}: voice cost {round(allc)} (instructions {sum(e[0] for e in tot.values())}, "
+                  f"L2 {sum(e[1] for e in tot.values())}, DDR {sum(e[2] for e in tot.values())})", flush=True)
+            for r_, e in top:
+                if cost(e) > 200:
+                    print(f"      {r_:28s} {round(cost(e)):>7} ({100 * cost(e) / max(1, allc):4.1f} %)  instr {e[0]:>6}  L2 {e[1]:>5}  DDR {e[2]:>4}", flush=True)
+            res[b] = {r_: e for r_, e in tot.items()}
+    finally:
+        fx.PCHIST = None
+        undo()
+    return {"ok": True, "checks": {"ran": True}, "numbers": {str(k): v for k, v in res.items()}}
+
+
 def step_rprof(init, sound, machines) -> dict:
     """RIFT v0.27 (the optimization pass): a probe, not a gate step. Each RIFT machine's cost a block on the
     unit's cost model (rcost's), less an idle frame's: a slot of the machine with no note (idle), its strike
@@ -9126,7 +9375,7 @@ def step_rprof(init, sound, machines) -> dict:
     from dnfw.ligature import bench as LB        # noqa: PLC0415
     from dnfw.junction import bench as DB        # noqa: PLC0415
     counts, undo = _count_memory()
-    counts["nohook"] = bool(os.environ.get("RPROF_NOHOOK"))    # v0.40 (QA): the runner's hooks' reads left out
+    counts["nohook"] = counts["nohook"] or bool(os.environ.get("RPROF_NOHOOK"))    # v0.40 (QA): the runner's hooks' reads left out
 
     def rows(fb, n):
         st, out = init, []

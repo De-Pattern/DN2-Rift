@@ -59,6 +59,7 @@ BLOWN_MASK = GUARD + 0xD0        # bit t: slot t wiped since the ColdFire last h
 RESERVE = GUARD + 0xD4           # the sample voices' expected cost this block (sounding or triggered)
 LIMIT_PERC = GUARD + 0xD8        # LIMIT less RESERVE: PERC's and the Monomachine's limit
 STRUCK = GUARD + 0xDC            # bit t: sample slot t left out once in its current note
+STRUCK_FORGIVE = True            # v0.61 (DN2 mk2's F33): STRUCK cleared every 64 blocks, not only by the next note
 RES_I = GUARD + 0xE0             # perc_limit's loop counter
 GMODE = GUARD + 0xE4             # RIFT v0.31: the GUARD setting this frame (SAFE 0, LOOSE 1, OFF 2; mode())
 GSTAMP = GUARD + 0xE8            # RIFT v0.31: the shared walk's machine now (_around_shared's STAMP)
@@ -178,6 +179,7 @@ RETURN_MARGIN = 1                # v0.59: a FASCIA voice back from a gap of two 
                                  # WHOLE >> RETURN_MARGIN (the auditor's F55: on a one-block dip the margin made a 56-block
                                  # hole where the voice fitted; budget_sounding;
                                  # 0: off). 1/4 tried: grest K 2.5's pad still came back two blocks in 34 (its rest took ~12 % off WHOLE)
+STRIKE_SILENT = False            # v0.60 (REVIEW-v0.60 G-B1, F61 fix 1), tried: no effect here; the snare's strike block completes and the block after it is cut (KILLS moves a block later)
 PROBE_SILENT = True              # v0.59: a cut try of a held FASCIA voice (WHOLE_FALLS) is silent (killed())
 DEAD_RAN_ALL = True              # v0.59 (the auditor's F47): a cut block's run is a floor of SILT's kept cost too (not JUNCTION's: dkept)
 SILT_TRIG_ROOM = 30_000          # v0.59 (F48): SILT's TRIG_ROOM (its LIGHT_FLOOR); 0: TRIG_ROOM for all
@@ -185,6 +187,16 @@ SSTAMP = 3                       # SILT's cost stamp (fascia.program: around(...
                                  # with a deadline (SILT let in on a WHOLE measured while it waited was cut on every block: a buzz)
 SKEPT_HALF = True                # v0.59 (the auditor's F48, Q-R-20): a kept SILT strike asked half its floor (kept_floor)
 FKEPT_HALF = True                # v0.59 budget stage 2: a kept FASCIA strike expected at half (fascia.program.fascia_floor)
+FSTRIKE_SAME = True              # v0.60 (REVIEW-v0.60 G-B1, F61): FSTRIKE_OWN only for a patch other than the one last cut
+CUTFP = 0x200A7400               # v0.60: each slot's fingerprint of the FASCIA panel its voice was last cut on (16 words;
+FPW = 0x200A7440                 # fascia.program.Layout.cutfp); FPW this slot's panel fingerprint on a strike block (the walk)
+FSTRIKE_SAME_WHOLE = True        # v0.61: the same patch asked at least its WHOLE (see own())
+WHOLE_SLEW = True                # v0.61 (report 29): see _around_shared's after
+SLEW_MIN = 16384
+FSTRIKE_SAME_FALL = False        # v0.61: WHOLE lowered 1/64 a same-patch strike: OFF with WHOLE_SLEW (WHOLE no longer takes the overlap spike; fascia.asm's span)
+FSTRIKE_SKIPCUT = False          # v0.61: a FASCIA voice left out marks its patch as cut too (see skipped())
+SFP = 0x200A7480                 # v0.60: each slot's fingerprint at its last strike (16 words): the patch a cut voice was struck with
+FSTRIKE_OWN = True               # v0.60: a FASCIA strike expected at its own record alone (_around_shared's before)
 FSTRIKE_CAP = True               # REVIEW-v0.58 G-B1: the kept strike only ever lowers the expectation (min with the floor):
                                  # a heavy record on a slot refused the light notes after it, and never fell
 FSTRIKE_EASE = True
@@ -253,6 +265,8 @@ RUN = LASTS + 0x80
 # half the type's table and the table), any other at the table (junction.program.guard_expect). JTYPE: the TYPE record
 # guard_expect read this block, for gafters. False: v0.53's table alone
 STRIKE_EXPECT = True
+JSEED_DOWN = True                # v0.61: a refused, unmeasured JUNCTION strike seeds its record (see skipped())
+JSEED_STRUCK = True              # REVIEW-v0.61 J-B1: only on a block that strikes the slot (JTYPE is its own only then)
 STRIKE = LASTS + 0xC0
 # RIFT v0.58 (the Stability Auditor's F30 (3), F34): FASCIA's strikes kept in STRIKE[t] too, under its own tag (FTAG, above
 # STRIKE_SHIFT), on a strike block the deadline did not meet; its next strike is expected at it x 1.25 instead of its floor
@@ -620,6 +634,14 @@ def perc_limit(p, smp_types, smp_state: int, smp_stride: int, on_word: int, trig
     if p.run:
         p.setR(8, p.r[8] - p.r[9])
     p.st(STRUCK, 8)
+    if STRUCK_FORGIVE:
+        # v0.61 (DN2 mk2's F33, its handoff of 2026-12-16): a sample voice left out once in a note was stopped on its
+        # second left-out block however far apart, and only its next note cleared the bit: a held loop could go
+        # minutes without one. Every 64 blocks (BLOCKS & 63, ~43 ms) the strikes are forgiven, as FORGIVE is for SILT
+        p.ld(9, BLOCKS)
+        p.iconst(10, 63)
+        p.iop(9, 9, "AND", 10)
+        p.ifz(9, "EQ", lambda: (p.iconst(8, 0), p.st(STRUCK, 8)))
     p.iconst(0, 0)
     p.st(RESERVE, 0)
     from .program import RIFT as _RIFT
@@ -862,6 +884,68 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
         p.iconst(11, IDLE_FLOOR)
         p.ifz(10, "NE", lambda: p.e("R11 = PASS R13;"))
         _floor_after_mode(p)                   # RIFT v0.41: LOOSE eases the last cost, never the floor
+        if FSTRIKE_OWN:
+            # v0.60 (render ahead's fsingle, 2026-12-15): a FASCIA strike is expected at its own record (fascia_floor:
+            # its last strike, at most FLOOR; half when kept), never at the slot's last cost grown. That last cost is
+            # the voice before's, and after a heavy patch was cut it is the cut voice's: v0.59 at ENTRY 118,700 after
+            # a snare-wires strike never started one bell note of seven (refused, kept, refused again, for good),
+            # at 118,000 every one by 114 cycles. As FSTRIKE_CAP: a heavy record never refuses a note
+            def own():
+                if FSTRIKE_SAME:
+                    # v0.60 (REVIEW-v0.60 G-B1, the auditor's F61): not for the patch the slot's voice was last cut on
+                    # (CUTFP[t] equal to this block's panel fingerprint): a patch that could not keep its notes is
+                    # expected as v0.59 did (refused, silent), not struck and cut on every note (a tick; and it
+                    # crushed a held voice beside it). A different patch: its own record (the bell after the snare)
+                    p.ld(12, t_word)
+                    p.lsh(12, 12, 2)
+                    p.iconst(13, CUTFP)
+                    p.iop(12, 13, "+", 12)
+                    p.seti(4, 12)
+                    p.ldi(12, 0, 4, "the panel this slot was last cut on")
+                    p.ld(13, FPW)
+                    if FSTRIKE_SAME_WHOLE:
+                        # v0.61 (perf/driven's cheaper FASCIA; fsingle 'every' at ENTRY 114,000): the same patch is
+                        # asked at least its last WHOLE (never eased), not only the slot's eased last cost: a voice the
+                        # guard left out (no kill) had its cost word eased down, and the next strike of the same patch
+                        # fitted on it, ran three blocks and was out again (a tick a note)
+                        def same():
+                            p.ld(12, t_word)
+                            p.lsh(12, 12, 2)
+                            p.iconst(13, cost + WHOLE_OFF)
+                            p.iop(12, 13, "+", 12)
+                            p.seti(4, 12)
+                            p.ldi(12, 0, 4, "WHOLE: the voice's last whole block")
+                            # (DN2 mk2's v1.06 lesson, its handoff of 2026-12-16: a figure refusal cannot lower is a
+                            # lock-out for good once the load stays. WHOLE falls only on a block its voice is tested; a
+                            # slot whose voice has ended keeps it. So each strike of the same patch lowers it 1/64,
+                            # stamp kept: a refused patch is tried again within a few notes, and its run measures WHOLE
+                            # afresh. R8 (the clock) and R10 (the trigger) are live here: R12, R13 only)
+                            if FSTRIKE_SAME_FALL:
+                                p.iconst(13, COST_MASK)
+                                p.iop(13, 12, "AND", 13)
+                                p.lsh(13, 13, -6)
+                                p.iop(12, 12, "-", 13)
+                                p.sti(0, 4, 12)
+                            p.iconst(13, COST_MASK)
+                            p.iop(12, 12, "AND", 13)
+                            # (the Stability Auditor's F74, report 29: the line above was 62,500 cycles the wrong side:
+                            # with budget_strike's halfway line a marked vibraphone that fits was refused for good. Now
+                            # WHOLE - (HARD - LIMIT) / 2, so after budget_strike the strike's test is the sounding voice's:
+                            # entry + WHOLE against HARD. The report's fix 1)
+                            p.ld(11, LIMIT)            # (HARD is never under LIMIT: its own definition, above;
+                            p.ld(13, HARD)             # the trial's MAX left out for fascia.asm's span)
+                            p.iop(13, 13, "-", 11)
+                            p.lsh(13, 13, -1)
+                            p.iop(12, 12, "-", 13)
+                            p.iop(9, 9, "MAX", 12)
+                        p.if_(12, "NE", 13, lambda: p.e("R9 = PASS R11;"), same, kind="i")
+                    else:
+                        p.if_(12, "NE", 13, lambda: p.e("R9 = PASS R11;"), kind="i")
+                else:
+                    p.e("R9 = PASS R11;")
+            p.ld(12, GSTAMP)                   # (run time: gbefore is one leaf for every machine of the walk)
+            p.iconst(13, FSTAMP)
+            p.if_(12, "EQ", 13, lambda: p.ifz(10, "NE", own), kind="i")
         if BUDGET:
             def budget_sounding():             # R9 = WHOLE + LIMIT - HARD: R8 + R9 > LIMIT is R8 + WHOLE > HARD
                 p.ld(11, t_word)
@@ -1150,6 +1234,33 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                         p.iop(8, 8, "-", 12)
                 p.ifz(11, "NE", ease)
             p.ifz(9, "NE", struck)
+        if WHOLE_SLEW and strikes is not None:
+            # v0.61 (the Stability Auditor's report 29, its trial AUD_WHOLE_SLEW, taken): a FASCIA block's measured cost
+            # goes into the slot's words at most a quarter over its last WHOLE (when that is a sounding FASCIA voice's,
+            # 16,384 or more). The block after a VOICES-1 retrigger costs the old voice's tail and the new strike once
+            # (148,423 against 103,900 a block for snare wires); taken whole into WHOLE it left the voice out on the
+            # next block and every note was a three-block piece. FASCIA's in-voice checks back an under-guess. (REVIEW-v0.61
+            # G-B2 (1): after the strike record (struck()'s keep()), so a strike is recorded at what it cost, not capped)
+            def slew():
+                p.ldi(12, WHOLE_OFF // 4, 5, "the slot's last WHOLE")
+                p.lsh(13, 12, -STAMP_SHIFT)
+                p.iconst(11, COST_MASK)
+                p.iop(12, 12, "AND", 11)
+
+                def cap():
+                    p.lsh(11, 12, -2)
+                    p.iop(12, 12, "+", 11)
+                    p.iop(8, 8, "MIN", 12)
+                p.iconst(11, FSTAMP)
+                p.iconst(10, SLEW_MIN)
+
+                def fresh():                   # (v0.61's step runs, grest K 2.5; REVIEW-v0.61 G-B2 (2)): not a voice
+                    p.ldi(11, (strikes - cost) // 4, 5, "its strikes: left out before in this note")   # back from a
+                    p.ifz(11, "EQ", cap)       # rest: its first block back is measured whole, as before the slew
+                p.if_(13, "EQ", 11, lambda: p.if_(12, "GE", 10, fresh, kind="i"), kind="i")
+            p.ld(10, GSTAMP)
+            p.iconst(11, FSTAMP)
+            p.if_(10, "EQ", 11, slew, kind="i")
         if DEAD_COST and strikes is not None:      # RIFT v0.53 (D-B1): met by its deadline this block: dear next block
             # (REVIEW-v0.53-2 2G-B1: after STRIKE_EASE, so a kept cost is not eased. Its MAX with what the voice ran was
             # not taken: a cut runs to the deadline, which says how full the frame was, not what the voice costs)
@@ -1189,6 +1300,18 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                         p.iop(10, 10, "+", 9)
                         p.seti(4, 10)
                         p.ldi(10, 0, 4, "its strikes: left out before this block")
+                        if STRIKE_SILENT:
+                            # v0.60 (the release review's G-B1, the auditor's F61 fix 1): or a strike block the deadline
+                            # cut: with FSTRIKE_OWN a strike that cannot finish in the frame was struck and cut on every
+                            # note, a two-block tick where v0.59 was silent. Silenced, as a cut try is (R11: KILLS, kept)
+                            p.ld(12, trig)
+                            p.lsh(12, 12, -16)
+                            p.ld(13, t_word)
+                            p.e("R13 = -R13;")
+                            p.e("R12 = LSHIFT R12 BY R13;")
+                            p.iconst(13, 1)
+                            p.iop(12, 12, "AND", 13)
+                            p.iop(10, 10, "OR", 12)
 
                         def zero_buf():
                             p.iconst(10, _PPz.BUFFERS)
@@ -1202,6 +1325,18 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                     p.ld(10, GSTAMP)
                     p.iconst(13, FSTAMP)
                     p.if_(10, "EQ", 13, probe, kind="i")
+                if FSTRIKE_SAME and FSTRIKE_OWN:
+                    def cut_on():              # v0.60: the patch this FASCIA voice was struck with, cut (CUTFP[t] = SFP[t])
+                        p.ld(9, t_word)
+                        p.lsh(9, 9, 2)
+                        p.iconst(13, SFP)
+                        p.iop(9, 13, "+", 9)
+                        p.seti(4, 9)
+                        p.ldi(10, 0, 4)
+                        p.sti((CUTFP - SFP) // 4, 4, 10)
+                    p.ld(10, GSTAMP)
+                    p.iconst(13, FSTAMP)
+                    p.if_(10, "EQ", 13, cut_on, kind="i")
             p.if_(11, "NE", 12, killed, kind="i")
             p.st(KILL0, 11)
         p.ld(10, GSTAMP)
@@ -1477,7 +1612,8 @@ def fade_lasts(p, t_word: int) -> None:
 
 def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, rest_blocks: int = 0,
             strikes: int | None = None, steal_at: int = 1, struck: int | None = None, stop=None,
-            stamped: bool = False, trig: int | None = None, short: bool = False, released: int | None = None) -> None:
+            stamped: bool = False, trig: int | None = None, short: bool = False, released: int | None = None,
+            walk: bool = False) -> None:
     """around()'s voice left out: stolen or struck, its cost eased, counted, flagged, its buffer zeroed.
     SHORT (v0.48, the shared walk's: the review's G-C2): a SHORT_STAMPS slot (GSTAMP) is stolen at STEAL_SHORT
     and fades from LASTS.
@@ -1599,6 +1735,55 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
     p.ld(8, SKIPS)
     p.inc(8)                          # RIFT v0.56: was R9 = 1; R8 += R9
     p.st(SKIPS, 8)
+    if FSTRIKE_SAME and FSTRIKE_OWN and FSTRIKE_SKIPCUT and walk:   # (the shared walk's copy only: FASCIA's)
+        # v0.61 (perf/driven moved FASCIA's costs; fsingle 'every' at ENTRY 114,000): a FASCIA voice the guard LEAVES
+        # OUT is a patch that could not keep its notes as much as one the deadline cuts. v0.60 set CUTFP only on a
+        # kill, so a snare that stopped being killed (cheaper) and was left out instead had every repeat admitted at its
+        # own record: three blocks, then out (a tick a note). CUTFP[t] = SFP[t] here too
+        def skip_cut():
+            p.ld(9, t_word)
+            p.lsh(9, 9, 2)
+            p.iconst(13, SFP)
+            p.iop(9, 13, "+", 9)
+            p.seti(4, 9)
+            p.ldi(10, 0, 4)
+            p.sti((CUTFP - SFP) // 4, 4, 10)
+        p.ld(10, GSTAMP)
+        p.iconst(13, FSTAMP)
+        p.if_(10, "EQ", 13, skip_cut, kind="i")
+    if JSEED_DOWN and STRIKE_EXPECT and trig is not None and walk:   # (the shared walk's copy only: JUNCTION's)
+        # v0.61 (a tester's report 2026-12-16: KICK and SNARE, the snare silent on his unit unless GUARD OFF; the runner's
+        # jlumbre: at ENTRY 175,000-199,000 the SNARE never once struck, DROPS +1 a note). An unmeasured JUNCTION strike is
+        # asked its type's table (SNARE 76,000; it costs about 40,000), and a refused strike is never run, so nothing
+        # measured it again: the table was a figure refusal could not lower (DN2 mk2's v1.06 lesson). A refused JUNCTION
+        # strike (any block a JUNCTION voice is left out) leaves its slot a record of this TYPE tag at 1 cycle, unless one is there: the next note of the same
+        # tag is asked half the table (guard_expect's floor), and the strike it runs is measured and kept as before
+        def jseed():
+            p.ld(9, t_word)
+            p.lsh(9, 9, 2)
+            p.iconst(13, STRIKE)
+            p.iop(9, 13, "+", 9)
+            p.seti(4, 9)
+            p.ldi(9, 0, 4)
+            p.lsh(9, 9, -STRIKE_SHIFT)
+            p.ld(13, JTYPE)
+
+            def seed():
+                p.lsh(13, 13, STRIKE_SHIFT)
+                p.inc(13)                      # (the low bits are 0: + 1 is OR 1)
+                p.sti(0, 4, 13)
+
+            def step():                        # the same tag: a seed (1) one step lower (2); a measure left as it is
+                p.ldi(9, 0, 4)
+                p.iconst(13, STRIKE_COST)
+                p.iop(13, 9, "AND", 13)
+                p.iconst(12, 2)
+                p.if_(13, "LT", 12, lambda: (p.inc(9), p.sti(0, 4, 9)), kind="i")
+            p.if_(9, "NE", 13, seed, step, kind="i")
+        if not JSEED_STRUCK:                   # (v0.61 as first built: any block it is left out; REVIEW-v0.61 J-B1's control)
+            p.ld(10, GSTAMP)
+            p.iconst(13, EASE_STAMP)
+            p.if_(10, "EQ", 13, jseed, kind="i")
     p.ld(9, t_word)                            # v0.30: and which slot, for the page's CPU flag
     p.iconst(10, 1)
     p.e("R10 = LSHIFT R10 BY R9;")
@@ -1615,6 +1800,16 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
         p.ld(8, trig)
         p.lsh(8, 8, -16)
         p.iop(8, 8, "AND", 10)                 # R8: this slot's bit if its note was struck this block (or again)
+        if JSEED_DOWN and JSEED_STRUCK and STRIKE_EXPECT and walk:
+            # (REVIEW-v0.61 J-B1) the seed only on a block that strikes this slot (R8): JTYPE is written by JUNCTION's
+            # expect on its trigger block alone (and by fascia_floor, FTAG, for every FASCIA slot), so on a sounding
+            # block it was another slot's tag and the seed replaced this slot's measured record with it. jseed keeps
+            # R8 and R10 (keep_struck and the CPU flag below read them)
+            def jstamp():
+                p.ld(11, GSTAMP)
+                p.iconst(12, EASE_STAMP)
+                p.if_(11, "EQ", 12, jseed, kind="i")
+            p.ifz(8, "NE", jstamp)
 
         keep_struck(p)
     # RIFT v0.32: only a slot that had sound to make (its last cost AUDIBLE_COST or more; the stamp masked off)
