@@ -242,6 +242,7 @@ STEAL_AT = 1 << 30
 # stopped, never in pieces. (SILT is a bowed string as often as a hit: the review's G-B1, hence FORGIVE)
 SHORT_STAMPS = (3, 5)
 TRIG_ROOM = 40_000                # RIFT v0.51: a strike begins only this far before max(HARD, LIMIT) (gbefore, T-B1)
+LATE_FAST = True                  # 2026-12-16 (fascia-lean): gbefore's quick exit when already past the deadline
 TRIG_KEPT = True                  # RIFT v0.51: ... else it is left out, its note kept (False: v0.50's drop in JUNCTION alone)
 STRIKE_EASE = True                # RIFT v0.49 (G-B3): a JUNCTION voice's strike cost kept as 3/4 (gafters)
 EASE_STAMP = 5                    # JUNCTION's walk stamp (fascia.program's shared walk)
@@ -881,279 +882,291 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
         p.iconst(12, 1)
         p.e("R12 = LSHIFT R12 BY R11;")
         p.iop(10, 10, "AND", 12)               # this slot's note, this block
-        p.iconst(11, IDLE_FLOOR)
-        p.ifz(10, "NE", lambda: p.e("R11 = PASS R13;"))
-        _floor_after_mode(p)                   # RIFT v0.41: LOOSE eases the last cost, never the floor
-        if FSTRIKE_OWN:
-            # v0.60 (render ahead's fsingle, 2026-12-15): a FASCIA strike is expected at its own record (fascia_floor:
-            # its last strike, at most FLOOR; half when kept), never at the slot's last cost grown. That last cost is
-            # the voice before's, and after a heavy patch was cut it is the cut voice's: v0.59 at ENTRY 118,700 after
-            # a snare-wires strike never started one bell note of seven (refused, kept, refused again, for good),
-            # at 118,000 every one by 114 cycles. As FSTRIKE_CAP: a heavy record never refuses a note
-            def own():
-                if FSTRIKE_SAME:
-                    # v0.60 (REVIEW-v0.60 G-B1, the auditor's F61): not for the patch the slot's voice was last cut on
-                    # (CUTFP[t] equal to this block's panel fingerprint): a patch that could not keep its notes is
-                    # expected as v0.59 did (refused, silent), not struck and cut on every note (a tick; and it
-                    # crushed a held voice beside it). A different patch: its own record (the bell after the snare)
-                    p.ld(12, t_word)
-                    p.lsh(12, 12, 2)
-                    p.iconst(13, CUTFP)
-                    p.iop(12, 13, "+", 12)
-                    p.seti(4, 12)
-                    p.ldi(12, 0, 4, "the panel this slot was last cut on")
-                    p.ld(13, FPW)
-                    if FSTRIKE_SAME_WHOLE:
-                        # v0.61 (perf/driven's cheaper FASCIA; fsingle 'every' at ENTRY 114,000): the same patch is
-                        # asked at least its last WHOLE (never eased), not only the slot's eased last cost: a voice the
-                        # guard left out (no kill) had its cost word eased down, and the next strike of the same patch
-                        # fitted on it, ran three blocks and was out again (a tick a note)
-                        def same():
-                            p.ld(12, t_word)
-                            p.lsh(12, 12, 2)
-                            p.iconst(13, cost + WHOLE_OFF)
-                            p.iop(12, 13, "+", 12)
-                            p.seti(4, 12)
-                            p.ldi(12, 0, 4, "WHOLE: the voice's last whole block")
-                            # (DN2 mk2's v1.06 lesson, its handoff of 2026-12-16: a figure refusal cannot lower is a
-                            # lock-out for good once the load stays. WHOLE falls only on a block its voice is tested; a
-                            # slot whose voice has ended keeps it. So each strike of the same patch lowers it 1/64,
-                            # stamp kept: a refused patch is tried again within a few notes, and its run measures WHOLE
-                            # afresh. R8 (the clock) and R10 (the trigger) are live here: R12, R13 only)
-                            if FSTRIKE_SAME_FALL:
+        def rest():
+            p.iconst(11, IDLE_FLOOR)
+            p.ifz(10, "NE", lambda: p.e("R11 = PASS R13;"))
+            _floor_after_mode(p)                   # RIFT v0.41: LOOSE eases the last cost, never the floor
+            if FSTRIKE_OWN:
+                # v0.60 (render ahead's fsingle, 2026-12-15): a FASCIA strike is expected at its own record (fascia_floor:
+                # its last strike, at most FLOOR; half when kept), never at the slot's last cost grown. That last cost is
+                # the voice before's, and after a heavy patch was cut it is the cut voice's: v0.59 at ENTRY 118,700 after
+                # a snare-wires strike never started one bell note of seven (refused, kept, refused again, for good),
+                # at 118,000 every one by 114 cycles. As FSTRIKE_CAP: a heavy record never refuses a note
+                def own():
+                    if FSTRIKE_SAME:
+                        # v0.60 (REVIEW-v0.60 G-B1, the auditor's F61): not for the patch the slot's voice was last cut on
+                        # (CUTFP[t] equal to this block's panel fingerprint): a patch that could not keep its notes is
+                        # expected as v0.59 did (refused, silent), not struck and cut on every note (a tick; and it
+                        # crushed a held voice beside it). A different patch: its own record (the bell after the snare)
+                        p.ld(12, t_word)
+                        p.lsh(12, 12, 2)
+                        p.iconst(13, CUTFP)
+                        p.iop(12, 13, "+", 12)
+                        p.seti(4, 12)
+                        p.ldi(12, 0, 4, "the panel this slot was last cut on")
+                        p.ld(13, FPW)
+                        if FSTRIKE_SAME_WHOLE:
+                            # v0.61 (perf/driven's cheaper FASCIA; fsingle 'every' at ENTRY 114,000): the same patch is
+                            # asked at least its last WHOLE (never eased), not only the slot's eased last cost: a voice the
+                            # guard left out (no kill) had its cost word eased down, and the next strike of the same patch
+                            # fitted on it, ran three blocks and was out again (a tick a note)
+                            def same():
+                                p.ld(12, t_word)
+                                p.lsh(12, 12, 2)
+                                p.iconst(13, cost + WHOLE_OFF)
+                                p.iop(12, 13, "+", 12)
+                                p.seti(4, 12)
+                                p.ldi(12, 0, 4, "WHOLE: the voice's last whole block")
+                                # (DN2 mk2's v1.06 lesson, its handoff of 2026-12-16: a figure refusal cannot lower is a
+                                # lock-out for good once the load stays. WHOLE falls only on a block its voice is tested; a
+                                # slot whose voice has ended keeps it. So each strike of the same patch lowers it 1/64,
+                                # stamp kept: a refused patch is tried again within a few notes, and its run measures WHOLE
+                                # afresh. R8 (the clock) and R10 (the trigger) are live here: R12, R13 only)
+                                if FSTRIKE_SAME_FALL:
+                                    p.iconst(13, COST_MASK)
+                                    p.iop(13, 12, "AND", 13)
+                                    p.lsh(13, 13, -6)
+                                    p.iop(12, 12, "-", 13)
+                                    p.sti(0, 4, 12)
                                 p.iconst(13, COST_MASK)
-                                p.iop(13, 12, "AND", 13)
-                                p.lsh(13, 13, -6)
+                                p.iop(12, 12, "AND", 13)
+                                # (the Stability Auditor's F74, report 29: the line above was 62,500 cycles the wrong side:
+                                # with budget_strike's halfway line a marked vibraphone that fits was refused for good. Now
+                                # WHOLE - (HARD - LIMIT) / 2, so after budget_strike the strike's test is the sounding voice's:
+                                # entry + WHOLE against HARD. The report's fix 1)
+                                p.ld(11, LIMIT)            # (HARD is never under LIMIT: its own definition, above;
+                                p.ld(13, HARD)             # the trial's MAX left out for fascia.asm's span)
+                                p.iop(13, 13, "-", 11)
+                                p.lsh(13, 13, -1)
                                 p.iop(12, 12, "-", 13)
-                                p.sti(0, 4, 12)
-                            p.iconst(13, COST_MASK)
-                            p.iop(12, 12, "AND", 13)
-                            # (the Stability Auditor's F74, report 29: the line above was 62,500 cycles the wrong side:
-                            # with budget_strike's halfway line a marked vibraphone that fits was refused for good. Now
-                            # WHOLE - (HARD - LIMIT) / 2, so after budget_strike the strike's test is the sounding voice's:
-                            # entry + WHOLE against HARD. The report's fix 1)
-                            p.ld(11, LIMIT)            # (HARD is never under LIMIT: its own definition, above;
-                            p.ld(13, HARD)             # the trial's MAX left out for fascia.asm's span)
-                            p.iop(13, 13, "-", 11)
-                            p.lsh(13, 13, -1)
-                            p.iop(12, 12, "-", 13)
-                            p.iop(9, 9, "MAX", 12)
-                        p.if_(12, "NE", 13, lambda: p.e("R9 = PASS R11;"), same, kind="i")
-                    else:
-                        p.if_(12, "NE", 13, lambda: p.e("R9 = PASS R11;"), kind="i")
-                else:
-                    p.e("R9 = PASS R11;")
-            p.ld(12, GSTAMP)                   # (run time: gbefore is one leaf for every machine of the walk)
-            p.iconst(13, FSTAMP)
-            p.if_(12, "EQ", 13, lambda: p.ifz(10, "NE", own), kind="i")
-        if BUDGET:
-            def budget_sounding():             # R9 = WHOLE + LIMIT - HARD: R8 + R9 > LIMIT is R8 + WHOLE > HARD
-                p.ld(11, t_word)
-                p.lsh(11, 11, 2)
-                p.iconst(12, cost + WHOLE_OFF)
-                p.iop(11, 12, "+", 11)
-                p.seti(4, 11)
-                p.ldi(12, 0, 4, "WHOLE: its last whole block's cost, and its machine's stamp")
-                p.lsh(11, 12, -STAMP_SHIFT)
-                p.ld(13, GSTAMP)
-
-                def same():                    # (another machine's, or none: the ordinary test, as R9 has it)
-                    p.iconst(13, COST_MASK)
-                    p.iop(12, 12, "AND", 13)
-                    # (the Stability Auditor's F23: the test is made before the voice runs, on last block's cost, and
-                    # nine machines have no deadline of their own inside a block: WHOLE grown by a quarter, as today's
-                    # expectation grows (grow 2), so a cost a knob or an LFO raises mid-note is covered for a block;
-                    # the next block measures it. A strike block keeps today's test; a machine change reads no WHOLE)
-                    if FASCIA_WHOLE:   # (R11: this word's stamp, here the machine's own; FASCIA's is 1)
-                        p.iconst(13, FSTAMP)
-                        if WHOLE_FALLS:
-                            # (the auditor's F45, tried: WHOLE falls by 1/64 on every block it is tested, run or not; a
-                            # block that runs stores the measured cost over it (after()), so only a voice left out sees
-                            # it fall, and comes back when it fits again. FASCIA only: its own checks cut a wrong guess)
-                            def falls():
-                                p.lsh(13, 12, -WHOLE_FALL_SHIFT)
-                                p.iop(13, 12, "-", 13)
-                                p.iconst(11, FSTAMP << STAMP_SHIFT)
-                                p.iop(13, 13, "OR", 11)
-                                p.sti(0, 4, 13)
-                                if RETURN_MARGIN and strikes is not None:   # (REVIEW-v0.59 G-B1: FASCIA's only, inside falls)
-                                    # v0.59 (the runner's grest at K 2.5; the auditor's report 18, section 8): a FASCIA voice
-                                    # left out last block comes back only with room to spare (R12, its WHOLE, + WHOLE >> RETURN_MARGIN),
-                                    # so a return is one it can keep, not two blocks and out again (a 1.3 ms piece of the
-                                    # note every ~23 ms, the crackle's candidate). A voice sounding last block: WHOLE as is
-                                    p.ld(11, t_word)
-                                    p.lsh(11, 11, 2)
-                                    p.iconst(13, strikes)
-                                    p.iop(11, 13, "+", 11)
-                                    p.seti(4, 11)
-                                    p.ldi(11, 0, 4, "its strikes: left out last block")
-                                    (p.iconst(13, 2), p.if_(11, "GE", 13, lambda: (p.lsh(13, 12, -RETURN_MARGIN), p.iop(12, 12, "+", 13)), kind="i"))
-                            p.if_(11, "NE", 13, lambda: _budget_quarter(p), falls, kind="i")
+                                p.iop(9, 9, "MAX", 12)
+                            p.if_(12, "NE", 13, lambda: p.e("R9 = PASS R11;"), same, kind="i")
                         else:
-                            p.if_(11, "NE", 13, lambda: _budget_quarter(p), kind="i")
+                            p.if_(12, "NE", 13, lambda: p.e("R9 = PASS R11;"), kind="i")
                     else:
-                        _budget_quarter(p)
-                    p.ld(13, LIMIT)
-                    p.iop(9, 12, "+", 13)
-                    p.ld(13, HARD)
-                    p.iop(9, 9, "-", 13)
-                p.if_(11, "EQ", 13, same, kind="i")
-            def budget_strike():               # v0.58 (a tester's unit, 2026-12-11: GUARD OFF plays one FASCIA voice
-                p.ld(13, LIMIT)                # clean, SAFE and LOOSE never start its notes): a strike is tested against
-                p.ld(11, HARD)                 # HARD, as a sounding voice is, not LIMIT; its expectation (the machine's
-                p.iop(11, 11, "MAX", 13)       # floor, or its last cost grown) is unchanged. R9 + LIMIT - max(HARD, LIMIT):
-                p.iop(13, 13, "-", 11)         # never raised (HARD is not yet set on the first blocks, and the runner's
-                p.ash(13, 13, -1)              # clock does not move). Halfway (fsingle: a strike against HARD itself ran
-                                               # our part 9,000 cycles past P - TAIL at K 3): LIMIT + (HARD - LIMIT) / 2
-                p.iop(9, 9, "+", 13)
-            p.ifz(10, "EQ", budget_sounding, budget_strike if BUDGET_STRIKE else None)
-        # (with BUDGET the rest rule below stays: a voice the last resort leaves out on two blocks rests REST_HOLD and
-        # comes back, as v0.56's; stealing it instead (STEAL_AT 2, tried in the runner's jorgan at K 3) ended the whole
-        # chord for good, Q-R-12's fault again: steals wait for admission at the strike)
-        if REST_HOLD and strikes is not None:
-            # RIFT v0.55 (the owner, 2026-12-09, render D; QA's guard-cadence note: block-rate switching is the crushed
-            # sound): a voice the walk left out rests REST_HOLD blocks (about 21 ms), then comes back for REST_KEEP
-            # (about 43 ms) in which the walk expects nothing of it (as OFF does), so only the deadline can stop it.
-            # Under a steady overload it is out 32 blocks and in 64, with one fade each way, instead of one block in
-            # three (a 500 Hz chop). Not on a block that strikes it (a struck note is tried at once), and not SILT or
-            # JUNCTION (SHORT_STAMPS: stopped after STEAL_SHORT blocks left out in a row)
-            def slot_word(base, d):
-                p.ld(d, t_word)
-                p.lsh(d, d, 2)
-                p.iconst(12, base)
-                p.iop(d, 12, "+", d)
-                p.seti(4, d)
+                        p.e("R9 = PASS R11;")
+                p.ld(12, GSTAMP)                   # (run time: gbefore is one leaf for every machine of the walk)
+                p.iconst(13, FSTAMP)
+                p.if_(12, "EQ", 13, lambda: p.ifz(10, "NE", own), kind="i")
+            if BUDGET:
+                def budget_sounding():             # R9 = WHOLE + LIMIT - HARD: R8 + R9 > LIMIT is R8 + WHOLE > HARD
+                    p.ld(11, t_word)
+                    p.lsh(11, 11, 2)
+                    p.iconst(12, cost + WHOLE_OFF)
+                    p.iop(11, 12, "+", 11)
+                    p.seti(4, 11)
+                    p.ldi(12, 0, 4, "WHOLE: its last whole block's cost, and its machine's stamp")
+                    p.lsh(11, 12, -STAMP_SHIFT)
+                    p.ld(13, GSTAMP)
 
-            def rest_rule():
-                slot_word(strikes, 11)
-                p.ldi(13, 0, 4, "its strikes: left out since it last ran (0 at power-on; cleared each block it runs)")
+                    def same():                    # (another machine's, or none: the ordinary test, as R9 has it)
+                        p.iconst(13, COST_MASK)
+                        p.iop(12, 12, "AND", 13)
+                        # (the Stability Auditor's F23: the test is made before the voice runs, on last block's cost, and
+                        # nine machines have no deadline of their own inside a block: WHOLE grown by a quarter, as today's
+                        # expectation grows (grow 2), so a cost a knob or an LFO raises mid-note is covered for a block;
+                        # the next block measures it. A strike block keeps today's test; a machine change reads no WHOLE)
+                        if FASCIA_WHOLE:   # (R11: this word's stamp, here the machine's own; FASCIA's is 1)
+                            p.iconst(13, FSTAMP)
+                            if WHOLE_FALLS:
+                                # (the auditor's F45, tried: WHOLE falls by 1/64 on every block it is tested, run or not; a
+                                # block that runs stores the measured cost over it (after()), so only a voice left out sees
+                                # it fall, and comes back when it fits again. FASCIA only: its own checks cut a wrong guess)
+                                def falls():
+                                    p.lsh(13, 12, -WHOLE_FALL_SHIFT)
+                                    p.iop(13, 12, "-", 13)
+                                    p.iconst(11, FSTAMP << STAMP_SHIFT)
+                                    p.iop(13, 13, "OR", 11)
+                                    p.sti(0, 4, 13)
+                                    if RETURN_MARGIN and strikes is not None:   # (REVIEW-v0.59 G-B1: FASCIA's only, inside falls)
+                                        # v0.59 (the runner's grest at K 2.5; the auditor's report 18, section 8): a FASCIA voice
+                                        # left out last block comes back only with room to spare (R12, its WHOLE, + WHOLE >> RETURN_MARGIN),
+                                        # so a return is one it can keep, not two blocks and out again (a 1.3 ms piece of the
+                                        # note every ~23 ms, the crackle's candidate). A voice sounding last block: WHOLE as is
+                                        p.ld(11, t_word)
+                                        p.lsh(11, 11, 2)
+                                        p.iconst(13, strikes)
+                                        p.iop(11, 13, "+", 11)
+                                        p.seti(4, 11)
+                                        p.ldi(11, 0, 4, "its strikes: left out last block")
+                                        (p.iconst(13, 2), p.if_(11, "GE", 13, lambda: (p.lsh(13, 12, -RETURN_MARGIN), p.iop(12, 12, "+", 13)), kind="i"))
+                                p.if_(11, "NE", 13, lambda: _budget_quarter(p), falls, kind="i")
+                            else:
+                                p.if_(11, "NE", 13, lambda: _budget_quarter(p), kind="i")
+                        else:
+                            _budget_quarter(p)
+                        p.ld(13, LIMIT)
+                        p.iop(9, 12, "+", 13)
+                        p.ld(13, HARD)
+                        p.iop(9, 9, "-", 13)
+                    p.if_(11, "EQ", 13, same, kind="i")
+                def budget_strike():               # v0.58 (a tester's unit, 2026-12-11: GUARD OFF plays one FASCIA voice
+                    p.ld(13, LIMIT)                # clean, SAFE and LOOSE never start its notes): a strike is tested against
+                    p.ld(11, HARD)                 # HARD, as a sounding voice is, not LIMIT; its expectation (the machine's
+                    p.iop(11, 11, "MAX", 13)       # floor, or its last cost grown) is unchanged. R9 + LIMIT - max(HARD, LIMIT):
+                    p.iop(13, 13, "-", 11)         # never raised (HARD is not yet set on the first blocks, and the runner's
+                    p.ash(13, 13, -1)              # clock does not move). Halfway (fsingle: a strike against HARD itself ran
+                                                   # our part 9,000 cycles past P - TAIL at K 3): LIMIT + (HARD - LIMIT) / 2
+                    p.iop(9, 9, "+", 13)
+                p.ifz(10, "EQ", budget_sounding, budget_strike if BUDGET_STRIKE else None)
+            # (with BUDGET the rest rule below stays: a voice the last resort leaves out on two blocks rests REST_HOLD and
+            # comes back, as v0.56's; stealing it instead (STEAL_AT 2, tried in the runner's jorgan at K 3) ended the whole
+            # chord for good, Q-R-12's fault again: steals wait for admission at the strike)
+            if REST_HOLD and strikes is not None:
+                # RIFT v0.55 (the owner, 2026-12-09, render D; QA's guard-cadence note: block-rate switching is the crushed
+                # sound): a voice the walk left out rests REST_HOLD blocks (about 21 ms), then comes back for REST_KEEP
+                # (about 43 ms) in which the walk expects nothing of it (as OFF does), so only the deadline can stop it.
+                # Under a steady overload it is out 32 blocks and in 64, with one fade each way, instead of one block in
+                # three (a 500 Hz chop). Not on a block that strikes it (a struck note is tried at once), and not SILT or
+                # JUNCTION (SHORT_STAMPS: stopped after STEAL_SHORT blocks left out in a row)
+                def slot_word(base, d):
+                    p.ld(d, t_word)
+                    p.lsh(d, d, 2)
+                    p.iconst(12, base)
+                    p.iop(d, 12, "+", d)
+                    p.seti(4, d)
 
-                def was_out():
-                    # (K 1.5 in grest: one left-out block on a strike, then room again; resting it 32 blocks for that
-                    # was a 21 ms hole where v0.54 had a 0.7 ms dip.) Only a voice back from a gap in the last
-                    # REST_ARM blocks (RECENT) rests: one left out block is one block, a second soon after is a rest
-                    slot_word(strikes + RECENT_OFF, 11)
-                    p.ldi(11, 0, 4, "the block it last came back from a gap (0: never)")
+                def rest_rule():
+                    slot_word(strikes, 11)
+                    p.ldi(13, 0, 4, "its strikes: left out since it last ran (0 at power-on; cleared each block it runs)")
 
-                    def ever():
+                    def was_out():
+                        # (K 1.5 in grest: one left-out block on a strike, then room again; resting it 32 blocks for that
+                        # was a 21 ms hole where v0.54 had a 0.7 ms dip.) Only a voice back from a gap in the last
+                        # REST_ARM blocks (RECENT) rests: one left out block is one block, a second soon after is a rest
+                        slot_word(strikes + RECENT_OFF, 11)
+                        p.ldi(11, 0, 4, "the block it last came back from a gap (0: never)")
+
+                        def ever():
+                            p.ld(12, BLOCKS)
+                            p.iop(12, 12, "-", 11)
+                            p.iconst(11, REST_ARM)
+
+                            def armed():
+                                p.iconst(11, -REST_KEEP)
+                                p.if_(12, "GE", 11, rest_or_back, kind="i")
+                            p.if_(12, "LE", 11, armed, kind="i")
+
+                        # (grest at K 2, with STRIKE_QUIET: a rest ended when the arming window closed, 8 blocks on, and
+                        # the pad chopped 7 out, 2 in. A voice out two blocks or more since it last ran is resting (or was
+                        # left out twice in a row): it goes on resting, armed or not; the window only starts a rest)
+                        p.iconst(12, 2)                    # (R13: its left-out blocks since it last ran; two or more: as if
+                        p.if_(13, "GE", 12, lambda: p.ld(11, BLOCKS), kind="i")   # back this block, so armed)
+                        p.ifz(11, "NE", ever)
+
+                    def rest_or_back():
+                        slot_word(AT, 11)
+                        p.ldi(11, 0, 4, "the block it last ran")
                         p.ld(12, BLOCKS)
                         p.iop(12, 12, "-", 11)
-                        p.iconst(11, REST_ARM)
+                        p.iconst(11, REST_HOLD + 1)
 
-                        def armed():
-                            p.iconst(11, -REST_KEEP)
-                            p.if_(12, "GE", 11, rest_or_back, kind="i")
-                        p.if_(12, "LE", 11, armed, kind="i")
-
-                    # (grest at K 2, with STRIKE_QUIET: a rest ended when the arming window closed, 8 blocks on, and
-                    # the pad chopped 7 out, 2 in. A voice out two blocks or more since it last ran is resting (or was
-                    # left out twice in a row): it goes on resting, armed or not; the window only starts a rest)
-                    p.iconst(12, 2)                    # (R13: its left-out blocks since it last ran; two or more: as if
-                    p.if_(13, "GE", 12, lambda: p.ld(11, BLOCKS), kind="i")   # back this block, so armed)
-                    p.ifz(11, "NE", ever)
-
-                def rest_or_back():
-                    slot_word(AT, 11)
-                    p.ldi(11, 0, 4, "the block it last ran")
+                        def back():                # its rest is over: kept REST_KEEP blocks from now, armed to their end
+                            slot_word(strikes + KEEP_OFF, 11)
+                            p.ld(12, BLOCKS)
+                            p.iconst(11, REST_KEEP)
+                            p.iop(12, 12, "+", 11)
+                            p.sti(0, 4, 12)
+                            slot_word(strikes + RECENT_OFF, 11)
+                            p.ld(12, BLOCKS)
+                            p.iconst(11, REST_KEEP)
+                            p.iop(12, 12, "+", 11)
+                            p.sti(0, 4, 12)
+                        p.if_(12, "LE", 11, lambda: (p.iconst(13, 1 << 29), p.iop(8, 8, "MAX", 13)), back, kind="i")
+                    # (qr12 at K 1: a pad left out on the blocks other tracks strike, every second block, rested 32: a
+                    # strike's block is a burst, not the steady overload a rest is for. qwrap: the new notes of a wrap's
+                    # burst load the next few blocks too, and a second left-out block there rested the pad 7 blocks. So no
+                    # rest starts within STRIKE_QUIET blocks of any strike)
+                    # (REVIEW-v0.55 R-C1: only where a rest would start, one left-out block; a rest under way, two or more,
+                    # goes on to its end through a strike)
+                    p.ld(12, TRIGPREV)
+                    p.ifz(12, "LE", lambda: (p.iconst(12, 2), p.if_(13, "LT", 12, lambda: p.iconst(13, 0), kind="i")))
+                    p.ifz(13, "NE", was_out)
+                    slot_word(strikes + KEEP_OFF, 11)
+                    p.ldi(11, 0, 4, "kept until this block")
                     p.ld(12, BLOCKS)
-                    p.iop(12, 12, "-", 11)
-                    p.iconst(11, REST_HOLD + 1)
+                    p.iop(11, 11, "-", 12)         # (a difference: right across BLOCKS' wrap, and 0 at load reads as none)
 
-                    def back():                # its rest is over: kept REST_KEEP blocks from now, armed to their end
-                        slot_word(strikes + KEEP_OFF, 11)
-                        p.ld(12, BLOCKS)
-                        p.iconst(11, REST_KEEP)
-                        p.iop(12, 12, "+", 11)
-                        p.sti(0, 4, 12)
-                        slot_word(strikes + RECENT_OFF, 11)
-                        p.ld(12, BLOCKS)
-                        p.iconst(11, REST_KEEP)
-                        p.iop(12, 12, "+", 11)
-                        p.sti(0, 4, 12)
-                    p.if_(12, "LE", 11, lambda: (p.iconst(13, 1 << 29), p.iop(8, 8, "MAX", 13)), back, kind="i")
-                # (qr12 at K 1: a pad left out on the blocks other tracks strike, every second block, rested 32: a
-                # strike's block is a burst, not the steady overload a rest is for. qwrap: the new notes of a wrap's
-                # burst load the next few blocks too, and a second left-out block there rested the pad 7 blocks. So no
-                # rest starts within STRIKE_QUIET blocks of any strike)
-                # (REVIEW-v0.55 R-C1: only where a rest would start, one left-out block; a rest under way, two or more,
-                # goes on to its end through a strike)
-                p.ld(12, TRIGPREV)
-                p.ifz(12, "LE", lambda: (p.iconst(12, 2), p.if_(13, "LT", 12, lambda: p.iconst(13, 0), kind="i")))
-                p.ifz(13, "NE", was_out)
-                slot_word(strikes + KEEP_OFF, 11)
-                p.ldi(11, 0, 4, "kept until this block")
-                p.ld(12, BLOCKS)
-                p.iop(11, 11, "-", 12)         # (a difference: right across BLOCKS' wrap, and 0 at load reads as none)
+                    def kept():
+                        # (REVIEW-v0.55 K-B1: kept blind, a voice with no deadline of its own, STRATA, ORGAN, LIGATURE,
+                        # CONTOUR, SPALL, could run the frame past HARD into the stock's tail where it did not fit. Only
+                        # FASCIA, whose own deadline cuts it at HARD, is kept so; the others are tested as ever)
+                        def blind():
+                            p.ld(11, GSTAMP)
+                            p.iconst(12, KEEP_BLIND)
+                            p.if_(11, "EQ", 12, lambda: p.iconst(9, -(1 << 28)), kind="i")   # kept: expected at nothing
 
-                def kept():
-                    # (REVIEW-v0.55 K-B1: kept blind, a voice with no deadline of its own, STRATA, ORGAN, LIGATURE,
-                    # CONTOUR, SPALL, could run the frame past HARD into the stock's tail where it did not fit. Only
-                    # FASCIA, whose own deadline cuts it at HARD, is kept so; the others are tested as ever)
-                    def blind():
-                        p.ld(11, GSTAMP)
-                        p.iconst(12, KEEP_BLIND)
-                        p.if_(11, "EQ", 12, lambda: p.iconst(9, -(1 << 28)), kind="i")   # kept: expected at nothing
+                        def tested():              # RIFT v0.56: R9 = WHOLE + LIMIT - HARD (so R8 + R9 > LIMIT is R8 + WHOLE > HARD)
+                            slot_word(cost + WHOLE_OFF, 11)
+                            p.ldi(12, 0, 4, "WHOLE: its last whole block's cost, and its machine's stamp")
+                            p.lsh(11, 12, -STAMP_SHIFT)
+                            p.ld(13, GSTAMP)
 
-                    def tested():              # RIFT v0.56: R9 = WHOLE + LIMIT - HARD (so R8 + R9 > LIMIT is R8 + WHOLE > HARD)
-                        slot_word(cost + WHOLE_OFF, 11)
-                        p.ldi(12, 0, 4, "WHOLE: its last whole block's cost, and its machine's stamp")
-                        p.lsh(11, 12, -STAMP_SHIFT)
-                        p.ld(13, GSTAMP)
+                            def same():            # (another machine's, or none: the ordinary test, as R9 has it)
+                                p.iconst(13, COST_MASK)
+                                p.iop(12, 12, "AND", 13)
+                                if RETURN_MARGIN:      # v0.59: the rest's return asks room to spare too (budget_sounding's);
+                                    def fmargin():     # FASCIA's only (REVIEW-v0.59 G-B1: the others' WHOLE never falls)
+                                        p.ld(11, t_word)
+                                        p.lsh(11, 11, 2)
+                                        p.iconst(13, strikes)
+                                        p.iop(11, 13, "+", 11)
+                                        p.seti(4, 11)
+                                        p.ldi(11, 0, 4, "its strikes: left out last block")
+                                        (p.iconst(13, 2), p.if_(11, "GE", 13, lambda: (p.lsh(13, 12, -RETURN_MARGIN), p.iop(12, 12, "+", 13)), kind="i"))
+                                    p.iconst(13, FSTAMP)
+                                    p.if_(11, "EQ", 13, fmargin, kind="i")
+                                if BUDGET and KEPT_QUARTER:   # (REVIEW-v0.57 G-B2 / F29: the kept window asks what the rest of
+                                    _budget_quarter(p)   # the time asks. OFF for v0.57: with it the gate's mixcut silenced a held
+                                                         # FASCIA for its whole note at K 3 (its WHOLE never fits again, G-B1);
+                                                         # without it, v0.56's kept window, as every scene passed with)
+                                p.ld(13, LIMIT)
+                                p.iop(9, 12, "+", 13)
+                                p.ld(13, HARD)
+                                p.iop(9, 9, "-", 13)
+                            p.if_(11, "EQ", 13, same, kind="i")
+                        p.iconst(12, REST_KEEP)
+                        p.if_(11, "LE", 12, tested if KEEP_TESTED else blind, kind="i")
+                    p.ifz(11, "GT", kept)
 
-                        def same():            # (another machine's, or none: the ordinary test, as R9 has it)
-                            p.iconst(13, COST_MASK)
-                            p.iop(12, 12, "AND", 13)
-                            if RETURN_MARGIN:      # v0.59: the rest's return asks room to spare too (budget_sounding's);
-                                def fmargin():     # FASCIA's only (REVIEW-v0.59 G-B1: the others' WHOLE never falls)
-                                    p.ld(11, t_word)
-                                    p.lsh(11, 11, 2)
-                                    p.iconst(13, strikes)
-                                    p.iop(11, 13, "+", 11)
-                                    p.seti(4, 11)
-                                    p.ldi(11, 0, 4, "its strikes: left out last block")
-                                    (p.iconst(13, 2), p.if_(11, "GE", 13, lambda: (p.lsh(13, 12, -RETURN_MARGIN), p.iop(12, 12, "+", 13)), kind="i"))
-                                p.iconst(13, FSTAMP)
-                                p.if_(11, "EQ", 13, fmargin, kind="i")
-                            if BUDGET and KEPT_QUARTER:   # (REVIEW-v0.57 G-B2 / F29: the kept window asks what the rest of
-                                _budget_quarter(p)   # the time asks. OFF for v0.57: with it the gate's mixcut silenced a held
-                                                     # FASCIA for its whole note at K 3 (its WHOLE never fits again, G-B1);
-                                                     # without it, v0.56's kept window, as every scene passed with)
-                            p.ld(13, LIMIT)
-                            p.iop(9, 12, "+", 13)
-                            p.ld(13, HARD)
-                            p.iop(9, 9, "-", 13)
-                        p.if_(11, "EQ", 13, same, kind="i")
-                    p.iconst(12, REST_KEEP)
-                    p.if_(11, "LE", 12, tested if KEEP_TESTED else blind, kind="i")
-                p.ifz(11, "GT", kept)
-
-            def not_short():
-                p.ld(11, GSTAMP)
-                p.iconst(13, 1)
-                for st_ in SHORT_STAMPS:
-                    p.iconst(12, st_)
-                    p.if_(11, "EQ", 12, lambda: p.iconst(13, 0), kind="i")
-                p.ifz(13, "NE", rest_rule)
-            p.ifz(10, "EQ", not_short)
-        # RIFT v0.50 (the v0.50 review's D-B3): already past the deadline: "now" made far past any limit, so the walk's
-        # test leaves the voice out by its own path in every GUARD mode (once here, in the leaf: fascia.asm's room)
-        p.ld(11, HARD)                         # (R10, the trigger bit, kept for expect() and _mask_only)
-        p.ld(12, LIMIT)
-        p.iop(11, 11, "MAX", 12)
-        if TRIG_KEPT:
-            # RIFT v0.51 (the v0.50 review's T-B1): on a trigger block, TRIG_ROOM sooner: a strike too late to finish
-            # by the deadline is left out by the same path, its note kept for the next block (keep_struck), a hit
-            # 0.7 ms late in place of none (JUNCTION's trig_deadline dropped it)
-            def sooner():
-                if SILT_TRIG_ROOM:             # v0.59 (the auditor's F48, its second line): SILT's strike costs ~33,700 at
-                    p.ld(13, GSTAMP)           # K 1.3 and has its own deadline: its room is its floor, not JUNCTION's 40,000
-                    p.iconst(12, SSTAMP)       # (silt4's note at block 62 was 301 cycles past HARD - 40,000). R9 kept
-                    p.if_(13, "EQ", 12, lambda: p.iconst(12, SILT_TRIG_ROOM), lambda: p.iconst(12, TRIG_ROOM), kind="i")
-                else:
-                    p.iconst(12, TRIG_ROOM)
-                p.iop(11, 11, "-", 12)
-            p.ifz(10, "NE", sooner)
-        p.if_(8, "GT", 11, lambda: p.iconst(8, 1 << 29), kind="i")
+                def not_short():
+                    p.ld(11, GSTAMP)
+                    p.iconst(13, 1)
+                    for st_ in SHORT_STAMPS:
+                        p.iconst(12, st_)
+                        p.if_(11, "EQ", 12, lambda: p.iconst(13, 0), kind="i")
+                    p.ifz(13, "NE", rest_rule)
+                p.ifz(10, "EQ", not_short)
+            # RIFT v0.50 (the v0.50 review's D-B3): already past the deadline: "now" made far past any limit, so the walk's
+            # test leaves the voice out by its own path in every GUARD mode (once here, in the leaf: fascia.asm's room)
+            p.ld(11, HARD)                         # (R10, the trigger bit, kept for expect() and _mask_only)
+            p.ld(12, LIMIT)
+            p.iop(11, 11, "MAX", 12)
+            if TRIG_KEPT:
+                # RIFT v0.51 (the v0.50 review's T-B1): on a trigger block, TRIG_ROOM sooner: a strike too late to finish
+                # by the deadline is left out by the same path, its note kept for the next block (keep_struck), a hit
+                # 0.7 ms late in place of none (JUNCTION's trig_deadline dropped it)
+                def sooner():
+                    if SILT_TRIG_ROOM:             # v0.59 (the auditor's F48, its second line): SILT's strike costs ~33,700 at
+                        p.ld(13, GSTAMP)           # K 1.3 and has its own deadline: its room is its floor, not JUNCTION's 40,000
+                        p.iconst(12, SSTAMP)       # (silt4's note at block 62 was 301 cycles past HARD - 40,000). R9 kept
+                        p.if_(13, "EQ", 12, lambda: p.iconst(12, SILT_TRIG_ROOM), lambda: p.iconst(12, TRIG_ROOM), kind="i")
+                    else:
+                        p.iconst(12, TRIG_ROOM)
+                    p.iop(11, 11, "-", 12)
+                p.ifz(10, "NE", sooner)
+            p.if_(8, "GT", 11, lambda: p.iconst(8, 1 << 29), kind="i")
+        if LATE_FAST:
+            # 2026-12-16 (perf/fascia-lean; fstress at K 3: fourteen slots left out after a voice met the deadline, each
+            # ~160 instructions here): already past max(HARD, LIMIT): "now" far past any limit and nothing expected,
+            # the rest (its expectation, WHOLE's fall, the rest rule) not run. R10 (the trigger bit) and R13 kept.
+            # The model's clock never moves (run mode: never taken)
+            p.ld(11, HARD)
+            p.ld(12, LIMIT)
+            p.iop(11, 11, "MAX", 12)
+            p.if_(8, "GT", 11, lambda: (p.iconst(8, 1 << 29), p.iconst(9, 0)), rest, kind="i")
+        else:
+            rest()
     p.iconst(13, stamp)
     p.st(GSTAMP, 13)                           # RIFT v0.31: this slot's machine
     if floor_code is not None:
@@ -1607,7 +1620,10 @@ def fade_lasts(p, t_word: int) -> None:
     p.e("IF GE R8 = R8 XOR R8;")
     p.fconst(12, 1.0 / 32.0)
     p.e("F9 = F8 * F12;", "a 32nd a sample")
-    p.loop(COUNT, 16, lambda: [(p.e("F8 = F8 - F9;"), p.stpost(4, 8)) for _ in range(2)])   # (RIFT v0.53: two a pass)
+    if LATE_FAST:                      # 2026-12-16 (fascia-lean): the count in R10, four a pass (the same samples)
+        p.loop_r(10, 8, lambda: [(p.e("F8 = F8 - F9;"), p.stpost(4, 8)) for _ in range(4)], one=11)
+    else:
+        p.loop(COUNT, 16, lambda: [(p.e("F8 = F8 - F9;"), p.stpost(4, 8)) for _ in range(2)])   # (RIFT v0.53: two a pass)
 
 
 def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, rest_blocks: int = 0,

@@ -496,6 +496,10 @@ LEAN = True               # 2026-12-16 (docs/stability/fascia-lean.md): staggere
 INC_ONE = True            # 2026-12-16 (fascia-lean): Rd = R<1> + Rb as `Rd = Rb + 1` (FP.iop), fewer and shorter instructions
 L2_TABLES = True          # 2026-12-16 (fascia-lean stage 4): FASCIA's tables and the walk's sine read from an L2 copy (dsp.FSC_TABLES_L2), not DDR
 FAST_GLUE = True          # 2026-12-16 (fascia-lean stage 3): B's input, ob_prev, the output sum and the DC block as register loops (bit for bit)
+STRIKE_DEFER = False
+FSC_FIRST = True          # 2026-12-16 (fascia-lean): the walk's machine test asks FASCIA first
+DEAD_SKIP = True          # 2026-12-16 (fascia-lean; fstress at K 3): a voice past the deadline skips BUZZ, body B, the flushes,
+                          # the click, the DC block and the level guard (died() replaces its Z); off: v0.61's walk       # 2026-12-16 (fascia-lean; runner fstress at K 3): a strike past the deadline, before or after its set-up, waits a block
 FAST_STRIKE_RNG = True    # 2026-12-16: and its contact noise's xorshift in R11 (no leaf, no L2 word a draw)
 FAST_STRIKE = True        # 2026-12-16 (fascia-lean stage 5): a STRIKE (no ATK window, no TZFM burst) generated in registers (bit for bit)
 QUIET_STRIKE = True       # 2026-12-16 (fascia-lean stage 2, live.QUIET_STRIKE): STRIKE's contact noise ends at CFLOOR, the exciter with it
@@ -1223,6 +1227,16 @@ class FP(Gen):
         else:
             body()
 
+    def alive(self, body) -> None:
+        """perf/fascia-lean (fstress at K 3, 2026-12-16): BODY only while this voice has not met the deadline this
+        block; no new check (the last one's verdict). A met block's Z is died()'s fade from its last sample, so work
+        that only feeds Z (BUZZ, body B, the click, the DC block, the level guard, the flushes) is skipped on it.
+        Emit only (the model's clock never moves); DEAD_SKIP off: BODY"""
+        if DEADLINE and DEAD_GATES and DEAD_SKIP and not self.p.run:
+            self.icmp(self.V("dead"), "EQ", 0, body)
+        else:
+            body()
+
     def post_gate(self) -> None:
         """RIFT v0.58 (the Stability Auditor's F30, F35, F36): the post stage, skipped on a block the deadline has met;
         its own checks are inside it (before SHIFT and FOLD, every sample of WATR: post(), water()). Emit only.
@@ -1564,7 +1578,18 @@ class FP(Gen):
             self.out(fade=True)
 
         def normal():
-            self.icmp(V("pending"), "EQ", 1, self.strike)
+            def strike():
+                if STRIKE_DEFER and DEADLINE and not p.run:   # past the deadline already: the strike waits a block
+                    self.iset(V("dead"), 0)
+                    p.call("fdl", self._fdl_check)
+                    self.iflag(V("dead"), None, self.strike)
+                    # and after its set-up (body_init, the exciters: no check inside them): past it, it waits too
+                    self.iflag(V("dead"), None, lambda: (p.call("fdl", self._fdl_check),
+                               self.iflag(V("dead"), lambda: (self.iset(V("pending"), 1), self.iset(V("on"), 0)))))
+                    self.iflag(V("dead"), lambda: self.iset(V("pending"), 1))
+                else:
+                    self.strike()
+            self.icmp(V("pending"), "EQ", 1, strike)
             self.iflag(V("on"), lambda: (self.rt("run", lambda: self.run_block()), self.out()), self.zeros)
         p.ifz(0, "NE", fade, normal)
 
@@ -2999,7 +3024,10 @@ class FP(Gen):
                 self.set(J("BZ"), ((c("tmp3") * c("tmp4")) * Kc(0.8) + (c("tmp5") * c("tmp4")) * Kc(0.5))
                          * c("c_buzz"))
             self.jloop(j)
-        self.cmp(c("c_buzz"), "GT", 0.0, buzz)
+        if DEAD_SKIP:                           # (a met block: no BUZZ; its noise is a draw a sample)
+            self.dead_gate(lambda: self.cmp(c("c_buzz"), "GT", 0.0, buzz))
+        else:
+            self.cmp(c("c_buzz"), "GT", 0.0, buzz)
         # body B
         self.fill("OB", 0)
 
@@ -3086,7 +3114,10 @@ class FP(Gen):
                 p.loop_r(10, BLOCK, lambda: (p.ldpost(0, 1), p.stpost(4, 0)), one=11)
             else:
                 self.jloop(lambda: self.set(self.OBP(), J("OB")), obp=True)
-        self.icmp(V("kb"), "NE", OFF, lambda: (self.dl_now(), body_b()))   # RIFT v0.58 (F30): checked before body B (its modes then skipped)
+        if DEAD_SKIP:                           # (a met block: body B not run at all, its OB left zero)
+            self.icmp(V("kb"), "NE", OFF, lambda: self.dead_gate(body_b))
+        else:
+            self.icmp(V("kb"), "NE", OFF, lambda: (self.dl_now(), body_b()))   # RIFT v0.58 (F30): checked before body B (its modes then skipped)
         # y = oa + ob (+ bz)
         if FAST_GLUE:
             self.rloop(("OA", "OB"), "Y", lambda: p.fop(0, 0, "+", 1))
@@ -3097,8 +3128,8 @@ class FP(Gen):
         # the flushes
         self.set_body("A")
         if FAST_GLUE:
-            self.flush_fast()
-            self.icmp(V("kb"), "NE", OFF, lambda: (self.set_body("B"), self.flush_fast()))
+            self.alive(lambda: (self.flush_fast(),
+                                self.icmp(V("kb"), "NE", OFF, lambda: (self.set_body("B"), self.flush_fast()))))
         else:
             self.mloop("cnt0", self.flush_mode)
             self.icmp(V("kb"), "NE", OFF, lambda: (self.set_body("B"), self.mloop("cnt0", self.flush_mode)))
@@ -3138,44 +3169,46 @@ class FP(Gen):
         else:
             self.iflag(ci("excdone"), lambda: clk_done(maybe))
         # the click, straight to the output
-        self.iflag(V("clk"), lambda: (self.ld(0, ck("k")), self.ld(1, ck("len")),
-                                      p.if_(0, "LT", 1, lambda: self.rt("click", lambda: self.click()), kind="i")))
-        # the DC block
-        self.set(c("x1"), V("dc_x"))
-        self.set(c("y1"), V("dc_y"))
+        self.alive(lambda: self.iflag(V("clk"), lambda: (self.ld(0, ck("k")), self.ld(1, ck("len")),
+                                      p.if_(0, "LT", 1, lambda: self.rt("click", lambda: self.click()), kind="i"))))
+        def dc_and_guard():                     # (a met block: skipped, alive())
+            # the DC block
+            self.set(c("x1"), V("dc_x"))
+            self.set(c("y1"), V("dc_y"))
 
-        def dc():
-            self.set(c("y1"), (J("Y") - c("x1")) + Kc(kf("DC_A")) * c("y1"))
-            self.set(c("x1"), J("Y"))
-            self.set(J("Z"), c("y1"))
-        if FAST_GLUE:                           # x1 F5, y1 F6 in registers: y1 = (Y - x1) + DC_A y1; x1 = Y; Z = y1
-            self.ld(5, V("dc_x"))
-            self.ld(6, V("dc_y"))
-            p.fconst(7, kf("DC_A"))
+            def dc():
+                self.set(c("y1"), (J("Y") - c("x1")) + Kc(kf("DC_A")) * c("y1"))
+                self.set(c("x1"), J("Y"))
+                self.set(J("Z"), c("y1"))
+            if FAST_GLUE:                           # x1 F5, y1 F6 in registers: y1 = (Y - x1) + DC_A y1; x1 = Y; Z = y1
+                self.ld(5, V("dc_x"))
+                self.ld(6, V("dc_y"))
+                p.fconst(7, kf("DC_A"))
 
-            def one():
-                p.fop(1, 0, "-", 5)
-                p.fop(2, 7, "*", 6)
-                p.fop(6, 1, "+", 2)
-                p.fpass(5, 0)
-                p.fpass(0, 6)
-            self.rloop(("Y",), "Z", one)
-            self.st(V("dc_x"), 5)
-            self.st(V("dc_y"), 6)
-        else:
-            self.jloop(dc)
-            self.set(V("dc_x"), c("x1"))
-            self.set(V("dc_y"), c("y1"))
-        self.flushw(V("dc_y"))
-        # the level guard
-        self.peak_of("Z", "pk")
-        self.cmp(c("pk"), "GT", V("lim"), lambda: self.set(V("lim"), c("pk")),
-                 lambda: self.set(V("lim"), V("lim") * Kc(kf("LIM_KR"))))
+                def one():
+                    p.fop(1, 0, "-", 5)
+                    p.fop(2, 7, "*", 6)
+                    p.fop(6, 1, "+", 2)
+                    p.fpass(5, 0)
+                    p.fpass(0, 6)
+                self.rloop(("Y",), "Z", one)
+                self.st(V("dc_x"), 5)
+                self.st(V("dc_y"), 6)
+            else:
+                self.jloop(dc)
+                self.set(V("dc_x"), c("x1"))
+                self.set(V("dc_y"), c("y1"))
+            self.flushw(V("dc_y"))
+            # the level guard
+            self.peak_of("Z", "pk")
+            self.cmp(c("pk"), "GT", V("lim"), lambda: self.set(V("lim"), c("pk")),
+                     lambda: self.set(V("lim"), V("lim") * Kc(kf("LIM_KR"))))
 
-        def guard():
-            self.set(c("tmp0"), Kc(kf("LIM_TH")) * recip(V("lim")))
-            self.jloop(lambda: self.set(J("Z"), J("Z") * c("tmp0")))
-        self.cmp(V("lim"), "GT", kf("LIM_TH"), guard)
+            def guard():
+                self.set(c("tmp0"), Kc(kf("LIM_TH")) * recip(V("lim")))
+                self.jloop(lambda: self.set(J("Z"), J("Z") * c("tmp0")))
+            self.cmp(V("lim"), "GT", kf("LIM_TH"), guard)
+        self.alive(dc_and_guard)
         self.post_gate()                        # RIFT v0.58 (F30): the post stage tested at its own last cost
 
         def rel():                              # RIFT v0.39: a bounded voice released: its fade
@@ -4332,7 +4365,7 @@ class FP(Gen):
                     p.fop(5, 5, "*", 6)
                 p.fop(0, 3, "*", 5)
                 p.fop(0, 0, "*", 11)
-            self.rloop(("Z",), "Z", tz)
+            self.alive(lambda: self.rloop(("Z",), "Z", tz))   # (a met block: died()'s Z, no knee)
         else:
             self.jloop(lambda: self.set(J("Z"), tanh(J("Z") * Kc(1.5)) * Kc(kf("I15"))))
 
@@ -5389,6 +5422,11 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     res = p.label("res")
     plt = p.label("plt")
     notready = p.label("notready")
+    fsc_first = p.label("fscfirst")
+    if FSC_FIRST:                              # 2026-12-16 (fascia-lean): FASCIA's slots tested first, not after nine others
+        p.iconst(12, TYPE)
+        p.e("COMP(R0, R12);")
+        p.jump("EQ", fsc_first)
     p.iconst(12, OP.TYPE)
     p.e("COMP(R0, R12);")
     p.jump("EQ", organ)
@@ -5429,6 +5467,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.iconst(12, TYPE)
     p.e("COMP(R0, R12);")
     p.jump("NE", other)
+    p.place(fsc_first)
     gskip = p.label("gskipped")
     tables_in(p, notready)                     # RIFT v0.49: FASCIA's tables come over the link (their L2 copy: wr_fsc's entry)
     if G.FSTRIKE_SAME and G.FSTRIKE_OWN:

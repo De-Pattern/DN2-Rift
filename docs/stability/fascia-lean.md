@@ -155,23 +155,42 @@ test_fascia_program 44 passed; the runner's fascia step PASS (every audition pat
 body_init's eps and aj draws in registers (the voice's xorshift in R11; the vbi/vgauss leaves' order), and only the
 body's own n mode records zeroed at the strike. fprof strike **55,233**.
 
-## Open before this branch can ship (2026-12-16, 22:00 ET)
+## Stage 6: the deadline's tail (2026-12-16/17; fstress at K 3 fixed)
 
-The runner's steps on f0282450 (stage 5c), in order (`/home/claude/lean/l1.sh`): fascia, fchords, fgarbage, fsilence,
-organ, ligature PASS. Three FAIL, all new with this branch:
+**What fstress showed.** Traced per block (the trace patch is kept in the session backup as
+`patches/fstress-trace-debug.patch`; not committed to the runner): on the last block a voice met the deadline
+(max(HARD, LIMIT) = 0.75 P) and our part still ran to 0.845 (A) / 0.812 (B). Not the strike's set-up (STRIKE_DEFER,
+a check before the strike, changed nothing: kept in the source, **off**). The time after the deadline was:
 
-1. **fstress** (16 FASCIA voices, K = 3): our part ends at 0.845 / 0.812 of the frame (limit 0.8); c802c79f: 0.555 /
-   0.563, because there every voice was too dear to be let in at K = 3 (skips 300 of 300). Stage 1 alone (LEAN)
-   already gives B 0.835. With cheaper voices the guard lets some in, and the strike's set-up (strike(): body_init x 2,
-   exc_init, the click) runs with no deadline check: at K = 3 about 30,000 to 40,000 cycles past the guard's line,
-   which is the overshoot measured. Candidates: a deadline check before strike()'s set-up that defers the strike a
-   block (the note waits, as a left-out one does), or the guard's strike expectation for FASCIA from its measured
-   strike block. To decide with the Stability Auditor (handed over).
-2. **fkeep**: "time ran short (voices left out)" fails: the scene's voices no longer run out of time (cheaper). The
-   scene needs more load (or K) to test what it tests; the other five checks pass.
-3. **silt** S-B1 (SILT -> FASCIA -> SILT on one slot): the SILT output is exact and sounds at once, but the FASCIA
-   blocks between show model mismatches (output or state words). Not yet looked at: suspects the body records
-   beyond n (stage 5c zeroes only n) or the new BODY words (lean, nblk).
+- the dead voice going on with work whose output died() throws away: BUZZ (a noise draw a sample), body B (its mode
+  loop only skipping), the click, the flushes, the DC block and level guard, and in WATR's post stage the output knee;
+- then every one of the 14 slots left: gbefore's whole expectation (~160 instructions), FASCIA tested after nine other
+  machine types (~44), and fade_lasts' loop counting in an L2 word (~128).
+
+c802c79f never got there: at K 3 its voices were too dear to be let in at all (300 of 300 left out, end 0.555).
+
+**What changed** (each behind its own switch; the model is untouched: every new branch is emit-only, on the
+deadline's verdict, which the model's clock never reaches):
+
+| switch | where | what |
+|---|---|---|
+| `program.DEAD_SKIP` | `run_block`, `post` | `alive()`: on a met block, BUZZ (dead_gate), body B (dead_gate), the flushes, the click, the DC block + level guard, the output knee are skipped |
+| `guard.LATE_FAST` | `guard.before` (gbefore leaf), `fade_lasts` | already past max(HARD, LIMIT): "now" far out, nothing expected, the rest of gbefore not run; fade_lasts counts in R10, four samples a pass (same samples) |
+| `program.FSC_FIRST` | the walk's dispatch | FASCIA's type is compared first (every FASCIA slot, every block: ~27 instructions less) |
+| `program.STRIKE_DEFER` | `voice()` | tried, no effect: **False** |
+
+fstress after: A **0.784**, B **0.793** (limit 0.8): PASS. fascia.asm 162,536 bytes (about 280 free in its span: the
+binding limit for anything more). test_fascia_program + guard tests: 60 passed.
+
+## Open (2026-12-17, 04:00 UTC)
+
+1. **fsingle** (run on stage 5c, before stage 6): one check FAILs: "snare wires on every strike beside a held
+   vibraphone: the vibraphone's every block as alone or paused", blocks 11-16. With the cheaper snare let in, the held
+   vibraphone is cut by the deadline on some blocks instead of paused whole. Re-running on stage 6
+   (`/home/claude/lean/fsingle2.log`).
+2. The whole runner list again on stage 6 (`/home/claude/lean/l2.sh`, sum `l2.sum`): every step is re-run, since
+   gbefore, fade_lasts and the walk's dispatch changed.
+3. fkeep: fixed by its K steps (f8d5dd6a). silt S-B1: fixed (fbee4ec4).
 
 Also tried and dropped: **WINDOW** (T out of the scratch to 0x2e4b00 and the I5 window recounted: 29 constants):
 -494 bytes of code, test_fascia_program passes, but the SHARC runner's fascia step FAILs (the DSP run does not end
@@ -179,6 +198,7 @@ cleanly). Cause not found; branch `perf/fascia-lean-2` keeps it.
 
 ## Where things are, how to undo
 
-- Switch: `src/dnfw/fascia/live.py` `LEAN` and `program.py` `LEAN` (False = today's engine, bit for bit). On this
+- Switches: `src/dnfw/fascia/live.py` `LEAN` and `program.py` `LEAN` (False = today's engine, bit for bit); stage 6's
+  `DEAD_SKIP`, `FSC_FIRST` (program.py) and `LATE_FAST` (guard.py) each False = the walk before it. On this
   branch both are True. The L2 move (dsp.py) is independent of the switch; revert those two lines to undo it.
 - Backups: `archive/pre-stabilization-*`, `baseline/engines-v0.60`; this branch starts at `c802c79f` (stab/v0.61).
