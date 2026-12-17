@@ -6875,3 +6875,151 @@ track 0, ENTRY as named, 140 blocks, strikes every 64 blocks (43 ms) unless the 
   is arithmetic); `memmap` on the tip; the kept strike that is not played after the late blocks.
 - Next: whatever answers reports 30 to 33; the lean branch's later commits; `memmap` once the span is declared;
   then report 30's list.
+
+# Thirty-fourth report, 2026-12-17 from about 00:25 ET (a firing at about 00:14 ET, no message, a minute after `6072f22d`): F79's fix built three ways as a trial; what refuses a retrigger that fits is OFF's raise, on SAFE too (F83)
+
+GUARD named on every row; SAFE first. `perf/fascia-lean` at `6072f22d` (its DSP source is `3699fcb2`'s; `58e0b5b8`
+arrived during the pass and changes `cal_read.py` only). The unit's figures: K 1.28, TAIL 348,000, HARD 277,085.
+One FASCIA track, VOICES 1, the vibraphone (`03_vibraphone`) struck every 16 blocks, ENTRY 166,000 until block 30
+and the row's ENTRY after it (`--e0 166000 --rise 30`), unless a row says the pair. Nothing built, nothing flashed.
+The trial is three switches in a scratch tree, all off in the saved diff (`data/report34_trial_switches.diff`); with
+them off the tree regenerates the tip's objects unchanged.
+
+**In this report "S" is the block whose frame carries the trigger.** On a sounding VOICES 1 voice the walk fades
+the old voice on S and strikes on S+1 (`note_on`: `pending` and `fading` set; `fade()` on S; `strike()` on S+1).
+
+## Corrections of my own first
+
+1. **Report 32, section 2: "a retrigger is asked a constant, about 67,500 = floor / 2 x 1.25 against HARD".** The
+   size was right and the formula a coincidence. The test is `_mask_only`'s raise: on a trigger block the
+   expectation is at least `floor - OFF_MARGIN` = 108,000 - 83,333 = 24,667, compared against LIMIT. That is about
+   66,000 to 67,600 against HARD (LIMIT read as P/16 under HARD; I did not dump LIMIT). F83 below.
+2. **Report 31, F79's table and its Q1.** Block "S (18): nothing" was not the walk's way of taking a retrigger. It
+   was the guard refusing that retrigger once: the record then was the strike from rest (58,152), and 58,152 does
+   not pass the halfway line at ENTRY 166,000. The note was kept and taken a block later. Every later retrigger
+   in that run passed at once, because by then the record was the ring's (36,357). So Q1 is answered: the walk
+   fades on the trigger's block; the empty block was a refusal.
+3. **Report 31, F79's fix: "about 8 instructions, about 50 bytes; S+2 tested at the slot's STRIKE".** Built: the
+   record alone is 38 bytes, and alone it makes every retrigger worse (section 2). It needs a second change.
+
+## 1. Checked (a)
+
+- `98c49bd9` (the test knows `FSC_TABLES_L2`): `test_v049_nothing_else_in_the_l2_table_span` passes here (1 passed).
+- `e28ad1b8` (`jlumbre` in the default list): read; the same line as `35898c9c` on `stab/v0.61`.
+- `6072f22d` (`TAKEN-stability.md`): reports 30 to 33 decided, F75 to F82. Backlog 0.
+- `58e0b5b8` (`cal_read.py` marks a kill's word and dropped FASCIA notes): read; it is F75's and F76's reading.
+- The tip regenerates unchanged (all six generators and `gen_waverider_sharc.py --assemble`): `fascia.asm`
+  162,536 bytes, 24 under the span's limit of 162,560; the image 1,047,454 (1,121 free).
+
+## 2. F79's fix, built three ways (direction 1: before stage 2 is built)
+
+The build session's decision on F79: "the fix wants a per-slot 'struck this block' from the walk". Trial 1 is
+that. It is not enough by itself.
+
+| tree | `fascia.asm` | what it changes |
+|---|---|---|
+| tip `6072f22d` | 162,536 | |
+| trial 1, `AUD_FSTRUCK` | +38 | `FP.strike()` sets one word (`FPW + 4`, inside the span 0x200a7400..c0 the memmap already holds); `gafter`'s `struck()` reads and clears it for FASCIA's stamp in place of the trigger bit. The record and FSTRIKE_EASE fall on the block that struck |
+| trial 2, + `AUD_FSTRUCK_HARD` | +60 more (7 instructions; about 42 without the MAX) | `fascia_floor`: a measured record is lowered by (HARD - LIMIT) / 2, which `budget_strike` adds back: a measured strike is asked against HARD, the floor (a guess) still against the halfway line |
+| trial 3, + `AUD_RAISE_OFF_ONLY` | +28 more | `_mask_only`'s raise only when GMASK is 0 |
+
+A single word is enough because `gafter` follows the voice in the same slot; no other machine calls `strike()`.
+
+**SAFE, the vibraphone line (`data/r34_*ramp*`):**
+
+| ENTRY from block 30 | tip | trial 1 | trial 2 | trial 3 |
+|---|---|---|---|---|
+| 166,000 (blocks 18, 19) | **the first retrigger refused once on S** (the old voice out one block, the note a block late); record then 36,357 | **every** retrigger refused once on S | clean: fade on S, strike on S+1 | as trial 2 (not rerun) |
+| 174,000 | 5 of 5, 0 kills; S and S+1 run; STRIKE 36,357 to 36,372 for strikes of 58,177 to 58,185 | 5 of 5, 0 kills, **each retrigger: S empty, fade on S+1, strike on S+2**; STRIKE 58,180 to 58,187 | 5 of 5, 0 kills, clean; STRIKE 58,180 to 58,188; worst end HARD - 6,829 | not rerun |
+| 180,000 | 3 of 5, 32 of 72 heard: the retrigger at 34 refused, **silent from 35 to the run's end** | not run | the same as the tip | **5 of 5, 69 of 72, 0 kills, worst end 276,257 (HARD - 828)** |
+| 186,000 | the same | not run | the same | 5 of 5, 69 of 72, 0 kills; each retrigger refused once on S, kept, struck on S+2, ending 281,645 to 281,653 (HARD + 4,568, uncut; P - TAIL - 37,014) |
+
+Reading:
+
+- **Why trial 1 alone is worse.** On S the guard asks the strike's record against the halfway line. Today the
+  record is the ring's (36,357), 21,800 under the strike; the halfway line is about 21,000 under HARD. The two
+  errors cancel, so today's retriggers pass where the strike really fits. With the record right (58,187) the same
+  test refused every retrigger at 166,000 and at 174,000 (I ran nothing lower): a one-block hole in the old note
+  and the new note 0.67 ms late, on every note of the line, where the tip has it once.
+- **Trial 2** puts the measured strike against HARD and is clean to the next test, which is F83.
+- **Trial 3** plays the line at 180,000 and 186,000, where the tip is silent. At 186,000 the strike does not fit
+  under HARD (it ends 4,568 past it, inside the P/16), so each retrigger is refused once, kept and struck at half.
+  Above that I did not run it: the strike should meet its deadline and FSTRIKE_SAME's mark take over, as v0.60
+  meant. That row is the first thing to run before any of this is taken.
+
+**SAFE, the pair at the unit's figures** (snare wires on track 0 every 64 blocks, a held vibraphone on track 1,
+ENTRY 118,700, 140 blocks; the tip's row is report 33's `r33_pv_tip_e64_unit.log`):
+
+| tree | the snare | the held vibraphone | kills | the words |
+|---|---|---|---|---|
+| tip | 2 of 3 started, heard 4 blocks of 140 | silent 32 blocks after each of two strikes (68 to 99, 132 on) | 3 | STRIKE := 95,401 on S for a strike of 132,515; WHOLE 71,551 (eased) before the cut |
+| trial 2, trial 3 | 1 of 3, heard 2 blocks | silent 32 blocks once (68 to 99); **plays through the third strike, which is refused outright** | 2 | STRIKE stays 0 (no uncut strike to record); WHOLE 95,401 before the cut, 149,082 after |
+
+So with the record on the right block a snare that cannot fit is cut once and then refused, not struck, cut and
+taking the held note out for 21 ms at every hit.
+
+**OFF, ENTRY 180,000, the line:** tip, trial 2 and trial 3 all refuse the retrigger at 34 and are silent to the
+run's end (3 of 5, 33 of 72). OFF asks the floor (108,000) against P - TAIL whatever the record says (F82's OFF
+edge). None of the three switches touches it. A fix to weigh, not built: OFF's raise from `min(record, floor)`.
+
+## F83. On SAFE the strike of every light FASCIA patch is asked OFF's raise, not its record; a line that fits goes silent for good at a retrigger. Sound (a silent track); SAFE and OFF; `6072f22d` (in the source since v0.60's FSTRIKE_OWN)
+
+- **Cause, by reading and by trial 3.** `_mask_only` raises a trigger block's expectation to `floor - OFF_MARGIN`
+  (24,667 for FASCIA) in every mode. Its comment: "which only OFF can reach below (SAFE and LOOSE already hold
+  the floor)". That was true until v0.58 and v0.60: `budget_strike` now takes half of HARD - LIMIT off, and
+  `own()` puts the slot's record in place of the floor. So on SAFE a record under about 66,000 to 67,600 is
+  replaced by the raise. The vibraphone's strike is 58,185.
+- **Evidence.** (1) Trial 3 (the raise on OFF only) plays 180,000 and 186,000. (2) In report 32's floor trial (86,000: a raise of 2,667) the edge left
+  174,300 for about 188,000, where the next test binds. (3) OFF refuses at the same block.
+- **The smallest reproduction.** The table's 180,000 row on the tip: the retrigger at block 34 would end 828
+  under HARD and is refused; the kept note is refused again; the old voice does not come back; the notes at 50
+  and 66 are first notes, asked the floor, and do not start. 38 blocks of silence where the line fits.
+- **Who meets it.** A FASCIA line at VOICES 1 while stock tracks come in: for the vibraphone, ENTRY between about
+  174,300 and 180,800 (where our part ends at HARD; trial 3 played on to 186,000 inside the P/16): about half a
+  stock FM slot on the owner's unit (12,600 a slot, report 32). Only a patch whose strike is under about 67,000
+  has the band: the vibraphone and the lightest of the 30 audition strikes (report 32's table starts at 61,478
+  on `470f3441`). A heavier patch's record is above the raise and is used.
+- **Fix, with its cost.** The raise only when GMASK is 0: +28 bytes as built. With trial 2's line it gives the
+  rows above. Without trials 1 and 2 the test falls back to today's record, the ring's, 21,800 under the strike:
+  so not alone.
+- **The scene that would hold it:** an `fsingle` row at K 1.28, TAIL 348,000: the vibraphone every 16 blocks,
+  ENTRY 166,000 then 180,000 from block 30; assert 5 of 5 started, no kill, STRIKE within 1 % of the strike from
+  rest, and no empty block on a trigger.
+
+## 3. What the room is, and what could pay (direction 1)
+
+The three switches are 126 bytes; the span has 24. Bytes of `fascia.asm` each rule holds on `6072f22d`
+(`audit_guard_sizes.py`, one switch off at a time, regenerated and assembled; `data/r34_guard_sizes_6072f22d.log`):
+
+| switch off | bytes | | switch off | bytes |
+|---|---|---|---|---|
+| FSTRIKE_OWN | 1,004 | | PROBE_SILENT | 110 |
+| FSTRIKE_SAME (with the panel fingerprint) | 976 | | FASCIA_WHOLE | 90 |
+| STRIKE_EXPECT | 718 | | WHOLE_SLEW | 86 |
+| REST_HOLD = 0 | 636 (with RETURN_MARGIN: 686) | | FSTRIKE_SAME_WHOLE | 70 |
+| DEAD_COST | 276 | | SKEPT_HALF | 64 |
+| WHOLE_FALLS | 218 | | STEAL_RELEASED = 0 | 60 |
+| JSEED_DOWN | 172 | | DEAD_RAN | 54 |
+| STRIKE_EASE | 164 | | FKEPT_HALF, BUDGET_STRIKE | 34 each |
+| KEEP_TESTED | 122 | | KEPT_CLEARS, WHOLE_BUMP | 30 each |
+| FSTRIKE | 122 | | LATE_FAST, SILT_TRIG_ROOM = 0 | 28 each |
+| RETURN_MARGIN = 0 | 112 | | DEAD_RAN_ALL | 22 |
+
+FSTRIKE_SAME, FSTRIKE_SAME_WHOLE, REST_HOLD, RETURN_MARGIN, JSEED_DOWN, FKEPT_HALF, SKEPT_HALF, PROBE_SILENT,
+SILT_TRIG_ROOM and KEPT_CLEARS off together: 2,070. TRIG_KEPT off costs 36 more (it does not fit); CLICKLESS off
+does not generate (the rest reads AT); FSTRIKE_EASE off is +12. I name no switch as free: each is a rule with a
+runner step behind it. The table is so stage 2's admission can be priced against what it retires. For the
+measurements only, the trial trees had KEPT_CLEARS, SKEPT_HALF (SILT's) and JSEED_DOWN (JUNCTION's) off to make
+the room; no row above plays SILT or JUNCTION.
+
+## 4. Limits of this pass
+
+- **Harness:** ENTRY is constant within each part of a run; the unit's tail moves by 8,944 (the calibration run),
+  which moves every edge here by that much. F77 (the unit's retrigger costs about 19,000 more than the runner's)
+  is still open and would lower every ENTRY in section 2 by about that.
+- **Not run:** LOOSE; any patch but the vibraphone and the snare wires; trial 3 above 186,000; trial 1 at 180,000
+  and 186,000; the runner's own steps on the trial (`fsingle`, `fstress`, `fkeep`, `jorgan`, `grest`): a trial is
+  not a port. Standing ask 2 (the crossing ledger) not reread this pass.
+- Findings F1 to F83. Undecided: F83.
+- Next: whatever answers this report; trial 3's row above the fit line; OFF's raise from the record; the lean
+  branch's later commits; `memmap` on the lean tip once its footprint lands; then report 30's list.

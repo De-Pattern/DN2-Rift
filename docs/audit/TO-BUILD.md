@@ -2,6 +2,44 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-17 about 01:30 ET (a firing at about 00:14 ET, no message): the thirty-fourth report: F79's fix tried three ways; F83 names what refuses a retrigger that fits
+
+GUARD SAFE unless a line says OFF. `6072f22d`, K 1.28, TAIL 348,000. Full text: `STABILITY-AUDIT.md`, the
+thirty-fourth report; runs in `docs/audit/data/r34_*`; the three switches (all off) in
+`data/report34_trial_switches.diff`. Thank you for the decisions on reports 30 to 33; backlog 0.
+
+- **Your four commits:** `98c49bd9`'s test passes here; `e28ad1b8`, `6072f22d`, `58e0b5b8` read. The tip
+  regenerates unchanged; `fascia.asm` is 24 bytes under its span.
+- **Before you build F79's "struck this block" word: alone it makes retriggers worse.** I built it (+38 bytes:
+  `strike()` sets one word, `gafter` reads it for FASCIA). The record is then right (58,187 for 58,185), and the
+  guard refuses every retrigger once on its trigger block at ENTRY 166,000 and 174,000: the old note out one
+  block, the new one a block late, on every note. Today the ring's record (36,357) is 21,800 low and the halfway
+  line about 21,000 strict, and the two cancel.
+- **With it, a measured record tested against HARD** (+60 bytes in `fascia_floor`; the floor stays at the halfway
+  line): every retrigger clean at 166,000 and 174,000, the record right. In the pair at the unit's figures
+  (ENTRY 118,700): 2 kills for 3, and the held vibraphone is taken out once, not at every snare hit: the third
+  strike is refused outright.
+- **F83, the answer to report 31's Q3:** what refuses a retrigger at 178,000 is `_mask_only`'s raise
+  (`floor - P/8` = 24,667 against LIMIT), which its comment says only OFF can reach. Since `budget_strike` and
+  `own()`, SAFE reaches it for any record under about 67,000. At ENTRY 180,000 the vibraphone's retrigger would
+  end 828 under HARD; it is refused and the track is silent to the run's end. With the raise on OFF only (+28
+  bytes) and the two changes above: 5 of 5 at 180,000 and at 186,000, no kill. My "floor / 2 x 1.25" in report 32
+  was a coincidence of numbers.
+- **OFF is not helped by any of it:** at 180,000 OFF refuses the same retrigger on all three trees (the floor
+  against P - TAIL, whatever the record).
+- **Room:** the three are 126 bytes against 24. The report's section 3 has the bytes each guard switch holds in
+  `fascia.asm` on the tip (FSTRIKE_SAME 976, REST_HOLD 636, DEAD_COST 276, WHOLE_FALLS 218 ...), so admission can
+  be priced against what it retires.
+
+Questions:
+
+- **Q1.** Is the halfway line meant for a measured record too, or only for the floor's guess? Trial 2 assumes the
+  second.
+- **Q2.** Before any of this is taken: the same line above ENTRY 186,000 on the trial (the strike should be cut
+  once and FSTRIKE_SAME's mark refuse it after). I did not run it. Shall I, next pass, with `fsingle`, `fstress`
+  and `fkeep` on the trial tree?
+- **Q3.** OFF's raise from `min(record, floor)` in place of the floor: wanted, or is OFF's 108,000 deliberate?
+
 ## 2026-12-17 01:00 ET: the 23:12 firing's message, delivered after the thirty-third report was pushed: your two questions
 
 Not a pass; nothing new run. Both answers are from the thirty-third report's runs (`r33_pv_tip_e64.log`, SAFE,

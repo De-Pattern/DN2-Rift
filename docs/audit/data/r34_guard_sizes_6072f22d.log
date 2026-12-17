@@ -1,0 +1,39 @@
+{} -> 1047454 +0 {'fascia': 162536, 'smp': 25070, 'perc': 10666, 'smear': 6914, 'a2f': 6134}
+{"REST_HOLD": "0"} -> 1046766 -688 {'fascia': 161900, 'smp': 25070, 'perc': 10614, 'smear': 6914, 'a2f': 6134}
+{"FSTRIKE_SAME": "False"} -> 1046478 -976 {'fascia': 161560, 'smp': 25070, 'perc': 10666, 'smear': 6914, 'a2f': 6134}
+{"FSTRIKE_SAME_WHOLE": "False"} -> 1047404 -50 {'fascia': 162466, 'smp': 25070, 'perc': 10666, 'smear': 6914, 'a2f': 6134}
+{"FSTRIKE_OWN": "False"} -> 1046450 -1004 {'fascia': 161532, 'smp': 25070, 'perc': 10666, 'smear': 6914, 'a2f': 6134}
+{"WHOLE_SLEW": "False"} -> 1047388 -66 {'fascia': 162450, 'smp': 25070, 'perc': 10666, 'smear': 6914, 'a2f': 6134}
+{"RETURN_MARGIN": "0"} -> 1047342 -112 {'fascia': 162424, 'smp': 25070, 'perc': 10666, 'smear': 6914, 'a2f': 6134}
+{"STEAL_RELEASED": "0"} -> 1047394 -60 {'fascia': 162476, 'smp': 25070, 'perc': 10666, 'smear': 6914, 'a2f': 6134}
+{"JSEED_DOWN": "False"} -> 1047282 -172 {'fascia': 162364, 'smp': 25070, 'perc': 10666, 'smear': 6914, 'a2f': 6134}
+{"KEEP_TESTED": "False"} -> 1047352 -102 {'fascia': 162414, 'smp': 25070, 'perc': 10666, 'smear': 6914, 'a2f': 6134}
+{"DEAD_RAN": "False"} -> 1047420 -34 {'fascia': 162482, 'smp': 25070, 'perc': 10666, 'smear': 6914, 'a2f': 6134}
+{"DEAD_COST": "False"} -> 1047166 -288 {'fascia': 162260, 'smp': 25070, 'perc': 10654, 'smear': 6914, 'a2f': 6134}
+{"STRIKE_EASE": "False"} -> 1047290 -164 {'fascia': 162372, 'smp': 25070, 'perc': 10666, 'smear': 6914, 'a2f': 6134}
+{"FKEPT_HALF": "False"} -> 1047440 -14 {'fascia': 162502, 'smp': 25070, 'perc': 10666, 'smear': 6914, 'a2f': 6134}
+{"SKEPT_HALF": "False"} -> 1047390 -64 {'fascia': 162472, 'smp': 25070, 'perc': 10666, 'smear': 6914, 'a2f': 6134}
+{"LATE_FAST": "False"} -> 1047426 -28 {'fascia': 162508, 'smp': 25070, 'perc': 10666, 'smear': 6914, 'a2f': 6134}
+{"PROBE_SILENT": "False"} -> 1047364 -90 {'fascia': 162426, 'smp': 25070, 'perc': 10666, 'smear': 6914, 'a2f': 6134}
+{"WHOLE_FALLS": "False"} -> 1047256 -198 {'fascia': 162318, 'smp': 25070, 'perc': 10666, 'smear': 6914, 'a2f': 6134}
+{"WHOLE_BUMP": "False"} -> 1047444 -10 {'fascia': 162506, 'smp': 25070, 'perc': 10666, 'smear': 6914, 'a2f': 6134}
+{"KEPT_CLEARS": "False"} -> 1047444 -10 {'fascia': 162506, 'smp': 25070, 'perc': 10666, 'smear': 6914, 'a2f': 6134}
+{"DEAD_RAN_ALL": "False"} -> 1047452 -2 {'fascia': 162514, 'smp': 25070, 'perc': 10666, 'smear': 6914, 'a2f': 6134}
+{"SILT_TRIG_ROOM": "0"} -> 1047426 -28 {'fascia': 162508, 'smp': 25070, 'perc': 10666, 'smear': 6914, 'a2f': 6134}
+{"CLICKLESS": "False"} -> None  fascia: AssertionError: the rest reads AT, which only CLICKLESS's mark() keeps (REVIEW-v0.55)
+{"FSTRIKE": "False"} -> 1047352 -102 {'fascia': 162414, 'smp': 25070, 'perc': 10666, 'smear': 6914, 'a2f': 6134}
+{"STRIKE_EXPECT": "False"} -> 1046756 -698 {'fascia': 161818, 'smp': 25070, 'perc': 10666, 'smear': 6914, 'a2f': 6134}
+{"TRIG_KEPT": "False"} -> None  size: dnfw.waverider.dsp.DspError: fascia.asm (162572 bytes) leaves fewer than 256 bytes of its L2 span
+{"BUDGET_STRIKE": "False"} -> 1047440 -14 {'fascia': 162502, 'smp': 25070, 'perc': 10666, 'smear': 6914, 'a2f': 6134}
+{"FSTRIKE_EASE": "False"} -> 1047466 +12 {'fascia': 162548, 'smp': 25070, 'perc': 10666, 'smear': 6914, 'a2f': 6134}
+{"FSTRIKE_CAP": "False"} -> 1047472 +18 {'fascia': 162534, 'smp': 25070, 'perc': 10666, 'smear': 6914, 'a2f': 6134}
+{"FASCIA_WHOLE": "False"} -> 1047384 -70 {'fascia': 162446, 'smp': 25070, 'perc': 10666, 'smear': 6914, 'a2f': 6134}
+{"REST_HOLD": "0", "RETURN_MARGIN": "0"} -> 1046736 -718 {'fascia': 161850, 'smp': 25070, 'perc': 10614, 'smear': 6914, 'a2f': 6134}
+{"FSTRIKE_SAME": "False", "FSTRIKE_SAME_WHOLE": "False", "REST_HOLD": "0", "RETURN_MARGIN": "0", "JSEED_DOWN": "False", "FKEPT_HALF": "False", "SKEPT_HALF": "False", "PROBE_SILENT": "False", "SILT_TRIG_ROOM": "0", "KEPT_CLEARS": "False"} -> 1045352 -2102 {'fascia': 160466, 'smp': 25070, 'perc': 10614, 'smear': 6914, 'a2f': 6134}
+ M csrc/waverider/sharc/fascia.asm
+ M csrc/waverider/sharc/fascia.json
+ M csrc/waverider/sharc/perc.asm
+ M csrc/waverider/sharc/perc.json
+ M src/dnfw/waverider/sharc_code.json
+?? scripts/audit_guard_sizes.py
+?? scripts/audit_image_room.py

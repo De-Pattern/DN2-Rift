@@ -1,0 +1,72 @@
+diff --git a/src/dnfw/fascia/program.py b/src/dnfw/fascia/program.py
+index 5180ef2a..f5a3b8ca 100644
+--- a/src/dnfw/fascia/program.py
++++ b/src/dnfw/fascia/program.py
+@@ -1653,6 +1653,10 @@ class FP(Gen):
+     def strike(self) -> None:
+         p, C = self.p, self.L.C
+         V, c, ci = self.V, self.c, self.ci
++        from ..perc import guard as _G79
++        if _G79.AUD_FSTRUCK and not p.run:
++            p.iconst(0, 1)
++            p.st(_G79.FSTRUCKW, 0)
+         # the note (non-finite: 0) and the velocity (0..1, NaN: 1)
+         self.ld(0, V("pnote"))
+         p.lsh(12, 0, -23)
+@@ -5043,6 +5047,14 @@ def fascia_floor(p, t_word: int, floor: int) -> None:
+                 p.iop(13, 11, "MIN", 13)       # refuses a note v0.57 would have started; its checks cut an under-guess)
+             else:                              # (the auditor's F43: as measured)
+                 p.e("R13 = PASS R11;")
++            if G.AUD_FSTRUCK_HARD:             # TRIAL: less budget_strike's half of HARD - LIMIT, which gbefore adds back
++                p.ld(11, G.HARD)
++                p.ld(12, G.LIMIT)
++                p.iop(11, 11, "-", 12)
++                p.ash(11, 11, -1)
++                p.iconst(12, 0)
++                p.iop(11, 11, "MAX", 12)
++                p.iop(13, 13, "-", 11)
+         p.ifz(11, "NE", measured)
+     p.if_(12, "EQ", 4, mine, kind="i")
+     if G.FKEPT_HALF:
+diff --git a/src/dnfw/perc/guard.py b/src/dnfw/perc/guard.py
+index 89c16036..1ea14228 100644
+--- a/src/dnfw/perc/guard.py
++++ b/src/dnfw/perc/guard.py
+@@ -196,6 +196,10 @@ SLEW_MIN = 16384
+ FSTRIKE_SAME_FALL = False        # v0.61: WHOLE lowered 1/64 a same-patch strike: OFF with WHOLE_SLEW (WHOLE no longer takes the overlap spike; fascia.asm's span)
+ FSTRIKE_SKIPCUT = False          # v0.61: a FASCIA voice left out marks its patch as cut too (see skipped())
+ SFP = 0x200A7480                 # v0.60: each slot's fingerprint at its last strike (16 words): the patch a cut voice was struck with
++AUD_FSTRUCK = False              # TRIAL (the auditor's report 34, F79): FASCIA's strike block is the block its voice ran strike()
++AUD_FSTRUCK_HARD = False         # TRIAL: a measured FASCIA strike record is tested against HARD, not the halfway line (fascia_floor)
++AUD_RAISE_OFF_ONLY = False       # TRIAL: _mask_only's raise (floor - P/8 on a trigger block) only when GMASK is 0 (OFF)
++FSTRUCKW = FPW + 4               # (fascia.program.FP.strike sets this word; gafter reads and clears it), not the trigger's block
+ FSTRIKE_OWN = True               # v0.60: a FASCIA strike expected at its own record alone (_around_shared's before)
+ FSTRIKE_CAP = True               # REVIEW-v0.58 G-B1: the kept strike only ever lowers the expectation (min with the floor):
+                                  # a heavy record on a slot refused the light notes after it, and never fell
+@@ -469,7 +473,11 @@ def _mask_only(p, floor: int = FLOOR) -> None:
+         def raise_off():
+             p.iconst(11, off)
+             p.iop(9, 9, "MAX", 11)
+-        p.ifz(10, "NE", raise_off)
++        if AUD_RAISE_OFF_ONLY:
++            p.ld(11, GMASK)
++            p.ifz(10, "NE", lambda: p.ifz(11, "EQ", raise_off))
++        else:
++            p.ifz(10, "NE", raise_off)
+ 
+ 
+ def _budget_quarter(p) -> None:
+@@ -1219,6 +1227,13 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
+                 p.iconst(13, 1)
+                 p.e("R13 = LSHIFT R13 BY R12;")
+                 p.iop(11, 11, "AND", 13)
++                if AUD_FSTRUCK:
++                    def fs():
++                        p.ld(11, FSTRUCKW)
++                        p.iconst(12, 0)
++                        p.st(FSTRUCKW, 12)
++                    p.iconst(12, FSTAMP)
++                    p.if_(10, "EQ", 12, fs, kind="i")
+ 
+                 def ease():
+                     if STRIKE_EXPECT:
