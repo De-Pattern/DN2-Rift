@@ -611,6 +611,11 @@ def test_v049_nothing_else_in_the_l2_table_span():
     assert dsp.SMP_TABLES_L2 == dsp.MNM_SCRATCH_L2 and end <= dsp.SMP_TABLES_L2_END
     offs = [v for k, v in vars(PP).items() if k.endswith("_OFF") and isinstance(v, int)] + [FP.MISC_OFF]
     assert offs and all(dsp.MNM_SCRATCH_L2 + o >= end for o in offs), sorted(hex(o) for o in offs)
+    # 2026-12-16 (FASCIA lean, L2_TABLES; the Stability Auditor's report 32): FASCIA's table copy and its flag lie
+    # after the DT2 reader's, inside the same span, and before every RIFT word
+    fend = FP.l2_tables_flag() + 4
+    assert end <= dsp.FSC_TABLES_L2 < fend <= dsp.SMP_TABLES_L2_END
+    assert all(dsp.MNM_SCRATCH_L2 + o >= fend for o in offs), sorted(hex(o) for o in offs)
 
 
 # -- v0.59: stock's dead reverb core dropped (the Stability Auditor's seventeenth report) -------------------------
