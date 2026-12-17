@@ -3173,8 +3173,8 @@ class FP(Gen):
         else:
             self.iflag(ci("excdone"), lambda: clk_done(maybe))
         # the click, straight to the output
-        self.alive(lambda: self.iflag(V("clk"), lambda: (self.ld(0, ck("k")), self.ld(1, ck("len")),
-                                      p.if_(0, "LT", 1, lambda: self.rt("click", lambda: self.click()), kind="i"))))
+        self.iflag(V("clk"), lambda: (self.ld(0, ck("k")), self.ld(1, ck("len")),   # (2026-12-17: out of alive(): its bytes
+                                      p.if_(0, "LT", 1, lambda: self.rt("click", lambda: self.click()), kind="i")))   # went to OFF's raise)
         def dc_and_guard():                     # (a met block: skipped, alive())
             # the DC block
             self.set(c("x1"), V("dc_x"))

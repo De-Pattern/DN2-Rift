@@ -198,6 +198,7 @@ FSTRIKE_SKIPCUT = False          # v0.61: a FASCIA voice left out marks its patc
 F79_STRUCK = True                # 2026-12-17 (the auditor's F79, report 34's trial 1): FASCIA's strike recorded on the block its voice
                                  # ran strike() (fascia.program.FP.strike sets FSTRUCKW; gafter reads and clears it), not the trigger's
 FSTRUCKW = 0x200A7444            # (FPW + 4: in the span the memmap's 0x200a7400..c0 entry holds; nothing else there)
+F83_OFF_RAISE = True             # (gfloor (b): FASCIA's raise kept on OFF, R9 = 0 after the mask)
 F83_NO_RAISE = True              # 2026-12-17 (the auditor's F83): FASCIA's trigger block gets no floor - P/8 raise (_mask_only): its own
                                  # record decides (fascia_floor) and its deadline checks cut an under-guess, in every GUARD mode
 SFP = 0x200A7480                 # v0.60: each slot's fingerprint at its last strike (16 words): the patch a cut voice was struck with
@@ -467,6 +468,12 @@ def _mask_only(p, floor: int = FLOOR, raise_off: bool = True) -> None:
     clobbers R11."""
     p.ld(11, GMASK)
     p.iop(9, 9, "AND", 11)
+    if not raise_off and F83_OFF_RAISE:
+        # (2026-12-17, the gate's gfloor (b), QA B1's rule: OFF never lets a strike run past the frame's end): FASCIA's
+        # raise on OFF only, where the mask left nothing (R9 = 0; SAFE and LOOSE hold the record or the floor)
+        off = max(floor - OFF_MARGIN, 0)
+        p.ifz(10, "NE", lambda: p.ifz(9, "EQ", lambda: p.iconst(9, off)))
+        return
     off = max(floor - OFF_MARGIN, 0) if raise_off else 0
     # (the second review's 2-G3: the raise tests R10, the trigger bit, which every expect() hook overwrites: no machine
     # with an expect() may have a floor over OFF_MARGIN until the raise comes before expect())
