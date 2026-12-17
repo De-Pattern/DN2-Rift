@@ -4174,7 +4174,15 @@ class FP(Gen):
                 def env():
                     self.set(J("P1"), c("tmp0"))
                     self.set(c("tmp0"), c("tmp0") * c("kv"))
-                self.jloop(env)
+                if FAST_GLUE:                   # e in F5, kv in F6: P1[j] = e; e x= kv
+                    self.ld(5, c("tmp0"))
+                    self.ld(6, c("kv"))
+                    p.iconst(12, L.A["P1"])
+                    p.seti(4, 12)
+                    p.loop_r(10, BLOCK, lambda: (p.stpost(4, 5), p.fop(5, 5, "*", 6)), one=11)
+                    p.st(C["tmp0"], 5)
+                else:
+                    self.jloop(env)
                 self.set(V("venv"), c("tmp0"))
                 self.flushw(V("venv"))
 
@@ -4196,22 +4204,30 @@ class FP(Gen):
             self.cmp(c("lv0"), "EQ", 0.0, lambda: self.cmp(c("lv1"), "EQ", 0.0, drop, stage), stage)
         # the knee
         if FAST_GLUE:                           # the output's soft clip, the tanh leaf inline (its operations, in registers)
+            top = kf("TANH_TOP")
+            p.fconst(7, 1.5)                    # the loop's constants in F7, F8, F9, F11, F13 (R11: the count steps down
+            p.fconst(8, -top)                   #   by itself)
+            p.fconst(9, top)
+            p.fconst(11, kf("I15"))
+            p.fconst(13, 2.0)
+            assert p.fast
+
             def tz():
-                p.fconst(1, 1.5)
-                p.fop(0, 0, "*", 1)
-                top = kf("TANH_TOP")
-                p.fconst(1, -top)
-                p.fop(0, 0, "MAX", 1)
-                p.fconst(1, top)
-                p.fop(0, 0, "MIN", 1)
+                p.fop(0, 0, "*", 7)
+                p.fop(0, 0, "MAX", 8)
+                p.fop(0, 0, "MIN", 9)
                 p.fop(2, 0, "*", 0)             # x2
                 _horner(p, 3, 2, K_()["TANH_N"])
                 p.fop(3, 0, "*", 3)             # x n
                 _horner(p, 4, 2, K_()["TANH_D"])
-                _recip_body(p, 4, 5, 6)         # 1/d
+                p.iconst(12, 0x7EF311C7)        # 1/d: _recip_body's seed and three steps, its 2.0 kept in F13
+                p.iop(5, 12, "-", 4)
+                for _ in range(3):
+                    p.fop(6, 4, "*", 5)
+                    p.fop(6, 13, "-", 6)
+                    p.fop(5, 5, "*", 6)
                 p.fop(0, 3, "*", 5)
-                p.fconst(1, kf("I15"))
-                p.fop(0, 0, "*", 1)
+                p.fop(0, 0, "*", 11)
             self.rloop(("Z",), "Z", tz)
         else:
             self.jloop(lambda: self.set(J("Z"), tanh(J("Z") * Kc(1.5)) * Kc(kf("I15"))))
@@ -4234,11 +4250,32 @@ class FP(Gen):
         """z = w, or z + r (w - z) while fading (r from lv0 to lv1 across the block)"""
         c, J = self.c, self.J
 
+        p, C = self.p, self.L.C
+
         def whole():
+            if FAST_GLUE:
+                self.rloop(("W",), "Z", lambda: None)
+                return
             self.jloop(lambda: self.set(J("Z"), J("W")))
 
         def fading():
             self.set(c("tmp1"), c("lv1") - c("lv0"))
+            if FAST_GLUE:                       # the ramp (j + 1)/32 made in the loop (FLOAT (j + 1) BY -5, RJ's own bits)
+                self.ld(5, c("lv0"))
+                self.ld(6, c("tmp1"))
+                p.iconst(8, 0)
+                p.iconst(9, -5)
+
+                def one():
+                    p.inc(8)
+                    p.float_(2, 8, 9)
+                    p.fop(2, 6, "*", 2)
+                    p.fop(2, 5, "+", 2)
+                    p.fop(3, 1, "-", 0)
+                    p.fop(2, 2, "*", 3)
+                    p.fop(0, 0, "+", 2)
+                self.rloop(("Z", "W"), "Z", one)
+                return
             self.jloop(lambda: self.set(J("Z"), J("Z") + (c("lv0") + c("tmp1") * self.ramp_j())
                                         * (J("W") - J("Z"))))
         self.cmp(c("lv0"), "EQ", 1.0, lambda: self.cmp(c("lv1"), "EQ", 1.0, whole, fading), fading)
@@ -4313,7 +4350,22 @@ class FP(Gen):
                 self.iflag(ci("pmove"), lambda: self.set(c("tmp0"), c("p0") + (parw - c("p0")) * self.ramp_j()),
                            lambda: self.set(c("tmp0"), parw))
                 self.set(J("W"), J("Z") * ((Kc(1.0) - c("tmp0") * Kc(0.5)) + (c("tmp0") * Kc(0.5)) * J("P1")))
-            self.jloop(j)
+            if FAST_GLUE:                       # not moving (the usual): a = 1 - t/2, b = t/2 once; W = Z (a + b P1)
+                def still():
+                    self.ld(5, parw)
+                    p.fconst(12, 0.5)
+                    p.fop(6, 5, "*", 12)        # b
+                    p.fconst(12, 1.0)
+                    p.fop(5, 12, "-", 6)        # a
+
+                    def one():
+                        p.fop(1, 6, "*", 1)
+                        p.fop(1, 5, "+", 1)
+                        p.fop(0, 0, "*", 1)
+                    self.rloop(("Z", "P1"), "W", one)
+                self.iflag(ci("pmove"), lambda: self.jloop(j), still)
+            else:
+                self.jloop(j)
 
     def shape(self, st: str) -> None:
         """live.Voice._shape: FOLD or CHAR of Z at the setting in sfc, into W"""

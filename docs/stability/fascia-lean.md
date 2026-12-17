@@ -143,6 +143,13 @@ fascia.asm 162,288 bytes (528 free of the span, 256 to keep).
 
 fascia.asm 162,322 bytes (494 free of the span, 256 to keep).
 
+### Stage 5b (bit for bit): the post stage's loops
+
+The VCA's envelope (P1), the mix (Z = W, and the fade with its ramp made in the loop: FLOAT (j + 1) BY -5, RJ's own
+bits), the VCA stage when its setting is still (a = 1 - t/2 and b = t/2 once a block), and the soft clip's constants
+held in registers across its loop. fprof: strike 59,015; blocks 1..40 31,365; the long ring **25,300**.
+test_fascia_program 44 passed; the runner's fascia step PASS (every audition patch bit for bit).
+
 ## Where things are, how to undo
 
 - Switch: `src/dnfw/fascia/live.py` `LEAN` and `program.py` `LEAN` (False = today's engine, bit for bit). On this
