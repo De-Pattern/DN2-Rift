@@ -10097,7 +10097,13 @@ def step_fkeep(init, sound, machines, K: float = 1.0) -> dict:
     pats = fsc_audition()
     panel = pats["20_snare_wires"][0]
     out = {}
-    for label in ("melody", "reuse"):
+    # 2026-12-16 (fascia-lean: a FASCIA voice at about half its former cost): REUSE's three held voices and a re-strike no
+    # longer run short of time at K 1; the scene is run again at K 2, then 3, until they do, so the keep rule is still
+    # tested under pressure (the K used is reported)
+    runs = [("melody", K), ("reuse", K), ("reuse", 1.25 * K), ("reuse", 1.5 * K), ("reuse", 1.75 * K)]
+    for label, K in runs:
+        if label == "reuse" and "reuse" in out and out["reuse"]["skips"]:
+            continue
         b_now = {"b": 0}
 
         def clock(r):
@@ -10140,7 +10146,7 @@ def step_fkeep(init, sound, machines, K: float = 1.0) -> dict:
             newest = sum(heard(b, 2) for b in range(2, nb, 2)) / len(range(2, nb, 2))
         fin = rr["ok"] and all(math.isfinite(x) for blk in rr["buffers"] for t in range(16) for x in blk[t])
         out[label] = {"ok": rr["ok"], "skips": skips, "held_to_the_end": held, "newest_heard": round(newest, 3),
-                      "finite": fin}
+                      "finite": fin, "K": K}
         print(f"    fkeep {label}: {out[label]}", flush=True)
     checks = {
         "every block returns": all(o["ok"] for o in out.values()),
