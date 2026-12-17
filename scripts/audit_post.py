@@ -45,6 +45,7 @@ A = dict(scene=opt("--scene", "f"), K=float(opt("--k", "1")), tail=int(opt("--ta
          stagger=int(opt("--stagger", "0")), off0=int(opt("--off0", "0")), ring=[int(x) for x in opt("--ring", "2,4,6").split(",") if x], offafter=int(opt("--offafter", "0")), off1=int(opt("--off1", "0")), poke_t=int(opt("--poke-t", "0")), poke_stamp=int(opt("--poke-stamp", "0")))   # --poke-t 1 --poke-stamp 6: track 1's word, CONTOUR's stamp (0: FASCIA's)
 A["notes"] = [float(x) for x in opt("--notes", "").split(",") if x]
 A["vel"] = float(opt("--vel", "1.0"))
+A["dump"] = opt("--dump", "")   # (2026-12-16, report 33) --dump FILE.json: track 0's output samples by block, per ENTRY
 A["mark"] = opt("--mark", "periodic")   # (2026-12-14, report 21) periodic: the frame's start mark (MARK0) stays one period apart
 # whatever --e0/--rise/--spike do to ENTRY, as on a unit (the handler's call is the audio clock's; a later entry is more
 # stock work after it). moving: the scripts' behaviour until report 20: our entry stayed one period apart and MARK0 moved
@@ -207,6 +208,9 @@ def step_aud_post(init, sound, machines):
                 bell = (bell[0], a["notes"][max(0, n_ - 1) % len(a["notes"])], a.get("vel", 1.0))   # goes up in fifths); --vel V   # --back B: --panel2's knobs go back at block B
             if a["scene"] == "f":
                 return fsc_frame(sound, machines, {0: bell}, trig=tr)
+            if a["scene"] == "pv":             # pv (2026-12-16, report 33): fsingle's pair: --patch struck on track 0 on the
+                vib_ = (dict(fsc_audition()["03_vibraphone"][0]), 67.0, 1.0)   # strike blocks, a vibraphone held on track 1 from block 1
+                return fsc_frame(sound, machines, {0: bell, 1: vib_}, trig=tr + ((1,) if b == 1 else ()))
             if a["scene"] == "ff":
                 return fsc_frame(sound, machines, {0: bell, 1: (bell[0], 67.0, 1.0)}, trig=tr + ((1,) if b == a["cstrike"] else ()),
                                  offs=((0,) if (a["off0"] and b == a["off0"]) else ()) + ((1,) if (a["off1"] and b == a["off1"]) else ()))   # --off0 B / --off1 B (2026-12-13, the nineteenth report): that track's note-off at block B (budget stage 2's released voice)
@@ -256,6 +260,9 @@ def step_aud_post(init, sound, machines):
         heard = [b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b] and V.peak(rr["fsc"][b][0]["out"]) > 1e-5 for b in range(nb)]
         heard1 = "".join("h" if (b < len(rr.get("fsc", [])) and 1 in rr["fsc"][b] and V.peak(rr["fsc"][b][1]["out"]) > 1e-5) else "." for b in range(nb))
         print(f"    track 0 by block: {''.join('h' if x else '.' for x in heard)}", flush=True)
+        if a.get("dump"):
+            a.setdefault("_outs", {})[str(E)] = [[(V.bits_f32(x) if isinstance(x, int) else float(x)) for x in rr["fsc"][b_][0]["out"]] if (b_ < len(rr.get("fsc", [])) and 0 in rr["fsc"][b_]) else [] for b_ in range(nb)]
+            a.setdefault("_outs1", {})[str(E)] = [[(V.bits_f32(x) if isinstance(x, int) else float(x)) for x in rr["fsc"][b_][1]["out"]] if (b_ < len(rr.get("fsc", [])) and 1 in rr["fsc"][b_]) else [] for b_ in range(nb)]
         print(f"    track 1 by block: {heard1}", flush=True)
         byt, byz = {}, {}
         if a["scene"][0] in "sod" and a["scene"][1:].isdigit():
@@ -319,6 +326,8 @@ M.AUD, M.AUD_RES = A, RES
 exec(compile(SRC, "step_aud_post", "exec"), M.__dict__)
 setattr(M, "step_" + STEP, M.step_aud_post)     # --as-step f23: on a tree whose runner has no fsingle (stab/v0.57)
 rc = M.main(args + ["--steps", STEP, "--no-selmap", "--tag", "audPOST"])
+if A.get("dump"):
+    pathlib.Path(A["dump"]).write_text(json.dumps({"t0": A.pop("_outs", {}), "t1": A.pop("_outs1", {})}))
 if OUT:
     pathlib.Path(OUT).write_text(json.dumps({"args": A, "results": RES}, indent=1, default=str))
 sys.exit(rc)

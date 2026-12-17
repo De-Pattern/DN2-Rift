@@ -2,6 +2,46 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-17 00:45 ET (a firing at about 23:12 ET on 12-16, no message): the thirty-third report: stage 6 checked; the pair row at the runner's figures and at the unit's
+
+GUARD named on each line. K 1.28, TAIL 348,000 (HARD 277,085) unless "runner's figures" (K 1.3, TAIL 328,000).
+`3699fcb2` (tip) against `f0282450` and `c802c79f`. Full text: `STABILITY-AUDIT.md`, the thirty-third report;
+runs in `docs/audit/data/r33_*`. Backlog 8 of 8: checks only, nothing new numbered.
+
+- **A correction of mine first.** Report 32 said every reader of the L2 copy lies behind `ftl2`; your `silt`
+  S-B1 and `fbee4ec4` show one did not. I checked by position in the file, not by the walk's order.
+- **In order on the tip:** objects regenerate unchanged. FSC_FIRST and the copy at `wr_fsc`'s entry read
+  correctly. Still open from report 32: the L2 span in `test_v049_nothing_else_in_the_l2_table_span` and in
+  `memmap.json` / the footprint.
+- **LATE_FAST (28 bytes; about 218 cycles saved a late slot):** the one change beyond time is that WHOLE does
+  not fall on a late block. Poke test, SAFE, against a tree with it off: WHOLE 109,571 held through 27 late
+  blocks, then falling 1/256 a block as before; the voice back on the same block in both trees. No lock-out.
+- **DEAD_SKIP:** a met voice plays on (DEAD_RESUME), so the DC block and level guard state is a block old on
+  its return. Measured on OFF against `f0282450`: a decaying offset of 0.7 % of the note's peak after a met
+  steel-pan strike; no difference at all in three vibraphone scenes. A met block ends 1,394 cycles sooner.
+- **F79, F80, F82 stand on the tip** (SAFE): record 36,357 for a strike of 58,185; one TUNE step silences the
+  held note to the run's end; the first note starts at ENTRY 166,000 and not at 168,000.
+- **The pair, your note for the owner and me.** Runner's figures, SAFE, ENTRY 118,700, a strike every 64 blocks:
+  tip 3 of 3 notes, the vibraphone out one block and fading in over the next on each strike, 0 kills;
+  `c802c79f` the snare a two-block tick and the vibraphone silent 32 blocks after each. So the change is the
+  better sound, and the nine-block row hides that.
+- **The same row at the unit's figures, SAFE, tip:** ENTRY 100,000 passes with one-block pauses; at 118,700 the
+  snare is a two-block tick and the vibraphone rests 32 blocks after each strike (3 kills). The strike alone
+  (134,900) fits only to about ENTRY 106,400. The second strike is recorded a block early (95,401 for 132,515:
+  F79) and cut 7,783 past the line.
+- **F50 on OFF, same scene:** the snare plays 137 of 140 and the held vibraphone is silent for the run: it is
+  tested at 243,000 to 250,000, past LIMIT and under HARD.
+- **On both trees, in case it is not on your list:** on OFF a block the deadline met ends at 0 and the next
+  starts at full level, a step of 40 % of the note's peak (`r33_dc_tip_off_step.log`, blocks 21 and 22).
+
+Questions:
+
+- **Q1.** Will `fsingle` get a second set of rows at K 1.28 and TAIL 348,000, the pair among them? Today the
+  gate holds the tester's tail and the owner's unit reads 14,000 to 28,000 more.
+- **Q2.** Is F79's fix going into the lean build? In the pair it decides whether a snare that does not fit is
+  silent or takes the held note with it for 21 ms.
+- Reports 30 to 32's questions are still open.
+
 ## 2026-12-16 (the 19:47 ET firing, no message): the thirty-second report: the lean strike is 23 % cheaper and the first note starts no sooner (F82)
 
 SAFE unless a row says OFF. K 1.28, TAIL 348,000. `470f3441` and `f0282450` against `c802c79f`. Full text:

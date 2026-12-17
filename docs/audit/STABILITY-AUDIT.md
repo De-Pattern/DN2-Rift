@@ -6699,3 +6699,179 @@ two edges are the evidence. After the refusal the old voice has ended and every 
 - Next: whatever answers reports 30 to 32; the lean branch's later commits (the same four rows: strike, ring,
   first-note line, the TUNE step); F80's control and OFF on the tip; `memmap` on the lean tip with the new spans;
   then report 30's list.
+
+---
+
+# Thirty-third report, 2026-12-16 23:15 to about 00:45 ET (a firing at about 23:12 ET, no message): `perf/fascia-lean` stage 6 and after (`86f69db5` to `3699fcb2`) checked; the pair row measured at the runner's figures and at the unit's; no new finding
+
+GUARD is named on every row. K 1.28 and TAIL 348,000 (the owner's unit, report 30; HARD 277,085, LIMIT 235,418,
+P - TAIL 318,667) unless a row says "runner's figures": K 1.3, TAIL 328,000 (HARD 297,081), which is what
+`fsingle` runs. Commits: `3699fcb2` (the lean branch's tip at 23:02 ET, "tip" below), `f0282450` (the tip report
+32 measured), `c802c79f` (v0.61). Backlog is 8 of 8 (F75 to F82), so this pass is checks only: what it found is
+folded into F50, F79, F80 and F82, and nothing is numbered.
+
+## The short version
+
+- **Stage 6 is in order.** The objects regenerate unchanged at `3699fcb2`. LATE_FAST and DEAD_SKIP do what their
+  comments say; each changes one thing beyond time, both small and both measured below. FSC_FIRST and the L2 copy
+  at the walk's entry read correctly. Nothing here is a unit risk.
+- **F79, F80 and F82 stand on the tip** with the same figures as on `f0282450`.
+- **Your note "for the owner / auditor" on the pair row:** at the runner's figures the tip is far better than
+  v0.61, not only different. With a snare strike every 64 blocks (43 ms) the held vibraphone is out for one block
+  and fades in over the next on each strike; on `c802c79f` the same scene plays the snare as a two-block tick and
+  silences the vibraphone for 32 blocks after each one.
+- **The same row at the unit's figures fails on the tip as v0.61 does at the runner's.** At TAIL 348,000 the
+  snare-wires strike alone does not fit at ENTRY 118,700; it is admitted, cut, and the cut costs the held
+  vibraphone 32 blocks. At ENTRY 100,000 the pair plays with one-block pauses. The row's edge is the tail's
+  20,000 cycles, about 1.6 stock slots on the owner's line. Test gap: `fsingle` runs the tester's tail, and the
+  owner's calibration reads 14,000 to 28,000 more.
+- **F50 with a player-facing case (GUARD OFF):** in that scene on OFF the snare plays every note and the held
+  vibraphone is silent for the whole run (138 of 140 blocks): it reaches its test at 243,000 to 250,000, past
+  LIMIT and under HARD, and OFF tests a sounding voice against LIMIT.
+- **A correction of mine:** report 32 said every reader of the L2 copy lies behind `ftl2`. The runner's `silt`
+  S-B1 found one that did not; `fbee4ec4` fixes it. I read it as in order and it was not.
+
+## 0. Corrections to my own reports
+
+1. **Report 32, section 1, "`ftl2` is called from FASCIA's dispatch before any reader".** Wrong: a FASCIA voice's
+   first block on a slot that had been SILT read the copy before it was made (your `fbee4ec4`; the runner's
+   `silt` S-B1 had failed since stage 4). I checked the readers by their position in the file, not by the order
+   the walk reaches them. With the copy at `wr_fsc`'s entry no order matters.
+2. **Report 32, F80, "silent to the run's end (128 blocks)".** True of that run; the voice is not ended. WHOLE
+   falls 1/256 a block from the cut block's bumped word (67,662 on the tip), so by the arithmetic it is back
+   after about 140 blocks (93 ms) at that load. Report 31's "116 blocks" was the same mechanism at 186,000.
+
+## 1. (a) `86f69db5` to `3699fcb2`: what I checked
+
+- **Regenerates unchanged** at `3699fcb2` (the six generators and `gen_waverider_sharc.py --assemble`, clean
+  worktree: no diff). `fascia` is 162,536 bytes; with LATE_FAST off it is 162,508, so LATE_FAST costs 28.
+- **The vibraphone's figures, SAFE, tip** (`r33_f82_tip_safe.log`): strike from rest 58,149, ring 36,230
+  (`f0282450`: 58,105 and 36,187). Stage 6 adds about 43 cycles to a voice's block and saves on late ones.
+- **F82, SAFE, tip:** ENTRY 166,000 starts 3 of 3 (37 of 40 heard, 0 kills); 168,000, 172,000 and 180,000 start
+  none. Unchanged.
+- **F79, SAFE, tip:** on the retrigger STRIKE is set to 36,357 on the old voice's last block; the strike block
+  after it costs 58,185. Unchanged.
+- **F80, SAFE, tip** (`r33_f80_tip_tight.log`, `r33_f80_tip_ctl.log`; ENTRY 166,000 then 198,000 from block 10,
+  TUNE 64 to 66 at block 21): the step's block runs 46,575, the deadline fires at 277,969, the word reads 67,662
+  (1.45 x what ran: F76), and the note is silent from block 22 to the run's end at block 69. The control (no
+  step) plays 67 of 70. Stage 6 saves nothing here: the deadline fires after everything DEAD_SKIP skips.
+
+### LATE_FAST (`guard.before`, `fade_lasts`)
+
+Read: when "now" is already past max(HARD, LIMIT) the leaf sets R8 far out and R9 to 0 and skips the rest: the
+expectation, the rest rule's reads, and the two places WHOLE is lowered (WHOLE_FALLS on a tested block,
+FSTRIKE_SAME_FALL on a strike of a marked patch). R10 and R13 are kept, so a strike on a late block is kept as
+before. The one change beyond time is that **WHOLE does not fall on a late block**.
+
+Poke test (direction 2), SAFE, tip against a scratch tree with `LATE_FAST = False` regenerated
+(`r33_lf_on_safe.log`, `r33_lf_off_safe.log`): a held vibraphone at ENTRY 150,000, WHOLE poked to 110,000 before
+block 13, blocks 14 to 40 at ENTRY 245,000 (the slot reaches its test at about 281,000, past HARD).
+
+| | LATE_FAST on (tip) | LATE_FAST off |
+|---|---|---|
+| WHOLE on blocks 14 to 40 (late) | 109,571, held | 109,571 falling to 104,141 |
+| WHOLE from block 41 (room again) | falls 1/256 a block: 109,143, 108,717 ... | goes on falling: 103,735 ... |
+| the voice | back at the strike of block 50; 33 of 72 heard; 0 kills | the same blocks |
+| our part's end on a late block | 282,511 | 282,729 |
+| a ringing block's cost | 36,226 | 36,220 |
+
+No lock-out: the word falls again on the first block that is not late, and a slot that is late could not have
+run whatever its word said. The price is that a word that is too high recovers later by the number of late
+blocks. In this run that changed nothing heard.
+
+Seen in both trees and not chased (backlog): the strikes of blocks 18 and 34 fall on late blocks, are kept, and
+are not played when the frame has room again at block 41: 3 of 5 notes start. The poked WHOLE is in play too, so
+I do not name the cause.
+
+### DEAD_SKIP (`alive()`, the BUZZ and body B gates)
+
+Read: DEAD_RESUME is on, so a voice the deadline met plays on next block. What a met block now skips leaves that
+state one block old: the DC block's `dc_x` and `dc_y`, the level guard's `lim`, the click's counter, BUZZ's
+noise draw. The output of the met block itself is `died()`'s fade either way.
+
+Measured, GUARD OFF (the mode in which a met voice plays on at once), tip against `f0282450`:
+
+| scene | what differs between the trees |
+|---|---|
+| vibraphone, TUNE step in a tight frame (`r33_dc_*_off_step.log`), the same on a busy frame (`..._stepspike`), one busy frame alone (`..._spike`) | nothing: every sample of blocks 18 to 39 equal. The deadline fires late in the block, after the stages DEAD_SKIP skips |
+| steel pan, ENTRY 150,000, its strike block met in both trees, then eight frames at ENTRY 199,000 (`r33_ds_*_off_pan.log`) | after the met strike the two outputs differ by a decaying offset: 0.0022 at block 18 (0.7 % of the note's peak of 0.31), 0.0008 at block 39, about 0.92 a block. A met block ends 285,927 on the tip and 287,321 before (1,394 cycles saved; the deadline fired at 279,017 in both) |
+
+So DEAD_SKIP is heard, if at all, as a DC-block transient well under the cut it follows. In order.
+
+On both trees, not from stage 6, and said in case it is not on your list: on OFF a block the deadline met ends
+at 0 and the next block starts at the voice's full level with no fade-in. In `r33_dc_tip_off_step.log` block 21
+fades from 0.28 to 0 and block 22 begins at 0.1655, 40 % of the note's peak (0.414). CLICKLESS covers the
+guard's left-out blocks; `died()`'s return has nothing. Sound; OFF, and SAFE inside a REST_KEEP window by the
+code (not run). A fade-in flag set by `died()` would reuse CLICKLESS's ramp; I did not size it.
+
+### FSC_FIRST, `fbee4ec4`, `f8d5dd6a`
+
+- FSC_FIRST: one compare ahead of the nine others, landing on the label the old compare fell into. Read only.
+- `fbee4ec4`: the copy is behind LINK_READY and its own flag, at the walk's entry on every block: a load and a
+  compare a block for every project once copied. The not-ready path still clears the flag. Read only.
+  **Report 32's two small things are still open on the tip:** `test_v049_nothing_else_in_the_l2_table_span`
+  does not know `FSC_TABLES_L2`, and `docs/memmap.json` / `memmap-footprint.json` have no entry for the span.
+  I did not run `memmap`: without the span declared it can only report the span.
+- `f8d5dd6a` (`fkeep` at K 1.25 to 1.75): read, not run.
+
+## 2. The pair row (`3699fcb2`'s PAIR_PAUSES; your note for the owner and me)
+
+New scene in `audit_post.py`: `--scene pv` (the patch of `--patch` struck on track 0 on the strike blocks, a
+vibraphone struck once on track 1 at block 1 and held), with `--dump` for both tracks' samples. Snare wires on
+track 0, ENTRY as named, 140 blocks, strikes every 64 blocks (43 ms) unless the row says 9.
+
+| figures | GUARD | ENTRY | tree | the snare | the held vibraphone | kills | worst end |
+|---|---|---|---|---|---|---|---|
+| runner's | SAFE | 118,700 | tip, every 9 | 7 of 7 start | out one block on each strike (blocks 2, 12, 21 ... 57), never silent | 0 | 295,259 |
+| runner's | SAFE | 118,700 | tip | 3 of 3, 138 of 140 heard | out one block on each strike (2, 67, 131): a fade from its last sample, then a fade-in block | 0 | 295,262 |
+| runner's | SAFE | 118,700 | `c802c79f` | heard on 4 blocks of 140: two blocks a strike, the first strike not at all | silent 32 blocks after each strike (67 to 98, 131 on) | 3 | 305,363 |
+| unit's | SAFE | 100,000 | tip | 3 of 3, 138 of 140 | out one block on each strike | 0 | 273,845 |
+| unit's | SAFE | 118,700 | tip | heard on 4 blocks of 140 (0.35 then 0.04 at the second strike) | silent 32 blocks after each strike (68 to 99) | 3 | 290,038 |
+| unit's | OFF | 118,700 | tip | 3 of 3, 137 of 140 | heard 2 blocks, then silent to the run's end | 3 | 289,989 |
+
+- **Your question.** The dip is two blocks (1.3 ms) in a note at 0.52, on the block the snare's strike (0.52)
+  sounds. It is the owner's rule working as he put it. Against `c802c79f` at the same figures it replaces a tick
+  and a 21 ms hole. `fsingle`'s nine-block spacing makes the tip look like a new cost; at a spacing a player
+  uses, v0.61 was the one with the fault.
+- **Why the unit's row fails.** The snare's strike from rest costs about 134,900 here and begins at
+  ENTRY + 35,750: alone it fits under HARD only to about ENTRY 106,400, about 6.8 stock slots on the owner's line. At
+  118,700 the first strike is admitted and cut (125,163 ran, the deadline fired at 277,096). The second is
+  recorded on the block before it (STRIKE = 95,401: F79), costs 132,515, and is cut at 284,868, 7,783 past the
+  line. That block leaves the vibraphone out a second time inside REST_ARM, so it rests REST_HOLD. So F79 costs
+  the neighbour here as well as the note: refused, the strike would be silent and the vibraphone whole.
+- **OFF (F50).** The snare rings at 88,000 to 96,000 a block, so the vibraphone reaches its test at 243,000 to
+  250,000 on every block: past LIMIT, and from block 60 on with room under HARD (242,800 + 29,800 = 272,600).
+  SAFE would run it there; OFF leaves it out for as long as the snare rings. You deferred F50 for the release
+  notes; this is the case a tester on OFF would meet with the lean build.
+- **For you to weigh (input):**
+  1. `fsingle`'s pair, and its light rows, once more at K 1.28 and TAIL 348,000 (test gap, no DSP bytes). The
+     pair at ENTRY 100,000 passes today and would hold the one-block pause; 118,700 documents the edge.
+  2. F79's fix (the record taken on the strike's own block) before the lean build ships: it decides between a
+     refused strike and a cut one that rests the neighbour.
+  3. For stage 2's design: a strike that cannot fit with every held voice paused should be refused before it
+     runs. Here it takes the room, is cut, and nobody plays.
+
+## The owner's standing asks
+
+1. Nothing new has both passed the gate and held on a unit; no handoff drafted.
+2. The crossing ledger: read again (last updated 2026-12-16 09:17 ET, unchanged). The same two RIFT rows say "no
+   answer found" (F28 page slip and F30, 12-15; the L2 tables, 12-05); the lean branch's L2 work is the answer to
+   the second, if you want to say so in one line.
+3. S1 and S2 have not landed in RIFT.
+
+## Tools and data
+
+- `scripts/audit_post.py`: `--scene pv`, `--dump FILE.json` (both tracks' samples by block). No new script.
+- `docs/audit/data/r33_*.log`: every run above (the sample dumps are not committed).
+- The container was fresh: the SHARC bench rebuilt from the bench's bundles and pins, the owner's stock files
+  sha256 checked against `manifest.sha256`, `m2_init_9a6cd04f3db7.snap` from the bench. Scratch worktrees `rift`
+  (`3699fcb2`), `riftprev` (`f0282450`), `rift61` (`c802c79f`) and `riftlf` (the tip with `LATE_FAST = False`,
+  regenerated); nothing of them committed; nothing built; one runner at a time; no helper agents.
+
+## Where this pass stopped, and what comes next
+
+- Findings F1 to F82. Undecided: F75 to F82 (8, the limit). Nothing new numbered.
+- Not run: LOOSE on any row; the pair's edge between ENTRY 100,000 and 118,700 at the unit's figures (106,400
+  is arithmetic); `memmap` on the tip; the kept strike that is not played after the late blocks.
+- Next: whatever answers reports 30 to 33; the lean branch's later commits; `memmap` once the span is declared;
+  then report 30's list.
