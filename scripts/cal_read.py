@@ -23,6 +23,12 @@ def main(path: str) -> int:
         print(f"{s['name']:16s} " + " ".join(f"{v:8d}" for v in sm[:4])
               + f" {m['load_max'] / 10:6.1f} {str(m['headroom_min']):>9s} {m['kills']!s:>5s} {m['drops']!s:>5s} {m['skips']:#06x}"
               + f" {m.get('packets', 0):7d} {s['start'].get('settle', {}).get('settled', '-')!s:>7s}")
+        # (the Stability Auditor's F76: a scene with a kill holds a kill's bumped word, about 1.5 x what ran, not a cost;
+        # F75: a FASCIA scene whose notes were dropped holds the slot's idle cost, not a voice)
+        if m.get("kills"):
+            print(f"{'':16s} ^ {m['kills']} kill(s): T1..T4's figures here are a cut voice's bumped word (~1.5 x what ran), not a cost")
+        if m.get("drops") and s["name"].startswith(("cc_", "load_", "single_F", "poly_F", "vel_F", "retrig_F")):
+            print(f"{'':16s} ^ {m['drops']} FASCIA note(s) dropped: no voice was measured in this scene")
     return 0
 
 
