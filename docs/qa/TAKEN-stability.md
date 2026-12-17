@@ -290,3 +290,13 @@ fascia, dcrush, dstrike, dkept, dstress, junction, drel, dhold, dtail, fwhole, f
 | The room (126 bytes wanted, 24 free) | paid by: fade_lasts back to two samples a pass (count in R10), the walk's last type test an unconditional jump (FSC_FIRST tested FASCIA first), the flushes out of `alive()`. fascia.asm 162,554 (6 under the span's limit). No rule retired | |
 | The scene that holds it | **taken**: runner `fretrig` (into the gate's list): the vibraphone every 16 blocks, K 1.28, TAIL 348,000, ENTRY 166,000 then 180,000 from block 30 | |
 | The size table (section 3) | noted for stage 2's pricing | |
+
+## Report 35 (2026-12-17 13:47 ET firing; decided 2026-12-17 18:10 ET, on `perf/fascia-lean-t2`)
+
+| item | decision | why |
+|---|---|---|
+| Report 34's F83 row out of date (the raise came back on OFF in `4b520656`) | noted: `4b520656` kept OFF's raise for `gfloor` (b) and QA B1's rule; F84 below replaces it | |
+| F84 OFF refuses a FASCIA retrigger SAFE plays | **taken** (`F84_OFF_MIN`), in four instructions instead of trial A's five: R11 = R9 & GMASK, raised to floor - P/8 on OFF's trigger block, then R9 = min(R9, R11). OFF never asks more than SAFE; QA B1's rule is held by the in-voice deadline (the report's rows: the latest end 35,003 before P - TAIL). `gfloor` (b)'s strike run pokes HARD beside LIMIT (as (a) does); `fretrig` runs SAFE and OFF | +4 bytes, paid with FSC_FIRST off (6 bytes; about 27 instructions a FASCIA slot a block back) |
+| F82 a slot's first FASCIA strike asked against the halfway line | **taken** (`F82_FLOOR_HARD`, trial B): the five instructions after the choice, so the floor is asked against HARD as a record is. 0 bytes | the report's runs: first note starts to about 177,600 (from 166,400) |
+| Poke rows (FSTRUCKW recovers in a block; a STRIKE poked to 200,000 refuses a light patch at 180,000 while the load stays) | noted; the second is F82's edge reached another way, for stage 2 | |
+| fstress B at 0.795 (0.797 on t2) | noted: the margin is thin; any instruction on a met block's path must be paid back there | |
