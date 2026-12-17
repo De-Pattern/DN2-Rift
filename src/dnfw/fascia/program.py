@@ -493,8 +493,11 @@ DEAD_RESUME = True        # RIFT v0.51 (the v0.50 review's T-B3): a voice the de
                           # next block (as the guard's left-out path), not ended for its note; False: v0.50's end
 DEADLINE = True           # RIFT v0.50: past guard.HARD the modes stop and the voice fades out and ends (emit only)
 LEAN = True               # 2026-12-16 (docs/stability/fascia-lean.md): staggered slow coefficients (live.LEAN); False: today's, bit for bit
+INC_ONE = True            # 2026-12-16 (fascia-lean): Rd = R<1> + Rb as `Rd = Rb + 1` (FP.iop), fewer and shorter instructions
 L2_TABLES = True          # 2026-12-16 (fascia-lean stage 4): FASCIA's tables and the walk's sine read from an L2 copy (dsp.FSC_TABLES_L2), not DDR
 FAST_GLUE = True          # 2026-12-16 (fascia-lean stage 3): B's input, ob_prev, the output sum and the DC block as register loops (bit for bit)
+FAST_STRIKE_RNG = True    # 2026-12-16: and its contact noise's xorshift in R11 (no leaf, no L2 word a draw)
+FAST_STRIKE = True        # 2026-12-16 (fascia-lean stage 5): a STRIKE (no ATK window, no TZFM burst) generated in registers (bit for bit)
 QUIET_STRIKE = True       # 2026-12-16 (fascia-lean stage 2, live.QUIET_STRIKE): STRIKE's contact noise ends at CFLOOR, the exciter with it
 LEAN_R = 4                # a mode's drift and decay every LEAN_R blocks (the code below assumes 4: idx + nblk AND 3)
 FAST_COEFFS = True        # RIFT v0.50: coeffs' first pass in registers (pass1_fast), bit for bit; False: the compiler's
@@ -508,6 +511,20 @@ class FProg(Prog):
     scr: tuple[int, int, int] | None = None
     HALF_LEAF = True                         # RIFT v0.50: perc.program.half as one leaf (6 instructions a read, not 12)
     KEPT_I = (0, 3, 5)                       # the walk keeps I0, I3, I5: never post-modified (the v0.49 review's 2J-C2)
+
+    def iop(self, d: int, a: int, op: str, b: int, note: str = "") -> None:
+        """INC_ONE (2026-12-16, fascia-lean): Rd = R<a> + Rb with R<a> known to hold 1 is the ALU's `Rd = Rb + 1` (one
+        instruction; the flags an add's, as before); the load of the 1 right before it, if it is the last line, is
+        dropped and R<a> forgotten. The same value in Rd; R<a> was only ever read as that 1 (it is forgotten, so a
+        later use loads it again)"""
+        if INC_ONE and op == "+" and not self.run and getattr(self, "fast", False) and b != a \
+                and self.known.get(a) == 1:
+            if self.lines and self.lines[-1].split("//")[0].strip() == f"R{a} = 0x1;":
+                self.lines.pop()
+                self.known.pop(a, None)
+            self.e(f"R{d} = R{b} + 1;", note)
+            return
+        super().iop(d, a, op, b, note)
 
     def ldpost(self, d: int, i: int, note: str = "") -> None:
         assert i not in self.KEPT_I, f"FASCIA's walk keeps I{i}: no post-modified read through it"
@@ -1840,11 +1857,14 @@ class FP(Gen):
                 self.set(tm("m"), md("aj") * (Kc(0.5) + Kc(0.5) * c("tmp0")))       # ajt
             per16(ajt)
             # twin_select: the scores (tm k), then TWINS passes (taken: tm b = 1.0)
-            self.ev(mn(mx(c("c_matl") + bd("bias"), 0.0), 1.0), 0)
-            p.st(C["mt"], 0)
-            self.set(c("omt"), Kc(1.0) - c("mt"))
-            self.set(c("a1"), Kc(4.0) * (c("omt") * c("omt")) + Kc(0.015))
-            self.set(c("a2"), Kc(2.0) * ((c("omt") * c("omt")) * c("omt")) + Kc(0.002))
+            if LEAN:
+                self.rt("matl", self._matl_a)   # (one copy: coeffs calls it too)
+            else:
+                self.ev(mn(mx(c("c_matl") + bd("bias"), 0.0), 1.0), 0)
+                p.st(C["mt"], 0)
+                self.set(c("omt"), Kc(1.0) - c("mt"))
+                self.set(c("a1"), Kc(4.0) * (c("omt") * c("omt")) + Kc(0.015))
+                self.set(c("a2"), Kc(2.0) * ((c("omt") * c("omt")) * c("omt")) + Kc(0.002))
 
             def score():
                 lr = c("q6")
@@ -2155,7 +2175,17 @@ class FP(Gen):
             self._t_on()
 
         def go():
-            self.iflag(ex("driven"), self.driven, self.impulsive)
+            if FAST_STRIKE:
+                def imp():                      # (one copy of each path: the flag first)
+                    self.set_gen("G")
+                    gn = self.gn
+                    self.iset(self.ci("tmp6"), 0)
+                    self.icmp(gn("kind"), "EQ", TYPES.index("STRIKE"), lambda: self.iflag(ex("lag"), None,
+                              lambda: self.iflag(gn("burst"), None, lambda: self.iset(self.ci("tmp6"), 1))))
+                    self.iflag(self.ci("tmp6"), self.strike_fast, self.impulsive)
+                self.iflag(ex("driven"), self.driven, imp)
+            else:
+                self.iflag(ex("driven"), self.driven, self.impulsive)
             self._t_on()
             self.ld(0, ex("t"))
             self.ld(1, ex("n_end"))
@@ -2216,6 +2246,92 @@ class FP(Gen):
         # pointers run on from G's end, LG's start on both sides
         p.loop_par(10, GEN.n // 2, two, one=11, tail=("st", 1, 13))
         self.iflag(self.ex("lag"), lambda: p.loop_par(10, GEN.n // 2, two, one=11, tail=("st", 1, 13)))
+
+    def strike_fast(self) -> None:
+        """FAST_STRIKE: live.Gen.__call__ for a STRIKE with no ATK window and no TZFM burst, this block's samples in
+        registers, into E (zeros past n_end, as exc_block filled it): the same operations in the same order as
+        gen_sample, the generator's words read once and written back once (no L1 mirror). I0 the generator, I4 E.
+        R1 en, R2 kn, R3 cn, R4 vel, R5 pinv, R6 pn, F7 TG, R8 its count, F9 the pulse; R10/R11 the loop"""
+        p, C, L = self.p, self.L.C, self.L
+        ex, gn = self.ex, self.gn
+        self.gen_ctl("G")
+        self.ld(0, gn("k"))
+        p.iconst(1, BLOCK - 1)
+        p.iop(0, 0, "AND", 1)
+        p.ifz(0, "EQ", lambda: self.rt("gsetup", lambda: self.gen_setup()))
+        self.ld(10, ex("n_end"))
+        self.ld(8, ex("t"))
+        p.iop(10, 10, "-", 8)                   # samples before n_end (> 0 here)
+        p.iconst(12, BLOCK)
+        p.iop(10, 10, "MIN", 12)
+        for r, f in ((8, "k"), (1, "en"), (2, "kn"), (3, "cn"), (4, "vel"), (5, "pinv"), (6, "pn")):
+            self.ld(r, gn(f))
+        p.fconst(7, self._tg("STRIKE"))
+        p.iconst(12, L.A["E"])
+        p.seti(4, 12)
+
+        def one():
+            p.fconst(9, 0.0)                    # the pulse
+
+            def pulse():                        # (1 - cos_t(k pinv)) pinv
+                p.iconst(12, 0)
+                p.float_(0, 8, 12)
+                p.fop(0, 0, "*", 5)
+                p.fconst(12, 256.0)
+                p.fop(0, 0, "*", 12)
+                p.fconst(12, 64.0)
+                p.fop(0, 0, "+", 12)
+                self.call_at("tab", 0)
+                p.fconst(12, 1.0)
+                p.fop(0, 12, "-", 0)
+                p.fop(9, 0, "*", 5)
+            p.if_(8, "LT", 6, pulse, kind="i")
+
+            def contact():                      # (gauss en) cn; en = fl(en kn); QUIET_STRIKE
+                if FAST_STRIKE_RNG:             # the ggauss leaf inline, its xorshift state in R11
+                    def bi(r):
+                        for sh in (13, -17, 5):
+                            p.lsh(14, 11, sh)
+                            p.iop(13, 11, "AND", 14)
+                            p.iop(11, 11, "OR", 14)
+                            p.iop(11, 11, "-", 13)
+                        p.iconst(12, -31)
+                        p.float_(r, 11, 12)
+                    bi(0)
+                    bi(15)
+                    p.fop(0, 0, "+", 15)
+                    p.fconst(12, kf("SQ15"))
+                    p.fop(0, 0, "*", 12)
+                else:
+                    self.call_at("ggauss", 0)
+                p.fop(0, 0, "*", 1)
+                p.fop(0, 0, "*", 3)
+                p.fop(1, 1, "*", 2)
+                p.iconst(13, 0x7FFFFFFF)
+                p.iop(12, 1, "AND", 13)
+                p.fconst(13, kf("FLOOR"))
+                p.if_(12, "LT", 13, lambda: p.fconst(1, 0.0))
+                if QUIET_STRIKE:
+                    p.fop(12, 1, "*", 3)
+                    p.fconst(13, kf("CFLOOR"))
+                    p.if_(12, "LT", 13, lambda: p.fconst(1, 0.0))
+            p.fconst(0, 0.0)
+            p.fconst(12, 0.0)
+            p.if_(3, "NE", 12, lambda: p.if_(1, "NE", 12, contact))
+            p.fop(0, 9, "+", 0)
+            p.fop(0, 0, "*", 7)
+            p.fop(0, 0, "*", 4)
+            p.stpost(4, 0)
+            p.iconst(12, 1)
+            p.iop(8, 12, "+", 8)
+        if FAST_STRIKE_RNG:
+            assert p.fast                       # (the count steps down by itself: R11 is free for the state)
+            self.ld(11, gn("s"))
+        p.loop_r(10, None, one, one=11)
+        if FAST_STRIKE_RNG:
+            self.st(gn("s"), 11)
+        self.st(gn("k"), 8)
+        self.st(gn("en"), 1)
 
     def impulsive(self) -> None:
         """the generator a sample at a time, and under ATK the window (two staggered sums). v0.40: the
@@ -3128,7 +3244,7 @@ class FP(Gen):
         p, C = self.p, self.L.C
         c, bd, ci = self.c, self.bd, self.ci
         V = self.V
-        self.matl_a()                           # (both paths: MATL's a1, a2)
+        self.rt("matl", self._matl_a)          # (both paths: MATL's a1, a2; one copy, body_init's twins call it too)
         self.iset(ci("tmp6"), 0)
         self.iflag(V("lfull"), None, lambda: self.iflag(bd("lean"), lambda: self.cmp(bd("split"), "NE", 0.0, None,
                    lambda: self.cmp(c("mexp"), "GT", 0.0, None, lambda: self.iset(ci("tmp6"), 1)))))
@@ -3139,7 +3255,7 @@ class FP(Gen):
         p.iop(0, 12, "+", 0)
         self.st(bd("nblk"), 0)
 
-    def matl_a(self) -> None:
+    def _matl_a(self) -> None:
         """MATL's damping polynomial for the body (I0): mt, omt, a1, a2"""
         p, C = self.p, self.L.C
         c, bd = self.c, self.bd
@@ -3265,7 +3381,7 @@ class FP(Gen):
             self.cmp(bd("split"), "EQ", 0.0, lambda: self.cmp(c("mexp"), "GT", 0.0, None,
                                                                 lambda: self.iset(bd("lean"), 1)))
         if not LEAN:                            # (LEAN: coeffs did it)
-            self.matl_a()
+            self._matl_a()
         self.set(c("ltilt"), Kc(-0.7) * c("c_tilt"))
         self.set(c("lpos"), c("lpos") * Kc(0.5))
         p.iconst(0, NEG0)
