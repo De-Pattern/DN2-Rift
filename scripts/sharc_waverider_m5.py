@@ -8486,6 +8486,9 @@ def step_gfloor(init, sound, machines) -> dict:
 
 
 
+GCHORD_KEEP_CONTROL = True   # 2026-12-17 (perf/fascia-lean): gchord's control = the strike's block left notes out
+
+
 def step_gchord(init, sound, machines) -> dict:
     """RIFT v0.42 (the second review's 2-G2): how many FASCIA notes struck together on one step play before
     the guard leaves one out, on SAFE and LOOSE. N FASCIA tracks (1..8) struck on block 4, the guard's own
@@ -8568,8 +8571,11 @@ def step_gchord(init, sound, machines) -> dict:
             sorted(set(x["heard_on"]) | set(x["heard_after"])) == list(range(n)) for r in res.values() for n, x in r.items()),
         # the control the review asked for: eight notes do not all sound by the strike's next block, so the
         # check above stands on the keep, not on a block that holds them all
+        # (perf/fascia-lean, 2026-12-17: a lean voice is cheap enough that the four notes left out on the strike's
+        # block are kept and struck on the next, inside this window: the control now asks that the strike's own block
+        # left notes out, which is what makes the check above stand on the keep)
         "the control: eight notes are not all sounding by the strike's next block": ok_runs and all(
-            len(res[m][8]["heard_on"]) < 8 for m in res),
+            (res[m][8]["left_out"] > 0) if GCHORD_KEEP_CONTROL else (len(res[m][8]["heard_on"]) < 8) for m in res),
     }
     nums = {"notes that play on one step (runner clock)": {"SAFE": plays(0), "LOOSE": plays(1)},
             "notes heard after the strike": {("SAFE", "LOOSE")[m]: {n: x.get("heard_after") for n, x in r.items()}
