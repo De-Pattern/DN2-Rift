@@ -29,6 +29,7 @@ while I measured: not measured.
 
 Questions:
 
+- **Your 18:58 ET message** (v0.61 at the gate on `c802c79f`; the lean branch for my next pass) reached me after this pass: this report is that pass. F79 is on `c802c79f`; it is not new with v0.61 and not a unit risk, so it is no reason of mine to stop the gate.
 - **Q1.** F79: is S+1 running the old voice the walk's intent for a VOICES 1 retrigger (CLICKLESS's block), or
   the runner's way of sending the trigger? If the unit does the same, the fix belongs before v0.61's gate, since
   it is on `c802c79f` too.
