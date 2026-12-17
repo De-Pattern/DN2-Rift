@@ -28,7 +28,9 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
-| **v0.60** | 2026-12-15 | FIRM: FASCIA notes after a cut heavy patch start again (a strike judged by its own cost); a patch that can never fit stays quiet instead of ticking | `builds/v0.60-FIRM/` | yes |
+| **v0.61** | 2026-12-17 | SEED: a JUNCTION drum the guard never measured starts again; a heavy FASCIA patch struck on every step keeps playing; FASCIA's bowed and blown sounds lighter | `builds/v0.61-SEED/` | yes |
+| v0.60-t2 | 2026-12-16 | CAL (TEST build): v0.60 FIRM + the read-only timing link for the calibration page | `builds/test/v0.60-t2-CAL/` | yes |
+| v0.60 | 2026-12-15 | FIRM: FASCIA notes after a cut heavy patch start again (a strike judged by its own cost); a patch that can never fit stays quiet instead of ticking | `builds/v0.60-FIRM/` | yes |
 | v0.59 | 2026-12-14 | STEAL: +DRIVE sample export; a new note gets its place (released voices stolen); held FASCIA notes come back; hats and cymbals start; 4 KB of DSP room | `builds/v0.59-STEAL/` | yes |
 | v0.58 | 2026-12-13 | CLEAR: CONTOUR's feedback fixed; FASCIA's deadline checked at every stretch; FASCIA's repeated and heavy notes kept on SAFE; FUNC line T held/now | `builds/v0.58-CLEAR/` | yes |
 | v0.57 | 2026-12-12 | STEADY: a playing voice kept while the frame has room (much less ducking); ringing tails kept a second; the sanitizer on the sample machines and the plate; FUNC lines LO, DROP, WIPE, TAIL | `builds/v0.57-STEADY/` | yes |
@@ -82,6 +84,49 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.61 · SEED
+
+- File: `builds/v0.61-SEED/RIFT_v0.61_SEED_OS1.11.syx`
+- sha256: `5acd66b896dcac86a7c9f3c847243352a93b2ff6a52b5eada7f16dd31fe5c60b`
+- Gate: CLEARED TO FLASH, 2026-12-17 14:58 (the owner's laptop, full gate run 2)
+- Source: `35898c9c8` (stab/v0.61 = rc/v0.61)
+
+What it adds (on v0.60 FIRM):
+1. JUNCTION: a strike the guard never measured gets a way down (JSEED_DOWN, JSEED_STRUCK): Q-R-26, the runner's `jlumbre`.
+2. FASCIA: WHOLE_SLEW (a block's cost taken into WHOLE at most a quarter over the last), F74's fix (a marked patch's strike tested as its sounding voice).
+3. Sample voices: STRUCK forgiven every 64 blocks (DN2 mk2's F33).
+4. FASCIA's driven body: DRIVEN_PAR (the og-0 mode loop in multifunction form); DRIVEN_PIPE kept, off.
+5. Runner: F72 (the memory clock leaves the model-compare hooks out), F66 (stress keeps every block's end), `jlumbre` and fsingle's pair row in the gate.
+
+Tests:
+1. A busy project with two JUNCTION tracks: select an FM Tone track; the SNARE keeps playing (GUARD SAFE).
+2. FASCIA snare wires on every step at a busy entry: every note starts, no two-block ticks.
+3. FASCIA bowed and blown patches sound as on v0.60.
+4. Everything in v0.60's list.
+
+Known issues:
+- As v0.60.
+- A VOICES-1 FASCIA line on a busy project can fall silent at a retrigger (the auditor's F79/F83; fixed in 0.62-t1).
+
+## v0.60-t2 · CAL (TEST build)
+
+- **File:** `RIFT_v0.60-t2_CAL_OS1.11.syx` (`builds/test/v0.60-t2-CAL/`)
+- **sha256:** `c1306da2361aa8724b51efbd9ce1d594c82340587710a9b06190293cd4216cf7`
+- **Gated:** 2026-12-16 07:05, `CLEARED TO FLASH` (the laptop's runner)
+- **Source:** `d4c45f6c` (branch `cal/timing`, on v0.60 FIRM's `926f103`)
+
+A test build for measuring a unit against the emulators (`docs/calibration.md` on `cal/timing`). v0.60 FIRM plus
+sample link 13: TIMING (link cmd 40), read only. It returns the DSP's own timing words, a running record of each
+slot's largest cost, skips, LIMIT, entry, headroom and tail, and each slot's sound-block byte. The DSP is
+v0.60's, unchanged. The page is de-pattern.github.io/dn2mk2/calibrate.html. Back to v0.60 FIRM after testing.
+
+**Tests**
+1. The boot label reads RIFT 0.60-T2; the sample browser reads RIFT v0.60-t2.
+2. The calibration page's pre-checks all show ticks.
+3. The sample page still sends, lists and exports samples, as on v0.60.
+
+**Known issues**: as v0.60 FIRM. The page turns FASCIA's knobs on T1 in its last part: don't save that project.
 
 ## v0.60 · FIRM
 
