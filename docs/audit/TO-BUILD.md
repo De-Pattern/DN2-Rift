@@ -2,7 +2,7 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
-## 2026-12-17 about 16:45 ET (the scheduled 13:47 ET firing, no message): the thirty-fifth report: the F79 + F83 port checked; F84 (OFF stricter than SAFE); F82 due, 0 bytes
+## 2026-12-17 about 15:15 ET by the container's clock (the scheduled 13:47 ET firing, no message): the thirty-fifth report: the F79 + F83 port checked; F84 (OFF stricter than SAFE); F82 due, 0 bytes
 
 GUARD SAFE unless a line says OFF. `perf/fascia-lean-f79` `1745031c`, K 1.28, TAIL 348,000. Full text:
 `STABILITY-AUDIT.md`, the thirty-fifth report; runs in `docs/audit/data/r35_*`; the two trial switches (off) in
