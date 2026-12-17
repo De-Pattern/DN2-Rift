@@ -6313,6 +6313,9 @@ def step_csingle(init, sound, machines) -> dict:
     return {"ok": ok_all, "checks": {"every block returns, every buffer finite": ok_all}, "numbers": out}
 
 
+PAIR_PAUSES = True   # fsingle's pair: a pause per snare strike allowed (perf/fascia-lean, 2026-12-17); False: one lag only
+
+
 def step_fsingle(init, sound, machines) -> dict:
     """v0.58 (a tester's unit, 2026-12-11, #claude-troubleshooting-rift: one FASCIA track, VOICES 1, a note on every
     step; GUARD OFF plays every note clean, SAFE and LOOSE start none): FASCIA's bell on track 0, struck every 8
@@ -6413,7 +6416,34 @@ def step_fsingle(init, sound, machines) -> dict:
             # its run alone's at the lag or silent (paused): never a crushed or partial block. Who yields is D1's,
             # on the owner's to-do)
             silent = lambda x: x is None or V.peak(x) <= 1e-5        # noqa: E731
-            pair_bad = [b for b in after if not silent(blk(rr, b)) and blk(rr, b) != blk(ra, b - lag)]
+            if PAIR_PAUSES:
+                # (perf/fascia-lean, 2026-12-17: with a cheaper FASCIA the snare's later strikes are let in too, and the
+                # held vibraphone is paused on each, not only on the first. A pause is the guard's left-out block: a
+                # fade from its last sample to 0 (fade_lasts) or silence; the voice comes back one block later (the
+                # lag grows by one) with a fade-in block (CLICKLESS), each sample within the run alone's. Every other
+                # block must still equal the run alone's at the current lag: never crushed, never a partial block.
+                # c802c79f passed the one-lag test only because the snare was refused for good after its first strike)
+                def fade_out(x):
+                    if x is None:
+                        return True
+                    d = x[0] - x[1]
+                    return all(abs((x[j] - x[j + 1]) - d) <= 1e-6 for j in range(len(x) - 1)) and abs(x[-1]) <= abs(d) + 1e-6
+
+                def fade_in(x, a):
+                    return x is not None and a is not None and all(abs(u) <= abs(v) + 1e-7 for u, v in zip(x, a))
+                pair_bad, lg, was_paused = [], lag, False
+                for b in after:
+                    x = blk(rr, b)
+                    if silent(x) or fade_out(x):
+                        lg += 1
+                        was_paused = True
+                        continue
+                    a = blk(ra, b - lg) if b - lg >= 0 else None
+                    if x != a and not (was_paused and fade_in(x, a)):
+                        pair_bad.append(b)
+                    was_paused = False
+            else:
+                pair_bad = [b for b in after if not silent(blk(rr, b)) and blk(rr, b) != blk(ra, b - lag)]
             back = sum(1 for b in range(nb + 8, nb + 24) if not silent(blk(rr, b)))   # (T-B2) heard again, 16 blocks
             paused = sum(1 for b in after if silent(blk(rr, b)))
             print(f"    pair: the vibraphone paused {paused} of {len(after)} blocks beside the snare; heard {back} of 16 after it", flush=True)

@@ -184,10 +184,16 @@ binding limit for anything more). test_fascia_program + guard tests: 60 passed.
 
 ## Open (2026-12-17, 04:00 UTC)
 
-1. **fsingle** (run on stage 5c, before stage 6): one check FAILs: "snare wires on every strike beside a held
-   vibraphone: the vibraphone's every block as alone or paused", blocks 11-16. With the cheaper snare let in, the held
-   vibraphone is cut by the deadline on some blocks instead of paused whole. Re-running on stage 6
-   (`/home/claude/lean/fsingle2.log`).
+1. **fsingle** pair (snare wires struck every 9 blocks beside a held vibraphone, ENTRY 118,700): FAILed on stage 5c
+   and 6 with blocks 11-16. Read (FS_DEBUG2, both trees): on c802c79f the snare was cut at its first strike and then
+   refused for good (SKIPS +1 every block, the snare silent all run), so the vibraphone was never paused again and
+   the one-lag test passed. On lean the snare plays every strike, and the vibraphone is left out (not killed: KILLS 0)
+   on each strike block: a fade from its last sample, then back one block later with the CLICKLESS fade-in. The test
+   allowed one pause only. The runner now (`PAIR_PAUSES`) allows a pause per strike: a pause is silence or a pure
+   linear fade to 0, the lag grows by one, the block after may be a fade-in within the run alone's; every other block
+   must equal the run alone's. PASS. **For the owner / auditor:** at this load a held vibraphone dips for one block
+   (0.7 ms, faded) on each snare strike, where v0.61 kept it whole by never playing the snare. It is the owner's
+   rule (the new note takes the room; a held voice pauses), but it is a sound change.
 2. The whole runner list again on stage 6 (`/home/claude/lean/l2.sh`, sum `l2.sum`): every step is re-run, since
    gbefore, fade_lasts and the walk's dispatch changed.
 3. fkeep: fixed by its K steps (f8d5dd6a). silt S-B1: fixed (fbee4ec4).
