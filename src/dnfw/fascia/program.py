@@ -1653,6 +1653,10 @@ class FP(Gen):
     def strike(self) -> None:
         p, C = self.p, self.L.C
         V, c, ci = self.V, self.c, self.ci
+        from ..perc import guard as _G
+        if _G.F79_STRUCK and not p.run:         # (F79: this block is the strike's, for gafter's record)
+            p.iconst(0, 1)
+            p.st(_G.FSTRUCKW, 0)
         # the note (non-finite: 0) and the velocity (0..1, NaN: 1)
         self.ld(0, V("pnote"))
         p.lsh(12, 0, -23)
@@ -3128,8 +3132,8 @@ class FP(Gen):
         # the flushes
         self.set_body("A")
         if FAST_GLUE:
-            self.alive(lambda: (self.flush_fast(),
-                                self.icmp(V("kb"), "NE", OFF, lambda: (self.set_body("B"), self.flush_fast()))))
+            self.flush_fast()                   # (2026-12-17: not behind alive(): its 12 bytes went to F79's record)
+            self.icmp(V("kb"), "NE", OFF, lambda: (self.set_body("B"), self.flush_fast()))
         else:
             self.mloop("cnt0", self.flush_mode)
             self.icmp(V("kb"), "NE", OFF, lambda: (self.set_body("B"), self.mloop("cnt0", self.flush_mode)))
@@ -5043,6 +5047,14 @@ def fascia_floor(p, t_word: int, floor: int) -> None:
                 p.iop(13, 11, "MIN", 13)       # refuses a note v0.57 would have started; its checks cut an under-guess)
             else:                              # (the auditor's F43: as measured)
                 p.e("R13 = PASS R11;")
+            if G.F79_STRUCK:
+                # (2026-12-17, report 34's trial 2: a measured strike record is asked against HARD, not the halfway
+                # line: less budget_strike's half of HARD - LIMIT, which gbefore adds back; HARD is never under LIMIT)
+                p.ld(11, G.HARD)
+                p.ld(12, G.LIMIT)
+                p.iop(11, 11, "-", 12)
+                p.ash(11, 11, -1)
+                p.iop(13, 13, "-", 11)
         p.ifz(11, "NE", measured)
     p.if_(12, "EQ", 4, mine, kind="i")
     if G.FKEPT_HALF:
@@ -5464,9 +5476,12 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.iconst(12, CHP.TYPE)
     p.e("COMP(R0, R12);")
     p.jump("EQ", chr_)
-    p.iconst(12, TYPE)
-    p.e("COMP(R0, R12);")
-    p.jump("NE", other)
+    if FSC_FIRST:                              # (FASCIA's type was tested first: any type left is another's)
+        p.jump("", other)
+    else:
+        p.iconst(12, TYPE)
+        p.e("COMP(R0, R12);")
+        p.jump("NE", other)
     p.place(fsc_first)
     gskip = p.label("gskipped")
     tables_in(p, notready)                     # RIFT v0.49: FASCIA's tables come over the link (their L2 copy: wr_fsc's entry)
@@ -5493,7 +5508,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
         p.ifz(8, "NE", fp_strike)
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: _voice(g, None),
              rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=1,
-             floor=FASCIA_FLOOR,
+             floor=FASCIA_FLOOR, raise_off=not G.F83_NO_RAISE,
              floor_code=(lambda fl: fascia_floor(p, L.C["t"], fl)) if (G.FSTRIKE and G.STRIKE_EXPECT) else None)
     p.jump("", nxt)
     p.place(organ)

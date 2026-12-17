@@ -195,6 +195,11 @@ WHOLE_SLEW = True                # v0.61 (report 29): see _around_shared's after
 SLEW_MIN = 16384
 FSTRIKE_SAME_FALL = False        # v0.61: WHOLE lowered 1/64 a same-patch strike: OFF with WHOLE_SLEW (WHOLE no longer takes the overlap spike; fascia.asm's span)
 FSTRIKE_SKIPCUT = False          # v0.61: a FASCIA voice left out marks its patch as cut too (see skipped())
+F79_STRUCK = True                # 2026-12-17 (the auditor's F79, report 34's trial 1): FASCIA's strike recorded on the block its voice
+                                 # ran strike() (fascia.program.FP.strike sets FSTRUCKW; gafter reads and clears it), not the trigger's
+FSTRUCKW = 0x200A7444            # (FPW + 4: in the span the memmap's 0x200a7400..c0 entry holds; nothing else there)
+F83_NO_RAISE = True              # 2026-12-17 (the auditor's F83): FASCIA's trigger block gets no floor - P/8 raise (_mask_only): its own
+                                 # record decides (fascia_floor) and its deadline checks cut an under-guess, in every GUARD mode
 SFP = 0x200A7480                 # v0.60: each slot's fingerprint at its last strike (16 words): the patch a cut voice was struck with
 FSTRIKE_OWN = True               # v0.60: a FASCIA strike expected at its own record alone (_around_shared's before)
 FSTRIKE_CAP = True               # REVIEW-v0.58 G-B1: the kept strike only ever lowers the expectation (min with the floor):
@@ -455,14 +460,14 @@ def _floor_after_mode(p) -> None:
 OFF_MARGIN = 666_667 // 8
 
 
-def _mask_only(p, floor: int = FLOOR) -> None:
+def _mask_only(p, floor: int = FLOOR, raise_off: bool = True) -> None:
     """RIFT v0.41: after expect(): the GUARD's OFF expects nothing of a sounding voice (GMASK 0); LOOSE's easing was
     taken before the floor (_floor_after_mode). On a trigger block (R10 not 0) the expectation is at least
     floor - OFF_MARGIN, which only OFF can reach below (SAFE and LOOSE already hold the floor). Keeps R8, R10;
     clobbers R11."""
     p.ld(11, GMASK)
     p.iop(9, 9, "AND", 11)
-    off = max(floor - OFF_MARGIN, 0)
+    off = max(floor - OFF_MARGIN, 0) if raise_off else 0
     # (the second review's 2-G3: the raise tests R10, the trigger bit, which every expect() hook overwrites: no machine
     # with an expect() may have a floor over OFF_MARGIN until the raise comes before expect())
     if off:
@@ -716,7 +721,7 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
            rest_blocks: int = 0, strikes: int | None = None, steal_at: int = 1,
            limit: int = LIMIT, struck: int | None = None, stop=None, expect=None,
            grow: int = 1, trig: int | None = None, floor: int = FLOOR, shared: str | None = None,
-           stamp: int | None = None, floor_code=None) -> None:
+           stamp: int | None = None, floor_code=None, raise_off: bool = True) -> None:
     """VOICE() if it fits, else the slot's buffer zeroed and the skip counted. T_WORD:
     the scratch word holding the slot; COST: the slots' cost words; BUFFERS: the track
     buffers' pointers (0x254a60). v0.36: RESTS (the slots' rest counters) given, a voice
@@ -744,7 +749,7 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
     assert expect is None or floor <= OFF_MARGIN, (floor, OFF_MARGIN)
     if shared is not None:
         assert stamp is not None and 1 <= stamp <= 0xFF, "a shared walk's slot names its machine (STAMP)"
-        _around_shared(p, t_word, cost, voice, limit, expect, grow, trig, floor, shared, stamp, strikes, floor_code)
+        _around_shared(p, t_word, cost, voice, limit, expect, grow, trig, floor, shared, stamp, strikes, floor_code, raise_off)
         return
     # RIFT: a walk's slot of its own call (CONTACT's: never stolen) names its machine too (STAMP), as the
     # shared calls do, since its cost word is the walk's
@@ -831,7 +836,8 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
 
 
 def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: int, trig: int,
-                   floor: int, shared: str, stamp: int, strikes: int | None = None, floor_code=None) -> None:
+                   floor: int, shared: str, stamp: int, strikes: int | None = None, floor_code=None,
+                   raise_off: bool = True) -> None:
     """RIFT v0.27: around() for a walk whose slots all share the guard's words (FASCIA's: seven machines):
     the test before the voice and the cost after it are leaf subroutines (one copy each), and a voice left
     out goes to SHARED, the walk's one copy of skipped(), which the caller places (and which goes on to the
@@ -1176,7 +1182,7 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
     p.call(f"gbefore{grow}", absolute(before))
     if expect is not None:
         expect(p)                              # may raise R9 (keeps R8); R10 is not 0 on a trigger block
-    _mask_only(p, floor)                       # RIFT v0.41: the GUARD's OFF (LOOSE's easing is in gbefore); a strike its floor less P/8 (QA B1)
+    _mask_only(p, floor, raise_off)            # RIFT v0.41: the GUARD's OFF (LOOSE's easing is in gbefore); a strike its floor less P/8 (QA B1)
     p.iop(8, 8, "+", 9)
     p.ld(10, limit)
     p.e("COMP(R8, R10);")
@@ -1219,6 +1225,15 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                 p.iconst(13, 1)
                 p.e("R13 = LSHIFT R13 BY R12;")
                 p.iop(11, 11, "AND", 13)
+                if F79_STRUCK:
+                    # (2026-12-17, F79: on a VOICES-1 retrigger the trigger's block runs the old voice's fade; FASCIA's
+                    # strike is on the next. FASCIA's record is taken where its voice ran strike(): R10 is GSTAMP here)
+                    def fs():
+                        p.ld(11, FSTRUCKW)
+                        p.iconst(12, 0)
+                        p.st(FSTRUCKW, 12)
+                    p.iconst(12, FSTAMP)
+                    p.if_(10, "EQ", 12, fs, kind="i")
 
                 def ease():
                     if STRIKE_EXPECT:
@@ -1621,7 +1636,7 @@ def fade_lasts(p, t_word: int) -> None:
     p.fconst(12, 1.0 / 32.0)
     p.e("F9 = F8 * F12;", "a 32nd a sample")
     if LATE_FAST:                      # 2026-12-16 (fascia-lean): the count in R10, four a pass (the same samples)
-        p.loop_r(10, 8, lambda: [(p.e("F8 = F8 - F9;"), p.stpost(4, 8)) for _ in range(4)], one=11)
+        p.loop_r(10, 16, lambda: [(p.e("F8 = F8 - F9;"), p.stpost(4, 8)) for _ in range(2)], one=11)
     else:
         p.loop(COUNT, 16, lambda: [(p.e("F8 = F8 - F9;"), p.stpost(4, 8)) for _ in range(2)])   # (RIFT v0.53: two a pass)
 
