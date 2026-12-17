@@ -5287,6 +5287,11 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
         p.iconst(0, v)
         p.st(addr, 0)
     p.pool = {v: a for a, v in L.pool.items()}
+    if L2_TABLES:                              # 2026-12-16: the L2 copy of FASCIA's tables, here at the walk's entry, before
+        from ..sampler import machines as _SMt  # any slot's machine runs (a voice's first block reads the copy, not zeros)
+        p.ld(0, _dsp.LINK_READY_DDR)
+        p.iconst(12, _SMt.TABLE_MAGIC)
+        p.if_(0, "EQ", 12, lambda: p.call("ftl2", lambda: tables_l2_copy(p)), kind="i")
     # RIFT v0.17: BUS, the chosen tracks' blocks summed, while the recorder's source is BUS
     from ..sampler import program as _SPg, machines as _SMg
     p.ld(0, _dsp.SMP_SCRATCH_DM + 4 * _SPg.SC_WORDS.index("rsrc"))
@@ -5425,7 +5430,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.e("COMP(R0, R12);")
     p.jump("NE", other)
     gskip = p.label("gskipped")
-    tables_in(p, notready, copy=True)          # RIFT v0.49: FASCIA's tables come over the link (and their L2 copy)
+    tables_in(p, notready)                     # RIFT v0.49: FASCIA's tables come over the link (their L2 copy: wr_fsc's entry)
     if G.FSTRIKE_SAME and G.FSTRIKE_OWN:
         # v0.60: on a block that strikes the slot only (the v0.60 gate's stress part: every slot every block ran our
         # part past 0.8 of the frame), its patch's fingerprint into FPW for the guard, and SFP[t] (the patch it was
