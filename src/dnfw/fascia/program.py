@@ -1782,7 +1782,15 @@ class FP(Gen):
         p.iop(13, 12, "+", 13)
         p.seti(1, 13)
         p.iconst(5, 0)
-        p.loop_r(10, NMAX * MW, lambda: p.stpost(1, 5), one=11)
+        if FAST_GLUE:                           # only the body's own n records (every reader counts to n)
+            assert MW == 10
+            p.ldi(10, BODY["n"], 0)
+            p.lsh(12, 10, 3)
+            p.lsh(10, 10, 1)
+            p.iop(10, 12, "+", 10)              # n x 10 words
+            p.loop_r(10, None, lambda: p.stpost(1, 5), one=11)
+        else:
+            p.loop_r(10, NMAX * MW, lambda: p.stpost(1, 5), one=11)
 
         def per16(body):
             """for the 16 primaries: I3, I4, idx (C['q4'] = kind x 16 + idx)"""
@@ -1820,7 +1828,10 @@ class FP(Gen):
             self.tabv(0, "LOG2R", 0)
             p.st(C["tmp1"], 0)
             self.set(md("L"), c("tmp1") + (c("tmp0") * (Kc(1.0) - Kc(0.5) * c("tmp0"))) * Kc(kf("LOG2E")))
-        per16(eps)
+        if FAST_GLUE:
+            self.body_draws()
+        else:
+            per16(eps)
 
         # aj = exp2(g2 (0.1 vary log2e)); a chime's lowest three weighted
         def aj():
@@ -1834,7 +1845,8 @@ class FP(Gen):
             self.iflag(self.ci("q3"), chime)
             p.fconst(0, 1.0)
             self.st(md("mult"), 0)
-        per16(aj)
+        if not FAST_GLUE:
+            per16(aj)
 
         def split():
             # the twins' offsets and levels: beat = min(((f0 ratio) split) (0.6 + 0.8 r1), BEAT_MAX)
@@ -1942,6 +1954,98 @@ class FP(Gen):
                 self.fz(md("offs"))
             per16(lay)
         self.cmp(bd("split"), "NE", 0.0, split)
+
+    def _xs_bi(self, r: int) -> None:
+        """FAST_GLUE: the vbi leaf's draw with the voice's xorshift state in R11: F<r> = FLOAT R11 BY -31. Uses R12..R14"""
+        p = self.p
+        for sh in (13, -17, 5):
+            p.lsh(14, 11, sh)
+            p.iop(13, 11, "AND", 14)
+            p.iop(11, 11, "OR", 14)
+            p.iop(11, 11, "-", 13)
+        p.iconst(12, -31)
+        p.float_(r, 11, 12)
+
+    def body_draws(self) -> None:
+        """FAST_GLUE: body_init's eps and aj for the 16 primaries (I0 the body), bit for bit its per16 loops: the voice's
+        xorshift in R11 for both (16 vbi, then 16 vgauss, the leaves' order), JSV through I1, LOG2R (kind x 16 on)
+        through I4, the record in R9 / I3 (set, never moved), the index in R8"""
+        p, C, L = self.p, self.L.C, self.L
+        c, bd, md = self.c, self.bd, self.md
+        rng = Mv("i", 2, VOICE["rng"])
+        self.ld(11, rng)
+
+        def start():
+            p.ld(13, C["u2"])
+            p.iconst(12, 4 * BODY_MODES)
+            p.iop(9, 12, "+", 13)
+            p.seti(3, 9)
+            p.iconst(8, 0)
+
+        def step():
+            p.inc(8)
+            p.iconst(12, 4 * MW)
+            p.iop(9, 12, "+", 9)
+            p.seti(3, 9)
+        # eps: L = LOG2R[kind 16 + i] + (e (1 - 0.5 e)) log2e, e = bi x (JSV[i] vary) (x 0.2 for the first)
+        start()
+        p.iconst(12, L.TB["JSV"])
+        p.seti(1, 12)
+        self.ld(0, bd("kind"))
+        p.lsh(0, 0, 6)                          # kind x 16 words
+        p.iconst(12, L.TB["LOG2R"])
+        p.iop(0, 12, "+", 0)
+        p.seti(4, 0)
+        self.ld(7, c("c_vary"))
+        p.fconst(6, 0.5)
+        p.fconst(5, 1.0)
+        p.fconst(4, kf("LOG2E"))
+        p.fconst(3, 0.2)
+        assert p.fast
+
+        def eps():
+            self._xs_bi(0)
+            p.ldpost(1, 1)
+            p.fop(1, 1, "*", 7)
+            p.fop(0, 0, "*", 1)
+            p.ifz(8, "EQ", lambda: p.fop(0, 0, "*", 3))
+            p.fop(2, 6, "*", 0)
+            p.fop(2, 5, "-", 2)
+            p.fop(2, 0, "*", 2)
+            p.fop(2, 2, "*", 4)
+            p.ldpost(1, 4)
+            p.fop(2, 1, "+", 2)
+            self.st(md("L"), 2)
+            step()
+        p.loop_r(10, MODES, eps, one=12)
+        # aj = exp2(gauss x ((0.1 vary) log2e)) (a chime's lowest three weighted); mult 1
+        start()
+        p.fconst(12, 0.10)
+        p.fop(7, 12, "*", 7)
+        p.fconst(12, kf("LOG2E"))
+        p.fop(7, 7, "*", 12)
+        p.ld(6, C["q3"])                        # chime
+
+        def aj():
+            self._xs_bi(0)
+            self._xs_bi(15)
+            p.fop(0, 0, "+", 15)
+            p.fconst(12, kf("SQ15"))
+            p.fop(0, 0, "*", 12)
+            p.fop(0, 0, "*", 7)
+            self.call_at("exp2", 0)
+
+            def chime():
+                for i, wgt in enumerate((0.08, 0.18, 0.45)):
+                    p.iconst(12, i)
+                    p.if_(8, "EQ", 12, lambda wgt=wgt: (p.fconst(12, wgt), p.fop(0, 0, "*", 12)), kind="i")
+            p.ifz(6, "NE", chime)
+            self.st(md("aj"), 0)
+            p.fconst(0, 1.0)
+            self.st(md("mult"), 0)
+            step()
+        p.loop_r(10, MODES, aj, one=12)
+        self.st(rng, 11)
 
     def sp_of(self, dst: Mv, lr: Mv, ratio: Mv) -> None:
         """the spatial frequency: the ratio itself (spatial 1) or exp2(lr spatial)"""
