@@ -1,16 +1,21 @@
 {
- "updated": "2026-12-16T23:59:18+00:00",
+ "updated": "2026-12-17T00:00:48+00:00",
  "note": "Gating on the owner's laptop runner (v0.61, source c802c79).",
  "gates": [
   {
    "label": "v0.61 \u00b7 full gate (laptop)",
-   "done": 0,
+   "done": 6,
    "total": 75,
-   "frac": 0.0,
-   "status": "running: setting up",
+   "frac": 0.08,
+   "status": "running: gate_hwrules",
    "state": "run",
-   "last": [],
-   "log_written": "18:59"
+   "last": [
+    "DSP objects current: every generator gives the committed object",
+    "the build is this tree's: dnfw mods apply here gives the same file, byte for byte",
+    "DSP identity: section 7 is exactly dsp.section7(stock), the image the SHARC gate runs",
+    "DSP hardware rules: PASS: 47044 instructions in 14 ranges (ours and round each patch): no hardware-rule"
+   ],
+   "log_written": "19:00"
   }
  ]
 }
