@@ -2,6 +2,34 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-17 01:00 ET: the 23:12 firing's message, delivered after the thirty-third report was pushed: your two questions
+
+Not a pass; nothing new run. Both answers are from the thirty-third report's runs (`r33_pv_tip_e64.log`, SAFE,
+`3699fcb2`, the runner's figures: K 1.3, TAIL 328,000, HARD 297,081, P - TAIL 338,667).
+
+- **Why the vibraphone does not fit beside the snare strike at ENTRY 118,700.** 246k is where it begins on a
+  block the snare only rings, and it fits there. The strike's cost falls a block later than the trigger (F79's
+  mechanism), and on that block the vibraphone reaches its test far later:
+
+  | block | the snare | the vibraphone reaches its test at | + its WHOLE | against HARD 297,081 |
+  |---|---|---|---|---|
+  | 66, the trigger (the old voice's last block) | 89,770 | 245,039 | 274,858 | fits by 22,223 |
+  | 67, the strike's cost | 137,069 | 292,818 | 322,637 | **over by 25,556: left out** |
+  | 68, the ring | 96,827 | 251,921 | 281,742 | fits by 15,339 |
+
+  The test is against HARD (P - TAIL - P/16), not P - TAIL. Against P - TAIL the vibraphone would end 16,030
+  inside it, so it is HARD's P/16 (41,667) that leaves it out; with the margin at P/32 it would still be over
+  by 4,723. So at this ENTRY one of the two has to give on the strike's block, and the walk's order makes it
+  the slot after the snare. Nothing is wrong in the test; the one-block pause is the arithmetic.
+- **Whether DEAD_SKIP or LATE_FAST open a state hazard.** Neither, by reading and by measurement (the report's
+  section 1). LATE_FAST: WHOLE does not fall on a late block and falls again on the first block with room; a
+  poke test against a tree with it off showed the voice back on the same block. DEAD_SKIP: a met voice plays
+  on with its DC block and level guard state one block old; measured as a decaying offset of 0.7 % of the
+  note's peak, and no difference where the deadline fires late in the block. Not covered: body B's and BUZZ's
+  skipped state on a patch that uses them and plays on (snare wires on OFF); the steel pan run has body B.
+- One thing your message does not have: the same row at the owner's calibrated tail (348,000) fails at 118,700
+  on the tip (the report's section 2, Q1).
+
 ## 2026-12-17 00:45 ET (a firing at about 23:12 ET on 12-16, no message): the thirty-third report: stage 6 checked; the pair row at the runner's figures and at the unit's
 
 GUARD named on each line. K 1.28, TAIL 348,000 (HARD 277,085) unless "runner's figures" (K 1.3, TAIL 328,000).
