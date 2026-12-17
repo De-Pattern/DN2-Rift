@@ -358,6 +358,9 @@ SMP_TABLES_DDR = LINK_TABLES_DDR + 0x13100       # 6,164 B, to +0x14914
 # (sampler.program.tables_l2), its flag word after it
 SMP_TABLES_L2 = MNM_SCRATCH_L2
 SMP_TABLES_L2_END = MNM_SCRATCH_L2 + 0x3000
+# 2026-12-16 (FASCIA lean, docs/stability/fascia-lean.md): FASCIA's tables and the walk's sine (fascia.program.L2_TABLES)
+# copied once from their link copies into the same free, zero-loaded room, after the DT2 reader's (which ends at +0x1818)
+FSC_TABLES_L2 = MNM_SCRATCH_L2 + 0x2000
 # RIFT v0.44: JUNCTION's HAT METAL words (dnfw.junction.program.MET) for the voice being rendered, in L1 where
 # nothing of RIFT's reads: inside GRAN's former state (GRAN retired, not built; 0x2e4b00..0x2e5300), below the
 # Monomachine's render scratch (0x2e5400) and past v0.45's a2f state (to 0x2e4800). (The v0.44 review's M-C2.)

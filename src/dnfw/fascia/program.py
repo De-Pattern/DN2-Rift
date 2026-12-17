@@ -274,6 +274,8 @@ for _n, _k in TABLE_SPEC:
     _o += _k
 TABLE_WORDS = _o
 KIND_FIELDS = ("spatial", "split", "beat", "bias", "bratio")
+TABLE_WORDS = sum(_k for _n, _k in TABLE_SPEC)
+SIN_WORDS = 322                                  # the walk's sine (shft.live: SIN_TOP 320 + 2), L2_TABLES's copy
 
 
 def table_values() -> dict[str, list[float]]:
@@ -491,6 +493,7 @@ DEAD_RESUME = True        # RIFT v0.51 (the v0.50 review's T-B3): a voice the de
                           # next block (as the guard's left-out path), not ended for its note; False: v0.50's end
 DEADLINE = True           # RIFT v0.50: past guard.HARD the modes stop and the voice fades out and ends (emit only)
 LEAN = True               # 2026-12-16 (docs/stability/fascia-lean.md): staggered slow coefficients (live.LEAN); False: today's, bit for bit
+L2_TABLES = True          # 2026-12-16 (fascia-lean stage 4): FASCIA's tables and the walk's sine read from an L2 copy (dsp.FSC_TABLES_L2), not DDR
 FAST_GLUE = True          # 2026-12-16 (fascia-lean stage 3): B's input, ob_prev, the output sum and the DC block as register loops (bit for bit)
 QUIET_STRIKE = True       # 2026-12-16 (fascia-lean stage 2, live.QUIET_STRIKE): STRIKE's contact noise ends at CFLOOR, the exciter with it
 LEAN_R = 4                # a mode's drift and decay every LEAN_R blocks (the code below assumes 4: idx + nblk AND 3)
@@ -4801,15 +4804,50 @@ def _voice(g: FP, t) -> None:
     p.scr_on = False
 
 
-def tables_in(p, notready: str) -> None:
+def tables_in(p, notready: str, copy: bool = False) -> None:
     """RIFT v0.16: on to NOTREADY unless the link's tables are in (dsp.LINK_READY_DDR holds
-    TABLE_MAGIC): ORGAN's tables come from the ColdFire at power-on"""
+    TABLE_MAGIC): ORGAN's tables come from the ColdFire at power-on. COPY (fascia.asm's walk, L2_TABLES): then the
+    L2 copy of FASCIA's tables and the sine, once (the leaf ftl2)"""
     from ..waverider import dsp as _dsp
     from ..sampler import machines as _SM
     p.ld(0, _dsp.LINK_READY_DDR)
     p.iconst(12, _SM.TABLE_MAGIC)
     p.e("COMP(R0, R12);")
     p.jump("NE", notready)
+    if copy and L2_TABLES and not p.run:
+        p.call("ftl2", lambda: tables_l2_copy(p))
+
+
+def l2_tables_flag() -> int:
+    from ..waverider import dsp as _dsp
+    return _dsp.FSC_TABLES_L2 + 4 * (TABLE_WORDS + SIN_WORDS)
+
+
+def tables_l2_copy(p) -> None:
+    """L2_TABLES (2026-12-16): FASCIA's tables (FSC_TABLES_DDR) and the walk's sine (SHFT's) into dsp.FSC_TABLES_L2, then
+    TABLE_MAGIC in the flag word after them; nothing when the flag holds it already. The same words: every reader is
+    bit for bit as before, an L2 access instead of a DDR one. The walk's not-ready path clears the flag (tables sent
+    again are copied again). Clobbers R0, R13, R14, I1, I4 (and the leaf's R12, I12)"""
+    from ..waverider import dsp as _dsp
+    from ..sampler import machines as _SM
+    from ..shft import live as SL
+    _, at = SL.tables_bytes()
+    flag = l2_tables_flag()
+    assert flag + 4 <= _dsp.SMP_TABLES_L2_END
+
+    def copy():
+        for src, dst, n in ((_dsp.FSC_TABLES_DDR, _dsp.FSC_TABLES_L2, TABLE_WORDS),
+                            (_dsp.SHFT_TABLES_DDR + at["sin"], _dsp.FSC_TABLES_L2 + 4 * TABLE_WORDS, SIN_WORDS)):
+            p.iconst(0, src)
+            p.seti(4, 0)
+            p.iconst(0, dst)
+            p.seti(1, 0)
+            p.loop_par(13, n, lambda: p.ldpost(0, 4), one=14, tail=("st", 1, 0))
+        p.iconst(0, _SM.TABLE_MAGIC)
+        p.st(flag, 0)
+    p.ld(0, flag)
+    p.iconst(13, _SM.TABLE_MAGIC)
+    p.if_(0, "NE", 13, copy, kind="i")
 
 
 def off(g: FP) -> None:
@@ -5115,7 +5153,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.e("COMP(R0, R12);")
     p.jump("NE", other)
     gskip = p.label("gskipped")
-    tables_in(p, notready)                     # RIFT v0.49: FASCIA's tables come over the link
+    tables_in(p, notready, copy=True)          # RIFT v0.49: FASCIA's tables come over the link (and their L2 copy)
     if G.FSTRIKE_SAME and G.FSTRIKE_OWN:
         # v0.60: on a block that strikes the slot only (the v0.60 gate's stress part: every slot every block ran our
         # part past 0.8 of the frame), its patch's fingerprint into FPW for the guard, and SFP[t] (the patch it was
@@ -5230,6 +5268,9 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
               released=_dsp.MNM_SCRATCH_L2 + PP.RELS_OFF, walk=True)   # (v0.59: budget stage 2, guard.STEAL_RELEASED)   # RIFT v0.31: each cost word carries its machine (guard._around_shared); v0.48: SHORT_STAMPS
     p.jump("", nxt)
     p.place(notready)                          # RIFT v0.16: before the link's tables: silence
+    if L2_TABLES:                              # (and the L2 copy's flag cleared: tables sent again are copied again)
+        p.iconst(0, 0)
+        p.st(l2_tables_flag(), 0)
     p.ld(9, L.C["t"])
     p.lsh(12, 9, 2)
     p.iconst(11, BUFFERS)
@@ -5307,8 +5348,10 @@ def layout() -> Layout:
     from ..shft import live as SL
     _, at = SL.tables_bytes()
     misc = dsp.MNM_SCRATCH_L2 + MISC_OFF
-    L = Layout(state=dsp.FSC_STATE_L2, state2=dsp.FSC_STATE2_L2, scratch=dsp.FSC_SCRATCH_DM, tables=dsp.FSC_TABLES_DDR,
-               sin=dsp.SHFT_TABLES_DDR + at["sin"], order=PP.ORDER, order_i=misc, cost=misc + 0x40,
+    tables, sin = (dsp.FSC_TABLES_L2, dsp.FSC_TABLES_L2 + 4 * TABLE_WORDS) if L2_TABLES else \
+        (dsp.FSC_TABLES_DDR, dsp.SHFT_TABLES_DDR + at["sin"])
+    L = Layout(state=dsp.FSC_STATE_L2, state2=dsp.FSC_STATE2_L2, scratch=dsp.FSC_SCRATCH_DM, tables=tables,
+               sin=sin, order=PP.ORDER, order_i=misc, cost=misc + 0x40,
                strikes=misc + 0x80, stolen=misc + 0xC0, quiet=dsp.MNM_SCRATCH_L2 + PP.RESTS_OFF)
     # v0.40: the return words inside FASCIA's scratch span (its own, to REGION's end: dsp.FSC_SCRATCH_DM)
     assert L.rets + 4 * RETS <= dsp.REGION[1], (hex(L.rets), RETS)

@@ -98,6 +98,30 @@ smaller (162,082: 734 free).
 | blocks 1..40 | 53,835 | 42,250 |
 | the long ring | ~40,000 | **27,803** |
 
+### Stage 3b (bit for bit)
+
+- `read_frame` (the 32 knobs every block) in registers: SLOT through I4, QOFF through I2 (put back), k146 in R8.
+- The output's soft clip: the tanh leaf's operations inline in a register loop (no call, no scratch spills).
+- run_body loads og and og_prev only when MORPH's weights are on (ramp != 0).
+
+## Stage 4: L2_TABLES (`program.L2_TABLES`; bit for bit)
+
+FASCIA's tables (299 words: LOG2R, KIND, SLOT, QOFF...) and the walk's sine (322 words) were read from DDR (10 cycles
+an access on the cost model: 64 a block for the knobs, 192 on a strike for the modes' shapes). They are copied once,
+on the walk's first block with the link's tables in, into `dsp.FSC_TABLES_L2` (0x200A6000, the Monomachine scratch's
+free, zero-loaded room after the DT2 reader's copy; the flag word after them, 0x200A69B4, holds TABLE_MAGIC); the
+walk's not-ready path clears the flag. `Layout.tables` / `.sin` point at the copy, so every reader in fascia.asm (all
+the walk machines that read the sine) reads L2. The leaf `ftl2` does the copy (one copy, called from the FASCIA
+dispatch's `tables_in(copy=True)`).
+
+| fprof, 03_vibraphone note 60 | before (c802c79f) | stages 1..4 |
+|---|---|---|
+| strike block | 72,137 | **68,352** |
+| blocks 1..40 | 53,835 | **40,379** |
+| the long ring | ~40,000 | **26,296** |
+
+fascia.asm 162,288 bytes (528 free of the span, 256 to keep).
+
 ## Where things are, how to undo
 
 - Switch: `src/dnfw/fascia/live.py` `LEAN` and `program.py` `LEAN` (False = today's engine, bit for bit). On this
