@@ -6532,3 +6532,170 @@ No unit risk found. The worst block of the pass ends 35,208 cycles before P - TA
 - Next: whatever answers this report and report 30; `05091cd8` and whatever follows it on the branch (the
   `read_frame` rewrite first: it is the knobs' scaling); F79's top edge (which test refuses at 178,000); F79 with
   a retrigger after the exciter has ended; F80 on OFF and with eight voices; then report 30's list.
+
+# Thirty-second report, 2026-12-16 19:50 to about 21:20 ET (the scheduled 19:47 firing, no message): `perf/fascia-lean` stages 3b to 5c measured; the strike is 23 % cheaper and the first note starts no sooner (F82); two of my own statements corrected; Q3 of report 31 answered
+
+GUARD SAFE on every row unless the row says OFF. K 1.28, TAIL 348,000 (the owner's unit, report 30). Commits:
+`470f3441` (stage 5) for most rows, `f0282450` (stage 5c, the branch's tip at 20:29 ET) where named, against report
+31's `c802c79f` (v0.61) figures. HARD is 277,085 and P - TAIL 318,667 in every run. A FASCIA voice begins at
+ENTRY + 35,886 on a strike block here.
+
+## 0. Corrections to my own reports
+
+1. **Report 30, F78, "why 0 of 5" and fix 1.** I wrote that the first note is refused because its strike would end
+   8,600 past HARD, and that HARD at P - TAIL - P/32 would move the cliff by 20,833 cycles. The arithmetic of the
+   fit was right; the test that refuses is another one (F82 below): a first strike is refused on its trigger block,
+   kept, and asked `FASCIA_FLOOR / 2` = 54,000 against the halfway line LIMIT + (HARD - LIMIT) / 2 on the next. On
+   v0.61 that line (ENTRY 166,366) and the fit line (165,574) are 800 cycles apart, which is why I took one for the
+   other. **Fix 1 would move the cliff by 10,417, not 20,833** (the halfway line moves by half of what HARD does).
+2. **Report 31, section 1, "F78's line does not move because the strike is what is refused, and the strike is
+   2.4 % cheaper", and "a strike that costs what a ringing block costs would move the cliff by one stock slot".**
+   Wrong reason and wrong prediction. The line does not read the strike's cost at all: stages 5 to 5c took 17,500
+   cycles off the strike and the line is where it was (section 1).
+
+## 1. (a) Stages 3b to 5c: what I checked
+
+- **The objects regenerate unchanged** at `470f3441` and at `f0282450` (the six generators and
+  `gen_waverider_sharc.py --assemble` in a clean worktree: no diff).
+- **L2_TABLES (stage 4), read:** the copy is 0x200A6000 to 0x200A69B4 with its flag at 0x200A69B4. No word laid
+  out in the scratch is in it (the DT2 reader's copy ends at 0x200A5818; the lowest bookkeeping word is
+  `MNM_KEYS_OFF` at 0x200A7000; `guard`'s CUTFP, FPW, SFP are at 0x200A7400 on). All 30 references to the span in
+  `fascia.asm` are in FASCIA's own routines, `ftl2` and the not-ready path; the `tab` leaf's 19 call sites all lie
+  inside FASCIA's voice (by position in the file, not by a call graph). ORGAN and the machines built on it use the
+  polynomial sine, so a project with no FASCIA track never reads the copy. `ftl2` is called from FASCIA's dispatch
+  before any reader; the not-ready path clears the flag. **Measured:** the copy costs 2,412 cycles once, on the
+  walk's first block (block 0 ends 206,084 against 203,672).
+- **Two small things on L2_TABLES for before a merge:** `test_v049_nothing_else_in_the_l2_table_span` still only
+  checks the scratch words against the DT2 reader's end; it does not know `FSC_TABLES_L2`, so a later `_OFF` at
+  +0x2000 to +0x29B8 would pass it (test gap; two lines). And `docs/memmap.json` / `memmap-footprint.json` need
+  the span (as report 31 said of the L2 move). I did not run `memmap`: a write into the span by some other object
+  at run time is not excluded by reading.
+- **INC_ONE (stage 5), read:** it changes the code of every walk machine in `fascia.asm`, not only FASCIA's. It is
+  right if `known` is dropped at every label, which the constant-0 form already relies on. The `fascia` step says
+  nothing about ORGAN, SILT, LIGATURE, JUNCTION, CONTOUR, SPALL, STRATA, CONTACT and CHORUS: their own bit-exact
+  steps are the check (the commit says they run next). I started `fascia` on `470f3441`, saw the bell and the snare
+  wires at 0 difference, and stopped it when your own PASS on stage 5b arrived.
+- **What a vibraphone voice costs** (`r32_f78_tip_safe.log`, `r32_f78_f0282450_safe.log`):
+
+  | cycles a block, SAFE, K 1.28 | `c802c79f` | `9c46b1eb` | `470f3441` | `f0282450` |
+  |---|---|---|---|---|
+  | the strike block, from rest | 75,625 | 73,834 | 63,580 | **58,105** (-23 %) |
+  | ringing, exciter still on | 60,420 | 47,264 | 37,430 | **36,187** (-40 %) |
+  | the block a TUNE step lands on | 61,896 | 60,119 | not run | 49,037 |
+
+- **Every audition patch's strike from rest, `470f3441`** (ENTRY 60,000 so all fit; `r32_strikes_tip_safe.log`;
+  the STRIKE word after the strike block, then the ring):
+
+  | strike | ring | patches |
+  |---|---|---|
+  | 61,478 to 63,582 | 37,430 | kalimba, marimba, vibraphone |
+  | 79,411 to 89,363 | 51,361 to 72,983 | tubular bell, wind chimes, plonk membrane, glass bowl, bell tower, tabla, gong morph, tuned kick, wood to glass, snap click, tick on glass, sitar, blown tube, trade bar bell, swell attack |
+  | 105,717 to 117,721 | 64,201 to 89,311 | plasticine, glass harmonica, steel pan, tzfm clank, thump tom, col legno, bowed string, bow scrape, bend coupled drums, water droplet |
+  | 134,552 and 139,747 | 98,212 and 96,536 | water glass, snare wires |
+
+## F82. The first note of a FASCIA slot is asked a constant, and the lean branch's cheaper strike does not reach the player: at `f0282450` one vibraphone is refused from ENTRY 166,400 and fits until 183,100. Sound (a silent track until the load falls or GUARD is OFF); SAFE and OFF; every tree, visible since stage 5
+
+- **Seen** (`--patch 03_vibraphone --every 16 --notes 60,67,74`, constant ENTRY):
+
+  | ENTRY | GUARD | tree | notes started | heard | kills | our part's worst end against HARD |
+  |---|---|---|---|---|---|---|
+  | 166,000 | SAFE | `470f3441` | 5 of 5 | 69 of 72 | 0 | -9,379 |
+  | 168,000 to 190,000 (nine entries) | SAFE | `470f3441` | **0** | 0 | 0 | |
+  | 166,000 | SAFE | `f0282450` | 3 of 3 | 37 of 40 | 0 | -14,854 |
+  | 168,000, 172,000 | SAFE | `f0282450` | **0** | 0 | 0 | |
+  | 172,000 | OFF | `470f3441` | 3 of 3 | 38 of 40 | 0 | -3,469 |
+  | 178,000, 184,000, 196,000 | OFF | `470f3441` | **0** | 0 | 0 | |
+
+- **The test, by the code and confirmed by a trial.** A slot with no strike record is asked `FASCIA_FLOOR`
+  (108,000) on its trigger block against the halfway line (256,252 here). Above ENTRY 112,400 that fails, the
+  strike is kept, and the block after it is asked half (FKEPT_HALF: 54,000): it starts when
+  ENTRY + 35,886 + 54,000 <= 256,252, that is ENTRY <= 166,366. Nothing in that reads what a strike costs. It
+  stands for a strike of 74,876 against HARD, which was the vibraphone's on v0.61 to 1 %.
+  OFF asks floor - P/8 = 24,667 against LIMIT (235,418): ENTRY <= 174,865.
+
+  | tree | the strike | the note fits under HARD until ENTRY | SAFE starts it until | refused though it fits |
+  |---|---|---|---|---|
+  | `c802c79f` | 75,625 | 165,574 | 166,366 | none |
+  | `470f3441` | 63,580 | 177,619 | 166,366 | 11,253 cycles of ENTRY |
+  | `f0282450` | 58,105 | 183,094 | 166,366 | **16,728: 1.33 stock slots on the owner's unit** |
+
+  On the owner's line (ENTRY = 20,700 + 12,620 a stock slot) 12 stock slots are ENTRY 172,140: silent today on
+  every tree, and on `f0282450` the note would end 10,950 under HARD.
+- **Trial (scratch tree only, `470f3441`, `FASCIA_FLOOR = 86_000`, regenerated; `r32_floor86_*.log`):**
+
+  | scene | ENTRY | today | floor 86,000 |
+  |---|---|---|---|
+  | vibraphone, constant | 172,000 | 0 of 3 | 3 of 3, 37 of 40 heard, 0 kills, worst end HARD - 3,379 |
+  | vibraphone, constant | 176,000 | 0 of 3 | 3 of 3, 37 of 40, 0 kills, HARD + 621 |
+  | vibraphone, constant | 178,000 | 0 of 3 | 0 of 3 (predicted edge 177,366) |
+  | tubular bell (strike 85,050), constant | 166,000 | 0 of 3, 1 kill | the same |
+  | tubular bell, constant | 172,000 | by the arithmetic: refused, no kill (not run) | 0 of 3, **1 kill**, worst end HARD + 8,095 (33,487 inside P - TAIL) |
+  | vibraphone, 166,000 then the row's ENTRY from block 30 | 180,000 | by the edge below: 3 of 5, silent after the refused retrigger (run at 178,000: 32 of 72) | 5 of 5, 69 of 72, 0 kills, HARD + 4,530 |
+  | the same | 186,000 | the same | 5 of 5, 67 of 72, **3 kills** (F79's cut strike) |
+
+- **What the table says about a lower constant.** It gives the light patches their notes. A heavy patch's first
+  note in the newly opened band is struck and cut once, then silent as today (one tick more than today). The
+  retrigger's edge moves with it (section 2), past the fit line, so F79's cut strike appears above 177,600 unless
+  F79 is fixed first. And OFF's raise is `max(floor - P/8, 0)`: at a floor of 83,333 or less it is nothing, and
+  OFF then admits every strike with only FASCIA's own deadline checks behind it.
+- **Why a constant cannot be right:** the strikes run from 61,478 to 139,747 (section 1). Today's constant is
+  over three patches (refused though they fit) and under twenty-seven (admitted, then the deadline decides: the
+  bell plays at 160,000 ending HARD + 6,089 with no kill, and at 166,000 is cut once and silent for the run).
+  For those twenty-seven the deadline is already the only real test of a first note.
+- **Fixes for you to weigh:**
+  1. **0 bytes:** `FASCIA_FLOOR` at 2 x (the lightest audition strike - P/32) once the lean strike is final:
+     about 75,000 at `f0282450`. Mind OFF's raise (keep it as its own constant, 0 bytes) and take F79's fix with
+     it. The constant is in the unit's cycles, so a unit with another K is off by that ratio.
+  2. **Stage 2's shape (not built, not sized):** a slot's first note asked the lightest strike against HARD and
+     left to its deadline, as every later note already is through its record; or the expected strike sent with
+     the patch over the link (the ColdFire knows the panel; the strike follows the ring's class in the table
+     above). Either removes `FASCIA_FLOOR` and FKEPT_HALF's half for FASCIA rather than retuning them.
+- **The scene that would hold it:** `fsingle` light rows at K 1.28, TAIL 348,000: the vibraphone alone at ENTRY
+  172,000 starts every note with no kill and ends inside HARD + 2,000; the bell at 172,000 has at most one kill.
+- **Not measured:** LOOSE; the trial on `f0282450`; other K.
+
+## 2. Report 31's Q3 answered: what refuses a retrigger at 178,000
+
+On `c802c79f`, `9c46b1eb` and `470f3441` the retrigger is admitted at 174,000 and refused at 178,000, with
+records of 60,554, 47,396 and 37,572: so the test reads no record. The edge puts what it asks between 63,805 and
+67,805 against HARD; `FASCIA_FLOOR / 2 x 1.25` = 67,500 fits (ENTRY <= 174,300), and with the floor at 86,000 the
+retrigger was admitted at 180,000 and 186,000 as 53,750 predicts (edge 188,050). I did not trace the compare; the
+two edges are the evidence. After the refusal the old voice has ended and every later note is a first note again
+(the record's tag is gone), so the track stays silent: 32 of 72 heard at 178,000 (`r32_ramp_tip_safe.log`).
+
+## 3. F79 and F80 on the newer commits
+
+- **F79 stands, and the record is further from the strike.** `470f3441`: STRIKE := 37,572 on the old voice's last
+  block, the strike block after it costs 63,608 and is asked 28,179 (0.44 of itself). `f0282450`: 36,313 for
+  58,142. Report 31's reproduction (166,000 then 174,000) no longer cuts on `470f3441`: 5 of 5, 69 of 72, 0 kills,
+  because the strike now fits there. The cut window is closed only because the retrigger's constant edge (174,300)
+  lies under the fit line (177,600); any change to `FASCIA_FLOOR` reopens it (the 186,000 row above).
+- **F80 is worse in a tight frame on `f0282450`.** The TUNE step's block is 49,037 against a ring of 36,185
+  (+12,852, as before). One note, ENTRY 166,000 then 198,000 from block 10 (the ring fits with 7,775 under HARD),
+  TUNE 64 to 66 at block 21 (`r32_tune_f0282450_tight.log`): **the step's block is cut by its deadline, CUTFP is
+  set, the cost word reads 67,582, and the note is silent from block 22 to the run's end (128 blocks)**. Report
+  31 saw the block run late uncut and the voice return after 116 blocks; here one click of TUNE ends a held note.
+  The control (no step) was not rerun on this commit; report 31's control played every block.
+
+## The owner's standing asks
+
+1. Nothing new has both passed the gate and held on a unit; no handoff drafted.
+2. The crossing ledger: not reread this pass (unchanged at 09:17 ET when report 30 read it; the same two rows).
+3. S1 and S2 have not landed in RIFT.
+
+## Tools and data
+
+- No new script. `docs/audit/data/r32_*`: every run above.
+- The container was fresh: the SHARC bench rebuilt by the bench's pins (digikit, selache, PyPy) and the owner's
+  stock files, sha256 checked against `manifest.sha256`. Scratch worktrees `rift`, `riftgen` (the lean branch) and
+  `rift61`; the floor trial was made and restored in `rift` only; nothing built; one runner at a time; no helper
+  agents.
+- `35898c9c` on `stab/v0.61` (jlumbre in the default step list) arrived during the pass: read, nothing to check.
+
+## Where this pass stopped, and what comes next
+
+- Findings F1 to F82. Undecided: F75 to F82 (8, the limit: the next pass opens no new area until some are
+  decided).
+- Next: whatever answers reports 30 to 32; the lean branch's later commits (the same four rows: strike, ring,
+  first-note line, the TUNE step); F80's control and OFF on the tip; `memmap` on the lean tip with the new spans;
+  then report 30's list.

@@ -1,0 +1,61 @@
+
+step 3fsingle: a tester's unit (2026-12-11): one FASCIA track, VOICES 1, a note every 8 blocks at a unit-like entry and tail: every note starts where the frame has room for it under HARD; our part ends by P - TAIL (v0.58)
+    track 0 by block: ........
+    track 1 by block: ........
+    MARK0 periodic
+    post f K 1.28 today GUARD SAFE ENTRY 168000: started 0/1, heard 0/8, killed blocks 0, worst end 208084 = P - TAIL -110583
+      b  0  .  end  208084 (-110583) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 0, 'COST': 0, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0} stolen 00000000 voices [] ev [('b', 35363, 205556), ('e', 4837, 208084)]
+      b  1  .  end  206055 (-112612) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 0, 'COST': 0, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0} stolen 00000000 voices [(203118, 441)] ev [('b', 35363, 203118), ('a', 35627, 203559), ('e', 4837, 206055)]
+      b  2 S.  end  205799 (-112868) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 441, 'COST': 441, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0} stolen 00000000 voices [] ev [('b', 35363, 203264), ('e', 4837, 205799)]
+      b  3  .  end  206429 (-112238) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 441, 'COST': 331, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [] ev [('b', 35363, 203886), ('e', 4837, 206429)]
+      b  4  .  end  205815 (-112852) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 441, 'COST': 249, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [] ev [('b', 35363, 203281), ('e', 4837, 205815)]
+      b  5  .  end  205815 (-112852) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 441, 'COST': 249, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [] ev [('b', 35363, 203281), ('e', 4837, 205815)]
+      b  6  .  end  205815 (-112852) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 441, 'COST': 249, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [] ev [('b', 35363, 203281), ('e', 4837, 205815)]
+    track 0 by block: ........
+    track 1 by block: ........
+    MARK0 periodic
+    post f K 1.28 today GUARD SAFE ENTRY 169000: started 0/1, heard 0/8, killed blocks 0, worst end 209084 = P - TAIL -109583
+      b  0  .  end  209084 (-109583) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 0, 'COST': 0, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0} stolen 00000000 voices [] ev [('b', 35363, 206556), ('e', 4837, 209084)]
+      b  1  .  end  207055 (-111612) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 0, 'COST': 0, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0} stolen 00000000 voices [(204118, 441)] ev [('b', 35363, 204118), ('a', 35627, 204559), ('e', 4837, 207055)]
+      b  2 S.  end  206799 (-111868) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 441, 'COST': 441, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0} stolen 00000000 voices [] ev [('b', 35363, 204264), ('e', 4837, 206799)]
+      b  3  .  end  207429 (-111238) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 441, 'COST': 331, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [] ev [('b', 35363, 204886), ('e', 4837, 207429)]
+      b  4  .  end  206815 (-111852) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 441, 'COST': 249, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [] ev [('b', 35363, 204281), ('e', 4837, 206815)]
+      b  5  .  end  206815 (-111852) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 441, 'COST': 249, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [] ev [('b', 35363, 204281), ('e', 4837, 206815)]
+      b  6  .  end  206815 (-111852) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 441, 'COST': 249, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [] ev [('b', 35363, 204281), ('e', 4837, 206815)]
+    track 0 by block: ........
+    track 1 by block: ........
+    MARK0 periodic
+    post f K 1.28 today GUARD SAFE ENTRY 169500: started 0/1, heard 0/8, killed blocks 0, worst end 209584 = P - TAIL -109083
+      b  0  .  end  209584 (-109083) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 0, 'COST': 0, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0} stolen 00000000 voices [] ev [('b', 35363, 207056), ('e', 4837, 209584)]
+      b  1  .  end  207555 (-111112) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 0, 'COST': 0, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0} stolen 00000000 voices [(204618, 441)] ev [('b', 35363, 204618), ('a', 35627, 205059), ('e', 4837, 207555)]
+      b  2 S.  end  207299 (-111368) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 441, 'COST': 441, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0} stolen 00000000 voices [] ev [('b', 35363, 204764), ('e', 4837, 207299)]
+      b  3  .  end  207929 (-110738) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 441, 'COST': 331, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [] ev [('b', 35363, 205386), ('e', 4837, 207929)]
+      b  4  .  end  207315 (-111352) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 441, 'COST': 249, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [] ev [('b', 35363, 204781), ('e', 4837, 207315)]
+      b  5  .  end  207315 (-111352) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 441, 'COST': 249, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [] ev [('b', 35363, 204781), ('e', 4837, 207315)]
+      b  6  .  end  207315 (-111352) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 441, 'COST': 249, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [] ev [('b', 35363, 204781), ('e', 4837, 207315)]
+    track 0 by block: ........
+    track 1 by block: ........
+    MARK0 periodic
+    post f K 1.28 today GUARD SAFE ENTRY 170000: started 0/1, heard 0/8, killed blocks 0, worst end 210084 = P - TAIL -108583
+      b  0  .  end  210084 (-108583) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 0, 'COST': 0, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0} stolen 00000000 voices [] ev [('b', 35363, 207556), ('e', 4837, 210084)]
+      b  1  .  end  208055 (-110612) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 0, 'COST': 0, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0} stolen 00000000 voices [(205118, 441)] ev [('b', 35363, 205118), ('a', 35627, 205559), ('e', 4837, 208055)]
+      b  2 S.  end  207799 (-110868) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 441, 'COST': 441, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0} stolen 00000000 voices [] ev [('b', 35363, 205264), ('e', 4837, 207799)]
+      b  3  .  end  208429 (-110238) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 441, 'COST': 331, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [] ev [('b', 35363, 205886), ('e', 4837, 208429)]
+      b  4  .  end  207815 (-110852) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 441, 'COST': 249, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [] ev [('b', 35363, 205281), ('e', 4837, 207815)]
+      b  5  .  end  207815 (-110852) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 441, 'COST': 249, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [] ev [('b', 35363, 205281), ('e', 4837, 207815)]
+      b  6  .  end  207815 (-110852) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 441, 'COST': 249, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [] ev [('b', 35363, 205281), ('e', 4837, 207815)]
+    track 0 by block: ........
+    track 1 by block: ........
+    MARK0 periodic
+    post f K 1.28 today GUARD SAFE ENTRY 171000: started 0/1, heard 0/8, killed blocks 0, worst end 211084 = P - TAIL -107583
+      b  0  .  end  211084 (-107583) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 0, 'COST': 0, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0} stolen 00000000 voices [] ev [('b', 35363, 208556), ('e', 4837, 211084)]
+      b  1  .  end  209055 (-109612) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 0, 'COST': 0, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0} stolen 00000000 voices [(206118, 441)] ev [('b', 35363, 206118), ('a', 35627, 206559), ('e', 4837, 209055)]
+      b  2 S.  end  208799 (-109868) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 441, 'COST': 441, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0} stolen 00000000 voices [] ev [('b', 35363, 206264), ('e', 4837, 208799)]
+      b  3  .  end  209429 (-109238) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 441, 'COST': 331, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [] ev [('b', 35363, 206886), ('e', 4837, 209429)]
+      b  4  .  end  208815 (-109852) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 441, 'COST': 249, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [] ev [('b', 35363, 206281), ('e', 4837, 208815)]
+      b  5  .  end  208815 (-109852) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 441, 'COST': 249, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [] ev [('b', 35363, 206281), ('e', 4837, 208815)]
+      b  6  .  end  208815 (-109852) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 441, 'COST': 249, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152} stolen 00000000 voices [] ev [('b', 35363, 206281), ('e', 4837, 208815)]
+
+WAVs:
+
+  PASS  (56 s; report: out/waverider/m5_report.json)

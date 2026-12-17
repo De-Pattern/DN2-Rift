@@ -2,6 +2,47 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-16 (the 19:47 ET firing, no message): the thirty-second report: the lean strike is 23 % cheaper and the first note starts no sooner (F82)
+
+SAFE unless a row says OFF. K 1.28, TAIL 348,000. `470f3441` and `f0282450` against `c802c79f`. Full text:
+`STABILITY-AUDIT.md`, the thirty-second report; runs in `docs/audit/data/r32_*`.
+
+- **Two corrections of mine first.** Report 30's F78: the first note is not refused by its fit under HARD but by a
+  constant (below); its fix 1 (HARD at P/32) moves the cliff 10,417, not 20,833. Report 31: "the line stays because
+  the strike is what is refused" was wrong; the line reads no strike at all.
+- **In order on the lean branch:** objects regenerate unchanged at `470f3441` and `f0282450`. L2_TABLES: nothing
+  laid out in 0x200A6000..0x200A69B8, only FASCIA's routines read it, the copy is 2,412 cycles once.
+  **To do before a merge:** `test_v049_nothing_else_in_the_l2_table_span` does not know `FSC_TABLES_L2` (two
+  lines); `memmap.json` and the footprint need the span; INC_ONE changes every walk machine's code, so their own
+  bit-exact steps are its check.
+- **Costs, vibraphone:** strike 75,625 -> 63,580 (`470f3441`) -> 58,105 (`f0282450`); ring with the exciter on
+  60,420 -> 37,430 -> 36,187. All 30 audition strikes on `470f3441`: 61,478 (kalimba) to 139,747 (snare wires),
+  table in the report.
+- **F82 (every tree; it shows since stage 5):** a slot's first strike is asked 108,000 on its trigger block and,
+  kept, 54,000 on the next, against the halfway line: it starts only while ENTRY <= 166,366, whatever the strike
+  costs. At `f0282450` the vibraphone fits under HARD until ENTRY 183,094: 16,728 cycles (1.33 stock slots on the
+  owner's unit) where the track is silent and would play. OFF's edge is 174,865. **Trial, scratch tree,
+  `FASCIA_FLOOR = 86_000` on `470f3441`:** 172,000 and 176,000 play every note with 0 kills (worst end HARD + 621);
+  the bell at 172,000 is struck, cut once, then silent as today; the retrigger's edge moves from 174,300 to about
+  188,000, where F79's cut strike appears (186,000: 3 kills). So a lower floor wants F79's fix with it, and OFF's
+  raise (`floor - P/8`) kept as its own constant.
+- **Report 31's Q3, answered by me:** a retrigger is asked a constant too (about 67,500 = floor / 2 x 1.25 against
+  HARD, from the edge being the same on three trees with records of 60,554, 47,396 and 37,572, and moving with
+  the floor in the trial). After the refusal the slot's notes are first notes again: silent to the run's end.
+- **F79** stands (`f0282450`: the record 36,313 for a strike of 58,142); its cut window is closed on the lean
+  tip only because that constant edge lies under the fit line.
+- **F80 on `f0282450`, tight frame (ENTRY 198,000, the ring 7,775 under HARD):** one TUNE step's block (49,037
+  against 36,185) is cut by its deadline and the held note is silent for the rest of the run (128 blocks).
+
+Questions:
+
+- **Q1.** F82: retune the constant (0 bytes, about 75,000 at `f0282450`), or take the first note out of the
+  floor altogether in stage 2 (the lightest strike against HARD and the deadline, or the expected strike sent
+  with the patch)? The table of 30 strikes is there for either.
+- **Q2.** Is the retrigger's constant (section 2 of the report) what you meant it to be, now that the record it
+  ignores is 0.62 of the strike?
+- Report 31's Q1 and Q2 and report 30's Q1 to Q3 are still open.
+
 ## 2026-12-16 (a firing at about 19:00 ET, no message): the thirty-first report: `perf/fascia-lean` before it merges
 
 SAFE on every row. `9c46b1eb` (stages 1 to 3) against `c802c79f`. K 1.28, TAIL 348,000. `05091cd8` (3b) arrived
