@@ -738,7 +738,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fwhole,fsteal,deadinit,silt4,drel,jlumbre")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jlumbre")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -936,6 +936,8 @@ def main(argv=None):
                                 lambda: step_f23(warm(), sound, machines)),
                                ("fsingle", "a tester's unit (2026-12-11): one FASCIA track, VOICES 1, a note every 8 blocks at a unit-like entry and tail: every note starts where the frame has room for it under HARD; our part ends by P - TAIL (v0.58)",
                                 lambda: step_fsingle(warm(), sound, machines)),
+                               ("fretrig", "the auditor's F79/F83 (2026-12-17): a vibraphone line, VOICES 1, a note every 16 blocks at the owner's unit's K 1.28 and tail 348,000, ENTRY 166,000 then 180,000 from block 30: every note starts, our part ends by P - TAIL",
+                                lambda: step_fretrig(warm(), sound, machines)),
                                ("fwhole", "the auditor's F45 (v0.59): a held FASCIA note whose WHOLE is once too high for the frame (poked to 250,000) sounds again within 64 blocks; our part ends by P - TAIL",
                                 lambda: step_fwhole(warm(), sound, machines)),
                                ("jkept", "the auditor's F46 (v0.59): JUNCTION's CYMBAL and HAT hits start within two blocks at entries where their measured strike fits (K 1.3, TAIL 328,000, SAFE); our part ends by P - TAIL",
@@ -6313,6 +6315,25 @@ def step_csingle(init, sound, machines) -> dict:
     return {"ok": ok_all, "checks": {"every block returns, every buffer finite": ok_all}, "numbers": out}
 
 
+def step_fretrig(init, sound, machines) -> dict:
+    """2026-12-17 (the Stability Auditor's report 34: F79's record on the right block, F83's raise gone for FASCIA): the
+    vibraphone at VOICES 1, a note every 16 blocks, 80 blocks, at the owner's unit's figures (K 1.28, TAIL 348,000):
+    ENTRY 166,000, then 180,000 from block 30 (before the fix the line went silent at the first retrigger there, where
+    it fits). fsingle's checks: every note starts (no cut piece), our part ends by P - TAIL"""
+    env = {"FS_K": "1.28", "FS_TAIL": "348000", "FS_PATCH": "03_vibraphone", "FS_EVERY": "16", "FS_NB": "80",
+           "FS_E": "166000", "FS_RISE": "30:180000", "FS_ALL_TO": "200000"}
+    old = {k: os.environ.get(k) for k in env}
+    os.environ.update(env)
+    try:
+        return step_fsingle(init, sound, machines)
+    finally:
+        for k, v in old.items():
+            if v is None:
+                os.environ.pop(k, None)
+            else:
+                os.environ[k] = v
+
+
 PAIR_PAUSES = True   # fsingle's pair: a pause per snare strike allowed (perf/fascia-lean, 2026-12-17); False: one lag only
 
 
@@ -6371,6 +6392,9 @@ def step_fsingle(init, sound, machines) -> dict:
             base = (b_now["b"] + 1) * P
             sp_ = os.environ.get("FS_SPIKE")       # (debug: "b:E", one busy frame: the stock's part E on block b)
             E_ = int(sp_.split(":")[1]) if sp_ and b_now["b"] == int(sp_.split(":")[0]) else E
+            rs_ = os.environ.get("FS_RISE")        # ("b:E", 2026-12-17, F83: ENTRY E from block b on)
+            if rs_ and b_now["b"] >= int(rs_.split(":")[0]):
+                E_ = int(rs_.split(":")[1])
             m2.poke(r.state, G.MARK0, (base - E_) & 0xFFFFFFFF)
             m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
             m2.poke(r.state, sets, SMg.SETS_MAGIC)
