@@ -1,0 +1,7 @@
+03_vibraphone POS   28->100: today: note   -8.2 dB, moved - unmoved  -20.6 dB | LEAN: note   -8.2 dB, moved - unmoved -300.0 dB
+03_vibraphone MATL  96->30: today: note   -8.2 dB, moved - unmoved  -14.3 dB | LEAN: note   -8.2 dB, moved - unmoved  -14.3 dB
+03_vibraphone DAMP  34->90: today: note   -8.2 dB, moved - unmoved   -8.8 dB | LEAN: note   -8.2 dB, moved - unmoved   -8.8 dB
+03_vibraphone GEOM  64->70: today: note   -8.2 dB, moved - unmoved  -24.6 dB | LEAN: note   -8.2 dB, moved - unmoved  -23.9 dB
+03_vibraphone TUNE  64->66: today: note   -8.2 dB, moved - unmoved   -5.4 dB | LEAN: note   -8.2 dB, moved - unmoved   -5.4 dB
+03_vibraphone COUP  70->0: today: note   -8.2 dB, moved - unmoved   -8.9 dB | LEAN: note   -8.2 dB, moved - unmoved   -8.6 dB
+03_vibraphone LPG   20->100: today: note   -8.2 dB, moved - unmoved  -24.8 dB | LEAN: note   -8.2 dB, moved - unmoved  -24.8 dB

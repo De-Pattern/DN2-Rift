@@ -6304,3 +6304,231 @@ control run never changes it. K 1.3, TAIL 328,000, SAFE, `c802c79f`.
   K 1.28 against the unit's rises; F77's 16,000 cycles (`fprof` on a retrigger under the memory clock; how
   `rec.c` and the frame send a VOICES 1 retrigger); F78's rows on LOOSE; then direction 3 and the long task where
   the fifteenth report left them.
+
+# Thirty-first report, 2026-12-16 from about 19:00 ET (a scheduled firing, no message): `perf/fascia-lean` read and measured before it merges; the retriggered strike is tested a block early (F79); two things LEAN changes in a held note (F80, F81)
+
+Measured on `perf/fascia-lean` `9c46b1eb` (stages 1 to 3; its objects regenerate unchanged) against `stab/v0.61`
+`c802c79f`. **GUARD SAFE on every row** (`--gmode 0`); I ran nothing on OFF this pass. Unit figures: K 1.28, TAIL
+348,000, so HARD is 277,085 and P - TAIL 318,667. The frame mark is periodic. Nothing built; nothing committed
+outside `audit/stability`.
+
+New since the last row: the branch `perf/fascia-lean` (`1b697af4` to `9c46b1eb`, 18:13 to 18:55 ET, and `05091cd8`
+at 19:18 while I measured: stage 3b, **not measured here**, its diff does not touch the lean pass or the guard);
+the bench's `TAKEN-2026-12-16`. Nothing on `stab/*` or `rc/*`; no decision yet on report 30 (F75 to F78 open,
+backlog 4); no reply doc; no question put to me. So this pass is (a) on the branch the build session is working,
+because it changes what a FASCIA voice costs and that is what directions 1 and 2 rest on.
+
+No correction to report 30 this pass.
+
+## The short version
+
+1. **LEAN does what its note says for a ringing voice, and does not move F78's line.** At the unit's figures the
+   vibraphone's ring falls from 60,420 to 47,264 cycles a block (22 % less), and to 31,872 once the exciter ends.
+   The strike block falls from 75,625 to 73,834. A lone vibraphone is still silent at ENTRY 172,000 (0 of 5), as
+   on v0.61, because the strike is what is refused. One stock slot costs 12,620 of ENTRY on the owner's unit; the
+   strike got 1,791 cheaper. Section 1 has where the strike block's cycles go.
+2. **F79, both trees: on a retrigger the guard tests and records "the strike" one block before the strike's
+   cost.** The block after the trigger runs the old voice (ring cost); the block after that costs the strike and
+   is asked 0.75 of the ring. On v0.61 the record is 60,554 for a strike of 75,677; on the lean branch 47,396 for
+   73,870. When ENTRY steps up to 174,000 between notes, the strike block is cut by its deadline on both trees;
+   v0.61 then stays silent for the rest of the run, the lean branch loses the strike block of every note. This is
+   a runner reproduction of a cut retrigger, which F77 did not have.
+3. **F80, lean branch only: a TUNE or GEOM step in a held note costs one block 12,855 cycles more** (v0.61:
+   1,471). At ENTRY 186,000 that one block ends 6,374 past HARD with no deadline cut, and the voice is then left
+   out for 116 blocks (77 ms) although it costs 47,000 and fits. A patch with an LFO on TUNE gets no saving from
+   LEAN at all (every block is a full block).
+4. **F81, lean branch only (model): POS moved in a held note is no longer heard.** Today the move changes the
+   sound by a signal 12 dB under the note; under LEAN the output is identical to the unmoved note until the next
+   strike or TUNE/GEOM move. MATL, DAMP, COUP, LPG, TUNE and GEOM still act.
+5. **Checked and fine:** the objects regenerate unchanged at `9c46b1eb`; the L2 move passes the layout's own
+   checks; the `lean` flag cannot go stale across a body change. One to-do the gate will raise by itself: the
+   memory map's footprint baseline still holds the old addresses.
+
+No unit risk found. The worst block of the pass ends 35,208 cycles before P - TAIL.
+
+## 1. What LEAN saves at the unit's figures, and why F78's line stays
+
+`audit_post.py --patch 03_vibraphone --k 1.28 --tail 348000 --nb 72 --every 16 --notes 60,67,74 --gmode 0`
+(`r31_f78_lean_safe.log`; v0.61's column is report 30's `r30_unit128_tight_rift.log`, the same command):
+
+| a vibraphone voice, cycles a block, SAFE, K 1.28 | `c802c79f` (v0.61) | `9c46b1eb` (lean) | |
+|---|---|---|---|
+| the strike block, from rest | 75,625 | 73,834 | -1,791 |
+| ringing, exciter still on | 60,420 | 47,264 | -13,156 (22 %) |
+| the long ring (exciter ended; block 41 on) | not measured this pass | 31,872 | |
+| the block a TUNE step lands on (section 3) | 61,896 | 60,119 | |
+
+| ENTRY (constant) | tree | notes started | heard blocks of 72 | kills | our part's worst end | against HARD (277,085) |
+|---|---|---|---|---|---|---|
+| 166,000 | `c802c79f` | 5 of 5 | 69 | 0 | 279,742 | +2,657 |
+| 166,000 | `9c46b1eb` | 5 of 5 | 69 | 0 | 277,951 | +866 |
+| 172,000 | `c802c79f` | **0 of 5** | 0 | 0 | 210,420 | |
+| 172,000 | `9c46b1eb` | **0 of 5** | 0 | 0 | 210,420 | |
+| 178,000 | `9c46b1eb` | **0 of 5** | 0 | 0 | 216,420 | |
+
+- F78 as report 30 wrote it stands on the lean branch: from rest the strike must fit, and the strike is 2.4 %
+  cheaper. The owner's line (ENTRY = 20,700 + 12,620 x stock slots) puts the cliff at the same slot count.
+- **Where the strike block goes** (`fprof`, `FPROF_PATCH=03_vibraphone`, before K, `r31_fprof_lean_vib.log`):
+  71,722 against 43,781 for the next block. The 27,941 between them:
+
+  | routine | strike block | next block | the strike's extra |
+  |---|---|---|---|
+  | `body_init` | 8,378 | 0 | 8,378 |
+  | `coeffs` (the full pass for both bodies) | 9,946 | 4,330 | 5,616 |
+  | `exp2` | 4,312 | 348 | 3,964 |
+  | `tab` | 4,128 | 1,118 | 3,010 |
+  | `vgauss` + `vbi` (the draws) | 3,436 | under 350 (below the list) | about 3,100 |
+  | `wr_fsc`, `gen` and the rest | | | about 4,000 |
+
+  `body_init` is the largest single piece: 5,152 instructions and 674 L2 accesses to set up two bodies, part of it
+  zeroing all 24 mode records of each a word at a time. I did not try a smaller one. A strike that costs what a
+  full ringing block costs (about 60,000 at K 1.28) would move F78's cliff by one stock slot; nothing in stages 1
+  to 3 aims at the strike.
+
+## F79. On a retrigger the guard's strike test and strike record fall on the old voice's last block, one block before the strike's cost. Sound (a cut attack; on v0.61 a silent track after it); SAFE; `c802c79f` and `9c46b1eb`; not new with LEAN, LEAN widens it
+
+- **Seen (constant ENTRY 166,000, VOICES 1, a strike every 16 blocks; S is the trigger's block):**
+
+  | block | `c802c79f`: the voice ran | the words after it | `9c46b1eb`: the voice ran | the words after it |
+  |---|---|---|---|---|
+  | S (18) | nothing | WHOLE 60,420 | nothing | WHOLE 47,264 |
+  | S+1 (19) | 60,554 | **STRIKE := 60,554**; COST 45,416 | 47,396 | **STRIKE := 47,396**; COST 35,547 |
+  | S+2 (20) | **75,677** | WHOLE 56,548 | **73,870** | WHOLE 44,261 |
+  | S+3 (21) | 61,787 | | 48,613 | |
+
+  From rest the strike's cost is on S+1 (75,625 at block 3) and STRIKE takes it. On a retrigger S+1 is the old
+  voice's last ringing block; the guard treats it as the strike block (it records it, and FSTRIKE_EASE eases it
+  by a quarter for the next block), and the real strike on S+2 is asked 45,416 (v0.61) or 35,547 (lean): 0.60 and
+  0.48 of what it costs. Only the deadline stands between that block and HARD.
+- **The smallest reproduction** (ENTRY 166,000 until block 30, then the row's ENTRY; strikes at 2, 18, 34, 50, 66;
+  `--e0 166000 --rise 30`; `r31_ramp_*.log`):
+
+  | ENTRY from block 30 | tree | notes started | heard of 72 | kills | what happened | worst end against HARD |
+  |---|---|---|---|---|---|---|
+  | 174,000 | `c802c79f` | 3 of 5 | 34 | 1 | block 36 (S+2) cut at 71,465; WHOLE := 84,849; silent from 37 to the run's end | +5,816 |
+  | 174,000 | `9c46b1eb` | 5 of 5 | 69 | **3** | blocks 36, 52, 68 (each S+2) cut at 69,650; the voice plays on from the block after | +4,007 |
+  | 178,000 | `c802c79f` | 3 of 5 | 32 | 0 | the retrigger at 34 refused; the old voice silent from 35 | |
+  | 178,000 | `9c46b1eb` | 3 of 5 | 32 | 0 | the same | |
+  | 184,000 | both | 2 or 3 of 5 | 28, 32 | 0 | the same | |
+
+  At a constant 172,000 nothing starts (section 1), so this window (rest strike refused, retrigger let in and
+  cut) is only reached by a note that started when the frame had room: stock tracks coming in under a FASCIA
+  line. I bracketed its top between 174,000 and 178,000 on both trees and did not find which test sets it (it is
+  the same on both, so it is not the record).
+- **Why LEAN widens it:** the record on S+1 is the ring's cost. On v0.61 that is 80 % of the strike; on the lean
+  branch 64 %, and 43 % once a note is retriggered after its exciter has ended (31,872 against 73,870; not run).
+- **Against F77** (the unit cut 8 of 13 retriggers with nothing else playing; the runner cut none at 160,000):
+  this is the same symptom with a cause the runner shows. It does not explain the unit's 95,000-cycle retrigger
+  block; that gap is still open. A harness limit may remain in how the runner sends a VOICES 1 retrigger.
+- **Fix, for the build session to weigh (not built, bytes estimated):** when a FASCIA slot is struck while its
+  voice sounds, the guard's strike block is S+2, not S+1: no record and no FSTRIKE_EASE on S+1, and S+2 tested at
+  the slot's STRIKE as a strike from rest is. One flag bit a slot and about 8 instructions in the walk's `before`
+  and `after` (about 50 bytes of `fascia.asm`; it has 734 free after stage 3). The other way is report 29's Q1
+  (end the old voice with a fade on S so the new strike is S+1), which you deferred to stage 2; this finding is a
+  second reason for it.
+- **The scene that would hold it:** an `fsingle` row: the vibraphone every 16 blocks at ENTRY 166,000, ENTRY
+  174,000 from block 30; assert no kill on any S+2 and STRIKE within 10 % of the strike from rest.
+
+## F80. LEAN: a TUNE or GEOM step in a held note is a full block, 12,855 cycles over the ring, with no strike to announce it; one step leaves a fitting voice out for 77 ms. Sound; SAFE; `9c46b1eb` only
+
+- **Measured** (`--every 400`, one note; `--panel2 TUNE=66 --swap 21`: TUNE 64 to 66 at block 21;
+  `r31_tune_*.log`):
+
+  | tree | ENTRY | block 20 | block 21 (the step) | block 22 | heard |
+  |---|---|---|---|---|---|
+  | `c802c79f` | 166,000 | 60,425 | 61,896 (+1,471) | 60,420 | every block |
+  | `9c46b1eb` | 166,000 | 47,267 | **60,119 (+12,855)** | 47,264 | every block |
+  | `9c46b1eb` | 166,000 to block 10, then 183,000 | 47,267 | 60,119; our part ends 280,459 (**HARD + 3,374, not cut**) | 47,264 | every block |
+  | `9c46b1eb` | 166,000 to block 10, then 186,000 | 47,267 | 60,119; our part ends 283,459 (**HARD + 6,374, not cut**) | left out | **silent from block 22 to 137 (116 blocks, 77 ms)**, back at 138 |
+  | `9c46b1eb`, no step (control) | the same two | | | | every block |
+
+- **Why not cut:** the voice's last deadline check is at 275,296, under the line; the 8,163 cycles of its post
+  stage run after it. That is the known shape of the deadline (reports 11 to 13), 35,208 inside P - TAIL here.
+- **Why 116 blocks:** WHOLE takes the step block (58,853); the voice no longer fits by 2,900 and is left out; it
+  rests, and a voice back from a rest is asked WHOLE x 1.5 (RETURN_MARGIN). WHOLE falls 1/256 a block and has to
+  reach 37,424 before 1.5 x WHOLE fits; the voice's true cost is 47,371 the block it returns. WHOLE does fall on
+  left-out blocks (direction 2 holds here); the wait is the return margin applied to a one-block figure.
+- **What reaches it on a unit:** a ringing FASCIA note in a frame with less than about 13,000 cycles to spare,
+  and one click of TUNE or GEOM, a parameter lock, or an LFO's first step on either. On v0.61 the same voice
+  would not be sounding in that frame at all (60,420 does not fit at 186,000), so LEAN is still the better tree
+  there; the finding is the hole after the step.
+- **And the saving it gives up:** a patch with an LFO or slide on TUNE moves the pitch every block, so every
+  block is a full block: such a patch rings at about 60,000, not 47,000.
+- **Fix to try (a model change inside LEAN, not built):** a TUNE move needs no full block. The lean pass already
+  takes f0 new every block; what it keeps (rg, the shape and its gain) depends on GEOM, POS and TILT, not on
+  f0. So: `full` on a GEOM move only; on a TUNE move the lean pass, then `retune()`. One thing to mind:
+  `_coeffs_lean` sets `prev` to this block's `(s2, sw)`, and `retune()` needs the block before's. About 4
+  instructions (the pitch compare split in two). It would also make TUNE vibrato lean. It needs its own likeness
+  run and `test_lean_both_ways_bit_exact` with a TUNE move in it.
+- **Without that:** the smallest guard-side change is not to let a block whose `lfull` was set by a retune into
+  WHOLE (the slew already keeps a strike's overlap out; this is the same case), about 3 instructions.
+- **The scene that would hold it:** `fsingle`: one vibraphone, ENTRY 166,000 then 186,000, TUNE stepped at block
+  21; assert the voice is heard on at least 55 of the next 60 blocks.
+- **Not measured:** eight voices on one track stepped together (each is checked by its own deadline, so I expect
+  cuts on the later voices, not a late frame); GEOM; OFF.
+
+## F81. LEAN: POS moved in a held note is not heard until the next strike or TUNE/GEOM move. Sound (a knob, lock or LFO that does nothing while a note rings); the model, so every build with LEAN on; `9c46b1eb`
+
+- **Measured in the model** (`scripts/audit_lean_knob.py`, new: note 60, the knob stepped at block 100, blocks
+  110 to 400; the level of "moved minus unmoved"; `r31_lean_knob_vibraphone.txt`):
+
+  | knob stepped | today (`LEAN = False`) | LEAN |
+  |---|---|---|
+  | POS 28 to 100 | -20.6 dB (the note: -8.2 dB) | **nothing (identical samples)** |
+  | MATL 96 to 30 | -14.3 dB | -14.3 dB |
+  | DAMP 34 to 90 | -8.8 dB | -8.8 dB |
+  | COUP 70 to 0 | -8.9 dB | -8.6 dB |
+  | LPG 20 to 100 | -24.8 dB | -24.8 dB |
+  | GEOM 64 to 70 | -24.6 dB | -23.9 dB |
+  | TUNE 64 to 66 | -5.4 dB | -5.4 dB |
+
+- **Why:** `amp` (the mode's shape from POS and TILT, times its gain) is kept from the last full block, and `b =
+  amp x sw` is what body B's input from body A goes through for as long as the note rings (the vibraphone has
+  COUP 70). The fascia-lean note says amp is "the strike's shape x gain"; it does not say the knob stops acting.
+  TILT I did not test (it is not a panel knob by that name).
+- **The DSP equals the model**, so no test fails; the likeness table compares notes with no knob moving.
+- **Fix:** either accept it and write it in the note and the manual (the owner's rule: close enough in sound, his
+  ears), or a full block when POS or TILT moved (two compares, about 6 instructions), which then carries F80's
+  step for an LFO on POS. Recomputing amp for the due quarter of the modes costs the `sin` and `exp2` the stage
+  saved. I would ask the owner with a render pair: a held vibraphone with an LFO on POS, today and LEAN.
+
+## 2. (a) What I checked on `9c46b1eb` and found in order
+
+- **The objects regenerate unchanged** (the six generators and `gen_waverider_sharc.py --assemble` in a clean
+  worktree: no diff).
+- **The L2 move** (fascia.asm 0x200BB800 to 0x200BB400, mverb's lane 0 0x200B7800 to 0x200B7400, its save area
+  0x200B7700 to 0x200B7300): the layout's own checks cover each neighbour (lane 0's 16 KB ends at fascia.asm;
+  perc.asm's end + 128 B is 0x200B722A, 214 bytes under the save area; mverb.asm and route.asm keep their 256).
+  No address in `src`, `scripts`, `csrc` or `test` names the old places.
+- **`docs/memmap-footprint.json` still lists 0x200b7700..0x200b7774 and 0x200b7800..0x200bb800** for mverb. The
+  gate's `memmap` step should refuse the new spans until they are reviewed and the baseline rewritten; I did not
+  run it. Worth doing before the branch merges, with fascia.asm's first KB now where lane 0's last KB was.
+- **The `lean` flag** is cleared by the body's init, which is the only place `kind` and `split` are written, so a
+  kept rg, q or amp cannot be read by a split body. Not poked. The kept q is rewritten every fourth block; a
+  kept rg or amp lasts until the next full block, as a mode's y and d do.
+- **QUIET_STRIKE and FAST_GLUE:** read only. The flush and the peak scan compare magnitudes as bits, which orders
+  a NaN above every number, so a non-finite mode still reads as the largest; I did not run the sanitizer scene.
+- **Not run:** `fascia`, `fsingle`, `stress`, `soak`, `memmap` on the branch; anything on `05091cd8`.
+
+## The owner's standing asks
+
+1. Nothing new has both passed the gate and held on a unit; no handoff drafted. F79 would be DN2 mk2's too only
+   if its FASCIA-like walk records a strike the same way; not read.
+2. The crossing ledger is unchanged since report 30 read it (09:17 ET); the same two rows are open.
+3. S1 and S2 have not landed in RIFT.
+
+## Tools and data
+
+- `scripts/audit_lean_knob.py` (new, read-only, the model alone under CPython).
+- `docs/audit/data/r31_*`: the runs above. `audit_post.py` is unchanged.
+- The container was fresh: the SHARC bench rebuilt from the bench's `emulator/bundles/` and the owner's stock
+  files, sha256 checked. Scratch worktrees `rift` and `riftgen` (`9c46b1eb`) and `rift61` (`c802c79f`), nothing
+  of them committed; nothing built; one runner at a time; no helper agents.
+
+## Where this pass stopped, and what comes next
+
+- Findings F1 to F81. Undecided: F75 to F81 (7; the limit is 8, so the next pass opens no new area unless some
+  are decided).
+- Next: whatever answers this report and report 30; `05091cd8` and whatever follows it on the branch (the
+  `read_frame` rewrite first: it is the knobs' scaling); F79's top edge (which test refuses at 178,000); F79 with
+  a retrigger after the exciter has ended; F80 on OFF and with eight voices; then report 30's list.

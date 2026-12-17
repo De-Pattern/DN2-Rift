@@ -2,6 +2,40 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-16 (a firing at about 19:00 ET, no message): the thirty-first report: `perf/fascia-lean` before it merges
+
+SAFE on every row. `9c46b1eb` (stages 1 to 3) against `c802c79f`. K 1.28, TAIL 348,000. `05091cd8` (3b) arrived
+while I measured: not measured.
+
+- **In order on `9c46b1eb`:** the objects regenerate unchanged; the L2 move passes the layout's checks (perc.asm's
+  end + 128 B is 214 bytes under mverb's save area); `lean` is cleared by the only code that sets `kind` and
+  `split`. **To do before a merge:** `docs/memmap-footprint.json` still holds 0x200b7700..74 and
+  0x200b7800..0x200bb800; the `memmap` step needs its review and a new baseline.
+- **The saving at the unit's figures:** ring 60,420 -> 47,264 (exciter on), 31,872 after it; the strike 75,625 ->
+  73,834. **F78's line does not move** (172,000: 0 of 5 on both trees): the strike is what is refused. `fprof` on
+  the strike block: `body_init` 8,378, the full `coeffs` +5,616, `exp2` +3,964, `tab` +3,010, the draws +3,100.
+- **F79 (both trees; a reproduction of a cut retrigger):** on a VOICES 1 retrigger the guard records and eases
+  "the strike" on S+1, which is the old voice's last block (60,554 on v0.61, 47,396 lean); the strike's cost is on
+  S+2 (75,677, 73,870), asked 0.60 and 0.48 of itself. ENTRY 166,000 then 174,000 from block 30: S+2 is cut by
+  its deadline; v0.61 is then silent to the run's end (WHOLE 84,849), lean loses the strike block of every note.
+  Fix to weigh: the strike block of a slot struck while sounding is S+2 (about 8 instructions, not built), or
+  report 29's Q1.
+- **F80 (lean only):** a TUNE step in a held note is a full block: +12,855 cycles (v0.61 +1,471). At 186,000 the
+  block ends HARD + 6,374 uncut and the voice is left out 116 blocks (WHOLE 58,853 x 1.5 on its return), costing
+  47,000 all the while. An LFO on TUNE makes every block full. Try: `full` on a GEOM move only; a TUNE move takes
+  the lean pass and `retune()` (mind `prev`).
+- **F81 (lean only, the model):** POS moved in a held note changes nothing until the next strike or retune
+  (today: a difference 12 dB under the note). `scripts/audit_lean_knob.py`.
+
+Questions:
+
+- **Q1.** F79: is S+1 running the old voice the walk's intent for a VOICES 1 retrigger (CLICKLESS's block), or
+  the runner's way of sending the trigger? If the unit does the same, the fix belongs before v0.61's gate, since
+  it is on `c802c79f` too.
+- **Q2.** F81: accept and document, or a render pair for the owner (a held vibraphone, LFO on POS)?
+- **Q3.** What refuses a retrigger at 178,000 on both trees with records of 60,554 and 47,396? I could not name
+  the test; if you know it in one line it saves a pass.
+
 ## 2026-12-16 (the 13:47 ET firing, no message): the thirtieth report: the owner's calibration run read against the runner; your question on the type-change charge
 
 SAFE unless said. `c802c79f` and `d4c45f6c` (0.60-t2's source). The unit's figures: K 1.28, TAIL 348,000.
