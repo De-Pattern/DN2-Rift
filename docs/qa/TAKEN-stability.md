@@ -280,3 +280,13 @@ fascia, dcrush, dstrike, dkept, dstress, junction, drel, dhold, dtail, fwhole, f
 | Report 33: `fsingle`'s pair once more at K 1.28, TAIL 348,000 | **taken** (runner only) with the next runner change | test gap |
 | Report 32: `test_v049` and memmap don't know `FSC_TABLES_L2` | **taken**: test (`perf/fascia-lean`); the footprint from a full memmap run of every gate part on the lean tree (running, `/home/claude/lean/l3.sh`) | gate step |
 | Report 33: the crossing ledger's L2-tables row | answer: the lean branch's `L2_TABLES` copies FASCIA's tables and the walk's sine to L2 once (`fbee4ec4`) | |
+
+## Report 34 (2026-12-17 00:25 ET firing; decided 2026-12-17 08:00 ET, on `perf/fascia-lean-f79`)
+
+| item | decision | why |
+|---|---|---|
+| F79's fix (trials 1 and 2) | **taken** (`3a688176`): `F79_STRUCK` (FP.strike sets FSTRUCKW 0x200a7444; gafter's struck() reads and clears it for FASCIA's stamp) and the measured record asked against HARD (fascia_floor, without the MAX: HARD is never under LIMIT) | the auditor's rows: clean at 166,000 and 174,000; the pair's cut snare refused, the vibraphone kept |
+| F83 the floor - P/8 raise on FASCIA's trigger block, every mode | **taken, wider than trial 3** (`F83_NO_RAISE`): no raise for FASCIA in any mode, OFF included: FASCIA's record decides and its in-voice deadline checks cut an under-guess, so OFF's promise (no strike runs past the frame's end) is kept by the deadline. This also answers the report's OFF row (OFF asked the floor whatever the record said) | it saves the raise's bytes instead of spending 28 |
+| The room (126 bytes wanted, 24 free) | paid by: fade_lasts back to two samples a pass (count in R10), the walk's last type test an unconditional jump (FSC_FIRST tested FASCIA first), the flushes out of `alive()`. fascia.asm 162,554 (6 under the span's limit). No rule retired | |
+| The scene that holds it | **taken**: runner `fretrig` (into the gate's list): the vibraphone every 16 blocks, K 1.28, TAIL 348,000, ENTRY 166,000 then 180,000 from block 30 | |
+| The size table (section 3) | noted for stage 2's pricing | |
