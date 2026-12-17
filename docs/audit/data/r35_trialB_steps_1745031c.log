@@ -1,0 +1,78 @@
+
+step 3fstress: sixteen FASCIA voices, the clock made to move (v0.45)
+    fstress A (20_snare_wires): {'ok': True, 'skips': 300, 'our_end_over_P': 0.518, 'newest_heard': 1.0, 'finite': True, 'instructions_per_block': 286599}
+    fstress B (29_water_droplet_vibe): {'ok': True, 'skips': 176, 'our_end_over_P': 0.795, 'newest_heard': 1.0, 'finite': True, 'instructions_per_block': 281990}
+  PASS  every block of A and B returns
+  PASS  our voices done by 0.8 of the frame (the guard's limit holds)
+  PASS  with time short, voices are left out and counted
+  PASS  the newest note heard in most blocks (newest first)
+  PASS  every buffer finite
+
+step 3fsingle: a tester's unit (2026-12-11): one FASCIA track, VOICES 1, a note every 8 blocks at a unit-like entry and tail: every note starts where the frame has room for it under HARD; our part ends by P - TAIL (v0.58)
+    fsingle ENTRY 60000: started 8/8, cut pieces 0, worst end 179775 (limit 338667)
+    fsingle ENTRY 100000: started 8/8, cut pieces 0, worst end 219775 (limit 338667)
+    fsingle ENTRY 118000: started 8/8, cut pieces 0, worst end 237775 (limit 338667)
+    fsingle ENTRY 126000: started 8/8, cut pieces 0, worst end 245775 (limit 338667)
+    fsingle ENTRY 160000: started 8/8, cut pieces 0, worst end 279847 (limit 338667)
+    fsingle ENTRY 100000 after a heavy strike: started 7/7, cut pieces 0, worst end 275129 (limit 338667)
+    fsingle ENTRY 118000 after a heavy strike: started 7/7, cut pieces 0, worst end 293129 (limit 338667)
+    fsingle ENTRY 118700 after a heavy strike: started 7/7, cut pieces 0, worst end 293829 (limit 338667)
+    fsingle ENTRY 125000 after a heavy strike: started 7/7, cut pieces 0, worst end 300129 (limit 338667)
+    fsingle ENTRY 118700 snare wires on every strike: started 7/7, cut pieces 0, worst end 294388 (limit 338667)
+    fsingle ENTRY 118700 snare wires on every strike, HARD and TUNE moving: started 7/7, cut pieces 0, worst end 294454 (limit 338667)
+    fsingle ENTRY 118700 snare wires on every strike, HARD locked by turns: started 7/7, cut pieces 0, worst end 294528 (limit 338667)
+    pair: the vibraphone paused 0 of 57 blocks beside the snare; heard 16 of 16 after it
+    fsingle ENTRY 118700 snare wires on every strike beside a held vibraphone: started 7/7, cut pieces 0, worst end 295288 (limit 338667)
+  PASS  ENTRY 60000: our part ends by P - TAIL on every block (worst 179775)
+  PASS  ENTRY 60000: every note starts (8 of 8)
+  PASS  ENTRY 100000: our part ends by P - TAIL on every block (worst 219775)
+  PASS  ENTRY 100000: every note starts (8 of 8)
+  PASS  ENTRY 118000: our part ends by P - TAIL on every block (worst 237775)
+  PASS  ENTRY 118000: every note starts (8 of 8)
+  PASS  ENTRY 126000: our part ends by P - TAIL on every block (worst 245775)
+  PASS  ENTRY 126000: every note starts (8 of 8)
+  PASS  ENTRY 160000: our part ends by P - TAIL on every block (worst 279847)
+  PASS  ENTRY 100000 after a heavy strike: our part ends by P - TAIL on every block (worst 275129)
+  PASS  ENTRY 100000 after a heavy strike: every note starts (7 of 7)
+  PASS  ENTRY 118000 after a heavy strike: our part ends by P - TAIL on every block (worst 293129)
+  PASS  ENTRY 118000 after a heavy strike: every note starts (7 of 7)
+  PASS  ENTRY 118700 after a heavy strike: our part ends by P - TAIL on every block (worst 293829)
+  PASS  ENTRY 118700 after a heavy strike: every note starts (7 of 7)
+  PASS  ENTRY 125000 after a heavy strike: our part ends by P - TAIL on every block (worst 300129)
+  PASS  ENTRY 125000 after a heavy strike: every note starts (7 of 7)
+  PASS  ENTRY 118700 snare wires on every strike: our part ends by P - TAIL on every block (worst 294388)
+  PASS  ENTRY 118700 snare wires on every strike: no note is a cut piece (0 of 7)
+  PASS  ENTRY 118700 snare wires on every strike, HARD and TUNE moving: our part ends by P - TAIL on every block (worst 294454)
+  PASS  ENTRY 118700 snare wires on every strike, HARD and TUNE moving: no note is a cut piece (0 of 7)
+  PASS  ENTRY 118700 snare wires on every strike, HARD locked by turns: our part ends by P - TAIL on every block (worst 294528)
+  PASS  ENTRY 118700 snare wires on every strike, HARD locked by turns: no note is a cut piece (0 of 7)
+  PASS  ENTRY 118700 snare wires on every strike beside a held vibraphone: our part ends by P - TAIL on every block (worst 295288)
+  PASS  ENTRY 118700 snare wires on every strike beside a held vibraphone: no note is a cut piece (0 of 7)
+  PASS  ENTRY 118700 snare wires on every strike beside a held vibraphone: the vibraphone's every block as alone (lag 1) or paused (silent), after the first strike's ([])
+  PASS  ENTRY 118700 snare wires on every strike beside a held vibraphone: the paused vibraphone is heard again once the snare stops (16 of 16 blocks)
+
+step 3fretrig: the auditor's F79/F83 (2026-12-17): a vibraphone line, VOICES 1, a note every 16 blocks at the owner's unit's K 1.28 and tail 348,000, ENTRY 166,000 then 180,000 from block 30: every note starts, our part ends by P - TAIL
+    fsingle ENTRY 166000: started 5/5, cut pieces 0, worst end 276203 (limit 318667)
+  PASS  ENTRY 166000: our part ends by P - TAIL on every block (worst 276203)
+  PASS  ENTRY 166000: every note starts (5 of 5)
+
+step 3gfloor: the strike floor through LOOSE and OFF, a FASCIA note (RIFT v0.41)
+    gfloor mode 1 room 80000 at 4 strike 4: {'ok': True, 'halt': None, 'skips': 1, 'kept': 1}
+    gfloor mode 0 room 80000 at 4 strike 4: {'ok': True, 'halt': None, 'skips': 1, 'kept': 1}
+    gfloor mode 1 room 140000 at 4 strike 4: {'ok': True, 'halt': None, 'skips': 0, 'kept': 0}
+    gfloor mode 1 room 80000 at 4 strike 4: {'ok': True, 'halt': None, 'skips': 1, 'kept': 0}
+    gfloor mode 2 room 18000 at 4 strike 4: {'ok': True, 'halt': None, 'skips': 1, 'kept': 1}
+    gfloor mode 2 room 18000 at 8 strike 2: {'ok': True, 'halt': None, 'skips': 0, 'kept': 0}
+    gfloor mode 0 room 18000 at 8 strike 2: {'ok': True, 'halt': None, 'skips': 1, 'kept': 0}
+  PASS  every run returns every block
+  PASS  (a) LOOSE, 80,000 of room: the struck FASCIA note left out and kept
+  PASS  (a) SAFE decides the same (LOOSE eases no floor)
+  PASS  (a) the control: 140,000 of room plays it
+  PASS  (a) the kept note sounds on the blocks after
+  PASS  (b) OFF, 18,000 of room: a FASCIA strike left out and kept
+  PASS  (b) OFF, the same room: a sounding FASCIA voice plays
+  PASS  (b) the control: SAFE leaves that sounding voice out
+
+WAVs:
+
+  PASS  (1227 s; report: out/waverider/m5_report.json)

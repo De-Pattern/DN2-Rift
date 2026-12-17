@@ -181,10 +181,12 @@ def step_aud_post(init, sound, machines):
             if getattr(G, "CUTFP", 0):         # (2026-12-16, report 29: the patch fingerprints, raw: the panel this slot's voice
                 _W["CUTFP"] = G.CUTFP + 4 * _pt  # was last cut on (v0.61 WIP: or left out on), the one it was last struck with
                 _W["SFP"] = G.SFP + 4 * _pt
+            if getattr(G, "FSTRUCKW", 0):      # (2026-12-17, report 35: F79's "struck this block" word, one for the walk, raw)
+                _W["FSTRUCK"] = G.FSTRUCKW
             rows[b]["gw"] = {k_: m2.word(r.state, v_) or 0 for k_, v_ in _W.items()}
             for w_, pb_, pv_ in a.get("poke", []):
                 if pb_ == b:
-                    m2.poke(r.state, _W[w_], pv_ if w_ in ("PEAK", "CUTFP", "SFP") else (pv_ | (G.FTAG << G.STRIKE_SHIFT)) if w_ == "STRIKE" else (pv_ | ((a.get("poke_stamp") or G.FSTAMP) << G.STAMP_SHIFT)))
+                    m2.poke(r.state, _W[w_], pv_ if w_ in ("PEAK", "CUTFP", "SFP", "FSTRUCK") else (pv_ | (G.FTAG << G.STRIKE_SHIFT)) if w_ == "STRIKE" else (pv_ | ((a.get("poke_stamp") or G.FSTAMP) << G.STAMP_SHIFT)))
             if a.get("oafill"):                # --oafill X: the shared scratch array OA holds X before the block (as a
                 import struct as _s2             # louder voice on another track would leave it); emulator memory only
                 from dnfw.fascia import program as _FP2

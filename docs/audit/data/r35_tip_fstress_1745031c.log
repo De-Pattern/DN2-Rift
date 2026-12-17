@@ -1,0 +1,13 @@
+
+step 3fstress: sixteen FASCIA voices, the clock made to move (v0.45)
+    fstress A (20_snare_wires): {'ok': True, 'skips': 300, 'our_end_over_P': 0.518, 'newest_heard': 1.0, 'finite': True, 'instructions_per_block': 286558}
+    fstress B (29_water_droplet_vibe): {'ok': True, 'skips': 176, 'our_end_over_P': 0.795, 'newest_heard': 1.0, 'finite': True, 'instructions_per_block': 281949}
+  PASS  every block of A and B returns
+  PASS  our voices done by 0.8 of the frame (the guard's limit holds)
+  PASS  with time short, voices are left out and counted
+  PASS  the newest note heard in most blocks (newest first)
+  PASS  every buffer finite
+
+WAVs:
+
+  PASS  (96 s; report: out/waverider/m5_report.json)

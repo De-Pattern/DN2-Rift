@@ -1,0 +1,48 @@
+
+step 3fretrig: the auditor's F79/F83 (2026-12-17): a vibraphone line, VOICES 1, a note every 16 blocks at the owner's unit's K 1.28 and tail 348,000, ENTRY 166,000 then 180,000 from block 30: every note starts, our part ends by P - TAIL
+    fsingle ENTRY 166000: started 5/5, cut pieces 0, worst end 276204 (limit 318667)
+  PASS  ENTRY 166000: our part ends by P - TAIL on every block (worst 276204)
+  PASS  ENTRY 166000: every note starts (5 of 5)
+
+step 3gmode: the GUARD setting (SAFE, LOOSE, OFF) and the walk's cost stamps (RIFT v0.31)
+    gmode (1398031954, 0) None: {'ok': True, 'halt': None, 'skips': 63, 'mode': 0, 'end': 0.722, 'finite': True, 'rendered': 112, 'per_block': [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 8, 8, 8, 8, 8]}
+    gmode None None: {'ok': True, 'halt': None, 'skips': 63, 'mode': 0, 'end': 0.722, 'finite': True, 'rendered': 112, 'per_block': [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 8, 8, 8, 8, 8]}
+    gmode (1398031955, 2) None: {'ok': True, 'halt': None, 'skips': 63, 'mode': 0, 'end': 0.722, 'finite': True, 'rendered': 112, 'per_block': [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 8, 8, 8, 8, 8]}
+    gmode (1398031954, 3) None: {'ok': True, 'halt': None, 'skips': 63, 'mode': 3, 'end': 0.722, 'finite': True, 'rendered': 112, 'per_block': [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 8, 8, 8, 8, 8]}
+    gmode (1398031954, 1) None: {'ok': True, 'halt': None, 'skips': 59, 'mode': 1, 'end': 0.722, 'finite': True, 'rendered': 112, 'per_block': [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 8, 8, 8, 8, 8]}
+    gmode (1398031954, 2) None: {'ok': True, 'halt': None, 'skips': 114, 'mode': 2, 'end': 0.664, 'finite': True, 'rendered': 112, 'per_block': [0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 8, 8, 8, 8, 8]}
+    gmode (1398031954, 0) 84086080: {'ok': True, 'halt': None, 'skips': 13, 'mode': 0, 'end': 0.421, 'finite': True, 'rendered': 0, 'per_block': [0, 0, 0, 0, 0, 0, 0, 0, 0]}
+    gmode (1398031954, 1) 84086080: {'ok': True, 'halt': None, 'skips': 13, 'mode': 1, 'end': 0.421, 'finite': True, 'rendered': 0, 'per_block': [0, 0, 0, 0, 0, 0, 0, 0, 0]}
+    gmode (1398031954, 2) 84086080: {'ok': True, 'halt': None, 'skips': 11, 'mode': 2, 'end': 0.627, 'finite': True, 'rendered': 0, 'per_block': [0, 0, 0, 0, 0, 0, 0, 0, 0]}
+    gmode (1398031954, 0) 16977216: {'ok': True, 'halt': None, 'skips': 11, 'mode': 0, 'end': 0.627, 'finite': True, 'rendered': 0, 'per_block': [0, 0, 0, 0, 0, 0, 0, 0, 0]}
+    gmode (1398031954, 0) 4294967295: {'ok': True, 'halt': None, 'skips': 11, 'mode': 0, 'end': 0.627, 'finite': True, 'rendered': 0, 'per_block': [0, 0, 0, 0, 0, 0, 0, 0, 0]}
+  PASS  every block returns, every buffer finite, under each setting
+  PASS  GMODE as the words say (SAFE 0 for none, a wrong magic, a 3)
+  PASS  no words, a wrong magic, a 3: SAFE bit for bit
+  PASS  SAFE leaves voices out on this load (the control)
+  PASS  our voices end inside the frame (SAFE, LOOSE by 0.8; OFF by 0.95)
+  PASS  the voices struck together: LOOSE leaves out no more than SAFE (fewer without BUDGET_STRIKE), OFF fewer than LOOSE, each running further into the frame
+  PASS  OFF still ends inside the frame (by 0.95) with all sixteen struck
+  PASS  a cost JUNCTION measured speaks: more voices left out than with FASCIA's cost or garbage (none)
+  PASS  FASCIA's cost and garbage alike: neither speaks for JUNCTION
+
+step 3gfloor: the strike floor through LOOSE and OFF, a FASCIA note (RIFT v0.41)
+    gfloor mode 1 room 80000 at 4 strike 4: {'ok': True, 'halt': None, 'skips': 1, 'kept': 1}
+    gfloor mode 0 room 80000 at 4 strike 4: {'ok': True, 'halt': None, 'skips': 1, 'kept': 1}
+    gfloor mode 1 room 140000 at 4 strike 4: {'ok': True, 'halt': None, 'skips': 0, 'kept': 0}
+    gfloor mode 1 room 80000 at 4 strike 4: {'ok': True, 'halt': None, 'skips': 1, 'kept': 0}
+    gfloor mode 2 room 18000 at 4 strike 4: {'ok': True, 'halt': None, 'skips': 0, 'kept': 0}
+    gfloor mode 2 room 18000 at 8 strike 2: {'ok': True, 'halt': None, 'skips': 0, 'kept': 0}
+    gfloor mode 0 room 18000 at 8 strike 2: {'ok': True, 'halt': None, 'skips': 1, 'kept': 0}
+  PASS  every run returns every block
+  PASS  (a) LOOSE, 80,000 of room: the struck FASCIA note left out and kept
+  PASS  (a) SAFE decides the same (LOOSE eases no floor)
+  PASS  (a) the control: 140,000 of room plays it
+  PASS  (a) the kept note sounds on the blocks after
+  FAIL  (b) OFF, 18,000 of room: a FASCIA strike left out and kept
+  PASS  (b) OFF, the same room: a sounding FASCIA voice plays
+  PASS  (b) the control: SAFE leaves that sounding voice out
+
+WAVs:
+
+  FAIL  (412 s; report: out/waverider/m5_report.json)

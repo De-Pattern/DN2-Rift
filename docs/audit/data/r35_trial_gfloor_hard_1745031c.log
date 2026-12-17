@@ -1,0 +1,21 @@
+
+step 3gfloor: the strike floor through LOOSE and OFF, a FASCIA note (RIFT v0.41)
+    gfloor mode 1 room 80000 at 4 strike 4: {'ok': True, 'halt': None, 'skips': 1, 'kept': 1}
+    gfloor mode 0 room 80000 at 4 strike 4: {'ok': True, 'halt': None, 'skips': 1, 'kept': 1}
+    gfloor mode 1 room 140000 at 4 strike 4: {'ok': True, 'halt': None, 'skips': 0, 'kept': 0}
+    gfloor mode 1 room 80000 at 4 strike 4: {'ok': True, 'halt': None, 'skips': 1, 'kept': 0}
+    gfloor mode 2 room 18000 at 4 strike 4: {'ok': True, 'halt': None, 'skips': 1, 'kept': 1}
+    gfloor mode 2 room 18000 at 8 strike 2: {'ok': True, 'halt': None, 'skips': 0, 'kept': 0}
+    gfloor mode 0 room 18000 at 8 strike 2: {'ok': True, 'halt': None, 'skips': 1, 'kept': 0}
+  PASS  every run returns every block
+  PASS  (a) LOOSE, 80,000 of room: the struck FASCIA note left out and kept
+  PASS  (a) SAFE decides the same (LOOSE eases no floor)
+  PASS  (a) the control: 140,000 of room plays it
+  PASS  (a) the kept note sounds on the blocks after
+  PASS  (b) OFF, 18,000 of room: a FASCIA strike left out and kept
+  PASS  (b) OFF, the same room: a sounding FASCIA voice plays
+  PASS  (b) the control: SAFE leaves that sounding voice out
+
+WAVs:
+
+  PASS  (68 s; report: out/waverider/m5_report.json)

@@ -7023,3 +7023,162 @@ the room; no row above plays SILT or JUNCTION.
 - Findings F1 to F83. Undecided: F83.
 - Next: whatever answers this report; trial 3's row above the fit line; OFF's raise from the record; the lean
   branch's later commits; `memmap` on the lean tip once its footprint lands; then report 30's list.
+
+# Thirty-fifth report, 2026-12-17 from 13:50 ET (the scheduled 13:47 ET firing, no message): the F79 + F83 port checked on `perf/fascia-lean-f79`; GUARD OFF is now stricter than SAFE on a FASCIA strike (F84); F82 is due and its fix is 0 bytes
+
+GUARD named on every row; SAFE first. `perf/fascia-lean-f79` at `1745031c` (VERSION 0.62-t1, queued for the
+laptop's gate behind v0.61's). The unit's figures: K 1.28, TAIL 348,000, HARD 277,085, P - TAIL 318,667. One
+FASCIA track, VOICES 1, the vibraphone (`03_vibraphone`) struck every 16 blocks, ENTRY 166,000 until block 30 and
+the row's ENTRY after it, unless a row says otherwise. "S" is the block whose frame carries the trigger. Nothing
+built, nothing flashed. Two trials in scratch trees, saved with their switches off
+(`data/report35_trial_switches.diff`); runs in `data/r35_*`.
+
+No correction of my own this pass.
+
+## 1. Checked (a): the port of report 34
+
+| commit | what I did | result |
+|---|---|---|
+| `3a688176` (F79_STRUCK, the measured record against HARD, F83_NO_RAISE) | regenerated the tip (six generators, `--assemble`); ran the line and the pair | the tree regenerates unchanged; `fascia.asm` 162,560 bytes, the span's limit exactly (0 free). STRIKE is written on the strike's block (58,176 on S+1). The 16 guard unit tests pass |
+| `4b520656` (the raise kept on OFF) | ran OFF at 174,000 to 192,000 | F84 below |
+| `39415a41` (`fretrig`) | read; ran it on both trial trees | passes. It runs SAFE only, so it does not hold OFF |
+| `9172691c` (gchord's control) | read only | not run |
+| `2906089d` (`TAKEN-stability.md`, report 34) | read | the F83 row says "no raise for FASCIA in any mode, OFF included". `4b520656`, three hours later, put the raise back on OFF. The row is out of date |
+| `79f73996`, `1745031c`, `3c961a1b` (VERSION, the footprint) | read | FSTRUCKW 0x200a7444 is inside the footprint's span 0x200a7080..74c0 |
+
+**SAFE, the line, tip `1745031c`** (LOOSE at 180,000 is the same as SAFE):
+
+| ENTRY from block 30 | started | heard | kills | worst end | what happens |
+|---|---|---|---|---|---|
+| 174,000 | 5 of 5 | 69 of 72 | 0 | 270,203 | clean: fade on S, strike on S+1 |
+| 180,000 | 5 of 5 | 69 of 72 | 0 | 276,203 (HARD - 882) | clean. Report 34's tip was silent from block 35 |
+| 186,000 | 5 of 5 | 69 of 72 | 0 | 281,599 (HARD + 4,514) | each retrigger refused once on S, kept, struck on S+2, uncut |
+| 192,000 | 3 of 5 | 34 of 72 | 1 | 283,057 | the row report 34 did not run. The retrigger at 34 is refused on S, the old note fades on 35, the strike is cut on 36 (its check at 277,587), the patch is marked, and the track is silent to the run's end. As v0.60 meant |
+| 200,000 | 3 of 5 | 34 of 72 | 1 | 284,465 | the same |
+| 212,000 | 2 of 5 | 28 of 72 | 0 | 262,268 | the sounding note itself no longer fits under HARD (it would end at 283,000) and is left out from block 31 |
+
+**The load falls back** (ENTRY 192,000 on blocks 30 to 55, 166,000 before and after; 88 blocks): SAFE: the note
+at 34 is cut as above; the note at 50 is refused and kept; on block 56 the kept note starts (6 blocks late, which
+is KEEP_MAX) and the note at 66 is clean: 5 of 6 started, 66 of 88 heard. OFF: 5 of 6, 65 of 88, no kill. So the
+mark does not outlast the load.
+
+**SAFE, the pair at the unit's figures** (snare wires on track 0 every 64 blocks, a held vibraphone on track 1,
+ENTRY 118,700, 140 blocks):
+
+| tree | the snare | the held vibraphone | kills |
+|---|---|---|---|
+| report 34's tip `6072f22d` | 2 of 3 started, heard 4 blocks | silent 32 blocks after each of two strikes | 3 |
+| report 34's trial 2 and 3 | 1 of 3, heard 2 blocks | silent 32 blocks once | 2 |
+| tip `1745031c` | 0 of 3, heard 0 blocks: cut once on its first strike (block 3), refused after | **never interrupted** (heard on every block from 2) | 1 |
+
+The port is better than my trial here: the held note is not taken out at all. The snare is silent, as the rule
+"a note starts or is silent" asks: its strike is 132,000 and would end 11,000 past HARD.
+
+**`fstress`** (the gate's scene, K 3; it reads the last block's end only, F66):
+
+| tree | A, snare wires | B, water droplet |
+|---|---|---|
+| stage 6, `3c961a1b` | 0.784, 297 skips | 0.793, 176 skips |
+| tip `1745031c` | 0.518, 300 skips | **0.795**, 176 skips |
+
+B is 0.005 P (3,333 cycles, about 1,100 instructions at K 3) under the gate's 0.8. The 0.002 since stage 6 is the
+flushes and the click running again on a block the deadline has met (they left `alive()` to pay for F79 and the
+OFF raise). v0.60's gate failed this scene's sister at 0.802. Any instruction added to a met block's path is
+likely to fail it. I did not look into why A's last block ends so much earlier.
+
+## 2. Poke tests of the new words (direction 2)
+
+| word forced | when | SAFE, ENTRY from block 30 | result |
+|---|---|---|---|
+| FSTRUCKW := 1 | block 24 (a ring block) | 180,000 | `gafter` takes block 24 for a strike: STRIKE := 36,224 (the ring's cost), COST and WHOLE eased to 27,168 for one block. The word is cleared in that same block. The strike at 35 writes 58,176. 5 of 5, 69 of 72, no kill. **It recovers in one block; the wrong record lasts until the next strike** |
+| STRIKE[t] := 200,000 | block 24 | 176,000 | 5 of 5, 69 of 72: the retrigger is refused on S, kept, and the kept strike (asked at half) runs and writes 58,176. **Recovers** |
+| STRIKE[t] := 200,000 | block 24 | 180,000 | **3 of 5, 32 of 72, silent from block 34 to the run's end.** The record is capped at the floor (108,000) and asked against HARD: 215,100 + 108,000. The kept strike is asked 64,400 against HARD and misses by 2,400. Nothing lowers STRIKE[t]: only an uncut strike writes it |
+
+FSTRUCKW cannot stay set: every FASCIA `gafter` clears it. By reading I found no path where `strike()` runs and
+`gafter` does not; I did not trace one.
+
+The third row is the same edge as a slot's first note (F82), reached another way: a record at or over the floor
+is asked what a first note is asked. A heavier patch struck on the slot before (a sound lock, a preset change,
+an edit) leaves such a record. Between about 177,600 and 188,000 a light patch after a heavy one stays silent
+while the load stays, where its own record plays (the 180,000 and 186,000 rows above). Under 177,600 it costs
+one note a block of delay.
+
+## 3. F82 is due: a slot's first FASCIA note on the tip, and a fix of 0 bytes (direction 1)
+
+F82 was deferred "with F79". F79 is in. The first note of a slot (STRIKE[t] empty: after power-on or a project
+load), ENTRY constant, 24 blocks, notes at blocks 2 and 18:
+
+| ENTRY | SAFE tip `1745031c` | SAFE trial B | OFF tip |
+|---|---|---|---|
+| 110,000 | starts on S+0 (22 of 24) | the same | |
+| 116,000 | a block late (21 of 24) | on S+0 (22 of 24) | |
+| 160,000, 166,000 | a block late | a block late | 166,000: on S+0 |
+| 170,000 | **0 of 2, silent** | a block late (21 of 24) | 172,000: on S+0 |
+| 176,000 | **0 of 2, silent** | a block late (21 of 24) | **0 of 2, silent** |
+| 182,000 | 0 of 2, silent | 0 of 2, silent | 0 of 2, silent |
+
+In the silent rows our part ends at 208,000 to 220,000: 98,000 to 110,000 cycles of the frame are unused before
+P - TAIL. The same line with a record plays at 180,000 and 186,000 (section 1). So a FASCIA track whose first
+note arrives while the stock tracks hold ENTRY between about 166,400 and 184,000 never starts on SAFE until the
+load falls. That is F78's region: about twelve stock slots sounding when the FASCIA track comes in.
+
+- **Trial B** (`AUD_FLOOR_HARD`): `fascia_floor` takes (HARD - LIMIT) / 2 off the floor's guess too, not only
+  off a measured record. The five instructions move out of `measured()`; `fascia.asm` stays 162,560 bytes
+  (**+0**). The first note is then asked 108,000 against HARD, and a kept one 64,400 against HARD: it starts to
+  about 177,600 (measured: 176,000 yes, 182,000 no), and on its own block to about 134,000 (from 113,000).
+- **The runner on trial B:** `gfloor` 8 of 8, `fretrig`, `fstress` (0.518 / 0.795, as the tip) and `fsingle`
+  (every row, 1,227 s) pass. One row at the old scene's figures (the bell, K 3, TAIL 0.29 P, SAFE): starts at
+  ENTRY 120,000 and 160,000 with no kill; at 200,000 it is cut once and silent, our part ending 24,313 before
+  P - TAIL. I ran no tip control for that row.
+- **What it risks:** the halfway line was put in at v0.58 because a floor strike against HARD ran our part
+  9,000 past P - TAIL at K 3, before the in-voice deadline gates. `fsingle` holds that today. A heavy patch's
+  first note is started more often and cut once (then marked) where the tip refuses it.
+- **It does not move** the STRIKE-poke row at 180,000 (a capped record is on the measured path already).
+- **The scene that would hold it:** `fsingle` at K 1.28, TAIL 348,000, the vibraphone, ENTRY 172,000 from block
+  0: the first note starts within two blocks.
+
+## F84. GUARD OFF refuses a FASCIA retrigger that SAFE plays; the track is silent for good. Sound; OFF only; `1745031c` (OFF has had it since v0.60; `3a688176` took it out, `4b520656` put it back for `gfloor` (b); on v0.61 SAFE had it too, F83)
+
+- **Measured, OFF, the line:**
+
+| ENTRY from block 30 | OFF tip `1745031c` | SAFE tip | OFF trial A |
+|---|---|---|---|
+| 174,000 | 5 of 5, 70 of 72 | 5 of 5 | not run |
+| 180,000 | **3 of 5, 33 of 72: silent from block 35** | 5 of 5 | 5 of 5, 70 of 72, 0 kills, worst end 276,206 |
+| 186,000 | **3 of 5, 33 of 72** | 5 of 5 | 5 of 5, 70 of 72, 0 kills, worst end 282,206 (P - TAIL - 36,461) |
+| 192,000 | 3 of 5, 33 of 72 | 3 of 5 (cut once, marked, silent) | 5 of 5, 70 of 72, 3 kills: each strike is cut at its last check (53,600 of 58,177 run) and the note goes on; worst end 283,664 |
+
+- **Cause.** On OFF the mask leaves R9 = 0 and `F83_OFF_RAISE` puts back floor - P/8 = 24,667 against LIMIT on
+  every trigger block: the strike is asked 108,000 against P - TAIL whatever its record says. From ENTRY 175,500
+  that refuses the vibraphone, whose strike is 58,176. The kept note is asked the same and dropped. Testers
+  switch to OFF when SAFE drops notes; here OFF drops the ones SAFE plays.
+- **The smallest reproduction.** The 180,000 row: `audit_post.py --scene f --k 1.28 --tail 348000 --every 16
+  --nb 72 --e0 166000 --rise 30 --entries 180000 --gmode 2`.
+- **Fix, trial A** (`AUD_OFF_MIN`): on a trigger block OFF asks min(what SAFE would ask, floor - P/8). The mask
+  goes into R11, R9 keeps the unmasked expectation, one MIN and one PASS: **+2 instructions, +8 bytes**
+  (162,568; the span has 0). A first note and a capped heavy record still get 24,667, so OFF is never stricter
+  than today and never stricter than SAFE. I name nothing as free to pay the 8 bytes; the trial tree had
+  KEPT_CLEARS off (30 bytes) for the measurement only.
+- **It needs one scene change.** `gfloor` (b)'s strike run pokes LIMIT alone, which puts the halfway line far
+  above the poked room; with trial A that strike plays and (b) fails. With HARD poked beside LIMIT, as (a) and
+  (b)'s control already do, `gfloor` is 8 of 8. `gmode` and `fretrig` pass. SAFE at 180,000 on the trial tree:
+  the same blocks as the tip (ends differ by 2 to 3 cycles, the two instructions).
+- **QA B1's rule** (OFF never lets a strike run past the frame's end) holds in every trial row: the latest end
+  is 35,003 before P - TAIL, cut by the in-voice checks.
+- **The scene that would hold it:** `fretrig` a second time with `FS_MODE=2`: every note starts at 180,000 on OFF.
+
+## 4. Limits of this pass
+
+- **Harness:** ENTRY is constant within each part of a run; the unit's tail moves by 8,944, which moves every
+  edge here by that much. F77 (the unit's retrigger costs about 19,000 more) would lower every ENTRY by about
+  that. `fstress` and `fsingle` are the runner's own; nothing here ran on a unit.
+- **Not run:** trial A and trial B together; trial A at 174,000; `fkeep`, `jorgan`, `grest`, `gchord` on either
+  trial; any patch but the vibraphone, the snare wires and one bell row; `memmap` on the tip (the build
+  session's own run made the footprint). A trial is not a port.
+- **Standing asks.** 1: nothing new has held on a unit. 2: the crossing ledger (updated 09:17 ET) still shows
+  "F28 page slip and F30" and "L2 tables" as "no answer found"; RIFT's record is F64, deferred to v0.61 and
+  measured on `cal/timing`, with no reply doc. 3: not landed.
+- Findings F1 to F84. Undecided: F84. Due again: F82.
+- Next: whatever answers this report; the two trials together through `fkeep`, `jorgan`, `grest` if asked; why
+  `fstress` A's last block moved; then direction 3 (JUNCTION's hats, Q-R-10), which had no time in the last
+  three passes.

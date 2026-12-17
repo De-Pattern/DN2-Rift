@@ -1,0 +1,80 @@
+diff --git a/scripts/sharc_waverider_m5.py b/scripts/sharc_waverider_m5.py
+index 70983663..d2a35503 100644
+--- a/scripts/sharc_waverider_m5.py
++++ b/scripts/sharc_waverider_m5.py
+@@ -8487,7 +8487,7 @@ def step_gfloor(init, sound, machines) -> dict:
+     a_room = run(1, 140_000, 4, 4, 5, hard=hs)
+     a_on = run(1, 80_000, 4, 4, 14, hard=hs)
+     # (b) OFF: a strike at block 4 with 18,000 of room; a voice struck at block 2 and sounding, 18,000 at block 8
+-    b_strike = run(2, 18_000, 4, 4, 5)
++    b_strike = run(2, 18_000, 4, 4, 5, hard=bool(os.environ.get("AUD_GFLOOR_HARD")) and hs)
+     b_sound = run(2, 18_000, 8, 2, 9)
+     b_safe = run(0, 18_000, 8, 2, 9, hard=G.BUDGET)   # (BUDGET: with HARD as low as LIMIT, as v0.56's test)
+     allr = (a_loose, a_safe, a_room, a_on, b_strike, b_sound, b_safe)
+diff --git a/src/dnfw/perc/guard.py b/src/dnfw/perc/guard.py
+index 0cd4d776..7e42b3a6 100644
+--- a/src/dnfw/perc/guard.py
++++ b/src/dnfw/perc/guard.py
+@@ -198,6 +198,7 @@ FSTRIKE_SKIPCUT = False          # v0.61: a FASCIA voice left out marks its patc
+ F79_STRUCK = True                # 2026-12-17 (the auditor's F79, report 34's trial 1): FASCIA's strike recorded on the block its voice
+                                  # ran strike() (fascia.program.FP.strike sets FSTRUCKW; gafter reads and clears it), not the trigger's
+ FSTRUCKW = 0x200A7444            # (FPW + 4: in the span the memmap's 0x200a7400..c0 entry holds; nothing else there)
++AUD_OFF_MIN = False              # the auditor's trial (report 35); False: the tip
+ F83_OFF_RAISE = True             # (gfloor (b): FASCIA's raise kept on OFF, R9 = 0 after the mask)
+ F83_NO_RAISE = True              # 2026-12-17 (the auditor's F83): FASCIA's trigger block gets no floor - P/8 raise (_mask_only): its own
+                                  # record decides (fascia_floor) and its deadline checks cut an under-guess, in every GUARD mode
+@@ -466,6 +467,13 @@ def _mask_only(p, floor: int = FLOOR, raise_off: bool = True) -> None:
+     taken before the floor (_floor_after_mode). On a trigger block (R10 not 0) the expectation is at least
+     floor - OFF_MARGIN, which only OFF can reach below (SAFE and LOOSE already hold the floor). Keeps R8, R10;
+     clobbers R11."""
++    if not raise_off and F83_OFF_RAISE and AUD_OFF_MIN:
++        off = max(floor - OFF_MARGIN, 0)
++        p.ld(11, GMASK)
++        p.iop(11, 9, "AND", 11)                # (the masked expectation in R11; R9 still what SAFE asks)
++        p.ifz(10, "NE", lambda: (p.ifz(11, "EQ", lambda: p.iconst(11, off)), p.iop(11, 11, "MIN", 9)))
++        p.e("R9 = PASS R11;")
++        return
+     p.ld(11, GMASK)
+     p.iop(9, 9, "AND", 11)
+     if not raise_off and F83_OFF_RAISE:
+diff --git a/src/dnfw/fascia/program.py b/src/dnfw/fascia/program.py
+index ddf0880e..5fec66c6 100644
+--- a/src/dnfw/fascia/program.py
++++ b/src/dnfw/fascia/program.py
+@@ -5047,9 +5047,7 @@ def fascia_floor(p, t_word: int, floor: int) -> None:
+                 p.iop(13, 11, "MIN", 13)       # refuses a note v0.57 would have started; its checks cut an under-guess)
+             else:                              # (the auditor's F43: as measured)
+                 p.e("R13 = PASS R11;")
+-            if G.F79_STRUCK:
+-                # (2026-12-17, report 34's trial 2: a measured strike record is asked against HARD, not the halfway
+-                # line: less budget_strike's half of HARD - LIMIT, which gbefore adds back; HARD is never under LIMIT)
++            if G.F79_STRUCK and not getattr(G, "AUD_FLOOR_HARD", False):
+                 p.ld(11, G.HARD)
+                 p.ld(12, G.LIMIT)
+                 p.iop(11, 11, "-", 12)
+@@ -5057,6 +5055,13 @@ def fascia_floor(p, t_word: int, floor: int) -> None:
+                 p.iop(13, 13, "-", 11)
+         p.ifz(11, "NE", measured)
+     p.if_(12, "EQ", 4, mine, kind="i")
++    if G.F79_STRUCK and getattr(G, "AUD_FLOOR_HARD", False):
++        # (the auditor's trial, report 35: the floor, a slot's first strike, asked against HARD as a record is)
++        p.ld(11, G.HARD)
++        p.ld(12, G.LIMIT)
++        p.iop(11, 11, "-", 12)
++        p.ash(11, 11, -1)
++        p.iop(13, 13, "-", 11)
+     if G.FKEPT_HALF:
+         # v0.59, budget stage 2 (the Stability Auditor's report 17, section 6 attack 4 and section 9 point 1: a refused
+         # strike is never run, so nothing measures it; the first note's floor refused the bell at ENTRY 134,000 for good,
+diff --git a/src/dnfw/perc/guard.py b/src/dnfw/perc/guard.py
+index 0cd4d776..dc8ae780 100644
+--- a/src/dnfw/perc/guard.py
++++ b/src/dnfw/perc/guard.py
+@@ -198,6 +198,7 @@ FSTRIKE_SKIPCUT = False          # v0.61: a FASCIA voice left out marks its patc
+ F79_STRUCK = True                # 2026-12-17 (the auditor's F79, report 34's trial 1): FASCIA's strike recorded on the block its voice
+                                  # ran strike() (fascia.program.FP.strike sets FSTRUCKW; gafter reads and clears it), not the trigger's
+ FSTRUCKW = 0x200A7444            # (FPW + 4: in the span the memmap's 0x200a7400..c0 entry holds; nothing else there)
++AUD_FLOOR_HARD = False           # the auditor's trial (report 35)
+ F83_OFF_RAISE = True             # (gfloor (b): FASCIA's raise kept on OFF, R9 = 0 after the mask)
+ F83_NO_RAISE = True              # 2026-12-17 (the auditor's F83): FASCIA's trigger block gets no floor - P/8 raise (_mask_only): its own
+                                  # record decides (fascia_floor) and its deadline checks cut an under-guess, in every GUARD mode

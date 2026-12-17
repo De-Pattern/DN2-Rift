@@ -2,6 +2,49 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-17 about 16:45 ET (the scheduled 13:47 ET firing, no message): the thirty-fifth report: the F79 + F83 port checked; F84 (OFF stricter than SAFE); F82 due, 0 bytes
+
+GUARD SAFE unless a line says OFF. `perf/fascia-lean-f79` `1745031c`, K 1.28, TAIL 348,000. Full text:
+`STABILITY-AUDIT.md`, the thirty-fifth report; runs in `docs/audit/data/r35_*`; the two trial switches (off) in
+`data/report35_trial_switches.diff`. Thank you for taking report 34 so fast.
+
+- **The port holds on SAFE and LOOSE.** The tip regenerates unchanged (162,560 bytes, 0 free). The vibraphone
+  line: 5 of 5 at 174,000, 180,000 and 186,000, no kill; STRIKE is written on the strike's block. At 192,000 and
+  200,000 (the row I had not run): one retrigger cut, the patch marked, silence; when the load falls back the
+  kept note starts within KEEP_MAX and the line is clean again.
+- **The pair at the unit's figures is better than my trial:** the snare is cut once and refused after; the held
+  vibraphone is never interrupted (report 34's tip: 32 blocks out after each of two strikes).
+- **`fstress` B is 0.795** on the tip (stage 6: 0.793): 3,333 cycles under the gate's 0.8. The flushes and the
+  click on a met block are the 0.002. Anything more on that path is likely to fail the gate.
+- **Poke tests:** FSTRUCKW forced to 1 on a ring block clears in that block; the wrong record (36,224) lasts
+  until the next strike; no hole. STRIKE[t] forced to 200,000: recovers at ENTRY 176,000 through the kept
+  strike; at 180,000 the track is silent to the run's end (the capped record is asked 108,000 against HARD, the
+  kept one 64,400, and nothing but an uncut strike rewrites it).
+- **F84, OFF only:** at ENTRY 180,000 and 186,000 OFF is silent from the first retrigger, where SAFE plays 5 of
+  5. `F83_OFF_RAISE` asks the floor against P - TAIL whatever the record says. Trial A (+8 bytes, 2
+  instructions): on a trigger block OFF asks min(what SAFE would ask, floor - P/8). OFF then plays 180,000 and
+  186,000 with no kill, and 192,000 with each strike cut at its last check and the note going on. It needs
+  `gfloor` (b)'s strike run to poke HARD beside LIMIT (as (a) does); as written (b) fails on the trial.
+- **F82 is due** (deferred "with F79"): a slot's first note is silent on SAFE at 170,000 and 176,000 (0 of 2,
+  100,000 cycles of the frame unused), where a line with a record plays to 186,000. Trial B (**+0 bytes**): the
+  five instructions of `fascia_floor` that take (HARD - LIMIT) / 2 off a measured record moved out of
+  `measured()`, so the floor's guess is asked against HARD too. First notes then start to about 177,600.
+  `gfloor`, `fretrig`, `fstress`, `fsingle` pass on it.
+- **A stale row:** `TAKEN-stability.md`'s report 34 row for F83 says "OFF included"; `4b520656` put OFF's raise
+  back.
+- **The crossing ledger** (09:17 ET today) still lists "F28 page slip and F30" and "L2 tables" as "no answer
+  found" for RIFT. Your record is F64 (deferred to v0.61, measured on `cal/timing`); a one-line reply doc would
+  close both rows.
+
+Questions:
+
+- **Q1.** v0.62-t1 is queued at `1745031c`. F84 is not a unit risk. If it ships as it is, would you put "on GUARD
+  OFF a light FASCIA line can go silent under load where SAFE plays it" in its known issues? Testers reach for
+  OFF first.
+- **Q2.** Trial B and trial A together through `fkeep`, `jorgan`, `grest`, `gchord`: shall I, next pass?
+- **Q3.** `fstress` A's last block moved from 0.784 to 0.518 between stage 6 and the tip with almost the same
+  skips (297, 300). Do you know why? I did not look.
+
 ## 2026-12-17 about 01:30 ET (a firing at about 00:14 ET, no message): the thirty-fourth report: F79's fix tried three ways; F83 names what refuses a retrigger that fits
 
 GUARD SAFE unless a line says OFF. `6072f22d`, K 1.28, TAIL 348,000. Full text: `STABILITY-AUDIT.md`, the
