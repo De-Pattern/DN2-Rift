@@ -125,6 +125,9 @@ ARRAYS = {"mir": 132, "pl": len(PLA) * 8, "bc": 4, "bs": 4, "mc": 6, "ms": 6, "w
 
 IDLE_SKIP = False  # RIFT v0.53: off for SILT (a note waiting for its lines to clear strikes later with the knobs then: the runner's silt step)
 
+BODY_PAR = True   # 2026-12-18 (engines-lean.md): the body's four resonators as multifunctions (bit-exact). False: as before
+
+
 class Layout:
     def __init__(self, fascia: FP_.Layout, tables: int, lines: int):
         self.fl = fascia
@@ -2577,26 +2580,53 @@ class SG(OP.OG):
         # the body, FORM, the follower, the AMP, the soft clip: by hand on registers
         A, VO = self.L.A, VOICE
         p.ld(0, C["y"])                         # F0 = y
-        p.fconst(1, 0.0)                        # F1 = bo
-        for kk in range(4):
-            p.ldi(2, VO["body"] + 2 * kk, 2)    # b0
-            p.ldi(3, VO["body"] + 2 * kk + 1, 2)
-            p.ld(4, A["bc"] + 4 * kk)
-            p.ld(5, A["bs"] + 4 * kk)
-            p.fop(6, 4, "*", 2)
-            p.fop(7, 5, "*", 3)
-            p.fop(6, 6, "-", 7)
-            p.fconst(7, float(LV.BGN[kk]))
-            p.fop(7, 0, "*", 7)
-            p.fop(6, 6, "+", 7)                 # re
-            p.fop(7, 5, "*", 2)
-            p.fop(8, 4, "*", 3)
-            p.fop(7, 7, "+", 8)                 # im
-            p.sti(VO["body"] + 2 * kk, 2, 6)
-            p.sti(VO["body"] + 2 * kk + 1, 2, 7)
-            p.fop(1, 1, "+", 7)
+        if BODY_PAR:
+            # 2026-12-18 (the engine work, docs/stability/engines-lean.md): the same nine float ops a mode, in the
+            # same order on the same operands (a product's two factors swapped: exact), as multifunctions: a mode's
+            # im and bo += im ride in the next mode's first two multiplies. bo in F11; F0 = y; 12 instructions a
+            # mode, not 16
+            p.fconst(11, 0.0)                   # bo
+            for kk in range(4):
+                p.ldi(2, VO["body"] + 2 * kk, 2)    # b0
+                p.ldi(3, VO["body"] + 2 * kk + 1, 2)
+                p.ld(4, A["bc"] + 4 * kk)
+                p.ld(5, A["bs"] + 4 * kk)
+                p.fconst(6, float(LV.BGN[kk]))
+                if kk:
+                    p.par(("*", 8, 2, 4), ("+", 15, 10, 14))     # bc b0; the last mode's im = bs b0 + bc b1
+                    p.sti(VO["body"] + 2 * kk - 1, 2, 15)
+                    p.par(("*", 12, 3, 5), ("+", 11, 11, 15))    # bs b1; bo += im
+                else:
+                    p.fop(8, 2, "*", 4)
+                    p.fop(12, 3, "*", 5)
+                p.par(("*", 13, 0, 6), ("-", 9, 8, 12))          # y g; bc b0 - bs b1
+                p.par(("*", 10, 2, 5), ("+", 9, 9, 13))          # bs b0; re
+                p.sti(VO["body"] + 2 * kk, 2, 9)
+                p.fop(14, 3, "*", 4)                             # bc b1
+            p.fop(15, 10, "+", 14)                               # im (the fourth mode)
+            p.sti(VO["body"] + 7, 2, 15)
+            p.fop(11, 11, "+", 15)
+        else:
+            p.fconst(1, 0.0)                        # F1 = bo
+            for kk in range(4):
+                p.ldi(2, VO["body"] + 2 * kk, 2)    # b0
+                p.ldi(3, VO["body"] + 2 * kk + 1, 2)
+                p.ld(4, A["bc"] + 4 * kk)
+                p.ld(5, A["bs"] + 4 * kk)
+                p.fop(6, 4, "*", 2)
+                p.fop(7, 5, "*", 3)
+                p.fop(6, 6, "-", 7)
+                p.fconst(7, float(LV.BGN[kk]))
+                p.fop(7, 0, "*", 7)
+                p.fop(6, 6, "+", 7)                 # re
+                p.fop(7, 5, "*", 2)
+                p.fop(8, 4, "*", 3)
+                p.fop(7, 7, "+", 8)                 # im
+                p.sti(VO["body"] + 2 * kk, 2, 6)
+                p.sti(VO["body"] + 2 * kk + 1, 2, 7)
+                p.fop(1, 1, "+", 7)
         p.ld(2, C["bodyk"])
-        p.fop(2, 2, "*", 1)
+        p.fop(2, 2, "*", 11 if BODY_PAR else 1)
         p.fconst(3, 1.5)
         p.fop(2, 2, "*", 3)
         p.fop(0, 0, "+", 2)                     # y

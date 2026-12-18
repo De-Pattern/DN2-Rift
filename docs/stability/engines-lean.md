@@ -73,3 +73,17 @@ Bit-exact candidates (estimated per block; each to be built alone, measured with
 8. `FLOAT Rm` without R12, PASS-tests for block-constant compares: ~220.
 Together about 2,300 a block (~10 %). Bytes: the s_silt modes' 6-way unroll as a loop ~1.3-1.5 KB (costs cycles on
 SILT-material voices); `FLOAT Rx BY R12` with R12 = 0 at 129 sites ~0.5-0.8 KB (FASCIA too).
+
+### SILT step 1: `program.BODY_PAR` (2026-12-18, on)
+
+The body's four resonators as multifunctions (`dsl.par`): the same nine float ops a mode on the same operands (two
+products' factors swapped: exact), a mode's `im` and `bo += im` riding in the next mode's first two multiplies, bo in
+F11. 64 instructions a sample -> 50. **Measured** (fprof SILT, ringing): 26,116 -> **25,668** a block (-448, -1.7 %).
+fascia.asm 36,852 -> 36,838 instructions but **+2 bytes** (162,556: 4 free): a multifunction takes the 48-bit
+encoding where a single op gets a short one. Runner: `silt` (bit for bit against live.SlotVoice, its negative control
+told apart), `silt4`, `sstress`, `soak` PASS.
+
+**Learned:** the DSL already leaves out a constant load when the register holds that constant (`dsl._const`'s
+`known`), so "the same constant loaded again" (the read's candidate 2 for `_recip_body`'s 2.0) is not in the
+object: built, measured 0 instructions, reverted. Any multi-destination instruction (`par`) clears `known`, so a
+`par` can bring back a constant load after it; measure every change.
