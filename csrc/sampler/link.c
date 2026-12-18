@@ -1296,16 +1296,17 @@ static const u8 *meta_slot(int k)
 /* slot K's long name (the tool's), if it has one and the instrument's own short name is
  * still what the tool made of it (its stem: upper case, A-Z 0-9 space _ # -, seven at most:
  * a rename on the instrument wins); else its short name */
+static const char *lib_long(int k, const char *sh);
 const char *smp_long_name(int k)
 {
     if (k < 0 || k >= POOL_SLOTS)
         return "";
     const char *sh = smp_name(k);
     if (!meta_ok)
-        return sh;
+        return lib_long(k, sh);
     const char *ln = (const char *)meta_slot(k) + 4;
     if (!ln[0])
-        return sh;
+        return lib_long(k, sh);
     char st[8];
     int n = 0;
     for (int j = 0; ln[j] && n < 7; j++) {
@@ -2608,6 +2609,50 @@ static void stem7(const char *ln, char *st)
             st[n++] = c;
     }
     st[n] = 0;
+}
+
+/* RIFT v0.62 (a tester, 2026-12-17: "the sample pool page is tough to use only seeing 7 characters of the file name"):
+ * a pool with no long names (one built on the instrument: recordings, LOAD TO PROJECT, no import tool's META block)
+ * shows a slot's +DRIVE library name where the slot is that library sample (LIBID: LOAD TO PROJECT's or a recording
+ * stored into RECORDED), checked again at every read, so a slot reloaded since is never shown under another name. The
+ * library is matched to the slots a little at a time (smp_longname_poll, every UI pass: 256 entries, the whole index
+ * in about a second), read only: nothing is written */
+static u16 lof1[POOL_SLOTS] __attribute__((section(".data")));    /* 1 + the library entry of slot k, 0 none */
+static int lof_k __attribute__((section(".data"))) = 0;
+void smp_longname_poll(void)
+{
+    extern int smp_lib_state;
+    if (!dir_ok || smp_lib_state != 2)
+        return;
+    for (int n = 0; n < 256; n++) {
+        int k = lof_k;
+        lof_k = lof_k + 1 >= 16384 ? 0 : lof_k + 1;
+        if (!smp_lib_used(k))
+            continue;
+        u32 fr = smp_lib_frames(k), sum = smp_lib_sum(k);
+        for (int s = 0; s < REC_FIRST && s < POOL_SLOTS; s++) {
+            const u8 *e = ENTRY(s);
+            if (le32(e + 4) == fr && !smp_slot_empty(s) && le32(LIBID(s)) == lib_id(sum, le32(e)))
+                lof1[s] = (u16)(k + 1);
+        }
+    }
+}
+static const char *lib_long(int k, const char *sh)
+{
+    int j = (int)lof1[k] - 1;
+    if (j < 0 || k >= REC_FIRST || !smp_lib_used(j) || smp_slot_empty(k)
+        || le32(LIBID(k)) != lib_id(smp_lib_sum(j), le32(ENTRY(k))))
+        return sh;
+    const char *ln = smp_lib_name(j);
+    char st[8];
+    stem7(ln, st);
+    for (int i = 0; i < 8; i++) {
+        if (st[i] != sh[i])
+            return sh;                          /* renamed on the instrument since: its own name wins */
+        if (!st[i])
+            break;
+    }
+    return ln[0] ? ln : sh;
 }
 
 /* v0.39: the identity LOAD TO PROJECT gives a slot: the library sample's frames' adler-32

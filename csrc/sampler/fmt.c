@@ -579,6 +579,31 @@ static void f_samp(int v, char *buf)
     if (n >= 0 && s <= n) {                     /* your samples: their names */
         const char *nm = smp_name(s - 1);
         if (nm[0]) {
+            /* RIFT v0.62 (a tester, 2026-12-17: "like FILEN...03"): a long name in the seven places as the DT2's
+             * lists do it, its head, a dot, its last two (the part a pack's names differ in); a file's extension off */
+            extern const char *smp_long_name(int k);
+            const char *ln = smp_long_name(s - 1);
+            int L = 0;
+            while (ln[L] && L < 64)
+                L++;
+            if (L > 4 && ln[L - 4] == '.')
+                L -= 4;
+            else if (L > 5 && ln[L - 5] == '.')
+                L -= 5;
+            if (L > 7) {
+                char t[8];
+                for (int j = 0; j < 4; j++)
+                    t[j] = ln[j];
+                t[4] = '.';
+                t[5] = ln[L - 2];
+                t[6] = ln[L - 1];
+                t[7] = 0;
+                for (int j = 0; j < 7; j++)
+                    if (t[j] >= 'a' && t[j] <= 'z')
+                        t[j] = (char)(t[j] - 32);
+                put(buf, t, 7);
+                return;
+            }
             put(buf, nm, 7);
             return;
         }

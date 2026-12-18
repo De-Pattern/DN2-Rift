@@ -797,6 +797,8 @@ void rec_poll(void)
     rpt_poll();
     sn_poll();                                  /* v0.54: the stock NAME screen's answer */
     smp_marquee_poll();                         /* v0.39: the selected long name's marquee */
+    extern void smp_longname_poll(void);
+    smp_longname_poll();                        /* RIFT v0.62: library names for a pool with none of its own */
     fb_pv_poll();
     extern void rt_poll(void);
     extern int rt_manual, rt_q_waiting(void);
@@ -1493,9 +1495,58 @@ static void name_open(const char *title)
     if (sn_open(title, t, nm_max))
         rec_phase = PH_SNAME;
 }
+/* RIFT v0.62 (a tester, 2026-12-17: "if you just keep recording and saving with the default file name you get six
+ * files named REC005"): a recording's default name, REC + its slot, is numbered on past the highest RECnnn already in
+ * +DRIVE > RECORDED (and past the last one this session saved), so each take saved as it is gets a name of its own.
+ * A name the slot already carries that is not REC + digits is kept */
+static int rec_name_seq __attribute__((section(".data"))) = 0;    /* the last default number used this session */
+static int rec_digits(const char *n)            /* REC + 1..5 digits -> the number, else -1 */
+{
+    if (!n || n[0] != 'R' || n[1] != 'E' || n[2] != 'C' || !n[3])
+        return -1;
+    int v = 0, j = 3;
+    for (; n[j]; j++) {
+        if (n[j] < '0' || n[j] > '9' || j > 7)
+            return -1;
+        v = v * 10 + (n[j] - '0');
+    }
+    return v;
+}
+static void rec_default_name(void)
+{
+    if (rec_digits(nm_text) < 0)
+        return;
+    extern int smp_lib_state, smp_lib_used(int k), smp_lib_folder_of(int k);
+    extern const char *smp_lib_name(int k);
+    int hi = rec_name_seq;
+    if (smp_lib_state == 2)
+        for (int k = 0; k < 16384; k++)
+            if (smp_lib_used(k) && smp_lib_folder_of(k) == 1) {
+                int v = rec_digits(smp_lib_name(k));
+                if (v > hi)
+                    hi = v;
+            }
+    int v = rec_digits(nm_text);
+    if (v <= hi)
+        v = hi + 1;
+    if (v > 99999)
+        v = 99999;
+    rec_name_seq = v;
+    char t[9];
+    t[0] = 'R'; t[1] = 'E'; t[2] = 'C';
+    int nd = v >= 10000 ? 5 : v >= 1000 ? 4 : 3, j;
+    for (j = 0; j < nd; j++) {
+        t[3 + nd - 1 - j] = (char)('0' + v % 10);
+        v /= 10;
+    }
+    t[3 + nd] = 0;
+    for (j = 0; j <= NM_LONG; j++)
+        nm_text[j] = j < 3 + nd ? t[j] : 0;
+}
 static void name_start(void)
 {
     name_start_max(NM_LONG);
+    rec_default_name();
     name_open("FILE NAME");
 }
 
