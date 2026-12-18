@@ -154,3 +154,17 @@ Candidates next (unmeasured): the ranks' per-rank setup (about 250 instructions 
 ranks); the three sample pointers stepped in memory (12 instructions a sample; one pointer and two block deltas:
 about 6); the table reads: two DDR reads a sample a rank (a 257th guard word per table would drop the wrap's AND and
 one address, about 5 instructions a sample a rank, but the tables' stride and the image's room are against it).
+
+### Step 2: a 257th word in each pipe table (`organ.program.TAB_GUARD`)
+
+Each of the fifteen 256-word pipe tables (5 stops x 3) carries a copy of its first word after its last
+(`TAB_STRIDE` 257; the tables over the link grow 60 bytes). A sample's second read, at (i0 + 1) & 255, becomes the
+word after i0's: the same value, so bit-exact, without the wrap's AND and a second address (5 instructions a sample a
+sounding rank, in both the plain and the crossfade loop). The tables' offsets are x 1028 (`_tab_off`: x 1024 + x 4).
+The mixture pipes still read with the mask (into the 257-stride tables: the same words). The switch off generates the
+earlier fascia.asm byte for byte. **Measured:** 16,414 -> **15,535** a block (-879, -5.4 %; o_rank 8,999 -> 8,112);
+fascia.asm 161,060 -> 161,040. ORGAN today: 16,990 -> 15,535 (-8.6 %).
+
+(test_organ_program's `test_the_tables_are_current_and_shipped` (its last line: FASCIA's tables before ORGAN's, true
+until v0.49 moved them) and `test_garbage_state_starts_clean` fail on the base tree too; that file is not in the
+gate's unit list (the runner's `organ` step is ORGAN's check). To fix separately.)

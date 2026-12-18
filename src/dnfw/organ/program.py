@@ -68,7 +68,12 @@ WORDS = ("k146", "trig", "nn", "stop", "nr", "bad", "cnt0", "cnt1", "ybp", "outp
          "lfp", "dlf", "fgl", "gi", "ba", "bu")     # v0.41: the breath's glide, the bound
 
 # -- the tables (DDR) ------------------------------------------------------------------------
-TAB_WORDS = 5 * 3 * LV.ORG_N
+# 2026-12-18 (the engine work, ORGAN step 2): each 256-word pipe table carries a 257th word, its first, so a sample's
+# second read is the next word (no wrap mask, no second address). The same values are read: bit-exact. False: v0.16's
+# 256-word tables
+TAB_GUARD = True
+TAB_STRIDE = LV.ORG_N + 1 if TAB_GUARD else LV.ORG_N
+TAB_WORDS = 5 * 3 * TAB_STRIDE
 GAIN_AT = TAB_WORDS
 RAMP_AT = GAIN_AT + 5
 TABLE_WORDS = RAMP_AT + BLOCK
@@ -77,6 +82,8 @@ TABLE_WORDS = RAMP_AT + BLOCK
 def tables_values() -> bytes:
     """org_tab[5][3][256] as floats, the stops' gains, the steal's ramp: what live.Voice reads"""
     t = LV.tables()
+    if TAB_GUARD:
+        t = np.concatenate([t, t[..., :1]], axis=-1)
     vals = [float(F(int(v))) for v in t.reshape(-1)] + [float(g) for g in LV.GAIN] + \
         [float(x) for x in LV.fade_ramp()]
     assert len(vals) == TABLE_WORDS
@@ -94,6 +101,16 @@ def write_ddr_json() -> None:
 def tables_bytes() -> bytes:
     from . import ddr
     return ddr.tables_bytes()
+
+
+def _tab_off(p, r: int, tmp: int) -> None:
+    """Rr = table Rr's byte offset: x 4 TAB_STRIDE (x 1028 with TAB_GUARD: x 1024 + x 4; else x 1024). Clobbers R<tmp>"""
+    if TAB_GUARD:
+        p.lsh(tmp, r, 2)
+        p.lsh(r, r, 10)
+        p.iop(r, tmp, "+", r)
+    else:
+        p.lsh(r, r, 10)
 
 
 def k(x) -> Kc:
@@ -933,7 +950,7 @@ class OG(Gen):
         p.iop(0, 12, "+", 0)                   # 3 stop
         p.iconst(12, 1)
         p.iop(0, 12, "+", 0)                   # + 1: the middle table
-        p.lsh(0, 0, 10)
+        _tab_off(p, 0, 12)
         p.iconst(12, L.tables)
         p.iop(0, 12, "+", 0)
         p.st(C["mtab"], 0)
@@ -942,7 +959,7 @@ class OG(Gen):
         p.iconst(12, 4)
         p.iconst(1, 13)
         p.if_(0, "GE", 12, lambda: p.iconst(1, 1), kind="i")
-        p.lsh(1, 1, 10)
+        _tab_off(p, 1, 12)
         p.iconst(12, L.tables)
         p.iop(1, 12, "+", 1)
         p.st(C["mtab2"], 1)
@@ -1303,10 +1320,10 @@ class OG(Gen):
         p.ld(1, C["lo"])
         p.ipass(12, 1)
         p.iop(0, 12, "+", 0)
-        p.lsh(0, 0, 10)
+        _tab_off(p, 0, 12)
         p.iconst(12, L.tables)
         p.iop(8, 12, "+", 0)
-        p.iconst(12, 4 * LV.ORG_N)
+        p.iconst(12, 4 * TAB_STRIDE)
         p.iop(9, 8, "+", 12)
         p.ldi(0, VOICE["ph"], 0)               # ph
         p.ld(1, C["inc"])                      # dp
@@ -1329,16 +1346,23 @@ class OG(Gen):
                 p.iop(12, 12, "AND", 7)        # i0
                 p.float_(4, 12, 3)
                 p.fop(4, 0, "-", 4)            # fr
-                p.iop(13, 11, "+", 12)
-                p.iop(13, 13, "AND", 7)        # i1
-                p.lsh(12, 12, 2)
-                p.lsh(13, 13, 2)
-                p.iop(14, 8, "+", 12)
-                p.seti(4, 14)                  # (the table through I4, yb through I1: the store beside
-                p.ldi(5, 0, 4)                 # the count is I1's, dsl.par never I4's)
-                p.iop(14, 8, "+", 13)
-                p.seti(4, 14)
-                p.ldi(6, 0, 4)
+                if TAB_GUARD:                  # i1's word is i0's next (the 257th: the first again)
+                    p.lsh(12, 12, 2)
+                    p.iop(14, 8, "+", 12)
+                    p.seti(4, 14)              # (the table through I4, yb through I1)
+                    p.ldi(5, 0, 4)
+                    p.ldi(6, 1, 4)
+                else:
+                    p.iop(13, 11, "+", 12)
+                    p.iop(13, 13, "AND", 7)    # i1
+                    p.lsh(12, 12, 2)
+                    p.lsh(13, 13, 2)
+                    p.iop(14, 8, "+", 12)
+                    p.seti(4, 14)              # (the table through I4, yb through I1: the store beside
+                    p.ldi(5, 0, 4)             # the count is I1's, dsl.par never I4's)
+                    p.iop(14, 8, "+", 13)
+                    p.seti(4, 14)
+                    p.ldi(6, 0, 4)
                 p.fop(6, 6, "-", 5)
                 p.ldi(13, 0, 1)                # out
                 p.fop(6, 6, "*", 4)
@@ -1363,18 +1387,25 @@ class OG(Gen):
                 p.iconst(13, 0)
                 p.float_(4, 12, 13)
                 p.fop(4, 0, "-", 4)            # fr
-                p.iconst(13, 1)
-                p.iop(13, 13, "+", 12)
-                p.iconst(14, LV.ORG_N - 1)
-                p.iop(13, 13, "AND", 14)       # i1
-                p.lsh(12, 12, 2)
-                p.lsh(13, 13, 2)
-                p.iop(14, 8, "+", 12)
-                p.seti(1, 14)
-                p.ldi(5, 0, 1)
-                p.iop(14, 8, "+", 13)
-                p.seti(1, 14)
-                p.ldi(6, 0, 1)
+                if TAB_GUARD:                  # i1's word is i0's next (the 257th: the first again)
+                    p.lsh(12, 12, 2)
+                    p.iop(14, 8, "+", 12)
+                    p.seti(1, 14)
+                    p.ldi(5, 0, 1)
+                    p.ldi(6, 1, 1)
+                else:
+                    p.iconst(13, 1)
+                    p.iop(13, 13, "+", 12)
+                    p.iconst(14, LV.ORG_N - 1)
+                    p.iop(13, 13, "AND", 14)   # i1
+                    p.lsh(12, 12, 2)
+                    p.lsh(13, 13, 2)
+                    p.iop(14, 8, "+", 12)
+                    p.seti(1, 14)
+                    p.ldi(5, 0, 1)
+                    p.iop(14, 8, "+", 13)
+                    p.seti(1, 14)
+                    p.ldi(6, 0, 1)
                 p.fop(6, 6, "-", 5)
                 p.fop(6, 6, "*", 4)
                 p.fop(5, 5, "+", 6)            # a
@@ -1382,9 +1413,12 @@ class OG(Gen):
                 p.iop(14, 9, "+", 12)
                 p.seti(1, 14)
                 p.ldi(6, 0, 1)
-                p.iop(14, 9, "+", 13)
-                p.seti(1, 14)
-                p.ldi(7, 0, 1)
+                if TAB_GUARD:
+                    p.ldi(7, 1, 1)
+                else:
+                    p.iop(14, 9, "+", 13)
+                    p.seti(1, 14)
+                    p.ldi(7, 0, 1)
                 p.fop(7, 7, "-", 6)
                 p.fop(7, 7, "*", 4)
                 p.fop(6, 6, "+", 7)        # b
