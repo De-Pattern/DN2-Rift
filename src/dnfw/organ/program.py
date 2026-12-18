@@ -48,6 +48,10 @@ VOICE = St().w("on", "pending", "fading", "pnote", "f", "magic", "ns", "t", "chi
 assert [VOICE[k] for k in ("on", "pending", "fading")] == [FP_.VOICE[k] for k in ("on", "pending", "fading")]
 assert VOICE.n < FP_.VOICE["FO"] + FP_.FORM["wetok"]          # fascia.program.off's other word is past ours
 VOICE_WORDS = VOICE.n
+# 2026-12-18 (the engine work, ORGAN step 1): a sample's noise SVF, air and mix kept in registers (core_reg); the
+# same float operations on the same values in the same order, so the same bits. False: the expression compiler's
+# words (tmp0, tmp1, g, lv stored and reloaded every sample)
+CORE_REG = True
 MAGIC = LV.MAGIC
 
 # -- the block's words (FASCIA's transient arrays) -------------------------------------------
@@ -671,6 +675,30 @@ class OG(Gen):
         def sample():
             p.ld(12, C["ybp"])
             p.seti(4, 12)
+            if CORE_REG:
+                self.core_reg()
+            else:
+                self.core_words()
+            self.post_sample()
+            p.ld(0, C["yv"])
+
+            def ramp():
+                p.ld(12, C["lo"])
+                p.seti(3, 12)
+                p.ldi(1, 0, 3)
+                p.fop(0, 0, "*", 1)
+            p.ld(1, C["fade"])
+            p.ifz(1, "NE", ramp)
+            self.bound_out()
+        self.p.loop(C["cnt0"], BLOCK, sample)
+        self._render_end(dt)
+
+    def core_words(self) -> None:
+        """a sample's first part through the block words (v0.40..): yv = the ranks' sum, the noise SVF's
+        chiff and the air, x tot x TRIM (I4: this sample's yb word)"""
+        p, C = self.p, self.L.C
+        V, c = self.V, self.c
+        if True:
             self.set(c("tmp0"), bi())
             # the SVF's band-pass on the noise
             self.set(c("tmp1"), c("tmp0") - V("ic2"))                                  # v3
@@ -684,41 +712,97 @@ class OG(Gen):
             y = (y * c("tot")) * k(LV.TRIM)
             self.ev(y, 0)
             p.st(C["yv"], 0)
-            self.post_sample()
-            p.ld(0, C["yv"])
 
-            def ramp():
-                p.ld(12, C["lo"])
-                p.seti(3, 12)
-                p.ldi(1, 0, 3)
-                p.fop(0, 0, "*", 1)
-            p.ld(1, C["fade"])
-            p.ifz(1, "NE", ramp)
-            # v0.41: the bound (LV.Voice.bound): past BOUND_K, K + (1 - K) u / (1 + u); NaN passes to the test
-            p.st(C["yv"], 0)
+    def core_reg(self) -> None:
+        """core_words' operations in registers (CORE_REG): the noise (F0, the leaf's), then F1 ic2, F2 v3, F3 a1,
+        F4 ic1, F5 v1 (g), F6 a2, F7 v2 (lv); every product and sum as the expression compiler's tree
+        (a product's or a sum's two operands may swap: IEEE's x * y and x + y are the same bits either way, and
+        a NaN operand gives the DSL's all-ones in either place). tmp0, tmp1, g and lv are not stored: every
+        later reader (post_sample's edge and mix_pipe, the next block's ranks) sets them first. yv as before"""
+        p, C = self.p, self.L.C
+        V, c = self.V, self.c
+        self.ev(bi(), 0)                       # F0 = tmp0 (the leaf: F0 and R12..R15 only)
+        self.ld(1, V("ic2"))
+        p.fop(2, 0, "-", 1)                    # v3 = tmp0 - ic2
+        self.ld(3, c("a1"))
+        self.ld(4, V("ic1"))
+        p.fop(5, 3, "*", 4)                    # a1 ic1
+        self.ld(6, c("a2"))
+        p.fop(7, 6, "*", 2)                    # a2 v3
+        p.fop(5, 5, "+", 7)                    # v1 = a1 ic1 + a2 v3
+        p.fop(7, 6, "*", 4)                    # a2 ic1
+        p.fop(7, 1, "+", 7)                    # ic2 + a2 ic1
+        self.ld(8, c("a3"))
+        p.fop(8, 8, "*", 2)                    # a3 v3
+        p.fop(7, 7, "+", 8)                    # v2
+        p.fconst(9, 2.0)
+        p.fop(10, 9, "*", 5)
+        p.fop(10, 10, "-", 4)
+        self.st(V("ic1"), 10)                  # ic1 = 2 v1 - ic1
+        p.fop(11, 9, "*", 7)
+        p.fop(11, 11, "-", 1)
+        self.st(V("ic2"), 11)                  # ic2 = 2 v2 - ic2
+        self.ld(1, V("air_lp"))
+        p.fop(2, 0, "-", 1)                    # tmp0 - air_lp
+        p.fconst(3, 0.08)
+        p.fop(2, 2, "*", 3)
+        p.fop(1, 1, "+", 2)
+        self.st(V("air_lp"), 1)                # air_lp += (tmp0 - air_lp) 0.08
+        p.ldi(4, 0, 4)                         # this sample's yb
+        p.fconst(6, kd(1.0, 127.0).v)
+        p.fop(4, 4, "*", 6)                    # y = yb / 127
+        self.ld(6, c("chiffk"))
+        p.fop(6, 5, "*", 6)                    # g chiffk
+        self.ld(8, V("chiff"))
+        p.fop(6, 6, "*", 8)
+        p.fconst(8, 0.5)
+        p.fop(6, 6, "*", 8)                    # ((g chiffk) chiff) 0.5
+        self.ld(8, c("air"))
+        p.fop(8, 1, "*", 8)                    # air_lp air
+        self.ld(10, c("ka"))
+        p.fop(8, 8, "*", 10)                   # (air_lp air) ka
+        p.fop(6, 6, "+", 8)
+        p.fop(4, 4, "+", 6)                    # y + (... + ...)
+        self.ld(8, c("tot"))
+        p.fop(4, 4, "*", 8)
+        p.fconst(8, k(LV.TRIM).v)
+        p.fop(0, 4, "*", 8)                    # (y tot) TRIM
+        p.st(C["yv"], 0)
 
-            def over():
-                self.set(c("bu"), (c("ba") - k(LV.BOUND_K)) * k(LV.BOUND_IR))
-                self.set(c("ba"), k(LV.BOUND_K) + k(LV.BOUND_R) * (c("bu") * recip(k(1.0) + c("bu"))))
-                self.cmp(c("yv"), "GT", k(0.0), lambda: self.set(c("yv"), c("ba")),
-                         lambda: self.set(c("yv"), k(0.0) - c("ba")))
-            self.set(c("ba"), ab(c("yv")))
-            self.cmp(c("ba"), "GT", k(LV.BOUND_K), over)
-            p.ld(0, C["yv"])
-            p.ld(12, C["outp"])
-            p.seti(3, 12)
-            p.sti(0, 3, 0)
-            p.iconst(1, 0x7F800000)
-            p.iop(2, 0, "AND", 1)
-            p.if_(2, "EQ", 1, lambda: (p.iconst(3, 1), p.st(C["bad"], 3)), kind="i")
-            self.set(V("chiff"), V("chiff") * k(0.9992))
-            self.cmp(V("chiff"), "LT", k(LV.CHIFF_FLOOR), lambda: self.fz(V("chiff")))
-            for word in ("ybp", "outp", "lo"):
-                p.ld(13, C[word])
-                p.iconst(12, 4)
-                p.iop(13, 12, "+", 13)
-                p.st(C[word], 13)
-        self.p.loop(C["cnt0"], BLOCK, sample)
+    def bound_out(self) -> None:
+        """a sample's end (F0: its value after the ramp): the bound, the store to the slot's buffer, the
+        output test, the chiff's decay, the three pointers on"""
+        p, C = self.p, self.L.C
+        V, c = self.V, self.c
+        # v0.41: the bound (LV.Voice.bound): past BOUND_K, K + (1 - K) u / (1 + u); NaN passes to the test
+        p.st(C["yv"], 0)
+
+        def over():
+            self.set(c("bu"), (c("ba") - k(LV.BOUND_K)) * k(LV.BOUND_IR))
+            self.set(c("ba"), k(LV.BOUND_K) + k(LV.BOUND_R) * (c("bu") * recip(k(1.0) + c("bu"))))
+            self.cmp(c("yv"), "GT", k(0.0), lambda: self.set(c("yv"), c("ba")),
+                     lambda: self.set(c("yv"), k(0.0) - c("ba")))
+        self.set(c("ba"), ab(c("yv")))
+        self.cmp(c("ba"), "GT", k(LV.BOUND_K), over)
+        p.ld(0, C["yv"])
+        p.ld(12, C["outp"])
+        p.seti(3, 12)
+        p.sti(0, 3, 0)
+        p.iconst(1, 0x7F800000)
+        p.iop(2, 0, "AND", 1)
+        p.if_(2, "EQ", 1, lambda: (p.iconst(3, 1), p.st(C["bad"], 3)), kind="i")
+        self.set(V("chiff"), V("chiff") * k(0.9992))
+        self.cmp(V("chiff"), "LT", k(LV.CHIFF_FLOOR), lambda: self.fz(V("chiff")))
+        for word in ("ybp", "outp", "lo"):
+            p.ld(13, C[word])
+            p.iconst(12, 4)
+            p.iop(13, 12, "+", 13)
+            p.st(C[word], 13)
+
+    def _render_end(self, dt) -> None:
+        """after the samples: t on, a blown voice cleared, the copy back"""
+        p, C = self.p, self.L.C
+        V = self.V
         self.set(V("t"), V("t") + dt)
 
         def blown():                           # live._check: silence, the voice off, its state cleared
