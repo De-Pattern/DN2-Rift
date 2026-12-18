@@ -3108,10 +3108,10 @@ wr_pk_else_409.:
       R9 = DM(0x2de004);
       DM(0x2de004) = R8;
       R9 = R8 - R9;                     // the frame's length
-      R10 = 0x493e0;
+      R10 = 0x927c0;
       COMP(R9, R10);
       IF LT JUMP 0xbdb89d;                   // -> wr_pk_gkeep_410.
-      R10 = 0x2dc6c0;
+      R10 = 0xb2f48;
       COMP(R9, R10);
       IF GT JUMP 0xbdb89d;                   // -> wr_pk_gkeep_410.
       DM(0x2de010) = R9;

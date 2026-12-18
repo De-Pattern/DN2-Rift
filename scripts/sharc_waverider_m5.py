@@ -738,7 +738,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jlumbre,jhatk,pageslip")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jlumbre,jhatk,pageslip,lateguard")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -1110,6 +1110,13 @@ def main(argv=None):
             results["3e_tdm"] = step_tdm(init, sound, machines, a.blocks)
             gc.collect()
             show(results["3e_tdm"])
+
+        if "lateguard" in steps:
+            print("\nstep 4q: a late block is not a longer frame (DN2 mk2's F30)")
+            results["4q_lateguard"] = step_lateguard(dk, snap, m2mach, stock, sound, machines)
+            print(json.dumps(results["4q_lateguard"]["numbers"]))
+            show(results["4q_lateguard"])
+            gc.collect()
 
         if "pageslip" in steps:
             print("\nstep 4p: a skipped block flips the output page too (DN2 mk2's F28)")
@@ -6842,6 +6849,74 @@ def step_jlumbre(init, sound, machines) -> dict:
     for k, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": {}}
+
+def step_lateguard(dk, snap, m2mach, stock, sound, machines, hit=1.6, blocks=16, hit_at=8) -> dict:
+    """RIFT 0.62-t3 (DN2 mk2's F30, its stability audit): the guard takes the frame as MARK0 less the last MARK0, and
+    MARK0 is when a block STARTED. Here each block starts at its frame or, if later, when the block before it ended
+    (0.65 of a frame each, block HIT_AT HIT frames): the blocks after the long one start late, and their differences
+    are block lengths (1.6, then 0.65 frames), not the frame. Built: LIMIT is the same on every block after the long
+    one as before it (a reading outside PERIOD_MIN..PERIOD_MAX is kept out). The control: the same build with the band
+    as it was (300,000..3,000,000, patched into the PERC object) moves LIMIT after the long block, as mk2's audit
+    measured. (The runner has no DMA: frames lost are F28's, step pageslip; this is the guard's reading alone.)"""
+    import tempfile as _tf                           # noqa: PLC0415
+    from dnfw.image import sharc_object              # noqa: PLC0415
+    from dnfw.perc import guard as G                 # noqa: PLC0415
+    P = 666_667
+    work = pathlib.Path(_tf.mkdtemp(dir=OUT))
+
+    def enc(v):
+        return sharc_object.load_bytes(m3._selas_line(f"R10 = {v:#x};", work)[0])
+    real = dsp.objects
+    swap = {enc(G.PERIOD_MIN): enc(300_000), enc(G.PERIOD_MAX): enc(3_000_000)}
+    start, t = [], float(P)
+    for b in range(blocks):                          # block b's frame is posted at (b + 1) P
+        t = max(t, (b + 1) * P)
+        start.append(int(t))
+        t += hit * P if b == hit_at else 0.65 * P
+
+    def frame(b):
+        return base_frame(sound, machines, trigger=False).to_bytes()
+    got = {}
+    for label in ("build", "control"):
+        if label == "control":
+            def patched():
+                o = dict(real())
+                for a_, b_ in swap.items():
+                    assert o["perc"].count(a_) == 1, "the band's constants are not in the PERC object once each"
+                    o["perc"] = o["perc"].replace(a_, b_)
+                return o
+            dsp.objects = patched
+        try:
+            img = Image(dk, dsp.section7(stock))
+        finally:
+            dsp.objects = real
+        init = init_on(snap, m2mach, img, warm=True)
+        init._cache = {}
+        cur, limits = {"b": 0}, []
+
+        def at_perc(r):
+            m2.poke(r.state, G.MARK0, start[cur["b"]] & 0xFFFFFFFF)
+            if cur["b"] == 0:
+                m2.poke(r.state, G.PREV, (start[0] - P) & 0xFFFFFFFF)
+
+        rr = run_blocks(init, lambda b: (cur.__setitem__("b", b), frame(b))[1], blocks,
+                        extra_hooks={dsp.PERC_SW: at_perc, m3.DISPATCH: lambda r: limits.append((cur["b"], m2.word(r.state, G.LIMIT) or 0))})
+        per = {}
+        for b, lim in limits:                        # the LIMIT at each block's dispatch: the last block's guard entry set it
+            per.setdefault(b, lim)
+        got[label] = {"ok": rr["ok"], "limit": [per.get(b) for b in range(blocks)]}
+        del init, img
+        gc.collect()
+    b_, c_ = got["build"]["limit"], got["control"]["limit"]
+    before = b_[hit_at]
+    checks = {f"runs return": got["build"]["ok"] and got["control"]["ok"],
+              f"one block of {hit} frames: LIMIT on every later block as before it ({before})":
+                  all(x == before for x in b_[hit_at:]),
+              "the control (the band before 0.62-t3) moves LIMIT after the long block":
+                  any(x != c_[hit_at] for x in c_[hit_at + 1:])}
+    return {"ok": all(checks.values()), "checks": checks,
+            "numbers": {"start_frames": [round(x / P, 3) for x in start], **{k: v["limit"] for k, v in got.items()}}}
+
 
 def step_pageslip(snap, m2mach, m5, stock_img) -> dict:
     """RIFT 0.62-t3 (DN2 mk2 v1.06's F28, its stability audit): stock's audio task loop, run with late blocks

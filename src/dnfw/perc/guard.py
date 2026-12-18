@@ -324,7 +324,12 @@ CLICKLESS = True
 assert CLICKLESS or not REST_HOLD, "the rest reads AT, which only CLICKLESS's mark() keeps (REVIEW-v0.55)"
 COST_CAP = 200_000               # RIFT: a slot's cost word read as this at most (one voice's
                                  # measured worst is far below; 1.5 x this is under LIMIT_DEFAULT)
-PERIOD_MIN, PERIOD_MAX = 300_000, 3_000_000
+# DN2 mk2's F30 (its stability audit, 2026-12-14; RIFT 0.62-t3): MARK0 is when a block STARTED, so after a late block
+# the next difference is that block's own length, not the frame's: one block of 1.5 frames raised LIMIT to 0.9 of a
+# frame and the next blocks ran over. True: a reading outside 0.9..1.1 of the frame (666,667 cycles) is a late block,
+# not a new length; the last good one is kept. False: v0.27..0.62-t2's band, 300,000..3,000,000
+PERIOD_BAND = True
+PERIOD_MIN, PERIOD_MAX = (600_000, 733_000) if PERIOD_BAND else (300_000, 3_000_000)
 
 
 def keep_triggers(p, trig_word: int) -> None:
