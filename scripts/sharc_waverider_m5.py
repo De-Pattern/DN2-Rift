@@ -9485,6 +9485,24 @@ def _asm_lines(name: str) -> dict:
     return out
 
 
+def _prof_frames(sound, machines) -> dict:
+    """2026-12-18 (the engine work): one slot of each of the walk's machines at its bench panel, a frame builder
+    taking the trig tuple (fprof's FPROF_MACH; rprof's own cases are the same notes)"""
+    from dnfw.silt import bench as SB            # noqa: PLC0415
+    from dnfw.ligature import bench as LB        # noqa: PLC0415
+    from dnfw.junction import bench as DB        # noqa: PLC0415
+    organ_full = {"STOP": 4, "R16": 127, "R8": 127, "R4": 127, "CELESTE": 80, "TREM": 60}
+    return {
+        "ORGAN": lambda tr: og_frame(sound, machines, {0: (organ_full, 60.0)}, trig=tr),
+        "SILT": lambda tr: sl_frame(sound, machines, {0: (SB.panel_knobs(), 55.0, 110)}, trig=tr),
+        "LIGATURE": lambda tr: lg_frame(sound, machines, {0: (LB.panel_knobs(PATCH="INIT"), 55.0, 110)}, trig=tr),
+        "JUNCTION": lambda tr: dd_frame(sound, machines, {0: (DB.panel_knobs(os.environ.get("FPROF_JTYPE", "SNARE")), 55.0)}, trig=tr),
+        "CONTOUR": lambda tr: ct_frame(sound, machines, {0: (_ctr_heavy(), 48.0)}, trig=tr),
+        "SPALL": lambda tr: sp_frame(sound, machines, {0: (_spl_heavy(), 48.0)}, trig=tr),
+        "STRATA": lambda tr: st_frame(sound, machines, {0: (_str_heavy(), 48.0)}, trig=tr),
+    }
+
+
 def step_fprof(init, sound, machines) -> dict:
     """2026-12-15 (the owner: "really optimize the way this code works"; a probe, not a gate step): one FASCIA voice
     (FPROF_PATCH, default the tubular bell), struck on block 2 and left ringing, FPROF_N blocks. Per block and per
@@ -9492,7 +9510,15 @@ def step_fprof(init, sound, machines) -> dict:
     less an idle FASCIA slot's. Prints the routines by cost: where the cycles go, the first input to any rewrite."""
     counts, undo = _count_memory()
     fpn = os.environ.get("FPROF_PATCH", "01_tubular_bell")
-    fp = fsc_audition()[fpn][0]
+    mach = os.environ.get("FPROF_MACH", "FASCIA")   # 2026-12-18 (the engine work): any of the walk's machines, at its panel
+    if mach == "FASCIA":
+        fp = fsc_audition()[fpn][0]
+
+        def mk(tr):
+            return fsc_frame(sound, machines, {0: (fp, 60, 1.0)}, trig=tr)
+    else:
+        mk = _prof_frames(sound, machines)[mach]
+        fpn = mach
     n = int(os.environ.get("FPROF_N", 10))
     reg = _asm_regions("fascia")
     res = {}
@@ -9503,8 +9529,7 @@ def step_fprof(init, sound, machines) -> dict:
                 hist, mh = {}, {}
                 fx.PCHIST, counts["mhist"] = hist, mh
                 counts["on"] = True
-                fb = (lambda _b, b=b: fsc_frame(sound, machines, {0: (fp, 60, 1.0)}, trig=(0,) if b == 2 else ())) if with_note \
-                    else (lambda _b: fsc_frame(sound, machines, {0: (fp, 60, 1.0)}, trig=()))
+                fb = (lambda _b, b=b: mk((0,) if b == 2 else ())) if with_note else (lambda _b: mk(()))
                 rr = run_blocks(st, fb, 1)
                 counts["on"] = False
                 fx.PCHIST, counts["mhist"] = None, None
