@@ -2408,8 +2408,20 @@ def recorder(p: Prog, L: Layout) -> None:
                 p.iconst(13, L.pool + 8)
                 p.iop(5, 13, "+", 5)
                 p.seti(1, 5)
-                p.ldi(6, 0, 1)                # the frames' address
-                p.ldi(7, 1, 1)                # their count
+                if PREVIEW_CHECK:
+                    # 0.62-t3 (DN2 mk2's Q-D-28 / its audit F26, v1.04): the entry went to pvmix unchecked: a
+                    # stale, half-written or garbage entry set the preview reading DDR at an arbitrary address
+                    # (as int16, at full scale: loud). Now entry_check, as playback's (v0.33): a bad entry
+                    # previews nothing. (RIFT has one pool page, no banks: mk2's other half does not apply)
+                    p.ldi(8, 3, 1)            # its format word
+                    p.ldi(6, 1, 1)            # its frames
+                    p.ldi(5, 0, 1)            # their address
+                    entry_check(p, L)         # bad: address, frames and format all 0 (clobbers R9..R13)
+                    p.ipass(7, 6)             # their count
+                    p.ipass(6, 5)             # the frames' address
+                else:
+                    p.ldi(6, 0, 1)            # the frames' address
+                    p.ldi(7, 1, 1)            # their count
                 p.ld(8, cmd + 12)             # first
                 p.ld(9, cmd + 16)             # end
 
@@ -3585,6 +3597,8 @@ PVMIX_SAVE_TAPE = (4, 5, 6, 7, 8, 9, 10, 11)   # RIFT v0.56: MSTR DRIVE TAPE's (
 
 
 PV_LOOP = 1 << 30                           # v0.30: pvln's loop bit
+# 0.62-t3 (DN2 mk2's Q-D-28 / audit F26): a slot's preview takes its entry through entry_check. False: unchecked (v0.25..)
+PREVIEW_CHECK = True
 PREVIEW_AT = 0xFFFF                         # v0.33: CMD_PREVIEW's slot word for +DRIVE's preview
 PREVIEW_BYTES = 10 * 48000 * 2              # its longest: the DT2's ten seconds, int16 mono
 

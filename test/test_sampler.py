@@ -1129,3 +1129,31 @@ def test_v044_a_bounce_take_plays_from_the_buffer_directory_for_its_steps_at_the
     # (the first block fades the note before out, as the DT2's retrigger does)
     assert all(x == 0.0 for x in play(120, SM.BUF_SAMP0 + SM.BUF_HALVES)[0][32:])      # past the halves
     assert all(x == 0.0 for x in play(120, SM.BUF_SAMP0 + 5)[0][32:])                  # never recorded
+
+
+def _pv_entry(h, slot, base, frames, fmt=1):
+    import struct
+    at = h.L.pool + 8 + 16 * slot
+    h.mem.put(at, base)
+    h.mem.put(at + 4, frames)
+    h.mem.put(at + 8, struct.unpack("<I", struct.pack("<f", 1.0))[0])
+    h.mem.put(at + 12, fmt)
+
+
+def test_062t3_preview_checks_its_entry():
+    """DN2 mk2's Q-D-28 / audit F26 (their v1.04), RIFT 0.62-t3: a slot's preview went to the mixer with its entry
+    unchecked; a garbage entry (its frames outside the pool, or past its end) now previews nothing, a good one as before"""
+    good = SM.DATA_OFFSET + 0x10000
+    for base_off, frames in ((None, 4800), (SM.POOL_BYTES - 100, 4800), (good, 0x7FFFFFFF)):
+        h = SL.Harness(0)
+        h.defaults()
+        _pv_entry(h, 5, 0x1234 if base_off is None else h.L.pool + base_off, frames)
+        h.link(SM.CMD_PREVIEW, 5, 0, 4800)
+        h.recorder()
+        assert h.mem.get(h.L.C["pvln"]) & 0xFFFF == 0, (base_off, frames)
+    h = SL.Harness(0)
+    h.defaults()
+    _pv_entry(h, 5, h.L.pool + good, 4800)
+    h.link(SM.CMD_PREVIEW, 5, 0, 4800)
+    h.recorder()
+    assert h.mem.get(h.L.C["pvl0"]) == h.L.pool + good and h.mem.get(h.L.C["pvln"]) & 0xFFFF == 2400
