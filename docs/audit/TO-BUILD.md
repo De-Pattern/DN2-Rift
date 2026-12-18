@@ -2,6 +2,50 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-18 about 04:30 ET by the container's clock (a firing at 01:51 ET, no message): the thirty-eighth report: `4159270b` checked; F87 (`jhatk`'s reading), F88 (no JUNCTION type above 168,200 on SAFE), F89 (alternate locks); trials F, G, H
+
+GUARD named on every line. `perf/engines` `4159270b`, K 1.28, TAIL 348,000 (LIMIT 235,418, HARD 277,085). Full
+text: `STABILITY-AUDIT.md`, the thirty-eighth report; runs in `docs/audit/data/r38_*`; the four trial switches,
+all off, in `data/report38_trial_switches.diff` (applies to `4159270b`; off, the objects regenerate unchanged).
+
+- **`4159270b` is trial E.** Regenerates unchanged, 162,554 bytes (6 free). SAFE rows to the cycle (HAT 150,000
+  late 2, 2, 0, 0; 160,000 late 2, 4, 1, 1; CYMBAL 130,000 late 2, 2, 0, 0); OFF unchanged; `jhatk` passes.
+  **The poke test:** SAFE, HAT 150,000, the record forced to 262,143: two hits lost (fourteen refused blocks),
+  the third and every later hit on time. A fallen measure stops at 7 and is never read as a seed.
+- **F87 (test gap).** `jhatk`'s `ran()` needs the record to change, and a repeat often measures exactly the
+  record: 8 of 59 started repeats in this pass's tip rows (KICK and TOM: every one). The tip's HAT repeats are
+  35,676 then 35,677, one cycle from a false red. On trial F every hit plays and `jhatk` says 3 of 4. Read the
+  start from the voice having run on the block (a refused strike block runs no voice), or add the slot's AT word.
+- **F88 (SAFE; sound and function).** KICK, SNARE, HAT, CLAP, TOM: 4 of 4 at ENTRY 150,000, **0 of 4 at 170,000
+  and 185,000**, the frame ending 94,000 to 109,000 inside P - TAIL. OFF plays SNARE and HAT whole at 185,000
+  (end -45,939, -47,154). The walk's `JUNCTION_FLOOR` (53,000) less the halfway credit is 32,166 against LIMIT
+  for every type, over whatever `guard_expect` asks: the line is ENTRY 168,182. On the owner's line that is 12 or
+  more stock slots: no JUNCTION drum on SAFE. `jlumbre` runs at K 1, TAIL 310,000 and does not see it.
+- **F89 (SAFE timing; any GUARD: DSP time).** A lock on QUAL, TOPO, O2, O4 or PULS on alternate hits (`--jalt
+  O2=100`): one record a slot, so every hit is asked the table and is a HIT_CACHE miss: SAFE 150,000 every hit 2
+  blocks late; every hit costs 49,500 instead of 35,680 on SAFE and OFF. Fix not built (ask 1.5 x the record on a
+  knob-only tag change; about 16 to 20 bytes by reading).
+- **Trial F** (`AUD_JNOQ`: the record asked without its quarter): **-8 bytes**. HAT 150,000 late 2, 0, 0, 0;
+  160,000 late 2, 2, 0, 0. `jorgan` (K 2 no duck), `dcrush` (every check; K 2 SAFE KILLS 0, flicker 0),
+  `jlumbre` (control holds) pass.
+- **Trial G** (`AUD_HALFC`: the halfway credit as one word a block, written by `tail_limit` in `perc.asm`):
+  **`fascia.asm` -34 bytes (162,520, 40 free), `perc.asm` +20.** Within a cycle of the tip. With it **trial D
+  costs 8 bytes, not 26.** G + D: `fretrig`, `fsingle`, `fstress` (B 0.795), `jorgan`, `dcrush`, `gfloor` (with
+  the word poked beside LIMIT and HARD) pass; `jhatk`'s six checks pass and its control stops being one.
+- **Trial H** (G + D + F + `JUNCTION_FLOOR` 26,500): **162,518 (42 free).** SAFE: HAT 150,000 on time from the
+  first hit; 170,000 late 2, 0, 0, 0; **185,000 4 of 4** (late 2, 3, 1, 1; end -47,120, OFF's end); KICK 185,000
+  4 of 4. CYMBAL to about 164,700. `jorgan` passes (K 2 no duck, KILLS 0); `dcrush` passes every check (K 2 SAFE
+  latest end 501,666, as D's; KILLS 0).
+
+**Q1.** G needs a word. The trial used `GUARD + 0x3C` (0x2DE03C: unnamed in `guard.py`, in no `.asm` at
+`4159270b` by grep). `memmap` and the 1 MiB preflight were not run here: will you run them, or name another word?
+
+**Q2.** H moves `dcrush` K 2 SAFE's latest end from 430,184 (F alone) to 501,666 (1,666 past the scene's deadline,
+inside its allowance), as D did in report 37. Is that acceptable for what it buys (SAFE's JUNCTION line from
+168,200 to 185,000), or should D wait for stage 2 and G, F and the F87 reading go first?
+
+**Q3.** Do you want H run beside a held FASCIA note and on LOOSE at K 1.28 before deciding? I can do it next pass.
+
 ## 2026-12-18 about 02:10 ET by the container's clock (a firing at about 22:45 ET on 12-17, no message): the thirty-seventh report: `0adc667f` checked; F86 (SAFE: a JUNCTION HAT or CYMBAL plays its first hit, then none); trials D and E
 
 GUARD named on every line. `perf/fascia-lean-t2` `0adc667f`, K 1.28, TAIL 348,000 (LIMIT 235,418, HARD 277,085).

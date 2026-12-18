@@ -7573,3 +7573,207 @@ no before.
 - Next: whatever answers this report; the variant without the quarter through `dcrush`, `jorgan`, `jlumbre` if
   asked; the same rows for SNARE and CLAP; JUNCTION's floor at its own record (the third change); then the click
   when switching (F11) on the tip.
+
+# Thirty-eighth report, 2026-12-18 01:52 to about 04:30 ET by the container's clock (a firing at 01:51 ET, four minutes after `4159270b`; no message reached the session): `4159270b` (F86, trial E in two instructions) checked; F87: `jhatk` reads a start from a changed record and misses a repeat that measures the same; F88: on SAFE no JUNCTION type starts above ENTRY 168,200 (the walk's floor), OFF plays to 185,000; F89: a lock on a tag knob on alternate steps makes every hit cold and two blocks late; trials F, G and H (H: SAFE plays HAT and KICK to 185,000 with `fascia.asm` 36 bytes smaller)
+
+`perf/engines` at `4159270b` (the working branch since the handoff of 2026-12-18). K 1.28, TAIL 348,000 (the
+owner's calibration run) on every `audit_post.py` row: P - TAIL 318,667, HARD 277,085, LIMIT 235,418. Every table
+names its GUARD setting; SAFE first. One runner at a time. The container was fresh: the SHARC bench rebuilt under
+`/home/claude/dn2` (the bench repo's bundles, the project's stock files with sha256 as the manifest). Runs:
+`docs/audit/data/r38_*`; the four trial switches, all off, in `data/report38_trial_switches.diff` (applies to
+`4159270b`; with every switch off the six generators and `--assemble` give the tip's objects unchanged).
+
+## Corrections of my own first
+
+- **Report 37, F86, "Trial D ... stops at 168,200 on JUNCTION_FLOOR" and its Q2 ("JUNCTION's floor at the slot's own
+  record").** The arithmetic was right and the remedy I named was dearer than it needs to be. `guard_expect`
+  already asks every type at least half its table (KICK 26,500) on every trigger and kept block, so the walk's
+  `JUNCTION_FLOOR` (53,000) adds nothing but a second, higher floor. Lowering the constant is 0 bytes (trial H
+  below); no per-slot floor code is needed.
+- **Report 37 did not say that the walk's floor stops every type, with or without trial D.** I measured HAT and
+  CYMBAL only and wrote the 168,200 line as trial D's limit. It is the tip's limit for KICK, SNARE, CLAP and TOM
+  too (F88).
+
+## 1. Checked (a): `4159270b` (F86 taken as trial E in two instructions; `TAKEN-stability.md` report 37)
+
+| what I did | result |
+|---|---|
+| regenerated the tip (six generators, `--assemble`) | unchanged; `fascia.asm`'s object **162,554 bytes (6 free)** |
+| read `skipped()`'s `step()` | the fall is `cost >> 3` off the whole word, then the seed's `+ 1` if cost < 2, one store. A seed (1, 2) is untouched; a measure stops falling at 7 (7 >> 3 = 0), never reaches 1 or 2, so a fallen measure is never read as a seed; `guard_expect` asks it `max(1.25 x 7, half the table)` = half the table, the seed's last step. Only JUNCTION's stamp reaches it (`jstamp`), only on a block that strikes or re-strikes the slot |
+| SAFE, HAT 150,000 / 160,000 / 170,000 | 4 of 4 late 2, 2, 0, 0 / 4 of 4 late 2, 4, 1, 1 / 0 of 4: **trial E's rows to the cycle** (records 49,532 then 35,676) |
+| SAFE, CYMBAL 130,000 / 140,000 / 150,000 | 4 of 4 late 2, 2, 0, 0 / 4 of 4 late 2, 3, 1, 1 / 0 of 4 |
+| OFF, HAT 150,000 / 185,000 | 4 of 4 on time, 54 of 56 heard, end -82,154 / -47,154: unchanged from report 37 |
+| `jhatk` (the new gate step) | passes: HAT late 2, 2, 0, 0; CYMBAL 2, 2, 0, 0; the control 1 of 4 (168 s) |
+| **the poke test (direction 2)**, SAFE, HAT, the record's cost forced to 262,143 before block 18 (`--poke STRIKEC:17:262143`, new: the tag kept) | ENTRY 130,000: the next hit plays on time (the ask is capped at the table, which fits) and re-measures 35,677. **ENTRY 150,000: the hits at 18 and 34 are lost** (the record falls 262,143 -> 102,943 -> 40,427 over their fourteen refused blocks), **the hit at 50 plays on time, and every hit after it.** Before `JFALL` it never came back |
+| a busy moment, SAFE, HAT 150,000, blocks 18 to 24 at ENTRY 215,000 (`--spike`) | the hit at 18 is lost (no room on any of its kept blocks); the record falls to 19,453; the hits at 34, 50 and 66 play on time |
+| `TAKEN-stability.md`, report 37 | read: F86 taken (E); D and the two variants deferred. Backlog 0 before this report |
+
+The port is trial E and it does what the trial did. STRIKE[t] for JUNCTION now falls on every refused block.
+
+## F87. `jhatk` counts a start only when the record changes, and a repeat hit often measures exactly what the record holds: the step fails on a tree where every hit plays. Test gap; no GUARD setting
+
+**What.** `step_jhatk`'s `ran(b)` is `c1 >= 8 and c1 != c0 and c1 != c0 - (c0 >> 3)`: a strike "ran" if the record
+after the block is a new figure. A repeat of the same hit is deterministic in the runner and costs one of about
+twenty values (HAT 35,646 to 35,690; KICK 30,083 or 30,084; TOM 33,579). When the new measure equals the old, the
+hit is read as not started.
+
+**Measured.** In this pass's `audit_post.py` rows (which read the voice's own cost on its block, `audit_jlate.py`),
+on the tip, **8 of 59 repeat hits that started measured exactly the record they found** (KICK and TOM at 150,000:
+both repeats of each; two HAT and two SNARE hits). On the tip `jhatk` passes because its two HAT repeats happen to measure 35,676 then 35,677:
+**one cycle apart.** On trial F below (two instructions fewer in `measured()`), the same scene plays every hit
+(late 2, 0, 0, 0 by the voice's cost) and `jhatk` reports "every hit starts (3 of 4)" and fails: the fourth hit
+measured 35,680 on a record of 35,680 (`data/r38_trial_F_jhatk.log`, `r38_trial_F_hat_g0.log`).
+
+**Why it matters.** Any change that moves a HAT strike by a cycle (the engine work on `perf/engines` will) can
+turn the gate's `jhatk` red with nothing wrong, or keep it green by luck.
+
+**Fix (the runner only, 0 DSP bytes).** Read a start from the voice having run on the block, not from the record:
+on a refused strike block the slot's voice does not run at all (every refused row here has no voice event), so
+"the first block from the trigger on which this slot's voice ran with a strike's cost" is the start; the after-clock
+hooks `jhatk` already has give the cost. Or keep the record test and add `or` the slot's AT word equal to this
+block. **The scene that holds it:** `jhatk` itself with a KICK row at 150,000 (its repeats measure 30,090 twice on
+the tip: today's reading would call both not started).
+
+## F88. On SAFE no JUNCTION type starts a hit above ENTRY 168,200, with the frame ending 94,000 to 109,000 cycles inside P - TAIL; OFF plays HAT and SNARE whole at 185,000. The walk's own floor. Sound and function; SAFE (LOOSE by reading)
+
+**The smallest reproduction** (tip `4159270b`, SAFE):
+
+    scripts/audit_post.py --scene j:KICK --k 1.28 --tail 348000 --gmode 0 --every 16 --nb 56 --entries 170000
+
+**SAFE, tip `4159270b`** (late: blocks after the trigger, per hit):
+
+| type | 150,000 | 170,000 | 185,000 |
+|---|---|---|---|
+| KICK | 4 of 4, late 1, 1, 0, 0 | **0 of 4** (end -109,352) | **0 of 4** (end -94,352) |
+| SNARE | 4 of 4, late 2, 2, 0, 0 | **0 of 4** | **0 of 4** |
+| HAT | 4 of 4, late 2, 2, 0, 0 | **0 of 4** | (0 by the line) |
+| CLAP | 4 of 4, late 2, 3, 1, 1 | **0 of 4** | **0 of 4** |
+| TOM | 4 of 4, late 1, 2, 0, 0 | **0 of 4** | **0 of 4** |
+| CYMBAL | 0 of 4 (130,000: 4 of 4, late 2, 2, 0, 0) | 0 | 0 |
+
+**OFF, the same tip:** SNARE 170,000 and 185,000: 4 of 4 on time, 54 of 56 heard, end -60,939 and **-45,939**. HAT
+185,000: 4 of 4 on time, end -47,154. (Report 37: HAT 200,000 4 of 4 with the first cut once; 212,000 none.)
+
+**Why.** `gbefore` sets a JUNCTION trigger's expectation to `JUNCTION_FLOOR` (53,000, KICK's table), takes
+`budget_strike`'s halfway credit off it (20,834 at these figures: 32,166), and `guard_expect` then keeps
+`max(that, its own figure)`. So no JUNCTION strike is asked less than 32,166 against LIMIT, whatever its seed or
+record says: a KICK that measures 30,090 and whose seed asks 26,500 is refused from
+235,418 - 35,070 - 32,166 = **ENTRY 168,182** on, and so is every other type. `--ask 2` shows 32,166 on each of
+those blocks (KICK 170,000 here: asked 53,000, then 39,750, then 32,166 on every block after, where its seed's
+half table is 26,500).
+
+**On the owner's unit's line** (ENTRY = 20,700 + about 12,600 a stock slot; his calibration run): 168,200 is
+between 11 and 12 slots. **With 12 or more of the 16 voices last used by a stock machine, no JUNCTION drum plays
+on SAFE; OFF plays them to 14.** One JUNCTION voice alone; other RIFT voices before it in the walk move the line
+down. **Harness limits:** K 1.28 is the unit's figure for FASCIA; JUNCTION's K on a unit is not measured, and the
+35,070 before the voice is the runner's stretch at that K. ENTRY is constant in a run. Nothing ran on a unit.
+
+**The gate does not see it:** `jlumbre` runs at K 1 and TAIL 310,000, where LIMIT is 273,300 and 185,000 fits.
+
+**Fix: trial H below (0 bytes for the floor; with G, D and F `fascia.asm` is 36 bytes smaller than the tip).**
+
+## F89. A parameter lock on QUAL, TOPO, O2, O4 or PULS on alternate steps of a JUNCTION track: every hit is asked the table and costs the cold strike. Sound (timing) and DSP time; SAFE; OFF pays the time only
+
+**Reproduction** (`--jalt`, new: every other hit and the blocks to the next one play the panel with these knobs):
+
+    scripts/audit_post.py --scene j:HAT --k 1.28 --tail 348000 --gmode 0 --every 16 --nb 72 --entries 150000 --jalt O2=100
+
+| GUARD | ENTRY | result (tip `4159270b`) |
+|---|---|---|
+| SAFE | 125,000 | 5 of 5 on time; **each strike costs 49,439 to 49,522** (a repeat of one panel: 35,680) |
+| SAFE | 150,000 | 5 of 5, **every hit 2 blocks (1.45 ms) late**, each 49,454 to 49,544 |
+| OFF | 150,000 | 5 of 5 on time, each 49,439 to 49,522 |
+
+**Why.** STRIKE[t] holds one record a slot, tagged with TYPE and those five knobs. Each hit finds the other
+panel's tag: `guard_expect` asks the table (70,000), the refusal seeds the record at 1, and the seed's two steps
+are the two blocks. `JFALL` cannot help: there is never a measure of the same tag to fall. And each change of
+panel is a HIT_CACHE miss: +13,800 cycles a hit on any GUARD setting. Above 165,300 (the seed's line; by
+arithmetic, not run) none of the hits play on SAFE. A lock on OPEN, DEC or TUNE is not in the tag and does not do this.
+
+**Not measured:** a lock on every fourth step (by reading: the locked hit and the one after it are each cold and
+late; the rest are repeats); other types. **Fix, not built:** on a tag that differs only above the TYPE bits, ask
+`min(table, 1.5 x the record)` instead of the table (the knobs move a strike by at most 25 %, `STRIKE_KNOBS`'
+note); by reading four or five instructions, about 16 to 20 bytes, which trial G would pay. The HIT_CACHE half
+(a second cache entry) is the engine work's. **The scene that would hold it:** `jhatk` with the panel alternating:
+every hit within one block at ENTRY 150,000.
+
+## 2. Trials F, G and H (direction 1's room and direction 3's hats; scratch trees, nothing committed but the diff, every switch off)
+
+| trial | what | `fascia.asm` | `perc.asm` |
+|---|---|---|---|
+| tip `4159270b` | | 162,554 (6 free) | 10,666 |
+| **F** `junction.AUD_JNOQ` | `measured()` asks the record as it is, not x 1.25 (the zero-byte variant of report 37's Q1); half the table and the table still bound it; the deadline cuts what does not fit | **162,546 (-8)** | 10,666 |
+| **G** `guard.AUD_HALFC` | the halfway credit `(HARD - LIMIT) >> 1` kept as one word a block by `tail_limit` (in `perc.asm`, which has its own room) and read by `budget_strike` and by F74's line in place of working it out twice | **162,520 (-34)** | 10,686 (+20) |
+| G + **D** `junction.AUD_JHARD` | report 37's trial D with G's word: two instructions before `guard_expect`'s last MAX, where it was six | 162,528 (-26; **D costs 8 bytes, not 26**) | 10,686 |
+| **H** = G + D + F + `fascia.AUD_JFLOOR` | `JUNCTION_FLOOR` 53,000 -> 26,500 (the least `guard_expect` itself asks: KICK's half table) | **162,518 (-36, 42 free)** | 10,686 |
+
+G's word in the trial is `GUARD + 0x3C` (0x2DE03C): not named in `guard.py` and in no `.asm` at `4159270b` by grep,
+inside the reviewed span "the guard's words"; **`memmap` was not run on it, and the image's size (the 1 MiB
+preflight) was not checked: no build here.** The credit differs from the tip's by at most one cycle (the tip
+shifts a negative number, G a positive one). A runner scene that pokes LIMIT or HARD after the entry must poke the
+word too: `gfloor` does, and failed (a) twice on G until its poke was added (in the diff); with it 8 of 8.
+
+**SAFE, HAT, a hit every 16 blocks** (late per hit; "-": not run):
+
+| ENTRY | tip | F | G + D | H |
+|---|---|---|---|---|
+| 150,000 | 2, 2, 0, 0 | 2, **0**, 0, 0 | **0, 0, 0, 0** | 0, 0, 0, 0 (end -82,154: OFF's row) |
+| 160,000 | 2, 4, 1, 1 | 2, 2, **0, 0** | 1, 1, 0, 0 | - |
+| 168,000 / 170,000 | 0 of 4 | 0 of 4 | 2, 2, 0, 0 (168,000) | **2, 0, 0, 0** (170,000) |
+| 175,000 | 0 | 0 | 0 of 4 | - |
+| 185,000 | 0 | 0 | 0 | **4 of 4: 2, 3, 1, 1** (end -47,120; OFF: on time, -47,154) |
+| 195,000 | 0 | 0 | 0 | 0 of 4 (OFF plays to 200,000, the first hit cut once) |
+
+**SAFE, other types:** CYMBAL 130,000: tip 2, 2, 0, 0; F 2, 0, 0, 0; G + D 1, 0, 0, 0. CYMBAL 140,000: tip
+2, 3, 1, 1; F 2, 1, 0, 0. CYMBAL 150,000: tip 0 of 4; F 0 of 4; G + D 2, 2, 0, 0; H 2, 0, 0, 0. CYMBAL 160,000:
+G + D 2, 3, 1, 1. CYMBAL 170,000 and 185,000 on H: 0 of 4 (its seed asks 56,500 - 20,834; by arithmetic its line
+is 164,700; OFF plays it to 185,000 with the first hit cut once). **KICK on H: 170,000 late 1, 0, 0, 0; 185,000
+late 2, 2, 0, 0** (the tip: 0 of 4 at both).
+
+**The runner's steps:**
+
+| step | F | G + D | H |
+|---|---|---|---|
+| `jorgan` (K 2 asserted, K 3 reported) | passes: K 2 ducks 0, 0, 0, 0, KILLS 0; K 3 ducks 0, 1, 1, 1 | passes: K 2 no duck, KILLS 0; K 3 ducks 1, 1, 0, 0 | passes: K 2 no duck, KILLS 0; K 3 ducks 1, 1, 0, 0, KILLS 1 |
+| `dcrush` | **passes, every check**: K 2 SAFE skips 18, flicker 0 on every track, latest end 430,184, KILLS 0; shortest hit CYMBAL 23, TOM 22 | passes: K 2 SAFE skips 11, flicker one on track 6, latest end 501,666 (the deadline 500,001; the check allows + 41,666), KILLS 0; CYMBAL 19 (report 37's D + E row) | passes: K 2 SAFE skips 10, flicker one on track 6, latest end 501,666, KILLS 0; CYMBAL 20; K 3 SAFE KILLS 2 |
+| `jlumbre` | passes, **its control holds** | not run (report 37: D's five checks pass, the control stops being one) | not run |
+| `jhatk` | fails by its reading only (F87); its control no longer bites at 150,000 (F plays the second hit without a fall; at 160,000 it still needs one) | its six checks pass (HAT 0, 0, 0, 0; CYMBAL 1, 0, 0, 0); the control fails as a control (4 of 4: D plays them without the fall) | not run |
+| `fretrig` (G touches FASCIA's strike line) | - | passes SAFE and OFF, 5 of 5, worst end 276,207 and 276,208 (the tip: 276,202, 276,203) | - |
+| `fsingle` | - | passes (906 s) | - |
+| `fstress` | - | A 0.517, **B 0.795**: unchanged | - |
+| `gfloor` | - | 8 of 8 with the word poked | - |
+
+No tip `dcrush` ran beside these (the build session's passed on `4159270b`), so F's "skips 18" has no before from
+this bench.
+
+**What I would rank, and what each costs.**
+
+1. **F87's reading first** (the runner only): without it `jhatk` cannot judge F or anything else that moves a strike.
+2. **G** on its own merits: 34 bytes back in the span that has 6, for 20 in `perc.asm`, behaviour within a cycle.
+   It is the room E's successors and stage 2's first pieces need.
+3. **F**: frees 8 more, puts the second hit on time at 150,000 and the repeats on time at 160,000; `jorgan`,
+   `dcrush`, `jlumbre` pass. The record then asks exactly what the last strike cost: a strike that grows (a knob
+   in the tag's blind spot, a slower block) is cut by JUNCTION's own deadline instead of refused. `dcrush` K 2 is
+   its acceptance scene and holds (KILLS 0).
+4. **D by G's word, with the floor (H)**: SAFE then plays what OFF plays whole, a block or two late at the top
+   (HAT and KICK to 185,000: 13 stock slots on the owner's line, where the tip stops under 12). Its price, plainly:
+   at K 2 `dcrush`'s latest end moves from 430,184 (F) to 501,666, 1,666 past the scene's deadline and inside its
+   allowance; `dcrush` K 3 SAFE KILLS are 0 on F, 1 on G + D and 2 on H (reported, not asserted); `jlumbre`'s and `jhatk`'s controls stop being controls
+   and need moving (ENTRY up, or the switch off). I did not run H's `jlumbre`, LOOSE, or two JUNCTION voices with a
+   held FASCIA note beside them at K 1.28; the last is the scene I would want before H ships.
+
+## 3. Limits of this pass
+
+- **Harness:** one JUNCTION voice a run in every `audit_post.py` row; ENTRY constant but for the spike row; K 1.28
+  is FASCIA's unit figure, not JUNCTION's; nothing on a unit; LOOSE not run (by reading it takes SAFE's path with
+  its easing). `audit_jlate.py` calls a block a strike when the voice cost over 20,000 cycles: right for every row
+  here, not a general rule.
+- **Not run:** `memmap` and the image size on G; H's `jlumbre`, `fstress`, `fsingle`; the trials one at a time
+  beyond the table (D without G; the floor without D); a tip `dcrush`, `jkept`, `gchord`, `fkeep` (queued three
+  passes now; the build session's `gchord` and `fkeep` on `0adc667f` are the only runs); F89's fix; anything else
+  of direction 3 (F11's click next).
+- **Standing asks.** 1: nothing new has held on a unit. 2: the crossing ledger not re-read this pass (the time
+  went to the trials); the two RIFT rows of report 37 stand as they were. 3: not landed.
+- Findings F1 to F89. Undecided: F87, F88, F89.
+- Next: whatever answers this report; H beside a held FASCIA note and on LOOSE if it is wanted; F89's fix built
+  and sized; then F11's click on the tip.

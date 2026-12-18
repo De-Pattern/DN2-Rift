@@ -1,0 +1,12 @@
+
+step 3fretrig: the auditor's F79/F83 (2026-12-17): a vibraphone line, VOICES 1, a note every 16 blocks at the owner's unit's K 1.28 and tail 348,000, ENTRY 166,000 then 180,000 from block 30: every note starts, our part ends by P - TAIL
+    fsingle ENTRY 166000: started 5/5, cut pieces 0, worst end 276207 (limit 318667)
+    fsingle ENTRY 166000: started 5/5, cut pieces 0, worst end 276208 (limit 318667)
+  PASS  SAFE: ENTRY 166000: our part ends by P - TAIL on every block (worst 276207)
+  PASS  SAFE: ENTRY 166000: every note starts (5 of 5)
+  PASS  OFF: ENTRY 166000: our part ends by P - TAIL on every block (worst 276208)
+  PASS  OFF: ENTRY 166000: every note starts (5 of 5)
+
+WAVs:
+
+  PASS  (160 s; report: out/waverider/m5_report.json)

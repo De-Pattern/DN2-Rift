@@ -1,0 +1,23 @@
+
+step 3jorgan: the owner's 2026-12-11 pattern: six JUNCTION tracks on a beat and a 4-note ORGAN chord: the chord never thinned while the frame has room (stabilization, the budget's stage 1)
+    jorgan K2: ducks {6: 0, 7: 0, 8: 0, 9: 0}, KILLS 0
+      t6 .xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      t7 .xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      t8 .xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      t9 .xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    jorgan K3: ducks {6: 1, 7: 1, 8: 0, 9: 0}, KILLS 1
+      t6 .xxxxxxx...................................xxxxx
+      t7 .xxxx................................xxx........
+      t8 .xxxx...........................................
+      t9 .xxxx...........................................
+    jorgan K3 tail 0.29 P: ducks {6: 1, 7: 0, 8: 0, 9: 0}, KILLS 2
+      t6 .xxxx..................................xxxxxx...
+      t7 .xxxx...........................................
+      t8 .xxxx...........................................
+      t9 .xxxx...........................................
+  PASS  every block returns and the chord is heard
+  PASS  BUDGET on: at K 2 (room under HARD) the chord never ducks; K 3 (overload) reported
+
+WAVs:
+
+  PASS  (221 s; report: out/waverider/m5_report.json)

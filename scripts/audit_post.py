@@ -45,6 +45,7 @@ A = dict(scene=opt("--scene", "f"), K=float(opt("--k", "1")), tail=int(opt("--ta
          stagger=int(opt("--stagger", "0")), off0=int(opt("--off0", "0")), ring=[int(x) for x in opt("--ring", "2,4,6").split(",") if x], offafter=int(opt("--offafter", "0")), off1=int(opt("--off1", "0")), poke_t=int(opt("--poke-t", "0")), poke_stamp=int(opt("--poke-stamp", "0")))   # --poke-t 1 --poke-stamp 6: track 1's word, CONTOUR's stamp (0: FASCIA's)
 A["notes"] = [float(x) for x in opt("--notes", "").split(",") if x]
 A["vel"] = float(opt("--vel", "1.0"))
+A["jalt"] = opt("--jalt", "")
 A["ask"] = int(opt("--ask", "0"))   # (2026-12-17, report 36) --ask 1: FASCIA's guard test by block: the clock (rel), R9 asked after the mask, LIMIT
 A["dump"] = opt("--dump", "")   # (2026-12-16, report 33) --dump FILE.json: track 0's output samples by block, per ENTRY
 A["mark"] = opt("--mark", "periodic")   # (2026-12-14, report 21) periodic: the frame's start mark (MARK0) stays one period apart
@@ -199,6 +200,10 @@ def step_aud_post(init, sound, machines):
                 _W["FSTRUCK"] = G.FSTRUCKW
             rows[b]["gw"] = {k_: m2.word(r.state, v_) or 0 for k_, v_ in _W.items()}
             for w_, pb_, pv_ in a.get("poke", []):
+                if pb_ == b and w_ == "STRIKEC":   # (2026-12-18, report 38) --poke STRIKEC:B:V: the STRIKE record's cost bits
+                    _sw = m2.word(r.state, G.STRIKE + 4 * _pt) or 0     # forced to V, its tag kept (a JUNCTION record's own tag)
+                    m2.poke(r.state, G.STRIKE + 4 * _pt, (_sw & ~G.STRIKE_COST & 0xFFFFFFFF) | (pv_ & G.STRIKE_COST))
+                    continue
                 if pb_ == b:
                     m2.poke(r.state, _W[w_], pv_ if w_ in ("PEAK", "CUTFP", "SFP", "FSTRUCK") else (pv_ | (G.FTAG << G.STRIKE_SHIFT)) if w_ == "STRIKE" else (pv_ | ((a.get("poke_stamp") or G.FSTAMP) << G.STAMP_SHIFT)))
             if a.get("oafill"):                # --oafill X: the shared scratch array OA holds X before the block (as a
@@ -267,7 +272,12 @@ def step_aud_post(init, sound, machines):
                 return _aud_dd_frame(sound, machines, {t: (JB7.panel_knobs(ty, **kw), 48.0 + 3 * t) for t, (ty, kw) in enumerate(kinds_)}, trig=trn, offs=ofs)
             if a["scene"].startswith("j:"):
                 from dnfw.junction import bench as JB
-                return dd_frame(sound, machines, {0: (JB.panel_knobs(a["scene"][2:]), 55.0)}, trig=tr)
+                # (2026-12-18, report 38) --jalt "O2=90": every other hit (the 2nd, 4th ...) and the blocks up to the next
+                # hit play the panel with these knobs moved, as a parameter lock on alternate steps does
+                _kw = {}
+                if a.get("jalt") and ((b - 2) // every) % 2 == 1 and b >= 2:
+                    _kw = {k_: int(v_) for k_, v_ in (x.split("=") for x in a["jalt"].split(",") if x)}
+                return dd_frame(sound, machines, {0: (JB.panel_knobs(a["scene"][2:], **_kw), 55.0)}, trig=tr)
             kn = _ctr_heavy() if a["cheavy"] else CB.panel_knobs()
             return ct_frame(sound, machines, {1: (kn, 48.0)}, trig=tr + ((1,) if b == a["cstrike"] else ()),
                             fascias={0: bell})

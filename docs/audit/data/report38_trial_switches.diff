@@ -1,0 +1,119 @@
+diff --git a/src/dnfw/fascia/program.py b/src/dnfw/fascia/program.py
+index ef73e163..7647037a 100644
+--- a/src/dnfw/fascia/program.py
++++ b/src/dnfw/fascia/program.py
+@@ -150,7 +150,8 @@ FADE_ON_CHANGE = False           # v0.58 (the auditor's F11): a machine change f
+ LIGHT_FLOOR = 30_000
+ STRATA_FLOOR = 108_000
+ # RIFT v0.43: JUNCTION in DIGIDRUM's slot: its floor from its rprof (set after it, below)
+-JUNCTION_FLOOR = 53_000           # KICK's (junction.program.EXPECT; v0.49: 60,000 -> 53,000, measured): the others raise it at their strike
++AUD_JFLOOR = False               # (the auditor's report 38, trial H: JUNCTION's walk floor at the least guard_expect itself asks, KICK's half table)
++JUNCTION_FLOOR = 26_500 if AUD_JFLOOR else 53_000           # KICK's (junction.program.EXPECT; v0.49: 60,000 -> 53,000, measured): the others raise it at their strike
+ LIG_FLOOR = 44_000
+ # RIFT v0.41 (the owner, 2026-12-01: FASCIA crushed at three voices): FASCIA's own floor, from its measured
+ # strike (rprof NOHOOK, 94,510) with STRATA's margin. It was the default FLOOR (60,000): a note struck on a resting
+diff --git a/src/dnfw/junction/program.py b/src/dnfw/junction/program.py
+index 437f3a9f..41601329 100644
+--- a/src/dnfw/junction/program.py
++++ b/src/dnfw/junction/program.py
+@@ -2128,6 +2128,8 @@ EXPECT_V048 = {"KICK": 60_000, "SNARE": 91_000, "HAT": 120_000, "CLAP": 102_000,
+ 
+ # RIFT v0.54 (REVIEW-v0.54 S-B1): the knobs in a strike's tag (perc.guard STRIKE), each a shift: the run mode's strike
+ # moves most with QUAL (+25 %), TOPO (-15 %), O4 (+13 %), PULS (+6 %) and O2 (CLAP's +11 %), at 0 or 127 from the defaults
++AUD_JNOQ = False                 # (the auditor's report 38, trial F)
++AUD_JHARD = False                # (the auditor's reports 37, 38: trial D, the halfway credit after the table/record; needs guard.AUD_HALFC)
+ KEPT_HALF = False                # v0.59: the auditor's F46 (seventeenth report). OFF for v0.59: the laptop's gate (run 1)
+                                  # found the owner's jorgan pattern at K 2 ducking a chord note ~32 blocks at the drums'
+                                  # first hits (a kept hit let in on half its table, one block late, in the burst). Next
+@@ -2202,8 +2204,9 @@ def guard_expect(t_word: int):
+                 p.iop(13, 13, "AND", 12)
+ 
+                 def measured():
+-                    p.lsh(12, 13, -2)
+-                    p.iop(13, 13, "+", 12)
++                    if not AUD_JNOQ:               # (the auditor's report 38, trial F: the measure asked as it is, no quarter)
++                        p.lsh(12, 13, -2)
++                        p.iop(13, 13, "+", 12)
+                     p.iop(13, 13, "MIN", 10)       # never over the table (the runner's dcrush at K 2: a slower unit's
+                     p.lsh(12, 10, -1)              # true strikes over it let the walk's first slots crowd out its last)
+                     p.iop(10, 13, "MAX", 12)
+@@ -2231,6 +2234,9 @@ def guard_expect(t_word: int):
+             p.e("R13 = LSHIFT R13 BY R11;")
+             p.iop(12, 12, "AND", 13)
+             p.ifz(12, "NE", lambda: p.lsh(10, 10, -1))
++        if AUD_JHARD and G.AUD_HALFC:
++            p.ld(12, G.HALFC)                  # (trial D by trial G's word: the table or record less the halfway credit)
++            p.iop(10, 10, "-", 12)
+         p.iop(9, 9, "MAX", 10)
+ 
+     def expect(p):
+diff --git a/src/dnfw/perc/guard.py b/src/dnfw/perc/guard.py
+index 9f8d4dff..f9561edb 100644
+--- a/src/dnfw/perc/guard.py
++++ b/src/dnfw/perc/guard.py
+@@ -274,6 +274,9 @@ RUN = LASTS + 0x80
+ # half the type's table and the table), any other at the table (junction.program.guard_expect). JTYPE: the TYPE record
+ # guard_expect read this block, for gafters. False: v0.53's table alone
+ STRIKE_EXPECT = True
++AUD_HALFC = False                # (the auditor's report 38, trial G: the strike's halfway credit, (HARD - LIMIT) / 2, kept as one
++                                 # word a block by tail_limit (HALFC) and read where budget_strike and F74's line worked it out)
++HALFC = GUARD + 0x3C             # (trial G's word: unnamed and unread at 4159270b by grep; memmap not run on it)
+ JSEED_DOWN = True                # v0.61: a refused, unmeasured JUNCTION strike seeds its record (see skipped())
+ JFALL = True                     # v0.62 (the auditor's F86, report 37, its trial E in two instructions): a refused
+                                  # JUNCTION strike's MEASURED record falls by an eighth each block it is refused, so the
+@@ -583,6 +586,11 @@ def tail_limit(p) -> None:
+     p.iop(8, 8, "MAX", 11)
+     p.place(hk)
+     p.st(HARD, 8)
++    if AUD_HALFC:
++        p.ld(10, LIMIT)
++        p.iop(8, 8, "-", 10)                   # HARD - LIMIT, never negative (HARD's own definition)
++        p.lsh(8, 8, -1)
++        p.st(HALFC, 8)
+ 
+ 
+ def meter(p, dst: int) -> None:
+@@ -960,10 +968,13 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
+                                 # with budget_strike's halfway line a marked vibraphone that fits was refused for good. Now
+                                 # WHOLE - (HARD - LIMIT) / 2, so after budget_strike the strike's test is the sounding voice's:
+                                 # entry + WHOLE against HARD. The report's fix 1)
+-                                p.ld(11, LIMIT)            # (HARD is never under LIMIT: its own definition, above;
+-                                p.ld(13, HARD)             # the trial's MAX left out for fascia.asm's span)
+-                                p.iop(13, 13, "-", 11)
+-                                p.lsh(13, 13, -1)
++                                if AUD_HALFC:
++                                    p.ld(13, HALFC)
++                                else:
++                                    p.ld(11, LIMIT)            # (HARD is never under LIMIT: its own definition, above;
++                                    p.ld(13, HARD)             # the trial's MAX left out for fascia.asm's span)
++                                    p.iop(13, 13, "-", 11)
++                                    p.lsh(13, 13, -1)
+                                 p.iop(12, 12, "-", 13)
+                                 p.iop(9, 9, "MAX", 12)
+                             p.if_(12, "NE", 13, lambda: p.e("R9 = PASS R11;"), same, kind="i")
+@@ -1027,6 +1038,10 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
+                         p.iop(9, 9, "-", 13)
+                     p.if_(11, "EQ", 13, same, kind="i")
+                 def budget_strike():               # v0.58 (a tester's unit, 2026-12-11: GUARD OFF plays one FASCIA voice
++                    if AUD_HALFC:
++                        p.ld(13, HALFC)
++                        p.iop(9, 9, "-", 13)
++                        return
+                     p.ld(13, LIMIT)                # clean, SAFE and LOOSE never start its notes): a strike is tested against
+                     p.ld(11, HARD)                 # HARD, as a sounding voice is, not LIMIT; its expectation (the machine's
+                     p.iop(11, 11, "MAX", 13)       # floor, or its last cost grown) is unchanged. R9 + LIMIT - max(HARD, LIMIT):
+diff --git a/scripts/sharc_waverider_m5.py b/scripts/sharc_waverider_m5.py
+index 0ef2c105..1de4fd89 100644
+--- a/scripts/sharc_waverider_m5.py
++++ b/scripts/sharc_waverider_m5.py
+@@ -8559,6 +8559,10 @@ def step_gfloor(init, sound, machines) -> dict:
+                 m2.poke(r.state, G.LIMIT, (K * getattr(r, "steps_n", 0) + room) & 0xFFFFFFFF)
+                 if hard:                   # v0.57 (BUDGET: a sounding voice is tested against HARD): HARD the same
+                     m2.poke(r.state, G.HARD, (K * getattr(r, "steps_n", 0) + room) & 0xFFFFFFFF)
++                if getattr(G, "AUD_HALFC", False):   # (the auditor's trial G: the halfway credit is a word tail_limit keeps;
++                    _l = (K * getattr(r, "steps_n", 0) + room) & 0xFFFFFFFF   # a scene that pokes LIMIT and HARD pokes it too)
++                    _h = _l if hard else max(m2.word(r.state, G.HARD) or 0, _l)
++                    m2.poke(r.state, G.HALFC, (_h - _l) >> 1)
+                 seen["skips0"] = m2.word(r.state, G.SKIPS)
+         hooks = {dsp.PERC_SW: at_perc, dsp.FSC_SW: at_fsc}
+         hooks.update({s_: clock for s_ in sites})
