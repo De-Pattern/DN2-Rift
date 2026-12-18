@@ -260,6 +260,10 @@ STRIKE_EASE = True                # RIFT v0.49 (G-B3): a JUNCTION voice's strike
 EASE_STAMP = 5                    # JUNCTION's walk stamp (fascia.program's shared walk)
 STEAL_RELEASED = 2                # v0.59 budget stage 2: a released voice left out this many blocks in a row while notes
                                   # are struck is stolen (skipped(released=...); 0: off)
+# 2026-12-18 (the voice budget's stage 2, the owner's open D1): True, a HELD voice left out STEAL_RELEASED blocks in a
+# row while notes are struck is stolen too (the oldest, as the walk is newest first: a hardware synth's voice steal);
+# False, only a released one (v0.59..: a held voice is thinned, never ended). One switch; the owner's answer picks it
+STEAL_HELD = False
 STEAL_SHORT = 3                   # (2 stopped a HAT that could play on with one faded block: dcrush K3)
 # RIFT v0.48: each slot's last sample (its block's last word, written after every block a SHORT_STAMPS voice runs), so a
 # left-out block can fade from it: the slot's buffer does not keep it from one block to the next
@@ -1713,6 +1717,10 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
                 # next note, so its time goes to the new notes for good instead of returning after REST_HOLD. A held
                 # voice is never stolen here (the owner's D1, open: whether a new note may take a held one)
                 def lately():
+                    if STEAL_HELD:             # (D1 yes: any voice, held or released)
+                        p.iconst(12, STEAL_RELEASED)
+                        p.iop(10, 10, "MIN", 12)
+                        return
                     p.ld(11, t_word)
                     p.lsh(11, 11, 2)
                     p.iconst(12, released)
