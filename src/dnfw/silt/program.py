@@ -134,6 +134,10 @@ FIBER_DV_REG = True   # 2026-12-18 (engines-lean.md): FIBER's dv stays in F9 (it
 FIBER_A1_REG = True   # 2026-12-18 (engines-lean.md): FIBER's a1 taken from F9 (its scratch store and reload were dead). False: as before
 
 
+# 2026-12-18 (engines-lean.md, step 5): s_silt's six modes as one loop (I1 the mode's coefficients, I4 its state, R10
+# the count), not six copies: the same instructions in the same order a mode, bit-exact; DSP room for the budget's
+# stage 2. False: the six copies (v0.20..)
+MODES_LOOP = True
 LINE0_SKIP = True   # 2026-12-18 (engines-lean.md): wr/rdc/wrc/rd_word on line 0 add no 4 x 0 to the line base. False: as before
 
 
@@ -1999,6 +2003,75 @@ class SG(OP.OG):
         p.fop(0, 0, "*", 12)
         p.fop(d, 0, "+", 12)
 
+    def modes_loop(self) -> None:
+        """s_silt's six modes (MODES_LOOP): mode kk rotates its phasor (md[kk] by mc[kk], ms[kk]), takes the
+        excitation if kk < nm and d != 0, and adds its imaginary part to acc; pk *= hpart. I1 walks mc (ms and wpos
+        at fixed offsets from it), I4 walks md (re, im), R10 counts 6 .. 1 (kk = 6 - R10). Bit-exact with the copies:
+        each mode's float operations are theirs, in their order."""
+        p, C = self.p, self.L.C
+        VO = VOICE
+        A = self.L.A
+        dms, dwp = (A["ms"] - A["mc"]) // 4, (A["wpos"] - A["mc"]) // 4
+        p.iconst(12, A["mc"])
+        p.seti(1, 12)
+        p.e("R12 = I2;", "the voice (its copy in L1)")
+        if p.run:
+            p.r[12] = p.i[2]
+        p.iconst(13, 4 * VO["md"])
+        p.iop(12, 12, "+", 13)
+        p.seti(4, 12)
+        assert p.fast                            # (R10's count steps down by itself; R11 unused)
+
+        def mode():
+            p.ldpost(2, 1)                       # mc[kk]; I1 on to mc[kk + 1]
+            p.ldi(3, dms - 1, 1)                 # ms[kk]
+            p.ldi(4, 0, 4)
+            p.ldi(5, 1, 4)
+            p.fop(6, 2, "*", 4)
+            p.fop(7, 3, "*", 5)
+            p.fop(6, 6, "-", 7)                  # re
+            p.fop(7, 3, "*", 4)
+            p.fop(8, 2, "*", 5)
+            p.fop(7, 7, "+", 8)                  # im
+            p.sti(1, 4, 7)
+            p.st(C["re"], 6)
+
+            def exc():
+                self.u1r(1)
+                p.fconst(2, 0.6)
+                p.fop(1, 1, "*", 2)
+                p.fconst(2, 0.4)
+                p.fop(1, 2, "+", 1)
+                p.ld(2, C["d"])
+                p.fop(1, 2, "*", 1)
+                p.ld(2, C["pk"])
+                p.fop(1, 1, "*", 2)
+                p.ldi(2, dwp - 1, 1)             # wpos[kk]
+                p.fop(1, 1, "*", 2)
+                p.ld(2, C["re"])
+                p.fop(2, 2, "+", 1)
+                p.st(C["re"], 2)
+
+            def gate_d():
+                p.ld(1, C["d"])
+                p.fconst(2, 0.0)
+                p.if_(1, "NE", 2, exc)
+            p.ld(0, C["nm"])
+            p.iconst(1, 6)
+            p.iop(1, 1, "-", 10)                 # kk
+            p.if_(1, "LT", 0, gate_d, kind="i")
+            p.ld(6, C["re"])
+            p.stpost(4, 6)                       # md[kk].re; I4 on to its im
+            p.ldpost(7, 4)                       # md[kk].im; I4 on to md[kk + 1]
+            p.ld(8, C["acc"])
+            p.fop(8, 8, "+", 7)
+            p.st(C["acc"], 8)
+            p.ld(8, C["pk"])
+            p.ld(9, C["hpart"])
+            p.fop(8, 8, "*", 9)
+            p.st(C["pk"], 8)
+        p.loop_r(10, 6, mode, one=11)
+
     def s_silt(self) -> None:
         """SILT's sample (live: mat 1), by hand on registers"""
         p, C = self.p, self.L.C
@@ -2068,53 +2141,56 @@ class SG(OP.OG):
         p.st(C["acc"], 1)
         p.fconst(1, 1.0)
         p.st(C["pk"], 1)
-        for kk in range(6):
-            p.ld(2, A["mc"] + 4 * kk)
-            p.ld(3, A["ms"] + 4 * kk)
-            p.ldi(4, VO["md"] + 2 * kk, 2)
-            p.ldi(5, VO["md"] + 2 * kk + 1, 2)
-            p.fop(6, 2, "*", 4)
-            p.fop(7, 3, "*", 5)
-            p.fop(6, 6, "-", 7)                 # re
-            p.fop(7, 3, "*", 4)
-            p.fop(8, 2, "*", 5)
-            p.fop(7, 7, "+", 8)                 # im
-            p.sti(VO["md"] + 2 * kk + 1, 2, 7)
-            p.st(C["re"], 6)
+        if MODES_LOOP:
+            self.modes_loop()
+        else:
+            for kk in range(6):
+                p.ld(2, A["mc"] + 4 * kk)
+                p.ld(3, A["ms"] + 4 * kk)
+                p.ldi(4, VO["md"] + 2 * kk, 2)
+                p.ldi(5, VO["md"] + 2 * kk + 1, 2)
+                p.fop(6, 2, "*", 4)
+                p.fop(7, 3, "*", 5)
+                p.fop(6, 6, "-", 7)                 # re
+                p.fop(7, 3, "*", 4)
+                p.fop(8, 2, "*", 5)
+                p.fop(7, 7, "+", 8)                 # im
+                p.sti(VO["md"] + 2 * kk + 1, 2, 7)
+                p.st(C["re"], 6)
 
-            def exc(kk=kk):
-                self.u1r(1)
-                p.fconst(2, 0.6)
-                p.fop(1, 1, "*", 2)
-                p.fconst(2, 0.4)
-                p.fop(1, 2, "+", 1)
-                p.ld(2, C["d"])
-                p.fop(1, 2, "*", 1)
-                p.ld(2, C["pk"])
-                p.fop(1, 1, "*", 2)
-                p.ld(2, A["wpos"] + 4 * kk)
-                p.fop(1, 1, "*", 2)
-                p.ld(2, C["re"])
-                p.fop(2, 2, "+", 1)
-                p.st(C["re"], 2)
+                def exc(kk=kk):
+                    self.u1r(1)
+                    p.fconst(2, 0.6)
+                    p.fop(1, 1, "*", 2)
+                    p.fconst(2, 0.4)
+                    p.fop(1, 2, "+", 1)
+                    p.ld(2, C["d"])
+                    p.fop(1, 2, "*", 1)
+                    p.ld(2, C["pk"])
+                    p.fop(1, 1, "*", 2)
+                    p.ld(2, A["wpos"] + 4 * kk)
+                    p.fop(1, 1, "*", 2)
+                    p.ld(2, C["re"])
+                    p.fop(2, 2, "+", 1)
+                    p.st(C["re"], 2)
 
-            def gate_d():
-                p.ld(1, C["d"])
-                p.fconst(2, 0.0)
-                p.if_(1, "NE", 2, exc)
-            p.ld(0, C["nm"])
-            p.iconst(1, kk)
-            p.if_(1, "LT", 0, gate_d, kind="i")
-            p.ld(6, C["re"])
-            p.sti(VO["md"] + 2 * kk, 2, 6)
-            p.ldi(7, VO["md"] + 2 * kk + 1, 2)
-            p.ld(8, C["acc"])
-            p.fop(8, 8, "+", 7)
-            p.st(C["acc"], 8)
-            p.ld(8, C["pk"])
-            p.ld(9, C["hpart"])
-            p.fop(8, 8, "*", 9)
-            p.st(C["pk"], 8)
+                def gate_d():
+                    p.ld(1, C["d"])
+                    p.fconst(2, 0.0)
+                    p.if_(1, "NE", 2, exc)
+                p.ld(0, C["nm"])
+                p.iconst(1, kk)
+                p.if_(1, "LT", 0, gate_d, kind="i")
+                p.ld(6, C["re"])
+                p.sti(VO["md"] + 2 * kk, 2, 6)
+                p.ldi(7, VO["md"] + 2 * kk + 1, 2)
+                p.ld(8, C["acc"])
+                p.fop(8, 8, "+", 7)
+                p.st(C["acc"], 8)
+                p.ld(8, C["pk"])
+                p.ld(9, C["hpart"])
+                p.fop(8, 8, "*", 9)
+                p.st(C["pk"], 8)
         # y = (acc 0.5)(1 - 0.5 morph) + (nz d)(grain 2 + morph 3)
         p.ld(1, C["acc"])
         p.fconst(2, 0.5)
