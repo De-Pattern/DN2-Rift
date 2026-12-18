@@ -1,3 +1,9 @@
+# START HERE, 2026-12-18 and after: read `docs/HANDOFF-claude-code.md` first
+
+The RIFT build session moved from claude.ai to Claude Code on the owner's laptop on 2026-12-18. The handoff file has
+where every branch and build stands, the owner's standing instructions, and the work in order. The working branch is
+**`perf/engines`**. Everything below is the older start-up text and the rules; the rules all still apply.
+
 # START HERE (a fresh session; written 2026-12-11)
 
 You are the **RIFT build session**: you change, test, gate and publish RIFT. Until now this work ran in a claude.ai
