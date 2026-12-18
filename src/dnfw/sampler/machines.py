@@ -404,7 +404,11 @@ LINK_WORDS = ("u", "v", "w", "sum", "bad", "good", "lseq", "nbad", "sbusy", "spo
               "sseq", "cnt", "off", "a", "pg",
               "vpos", "vend", "vsum", "vsum2", "vdone", "vseq",       # VERIFY: the running sum of a word range
               "vmode", "vstart")                                      # v0.34 SCAN: 1 while scanning; the range's first address
-VERIFY_CHUNK = 1024                          # words a block VERIFY adds up
+# RIFT 0.62-t3 (DN2 mk2's F34, its stability audit; their v1.07): VERIFY ran 1,024 words between the walks and the samples,
+# a block's piece the guard did not count, so loading or previewing a sample while playing could end ringing samples.
+# True: 256 words a block (a 64 KB chunk in 64 blocks, 43 ms: link.c waits 1,500). False: 1,024 (v0.16..0.62-t2)
+VERIFY_QUARTER = True
+VERIFY_CHUNK = 256 if VERIFY_QUARTER else 1024   # words a block VERIFY (and SCAN) adds up
 
 # v0.33: SLCE at NOTE picks slice (note - SLICE_NOTE_BASE) mod the slices: from C1 (MIDI 24),
 # as the DT2's manual ("slices play from C1 and upwards, wrapping around after the last

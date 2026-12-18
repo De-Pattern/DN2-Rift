@@ -6,7 +6,7 @@
     python tools/dn2diag.py watch [SECONDS]      the four scans again every two seconds
     python tools/dn2diag.py entries              every pool slot's entry, and whether the DSP will play it
 
-The scans (each the DSP walking the range, 1,024 words a block, about 2 ms):
+The scans (each the DSP walking the range, VERIFY_CHUNK words a block, 256 since RIFT 0.62-t3):
 
     voice 1's P-I delay lines   0x82200000  2048 words     voice 4's   0x82206000
     the 16 voices' L2 state     0x200a0000  4096 words     the PERC state  0x2de180  512

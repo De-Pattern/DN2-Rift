@@ -333,7 +333,7 @@ wr_sm_else_5.:
       R0 = PASS R0;
       IF EQ JUMP 0xbf1ad0;                   // -> wr_sm_else_31.
       I4 = R4;
-      R0 = 0x400;
+      R0 = 0x100;
       DM(0x2df884) = R0;
 .GLOBAL wr_sm_loop_32.;
 wr_sm_loop_32.:
@@ -380,7 +380,7 @@ wr_sm_else_31.:
       R12 = -0x7c000000;
       R6 = R12 + R6;
       I4 = R6;
-      R0 = 0x400;
+      R0 = 0x100;
       DM(0x2df884) = R0;
 .GLOBAL wr_sm_loop_37.;
 wr_sm_loop_37.:
