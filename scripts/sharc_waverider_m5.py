@@ -6844,9 +6844,9 @@ def step_jhatk(init, sound, machines) -> dict:
     let the first hit in on its seed and then asked every later hit 1.25 x the cold first strike's measure, which a
     refusal never lowered: HAT at ENTRY 150,000 and CYMBAL at 130,000 played the first hit and then none. With
     guard.JFALL a refused strike's measured record falls an eighth a block. A hit starts on the first block within 5 of
-    its trigger after which the slot's STRIKE record holds a new measure (a strike that runs is measured; a refused one
-    steps its seed or falls by an eighth) and the track is heard ("heard" alone counts the old ring; a noisy hat's
-    block peaks show no onset). Checks, each type: every hit starts, the third and fourth within one block of their trigger, and our part
+    its trigger on which JUNCTION's strike routine (j_trig) ran and the track is heard (the auditor's F87, report 38:
+    reading it from a changed STRIKE record missed a repeat that measures exactly the record; "heard" alone counts the
+    old ring). A KICK at 150,000 too (its repeats measure the same twice). Checks, each type: every hit starts, the third and fourth within one block of their trigger, and our part
     ends by P - TAIL on every block. The control (HAT 150,000, each block's fall undone: v0.61's record): one hit of 4."""
     from dnfw.perc import guard as G
     from dnfw.sampler import machines as SMg
@@ -6858,7 +6858,7 @@ def step_jhatk(init, sound, machines) -> dict:
 
     def run(kind, E, control=False):
         b_now = {"b": 0}
-        ends, prev, words = [], {"w": None}, []
+        ends, prev, words, trigs = [], {"w": None}, [], []
 
         def clock(r):
             base = (b_now["b"] + 1) * P
@@ -6875,6 +6875,7 @@ def step_jhatk(init, sound, machines) -> dict:
             m2.poke(r.state, sets + 4, 0)          # SAFE
             w = m2.word(r.state, G.STRIKE) or 0
             words.append(w)                        # words[b]: the record after block b - 1
+            trigs.append(fx.PCHIST.get(trig_pc, 0))   # trigs[b]: j_trig's entries before block b
             p_ = prev["w"]
             if control and p_ is not None and (w & ~G.STRIKE_COST) == (p_ & ~G.STRIKE_COST):
                 c, pc = w & G.STRIKE_COST, p_ & G.STRIKE_COST
@@ -6888,14 +6889,16 @@ def step_jhatk(init, sound, machines) -> dict:
         def fb(b):
             b_now["b"] = b
             return dd_frame(sound, machines, {0: (DB.panel_knobs(kind), 55.0)}, trig=(0,) if b in hits else ())
-        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        fx.PCHIST = {}
+        try:
+            rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        finally:
+            fx.PCHIST = None
         rr.pop("state", None)
         pk = [(V.peak(rr["fsc"][b][0]["out"]) if (b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b]) else 0.0) for b in range(nb)]
-        def ran(b):                                # a strike ran in block b: the record after it a new measure
-            if b + 1 >= len(words):
-                return False
-            c0, c1 = words[b] & G.STRIKE_COST, words[b + 1] & G.STRIKE_COST
-            return c1 >= 8 and c1 != c0 and c1 != c0 - (c0 >> 3)
+
+        def ran(b):                                # a strike ran in block b: j_trig entered during it
+            return b + 1 < len(trigs) and trigs[b + 1] > trigs[b]
         late = {}
         for h in hits:
             late[h] = next((b - h for b in range(h, min(h + 6, nb)) if ran(b) and pk[b] > 1e-5), None)
@@ -6905,8 +6908,10 @@ def step_jhatk(init, sound, machines) -> dict:
         print(f"    jhatk {kind} {E}{' control' if control else ''}: {''.join('h' if x > 1e-5 else '.' for x in pk)}"
               f"  late {late}  worst end {worst} (limit {P - TAILP})", flush=True)
         return rr["ok"], late, worst
+    regs = _asm_regions("fascia")
+    trig_pc = min(pc for pc, r_ in regs.items() if r_ == "rt:j_trig")
     checks = {}
-    for kind, E in (("HAT", 150_000), ("CYMBAL", 130_000)):
+    for kind, E in (("HAT", 150_000), ("CYMBAL", 130_000), ("KICK", 150_000)):
         ok, late, worst = run(kind, E)
         n = sum(v is not None for v in late.values())
         checks[f"{kind} {E}: every hit starts ({n} of {len(hits)})"] = ok and n == len(hits)
