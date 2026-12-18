@@ -99,6 +99,19 @@ parent: preflight..overbridge, recorder, recflow, rectext, kbrec, samplist, stoc
 - **Publishing** needs push access to De-Pattern/DN2-Rift, De-Pattern/dn2mk2 (the patcher site) and the bench
   (`gh auth status`).
 
+### The laptop's folders (from the gate's logs, 2026-12-17)
+
+- `~/dn2/rift` (in the laptop's WSL Ubuntu) is **the gate runner's own checkout**: every gate run does
+  `git checkout -f` and `git clean -fdx` there. **Never work in it.** Work in `~/dn2/rift-work` (a clone of its
+  own), so `../` is the same `~/dn2/` with the inputs: `digikit/` (its `.venv/bin/python` runs the ColdFire steps),
+  `digikit-wt-sharcemu/`, `pypy-venv/bin/python` (the SHARC runner), the stock file and `sec111/`.
+- Setup in the new clone: `ln -s ../rift/00_Resources 00_Resources` (the stock distribution zip that
+  `gen_waverider_code.py` reads), and `mkdir -p out/waverider && cp ../rift/out/waverider/m2_init_*.snap
+  out/waverider/` (the runner's start snapshots).
+- Git identity in the clone: `git config user.name De-Pattern` and `git config user.email
+  239624238+De-Pattern@users.noreply.github.com`.
+- The bench: clone it beside, as `~/dn2/dn2-rift-bench` (private: `gh auth status` must show access).
+
 ## 5. The other roles
 
 - **The Stability Auditor** runs on its own schedule (13:47 and 19:47 New York time) and reads `TAKEN-stability.md`
