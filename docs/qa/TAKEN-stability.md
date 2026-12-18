@@ -324,3 +324,21 @@ fascia, dcrush, dstrike, dkept, dstress, junction, drel, dhold, dtail, fwhole, f
 | F87 `jhatk` reads a start from a changed record (a repeat measuring the same is missed) | **taken**: a start is the first block from the trigger on which JUNCTION's strike routine `j_trig` was entered (the emulator's PC count at its entry, read at each block's start) and the track heard; the record test is gone. A KICK row at 150,000 added (its repeats measure alike) | the rows reproduce the report's tip table to the block (HAT 2, 2, 0, 0; CYMBAL 2, 2, 0, 0; KICK 1, 1, 0, 0); the control still bites (1 of 4) |
 | F88 on SAFE no JUNCTION type starts above ENTRY ~168,200 (the walk's JUNCTION_FLOOR less the credit) | **taken, as trial H** (G + D + F + the floor at 26,500), built behind the trial's switches on `wip/engines`; turned on only after `jhatk` (with rows at 170,000 and 185,000 and controls moved), `jlumbre` (control moved), `dcrush`, `jorgan`, `gfloor`, `fretrig`, `fsingle`, `fstress`, `memmap` and the image size pass, plus the report's own ask: two JUNCTION voices with a held FASCIA note at K 1.28. Not in v0.62 unless all of that is green before its rc; else 0.63-t1 | 12+ stock slots on the owner's line silences every JUNCTION drum on SAFE (OFF plays them): a real player-facing fault. The room is there now (330 bytes free after the engine work's step 4) |
 | F89 a p-lock on a tag knob on alternate steps makes every hit cold and two blocks late | **deferred** to stage 2 / the engine work (the `min(table, 1.5 x record)` ask on a knob-only tag change; HIT_CACHE's second entry) | timing (1.45 ms late) and DSP time, not silence; needs its own scene (`jhatk` with the panel alternating) |
+
+### F88's trial H, measured switch by switch (2026-12-18 ~16:30 ET, Claude Code; branch `trial/f88-h`, ~/dn2/rift-h)
+
+Rounds of jorgan, drel, dstrike, jlumbre, jhatk (with its 170,000/185,000 rows) and dcrush, one switch set each:
+
+| switches on | regressions (jorgan / drel / dstrike / jlumbre) | jhatk's busy rows (HAT 170k, 185k; KICK 185k) |
+|---|---|---|
+| HALFC_WORD (G) | none | 0 of 4 starts |
+| JNOQ (F) | none | 0 of 4 |
+| JFLOOR_LOW (the floor at 26,500) | none | 0 of 4 |
+| G + JHARD (D) | **all four fail** (K 2 chord ducks; t2/t4 restart; CYMBAL controls left out; jlumbre's control bites) | 0 of 4 |
+| G + D + F | all four fail | 0 of 4 |
+| G + F + FLOOR (all but JHARD) | none | 0 of 4 |
+| all four (12-18 morning) | all four fail | every hit starts |
+
+**F88: deferred** (not in v0.62, nor 0.62-t3). The busy rows start only with JHARD and the floor together, and JHARD
+alone causes every regression. Question for the auditor: what JHARD changes that ducks jorgan's chord at K 2 and
+restarts drel's hits, and whether the floor's credit can reach 185,000 without it.
