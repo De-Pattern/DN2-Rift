@@ -64,9 +64,10 @@
     "smp",
     "smear",
     "block_count",
-    "mverb"
+    "mverb",
+    "page_slip"
    ],
-   "why": "perc/guard.py's GUARD block and its v0.31+ words: one guard spread over the walks, each word written by the code that measures it (dnfw.perc.guard) (RIFT v0.57: mverb counts the plate's wipe in BLOWN_COUNT, REVIEW-v0.57 W-B1; the laptop gate's memmap step, 2026-12-12)"
+   "why": "perc/guard.py's GUARD block and its v0.31+ words: one guard spread over the walks, each word written by the code that measures it (dnfw.perc.guard) (RIFT v0.57: mverb counts the plate's wipe in BLOWN_COUNT, REVIEW-v0.57 W-B1; the laptop gate's memmap step, 2026-12-12) (RIFT 0.62-t3: page_slip.asm counts the audio task's skipped passes in SLIPS, 0x2de130; DN2 mk2's F28)"
   },
   {
    "lo": "0x2def00",
@@ -215,6 +216,16 @@
     "idle_load"
    ],
    "why": "idle_load writes the idle task's load total and its marks there (scripts/sharc_idle_load_check.py); stock's reply DMA sends the pages, and no ColdFire code reads bytes 4..0x15 of a reply (scripts/build_waverider_disc_wtplace.py). Never traced: the runner's clock does not run the idle task (the Stability Auditor's F8, 2026-12-11)"
+  },
+  {
+   "lo": "0x268a38",
+   "hi": "0x268a3c",
+   "name": "stock's output page word DM(0x268a38)",
+   "owners": [
+    "page_slip",
+    "stock"
+   ],
+   "why": "RIFT 0.62-t3 (DN2 mk2 v1.06's F28, its stability audit): page_slip.asm flips it on a skipped pass of the audio task's loop, as a block that ran would; stock's block flips and reads it"
   }
  ]
 }

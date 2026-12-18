@@ -139,6 +139,10 @@ TAIL_RAW = True
 # level dip ends a tail only on a frame that was already dropping voices. Both words checked free (test_guard_words).
 QUIET_N = GUARD + 0x34
 SKIPS_PREV = GUARD + 0x38
+# DN2 mk2's F28 (its stability audit, 2026-12-14; RIFT 0.62-t3): page_slip.asm counts the audio task's skipped passes
+# (each a block lost to a frame's overrun), cumulative. 0x2DE130: the one word of the guard range no code named
+# (test_guard_words; idle_load/block_count/entry_mark's asm checked by hand: 0x2de134/138/13c are theirs)
+SLIPS = 0x2DE130
 # stabilization, the voice budget's stage 1 (docs/stability/budget.md, its last section). BUDGET on: a walk voice on a
 # block with no strike of its own meets one test, the last resort: now + WHOLE (its last whole block, this machine's)
 # > HARD leaves it out (CLICKLESS's fade). No LIMIT test, no rest rule (REST_HOLD/REST_KEEP), so a sounding voice is

@@ -35,6 +35,7 @@ TOOLCHAIN = "selache selas -proc ADSP-21569 (js216/selache 2b26d3b, GPL-3.0, WSL
 ENTRY_LINE = f"JUMP {dsp.COUNT_SW:#x};"           # the block counter, which goes on to PERC
 IDLE_LINE = f"JUMP {dsp.IDLE_SW:#x};"
 EMARK_LINE = f"JUMP {dsp.EMARK_SW:#x};"
+SLIP_LINE = f"IF NOT SZ JUMP {dsp.SLIP_SW:#x};"   # DN2 mk2's F28 (RIFT 0.62-t3): the audio task's skip, via the page flip
 LOOKUP_LINE = f"I5 = {dsp.LOOKUP16_DM:#x};"
 MVERB_LINE = f"JUMP {dsp.MVERB_SW:#x};"           # RIFT v0.21: the stock reverb core's call, to the master reverb
 ROUTE_LINE = f"JUMP {dsp.ROUTE_SW:#x};"           # RIFT v0.44: stock's per-track routing, via the zero routine
@@ -84,6 +85,8 @@ def main(argv=None) -> int:
             idle = assemble("idle_load", dsp.IDLE_SW, work)
             count = assemble("block_count", dsp.COUNT_SW, work)
             emark = assemble("entry_mark", dsp.EMARK_SW, work)
+            slip = assemble("page_slip", dsp.SLIP_SW, work)
+            sjump = one_jump(SLIP_LINE, dsp.SLIP_SITE_SW, work)
             ping = assemble("ping", dsp.PING_SW, work)
             pvmix = assemble("pvmix", dsp.PVMIX_SW, work)
             fascia = assemble("fascia", dsp.FSC_SW, work)
@@ -106,6 +109,8 @@ def main(argv=None) -> int:
             idle = committed("idle_load")
             count = committed("block_count")
             emark = committed("entry_mark")
+            slip = committed("page_slip")
+            sjump = old["slip_jump"]
             ping = committed("ping")
             pvmix = committed("pvmix")
             fascia = committed("fascia")
@@ -130,6 +135,8 @@ def main(argv=None) -> int:
             "block_count": {k: v for k, v in count.items() if k != "instruction_offsets"},
             "entry_mark": {k: v for k, v in emark.items() if k != "instruction_offsets"},
             "emark_jump": ejump,
+            "page_slip": {k: v for k, v in slip.items() if k != "instruction_offsets"},
+            "slip_jump": sjump,
             "lookup_ptr": lptr,
             "ping": {k: v for k, v in ping.items() if k != "instruction_offsets"},
             "pvmix": {k: v for k, v in pvmix.items() if k != "instruction_offsets"},

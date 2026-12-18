@@ -189,7 +189,12 @@ def test_the_five_patches_and_nothing_else_in_the_stock_blocks(stock7, built):
     assert bootstream.read_span(stock7, rz, 6) == dsp.objects()["route_site_stock"]
     assert bootstream.read_span(built, rz, 6) == dsp.objects()["route_jump"]
     rz_off = bootstream.spans(stock7, rz, 6)[0][0]
-    allowed = (set(range(entry_off, entry_off + 8)) | set(range(look_off, look_off + 6))
+    # RIFT 0.62-t3 (DN2 mk2's F28): the audio task's skip, IF NOT SZ JUMP (PC, 0xa), becomes IF NOT SZ JUMP wr_slip
+    sl = dsp.sw_to_load(dsp.SLIP_SITE_SW)
+    assert bootstream.read_span(stock7, sl, 6) == dsp.SLIP_SITE_STOCK
+    assert bootstream.read_span(built, sl, 6) == dsp.objects()["slip_jump"]
+    sl_off = bootstream.spans(stock7, sl, 6)[0][0]
+    allowed = (set(range(sl_off, sl_off + 6)) | set(range(entry_off, entry_off + 8)) | set(range(look_off, look_off + 6))
                | set(range(idle_off, idle_off + 6)) | set(range(call_off, call_off + 6))
                | set(range(pv_off, pv_off + 6)) | set(range(mv_off, mv_off + 6))
                | set(range(rz_off, rz_off + 6)))
@@ -320,8 +325,8 @@ def test_the_region_is_written_end_to_end_and_code_is_nop_padded():
         assert len(gaps) == 1 and gaps[0][1] == dsp.GUARD_LASTS_DM and gaps[0][0] > dsp.PING_CODE_DM
     obj = dsp.objects()
     code_spans = [x for x in sp if "asm" in x[0]]
-    want = (obj["idle_load"], obj["block_count"], obj["entry_mark"], obj["ping"], *((obj["a2f"],) if _glc.ON else ()))
-    assert len(code_spans) == len(want)    # (the type lookup is data, not code; v0.26: RESONATOR, CZ gone; v0.27: GRAN; RIFT v0.45: a2f; v0.46: a2f out)
+    want = (obj["idle_load"], obj["block_count"], obj["entry_mark"], obj["page_slip"], obj["ping"], *((obj["a2f"],) if _glc.ON else ()))
+    assert len(code_spans) == len(want)    # (0.62-t3: page_slip, DN2 mk2's F28) (the type lookup is data, not code; v0.26: RESONATOR, CZ gone; v0.27: GRAN; RIFT v0.45: a2f; v0.46: a2f out)
     # v0.11: Waverider's reader, loop and osc 2 are gone (their room is zeros); PERC is in L2
     for (what, _, payload), code in zip(code_spans, want):
         assert payload[:len(code)] == code

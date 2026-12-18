@@ -187,6 +187,8 @@ BLOCKS_DM = IDLE_STATE_DM + 0x18             # block_count.asm's blocks, cumulat
 COUNT_SW = COUNT_DM // 2                     # 0x16f600: the entry JUMP's target, which goes on to PERC
 EMARK_DM = 0x2DED00                          # entry_mark.asm: EMUCLK as the handler calls 0x1c2712
 EMARK_SW = EMARK_DM // 2                     # 0x16f680
+SLIP_DM = 0x2DED80                           # page_slip.asm (DN2 mk2 v1.06's F28, ported in RIFT 0.62-t3): a skipped block flips the page too
+SLIP_SW = SLIP_DM // 2                       # 0x16f6c0
 L2_LOAD, L2_SW = 0x20000000, 0xB80000        # L2 code: load address 0x20000000 is sw 0xb80000
 
 # stock sites
@@ -376,6 +378,10 @@ IDLE_SITE_STOCK = bytes.fromhex("3e07ff00f0ff")
 IDLE_RETURN_SW = 0xB88AAB                    # the loop's top: call prvCheckTasksWaitingTermination
 CALL_SITE_SW = 0x1C9FB9                      # the handler's `r4 = 0x268438` before `cjump 0x1c2712`
 CALL_SITE_STOCK = bytes.fromhex("040f26003884")
+# DN2 mk2's F28 (RIFT 0.62-t3): the audio task's skip, `IF NOT SZ JUMP (PC, 0xa)` to the JUMP back to its loop,
+# becomes `IF NOT SZ JUMP SLIP_SW` (page_slip.asm), which flips the page word and goes back to the loop
+SLIP_SITE_SW = 0x1C9FF1
+SLIP_SITE_STOCK = bytes.fromhex("300700000a00")
 # v0.25: the recorder's preview (dnfw.sampler.program.pvmix). The per-block driver's call of
 # 0x1c9d3f (the main mix into the SPORT page): `CJUMP 0x1c9d3f (DB)` and its two delay-slot
 # pushes, 18 bytes from sw 0x1c9fd2. The site becomes `JUMP PVMIX_SW`; wr_pvmix ends with
@@ -429,7 +435,7 @@ def objects() -> dict[str, bytes]:
     spec = _code()
     return {name: sharc_object.load_bytes(bytes.fromhex(spec[name]["object_parcels_be"]))
             for name in ("perc", "smp", "entry_jump", "idle_load", "idle_jump", "block_count",
-                         "entry_mark", "emark_jump", "lookup_ptr", "ping",
+                         "entry_mark", "emark_jump", "page_slip", "slip_jump", "lookup_ptr", "ping",
                          "pvmix", "pvmix_jump", "fascia", "smear", "mverb", "mverb_jump",
                          "route", "route_jump", "route_site_stock", "a2f")}
 
@@ -464,6 +470,7 @@ def spans() -> list[tuple[str, int, bytes]]:
         ("idle_load.asm (wr_idle)", IDLE_DM, obj["idle_load"]),
         ("block_count.asm (wr_count)", COUNT_DM, obj["block_count"]),
         ("entry_mark.asm (wr_emark)", EMARK_DM, obj["entry_mark"]),
+        ("page_slip.asm (wr_slip; DN2 mk2's F28)", SLIP_DM, obj["page_slip"]),
         ("machine lookup, 16 types ([-1] guard, then the table; v0.13)", LOOKUP16_DM - 4, lookup16()),
         ("sample machines' state: 16 voices x 128 bytes (zeros)", SMP_STATE_DM, bytes(16 * SMP_STATE_STRIDE)),
         ("sample machines' scratch (zeros)", SMP_SCRATCH_DM, bytes(0x100)),
@@ -1017,6 +1024,10 @@ def section7(stock: bytes) -> bytes:
         raise DspError("the routing's JUMP is not one 48-bit instruction")
     if len(obj["emark_jump"]) != len(CALL_SITE_STOCK):
         raise DspError(f"the entry-mark JUMP is {len(obj['emark_jump'])} bytes, not {len(CALL_SITE_STOCK)}")
+    if bootstream.read_span(stock, sw_to_load(SLIP_SITE_SW), len(SLIP_SITE_STOCK)) != SLIP_SITE_STOCK:
+        raise DspError("sw 0x1c9ff1 is not the stock audio task's `IF NOT SZ JUMP (PC, 0xa)`")
+    if len(obj["slip_jump"]) != len(SLIP_SITE_STOCK):
+        raise DspError(f"the page-slip JUMP is {len(obj['slip_jump'])} bytes, not {len(SLIP_SITE_STOCK)}")
     lookup = struct.unpack("<8I", bootstream.read_span(stock, dm_to_load(LOOKUP_DM), 32))
     if lookup != LOOKUP_STOCK:
         raise DspError(f"the machine lookup is {lookup}, not stock {LOOKUP_STOCK}")
@@ -1037,6 +1048,7 @@ def section7(stock: bytes) -> bytes:
     bootstream.write_span(out, sw_to_load(LOOKUP_SITE_SW), obj["lookup_ptr"])
     bootstream.write_span(out, l2_sw_to_load(IDLE_SITE_SW), obj["idle_jump"])
     bootstream.write_span(out, sw_to_load(CALL_SITE_SW), obj["emark_jump"])
+    bootstream.write_span(out, sw_to_load(SLIP_SITE_SW), obj["slip_jump"])      # DN2 mk2's F28 (RIFT 0.62-t3)
     bootstream.write_span(out, sw_to_load(PVMIX_SITE_SW), obj["pvmix_jump"])
     bootstream.write_span(out, l2_sw_to_load(MVERB_SITE_SW), obj["mverb_jump"])
     bootstream.write_span(out, sw_to_load(ROUTE_SITE_SW), obj["route_jump"])   # RIFT v0.44

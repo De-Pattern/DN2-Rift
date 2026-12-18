@@ -58,6 +58,20 @@
     "at_sw": "0x1c9fb9",
     "object_parcels_be": "063e0016f680"
   },
+  "page_slip": {
+    "source": "csrc/waverider/sharc/page_slip.asm",
+    "source_sha256": "c8d254b5bcb5e097a808019e2459503e0865debd6080695773ef0de425e12568",
+    "toolchain": "selache selas -proc ADSP-21569 (js216/selache 2b26d3b, GPL-3.0, WSL)",
+    "section": "seg_pmco",
+    "load_sw": "0x16f6c0",
+    "object_parcels_be": "100800268a38023e00320088110800268a381008002de130c5881108002de130063e001c9fe7"
+  },
+  "slip_jump": {
+    "source": "IF NOT SZ JUMP 0x16f6c0;",
+    "toolchain": "selache selas -proc ADSP-21569 (js216/selache 2b26d3b, GPL-3.0, WSL)",
+    "at_sw": "0x1c9ff1",
+    "object_parcels_be": "06300016f6c0"
+  },
   "lookup_ptr": {
     "source": "I5 = 0x2dee04;",
     "toolchain": "selache selas -proc ADSP-21569 (js216/selache 2b26d3b, GPL-3.0, WSL)",

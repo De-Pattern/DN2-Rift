@@ -738,7 +738,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jlumbre,jhatk")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jlumbre,jhatk,pageslip")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -1110,6 +1110,11 @@ def main(argv=None):
             results["3e_tdm"] = step_tdm(init, sound, machines, a.blocks)
             gc.collect()
             show(results["3e_tdm"])
+
+        if "pageslip" in steps:
+            print("\nstep 4p: a skipped block flips the output page too (DN2 mk2's F28)")
+            results["4p_pageslip"] = step_pageslip(snap, m2mach, m5, stock_img)
+            show(results["4p_pageslip"])
 
         if "stock" in steps:
             print("\nstep 4: types 0-4 unchanged")
@@ -6837,6 +6842,40 @@ def step_jlumbre(init, sound, machines) -> dict:
     for k, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": {}}
+
+def step_pageslip(snap, m2mach, m5, stock_img) -> dict:
+    """RIFT 0.62-t3 (DN2 mk2 v1.06's F28, its stability audit): stock's audio task loop, run with late blocks
+    (scripts/sharc_page_slip.py). As stock, an odd number of skipped passes leaves every later block writing the page
+    the DMA is playing (every track distorted until a power cycle); that is the control. The build's page_slip.asm
+    flips the page word on a skipped pass: every scene ends right, and SLIPS counts the skips."""
+    import sharc_page_slip as PS                     # noqa: PLC0415
+    from dnfw.perc import guard as G                 # noqa: PLC0415
+    got = {}
+    for label, img in (("stock", stock_img), ("build", m5)):
+        r = init_on(snap, m2mach, img)
+        r._cache = {}                                # the image's own instructions, not the last load's
+        got[label] = PS.verdicts(r)
+    bad = []
+    for name, verdict in got["stock"].items():
+        want = "slipped" if name in PS.SLIPS_AS_STOCK else "right"
+        if verdict != want:
+            bad.append(f"stock control, {name}: {verdict}, want {want}")
+    for name, verdict in got["build"].items():
+        if verdict != "right":
+            bad.append(f"build, {name}: {verdict}")
+    r = init_on(snap, m2mach, m5)
+    r._cache = {}
+    m2.poke(r.state, PS.PAGE, 0)
+    m2.poke(r.state, G.SLIPS, 0)
+    r2, left, page, ran = PS.one_pass(r, 2)
+    slips = m2.word(r2.state, G.SLIPS)
+    if ran or page != 1 or slips != 1:
+        bad.append(f"one skipped pass: ran {ran}, page {page}, SLIPS {slips} (want False, 1, 1)")
+    checks = {"stock's own loop slips where the audit found it (the control)": not any(b.startswith("stock") for b in bad),
+              "the build never slips (8 scenes)": not any(b.startswith("build") for b in bad),
+              "one skipped pass flips the page word and counts SLIPS": not any(b.startswith("one") for b in bad)}
+    return {"ok": not bad, "checks": checks, "bad": bad, "stock": got["stock"], "build": got["build"]}
+
 
 def step_jhatk(init, sound, machines) -> dict:
     """v0.62 (the Stability Auditor's F86, report 37; the hats' and cymbals' glitch): one JUNCTION track at its panel,
