@@ -9567,6 +9567,8 @@ def step_fprof(init, sound, machines) -> dict:
                 if cost(e) > 200:
                     print(f"      {r_:28s} {round(cost(e)):>7} ({100 * cost(e) / max(1, allc):4.1f} %)  instr {e[0]:>6}  L2 {e[1]:>5}  DDR {e[2]:>4}", flush=True)
             res[b] = {r_: e for r_, e in tot.items()}
+            if os.environ.get("FPROF_DUMP") and b == n - 1:       # 2026-12-18: the last block's PC counts (fascia.asm sw -> count)
+                pathlib.Path(os.environ["FPROF_DUMP"]).write_text(json.dumps({str(k_): v_ for k_, v_ in note_hist[-1].items()}))
             if os.environ.get("FPROF_LINES") and b == n - 1:      # 2026-12-16 (fascia lean): the hottest lines of one routine
                 want = os.environ["FPROF_LINES"]
                 txt = _asm_lines("fascia")
