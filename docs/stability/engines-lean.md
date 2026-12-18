@@ -47,3 +47,29 @@ worktree, not committed: a 30-line helper) buckets a routine's asm lines by coun
    block, not reassociated), registers for words read every sample, `par` where a section's allocation allows.
 3. Room: unrolled `for kk in range(...)` sections (the body's 4, the modes' 6) as loops only where the cycles allow.
 4. Each step: the runner's `silt`, `sstress`, `silt4`, `soak`, `fstress`, `stress`; fascia.asm's size.
+
+### SILT: the per-sample map and candidates (a read of the profile, 2026-12-18; unmeasured until each is built)
+
+The bench voice is FIBER (MATL 0), 1 player, hpch 0. `s_render` 18,978 a block; tanh 1,472 (46 a sample), sb1 684,
+o_sinf 540, exp2 + recip ~500.
+
+| asm lines | % | program.py | what |
+|---|---|---|---|
+| 23270-369 | 5.0 | 2250-77 mirror(True) (330 a block); 1619-46 deadline; 1588 dead test; 1522-41 | the sample's header |
+| 23370-569 | 18.6 | 1717-18 -> rdc 1654-90 (x2); 1719-89 | s_fiber: a0/a1 delay reads, lp, bow, breakup, slip |
+| 23570-869 | 16.1 | 1805-90 | grit, contact, crackle, wrc x2, squeal, the air |
+| 25270-669 | 22.0 | 2312-2498 | s_players (rd, slp, upright, pth, stk, write) |
+| 25670-869 | 22.9 | 2579-2656 | the body's 4 resonators, FORM, follower, AMP, tanh |
+| 25870-969 | 4.8 | 2657-81, mirror(False) | output, NaN test, copy back |
+
+Bit-exact candidates (estimated per block; each to be built alone, measured with fprof, and checked with `silt`):
+1. body + FORM as `par` multifunction (2581-2622): ~450, ~-75 B (operand order flips are commutative: exact).
+2. tanh: the leaf keeps x in F0 and loads 2.0 once (~130, FASCIA gains too), or inline in s_tail (~450, ~+200 B).
+3. dead stores/reloads in s_fiber (1751, 1764/1815, 1830/1838, 1843-46; `fz(y)` 1523, `fz(exv)` 1540): ~320, ~-50 B.
+4. the rd caches primed once a block (rdc 1684-85, players 2361-62): ~290 (medium risk: sample 0's r1).
+5. line-base arithmetic in rdc/wrc (1668-70, 1703-05): ~256, ~-40 B.
+6. the deadline test every 8 samples (4 x 8 loops): ~170 (safety path: needs the kill scene).
+7. the player loop: pa in F9, `R0 = R0 - 1`, upright's PASS: ~160 a player.
+8. `FLOAT Rm` without R12, PASS-tests for block-constant compares: ~220.
+Together about 2,300 a block (~10 %). Bytes: the s_silt modes' 6-way unroll as a loop ~1.3-1.5 KB (costs cycles on
+SILT-material voices); `FLOAT Rx BY R12` with R12 = 0 at 129 sites ~0.5-0.8 KB (FASCIA too).
