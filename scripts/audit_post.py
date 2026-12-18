@@ -45,6 +45,7 @@ A = dict(scene=opt("--scene", "f"), K=float(opt("--k", "1")), tail=int(opt("--ta
          stagger=int(opt("--stagger", "0")), off0=int(opt("--off0", "0")), ring=[int(x) for x in opt("--ring", "2,4,6").split(",") if x], offafter=int(opt("--offafter", "0")), off1=int(opt("--off1", "0")), poke_t=int(opt("--poke-t", "0")), poke_stamp=int(opt("--poke-stamp", "0")))   # --poke-t 1 --poke-stamp 6: track 1's word, CONTOUR's stamp (0: FASCIA's)
 A["notes"] = [float(x) for x in opt("--notes", "").split(",") if x]
 A["vel"] = float(opt("--vel", "1.0"))
+A["ask"] = int(opt("--ask", "0"))   # (2026-12-17, report 36) --ask 1: FASCIA's guard test by block: the clock (rel), R9 asked after the mask, LIMIT
 A["dump"] = opt("--dump", "")   # (2026-12-16, report 33) --dump FILE.json: track 0's output samples by block, per ENTRY
 A["mark"] = opt("--mark", "periodic")   # (2026-12-14, report 21) periodic: the frame's start mark (MARK0) stays one period apart
 # whatever --e0/--rise/--spike do to ENTRY, as on a unit (the handler's call is the audio clock's; a later entry is more
@@ -76,6 +77,10 @@ def _aud_sites():
         kind = ("dead" if "deadline" in ln else "before" if nxt == "DM(0x2de00c) = R8;" else
                 "after" if nxt == "R9 = DM(0x2de00c);" else "end" if nxt == "DM(0x2de028) = R8;" else "other")
         out[base + offs[k + 1] // 2] = (kind, k)
+    if AUD.get("ask"):
+        for k, (c, ln) in enumerate(src):
+            if c == "R9 = MIN(R9, R11);" and src[k + 1][0] == "R8 = R8 + R9;":
+                out[base + offs[k + 1] // 2] = ("ask", k)
     return out
 
 
@@ -117,6 +122,11 @@ def step_aud_post(init, sound, machines):
             kind, k = fsites[site]
 
             def h(r, kind=kind, k=k, E=E):
+                if kind == "ask":              # R8: the clock gbefore left (not rel), R9: the expectation after the mask
+                    v8, v9 = r.state.uregs[fx.UREG_CODES["R8"]], r.state.uregs[fx.UREG_CODES["R9"]]
+                    s32 = lambda v: (lambda x: x - (1 << 32) if x >> 31 else x)(getattr(v, "value", 0) & 0xFFFFFFFF)
+                    rows[b_now["b"]].setdefault("ask", []).append((s32(v8), s32(v9), m2.word(r.state, G.LIMIT)))
+                    return
                 t = now(r)
                 rel = t - (base_of() - ent())
                 rows[b_now["b"]]["ev"].append((kind, k, rel))
@@ -298,7 +308,7 @@ def step_aud_post(init, sound, machines):
             table.append({"b": b, "strike": b in strikes, "heard": bool(heard[b]), "end": r_["end"], "over": r_["end"] - (P - TAILP),
                           "checks": len(dead), "first_check": dead[0] if dead else None, "last_check": dead[-1] if dead else None,
                           "post_read": r_.get("post_read"), "line": r_.get("line"), "fired_at": r_.get("fired_at"), "post_fired": r_.get("post_fired"), "dead_times": dead, "post_held": r_.get("post_held"), "D": r_["D"], "hard": r_["hard"],
-                          "kills": r_["kills"], "skips": r_["skips"], "stolen": r_.get("stolen"), "gw": {k_: (v_ if k_ in ("PEAK", "CUTFP", "SFP") else v_ & 0xFFFFFF if k_ != "STRIKE" else v_ & 0x3FFFF) for k_, v_ in r_.get("gw", {}).items()}, "A_peak": r_.get("A_peak"), "A_level": r_.get("A_level"), "dead": r_.get("dead"), "OA": r_.get("OA"), "WA": r_.get("WA"), "out_peak": float(V.peak(rr["fsc"][b][0]["out"])) if (b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b]) else None, "before": bef, "after": aft, "ev": [(e[0], e[1], e[2]) for e in r_["ev"] if e[0] != "dead"]})
+                          "kills": r_["kills"], "skips": r_["skips"], "stolen": r_.get("stolen"), "gw": {k_: (v_ if k_ in ("PEAK", "CUTFP", "SFP") else v_ & 0xFFFFFF if k_ != "STRIKE" else v_ & 0x3FFFF) for k_, v_ in r_.get("gw", {}).items()}, "A_peak": r_.get("A_peak"), "A_level": r_.get("A_level"), "dead": r_.get("dead"), "OA": r_.get("OA"), "WA": r_.get("WA"), "out_peak": float(V.peak(rr["fsc"][b][0]["out"])) if (b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b]) else None, "before": bef, "after": aft, "ev": [(e[0], e[1], e[2]) for e in r_["ev"] if e[0] != "dead"], "ask": r_.get("ask")})
         worst = max(t["end"] for t in table)
         started = sum(1 for s_ in strikes if any(heard[s_:s_ + 3]))
         k0 = 0
@@ -318,7 +328,7 @@ def step_aud_post(init, sound, machines):
             print(f"      b{t['b']:3d} {'S' if t['strike'] else ' '}{'h' if t['heard'] else '.'}{'K' if t['killed'] else ' '} end {t['end']:7d} ({t['over']:+7d}) "
                   f"checks {t['checks']:2d} first {t['first_check']} last {t['last_check']} line {t['line']} fired {t['fired_at']} post {t['post_read']} (from the firing check {t['post_fired']}) held {t['post_held']} "
                   + (f"A peak {t['A_peak']:.6g} level {t['A_level']:.4g} dead {t['dead']} max|OA| {max(abs(x) for x in t['OA']):.6g} WATR ss {t['WA'][0]:.4g} sw {t['WA'][1]:.4g} g {t['WA'][2]:.4g} out peak {t['out_peak']} " if t.get("OA") else "") +
-                  f"words {t['gw']} stolen {t.get('stolen')} " f"voices {[(x, y - x) for x, y in zip(t['before'], t['after'])]} ev {[(e[0][0], e[1], e[2]) for e in t['ev']]}", flush=True)
+                  (f"ask {t.get('ask')} " if a.get("ask") else "") + f"words {t['gw']} stolen {t.get('stolen')} " f"voices {[(x, y - x) for x, y in zip(t['before'], t['after'])]} ev {[(e[0][0], e[1], e[2]) for e in t['ev']]}", flush=True)
     a.pop("opanel", None); a.pop("dd_offs", None)
     AUD_RES.update(res)
     return {"ok": True, "checks": {}, "numbers": {k: {kk: vv for kk, vv in v.items() if kk != "table"} for k, v in res.items()}}

@@ -1,0 +1,46 @@
+
+step 3fsingle: a tester's unit (2026-12-11): one FASCIA track, VOICES 1, a note every 8 blocks at a unit-like entry and tail: every note starts where the frame has room for it under HARD; our part ends by P - TAIL (v0.58)
+    track 0 by block: ..hhhhhhhhhhhhhhhhhhhhhh
+    track 1 by block: ........................
+    MARK0 periodic
+    post f K 1.28 today GUARD OFF ENTRY 182000: started 2/2, heard 22/24, killed blocks 0, worst end 278221 = P - TAIL -40446
+      b  2 Sh  end 277674 (-40993) ask [(217278, -20834, 235418)] words {'WHOLE': 449, 'COST': 449, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0, 'FSTRUCK': 0} voices [(217278, 58149)]
+      b  3  h  end 257448 (-61219) ask [(217792, 0, 235418)] words {'WHOLE': 43612, 'COST': 43612, 'STRIKE': 58149, 'CUTFP': 0, 'SFP': 901152, 'FSTRUCK': 0} voices [(217792, 37424)]
+      b  4  h  end 255596 (-63071) ask [(217139, -4243, 235418)] words {'WHOLE': 37424, 'COST': 37424, 'STRIKE': 58149, 'CUTFP': 0, 'SFP': 901152, 'FSTRUCK': 0} voices [(217139, 36224)]
+      b 18 Sh  end 255880 (-62787) ask [(217294, -20834, 235418)] words {'WHOLE': 36222, 'COST': 36222, 'STRIKE': 58149, 'CUTFP': 0, 'SFP': 901152, 'FSTRUCK': 0} voices [(217294, 36352)]
+      b 19  h  end 278221 (-40446) ask [(217790, -5315, 235418)] words {'WHOLE': 36352, 'COST': 36352, 'STRIKE': 58149, 'CUTFP': 0, 'SFP': 901152, 'FSTRUCK': 0} voices [(217790, 58177)]
+      b 20  h  end 256795 (-61872) ask [(217139, 0, 235418)] words {'WHOLE': 43633, 'COST': 43633, 'STRIKE': 58177, 'CUTFP': 0, 'SFP': 901152, 'FSTRUCK': 0} voices [(217139, 37424)]
+    track 0 by block: ...hhhhhhhhhhhhhhhhhhhhh
+    track 1 by block: ........................
+    MARK0 periodic
+    post f K 1.28 today GUARD OFF ENTRY 196000: started 2/2, heard 21/24, killed blocks 2, worst end 284738 = P - TAIL -33929
+      b  2 S.K end 284197 (-34470) ask [(231278, -20834, 235418)] words {'WHOLE': 449, 'COST': 449, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0, 'FSTRUCK': 0} voices [(231278, 50635)]
+      b  3  h  end 271769 (-46898) ask [(231787, 0, 235418)] words {'WHOLE': 56965, 'COST': 56965, 'STRIKE': 0, 'CUTFP': 901152, 'SFP': 901152, 'FSTRUCK': 0} voices [(231787, 37750)]
+      b  4  h  end 269926 (-48741) ask [(231134, -3917, 235418)] words {'WHOLE': 37750, 'COST': 37750, 'STRIKE': 0, 'CUTFP': 901152, 'SFP': 901152, 'FSTRUCK': 0} voices [(231134, 36560)]
+      b 18 Sh  end 269890 (-48777) ask [(231289, -5445, 235418)] words {'WHOLE': 36222, 'COST': 36222, 'STRIKE': 0, 'CUTFP': 901152, 'SFP': 901152, 'FSTRUCK': 0} voices [(231289, 36367)]
+      b 19  hK end 284738 (-33929) ask [(231784, -5300, 235418)] words {'WHOLE': 36367, 'COST': 36367, 'STRIKE': 0, 'CUTFP': 901152, 'SFP': 901152, 'FSTRUCK': 0} voices [(231784, 50664)]
+      b 20  h  end 271116 (-47551) ask [(231134, 0, 235418)] words {'WHOLE': 56997, 'COST': 56997, 'STRIKE': 0, 'CUTFP': 901152, 'SFP': 901152, 'FSTRUCK': 0} voices [(231134, 37750)]
+    track 0 by block: ........................
+    track 1 by block: ........................
+    MARK0 periodic
+    post f K 1.28 today GUARD OFF ENTRY 206000: started 0/2, heard 0/24, killed blocks 0, worst end 244402 = P - TAIL -74265
+      b  2 S.  end 243780 (-74887) ask [(536870912, -20834, 235418)] words {'WHOLE': 0, 'COST': 0, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0, 'FSTRUCK': 0} voices []
+      b  3  .  end 244402 (-74265) ask [(536870912, -20834, 235418)] words {'WHOLE': 0, 'COST': 0, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152, 'FSTRUCK': 0} voices []
+      b  4  .  end 243798 (-74869) ask [(536870912, -20834, 235418)] words {'WHOLE': 0, 'COST': 0, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152, 'FSTRUCK': 0} voices []
+      b 18 S.  end 243792 (-74875) ask [(536870912, -20834, 235418)] words {'WHOLE': 0, 'COST': 0, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152, 'FSTRUCK': 0} voices []
+      b 19  .  end 244402 (-74265) ask [(536870912, -20834, 235418)] words {'WHOLE': 0, 'COST': 0, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152, 'FSTRUCK': 0} voices []
+      b 20  .  end 243798 (-74869) ask [(536870912, -20834, 235418)] words {'WHOLE': 0, 'COST': 0, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152, 'FSTRUCK': 0} voices []
+    track 0 by block: ........................
+    track 1 by block: ........................
+    MARK0 periodic
+    post f K 1.28 today GUARD OFF ENTRY 216000: started 0/2, heard 0/24, killed blocks 0, worst end 254402 = P - TAIL -64265
+      b  2 S.  end 253780 (-64887) ask [(536870912, -20834, 235418)] words {'WHOLE': 0, 'COST': 0, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0, 'FSTRUCK': 0} voices []
+      b  3  .  end 254402 (-64265) ask [(536870912, -20834, 235418)] words {'WHOLE': 0, 'COST': 0, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152, 'FSTRUCK': 0} voices []
+      b  4  .  end 253798 (-64869) ask [(536870912, -20834, 235418)] words {'WHOLE': 0, 'COST': 0, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152, 'FSTRUCK': 0} voices []
+      b 18 S.  end 253792 (-64875) ask [(536870912, -20834, 235418)] words {'WHOLE': 0, 'COST': 0, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152, 'FSTRUCK': 0} voices []
+      b 19  .  end 254402 (-64265) ask [(536870912, -20834, 235418)] words {'WHOLE': 0, 'COST': 0, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152, 'FSTRUCK': 0} voices []
+      b 20  .  end 253798 (-64869) ask [(536870912, -20834, 235418)] words {'WHOLE': 0, 'COST': 0, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 901152, 'FSTRUCK': 0} voices []
+
+WAVs:
+
+  PASS  (116 s; report: out/waverider/m5_report.json)

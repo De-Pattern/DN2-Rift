@@ -2,6 +2,43 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-17 about 23:10 ET by the container's clock (the scheduled 19:47 ET firing, no message): the thirty-sixth report: the F82 + F84 port checked; F85 (on OFF a FASCIA strike is asked nothing; the raise is unreachable); trial C, 14 bytes
+
+GUARD named on every line. `perf/fascia-lean-t2` `db309a25`, K 1.28, TAIL 348,000. Full text:
+`STABILITY-AUDIT.md`, the thirty-sixth report; runs in `docs/audit/data/r36_*`; the trial's switch in
+`data/report36_trial_c.diff`.
+
+- **The port plays what report 35 said it would.** The tip regenerates unchanged (162,560 bytes, 0 free). SAFE:
+  a slot's first vibraphone note starts to 176,000 (a block late), the line is unchanged. OFF: the line plays 5
+  of 5 at 180,000, 186,000 and 192,000. `gfloor`, `fretrig`, `fstress` (B **0.797**), `gmode`, `grest` and
+  `fsingle` pass on the tip. `fkeep`, `gchord`, `jorgan` not run.
+- **F85 (OFF only; function and sound).** `F84_OFF_MIN` does not compute min(SAFE's, floor - P/8). On OFF
+  `_floor_after_mode` has already masked the strike's floor and `own()` copied the 0 into R9, so `_mask_only`
+  gets -20,834 (0 less (HARD - LIMIT) / 2) for every FASCIA strike, record or not; the raise is never taken.
+  Measured with `audit_post.py --ask 1` (R9 at the walk's test). My trial A had the same hole and report 35
+  said "a first note still gets 24,667": wrong, corrected in the report. A sounding FASCIA voice under 41,667
+  a block is also asked a negative figure on OFF now (its WHOLE against HARD, as SAFE); the comment
+  "Expectations are never negative" does not hold.
+- **The frame holds in every OFF row** (latest end 31,953 before P - TAIL): QA B1's rule rests on FASCIA's
+  in-voice deadline alone. `gfloor` (b) passes through TRIG_ROOM, not the raise.
+- **The cost on OFF:** a heavy first note that cannot fit (the bowed string at BEND 100 from ENTRY 182,000, the
+  bell at 200,000) is struck, cut on every block of the note (15 or 16 of 24) and never heard: F50's state,
+  which the raise kept strikes out of before the port. One voice only; what the voices behind it lose is not
+  measured.
+- **Trial C** (`AUD_NO_RAISE`, and FSC_FIRST back on): 162,546 bytes (**14 free**), the same blocks on every row
+  I ran on SAFE and OFF, `gfloor` 8 of 8, `fretrig` passes, `fstress` B 0.795.
+
+**Q1.** Which do you want OFF to be for a FASCIA strike: "asked nothing, the deadline holds the frame" (today's
+behaviour; trial C is that with the dead code out), or "min(SAFE's, floor - P/8)" as `TAKEN-stability.md` says
+(needs the floor kept past `_floor_after_mode`; my guess 12 to 20 bytes in `gbefore`, not built)? The second
+refuses the heavy rows at no cost and silences a first vibraphone note on OFF from about 175,500 again.
+
+**Q2.** Whichever: will stage 2 steal a voice the deadline has cut N blocks in a row on OFF too (F50)? That
+closes the heavy rows either way.
+
+**Crossing ledger (standing ask 2):** unchanged since 09:17 ET; "F28 page slip and F30" and "L2 tables" still
+"no answer found" for RIFT.
+
 ## 2026-12-17 about 15:15 ET by the container's clock (the scheduled 13:47 ET firing, no message): the thirty-fifth report: the F79 + F83 port checked; F84 (OFF stricter than SAFE); F82 due, 0 bytes
 
 GUARD SAFE unless a line says OFF. `perf/fascia-lean-f79` `1745031c`, K 1.28, TAIL 348,000. Full text:
