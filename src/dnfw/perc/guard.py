@@ -274,6 +274,9 @@ RUN = LASTS + 0x80
 # half the type's table and the table), any other at the table (junction.program.guard_expect). JTYPE: the TYPE record
 # guard_expect read this block, for gafters. False: v0.53's table alone
 STRIKE_EXPECT = True
+HALFC_WORD = True                 # (the auditor's report 38, trial G: the strike's halfway credit, (HARD - LIMIT) / 2, kept as one
+                                 # word a block by tail_limit (HALFC) and read where budget_strike and F74's line worked it out)
+HALFC = GUARD + 0x3C             # (trial G's word: unnamed and unread at 4159270b by grep; memmap not run on it)
 JSEED_DOWN = True                # v0.61: a refused, unmeasured JUNCTION strike seeds its record (see skipped())
 JFALL = True                     # v0.62 (the auditor's F86, report 37, its trial E in two instructions): a refused
                                  # JUNCTION strike's MEASURED record falls by an eighth each block it is refused, so the
@@ -583,6 +586,11 @@ def tail_limit(p) -> None:
     p.iop(8, 8, "MAX", 11)
     p.place(hk)
     p.st(HARD, 8)
+    if HALFC_WORD:
+        p.ld(10, LIMIT)
+        p.iop(8, 8, "-", 10)                   # HARD - LIMIT, never negative (HARD's own definition)
+        p.lsh(8, 8, -1)
+        p.st(HALFC, 8)
 
 
 def meter(p, dst: int) -> None:
@@ -960,10 +968,13 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                                 # with budget_strike's halfway line a marked vibraphone that fits was refused for good. Now
                                 # WHOLE - (HARD - LIMIT) / 2, so after budget_strike the strike's test is the sounding voice's:
                                 # entry + WHOLE against HARD. The report's fix 1)
-                                p.ld(11, LIMIT)            # (HARD is never under LIMIT: its own definition, above;
-                                p.ld(13, HARD)             # the trial's MAX left out for fascia.asm's span)
-                                p.iop(13, 13, "-", 11)
-                                p.lsh(13, 13, -1)
+                                if HALFC_WORD:
+                                    p.ld(13, HALFC)
+                                else:
+                                    p.ld(11, LIMIT)            # (HARD is never under LIMIT: its own definition, above;
+                                    p.ld(13, HARD)             # the trial's MAX left out for fascia.asm's span)
+                                    p.iop(13, 13, "-", 11)
+                                    p.lsh(13, 13, -1)
                                 p.iop(12, 12, "-", 13)
                                 p.iop(9, 9, "MAX", 12)
                             p.if_(12, "NE", 13, lambda: p.e("R9 = PASS R11;"), same, kind="i")
@@ -1027,6 +1038,10 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                         p.iop(9, 9, "-", 13)
                     p.if_(11, "EQ", 13, same, kind="i")
                 def budget_strike():               # v0.58 (a tester's unit, 2026-12-11: GUARD OFF plays one FASCIA voice
+                    if HALFC_WORD:
+                        p.ld(13, HALFC)
+                        p.iop(9, 9, "-", 13)
+                        return
                     p.ld(13, LIMIT)                # clean, SAFE and LOOSE never start its notes): a strike is tested against
                     p.ld(11, HARD)                 # HARD, as a sounding voice is, not LIMIT; its expectation (the machine's
                     p.iop(11, 11, "MAX", 13)       # floor, or its last cost grown) is unchanged. R9 + LIMIT - max(HARD, LIMIT):

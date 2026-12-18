@@ -150,7 +150,8 @@ FADE_ON_CHANGE = False           # v0.58 (the auditor's F11): a machine change f
 LIGHT_FLOOR = 30_000
 STRATA_FLOOR = 108_000
 # RIFT v0.43: JUNCTION in DIGIDRUM's slot: its floor from its rprof (set after it, below)
-JUNCTION_FLOOR = 53_000           # KICK's (junction.program.EXPECT; v0.49: 60,000 -> 53,000, measured): the others raise it at their strike
+JFLOOR_LOW = True                # (the auditor's report 38, trial H: JUNCTION's walk floor at the least guard_expect itself asks, KICK's half table)
+JUNCTION_FLOOR = 26_500 if JFLOOR_LOW else 53_000           # KICK's (junction.program.EXPECT; v0.49: 60,000 -> 53,000, measured): the others raise it at their strike
 LIG_FLOOR = 44_000
 # RIFT v0.41 (the owner, 2026-12-01: FASCIA crushed at three voices): FASCIA's own floor, from its measured
 # strike (rprof NOHOOK, 94,510) with STRATA's margin. It was the default FLOOR (60,000): a note struck on a resting

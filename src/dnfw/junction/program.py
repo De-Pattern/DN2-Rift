@@ -2128,6 +2128,8 @@ EXPECT_V048 = {"KICK": 60_000, "SNARE": 91_000, "HAT": 120_000, "CLAP": 102_000,
 
 # RIFT v0.54 (REVIEW-v0.54 S-B1): the knobs in a strike's tag (perc.guard STRIKE), each a shift: the run mode's strike
 # moves most with QUAL (+25 %), TOPO (-15 %), O4 (+13 %), PULS (+6 %) and O2 (CLAP's +11 %), at 0 or 127 from the defaults
+JNOQ = True                  # (the auditor's report 38, trial F)
+JHARD = True                 # (the auditor's reports 37, 38: trial D, the halfway credit after the table/record; needs guard.HALFC_WORD)
 KEPT_HALF = False                # v0.59: the auditor's F46 (seventeenth report). OFF for v0.59: the laptop's gate (run 1)
                                  # found the owner's jorgan pattern at K 2 ducking a chord note ~32 blocks at the drums'
                                  # first hits (a kept hit let in on half its table, one block late, in the burst). Next
@@ -2202,8 +2204,9 @@ def guard_expect(t_word: int):
                 p.iop(13, 13, "AND", 12)
 
                 def measured():
-                    p.lsh(12, 13, -2)
-                    p.iop(13, 13, "+", 12)
+                    if not JNOQ:               # (the auditor's report 38, trial F: the measure asked as it is, no quarter)
+                        p.lsh(12, 13, -2)
+                        p.iop(13, 13, "+", 12)
                     p.iop(13, 13, "MIN", 10)       # never over the table (the runner's dcrush at K 2: a slower unit's
                     p.lsh(12, 10, -1)              # true strikes over it let the walk's first slots crowd out its last)
                     p.iop(10, 13, "MAX", 12)
@@ -2231,6 +2234,9 @@ def guard_expect(t_word: int):
             p.e("R13 = LSHIFT R13 BY R11;")
             p.iop(12, 12, "AND", 13)
             p.ifz(12, "NE", lambda: p.lsh(10, 10, -1))
+        if JHARD and G.HALFC_WORD:
+            p.ld(12, G.HALFC)                  # (trial D by trial G's word: the table or record less the halfway credit)
+            p.iop(10, 10, "-", 12)
         p.iop(9, 9, "MAX", 10)
 
     def expect(p):

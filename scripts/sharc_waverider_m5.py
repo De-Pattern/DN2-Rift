@@ -6832,7 +6832,8 @@ def step_jlumbre(init, sound, machines) -> dict:
     ok, st, before, after = run(199_000)
     checks["199,000: every run returns"] = ok
     checks[f"199,000: the SNARE starts every hit after the busy moment ({sum(st[h] for h in after)} of {len(after)})"] = all(st[h] for h in after)
-    ok, st, before, after = run(185_000, control=True)
+    CE = int(os.environ.get("J_CTL_E", 185_000))
+    ok, st, before, after = run(CE, control=True)
     checks[f"control (every seed cleared, v0.60's rule): the SNARE starts no hit before the busy moment ({sum(st[h] for h in before)} of {len(before)})"] = ok and not any(st[h] for h in before)
     for k, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
@@ -6847,7 +6848,9 @@ def step_jhatk(init, sound, machines) -> dict:
     its trigger on which JUNCTION's strike routine (j_trig) ran and the track is heard (the auditor's F87, report 38:
     reading it from a changed STRIKE record missed a repeat that measures exactly the record; "heard" alone counts the
     old ring). A KICK at 150,000 too (its repeats measure the same twice). Checks, each type: every hit starts, the third and fourth within one block of their trigger, and our part
-    ends by P - TAIL on every block. The control (HAT 150,000, each block's fall undone: v0.61's record): one hit of 4."""
+    ends by P - TAIL on every block. With F88 (report 38, trial H: guard.HALFC_WORD, junction.JNOQ and JHARD,
+    fascia.JFLOOR_LOW) also HAT at 170,000 and 185,000 and KICK at 185,000, where SAFE had played nothing. The control
+    (HAT 185,000, each block's fall undone: v0.61's record): one hit of 4."""
     from dnfw.perc import guard as G
     from dnfw.sampler import machines as SMg
     from dnfw.junction import bench as DB
@@ -6911,15 +6914,17 @@ def step_jhatk(init, sound, machines) -> dict:
     regs = _asm_regions("fascia")
     trig_pc = min(pc for pc, r_ in regs.items() if r_ == "rt:j_trig")
     checks = {}
-    for kind, E in (("HAT", 150_000), ("CYMBAL", 130_000), ("KICK", 150_000)):
+    for kind, E in (("HAT", 150_000), ("CYMBAL", 130_000), ("KICK", 150_000), ("HAT", 170_000), ("HAT", 185_000),
+                    ("KICK", 185_000)):
         ok, late, worst = run(kind, E)
         n = sum(v is not None for v in late.values())
         checks[f"{kind} {E}: every hit starts ({n} of {len(hits)})"] = ok and n == len(hits)
         checks[f"{kind} {E}: the third and fourth within one block of their trigger ({late[hits[2]]}, {late[hits[3]]})"] = all(late[h] is not None and late[h] <= 1 for h in hits[2:])
         checks[f"{kind} {E}: our part ends by P - TAIL on every block (worst {worst})"] = worst is not None and worst <= P - TAILP
-    ok, late, worst = run("HAT", 150_000, control=True)
+    # (the control at 185,000 since F88's floor (report 38, trial H): at 150,000 and 170,000 H plays every hit without a fall)
+    ok, late, worst = run("HAT", 185_000, control=True)
     n = sum(v is not None for v in late.values())
-    checks[f"control (HAT 150,000, the fall undone: v0.61's record): one hit of {len(hits)} starts ({n})"] = ok and n == 1
+    checks[f"control (HAT 185,000, the fall undone: v0.61's record): one hit of {len(hits)} starts ({n})"] = ok and n == 1
     for k, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": {}}
@@ -8564,6 +8569,10 @@ def step_gfloor(init, sound, machines) -> dict:
                 m2.poke(r.state, G.LIMIT, (K * getattr(r, "steps_n", 0) + room) & 0xFFFFFFFF)
                 if hard:                   # v0.57 (BUDGET: a sounding voice is tested against HARD): HARD the same
                     m2.poke(r.state, G.HARD, (K * getattr(r, "steps_n", 0) + room) & 0xFFFFFFFF)
+                if getattr(G, "HALFC_WORD", False):   # (the auditor's trial G: the halfway credit is a word tail_limit keeps;
+                    _l = (K * getattr(r, "steps_n", 0) + room) & 0xFFFFFFFF   # a scene that pokes LIMIT and HARD pokes it too)
+                    _h = _l if hard else max(m2.word(r.state, G.HARD) or 0, _l)
+                    m2.poke(r.state, G.HALFC, (_h - _l) >> 1)
                 seen["skips0"] = m2.word(r.state, G.SKIPS)
         hooks = {dsp.PERC_SW: at_perc, dsp.FSC_SW: at_fsc}
         hooks.update({s_: clock for s_ in sites})
