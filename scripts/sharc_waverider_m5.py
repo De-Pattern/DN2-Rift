@@ -231,7 +231,7 @@ def load_frames(a) -> list[bytes] | None:
 
 # -- running blocks ------------------------------------------------------------------------------
 
-def run_blocks(init, frames, blocks: int, extra_hooks=None):
+def run_blocks(init, frames, blocks: int, extra_hooks=None, i7=None):
     """BLOCKS calls of sw 0x1c2712, FRAMES(b) -> frame bytes. Records, per block: every
     track buffer after the type-5 loop (at 0x1c944c) and at the end of the dispatch;
     track 0 at the amp's input and output; each type-5 track's inputs as the DSP holds
@@ -508,8 +508,8 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None):
         # RIFT v0.55 (QA's reply of 2026-12-09: the stack walked down 288 bytes a block, so near block 350 the C stack
         # reached the audio's buffers and a return was overwritten): every block called on the first block's stack top,
         # as the coupled harness does (a unit's caller pops its frame each block)
-        if b == 0:
-            i7_0 = m2.word_reg(state, "I7")
+        if b == 0:                                 # (I7: a chunked run passes its first chunk's, step_lsoak)
+            i7_0 = i7 if i7 is not None else m2.word_reg(state, "I7")
         r = m4.unpack_call(state, frames(b), i7=i7_0)
         t0 = time.perf_counter()
         res = fx.run(r, 8_000_000, f)
@@ -992,6 +992,8 @@ def main(argv=None):
                                lambda: step_fdead(warm(), sound, machines)),
                               ("soak", "a randomized session at K 1: machines switched, notes, sounds; every voice its model, finite, nothing wiped or ended, a held pad whole (stabilization)",
                                lambda: step_soak(warm(), sound, machines)),
+                              ("lsoak", "the long soak (stabilization plan; not a gate step): every walk machine and a stock one at random, LSOAK_BLOCKS blocks at K LSOAK_K, chunked: returns, finite, nothing wiped, every block inside the frame; at K 1 every voice its model",
+                               lambda: step_lsoak(warm(), sound, machines)),
                               ("mswitch", "a one-note pattern while the track's machine switches FASCIA / stock: every FASCIA turn heard, loaded late too (a tester's v0.48 video; stabilization)",
                                lambda: step_mswitch(warm(), sound, machines)),
                                ("plateau", "PLATEAU bit-exact to live.Voice on the bus, in FASCIA's walk (RIFT v0.17)",
@@ -7607,6 +7609,172 @@ def step_soak(init, sound, machines, seed: int = 1, nb: int = 300) -> dict:
     return {"ok": all(checks.values()), "checks": checks,
             "numbers": {"seed": seed, "blocks": nb, "out_mismatches": om, "state_mismatches": sm, "nonfinite": nonfinite,
                         "blown": blown, "kills": kills, "row4": row}}
+
+
+def lsoak_frame(sound, machines, tracks: dict, trig=(), offs=()) -> bytes:
+    """the long soak's frame: TRACKS = {t: (kind, knobs or panel, note)}, kind one of LSOAK_KINDS or "stock" (FM Tone,
+    as base_frame leaves a track). Every walk machine's header, knobs and note as its own frame helper writes them"""
+    from dnfw.fascia import bench as FB          # noqa: PLC0415
+    from dnfw.organ import bench as OB, live as OL   # noqa: PLC0415
+    from dnfw.silt import bench as SIB           # noqa: PLC0415
+    from dnfw.ligature import bench as LB        # noqa: PLC0415
+    from dnfw.junction import bench as DB        # noqa: PLC0415
+    from dnfw.contour import bench as CB         # noqa: PLC0415
+    from dnfw.spall import bench as SPB          # noqa: PLC0415
+    from dnfw.strata import bench as STB         # noqa: PLC0415
+    walk = {"organ": (OGP.TYPE, OB.knobs_words, OL.RIDES), "silt": (SLP.TYPE, SIB.knobs_words, OL.RIDES),
+            "ligature": (LGP.TYPE, LB.knobs_words, OL.RIDES), "junction": (DDP.TYPE, DB.knobs_words, DB.RIDES),
+            "contour": (CTP.TYPE, CB.knobs_words, CB.RIDES), "spall": (SPLP.TYPE, SPB.knobs_words, SPB.RIDES),
+            "strata": (STRP.TYPE, STB.knobs_words, STB.RIDES)}
+    k0 = tracks.get(0, ("stock",))[0]
+    t0 = FSM.TYPE if k0 == "fascia" else walk[k0][0] if k0 in walk else 5
+    f = base_frame(sound, machines, t0=t0, trigger=False)
+    for t, (kind, kn, note) in tracks.items():
+        if kind == "fascia":
+            f.header(FR.MACHINE, t, FSM.TYPE)
+            for c, word in FB.panel_words(kn).items():
+                f.param(t, FSM.SLOTS[c][1], word)
+            f.header(FR.NOTE, t, FB.note_word(note))
+            f.header(FSP.VEL_OFFSET, t, FB.vel_word(0.9))
+        elif kind in walk:
+            typ, words, rides = walk[kind]
+            f.header(FR.MACHINE, t, typ)
+            for w, ride in zip(words(kn), rides):
+                f.param(t, FSM.SLOTS[ride][1], w)
+            f.header(FR.NOTE, t, FB.note_word(note))
+            f.header(FSP.VEL_OFFSET, t, 110 << 8)
+    for t in trig:
+        f.trigger(t, masks=(34,))
+    for t in offs:
+        f.trigger(t, masks=(36,))
+    return f.to_bytes()
+
+
+LSOAK_KINDS = ("fascia", "organ", "silt", "ligature", "junction", "contour", "spall", "strata", "stock")
+
+
+def step_lsoak(init, sound, machines) -> dict:
+    """Stabilization plan, the long soak (not a gate step: ~2.5 s a block in the runner; run overnight, one process a
+    K): sixteen tracks, each block at random a track's machine changes among every RIFT walk machine and a stock one,
+    notes start and stop, a FASCIA track's sound changes, for LSOAK_BLOCKS blocks (10,000) at a clock of LSOAK_K
+    cycles an instruction (1, 2 or 3: 3 is past what any unit measured), on SAFE, the frame P. Run in chunks of
+    LSOAK_CHUNK blocks, the DSP's state carried over (and the first chunk's stack top). Asked of every block: it
+    returns; every output sample finite; nothing wiped (BLOWN_COUNT 0); our voices end inside the frame (OURS_END -
+    MARK0 < P: a block past it is a lost frame). At K 1 also: every RIFT voice equals its model, and the deadline
+    ends nothing (KILLS 0). Reported: the worst end, KILLS and SKIPS (at K 2..3 the guard is meant to leave voices out)."""
+    import random
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    from dnfw.organ import bench as OB           # noqa: PLC0415
+    from dnfw.silt import bench as SIB           # noqa: PLC0415
+    from dnfw.ligature import bench as LB        # noqa: PLC0415
+    from dnfw.junction import bench as DB        # noqa: PLC0415
+    from dnfw.contour import bench as CB         # noqa: PLC0415
+    from dnfw.spall import bench as SPB          # noqa: PLC0415
+    from dnfw.strata import bench as STB         # noqa: PLC0415
+    K = float(os.environ.get("LSOAK_K", "1"))
+    nb = int(os.environ.get("LSOAK_BLOCKS", "10000"))
+    chunk = int(os.environ.get("LSOAK_CHUNK", "250"))
+    seed = int(os.environ.get("LSOAK_SEED", "1"))
+    P = 666_667
+    rnd = random.Random(seed)
+    pads = fsc_audition()
+    names = sorted(pads)
+    jtypes = ("KICK", "SNARE", "HAT", "CLAP", "TOM", "CYMBAL")
+
+    def knobs(kind):
+        if kind == "fascia":
+            return pads[rnd.choice(names)][0]
+        return {"organ": lambda: dict(OB.DEFAULTS), "silt": SIB.panel_knobs, "ligature": LB.panel_knobs,
+                "junction": lambda: DB.panel_knobs(rnd.choice(jtypes)), "contour": CB.panel_knobs,
+                "spall": SPB.panel_knobs, "strata": lambda: STB.panel_knobs(DETH=127)}.get(kind, lambda: None)()
+    kind = {t: rnd.choice(LSOAK_KINDS) for t in range(16)}
+    kn = {t: knobs(kind[t]) for t in range(16)}
+    note = {t: float(rnd.choice((43, 48, 55, 60, 67))) for t in range(16)}
+    events = []
+    for b in range(nb):
+        trig, offs = [], []
+        for t in range(16):
+            r = rnd.random()
+            if r < 0.01:
+                kind[t] = rnd.choice(LSOAK_KINDS)
+                kn[t] = knobs(kind[t])
+            elif r < 0.05:
+                trig.append(t)
+                note[t] = float(rnd.choice((36, 43, 48, 55, 60, 67, 72)))
+            elif r < 0.07:
+                offs.append(t)
+            elif r < 0.075 and kind[t] == "fascia":
+                kn[t] = knobs("fascia")
+        events.append((trig, offs, {t: (kind[t], kn[t], note[t]) for t in range(16) if kind[t] != "stock"}))
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    cur = {"b": 0}
+
+    def clock(r):
+        base = (cur["b"] + 1) * P
+        r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+    def at_perc(r):
+        base = (cur["b"] + 1) * P
+        m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+        m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+        if cur["b"] == 0:
+            m2.poke(r.state, G.PREV, (base - P) & 0xFFFFFFFF)
+        m2.poke(r.state, sets, SMg.SETS_MAGIC)
+        m2.poke(r.state, sets + 4, 0)               # SAFE
+    hooks = {dsp.PERC_SW: at_perc}
+    hooks.update({s_: clock for s_ in sites})
+    state, i7 = init, m2.word_reg(init, "I7")
+    tot = {"om": 0, "sm": 0, "nonfinite": 0, "worst_end": 0, "over": 0, "blocks": 0, "halt": None}
+    t_start = time.time()
+    for c0 in range(0, nb, chunk):
+        n = min(chunk, nb - c0)
+        ends = {}
+
+        def fb(b, c0=c0):
+            cur["b"] = c0 + b
+            trig, offs, tr = events[c0 + b]
+            return lsoak_frame(sound, machines, tr, trig=trig, offs=offs)
+
+        def at_dispatch(r):                          # the last block's end against its start, read as the next begins
+            if cur["b"]:
+                ends.setdefault(cur["b"] - 1, ((m2.word(r.state, G.OURS_END) or 0)
+                                                - (m2.word(r.state, G.MARK0) or 0)) & 0xFFFFFFFF)
+        rr = run_blocks(state, fb, n, extra_hooks={**hooks, m3.DISPATCH: at_dispatch}, i7=i7)
+        st = rr.pop("state", None)
+        if not rr["ok"]:
+            tot["halt"] = f"block {c0 + rr.get('blocks', 0)}: {rr.get('halt')}"
+            break
+        state = st
+        for blk in rr.get("fsc", []):
+            for t, v in blk.items():
+                tot["om"] += v["out_mismatches"]
+                tot["sm"] += v["state_mismatches"]
+                tot["nonfinite"] += sum(1 for w in v.get("bits", []) if (w >> 23) & 0xFF == 0xFF)
+        e_ = [e for e in ends.values() if e < 0x80000000]
+        tot["worst_end"] = max([tot["worst_end"], *e_])
+        tot["over"] += sum(1 for e in e_ if e >= P)
+        tot["blocks"] = c0 + n
+        s_ = getattr(state, "state", state)
+        print(f"    lsoak K {K} seed {seed}: {c0 + n}/{nb} blocks, {time.time() - t_start:.0f} s; mismatches "
+              f"{tot['om']}/{tot['sm']} nonfinite {tot['nonfinite']} worst end {tot['worst_end']} over {tot['over']} "
+              f"blown {m2.word(s_, G.BLOWN_COUNT)} kills {m2.word(s_, G.KILLS)} skips {m2.word(s_, G.SKIPS)}", flush=True)
+        del rr
+        gc.collect()
+    s_ = getattr(state, "state", state)
+    blown, kills, skips = (m2.word(s_, G.BLOWN_COUNT), m2.word(s_, G.KILLS), m2.word(s_, G.SKIPS))
+    checks = {f"all {nb} blocks return": tot["halt"] is None and tot["blocks"] == nb,
+              "every output sample finite": tot["nonfinite"] == 0,
+              "nothing wiped (BLOWN_COUNT 0)": blown == 0,
+              f"our voices end inside the frame on every block (worst {tot['worst_end']} of {P})": tot["over"] == 0}
+    if K <= 1:
+        checks["every RIFT voice equals its model, every block (output and state)"] = tot["om"] == 0 and tot["sm"] == 0
+        checks["the deadline ended nothing (KILLS 0)"] = kills == 0
+    for k_, v in checks.items():
+        print(f"  {'PASS' if v else 'FAIL'}  {k_}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks,
+            "numbers": {"K": K, "seed": seed, **tot, "blown": blown, "kills": kills, "skips": skips}}
 
 
 def step_mswitch(init, sound, machines) -> dict:
