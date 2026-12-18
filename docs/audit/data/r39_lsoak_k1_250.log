@@ -1,0 +1,19 @@
+
+step 3lsoak: the long soak (stabilization plan; not a gate step): every walk machine and a stock one at random, LSOAK_BLOCKS blocks at K LSOAK_K, chunked: returns, finite, nothing wiped, every block inside the frame; at K 1 every voice its model
+    lsoak K 1.0 seed 1: 250/250 blocks, 487 s; mismatches 0/0 nonfinite 0 worst end 428271 over 0 blown 0 kills 0 skips 0
+  PASS  all 250 blocks return
+  PASS  every output sample finite
+  PASS  nothing wiped (BLOWN_COUNT 0)
+  PASS  our voices end inside the frame on every block (worst 428271 of 666667)
+  PASS  every RIFT voice equals its model, every block (output and state)
+  PASS  the deadline ended nothing (KILLS 0)
+  PASS  all 250 blocks return
+  PASS  every output sample finite
+  PASS  nothing wiped (BLOWN_COUNT 0)
+  PASS  our voices end inside the frame on every block (worst 428271 of 666667)
+  PASS  every RIFT voice equals its model, every block (output and state)
+  PASS  the deadline ended nothing (KILLS 0)
+
+WAVs:
+
+  PASS  (500 s; report: out/waverider/m5_report.json)

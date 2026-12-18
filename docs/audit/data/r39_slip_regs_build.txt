@@ -1,0 +1,6 @@
+build {'R4': 0, 'R8': 0, 'R12': 0} | 1 waiting: ran, 0 left, page 1, at 0x1c9ffb ; 2 waiting: skipped, 1 left, page 1, at 0x16f6d0 ; 3 waiting: skipped, 2 left, page 1, at 0x16f6d0
+build {'R4': 4294967295, 'R8': 1, 'R12': 0} | 1 waiting: ran, 0 left, page 1, at 0x1c9ffb ; 2 waiting: skipped, 1 left, page 1, at 0x16f6d0 ; 3 waiting: skipped, 2 left, page 1, at 0x16f6d0
+build {'R4': 4294967295, 'R8': 7, 'R12': 0} | 1 waiting: ran, 0 left, page 1, at 0x1c9ffb ; 2 waiting: skipped, 1 left, page 1, at 0x16f6d0 ; 3 waiting: skipped, 2 left, page 1, at 0x16f6d0
+build {'R4': 1, 'R8': 0, 'R12': 0} | 1 waiting: ran, 0 left, page 1, at 0x1c9ffb ; 2 waiting: skipped, 1 left, page 1, at 0x16f6d0 ; 3 waiting: skipped, 2 left, page 1, at 0x16f6d0
+build {'R4': 0, 'R8': 0, 'R12': 1} | 1 waiting: ran, 0 left, page 1, at 0x1c9ffb ; 2 waiting: skipped, 1 left, page 1, at 0x16f6d0 ; 3 waiting: skipped, 2 left, page 1, at 0x16f6d0
+build {'R4': 5, 'R8': 9, 'R12': 3} | 1 waiting: ran, 0 left, page 1, at 0x1c9ffb ; 2 waiting: skipped, 1 left, page 1, at 0x16f6d0 ; 3 waiting: skipped, 2 left, page 1, at 0x16f6d0

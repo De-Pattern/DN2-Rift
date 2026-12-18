@@ -1,0 +1,149 @@
+{
+ "args": {
+  "kinds": [
+   "HAT",
+   "KICK"
+  ],
+  "fpatch": "03_vibraphone",
+  "fevery": 0,
+  "entries": [
+   130000,
+   150000,
+   170000,
+   185000
+  ],
+  "gmode": 0,
+  "K": 1.28,
+  "tail": 348000,
+  "nb": 72,
+  "every": 16,
+  "stagger": 8,
+  "fnote": 60.0
+ },
+ "results": {
+  "ENTRY 130000": {
+   "late": {
+    "HAT0": [
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    "KICK1": [
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "worst_end": 276104,
+   "over": -42563,
+   "kills": 0,
+   "skips": 1,
+   "unsure": false,
+   "ok": true,
+   "heard": {
+    "0": "...hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "1": "..........hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "2": ".hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh"
+   },
+   "fascia_heard": 71,
+   "fascia_holes": 0,
+   "fascia_last": 71
+  },
+  "ENTRY 150000": {
+   "late": {
+    "HAT0": [
+     2,
+     2,
+     0,
+     0,
+     0
+    ],
+    "KICK1": [
+     1,
+     1,
+     0,
+     0
+    ]
+   },
+   "worst_end": 273907,
+   "over": -44760,
+   "kills": 0,
+   "skips": 67,
+   "unsure": false,
+   "ok": true,
+   "heard": {
+    "0": "....hhhhhhhhhhhhhhh.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "1": "...........hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh",
+    "2": "..hhhhhhhhhh............................................................"
+   },
+   "fascia_heard": 10,
+   "fascia_holes": 0,
+   "fascia_last": 11
+  },
+  "ENTRY 170000": {
+   "late": {
+    "HAT0": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "KICK1": [
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "worst_end": 267847,
+   "over": -50820,
+   "kills": 0,
+   "skips": 62,
+   "unsure": false,
+   "ok": true,
+   "heard": {
+    "0": "........................................................................",
+    "1": "........................................................................",
+    "2": "..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh"
+   },
+   "fascia_heard": 70,
+   "fascia_holes": 0,
+   "fascia_last": 71
+  },
+  "ENTRY 185000": {
+   "late": {
+    "HAT0": [
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "KICK1": [
+     null,
+     null,
+     null,
+     null
+    ]
+   },
+   "worst_end": 228171,
+   "over": -90496,
+   "kills": 0,
+   "skips": 94,
+   "unsure": false,
+   "ok": true,
+   "heard": {
+    "0": "........................................................................",
+    "1": "........................................................................",
+    "2": "........................................................................"
+   },
+   "fascia_heard": 0,
+   "fascia_holes": null,
+   "fascia_last": null
+  }
+ }
+}

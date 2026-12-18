@@ -7777,3 +7777,233 @@ this bench.
 - Findings F1 to F89. Undecided: F87, F88, F89.
 - Next: whatever answers this report; H beside a held FASCIA note and on LOOSE if it is wanted; F89's fix built
   and sized; then F11's click on the tip.
+
+---
+
+# Thirty-ninth report, 2026-12-18 afternoon (the scheduled 13:47 ET firing): the page-slip and late-block ports checked (F64's two fixes, in as DN2 mk2's F28 and F30); `04f275da` and trial H's build checked; the scene report 38 asked for before H is turned on; F90, the long soak has no stock load and no "does every note come back" check
+
+No message came with the firing. The build session is paused until Saturday 08:00 ET (the bench's `RESUME.md`), so
+this report is for its pick-up list. **Every table names its GUARD setting and its commit.** SAFE first. Measured on
+`wip/engines` `b3bb6e9b` ("the tip" below: `perf/engines` `69450763`, which is 0.62-t2, plus the three ports) and on
+`trial/f88-h` `99b448a2` ("H"). K 1.28 and TAIL 348,000 (the owner's calibration figures) unless a row says otherwise.
+Nothing built, nothing flashed; scratch worktrees only.
+
+**No unit risk found. No new decision for the owner.** One thing below is evidence for a decision he already has
+(D1, in his to-do doc).
+
+## 0. My own earlier statements, corrected or completed
+
+- **F64 (report 24) said stock's audio task "takes one notification" and never said what its wait call is handed.**
+  That evidence had a hole I had not seen: the runner entered the loop with whatever R4, R8 and R12 the snapshot
+  held, so "one at a time" was measured for one set of registers only. Closed today (section 1): the outcome is the
+  same for six different sets, and the routine loads its own wait (all ones: for ever) before it uses it.
+- **Report 38, trial G:** I wrote that `GUARD + 0x3C` (0x2DE03C) was "unnamed and unread at `4159270b` by grep;
+  `memmap` not run". Checked again on `b3bb6e9b`, as the rule on free words asks: no `.asm` of the tip names it, no
+  C file does, and the port of F28 took a different word (SLIPS, 0x2DE130). On H only `perc.asm` (1 store) and
+  `fascia.asm` (3 reads) name it. `memmap` is still not run on it here (the laptop's gate has the recorder).
+- **Report 38's limits** said LOOSE "by reading takes SAFE's path". Measured on H today (section 2): the same as
+  SAFE at ENTRY 150,000 and 170,000; at 185,000 it differs (the KICK rings on where SAFE stops it).
+
+## 1. Checked (a)
+
+| commit | what it is | what I did | result |
+|---|---|---|---|
+| `04f275da` | F87 taken: `jhatk` reads a start from `j_trig` being entered; a KICK row at 150,000; `TAKEN-stability.md` report 38 | read the step; ran `jhatk` on the tip (SAFE) | **passes** (249 s): HAT 150,000 late 2, 2, 0, 0; CYMBAL 130,000 late 2, 2, 0, 0; KICK 150,000 4 of 4, third and fourth on time; the control 1 of 4. The reading no longer depends on the record changing |
+| `99b448a2` (`trial/f88-h`) | trial H built behind four switches (`HALFC_WORD`, `JNOQ`, `JHARD`, `JFLOOR_LOW`) | regenerated (six generators, `--assemble`); compared with report 38's diff; ran its `jhatk` (SAFE) | regenerates unchanged; **`fascia.asm` 162,194 (the tip's 162,230 less 36), `perc.asm` 10,686 (+20): report 38's H to the byte**; `jhatk` passes (418 s): HAT 170,000 late 2, 0, 0, 0; **HAT 185,000 late 2, 3, 1, 1; KICK 185,000 late 2, 2, 0, 0** (report 38's rows); worst end 271,191 of 318,667; the control at 185,000 1 of 4 |
+| `9a2b220c` | DN2 mk2's F30 = **F64's fix 1** (the band 600,000..733,000; `guard.PERIOD_BAND`) | regenerated; ran `lateguard` | unchanged; `perc.asm` still 10,666 (two literals, 0 bytes, as report 24 measured); **passes**: after one block of 1.6 frames LIMIT is 401,040 on every block; the control (the old band patched in) moves it |
+| `9279fee1` | DN2 mk2's F28 = **F64's fix 2** (a skipped pass flips the output page; `page_slip.asm`, 38 bytes at sw 0x16f6c0; SLIPS at 0x2DE130) | read the source and the layout; decoded stock's parcels by hand; ran `pageslip`; **two tests of my own** (below) | regenerates unchanged; **passes**: stock slips in the two scenes, the build in none of eight, one skipped pass flips the page and counts |
+| `b3bb6e9b` | DN2 mk2's F34 (VERIFY and SCAN 256 words a block) | read only | one constant; `smp.asm` regenerates unchanged (25,070). Not run: `test_sampler` and the sample steps are the laptop's (the bench's pick-up list has them) |
+| `61e6e674` to `9b5ab057`, `38909bf9`, `e13be778` | the engine work (SILT steps 1 to 5, IVLOOP_DEC, ORGAN step 1) | regenerated `b3bb6e9b` and `e13be778` | both unchanged: `fascia.asm` 162,230 and 161,060 (1,500 free). **Bit-exactness not checked here**: it is the runner's `silt`, `fascia`, `soak` and `jorgan`, which the laptop's batches run |
+| `c4105e3a` (`wip/lsoak`) | the long soak | read; one chunk run | F90 below |
+
+**The page flip, the two things I wanted to know before it goes into a build** (`scripts/audit_slip_regs.py`, new;
+the stock image and the build's section 7 made from `b3bb6e9b`; CPython, 5 s each):
+
+1. *Can the wait return with nothing taken, so that the build flips the page when the DMA has not moved?* The loop's
+   top is the call itself (`CJUMP 0xb891fa (DB)` at sw 0x1c9fe7; the jump back at 0x1c9ffb is `JUMP (PC, -0x14)`,
+   to 0x1c9fe7, so `page_slip.asm`'s `JUMP 0x1c9fe7` is the same target). Nothing before the call loads an argument.
+   Stepping the call (`docs/audit/data/r39_slip_regs_stock.txt`): it enters the critical section, then loads
+   R8 = 1 and R4 = 0xFFFFFFFF itself (the instructions at sw 0xb89209 and 0xb8920b), long before R0 takes the
+   count (sw 0xb89247). That is FreeRTOS's `ulTaskNotifyTake` with its wait compiled in as all ones, "for ever",
+   and "may block indefinitely" beside it. **So the routine does not time out and hand back 0: a pass is skipped
+   only with two or more notifications waiting, and the build's flip cannot fire on an idle DMA.** This is read
+   from the registers, not from a decode of the routine, and the waiting path itself was not run (the runner
+   cannot block a task). DN2 mk2 has had the same flip on units since its v1.05 (12-15).
+2. *Does what `page_slip.asm` leaves in R8 (the SLIPS count) reach the call as an argument?* One pass with 1, 2 and
+   3 notifications waiting, entered with R4, R8, R12 = (0, 0, 0), (all ones, 1, 0), (all ones, 7, 0), (1, 0, 0),
+   (0, 0, 1), (5, 9, 3):
+
+| image, `b3bb6e9b` (no GUARD setting: stock's loop) | 1 waiting | 2 waiting | 3 waiting |
+|---|---|---|---|
+| stock, all six register sets | ran, 0 left, page 0 -> 1 | skipped, 1 left, **page stays 0** | skipped, 2 left, page stays 0 |
+| the build, all six register sets | ran, 0 left, page 0 -> 1 | skipped at 0x16f6d0, 1 left, **page 0 -> 1** | skipped, 2 left, page 0 -> 1 |
+
+   The same for every set: R8 is free there, as the port's comment says.
+
+What I did not do: `memmap` on SLIPS and the page word (the gate's); the ColdFire side reads neither word; nothing
+on a unit. **Both halves of F64 are now in the tree as report 24 proposed them, and I found nothing against either.**
+An overrun then costs the blocks it covers and nothing after, which also takes "until a power cycle" off F1, F23,
+F29, F30, F36 and F40.
+
+`TAKEN-stability.md`, report 38: read. F87 taken, F88 taken as trial H behind its scenes, F89 deferred. Backlog 0.
+
+## 2. The scene report 38 asked for before H: two JUNCTION voices beside a held FASCIA note (direction 1 and 3)
+
+`scripts/audit_jpair.py` (new). Track 0 a HAT hit at blocks 2, 18, 34 ..., track 1 a KICK at 10, 26, 42 ..., track 2
+FASCIA's vibraphone struck at block 1 and never released; ENTRY constant in a run. A hit "starts" on the block
+`j_trig` is entered for its track and the track is heard (F87's reading). 130 blocks on SAFE, 72 on LOOSE and OFF.
+"FASCIA heard" is the blocks the held note sounds; P - TAIL is 318,667 and HARD 277,085 in every row.
+
+**SAFE, the tip `b3bb6e9b` against H `99b448a2`:**
+
+| ENTRY | tip: HAT late | tip: KICK late | tip: FASCIA heard | tip: worst end | H: HAT late | H: KICK late | H: FASCIA heard | H: worst end |
+|---|---|---|---|---|---|---|---|---|
+| 130,000 | 1, 0, 0, 0, 0 (72 blocks) | all 0 | 71 of 72: whole | 276,104 | all 0 | all 0 | **129 of 130: whole** | 277,518 |
+| 150,000 | 2, 2, then 0 | 1, 1, then 0 | **24 of 130**: blocks 2 to 11, then 109 to 122 | 279,153 | **all 0** | **all 0** | **38 of 130**: blocks 3 to 26, then 109 to 122; the HAT's first ring stopped at block 10 | 279,218 |
+| 170,000 | **none of 8** | **none of 8** | **128 of 130: whole** | 267,847 | 2, then 0 | 1, then 0 | **10 of 130**: blocks 2 to 11, not back by 129 | 275,804 |
+| 185,000 | none (72 blocks) | none | 0: never starts | 228,171 | heard from block 8 (its hit was at 2), 3, then 0 | 2, 2, then 0 | 0: never starts | 273,025 |
+
+At 185,000 on H each drum's ring is stopped by the other's next hit (HAT heard 21 to 28, 34 to 42, 50 to 58; KICK
+28 to 34, 42 to 50, 58 to 66): v0.48's rule (a drum voice left out three blocks is stopped until its next note)
+with room for one ring and one strike, not two rings and a strike.
+
+**H `99b448a2` on LOOSE and OFF** (72 blocks):
+
+| GUARD | ENTRY | HAT late | KICK late | FASCIA heard | worst end |
+|---|---|---|---|---|---|
+| LOOSE | 150,000 | all 0 | all 0 | 24 of 72: blocks 3 to 26 | 279,047 |
+| LOOSE | 170,000 | 2, then 0 | 1, then 0 | 10: blocks 2 to 11 | 275,800 |
+| LOOSE | 185,000 | heard from block 8, 3, then 0; each ring stopped by the KICK | 2, 2, then 0; **the KICK rings on** (one block out at 27) | 0 | 278,273 |
+| OFF | 150,000 | all 0 | all 0 | **10**: blocks 1 to 10, cut at the KICK's first strike, not back | 261,573 |
+| OFF | 170,000 | all 0 | all 0; each ring stopped by the HAT's hit | **2**: blocks 1 and 2 | 267,944 |
+| OFF | 185,000 | all 0; each ring stopped | all 0; each ring stopped | 2 | 282,084 |
+
+No block of any row ends past P - TAIL (the nearest: OFF 185,000, 36,583 inside). KILLS 0 in every row.
+
+**What the frame holds, from the per-block rows** (`--detail 1`; the tip, SAFE, ENTRY 150,000; cycles at K 1.28):
+
+| | a ringing block | its first strike | a repeat strike |
+|---|---|---|---|
+| vibraphone (FASCIA) | 36,220 | 58,125, then 37,421 | - |
+| HAT | 30,150 to 30,450 | 49,172 | 35,582 |
+| KICK | 27,600 falling to 22,450 over four blocks | 41,621 | 29,863 |
+| from our entry to the first walk voice | 35,900 (a harness figure: the runner's clock counts stock's handler before PERC too) | | |
+
+Three ringing voices need 88,900 cycles and HARD leaves 91,150 from where the first walk voice begins: **they fit
+with about 1,100 to 1,800 to spare (the walk's own steps between voices take the rest), and any strike takes that**. So at this ENTRY the scene sits exactly on the edge.
+
+**What happens to the held note, block by block** (the tip, SAFE, 150,000):
+
+| block | what | the vibraphone |
+|---|---|---|
+| 10 | the KICK's first hit: asked 53,000, refused (one block late) | runs (36,224) |
+| 11 | the KICK strikes (41,621); the HAT runs; the clock is then at 257,900 | asked 36,224: 293,900 against HARD 277,085: **left out** (heard: the fade) |
+| 12 | KICK 27,624, HAT 30,207 | asked 36,083: about 3,000 over: **left out a second block**. The rest begins (`REST_HOLD` 32) |
+| 13 to 44 | the rest | silent. On 14 to 17 it would have fitted by about 1,800; on 18, 19 and 26 (a drum's strike refused, one voice running) by 30,000 |
+| 45 to 108 | back from a gap of two or more: asked **1.5 x WHOLE** (`RETURN_MARGIN` 1), WHOLE falling 1/256 a block | silent: 1.5 x WHOLE is 47,400 at block 45 against a real cost of 36,220 and room for about 36,900 |
+| 109 | WHOLE has fallen to 24,726 (1.5 x: 37,089) | **back**, at its real 36,330: our part ends 276,368 to 277,768 |
+| 114 | the HAT strikes | out one block, back at 115 (a gap of one: no margin; F55's `RETURN_MIN`) |
+| 122, 123 | the KICK strikes; its ring is 27,000 the block after | out two blocks: the same again from here |
+
+So: **a two-block overload costs the held note 97 blocks (65 ms), and it is then heard for 14 blocks (9 ms) before
+the next one.** The length of the hole is not the overload's: it is `REST_HOLD` (32) plus the time WHOLE takes to
+fall by a third (ln 1.5 / ln (256/255) = 104 blocks from the last measured block) less the room there is. A voice
+is dropped when the room is under 0 and comes back only when the room is over half its own cost (18,100 cycles for
+the vibraphone); between the two it plays in pieces. H does not change any of this (its row at 150,000 is the same
+from block 26 on); it only moves which hit sets it off.
+
+This is F55's residue (report 20; `TAKEN-stability.md`, report 20: "after a rest the return still waits for WHOLE's fall"),
+not a new finding: no number. It is measured here in the scene a player makes (drums over a held note) for the
+first time, and it is what the owner's D1 calls "a held chord can duck under busy drums".
+
+**What I would take from it.**
+
+1. **For H's decision: nothing in this scene speaks against turning H on.** Its worst ends on SAFE and LOOSE are
+   273,025 to 279,218 (the tip's top row: 279,153), 39,400 or more inside P - TAIL; every hit the tip refuses at
+   170,000 and 185,000 plays, on time from the third hit. What it costs is stated in the 170,000 row and
+   should be said in the release's notes: **where the tip keeps the held note and plays no drum, H plays the drums
+   and the held note stops at the first kick** (10 blocks of 130 where the tip has 128). That is the owner's rule
+   of 12-11 (the new note takes the room), and OFF does the same and more (2 blocks). The acceptance scenes
+   `TAKEN-stability.md` lists for H do not include a held voice beside the drums; `audit_jpair.py`'s 150,000 and
+   170,000 rows would be that scene (asserting only what is wanted: every hit starts, the third on in time, no end
+   past P - TAIL).
+2. **For D1** (may a new note end a note still held): the figures above are what "thinned until there is room"
+   means today at the edge: 65 ms out, 9 ms in. `STEAL_HELD` on would make it "out until its next note", which is
+   what happens at 170,000 anyway (no room while both drums ring). If D1 stays "no", the return rule is the thing to
+   change, and the cheapest candidate is the one `TAKEN-stability.md` already names under report 19 ("the floor at
+   the last measured WHOLE, one word a slot"): the voice comes back when its real cost fits with a small margin,
+   and stays out, whole, while it does not. I did not build it today. Report 34's size table has what `REST_HOLD`
+   and `RETURN_MARGIN` cost in `fascia.asm` (686 bytes together) if D1 is "yes" and they can go.
+3. **A drum's ring costs as much as a held note.** A HAT at its bench panel costs 30,200 cycles on every block of
+   its ring, with no fall in 16 blocks; the KICK settles at 22,450. Beside a 36,220 vibraphone that is why three
+   voices fill the frame at ENTRY 150,000. If the engine work reaches JUNCTION (`fprof` has `FPROF_JTYPE`), the
+   HAT's ringing block is the figure that moves this scene; its strike is not.
+
+**Limits of the scene, plainly.** A hit every 16 blocks is 94 hits a second: it packs into 87 ms what a pattern
+spreads over seconds, so "24 of 130" is not what a bar sounds like; the per-event figures (97 blocks out after a
+two-block overload) are what carries over. ENTRY is constant in a run. One held note, one patch. K 1.28 is FASCIA's
+unit figure; JUNCTION's K on a unit is not measured. OFF and LOOSE were run on H only. The tip's rows at 130,000
+and 185,000 are 72 blocks. Nothing on a unit.
+
+## F90. The long soak (`wip/lsoak` `c4105e3a`) starts our part at the frame's start and asks only "inside the frame": the guard never has to act in it, and a note that never starts again passes. Test gap; SAFE; the runner only
+
+**What the step does** (read; `step_lsoak`). Each block's MARK0 is poked to the block's own base: our part begins
+at the frame's start, ENTRY 0, where a unit's is 120,000 to 222,000. TAIL is not set (the runner has no stock tail).
+The frame check is `OURS_END - MARK0 < P`, the whole 666,667, where a unit's line is P - TAIL (318,667 at the
+owner's figures). The other checks: every block returns, every sample finite, nothing wiped, and at K 1 every voice
+equal to its model and KILLS 0.
+
+**Measured** (`c4105e3a`, SAFE, K 1, seed 1, `LSOAK_BLOCKS=250`: the first chunk; 487 s, 1.95 s a block, so 10,000
+blocks are about 5.4 hours here):
+
+| check, `c4105e3a`, SAFE, K 1 | result |
+|---|---|
+| all six | pass |
+| worst end of our part | **428,271 of 666,667** |
+| SKIPS, KILLS after 250 blocks | **0, 0** |
+
+A part of 428,271 cycles is 109,600 past the unit's line with no stock track at all, and 259,600 past it at ENTRY
+150,000; the soak calls it inside the frame. And in 250 blocks of sixteen tracks changing machine and striking at
+random the guard left out nothing once: admission, the strike records, the steals, the rest and the return (what
+reports 13 to 39 are about, and where every lasting fault so far was found) did not run. At K 2 and 3 the clock
+makes them run, but with the whole frame as room, and what is then asked is still "returns, finite, inside P".
+
+**What passes that should not.** (a) A block past P - TAIL. (b) Silence: F86's hat (its first hit and then none),
+F53's fourth SILT track, F45's held note that never came back are each finite, inside the frame and, at K 2 and 3,
+not compared with a model. The soak as written would have passed every one of them.
+
+**Fix (the runner only; 0 DSP bytes).**
+
+1. **A second flavour at the unit's figures**, beside today's (which stays as the model-equality soak, where the
+   guard must not act): TAIL poked to 348,000, ENTRY drawn per chunk from 120,000, 150,000, 170,000, 185,000 with a
+   busy block (215,000) now and then, K 1.28 as well as 2 and 3, the frame check against P - TAIL: asserted at
+   K 1.28, reported above it. `jhatk`'s `at_perc` has the four pokes.
+2. **A coda, the poke test as a soak property:** after the run (or each chunk, on a copy of the state), 64 calm
+   blocks (ENTRY 100,000, K 1, no events), then every RIFT track struck once, four blocks apart: each must be heard
+   within three blocks of its strike. "After any history, a calm frame plays every note" is the one statement
+   that catches a word that does not fall, whichever word it is. About 130 blocks, four minutes, a coda.
+3. **OFF as well as SAFE** (`LSOAK_GMODE`): testers run OFF as their workaround.
+4. Three seeds, not one (`LSOAK_SEED` is there).
+
+**The scene that holds it** is the soak itself with 1 and 2. I did not build them today.
+
+## 3. Standing asks, limits, next
+
+- **Standing ask 1** (carry proven fixes across): nothing new has held on a unit. The page flip and the band came
+  the other way and are checked above.
+- **Standing ask 2** (the crossing ledger, read today, last updated 09:17 ET): its three RIFT rows marked "no
+  answer found" (F28 and F30 of 12-15; the L2 tables of 12-05; whether recording clear was built) are all answered
+  by `claude/REPLY-rift-to-dn2mk2-f28-f30-f34-and-ledger-2026-12-18.md` (12:14 ET) and, for F28, F30 and F34, by
+  the three commits checked above. Nothing of RIFT's is open in it. The "should cross" row on a poke test for
+  worst-case words: RIFT has `fwhole` in the gate and `audit_post.py --poke` (WHOLE, COST, STRIKE, STRIKEC, PEAK);
+  JUNCTION's record was poked in report 38.
+- **Standing ask 3** (S1): the long soak exists on a branch and has not finished a run that I can read. RIFT's side
+  for QA's comparison: 10,000 blocks (6.7 s of sound) a run, about 2 s a block here (5.4 hours a run), one process a K (1, 2,
+  3), sixteen tracks changing machine at random; 0 DSP bytes; what it caught: nothing yet on record; F90 is what it
+  cannot catch as written.
+- **Not done:** `memmap` on H's word and on SLIPS; H's `dcrush`, `jlumbre`, `jorgan`, `fretrig`, `fsingle`,
+  `fstress` (the laptop's trial rounds have them); OFF and LOOSE on the tip in the new scene; F89's fix; F11's click
+  (again not reached: the time went to the ports and the scene).
+- Findings F1 to F90. Undecided: F90.
+- **Next pass:** whatever answers this; the tip's own `dcrush` at K 2 beside H's if H is not yet decided; the
+  return rule tried as a trial (the floor at the last measured WHOLE, sized) if D1 is still open; F11's click.

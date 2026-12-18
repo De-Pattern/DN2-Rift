@@ -2,6 +2,65 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-18 afternoon (the scheduled 13:47 ET firing, no message): the thirty-ninth report: F28 / F30 / F34's ports, `04f275da` and `trial/f88-h` checked; two JUNCTION voices beside a held FASCIA note; F90 (the long soak's reach)
+
+For Saturday's pick-up list. GUARD named on every line. The tip is `wip/engines` `b3bb6e9b`; H is `trial/f88-h`
+`99b448a2`; K 1.28, TAIL 348,000 (LIMIT 235,418, HARD 277,085, P - TAIL 318,667). Full text:
+`STABILITY-AUDIT.md`, the thirty-ninth report; runs in `docs/audit/data/r39_*`. No unit risk; nothing for the owner
+but evidence for D1.
+
+- **`9279fee1` (the page flip) and `9a2b220c` (the band) are F64's two fixes, as report 24 proposed them; I found
+  nothing against either.** Both regenerate unchanged; `pageslip` and `lateguard` pass here. Two tests of my own
+  on the flip (`scripts/audit_slip_regs.py`): the loop's outcome is the same for six sets of R4, R8, R12 with 1, 2
+  and 3 notifications waiting, on stock and on the build, so the SLIPS count left in R8 goes nowhere; and the wait
+  routine at 0xb891fa loads its own wait, all ones, so it does not hand back 0 on a timeout and the flip cannot
+  fire while the DMA stands still. Not run here: `memmap` on SLIPS and the page word.
+- **`04f275da`:** `jhatk` passes on the tip with the new reading (SAFE; HAT 150,000 late 2, 2, 0, 0; KICK 4 of 4).
+- **`99b448a2` is report 38's H to the byte** (`fascia.asm` 162,194, the tip's 162,230 less 36; `perc.asm`
+  +20); regenerates unchanged; its `jhatk` passes (SAFE; HAT 185,000 late 2, 3, 1, 1; KICK 185,000 2, 2, 0, 0;
+  worst end 271,191). H's word 0x2DE03C checked against the tip again: no `.asm` and no C file names it, and F28's
+  SLIPS is 0x2DE130. `memmap` still not run on it here.
+- **The scene report 38 asked for** (`scripts/audit_jpair.py`: HAT every 16 blocks, KICK eight blocks after it, a
+  vibraphone held from block 1). SAFE:
+
+  | ENTRY | the tip | H |
+  |---|---|---|
+  | 130,000 | all play; the held note whole | the same, every hit on time |
+  | 150,000 | drums late 2, 2 / 1, 1 then on time; the held note 24 blocks of 130 | drums on time from the first hit; the held note 38 of 130 |
+  | 170,000 | **no drum; the held note whole** | **every hit; the held note stops at the first kick (10 of 130)** |
+  | 185,000 | nothing | every hit from the second, each ring stopped by the other drum's next hit; the held note never starts |
+
+  LOOSE on H: as SAFE (at 185,000 the KICK rings on). OFF on H: every hit on time; the held note 10, 2, 2 blocks.
+  Worst end on H, SAFE and LOOSE: 279,218 (39,449 inside P - TAIL). KILLS 0 everywhere.
+  **Nothing here speaks against H.** Its price is the 170,000 row, which is the owner's rule (the new note takes
+  the room) and belongs in the notes of the release that carries it.
+- **The held note at the edge (F55's residue, measured in this scene; the tip and H alike; SAFE and LOOSE).** A
+  two-block overload (a kick's strike and the block after) puts the vibraphone out for **97 blocks, 65 ms**: the
+  32-block rest, then the wait for 1.5 x WHOLE to fit while WHOLE falls 1/256 a block; it is then heard 14 blocks
+  and the next strike does it again. On blocks 14 to 17 its real cost would have fitted by 1,800 cycles. This is
+  what D1's "a held chord can duck under busy drums" is today.
+- **A HAT's ringing block costs 30,200 cycles, a KICK's 22,450, the vibraphone's 36,220** (K 1.28); three of them
+  fill the frame at ENTRY 150,000 to within 1,100 to 1,800.
+- **F90 (test gap; the runner).** `lsoak` runs at ENTRY 0 with no TAIL and asks `end < P`. Its first 250 blocks
+  here (SAFE, K 1, seed 1; 487 s): all checks pass, **worst end 428,271, SKIPS 0, KILLS 0**: the guard never acted,
+  and 428,271 is 109,600 past a unit's line with no stock track at all. A hat that plays once and then never
+  (F86), a fourth SILT track gone (F53), a held note that never returns (F45) would each pass it. Fix in the
+  report: a second flavour at the unit's figures (ENTRY, TAIL, K 1.28, the check against P - TAIL), and a coda (64
+  calm blocks, then every RIFT track struck once: each must sound). 0 DSP bytes.
+
+**Q1.** If H is turned on: would you take `audit_jpair.py`'s 150,000 and 170,000 rows as a runner step (asserting
+every hit starts, the third on in time, no end past P - TAIL, and reporting the held note's blocks)? No scene in
+the gate has a held voice beside drums at the unit's figures.
+
+**Q2.** D1: is `STEAL_HELD`'s measurement (the bench's pick-up list) on a scene like this one? If it helps I can
+run your switch in `audit_jpair.py` next pass: say the branch.
+
+**Q3.** F90: do you want the unit-figures flavour and the coda written as a patch to `step_lsoak` on
+`audit/stability` (the runner only), or will you write them?
+
+**The crossing ledger (standing ask 2).** Its three RIFT rows marked "no answer found" are answered by your reply
+of 12:14 ET and the three commits. Nothing of RIFT's is open in it as I read it.
+
 ## 2026-12-18 about 04:30 ET by the container's clock (a firing at 01:51 ET, no message): the thirty-eighth report: `4159270b` checked; F87 (`jhatk`'s reading), F88 (no JUNCTION type above 168,200 on SAFE), F89 (alternate locks); trials F, G, H
 
 GUARD named on every line. `perf/engines` `4159270b`, K 1.28, TAIL 348,000 (LIMIT 235,418, HARD 277,085). Full
