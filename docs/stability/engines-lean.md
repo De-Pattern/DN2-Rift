@@ -87,3 +87,11 @@ told apart), `silt4`, `sstress`, `soak` PASS.
 `known`), so "the same constant loaded again" (the read's candidate 2 for `_recip_body`'s 2.0) is not in the
 object: built, measured 0 instructions, reverted. Any multi-destination instruction (`par`) clears `known`, so a
 `par` can bring back a constant load after it; measure every change.
+
+### SILT step 2: FIBER's dead scratch words (`FIBER_DV_REG`, `FIBER_A1_REG`, 2026-12-18, on)
+
+FIBER's `dv` was stored to scratch and reloaded with F9 still holding it (the bow table and `_recip_body(11, 0, 10)`
+between touch F0, F10, F11, R12 only); the other `dv` writers are other materials that set it first. `a1` (rdc's
+result, F9) had one reader, `nr`: it now reads F9, and `rdc(..., keep=False)` leaves its store out. -4 instructions a
+sample. **Measured:** 25,668 -> **25,540** a ringing block (-128); fascia.asm 162,556 -> **162,534 (26 free)**.
+Runner: silt (bit for bit), silt4, sstress, soak PASS with each switch on (dv alone, then both).

@@ -128,6 +128,12 @@ IDLE_SKIP = False  # RIFT v0.53: off for SILT (a note waiting for its lines to c
 BODY_PAR = True   # 2026-12-18 (engines-lean.md): the body's four resonators as multifunctions (bit-exact). False: as before
 
 
+FIBER_DV_REG = True   # 2026-12-18 (engines-lean.md): FIBER's dv stays in F9 (its scratch store and reload were dead). False: as before
+
+
+FIBER_A1_REG = True   # 2026-12-18 (engines-lean.md): FIBER's a1 taken from F9 (its scratch store and reload were dead). False: as before
+
+
 class Layout:
     def __init__(self, fascia: FP_.Layout, tables: int, lines: int):
         self.fl = fascia
@@ -1654,7 +1660,7 @@ class SG(OP.OG):
         self.cmp(c("tgt"), "NE", k(0.0), lambda: self.set(c("ar"), c("att")), lambda: self.set(c("ar"), c("rel")))
         self.set(V("bow"), V("bow") + (c("tgt") - V("bow")) * c("ar"))
 
-    def rdc(self, dst: str, line_off: int, n: int, wptr: Mv, d: str, cache: str) -> None:
+    def rdc(self, dst: str, line_off: int, n: int, wptr: Mv, d: str, cache: str, keep: bool = True) -> None:
         """c(dst) = live.rd(line, n, w, d), inline: buf[r1] is the last sample's buf[r0] (d is the
         block's, so r1 is last sample's r0, which no write has touched since), read afresh only at
         the block's first sample"""
@@ -1690,7 +1696,8 @@ class SG(OP.OG):
         p.fop(10, 10, "-", 9)
         p.fop(10, 10, "*", 4)
         p.fop(9, 9, "+", 10)
-        p.st(C[dst], 9)
+        if keep:                                # (KEEP False: the caller takes it from F9)
+            p.st(C[dst], 9)
 
     def wrc(self, line_off: int, idx: Mv, a: str, b: str) -> None:
         """the line's word idx = clip(c(a) + c(b), -2, 2), inline"""
@@ -1718,7 +1725,7 @@ class SG(OP.OG):
         VO = VOICE
         NBR = LV.NBR
         self.rdc("a0", 0, NBR, V("wb"), "db", "cb0")
-        self.rdc("a1", NBR, NBR, V("wk"), "dn", "cn0")
+        self.rdc("a1", NBR, NBR, V("wk"), "dn", "cn0", keep=not FIBER_A1_REG)
         p.ld(0, C["a0"])
         p.ldi(1, VO["lp"], 2)
         p.fop(2, 0, "-", 1)
@@ -1751,9 +1758,13 @@ class SG(OP.OG):
         p.fconst(3, 0.0)
         p.if_(2, "GT", 3, stiff, plain)
         p.st(C["brr"], 5)
-        p.ld(6, C["a1"])
-        p.fconst(4, -1.0)
-        p.fop(6, 6, "*", 4)                     # nr
+        if FIBER_A1_REG:                        # (F9 holds a1 from rdc: nothing between writes it)
+            p.fconst(4, -1.0)
+            p.fop(6, 9, "*", 4)                 # nr
+        else:
+            p.ld(6, C["a1"])
+            p.fconst(4, -1.0)
+            p.fop(6, 6, "*", 4)                 # nr
         p.st(C["nr"], 6)
         p.fop(7, 5, "+", 6)                     # sv
         p.ldi(8, VO["bow"], 2)
@@ -1764,7 +1775,8 @@ class SG(OP.OG):
         p.fop(8, 8, "+", 9)
         p.sti(VO["bow"], 2, 8)                  # bow
         p.fop(9, 8, "-", 7)                     # dv
-        p.st(C["dv"], 9)
+        if not FIBER_DV_REG:
+            p.st(C["dv"], 9)
         # the bow table: bt = |dv slope| + offset, b4, 1 or recip
         p.ld(10, C["slope"])
         p.fop(10, 9, "*", 10)
@@ -1815,7 +1827,8 @@ class SG(OP.OG):
         p.fop(2, 2, "*", 3)
         p.ld(3, C["p4"])
         p.fop(2, 2, "*", 3)
-        p.ld(9, C["dv"])
+        if not FIBER_DV_REG:                    # (F9 holds dv from its sum: the bow table and _recip_body leave it)
+            p.ld(9, C["dv"])
         p.fop(3, 9, "*", 0)
         p.fop(3, 3, "+", 2)                     # dv bt + ...
 
