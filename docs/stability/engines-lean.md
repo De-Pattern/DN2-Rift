@@ -118,3 +118,39 @@ bytes, so FASCIA's own loops keep the old step (`not isinstance(self, FP)`): **f
 free)**, fstress A 0.517 / B 0.795 unchanged; fascia stress soak glass route mverb PASS.
 
 **Room so far: 4 free this morning -> 330 free.**
+
+### Step 5 (2026-12-18): SILT's six modes as one loop (`silt.program.MODES_LOOP`)
+
+`s_silt` (SILT's sample, material 1) ran its six resonant modes as six copies inside the per-sample loop. Only the
+excitation is gated (`kk < nm` and `d != 0`); every mode rotates its phasor and adds to `acc` on every sample, so the
+loop runs six times with the gate inside (kk = 6 - R10). `modes_loop`: I1 walks `mc` (`ms` and `wpos` at fixed word
+offsets from it, post-modified on the first load), I4 walks the voice's `md` pairs (store re post-modified, load im
+post-modified), R10 counts. The walk keeps I0, I3, I5; I1 and I4 are SILT's scratch index registers (set fresh before
+every other use); the body leaves R10 and R11 alone (`u1r` clobbers F0 and R12..R15). Each mode's float operations
+are the copies', in their order. **Measured:** fascia.asm 162,230 -> **161,138 (1,422 free)**; a ringing SILT voice
+25,412 -> **25,315** cycles a block in the runner. silt (bit for bit), silt4, sstress PASS. *Not seen by the runner:*
+the loop's taken jump, 6 a sample (192 a block); if each costs a few cycles on the unit, the block is a few hundred
+cycles dearer than measured, still about the morning's 26,116 or less.
+
+**Room so far: 4 free this morning -> 1,422 free.**
+
+## ORGAN (2026-12-18)
+
+First profile (`FPROF_MACH=ORGAN`, its bench panel, 40 blocks): **16,990 cycles a sounding block**: `o_rank` 8,965
+(53 %: six sounding ranks; 5,317 instructions and 384 DDR table reads, about 3,650 cycles of it), `o_render` 5,968
+(36 %: the sample loop, about 160 instructions a sample, most of it the expression compiler storing and reloading
+the noise SVF's words), `obi` 627, `half` 365, `o_exp2` 361.
+
+### Step 1: the sample's core in registers (`organ.program.CORE_REG`)
+
+`core_reg`: the noise SVF (v3, v1, v2, ic1, ic2), the air low-pass and the mix (y + chiff + air, x tot x TRIM) with
+the same operations in the same order, the intermediates in F1..F11 instead of tmp0/tmp1/g/lv. Those four words are
+not stored: every later reader sets them first (post_sample's edge and mix_pipe, the next block's ranks). The
+switch off generates the earlier fascia.asm byte for byte (render split into core_words / bound_out / _render_end).
+**Measured:** 16,990 -> **16,414** a block (-576, -3.4 %); fascia.asm 161,138 -> **161,060 (1,500 free)**; organ
+(every case max |dsp - live| 0) PASS.
+
+Candidates next (unmeasured): the ranks' per-rank setup (about 250 instructions a rank through the compiler, six
+ranks); the three sample pointers stepped in memory (12 instructions a sample; one pointer and two block deltas:
+about 6); the table reads: two DDR reads a sample a rank (a 257th guard word per table would drop the wrap's AND and
+one address, about 5 instructions a sample a rank, but the tables' stride and the image's room are against it).
