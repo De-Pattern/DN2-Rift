@@ -28,6 +28,7 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
+| v0.62-t1 | 2026-12-17 | LEAN (TEST build): FASCIA at about half the DSP cost a voice; a busy frame recovers sooner; a VOICES-1 line no longer goes silent at a retrigger | `builds/test/v0.62-t1-LEAN/` | yes |
 | **v0.61** | 2026-12-17 | SEED: a JUNCTION drum the guard never measured starts again; a heavy FASCIA patch struck on every step keeps playing; FASCIA's bowed and blown sounds lighter | `builds/v0.61-SEED/` | yes |
 | v0.60-t2 | 2026-12-16 | CAL (TEST build): v0.60 FIRM + the read-only timing link for the calibration page | `builds/test/v0.60-t2-CAL/` | yes |
 | v0.60 | 2026-12-15 | FIRM: FASCIA notes after a cut heavy patch start again (a strike judged by its own cost); a patch that can never fit stays quiet instead of ticking | `builds/v0.60-FIRM/` | yes |
@@ -84,6 +85,32 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.62-t1 · LEAN (TEST build)
+
+- **File:** `RIFT_v0.62-t1_LEAN_OS1.11.syx` (`builds/test/v0.62-t1-LEAN/`)
+- **sha256:** `26de1ede14287971ee4b6a01a7315d51767dc822ed7c95cfb2a4a7bc43d706f1`
+- **Gate:** CLEARED TO FLASH, 2026-12-17 22:19 (the owner's laptop)
+- **Source:** `1745031c0` (perf/fascia-lean-f79), built on v0.61 SEED. Back to v0.61 SEED if anything is off.
+
+What it adds (notes of every step in `docs/stability/fascia-lean.md`):
+1. FASCIA lean (`live.LEAN`, `program.LEAN`): each mode's frequency every block; drift and decay a quarter of the modes a block; full blocks on a strike, a retune, MORPH, a driven exciter. Vibraphone ring about 40,000 -> 25,300 cycles, strike 72,100 -> 55,200. Likeness to v0.61: 0.8-1.6 dB log-spectral, under two seeds of v0.61 (3.7-7.9 dB).
+2. Bit-exact speed-ups: QUIET_STRIKE, FAST_GLUE, L2_TABLES (FASCIA's tables and the walk's sine copied to L2), FAST_STRIKE, INC_ONE.
+3. The deadline's tail: DEAD_SKIP, LATE_FAST, FSC_FIRST (fstress at K 3 0.845 -> 0.795).
+4. The Stability Auditor's F79 and F83: a FASCIA strike recorded on the block it struck and asked against HARD; no floor raise for FASCIA except on OFF.
+5. Runner: fretrig (new, in the gate), fsingle's pair allows a pause per strike, gchord's control, fkeep's K steps; the memmap footprint for the lean tree.
+
+Tests:
+1. The boot screen reads RIFT 0.62-T1.
+2. FASCIA's default vibraphone: play, hold and retrigger; it sounds as on v0.61.
+3. A busy project: more FASCIA voices hold than on v0.61 (FUNC line on RIFT SETTINGS).
+4. A VOICES-1 FASCIA line with stock tracks coming in: every note keeps playing.
+5. TUNE moved on a held note follows as before.
+
+Known issues:
+- POS moved on a held note acts from the next note (F81).
+- At a very full frame a held FASCIA note can pause one block (faded) when a heavy strike takes its room.
+- fascia.asm is at its span's limit: the next change must free room first.
 
 ## v0.61 · SEED
 
