@@ -1,0 +1,51 @@
+diff --git a/src/dnfw/junction/program.py b/src/dnfw/junction/program.py
+index 437f3a9f..9581ac0a 100644
+--- a/src/dnfw/junction/program.py
++++ b/src/dnfw/junction/program.py
+@@ -2128,6 +2128,7 @@ EXPECT_V048 = {"KICK": 60_000, "SNARE": 91_000, "HAT": 120_000, "CLAP": 102_000,
+ 
+ # RIFT v0.54 (REVIEW-v0.54 S-B1): the knobs in a strike's tag (perc.guard STRIKE), each a shift: the run mode's strike
+ # moves most with QUAL (+25 %), TOPO (-15 %), O4 (+13 %), PULS (+6 %) and O2 (CLAP's +11 %), at 0 or 127 from the defaults
++AUD_JHARD = False                # (the auditor's report 37, trial D: the halfway credit after the table/record, as FASCIA's strike has it)
+ KEPT_HALF = False                # v0.59: the auditor's F46 (seventeenth report). OFF for v0.59: the laptop's gate (run 1)
+                                  # found the owner's jorgan pattern at K 2 ducking a chord note ~32 blocks at the drums'
+                                  # first hits (a kept hit let in on half its table, one block late, in the burst). Next
+@@ -2231,6 +2232,13 @@ def guard_expect(t_word: int):
+             p.e("R13 = LSHIFT R13 BY R11;")
+             p.iop(12, 12, "AND", 13)
+             p.ifz(12, "NE", lambda: p.lsh(10, 10, -1))
++        if AUD_JHARD:
++            p.ld(12, G.LIMIT)
++            p.ld(11, G.HARD)
++            p.iop(11, 11, "MAX", 12)
++            p.iop(11, 11, "-", 12)             # max(HARD, LIMIT) - LIMIT, never negative
++            p.lsh(11, 11, -1)
++            p.iop(10, 10, "-", 11)
+         p.iop(9, 9, "MAX", 10)
+ 
+     def expect(p):
+diff --git a/src/dnfw/perc/guard.py b/src/dnfw/perc/guard.py
+index 98369b81..cbee620e 100644
+--- a/src/dnfw/perc/guard.py
++++ b/src/dnfw/perc/guard.py
+@@ -274,6 +274,7 @@ RUN = LASTS + 0x80
+ # half the type's table and the table), any other at the table (junction.program.guard_expect). JTYPE: the TYPE record
+ # guard_expect read this block, for gafters. False: v0.53's table alone
+ STRIKE_EXPECT = True
++AUD_JFALL = False                # (the auditor's report 37, trial E: a refused strike's MEASURED record falls 1/8 a refused block)
+ JSEED_DOWN = True                # v0.61: a refused, unmeasured JUNCTION strike seeds its record (see skipped())
+ JSEED_STRUCK = True              # REVIEW-v0.61 J-B1: only on a block that strikes the slot (JTYPE is its own only then)
+ STRIKE = LASTS + 0xC0
+@@ -1825,7 +1826,11 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
+                 p.iconst(13, STRIKE_COST)
+                 p.iop(13, 9, "AND", 13)
+                 p.iconst(12, 2)
+-                p.if_(13, "LT", 12, lambda: (p.inc(9), p.sti(0, 4, 9)), kind="i")
++                if AUD_JFALL:
++                    p.if_(13, "LT", 12, lambda: (p.inc(9), p.sti(0, 4, 9)),
++                          lambda: (p.lsh(13, 13, -3), p.iop(9, 9, "-", 13), p.sti(0, 4, 9)), kind="i")
++                else:
++                    p.if_(13, "LT", 12, lambda: (p.inc(9), p.sti(0, 4, 9)), kind="i")
+             p.if_(9, "NE", 13, seed, step, kind="i")
+         if not JSEED_STRUCK:                   # (v0.61 as first built: any block it is left out; REVIEW-v0.61 J-B1's control)
+             p.ld(10, GSTAMP)

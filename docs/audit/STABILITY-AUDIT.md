@@ -7366,3 +7366,210 @@ see, and the 14 bytes and the 0.002 of `fstress` are there to take. Not run on t
 - Next: whatever answers this report; `fkeep`, `gchord`, `jorgan` on the tip that follows; then direction 3
   first, before anything else: HAT and CYMBAL on the tip at K 1.28, TAIL 348,000, SAFE then OFF
   (`--scene j:HAT --every 16 --nb 56 --entries 150000,170000,185000,200000,212000`; CYMBAL 130,000 to 195,000).
+
+# Thirty-seventh report, 2026-12-17 22:50 ET to about 02:10 ET (a firing at about 22:45 ET, no message): `0adc667f` (F85, trial C) checked; F86: on SAFE a JUNCTION HAT or CYMBAL plays its first hit and then none, with a third of the frame free (the measured strike record never falls when the strike is refused); trials D and E
+
+`perf/fascia-lean-t2` at `0adc667f`. K 1.28, TAIL 348,000 (the owner's calibration run) on every row; P - TAIL
+318,667, HARD 277,085, LIMIT 235,418. Every table names its GUARD setting; SAFE first. One runner at a time; the
+bench rebuilt from the bench repo's bundles and the project's stock files (sha256 as the manifest). Runs:
+`docs/audit/data/r37_*`.
+
+## Corrections of my own first
+
+None found this pass. One thing I had not seen until now and that reports 17 and 20 did not say: with v0.61's
+`JSEED_DOWN` the refusal F46 described is no longer "no hit starts", it is "the first hit starts and the rest do
+not" (F86 below). Report 17's arithmetic stands; its picture of what a player hears is out of date.
+
+## 1. Checked (a): `0adc667f` (F85 taken as trial C; `TAKEN-stability.md` report 36)
+
+| what I did | result |
+|---|---|
+| regenerated the tip (six generators, `--assemble`) | unchanged; `fascia.asm`'s object **162,546 bytes (14 free)**. The 16 guard unit tests pass |
+| the source diff against `report36_trial_c.diff` | the same two changes (the raise's line removed outright, not behind my switch; FSC_FIRST True); the unused `off` gone with it |
+| OFF, the line, 180,000 / 192,000 | 5 of 5, 70 of 72, end 276,203 / 5 of 5, 70 of 72, 3 kills, 283,662: trial C's rows to the cycle |
+| SAFE, the line, 180,000 / 192,000 | 5 of 5, 69 of 72, 276,202 / 3 of 5, 34 of 72, 1 kill: trial C's rows |
+| OFF, a first note, 182,000 / 196,000 (`--ask 1`) | 2 of 2, 22 of 24, 278,203 / 2 of 2, 21 of 24, 2 kills; asked -20,834, then -5,446 to -5,451 |
+| `gfloor` | 8 of 8 (69 s) |
+| `fretrig` | passes, SAFE and OFF, 5 of 5 each, worst end 276,202 and 276,203 |
+| `fstress` | A 0.517 (300 skips), **B 0.795** (176 skips) |
+| `TAKEN-stability.md`, report 36 | read: F85 taken, way 1. Backlog 0 |
+
+The port is trial C. Nothing to add to it.
+
+## F86. On SAFE a JUNCTION HAT or CYMBAL plays its first hit and then no other, while the frame ends 130,000 cycles inside P - TAIL: the strike's measured record is asked x 1.25 and never falls when it is refused. Sound and function; SAFE (LOOSE by reading); the hats' and cymbals' glitch, direction 3, with direction 2's word
+
+**The smallest reproduction** (one JUNCTION track at the bench's default panel, a hit every 16 blocks, 56 blocks,
+ENTRY constant; `0adc667f`):
+
+    scripts/audit_post.py --scene j:HAT --k 1.28 --tail 348000 --gmode 0 --every 16 --nb 56 --entries 150000
+
+**SAFE, tip `0adc667f`:**
+
+| type | ENTRY | hits started | heard | by block | worst end against P - TAIL |
+|---|---|---|---|---|---|
+| HAT | 150,000 | **the first only** (2 blocks late); "2 of 4" in the log counts the old ring on block 18 | 15 of 56 | `....hhhhhhhhhhhhhhh....` then silent to the end | -82,122 on the one strike; **-131,000 on every silent block** |
+| HAT | 170,000 / 185,000 / 200,000 / 212,000 | **0 of 4** | 0 | silent | -109,352 / -94,352 / -80,577 / -68,576 |
+| CYMBAL | 130,000 | **the first only** (2 blocks late) | 15 of 56 | the same shape | -83,824 on the strike |
+| CYMBAL | 150,000 / 170,000 / 185,000 / 195,000 | **0 of 4** | 0 | silent | -129,352 to -85,540 |
+
+**OFF, the same tip:**
+
+| type | ENTRY | hits started | heard | kills | worst end against P - TAIL |
+|---|---|---|---|---|---|
+| HAT | 150,000 / 170,000 / 185,000 | 4 of 4, on time | 54 of 56 | 0 | -82,154 / -62,154 / **-47,154** |
+| HAT | 200,000 | 4 of 4; the first cut once, a 14-block hole, then whole | 40 of 56 | 1 | -35,255 |
+| HAT | 212,000 | 0 of 4 (TRIG_ROOM: now is within 40,000 of HARD) | 0 | 0 | -68,575 |
+| CYMBAL | 150,000 | 4 of 4, on time | 54 of 56 | 0 | -63,856 |
+| CYMBAL | 185,000 | 4 of 4; the first cut once | 47 of 56 | 1 | -33,885 |
+
+So OFF plays every hat hit whole at 185,000 and ends 47,000 cycles inside P - TAIL, where SAFE has been silent
+since 165,000 and one-hit-only since 138,000.
+
+**What the walk asked, block by block** (`--ask 2`, new: R8, R9 and LIMIT at every walk test; HAT, SAFE, 150,000):
+
+| block | STRIKE[t] as found | asked | now + asked against LIMIT 235,418 | |
+|---|---|---|---|---|
+| 2 (the hit) | 0 | 70,000 (the table) | 254,741 | refused; seed 1 |
+| 3 (kept) | 1 | 52,500 (3/4) | 237,819 | refused; seed 2 |
+| 4 (kept) | 2 | 35,000 (1/2) | 219,752 | **runs: 49,532 cycles**, recorded |
+| 5 to 17 | 49,532 | 4,769, then about -3,900 | | rings at 30,150 to 30,440 a block |
+| 18 (the hit) | 49,532 | **61,915** (1.25 x the record) | 246,659 | refused |
+| 19 to 23 (kept) | 49,532 | 61,915 | 247,234 | refused each block; dropped after KEEP_MAX |
+| 34, 50 | 49,532 | 61,915 | | the same |
+
+At 170,000 the seed reaches 2 and is refused there (204,752 + 35,000 = 239,752): never a hit.
+
+**Why.** Three things together:
+
+1. JUNCTION's strike is still compared against LIMIT (F46's deferred half: `guard_expect`'s `R9 = max(R9, R10)`
+   comes after `budget_strike`'s halfway credit and puts the figure back whole). FASCIA's strike has been asked
+   against the halfway line since v0.58 and its floor against HARD since `315d4530`.
+2. `JSEED_DOWN` lets an unmeasured strike in at half its table: 35,000 for a HAT, 56,500 for a CYMBAL. The strike
+   then measures 49,532 (HAT) or 67,829 (CYMBAL), and the next hit is asked 1.25 x that: 61,915 or 84,786. **The
+   measure asks more than the seed that let it in.** The hit that just played and ended 82,000 inside P - TAIL is
+   refused the next time. And that first strike is the dear one: with HIT_CACHE a repeat of the same hit costs
+   35,671 to 35,690 (HAT) or 51,454 to 51,481 (CYMBAL) in every run here, on OFF and on the trials. The record
+   that refuses the second hit is the cold first strike's, and it stays because the second hit never runs.
+3. `jseed`'s `step()` lowers a seed (1 to 2) and leaves a measure as it is. A refused strike is not run, so
+   nothing measures it again: **STRIKE[t] holds a measured figure that only a run can change, and the run is what
+   it refuses.** It is the DN2 mk2 lesson's word in the other spelling (a figure refusal cannot lower). It is not
+   a lock until reboot: when ENTRY falls under the line the hit plays. While the load stays, the track is silent.
+
+**The lines** (voice start = ENTRY + 35,070 in these runs; the compare is against LIMIT):
+
+| | on time, every hit | first hit only, then silent | never |
+|---|---|---|---|
+| HAT (table 70,000; first strike 49,532, a repeat 35,680) | to ENTRY 130,300 (the table), or 138,400 once measured | **138,400 to 165,300** | above 165,300 |
+| CYMBAL (table 113,000; first strike 67,829, a repeat 51,470) | to 87,300 (the table), or 115,600 once measured | **115,600 to 143,800** | above 143,800 |
+| what would fit under HARD, by the first strike's measure (a repeat is cheaper) | HAT to 192,500, CYMBAL to 174,200 | | |
+| had the repeat been the record (1.25 x 35,680 or 51,470 against LIMIT) | HAT on time to 155,700, CYMBAL to 136,000 | | |
+
+Measured points: HAT 150,000 (first only), 170,000 (never); CYMBAL 130,000 (first only), 150,000 (never). I did not
+bracket each line closer than that; the arithmetic matches every `--ask` row to the cycle.
+
+**Where that sits on the owner's unit.** His calibration run (report 30): ENTRY = 20,700 + about 12,600 for each of
+the 16 slots a stock machine last used; a project with every track on a RIFT machine read 121,700 (8 slots).
+
+| slots on a stock machine | ENTRY | HAT on SAFE | CYMBAL on SAFE |
+|---|---|---|---|
+| 8 (every track RIFT) | 121,700 | plays | **first hit only** |
+| 9 | 134,300 | plays | first hit only |
+| 10 | 146,800 | **first hit only** | **never** |
+| 11 | 159,400 | first hit only | never |
+| 12 and more | 172,000 and more | **never** | never |
+
+That is one hat track alone. Other RIFT voices that the walk runs before it make "now" later and move every row
+up the table. **Harness limits, plainly:** K 1.28 is the unit's figure for FASCIA's ringing voice; JUNCTION's K
+on a unit is not measured, and the 35,070 before the voice is the runner's stretch at that K. ENTRY is constant
+within a run; a unit's moves. A hit every 16 blocks is faster than any pattern, but the ask on a hit's block does
+not depend on the spacing (the record is the last strike's, whenever it was). Nothing here ran on a unit.
+
+**Why the gate's `jlumbre` does not see it.** K 1 and TAIL 310,000 (LIMIT 273,300), a SNARE (measured x 1.25
+about 50,000, under the room there), and its rule forgives a note's first two hits. `jkept` is out of the gate.
+At the owner's K and TAIL the dearest two types fail the same rule `jlumbre` checks.
+
+**Before and after** (SAFE; the two trials below; scratch trees, nothing committed but the diff with both
+switches off, `data/report37_trial_switches.diff`, which applies to `0adc667f`):
+
+| row | tip `0adc667f` | trial E (`AUD_JFALL`) | trials D + E (`AUD_JHARD` too) |
+|---|---|---|---|
+| HAT 150,000 | first hit only; 15 of 56 | **4 of 4**; the first 2 blocks late (as the tip), the second 2 blocks late, **the third and fourth on time** (the record is then the repeat's 35,676); 51 of 56 | **4 of 4, on time**; 54 of 56 (OFF's row) |
+| HAT 160,000 | (first hit only, by the line) | 4 of 4; the second **4 blocks late**, the third and fourth **1 block late each**; 49 of 56 | not run |
+| HAT 170,000 / 185,000 / 200,000 | 0 of 4 | not run (the seed's 35,000 does not fit: 0 by the arithmetic) | **0 of 4**: see below |
+| CYMBAL 130,000 | first hit only | 4 of 4; the first and second 2 blocks late, the third and fourth on time | not run |
+| CYMBAL 150,000 | 0 of 4 | not run | **4 of 4**; the first and second 2 blocks late, the third and fourth on time; 51 of 56 |
+| CYMBAL 170,000 / 185,000 | 0 of 4 | not run | 0 of 4 |
+| worst end, any row | -82,122 | -72,122 | -63,816 |
+| `jorgan` (the owner's pattern; F46's acceptance scene) | passes: K 2 no duck | **passes**: K 2 no duck | **passes**: K 2 ducks 0, 0, 0, 0, KILLS 0; K 3 ducks 1, 1, 0, 0 |
+| `jlumbre` | passes (the gate) | not run | its five checks pass; **its control fails as a control** (with every seed cleared the SNARE now starts 3 of 3, because D asks the table against the halfway line: the fault the control stands for is gone by another road; the control would need D off) |
+
+**Trial E: a refused strike's measured record falls** (`guard.AUD_JFALL`; `skipped()`'s `jseed` `step()`: where
+the record is a measure, `record -= record >> 3` on each block the strike is refused). The kept strike is retried
+up to six blocks, so within one note the ask falls to 0.45 of the measure and stops at `guard_expect`'s floor
+(half the table). **+18 bytes** (`fascia.asm` 162,564: 4 more than the 14 free). What it gives: the second hit
+runs (2 to 4 blocks late, once), is measured as the repeat it is, and up to the repeat's own line (HAT 155,700,
+CYMBAL 136,000) every later hit is on time: at 150,000 the third and fourth hats start on their trigger block.
+What it does not do: between that line and the seed's (HAT to 165,300) each hit is refused once, falls one step
+and plays **one block late, every time** (measured at 160,000): 0.7 ms, steady. And the first hit after power-on
+or after a change of a tag knob is cold again and pays the two blocks again.
+
+**Trial D: the halfway credit after the table or record** (`junction.program.AUD_JHARD`; six instructions before
+`guard_expect`'s last `MAX`: `R10 -= (max(HARD, LIMIT) - LIMIT) >> 1`). F46's deferred second step as FASCIA has
+it. **+26 bytes** (162,572). With it a HAT is on time to ENTRY 159,200 on the first strike's record and to
+168,200 on a repeat's; a CYMBAL to 136,400 and 156,800.
+**What I expected and did not get:** hits above 170,000. `--ask 2` on the trial shows why: on a kept block the
+walk asks 32,166, not the seed's 14,166. That is `gbefore`'s own figure, JUNCTION_FLOOR (53,000, KICK's table)
+less the credit, and `max()` keeps it. So with D the least any JUNCTION strike is asked is 32,166 against LIMIT:
+no HAT above ENTRY 168,200 on SAFE, where OFF plays it whole to 185,000. Going further is a third change
+(JUNCTION's floor in `gbefore` at the slot's own record when it has one, as `fascia_floor` does for FASCIA); I
+did not build it.
+
+**Together: +44 bytes; 30 more than the span has.** For the trial trees I turned `KEPT_CLEARS` off (SILT's,
+30 bytes; no row here plays SILT). That is not a proposal to drop it. What could pay, from report 34's sizes:
+nothing I can name without a cost to another machine; the cheapest honest order is E first (4 bytes short), D
+with stage 2.
+
+**The fix I would rank first, and its price.** E alone turns "silent" into "a few ms late" for 18 bytes and
+answers direction 2 for this word. D alone (26 bytes) leaves the one-hit-only band in place, narrower and
+higher (159,200 to 168,200 for a HAT, by arithmetic; not run alone), because the cold strike's measure still
+asks more than the floor that let it in. If only one fits, E. A third way that costs nothing: ask a JUNCTION
+strike its measure without the quarter (a repeat of one tag is steady to 0.05 % in these runs) and let its own
+deadline cut what does not fit; `measured()` loses two instructions. By arithmetic that puts a repeat HAT on
+time to 164,700 against LIMIT, but the cold first strike still measures 49,532 and would still refuse the
+second hit from 150,800 without E. I did not run that variant: `dcrush` at K 2 is what the quarter and the
+table's cap were put in for, and it must be its acceptance scene.
+
+**The runner scene that would hold it** (`jhatk`, say; SAFE, K 1.28, TAIL 348,000, one HAT track, a hit every 16
+blocks, 56 blocks): at ENTRY 150,000 every hit starts (4 of 4), the third and fourth on their trigger block, and
+the part ends by P - TAIL; the same for CYMBAL at 130,000. Control: the fix's switch off, 1 of 4. The count must
+read the strike's own cost on its block, not "heard": the old ring hides a refused hit for a block (my "2 of 4"
+above is that).
+
+## 3. The runner's steps on the tip and on the trials
+
+| step | tip `0adc667f`, SAFE as the step sets it | trial E | trials D + E |
+|---|---|---|---|
+| `jorgan` | passes: K 2 ducks 0, 0, 0, 0, KILLS 0; K 3 ducks 0, 1, 1, 1; K 3 tail 0.29 P ducks 1, 1, 1, 0, KILLS 2 (229 s) | passes: the tip's K 2 and K 3 rows; K 3 tail 0.29 P ducks 1, 1, 0, 0, KILLS 2 | passes: K 2 ducks 0, 0, 0, 0, KILLS 0; K 3 ducks 1, 1, 0, 0; K 3 tail 0.29 P ducks 1, 0, 0, 0, KILLS 2 |
+| `jlumbre` | not run here (the gate's) | not run | five checks pass; the control fails as a control (section F86) (362 s) |
+| `dcrush` | not run here | not run | **passes, every check** (K 2 SAFE flicker 0 but one on track 6, KILLS 0; shortest heard hit 24 blocks, CYMBAL 19) (736 s) |
+| `gfloor`, `fretrig`, `fstress` | pass (section 1) | not run | not run |
+| `jkept`, `gchord`, `fkeep` | **not run** (queued behind the trials; the time went to F86) | not run | not run |
+
+K 3 is `jorgan`'s reported overload, not asserted: the trials move which chord notes duck there (the tip 3 of 4,
+D + E 2 of 4), no more of them. `dcrush`'s flicker count on the tip was not run beside it, so "one on track 6" has
+no before.
+
+## 4. Limits of this pass
+
+- **Harness:** as F86's paragraph says. One JUNCTION voice a run; no other RIFT voice before it in the walk; no
+  run on a unit; LOOSE not run (by reading it takes the same path with its easing).
+- **Not run:** KICK, SNARE, CLAP and TOM at these figures (their tables are lower; SNARE's measured x 1.25 is
+  about 50,000 against a half table of 38,000, so the same shape is there in a narrower band, by arithmetic
+  only); the one-hit-only band bracketed to the thousand; the "measure without the quarter" variant; `memmap`
+  on the tip; anything else of direction 3.
+- **Standing asks.** 1: nothing new has held on a unit. 2: the crossing ledger is unchanged since 09:17 ET (the
+  same two RIFT rows "no answer found"). 3: not landed.
+- Findings F1 to F86. Undecided: F86.
+- Next: whatever answers this report; the variant without the quarter through `dcrush`, `jorgan`, `jlumbre` if
+  asked; the same rows for SNARE and CLAP; JUNCTION's floor at its own record (the third change); then the click
+  when switching (F11) on the tip.

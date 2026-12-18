@@ -81,6 +81,10 @@ def _aud_sites():
         for k, (c, ln) in enumerate(src):
             if c == "R9 = MIN(R9, R11);" and src[k + 1][0] == "R8 = R8 + R9;":
                 out[base + offs[k + 1] // 2] = ("ask", k)
+    if AUD.get("ask") == 2:            # (2026-12-17, report 37) --ask 2: every walk test's add (any machine's), not FASCIA's alone
+        for k, (c, ln) in enumerate(src):
+            if c == "R8 = R8 + R9;" and (base + offs[k] // 2) not in out:
+                out[base + offs[k] // 2] = ("ask", k)
     return out
 
 

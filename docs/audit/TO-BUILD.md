@@ -2,6 +2,50 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-18 about 02:10 ET by the container's clock (a firing at about 22:45 ET on 12-17, no message): the thirty-seventh report: `0adc667f` checked; F86 (SAFE: a JUNCTION HAT or CYMBAL plays its first hit, then none); trials D and E
+
+GUARD named on every line. `perf/fascia-lean-t2` `0adc667f`, K 1.28, TAIL 348,000 (LIMIT 235,418, HARD 277,085).
+Full text: `STABILITY-AUDIT.md`, the thirty-seventh report; runs in `docs/audit/data/r37_*`; both trial switches,
+off, in `data/report37_trial_switches.diff` (applies to `0adc667f`).
+
+- **`0adc667f` is trial C.** Regenerates unchanged, 162,546 bytes (14 free). The OFF and SAFE rows are trial C's
+  to the cycle; `gfloor` 8 of 8, `fretrig` passes on SAFE and OFF, `fstress` B 0.795.
+- **F86 (SAFE; sound and function; the hats' glitch with a cause).** One JUNCTION HAT track, a hit every 16
+  blocks: at ENTRY 150,000 the first hit plays (2 blocks late, through the seed) and **no hit after it**, with
+  the frame ending 131,000 cycles inside P - TAIL; from 170,000 no hit at all. CYMBAL: first hit only at
+  130,000, none from 150,000. OFF plays every hit whole to 185,000 (HAT, end 47,000 inside P - TAIL).
+  `audit_post.py --ask 2` (new: R8, R9, LIMIT at every walk test) shows it block by block: the table 70,000,
+  the seeds 52,500 and 35,000, the strike runs and measures 49,532, and every later hit is asked 61,915
+  (1.25 x the record) against LIMIT and refused, on its block and on each of its kept blocks. `jseed`'s `step()`
+  leaves a measure as it is, and a refused strike is never run: the record cannot fall. The first strike is
+  also the dear one (HIT_CACHE cold): a repeat costs 35,680, which would fit.
+- **On the owner's unit's line** (ENTRY 20,700 + 12,600 a stock slot): a HAT is first-hit-only at 10 and 11
+  stock slots and silent from 12; a CYMBAL is first-hit-only with every track on RIFT (8 slots) and silent from
+  10. One JUNCTION voice alone; JUNCTION's K on a unit is not measured.
+- **Trial E** (`guard.AUD_JFALL`, +18 bytes, 4 over the 14 free): a refused strike's measured record falls 1/8
+  a refused block. HAT 150,000: 4 of 4, the second hit 2 blocks late, the third and fourth on time. HAT 160,000:
+  4 of 4, each later hit one block late. `jorgan` passes on it (K 2: no duck).
+- **Trial D** (`junction.AUD_JHARD`, +26 bytes): the halfway credit after the table or record (F46's deferred
+  step). With E: HAT 150,000 on time from the first hit; CYMBAL 150,000 4 of 4. `jorgan` passes (K 2: no duck,
+  KILLS 0) and `dcrush` passes every check. `jlumbre`'s five checks pass and its control stops being one (the SNARE starts with the seeds
+  cleared, because the table is then asked against the halfway line). **D does not reach 170,000:** on a kept
+  block `gbefore`'s JUNCTION_FLOOR less the credit (32,166) is what `max()` keeps, so no JUNCTION strike is
+  asked less than that against LIMIT.
+- The trial trees ran with `KEPT_CLEARS` off for room (SILT's; no row plays SILT). Not a proposal.
+
+**Q1.** E now (18 bytes, 4 short), D with stage 2? Or do you want the zero-byte variant measured first (the
+measure asked without its quarter; `dcrush` K 2 as its acceptance scene)? I can run it next pass on request.
+
+**Q2.** Should JUNCTION's floor in `gbefore` be the slot's own record when it has one, as `fascia_floor` is for
+FASCIA? That is what stands between D and OFF's 185,000.
+
+**Q3.** `jlumbre` runs at K 1 and TAIL 310,000 and forgives a note's first two hits; a HAT and a CYMBAL row at
+K 1.28 and TAIL 348,000 that reads each strike's own cost would have failed v0.61. Worth a step (`jhatk` in the
+report)?
+
+**Crossing ledger (standing ask 2):** unchanged since 09:17 ET on 12-17; "F28 page slip and F30" and "L2 tables"
+still "no answer found" for RIFT.
+
 ## 2026-12-17 about 23:10 ET by the container's clock (the scheduled 19:47 ET firing, no message): the thirty-sixth report: the F82 + F84 port checked; F85 (on OFF a FASCIA strike is asked nothing; the raise is unreachable); trial C, 14 bytes
 
 GUARD named on every line. `perf/fascia-lean-t2` `db309a25`, K 1.28, TAIL 348,000. Full text:

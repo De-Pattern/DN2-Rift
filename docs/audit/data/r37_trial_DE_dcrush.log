@@ -1,0 +1,83 @@
+
+step 3dcrush: seven JUNCTION tracks struck together under the guard: whole hits, no flicker (RIFT v0.48)
+    dcrush K2 SAFE: ok=True skips=11 flicker={0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 1} our voices' latest end 501,676 (the deadline 500,001), deadline kills 0
+        KICK ..xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+       SNARE ..xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+         HAT ..xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+        CLAP ..xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      CYMBAL ...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+         TOM ..xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      CYMBAL .....xxxxxxxxxxxxxxxxxxxxxx.....xxxxxxxxxxxxxxxxxx
+    dcrush K3 SAFE: ok=True skips=52 flicker={0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0} our voices' latest end 517,017 (the deadline 500,001), deadline kills 1
+        KICK ..xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+       SNARE ..xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+         HAT ..xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+        CLAP ...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      CYMBAL .....xxxxxxxxxffffffffffffxxffffffffffffffffffffff
+         TOM .............................xxxxxxxxxxxxxxxxxxxxx
+      CYMBAL ..................................................
+    dcrush K3 LOOSE: ok=True skips=32 flicker={0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0} our voices' latest end 520,800 (the deadline 500,001), deadline kills 2
+        KICK ..xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+       SNARE ..xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+         HAT ..xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+        CLAP ...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      CYMBAL .....xxxxxxxxxfffffffffffff..xxxxxffffffffffff....
+         TOM ..............................xxxxxxxxxxxxxxxxxxxx
+      CYMBAL ..................................................
+    dcrush K3 OFF: ok=True skips=59 flicker={0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 1, 6: 0} our voices' latest end 519,693 (the deadline 500,001), deadline kills 2
+        KICK ..xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+       SNARE ..xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+         HAT ..xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+        CLAP ...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      CYMBAL .....xxxxxxxxxfffffffffffff.xxxxxxx...............
+         TOM ......xxxx...................xxxxx.xxxxxxxxxxxxxxx
+      CYMBAL ..................................................
+    dcrush K3 OFF tail 0.29 P: ok=True skips=22 flicker={0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 1, 6: 0} our voices' latest end 451,287 (the deadline 431,668), deadline kills 5
+        KICK ..xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+       SNARE ..xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+         HAT ..xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+        CLAP ...xxxxxxxxx..............xxxxxxxxxx..............
+      CYMBAL ....xxxxxxxxxffffffffffffffxxxxxxx................
+         TOM .....xxxxxxxxxxxxxxxxxxxxxx.xxxxxxxxxxxxxxxxxxxxxx
+      CYMBAL ..................................................
+    dcrush K3 OFF tail 0.50 P: ok=True skips=42 flicker={0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0} our voices' latest end 317,550 (the deadline 291,668), deadline kills 8
+        KICK ..xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+       SNARE ..xxxxxxxxxx..............xxxxxxxxxxxxxxxxxxxxxxxx
+         HAT ...xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxff..............
+        CLAP ....xxxxxxx.................xxxxxxx...............
+      CYMBAL .....xxxxxxxfffffffffffffff..xxxxxxxxxffffffffffff
+         TOM ..................................................
+      CYMBAL ..................................................
+    dcrush K2 SAFE: each track's shortest heard hit, blocks: {'KICK': 24, 'SNARE': 24, 'HAT': 24, 'CLAP': 24, 'CYMBAL': 19, 'TOM': 24}; the first hit's first run: {'KICK': 24, 'SNARE': 24, 'HAT': 24, 'CLAP': 24, 'CYMBAL': 21, 'TOM': 24}
+    dcrush two JUNCTION tracks alone, K2 SAFE: ok=True skips=0
+    dcrush one CLAP track alone, 24 hits, K2 SAFE: ok=True skips=0
+    dcrush fades: 9; checks: {'every block returns': True, 'K2 SAFE: no hit let in and out (a gap at most once a hit on any track)': True, 'K2 SAFE: at least 3 tracks heard whole, both hits': True, 'K3 SAFE: no hit let in and out (a gap at most once a hit on any track)': True, 'K3 SAFE: at least 2 tracks heard whole, both hits': True, 'K3 LOOSE: no hit let in and out': True, 'K2 SAFE: our voices end by the deadline + 41,666': True, 'K3 SAFE: our voices end by the deadline + 41,666': True, 'K3 LOOSE: our voices end by the deadline + 41,666': True, 'K3 OFF: our voices end by the deadline + 41,666': True, 'K3 OFF tail 0.29 P: our voices end by the deadline + 41,666': True, 'K3 OFF tail 0.50 P: our voices end by the deadline + 41,666': True, 'K3 OFF: the deadline acted (a voice ended by it, KILLS)': True, 'K2 SAFE: the deadline never fired (KILLS 0)': True, 'K2 SAFE: HARD is its formula (P - P/4, never under LIMIT)': True, 'K3 SAFE: HARD is its formula (P - P/4, never under LIMIT)': True, 'K3 LOOSE: HARD is its formula (P - P/4, never under LIMIT)': True, 'K3 OFF: HARD is its formula (P - P/4, never under LIMIT)': True, 'K3 OFF tail 0.29 P: HARD is its formula (P - TAIL - P/16, never under LIMIT)': True, 'K3 OFF tail 0.50 P: HARD is its formula (P - TAIL - P/16, never under LIMIT)': True, 'K2 SAFE: every hit heard at all is heard for at least 4 blocks': True, 'K2 SAFE: every first hit heard at all runs unbroken for at least 4 blocks (no block and a fade)': True, 'two JUNCTION tracks alone (CYMBAL plunk, HAT open), K2 SAFE: nothing left out': True, 'one CLAP track alone, 24 hits, K2 SAFE: nothing left out': True, "every fade starts from the block before's last sample and ends at 0": True}
+  PASS  every block returns
+  PASS  K2 SAFE: no hit let in and out (a gap at most once a hit on any track)
+  PASS  K2 SAFE: at least 3 tracks heard whole, both hits
+  PASS  K3 SAFE: no hit let in and out (a gap at most once a hit on any track)
+  PASS  K3 SAFE: at least 2 tracks heard whole, both hits
+  PASS  K3 LOOSE: no hit let in and out
+  PASS  K2 SAFE: our voices end by the deadline + 41,666
+  PASS  K3 SAFE: our voices end by the deadline + 41,666
+  PASS  K3 LOOSE: our voices end by the deadline + 41,666
+  PASS  K3 OFF: our voices end by the deadline + 41,666
+  PASS  K3 OFF tail 0.29 P: our voices end by the deadline + 41,666
+  PASS  K3 OFF tail 0.50 P: our voices end by the deadline + 41,666
+  PASS  K3 OFF: the deadline acted (a voice ended by it, KILLS)
+  PASS  K2 SAFE: the deadline never fired (KILLS 0)
+  PASS  K2 SAFE: HARD is its formula (P - P/4, never under LIMIT)
+  PASS  K3 SAFE: HARD is its formula (P - P/4, never under LIMIT)
+  PASS  K3 LOOSE: HARD is its formula (P - P/4, never under LIMIT)
+  PASS  K3 OFF: HARD is its formula (P - P/4, never under LIMIT)
+  PASS  K3 OFF tail 0.29 P: HARD is its formula (P - TAIL - P/16, never under LIMIT)
+  PASS  K3 OFF tail 0.50 P: HARD is its formula (P - TAIL - P/16, never under LIMIT)
+  PASS  K2 SAFE: every hit heard at all is heard for at least 4 blocks
+  PASS  K2 SAFE: every first hit heard at all runs unbroken for at least 4 blocks (no block and a fade)
+  PASS  two JUNCTION tracks alone (CYMBAL plunk, HAT open), K2 SAFE: nothing left out
+  PASS  one CLAP track alone, 24 hits, K2 SAFE: nothing left out
+  PASS  every fade starts from the block before's last sample and ends at 0
+
+WAVs:
+
+  PASS  (734 s; report: out/waverider/m5_report.json)
