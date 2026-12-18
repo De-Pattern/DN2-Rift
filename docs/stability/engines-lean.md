@@ -95,3 +95,12 @@ between touch F0, F10, F11, R12 only); the other `dv` writers are other material
 result, F9) had one reader, `nr`: it now reads F9, and `rdc(..., keep=False)` leaves its store out. -4 instructions a
 sample. **Measured:** 25,668 -> **25,540** a ringing block (-128); fascia.asm 162,556 -> **162,534 (26 free)**.
 Runner: silt (bit for bit), silt4, sstress, soak PASS with each switch on (dv alone, then both).
+
+### SILT step 3: `LINE0_SKIP` (2026-12-18, on)
+
+`wr`, `rdc`, `wrc` and `rd_word` added `4 x line_off` to the line base even for line 0 (`R12 = 0; R7 = R12 + R7`):
+left out there (integer addresses; the DSL's constant tracking is cleared at every label and jump, so a skipped load
+leaves no stale assumption). **Measured:** 25,540 -> **25,412** a ringing block; fascia.asm 162,534 -> **162,498
+(62 free)**. Runner: silt (bit for bit), silt4, sstress, soak PASS.
+
+**SILT so far (steps 1-3): 26,116 -> 25,412 a ringing block (-704, -2.7 %), fascia.asm -56 bytes.**

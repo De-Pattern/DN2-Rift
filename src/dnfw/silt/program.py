@@ -134,6 +134,9 @@ FIBER_DV_REG = True   # 2026-12-18 (engines-lean.md): FIBER's dv stays in F9 (it
 FIBER_A1_REG = True   # 2026-12-18 (engines-lean.md): FIBER's a1 taken from F9 (its scratch store and reload were dead). False: as before
 
 
+LINE0_SKIP = True   # 2026-12-18 (engines-lean.md): wr/rdc/wrc/rd_word on line 0 add no 4 x 0 to the line base. False: as before
+
+
 class Layout:
     def __init__(self, fascia: FP_.Layout, tables: int, lines: int):
         self.fl = fascia
@@ -457,8 +460,9 @@ class SG(OP.OG):
         self.ev(w(val), 0)
         self.ld(9, idx)
         p.ld(11, C["lnb"])
-        p.iconst(12, 4 * line_off)
-        p.iop(11, 12, "+", 11)
+        if line_off or not LINE0_SKIP:
+            p.iconst(12, 4 * line_off)
+            p.iop(11, 12, "+", 11)
         p.lsh(12, 9, 2)
         p.iop(12, 12, "+", 11)
         p.seti(1, 12)
@@ -1675,8 +1679,9 @@ class SG(OP.OG):
         p.iconst(12, n)
         p.ifz(5, "LT", lambda: p.iop(5, 12, "+", 5))
         p.ld(7, C["lnb"])
-        p.iconst(12, 4 * line_off)
-        p.iop(7, 12, "+", 7)
+        if line_off or not LINE0_SKIP:
+            p.iconst(12, 4 * line_off)
+            p.iop(7, 12, "+", 7)
         p.lsh(8, 5, 2)
         p.iop(8, 8, "+", 7)
         p.seti(1, 8)
@@ -1711,8 +1716,9 @@ class SG(OP.OG):
         p.fop(0, 0, "MIN", 1)
         self.ld(9, idx)
         p.ld(11, C["lnb"])
-        p.iconst(12, 4 * line_off)
-        p.iop(11, 12, "+", 11)
+        if line_off or not LINE0_SKIP:
+            p.iconst(12, 4 * line_off)
+            p.iop(11, 12, "+", 11)
         p.lsh(12, 9, 2)
         p.iop(12, 12, "+", 11)
         p.seti(1, 12)
@@ -1976,8 +1982,9 @@ class SG(OP.OG):
         p, C = self.p, self.L.C
         self.ld(9, idx)
         p.ld(11, C["lnb"])
-        p.iconst(12, 4 * line_off)
-        p.iop(11, 12, "+", 11)
+        if line_off or not LINE0_SKIP:
+            p.iconst(12, 4 * line_off)
+            p.iop(11, 12, "+", 11)
         p.lsh(12, 9, 2)
         p.iop(12, 12, "+", 11)
         p.seti(1, 12)
