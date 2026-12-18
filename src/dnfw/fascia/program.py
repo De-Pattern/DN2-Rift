@@ -868,6 +868,21 @@ def _expm1(g: Gen) -> None:
     _leaf(p, "expm1", body)
 
 
+IVLOOP_DEC = True   # 2026-12-18 (engines-lean.md): ivloop's count steps down as the DSL's loops do, in every walk engine
+                    # but FASCIA's own loops (there it moved fstress B's worst block 0.795 -> 0.798: the guard admitting
+                    # differently, not slower code; FASCIA's margin is not spent on bytes). False: as before everywhere
+
+
+def _ivdown(p: Prog, dec: bool) -> None:
+    """ivloop's step: R0 = R0 - 1 (IVLOOP_DEC: the DSL's loops' own step, R12 untouched; the jump after clears the
+    known constants, so nothing after relies on R12 = 1); False: R12 = 1, R0 = R0 - R12 as before"""
+    if dec:
+        p._step_down(0, 12)
+    else:
+        p.iconst(12, 1)
+        p.iop(0, 0, "-", 12)
+
+
 def _recip_body(p: Prog, x: int, r: int, t: int) -> None:
     """Fr = 1/Fx: the seed 0x7ef311c7 - bits, r = r (2 - x r) three times. Uses R12."""
     p.iconst(12, 0x7EF311C7)
@@ -1125,8 +1140,7 @@ class FP(Gen):
             while True:
                 body()
                 p.ld(0, C[cnt])
-                p.iconst(12, 1)
-                p.iop(0, 0, "-", 12)
+                _ivdown(p, IVLOOP_DEC and not isinstance(self, FP))
                 p.st(C[cnt], 0)
                 if p.r[0] == 0:
                     return
@@ -1134,10 +1148,10 @@ class FP(Gen):
         p.place(top)
         body()
         p.ld(0, C[cnt])
-        p.iconst(12, 1)
-        p.iop(0, 0, "-", 12)
+        _ivdown(p, IVLOOP_DEC and not isinstance(self, FP))
         p.st(C[cnt], 0)
         p.jump("NE", top)
+
 
     def ptr(self, ireg: int, word: str) -> None:
         self.p.ld(12, self.L.C[word])

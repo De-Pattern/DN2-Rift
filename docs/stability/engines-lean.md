@@ -104,3 +104,17 @@ leaves no stale assumption). **Measured:** 25,540 -> **25,412** a ringing block;
 (62 free)**. Runner: silt (bit for bit), silt4, sstress, soak PASS.
 
 **SILT so far (steps 1-3): 26,116 -> 25,412 a ringing block (-704, -2.7 %), fascia.asm -56 bytes.**
+
+### Step 4 (every walk engine but FASCIA): `fascia.program.IVLOOP_DEC` (2026-12-18, on)
+
+`FP.ivloop` (the scratch-counted loop every walk engine calls: SILT, ORGAN, LIGATURE, JUNCTION, CONTOUR, SPALL,
+STRATA, CONTACT, PLATEAU, DIGIDRUM) stepped its count as `R12 = 1; R0 = R0 - R12`, from before the DSL had
+`R0 = R0 - 1` (`_step_down`). Same R0 and flags; R12 differs after, but the loop's jump clears the constant tracking,
+so no code after relies on it. **Measured:** with the step in every engine, FASCIA included: -78 instructions,
+-312 bytes, every engine's bit-exact step (fascia organ silt ligature junction contour spall strata contact chorus)
+plus fstress stress soak sanitize PASS, **but fstress B's worst block 0.795 -> 0.798** (average instructions 281,972 ->
+281,967: the guard admitting differently with cheaper FASCIA loops, not slower code). FASCIA's margin is not spent on
+bytes, so FASCIA's own loops keep the old step (`not isinstance(self, FP)`): **fascia.asm 162,498 -> 162,230 (330
+free)**, fstress A 0.517 / B 0.795 unchanged; fascia stress soak glass route mverb PASS.
+
+**Room so far: 4 free this morning -> 330 free.**
