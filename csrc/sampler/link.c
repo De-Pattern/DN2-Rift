@@ -2615,16 +2615,16 @@ static void stem7(const char *ln, char *st)
  * a pool with no long names (one built on the instrument: recordings, LOAD TO PROJECT, no import tool's META block)
  * shows a slot's +DRIVE library name where the slot is that library sample (LIBID: LOAD TO PROJECT's or a recording
  * stored into RECORDED), checked again at every read, so a slot reloaded since is never shown under another name. The
- * library is matched to the slots a little at a time (smp_longname_poll, every UI pass: 256 entries, the whole index
- * in about a second), read only: nothing is written */
+ * library is matched to the slots a little at a time (smp_longname_poll, every UI pass: 64 entries, the whole index
+ * in a few seconds), read only: nothing is written */
 static u16 lof1[POOL_SLOTS] __attribute__((section(".data")));    /* 1 + the library entry of slot k, 0 none */
 static int lof_k __attribute__((section(".data"))) = 0;
 void smp_longname_poll(void)
 {
     extern int smp_lib_state;
-    if (!dir_ok || smp_lib_state != 2)
+    if (!dir_ok || smp_lib_state != 2 || meta_ok)       /* (a pool with its own long names needs none) */
         return;
-    for (int n = 0; n < 256; n++) {
+    for (int n = 0; n < 64; n++) {
         int k = lof_k;
         lof_k = lof_k + 1 >= 16384 ? 0 : lof_k + 1;
         if (!smp_lib_used(k))
