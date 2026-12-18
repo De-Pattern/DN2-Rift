@@ -31,7 +31,9 @@ def test_the_tables_are_current_and_shipped():
     # RIFT v0.16: over the sample link (dsp.link_tables), not in the DSP image
     off = dsp.ORGAN_TABLES_DDR - dsp.LINK_TABLES_DDR
     assert dsp.link_tables()[off:off + len(P.tables_bytes())] == P.tables_bytes()
-    assert dsp.FSC_TABLES_DDR + 4 * FP_.TABLE_WORDS <= dsp.ORGAN_TABLES_DDR
+    # (v0.49 moved FASCIA's tables after ORGAN's, over the link: the two must not overlap)
+    assert (dsp.FSC_TABLES_DDR >= dsp.ORGAN_TABLES_DDR + len(P.tables_bytes())
+            or dsp.FSC_TABLES_DDR + 4 * FP_.TABLE_WORDS <= dsp.ORGAN_TABLES_DDR)
 
 
 def test_the_layout_fits():
@@ -90,9 +92,13 @@ def test_garbage_state_starts_clean():
     quiet = P.layout().quiet                  # v0.41: the slots' quiet counters, which perc.program.mnm_ages
                                               # writes every block before the walk (zeros at load)
 
+    from dnfw.perc import guard as G_, program as PP_
+
     def fill(a):
         if quiet <= a < quiet + 64:
             return 0
+        if a == G_.QUIET_N:                   # (the walk writes it before every block's slots: F21, 2026-12-11)
+            return PP_.RIFT_QUIET_BLOCKS
         return trash.setdefault(a, rng.getrandbits(32))
     d = B.Dsp(fill=fill)
     got, want, first = B.compare(lambda k: {}, {3: 64.0}, 25, dsp=d)
