@@ -1,0 +1,51 @@
+
+step 3drel: the auditor's F51 (v0.59): seven JUNCTION tracks, every note released 16 blocks after its strike: every hit that starts is heard whole; our part ends by P - TAIL
+    drel t0: ..........................hhhhhhhh
+    drel t1: ..........................hhhhhhhh
+    drel t2: ..hhhhhhhhhhhhhhhhhhhhhhhhhh.hh...
+    drel t3: ............................hhhhhh
+    drel t4: ...........................hh.hhhh
+    drel t5: ....hhhhhhhhhhhhhhhhhhhhhhh.......
+    drel t6: ...hh.............................
+    drel: worst end 287238 (limit 338667)
+    b 25 LIMIT 255414 HARD 297081 HALFC 20833 SKIPS 31 KILLS 0 rest 0000001 prev end 4294550045
+         STRIKE [0, 0, 11584251, 0, 0, 5582661, 5573452]  WHOLE [391, 392, 30629, 392, 391, 55684, 51321]
+         ask:-3381 RAN[38342..68958=30616] ask:27938 RAN[69213..124917=55704] ask:22484 ask:-41179 RAN[125667..126058=391] ask:-41177 RAN[126313..126704=391] ask:-41177 RAN[126959..127350=391] ask:-41179 RAN[127602..127994=392]
+    b 26 LIMIT 255414 HARD 297081 HALFC 20833 SKIPS 32 KILLS 0 rest 0000001 prev end 4294550051
+         STRIKE [0, 0, 11584251, 0, 0, 5582661, 5573452]  WHOLE [391, 391, 30616, 391, 392, 55704, 51321]
+         ask:32167 RAN[36998..79241=42243] ask:55167 RAN[79519..130616=51097] ask:70167 ask:40167 ask:-3397 RAN[132464..163108=30644] ask:27963 ask:22484
+    b 27 LIMIT 255414 HARD 297081 HALFC 20833 SKIPS 36 KILLS 0 rest 0000001 prev end 4294586190
+         STRIKE [1352963, 6604697, 11584251, 262145, 10747905, 5582661, 5573452]  WHOLE [31683, 38323, 30644, 391, 392, 55704, 51321]
+         ask:-2064 RAN[38929..66977=28048] ask:6236 RAN[67232..99066=31834] ask:47417 ask:24917 RAN[100146..147105=46959] ask:-3362 ask:27963 ask:22484
+    b 28 LIMIT 255414 HARD 297081 HALFC 20833 SKIPS 40 KILLS 0 rest 0001001 prev end 4294570725
+         STRIKE [1352963, 6604697, 11584251, 262146, 10794863, 5582661, 5573452]  WHOLE [28048, 31834, 30644, 391, 35220, 55704, 51321]
+         ask:-6607 RAN[38061..64834=26773] ask:-1875 RAN[65089..96605=31516] ask:24667 RAN[96860..154532=57672] ask:2358 ask:-3362 ask:27963 ask:22484
+    b 29 LIMIT 255414 HARD 297081 HALFC 20833 SKIPS 44 KILLS 0 rest 0000011 prev end 4294578662
+         STRIKE [1352963, 6604697, 11584251, 319816, 10794863, 5582661, 5573452]  WHOLE [26773, 31516, 30644, 43254, 35220, 55704, 51321]
+         ask:-8201 RAN[38394..60914=22520] ask:-2272 RAN[61168..92118=30950] ask:12400 RAN[92372..133099=40727] ask:2358 ask:-3362 RAN[133862..164496=30634] ask:27963 ask:22484
+    b 30 LIMIT 255414 HARD 297081 HALFC 20833 SKIPS 47 KILLS 0 rest 0000011 prev end 4294587867
+         STRIKE [1352963, 6604697, 11584251, 319816, 10794863, 5582661, 5573452]  WHOLE [22520, 30950, 30634, 40727, 35220, 55704, 51321]
+         ask:-13517 RAN[38347..61137=22790] ask:-2980 RAN[61392..92073=30681] ask:9241 RAN[92328..127162=34834] ask:2358 RAN[127414..158887=31473] ask:-3375 ask:27963 ask:22484
+    b 31 LIMIT 255414 HARD 297081 HALFC 20833 SKIPS 50 KILLS 0 rest 0010011 prev end 4294582767
+         STRIKE [1352963, 6604697, 11584251, 319816, 10794863, 5582661, 5573452]  WHOLE [22790, 30681, 30634, 34834, 31473, 55704, 51321]
+         ask:-13180 RAN[38347..61137=22790] ask:-3316 RAN[61392..92021=30629] ask:1875 RAN[92276..126800=34524] ask:-2326 RAN[127052..158525=31473] ask:-3375 ask:27963 ask:22484
+  PASS  every run returns
+  PASS  our part ends by P - TAIL on every block (worst 287238)
+  PASS  t0: every hit that starts is heard whole to its end (no restart)
+  PASS  t0: at least 1 hit(s) start (1)
+  PASS  t1: every hit that starts is heard whole to its end (no restart)
+  PASS  t1: at least 0 hit(s) start (1)
+  FAIL  t2: every hit that starts is heard whole to its end (no restart)
+  FAIL  t2: at least 2 hit(s) start (1)
+  PASS  t3: every hit that starts is heard whole to its end (no restart)
+  PASS  t3: at least 0 hit(s) start (1)
+  FAIL  t4: every hit that starts is heard whole to its end (no restart)
+  PASS  t4: at least 1 hit(s) start (1)
+  PASS  t5: every hit that starts is heard whole to its end (no restart)
+  PASS  t5: at least 0 hit(s) start (1)
+  PASS  t6: every hit that starts is heard whole to its end (no restart)
+  PASS  t6: at least 0 hit(s) start (1)
+
+WAVs:
+
+  FAIL  (66 s; report: out/waverider/m5_report.json)

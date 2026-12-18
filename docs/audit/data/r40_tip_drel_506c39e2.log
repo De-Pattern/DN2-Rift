@@ -1,0 +1,30 @@
+
+step 3drel: the auditor's F51 (v0.59): seven JUNCTION tracks, every note released 16 blocks after its strike: every hit that starts is heard whole; our part ends by P - TAIL
+    drel t0: ..........................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+    drel t1: ...........................hhhhhhhhhhhhhhhhhhhhhhhh.......................
+    drel t2: ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+    drel t3: ..........................................................................
+    drel t4: ............................hhhhhhhhhhhhhhhhhhhhhhhhhh....................
+    drel t5: ....hhhhhhhhhhhhhhhhhhhhhhh..........................hhhhhhhhhhhhhhhhhhhhh
+    drel t6: ..................................................hhhh....................
+    drel: worst end 289819 (limit 338667)
+  PASS  every run returns
+  PASS  our part ends by P - TAIL on every block (worst 289819)
+  PASS  t0: every hit that starts is heard whole to its end (no restart)
+  PASS  t0: at least 1 hit(s) start (1)
+  PASS  t1: every hit that starts is heard whole to its end (no restart)
+  PASS  t1: at least 0 hit(s) start (1)
+  PASS  t2: every hit that starts is heard whole to its end (no restart)
+  PASS  t2: at least 2 hit(s) start (2)
+  PASS  t3: every hit that starts is heard whole to its end (no restart)
+  PASS  t3: at least 0 hit(s) start (0)
+  PASS  t4: every hit that starts is heard whole to its end (no restart)
+  PASS  t4: at least 1 hit(s) start (1)
+  PASS  t5: every hit that starts is heard whole to its end (no restart)
+  PASS  t5: at least 0 hit(s) start (2)
+  PASS  t6: every hit that starts is heard whole to its end (no restart)
+  PASS  t6: at least 0 hit(s) start (1)
+
+WAVs:
+
+  PASS  (114 s; report: out/waverider/m5_report.json)

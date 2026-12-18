@@ -1,0 +1,23 @@
+
+step 3jorgan: the owner's 2026-12-11 pattern: six JUNCTION tracks on a beat and a 4-note ORGAN chord: the chord never thinned while the frame has room (stabilization, the budget's stage 1)
+    trial I by a hook at ['0xbdf2c2'] (not DSP code)
+    jorgan K2: ducks {6: 0, 7: 0, 8: 0, 9: 0}, KILLS 0
+      t6 .xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      t7 .xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      t8 .xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      t9 .xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+    b  4 LIMIT 401040 HARD 500001 HALFC 49480 SKIPS 0 KILLS 0 rest 0000000000 prev end 4294469475
+         STRIKE [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]  WHOLE [602, 602, 602, 602, 602, 602, 23706, 24950, 24946, 25918]
+         credit[t0 behind 99520: 49480->0] ask:53000 RAN[57778..122760=64982] credit[t1 behind 99520: 49480->0] ask:81000 RAN[123188..210600=87412] credit[t2 behind 99520: 49480->0] ask:70000 RAN[211024..288182=77158] credit[t3 behind 99520: 49480->0] ask:98000 RAN[288610..386604=97994] credit[t4 behind 99520: 49480->0] ask:61000 credit[t5 behind 99520: 49480->0] ask:70000 ask:-69329 RAN[389380..413084=23704] ask:-67774 RAN[413420..438370=24950] ask:-67779 RAN[438702..463652=24950] ask:-66564 RAN[463988..490048=26060]
+    b  5 LIMIT 401040 HARD 500001 HALFC 49480 SKIPS 2 KILLS 0 rest 0000000000 prev end 4294792183
+         STRIKE [1375702, 6641012, 11611494, 360138, 10747905, 11534337, 0, 0, 0, 0]  WHOLE [48737, 65559, 57869, 73496, 602, 602, 23704, 24950, 24950, 26060]
+         ask:-38040 RAN[62834..105984=43150] ask:-17013 RAN[106376..164012=57636] ask:-26625 RAN[164400..212098=47698] ask:-7091 RAN[212490..283696=71206] credit[t4 behind 99664: 49480->0] ask:45750 RAN[284084..356320=72236] credit[t5 behind 99664: 49480->0] ask:52500 ask:-69331 RAN[357956..381796=23840] ask:-67774 RAN[382132..407086=24954] ask:-67774 RAN[407418..432362=24944] ask:-66386 RAN[432698..458754=26056]
+    b  6 LIMIT 401040 HARD 500001 HALFC 49480 SKIPS 3 KILLS 0 rest 0000000000 prev end 4294760889
+         STRIKE [1375702, 6641012, 11611494, 360138, 10820140, 11534338, 0, 0, 0, 0]  WHOLE [43150, 57636, 47698, 71206, 54177, 602, 23840, 24954, 24944, 26056]
+         credit[t2 behind 325963: 49480->0] ask:70000 RAN[59948..115886=55938] ask:-45024 RAN[116310..157500=41190] ask:-26916 RAN[157892..215380=57488] ask:-9954 RAN[215772..277494=61722] ask:-31240 RAN[277882..326302=48420] credit[t5 behind 99794: 49480->0] ask:35000 RAN[326694..403112=76418] ask:-69161 RAN[403522..427504=23982] ask:-67769 RAN[427840..452788=24948] ask:-67781 RAN[453120..478068=24948] ask:-66391
+  PASS  every block returns and the chord is heard
+  PASS  BUDGET on: at K 2 (room under HARD) the chord never ducks; K 3 (overload) reported
+
+WAVs:
+
+  PASS  (110 s; report: out/waverider/m5_report.json)

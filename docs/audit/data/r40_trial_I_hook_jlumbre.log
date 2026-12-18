@@ -1,0 +1,27 @@
+
+step 3jlumbre: v0.61 (a tester's report; REVIEW-v0.61 T-B1): KICK and SNARE at his unit's entry and tail, a busy moment between: the SNARE's table is lowered by refused hits and every hit starts; control: seeds cleared, the SNARE never starts
+    trial I by a hook at ['0xbdf2c2'] (not DSP code)
+    jlumbre 185000: t0 ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+    jlumbre 185000: t1 ......hhhhhhhhhhhhhhhhhhhhhhhhh...............hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+    trial I by a hook at ['0xbdf2c2'] (not DSP code)
+    jlumbre 199000: t0 ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+    jlumbre 199000: t1 .......hhhhhhhhhhhhhhhhhhhhhhhh...............hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+    trial I by a hook at ['0xbdf2c2'] (not DSP code)
+    jlumbre 185000: t0 ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+    jlumbre 185000: t1 ......hhhhhhhhhhhhhhhhhhhhhhhhh...............hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+  PASS  185,000: every run returns
+  PASS  185,000: the SNARE starts every hit before the busy moment after its first two (1 of 1)
+  PASS  185,000: the SNARE starts every hit after it (8 of 8)
+  PASS  199,000: every run returns
+  PASS  199,000: the SNARE starts every hit after the busy moment (8 of 8)
+  FAIL  control (every seed cleared, v0.60's rule): the SNARE starts no hit before the busy moment (3 of 3)
+  PASS  185,000: every run returns
+  PASS  185,000: the SNARE starts every hit before the busy moment after its first two (1 of 1)
+  PASS  185,000: the SNARE starts every hit after it (8 of 8)
+  PASS  199,000: every run returns
+  PASS  199,000: the SNARE starts every hit after the busy moment (8 of 8)
+  FAIL  control (every seed cleared, v0.60's rule): the SNARE starts no hit before the busy moment (3 of 3)
+
+WAVs:
+
+  FAIL  (411 s; report: out/waverider/m5_report.json)

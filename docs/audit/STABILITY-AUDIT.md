@@ -8007,3 +8007,179 @@ not compared with a model. The soak as written would have passed every one of th
 - Findings F1 to F90. Undecided: F90.
 - **Next pass:** whatever answers this; the tip's own `dcrush` at K 2 beside H's if H is not yet decided; the
   return rule tried as a trial (the floor at the last measured WHOLE, sized) if D1 is still open; F11's click.
+
+# Fortieth report, 2026-12-18 late afternoon (a firing at 16:13 ET, the minute `506c39e2` landed; no message): the build session's question on trial H answered (what JHARD does to `jorgan` and `drel`, with the blocks); a rule that keeps H's busy rows without the regressions, tried by a hook (trial I); `e57190c4` (STEAL_HELD) measured on; `65e731bc`, `97819def`, the ORGAN steps checked
+
+GUARD is named on every table; everything is **SAFE** unless a row says otherwise (OFF and LOOSE were not run this
+pass: the question and its scenes are SAFE's). The tip is `perf/engines` `506c39e2`; H is `trial/f88-h` `99b448a2`
+(the switches HALFC_WORD, JNOQ, JHARD, JFLOOR_LOW all on, on `04f275da`). Runs: `docs/audit/data/r40_*`. Nothing here
+ran on a unit. No unit risk. No new finding number: this pass is an answer, a check and a trial.
+
+## 0. My own earlier statements, corrected
+
+1. **Report 38 said H passes `jorgan`. That was true on `4159270b` and it was luck: about 2,500 cycles of it.** On
+   `99b448a2`, the same four switches after the engine work's steps 1 to 4, `jorgan` K 2 fails here exactly as the
+   build session found (section 2). I reported a pass without its margin. A scene that passes by under 1 % of the
+   band it tests should have been reported as "on the edge", with the figure.
+2. **Report 39 said "nothing in this scene speaks against turning H on".** It was one scene, and I had not run H's
+   other acceptance steps (the report said so). The build session's rounds did, and they speak against it.
+3. **Report 39 gave 97 blocks as 65 ms.** `TAKEN-stability.md` counts two blocks as 1.45 ms; by that 97 blocks are
+   about 70 ms and 14 are about 10 ms. Blocks are the measure; I give blocks here.
+
+## 1. Checked (a)
+
+| commit | what it is | what I did | result |
+|---|---|---|---|
+| `506c39e2` | `TAKEN-stability.md`: H switch by switch, F88 deferred, a question to me | read; reproduced the two real regressions on `99b448a2` | section 2. Still undecided from report 39: F90 and its Q1 to Q3 (backlog 1) |
+| `e57190c4` | `guard.STEAL_HELD`, off (the owner's D1) | regenerated the tip; turned it on in a scratch tree, regenerated, ran report 39's scene | **off: every object unchanged (`fascia.asm` 161,040). On: 161,002, 38 bytes less.** The scene below |
+| `65e731bc` | `lsoak` on the working branch | read | the step still sets MARK0 to the period's start and pokes no TAIL: **F90 stands as written** (ENTRY 0: the guard never has to act) |
+| `97819def` | a slot's preview goes through `entry_check` | read only; not run | it covers the slot path (`of_slot`). **+DRIVE's preview takes the other path (`at_offset`, `PREVIEW_AT`) and is untouched**: it plays whatever int16 words are in its clamped stretch of the pool. So this does not answer "+DRIVE previews very loud" (direction 3); that stays open, unmeasured here |
+| `38909bf9`, `f1cc7d93`, `0c3f74ae` | SILT step 5, ORGAN steps 1 and 2 | regenerated the tip | unchanged, 161,040. Bit-exactness is the runner's `silt`, `organ`, `jorgan`: not run here on the tip |
+| `0e504027` | two stale unit tests fixed | not run (no pytest pass this time) | - |
+
+**STEAL_HELD on, the tip, SAFE, K 1.28, TAIL 348,000, ENTRY 150,000** (`audit_jpair.py --kinds HAT,KICK --entries
+150000 --nb 130 --detail 1`; a HAT and a KICK every 16 blocks beside one held vibraphone; LIMIT 235,418, HARD 277,085):
+
+| | STEAL_HELD off (report 39, `b3bb6e9b`) | STEAL_HELD on (`506c39e2` + the switch) |
+|---|---|---|
+| the held vibraphone | heard 24 of 130 blocks, in pieces: out 97, in 14, out again | **heard blocks 2 to 11, stolen at block 12, silent to the end** (10 of 130) |
+| the drums | every hit starts | every hit starts; HAT late 2, 2, then 0; KICK 1, 1, then 0 |
+| worst end | report 39's row | 273,907 (44,760 inside P - TAIL); KILLS 0 |
+
+It does what its comment says, and it is what the owner's rule of 12-11 describes. Three things for whoever turns it on:
+
+- **SKIPS goes on counting the stolen voice for 97 blocks** (6 at block 12, 105 at block 108). The stolen slot is
+  still tested every block and every refusal counts, until 1.5 x its falling WHOLE fits at block 109; then it runs as
+  an ended voice (587 cycles) and its rest word clears. So the FUNC line's SKIPS and the skip mask would show
+  "thinning" for about 97 blocks after every steal of a held note, though nothing is being thinned. Cosmetic; a
+  stolen slot could skip the count (not sized).
+- **No runner scene holds it.** `audit_jpair.py`'s 150,000 row is one: every drum hit starts; the held track, once
+  silent, stays silent (no pieces); no end past P - TAIL.
+- One ENTRY, one patch, SAFE only. LOOSE, OFF, a chord, and a held ORGAN or STRATA voice were not run.
+
+## 2. The question: what JHARD changes that ducks `jorgan`'s chord at K 2 and restarts `drel`'s hits, and whether the floor's credit can reach 185,000 without it
+
+**Short answer.** JHARD lets a JUNCTION strike in up to the halfway line (LIMIT + (HARD - LIMIT) / 2) by its table
+or record. The band between LIMIT and HARD is what the voices *behind* the strike in the walk live on: a sounding
+voice is tested against HARD. A strike let in on the credit takes half that band by its estimate, and more by its
+real cost (at K 2 a strike costs more than its table: TOM 72,212 against 61,000). Whoever is behind is left out. One
+left-out block is a hole in a drum's hit (`drel`'s restart). Two in a row is a 32-block rest for a held voice
+(`jorgan`'s duck) or a steal for a released one. Without the credit the same strike waits a block and nobody behind
+it loses anything. **And no, the floor alone cannot reach 185,000**: the arithmetic is below.
+
+New tool: `scripts/audit_walk_detail.py` (a runner scene's own code with every walk test and every voice's start
+and end by block; `--step jorgan --case 2:0` or `--step drel`).
+
+**`jorgan`, K 2, TAIL 0, SAFE, `99b448a2`** (LIMIT 401,040, HARD 500,001, HALFC 49,480; clocks are cycles after
+MARK0). Block 4 is the first beat: all six drums struck, the four ORGAN notes sounding at 23,700 to 26,000 each
+(each asks 1.25 x that, about 29,600 to 32,400, against HARD).
+
+| block 4 | H (JHARD on) | H with the credit taken back to 0 (the hook of section 3; the tip's rule for this block) |
+|---|---|---|
+| KICK, SNARE, HAT, CLAP | asked 3,520 / 31,520 / 20,520 / 48,520; all run; the clock is then 386,604 | asked 53,000 / 81,000 / 70,000 / 98,000; all run; 386,604 |
+| TOM (t4) | asked 11,520, and starts at 387,028: 398,548 against LIMIT 401,040, **in by about 2,500**; runs 72,212, to 459,240 | asked 61,000: refused, kept (it plays at block 5, one block late) |
+| HAT (t5) | refused, kept | refused, kept (plays at block 6) |
+| ORGAN t6 | runs, to 484,528 | runs |
+| ORGAN t7, t8, t9 | about 484,900 + 31,200 is over HARD: **all three left out** | all three run; the walk ends 490,048 |
+| block 5 | t9 at 485,160 + 32,397: over HARD, **left out a second block: its 32-block rest begins** | every voice runs (458,754) |
+| the chord | t9 silent from block 5 to block 36: the duck | no duck, KILLS 0 (t9 is left out for the one block 6, when the kept HAT strikes; the fade covers it and the scene counts none) |
+
+That margin is why my H passed on `4159270b`: the engine work since made the four strikes before TOM a little
+cheaper, and TOM's test crossed LIMIT. The verdict flips on a figure that small because the scene sits where one
+more strike decides it, and JHARD decides it for the strike.
+
+**`drel`, K 1.3, TAIL 328,000, ENTRY 120,000, SAFE, `99b448a2`** (LIMIT 255,414, HARD 297,081, HALFC 20,833;
+clocks after MARK0). HAT (t2) and a cymbal (t5) ring, released at 18; KICK, SNARE, CLAP, TOM are struck at 26.
+
+| block | H | what it costs |
+|---|---|---|
+| 26 | SNARE asked 55,167 (76,000 less the credit), and starts at 199,519: **in by under 1,000**; runs 51,097 | the cymbal t5 behind it is left out (it is on the tip too: stolen at 27 on both) |
+| 27 | TOM asked 24,917: in; runs 46,959, to 267,105 | the HAT t2 behind it: left out at 27 and 28, back for block 29, left out again and stolen at 31. **On the tip the HAT rings through to the end of the run** |
+| 28 | CLAP asked 24,667: in; runs 57,672, to 274,532 | **TOM, struck one block ago, is left out at 28 and 29**: the one-block hole in t4's hit that `drel` reports as a restart |
+
+The tip's rows (`r40_tip_drel_506c39e2.log`): HAT whole to the end, TOM whole from 28, CLAP never starts (the tip
+loses that note; H plays it from 28), worst end 289,819. So on H three strikes arrive one block sooner and two
+sounding drums pay with a hole each.
+
+**The other two "regressions" are controls that the credit moves, not faults.** `dstrike` on H: every check passes
+but CYMBAL's three controls ("the table speaks: left out"). They start the walk (measure + table) / 2 = 89,411
+before LIMIT and expect the table to be refused; with the credit the table asks 49,480 less and fits. Moving the
+control's start by the credit (`uu = limit + HALFC - rm - pre`) should make it bite again; not tried. `jlumbre`: the
+control is at 185,000, where the table less the credit now fits even with the seeds cleared; **at 206,000
+(`J_CTL_E=206000`) it bites again (0 of 3) and every real check passes** (run with section 3's hook, which gives a
+lone SNARE the full credit, as H does).
+
+**Can the floor's credit reach 185,000 without JHARD? No.** Without JHARD a JUNCTION strike asks
+max(floor - HALFC, its table or record, never under half the table), against LIMIT. At K 1.28 and TAIL 348,000,
+LIMIT is 235,418 and the first walk voice starts about 35,900 after our entry. At ENTRY 185,000 that leaves 14,500
+to LIMIT; at 170,000, 29,500. The least any type can ask is KICK's half table, 26,500, and a measured KICK asks
+its record, 29,863 (HAT 35,000 and 35,589). Nothing fits at 185,000 and a measured repeat does not fit at 170,000,
+which is the build session's "0 of 4" on every row without JHARD. Only something that takes the credit off the
+table or record gets there. The question is when it is safe to give.
+
+## 3. Trial I: the credit only as far as nobody is behind (tried by a hook in the emulator, NOT by DSP code)
+
+**The rule.** At a JUNCTION strike's test, let REMAIN be what the walk slots still to come this block cost last
+time (the sum of their WHOLE words; not the strike's own slot, not a stolen slot, not an idle slot's few hundred
+cycles). The credit is `max(0, min(HALFC, (HARD - LIMIT) - REMAIN))`. A drum alone in the walk (F88's case: twelve
+stock slots and a hat) gets H's whole credit. A drum in front of a chord gets none and waits a block, as on the tip.
+
+**How it was tried.** `audit_walk_detail.py --behind 1` hooks the one instruction on `99b448a2` where JHARD takes
+HALFC off the strike's ask (`R10 = R10 - R12` at 0xbdf2c2) and puts the rule's credit in R12 first, computed in
+Python from the DSP's own words. It shows what the rule would decide. Its DSP code is not written.
+
+| scene on `99b448a2`, SAFE | H (the build session's rounds; mine where run) | trial I by the hook |
+|---|---|---|
+| `jorgan` K 2 (judged) | fails: t9 ducks 32 blocks | **passes: ducks 0, 0, 0, 0, KILLS 0** (credit 0 on every strike: 99,500 behind) |
+| `drel` | fails: t2 and t4 restart | **passes**; the tip's rows but for a block here and there; worst end 296,307 (limit 338,667) |
+| `jhatk` with the 170,000 and 185,000 rows | passes | **passes, every row identical to H's** (nothing behind: the whole credit). HAT 185,000: 4 of 4, late 2, 3, 1, 1; KICK 185,000: 4 of 4 |
+| `jlumbre` | the control at 185,000 does not bite | every real check passes; the control bites at 206,000 |
+| `dstrike` | CYMBAL's three controls | the same as H (one voice: the whole credit); the control needs moving, above |
+
+**Where the rule is rough, and what I did not run.**
+
+- My hook adds REMAIN as it is; a sounding voice is tested at 1.25 x its WHOLE. The DSP rule should scale REMAIN the
+  same way (REMAIN + REMAIN / 4), or a strike with a little credit left can still cost the voice behind it a
+  block. In `jorgan`, `drel` and `jhatk` the outcome cannot differ (REMAIN is over the band, or 0). In `jlumbre` it
+  could (a ringing KICK of 17,000 to 23,000 behind the SNARE left it 17,400 to 19,500 of credit); its rows show no
+  hole.
+- A voice that is resting keeps its WHOLE and is counted as behind though it will not run: the credit is withheld
+  when it could be given. Safe, not generous.
+- A cymbal struck with two others at `drel`'s block 2 starts on the credit, sounds two blocks and is left out for
+  good (H and I both; the tip has the same four-block blip at blocks 50 to 53). The credit does not cause it: three
+  ringing voices do not fit there at 1.25 x. Admission that counts same-block strikes would refuse it cleanly.
+- Not run with the hook: `dcrush`, `jorgan`'s K 3 rows, `gfloor`, `fretrig`, `fsingle`, `fstress`, LOOSE, OFF,
+  `audit_jpair.py`'s held-note rows (there REMAIN is the vibraphone's 36,200, under the band of 41,667: 5,400 of
+  credit unscaled, none at 1.25 x), `memmap`.
+
+**Its DSP cost, estimated, not built.** One word a block (the sum of the walk's WHOLE words still to come): add each
+voice's cost as it runs (3 instructions in the shared after), move it at the walk's start (3), subtract a slot's
+WHOLE as the walk passes it (3 in the shared before), and at JUNCTION's `guard_expect` about 6 in place of H's 2.
+About 13 instructions more than H, once, in the shared walk code: 50 to 80 bytes by this object's mix of short and long instructions. `fascia.asm` is 161,040 on the tip
+(1,520 under 162,560 by the engine work's own figure); H itself is 36 under its base; STEAL_HELD on frees 38.
+The scenes that would hold it: `jorgan` K 2, `drel`, `jhatk`'s busy rows, and `audit_jpair.py` at 150,000 and
+170,000.
+
+**Why this matters beyond the hats (direction 1).** This sum is admission at note-on in its smallest form: a strike
+fits if the clock, its ask and what the voices behind it need stay under HARD. It could replace three guesses the
+guard makes today for this path (the halfway credit, the lowered floor, the quarter). When the sum fails, the same
+place can apply the owner's rule: end the oldest voice (the walk's last) on that block with its fade and take its
+cost out of REMAIN. That would not wait for two left-out blocks, so there would be no hole and no 32-block rest.
+I have not built that. **The same credit already exists on the tip for every walk machine's floor**
+(`budget_strike`, v0.58), so a FASCIA strike in front of sounding voices may displace them today the way H's drums
+did. Not measured; it is the first thing I would run next.
+
+## 4. Standing asks, limits, next
+
+- **Standing asks.** 1: nothing new has held on a unit. 2: the crossing ledger was not re-read this pass (the time
+  went to the question). 3: `lsoak` is on the working branch unchanged; RIFT's side is in report 39.
+- **Harness limits.** ENTRY is constant in each run; the runner's clock is K x instructions; `jorgan` runs with no
+  tail measured (HARD - LIMIT is 98,961 there, 41,667 on a unit with a tail), so its block-4 figures are the
+  scene's, not a unit's. Trial I's decisions are a hook's.
+- **The bench** was rebuilt (the container was fresh): the bench's bundles, selache by cargo, PyPy 3.11.15, the
+  project's five stock files checked against the manifest. Scratch worktrees `rift` (`506c39e2`; STEAL_HELD turned
+  on for one run and restored) and `rifth` (`99b448a2`, untouched but for my tools). Nothing built, nothing
+  committed from them, one runner at a time, no helper agents.
+- Findings F1 to F90. Undecided: F90, and report 39's Q1 to Q3.
+- **Next:** whatever answers this; a FASCIA strike in front of a held chord on the tip (does `budget_strike`'s
+  credit duck it); trial I as DSP code if the build session wants it sized exactly; then F11's click.

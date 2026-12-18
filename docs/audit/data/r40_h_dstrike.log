@@ -1,0 +1,45 @@
+
+step 3dstrike: 3E-B1: a JUNCTION strike expected at its last measured strike of the TYPE, not the table; controls (RIFT v0.54)
+    dstrike CYMBAL: STRIKE 0x7f54cdb3 (record 85, cost 52659), cost word 39495; expected 65823 against the table's 113000
+    dstrike CYMBAL measured: room 89411, left out at the strike: 0
+    dstrike CYMBAL control: STRIKE cleared: room 89411, left out at the strike: 0
+    dstrike CYMBAL control: another TYPE record: room 89411, left out at the strike: 0
+    dstrike CYMBAL measured over the table, room over the table: room 125000, left out at the strike: 0
+    dstrike CYMBAL control: a heavier panel on the same record: room 89411, left out at the strike: 0
+    dstrike CLAP: STRIKE 0x7f04ad00 (record 65, cost 44288), cost word 33216; expected 55360 against the table's 91000
+    dstrike SNARE: STRIKE 0x7e649975 (record 25, cost 39285), cost word 29464; expected 53000 against the table's 76000
+    dstrike HAT: STRIKE 0x7eb09684 (record 44, cost 38532), cost word 28899; expected 53000 against the table's 70000
+  PASS  every run returns
+  PASS  CYMBAL: STRIKE kept at the first strike, its record the TYPE's
+  PASS  CYMBAL: the cost word is the eased 3/4 of STRIKE's cost
+  PASS  CYMBAL measured: the strike plays
+  FAIL  CYMBAL control: STRIKE cleared: the table speaks: left out
+  FAIL  CYMBAL control: another TYPE record: the table speaks: left out
+  PASS  CYMBAL measured over the table, room over the table: the strike plays
+  FAIL  CYMBAL control: a heavier panel on the same record: the table speaks: left out
+  PASS  CLAP: STRIKE kept at the first strike, its record the TYPE's
+  PASS  CLAP: the cost word is the eased 3/4 of STRIKE's cost
+  PASS  SNARE: STRIKE kept at the first strike, its record the TYPE's
+  PASS  SNARE: the cost word is the eased 3/4 of STRIKE's cost
+  PASS  HAT: STRIKE kept at the first strike, its record the TYPE's
+  PASS  HAT: the cost word is the eased 3/4 of STRIKE's cost
+  PASS  a type with room between its measure and its table was tested
+  PASS  every run returns
+  PASS  CYMBAL: STRIKE kept at the first strike, its record the TYPE's
+  PASS  CYMBAL: the cost word is the eased 3/4 of STRIKE's cost
+  PASS  CYMBAL measured: the strike plays
+  FAIL  CYMBAL control: STRIKE cleared: the table speaks: left out
+  FAIL  CYMBAL control: another TYPE record: the table speaks: left out
+  PASS  CYMBAL measured over the table, room over the table: the strike plays
+  FAIL  CYMBAL control: a heavier panel on the same record: the table speaks: left out
+  PASS  CLAP: STRIKE kept at the first strike, its record the TYPE's
+  PASS  CLAP: the cost word is the eased 3/4 of STRIKE's cost
+  PASS  SNARE: STRIKE kept at the first strike, its record the TYPE's
+  PASS  SNARE: the cost word is the eased 3/4 of STRIKE's cost
+  PASS  HAT: STRIKE kept at the first strike, its record the TYPE's
+  PASS  HAT: the cost word is the eased 3/4 of STRIKE's cost
+  PASS  a type with room between its measure and its table was tested
+
+WAVs:
+
+  FAIL  (228 s; report: out/waverider/m5_report.json)

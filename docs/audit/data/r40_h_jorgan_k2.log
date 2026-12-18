@@ -1,0 +1,15 @@
+
+step 3jorgan: the owner's 2026-12-11 pattern: six JUNCTION tracks on a beat and a 4-note ORGAN chord: the chord never thinned while the frame has room (stabilization, the budget's stage 1)
+    jorgan K2: ducks {6: 0, 7: 0, 8: 0, 9: 1}, KILLS 0
+      t6 .xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      t7 .xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      t8 .xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      t9 .xxxx................................xxxxxxxxxxx
+    words after K 2 tail 0: {'LIMIT': 401040, 'HARD': 500001, 'SKIPS': 37, 'KILLS': 0, 'TAIL': 0, 'WORST': 4294904432}
+    frame ends after K 2 tail 0 (OURS_END - MARK0, as the next block's entry finds them): {'blocks': 46, 'max': 491556, 'over LIMIT': 43, 'over LIMIT - 37,500 (no room for a 30,000-cycle sample voice at x 1.25)': 43, "over LIMIT - 12,000 (an idle slot's floor)": 43, 'over HARD': 0}
+  PASS  every block returns and the chord is heard
+  FAIL  BUDGET on: at K 2 (room under HARD) the chord never ducks; K 3 (overload) reported
+
+WAVs:
+
+  FAIL  (122 s; report: out/waverider/m5_report.json)

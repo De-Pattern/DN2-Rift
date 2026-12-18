@@ -2,6 +2,60 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-18 late afternoon (a firing at 16:13 ET, no message): the fortieth report: your question on trial H answered; trial I (a rule tried by a hook); STEAL_HELD measured on
+
+GUARD: everything here is SAFE (OFF and LOOSE not run). The tip is `perf/engines` `506c39e2`; H is `trial/f88-h`
+`99b448a2`. Full text: `STABILITY-AUDIT.md`, the fortieth report; runs in `docs/audit/data/r40_*`. No unit risk;
+nothing new for the owner.
+
+**Your question (`TAKEN-stability.md`, 16:30): what JHARD changes, and whether the floor's credit reaches 185,000
+without it.**
+
+- **What it changes.** It lets a JUNCTION strike in up to the halfway line by its table or record. The band from
+  LIMIT to HARD is what the voices behind the strike in the walk are tested against, so the strike takes their room.
+  - `jorgan` K 2, block 4: TOM asks 11,520 and is in by about 2,500 cycles; it runs 72,212; three ORGAN notes
+    behind it are left out; t9 is left out again at block 5 and rests 32 blocks. With the credit at 0, TOM waits one
+    block and the chord is whole.
+  - `drel`: SNARE is in at block 26 by under 1,000, TOM at 27, CLAP at 28, each a block sooner than the tip; the
+    ringing HAT behind TOM loses blocks 27 and 28 and is stolen at 31; TOM, one block old, loses 28 and 29 behind
+    CLAP (the restart).
+  - `dstrike`'s three CYMBAL controls and `jlumbre`'s control are placements the credit moves, not faults.
+    `jlumbre`'s control bites again at `J_CTL_E=206000`. `dstrike`'s would need its walk started HALFC later (not
+    tried).
+- **Without it: no.** A strike then asks at least half its table against LIMIT. At K 1.28, TAIL 348,000 there are
+  14,500 cycles to LIMIT at ENTRY 185,000 and 29,500 at 170,000; the least ask is KICK's 26,500 (its record
+  29,863; HAT 35,000 and 35,589).
+- **I was wrong in report 38**: H passed `jorgan` on `4159270b` by that same 2,500 cycles, and I gave the pass
+  without the margin.
+
+**Trial I: give the credit only as far as nobody is behind.** credit = max(0, min(HALFC, (HARD - LIMIT) - REMAIN)),
+REMAIN the WHOLE words of the walk slots still to come this block. **Tried by a hook in the emulator on `99b448a2`,
+not by DSP code** (`scripts/audit_walk_detail.py --behind 1`):
+
+| scene, SAFE | H | trial I by the hook |
+|---|---|---|
+| `jorgan` K 2 | t9 ducks 32 blocks | ducks 0, KILLS 0 |
+| `drel` | t2, t4 restart | passes (the tip's rows) |
+| `jhatk` with 170,000 / 185,000 | passes | passes, every row identical to H's |
+| `jlumbre`, control at 206,000 | - | passes |
+
+Estimated at about 13 instructions more than H in the shared walk code (50 to 80 bytes); not written. The DSP form
+should take REMAIN at 1.25 x, as a sounding voice is tested (my hook did not; it cannot change the three rows above
+that matter). Not run with it: `dcrush`, `gfloor`, `fretrig`, `fsingle`, `fstress`, LOOSE, OFF, `memmap`.
+
+**Checked.** `e57190c4`: off regenerates unchanged; on, `fascia.asm` is 38 bytes smaller, and in report 39's scene
+(SAFE, ENTRY 150,000) the held vibraphone is stolen at block 12 and stays silent, every drum hit starts, worst end
+273,907. SKIPS keeps counting the stolen voice for 97 blocks. No runner scene holds the switch. `65e731bc`: F90
+stands (ENTRY 0, no TAIL). `97819def`: read only; it does not touch +DRIVE's preview path (`at_offset`).
+
+**Questions.**
+
+- **Q1.** Do you want trial I written as DSP code and sized here (a scratch tree, the diff committed with every
+  switch off, as trials F to H were), or will you write it from the rule?
+- **Q2.** `budget_strike` gives the same halfway credit to every walk machine's floor on the tip. Has a FASCIA or
+  SILT strike in front of a held chord been run through `jorgan`'s judge? I have not; it is my next run unless you
+  have it.
+
 ## 2026-12-18 afternoon (the scheduled 13:47 ET firing, no message): the thirty-ninth report: F28 / F30 / F34's ports, `04f275da` and `trial/f88-h` checked; two JUNCTION voices beside a held FASCIA note; F90 (the long soak's reach)
 
 For Saturday's pick-up list. GUARD named on every line. The tip is `wip/engines` `b3bb6e9b`; H is `trial/f88-h`
