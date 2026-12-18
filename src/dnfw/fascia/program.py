@@ -495,6 +495,14 @@ DEADLINE = True           # RIFT v0.50: past guard.HARD the modes stop and the v
 LEAN = True               # 2026-12-16 (docs/stability/fascia-lean.md): staggered slow coefficients (live.LEAN); False: today's, bit for bit
 INC_ONE = True            # 2026-12-16 (fascia-lean): Rd = R<1> + Rb as `Rd = Rb + 1` (FP.iop), fewer and shorter instructions
 L2_TABLES = True          # 2026-12-16 (fascia-lean stage 4): FASCIA's tables and the walk's sine read from an L2 copy (dsp.FSC_TABLES_L2), not DDR
+# 0.62-t3 (a tester's unit on 0.62-t1 LEAN, 2026-12-18: FASCIA silent, every other machine fine; runner `l2stale`): the L2
+# copy was taken once, on the first block READY held its magic, and never again. On a warm restart READY's magic is
+# still in DDR from the firmware before, so that copy could be of what it left (the walk's sine joined the link in
+# v0.57), and FASCIA read it for the whole session. L2_REFRESH: after the first full copy, 32 of its 621 words are copied
+# again every block while READY holds (all of them every 21 blocks, 14 ms), so any stale or overwritten copy heals
+# itself; about 32 DDR reads a block. False: the copy once (0.62-t1..t2)
+L2_REFRESH = True
+L2_CHUNK = 32
 FAST_GLUE = True          # 2026-12-16 (fascia-lean stage 3): B's input, ob_prev, the output sum and the DC block as register loops (bit for bit)
 STRIKE_DEFER = False
 FSC_FIRST = True          # 2026-12-16 (fascia-lean): the walk's machine test asks FASCIA first
@@ -5184,9 +5192,42 @@ def tables_l2_copy(p) -> None:
             p.loop_par(13, n, lambda: p.ldpost(0, 4), one=14, tail=("st", 1, 0))
         p.iconst(0, _SM.TABLE_MAGIC)
         p.st(flag, 0)
+    n0c = -(-TABLE_WORDS // L2_CHUNK)
+    n1c = -(-SIN_WORDS // L2_CHUNK)
+    kw = flag + 4                              # the refresh's next chunk, 0 .. n0c + n1c - 1 (zero-loaded L2)
+    assert kw + 4 <= _dsp.SMP_TABLES_L2_END and TABLE_WORDS >= L2_CHUNK and SIN_WORDS >= L2_CHUNK
+
+    def refresh():
+        p.ld(0, kw)
+        p.iconst(13, n0c + n1c)
+        p.if_(0, "GE", 13, lambda: p.iconst(0, 0), kind="i")
+        p.iconst(13, 1)
+        p.iop(14, 13, "+", 0)
+        p.iconst(13, n0c + n1c)
+        p.if_(14, "GE", 13, lambda: p.iconst(14, 0), kind="i")
+        p.st(kw, 14)
+
+        def chunk(src, dst, words, first):
+            p.iconst(13, -first)
+            p.iop(13, 13, "+", 0)              # the chunk in its region
+            p.lsh(13, 13, 5 if L2_CHUNK == 32 else None)
+            p.iconst(14, words - L2_CHUNK)
+            p.iop(13, 14, "MIN", 13)           # its first word (the last chunk ends at the region's end)
+            p.lsh(13, 13, 2)
+            p.iconst(14, src)
+            p.iop(14, 14, "+", 13)
+            p.seti(4, 14)
+            p.iconst(14, dst)
+            p.iop(14, 14, "+", 13)
+            p.seti(1, 14)
+        p.iconst(13, n0c)
+        p.if_(0, "LT", 13, lambda: chunk(_dsp.FSC_TABLES_DDR, _dsp.FSC_TABLES_L2, TABLE_WORDS, 0),
+              lambda: chunk(_dsp.SHFT_TABLES_DDR + at["sin"], _dsp.FSC_TABLES_L2 + 4 * TABLE_WORDS, SIN_WORDS, n0c),
+              kind="i")
+        p.loop_par(13, L2_CHUNK, lambda: p.ldpost(0, 4), one=14, tail=("st", 1, 0))
     p.ld(0, flag)
     p.iconst(13, _SM.TABLE_MAGIC)
-    p.if_(0, "NE", 13, copy, kind="i")
+    p.if_(0, "NE", 13, copy, refresh if L2_REFRESH else None, kind="i")
 
 
 def off(g: FP) -> None:

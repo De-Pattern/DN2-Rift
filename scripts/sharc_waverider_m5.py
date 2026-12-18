@@ -936,6 +936,8 @@ def main(argv=None):
                                 lambda: step_f23(warm(), sound, machines)),
                                ("fsingle", "a tester's unit (2026-12-11): one FASCIA track, VOICES 1, a note every 8 blocks at a unit-like entry and tail: every note starts where the frame has room for it under HARD; our part ends by P - TAIL (v0.58)",
                                 lambda: step_fsingle(warm(), sound, machines)),
+                               ("l2stale", "0.62-t1 LEAN on a tester's unit (2026-12-18): FASCIA silent, every other machine fine. FASCIA's L2 table copy taken from stale DDR on a warm restart (READY still set by the firmware before; the sine zero until block 4), then overwritten at block 40: with fascia.program.L2_REFRESH every note after is heard (0.62-t1's copy once: none). Control: nothing stale",
+                                lambda: step_l2stale(init, sound, machines)),
                                ("fretrig", "the auditor's F79/F83 (2026-12-17): a vibraphone line, VOICES 1, a note every 16 blocks at the owner's unit's K 1.28 and tail 348,000, ENTRY 166,000 then 180,000 from block 30: every note starts, our part ends by P - TAIL",
                                 lambda: step_fretrig(warm(), sound, machines)),
                                ("fwhole", "the auditor's F45 (v0.59): a held FASCIA note whose WHOLE is once too high for the frame (poked to 250,000) sounds again within 64 blocks; our part ends by P - TAIL",
@@ -6365,6 +6367,64 @@ def step_fretrig(init, sound, machines) -> dict:
 
 
 PAIR_PAUSES = True   # fsingle's pair: a pause per snare strike allowed (perf/fascia-lean, 2026-12-17); False: one lag only
+
+
+def step_l2stale(init, sound, machines) -> dict:
+    """0.62-t1 LEAN (a tester's unit, 2026-12-18): FASCIA silent while every other machine plays. fascia.program's L2_TABLES
+    copies FASCIA's tables and the walk's sine from DDR into L2 once, on the first block READY holds TABLE_MAGIC, and never
+    again. On a warm restart READY's magic is still in DDR from the firmware before, so that first copy is taken from what
+    that firmware left (the sine was not over the link before v0.57: here, zeros), before this firmware's link sends its
+    own. Cold start (the snapshot's image: the L2 flag zero), READY set, the sine's DDR words zeroed until block 4 and
+    right from then (a warm restart); at block 40 the L2 copy's sine zeroed (anything overwriting the copy); a
+    vibraphone on track 0 struck at blocks 30, 36 and 66. Each note must be heard (a block with a sample over 1e-4 within
+    its first three blocks): fascia.program.L2_REFRESH copies the whole table again within 21 blocks. On 0.62-t1's copy
+    once, no note is heard. Control: the sine right from the start, nothing overwritten (every note heard)."""
+    from dnfw.shft import live as SL_
+    from dnfw.fascia import program as FPg
+    _, at = SL_.tables_bytes()
+    sin_ddr = dsp.SHFT_TABLES_DDR + at["sin"]
+    shipped = dsp.link_tables()
+    off = sin_ddr - dsp.LINK_TABLES_DDR
+    good = [struct.unpack_from("<I", shipped, off + 4 * k)[0] for k in range(FPg.SIN_WORDS)]
+    vib = (fsc_audition()["03_vibraphone"][0], 67.0, 1.0)
+    nb, strikes = 72, (30, 36, 66)
+    l2_sin = FPg.layout().sin if hasattr(FPg.layout(), "sin") else dsp.FSC_TABLES_L2 + 4 * FPg.TABLE_WORDS
+
+    def run(stale):
+        b_now = {"b": 0}
+
+        def at_perc(r):
+            b = b_now["b"]
+            if stale and b == 0:
+                for k in range(FPg.SIN_WORDS):
+                    m2.poke(r.state, sin_ddr + 4 * k, 0)
+            elif stale and b == 4:
+                for k in range(FPg.SIN_WORDS):
+                    m2.poke(r.state, sin_ddr + 4 * k, good[k])
+            elif stale and b == 40:
+                for k in range(FPg.SIN_WORDS):
+                    m2.poke(r.state, l2_sin + 4 * k, 0)
+
+        def fb(b):
+            b_now["b"] = b
+            return fsc_frame(sound, machines, {0: vib}, trig=(0,) if b in strikes else ())
+        rr = run_blocks(init, fb, nb, extra_hooks={dsp.PERC_SW: at_perc})
+        f_ = rr.get("fsc", [])
+
+        def pk(b):
+            return V.peak(list(f_[b][0]["out"])) if b < len(f_) and 0 in f_[b] and f_[b][0]["out"] else 0.0
+        heard = [any(pk(b) > 1e-4 for b in range(s_, min(s_ + 3, nb))) for s_ in strikes]
+        flag = m2.word(rr["state"].state, FPg.l2_tables_flag()) if rr.get("state") is not None else None
+        return rr["ok"], heard, flag
+    ok_s, heard_s, flag_s = run(True)
+    ok_c, heard_c, flag_c = run(False)
+    print(f"    l2stale: stale sine until block 4: heard {heard_s} (flag {flag_s}); control: heard {heard_c}", flush=True)
+    checks = {
+        "every block returns": ok_s and ok_c,
+        "control: every note heard (the sine right from the start)": all(heard_c),
+        "every note heard though the first walk saw a stale sine (a warm restart from older firmware) and the copy was overwritten at block 40": all(heard_s),
+    }
+    return {"ok": all(checks.values()), "checks": checks, "heard": heard_s, "heard_control": heard_c}
 
 
 def step_fsingle(init, sound, machines) -> dict:
