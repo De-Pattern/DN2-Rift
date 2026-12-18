@@ -275,6 +275,10 @@ RUN = LASTS + 0x80
 # guard_expect read this block, for gafters. False: v0.53's table alone
 STRIKE_EXPECT = True
 JSEED_DOWN = True                # v0.61: a refused, unmeasured JUNCTION strike seeds its record (see skipped())
+JFALL = True                     # v0.62 (the auditor's F86, report 37, its trial E in two instructions): a refused
+                                 # JUNCTION strike's MEASURED record falls by an eighth each block it is refused, so the
+                                 # cold first strike's measure no longer refuses every later hit (SAFE: a HAT played its
+                                 # first hit and then none from ENTRY ~138,000). False: v0.61's record, left as it is
 JSEED_STRUCK = True              # REVIEW-v0.61 J-B1: only on a block that strikes the slot (JTYPE is its own only then)
 STRIKE = LASTS + 0xC0
 # RIFT v0.58 (the Stability Auditor's F30 (3), F34): FASCIA's strikes kept in STRIKE[t] too, under its own tag (FTAG, above
@@ -1824,8 +1828,17 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
                 p.ldi(9, 0, 4)
                 p.iconst(13, STRIKE_COST)
                 p.iop(13, 9, "AND", 13)
-                p.iconst(12, 2)
-                p.if_(13, "LT", 12, lambda: (p.inc(9), p.sti(0, 4, 9)), kind="i")
+                if JFALL:
+                    # F86: a measure (cost >= 8) falls by cost >> 3; a seed (1, 2) has cost >> 3 = 0, so its path is
+                    # v0.61's (no borrow: cost - cost >> 3 >= 0 stays in the cost bits); the store is unconditional
+                    p.lsh(12, 13, -3)
+                    p.iop(9, 9, "-", 12)
+                    p.iconst(12, 2)
+                    p.if_(13, "LT", 12, lambda: p.inc(9), kind="i")
+                    p.sti(0, 4, 9)
+                else:
+                    p.iconst(12, 2)
+                    p.if_(13, "LT", 12, lambda: (p.inc(9), p.sti(0, 4, 9)), kind="i")
             p.if_(9, "NE", 13, seed, step, kind="i")
         if not JSEED_STRUCK:                   # (v0.61 as first built: any block it is left out; REVIEW-v0.61 J-B1's control)
             p.ld(10, GSTAMP)

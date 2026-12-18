@@ -738,7 +738,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jlumbre")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jlumbre,jhatk")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -1018,6 +1018,8 @@ def main(argv=None):
                                 lambda: step_rprof(warm(), sound, machines)),
                                ("jlumbre", "v0.61 (a tester's report; REVIEW-v0.61 T-B1): KICK and SNARE at his unit's entry and tail, a busy moment between: the SNARE's table is lowered by refused hits and every hit starts; control: seeds cleared, the SNARE never starts",
                                 lambda: step_jlumbre(warm(), sound, machines)),
+                               ("jhatk", "v0.62 (the auditor's F86): a JUNCTION HAT at ENTRY 150,000 and a CYMBAL at 130,000, K 1.28, TAIL 348,000, SAFE: every hit starts, the third and fourth on time; control: v0.61's record, the first hit only",
+                                lambda: step_jhatk(warm(), sound, machines)),
                                ("fprof", "2026-12-15 (a probe, not a gate step): where a FASCIA voice's cycles go, by routine (instructions, L2, DDR)",
                                 lambda: step_fprof(warm(), sound, machines)),
                                ("sanitize", "no block leaves our code not finite or past 64: zeroed, the voice afresh (RIFT v0.18)",
@@ -6835,6 +6837,88 @@ def step_jlumbre(init, sound, machines) -> dict:
     for k, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": {}}
+
+def step_jhatk(init, sound, machines) -> dict:
+    """v0.62 (the Stability Auditor's F86, report 37; the hats' and cymbals' glitch): one JUNCTION track at its panel,
+    a hit every 16 blocks (blocks 2, 18, 34, 50), 56 blocks, the owner's K 1.28 and TAIL 348,000, SAFE. v0.61's record
+    let the first hit in on its seed and then asked every later hit 1.25 x the cold first strike's measure, which a
+    refusal never lowered: HAT at ENTRY 150,000 and CYMBAL at 130,000 played the first hit and then none. With
+    guard.JFALL a refused strike's measured record falls an eighth a block. A hit starts on the first block within 5 of
+    its trigger after which the slot's STRIKE record holds a new measure (a strike that runs is measured; a refused one
+    steps its seed or falls by an eighth) and the track is heard ("heard" alone counts the old ring; a noisy hat's
+    block peaks show no onset). Checks, each type: every hit starts, the third and fourth within one block of their trigger, and our part
+    ends by P - TAIL on every block. The control (HAT 150,000, each block's fall undone: v0.61's record): one hit of 4."""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    from dnfw.junction import bench as DB
+    P, K, TAILP, nb = 666_667, 1.28, 348_000, 56
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    hits = (2, 18, 34, 50)
+
+    def run(kind, E, control=False):
+        b_now = {"b": 0}
+        ends, prev, words = [], {"w": None}, []
+
+        def clock(r):
+            base = (b_now["b"] + 1) * P
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r):
+            if b_now["b"] > 0:
+                ends.append(((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF))
+            m2.poke(r.state, G.TAIL, TAILP)
+            base = (b_now["b"] + 1) * P
+            m2.poke(r.state, G.MARK0, (base - E) & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, SMg.SETS_MAGIC)
+            m2.poke(r.state, sets + 4, 0)          # SAFE
+            w = m2.word(r.state, G.STRIKE) or 0
+            words.append(w)                        # words[b]: the record after block b - 1
+            p_ = prev["w"]
+            if control and p_ is not None and (w & ~G.STRIKE_COST) == (p_ & ~G.STRIKE_COST):
+                c, pc = w & G.STRIKE_COST, p_ & G.STRIKE_COST
+                if pc >= 8 and c == pc - (pc >> 3):    # the fall of one refused block: undone (v0.61's record)
+                    m2.poke(r.state, G.STRIKE, p_)
+                    w = p_
+            prev["w"] = w
+        hooks = {dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+
+        def fb(b):
+            b_now["b"] = b
+            return dd_frame(sound, machines, {0: (DB.panel_knobs(kind), 55.0)}, trig=(0,) if b in hits else ())
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        rr.pop("state", None)
+        pk = [(V.peak(rr["fsc"][b][0]["out"]) if (b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b]) else 0.0) for b in range(nb)]
+        def ran(b):                                # a strike ran in block b: the record after it a new measure
+            if b + 1 >= len(words):
+                return False
+            c0, c1 = words[b] & G.STRIKE_COST, words[b + 1] & G.STRIKE_COST
+            return c1 >= 8 and c1 != c0 and c1 != c0 - (c0 >> 3)
+        late = {}
+        for h in hits:
+            late[h] = next((b - h for b in range(h, min(h + 6, nb)) if ran(b) and pk[b] > 1e-5), None)
+        worst = max(ends) if ends else None
+        if os.environ.get("JHATK_RECORD"):
+            print("    record " + " ".join(f"{b}:{w & G.STRIKE_COST}" for b, w in enumerate(words)), flush=True)
+        print(f"    jhatk {kind} {E}{' control' if control else ''}: {''.join('h' if x > 1e-5 else '.' for x in pk)}"
+              f"  late {late}  worst end {worst} (limit {P - TAILP})", flush=True)
+        return rr["ok"], late, worst
+    checks = {}
+    for kind, E in (("HAT", 150_000), ("CYMBAL", 130_000)):
+        ok, late, worst = run(kind, E)
+        n = sum(v is not None for v in late.values())
+        checks[f"{kind} {E}: every hit starts ({n} of {len(hits)})"] = ok and n == len(hits)
+        checks[f"{kind} {E}: the third and fourth within one block of their trigger ({late[hits[2]]}, {late[hits[3]]})"] = all(late[h] is not None and late[h] <= 1 for h in hits[2:])
+        checks[f"{kind} {E}: our part ends by P - TAIL on every block (worst {worst})"] = worst is not None and worst <= P - TAILP
+    ok, late, worst = run("HAT", 150_000, control=True)
+    n = sum(v is not None for v in late.values())
+    checks[f"control (HAT 150,000, the fall undone: v0.61's record): one hit of {len(hits)} starts ({n})"] = ok and n == 1
+    for k, v in checks.items():
+        print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "numbers": {}}
+
 
 def step_drel(init, sound, machines) -> dict:
     """v0.59 (the Stability Auditor's F51: no gate scene released a drum, so STEAL_RELEASED on JUNCTION and KEPT_OFF beside
