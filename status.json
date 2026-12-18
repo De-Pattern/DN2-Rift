@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-18T18:51:26+00:00",
+ "updated": "2026-12-18T18:53:45+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t2, source 6945076).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 43,
    "total": 75,
    "frac": 0.573,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "overlays let go (ColdFire): the sample list lets go when another track is active; YES on a SLICE page a",
@@ -15,7 +15,7 @@
     "stock NAME screen: NO, and its fallback (ColdFire): the stock NAME screen opens on TRIM's YES and its N",
     "SLICE menus and SLICES keys (ColdFire): menu, grid dialog and editor drawn; RIGHT picks slice 2, E move"
    ],
-   "log_written": "13:44"
+   "log_written": "13:53"
   }
  ]
 }
