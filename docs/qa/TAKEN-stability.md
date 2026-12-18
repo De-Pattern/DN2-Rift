@@ -300,3 +300,10 @@ fascia, dcrush, dstrike, dkept, dstress, junction, drel, dhold, dtail, fwhole, f
 | F82 a slot's first FASCIA strike asked against the halfway line | **taken** (`F82_FLOOR_HARD`, trial B): the five instructions after the choice, so the floor is asked against HARD as a record is. 0 bytes | the report's runs: first note starts to about 177,600 (from 166,400) |
 | Poke rows (FSTRUCKW recovers in a block; a STRIKE poked to 200,000 refuses a light patch at 180,000 while the load stays) | noted; the second is F82's edge reached another way, for stage 2 | |
 | fstress B at 0.795 (0.797 on t2) | noted: the margin is thin; any instruction on a met block's path must be paid back there | |
+
+## Report 36 (2026-12-17 19:47 ET firing; decided 2026-12-17 22:30 ET, on `perf/fascia-lean-t2`)
+
+| item | decision | why |
+|---|---|---|
+| Report 35's F84 sentence ("a first note and a capped record still get 24,667") | noted, corrected by the auditor | |
+| F85 on OFF a FASCIA strike is asked nothing (the raise unreachable) | **taken, way 1** (trial C): `_mask_only`'s FASCIA branch is R11 = R9 & GMASK; R9 = min(R9, R11); the dead raise out (-20 bytes); FSC_FIRST back on. OFF asks a FASCIA strike nothing and its in-voice deadline holds the frame (every OFF row ends inside it). The heavy-patch rows on OFF (a strike that cannot fit cut each block until the next note) are F50's, for stage 2 | way 2 needs 12-20 bytes in gbefore the span does not have; fascia.asm 162,546 (14 free) |

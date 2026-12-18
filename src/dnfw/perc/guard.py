@@ -473,10 +473,12 @@ def _mask_only(p, floor: int = FLOOR, raise_off: bool = True) -> None:
         # min(what SAFE would ask, floor - P/8), never more than SAFE; elsewhere OFF asks nothing. R11 = the masked
         # expectation (R9 itself on SAFE and LOOSE, 0 on OFF), raised on OFF's trigger block; then R9 = min(R9, R11):
         # SAFE's R9, OFF's 0 or its raise. Expectations are never negative)
-        off = max(floor - OFF_MARGIN, 0)
+        # (the auditor's F85, report 36: on OFF, gbefore's _floor_after_mode has already masked the strike's floor and
+        # own() copied it: R9 is 0 less (HARD - LIMIT) / 2 here, so the raise could never be reached. Taken as what it
+        # is (report 36's trial C, way 1): OFF asks a FASCIA strike nothing; its in-voice deadline holds the frame
+        # (QA B1's rule). R9 = min(R9, R9 & GMASK): SAFE's R9; OFF's at most 0)
         p.ld(11, GMASK)
         p.iop(11, 9, "AND", 11)
-        p.ifz(10, "NE", lambda: p.ifz(11, "EQ", lambda: p.iconst(11, off)))
         p.iop(9, 9, "MIN", 11)
         return
     p.ld(11, GMASK)

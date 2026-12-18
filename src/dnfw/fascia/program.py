@@ -497,7 +497,7 @@ INC_ONE = True            # 2026-12-16 (fascia-lean): Rd = R<1> + Rb as `Rd = Rb
 L2_TABLES = True          # 2026-12-16 (fascia-lean stage 4): FASCIA's tables and the walk's sine read from an L2 copy (dsp.FSC_TABLES_L2), not DDR
 FAST_GLUE = True          # 2026-12-16 (fascia-lean stage 3): B's input, ob_prev, the output sum and the DC block as register loops (bit for bit)
 STRIKE_DEFER = False
-FSC_FIRST = False         # 2026-12-16 (fascia-lean): the walk's machine test asks FASCIA first
+FSC_FIRST = True          # 2026-12-16 (fascia-lean): the walk's machine test asks FASCIA first
 DEAD_SKIP = True          # 2026-12-16 (fascia-lean; fstress at K 3): a voice past the deadline skips BUZZ, body B, the flushes,
                           # the click, the DC block and the level guard (died() replaces its Z); off: v0.61's walk       # 2026-12-16 (fascia-lean; runner fstress at K 3): a strike past the deadline, before or after its set-up, waits a block
 FAST_STRIKE_RNG = True    # 2026-12-16: and its contact noise's xorshift in R11 (no leaf, no L2 word a draw)
