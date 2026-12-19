@@ -494,7 +494,10 @@ DEAD_RESUME = True        # RIFT v0.51 (the v0.50 review's T-B3): a voice the de
 DEADLINE = True           # RIFT v0.50: past guard.HARD the modes stop and the voice fades out and ends (emit only)
 LEAN = True               # 2026-12-16 (docs/stability/fascia-lean.md): staggered slow coefficients (live.LEAN); False: today's, bit for bit
 INC_ONE = True            # 2026-12-16 (fascia-lean): Rd = R<1> + Rb as `Rd = Rb + 1` (FP.iop), fewer and shorter instructions
-L2_TABLES = True          # 2026-12-16 (fascia-lean stage 4): FASCIA's tables and the walk's sine read from an L2 copy (dsp.FSC_TABLES_L2), not DDR
+L2_TABLES = False         # 2026-12-16 (fascia-lean stage 4): FASCIA's tables and the walk's sine read from an L2 copy (dsp.FSC_TABLES_L2), not DDR
+# 0.62-t3 (the owner's hold, 2026-12-18): OFF. A tester's unit had FASCIA silent on 0.62-t1 (L2_TABLES on) and sounding on
+# v0.61 (off); the emulator cannot show why (stale copy covered by L2_REFRESH, no uninitialized read, the copy room
+# zero-loaded). Off puts FASCIA's table reads back on v0.61's path: fstress A 0.517 B 0.795, as on; fascia.asm 160,880
 # 0.62-t3 (a tester's unit on 0.62-t1 LEAN, 2026-12-18: FASCIA silent, every other machine fine; runner `l2stale`): the L2
 # copy was taken once, on the first block READY held its magic, and never again. On a warm restart READY's magic is
 # still in DDR from the firmware before, so that copy could be of what it left (the walk's sine joined the link in
