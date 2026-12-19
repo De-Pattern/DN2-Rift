@@ -407,3 +407,7 @@ and its estimate against its cost (lsoak now prints each block past the line), t
   is read after samples 8, 16 and 24 only: a strike's setup before its samples (coefficients, tables) is not under it.
   For the auditor (fired with SILT's change): which of these, and whether P - TAIL on the unit's figures is the line
   the guard should hold or the deadline's 0.75.
+- (19:05) Lead 1 tested and **ruled out**: FKEPT_HALF off (a trial, not kept), seed 1's blocks 0..100: the same three
+  blocks past the line, 338,802 / 334,234 / 338,832 (block 20 worse). Every over-line end sits 15,000-20,000 past
+  P - TAIL whatever machine struck: the question is where the guard's limit and the deadline sit against P - TAIL on
+  the unit's figures (TAIL 348,000), not one machine's estimate. Asked of the auditor (fired 18:50 with 306447c6).
