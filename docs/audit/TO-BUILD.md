@@ -9,6 +9,12 @@ text: `STABILITY-AUDIT.md`, the forty-third report; runs `docs/audit/data/r43_*`
 (`--retrig`, `--kind`), `scripts/audit_lsoak_rest.py`, `scripts/audit_retrig_step.py`. No unit risk. One two-minute
 listen for the owner (his to-do doc, item 24).
 
+**`wip/f3` moved to `ef1a4460` while this pass ran** (`258670ac`, D1: STEAL_HELD on, narrowed). Everything below is on
+`a2a33754`. A second, short pass fired at 14:53 ET read the new commits without measuring and left its notes and two
+questions (N1, N2) in `docs/audit/NOTE-258670ac-d1-narrowing-read-2026-12-19.md`. One link to this report: with
+STEAL_HELD on a held voice is stolen too, so F97's wait (a stolen voice asked and refused until the frame has room
+to rest it) now applies to held voices as well; not measured on `258670ac`.
+
 **Your ports (`a2a33754`).** F93 is trial K to the line and measures as the trial did (the snare struck again on
 block 3 at 0.52119; three bells; guardmark's scene; `fcut` and `l2unready` pass here). Also run now: GUARD OFF
 strikes the cut snare again whole; a VOICES-1 retrigger whose strike is cut is struck again whole a block later.
