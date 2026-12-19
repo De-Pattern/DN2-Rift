@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19T20:32:03+00:00",
+ "updated": "2026-12-19T20:34:22+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t3, source 731a9dd).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 65,
    "total": 75,
    "frac": 0.867,
-   "status": "running: coupled_mute",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "FLEX buffers played by a ONESHOT track, on both processors (coupled): on the ColdFire and the DSP toget",
@@ -15,7 +15,7 @@
     "TEMPO + YES on a slice track is stock's (ColdFire): TEMPO + YES is stock's (no slice menu); a plain YES",
     "keys first: a steady stream of key presses starves no poll (ColdFire): 300 key items sent, 300 received"
    ],
-   "log_written": "15:19"
+   "log_written": "15:32"
   }
  ]
 }
