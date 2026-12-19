@@ -262,6 +262,7 @@ EMU = (("meter", "DSP load meter (ColdFire)"),
        ("tunerec", "microtuning: each project's tuning record (ColdFire)"),
        ("slicefine", "SLICE editor: live edits, zero-crossing snap, deep zoom, a played slice picked (ColdFire)"),
        ("thres", "THRES on both processors (coupled)"),
+       ("rstrtplay", "R.STRT PLAY: a take starts at the PLAY press, on both processors (coupled)"),
        ("flex", "FLEX: a recorder trig's take played by a note, on both processors (coupled)"),
        ("flexplay", "FLEX buffers played by a ONESHOT track, on both processors (coupled)"),
        ("flexlag", "FLEX: a take plays back on the step, the sequencer's own notes, on both processors (coupled)"),
@@ -4741,6 +4742,24 @@ def main() -> int:
                           f"while armed, it starts without a new ARM")
         later("thres", "THRES on both processors (coupled)", "THRES on both processors (coupled)",
               [th_cmd, sorted(EMU_ENV.items())], th_body)
+
+        # 2026-12-19 (the owner, Q-R-29: a PLAY take starts at the PLAY press, as the Digitakt): R.STRT PLAY, R.LEN 1,
+        # ARM, PLAY; the pattern's own notes kept from the DSP until ours at period 40: the take starts within 20
+        # periods of PLAY (rec.c REC_PLAY_PRESS's CMD_GO, sampler.program.PLAY_GO), ends at R.LEN, never again
+        rp_js = work / "rstrtplay.json"
+        rp_cmd = [a.coupled_py, "-u", "scripts/emu_coupled_rstrt.py", "--build", a.build, "--stock", a.stock,
+                  "--snapshot", snap, "--rlen", "1", "--press", "--json", rp_js]
+
+        def rp_body(tdir):
+            rc, out = run("rstrtplay coupled", rp_cmd, logs, env=EMU_ENV, trace=tdir)
+            last = out.strip().splitlines()[-1] if out.strip() else ""
+            if rc != 0 or not last.startswith("PASS"):
+                return False, out[-900:]
+            return True, ("on the ColdFire and the DSP together: a take armed on R.STRT PLAY starts at the PLAY press "
+                          "(no note yet), ends at R.LEN 1, and does not start again")
+        later("rstrtplay", "R.STRT PLAY: a take starts at the PLAY press, on both processors (coupled)",
+              "R.STRT PLAY: a take starts at the PLAY press, on both processors (coupled)",
+              [rp_cmd, sorted(EMU_ENV.items())], rp_body)
 
         # v0.49 FLEX on the coupled emulator (emu_coupled.py: the ColdFire and the DSP together): a
         # one-shot recorder trig on step 1 placed with [TRIG 1] on FLEX REC, PLAY, the DSP's take into
