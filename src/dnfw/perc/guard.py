@@ -139,6 +139,7 @@ TAIL_RAW = True
 # level dip ends a tail only on a frame that was already dropping voices. Both words checked free (test_guard_words).
 QUIET_N = GUARD + 0x34
 SKIPS_PREV = GUARD + 0x38
+LASTBITS = GUARD + 0x3C          # 2026-12-19 (STEAL_HELD_OTHER): the trigger bits of the last block a slot was struck (keep_triggers)
 # DN2 mk2's F28 (its stability audit, 2026-12-14; RIFT 0.62-t3): page_slip.asm counts the audio task's skipped passes
 # (each a block lost to a frame's overrun), cumulative. 0x2DE130: the one word of the guard range no code named
 # (test_guard_words; idle_load/block_count/entry_mark's asm checked by hand: 0x2de134/138/13c are theirs)
@@ -264,7 +265,10 @@ STEAL_RELEASED = 2                # v0.59 budget stage 2: a released voice left 
 # 2026-12-18 (the voice budget's stage 2, the owner's open D1): True, a HELD voice left out STEAL_RELEASED blocks in a
 # row while notes are struck is stolen too (the oldest, as the walk is newest first: a hardware synth's voice steal);
 # False, only a released one (v0.59..: a held voice is thinned, never ended). One switch; the owner's answer picks it
-STEAL_HELD = False
+STEAL_HELD = True
+STEAL_HELD_OTHER = True           # 2026-12-19 (guardmark's STEAL with STEAL_HELD on: one held bell, no other note, stolen 2 blocks
+# after its own strike): a HELD voice is stolen only when the last strike block struck another slot (LASTBITS is not this
+# slot's bit alone): a NEW note needs the room (the owner's D1 as asked). A released voice: as before. False: any strike
 STEAL_SHORT = 3                   # (2 stopped a HAT that could play on with one faded block: dcrush K3)
 # RIFT v0.48: each slot's last sample (its block's last word, written after every block a SHORT_STAMPS voice runs), so a
 # left-out block can fade from it: the slot's buffer does not keep it from one block to the next
@@ -351,7 +355,10 @@ def keep_triggers(p, trig_word: int) -> None:
     p.st(KEPT, 0)
     if REST_HOLD:                              # RIFT v0.55: this block's strikes, and whether any came lately (the rest's test)
         p.lsh(1, 1, -16)                       # (REVIEW-v0.55 T-C1: TRIGNOW no longer kept: nothing read it)
-        p.ifz(1, "NE", lambda: (p.ld(0, BLOCKS), p.st(LASTSTRIKE, 0)))
+        if STEAL_HELD and STEAL_HELD_OTHER:
+            p.ifz(1, "NE", lambda: (p.ld(0, BLOCKS), p.st(LASTSTRIKE, 0), p.st(LASTBITS, 1)))
+        else:
+            p.ifz(1, "NE", lambda: (p.ld(0, BLOCKS), p.st(LASTSTRIKE, 0)))
         p.ld(0, BLOCKS)                        # TRIGPREV: struck within STRIKE_QUIET blocks (once a block, here, so the
         p.ld(1, LASTSTRIKE)                    # leaf's test is a word: fascia.asm's room)
         p.iop(0, 0, "-", 1)
@@ -1728,7 +1735,7 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
                 # next note, so its time goes to the new notes for good instead of returning after REST_HOLD. A held
                 # voice is never stolen here (the owner's D1, open: whether a new note may take a held one)
                 def lately():
-                    if STEAL_HELD:             # (D1 yes: any voice, held or released)
+                    if STEAL_HELD and not STEAL_HELD_OTHER:   # (D1 yes: any voice, held or released)
                         p.iconst(12, STEAL_RELEASED)
                         p.iop(10, 10, "MIN", 12)
                         return
@@ -1739,7 +1746,19 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
                     p.seti(4, 11)
                     p.ldi(11, 0, 4, "RELEASED: its note-off came, no note since")
                     p.iconst(12, STEAL_RELEASED)
-                    p.ifz(11, "NE", lambda: p.iop(10, 10, "MIN", 12))
+                    if STEAL_HELD and STEAL_HELD_OTHER:
+                        # (D1 yes, 2026-12-19) held: stolen as a released one when the last strike struck another slot
+                        def held():
+                            p.ld(11, t_word)
+                            p.iconst(12, 1)
+                            p.e("R12 = LSHIFT R12 BY R11;")
+                            if p.run:
+                                p.setR(12, (1 << (p.r[11] & 31)) & 0xFFFFFFFF)
+                            p.ld(11, LASTBITS)
+                            p.if_(11, "NE", 12, lambda: (p.iconst(12, STEAL_RELEASED), p.iop(10, 10, "MIN", 12)), kind="i")
+                        p.ifz(11, "NE", lambda: p.iop(10, 10, "MIN", 12), held)
+                    else:
+                        p.ifz(11, "NE", lambda: p.iop(10, 10, "MIN", 12))
                 p.ld(11, TRIGPREV)
                 p.ifz(11, "LE", lately)
                 # (before the SHORT_STAMPS override, which sets STEAL_SHORT after it: a released SILT or JUNCTION

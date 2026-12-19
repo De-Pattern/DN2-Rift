@@ -44,6 +44,10 @@ def main() -> int:
     p.add_argument("--rlen", type=int, default=1)
     p.add_argument("--no-play", action="store_true", help="arm and note without pressing PLAY")
     p.add_argument("--json", default=None)
+    p.add_argument("--press", action="store_true",
+                   help="2026-12-19 (Q-R-29, the owner: a PLAY take starts at the PLAY press): the pattern's own trigs are "
+                        "kept from the DSP until our note at NOTE_AT; the take must start within 20 periods (~13 ms) of PLAY "
+                        "(rec.c REC_PLAY_PRESS, sampler.program.PLAY_GO), not at the note")
     a = p.parse_args()
     lay = json.loads(pathlib.Path(a.layout).read_text())["layout"]
     from dnfw.perc import program as PP                          # noqa: PLC0415
@@ -92,9 +96,11 @@ def main() -> int:
     note = {"on": False}
 
     def at_dispatch(r, cc):
+        w = cc.M.m2.word(r.state, PP.TRIG_WORD) or 0
         if note["on"]:
-            w = cc.M.m2.word(r.state, PP.TRIG_WORD) or 0
             cc.M.m2.poke(r.state, PP.TRIG_WORD, w | 1 << 16)
+        elif a.press:                                             # (--press) no note reaches the DSP before ours
+            cc.M.m2.poke(r.state, PP.TRIG_WORD, w & 0xFFFF)
     c.taps[c.M.m3.DISPATCH] = at_dispatch
 
     c.machine.pc = c.panel.panelin.encoder(c.machine.m, c.panel.profile, 7, 1)     # H right: ARM
@@ -140,6 +146,10 @@ def main() -> int:
     # before ours at NOTE_AT; measured 2026-11-12, period 1)
     if not link("3. the take starts on a note after PLAY", started is not None,
                 f"recording from period {started} (ours at {NOTE_AT})"):
+        return done()
+    if a.press and not link("3b. it starts at the PLAY press, not at the note",
+                            started is not None and started < 20 and started < NOTE_AT,   # (measured 2026-12-19: 12, ~8 ms: rec_poll + the link's command)
+                            f"recording from period {started} after PLAY (the note at {NOTE_AT})"):
         return done()
     got = rep["numbers"].get("frames_at_end")
     if not link("4. it ends at R.LEN", ended is not None and got is not None and abs(got - want) <= 64,

@@ -45,6 +45,13 @@ typedef unsigned char u8;
 #define CMD_STOP 3
 #define CMD_MONITOR 4
 #define CMD_ARM_PLAY 5
+#define CMD_GO 11                               /* 2026-12-19 (Q-R-29): an armed R.STRT PLAY take starts now */
+/* 2026-12-19 (the owner, Q-R-29: "a PLAY take starts when you press PLAY, like the Digitakt"): a take armed on R.STRT
+ * PLAY starts the moment the sequencer starts (CMD_GO on its stopped-to-playing edge; the DSP's sampler.program.PLAY_GO),
+ * not on the first note a track plays. Armed while playing: the first note, as before. 0: v0.61's (the first note) */
+#ifndef REC_PLAY_PRESS
+#define REC_PLAY_PRESS 1
+#endif
 
 /* UI-queue items (16 bytes): type, then code, flags (keys) or index, delta (knobs) */
 #define IT_KEY 0
@@ -775,6 +782,17 @@ static void combo_poll(void)
 void rec_poll(void)
 {
     combo_poll();
+#if REC_PLAY_PRESS
+    {                                           /* (Q-R-29) PLAY pressed with a PLAY take armed: it starts here */
+        static int seq_was __attribute__((section(".data"))) = 1;
+        int seq_now = SEQ_PLAYING_B != 0;
+        if (seq_now && !seq_was && rec_rstrt && rec_state == 1) {
+            sent_seq = smp_command(CMD_GO, 0u, 0u, 0u, 0u);   /* only the command: the armed take's words stay */
+            sent_at = FRAMES;
+        }
+        seq_was = seq_now;
+    }
+#endif
     if (smp_fb_say && *(volatile u32 *)0x4058E8D4u - smp_fb_say_at >= 3000u) {
         smp_fb_say = 0;                         /* RIFT v0.37 (Y-B1): the word goes by itself */
         smp_overlay_dirty = 1;

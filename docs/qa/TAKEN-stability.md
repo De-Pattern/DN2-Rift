@@ -377,3 +377,14 @@ restarts drel's hits, and whether the floor's credit can reach 185,000 without i
 | F90 (lsoak at ENTRY 0 and the whole frame) | **taken for the next lsoak run**: ENTRY and TAIL at the unit's figures (runner only) | next |
 | report 41 section 3 (the stale-copy cause not excluded for the tester) | **agreed**; the question to the tester and the five-minute unit check go to the owner (bench TODO-owner). 0.62-t3 stays copy-off either way | bench |
 | report 40's trial I | still deferred (waits on D1, the owner's STEAL_HELD answer) | - |
+
+## 2026-12-19 (afternoon): the owner's D1 answer, and Q-R-29
+
+- **D1: STEAL_HELD on** (owner, 2026-12-19: "yes": a new note that does not fit may end the oldest *held* voice with
+  the short fade). `guard.STEAL_HELD = True`. Report 40 measured it (a held vibraphone beside HAT and KICK at ENTRY
+  150,000: stolen at block 12, every drum hit starts, worst end 273,907, KILLS 0). Its cosmetic note (SKIPS counts the
+  stolen slot for ~97 blocks) deferred: the FUNC line only. Report 40's trial I stays deferred to the next pass.
+- **Q-R-29: a PLAY take starts at the PLAY press** (owner, 2026-12-19). `rec.c` `REC_PLAY_PRESS` sends `CMD_GO` (11)
+  on the sequencer's stopped-to-playing edge while a take is armed on R.STRT PLAY; the DSP
+  (`sampler.program.PLAY_GO`) starts an armed PLAY take on it. Armed while already playing: the first note, as
+  before. Checked by `emu_coupled_rstrt.py --press` (the pattern's own notes kept from the DSP until ours).

@@ -80,6 +80,9 @@ DEC_WORDS = 12                            # a voice's decimator: 4 even inputs, 
 DEC_STRIDE = 4 * DEC_WORDS
 
 
+PLAY_GO = True   # 2026-12-19 (the owner, Q-R-29: a PLAY take starts at the PLAY press): CMD_GO starts an armed R.STRT PLAY take;
+                 # False: v0.61's (only the first note starts it; rec.c's REC_PLAY_PRESS 0 sends no CMD_GO)
+
 def tables_l2(p) -> None:
     """RIFT v0.49 (the owner, 2026-12-05: "free up cpu in any way you can"; DN2 mk2 v0.86's LEAN, ported): the DT2
     reader's coefficient table, read six taps a sample by every sample voice, out of DDR into L2 (dsp.SMP_TABLES_L2,
@@ -2275,6 +2278,18 @@ def recorder(p: Prog, L: Layout) -> None:
         p.ld(2, cmd + 4)
         p.iconst(12, SM.CMD_ARM_PLAY)
         p.if_(2, "EQ", 12, lambda: (start(1)(), p.iconst(7, 1), p.st(C["rmode"], 7)), kind="i")
+        if PLAY_GO:                           # 2026-12-19 (the owner, Q-R-29): rec.c's CMD_GO on PLAY's press: a take
+            def go():                         # armed on R.STRT PLAY (rst 1, rmode 1) starts now, as on_play's first note
+                p.ld(3, C["rst"])
+                p.iconst(12, 1)
+
+                def armed_play():
+                    p.ld(7, C["rmode"])
+                    p.if_(7, "EQ", 12, lambda: (p.iconst(0, 2), p.st(C["rst"], 0)), kind="i")
+                p.if_(3, "EQ", 12, armed_play, kind="i")
+            p.ld(2, cmd + 4)
+            p.iconst(12, SM.CMD_GO)
+            p.if_(2, "EQ", 12, go, kind="i")
         p.ld(2, cmd + 4)
         p.iconst(12, SM.CMD_NOW)
         p.if_(2, "EQ", 12, start(2), kind="i")
