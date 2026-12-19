@@ -168,3 +168,12 @@ fascia.asm 161,060 -> 161,040. ORGAN today: 16,990 -> 15,535 (-8.6 %).
 (test_organ_program's `test_the_tables_are_current_and_shipped` (its last line: FASCIA's tables before ORGAN's, true
 until v0.49 moved them) and `test_garbage_state_starts_clean` fail on the base tree too; that file is not in the
 gate's unit list (the runner's `organ` step is ORGAN's check). To fix separately.)
+
+## JUNCTION's profile (2026-12-19, the fresh-eyes lead 1; nothing changed)
+`FPROF_MACH=JUNCTION FPROF_JTYPE=CYMBAL FPROF_JHEAVY=1` (rprof's heavy panel): strike 92,436, ringing ~64,800 a block:
+`j_render` 51,000 (79 %), `recip` 7,168 (11 %: `sat()`'s x(27+x^2)/(27+9x^2), ~7 calls a sample, data-dependent: an
+exact division, bit-exact to the model, cannot leave the loop without a model change), the walk's glue 5,900.
+`FPROF_LINES=rt:j_render`: one loop (`wr_fs_loop_2787`, the networks' scattering, already register code) is 19,200
+instructions a block (600 a sample); its xorshift builds each XOR from three instructions because the stock corpus has
+no XOR form (dsl.xor). Next, if taken: a cheaper saturation behind a switch with a measured likeness (one RECIPS seed +
+one Newton step), or the scattering loop's per-junction loads hoisted. Not started: JUNCTION stays as it is for 0.62.
