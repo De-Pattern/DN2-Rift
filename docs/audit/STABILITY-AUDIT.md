@@ -8617,3 +8617,316 @@ already differs from it today.
 - **Next pass:** whatever answers this; if K is taken, its port checked with the scenes above plus a note-off
   between the cut and the second strike, and VOICES 2; `6d7366b6` and the fresh-eyes switches as they are turned on
   (each cheaper strike moves F93's band, so `audit_strikecut.py` on each); then report 40's list.
+
+# Forty-third report, 2026-12-19 afternoon (the scheduled 13:47 ET firing, no message): `a2a33754` checked (the ports of F91, F92, F93); the build session's question on lsoak's open CONTOUR case answered (it is a stolen voice waiting for room to take its rest, not the quiet count); F94 (a note-off between a cut strike and its second strike is lost); F95 (a retrigger's cut strike block steps to the old note's level: a click); F96 (STRATA and CONTOUR cut a sounding note dead on a retrigger: a step six times the note's own slew, by the model itself); F97 (a stolen slot is asked and refused every block); trial L (+10 bytes)
+
+**GUARD: SAFE on every table unless its row says otherwise** (`audit_strikecut.py --gmode 0`; OFF is `--gmode 2`).
+Tree: `wip/f3` at **`a2a33754`** (the newest commit of the working line; `perf/engines` is at `731a9dd5`, 0.62-t3's
+source, and `wip/f3` is built on it). Unit figures K 1.28, TAIL 348,000 (LIMIT 235,418, HARD 277,085) unless a row
+says otherwise. Runs: `docs/audit/data/r43_*`. Tools: `scripts/audit_strikecut.py` (new `--retrig`, `--kind`, the
+voice's `off` and `sat` words printed), new `scripts/audit_lsoak_rest.py`, new `scripts/audit_retrig_step.py`.
+**No unit risk in anything below.**
+
+No correction to an earlier report this pass.
+
+## 0. In short
+
+1. **`a2a33754` is trial K as I gave it, to the line, and behaves as the trial did** (section 1). The pair scene:
+   the snare is struck again on block 3 with its whole strike's peak (0.52119); three bells: the third's blocks to
+   the figure; guardmark's scene at K 3: the same slots. The runner's `fcut` and `l2unready` pass here (243 s). Two
+   things the trial had not been run for, run now: **GUARD OFF** also strikes the cut snare again whole (before: it
+   played without its strike block), and **a VOICES-1 retrigger whose strike is cut** is struck again whole on the
+   next block.
+2. **F91's port reads right** (section 2): the magic can only follow the tables; a load restarted in the middle
+   sends the zeros again. `READY_CLEARS` costs 5 cycles a block at K 1.28. Nothing found against it.
+3. **Your question, "should a left-out block count as quiet?": the quiet count is not what made that case**
+   (section 3). Read block by block with the same seed: the CONTOUR voice on track 3 was **stolen**
+   (`STEAL_RELEASED`: released, left out on blocks 568 and 569 while notes were struck). A stolen voice takes its
+   rest (`on` = 0) only on a block the walk runs it, and the walk went on asking its last cost (7,389) and
+   refusing it for 31 more blocks; on block 601 it fitted, ran and rested. The model runs it at once, so `on`
+   differs on exactly those blocks. Output is 0 on both, a new note is not delayed (`stolen_check` runs before the
+   trig). **No change to the quiet rule is needed.** For lsoak: excuse a track-block whose `stolen` word is set
+   as the block begins (state only, output 0 on both). F97 is the small real thing in it.
+4. **F94 (function, narrow): with `STRIKE_AGAIN` a note-off that lands between the cut and the second strike is
+   lost.** `strike()` clears the voice's released word. Measured: note-off on block 3, the uncut vibraphone has
+   `off` 1, the snare struck again has `off` 0. It only matters to a bounded voice (`sat`), which is the one a
+   note-off exists for in FASCIA: it would ring on after the key is up. Trial L fixes it.
+5. **F95 (sound, a click; in every release since v0.50, not new with K): a retriggered FASCIA note whose strike
+   block is cut plays a second fade from the old note's last unfaded sample.** The fade block ends at 0.0, the cut
+   strike block starts at +0.0999 and ramps down: a step of 0.10 on a note that was at 0.15. Trial L: the strike
+   clears that word, the cut block is silence.
+6. **F96 (sound, a click; by the models, so in every release that has the machines): STRATA and CONTOUR cut a
+   sounding note dead when it is struck again.** In a free frame, no guard involved, model and DSP equal: STRATA
+   goes from +0.17868 to exactly 0 across the block boundary and its trig block is all zeros (the note also starts
+   a block late); CONTOUR from -0.11236 to -0.01463. Those steps are 6.6 and 5.4 times the largest step the note
+   makes by itself. ORGAN, SPALL, LIGATURE and FASCIA cross smoothly (0.2, 0.6, 0.0, 0.7). The step can be as
+   large as the note's level at that sample (peaks 0.67 and 0.49 here). Fix: one faded block of the old sound, as
+   ORGAN and FASCIA do; a model change, so yours and the owner's ears (his to-do, item 24).
+7. **Trial L** (section 7; scratch tree at `a2a33754`, `docs/audit/data/report43_trial_l.diff`): F94 and F95,
+   two switches, **+10 bytes** (`fascia.asm` 161,428 of 162,560). On it the
+   struck-again snare keeps its note-off, the cut retrigger block is silence, and the runner's `fascia` (bit-exact
+   to live.py, its bounded-and-released patch too), `fkeep`, `fcut` and `fretrig` pass.
+8. **A note, not a finding: STRATA's new floor** (section 8). At these figures the default patch's strike runs
+   26,150 and its steady block 23,113; the floor asks 61,000. The first note is refused from ENTRY about 160,500;
+   by the walk's own tests at the patch's true cost it would start and play on until about 195,000. It is report
+   32's FASCIA first-note figure again, with STRATA's numbers. The heaviest panel I could set (nine controls at
+   127) strikes at 56,627, under the floor. One question on the floor's units (Q2).
+
+## 1. `a2a33754`, F93's port (`STRIKE_AGAIN`, `STRIKE_LATE` 4, `CUT_STRIKE_NEAR`)
+
+The three hunks are `report42_trial_k.diff`'s, unchanged. The same scenes, **SAFE, K 1.28, TAIL 348,000, `a2a33754`**:
+
+| scene | trial K (`a488c52a` + the diff, report 42) | the port `a2a33754` |
+|---|---|---|
+| vibraphone + snare, ENTRY 60,000 | snare struck again on block 3: 134,240 to 269,162, peak 0.52119 | **the same: 134,254 to 269,196 (134,942), peak 0.52119, then 0.28142, 0.16526**; ends 288,858 on the cut block, 271,339, then 229,5xx |
+| three bells, ENTRY 90,000 | the third struck again on block 4 (0.42192, 0.11031, 0.17802 ...) | **the same eight peaks**; the oldest bell left out from block 3, as on the tip before K and on the trial (the three do not fit: 229,194 with two) |
+| guardmark's scene (16 snares, K 3, no TAIL, ENTRY 0) | heard 0, 1, 3, 5, 7, 9, 11; KILLS 7, DROPS 3 | **the same slots, KILLS 7, DROPS 3** |
+| runner `fcut` | - | **PASS**, all four checks (pair: first heard 2 and 3, the snare's first block 0.52119 against its solo 0.52119; ghost: nothing heard, DROPS 1, 150 blocks) |
+| **GUARD OFF**, vibraphone + snare, ENTRY 60,000 (not run on the trial) | - | **the snare is struck again on block 3, whole (0.52119)**; report 42 section 3 had OFF playing it without its strike block. KILLS 1 |
+| **a retrigger whose strike is cut** (not run on the trial): both struck at block 2 at K 0.8 (they fit), the clock at K 1.28 from block 14, both struck again at block 15 | - | block 15 the old snare's fade (0.14945), block 16 its strike cut (`pend` 1, `dead` 1), **block 17 struck again whole: 0.52119, 0.28142, 0.16526**. KILLS 1, DROPS 0. F95 is what block 16 sounds like |
+| **a note-off on block 3**, vibraphone + snare, ENTRY 60,000 | - | sound as the first row; **the snare's `off` is 0 after it, the vibraphone's 1: F94** |
+
+**What `STRIKE_LATE` now reaches (said so it is not a surprise).** The drop is for any strike due on a block with
+no trig in a slot the walk has left out more than 4 blocks in a row. That is the cut strike struck again, and it is
+also a VOICES-1 retrigger whose strike block (the block after its fade) the walk keeps out for more than 2.7 ms:
+before K that note was struck whenever the slot was let in, however late; now it is dropped and counted in DROPS.
+KEEP_MAX (6 blocks) already does the same to a kept trig, so the two are of a kind. Not measured: I had no scene
+that leaves a retriggered slot out five blocks.
+
+**Not run on the port:** VOICES above 1 on the track (my tool has one voice a track); LOOSE; the whole of
+`fsingle`; `lsoak` with FASCIA cut (K 1 cuts nothing).
+
+## 2. `a2a33754`, F91's and F92's ports (`LINK_UNREADY`, `READY_CLEARS`, `L2_KW_CLAMP`)
+
+Read, and the runner's `l2unready` run here: PASS (both kicks the control's, 0 of 1,541 L2 words wrong at the end).
+
+- **The magic can only follow the tables.** `next_range()`: the zeros are sent whenever the tables are due and the
+  range in hand is neither the tables nor READY (`l_unready` = 1); the tables only from the zeros' range; the
+  magic only from the tables' range, and `l_unready` was cleared on the way into the tables. Every place that
+  resets `l_kind` while `smp_tables` is 1 (`smp_load()` again, the retry) lands on the first test and sends the
+  zeros again. I found no path that reaches READY's range with `l_unready` still 1 after the tables.
+- **Once a session.** `smp_tables` goes 0, 1, 2 and never back, so READY is unready only at power-on. A sample
+  load in the middle of a session does not zero it. (A build with no tables at all, `tbl_bytes()` 0, never sends
+  the zeros or the magic: a stale magic would then stand for the session. No real build has that.)
+- **The window that is left** is the one before the zeros arrive (the link starts once the +Drive is up): a
+  sample voice played in it reads the stale copy, and the copy is thrown away when the zeros land. That is
+  inherent and short; it is said so the unit check (the owner's item 22) is read with it in mind.
+- **Cost:** our part of an idle block is 5 cycles longer at K 1.28 (99,420 against 99,415 on the trial tree).
+- **F92's clamp** is only emitted with `L2_TABLES`, off in this tree: read, not run.
+
+## 3. The question: lsoak at K 1, seed 1, CONTOUR on track 3, blocks 569 to 599 ("should a left-out block count as quiet?")
+
+`scripts/audit_lsoak_rest.py` runs the runner's own `lsoak` (nothing changed) and reads track 3's words as the walk
+begins and ends on each block. **SAFE (the step sets it), K 1.0, seed 1, 620 blocks, `a2a33754`.** My block
+numbers count from 0; yours seem to be one lower for the same blocks.
+
+| block | what the words show |
+|---|---|
+| 542 | the note-off: RELEASED 1. The voice plays on (its own buffer peaks 0.25 to 0.50 a block) |
+| 540 to 567 | the slot's quiet count rises by one a block (7 to 34) while its own buffer is loud: the count listens after the track's AMP, and in this harness that is silent (a harness matter, section 9). QUIET_N is 64 on every one of these blocks, not 1,500: SKIPS moves on every block from about block 500 (track 9 is left out on each), which is F21's rule |
+| 568 | the walk leaves the voice out (its `strikes` word 1; cost eased 13,135 to 9,852); CLICKLESS's fade, peak 0.082 |
+| 569 | left out again (2): **`stolen` set** (`STEAL_RELEASED` 2, notes struck within `STRIKE_QUIET`). Cost 7,389. Silent |
+| 570 to 600 | **`stolen` 1, `on` 1, the slot left out on every block** (`strikes` 3 to 33, SKIPS + 1 a block for it, its cost 7,389 unchanged, its bit not in SKIPMASK). The model, run on the DSP's memory, sees `stolen` and sets `on` 0: your "model 0, DSP 1" |
+| 601 | the walk lets it in: it runs, **rests (`on` 0, `stolen` 0, cost 392)** |
+| 603 to 605 | SKIPS stops moving (603); QUIET_N reads 1,500 again (605) |
+
+So: the quiet count was 36 when the voice was stolen and played no part (it reached 64 on block 597, while the
+voice was still waiting; had the voice run then, the quiet rule would have rested it too, which is right for a
+released voice silent after its AMP for 43 ms on a full frame).
+
+**The answers.**
+
+- *Should a left-out block count as quiet?* It makes no difference to this case, and I would leave it. A left-out
+  block is silent after the AMP, the count is of silence after the AMP, and the count only matters to a released
+  voice. Not counting it would keep a released, silent voice costing on the frames that have least room.
+- *For lsoak's check:* excuse a track-block when the slot's `stolen` word (`FSC_L.stolen + 4 t`) is nonzero as the
+  walk begins and the outputs agree (state only). It is by construction: the guard has ended the voice and the
+  voice has not yet been run to record it. Counting them is worth it ("excused: n stolen and waiting").
+- *Is anything wrong on the unit?* Not for the ear: the voice is silent from the steal, and a note on that slot
+  runs `stolen_check` before its trig, so it starts clean on its own block. One small thing is F97.
+- One difference between machines seen while reading: ORGAN's rest clears `fading` with `on`; CONTOUR's, SPALL's and
+  STRATA's clear `on` only. I found no path where `fading` is 1 at a rest for those three; said in case you know one.
+
+## F97. A stolen slot is asked its last cost and refused on every block until the frame has room for it. Function (a counter and a threshold), no sound
+
+- **What:** the steal sets the slot's `stolen` word; the rest itself is done by the voice on the next block it
+  runs. The walk still tests the slot at its last cost grown a quarter (7,389: about 9,200), and on a frame that
+  stays full refuses it block after block. Each refusal goes through `skipped()`: SKIPS + 1, the slot's `strikes`
+  + 1.
+- **Measured (section 3's run, SAFE, K 1.0, `a2a33754`):** 31 blocks (21 ms) between the steal and the rest; SKIPS
+  rose by 31 for a slot that was already silent and would have cost 392 cycles to rest.
+- **What it does:** (1) SKIPS on the FUNC line counts a resting voice as a voice being left out, one a block.
+  (2) SKIPS moving holds QUIET_N at its floor (64 blocks, 43 ms) for as long as the stolen slot waits. On these
+  blocks the frame was full for other reasons too (track 9), so nothing changed here; a stolen slot that is the
+  only thing refused would by itself keep "the frame is dropping voices" on. (3) The time a steal frees for the
+  new notes is freed at once either way (the slot is not run), so the budget is not hurt.
+- **Fix, if you want the counters true (about 6 instructions, 36 bytes; not built):** in the walk's `before()`, a
+  slot whose `stolen` word is set is expected at IDLE_FLOOR, not at its last cost. It then runs on the next
+  block, rests for 392 cycles, and SKIPS stops. Or do the rest in `skipped()`'s steal itself for the walk's
+  machines (the three life words are at the same offsets in every walk voice: `on` = 0 there), which is 3
+  instructions, but the model check then needs the same.
+- **The scene that would hold it:** lsoak's own check, once stolen-and-waiting blocks are counted: the count
+  should be 0 or 1 a steal.
+- **Direction 2 (a word that must fall):** the stolen slot's cost word does not ease while it waits (7,389 on all
+  31 blocks). It cannot lock the slot: a note asks its floor, not this word, and the wait ends when the frame has
+  9,200 cycles. Said because it is the shape the DN2 mk2 lesson warns of, and here it is bounded by the next note.
+
+## F94. With `STRIKE_AGAIN`, a note-off between the cut strike and the second strike is lost. Function (a bounded FASCIA note that rings on after its key is up); new with `a2a33754`
+
+- **Where:** `FP.strike()` ends with `off` = 0 (a new note is not released). The voice's block reads the frame's
+  note-off first (`off` = 1), then strikes. For a real trig that order is the frame's (a note-off before the
+  note on one block belongs to the old note). For a strike struck again there is no new note: the note-off is
+  this note's, and the second strike wipes it. The same for a note-off the guard kept from a left-out block
+  (KEPT_OFF) and delivers on the block the voice is let back in.
+- **The smallest reproduction (SAFE, K 1.28, TAIL 348,000, `a2a33754`):**
+  `audit_strikecut.py --n 2 --patches 03_vibraphone,20_snare_wires --k 1.28 --tail 348000 --entry 60000 --off 3 --detail 2-6`:
+  after block 3 the vibraphone (not cut) has `off` 1; the snare (cut on block 2, struck again on block 3) has
+  `off` 0, and keeps 0.
+- **Who hears it:** only a voice the level guard has bounded (`sat`): FASCIA ignores a note-off otherwise. A
+  bounded voice is one that would not die by itself, so the lost note-off is the one that mattered: it rings until
+  the track's next note. The window is the one to five blocks (0.7 to 3.3 ms) between the trig and the second
+  strike: a very short note at a fast tempo, or a kept note-off. Rare; not seen on a unit; I did not build a
+  bounded patch to hear it.
+- **Before K:** a cut strike was never struck again, so its note-off stayed (and released the cut piece).
+- **Fix (trial L, +2 bytes):** the released word is cleared by the trig (`note_on`), not by the strike, in the
+  model and the DSP alike (`live.OFF_AT_NOTE_ON`). A strike with no trig then keeps what the frame said since
+  the trig. It changes one more case, and for the better: a note-off on a VOICES-1 retrigger's fade block (after
+  the trig, before the strike) is lost today too, in the model as well; with L it releases the new note.
+  **Measured on L:** the same scene, the snare's `off` is 1 after block 3; its sound the same (0.52119, 0.28142).
+- **The scene that would hold it:** `fcut`'s pair with a note-off on block 3: the struck-again slot's `off` word
+  is 1 at block 4.
+
+## F95. A retriggered FASCIA note whose strike block is cut plays a second fade from the old note's last unfaded sample: a step. Sound (a click, under load only); since v0.50 by the source, not new with K
+
+- **Where:** `died()` writes `zl x (1 - ramp)`; `zl` is the last sample of Z as the voice computed it
+  (`run_block`'s end), before any fade. A VOICES-1 retrigger fades the old sound over one block (to 0.0) and
+  leaves `zl` at the unfaded last sample. If the deadline then meets the new note on its strike block, `died()`
+  starts that block at `zl`.
+- **Measured (SAFE, K 1.28 from block 14, TAIL 348,000, ENTRY 60,000, `a2a33754`;
+  `r43_port_vs2_retrig15_samples.json`):** the snare's fade block 15 ends ..., 0.0033, 0.0025, **0.0**; the cut
+  strike block 16 begins **0.0999**, 0.0966, 0.0934 ... 0.0032, 0.0; block 17 is the second strike. The step is
+  0.0999 on a note whose block peak was 0.149: the old note's level, whatever it was.
+- **Without K** the same block is played the same way (the code is v0.50's); K adds the whole strike after it.
+- **Fix (trial L, +8 bytes):** `strike()` clears `zl` (`ZL_AT_STRIKE`): a strike block the deadline meets fades
+  from silence, which is silence. No model change (the model's strike block writes `zl` at its end as before).
+  **Measured on L:** block 16 is zeros (peak 0.0), block 17 the whole strike (0.52119), as before (`r43_trialL_vs2_retrig15_samples.json`).
+- **The scene that would hold it:** the retrigger row of section 1 as a third part of `fcut`: the cut strike
+  block's first sample is 0.
+
+## F96. STRATA and CONTOUR cut a sounding note dead when it is struck again (VOICES 1): a step at the block boundary. Sound (a click on every retrigger of a ringing note); the models do it, so every release with these machines
+
+- **How found:** STRATA's `fsingle` rows (section 8) show one silent block in every eight with SKIPS 0. That
+  block is the trig's.
+- **Measured (`audit_retrig_step.py`; one track, the long soak's default knobs, note 48, struck at block 4 and
+  again at block 28 while it sounds; a free frame, KILLS 0, SKIPS 0, model and DSP equal on every block; the
+  machine's own buffer, before the track's filter and AMP; `a2a33754`):**
+
+| machine | the note's own largest step (blocks 12 to 27) | the step into the second trig's block | times its own | the trig's block |
+|---|---|---|---|---|
+| **STRATA** (DETH 127) | 0.02698 | **0.17868** (+0.17868 to 0.00000) | **6.6** | **all zeros**; the new note is first heard a block later (0.0235, 0.0527 ...) |
+| **CONTOUR** | 0.01798 | **0.09773** (-0.11236 to -0.01463) | **5.4** | the new note, from near zero |
+| JUNCTION KICK | 0.00893 | 0.02424 | 2.7 | the new kick (its own attack is larger than this step: not a click I would chase) |
+| SPALL | 0.01761 | 0.01038 | 0.6 | continuous |
+| FASCIA vibraphone | 0.02839 | 0.02108 | 0.7 | the old note's fade (0.18093), the strike a block later |
+| ORGAN | 0.01122 | 0.00126 | 0.2 | continuous |
+| LIGATURE | 0.11348 | 0.00132 | 0.0 | continuous |
+| SILT | - | - | - | the default panel had only reached 0.0008 after 24 blocks: no reading (a harness matter) |
+
+- **What it is:** `strata.live.Voice.note_on` zeroes every partial's phase and level; the old sound stops at the
+  sample before the block. The step is the old note's value at that sample: up to its level (the first note
+  peaked 0.67 here; CONTOUR's 0.49). After the machine come the track's filter and AMP, which do not take a step
+  out of their input.
+- **Who hears it:** anyone playing a STRATA or CONTOUR line whose notes overlap their own ring, which at STRATA's
+  DETH 127 (the default since v0.55) is every note after the first. It is a tick at each new note, louder when
+  the old note is loud. It is not on the bug list by that name; "the click when switching" (F11) is the machine
+  change, a different path. So this is a candidate cause, not a confirmed report: the owner's item 24 is two
+  minutes of listening.
+- **Fix (not built; a model change, so the owner's ears and your renders):** on a trig while `on`, the trig's
+  block is the old sound's last sample faded to zero over the block, and the new note starts as it does today.
+  STRATA's trig block is silent today, so for STRATA the fade fills a block that is otherwise empty and the new
+  note is no later than now. Per machine: one word (the last sample; SPALL-style voices have room), the 32-sample
+  ramp the guard's CLICKLESS already has as code (`skipped()`'s fade from LASTS: about 12 instructions as a
+  routine both could call), about 70 to 90 bytes in all. `fascia.asm` has 1,142 free at `a2a33754`. A better
+  STRATA fix is a crossfade (the old partials kept running one block), which costs a second render of that block.
+- **The scene that would hold it:** `audit_retrig_step.py`'s row as a runner check on `strata` and `contour`:
+  the step into a retrigger's block is at most twice the note's own largest step.
+
+## 7. Trial L: the released word cleared at the trig, and the strike clears the last-sample word (scratch tree at `a2a33754`; `docs/audit/data/report43_trial_l.diff`; nothing committed but the diff)
+
+| part | where | what | `fascia.asm` |
+|---|---|---|---|
+| `fascia.live.OFF_AT_NOTE_ON` (model and DSP) | `Voice.note_on` / `_strike`; `FP.voice`'s `note_on` / `FP.strike` | `off` = 0 at the trig, not at the strike (F94) | +2 (161,420) |
+| `fascia.program.ZL_AT_STRIKE` (DSP; the model never cuts) | `FP.strike` | `zl` = 0 before the strike's set-up (F95) | +8 (161,428) |
+
+| scene (SAFE, K 1.28, TAIL 348,000) | `a2a33754` | trial L |
+|---|---|---|
+| vibraphone + snare, ENTRY 60,000, a note-off on block 3 | the struck-again snare's `off` 0 | **`off` 1**; the sound the same (0.52119, 0.28142, 0.16526) |
+| the retrigger whose strike is cut (section 1's row) | block 16 begins 0.0999 after block 15 ended at 0.0 | **block 16 all zeros**; block 17 the whole strike, 0.52119 |
+| runner `fascia` (every audition patch, the runaway loop bounded then faded at its note-off, the idle rule, a steal and p-locks: bit-exact to the model and live.py) | - | **PASS**, every check |
+| runner `fkeep`, `fcut`, `fretrig` (SAFE and OFF at ENTRY 166,000: 5 of 5 notes, worst end 276,224) | - | **PASS** (975 s for the four steps) |
+| the two switches off | - | not regenerated this pass (the diff adds nothing outside its two `if`s) |
+
+**Not run on L:** `fstress`, `guardmark`, `fsingle`, `soak`, the unit tests (`live.py` changes: `test/` has FASCIA
+model tests I did not run), LOOSE. `fascia`'s runaway-loop scene releases its note long after the strike, so it
+does not exercise the one block L changes in the model (a note-off on a VOICES-1 retrigger's fade block); that
+case is argued, not measured.
+
+## 8. A note: STRATA's floor of 61,000 (`a460c4e4`) at the unit's figures
+
+**SAFE, K 1.28, TAIL 348,000, `a2a33754`; one STRATA track, note 48, DETH 127, the other fifteen slots idle (the
+walk reaches the slot about 34,700 cycles after ENTRY).**
+
+| row | what ran |
+|---|---|
+| `fsingle` `FS_MACH=STRATA`, ENTRY 140,000 and 155,000 | 5 of 5 notes start; worst end 203,109 and 218,109 (the limit 318,667) |
+| the same, ENTRY 165,000, 170,000, 175,000, 180,000 | 0 of 5: never heard, kept and dropped. Worst end 204,061 to 219,061 |
+| the default patch, ENTRY 155,000 (`--kind strata`) | the strike block **26,150**, the blocks after **23,113** |
+| nine controls at 127 (COHE, RING, BED, DENS, TURB, EROD, BLUR, DRV, FLOW), ENTRY 100,000 | the strike block **56,627**, the blocks after 52,090 |
+| the default patch, ENTRY 165,000 and 222,000 | refused on the trig's block and every block after (the walk's test adds 40,166, which is the floor less half of HARD - LIMIT) |
+
+- The asks the walk adds, read at its test: on the trig's block 40,166 (the floor less 20,834, half of HARD - LIMIT:
+  the floor against the line halfway between them, 256,252); on a sounding block the last cost grown a quarter
+  less 41,667 (HARD - LIMIT: the cost against HARD). I read the two bounds from those constants and from where
+  the rows turn (155,000 starts, 165,000 does not); I did not trace the compare itself.
+- So the first note is refused from a clock of 195,252, ENTRY about 160,500. At its true cost (26,150) the same
+  test would pass until ENTRY about 195,400, and the sounding voice (28,900 asked) would hold until ENTRY about
+  213,000. **The floor keeps the default patch silent from ENTRY 160,500 to about 195,400 where it would start and
+  play on.** That is arithmetic from the measured costs, not a run with a lower floor.
+- This is the shape report 32 gave for FASCIA (a first note is let in on a fixed number, not on what it costs),
+  so I do not number it again. A STRATA strike record (as FASCIA's STRIKE[t]) would not help: it is the slot's
+  first note that is refused. What would is direction 1's admission on a measured figure a patch, or a second,
+  lower floor for a panel with COHE, RING and BED at 0 (the walk would have to read three knobs: not costed).
+- The heaviest panel I set strikes 7 % under the floor at K 1.28. Yours ("every mechanism on", 51,807) is heavier
+  than mine if rprof's figure is at K 1: 51,807 x 1.28 = 66,313, which is 8.7 % over 61,000 (**Q2**). STRATA has
+  no deadline of its own, so a strike over its floor runs on: by at most 5,300 cycles here, inside HARD's 41,600 of
+  margin to P - TAIL. No risk; the question is only which unit the x 1.15 rule is in.
+- GUARD OFF at ENTRY 222,000: not run (my command line was wrong; the row printed nothing).
+
+## 9. Standing asks, limits, next
+
+- **Standing ask 1** (carry proven fixes across): K has passed no gate and no unit yet. F96 is a model property of
+  two RIFT machines DN2 mk2 does not have. Nothing to draft.
+- **Standing ask 2** (the ledger, read this pass: the bench's `feedback/CROSSING-LEDGER.md`): two RIFT rows still
+  say "no answer found". "L2 tables" (2026-12-05): report 41's Q2, one line from you. And the row for DN2 mk2's
+  `audit_reserve.py --poke` ("RIFT has no such test on record"): RIFT has it, the runner's `fwhole` (v0.59, F45:
+  WHOLE forced to 250,000, the voice back within 560 blocks) and reports 17 and 21's poke tables; the row can be
+  closed by QA with that pointer.
+- **Standing ask 3** (S1): `lsoak` ran here for 620 blocks at K 1 (1.9 s a block under PyPy). What it caught is
+  section 3: one by-construction difference, and that at K 1 with ENTRY 0 and no TAIL the guard is leaving a
+  voice out on every block from about block 500 (worst end 472,688): the K 1 run is already a full-frame run
+  (F90, taken for the next run).
+- **Harness limits, said plainly.** ENTRY is a constant and the stock's part a number, not stock code. The clock
+  is K x instructions. Section 3's quiet count is of the track after its AMP, and in lsoak's frames that is silent
+  while the machine's own buffer is loud: whether the AMP there is closed by the frame's sound or by the note's
+  age I did not trace, and it does not bear on the answer. F96 is measured on the machine's own buffer, before
+  the track's filter and AMP: what reaches the outputs on a unit depends on the AMP's attack and the filter. One
+  note, one velocity, the default knobs for each machine; SILT gave no reading.
+- **The bench** was rebuilt (the container was fresh): the bench's bundles, selache by cargo, PyPy 3.11.15, the
+  project's five stock files against the manifest. Scratch worktrees `rift` (`a2a33754`, my tools only) and
+  `rift2` (`a2a33754` + trial L). Nothing built for a unit, nothing committed from them but the diff; one runner
+  at a time; no helper agents.
+- **Not done:** the fresh-eyes engine commits (`6d7366b6`, `7753428a`, `d17fd606`) beyond running on top of them;
+  VOICES above 1 with K; LOOSE; trial I as DSP code; F11's click; the coupled alternate-pick scene (direction 4).
+- Findings F1 to F97. Undecided: F94, F95, F96, F97; report 40's trial I (deferred by you on D1).
+- **Next pass:** whatever answers this; F96's fade as a model trial with renders if you want it tried; the
+  fresh-eyes switches on `wip/f3` with `audit_strikecut.py --kind`; then direction 4.

@@ -1,0 +1,42 @@
+
+step 3fascia: FASCIA bit-exact to live.py: the audition, idle, a steal, p-locks (v0.45)
+    fascia 01_tubular_bell: ok (max |dsp - live| 0)
+    fascia 20_snare_wires: ok (max |dsp - live| 0)
+  PASS  every audition patch: strike and ring bit-exact to the model and to live.py, every block
+  PASS  v0.39: a runaway loop bounded (no fault), then faded at its note-off, bit-exact to the model and live.py
+  PASS  the idle rule: a short hit rests (zeros from then on), bit-exact to the model and live.py
+  PASS  a steal (the fade, then the strike) and p-locks moving mid-note: bit-exact to the model and live.py
+
+step 3fkeep: a held chord kept under a melody, the clock made to move (v0.11)
+    fkeep melody heard: xx.... xxx... xxxx.. xxxxx. xxxxxx xx.xxx xx..xx xx...x xx.... xx.... xx.... xx.... xx.... xx.... xx.... xxx... xxxx.. xxxxx. xxxxxx xx.xxx xx..xx xx...x xx.... xx....
+    fkeep melody: {'ok': True, 'skips': 165, 'held_to_the_end': True, 'newest_heard': 1.0, 'finite': True, 'K': 1.0}
+    fkeep reuse heard: xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx...
+    fkeep reuse: {'ok': True, 'skips': 0, 'held_to_the_end': True, 'newest_heard': 1.0, 'finite': True, 'K': 1.0}
+    fkeep reuse heard: xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx... xxx...
+    fkeep reuse: {'ok': True, 'skips': 13, 'held_to_the_end': True, 'newest_heard': 1.0, 'finite': True, 'K': 1.25}
+  PASS  every block returns
+  PASS  time ran short (voices left out)
+  PASS  the two held notes sound to the end (melody)
+  PASS  the two held notes sound to the end (REUSE re-strikes)
+  PASS  the newest note heard in most blocks
+  PASS  every buffer finite
+
+step 3fcut: the Stability Auditor's F93 (report 42, 2026-12-19): a FASCIA strike the deadline meets on its own strike block (SAFE, K 1.28, TAIL 348,000; a vibraphone and snare wires struck together at ENTRY 60,000): with fascia.program.STRIKE_AGAIN the snare is struck again whole on the next block (its first heard peak its solo strike's), never silent; one snare at ENTRY 120,000 with the load gone at block 14: no piece of it heard later than 6 blocks after its trig (no ghost)
+    fcut pair: first heard {0: 2, 1: 3} peaks {0: [0.14818, 0.22625, 0.15777], 1: [0.52119, 0.28142, 0.16526]} KILLS 1; snare alone [0.52119, 0.28142, 0.16526]
+    fcut ghost: first heard {} peaks {0: []} KILLS 1 DROPS 1 (150 blocks)
+  PASS  ran
+  PASS  pair: both heard by block 4
+  PASS  pair: the snare's first block is its whole strike
+  PASS  ghost: nothing heard after block 8
+
+step 3fretrig: the auditor's F79/F83 (2026-12-17): a vibraphone line, VOICES 1, a note every 16 blocks at the owner's unit's K 1.28 and tail 348,000, ENTRY 166,000 then 180,000 from block 30: every note starts, our part ends by P - TAIL
+    fsingle ENTRY 166000: started 5/5, cut pieces 0, worst end 276224 (limit 318667)
+    fsingle ENTRY 166000: started 5/5, cut pieces 0, worst end 276225 (limit 318667)
+  PASS  SAFE: ENTRY 166000: our part ends by P - TAIL on every block (worst 276224)
+  PASS  SAFE: ENTRY 166000: every note starts (5 of 5)
+  PASS  OFF: ENTRY 166000: our part ends by P - TAIL on every block (worst 276225)
+  PASS  OFF: ENTRY 166000: every note starts (5 of 5)
+
+WAVs:
+
+  PASS  (975 s; report: out/waverider/m5_report.json)
