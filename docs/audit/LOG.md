@@ -20,6 +20,12 @@ in its LOG row.
    independently. As each lands in RIFT, note in the report how RIFT's approach compares with DN2 mk2's (what was
    built, how long the soak, what it caught, the cost in cycles and DSP room) so QA's comparison has RIFT's side.
 
+## 2026-12-19
+
+| time (ET) | commit | what | why | what it changes |
+|---|---|---|---|---|
+| 06:40 on | this one | **Pass started: the build session's firing at 06:33 ET (`a488c52a` on `wip/f3`: the fresh-eyes F3 reproduced by `GM_PROBE`, open for the auditor; `731a9dd5` 0.62-t3 with `L2_TABLES` off).** The last pass row was "stopped". Still writing; the full row replaces this one | (b) the question in `TAKEN-stability.md` | nothing yet |
+
 ## 2026-12-18
 
 | time (ET) | commit | what | why | what it changes |
