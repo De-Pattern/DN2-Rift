@@ -130,7 +130,23 @@ WORDS = tuple(sorted(set(re.findall(r'\bc\("([A-Za-z_0-9]+)"\)', _SRC))
                      | set(re.findall(r'\bC\["([A-Za-z_0-9]+)"\]', _SRC))
                      | set(re.findall(r'\b(?:to_int|flag|bump)\("([A-Za-z_0-9]+)"', _SRC))
                      | {"trig", "nn", "k146", "cnt0", "cnt1", "cnt2", "krp", "kep", "vba", "outp", "rp", "tf", "bc0", "bc1", "bc2", "bc3"}))
-ARRAYS = {"eff": NK}
+# fresh-eyes (2026-12-18): TICK_L1. The sample loop on L1 and registers, bit for bit live.Voice's: the twelve partials'
+# hot words (inc, ph, da, amp, rel, the partner's offset) are copied once a block from the voice's records (L2: about
+# 4 cycles an access on the unit) into the scratch (L1), the last samples in two arrays that swap roles each sample
+# (no copy of sp a sample), the sine inline (no leaf call), every loop value in a register, and ph, amp, sp, spn copied
+# back after the 32 samples. The same float operations in the same order as `tick` (the old loop, kept: False).
+# With it on, a record's nxa word holds 4 x its partner's index (set at the note), not its neighbour's address.
+TICK_L1 = False
+# fresh-eyes (2026-12-18): SKIP_SILENT (with TICK_L1). A partial whose level and ramp are both +0 adds +-0 to the
+# sample's sum: on a block where nothing reads its sample (COHE, RING and BED all off) it gets its phase's step only,
+# no sine, on the block's first 31 samples; the last sample runs every partial in full, so each partial's last sample
+# (sp, which a later block's COHE or RING would read) is what it always was. The sum starts from +0, so leaving out a
+# +-0 never changes it. The same output and state to the bit (live.py unchanged). The test costs four instructions a
+# live partial, so it is only made on a block that has a silent partial at all (fsk, found once a block with the
+# ramps); every other block runs the loop without it. DENS at its MACHINE SEL value leaves 4 of 12 silent.
+SKIP_SILENT = False
+TREC = 6                               # a partial's words in the scratch: inc, ph, da, amp, rel, the partner's offset
+ARRAYS = {"eff": NK, "trec": TREC * N, "tsa": N + 1, "tsb": N + 1, "tap": 8}
 
 
 IDLE_SKIP = True   # RIFT v0.53: an idle slot (no note, nothing sounding) skips its knobs' read
@@ -419,14 +435,18 @@ class TG(OP.OG):
             p.iop(0, 12, "+", 0)                    # c = k + 1 + int(u x 11)
             p.iconst(12, N)
             p.if_(0, "GE", 12, lambda: p.iop(0, 0, "-", 12), kind="i")
+            if TICK_L1:                       # the partner's place in the scratch's last-sample arrays (bytes)
+                p.lsh(1, 0, 2)
+                p.sti(PR["nxa"], 3, 1)
             self.rec_addr(0)
             p.sti(PR["cpa"], 3, 0)
-            p.ld(0, C["kj"])
-            p.inc(0)                          # RIFT v0.56: was R12 = 1; R0 += R12
-            p.iconst(12, N)
-            p.if_(0, "GE", 12, lambda: p.iconst(0, 0), kind="i")
-            self.rec_addr(0)
-            p.sti(PR["nxa"], 3, 0)
+            if not TICK_L1:
+                p.ld(0, C["kj"])
+                p.inc(0)                          # RIFT v0.56: was R12 = 1; R0 += R12
+                p.iconst(12, N)
+                p.if_(0, "GE", 12, lambda: p.iconst(0, 0), kind="i")
+                self.rec_addr(0)
+                p.sti(PR["nxa"], 3, 0)
             # kf, l2k, jk, nz
             p.ld(0, C["kj"])
             p.iconst(12, 0)
@@ -625,6 +645,23 @@ class TG(OP.OG):
             self.set(c("gdr"), k(1.0) + k(8.0) * c("drv"))
             self.sat(c("sg"), c("gdr"))
             self.set(c("dnorm"), k(0.8) * recip(c("sg")))
+            if TICK_L1 and SKIP_SILENT:              # fsk: nothing reads samples (COHE, RING, BED off) and a partial
+                p.iconst(0, 0)                       # is at level +0 with no ramp
+                p.st(C["fsk"], 0)
+
+                def look():
+                    def silent():
+                        self.ld(0, R("amp"))
+                        self.ld(1, R("da"))
+                        p.iop(0, 0, "OR", 1)
+                        p.ifz(0, "EQ", lambda: (p.iconst(1, 1), p.st(C["fsk"], 1)))
+                    self.recs(silent)
+                p.ld(0, C["fco"])
+                p.ld(1, C["fri"])
+                p.iop(0, 0, "OR", 1)
+                p.ld(1, C["fbe"])
+                p.iop(0, 0, "OR", 1)
+                p.ifz(0, "EQ", look)
             p.ld(9, L.t_word)
             p.lsh(12, 9, 2)
             p.iconst(11, BUFFERS)
@@ -632,7 +669,10 @@ class TG(OP.OG):
             p.seti(1, 12)
             p.ldi(0, 0, 1)
             p.st(C["outp"], 0)
-            p.loop(C["cnt0"], BLOCK, lambda: self.rt("st_tick", self.tick))
+            if TICK_L1:
+                self.rt("st_tick", self.ticks_l1)
+            else:
+                p.loop(C["cnt0"], BLOCK, lambda: self.rt("st_tick", self.tick))
             # the clocks
             self.set(V("t"), V("t") + k(LV.BDT))
 
@@ -772,37 +812,232 @@ class TG(OP.OG):
             self.icmp(self.ci("fri"), "NE", 0, ringed)
             self.set(c("y"), c("y") + c("s") * R("amp"))
         self.recs(partial)
+        self.tick_tail(self.R0("spn", 0), self.R0("amp", 0), self.R0("spn", 1), lambda j: V("ap", j),
+                       lambda: self.recs(lambda: self.set(R("sp"), R("spn"))))
+
+    def tick_tail(self, s0: Mv, a0: Mv, s1: Mv, ap, after_bed, blur_l1: bool = False) -> None:
+        """a sample after its partials (y in the scratch): BED, BLUR, LEV, DRV, the clip, the output word. S0, S1: the
+        first two partials' new samples, A0 the first's level, AP(j) BLUR's words; AFTER_BED runs once BED has read.
+        BLUR_L1 (TICK_L1): the four all-passes as one register loop over the scratch's copy of ap (I4) and bc0..bc3
+        (I1), the same operations in the same order"""
+        p, C, L = self.p, self.L.C, self.L
+        c = self.c
 
         def bed():
             self.set(c("nz"), v_bi())
-            self.set(c("y"), c("y") + (c("bed") * c("nz")) * ((k(1.5) * self.R0("spn", 0)) * self.R0("amp", 0)
-                                                              + (k(0.15) * c("asum")) * self.R0("spn", 1)))
+            self.set(c("y"), c("y") + (c("bed") * c("nz")) * ((k(1.5) * s0) * a0
+                                                              + (k(0.15) * c("asum")) * s1))
         self.icmp(self.ci("fbe"), "NE", 0, bed)
-        self.recs(lambda: self.set(R("sp"), R("spn")))
+        after_bed()
 
         def blur():
             self.set(c("x"), c("y"))
             for a_ in range(4):
-                self.set(c("yv"), ((k(0.0) - c(f"bc{a_}") * c("x")) + V("ap", 2 * a_)) + c(f"bc{a_}") * V("ap", 2 * a_ + 1))
-                self.set(V("ap", 2 * a_), c("x"))
-                self.set(V("ap", 2 * a_ + 1), c("yv"))
+                self.set(c("yv"), ((k(0.0) - c(f"bc{a_}") * c("x")) + ap(2 * a_)) + c(f"bc{a_}") * ap(2 * a_ + 1))
+                self.set(ap(2 * a_), c("x"))
+                self.set(ap(2 * a_ + 1), c("yv"))
                 self.set(c("x"), c("yv"))
             self.set(c("y"), c("y") * c("bdry") + c("x") * c("bwet"))
-        self.icmp(self.ci("fbl"), "NE", 0, blur)
+
+        def blur_reg():
+            assert [C[f"bc{j}"] for j in range(4)] == [C["bc0"] + 4 * j for j in range(4)]
+            p.ld(0, C["y"])
+            p.iconst(12, C["bc0"])
+            p.seti(1, 12)
+            p.iconst(12, L.A["tap"])
+            p.seti(4, 12)
+
+            def stage():
+                p.ldpost(1, 1)                       # c
+                p.fop(2, 1, "*", 0)                  # c x
+                p.fconst(3, 0.0)
+                p.fop(2, 3, "-", 2)                  # 0 - c x
+                p.ldi(3, 0, 4)
+                p.fop(2, 2, "+", 3)                  # + x1
+                p.ldi(3, 1, 4)
+                p.fop(3, 1, "*", 3)                  # c y1
+                p.fop(2, 2, "+", 3)                  # yv
+                p.stpost(4, 0)                       # x1 = x
+                p.stpost(4, 2)                       # y1 = yv
+                p.fpass(0, 2)                        # x = yv
+            p.loop_r(10, 4, stage, one=12)
+            p.st(C["x"], 0)
+            self.set(c("y"), c("y") * c("bdry") + c("x") * c("bwet"))
+        self.icmp(self.ci("fbl"), "NE", 0, blur_reg if blur_l1 else blur)
         self.set(c("y"), c("y") * c("lev"))
+
+        def sat_y():                              # TICK_L1: one copy of the clip for DRV and the output (code room)
+            if blur_l1:
+                self.rt("st_sat", lambda: self.sat(c("y"), c("y")))
+            else:
+                self.sat(c("y"), c("y"))
 
         def drive():
             self.set(c("y"), c("y") * c("gdr"))
-            self.sat(c("y"), c("y"))
+            sat_y()
             self.set(c("y"), c("y") * c("dnorm"))
         self.icmp(self.ci("fdr"), "NE", 0, drive)
         self.set(c("y"), c("y") * k(1.1))
-        self.sat(c("y"), c("y"))
+        sat_y()
         self.set(c("y"), c("y") * k(LV.OUT_GAIN))
         self.ptr(4, "outp")
         self.ld(0, c("y"))
         p.sti(0, 4, 0)
         self.bump("outp", 4)
+
+
+    def ticks_l1(self) -> None:
+        """TICK_L1: the block's 32 samples (see the switch). I1 walks the scratch records, I4 writes the new samples,
+        I2 reads the neighbour's last sample (RING) and is put back on the voice after each sample's partials, I0 the
+        partner's (COHE); I3 only inside `recs`. Registers in the partials' loop: F15 the phase then the sample
+        (the sine's F12..F15), F1 a ramp, F2 the level, R3 the last samples' base, R4 COHE on, F5 1.0, F6 cohe,
+        F7 rdry, F8 rwet, F9 y, R10 the count, R11 RING on"""
+        p, C, L = self.p, self.L.C, self.L
+        A = L.A
+        rec, sa, sb, tap = A["trec"], A["tsa"], A["tsb"], A["tap"]
+
+        # in: the records' words, the last samples (and the first again after the last: RING's neighbour of 11)
+        p.iconst(12, rec)
+        p.seti(4, 12)
+        p.iconst(12, sa)
+        p.seti(1, 12)
+
+        def rec_in():
+            for wd in ("inc", "ph", "da", "amp", "rel", "nxa"):
+                p.ldi(0, PR[wd], 3)
+                p.stpost(4, 0)
+            p.ldi(0, PR["sp"], 3)
+            p.stpost(1, 0)
+        self.recs(rec_in)
+        p.ld(0, sa)
+        p.st(sa + 4 * N, 0)
+        p.iconst(0, sa)
+        p.st(C["pva"], 0)
+        p.iconst(0, sb)
+        p.st(C["nwa"], 0)
+
+        def ap_copy(out: bool) -> None:
+            """BLUR's eight words, the voice's (L2) to the scratch or back"""
+            p.ld(12, C["vba"])
+            p.iconst(13, 4 * VOICE["ap"])
+            p.iop(12, 12, "+", 13)
+            p.seti(4 if not out else 1, 12)
+            p.iconst(12, tap)
+            p.seti(1 if not out else 4, 12)
+            p.loop_r(10, 8, lambda: (p.ldpost(0, 4), p.stpost(1, 0)), one=12)
+        ap_copy(False)
+
+        def p_head():
+            p.ldpost(1, 1)                           # inc
+            p.ldi(15, 0, 1)                          # ph
+            p.fop(15, 15, "+", 1)
+            p.if_(15, "GE", 5, lambda: p.fop(15, 15, "-", 5))
+            p.stpost(1, 15)
+            p.ldpost(1, 1)                           # da
+            p.ldi(2, 0, 1)                           # amp
+            p.fop(2, 2, "+", 1)
+            p.stpost(1, 2)
+
+        def p_rest():
+            p.ldpost(1, 1)                           # rel
+            p.ldpost(12, 1)                          # the partner's offset
+
+            def coupled():
+                p.iop(12, 12, "+", 3)
+                p.seti(0, 12)
+                p.ldi(13, 0, 0)
+                p.fop(13, 6, "*", 13)
+                p.fop(13, 13, "*", 1)
+                p.fop(15, 15, "+", 13)
+            p.ifz(4, "NE", coupled)
+            p.fconst(12, 0.5)                        # sin_turns (o_sint's operations, inline)
+            p.fop(14, 15, "+", 12)
+            OP._floor_f(p, 14, 13)
+            p.fop(15, 15, "-", 13)
+            OP._sin_r(p)
+            p.stpost(4, 15)
+
+            def ringed():
+                p.ldpost(13, 2)
+                p.fop(14, 15, "*", 8)
+                p.fop(15, 15, "*", 7)
+                p.fop(14, 14, "*", 13)
+                p.fop(15, 15, "+", 14)
+            p.ifz(11, "NE", ringed)
+            p.fop(15, 15, "*", 2)
+            p.fop(9, 9, "+", 15)
+
+        def partial():
+            p_head()
+            p_rest()
+
+        def partial_skip():                          # SKIP_SILENT: level (F2) and ramp (F1) both +0: the phase only
+            p_head()
+            p.iop(12, 2, "OR", 1)
+            p.ifz(12, "NE", p_rest, lambda: (p.ldpost(12, 1), p.ldpost(12, 1), p.stpost(4, 2)))
+
+        def sample():
+            p.ld(3, C["pva"])
+            p.ld(12, C["nwa"])
+            p.seti(4, 12)
+            p.iconst(12, 4)
+            p.iop(12, 12, "+", 3)
+            p.seti(2, 12)
+            p.iconst(12, rec)
+            p.seti(1, 12)
+            p.ld(4, C["fco"])
+            p.ld(11, C["fri"])
+            p.ld(6, C["cohe"])
+            p.ld(7, C["rdry"])
+            p.ld(8, C["rwet"])
+            p.fconst(5, 1.0)
+            p.fconst(9, 0.0)
+            if SKIP_SILENT:                          # fsk, and not the block's last sample: the testing loop
+                p.ld(0, C["fsk"])                    # (two copies of the loop, not three: code room)
+                p.ld(12, C["cnt0"])
+                p.iconst(13, 1)
+                p.if_(12, "EQ", 13, lambda: p.iconst(0, 0), kind="i")
+                p.ifz(0, "NE", lambda: p.loop_r(10, N, partial_skip, one=12),
+                      lambda: p.loop_r(10, N, partial, one=12))
+            else:
+                p.loop_r(10, N, partial, one=12)
+            p.st(C["y"], 9)
+            p.ld(12, C["nwa"])                       # the new samples: the first again after the last, and BED's two
+            p.seti(0, 12)
+            p.ldi(0, 0, 0)
+            p.sti(N, 0, 0)
+            p.st(C["n0"], 0)
+            p.ldi(0, 1, 0)
+            p.st(C["n1"], 0)
+            p.st(C["pva"], 12)                       # the arrays swap
+            p.st(C["nwa"], 3)
+            p.ld(12, C["vba"])                       # I2 back on the voice
+            p.seti(2, 12)
+            self.tick_tail(self.c("n0"), Mv("a", rec + 4 * 3), self.c("n1"), None, lambda: None, blur_l1=True)
+        p.loop(C["cnt0"], BLOCK, sample)
+
+        # out: 32 samples swap the arrays an even number of times, so the last samples are in the first array
+        assert BLOCK % 2 == 0
+        p.iconst(12, rec)
+        p.seti(4, 12)
+        p.iconst(12, sa)
+        p.seti(1, 12)
+
+        def rec_out():
+            p.ldpost(0, 4)
+            p.ldpost(0, 4)
+            p.sti(PR["ph"], 3, 0)
+            p.ldpost(0, 4)
+            p.ldpost(0, 4)
+            p.sti(PR["amp"], 3, 0)
+            p.ldpost(0, 4)
+            p.ldpost(0, 4)
+            p.ldpost(0, 1)
+            p.sti(PR["sp"], 3, 0)
+            p.sti(PR["spn"], 3, 0)
+        self.recs(rec_out)
+
+        ap_copy(True)
 
 
 def voice(p, L: Layout, t: int | None = None) -> TG:

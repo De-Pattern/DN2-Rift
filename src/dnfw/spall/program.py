@@ -110,6 +110,19 @@ ARRAYS = {"eff": NK, "inc": 6}
 
 IDLE_SKIP = True   # RIFT v0.53: an idle slot (no note, nothing sounding) skips its knobs' read
 
+# fresh-eyes (2026-12-18): VMIRROR. A sounding voice is worked on in L1 for its block, as JUNCTION's is since v0.43
+# (its `vl1`): the voice's words are copied from their L2 home into FASCIA's transient arrays after our words, I2
+# points there while `render` runs, and they are copied back after it. The same instructions on the same values (bit
+# for bit); every V() access is an L1 one (about 1 cycle on the unit, not 4). False: the voice stays in L2, as before.
+VMIRROR = False
+# fresh-eyes (2026-12-19): OSC_REG. The six oscillators' phase steps (every sample) and TONE's SUM of their sines were
+# written out six times each through the expression compiler (a scratch word and a leaf call a sine). Now two register
+# loops over the voice's ph words (I1) and the block's inc array (I4): the same wrap, and the sine inline in the sum
+# (o_sint's operations), the sum in F9 from +0 in oscillator order. Bit for bit; fewer bytes and fewer cycles.
+# False: the unrolled code.
+OSC_REG = False
+
+
 class Layout:
     def __init__(self, fascia: FP_.Layout, tables: int):
         self.fl = fascia
@@ -131,6 +144,10 @@ class Layout:
         assert at <= fascia.scratch_end, (at - fascia.scratch_end, "SPALL's words must fit in FASCIA's arrays")
         self.scratch, self.scratch_end, self.base5 = fascia.scratch, fascia.scratch_end, fascia.base5
         self.rets = fascia.rets
+        # fresh-eyes (VMIRROR): the voice's L1 place for a block, after our words, under FASCIA's coefficients
+        self.vl1 = at
+        assert self.vl1 + 4 * VOICE_WORDS <= fascia.T and fascia.T <= fascia.scratch_end, \
+            (hex(self.vl1 + 4 * VOICE_WORDS), hex(fascia.T))
 
 
 class SG(OP.OG):
@@ -228,7 +245,26 @@ class SG(OP.OG):
                 self.fz(V(wd))
         p.ld(0, C["trig"])
         p.ifz(0, "NE", note_on)
-        self.icmp(V("on"), "EQ", 0, self.zeros, lambda: self.rt("sp_render", self.render))
+        self.icmp(V("on"), "EQ", 0, self.zeros, lambda: self.mirrored("sp_render", self.render))
+
+    def mirrored(self, name: str, body) -> None:
+        """VMIRROR: routine NAME with the voice in L1 (I2 on the copy; C["vba"] stays the voice's L2 home)"""
+        p, C, L = self.p, self.L.C, self.L
+        if not VMIRROR:
+            return self.rt(name, body)
+        p.ld(12, C["vba"])
+        p.seti(4, 12)
+        p.iconst(12, L.vl1)
+        p.seti(1, 12)
+        p.seti(2, 12, "this slot's voice, in L1 for the block")
+        p.loop_par(10, VOICE_WORDS, lambda: p.ldpost(0, 4), one=11, tail=("st", 1, 0))
+        self.rt(name, body)
+        p.iconst(12, L.vl1)
+        p.seti(4, 12)
+        p.ld(12, C["vba"])
+        p.seti(1, 12)
+        p.seti(2, 12, "back on its L2 home")
+        p.loop_par(10, VOICE_WORDS, lambda: p.ldpost(0, 4), one=11, tail=("st", 1, 0))
 
     def vbase(self) -> None:
         OP.OG.vbase(self)
@@ -430,8 +466,30 @@ class SG(OP.OG):
                 self.cmp(V("clock"), "GE", k(1.0), tick)
             self.cmp(e("DENS"), "GT", k(0.0), run)
         self.cmp(V("burst"), "GT", k(0.0), clump, free)
-        for j in range(6):
-            self.wrap1(V("ph", j), V("ph", j) + Mv("a", L.A["inc"] + 4 * j))
+        def ph_ptr():                               # I1 = the voice's ph words (in L1 with VMIRROR)
+            if VMIRROR:
+                p.iconst(12, L.vl1 + 4 * VOICE["ph"])
+            else:
+                p.ld(12, C["vba"])
+                p.iconst(13, 4 * VOICE["ph"])
+                p.iop(12, 12, "+", 13)
+            p.seti(1, 12)
+        if OSC_REG:
+            ph_ptr()
+            p.iconst(12, L.A["inc"])
+            p.seti(4, 12)
+            p.fconst(5, 1.0)
+
+            def step():
+                p.ldpost(1, 4)                       # inc
+                p.ldi(0, 0, 1)                       # ph
+                p.fop(0, 0, "+", 1)
+                p.if_(0, "GE", 5, lambda: p.fop(0, 0, "-", 5))
+                p.stpost(1, 0)
+            p.loop_r(10, 6, step, one=12)
+        else:
+            for j in range(6):
+                self.wrap1(V("ph", j), V("ph", j) + Mv("a", L.A["inc"] + 4 * j))
 
         # the particle into x
         def imp():
@@ -460,11 +518,29 @@ class SG(OP.OG):
                 self.set(c("s"), c("sa") * c("sb"))
 
             def tone():
-                def sum_():
+                def sum_old():
                     self.fz(c("s"))
                     for j in range(6):
                         self.set(c("s"), c("s") + sin_turns(V("ph", j)))
                     self.set(c("s"), c("s") * k(LV.INV3))
+
+                def sum_reg():
+                    ph_ptr()
+                    p.fconst(9, 0.0)
+
+                    def one():
+                        p.ldpost(15, 1)              # ph
+                        p.fconst(12, 0.5)            # sin_turns (o_sint's operations, inline)
+                        p.fop(14, 15, "+", 12)
+                        OP._floor_f(p, 14, 13)
+                        p.fop(15, 15, "-", 13)
+                        OP._sin_r(p)
+                        p.fop(9, 9, "+", 15)
+                    p.loop_r(10, 6, one, one=11)
+                    p.fconst(12, float(LV.INV3))
+                    p.fop(9, 9, "*", 12)
+                    p.st(C["s"], 9)
+                sum_ = sum_reg if OSC_REG else sum_old
 
                 def ring():
                     self.pick("pa", "oi")

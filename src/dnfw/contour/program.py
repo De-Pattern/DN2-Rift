@@ -87,6 +87,13 @@ ARRAYS = {"eff": NK}
 
 IDLE_SKIP = True   # RIFT v0.53: an idle slot (no note, nothing sounding) skips its knobs' read
 
+# fresh-eyes (2026-12-18): VMIRROR. A sounding voice is worked on in L1 for its block, as JUNCTION's is since v0.43
+# (its `vl1`): the voice's words are copied from their L2 home into FASCIA's transient arrays after our words, I2
+# points there while `render` runs, and they are copied back after it. The same instructions on the same values (bit
+# for bit); every V() access is an L1 one (about 1 cycle on the unit, not 4). False: the voice stays in L2, as before.
+VMIRROR = False
+
+
 class Layout:
     def __init__(self, fascia: FP_.Layout, tables: int):
         self.fl = fascia
@@ -108,6 +115,10 @@ class Layout:
         assert at <= fascia.scratch_end, (at - fascia.scratch_end, "CONTOUR's words must fit in FASCIA's arrays")
         self.scratch, self.scratch_end, self.base5 = fascia.scratch, fascia.scratch_end, fascia.base5
         self.rets = fascia.rets
+        # fresh-eyes (VMIRROR): the voice's L1 place for a block, after our words, under FASCIA's coefficients
+        self.vl1 = at
+        assert self.vl1 + 4 * VOICE_WORDS <= fascia.T and fascia.T <= fascia.scratch_end, \
+            (hex(self.vl1 + 4 * VOICE_WORDS), hex(fascia.T))
 
 
 INV12 = float(F(F(1.0) / F(12.0)))
@@ -177,7 +188,26 @@ class CG(OP.OG):
                 self.fz(V(wd))
         p.ld(0, C["trig"])
         p.ifz(0, "NE", note_on)
-        self.icmp(V("on"), "EQ", 0, self.zeros, lambda: self.rt("c_render", self.render))
+        self.icmp(V("on"), "EQ", 0, self.zeros, lambda: self.mirrored("c_render", self.render))
+
+    def mirrored(self, name: str, body) -> None:
+        """VMIRROR: routine NAME with the voice in L1 (I2 on the copy; C["vba"] stays the voice's L2 home)"""
+        p, C, L = self.p, self.L.C, self.L
+        if not VMIRROR:
+            return self.rt(name, body)
+        p.ld(12, C["vba"])
+        p.seti(4, 12)
+        p.iconst(12, L.vl1)
+        p.seti(1, 12)
+        p.seti(2, 12, "this slot's voice, in L1 for the block")
+        p.loop_par(10, VOICE_WORDS, lambda: p.ldpost(0, 4), one=11, tail=("st", 1, 0))
+        self.rt(name, body)
+        p.iconst(12, L.vl1)
+        p.seti(4, 12)
+        p.ld(12, C["vba"])
+        p.seti(1, 12)
+        p.seti(2, 12, "back on its L2 home")
+        p.loop_par(10, VOICE_WORDS, lambda: p.ldpost(0, 4), one=11, tail=("st", 1, 0))
 
     def vbase(self) -> None:
         OP.OG.vbase(self)

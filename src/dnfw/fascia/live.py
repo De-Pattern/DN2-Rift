@@ -108,6 +108,17 @@ BLOCK = M.BLOCK
 MODES = M.MODES
 TWINS = 8                        # twins on 8 modes (the plan's cost cut; twin_select picks them)
 FLOOR = 1.0e-10                  # a state under this is flushed to zero (-200 dB)
+# fresh-eyes (2026-12-18): CULL. In a lean block (_coeffs_lean) a mode that is due (its drift and decay's block: one
+# block in LEAN_R) is set to zero when its amplitude is under CULL_A. With y = A sin p and d ~ A sin w cos p,
+# A^2 sin^2 w ~ (y sin w)^2 + d^2, so the test is (y sw)^2 + d^2 < (CULL_A sw)^2 on the block's own sin w (no
+# division, the same for a low mode and a high one, where FLOOR's test on y and d alone lets a low mode through at
+# any amplitude near a zero crossing). Only there: a full block (the strike, a retune, a driven exciter, MORPH, a
+# split body) pays nothing for it (the first build tested every mode at every block's end: 290 instructions on the
+# busiest blocks, and the runner's fstress B went from 0.795 to 0.799 of its 0.8). CULL_A 1e-6 is 114 dB under a full-velocity
+# body peak (OUT 0.5) and 20 dB under IDLE (1e-5), the level at which the whole voice is ended. A zero mode is left
+# out by program.SKIP_ZERO, so this is what ends a dying mode's cost. False: FLOOR's test alone, as before.
+CULL = False
+CULL_A = 1.0e-6
 IDLE = F(M.IDLE)
 OUT = F(M.OUT)
 GUARD = 1.0e4                    # a state past this means a fault: the voice rests
@@ -612,6 +623,14 @@ class Body:
             inv = np.where(alive[idx], inv, F(1000.0)).astype(F)
             self.q = self.q.copy()
             self.q[idx] = -expm1(inv * C_DECAY)
+        if CULL and len(idx):                                     # the due modes under CULL_A: zero
+            a = self.y[idx] * sw[idx]
+            c = F(CULL_A) * sw[idx]
+            z = (a * a + self.d[idx] * self.d[idx]) < c * c
+            if np.any(z):
+                self.y, self.d = self.y.copy(), self.d.copy()
+                self.y[idx[z]] = F(0.0)
+                self.d[idx[z]] = F(0.0)
         q = self.q
         r = F(1.0) - q
         s2 = s * s

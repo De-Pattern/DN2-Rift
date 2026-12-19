@@ -148,7 +148,70 @@ DEAD_GATES = True                # RIFT v0.58 (the Stability Auditor's F30): the
 POST_CHECKED = ("shift", "fold")   # the effects the deadline is checked before ; WATR also inside
 FADE_ON_CHANGE = False           # v0.58 (the auditor's F11): a machine change fades the old voice out over one block. OFF: skipping the new machine for the change's block breaks the runner's models (state not fresh on that block); to redo as a fade added after the new machine runs, with the models taught (kept: F11 is open work, not a retired path)
 LIGHT_FLOOR = 30_000
-STRATA_FLOOR = 108_000
+# fresh-eyes (2026-12-18): SKIP_ZERO. run_body leaves out a mode that cannot make a sound this block: its y and d are
+# both +0 (the bits), the body has no input this block and MORPH's weights are off (the test sits in that loop's own
+# branch, two instructions a mode: a block with an input or weights pays nothing; the first build tested every mode).
+# Run, such a mode stays +0 and adds +0 to every output sample; the only thing that +0 can change is the sign of an
+# output sample that is otherwise -0, so when any mode was left out the block's output gets one + 0.0 a sample after
+# the modes. The same output and state to the bit (live is unchanged; test_fascia_program). A vibraphone holds 32
+# live modes at its strike, 27 after 0.3 s, 19 after 1.5 s; note 84 starts with 18 (scripts/fascia_cull_probe.py).
+# The flag "a mode was left out" is the scratch word pk, which nothing holds between the exciters and done_body (the
+# scratch has no free word: one more pushes the routines' return words past the region). False: every mode every
+# block, as before.
+SKIP_ZERO = False
+# fresh-eyes (2026-12-18): DEAD_COEFFS. In the lean block (lean_mode) a mode that SKIP_ZERO will leave out this block
+# (y and d +0, the body without an input: hasxb, set before body A's coefficients now) gets no sine, cosine, m, k, b,
+# s2 or sw: nothing reads them (run_body leaves the mode out; the flush and CULL see a zero state; a retune means a
+# full block, and on a zero state its result is zero whatever the old sw). Its drift's draw and its decay q on its
+# due blocks stay, so the noise sequence and the kept words are the model's. live.py is unchanged: bit-exact.
+# Needs SKIP_ZERO (a mode run_body would run must have its coefficients). False: every mode's, as before.
+DEAD_COEFFS = False
+# fresh-eyes (2026-12-18): WATER_L1. WATR's sample loop on L1 and registers, bit for bit live.Water's. The heaviest
+# audition patch (30_water_glass: 132,355 cycles at its strike, 100,473 ringing on the runner's cost model) spent
+# 52,000 of them in `water` and `svf_tick`: 14 filters a sample, each a routine call on a record in the voice (L2:
+# 5,100 accesses a block), every value through scratch words. Now the WATR record (103 words) is copied once a
+# block into the modes' coefficient scratch (T: nothing reads it during the post stage), I0 points there for the
+# rest of the routine, and the sample loop walks it with I1: the filter is the leaf `svfr` (the same operations on
+# the same operands as _svf_tick), the followers, the gate and the sum in registers. The record goes back to the
+# voice before the block's flushes. False: the routine as it was.
+WATER_L1 = False
+# fresh-eyes (2026-12-18): TWIN_FAST. A split body's strike picks the 8 modes whose twins are kept by 8 passes over
+# the 16 scores (live.twin_select). Each pass was the 16-mode scratch loop (per16: 33 instructions a mode, 4,100 a
+# body, 8,100 of a two-body strike's 21,000 in body_init); it is a register loop now (the best index and score in
+# registers, the scores read through I1): the same comparisons in the same order, the same pick. False: per16.
+# OFF BY DEFAULT (2026-12-19): with it the runner's guardmark fails its MARK check. Sixteen notes struck at K 3: the
+# strike that ends 19,000 cycles sooner lets the block's second strike in on FASCIA_FLOOR, and that strike meets its
+# deadline and is lost with no mark. The same loss happens a block later without it (the handoff's F3): until the
+# guard keeps a strike killed on its own block, a cheaper strike only moves it. Bit-exact either way (52 tests).
+TWIN_FAST = False
+# fresh-eyes (2026-12-18): RNG_L1. FASCIA's noise leaves (vbi, vu01, vgauss) read and wrote the generator's word in
+# the voice (L2) on every draw: 16 draws a sample under a bow (1,020 L2 accesses a block in exc_block on
+# 23_bowed_string_resin), 600 accesses at a split body's strike. The word is copied into L1 at the voice's start
+# (the last of the routines' return words, Layout.rets + 4 (RETS - 1): FASCIA has fewer routines than RETS, checked
+# in rt_named, and no other machine runs inside a FASCIA voice), the leaves and the strike's own draws work there,
+# and it is written back at the voice's one exit. The same draws in the same order. False: in the voice.
+RNG_L1 = False
+# fresh-eyes (2026-12-18): EXC_L1. A driven exciter (BOW, BLOW) works on its record through I3 every sample: on the
+# voice that was 1,488 L2 accesses a block on 23_bowed_string_resin (5,650 cycles of exc_block's 13,345). Its record
+# (114 words) is copied into T for exc_block (T is free until the bodies' coefficients; the impulsive path's own
+# generator copy in T is the other branch, never taken with this one), u2 and I3 point there, and it is copied back
+# after. The same instructions on the same values. False: on the voice, as before.
+# MEASURED AND LEFT OFF: 23_bowed_string_resin ringing 80,819 -> 80,633 only: 468 L2 accesses saved against a copy of
+# 228 and about 700 instructions; the rest of exc_block's L2 accesses were the noise leaves' (RNG_L1, below).
+EXC_L1 = False
+# fresh-eyes (2026-12-18): with strata.program.TICK_L1 STRATA's heaviest strike (the runner's fprof, _str_heavy, block 2)
+# is 49,700 where it was 90,534 (rprof NOHOOK: 93,367, about 2,900 more than fprof's, which takes an idle slot off): on
+# rprof's basis about 52,600, and a seventh over, as FASCIA's and the old figure were: 61,000. A STRATA strike is asked
+# for 61,000 free cycles, not 108,000: it starts on frames it was refused on. 108,000 with TICK_L1 off.
+STRATA_FLOOR_L1 = False   # 2026-12-19 (the build session): the lower floor its own switch, on only once re-derived in this tree
+
+
+def _strata_floor() -> int:
+    from ..strata import program as _stp
+    return 61_000 if (_stp.TICK_L1 and STRATA_FLOOR_L1) else 108_000
+
+
+STRATA_FLOOR = 108_000                 # (the old loop's; around() below takes _strata_floor())
 # RIFT v0.43: JUNCTION in DIGIDRUM's slot: its floor from its rprof (set after it, below)
 JUNCTION_FLOOR = 53_000           # KICK's (junction.program.EXPECT; v0.49: 60,000 -> 53,000, measured): the others raise it at their strike
 LIG_FLOOR = 44_000
@@ -340,7 +403,7 @@ def _consts() -> dict:
     c = {
         "INV127": LV.INV127, "INVR": LV.INVR, "LOG2E": LV.LOG2E, "C_DECAY": LV.C_DECAY,
         "F_HI": LV.F_HI, "F_LO": LV.F_LO, "H_SCALE": LV.H_SCALE, "OUT": LV.OUT, "IDLE": LV.IDLE,
-        "FLOOR": F(LV.FLOOR), "CFLOOR": F(LV.CFLOOR), "SQ15": LV._SQ15, "TANH_TOP": LV.TANH_TOP, "K_RAMP": LV.K_RAMP,
+        "FLOOR": F(LV.FLOOR), "CULL_A": F(LV.CULL_A), "CFLOOR": F(LV.CFLOOR), "SQ15": LV._SQ15, "TANH_TOP": LV.TANH_TOP, "K_RAMP": LV.K_RAMP,
         "K_PE": LV.K_PE, "BOW_LO": LV.BOW_LO, "BOW_HI": LV.BOW_HI, "LIM_TH": LV.LIM_TH,
         "LIM_KR": LV.LIM_KR, "DC_A": LV.DC_A, "K_CHIRP": LV.K_CHIRP, "SQ2": LV.SQ2,
         "LOG2_440": F(LV.LOG2_440), "FADE_STEP": LV.FADE_STEP,
@@ -760,6 +823,7 @@ class Gen:
         if name not in self.rts:
             self.rts[name] = body
             assert len(self.rt_ret) < RETS, f"{len(self.rt_ret) + 1} routines: RETS is {RETS}"
+            assert not (RNG_L1 and type(self) is FP) or len(self.rt_ret) < RETS - 1, "RNG_L1 uses the last return word"
             self.rt_ret[name] = self.L.rets + 4 * len(self.rt_ret)
 
     def rt(self, name: str, body) -> None:
@@ -1008,6 +1072,11 @@ def _frac(g: Gen) -> None:
     _leaf(p, "frac", body)
 
 
+def rng_l1(L) -> int:
+    """RNG_L1: the L1 word a FASCIA voice keeps its generator in for the block"""
+    return L.rets + 4 * (RETS - 1)
+
+
 def _xs_body(p: Prog, ireg: int, off: int) -> None:
     """R15 = the next xorshift32 of the word DM(off, Ireg) (13, 17, 5), stored back.
     Uses R13, R14."""
@@ -1024,8 +1093,21 @@ def _xs_leaf(name: str, ireg: int, off: int, kind: str):
     def leaf(g: Gen) -> None:
         p, C = g.p, g.L.C
 
+        def xs():
+            if RNG_L1 and name in ("vbi", "vu01", "vgauss"):   # the voice's generator, in L1 for the block
+                at = rng_l1(g.L)
+                p.ld(15, at)
+                for sh in (13, -17, 5):
+                    p.lsh(14, 15, sh)
+                    p.iop(13, 15, "AND", 14)
+                    p.iop(15, 15, "OR", 14)
+                    p.iop(15, 15, "-", 13)
+                p.st(at, 15)
+            else:
+                _xs_body(p, ireg, off)
+
         def bi():
-            _xs_body(p, ireg, off)
+            xs()
             p.iconst(12, -31)
             p.float_(15, 15, 12)
 
@@ -1033,7 +1115,7 @@ def _xs_leaf(name: str, ireg: int, off: int, kind: str):
             if kind == "bi":
                 bi()
             elif kind == "u01":
-                _xs_body(p, ireg, off)
+                xs()
                 p.lsh(15, 15, -8)
                 p.iconst(12, -24)
                 p.float_(15, 15, 12)
@@ -1562,6 +1644,9 @@ class FP(Gen):
             p.st(C["t"], 9)
         self.read_note()
         V = self.V
+        if RNG_L1:
+            self.ld(0, V("rng"))
+            p.st(rng_l1(L), 0)
         # RIFT v0.39: the track's note-off (the frame's mask 36, low half, bit t): a bounded voice fades
         p.ld(0, OFF_WORD)
         p.iconst(1, 1)
@@ -1617,6 +1702,10 @@ class FP(Gen):
             self.icmp(V("pending"), "EQ", 1, strike)
             self.iflag(V("on"), lambda: (self.rt("run", lambda: self.run_block()), self.out()), self.zeros)
         p.ifz(0, "NE", fade, normal)
+        if RNG_L1:                              # the voice's one exit: the generator back to the voice
+            self.ptr(2, "vbase")
+            p.ld(0, rng_l1(L))
+            self.st(V("rng"), 0)
 
     def out(self, fade: bool = False) -> None:
         """the slot's buffer = Z (x (1 - ramp) when fading)"""
@@ -1708,6 +1797,9 @@ class FP(Gen):
         p.iop(8, 12, "+", 8)
         self.st(V("seed"), 8)
         self.xs_seed(V("rng"), 8)
+        if RNG_L1:
+            self.ld(0, V("rng"))
+            p.st(rng_l1(self.L), 0)
         if DEADLINE:
             self.iset(V("dead"), 0)
         self.rt("bctl", lambda: self.block_controls())
@@ -1966,7 +2058,31 @@ class FP(Gen):
                         self.icmp(self.ci("best"), "LT", 0, cand,
                                   lambda: self.cmp(tm("k"), "GT", c("bests"), cand))
                     self.cmp(tm("b"), "EQ", 0.0, untaken)
-                per16(look)
+
+                def look_fast():                    # TWIN_FAST: R4 best, R5 its score, R6 idx, R9 the mode's T words
+                    p.iconst(4, -1)
+                    p.iconst(6, 0)
+                    p.iconst(9, self.L.T)
+                    p.fconst(7, 0.0)
+
+                    def one():
+                        p.seti(1, 9)
+                        p.ldi(0, TMODE.index("b"), 1)
+
+                        def free():
+                            p.ldi(1, TMODE.index("k"), 1)
+                            take = lambda: (p.ipass(4, 6), p.ipass(5, 1))       # noqa: E731
+                            p.ifz(4, "LT", take, lambda: p.if_(1, "GT", 5, take))
+                        p.if_(0, "EQ", 7, free)
+                        p.inc(6)
+                        p.iconst(12, 4 * TW)
+                        p.iop(9, 12, "+", 9)
+                    p.loop_r(10, MODES, one, one=11)
+                    p.st(C["best"], 4)
+                if TWIN_FAST:
+                    look_fast()
+                else:
+                    per16(look)
                 # take it: I4 = T + best x TW words
                 p.ld(0, C["best"])
                 p.lsh(2, 0, 2)
@@ -2026,7 +2142,7 @@ class FP(Gen):
         through I4, the record in R9 / I3 (set, never moved), the index in R8"""
         p, C, L = self.p, self.L.C, self.L
         c, bd, md = self.c, self.bd, self.md
-        rng = Mv("i", 2, VOICE["rng"])
+        rng = Mv("a", rng_l1(L)) if RNG_L1 else Mv("i", 2, VOICE["rng"])
         self.ld(11, rng)
 
         def start():
@@ -2932,8 +3048,25 @@ class FP(Gen):
             def live_(gain=gain, pa=pa, da=da, which=which):
                 self.iset(ci("fa"), A[pa])
                 self.iset(ci("fb"), A[da])
+
+                def exc_copy(to_l1: bool) -> None:
+                    """EXC_L1: the exciter's record (I3, the voice's) to T, or back"""
+                    assert EXC.n <= NMAX * TW
+                    p.ld(13, C["u2"])
+                    p.iconst(12, L.T)
+                    p.seti(4 if to_l1 else 1, 13)
+                    p.seti(1 if to_l1 else 4, 12)
+                    p.loop_par(10, EXC.n, lambda: p.ldpost(0, 4), one=11, tail=("st", 1, 0))
+                    if to_l1:
+                        p.iconst(12, L.T)
+                        p.st(C["u2"], 12)
+                        p.seti(3, 12)
+                if EXC_L1:
+                    self.iflag(ex("driven"), lambda: exc_copy(True))
                 self.rt("exc_block", lambda: self.exc_block())
                 self.set_exc(which)
+                if EXC_L1:
+                    self.iflag(ex("driven"), lambda: exc_copy(False))
 
                 def mix():
                     self.iset(ci("hasx"), 1)
@@ -3018,6 +3151,9 @@ class FP(Gen):
         self.set(c("linv"), c("c_inv_t60"))
         self.set(c("lpos"), c("c_pos"))
         self.set_body("A")
+        if DEAD_COEFFS:                         # (body A's input flag, for lean_mode; plain_a sets the same again)
+            p.ld(0, C["hasx"])
+            p.st(C["hasxb"], 0)
         self.rt("coeffs", lambda: self.coeffs())   # (on a met block its modes are skipped; the coefficients are cheap)
         # the forces: a driven exciter with pressure this block and gain >= 1e-4
         self.iset(ci("drv"), 0)
@@ -3476,16 +3612,18 @@ class FP(Gen):
         p.if_(6, "LT", 7, lambda: p.if_(6, "GT", 8, lambda: p.iconst(11, 1)))
         p.fop(6, 6, "MAX", 8)
         p.fop(6, 6, "MIN", 7)
-        p.fconst(12, kf("H_SCALE"))
-        p.fop(7, 6, "*", 12)                    # h (F7)
-        p.fpass(0, 7)
-        leaf("sinp")
-        p.fpass(8, 0)                           # s (F8)
-        p.fpass(0, 7)
-        leaf("cosp")
-        p.fconst(9, 2.0)
-        p.fop(9, 9, "*", 8)
-        p.fop(9, 9, "*", 0)                     # sw (F9)
+        def trig():
+            p.fconst(12, kf("H_SCALE"))
+            p.fop(7, 6, "*", 12)                    # h (F7)
+            p.fpass(0, 7)
+            leaf("sinp")
+            p.fpass(8, 0)                           # s (F8)
+            p.fpass(0, 7)
+            leaf("cosp")
+            p.fconst(9, 2.0)
+            p.fop(9, 9, "*", 8)
+            p.fop(9, 9, "*", 0)                     # sw (F9)
+
 
         def decay():                            # q (F10), kept in mult
             p.fconst(12, 0.001)
@@ -3516,26 +3654,55 @@ class FP(Gen):
             p.fconst(12, -1.0)
             p.fop(10, 0, "*", 12)               # q
             ST(md("mult"), 10)
-        p.ifz(3, "EQ", decay, lambda: L1(10, md("mult")))
-        p.fconst(12, 2.0)
-        p.fop(12, 12, "-", 10)
-        p.fop(12, 10, "*", 12)
-        ST(tm("m"), 12)                         # q (2 - q)
-        p.fop(4, 8, "*", 8)                     # s2 (F4)
-        p.fop(13, 10, "*", 10)
-        p.fconst(12, 1.0)
-        p.fop(12, 12, "-", 10)
-        p.fop(12, 12, "*", 4)
-        p.fconst(14, 4.0)
-        p.fop(12, 14, "*", 12)
-        p.fop(13, 13, "+", 12)
-        ST(tm("k"), 13)                         # q q + 4 (r s2)
-        ST(md("s2"), 4)
-        ST(md("sw"), 9)
-        L1(0, md("og"))                         # amp (no phi: only a driven body reads it, and a driven exciter means a full block)
-        p.ifz(11, "EQ", lambda: p.fconst(0, 0.0))
-        p.fop(0, 0, "*", 9)
-        ST(tm("b"), 0)
+
+        def coefs():                            # m, k, s2, sw, b (q in F10, s in F8, sw in F9)
+            p.fconst(12, 2.0)
+            p.fop(12, 12, "-", 10)
+            p.fop(12, 10, "*", 12)
+            ST(tm("m"), 12)                         # q (2 - q)
+            p.fop(4, 8, "*", 8)                     # s2 (F4)
+            p.fop(13, 10, "*", 10)
+            p.fconst(12, 1.0)
+            p.fop(12, 12, "-", 10)
+            p.fop(12, 12, "*", 4)
+            p.fconst(14, 4.0)
+            p.fop(12, 14, "*", 12)
+            p.fop(13, 13, "+", 12)
+            ST(tm("k"), 13)                         # q q + 4 (r s2)
+            ST(md("s2"), 4)
+            ST(md("sw"), 9)
+            L1(0, md("og"))                         # amp (no phi: only a driven body reads it, and a driven exciter means a full block)
+            p.ifz(11, "EQ", lambda: p.fconst(0, 0.0))
+            p.fop(0, 0, "*", 9)
+            ST(tm("b"), 0)
+
+        def cull():                             # live.CULL: (y sw)^2 + d^2 < (CULL_A sw)^2 -> y = d = 0
+            L1(0, md("y"))
+            p.fop(0, 0, "*", 9)
+            p.fop(0, 0, "*", 0)
+            L1(1, md("d"))
+            p.fop(1, 1, "*", 1)
+            p.fop(0, 0, "+", 1)
+            p.fconst(1, kf("CULL_A"))
+            p.fop(1, 1, "*", 9)
+            p.fop(1, 1, "*", 1)
+            p.if_(0, "LT", 1, lambda: (p.iconst(12, 0), ST(md("y"), 12), ST(md("d"), 12)))
+
+        def live_mode():
+            from . import live as LV
+            trig()
+            p.ifz(3, "EQ", decay, lambda: L1(10, md("mult")))
+            if LV.CULL:
+                p.ifz(3, "EQ", cull)
+            coefs()
+        if not (DEAD_COEFFS and SKIP_ZERO):
+            return live_mode()
+        L1(0, md("y"))                          # DEAD_COEFFS: y | d | hasxb
+        L1(12, md("d"))
+        p.iop(0, 0, "OR", 12)
+        p.ld(12, C["hasxb"])
+        p.iop(0, 0, "OR", 12)
+        p.ifz(0, "NE", live_mode, lambda: p.ifz(3, "EQ", decay))
 
     def _coeffs_full(self) -> None:
         """I0 = the body (u2); lf0 = f0 x bend, lgeom = c_geom_e, linv, c_matl, loss, lpos,
@@ -3808,6 +3975,9 @@ class FP(Gen):
                 self.ld(r, md(f))
             for f, r in (("m", 2), ("k", 3), ("b", 4)):
                 self.ld(r, tm(f))
+            return mode_run()
+
+        def mode_run():
             def ogs():                          # og, og - og_prev, og_prev (F5, F6, F7): og 1 and 2 only
                 self.ld(5, md("og"))
                 self.ld(6, tm("ogp"))
@@ -3931,19 +4101,36 @@ class FP(Gen):
                 p.loop_par(10, BLOCK // 2, body, one=11, tail=tail)
                 p.fpass(1, 8)                       # D back where the record's store wants it
 
+            def plain(inp):                     # no weights. SKIP_ZERO: with no input either, a zero mode is left out
+                if inp or not SKIP_ZERO:
+                    return variant(inp, 0)
+                p.iop(12, 0, "OR", 1)
+                p.ifz(12, "NE", lambda: variant(False, 0), lambda: (p.iconst(13, 1), p.st(C["pk"], 13)))
+
             def by_og(inp):
                 p.ld(12, C["ramp"])
                 p.iconst(13, 1)
                 p.if_(12, "EQ", 13, lambda: variant(inp, 1),
                       lambda: (p.iconst(13, 2), p.if_(12, "EQ", 13, lambda: variant(inp, 2),
-                                                       lambda: variant(inp, 0), kind="i")), kind="i")
+                                                       lambda: plain(inp), kind="i")), kind="i")
             p.ld(12, C["hasxb"])
             p.ifz(12, "NE", lambda: by_og(True), lambda: by_og(False))
             self.ptr(2, "vbase")
             self.ptr(3, "u0")
             self.st(md("y"), 0)
             self.st(md("d"), 1)
+        if SKIP_ZERO:
+            p.iconst(0, 0)
+            p.st(C["pk"], 0)
         self.mloop("cnt0", mode, dl=True)
+        if SKIP_ZERO:                           # a mode left out: its + 0.0 on every sample (a -0 sum becomes +0)
+            def plus0():
+                p.ld(0, C["best"])
+                p.seti(1, 0)
+                p.fconst(5, 0.0)
+                p.loop_r(10, BLOCK, lambda: (p.ldi(0, 0, 1), p.fop(0, 0, "+", 5), p.stpost(1, 0)), one=11)
+            p.ld(12, C["pk"])
+            p.ifz(12, "NE", plus0)
         self.done_body()
 
     def done_body(self) -> None:
@@ -4886,7 +5073,7 @@ class FP(Gen):
                                 setup)
         self.iflag(wa("kok"), same, setup)
 
-        def j():
+        def j_old():
             if DEADLINE and DEAD_GATES and not p.run:   # RIFT v0.58 (F36): WATR is most of the stage;
                 self.dl_now()                   # checked every sample (about 250 cycles a block; fewer instructions than every eighth)
             self.svf_tick(J("Z"), lrec[0], "sv1", "u1")
@@ -4915,7 +5102,107 @@ class FP(Gen):
             else:
                 each(band)
             self.set(J("E"), c("ws"))                                           # wet
-        self.jloop(j)
+
+
+        def wcopy(to_l1: bool) -> None:
+            """WATER_L1: the WATR record, the voice's (L2) to T (L1) or back"""
+            p.ld(13, C["vbase"])
+            p.iconst(12, 4 * VOICE["WA"])
+            p.iop(13, 12, "+", 13)
+            p.iconst(12, L.T)
+            p.seti(4 if to_l1 else 1, 13)
+            p.seti(1 if to_l1 else 4, 12)
+            p.loop_par(10, WAT.n, lambda: p.ldpost(0, 4), one=11, tail=("st", 1, 0))
+
+        def svfr():
+            """live.SVF.tick on the record at I1 (ic1 ic2 a1 a2 a3), x in F0: F7 = v1, F8 = v2, I1 past the record.
+            _svf_tick's operations on the same registers"""
+            def body():
+                for k in range(5):
+                    p.ldpost(1 + k, 1)
+                p.fop(6, 0, "-", 2)                 # v3 = x - ic2
+                p.fop(7, 3, "*", 1)
+                p.fop(8, 4, "*", 6)
+                p.fop(7, 7, "+", 8)                 # v1
+                p.fop(8, 4, "*", 1)
+                p.fop(8, 2, "+", 8)
+                p.fop(9, 5, "*", 6)
+                p.fop(8, 8, "+", 9)                 # v2
+                p.fop(9, 7, "+", 7)
+                p.fop(9, 9, "-", 1)
+                p.sti(-5, 1, 9)                     # ic1 = 2 v1 - ic1
+                p.fop(10, 8, "+", 8)
+                p.fop(10, 10, "-", 2)
+                p.sti(-4, 1, 10)                    # ic2 = 2 v2 - ic2
+            p.call("svfr", body)
+
+        def band_l1():
+            """one band at I1 (the analysis filter, the carrier, e, es, use, wk); the skin in F11"""
+            p.fpass(0, 11)
+            svfr()
+            p.fconst(12, kf("KK_AN"))
+            p.fop(14, 12, "*", 7)                   # an
+            p.fpass(0, 11)
+            svfr()
+            p.fconst(12, kf("KK_CAR"))
+            p.fop(13, 12, "*", 7)                   # car
+            p.iconst(12, 0x7FFFFFFF)
+            p.iop(14, 14, "AND", 12)                # av = |an|
+            for ka, kr, keep in (("KA1", "KR1", 9), ("KA2", "KR2", None)):
+                p.ldi(1, 0, 1)                      # e (es)
+                p.fop(2, 1, "-", 14)
+                p.if_(14, "GT", 1, lambda ka=ka: p.fconst(12, kf(ka)), lambda kr=kr: p.fconst(12, kf(kr)))
+                p.fop(2, 2, "*", 12)
+                p.fop(2, 14, "+", 2)                # av + (e - av) k
+                p.stpost(1, 2)
+                if keep:
+                    p.fpass(keep, 2)
+            p.fconst(12, 1e-6)
+            p.fop(0, 2, "+", 12)                    # es + 1e-6
+            _recip_body(p, 0, 1, 3)
+            p.fop(0, 9, "*", 1)                     # ratio = e recip
+            p.fop(0, 0, "*", 0)
+            p.fconst(12, 6.0)
+            p.fop(0, 0, "MIN", 12)                  # gate
+            p.ldpost(1, 1)                          # use
+            p.ldpost(12, 1)                         # (wk: past the band)
+            p.ld(2, C["ws"])
+            p.fconst(12, 0.0)
+            p.if_(1, "EQ", 12, lambda: p.fop(2, 2, "+", 12),
+                  lambda: (p.fop(0, 13, "*", 0), p.fop(2, 2, "+", 0)))
+            p.st(C["ws"], 2)
+
+        def j_l1():
+            assert WAT["l2ic1"] == WAT["l1ic1"] + 5 and WAT["bands"] == WAT["l1ic1"] + 10
+            assert [WBAND[x] for x in ("aic1", "cic1", "e", "es", "use", "wk")] == [0, 5, 10, 11, 12, 13] and WBAND.n == 14
+            if DEADLINE and DEAD_GATES and not p.run:
+                self.dl_now()
+            p.iconst(12, L.T + 4 * WAT["l1ic1"])
+            p.seti(1, 12)
+            self.ld(0, J("Z"))
+            svfr()
+            p.fpass(0, 8)
+            svfr()
+            self.st(J("XB"), 8)                     # body
+            self.ld(0, J("Z"))
+            p.fop(11, 0, "-", 8)
+            self.st(J("BZ"), 11)                    # skin
+            p.iconst(0, NEG0)
+            p.st(C["ws"], 0)
+            if DEADLINE and DEAD_GATES and not p.run:
+                self.icmp(V("dead"), "EQ", 0, lambda: self.sloop("cnt2", 6, band_l1))
+            else:
+                self.sloop("cnt2", 6, band_l1)
+            p.ld(0, C["ws"])
+            self.st(J("E"), 0)                      # wet
+        if WATER_L1:
+            assert WAT.n <= NMAX * TW
+            wcopy(True)
+            p.iconst(12, L.T)
+            p.seti(0, 12, "the WATR record, in L1 for the block")
+            self.jloop(j_l1)
+        else:
+            self.jloop(j_old)
 
         def acc():
             self.set(wa("ss"), wa("ss") + J("BZ") * J("BZ"))
@@ -4946,6 +5233,9 @@ class FP(Gen):
                      lambda: self.set(c("u1"), c("tmp6") + (c("tmp5") - c("tmp6")) * self.ramp_j()))
             self.set(J("W"), (J("XB") + J("BZ") * (Kc(1.0) - c("u1"))) + (J("E") * c("u0")) * c("u1"))
         self.jloop(j2)
+        if WATER_L1:                            # back to the voice; I0 on its record again
+            wcopy(False)
+            self.base(0, "WA")
         for b in lp:
             self.flushw(b["ic1"])
             self.flushw(b["ic2"])
@@ -5639,7 +5929,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     stg = []
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: stg.append(STP.voice(p, STL_)),
              rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=10,
-             floor=STRATA_FLOOR)
+             floor=_strata_floor())
     p.jump("", nxt)
     p.place(cnt)                               # RIFT: CONTACT (type 27, dnfw.contact.program), the FX machine
     tables_in(p, notready)                     # RIFT v0.49: its tables come over the link

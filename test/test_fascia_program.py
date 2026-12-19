@@ -265,3 +265,60 @@ def test_lean_both_ways_bit_exact(name, monkeypatch):
         got, want, first = B.compare_voice(p, [(0.0, evs[0][1], evs[0][2])], n, slot=0)
         assert first is None, (name, on, first)
         assert np.max(np.abs(want)) > 0.001
+
+
+def test_fresh_eyes_cull_and_skip_over_a_long_note():
+    """fresh-eyes (2026-12-18): live.CULL and program.SKIP_ZERO over 500 blocks of a high vibraphone note, where modes
+    die and are left out: the DSP program is live.py bit for bit, and modes really were culled (the model with CULL
+    off differs, and fewer modes hold a state)"""
+    import fascia_audition as FA
+    p = FA.PATCHES["03_vibraphone"][0]
+    got, want, first = B.compare_voice(p, [(0.0, 84, 1.0)], 500, slot=0)
+    assert first is None, first
+    assert np.abs(got).max() > 0.01
+    # the model alone, CULL off and on: the cull changed something (so the comparison above ran through it)
+    from dnfw.fascia import machines as MC
+
+    def model(cull):
+        old = LV.CULL
+        LV.CULL = cull
+        try:
+            v = LV.Voice(seed=1)
+            v.note_on(84, 1.0, None)
+            pan = {**MC.DEFAULTS, **LV.expand(p)}
+            out, live = [], 0
+            for _ in range(500):
+                out.append(v.block(pan))
+                live += int(np.count_nonzero((v.a.y != 0) | (v.a.d != 0)))
+            return np.concatenate(out), live
+        finally:
+            LV.CULL = old
+    o0, n0 = model(False)
+    o1, n1 = model(True)
+    assert n1 < n0 and not np.array_equal(o0, o1)
+    assert np.abs(o0 - o1).max() < 1e-4 * np.abs(o0).max()
+
+
+@pytest.mark.parametrize("name,note", [("30_water_glass", 60), ("30_water_glass", 84), ("29_water_droplet_vibe", 48)])
+def test_fresh_eyes_water_l1(name, note):
+    """fresh-eyes (2026-12-18): program.WATER_L1 (WATR on L1 and registers) is live.Water bit for bit: the audition
+    patches that use WATR, a note and a retrigger, and WATR moved mid-note"""
+    import fascia_audition as FA
+    p = FA.PATCHES[name][0]
+    got, want, first = B.compare_voice(p, [(0.0, note, 1.0), (0.03, note + 5, 0.6)], 90, slot=2)
+    assert first is None, first
+    assert np.abs(got).max() > 0.01
+    ctl = lambda k: {**p, "WATR": (40 + 3 * k) % 128}     # noqa: E731
+    got, want, first = B.compare_voice(p, [(0.0, note, 0.9)], 40, slot=0, controls=ctl)
+    assert first is None, first
+
+
+@pytest.mark.parametrize("name", ["23_bowed_string_resin", "24_bow_scrape_plate", "20_snare_wires", "08_glass_harmonica"])
+def test_fresh_eyes_exc_l1(name):
+    """fresh-eyes (2026-12-18): program.EXC_L1 (a driven exciter worked on in T): the driven audition patches, a note,
+    a second note and a release, bit for bit live.py"""
+    import fascia_audition as FA
+    p = FA.PATCHES[name][0]
+    got, want, first = B.compare_voice(p, [(0.0, 55, 1.0), (0.04, 62, 0.7)], 110, slot=1)
+    assert first is None, first
+    assert np.abs(got).max() > 0.001
