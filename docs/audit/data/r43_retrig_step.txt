@@ -1,0 +1,15 @@
+
+step 3guardmark: the guard's CPU mark on a struck note, its steal in a row and a left-out note kept, each with a control (RIFT v0.34, v0.36)
+    retrig strata   : own slew 0.02698; into the trig's block 0.17868 (+0.17868 -> +0.00000); into the next 0.00044; x own 6.6; peaks {26: 0.1084, 27: 0.21598, 28: 0.0, 29: 0.0235, 30: 0.05266, 31: 0.06458, 32: 0.06425}; first note's peak 0.67092; KILLS 0 SKIPS 0; model mismatches (out, state) [0, 0]
+    retrig organ    : own slew 0.01122; into the trig's block 0.00126 (+0.10812 -> +0.10937); into the next 0.00265; x own 0.2; peaks {26: 0.11773, 27: 0.10812, 28: 0.10937, 29: 0.00735, 30: 0.01258, 31: 0.0081, 32: 0.00921}; first note's peak 0.11773; KILLS 0 SKIPS 0; model mismatches (out, state) [0, 0]
+    retrig contour  : own slew 0.01798; into the trig's block 0.09773 (-0.11236 -> -0.01463); into the next 0.00947; x own 5.4; peaks {26: 0.28063, 27: 0.17505, 28: 0.2067, 29: 0.31734, 30: 0.46064, 31: 0.43668, 32: 0.29807}; first note's peak 0.49359; KILLS 0 SKIPS 0; model mismatches (out, state) [0, 0]
+    retrig spall    : own slew 0.01761; into the trig's block 0.01038 (+0.02738 -> +0.03776); into the next 0.00605; x own 0.6; peaks {26: 0.04943, 27: 0.05531, 28: 0.09289, 29: 0.07964, 30: 0.0893, 31: 0.08633, 32: 0.07866}; first note's peak 0.12230; KILLS 0 SKIPS 0; model mismatches (out, state) [0, 0]
+    retrig silt     : own slew 0.00004; into the trig's block 0.00003 (+0.00077 -> +0.00079); into the next 0.00004; x own 1.0; peaks {26: 0.00026, 27: 0.00077, 28: 0.00154, 29: 0.0026, 30: 0.004, 31: 0.00558, 32: 0.00743}; first note's peak 0.00077; KILLS 0 SKIPS 0; model mismatches (out, state) [0, 0]
+    retrig ligature : own slew 0.11348; into the trig's block 0.00132 (-0.30368 -> -0.30236); into the next 0.00166; x own 0.0; peaks {26: 0.33331, 27: 0.33874, 28: 0.30236, 29: 0.25401, 30: 0.19587, 31: 0.1291, 32: 0.05604}; first note's peak 0.33881; KILLS 0 SKIPS 0; model mismatches (out, state) [0, 0]
+    retrig junction : own slew 0.00893; into the trig's block 0.02424 (-0.34663 -> -0.32239); into the next 0.00332; x own 2.7; peaks {26: 0.48029, 27: 0.43211, 28: 0.49539, 29: 0.52429, 30: 0.52429, 31: 0.52429, 32: 0.52429}; first note's peak 0.52428; KILLS 0 SKIPS 0; model mismatches (out, state) [0, 0]
+    retrig fascia   : own slew 0.02839; into the trig's block 0.02108 (-0.20201 -> -0.18093); into the next 0.00485; x own 0.7; peaks {26: 0.30377, 27: 0.32807, 28: 0.18093, 29: 0.14818, 30: 0.22625, 31: 0.15777, 32: 0.07565}; first note's peak 0.35967; KILLS 0 SKIPS 0; model mismatches (out, state) [0, 0]
+  PASS  probe
+
+WAVs:
+
+  PASS  (341 s; report: out/waverider/m5_report.json)

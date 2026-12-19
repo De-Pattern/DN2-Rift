@@ -1,0 +1,22 @@
+
+step 3fcut: the Stability Auditor's F93 (report 42, 2026-12-19): a FASCIA strike the deadline meets on its own strike block (SAFE, K 1.28, TAIL 348,000; a vibraphone and snare wires struck together at ENTRY 60,000): with fascia.program.STRIKE_AGAIN the snare is struck again whole on the next block (its first heard peak its solo strike's), never silent; one snare at ENTRY 120,000 with the load gone at block 14: no piece of it heard later than 6 blocks after its trig (no ghost)
+    fcut pair: first heard {0: 2, 1: 3} peaks {0: [0.14818, 0.22625, 0.15777], 1: [0.52119, 0.28142, 0.16526]} KILLS 1; snare alone [0.52119, 0.28142, 0.16526]
+    fcut ghost: first heard {} peaks {0: []} KILLS 1 DROPS 1 (150 blocks)
+  PASS  ran
+  PASS  pair: both heard by block 4
+  PASS  pair: the snare's first block is its whole strike
+  PASS  ghost: nothing heard after block 8
+
+step 3l2unready: the Stability Auditor's F91 (report 41, 2026-12-19): the sample reader's L2 copy taken from another firmware's words (READY's magic already in DDR, the reader's table zero) on a warm restart; link.c's LINK_UNREADY zeros READY before the tables and the walk (fascia.program.READY_CLEARS) clears the copy's flag: a kick after the tables are in is the control's, bit for bit, and the L2 copy is the table
+    l2unready kick at 12: control peak 0.04591, here 0.04591, the same True
+    l2unready kick at 30: control peak 0.05534, here 0.05534, the same True
+    l2unready: L2 words wrong at the end 0 (control 0) of 1541
+  PASS  ran
+  PASS  the control sounds
+  PASS  kick at 12 the control's
+  PASS  kick at 30 the control's
+  PASS  the L2 copy is the table
+
+WAVs:
+
+  PASS  (243 s; report: out/waverider/m5_report.json)

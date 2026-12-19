@@ -3,7 +3,7 @@ its own strike block (the fresh-eyes session's F3; the build session's question 
 
     PYTHONPATH=src ../pypy-venv/bin/python -u scripts/audit_strikecut.py --repo . --image ../Digitone_II_OS1.11.syx \
         --digikit ../digikit-wt-sharcemu [--n 16] [--patch 20_snare_wires] [--k 3] [--tail 0] [--entry 0] [--gmode 0]
-        [--nb 48] [--strike 2] [--kdrop B:K2] [--off B] [--solo T] [--detail 2-6] [--json OUT] [--dump 1]
+        [--nb 48] [--strike 2] [--kdrop B:K2] [--off B] [--retrig B] [--solo T] [--detail 2-6] [--json OUT] [--dump 1]
 
 The scene is the runner's guardmark MARK scene (its GM_PROBE, 1eb694c6) with the clock, ENTRY and TAIL of fsingle:
 N tracks of FASCIA on --patch (notes 48 + (t * 5) % 24, velocity 0.9, as guardmark), all struck on block --strike.
@@ -11,7 +11,9 @@ N tracks of FASCIA on --patch (notes 48 + (t * 5) % 24, velocity 0.9, as guardma
 --tail 348000 --k 1.28 --entry E is the unit's figures as the earlier reports use them.
 **--gmode is the GUARD setting: 0 SAFE (the default here and on a unit), 1 LOOSE, 2 OFF.**
 --kdrop B:K2: from block B on the clock runs at K2 (the load goes; do the cut voices come back?).
---off B: every track's note-off on block B.  --solo T: only track T is struck (the reference for its sound).
+--kind strata|organ|contour|spall|silt|ligature|junction (report 43): that walk machine in FASCIA's place, the long soak's
+default knobs (strata-heavy: the --strata-heavy controls at 127 as well).
+--off B: every track's note-off on block B.  --retrig B: every struck track triggered again on block B (report 43).  --solo T: only track T is struck (the reference for its sound).
 Nothing in the runner or the DSP code is changed on disk. Printed per block: KILLS, SKIPS, DROPS, KEPT, KEPT_NOW,
 SKIPMASK, the slots heard (peak over 1e-6), and per slot  on/pending/dead, blocks, cost, WHOLE, strikes (left-out
 blocks in a row), STRIKE's cost ; with --detail the walk's tests (the clock, what is asked) and each voice's run.
@@ -26,6 +28,9 @@ def opt(name, default):
     return default
 N, PATCH, K, TAILP, E = int(opt("--n", "16")), opt("--patch", "20_snare_wires"), float(opt("--k", "3")), int(opt("--tail", "0")), int(opt("--entry", "0"))
 GMODE, NB, STRIKE_B, OUT = int(opt("--gmode", "0")), int(opt("--nb", "48")), int(opt("--strike", "2")), opt("--json", "")
+RETRIG = int(opt("--retrig", "-1"))
+KIND = opt("--kind", "fascia")          # (report 43) strata, organ, contour, spall, silt, ligature, junction: the words printed are the walk's (cost, WHOLE, the asks); on/pend/dead/blocks are FASCIA's offsets and mean nothing for another machine
+STRATA_HEAVY = [c for c in opt("--strata-heavy", "COHE,RING,BED").split(",") if c]
 KDROP, OFFB, SOLO, DUMP = opt("--kdrop", ""), int(opt("--off", "-1")), int(opt("--solo", "-1")), int(opt("--dump", "0"))
 REPO = pathlib.Path(opt("--repo", "."))
 PATCHES = opt("--patches", "")          # "03_vibraphone,01_tubular_bell,...": track t's patch (cycled); else --patch on all
@@ -52,6 +57,18 @@ def step(init, sound, machines):
     pats = M.fsc_audition()
     names = PATCHES.split(",") if PATCHES else [PATCH]
     tracks = {t: (pats[names[t % len(names)]][0], NOTES[t % len(NOTES)] if NOTES else 48 + (t * 5) % 24, 0.9) for t in range(N)}
+    if KIND != "fascia":                    # (report 43) another walk machine on the long soak's default knobs, note --notes or 48
+        from dnfw.organ import bench as OB
+        from dnfw.silt import bench as SIB
+        from dnfw.ligature import bench as LB
+        from dnfw.junction import bench as DB
+        from dnfw.contour import bench as CB
+        from dnfw.spall import bench as SPB
+        from dnfw.strata import bench as STB
+        kn = {"organ": lambda: dict(OB.DEFAULTS), "silt": SIB.panel_knobs, "ligature": LB.panel_knobs, "junction": lambda: DB.panel_knobs("KICK"),
+              "contour": CB.panel_knobs, "spall": SPB.panel_knobs, "strata": lambda: STB.panel_knobs(DETH=127),
+              "strata-heavy": lambda: STB.panel_knobs(DETH=127, **{c: 127 for c in STRATA_HEAVY})}[KIND]()
+        ktracks = {t: (KIND.split("-")[0], kn, NOTES[t % len(NOTES)] if NOTES else 48.0) for t in range(N)}
     sites = set(M._after_emuclk("perc")) | set(M._after_emuclk("smp")) | set(M._after_emuclk("fascia")) | set(M._after_emuclk("smear"))
     sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
     b_now = {"b": 0}
@@ -102,10 +119,13 @@ def step(init, sound, machines):
         if c == "R8 = R8 + R9;" and pc not in hooks:
             hooks[pc] = ask
     o_on, o_pend, o_blocks, o_dead = (voff(n) for n in ("on", "pending", "blocks", "dead"))
+    o_off, o_sat = voff("off"), voff("sat")
 
     def fb(b):
         b_now["b"] = b
-        trig = ((SOLO,) if SOLO >= 0 else tuple(range(N))) if b == STRIKE_B else ()
+        trig = ((SOLO,) if SOLO >= 0 else tuple(range(N))) if b in (STRIKE_B, RETRIG) else ()
+        if KIND != "fascia":
+            return M.lsoak_frame(sound, machines, ktracks, trig=trig, offs=tuple(range(N)) if b == OFFB else ())
         return M.fsc_frame(sound, machines, tracks, trig=trig, offs=tuple(range(N)) if b == OFFB else ())
     st_ = init
     rows, first, peaks, outs = [], {}, {t: [] for t in range(N)}, {t: [] for t in range(N)}
@@ -126,7 +146,7 @@ def step(init, sound, machines):
         for t in range(N):
             vb = M.fsc_base(t)
             rd = lambda o: (m2.word(st_.state, vb + 4 * o) or 0) if o is not None else -1
-            sl = dict(on=rd(o_on), pend=rd(o_pend), dead=rd(o_dead), blocks=rd(o_blocks),
+            sl = dict(on=rd(o_on), pend=rd(o_pend), dead=rd(o_dead), blocks=rd(o_blocks), off=rd(o_off), sat=rd(o_sat),
                       cost=(m2.word(st_.state, FL.cost + 4 * t) or 0) & 0xFFFFFF, whole=(m2.word(st_.state, FL.whole + 4 * t) or 0) & 0xFFFFFF,
                       out=m2.word(st_.state, FL.strikes + 4 * t) or 0, strike=(m2.word(st_.state, G.STRIKE + 4 * t) or 0) & G.STRIKE_COST,
                       rest=m2.word(st_.state, FL.stolen + 4 * t) or 0, peak=round(float(V.peak(blk[t]["out"])), 5) if t in blk else None)
@@ -161,7 +181,7 @@ def step(init, sound, machines):
             print("         " + " ".join(line), flush=True)
             for t in range(N):
                 sl = slots[t]
-                print(f"         t{t:2d} on {sl['on']} pend {sl['pend']} dead {sl['dead']} blocks {sl['blocks']} cost {sl['cost']} WHOLE {sl['whole']} "
+                print(f"         t{t:2d} on {sl['on']} pend {sl['pend']} dead {sl['dead']} off {sl['off']} sat {sl['sat']} blocks {sl['blocks']} cost {sl['cost']} WHOLE {sl['whole']} "
                       f"out {sl['out']} rest {sl['rest']} STRIKE {sl['strike']} peak {sl['peak']}", flush=True)
     never = [t for t in range(N) if t not in first]
     print(f"    strikecut: first heard {first}; never {never}", flush=True)

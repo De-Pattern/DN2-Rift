@@ -1,0 +1,13 @@
+step 3fsingle: a tester's unit (2026-12-11): one FASCIA track, VOICES 1, a note every 8 blocks at a unit-like entry and tail: every note starts where the frame has room for it under HARD; our part ends by P - TAIL (v0.58)
+    fsingle heard: ...xxxxxxx.xxxxxxx.xxxxxxx.xxxxxxx.xxxxx
+    fsingle ENTRY 140000: started 5/5, cut pieces 0, worst end 203109 (limit 318667)
+    fsingle heard: ...xxxxxxx.xxxxxxx.xxxxxxx.xxxxxxx.xxxxx
+    fsingle ENTRY 155000: started 5/5, cut pieces 0, worst end 218109 (limit 318667)
+    fsingle heard: ........................................
+    fsingle ENTRY 165000: started 0/5, cut pieces 0, worst end 204061 (limit 318667)
+    fsingle heard: ........................................
+    fsingle ENTRY 170000: started 0/5, cut pieces 0, worst end 209061 (limit 318667)
+    fsingle heard: ........................................
+    fsingle ENTRY 175000: started 0/5, cut pieces 0, worst end 214061 (limit 318667)
+    fsingle heard: ........................................
+    fsingle ENTRY 180000: started 0/5, cut pieces 0, worst end 219061 (limit 318667)
