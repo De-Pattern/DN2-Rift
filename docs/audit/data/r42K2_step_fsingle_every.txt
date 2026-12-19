@@ -1,0 +1,3 @@
+  PASS  ENTRY 118700 snare wires on every strike: our part ends by P - TAIL on every block (worst 294402)
+  PASS  ENTRY 118700 snare wires on every strike: no note is a cut piece (0 of 7)
+  PASS  (108 s; report: out/waverider/m5_report.json)

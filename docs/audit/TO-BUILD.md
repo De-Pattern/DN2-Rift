@@ -2,6 +2,65 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-19 morning (your firing at 06:33 ET, `a488c52a`): the forty-second report: your question on the fresh-eyes F3 answered; F93; trial K
+
+**GUARD: SAFE unless a row says otherwise.** Tree `wip/f3` `a488c52a`; the main scene again on `0ef72815`. Unit
+figures K 1.28, TAIL 348,000. Full text: `STABILITY-AUDIT.md`, the forty-second report; runs
+`docs/audit/data/r42_*`; tool `scripts/audit_strikecut.py`. No unit risk. One two-minute check for the owner (his
+to-do doc, item 23).
+
+**Your question:** *should a cut strike's cost be kept dear, and should it be kept (KEPT) rather than left to drop?*
+
+- **Not dear.** The dear cost is what silences the note where a unit lives (F93 below).
+- **Not through KEPT.** A kept FASCIA strike asks 22,749 against LIMIT at the unit's figures and **-20,221** at
+  guardmark's (half of the floor less F82's half band, less budget_strike's half). Kept after a cut it would be let
+  in and cut again, up to KEEP_MAX times, each one spending the frame to the deadline.
+- **Struck again from inside FASCIA** (`pending` set again when the deadline meets a voice whose `blocks` is 0),
+  with the walk testing it as the sounding voice it already tests, at 1.03 x what it ran: trial K.
+- **At K 3 none of this changes guardmark's count.** There one sounding snare-wires block costs about 250,000 of a
+  500,000 frame: of sixteen notes one sounds, six are two-block ticks, six are cut, three dropped; K gives the same
+  slots. The scene's loss is the load. I did not spend more of the pass past K 2.
+
+**F93 (sound; SAFE and LOOSE; `a488c52a`, `0ef72815`).** The smallest case: 03_vibraphone on one track,
+20_snare_wires on another, one trig each on the same step, ENTRY 60,000 or 70,000.
+
+- Block 2: the snare is let in behind the vibraphone's strike (asked 66,333 at 154,248), runs 132,408 of its
+  134,900 and is met by the deadline.
+- From block 3 it is a sounding voice with WHOLE 148,959 (what it ran x 3/4 x 1.5): 283,200 against HARD 277,085,
+  left out. From block 5 RETURN_MARGIN asks x 1.5. **Never heard in 24 blocks; our part ends at 134,461 of 277,085.**
+- One snare alone that cannot fit, the load gone 12 blocks later: silent for 135 blocks, then **a faded-in piece
+  at 0.23 (its strike peaks 0.52) 90 ms after the trig.**
+- OFF: the snare comes back on block 3 without its strike block (0.281 against 0.521).
+- Three bells at ENTRY 90,000: the third is cut and plays from its second block (0.095 where its first block is 0.42).
+- The band for vibraphone + snare is ENTRY about 48,000 to 75,000; 40,000 and 50,000 are whole, 80,000 and 90,000
+  refused once, kept, whole a block late.
+
+**Trial K** (`report42_trial_k.diff`, three switches, all off in the diff; off they give the tip's objects to the byte):
+
+| switch | bytes | does |
+|---|---|---|
+| `fascia.program.STRIKE_AGAIN` + `guard.CUT_STRIKE_NEAR` | +60 (160,940) | the cut strike strikes again on the next block it fits; the cut block keeps 11/16 of what it ran (WHOLE 1.03 x, not 1.125 x) |
+| `fascia.program.STRIKE_LATE` = 4 | +94 (161,034) | a strike due with no trigger, in a slot left out more than 4 blocks in a row, is dropped and counted in DROPS: no late strike, no ghost |
+
+On K: the snare strikes whole on block 3 (0.52119, 134,922 cycles, our part to 271,304); the third bell's first
+eight blocks are its uncut note's to the figure; where a strike cannot fit nothing changes (no second cut); the
+ghost is a counted drop. `guardmark`, `fstress` (0.517 / 0.795), `fretrig` and `fsingle`'s "every" row pass on it.
+The rest of the gate's steps were not run on it (the report lists them).
+
+**What K changes that you should hear before taking it:** in two scenes the whole snare takes the room and the
+oldest voice (a bell; the first vibraphone) is left out, where today the snare loses silently. That is the 12-11
+rule; with a held oldest voice it is D1's open half.
+
+**Questions.**
+
+- Q1. guardmark's MARK check and TWIN_FAST: with K a slot cut on its strike block is a block late and still not in
+  SKIPMASK. Mark it (about 5 instructions in `killed()`, not built) or let the check accept a cut strike? I would
+  mark it.
+- Q2. FASCIA_FLOOR is 108,000 whatever K is, and snare wires strikes at 134,900 at K 1.28 (the fresh-eyes survey
+  has three patches over it at K 1). K makes the cut cheap instead of raising the floor. If you would rather raise
+  the floor for a slot with no record, say so and I will measure which notes it refuses.
+- Q3. F90, F91, F92 and trial I are still without a line in `TAKEN-stability.md`.
+
 ## 2026-12-18 evening (the scheduled 19:47 ET firing, no message): the forty-first report: `58c3828d` checked; read this before Saturday's choice on 0.62-t3; F91, F92; trial J
 
 GUARD: these scenes do not involve the guard (ENTRY 0, as `l2stale`). The tip is `perf/engines` `a7893ad3`; "copy

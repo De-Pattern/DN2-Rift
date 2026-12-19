@@ -1,0 +1,83 @@
+diff --git a/src/dnfw/fascia/program.py b/src/dnfw/fascia/program.py
+index 3bfc232f..6d0847d5 100644
+--- a/src/dnfw/fascia/program.py
++++ b/src/dnfw/fascia/program.py
+@@ -508,6 +508,8 @@ L2_REFRESH = True
+ L2_CHUNK = 32
+ FAST_GLUE = True          # 2026-12-16 (fascia-lean stage 3): B's input, ob_prev, the output sum and the DC block as register loops (bit for bit)
+ STRIKE_DEFER = False
++STRIKE_AGAIN = False      # audit trial K (report 42): a strike the deadline met on its strike block is struck again
++STRIKE_LATE = 4           # audit trial K: ... unless the walk left the slot out more than this many blocks in a row (0: no bound)
+ FSC_FIRST = True          # 2026-12-16 (fascia-lean): the walk's machine test asks FASCIA first
+ DEAD_SKIP = True          # 2026-12-16 (fascia-lean; fstress at K 3): a voice past the deadline skips BUZZ, body B, the flushes,
+                           # the click, the DC block and the level guard (died() replaces its Z); off: v0.61's walk       # 2026-12-16 (fascia-lean; runner fstress at K 3): a strike past the deadline, before or after its set-up, waits a block
+@@ -1614,6 +1616,31 @@ class FP(Gen):
+                     self.iflag(V("dead"), lambda: self.iset(V("pending"), 1))
+                 else:
+                     self.strike()
++            if STRIKE_AGAIN and STRIKE_LATE and not p.run:
++                # (audit trial K, report 42) a strike due with no trigger this block (struck again after a cut strike
++                # block; a VOICES-1 retrigger's second block ran the block before) that the walk has left out more than
++                # STRIKE_LATE blocks in a row (its strikes word, cleared after a block it runs): too late to be the
++                # note: dropped and counted (guard.DROPS), not struck late
++                from ..perc import guard as _Gl
++
++                def late():
++                    p.ld(8, C["t"])
++                    p.lsh(8, 8, 2)
++                    p.iconst(12, self.L.strikes)
++                    p.iop(8, 12, "+", 8)
++                    p.seti(4, 8)
++                    p.ldi(8, 0, 4, "left out in a row before this block")
++                    p.iconst(12, STRIKE_LATE)
++
++                    def drop():
++                        self.iset(V("pending"), 0)
++                        self.iset(V("on"), 0)
++                        p.ld(8, _Gl.DROPS)
++                        p.inc(8)
++                        p.st(_Gl.DROPS, 8)
++                    p.if_(8, "GT", 12, drop, kind="i")
++                p.ld(0, C["trig"])
++                p.ifz(0, "EQ", lambda: self.icmp(V("pending"), "EQ", 1, late))
+             self.icmp(V("pending"), "EQ", 1, strike)
+             self.iflag(V("on"), lambda: (self.rt("run", lambda: self.run_block()), self.out()), self.zeros)
+         p.ifz(0, "NE", fade, normal)
+@@ -3253,6 +3280,8 @@ class FP(Gen):
+         if DEADLINE:                            # RIFT v0.50: a voice that met the deadline fades from its last sample, ends
+             def died():
+                 self.jloop(lambda: self.set(J("Z"), V("zl") * (Kc(1.0) - J("RJ"))))
++                if STRIKE_AGAIN:                # (audit trial K, report 42) met on its own strike block: nothing of the
++                    self.icmp(V("blocks"), "EQ", 0, lambda: self.iset(V("pending"), 1))   # note has sounded: struck again, whole
+                 if not DEAD_RESUME:
+                     self.iset(ci("ended"), 1)
+                 else:                           # (G-B1: met DEAD_RUN blocks in a row, the load lasts: v0.50's end)
+diff --git a/src/dnfw/perc/guard.py b/src/dnfw/perc/guard.py
+index 18e59c34..d3bc467e 100644
+--- a/src/dnfw/perc/guard.py
++++ b/src/dnfw/perc/guard.py
+@@ -199,6 +199,7 @@ WHOLE_SLEW = True                # v0.61 (report 29): see _around_shared's after
+ SLEW_MIN = 16384
+ FSTRIKE_SAME_FALL = False        # v0.61: WHOLE lowered 1/64 a same-patch strike: OFF with WHOLE_SLEW (WHOLE no longer takes the overlap spike; fascia.asm's span)
+ FSTRIKE_SKIPCUT = False          # v0.61: a FASCIA voice left out marks its patch as cut too (see skipped())
++CUT_STRIKE_NEAR = False          # audit trial K (report 42): a cut FASCIA strike block keeps 11/16 of what it ran (x 1.5: 1.03)
+ F79_STRUCK = True                # 2026-12-17 (the auditor's F79, report 34's trial 1): FASCIA's strike recorded on the block its voice
+                                  # ran strike() (fascia.program.FP.strike sets FSTRUCKW; gafter reads and clears it), not the trigger's
+ FSTRUCKW = 0x200A7444            # (FPW + 4: in the span the memmap's 0x200a7400..c0 entry holds; nothing else there)
+@@ -1292,6 +1293,16 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
+                         p.if_(10, "EQ", 12, lambda: (p.lsh(12, 8, -2), p.iop(8, 8, "-", 12)), kind="i")
+                     else:
+                         p.lsh(12, 8, -2)
++                        if CUT_STRIKE_NEAR:
++                            # (audit trial K, report 42) a FASCIA strike the deadline met on its strike block: 11/16 kept
++                            # (so killed()'s x 1.5 leaves 1.03 x what it ran, not 1.125 x): the voice strikes again
++                            # (fascia.program.STRIKE_AGAIN) where what it ran, and 3 % more, fits. R10: GSTAMP still
++                            def near():
++                                p.ld(9, KILLS)
++                                p.ld(13, KILL0)
++                                p.if_(9, "NE", 13, lambda: (p.lsh(13, 8, -4), p.iop(12, 12, "+", 13)), kind="i")
++                            p.iconst(13, FSTAMP)
++                            p.if_(10, "EQ", 13, near, kind="i")
+                         p.iop(8, 8, "-", 12)
+                 p.ifz(11, "NE", ease)
+             p.ifz(9, "NE", struck)

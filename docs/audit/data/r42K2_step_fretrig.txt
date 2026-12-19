@@ -1,0 +1,5 @@
+  PASS  SAFE: ENTRY 166000: our part ends by P - TAIL on every block (worst 276217)
+  PASS  SAFE: ENTRY 166000: every note starts (5 of 5)
+  PASS  OFF: ENTRY 166000: our part ends by P - TAIL on every block (worst 276218)
+  PASS  OFF: ENTRY 166000: every note starts (5 of 5)
+  PASS  (223 s; report: out/waverider/m5_report.json)

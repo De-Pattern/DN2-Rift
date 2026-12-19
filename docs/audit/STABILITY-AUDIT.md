@@ -8375,3 +8375,245 @@ add), the unit tests.
 - Findings F1 to F92. Undecided: F90, F91, F92, and report 40's trial I.
 - **Next pass:** whatever answers this; if the unit check or the tester's answer says DDR survives a restart, the
   protocol fix sized in C; else report 40's list.
+
+# Forty-second report, 2026-12-19 morning (the build session's firing at 06:33 ET, `a488c52a`: the fresh-eyes session's F3 "open for the auditor"): the question answered at the unit's figures; F93 (SAFE and LOOSE: a FASCIA strike the deadline meets on its own strike block is silent for its note, in a frame with room: a snare beside a vibraphone at ENTRY 60,000); trial K (the cut strike struck again whole on the next block, +154 bytes)
+
+**GUARD: every table says its setting. SAFE first (`--gmode 0`, the default users run); OFF and LOOSE for the one
+scene, section 3.** The tree is `wip/f3` `a488c52a` (0.62-t3's source `731a9dd5` plus the `GM_PROBE` commit and
+`TAKEN-stability.md`; `guard.py` and the walk are 0.62-t3's). `0ef72815` landed on `wip/f3` during the pass (the
+fresh-eyes engine code, every new switch off; `guard.py` unchanged): the main scene was run again on it, section 3.
+The unit's figures as in reports 38 to 40: K 1.28, TAIL 348,000 (LIMIT 235,418, HARD 277,085 after the frame's
+start). Runs: `docs/audit/data/r42_*`; the tool is `scripts/audit_strikecut.py`. Nothing here ran on a unit. No
+unit risk.
+
+## 0. My own earlier statements, corrected
+
+Nothing to withdraw from report 41. One thing I had not measured before and should have when FKEPT_HALF came out
+of my report 17: what becomes of the strike "FASCIA's own checks cut" when the half is an under-guess. I proposed
+the half and never followed the cut voice past its strike block. That is F93.
+
+## 1. Checked (a)
+
+- **`731a9dd5` (0.62-t3: `L2_TABLES` off).** Regenerated here: every object comes out as committed; `fascia.asm`
+  160,880 bytes, the image 1,046,098 of 1,048,575 (2,477 free). With the copy off FASCIA reads its tables from DDR
+  as v0.61 does, so report 41's F92 (the refresh word) is not in this build; F91 (the sample machines' copy,
+  since v0.49) is unchanged by it and still undecided. My report 41 said a pass with the copy off cannot name the
+  cause; `TAKEN-stability.md` now says the same ("the copy comes back only after a unit confirms t3 and the cause is
+  found"). Nothing against the choice.
+- **`1eb694c6` (`GM_PROBE`).** Read; my tool runs the same scene with the same clock and gives its rows to the
+  figure (heard [0], [0, 1], [1, 3], [3, 5], [5, 7], [7, 9], [9, 11], then [11]; KILLS 7, DROPS 3).
+- `TAKEN-stability.md`: no decision yet on F90, F91, F92 or trial I. Backlog 3.
+
+## 2. The question (b): a FASCIA strike the deadline meets on its own strike block
+
+`TAKEN-stability.md`, 2026-12-19: *"a voice the deadline meets on its strike block has made no sound; should its
+cut strike cost (what it ran) be kept dear, and should it be kept (KEPT) rather than left to drop?"*
+
+**Short answers.** Not dear: the dearness is what keeps the note silent at the unit's figures (F93). Not KEPT
+through the guard's KEPT bit either: a kept FASCIA strike is asked next to nothing and would be let in and cut
+again. Struck again from inside FASCIA, tested by the walk as the sounding voice it already tests, at what it ran:
+trial K, section 4. **And at K 3 neither changes guardmark's count:** that scene's loss is the load.
+
+### 2.1 guardmark's scene at its own figures (SAFE, K 3, no stock part, no tail: LIMIT 401,040, HARD 500,001; `a488c52a`)
+
+| block | the walk (clock after the frame's start, what the test asked, what ran) | heard |
+|---|---|---|
+| 2 (the strike) | t0 asked 9,039 (the floor less HARD - LIMIT), ran 85,797 to 402,126 (316,329); t1..t15 refused (clock 404,000 + 9,039 over LIMIT), kept | [0] |
+| 3 | t1 (kept) asked **-20,221**, ran 99,117 to 415,266 (316,149); t2 (kept) asked **-20,221** at 417,105, ran to 563,076 (145,971): met by the deadline; the rest past the deadline | [0, 1] |
+| 4 | t3 whole (316,206); t4 let in at 407,124, cut (145,839) | [1, 3] |
+| 5 to 8 | the same: one kept strike whole, the next let in behind it and cut | two a block |
+| 9 on | one voice (t11) sounds; a sounding block of this patch at K 3 costs about 250,000 and our part ends at 342,000; nothing else fits | [11] |
+
+What the rows say:
+
+- **A kept FASCIA strike asks less than nothing at these figures**: half of (the floor less half of HARD - LIMIT:
+  108,000 - 49,480, FKEPT_HALF after F82's line), less the other half (budget_strike): -20,221. Any kept strike is let in while the clock is under HARD less
+  TRIG_ROOM. That is the design ("FASCIA's own checks cut an under-guess"), and the cut is where the note goes.
+- **"Heard" slots 0, 1, 3, 5, 7, 9 play two blocks each (1.3 ms) and are then left out to the end**: of sixteen
+  notes one sounds, six are two-block ticks, six are cut on their strike block, three are dropped after KEEP_MAX.
+  At K 3 a second sounding voice needs 250,000 more than the frame has. No rule about the cut strike changes that:
+  trial K gives the same rows to the slot (section 4). **K 3 is past what a unit reaches (the brief: not beyond K 2);
+  I leave the scene here.**
+- The cut slot's words after its strike block: on 1, dead 1, cost and WHOLE 164,218 = what it ran x 3/4
+  (STRIKE_EASE) x 1.5 (WHOLE_BUMP). It is a sounding voice to the walk from then on, never a strike again.
+
+### 2.2 The same thing at the unit's figures: F93
+
+## F93. SAFE and LOOSE: a FASCIA strike the deadline meets on its own strike block is silent for its note, though the frame has room for it from the next block on. Sound (a note lost; a ghost of it 90 ms later in one scene). `a488c52a` and `0ef72815`; by the source since v0.59 (WHOLE_BUMP, RETURN_MARGIN, FKEPT_HALF), no released tree run
+
+**The smallest reproduction (SAFE, K 1.28, TAIL 348,000, ENTRY 60,000: a light project).** Two FASCIA tracks,
+03_vibraphone on track 1 and 20_snare_wires on track 2, one trig each on the same step.
+
+    ... scripts/audit_strikecut.py --n 2 --patches 03_vibraphone,20_snare_wires --k 1.28 --tail 348000 --entry 60000 --nb 24 --detail 2-8
+
+| block | the walk | heard |
+|---|---|---|
+| 2 (the strike) | vibraphone asked 66,333, ran 95,320 to 153,461 (58,141); snare asked 66,333 at 154,248 (220,581 under LIMIT 235,418: let in), ran to 286,656 (132,408 of the 134,900 its strike costs): met by the deadline | vibraphone |
+| 3 | vibraphone 96,258 to 133,949; snare (now a sounding voice, WHOLE 148,959) asked against HARD: 134,240 + 148,959 = 283,200 over 277,085: left out | vibraphone |
+| 4 | the same | vibraphone |
+| 5 on | left out two blocks: RETURN_MARGIN asks WHOLE x 1.5 (221,000): left out; WHOLE falls 1/256 a block (147,222 at block 5, 137,215 at block 23) | vibraphone |
+| 23 (the run's end) | our part ends at 134,461 of a frame whose HARD is 277,085 | vibraphone |
+
+**The snare is never heard in 24 blocks, and by its WHOLE's fall would not be for about 110 blocks (73 ms).** Its
+strike costs 134,900 cycles and from block 3 the frame has 143,000 free: it fits. KILLS 1; DROPS 0; the slot is not
+in SKIPMASK on its strike block (the CPU mark does not show it).
+
+**Why.** Three figures, each reasonable alone:
+
+1. The ask is under the strike. A slot's first FASCIA note is asked FASCIA_FLOOR (108,000, whatever K is) against
+   HARD (66,333 against LIMIT here); a kept note 64,400 against HARD (22,749 against LIMIT). Snare wires' strike is 134,900 at K 1.28, the bell's 79,900, the
+   vibraphone's 58,100. So a strike that starts in the window where the ask fits and the strike does not is let in
+   and cut. For a kept strike the window is wide: at these figures it asks 22,749 and is let in up to 212,000,
+   where a bell strike must start by 197,000 and a snare-wires strike by 142,000.
+2. The cut block's cost is kept at 1.125 x what it ran (3/4 by STRIKE_EASE, then x 1.5 by WHOLE_BUMP), into WHOLE.
+   WHOLE_BUMP was made for a held voice's cut try (F45: the next try about 26 blocks on). Here the voice ran 98 %
+   of its strike, and 1.125 x that is 14,000 more than the strike costs.
+3. Left out two blocks, the return asks WHOLE x 1.5 (RETURN_MARGIN, made so a held voice's return is one it can
+   keep). The voice that returns is then a voice whose strike block was discarded: its exciter has run, its output
+   was the deadline's fade from nothing.
+
+**What comes back, and when (SAFE; one snare-wires note alone at ENTRY 120,000, where its strike cannot fit; the
+clock set to K 1.0 from block 14 on, where it can; `--n 1 --entry 120000 --kdrop 14:1.0 --nb 150`).** Struck and cut
+on block 2. Silent to block 136, with room for its sounding block from block 14. **On block 137, 90 ms after the
+trig, the voice returns: peak 0.23 fading in, where its strike block peaks at 0.52.** A late, attack-less piece of
+a note nobody is playing any more.
+
+**How often (SAFE, K 1.28, TAIL 348,000; chords struck on one step; `r42_*`):**
+
+| scene | ENTRY 60,000 | ENTRY 90,000 | ENTRY 120,000 |
+|---|---|---|---|
+| vibraphone + snare wires (2 tracks) | **snare cut on its strike block, never heard** | both whole (snare a block late) | not run |
+| bell, vibraphone, snare wires (3) | **snare cut, never heard** | snare cut; heard from block 4 without its strike block | not run |
+| vibraphone, snare, vibraphone, snare (4) | **both snares cut, never heard** | one snare cut, heard without its strike block; the two oldest left out | not run |
+| three tubular bells (3) | all whole | **the third cut**: heard from block 4, its first block (peak 0.42 whole) gone, coming in at 0.095 | all whole, a block apart; the oldest left out |
+| four vibraphones (4) | all whole | whole; the oldest left out after two blocks | whole; the oldest left out |
+| three snare wires (3) | whole, a block apart; only the newest keeps sounding (one fits) | the same | **all three cut, never heard** (one strike cannot fit: v0.60's "silent, never a piece", as designed) |
+
+So the cut has two outcomes. Where the dear cost still fits on the next block, the note plays from its second block,
+faded in, without its attack (the bell: 13 dB down on its first sounding block against the whole note). Where it
+does not, the note is silent. "Left out" rows (the oldest of four) are the walk's ordinary rule and not this finding.
+
+**Also seen, not new:** on a block a strike is cut our part ends 7,000 to 13,600 cycles past HARD (288,000 to
+290,700 against 277,085; the deadline is read every fourth mode and the post stage follows). P - TAIL is 318,667,
+so 28,000 remain. Trial K does not move it.
+
+**Fix: trial K, section 4.** Severity: sound. The runner scene that would hold it: section 5.
+
+## 3. F93 on the other settings, on the newest commit, and how wide the ENTRY band is
+
+One scene (vibraphone + snare wires on one step, K 1.28, TAIL 348,000), every row from `r42*_vs2_*`:
+
+| GUARD | tree | ENTRY | the snare |
+|---|---|---|---|
+| SAFE | `a488c52a` | 40,000, 50,000 | whole, on the strike block (it ends before HARD) |
+| SAFE | `a488c52a` | **60,000, 70,000** | **cut on its strike block, never heard (24 and 12 blocks)** |
+| SAFE | `a488c52a` | 80,000, 90,000 | refused on the strike block, kept, whole on the next |
+| SAFE | `0ef72815` (the newest `wip/f3` when measured) | 60,000 | cut, never heard: the same |
+| LOOSE | `a488c52a` | 60,000 | cut, never heard: the same |
+| OFF | `a488c52a` | 60,000 | cut on its strike block; **heard from the next block without its strike block** (first block 0.281 against the whole strike's 0.521; OFF asks a sounding voice nothing, so it is back at once) |
+| SAFE | trial K | 60,000, 70,000 | struck again whole on the next block (0.52119) |
+| SAFE | trial K | 80,000 | as the tip (no cut to begin with) |
+| OFF | trial K | 60,000 | struck again whole on the next block (0.52119) |
+
+The band on SAFE is where the first note's ask fits and its strike does not: the snare starts at ENTRY + 94,250
+behind the vibraphone's strike; let in while that + 66,333 is under LIMIT (ENTRY up to about 75,000), cut while
+that + 134,900 is over HARD (ENTRY over about 48,000). A lighter first voice or a heavier second one moves it; the
+third bell's band behind two bells' strikes sits at ENTRY 90,000 (section 2.2's table). So the testers' workaround,
+OFF, does not give the whole note either; it gives the note without its attack.
+
+## 4. Trial K: the cut strike is struck again, whole, on the next block it fits (scratch tree at `a488c52a`; `docs/audit/data/report42_trial_k.diff`; nothing committed but the diff)
+
+Three small parts, each behind its own switch in the diff:
+
+| part | where | what | `fascia.asm` |
+|---|---|---|---|
+| `fascia.program.STRIKE_AGAIN` | `died()` | met by the deadline with `blocks` 0 (its strike block): `pending` = 1. The voice's next block runs `strike()` again from the note and velocity it kept. `strike()` sets FSTRUCKW as ever, so gafters records and eases that block as a strike (F79's path) | with the next: +60 (160,940) |
+| `guard.CUT_STRIKE_NEAR` | gafters' `ease()` | a FASCIA strike block the deadline met keeps 11/16 of what it ran, not 3/4: after `killed()`'s x 1.5 the slot's cost and WHOLE are 1.03 x what it ran, not 1.125 x. So the walk lets the voice back where what it ran, and 3 % more, fits before HARD | |
+| `fascia.program.STRIKE_LATE` (4) | `normal()` | a strike due with no trigger this block, in a slot the walk has left out more than 4 blocks in a row (the walk's `strikes` word, still set when the voice runs): `pending` and `on` cleared, DROPS + 1. No late strike, no ghost | +94 (161,034) |
+
+All three: **+154 bytes** (`fascia.asm` 161,034; the image 1,046,212 of 1,048,575, 2,363 free; under 0.62-t2's
+162,554). No new word: the slot's `strikes`, FASCIA's `pending` and `blocks`, DROPS.
+
+**The same scenes on K (SAFE, K 1.28, TAIL 348,000):**
+
+| scene | tip `a488c52a` | trial K |
+|---|---|---|
+| vibraphone + snare, ENTRY 60,000 | snare never heard | **snare struck again on block 3: 134,240 to 269,162 (134,922), peak 0.52119 as its whole strike; plays on.** Its record is kept (STRIKE 134,922); our part ends at 271,304 that block, 229,500 after |
+| three bells, ENTRY 90,000 | the third without its first block (0.095) | **the third struck again on block 4: its eight first blocks to the figure those of the same note uncut at ENTRY 60,000 (0.42192, 0.11031, 0.17802 ...)** |
+| bell, vibraphone, snare, ENTRY 60,000 | snare never heard; bell and vibraphone sound | snare whole on block 4; vibraphone sounds; **the bell (the oldest) is left out from block 4** |
+| vibraphone, snare, vibraphone, snare, ENTRY 60,000 | two vibraphones | the second vibraphone and one snare; the first vibraphone (the oldest) left out; the other snare silent |
+| three snare wires, ENTRY 120,000 (cannot fit) | silent, KILLS 3 | **the same rows (ends within 20 cycles): no second cut, KILLS 3** (1.03 x what it ran does not fit, so it is not let in to try) |
+| guardmark's scene, K 3 | section 2.1 | the same slots heard and never heard, KILLS 7, DROPS 3 |
+| one snare, ENTRY 120,000, the load gone at block 14 | the ghost at block 137 (0.23, fading in) | **no ghost**: let in on block 115, 113 blocks after its cut: dropped, DROPS 1, the slot idle, silent to block 149 |
+
+**What K costs in sound.** Two rows change who plays: with the snare whole, the oldest voice is the one left out
+(the bell; the first vibraphone). That is the owner's rule of 12-11 (the new note takes the room), and it is D1's
+open half when the oldest is held: K makes the new note win in these two scenes where today it loses silently.
+A cut-and-again strike is one block (0.67 ms) late.
+
+**What K does not do.** It does not stop the first cut: the strike block is still spent to the deadline (our part
+to 288,000 on that block, as today). A slot whose patch strikes over its ask is cut and struck again on every
+such note. Stopping the first cut means asking a strike what it costs, which is the lock-out FKEPT_HALF and
+FSTRIKE_CAP were made against; K makes the cut cheap (a block late) so the ask can stay generous.
+
+**The peak word (direction 2).** After a cut strike WHOLE is 1.03 x what it ran and falls 1/256 a tested block as
+before. After a STRIKE_LATE drop the slot is idle and WHOLE stays; the same patch's next note is asked at least
+that WHOLE (FSTRIKE_SAME_WHOLE), which is now within 3 % of what its strike ran, where today it is 12.5 % over.
+The band in which a same-patch note is refused though it fits narrows from 12.5 % of the strike to 3 %; it does
+not close (F74's residue; FSTRIKE_SAME_FALL is off).
+
+**Regression on K (the runner's own steps, SAFE as each scene sets it):**
+
+| step (on K, all three parts on) | result |
+|---|---|
+| `guardmark` (the gate's own, 3 blocks a case) | PASS, every check (MARK 65534 and its control, STEAL, KEPT, KEEP_MAX, DROPS, SMEAR KEPT); 367 s |
+| `fstress` | PASS: A 0.517, B 0.795, the tip's figures as `TAKEN-stability.md` gives them |
+| `fretrig` | PASS (SAFE and OFF at ENTRY 166,000: every note starts, 5 of 5; worst end 276,217) |
+| `fsingle`'s "every" row alone (`FS_HEAVY=118700 FS_KIND=every`: snare wires on every strike where it cannot fit) | PASS: no note is a cut piece (0 of 7); worst end 294,402 (the tip's figure for this row not run here) |
+| the three switches off | every object as the tip's, to the byte |
+
+**Not run on K:** the whole of `fsingle` (15 minutes), `grest`, `qr12`, `jorgan`, `gchord`, `fkeep`, `soak`, `lsoak`,
+`memmap` (K writes no new word; the voice now reads the walk's `strikes` word of its own slot), the unit tests,
+LOOSE. Not tried: a note-off that arrives between the cut and the second strike; VOICES above 1 on the track; a
+VOICES-1 retrigger whose strike is the one cut (its `blocks` is 0 the same way, so it should be struck again too:
+not measured). The model never cuts, so a struck-again note runs one block behind the model's, as any cut block
+already differs from it today.
+
+## 5. The scene that would hold it, and guardmark's MARK check
+
+- **A runner scene `fcut`** (or two rows in `fsingle`): vibraphone on track 0 and snare wires on track 1, struck on
+  one block, K 1.28, TAIL 348,000, ENTRY 60,000, SAFE: every struck slot is heard by the strike block + 2 with its
+  whole strike's peak, or is counted in DROPS; and one snare-wires note at ENTRY 120,000 with the clock at K 1.0
+  from block 14: no slot's first heard block is more than 6 blocks after its trig. On the tip the first check fails
+  (never heard) and the second fails (block 137). `scripts/audit_strikecut.py` prints both.
+- **guardmark's MARK check and TWIN_FAST.** The check ("SKIPMASK is exactly the slots silent on the strike block")
+  fails with any cheaper strike because a slot cut on its strike block is silent and not marked. With K that slot's
+  note is a block late, as a kept note's is, and a kept note is marked. Two ways, yours: mark it (in `killed()`,
+  on a FASCIA strike block: SKIPMASK |= the slot's bit; about 5 instructions, not built), or let the check accept a
+  slot whose strike ran and was cut (KILLS moved). I would mark it: the page's CPU flag then shows the late note.
+
+## 6. Standing asks, limits, next
+
+- **Standing ask 1** (carry proven fixes across): nothing here has held on a unit. DN2 mk2's FASCIA guard has
+  the same ancestors (a floor under the heaviest strikes, a cut block kept dear); whether it has F93 I did not
+  check. If K is taken and holds, it is a candidate for the crossing.
+- **Standing ask 2** (the ledger): not re-read this pass; the time went to the question. Report 41's Q2 (the "L2
+  tables" row) still wants one line.
+- **Standing ask 3:** `lsoak` unchanged; F90 undecided.
+- **Harness limits, said plainly.** ENTRY is constant in each run and the stock's part is a number, not stock code;
+  the clock is K x instructions; all tracks are struck on one block from silence, each slot's first note (no
+  STRIKE record), so the first-note floor speaks in every row: a slot that has struck this patch before is asked its
+  record (at most the floor) and the band moves. One note and one velocity a patch. "Heard" is a peak over 1e-6 in
+  the slot's buffer. F93's releases are named from the source (WHOLE_BUMP, RETURN_MARGIN and FKEPT_HALF are
+  v0.59's); no released tree was run.
+- **The bench** was rebuilt (the container was fresh): the bench's bundles, selache by cargo, PyPy 3.11.15, the
+  project's five stock files against the manifest. Scratch worktrees `rift` (`a488c52a`, my tool only), `rift2`
+  (`a488c52a` + trial K; left with the three switches off, the tip's objects to the byte), `rift3` (`0ef72815`,
+  my tool only). Nothing built, nothing committed from them but the diff; one runner at a time; no helper agents.
+- **Not done:** `6d7366b6` (STRATA TICK_L1 on; landed at 07:44 ET, during the write-up: not read); `0ef72815`'s
+  engine code beyond regenerating it and one scene; the tip's unit tests; trial I as DSP code and the FASCIA strike
+  in front of a held chord (report 40's list); F11's click.
+- Findings F1 to F93. Undecided: F90, F91, F92, F93, and report 40's trial I.
+- **Next pass:** whatever answers this; if K is taken, its port checked with the scenes above plus a note-off
+  between the cut and the second strike, and VOICES 2; `6d7366b6` and the fresh-eyes switches as they are turned on
+  (each cheaper strike moves F93's band, so `audit_strikecut.py` on each); then report 40's list.

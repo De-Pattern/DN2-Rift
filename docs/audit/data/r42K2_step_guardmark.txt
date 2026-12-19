@@ -1,0 +1,19 @@
+    guardmark mark: {'ok': True, 'skipmask': 65534, 'left_out_on_the_strike': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]}
+    guardmark mark control: {'ok': True, 'skipmask': 0, 'left_out_on_the_strike': [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]}
+    guardmark steal: {'ok': True, 'heard_before': True, 'heard_when_back': True, 'heard_after_the_next_note': True}
+    guardmark steal control: {'ok': True, 'heard_before': True, 'heard_when_back': True, 'heard_after_the_next_note': True}
+    guardmark smear kept: {'ok': True, 'kept_after_strike': 1, 'kept_after_next': 0, 'heard': [False, False, True, True]}
+    guardmark kept: {'ok': True, 'kept_after_twice': 1, 'kept_max_heard': [False, False, False, False, False, False, False, True], 'kept_after_max_plus_one': 0, 'kept_after_strike': 1, 'kept_after_next': 0, 'kept_control': 0, 'heard': [False, False, True], 'same_as_on_time': True, 'drops': {'kept after the strike': 0, 'kept, started': 0, 'on time': 0, 'control': 0, 'left out twice': 0, 'left out KEEP_MAX times, then heard': 0, 'left out KEEP_MAX + 1 times': 1}}
+  PASS  every block returns
+  PASS  MARK: SKIPMASK is exactly the slots left out on the strike block (none that sounded), and some were
+  PASS  MARK control: idle slots never struck set no bit
+  PASS  STEAL (v0.52: none): left out 70 blocks in a row, the held note is kept (heard when time is back), the next note sounds
+  PASS  STEAL control: left out on every other block as long, never stolen (heard when time is back)
+  PASS  KEPT: a note left out on its struck block is kept (bit set), starts on the next (heard, the bit cleared), the same sound as the note struck on that block
+  PASS  KEPT control: the same note on time keeps nothing
+  PASS  KEPT again (v0.43, G-B1): left out on its struck block and the next, still kept
+  PASS  KEPT up to KEEP_MAX blocks: left out KEEP_MAX times in a row, the note is heard on the block after
+  PASS  KEPT no further: left out KEEP_MAX + 1 times in a row, nothing is kept after
+  PASS  DROPS (F4): the note lost after KEEP_MAX + 1 counted once; kept KEEP_MAX times and heard, none counted
+  PASS  SMEAR KEPT (R-B3): its note left out on its struck block is kept, then heard
+  PASS  (367 s; report: out/waverider/m5_report.json)
