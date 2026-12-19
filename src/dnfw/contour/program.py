@@ -91,7 +91,7 @@ IDLE_SKIP = True   # RIFT v0.53: an idle slot (no note, nothing sounding) skips 
 # (its `vl1`): the voice's words are copied from their L2 home into FASCIA's transient arrays after our words, I2
 # points there while `render` runs, and they are copied back after it. The same instructions on the same values (bit
 # for bit); every V() access is an L1 one (about 1 cycle on the unit, not 4). False: the voice stays in L2, as before.
-VMIRROR = False
+VMIRROR = True
 
 
 class Layout:
