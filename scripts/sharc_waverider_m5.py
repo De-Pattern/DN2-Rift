@@ -9843,10 +9843,15 @@ def _prof_frames(sound, machines) -> dict:
         "ORGAN": lambda tr: og_frame(sound, machines, {0: (organ_full, 60.0)}, trig=tr),
         "SILT": lambda tr: sl_frame(sound, machines, {0: (SB.panel_knobs(), 55.0, 110)}, trig=tr),
         "LIGATURE": lambda tr: lg_frame(sound, machines, {0: (LB.panel_knobs(PATCH="INIT"), 55.0, 110)}, trig=tr),
-        "JUNCTION": lambda tr: dd_frame(sound, machines, {0: (DB.panel_knobs(os.environ.get("FPROF_JTYPE", "SNARE")), 55.0)}, trig=tr),
+        # (fresh-eyes: FPROF_JHEAVY=1 takes rprof's heavy panel, JN_PANEL)
+        "JUNCTION": lambda tr: dd_frame(sound, machines, {0: (DB.panel_knobs(os.environ.get("FPROF_JTYPE", "SNARE"),
+                                                                             **(JN_PANEL if os.environ.get("FPROF_JHEAVY") else {})), 55.0)}, trig=tr),
         "CONTOUR": lambda tr: ct_frame(sound, machines, {0: (_ctr_heavy(), 48.0)}, trig=tr),
         "SPALL": lambda tr: sp_frame(sound, machines, {0: (_spl_heavy(), 48.0)}, trig=tr),
         "STRATA": lambda tr: st_frame(sound, machines, {0: (_str_heavy(), 48.0)}, trig=tr),
+        # fresh-eyes: the FX machines and the lighter panels
+        "CHORUS": lambda tr: ch_frame(sound, machines, {0: _chr_heavy()}, trig=tr),
+        "STRATA_DEF": lambda tr: st_frame(sound, machines, {0: (__import__("dnfw.strata.bench", fromlist=["x"]).panel_knobs(), 48.0)}, trig=tr),
     }
 
 
@@ -10795,6 +10800,25 @@ def step_guardmark(init, sound, machines) -> dict:
         left = [t for t in range(16) if not (t in blk and V.peak(blk[t]["out"]) > 1e-6)]
         out[label] = {"ok": rr["ok"], "skipmask": mask, "left_out_on_the_strike": left}
         print(f"    guardmark {label}: {out[label]}", flush=True)
+    if os.environ.get("GM_PROBE"):               # fresh-eyes: the MARK scene on for 8 blocks, slots 0..3 a block
+        b_now = {"b": 0}
+
+        def fbp(b):
+            b_now["b"] = b
+            return fsc_frame(sound, machines, tracks, trig=tuple(range(16)) if b == 2 else ())
+        st_ = init
+        ever = set()
+        for b in range(int(os.environ.get("GM_N", "8"))):
+            rr = run_blocks(st_, lambda _b, b=b: fbp(b), 1, extra_hooks=hooks_for(b_now, lambda b: False))
+            st_ = rr["state"]
+            blk = rr["fsc"][0] if rr.get("fsc") else {}
+            pk = [round(V.peak(blk[t]["out"]), 4) if t in blk else None for t in range(4)]
+            w = {n: m2.word(st_.state, a) for n, a in (("SKIPMASK", G.SKIPMASK), ("KILLS", G.KILLS), ("KEPT", G.KEPT), ("DROPS", G.DROPS), ("SKIPS", G.SKIPS))}
+            heard = [t for t in range(16) if t in blk and V.peak(blk[t]["out"]) > 1e-6]
+            ever |= set(heard)
+            print(f"    gmprobe block {b}: peaks t0..3 {pk}; heard {heard}; {w}", flush=True)
+        print(f"    gmprobe: slots ever heard {sorted(ever)}; never {[t for t in range(16) if t not in ever]}", flush=True)
+        return {"ok": True, "checks": {"probe": True}, "numbers": {}}
     bell = {0: (pats["01_tubular_bell"][0], 60, 1.0)}
     steal_n = 70                                 # (v0.52: STEAL_AT is 1 << 30, no steal on the walk: past v0.51's 64)
     for label, late in (("steal", lambda b: 3 <= b < 3 + steal_n),
