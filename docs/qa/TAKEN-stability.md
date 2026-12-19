@@ -384,6 +384,9 @@ restarts drel's hits, and whether the floor's credit can reach 185,000 without i
   the short fade). `guard.STEAL_HELD = True`. Report 40 measured it (a held vibraphone beside HAT and KICK at ENTRY
   150,000: stolen at block 12, every drum hit starts, worst end 273,907, KILLS 0). Its cosmetic note (SKIPS counts the
   stolen slot for ~97 blocks) deferred: the FUNC line only. Report 40's trial I stays deferred to the next pass.
+  **Narrowed** (`STEAL_HELD_OTHER`, on): a held voice is stolen only when the last strike block struck *another*
+  slot (`LASTBITS`). On as first written, guardmark's STEAL scene lost its only, held bell two blocks after its own
+  strike, with no new note needing the room: not what the owner was asked. 22 runner steps pass with it (`258670ac`).
 - **Q-R-29: a PLAY take starts at the PLAY press** (owner, 2026-12-19). `rec.c` `REC_PLAY_PRESS` sends `CMD_GO` (11)
   on the sequencer's stopped-to-playing edge while a take is armed on R.STRT PLAY; the DSP
   (`sampler.program.PLAY_GO`) starts an armed PLAY take on it. Armed while already playing: the first note, as
