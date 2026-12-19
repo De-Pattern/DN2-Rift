@@ -144,7 +144,7 @@ TICK_L1 = True
 # +-0 never changes it. The same output and state to the bit (live.py unchanged). The test costs four instructions a
 # live partial, so it is only made on a block that has a silent partial at all (fsk, found once a block with the
 # ramps); every other block runs the loop without it. DENS at its MACHINE SEL value leaves 4 of 12 silent.
-SKIP_SILENT = False
+SKIP_SILENT = True
 TREC = 6                               # a partial's words in the scratch: inc, ph, da, amp, rel, the partner's offset
 ARRAYS = {"eff": NK, "trec": TREC * N, "tsa": N + 1, "tsb": N + 1, "tap": 8}
 
