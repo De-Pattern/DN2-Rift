@@ -342,3 +342,18 @@ Rounds of jorgan, drel, dstrike, jlumbre, jhatk (with its 170,000/185,000 rows) 
 **F88: deferred** (not in v0.62, nor 0.62-t3). The busy rows start only with JHARD and the floor together, and JHARD
 alone causes every regression. Question for the auditor: what JHARD changes that ducks jorgan's chord at K 2 and
 restarts drel's hits, and whether the floor's credit can reach 185,000 without it.
+
+## 2026-12-19: 0.62-t3's FASCIA decision, and the fresh-eyes session's F3 (for the auditor)
+- **L2_TABLES off in 0.62-t3** (731a9dd5): a tester's unit had FASCIA silent on 0.62-t1 and sounding on v0.61. In the
+  emulator: the stale-copy case is reproduced and healed by L2_REFRESH (runner l2stale, in the gate), but the tester
+  came from v0.61 with identical link data; the uninitialized-read traces of a FASCIA run are the same on t1 and v0.61;
+  the copy room is zero-loaded. Off = v0.61's read path, fstress unchanged (A 0.517, B 0.795). L2_REFRESH stays behind
+  the switch. The copy comes back only after a unit confirms t3 and the cause is found.
+- **F3 (fresh-eyes): a FASCIA strike admitted on FASCIA_FLOOR, met by the deadline on its own strike block, then lost.**
+  Reproduced on t3's tree with `GM_PROBE=1 GM_N=48 --steps guardmark` (1eb694c6): of sixteen snare strikes at K 3, slots
+  2, 4, 6, 8, 10, 12..15 are never heard in 48 blocks (KILLS 7, DROPS 3). Not FASCIA's died(): with DEAD_RESUME the voice
+  is not ended (tried a FASCIA-side re-arm, STRIKE_REARM: no change, reverted). The loss is in the guard: after() makes
+  a killed slot's cost dear (DEAD_COST/WHOLE_BUMP), the slot is left out block after block, and the note is dropped.
+  Open, for the auditor's next pass: a voice the deadline meets on its strike block has made no sound; should its cut
+  strike cost (what it ran) be kept dear, and should it be kept (KEPT) rather than left to drop? Cheaper strikes
+  (TWIN_FAST) move this loss onto the strike block where guardmark's check looks.
