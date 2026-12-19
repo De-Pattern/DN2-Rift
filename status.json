@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19T20:16:58+00:00",
+ "updated": "2026-12-19T20:19:13+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t3, source 731a9dd).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 64,
    "total": 75,
    "frac": 0.853,
-   "status": "running: keystream",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "FLEX: a recorder trig's take played by a note, on both processors (coupled): on the ColdFire and the DS",
@@ -15,7 +15,7 @@
     "FLEX: a take plays back on the step, the sequencer's own notes, on both processors (coupled): on the Co",
     "TEMPO + YES on a slice track is stock's (ColdFire): TEMPO + YES is stock's (no slice menu); a plain YES"
    ],
-   "log_written": "15:12"
+   "log_written": "15:17"
   }
  ]
 }
