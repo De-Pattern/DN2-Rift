@@ -8100,6 +8100,11 @@ def step_lsoak(init, sound, machines) -> dict:
         e_ = [e for e in ends.values() if e < 0x80000000]
         tot["worst_end"] = max([tot["worst_end"], *e_])
         tot["over"] += sum(1 for e in e_ if e >= line)
+        for b_, e in sorted(ends.items()):           # (F90) which blocks, at what ENTRY, with what struck
+            if line <= e < 0x80000000:
+                tot.setdefault("over_blocks", []).append((b_, e, entry_of.get(b_, 0), events[b_][0]))
+                print(f"    lsoak: block {b_} ends at {e} (line {line}), ENTRY {entry_of.get(b_, 0)}, struck {events[b_][0]}, "
+                      f"machines {sorted(set(v[0] for v in events[b_][2].values()))}", flush=True)
         tot["blocks"] = c0 + n
         s_ = getattr(state, "state", state)
         print(f"    lsoak K {K} seed {seed}: {c0 + n}/{nb} blocks, {time.time() - t_start:.0f} s; mismatches "

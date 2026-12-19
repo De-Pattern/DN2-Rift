@@ -391,3 +391,12 @@ restarts drel's hits, and whether the floor's credit can reach 185,000 without i
   on the sequencer's stopped-to-playing edge while a take is armed on R.STRT PLAY; the DSP
   (`sampler.program.PLAY_GO`) starts an armed PLAY take on it. Armed while already playing: the first note, as
   before. Checked by `emu_coupled_rstrt.py --press` (the pattern's own notes kept from the DSP until ours).
+
+## F90 measured: unit lsoak, 3 x 1,000 blocks (2026-12-19, 16:50 ET; tree e9866b7d)
+LSOAK_UNIT=1 (TAIL 348,000, ENTRY 120,000..185,000 with a busy 215,000 now and then, K 1.28): every sample finite, nothing
+wiped (BLOWN 0), the calm coda heard on every RIFT track. **The frame check fails on a few strike blocks**: seed 1 SAFE
+7 blocks of 1,000 past P - TAIL (worst 339,926: +21,259 cycles, +6.7%), seed 2 SAFE 4 (worst +1,184), seed 1 GMODE 2
+3 (worst +8,015, kills 253). Every block past the line had a strike in it, at ENTRY 150,000 (none at the busy 215,000):
+seed 1's blocks 20 (tracks 9, 12 struck), 27 (11), 68 (15), 100 (0). **Open: a strike's first block can still cost
+more than the guard's admission left room for, on the unit's figures.** Next: which machine each over-line strike was
+and its estimate against its cost (lsoak now prints each block past the line), then the auditor's view (fired with this).
