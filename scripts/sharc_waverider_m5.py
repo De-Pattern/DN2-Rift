@@ -7993,7 +7993,15 @@ def step_lsoak(init, sound, machines) -> dict:
     from dnfw.contour import bench as CB         # noqa: PLC0415
     from dnfw.spall import bench as SPB          # noqa: PLC0415
     from dnfw.strata import bench as STB         # noqa: PLC0415
-    K = float(os.environ.get("LSOAK_K", "1"))
+    # 2026-12-19 (the Stability Auditor's F90): LSOAK_UNIT=1, the unit's figures: TAIL 348,000 poked, ENTRY drawn per
+    # chunk (120,000 .. 185,000; a busy block at 215,000 now and then), K 1.28 by default; the frame check against
+    # P - TAIL (asserted at K <= 1.28, reported above); no model check (the guard acts); then a coda: 64 calm blocks
+    # (ENTRY 100,000, K 1, no events) and every RIFT track struck once, 4 blocks apart: each heard within 3 blocks.
+    # LSOAK_GMODE: 0 SAFE (default), 1 LOOSE, 2 OFF. Without LSOAK_UNIT: the model-equality soak, as before
+    unit = os.environ.get("LSOAK_UNIT") == "1"
+    K = float(os.environ.get("LSOAK_K", "1.28" if unit else "1"))
+    gmode = int(os.environ.get("LSOAK_GMODE", "0"))
+    TAILP = 348_000 if unit else 0
     nb = int(os.environ.get("LSOAK_BLOCKS", "10000"))
     chunk = int(os.environ.get("LSOAK_CHUNK", "250"))
     seed = int(os.environ.get("LSOAK_SEED", "1"))
@@ -8030,20 +8038,25 @@ def step_lsoak(init, sound, machines) -> dict:
         events.append((trig, offs, {t: (kind[t], kn[t], note[t]) for t in range(16) if kind[t] != "stock"}))
     sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
     sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
-    cur = {"b": 0}
+    cur = {"b": 0, "K": K, "E": 0}
+    erng = random.Random(seed + 7919)               # (unit) the entries: their own stream, so the events stay the seed's
+    entry_of = {}                                   # block -> ENTRY (unit)
 
     def clock(r):
         base = (cur["b"] + 1) * P
-        r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+        r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + cur["K"] * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
 
     def at_perc(r):
         base = (cur["b"] + 1) * P
-        m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
-        m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+        e_ = entry_of.get(cur["b"], cur["E"]) if unit else 0
+        m2.poke(r.state, G.MARK0, (base - e_) & 0xFFFFFFFF)
+        m2.poke(r.state, G.MARK, int(base + cur["K"] * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+        if TAILP:
+            m2.poke(r.state, G.TAIL, TAILP)
         if cur["b"] == 0:
             m2.poke(r.state, G.PREV, (base - P) & 0xFFFFFFFF)
         m2.poke(r.state, sets, SMg.SETS_MAGIC)
-        m2.poke(r.state, sets + 4, 0)               # SAFE
+        m2.poke(r.state, sets + 4, gmode)           # SAFE (LSOAK_GMODE)
     hooks = {dsp.PERC_SW: at_perc}
     hooks.update({s_: clock for s_ in sites})
     state, i7 = init, m2.word_reg(init, "I7")
@@ -8054,9 +8067,14 @@ def step_lsoak(init, sound, machines) -> dict:
     marks = {}                                       # block -> (SKIPMASK, KILLS) as it ended
     mism = []                                        # (block, track, out mismatches, state mismatches), nonzero only
     t_start = time.time()
+    line = P - TAILP if unit else P
     for c0 in range(0, nb, chunk):
         n = min(chunk, nb - c0)
         ends = {}
+        if unit:
+            e_c = erng.choice((120_000, 150_000, 170_000, 185_000))
+            for b_ in range(c0, c0 + n):
+                entry_of[b_] = 215_000 if erng.random() < 0.02 else e_c
 
         def fb(b, c0=c0):
             cur["b"] = c0 + b
@@ -8081,7 +8099,7 @@ def step_lsoak(init, sound, machines) -> dict:
                 tot["nonfinite"] += sum(1 for w in v.get("bits", []) if (w >> 23) & 0xFF == 0xFF)
         e_ = [e for e in ends.values() if e < 0x80000000]
         tot["worst_end"] = max([tot["worst_end"], *e_])
-        tot["over"] += sum(1 for e in e_ if e >= P)
+        tot["over"] += sum(1 for e in e_ if e >= line)
         tot["blocks"] = c0 + n
         s_ = getattr(state, "state", state)
         print(f"    lsoak K {K} seed {seed}: {c0 + n}/{nb} blocks, {time.time() - t_start:.0f} s; mismatches "
@@ -8089,12 +8107,34 @@ def step_lsoak(init, sound, machines) -> dict:
               f"blown {m2.word(s_, G.BLOWN_COUNT)} kills {m2.word(s_, G.KILLS)} skips {m2.word(s_, G.SKIPS)}", flush=True)
         del rr
         gc.collect()
+    coda = None
+    if unit and tot["halt"] is None:              # (F90's coda) after any history, a calm frame plays every note
+        ours = [t for t in range(16) if events[-1][2].get(t, ("stock",))[0] != "stock"]
+        tr_last = events[-1][2]
+        cur.update(K=1.0, E=100_000)
+        strike_at = {t: 64 + 4 * i for i, t in enumerate(ours)}
+        n_c = 64 + 4 * len(ours) + 4
+
+        def fbc(b):
+            cur["b"] = nb + b
+            return lsoak_frame(sound, machines, tr_last, trig=[t for t, sb in strike_at.items() if sb == b], offs=[])
+        rc = run_blocks(state, fbc, n_c, extra_hooks=hooks, i7=i7)
+        heard = {t: False for t in ours}
+        if rc["ok"]:
+            for t, sb in strike_at.items():
+                for b in range(sb, min(sb + 3, n_c)):
+                    blk = rc["fsc"][b] if b < len(rc.get("fsc", [])) else {}
+                    if t in blk and V.peak(blk[t]["out"]) > 1e-6:
+                        heard[t] = True
+        coda = {"ok": rc["ok"], "heard": heard}
+        print(f"    lsoak coda (ENTRY 100,000, K 1): every RIFT track struck once: heard {heard}", flush=True)
+        state = rc.get("state") or state
     s_ = getattr(state, "state", state)
     blown, kills, skips = (m2.word(s_, G.BLOWN_COUNT), m2.word(s_, G.KILLS), m2.word(s_, G.SKIPS))
     if tot["blocks"]:
         marks.setdefault(tot["blocks"] - 1, (m2.word(s_, G.SKIPMASK) or 0, kills or 0))
     tot["excused"] = 0
-    for b_, t, om, sm, sd in mism:
+    for b_, t, om, sm, sd in ([] if unit else mism):   # (unit: no model check; the guard acts by design)
         mk, kl = marks.get(b_, (0xFFFF, 1))          # (a block whose end was not read: excused, counted)
         cut = kl != marks.get(b_ - 1, (0, 0))[1]
         if (mk >> t) & 1 or cut:
@@ -8123,8 +8163,13 @@ def step_lsoak(init, sound, machines) -> dict:
     checks = {f"all {nb} blocks return": tot["halt"] is None and tot["blocks"] == nb,
               "every output sample finite": tot["nonfinite"] == 0,
               "nothing wiped (BLOWN_COUNT 0)": blown == 0,
-              f"our voices end inside the frame on every block (worst {tot['worst_end']} of {P})": tot["over"] == 0}
-    if K <= 1:
+              f"our voices end inside the frame on every block (worst {tot['worst_end']} of {line})": tot["over"] == 0}
+    if unit and K > 1.28:                         # (F90) reported above the unit's measured K, not asserted
+        print(f"    lsoak: K {K} past the unit's: blocks past P - TAIL {tot['over']} (reported)", flush=True)
+        checks.pop(next(k_ for k_ in checks if k_.startswith("our voices end")))
+    if coda is not None:
+        checks["the coda: after the soak, every RIFT track struck in a calm frame is heard within 3 blocks"] = bool(coda["ok"] and all(coda["heard"].values()))
+    if K <= 1 and not unit:
         checks[f"every RIFT voice equals its model on every block the guard ran it whole (output and state; "
                f"excused: {tot['excused']} left out or cut by the guard, {tot.get('excused_fresh', 0)} a new machine not yet "
                f"struck, {tot.get('excused_fadein', 0)} the guard's fade-in)"] = tot["om"] == 0 and tot["sm"] == 0
