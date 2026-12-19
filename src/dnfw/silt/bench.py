@@ -40,9 +40,11 @@ def knobs_seen(words: list[int]) -> list[int]:
 
 
 class Frame(FB.Frame):
-    def silt(self, t: int, words: list[int], note: float, trig: bool, vel: int = 127, off: bool = False):
+    def silt(self, t: int, words: list[int], note: float, trig: bool, vel: int = 127, off: bool = False,
+             tune: int = LV.TUNE_ZERO):
         for w, ride in zip(words, OL.RIDES):
             self.half(168 + 2 * FM.SLOTS[ride][1] + 146 * t, w)
+        self.half(168 + 2 * 25 + 146 * t, tune)        # 2026-12-19: TUNE (WaveTone's record 238; live.TUNE_MOD)
         self.half(148 + 2 * t, P.TYPE)
         self.half(P.NOTE_OFFSET + 2 * t, FB.note_word(note))
         self.half(FB.P.VEL_OFFSET + 2 * t, (int(vel) & 0xFF) << 8)

@@ -316,6 +316,8 @@ def slt_named() -> dict[int, tuple[str, str]]:
     """RIFT: record -> (long, short) on a SILT track (dnfw.silt.machines), the rest named "-" """
     out = {_slt.SLOTS[c][0]: (_slt.LONG_NAMES[c], _slt.LABELS[c]) for c in _slt.CONTROLS}
     out.update({r: (UNUSED_LONG, UNUSED_SHORT) for r in _slt.UNUSED_RECORDS})
+    if _slt.TUNE_DEST:                         # 2026-12-19: TUNE, a destination with no knob (silt.machines.TUNE_DEST)
+        out[_slt.TUNE_REC] = ("Tune", "TUNE")
     return out
 
 

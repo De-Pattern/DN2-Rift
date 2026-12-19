@@ -53,6 +53,20 @@ NSEC_DEEP = 4       # QUAL DEEP's players (owner 2026-11-17: cheap and musical; 
 NSL = 1024          # a filament's loop
 LINE_WORDS = 2 * NBR + NSEC * NSL      # a slot's lines in DDR: br, nk, then the filaments (48 KB)
 REST_AMP = F(1e-4)                     # released and this quiet (-80 dB): the voice rests (the guardrails)
+# 2026-12-19 (the owner: SILT's long decay is core, handoffs/inbox/HANDOFF-owner-to-rift-silt-decay-and-tune): at the
+# note-off the output no longer falls by a fixed 52 ms (it rested at 0.48 s, whatever the body or the DN2's AMP
+# envelope): the body rings as VISC and MASS set it (FIBER about 2 s to -60 dB) under a slow 1.5 s fade, and the voice
+# rests when its own output, followed (y^2, a peak falling 0.999 a sample), is under -80 dBFS: no step anyone hears.
+# False: as before (the 0.0004 release, the rest on the release's level)
+LONG_TAIL = True
+REL_LONG = F(1.0 - np.exp(-1.0 / (1.5 * 48000.0)))     # the 1.5 s fade after the note-off
+LVL_FALL = F(0.999)                                    # the follower's fall a sample (25 Hz's half period: -4 dB)
+REST_LVL = F(1e-8)                                     # (-80 dBFS)^2
+# 2026-12-19 (same handoff): TUNE as a modulation destination. WaveTone's TUNE (record 238, frame slot 25: what the
+# sample machines read), unused by SILT's pages, named TUNE in its LFO list: 0x4000 is 0, its low byte 1/256 of a
+# semitone, -60..+60 as stock's; added to the block's pitch (the filaments' too). False: as before
+TUNE_MOD = True
+TUNE_ZERO = 0x4000
 FADE = np.array([F(F(1.0) - F(F(i + 1) * F(1.0 / SUB))) for i in range(SUB)], F)   # a block's fade out
 CLEAR_WORDS = 512                      # cleared a block when the slot becomes SILT: 24 blocks
 assert LINE_WORDS % CLEAR_WORDS == 0
@@ -200,8 +214,9 @@ class Voice:
                   "sk_lp", "sk_E", "sk_s1", "sk_s2", "p_a", "aval", "prev_tgt", "loop_t", "qph",
                   "cl_hp", "cl_b", "mo_c", "h1", "h2", "h3", "h4", "hx1", "hx2", "hx3", "hx4",
                   "f_ax", "f_ay", "g_hold", "t_note", "part_t", "burst", "strike", "sq",
-                  "vib_ph", "vib_env", "gl_amt"):
+                  "vib_ph", "vib_env", "gl_amt", "lvl"):
             setattr(self, n, F(0.0))
+        self.tune_w = TUNE_ZERO                # frame slot 25's word (TUNE_MOD), set by the caller
         self.loop_per = F(1.0); self.f0 = F(110.0); self.vel = F(1.0)
         self.p_n = 0; self.p_i = 0; self.g_cnt = 0
         self.gate = 0
@@ -479,6 +494,9 @@ class Voice:
         tau = F(0.01) + mass * F(0.12)
         ov = F(1200.0) * log2f(F(1.0) + alpha * ex(-t_note * recip(tau)))
         cents += ov
+        if TUNE_MOD:
+            tw = min(max(int(s.tune_w), 4 << 8), 124 << 8) - (64 << 8)
+            cents += F(F(tw) * F(100.0 / 256.0))
         s.sq *= F(0.6703200460)                               # exp(-dt / 0.08)
         if mat == 0 and stress > F(0.35) and tgt != F(0.0) and rng.u() < stress * stress * stress * DT * F(6.0):
             s.sq = F(0.6) + F(0.4) * stress
@@ -882,9 +900,14 @@ class Voice:
             y = y * (F(1.0) - form * F(0.6)) + v1 * form * F(1.8)
             ee = mn(F(1.0), abs(exv) * F(4.0))
             s.env_e += (ee - s.env_e) * (F(0.02) if ee > s.env_e else F(0.0015))
-            s.amp += ((F(1.0) if gate else F(0.0)) - s.amp) * (F(0.01) if gate else F(0.0004))
+            s.amp += ((F(1.0) if gate else F(0.0)) - s.amp) * (F(0.01) if gate else (REL_LONG if LONG_TAIL else F(0.0004)))
             out[i] = tanh_r(y * F(0.6)) * s.amp
-        if not gate and s.amp < REST_AMP:     # released and under -80 dB: the voice rests
+            if LONG_TAIL:
+                s.lvl = mx(F(out[i] * out[i]), F(s.lvl * LVL_FALL))
+        if LONG_TAIL:
+            if not gate and s.lvl < REST_LVL:  # released and its output under -80 dBFS: the voice rests
+                s.rest = True
+        elif not gate and s.amp < REST_AMP:   # released and under -80 dB: the voice rests
             s.rest = True
         return out
 
@@ -933,8 +956,9 @@ class SlotVoice(Voice):
         else:
             self.become()                      # the DSP's first block: a state it never wrote
 
-    def dsp_block(self, knobs, trig: bool, note: float, vel: int, off: bool) -> np.ndarray:
+    def dsp_block(self, knobs, trig: bool, note: float, vel: int, off: bool, tune: int = TUNE_ZERO) -> np.ndarray:
         P = eff_of(knobs)
+        self.tune_w = tune
         if trig:
             self.note(P, note, F(min(int(vel), 127)) * INV127)
         return self.block(P, off=off)

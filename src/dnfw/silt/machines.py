@@ -63,10 +63,17 @@ KNOB_DEFAULTS = dict(PART=42, TENS=66, MASS=53, COHE=70, VISC=43, GRAIN=55, DENS
                      PRESS=60, SPEED=64, POS=30, ROSIN=64, SCRAP=10, SNAP=40, AIR=10, INST=20,
                      SPREAD=0, VOICES=64, DRIFT=20, VIBR=30, GLISS=64, FORM=40, ROUGH=10, MORPH=0)
 NO_LFO = tuple(c for c in CONTROLS if RIDES[c] in FM.NO_LFO)
-BIPOLAR = ()
+# 2026-12-19 (the owner's SILT handoff, item 5: 64 on GLISS is no glissando, and the screen did not say so): GLISS shown
+# as FASCIA's centre-zero knobs are, -64..+63 with 0 at 64 (fmt.c fsc_text). Display only. False: as before
+GLISS_CENTRE = True
+BIPOLAR = ("GLISS",) if GLISS_CENTRE else ()
 PAGE_TITLES = tuple(PAGES)
 PAGE_SUBTITLES = tuple(f"{LONG} {t.split(' ', 1)[1].capitalize()}" for t in PAGES)
-UNUSED_RECORDS = OM.UNUSED_RECORDS
+# 2026-12-19 (the owner: TUNE as a modulation destination is core): WaveTone's TUNE (record 238, frame slot 25) named
+# TUNE in SILT's LFO list, no knob on its pages (MACHINE SEL's commit starts it at 0; dnfw.silt.live.TUNE_MOD)
+TUNE_DEST = True
+TUNE_REC = 238
+UNUSED_RECORDS = tuple(r for r in OM.UNUSED_RECORDS if not (TUNE_DEST and r == TUNE_REC))
 FM_SLOT_FIRST, FM_SLOT_LAST, FM_OWNED = FM.FM_SLOT_FIRST, FM.FM_SLOT_LAST, FM.FM_OWNED
 
 assert len(CONTROLS) == 32 and tuple(RIDES[c] for c in CONTROLS) == tuple(OM.RIDES.values())
@@ -128,7 +135,7 @@ def c_header() -> str:
         f"static const unsigned char slt_choice_at[SLT_N] = {{{arr(at)}}};",
         f"static const char slt_choice_name[{len(names)}][8] = {{{', '.join(q + n + q for n in names)}}};",
         f"static const char slt_choice_box[{len(boxes)}][5] = {{{', '.join(q + b + q for b in boxes)}}};",
-        f"static const unsigned char slt_bipolar[SLT_N] = {{{arr(0 for _c in CONTROLS)}}};",
+        f"static const unsigned char slt_bipolar[SLT_N] = {{{arr(int(c in BIPOLAR) for c in CONTROLS)}}};",
         f"static const char slt_label[SLT_N][6] = {{{', '.join(q + LABELS[c] + q for c in CONTROLS)}}};",
         f"static const unsigned short slt_default[SLT_N] = {{{arr(dw[c] for c in CONTROLS)}}};",
         f"#define SLT_NOLFO_N {len(nolfo)}",

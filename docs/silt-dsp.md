@@ -132,3 +132,30 @@ descriptor (TRK + CLEAR and MACHINE SEL's defaults go through it). Still to do: 
 `silt` step (as `organ`'s), the runner's `silt` part, cost and stress parts with the cap and a
 negative control, the per-material output trims (by loudness), and the LOOP tempo (it
 assumes 120 BPM until the ColdFire sends the tempo).
+
+## The release, TUNE and GLISS (2026-12-19, the owner's decision: core, not features)
+
+**Release (`live.LONG_TAIL`).** Until 0.62-t4 SILT's own output fell by a fixed 52 ms time constant at the note-off,
+and the voice rested at -80 dB of that ramp: 0.48 s after the note-off, whatever VISC, MASS or the DN2's AMP envelope
+(which comes after SILT's output) asked for. Now the note-off stops the bow and the body rings as its own losses set
+it, under a slow 1.5 s fade (a bound on a voice's life); the voice rests when its output, followed per sample (y^2, a
+peak falling 0.999 a sample), is under -80 dBFS, so its last step is inaudible. The DN2's AMP envelope shapes the end,
+as on the stock machines. Model, a held note then released (to -60 dB / resting): FIBER 1.5 s / 2.4 s (was 0.13 /
+0.48); SKIN 0.56 / 1.35; FLUID 0.51 / 0.6; the SILT material (its modes) 6-7 s, about 10 s to rest. The follower runs
+on a block word in the samples: I2 points at the voice's L1 copy there, its first 132 words only (`mirror`), and the
+voice's `lvl` word is past it. Cost: sstress's worst end 0.628 -> 0.631 of the frame, +0.24% instructions a block.
+
+**TUNE (`live.TUNE_MOD`, `machines.TUNE_DEST`).** WaveTone's own TUNE (record 238, frame slot 25), which SILT's pages
+leave unused, is named TUNE in a SILT track's LFO list (wr_lfo_mask lists every record not named "-"); no knob, and
+MACHINE SEL's commit starts it at 0. The DSP reads it every block as the sample machines do (0x4000 is 0, the low byte
+1/256 of a semitone, clamped to -60..+60) and adds it to the block's pitch in cents before `f`; the filaments' pitch
+(`base_c`) follows from the same cents. At 0 it adds +0.0: the sound is bit-identical. The runner's frames give
+every SILT track slot 25 = 0x4000, as a unit does (base_frame fills a machine's slots on track 0 only).
+
+**GLISS (`machines.GLISS_CENTRE`).** Shown -64..+63 with 0 at 64 (no glissando), as FASCIA's centre-zero knobs.
+
+**Looked at, unchanged:** POS acts on FIBER and the SILT material; on SKIN it is the strike's second tap (struck
+gestures only, nothing under BOW); on FLUID it is small. DRIFT is a slow (0.6 Hz) wander of about +-25 cents on the
+voice, +-60 on the filaments: subtle by design. MORPH's crackle is its particles' pitch jumps (+-350 MORPH^2 cents a
+particle, every 2-80 ms) moving the waveguide's read point at once: the texture as designed, unchanged since v0.61;
+smoothing it changes the sound, so it waits for the likeness renders. DIST and QUAL are read at the note.

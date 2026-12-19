@@ -56,6 +56,7 @@ FIL = ("slp", "sbow", "soff", "sdx", "sdy", "sd0", "sd1", "svph", "sdel", "scnt"
 for _n in FIL:
     VOICE.w(_n, n=LV.NSEC)
 VOICE.w("dz")                                   # RIFT v0.51: blocks in a row the deadline met (FP_.DEAD_RUN; after the players')
+VOICE.w("lvl")                                  # 2026-12-19: the output's follower (live.LONG_TAIL; last: no word moves)
 VOICE_WORDS = VOICE.n
 assert 4 * VOICE_WORDS <= STRIDE, VOICE_WORDS
 assert VOICE["magic"] != OP.VOICE["magic"] or True
@@ -671,6 +672,20 @@ class SG(OP.OG):
                 p.iop(13, 12, "+", 13)
                 p.st(C[word], 13)
         self.ivloop("cnt1", one)
+        if LV.TUNE_MOD:                         # 2026-12-19: TUNE (frame slot 25: live.TUNE_MOD) in cents, the block's
+            p.ld(10, C["k146"])
+            PP.half(p, 4, 168 + 2 * 25, 10)
+            p.iconst(12, 4 << 8)
+            p.iop(4, 4, "MAX", 12)
+            p.iconst(12, 124 << 8)
+            p.iop(4, 4, "MIN", 12)
+            p.iconst(12, -(64 << 8))
+            p.iop(4, 12, "+", 4)
+            p.iconst(12, 0)
+            p.float_(4, 4, 12)
+            p.fconst(5, 100.0 / 256.0)
+            p.fop(4, 4, "*", 5)
+            p.st(C["tunec"], 4)
 
     # -- live.Voice.note ---------------------------------------------------------------------------
     def note(self) -> None:
@@ -1157,6 +1172,8 @@ class SG(OP.OG):
         self.set(c("tau"), k(0.01) + c("mass") * k(0.12))
         self.set(c("ov"), k(1200.0) * log2f(k(1.0) + c("alpha") * ex(-c("tn") * recip(c("tau")))))
         self.set(c("cents"), c("cents") + c("ov"))
+        if LV.TUNE_MOD:
+            self.set(c("cents"), c("cents") + c("tunec"))
         self.set(V("sq"), V("sq") * k(0.6703200460))
 
         def squeal():
@@ -1581,7 +1598,7 @@ class SG(OP.OG):
         self.set(c("dm"), c("dens") - k(0.25))
         self.set(c("b06"), c("breakup") * k(0.6))
         self.icmp(V("gate"), "NE", 0, lambda: (self.set(c("ta"), k(1.0)), self.set(c("ra"), k(0.01))),
-                  lambda: (self.fz(c("ta")), self.set(c("ra"), k(0.0004))))
+                  lambda: (self.fz(c("ta")), self.set(c("ra"), k(LV.REL_LONG if LV.LONG_TAIL else 0.0004))))
         def sample():
             if not DEADLINE:
                 return compute_s()
@@ -1605,9 +1622,13 @@ class SG(OP.OG):
             self.icmp(self.ci("dead"), "EQ", 0, compute_s, dead_s)
         if DEADLINE:
             self.iset(self.ci("dead"), 0)
+        if LV.LONG_TAIL:
+            self.set(c("lvl"), V("lvl"))        # (the voice's word past the L1 copy: the block's word in the samples)
         self.mirror(True)
         p.loop(C["cnt0"], BLOCK, sample)
         self.mirror(False)
+        if LV.LONG_TAIL:
+            self.set(V("lvl"), c("lvl"))
         if DEADLINE and not FP_.DEAD_RESUME:    # RIFT v0.50: a voice that met the deadline faded out and rests
             self.icmp(self.ci("dead"), "NE", 0, lambda: (self.iset(V("rest"), 1), self.iset(V("clear_at"), 0)))
         elif DEADLINE:                          # RIFT v0.51 (G-B1): DEAD_RUN blocks in a row, the load lasts: it rests
@@ -1630,7 +1651,10 @@ class SG(OP.OG):
         p.ifz(0, "NE", blown)
 
         def rests():
-            self.cmp(V("amp"), "LT", k(LV.REST_AMP), lambda: self.iset(V("rest"), 1))
+            if LV.LONG_TAIL:                    # 2026-12-19: on the output's follower (live.LONG_TAIL)
+                self.cmp(V("lvl"), "LT", k(LV.REST_LVL), lambda: self.iset(V("rest"), 1))
+            else:
+                self.cmp(V("amp"), "LT", k(LV.REST_AMP), lambda: self.iset(V("rest"), 1))
         self.icmp(V("gate"), "EQ", 0, rests)
 
     def deadline(self) -> None:
@@ -2782,6 +2806,13 @@ class SG(OP.OG):
         FP_.LEAF["tanh"](self)                  # F0 = tanh_r(y 0.6)
         p.ld(1, C["ampv"])
         p.fop(0, 0, "*", 1)
+        if LV.LONG_TAIL:                        # 2026-12-19: lvl = MAX(y^2, lvl 0.999) (live.LONG_TAIL), on the block's
+            p.fop(1, 0, "*", 0)                 # word: I2 is the voice's L1 copy here, its first 132 words only (mirror)
+            p.ld(3, C["lvl"])
+            p.fconst(2, float(LV.LVL_FALL))
+            p.fop(3, 3, "*", 2)
+            p.fop(1, 1, "MAX", 3)
+            p.st(C["lvl"], 1)
 
         def faded():
             p.ld(1, C["si"])

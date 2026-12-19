@@ -556,6 +556,9 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None, i7=None):
                                "state_diff": [(k, x, y) for k, (x, y) in enumerate(zip(model[t]["state"], got.get(t, {}).get("state", [])))
                                               if x != y][:6],
                                "type": model[t]["type"],
+                               # 2026-12-19: SILT's gate word as the DSP left it (a note-off delivered: 0; qr12)
+                               **({"gate": got[t]["state"][SLP.VOICE["gate"]]} if model[t]["type"] == SLP.TYPE and t in got
+                                  and len(got[t].get("state", [])) > SLP.VOICE["gate"] else {}),
                                "out": [V.bits_f32(x) for x in got.get(t, {}).get("out", [])],
                                "bits": list(got.get(t, {}).get("out", [])),
                                "model_steps": model[t]["steps"],
@@ -4166,6 +4169,8 @@ def fsc_frame(sound, machines, tracks: dict, trig=(), others=None, offs=()) -> b
     for t, (ty, words) in (others or {}).items():
         f.header(FR.MACHINE, t, ty)
         f.header(FR.NOTE, t, 0x3C00)             # C4, as base_frame gives track 0
+        if ty == SLP.TYPE and 25 not in words:   # 2026-12-19: SILT's TUNE at 0, as a unit's (sl_frame)
+            f.param(t, 25, 0x4000)
         for slot, w in words.items():
             f.param(t, slot, w)
     for t, (panel, note, vel) in tracks.items():
@@ -4528,7 +4533,7 @@ def step_organ(init, sound, machines, blocks=8) -> dict:
 
 # -- RIFT: SILT (type 20, docs/silt-dsp.md), in FASCIA's walk ------------------------------------
 
-def sl_frame(sound, machines, silts: dict, trig=(), offs=(), fascias=None) -> bytes:
+def sl_frame(sound, machines, silts: dict, trig=(), offs=(), fascias=None, tunes=None) -> bytes:
     """a frame: SILTS = {t: (knobs, note, vel)} on SILT, FASCIAS = {t: (panel, note, vel)} on FASCIA;
     TRIG the tracks triggered (mask 34, as the ColdFire's note-on: mask 36's bit clear), OFFS the
     tracks whose note-off (mask 36) is in this frame"""
@@ -4543,6 +4548,9 @@ def sl_frame(sound, machines, silts: dict, trig=(), offs=(), fascias=None) -> by
             f.param(t, FSM.SLOTS[ride][1], w)
         f.header(FR.NOTE, t, FB.note_word(note))
         f.header(FSP.VEL_OFFSET, t, (int(vel) & 0xFF) << 8)
+        # 2026-12-19: TUNE (WaveTone's record 238, frame slot 25: silt.live.TUNE_MOD), 0 unless asked: as a unit's
+        # (MACHINE SEL's commit starts it at 0x4000); base_frame fills the machine's slots on track 0 only
+        f.param(t, 25, (tunes or {}).get(t, 0x4000))
     for t, (panel, note, vel) in (fascias or {}).items():
         f.header(FR.MACHINE, t, FSM.TYPE)
         for c, word in FB.panel_words(panel).items():
@@ -4556,7 +4564,7 @@ def sl_frame(sound, machines, silts: dict, trig=(), offs=(), fascias=None) -> by
     return f.to_bytes()
 
 
-def sl_live(knobs_of, notes: dict, blocks: int, slot: int, offs=(), vel: int = 127, skew=0):
+def sl_live(knobs_of, notes: dict, blocks: int, slot: int, offs=(), vel: int = 127, skew=0, tune_of=None):
     """live.SlotVoice for SLOT: KNOBS_OF(b), NOTES = {block: note}, OFFS the note-off blocks.
     SKEW (the negative control) moves knob 8 (PRESS) by that much in live only"""
     import numpy as np                           # noqa: PLC0415
@@ -4567,7 +4575,8 @@ def sl_live(knobs_of, notes: dict, blocks: int, slot: int, offs=(), vel: int = 1
     for b in range(blocks):
         seen = list(SB.knobs_seen(SB.knobs_words(knobs_of(b))))
         seen[8] = min(127, seen[8] + skew)
-        out.append(np.asarray(v.dsp_block(seen, b in notes, FB.note_seen(notes.get(b, 60.0)), vel, b in offs),
+        tw = tune_of(b) if tune_of else SLV.TUNE_ZERO
+        out.append(np.asarray(v.dsp_block(seen, b in notes, FB.note_seen(notes.get(b, 60.0)), vel, b in offs, tw),
                               np.float32))
     return out
 
@@ -4612,6 +4621,23 @@ def step_silt(init, sound, machines) -> dict:
     rr = run_blocks(init, lambda b: sl_frame(sound, machines, {0: (mass(b), 48.0, 120)},
                                              trig=(0,) if b in (1, 29) else ()), n)
     judge("FIBER MASS DEEP, knobs moving, a retrigger", rr, sl_live(mass, {1: 48.0, 29: 48.0}, n, 0, vel=120))
+    # 2026-12-19 (the owner: TUNE as a modulation destination): slot 25 moving every block, as an LFO on TUNE moves
+    # it (+-11.7 semitones), and past both ends of its range (0x0000, 0xFFFF: clamped to -60, +60); the model held
+    # at 0 must differ (the pitch is heard)
+    from dnfw.silt import live as SLV2          # noqa: PLC0415
+
+    def tune_of(b):
+        return {6: 0x0000, 7: 0xFFFF}.get(b, 0x4000 + (b * 347) % 6000 - 3000)
+    if SLV2.TUNE_MOD:
+        rr = run_blocks(init, lambda b: sl_frame(sound, machines, {0: (init_kn, 55.0, 110)}, trig=(0,) if b == 1 else (),
+                                                 offs=(0,) if b == 30 else (), tunes={0: tune_of(b)}), n)
+        judge("TUNE moving every block (an LFO on TUNE), its ends", rr,
+              sl_live(lambda b: init_kn, {1: 55.0}, n, 0, offs=(30,), vel=110, tune_of=tune_of))
+        lb_t = fsc_vs_live(rr, 0, sl_live(lambda b: init_kn, {1: 55.0}, n, 0, offs=(30,), vel=110))[0]
+        res["negative control: TUNE held at 0 in live only"] = {"ok": lb_t > 0, "live_blocks_differing": lb_t}
+        print(f"    silt TUNE negative control: {'ok' if lb_t > 0 else 'FAIL'} ({lb_t} blocks told apart)", flush=True)
+        if not lb_t > 0:
+            bad.append("tune control")
     skin = SB.panel_knobs(MAT="SKIN", GEST="STACC", SNAP=104, VISC=28)
     grains = SB.panel_knobs(MAT="SILT", MODE="SWARM", GEST="FRACT", DENS=64, COHE=100)
     rr = run_blocks(init, lambda b: sl_frame(sound, machines, {0: (skin, 60.0, 100), 1: (grains, 43.0, 100)},
@@ -5123,6 +5149,7 @@ def st_frame(sound, machines, spl: dict, trig=(), fascias=None, offs=(), silts=N
         from dnfw.organ import live as OL        # noqa: PLC0415
         for t, (kn, note) in silts.items():
             f.header(FR.MACHINE, t, SLP.TYPE)
+            f.param(t, 25, 0x4000)               # 2026-12-19: SILT's TUNE at 0, as a unit's (sl_frame)
             for w, ride in zip(SIB.knobs_words(kn), OL.RIDES):
                 f.param(t, FSM.SLOTS[ride][1], w)
             f.header(FR.NOTE, t, FB.note_word(note))
@@ -7841,7 +7868,14 @@ def step_qr12(init, sound, machines) -> dict:
         # release outlasts the run, so "rests" is its level at most half what it bowed at by the end: the live model alone, unloaded, is at 0.25 by then; a note-off lost bows on at its level)
         bowed, tail_ = max(speak[26:60] or [0.0]), max(speak[160:180] or [0.0])
         out[key]["silt_bowed_tail"] = (bowed, tail_)
-        checks[f"{key}: SILT released under load fades (half its bowed level or less by the end)"] = bowed > 0 and tail_ <= 0.5 * bowed
+        # 2026-12-19: SILT's long tail (silt.live.LONG_TAIL) rings on past 180 where nothing steals it (K 1 and 3, SAFE: 0.94 of
+        # its bowed level), so the note-off's delivery is read from the DSP's own gate word, 0 from block 70 to the end; a
+        # lost note-off bows on (gate 1). The old reading, half its bowed level by the end, still passes where it holds
+        gates = [rr["fsc"][b][0].get("gate") for b in range(70, nb) if b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b]]
+        released = bool(gates) and all(g == 0 for g in gates)
+        out[key]["silt_gate_after_70"] = sorted(set(gates))
+        checks[f"{key}: SILT released under load fades (half its bowed level or less by the end, or its gate 0 and not louder)"] = \
+            bowed > 0 and (tail_ <= 0.5 * bowed or (released and tail_ <= bowed))
         if K == 1:
             for t in (4, 1):
                 checks[f"{key}: track {t} heard through the other track's notes (normal load)"] = (
@@ -7960,6 +7994,8 @@ def lsoak_frame(sound, machines, tracks: dict, trig=(), offs=()) -> bytes:
         elif kind in walk:
             typ, words, rides = walk[kind]
             f.header(FR.MACHINE, t, typ)
+            if typ == SLP.TYPE:                  # 2026-12-19: SILT's TUNE at 0, as a unit's (sl_frame)
+                f.param(t, 25, 0x4000)
             for w, ride in zip(words(kn), rides):
                 f.param(t, FSM.SLOTS[ride][1], w)
             f.header(FR.NOTE, t, FB.note_word(note))
@@ -8813,7 +8849,9 @@ def step_koff(init, sound, machines) -> dict:
     slot that has a note on the block it would be: a note wins. SILT on track 0 struck at block 2 and bowed (its lines clear
     over 24 blocks); at block 50 its clock far past the deadline (K 40, SAFE: the walk leaves it out) and its note-off
     there; (a) a new note at 51: it bows (at least a third of its first note's level through 80..110); (b) the control,
-    no new note: it fades (its level by 100..110 below (a)'s)"""
+    no new note: it fades (its level through 350..400 under (a)'s least through 80..110 and under 0.8 of its own bowed
+    level; 2026-12-19: SILT's long tail (silt.live.LONG_TAIL) rings on, 0.67 of the bowed level at 350..400 in the
+    model, where the old 52 ms release had it under (a)'s by 100..110; a note-off never delivered keeps it bowed)"""
     from dnfw.perc import guard as G
     from dnfw.sampler import machines as SMg
     from dnfw.silt import bench as SIB            # noqa: PLC0415
@@ -8821,7 +8859,7 @@ def step_koff(init, sound, machines) -> dict:
     sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
     sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
     sil = SIB.panel_knobs()
-    nb = 120
+    nbs = {True: 120, False: 400}
     lv = {}
     checks = {}
     for case, renote in (("a new note on the block after", True), ("control: no new note", False)):
@@ -8847,15 +8885,17 @@ def step_koff(init, sound, machines) -> dict:
             b_now["b"] = b
             trig = [0] if b == 2 or (renote and b == 51) else []
             return st_frame(sound, machines, {}, trig=trig, offs=[0] if b == 50 else [], silts={0: (sil, 50.0)})
+        nb = nbs[renote]
         rr = run_blocks(init, fb, nb, extra_hooks=hooks)
         rr.pop("state", None)
         pk = [V.peak(rr["fsc"][b][0]["out"]) if b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b] else 0.0 for b in range(nb)]
-        lv[case] = (max(pk[40:50]), min(pk[80:110]), max(pk[100:110]))
-        print(f"    koff {case}: ok={rr['ok']} bowed {lv[case][0]:.4f} least 80..110 {lv[case][1]:.4f} most 100..110 {lv[case][2]:.4f}", flush=True)
+        lv[case] = (max(pk[40:50]), min(pk[80:110]), max(pk[350:400]) if nb >= 400 else 0.0)
+        print(f"    koff {case}: ok={rr['ok']} bowed {lv[case][0]:.4f} least 80..110 {lv[case][1]:.4f} most 350..400 {lv[case][2]:.4f}", flush=True)
         checks[f"{case}: every block returns"] = rr["ok"]
     a_, c_ = lv["a new note on the block after"], lv["control: no new note"]
     checks["a new note after a kept note-off bows: never under a third of the first note's level through 80..110"] = a_[0] > 0 and a_[1] >= a_[0] / 3
-    checks["control: without it the note fades: by 100..110 under the new note's level"] = c_[2] < a_[1]
+    checks["control: without it the note fades: by 350..400 under the new note's level and 0.8 of its own"] = \
+        c_[2] < a_[1] and c_[2] < 0.8 * c_[0]
     for k, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
     return {"ok": all(checks.values()), "checks": checks, "numbers": {k: list(v) for k, v in lv.items()}}
