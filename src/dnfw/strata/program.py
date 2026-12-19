@@ -136,7 +136,7 @@ WORDS = tuple(sorted(set(re.findall(r'\bc\("([A-Za-z_0-9]+)"\)', _SRC))
 # (no copy of sp a sample), the sine inline (no leaf call), every loop value in a register, and ph, amp, sp, spn copied
 # back after the 32 samples. The same float operations in the same order as `tick` (the old loop, kept: False).
 # With it on, a record's nxa word holds 4 x its partner's index (set at the note), not its neighbour's address.
-TICK_L1 = False
+TICK_L1 = True
 # fresh-eyes (2026-12-18): SKIP_SILENT (with TICK_L1). A partial whose level and ramp are both +0 adds +-0 to the
 # sample's sum: on a block where nothing reads its sample (COHE, RING and BED all off) it gets its phase's step only,
 # no sine, on the block's first 31 samples; the last sample runs every partial in full, so each partial's last sample
