@@ -400,3 +400,10 @@ wiped (BLOWN 0), the calm coda heard on every RIFT track. **The frame check fail
 seed 1's blocks 20 (tracks 9, 12 struck), 27 (11), 68 (15), 100 (0). **Open: a strike's first block can still cost
 more than the guard's admission left room for, on the unit's figures.** Next: which machine each over-line strike was
 and its estimate against its cost (lsoak now prints each block past the line), then the auditor's view (fired with this).
+- (17:55) The over-line strikes, by machine (seed 1, blocks 0..100, lsoak's new report): block 20 ORGAN (t9) and SPALL
+  (t12) struck together, 15 RIFT tracks sounding, ends 325,153; block 27 FASCIA (t11) alone, 14 tracks, 339,926; block 68
+  FASCIA (t15) alone, 15 tracks, 338,883. Leads, not yet tested: (1) `guard.FKEPT_HALF` asks a kept FASCIA strike at half
+  its floor, so a strike admitted near the line can overrun by about half a strike (the +20,000 seen); (2) the deadline
+  is read after samples 8, 16 and 24 only: a strike's setup before its samples (coefficients, tables) is not under it.
+  For the auditor (fired with SILT's change): which of these, and whether P - TAIL on the unit's figures is the line
+  the guard should hold or the deadline's 0.75.
