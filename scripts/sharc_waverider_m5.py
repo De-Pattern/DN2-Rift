@@ -6511,6 +6511,9 @@ def step_fsingle(init, sound, machines) -> dict:
                 # vibraphone must be heard again)
                 tr = {1: vib} if (alone or b >= nb) else {0: pnl, 1: vib}
                 return fsc_frame(sound, machines, tr, trig=tuple(x for x in ((0,) if (b in strikes and not alone) else ()) + ((1,) if b == 1 else ())))
+            if os.environ.get("FS_MACH") == "STRATA":     # 2026-12-19: STRATA's floor (STRATA_FLOOR_L1), its default panel
+                from dnfw.strata import bench as _STB     # noqa: PLC0415
+                return st_frame(sound, machines, {0: (_STB.panel_knobs(DETH=127), 48.0)}, trig=(0,) if b in strikes else ())
             return fsc_frame(sound, machines, {0: pnl}, trig=(0,) if b in strikes else ())
         rr = run_blocks(init, fb, nb + (24 if heavy == "pair" else 0), extra_hooks=hooks)
         pair_bad, lag, back = None, 0, None

@@ -203,7 +203,7 @@ EXC_L1 = False
 # is 49,700 where it was 90,534 (rprof NOHOOK: 93,367, about 2,900 more than fprof's, which takes an idle slot off): on
 # rprof's basis about 52,600, and a seventh over, as FASCIA's and the old figure were: 61,000. A STRATA strike is asked
 # for 61,000 free cycles, not 108,000: it starts on frames it was refused on. 108,000 with TICK_L1 off.
-STRATA_FLOOR_L1 = False   # 2026-12-19 (the build session): the lower floor its own switch, on only once re-derived in this tree
+STRATA_FLOOR_L1 = True    # 2026-12-19: re-derived here: rprof RPROF_NOHOOK STRATA strike 51,807 with TICK_L1 (93,367 before); x 1.15 = 59,578 (the rule that set 108,000): 61,000
 
 
 def _strata_floor() -> int:
