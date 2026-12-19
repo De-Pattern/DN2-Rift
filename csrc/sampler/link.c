@@ -1104,9 +1104,27 @@ static int slot_range(u32 k)
     return 1;
 }
 
+/* 2026-12-19 (the Stability Auditor's F91, report 41): READY's range is sent as zeros (no magic) before the tables, so a
+ * READY word another firmware left in DDR over a restart stops meaning "in" before RIFT's tables are; the DSP's walk then
+ * clears its L2 copies' flags (fascia.program.READY_CLEARS) and copies again once the magic below arrives. 0: v0.61's */
+#ifndef LINK_UNREADY
+#define LINK_UNREADY 1
+#endif
+static int l_unready __attribute__((section(".data"))) = 0;   /* the K_READY range now being sent is the zeros' */
+
 static int next_range(void)
 {
     if (smp_tables == 1 && l_kind != K_TABLES && l_kind != K_READY) {
+#if LINK_UNREADY
+        l_kind = K_READY;
+        l_unready = 1;
+        l_off = TABLE_READY;
+        l_end = TABLE_READY + 512u;
+        return 1;
+    }
+    if (smp_tables == 1 && l_kind == K_READY && l_unready) {
+        l_unready = 0;
+#endif
         l_kind = K_TABLES;
         l_off = TABLE_AREA;
         l_end = TABLE_AREA + tbl_bytes();
@@ -1459,7 +1477,8 @@ static void load_poll(void)
         } else if (l_kind == K_READY) {
             for (u32 k = 0; k < n; k++)
                 STAGE(0)[k] = 0;
-            put_le32(STAGE(0), TABLE_MAGIC);
+            if (!l_unready)                                 /* (F91) the zeros first, the magic after the tables */
+                put_le32(STAGE(0), TABLE_MAGIC);
         } else if (l_kind == K_PREVIEW) {                   /* v0.33: +DRIVE's preview, from the library */
             extern int smp_lib_read(int k, u32 off, u32 bytes, void *buf);
             if (pv_k < 0 || smp_lib_read(pv_k, l_off - pv_off, n, STAGE(0)) != 0) {

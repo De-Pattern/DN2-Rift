@@ -569,8 +569,14 @@ L2_TABLES = False         # 2026-12-16 (fascia-lean stage 4): FASCIA's tables an
 # itself; about 32 DDR reads a block. False: the copy once (0.62-t1..t2)
 L2_REFRESH = True
 L2_CHUNK = 32
+L2_KW_CLAMP = True        # 2026-12-19 (F92): the refresh's chunk word clamped at 0 (with L2_TABLES)
+READY_CLEARS = True       # 2026-12-19 (the Stability Auditor's F91, report 41): on a block the link's READY word lacks its magic, the
+                          # walk's entry clears the sample reader's L2 copy flag (and FASCIA's, with L2_TABLES): a copy taken
+                          # from another firmware's words is thrown away when link.c's LINK_UNREADY zeros arrive. False: v0.61's
 FAST_GLUE = True          # 2026-12-16 (fascia-lean stage 3): B's input, ob_prev, the output sum and the DC block as register loops (bit for bit)
 STRIKE_DEFER = False
+STRIKE_AGAIN = True       # audit trial K (report 42): a strike the deadline met on its strike block is struck again
+STRIKE_LATE = 4           # audit trial K: ... unless the walk left the slot out more than this many blocks in a row (0: no bound)
 FSC_FIRST = True          # 2026-12-16 (fascia-lean): the walk's machine test asks FASCIA first
 DEAD_SKIP = True          # 2026-12-16 (fascia-lean; fstress at K 3): a voice past the deadline skips BUZZ, body B, the flushes,
                           # the click, the DC block and the level guard (died() replaces its Z); off: v0.61's walk       # 2026-12-16 (fascia-lean; runner fstress at K 3): a strike past the deadline, before or after its set-up, waits a block
@@ -1699,6 +1705,31 @@ class FP(Gen):
                     self.iflag(V("dead"), lambda: self.iset(V("pending"), 1))
                 else:
                     self.strike()
+            if STRIKE_AGAIN and STRIKE_LATE and not p.run:
+                # (audit trial K, report 42) a strike due with no trigger this block (struck again after a cut strike
+                # block; a VOICES-1 retrigger's second block ran the block before) that the walk has left out more than
+                # STRIKE_LATE blocks in a row (its strikes word, cleared after a block it runs): too late to be the
+                # note: dropped and counted (guard.DROPS), not struck late
+                from ..perc import guard as _Gl
+
+                def late():
+                    p.ld(8, C["t"])
+                    p.lsh(8, 8, 2)
+                    p.iconst(12, self.L.strikes)
+                    p.iop(8, 12, "+", 8)
+                    p.seti(4, 8)
+                    p.ldi(8, 0, 4, "left out in a row before this block")
+                    p.iconst(12, STRIKE_LATE)
+
+                    def drop():
+                        self.iset(V("pending"), 0)
+                        self.iset(V("on"), 0)
+                        p.ld(8, _Gl.DROPS)
+                        p.inc(8)
+                        p.st(_Gl.DROPS, 8)
+                    p.if_(8, "GT", 12, drop, kind="i")
+                p.ld(0, C["trig"])
+                p.ifz(0, "EQ", lambda: self.icmp(V("pending"), "EQ", 1, late))
             self.icmp(V("pending"), "EQ", 1, strike)
             self.iflag(V("on"), lambda: (self.rt("run", lambda: self.run_block()), self.out()), self.zeros)
         p.ifz(0, "NE", fade, normal)
@@ -3389,6 +3420,8 @@ class FP(Gen):
         if DEADLINE:                            # RIFT v0.50: a voice that met the deadline fades from its last sample, ends
             def died():
                 self.jloop(lambda: self.set(J("Z"), V("zl") * (Kc(1.0) - J("RJ"))))
+                if STRIKE_AGAIN:                # (audit trial K, report 42) met on its own strike block: nothing of the
+                    self.icmp(V("blocks"), "EQ", 0, lambda: self.iset(V("pending"), 1))   # note has sounded: struck again, whole
                 if not DEAD_RESUME:
                     self.iset(ci("ended"), 1)
                 else:                           # (G-B1: met DEAD_RUN blocks in a row, the load lasts: v0.50's end)
@@ -5494,6 +5527,8 @@ def tables_l2_copy(p) -> None:
         p.ld(0, kw)
         p.iconst(13, n0c + n1c)
         p.if_(0, "GE", 13, lambda: p.iconst(0, 0), kind="i")
+        if L2_KW_CLAMP:                        # (the auditor's F92, report 41) a negative word (only after another fault) is 0:
+            p.ifz(0, "LT", lambda: p.iconst(0, 0))   # the refresh never writes outside the copy
         p.iconst(13, 1)
         p.iop(14, 13, "+", 0)
         p.iconst(13, n0c + n1c)
@@ -5688,11 +5723,23 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
         p.iconst(0, v)
         p.st(addr, 0)
     p.pool = {v: a for a, v in L.pool.items()}
-    if L2_TABLES:                              # 2026-12-16: the L2 copy of FASCIA's tables, here at the walk's entry, before
+    if L2_TABLES or READY_CLEARS:              # 2026-12-16: the L2 copy of FASCIA's tables, here at the walk's entry, before
         from ..sampler import machines as _SMt  # any slot's machine runs (a voice's first block reads the copy, not zeros)
+        from ..sampler import program as _SPt
         p.ld(0, _dsp.LINK_READY_DDR)
         p.iconst(12, _SMt.TABLE_MAGIC)
-        p.if_(0, "EQ", 12, lambda: p.call("ftl2", lambda: tables_l2_copy(p)), kind="i")
+
+        def unready():                         # (READY_CLEARS, the auditor's F91) the link's tables not in: every L2
+            p.iconst(0, 0)                     # copy's flag cleared, so the tables the ColdFire sends next are copied
+            p.st(_dsp.SMP_TABLES_L2 + len(_SPt.tables_bytes()), 0)
+            if L2_TABLES:
+                p.st(l2_tables_flag(), 0)
+        if L2_TABLES and READY_CLEARS:
+            p.if_(0, "EQ", 12, lambda: p.call("ftl2", lambda: tables_l2_copy(p)), unready, kind="i")
+        elif L2_TABLES:
+            p.if_(0, "EQ", 12, lambda: p.call("ftl2", lambda: tables_l2_copy(p)), kind="i")
+        else:
+            p.if_(0, "NE", 12, unready, kind="i")
     # RIFT v0.17: BUS, the chosen tracks' blocks summed, while the recorder's source is BUS
     from ..sampler import program as _SPg, machines as _SMg
     p.ld(0, _dsp.SMP_SCRATCH_DM + 4 * _SPg.SC_WORDS.index("rsrc"))

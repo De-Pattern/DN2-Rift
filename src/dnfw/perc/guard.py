@@ -199,6 +199,7 @@ WHOLE_SLEW = True                # v0.61 (report 29): see _around_shared's after
 SLEW_MIN = 16384
 FSTRIKE_SAME_FALL = False        # v0.61: WHOLE lowered 1/64 a same-patch strike: OFF with WHOLE_SLEW (WHOLE no longer takes the overlap spike; fascia.asm's span)
 FSTRIKE_SKIPCUT = False          # v0.61: a FASCIA voice left out marks its patch as cut too (see skipped())
+CUT_STRIKE_NEAR = True           # audit trial K (report 42): a cut FASCIA strike block keeps 11/16 of what it ran (x 1.5: 1.03)
 F79_STRUCK = True                # 2026-12-17 (the auditor's F79, report 34's trial 1): FASCIA's strike recorded on the block its voice
                                  # ran strike() (fascia.program.FP.strike sets FSTRUCKW; gafter reads and clears it), not the trigger's
 FSTRUCKW = 0x200A7444            # (FPW + 4: in the span the memmap's 0x200a7400..c0 entry holds; nothing else there)
@@ -1292,6 +1293,16 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                         p.if_(10, "EQ", 12, lambda: (p.lsh(12, 8, -2), p.iop(8, 8, "-", 12)), kind="i")
                     else:
                         p.lsh(12, 8, -2)
+                        if CUT_STRIKE_NEAR:
+                            # (audit trial K, report 42) a FASCIA strike the deadline met on its strike block: 11/16 kept
+                            # (so killed()'s x 1.5 leaves 1.03 x what it ran, not 1.125 x): the voice strikes again
+                            # (fascia.program.STRIKE_AGAIN) where what it ran, and 3 % more, fits. R10: GSTAMP still
+                            def near():
+                                p.ld(9, KILLS)
+                                p.ld(13, KILL0)
+                                p.if_(9, "NE", 13, lambda: (p.lsh(13, 8, -4), p.iop(12, 12, "+", 13)), kind="i")
+                            p.iconst(13, FSTAMP)
+                            p.if_(10, "EQ", 13, near, kind="i")
                         p.iop(8, 8, "-", 12)
                 p.ifz(11, "NE", ease)
             p.ifz(9, "NE", struck)

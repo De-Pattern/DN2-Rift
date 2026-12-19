@@ -740,7 +740,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jlumbre,jhatk,pageslip,lateguard,l2stale")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jlumbre,jhatk,pageslip,lateguard,l2stale,fcut,l2unready")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -938,6 +938,10 @@ def main(argv=None):
                                 lambda: step_f23(warm(), sound, machines)),
                                ("fsingle", "a tester's unit (2026-12-11): one FASCIA track, VOICES 1, a note every 8 blocks at a unit-like entry and tail: every note starts where the frame has room for it under HARD; our part ends by P - TAIL (v0.58)",
                                 lambda: step_fsingle(warm(), sound, machines)),
+                               ("fcut", "the Stability Auditor's F93 (report 42, 2026-12-19): a FASCIA strike the deadline meets on its own strike block (SAFE, K 1.28, TAIL 348,000; a vibraphone and snare wires struck together at ENTRY 60,000): with fascia.program.STRIKE_AGAIN the snare is struck again whole on the next block (its first heard peak its solo strike's), never silent; one snare at ENTRY 120,000 with the load gone at block 14: no piece of it heard later than 6 blocks after its trig (no ghost)",
+                                lambda: step_fcut(warm(), sound, machines)),
+                               ("l2unready", "the Stability Auditor's F91 (report 41, 2026-12-19): the sample reader's L2 copy taken from another firmware's words (READY's magic already in DDR, the reader's table zero) on a warm restart; link.c's LINK_UNREADY zeros READY before the tables and the walk (fascia.program.READY_CLEARS) clears the copy's flag: a kick after the tables are in is the control's, bit for bit, and the L2 copy is the table",
+                                lambda: step_l2unready(warm(), sound, machines)),
                                ("l2stale", "0.62-t1 LEAN on a tester's unit (2026-12-18): FASCIA silent, every other machine fine. FASCIA's L2 table copy taken from stale DDR on a warm restart (READY still set by the firmware before; the sine zero until block 4), then overwritten at block 40: with fascia.program.L2_REFRESH every note after is heard (0.62-t1's copy once: none). Control: nothing stale",
                                 lambda: step_l2stale(init, sound, machines)),
                                ("fretrig", "the auditor's F79/F83 (2026-12-17): a vibraphone line, VOICES 1, a note every 16 blocks at the owner's unit's K 1.28 and tail 348,000, ENTRY 166,000 then 180,000 from block 30: every note starts, our part ends by P - TAIL",
@@ -6428,6 +6432,144 @@ def step_l2stale(init, sound, machines) -> dict:
     }
     return {"ok": all(checks.values()), "checks": checks, "heard": heard_s, "heard_control": heard_c}
 
+
+
+def _fcut_scene(init, sound, machines, patches, entry, nb, k=1.28, tailp=348_000, kdrop=None, gmode=0, solo=-1) -> dict:
+    """(fcut) the auditor's audit_strikecut scene (report 42): len(patches) FASCIA tracks struck together on block 2 at
+    the unit's figures; per slot the first block heard and the peaks of its first 3 heard blocks"""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    P = 666_667
+    pats = fsc_audition()
+    n = len(patches)
+    tracks = {t: (pats[patches[t]][0], 48 + (t * 5) % 24, 0.9) for t in range(n)}
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia")) | set(_after_emuclk("smear"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    b_now = {"b": 0}
+
+    def k_now():
+        return kdrop[1] if kdrop and b_now["b"] >= kdrop[0] else k
+
+    def clock(r):
+        r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int((b_now["b"] + 1) * P + k_now() * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+    def at_perc(r):
+        base = (b_now["b"] + 1) * P
+        m2.poke(r.state, G.TAIL, tailp)
+        m2.poke(r.state, G.MARK0, (base - entry) & 0xFFFFFFFF)
+        m2.poke(r.state, G.MARK, int(base + k_now() * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+        m2.poke(r.state, sets, SMg.SETS_MAGIC)
+        m2.poke(r.state, sets + 4, gmode)
+    hooks = {dsp.PERC_SW: at_perc}
+    hooks.update({s_: clock for s_ in sites})
+
+    def fb(b):
+        b_now["b"] = b
+        trig = ((solo,) if solo >= 0 else tuple(range(n))) if b == 2 else ()
+        return fsc_frame(sound, machines, tracks, trig=trig)
+    st_, first, peaks, ok = init, {}, {t: [] for t in range(n)}, True
+    for b in range(nb):
+        rr = run_blocks(st_, lambda _b, b=b: fb(b), 1, extra_hooks=hooks)
+        if not rr["ok"]:
+            ok = False
+            break
+        st_ = rr["state"]
+        blk = rr["fsc"][0] if rr.get("fsc") else {}
+        for t in range(n):
+            if t in blk and V.peak(blk[t]["out"]) > 1e-6:
+                first.setdefault(t, b)
+                if len(peaks[t]) < 3:
+                    peaks[t].append(round(float(V.peak(blk[t]["out"])), 5))
+    return {"ok": ok, "first": first, "peaks": peaks, "drops": m2.word(st_.state, G.DROPS), "kills": m2.word(st_.state, G.KILLS)}
+
+
+def step_fcut(init, sound, machines) -> dict:
+    """the Stability Auditor's F93 (report 42, 2026-12-19): a FASCIA strike the deadline meets on its strike block.
+    (a) SAFE, K 1.28, TAIL 348,000, ENTRY 60,000: a vibraphone and snare wires struck together; the snare's strike is
+    let in and cut. Every slot is heard by block 4 (the strike block + 2), and the snare's first heard peak is its
+    strike's (its solo run's, ENTRY 0, within 1 %): struck again whole (fascia.program.STRIKE_AGAIN), not the
+    attack-less rest (0.28 of 0.52) or silence (the tip before: never heard).
+    (b) one snare at ENTRY 120,000 (its strike cannot fit), the clock at K 1.0 from block 14: nothing of it heard
+    after block 8 (the tip before: a fading-in piece at block 137; STRIKE_LATE drops it, DROPS counted)"""
+    pair = ("03_vibraphone", "20_snare_wires")
+    solo = _fcut_scene(init, sound, machines, pair, 0, 6, solo=1)
+    a = _fcut_scene(init, sound, machines, pair, 60_000, 10)
+    ref = solo["peaks"][1][0] if solo["peaks"][1] else 0.0
+    got = a["peaks"][1][0] if a["peaks"][1] else 0.0
+    print(f"    fcut pair: first heard {a['first']} peaks {a['peaks']} KILLS {a['kills']}; snare alone {solo['peaks'][1]}", flush=True)
+    nb_g = int(os.environ.get("FCUT_NB", 150))
+    g = _fcut_scene(init, sound, machines, ("20_snare_wires",), 120_000, nb_g, kdrop=(14, 1.0))
+    print(f"    fcut ghost: first heard {g['first']} peaks {g['peaks']} KILLS {g['kills']} DROPS {g['drops']} ({nb_g} blocks)", flush=True)
+    checks = {
+        "ran": solo["ok"] and a["ok"] and g["ok"],
+        "pair: both heard by block 4": all(a["first"].get(t, 99) <= 4 for t in range(2)),
+        "pair: the snare's first block is its whole strike": ref > 0 and abs(got - ref) <= 0.01 * ref,
+        "ghost: nothing heard after block 8": all(b_ <= 8 for b_ in g["first"].values()),
+    }
+    return {"ok": all(checks.values()), "checks": checks,
+            "numbers": {"snare_ref": ref, "snare_got": got, "ghost_first": g["first"].get(0, -1), "ghost_drops": g["drops"]}}
+
+
+def step_l2unready(init, sound, machines) -> dict:
+    """the Stability Auditor's F91 (report 41): the sample machines' L2 copy of the DT2 reader's table
+    (sampler.program.tables_l2) is taken once, on the first sample voice rendered with READY's magic. A unit that keeps
+    DDR over a restart can show the magic (DN2 mk2 and older RIFT write the same word) before RIFT's tables are sent:
+    the copy is then another firmware's words for the session. Here: READY's magic and the reader's table zero from
+    block 0 (ONESHOT's kick on track 0 struck at block 2: copies the zeros); the link's protocol as link.c sends it
+    with LINK_UNREADY: READY zeroed at block 4, the table right at block 6, the magic at block 8; kicks at 12 and 30.
+    Checks: the kicks at 12 (from its second block; its first carries the kick at 2's last output, by construction)
+    and 30 are the control's (the same frames and READY's protocol, the table right
+    throughout), sample for sample, and the L2 copy is the table at the end. (Without READY_CLEARS: the copy is
+    never taken again: both kicks silent.)"""
+    n_ = len(SP.tables_bytes()) // 4
+    shipped = dsp.link_tables()
+    off = dsp.SMP_TABLES_DDR - dsp.LINK_TABLES_DDR
+    good = [struct.unpack_from("<I", shipped, off + 4 * k)[0] for k in range(n_)]
+    ONE = SM.TYPE_OF["ONESHOT"]
+    strikes, nb = (2, 12, 30), 36
+
+    def run(stale):
+        b_now = {"b": 0}
+
+        def at_perc(r):
+            b = b_now["b"]
+            if b == 0:
+                m2.poke(r.state, dsp.LINK_READY_DDR, SM.TABLE_MAGIC)
+                if stale:
+                    for k in range(n_):
+                        m2.poke(r.state, dsp.SMP_TABLES_DDR + 4 * k, 0)
+            if b == 4:
+                m2.poke(r.state, dsp.LINK_READY_DDR, 0)
+            if stale and b == 6:
+                for k in range(n_):
+                    m2.poke(r.state, dsp.SMP_TABLES_DDR + 4 * k, good[k])
+            if b == 8:
+                m2.poke(r.state, dsp.LINK_READY_DDR, SM.TABLE_MAGIC)
+
+        def fb(b):
+            b_now["b"] = b
+            return base_frame(sound, machines, t0=ONE, overrides=smp_words(), note=0x3C00, trigger=b in strikes).to_bytes()
+        rr = run_blocks(init, fb, nb, extra_hooks={dsp.PERC_SW: at_perc})
+        bufs = [list(rr["buffers"][b][0]) for b in range(len(rr["buffers"]))]
+        wrong = sum(1 for k in range(n_) if (m2.word(rr["state"].state, dsp.SMP_TABLES_L2 + 4 * k) or 0) != good[k]) if rr.get("state") is not None else -1
+        return rr["ok"], bufs, wrong
+    ok_c, c, wc = run(False)
+    ok_s, s_, ws = run(True)
+    same, peaks = {}, {}
+    for b0 in (12, 30):
+        span = range(b0, min(b0 + 6, nb))
+        # (the kick at 12's first block carries the voice's last output from block 3, the kick at 2 heard in the control
+        # and the zero table's silence here: 32 samples, under 0.003, by construction; judged from its second block)
+        same[b0] = all(c[b] == s_[b] for b in span if b != 12) and max(abs(x - y) for x, y in zip(c[b0], s_[b0])) < 0.003
+        if not same[b0]:
+            d_ = [(b, sum(1 for x, y in zip(c[b], s_[b]) if x != y), max(abs(x - y) for x, y in zip(c[b], s_[b]))) for b in span]
+            print(f"    l2unready kick at {b0}: (block, samples differing, largest) {d_}", flush=True)
+        peaks[b0] = (max(abs(x) for b in span for x in c[b]), max(abs(x) for b in span for x in s_[b]))
+        print(f"    l2unready kick at {b0}: control peak {peaks[b0][0]:.5f}, here {peaks[b0][1]:.5f}, the same {same[b0]}", flush=True)
+    print(f"    l2unready: L2 words wrong at the end {ws} (control {wc}) of {n_}", flush=True)
+    checks = {"ran": ok_c and ok_s, "the control sounds": peaks[12][0] > 1e-3 and peaks[30][0] > 1e-3,
+              "kick at 12 the control's": same[12], "kick at 30 the control's": same[30], "the L2 copy is the table": ws == 0}
+    return {"ok": all(checks.values()), "checks": checks, "numbers": {"wrong": ws, "peaks": {str(k): v for k, v in peaks.items()}}}
 
 def step_fsingle(init, sound, machines) -> dict:
     """v0.58 (a tester's unit, 2026-12-11, #claude-troubleshooting-rift: one FASCIA track, VOICES 1, a note on every

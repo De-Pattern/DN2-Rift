@@ -366,3 +366,14 @@ restarts drel's hits, and whether the floor's credit can reach 185,000 without i
 - Fresh-eyes items taken on wip/f3 (each its own commit, runner-checked here): TICK_L1 (6d7366b6), STRATA's floor
   61,000 (a460c4e4: fsingle FS_MACH=STRATA starts 8/8 at ENTRY 140-160K where 108,000 started none), VMIRROR/OSC_REG
   (7753428a), SKIP_SILENT (d17fd606).
+
+## 2026-12-19 (midday): reports 41 and 42 (`e542f3df`, `47da3b02`)
+
+| item | decision | where |
+|---|---|---|
+| F91 (the sample reader's L2 copy taken once, never refreshed; since v0.49) | **taken, the protocol way**: `link.c` `LINK_UNREADY` sends READY's 512 bytes as zeros before the tables, and the walk's entry (`fascia.program.READY_CLEARS`) clears the reader's L2 flag (and FASCIA's, with `L2_TABLES`) on any block READY lacks its magic. A copy taken from another firmware's words is thrown away by RIFT's own send. Runner step `l2unready` (gate). Trial J (a third refresh region) declined: its 70-block cycle gave the loud half-old notes report 41 measured, and the protocol makes the first copy right | wip/f3 |
+| F92 (the refresh word, negative) | **taken**: `L2_KW_CLAMP` (only emitted with `L2_TABLES`, off in 0.62-t3; there when the copy returns) | wip/f3 |
+| F93 (a FASCIA strike cut on its own strike block is silent for its note) | **taken, trial K as given** (`STRIKE_AGAIN`, `STRIKE_LATE` 4, `guard.CUT_STRIKE_NEAR`), all on; `fascia.asm` 161,418 with the F91 part. Runner step `fcut` (gate). The SKIPMASK mark in `killed()` deferred: guardmark passes without it | wip/f3 |
+| F90 (lsoak at ENTRY 0 and the whole frame) | **taken for the next lsoak run**: ENTRY and TAIL at the unit's figures (runner only) | next |
+| report 41 section 3 (the stale-copy cause not excluded for the tester) | **agreed**; the question to the tester and the five-minute unit check go to the owner (bench TODO-owner). 0.62-t3 stays copy-off either way | bench |
+| report 40's trial I | still deferred (waits on D1, the owner's STEAL_HELD answer) | - |

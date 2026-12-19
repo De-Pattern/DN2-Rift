@@ -226,6 +226,16 @@
     "stock"
    ],
    "why": "RIFT 0.62-t3 (DN2 mk2 v1.06's F28, its stability audit): page_slip.asm flips it on a skipped pass of the audio task's loop, as a block that ran would; stock's block flips and reads it"
+  },
+  {
+   "lo": "0x200a5814",
+   "hi": "0x200a5818",
+   "name": "the sample reader's L2 copy flag",
+   "owners": [
+    "smp",
+    "fascia"
+   ],
+   "why": "2026-12-19 (the auditor's F91): smp sets it after copying the DT2 reader's table into L2 and clears it on its not-ready path; FASCIA's walk entry (fascia.program.READY_CLEARS) also clears it on any block the link's READY lacks its magic, so a copy taken from another firmware's words is taken again. Both write 0 or TABLE_MAGIC only; smp alone reads it"
   }
  ]
 }
