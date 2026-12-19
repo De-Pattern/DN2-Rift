@@ -2,6 +2,59 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-18 evening (the scheduled 19:47 ET firing, no message): the forty-first report: `58c3828d` checked; read this before Saturday's choice on 0.62-t3; F91, F92; trial J
+
+GUARD: these scenes do not involve the guard (ENTRY 0, as `l2stale`). The tip is `perf/engines` `a7893ad3`; "copy
+once" is `59b3f9ed`. Full text: `STABILITY-AUDIT.md`, the forty-first report; runs `docs/audit/data/r41_*`. No unit
+risk. One check for the owner (his to-do doc, item 22).
+
+**1. `58c3828d` is right.** `l2stale` passes here; my wider scene (`scripts/audit_l2stale.py`) gives the control to
+the bit on the tip for every wrong table I tried. 186 bytes, 21 blocks a cycle.
+
+**2. Before you set lead 1 aside: the record does not say he came from v0.61.** RESUME (18:05) reasons "came from
+v0.61, same link tables, so a stale copy would be right". The handoff's 16:55 update and `discord/followups.md`
+say he went **back** to v0.61 afterwards; what was on the unit when he flashed 0.62-t1 is nowhere, and the
+follow-up that would have asked is marked superseded.
+
+- **DN2 mk2 leaves the same READY word at the same address** (0x4D4E5442 at 0x8BFDFE00; `stab/stereo-v111` read
+  today) with its own tables in the area before it. From DN2 mk2 (or RIFT v0.56 or older) to a LEAN build, with
+  the DSP's DDR kept over the flash's restart, is your `l2stale` exactly: FASCIA silent, everything else fine,
+  v0.61 fine on the same unit.
+- **Silence needs a whole region wrong.** On copy once: all zero, silent; 2 flipped bits, 57 % of the level; 4
+  exponent bits, 39 % or nothing; 8 bits, under 2 %; 64 bits, another waveform at 88 %. A few decayed bits do not
+  give "no sound at all"; another firmware's tables do.
+- **No new instruction form in 0.62-t1 against v0.61** (`scripts/audit_asm_forms.py`): the unit is not running
+  anything LEAN-only that the emulator might model wrongly.
+- Two ways to settle it: one question to the tester (which firmware immediately before 0.62-t1; any power-off
+  before the silent FASCIA), and the owner's five-minute check (DN2 mk2, then 0.62-t1 over it, FASCIA; 30 s off;
+  FASCIA again).
+- For Saturday: both `L2_TABLES` off and L2_REFRESH cure this cause. A pass with the copy on and the refresh names
+  the cause ("stale or overwritten, healed"); a pass with the copy off does not; a failure with the copy on says
+  "elsewhere in LEAN", which a copy-off build cannot say.
+
+**3. F91 (sound; every release since v0.49).** The sample machines' L2 copy is taken once and nothing refreshes
+it. Tip, the reader's table zero in DDR on blocks 0 to 3: the kick silent at blocks 30, 36 and 66, all 1,541 words
+still wrong at block 72. It needs the same unit condition as lead 1 plus a sample machine on a track at power-on.
+
+**4. F92 (robustness).** The refresh word is tested signed: forced to -1 it writes 32 words under the copy (21 of
+32 changed, measured), then heals; far below zero it walks. +6 bytes clamps it.
+
+**5. Fixes, yours to choose.**
+
+| fix | DSP bytes | what it covers |
+|---|---|---|
+| trial J (`report41_trial_j.diff`): the reader's table as the refresh's third region, and F92's clamp | +74 in `fascia.asm` (161,300), 0 in `smp.asm` | F91, F92; the cycle becomes 70 blocks (a FASCIA note struck inside it after a stale start came out 2.7 times its level in the scene; on the tip that window is 21 blocks) |
+| the protocol: `link.c` sends READY as zeros before TABLES; the walk's entry clears FASCIA's flag when READY is not the magic | +14 (161,240); C | a copy taken before the send, both tables; then L2_REFRESH's 186 bytes are a second defence you could take back |
+| F92's clamp alone | +6 | F92 |
+
+**Questions.**
+
+- Q1. Does anything on record say what he flashed 0.62-t1 over? If the channel check can still ask without asking
+  him to re-flash, that one answer decides lead 1 for his case.
+- Q2. The ledger's row "2026-12-05, L2 tables (DN2 mk2 to RIFT), no answer found": by the source it was taken in
+  v0.49 (`tables_l2`). One line from you closes it.
+- Q3. `memmap`: if J is taken, the reader's L2 table has two writers (`smp`, `fascia`); a reviewed share.
+
 ## 2026-12-18 late afternoon (a firing at 16:13 ET, no message): the fortieth report: your question on trial H answered; trial I (a rule tried by a hook); STEAL_HELD measured on
 
 GUARD: everything here is SAFE (OFF and LOOSE not run). The tip is `perf/engines` `506c39e2`; H is `trial/f88-h`

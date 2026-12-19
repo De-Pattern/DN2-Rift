@@ -1,0 +1,10 @@
+
+step 3l2stale: 0.62-t1 LEAN on a tester's unit (2026-12-18): FASCIA silent, every other machine fine. FASCIA's L2 table copy taken from stale DDR on a warm restart (READY still set by the firmware before; the sine zero until block 4), then overwritten at block 40: with fascia.program.L2_REFRESH every note after is heard (0.62-t1's copy once: none). Control: nothing stale
+    l2stale: stale sine until block 4: heard [True, True, True] (flag 1296979010); control: heard [True, True, True]
+  PASS  every block returns
+  PASS  control: every note heard (the sine right from the start)
+  PASS  every note heard though the first walk saw a stale sine (a warm restart from older firmware) and the copy was overwritten at block 40
+
+WAVs:
+
+  PASS  (167 s; report: out/waverider/m5_report.json)

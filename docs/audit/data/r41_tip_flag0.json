@@ -1,0 +1,53 @@
+{
+ "args": {
+  "what": "fsc",
+  "flips": 0,
+  "seed": 1,
+  "zero": 0,
+  "heal": 4,
+  "nb": 44,
+  "strikes": [
+   30,
+   36,
+   66
+  ],
+  "pokekw": "",
+  "pokeflag": "33:0",
+  "bit": -1
+ },
+ "results": {
+  "rows": [
+   {
+    "strike": 30,
+    "peak_control": 0.013726282864809036,
+    "peak": 0.013726282864809036,
+    "max_diff": 0.0,
+    "non_finite": 0
+   },
+   {
+    "strike": 36,
+    "peak_control": 0.013867322355508804,
+    "peak": 0.013867322355508804,
+    "max_diff": 0.0,
+    "non_finite": 0
+   },
+   {
+    "strike": 66,
+    "peak_control": 0.0,
+    "peak": 0.0,
+    "max_diff": 0.0,
+    "non_finite": 0
+   }
+  ],
+  "l2_words_wrong": 0,
+  "l2_words_wrong_control": 0,
+  "flag": 1296979010,
+  "kw": 0,
+  "flipped": [],
+  "returns": [
+   true,
+   true
+  ],
+  "below_changed": null
+ }
+}

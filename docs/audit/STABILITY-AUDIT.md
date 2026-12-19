@@ -8183,3 +8183,195 @@ did. Not measured; it is the first thing I would run next.
 - Findings F1 to F90. Undecided: F90, and report 39's Q1 to Q3.
 - **Next:** whatever answers this; a FASCIA strike in front of a held chord on the tip (does `budget_strike`'s
   credit duck it); trial I as DSP code if the build session wants it sized exactly; then F11's click.
+
+# Forty-first report, 2026-12-18 evening (the scheduled 19:47 ET firing, no message): `58c3828d` (L2_REFRESH) checked; the evidence against "a stale first copy" re-read (the record does not say which firmware was on the unit before 0.62-t1, and DN2 mk2 leaves the same READY word); F91 (the sample machines' L2 copy has the same fault and no refresh); F92 (the refresh word, negative, writes outside the copy); trial J
+
+GUARD: none of these scenes is about the guard. They run at ENTRY 0 as the tip's own `l2stale` does (SAFE as the
+snapshot has it; no guard word acts), so no row differs by GUARD setting; OFF and LOOSE were not run. The tip is
+`perf/engines` `a7893ad3`; "copy once" is `59b3f9ed` (0.62-t3's VERSION commit, the last tree before L2_REFRESH:
+FASCIA's copy as 0.62-t1 and t2 have it). Runs: `docs/audit/data/r41_*`. Nothing here ran on a unit. No unit risk.
+
+## 0. My own earlier statements, corrected
+
+Nothing to withdraw from report 40. One thing I did not see when I read LEAN's stage 4 in reports 31 to 33: I
+checked that the L2 copy holds the same words as DDR and that no RIFT word overlaps it, and never asked what the
+copy holds when READY is already set on the first block. The build session found that (`l2stale`).
+
+## 1. Checked (a)
+
+| commit | what it is | what I did | result |
+|---|---|---|---|
+| `58c3828d` | `fascia.program.L2_REFRESH`: after the first full copy, 32 of the copy's 621 words again every block while READY holds; runner step `l2stale` | regenerated `fascia.asm` at the tip (unchanged, 161,226 bytes); ran `l2stale`; read `ftl2` in the listing; my own scene `audit_l2stale.py` on the tip and on copy once | **the port is right.** `l2stale` passes here (heard 3 of 3, control 3 of 3). The refresh is 45 instructions, **186 bytes** (161,040 to 161,226). Section 2 has what it heals and how fast |
+| `a7893ad3` | `l2stale` among the default steps | read | nothing to add |
+| `59b3f9ed` | 0.62-t3's VERSION and ColdFire chunk | not checked (no ColdFire bench set up this pass) | - |
+
+**Instruction forms (a negative result worth having).** The emulator cannot show the tester's fault, so one thing
+to rule out was an instruction the unit runs differently from the emulator. `scripts/audit_asm_forms.py` reduces
+every line of the generated SHARC sources to its form (registers and numbers generalised) and lists the forms a
+newer commit uses that the older never did, in any object: **0.62-t1 against v0.61: none** (229 forms each; a finer
+pass that keeps the index registers' class and each loop's first two instructions: also none). LEAN brought no
+instruction shape that v0.61 had not already run on units. The tip against v0.61: one, `R8 = BTGL R8 BY 0` in
+`page_slip.asm` (DN2 mk2's F28 port; whether DN2 mk2's released object holds the same instruction I did not check).
+
+## 2. What a wrong first copy sounds like, and what the refresh heals (the scene, both trees)
+
+`scripts/audit_l2stale.py`: the DSP starts cold, READY holds its magic, the link's copy of the table in DDR is wrong
+from block 0 and right from block 4; a vibraphone (note 67) struck at blocks 30, 36 and 66. The control is the same
+frames with DDR right throughout. "Peak" is the largest sample of a strike's first six blocks.
+
+| tree | what is wrong in DDR on blocks 0 to 3 | strike at 30: peak (control 0.01373) | largest difference from the control | words of the L2 copy still wrong at block 72 |
+|---|---|---|---|---|
+| copy once `59b3f9ed` | all 621 words zero | **0 (silent), all three strikes** | the whole note | 604 |
+| copy once | 2 bits flipped (table word 243 bit 8, sine word 79 bit 30) | **0.00783 (57 % of the control)** | 0.00888 | 2 |
+| copy once | 4 bits flipped, bit 30 each (seed 5) | **0.00533 (39 %)** | 0.01159 | 4 |
+| copy once | 4 bits flipped, bit 30 each (seed 6) | 0.01373 | 0 (no difference in this note) | 4 |
+| copy once | 8 bits flipped (seed 1) | 0.01358 | 0.00024 | 8 |
+| copy once | 8 bits flipped (seed 2) | 0.01373 | 0.00001 (0.00008 at block 66) | 8 |
+| copy once | 64 bits flipped (seed 4) | 0.01202 | 0.01834 (larger than the control's peak: a different waveform) | 63 |
+| tip `a7893ad3` | 8 bits flipped (seed 1) | 0.01373 | 0 | 0 |
+| tip | 4 bits flipped, bit 30 each (seed 5) | 0.01373 | 0 | 0 |
+
+Read with care: seven cases, one patch, one note. What they say:
+
+- On copy once, **whatever DDR held on the first block READY read its magic is FASCIA's table until the DSP image
+  is loaded again**: the count in the last column never falls.
+- **Silence needs the sine (or most of the table) wrong.** A few wrong bits give anything from no audible change to
+  a note at 39 % of its level with another waveform. So a tester's "no sound at all" points at a whole region that
+  was another firmware's, not at a few decayed bits.
+- On the tip every case is the control to the last bit by block 30. The refresh starts the block after the first
+  copy and takes 21 blocks for all 621 words, so a note struck in the 21 blocks after DDR comes right can still
+  read old words (see trial J's row in section 4, where the cycle is longer and such a note came out 2.7 times the
+  control's peak). On a unit that window is 14 ms at the end of the link's table send, seconds before anyone plays.
+- **Poke tests on the tip** (direction 2's habit: force the word, watch it recover). The flag forced to 0 at block
+  33: one full copy on that block, the notes at 30 and 36 the control's to the bit. The refresh word: F92.
+- **Cost, counted from the listing, not measured:** about 128 instructions, 32 DDR reads and 32 L2 writes on every
+  block READY holds, at the walk's entry, on every project (FASCIA on a track or not). The fresh-eyes session's
+  `rprof` gives the leaf as 430 instructions a block (its lead 8: that is this refresh, not a copy re-running).
+
+## 3. The evidence that set "a stale first copy" aside does not hold as recorded
+
+The bench's RESUME (18:05) says the tester "came from v0.61", that v0.61 and 0.62-t1 send the same link tables, and
+so a stale copy would have held the right words: "lead 1 does NOT explain his case ... the real cause is unknown".
+Saturday's plan follows from that (0.62-t3 with `L2_TABLES` off).
+
+What the bench's own record holds (the handoff's 16:55 update, `discord/followups.md`): after the report **he went
+back to v0.61 and FASCIA works there**. Nothing in it says what was on the unit when he flashed 0.62-t1. The
+follow-up question that would have asked ("was the unit restarted right after flashing LEAN from v0.61?") is marked
+superseded and was not put to him.
+
+Why it matters: **DN2 mk2 writes the same word at the same address.** `TABLE_MAGIC` 0x4D4E5442 at pool + 128 MB
+- 128 KB - 512 (0x8BFDFE00), in both firmwares' `sampler/machines.py` and `link.c` (DN2 mk2 `stab/stereo-v111`
+read today), and DN2 mk2 keeps its own tables (the Machinedrum's and the Monomachine's) in the same 512 KB before
+it. A unit that goes from DN2 mk2, or from RIFT v0.56 or older, to a LEAN build, and whose DSP memory keeps its
+content over the restart that follows a flash, shows READY's magic on the first block with another firmware's words
+where RIFT's sine goes. That is the first row of the table above: FASCIA silent for the session, every other
+machine right as soon as the ColdFire has sent RIFT's tables, and v0.61 (which reads DDR) fine on the same unit.
+Many testers run both firmwares.
+
+I cannot say that is what happened: whether the DSP's DDR keeps its content over that restart is a unit question
+(harness limit: the emulators start from a snapshot, and no scene models a restart). It is the one cause on the
+table that produces total silence in the emulator, and the record does not exclude it. Two things would settle it:
+
+1. **One question to the tester** (the build session's channel check, by its rules): which firmware was on the unit
+   immediately before 0.62-t1, and did he power the unit off between the flash and the silent FASCIA.
+2. **Five minutes on the owner's unit, with two builds that are both already cleared and published**: DN2 mk2 (any
+   release), then 0.62-t1 flashed over it without powering off in between; FASCIA's default vibraphone on a new
+   project; then off for 30 s, on, the same note. Silent, then sounding: the cause is proven and DDR survives the
+   restart (which also decides how much F91 matters). Sounding both times: DDR does not survive, lead 1 is dead for
+   this tester, and Saturday's plan stands as written. (In his to-do doc as item 22.)
+
+For Saturday's choice between `L2_TABLES` off and L2_REFRESH on: under this cause both cure FASCIA. They differ in
+what a pass on the tester's unit proves. With the copy off, a pass says only "something about the copy". With the
+copy on and the refresh, a pass says "a stale or overwritten copy, healed", and a failure says the cause is
+elsewhere in LEAN, which the copy-off build could never tell. Neither covers F91.
+
+Also read, and not the cause: the RAM check (`CMD_PROBE`) fills 256 KB at 143 MB and at 399 MB, not the table area
+(127.4 MB); the loader refuses a slot whose range touches the table area (`slot_range`); the tables are sent once a
+power-on (`smp_tables` 0, 1, 2) and READY is never cleared before them.
+
+## F91. The sample machines' L2 copy (`sampler.program.tables_l2`, since v0.49) is taken once, on the first block a sample voice is rendered with READY set, and `58c3828d` does not refresh it. Sound; every GUARD setting; every release since v0.49
+
+- **Smallest reproduction** (SAFE as the snapshot has it, ENTRY 0, tip `a7893ad3`):
+  `audit_l2stale.py --what smp --zero 1`: ONESHOT's kick on track 0 from block 0, the reader's table in DDR zero on
+  blocks 0 to 3 and right from block 4, struck at 30, 36, 66.
+
+| tree | DDR on blocks 0 to 3 | strike at 30 (control 0.04591) | at 36 (0.04680) | at 66 (0.04591) | words of the L2 copy wrong at block 72 (of 1,541) |
+|---|---|---|---|---|---|
+| tip `a7893ad3` | zero | **0** | **0** | **0** | **1,541** |
+| tip | 8 bits flipped (seed 1) | 0.04591 | 0.04680 | 0.04591 | 8 (not read by this note at this pitch) |
+| trial J (section 4) | zero | 0 | 0 | 0.03615 | **0** |
+
+- **What it needs on a unit:** the same as section 3 (READY's magic kept over a restart with other words in the
+  table area), and a sample machine on a track when the project loads, so that a sample voice is rendered before
+  the ColdFire has sent the tables. From DN2 mk2 the words at RIFT's `SMP_TABLES_DDR` (table area + 0x13100) are
+  DN2 mk2's; I did not read what DN2 mk2 keeps at that offset. The table is the reader's interpolation
+  coefficients, so a partly wrong copy is a sample that plays distorted for the session ("slight distortion on a
+  sample" is on the open list with no cause; I have no evidence tying the two).
+- **Severity:** sound, and only if a unit keeps DDR over a restart (unknown, section 3). Not a unit risk: the
+  output passes the same sanitizer as any voice.
+- **Fix, two ways, the build session's to choose:**
+  - **Trial J (built in a scratch tree, the diff in `docs/audit/data/report41_trial_j.diff`):** the refresh's cycle
+    takes the reader's table as a third region (and F92's clamp). **+74 bytes in `fascia.asm`** (161,226 to
+    161,300), nothing in `smp.asm`; the cycle is 70 blocks (47 ms) instead of 21. Measured above: the copy is whole
+    again at block 72. Its price is in section 4.
+  - **The protocol (not built; C and 14 bytes):** `link.c` sends READY's range as zeros before TABLES (one more
+    `K_` kind), and the walk's entry clears FASCIA's flag when READY is not the magic (sized in a scratch tree:
+    **+14 bytes**, 161,240; today only a walk slot that needs tables clears it, in `notready`). The sample voices'
+    `nrdy` path already clears theirs. Then a copy taken before the ColdFire's send is thrown away by the send
+    itself, for both tables, and L2_REFRESH becomes a second line of defence that could be dropped for its 186
+    bytes if the room is needed (it would still be the only thing that heals an overwritten copy).
+- **The scene that would hold it:** `l2stale` with a second run on ONESHOT (the reader's table zero until block 4,
+  the kick heard at a strike past the cycle).
+
+## F92. The refresh word (0x200A69B8) is tested with signed compares: a negative value passes, and the refresh writes 32 words outside the copy. Function (robustness); only after something else has corrupted that word
+
+- The leaf tests `kw >= 21` and nothing below 0 (`COMP`, `IF LT`). A negative `kw` becomes the chunk index:
+  `(kw << 5)` words from the table's start, and `MIN` keeps a negative.
+- **Poke test on the tip** (`--pokekw 20:-1`): the block after, 21 of the 32 L2 words below the copy
+  (0x200A5F80..0x200A6000) hold DDR words from below FASCIA's table; `kw` is 0 again on the next block and the notes
+  are the control's. `--pokekw 20:-2`: 53 of the 64 words below, two blocks. That room is free today (the reader's
+  table ends at 0x200A5818).
+- A value far below zero does not heal in one block: `kw` counts up by one a block and the address moves 128 bytes
+  a block through whatever lies under the copy; from about -4,200,000 it would reach L1. Nothing in RIFT writes that
+  word but this leaf, so this needs a first fault elsewhere. I raise it because the leaf was written to heal
+  corruption and should not be able to spread one.
+- **Fix:** `kw = MAX(kw, 0)` after the first test: **+6 bytes** (161,232), in trial J; with it `--pokekw 20:-1`
+  changes none of the 64 words below (measured on J).
+- **The scene that would hold it:** `l2stale`'s block-40 poke extended by `kw = -1` and a read of the 32 words
+  below the copy.
+
+## 4. Trial J's price (scratch tree at `a7893ad3`, nothing committed but the diff)
+
+| what | tip | trial J |
+|---|---|---|
+| `fascia.asm` | 161,226 (1,334 free) | 161,300 (1,260 free) |
+| the refresh's cycle | 21 blocks, FASCIA only | 70 blocks: FASCIA's table 10, the sine 11, the reader's 49 |
+| FASCIA all zero until block 4, strikes at 30 and 36 | the control's (healed by block 25) | **0.03716 and 0.03751 against 0.01373 and 0.01387: 2.7 times the level**, by my reading of the cycle the table's first 96 words are still zero until blocks 71 to 73; the control's at block 100 |
+| the reader's table zero until block 4 | never heals (F91) | healed by block 72 |
+
+The loud wrong notes in J's column are a note struck inside the cycle, with words half old and half new; on the tip
+the same window is 21 blocks. On a unit both windows close seconds before a note. If J is taken and the window
+matters, FASCIA's two regions can keep their 21-block turn by taking every other block (not built). Not run on J:
+`fstress`, `fsingle`, `memmap` (the reader's L2 table gains a second writer, `fascia.asm`: a reviewed share to
+add), the unit tests.
+
+## 5. Standing asks, limits, next
+
+- **Standing ask 1** (carry proven fixes across): nothing here has held on a unit. For DN2 mk2's side to know now,
+  not as a fix: its v0.86 sample table in L2 is part of its DSP image (`PLATE_L2_LOAD` follows it), not copied from
+  the link, so DN2 mk2 does not have F91. It is the other half of section 3: its READY word is what a RIFT LEAN
+  build would find.
+- **Standing ask 2** (the crossing ledger, read): the row "2026-12-05, L2 tables, no answer found" is answered by
+  the source: RIFT took it in v0.49 (`sampler.program.tables_l2`), in its own way (copied from the link, since
+  RIFT's image has no room for the table). That own way is F91.
+- **Standing ask 3:** `lsoak` unchanged since report 40.
+- **Harness limits, said plainly:** no scene restarts the DSP, so "READY survives a restart" is an assumption in
+  every row here, the build session's `l2stale` included; the corruption is poked, not produced; one patch and one
+  sample; the refresh's cost is counted, not measured.
+- **Not done:** OFF and LOOSE (the scenes do not involve the guard); the fresh-eyes session's items (input to the
+  build session, not to me; read only for its lead 8); the tip's unit tests; trial I as DSP code, the FASCIA strike
+  in front of a held chord (report 40's next steps: displaced by the hold on LEAN, which blocks the next build);
+  F11's click.
+- Findings F1 to F92. Undecided: F90, F91, F92, and report 40's trial I.
+- **Next pass:** whatever answers this; if the unit check or the tester's answer says DDR survives a restart, the
+  protocol fix sized in C; else report 40's list.

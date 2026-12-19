@@ -1,0 +1,44 @@
+diff --git a/src/dnfw/fascia/program.py b/src/dnfw/fascia/program.py
+index 115802ae..a3195a4a 100644
+--- a/src/dnfw/fascia/program.py
++++ b/src/dnfw/fascia/program.py
+@@ -5194,16 +5194,21 @@ def tables_l2_copy(p) -> None:
+         p.st(flag, 0)
+     n0c = -(-TABLE_WORDS // L2_CHUNK)
+     n1c = -(-SIN_WORDS // L2_CHUNK)
++    from ..sampler import program as _SPr      # AUDIT TRIAL J (report 41): the sample machines' L2 copy refreshed too
++    SMP_N = len(_SPr.tables_bytes()) // 4
++    n2c = -(-SMP_N // L2_CHUNK)
+     kw = flag + 4                              # the refresh's next chunk, 0 .. n0c + n1c - 1 (zero-loaded L2)
+     assert kw + 4 <= _dsp.SMP_TABLES_L2_END and TABLE_WORDS >= L2_CHUNK and SIN_WORDS >= L2_CHUNK
+ 
+     def refresh():
+         p.ld(0, kw)
+-        p.iconst(13, n0c + n1c)
++        p.iconst(13, n0c + n1c + n2c)
+         p.if_(0, "GE", 13, lambda: p.iconst(0, 0), kind="i")
++        p.iconst(13, 0)
++        p.iop(0, 0, "MAX", 13)
+         p.iconst(13, 1)
+         p.iop(14, 13, "+", 0)
+-        p.iconst(13, n0c + n1c)
++        p.iconst(13, n0c + n1c + n2c)
+         p.if_(14, "GE", 13, lambda: p.iconst(14, 0), kind="i")
+         p.st(kw, 14)
+ 
+@@ -5220,10 +5225,12 @@ def tables_l2_copy(p) -> None:
+             p.iconst(14, dst)
+             p.iop(14, 14, "+", 13)
+             p.seti(1, 14)
++        def rest():
++            p.iconst(13, n0c + n1c)
++            p.if_(0, "LT", 13, lambda: chunk(_dsp.SHFT_TABLES_DDR + at["sin"], _dsp.FSC_TABLES_L2 + 4 * TABLE_WORDS, SIN_WORDS, n0c),
++                  lambda: chunk(_dsp.SMP_TABLES_DDR, _dsp.SMP_TABLES_L2, SMP_N, n0c + n1c), kind="i")
+         p.iconst(13, n0c)
+-        p.if_(0, "LT", 13, lambda: chunk(_dsp.FSC_TABLES_DDR, _dsp.FSC_TABLES_L2, TABLE_WORDS, 0),
+-              lambda: chunk(_dsp.SHFT_TABLES_DDR + at["sin"], _dsp.FSC_TABLES_L2 + 4 * TABLE_WORDS, SIN_WORDS, n0c),
+-              kind="i")
++        p.if_(0, "LT", 13, lambda: chunk(_dsp.FSC_TABLES_DDR, _dsp.FSC_TABLES_L2, TABLE_WORDS, 0), rest, kind="i")
+         p.loop_par(13, L2_CHUNK, lambda: p.ldpost(0, 4), one=14, tail=("st", 1, 0))
+     p.ld(0, flag)
+     p.iconst(13, _SM.TABLE_MAGIC)
