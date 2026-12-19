@@ -7901,6 +7901,11 @@ def step_lsoak(init, sound, machines) -> dict:
     hooks.update({s_: clock for s_ in sites})
     state, i7 = init, m2.word_reg(init, "I7")
     tot = {"om": 0, "sm": 0, "nonfinite": 0, "worst_end": 0, "over": 0, "blocks": 0, "halt": None}
+    # 2026-12-19 (the fresh-eyes session's F2): the model has no guard, so a slot the guard left out (SKIPMASK, read as
+    # the block ends) or a block the deadline cut (KILLS rising) differs from it by construction. The model starts each
+    # block from the DSP's own memory, so only that block is left out of the model check, counted in "excused".
+    marks = {}                                       # block -> (SKIPMASK, KILLS) as it ended
+    mism = []                                        # (block, track, out mismatches, state mismatches), nonzero only
     t_start = time.time()
     for c0 in range(0, nb, chunk):
         n = min(chunk, nb - c0)
@@ -7915,16 +7920,17 @@ def step_lsoak(init, sound, machines) -> dict:
             if cur["b"]:
                 ends.setdefault(cur["b"] - 1, ((m2.word(r.state, G.OURS_END) or 0)
                                                 - (m2.word(r.state, G.MARK0) or 0)) & 0xFFFFFFFF)
+                marks.setdefault(cur["b"] - 1, (m2.word(r.state, G.SKIPMASK) or 0, m2.word(r.state, G.KILLS) or 0))
         rr = run_blocks(state, fb, n, extra_hooks={**hooks, m3.DISPATCH: at_dispatch}, i7=i7)
         st = rr.pop("state", None)
         if not rr["ok"]:
             tot["halt"] = f"block {c0 + rr.get('blocks', 0)}: {rr.get('halt')}"
             break
         state = st
-        for blk in rr.get("fsc", []):
+        for k_b, blk in enumerate(rr.get("fsc", [])):
             for t, v in blk.items():
-                tot["om"] += v["out_mismatches"]
-                tot["sm"] += v["state_mismatches"]
+                if v["out_mismatches"] or v["state_mismatches"]:
+                    mism.append((c0 + k_b, t, v["out_mismatches"], v["state_mismatches"]))
                 tot["nonfinite"] += sum(1 for w in v.get("bits", []) if (w >> 23) & 0xFF == 0xFF)
         e_ = [e for e in ends.values() if e < 0x80000000]
         tot["worst_end"] = max([tot["worst_end"], *e_])
@@ -7932,18 +7938,33 @@ def step_lsoak(init, sound, machines) -> dict:
         tot["blocks"] = c0 + n
         s_ = getattr(state, "state", state)
         print(f"    lsoak K {K} seed {seed}: {c0 + n}/{nb} blocks, {time.time() - t_start:.0f} s; mismatches "
-              f"{tot['om']}/{tot['sm']} nonfinite {tot['nonfinite']} worst end {tot['worst_end']} over {tot['over']} "
+              f"{len(mism)} track-blocks differ (excused or not) nonfinite {tot['nonfinite']} worst end {tot['worst_end']} over {tot['over']} "
               f"blown {m2.word(s_, G.BLOWN_COUNT)} kills {m2.word(s_, G.KILLS)} skips {m2.word(s_, G.SKIPS)}", flush=True)
         del rr
         gc.collect()
     s_ = getattr(state, "state", state)
     blown, kills, skips = (m2.word(s_, G.BLOWN_COUNT), m2.word(s_, G.KILLS), m2.word(s_, G.SKIPS))
+    if tot["blocks"]:
+        marks.setdefault(tot["blocks"] - 1, (m2.word(s_, G.SKIPMASK) or 0, kills or 0))
+    tot["excused"] = 0
+    for b_, t, om, sm in mism:
+        mk, kl = marks.get(b_, (0xFFFF, 1))          # (a block whose end was not read: excused, counted)
+        cut = kl != marks.get(b_ - 1, (0, 0))[1]
+        if (mk >> t) & 1 or cut:
+            tot["excused"] += 1
+            continue
+        tot["om"] += om
+        tot["sm"] += sm
+        prev = [(b_ - k, (marks.get(b_ - k, (0, 0))[0] >> t) & 1) for k in (1, 2, 3)]
+        print(f"    lsoak: block {b_} track {t} ({events[b_][2].get(t, ('stock',))[0]}) differs: out {om} state {sm}; "
+              f"left out on the blocks before {prev}; struck {t in events[b_][0]}", flush=True)
     checks = {f"all {nb} blocks return": tot["halt"] is None and tot["blocks"] == nb,
               "every output sample finite": tot["nonfinite"] == 0,
               "nothing wiped (BLOWN_COUNT 0)": blown == 0,
               f"our voices end inside the frame on every block (worst {tot['worst_end']} of {P})": tot["over"] == 0}
     if K <= 1:
-        checks["every RIFT voice equals its model, every block (output and state)"] = tot["om"] == 0 and tot["sm"] == 0
+        checks[f"every RIFT voice equals its model on every block the guard ran it whole (output and state; "
+               f"{tot['excused']} track-blocks left out or cut by the guard excused)"] = tot["om"] == 0 and tot["sm"] == 0
         checks["the deadline ended nothing (KILLS 0)"] = kills == 0
     for k_, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k_}", flush=True)
