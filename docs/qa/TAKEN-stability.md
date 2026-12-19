@@ -357,3 +357,12 @@ restarts drel's hits, and whether the floor's credit can reach 185,000 without i
   Open, for the auditor's next pass: a voice the deadline meets on its strike block has made no sound; should its cut
   strike cost (what it ran) be kept dear, and should it be kept (KEPT) rather than left to drop? Cheaper strikes
   (TWIN_FAST) move this loss onto the strike block where guardmark's check looks.
+- **lsoak at K 1 (the fresh-eyes F2), 2026-12-19:** its model check now excuses only by-construction blocks (left out
+  or cut by the guard; a new machine not yet struck; the guard's fade-in), each counted. 1,000 blocks, seed 1: every
+  stability check passes; one open case, not excused: **CONTOUR track 3, blocks 569-599, voice word 0 (model 0, DSP 1)**,
+  output 0 on both, starting the block after the guard left that released voice out twice. Reading: left-out blocks
+  count toward its quiet rest, so the DSP rests it with 'on' still set where the model, running it, ends it. Silent; a
+  new note wakes it. For the auditor: should a left-out block count as quiet?
+- Fresh-eyes items taken on wip/f3 (each its own commit, runner-checked here): TICK_L1 (6d7366b6), STRATA's floor
+  61,000 (a460c4e4: fsingle FS_MACH=STRATA starts 8/8 at ENTRY 140-160K where 108,000 started none), VMIRROR/OSC_REG
+  (7753428a), SKIP_SILENT (d17fd606).
