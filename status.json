@@ -1,21 +1,16 @@
 {
- "updated": "2026-12-20T07:14:57+00:00",
- "note": "Gating on the owner's laptop runner (v0.62-t4, source 306447c).",
+ "updated": "2026-12-20T09:12:40+00:00",
+ "note": "Gating on the owner's laptop runner (v0.62-t4, source 52d5733).",
  "gates": [
   {
    "label": "v0.62-t4 \u00b7 full gate (laptop)",
-   "done": 81,
+   "done": 0,
    "total": 75,
-   "frac": 1.0,
-   "status": "FAILED: DSP memory map: memmap: {}",
-   "state": "bad",
-   "last": [
-    "boot from reset, the mod's RAM full of garbage: booted and drew its UI, no fault, with the mod's RAM (0",
-    "UI fuzz, two seeds, the audio interrupt at its real rate (ColdFire): 3/3 runs pass (the arp scenario an",
-    "sample link, dead link (ColdFire): dead (nothing gets through): the RAM check gives up after four secon",
-    "SHARC runner: stock: all steps PASS, incl. types 0-4 bit-identical to stock; stress: all steps PASS, in"
-   ],
-   "log_written": "02:14"
+   "frac": 0.0,
+   "status": "running: setting up",
+   "state": "run",
+   "last": [],
+   "log_written": "04:12"
   }
  ]
 }
