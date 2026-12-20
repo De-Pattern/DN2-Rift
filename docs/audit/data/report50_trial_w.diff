@@ -1,0 +1,16 @@
+diff --git a/src/dnfw/waverider/dsp.py b/src/dnfw/waverider/dsp.py
+index 3c09f942..a896f3e1 100644
+--- a/src/dnfw/waverider/dsp.py
++++ b/src/dnfw/waverider/dsp.py
+@@ -582,9 +582,9 @@ def ddr_spans() -> list[tuple[str, int, bytes]]:
+ # DSP answers) once the RAM check has its verdict, and puts up "POWER OFF AND ON" on RIFT's pages when they are not this
+ # build's. False: nothing loaded, nothing asked.
+ DSP_ID = True
+-DSP_ID_OFF = _smp_types.CMD_OFFSET - 0x40       # 0xec0: the directory page, after LIBID's 128 words (to 0xe20), before CMD's
++DSP_ID_OFF = _smp_types.CMD_OFFSET - 0x30       # 0xed0: the directory page, after the buffer directory (BUF_DIR, to 0xed0), before CMD's
+ DSP_ID_DDR = 0x84000000 + DSP_ID_OFF
+-assert _smp_types.LIBID_OFFSET + 4 * _smp_types.POOL_SLOTS <= DSP_ID_OFF and DSP_ID_OFF + 32 <= _smp_types.CMD_OFFSET
++assert _smp_types.BUF_DIR + _smp_types.BUF_HALVES * _smp_types.BUF_ENTRY <= DSP_ID_OFF and DSP_ID_OFF + 32 <= _smp_types.CMD_OFFSET
+ 
+ 
+ def dsp_id_words(ddr=None) -> list[int]:

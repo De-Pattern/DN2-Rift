@@ -1,0 +1,26 @@
+# report 50: the identity question (audit_dspid.py). tip bdb06d2b:
+    aud_dspid: off 0xec0; this tree's sums ('0x19bf1a1a', '0x4faccd0c')
+    aud_dspid: zeros: ok True; command in block 1; answered in block 2; sums ('0x0', '0x0'); the words' own sums ('0x0', '0x0'); link.c's verdict 3 POWER OFF AND ON
+    aud_dspid: id: ok True; command in block 1; answered in block 2; sums ('0x19bf1a1a', '0x4faccd0c'); the words' own sums ('0x19bf1a1a', '0x4faccd0c'); link.c's verdict 2 this build
+    aud_dspid: take14: ok True; command in block 1; answered in block 2; sums ('0x10', '0x80'); the words' own sums ('0x10', '0x80'); link.c's verdict 3 POWER OFF AND ON
+    aud_dspid: take15: ok True; command in block 1; answered in block 2; sums ('0x8a000010', '0xc6000050'); the words' own sums ('0x8a000010', '0xc6000050'); link.c's verdict 3 POWER OFF AND ON
+# tip, the identity then a take:
+    aud_dspid: id+take15: sums 0xd5c6e911 0x8ba8e88c: verdict 3; id+take14: sums 0x7e862703 0x75e53454: verdict 3 (answered in block 2)
+# 0.62-t4's tree 52d57336:
+    aud_dspid: off 0xec0; this tree's sums None
+    aud_dspid: zeros: ok True; command in block 1; answered in block 2; sums ('0x0', '0x0'); the words' own sums ('0x0', '0x0'); link.c's verdict 3 POWER OFF AND ON
+    aud_dspid: take15: ok True; command in block 1; answered in block 2; sums ('0x8a000010', '0xc6000050'); the words' own sums ('0x8a000010', '0xc6000050'); link.c's verdict 3 POWER OFF AND ON
+# trial W (DSP_ID_OFF 0xed0) on bdb06d2b: id, id+take15, id+take14 all 0x19bf1a1a 0x4faccd0c: verdict 2
+# the runner's own steps on bdb06d2b:
+step 3dspid: the DSP's build identity (2026-12-20): CMD_VERIFY over dsp.DSP_ID_DDR answers this build's sums (link.c's POWER OFF AND ON check)
+    dspid: want 0x19bf1a1a 0x4faccd0c; this image ('0x19bf1a1a', '0x4faccd0c'); another's words ('0xde6c9a1a', '0x27104d0c')
+  PASS  every block returns
+  PASS  this image: the DSP answers the command with the build's sums
+  PASS  control: the identity's words another firmware's: the DSP answers, with other sums
+    warmflash (rand, 306014 words stale): peaks after each strike ['0.00888', '0.0186', '0.0104']; control ['0.00888', '0.0186', '0.0104']; first block from 24 unlike the control: None
+  PASS  every block returns (both runs)
+  PASS  every track buffer finite (both runs)
+  PASS  control: every note heard
+  PASS  after the link's tables: every note heard
+  PASS  after the link's tables: track 0 equals the control's from block 24, sample for sample
+  PASS  (254 s; report: out/waverider/m5_report.json)

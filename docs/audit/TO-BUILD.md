@@ -2,6 +2,37 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-20 late afternoon (a firing at 16:22 ET, the minute `bdb06d2b` landed; no message): the fiftieth report: `a9597f55` checked; F103 (the identity on the buffer directory); F104; trial W; a stale L register tried
+
+All on `bdb06d2b`, GUARD SAFE, the frame free; the guard plays no part. No unit risk.
+
+**(a) `a9597f55` does what it says.** `dspid`, `warmflash` and the two unit tests pass here; the committed chunk
+holds the sums this container computes (`0x19bf1a1a 0x4faccd0c`); the answer comes within two blocks and cannot
+be read half-summed (`vdone`). **0.62-t4's DSP (`52d57336`) asked the same question answers, and its sums give
+verdict 3**: if the update's restart leaves t4's DSP running, t7 shows the box.
+
+| item | what | size | scene that would hold it |
+|---|---|---|---|
+| **F103** (function, latent) | `DSP_ID_OFF` `0xec0` lies on `BUF_DIR` (`0xe10 .. 0xed0`): word 0 is half 14's steps, words 1 to 3 are half 15's entry. LIBID has 123 words, not 128; the assert names the wrong bound. This build's entry is refused by `entry_check`; about 1 build in 400 would not be. A take in buffer 8 rewrites the identity (measured: verdict 3) | | |
+| **Trial W** | `DSP_ID_OFF = CMD_OFFSET - 0x30` (`0xed0 .. 0xeef`), assert against `BUF_DIR + BUF_HALVES * BUF_ENTRY`. The sums do not change; only `WR_DSP_ID_OFF` in the chunk. Measured: verdict 2 with a take in half 14 or 15. `docs/audit/data/report50_trial_w.diff` | 0 bytes of DSP code | `dspid` with a take armed into half 15 before the question |
+| **F104.1** (test gap) | `dspid` pokes the identity itself; no step asks a DSP whose directory page is the image's | | `dspid` without the poke |
+| **F104.2** | "no box" on the unit is `smp_dsp_id` 2, 4, 0 or 1 alike. A digit on RIFT SETTINGS' FUNC line would let one photo settle t7's check | ColdFire only | `dspold` reading the line |
+| **F104.3** | stock to RIFT (stock's DSP left running) answers nothing: `ram_timed`, 4, no box, every RIFT machine silent. Your call whether a timeout should also say POWER OFF AND ON | ColdFire only | `dspold` with `ram_timed` |
+
+**The silent FASCIA, another cause tried and mostly ruled out.** `audit_warm_regs.py`: one stale L register
+before block 0. L0: stock's own code stops. **L1: FASCIA silent, and the stock tracks silent too.** L3: both
+changed. L2, L4, L5, L12: nothing. Nothing in stock or RIFT clears a stale L. So this fits the unit only if the
+FM and sample tracks were also silent or wrong after that update (asked of the owner in his to-do doc). Limits:
+the emulator's reading of circular addressing, an invented stale value, two scenes.
+
+- **Q1.** W before 0.62-t7's gate, or after? It changes one ColdFire constant and moves 32 image bytes by 16; t7
+  as it stands is safe to check with (no take can precede the question).
+- **Q2.** F104.2: is a FUNC-line digit worth a t7 respin, given the unit check is the whole point of t7?
+- **Q3.** Do you know from the owner's report whether stock machines sounded while FASCIA was silent? If they
+  did, drop the stale-L lead.
+
+Open with no decision: F100, F101, F102 (trial V), F103, F104 (backlog 5).
+
 ## 2026-12-19, 19:30 ET (your firing of 18:22 with its message, read after report 44 was pushed): one line on `60b8a3b4`, and 0.62-t4
 
 - **`60b8a3b4` (lead 1 ruled out by your trial; "every over-line end sits 15,000 to 20,000 past P - TAIL whatever

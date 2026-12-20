@@ -10213,3 +10213,147 @@ Every F100 row still rests on a forced burst.
 - Findings F1 to F99 decided; F100, F101 and F102 open (backlog 3).
 - **Next pass:** whatever answers this (V's steps if wanted; U's remaining steps; F101's fix built). Then a
   pattern-only scene for F100, then report 47's list, then direction 4.
+
+# 2026-12-20, late afternoon: fiftieth report (the DSP's build identity `a9597f55` checked: it answers as written, and 0.62-t4's DSP gives the box; F103, four of its eight words lie on the buffer directory; F104, what the gate and the unit check cannot tell; trial W, one constant, 0 bytes of code; a stale length register tried as the other cause of the silent FASCIA: it does not single out FASCIA)
+
+A firing at 16:22 ET, the minute `bdb06d2b` landed on `wip/lig-off`; no message. New since `535afcba`: `a9597f55`
+(the identity and the POWER OFF AND ON box), `bdb06d2b` (VERSION 0.62-t7). `TAKEN-stability.md` unchanged; no
+project reply; no question put to me. Backlog 3 at the start (F100, F101, F102).
+
+**Every figure here: tip `bdb06d2b`, GUARD SAFE (the runner's default), the frame free.** The guard plays no part
+in any of it (no note is refused or left out in these scenes), so OFF was not run. Nothing here is a unit risk.
+
+**No correction to report 49.**
+
+## 1. (a) `a9597f55`, the identity: read and measured
+
+What was checked, and how:
+
+| check | result |
+|---|---|
+| `test_waverider_dsp.py` (`dsp_id`, `ddr_spans`) | 2 passed |
+| the runner's `dspid` | PASS: `0x19bf1a1a 0x4faccd0c`, the control's words give others |
+| the runner's `warmflash` (rand, 306,014 words stale) | PASS: track 0 equals the control from block 24 |
+| the committed ColdFire chunk (`waverider_code.json`, `c_chunk`) | holds `19bf1a1a` and `4faccd0c` once each: the sums this container computes from the tree. The identity is the same on another machine, and the chunk is current |
+| the DSP's answer, timing (`audit_dspid.py`, new) | the command poked at block 1's dispatch, the sequence and sums in the reply after block 2. link.c waits 1,500 periods |
+| a partial answer | not possible: the reply's word 14 is `vdone`, set to the command's sequence only when the range is summed (`verify_step`); the command clears it. One verdict from one read is safe |
+| the RAM check's areas | 143 MB and 399 MB into the pool: they do not touch the directory page |
+| **0.62-t4's DSP** (`52d57336`, no identity in its image), asked the same question | answers in the same block; sums `0, 0` with the page as its image loads it, `0x8a000010 0xc6000050` after a take in buffer 8. **Either way link.c's verdict is 3: the box.** So if the update's restart does leave t4's DSP running, 0.62-t7 will say so |
+
+So the check does what the commit says. The rest of this report is what it does not cover.
+
+## 2. F103 (function, latent; no effect measured on this build): four of the identity's eight words lie on BOUNCE's buffer directory
+
+`dsp.DSP_ID_OFF` is `CMD_OFFSET - 0x40` = `0xec0`, and its assert reads "after LIBID's 128 words (to 0xe20)".
+LIBID has 123 words (`REC_FIRST`, to `0xe0c`), and the buffer directory follows it: `machines.BUF_DIR = 0xe10`,
+16 halves of 12 bytes, **to `0xed0`** (its own comment: ".. 0xECF"). So:
+
+| identity word | pool offset | is also |
+|---|---|---|
+| 0 | `0xec0` | half 14's steps word (buffer 8, half A) |
+| 1, 2, 3 | `0xec4`, `0xec8`, `0xecc` | half 15's whole entry: address, frames, steps (buffer 8, half B) |
+| 4 to 7 | `0xed0` to `0xedf` | nothing |
+
+The DSP reads and writes that directory itself (`sampler/program.py`: `buf_entry` at a note, `buf_dest` at ARM).
+
+What follows from it, each checked:
+
+- **This build's half-15 entry is `address 0x03b994b2, frames 0x7cb7c5ef`.** `entry_check` refuses it (the
+  address is below the pool), so a voice on it plays empty. Read from the code, not played. The words are a hash:
+  a build whose word 1 falls inside the pool and whose word 2 is a frame count that fits would be trusted, and
+  the voice would play pool memory as a take. About 1 build in 400 by the ranges. The ColdFire points a voice at
+  a half only after a take (`rt_samp`), and the link's first load sends the page's `0 .. 0xf00` from its own
+  copy, so the window is the first seconds after power-on and needs a SAMP word no knob reaches. Small, but it is
+  a build lottery.
+- **A take into buffer 8 writes over the identity** (measured, `audit_dspid.py`): the identity, then ARM's entry
+  for half 15: sums `0xd5c6e911 0x8ba8e88c`; for half 14: `0x7e862703 0x75e53454`. Both read as verdict 3. link.c
+  asks once, before the recorder is on (`rt_on` needs `smp_booted == 2`), so today no take can come first. Any
+  later use of the identity (asking again, a FUNC line, a test on a played unit) would give a false box.
+- The link's first directory load zeroes all eight words on the DSP in any case (the range `0 .. CMD_OFFSET`).
+  Fine for one question at power-on; the same caveat for any later one.
+
+**Trial W (built in a scratch worktree, measured; `docs/audit/data/report50_trial_w.diff`): one constant, 0 bytes
+of DSP code.** `DSP_ID_OFF = CMD_OFFSET - 0x30` (`0xed0 .. 0xeef`, the 48 free bytes between the buffer
+directory and the command block; no constant in `machines.py`, `dsp.py` or `link.c` names that span), and the
+assert against `BUF_DIR + BUF_HALVES * BUF_ENTRY`.
+
+| | tip (`0xec0`) | trial W (`0xed0`) |
+|---|---|---|
+| the build's sums | `0x19bf1a1a 0x4faccd0c` | the same (the hash leaves its own 32 bytes out) |
+| the identity alone | verdict 2 | verdict 2 |
+| the identity, then a take in half 15 | verdict 3 | verdict 2 |
+| the identity, then a take in half 14 | verdict 3 | verdict 2 |
+| the two unit tests | pass | pass |
+
+Only `WR_DSP_ID_OFF` changes in the ColdFire chunk, so it must be regenerated; the DSP image's bytes move by 16.
+Not run on W: the runner's `dspid` and `bounce` steps, the gate's `dspold`. The scene that would hold it: `dspid`
+with a take armed into half 15 before the question, the answer still the build's.
+
+## 3. F104 (test gap, and the unit check's reading): what the box cannot say
+
+1. **The runner's `dspid` pokes the identity itself** ("the harness's test pool wrote over the directory page").
+   It proves the DSP sums eight words; that the booted image holds them is left to the unit test's static read
+   of `ddr_spans()`. No step asks a DSP started from the built file. The static pieces all agree here (section
+   1), so this is a gap, not a fault. A scene that would close it: `dspid` without the poke, on an init whose
+   directory page is the image's.
+2. **"No box" on the unit has four meanings.** `smp_dsp_id` 2 (this build's DSP: the hypothesis is wrong),
+   4 (no answer in a second, or the RAM check timed out), 0 or 1 (never asked, still waiting). Only 3 draws
+   anything. The owner's check of 0.62-t7 is "flash over t4, look at a FASCIA page before powering off". If
+   FASCIA is silent and there is no box, the build session cannot tell 2 from 4. **Suggestion, ColdFire only, 0
+   DSP bytes:** show `smp_dsp_id` as a digit on RIFT SETTINGS' FUNC line (it already carries debug figures), so
+   one photo settles it.
+3. **Stock to RIFT shows nothing.** If the hypothesis is right, a first install from stock leaves stock's DSP
+   running. It answers neither the RAM check nor CMD_VERIFY, `ram_timed` gives 4, and every RIFT machine is
+   silent with no box. That is the most common first flash. `ram_timed` is itself the sign that no RIFT DSP is
+   there; the box (or a second wording) on 4-by-timeout would cover it. The cost of being wrong is a notice on a
+   unit whose link is dead anyway. The build session's call; the commit chose "nothing shown" on purpose.
+
+## 4. Direction 3, the silent FASCIA: a stale length register tried as the other cause
+
+`warmflash` leaves memory stale and starts from the runner's snapshot, whose core registers are a cold start's.
+RIFT's walk (`fascia.asm`) reads through I0 to I5 and I12 and never writes their L registers; SMEAR and the
+routes save, zero and restore the ones they use. The emulator's own notes (digikit,
+`docs/findings/06-sharc-engine-and-startup.md`, `sharcwriters.py`) say stock turns circular addressing on at
+startup and never off, that the only L0 to L3 writes they found in stock are loads in a context restore, and that
+the manual documents no reset value for the I, M, L and B registers. So a DSP restarted without a full core
+reset could hold a non-zero L.
+
+`audit_warm_regs.py` (new): one L register set to `0x40` before block 0, the scene beside a control.
+
+| stale register | the FASCIA scene (vibraphone, track 0) | the runner's stock scene |
+|---|---|---|
+| L0 | **stock's own code stops in block 0** (`0x1c22d9`) | not run |
+| L1 | every block returns; **FASCIA silent** (peaks 0, 0; control 0.0089, 0.0093) | **the stock tracks silent too** (0, 0; control 0.0134, 0.0070) |
+| L2 | the control, sample for sample | not run |
+| L3 | FASCIA six times quieter and changed (0.0015, 0.0044) | the stock tracks changed and louder (0.026, 0.029) |
+| L4, L5, L12 | the control, sample for sample | not run |
+
+`0x4000` in L1 and L3 gives the same FASCIA rows. In every row the register still held the stale value at the
+walk's hook in block 1 and to the end: nothing in stock or RIFT clears it.
+
+**Reading.** A stale L1 or L3 does not single out FASCIA: stock's machines go silent or wrong with it. So it fits
+the unit only if, after that update, the FM and sample tracks were silent or wrong as well. If they played
+normally, this is ruled out (by the emulator). That is one question for the owner; it is in his to-do doc.
+**Harness limits:** the value a real unit would hold is unknown; the emulator wraps as its reading of the manual
+says, not as a unit was measured to; two scenes, 40 blocks each.
+
+Whatever the cause turns out to be, the table shows a cheap hardening: the walk's entry could zero the L
+registers it reads through (seven instructions, about 28 bytes; SMEAR and the routes already do it for theirs).
+I do not propose it now: stock would still break with the same stale register, so it would hide one symptom
+only.
+
+## 5. Standing asks, limits, next
+
+- **Standing ask 1:** nothing here has held on a unit. DN2 mk2 has no identity check; if 0.62-t7's box appears
+  on the owner's unit, the check is worth a handoff then, not before.
+- **Standing ask 2:** the ledger is unchanged since 09:17 today.
+- **Standing ask 3:** no soak this pass.
+- **My own slips this pass:** one shell loop ran past its limit and was stopped (my own process); its two rows
+  were run again. My first identity script took single cases only; the identity-then-take rows needed a second
+  version.
+- **Not done:** W's runner and gate steps; the stock scene for L2, L4, L5, L12; other RIFT machines under a
+  stale L; the ColdFire side run in an emulator (none in this bench: link.c and smp_page.c were read only);
+  reports 47 to 49's open lists; direction 4.
+- Findings F1 to F99 decided; F100 to F104 open (backlog 5).
+- **Next pass:** whatever answers this; 0.62-t7's unit result when it comes (the box, or not). Then a
+  pattern-only scene for F100, report 47's list, direction 4.
