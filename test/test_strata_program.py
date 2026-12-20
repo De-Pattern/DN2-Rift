@@ -129,12 +129,13 @@ def test_v041_late_partials_are_not_cut():
     # the control: a copy of the model with the old rule (the end from the note's first block on, the coupling's
     # reciprocal of any amax over 0) ends the same note before block 400
     import inspect, textwrap, types
-    src = textwrap.dedent(inspect.getsource(L.Voice.block))
+    meth = "_block" if hasattr(L.Voice, "_block") else "block"   # (2026-12-20, F96: block() is RETRIG_FADE's wrapper)
+    src = textwrap.dedent(inspect.getsource(getattr(L.Voice, meth)))
     assert "self.t > F(sprd + atk)" in src and "amax >= END_LEVEL" in src
     old = src.replace("self.t > F(sprd + atk)", "self.t > F(0.0)").replace("amax >= END_LEVEL", "amax > F(0.0)")
     ns = dict(vars(L))
     exec(old, ns)
-    OldVoice = type("OldVoice", (L.Voice,), {"block": ns["block"]})
+    OldVoice = type("OldVoice", (L.Voice,), {meth: ns[meth]})
     x = OldVoice()
     ended_at = None
     for blk in range(400):
