@@ -547,7 +547,9 @@ def test_rift_link_tables():
     # RIFT v0.42: SILT's and CHORUS's after STRATA's
     from dnfw.silt import ddr as SLD_
     from dnfw.chorus import ddr as CHD_
-    for at_, tb in ((dsp.LIG_TABLES_DDR, LGP_.tables_bytes()), (dsp.STRATA_TABLES_DDR, STP_.tables_bytes()),
+    from dnfw.ligature import machines as LGM_    # (2026-12-20: LIGATURE's tables sent only while it is in the build)
+    lig_t = ((dsp.LIG_TABLES_DDR, LGP_.tables_bytes()),) if LGM_.ON_DSP else ()
+    for at_, tb in (*lig_t, (dsp.STRATA_TABLES_DDR, STP_.tables_bytes()),
                     (dsp.SILT_TABLES_DDR, SLD_.tables_bytes()), (dsp.CHORUS_TABLES_DDR, CHD_.tables_bytes())):
         o_ = at_ - dsp.LINK_TABLES_DDR
         assert data[o_:o_ + len(tb)] == tb and not any(a == at_ for _, a, _ in dsp.ddr_spans())

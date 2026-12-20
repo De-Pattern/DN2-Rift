@@ -230,6 +230,7 @@ EMU = (("meter", "DSP load meter (ColdFire)"),
        ("silt", "SILT: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
        ("ligature", "LIGATURE: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
        ("ligedit", "LIGATURE's PATCH screen: EDIT, BLOCK, a wiring edited, pages named (ColdFire)"),
+       ("ligload", "LIGATURE out of the build: a project's LIGATURE track draws, pages and plays without a fault; MACHINE SEL lists it no more (ColdFire)"),
        ("junction", "JUNCTION: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
        ("contour", "CONTOUR: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
        ("spall", "SPALL: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
@@ -2841,7 +2842,8 @@ def main() -> int:
                   "SILT: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)", [g_cmd, sorted(EMU_ENV.items())], g_body)
 
         # 6f4. RIFT: LIGATURE (type 21, dnfw.ligature.machines): SILT's step on LIGATURE's table
-        if "smp_machine_commit" in lay and "wr_lfo_mask" in lay:
+        from dnfw.ligature import machines as _LGM0   # noqa: PLC0415  (2026-12-20: LIGATURE's steps while it is in the build)
+        if "smp_machine_commit" in lay and "wr_lfo_mask" in lay and _LGM0.ON_DSP:
             from dnfw.ligature import machines as FSg    # noqa: PLC0415  (RIFT: LIGATURE, as SILT's step)
             kit = 0x4210C08C
             snd0 = kit + 52
@@ -2976,7 +2978,7 @@ def main() -> int:
         # plays (B the type, H the output), RIGHT moves to the next block, YES the BLOCK view and back,
         # FUNC + NO empties the block, NO leaves: the edits are in lig.c's table (the DSP's words), the
         # project's list is asked for, and the grid and page 2's names show them
-        if "lig_state" in lay and "smp_machine_commit" in lay:
+        if "lig_state" in lay and "smp_machine_commit" in lay and _LGM0.ON_DSP:
             from dnfw.ligature import machines as LGm, wire as LGw   # noqa: PLC0415
             from dnfw.sampler import machines as SMg   # noqa: PLC0415
             kit = 0x4210C08C
@@ -3058,6 +3060,43 @@ def main() -> int:
             later("ligedit", "LIGATURE's PATCH screen: EDIT, BLOCK, a wiring edited, pages named (ColdFire)",
                   "LIGATURE's PATCH screen: EDIT, BLOCK, a wiring edited, pages named (ColdFire)",
                   [l_cmd, sorted(EMU_ENV.items())], l_body)
+
+        # 6f4c. 2026-12-20 (the owner: LIGATURE cut for its room; ligature.machines.ON_DSP False): a project saved with a
+        # LIGATURE track holds type 21 on that track. Track 1's sound set to type 21 (as such a project's LOAD leaves it),
+        # its pages drawn and paged through, [TRIG 1] pressed: no fault, no stack freed; MACHINE SEL's list has no 21;
+        # the stored-sound LOAD turns 21 into FM Tone (load_keep's set: the engine step's --machine-gone covers it)
+        if "smp_machine_commit" in lay and not _LGM0.ON_DSP:
+            from dnfw.waverider import coldfire as _cfl   # noqa: PLC0415
+            tyl = 0x4210C08C + 52 + 0xDE
+            ls = [f"wait:3,poke:{tyl:#x}:{_LGM0.TYPE:02x}", "wait:6", "tap:2", "wait:10", "png:a0", "tap:2", "wait:10", "png:a1",
+                  "tap:2", "wait:10", "png:a2", "tap:2", "wait:10", "png:a3", "tap:25", "wait:20", "png:t0", f"mem:{tyl:#x}:1"]
+            lsf, ljs = work / "ligload.steps", work / "ligload.json"
+            lsf.write_text(",".join(ls))
+            ll_cmd = [a.venv, "-u", "scripts/emu_waverider_menu.py", "--root", ROOT, "--build", bdir,
+                      "--snapshot", snap, "--args-at", hex(lay["smp_machine_commit"]), "--steps", f"@{lsf}",
+                      "--png-dir", work / "ligload", "--json", ljs]
+
+            def ll_body(tdir):
+                rc, out = run("ligload", ll_cmd, logs, env=EMU_ENV, trace=tdir)
+                why, good = out[-800:], False
+                if rc == 0 and ljs.exists():
+                    r = json.loads(ljs.read_text())
+                    m = r["memory"]
+                    ty = int(next(iter(m.values())) or "0", 16) if m else None
+                    facts = {
+                        "MACHINE SEL's list has no LIGATURE (21)": _LGM0.TYPE not in _cfl.LIST_NEW,
+                        "the stored-sound LOAD turns 21 into FM Tone (21 in GONE_TYPES)": _LGM0.TYPE in _cfl.GONE_TYPES,
+                        "the type-21 track's pages drawn, four page keys and a trig: every screen taken":
+                            all(k in r.get("screens", {}) for k in ("a0", "a1", "a2", "a3", "t0")),
+                        "no fault reported, no stack freed": not r.get("fault_reports") and not r.get("stack_frees"),
+                    }
+                    good = all(facts.values())
+                    why = json.dumps({k: v for k, v in facts.items() if not v}) + f" type byte {ty}"
+                return good, ("LIGATURE out of the build: a type-21 track (a project saved with LIGATURE) draws its pages and "
+                              "takes a trig with no fault; MACHINE SEL lists no 21; its stored sound loads as FM Tone" if good else why)
+            later("ligload", "LIGATURE out of the build: a project's LIGATURE track draws, pages and plays without a fault; MACHINE SEL lists it no more (ColdFire)",
+                  "LIGATURE out of the build: a project's LIGATURE track draws, pages and plays without a fault; MACHINE SEL lists it no more (ColdFire)",
+                  [ll_cmd, sorted(EMU_ENV.items())], ll_body)
 
         # 6f5. RIFT v0.43: JUNCTION (type 22, dnfw.junction.machines; DIGIDRUM's step until v0.42, on its slot)
         if "smp_machine_commit" in lay and "wr_lfo_mask" in lay:

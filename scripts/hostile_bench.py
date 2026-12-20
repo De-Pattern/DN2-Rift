@@ -34,7 +34,9 @@ import time
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-KINDS = ("fascia", "organ", "silt", "ligature", "junction", "contour", "spall", "strata", "stock")
+sys.path.insert(0, str(ROOT / "src"))
+KINDS = tuple(k for k in ("fascia", "organ", "silt", "ligature", "junction", "contour", "spall", "strata", "stock")
+              if k != "ligature" or __import__("dnfw.ligature.machines", fromlist=["x"]).ON_DSP)   # (2026-12-20: ON_DSP)
 JTYPES = ("KICK", "SNARE", "HAT", "CLAP", "TOM", "CYMBAL")
 NOTES = (24, 36, 43, 48, 55, 60, 67, 72, 84, 96)
 

@@ -50,6 +50,7 @@ GROUPS = (("wipe",), ("stock",), ("garbage",), ("stress",), ("chords",), ("smp",
           ("sstress",),           # RIFT: sixteen SILT voices under the guard
           ("ligature",),          # RIFT: LIGATURE (type 21) bit-exact, two at once, a machine switch, a negative control
           ("lstress",),           # RIFT: sixteen LIGATURE voices under the guard
+          ("ligoff",),            # 2026-12-20: a project's LIGATURE tracks while LIGATURE is out of the build (ON_DSP False)
           ("junction",),          # RIFT v0.43: JUNCTION (type 22) bit-exact, every type, two at once, a machine switch, a negative control
           ("dstress",),           # RIFT: sixteen JUNCTION voices under the guard
           ("dcrush",),            # RIFT v0.48: seven JUNCTION tracks struck together: whole hits, no flicker
@@ -103,6 +104,8 @@ def _rift() -> bool:
 
 
 if _rift():
+    from dnfw.ligature import machines as _LGM   # noqa: E402  (2026-12-20: LIGATURE's parts while it is in the build, ligoff while out)
+    RIFT_GONE = RIFT_GONE + (("ligoff",) if _LGM.ON_DSP else ("ligature", "lstress"))
     GROUPS = tuple(g for g in (tuple(x for x in grp if x not in RIFT_GONE) for grp in GROUPS) if g)
 
 

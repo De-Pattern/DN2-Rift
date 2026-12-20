@@ -229,7 +229,7 @@ from ..spall import machines as _spl_types  # noqa: E402  (RIFT v0.25: SPALL, ty
 from ..contact import machines as _cnt_types  # noqa: E402  (RIFT: CONTACT, type 27, the FX machine)
 from ..chorus import machines as _chr_types   # noqa: E402  (RIFT v0.33: CHORUS, type 28, an FX machine)
 from ..strata import machines as _str_types   # noqa: E402  (RIFT v0.41: STRATA, type 29)
-FASCIA_TYPES = (_fsc_types.TYPE, _org_types.TYPE, _slt_types.TYPE, _lig_types.TYPE, _dgd_types.TYPE, *((_plt_types.TYPE,) if _plt_types.ON_DSP else ()), _ctr_types.TYPE, _spl_types.TYPE, _cnt_types.TYPE, _chr_types.TYPE, _str_types.TYPE)   # RIFT v0.21: PLATEAU only while on the DSP   # RIFT: ORGAN (19) and SILT (20, dnfw.silt.program.TYPE) borrow the engine slot too
+FASCIA_TYPES = (_fsc_types.TYPE, _org_types.TYPE, _slt_types.TYPE, *((_lig_types.TYPE,) if _lig_types.ON_DSP else ()), _dgd_types.TYPE, *((_plt_types.TYPE,) if _plt_types.ON_DSP else ()), _ctr_types.TYPE, _spl_types.TYPE, _cnt_types.TYPE, _chr_types.TYPE, _str_types.TYPE)   # RIFT v0.21: PLATEAU only while on the DSP   # RIFT: ORGAN (19) and SILT (20, dnfw.silt.program.TYPE) borrow the engine slot too
 # v0.45: FASCIA's own program (dnfw.fascia.program, fascia.asm): smp.asm's tail jumps to it, and it
 # jumps on to the shared tail at PING_SW. Its code and its 16 voices' state (STRIDE 3,968 bytes each)
 # in L2, in the room _check_l2 allows (64 KB clear of the stock image and of the non-cacheable
@@ -584,7 +584,9 @@ def link_tables() -> bytes:
     if SD.VOC_ON:                               # (ddr's, not live's: no numpy in the build)
         raise DspError("SMEAR's vocoder tables and LIGATURE's and STRATA's share the link's room (RIFT v0.41): move them first")
     # RIFT v0.26: the FFT vocoder off: its quarter sine and swap pairs are never read, so they are not sent
-    tabs += [(LIG_TABLES_DDR, _lig_tables()), (STRATA_TABLES_DDR, _str_tables()),
+    if _lig_types.ON_DSP:                       # 2026-12-20: LIGATURE out of the build (ligature.machines.ON_DSP)
+        tabs += [(LIG_TABLES_DDR, _lig_tables())]
+    tabs += [(STRATA_TABLES_DDR, _str_tables()),
              (SILT_TABLES_DDR, _silt_tables()), (CHORUS_TABLES_DDR, _chr_tables()),   # RIFT v0.42
              (JUNCTION_TABLES_DDR, _jnc_tables()),   # RIFT v0.43: JUNCTION
              (PERC_TABLES_DDR, _perc_tables()), (SMP_TABLES_DDR, _smp_tables()),   # RIFT v0.44: the sample machines'

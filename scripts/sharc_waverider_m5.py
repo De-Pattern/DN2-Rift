@@ -743,7 +743,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jlumbre,jhatk,pageslip,lateguard,l2stale,fcut,l2unready")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jlumbre,jhatk,pageslip,lateguard,l2stale,fcut,l2unready")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -755,6 +755,8 @@ def main(argv=None):
     # the sample machines' chords chords', FASCIA's chords fchords'. Named on the command line,
     # they are refused, not skipped silently.
     RIFT_GONE = {"voice", "guard", "wipe", "mnm", "garbage", "frame", "cost"}
+    from dnfw.ligature import machines as _LGM   # 2026-12-20: LIGATURE's own parts while it is out of the build; ligoff while in
+    RIFT_GONE |= {"ligoff"} if _LGM.ON_DSP else {"ligature", "lstress"}
     if _PP.RIFT:
         asked = steps & RIFT_GONE
         if asked and a.steps != p.get_default("steps"):
@@ -929,6 +931,8 @@ def main(argv=None):
                                 lambda: step_ligature(warm(), sound, machines)),
                                ("lstress", "sixteen LIGATURE voices under the guard (RIFT)",
                                 lambda: step_lstress(warm(), sound, machines)),
+                               ("ligoff", "a project's LIGATURE tracks while LIGATURE is out of the build: silent, harmless (2026-12-20)",
+                                lambda: step_ligoff(warm(), sound, machines)),
                                ("junction", "JUNCTION bit-exact to live.Voice, in FASCIA's walk (RIFT v0.43)",
                                 lambda: step_junction(warm(), sound, machines)),
                                ("dstress", "sixteen JUNCTION voices under the guard (RIFT)",
@@ -4906,6 +4910,48 @@ def step_ligature(init, sound, machines) -> dict:
     return {"ok": all(checks.values()), "checks": checks, "numbers": {"cases": res, "failing": bad}}
 
 
+def step_ligoff(init, sound, machines) -> dict:
+    """2026-12-20 (the owner: LIGATURE cut for its room, ligature.machines.ON_DSP False): a project saved with LIGATURE
+    tracks (type 21, its knobs, notes struck and released) beside a FASCIA track. Asked: every block returns; the type-21
+    tracks' buffers stay silent and finite (no garbage, no old voice); the FASCIA track equals its model on every block
+    and is heard; the same FASCIA track alone gives the same output, bit for bit (the type-21 tracks change nothing)"""
+    import math
+    from dnfw.ligature import bench as LB, machines as LM   # noqa: PLC0415
+    if LM.ON_DSP:
+        print("    ligoff: LIGATURE is in the build (ON_DSP): nothing to check", flush=True)
+        return {"ok": True, "checks": {"LIGATURE in the build: not asked": True}}
+    pads = fsc_audition()
+    pad = pads["08_glass_harmonica"][0]
+    lk = LB.panel_knobs()
+    nb = 40
+
+    def fr(b, ligs=True):
+        trig = ([0, 1] if ligs and b in (1, 9, 20) else []) + ([2] if b in (2, 22) else [])
+        offs = [0, 1] if ligs and b in (6, 30) else []
+        return lg_frame(sound, machines, {0: (lk, 48.0, 110), 1: (lk, 60.0, 90)} if ligs else {},
+                        trig=trig, offs=offs, fascias={2: (pad, 55.0, 0.9)})
+    rr = run_blocks(init, lambda b: fr(b), nb)
+    r0 = run_blocks(init, lambda b: fr(b, ligs=False), nb)
+    checks = {"every block returns (both runs)": bool(rr["ok"] and r0["ok"])}
+    if rr["ok"]:
+        peak21 = max((abs(x) for blk in rr["buffers"] for t in (0, 1) for x in blk[t]), default=0.0)
+        fin = all(math.isfinite(x) for blk in rr["buffers"] for t in range(16) for x in blk[t])
+        # (the harness still models a type-21 track as LIGATURE; the DSP rightly renders it nothing: the FASCIA track's own)
+        f2 = [blk[2] for blk in rr.get("fsc", []) if 2 in blk]
+        ex = (len(f2), sum(v["out_mismatches"] for v in f2), sum(v["state_mismatches"] for v in f2))
+        heard = max((abs(x) for blk in rr["buffers"] for x in blk[2]), default=0.0)
+        same = r0["ok"] and [blk[2] for blk in rr["buffer_bits"]] == [blk[2] for blk in r0["buffer_bits"]]
+        checks["the type-21 tracks silent (peak 0)"] = peak21 == 0.0
+        checks["every track buffer finite"] = fin
+        checks[f"the FASCIA track equals its model on every block ({ex[0]} voice-blocks)"] = ex[0] > 0 and ex[1:] == (0, 0)
+        checks["the FASCIA track heard"] = heard > 1e-3
+        checks["the FASCIA track alone: the same output, bit for bit"] = bool(same)
+        print(f"    ligoff: type-21 peak {peak21:.3g}, FASCIA peak {heard:.3g}, model {ex}, same alone {same}", flush=True)
+    for k, v in checks.items():
+        print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks}
+
+
 def step_lstress(init, sound, machines) -> dict:
     """RIFT: sixteen LIGATURE voices under the guard, as sstress (the clock made to move, K = 2): a new
     note on the next track every block on a heavy patch that speaks at once (SYNC LD: seven blocks, a
@@ -8101,7 +8147,8 @@ def lsoak_frame(sound, machines, tracks: dict, trig=(), offs=()) -> bytes:
     return f.to_bytes()
 
 
-LSOAK_KINDS = ("fascia", "organ", "silt", "ligature", "junction", "contour", "spall", "strata", "stock")
+LSOAK_KINDS = tuple(k for k in ("fascia", "organ", "silt", "ligature", "junction", "contour", "spall", "strata", "stock")
+                    if k != "ligature" or __import__("dnfw.ligature.machines", fromlist=["x"]).ON_DSP)   # (2026-12-20: ON_DSP)
 
 
 def step_lsoak(init, sound, machines) -> dict:

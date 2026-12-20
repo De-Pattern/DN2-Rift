@@ -5856,9 +5856,11 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.iconst(12, SP.TYPE)
     p.e("COMP(R0, R12);")
     p.jump("EQ", silt)
-    p.iconst(12, LP.TYPE)
-    p.e("COMP(R0, R12);")
-    p.jump("EQ", lig)
+    from ..ligature import machines as _LM
+    if _LM.ON_DSP:                             # 2026-12-20: LIGATURE out of the build (ligature.machines.ON_DSP)
+        p.iconst(12, LP.TYPE)
+        p.e("COMP(R0, R12);")
+        p.jump("EQ", lig)
     p.iconst(12, DP.TYPE)
     p.e("COMP(R0, R12);")
     p.jump("EQ", res)
@@ -5938,14 +5940,15 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
              rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=3, floor=LIGHT_FLOOR,
              floor_code=(lambda fl: G.kept_floor(p, L.C["t"], fl, L.cost)) if G.SKEPT_HALF else None)   # (v0.59: F48)
     p.jump("", nxt)
-    p.place(lig)                               # RIFT: LIGATURE (type 21, dnfw.ligature.program)
-    tables_in(p, notready)                     # RIFT v0.41: LIGATURE's patches come over the link
-    from ..sampler import machines as _SMw     # v0.12: LIGATURE's wirings, in the pool's WIRE area
-    LL_ = LP.Layout(L, _dsp.LIG_TABLES_DDR, _dsp.SMP_POOL_DDR + _SMw.WIRE_AREA)
     lg = []
-    G.around(p, L.C["t"], L.cost, BUFFERS, lambda: lg.append(LP.voice(p, LL_)),
-             rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=4, floor=LIG_FLOOR)
-    p.jump("", nxt)
+    if _LM.ON_DSP:
+        p.place(lig)                           # RIFT: LIGATURE (type 21, dnfw.ligature.program)
+        tables_in(p, notready)                 # RIFT v0.41: LIGATURE's patches come over the link
+        from ..sampler import machines as _SMw     # v0.12: LIGATURE's wirings, in the pool's WIRE area
+        LL_ = LP.Layout(L, _dsp.LIG_TABLES_DDR, _dsp.SMP_POOL_DDR + _SMw.WIRE_AREA)
+        G.around(p, L.C["t"], L.cost, BUFFERS, lambda: lg.append(LP.voice(p, LL_)),
+                 rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=4, floor=LIG_FLOOR)
+        p.jump("", nxt)
     p.place(res)                               # RIFT v0.43: JUNCTION (type 22, dnfw.junction.program; DIGIDRUM's slot)
     tables_in(p, notready)                     # its tables come over the link
     DL_ = DP.Layout(L, _dsp.JUNCTION_TABLES_DDR)
@@ -6050,7 +6053,8 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     g.emit_rts()
     og[0].emit_rts()                           # ORGAN's routine (o_rank)
     sg[0].emit_rts()                           # SILT's (s_render)
-    lg[0].emit_rts()                           # LIGATURE's (l_render, the kernels)
+    if lg:
+        lg[0].emit_rts()                       # LIGATURE's (l_render, the kernels)
     rg[0].emit_rts()                           # JUNCTION's (j_trig, j_rows, j_page4, j_hit, j_render)
     if xg:
         xg[0].emit_rts()                       # PLATEAU's (p_render, p_ap, p_apf)
