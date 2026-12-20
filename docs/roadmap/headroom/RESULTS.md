@@ -62,3 +62,13 @@ merge 0 not listed. No deadline exit touched.
 inside the frame); a failure reproduced, then shrunk (ddmin over the actions, then the run's length). Self-test: the
 shrinker finds the two failing actions of 349 on a fake runner (86 runs). First seeds on the 0.62-t6 tree:
 11, 12, 13 (120 blocks, 3 x ~5.5 min in parallel): **PASS**. More below as they run; never beside a gate.
+
+## 1-E FOSSIL F1: the host renderer (2026-12-20)
+
+`scripts/fossil_render.py SPEC.json -o DIR`: a track spec (machine, sound, trigs with locks) -> each distinct sound
+rendered once through the runner's own model drivers (the ones the gate proves bit-exact to the DSP), dry, from the
+trig until it stays under -80 dBFS for 50 ms (2 s first, doubled while still ringing, at most 12 s), as 48 kHz 24-bit
+mono WAVs plus `manifest.json` (per trig: its sound's file; per sound: peak, length, sha256, cut-at-12-s, velocity
+fixed at 127 for ORGAN, CONTOUR, SPALL, STRATA). The example spec (`--example`): 5 trigs -> 4 sounds (two FASCIA trigs
+the same sound), about 10 minutes under CPython + numpy (PyPy: over 50). STRATA at DETH 127 still rings at 12 s (cut,
+said so). Not yet: reading a real project's track from a +Drive/SysEx dump (the spec is written by hand).

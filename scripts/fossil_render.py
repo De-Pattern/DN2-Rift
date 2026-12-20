@@ -13,7 +13,8 @@ Spec (JSON):
 machine: fascia (sound: a pad name from scripts/fascia_audition.py, or a panel dict), silt, junction (sound: its TYPE),
 contour, spall, strata (sound: knob overrides {"CONTROL": 0..127}), organ (overrides on its defaults).
 
-    python3 scripts/fossil_render.py SPEC.json -o out/fossil/NAME          # WAVs + manifest.json there
+    python3 scripts/fossil_render.py SPEC.json -o out/fossil/NAME          # WAVs + manifest.json there (CPython +
+                                                                           # numpy: about 10x PyPy here)
     python3 scripts/fossil_render.py --example > spec.json                 # a spec to start from
 
 Velocity: FASCIA, SILT, JUNCTION use the trig's; ORGAN, CONTOUR, SPALL and STRATA play at 127 here (their model
