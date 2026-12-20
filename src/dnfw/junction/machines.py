@@ -90,6 +90,21 @@ def default_words() -> dict[str, int]:
     return out
 
 
+# 2026-12-20 (the owner, Q-R-34: "mark them unused"): the controls that change nothing on a type (the audit of every
+# control on every type at 0, 64, 127, TAKEN-2026-12-19) show "--" for their value there; the DSP already ignores them.
+# The display only (the sound's words, the frame and the DSP are unchanged). SHOW_INERT False: their numbers as before
+SHOW_INERT = True
+INERT_ALL = ("MEM",)
+INERT = {"HAT": ("PNCH", "TOPO", "INJ", "JUNC", "PICK", "PITCH", "RAIL", "BEHV"), "CYMBAL": ("POL", "SLEW")}
+
+
+def inert_masks() -> list[int]:
+    """each TYPE's bit mask over CONTROLS (bit j: control j changes nothing on that type)"""
+    if not SHOW_INERT:
+        return [0] * len(TYPES)
+    return [sum(1 << j for j, c in enumerate(CONTROLS) if c in INERT_ALL or c in INERT.get(t, ())) for t in TYPES]
+
+
 def c_header() -> str:
     """the tables csrc/ reads (wr_gen.h), prefix dgd_ (DIGIDRUM's slot); and the type's own twelve labels
     (dgd_own: 6 types x 12, what O1..O4 and E1..E8 are drawn as) with their long names"""
@@ -128,6 +143,7 @@ def c_header() -> str:
         f"static const char dgd_own[DGD_TYPES][DGD_OWN_N][6] = {{{', '.join('{' + ', '.join(q + o + q for o in OWN[t]) + '}' for t in TYPES)}}};",
         f"static const char *const dgd_own_long[DGD_TYPES][DGD_OWN_N] = {{{', '.join('{' + ', '.join(q + OWN_LONG[o] + q for o in OWN[t]) + '}' for t in TYPES)}}};",
         f"static const unsigned short dgd_default[DGD_N] = {{{arr(dw[c] for c in CONTROLS)}}};",
+        f"static const unsigned int dgd_inert[DGD_TYPES] = {{{arr(hex(m_) + 'u' for m_ in inert_masks())}}};",
         f"#define DGD_NOLFO_N {len(nolfo)}",
         f"static const unsigned short dgd_nolfo[DGD_NOLFO_N] = {{{arr(nolfo)}}};",
         "",

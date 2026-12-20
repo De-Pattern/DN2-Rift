@@ -683,9 +683,28 @@ static void f_mtune(int v, char *buf)
 /* v0.45: FASCIA's values in the header (and its page with SYN held): a knob 0..127, the
  * bipolar three (TUNE, GEOM, SHIFT; v2's SKIN gone with v2) -64..+63, a choice its option's name. One formatter
  * a control: the stock formatter is handed the value only. */
+/* 2026-12-20 (the owner, Q-R-34): JUNCTION's control J on the active track's TYPE changes nothing (dgd_inert) */
+#define FMT_KIT (*(volatile u32 *)0x800052A0u)
+#define FMT_ACTIVE_TRACK (*(volatile u8 *)0x42431A6Cu)
+static int dgd_dead(int j)
+{
+    u32 t = FMT_ACTIVE_TRACK;
+    if (j <= 0 || j >= DGD_N || !FMT_KIT || t > 15)
+        return 0;
+    u8 *s = (u8 *)(FMT_KIT + 52u + 1163u * t);
+    if ((signed char)s[SOUND_TYPE] != DGD_TYPE)
+        return 0;
+    int o = (fsc_kn(&wr_mach_dgd, 0, (*(volatile u16 *)(s + SOUND_VALUES + 2 * dgd_slot[0]) >> 8) & 0xFF) * DGD_TYPES) >> 7;
+    return (dgd_inert[o > DGD_TYPES - 1 ? DGD_TYPES - 1 : o] >> j) & 1;
+}
+
 static void fsc_text(const wr_mach_t *M, int j, int v, char *buf)
 {
     int k = fsc_kn(M, j, (v >> 8) & 0xFF), n = M->choices[j];
+    if (M == &wr_mach_dgd && dgd_dead(j)) {
+        put(buf, "--", 3);
+        return;
+    }
     if (M == &wr_mach_lig && j == 0) {          /* RIFT v0.12: PATCH, a wiring slot 1..128 */
         put_num(buf, k + 1);
         return;

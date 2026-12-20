@@ -3104,6 +3104,14 @@ def main() -> int:
             o_ids = [FSg.SLOTS[c][0] for c in own_c]
             gs += [f"mem:{recs + 60 * r + 0x30:#x}:4" for r in o_ids]
             gs += [f"mem:{recs + 60 * r + 0x28:#x}:4" for r in o_ids]
+            # 2026-12-20 (the owner, Q-R-34: "mark them unused"): on HAT and CYMBAL, each page drawn and drawn again with
+            # SYN held (values through the formatter); the controls the type ignores show "--"
+            inert_on = bool(getattr(FSg, "SHOW_INERT", False))
+            if inert_on:
+                for tn, tag in (("HAT", "h"), ("CYMBAL", "y")):
+                    gs += [f"poke:{snd0 + 20 + 2 * FSg.SLOTS['TYPE'][1]:#x}:{FSg.rep_word('TYPE', FSg.TYPES.index(tn)):04x}", "wait:8"]
+                    for k in range(npg):
+                        gs += ["tap:2", "wait:10", f"png:{tag}{k}", "press:2", "wait:30", f"png:{tag}v{k}", "release:2", "wait:10"]
             # RIFT v0.4: TRK + CLEAR (hooks.S fsc_clear_hook): every control's word moved off its
             # default, then [TRK] held with [FUNC] + [PLAY] (CLEAR): the machine's defaults come back
             # (stock's would leave WaveTone's and FM Tone's; no clear would leave the moved words)
@@ -3191,6 +3199,45 @@ def main() -> int:
                             cleared == want,
                         "no fault reported, no stack freed": not r.get("fault_reports") and not r.get("stack_frees"),
                     }
+                    if inert_on:
+                        def labs(img, i):                  # cell i's label row (rows 28..35 top, 55..62 bottom; smp_page.c)
+                            x0 = 26 * (i & 3) + 20
+                            y0 = 28 if i < 4 else 55
+                            return img[y0 * sc:(y0 + 8) * sc, x0 * sc:(x0 + 26) * sc]
+
+                        def box(img, i):                   # a choice's box (rows r .. r + 14 about cx)
+                            x0 = 26 * (i & 3) + 20
+                            y0 = 12 if i < 4 else 39
+                            return img[y0 * sc:(y0 + 15) * sc, x0 * sc:(x0 + 26) * sc]
+
+                        def title(img):                    # the page's title bar ("Junction Charge (3/4)"): rows 0..9, from column 22
+                            return img[0:10 * sc, 22 * sc:]
+
+                        def find(tag, pk):                 # the shot of TAG's whose title is page pk's (a value left showing in a
+                            best = None                    # label's place does not move the title)
+                            for k in range(npg):
+                                d = float((title(shots[f"{tag}{k}"]) != title(shots[f"p{pk}"])).mean())
+                                if best is None or d < best[0]:
+                                    best = (d, k)
+                            return best[1] if best and best[0] < 0.002 else None
+                        pg = {c: (FSg.CONTROLS.index(c) // 8, FSg.CONTROLS.index(c) % 8) for c in FSg.CONTROLS}
+                        h3, h2, y2 = find("h", 3), find("h", 2), find("y", 2)
+                        dead3 = [pg[c][1] for c in FSg.INERT["HAT"] if pg[c][0] == 3]
+                        live3 = [i for i in range(8) if i not in dead3]
+                        ok_h3 = h3 is not None and all((box(shots[f"h{h3}"], i) == box(shots[f"h{h3}"], dead3[0])).all() for i in dead3) \
+                            and any((box(shots[f"h{h3}"], i) != box(shots["p3"], i)).any() for i in dead3) \
+                            and all((box(shots[f"h{h3}"], i) == box(shots["p3"], i)).all() for i in live3)
+                        ym = [pg[c][1] for c in ("POL", "SLEW", "MEM")]
+                        ok_y2 = y2 is not None and all((labs(shots[f"yv{y2}"], i) == labs(shots[f"yv{y2}"], ym[0])).all() for i in ym) \
+                            and all((labs(shots[f"yv{y2}"], i) != labs(shots[f"yv{y2}"], ym[0])).any()
+                                    for i in range(8) if i not in ym)
+                        hm = pg["MEM"][1]
+                        ok_h2 = h2 is not None and y2 is not None and (labs(shots[f"hv{h2}"], hm) == labs(shots[f"yv{y2}"], ym[0])).all() \
+                            and all((labs(shots[f"hv{h2}"], i) != labs(shots[f"yv{y2}"], ym[0])).any() for i in range(8) if i != hm)
+                        facts["Q-R-34: HAT's NETWORK page: its seven unused choices boxed '--', QUAL's box as on KICK"] = ok_h3
+                        facts["... CYMBAL, SYN held: POL, SLEW and MEM show '--', every other value a number"] = ok_y2
+                        facts["... HAT, SYN held: MEM '--', the rest of its page numbers"] = ok_h2
+                        print(f"  (junction Q-R-34: pages found h3={h3} h2={h2} y2={y2})", flush=True)
                     good = all(facts.values())
                     why = (json.dumps({k: v for k, v in facts.items() if not v}) + f" types={types[:2]} words="
                            f"{[hex(w) for w in words]} cleared={[hex(w) for w in cleared]} flip={[round(f, 2) for f in flip]} shorts={shorts} longs={longs} masks={masks}")[:1500]

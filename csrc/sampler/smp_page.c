@@ -1169,6 +1169,12 @@ static void fsc_page_body(void *view, void *c, int page, int kind)
         int cx = (i & 3) * 26 + 33, r = i < 4 ? 12 : 39, lb = i < 4 ? 35 : 62;   /* RIFT v0.41: CELL_X(i) + 12; (i & 3) * 30 + 15 until v0.40 */
         int top, v = value(view, id, &top), n = M->choices[j], k = fsc_knob(M, j, v);
         (void)top;
+        int dead = 0;                           /* 2026-12-20 (Q-R-34): a JUNCTION control its TYPE ignores: "--" */
+        if (M == &wr_mach_dgd && j > 0) {
+            int td, vd = value(view, M->rid[0], &td), od = (fsc_knob(M, 0, vd) * DGD_TYPES) >> 7;
+            (void)td;
+            dead = (int)((dgd_inert[od > DGD_TYPES - 1 ? DGD_TYPES - 1 : od] >> j) & 1u);
+        }
         const char *lab = M->label[j];
         if (M == &wr_mach_dgd && j >= 4 && j < 4 + DGD_OWN_N) {   /* RIFT v0.43: JUNCTION's O1..O4, E1..E8 named by its TYPE */
             int t0, v0 = value(view, M->rid[0], &t0), o0 = (fsc_knob(M, 0, v0) * DGD_TYPES) >> 7;
@@ -1195,10 +1201,10 @@ static void fsc_page_body(void *view, void *c, int page, int kind)
             int bx = cx - 12;                   /* the box: 25 x 15, rows r .. r + 14 */
             shl(c, bx + 1, bx + 23, r, 0); shl(c, bx + 1, bx + 23, r + 14, 0);
             svl(c, bx, r + 1, r + 13, 0); svl(c, bx + 24, r + 1, r + 13, 0);
-            const char *w = M->choice_box[M->choice_at[j] + o];
+            const char *w = dead ? "--" : M->choice_box[M->choice_at[j] + o];
             u32 el = now - ln_at[i];
             int f = el < 180u ? (int)(el * 10u / 180u) : 10;
-            if (f < 10) {
+            if (f < 10 && !dead) {
                 ln_anim = 1;                    /* RIFT v0.28: still moving: the next screen is asked for */
                 const char *ow = M->choice_box[M->choice_at[j] + ln_old[i]];
                 stext(c, cx - TW(slen(ow, 4)) / 2, r + 5 - f, ow, 4, 1, r + 2, r + 12);
