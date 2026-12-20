@@ -1,0 +1,33 @@
+
+step 3guardmark: the guard's CPU mark on a struck note, its steal in a row and a left-out note kept, each with a control (RIFT v0.34, v0.36)
+    b  0 K 1.28 heard [] KILLS 0 SKIPS 0 DROPS 0 KEPT 0000 NOW 0000 MASK 0000 LIMIT 182918 HARD 220835 END 99420
+    b  1 K 1.28 heard [] KILLS 0 SKIPS 0 DROPS 0 KEPT 0000 NOW 0000 MASK 0000 LIMIT 235418 HARD 277085 END 98856
+    b  2 K 1.28 heard [0] KILLS 1 SKIPS 0 DROPS 0 KEPT 0000 NOW 0000 MASK 0000 LIMIT 235418 HARD 277085 END 288867
+         t0 ask[4293122621+66333] t0 RAN[95326..153475=58149] t1 ask[4293181567+66333] t1 RAN[154272..286693=132421]
+         t 0 on 1 pend 0 dead 0 off 0 sat 0 blocks 1 cost 43612 WHOLE 43612 out 0 rest 0 STRIKE 58149 peak 0.14818
+         t 1 on 1 pend 1 dead 1 off 0 sat 0 blocks 1 cost 136560 WHOLE 136560 out 0 rest 0 STRIKE 0 peak 0.0
+    b  3 K 1.28 heard [0, 1] KILLS 1 SKIPS 0 DROPS 0 KEPT 0000 NOW 0000 MASK 0000 LIMIT 235418 HARD 277085 END 271356
+         t0 ask[4292456901+1945] t0 RAN[96273..133976=37703] t1 ask[4292494894+94893] t1 RAN[134266..269213=134947]
+         t 0 on 1 pend 0 dead 0 off 1 sat 0 blocks 2 cost 37703 WHOLE 37703 out 0 rest 0 STRIKE 58149 peak 0.22625
+         t 1 on 1 pend 0 dead 0 off 1 sat 0 blocks 1 cost 101211 WHOLE 101211 out 0 rest 0 STRIKE 134947 peak 0.52119
+    b  4 K 1.28 heard [0, 1] KILLS 1 SKIPS 0 DROPS 0 KEPT 0000 NOW 0000 MASK 0000 LIMIT 235418 HARD 277085 END 229752
+         t0 ask[4291789711+-3964] t0 RAN[95750..131976=36226] t1 ask[4291826233+59544] t1 RAN[132272..227640=95368]
+         t 0 on 1 pend 0 dead 0 off 1 sat 0 blocks 3 cost 36226 WHOLE 36226 out 0 rest 0 STRIKE 58149 peak 0.15777
+         t 1 on 1 pend 0 dead 0 off 1 sat 0 blocks 2 cost 95368 WHOLE 95368 out 0 rest 0 STRIKE 134947 peak 0.28142
+    b  5 K 1.28 heard [0, 1] KILLS 1 SKIPS 0 DROPS 0 KEPT 0000 NOW 0000 MASK 0000 LIMIT 235418 HARD 277085 END 229510
+         t0 ask[4291122844+-5441] t0 RAN[95550..131777=36227] t1 ask[4291159366+53701] t1 RAN[132072..227398=95326]
+         t 0 on 1 pend 0 dead 0 off 1 sat 0 blocks 4 cost 36227 WHOLE 36227 out 0 rest 0 STRIKE 58149 peak 0.07565
+         t 1 on 1 pend 0 dead 0 off 1 sat 0 blocks 3 cost 95326 WHOLE 95326 out 0 rest 0 STRIKE 134947 peak 0.16526
+    b  6 K 1.28 heard [0, 1] KILLS 1 SKIPS 0 DROPS 0 KEPT 0000 NOW 0000 MASK 0000 LIMIT 235418 HARD 277085 END 229491
+         t0 ask[4290456177+-5440] t0 RAN[95550..131777=36227] t1 ask[4290492699+53659] t1 RAN[132072..227379=95307]
+         t 0 on 1 pend 0 dead 0 off 1 sat 0 blocks 5 cost 36227 WHOLE 36227 out 0 rest 0 STRIKE 58149 peak 0.12414
+         t 1 on 1 pend 0 dead 0 off 1 sat 0 blocks 4 cost 95307 WHOLE 95307 out 0 rest 0 STRIKE 134947 peak 0.10748
+    b  7 K 1.28 heard [0, 1] KILLS 1 SKIPS 0 DROPS 0 KEPT 0000 NOW 0000 MASK 0000 LIMIT 235418 HARD 277085 END 229464
+    strikecut: first heard {0: 2, 1: 3}; never []
+    strikecut: strike ran on {0: 2, 1: 2}; cut on its strike block [1]
+    strikecut: first heard blocks' peaks {t: p}: {0: [0.14818, 0.22625, 0.15777, 0.07565, 0.12414, 0.1607], 1: [0.52119, 0.28142, 0.16526, 0.10748, 0.09143]}
+  PASS  probe
+
+WAVs:
+
+  PASS  (33 s; report: out/waverider/m5_report.json)

@@ -1,0 +1,23 @@
+
+step 3silt: SILT bit-exact to live.SlotVoice, in FASCIA's walk (RIFT)
+    silt the init sound: clear, bow, note-off: ok (max |dsp - live| 0, peak 0.0131)
+    silt negative control: ok (10 blocks told apart)
+    silt FIBER MASS DEEP, knobs moving, a retrigger: ok (max |dsp - live| 0, peak 0.00529)
+    silt TUNE moving every block (an LFO on TUNE), its ends: ok (max |dsp - live| 0, peak 0.0191)
+    silt TUNE negative control: ok (10 blocks told apart)
+    silt a 10.7 ms note on SILT, BOW: heard after its note-off (F98): ok (max |dsp - live| 0, peak 0.00922)
+    silt F98 short note: ok (DSP peak after the note-off 0.009218; seed off 3.48e-05)
+    silt SKIN beside SILT's grains (SKIN): ok (max |dsp - live| 0, peak 0.284)
+    silt SKIN beside SILT's grains (SILT): ok (max |dsp - live| 0, peak 0.175)
+    silt FASCIA -> SILT: ok
+    silt SILT -> FASCIA -> SILT: ok (exact True, at once True)
+  PASS  the init sound (the lines' clear, the bow, the note-off, the release): bit-exact to the model and live
+  PASS  the comparison tells live with PRESS one step off apart (negative control)
+  PASS  FIBER MASS DEEP with knobs moving and a retrigger: bit-exact
+  PASS  SKIN beside SILT's grains: both bit-exact
+  PASS  a track switched from FASCIA to SILT: its lines clear, then bit-exact
+  PASS  SILT, FASCIA, SILT again on one slot: its lines kept, the note in its own block, bit-exact (S-B1)
+
+WAVs:
+
+  PASS  (437 s; report: out/waverider/m5_report.json)

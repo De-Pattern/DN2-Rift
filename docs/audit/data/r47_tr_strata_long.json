@@ -1,0 +1,6034 @@
+{
+"ok": true,
+"checks": {
+"probe": true
+},
+"numbers": {},
+"args": {
+"n": 1,
+"patch": "20_snare_wires",
+"patches": "",
+"k": 1.28,
+"tail": 348000,
+"entry": 60000,
+"gmode": 0,
+"nb": 150,
+"kdrop": "",
+"off": -1,
+"solo": -1
+},
+"first": {
+"0": 3
+},
+"never": [],
+"struck_at": {},
+"cut": [],
+"peaks": {
+"0": [
+0.0235,
+0.05266,
+0.06458,
+0.06425,
+0.03991,
+0.09949,
+0.16174,
+0.21357
+]
+},
+"rows": [
+{
+"b": 0,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 182918,
+"HARD": 220835,
+"END": 99118
+},
+"heard": [],
+"slots": [
+{
+"on": 0,
+"pend": 0,
+"dead": 0,
+"blocks": 0,
+"off": 0,
+"sat": 0,
+"cost": 1522,
+"whole": 1522,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.0
+}
+],
+"ran": {
+"0": [
+95112,
+96634
+]
+}
+},
+{
+"b": 1,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 97679
+},
+"heard": [],
+"slots": [
+{
+"on": 0,
+"pend": 0,
+"dead": 0,
+"blocks": 0,
+"off": 0,
+"sat": 0,
+"cost": 395,
+"whole": 395,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.0
+}
+],
+"ran": {
+"0": [
+95072,
+95467
+]
+}
+},
+{
+"b": 2,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 123107
+},
+"heard": [],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 976143166,
+"off": 0,
+"sat": 0,
+"cost": 26150,
+"whole": 26150,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.0
+}
+],
+"ran": {
+"0": [
+94744,
+120894
+]
+}
+},
+{
+"b": 3,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 121012
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 984531774,
+"off": 1027892444,
+"sat": 0,
+"cost": 23113,
+"whole": 23113,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.0235
+}
+],
+"ran": {
+"0": [
+95687,
+118800
+]
+}
+},
+{
+"b": 4,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 120403
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 990057070,
+"off": 1036281052,
+"sat": 0,
+"cost": 23119,
+"whole": 23119,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.05266
+}
+],
+"ran": {
+"0": [
+95072,
+118191
+]
+}
+},
+{
+"b": 5,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 120401
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 992920382,
+"off": 1041451940,
+"sat": 0,
+"cost": 23118,
+"whole": 23118,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.06458
+}
+],
+"ran": {
+"0": [
+95072,
+118190
+]
+}
+},
+{
+"b": 6,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 120405
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 995783694,
+"off": 1044669660,
+"sat": 0,
+"cost": 23121,
+"whole": 23121,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.06425
+}
+],
+"ran": {
+"0": [
+95072,
+118193
+]
+}
+},
+{
+"b": 7,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 122059
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 998445679,
+"off": 1047887379,
+"sat": 0,
+"cost": 24775,
+"whole": 24775,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.03991
+}
+],
+"ran": {
+"0": [
+95072,
+119847
+]
+}
+},
+{
+"b": 8,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 122101
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 999877335,
+"off": 1049840549,
+"sat": 0,
+"cost": 24817,
+"whole": 24817,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.09949
+}
+],
+"ran": {
+"0": [
+95072,
+119889
+]
+}
+},
+{
+"b": 9,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 122123
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1001308991,
+"off": 1051449409,
+"sat": 0,
+"cost": 24839,
+"whole": 24839,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.16174
+}
+],
+"ran": {
+"0": [
+95072,
+119911
+]
+}
+},
+{
+"b": 10,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 122099
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1002740647,
+"off": 1053058269,
+"sat": 0,
+"cost": 24815,
+"whole": 24815,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.21357
+}
+],
+"ran": {
+"0": [
+95072,
+119887
+]
+}
+},
+{
+"b": 11,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 125346
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1004172303,
+"off": 1054667129,
+"sat": 0,
+"cost": 28062,
+"whole": 28062,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.20442
+}
+],
+"ran": {
+"0": [
+95072,
+123134
+]
+}
+},
+{
+"b": 12,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 125236
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1005603959,
+"off": 1056275988,
+"sat": 0,
+"cost": 27952,
+"whole": 27952,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.19361
+}
+],
+"ran": {
+"0": [
+95072,
+123024
+]
+}
+},
+{
+"b": 13,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 126880
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1006834287,
+"off": 1057424728,
+"sat": 0,
+"cost": 29596,
+"whole": 29596,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.12151
+}
+],
+"ran": {
+"0": [
+95072,
+124668
+]
+}
+},
+{
+"b": 14,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 126929
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1007550115,
+"off": 1058229157,
+"sat": 0,
+"cost": 29646,
+"whole": 29646,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.22362
+}
+],
+"ran": {
+"0": [
+95072,
+124718
+]
+}
+},
+{
+"b": 15,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 128547
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1008265943,
+"off": 1059033587,
+"sat": 0,
+"cost": 31264,
+"whole": 31264,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.3109
+}
+],
+"ran": {
+"0": [
+95072,
+126336
+]
+}
+},
+{
+"b": 16,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 128513
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1008981771,
+"off": 1059838017,
+"sat": 0,
+"cost": 31229,
+"whole": 31229,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.39836
+}
+],
+"ran": {
+"0": [
+95072,
+126301
+]
+}
+},
+{
+"b": 17,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 128477
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1009697599,
+"off": 1060642447,
+"sat": 0,
+"cost": 31193,
+"whole": 31193,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.35502
+}
+],
+"ran": {
+"0": [
+95072,
+126265
+]
+}
+},
+{
+"b": 18,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 128572
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1010413427,
+"off": 1061446877,
+"sat": 0,
+"cost": 31288,
+"whole": 31288,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.27375
+}
+],
+"ran": {
+"0": [
+95072,
+126360
+]
+}
+},
+{
+"b": 19,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 130213
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1011129255,
+"off": 1062251307,
+"sat": 0,
+"cost": 32929,
+"whole": 32929,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.20054
+}
+],
+"ran": {
+"0": [
+95072,
+128001
+]
+}
+},
+{
+"b": 20,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131822
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1011845083,
+"off": 1063055737,
+"sat": 0,
+"cost": 34538,
+"whole": 34538,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.33377
+}
+],
+"ran": {
+"0": [
+95072,
+129610
+]
+}
+},
+{
+"b": 21,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131814
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1012560911,
+"off": 1063860166,
+"sat": 0,
+"cost": 34530,
+"whole": 34530,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.55089
+}
+],
+"ran": {
+"0": [
+95072,
+129602
+]
+}
+},
+{
+"b": 22,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131887
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1013276739,
+"off": 1064664596,
+"sat": 0,
+"cost": 34603,
+"whole": 34603,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.67092
+}
+],
+"ran": {
+"0": [
+95072,
+129675
+]
+}
+},
+{
+"b": 23,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131712
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1013992567,
+"off": 1065353216,
+"sat": 0,
+"cost": 34428,
+"whole": 34428,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.48886
+}
+],
+"ran": {
+"0": [
+95072,
+129500
+]
+}
+},
+{
+"b": 24,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131782
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1014708395,
+"off": 1065353216,
+"sat": 0,
+"cost": 34498,
+"whole": 34498,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.1084
+}
+],
+"ran": {
+"0": [
+95072,
+129570
+]
+}
+},
+{
+"b": 25,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131805
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1015222895,
+"off": 1065353216,
+"sat": 0,
+"cost": 34521,
+"whole": 34521,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.21598
+}
+],
+"ran": {
+"0": [
+95072,
+129593
+]
+}
+},
+{
+"b": 26,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131764
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1015580809,
+"off": 1065353216,
+"sat": 0,
+"cost": 34480,
+"whole": 34480,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.46098
+}
+],
+"ran": {
+"0": [
+95072,
+129552
+]
+}
+},
+{
+"b": 27,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131872
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1015938723,
+"off": 1065353216,
+"sat": 0,
+"cost": 34588,
+"whole": 34588,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.53028
+}
+],
+"ran": {
+"0": [
+95072,
+129660
+]
+}
+},
+{
+"b": 28,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131777
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1016296637,
+"off": 1065353216,
+"sat": 0,
+"cost": 34493,
+"whole": 34493,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.52707
+}
+],
+"ran": {
+"0": [
+95072,
+129565
+]
+}
+},
+{
+"b": 29,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131824
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1016654551,
+"off": 1065353216,
+"sat": 0,
+"cost": 34540,
+"whole": 34540,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.40605
+}
+],
+"ran": {
+"0": [
+95072,
+129612
+]
+}
+},
+{
+"b": 30,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131857
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1017012465,
+"off": 1065353216,
+"sat": 0,
+"cost": 34574,
+"whole": 34574,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.27053
+}
+],
+"ran": {
+"0": [
+95072,
+129646
+]
+}
+},
+{
+"b": 31,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131770
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1017370379,
+"off": 1065353216,
+"sat": 0,
+"cost": 34487,
+"whole": 34487,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.43035
+}
+],
+"ran": {
+"0": [
+95072,
+129559
+]
+}
+},
+{
+"b": 32,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 132006
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1017728293,
+"off": 1065353216,
+"sat": 0,
+"cost": 34722,
+"whole": 34722,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.74755
+}
+],
+"ran": {
+"0": [
+95072,
+129794
+]
+}
+},
+{
+"b": 33,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131883
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1018086207,
+"off": 1065353216,
+"sat": 0,
+"cost": 34599,
+"whole": 34599,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.74829
+}
+],
+"ran": {
+"0": [
+95072,
+129671
+]
+}
+},
+{
+"b": 34,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131773
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1018444121,
+"off": 1065353216,
+"sat": 0,
+"cost": 34489,
+"whole": 34489,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.60859
+}
+],
+"ran": {
+"0": [
+95072,
+129561
+]
+}
+},
+{
+"b": 35,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131787
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1018802035,
+"off": 1065353216,
+"sat": 0,
+"cost": 34503,
+"whole": 34503,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.25706
+}
+],
+"ran": {
+"0": [
+95072,
+129575
+]
+}
+},
+{
+"b": 36,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131832
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1019159949,
+"off": 1065353216,
+"sat": 0,
+"cost": 34548,
+"whole": 34548,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.28257
+}
+],
+"ran": {
+"0": [
+95072,
+129620
+]
+}
+},
+{
+"b": 37,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131777
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1019517863,
+"off": 1065353216,
+"sat": 0,
+"cost": 34493,
+"whole": 34493,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.40321
+}
+],
+"ran": {
+"0": [
+95072,
+129565
+]
+}
+},
+{
+"b": 38,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131875
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1019875777,
+"off": 1065353216,
+"sat": 0,
+"cost": 34592,
+"whole": 34592,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.41158
+}
+],
+"ran": {
+"0": [
+95072,
+129664
+]
+}
+},
+{
+"b": 39,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131829
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1020233691,
+"off": 1065353216,
+"sat": 0,
+"cost": 34545,
+"whole": 34545,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.44864
+}
+],
+"ran": {
+"0": [
+95072,
+129617
+]
+}
+},
+{
+"b": 40,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131792
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1020591605,
+"off": 1065353216,
+"sat": 0,
+"cost": 34508,
+"whole": 34508,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.49459
+}
+],
+"ran": {
+"0": [
+95072,
+129580
+]
+}
+},
+{
+"b": 41,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131820
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1020949519,
+"off": 1065353216,
+"sat": 0,
+"cost": 34536,
+"whole": 34536,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.63103
+}
+],
+"ran": {
+"0": [
+95072,
+129608
+]
+}
+},
+{
+"b": 42,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131828
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1021307433,
+"off": 1065353216,
+"sat": 0,
+"cost": 34544,
+"whole": 34544,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.71165
+}
+],
+"ran": {
+"0": [
+95072,
+129616
+]
+}
+},
+{
+"b": 43,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131989
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1021665347,
+"off": 1065353216,
+"sat": 0,
+"cost": 34705,
+"whole": 34705,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.73199
+}
+],
+"ran": {
+"0": [
+95072,
+129777
+]
+}
+},
+{
+"b": 44,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131920
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1022023261,
+"off": 1065353216,
+"sat": 0,
+"cost": 34636,
+"whole": 34636,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.74117
+}
+],
+"ran": {
+"0": [
+95072,
+129708
+]
+}
+},
+{
+"b": 45,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131783
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1022381175,
+"off": 1065353216,
+"sat": 0,
+"cost": 34499,
+"whole": 34499,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.65298
+}
+],
+"ran": {
+"0": [
+95072,
+129571
+]
+}
+},
+{
+"b": 46,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131790
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1022739089,
+"off": 1065353216,
+"sat": 0,
+"cost": 34506,
+"whole": 34506,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.33814
+}
+],
+"ran": {
+"0": [
+95072,
+129578
+]
+}
+},
+{
+"b": 47,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131857
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1023097003,
+"off": 1065353216,
+"sat": 0,
+"cost": 34574,
+"whole": 34574,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.20047
+}
+],
+"ran": {
+"0": [
+95072,
+129646
+]
+}
+},
+{
+"b": 48,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131815
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1023432546,
+"off": 1065353216,
+"sat": 0,
+"cost": 34531,
+"whole": 34531,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.2798
+}
+],
+"ran": {
+"0": [
+95072,
+129603
+]
+}
+},
+{
+"b": 49,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131860
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1023611503,
+"off": 1065353216,
+"sat": 0,
+"cost": 34576,
+"whole": 34576,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.427
+}
+],
+"ran": {
+"0": [
+95072,
+129648
+]
+}
+},
+{
+"b": 50,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131797
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1023790460,
+"off": 1065353216,
+"sat": 0,
+"cost": 34513,
+"whole": 34513,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.61205
+}
+],
+"ran": {
+"0": [
+95072,
+129585
+]
+}
+},
+{
+"b": 51,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131912
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1023969417,
+"off": 1065353216,
+"sat": 0,
+"cost": 34629,
+"whole": 34629,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.57436
+}
+],
+"ran": {
+"0": [
+95072,
+129701
+]
+}
+},
+{
+"b": 52,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131723
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1024148374,
+"off": 1065353216,
+"sat": 0,
+"cost": 34439,
+"whole": 34439,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.71597
+}
+],
+"ran": {
+"0": [
+95072,
+129511
+]
+}
+},
+{
+"b": 53,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131829
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1024327331,
+"off": 1065353216,
+"sat": 0,
+"cost": 34545,
+"whole": 34545,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.67966
+}
+],
+"ran": {
+"0": [
+95072,
+129617
+]
+}
+},
+{
+"b": 54,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131965
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1024506288,
+"off": 1065353216,
+"sat": 0,
+"cost": 34681,
+"whole": 34681,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.60885
+}
+],
+"ran": {
+"0": [
+95072,
+129753
+]
+}
+},
+{
+"b": 55,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131944
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1024685245,
+"off": 1065353216,
+"sat": 0,
+"cost": 34661,
+"whole": 34661,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.67783
+}
+],
+"ran": {
+"0": [
+95072,
+129733
+]
+}
+},
+{
+"b": 56,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131837
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1024864202,
+"off": 1065353216,
+"sat": 0,
+"cost": 34553,
+"whole": 34553,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.60463
+}
+],
+"ran": {
+"0": [
+95072,
+129625
+]
+}
+},
+{
+"b": 57,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131801
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1025043159,
+"off": 1065353216,
+"sat": 0,
+"cost": 34517,
+"whole": 34517,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.41983
+}
+],
+"ran": {
+"0": [
+95072,
+129589
+]
+}
+},
+{
+"b": 58,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131809
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1025222116,
+"off": 1065353216,
+"sat": 0,
+"cost": 34525,
+"whole": 34525,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.20403
+}
+],
+"ran": {
+"0": [
+95072,
+129597
+]
+}
+},
+{
+"b": 59,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131788
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1025401073,
+"off": 1065353216,
+"sat": 0,
+"cost": 34502,
+"whole": 34502,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.34346
+}
+],
+"ran": {
+"0": [
+95074,
+129576
+]
+}
+},
+{
+"b": 60,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131880
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1025580030,
+"off": 1065353216,
+"sat": 0,
+"cost": 34597,
+"whole": 34597,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.53111
+}
+],
+"ran": {
+"0": [
+95072,
+129669
+]
+}
+},
+{
+"b": 61,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131848
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1025758987,
+"off": 1065353216,
+"sat": 0,
+"cost": 34565,
+"whole": 34565,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.65604
+}
+],
+"ran": {
+"0": [
+95072,
+129637
+]
+}
+},
+{
+"b": 62,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131816
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1025937944,
+"off": 1065353216,
+"sat": 0,
+"cost": 34533,
+"whole": 34533,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.51957
+}
+],
+"ran": {
+"0": [
+95072,
+129605
+]
+}
+},
+{
+"b": 63,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131756
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1026116901,
+"off": 1065353216,
+"sat": 0,
+"cost": 34472,
+"whole": 34472,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.74621
+}
+],
+"ran": {
+"0": [
+95072,
+129544
+]
+}
+},
+{
+"b": 64,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131823
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1026295858,
+"off": 1065353216,
+"sat": 0,
+"cost": 34539,
+"whole": 34539,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.7006
+}
+],
+"ran": {
+"0": [
+95072,
+129611
+]
+}
+},
+{
+"b": 65,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131950
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1026474815,
+"off": 1065353216,
+"sat": 0,
+"cost": 34666,
+"whole": 34666,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.49849
+}
+],
+"ran": {
+"0": [
+95072,
+129738
+]
+}
+},
+{
+"b": 66,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131937
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1026653772,
+"off": 1065353216,
+"sat": 0,
+"cost": 34653,
+"whole": 34653,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.6234
+}
+],
+"ran": {
+"0": [
+95072,
+129725
+]
+}
+},
+{
+"b": 67,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131882
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1026832729,
+"off": 1065353216,
+"sat": 0,
+"cost": 34598,
+"whole": 34598,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.60888
+}
+],
+"ran": {
+"0": [
+95072,
+129670
+]
+}
+},
+{
+"b": 68,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131797
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1027011686,
+"off": 1065353216,
+"sat": 0,
+"cost": 34513,
+"whole": 34513,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.53235
+}
+],
+"ran": {
+"0": [
+95072,
+129585
+]
+}
+},
+{
+"b": 69,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131810
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1027190643,
+"off": 1065353216,
+"sat": 0,
+"cost": 34526,
+"whole": 34526,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.35506
+}
+],
+"ran": {
+"0": [
+95072,
+129598
+]
+}
+},
+{
+"b": 70,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131854
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1027369600,
+"off": 1065353216,
+"sat": 0,
+"cost": 34570,
+"whole": 34570,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.31163
+}
+],
+"ran": {
+"0": [
+95072,
+129642
+]
+}
+},
+{
+"b": 71,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131782
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1027548557,
+"off": 1065353216,
+"sat": 0,
+"cost": 34498,
+"whole": 34498,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.61741
+}
+],
+"ran": {
+"0": [
+95072,
+129570
+]
+}
+},
+{
+"b": 72,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131937
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1027727514,
+"off": 1065353216,
+"sat": 0,
+"cost": 34653,
+"whole": 34653,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.35554
+}
+],
+"ran": {
+"0": [
+95072,
+129725
+]
+}
+},
+{
+"b": 73,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131763
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1027906471,
+"off": 1065353216,
+"sat": 0,
+"cost": 34479,
+"whole": 34479,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.65808
+}
+],
+"ran": {
+"0": [
+95072,
+129551
+]
+}
+},
+{
+"b": 74,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131787
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1028085428,
+"off": 1065353216,
+"sat": 0,
+"cost": 34503,
+"whole": 34503,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.73061
+}
+],
+"ran": {
+"0": [
+95072,
+129575
+]
+}
+},
+{
+"b": 75,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131828
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1028264385,
+"off": 1065353216,
+"sat": 0,
+"cost": 34544,
+"whole": 34544,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.69116
+}
+],
+"ran": {
+"0": [
+95072,
+129616
+]
+}
+},
+{
+"b": 76,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131893
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1028443342,
+"off": 1065353216,
+"sat": 0,
+"cost": 34609,
+"whole": 34609,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.40477
+}
+],
+"ran": {
+"0": [
+95072,
+129681
+]
+}
+},
+{
+"b": 77,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131928
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1028622299,
+"off": 1065353216,
+"sat": 0,
+"cost": 34644,
+"whole": 34644,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.53856
+}
+],
+"ran": {
+"0": [
+95072,
+129716
+]
+}
+},
+{
+"b": 78,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131868
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1028801256,
+"off": 1065353216,
+"sat": 0,
+"cost": 34584,
+"whole": 34584,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.59801
+}
+],
+"ran": {
+"0": [
+95072,
+129656
+]
+}
+},
+{
+"b": 79,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131866
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1028980213,
+"off": 1065353216,
+"sat": 0,
+"cost": 34583,
+"whole": 34583,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.58009
+}
+],
+"ran": {
+"0": [
+95072,
+129655
+]
+}
+},
+{
+"b": 80,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131819
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1029159170,
+"off": 1065353216,
+"sat": 0,
+"cost": 34535,
+"whole": 34535,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.51221
+}
+],
+"ran": {
+"0": [
+95072,
+129607
+]
+}
+},
+{
+"b": 81,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131759
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1029338127,
+"off": 1065353216,
+"sat": 0,
+"cost": 34475,
+"whole": 34475,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.54981
+}
+],
+"ran": {
+"0": [
+95072,
+129547
+]
+}
+},
+{
+"b": 82,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131863
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1029517084,
+"off": 1065353216,
+"sat": 0,
+"cost": 34579,
+"whole": 34579,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.4672
+}
+],
+"ran": {
+"0": [
+95072,
+129651
+]
+}
+},
+{
+"b": 83,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131930
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1029696041,
+"off": 1065353216,
+"sat": 0,
+"cost": 34647,
+"whole": 34647,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.33293
+}
+],
+"ran": {
+"0": [
+95072,
+129719
+]
+}
+},
+{
+"b": 84,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131756
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1029874998,
+"off": 1065353216,
+"sat": 0,
+"cost": 34472,
+"whole": 34472,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.64024
+}
+],
+"ran": {
+"0": [
+95072,
+129544
+]
+}
+},
+{
+"b": 85,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131787
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1030053955,
+"off": 1065353216,
+"sat": 0,
+"cost": 34503,
+"whole": 34503,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.74323
+}
+],
+"ran": {
+"0": [
+95072,
+129575
+]
+}
+},
+{
+"b": 86,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131818
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1030232912,
+"off": 1065353216,
+"sat": 0,
+"cost": 34534,
+"whole": 34534,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.66562
+}
+],
+"ran": {
+"0": [
+95072,
+129606
+]
+}
+},
+{
+"b": 87,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131848
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1030411869,
+"off": 1065353216,
+"sat": 0,
+"cost": 34565,
+"whole": 34565,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.29492
+}
+],
+"ran": {
+"0": [
+95072,
+129637
+]
+}
+},
+{
+"b": 88,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131962
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1030590826,
+"off": 1065353216,
+"sat": 0,
+"cost": 34679,
+"whole": 34679,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.48289
+}
+],
+"ran": {
+"0": [
+95072,
+129751
+]
+}
+},
+{
+"b": 89,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131897
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1030769783,
+"off": 1065353216,
+"sat": 0,
+"cost": 34613,
+"whole": 34613,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.66848
+}
+],
+"ran": {
+"0": [
+95072,
+129685
+]
+}
+},
+{
+"b": 90,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131827
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1030948740,
+"off": 1065353216,
+"sat": 0,
+"cost": 34543,
+"whole": 34543,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.65705
+}
+],
+"ran": {
+"0": [
+95072,
+129615
+]
+}
+},
+{
+"b": 91,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131872
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1031127697,
+"off": 1065353216,
+"sat": 0,
+"cost": 34588,
+"whole": 34588,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.67013
+}
+],
+"ran": {
+"0": [
+95072,
+129660
+]
+}
+},
+{
+"b": 92,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131738
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1031306654,
+"off": 1065353216,
+"sat": 0,
+"cost": 34455,
+"whole": 34455,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.30269
+}
+],
+"ran": {
+"0": [
+95072,
+129527
+]
+}
+},
+{
+"b": 93,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131896
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1031485611,
+"off": 1065353216,
+"sat": 0,
+"cost": 34612,
+"whole": 34612,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.41609
+}
+],
+"ran": {
+"0": [
+95072,
+129684
+]
+}
+},
+{
+"b": 94,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131873
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1031664568,
+"off": 1065353216,
+"sat": 0,
+"cost": 34589,
+"whole": 34589,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.42289
+}
+],
+"ran": {
+"0": [
+95072,
+129661
+]
+}
+},
+{
+"b": 95,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131783
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1031821154,
+"off": 1065353216,
+"sat": 0,
+"cost": 34499,
+"whole": 34499,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.624
+}
+],
+"ran": {
+"0": [
+95072,
+129571
+]
+}
+},
+{
+"b": 96,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131793
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1031910632,
+"off": 1065353216,
+"sat": 0,
+"cost": 34510,
+"whole": 34510,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.72831
+}
+],
+"ran": {
+"0": [
+95072,
+129582
+]
+}
+},
+{
+"b": 97,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131818
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1032000110,
+"off": 1065353216,
+"sat": 0,
+"cost": 34534,
+"whole": 34534,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.70956
+}
+],
+"ran": {
+"0": [
+95072,
+129606
+]
+}
+},
+{
+"b": 98,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131838
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1032089588,
+"off": 1065353216,
+"sat": 0,
+"cost": 34554,
+"whole": 34554,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.49044
+}
+],
+"ran": {
+"0": [
+95072,
+129626
+]
+}
+},
+{
+"b": 99,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131900
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1032179066,
+"off": 1065353216,
+"sat": 0,
+"cost": 34616,
+"whole": 34616,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.47576
+}
+],
+"ran": {
+"0": [
+95072,
+129688
+]
+}
+},
+{
+"b": 100,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131865
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1032268544,
+"off": 1065353216,
+"sat": 0,
+"cost": 34581,
+"whole": 34581,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.63809
+}
+],
+"ran": {
+"0": [
+95072,
+129653
+]
+}
+},
+{
+"b": 101,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131956
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1032358022,
+"off": 1065353216,
+"sat": 0,
+"cost": 34672,
+"whole": 34672,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.68593
+}
+],
+"ran": {
+"0": [
+95072,
+129744
+]
+}
+},
+{
+"b": 102,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131800
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1032447500,
+"off": 1065353216,
+"sat": 0,
+"cost": 34516,
+"whole": 34516,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.68493
+}
+],
+"ran": {
+"0": [
+95072,
+129588
+]
+}
+},
+{
+"b": 103,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131769
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1032536978,
+"off": 1065353216,
+"sat": 0,
+"cost": 34485,
+"whole": 34485,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.20345
+}
+],
+"ran": {
+"0": [
+95072,
+129557
+]
+}
+},
+{
+"b": 104,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131914
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1032626456,
+"off": 1065353216,
+"sat": 0,
+"cost": 34630,
+"whole": 34630,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.5072
+}
+],
+"ran": {
+"0": [
+95072,
+129702
+]
+}
+},
+{
+"b": 105,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131837
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1032715934,
+"off": 1065353216,
+"sat": 0,
+"cost": 34553,
+"whole": 34553,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.51773
+}
+],
+"ran": {
+"0": [
+95072,
+129625
+]
+}
+},
+{
+"b": 106,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131786
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1032805412,
+"off": 1065353216,
+"sat": 0,
+"cost": 34502,
+"whole": 34502,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.60578
+}
+],
+"ran": {
+"0": [
+95072,
+129574
+]
+}
+},
+{
+"b": 107,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131818
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1032894890,
+"off": 1065353216,
+"sat": 0,
+"cost": 34534,
+"whole": 34534,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.6679
+}
+],
+"ran": {
+"0": [
+95072,
+129606
+]
+}
+},
+{
+"b": 108,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131843
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1032984368,
+"off": 1065353216,
+"sat": 0,
+"cost": 34560,
+"whole": 34560,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.71576
+}
+],
+"ran": {
+"0": [
+95072,
+129632
+]
+}
+},
+{
+"b": 109,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131786
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1033073846,
+"off": 1065353216,
+"sat": 0,
+"cost": 34502,
+"whole": 34502,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.49143
+}
+],
+"ran": {
+"0": [
+95072,
+129574
+]
+}
+},
+{
+"b": 110,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131930
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1033163324,
+"off": 1065353216,
+"sat": 0,
+"cost": 34647,
+"whole": 34647,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.46605
+}
+],
+"ran": {
+"0": [
+95072,
+129719
+]
+}
+},
+{
+"b": 111,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131825
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1033252802,
+"off": 1065353216,
+"sat": 0,
+"cost": 34542,
+"whole": 34542,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.3449
+}
+],
+"ran": {
+"0": [
+95072,
+129614
+]
+}
+},
+{
+"b": 112,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131994
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1033342280,
+"off": 1065353216,
+"sat": 0,
+"cost": 34711,
+"whole": 34711,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.66995
+}
+],
+"ran": {
+"0": [
+95072,
+129783
+]
+}
+},
+{
+"b": 113,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131796
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1033431758,
+"off": 1065353216,
+"sat": 0,
+"cost": 34512,
+"whole": 34512,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.62052
+}
+],
+"ran": {
+"0": [
+95072,
+129584
+]
+}
+},
+{
+"b": 114,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131795
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1033521236,
+"off": 1065353216,
+"sat": 0,
+"cost": 34511,
+"whole": 34511,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.26307
+}
+],
+"ran": {
+"0": [
+95072,
+129583
+]
+}
+},
+{
+"b": 115,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131924
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1033610714,
+"off": 1065353216,
+"sat": 0,
+"cost": 34640,
+"whole": 34640,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.57882
+}
+],
+"ran": {
+"0": [
+95072,
+129712
+]
+}
+},
+{
+"b": 116,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131856
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1033700192,
+"off": 1065353216,
+"sat": 0,
+"cost": 34572,
+"whole": 34572,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.53019
+}
+],
+"ran": {
+"0": [
+95072,
+129644
+]
+}
+},
+{
+"b": 117,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131795
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1033789670,
+"off": 1065353216,
+"sat": 0,
+"cost": 34511,
+"whole": 34511,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.3674
+}
+],
+"ran": {
+"0": [
+95072,
+129583
+]
+}
+},
+{
+"b": 118,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131755
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1033879148,
+"off": 1065353216,
+"sat": 0,
+"cost": 34471,
+"whole": 34471,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.73385
+}
+],
+"ran": {
+"0": [
+95072,
+129543
+]
+}
+},
+{
+"b": 119,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131856
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1033968626,
+"off": 1065353216,
+"sat": 0,
+"cost": 34572,
+"whole": 34572,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.71201
+}
+],
+"ran": {
+"0": [
+95072,
+129644
+]
+}
+},
+{
+"b": 120,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131861
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1034058104,
+"off": 1065353216,
+"sat": 0,
+"cost": 34577,
+"whole": 34577,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.72934
+}
+],
+"ran": {
+"0": [
+95072,
+129649
+]
+}
+},
+{
+"b": 121,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131829
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1034147582,
+"off": 1065353216,
+"sat": 0,
+"cost": 34545,
+"whole": 34545,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.29404
+}
+],
+"ran": {
+"0": [
+95072,
+129617
+]
+}
+},
+{
+"b": 122,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131856
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1034237060,
+"off": 1065353216,
+"sat": 0,
+"cost": 34572,
+"whole": 34572,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.52655
+}
+],
+"ran": {
+"0": [
+95072,
+129644
+]
+}
+},
+{
+"b": 123,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131941
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1034326538,
+"off": 1065353216,
+"sat": 0,
+"cost": 34655,
+"whole": 34655,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.64327
+}
+],
+"ran": {
+"0": [
+95074,
+129729
+]
+}
+},
+{
+"b": 124,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131833
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1034416016,
+"off": 1065353216,
+"sat": 0,
+"cost": 34549,
+"whole": 34549,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.34946
+}
+],
+"ran": {
+"0": [
+95072,
+129621
+]
+}
+},
+{
+"b": 125,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131837
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1034505494,
+"off": 1065353216,
+"sat": 0,
+"cost": 34553,
+"whole": 34553,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.43433
+}
+],
+"ran": {
+"0": [
+95072,
+129625
+]
+}
+},
+{
+"b": 126,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131916
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1034594972,
+"off": 1065353216,
+"sat": 0,
+"cost": 34632,
+"whole": 34632,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.66512
+}
+],
+"ran": {
+"0": [
+95072,
+129704
+]
+}
+},
+{
+"b": 127,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131818
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1034684450,
+"off": 1065353216,
+"sat": 0,
+"cost": 34534,
+"whole": 34534,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.65839
+}
+],
+"ran": {
+"0": [
+95072,
+129606
+]
+}
+},
+{
+"b": 128,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131805
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1034773928,
+"off": 1065353216,
+"sat": 0,
+"cost": 34521,
+"whole": 34521,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.55572
+}
+],
+"ran": {
+"0": [
+95072,
+129593
+]
+}
+},
+{
+"b": 129,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131829
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1034863406,
+"off": 1065353216,
+"sat": 0,
+"cost": 34545,
+"whole": 34545,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.57374
+}
+],
+"ran": {
+"0": [
+95072,
+129617
+]
+}
+},
+{
+"b": 130,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131779
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1034952884,
+"off": 1065353216,
+"sat": 0,
+"cost": 34496,
+"whole": 34496,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.78434
+}
+],
+"ran": {
+"0": [
+95072,
+129568
+]
+}
+},
+{
+"b": 131,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131860
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1035042362,
+"off": 1065353216,
+"sat": 0,
+"cost": 34576,
+"whole": 34576,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.51354
+}
+],
+"ran": {
+"0": [
+95072,
+129648
+]
+}
+},
+{
+"b": 132,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131823
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1035131840,
+"off": 1065353216,
+"sat": 0,
+"cost": 34539,
+"whole": 34539,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.51533
+}
+],
+"ran": {
+"0": [
+95072,
+129611
+]
+}
+},
+{
+"b": 133,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131892
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1035221318,
+"off": 1065353216,
+"sat": 0,
+"cost": 34608,
+"whole": 34608,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.49129
+}
+],
+"ran": {
+"0": [
+95072,
+129680
+]
+}
+},
+{
+"b": 134,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131887
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1035310796,
+"off": 1065353216,
+"sat": 0,
+"cost": 34603,
+"whole": 34603,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.49354
+}
+],
+"ran": {
+"0": [
+95072,
+129675
+]
+}
+},
+{
+"b": 135,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131863
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1035400274,
+"off": 1065353216,
+"sat": 0,
+"cost": 34579,
+"whole": 34579,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.12783
+}
+],
+"ran": {
+"0": [
+95072,
+129651
+]
+}
+},
+{
+"b": 136,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131852
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1035489752,
+"off": 1065353216,
+"sat": 0,
+"cost": 34568,
+"whole": 34568,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.52569
+}
+],
+"ran": {
+"0": [
+95072,
+129640
+]
+}
+},
+{
+"b": 137,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131897
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1035579230,
+"off": 1065353216,
+"sat": 0,
+"cost": 34613,
+"whole": 34613,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.65025
+}
+],
+"ran": {
+"0": [
+95072,
+129685
+]
+}
+},
+{
+"b": 138,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131837
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1035668708,
+"off": 1065353216,
+"sat": 0,
+"cost": 34553,
+"whole": 34553,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.68429
+}
+],
+"ran": {
+"0": [
+95072,
+129625
+]
+}
+},
+{
+"b": 139,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131813
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1035758186,
+"off": 1065353216,
+"sat": 0,
+"cost": 34529,
+"whole": 34529,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.24049
+}
+],
+"ran": {
+"0": [
+95072,
+129601
+]
+}
+},
+{
+"b": 140,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131765
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1035847664,
+"off": 1065353216,
+"sat": 0,
+"cost": 34481,
+"whole": 34481,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.72315
+}
+],
+"ran": {
+"0": [
+95072,
+129553
+]
+}
+},
+{
+"b": 141,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131863
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1035937142,
+"off": 1065353216,
+"sat": 0,
+"cost": 34579,
+"whole": 34579,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.72048
+}
+],
+"ran": {
+"0": [
+95072,
+129651
+]
+}
+},
+{
+"b": 142,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131791
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1036026620,
+"off": 1065353216,
+"sat": 0,
+"cost": 34507,
+"whole": 34507,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.66516
+}
+],
+"ran": {
+"0": [
+95072,
+129579
+]
+}
+},
+{
+"b": 143,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131848
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1036116098,
+"off": 1065353216,
+"sat": 0,
+"cost": 34565,
+"whole": 34565,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.67733
+}
+],
+"ran": {
+"0": [
+95072,
+129637
+]
+}
+},
+{
+"b": 144,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131895
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1036205576,
+"off": 1065353216,
+"sat": 0,
+"cost": 34611,
+"whole": 34611,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.42117
+}
+],
+"ran": {
+"0": [
+95072,
+129683
+]
+}
+},
+{
+"b": 145,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131818
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1036295054,
+"off": 1065353216,
+"sat": 0,
+"cost": 34534,
+"whole": 34534,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.40604
+}
+],
+"ran": {
+"0": [
+95072,
+129606
+]
+}
+},
+{
+"b": 146,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131864
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1036384532,
+"off": 1065353216,
+"sat": 0,
+"cost": 34580,
+"whole": 34580,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.21022
+}
+],
+"ran": {
+"0": [
+95072,
+129652
+]
+}
+},
+{
+"b": 147,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131896
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1036474010,
+"off": 1065353216,
+"sat": 0,
+"cost": 34612,
+"whole": 34612,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.42373
+}
+],
+"ran": {
+"0": [
+95072,
+129684
+]
+}
+},
+{
+"b": 148,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131946
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1036563488,
+"off": 1065353216,
+"sat": 0,
+"cost": 34662,
+"whole": 34662,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.77746
+}
+],
+"ran": {
+"0": [
+95072,
+129734
+]
+}
+},
+{
+"b": 149,
+"k": 1.28,
+"words": {
+"KILLS": 0,
+"SKIPS": 0,
+"DROPS": 0,
+"KEPT": 0,
+"KEPT_NOW": 0,
+"SKIPMASK": 0,
+"LIMIT": 235418,
+"HARD": 277085,
+"END": 131790
+},
+"heard": [
+0
+],
+"slots": [
+{
+"on": 1,
+"pend": 0,
+"dead": 0,
+"blocks": 1036652966,
+"off": 1065353216,
+"sat": 0,
+"cost": 34506,
+"whole": 34506,
+"out": 0,
+"strike": 0,
+"rest": 0,
+"peak": 0.75944
+}
+],
+"ran": {
+"0": [
+95072,
+129578
+]
+}
+}
+]
+}

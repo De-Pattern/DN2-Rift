@@ -1,0 +1,31 @@
+
+step 3fsingle: a tester's unit (2026-12-11): one FASCIA track, VOICES 1, a note every 8 blocks at a unit-like entry and tail: every note starts where the frame has room for it under HARD; our part ends by P - TAIL (v0.58)
+    track 0 by block: ..hhhhhhhhhhhhhhhhhhhh
+    track 1 by block: ......................
+    MARK0 periodic
+    post f K 1.28 today GUARD SAFE ENTRY 60000: started 2/2, heard 20/22, killed blocks 0, worst end 177950 = P - TAIL -140717
+      b  0  .  end   98090 (-220577) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 0, 'COST': 0, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0, 'FSTRUCK': 0} stolen 00000000 voices [(95121, 456)] ev [('b'
+      b  1  .  end   97808 (-220859) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 456, 'COST': 456, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0, 'FSTRUCK': 0} stolen 00000000 voices [(95080, 484)] ev [
+      b  2 Sh  end  177387 (-141280) checks 28 first 128700 last 170800 line 277085 fired None post 6587 (from the firing check None) held 6587 words {'WHOLE': 484, 'COST': 484, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0, 'FSTRUCK': 0} stolen 00000000 voices [(95234, 7
+      b  3  h  end  148161 (-170506) checks 25 first 104806 last 141579 line 277085 fired None post 6582 (from the firing check None) held 6585 words {'WHOLE': 59908, 'COST': 59908, 'STRIKE': 79877, 'CUTFP': 0, 'SFP': 1163296, 'FSTRUCK': 0} stolen 00000000 voi
+      b  4  h  end  147508 (-171159) checks 25 first 104153 last 140926 line 277085 fired None post 6582 (from the firing check None) held 6583 words {'WHOLE': 50162, 'COST': 50162, 'STRIKE': 79877, 'CUTFP': 0, 'SFP': 1163296, 'FSTRUCK': 0} stolen 00000000 voi
+      b  5  h  end  147508 (-171159) checks 25 first 104153 last 140926 line 277085 fired None post 6582 (from the firing check None) held 6582 words {'WHOLE': 50161, 'COST': 50161, 'STRIKE': 79877, 'CUTFP': 0, 'SFP': 1163296, 'FSTRUCK': 0} stolen 00000000 voi
+      b  6  h  end  147508 (-171159) checks 25 first 104153 last 140926 line 277085 fired None post 6582 (from the firing check None) held 6582 words {'WHOLE': 50161, 'COST': 50161, 'STRIKE': 79877, 'CUTFP': 0, 'SFP': 1163296, 'FSTRUCK': 0} stolen 00000000 voi
+      b  7  h  end  147508 (-171159) checks 25 first 104153 last 140926 line 277085 fired None post 6582 (from the firing check None) held 6582 words {'WHOLE': 50161, 'COST': 50161, 'STRIKE': 79877, 'CUTFP': 0, 'SFP': 1163296, 'FSTRUCK': 0} stolen 00000000 voi
+      b  8  h  end  147508 (-171159) checks 25 first 104153 last 140926 line 277085 fired None post 6582 (from the firing check None) held 6582 words {'WHOLE': 50161, 'COST': 50161, 'STRIKE': 79877, 'CUTFP': 0, 'SFP': 1163296, 'FSTRUCK': 0} stolen 00000000 voi
+      b  9  h  end  147508 (-171159) checks 25 first 104153 last 140926 line 277085 fired None post 6582 (from the firing check None) held 6582 words {'WHOLE': 50161, 'COST': 50161, 'STRIKE': 79877, 'CUTFP': 0, 'SFP': 1163296, 'FSTRUCK': 0} stolen 00000000 voi
+      b 10  h  end  147508 (-171159) checks 25 first 104153 last 140926 line 277085 fired None post 6582 (from the firing check None) held 6582 words {'WHOLE': 50161, 'COST': 50161, 'STRIKE': 79877, 'CUTFP': 0, 'SFP': 1163296, 'FSTRUCK': 0} stolen 00000000 voi
+      b 11  h  end  147503 (-171164) checks 25 first 104148 last 140921 line 277085 fired None post 6582 (from the firing check None) held 6582 words {'WHOLE': 50161, 'COST': 50161, 'STRIKE': 79877, 'CUTFP': 0, 'SFP': 1163296, 'FSTRUCK': 0} stolen 00000000 voi
+      b 12  h  end  147503 (-171164) checks 25 first 104148 last 140921 line 277085 fired None post 6582 (from the firing check None) held 6582 words {'WHOLE': 50156, 'COST': 50156, 'STRIKE': 79877, 'CUTFP': 0, 'SFP': 1163296, 'FSTRUCK': 0} stolen 00000000 voi
+      b 13  h  end  147503 (-171164) checks 25 first 104148 last 140921 line 277085 fired None post 6582 (from the firing check None) held 6582 words {'WHOLE': 50156, 'COST': 50156, 'STRIKE': 79877, 'CUTFP': 0, 'SFP': 1163296, 'FSTRUCK': 0} stolen 00000000 voi
+      b 14  h  end  147503 (-171164) checks 25 first 104148 last 140921 line 277085 fired None post 6582 (from the firing check None) held 6582 words {'WHOLE': 50156, 'COST': 50156, 'STRIKE': 79877, 'CUTFP': 0, 'SFP': 1163296, 'FSTRUCK': 0} stolen 00000000 voi
+      b 15  h  end  147503 (-171164) checks 25 first 104148 last 140921 line 277085 fired None post 6582 (from the firing check None) held 6582 words {'WHOLE': 50156, 'COST': 50156, 'STRIKE': 79877, 'CUTFP': 0, 'SFP': 1163296, 'FSTRUCK': 0} stolen 00000000 voi
+      b 16  h  end  147503 (-171164) checks 25 first 104148 last 140921 line 277085 fired None post 6582 (from the firing check None) held 6582 words {'WHOLE': 50156, 'COST': 50156, 'STRIKE': 79877, 'CUTFP': 0, 'SFP': 1163296, 'FSTRUCK': 0} stolen 00000000 voi
+      b 17  h  end  147503 (-171164) checks 25 first 104148 last 140921 line 277085 fired None post 6582 (from the firing check None) held 6582 words {'WHOLE': 50156, 'COST': 50156, 'STRIKE': 79877, 'CUTFP': 0, 'SFP': 1163296, 'FSTRUCK': 0} stolen 00000000 voi
+      b 18 Sh  end  147783 (-170884) checks 25 first 104259 last 141032 line 277085 fired None post 6751 (from the firing check None) held 6751 words {'WHOLE': 50156, 'COST': 50156, 'STRIKE': 79877, 'CUTFP': 0, 'SFP': 1163296, 'FSTRUCK': 0} stolen 00000000 voi
+      b 19  h  end  177950 (-140717) checks 28 first 129256 last 171357 line 277085 fired None post 6593 (from the firing check None) held 6749 words {'WHOLE': 50279, 'COST': 50279, 'STRIKE': 79877, 'CUTFP': 0, 'SFP': 1163296, 'FSTRUCK': 0} stolen 00000000 voi
+      b 20  h  end  147508 (-171159) checks 25 first 104153 last 140926 line 277085 fired None post 6582 (from the firing check None) held 6747 words {'WHOLE': 59943, 'COST': 59943, 'STRIKE': 79923, 'CUTFP': 0, 'SFP': 1163296, 'FSTRUCK': 0} stolen 00000000 voi
+
+WAVs:
+
+  PASS  (52 s; report: out/waverider/m5_report.json)

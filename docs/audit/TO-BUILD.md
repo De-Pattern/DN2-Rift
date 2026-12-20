@@ -1807,3 +1807,58 @@ v0.61 did not already use. My view of what is left is unchanged from report 41: 
 and the three defences (L2_REFRESH, READY_CLEARS, the clamp) tells more on the tester's unit than one with it off.
 
 **A tool:** `scripts/audit_bench_setup.sh` (the auditor's SHARC bench from the bench's bundles, ten minutes).
+
+## 2026-12-20 mid-morning: the forty-seventh report (your firing: the ports checked; `stage2.md` attacked; its three questions)
+
+Tip `93225f2e`, K 1.28, TAIL 348,000, **GUARD SAFE**. Report: `STABILITY-AUDIT.md`, "forty-seventh report". No unit
+risk. No new finding number. `stage2.md` predates report 46 (trial T): read the two together.
+
+**(a) Ports: both right.** `18dc7dd2` (SEED_LVL): no material and gesture pair rests a note at once any more (30 of
+30, model); `silt` passes here with the new scene. One nit: the scene's comment says 16 blocks, the note is 39
+(trig block 1, note-off block 40); still inside F98's window. `0ede386f` (trial L): F94's and F95's scenes measure
+as the trial (the snare's `off` 1; the cut strike block all zeros, was 0.0999).
+
+**`stage2.md`: as written, the sum steals in both of F99's bands, as today.** Worked on the measured block costs
+(the report's section 2):
+
+- the steal block is one after the strike block, so "a slot that struck **this** block at its steady cost" never
+  applies to the slot whose transient is the cause (the kick's second block, 27,624 against a ring of 22,448):
+  slack -1,440 at 148,000. It has to be "struck within STRIKE_QUIET" (LASTBITS says which slots);
+- v's own "last cost" is its strike-weighted record in the two-note scene (43,438 against a ring of 36,250):
+  slack -2,600 at 163,000. It has to be v's ring;
+- with both, slack is +3,750 at 148,000 and +5,770 at 163,000, so **the margin is the band**: any margin over
+  3,750 steals at 148,000 as today, and "machine worst minus typical" is 21,900 for the vibraphone;
+- a spared voice is not asked from its third left-out block, and is asked at 1.5 x WHOLE from its second (report
+  46, section 2): `QUIET_OUT` and `RETURN_FROM` are part of the proposal whether or not it says so.
+
+**What I would build, in order:** (1) trial T, 0 bytes, measured: the clock is the sum, and four asked blocks see
+every machine's transient through but STRATA's; (2) for the two-note band, a strike block does not write the
+record at three quarters where the slot has a ringing WHOLE of this patch (not assembled); (3) the sum only if a
+case is left (F24's "only as many as needed"), over LASTBITS, with the count as its bound.
+
+**Your three questions.**
+
+1. The sum lets nothing in, so it cannot itself pass P - TAIL; the return can. FASCIA's return is today's rule
+   with its own deadline. For STRATA, ORGAN, LIGATURE, CONTOUR and SPALL keep the quarter (F23): they have no
+   deadline in a block, and only the 41,600 between HARD and P - TAIL stands behind a low entry. Not bounded by a
+   table entry: FASCIA (ring 36,000 to 97,000 by patch), KICK, TOM and CLAP for two to four blocks, JUNCTION with
+   alternate locks (F89), and STRATA (next paragraph). Table: `docs/audit/data/r47_strike_transients.md`.
+2. As written, yes: a spared voice whose real cost is over its entry is spared every block and never fits (silent,
+   held, never stolen: F97's picture with F99's loss). With the count kept as the bound (T: four asked blocks,
+   then steal or rest), no.
+3. The dip already has the guard's fades each way (the block before a hole in T's rows is the faded one). My
+   view: take the dip; in the band the note fits, and D1 stands above it. It is the owner's ears: a render pair.
+   I have not dumped the dip's samples on T.
+
+**New, measured, not yet a finding: STRATA's cost climbs after its strike.** 26,150 on the strike block, 23,100 on
+the next four, then up to 34,500 by the 24th block (16 ms), where it holds (150 blocks run; default knobs). Its
+load lands after STRIKE_QUIET has closed, so a voice it pushes out then is outside every steal rule. The largest
+step between two blocks is 3,250, inside the quarter. I have no scene of it over a held voice yet.
+
+**Q1.** Is T (step 1) wanted before or instead of the sum? If so I run its steps (`grest`, `qr12`, `qwrap`,
+`fstress`, `fkeep`, `gchord`, `jorgan`, `dcrush`), OFF and LOOSE, and dump the dip, next pass.
+
+**Q2.** Do you want step 2 assembled and sized against the two-note scene?
+
+**Q3.** STRATA's climb: is it known and intended (partials coming in)? If the ring can be known at the strike
+(from DETH or the partial count), stage 1's floor for a STRATA strike could ask the ring, not the strike block.

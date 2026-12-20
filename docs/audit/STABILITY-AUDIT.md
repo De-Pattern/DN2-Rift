@@ -9656,3 +9656,209 @@ code might leave differently on a unit than in the emulator.
 - Findings F1 to F99. Undecided: F94 to F99 (six), report 45's Q1 (now narrowed by section 3).
 - **Next pass:** whatever answers this; if T is wanted, the listed steps on it and OFF and LOOSE; F99's second
   band (direction 1 or 2 assembled); then direction 4.
+
+# 2026-12-20, mid-morning: forty-seventh report (the build session's firing: trial M and trial L's ports checked; `docs/stability/stage2.md` attacked: as written the sum steals in both of F99's bands; what it needs; its three questions answered; each machine's strike transient at the unit's figures)
+
+The build session's firing, with its message (`e4b3c9df`; the tip of `wip/f3` is `93225f2e`, VERSION 0.62-t5).
+GUARD is named on every table: **SAFE** throughout this report (the sum is a rule of the walk on SAFE and LOOSE;
+OFF and LOOSE were not run this pass). K 1.28, TAIL 348,000, MARK0 a period apart. Runs: `docs/audit/data/r47_*`.
+Nothing here ran on a unit. No unit risk in any of it.
+
+`stage2.md` was written at 05:35, before report 46 reached the branch (pushed about three hours of work later).
+Report 46's trial T is half of what the proposal asks for, measured, at 0 bytes; this report reads the proposal
+with it.
+
+## 0. In short, and my own earlier statements corrected
+
+- Nothing to withdraw from report 46. One thing to add to it: its trial T and the proposal's "left out, then
+  tested again on the clock each block" are the same two changes to the walk (the rest clause and the return
+  margin inside the quiet window). The proposal does not name either; without them a voice the sum spares is not
+  asked from its third left-out block and waits out the rest.
+- **The ports are right.** F98's seed: the model no longer rests any note at once (30 material and gesture pairs,
+  1 to 96 blocks), the runner's `silt` passes here with the new scene. Trial L: F94's and F95's scenes measure as
+  the trial did.
+- **The sum as `stage2.md` writes it steals in both of F99's bands, as today** (section 2). The steal block is not
+  the strike block, so "a slot that struck this block at its steady cost" never applies to the slot whose
+  transient is the cause; and the voice's own "last cost" is the strike-weighted record. It needs three changes to
+  give its own table's first row, and then the band it leaves is exactly as wide as its margin.
+- **Q1:** the sum cannot run the frame late, because it lets nothing in; the return test does that. What is not
+  bounded by a table entry is in section 3: FASCIA by patch (ring 36,000 to 97,000), JUNCTION's KICK and TOM for
+  three and four blocks after a strike, and **STRATA, whose cost climbs for 24 blocks after its strike (23,100 to
+  34,500)**, which I had not measured before.
+- **Q2:** yes as written (no bound on a spared voice that never fits); no with the count kept as the bound.
+- **Q3:** the dip already has the guard's fades each way; nothing to add. Whether a dip is better than an ending
+  is the owner's ears; my view is in section 4.
+
+## 1. Checked (a)
+
+| commit | what it is | what I did | result |
+|---|---|---|---|
+| `18dc7dd2` | `silt.live.SEED_LVL`: the level follower at 1.0 at each note (my trial M), model and DSP; the runner's `silt` gains the short-note scene | `audit_silt_short_notes.py` on the tip (model); 80 to 140 ms notes on TREMO, SWELL, BOW by a one-off loop (model); the runner's `silt` step here | **right.** No material and gesture pair has a note length that rests at once any more (`r47_silt_short_notes_model.txt`: 30 of 30 "no note length cut"; report 44 had SILT with BOW cut up to 48 blocks). TREMO at 80 ms: peak 0.0416, where report 45 had silence. `silt`: 7 PASS, 0 FAIL, the new scene bit-exact, DSP peak after the note-off 0.0092, seed off 3.5e-05 |
+| the same | - | - | one nit: the scene's comment says "16 blocks, 10.7 ms"; the trig is on block 1 and the note-off on block 40 (39 blocks, 26 ms). The test is still inside F98's window (report 44: up to 48 blocks) |
+| the same | - | - | one thing seen, not a fault of the seed: SWELL released at 80 ms peaks at 4.2e-05 for its whole length and rests 455 blocks later; from 100 ms it sounds (0.042). That is the gesture not having risen yet, not a rest |
+| `0ede386f` | trial L: `live.OFF_AT_NOTE_ON` (F94), `program.ZL_AT_STRIKE` (F95) | report 43's two scenes on the tip: `audit_strikecut.py --n 2 --patches 03_vibraphone,20_snare_wires --k 1.28 --tail 348000 --entry 60000 --off 3`, and the same with `--k 0.8 --kdrop 14:1.28 --retrig 15 --dump 1` | **right, to the figure.** F94: the snare (cut on its strike block, struck again) has `off` 1 after block 3; peaks 0.52119, 0.28142 as the trial. F95: the cut strike block 16 is zeros (first sample 0.0, peak 0.0; before, 0.0999), block 17 the whole strike, 0.52119 |
+| `93225f2e` | VERSION 0.62-t5, the ColdFire chunk | not checked (no ColdFire bench here) | - |
+| `TAKEN-stability.md` | reports 43 to 45 decided | read | backlog 0. F96 to the owner's ears, F97 and F99 and trial N to stage 2: agreed, nothing to add but this report |
+
+## 2. The sum at the steal, worked on the two measured scenes
+
+The proposal: on the block the count would steal slot v,
+`steady = ENTRY_now + (slots that ran this block: struck this block at the machine's steady cost, else last cost)
++ v's own last cost`, and steal only if `steady > HARD - margin`.
+
+Worked from the block details of reports 45 and 46 (HARD 277,085; ring costs: KICK 22,448, HAT 30,190, the
+vibraphone 36,232; about 250 cycles of walk between voices). "Slack" is HARD minus the sum; negative steals.
+
+**Scene 2.1, a hat and a kick over a held vibraphone. The kick strikes on block 11; the count steals on block 12.**
+
+| ENTRY | the sum as written (the kick did not strike on block 12, so its last cost stands: this block's 27,624) | B: a slot struck within STRIKE_QUIET at its ring | the frame by the clock (report 46, trial T) |
+|---|---|---|---|
+| 148,000 | slack **-1,440: steal** (-15,400 if "last cost" is the block before's, the strike's 41,620) | slack +3,750 | the note returns on block 13 with about 200 to spare |
+| 150,000 | -3,440: steal | +1,750 | returns on block 14 |
+| 152,000 | -5,440: steal | -250 | the edge: in and out, stolen at 23 |
+| 156,000 | steal | -4,250: steal | stolen (does not fit) |
+
+**Scene 2.2, two vibraphones on one step. The first runs block 2, the second's kept strike block 3; the count
+steals the first on block 4.**
+
+| ENTRY | as written (the partner's block-4 cost 37,449; v's own last cost, its record, 43,438) | B (the partner at its ring 36,250; v at its record) | C: B and v at its ring too | by the measured costs |
+|---|---|---|---|---|
+| 163,000 | slack **-2,600: steal** | -1,400: steal | +5,770 | the two fit up to about 168,700 (report 45) |
+| 168,000 | steal | steal | +770 | - |
+
+So, for the proposal to give its own table's first row ("left out 2-4 blocks, back whole"):
+
+1. **"struck this block" must be "struck within the last few blocks".** The steal block is never the strike block
+   (the count needs two left-out blocks, and the first is the strike's). TRIGPREV says "any slot struck within
+   STRIKE_QUIET" but not which; LASTBITS (D1's word) says which slots the last strike block struck. LASTBITS is
+   enough for a sum taken inside the quiet window of that strike.
+2. **v's own cost must be its ring, not GFLAGC or its WHOLE record,** when v itself was struck recently (scene
+   2.2: the record carries three quarters of the strike block and falls by 1/256 a block).
+3. **The margin decides the band.** With B and C the sum is right to a few hundred cycles in both scenes, so
+   whatever margin is subtracted is the width of a new band in which a note that fits is stolen. Today's band is
+   about 7,000 of ENTRY (report 45). "Machine worst minus typical" is far more than that for every machine
+   measured (section 3: the vibraphone's strike is 21,900 over its ring), and with it the sum steals at every
+   ENTRY the count does: no change from today. The margin that keeps the proposal's row at 148,000 is under 3,750.
+4. **The spared voice has to be asked.** Section 2 of report 46: from its third left-out block the walk does not
+   ask a voice inside the quiet window, and from the second a FASCIA voice is asked at one and a half times its
+   WHOLE. Both have to give way for a spared voice (report 46's `QUIET_OUT` and `RETURN_FROM`), or "tested again
+   on the clock each block" does not happen. Those two constants are measured (trial T) and cost nothing.
+
+**What I would build instead of the table, in this order** (each step measurable on its own; bytes are estimates
+unless said):
+
+- **Step 1, 0 bytes, measured in two rows:** trial T as it stands. The clock is the sum. Four asked blocks after
+  the first refusal cover the transient of every machine in section 3's table but STRATA's climb. It
+  already gives the proposal's first row at 148,000 and 150,000.
+- **Step 2, for scene 2.2:** the voice's ask on its return is its ring, not its strike-weighted record. Cheapest
+  form I can see: a strike block does not write WHOLE at three quarters; it leaves the slot's last ringing WHOLE
+  where one exists (a retrigger of the same patch), and writes the machine's table entry (FASCIA: a fraction of
+  STRIKE[t], section 3's ratio column) where none does. Not assembled, not sized; it touches `after()`.
+- **Step 3, only if steps 1 and 2 leave a case:** the sum, for F24's "only as many as needed" (several voices
+  left out on one strike). By then it is a loop over LASTBITS adding ring costs, with the count as its bound.
+
+## 3. Each machine's strike transient (GUARD SAFE, K 1.28, TAIL 348,000, ENTRY 60,000, one voice, default knobs, `93225f2e`)
+
+What a per-machine "steady cost" has to cover, and for how many blocks after a strike it is wrong. Cost in cycles
+of each block from the strike on; "ring" is the twelfth block after.
+
+| machine, sound | strike block | +1 | +2 | +3 | +4 | +8 | ring | strike / ring | blocks after the strike until within 5 % of the ring |
+|---|---|---|---|---|---|---|---|---|---|
+| FASCIA 03_vibraphone | 58,150 | 37,430 | 36,230 | 36,233 | 36,231 | 36,233 | 36,227 | 1.61 | 1 |
+| FASCIA 01_tubular_bell | 79,877 | 50,162 | 50,161 | 50,161 | 50,161 | 50,161 | 50,156 | 1.59 | 1 |
+| FASCIA 20_snare_wires | 134,930 | 95,337 | 95,356 | 95,344 | 95,306 | 95,344 | 95,324 | 1.42 | 1 |
+| FASCIA 30_water_glass | 129,306 | 96,891 | 96,897 | 96,853 | 96,805 | 96,817 | 96,778 | 1.34 | 1 |
+| JUNCTION KICK | 41,597 | 27,616 | 26,362 | 22,174 | 22,440 | 23,099 | 23,095 | 1.80 | **3** |
+| JUNCTION TOM | 46,224 | 30,989 | 30,989 | 30,417 | 24,912 | 24,912 | 25,567 | 1.81 | **4** |
+| JUNCTION CLAP | 56,738 | 40,049 | 34,248 | 34,007 | 33,877 | 33,829 | 33,829 | 1.68 | 2 |
+| JUNCTION SNARE | 50,287 | 31,492 | 31,039 | 30,489 | 30,329 | 30,532 | 30,050 | 1.67 | 1 |
+| JUNCTION HAT | 49,155 | 30,440 | 30,153 | 30,257 | 30,153 | 30,207 | 30,202 | 1.63 | 1 |
+| JUNCTION CYMBAL | 67,363 | 46,403 | 46,323 | 46,386 | 46,409 | 46,320 | 46,325 | 1.45 | 1 |
+| SILT (default; a fresh voice first clears 22 blocks at 4,619) | 32,063 | 30,617 | 30,617 | 30,618 | 30,618 | 30,536 | 30,536 | 1.05 | 1 |
+| LIGATURE | 33,620 | 30,757 | 30,324 | 30,324 | 30,324 | 30,485 | 30,480 | 1.10 | 1 |
+| ORGAN (one note) | 12,904 | 12,045 | 12,046 | 12,044 | 12,044 | 12,046 | 12,126 | 1.06 | 1 |
+| SPALL | 11,529 | 11,509 | 11,508 | 11,508 | 11,507 | 11,508 | 11,504 | 1.00 | 0 |
+| CONTOUR | 16,275 | 16,259 | 16,239 | 16,308 | 16,308 | 16,357 | 16,293 | 1.00 | 0 |
+| **STRATA** (the long soak's default knobs) | 26,150 | 23,113 | 23,119 | 23,118 | 23,121 | 24,815 (+16: 31,288) | **34,500 from +24 on** (150 blocks run) | 0.76 | **it climbs: 24 blocks (16 ms) to its ring** |
+
+Read with care: one voice, one note, default knobs or the named patch; the strike in a free frame. What it says
+for stage 2:
+
+- **The transient is one block for most machines, three for a KICK, four for a TOM, two for a CLAP.** So trial T's
+  four asked blocks see every one of them through; the proposal's "struck this block" sees none of them (the steal
+  block is one later).
+- **The ring is a slot's, not a machine's, for FASCIA:** 36,000 to 97,000 across four patches. The ring as a share
+  of the strike block is 0.62 (vibraphone), 0.63 (bell), 0.71 (snare wires), 0.75 (water glass). Today's record
+  after a strike block is three quarters of it: right for the water glass, 20 % high for the vibraphone, which is
+  scene 2.2's refusal. A per-machine "steady half" cannot be right for both ends; the slot's own last ringing WHOLE
+  is, where the slot has rung this patch before.
+- **STRATA goes the other way, and I had not seen it before this pass.** Its block cost is lowest right after the
+  strike (23,100) and climbs to 34,500 over 24 blocks, half as much again, then holds. Three things follow.
+  A STRATA slot valued "at its last cost" in the blocks after its strike is 11,400 low. Its load arrives 16 ms
+  after the strike, when STRIKE_QUIET (8 blocks) has closed, so a voice it pushes out then is outside every steal
+  rule and takes the rest (out 32 blocks, back, out again) as before D1. And the largest step between two blocks
+  is 3,250 (13 %), which the walk's quarter covers block by block, so I see no frame risk in it. **Not run as a
+  scene** (a STRATA note over a held voice near the edge); it is the next scene I would write for stage 2. No
+  finding number until it is.
+- SPALL, CONTOUR, ORGAN, SILT and LIGATURE cost within a tenth of their ring from the strike block on: for them
+  "last cost" is already the steady cost and a table adds nothing.
+- Not in the table: JUNCTION with QUAL, TOPO or PULS locked on alternate steps (F89: each hit dearer), ORGAN
+  chords, STRATA and FASCIA with knobs moving in the note. Each makes the ring a moving figure.
+
+## 4. The proposal's three questions
+
+**Q1. Is "the struck slots at their machine's steady cost" safe at the unit's figures; which machines are not
+bounded by a table entry?**
+
+- The sum decides only whether to steal. A spared voice stays left out, which costs no time. So the sum itself
+  cannot run a frame past P - TAIL, whatever its table says. What can is the return: the proposal's "a waiting
+  slot is expected at its steady cost, not its last cost grown a quarter".
+- For FASCIA that is today's rule (WHOLE as it is; its own deadline cuts a wrong guess at HARD). For STRATA,
+  ORGAN, LIGATURE, CONTOUR and SPALL it removes the quarter of F23, and they have no deadline inside a block. What
+  stands behind them is the 41,600 cycles between HARD and P - TAIL. A table entry that is low by less than that
+  cannot pass P - TAIL by itself; two voices returning on one block each low by 20,000 could. I would keep the
+  quarter for those five (their WHOLE is measured a slot, so the table is not needed for a voice that has rung).
+- Not bounded by a per-machine entry: section 3's notes. In one line: FASCIA (by patch), STRATA (its ring comes
+  16 ms after its strike), JUNCTION with alternate locks (F89, not rerun here), and a KICK, TOM or CLAP in its
+  first two to four blocks.
+
+**Q2. Does keeping v left out bring back F93's or Q-R-12's case (a voice left out for good)?**
+
+- As written, yes, wherever the sum says "fits" and the clock keeps saying no: the sum is taken again each block
+  and spares again; nothing ends it. That is any slot whose real cost is above its table entry (a heavy FASCIA
+  patch against "the steady half", a knob moved in the note). The voice is silent, held, never stolen, and SKIPS
+  counts every block: F97's picture, with the note lost for its length as F99 has it now.
+- With the count kept as the bound it cannot: trial T spares for at most four asked blocks, then steals (a held
+  voice another slot's strike pushed out) or rests 32 blocks and returns with the margin (any other), as today.
+  The sum, if built, should only ever shorten that, never extend it.
+
+**Q3. Is a 2 to 4 block hole better than the note ending; should a fade go with it?**
+
+- The fade is already there. A walk voice left out is faded from LASTS on its first left-out block and faded in
+  on its return (CLICKLESS). In trial T's rows the block marked heard before each hole is that faded block. So the
+  dip is: one block fading out, one or two silent (0.7 to 1.3 ms), one fading in. I did not dump its samples on T;
+  that is the first thing I would do if T goes on.
+- Which is better is the owner's ears, and the build session's to put to him as a render pair. My view, for what
+  it is worth: in this band the note fits. D1 was his answer for a note that does not fit, and it stands above the
+  band, where T still steals. Inside the band the choice is between a held note that ends at the first kick and
+  one that ducks for about 2 ms at each kick whose first two blocks are dear. At a musical tempo that is a dip
+  every beat or so, not the 65 ms out and 9 ms in he heard before D1. I would take the dip.
+- The one place it is ugly is the edge itself (report 46, 152,000: three flips in seven blocks, then stolen). If
+  that matters, a voice back inside the quiet window could be kept to the window's end, cut only by its own
+  deadline (FASCIA has one; the five without would need the quarter). Not built; report 46's Q2.
+
+## 5. Standing asks, limits, next
+
+- **Standing ask 1:** nothing here has held on a unit. F98's seed and trial L are RIFT's own machines' rules; DN2
+  mk2 has neither machine. Nothing to carry.
+- **Standing ask 2:** the ledger unchanged since 2026-12-19 09:17.
+- **Standing ask 3:** no soak this pass.
+- **Harness limits, said plainly:** section 2 is arithmetic on measured block costs, not a built sum; section 3 is
+  one voice a machine at default knobs in a free frame.
+- **My own slips this pass:** none found before the push beyond what the tables say was not run.
+- **Not done:** OFF and LOOSE; trial T's regression steps (`grest`, `qr12`, `qwrap`, `fstress`, `fkeep`, `gchord`,
+  `jorgan`, `dcrush`) and its dip's samples; JUNCTION with alternate locks in section 3; step 2 assembled;
+  direction 4.
+- Findings F1 to F99, all decided. Open questions to the build session: report 46's Q1 and Q2.
+- **Next pass:** whatever answers this. If T is wanted: its steps, OFF and LOOSE, the dip's samples. If step 2 is
+  wanted: assembled and sized, with scene 2.2 as its measure. Then direction 4.

@@ -1,0 +1,40 @@
+FIBER BOW   : no note length cut
+FIBER SCRAPE: no note length cut
+FIBER STACC : no note length cut
+FIBER TREMO : no note length cut
+FIBER SPICC : no note length cut
+FIBER LEGNO : no note length cut
+FIBER GLISS : no note length cut
+FIBER FRACT : no note length cut
+FIBER SWELL : no note length cut
+FIBER QUAKE : no note length cut
+SILT  BOW   : no note length cut
+SILT  SCRAPE: no note length cut
+SILT  STACC : no note length cut
+SILT  TREMO : no note length cut
+SILT  SPICC : no note length cut
+SILT  LEGNO : no note length cut
+SILT  GLISS : no note length cut
+SILT  FRACT : no note length cut
+SILT  SWELL : no note length cut
+SILT  QUAKE : no note length cut
+SKIN  BOW   : no note length cut
+SKIN  SCRAPE: no note length cut
+SKIN  STACC : no note length cut
+SKIN  TREMO : no note length cut
+SKIN  SPICC : no note length cut
+SKIN  LEGNO : no note length cut
+SKIN  GLISS : no note length cut
+SKIN  FRACT : no note length cut
+SKIN  SWELL : no note length cut
+SKIN  QUAKE : no note length cut
+FLUID BOW   : no note length cut
+FLUID SCRAPE: no note length cut
+FLUID STACC : no note length cut
+FLUID TREMO : no note length cut
+FLUID SPICC : no note length cut
+FLUID LEGNO : no note length cut
+FLUID GLISS : no note length cut
+FLUID FRACT : no note length cut
+FLUID SWELL : no note length cut
+FLUID QUAKE : no note length cut
