@@ -6624,6 +6624,30 @@ def step_l2unready(init, sound, machines) -> dict:
               "kick at 12 the control's": same[12], "kick at 30 the control's": same[30], "the L2 copy is the table": ws == 0}
     return {"ok": all(checks.values()), "checks": checks, "numbers": {"wrong": ws, "peaks": {str(k): v for k, v in peaks.items()}}}
 
+def musical_fsingle(rr, bell, strikes, nb, E) -> dict:
+    """HEADROOM 1-A on fsingle's plain runs (informational: fsingle's verdict is its own): track 0's DSP output judged
+    against the model in a free frame (fsc_live), per intended note (VOICES 1: a note's solo is the reference from its
+    strike to the next); prints how many of the intended notes sounded whole"""
+    import numpy as np                           # noqa: PLC0415
+    import musical_check as MC                   # noqa: PLC0415
+    got = fsc_bits(rr, 0)
+    dsp_out = np.concatenate([np.array(g, np.uint32).view(np.float32) if g is not None else np.zeros(32, np.float32)
+                              for g in got[:nb]]).astype(np.float64)
+    ref = np.concatenate(fsc_live(bell[0], {b: (bell[1], bell[2]) for b in strikes}, nb, 0)).astype(np.float64)
+    events = []
+    for i, b in enumerate(strikes):
+        a0, a1 = b * 32, (strikes[i + 1] * 32 if i + 1 < len(strikes) else nb * 32)
+        solo = np.zeros_like(ref)
+        solo[a0:a1] = ref[a0:a1]
+        events.append({"at": a0, "end": a1, "name": f"strike {b}", "solo": solo})
+    fails = MC.check(dsp_out, ref, events)
+    bad = {f["event"] for f in fails if f["event"]}
+    sounded = len(events) - len(bad)
+    print(f"    fsingle musical, ENTRY {E}: {sounded} of {len(events)} intended notes sounded whole"
+          + (f"; {fails[0]['event']}: {fails[0]['what']} ({fails[0]['detail']})" if fails else ""), flush=True)
+    return {"sounded": sounded, "intended": len(events), "failures": [{k: v for k, v in f.items()} for f in fails[:8]]}
+
+
 def step_fsingle(init, sound, machines) -> dict:
     """v0.58 (a tester's unit, 2026-12-11, #claude-troubleshooting-rift: one FASCIA track, VOICES 1, a note on every
     step; GUARD OFF plays every note clean, SAFE and LOOSE start none): FASCIA's bell on track 0, struck every 8
@@ -6713,6 +6737,8 @@ def step_fsingle(init, sound, machines) -> dict:
                 return st_frame(sound, machines, {0: (_STB.panel_knobs(DETH=127), 48.0)}, trig=(0,) if b in strikes else ())
             return fsc_frame(sound, machines, {0: pnl}, trig=(0,) if b in strikes else ())
         rr = run_blocks(init, fb, nb + (24 if heavy == "pair" else 0), extra_hooks=hooks)
+        if not heavy and not os.environ.get("FS_MACH"):
+            out[f"musical {E}"] = musical_fsingle(rr, bell, strikes, nb, E)
         pair_bad, lag, back = None, 0, None
         if heavy == "pair":
             ra = run_blocks(init, lambda b: fb(b, alone=True), nb, extra_hooks=hooks)

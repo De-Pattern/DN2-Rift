@@ -1,0 +1,172 @@
+{
+ "cases": {
+  "FASCIA": {
+   "idle": 3218,
+   "strike": 77648,
+   "worst": 77648,
+   "held": 47100
+  },
+  "ORGAN": {
+   "idle": 3134,
+   "strike": 18732,
+   "worst": 18732,
+   "held": 17780
+  },
+  "SILT": {
+   "idle": 14030,
+   "strike": 11489,
+   "worst": 14030,
+   "held": 30694
+  },
+  "LIGATURE": {
+   "idle": 11675,
+   "strike": 36321,
+   "worst": 36321,
+   "held": 31164
+  },
+  "JUNCTION": {
+   "idle": 5455,
+   "strike": 40967,
+   "worst": 40967,
+   "held": 23479
+  },
+  "JUNCTION KICK": {
+   "idle": 5455,
+   "strike": 45066,
+   "worst": 45066,
+   "held": 25694
+  },
+  "JUNCTION SNARE": {
+   "idle": 5455,
+   "strike": 64444,
+   "worst": 64444,
+   "held": 41238
+  },
+  "JUNCTION HAT": {
+   "idle": 5455,
+   "strike": 59856,
+   "worst": 59856,
+   "held": 38098
+  },
+  "JUNCTION CLAP": {
+   "idle": 5455,
+   "strike": 72656,
+   "worst": 72656,
+   "held": 48985
+  },
+  "JUNCTION CYMBAL": {
+   "idle": 5455,
+   "strike": 94490,
+   "worst": 94490,
+   "held": 64972
+  },
+  "JUNCTION TOM": {
+   "idle": 5455,
+   "strike": 50694,
+   "worst": 50694,
+   "held": 29002
+  },
+  "CONTOUR": {
+   "idle": 3200,
+   "strike": 21965,
+   "worst": 22683,
+   "held": 22063
+  },
+  "SPALL": {
+   "idle": 3270,
+   "strike": 19771,
+   "worst": 20492,
+   "held": 19491
+  },
+  "STRATA": {
+   "idle": 5104,
+   "strike": 52037,
+   "worst": 52037,
+   "held": 46707
+  },
+  "ONESHOT": {
+   "idle": 27486,
+   "strike": 17670,
+   "worst": 27486,
+   "held": 17438
+  },
+  "GRID": {
+   "idle": 27502,
+   "strike": 17791,
+   "worst": 27502,
+   "held": 17345
+  },
+  "STRETCH": {
+   "idle": 27492,
+   "strike": 10447,
+   "worst": 27492,
+   "held": 10241
+  },
+  "REPITCH": {
+   "idle": 27495,
+   "strike": 17817,
+   "worst": 27495,
+   "held": 17386
+  },
+  "SLICE": {
+   "idle": 27505,
+   "strike": 17918,
+   "worst": 27505,
+   "held": 17464
+  },
+  "CONTOUR4 FDBK up mid-note": {
+   "idle": 3200,
+   "strike": 21573,
+   "worst": 22299,
+   "held": 21699
+  },
+  "SMEAR PLAY": {
+   "idle": 28372,
+   "strike": 17743,
+   "worst": 28372,
+   "held": 16733
+  },
+  "SMEAR VOC": {
+   "idle": 28372,
+   "strike": 22905,
+   "worst": 28372,
+   "held": 21899
+  },
+  "SMEAR GRN": {
+   "idle": 28372,
+   "strike": 19586,
+   "worst": 57785,
+   "held": 57818
+  },
+  "CONTOUR2": {
+   "idle": 3200,
+   "strike": 21583,
+   "worst": 22279,
+   "held": 21693
+  },
+  "CONTOUR4": {
+   "idle": 3200,
+   "strike": 21579,
+   "worst": 22285,
+   "held": 21725
+  }
+ },
+ "code": {
+  "total_bytes": 161624,
+  "free": 936,
+  "engines": {
+   "FASCIA / the walk": 37244,
+   "SILT": 31606,
+   "LIGATURE": 26004,
+   "JUNCTION": 21304,
+   "ORGAN": 13358,
+   "STRATA": 8266,
+   "shared helpers": 5952,
+   "CHORUS": 5850,
+   "SPALL": 5084,
+   "CONTOUR": 4406,
+   "CONTACT": 2550
+  }
+ },
+ "flags": []
+}
