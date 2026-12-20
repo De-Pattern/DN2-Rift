@@ -1,0 +1,730 @@
+{
+ "total_bytes": 161624,
+ "limit": 162560,
+ "free": 936,
+ "routines": {
+  "wr_fsc": {
+   "bytes": 3928,
+   "instructions": 895,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_organ_15": {
+   "bytes": 4826,
+   "instructions": 1080,
+   "engine": "ORGAN"
+  },
+  "wr_fs_silt_16": {
+   "bytes": 1780,
+   "instructions": 401,
+   "engine": "SILT"
+  },
+  "wr_fs_lig_17": {
+   "bytes": 1496,
+   "instructions": 358,
+   "engine": "LIGATURE"
+  },
+  "wr_fs_res_18": {
+   "bytes": 2246,
+   "instructions": 496,
+   "engine": "JUNCTION"
+  },
+  "wr_fs_ctr_22": {
+   "bytes": 966,
+   "instructions": 215,
+   "engine": "CONTOUR"
+  },
+  "wr_fs_spl_23": {
+   "bytes": 1030,
+   "instructions": 230,
+   "engine": "SPALL"
+  },
+  "wr_fs_stra_24": {
+   "bytes": 818,
+   "instructions": 179,
+   "engine": "STRATA"
+  },
+  "wr_fs_cnt_25": {
+   "bytes": 1754,
+   "instructions": 396,
+   "engine": "CONTACT"
+  },
+  "wr_fs_chr_26": {
+   "bytes": 3580,
+   "instructions": 818,
+   "engine": "CHORUS"
+  },
+  "wr_fs_rt_run": {
+   "bytes": 6540,
+   "instructions": 1611,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_bctl": {
+   "bytes": 860,
+   "instructions": 212,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_f0": {
+   "bytes": 118,
+   "instructions": 27,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_body_init": {
+   "bytes": 2462,
+   "instructions": 616,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_exc_init": {
+   "bytes": 552,
+   "instructions": 138,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_clk_init": {
+   "bytes": 584,
+   "instructions": 124,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_exc_block": {
+   "bytes": 3222,
+   "instructions": 822,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_coeffs": {
+   "bytes": 2116,
+   "instructions": 528,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_run_driven": {
+   "bytes": 1796,
+   "instructions": 457,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_run_body": {
+   "bytes": 1174,
+   "instructions": 291,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_click": {
+   "bytes": 704,
+   "instructions": 180,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_post": {
+   "bytes": 3888,
+   "instructions": 937,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_matl": {
+   "bytes": 122,
+   "instructions": 32,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_gen_init": {
+   "bytes": 758,
+   "instructions": 195,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_gsetup": {
+   "bytes": 840,
+   "instructions": 197,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_gen": {
+   "bytes": 1258,
+   "instructions": 312,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_lvstep": {
+   "bytes": 128,
+   "instructions": 32,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_mix": {
+   "bytes": 302,
+   "instructions": 80,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_shift": {
+   "bytes": 1156,
+   "instructions": 276,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_form": {
+   "bytes": 946,
+   "instructions": 234,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_water": {
+   "bytes": 3122,
+   "instructions": 739,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_fold": {
+   "bytes": 174,
+   "instructions": 43,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_char": {
+   "bytes": 194,
+   "instructions": 46,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_svf_set": {
+   "bytes": 194,
+   "instructions": 44,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_svf_tick": {
+   "bytes": 106,
+   "instructions": 27,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_o_render": {
+   "bytes": 7458,
+   "instructions": 1663,
+   "engine": "ORGAN"
+  },
+  "wr_fs_rt_o_rank": {
+   "bytes": 1074,
+   "instructions": 251,
+   "engine": "ORGAN"
+  },
+  "wr_fs_rt_s_strike": {
+   "bytes": 1468,
+   "instructions": 322,
+   "engine": "SILT"
+  },
+  "wr_fs_rt_s_render": {
+   "bytes": 27382,
+   "instructions": 6087,
+   "engine": "SILT"
+  },
+  "wr_fs_rt_s_wand1_1": {
+   "bytes": 140,
+   "instructions": 34,
+   "engine": "SILT"
+  },
+  "wr_fs_rt_s_crv": {
+   "bytes": 262,
+   "instructions": 54,
+   "engine": "SILT"
+  },
+  "wr_fs_rt_s_wand2_1": {
+   "bytes": 140,
+   "instructions": 34,
+   "engine": "SILT"
+  },
+  "wr_fs_rt_s_wand1_8": {
+   "bytes": 140,
+   "instructions": 34,
+   "engine": "SILT"
+  },
+  "wr_fs_rt_s_rd": {
+   "bytes": 164,
+   "instructions": 38,
+   "engine": "SILT"
+  },
+  "wr_fs_rt_s_bowk": {
+   "bytes": 130,
+   "instructions": 27,
+   "engine": "SILT"
+  },
+  "wr_fs_rt_l_render": {
+   "bytes": 5688,
+   "instructions": 1253,
+   "engine": "LIGATURE"
+  },
+  "wr_fs_rt_l_phase": {
+   "bytes": 622,
+   "instructions": 148,
+   "engine": "LIGATURE"
+  },
+  "wr_fs_rt_l_wave": {
+   "bytes": 1480,
+   "instructions": 332,
+   "engine": "LIGATURE"
+  },
+  "wr_fs_rt_l_slope": {
+   "bytes": 1144,
+   "instructions": 245,
+   "engine": "LIGATURE"
+  },
+  "wr_fs_rt_l_cycle": {
+   "bytes": 762,
+   "instructions": 170,
+   "engine": "LIGATURE"
+  },
+  "wr_fs_rt_l_filt": {
+   "bytes": 1300,
+   "instructions": 271,
+   "engine": "LIGATURE"
+  },
+  "wr_fs_rt_l_arith": {
+   "bytes": 414,
+   "instructions": 90,
+   "engine": "LIGATURE"
+  },
+  "wr_fs_rt_l_fold": {
+   "bytes": 260,
+   "instructions": 56,
+   "engine": "LIGATURE"
+  },
+  "wr_fs_rt_l_logic": {
+   "bytes": 664,
+   "instructions": 143,
+   "engine": "LIGATURE"
+  },
+  "wr_fs_rt_l_hold": {
+   "bytes": 662,
+   "instructions": 145,
+   "engine": "LIGATURE"
+  },
+  "wr_fs_rt_l_modes": {
+   "bytes": 2762,
+   "instructions": 553,
+   "engine": "LIGATURE"
+  },
+  "wr_fs_rt_l_satk": {
+   "bytes": 328,
+   "instructions": 68,
+   "engine": "LIGATURE"
+  },
+  "wr_fs_rt_l_rung": {
+   "bytes": 664,
+   "instructions": 149,
+   "engine": "LIGATURE"
+  },
+  "wr_fs_rt_l_impl": {
+   "bytes": 1096,
+   "instructions": 240,
+   "engine": "LIGATURE"
+  },
+  "wr_fs_rt_l_creas": {
+   "bytes": 268,
+   "instructions": 57,
+   "engine": "LIGATURE"
+  },
+  "wr_fs_rt_l_tick": {
+   "bytes": 1100,
+   "instructions": 250,
+   "engine": "LIGATURE"
+  },
+  "wr_fs_rt_l_cdiv": {
+   "bytes": 952,
+   "instructions": 216,
+   "engine": "LIGATURE"
+  },
+  "wr_fs_rt_l_dust": {
+   "bytes": 784,
+   "instructions": 168,
+   "engine": "LIGATURE"
+  },
+  "wr_fs_rt_l_chaos": {
+   "bytes": 832,
+   "instructions": 189,
+   "engine": "LIGATURE"
+  },
+  "wr_fs_rt_l_crush": {
+   "bytes": 436,
+   "instructions": 92,
+   "engine": "LIGATURE"
+  },
+  "wr_fs_rt_l_vca": {
+   "bytes": 360,
+   "instructions": 75,
+   "engine": "LIGATURE"
+  },
+  "wr_fs_rt_l_env": {
+   "bytes": 792,
+   "instructions": 166,
+   "engine": "LIGATURE"
+  },
+  "wr_fs_rt_l_lissa": {
+   "bytes": 550,
+   "instructions": 127,
+   "engine": "LIGATURE"
+  },
+  "wr_fs_rt_l_sat": {
+   "bytes": 180,
+   "instructions": 35,
+   "engine": "LIGATURE"
+  },
+  "wr_fs_rt_l_mode": {
+   "bytes": 408,
+   "instructions": 85,
+   "engine": "LIGATURE"
+  },
+  "wr_fs_rt_j_trig": {
+   "bytes": 3392,
+   "instructions": 708,
+   "engine": "JUNCTION"
+  },
+  "wr_fs_rt_j_render": {
+   "bytes": 4558,
+   "instructions": 992,
+   "engine": "JUNCTION"
+  },
+  "wr_fs_rt_j_rows": {
+   "bytes": 914,
+   "instructions": 196,
+   "engine": "JUNCTION"
+  },
+  "wr_fs_rt_j_page4": {
+   "bytes": 2808,
+   "instructions": 589,
+   "engine": "JUNCTION"
+  },
+  "wr_fs_rt_j_hit": {
+   "bytes": 884,
+   "instructions": 193,
+   "engine": "JUNCTION"
+  },
+  "wr_fs_rt_j_metal": {
+   "bytes": 2074,
+   "instructions": 455,
+   "engine": "JUNCTION"
+  },
+  "wr_fs_rt_j_snoise": {
+   "bytes": 362,
+   "instructions": 72,
+   "engine": "JUNCTION"
+  },
+  "wr_fs_rt_j_hands": {
+   "bytes": 742,
+   "instructions": 153,
+   "engine": "JUNCTION"
+  },
+  "wr_fs_rt_j_plunk": {
+   "bytes": 868,
+   "instructions": 177,
+   "engine": "JUNCTION"
+  },
+  "wr_fs_rt_j_mk": {
+   "bytes": 84,
+   "instructions": 17,
+   "engine": "JUNCTION"
+  },
+  "wr_fs_rt_j_hat": {
+   "bytes": 1622,
+   "instructions": 346,
+   "engine": "JUNCTION"
+  },
+  "wr_fs_rt_j_hband": {
+   "bytes": 312,
+   "instructions": 64,
+   "engine": "JUNCTION"
+  },
+  "wr_fs_rt_j_hbursts": {
+   "bytes": 438,
+   "instructions": 88,
+   "engine": "JUNCTION"
+  },
+  "wr_fs_rt_c_render": {
+   "bytes": 2516,
+   "instructions": 535,
+   "engine": "CONTOUR"
+  },
+  "wr_fs_rt_c_s0": {
+   "bytes": 94,
+   "instructions": 21,
+   "engine": "CONTOUR"
+  },
+  "wr_fs_rt_c_s1": {
+   "bytes": 94,
+   "instructions": 22,
+   "engine": "CONTOUR"
+  },
+  "wr_fs_rt_c_s2": {
+   "bytes": 134,
+   "instructions": 29,
+   "engine": "CONTOUR"
+  },
+  "wr_fs_rt_c_s3": {
+   "bytes": 86,
+   "instructions": 17,
+   "engine": "CONTOUR"
+  },
+  "wr_fs_rt_c_s4": {
+   "bytes": 94,
+   "instructions": 20,
+   "engine": "CONTOUR"
+  },
+  "wr_fs_rt_c_s5": {
+   "bytes": 138,
+   "instructions": 31,
+   "engine": "CONTOUR"
+  },
+  "wr_fs_rt_c_s6": {
+   "bytes": 70,
+   "instructions": 15,
+   "engine": "CONTOUR"
+  },
+  "wr_fs_rt_c_s7": {
+   "bytes": 214,
+   "instructions": 47,
+   "engine": "CONTOUR"
+  },
+  "wr_fs_rt_st_on": {
+   "bytes": 1230,
+   "instructions": 270,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_st_render": {
+   "bytes": 4492,
+   "instructions": 997,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_st_tick": {
+   "bytes": 1546,
+   "instructions": 383,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_st_sat": {
+   "bytes": 180,
+   "instructions": 35,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_sp_render": {
+   "bytes": 1566,
+   "instructions": 334,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_sp_tick": {
+   "bytes": 960,
+   "instructions": 219,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_sp_event": {
+   "bytes": 124,
+   "instructions": 30,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_sp_tonal": {
+   "bytes": 1404,
+   "instructions": 305,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_cn_render": {
+   "bytes": 796,
+   "instructions": 179,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_ch_render": {
+   "bytes": 1264,
+   "instructions": 281,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_rt_ch_block": {
+   "bytes": 1006,
+   "instructions": 238,
+   "engine": "FASCIA / the walk"
+  },
+  "wr_fs_sub_half": {
+   "bytes": 48,
+   "instructions": 12,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_fpw": {
+   "bytes": 60,
+   "instructions": 15,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_fpo": {
+   "bytes": 38,
+   "instructions": 11,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_gbefore2": {
+   "bytes": 1216,
+   "instructions": 272,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_gafters": {
+   "bytes": 1258,
+   "instructions": 290,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_o_exp2": {
+   "bytes": 156,
+   "instructions": 43,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_obi": {
+   "bytes": 70,
+   "instructions": 19,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_fl": {
+   "bytes": 36,
+   "instructions": 9,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_exp2": {
+   "bytes": 130,
+   "instructions": 36,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_tanh": {
+   "bytes": 178,
+   "instructions": 46,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_fdl": {
+   "bytes": 78,
+   "instructions": 17,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_vgauss": {
+   "bytes": 144,
+   "instructions": 39,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_recip": {
+   "bytes": 60,
+   "instructions": 16,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_cosp": {
+   "bytes": 70,
+   "instructions": 20,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_sinp": {
+   "bytes": 64,
+   "instructions": 18,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_rsqrt": {
+   "bytes": 82,
+   "instructions": 22,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_vu01": {
+   "bytes": 76,
+   "instructions": 20,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_frac": {
+   "bytes": 44,
+   "instructions": 13,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_tab": {
+   "bytes": 92,
+   "instructions": 24,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_vbi": {
+   "bytes": 70,
+   "instructions": 19,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_expm1": {
+   "bytes": 68,
+   "instructions": 20,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_ggauss": {
+   "bytes": 144,
+   "instructions": 39,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_gu01": {
+   "bytes": 76,
+   "instructions": 20,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_gbi": {
+   "bytes": 70,
+   "instructions": 19,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_o_sint": {
+   "bytes": 162,
+   "instructions": 43,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_ojb": {
+   "bytes": 70,
+   "instructions": 19,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_o_sqrt": {
+   "bytes": 254,
+   "instructions": 64,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_o_sinf": {
+   "bytes": 200,
+   "instructions": 52,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_okb": {
+   "bytes": 70,
+   "instructions": 19,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_sb1": {
+   "bytes": 70,
+   "instructions": 19,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_s_log2": {
+   "bytes": 216,
+   "instructions": 57,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_sb2": {
+   "bytes": 70,
+   "instructions": 19,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_lnz": {
+   "bytes": 76,
+   "instructions": 20,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_lrg": {
+   "bytes": 76,
+   "instructions": 20,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_jbm": {
+   "bytes": 74,
+   "instructions": 19,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_tnb": {
+   "bytes": 70,
+   "instructions": 19,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_tnu": {
+   "bytes": 76,
+   "instructions": 20,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_tbi": {
+   "bytes": 70,
+   "instructions": 19,
+   "engine": "shared helpers"
+  },
+  "wr_fs_sub_sbi": {
+   "bytes": 70,
+   "instructions": 19,
+   "engine": "shared helpers"
+  }
+ },
+ "engines": {
+  "FASCIA / the walk": 51812,
+  "SILT": 31606,
+  "LIGATURE": 26004,
+  "JUNCTION": 21304,
+  "ORGAN": 13358,
+  "shared helpers": 5952,
+  "CONTOUR": 4406,
+  "CHORUS": 3580,
+  "CONTACT": 1754,
+  "SPALL": 1030,
+  "STRATA": 818
+ }
+}
