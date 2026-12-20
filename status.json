@@ -1,19 +1,16 @@
 {
- "updated": "2026-12-20T17:05:13+00:00",
- "note": "Gating on the owner's laptop runner (v0.62-t5, source ec1ebba).",
+ "updated": "2026-12-20T17:53:39+00:00",
+ "note": "Gating on the owner's laptop runner (v0.62-t6, source 946dac1).",
  "gates": [
   {
-   "label": "v0.62-t5 \u00b7 full gate (laptop)",
-   "done": 2,
+   "label": "v0.62-t6 \u00b7 full gate (laptop)",
+   "done": 0,
    "total": 75,
-   "frac": 0.027,
-   "status": "running: gen_fascia_asm",
+   "frac": 0.0,
+   "status": "running: setting up",
    "state": "run",
-   "last": [
-    "preflight: bootstrap/updater/meta/Outbox untouched, signature, DSP size",
-    "ColdFire code current: src/dnfw/mods/waverider_code.json matches csrc/ and the composer ()"
-   ],
-   "log_written": "12:05"
+   "last": [],
+   "log_written": "12:53"
   }
  ]
 }
