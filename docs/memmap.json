@@ -223,9 +223,10 @@
    "name": "stock's output page word DM(0x268a38)",
    "owners": [
     "page_slip",
-    "stock"
+    "stock",
+    "smp"
    ],
-   "why": "RIFT 0.62-t3 (DN2 mk2 v1.06's F28, its stability audit): page_slip.asm flips it on a skipped pass of the audio task's loop, as a block that ran would; stock's block flips and reads it"
+   "why": "RIFT 0.62-t3 (DN2 mk2 v1.06's F28, its stability audit): page_slip.asm flips it on a skipped pass of the audio task's loop, as a block that ran would; stock's block flips and reads it; smp reads it (tdm_rx, tdm_tx: which TDM page the link reads and writes this block, sampler.machines.TDM_PAGE, since v0.16) and must see the page page_slip keeps right (0.62-t4's gate: the share as traced)"
   },
   {
    "lo": "0x200a5814",
