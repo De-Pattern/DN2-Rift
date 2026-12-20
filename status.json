@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20T04:33:47+00:00",
+ "updated": "2026-12-20T04:35:58+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t4, source 306447c).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 63,
    "total": 75,
    "frac": 0.84,
-   "status": "running: coupled_flexlag",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "THRES on both processors (coupled): 2/2 checks: on the ColdFire and the DSP together, a -34 dB tone on ",
@@ -15,7 +15,7 @@
     "FLEX: a recorder trig's take played by a note, on both processors (coupled): on the ColdFire and the DS",
     "FLEX buffers played by a ONESHOT track, on both processors (coupled): on the ColdFire and the DSP toget"
    ],
-   "log_written": "23:32"
+   "log_written": "23:35"
   }
  ]
 }
