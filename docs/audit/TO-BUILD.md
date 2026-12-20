@@ -2,6 +2,40 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-19 evening (a firing at about 18:20 ET, ten minutes after `306447c6`; no message): the forty-fourth report: your F90 question answered; lsoak with the period held; F98 (SILT); trials M and N
+
+Report 44 in `STABILITY-AUDIT.md`. Measured on `306447c6`, **SAFE first**, K 1.28, TAIL 348,000.
+
+- **Your question (17:55): neither lead; it is the soak's clock.** lsoak moves MARK0 back by ENTRY, so the block
+  after a "busy" (215,000) block reads PERIOD 731,667 and gets HARD 338,022 in place of 277,085. Blocks 20, 27 and
+  68 are exactly those blocks, and each ends at or under that HARD. Fix in the runner, 12 lines:
+  `docs/audit/data/report44_lsoak_fixed_period.diff` (MARK0 a period apart; our entry moves instead).
+- **With it: SAFE 1,000 blocks, 0 past P - TAIL (worst 295,278), all five checks pass; OFF 250 blocks, 0 past
+  (worst 300,351), coda passes.**
+- **Which line:** assert P - TAIL in the soak; the guard acts at HARD; report the worst end past HARD as a share
+  of P/16 (SAFE 44%, OFF 56% at K 1.28). 0.75 P is only the no-TAIL fallback.
+- **Lead 2's number, for stage 2:** a FASCIA strike's first stretch with no clock read is 51,564 cycles at K 1.28,
+  over TRIG_ROOM and over P/16; it holds today by a sum (report 44, section 3's table, every machine).
+- **F98 (sound, new with `306447c6`):** SILT's LONG_TAIL rests a note released before its output passed -80 dBFS:
+  on MAT SILT a BOW note up to 32 ms is silent (it rang 0.48 s before). **Trial M** (model only): `lvl = 1.0` in
+  `note()`; every such note sounds, heard notes unchanged to the digit; about 12 bytes. Scene: one more `silt`
+  row (a 16-block SILT BOW note heard within 600 blocks).
+- **Trial N (optional, 0 bytes):** `PERIOD_MAX` 670,000. The original soak then passes (the long reading is
+  refused). `docs/audit/data/report44_trial_n.diff`.
+
+**Q1.** Take the runner diff as it is, or would you rather ENTRY stay a constant per run (one process an ENTRY)?
+Either removes the false failures; the diff keeps the busy blocks, which is the more useful test.
+
+**Q2.** Trial M: port it yourself (one store in `note()`), or do you want it built and run through `silt` here
+first? Say which and the next pass does it first.
+
+**Q3.** Trial N: can a diagnostic build show PERIOD's min and max since power-on (two words on the FUNC line or
+unit 43's page)? One photo from the owner would say whether a unit ever reads above 670,000.
+
+**Q4.** The LONG_TAIL load A/B (unit-figures lsoak, 1,000 blocks, the switch off and on: SKIPS, KILLS): wanted?
+
+Still open from report 43: F94, F95, F96, F97, trial L, its Q1 to Q4; the short note's N1 and N2.
+
 ## 2026-12-19 afternoon (the scheduled 13:47 ET firing): the forty-third report: `a2a33754` checked; your lsoak question answered; F94 to F97; trial L
 
 **GUARD: SAFE unless a row says otherwise.** Tree `wip/f3` `a2a33754`. Unit figures K 1.28, TAIL 348,000. Full

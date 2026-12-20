@@ -1,0 +1,26 @@
+diff --git a/csrc/waverider/sharc/perc.asm b/csrc/waverider/sharc/perc.asm
+index a0ebdbca..38366c77 100644
+--- a/csrc/waverider/sharc/perc.asm
++++ b/csrc/waverider/sharc/perc.asm
+@@ -3112,7 +3112,7 @@ wr_pk_else_409.:
+       R10 = 0x927c0;
+       COMP(R9, R10);
+       IF LT JUMP 0xbdb8a0;                   // -> wr_pk_gkeep_410.
+-      R10 = 0xb2f48;
++      R10 = 0xa3930;
+       COMP(R9, R10);
+       IF GT JUMP 0xbdb8a0;                   // -> wr_pk_gkeep_410.
+       DM(0x2de010) = R9;
+diff --git a/src/dnfw/perc/guard.py b/src/dnfw/perc/guard.py
+index 1562a893..88ba0eaa 100644
+--- a/src/dnfw/perc/guard.py
++++ b/src/dnfw/perc/guard.py
+@@ -338,7 +338,7 @@ COST_CAP = 200_000               # RIFT: a slot's cost word read as this at most
+ # frame and the next blocks ran over. True: a reading outside 0.9..1.1 of the frame (666,667 cycles) is a late block,
+ # not a new length; the last good one is kept. False: v0.27..0.62-t2's band, 300,000..3,000,000
+ PERIOD_BAND = True
+-PERIOD_MIN, PERIOD_MAX = (600_000, 733_000) if PERIOD_BAND else (300_000, 3_000_000)
++PERIOD_MIN, PERIOD_MAX = (600_000, 670_000) if PERIOD_BAND else (300_000, 3_000_000)
+ 
+ 
+ def keep_triggers(p, trig_word: int) -> None:

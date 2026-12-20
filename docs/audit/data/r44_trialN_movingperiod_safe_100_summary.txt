@@ -1,0 +1,29 @@
+step 3lsoak: the long soak (stabilization plan; not a gate step): every walk machine and a stock one at random, LSOAK_BLOCKS blocks at K LSOAK_K, chunked: returns, finite, nothing wiped, every block inside the frame; at K 1 every voice its model
+    lsoak K 1.28 seed 1: 100/100 blocks, 145 s; mismatches 640 track-blocks differ (excused or not) nonfinite 0 worst end 294184 over 0 blown 0 kills 7 skips 733
+    lsoak coda (ENTRY 100,000, K 1): every RIFT track struck once: heard {0: True, 1: True, 2: True, 3: True, 4: True, 5: True, 7: True, 8: True, 9: True, 10: True, 11: True, 12: True, 13: True, 14: True, 15: True}
+  PASS  all 100 blocks return
+  PASS  every output sample finite
+  PASS  nothing wiped (BLOWN_COUNT 0)
+  PASS  our voices end inside the frame on every block (worst 294184 of 318667)
+  PASS  the coda: after the soak, every RIFT track struck in a calm frame is heard within 3 blocks
+  PASS  all 100 blocks return
+  PASS  every output sample finite
+  PASS  nothing wiped (BLOWN_COUNT 0)
+  PASS  our voices end inside the frame on every block (worst 294184 of 318667)
+  PASS  the coda: after the soak, every RIFT track struck in a calm frame is heard within 3 blocks
+  PASS  (351 s; report: out/waverider/m5_report.json)
+clock sites seen: {('smp', 1832, ''): 4, ('smp', 5813, 'v0.32: our voices are done'): 4, ('fascia', 42288, ''): 58, ('fascia', 42636, ''): 14, ('fascia', 5938, 'v0.32: our voices are done'): 4, ('fascia', 23372, 'the deadline'): 3}
+blocks read: 4; PERIOD values: [601667]; HARD values: [216147]
+our part's end past HARD: 3 blocks; past P - TAIL: 1
+  block 26: ends 262225, +46078 against HARD 216147, +8474 against the line
+  block 27: ends 228195, +12048 against HARD 216147, -25472 against the line
+  block 20: ends 216781, +634 against HARD 216147, -36886 against the line
+  block 68: ends 213011, -3136 against HARD 216147, -40656 against the line
+voice spans by GSTAMP: count | longest span | longest stretch with no clock read (first / any / last) | worst end past HARD
+  stamp 1: 1 | 525 | 525 / 525 / 525 | -6337 (block 68, started -6862 from HARD, 0 reads inside)
+  stamp 2: 3 | 12463 | 12463 / 12463 / 12463 | -390 (block 20, started -821 from HARD, 0 reads inside)
+  stamp 3: 2 | 15949 | 14199 / 14199 / 4620 | +9572 (block 27, started -6377 from HARD, 3 reads inside)
+  stamp 5: 1 | 389 | 389 / 389 / 389 | -9240 (block 27, started -9629 from HARD, 0 reads inside)
+  stamp 6: 1 | 409 | 409 / 409 / 409 | -25036 (block 68, started -25445 from HARD, 0 reads inside)
+  stamp 7: 3 | 11511 | 11511 / 11511 / 11511 | -4251 (block 68, started -4684 from HARD, 0 reads inside)
+  stamp 10: 3 | 410 | 410 / 410 / 410 | -24403 (block 20, started -24810 from HARD, 0 reads inside)

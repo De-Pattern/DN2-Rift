@@ -8930,3 +8930,257 @@ walk reaches the slot about 34,700 cycles after ENTRY).**
 - Findings F1 to F97. Undecided: F94, F95, F96, F97; report 40's trial I (deferred by you on D1).
 - **Next pass:** whatever answers this; F96's fade as a model trial with renders if you want it tried; the
   fresh-eyes switches on `wip/f3` with `audit_strikecut.py --kind`; then direction 4.
+
+# Forty-fourth report, 2026-12-19 evening (a firing at about 18:20 ET, ten minutes after `306447c6`; no message reached the session): your F90 question answered (the over-line strike blocks are the soak's own clock, not the guard: neither lead); lsoak at the unit's figures with the period held, SAFE and OFF; F98 (SILT's new release rests a short note before it is heard); trials M and N
+
+Measured on **`306447c6`** (`perf/engines` and `wip/f3`, the same commit). **GUARD is named on every table; SAFE
+first.** K 1.28, TAIL 348,000 (poked), ENTRY as `LSOAK_UNIT` draws it. Nothing built for a unit; nothing of the
+scratch trees committed but two diffs.
+
+## 0. In short
+
+- **Your question (TAKEN-stability, 17:55): neither lead.** Blocks 20, 27 and 68 are each the block after a
+  "busy" block. The soak models ENTRY by moving MARK0 back from the block's base, so when ENTRY changes between
+  two blocks the guard reads a different frame length: **PERIOD 731,667 on blocks 20, 27 and 68** (and 601,667 on
+  the busy block before each). LIMIT and HARD follow the period: **HARD 338,022 on those blocks, where the unit's
+  is 277,085.** Every one of the three ends at or under that HARD (325,191; 339,926 = HARD + 1,904; 338,883). The
+  guard held the line it was given; the line was 60,937 too high. A harness limit, and partly mine: F90's fix 1
+  said "ENTRY drawn per chunk with a busy block now and then" and did not say how MARK0 should move.
+- **With the period held at P whatever ENTRY is** (`report44_lsoak_fixed_period.diff`, 12 lines of
+  `step_lsoak`): seed 1, **SAFE, 1,000 blocks: 0 blocks past P - TAIL, worst end 295,278, all five checks pass**
+  (the coda included). **OFF, 250 blocks: 0 past the line, worst 300,351**, KILLS 97 (SAFE: 10 in the same 250).
+- **Which line: both, for different jobs.** HARD (P - TAIL - P/16) is where the guard and the deadlines act;
+  P - TAIL is what the soak should assert. The P/16 between them (41,667) is the room for what runs after a cut.
+  Measured use of it at K 1.28: SAFE 18,193 (44%), OFF 23,266 (56%). The 0.75 P is only HARD's fallback when no
+  TAIL was ever read; with TAIL poked it is never the line.
+- **Your lead 2 is real as a number, and inside the margin:** a FASCIA strike's longest stretch with no clock
+  read is **51,564 cycles at K 1.28** (its first: the strike's setup), more than TRIG_ROOM (40,000) and more than
+  P/16. With TRIG_ROOM it can pass HARD by 11,564 before its first check; the worst FASCIA end seen is HARD +
+  11,807 (SAFE) and + 18,086 (OFF). It holds at K 1.28; by proportion the margin is used up near K 2.3 (OFF). Section 3's table.
+- **F98 (sound; new with `306447c6`; the model, so every setting).** SILT's new rest test reads only the output's
+  follower. A note released before its output has passed -80 dBFS rests on the note-off's block and is never
+  heard: on the SILT material a BOW, TREMO or GLISS note up to **32 ms**, STACC and SPICC 21 ms, SCRAPE and QUAKE
+  11 ms; SKIN and FLUID 2 to 3 ms; FIBER 1 ms on six gestures. Before `306447c6` each of these rang for 0.48 s.
+  **Trial M (model only): the follower seeded with 1.0 at the note** makes every one of them sound (SILT BOW,
+  0.7 ms note: peak 0 -> 0.011; 32 ms: 0.0001 -> 0.041), and changes nothing where the note was already heard.
+  One constant and one store in `note()`; about 12 bytes of fascia.asm's 958 free. Not built as DSP code here.
+- **Trial N (optional; 0 bytes; a question more than a finding).** The original soak was by accident a poke test
+  of F64's band: a period read 9.75% long (731,667, inside 600,000..733,000) is taken, and the block ends 21,259
+  past the true line. With `PERIOD_MAX` 670,000 the original moving-period soak passes its frame check on the
+  same 100 blocks (worst 294,184). Whether a unit ever reads a period 0.5% to 10% long is the open question.
+- No unit risk. No message to the owner.
+
+## 1. Checked (a)
+
+| commit | what | how checked, `306447c6` | result |
+|---|---|---|---|
+| `e9866b7d` | lsoak: F90's unit flavour (`LSOAK_UNIT`, `LSOAK_GMODE`, the coda) | read; run 100 and 1,000 blocks | as F90 asked, but for the period (section 2). The coda does what fix 2 said: 64 calm blocks, every RIFT track struck 4 blocks apart, heard within 3. It passed on every run here, SAFE and OFF, after histories with most slots stolen and left out 40 to 200 blocks in a row |
+| `d38ed9e5`, `a4cab894` | lsoak names each block past the line | read; its lines reproduced (blocks 20, 27, 68, the same ends as your table but block 20: 325,191 here on `306447c6`, 325,153 on `e9866b7d`) | right |
+| `b8fc2d93` | TAKEN: the two leads, a question to me | section 2 | answered |
+| `306447c6` | SILT: LONG_TAIL, TUNE_MOD, GLISS_CENTRE | the model read and run (CPython); the DSP side read only | **F98** (section 5). TUNE and GLISS: nothing against them by reading (the clamp is 4..124 semitones before the offset, the word read each block; at 0x4000 it adds +0.0) |
+| `fad7dd88`, `c28cddac` | `rstrtplay` (Q-R-29), 0.62-t4's VERSION | not checked: ColdFire steps, no ColdFire bench built this pass | |
+
+## 2. The question (b): which lead, and which line
+
+**What the soak does** (`step_lsoak`, `at_perc`): `MARK0 = base - ENTRY`, `base = (b + 1) x P`. ENTRY is one of
+120,000 / 150,000 / 170,000 / 185,000 for a chunk, and 215,000 on 2% of blocks. `guard.entry` takes the frame's
+length as MARK0 less the last MARK0. So going into a busy block the length reads P - 65,000 (from 150,000), and
+coming out of it P + 65,000. Both are inside `PERIOD_BAND` (600,000..733,000), so both are taken, and `tail_limit`
+builds LIMIT and HARD on them.
+
+Read as the walk begins, original soak, **GUARD SAFE**, `306447c6`, seed 1
+(`scripts/audit_lsoak_over.py`; `data/r44_lsoak_unit_306447c6_safe_seed1_blocks20_26_27_68_trace.log`):
+
+| block | ENTRY | PERIOD read | LIMIT | HARD | our part ends | against that HARD | against P - TAIL (318,667) |
+|---|---|---|---|---|---|---|---|
+| 26 (busy) | 215,000 | **601,667** | 178,543 | 216,147 | 262,164 (walk began at 255,693: everything left out) | | inside |
+| 20 | 150,000 | **731,667** | 292,293 | **338,022** | 325,191 | -12,831 | **+6,524** |
+| 27 | 150,000 | **731,667** | 292,293 | **338,022** | 339,926 | +1,904 | **+21,259** |
+| 68 | 150,000 | **731,667** | 292,293 | **338,022** | 338,883 | +861 | **+20,216** |
+| a unit's, P 666,667 | | 666,667 | 235,418 | 277,085 | | | |
+
+Block 27, clock read by clock read: the FASCIA strike on track 11 (a kept strike: left out five blocks, the
+slot's first FASCIA strike, STRIKE record 0) begins at 192,522; its first deadline read is at 228,986, **36,464
+cycles in**; about 60 reads follow, 1,000 to 3,700 apart, the last at 293,464, none past HARD 338,022, so it is not
+cut; it ends at 297,776. Then ORGAN, SPALL, SPALL are entered (each fits under 338,022) and the rest left out;
+the part ends at 339,926.
+
+- **Lead 1 (FKEPT_HALF): no.** The strike was asked against a HARD 60,937 above the unit's and fitted under it.
+  On the same block with the period right (below) the same kept strike is **left out again** (kept; the block
+  ends at 274,483): half its floor did not let it in.
+- **Lead 2 (the setup before the first read): no for these blocks**, the strike's reads never came near its HARD.
+  But the stretch is real: section 3.
+
+**The fix is in the runner** (0 DSP bytes; `data/report44_lsoak_fixed_period.diff`, tried in a scratch tree):
+keep MARK0 one period apart and move our entry instead: `base = (b + 1) x P + ENTRY` in both hooks, `MARK0 =
+base - ENTRY`, PREV on block 0 one P before that. `OURS_END - MARK0` is ENTRY + K x instructions as before. The
+diff keeps the old behaviour under `LSOAK_FIXED_PERIOD=0`.
+
+**Which line.** As the guard is written (`tail_limit`): LIMIT = P - TAIL - P/8 is where expectations are
+tested, HARD = P - TAIL - P/16 is where strikes are tested and voices cut, and the stock's tail, held at its
+peak, still fits if our part ends by P - TAIL. So:
+
+- the soak's assertion stays **P - TAIL** (a block past it is a frame at risk; a block past HARD is not);
+- the soak should also **report the worst end past HARD** as a share of P/16: that is the number that says how
+  much of the margin a cut uses, and it scales with K (the table script prints it);
+- 0.75 P (HARD with no TAIL read) is not the line when TAIL is poked. If you want the no-TAIL case soaked too,
+  that is a third flavour (TAIL 0, the check against P less the tail you believe a unit has), not this one.
+
+## 3. lsoak at the unit's figures with the period held: SAFE, then OFF
+
+`306447c6` + the runner diff only; seed 1; K 1.28; TAIL 348,000; every block's PERIOD read 666,667, LIMIT
+235,418, HARD 277,085 (`data/r44_fixp_*_summary.txt`; `scripts/audit_lsoak_over_table.py` makes the tables from
+the trace).
+
+| | **GUARD SAFE**, 1,000 blocks | **GUARD OFF**, 250 blocks |
+|---|---|---|
+| all blocks return / finite / BLOWN 0 | pass | pass |
+| blocks past P - TAIL (318,667) | **0** | **0** |
+| worst end of our part | 295,278 (block 773) | 300,351 (block 85) |
+| blocks ending past HARD | 205 | 102 |
+| worst end past HARD, share of P/16 | +18,193, 44% | +23,266, 56% |
+| KILLS / SKIPS | 26 / 9,563 | 97 / 2,797 |
+| the coda (every RIFT track heard within 3 blocks) | pass (13 tracks) | pass (15 tracks) |
+
+OFF was run 250 blocks, not 1,000 (time); SAFE's first 250 for comparison: worst 294,285, KILLS 10, SKIPS 1,828.
+
+Per machine, the voice spans in those runs (the guard's read before a voice to its read after; K 1.28):
+
+| machine (stamp) | spans, SAFE | longest span | longest stretch with no clock read: first / any / last | worst end past HARD, SAFE | OFF |
+|---|---|---|---|---|---|
+| FASCIA (1) | 240 | 95,790 | **51,564** / 51,564 / 7,304 | +11,807 | +18,086 |
+| ORGAN (2) | 499 | 13,995 | whole span (no read inside) | under | under |
+| SILT (3) | 521 | 32,986 | 15,120 / 15,120 / 6,632 | +7,697 | under |
+| LIGATURE (4) | 254 | 36,782 | whole span | under | under |
+| JUNCTION (5) | 870 | 46,248 | 19,409 / 19,409 / 4,412 | under | +1,845 |
+| CONTOUR (6) | 666 | 16,898 | whole span | under | under |
+| SPALL (7) | 1,041 | 11,655 | whole span | under | under |
+| STRATA (10) | 698 | 34,671 | whole span | under | under |
+
+What it says for the budget's stage 2 (direction 1):
+
+- The five machines with no deadline of their own all cost less than P/16 a block at K 1.28 (LIGATURE 36,782 and
+  STRATA 34,671 are the nearest), so one of them entered just under HARD still ends inside the line. At K 1.5
+  LIGATURE's 43,100 would not. They are tested against HARD with WHOLE grown by a quarter, which is what keeps
+  them under: no span of theirs ended past HARD in 1,250 blocks.
+- FASCIA is the only machine whose unchecked stretch (51,564, a strike's first) is longer than both TRIG_ROOM and
+  P/16. Today's rule holds by a sum: begin no later than HARD - 40,000, first read by HARD + 11,564, the fade and
+  the walk's remainder about 7,300 + 6,400. **If stage 2 keeps one number from this table, keep "FASCIA strike
+  setup 51,564 at K 1.28" as the room a strike needs before HARD** (TRIG_ROOM for FASCIA = its setup stretch, as
+  SILT has its own 30,000), or put one `dl_now()` in the middle of the setup. Not tried here; `fascia.asm` has
+  958 bytes.
+- OFF leans on the deadline (97 voices cut in 250 blocks against SAFE's 10) and uses a quarter more of the margin.
+
+## 4. Trial N (optional): the period band's upper end at 670,000 (scratch tree `rift2` at `306447c6`; `data/report44_trial_n.diff`; nothing committed but the diff)
+
+F64's band (your `PERIOD_BAND`, DN2 mk2's F30) refuses a reading outside 0.9 to 1.1 of the frame. Inside it a long
+reading is still taken, and section 2 is what a +9.75% reading costs: one block with every line 60,937 higher,
+ending up to 21,259 past the true P - TAIL. The frame cannot be longer than the audio clock makes it, so a long
+reading is always a late start, never a longer frame.
+
+`PERIOD_MIN, PERIOD_MAX = 600_000, 670_000`: one literal in `perc.asm` (0xb2f48 -> 0xa3930), **0 bytes**, perc
+10,672 B. On the ORIGINAL soak (`LSOAK_FIXED_PERIOD=0`, the moving MARK0), **GUARD SAFE**, seed 1, 100 blocks:
+
+| `306447c6`, SAFE, original soak | blocks past P - TAIL | worst end | blocks 20 / 27 / 68 read PERIOD |
+|---|---|---|---|
+| as it is | 3 | 339,926 | 731,667 |
+| trial N | **0** | 294,184 | 601,667 (the long reading refused; the busy block's short one kept one block more) |
+
+Its cost shows in the last cell: after a short reading the next good one is the long one, refused, so the short
+period (and its stricter lines) lasts one block longer. Safe side, one block.
+
+**Why this is a question and not a finding:** I have no evidence a unit reads a period between 670,000 and
+733,000. It would take a block that starts 0.5% to 10% late and is not followed by a short one. The FUNC line
+does not show PERIOD. If you can put PERIOD's min and max since power-on on a diagnostic unit (two words), one
+photo from the owner settles it; until then N is free insurance, and the runner fix of section 2 is needed
+either way so that the soak tests the guard and not the band.
+
+## F98. SILT's long release rests a short note before it has sounded. Sound (a note lost: silent); new with `306447c6` (`live.LONG_TAIL`); the model does it, so every GUARD setting and every K
+
+**What the code does** (`silt/live.py`, `Voice.block`; `silt/program.py` 1626 to 1655): with LONG_TAIL the voice
+rests when `not gate and lvl < REST_LVL`, `lvl = max(out^2, lvl x 0.999)` a sample, `lvl` 0 on a fresh voice.
+Nothing else is asked. A note whose output has not yet reached -80 dBFS when its note-off comes has `lvl` under
+1e-8 on that block, and rests there. Before, the rest was on the release ramp's level (0.48 s after the
+note-off), so the body had that long to speak.
+
+**Smallest reproduction** (model only, CPython, no DSP run: `scripts/audit_silt_short_notes.py`, 3 minutes; a
+fresh `SlotVoice`, note 60, velocity 100, default knobs but MAT and GEST; the note starts at block 24 after the
+lines clear; the longest note that is rested within 6 blocks of its note-off):
+
+| material | gestures | longest note rested at once, `306447c6` | the same note before (LONG_TAIL off): peak, rested after |
+|---|---|---|---|
+| SILT | BOW, TREMO, GLISS | **32 ms** (48 blocks) | 0.0059 / 0.0027 / 0.0059, 0.48 s |
+| SILT | STACC, SPICC | 21 ms | 0.0048, 0.48 s |
+| SILT | SCRAPE, QUAKE | 11 ms | 0.0084, 0.48 s |
+| SILT | SWELL | 64 ms and more | 0.00004 (as good as silent before too) |
+| SILT | LEGNO, FRACT | none | |
+| SKIN | all ten | 2.0 to 2.7 ms | 0.004 to 0.13 |
+| FLUID | all ten | 2.7 ms | 0.002 to 0.14 |
+| FIBER | SCRAPE, STACC, SPICC 0.7 ms; TREMO, SWELL, QUAKE 1.3 ms | | 0.002 to 0.013 |
+| FIBER | BOW, LEGNO, GLISS, FRACT | none | |
+
+32 ms is a trig a quarter of a step long at 120 BPM, or a quick tap on a keyboard. On SILT's own material,
+with the default gesture, that note is now silent; with the release it was given today it would be the loudest
+it has ever been (the trial's column below).
+
+**Fix, trial M (model only; `scripts/audit_silt_seed_trial.py`, `data/r44_silt_trial_m_model.txt`):** seed the
+follower at the note, `lvl = 1.0` in `note()`. The follower then takes 18,400 samples (0.38 s) to fall under
+REST_LVL by itself, so no note can rest sooner than 0.38 s after it began, and any output above -80 dBFS takes
+over from there. The voice's life stays bounded (the 1.5 s fade).
+
+| LONG_TAIL on, a note of | `306447c6`: peak, rests | seeded: peak, rests |
+|---|---|---|
+| SILT BOW 0.7 ms | 0.00000, at once | 0.011, after more than 2 s |
+| SILT BOW 10.7 ms | 0.00003, at once | 0.040, after more than 2 s |
+| SILT BOW 32 ms | 0.0001, at once | 0.041, after more than 2 s |
+| SILT STACC 10.7 ms | 0.00004, at once | 0.040, after more than 2 s |
+| SKIN STACC 0.7 ms | 0.00003, at once | 0.044, 573 ms after the note-off |
+| FLUID FRACT 2.7 ms | 0.00000, at once | 0.44, 1,025 ms |
+| FIBER SWELL 0.7 ms | 0.00002, at once | 0.0125, 625 ms |
+| SILT SWELL 32 ms | 0.00002, at once | 0.00003, 351 ms (a swell that short has nothing to ring) |
+| any note that was heard (seven rows run) | | **the same peak and the same rest, to the digit** |
+
+**DSP cost:** `note()` runs before `block()` copies `V("lvl")` into the block's word (line 1626), so the store
+goes to the voice's word: one float constant and one store, about 12 bytes of `fascia.asm` (161,602 of 162,560).
+**Not built or run as DSP code here**, so the model's equality with the DSP on it is yours to run (`silt`).
+**The scene that would hold it:** `silt` with one more row: a 16-block note on MAT SILT, GEST BOW, heard (peak
+over 1e-3) within 600 blocks of its note-off; with the seed off it fails.
+
+Two smaller things seen beside it, no finding:
+
+- **Before and after `306447c6` alike:** a note-off that comes while a fresh slot's lines are still clearing (the
+  first 24 blocks, 16 ms, of a slot's first SILT note) gives silence. Only a slot's first note, only under 16 ms.
+- **The load side of the long release** (not measured): a released SILT-material voice now runs about 10 s
+  where it ran 0.48 s, and its own AMP envelope may have closed long before. Under load those are the voices
+  STEAL_RELEASED takes first, which is the right order. What I have not measured is how much more often the
+  guard acts on a twelve-track project with two or three SILT tracks ringing all the time. `sstress`'s 0.628 ->
+  0.631 is one voice's cost a block, not that. A unit-figures lsoak A/B with `LONG_TAIL` off and on (SKIPS and
+  KILLS over 1,000 blocks) would say; next pass if you want it.
+
+## 6. Standing asks, limits, next
+
+- **My own earlier statements, corrected.** F90's fix 1 (report 39) did not say that MARK0 must stay a period
+  apart when ENTRY varies; the port did the natural thing and the soak failed on its own clock. And this pass's
+  tool first printed block numbers four too high (it counted dispatches, the runner's init included); caught on
+  the first run against lsoak's own line and fixed before any table (the tool now takes the block from lsoak's
+  frame builder).
+- **Slips this pass, said plainly.** Twice I started a run while the one before was still in its coda (two
+  runners at once for a few minutes, 5.2 GB of 8; one log overwritten and rerun). No result here comes from an
+  overlapped run. In this container a background job only moves while a command runs, which I had forgotten.
+- **Harness limits.** ENTRY is a number, not stock code; the clock is K x instructions; TAIL is poked. The table
+  tool's "ty" column (the frame's machine word) does not match the stamps and is not used in any table here.
+  F98 and trial M are the Python model alone: one note, one velocity, default knobs. OFF ran 250 blocks; LOOSE
+  not at all; one seed.
+- **Standing ask 1:** the runner fix is RIFT's own soak. Trial N's band is DN2 mk2's F30 as well: if you take N,
+  it is worth one line to the DN2 mk2 session (same two literals). Nothing drafted until you decide.
+- **Standing ask 2:** the ledger not re-read this pass (the question first); report 43's two rows stand.
+- **Standing ask 3 (S1):** lsoak at the unit's figures ran here 1,000 blocks SAFE (1.3 s a block, 22 minutes)
+  and 250 OFF. What it caught: its own clock (section 2), and with that fixed, nothing past the line.
+- **The bench** was rebuilt (a fresh container): the bundles, selache by cargo, PyPy 3.11.15, the project's five
+  stock files against the manifest; SHARC side only. Scratch worktrees `rift` (`306447c6` + the runner diff) and
+  `rift2` (+ trial N). No helper agents.
+- **Not done:** report 43's "next" (N1 and N2 on `258670ac`, F97 again with STEAL_HELD on); F96's fade; the
+  ColdFire commits; direction 4.
+- Findings F1 to F98. Undecided: F94, F95, F96, F97, F98; trials L, M, N; report 40's trial I (deferred on D1).
+- **Next pass:** whatever answers this; trial M as DSP code if you want it measured before you port it; the
+  LONG_TAIL load A/B; N1 and N2; then direction 4.

@@ -1,0 +1,40 @@
+FIBER BOW   : no note length cut
+FIBER SCRAPE: a note up to 1 blocks (0.7 ms) is rested at once (silent); before: peak 0.00163, rested at block 643
+FIBER STACC : a note up to 1 blocks (0.7 ms) is rested at once (silent); before: peak 0.00471, rested at block 643
+FIBER TREMO : a note up to 2 blocks (1.3 ms) is rested at once (silent); before: peak 0.00178, rested at block 687
+FIBER SPICC : a note up to 1 blocks (0.7 ms) is rested at once (silent); before: peak 0.00552, rested at block 643
+FIBER LEGNO : no note length cut
+FIBER GLISS : no note length cut
+FIBER FRACT : no note length cut
+FIBER SWELL : a note up to 2 blocks (1.3 ms) is rested at once (silent); before: peak 0.01345, rested at block 687
+FIBER QUAKE : a note up to 2 blocks (1.3 ms) is rested at once (silent); before: peak 0.00248, rested at block 687
+SILT  BOW   : a note up to 48 blocks (32.0 ms) is rested at once (silent); before: peak 0.00594, rested at block 791
+SILT  SCRAPE: a note up to 16 blocks (10.7 ms) is rested at once (silent); before: peak 0.00844, rested at block 758
+SILT  STACC : a note up to 32 blocks (21.3 ms) is rested at once (silent); before: peak 0.00482, rested at block 775
+SILT  TREMO : a note up to 48 blocks (32.0 ms) is rested at once (silent); before: peak 0.00272, rested at block 791
+SILT  SPICC : a note up to 32 blocks (21.3 ms) is rested at once (silent); before: peak 0.00480, rested at block 775
+SILT  LEGNO : no note length cut
+SILT  GLISS : a note up to 48 blocks (32.0 ms) is rested at once (silent); before: peak 0.00594, rested at block 791
+SILT  FRACT : no note length cut
+SILT  SWELL : a note up to 96 blocks (64.0 ms) is rested at once (silent); before: peak 0.00004, rested at block 839
+SILT  QUAKE : a note up to 16 blocks (10.7 ms) is rested at once (silent); before: peak 0.00842, rested at block 758
+SKIN  BOW   : a note up to 4 blocks (2.7 ms) is rested at once (silent); before: peak 0.02247, rested at block 722
+SKIN  SCRAPE: a note up to 4 blocks (2.7 ms) is rested at once (silent); before: peak 0.01575, rested at block 722
+SKIN  STACC : a note up to 3 blocks (2.0 ms) is rested at once (silent); before: peak 0.09344, rested at block 708
+SKIN  TREMO : a note up to 3 blocks (2.0 ms) is rested at once (silent); before: peak 0.09324, rested at block 708
+SKIN  SPICC : a note up to 3 blocks (2.0 ms) is rested at once (silent); before: peak 0.09351, rested at block 708
+SKIN  LEGNO : a note up to 3 blocks (2.0 ms) is rested at once (silent); before: peak 0.12005, rested at block 708
+SKIN  GLISS : a note up to 4 blocks (2.7 ms) is rested at once (silent); before: peak 0.02247, rested at block 722
+SKIN  FRACT : a note up to 3 blocks (2.0 ms) is rested at once (silent); before: peak 0.12921, rested at block 708
+SKIN  SWELL : a note up to 4 blocks (2.7 ms) is rested at once (silent); before: peak 0.00357, rested at block 722
+SKIN  QUAKE : a note up to 4 blocks (2.7 ms) is rested at once (silent); before: peak 0.02254, rested at block 722
+FLUID BOW   : a note up to 4 blocks (2.7 ms) is rested at once (silent); before: peak 0.01233, rested at block 722
+FLUID SCRAPE: a note up to 4 blocks (2.7 ms) is rested at once (silent); before: peak 0.00853, rested at block 722
+FLUID STACC : a note up to 4 blocks (2.7 ms) is rested at once (silent); before: peak 0.01603, rested at block 722
+FLUID TREMO : a note up to 4 blocks (2.7 ms) is rested at once (silent); before: peak 0.01208, rested at block 722
+FLUID SPICC : a note up to 4 blocks (2.7 ms) is rested at once (silent); before: peak 0.01726, rested at block 722
+FLUID LEGNO : a note up to 4 blocks (2.7 ms) is rested at once (silent); before: peak 0.11963, rested at block 722
+FLUID GLISS : a note up to 4 blocks (2.7 ms) is rested at once (silent); before: peak 0.01233, rested at block 722
+FLUID FRACT : a note up to 4 blocks (2.7 ms) is rested at once (silent); before: peak 0.14012, rested at block 722
+FLUID SWELL : a note up to 4 blocks (2.7 ms) is rested at once (silent); before: peak 0.00196, rested at block 722
+FLUID QUAKE : a note up to 4 blocks (2.7 ms) is rested at once (silent); before: peak 0.01236, rested at block 722

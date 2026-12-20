@@ -1,0 +1,37 @@
+step 3lsoak: the long soak (stabilization plan; not a gate step): every walk machine and a stock one at random, LSOAK_BLOCKS blocks at K LSOAK_K, chunked: returns, finite, nothing wiped, every block inside the frame; at K 1 every voice its model
+    lsoak K 1.28 seed 1: 250/1000 blocks, 351 s; mismatches 1720 track-blocks differ (excused or not) nonfinite 0 worst end 294285 over 0 blown 0 kills 10 skips 1828
+    lsoak K 1.28 seed 1: 500/1000 blocks, 670 s; mismatches 3892 track-blocks differ (excused or not) nonfinite 0 worst end 294285 over 0 blown 0 kills 14 skips 4319
+    lsoak K 1.28 seed 1: 750/1000 blocks, 995 s; mismatches 6066 track-blocks differ (excused or not) nonfinite 0 worst end 295205 over 0 blown 0 kills 25 skips 6908
+    lsoak K 1.28 seed 1: 1000/1000 blocks, 1303 s; mismatches 8486 track-blocks differ (excused or not) nonfinite 0 worst end 295278 over 0 blown 0 kills 26 skips 9563
+    lsoak coda (ENTRY 100,000, K 1): every RIFT track struck once: heard {1: True, 2: True, 3: True, 4: True, 5: True, 6: True, 7: True, 8: True, 9: True, 10: True, 12: True, 13: True, 14: True}
+  PASS  all 1000 blocks return
+  PASS  every output sample finite
+  PASS  nothing wiped (BLOWN_COUNT 0)
+  PASS  our voices end inside the frame on every block (worst 295278 of 318667)
+  PASS  the coda: after the soak, every RIFT track struck in a calm frame is heard within 3 blocks
+  PASS  all 1000 blocks return
+  PASS  every output sample finite
+  PASS  nothing wiped (BLOWN_COUNT 0)
+  PASS  our voices end inside the frame on every block (worst 295278 of 318667)
+  PASS  the coda: after the soak, every RIFT track struck in a calm frame is heard within 3 blocks
+  PASS  (1486 s; report: out/waverider/m5_report.json)
+clock sites seen: {('smp', 1832, ''): 1000, ('smp', 5813, 'v0.32: our voices are done'): 1000, ('fascia', 42288, ''): 14352, ('fascia', 42636, ''): 4789, ('fascia', 5938, 'v0.32: our voices are done'): 1000, ('fascia', 43168, 'the deadline'): 3615, ('fascia', 23372, 'the deadline'): 471, ('fascia', 33762, 'the deadline'): 472}
+blocks read: 1000; PERIOD values: [666667]; HARD values: [277085]
+our part's end past HARD: 205 blocks; past P - TAIL: 0
+  block 773: ends 295278, +18193 against HARD 277085, -23473 against the line
+  block 500: ends 295205, +18120 against HARD 277085, -23546 against the line
+  block 65: ends 294285, +17200 against HARD 277085, -24466 against the line
+  block 15: ends 293758, +16673 against HARD 277085, -24993 against the line
+  block 74: ends 292606, +15521 against HARD 277085, -26145 against the line
+  block 565: ends 292525, +15440 against HARD 277085, -26226 against the line
+  block 564: ends 292507, +15422 against HARD 277085, -26244 against the line
+  block 636: ends 291674, +14589 against HARD 277085, -27077 against the line
+voice spans by GSTAMP: count | longest span | longest stretch with no clock read (first / any / last) | worst end past HARD
+  stamp 1: 240 | 95790 | 51564 / 51564 / 7304 | +11807 (block 773, started -52283 from HARD, 46 reads inside)
+  stamp 2: 499 | 13995 | 13995 / 13995 / 13995 | -429 (block 735, started -12422 from HARD, 0 reads inside)
+  stamp 3: 521 | 32986 | 15120 / 15120 / 6632 | +7697 (block 253, started -8252 from HARD, 3 reads inside)
+  stamp 4: 254 | 36782 | 36782 / 36782 / 36782 | -362 (block 914, started -3109 from HARD, 0 reads inside)
+  stamp 5: 870 | 46248 | 19409 / 19409 / 4412 | -180 (block 263, started -571 from HARD, 0 reads inside)
+  stamp 6: 666 | 16898 | 16898 / 16898 / 16898 | -65 (block 169, started -16835 from HARD, 0 reads inside)
+  stamp 7: 1041 | 11655 | 11655 / 11655 / 11655 | -242 (block 288, started -677 from HARD, 0 reads inside)
+  stamp 10: 698 | 34671 | 34671 / 34671 / 34671 | -1 (block 239, started -24853 from HARD, 0 reads inside)

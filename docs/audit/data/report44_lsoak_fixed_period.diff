@@ -1,0 +1,30 @@
+diff --git a/scripts/sharc_waverider_m5.py b/scripts/sharc_waverider_m5.py
+index ea182a56..0b392f7e 100644
+--- a/scripts/sharc_waverider_m5.py
++++ b/scripts/sharc_waverider_m5.py
+@@ -8078,19 +8078,22 @@ def step_lsoak(init, sound, machines) -> dict:
+     erng = random.Random(seed + 7919)               # (unit) the entries: their own stream, so the events stay the seed's
+     entry_of = {}                                   # block -> ENTRY (unit)
+ 
++    FIXP = os.environ.get("LSOAK_FIXED_PERIOD", "1") == "1"   # (audit, report 44) MARK0 a period apart whatever ENTRY is
++
+     def clock(r):
+-        base = (cur["b"] + 1) * P
++        e_ = entry_of.get(cur["b"], cur["E"]) if unit and FIXP else 0
++        base = (cur["b"] + 1) * P + e_
+         r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + cur["K"] * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+ 
+     def at_perc(r):
+-        base = (cur["b"] + 1) * P
+         e_ = entry_of.get(cur["b"], cur["E"]) if unit else 0
++        base = (cur["b"] + 1) * P + (e_ if FIXP else 0)
+         m2.poke(r.state, G.MARK0, (base - e_) & 0xFFFFFFFF)
+         m2.poke(r.state, G.MARK, int(base + cur["K"] * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+         if TAILP:
+             m2.poke(r.state, G.TAIL, TAILP)
+         if cur["b"] == 0:
+-            m2.poke(r.state, G.PREV, (base - P) & 0xFFFFFFFF)
++            m2.poke(r.state, G.PREV, (base - e_ - P) & 0xFFFFFFFF)
+         m2.poke(r.state, sets, SMg.SETS_MAGIC)
+         m2.poke(r.state, sets + 4, gmode)           # SAFE (LSOAK_GMODE)
+     hooks = {dsp.PERC_SW: at_perc}

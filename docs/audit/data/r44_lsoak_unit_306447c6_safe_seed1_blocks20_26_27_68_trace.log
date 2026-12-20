@@ -1,0 +1,347 @@
+
+step 3lsoak: the long soak (stabilization plan; not a gate step): every walk machine and a stock one at random, LSOAK_BLOCKS blocks at K LSOAK_K, chunked: returns, finite, nothing wiped, every block inside the frame; at K 1 every voice its model
+  over b20 clk  184117 smp:1832 [] GSTAMP 1 START-MARK0 4294497569 KILLS 1
+  over b20 clk  190436 smp:5813 [v0.32: our voices are done] GSTAMP 1 START-MARK0 4294497569 KILLS 1
+  over b20 WALK IN  at 191221: LIMIT 292293 HARD 338022 TAIL 347916 PERIOD 731667 KILLS 1 SKIPS 74 SKIPMASK 0x0 RESERVE 0
+      t0: ty 20 trig 0 STRIKE 0x0 cost 3465 stamp 3 WHOLE 4619 out 2 stolen 0
+      t1: ty 19 trig 0 STRIKE 0x0 cost 324 stamp 2 WHOLE 431 out 1 stolen 0
+      t2: ty 22 trig 1 STRIKE 0x7eb00001 cost 290 stamp 5 WHOLE 386 out 2 stolen 0
+      t3: ty 19 trig 0 STRIKE 0x0 cost 6737 stamp 2 WHOLE 11976 out 7 stolen 1
+      t4: ty 29 trig 0 STRIKE 0x0 cost 306 stamp 10 WHOLE 407 out 1 stolen 0
+      t5: ty 29 trig 0 STRIKE 0x0 cost 13006 stamp 10 WHOLE 23121 out 7 stolen 1
+      t6: ty 29 trig 0 STRIKE 0x0 cost 12998 stamp 10 WHOLE 23106 out 6 stolen 1
+      t7: ty 26 trig 0 STRIKE 0x0 cost 8633 stamp 7 WHOLE 11510 out 1 stolen 0
+      t8: ty 21 trig 0 STRIKE 0x0 cost 17058 stamp 4 WHOLE 30325 out 3 stolen 1
+      t9: ty 19 trig 1 STRIKE 0x0 cost 7592 stamp 2 WHOLE 13496 out 6 stolen 1
+      t10: ty 29 trig 0 STRIKE 0x0 cost 17355 stamp 10 WHOLE 23139 out 1 stolen 0
+      t11: ty 18 trig 0 STRIKE 0x0 cost 364 stamp 1 WHOLE 485 out 1 stolen 0
+      t12: ty 26 trig 1 STRIKE 0x0 cost 8630 stamp 7 WHOLE 11506 out 1 stolen 0
+      t13: ty 26 trig 0 STRIKE 0x0 cost 8635 stamp 7 WHOLE 11513 out 1 stolen 0
+      t14: ty 4 trig 0 STRIKE 0x0 cost 486 stamp 1 WHOLE 486 out 0 stolen 0
+      t15: ty 18 trig 0 STRIKE 0x0 cost 55528 stamp 1 WHOLE 97564 out 4 stolen 1
+  over b20 clk  191390 fascia:42288 [] GSTAMP 10 START-MARK0 4294497569 KILLS 1
+  over b20 clk  191797 fascia:42636 [] GSTAMP 10 START-MARK0 191390 KILLS 1
+  over b20 clk  192295 fascia:42288 [] GSTAMP 2 START-MARK0 191390 KILLS 1
+  over b20 clk  205688 fascia:42636 [] GSTAMP 2 START-MARK0 192295 KILLS 1
+  over b20 clk  205923 fascia:42288 [] GSTAMP 7 START-MARK0 192295 KILLS 1
+  over b20 clk  217464 fascia:42636 [] GSTAMP 7 START-MARK0 205923 KILLS 1
+  over b20 clk  217691 fascia:42288 [] GSTAMP 5 START-MARK0 205923 KILLS 1
+  over b20 clk  238011 fascia:33762 [the deadline] GSTAMP 5 START-MARK0 217691 KILLS 1
+  over b20 clk  241851 fascia:33762 [the deadline] GSTAMP 5 START-MARK0 217691 KILLS 1
+  over b20 clk  245292 fascia:33762 [the deadline] GSTAMP 5 START-MARK0 217691 KILLS 1
+  over b20 clk  248772 fascia:33762 [the deadline] GSTAMP 5 START-MARK0 217691 KILLS 1
+  over b20 clk  252250 fascia:33762 [the deadline] GSTAMP 5 START-MARK0 217691 KILLS 1
+  over b20 clk  255689 fascia:33762 [the deadline] GSTAMP 5 START-MARK0 217691 KILLS 1
+  over b20 clk  259085 fascia:33762 [the deadline] GSTAMP 5 START-MARK0 217691 KILLS 1
+  over b20 clk  262462 fascia:33762 [the deadline] GSTAMP 5 START-MARK0 217691 KILLS 1
+  over b20 clk  267012 fascia:42636 [] GSTAMP 5 START-MARK0 217691 KILLS 1
+  over b20 clk  267300 fascia:42288 [] GSTAMP 7 START-MARK0 217691 KILLS 1
+  over b20 clk  278811 fascia:42636 [] GSTAMP 7 START-MARK0 267300 KILLS 1
+  over b20 clk  279329 fascia:42288 [] GSTAMP 10 START-MARK0 267300 KILLS 1
+  over b20 clk  302546 fascia:42636 [] GSTAMP 10 START-MARK0 279329 KILLS 1
+  over b20 clk  303063 fascia:42288 [] GSTAMP 7 START-MARK0 279329 KILLS 1
+  over b20 clk  314576 fascia:42636 [] GSTAMP 7 START-MARK0 303063 KILLS 1
+  over b20 clk  315079 fascia:42288 [] GSTAMP 4 START-MARK0 303063 KILLS 1
+  over b20 clk  315672 fascia:42288 [] GSTAMP 10 START-MARK0 315079 KILLS 1
+  over b20 clk  316255 fascia:42288 [] GSTAMP 3 START-MARK0 315672 KILLS 1
+  over b20 clk  320874 fascia:42636 [] GSTAMP 3 START-MARK0 316255 KILLS 1
+  over b20 clk  321418 fascia:42288 [] GSTAMP 1 START-MARK0 316255 KILLS 1
+  over b20 clk  322023 fascia:42288 [] GSTAMP 10 START-MARK0 321418 KILLS 1
+  over b20 clk  322588 fascia:42288 [] GSTAMP 2 START-MARK0 322023 KILLS 1
+  over b20 clk  323160 fascia:42288 [] GSTAMP 2 START-MARK0 322588 KILLS 1
+  over b20 clk  323592 fascia:42636 [] GSTAMP 2 START-MARK0 323160 KILLS 1
+  over b20 clk  324126 fascia:42288 [] GSTAMP 1 START-MARK0 323160 KILLS 1
+  over b20 clk  324611 fascia:42636 [] GSTAMP 1 START-MARK0 324126 KILLS 1
+  over b20 clk  325191 fascia:5938 [v0.32: our voices are done] GSTAMP 1 START-MARK0 324126 KILLS 1
+  over b20 WALK OUT at 331634: LIMIT 292293 HARD 338022 TAIL 347916 PERIOD 731667 KILLS 1 SKIPS 79 SKIPMASK 0x8160 RESERVE 0
+      t0: ty 20 trig 0 STRIKE 0x0 cost 4619 stamp 3 WHOLE 4619 out 2 stolen 0
+      t1: ty 19 trig 0 STRIKE 0x0 cost 432 stamp 2 WHOLE 432 out 0 stolen 0
+      t2: ty 22 trig 1 STRIKE 0x7eb0c0a9 cost 36991 stamp 5 WHOLE 36991 out 0 stolen 0
+      t3: ty 19 trig 0 STRIKE 0x0 cost 6737 stamp 2 WHOLE 11976 out 8 stolen 1
+      t4: ty 29 trig 0 STRIKE 0x0 cost 407 stamp 10 WHOLE 407 out 0 stolen 0
+      t5: ty 29 trig 0 STRIKE 0x0 cost 13006 stamp 10 WHOLE 23121 out 8 stolen 1
+      t6: ty 29 trig 0 STRIKE 0x0 cost 12998 stamp 10 WHOLE 23106 out 7 stolen 1
+      t7: ty 26 trig 0 STRIKE 0x0 cost 11511 stamp 7 WHOLE 11511 out 0 stolen 0
+      t8: ty 21 trig 0 STRIKE 0x0 cost 17058 stamp 4 WHOLE 30325 out 4 stolen 1
+      t9: ty 19 trig 1 STRIKE 0x0 cost 13393 stamp 2 WHOLE 13393 out 0 stolen 0
+      t10: ty 29 trig 0 STRIKE 0x0 cost 23217 stamp 10 WHOLE 23217 out 0 stolen 0
+      t11: ty 18 trig 0 STRIKE 0x0 cost 485 stamp 1 WHOLE 485 out 0 stolen 0
+      t12: ty 26 trig 1 STRIKE 0x0 cost 11541 stamp 7 WHOLE 11541 out 0 stolen 0
+      t13: ty 26 trig 0 STRIKE 0x0 cost 11513 stamp 7 WHOLE 11513 out 0 stolen 0
+      t14: ty 4 trig 0 STRIKE 0x0 cost 486 stamp 1 WHOLE 486 out 0 stolen 0
+      t15: ty 18 trig 0 STRIKE 0x0 cost 55528 stamp 1 WHOLE 97183 out 5 stolen 1
+  over b26 clk  248587 smp:1832 [] GSTAMP 1 START-MARK0 4294643808 KILLS 1
+  over b26 clk  254909 smp:5813 [v0.32: our voices are done] GSTAMP 1 START-MARK0 4294643808 KILLS 1
+  over b26 WALK IN  at 255693: LIMIT 178543 HARD 216147 TAIL 347916 PERIOD 601667 KILLS 1 SKIPS 113 SKIPMASK 0x0 RESERVE 0
+      t0: ty 20 trig 0 STRIKE 0x0 cost 4619 stamp 3 WHOLE 4619 out 3 stolen 0
+      t1: ty 19 trig 0 STRIKE 0x0 cost 243 stamp 2 WHOLE 431 out 4 stolen 1
+      t2: ty 22 trig 0 STRIKE 0x7eb0c0a9 cost 30170 stamp 5 WHOLE 30170 out 0 stolen 0
+      t3: ty 19 trig 0 STRIKE 0x0 cost 6737 stamp 2 WHOLE 11976 out 13 stolen 1
+      t4: ty 29 trig 0 STRIKE 0x0 cost 407 stamp 10 WHOLE 407 out 0 stolen 0
+      t5: ty 29 trig 0 STRIKE 0x0 cost 13006 stamp 10 WHOLE 23121 out 13 stolen 1
+      t6: ty 4 trig 1 STRIKE 0x0 cost 12998 stamp 10 WHOLE 23106 out 7 stolen 1
+      t7: ty 26 trig 0 STRIKE 0x0 cost 11513 stamp 7 WHOLE 11513 out 0 stolen 0
+      t8: ty 21 trig 0 STRIKE 0x0 cost 17058 stamp 4 WHOLE 30325 out 9 stolen 1
+      t9: ty 19 trig 0 STRIKE 0x0 cost 12463 stamp 2 WHOLE 12463 out 0 stolen 0
+      t10: ty 29 trig 0 STRIKE 0x0 cost 13060 stamp 10 WHOLE 23217 out 5 stolen 1
+      t11: ty 18 trig 0 STRIKE 0x0 cost 273 stamp 1 WHOLE 485 out 4 stolen 1
+      t12: ty 26 trig 0 STRIKE 0x0 cost 11516 stamp 7 WHOLE 11516 out 0 stolen 0
+      t13: ty 26 trig 0 STRIKE 0x0 cost 11512 stamp 7 WHOLE 11512 out 0 stolen 0
+      t14: ty 4 trig 0 STRIKE 0x0 cost 486 stamp 1 WHOLE 486 out 0 stolen 0
+      t15: ty 18 trig 0 STRIKE 0x0 cost 55528 stamp 1 WHOLE 95302 out 10 stolen 1
+  over b26 clk  255862 fascia:42288 [] GSTAMP 10 START-MARK0 4294643808 KILLS 1
+  over b26 clk  256283 fascia:42288 [] GSTAMP 2 START-MARK0 255862 KILLS 1
+  over b26 clk  256722 fascia:42288 [] GSTAMP 7 START-MARK0 256283 KILLS 1
+  over b26 clk  257154 fascia:42288 [] GSTAMP 5 START-MARK0 256722 KILLS 1
+  over b26 clk  257599 fascia:42288 [] GSTAMP 7 START-MARK0 257154 KILLS 1
+  over b26 clk  258042 fascia:42288 [] GSTAMP 10 START-MARK0 257599 KILLS 1
+  over b26 clk  258484 fascia:42288 [] GSTAMP 7 START-MARK0 258042 KILLS 1
+  over b26 clk  258911 fascia:42288 [] GSTAMP 4 START-MARK0 258484 KILLS 1
+  over b26 clk  259343 fascia:42288 [] GSTAMP 3 START-MARK0 258911 KILLS 1
+  over b26 clk  259807 fascia:42288 [] GSTAMP 1 START-MARK0 259343 KILLS 1
+  over b26 clk  260246 fascia:42288 [] GSTAMP 10 START-MARK0 259807 KILLS 1
+  over b26 clk  260661 fascia:42288 [] GSTAMP 2 START-MARK0 260246 KILLS 1
+  over b26 clk  261082 fascia:42288 [] GSTAMP 2 START-MARK0 260661 KILLS 1
+  over b26 clk  261684 fascia:42288 [] GSTAMP 1 START-MARK0 261082 KILLS 1
+  over b26 clk  262164 fascia:5938 [v0.32: our voices are done] GSTAMP 1 START-MARK0 261684 KILLS 1
+  over b26 WALK OUT at 268299: LIMIT 178543 HARD 216147 TAIL 347916 PERIOD 601667 KILLS 1 SKIPS 127 SKIPMASK 0xb7a4 RESERVE 0
+      t0: ty 20 trig 0 STRIKE 0x0 cost 4619 stamp 3 WHOLE 4619 out 4 stolen 1
+      t1: ty 19 trig 0 STRIKE 0x0 cost 243 stamp 2 WHOLE 431 out 5 stolen 1
+      t2: ty 22 trig 0 STRIKE 0x7eb0c0a9 cost 22628 stamp 5 WHOLE 30170 out 1 stolen 0
+      t3: ty 19 trig 0 STRIKE 0x0 cost 6737 stamp 2 WHOLE 11976 out 14 stolen 1
+      t4: ty 29 trig 0 STRIKE 0x0 cost 306 stamp 10 WHOLE 407 out 1 stolen 0
+      t5: ty 29 trig 0 STRIKE 0x0 cost 13006 stamp 10 WHOLE 23121 out 14 stolen 1
+      t6: ty 4 trig 1 STRIKE 0x0 cost 12998 stamp 10 WHOLE 23106 out 7 stolen 1
+      t7: ty 26 trig 0 STRIKE 0x0 cost 8635 stamp 7 WHOLE 11513 out 1 stolen 0
+      t8: ty 21 trig 0 STRIKE 0x0 cost 17058 stamp 4 WHOLE 30325 out 10 stolen 1
+      t9: ty 19 trig 0 STRIKE 0x0 cost 9348 stamp 2 WHOLE 12463 out 1 stolen 0
+      t10: ty 29 trig 0 STRIKE 0x0 cost 13060 stamp 10 WHOLE 23217 out 6 stolen 1
+      t11: ty 18 trig 0 STRIKE 0x0 cost 273 stamp 1 WHOLE 485 out 5 stolen 1
+      t12: ty 26 trig 0 STRIKE 0x0 cost 8637 stamp 7 WHOLE 11516 out 1 stolen 0
+      t13: ty 26 trig 0 STRIKE 0x0 cost 8634 stamp 7 WHOLE 11512 out 1 stolen 0
+      t14: ty 4 trig 0 STRIKE 0x0 cost 486 stamp 1 WHOLE 486 out 0 stolen 0
+      t15: ty 18 trig 0 STRIKE 0x0 cost 55528 stamp 1 WHOLE 95302 out 11 stolen 1
+  over b27 clk  183825 smp:1832 [] GSTAMP 1 START-MARK0 4294497313 KILLS 1
+  over b27 clk  190147 smp:5813 [v0.32: our voices are done] GSTAMP 1 START-MARK0 4294497313 KILLS 1
+  over b27 WALK IN  at 190931: LIMIT 292293 HARD 338022 TAIL 347916 PERIOD 731667 KILLS 1 SKIPS 127 SKIPMASK 0x0 RESERVE 0
+      t0: ty 20 trig 0 STRIKE 0x0 cost 4619 stamp 3 WHOLE 4619 out 4 stolen 1
+      t1: ty 19 trig 0 STRIKE 0x0 cost 243 stamp 2 WHOLE 431 out 5 stolen 1
+      t2: ty 22 trig 0 STRIKE 0x7eb0c0a9 cost 22628 stamp 5 WHOLE 30170 out 1 stolen 0
+      t3: ty 19 trig 0 STRIKE 0x0 cost 6737 stamp 2 WHOLE 11976 out 14 stolen 1
+      t4: ty 29 trig 0 STRIKE 0x0 cost 306 stamp 10 WHOLE 407 out 1 stolen 0
+      t5: ty 29 trig 0 STRIKE 0x0 cost 13006 stamp 10 WHOLE 23121 out 14 stolen 1
+      t6: ty 4 trig 0 STRIKE 0x0 cost 12998 stamp 10 WHOLE 23106 out 7 stolen 1
+      t7: ty 26 trig 0 STRIKE 0x0 cost 8635 stamp 7 WHOLE 11513 out 1 stolen 0
+      t8: ty 21 trig 0 STRIKE 0x0 cost 17058 stamp 4 WHOLE 30325 out 10 stolen 1
+      t9: ty 19 trig 0 STRIKE 0x0 cost 9348 stamp 2 WHOLE 12463 out 1 stolen 0
+      t10: ty 29 trig 0 STRIKE 0x0 cost 13060 stamp 10 WHOLE 23217 out 6 stolen 1
+      t11: ty 18 trig 1 STRIKE 0x0 cost 273 stamp 1 WHOLE 485 out 5 stolen 1
+      t12: ty 26 trig 0 STRIKE 0x0 cost 8637 stamp 7 WHOLE 11516 out 1 stolen 0
+      t13: ty 26 trig 0 STRIKE 0x0 cost 8634 stamp 7 WHOLE 11512 out 1 stolen 0
+      t14: ty 4 trig 0 STRIKE 0x0 cost 486 stamp 1 WHOLE 486 out 0 stolen 0
+      t15: ty 18 trig 0 STRIKE 0x0 cost 55528 stamp 1 WHOLE 95302 out 11 stolen 1
+  over b27 clk  191100 fascia:42288 [] GSTAMP 10 START-MARK0 4294497313 KILLS 1
+  over b27 clk  191507 fascia:42636 [] GSTAMP 10 START-MARK0 191100 KILLS 1
+  over b27 clk  192522 fascia:42288 [] GSTAMP 1 START-MARK0 191100 KILLS 1
+  over b27 clk  228986 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  231085 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  233032 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  234979 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  236926 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  238872 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  241134 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  241407 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  241680 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  241952 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  242225 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  242968 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  243955 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  244942 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  245929 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  246916 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  247903 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  248890 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  249877 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  250864 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  251850 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  252837 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  253824 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  254811 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  255798 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  256785 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  257772 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  258759 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  259745 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  260732 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  261719 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  262706 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  263693 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  264680 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  265667 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  266654 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  267640 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  268627 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  269614 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  270601 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  271588 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  272575 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  273562 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  275176 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  275332 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  278049 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  279817 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  281585 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  283698 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  284001 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  284305 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  286423 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  288078 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  289733 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  293464 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  297776 fascia:42636 [] GSTAMP 1 START-MARK0 192522 KILLS 1
+  over b27 clk  298056 fascia:42288 [] GSTAMP 2 START-MARK0 192522 KILLS 1
+  over b27 clk  310518 fascia:42636 [] GSTAMP 2 START-MARK0 298056 KILLS 1
+  over b27 clk  311032 fascia:42288 [] GSTAMP 7 START-MARK0 298056 KILLS 1
+  over b27 clk  322549 fascia:42636 [] GSTAMP 7 START-MARK0 311032 KILLS 1
+  over b27 clk  323056 fascia:42288 [] GSTAMP 5 START-MARK0 311032 KILLS 1
+  over b27 clk  323579 fascia:42288 [] GSTAMP 7 START-MARK0 323056 KILLS 1
+  over b27 clk  335089 fascia:42636 [] GSTAMP 7 START-MARK0 323579 KILLS 1
+  over b27 clk  335607 fascia:42288 [] GSTAMP 10 START-MARK0 323579 KILLS 1
+  over b27 clk  336200 fascia:42288 [] GSTAMP 7 START-MARK0 335607 KILLS 1
+  over b27 clk  336745 fascia:42288 [] GSTAMP 4 START-MARK0 336200 KILLS 1
+  over b27 clk  337328 fascia:42288 [] GSTAMP 3 START-MARK0 336745 KILLS 1
+  over b27 clk  337870 fascia:42288 [] GSTAMP 1 START-MARK0 337328 KILLS 1
+  over b27 clk  338474 fascia:42288 [] GSTAMP 10 START-MARK0 337870 KILLS 1
+  over b27 clk  338889 fascia:42288 [] GSTAMP 2 START-MARK0 338474 KILLS 1
+  over b27 clk  339310 fascia:42288 [] GSTAMP 2 START-MARK0 338889 KILLS 1
+  over b27 clk  339926 fascia:5938 [v0.32: our voices are done] GSTAMP 2 START-MARK0 339310 KILLS 1
+  over b27 WALK OUT at 346061: LIMIT 292293 HARD 338022 TAIL 347916 PERIOD 731667 KILLS 1 SKIPS 136 SKIPMASK 0xa524 RESERVE 0
+      t0: ty 20 trig 0 STRIKE 0x0 cost 4619 stamp 3 WHOLE 4619 out 5 stolen 1
+      t1: ty 19 trig 0 STRIKE 0x0 cost 243 stamp 2 WHOLE 431 out 6 stolen 1
+      t2: ty 22 trig 0 STRIKE 0x7eb0c0a9 cost 16971 stamp 5 WHOLE 30170 out 2 stolen 0
+      t3: ty 19 trig 0 STRIKE 0x0 cost 6737 stamp 2 WHOLE 11976 out 15 stolen 1
+      t4: ty 29 trig 0 STRIKE 0x0 cost 407 stamp 10 WHOLE 407 out 0 stolen 0
+      t5: ty 29 trig 0 STRIKE 0x0 cost 13006 stamp 10 WHOLE 23121 out 15 stolen 1
+      t6: ty 4 trig 0 STRIKE 0x0 cost 12998 stamp 10 WHOLE 23106 out 7 stolen 1
+      t7: ty 26 trig 0 STRIKE 0x0 cost 11510 stamp 7 WHOLE 11510 out 0 stolen 0
+      t8: ty 21 trig 0 STRIKE 0x0 cost 17058 stamp 4 WHOLE 30325 out 11 stolen 1
+      t9: ty 19 trig 0 STRIKE 0x0 cost 12462 stamp 2 WHOLE 12462 out 0 stolen 0
+      t10: ty 29 trig 0 STRIKE 0x0 cost 13060 stamp 10 WHOLE 23217 out 7 stolen 1
+      t11: ty 18 trig 1 STRIKE 0xfffd9b26 cost 78941 stamp 1 WHOLE 78941 out 0 stolen 0
+      t12: ty 26 trig 0 STRIKE 0x0 cost 11517 stamp 7 WHOLE 11517 out 0 stolen 0
+      t13: ty 26 trig 0 STRIKE 0x0 cost 6476 stamp 7 WHOLE 11512 out 2 stolen 1
+      t14: ty 4 trig 0 STRIKE 0x0 cost 486 stamp 1 WHOLE 486 out 0 stolen 0
+      t15: ty 18 trig 0 STRIKE 0x0 cost 55528 stamp 1 WHOLE 94930 out 12 stolen 1
+  over b68 clk  182559 smp:1832 [] GSTAMP 7 START-MARK0 4294498001 KILLS 3
+  over b68 clk  188878 smp:5813 [v0.32: our voices are done] GSTAMP 7 START-MARK0 4294498001 KILLS 3
+  over b68 WALK IN  at 189663: LIMIT 292293 HARD 338022 TAIL 347916 PERIOD 731667 KILLS 3 SKIPS 463 SKIPMASK 0x0 RESERVE 0
+      t0: ty 26 trig 0 STRIKE 0x0 cost 2654 stamp 3 WHOLE 2654 out 26 stolen 1
+      t1: ty 19 trig 0 STRIKE 0x0 cost 7065 stamp 2 WHOLE 12559 out 24 stolen 1
+      t2: ty 26 trig 0 STRIKE 0x7eb0c0a9 cost 386 stamp 5 WHOLE 386 out 20 stolen 1
+      t3: ty 25 trig 1 STRIKE 0x0 cost 297 stamp 6 WHOLE 395 out 1 stolen 0
+      t4: ty 29 trig 0 STRIKE 0x0 cost 307 stamp 10 WHOLE 409 out 1 stolen 0
+      t5: ty 18 trig 0 STRIKE 0x0 cost 363 stamp 1 WHOLE 483 out 1 stolen 0
+      t6: ty 4 trig 0 STRIKE 0x0 cost 12998 stamp 10 WHOLE 23106 out 7 stolen 1
+      t7: ty 26 trig 0 STRIKE 0x0 cost 326 stamp 7 WHOLE 434 out 1 stolen 0
+      t8: ty 22 trig 1 STRIKE 0x7f540002 cost 218 stamp 5 WHOLE 386 out 3 stolen 1
+      t9: ty 19 trig 0 STRIKE 0x0 cost 9109 stamp 2 WHOLE 12145 out 1 stolen 0
+      t10: ty 19 trig 0 STRIKE 0x0 cost 347 stamp 2 WHOLE 462 out 1 stolen 0
+      t11: ty 18 trig 1 STRIKE 0xfffd9b26 cost 55567 stamp 1 WHOLE 98400 out 2 stolen 1
+      t12: ty 26 trig 0 STRIKE 0x0 cost 8634 stamp 7 WHOLE 11511 out 1 stolen 0
+      t13: ty 18 trig 0 STRIKE 0x0 cost 355 stamp 1 WHOLE 473 out 1 stolen 0
+      t14: ty 25 trig 0 STRIKE 0x0 cost 307 stamp 6 WHOLE 409 out 1 stolen 0
+      t15: ty 18 trig 1 STRIKE 0x0 cost 55528 stamp 1 WHOLE 87450 out 52 stolen 1
+  over b68 clk  189832 fascia:42288 [] GSTAMP 10 START-MARK0 4294498001 KILLS 3
+  over b68 clk  190241 fascia:42636 [] GSTAMP 10 START-MARK0 189832 KILLS 3
+  over b68 clk  190752 fascia:42288 [] GSTAMP 6 START-MARK0 189832 KILLS 3
+  over b68 clk  191160 fascia:42636 [] GSTAMP 6 START-MARK0 190752 KILLS 3
+  over b68 clk  191674 fascia:42288 [] GSTAMP 6 START-MARK0 190752 KILLS 3
+  over b68 clk  207948 fascia:42636 [] GSTAMP 6 START-MARK0 191674 KILLS 3
+  over b68 clk  208689 fascia:42288 [] GSTAMP 1 START-MARK0 191674 KILLS 3
+  over b68 clk  260227 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  262320 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  264266 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  266213 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  268160 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  270107 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  272369 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  272641 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  272914 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  273187 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  273459 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  275573 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  277228 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  278883 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  280538 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  282193 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  284082 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  284238 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  286601 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  288548 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  290495 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  292442 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  294399 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  296661 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  296933 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  297206 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  297479 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  297751 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  299839 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  301494 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  303149 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  304804 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  306459 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  314398 fascia:43168 [the deadline] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  318832 fascia:42636 [] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  319637 fascia:42288 [] GSTAMP 1 START-MARK0 208689 KILLS 3
+  over b68 clk  320186 fascia:42288 [] GSTAMP 5 START-MARK0 319637 KILLS 3
+  over b68 clk  321027 fascia:42288 [] GSTAMP 7 START-MARK0 320186 KILLS 3
+  over b68 clk  332534 fascia:42636 [] GSTAMP 7 START-MARK0 321027 KILLS 3
+  over b68 clk  333068 fascia:42288 [] GSTAMP 1 START-MARK0 321027 KILLS 3
+  over b68 clk  333552 fascia:42636 [] GSTAMP 1 START-MARK0 333068 KILLS 3
+  over b68 clk  334098 fascia:42288 [] GSTAMP 7 START-MARK0 333068 KILLS 3
+  over b68 clk  334656 fascia:42288 [] GSTAMP 2 START-MARK0 334098 KILLS 3
+  over b68 clk  335118 fascia:42636 [] GSTAMP 2 START-MARK0 334656 KILLS 3
+  over b68 clk  335651 fascia:42288 [] GSTAMP 1 START-MARK0 334656 KILLS 3
+  over b68 clk  336176 fascia:42636 [] GSTAMP 1 START-MARK0 335651 KILLS 3
+  over b68 clk  336704 fascia:42288 [] GSTAMP 2 START-MARK0 335651 KILLS 3
+  over b68 clk  337237 fascia:42288 [] GSTAMP 2 START-MARK0 336704 KILLS 3
+  over b68 clk  337828 fascia:42288 [] GSTAMP 7 START-MARK0 337237 KILLS 3
+  over b68 clk  338412 fascia:42288 [] GSTAMP 7 START-MARK0 337828 KILLS 3
+  over b68 clk  338883 fascia:5938 [v0.32: our voices are done] GSTAMP 7 START-MARK0 338412 KILLS 3
+  over b68 WALK OUT at 345326: LIMIT 292293 HARD 338022 TAIL 347916 PERIOD 731667 KILLS 3 SKIPS 470 SKIPMASK 0x8300 RESERVE 0
+      t0: ty 26 trig 0 STRIKE 0x0 cost 2654 stamp 3 WHOLE 2654 out 27 stolen 1
+      t1: ty 19 trig 0 STRIKE 0x0 cost 7065 stamp 2 WHOLE 12559 out 25 stolen 1
+      t2: ty 26 trig 0 STRIKE 0x7eb0c0a9 cost 386 stamp 5 WHOLE 386 out 21 stolen 1
+      t3: ty 25 trig 1 STRIKE 0x0 cost 16274 stamp 6 WHOLE 16274 out 0 stolen 0
+      t4: ty 29 trig 0 STRIKE 0x0 cost 409 stamp 10 WHOLE 409 out 0 stolen 0
+      t5: ty 18 trig 0 STRIKE 0x0 cost 484 stamp 1 WHOLE 484 out 0 stolen 0
+      t6: ty 4 trig 0 STRIKE 0x0 cost 12998 stamp 10 WHOLE 23106 out 7 stolen 1
+      t7: ty 26 trig 0 STRIKE 0x0 cost 245 stamp 7 WHOLE 434 out 2 stolen 1
+      t8: ty 22 trig 1 STRIKE 0x7f540002 cost 218 stamp 5 WHOLE 386 out 4 stolen 1
+      t9: ty 19 trig 0 STRIKE 0x0 cost 6832 stamp 2 WHOLE 12145 out 2 stolen 1
+      t10: ty 19 trig 0 STRIKE 0x0 cost 462 stamp 2 WHOLE 462 out 0 stolen 0
+      t11: ty 18 trig 1 STRIKE 0xfffdae3f cost 82608 stamp 1 WHOLE 82608 out 0 stolen 0
+      t12: ty 26 trig 0 STRIKE 0x0 cost 11507 stamp 7 WHOLE 11507 out 0 stolen 0
+      t13: ty 18 trig 0 STRIKE 0x0 cost 525 stamp 1 WHOLE 525 out 0 stolen 0
+      t14: ty 25 trig 0 STRIKE 0x0 cost 408 stamp 6 WHOLE 408 out 0 stolen 0
+      t15: ty 18 trig 1 STRIKE 0x0 cost 55528 stamp 1 WHOLE 87450 out 53 stolen 1
+    lsoak: block 20 ends at 325191 (line 318667), ENTRY 150000, struck [(9, 'organ'), (12, 'spall')], machines ['fascia', 'junction', 'ligature', 'organ', 'silt', 'spall', 'strata'], RIFT tracks 15
+    lsoak: block 27 ends at 339926 (line 318667), ENTRY 150000, struck [(11, 'fascia')], machines ['fascia', 'junction', 'ligature', 'organ', 'silt', 'spall', 'strata'], RIFT tracks 14
+    lsoak: block 68 ends at 338883 (line 318667), ENTRY 150000, struck [(15, 'fascia')], machines ['contour', 'fascia', 'junction', 'organ', 'spall', 'strata'], RIFT tracks 15
+    lsoak K 1.28 seed 1: 100/100 blocks, 148 s; mismatches 622 track-blocks differ (excused or not) nonfinite 0 worst end 339926 over 3 blown 0 kills 5 skips 706
+    lsoak coda (ENTRY 100,000, K 1): every RIFT track struck once: heard {0: True, 1: True, 2: True, 3: True, 4: True, 5: True, 7: True, 8: True, 9: True, 10: True, 11: True, 12: True, 13: True, 14: True, 15: True}
+  PASS  all 100 blocks return
+  PASS  every output sample finite
+  PASS  nothing wiped (BLOWN_COUNT 0)
+  FAIL  our voices end inside the frame on every block (worst 339926 of 318667)
+  PASS  the coda: after the soak, every RIFT track struck in a calm frame is heard within 3 blocks
+  PASS  all 100 blocks return
+  PASS  every output sample finite
+  PASS  nothing wiped (BLOWN_COUNT 0)
+  FAIL  our voices end inside the frame on every block (worst 339926 of 318667)
+  PASS  the coda: after the soak, every RIFT track struck in a calm frame is heard within 3 blocks
+
+WAVs:
+
+  FAIL  (363 s; report: out/waverider/m5_report.json)

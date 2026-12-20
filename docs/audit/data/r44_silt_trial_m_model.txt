@@ -1,0 +1,28 @@
+SILT  BOW    a 0.7 ms note: as 306447c6: peak 0.00000, rests 1 ms after the note-off | seeded: peak 0.01112, rests after 2 s
+SILT  BOW    a 2.7 ms note: as 306447c6: peak 0.00000, rests 1 ms after the note-off | seeded: peak 0.02930, rests after 2 s
+SILT  BOW    a 10.7 ms note: as 306447c6: peak 0.00003, rests 1 ms after the note-off | seeded: peak 0.04046, rests after 2 s
+SILT  BOW    a 32.0 ms note: as 306447c6: peak 0.00010, rests 1 ms after the note-off | seeded: peak 0.04128, rests after 2 s
+SILT  STACC  a 0.7 ms note: as 306447c6: peak 0.00000, rests 1 ms after the note-off | seeded: peak 0.01087, rests after 2 s
+SILT  STACC  a 2.7 ms note: as 306447c6: peak 0.00001, rests 1 ms after the note-off | seeded: peak 0.02865, rests after 2 s
+SILT  STACC  a 10.7 ms note: as 306447c6: peak 0.00004, rests 1 ms after the note-off | seeded: peak 0.03957, rests after 2 s
+SILT  STACC  a 32.0 ms note: as 306447c6: peak 0.04037, rests after 2 s | seeded: peak 0.04037, rests after 2 s
+SILT  SWELL  a 0.7 ms note: as 306447c6: peak 0.00000, rests 1 ms after the note-off | seeded: peak 0.00001, rests 383 ms after the note-off
+SILT  SWELL  a 2.7 ms note: as 306447c6: peak 0.00000, rests 1 ms after the note-off | seeded: peak 0.00002, rests 381 ms after the note-off
+SILT  SWELL  a 10.7 ms note: as 306447c6: peak 0.00000, rests 1 ms after the note-off | seeded: peak 0.00003, rests 373 ms after the note-off
+SILT  SWELL  a 32.0 ms note: as 306447c6: peak 0.00002, rests 1 ms after the note-off | seeded: peak 0.00003, rests 351 ms after the note-off
+SKIN  STACC  a 0.7 ms note: as 306447c6: peak 0.00003, rests 1 ms after the note-off | seeded: peak 0.04426, rests 573 ms after the note-off
+SKIN  STACC  a 2.7 ms note: as 306447c6: peak 0.11663, rests 804 ms after the note-off | seeded: peak 0.11663, rests 804 ms after the note-off
+SKIN  STACC  a 10.7 ms note: as 306447c6: peak 0.16107, rests 818 ms after the note-off | seeded: peak 0.16107, rests 818 ms after the note-off
+SKIN  STACC  a 32.0 ms note: as 306447c6: peak 0.16433, rests 797 ms after the note-off | seeded: peak 0.16433, rests 797 ms after the note-off
+FLUID FRACT  a 0.7 ms note: as 306447c6: peak 0.00000, rests 1 ms after the note-off | seeded: peak 0.16711, rests 948 ms after the note-off
+FLUID FRACT  a 2.7 ms note: as 306447c6: peak 0.00000, rests 1 ms after the note-off | seeded: peak 0.44035, rests 1025 ms after the note-off
+FLUID FRACT  a 10.7 ms note: as 306447c6: peak 0.60812, rests 1049 ms after the note-off | seeded: peak 0.60812, rests 1049 ms after the note-off
+FLUID FRACT  a 32.0 ms note: as 306447c6: peak 0.62045, rests 1031 ms after the note-off | seeded: peak 0.62045, rests 1031 ms after the note-off
+FIBER SWELL  a 0.7 ms note: as 306447c6: peak 0.00002, rests 1 ms after the note-off | seeded: peak 0.01250, rests 625 ms after the note-off
+FIBER SWELL  a 2.7 ms note: as 306447c6: peak 0.03294, rests 728 ms after the note-off | seeded: peak 0.03294, rests 728 ms after the note-off
+FIBER SWELL  a 10.7 ms note: as 306447c6: peak 0.04549, rests 755 ms after the note-off | seeded: peak 0.04549, rests 755 ms after the note-off
+FIBER SWELL  a 32.0 ms note: as 306447c6: peak 0.04627, rests 737 ms after the note-off | seeded: peak 0.04627, rests 737 ms after the note-off
+FIBER BOW    a 0.7 ms note: as 306447c6: peak 0.01401, rests 693 ms after the note-off | seeded: peak 0.01401, rests 693 ms after the note-off
+FIBER BOW    a 2.7 ms note: as 306447c6: peak 0.03691, rests 826 ms after the note-off | seeded: peak 0.03691, rests 826 ms after the note-off
+FIBER BOW    a 10.7 ms note: as 306447c6: peak 0.05098, rests 871 ms after the note-off | seeded: peak 0.05098, rests 871 ms after the note-off
+FIBER BOW    a 32.0 ms note: as 306447c6: peak 0.05201, rests 851 ms after the note-off | seeded: peak 0.05201, rests 851 ms after the note-off

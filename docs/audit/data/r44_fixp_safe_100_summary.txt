@@ -1,0 +1,18 @@
+step 3lsoak: the long soak (stabilization plan; not a gate step): every walk machine and a stock one at random, LSOAK_BLOCKS blocks at K LSOAK_K, chunked: returns, finite, nothing wiped, every block inside the frame; at K 1 every voice its model
+    lsoak K 1.28 seed 1: 100/100 blocks, 146 s; mismatches 607 track-blocks differ (excused or not) nonfinite 0 worst end 294285 over 0 blown 0 kills 6 skips 665
+    lsoak coda (ENTRY 100,000, K 1): every RIFT track struck once: heard {0: True, 1: True, 2: True, 3: True, 4: True, 5: True, 7: True, 8: True, 9: True, 10: True, 11: True, 12: True, 13: True, 14: True, 15: True}
+  PASS  all 100 blocks return
+  PASS  every output sample finite
+  PASS  nothing wiped (BLOWN_COUNT 0)
+  PASS  our voices end inside the frame on every block (worst 294285 of 318667)
+  PASS  the coda: after the soak, every RIFT track struck in a calm frame is heard within 3 blocks
+  PASS  all 100 blocks return
+  PASS  every output sample finite
+  PASS  nothing wiped (BLOWN_COUNT 0)
+  PASS  our voices end inside the frame on every block (worst 294285 of 318667)
+  PASS  the coda: after the soak, every RIFT track struck in a calm frame is heard within 3 blocks
+  PASS  (352 s; report: out/waverider/m5_report.json)
+clock sites seen: {('smp', 1832, ''): 4, ('smp', 5813, 'v0.32: our voices are done'): 4, ('fascia', 42288, ''): 58, ('fascia', 42636, ''): 29, ('fascia', 5938, 'v0.32: our voices are done'): 4}
+blocks read: 0; PERIOD values: []; HARD values: []
+our part's end past HARD: 0 blocks; past P - TAIL: 0
+voice spans by GSTAMP: count | longest span | longest stretch with no clock read (first / any / last) | worst end past HARD
