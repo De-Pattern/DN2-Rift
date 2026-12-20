@@ -227,7 +227,9 @@ def test_ddr_spans_are_clear_of_the_stock_image_and_the_engine():
         sp = sorted((a, a + len(pl)) for _, a, pl in ddr)            # none overlaps another, all past the
         assert all(e <= a2 for (_a, e), (a2, _e) in zip(sp, sp[1:]))  # stock's DDR (its ceiling, 16 MB in)
         assert sp[0][0] >= dsp.DDR_FLOOR > 0x80530BE8
-        assert not any(ddr[-1][2])
+        idz = dsp.DSP_ID_DDR - ddr[-1][1] if dsp.DSP_ID else None   # (2026-12-20: zeros but the build's identity)
+        last = ddr[-1][2] if idz is None else ddr[-1][2][:idz] + ddr[-1][2][idz + 32:]
+        assert not any(last)
         assert struct.unpack_from("<II", ddr[-2][2]) == (0x31504D53, 0)
         l2 = {a: p for _, a, p in dsp.l2_spans()}
         assert dsp.MD_STATE_L2 not in l2 and dsp.MNM_DT_L2 not in l2
@@ -661,3 +663,20 @@ def test_dead_reverb_core_has_no_caller_but_the_patched_site(stock7):
         pat = bytes([sw >> 16, 0, sw & 0xFF, (sw >> 8) & 0xFF])
         at = [m.start() for m in re.finditer(re.escape(pat), stock7)]
         assert len(at) == n, (hex(sw), len(at))
+
+
+def test_dsp_id_in_the_image():
+    """2026-12-20: the build's identity (dsp.DSP_ID) is in the image at DSP_ID_DDR, in the directory page's free words
+    (after LIBID's, before the command area), and cpage gives link.c exactly its sums"""
+    from dnfw.waverider import dsp, cpage
+    if not dsp.DSP_ID:
+        return
+    sp = [x for x in dsp.ddr_spans() if x[1] <= dsp.DSP_ID_DDR and dsp.DSP_ID_DDR + 32 <= x[1] + len(x[2])]
+    assert len(sp) == 1
+    o = dsp.DSP_ID_DDR - sp[0][1]
+    assert [int.from_bytes(sp[0][2][o + 4 * k:o + 4 * k + 4], "little") for k in range(8)] == dsp.dsp_id_words()
+    x = y = 0
+    for w in dsp.dsp_id_words():
+        x = (x + w) & 0xFFFFFFFF
+        y = (y + x) & 0xFFFFFFFF
+    assert (x, y) == dsp.dsp_id_sums()

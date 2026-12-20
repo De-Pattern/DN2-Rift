@@ -51,6 +51,7 @@ GROUPS = (("wipe",), ("stock",), ("garbage",), ("stress",), ("chords",), ("smp",
           ("ligature",),          # RIFT: LIGATURE (type 21) bit-exact, two at once, a machine switch, a negative control
           ("lstress",),           # RIFT: sixteen LIGATURE voices under the guard
           ("ligoff",),            # 2026-12-20: a project's LIGATURE tracks while LIGATURE is out of the build (ON_DSP False)
+          ("warmflash",), ("dspid",),   # 2026-12-20: an update's warm restart (stale DSP memory, late tables); the DSP's build identity
           ("junction",),          # RIFT v0.43: JUNCTION (type 22) bit-exact, every type, two at once, a machine switch, a negative control
           ("dstress",),           # RIFT: sixteen JUNCTION voices under the guard
           ("dcrush",),            # RIFT v0.48: seven JUNCTION tracks struck together: whole hits, no flicker

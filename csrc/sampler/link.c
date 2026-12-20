@@ -3187,6 +3187,50 @@ static void rs_poll(void)
     rs_slot = -1;
 }
 
+/* 2026-12-20 (the owner's unit, 0.62-t4; "almost every build since the beginning"): FASCIA silent right after a
+ * firmware update, fine after a power cycle. Is the DSP running this firmware's code? The image loads eight words of
+ * this build's identity at WR_DSP_ID_OFF in the pool's table area (dnfw.waverider.dsp.DSP_ID; the link never writes
+ * there); once the RAM check has its verdict the DSP is asked for their sums (CMD_VERIFY: every RIFT DSP answers it).
+ * smp_dsp_id: 0 not asked, 1 asked, 2 this build's, 3 another firmware's (RIFT's pages say POWER OFF AND ON: smp_page.c),
+ * 4 no answer, or the RAM check itself went unanswered (no verdict either way: nothing shown) */
+#ifndef WR_DSP_ID
+#define WR_DSP_ID 0
+#endif
+int smp_dsp_id __attribute__((section(".data"))) = 0;
+static u32 id_seq __attribute__((section(".data"))) = 0, id_since __attribute__((section(".data"))) = 0;
+static int ram_timed __attribute__((section(".data"))) = 0;
+#if WR_DSP_ID
+static int dsp_id_check(void)                   /* -> 1 while the answer is awaited */
+{
+    if (smp_dsp_id >= 2)
+        return 0;
+    if (ram_timed) {
+        smp_dsp_id = 4;
+        return 0;
+    }
+    if (smp_dsp_id == 0) {
+        id_seq = smp_command(CMD_VERIFY, WR_DSP_ID_OFF / 4u, 8u, 0, 0) & 0xFFFFu;
+        id_since = periods;
+        smp_dsp_id = 1;
+        return 1;
+    }
+    u16 st[16];
+    if (smp_status(st) && st[14] == id_seq) {
+        smp_dsp_id = ((st[10] | (u32)st[11] << 16) == WR_DSP_ID_A && (st[12] | (u32)st[13] << 16) == WR_DSP_ID_B) ? 2 : 3;
+        if (smp_dsp_id == 3) {
+            extern int smp_overlay_dirty;       /* the box at once, on the page showing (page.c's wr_poll redraws) */
+            smp_overlay_dirty = 1;
+        }
+        return 0;
+    }
+    if (periods - id_since > 1500u) {           /* a second and no answer */
+        smp_dsp_id = 4;
+        return 0;
+    }
+    return 1;
+}
+#endif
+
 /* from the UI loop (page.c's wr_poll), every pass */
 void smp_boot(void)
 {
@@ -3204,12 +3248,20 @@ void smp_boot(void)
     }
     if (smp_booted == 1) {
         u16 h[16];
-        if (smp_status(h) && h[1] == (u16)ram_seq && (h[4] == 1 || h[4] == 2))
-            smp_ram = h[4];
-        else if (periods - ram_since > 6000u)           /* four seconds and no verdict */
-            smp_ram = 2;
+        if (!smp_ram) {                                 /* (2026-12-20: asked once, then the identity's wait below) */
+            if (smp_status(h) && h[1] == (u16)ram_seq && (h[4] == 1 || h[4] == 2))
+                smp_ram = h[4];
+            else if (periods - ram_since > 6000u) {     /* four seconds and no verdict */
+                smp_ram = 2;
+                ram_timed = 1;
+            }
+        }
         if (!smp_ram)
             return;
+#if WR_DSP_ID
+        if (dsp_id_check())                             /* 2026-12-20: is the DSP this firmware's? */
+            return;
+#endif
         ram_top = smp_ram == 1 ? POOL_BYTES : RAM_PROVEN;
         smp_booted = 2;
         extern void smp_lib_boot(void);

@@ -565,7 +565,55 @@ def ddr_spans() -> list[tuple[str, int, bytes]]:
          bytes(len(_smp_pool()) - 8))]
     if _pp.RIFT:   # RIFT: no Machinedrum engine (PERC's tables stay: the sample machines read them)
         out = [x for x in out if not x[0].startswith("Machinedrum")]
+    if DSP_ID:                                  # (into the directory page's zeros: the words between LIBID's and CMD's)
+        ids = b"".join(w.to_bytes(4, "little") for w in dsp_id_words(out))
+        k = next(i for i, x in enumerate(out) if x[1] <= DSP_ID_DDR and DSP_ID_DDR + 32 <= x[1] + len(x[2]))
+        w_, at_, pl_ = out[k]
+        o_ = DSP_ID_DDR - at_
+        assert pl_[o_:o_ + 32] == bytes(32)
+        out[k] = (w_ + "; this build's identity at +0xec0 (dsp.DSP_ID, 2026-12-20)", at_, pl_[:o_] + ids + pl_[o_ + 32:])
     return out
+
+
+# 2026-12-20 (the owner's unit, 0.62-t4; "almost every build since the beginning"): FASCIA silent right after a firmware
+# update, fine after a power cycle. Is the DSP running this firmware's code after the update's restart? Eight words this
+# image loads into the pool's directory page (its zeros between LIBID's words and the command area; the link sends that
+# page only from its first load, after the question): link.c asks the DSP for their sums (CMD_VERIFY, which every RIFT
+# DSP answers) once the RAM check has its verdict, and puts up "POWER OFF AND ON" on RIFT's pages when they are not this
+# build's. False: nothing loaded, nothing asked.
+DSP_ID = True
+DSP_ID_OFF = _smp_types.CMD_OFFSET - 0x40       # 0xec0: the directory page, after LIBID's 128 words (to 0xe20), before CMD's
+DSP_ID_DDR = 0x84000000 + DSP_ID_OFF
+assert _smp_types.LIBID_OFFSET + 4 * _smp_types.POOL_SLOTS <= DSP_ID_OFF and DSP_ID_OFF + 32 <= _smp_types.CMD_OFFSET
+
+
+def dsp_id_words(ddr=None) -> list[int]:
+    """the build's identity: sha256 over every other payload the image loads (spans, l2_spans, ddr_spans), 8 words"""
+    import hashlib
+    h = hashlib.sha256()
+    for fn in (spans, l2_spans):
+        for w, at, pl in fn():
+            h.update(at.to_bytes(4, "little") + pl)
+    if ddr is None:                             # the image's spans with the identity's own 32 bytes as zeros
+        ddr = []
+        for w, at, pl in ddr_spans():
+            if at <= DSP_ID_DDR < at + len(pl):
+                o_ = DSP_ID_DDR - at
+                pl = pl[:o_] + bytes(32) + pl[o_ + 32:]
+            ddr.append((w, at, pl))
+    for w, at, pl in ddr:
+        h.update(at.to_bytes(4, "little") + pl)
+    d = h.digest()
+    return [int.from_bytes(d[4 * k:4 * k + 4], "little") or 1 for k in range(8)]
+
+
+def dsp_id_sums() -> tuple[int, int]:
+    """link.c's sums (x += word; y += x, mod 2**32) over the identity's 8 words"""
+    x = y = 0
+    for w in dsp_id_words():
+        x = (x + w) & 0xFFFFFFFF
+        y = (y + x) & 0xFFFFFFFF
+    return x, y
 
 
 def _perc_sine() -> bytes:

@@ -1067,6 +1067,21 @@ static void cpu_mark(void *c)
     glyph(c, 121, 36, 'U', 1);
 }
 
+/* 2026-12-20 (the owner's unit: FASCIA silent right after an update until a power cycle): when the DSP answers that it
+ * is not running this firmware's code (link.c smp_dsp_id 3), a box over the middle of every RIFT machine's page says
+ * so: the cure is a power cycle */
+static void dsp_old_mark(void *c)
+{
+    extern int smp_dsp_id;
+    if (smp_dsp_id != 3)
+        return;
+    for (int y = 22; y <= 46; y++)
+        for (int x = 14; x <= 113; x++)
+            SET_PIXEL(c, x, y, x == 14 || x == 113 || y == 22 || y == 46);
+    LABEL(c, 64, 39, "%s", "UPDATE NOT FINISHED");
+    LABEL(c, 64, 31, "%s", "POWER OFF AND ON");
+}
+
 /* RIFT v0.41 (the owner): on an FX machine's pages stock's SYN above the track's number reads FX, drawn as
  * stock's own 3 x 6 letters (a filled box when TRK is held, FX cut out of it) */
 static int pixel(void *c, int x, int y);
@@ -1129,6 +1144,8 @@ void fsc_page_draw(void *view, void *c, int page, int kind)
     const wr_mach_t *M = wr_mach_kind(kind);
     if (M && !(M == &wr_mach_lig && page == 0))   /* (LIGATURE's PATCH page fills that strip) */
         cpu_mark(c);
+    if (M)
+        dsp_old_mark(c);
 }
 
 static void fsc_page_body(void *view, void *c, int page, int kind)

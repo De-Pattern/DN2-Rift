@@ -91,6 +91,10 @@ def compile_page(header: str, *, base: int) -> tuple[bytes, dict[str, int], int]
                         # RIFT v0.44 (R-B1): the FX machines a route reaches (the sound's machine byte is the DSP's type)
                         "RO_FX_A": __import__("dnfw.contact.machines", fromlist=["x"]).TYPE,
                         "RO_FX_B": __import__("dnfw.chorus.machines", fromlist=["x"]).TYPE})
+        if dsp.DSP_ID:                           # 2026-12-20: the DSP's build identity (link.c dsp_id_check)
+            _ia, _ib = dsp.dsp_id_sums()
+            defines.update({"WR_DSP_ID": 1, "WR_DSP_ID_OFF": hex(dsp.DSP_ID_OFF) + "u",
+                            "WR_DSP_ID_A": hex(_ia) + "u", "WR_DSP_ID_B": hex(_ib) + "u"})
         defines["WR_RIFT"] = int(_pp.RIFT)       # RIFT v0.17: md_page.c, the Machinedrum's and Monomachine's pages, left out
         _ = _pp
         from ..ligature import wire as _lw          # RIFT v0.12: LIGATURE's wirings (link.c, pools.c)

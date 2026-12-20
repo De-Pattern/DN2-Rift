@@ -230,6 +230,7 @@ EMU = (("meter", "DSP load meter (ColdFire)"),
        ("silt", "SILT: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
        ("ligature", "LIGATURE: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
        ("ligedit", "LIGATURE's PATCH screen: EDIT, BLOCK, a wiring edited, pages named (ColdFire)"),
+       ("dspold", "the DSP not this firmware's after an update: RIFT's pages say POWER OFF AND ON, and only then (ColdFire)"),
        ("ligload", "LIGATURE out of the build: a project's LIGATURE track draws, pages and plays without a fault; MACHINE SEL lists it no more (ColdFire)"),
        ("junction", "JUNCTION: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
        ("contour", "CONTOUR: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
@@ -3097,6 +3098,50 @@ def main() -> int:
             later("ligload", "LIGATURE out of the build: a project's LIGATURE track draws, pages and plays without a fault; MACHINE SEL lists it no more (ColdFire)",
                   "LIGATURE out of the build: a project's LIGATURE track draws, pages and plays without a fault; MACHINE SEL lists it no more (ColdFire)",
                   [ll_cmd, sorted(EMU_ENV.items())], ll_body)
+
+        # 6f4d. 2026-12-20 (the owner's unit: FASCIA silent after an update until a power cycle): link.c asks the DSP for
+        # the build's identity (dsp.DSP_ID; the runner's dspid checks the DSP's answer) and sets smp_dsp_id. Here: a FASCIA
+        # track's page drawn with smp_dsp_id 0 (not asked), 3 (another firmware's: the box), 2 (this build's), 4 (no
+        # answer). The box only with 3; the page as before with 0, 2 and 4; after a boot here (no DSP) smp_dsp_id is never 3
+        if "smp_machine_commit" in lay and "smp_dsp_id" in lay:
+            tyd = 0x4210C08C + 52 + 0xDE
+            from dnfw.fascia import machines as _FSd   # noqa: PLC0415
+            idw = lay["smp_dsp_id"]
+            rnd = ",".join(["tap:2", "wait:10"] * len(_FSd.PAGES))   # round FASCIA's pages, back to the same one (a redraw)
+            ds = [f"wait:3,poke:{tyd:#x}:{_FSd.TYPE:02x}", "wait:6", "tap:2", "wait:10", f"mem:{idw:#x}:4", rnd, "png:n0",
+                  f"poke:{idw:#x}:00000003", "wait:6", rnd, "png:n3",
+                  f"poke:{idw:#x}:00000002", "wait:6", rnd, "png:n2",
+                  f"poke:{idw:#x}:00000004", "wait:6", rnd, "png:n4"]
+            dsf, djs = work / "dspold.steps", work / "dspold.json"
+            dsf.write_text(",".join(ds))
+            do_cmd = [a.venv, "-u", "scripts/emu_waverider_menu.py", "--root", ROOT, "--build", bdir,
+                      "--snapshot", snap, "--args-at", hex(lay["smp_machine_commit"]), "--steps", f"@{dsf}",
+                      "--png-dir", work / "dspold", "--json", djs]
+
+            def do_body(tdir):
+                rc, out = run("dspold", do_cmd, logs, env=EMU_ENV, trace=tdir)
+                why, good = out[-800:], False
+                if rc == 0 and djs.exists():
+                    r = json.loads(djs.read_text())
+                    sh = {n: pathlib.Path(r["screens"][n]).read_bytes() for n in ("n0", "n3", "n2", "n4")
+                          if n in r.get("screens", {})}
+                    m = r.get("memory") or {}
+                    v0 = int(next(iter(m.values())) or "0", 16) if m else None
+                    facts = {
+                        "every screen taken": len(sh) == 4,
+                        "smp_dsp_id 3 (another firmware's DSP): the page changes (the box)": len(sh) == 4 and sh["n3"] != sh["n0"],
+                        "smp_dsp_id 2 (this build's) and 4 (no answer): the page as with 0":
+                            len(sh) == 4 and sh["n2"] == sh["n0"] and sh["n4"] == sh["n0"],
+                        "no fault reported, no stack freed": not r.get("fault_reports") and not r.get("stack_frees"),
+                        "booted here with no DSP: smp_dsp_id is not 3": v0 != 3,
+                    }
+                    good = all(facts.values())
+                    why = json.dumps({k: v for k, v in facts.items() if not v}) + f" smp_dsp_id {v0}"
+                return good, ("the DSP's identity: RIFT's page says POWER OFF AND ON only when the DSP is another "
+                              "firmware's (3); this build's, unanswered and not asked: the page as before" if good else why)
+            later("dspold", "the DSP not this firmware's after an update: RIFT's pages say POWER OFF AND ON, and only then (ColdFire)",
+                  "the DSP not this firmware's after an update: RIFT's pages say POWER OFF AND ON, and only then (ColdFire)",
+                  [do_cmd, sorted(EMU_ENV.items())], do_body)
 
         # 6f5. RIFT v0.43: JUNCTION (type 22, dnfw.junction.machines; DIGIDRUM's step until v0.42, on its slot)
         if "smp_machine_commit" in lay and "wr_lfo_mask" in lay:

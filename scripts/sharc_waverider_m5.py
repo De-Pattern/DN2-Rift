@@ -743,7 +743,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jlumbre,jhatk,pageslip,lateguard,l2stale,fcut,l2unready")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jlumbre,jhatk,pageslip,lateguard,l2stale,fcut,l2unready,warmflash,dspid")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -949,6 +949,10 @@ def main(argv=None):
                                 lambda: step_fcut(warm(), sound, machines)),
                                ("l2unready", "the Stability Auditor's F91 (report 41, 2026-12-19): the sample reader's L2 copy taken from another firmware's words (READY's magic already in DDR, the reader's table zero) on a warm restart; link.c's LINK_UNREADY zeros READY before the tables and the walk (fascia.program.READY_CLEARS) clears the copy's flag: a kick after the tables are in is the control's, bit for bit, and the L2 copy is the table",
                                 lambda: step_l2unready(warm(), sound, machines)),
+                               ("dspid", "the DSP's build identity (2026-12-20): CMD_VERIFY over dsp.DSP_ID_DDR answers this build's sums (link.c's POWER OFF AND ON check)",
+                                lambda: step_dspid(warm(), sound, machines)),
+                               ("warmflash", "after a firmware update's warm restart (the owner's unit, 2026-12-20): every word of ours the image does not load left stale, READY's magic stale, the link's tables late: FASCIA heard and equal to a clean start once they are in",
+                                lambda: step_warmflash(init, sound, machines)),
                                ("l2stale", "0.62-t1 LEAN on a tester's unit (2026-12-18): FASCIA silent, every other machine fine. FASCIA's L2 table copy taken from stale DDR on a warm restart (READY still set by the firmware before; the sine zero until block 4), then overwritten at block 40: with fascia.program.L2_REFRESH every note after is heard (0.62-t1's copy once: none). Control: nothing stale",
                                 lambda: step_l2stale(init, sound, machines)),
                                ("fretrig", "the auditor's F79/F83 (2026-12-17): a vibraphone line, VOICES 1, a note every 16 blocks at the owner's unit's K 1.28 and tail 348,000, ENTRY 166,000 then 180,000 from block 30: every note starts, our part ends by P - TAIL",
@@ -6514,6 +6518,251 @@ def step_fretrig(init, sound, machines) -> dict:
 
 
 PAIR_PAUSES = True   # fsingle's pair: a pause per snare strike allowed (perf/fascia-lean, 2026-12-17); False: one lag only
+
+
+def step_dspid(init, sound, machines) -> dict:
+    """2026-12-20 (FASCIA silent after an update until a power cycle): link.c asks the DSP, at power-on, for the sums of
+    the build's identity (dsp.DSP_ID_DDR, 8 words this image loads; CMD_VERIFY) and compares them with the ones the build
+    gave it (cpage's WR_DSP_ID_A/B = dsp.dsp_id_sums). Here: the command as the ColdFire sends it, on this image: the
+    answer carries the command's sequence and exactly those sums. Control: the identity's words as another firmware's DDR
+    would hold them (one word changed): the sums differ (link.c then puts up POWER OFF AND ON)."""
+    if not getattr(dsp, "DSP_ID", False):
+        print("    dspid: DSP_ID off: nothing to check", flush=True)
+        return {"ok": True, "checks": {"DSP_ID off": True}}
+    cmd_at = dsp.SMP_POOL_DDR + SM.CMD_OFFSET
+    want = dsp.dsp_id_sums()
+
+    def run(spoil):
+        cur = {"b": 0}
+
+        def at_dispatch(r):
+            if cur["b"] == 1:                    # the identity as the image loads it (the harness's test pool wrote over
+                for k, w in enumerate(dsp.dsp_id_words()):   # the directory page; test_waverider_dsp checks the image holds it)
+                    m2.poke(r.state, dsp.DSP_ID_DDR + 4 * k, w)
+                if spoil:
+                    m2.poke(r.state, dsp.DSP_ID_DDR + 12, 0x12345678)
+                for k, w in enumerate((0x4D21, SM.CMD_VERIFY, dsp.DSP_ID_OFF // 4, 8, 0, 0)):
+                    m2.poke(r.state, cmd_at + 4 * k, w)
+            cur["b"] += 1
+        rr = run_blocks(init, lambda b: fsc_frame(sound, machines, {}, trig=()), 12, extra_hooks={m3.DISPATCH: at_dispatch})
+        if not rr["ok"]:
+            return rr["ok"], None
+        st = rr["state"].state
+        for page in SM.REPLY_PAGES:
+            h = []
+            for k in range(8):
+                w = m2.word(st, page + SM.REPLY_TAIL + 4 * k) or 0
+                h += [w & 0xFFFF, w >> 16]
+            if h[14] == 0x4D21:
+                return True, (h[10] | h[11] << 16, h[12] | h[13] << 16)
+        return True, None
+    ok_a, got = run(False)
+    ok_b, got_b = run(True)
+    print(f"    dspid: want {want[0]:#x} {want[1]:#x}; this image {got and tuple(hex(v) for v in got)}; "
+          f"another's words {got_b and tuple(hex(v) for v in got_b)}", flush=True)
+    checks = {
+        "every block returns": ok_a and ok_b,
+        "this image: the DSP answers the command with the build's sums": got == want,
+        "control: the identity's words another firmware's: the DSP answers, with other sums": got_b is not None and got_b != want,
+    }
+    return {"ok": all(checks.values()), "checks": checks}
+
+
+def warm_unloaded() -> list[tuple[int, int]]:
+    """(warmflash) every byte span of RIFT's DSP objects' reviewed footprint (docs/memmap-footprint.json) that the
+    image does not load (dsp.spans, l2_spans, ddr_spans): what a warm restart leaves as the firmware before wrote it.
+    L1 spans that more than one object lists (the frame and stock's own words, written each block) are left out."""
+    import json as _j                            # noqa: PLC0415
+    import sharc_memmap as MM_                   # noqa: PLC0415
+    fp = _j.loads((ROOT / "docs/memmap-footprint.json").read_text())["spans"]
+    loaded = []
+    for fn in (dsp.spans, dsp.l2_spans, dsp.ddr_spans):
+        for _, at, pl in fn():
+            loaded.append((MM_.norm(at), MM_.norm(at + len(pl) - 4) + 4))
+    l1_count: dict = {}
+    for sp in fp.values():
+        for lo, hi in sp:
+            if int(lo, 16) < 0x400000:
+                l1_count[(lo, hi)] = l1_count.get((lo, hi), 0) + 1
+    import os as _o                              # noqa: PLC0415
+    only_obj = set(filter(None, _o.environ.get("WARM_OBJ", "").split(",")))
+    only_sp = set(filter(None, _o.environ.get("WARM_SPACE", "").split(",")))   # L1, L2, DDR (the link's tables apart)
+
+    def space(a):
+        return "L1" if a < 0x400000 else "L2" if 0x20000000 <= a < 0x20200000 else "DDR"
+    out = []
+    for obj, sp in fp.items():
+        if only_obj and obj not in only_obj:
+            continue
+        for lo, hi in sp:
+            if int(lo, 16) < 0x400000 and l1_count[(lo, hi)] > 1:
+                continue
+            if only_sp and space(int(lo, 16)) not in only_sp:
+                continue
+            if dsp.LINK_TABLES_DDR <= int(lo, 16) < dsp.LINK_TABLES_DDR + len(dsp.link_tables()):
+                continue                         # the link's tables: filled apart (WARM_LINK)
+            segs = [(int(lo, 16), int(hi, 16))]
+            for a, b in loaded:
+                nxt = []
+                for x, y in segs:
+                    if b <= x or a >= y:
+                        nxt.append((x, y))
+                        continue
+                    if x < a:
+                        nxt.append((x, a))
+                    if b < y:
+                        nxt.append((b, y))
+                segs = nxt
+            out += segs
+    # words stock also owns (docs/memmap.json's shared list with "stock" among the owners): stock's own boot writes
+    # them on the unit, and the snapshot holds stock's init of them: not stale
+    sh = [(int(e["lo"], 16), int(e["hi"], 16)) for e in _j.loads((ROOT / "docs/memmap.json").read_text())["shared"]
+          if "stock" in e.get("owners", ())]
+    cut = []
+    for x, y in out:
+        segs = [(x, y)]
+        for a, b in sh:
+            nxt = []
+            for u, v in segs:
+                if b <= u or a >= v:
+                    nxt.append((u, v))
+                    continue
+                if u < a:
+                    nxt.append((u, a))
+                if b < v:
+                    nxt.append((b, v))
+            segs = nxt
+        cut += segs
+    out = sorted(set(cut))
+    # L1 is the DSP's own SRAM: every block the boot stream loads (stock's sections and ours, zero blocks included) is
+    # written again at the restart; only L1 words outside all of them keep what the firmware before left
+    from dnfw.image import bootstream as _bs     # noqa: PLC0415
+    regs = []
+    for at, data in _bs.load_regions((OUT / "m5_section7_waverider.bin").read_bytes()):
+        a0 = at - MM_.ALIAS if MM_.ALIAS <= at < MM_.ALIAS + 0x400000 else at
+        n0 = MM_.norm(a0)
+        if n0 is not None and n0 < 0x400000:
+            regs.append((n0, n0 + (len(data) if n0 == a0 else 4 * len(data) // 4)))
+    cut = []
+    for x, y in out:
+        if x >= 0x400000:
+            cut.append((x, y))
+            continue
+        segs = [(x, y)]
+        for a, b in regs:
+            nxt = []
+            for u, v in segs:
+                if b <= u or a >= v:
+                    nxt.append((u, v))
+                    continue
+                if u < a:
+                    nxt.append((u, a))
+                if b < v:
+                    nxt.append((b, v))
+            segs = nxt
+        cut += segs
+    out = sorted(set(cut))
+    if _o.environ.get("WARM_IDX"):               # a slice of the spans (bisecting)
+        a_, b_ = (int(v) for v in _o.environ["WARM_IDX"].split(":"))
+        out = out[a_:b_]
+        print(f"    warmflash spans {a_}:{b_}: {[(hex(x), hex(y)) for x, y in out][:12]}", flush=True)
+    return out
+
+
+def step_warmflash(init, sound, machines) -> dict:
+    """2026-12-20 (the owner's unit, 0.62-t4; "since the beginning", almost every build): FASCIA silent right after a
+    firmware update, fine after a power cycle. The update ends in a warm restart: the DSP's image is loaded again, but
+    every word of ours it does not load keeps what the firmware before left (DDR, L2, our L1 state), READY's magic
+    included, until the ColdFire's link sends this firmware's tables (seconds later). Here: before block 0, every such
+    word (warm_unloaded) filled with WARM_FILL (rand: a seeded pattern of floats and integers; nan; ones; or a dump
+    file), the link's tables overwritten the same way and READY holding the magic; the link as link.c sends it
+    (LINK_UNREADY): READY zeroed at block 8, this firmware's tables at 12, the magic at 16. FASCIA's default sound (the
+    vibraphone) on track 0, struck at blocks 2 (stale tables: anything, but finite), 24, 40 and 64. Checks: every block
+    returns; every buffer finite; the notes from 24 on heard, and equal to the control's (the same run from clean
+    memory) sample for sample."""
+    import random as _r                          # noqa: PLC0415
+    import os as _os                             # noqa: PLC0415
+    spans = warm_unloaded()
+    shipped = dsp.link_tables()
+    nwords = sum((y - x) // 4 for x, y in spans)
+    mode = _os.environ.get("WARM_FILL", "rand")
+    rng = _r.Random(20261220)
+
+    def fillv(a):
+        if mode == "nan":
+            return 0x7FC00000
+        if mode == "ones":
+            return 0x3F800000
+        k = rng.random()
+        return (struct.unpack("<I", struct.pack("<f", rng.uniform(-2.0, 2.0)))[0] if k < 0.5 else
+                rng.randrange(0, 64) if k < 0.8 else rng.getrandbits(32))
+    vib = (fsc_audition()["03_vibraphone"][0], 60.0, 1.0)
+    nb, strikes = 80, tuple(int(v) for v in _os.environ.get("WARM_STRIKES", "24,40,64").split(","))
+    T_UNREADY, T_TABLES, T_READY = 8, 12, 16
+
+    def run(stale):
+        b_now = {"b": 0}
+
+        def at_perc(r):
+            b = b_now["b"]
+            if not stale:                          # the control: a cold start (READY zero until the link sets it)
+                if b == 0 and not b_now.get("c0"):
+                    b_now["c0"] = True
+                    m2.poke(r.state, dsp.LINK_READY_DDR, 0)
+                elif b == T_READY and not b_now.get("cR"):
+                    b_now["cR"] = True
+                    m2.poke(r.state, dsp.LINK_READY_DDR, SM.TABLE_MAGIC)
+                return
+            if b == 0 and not b_now.get("done0"):
+                b_now["done0"] = True
+                for x, y in spans:
+                    for a in range(x, y, 4):
+                        m2.poke(r.state, a, fillv(a))
+                if _os.environ.get("WARM_LINK", "1") == "1":
+                    for k in range(0, len(shipped), 4):
+                        m2.poke(r.state, dsp.LINK_TABLES_DDR + k, fillv(k))
+                m2.poke(r.state, dsp.LINK_READY_DDR, SM.TABLE_MAGIC)
+            elif b == T_UNREADY and not b_now.get("doneU"):
+                b_now["doneU"] = True
+                for k in range(0, 512, 4):
+                    m2.poke(r.state, dsp.LINK_READY_DDR + k, 0)
+            elif b == T_TABLES and not b_now.get("doneT"):
+                b_now["doneT"] = True
+                for k in range(0, len(shipped), 4):
+                    m2.poke(r.state, dsp.LINK_TABLES_DDR + k, struct.unpack_from("<I", shipped, k)[0])
+                m2.poke(r.state, dsp.LINK_READY_DDR, 0)
+            elif b == T_READY and not b_now.get("doneR"):
+                b_now["doneR"] = True
+                m2.poke(r.state, dsp.LINK_READY_DDR, SM.TABLE_MAGIC)
+
+        def fb(b):
+            b_now["b"] = b
+            return fsc_frame(sound, machines, {0: vib}, trig=(0,) if b in strikes else ())
+        rr = run_blocks(init, fb, nb, extra_hooks={dsp.PERC_SW: at_perc})
+        if not rr["ok"]:
+            print(f"    warmflash ({'stale' if stale else 'control'}): stopped: blocks {rr.get('blocks')}, halt {str(rr.get('halt'))[:300]}", flush=True)
+        out0 = [list(blk[0]) for blk in rr["buffers"]] if rr.get("buffers") else []
+        fin = all(all(x == x and abs(x) < 1e30 for x in blk[t]) for blk in rr.get("buffers", []) for t in range(len(blk)))
+        return rr["ok"], out0, fin
+    ok_s, o_s, fin_s = run(True)
+    ok_c, o_c, fin_c = run(False) if _os.environ.get("WARM_NOCTRL") != "1" else (ok_s, o_s, fin_s)
+
+    def pk(o, b):
+        return max((abs(x) for x in o[b]), default=0.0) if b < len(o) else 0.0
+    heard_s = [max(pk(o_s, b) for b in range(s_, min(s_ + 4, nb))) for s_ in strikes]
+    heard_c = [max(pk(o_c, b) for b in range(s_, min(s_ + 4, nb))) for s_ in strikes]
+    first_diff = next((b for b in range(T_READY, min(len(o_s), len(o_c))) if o_s[b] != o_c[b]), None)
+    print(f"    warmflash ({mode}, {nwords} words stale): peaks after each strike {[f'{h:.3g}' for h in heard_s]}; "
+          f"control {[f'{h:.3g}' for h in heard_c]}; first block from 24 unlike the control: {first_diff}", flush=True)
+    checks = {
+        "every block returns (both runs)": ok_s and ok_c,
+        "every track buffer finite (both runs)": fin_s and fin_c,
+        "control: every note heard": all(h > 1e-4 for h in heard_c),
+        "after the link's tables: every note heard": all(h > 1e-4 for h in heard_s),
+        "after the link's tables: track 0 equals the control's from block 24, sample for sample": first_diff is None,
+    }
+    return {"ok": all(checks.values()), "checks": checks, "heard": heard_s, "heard_control": heard_c,
+            "first_diff": first_diff, "stale_words": nwords}
 
 
 def step_l2stale(init, sound, machines) -> dict:
