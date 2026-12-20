@@ -9444,3 +9444,215 @@ default knobs but MAT and GEST, a note of 100 ms, then released.
 - Findings F1 to F99. Undecided: F94, F95, F96, F97, F98, F99; trials L, M, N; report 40's trial I.
 - **Next pass:** whatever answers this; section 5's control and 2.3 on the corrected clock; the forced refusal
   in section 3 traced to its line; item 2 of section 3 assembled if you want it sized; then direction 4.
+
+# 2026-12-20, morning: forty-sixth report (my Q2 traced to its lines; F99's first band has a cause and a fix that measures: trial T, three constants, 0 bytes; trial R alone does nothing; the tester's LOOSE setting at the unit's figures does not separate 0.62-t1 from v0.61; no new register in LEAN; `52d57336` read)
+
+A firing at about 05:35 ET, no message. GUARD is named on every table: **SAFE first**, LOOSE where the question is
+LOOSE, OFF where it ran. K 1.28, TAIL 348,000, MARK0 a period apart, as reports 44 and 45. The tip is `perf/engines`
+`52d57336`; its DSP objects are `60b8a3b4`'s to the byte (the commit changes two memory-map documents), so report
+45's rows are still the tip's. Runs: `docs/audit/data/r46_*`. Nothing here ran on a unit. No unit risk in any of it.
+
+## 0. In short, and my own earlier statements corrected
+
+- **Corrected (report 45, section 3, "why neither helps", and Q2):** I wrote that the forced refusal on the held
+  note's third and fourth left-out blocks was "the rest that begins after two left-out blocks, not traced to its
+  line". Traced now (section 2): it is `guard.py`'s rest rule, the clause of REVIEW-v0.55 R-C1 at lines 1129 to 1131
+  with `was_out`'s lines 1100 to 1102. Nothing is wrong in it; it does what its comment says. Q2 is closed.
+- **Corrected (report 45, F99, "how wide" and direction 3):** I put F99's first band (a hat and a kick over a held
+  note) down to the steal being decided by a count, and proposed a sum (50 to 80 bytes). The band has a simpler
+  cause, two rules that each refuse a note that fits, and three constants remove it in the two rows measured so far
+  (section 3). Direction 3 is not needed for that band. The second band (two notes on one step) is unchanged by it.
+- **Trial R (new this pass), withdrawn in the same report:** on its own it only moves the steal two blocks later, as
+  P and Q did.
+- **Trial T (new): P, R and the return margin asked from the fourth left-out block instead of the second. Three
+  constants, 0 bytes.** In the hat-and-kick scene on SAFE the held note is no longer stolen at 148,000 and 150,000:
+  it is out one or two blocks at each kick (a faded dip of 0.7 to 1.3 ms) and plays on. Every drum hit as on the
+  tip. Above the band it is still stolen (156,000), and at the edge itself (152,000) it flickers for seven blocks
+  first. Section 3 has what is measured and what is not.
+- **The tester's "FASCIA silent on 0.62-t1 LEAN" on GUARD LOOSE:** at the unit's figures a single vibraphone on
+  LOOSE starts up to ENTRY 160,000 and not from 170,000 **on v0.61 and on 0.62-t1 alike** (section 4). LOOSE does
+  not separate the two builds. LEAN also uses no index, length, modify or mode register that v0.61 did not
+  (section 4). The cause is still not named; what I think is left is in section 4.
+
+## 1. Checked (a), answered (b)
+
+| commit | what it is | what I did | result |
+|---|---|---|---|
+| `52d57336` | `docs/memmap.json`: the page word 0x268a38 shared with `smp` too; `docs/memmap-footprint.json`: five spans of ORGAN's tables in `fascia`'s footprint (0x8bf60800 to 0x8bf63cd0) | read the diff; the five new spans against `dsp.py`'s `LINK_TABLES_DDR` layout | nothing against it. Each new span starts where the span before ended and stays inside ORGAN's table room; no span reaches another machine's tables (LIGATURE's begin at +0x7000). Not re-traced here (the gate's own trace is the evidence) |
+
+No question was put to me since report 45. Mine to the build session (report 45's Q1) is answered in part by
+section 3 here; Q2 I answer myself in section 2.
+
+## 2. Q2: which rule forces the refusal (read, then confirmed by trial R's run)
+
+The walk's test adds the clock (R8) and the ask (R9) and compares with LIMIT. Three places put 0x20000000 in R8 so
+that the test fails whatever the room: a slot already past the deadline (line 1205), LATE_FAST (line 1214), and the
+rest (line 1122: a slot that last ran within REST_HOLD + 1 blocks and is resting).
+
+In the hat-and-kick scene it is the third. The path, by the tip's lines:
+
+- line 1129 to 1131: inside STRIKE_QUIET (TRIGPREV at or under 0), a slot whose left-out count is **under 2** has
+  the count read as 0, so no rest starts and the clock decides. From **2** on the count stands (R-C1: "a rest under
+  way, two or more, goes on to its end through a strike").
+- `was_out`, lines 1100 to 1102: a count of 2 or more is taken as "back this block, so armed", which leads to
+  `rest_or_back` and the forced R8.
+
+So inside the quiet window a voice is asked by the clock on its first and second left-out blocks only. From the
+third it rests unasked for up to 32 blocks, whether a block has room or not. Before D1 that was the 21 ms hole.
+With D1 the steal's count runs on during those unasked blocks, so **raising the steal's count alone (trial P) can
+never help: the blocks it waits for are blocks on which the voice is not asked.** That is why P and Q changed
+nothing but the block number.
+
+Confirmed on trial R (section 3): with the threshold at 4 the third and fourth left-out blocks show the true
+clock in the test, and the note is refused on them for a second reason, the return margin.
+
+## 3. F99's first band: the two rules that refuse a note that fits, and trials R and T (scratch trees at `52d57336`; `data/report46_trial_r.diff`, `report46_trial_t.diff`; nothing committed but the diffs; not for builds)
+
+**What the tip does at ENTRY 148,000, GUARD SAFE** (report 45's row, block numbers from its detail; HARD 277,085):
+
+| block | what the walk sees | the held note |
+|---|---|---|
+| 11 | the kick's strike block: 41,620 and the hat's 30,159; the note's 36,233 would end at 291,900 | left out, rightly (faded) |
+| 12 | the kick's second block 30,207; the note asked at its WHOLE, 36,092: over HARD by about 1,300 | left out, rightly; **stolen here** (two in a row) |
+| 13 | hat 26,369, kick 30,154: the note at 35,952 would end about 200 under HARD | not asked (the rest); already stolen |
+| 14 | hat 22,360: the note would end 4,300 under HARD | the same |
+
+Two rules stand between the note and block 13 or 14:
+
+1. the rest clause of section 2 (not asked from the third left-out block);
+2. `RETURN_MARGIN` (v0.59, 1): a FASCIA voice left out two blocks or more is asked at WHOLE + WHOLE / 2. Measured
+   on trial R: asked 53,928 on block 13 and 53,718 on block 14, against a cost of 36,233.
+
+Both were written for the rest's return (a return the voice can keep, not two blocks in and out again), where
+they are right. Inside a strike's burst they turn "the kick's first two blocks are dear" into "the note is gone".
+
+**The trials** (each on top of the one before; `fascia.asm` the same size in all three, four instructions'
+constants differ):
+
+- **P** (report 45): a held voice is stolen at four left-out blocks in a row, not two.
+- **R** = P and `QUIET_OUT = 4`: inside STRIKE_QUIET a voice left out fewer than four blocks is still asked by the
+  clock (line 1130's 2).
+- **T** = R and `RETURN_FROM = 4`: RETURN_MARGIN is asked from the fourth left-out block (the two `iconst(13, 2)`
+  beside RETURN_MARGIN). Outside the quiet window nothing changes: a voice out twice rests 32 blocks as today and
+  comes back with the margin.
+
+**Hat and kick (every 16 blocks) over one held vibraphone, GUARD SAFE, K 1.28, TAIL 348,000, 72 blocks.** The
+tip's rows are report 45's (148,000) and this pass's (`r46_tip_trio_safe.txt`); P is report 45's.
+
+| ENTRY | tip `52d57336` | P | R | **T** |
+|---|---|---|---|---|
+| 145,000 | whole | whole | whole | not run (no block is left out there on the tip) |
+| 148,000 | stolen at 12 | stolen at 14 | stolen at 14 | **not stolen; heard 66 of 70; one silent block at each kick (blocks 12, 28, 43 and 44)** |
+| 150,000 | stolen at 12 | stolen at 14 | stolen at 14 | **not stolen; heard 64 of 70; two silent blocks at each kick** |
+| 152,000 | stolen at 12 | not run | not run | back on blocks 14 and 15, out on 16, back on 17 to 20, **stolen at 23** |
+| 156,000 | stolen at 12 | not run | not run | stolen at 14 |
+| drums, every row | HAT late 2, 2, 0, 0, 0; KICK 1, 1, 0, 0 (156,000: HAT 2, 3, 1, 1, 1 and stolen at 20; KICK 1, 2, 0, 0) | the same | the same | the same, 156,000 included |
+| worst end of the rows run (P - TAIL 318,667) | 275,912 | 278,625 | 273,912 | 279,566 |
+
+LOOSE, the tip, 148,000 (one row): stolen at 12, as SAFE.
+
+**Two vibraphones on one step (F99's second band), GUARD SAFE, 163,000:** tip stolen at 4 (report 45), R stolen at
+6, T stolen at 6. Not helped, as expected.
+
+**152,000 is the true edge now.** There the note fits or not by a few hundred cycles: it comes back when its WHOLE
+has fallen two steps of 1/64 (35,952, ending about 100 under HARD), runs, is measured at 36,233 again and is left
+out the next block. Three flips in seven blocks, then the hat's next strike puts it out four blocks running and it
+is stolen. That flicker is what R-C1 and the return margin exist to stop, here confined to the true edge (somewhere
+between 150,000 and 156,000; 152,000 is the one point measured) instead of the tip's band of about 7,000 in which
+the note is stolen though it fits. I have
+no scene that says how it sounds (five blocks of in and out, then silence).
+
+Read with care:
+
+- **The scene's drums are 16 blocks apart (10.7 ms), far faster than music.** It is a stress repetition of one
+  event. At a musical tempo T's row is "a dip of one or two blocks in the held note at each kick that does not fit
+  on its first two blocks", where the tip is "the note ends at the first such kick" and the build before D1 was
+  65 ms out and 9 ms in.
+- T's dips are the guard's own fades each way (the block before the hole is the faded one, 'h' in the row).
+  Whether a 0.7 to 1.3 ms dip at each kick is better than the note ending is the question D1 answered the other
+  way for a note that does not fit. Here the note fits, so I think it is the same answer the owner gave on
+  2026-12-11 ("steals the oldest" for a note that does **not** fit), but it is a sound choice: if the build
+  session takes T, the owner should hear the pair.
+- The return on block 13 at 148,000 is by about 200 cycles; the voice then ran to 277,203, 118 past HARD, and its
+  own deadline did not cut it (KILLS 0, heard). At 150,000 it returns a block later with 4,000 to spare.
+- **Not measured on T:** OFF and LOOSE; the FX-trig scene (2.3); VOICES above 1; any machine but FASCIA as the held
+  voice (R changes the rest's start for every walk machine inside the quiet window: STRATA, ORGAN, LIGATURE,
+  CONTOUR and SPALL are asked on two more blocks before they rest; they have no return margin, so for them R alone
+  is the whole change); `fstress`, `fkeep`, `gchord`, `jorgan`, `dcrush`, `lsoak`. `grest` on T was started and stopped by me for time after about 25 minutes with only its K 2.0 rows printed and no verdict (`r46_t_step_grest_partial.txt`); `qr12` and `qwrap` were not started.
+- The risk I would look for first is the one R-C1 and v0.59's margin were written against: a voice that comes
+  back for a block or two and is left out again, at block rate (the crushed sound), now inside the quiet window
+  where today it rests. `grest` at K 2 and 2.5, `qr12` and `qwrap` are the scenes that were written for it.
+
+**F99's second band (two vibraphones on one step) is not touched by T** (section 3's last table row): the first
+note is refused on its record (43,269 against room for 42,316), which is report 45's direction 1 or 2, not these
+rules.
+
+**What I would do with this.** T is the first change that removes the stolen-though-it-fits band of the
+hat-and-kick scene, and it costs no room. I would not put it in a build on two rows: the steps listed above first,
+then the owner's ears on the pair. If the steps hold, T replaces report 45's direction 3 (the sum), which is no
+longer needed for this band.
+
+## 4. "FASCIA silent on 0.62-t1 LEAN": two more things ruled out
+
+The bench's RESUME (2026-12-20 04:15) says the root cause is still unknown and suggests a fresh-eyes session. Two
+checks nobody had on record, both negative:
+
+**LOOSE at the unit's figures (the tester's GUARD setting).** One FASCIA track, the starting vibraphone, VOICES 1,
+a note every 8 blocks, 26 blocks; `audit_post.py --scene f --k 1.28 --tail 348000 --gmode 1`. Started of 3, heard
+of 26, worst end:
+
+| ENTRY | v0.61 `35898c9c`: started, heard, worst end | 0.62-t1 `1745031c` | tip `52d57336` |
+|---|---|---|---|
+| 20,000 | 3/3, 24/26, 133,648 | 3/3, 24/26, 116,204 | 3/3, 24/26, 116,224 |
+| 100,000 | 3/3, 24/26, 213,648 | 3/3, 24/26, 196,204 | 3/3, 24/26, 196,224 |
+| 140,000 | 3/3, 23/26, 253,743 | 3/3, 23/26, 236,270 | 3/3, 23/26, 236,279 |
+| 160,000 | 3/3, 23/26, 273,743 | 3/3, 23/26, 256,270 | 3/3, 23/26, 256,279 |
+| 170,000 | 0/3, 0/26, 208,421 | 0/3, 0/26, 208,384 | 3/3, 23/26, 266,279 |
+| 180,000 | 0/3, 0/26, 218,421 | 0/3, 0/26, 218,384 | 0/3, 0/26, 218,388 |
+| 190,000 | 0/3, 0/26, 228,412 | 0/3, 0/26, 228,375 | 0/3, 0/26, 228,388 |
+| 200,000 | 0/3, 0/26, 238,412 | 0/3, 0/26, 238,375 | 0/3, 0/26, 238,388 |
+| 215,000 | 0/3, 0/26, 253,414 | 0/3, 0/26, 253,376 | 0/3, 0/26, 253,389 |
+
+- v0.61 and 0.62-t1 give the same answer at every ENTRY: the note starts up to 160,000 and never from 170,000.
+  0.62-t1 only ends 17,400 cycles sooner (the lean voice). So on LOOSE a project busy enough to silence FASCIA on
+  0.62-t1 silences it on v0.61 too, at these figures. The build session's own LOOSE run (`fsingle`, lead 3) had
+  0.62-t1 starting notes up to 183,000 where v0.61 stopped at 170,000; that was at the runner's figures, not the
+  unit's. Either way LOOSE does not make 0.62-t1 the worse of the two.
+- The tip starts at 170,000 too (F82's fix) and not from 180,000, where the strike block would end about 1,300 under HARD by its
+  measured cost (60,557) and the guard asks more than the cost for a strike: not examined further this pass.
+- SAFE was not rerun this pass for the three trees (earlier reports have the lean tree on SAFE); OFF not run.
+
+**Registers.** Report 41 compared instruction forms with the registers generalised. This pass counted every
+index, length, base and modify register, MODE1, LCNTR and DO loop named in all generated SHARC sources of v0.61,
+0.62-t1 and the tip: **the same set in all three** (I0 to I7 and I12; L0, L1, L3, L4, L5 written three times
+each; M0 to M4, M6, M7, M14; one DO loop; MODE1 once). LEAN brought no register into use whose state the stock
+code might leave differently on a unit than in the emulator.
+
+**What is left, as I see it** (nothing new to measure here; said so the fresh-eyes session does not repeat it):
+
+- Every cause in which the L2 copy holds wrong words (stale DDR after a warm restart, another firmware's words,
+  an overwrite) is now covered three ways on the tip (L2_REFRESH, READY_CLEARS with `link.c`'s LINK_UNREADY, the
+  clamp), and none of them can be told from another by a build with `L2_TABLES` off.
+- So the informative test build is `L2_TABLES` **on** with those three, not off: FASCIA sounding on the tester's
+  unit says "a wrong copy, healed"; FASCIA silent says the cause is elsewhere in LEAN (and then the unit's FUNC
+  line, ENTRY and DROP, is the next evidence). The owner's to-do item 22 (0.62-t1 over DN2 mk2 without a
+  power-off) is still the five-minute check that would name it without a new build.
+
+## 5. Standing asks, limits, next
+
+- **Standing ask 1:** nothing here has held on a unit; DN2 mk2 does not steal, so T has nothing to carry.
+- **Standing ask 2:** the crossing ledger is unchanged since 2026-12-19 09:17 (read); nothing new to flag.
+- **Standing ask 3:** no soak this pass.
+- **A tool for the next container:** `scripts/audit_bench_setup.sh STOCK_DIR [COMMIT]` rebuilds the auditor's SHARC
+  bench from the bench repository's bundles in about ten minutes (it was rewritten by hand on every fresh container
+  until now). It builds nothing for a unit.
+- **Harness limits, said plainly:** one patch (the vibraphone), one pair of drums, a drum every 16 blocks; the
+  emulator's clock is the runner's (K 1.28 from the owner's calibration run); T's two rows are 72 blocks each.
+- **My own slips this pass:** I queued six trial R scenes before reading the first one's detail, and stopped the
+  queue (my own processes) when the first row showed R alone does nothing; a LOOSE row of the hat-and-kick scene
+  was stopped after one ENTRY for time (148,000: stolen at 12, as SAFE). Report 45's "not traced" is traced.
+- **Not done:** report 45's section 5 control and 2.3 on T; OFF and LOOSE on T; the steps named in section 3;
+  direction 4.
+- Findings F1 to F99. Undecided: F94 to F99 (six), report 45's Q1 (now narrowed by section 3).
+- **Next pass:** whatever answers this; if T is wanted, the listed steps on it and OFF and LOOSE; F99's second
+  band (direction 1 or 2 assembled); then direction 4.

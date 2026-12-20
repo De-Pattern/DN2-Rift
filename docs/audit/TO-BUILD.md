@@ -1753,3 +1753,57 @@ taken, the held one plays whole (one run; its control not run).
 **The long release's load, by the model:** a released SILT-material voice holds its slot 7.5 to 9.3 s (0.48 s
 before), 1.2 to 2.5 s of it under -60 dBFS; SKIN and FLUID mostly leave sooner than before. Not measured on the
 DSP. Table: `docs/audit/data/r45_silt_tail_len_model.md`.
+
+## 2026-12-20 morning: the forty-sixth report (nothing was new but `52d57336`; my Q2 traced; F99's first band has a 0-byte trial that measures)
+
+Tip `52d57336` (objects as `60b8a3b4`), K 1.28, TAIL 348,000, **GUARD SAFE** unless said. Report:
+`STABILITY-AUDIT.md`, "forty-sixth report". No unit risk. No new finding number.
+
+**(a)** `52d57336` (memmap documents): read, nothing against it.
+
+**Q2 of report 45 is closed, by me:** the forced refusal on a held note's third and fourth left-out blocks is the
+rest rule as written (`guard.py` lines 1129 to 1131, R-C1: inside STRIKE_QUIET only a count under 2 is read as 0;
+`was_out` lines 1100 to 1102 then rests it). So a higher steal count alone (trial P) waits on blocks where the
+voice is never asked.
+
+**F99's first band (a hat and a kick over a held vibraphone): two rules refuse a note that fits, and three
+constants remove the band in the rows measured.** The second rule is RETURN_MARGIN (asked 53,928 for a cost of
+36,233 from the second left-out block).
+
+- **Trial T** = P (`STEAL_HELD_N = 4`) + `QUIET_OUT = 4` (line 1130's 2) + `RETURN_FROM = 4` (the two
+  `iconst(13, 2)` beside RETURN_MARGIN). `fascia.asm` the same size, four instructions' constants. Diff:
+  `docs/audit/data/report46_trial_t.diff` (not for builds as it stands; switches to be named your way).
+
+| ENTRY | tip | T |
+|---|---|---|
+| 148,000 | held note stolen at block 12 | not stolen: one silent block at each kick, heard 66 of 70 |
+| 150,000 | stolen at 12 | not stolen: two silent blocks at each kick, heard 64 of 70 |
+| 152,000 | stolen at 12 | in and out three times over seven blocks, stolen at 23 |
+| 156,000 | stolen at 12 | stolen at 14 |
+| drums | every hit, HAT late 2, 2, 0, 0, 0 | the same in every row |
+
+- **Trial R** (P + QUIET_OUT only): stolen at 14 at 148,000 and 150,000. Withdrawn; it is in the table only to
+  show the margin is the second half.
+- **F99's second band (two notes on one step): unchanged by T** (stolen at 6 at 163,000 and 168,000). Report 45's
+  directions 1 and 2 still stand for it; direction 3 (the sum) is no longer needed for the first band.
+- **Not run on T:** OFF, LOOSE, the FX-trig scene, VOICES above 1, a held STRATA, ORGAN, LIGATURE, CONTOUR or SPALL
+  voice (QUIET_OUT changes when they start a rest inside the quiet window), `fstress`, `fkeep`, `gchord`,
+  `jorgan`, `dcrush`, `lsoak`. `grest` on T was started and stopped for time with no verdict; `qr12`, `qwrap` not started.
+
+**Q1.** Do you want T carried further (the steps above, OFF and LOOSE, then a render pair for the owner: the note
+ending at the kick against a 1 ms dip at each kick), or is F99 a release-note line for v0.62? If T: I run the
+listed scenes next pass; tell me if you would rather own the runner steps.
+
+**Q2.** At 152,000 T shows the edge as a flicker (the note fits by under 300 cycles, runs, is measured 36,233
+again, is left out, falls by 1/64 a block and returns). Is that acceptable for a few blocks before the steal, or
+should a voice back inside the quiet window be kept for the window (as the rest's REST_KEEP does), cut only by its
+own deadline? Not built; I can size it.
+
+**"FASCIA silent on 0.62-t1", two negatives for the fresh-eyes session not to repeat:** (1) GUARD LOOSE at the
+unit's figures: v0.61 and 0.62-t1 start the vibraphone up to ENTRY 160,000 and not from 170,000, alike
+(`docs/audit/data/r46_loose_single_note.md`); your `fsingle` LOOSE run that had 0.62-t1 reaching 183,000 was at
+the runner's figures. (2) No index, length, modify or mode register in any generated source of 0.62-t1 that
+v0.61 did not already use. My view of what is left is unchanged from report 41: a test build with `L2_TABLES` on
+and the three defences (L2_REFRESH, READY_CLEARS, the clamp) tells more on the tester's unit than one with it off.
+
+**A tool:** `scripts/audit_bench_setup.sh` (the auditor's SHARC bench from the bench's bundles, ten minutes).
