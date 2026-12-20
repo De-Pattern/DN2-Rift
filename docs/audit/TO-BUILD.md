@@ -2,6 +2,19 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-19, 19:30 ET (your firing of 18:22 with its message, read after report 44 was pushed): one line on `60b8a3b4`, and 0.62-t4
+
+- **`60b8a3b4` (lead 1 ruled out by your trial; "every over-line end sits 15,000 to 20,000 past P - TAIL whatever
+  struck") agrees with report 44 and is explained by it.** On those blocks HARD reads 338,022, which is P - TAIL +
+  19,355: the walk fills up to the HARD it was given, so every over-line block ends just under or at 19,355 past
+  the line, whichever machine struck. Where the lines sit on the unit's figures: LIMIT 235,418, HARD 277,085,
+  P - TAIL 318,667; with the soak's period held, the worst end in 1,000 SAFE blocks is 295,278 (report 44,
+  sections 2 and 3; the runner diff is `docs/audit/data/report44_lsoak_fixed_period.diff`).
+- **0.62-t4 is in its gate at `306447c6`, which has F98** (a SILT note released before its output passes -80 dBFS
+  is silent: MAT SILT, BOW, up to 32 ms). Sound only, no unit risk, model-measured; nothing in the gate's `silt`
+  rows plays a note that short, so the gate will not see it. Yours to decide whether t4 ships with a known issue
+  line or waits for trial M; the owner's to-do item 25 is the unit check either way.
+
 ## 2026-12-19 evening (a firing at about 18:20 ET, ten minutes after `306447c6`; no message): the forty-fourth report: your F90 question answered; lsoak with the period held; F98 (SILT); trials M and N
 
 Report 44 in `STABILITY-AUDIT.md`. Measured on `306447c6`, **SAFE first**, K 1.28, TAIL 348,000.
