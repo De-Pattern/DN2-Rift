@@ -8151,7 +8151,25 @@ def step_lsoak(init, sound, machines) -> dict:
     kn = {t: knobs(kind[t]) for t in range(16)}
     note = {t: float(rnd.choice((43, 48, 55, 60, 67))) for t in range(16)}
     events = []
-    for b in range(nb):
+    # 2026-12-20 (HEADROOM 1-B, the hostile-player bench): LSOAK_REPLAY, a JSON file of events (scripts/hostile_bench.py:
+    # [[trig, offs, {track: [kind, knobs, note]}], ...] a block each) played in place of the seeded ones (its length is
+    # the run's); LSOAK_DUMP, the events this run plays written to that file (any run replayable)
+    rp = os.environ.get("LSOAK_REPLAY")
+    if rp:
+        # a track's knobs in a replay: a list or dict as written; for FASCIA a pad's name (fsc_audition), for JUNCTION
+        # its type's name, None the machine's defaults (STRATA at DETH 127, as here)
+        def resolve(kind_, k_):
+            if isinstance(k_, str):
+                return pads[k_][0] if kind_ == "fascia" else DB.panel_knobs(k_)
+            if k_ is None:
+                return {"fascia": lambda: pads[names[0]][0], "organ": lambda: dict(OB.DEFAULTS), "silt": SIB.panel_knobs,
+                        "ligature": LB.panel_knobs, "junction": lambda: DB.panel_knobs("KICK"), "contour": CB.panel_knobs,
+                        "spall": SPB.panel_knobs, "strata": lambda: STB.panel_knobs(DETH=127)}.get(kind_, lambda: None)()
+            return k_
+        events = [(list(tr_), list(of_), {int(t_): (v_[0], resolve(v_[0], v_[1]), float(v_[2])) for t_, v_ in tk_.items()})
+                  for tr_, of_, tk_ in json.loads(pathlib.Path(rp).read_text())["events"]]
+        nb = len(events)
+    for b in range(0 if rp else nb):
         trig, offs = [], []
         for t in range(16):
             r = rnd.random()
@@ -8166,6 +8184,9 @@ def step_lsoak(init, sound, machines) -> dict:
             elif r < 0.075 and kind[t] == "fascia":
                 kn[t] = knobs("fascia")
         events.append((trig, offs, {t: (kind[t], kn[t], note[t]) for t in range(16) if kind[t] != "stock"}))
+    if os.environ.get("LSOAK_DUMP"):
+        pathlib.Path(os.environ["LSOAK_DUMP"]).write_text(json.dumps(
+            {"seed": seed, "events": [[tr_, of_, {str(t_): list(v_) for t_, v_ in tk_.items()}] for tr_, of_, tk_ in events]}))
     sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
     sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
     cur = {"b": 0, "K": K, "E": 0}
