@@ -619,7 +619,9 @@ def build() -> str:
     s.append(p("<b>RIFT</b> is a second firmware for the Elektron Digitone II (OS 1.11), separate from the DN2 mk2 mod. "
                "It drops the Machinedrum and Monomachine engines and puts new synthesis machines in their place: "
                "<b>FASCIA</b> (physical percussion and tuned bodies), <b>ORGAN</b> (a pipe organ), <b>SILT</b> (material synthesis), "
-               "<b>LIGATURE</b> (a patchable block synth), <b>JUNCTION</b> (drums from electrical networks)"
+               + ("<b>LIGATURE</b> (a patchable block synth), " if getattr(LM, "ON_DSP", True) else
+                  "<b>LIGATURE</b> (a patchable block synth; removed for now, see its section), ")
+               + "<b>JUNCTION</b> (drums from electrical networks)"
                + (", <b>CONTOUR</b> (wave terrain synthesis)" if HAS_CONTOUR else "")
                + (", <b>THOLET</b> (a felt/electric piano with a grain cloud)" if TM else "")
                + (", and <b>PLATEAU</b>, an FX machine (a plate reverb on its own track, fed by a BUS of the tracks you choose)" if PM else "") +
@@ -674,6 +676,11 @@ def build() -> str:
 
     # LIGATURE
     s.append("<h2 id=\"ligature\">LIGATURE</h2>")
+    if not getattr(LM, "ON_DSP", True):         # 2026-12-20 (the owner): out of the build for its room; may return
+        s.append('<div class="box"><b>Removed for now (from 0.62-t7).</b> LIGATURE is out of the firmware, to give the DSP '
+                 'room for the stability work; it may come back. MACHINE SEL no longer offers it. A project saved with a '
+                 'LIGATURE track still loads, but that track is silent: pick another machine for it. The rest of this '
+                 'section is kept for when it returns.</div>')
     s.append(p("A patchable synth voice built from twelve small blocks, after WEFT (the Ravel FM-1's block voice). Each block does one thing (an oscillator, an envelope, a filter, a VCA, logic, a resonator) to its two inputs, A and B, using two settings. You wire blocks into each other and choose which block is the output. The same voice plays every note of the track.",
                "<b>Each project keeps 128 wirings.</b> PATCH (page 1, 1..128) picks which one the track plays, and is p-lockable (a different patch per trig). A new project's wirings start as the 13 factory patches (slots 1-13), then empty INITs."))
     s.append("<h3>Page 1: the PATCH screen</h3>")
