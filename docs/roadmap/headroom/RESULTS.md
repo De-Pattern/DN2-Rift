@@ -20,3 +20,27 @@ ColdFire), and continue / revise / stop. Predictions, emulator figures and hardw
 ## 2026-12-20 · 1-C rprof's CONTOUR4 TypeError fixed (7ef858c9)
 - `rprof` "CONTOUR4 FDBK up mid-note": idle 3,200, strike 21,573, worst 22,299 cycles (runner, K 1.0). The report and
   its diff against the last approved revision: next.
+
+## 2026-12-20 · 1-C the per-engine cost report, baseline (08f4b8a8; objects of 93225f2b = 0.62-t5)
+- `scripts/engine_cost_report.py` over `rprof` (runner, K 1.0, one voice, cycles): baseline `data/costs_93225f2b.json`.
+  Peaks (strike or worst block): FASCIA bell 77,648 · JUNCTION CYMBAL 94,490, CLAP 72,656, SNARE 64,444 · STRATA
+  52,037 · SMEAR GRN 57,785 · LIGATURE 36,321 · CONTOUR 22,683 · SPALL 20,492 · ORGAN 18,732 · SILT 14,030 (held
+  30,694) · sample machines ~27,500 (idle reader) / ~17,800 strike.
+- Ceiling: DSP time. The diff flags every worse peak against this file from now on.
+
+## 2026-12-20 · 1-D the code-size map, baseline (93225f2b)
+- `scripts/code_size_map.py`: 161,624 of 162,560 bytes (936 free). By engine: FASCIA and the walk 37,244 · SILT 31,606
+  (its render alone 27,382) · LIGATURE 26,004 · JUNCTION 21,304 · ORGAN 13,358 · STRATA 8,266 · shared helpers 5,952 ·
+  CHORUS 5,850 · SPALL 5,084 · CONTOUR 4,406 · CONTACT 2,550.
+- Repeated straight-line runs by net bytes (after 3 instructions a call site and the return): LIGATURE's module
+  prologue 27 x 15 instr (~1,510 B net) and a second 28 x 12 (~1,299 B), both in its module routines (per sample when
+  the module is in the patch: cost to check before a helper); the walk's per-machine entry 20 x 11 (~529 B, once a
+  voice a block: cold); the xorshift 27 x 12 (~730 B, but in JUNCTION's per-sample render: hot, left alone by 1-D's rule).
+- Ceiling: code space. Next: one cold helper (the walk's entry) in a temporary build, bit-exact everywhere; then
+  LIGATURE's prologue measured for cycles first.
+
+## 2026-12-20 · 1-A on the DSP: fsingle (08f4b8a8)
+- fsingle's plain runs (FASCIA bell every 8 blocks, VOICES 1, unit figures K 1.3, TAIL 328,000), the DSP against the
+  model in a free frame: **8 of 8 intended notes sounded whole at ENTRY 60,000, 100,000, 118,000, 126,000; 7 of 8 at
+  160,000** (the first note: attack missing; the known first-note-at-a-full-frame case, F78, deferred to stage 2).
+- Ceiling: DSP time (admission). Recommendation: continue (next: the same count on fretrig, fkeep, fcut, gchord, lsoak).
