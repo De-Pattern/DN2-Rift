@@ -1,0 +1,289 @@
+# report 51: the owner's CHIME + GLASS patch (the vibraphone's panel with BODA=64,BODB=83,SHIFT=82,SIDE=0,FOLD=5,LPG=127,XMOD=111), FORM 0, then 78 from block 13, 0 again from block 29;
+# tip ae3f8123, audit_post.py --k 2.12 --tail 348000 --entries 20000 --nb 46 (--nb 200 for the long SAFE run), a trig every 8 blocks; K: the deadline met the voice on that block
+
+== GUARD OFF
+    track 0 by block: ..hhhhhhhhhhhhhhhhh.......h..hhhhhhhhhhhhhhhhh
+    post f K 2.12 today GUARD OFF ENTRY 20000: started 6/6, heard 35/46, killed blocks 9, worst end 289706 = P - TAIL -28961
+  b  0 .    end   82993 first    None line None fired    None WHOLE 0 COST 0 STRIKE 0 CUTFP 0
+  b  1 .    end   82527 first    None line None fired    None WHOLE 755 COST 755 STRIKE 0 CUTFP 0
+  b  2 Sh   end  285920 first  168885 line 277085 fired    None WHOLE 802 COST 802 STRIKE 0 CUTFP 0
+  b  3 h    end  218247 first  101376 line 277085 fired    None WHOLE 152916 COST 152916 STRIKE 203887 CUTFP 0
+  b  4 h    end  215300 first   98310 line 277085 fired    None WHOLE 135404 COST 135404 STRIKE 203887 CUTFP 0
+  b  5 h    end  215411 first   98310 line 277085 fired    None WHOLE 133539 COST 133539 STRIKE 203887 CUTFP 0
+  b  6 h    end  215411 first   98310 line 277085 fired    None WHOLE 133649 COST 133649 STRIKE 203887 CUTFP 0
+  b  7 h    end  215300 first   98310 line 277085 fired    None WHOLE 133649 COST 133649 STRIKE 203887 CUTFP 0
+  b  8 h    end  215290 first   98310 line 277085 fired    None WHOLE 133539 COST 133539 STRIKE 203887 CUTFP 0
+  b  9 h    end  215215 first   98310 line 277085 fired    None WHOLE 133528 COST 133528 STRIKE 203887 CUTFP 0
+  b 10 Sh   end  215790 first   98486 line 277085 fired    None WHOLE 133454 COST 133454 STRIKE 203887 CUTFP 0
+  b 11 h    end  286852 first  169807 line 277085 fired    None WHOLE 133768 COST 133768 STRIKE 203887 CUTFP 0
+  b 12 h    end  217166 first  100295 line 277085 fired    None WHOLE 152973 COST 152973 STRIKE 203963 CUTFP 0
+  b 13 h    end  224675 first   98310 line 277085 fired    None WHOLE 135404 COST 135404 STRIKE 203963 CUTFP 0
+  b 14 h    end  224039 first   98310 line 277085 fired    None WHOLE 142913 COST 142913 STRIKE 203963 CUTFP 0
+  b 15 h    end  224039 first   98310 line 277085 fired    None WHOLE 142277 COST 142277 STRIKE 203963 CUTFP 0
+  b 16 h    end  223801 first   98310 line 277085 fired    None WHOLE 142277 COST 142277 STRIKE 203963 CUTFP 0
+  b 17 h    end  223252 first   98310 line 277085 fired    None WHOLE 142040 COST 142040 STRIKE 203963 CUTFP 0
+  b 18 Sh   end  223795 first   98486 line 277085 fired    None WHOLE 141491 COST 141491 STRIKE 203963 CUTFP 0
+  b 19 .K   end  289706 first  169807 line 277085 fired  281275 WHOLE 141773 COST 141773 STRIKE 203963 CUTFP 0
+  b 20 .K   end  288629 first  168730 line 277085 fired  280198 WHOLE 213214 COST 213214 STRIKE 203963 CUTFP 1147104
+  b 21 .K   end  288629 first  168730 line 277085 fired  280198 WHOLE 213211 COST 213211 STRIKE 203963 CUTFP 1147104
+  b 22 .K   end  288629 first  168730 line 277085 fired  280198 WHOLE 213211 COST 213211 STRIKE 203963 CUTFP 1147104
+  b 23 .K   end  288629 first  168730 line 277085 fired  280198 WHOLE 213211 COST 213211 STRIKE 203963 CUTFP 1147104
+  b 24 .K   end  288629 first  168730 line 277085 fired  280198 WHOLE 213211 COST 213211 STRIKE 203963 CUTFP 1147104
+  b 25 .K   end  288629 first  168730 line 277085 fired  280198 WHOLE 213211 COST 213211 STRIKE 203963 CUTFP 1147104
+  b 26 Sh   end  225699 first  100492 line 277085 fired    None WHOLE 213211 COST 213211 STRIKE 203963 CUTFP 1147104
+  b 27 .K   end  289706 first  169807 line 277085 fired  281275 WHOLE 143677 COST 143677 STRIKE 203963 CUTFP 1147104
+  b 28 .K   end  288629 first  168730 line 277085 fired  280198 WHOLE 213214 COST 213214 STRIKE 203963 CUTFP 1147104
+  b 29 h    end  285775 first  168730 line 277085 fired    None WHOLE 213211 COST 213211 STRIKE 203963 CUTFP 1147104
+  b 30 h    end  217166 first  100295 line 277085 fired    None WHOLE 152970 COST 152970 STRIKE 203959 CUTFP 1147104
+  b 31 h    end  215300 first   98310 line 277085 fired    None WHOLE 135404 COST 135404 STRIKE 203959 CUTFP 1147104
+  b 32 h    end  215411 first   98310 line 277085 fired    None WHOLE 133539 COST 133539 STRIKE 203959 CUTFP 1147104
+  b 33 h    end  215411 first   98310 line 277085 fired    None WHOLE 133649 COST 133649 STRIKE 203959 CUTFP 1147104
+  b 34 Sh   end  215782 first   98512 line 277085 fired    None WHOLE 133649 COST 133649 STRIKE 203959 CUTFP 1147104
+  b 35 h    end  286852 first  169807 line 277085 fired    None WHOLE 133760 COST 133760 STRIKE 203959 CUTFP 1147104
+  b 36 h    end  217166 first  100295 line 277085 fired    None WHOLE 152973 COST 152973 STRIKE 203963 CUTFP 1147104
+  b 37 h    end  215300 first   98310 line 277085 fired    None WHOLE 135404 COST 135404 STRIKE 203963 CUTFP 1147104
+  b 38 h    end  215411 first   98310 line 277085 fired    None WHOLE 133539 COST 133539 STRIKE 203963 CUTFP 1147104
+  b 39 h    end  215411 first   98310 line 277085 fired    None WHOLE 133649 COST 133649 STRIKE 203963 CUTFP 1147104
+  b 40 h    end  215300 first   98310 line 277085 fired    None WHOLE 133649 COST 133649 STRIKE 203963 CUTFP 1147104
+  b 41 h    end  215290 first   98310 line 277085 fired    None WHOLE 133539 COST 133539 STRIKE 203963 CUTFP 1147104
+  b 42 Sh   end  215697 first   98512 line 277085 fired    None WHOLE 133528 COST 133528 STRIKE 203963 CUTFP 1147104
+  b 43 h    end  286852 first  169807 line 277085 fired    None WHOLE 133675 COST 133675 STRIKE 203963 CUTFP 1147104
+  b 44 h    end  217166 first  100295 line 277085 fired    None WHOLE 152973 COST 152973 STRIKE 203963 CUTFP 1147104
+
+== GUARD SAFE
+    track 0 by block: ..hhhhhhhhhhhhhhhhh...........................
+    post f K 2.12 today GUARD SAFE ENTRY 20000: started 3/6, heard 17/46, killed blocks 1, worst end 289704 = P - TAIL -28963
+  b  0 .    end   82991 first    None line None fired    None WHOLE 0 COST 0 STRIKE 0 CUTFP 0
+  b  1 .    end   82525 first    None line None fired    None WHOLE 755 COST 755 STRIKE 0 CUTFP 0
+  b  2 Sh   end  285917 first  168883 line 277085 fired    None WHOLE 802 COST 802 STRIKE 0 CUTFP 0
+  b  3 h    end  218245 first  101374 line 277085 fired    None WHOLE 152916 COST 152916 STRIKE 203887 CUTFP 0
+  b  4 h    end  215298 first   98308 line 277085 fired    None WHOLE 135404 COST 135404 STRIKE 203887 CUTFP 0
+  b  5 h    end  215408 first   98308 line 277085 fired    None WHOLE 133538 COST 133538 STRIKE 203887 CUTFP 0
+  b  6 h    end  215408 first   98308 line 277085 fired    None WHOLE 133649 COST 133649 STRIKE 203887 CUTFP 0
+  b  7 h    end  215298 first   98308 line 277085 fired    None WHOLE 133649 COST 133649 STRIKE 203887 CUTFP 0
+  b  8 h    end  215288 first   98308 line 277085 fired    None WHOLE 133538 COST 133538 STRIKE 203887 CUTFP 0
+  b  9 h    end  215213 first   98308 line 277085 fired    None WHOLE 133528 COST 133528 STRIKE 203887 CUTFP 0
+  b 10 Sh   end  215788 first   98484 line 277085 fired    None WHOLE 133454 COST 133454 STRIKE 203887 CUTFP 0
+  b 11 h    end  286850 first  169805 line 277085 fired    None WHOLE 133768 COST 133768 STRIKE 203887 CUTFP 0
+  b 12 h    end  217164 first  100292 line 277085 fired    None WHOLE 152973 COST 152973 STRIKE 203963 CUTFP 0
+  b 13 h    end  224673 first   98308 line 277085 fired    None WHOLE 135404 COST 135404 STRIKE 203963 CUTFP 0
+  b 14 h    end  224037 first   98308 line 277085 fired    None WHOLE 142913 COST 142913 STRIKE 203963 CUTFP 0
+  b 15 h    end  224037 first   98308 line 277085 fired    None WHOLE 142277 COST 142277 STRIKE 203963 CUTFP 0
+  b 16 h    end  223799 first   98308 line 277085 fired    None WHOLE 142277 COST 142277 STRIKE 203963 CUTFP 0
+  b 17 h    end  223250 first   98308 line 277085 fired    None WHOLE 142040 COST 142040 STRIKE 203963 CUTFP 0
+  b 18 Sh   end  223793 first   98484 line 277085 fired    None WHOLE 141491 COST 141491 STRIKE 203963 CUTFP 0
+  b 19 .K   end  289704 first  169805 line 277085 fired  281273 WHOLE 141773 COST 141773 STRIKE 203963 CUTFP 0
+  b 20 .    end   82236 first    None line None fired    None WHOLE 213214 COST 213214 STRIKE 203963 CUTFP 1147104
+  b 21 .    end   82249 first    None line None fired    None WHOLE 212382 COST 159911 STRIKE 203963 CUTFP 1147104
+  b 22 .    end   82308 first    None line None fired    None WHOLE 211553 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 23 .    end   82308 first    None line None fired    None WHOLE 210727 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 24 .    end   82308 first    None line None fired    None WHOLE 209904 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 25 .    end   82308 first    None line None fired    None WHOLE 209085 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 26 S.   end   82480 first    None line None fired    None WHOLE 208269 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 27 .    end   83491 first    None line None fired    None WHOLE 208269 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 28 .    end   82491 first    None line None fired    None WHOLE 208269 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 29 .    end   82491 first    None line None fired    None WHOLE 208269 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 30 .    end   82491 first    None line None fired    None WHOLE 208269 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 31 .    end   82491 first    None line None fired    None WHOLE 208269 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 32 .    end   82499 first    None line None fired    None WHOLE 208269 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 33 .    end   82385 first    None line None fired    None WHOLE 208269 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 34 S.   end   82480 first    None line None fired    None WHOLE 207456 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 35 .    end   83491 first    None line None fired    None WHOLE 207456 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 36 .    end   82491 first    None line None fired    None WHOLE 207456 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 37 .    end   82491 first    None line None fired    None WHOLE 207456 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 38 .    end   82491 first    None line None fired    None WHOLE 207456 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 39 .    end   82491 first    None line None fired    None WHOLE 207456 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 40 .    end   82499 first    None line None fired    None WHOLE 207456 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 41 .    end   82385 first    None line None fired    None WHOLE 207456 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 42 S.   end   82480 first    None line None fired    None WHOLE 206646 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 43 .    end   83491 first    None line None fired    None WHOLE 206646 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 44 .    end   82491 first    None line None fired    None WHOLE 206646 COST 119934 STRIKE 203963 CUTFP 1147104
+
+== GUARD LOOSE
+    track 0 by block: ..hhhhhhhhhhhhhhhhh...........................
+    post f K 2.12 today GUARD LOOSE ENTRY 20000: started 3/6, heard 17/46, killed blocks 1, worst end 289706 = P - TAIL -28961
+  b  0 .    end   82993 first    None line None fired    None WHOLE 0 COST 0 STRIKE 0 CUTFP 0
+  b  1 .    end   82527 first    None line None fired    None WHOLE 755 COST 755 STRIKE 0 CUTFP 0
+  b  2 Sh   end  285920 first  168885 line 277085 fired    None WHOLE 802 COST 802 STRIKE 0 CUTFP 0
+  b  3 h    end  218247 first  101376 line 277085 fired    None WHOLE 152916 COST 152916 STRIKE 203887 CUTFP 0
+  b  4 h    end  215300 first   98310 line 277085 fired    None WHOLE 135404 COST 135404 STRIKE 203887 CUTFP 0
+  b  5 h    end  215411 first   98310 line 277085 fired    None WHOLE 133539 COST 133539 STRIKE 203887 CUTFP 0
+  b  6 h    end  215411 first   98310 line 277085 fired    None WHOLE 133649 COST 133649 STRIKE 203887 CUTFP 0
+  b  7 h    end  215300 first   98310 line 277085 fired    None WHOLE 133649 COST 133649 STRIKE 203887 CUTFP 0
+  b  8 h    end  215290 first   98310 line 277085 fired    None WHOLE 133539 COST 133539 STRIKE 203887 CUTFP 0
+  b  9 h    end  215215 first   98310 line 277085 fired    None WHOLE 133528 COST 133528 STRIKE 203887 CUTFP 0
+  b 10 Sh   end  215790 first   98486 line 277085 fired    None WHOLE 133454 COST 133454 STRIKE 203887 CUTFP 0
+  b 11 h    end  286852 first  169807 line 277085 fired    None WHOLE 133768 COST 133768 STRIKE 203887 CUTFP 0
+  b 12 h    end  217166 first  100295 line 277085 fired    None WHOLE 152973 COST 152973 STRIKE 203963 CUTFP 0
+  b 13 h    end  224675 first   98310 line 277085 fired    None WHOLE 135404 COST 135404 STRIKE 203963 CUTFP 0
+  b 14 h    end  224039 first   98310 line 277085 fired    None WHOLE 142913 COST 142913 STRIKE 203963 CUTFP 0
+  b 15 h    end  224039 first   98310 line 277085 fired    None WHOLE 142277 COST 142277 STRIKE 203963 CUTFP 0
+  b 16 h    end  223801 first   98310 line 277085 fired    None WHOLE 142277 COST 142277 STRIKE 203963 CUTFP 0
+  b 17 h    end  223252 first   98310 line 277085 fired    None WHOLE 142040 COST 142040 STRIKE 203963 CUTFP 0
+  b 18 Sh   end  223795 first   98486 line 277085 fired    None WHOLE 141491 COST 141491 STRIKE 203963 CUTFP 0
+  b 19 .K   end  289706 first  169807 line 277085 fired  281275 WHOLE 141773 COST 141773 STRIKE 203963 CUTFP 0
+  b 20 .    end   82238 first    None line None fired    None WHOLE 213214 COST 213214 STRIKE 203963 CUTFP 1147104
+  b 21 .    end   82251 first    None line None fired    None WHOLE 212382 COST 159911 STRIKE 203963 CUTFP 1147104
+  b 22 .    end   82311 first    None line None fired    None WHOLE 211553 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 23 .    end   82311 first    None line None fired    None WHOLE 210727 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 24 .    end   82311 first    None line None fired    None WHOLE 209904 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 25 .    end   82311 first    None line None fired    None WHOLE 209085 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 26 S.   end   82482 first    None line None fired    None WHOLE 208269 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 27 .    end   83494 first    None line None fired    None WHOLE 208269 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 28 .    end   82493 first    None line None fired    None WHOLE 208269 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 29 .    end   82493 first    None line None fired    None WHOLE 208269 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 30 .    end   82493 first    None line None fired    None WHOLE 208269 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 31 .    end   82493 first    None line None fired    None WHOLE 208269 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 32 .    end   82501 first    None line None fired    None WHOLE 208269 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 33 .    end   82387 first    None line None fired    None WHOLE 208269 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 34 S.   end   82482 first    None line None fired    None WHOLE 207456 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 35 .    end   83494 first    None line None fired    None WHOLE 207456 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 36 .    end   82493 first    None line None fired    None WHOLE 207456 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 37 .    end   82493 first    None line None fired    None WHOLE 207456 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 38 .    end   82493 first    None line None fired    None WHOLE 207456 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 39 .    end   82493 first    None line None fired    None WHOLE 207456 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 40 .    end   82501 first    None line None fired    None WHOLE 207456 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 41 .    end   82387 first    None line None fired    None WHOLE 207456 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 42 S.   end   82482 first    None line None fired    None WHOLE 206646 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 43 .    end   83494 first    None line None fired    None WHOLE 206646 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 44 .    end   82493 first    None line None fired    None WHOLE 206646 COST 119934 STRIKE 203963 CUTFP 1147104
+
+== GUARD SAFE, 200 blocks
+    track 0 by block: ..hhhhhhhhhhhhhhhhh...............................................................................................................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+    post f K 2.12 today GUARD SAFE ENTRY 20000: started 12/25, heard 87/200, killed blocks 1, worst end 289704 = P - TAIL -28963
+  b  0 .    end   82991 first    None line None fired    None WHOLE 0 COST 0 STRIKE 0 CUTFP 0
+  b  1 .    end   82525 first    None line None fired    None WHOLE 755 COST 755 STRIKE 0 CUTFP 0
+  b  2 Sh   end  285917 first  168883 line 277085 fired    None WHOLE 802 COST 802 STRIKE 0 CUTFP 0
+  b  3 h    end  218245 first  101374 line 277085 fired    None WHOLE 152916 COST 152916 STRIKE 203887 CUTFP 0
+  b  4 h    end  215298 first   98308 line 277085 fired    None WHOLE 135404 COST 135404 STRIKE 203887 CUTFP 0
+  b  5 h    end  215408 first   98308 line 277085 fired    None WHOLE 133538 COST 133538 STRIKE 203887 CUTFP 0
+  b  6 h    end  215408 first   98308 line 277085 fired    None WHOLE 133649 COST 133649 STRIKE 203887 CUTFP 0
+  b  7 h    end  215298 first   98308 line 277085 fired    None WHOLE 133649 COST 133649 STRIKE 203887 CUTFP 0
+  b  8 h    end  215288 first   98308 line 277085 fired    None WHOLE 133538 COST 133538 STRIKE 203887 CUTFP 0
+  b  9 h    end  215213 first   98308 line 277085 fired    None WHOLE 133528 COST 133528 STRIKE 203887 CUTFP 0
+  b 10 Sh   end  215788 first   98484 line 277085 fired    None WHOLE 133454 COST 133454 STRIKE 203887 CUTFP 0
+  b 11 h    end  286850 first  169805 line 277085 fired    None WHOLE 133768 COST 133768 STRIKE 203887 CUTFP 0
+  b 12 h    end  217164 first  100292 line 277085 fired    None WHOLE 152973 COST 152973 STRIKE 203963 CUTFP 0
+  b 13 h    end  224673 first   98308 line 277085 fired    None WHOLE 135404 COST 135404 STRIKE 203963 CUTFP 0
+  b 14 h    end  224037 first   98308 line 277085 fired    None WHOLE 142913 COST 142913 STRIKE 203963 CUTFP 0
+  b 15 h    end  224037 first   98308 line 277085 fired    None WHOLE 142277 COST 142277 STRIKE 203963 CUTFP 0
+  b 16 h    end  223799 first   98308 line 277085 fired    None WHOLE 142277 COST 142277 STRIKE 203963 CUTFP 0
+  b 17 h    end  223250 first   98308 line 277085 fired    None WHOLE 142040 COST 142040 STRIKE 203963 CUTFP 0
+  b 18 Sh   end  223793 first   98484 line 277085 fired    None WHOLE 141491 COST 141491 STRIKE 203963 CUTFP 0
+  b 19 .K   end  289704 first  169805 line 277085 fired  281273 WHOLE 141773 COST 141773 STRIKE 203963 CUTFP 0
+  b 20 .    end   82236 first    None line None fired    None WHOLE 213214 COST 213214 STRIKE 203963 CUTFP 1147104
+  b 21 .    end   82249 first    None line None fired    None WHOLE 212382 COST 159911 STRIKE 203963 CUTFP 1147104
+  b 22 .    end   82308 first    None line None fired    None WHOLE 211553 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 23 .    end   82308 first    None line None fired    None WHOLE 210727 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 24 .    end   82308 first    None line None fired    None WHOLE 209904 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 25 .    end   82308 first    None line None fired    None WHOLE 209085 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 26 S.   end   82480 first    None line None fired    None WHOLE 208269 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 27 .    end   83491 first    None line None fired    None WHOLE 208269 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 28 .    end   82491 first    None line None fired    None WHOLE 208269 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 29 .    end   82491 first    None line None fired    None WHOLE 208269 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 30 .    end   82491 first    None line None fired    None WHOLE 208269 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 31 .    end   82491 first    None line None fired    None WHOLE 208269 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 32 .    end   82499 first    None line None fired    None WHOLE 208269 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 33 .    end   82385 first    None line None fired    None WHOLE 208269 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 34 S.   end   82480 first    None line None fired    None WHOLE 207456 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 35 .    end   83491 first    None line None fired    None WHOLE 207456 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 36 .    end   82491 first    None line None fired    None WHOLE 207456 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 37 .    end   82491 first    None line None fired    None WHOLE 207456 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 38 .    end   82491 first    None line None fired    None WHOLE 207456 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 39 .    end   82491 first    None line None fired    None WHOLE 207456 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 40 .    end   82499 first    None line None fired    None WHOLE 207456 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 41 .    end   82385 first    None line None fired    None WHOLE 207456 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 42 S.   end   82480 first    None line None fired    None WHOLE 206646 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 43 .    end   83491 first    None line None fired    None WHOLE 206646 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 44 .    end   82491 first    None line None fired    None WHOLE 206646 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 45 .    end   82491 first    None line None fired    None WHOLE 206646 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 46 .    end   82491 first    None line None fired    None WHOLE 206646 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 47 .    end   82491 first    None line None fired    None WHOLE 206646 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 48 .    end   82499 first    None line None fired    None WHOLE 206646 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 49 .    end   82385 first    None line None fired    None WHOLE 206646 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 50 S.   end   82480 first    None line None fired    None WHOLE 205839 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 58 S.   end   82480 first    None line None fired    None WHOLE 205035 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 66 S.   end   82480 first    None line None fired    None WHOLE 204235 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 74 S.   end   82480 first    None line None fired    None WHOLE 203438 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 82 S.   end   82480 first    None line None fired    None WHOLE 202644 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 90 S.   end   82480 first    None line None fired    None WHOLE 201853 COST 119934 STRIKE 203963 CUTFP 1147104
+  b 98 S.   end   82480 first    None line None fired    None WHOLE 201065 COST 119934 STRIKE 203963 CUTFP 1147104
+  b106 S.   end   82480 first    None line None fired    None WHOLE 200280 COST 119934 STRIKE 203963 CUTFP 1147104
+  b114 S.   end   82480 first    None line None fired    None WHOLE 199498 COST 119934 STRIKE 203963 CUTFP 1147104
+  b122 S.   end   82480 first    None line None fired    None WHOLE 198719 COST 119934 STRIKE 203963 CUTFP 1147104
+  b130 Sh   end  226261 first  100500 line 277085 fired    None WHOLE 197943 COST 119934 STRIKE 203963 CUTFP 1147104
+  b138 Sh   end  215695 first   98509 line 277085 fired    None WHOLE 133594 COST 133594 STRIKE 204028 CUTFP 1147104
+  b146 Sh   end  215695 first   98509 line 277085 fired    None WHOLE 133594 COST 133594 STRIKE 204028 CUTFP 1147104
+  b154 Sh   end  215695 first   98509 line 277085 fired    None WHOLE 133594 COST 133594 STRIKE 204028 CUTFP 1147104
+  b162 Sh   end  215695 first   98509 line 277085 fired    None WHOLE 133594 COST 133594 STRIKE 204028 CUTFP 1147104
+  b170 Sh   end  215695 first   98509 line 277085 fired    None WHOLE 133594 COST 133594 STRIKE 204028 CUTFP 1147104
+  b178 Sh   end  215695 first   98509 line 277085 fired    None WHOLE 133594 COST 133594 STRIKE 204028 CUTFP 1147104
+  b186 Sh   end  215695 first   98509 line 277085 fired    None WHOLE 133594 COST 133594 STRIKE 204028 CUTFP 1147104
+  b194 Sh   end  215695 first   98509 line 277085 fired    None WHOLE 133528 COST 133528 STRIKE 204029 CUTFP 1147104
+
+== GUARD OFF, K 1.93 (nothing cut)
+    track 0 by block: ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+    post f K 1.93 today GUARD OFF ENTRY 20000: started 6/6, heard 44/46, killed blocks 0, worst end 270959 = P - TAIL -47708
+  b  0 .    end   77348 first    None line None fired    None WHOLE 0 COST 0 STRIKE 0 CUTFP 0
+  b  1 .    end   76923 first    None line None fired    None WHOLE 687 COST 687 STRIKE 0 CUTFP 0
+  b  2 Sh   end  262087 first  155541 line 277085 fired    None WHOLE 729 COST 729 STRIKE 0 CUTFP 0
+  b  3 h    end  200480 first   94083 line 277085 fired    None WHOLE 139210 COST 139210 STRIKE 185613 CUTFP 0
+  b  4 h    end  197797 first   91292 line 277085 fired    None WHOLE 123270 COST 123270 STRIKE 185613 CUTFP 0
+  b  5 h    end  197897 first   91292 line 277085 fired    None WHOLE 121571 COST 121571 STRIKE 185613 CUTFP 0
+  b  6 h    end  197897 first   91292 line 277085 fired    None WHOLE 121671 COST 121671 STRIKE 185613 CUTFP 0
+  b  7 h    end  197797 first   91292 line 277085 fired    None WHOLE 121671 COST 121671 STRIKE 185613 CUTFP 0
+  b  8 h    end  197787 first   91292 line 277085 fired    None WHOLE 121571 COST 121571 STRIKE 185613 CUTFP 0
+  b  9 h    end  197720 first   91292 line 277085 fired    None WHOLE 121561 COST 121561 STRIKE 185613 CUTFP 0
+  b 10 Sh   end  198243 first   91452 line 277085 fired    None WHOLE 121494 COST 121494 STRIKE 185613 CUTFP 0
+  b 11 h    end  262936 first  156381 line 277085 fired    None WHOLE 121779 COST 121779 STRIKE 185613 CUTFP 0
+  b 12 h    end  199495 first   93098 line 277085 fired    None WHOLE 139263 COST 139263 STRIKE 185683 CUTFP 0
+  b 13 h    end  206331 first   91292 line 277085 fired    None WHOLE 123269 COST 123269 STRIKE 185683 CUTFP 0
+  b 14 h    end  205752 first   91292 line 277085 fired    None WHOLE 130105 COST 130105 STRIKE 185683 CUTFP 0
+  b 15 h    end  205752 first   91292 line 277085 fired    None WHOLE 129526 COST 129526 STRIKE 185683 CUTFP 0
+  b 16 h    end  205536 first   91292 line 277085 fired    None WHOLE 129526 COST 129526 STRIKE 185683 CUTFP 0
+  b 17 h    end  205036 first   91292 line 277085 fired    None WHOLE 129310 COST 129310 STRIKE 185683 CUTFP 0
+  b 18 Sh   end  205530 first   91452 line 277085 fired    None WHOLE 128810 COST 128810 STRIKE 185683 CUTFP 0
+  b 19 h    end  270959 first  156381 line 277085 fired    None WHOLE 129066 COST 129066 STRIKE 185683 CUTFP 0
+  b 20 h    end  206829 first   93098 line 277085 fired    None WHOLE 145280 COST 145280 STRIKE 193706 CUTFP 0
+  b 21 h    end  205100 first   91292 line 277085 fired    None WHOLE 130603 COST 130603 STRIKE 193706 CUTFP 0
+  b 22 h    end  205247 first   91292 line 277085 fired    None WHOLE 128874 COST 128874 STRIKE 193706 CUTFP 0
+  b 23 h    end  205247 first   91292 line 277085 fired    None WHOLE 129021 COST 129021 STRIKE 193706 CUTFP 0
+  b 24 h    end  205000 first   91292 line 277085 fired    None WHOLE 129021 COST 129021 STRIKE 193706 CUTFP 0
+  b 25 h    end  205044 first   91292 line 277085 fired    None WHOLE 128774 COST 128774 STRIKE 193706 CUTFP 0
+  b 26 Sh   end  205546 first   91452 line 277085 fired    None WHOLE 128818 COST 128818 STRIKE 193706 CUTFP 0
+  b 27 h    end  270959 first  156381 line 277085 fired    None WHOLE 129082 COST 129082 STRIKE 193706 CUTFP 0
+  b 28 h    end  206829 first   93098 line 277085 fired    None WHOLE 145280 COST 145280 STRIKE 193706 CUTFP 0
+  b 29 h    end  205617 first   91292 line 277085 fired    None WHOLE 130603 COST 130603 STRIKE 193706 CUTFP 0
+  b 30 h    end  205739 first   91292 line 277085 fired    None WHOLE 129391 COST 129391 STRIKE 193706 CUTFP 0
+  b 31 h    end  205739 first   91292 line 277085 fired    None WHOLE 129513 COST 129513 STRIKE 193706 CUTFP 0
+  b 32 h    end  205623 first   91292 line 277085 fired    None WHOLE 129513 COST 129513 STRIKE 193706 CUTFP 0
+  b 33 h    end  197787 first   91292 line 277085 fired    None WHOLE 129397 COST 129397 STRIKE 193706 CUTFP 0
+  b 34 Sh   end  198135 first   91452 line 277085 fired    None WHOLE 121561 COST 121561 STRIKE 193706 CUTFP 0
+  b 35 h    end  262936 first  156381 line 277085 fired    None WHOLE 121671 COST 121671 STRIKE 193706 CUTFP 0
+  b 36 h    end  199495 first   93098 line 277085 fired    None WHOLE 139263 COST 139263 STRIKE 185683 CUTFP 0
+  b 37 h    end  197797 first   91292 line 277085 fired    None WHOLE 123269 COST 123269 STRIKE 185683 CUTFP 0
+  b 38 h    end  197897 first   91292 line 277085 fired    None WHOLE 121571 COST 121571 STRIKE 185683 CUTFP 0
+  b 39 h    end  197897 first   91292 line 277085 fired    None WHOLE 121671 COST 121671 STRIKE 185683 CUTFP 0
+  b 40 h    end  197797 first   91292 line 277085 fired    None WHOLE 121671 COST 121671 STRIKE 185683 CUTFP 0
+  b 41 h    end  197787 first   91292 line 277085 fired    None WHOLE 121571 COST 121571 STRIKE 185683 CUTFP 0
+  b 42 Sh   end  198135 first   91452 line 277085 fired    None WHOLE 121561 COST 121561 STRIKE 185683 CUTFP 0
+  b 43 h    end  262936 first  156381 line 277085 fired    None WHOLE 121671 COST 121671 STRIKE 185683 CUTFP 0
+  b 44 h    end  199495 first   93098 line 277085 fired    None WHOLE 139263 COST 139263 STRIKE 185683 CUTFP 0
+
+== K 1.28 (the unit's figure), GUARD OFF, FORM 0 then 78 from block 13 (no back)
+    post f K 1.28 today GUARD OFF ENTRY 20000: started 4/4, heard 32/34, killed blocks 0, worst end 186439 = P - TAIL -132228
+
+== K 1.28, GUARD OFF, static FORM 0 and FORM 78, and notes 24,36,48,96 at FORM 78: the summary lines
+== FORM 0 GUARD OFF
+    post f K 1.28 today GUARD OFF ENTRY 20000: started 4/4, heard 32/34, killed blocks 0, worst end 181118 = P - TAIL -137549
+== FORM 78 GUARD OFF
+    post f K 1.28 today GUARD OFF ENTRY 20000: started 4/4, heard 32/34, killed blocks 0, worst end 186439 = P - TAIL -132228
+    post f K 1.28 today GUARD OFF ENTRY 20000: started 4/4, heard 32/34, killed blocks 0, worst end 186442 = P - TAIL -132225
+
+== K 3.3, GUARD OFF (FORM 0 does not fit either): the summary lines
+    track 0 by block: ..............................................
+    post f K 3.3 today GUARD OFF ENTRY 20000: started 0/6, heard 0/46, killed blocks 43, worst end 303499 = P - TAIL -15168
+
+== K 2.02, GUARD OFF
+    track 0 by block: ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+    post f K 2.02 today GUARD OFF ENTRY 20000: started 6/6, heard 44/46, killed blocks 0, worst end 282662 = P - TAIL -36005

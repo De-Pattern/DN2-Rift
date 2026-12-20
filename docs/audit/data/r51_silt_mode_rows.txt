@@ -1,0 +1,16 @@
+MAT SILT  GEST BOW MODE SOLO  : DIST over [0, 1, 2, 3]: largest difference from the first 0.000000 (peak 0.0189) -> the same bit for bit
+MAT SILT  GEST BOW MODE MASS  : DIST over [0, 1, 2, 3]: largest difference from the first 0.000016 (peak 0.0346) -> CHANGES THE SOUND
+MAT SILT  GEST BOW MODE MASS-8: DIST over [0, 1, 2, 3]: largest difference from the first 0.000069 (peak 0.0330) -> CHANGES THE SOUND
+MAT SILT  GEST BOW MODE SWARM : DIST over [0, 1, 2, 3]: largest difference from the first 0.000016 (peak 0.0445) -> CHANGES THE SOUND
+MAT SILT  GEST BOW MODE SOLO  : QUAL over [0, 1, 2]: largest difference from the first 0.000000 (peak 0.0189) -> the same bit for bit
+MAT SILT  GEST BOW MODE MASS  : QUAL over [0, 1, 2]: largest difference from the first 0.022925 (peak 0.0292) -> CHANGES THE SOUND
+MAT SILT  GEST BOW MODE MASS-8: QUAL over [0, 1, 2]: largest difference from the first 0.021944 (peak 0.0292) -> CHANGES THE SOUND
+MAT SILT  GEST BOW MODE SWARM : QUAL over [0, 1, 2]: largest difference from the first 0.039159 (peak 0.0305) -> CHANGES THE SOUND
+MAT SKIN  GEST BOW MODE SOLO  : POS over [0, 31, 64, 97, 127]: largest difference from the first 0.000000 (peak 0.0961) -> the same bit for bit
+MAT SKIN  GEST BOW MODE MASS  : POS over [0, 31, 64, 97, 127]: largest difference from the first 0.000000 (peak 0.0696) -> the same bit for bit
+MAT SKIN  GEST BOW MODE MASS-8: POS over [0, 31, 64, 97, 127]: largest difference from the first 0.000000 (peak 0.0606) -> the same bit for bit
+MAT SKIN  GEST BOW MODE SWARM : POS over [0, 31, 64, 97, 127]: largest difference from the first 0.000000 (peak 0.1133) -> the same bit for bit
+MAT FLUID GEST BOW MODE SOLO  : POS over [0, 31, 64, 97, 127]: largest difference from the first 0.000000 (peak 0.0527) -> the same bit for bit
+MAT FLUID GEST BOW MODE MASS  : POS over [0, 31, 64, 97, 127]: largest difference from the first 0.000000 (peak 0.0420) -> the same bit for bit
+MAT FLUID GEST BOW MODE MASS-8: POS over [0, 31, 64, 97, 127]: largest difference from the first 0.000000 (peak 0.0352) -> the same bit for bit
+MAT FLUID GEST BOW MODE SWARM : POS over [0, 31, 64, 97, 127]: largest difference from the first 0.000000 (peak 0.0804) -> the same bit for bit

@@ -1,0 +1,22 @@
+  PASS  the FASCIA track heard
+  PASS  the FASCIA track alone: the same output, bit for bit
+  PASS  type 21 reads the silent engine slot, not FM Tone's engine (the auditor's F102)
+  PASS  every block returns (both runs)
+  PASS  the type-21 tracks silent (peak 0)
+  PASS  every track buffer finite
+  PASS  the FASCIA track equals its model on every block (40 voice-blocks)
+  PASS  the FASCIA track heard
+  PASS  the FASCIA track alone: the same output, bit for bit
+  PASS  type 21 reads the silent engine slot, not FM Tone's engine (the auditor's F102)
+
+step 3dspid: the DSP's build identity (2026-12-20): CMD_VERIFY over dsp.DSP_ID_DDR answers this build's sums (link.c's POWER OFF AND ON check)
+    dspid: want 0x135e8e3e 0xc37f60e; this image ('0x135e8e3e', '0xc37f60e'); another's words ('0x12a311e3', '0x88e8847')
+  PASS  every block returns
+  PASS  this image: the DSP answers the command with the build's sums
+  PASS  control: the identity's words another firmware's: the DSP answers, with other sums
+  PASS  every buffer-directory half written first (takes, ARM): still the build's sums
+
+WAVs:
+
+  PASS  (150 s; report: out/waverider/m5_report.json)
+rc=0

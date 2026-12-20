@@ -1,0 +1,6 @@
+    SKIN BOW: POS is marked and changes the sound on panel 1: {'PART': 116, 'TENS': 86, 'MASS': 98, 'COHE': 122, 'VISC': 4, 'GRAIN': 40, 'DENS': 38, 'BODY': 115, 'PRESS': 0, 'SPEED': 81, 'POS': 73, 'ROSIN': 91, 'SCRAP': 56, 'SNAP': 78, 'AIR': 33, 'INST': 19, 'SPREAD': 54, 'VOICES': 76, 'DRIFT': 46, 'VIBR': 84, 'GLISS': 47, 'FORM': 98, 'ROUGH': 59, 'MORPH': 114, 'MAT': 1, 'GEST': 7, 'MODE': 0, 'DIST': 3, 'LOOP': 2, 'SHAPE': 2, 'TUNE': 2, 'QUAL': 2}
+    SKIN BOW: POS is marked and changes the sound on panel 2: {'PART': 89, 'TENS': 25, 'MASS': 41, 'COHE': 15, 'VISC': 109, 'GRAIN': 78, 'DENS': 68, 'BODY': 46, 'PRESS': 57, 'SPEED': 118, 'POS': 25, 'ROSIN': 57, 'SCRAP': 48, 'SNAP': 29, 'AIR': 47, 'INST': 76, 'SPREAD': 97, 'VOICES': 9, 'DRIFT': 4, 'VIBR': 100, 'GLISS': 44, 'FORM': 34, 'ROUGH': 31, 'MORPH': 97, 'MAT': 3, 'GEST': 3, 'MODE': 0, 'DIST': 2, 'LOOP': 0, 'SHAPE': 1, 'TUNE': 2, 'QUAL': 1}
+SKIN  BOW   : marked ['POS']; the same on every panel: ['LOOP']
+FLUID BOW   : marked ['POS']; the same on every panel: ['GRAIN', 'LOOP', 'POS']
+a marked control that changes the sound (MAT, GEST, control, panel): [('SKIN', 'BOW', 'POS', 1), ('SKIN', 'BOW', 'POS', 2)]
+unmarked controls that changed nothing on any panel: [('SKIN', 'BOW', ['LOOP']), ('FLUID', 'BOW', ['GRAIN', 'LOOP'])]

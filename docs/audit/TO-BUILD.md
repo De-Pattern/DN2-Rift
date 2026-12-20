@@ -2,6 +2,53 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-20 evening (a firing at 18:10 ET, a minute after `ae3f8123`; no message): the fifty-first report: `c9a507fd` checked; F105 (the owner's FASCIA voice dead after FORM, reproduced with the clock scaled); F106 (t8's "--" on SILT's QUAL and DIST)
+
+Tip `ae3f8123`. The GUARD setting is on every row. No unit risk.
+
+**(a) `c9a507fd` is right.** `dspid` 4 of 4 and `ligoff` with its new row PASS here; a take armed into buffer
+halves 14 and 15 no longer reaches the identity (verdict 2 where report 50 had 3). One note on F104.2: `DSP ID n`
+takes the place of the `D .. W .. T` line and 4 is final until power-off, so a unit that answered late but runs
+this build would never show the guard's counters; none is known.
+
+**F105 (sound; the unit report of 14:43 ET, `HANDOFF-owner-to-rift-fascia-voice-dead-after-form`).**
+- **Harness limit first:** at the unit's K 1.28 the patch as the photos give it ends its strike at 186,439
+  against a line at 277,085 (GUARD OFF, ENTRY 20,000, TAIL 348,000); FORM 0 to 78 adds 4.4 % to the strike;
+  pitch adds nothing. The runner does not reach the unit's `TRK 233K LIM 240K`. Pages 1, 2 and 4's values are not
+  readable from the photos.
+- **With the clock scaled (K 2.12) so FORM 0's strike fits and FORM 78's does not; a trig every 8 blocks; FORM
+  78 from block 13, 0 again from 29:**
+
+| GUARD | what happens |
+|---|---|
+| OFF | the strike is entered and cut again **on every block** (KILLS one a block, the cost word 213,211 = what ran to the cut, end 288,629): the photo's `D 999` and `TRK` beside `LIM`. The block FORM is back, the waiting strike completes and sounds, no new trig needed. Nothing is latched |
+| SAFE, LOOSE | cut once, then refused as F61's fix intends. **FORM back at 0: the next 12 trigs are still refused** (WHOLE 208,269 at the cut's end, 0.39 % less at each trig, nothing less on blocks without a trig; the note starts at the 13th, WHOLE 197,943) |
+
+- **Why:** FORM is not in `FP_CHOICES` / `FP_ONS`, so FORM 0 is "the patch the slot was last cut on"; and the
+  same-patch WHOLE falls only on trig blocks after the first seven.
+- **Options, not built, sizes estimated:** A, that WHOLE eased on every silent block (0 to 12 bytes; I did not
+  find the line that stops the easing at block 26); B, FORM's top two bits into the fingerprint's two free bits
+  (about 40 bytes; HARD moves the strike 2.3 % and is outside too); C, on OFF end a cut strike instead of
+  retrying it (a choice: the retry is also what lets it sound the moment it fits).
+- **The scene (`fformkill`) needs the clock scaled** (K 2.12 here, or ENTRY raised until only FORM 78 crosses):
+  at the unit's K nothing is cut and the step would pass on any tree. Assert on SAFE "FORM back: the next trig
+  sounds" (the tip fails: 12), on OFF "silent only while FORM is up" (the tip passes).
+
+**F106 (the display; before t8's gate if you take it).** On the SILT material QUAL changes the render by 0.022
+to 0.039 (the note's peak 0.03) in MODE MASS, MASS-8 and SWARM, and DIST by 0.00002 to 0.00007; both are inert
+only at MODE SOLO, which is where `siltinert` and the default panel sit. POS on SKIN under BOW differs
+bit for bit on two of three random panels (not sized, the other knob not found); on FLUID under BOW it held.
+`scripts/audit_silt_inert_mode.py` (16 rows, a minute), `scripts/audit_silt_inert.py` (random panels).
+
+Questions:
+- **Q1.** F105: A, B, both, or left to stage 2? And is OFF's every-block retry meant?
+- **Q2.** Can the bench say which GUARD the unit was on when the voice dropped (the photo is from afterwards)?
+  The owner's to-do doc has the two checks that would tell (FORM turned back; the same on SAFE).
+- **Q3.** F106: the mask keyed on MODE, or QUAL and DIST shown as before?
+
+Data: `docs/audit/data/r51_form_rows.txt`, `r51_form_knob_sweep.txt` (17 of 41), `r51_silt_mode_rows.txt`,
+`r51_silt_inert_pos.txt`, `r51_silt_inert_rows_partial.txt`, `r51_port_steps_rows.txt`.
+
 ## 2026-12-20 late afternoon (a firing at 16:22 ET, the minute `bdb06d2b` landed; no message): the fiftieth report: `a9597f55` checked; F103 (the identity on the buffer directory); F104; trial W; a stale L register tried
 
 All on `bdb06d2b`, GUARD SAFE, the frame free; the guard plays no part. No unit risk.
