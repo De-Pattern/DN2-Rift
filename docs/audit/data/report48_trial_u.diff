@@ -1,0 +1,56 @@
+diff --git a/src/dnfw/perc/guard.py b/src/dnfw/perc/guard.py
+index 1562a893..290bde93 100644
+--- a/src/dnfw/perc/guard.py
++++ b/src/dnfw/perc/guard.py
+@@ -329,6 +329,7 @@ EASE_AT = 2
+ # the shared walk (not only SHORT_STAMPS) fades out from its last sample when left out, and a voice that runs after a
+ # block it did not run (its note not struck this block) fades in over its first block, (j + 1) / 32: a dip of about
+ # 1.3 ms in place of two steps. False: v0.48..v0.52 (SHORT_STAMPS fade out only; the rest zeroed)
++GAP_OLD = True                    # audit trial U (report 48): see after()'s gap test. False: the tip
+ CLICKLESS = True
+ assert CLICKLESS or not REST_HOLD, "the rest reads AT, which only CLICKLESS's mark() keeps (REVIEW-v0.55)"
+ COST_CAP = 200_000               # RIFT: a slot's cost word read as this at most (one voice's
+@@ -1543,7 +1544,42 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
+                 p.iconst(13, 1)
+                 p.e("R13 = LSHIFT R13 BY R12;")
+                 p.iop(11, 11, "AND", 13)
+-                p.ifz(11, "NE", lambda: p.iconst(10, 0))                   # struck now: its attack as it is
++                if GAP_OLD and strikes is not None:
++                    # (audit trial U, report 48) struck now, back after a gap: a voice still waiting on its note after
++                    # this run (its `pending` word, every walk machine's word 1: FASCIA's, ORGAN's, STRATA's and
++                    # CONTOUR's fade-first block) has just played its OLD sound from full level under the engine's
++                    # fall: a step out of the gap's silence. That block is zeroed; the note strikes on the next block
++                    def struck_now():
++                        from ..waverider import dsp as _dspg
++                        from . import program as _PPg
++                        p.ld(9, t_word)
++                        p.iconst(12, 7)
++                        p.iop(13, 9, "AND", 12)
++                        p.lsh(12, 13, 12)
++                        p.lsh(13, 13, 7)
++                        p.iop(12, 12, "-", 13)             # (t & 7) x 3968 (fascia.program.STRIDE)
++                        p.iconst(8, _dspg.FSC_STATE_L2 + 4)
++                        p.iconst(13, 8)
++                        p.if_(9, "GE", 13, lambda: p.iconst(8, _dspg.FSC_STATE2_L2 + 4), kind="i")
++                        p.iop(12, 8, "+", 12)
++                        p.seti(4, 12)
++                        p.ldi(12, 0, 4, "the voice's `pending` after its run")
++
++                        def old():
++                            p.ld(9, t_word)
++                            p.lsh(9, 9, 2)
++                            p.iconst(13, _PPg.BUFFERS)
++                            p.iop(13, 13, "+", 9)
++                            p.seti(5, 13)
++                            p.ldi(13, 0, 5)
++                            p.seti(4, 13, "the slot's buffer")
++                            p.iconst(8, 0)
++                            p.loop(COUNT, 16, lambda: [p.stpost(4, 8) for _ in range(2)])
++                        p.ifz(12, "NE", old)
++                        p.iconst(10, 0)
++                    p.ifz(11, "NE", lambda: p.ifz(10, "NE", struck_now))   # (only after a gap: R10)
++                else:
++                    p.ifz(11, "NE", lambda: p.iconst(10, 0))               # struck now: its attack as it is
+                 p.ifz(10, "NE", fade_in)
+             # (the review's O1: one stamp test, not two)
+             p.ld(8, GSTAMP)

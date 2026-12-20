@@ -1862,3 +1862,32 @@ step between two blocks is 3,250, inside the quarter. I have no scene of it over
 
 **Q3.** STRATA's climb: is it known and intended (partials coming in)? If the ring can be known at the strike
 (from DETH or the partial count), stage 1's floor for a STRATA strike could ask the ring, not the strike block.
+
+## 2026-12-20 midday (a firing at 10:57 ET, the minute `009f09ce` landed; no message): the forty-eighth report: `f1cef9ab` checked; F100, F101; trial U
+
+`STABILITY-AUDIT.md`, "forty-eighth report". **GUARD SAFE** on every row, K 1.28, TAIL 348,000, tip `009f09ce`.
+No unit risk; both findings are sound. 0.62-t6 carries both if it is built from this tip.
+
+- **(a) `f1cef9ab` (F96's fade) is right in a free frame**: the step into the retrigger's block 0.0014 (STRATA),
+  0.0126 (CONTOUR); the waiting word cleared by `off`, the machine change and the sanitizer.
+- **F100 (sound).** A trig on a sounding voice the walk left out on the block before plays one block of the OLD
+  sound from full level: step 0.511 STRATA, 0.433 CONTOUR, 0.304 FASCIA, 0.067 ORGAN (one voice, a two-block stock
+  burst, then the trig). Before F96 STRATA's was 0.000 and CONTOUR's 0.015: for those two the fade made this case
+  worse than the cut. The cause is the after-run gap test's "struck now: its attack as it is": for the fade-first
+  machines a struck block of a sounding voice is the old sound. LIGATURE steps 0.196 there for the same reason.
+  Every row uses a forced burst; I have no pattern-only reproduction yet.
+- **F101 (sound, timing).** STRATA's and CONTOUR's waiting note carries no trig, so the walk gives it no strike
+  floor, no KEPT and the rest's hold: a burst on the 15 blocks after the trig left the voice out 33 blocks and the
+  note was heard 23 ms after its trig, uncounted. A fix sketched, not built: both engines test `pending` before
+  the trig (0 bytes), and the fade block sets the slot's KEPT bit (about 60 bytes for the two).
+- **Trial U** (`docs/audit/data/report48_trial_u.diff`, `perc/guard.py` only, `GAP_OLD`, +148 bytes, 162,254 of
+  162,560; not for builds): a struck block after a gap whose voice still has `pending` set is zeroed. F100's step
+  0.000 in all four machines; only the trig's block differs from the tip; a free-frame scene is the tip's sample
+  for sample. No runner step run on it.
+- **Q1.** U as it is (the guard, four machines at once), or the engines' form (no fade when the slot did not run
+  the block before: the note one block sooner, a gap input in each model)?
+- **Q2.** F101's two changes: wanted built and measured?
+- **Q3.** LIGATURE's struck block after a gap: fade it in (a fresh attack softened by 0.67 ms on those blocks),
+  or leave it?
+- Tools: `audit_strikecut.py --ebump B0:B1:ENTRY` (a stock burst on those blocks), `audit_gap_show.py`; rows in
+  `docs/audit/data/r48_gap_rows.txt`.

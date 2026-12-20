@@ -13,7 +13,7 @@ N tracks of FASCIA on --patch (notes 48 + (t * 5) % 24, velocity 0.9, as guardma
 --kdrop B:K2: from block B on the clock runs at K2 (the load goes; do the cut voices come back?).
 --kind strata|organ|contour|spall|silt|ligature|junction (report 43): that walk machine in FASCIA's place, the long soak's
 default knobs (strata-heavy: the --strata-heavy controls at 127 as well).
---off B: every track's note-off on block B.  --retrig B: every struck track triggered again on block B (report 43).  --solo T: only track T is struck (the reference for its sound).
+--off B: every track's note-off on block B.  --retrig B: every struck track triggered again on block B (report 43).  --ebump B0:B1:ENTRY (report 48): our entry on blocks B0..B1 (a stock burst).  --solo T: only track T is struck (the reference for its sound).
 Nothing in the runner or the DSP code is changed on disk. Printed per block: KILLS, SKIPS, DROPS, KEPT, KEPT_NOW,
 SKIPMASK, the slots heard (peak over 1e-6), and per slot  on/pending/dead, blocks, cost, WHOLE, strikes (left-out
 blocks in a row), STRIKE's cost ; with --detail the walk's tests (the clock, what is asked) and each voice's run.
@@ -32,6 +32,7 @@ RETRIG = int(opt("--retrig", "-1"))
 KIND = opt("--kind", "fascia")          # (report 43) strata, organ, contour, spall, silt, ligature, junction: the words printed are the walk's (cost, WHOLE, the asks); on/pend/dead/blocks are FASCIA's offsets and mean nothing for another machine
 STRATA_HEAVY = [c for c in opt("--strata-heavy", "COHE,RING,BED").split(",") if c]
 KDROP, OFFB, SOLO, DUMP = opt("--kdrop", ""), int(opt("--off", "-1")), int(opt("--solo", "-1")), int(opt("--dump", "0"))
+EBUMP = [tuple(int(y) for y in x.split(":")) for x in opt("--ebump", "").split(",") if x]   # (report 48) B0:B1:ENTRY: our entry on blocks B0..B1 (a stock burst: the entry clock moves, MARK0 stays a period apart)
 REPO = pathlib.Path(opt("--repo", "."))
 PATCHES = opt("--patches", "")          # "03_vibraphone,01_tubular_bell,...": track t's patch (cycled); else --patch on all
 NOTES = [float(x) for x in opt("--notes", "").split(",") if x]
@@ -78,8 +79,11 @@ def step(init, sound, machines):
     def k_now():
         return kd[1] if kd and b_now["b"] >= kd[0] else K
 
+    def dE():
+        return next((e2 - E for b0, b1, e2 in EBUMP if b0 <= b_now["b"] <= b1), 0)
+
     def clock(r):
-        base = (b_now["b"] + 1) * P
+        base = (b_now["b"] + 1) * P + dE()
         r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + k_now() * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
 
     def at_perc(r):
@@ -87,7 +91,7 @@ def step(init, sound, machines):
         if TAILP:
             m2.poke(r.state, G.TAIL, TAILP)
         m2.poke(r.state, G.MARK0, (base - E) & 0xFFFFFFFF)
-        m2.poke(r.state, G.MARK, int(base + k_now() * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+        m2.poke(r.state, G.MARK, int(base + dE() + k_now() * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
         m2.poke(r.state, sets, SMg.SETS_MAGIC)
         m2.poke(r.state, sets + 4, GMODE)
     hooks = {dsp.PERC_SW: at_perc}
@@ -102,7 +106,7 @@ def step(init, sound, machines):
     def vclock(kind):
         def h(r):
             base = (b_now["b"] + 1) * P
-            t = int(base + k_now() * getattr(r, "steps_n", 0))
+            t = int(base + dE() + k_now() * getattr(r, "steps_n", 0))
             ev.setdefault(b_now["b"], []).append((kind, (m2.word(r.state, T_ADDR) or 0) & 0xF, t - base + E))
             r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(t & 0xFFFFFFFF)
         return h

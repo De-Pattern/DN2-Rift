@@ -9862,3 +9862,168 @@ bounded by a table entry?**
 - Findings F1 to F99, all decided. Open questions to the build session: report 46's Q1 and Q2.
 - **Next pass:** whatever answers this. If T is wanted: its steps, OFF and LOOSE, the dip's samples. If step 2 is
   wanted: assembled and sized, with scene 2.2 as its measure. Then direction 4.
+
+# 2026-12-20, midday: forty-eighth report (F96's port checked: right in a free frame; F100, a retrigger after left-out blocks replays one block of the old sound with a step, in FASCIA, ORGAN, STRATA and CONTOUR; F101, STRATA's and CONTOUR's waiting note is not a struck note to the walk and came 22 ms late; trial U, +148 bytes, measured)
+
+A firing at 10:57 ET, the minute `009f09ce` landed on `wip/f96`; no message text reached the session. New since
+report 47 (`93225f2b`): `ec1ebba7` (`--sharc-jobs`), the HEADROOM tools (`a706bf7c` to `df474c21`, `950ac867`),
+`f1cef9ab` (**F96's port: the faded retrigger for STRATA and CONTOUR**) and `009f09ce` (JUNCTION's unused controls
+show `--`). The bench's TODO says F96 and Q-R-34 are built for 0.62-t6.
+
+GUARD is named on every table: **SAFE** throughout (`--gmode 0`); OFF and LOOSE were not run this pass. K 1.28,
+TAIL 348,000, MARK0 a period apart, ENTRY 60,000 unless a row says otherwise. Commit on every table: the tip is
+`009f09ce`; "before" is `93225f2b`. Rows: `docs/audit/data/r48_gap_rows.txt`. Nothing here ran on a unit.
+**No unit risk in any of it: both findings are sound.**
+
+## 0. In short, and my own earlier statements corrected
+
+- Nothing to withdraw from report 47.
+- **My F96 (report 43) was incomplete, and the port inherits the gap.** I measured the retrigger step with the
+  frame free and proposed a fade. I did not measure a retrigger that follows blocks the walk left out. With the
+  fade, that case is worse for STRATA and CONTOUR than the cut it replaced (section 2). The same fault has been in
+  FASCIA and ORGAN since they got their own fade-first retrigger; I had not found it there either.
+- **(a) `f1cef9ab` is right where it was tested.** Frame free: the step into the retrigger's block is 0.0014
+  (STRATA) and 0.0126 (CONTOUR), under each note's own slew; STRATA's waiting word holds the trig's velocity + 1;
+  the machine change, `off` and the sanitizer all clear the word. Section 1.
+- **F100 (sound).** A trig on a sounding voice that the walk left out on the block before plays one block of the
+  old sound from its full level: a step of 0.51 (STRATA), 0.43 (CONTOUR), 0.30 (FASCIA), 0.07 (ORGAN) out of
+  silence, 0.67 ms before the note. Before F96, STRATA and CONTOUR had no step there. Section 2.
+- **F101 (sound, timing).** STRATA's and CONTOUR's waiting note is not a struck note to the walk. A stock burst
+  that starts on the block after the trig left the voice out for 33 blocks, and the note was first heard 23 ms
+  after its trig; the burst itself was 10 ms. Nothing counted it. Section 3.
+- **Trial U** (the guard's shared after-run code, one switch, +148 bytes: 162,254 of 162,560): F100's step is 0
+  in all four machines; a free-frame scene is the tip's sample for sample. It does not touch F101. Section 4.
+
+## 1. (a) `f1cef9ab` read and measured in a free frame (GUARD SAFE, `009f09ce`, one voice, default knobs)
+
+One track struck on block 2 and again on block 30 (`audit_strikecut.py --kind K --n 1 --retrig 30`).
+
+| machine | step into the trig's block | largest step inside it | the note's own slew before | block 31 | first heard again |
+|---|---|---|---|---|---|
+| STRATA | 0.0014 | 0.0138 | 0.017 | silent (the strike block) | 32 |
+| CONTOUR | 0.0126 | 0.0147 | 0.018 | the new note, step in 0.0146 | 31 |
+
+Read, nothing against it: the two models and the two generators agree on every branch; `pending` is the shared
+life word (word 1), so `off`, the machine change and the sanitizer clear it; a stolen voice has `on` cleared by
+the walk's stolen check, so its next trig is a plain start.
+
+One thing read and not measured: two trigs on consecutive blocks fade twice, and the second fade block starts
+again from 31/32 of the old sound. A sequencer track cannot do that; two MIDI note-ons inside 1.3 ms on a
+VOICES 1 track could. F101's reorder (section 3) removes it at 0 bytes.
+
+## 2. F100: a retrigger after left-out blocks replays one block of the old sound, with a step
+
+**Severity: sound.** A click 0.67 ms before the note.
+
+**The cause, named.** `perc.guard`'s after-run code fades in a voice's first block back after blocks it did not
+run, except on a block that strikes it: "struck now: its attack as it is". That exception assumes a struck block
+starts from silence. For the four machines that fade the old note first, the struck block of a sounding voice is
+the old sound under the engine's falling ramp. The voice's state did not move while it was left out, so that
+block starts at the level the sound had when it was cut, straight after silence.
+
+**The smallest reproduction** (GUARD SAFE, K 1.28, TAIL 348,000, ENTRY 60,000, `009f09ce`): one track, struck on
+block 2, a stock burst on blocks 28 and 29 (`--ebump 28:29:300000`: our entry at 300,000, past HARD 277,085), a
+trig on block 30.
+
+| machine | block 28 | block 29 | block 30 (the trig): step in, peak | the same scene, frame free: step in | before F96 (`93225f2b`): step in |
+|---|---|---|---|---|---|
+| STRATA | faded out (left out) | silent | **0.511**, 0.511 | 0.0014 | **0.000** (its silent strike block) |
+| CONTOUR | faded out | silent | **0.433**, 0.433 | 0.0126 | 0.015 (the new note) |
+| FASCIA, vibraphone | faded out | silent | **0.304**, 0.304 | 0.0109 | the same code, not run |
+| ORGAN | faded out | silent | **0.067**, 0.067 | 0.0012 | the same code, not run |
+
+The step is the old sound's level, 15 to 30 times the note's own slew. Two more rows on STRATA:
+
+- The trig's own block left out (`--ebump 30:30:300000`): the trig is kept and struck on block 31, step 0.146
+  (the note was lower by then).
+- Left out for 19 blocks (`--ebump 10:28:300000`), the trig on block 30: step 0.158. The sound of 13 ms earlier
+  comes back for one block.
+
+**The other walk machines, same scene** (they do not fade first; the same exception applies to them):
+LIGATURE 0.196 (its retrigger carries the sound on, so its struck block after a gap starts at full level too);
+SPALL 0.038 (its retrigger in a free frame steps 0.053 by itself); JUNCTION KICK 0.021; SILT 0.0008.
+
+**When a unit reaches it.** A sounding voice is left out without being stolen whenever the frame is short and no
+RIFT note was struck lately (the steal counts only inside the strike-quiet window), or for one block before the
+steal count is reached. Stock tracks filling the frame do exactly that. The next note on that track then clicks.
+**Harness limit, said plainly:** every row above uses a forced burst. The one scene I ran without one (six STRATA
+tracks retriggered together at ENTRY 150,000) stole its left-out voices first, and a stolen voice starts plain: no
+step. I have not produced the click from a pattern alone.
+
+**Scene that would hold it:** the rows above as a runner part: for FASCIA, ORGAN, STRATA and CONTOUR, one voice,
+two left-out blocks, a trig; the step into the trig's block under twice the note's own slew.
+
+## 3. F101: STRATA's and CONTOUR's waiting note is not a struck note to the walk
+
+**Severity: sound (timing).** The note comes late; nothing counts it.
+
+With F96 the note starts on the block after its trig. That block carries no trig, so the walk treats the voice
+as an ordinary sounding one: no strike floor, no KEPT, and the rest rule's hold applies.
+
+**Reproduction** (GUARD SAFE, K 1.28, TAIL 348,000, ENTRY 60,000, `009f09ce`): one STRATA track struck on block
+2, a trig on block 30, a stock burst on blocks 31 to 45 (`--ebump 31:45:300000 --nb 130`).
+
+| block | what |
+|---|---|
+| 30 | the old sound fades; `pending` 111 |
+| 31 to 45 | left out (the burst); `pending` 111 |
+| 46 to 63 | **the frame is free (our part ends at 97,616) and the voice is still left out**; 33 blocks in a row |
+| 64 | the note's strike block |
+| 65 | first heard: **35 blocks, 23 ms, after its trig**; in a free frame it is heard on block 32 |
+
+DROPS 0, KEPT 0 throughout. FASCIA has the same two-block shape and has rules for it (the strike struck again,
+`STRIKE_LATE`'s bound and count); STRATA and CONTOUR have none.
+
+**A fix, not built or measured.** (1) Both engines test `pending` before the trig word: a waiting note starts on
+any block the voice runs (0 bytes; it also ends the double fade of section 1). (2) The fade block sets the slot's
+KEPT bit, so the walk strikes the next block as it does a kept trig: its floor, KEEP_MAX, and a counted drop when
+it cannot be kept. About five instructions an engine, 60 bytes for the two, less as one routine. With (2) the
+velocity in STRATA's `pending` still stands. I would measure this next if it is wanted.
+
+**Scene that would hold it:** the table's scene; the note heard within KEEP_MAX + 2 blocks of the burst's end,
+or counted in DROPS.
+
+## 4. Trial U: a struck block after a gap that is still the old sound is zeroed (+148 bytes)
+
+`docs/audit/data/report48_trial_u.diff` (`perc/guard.py` only; `GAP_OLD`, on in the diff; **not for builds**). In
+the after-run gap test, on a block that strikes the slot after a gap: if the voice's `pending` word is still set
+after its run, the block was the old sound's fall; it is zeroed and the note strikes on the next block as it
+would anyway. Every walk machine's word 1 is `pending`; only the four fade-first machines leave it set after a
+struck block (FASCIA's deferred strike too, whose block is silent already).
+
+Bytes: `fascia.asm` 162,106 to 162,254 of 162,560 (306 left). GUARD SAFE, the scene of section 2:
+
+| machine | block 30 step in, tip | trial U | blocks that differ from the tip |
+|---|---|---|---|
+| STRATA | 0.511 | **0.000** | 30 only |
+| CONTOUR | 0.433 | **0.000** | 30 only |
+| FASCIA | 0.304 | **0.000** | 30 only |
+| ORGAN | 0.067 | **0.000** | 30 only |
+| STRATA, the trig's own block left out | 0.146 (block 31) | **0.000** | 31 only |
+| STRATA, frame free | 0.0014 | 0.0014 | none: every sample equal |
+
+Not run on it: any runner step (`strata`, `contour`, `fascia`, `fretrig`, `fkeep`, `fcut`, `jorgan`, `lsoak`),
+OFF, LOOSE, VOICES above 1. LIGATURE is not covered: its struck block after a gap would need the fade-in itself,
+which softens a fresh attack by 0.67 ms; I leave that as a question.
+
+A cheaper form at the engines (skip the fade when the slot did not run the block before, `AT[t] + 1 != BLOCKS`)
+would also start the note one block sooner; I did not build it. It would cost about the same bytes in four
+places and needs a gap input in each model.
+
+## 5. Standing asks, limits, next
+
+- **Standing ask 1:** nothing here has held on a unit; DN2 mk2 has none of these four machines. Nothing to carry.
+- **Standing ask 2:** the ledger was updated by QA at 09:17 today; I did not re-read it this pass (time).
+- **Standing ask 3:** no soak this pass.
+- **Harness limits:** forced bursts (section 2's note); one voice at default knobs; the track's own buffer as the
+  walk leaves it, before the filter and AMP.
+- **My own slips this pass:** trial U's first build zeroed the fade block of every retrigger, gap or not (I had
+  left out the gap test); the free-frame row caught it, the rows above are from the corrected build, the first
+  build's rows are not used. A wait loop of mine ran past its time once with nothing lost.
+- **Not done:** OFF and LOOSE; a pattern-only reproduction of F100; F101's fix built; trial U's runner steps;
+  the HEADROOM tools and `ec1ebba7` read (not ports of my findings); report 47's open list (trial T's steps,
+  step 2 assembled, STRATA over a held voice at the edge); direction 4.
+- Findings F1 to F99 decided; F100 and F101 new (backlog 2).
+- **Next pass:** whatever answers this. If U is wanted: its runner steps, OFF, LOOSE. F101's fix built and
+  measured. A pattern-only scene for F100 (a held FASCIA note beside stock load at ENTRY 150,000 to 222,000,
+  retriggered each step).
