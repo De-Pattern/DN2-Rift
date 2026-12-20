@@ -177,3 +177,7 @@ exact division, bit-exact to the model, cannot leave the loop without a model ch
 instructions a block (600 a sample); its xorshift builds each XOR from three instructions because the stock corpus has
 no XOR form (dsl.xor). Next, if taken: a cheaper saturation behind a switch with a measured likeness (one RECIPS seed +
 one Newton step), or the scattering loop's per-junction loads hoisted. Not started: JUNCTION stays as it is for 0.62.
+
+## HEADROOM (2026-12-20)
+The owner's roadmap for capacity and reliability: `docs/roadmap/headroom/README.md`; its measured results go in
+`docs/roadmap/headroom/RESULTS.md`. Engine work here counts against its measure (intended notes that sound).

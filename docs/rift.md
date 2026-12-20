@@ -175,3 +175,15 @@ De-Pattern/DN2-Rift-bench. Start from docs/HANDOFF-second-firmware.md for the ba
   deepest change on the list (the DN2's voices are mono into the mixer); it is researched
   and costed before it is designed.
 - **The same sample import tool** as the DN2 mk2 mod's.
+
+## HEADROOM: capacity, reliability and what comes after (owner, 2026-12-20)
+
+The roadmap: [`docs/roadmap/headroom/README.md`](roadmap/headroom/README.md) (tiers: 1 now, bench/host/bit-exact only;
+1.0 after the stable release; 2 near-future; 3 shelf). The freeze, the ship gate and the publishing rules are unchanged
+by it. Three things kept apart:
+
+- **Research** (designs, not built): FOSSIL (sections 4, 1-E), Adaptive DSP (5, 1-F), Tier 2 and 3.
+- **Measured results** (with the commit and the tool that measured them): `docs/roadmap/headroom/RESULTS.md`, one dated
+  entry per Tier 1 run, negative results kept.
+- **Shipping status** (what is in a build): `FIRMWARE.md` and `releases/`; nothing from HEADROOM ships before the stable
+  release except bit-exact code-size work that passes the gate.
