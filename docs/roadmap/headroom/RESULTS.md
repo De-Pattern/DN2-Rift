@@ -44,3 +44,21 @@ ColdFire), and continue / revise / stop. Predictions, emulator figures and hardw
   model in a free frame: **8 of 8 intended notes sounded whole at ENTRY 60,000, 100,000, 118,000, 126,000; 7 of 8 at
   160,000** (the first note: attack missing; the known first-note-at-a-full-frame case, F78, deferred to stage 2).
 - Ceiling: DSP time (admission). Recommendation: continue (next: the same count on fretrig, fkeep, fcut, gchord, lsoak).
+
+## 2026-12-20 · 1-A fixture F96 (950ac867)
+STRATA struck at block 1 and again at block 10 while ringing (the runner's defaults with COHE 40, DENS 110); the first
+note marked stolen at block 10, the second intended from block 11 (the owner's fade policy). The old behaviour
+(RETRIG_FADE off) fails, "steal stops dead" (0 right after, 0.104 before); the faded retrigger passes (0 failures).
+
+## 2026-12-20 · 1-D the first shared cold helper: LIGATURE's sample-loop setup (e0a1e2a6)
+`ligature.program.SAMPLES_LEAF`: the setup of the 28 kernels' sample loops (sp, yp, jj, the count, I4, I0) in one
+leaf. **774 bytes** (162,106 -> 161,332 of 162,560: 454 -> 1,228 free); the map's estimate for the run was 1,299 (the
+leaf call costs two instructions a site, and the loop head's loads moved to the sample's end, not saved). Cycles: one
+leaf call a module a block; per sample unchanged. Runner `ligature` bit-exact (every scene), `lstress` PASS, memmap
+merge 0 not listed. No deadline exit touched.
+
+## 2026-12-20 · 1-B the hostile-player bench, first runs (63ce1247)
+`scripts/hostile_bench.py`: seeded edge-biased sessions through lsoak at K 1 (model equality, finite, nothing wiped,
+inside the frame); a failure reproduced, then shrunk (ddmin over the actions, then the run's length). Self-test: the
+shrinker finds the two failing actions of 349 on a fake runner (86 runs). First seeds on the 0.62-t6 tree:
+11, 12, 13 (120 blocks, 3 x ~5.5 min in parallel): **PASS**. More below as they run; never beside a gate.
