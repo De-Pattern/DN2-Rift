@@ -5232,6 +5232,27 @@ def step_strata(init, sound, machines) -> dict:
     lb_neg = fsc_vs_live(rr, 0, st_live(lambda b: dk, {1: 55.0, 10: 55.0}, n, skew=1))[0]
     res["negative control: TUNE + 1 in live only"] = {"ok": lb_neg > 0, "live_blocks_differing": lb_neg}
     print(f"    strata negative control: {'ok' if lb_neg > 0 else 'FAIL'} ({lb_neg} blocks told apart)", flush=True)
+    # 2026-12-20 (F96, the owner's "Do the fade"): the retrigger above (block 10, the note ringing) is the faded one; the
+    # model with the fade off must be told apart (so the scene runs the fade path), and the DSP's largest step at the
+    # retrigger must be under the cut's
+    from dnfw.strata import live as _RFL           # noqa: PLC0415
+    if _RFL.RETRIG_FADE:
+        _RFL.RETRIG_FADE = False
+        try:
+            cut = st_live(lambda b: dk, {1: 55.0, 10: 55.0}, n)
+        finally:
+            _RFL.RETRIG_FADE = True
+        lb_f = fsc_vs_live(rr, 0, cut)[0]
+        seq = np.concatenate([np.array(b_, np.uint32).view(np.float32) for b_ in fsc_bits(rr, 0)[:n]]).astype(np.float64)
+        cseq = np.concatenate(cut).astype(np.float64)
+        st_f = float(np.max(np.abs(np.diff(seq[9 * 32:12 * 32]))))
+        st_c = float(np.max(np.abs(np.diff(cseq[9 * 32:12 * 32]))))
+        ok_f = lb_f > 0 and st_f < st_c
+        res["F96: the retrigger fades"] = {"ok": ok_f, "fade_off_blocks_differing": lb_f, "step_dsp": st_f, "step_cut": st_c}
+        print(f"    strata F96 retrigger: {'ok' if ok_f else 'FAIL'} (fade off told apart on {lb_f} blocks; largest step "
+              f"{st_f:.3g}, cut {st_c:.3g})", flush=True)
+        if not ok_f:
+            bad.append("F96")
     cases = [("material " + str(sc), dict(SCAN=sc, SIZE=90, DENS=127)) for sc in (0, 40, 80, 127)]
     cases += [(nm, kw) for nm, kw in (("RING", dict(RING=80)), ("BED", dict(BED=100)), ("BLUR", dict(BLUR=110)),
                                        ("DRV", dict(DRV=90)), ("EROD", dict(EROD=100, DENS=127)),
@@ -5831,6 +5852,27 @@ def step_contour(init, sound, machines) -> dict:
     lb_neg = fsc_vs_live(rr, 0, ct_live(lambda b: dk, {1: 55.0, 10: 55.0}, n, skew=1))[0]
     res["negative control: SIZX + 1 in live only"] = {"ok": lb_neg > 0, "live_blocks_differing": lb_neg}
     print(f"    contour negative control: {'ok' if lb_neg > 0 else 'FAIL'} ({lb_neg} blocks told apart)", flush=True)
+    # 2026-12-20 (F96, the owner's "Do the fade"): the retrigger above (block 10, the note ringing) is the faded one; the
+    # model with the fade off must be told apart (so the scene runs the fade path), and the DSP's largest step at the
+    # retrigger must be under the cut's
+    from dnfw.contour import live as _RFL           # noqa: PLC0415
+    if _RFL.RETRIG_FADE:
+        _RFL.RETRIG_FADE = False
+        try:
+            cut = ct_live(lambda b: dk, {1: 55.0, 10: 55.0}, n)
+        finally:
+            _RFL.RETRIG_FADE = True
+        lb_f = fsc_vs_live(rr, 0, cut)[0]
+        seq = np.concatenate([np.array(b_, np.uint32).view(np.float32) for b_ in fsc_bits(rr, 0)[:n]]).astype(np.float64)
+        cseq = np.concatenate(cut).astype(np.float64)
+        st_f = float(np.max(np.abs(np.diff(seq[9 * 32:12 * 32]))))
+        st_c = float(np.max(np.abs(np.diff(cseq[9 * 32:12 * 32]))))
+        ok_f = lb_f > 0 and st_f < st_c
+        res["F96: the retrigger fades"] = {"ok": ok_f, "fade_off_blocks_differing": lb_f, "step_dsp": st_f, "step_cut": st_c}
+        print(f"    contour F96 retrigger: {'ok' if ok_f else 'FAIL'} (fade off told apart on {lb_f} blocks; largest step "
+              f"{st_f:.3g}, cut {st_c:.3g})", flush=True)
+        if not ok_f:
+            bad.append("F96")
     ok_s = True
     for sf in range(8):
         ks = CB.panel_knobs(SURF=16 * sf + 3, MORPH=70, FOLD=40, GRIT=20, FM=50, FDBK=40, WARP=60, DRFT=90, ROT=33)

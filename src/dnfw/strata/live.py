@@ -102,10 +102,19 @@ def mat_at(scan_q):
     return i, i + 1, F(pos - F(i))
 
 
+# 2026-12-20 (the owner: "Do the fade"; the Stability Auditor's F96): a trig on a sounding voice plays the old sound one
+# more block under a falling ramp (1 - (i + 1) / 32, as ORGAN's steal), then the new note starts on the next block with
+# the trig's velocity (its first block is silent as before, so the note is heard one block, 0.67 ms, later). False: the
+# old voice cut dead at the trig (a click on every retrigger of a ringing note)
+RETRIG_FADE = True
+FADE_RAMP = np.array([F(F(1.0) - F(F(i + 1) * F(1.0 / BLOCK))) for i in range(BLOCK)], np.float32)
+
+
 class Voice:
     def __init__(self, slot: int = 0):
         self.slot = slot
         self.on = False
+        self.pend = None                                      # RETRIG_FADE: the waiting note's velocity
         self.ph = [F(0.0)] * N
         self.sp = [F(0.0)] * N                                 # each partial's last sample
         self.amp = [F(0.0)] * N                                # its level now (ramped a sample at a time)
@@ -154,6 +163,20 @@ class Voice:
         return xs_bi(self.rng)
 
     def block(self, k: dict, note: float, trig: bool = False, vel: int = 127, n: int = BLOCK) -> np.ndarray:
+        if not RETRIG_FADE:
+            return self._block(k, note, trig, vel, n)
+        if trig and self.on:                                  # the old sound one more block, falling; the note waits
+            self.pend = min(max(int(vel), 0), 127)
+            return (self._block(k, note, False, vel, n) * FADE_RAMP[:n]).astype(np.float32)
+        if trig:
+            self.pend = None
+            return self._block(k, note, True, vel, n)
+        if self.pend is not None:
+            v, self.pend = self.pend, None
+            return self._block(k, note, True, v, n)
+        return self._block(k, note, False, vel, n)
+
+    def _block(self, k: dict, note: float, trig: bool = False, vel: int = 127, n: int = BLOCK) -> np.ndarray:
         if trig:
             self.note_on(k["SEED"], vel)
         out = np.zeros(n, np.float32)

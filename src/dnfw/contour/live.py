@@ -125,9 +125,16 @@ def surface(s, x, y):
     return F(sin_turns(F(xq * HALF)) * sin_turns(F(F(yq * HALF) + QUART)))
 
 
+# 2026-12-20 (the owner: "Do the fade"; F96): a trig on a sounding voice plays the old sound one more block under a
+# falling ramp (1 - (i + 1) / 32), then the new note starts on the next block (0.67 ms later). False: cut dead (a click)
+RETRIG_FADE = True
+FADE_RAMP = np.array([F(F(1.0) - F(F(i + 1) * F(1.0 / BLOCK))) for i in range(BLOCK)], np.float32)
+
+
 class Voice:
     def __init__(self, sr=FS):
         self.on = False
+        self.pend = False                                     # RETRIG_FADE: a note waiting out the fade block
         self.px = self.py = self.pd = self.z = self.hold = self.gc = self.dcx = self.dcy = F(0.0)
         self.zm = F(0.0)
         self.st = F(0.0)
@@ -143,6 +150,17 @@ class Voice:
         self.zlo = self.zhi = F(0.0)
 
     def block(self, k: dict, note: float, trig: bool = False, n: int = BLOCK) -> np.ndarray:
+        if not RETRIG_FADE:
+            return self._block(k, note, trig, n)
+        if trig and self.on:
+            self.pend = True
+            return (self._block(k, note, False, n) * FADE_RAMP[:n]).astype(np.float32)
+        if trig or self.pend:
+            self.pend = False
+            return self._block(k, note, True, n)
+        return self._block(k, note, False, n)
+
+    def _block(self, k: dict, note: float, trig: bool = False, n: int = BLOCK) -> np.ndarray:
         if trig:
             self.note_on()
         out = np.zeros(n, np.float32)

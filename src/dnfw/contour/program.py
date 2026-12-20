@@ -177,6 +177,9 @@ class CG(OP.OG):
             self.ld(1, self.V("on"))
             self.p.ld(0, self.L.C["trig"])
             self.p.iop(0, 0, "OR", 1)
+            if LV.RETRIG_FADE:                  # (F96: a note waiting out its fade block reads this block's knobs)
+                self.ld(1, self.V("pending"))
+                self.p.iop(0, 0, "OR", 1)
             self.p.ifz(0, "NE", self.read_knobs)
         else:
             self.read_knobs()
@@ -186,9 +189,45 @@ class CG(OP.OG):
             self.iset(V("on"), 1)
             for wd in ("px", "py", "z", "hold", "gc", "dcx", "dcy", "zm", "st", "rs", "zlo", "zhi"):
                 self.fz(V(wd))
+        if not LV.RETRIG_FADE:
+            p.ld(0, C["trig"])
+            p.ifz(0, "NE", note_on)
+            self.icmp(V("on"), "EQ", 0, self.zeros, lambda: self.mirrored("c_render", self.render))
+            return
+        # 2026-12-20 (F96, live.RETRIG_FADE): a trig on a sounding voice: the old sound one more block under the ramp,
+        # `pending` 1, the note started on the next block
+        self.iset(self.c("fadef"), 0)
+
+        def fade_start():
+            self.iset(V("pending"), 1)
+            self.iset(self.c("fadef"), 1)
+
+        def start():
+            self.iset(V("pending"), 0)
+            note_on()
         p.ld(0, C["trig"])
-        p.ifz(0, "NE", note_on)
+        p.ifz(0, "NE", lambda: self.icmp(V("on"), "EQ", 0, start, fade_start),
+              lambda: self.icmp(V("pending"), "NE", 0, start))
         self.icmp(V("on"), "EQ", 0, self.zeros, lambda: self.mirrored("c_render", self.render))
+
+        def ramp():                             # the slot's block x (1 - (i + 1) / 32), exact in float32
+            p.ld(9, L.t_word)
+            p.lsh(12, 9, 2)
+            p.iconst(11, BUFFERS)
+            p.iop(12, 11, "+", 12)
+            p.seti(1, 12)
+            p.ldi(0, 0, 1)
+            p.seti(4, 0)
+            p.fconst(2, 1.0)
+            p.fconst(3, 1.0 / BLOCK)
+
+            def one():
+                p.fop(2, 2, "-", 3)
+                p.ldi(1, 0, 4)
+                p.fop(1, 1, "*", 2)
+                p.stpost(4, 1)
+            p.loop_r(10, BLOCK, one, one=11)
+        self.icmp(self.c("fadef"), "NE", 0, ramp)
 
     def mirrored(self, name: str, body) -> None:
         """VMIRROR: routine NAME with the voice in L1 (I2 on the copy; C["vba"] stays the voice's L2 home)"""

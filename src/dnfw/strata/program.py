@@ -304,12 +304,71 @@ class TG(OP.OG):
             self.ld(1, self.V("on"))
             self.p.ld(0, self.L.C["trig"])
             self.p.iop(0, 0, "OR", 1)
+            if LV.RETRIG_FADE:                  # (F96: a note waiting out its fade block starts with this block's knobs)
+                self.ld(1, self.V("pending"))
+                self.p.iop(0, 0, "OR", 1)
             self.p.ifz(0, "NE", self.read_knobs)
         else:
             self.read_knobs()
+        if not LV.RETRIG_FADE:
+            p.ld(0, C["trig"])
+            p.ifz(0, "NE", lambda: self.rt("st_on", self.note_on))
+            self.icmp(V("on"), "EQ", 0, self.zeros, lambda: self.rt("st_render", self.render))
+            return
+        # 2026-12-20 (F96, live.RETRIG_FADE): a trig on a sounding voice: the old sound one more block under the ramp,
+        # the trig's velocity + 1 kept in `pending` (0: no note waiting), the note started on the next block
+        self.iset(self.c("fadef"), 0)
+
+        def fade_start():
+            p.ld(9, L.t_word)
+            p.iop(10, 9, "+", 9)
+            PP.half(p, 8, FP_.VEL_OFFSET, 10)
+            p.lsh(8, 8, -8)
+            p.iconst(12, 127)
+            p.iop(8, 8, "MIN", 12)
+            p.iconst(12, 1)
+            p.iop(8, 8, "+", 12)
+            self.st(V("pending"), 8)
+            self.iset(self.c("fadef"), 1)
+
+        def plain():
+            self.iset(V("pending"), 0)
+            self.rt("st_on", self.note_on)
+
+        def waiting():
+            self.rt("st_on", self.note_on)      # (its read_vel, the last thing it does, is replaced by the kept velocity)
+            self.ld(8, V("pending"))
+            p.iconst(12, 1)
+            p.iop(8, 8, "-", 12)
+            p.iconst(12, 0)
+            p.float_(4, 8, 12)
+            p.fconst(5, float(LV.INV127))
+            p.fop(4, 4, "*", 5)
+            self.st(V("vel"), 4)
+            self.iset(V("pending"), 0)
         p.ld(0, C["trig"])
-        p.ifz(0, "NE", lambda: self.rt("st_on", self.note_on))
+        p.ifz(0, "NE", lambda: self.icmp(V("on"), "EQ", 0, plain, fade_start),
+              lambda: self.icmp(V("pending"), "NE", 0, waiting))
         self.icmp(V("on"), "EQ", 0, self.zeros, lambda: self.rt("st_render", self.render))
+
+        def ramp():                             # the slot's block x (1 - (i + 1) / 32), exact in float32
+            p.ld(9, L.t_word)
+            p.lsh(12, 9, 2)
+            p.iconst(11, BUFFERS)
+            p.iop(12, 11, "+", 12)
+            p.seti(1, 12)
+            p.ldi(0, 0, 1)
+            p.seti(4, 0)
+            p.fconst(2, 1.0)
+            p.fconst(3, 1.0 / BLOCK)
+
+            def one():
+                p.fop(2, 2, "-", 3)
+                p.ldi(1, 0, 4)
+                p.fop(1, 1, "*", 2)
+                p.stpost(4, 1)
+            p.loop_r(10, BLOCK, one, one=11)
+        self.icmp(self.c("fadef"), "NE", 0, ramp)
 
     def vbase(self) -> None:
         OP.OG.vbase(self)
