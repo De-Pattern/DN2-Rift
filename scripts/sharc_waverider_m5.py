@@ -4950,7 +4950,9 @@ def step_ligoff(init, sound, machines) -> dict:
         checks[f"the FASCIA track equals its model on every block ({ex[0]} voice-blocks)"] = ex[0] > 0 and ex[1:] == (0, 0)
         checks["the FASCIA track heard"] = heard > 1e-3
         checks["the FASCIA track alone: the same output, bit for bit"] = bool(same)
-        print(f"    ligoff: type-21 peak {peak21:.3g}, FASCIA peak {heard:.3g}, model {ex}, same alone {same}", flush=True)
+        lk = struct.unpack_from("<I", dsp.lookup16(), 4 * (1 + LM.TYPE))[0]   # (the auditor's F102) the engine type 21 reads
+        print(f"    ligoff: type-21 peak {peak21:.3g}, FASCIA peak {heard:.3g}, model {ex}, same alone {same}, engine slot {lk}", flush=True)
+        checks["type 21 reads the silent engine slot, not FM Tone's engine (the auditor's F102)"] = lk == dsp.SMP_ENGINE_SLOT
     for k, v in checks.items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
     return {"ok": all(checks.values()), "checks": checks}
@@ -6539,7 +6541,10 @@ def step_dspid(init, sound, machines) -> dict:
             if cur["b"] == 1:                    # the identity as the image loads it (the harness's test pool wrote over
                 for k, w in enumerate(dsp.dsp_id_words()):   # the directory page; test_waverider_dsp checks the image holds it)
                     m2.poke(r.state, dsp.DSP_ID_DDR + 4 * k, w)
-                if spoil:
+                if spoil == "bufs":              # (the auditor's F103) every half of BOUNCE's buffer directory written,
+                    for k in range(SM.BUF_HALVES * SM.BUF_ENTRY // 4):   # as takes and ARM write them: not the identity
+                        m2.poke(r.state, dsp.SMP_POOL_DDR + SM.BUF_DIR + 4 * k, 0x5A5A0000 + k)
+                elif spoil:
                     m2.poke(r.state, dsp.DSP_ID_DDR + 12, 0x12345678)
                 for k, w in enumerate((0x4D21, SM.CMD_VERIFY, dsp.DSP_ID_OFF // 4, 8, 0, 0)):
                     m2.poke(r.state, cmd_at + 4 * k, w)
@@ -6558,12 +6563,14 @@ def step_dspid(init, sound, machines) -> dict:
         return True, None
     ok_a, got = run(False)
     ok_b, got_b = run(True)
+    ok_c, got_c = run("bufs")
     print(f"    dspid: want {want[0]:#x} {want[1]:#x}; this image {got and tuple(hex(v) for v in got)}; "
           f"another's words {got_b and tuple(hex(v) for v in got_b)}", flush=True)
     checks = {
         "every block returns": ok_a and ok_b,
         "this image: the DSP answers the command with the build's sums": got == want,
         "control: the identity's words another firmware's: the DSP answers, with other sums": got_b is not None and got_b != want,
+        "every buffer-directory half written first (takes, ARM): still the build's sums": ok_c and got_c == want,
     }
     return {"ok": all(checks.values()), "checks": checks}
 

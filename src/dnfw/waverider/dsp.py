@@ -407,7 +407,9 @@ def lookup16() -> bytes:
     gone = {5, *MNM_TYPES} if _pp.RIFT else set()     # RIFT: no Machinedrum or Monomachine engine
     table = [0 if t in gone else
              t if t < 5 or t in ENGINES and t < 8 else
-             SMP_ENGINE_SLOT if t in SMP_TYPES or t in MNM_TYPES or t in FASCIA_TYPES else 0
+             SMP_ENGINE_SLOT if t in SMP_TYPES or t in MNM_TYPES or t in FASCIA_TYPES
+             or (_pp.RIFT and t >= _fsc_types.TYPE) else 0   # (the auditor's F102, report 49, trial V: a walk type out of
+             # the build, LIGATURE's 21 now, keeps the silent slot: a saved LIGATURE track no longer runs FM Tone's engine)
              for t in range(MACHINE_TYPES)]
     return struct.pack(f"<{1 + MACHINE_TYPES}I", 0, *table)
 
@@ -571,7 +573,7 @@ def ddr_spans() -> list[tuple[str, int, bytes]]:
         w_, at_, pl_ = out[k]
         o_ = DSP_ID_DDR - at_
         assert pl_[o_:o_ + 32] == bytes(32)
-        out[k] = (w_ + "; this build's identity at +0xec0 (dsp.DSP_ID, 2026-12-20)", at_, pl_[:o_] + ids + pl_[o_ + 32:])
+        out[k] = (w_ + f"; this build's identity at +{DSP_ID_OFF:#x} (dsp.DSP_ID, 2026-12-20)", at_, pl_[:o_] + ids + pl_[o_ + 32:])
     return out
 
 
@@ -582,9 +584,11 @@ def ddr_spans() -> list[tuple[str, int, bytes]]:
 # DSP answers) once the RAM check has its verdict, and puts up "POWER OFF AND ON" on RIFT's pages when they are not this
 # build's. False: nothing loaded, nothing asked.
 DSP_ID = True
-DSP_ID_OFF = _smp_types.CMD_OFFSET - 0x40       # 0xec0: the directory page, after LIBID's 128 words (to 0xe20), before CMD's
+# (the Stability Auditor's F103, report 50, its trial W: 0xec0 lay on BOUNCE's buffer directory (BUF_DIR 0xe10, 16 halves
+# of 12 bytes, to 0xed0): a take into buffer 8 wrote over four of the words. 0xed0..0xef0: the 48 free bytes before CMD's)
+DSP_ID_OFF = _smp_types.CMD_OFFSET - 0x30       # 0xed0: the directory page, after the buffer directory, before CMD's
 DSP_ID_DDR = 0x84000000 + DSP_ID_OFF
-assert _smp_types.LIBID_OFFSET + 4 * _smp_types.POOL_SLOTS <= DSP_ID_OFF and DSP_ID_OFF + 32 <= _smp_types.CMD_OFFSET
+assert _smp_types.BUF_DIR + _smp_types.BUF_HALVES * _smp_types.BUF_ENTRY <= DSP_ID_OFF and DSP_ID_OFF + 32 <= _smp_types.CMD_OFFSET
 
 
 def dsp_id_words(ddr=None) -> list[int]:

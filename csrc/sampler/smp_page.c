@@ -2436,7 +2436,12 @@ static int set_draw(void *c)
     extern volatile u32 smp_blown_count;
     extern volatile u16 smp_gtime[4];
     extern volatile u16 smp_tail_raw;
-    if (smp_func_held && smp_gtime_seen && (int)(smp_periods - smp_gtime_seen) < 1500)
+    extern int smp_dsp_id;
+    if (smp_func_held && smp_dsp_id != 2)
+        /* 2026-12-20 (the Stability Auditor's F104, report 50): with FUNC held, which answer the DSP's build identity got
+         * (link.c smp_dsp_id: 0 not asked, 1 waiting, 3 another firmware's, 4 no answer); 2 (this build's): the line below */
+        LABEL(c, 64, 3, "DSP ID %d", smp_dsp_id);
+    else if (smp_func_held && smp_gtime_seen && (int)(smp_periods - smp_gtime_seen) < 1500)
         /* (REVIEW-v0.57 S-B1: short words and counters shown to 999, so no line passes the 25 characters this page
          * has always drawn) RIFT v0.51 (D-B4, K-B1): the deadline's acts since power-on; stabilization (the audit's F3, F10): the voices wiped
          * since power-on, and the stock's tail as the guard holds it (thousands of cycles a block) */
