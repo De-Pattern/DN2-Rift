@@ -1356,6 +1356,12 @@ def block_controls(q: dict, vel) -> dict:
 
 
 # -- the voice ------------------------------------------------------------------------------
+# audit trial L (report 43): the released word is cleared by the trig (note_on), not by the strike, so a note-off that
+# comes between a trig and its strike (a VOICES-1 retrigger's fade block; in the DSP also a strike cut and struck again,
+# fascia.program.STRIKE_AGAIN) releases the new note. False: the tip's (cleared at the strike)
+OFF_AT_NOTE_ON = True
+
+
 class Voice:
     def __init__(self, seed: int = 1, twins: int = TWINS):
         self.seed, self.twins = seed, twins
@@ -1388,6 +1394,8 @@ class Voice:
         the old sound out, the strike is the block after)"""
         self.pending = (note_ok(note), vel_ok(vel), draws)
         self.fading = self.on
+        if OFF_AT_NOTE_ON:                               # (audit trial L, report 43)
+            self.off = False
 
     def _strike(self, controls) -> None:
         note, vel, draws = self.pending
@@ -1420,7 +1428,9 @@ class Voice:
             ck = M.CLICKS[ichoice("CTYP", q["CTYP"])]
             self.clk = Click(ck, hard, (u(q["CLIK"]) * vel) * F(0.5), self.rng)
         self.t = 0
-        self.sat, self.off, self.rg = False, False, F(1.0)   # RIFT v0.39: bounded, released, the fade's gain
+        self.sat, self.rg = False, F(1.0)                # RIFT v0.39: bounded, released, the fade's gain
+        if not OFF_AT_NOTE_ON:
+            self.off = False
         self.cenv = F(1.0)                               # the chirp's exp(-t / 4 ms), a block
         self.lenv = F(1.0)                               # the LPG contour's (body loss)
         self.menv = F(1.0)                               # MORPH's exp(-t / tau)

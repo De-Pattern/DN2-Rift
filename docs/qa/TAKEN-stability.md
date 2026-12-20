@@ -411,3 +411,17 @@ and its estimate against its cost (lsoak now prints each block past the line), t
   blocks past the line, 338,802 / 334,234 / 338,832 (block 20 worse). Every over-line end sits 15,000-20,000 past
   P - TAIL whatever machine struck: the question is where the guard's limit and the deadline sit against P - TAIL on
   the unit's figures (TAIL 348,000), not one machine's estimate. Asked of the auditor (fired 18:50 with 306447c6).
+
+## Reports 43 to 45 (decided 2026-12-20, 04:20-05:10 ET, while 0.62-t4's gate re-ran)
+
+| item | decision | why / where |
+|---|---|---|
+| F90 (report 44's answer) | closed | the over-line strike blocks were lsoak's moving MARK0, not the guard; FKEPT_HALF ruled out by trial (60b8a3b4) agrees |
+| F98 (SILT's long release rests a short note unheard; report 45: 100 ms TREMO/SWELL silent) | **taken**, trial M | `silt.live.SEED_LVL` (18dc7dd2): the follower seeded at 1.0 at each note; +12 bytes; silt's new scene bit-exact, heard; seed off silent |
+| F94 (STRIKE_AGAIN loses a note-off between cut and second strike) | **taken**, trial L | `fascia.live.OFF_AT_NOTE_ON`: released cleared at the trig, not the strike |
+| F95 (a cut retrigger strike fades from the old note's last sample: a click) | **taken**, trial L | `fascia.program.ZL_AT_STRIKE`; +10 bytes with F94; fascia (bit-exact), fkeep, fcut, fretrig, fstress (A 0.657, B 0.558 unchanged) PASS |
+| F96 (STRATA, CONTOUR cut a ringing note dead on a retrigger) | deferred | a model change (sound): the owner's ears first (his to-do); one faded block as ORGAN/FASCIA do |
+| F97 (a stolen slot refused every block until room: SKIPS counts it) | deferred to stage 2 | no sound; the counters only; stage 2's admission tests a stolen slot at IDLE_FLOOR |
+| F99 (D1 ends a held note that would fit 2-4 blocks later, a 6-8k ENTRY band) | deferred to stage 2 | no unit risk; trials P and Q measured, neither helps; needs a sum at the steal (stage 2) |
+| trial N (the period band's upper end) | deferred | a question more than a fix (the auditor's own words); with stage 2's clock work |
+| report 40's trial I | deferred | unchanged |

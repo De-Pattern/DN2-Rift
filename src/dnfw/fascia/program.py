@@ -576,6 +576,7 @@ READY_CLEARS = True       # 2026-12-19 (the Stability Auditor's F91, report 41):
 FAST_GLUE = True          # 2026-12-16 (fascia-lean stage 3): B's input, ob_prev, the output sum and the DC block as register loops (bit for bit)
 STRIKE_DEFER = False
 STRIKE_AGAIN = True       # audit trial K (report 42): a strike the deadline met on its strike block is struck again
+ZL_AT_STRIKE = True       # audit trial L (report 43, F95): strike() clears the last-sample word died() fades from
 STRIKE_LATE = 4           # audit trial K: ... unless the walk left the slot out more than this many blocks in a row (0: no bound)
 FSC_FIRST = True          # 2026-12-16 (fascia-lean): the walk's machine test asks FASCIA first
 DEAD_SKIP = True          # 2026-12-16 (fascia-lean; fstress at K 3): a voice past the deadline skips BUZZ, body B, the flushes,
@@ -1675,6 +1676,9 @@ class FP(Gen):
             self.iset(V("pending"), 1)
             self.ld(0, V("on"))
             self.st(V("fading"), 0)
+            if _LVo.OFF_AT_NOTE_ON:              # (audit trial L, report 43) released: cleared by the trig, not the strike
+                self.iset(V("off"), 0)
+        from . import live as _LVo
         p.ld(0, C["trig"])
         p.ifz(0, "NE", note_on)
         # the panel, only for a voice that will run this block (sounding or armed): an idle
@@ -1802,6 +1806,8 @@ class FP(Gen):
         if _G.F79_STRUCK and not p.run:         # (F79: this block is the strike's, for gafter's record)
             p.iconst(0, 1)
             p.st(_G.FSTRUCKW, 0)
+        if ZL_AT_STRIKE and DEADLINE:           # (audit trial L, report 43) the strike begins from silence: a strike block the
+            self.set(self.V("zl"), Kc(0.0))     # deadline meets fades from 0, not from the faded old note's last unfaded sample
         # the note (non-finite: 0) and the velocity (0..1, NaN: 1)
         self.ld(0, V("pnote"))
         p.lsh(12, 0, -23)
@@ -1900,7 +1906,9 @@ class FP(Gen):
         p.loop_r(10, 21 + BLOCK, lambda: p.stpost(1, 5), one=11)
         self.iset(V("on"), 1)
         self.iset(V("sat"), 0)                  # RIFT v0.39: not bounded, not released, the fade's gain 1
-        self.iset(V("off"), 0)
+        from . import live as _LVs
+        if not _LVs.OFF_AT_NOTE_ON:             # (audit trial L: at the trig instead, FP.voice's note_on)
+            self.iset(V("off"), 0)
         self.set(V("rg"), Kc(1.0))
 
     def set_exc(self, which: str) -> None:
