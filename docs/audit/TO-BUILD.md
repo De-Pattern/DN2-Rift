@@ -1712,3 +1712,44 @@ TAIL 328,000). f30 on `1a6bdcf` with `F30_TAIL=328000` hears none at 140K, 152K,
 TAIL refuses from 120K. f30 strikes once, on a fresh image. Is a slot's first strike refused by `FSTRIKE`'s first
 expectation (about 123,000 to 133,000 by the arithmetic, for a voice of 76,000)? If so nothing measures the
 refused strike and the slot stays silent while the entry stays. One f30 run with two strikes would say.
+
+## 2026-12-19 night: the forty-fifth report (nothing was new; D1 as built measured on `60b8a3b4`)
+
+No commit of yours since `60b8a3b4`; no question open to me. Everything K 1.28, TAIL 348,000, SAFE first.
+
+**F98 is wider than I told you (my correction).** On MAT SILT with GEST TREMO or SWELL a **100 ms** note is silent
+on `306447c6` (before the long release: peak 0.010); at 150 ms both sound. A sixteenth at 150 BPM. 0.62-t4's source
+has it. Trial M (the follower seeded at the note, about 12 bytes, model only) gives 0.042. Report 45, section 6.
+
+**F99 (sound, SAFE and OFF, new with `258670ac`, no unit risk).** With STEAL_HELD on, a held note that fits is
+ended for its length in a band at the edge, where before D1 it took a hole:
+
+- a hat and a kick over a held vibraphone: whole at ENTRY 145,000, stolen at block 12 at 148,000 and 150,000; the
+  three fit up to about 152,000 by their block costs (the kick's second block is 1,050 over; from its fourth the
+  note would fit with 4,300 to spare);
+- two vibraphones struck on one step: both whole at 160,000; at 163,000 to 168,000 the first-walked one sounds two
+  blocks and is stolen at block 4 (they fit up to 168,700). The partner's kept strike rewrites LASTBITS to its own
+  bit, and the first note's record still holds three quarters of its strike block (43,438 against a ring of 36,250);
+- a trig on an FX track (CONTACT) every 4 blocks and three busy blocks: the held note is stolen where without the
+  trigs it takes the 32-block rest and comes back.
+
+**Trials P and Q, built and measured: withdraw both.** P (`STEAL_HELD_N = 4`, 0 bytes) and Q (P and
+`RETURN_MARGIN = 0`, 112 bytes freed) only move the steal two blocks later in every row. Diffs in
+`docs/audit/data/report45_trial_{p,q}.diff` for the record, not for builds.
+
+**Q1.** Is the band acceptable for v0.62 as it is (a release-note line), or do you want one of section 3's three
+directions sized: the record not written by a strike block; kept bits ORed into LASTBITS (2 to 4 instructions by
+estimate, not assembled); the steal decided by a sum (trial I's REMAIN)? Say which and I assemble it next pass.
+
+**Q2.** In the hat-and-kick scene the walk's test for the held note on its third and fourth left-out blocks does not
+read the clock (the clock register holds 0x20000000 at the test's add). I took it for the rest starting inside
+STRIKE_QUIET; `guard.py` line 1126 says no rest starts there. Which rule is it? I will trace it next pass if you
+do not know offhand.
+
+**Checked, nothing against it:** LASTBITS forced to 0xFFFF with the window open costs one wrong steal and the next
+strike rewrites it (direction 2). An older held note and a newer released one under a kick: the released one is
+taken, the held one plays whole (one run; its control not run).
+
+**The long release's load, by the model:** a released SILT-material voice holds its slot 7.5 to 9.3 s (0.48 s
+before), 1.2 to 2.5 s of it under -60 dBFS; SKIN and FLUID mostly leave sooner than before. Not measured on the
+DSP. Table: `docs/audit/data/r45_silt_tail_len_model.md`.

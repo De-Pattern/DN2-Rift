@@ -1,0 +1,31 @@
+diff --git a/src/dnfw/perc/guard.py b/src/dnfw/perc/guard.py
+index 1562a893..7da067e9 100644
+--- a/src/dnfw/perc/guard.py
++++ b/src/dnfw/perc/guard.py
+@@ -180,7 +180,7 @@ DEAD_RAN = True
+ FSTRIKE_GROW = False
+ WHOLE_FALL_SHIFT = 8             # v0.59: WHOLE falls by 1/256 a tested block (1/64 tried: a held pad came back for two blocks
+                                  # in 34 under a lasting overload, grest K 2.5: its 32-block rest took 40 % off its true cost)
+-RETURN_MARGIN = 1                # v0.59: a FASCIA voice back from a gap of two blocks or more (a rest) is tested at WHOLE +
++RETURN_MARGIN = 0                # v0.59: a FASCIA voice back from a gap of two blocks or more (a rest) is tested at WHOLE +
+                                  # WHOLE >> RETURN_MARGIN (the auditor's F55: on a one-block dip the margin made a 56-block
+                                  # hole where the voice fitted; budget_sounding;
+                                  # 0: off). 1/4 tried: grest K 2.5's pad still came back two blocks in 34 (its rest took ~12 % off WHOLE)
+@@ -266,6 +266,8 @@ STEAL_RELEASED = 2                # v0.59 budget stage 2: a released voice left
+ # row while notes are struck is stolen too (the oldest, as the walk is newest first: a hardware synth's voice steal);
+ # False, only a released one (v0.59..: a held voice is thinned, never ended). One switch; the owner's answer picks it
+ STEAL_HELD = True
++STEAL_HELD_N = 4                  # TRIAL P (the auditor's report 45; not for builds): a HELD voice is stolen only after this many
++# blocks left out in a row (a released one keeps STEAL_RELEASED): a strike's burst is one to four blocks, a note that does not fit is every block
+ STEAL_HELD_OTHER = True           # 2026-12-19 (guardmark's STEAL with STEAL_HELD on: one held bell, no other note, stolen 2 blocks
+ # after its own strike): a HELD voice is stolen only when the last strike block struck another slot (LASTBITS is not this
+ # slot's bit alone): a NEW note needs the room (the owner's D1 as asked). A released voice: as before. False: any strike
+@@ -1755,7 +1757,7 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
+                             if p.run:
+                                 p.setR(12, (1 << (p.r[11] & 31)) & 0xFFFFFFFF)
+                             p.ld(11, LASTBITS)
+-                            p.if_(11, "NE", 12, lambda: (p.iconst(12, STEAL_RELEASED), p.iop(10, 10, "MIN", 12)), kind="i")
++                            p.if_(11, "NE", 12, lambda: (p.iconst(12, STEAL_HELD_N), p.iop(10, 10, "MIN", 12)), kind="i")
+                         p.ifz(11, "NE", lambda: p.iop(10, 10, "MIN", 12), held)
+                     else:
+                         p.ifz(11, "NE", lambda: p.iop(10, 10, "MIN", 12))

@@ -9184,3 +9184,263 @@ Two smaller things seen beside it, no finding:
 - Findings F1 to F98. Undecided: F94, F95, F96, F97, F98; trials L, M, N; report 40's trial I (deferred on D1).
 - **Next pass:** whatever answers this; trial M as DSP code if you want it measured before you port it; the
   LONG_TAIL load A/B; N1 and N2; then direction 4.
+
+---
+
+# 2026-12-19, night: forty-fifth report (D1 as built, measured: which held note STEAL_HELD takes and when; F99; trials P and Q, both measured and neither helps; LASTBITS poked; F98 is wider than I wrote; how long a released SILT voice now runs)
+
+The scheduled 19:47 ET firing, no message. **Nothing was new** on `wip/f3`, `perf/engines` or `rc/*` since the
+short pass at 19:28 (tips still `60b8a3b4` and `306447c6`; no new project reply; 0.62-t4's gate running), so this
+pass did the work reports 43 and 44 carried: the measurements the 14:53 note asked for on `258670ac` (N1, N2, the
+poke test), and the load side of SILT's long release.
+
+**Every DSP table here: commit `60b8a3b4` (`wip/f3`'s tip; its objects are `306447c6`'s), K 1.28, TAIL 348,000,
+P - TAIL 318,667, HARD 277,085, GUARD SAFE first, OFF second (`--gmode 0` and `2`).** LOOSE not run. Tool:
+`scripts/audit_steal_held.py` (new; `audit_jpair.py` made general). Data: `docs/audit/data/r45_*`.
+
+## 0. In short, and my own earlier statements corrected
+
+- **Correction, F98 (report 44) understated.** I wrote that the longest SILT-material note rested unheard was 32 ms
+  (BOW, TREMO, GLISS) and "64 ms and more, as good as silent before too" for SWELL. Both are too mild. On MAT SILT
+  with GEST **TREMO or SWELL a 100 ms note is silent** on `306447c6` (peak 0.0001 and 0.00006), where before the
+  long release it peaked at 0.010 (-40 dBFS). 100 ms is a sixteenth note at 150 BPM. My tool stopped at the first
+  length that was not rested; TREMO's level moves, so its lengths are not in order (43 ms sounds, 64 and 100 ms do
+  not). At 150 ms both sound. Trial M (the follower seeded at the note) gives 0.042 on all of them. Section 6.
+- **Correction, the 14:53 note, point 3** ("a kept strike does not defeat it"). Right for an old note and a new one.
+  For two notes struck on the same step it is the cause of N1: the second note's kept strike rewrites LASTBITS to its
+  own bit alone, and the first note, struck one block earlier on the same step, is then "an older held voice with
+  another slot struck". Section 2.
+- **D1 as built does what the owner decided where the notes do not fit.** Where they do fit, there is a band of
+  ENTRY about 6,000 to 8,000 cycles wide (half a stock voice by his calibration line) in which a held note is ended
+  for its whole length although the frame has room for it from two to four blocks later. Before D1 the same band
+  gave a hole of 21 to 65 ms. **F99**, sound, no unit risk. No block in any run ends past P - TAIL (nearest:
+  40,042 inside); KILLS 0 on SAFE.
+- **Two cheap fixes tried as DSP code and measured: neither changes the outcome.** Trial P (a held voice needs four
+  left-out blocks, not two: 0 bytes) only moves the steal two blocks later. Trial Q (P and no return margin: 112
+  bytes freed) the same: after two left-out blocks the walk no longer tests the voice on the clock, so more
+  patience buys nothing. What it needs is a sum at the moment of the steal, which is the budget's stage 2.
+- **LASTBITS poked (direction 2):** forced to all ones with the window open it costs one wrong steal; the next
+  strike rewrites it. It cannot lock a slot.
+- **SILT's long release, the load side, by the model:** a released voice on the SILT material now runs 7.5 to 9.3 s
+  after the note-off (0.48 s before), 1.2 to 2.5 s of it more than 60 dB under full scale. Section 6.
+
+## 1. Checked (a), answered (b)
+
+Nothing to check: no commit since `60b8a3b4`, which the 19:28 pass read. No question open to me. The ledger
+(standing ask 2) has not changed since 09:17 ET.
+
+## 2. D1 on the tip: three scenes (`60b8a3b4`, K 1.28, TAIL 348,000)
+
+"Heard" is blocks of the run a track's output passes 1e-5. "Stolen at" is the block the slot's `stolen` word is set
+(it rests until its next note). A block is 0.67 ms.
+
+**2.1 A hat and a kick over one held vibraphone note** (report 39's scene; HAT every 16 blocks from 2, KICK from 10,
+the vibraphone struck at block 1 and held; 72 blocks):
+
+| GUARD | ENTRY | HAT late | KICK late | the held note | worst end |
+|---|---|---|---|---|---|
+| SAFE | 140,000 | 1, 1, 0, 0, 0 | all 0 | whole (70 of 70) | 274,794 |
+| SAFE | 145,000 | 1, 1, 0, 0, 0 | all 0 | whole | 278,625 |
+| SAFE | 148,000 | 2, 2, 0, 0, 0 | 1, 1, 0, 0 | **stolen at block 12**: heard 2 to 11, then silent | 271,912 |
+| SAFE | 150,000 | 2, 2, 0, 0, 0 | 1, 1, 0, 0 | **stolen at block 12** (report 40's figure on plain STEAL_HELD: the same) | 273,912 |
+
+At 148,000, block by block: the KICK strikes on 11 (41,620) and the note is left out; on 12 the KICK costs 27,624
+and the HAT 30,207, the walk is at 242,045, and the note's 36,090 would end 1,050 past HARD: left out a second
+block, the window open, LASTBITS the KICK's bit: stolen. From block 14 the KICK costs 22,360 and the three end at
+272,800: **the note would fit with 4,300 to spare for as long as it rings.** By the block costs the three fit up to
+ENTRY about 152,000; the note is whole up to 145,000 and taken from 148,000. Above that they do not fit and the
+steal is the owner's rule.
+
+**2.2 Two vibraphone notes struck on the same step, nothing else (N1)**, 40 blocks:
+
+| GUARD | ENTRY | first-walked note (track 0) | the other (track 1) | worst end |
+|---|---|---|---|---|
+| SAFE | 130,000 | whole | whole, a block later | 264,291 |
+| SAFE | 140,000, 150,000, 160,000 | whole from block 2 | whole from block 3 | 253,127 to 273,127 |
+| SAFE | 163,000, 166,000, 168,000 | **heard 2 blocks (1.3 ms), stolen at block 4** | whole from block 3 | 260,250 to 265,250 |
+| SAFE | 172,000 | heard 2 blocks, stolen at 4 | whole | 269,250 |
+| SAFE | 180,000 | never | never | 219,646 |
+| OFF | 130,000 to 160,000 | whole | whole | 263,128 to 285,175 (KILLS 1 at 130,000 and 140,000) |
+| OFF | 168,000 | **heard 2 blocks, stolen at block 3** | whole | 265,150 |
+
+Two ringing vibraphones cost 72,500 and fit up to ENTRY 168,700; at 172,000 one must go and one does. At 163,000
+they fit with 5,700 to spare and one note of the chord is silent for its length. Block by block at 163,000: both
+struck at 1; track 0 strikes on 2 (58,144), track 1 is kept; on 3 the kept strike runs (58,151) and track 0 is left
+out, and **LASTBITS, rewritten by the kept strike, is now track 1's bit alone**; on 4 track 1 costs 37,449, the
+room left is 41,072, track 0's record (WHOLE) reads 43,438 because it holds three quarters of its strike block,
+and it is refused though its ringing block costs 36,250: second block, stolen. So the note that reached its strike
+first is the one taken, by its own chord partner arriving a block late.
+
+**2.3 One held vibraphone, three busy blocks, and a trig on an FX track (N2)**, ENTRY 150,000 with blocks 20 to 22
+at 215,000; a CONTACT track with a trig every 4 blocks:
+
+| GUARD | FX trigs | the held note |
+|---|---|---|
+| SAFE | none | out at 21, back at 53 (a hole of 32 blocks, 21 ms: REST_HOLD), whole after |
+| SAFE | every 4 blocks | **stolen at block 21, silent to the end** (130 blocks) |
+| OFF | none | the same hole of 32 |
+| OFF | every 4 blocks | **stolen at block 21** |
+
+The FX machine runs every block whether it has a trig or not, so its trig asks no room; it only opens the window
+(TRIGPREV) and makes LASTBITS "another slot". By the code any track's note-on bit does the same, a stock track's
+included. **Harness limit, plainly:** these four rows were run before I corrected the tool's clock for a busy
+moment (it moved MARK0 with ENTRY, report 44's lsoak fault, so block 21 read HARD 216,147 and block 24 338,022).
+At ENTRY 215,000 the note cannot start under either HARD (the walk begins at 250,900), so the left-out blocks 20
+to 22 stand; section 4's two runs are the same three busy blocks on the corrected clock, and its control gives
+the same hole (out at 21, back at 53). The FX rows themselves were not rerun on it. And 215,000 for three blocks
+is a number I chose: the owner's calibration line says stock's time follows how many voices stock machines last
+used, playing or not, so I do not know what makes a three-block rise on a unit. A RIFT strike does (2.1, 2.2).
+
+## F99. With STEAL_HELD on, a held note that would fit is ended for its length in a band of ENTRY at the edge. Sound (a held note or one note of a chord silent until played again); SAFE and OFF; new with `258670ac`; no unit risk
+
+- **What:** the steal asks "left out two blocks in a row within 8 blocks of a strike on another slot". Whether
+  the voice was left out is the walk's test, and around a strike that test refuses a voice that fits: a FASCIA
+  voice's record carries three quarters of its strike block for the blocks after it (43,438 against a ringing
+  36,250: 2.2), and a strike's second block is still dearer than its ring (KICK 27,624 against 22,360: 2.1).
+  And once a voice has been left out twice the walk stops testing it on the clock (section 3), so a block it
+  would fit on does not bring it back. Each of these used to cost a dip or a hole. With D1 each costs the note.
+- **Smallest reproductions:** 2.1 at 148,000 (SAFE); 2.2 at 163,000 (SAFE), 168,000 (OFF); 2.3.
+  `audit_steal_held.py --kinds none --fpatches 03_vibraphone,03_vibraphone --fstrikes "1;1" --entries 163000
+  --gmode 0 --nb 40` is 70 seconds.
+- **Before and after D1, in the band:** before, the held note stuttered (report 39: 65 ms out, 9 ms in) or took
+  one hole of 21 ms; now it is silent until its next note. Outside the band nothing changes: below it both play,
+  above it one has to go.
+- **How wide:** in 2.1 from between 145,000 and 148,000 up to about 152,000; in 2.2 from between 160,000 and
+  163,000 up to about 168,700 (the lower ends are measured points, the upper ends arithmetic on the measured block
+  costs). About half a stock voice of ENTRY each, by 12,600 a voice.
+- **Fixes tried: section 3. Neither works.** What I think it needs is section 3's last paragraph.
+- **The scene that would hold it:** `audit_steal_held.py`'s 2.1 row at 148,000 and 2.2 row at 163,000 as a runner
+  step asserting "a held note is stolen only on a run where the tracks' ringing costs do not fit under HARD".
+  Today both rows would fail, so it is a step for after a fix, not for 0.62-t4.
+- **For the owner's ears on 0.62-t4:** nothing to do before it is flashed; what D1 sounds like at the edge is in
+  his to-do doc (D1, two new lines).
+
+## 3. Trials P and Q: more patience before a held voice is taken (scratch trees at `60b8a3b4`; `data/report45_trial_p.diff`, `report45_trial_q.diff`; nothing committed but the diffs; not for builds)
+
+- **P:** `STEAL_HELD_N = 4`: a held voice is stolen after four left-out blocks in a row, a released one still after
+  two. One constant in `held()`; `fascia.asm` differs in one instruction (`R12 = 0x2` to `0x4`), 161,602 bytes.
+- **Q:** P and `RETURN_MARGIN = 0`. `fascia.asm` 161,490 bytes (112 freed).
+
+| scene, GUARD SAFE | tip `60b8a3b4` | P | Q |
+|---|---|---|---|
+| 2.1 at 145,000 | whole | whole | not run |
+| 2.1 at 148,000 | stolen at 12 | **stolen at 14** | **stolen at 14** |
+| 2.1 at 150,000 | stolen at 12 | stolen at 14 | stolen at 14 |
+| 2.1 at 170,000 | not rerun (report 39: no drum starts, the note whole: F88) | no drum starts (0 of 9), the note whole | the same |
+| 2.2 at 163,000 | stolen at 4 | not run (166,000: stolen at 6) | **stolen at 6** |
+| 2.2 at 168,000 | stolen at 4 | stolen at 6 | stolen at 6 |
+| 2.3 with FX trigs | stolen at 21 | stolen at 23 | not run |
+| drums in 2.1 at 148,000 and 150,000 | HAT late 2, 2, 0, 0, 0; KICK 1, 1, 0, 0 | the same | the same |
+| worst end, of the rows run | 278,625 | 278,625 | 273,901 |
+
+On OFF (P only, 2.1 at 150,000): every drum hit on time, the note stolen at 13, worst end 260,225.
+
+**Why neither helps.** In 2.2 the first note's record stays at 43,269 and falls by 1/256 a block; the room beside
+its partner is 42,316; the record needs about 6 blocks more to fall under it, so blocks 5 and 6 are refused on
+the record alone and the count reaches four. In 2.1 the walk's test for the note on blocks 13 and 14 does not
+read the clock: at the test's add the clock register holds 0x20000000 (a forced refusal; by my reading the rest
+that begins after two left-out blocks, **not traced to its line this pass**), on Q as on the tip. So after the
+second left-out block nothing lets the note back within the window, whatever the room.
+
+**What I would do with this.** Withdraw P and Q: do not spend a build on either. Three things would each close
+part of the band, none built here:
+
+1. In 2.2, the record after a strike block. Storing the strike block's cost at 5/8 instead of 3/4 would put the
+   vibraphone's record at its ring (36,340 against 36,250), but that ratio is one patch's; the general form is
+   "a voice's record is its last ringing block, and a strike block does not write it". That is the budget's
+   per-voice cost word, which stage 2 wants anyway.
+2. In 2.2, which bit LASTBITS keeps when a kept strike is replayed: OR the kept bits into the word the strike
+   block wrote instead of replacing it, so the two notes of one step stay "struck together" and neither is "the
+   older held voice" to the other. Expected 2 to 4 instructions in `keep_triggers`; **not assembled, not sized**.
+   It would make 2.2's band behave as before D1 (the note thinned, then back), not as a fit.
+3. In 2.1, the steal decided by a sum instead of a count: at the second left-out block, steal only if the clock
+   plus the voices behind (their records) plus this voice's record is over HARD with the struck voice at its
+   ringing cost. That is report 40's trial I word (REMAIN) used at the steal. 50 to 80 bytes there by my estimate
+   then; not built.
+
+If none of these is wanted before v0.62, the release note for D1 should say what 2.1 and 2.2 measured: at the
+edge, the held note (or one note of a chord struck together) ends where it used to stutter.
+
+## 4. LASTBITS poked (direction 2: a new word must recover)
+
+One held vibraphone alone, ENTRY 150,000, struck at 1, again at 17 and at 70; blocks 20 to 22 busy (215,000; the
+corrected clock, MARK0 a period apart, every block's HARD 277,085); SAFE; 110 blocks.
+
+| LASTBITS | the note struck at 17 | the note struck at 70 |
+|---|---|---|
+| as the DSP wrote it (its own bit) | out at 21, back at 53 (the 32-block rest), whole after: **protected**, as guardmark needs | plays |
+| forced to 0xFFFF before block 19 (the window open) | **stolen at block 21**, silent to 69 | **plays; the word is its own bit again** |
+
+One wrong steal for one wrong word, and the next strike on any slot rewrites it. Forced to 0 the compare reads
+"another slot" as well (0 is not the slot's bit), so the same single steal; not run. It is read only while
+TRIGPREV is open. Nothing here can hold a slot silent past its next note: no finding.
+
+## 5. Which goes first, an older held note or a newer released one (one run)
+
+A KICK from block 30 over two vibraphone notes: track 1 struck at 1 and held, track 2 struck at 9 and released
+at 14 (still ringing). SAFE, 150,000: the KICK strikes on 31 (a block late), **the released note is stolen at
+block 32, the held one plays whole** (62 of 62), worst end 266,869. That is the order the build session set out
+(a released voice before a held one). The control with both notes held was queued and not run, so I cannot say
+from this run alone whether the release or the walk's order chose; it is next.
+
+## 6. SILT's long release (`306447c6`): F98 wider, and the load side by the model
+
+**Model only** (`silt/live.py` in CPython; no DSP run, so no GUARD setting and no K apply).
+`scripts/audit_silt_tail_len.py`, `data/r45_silt_tail_len_model.md`: a fresh voice, note 60, velocity 100,
+default knobs but MAT and GEST, a note of 100 ms, then released.
+
+| MAT | after the note-off the voice ran, before | runs now | of that, under -60 dBFS |
+|---|---|---|---|
+| FIBER, ten gestures | 0.48 s | 0.52 to 4.9 s (BOW 1.3, SCRAPE 4.9, FRACT 3.3) | 0.24 to 2.3 s |
+| SILT: BOW, STACC, SPICC, GLISS, LEGNO, FRACT | 0.48 s | **9.0 to 9.3 s** | 2.3 to 2.5 s |
+| SILT: SCRAPE, QUAKE | 0.48 s | 7.5 to 7.6 s | 1.2 to 1.3 s |
+| SILT: TREMO, SWELL | 0.48 s (peak 0.010) | **rested at the note-off, silent** (F98) | - |
+| SKIN, ten gestures | 0.48 s | 0.23 to 2.1 s | 0.14 to 0.73 s |
+| FLUID, ten gestures | 0.48 s | 0.21 to 0.97 s | 0.13 to 0.21 s |
+
+- **Load.** Before, every released SILT voice left the walk after 0.48 s. Now SKIN and FLUID leave sooner on most
+  gestures (a saving), FIBER later, and the SILT material holds its slot about 9 s, the last 2.5 s of it 60 dB
+  down. A SILT voice's block cost up to 32,986 cycles in report 44's soak (K 1.28); at ENTRY 150,000 the walk has
+  about 91,000. So a pattern with a note on each of three SILT-material tracks every few seconds now has those
+  three voices in the walk all the time where it had them for half a second a note. Under load they are released
+  voices and the first the guard takes, which is right, and section 5 shows that order holding for FASCIA. What I
+  have not measured is the DSP side: SKIPS and KILLS over a long run with `LONG_TAIL` off and on. It needs a
+  SILT frame builder in the tool and about 14,000 blocks a note (five hours here), so it is a unit question more
+  than an emulator one: his to-do item 26.
+- **A cheaper rest, as a question, not a finding:** the last 2.5 s under -60 dBFS is the follower waiting for
+  -80 dBFS. `REST_LVL = 1e-6` (-60 dBFS) would end the SILT material at about 6.9 s instead of 9.3. It is a
+  sound change by the letter (the owner asked for the long decay), so it is his, and only worth asking if the
+  load shows on a unit (item 26 says so).
+- **F98, wider** (the correction in section 0), a note released before its output has passed -80 dBFS:
+
+| MAT SILT, a note of | TREMO: now / before / seeded (trial M) | SWELL: now / before / seeded |
+|---|---|---|
+| 32 ms | silent / 0.0027 / 0.040 | silent / silent / silent |
+| 64 ms | silent / 0.0050 / 0.041 | silent / silent / silent |
+| 100 ms | **silent / 0.010 / 0.042** | **silent / 0.010 / 0.042** |
+| 150 ms | 0.021 / 0.026 / 0.044 | 0.021 / 0.026 / 0.044 |
+
+  "Silent" is a peak under 0.00015. BOW at 64 ms sounds (0.0037). The seed here was set after the first block
+  rather than in `note()`; report 44's trial M figures stand for the exact form. **0.62-t4's source has this**:
+  a SILT-material track on TREMO or SWELL playing sixteenth notes at 150 BPM or faster is silent. Sound, no
+  unit risk. Trial M covers it (about 12 bytes, not built as DSP code).
+
+## 7. Standing asks, limits, next
+
+- **Harness limits.** ENTRY is a number, not stock code; the clock is K x instructions; TAIL is poked; a hit
+  every 16 blocks packs a bar into 48 ms. The vibraphone is one patch, the drums two types. 2.3's rows were run
+  on the uncorrected clock (said there). The band edges are arithmetic from measured block costs between
+  measured points 3,000 apart. Section 6 is the Python model alone.
+- **My own slips this pass.** The tool's first busy-moment runs moved MARK0 with ENTRY, the fault I reported in
+  lsoak four hours earlier; found on reading the rows, corrected, and said where a table predates it. My first
+  draft of F99 blamed the quarter the walk adds to a record; for FASCIA's own voices the walk adds none
+  (`budget_sounding`): corrected before the push. I queued more scenes than three hours hold and stopped three
+  of them unrun (2.3 on the corrected clock, section 5's control, Q on OFF).
+- **Standing ask 1:** nothing to carry to DN2 mk2 (its rule is no refusal; this is RIFT's steal). **2:** the
+  ledger unchanged since 09:17. **3 (S1):** no soak run this pass.
+- **The bench** was rebuilt (a fresh container): the bundles, selache by cargo, PyPy 3.11.15, the project's five
+  stock files against the manifest; SHARC side only. Scratch worktrees `rift` (`60b8a3b4`), `rift2` (P), `rift3`
+  (Q). One runner at a time. No helper agents. Nothing built for a unit.
+- Findings F1 to F99. Undecided: F94, F95, F96, F97, F98, F99; trials L, M, N; report 40's trial I.
+- **Next pass:** whatever answers this; section 5's control and 2.3 on the corrected clock; the forced refusal
+  in section 3 traced to its line; item 2 of section 3 assembled if you want it sized; then direction 4.

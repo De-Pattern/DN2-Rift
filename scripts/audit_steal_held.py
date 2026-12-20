@@ -9,7 +9,8 @@ and the guard's inputs are set as the runner's jhatk sets them (K, TAIL, MARK0 a
 
 Tracks 0.. are JUNCTION (--kinds, as audit_jpair.py: track t hit at 2 + t * STAGGER + n * EVERY); then one FASCIA
 track for each of --fpatches, struck on the blocks of its list in --fstrikes (tracks split by ";", blocks by "/")
-and never released; then, with --contact N, one CONTACT track (the FX machine, default knobs) with a trig at blocks
+and never released unless --foffs gives its note-off blocks (same form; the note-off alone, mask 36); --jfirst B: the
+JUNCTION tracks' first hit (2); then, with --contact N, one CONTACT track (the FX machine, default knobs) with a trig at blocks
 3 + n * N. --bump B0:B1:ENTRY: our entry on blocks B0..B1 (a stock burst; MARK0 stays a period apart, the entry clock moves). **--gmode is the GUARD setting: 0 SAFE
 (the default here), 1 LOOSE, 2 OFF.** Each row: every track by block (h heard), the block each track's "stolen"
 word (resting until its next note) is first found set, LASTBITS and TRIGPREV by block (--detail 1), the worst end
@@ -23,6 +24,7 @@ def opt(name, default):
     return default
 A = dict(kinds=[k for k in opt("--kinds", "HAT,KICK").split(",") if k and k != "none"], fpatches=[x for x in opt("--fpatches", "03_vibraphone").split(",") if x and x != "none"],
          fstrikes=[[int(y) for y in x.split("/") if y] for x in opt("--fstrikes", "1").split(";")], fnotes=[float(x) for x in opt("--fnotes", "60,67,64,72").split(",")],
+         foffs=[[int(y) for y in x.split("/") if y] for x in opt("--foffs", "").split(";")], jfirst=int(opt("--jfirst", "2")),
          contact=int(opt("--contact", "0")), bump=[tuple(int(y) for y in x.split(":")) for x in opt("--bump", "").split(",") if x],
          entries=[int(x) for x in opt("--entries", "150000,170000,185000").split(",")], gmode=int(opt("--gmode", "0")),
          K=float(opt("--k", "1.28")), tail=int(opt("--tail", "348000")), nb=int(opt("--nb", "72")),
@@ -49,7 +51,8 @@ def step_aud_steal(init, sound, machines):
     fstr = {fts[i]: set(a["fstrikes"][i] if i < len(a["fstrikes"]) else a["fstrikes"][-1]) for i in range(nf)}
     from dnfw.contact import bench as CB
     from dnfw.fascia import bench as FBn
-    hits = {t: [b for b in range(nb) if b >= 2 + t * a["stagger"] and (b - 2 - t * a["stagger"]) % a["every"] == 0] for t in range(nj)}
+    hits = {t: [b for b in range(nb) if b >= a["jfirst"] + t * a["stagger"] and (b - a["jfirst"] - t * a["stagger"]) % a["every"] == 0] for t in range(nj)}
+    foff = {fts[i]: set(a["foffs"][i]) if i < len(a["foffs"]) else set() for i in range(nf)}
     fpanels = {fts[i]: (dict(fsc_audition()[a["fpatches"][i]][0]), a["fnotes"][i % len(a["fnotes"])], 1.0) for i in range(nf)}
     regs = _asm_regions("fascia")
     trig_pc = min(pc for pc, r_ in regs.items() if r_ == "rt:j_trig")
@@ -134,7 +137,7 @@ def step_aud_steal(init, sound, machines):
                 tr += (ct,)
             if ct is None:
                 return dd_frame(sound, machines, {t: (DB.panel_knobs(kinds[t]), 55.0 + 2 * t) for t in range(nj)}, trig=tr,
-                                fascias=fpanels or None)
+                                fascias=fpanels or None, offs=tuple(t for t in fts if b in foff[t]))
             assert nj == 0, "--contact: no JUNCTION tracks (cn_frame)"
             return cn_frame(sound, machines, {ct: CB.panel_knobs()}, trig=tr, fascias=fpanels or None)
         fx.PCHIST = {}
