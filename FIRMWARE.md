@@ -105,6 +105,7 @@ What it adds since 0.62-t3 (`docs/qa/TAKEN-stability.md`, the bench's `feedback/
 Tests: as in releases/v0.62-t4.md (1 boot screen; 2 R.STRT PLAY; 3 held chord vs drums; 4 vibraphone + snare; 5 STRATA/SPALL/CONTOUR; 6 FASCIA after flashing and a power cycle; 7 SILT's ring; 8 SILT's TUNE LFO, GLISS).
 
 Known issues:
+- **After flashing, power the Digitone off and on once before playing.** FASCIA can be silent until then: the update's own restart keeps the last firmware's words in the DSP's memory (reproduced on the owner's unit, 2026-12-20; being fixed as the top item).
 - SILT: a very short note on the SILT material (under about a tenth of a second) can be silent with the new long ring (the auditor's F98; fixed in the next test build).
 - POS on a held FASCIA note acts from the next note.
 - On SAFE with about twelve or more busy stock tracks, JUNCTION drums can still be held back where OFF plays them (the auditor's F88, deferred).
