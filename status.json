@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20T10:45:03+00:00",
+ "updated": "2026-12-20T10:47:16+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t4, source 52d5733).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 71,
    "total": 75,
    "frac": 0.947,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "MSTR DRIVE: the overdrive knob by stock's path, into TAPE (coupled ColdFire): the master overdrive set ",
@@ -15,7 +15,7 @@
     "STRT/LEN/LOOP fine records swapped in and out (ColdFire): 28/28 passed: STRT/LEN/LOOP carry FREQ's fine",
     "STRT's knob against stock's fine FREQ (ColdFire): 1/1 cases; every knob step whose inputs a stock FREQ "
    ],
-   "log_written": "05:44"
+   "log_written": "05:45"
   }
  ]
 }
