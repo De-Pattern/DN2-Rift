@@ -1891,3 +1891,41 @@ No unit risk; both findings are sound. 0.62-t6 carries both if it is built from 
   or leave it?
 - Tools: `audit_strikecut.py --ebump B0:B1:ENTRY` (a stock burst on those blocks), `audit_gap_show.py`; rows in
   `docs/audit/data/r48_gap_rows.txt`.
+
+## 2026-12-20 afternoon (the scheduled 13:47 ET firing; no message): the forty-ninth report: LIGATURE out of the build checked; F102; trial V; F100 and trial U at LOOSE and OFF
+
+`STABILITY-AUDIT.md`, "forty-ninth report". Tip `535afcba` (`wip/lig-off`). No unit risk found. **Worth reading
+before 0.62-t7's notes are written.**
+
+- **(a) `c6ad2c18`, `24cac9cc` read and measured.** Consistent across the walk, the link, MACHINE SEL and the
+  pages; a FASCIA track beside type-21 tracks keeps its peak; a ringing FASCIA track whose type becomes 21 goes
+  silent within five blocks. One thing differs from what the commit says: F102.
+- **F102 (function; a test gap).** `dsp.lookup16()` answers FM Tone (0) for any type not in `SMP_TYPES`,
+  `MNM_TYPES` or `FASCIA_TYPES`. With 21 out of `FASCIA_TYPES` a saved LIGATURE track is handed to stock's FM Tone
+  engine, with LIGATURE's knob words in FM Tone's slots. Frame free, the runner's `stock` scene, track 2 under each
+  type, instructions a block over a MIDI track: FM Tone 10,664; **type 21 11,216**; type 24 11,219; with eight
+  seeded LIGATURE knob sets the count moves with the words (the engine reads them); every block returns, all
+  finite. `ligoff` reads "peak 0" there, but the runner's FM Tone, WaveTone and FM Drum read peak 0 in its own
+  stock scene too (only the Swarmer is heard), so that check passes either way. On a unit I expect an FM Tone note
+  on each trig of such a track; the runner cannot say how loud.
+- **Trial V** (`docs/audit/data/report49_trial_v.diff`, `waverider/dsp.py` only, **0 bytes of DSP code**; not for
+  builds): on RIFT a type at or above FASCIA's reads `SMP_ENGINE_SLOT` whether or not its program is in the build
+  (the table's words for 21, 23, 24: 0 to 5). Type 21 then costs 549 instructions a block over MIDI; FM Tone and
+  FASCIA tracks unchanged to the instruction; the saved-project frame silent with FASCIA's peak as on the tip; a
+  FASCIA track changed to 21 mid-note reads exactly as a change to MIDI. Not run on it: `ligoff`, `stock`, `map`,
+  the unit tests, the memmap, the ColdFire.
+- **A scene that can fail** for `ligoff`: the DSP record's machine word (+0x1b4) of a type-21 track reads
+  `SMP_ENGINE_SLOT`; or the run's instructions with the type-21 tracks within 1,000 a block and a track of the
+  same run with them on MIDI.
+- **F100 at LOOSE and OFF** (`535afcba`, report 48's scene): the step into the trig's block is 0.511 (STRATA) and
+  0.304 (FASCIA) on both, as on SAFE: OFF is no workaround. **Trial U** on `535afcba`: 0.000 on SAFE, LOOSE and OFF
+  (STRATA), LOOSE and OFF (FASCIA); it applies unchanged and is 136,086 of 162,560 bytes there.
+- The hostile-player bench runs at K 1 with the frame free: no voice is ever left out, so F99's bands, F100 and
+  F101 are outside its seeds. The same sessions at K 1.28, TAIL 348,000 and ENTRY 150,000 to 222,000, judged by
+  `musical_check.py`, would reach them.
+- **Q1.** F102: V (silent, as written), or FM Tone kept and the notes saying so?
+- **Q2.** If V: do you want its steps run here (`ligoff`, `stock`, `map`), or is that the laptop's?
+- Still open from report 48: its Q1 (U or the engines' form), Q2 (F101's two changes), Q3 (moot while LIGATURE is
+  out).
+- Tools: new `scripts/audit_ligoff.py` (`--frame lig|stock|both|step|steplig|change`); rows in
+  `docs/audit/data/r49_ligoff_rows.txt`, `r49_gap_rows.txt`.

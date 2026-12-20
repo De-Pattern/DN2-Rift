@@ -10027,3 +10027,180 @@ places and needs a gap input in each model.
 - **Next pass:** whatever answers this. If U is wanted: its runner steps, OFF, LOOSE. F101's fix built and
   measured. A pattern-only scene for F100 (a held FASCIA note beside stock load at ENTRY 150,000 to 222,000,
   retriggered each step).
+
+# 2026-12-20, afternoon: forty-ninth report (LIGATURE out of the build checked; F102, a saved LIGATURE track is handed to stock's FM Tone engine, and the new `ligoff` scene cannot tell; trial V, one table, 0 bytes of code; F100 and trial U at LOOSE and OFF on the new tree)
+
+The scheduled 13:47 ET firing, no message. New since report 48 (`009f09ce`): `e0a1e2a6` (LIGATURE's sample-loop
+leaf), `63ce1247` (the hostile-player bench), `8e3c7911` (VERSION 0.62-t6), `5a16925c`, `946dac1e` (HEADROOM
+RESULTS), and on `wip/lig-off` `c6ad2c18`, `24cac9cc`, `535afcba` (**LIGATURE out of the build**, for 0.62-t7).
+v0.62-t4 was published at 12:15. `TAKEN-stability.md` is unchanged (F100 and F101 not decided yet); no project
+reply; no question put to me.
+
+The commit on every table is **`535afcba`** (the tip of `wip/lig-off`) unless a row says otherwise. GUARD is named
+on every table. Section 1's scenes have the frame free (K 1, no ENTRY, no TAIL: the runner's own `ligoff` and
+`stock` clocks), where the GUARD setting changes nothing; section 3 is K 1.28, TAIL 348,000, ENTRY 60,000 at
+**SAFE, LOOSE and OFF**. Rows: `docs/audit/data/r49_ligoff_rows.txt`, `r49_gap_rows.txt`. Nothing here ran on a
+unit. **No unit risk found.**
+
+## 0. In short, and my own earlier statements corrected
+
+- Nothing to withdraw from report 48. Its "not done: OFF and LOOSE" is done here for F100 and trial U.
+- **(a) LIGATURE out of the build (`c6ad2c18`, `24cac9cc`) read and measured.** The walk, the link's tables, MACHINE
+  SEL and the pages are consistent with each other. A FASCIA track beside two type-21 tracks keeps its peak
+  (0.06895 with them struck on one trigger word or on all four; the commit's own bit-for-bit check not repeated).
+  A ringing FASCIA track whose type becomes 21 fades and goes silent within five blocks, close to a change to
+  MIDI. One thing is not as the commit says: **F102**.
+- **F102 (function; and a test gap).** With LIGATURE out, a saved LIGATURE track is not silenced on the DSP. The
+  machine lookup answers FM Tone for type 21, so stock's FM Tone engine runs on that track with LIGATURE's knob
+  words in its parameter slots: 11,200 instructions a block for the track, against 550 once the lookup keeps the
+  silent slot. The commit, the code comment and the manual say such a track "plays nothing". The new `ligoff` scene
+  reads "peak 0" there, but in the runner a plain FM Tone track also reads peak 0, so that check cannot fail.
+  Whether the track is heard on a unit, and how loud, the runner cannot say. Section 1.
+- **Trial V** (`docs/audit/data/report49_trial_v.diff`: `dsp.lookup16`, one condition; **0 bytes of DSP code**, three
+  table words change: types 21, 23, 24). A type-21 track then costs what a MIDI track costs plus the walk's look at
+  the slot, FM Tone and FASCIA tracks are unchanged to the instruction, the saved-project scene reads as on the
+  tip and the mid-note change reads exactly as a change to MIDI. Section 2.
+- **F100 is the same at LOOSE and at OFF** (step 0.511 STRATA, 0.304 FASCIA: a block that starts past HARD is left
+  out on every setting), and **trial U removes it on all three**. U applies unchanged on `535afcba` and is
+  136,086 of 162,560 bytes there: with LIGATURE out its 148 bytes are no longer a third of the room. Section 3.
+- The hostile-player bench plays at K 1 with the frame free: nothing is ever left out, so F99, F100 and F101 are
+  outside its reach as it stands. Section 4.
+
+## 1. F102: a saved LIGATURE track runs stock's FM Tone engine while LIGATURE is out
+
+**Severity: function** (a removed machine's tracks are expected to make a sound nobody chose, and cost frame
+time), **and a test gap** (the scene written to hold "silent" passes either way). Not a unit risk by anything
+measured: every block returned and every buffer was finite in all runs.
+
+**The cause, named.** `waverider/dsp.py`, `lookup16()`: a type reads `SMP_ENGINE_SLOT` (the slot whose stock path
+renders nothing; our programs fill the buffer) only if it is in `SMP_TYPES`, `MNM_TYPES` or `FASCIA_TYPES`; "any
+other type reads 0 (FM Tone)". `c6ad2c18` took 21 out of `FASCIA_TYPES`, so entry 21 went from 5 to 0. That is the
+rule written for DN2 mk2's PERC and Monomachine sounds ("loads as FM Tone, as stock loads any type it lacks"), and
+PLATEAU's 24 and THOLET's 23 have read 0 the same way since v0.21 and v0.17. For those nobody has a saved track.
+For LIGATURE testers do.
+
+What the ColdFire does is as the commit says and I did not re-run it: a project's track keeps type 21 (the gate's
+`ligload` pokes exactly that), its pages name nothing, a trig is taken; only the stored-sound LOAD turns 21 into
+FM Tone.
+
+**Measured** (the runner's own `stock` scene, frame free, 24 blocks: track 0 MIDI, track 1 WaveTone, track 3 FM
+Drum, track 4 Swarmer, and **track 2 holding FM Tone's default sound under the type in the row**; every track
+struck on blocks 1 and 20 with all four trigger words, as `step_stock` strikes them):
+
+| track 2's type | instructions over the 24 blocks, `535afcba` | over a MIDI track, a block | trial V | over a MIDI track, a block |
+|---|---|---|---|---|
+| 4, MIDI (nothing rendered) | 4,724,539 | 0 | not run | |
+| 0, FM Tone | 4,980,468 | 10,664 | 4,980,468 | 10,664 |
+| **21, LIGATURE (out)** | **4,993,726** | **11,216** | **4,737,709** | **549** |
+| 24, PLATEAU (out since v0.21) | 4,993,798 | 11,219 | 4,737,781 | 552 |
+| 1, WaveTone | 4,928,896 | 8,515 | not run | |
+| 18, FASCIA (struck) | 7,558,056 | 118,063 | 7,558,056 | 118,063 |
+
+On the tip a type-21 track costs FM Tone's engine plus the walk's look at the slot. At the unit's K 1.28 that is
+about 14,400 cycles a block for each saved LIGATURE track, sounding or not.
+
+With LIGATURE's knob words on track 2 in place of FM Tone's defaults (eight seeded sets, each knob 0 to 127): every
+block returns, every buffer finite, and the run's instructions move between 4,977,035 and 4,993,601 with the
+words. So the engine reads them as its own parameters.
+
+**Why `ligoff` passes all the same (a harness limit, said plainly).** In the runner's `stock` scene the FM Tone,
+WaveTone and FM Drum tracks all read peak 0 over 40 blocks; only the Swarmer is heard (0.0154, from block 2). I do
+not know why the runner's FM Tone is silent; it is so with type 0 as with type 21, with one trigger word or four.
+So "the type-21 tracks silent (peak 0)" holds in the runner whether the DSP silences the track or plays FM Tone on
+it. `ligoff` also sets only word 34 of a note's four trigger words; with all four its rows are the same here
+(peak 0, FASCIA's 0.06895 unchanged), for the reason just given.
+
+**What a unit would do, as far as this goes.** The DSP's record for the track says FM Tone and the frame carries
+the note, the velocity and the track's own amp, filter and level, so I expect an FM Tone note on each trig, its
+SYN parameters being whatever LIGATURE's knobs left in those slots. I cannot hear it here and cannot say how loud.
+It is one line for the owner or a tester on 0.62-t7: a saved LIGATURE track, a trig, silence or a tone (his to-do
+doc, item 28).
+
+**Scene that would hold it** (either one, in `ligoff`): the DSP record's machine word (+0x1b4) of a type-21 track
+reads `SMP_ENGINE_SLOT`, as the `map` step reads it for its own type; or the run's instructions with the two
+type-21 tracks stay within 1,000 a block and a track of the same run with those tracks on MIDI.
+
+**Until it is decided:** 0.62-t7's notes and the manual's box should not promise silence for a saved LIGATURE
+track on the strength of `ligoff`.
+
+## 2. Trial V: a walk type that is out of the build keeps the silent slot (0 bytes of code)
+
+`docs/audit/data/report49_trial_v.diff` (`waverider/dsp.py` only; **not for builds**): in `lookup16()`, on RIFT a
+type at or above FASCIA's reads `SMP_ENGINE_SLOT` whether or not its program is in the build. The table's words for
+21, 23 and 24 change from 0 to 5; nothing else in the image moves; no object is reassembled. The stock path for
+slot 5 renders nothing, the walk's test of the type matches nothing and leaves the slot, and the sanitizer already
+covers 18 to 29.
+
+Measured on it (frame free; the GUARD setting changes nothing there):
+
+- The table above: type 21 and 24 at 549 and 552 instructions a block over MIDI; FM Tone and FASCIA unchanged to
+  the instruction.
+- The runner's own `ligoff` frame (two type-21 tracks with LIGATURE's panel knobs and with one seeded set, struck
+  with one trigger word and with four, a FASCIA pad beside them): type-21 peak 0, FASCIA's peak 0.06895 as on the
+  tip, every buffer finite.
+- A ringing FASCIA track whose type becomes 21 on block 8, then struck on blocks 12 and 20: every printed figure
+  equal to the same change to MIDI (peak 0.00974 to 0.00287 on the change block, 0.00221 to 0.00186 over blocks 9
+  to 12, 0.00001 on block 13; no stale block replayed). On the tip the type-21 rows differ from MIDI's from block 9
+  on (0.00212 to 0.00174, then exactly 0 from block 13): a second sign that another engine has the slot there.
+
+Not run on it: the gate's `ligoff` step itself, `stock`, `map`, the unit tests (`test_waverider_dsp` and
+`test_fascia_coldfire` pin the entries for 0 to 5, the Monomachine's and FASCIA's, none of the three that change),
+the memmap, and anything on the ColdFire. `ligoff`'s own harness "still models a type-21 track as LIGATURE": its
+model side may need the type left out.
+
+The other way to close F102 is to keep FM Tone and say so: the notes then read "a saved LIGATURE track plays as an
+FM Tone track until you pick another machine". That is a choice of wording and of what a tester hears, not of
+safety; V is my suggestion because it matches what was written and gives the frame its 14,000 cycles a track back.
+
+## 3. F100 and trial U at each GUARD setting, on `535afcba`
+
+Report 48's scene: one voice struck on block 2, a stock burst on blocks 28 and 29 (`--ebump 28:29:300000`), a trig
+on block 30. K 1.28, TAIL 348,000, ENTRY 60,000. The step into block 30:
+
+| machine | GUARD | tip `535afcba` | trial U on `535afcba` |
+|---|---|---|---|
+| STRATA | SAFE | 0.511 | 0.000 |
+| STRATA | LOOSE | 0.511 | 0.000 |
+| STRATA | OFF | 0.511 | 0.000 |
+| FASCIA, vibraphone | LOOSE | 0.304 | 0.000 |
+| FASCIA, vibraphone | OFF | 0.304 | 0.000 |
+
+(FASCIA at SAFE on the tip: 0.304 in report 48 at `009f09ce`; not rerun.) The burst starts our part past HARD, and
+a block that starts past HARD is left out on every setting, so OFF is no workaround for this click. On U the
+block after the trig is the tip's on all five rows (STRATA silent as its strike block is, FASCIA's first sample
+-0.00485).
+
+U's size on this tree: `fascia.asm` 135,938 to **136,086 of 162,560** bytes (26,474 free).
+
+The runner's `fretrig` and `strata` steps on U were started at the end of the pass: see the LOG row for whether
+they finished.
+
+## 4. The other new commits
+
+- `e0a1e2a6` (LIGATURE's leaf): not a port of a finding, and out of the build since `c6ad2c18`. Not measured.
+- `5a16925c`, `8e3c7911`: a test's control and the version. Read, nothing against them.
+- `63ce1247`, the hostile-player bench: read, not run (it is the laptop's). It plays through `lsoak` at K 1 with
+  the frame free, where no voice is ever left out. **Test gap, no measurement:** the faults of the last four
+  reports (F99's bands, F100, F101) all need left-out blocks, so its seeds cannot reach them. Its model-equality
+  check cannot hold under a tight frame, but 1-A's musical check can: the same seeded sessions at K 1.28, TAIL
+  348,000 and an ENTRY in the 150,000 to 222,000 range, judged by `musical_check.py`, would put that whole class in
+  front of the shrinker.
+
+## 5. Standing asks, limits, next
+
+- **Standing ask 1:** nothing here has held on a unit. If V is taken: DN2 mk2 has the same `lookup16` rule and, as
+  far as I know, no machine of its own out of the build with saved tracks; nothing to carry.
+- **Standing ask 2:** the ledger is unchanged since 09:17 today. Its one RIFT row still "no answer found" is the
+  2026-12-05 L2 tables handoff (older; flagged before).
+- **Standing ask 3:** no soak this pass.
+- **Harness limits:** the runner's FM Tone, WaveTone and FM Drum are silent in its own stock scene, so nothing
+  here says what a type-21 track sounds like; section 1 rests on instruction counts. Section 3 uses a forced
+  burst, as report 48 did.
+- **My own slips this pass:** my first two scenes took a silent FM Tone control for proof that the scene was
+  wrong and cost two runs before I went to the runner's own stock scene and counted instructions instead. The
+  first run was stopped by me (my own process) after five of twelve cells.
+- **Not done:** the gate's steps on V; a pattern-only reproduction of F100; F101's fix built; report 47's open
+  list (trial T's steps, step 2 assembled, STRATA over a held voice at the edge); direction 4.
+- Findings F1 to F99 decided; F100, F101 and F102 open (backlog 3).
+- **Next pass:** whatever answers this (V's steps if wanted; U's remaining steps; F101's fix built). Then a
+  pattern-only scene for F100, then report 47's list, then direction 4.

@@ -1,0 +1,82 @@
+# report 49 rows: audit_strikecut.py --n 1 --k 1.28 --tail 348000 --entry 60000 --strike 2 --retrig 30 --ebump 28:29:300000 --nb 40 on 535afcba; gN = --gmode N (0 SAFE, 1 LOOSE, 2 OFF); tip_ the tree as it is, u_ with report48_trial_u.diff applied and assembled
+== tip_strata_g0
+  b 27 ran y peak 0.53028 first +0.42424 last +0.52927 step in 0.00606 inside 0.00941 | on 1 pend 0 out 0 rest 0 SKIPS 0 KILLS 0 KEPT 0000 END 131823
+  b 28 ran y peak 0.51273 first +0.51273 last -0.00000 step in 0.01654 inside 0.01654 | on 1 pend 0 out 1 rest 0 SKIPS 1 KILLS 0 KEPT 0000 END 337408
+  b 29 ran y peak 0.00000 first +0.00000 last +0.00000 step in 0.00000 inside 0.00000 | on 1 pend 0 out 2 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 337415
+  b 30 ran y peak 0.51060 first +0.51060 last +0.00000 step in 0.51060 inside 0.02127 | on 1 pend 111 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 131649
+  b 31 ran y peak 0.00000 first +0.00000 last +0.00000 step in 0.00000 inside 0.00000 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 124072
+  b 32 ran y peak 0.02350 first +0.00044 last +0.02350 step in 0.00044 inside 0.00094 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 120350
+  b 33 ran y peak 0.05266 first +0.02444 last +0.05266 step in 0.00094 inside 0.00097 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 120354
+== tip_strata_g1
+  b 27 ran y peak 0.53028 first +0.42424 last +0.52927 step in 0.00606 inside 0.00941 | on 1 pend 0 out 0 rest 0 SKIPS 0 KILLS 0 KEPT 0000 END 131822
+  b 28 ran y peak 0.51273 first +0.51273 last -0.00000 step in 0.01654 inside 0.01654 | on 1 pend 0 out 1 rest 0 SKIPS 1 KILLS 0 KEPT 0000 END 337409
+  b 29 ran y peak 0.00000 first +0.00000 last +0.00000 step in 0.00000 inside 0.00000 | on 1 pend 0 out 2 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 337416
+  b 30 ran y peak 0.51060 first +0.51060 last +0.00000 step in 0.51060 inside 0.02127 | on 1 pend 111 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 131650
+  b 31 ran y peak 0.00000 first +0.00000 last +0.00000 step in 0.00000 inside 0.00000 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 124071
+  b 32 ran y peak 0.02350 first +0.00044 last +0.02350 step in 0.00044 inside 0.00094 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 120349
+  b 33 ran y peak 0.05266 first +0.02444 last +0.05266 step in 0.00094 inside 0.00097 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 120353
+== tip_strata_g2
+  b 27 ran y peak 0.53028 first +0.42424 last +0.52927 step in 0.00606 inside 0.00941 | on 1 pend 0 out 0 rest 0 SKIPS 0 KILLS 0 KEPT 0000 END 131824
+  b 28 ran y peak 0.51273 first +0.51273 last -0.00000 step in 0.01654 inside 0.01654 | on 1 pend 0 out 1 rest 0 SKIPS 1 KILLS 0 KEPT 0000 END 337409
+  b 29 ran y peak 0.00000 first +0.00000 last +0.00000 step in 0.00000 inside 0.00000 | on 1 pend 0 out 2 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 337416
+  b 30 ran y peak 0.51060 first +0.51060 last +0.00000 step in 0.51060 inside 0.02127 | on 1 pend 111 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 131650
+  b 31 ran y peak 0.00000 first +0.00000 last +0.00000 step in 0.00000 inside 0.00000 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 124074
+  b 32 ran y peak 0.02350 first +0.00044 last +0.02350 step in 0.00044 inside 0.00094 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 120352
+  b 33 ran y peak 0.05266 first +0.02444 last +0.05266 step in 0.00094 inside 0.00097 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 120355
+== tip_fascia_g1
+  b 27 ran y peak 0.32796 first +0.20933 last +0.31692 step in 0.01342 inside 0.01128 | on 1 pend 0 out 0 rest 0 SKIPS 0 KILLS 0 KEPT 0000 END 133511
+  b 28 ran y peak 0.30702 first +0.30702 last +0.00000 step in 0.00990 inside 0.00990 | on 1 pend 0 out 1 rest 0 SKIPS 1 KILLS 0 KEPT 0000 END 337437
+  b 29 ran y peak 0.00000 first +0.00000 last +0.00000 step in 0.00000 inside 0.00000 | on 1 pend 0 out 2 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 337445
+  b 30 ran y peak 0.30369 first +0.30369 last -0.00000 step in 0.30369 inside 0.01546 | on 0 pend 1 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 133799
+  b 31 ran y peak 0.14818 first -0.00485 last +0.14818 step in 0.00485 inside 0.01400 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 156166
+  b 32 ran y peak 0.22625 first +0.16053 last +0.16548 step in 0.01236 inside 0.01148 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 134990
+  b 33 ran y peak 0.15777 first +0.15777 last +0.01232 step in 0.00771 inside 0.01032 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 133516
+== tip_fascia_g2
+  b 27 ran y peak 0.32796 first +0.20933 last +0.31692 step in 0.01342 inside 0.01128 | on 1 pend 0 out 0 rest 0 SKIPS 0 KILLS 0 KEPT 0000 END 133511
+  b 28 ran y peak 0.30702 first +0.30702 last +0.00000 step in 0.00990 inside 0.00990 | on 1 pend 0 out 1 rest 0 SKIPS 1 KILLS 0 KEPT 0000 END 337437
+  b 29 ran y peak 0.00000 first +0.00000 last +0.00000 step in 0.00000 inside 0.00000 | on 1 pend 0 out 2 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 337445
+  b 30 ran y peak 0.30369 first +0.30369 last -0.00000 step in 0.30369 inside 0.01546 | on 0 pend 1 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 133799
+  b 31 ran y peak 0.14818 first -0.00485 last +0.14818 step in 0.00485 inside 0.01400 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 156166
+  b 32 ran y peak 0.22625 first +0.16053 last +0.16548 step in 0.01236 inside 0.01148 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 134990
+  b 33 ran y peak 0.15777 first +0.15777 last +0.01232 step in 0.00771 inside 0.01032 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 133516
+== u_strata_g0
+  b 27 ran y peak 0.53028 first +0.42424 last +0.52927 step in 0.00606 inside 0.00941 | on 1 pend 0 out 0 rest 0 SKIPS 0 KILLS 0 KEPT 0000 END 131823
+  b 28 ran y peak 0.51273 first +0.51273 last -0.00000 step in 0.01654 inside 0.01654 | on 1 pend 0 out 1 rest 0 SKIPS 1 KILLS 0 KEPT 0000 END 337408
+  b 29 ran y peak 0.00000 first +0.00000 last +0.00000 step in 0.00000 inside 0.00000 | on 1 pend 0 out 2 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 337415
+  b 30 ran y peak 0.00000 first +0.00000 last +0.00000 step in 0.00000 inside 0.00000 | on 1 pend 111 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 131806
+  b 31 ran y peak 0.00000 first +0.00000 last +0.00000 step in 0.00000 inside 0.00000 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 124072
+  b 32 ran y peak 0.02350 first +0.00044 last +0.02350 step in 0.00044 inside 0.00094 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 120350
+  b 33 ran y peak 0.05266 first +0.02444 last +0.05266 step in 0.00094 inside 0.00097 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 120354
+== u_strata_g1
+  b 27 ran y peak 0.53028 first +0.42424 last +0.52927 step in 0.00606 inside 0.00941 | on 1 pend 0 out 0 rest 0 SKIPS 0 KILLS 0 KEPT 0000 END 131822
+  b 28 ran y peak 0.51273 first +0.51273 last -0.00000 step in 0.01654 inside 0.01654 | on 1 pend 0 out 1 rest 0 SKIPS 1 KILLS 0 KEPT 0000 END 337409
+  b 29 ran y peak 0.00000 first +0.00000 last +0.00000 step in 0.00000 inside 0.00000 | on 1 pend 0 out 2 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 337416
+  b 30 ran y peak 0.00000 first +0.00000 last +0.00000 step in 0.00000 inside 0.00000 | on 1 pend 111 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 131808
+  b 31 ran y peak 0.00000 first +0.00000 last +0.00000 step in 0.00000 inside 0.00000 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 124071
+  b 32 ran y peak 0.02350 first +0.00044 last +0.02350 step in 0.00044 inside 0.00094 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 120349
+  b 33 ran y peak 0.05266 first +0.02444 last +0.05266 step in 0.00094 inside 0.00097 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 120353
+== u_strata_g2
+  b 27 ran y peak 0.53028 first +0.42424 last +0.52927 step in 0.00606 inside 0.00941 | on 1 pend 0 out 0 rest 0 SKIPS 0 KILLS 0 KEPT 0000 END 131824
+  b 28 ran y peak 0.51273 first +0.51273 last -0.00000 step in 0.01654 inside 0.01654 | on 1 pend 0 out 1 rest 0 SKIPS 1 KILLS 0 KEPT 0000 END 337409
+  b 29 ran y peak 0.00000 first +0.00000 last +0.00000 step in 0.00000 inside 0.00000 | on 1 pend 0 out 2 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 337416
+  b 30 ran y peak 0.00000 first +0.00000 last +0.00000 step in 0.00000 inside 0.00000 | on 1 pend 111 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 131808
+  b 31 ran y peak 0.00000 first +0.00000 last +0.00000 step in 0.00000 inside 0.00000 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 124074
+  b 32 ran y peak 0.02350 first +0.00044 last +0.02350 step in 0.00044 inside 0.00094 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 120352
+  b 33 ran y peak 0.05266 first +0.02444 last +0.05266 step in 0.00094 inside 0.00097 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 120355
+== u_fascia_g1
+  b 27 ran y peak 0.32796 first +0.20933 last +0.31692 step in 0.01342 inside 0.01128 | on 1 pend 0 out 0 rest 0 SKIPS 0 KILLS 0 KEPT 0000 END 133511
+  b 28 ran y peak 0.30702 first +0.30702 last +0.00000 step in 0.00990 inside 0.00990 | on 1 pend 0 out 1 rest 0 SKIPS 1 KILLS 0 KEPT 0000 END 337437
+  b 29 ran y peak 0.00000 first +0.00000 last +0.00000 step in 0.00000 inside 0.00000 | on 1 pend 0 out 2 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 337445
+  b 30 ran y peak 0.00000 first +0.00000 last +0.00000 step in 0.00000 inside 0.00000 | on 0 pend 1 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 133957
+  b 31 ran y peak 0.14818 first -0.00485 last +0.14818 step in 0.00485 inside 0.01400 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 156166
+  b 32 ran y peak 0.22625 first +0.16053 last +0.16548 step in 0.01236 inside 0.01148 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 134990
+  b 33 ran y peak 0.15777 first +0.15777 last +0.01232 step in 0.00771 inside 0.01032 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 133516
+== u_fascia_g2
+  b 27 ran y peak 0.32796 first +0.20933 last +0.31692 step in 0.01342 inside 0.01128 | on 1 pend 0 out 0 rest 0 SKIPS 0 KILLS 0 KEPT 0000 END 133511
+  b 28 ran y peak 0.30702 first +0.30702 last +0.00000 step in 0.00990 inside 0.00990 | on 1 pend 0 out 1 rest 0 SKIPS 1 KILLS 0 KEPT 0000 END 337437
+  b 29 ran y peak 0.00000 first +0.00000 last +0.00000 step in 0.00000 inside 0.00000 | on 1 pend 0 out 2 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 337445
+  b 30 ran y peak 0.00000 first +0.00000 last +0.00000 step in 0.00000 inside 0.00000 | on 0 pend 1 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 133957
+  b 31 ran y peak 0.14818 first -0.00485 last +0.14818 step in 0.00485 inside 0.01400 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 156166
+  b 32 ran y peak 0.22625 first +0.16053 last +0.16548 step in 0.01236 inside 0.01148 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 134990
+  b 33 ran y peak 0.15777 first +0.15777 last +0.01232 step in 0.00771 inside 0.01032 | on 1 pend 0 out 0 rest 0 SKIPS 2 KILLS 0 KEPT 0000 END 133516
+DONE

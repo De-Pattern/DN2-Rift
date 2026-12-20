@@ -1,0 +1,148 @@
+== ligoff_c
+    ligoff-audit frame step seed 0 type 0 masks four: peaks t0..t4 [0.0, 0.0, 0.0, 0.0, 0.01538] first nonzero {0: None, 1: None, 2: None, 3: None, 4: 2} nan []
+    ligoff-audit frame step seed 0 type 0 masks four: ok True peaks t0 0 t1 0 FASCIA t2 0 others 0.0154 finite True first block heard None
+    ligoff-audit frame step seed 0 type 21 masks four: peaks t0..t4 [0.0, 0.0, 0.0, 0.0, 0.01538] first nonzero {0: None, 1: None, 2: None, 3: None, 4: 2} nan []
+    ligoff-audit frame step seed 0 type 21 masks four: ok True peaks t0 0 t1 0 FASCIA t2 0 others 0.0154 finite True first block heard None
+    ligoff-audit frame step seed 0 type 24 masks four: peaks t0..t4 [0.0, 0.0, 0.0, 0.0, 0.01538] first nonzero {0: None, 1: None, 2: None, 3: None, 4: 2} nan []
+    ligoff-audit frame step seed 0 type 24 masks four: ok True peaks t0 0 t1 0 FASCIA t2 0 others 0.0154 finite True first block heard None
+    ligoff-audit frame step seed 0 type 18 masks four: peaks t0..t4 [0.0, 0.0, 2e-05, 0.0, 0.01538] first nonzero {0: None, 1: None, 2: 2, 3: None, 4: 2} nan []
+    ligoff-audit frame step seed 0 type 18 masks four: ok True peaks t0 0 t1 0 FASCIA t2 1.5e-05 others 0.0154 finite True first block heard None
+== ligoff_d
+    ligoff-audit frame step seed 0 type 0 masks four: instructions over the run 4980468
+    ligoff-audit frame step seed 0 type 0 masks four: peaks t0..t4 [0.0, 0.0, 0.0, 0.0, 0.01538] first nonzero {0: None, 1: None, 2: None, 3: None, 4: 2} nan []
+    ligoff-audit frame step seed 0 type 0 masks four: ok True peaks t0 0 t1 0 FASCIA t2 0 others 0.0154 finite True first block heard None
+    ligoff-audit frame step seed 0 type 21 masks four: instructions over the run 4993726
+    ligoff-audit frame step seed 0 type 21 masks four: peaks t0..t4 [0.0, 0.0, 0.0, 0.0, 0.01538] first nonzero {0: None, 1: None, 2: None, 3: None, 4: 2} nan []
+    ligoff-audit frame step seed 0 type 21 masks four: ok True peaks t0 0 t1 0 FASCIA t2 0 others 0.0154 finite True first block heard None
+    ligoff-audit frame step seed 0 type 4 masks four: instructions over the run 4724539
+    ligoff-audit frame step seed 0 type 4 masks four: peaks t0..t4 [0.0, 0.0, 0.0, 0.0, 0.01538] first nonzero {0: None, 1: None, 2: None, 3: None, 4: 2} nan []
+    ligoff-audit frame step seed 0 type 4 masks four: ok True peaks t0 0 t1 0 FASCIA t2 0 others 0.0154 finite True first block heard None
+    ligoff-audit frame step seed 0 type 18 masks four: instructions over the run 7558056
+    ligoff-audit frame step seed 0 type 18 masks four: peaks t0..t4 [0.0, 0.0, 2e-05, 0.0, 0.01538] first nonzero {0: None, 1: None, 2: 2, 3: None, 4: 2} nan []
+    ligoff-audit frame step seed 0 type 18 masks four: ok True peaks t0 0 t1 0 FASCIA t2 1.5e-05 others 0.0154 finite True first block heard None
+    ligoff-audit frame step seed 0 type 24 masks four: instructions over the run 4993798
+    ligoff-audit frame step seed 0 type 24 masks four: peaks t0..t4 [0.0, 0.0, 0.0, 0.0, 0.01538] first nonzero {0: None, 1: None, 2: None, 3: None, 4: 2} nan []
+    ligoff-audit frame step seed 0 type 24 masks four: ok True peaks t0 0 t1 0 FASCIA t2 0 others 0.0154 finite True first block heard None
+    ligoff-audit frame step seed 0 type 1 masks four: instructions over the run 4928896
+    ligoff-audit frame step seed 0 type 1 masks four: peaks t0..t4 [0.0, 0.0, 0.11937, 0.0, 0.01538] first nonzero {0: None, 1: None, 2: 2, 3: None, 4: 2} nan []
+    ligoff-audit frame step seed 0 type 1 masks four: ok True peaks t0 0 t1 0 FASCIA t2 0.1194 others 0.0154 finite True first block heard None
+== ligoff_e
+    ligoff-audit frame steplig seed 1 type 21 masks four: instructions over the run 4977357
+    ligoff-audit frame steplig seed 1 type 21 masks four: peaks t0..t4 [0.0, 0.0, 0.0, 0.0, 0.01538] first nonzero {0: None, 1: None, 2: None, 3: None, 4: 2} nan []
+    ligoff-audit frame steplig seed 1 type 21 masks four: ok True peaks t0 0 t1 0 FASCIA t2 0 others 0.0154 finite True first block heard None
+    ligoff-audit frame steplig seed 2 type 21 masks four: instructions over the run 4977922
+    ligoff-audit frame steplig seed 2 type 21 masks four: peaks t0..t4 [0.0, 0.0, 0.0, 0.0, 0.01538] first nonzero {0: None, 1: None, 2: None, 3: None, 4: 2} nan []
+    ligoff-audit frame steplig seed 2 type 21 masks four: ok True peaks t0 0 t1 0 FASCIA t2 0 others 0.0154 finite True first block heard None
+    ligoff-audit frame steplig seed 3 type 21 masks four: instructions over the run 4993601
+    ligoff-audit frame steplig seed 3 type 21 masks four: peaks t0..t4 [0.0, 0.0, 0.0, 0.0, 0.01538] first nonzero {0: None, 1: None, 2: None, 3: None, 4: 2} nan []
+    ligoff-audit frame steplig seed 3 type 21 masks four: ok True peaks t0 0 t1 0 FASCIA t2 0 others 0.0154 finite True first block heard None
+    ligoff-audit frame steplig seed 4 type 21 masks four: instructions over the run 4993511
+    ligoff-audit frame steplig seed 4 type 21 masks four: peaks t0..t4 [0.0, 0.0, 0.0, 0.0, 0.01538] first nonzero {0: None, 1: None, 2: None, 3: None, 4: 2} nan []
+    ligoff-audit frame steplig seed 4 type 21 masks four: ok True peaks t0 0 t1 0 FASCIA t2 0 others 0.0154 finite True first block heard None
+    ligoff-audit frame steplig seed 5 type 21 masks four: instructions over the run 4977081
+    ligoff-audit frame steplig seed 5 type 21 masks four: peaks t0..t4 [0.0, 0.0, 0.0, 0.0, 0.01538] first nonzero {0: None, 1: None, 2: None, 3: None, 4: 2} nan []
+    ligoff-audit frame steplig seed 5 type 21 masks four: ok True peaks t0 0 t1 0 FASCIA t2 0 others 0.0154 finite True first block heard None
+    ligoff-audit frame steplig seed 6 type 21 masks four: instructions over the run 4977035
+    ligoff-audit frame steplig seed 6 type 21 masks four: peaks t0..t4 [0.0, 0.0, 0.0, 0.0, 0.01538] first nonzero {0: None, 1: None, 2: None, 3: None, 4: 2} nan []
+    ligoff-audit frame steplig seed 6 type 21 masks four: ok True peaks t0 0 t1 0 FASCIA t2 0 others 0.0154 finite True first block heard None
+    ligoff-audit frame steplig seed 7 type 21 masks four: instructions over the run 4977656
+    ligoff-audit frame steplig seed 7 type 21 masks four: peaks t0..t4 [0.0, 0.0, 0.0, 0.0, 0.01538] first nonzero {0: None, 1: None, 2: None, 3: None, 4: 2} nan []
+    ligoff-audit frame steplig seed 7 type 21 masks four: ok True peaks t0 0 t1 0 FASCIA t2 0 others 0.0154 finite True first block heard None
+    ligoff-audit frame steplig seed 8 type 21 masks four: instructions over the run 4993026
+    ligoff-audit frame steplig seed 8 type 21 masks four: peaks t0..t4 [0.0, 0.0, 0.0, 0.0, 0.01538] first nonzero {0: None, 1: None, 2: None, 3: None, 4: 2} nan []
+    ligoff-audit frame steplig seed 8 type 21 masks four: ok True peaks t0 0 t1 0 FASCIA t2 0 others 0.0154 finite True first block heard None
+== ligoff_f
+      b  5 peak 0.00874 step in 0.00013 largest step inside 0.00018
+      b  6 peak 0.00984 step in 0.00007 largest step inside 0.00006
+      b  7 peak 0.00974 step in 0.00003 largest step inside 0.00007
+      b  8 peak 0.00287 step in 0.00647 largest step inside 0.00454
+      b  9 peak 0.00212 step in 0.00040 largest step inside 0.00028
+      b 10 peak 0.00193 step in 0.00000 largest step inside 0.00000
+      b 11 peak 0.00184 step in 0.00000 largest step inside 0.00000
+      b 12 peak 0.00174 step in 0.00000 largest step inside 0.00006
+      b 13 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 14 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 15 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 16 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 17 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 18 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 19 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 20 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 21 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 22 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 23 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 24 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 25 peak 0.00000 step in 0.00000 largest step inside 0.00000
+    ligoff-audit frame change seed 0 type 21 masks four: ok True peaks t0 0.009844 t1 0 FASCIA t2 0 others 0 finite True first block heard 3
+      b  5 peak 0.00874 step in 0.00013 largest step inside 0.00018
+      b  6 peak 0.00984 step in 0.00007 largest step inside 0.00006
+      b  7 peak 0.00974 step in 0.00003 largest step inside 0.00007
+      b  8 peak 0.00287 step in 0.00647 largest step inside 0.00454
+      b  9 peak 0.00220 step in 0.00032 largest step inside 0.00045
+      b 10 peak 0.00208 step in 0.00001 largest step inside 0.00003
+      b 11 peak 0.00197 step in 0.00000 largest step inside 0.00000
+      b 12 peak 0.00186 step in 0.00000 largest step inside 0.00006
+      b 13 peak 0.00001 step in 0.00000 largest step inside 0.00000
+      b 14 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 15 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 16 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 17 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 18 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 19 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 20 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 21 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 22 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 23 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 24 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 25 peak 0.00000 step in 0.00000 largest step inside 0.00000
+    ligoff-audit frame change seed 0 type 4 masks four: ok True peaks t0 0.009844 t1 0 FASCIA t2 0 others 0 finite True first block heard 3
+== ligoff_v_step
+    ligoff-audit frame step seed 0 type 21 masks four: instructions over the run 4737709
+    ligoff-audit frame step seed 0 type 21 masks four: peaks t0..t4 [0.0, 0.0, 0.0, 0.0, 0.01538] first nonzero {0: None, 1: None, 2: None, 3: None, 4: 2} nan []
+    ligoff-audit frame step seed 0 type 21 masks four: ok True peaks t0 0 t1 0 FASCIA t2 0 others 0.0154 finite True first block heard None
+    ligoff-audit frame step seed 0 type 24 masks four: instructions over the run 4737781
+    ligoff-audit frame step seed 0 type 24 masks four: peaks t0..t4 [0.0, 0.0, 0.0, 0.0, 0.01538] first nonzero {0: None, 1: None, 2: None, 3: None, 4: 2} nan []
+    ligoff-audit frame step seed 0 type 24 masks four: ok True peaks t0 0 t1 0 FASCIA t2 0 others 0.0154 finite True first block heard None
+    ligoff-audit frame step seed 0 type 0 masks four: instructions over the run 4980468
+    ligoff-audit frame step seed 0 type 0 masks four: peaks t0..t4 [0.0, 0.0, 0.0, 0.0, 0.01538] first nonzero {0: None, 1: None, 2: None, 3: None, 4: 2} nan []
+    ligoff-audit frame step seed 0 type 0 masks four: ok True peaks t0 0 t1 0 FASCIA t2 0 others 0.0154 finite True first block heard None
+    ligoff-audit frame step seed 0 type 18 masks four: instructions over the run 7558056
+    ligoff-audit frame step seed 0 type 18 masks four: peaks t0..t4 [0.0, 0.0, 2e-05, 0.0, 0.01538] first nonzero {0: None, 1: None, 2: 2, 3: None, 4: 2} nan []
+    ligoff-audit frame step seed 0 type 18 masks four: ok True peaks t0 0 t1 0 FASCIA t2 1.5e-05 others 0.0154 finite True first block heard None
+== ligoff_v_change
+      b  5 peak 0.00874 step in 0.00013 largest step inside 0.00018
+      b  6 peak 0.00984 step in 0.00007 largest step inside 0.00006
+      b  7 peak 0.00974 step in 0.00003 largest step inside 0.00007
+      b  8 peak 0.00287 step in 0.00647 largest step inside 0.00454
+      b  9 peak 0.00220 step in 0.00032 largest step inside 0.00045
+      b 10 peak 0.00208 step in 0.00001 largest step inside 0.00003
+      b 11 peak 0.00197 step in 0.00000 largest step inside 0.00000
+      b 12 peak 0.00186 step in 0.00000 largest step inside 0.00006
+      b 13 peak 0.00001 step in 0.00000 largest step inside 0.00000
+      b 14 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 15 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 16 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 17 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 18 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 19 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 20 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 21 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 22 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 23 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 24 peak 0.00000 step in 0.00000 largest step inside 0.00000
+      b 25 peak 0.00000 step in 0.00000 largest step inside 0.00000
+    ligoff-audit frame change seed 0 type 21 masks four: ok True peaks t0 0.009844 t1 0 FASCIA t2 0 others 0 finite True first block heard 3
+== ligoff_v_lig
+    ligoff-audit frame lig seed 0 type 21 masks one: ok True peaks t0 0 t1 0 FASCIA t2 0.06895 others 0 finite True first block heard None
+    ligoff-audit frame lig seed 0 type 21 masks four: ok True peaks t0 0 t1 0 FASCIA t2 0.06895 others 0 finite True first block heard None
+    ligoff-audit frame lig seed 3 type 21 masks one: ok True peaks t0 0 t1 0 FASCIA t2 0.06895 others 0 finite True first block heard None
+    ligoff-audit frame lig seed 3 type 21 masks four: ok True peaks t0 0 t1 0 FASCIA t2 0.06895 others 0 finite True first block heard None
+== ligoff_a (stopped by me after five cells)
+    ligoff-audit seed 0 type 21 masks one: ok True peaks t0 0 t1 0 FASCIA t2 0.06895 others 0 finite True first block heard None
+    ligoff-audit seed 0 type 21 masks four: ok True peaks t0 0 t1 0 FASCIA t2 0.06895 others 0 finite True first block heard None
+    ligoff-audit seed 0 type 0 masks one: ok True peaks t0 0 t1 0 FASCIA t2 0.06895 others 0 finite True first block heard None
+    ligoff-audit seed 0 type 0 masks four: ok True peaks t0 0 t1 0 FASCIA t2 0.06895 others 0 finite True first block heard None
+    ligoff-audit seed 0 type 18 masks one: ok True peaks t0 0.04655 t1 0 FASCIA t2 0.06895 others 0 finite True first block heard 2
+== ligoff_b
+    ligoff-audit frame stock seed 0 type 0 masks four: ok True peaks t0 0 t1 0 FASCIA t2 0.06895 others 0 finite True first block heard None
+    ligoff-audit frame stock seed 0 type 21 masks four: ok True peaks t0 0 t1 0 FASCIA t2 0.06895 others 0 finite True first block heard None

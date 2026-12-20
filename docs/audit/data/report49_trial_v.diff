@@ -1,0 +1,13 @@
+diff --git a/src/dnfw/waverider/dsp.py b/src/dnfw/waverider/dsp.py
+index afd1db53..888c978a 100644
+--- a/src/dnfw/waverider/dsp.py
++++ b/src/dnfw/waverider/dsp.py
+@@ -407,7 +407,7 @@ def lookup16() -> bytes:
+     gone = {5, *MNM_TYPES} if _pp.RIFT else set()     # RIFT: no Machinedrum or Monomachine engine
+     table = [0 if t in gone else
+              t if t < 5 or t in ENGINES and t < 8 else
+-             SMP_ENGINE_SLOT if t in SMP_TYPES or t in MNM_TYPES or t in FASCIA_TYPES else 0
++             SMP_ENGINE_SLOT if t in SMP_TYPES or t in MNM_TYPES or t in FASCIA_TYPES or (_pp.RIFT and t >= _fsc_types.TYPE) else 0   # audit trial V (report 49): a walk type out of the build keeps the silent slot, not FM Tone's engine
+              for t in range(MACHINE_TYPES)]
+     return struct.pack(f"<{1 + MACHINE_TYPES}I", 0, *table)
+ 
