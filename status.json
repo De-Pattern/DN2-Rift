@@ -1,21 +1,16 @@
 {
- "updated": "2026-12-20T17:01:17+00:00",
- "note": "Gating on the owner's laptop runner (v0.62-t4, source 52d5733).",
+ "updated": "2026-12-20T17:04:48+00:00",
+ "note": "Gating on the owner's laptop runner (v0.62-t5, source ec1ebba).",
  "gates": [
   {
-   "label": "v0.62-t4 \u00b7 full gate (laptop)",
-   "done": 82,
+   "label": "v0.62-t5 \u00b7 full gate (laptop)",
+   "done": 0,
    "total": 75,
-   "frac": 1.0,
-   "status": "CLEARED TO FLASH",
-   "state": "ok",
-   "last": [
-    "UI fuzz, two seeds, the audio interrupt at its real rate (ColdFire): 3/3 runs pass (the arp scenario an",
-    "sample link, dead link (ColdFire): dead (nothing gets through): the RAM check gives up after four secon",
-    "SHARC runner: stock: all steps PASS, incl. types 0-4 bit-identical to stock; stress: all steps PASS, in",
-    "DSP memory map: every shared word reviewed, every object inside its footprint"
-   ],
-   "log_written": "12:01"
+   "frac": 0.0,
+   "status": "running: setting up",
+   "state": "run",
+   "last": [],
+   "log_written": "12:04"
   }
  ]
 }
