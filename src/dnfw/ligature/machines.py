@@ -187,3 +187,4 @@ def c_header() -> str:
 # significantly with space"): False takes LIGATURE's DSP program out of the build (as PLATEAU's ON_DSP, v0.21); a saved
 # LIGATURE track then plays nothing. True puts it back exactly
 ON_DSP = False
+LISTED = LISTED and ON_DSP                  # (MACHINE SEL offers it only while it is in the build)
