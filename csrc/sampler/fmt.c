@@ -698,10 +698,28 @@ static int dgd_dead(int j)
     return (dgd_inert[o > DGD_TYPES - 1 ? DGD_TYPES - 1 : o] >> j) & 1;
 }
 
+/* 2026-12-20 (the owner's decision 2, Q-R-35): SILT's control J on the active track's MAT and GEST changes nothing (slt_inert) */
+static int slt_opt(const u8 *s, int j, int n)
+{
+    int o = (fsc_kn(&wr_mach_slt, j, (*(volatile u16 *)(s + SOUND_VALUES + 2 * slt_slot[j]) >> 8) & 0xFF) * n) >> 7;
+    return o > n - 1 ? n - 1 : o;
+}
+
+static int slt_dead(int j)
+{
+    u32 t = FMT_ACTIVE_TRACK;
+    if (j < 0 || j >= SLT_N || !FMT_KIT || t > 15)
+        return 0;
+    const u8 *s = (const u8 *)(FMT_KIT + 52u + 1163u * t);
+    if ((signed char)s[SOUND_TYPE] != SLT_TYPE)
+        return 0;
+    return (slt_inert[slt_opt(s, SLT_J_MAT, SLT_MATS) * SLT_GESTS + slt_opt(s, SLT_J_GEST, SLT_GESTS)] >> j) & 1;
+}
+
 static void fsc_text(const wr_mach_t *M, int j, int v, char *buf)
 {
     int k = fsc_kn(M, j, (v >> 8) & 0xFF), n = M->choices[j];
-    if (M == &wr_mach_dgd && dgd_dead(j)) {
+    if ((M == &wr_mach_dgd && dgd_dead(j)) || (M == &wr_mach_slt && slt_dead(j))) {
         put(buf, "--", 3);
         return;
     }

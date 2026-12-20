@@ -104,6 +104,24 @@ def default_words() -> dict[str, int]:
     return out
 
 
+# 2026-12-20 (the owner's decision 2: "mark them '--' where they do nothing, following MAT/GEST, as for JUNCTION"; Q-R-35,
+# checked on the models: renders bit-identical across the control's values). The display only: the sound's words, the
+# frame and the DSP are unchanged. SHOW_INERT False: their values as before
+SHOW_INERT = True
+INERT_MAT = {"SILT": ("DIST", "QUAL")}                 # the SILT material: DIST and QUAL change nothing
+INERT_MAT_GEST = {("SKIN", "BOW"): ("POS",), ("FLUID", "BOW"): ("POS",)}   # POS is the strike point: none under BOW there
+
+
+def inert_masks() -> list[int]:
+    """a bit mask over CONTROLS for each (MAT, GEST), MAT-major (bit j: control j changes nothing there)"""
+    out = []
+    for m in CHOICES["MAT"]:
+        for g in CHOICES["GEST"]:
+            dead = (INERT_MAT.get(m, ()) + INERT_MAT_GEST.get((m, g), ())) if SHOW_INERT else ()
+            out.append(sum(1 << j for j, c in enumerate(CONTROLS) if c in dead))
+    return out
+
+
 def c_header() -> str:
     """the tables csrc/ reads (wr_gen.h), as ORGAN's, prefix slt_"""
     q = chr(34)
@@ -140,5 +158,8 @@ def c_header() -> str:
         f"static const unsigned short slt_default[SLT_N] = {{{arr(dw[c] for c in CONTROLS)}}};",
         f"#define SLT_NOLFO_N {len(nolfo)}",
         f"static const unsigned short slt_nolfo[SLT_NOLFO_N] = {{{arr(nolfo)}}};",
+        f"#define SLT_MATS {len(CHOICES['MAT'])}", f"#define SLT_GESTS {len(CHOICES['GEST'])}",
+        f"#define SLT_J_MAT {CONTROLS.index('MAT')}", f"#define SLT_J_GEST {CONTROLS.index('GEST')}",
+        f"static const unsigned int slt_inert[SLT_MATS * SLT_GESTS] = {{{arr(hex(m_) + 'u' for m_ in inert_masks())}}};",
         "",
     ])

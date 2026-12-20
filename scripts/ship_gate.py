@@ -230,6 +230,7 @@ EMU = (("meter", "DSP load meter (ColdFire)"),
        ("silt", "SILT: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
        ("ligature", "LIGATURE: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
        ("ligedit", "LIGATURE's PATCH screen: EDIT, BLOCK, a wiring edited, pages named (ColdFire)"),
+       ("siltinert", "SILT's controls that do nothing on its MAT and GEST read \"--\" (ColdFire)"),
        ("dspold", "the DSP not this firmware's after an update: RIFT's pages say POWER OFF AND ON, and only then (ColdFire)"),
        ("ligload", "LIGATURE out of the build: a project's LIGATURE track draws, pages and plays without a fault; MACHINE SEL lists it no more (ColdFire)"),
        ("junction", "JUNCTION: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
@@ -3098,6 +3099,65 @@ def main() -> int:
             later("ligload", "LIGATURE out of the build: a project's LIGATURE track draws, pages and plays without a fault; MACHINE SEL lists it no more (ColdFire)",
                   "LIGATURE out of the build: a project's LIGATURE track draws, pages and plays without a fault; MACHINE SEL lists it no more (ColdFire)",
                   [ll_cmd, sorted(EMU_ENV.items())], ll_body)
+
+        # 6f4e. 2026-12-20 (the owner's decision 2, Q-R-35): SILT's DIST and QUAL do nothing on the SILT material: page 4
+        # (CONFIG) with MAT FIBER and with MAT SILT (GEST BOW, everything else the defaults): only MAT's box and DIST's and
+        # QUAL's ("--") differ; MODE, LOOP, SHAPE, TUNE the same. silt.machines.SHOW_INERT off: DIST and QUAL as FIBER's
+        from dnfw.silt import machines as _SLi       # noqa: PLC0415
+        if "smp_machine_commit" in lay and _SLi.SHOW_INERT:
+            kit_i = 0x4210C08C
+            snd_i = kit_i + 52
+            tyi = snd_i + 0xDE
+            jm = _SLi.CONTROLS.index("MAT")
+            mat_at = snd_i + 0x14 + 2 * _SLi.SLOTS["MAT"][1]
+
+            def mat_poke(o):
+                return f"poke:{mat_at:#x}:{_SLi.rep_word('MAT', o):04x}"
+            rnd_i = ",".join(["tap:2", "wait:10"] * len(_SLi.PAGES))
+            ss = [f"wait:3,poke:{tyi:#x}:{_SLi.TYPE:02x}", "wait:6", "tap:2", "wait:10"]
+            for o, tag in ((0, "f"), (1, "s")):
+                ss += [mat_poke(o), "wait:6", rnd_i]
+                for k in range(len(_SLi.PAGES)):
+                    ss += ["tap:2", "wait:10", f"png:{tag}{k}"]
+            sif, sij = work / "siltinert.steps", work / "siltinert.json"
+            sif.write_text(",".join(ss))
+            si_cmd = [a.venv, "-u", "scripts/emu_waverider_menu.py", "--root", ROOT, "--build", bdir,
+                      "--snapshot", snap, "--args-at", hex(lay["smp_machine_commit"]), "--steps", f"@{sif}",
+                      "--png-dir", work / "siltinert", "--json", sij]
+
+            def si_body(tdir):
+                rc, out = run("siltinert", si_cmd, logs, env=EMU_ENV, trace=tdir)
+                why, good = out[-800:], False
+                if rc == 0 and sij.exists():
+                    import numpy as np                     # noqa: PLC0415
+                    from PIL import Image                  # noqa: PLC0415
+                    r = json.loads(sij.read_text())
+                    sh = {n: np.array(Image.open(f).convert("L")) > 128 for n, f in r["screens"].items()}
+                    np_ = len(_SLi.PAGES)
+                    if not all(f"{t}{k}" in sh for t in "fs" for k in range(np_)):
+                        return False, "screens missing: " + json.dumps(sorted(sh))
+                    sc = sh["f0"].shape[1] // 128
+
+                    def box(img, i):
+                        x0 = 26 * (i & 3) + 20
+                        y0 = 12 if i < 4 else 39
+                        return img[y0 * sc:(y0 + 15) * sc, x0 * sc:(x0 + 26) * sc]
+                    diff = [k for k in range(np_) if (sh[f"f{k}"] != sh[f"s{k}"]).any()]
+                    cfg = [k for k in range(np_) if (box(sh[f"f{k}"], jm % 8) != box(sh[f"s{k}"], jm % 8)).any()]
+                    k = cfg[0] if len(cfg) == 1 else None
+                    ch = [i for i in range(8) if k is not None and (box(sh[f"f{k}"], i) != box(sh[f"s{k}"], i)).any()]
+                    want = sorted({jm % 8, _SLi.CONTROLS.index("DIST") % 8, _SLi.CONTROLS.index("QUAL") % 8})
+                    facts = {
+                        "only the CONFIG page changes with MAT": diff == cfg and len(cfg) == 1,
+                        "on it, MAT's, DIST's and QUAL's boxes change; MODE, LOOP, SHAPE, TUNE do not": ch == want,
+                        "no fault reported, no stack freed": not r.get("fault_reports") and not r.get("stack_frees"),
+                    }
+                    good = all(facts.values())
+                    why = json.dumps({kk: v for kk, v in facts.items() if not v}) + f" pages differing {diff}, boxes {ch}"
+                return good, ("SILT on MAT SILT: DIST and QUAL read \"--\"; the other CONFIG boxes as on FIBER" if good else why)
+            later("siltinert", "SILT's controls that do nothing on its MAT and GEST read \"--\" (ColdFire)",
+                  "SILT's controls that do nothing on its MAT and GEST read \"--\" (ColdFire)",
+                  [si_cmd, sorted(EMU_ENV.items())], si_body)
 
         # 6f4d. 2026-12-20 (the owner's unit: FASCIA silent after an update until a power cycle): link.c asks the DSP for
         # the build's identity (dsp.DSP_ID; the runner's dspid checks the DSP's answer) and sets smp_dsp_id. Here: a FASCIA

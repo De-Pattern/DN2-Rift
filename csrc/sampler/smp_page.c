@@ -1192,6 +1192,15 @@ static void fsc_page_body(void *view, void *c, int page, int kind)
             (void)td;
             dead = (int)((dgd_inert[od > DGD_TYPES - 1 ? DGD_TYPES - 1 : od] >> j) & 1u);
         }
+        if (M == &wr_mach_slt) {                /* 2026-12-20 (decision 2, Q-R-35): SILT's, following MAT and GEST */
+            int tm, tg, om = (fsc_knob(M, SLT_J_MAT, value(view, M->rid[SLT_J_MAT], &tm)) * SLT_MATS) >> 7,
+                og = (fsc_knob(M, SLT_J_GEST, value(view, M->rid[SLT_J_GEST], &tg)) * SLT_GESTS) >> 7;
+            (void)tm;
+            (void)tg;
+            om = om > SLT_MATS - 1 ? SLT_MATS - 1 : om;
+            og = og > SLT_GESTS - 1 ? SLT_GESTS - 1 : og;
+            dead = (int)((slt_inert[om * SLT_GESTS + og] >> j) & 1u);
+        }
         const char *lab = M->label[j];
         if (M == &wr_mach_dgd && j >= 4 && j < 4 + DGD_OWN_N) {   /* RIFT v0.43: JUNCTION's O1..O4, E1..E8 named by its TYPE */
             int t0, v0 = value(view, M->rid[0], &t0), o0 = (fsc_knob(M, 0, v0) * DGD_TYPES) >> 7;
