@@ -28,6 +28,7 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
+| v0.62-t4 | 2026-12-20 | LEAN 4 (TEST build): R.STRT PLAY starts at the PLAY press; a held note may be stolen for a new one; a FASCIA strike cut on its first block plays whole a block later; READY cleared before the tables; STRATA/SPALL/CONTOUR lighter; SILT rings on after the note-off, TUNE as an LFO destination, GLISS centred | `builds/test/v0.62-t4-LEAN4/` | yes |
 | v0.62-t1 | 2026-12-17 | LEAN (TEST build): FASCIA at about half the DSP cost a voice; a busy frame recovers sooner; a VOICES-1 line no longer goes silent at a retrigger | `builds/test/v0.62-t1-LEAN/` | yes |
 | **v0.61** | 2026-12-17 | SEED: a JUNCTION drum the guard never measured starts again; a heavy FASCIA patch struck on every step keeps playing; FASCIA's bowed and blown sounds lighter | `builds/v0.61-SEED/` | yes |
 | v0.60-t2 | 2026-12-16 | CAL (TEST build): v0.60 FIRM + the read-only timing link for the calibration page | `builds/test/v0.60-t2-CAL/` | yes |
@@ -85,6 +86,28 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.62-t4 · LEAN 4 (TEST build)
+
+- **File:** `RIFT_v0.62-t4_LEAN4_OS1.11.syx` (`builds/test/v0.62-t4-LEAN4/`)
+- **sha256:** `428dd294986b0de796f022e014cf2476854458062332706beacb0b1e5cf34d48` (check against the gate record)
+- **Gate:** CLEARED TO FLASH, 2026-12-20 12:01 (the owner's laptop, bench run 50605845325)
+- **Source:** `52d57336` (perf/engines = wip/f3), after 0.62-t1; it holds 0.62-t3 (`731a9dd5`, never published: its gate run hit GitHub's time limit with nothing failed). Back to v0.61 SEED if anything is off.
+
+What it adds since 0.62-t3 (`docs/qa/TAKEN-stability.md`, the bench's `feedback/TAKEN-2026-12-19.md`):
+1. Q-R-29 (the owner, 2026-12-19): `rec.c` `REC_PLAY_PRESS` sends `CMD_GO` on PLAY's press while a take is armed on R.STRT PLAY; `sampler.program.PLAY_GO` starts it. Gate step `rstrtplay` (coupled).
+2. D1 (the owner, 2026-12-19, yes): `guard.STEAL_HELD` on, narrowed by `STEAL_HELD_OTHER` (only for another slot's strike; `LASTBITS`).
+3. The Stability Auditor's F93 (`fascia.program.STRIKE_AGAIN`, `STRIKE_LATE`, `guard.CUT_STRIKE_NEAR`; runner `fcut`), F91 (`link.c` `LINK_UNREADY`, `fascia.program.READY_CLEARS`; runner `l2unready`), F92 (`L2_KW_CLAMP`, inactive with L2_TABLES off).
+4. The fresh-eyes session's engine items, bit-exact: `strata.program.TICK_L1`, `STRATA_FLOOR_L1` (61,000), `SKIP_SILENT`; `VMIRROR` (SPALL, CONTOUR), `OSC_REG` (SPALL). FASCIA's own new switches stay off. fascia.asm 161,460 of 162,560.
+5. SILT (the owner, 2026-12-19: core, not features; handoff HANDOFF-owner-to-rift-silt-decay-and-tune): `silt.live.LONG_TAIL` (the fixed 52 ms release gone: the body rings under a 1.5 s fade, the voice rests on its own output under -80 dBFS), `TUNE_MOD` + `silt.machines.TUNE_DEST` (WaveTone's TUNE, record 238 / frame slot 25, named TUNE in SILT's LFO list), `GLISS_CENTRE`. Runner: `silt` gains TUNE moving every block (bit-exact, both clamp ends, a negative control); `koff`'s control looks at 170..200. docs/silt-dsp.md.
+6. Test tools: `lsoak` excuses only counted by-construction blocks; `guardmark` GM_PROBE; `fsingle` FS_MACH=STRATA.
+
+Tests: as in releases/v0.62-t4.md (1 boot screen; 2 R.STRT PLAY; 3 held chord vs drums; 4 vibraphone + snare; 5 STRATA/SPALL/CONTOUR; 6 FASCIA after flashing and a power cycle; 7 SILT's ring; 8 SILT's TUNE LFO, GLISS).
+
+Known issues:
+- SILT: a very short note on the SILT material (under about a tenth of a second) can be silent with the new long ring (the auditor's F98; fixed in the next test build).
+- POS on a held FASCIA note acts from the next note.
+- On SAFE with about twelve or more busy stock tracks, JUNCTION drums can still be held back where OFF plays them (the auditor's F88, deferred).
 
 ## v0.62-t1 · LEAN (TEST build)
 
