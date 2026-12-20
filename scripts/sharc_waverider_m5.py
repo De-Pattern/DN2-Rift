@@ -9962,9 +9962,12 @@ def _spl_heavy():
     return SB.panel_knobs(TYPE=70, ALG=5, DENS=127, CLMP=127, GAP=0, SIZE=100)
 
 
-def _ctr_heavy():
+def _ctr_heavy(**over):
+    """rprof's heavy CONTOUR panel (OVER: a control changed, e.g. FDBK=0; panel_knobs gives a list, not a mapping)"""
     from dnfw.contour import bench as CB         # noqa: PLC0415
-    return CB.panel_knobs(SURF=4 * 16 + 3, MORPH=90, FOLD=60, GRIT=0, FM=80, FDBK=50, WARP=70, DRFT=100, ROT=40)
+    kn = dict(SURF=4 * 16 + 3, MORPH=90, FOLD=60, GRIT=0, FM=80, FDBK=50, WARP=70, DRFT=100, ROT=40)
+    kn.update(over)
+    return CB.panel_knobs(**kn)
 
 
 GLASS_SLOT = 5_000                     # RIFT v0.22: GLASS's worst cost a slot a block (rcost)
@@ -10292,7 +10295,7 @@ def step_rprof(init, sound, machines) -> dict:
             "STRETCH": lambda tr: base_frame(sound, machines, t0=SM.TYPE_OF["STRETCH"], overrides=smp_words(), trigger=bool(tr)).to_bytes(),
             "REPITCH": lambda tr: base_frame(sound, machines, t0=SM.TYPE_OF["REPITCH"], overrides=smp_words(), trigger=bool(tr)).to_bytes(),
             "SLICE": lambda tr: base_frame(sound, machines, t0=SM.TYPE_OF["SLICE"], overrides=smp_words({SM.SAMP_REC: 4}), trigger=bool(tr)).to_bytes(),
-            "CONTOUR4 FDBK up mid-note": lambda tr: ct_frame(sound, machines, {0: (_ctr_heavy() if not tr else {**_ctr_heavy(), "FDBK": 0}, 84.0)}, trig=tr),
+            "CONTOUR4 FDBK up mid-note": lambda tr: ct_frame(sound, machines, {0: (_ctr_heavy() if not tr else _ctr_heavy(FDBK=0), 84.0)}, trig=tr),
             "SMEAR PLAY": lambda tr: smr_frame(sound, machines, {0: dict(BLND=64)}, trig=tr),
             "SMEAR VOC": lambda tr: smr_frame(sound, machines, {0: dict(BLND=0)}, trig=tr),
             "SMEAR GRN": lambda tr: smr_frame(sound, machines, {0: dict(BLND=127, DENS=127, OVLP=127)}, trig=tr),
