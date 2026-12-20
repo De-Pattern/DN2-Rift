@@ -1,0 +1,59 @@
+# The voice budget's stage 2: the sum at the steal (design, 2026-12-20; not built)
+
+Status: a proposal for the Stability Auditor to attack before anything is built. Stage 1 and v0.59's count-based
+steal are on (`guard.BUDGET`, `STEAL_RELEASED` 2, `STEAL_HELD` + `STEAL_HELD_OTHER`, the owner's D1). What is
+deferred to here: F24 (two passes: steal only if it makes the strike fit, and only as many as needed), F97 (a
+stolen slot refused every block), F99 (a held note ended although the frame has room 2-4 blocks later), F78, F79,
+F89, Q1, trial N.
+
+## The question F99 leaves
+
+Today a voice left out `STEAL_RELEASED` blocks in a row while notes are struck is stolen. That count cannot tell
+**a strike's transient** (two or three expensive strike blocks, then the frame has room again: F99's band, ENTRY
+6-8k wide) from **a lasting overload** (the frame stays full: stealing is right, the owner's D1). Trials P and Q
+(more patience) measured that patience alone only moves the steal later: after two left-out blocks the walk no
+longer tests the voice on the clock.
+
+## Proposal: test the steady frame at the moment of the steal
+
+At the block where the count would steal slot v, before stealing:
+
+    steady = ENTRY_now + sum over slots that ran this block of their steady cost + v's own last cost (GFLAGC)
+    steal only if steady > HARD - margin
+
+- A slot that **did not strike** this block: its last cost (COST_PERC[t], the walk's record), as today.
+- A slot that **struck** this block: not its strike cost but its machine's steady cost, from the per-machine
+  table stage 1 began (budget.md, "order of work" 1; the auditor's size table, report 37 section 3): for FASCIA
+  the sustained cost after the strike (fascia_floor's steady half), JUNCTION's ring, SILT's body.
+- **margin**: the same uncertainty stage 1 uses for a strike (F22: machine worst minus typical), so the test is
+  not looser than admission's own.
+- If the steady frame fits, v is **not stolen**: it stays left out (its state and note kept, as for a walk voice
+  since v0.52) and is tested again on the clock each block (F97's fix rides on this: a waiting slot is expected at
+  its steady cost, not its last cost grown a quarter).
+- If it does not fit, steal as today (the oldest first, the short fade, `LASTS`), and stop stealing as soon as the
+  sum fits (F24's "only as many as needed").
+
+## What it should do in the auditor's scenes
+
+| scene | today | with the sum |
+|---|---|---|
+| report 45 §2.1, ENTRY 148,000 (hat + kick over a held vibraphone) | stolen at block 12, silent for the rest | left out 2-4 blocks, back whole (a short hole, as before D1, but bounded by the strike transient) |
+| a held chord under a drum pattern that keeps the frame full | stolen | stolen (unchanged; D1) |
+| guardmark's STEAL scene | as today | as today |
+
+## Cost and room
+
+About 30-50 instructions in the walk's steal path (a loop over the ran-this-block mask, one table read a slot),
+on the steal block only. fascia.asm has 936 bytes free (161,624 of 162,560 at 0ede386f); the engine work's next
+steps (JUNCTION) free more.
+
+## Questions for the auditor
+
+1. Is "the struck slots at their machine's steady cost" safe at the unit's figures (K 1.28, TAIL 348,000), or can
+   the sum say "fits" while the next block runs past P - TAIL? Which machines' steady cost is not bounded by a
+   table entry (a moving knob, a p-lock on alternate steps: F89)?
+2. Does keeping v left out (instead of stealing) bring back F93's or Q-R-12's case (a voice left out for good)? The
+   proposal bounds it: each block the sum is taken again, and a lasting overload steals.
+3. Is F99's short hole (2-4 blocks) better than its ending? The owner's D1 asked for a clean steal over a voice
+   fading in and out; a hole of 1.3-2.7 ms once per strike burst is neither. Say if a fade-out-and-back (the
+   left-out block faded from LASTS, as SHORT_STAMPS do) should go with it.
