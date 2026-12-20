@@ -425,3 +425,15 @@ and its estimate against its cost (lsoak now prints each block past the line), t
 | F99 (D1 ends a held note that would fit 2-4 blocks later, a 6-8k ENTRY band) | deferred to stage 2 | no unit risk; trials P and Q measured, neither helps; needs a sum at the steal (stage 2) |
 | trial N (the period band's upper end) | deferred | a question more than a fix (the auditor's own words); with stage 2's clock work |
 | report 40's trial I | deferred | unchanged |
+
+## Reports 49 and 50 (2026-12-20), decided 18:10 ET, into 0.62-t7 (c9a507fd)
+
+| item | decision | why |
+|---|---|---|
+| F102 (a saved LIGATURE track ran FM Tone's engine with LIGATURE out; ligoff could not tell) | **taken, trial V** | 0 bytes of DSP code; the lookup keeps the silent slot for every walk type out of the build; ligoff now checks the slot |
+| F103 (the identity on BOUNCE's buffer directory) | **taken, trial W** | one constant; dspid now writes every buffer-directory half first and still gets the build's sums |
+| F104.1 (dspid pokes the identity; no step asks a DSP booted from the file) | deferred | the unit test reads the image's span; the runner's init writes its own test pool over the page. With F104's next pass |
+| F104.2 (no box: 2, 4, 0/1 indistinguishable) | **taken** | FUNC on RIFT SETTINGS: the bottom line reads DSP ID n unless 2 |
+| F104.3 (stock -> RIFT: a stock DSP never answers, no box) | deferred | every emulator step boots with no DSP (the RAM check times out): a box on 4 would need its own handling there; the FUNC line's DSP ID 4 covers diagnosis meanwhile |
+| report 50 section 4 (stale L registers) | noted | does not single out FASCIA (stock breaks too); the owner's answer (did the FM tracks play?) decides; the walk's L-register zeroing held until then |
+| F100, F101 | open | unchanged; with stage 2 |
