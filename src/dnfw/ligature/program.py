@@ -143,6 +143,10 @@ IDLE_SKIP = False  # RIFT v0.53: off for LIGATURE (its LFOs and patch move while
 # RIFT v0.55: the kernels' dispatch as one chain of compares into the routines (False: v0.54's call a type)
 DISPATCH_ONE = True
 
+# 2026-12-20 (HEADROOM 1-D): the sample loop's setup in one leaf (l_sinit), not in each kernel: about 1.3 KB of the
+# shared code span, the same output bit for bit (run mode unchanged). False: the setup inline in each kernel as before
+SAMPLES_LEAF = True
+
 class Layout:
     def __init__(self, fascia: FP_.Layout, tables: int, wire: int):
         self.wire = wire                      # v0.12: the WIRE area (dsp.SMP_POOL_DDR + WIRE_AREA)
@@ -243,6 +247,43 @@ class LG(OP.OG):
     def samples(self, body) -> None:
         """BODY for each of the block's 32 samples, with I4 and I0 set (the pointer words sp, yp)"""
         p, C = self.p, self.L.C
+        if SAMPLES_LEAF and not p.run:
+            # 2026-12-20 (HEADROOM 1-D, the DSP image's room): the loop's setup (sp, yp, jj, the count, then I4 and I0)
+            # in one leaf, not in each of the 28 kernels; each sample's I4 and I0 loaded at the end of the sample
+            # before (the same words, the same values: nothing between changes them). Run mode, which the DSP
+            # equals, is the loop below as before
+            def init():
+                p.iconst(0, self.L.A["ain"])
+                p.st(C["sp"], 0)
+                p.ld(0, C["ybuf"])
+                p.st(C["yp"], 0)
+                p.iconst(0, 0)
+                p.st(C["jj"], 0)
+                p.iconst(0, BLOCK)
+                p.st(C["cnt0"], 0)
+                p.ld(12, C["sp"])
+                p.seti(4, 12)
+                p.ld(12, C["yp"])
+                p.seti(0, 12)
+            p.call("l_sinit", init)
+            top = p.label("loop")
+            p.place(top)
+            body()
+            self.bump("sp", 4)
+            self.bump("yp", 4)
+            p.ld(9, C["jj"])
+            p.iconst(12, 1)
+            p.iop(9, 9, "+", 12)
+            p.st(C["jj"], 9)
+            p.ld(12, C["sp"])
+            p.seti(4, 12)
+            p.ld(12, C["yp"])
+            p.seti(0, 12)
+            p.ld(0, C["cnt0"])
+            p._step_down(0, 12)
+            p.st(C["cnt0"], 0)
+            p.jump("NE", top)
+            return
 
         def one():
             p.ld(12, C["sp"])

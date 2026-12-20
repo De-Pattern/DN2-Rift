@@ -122,7 +122,7 @@ wr_fs_slot_8.:
       R12 = 0x25c520;
       R0 = R12 + R10;
       I12 = 0xbddaf7;                        // return address - 1: wr_fs_ret_11. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_11.;
 wr_fs_ret_11.:
       R2 = PASS R0;
@@ -170,7 +170,7 @@ wr_fs_same_12.:
       R12 = 0x25c520;
       R0 = R12 + R10;
       I12 = 0xbddb54;                        // return address - 1: wr_fs_ret_14. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_14.;
 wr_fs_ret_14.:
       R2 = PASS R0;
@@ -230,7 +230,7 @@ wr_fs_fscfirst_21.:
       R12 = 0x25c568;
       R1 = R12 + R0;
       I12 = 0xbddbcd;                        // return address - 1: wr_fs_ret_29. - 1
-      JUMP 0xbf0b15;                         // -> wr_fs_sub_fpw.
+      JUMP 0xbf0971;                         // -> wr_fs_sub_fpw.
 .GLOBAL wr_fs_ret_29.;
 wr_fs_ret_29.:
       R12 = 0x78;
@@ -238,7 +238,7 @@ wr_fs_ret_29.:
       R6 = 0x3f877777;                  // 1.0583332777023315
       R5 = 0x40c00000;                  // 6.0
       I12 = 0xbddbdd;                        // return address - 1: wr_fs_ret_30. - 1
-      JUMP 0xbf0b33;                         // -> wr_fs_sub_fpo.
+      JUMP 0xbf098f;                         // -> wr_fs_sub_fpo.
 .GLOBAL wr_fs_ret_30.;
 wr_fs_ret_30.:
       R8 = LSHIFT R8 BY 4;
@@ -246,7 +246,7 @@ wr_fs_ret_30.:
       R12 = 0x25c574;
       R1 = R12 + R0;
       I12 = 0xbddbec;                        // return address - 1: wr_fs_ret_31. - 1
-      JUMP 0xbf0b15;                         // -> wr_fs_sub_fpw.
+      JUMP 0xbf0971;                         // -> wr_fs_sub_fpw.
 .GLOBAL wr_fs_ret_31.;
 wr_fs_ret_31.:
       R12 = 0x78;
@@ -254,7 +254,7 @@ wr_fs_ret_31.:
       R6 = 0x3f877777;                  // 1.0583332777023315
       R5 = 0x40c00000;                  // 6.0
       I12 = 0xbddbfc;                        // return address - 1: wr_fs_ret_32. - 1
-      JUMP 0xbf0b33;                         // -> wr_fs_sub_fpo.
+      JUMP 0xbf098f;                         // -> wr_fs_sub_fpo.
 .GLOBAL wr_fs_ret_32.;
 wr_fs_ret_32.:
       R8 = LSHIFT R8 BY 4;
@@ -262,7 +262,7 @@ wr_fs_ret_32.:
       R12 = 0x25c56e;
       R1 = R12 + R0;
       I12 = 0xbddc0b;                        // return address - 1: wr_fs_ret_33. - 1
-      JUMP 0xbf0b15;                         // -> wr_fs_sub_fpw.
+      JUMP 0xbf0971;                         // -> wr_fs_sub_fpw.
 .GLOBAL wr_fs_ret_33.;
 wr_fs_ret_33.:
       R12 = 0x64;
@@ -270,7 +270,7 @@ wr_fs_ret_33.:
       R6 = 0x3fa28f5c;                  // 1.2699999809265137
       R5 = 0x41100000;                  // 9.0
       I12 = 0xbddc1b;                        // return address - 1: wr_fs_ret_34. - 1
-      JUMP 0xbf0b33;                         // -> wr_fs_sub_fpo.
+      JUMP 0xbf098f;                         // -> wr_fs_sub_fpo.
 .GLOBAL wr_fs_ret_34.;
 wr_fs_ret_34.:
       R8 = LSHIFT R8 BY 4;
@@ -278,7 +278,7 @@ wr_fs_ret_34.:
       R12 = 0x25c57a;
       R1 = R12 + R0;
       I12 = 0xbddc2a;                        // return address - 1: wr_fs_ret_35. - 1
-      JUMP 0xbf0b15;                         // -> wr_fs_sub_fpw.
+      JUMP 0xbf0971;                         // -> wr_fs_sub_fpw.
 .GLOBAL wr_fs_ret_35.;
 wr_fs_ret_35.:
       R12 = 0x64;
@@ -286,7 +286,7 @@ wr_fs_ret_35.:
       R6 = 0x3fa28f5c;                  // 1.2699999809265137
       R5 = 0x41200000;                  // 10.0
       I12 = 0xbddc3a;                        // return address - 1: wr_fs_ret_36. - 1
-      JUMP 0xbf0b33;                         // -> wr_fs_sub_fpo.
+      JUMP 0xbf098f;                         // -> wr_fs_sub_fpo.
 .GLOBAL wr_fs_ret_36.;
 wr_fs_ret_36.:
       R8 = LSHIFT R8 BY 4;
@@ -294,7 +294,7 @@ wr_fs_ret_36.:
       R12 = 0x25c578;
       R1 = R12 + R0;
       I12 = 0xbddc49;                        // return address - 1: wr_fs_ret_37. - 1
-      JUMP 0xbf0b15;                         // -> wr_fs_sub_fpw.
+      JUMP 0xbf0971;                         // -> wr_fs_sub_fpw.
 .GLOBAL wr_fs_ret_37.;
 wr_fs_ret_37.:
       R12 = 0x64;
@@ -302,7 +302,7 @@ wr_fs_ret_37.:
       R6 = 0x3fa28f5c;                  // 1.2699999809265137
       R5 = 0x40800000;                  // 4.0
       I12 = 0xbddc59;                        // return address - 1: wr_fs_ret_38. - 1
-      JUMP 0xbf0b33;                         // -> wr_fs_sub_fpo.
+      JUMP 0xbf098f;                         // -> wr_fs_sub_fpo.
 .GLOBAL wr_fs_ret_38.;
 wr_fs_ret_38.:
       R8 = LSHIFT R8 BY 4;
@@ -310,7 +310,7 @@ wr_fs_ret_38.:
       R12 = 0x25c56c;
       R1 = R12 + R0;
       I12 = 0xbddc68;                        // return address - 1: wr_fs_ret_39. - 1
-      JUMP 0xbf0b15;                         // -> wr_fs_sub_fpw.
+      JUMP 0xbf0971;                         // -> wr_fs_sub_fpw.
 .GLOBAL wr_fs_ret_39.;
 wr_fs_ret_39.:
       R12 = 0x64;
@@ -318,7 +318,7 @@ wr_fs_ret_39.:
       R6 = 0x3fa28f5c;                  // 1.2699999809265137
       R5 = 0x40800000;                  // 4.0
       I12 = 0xbddc78;                        // return address - 1: wr_fs_ret_40. - 1
-      JUMP 0xbf0b33;                         // -> wr_fs_sub_fpo.
+      JUMP 0xbf098f;                         // -> wr_fs_sub_fpo.
 .GLOBAL wr_fs_ret_40.;
 wr_fs_ret_40.:
       R8 = LSHIFT R8 BY 4;
@@ -326,7 +326,7 @@ wr_fs_ret_40.:
       R12 = 0x25c598;
       R1 = R12 + R0;
       I12 = 0xbddc87;                        // return address - 1: wr_fs_ret_41. - 1
-      JUMP 0xbf0b15;                         // -> wr_fs_sub_fpw.
+      JUMP 0xbf0971;                         // -> wr_fs_sub_fpw.
 .GLOBAL wr_fs_ret_41.;
 wr_fs_ret_41.:
       R12 = 0x1;
@@ -336,7 +336,7 @@ wr_fs_ret_41.:
       R12 = 0x25c59a;
       R1 = R12 + R0;
       I12 = 0xbddc9a;                        // return address - 1: wr_fs_ret_42. - 1
-      JUMP 0xbf0b15;                         // -> wr_fs_sub_fpw.
+      JUMP 0xbf0971;                         // -> wr_fs_sub_fpw.
 .GLOBAL wr_fs_ret_42.;
 wr_fs_ret_42.:
       R12 = 0x1;
@@ -346,7 +346,7 @@ wr_fs_ret_42.:
       R12 = 0x25c58c;
       R1 = R12 + R0;
       I12 = 0xbddcad;                        // return address - 1: wr_fs_ret_43. - 1
-      JUMP 0xbf0b15;                         // -> wr_fs_sub_fpw.
+      JUMP 0xbf0971;                         // -> wr_fs_sub_fpw.
 .GLOBAL wr_fs_ret_43.;
 wr_fs_ret_43.:
       R12 = 0x1;
@@ -356,7 +356,7 @@ wr_fs_ret_43.:
       R12 = 0x25c5b2;
       R1 = R12 + R0;
       I12 = 0xbddcc0;                        // return address - 1: wr_fs_ret_44. - 1
-      JUMP 0xbf0b15;                         // -> wr_fs_sub_fpw.
+      JUMP 0xbf0971;                         // -> wr_fs_sub_fpw.
 .GLOBAL wr_fs_ret_44.;
 wr_fs_ret_44.:
       R12 = 0x1;
@@ -366,7 +366,7 @@ wr_fs_ret_44.:
       R12 = 0x25c596;
       R1 = R12 + R0;
       I12 = 0xbddcd3;                        // return address - 1: wr_fs_ret_45. - 1
-      JUMP 0xbf0b15;                         // -> wr_fs_sub_fpw.
+      JUMP 0xbf0971;                         // -> wr_fs_sub_fpw.
 .GLOBAL wr_fs_ret_45.;
 wr_fs_ret_45.:
       R12 = 0x1;
@@ -376,7 +376,7 @@ wr_fs_ret_45.:
       R12 = 0x25c5a8;
       R1 = R12 + R0;
       I12 = 0xbddce6;                        // return address - 1: wr_fs_ret_46. - 1
-      JUMP 0xbf0b15;                         // -> wr_fs_sub_fpw.
+      JUMP 0xbf0971;                         // -> wr_fs_sub_fpw.
 .GLOBAL wr_fs_ret_46.;
 wr_fs_ret_46.:
       R12 = 0x1;
@@ -431,7 +431,7 @@ wr_fs_else_47.:
 .GLOBAL wr_fs_else_49.;
 wr_fs_else_49.:
       I12 = 0xbddd52;                        // return address - 1: wr_fs_ret_50. - 1
-      JUMP 0xbf0b46;                         // -> wr_fs_sub_gbefore2.
+      JUMP 0xbf09a2;                         // -> wr_fs_sub_gbefore2.
 .GLOBAL wr_fs_ret_50.;
 wr_fs_ret_50.:
       R11 = DM(0x2de0f0);
@@ -501,7 +501,7 @@ wr_fs_else_53.:
       R12 = 0x25c4c0;
       R0 = R12 + R10;
       I12 = 0xbddddc;                        // return address - 1: wr_fs_ret_54. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_54.;
 wr_fs_ret_54.:
       R4 = PASS R0;
@@ -518,7 +518,7 @@ wr_fs_ret_54.:
       R12 = 0x25c48e;
       R0 = R12 + R10;
       I12 = 0xbdddfb;                        // return address - 1: wr_fs_ret_55. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_55.;
 wr_fs_ret_55.:
       R8 = PASS R0;
@@ -1053,7 +1053,7 @@ wr_fs_fi_90.:
 .GLOBAL wr_fs_fi_69.;
 wr_fs_fi_69.:
       I12 = 0xbde1a8;                        // return address - 1: wr_fs_ret_92. - 1
-      JUMP 0xbf0da6;                         // -> wr_fs_sub_gafters.
+      JUMP 0xbf0c02;                         // -> wr_fs_sub_gafters.
 .GLOBAL wr_fs_ret_92.;
 wr_fs_ret_92.:
       JUMP 0xbe0581;                         // -> wr_fs_next_9.
@@ -1067,7 +1067,7 @@ wr_fs_organ_15.:
       DM(0x2de0e8) = R13;
       R13 = 0x7530;
       I12 = 0xbde1c2;                        // return address - 1: wr_fs_ret_93. - 1
-      JUMP 0xbf0b46;                         // -> wr_fs_sub_gbefore2.
+      JUMP 0xbf09a2;                         // -> wr_fs_sub_gbefore2.
 .GLOBAL wr_fs_ret_93.;
 wr_fs_ret_93.:
       R11 = DM(0x2de0f0);
@@ -1143,7 +1143,7 @@ wr_fs_else_96.:
       R12 = 0x25c48e;
       R0 = R12 + R10;
       I12 = 0xbde254;                        // return address - 1: wr_fs_ret_98. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_98.;
 wr_fs_ret_98.:
       R8 = PASS R0;
@@ -1200,7 +1200,7 @@ wr_fs_else_102.:
       R12 = 0x25c4c0;
       R0 = R12 + R10;
       I12 = 0xbde2b5;                        // return address - 1: wr_fs_ret_104. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_104.;
 wr_fs_ret_104.:
       R4 = PASS R0;
@@ -1233,7 +1233,7 @@ wr_fs_else_103.:
       R12 = 0x25c568;
       R0 = R12 + R10;
       I12 = 0xbde2f4;                        // return address - 1: wr_fs_ret_106. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_106.;
 wr_fs_ret_106.:
       R4 = PASS R0;
@@ -1261,7 +1261,7 @@ wr_fs_ret_106.:
       R12 = 0x25c570;
       R0 = R12 + R10;
       I12 = 0xbde32f;                        // return address - 1: wr_fs_ret_107. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_107.;
 wr_fs_ret_107.:
       R4 = PASS R0;
@@ -1276,7 +1276,7 @@ wr_fs_ret_107.:
       R12 = 0x25c57c;
       R0 = R12 + R10;
       I12 = 0xbde34e;                        // return address - 1: wr_fs_ret_108. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_108.;
 wr_fs_ret_108.:
       R4 = PASS R0;
@@ -1291,7 +1291,7 @@ wr_fs_ret_108.:
       R12 = 0x25c586;
       R0 = R12 + R10;
       I12 = 0xbde36d;                        // return address - 1: wr_fs_ret_109. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_109.;
 wr_fs_ret_109.:
       R4 = PASS R0;
@@ -1306,7 +1306,7 @@ wr_fs_ret_109.:
       R12 = 0x25c584;
       R0 = R12 + R10;
       I12 = 0xbde38c;                        // return address - 1: wr_fs_ret_110. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_110.;
 wr_fs_ret_110.:
       R4 = PASS R0;
@@ -1321,7 +1321,7 @@ wr_fs_ret_110.:
       R12 = 0x25c580;
       R0 = R12 + R10;
       I12 = 0xbde3ab;                        // return address - 1: wr_fs_ret_111. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_111.;
 wr_fs_ret_111.:
       R4 = PASS R0;
@@ -1336,7 +1336,7 @@ wr_fs_ret_111.:
       R12 = 0x25c588;
       R0 = R12 + R10;
       I12 = 0xbde3ca;                        // return address - 1: wr_fs_ret_112. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_112.;
 wr_fs_ret_112.:
       R4 = PASS R0;
@@ -1351,7 +1351,7 @@ wr_fs_ret_112.:
       R12 = 0x25c58e;
       R0 = R12 + R10;
       I12 = 0xbde3e9;                        // return address - 1: wr_fs_ret_113. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_113.;
 wr_fs_ret_113.:
       R4 = PASS R0;
@@ -1366,7 +1366,7 @@ wr_fs_ret_113.:
       R12 = 0x25c58a;
       R0 = R12 + R10;
       I12 = 0xbde408;                        // return address - 1: wr_fs_ret_114. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_114.;
 wr_fs_ret_114.:
       R4 = PASS R0;
@@ -1381,7 +1381,7 @@ wr_fs_ret_114.:
       R12 = 0x25c592;
       R0 = R12 + R10;
       I12 = 0xbde427;                        // return address - 1: wr_fs_ret_115. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_115.;
 wr_fs_ret_115.:
       R4 = PASS R0;
@@ -1396,7 +1396,7 @@ wr_fs_ret_115.:
       R12 = 0x25c58c;
       R0 = R12 + R10;
       I12 = 0xbde446;                        // return address - 1: wr_fs_ret_116. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_116.;
 wr_fs_ret_116.:
       R4 = PASS R0;
@@ -1411,7 +1411,7 @@ wr_fs_ret_116.:
       R12 = 0x25c5a8;
       R0 = R12 + R10;
       I12 = 0xbde465;                        // return address - 1: wr_fs_ret_117. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_117.;
 wr_fs_ret_117.:
       R4 = PASS R0;
@@ -1426,7 +1426,7 @@ wr_fs_ret_117.:
       R12 = 0x25c5aa;
       R0 = R12 + R10;
       I12 = 0xbde484;                        // return address - 1: wr_fs_ret_118. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_118.;
 wr_fs_ret_118.:
       R4 = PASS R0;
@@ -1441,7 +1441,7 @@ wr_fs_ret_118.:
       R12 = 0x25c5ac;
       R0 = R12 + R10;
       I12 = 0xbde4a3;                        // return address - 1: wr_fs_ret_119. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_119.;
 wr_fs_ret_119.:
       R4 = PASS R0;
@@ -1456,7 +1456,7 @@ wr_fs_ret_119.:
       R12 = 0x25c598;
       R0 = R12 + R10;
       I12 = 0xbde4c2;                        // return address - 1: wr_fs_ret_120. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_120.;
 wr_fs_ret_120.:
       R4 = PASS R0;
@@ -1471,7 +1471,7 @@ wr_fs_ret_120.:
       R12 = 0x25c59a;
       R0 = R12 + R10;
       I12 = 0xbde4e1;                        // return address - 1: wr_fs_ret_121. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_121.;
 wr_fs_ret_121.:
       R4 = PASS R0;
@@ -1486,7 +1486,7 @@ wr_fs_ret_121.:
       R12 = 0x25c59c;
       R0 = R12 + R10;
       I12 = 0xbde500;                        // return address - 1: wr_fs_ret_122. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_122.;
 wr_fs_ret_122.:
       R4 = PASS R0;
@@ -1501,7 +1501,7 @@ wr_fs_ret_122.:
       R12 = 0x25c59e;
       R0 = R12 + R10;
       I12 = 0xbde51f;                        // return address - 1: wr_fs_ret_123. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_123.;
 wr_fs_ret_123.:
       R4 = PASS R0;
@@ -1516,7 +1516,7 @@ wr_fs_ret_123.:
       R12 = 0x25c574;
       R0 = R12 + R10;
       I12 = 0xbde53e;                        // return address - 1: wr_fs_ret_124. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_124.;
 wr_fs_ret_124.:
       R4 = PASS R0;
@@ -1537,7 +1537,7 @@ wr_fs_ret_124.:
       R12 = 0x25c594;
       R0 = R12 + R10;
       I12 = 0xbde569;                        // return address - 1: wr_fs_ret_125. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_125.;
 wr_fs_ret_125.:
       R4 = PASS R0;
@@ -1552,7 +1552,7 @@ wr_fs_ret_125.:
       R12 = 0x25c5a0;
       R0 = R12 + R10;
       I12 = 0xbde588;                        // return address - 1: wr_fs_ret_126. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_126.;
 wr_fs_ret_126.:
       R4 = PASS R0;
@@ -1567,7 +1567,7 @@ wr_fs_ret_126.:
       R12 = 0x25c5a2;
       R0 = R12 + R10;
       I12 = 0xbde5a7;                        // return address - 1: wr_fs_ret_127. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_127.;
 wr_fs_ret_127.:
       R4 = PASS R0;
@@ -1582,7 +1582,7 @@ wr_fs_ret_127.:
       R12 = 0x25c5a4;
       R0 = R12 + R10;
       I12 = 0xbde5c6;                        // return address - 1: wr_fs_ret_128. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_128.;
 wr_fs_ret_128.:
       R4 = PASS R0;
@@ -1597,7 +1597,7 @@ wr_fs_ret_128.:
       R12 = 0x25c5a6;
       R0 = R12 + R10;
       I12 = 0xbde5e5;                        // return address - 1: wr_fs_ret_129. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_129.;
 wr_fs_ret_129.:
       R4 = PASS R0;
@@ -1612,7 +1612,7 @@ wr_fs_ret_129.:
       R12 = 0x25c596;
       R0 = R12 + R10;
       I12 = 0xbde604;                        // return address - 1: wr_fs_ret_130. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_130.;
 wr_fs_ret_130.:
       R4 = PASS R0;
@@ -1627,7 +1627,7 @@ wr_fs_ret_130.:
       R12 = 0x25c56e;
       R0 = R12 + R10;
       I12 = 0xbde623;                        // return address - 1: wr_fs_ret_131. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_131.;
 wr_fs_ret_131.:
       R4 = PASS R0;
@@ -1648,7 +1648,7 @@ wr_fs_ret_131.:
       R12 = 0x25c57a;
       R0 = R12 + R10;
       I12 = 0xbde64e;                        // return address - 1: wr_fs_ret_132. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_132.;
 wr_fs_ret_132.:
       R4 = PASS R0;
@@ -1669,7 +1669,7 @@ wr_fs_ret_132.:
       R12 = 0x25c578;
       R0 = R12 + R10;
       I12 = 0xbde679;                        // return address - 1: wr_fs_ret_133. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_133.;
 wr_fs_ret_133.:
       R4 = PASS R0;
@@ -1690,7 +1690,7 @@ wr_fs_ret_133.:
       R12 = 0x25c56c;
       R0 = R12 + R10;
       I12 = 0xbde6a4;                        // return address - 1: wr_fs_ret_134. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_134.;
 wr_fs_ret_134.:
       R4 = PASS R0;
@@ -1711,7 +1711,7 @@ wr_fs_ret_134.:
       R12 = 0x25c5b0;
       R0 = R12 + R10;
       I12 = 0xbde6cf;                        // return address - 1: wr_fs_ret_135. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_135.;
 wr_fs_ret_135.:
       R4 = PASS R0;
@@ -1726,7 +1726,7 @@ wr_fs_ret_135.:
       R12 = 0x25c5b2;
       R0 = R12 + R10;
       I12 = 0xbde6ee;                        // return address - 1: wr_fs_ret_136. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_136.;
 wr_fs_ret_136.:
       R4 = PASS R0;
@@ -1741,7 +1741,7 @@ wr_fs_ret_136.:
       R12 = 0x25c5b4;
       R0 = R12 + R10;
       I12 = 0xbde70d;                        // return address - 1: wr_fs_ret_137. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_137.;
 wr_fs_ret_137.:
       R4 = PASS R0;
@@ -1943,7 +1943,7 @@ wr_fs_else_159.:
       R1 = 0x3daaaaab;                  // 0.0833333358168602
       F0 = F0 * F1;
       I12 = 0xbde86b;                        // return address - 1: wr_fs_ret_160. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
 .GLOBAL wr_fs_ret_160.;
 wr_fs_ret_160.:
       R1 = 0x43dc0000;                  // 440.0
@@ -2042,7 +2042,7 @@ wr_fs_else_162.:
       R0 = DM(52, I5);                  // 1.0
       DM(8, I2) = R0;
       I12 = 0xbde92c;                        // return address - 1: wr_fs_ret_163. - 1
-      JUMP 0xbf1069;                         // -> wr_fs_sub_obi.
+      JUMP 0xbf0ec5;                         // -> wr_fs_sub_obi.
 .GLOBAL wr_fs_ret_163.;
 wr_fs_ret_163.:
       R1 = DM(54, I5);                  // 0.5
@@ -2052,7 +2052,7 @@ wr_fs_ret_163.:
       F0 = F1 * F0;
       DM(23, I2) = R0;
       I12 = 0xbde93d;                        // return address - 1: wr_fs_ret_164. - 1
-      JUMP 0xbf1069;                         // -> wr_fs_sub_obi.
+      JUMP 0xbf0ec5;                         // -> wr_fs_sub_obi.
 .GLOBAL wr_fs_ret_164.;
 wr_fs_ret_164.:
       R1 = DM(214, I5);
@@ -2061,7 +2061,7 @@ wr_fs_ret_164.:
       F0 = F1 * F0;
       DM(31, I2) = R0;
       I12 = 0xbde94d;                        // return address - 1: wr_fs_ret_165. - 1
-      JUMP 0xbf1069;                         // -> wr_fs_sub_obi.
+      JUMP 0xbf0ec5;                         // -> wr_fs_sub_obi.
 .GLOBAL wr_fs_ret_165.;
 wr_fs_ret_165.:
       R1 = DM(54, I5);                  // 0.5
@@ -2069,7 +2069,7 @@ wr_fs_ret_165.:
       F0 = F0 + F1;
       DM(15, I2) = R0;
       I12 = 0xbde959;                        // return address - 1: wr_fs_ret_166. - 1
-      JUMP 0xbf1069;                         // -> wr_fs_sub_obi.
+      JUMP 0xbf0ec5;                         // -> wr_fs_sub_obi.
 .GLOBAL wr_fs_ret_166.;
 wr_fs_ret_166.:
       R1 = DM(54, I5);                  // 0.5
@@ -2079,7 +2079,7 @@ wr_fs_ret_166.:
       F0 = F1 * F0;
       DM(24, I2) = R0;
       I12 = 0xbde96a;                        // return address - 1: wr_fs_ret_167. - 1
-      JUMP 0xbf1069;                         // -> wr_fs_sub_obi.
+      JUMP 0xbf0ec5;                         // -> wr_fs_sub_obi.
 .GLOBAL wr_fs_ret_167.;
 wr_fs_ret_167.:
       R1 = DM(214, I5);
@@ -2088,7 +2088,7 @@ wr_fs_ret_167.:
       F0 = F1 * F0;
       DM(32, I2) = R0;
       I12 = 0xbde97a;                        // return address - 1: wr_fs_ret_168. - 1
-      JUMP 0xbf1069;                         // -> wr_fs_sub_obi.
+      JUMP 0xbf0ec5;                         // -> wr_fs_sub_obi.
 .GLOBAL wr_fs_ret_168.;
 wr_fs_ret_168.:
       R1 = DM(54, I5);                  // 0.5
@@ -2096,7 +2096,7 @@ wr_fs_ret_168.:
       F0 = F0 + F1;
       DM(16, I2) = R0;
       I12 = 0xbde986;                        // return address - 1: wr_fs_ret_169. - 1
-      JUMP 0xbf1069;                         // -> wr_fs_sub_obi.
+      JUMP 0xbf0ec5;                         // -> wr_fs_sub_obi.
 .GLOBAL wr_fs_ret_169.;
 wr_fs_ret_169.:
       R1 = DM(54, I5);                  // 0.5
@@ -2106,7 +2106,7 @@ wr_fs_ret_169.:
       F0 = F1 * F0;
       DM(25, I2) = R0;
       I12 = 0xbde997;                        // return address - 1: wr_fs_ret_170. - 1
-      JUMP 0xbf1069;                         // -> wr_fs_sub_obi.
+      JUMP 0xbf0ec5;                         // -> wr_fs_sub_obi.
 .GLOBAL wr_fs_ret_170.;
 wr_fs_ret_170.:
       R1 = DM(214, I5);
@@ -2115,7 +2115,7 @@ wr_fs_ret_170.:
       F0 = F1 * F0;
       DM(33, I2) = R0;
       I12 = 0xbde9a7;                        // return address - 1: wr_fs_ret_171. - 1
-      JUMP 0xbf1069;                         // -> wr_fs_sub_obi.
+      JUMP 0xbf0ec5;                         // -> wr_fs_sub_obi.
 .GLOBAL wr_fs_ret_171.;
 wr_fs_ret_171.:
       R1 = DM(54, I5);                  // 0.5
@@ -2123,7 +2123,7 @@ wr_fs_ret_171.:
       F0 = F0 + F1;
       DM(17, I2) = R0;
       I12 = 0xbde9b3;                        // return address - 1: wr_fs_ret_172. - 1
-      JUMP 0xbf1069;                         // -> wr_fs_sub_obi.
+      JUMP 0xbf0ec5;                         // -> wr_fs_sub_obi.
 .GLOBAL wr_fs_ret_172.;
 wr_fs_ret_172.:
       R1 = DM(54, I5);                  // 0.5
@@ -2133,7 +2133,7 @@ wr_fs_ret_172.:
       F0 = F1 * F0;
       DM(26, I2) = R0;
       I12 = 0xbde9c4;                        // return address - 1: wr_fs_ret_173. - 1
-      JUMP 0xbf1069;                         // -> wr_fs_sub_obi.
+      JUMP 0xbf0ec5;                         // -> wr_fs_sub_obi.
 .GLOBAL wr_fs_ret_173.;
 wr_fs_ret_173.:
       R1 = DM(214, I5);
@@ -2142,7 +2142,7 @@ wr_fs_ret_173.:
       F0 = F1 * F0;
       DM(34, I2) = R0;
       I12 = 0xbde9d4;                        // return address - 1: wr_fs_ret_174. - 1
-      JUMP 0xbf1069;                         // -> wr_fs_sub_obi.
+      JUMP 0xbf0ec5;                         // -> wr_fs_sub_obi.
 .GLOBAL wr_fs_ret_174.;
 wr_fs_ret_174.:
       R1 = DM(54, I5);                  // 0.5
@@ -2150,7 +2150,7 @@ wr_fs_ret_174.:
       F0 = F0 + F1;
       DM(18, I2) = R0;
       I12 = 0xbde9e0;                        // return address - 1: wr_fs_ret_175. - 1
-      JUMP 0xbf1069;                         // -> wr_fs_sub_obi.
+      JUMP 0xbf0ec5;                         // -> wr_fs_sub_obi.
 .GLOBAL wr_fs_ret_175.;
 wr_fs_ret_175.:
       R1 = DM(54, I5);                  // 0.5
@@ -2160,7 +2160,7 @@ wr_fs_ret_175.:
       F0 = F1 * F0;
       DM(27, I2) = R0;
       I12 = 0xbde9f1;                        // return address - 1: wr_fs_ret_176. - 1
-      JUMP 0xbf1069;                         // -> wr_fs_sub_obi.
+      JUMP 0xbf0ec5;                         // -> wr_fs_sub_obi.
 .GLOBAL wr_fs_ret_176.;
 wr_fs_ret_176.:
       R1 = DM(214, I5);
@@ -2169,7 +2169,7 @@ wr_fs_ret_176.:
       F0 = F1 * F0;
       DM(35, I2) = R0;
       I12 = 0xbdea01;                        // return address - 1: wr_fs_ret_177. - 1
-      JUMP 0xbf1069;                         // -> wr_fs_sub_obi.
+      JUMP 0xbf0ec5;                         // -> wr_fs_sub_obi.
 .GLOBAL wr_fs_ret_177.;
 wr_fs_ret_177.:
       R1 = DM(54, I5);                  // 0.5
@@ -2177,7 +2177,7 @@ wr_fs_ret_177.:
       F0 = F0 + F1;
       DM(19, I2) = R0;
       I12 = 0xbdea0d;                        // return address - 1: wr_fs_ret_178. - 1
-      JUMP 0xbf1069;                         // -> wr_fs_sub_obi.
+      JUMP 0xbf0ec5;                         // -> wr_fs_sub_obi.
 .GLOBAL wr_fs_ret_178.;
 wr_fs_ret_178.:
       R1 = DM(54, I5);                  // 0.5
@@ -2187,7 +2187,7 @@ wr_fs_ret_178.:
       F0 = F1 * F0;
       DM(28, I2) = R0;
       I12 = 0xbdea1e;                        // return address - 1: wr_fs_ret_179. - 1
-      JUMP 0xbf1069;                         // -> wr_fs_sub_obi.
+      JUMP 0xbf0ec5;                         // -> wr_fs_sub_obi.
 .GLOBAL wr_fs_ret_179.;
 wr_fs_ret_179.:
       R1 = DM(214, I5);
@@ -2196,7 +2196,7 @@ wr_fs_ret_179.:
       F0 = F1 * F0;
       DM(36, I2) = R0;
       I12 = 0xbdea2e;                        // return address - 1: wr_fs_ret_180. - 1
-      JUMP 0xbf1069;                         // -> wr_fs_sub_obi.
+      JUMP 0xbf0ec5;                         // -> wr_fs_sub_obi.
 .GLOBAL wr_fs_ret_180.;
 wr_fs_ret_180.:
       R1 = DM(54, I5);                  // 0.5
@@ -2204,7 +2204,7 @@ wr_fs_ret_180.:
       F0 = F0 + F1;
       DM(20, I2) = R0;
       I12 = 0xbdea3a;                        // return address - 1: wr_fs_ret_181. - 1
-      JUMP 0xbf1069;                         // -> wr_fs_sub_obi.
+      JUMP 0xbf0ec5;                         // -> wr_fs_sub_obi.
 .GLOBAL wr_fs_ret_181.;
 wr_fs_ret_181.:
       R1 = DM(54, I5);                  // 0.5
@@ -2214,7 +2214,7 @@ wr_fs_ret_181.:
       F0 = F1 * F0;
       DM(29, I2) = R0;
       I12 = 0xbdea4b;                        // return address - 1: wr_fs_ret_182. - 1
-      JUMP 0xbf1069;                         // -> wr_fs_sub_obi.
+      JUMP 0xbf0ec5;                         // -> wr_fs_sub_obi.
 .GLOBAL wr_fs_ret_182.;
 wr_fs_ret_182.:
       R1 = DM(214, I5);
@@ -2223,7 +2223,7 @@ wr_fs_ret_182.:
       F0 = F1 * F0;
       DM(37, I2) = R0;
       I12 = 0xbdea5b;                        // return address - 1: wr_fs_ret_183. - 1
-      JUMP 0xbf1069;                         // -> wr_fs_sub_obi.
+      JUMP 0xbf0ec5;                         // -> wr_fs_sub_obi.
 .GLOBAL wr_fs_ret_183.;
 wr_fs_ret_183.:
       R1 = DM(54, I5);                  // 0.5
@@ -2231,7 +2231,7 @@ wr_fs_ret_183.:
       F0 = F0 + F1;
       DM(21, I2) = R0;
       I12 = 0xbdea67;                        // return address - 1: wr_fs_ret_184. - 1
-      JUMP 0xbf1069;                         // -> wr_fs_sub_obi.
+      JUMP 0xbf0ec5;                         // -> wr_fs_sub_obi.
 .GLOBAL wr_fs_ret_184.;
 wr_fs_ret_184.:
       R1 = DM(54, I5);                  // 0.5
@@ -2241,7 +2241,7 @@ wr_fs_ret_184.:
       F0 = F1 * F0;
       DM(30, I2) = R0;
       I12 = 0xbdea78;                        // return address - 1: wr_fs_ret_185. - 1
-      JUMP 0xbf1069;                         // -> wr_fs_sub_obi.
+      JUMP 0xbf0ec5;                         // -> wr_fs_sub_obi.
 .GLOBAL wr_fs_ret_185.;
 wr_fs_ret_185.:
       R1 = DM(214, I5);
@@ -2250,7 +2250,7 @@ wr_fs_ret_185.:
       F0 = F1 * F0;
       DM(38, I2) = R0;
       I12 = 0xbdea88;                        // return address - 1: wr_fs_ret_186. - 1
-      JUMP 0xbf1069;                         // -> wr_fs_sub_obi.
+      JUMP 0xbf0ec5;                         // -> wr_fs_sub_obi.
 .GLOBAL wr_fs_ret_186.;
 wr_fs_ret_186.:
       R1 = DM(54, I5);                  // 0.5
@@ -2341,7 +2341,7 @@ wr_fs_fi_193.:
 .GLOBAL wr_fs_fi_157.;
 wr_fs_fi_157.:
       I12 = 0xbdeb15;                        // return address - 1: wr_fs_ret_195. - 1
-      JUMP 0xbf0da6;                         // -> wr_fs_sub_gafters.
+      JUMP 0xbf0c02;                         // -> wr_fs_sub_gafters.
 .GLOBAL wr_fs_ret_195.;
 wr_fs_ret_195.:
       JUMP 0xbe0581;                         // -> wr_fs_next_9.
@@ -2370,7 +2370,7 @@ wr_fs_silt_16.:
 .GLOBAL wr_fs_else_196.;
 wr_fs_else_196.:
       I12 = 0xbdeb4f;                        // return address - 1: wr_fs_ret_197. - 1
-      JUMP 0xbf0b46;                         // -> wr_fs_sub_gbefore2.
+      JUMP 0xbf09a2;                         // -> wr_fs_sub_gbefore2.
 .GLOBAL wr_fs_ret_197.;
 wr_fs_ret_197.:
       R11 = DM(0x2de0f0);
@@ -2416,7 +2416,7 @@ wr_fs_else_198.:
       R12 = 0x25c48e;
       R0 = R12 + R10;
       I12 = 0xbdebb1;                        // return address - 1: wr_fs_ret_199. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_199.;
 wr_fs_ret_199.:
       R8 = PASS R0;
@@ -2452,7 +2452,7 @@ wr_fs_vloop_200.:
       R12 = 0x25c48c;
       R0 = R12 + R10;
       I12 = 0xbdebff;                        // return address - 1: wr_fs_ret_201. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_201.;
 wr_fs_ret_201.:
       R4 = PASS R0;
@@ -2505,7 +2505,7 @@ wr_fs_else_203.:
       R12 = 0x25c566;
       R0 = R12 + R10;
       I12 = 0xbdec67;                        // return address - 1: wr_fs_ret_204. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_204.;
 wr_fs_ret_204.:
       R4 = PASS R0;
@@ -2594,7 +2594,7 @@ wr_fs_else_208.:
       R12 = 0x25c4c0;
       R0 = R12 + R10;
       I12 = 0xbded0c;                        // return address - 1: wr_fs_ret_210. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_210.;
 wr_fs_ret_210.:
       R4 = PASS R0;
@@ -2830,7 +2830,7 @@ wr_fs_fi_226.:
       R0 = R1 - R0;
       DM(0, I2) = R0;
       I12 = 0xbdee8f;                        // return address - 1: wr_fs_ret_238. - 1
-      JUMP 0xbf0da6;                         // -> wr_fs_sub_gafters.
+      JUMP 0xbf0c02;                         // -> wr_fs_sub_gafters.
 .GLOBAL wr_fs_ret_238.;
 wr_fs_ret_238.:
       JUMP 0xbe0581;                         // -> wr_fs_next_9.
@@ -2844,7 +2844,7 @@ wr_fs_lig_17.:
       DM(0x2de0e8) = R13;
       R13 = 0xabe0;
       I12 = 0xbdeeaa;                        // return address - 1: wr_fs_ret_239. - 1
-      JUMP 0xbf0b46;                         // -> wr_fs_sub_gbefore2.
+      JUMP 0xbf09a2;                         // -> wr_fs_sub_gbefore2.
 .GLOBAL wr_fs_ret_239.;
 wr_fs_ret_239.:
       R11 = DM(0x2de0f0);
@@ -2883,7 +2883,7 @@ wr_fs_else_240.:
       R12 = 0x25c48e;
       R0 = R12 + R10;
       I12 = 0xbdeefa;                        // return address - 1: wr_fs_ret_241. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_241.;
 wr_fs_ret_241.:
       R8 = PASS R0;
@@ -2919,7 +2919,7 @@ wr_fs_vloop_242.:
       R12 = 0x25c48c;
       R0 = R12 + R10;
       I12 = 0xbdef48;                        // return address - 1: wr_fs_ret_243. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_243.;
 wr_fs_ret_243.:
       R4 = PASS R0;
@@ -3024,7 +3024,7 @@ wr_fs_else_249.:
       R1 = 0x41100000;                  // 9.0
       F0 = F0 * F1;
       I12 = 0xbdf007;                        // return address - 1: wr_fs_ret_250. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
 .GLOBAL wr_fs_ret_250.;
 wr_fs_ret_250.:
       R1 = 0x3d4ccccd;                  // 0.05000000074505806
@@ -3100,7 +3100,7 @@ wr_fs_fi_254.:
       R1 = 0x41100000;                  // 9.0
       F0 = F0 * F1;
       I12 = 0xbdf079;                        // return address - 1: wr_fs_ret_258. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
 .GLOBAL wr_fs_ret_258.;
 wr_fs_ret_258.:
       R1 = 0x3d4ccccd;                  // 0.05000000074505806
@@ -3185,7 +3185,7 @@ wr_fs_fi_262.:
       R12 = 0x25c4c0;
       R0 = R12 + R10;
       I12 = 0xbdf100;                        // return address - 1: wr_fs_ret_267. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_267.;
 wr_fs_ret_267.:
       R4 = PASS R0;
@@ -3264,7 +3264,7 @@ wr_fs_rret_274.:
 .GLOBAL wr_fs_fi_273.;
 wr_fs_fi_273.:
       I12 = 0xbdf17b;                        // return address - 1: wr_fs_ret_275. - 1
-      JUMP 0xbf0da6;                         // -> wr_fs_sub_gafters.
+      JUMP 0xbf0c02;                         // -> wr_fs_sub_gafters.
 .GLOBAL wr_fs_ret_275.;
 wr_fs_ret_275.:
       JUMP 0xbe0581;                         // -> wr_fs_next_9.
@@ -3278,7 +3278,7 @@ wr_fs_res_18.:
       DM(0x2de0e8) = R13;
       R13 = 0xcf08;
       I12 = 0xbdf196;                        // return address - 1: wr_fs_ret_276. - 1
-      JUMP 0xbf0b46;                         // -> wr_fs_sub_gbefore2.
+      JUMP 0xbf09a2;                         // -> wr_fs_sub_gbefore2.
 .GLOBAL wr_fs_ret_276.;
 wr_fs_ret_276.:
       R10 = PASS R10;
@@ -3292,7 +3292,7 @@ wr_fs_ret_276.:
       R12 = 0x25c568;
       R0 = R12 + R11;
       I12 = 0xbdf1b4;                        // return address - 1: wr_fs_ret_278. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_278.;
 wr_fs_ret_278.:
       R4 = PASS R0;
@@ -3337,7 +3337,7 @@ wr_fs_else_283.:
       R12 = 0x25c58e;
       R0 = R12 + R11;
       I12 = 0xbdf1ff;                        // return address - 1: wr_fs_ret_286. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_286.;
 wr_fs_ret_286.:
       R13 = PASS R0;
@@ -3361,7 +3361,7 @@ wr_fs_else_284.:
       R12 = 0x25c580;
       R0 = R12 + R11;
       I12 = 0xbdf223;                        // return address - 1: wr_fs_ret_290. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_290.;
 wr_fs_ret_290.:
       R13 = PASS R0;
@@ -3385,7 +3385,7 @@ wr_fs_else_288.:
       R12 = 0x25c58e;
       R0 = R12 + R11;
       I12 = 0xbdf247;                        // return address - 1: wr_fs_ret_294. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_294.;
 wr_fs_ret_294.:
       R13 = PASS R0;
@@ -3404,7 +3404,7 @@ wr_fs_else_292.:
       R12 = 0x25c5b2;
       R0 = R12 + R11;
       I12 = 0xbdf262;                        // return address - 1: wr_fs_ret_296. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_296.;
 wr_fs_ret_296.:
       R13 = PASS R0;
@@ -3416,7 +3416,7 @@ wr_fs_ret_296.:
       R12 = 0x25c596;
       R0 = R12 + R11;
       I12 = 0xbdf27b;                        // return address - 1: wr_fs_ret_297. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_297.;
 wr_fs_ret_297.:
       R13 = PASS R0;
@@ -3428,7 +3428,7 @@ wr_fs_ret_297.:
       R12 = 0x25c58e;
       R0 = R12 + R11;
       I12 = 0xbdf294;                        // return address - 1: wr_fs_ret_298. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_298.;
 wr_fs_ret_298.:
       R13 = PASS R0;
@@ -3440,7 +3440,7 @@ wr_fs_ret_298.:
       R12 = 0x25c574;
       R0 = R12 + R11;
       I12 = 0xbdf2ad;                        // return address - 1: wr_fs_ret_299. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_299.;
 wr_fs_ret_299.:
       R13 = PASS R0;
@@ -3452,7 +3452,7 @@ wr_fs_ret_299.:
       R12 = 0x25c580;
       R0 = R12 + R11;
       I12 = 0xbdf2c6;                        // return address - 1: wr_fs_ret_300. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_300.;
 wr_fs_ret_300.:
       R13 = PASS R0;
@@ -3545,7 +3545,7 @@ wr_fs_else_307.:
       R12 = 0x25c48e;
       R0 = R12 + R10;
       I12 = 0xbdf36f;                        // return address - 1: wr_fs_ret_308. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_308.;
 wr_fs_ret_308.:
       R8 = PASS R0;
@@ -3557,7 +3557,7 @@ wr_fs_ret_308.:
       R12 = 0x25c4c0;
       R0 = R12 + R10;
       I12 = 0xbdf386;                        // return address - 1: wr_fs_ret_309. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_309.;
 wr_fs_ret_309.:
       R8 = PASS R0;
@@ -3631,7 +3631,7 @@ wr_fs_loop_314.:
       R12 = 0x25c48c;
       R0 = R12 + R10;
       I12 = 0xbdf40e;                        // return address - 1: wr_fs_ret_315. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_315.;
 wr_fs_ret_315.:
       R4 = PASS R0;
@@ -3721,7 +3721,7 @@ wr_fs_else_321.:
       R0 = R0 - R0;                     // 0
       DM(0, I1) = R0;
       I12 = 0xbdf4af;                        // return address - 1: wr_fs_rret_324. - 1
-      JUMP 0xbec298;                         // -> wr_fs_rt_j_trig.
+      JUMP 0xbec0f4;                         // -> wr_fs_rt_j_trig.
 .GLOBAL wr_fs_rret_324.;
 wr_fs_rret_324.:
 .GLOBAL wr_fs_else_323.;
@@ -3855,7 +3855,7 @@ wr_fs_else_338.:
 .GLOBAL wr_fs_else_335.;
 wr_fs_else_335.:
       I12 = 0xbdf598;                        // return address - 1: wr_fs_rret_340. - 1
-      JUMP 0xbec938;                         // -> wr_fs_rt_j_render.
+      JUMP 0xbec794;                         // -> wr_fs_rt_j_render.
 .GLOBAL wr_fs_rret_340.;
 wr_fs_rret_340.:
 .GLOBAL wr_fs_fi_339.;
@@ -3902,7 +3902,7 @@ wr_fs_loop_344.:
 .GLOBAL wr_fs_fi_343.;
 wr_fs_fi_343.:
       I12 = 0xbdf5de;                        // return address - 1: wr_fs_ret_345. - 1
-      JUMP 0xbf0da6;                         // -> wr_fs_sub_gafters.
+      JUMP 0xbf0c02;                         // -> wr_fs_sub_gafters.
 .GLOBAL wr_fs_ret_345.;
 wr_fs_ret_345.:
       JUMP 0xbe0581;                         // -> wr_fs_next_9.
@@ -3916,7 +3916,7 @@ wr_fs_ctr_22.:
       DM(0x2de0e8) = R13;
       R13 = 0x7530;
       I12 = 0xbdf5f8;                        // return address - 1: wr_fs_ret_346. - 1
-      JUMP 0xbf0b46;                         // -> wr_fs_sub_gbefore2.
+      JUMP 0xbf09a2;                         // -> wr_fs_sub_gbefore2.
 .GLOBAL wr_fs_ret_346.;
 wr_fs_ret_346.:
       R11 = DM(0x2de0f0);
@@ -3955,7 +3955,7 @@ wr_fs_else_347.:
       R12 = 0x25c48e;
       R0 = R12 + R10;
       I12 = 0xbdf648;                        // return address - 1: wr_fs_ret_348. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_348.;
 wr_fs_ret_348.:
       R8 = PASS R0;
@@ -4044,7 +4044,7 @@ wr_fs_vloop_355.:
       R12 = 0x25c48c;
       R0 = R12 + R10;
       I12 = 0xbdf6f1;                        // return address - 1: wr_fs_ret_356. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_356.;
 wr_fs_ret_356.:
       R4 = PASS R0;
@@ -4188,7 +4188,7 @@ wr_fs_loop_366.:
       R10 = R10 - R11, DM(I1, M6) = R0;
       IF NE JUMP 0xbdf7e8;                   // -> wr_fs_loop_366.
       I12 = 0xbdf7f4;                        // return address - 1: wr_fs_rret_367. - 1
-      JUMP 0xbee7d1;                         // -> wr_fs_rt_c_render.
+      JUMP 0xbee62d;                         // -> wr_fs_rt_c_render.
 .GLOBAL wr_fs_rret_367.;
 wr_fs_rret_367.:
       R12 = 0x2e6808;
@@ -4229,7 +4229,7 @@ wr_fs_loop_370.:
 .GLOBAL wr_fs_else_369.;
 wr_fs_else_369.:
       I12 = 0xbdf838;                        // return address - 1: wr_fs_ret_371. - 1
-      JUMP 0xbf0da6;                         // -> wr_fs_sub_gafters.
+      JUMP 0xbf0c02;                         // -> wr_fs_sub_gafters.
 .GLOBAL wr_fs_ret_371.;
 wr_fs_ret_371.:
       JUMP 0xbe0581;                         // -> wr_fs_next_9.
@@ -4243,7 +4243,7 @@ wr_fs_spl_23.:
       DM(0x2de0e8) = R13;
       R13 = 0x7530;
       I12 = 0xbdf852;                        // return address - 1: wr_fs_ret_372. - 1
-      JUMP 0xbf0b46;                         // -> wr_fs_sub_gbefore2.
+      JUMP 0xbf09a2;                         // -> wr_fs_sub_gbefore2.
 .GLOBAL wr_fs_ret_372.;
 wr_fs_ret_372.:
       R11 = DM(0x2de0f0);
@@ -4282,7 +4282,7 @@ wr_fs_else_373.:
       R12 = 0x25c48e;
       R0 = R12 + R10;
       I12 = 0xbdf8a2;                        // return address - 1: wr_fs_ret_374. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_374.;
 wr_fs_ret_374.:
       R8 = PASS R0;
@@ -4374,7 +4374,7 @@ wr_fs_vloop_381.:
       R12 = 0x25c48c;
       R0 = R12 + R10;
       I12 = 0xbdf953;                        // return address - 1: wr_fs_ret_382. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_382.;
 wr_fs_ret_382.:
       R4 = PASS R0;
@@ -4485,7 +4485,7 @@ wr_fs_loop_389.:
       R10 = R10 - R11, DM(I1, M6) = R0;
       IF NE JUMP 0xbdfa12;                   // -> wr_fs_loop_389.
       I12 = 0xbdfa1e;                        // return address - 1: wr_fs_rret_390. - 1
-      JUMP 0xbefd15;                         // -> wr_fs_rt_sp_render.
+      JUMP 0xbefb71;                         // -> wr_fs_rt_sp_render.
 .GLOBAL wr_fs_rret_390.;
 wr_fs_rret_390.:
       R12 = 0x2e67d4;
@@ -4503,7 +4503,7 @@ wr_fs_loop_391.:
 .GLOBAL wr_fs_fi_388.;
 wr_fs_fi_388.:
       I12 = 0xbdfa3b;                        // return address - 1: wr_fs_ret_392. - 1
-      JUMP 0xbf0da6;                         // -> wr_fs_sub_gafters.
+      JUMP 0xbf0c02;                         // -> wr_fs_sub_gafters.
 .GLOBAL wr_fs_ret_392.;
 wr_fs_ret_392.:
       JUMP 0xbe0581;                         // -> wr_fs_next_9.
@@ -4517,7 +4517,7 @@ wr_fs_stra_24.:
       DM(0x2de0e8) = R13;
       R13 = 0xee48;
       I12 = 0xbdfa56;                        // return address - 1: wr_fs_ret_393. - 1
-      JUMP 0xbf0b46;                         // -> wr_fs_sub_gbefore2.
+      JUMP 0xbf09a2;                         // -> wr_fs_sub_gbefore2.
 .GLOBAL wr_fs_ret_393.;
 wr_fs_ret_393.:
       R11 = DM(0x2de0f0);
@@ -4556,7 +4556,7 @@ wr_fs_else_394.:
       R12 = 0x25c48e;
       R0 = R12 + R10;
       I12 = 0xbdfaa6;                        // return address - 1: wr_fs_ret_395. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_395.;
 wr_fs_ret_395.:
       R8 = PASS R0;
@@ -4649,7 +4649,7 @@ wr_fs_vloop_402.:
       R12 = 0x25c48c;
       R0 = R12 + R10;
       I12 = 0xbdfb58;                        // return address - 1: wr_fs_ret_403. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_403.;
 wr_fs_ret_403.:
       R4 = PASS R0;
@@ -4699,7 +4699,7 @@ wr_fs_else_401.:
       R0 = R0 - R0;                     // 0
       DM(1, I2) = R0;
       I12 = 0xbdfbb7;                        // return address - 1: wr_fs_rret_407. - 1
-      JUMP 0xbeee89;                         // -> wr_fs_rt_st_on.
+      JUMP 0xbeece5;                         // -> wr_fs_rt_st_on.
 .GLOBAL wr_fs_rret_407.;
 wr_fs_rret_407.:
       JUMP 0xbdfbdc;                         // -> wr_fs_fi_408.
@@ -4710,7 +4710,7 @@ wr_fs_else_406.:
       R12 = 0x25c4c0;
       R0 = R12 + R10;
       I12 = 0xbdfbc9;                        // return address - 1: wr_fs_ret_409. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_409.;
 wr_fs_ret_409.:
       R8 = PASS R0;
@@ -4731,7 +4731,7 @@ wr_fs_else_405.:
       R0 = PASS R0;
       IF EQ JUMP 0xbdfbfb;                   // -> wr_fs_else_411.
       I12 = 0xbdfbea;                        // return address - 1: wr_fs_rret_412. - 1
-      JUMP 0xbeee89;                         // -> wr_fs_rt_st_on.
+      JUMP 0xbeece5;                         // -> wr_fs_rt_st_on.
 .GLOBAL wr_fs_rret_412.;
 wr_fs_rret_412.:
       R8 = DM(1, I2);
@@ -4769,7 +4769,7 @@ wr_fs_loop_414.:
 .GLOBAL wr_fs_else_413.;
 wr_fs_else_413.:
       I12 = 0xbdfc21;                        // return address - 1: wr_fs_rret_416. - 1
-      JUMP 0xbef0f0;                         // -> wr_fs_rt_st_render.
+      JUMP 0xbeef4c;                         // -> wr_fs_rt_st_render.
 .GLOBAL wr_fs_rret_416.;
 wr_fs_rret_416.:
 .GLOBAL wr_fs_fi_415.;
@@ -4798,7 +4798,7 @@ wr_fs_loop_418.:
 .GLOBAL wr_fs_else_417.;
 wr_fs_else_417.:
       I12 = 0xbdfc4e;                        // return address - 1: wr_fs_ret_419. - 1
-      JUMP 0xbf0da6;                         // -> wr_fs_sub_gafters.
+      JUMP 0xbf0c02;                         // -> wr_fs_sub_gafters.
 .GLOBAL wr_fs_ret_419.;
 wr_fs_ret_419.:
       JUMP 0xbe0581;                         // -> wr_fs_next_9.
@@ -4895,7 +4895,7 @@ wr_fs_else_424.:
       R12 = 0x25c48e;
       R0 = R12 + R10;
       I12 = 0xbdfd12;                        // return address - 1: wr_fs_ret_425. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_425.;
 wr_fs_ret_425.:
       R8 = PASS R0;
@@ -4955,7 +4955,7 @@ wr_fs_vloop_429.:
       R12 = 0x25c48c;
       R0 = R12 + R10;
       I12 = 0xbdfd85;                        // return address - 1: wr_fs_ret_430. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_430.;
 wr_fs_ret_430.:
       R4 = PASS R0;
@@ -5009,7 +5009,7 @@ wr_fs_else_432.:
       R12 = 0x25cee6;
       R0 = R12 + R10;
       I12 = 0xbdfdee;                        // return address - 1: wr_fs_ret_433. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_433.;
 wr_fs_ret_433.:
       R4 = PASS R0;
@@ -5094,7 +5094,7 @@ wr_fs_loop_440.:
 wr_fs_else_439.:
       DM(0, I4) = R8;
       I12 = 0xbdfe8e;                        // return address - 1: wr_fs_rret_442. - 1
-      JUMP 0xbf0500;                         // -> wr_fs_rt_cn_render.
+      JUMP 0xbf035c;                         // -> wr_fs_rt_cn_render.
 .GLOBAL wr_fs_rret_442.;
 wr_fs_rret_442.:
 .GLOBAL wr_fs_fi_441.;
@@ -5363,7 +5363,7 @@ wr_fs_else_457.:
       R12 = 0x25c48e;
       R0 = R12 + R10;
       I12 = 0xbe007f;                        // return address - 1: wr_fs_ret_458. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_458.;
 wr_fs_ret_458.:
       R8 = PASS R0;
@@ -5423,7 +5423,7 @@ wr_fs_vloop_462.:
       R12 = 0x25c48c;
       R0 = R12 + R10;
       I12 = 0xbe00f2;                        // return address - 1: wr_fs_ret_463. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_463.;
 wr_fs_ret_463.:
       R4 = PASS R0;
@@ -5477,7 +5477,7 @@ wr_fs_else_465.:
       R12 = 0x25cee6;
       R0 = R12 + R10;
       I12 = 0xbe015b;                        // return address - 1: wr_fs_ret_466. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_466.;
 wr_fs_ret_466.:
       R4 = PASS R0;
@@ -5591,7 +5591,7 @@ wr_fs_else_477.:
 .GLOBAL wr_fs_else_476.;
 wr_fs_else_476.:
       I12 = 0xbe0224;                        // return address - 1: wr_fs_rret_479. - 1
-      JUMP 0xbf068e;                         // -> wr_fs_rt_ch_render.
+      JUMP 0xbf04ea;                         // -> wr_fs_rt_ch_render.
 .GLOBAL wr_fs_rret_479.;
 wr_fs_rret_479.:
       R9 = DM(116, I5);
@@ -6102,7 +6102,7 @@ wr_fs_san_513.:
       R12 = 0x25c520;
       R0 = R12 + R10;
       I12 = 0xbe05b6;                        // return address - 1: wr_fs_ret_514. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_514.;
 wr_fs_ret_514.:
       R2 = PASS R0;
@@ -6111,7 +6111,7 @@ wr_fs_ret_514.:
       R12 = 0x25c540;
       R0 = R12 + R10;
       I12 = 0xbe05c7;                        // return address - 1: wr_fs_ret_515. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_515.;
 wr_fs_ret_515.:
       R4 = PASS R0;
@@ -6421,7 +6421,7 @@ wr_fs_fi_545.:
       F0 = F0 * F1;
       DM(9, I2) = R0;
       I12 = 0xbe07b5;                        // return address - 1: wr_fs_ret_549. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_549.;
 wr_fs_ret_549.:
       DM(9, I2) = R0;
@@ -6433,7 +6433,7 @@ wr_fs_ret_549.:
       R1 = 0x3daaaaab;                  // 0.0833333358168602
       F0 = F0 * F1;
       I12 = 0xbe07cb;                        // return address - 1: wr_fs_ret_550. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_550.;
 wr_fs_ret_550.:
       DM(96, I5) = R0;
@@ -6447,14 +6447,14 @@ wr_fs_ret_550.:
       R1 = -0x4583deeb;                 // -0.0009617966716177762
       F0 = F1 * F0;
       I12 = 0xbe07e7;                        // return address - 1: wr_fs_ret_551. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_551.;
 wr_fs_ret_551.:
       R1 = DM(10, I2);
       F0 = F1 * F0;
       DM(10, I2) = R0;
       I12 = 0xbe07f3;                        // return address - 1: wr_fs_ret_552. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_552.;
 wr_fs_ret_552.:
       DM(10, I2) = R0;
@@ -6503,7 +6503,7 @@ wr_fs_loop_556.:
       R1 = DM(59, I5);                  // 2.0
       F0 = F0 * F1;
       I12 = 0xbe0849;                        // return address - 1: wr_fs_ret_557. - 1
-      JUMP 0xbf10df;                         // -> wr_fs_sub_tanh.
+      JUMP 0xbf0f3b;                         // -> wr_fs_sub_tanh.
 .GLOBAL wr_fs_ret_557.;
 wr_fs_ret_557.:
       R1 = DM(26, I5);
@@ -6630,19 +6630,19 @@ wr_fs_else_567.:
       R1 = -0x4583deeb;                 // -0.0009617966716177762
       F0 = F1 * F0;
       I12 = 0xbe090e;                        // return address - 1: wr_fs_ret_568. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_568.;
 wr_fs_ret_568.:
       R1 = DM(11, I2);
       F0 = F1 * F0;
       DM(11, I2) = R0;
       I12 = 0xbe091a;                        // return address - 1: wr_fs_ret_569. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_569.;
 wr_fs_ret_569.:
       DM(11, I2) = R0;
       I12 = 0xbe0922;                        // return address - 1: wr_fs_ret_570. - 1
-      JUMP 0xbf1138;                         // -> wr_fs_sub_fdl.
+      JUMP 0xbf0f94;                         // -> wr_fs_sub_fdl.
 .GLOBAL wr_fs_ret_570.;
 wr_fs_ret_570.:
       R0 = DM(27, I5);
@@ -6772,7 +6772,7 @@ wr_fs_fi_585.:
       R0 = R0 - R0;                     // 0
       DM(15, I5) = R0;
       I12 = 0xbe09fa;                        // return address - 1: wr_fs_ret_587. - 1
-      JUMP 0xbf1138;                         // -> wr_fs_sub_fdl.
+      JUMP 0xbf0f94;                         // -> wr_fs_sub_fdl.
 .GLOBAL wr_fs_ret_587.;
 wr_fs_ret_587.:
       R0 = DM(976, I2);
@@ -6799,7 +6799,7 @@ wr_fs_ret_587.:
 .GLOBAL wr_fs_loop_590.;
 wr_fs_loop_590.:
       I12 = 0xbe0a29;                        // return address - 1: wr_fs_ret_591. - 1
-      JUMP 0xbf115f;                         // -> wr_fs_sub_vgauss.
+      JUMP 0xbf0fbb;                         // -> wr_fs_sub_vgauss.
 .GLOBAL wr_fs_ret_591.;
 wr_fs_ret_591.:
       DM(-54, I5) = R0;
@@ -6874,7 +6874,7 @@ wr_fs_loop_595.:
       COMP(R0, R1);
       IF EQ JUMP 0xbe0caa;                   // -> wr_fs_else_596.
       I12 = 0xbe0a9d;                        // return address - 1: wr_fs_ret_597. - 1
-      JUMP 0xbf1138;                         // -> wr_fs_sub_fdl.
+      JUMP 0xbf0f94;                         // -> wr_fs_sub_fdl.
 .GLOBAL wr_fs_ret_597.;
 wr_fs_ret_597.:
       R0 = DM(976, I2);
@@ -6890,7 +6890,7 @@ wr_fs_ret_597.:
       R1 = 0x3daaaaab;                  // 0.0833333358168602
       F0 = F0 * F1;
       I12 = 0xbe0abc;                        // return address - 1: wr_fs_ret_599. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_599.;
 wr_fs_ret_599.:
       DM(32, I5) = R0;
@@ -7043,7 +7043,7 @@ wr_fs_else_609.:
       R1 = DM(94, I2);
       F0 = F0 * F1;
       I12 = 0xbe0bb2;                        // return address - 1: wr_fs_ret_615. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_615.;
 wr_fs_ret_615.:
       R1 = DM(32, I5);
@@ -7320,13 +7320,13 @@ wr_fs_else_629.:
       IF EQ JUMP 0xbe0db1;                   // -> wr_fs_else_633.
       R0 = DM(622, I2);
       I12 = 0xbe0d7d;                        // return address - 1: wr_fs_ret_634. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_634.;
 wr_fs_ret_634.:
       DM(622, I2) = R0;
       R0 = DM(623, I2);
       I12 = 0xbe0d89;                        // return address - 1: wr_fs_ret_635. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_635.;
 wr_fs_ret_635.:
       DM(623, I2) = R0;
@@ -7336,7 +7336,7 @@ wr_fs_ret_635.:
       IF NE JUMP 0xbe0da5;                   // -> wr_fs_else_636.
       R0 = DM(625, I2);
       I12 = 0xbe0d9e;                        // return address - 1: wr_fs_ret_637. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_637.;
 wr_fs_ret_637.:
       DM(625, I2) = R0;
@@ -7345,7 +7345,7 @@ wr_fs_ret_637.:
 wr_fs_else_636.:
       R0 = DM(626, I2);
       I12 = 0xbe0dad;                        // return address - 1: wr_fs_ret_639. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_639.;
 wr_fs_ret_639.:
       DM(626, I2) = R0;
@@ -7358,13 +7358,13 @@ wr_fs_else_633.:
       IF EQ JUMP 0xbe0df4;                   // -> wr_fs_else_640.
       R0 = DM(736, I2);
       I12 = 0xbe0dc0;                        // return address - 1: wr_fs_ret_641. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_641.;
 wr_fs_ret_641.:
       DM(736, I2) = R0;
       R0 = DM(737, I2);
       I12 = 0xbe0dcc;                        // return address - 1: wr_fs_ret_642. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_642.;
 wr_fs_ret_642.:
       DM(737, I2) = R0;
@@ -7374,7 +7374,7 @@ wr_fs_ret_642.:
       IF NE JUMP 0xbe0de8;                   // -> wr_fs_else_643.
       R0 = DM(739, I2);
       I12 = 0xbe0de1;                        // return address - 1: wr_fs_ret_644. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_644.;
 wr_fs_ret_644.:
       DM(739, I2) = R0;
@@ -7383,7 +7383,7 @@ wr_fs_ret_644.:
 wr_fs_else_643.:
       R0 = DM(740, I2);
       I12 = 0xbe0df0;                        // return address - 1: wr_fs_ret_646. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_646.;
 wr_fs_ret_646.:
       DM(740, I2) = R0;
@@ -7801,7 +7801,7 @@ wr_fs_loop_673.:
       DM(15, I2) = R6;
       R0 = DM(15, I2);
       I12 = 0xbe10b4;                        // return address - 1: wr_fs_ret_674. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_674.;
 wr_fs_ret_674.:
       DM(15, I2) = R0;
@@ -7840,7 +7840,7 @@ wr_fs_fi_677.:
       IF LE JUMP 0xbe1113;                   // -> wr_fs_else_678.
       R0 = DM(16, I2);
       I12 = 0xbe10f3;                        // return address - 1: wr_fs_ret_679. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_679.;
 wr_fs_ret_679.:
       R1 = 0x3f333333;                  // 0.699999988079071
@@ -7866,7 +7866,7 @@ wr_fs_else_678.:
 .GLOBAL wr_fs_else_672.;
 wr_fs_else_672.:
       I12 = 0xbe1118;                        // return address - 1: wr_fs_ret_681. - 1
-      JUMP 0xbf1138;                         // -> wr_fs_sub_fdl.
+      JUMP 0xbf0f94;                         // -> wr_fs_sub_fdl.
 .GLOBAL wr_fs_ret_681.;
 wr_fs_ret_681.:
       R0 = DM(976, I2);
@@ -8046,7 +8046,7 @@ wr_fs_else_694.:
       IF GE JUMP 0xbe1313;                   // -> wr_fs_else_697.
       R0 = DM(-41, I5);
       I12 = 0xbe1248;                        // return address - 1: wr_fs_ret_698. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_698.;
 wr_fs_ret_698.:
       R1 = 0x447a0000;                  // 1000.0
@@ -8288,7 +8288,7 @@ wr_fs_rt_bctl.:
       R1 = 0x410a4d3c;                  // 8.643856048583984
       F0 = F0 * F1;
       I12 = 0xbe13df;                        // return address - 1: wr_fs_ret_713. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_713.;
 wr_fs_ret_713.:
       R1 = 0x42055555;                  // 33.33333206176758
@@ -8382,7 +8382,7 @@ wr_fs_ret_713.:
       F0 = F0 * F1;
       DM(-63, I5) = R0;
       I12 = 0xbe149a;                        // return address - 1: wr_fs_ret_714. - 1
-      JUMP 0xbf11c5;                         // -> wr_fs_sub_cosp.
+      JUMP 0xbf1021;                         // -> wr_fs_sub_cosp.
 .GLOBAL wr_fs_ret_714.;
 wr_fs_ret_714.:
       R1 = R1 - R1;                     // 0.0
@@ -8390,7 +8390,7 @@ wr_fs_ret_714.:
       DM(10, I5) = R0;
       R0 = DM(-63, I5);
       I12 = 0xbe14a7;                        // return address - 1: wr_fs_ret_715. - 1
-      JUMP 0xbf11e8;                         // -> wr_fs_sub_sinp.
+      JUMP 0xbf1044;                         // -> wr_fs_sub_sinp.
 .GLOBAL wr_fs_ret_715.;
 wr_fs_ret_715.:
       DM(11, I5) = R0;
@@ -8402,7 +8402,7 @@ wr_fs_ret_715.:
       R1 = 0x410f73da;                  // 8.965784072875977
       F0 = F0 * F1;
       I12 = 0xbe14bc;                        // return address - 1: wr_fs_ret_716. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_716.;
 wr_fs_ret_716.:
       R1 = 0x3b83126f;                  // 0.004000000189989805
@@ -8430,7 +8430,7 @@ wr_fs_ret_716.:
       F2 = PASS F0;
       F0 = PASS F1;
       I12 = 0xbe14f0;                        // return address - 1: wr_fs_ret_718. - 1
-      JUMP 0xbf1208;                         // -> wr_fs_sub_rsqrt.
+      JUMP 0xbf1064;                         // -> wr_fs_sub_rsqrt.
 .GLOBAL wr_fs_ret_718.;
 wr_fs_ret_718.:
       F1 = PASS F0;
@@ -8488,7 +8488,7 @@ wr_fs_rt_f0.:
       F0 = F0 * F1;
       DM(-57, I5) = R0;
       I12 = 0xbe1557;                        // return address - 1: wr_fs_ret_720. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_720.;
 wr_fs_ret_720.:
       R1 = 0x43dc0000;                  // 440.0
@@ -8702,7 +8702,7 @@ wr_fs_loop_726.:
       F0 = F0 * F12;
       F0 = F0 * F7;
       I12 = 0xbe16e0;                        // return address - 1: wr_fs_ret_727. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_727.;
 wr_fs_ret_727.:
       R6 = PASS R6;
@@ -8781,7 +8781,7 @@ wr_fs_loop_733.:
       R0 = R0 OR R1;
       DM(-31, I5) = R0;
       I12 = 0xbe1766;                        // return address - 1: wr_fs_ret_734. - 1
-      JUMP 0xbf1231;                         // -> wr_fs_sub_vu01.
+      JUMP 0xbf108d;                         // -> wr_fs_sub_vu01.
 .GLOBAL wr_fs_ret_734.;
 wr_fs_ret_734.:
       DM(-63, I5) = R0;
@@ -8793,7 +8793,7 @@ wr_fs_ret_734.:
       R0 = DM(0, I1);
       DM(-57, I5) = R0;
       I12 = 0xbe177e;                        // return address - 1: wr_fs_ret_735. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_735.;
 wr_fs_ret_735.:
       DM(-57, I5) = R0;
@@ -8851,7 +8851,7 @@ wr_fs_loop_736.:
       R0 = R0 OR R1;
       DM(-31, I5) = R0;
       I12 = 0xbe17e9;                        // return address - 1: wr_fs_ret_737. - 1
-      JUMP 0xbf1231;                         // -> wr_fs_sub_vu01.
+      JUMP 0xbf108d;                         // -> wr_fs_sub_vu01.
 .GLOBAL wr_fs_ret_737.;
 wr_fs_ret_737.:
       DM(-63, I5) = R0;
@@ -8908,7 +8908,7 @@ wr_fs_loop_739.:
       F0 = F0 * F1;
       DM(-23, I5) = R0;
       I12 = 0xbe184f;                        // return address - 1: wr_fs_ret_740. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_740.;
 wr_fs_ret_740.:
       DM(-13, I5) = R0;
@@ -8948,7 +8948,7 @@ wr_fs_else_741.:
       R1 = DM(3, I0);
       F0 = F0 * F1;
       I12 = 0xbe1897;                        // return address - 1: wr_fs_ret_743. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_743.;
 wr_fs_ret_743.:
       DM(-26, I5) = R0;
@@ -8960,13 +8960,13 @@ wr_fs_fi_742.:
       R1 = DM(-26, I5);
       F0 = F1 * F0;
       I12 = 0xbe18a8;                        // return address - 1: wr_fs_ret_744. - 1
-      JUMP 0xbf1257;                         // -> wr_fs_sub_frac.
+      JUMP 0xbf10b3;                         // -> wr_fs_sub_frac.
 .GLOBAL wr_fs_ret_744.;
 wr_fs_ret_744.:
       R1 = DM(58, I5);                  // 256.0
       F0 = F0 * F1;
       I12 = 0xbe18b1;                        // return address - 1: wr_fs_ret_745. - 1
-      JUMP 0xbf126d;                         // -> wr_fs_sub_tab.
+      JUMP 0xbf10c9;                         // -> wr_fs_sub_tab.
 .GLOBAL wr_fs_ret_745.;
 wr_fs_ret_745.:
       R1 = DM(55, I5);                  // the pool
@@ -8978,7 +8978,7 @@ wr_fs_ret_745.:
       R1 = DM(-23, I5);
       F0 = F1 * F0;
       I12 = 0xbe18c6;                        // return address - 1: wr_fs_ret_746. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_746.;
 wr_fs_ret_746.:
       R1 = DM(-26, I5);
@@ -8991,7 +8991,7 @@ wr_fs_ret_746.:
       F2 = PASS F0;
       F0 = PASS F1;
       I12 = 0xbe18dc;                        // return address - 1: wr_fs_ret_747. - 1
-      JUMP 0xbf1208;                         // -> wr_fs_sub_rsqrt.
+      JUMP 0xbf1064;                         // -> wr_fs_sub_rsqrt.
 .GLOBAL wr_fs_ret_747.;
 wr_fs_ret_747.:
       F1 = PASS F0;
@@ -9243,7 +9243,7 @@ wr_fs_else_761.:
       R1 = 0x41349a78;                  // 11.287712097167969
       F0 = F0 * F1;
       I12 = 0xbe1a8c;                        // return address - 1: wr_fs_ret_763. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_763.;
 wr_fs_ret_763.:
       R1 = 0x3951b717;                  // 0.00019999999494757503
@@ -9293,7 +9293,7 @@ wr_fs_rret_765.:
       F1 = FLOAT R1 BY R12;
       F0 = F0 * F1;
       I12 = 0xbe1ae4;                        // return address - 1: wr_fs_ret_767. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_767.;
 wr_fs_ret_767.:
       R1 = 0x40c00000;                  // 6.0
@@ -9345,7 +9345,7 @@ wr_fs_else_764.:
       COMP(R0, R1);
       IF NE JUMP 0xbe1b4a;                   // -> wr_fs_else_769.
       I12 = 0xbe1b3d;                        // return address - 1: wr_fs_ret_770. - 1
-      JUMP 0xbf1231;                         // -> wr_fs_sub_vu01.
+      JUMP 0xbf108d;                         // -> wr_fs_sub_vu01.
 .GLOBAL wr_fs_ret_770.;
 wr_fs_ret_770.:
       DM(-63, I5) = R0;
@@ -9411,7 +9411,7 @@ wr_fs_rt_clk_init.:
       R12 = R12 - R12;                  // 0
       F0 = FLOAT R0 BY R12;
       I12 = 0xbe1bc2;                        // return address - 1: wr_fs_ret_772. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_772.;
 wr_fs_ret_772.:
       DM(828, I2) = R0;
@@ -9444,13 +9444,13 @@ wr_fs_else_771.:
       R1 = 0x39d1b717;                  // 0.00039999998989515007
       F0 = F1 + F0;
       I12 = 0xbe1c05;                        // return address - 1: wr_fs_ret_775. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_775.;
 wr_fs_ret_775.:
       R1 = DM(61, I5);                  // -3.0056145988055505e-05
       F0 = F1 * F0;
       I12 = 0xbe1c0f;                        // return address - 1: wr_fs_ret_776. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_776.;
 wr_fs_ret_776.:
       DM(831, I2) = R0;
@@ -9469,13 +9469,13 @@ wr_fs_else_774.:
       R1 = 0x3a51b717;                  // 0.0007999999797903001
       F0 = F1 + F0;
       I12 = 0xbe1c34;                        // return address - 1: wr_fs_ret_779. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_779.;
 wr_fs_ret_779.:
       R1 = DM(61, I5);                  // -3.0056145988055505e-05
       F0 = F1 * F0;
       I12 = 0xbe1c3e;                        // return address - 1: wr_fs_ret_780. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_780.;
 wr_fs_ret_780.:
       DM(831, I2) = R0;
@@ -9490,13 +9490,13 @@ wr_fs_else_778.:
       R1 = 0x3c449ba6;                  // 0.012000000104308128
       F0 = F1 + F0;
       I12 = 0xbe1c5a;                        // return address - 1: wr_fs_ret_782. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_782.;
 wr_fs_ret_782.:
       R1 = DM(61, I5);                  // -3.0056145988055505e-05
       F0 = F1 * F0;
       I12 = 0xbe1c64;                        // return address - 1: wr_fs_ret_783. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_783.;
 wr_fs_ret_783.:
       DM(831, I2) = R0;
@@ -9681,13 +9681,13 @@ wr_fs_else_795.:
       R1 = 0x3eaaaaab;                  // 0.3333333432674408
       F0 = F0 * F1;
       I12 = 0xbe1da5;                        // return address - 1: wr_fs_ret_797. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_797.;
 wr_fs_ret_797.:
       R1 = DM(61, I5);                  // -3.0056145988055505e-05
       F0 = F1 * F0;
       I12 = 0xbe1daf;                        // return address - 1: wr_fs_ret_798. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_798.;
 wr_fs_ret_798.:
       DM(-14, I5) = R0;
@@ -9706,7 +9706,7 @@ wr_fs_else_796.:
       R1 = 0x40f49a78;                  // 7.643856048583984
       F0 = F0 * F1;
       I12 = 0xbe1dcd;                        // return address - 1: wr_fs_ret_800. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_800.;
 wr_fs_ret_800.:
       R1 = 0x41a00000;                  // 20.0
@@ -9724,7 +9724,7 @@ wr_fs_else_799.:
       R1 = 0x409d053f;                  // 4.906890392303467
       F0 = F0 * F1;
       I12 = 0xbe1ded;                        // return address - 1: wr_fs_ret_802. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_802.;
 wr_fs_ret_802.:
       R1 = 0x43c80000;                  // 400.0
@@ -9733,7 +9733,7 @@ wr_fs_ret_802.:
       R1 = -0x46b9fa69;                 // -0.0001888483384391293
       F0 = F0 * F1;
       I12 = 0xbe1dfe;                        // return address - 1: wr_fs_ret_803. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_803.;
 wr_fs_ret_803.:
       DM(-27, I5) = R0;
@@ -9831,7 +9831,7 @@ wr_fs_else_810.:
       R1 = DM(58, I5);                  // 256.0
       F0 = F0 * F1;
       I12 = 0xbe1e9f;                        // return address - 1: wr_fs_ret_812. - 1
-      JUMP 0xbf126d;                         // -> wr_fs_sub_tab.
+      JUMP 0xbf10c9;                         // -> wr_fs_sub_tab.
 .GLOBAL wr_fs_ret_812.;
 wr_fs_ret_812.:
       R1 = 0x3e19999a;                  // 0.15000000596046448
@@ -9843,7 +9843,7 @@ wr_fs_ret_812.:
       R1 = DM(-27, I5);
       F0 = F0 + F1;
       I12 = 0xbe1eb5;                        // return address - 1: wr_fs_ret_813. - 1
-      JUMP 0xbf1257;                         // -> wr_fs_sub_frac.
+      JUMP 0xbf10b3;                         // -> wr_fs_sub_frac.
 .GLOBAL wr_fs_ret_813.;
 wr_fs_ret_813.:
       DM(29, I3) = R0;
@@ -9854,7 +9854,7 @@ wr_fs_ret_813.:
       R0 = R0 - R0;                     // 0.0
       DM(-58, I5) = R0;
       I12 = 0xbe1ec7;                        // return address - 1: wr_fs_ret_815. - 1
-      JUMP 0xbf1231;                         // -> wr_fs_sub_vu01.
+      JUMP 0xbf108d;                         // -> wr_fs_sub_vu01.
 .GLOBAL wr_fs_ret_815.;
 wr_fs_ret_815.:
       DM(-53, I5) = R0;
@@ -9862,7 +9862,7 @@ wr_fs_ret_815.:
       COMP(F0, F1);
       IF GE JUMP 0xbe1ed8;                   // -> wr_fs_else_816.
       I12 = 0xbe1ed5;                        // return address - 1: wr_fs_ret_817. - 1
-      JUMP 0xbf129b;                         // -> wr_fs_sub_vbi.
+      JUMP 0xbf10f7;                         // -> wr_fs_sub_vbi.
 .GLOBAL wr_fs_ret_817.;
 wr_fs_ret_817.:
       DM(-58, I5) = R0;
@@ -9902,7 +9902,7 @@ wr_fs_fi_818.:
 .GLOBAL wr_fs_else_811.;
 wr_fs_else_811.:
       I12 = 0xbe1f11;                        // return address - 1: wr_fs_ret_820. - 1
-      JUMP 0xbf115f;                         // -> wr_fs_sub_vgauss.
+      JUMP 0xbf0fbb;                         // -> wr_fs_sub_vgauss.
 .GLOBAL wr_fs_ret_820.;
 wr_fs_ret_820.:
       DM(-58, I5) = R0;
@@ -10025,7 +10025,7 @@ wr_fs_loop_828.:
       R12 = 0x42800000;                 // 64.0
       F0 = F0 + F12;
       I12 = 0xbe1fd5;                        // return address - 1: wr_fs_ret_830. - 1
-      JUMP 0xbf126d;                         // -> wr_fs_sub_tab.
+      JUMP 0xbf10c9;                         // -> wr_fs_sub_tab.
 .GLOBAL wr_fs_ret_830.;
 wr_fs_ret_830.:
       R12 = DM(52, I5);                 // 1.0
@@ -10571,7 +10571,7 @@ wr_fs_vloop_877.:
       R0 = PASS R0;
       IF EQ JUMP 0xbe2325;                   // -> wr_fs_else_879.
       I12 = 0xbe2324;                        // return address - 1: wr_fs_ret_880. - 1
-      JUMP 0xbf1138;                         // -> wr_fs_sub_fdl.
+      JUMP 0xbf0f94;                         // -> wr_fs_sub_fdl.
 .GLOBAL wr_fs_ret_880.;
 wr_fs_ret_880.:
 .GLOBAL wr_fs_else_879.;
@@ -10590,7 +10590,7 @@ wr_fs_else_878.:
       R3 = PASS R3;
       IF NE JUMP 0xbe234f;                   // -> wr_fs_else_882.
       I12 = 0xbe2341;                        // return address - 1: wr_fs_ret_883. - 1
-      JUMP 0xbf129b;                         // -> wr_fs_sub_vbi.
+      JUMP 0xbf10f7;                         // -> wr_fs_sub_vbi.
 .GLOBAL wr_fs_ret_883.;
 wr_fs_ret_883.:
       R1 = DM(5, I0);
@@ -10627,13 +10627,13 @@ wr_fs_else_884.:
       F7 = F6 * F12;
       F0 = PASS F7;
       I12 = 0xbe237b;                        // return address - 1: wr_fs_ret_886. - 1
-      JUMP 0xbf11e8;                         // -> wr_fs_sub_sinp.
+      JUMP 0xbf1044;                         // -> wr_fs_sub_sinp.
 .GLOBAL wr_fs_ret_886.;
 wr_fs_ret_886.:
       F8 = PASS F0;
       F0 = PASS F7;
       I12 = 0xbe2385;                        // return address - 1: wr_fs_ret_887. - 1
-      JUMP 0xbf11c5;                         // -> wr_fs_sub_cosp.
+      JUMP 0xbf1021;                         // -> wr_fs_sub_cosp.
 .GLOBAL wr_fs_ret_887.;
 wr_fs_ret_887.:
       R9 = DM(59, I5);                  // 2.0
@@ -10670,7 +10670,7 @@ wr_fs_else_889.:
       R12 = -0x46e91908;                // -0.00014391157310456038
       F0 = F1 * F12;
       I12 = 0xbe23c3;                        // return address - 1: wr_fs_ret_890. - 1
-      JUMP 0xbf12be;                         // -> wr_fs_sub_expm1.
+      JUMP 0xbf111a;                         // -> wr_fs_sub_expm1.
 .GLOBAL wr_fs_ret_890.;
 wr_fs_ret_890.:
       R12 = -0x40800000;                // -1.0
@@ -10782,7 +10782,7 @@ wr_fs_vloop_896.:
       R0 = PASS R0;
       IF EQ JUMP 0xbe247b;                   // -> wr_fs_else_898.
       I12 = 0xbe247a;                        // return address - 1: wr_fs_ret_899. - 1
-      JUMP 0xbf1138;                         // -> wr_fs_sub_fdl.
+      JUMP 0xbf0f94;                         // -> wr_fs_sub_fdl.
 .GLOBAL wr_fs_ret_899.;
 wr_fs_ret_899.:
 .GLOBAL wr_fs_else_898.;
@@ -10793,7 +10793,7 @@ wr_fs_else_897.:
       R0 = PASS R0;
       IF NE JUMP 0xbe25e8;                   // -> wr_fs_else_900.
       I12 = 0xbe2487;                        // return address - 1: wr_fs_ret_901. - 1
-      JUMP 0xbf129b;                         // -> wr_fs_sub_vbi.
+      JUMP 0xbf10f7;                         // -> wr_fs_sub_vbi.
 .GLOBAL wr_fs_ret_901.;
 wr_fs_ret_901.:
       R1 = DM(5, I0);
@@ -10808,7 +10808,7 @@ wr_fs_ret_901.:
       F3 = F3 * F4;
       F0 = PASS F3;
       I12 = 0xbe24a1;                        // return address - 1: wr_fs_ret_902. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_902.;
 wr_fs_ret_902.:
       R12 = DM(12, I0);
@@ -10849,13 +10849,13 @@ wr_fs_else_905.:
       F7 = F6 * F12;
       F0 = PASS F7;
       I12 = 0xbe24e1;                        // return address - 1: wr_fs_ret_907. - 1
-      JUMP 0xbf11e8;                         // -> wr_fs_sub_sinp.
+      JUMP 0xbf1044;                         // -> wr_fs_sub_sinp.
 .GLOBAL wr_fs_ret_907.;
 wr_fs_ret_907.:
       F8 = PASS F0;
       F0 = PASS F7;
       I12 = 0xbe24eb;                        // return address - 1: wr_fs_ret_908. - 1
-      JUMP 0xbf11c5;                         // -> wr_fs_sub_cosp.
+      JUMP 0xbf1021;                         // -> wr_fs_sub_cosp.
 .GLOBAL wr_fs_ret_908.;
 wr_fs_ret_908.:
       R9 = DM(59, I5);                  // 2.0
@@ -10892,7 +10892,7 @@ wr_fs_else_909.:
       R12 = -0x46e91908;                // -0.00014391157310456038
       F0 = F11 * F12;
       I12 = 0xbe2528;                        // return address - 1: wr_fs_ret_910. - 1
-      JUMP 0xbf12be;                         // -> wr_fs_sub_expm1.
+      JUMP 0xbf111a;                         // -> wr_fs_sub_expm1.
 .GLOBAL wr_fs_ret_910.;
 wr_fs_ret_910.:
       R12 = -0x40800000;                // -1.0
@@ -10930,7 +10930,7 @@ wr_fs_else_911.:
       R12 = 0x358637bd;                 // 9.999999974752427e-07
       F0 = MAX(F0, F12);
       I12 = 0xbe256b;                        // return address - 1: wr_fs_ret_913. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_913.;
 wr_fs_ret_913.:
       F0 = F9 * F0;
@@ -10956,7 +10956,7 @@ wr_fs_else_914.:
       R12 = DM(3, I0);
       F0 = F3 * F12;
       I12 = 0xbe2593;                        // return address - 1: wr_fs_ret_916. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_916.;
 wr_fs_ret_916.:
       F6 = PASS F0;
@@ -10965,13 +10965,13 @@ wr_fs_fi_915.:
       R12 = DM(-10, I5);
       F0 = F6 * F12;
       I12 = 0xbe259f;                        // return address - 1: wr_fs_ret_917. - 1
-      JUMP 0xbf1257;                         // -> wr_fs_sub_frac.
+      JUMP 0xbf10b3;                         // -> wr_fs_sub_frac.
 .GLOBAL wr_fs_ret_917.;
 wr_fs_ret_917.:
       R12 = DM(58, I5);                 // 256.0
       F0 = F0 * F12;
       I12 = 0xbe25a8;                        // return address - 1: wr_fs_ret_918. - 1
-      JUMP 0xbf126d;                         // -> wr_fs_sub_tab.
+      JUMP 0xbf10c9;                         // -> wr_fs_sub_tab.
 .GLOBAL wr_fs_ret_918.;
 wr_fs_ret_918.:
       R12 = DM(55, I5);                 // the pool
@@ -10979,7 +10979,7 @@ wr_fs_ret_918.:
       R12 = DM(25, I5);
       F0 = F3 * F12;
       I12 = 0xbe25b6;                        // return address - 1: wr_fs_ret_919. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_919.;
 wr_fs_ret_919.:
       F0 = F6 * F0;
@@ -10998,7 +10998,7 @@ wr_fs_ret_919.:
       R12 = DM(13, I5);
       F0 = F3 * F12;
       I12 = 0xbe25d7;                        // return address - 1: wr_fs_ret_921. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_921.;
 wr_fs_ret_921.:
       DM(9, I3) = R0;
@@ -11036,7 +11036,7 @@ wr_fs_else_900.:
       R1 = 0x358637bd;                  // 9.999999974752427e-07
       F0 = MAX(F0, F1);
       I12 = 0xbe2613;                        // return address - 1: wr_fs_ret_923. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_923.;
 wr_fs_ret_923.:
       R1 = DM(54, I5);                  // 0.5
@@ -11052,7 +11052,7 @@ wr_fs_ret_923.:
       DM(9, I0) = R0;
       R0 = DM(5, I5);
       I12 = 0xbe2630;                        // return address - 1: wr_fs_ret_925. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_925.;
 wr_fs_ret_925.:
       R1 = DM(8, I0);
@@ -11087,7 +11087,7 @@ wr_fs_vloop_926.:
       R0 = PASS R0;
       IF EQ JUMP 0xbe266d;                   // -> wr_fs_else_928.
       I12 = 0xbe266c;                        // return address - 1: wr_fs_ret_929. - 1
-      JUMP 0xbf1138;                         // -> wr_fs_sub_fdl.
+      JUMP 0xbf0f94;                         // -> wr_fs_sub_fdl.
 .GLOBAL wr_fs_ret_929.;
 wr_fs_ret_929.:
 .GLOBAL wr_fs_else_928.;
@@ -11296,7 +11296,7 @@ wr_fs_loop_943.:
 .GLOBAL wr_fs_loop_944.;
 wr_fs_loop_944.:
       I12 = 0xbe27bd;                        // return address - 1: wr_fs_ret_945. - 1
-      JUMP 0xbf1138;                         // -> wr_fs_sub_fdl.
+      JUMP 0xbf0f94;                         // -> wr_fs_sub_fdl.
 .GLOBAL wr_fs_ret_945.;
 wr_fs_ret_945.:
       R0 = DM(976, I2);
@@ -11361,7 +11361,7 @@ wr_fs_loop_947.:
       F0 = MIN(F0, F1);
       DM(-57, I5) = R0;
       I12 = 0xbe2839;                        // return address - 1: wr_fs_ret_951. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_951.;
 wr_fs_ret_951.:
       R1 = DM(62, I5);                  // 0.25
@@ -11449,7 +11449,7 @@ wr_fs_else_953.:
       F0 = MIN(F0, F1);
       DM(-57, I5) = R0;
       I12 = 0xbe28d2;                        // return address - 1: wr_fs_ret_957. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_957.;
 wr_fs_ret_957.:
       R1 = DM(62, I5);                  // 0.25
@@ -11693,7 +11693,7 @@ wr_fs_loop_972.:
       F0 = MAX(F0, F1);
       DM(6, I0) = R0;
       I12 = 0xbe2a56;                        // return address - 1: wr_fs_ret_973. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_973.;
 wr_fs_ret_973.:
       R1 = DM(-40, I5);
@@ -11763,7 +11763,7 @@ wr_fs_vloop_978.:
       R0 = PASS R0;
       IF EQ JUMP 0xbe2ac6;                   // -> wr_fs_else_980.
       I12 = 0xbe2ac5;                        // return address - 1: wr_fs_ret_981. - 1
-      JUMP 0xbf1138;                         // -> wr_fs_sub_fdl.
+      JUMP 0xbf0f94;                         // -> wr_fs_sub_fdl.
 .GLOBAL wr_fs_ret_981.;
 wr_fs_ret_981.:
 .GLOBAL wr_fs_else_980.;
@@ -12044,7 +12044,7 @@ wr_fs_loop_1000.:
       F0 = MAX(F0, F1);
       DM(6, I0) = R0;
       I12 = 0xbe2ca1;                        // return address - 1: wr_fs_ret_1001. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1001.;
 wr_fs_ret_1001.:
       R1 = DM(-40, I5);
@@ -12104,7 +12104,7 @@ wr_fs_loop_1003.:
       R1 = 0x42800000;                  // 64.0
       F0 = F0 + F1;
       I12 = 0xbe2d07;                        // return address - 1: wr_fs_ret_1008. - 1
-      JUMP 0xbf126d;                         // -> wr_fs_sub_tab.
+      JUMP 0xbf10c9;                         // -> wr_fs_sub_tab.
 .GLOBAL wr_fs_ret_1008.;
 wr_fs_ret_1008.:
       R1 = DM(54, I5);                  // 0.5
@@ -12133,7 +12133,7 @@ wr_fs_else_1006.:
       R1 = 0x42800000;                  // 64.0
       F0 = F0 + F1;
       I12 = 0xbe2d33;                        // return address - 1: wr_fs_ret_1011. - 1
-      JUMP 0xbf126d;                         // -> wr_fs_sub_tab.
+      JUMP 0xbf10c9;                         // -> wr_fs_sub_tab.
 .GLOBAL wr_fs_ret_1011.;
 wr_fs_ret_1011.:
       R1 = DM(54, I5);                  // 0.5
@@ -12161,7 +12161,7 @@ wr_fs_else_1005.:
       R1 = DM(58, I5);                  // 256.0
       F0 = F0 * F1;
       I12 = 0xbe2d5b;                        // return address - 1: wr_fs_ret_1014. - 1
-      JUMP 0xbf126d;                         // -> wr_fs_sub_tab.
+      JUMP 0xbf10c9;                         // -> wr_fs_sub_tab.
 .GLOBAL wr_fs_ret_1014.;
 wr_fs_ret_1014.:
       R1 = DM(13, I3);
@@ -12171,7 +12171,7 @@ wr_fs_ret_1014.:
       R1 = DM(7, I3);
       F0 = F0 + F1;
       I12 = 0xbe2d6b;                        // return address - 1: wr_fs_ret_1015. - 1
-      JUMP 0xbf1257;                         // -> wr_fs_sub_frac.
+      JUMP 0xbf10b3;                         // -> wr_fs_sub_frac.
 .GLOBAL wr_fs_ret_1015.;
 wr_fs_ret_1015.:
       DM(12, I3) = R0;
@@ -12187,7 +12187,7 @@ wr_fs_else_1013.:
       COMP(R0, R1);
       IF NE JUMP 0xbe2da1;                   // -> wr_fs_else_1017.
       I12 = 0xbe2d85;                        // return address - 1: wr_fs_ret_1018. - 1
-      JUMP 0xbf115f;                         // -> wr_fs_sub_vgauss.
+      JUMP 0xbf0fbb;                         // -> wr_fs_sub_vgauss.
 .GLOBAL wr_fs_ret_1018.;
 wr_fs_ret_1018.:
       DM(-63, I5) = R0;
@@ -12217,7 +12217,7 @@ wr_fs_else_1017.:
       R1 = DM(12, I3);
       F0 = F1 + F0;
       I12 = 0xbe2db8;                        // return address - 1: wr_fs_ret_1020. - 1
-      JUMP 0xbf1257;                         // -> wr_fs_sub_frac.
+      JUMP 0xbf10b3;                         // -> wr_fs_sub_frac.
 .GLOBAL wr_fs_ret_1020.;
 wr_fs_ret_1020.:
       DM(12, I3) = R0;
@@ -12229,7 +12229,7 @@ wr_fs_ret_1020.:
       R1 = DM(58, I5);                  // 256.0
       F0 = F0 * F1;
       I12 = 0xbe2dcc;                        // return address - 1: wr_fs_ret_1021. - 1
-      JUMP 0xbf126d;                         // -> wr_fs_sub_tab.
+      JUMP 0xbf10c9;                         // -> wr_fs_sub_tab.
 .GLOBAL wr_fs_ret_1021.;
 wr_fs_ret_1021.:
       R1 = DM(13, I3);
@@ -12294,7 +12294,7 @@ wr_fs_else_1023.:
       R1 = DM(61, I5);                  // -3.0056145988055505e-05
       F0 = F1 * F0;
       I12 = 0xbe2e2d;                        // return address - 1: wr_fs_ret_1024. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1024.;
 wr_fs_ret_1024.:
       DM(98, I5) = R0;
@@ -12411,7 +12411,7 @@ wr_fs_else_1038.:
       R1 = DM(58, I5);                  // 256.0
       F0 = F0 * F1;
       I12 = 0xbe2ee5;                        // return address - 1: wr_fs_ret_1040. - 1
-      JUMP 0xbf126d;                         // -> wr_fs_sub_tab.
+      JUMP 0xbf10c9;                         // -> wr_fs_sub_tab.
 .GLOBAL wr_fs_ret_1040.;
 wr_fs_ret_1040.:
       DM(-58, I5) = R0;
@@ -12419,7 +12419,7 @@ wr_fs_ret_1040.:
       R1 = DM(-54, I5);
       F0 = F0 + F1;
       I12 = 0xbe2ef2;                        // return address - 1: wr_fs_ret_1041. - 1
-      JUMP 0xbf1257;                         // -> wr_fs_sub_frac.
+      JUMP 0xbf10b3;                         // -> wr_fs_sub_frac.
 .GLOBAL wr_fs_ret_1041.;
 wr_fs_ret_1041.:
       DM(17, I2) = R0;
@@ -12429,14 +12429,14 @@ wr_fs_fi_1039.:
       R1 = 0x41000000;                  // 8.0
       F0 = F0 * F1;
       I12 = 0xbe2f01;                        // return address - 1: wr_fs_ret_1042. - 1
-      JUMP 0xbf10df;                         // -> wr_fs_sub_tanh.
+      JUMP 0xbf0f3b;                         // -> wr_fs_sub_tanh.
 .GLOBAL wr_fs_ret_1042.;
 wr_fs_ret_1042.:
       R1 = DM(-58, I5);
       F2 = PASS F0;
       F0 = PASS F1;
       I12 = 0xbe2f0d;                        // return address - 1: wr_fs_ret_1043. - 1
-      JUMP 0xbf10df;                         // -> wr_fs_sub_tanh.
+      JUMP 0xbf0f3b;                         // -> wr_fs_sub_tanh.
 .GLOBAL wr_fs_ret_1043.;
 wr_fs_ret_1043.:
       F1 = PASS F0;
@@ -12512,7 +12512,7 @@ wr_fs_else_1049.:
       R1 = DM(58, I5);                  // 256.0
       F0 = F0 * F1;
       I12 = 0xbe2f85;                        // return address - 1: wr_fs_ret_1051. - 1
-      JUMP 0xbf126d;                         // -> wr_fs_sub_tab.
+      JUMP 0xbf10c9;                         // -> wr_fs_sub_tab.
 .GLOBAL wr_fs_ret_1051.;
 wr_fs_ret_1051.:
       DM(-58, I5) = R0;
@@ -12520,7 +12520,7 @@ wr_fs_ret_1051.:
       R1 = DM(-54, I5);
       F0 = F0 + F1;
       I12 = 0xbe2f92;                        // return address - 1: wr_fs_ret_1052. - 1
-      JUMP 0xbf1257;                         // -> wr_fs_sub_frac.
+      JUMP 0xbf10b3;                         // -> wr_fs_sub_frac.
 .GLOBAL wr_fs_ret_1052.;
 wr_fs_ret_1052.:
       DM(17, I2) = R0;
@@ -12530,14 +12530,14 @@ wr_fs_fi_1050.:
       R1 = 0x41000000;                  // 8.0
       F0 = F0 * F1;
       I12 = 0xbe2fa1;                        // return address - 1: wr_fs_ret_1053. - 1
-      JUMP 0xbf10df;                         // -> wr_fs_sub_tanh.
+      JUMP 0xbf0f3b;                         // -> wr_fs_sub_tanh.
 .GLOBAL wr_fs_ret_1053.;
 wr_fs_ret_1053.:
       R1 = DM(-58, I5);
       F2 = PASS F0;
       F0 = PASS F1;
       I12 = 0xbe2fad;                        // return address - 1: wr_fs_ret_1054. - 1
-      JUMP 0xbf10df;                         // -> wr_fs_sub_tanh.
+      JUMP 0xbf0f3b;                         // -> wr_fs_sub_tanh.
 .GLOBAL wr_fs_ret_1054.;
 wr_fs_ret_1054.:
       F1 = PASS F0;
@@ -12599,7 +12599,7 @@ wr_fs_rret_1057.:
       R1 = 0x410a4d3c;                  // 8.643856048583984
       F0 = F0 * F1;
       I12 = 0xbe3013;                        // return address - 1: wr_fs_ret_1059. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1059.;
 wr_fs_ret_1059.:
       R1 = 0x40a00000;                  // 5.0
@@ -12644,7 +12644,7 @@ wr_fs_else_1058.:
 .GLOBAL wr_fs_else_1063.;
 wr_fs_else_1063.:
       I12 = 0xbe3058;                        // return address - 1: wr_fs_ret_1065. - 1
-      JUMP 0xbf1138;                         // -> wr_fs_sub_fdl.
+      JUMP 0xbf0f94;                         // -> wr_fs_sub_fdl.
 .GLOBAL wr_fs_ret_1065.;
 wr_fs_ret_1065.:
       R0 = DM(976, I2);
@@ -12666,7 +12666,7 @@ wr_fs_fi_1064.:
 .GLOBAL wr_fs_else_1062.;
 wr_fs_else_1062.:
       I12 = 0xbe3074;                        // return address - 1: wr_fs_ret_1070. - 1
-      JUMP 0xbf1138;                         // -> wr_fs_sub_fdl.
+      JUMP 0xbf0f94;                         // -> wr_fs_sub_fdl.
 .GLOBAL wr_fs_ret_1070.;
 wr_fs_ret_1070.:
       R0 = DM(976, I2);
@@ -12882,7 +12882,7 @@ wr_fs_else_1101.:
 .GLOBAL wr_fs_else_1104.;
 wr_fs_else_1104.:
       I12 = 0xbe31b0;                        // return address - 1: wr_fs_ret_1106. - 1
-      JUMP 0xbf1138;                         // -> wr_fs_sub_fdl.
+      JUMP 0xbf0f94;                         // -> wr_fs_sub_fdl.
 .GLOBAL wr_fs_ret_1106.;
 wr_fs_ret_1106.:
       R0 = DM(976, I2);
@@ -12954,7 +12954,7 @@ wr_fs_fi_1105.:
 .GLOBAL wr_fs_else_1103.;
 wr_fs_else_1103.:
       I12 = 0xbe321f;                        // return address - 1: wr_fs_ret_1116. - 1
-      JUMP 0xbf1138;                         // -> wr_fs_sub_fdl.
+      JUMP 0xbf0f94;                         // -> wr_fs_sub_fdl.
 .GLOBAL wr_fs_ret_1116.;
 wr_fs_ret_1116.:
       R0 = DM(976, I2);
@@ -13287,7 +13287,7 @@ wr_fs_loop_1157.:
       R0 = DM(-63, I5);
       DM(12, I2) = R0;
       I12 = 0xbe3425;                        // return address - 1: wr_fs_ret_1158. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1158.;
 wr_fs_ret_1158.:
       DM(12, I2) = R0;
@@ -13637,7 +13637,7 @@ wr_fs_else_1179.:
       R1 = -0x3f35b2c4;                 // -6.321928024291992
       F0 = F0 * F1;
       I12 = 0xbe3669;                        // return address - 1: wr_fs_ret_1180. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1180.;
 wr_fs_ret_1180.:
       R1 = 0x3b83126f;                  // 0.004000000189989805
@@ -13652,7 +13652,7 @@ wr_fs_ret_1180.:
       R12 = R12 - R12;                  // 0
       F0 = FLOAT R0 BY R12;
       I12 = 0xbe3685;                        // return address - 1: wr_fs_ret_1181. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1181.;
 wr_fs_ret_1181.:
       DM(4, I0) = R0;
@@ -13747,7 +13747,7 @@ wr_fs_else_1182.:
       F2 = PASS F0;
       F0 = PASS F1;
       I12 = 0xbe3734;                        // return address - 1: wr_fs_ret_1187. - 1
-      JUMP 0xbf1208;                         // -> wr_fs_sub_rsqrt.
+      JUMP 0xbf1064;                         // -> wr_fs_sub_rsqrt.
 .GLOBAL wr_fs_ret_1187.;
 wr_fs_ret_1187.:
       F1 = PASS F0;
@@ -13762,7 +13762,7 @@ wr_fs_fi_1188.:
       R1 = DM(-58, I5);
       F0 = F1 + F0;
       I12 = 0xbe3747;                        // return address - 1: wr_fs_ret_1189. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1189.;
 wr_fs_ret_1189.:
       R1 = DM(59, I5);                  // 2.0
@@ -13806,13 +13806,13 @@ wr_fs_rt_gsetup.:
       DM(16, I0) = R0;
       R0 = DM(-58, I5);
       I12 = 0xbe378f;                        // return address - 1: wr_fs_ret_1191. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1191.;
 wr_fs_ret_1191.:
       R1 = DM(61, I5);                  // -3.0056145988055505e-05
       F0 = F1 * F0;
       I12 = 0xbe3799;                        // return address - 1: wr_fs_ret_1192. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1192.;
 wr_fs_ret_1192.:
       DM(17, I0) = R0;
@@ -13822,13 +13822,13 @@ wr_fs_ret_1192.:
       R1 = 0x3ba3d70a;                  // 0.004999999888241291
       F0 = F0 + F1;
       I12 = 0xbe37ab;                        // return address - 1: wr_fs_ret_1193. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1193.;
 wr_fs_ret_1193.:
       R1 = DM(61, I5);                  // -3.0056145988055505e-05
       F0 = F1 * F0;
       I12 = 0xbe37b5;                        // return address - 1: wr_fs_ret_1194. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1194.;
 wr_fs_ret_1194.:
       DM(18, I0) = R0;
@@ -13841,13 +13841,13 @@ wr_fs_else_1190.:
       R1 = DM(62, I5);                  // 0.25
       F0 = F0 * F1;
       I12 = 0xbe37c8;                        // return address - 1: wr_fs_ret_1196. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1196.;
 wr_fs_ret_1196.:
       R1 = DM(61, I5);                  // -3.0056145988055505e-05
       F0 = F1 * F0;
       I12 = 0xbe37d2;                        // return address - 1: wr_fs_ret_1197. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1197.;
 wr_fs_ret_1197.:
       DM(24, I0) = R0;
@@ -13871,7 +13871,7 @@ wr_fs_else_1195.:
       R1 = 0x4113a93e;                  // 9.228818893432617
       F0 = F0 * F1;
       I12 = 0xbe37fb;                        // return address - 1: wr_fs_ret_1200. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1200.;
 wr_fs_ret_1200.:
       R1 = 0x40a00000;                  // 5.0
@@ -13886,13 +13886,13 @@ wr_fs_ret_1200.:
       DM(26, I0) = R0;
       R0 = DM(33, I0);
       I12 = 0xbe3815;                        // return address - 1: wr_fs_ret_1201. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1201.;
 wr_fs_ret_1201.:
       R1 = DM(61, I5);                  // -3.0056145988055505e-05
       F0 = F1 * F0;
       I12 = 0xbe381f;                        // return address - 1: wr_fs_ret_1202. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1202.;
 wr_fs_ret_1202.:
       DM(27, I0) = R0;
@@ -13902,7 +13902,7 @@ wr_fs_ret_1202.:
       R1 = DM(52, I5);                  // 1.0
       F0 = MAX(F0, F1);
       I12 = 0xbe3830;                        // return address - 1: wr_fs_ret_1203. - 1
-      JUMP 0xbf1208;                         // -> wr_fs_sub_rsqrt.
+      JUMP 0xbf1064;                         // -> wr_fs_sub_rsqrt.
 .GLOBAL wr_fs_ret_1203.;
 wr_fs_ret_1203.:
       R1 = DM(59, I5);                  // 2.0
@@ -13929,7 +13929,7 @@ wr_fs_else_1199.:
       R1 = DM(7, I0);
       F0 = F0 * F1;
       I12 = 0xbe385e;                        // return address - 1: wr_fs_ret_1206. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1206.;
 wr_fs_ret_1206.:
       R1 = DM(-58, I5);
@@ -13943,7 +13943,7 @@ wr_fs_ret_1206.:
       R1 = DM(7, I0);
       F0 = F0 * F1;
       I12 = 0xbe3877;                        // return address - 1: wr_fs_ret_1207. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1207.;
 wr_fs_ret_1207.:
       R1 = DM(-58, I5);
@@ -13958,13 +13958,13 @@ wr_fs_ret_1207.:
       R1 = 0x3e99999a;                  // 0.30000001192092896
       F0 = F0 * F1;
       I12 = 0xbe3892;                        // return address - 1: wr_fs_ret_1208. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1208.;
 wr_fs_ret_1208.:
       R1 = DM(61, I5);                  // -3.0056145988055505e-05
       F0 = F1 * F0;
       I12 = 0xbe389c;                        // return address - 1: wr_fs_ret_1209. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1209.;
 wr_fs_ret_1209.:
       DM(31, I0) = R0;
@@ -13995,13 +13995,13 @@ wr_fs_else_1205.:
       DM(16, I0) = R0;
       R0 = DM(-58, I5);
       I12 = 0xbe38d3;                        // return address - 1: wr_fs_ret_1212. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1212.;
 wr_fs_ret_1212.:
       R1 = DM(61, I5);                  // -3.0056145988055505e-05
       F0 = F1 * F0;
       I12 = 0xbe38dd;                        // return address - 1: wr_fs_ret_1213. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1213.;
 wr_fs_ret_1213.:
       DM(17, I0) = R0;
@@ -14011,13 +14011,13 @@ wr_fs_ret_1213.:
       R1 = 0x3ba3d70a;                  // 0.004999999888241291
       F0 = F0 + F1;
       I12 = 0xbe38ef;                        // return address - 1: wr_fs_ret_1214. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1214.;
 wr_fs_ret_1214.:
       R1 = DM(61, I5);                  // -3.0056145988055505e-05
       F0 = F1 * F0;
       I12 = 0xbe38f9;                        // return address - 1: wr_fs_ret_1215. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1215.;
 wr_fs_ret_1215.:
       DM(18, I0) = R0;
@@ -14064,7 +14064,7 @@ wr_fs_else_1216.:
       R1 = 0x42800000;                  // 64.0
       F0 = F0 + F1;
       I12 = 0xbe3939;                        // return address - 1: wr_fs_ret_1220. - 1
-      JUMP 0xbf126d;                         // -> wr_fs_sub_tab.
+      JUMP 0xbf10c9;                         // -> wr_fs_sub_tab.
 .GLOBAL wr_fs_ret_1220.;
 wr_fs_ret_1220.:
       R1 = DM(52, I5);                  // 1.0
@@ -14083,7 +14083,7 @@ wr_fs_else_1219.:
       COMP(F0, F1);
       IF EQ JUMP 0xbe397f;                   // -> wr_fs_else_1222.
       I12 = 0xbe3956;                        // return address - 1: wr_fs_ret_1223. - 1
-      JUMP 0xbf12e0;                         // -> wr_fs_sub_ggauss.
+      JUMP 0xbf113c;                         // -> wr_fs_sub_ggauss.
 .GLOBAL wr_fs_ret_1223.;
 wr_fs_ret_1223.:
       DM(-55, I5) = R0;
@@ -14097,7 +14097,7 @@ wr_fs_ret_1223.:
       F0 = F0 * F1;
       DM(5, I0) = R0;
       I12 = 0xbe396d;                        // return address - 1: wr_fs_ret_1224. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1224.;
 wr_fs_ret_1224.:
       DM(5, I0) = R0;
@@ -14125,7 +14125,7 @@ wr_fs_else_1218.:
       R0 = R0 - R0;                     // 0.0
       DM(-55, I5) = R0;
       I12 = 0xbe3992;                        // return address - 1: wr_fs_ret_1228. - 1
-      JUMP 0xbf1328;                         // -> wr_fs_sub_gu01.
+      JUMP 0xbf1184;                         // -> wr_fs_sub_gu01.
 .GLOBAL wr_fs_ret_1228.;
 wr_fs_ret_1228.:
       DM(-42, I5) = R0;
@@ -14135,7 +14135,7 @@ wr_fs_ret_1228.:
       COMP(F0, F1);
       IF GE JUMP 0xbe39ab;                   // -> wr_fs_else_1229.
       I12 = 0xbe39a3;                        // return address - 1: wr_fs_ret_1230. - 1
-      JUMP 0xbf134e;                         // -> wr_fs_sub_gbi.
+      JUMP 0xbf11aa;                         // -> wr_fs_sub_gbi.
 .GLOBAL wr_fs_ret_1230.;
 wr_fs_ret_1230.:
       DM(-55, I5) = R0;
@@ -14149,7 +14149,7 @@ wr_fs_else_1229.:
       F0 = F0 * F1;
       DM(5, I0) = R0;
       I12 = 0xbe39b7;                        // return address - 1: wr_fs_ret_1231. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1231.;
 wr_fs_ret_1231.:
       DM(5, I0) = R0;
@@ -14162,7 +14162,7 @@ wr_fs_ret_1231.:
       F0 = F1 + F0;
       DM(20, I0) = R0;
       I12 = 0xbe39cd;                        // return address - 1: wr_fs_ret_1232. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1232.;
 wr_fs_ret_1232.:
       DM(20, I0) = R0;
@@ -14175,7 +14175,7 @@ wr_fs_ret_1232.:
       F0 = F1 + F0;
       DM(21, I0) = R0;
       I12 = 0xbe39e3;                        // return address - 1: wr_fs_ret_1233. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1233.;
 wr_fs_ret_1233.:
       DM(21, I0) = R0;
@@ -14188,7 +14188,7 @@ wr_fs_ret_1233.:
       F0 = F1 + F0;
       DM(22, I0) = R0;
       I12 = 0xbe39f9;                        // return address - 1: wr_fs_ret_1234. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1234.;
 wr_fs_ret_1234.:
       DM(22, I0) = R0;
@@ -14201,7 +14201,7 @@ wr_fs_ret_1234.:
       F0 = F1 + F0;
       DM(23, I0) = R0;
       I12 = 0xbe3a0f;                        // return address - 1: wr_fs_ret_1235. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1235.;
 wr_fs_ret_1235.:
       DM(23, I0) = R0;
@@ -14227,14 +14227,14 @@ wr_fs_else_1227.:
       R1 = DM(6, I0);
       F0 = F1 + F0;
       I12 = 0xbe3a3b;                        // return address - 1: wr_fs_ret_1238. - 1
-      JUMP 0xbf1257;                         // -> wr_fs_sub_frac.
+      JUMP 0xbf10b3;                         // -> wr_fs_sub_frac.
 .GLOBAL wr_fs_ret_1238.;
 wr_fs_ret_1238.:
       DM(6, I0) = R0;
       R1 = DM(58, I5);                  // 256.0
       F0 = F0 * F1;
       I12 = 0xbe3a46;                        // return address - 1: wr_fs_ret_1239. - 1
-      JUMP 0xbf126d;                         // -> wr_fs_sub_tab.
+      JUMP 0xbf10c9;                         // -> wr_fs_sub_tab.
 .GLOBAL wr_fs_ret_1239.;
 wr_fs_ret_1239.:
       R1 = DM(8, I0);
@@ -14245,7 +14245,7 @@ wr_fs_ret_1239.:
       F0 = F0 * F1;
       DM(8, I0) = R0;
       I12 = 0xbe3a58;                        // return address - 1: wr_fs_ret_1240. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1240.;
 wr_fs_ret_1240.:
       DM(8, I0) = R0;
@@ -14260,7 +14260,7 @@ wr_fs_else_1237.:
       R1 = DM(58, I5);                  // 256.0
       F0 = F0 * F1;
       I12 = 0xbe3a70;                        // return address - 1: wr_fs_ret_1243. - 1
-      JUMP 0xbf126d;                         // -> wr_fs_sub_tab.
+      JUMP 0xbf10c9;                         // -> wr_fs_sub_tab.
 .GLOBAL wr_fs_ret_1243.;
 wr_fs_ret_1243.:
       DM(-55, I5) = R0;
@@ -14268,7 +14268,7 @@ wr_fs_ret_1243.:
       R1 = DM(15, I0);
       F0 = F0 + F1;
       I12 = 0xbe3a7d;                        // return address - 1: wr_fs_ret_1244. - 1
-      JUMP 0xbf1257;                         // -> wr_fs_sub_frac.
+      JUMP 0xbf10b3;                         // -> wr_fs_sub_frac.
 .GLOBAL wr_fs_ret_1244.;
 wr_fs_ret_1244.:
       DM(10, I0) = R0;
@@ -14286,14 +14286,14 @@ wr_fs_ret_1244.:
       R1 = DM(-53, I5);
       F0 = F0 + F1;
       I12 = 0xbe3a9b;                        // return address - 1: wr_fs_ret_1245. - 1
-      JUMP 0xbf1257;                         // -> wr_fs_sub_frac.
+      JUMP 0xbf10b3;                         // -> wr_fs_sub_frac.
 .GLOBAL wr_fs_ret_1245.;
 wr_fs_ret_1245.:
       DM(11, I0) = R0;
       R1 = DM(58, I5);                  // 256.0
       F0 = F0 * F1;
       I12 = 0xbe3aa6;                        // return address - 1: wr_fs_ret_1246. - 1
-      JUMP 0xbf126d;                         // -> wr_fs_sub_tab.
+      JUMP 0xbf10c9;                         // -> wr_fs_sub_tab.
 .GLOBAL wr_fs_ret_1246.;
 wr_fs_ret_1246.:
       R1 = DM(13, I0);
@@ -14304,7 +14304,7 @@ wr_fs_ret_1246.:
       F0 = F0 * F1;
       DM(12, I0) = R0;
       I12 = 0xbe3ab8;                        // return address - 1: wr_fs_ret_1247. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1247.;
 wr_fs_ret_1247.:
       DM(12, I0) = R0;
@@ -14313,7 +14313,7 @@ wr_fs_ret_1247.:
       F0 = F0 * F1;
       DM(13, I0) = R0;
       I12 = 0xbe3ac7;                        // return address - 1: wr_fs_ret_1248. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1248.;
 wr_fs_ret_1248.:
       DM(13, I0) = R0;
@@ -14351,7 +14351,7 @@ wr_fs_fi_1226.:
       R1 = DM(58, I5);                  // 256.0
       F0 = F0 * F1;
       I12 = 0xbe3aff;                        // return address - 1: wr_fs_ret_1250. - 1
-      JUMP 0xbf126d;                         // -> wr_fs_sub_tab.
+      JUMP 0xbf10c9;                         // -> wr_fs_sub_tab.
 .GLOBAL wr_fs_ret_1250.;
 wr_fs_ret_1250.:
       DM(-55, I5) = R0;
@@ -14359,7 +14359,7 @@ wr_fs_ret_1250.:
       R1 = DM(15, I0);
       F0 = F0 + F1;
       I12 = 0xbe3b0c;                        // return address - 1: wr_fs_ret_1251. - 1
-      JUMP 0xbf1257;                         // -> wr_fs_sub_frac.
+      JUMP 0xbf10b3;                         // -> wr_fs_sub_frac.
 .GLOBAL wr_fs_ret_1251.;
 wr_fs_ret_1251.:
       DM(10, I0) = R0;
@@ -14377,14 +14377,14 @@ wr_fs_ret_1251.:
       R1 = DM(-53, I5);
       F0 = F0 + F1;
       I12 = 0xbe3b2a;                        // return address - 1: wr_fs_ret_1252. - 1
-      JUMP 0xbf1257;                         // -> wr_fs_sub_frac.
+      JUMP 0xbf10b3;                         // -> wr_fs_sub_frac.
 .GLOBAL wr_fs_ret_1252.;
 wr_fs_ret_1252.:
       DM(11, I0) = R0;
       R1 = DM(58, I5);                  // 256.0
       F0 = F0 * F1;
       I12 = 0xbe3b35;                        // return address - 1: wr_fs_ret_1253. - 1
-      JUMP 0xbf126d;                         // -> wr_fs_sub_tab.
+      JUMP 0xbf10c9;                         // -> wr_fs_sub_tab.
 .GLOBAL wr_fs_ret_1253.;
 wr_fs_ret_1253.:
       R1 = DM(13, I0);
@@ -14395,7 +14395,7 @@ wr_fs_ret_1253.:
       F0 = F0 * F1;
       DM(12, I0) = R0;
       I12 = 0xbe3b47;                        // return address - 1: wr_fs_ret_1254. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1254.;
 wr_fs_ret_1254.:
       DM(12, I0) = R0;
@@ -14404,7 +14404,7 @@ wr_fs_ret_1254.:
       F0 = F0 * F1;
       DM(13, I0) = R0;
       I12 = 0xbe3b56;                        // return address - 1: wr_fs_ret_1255. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1255.;
 wr_fs_ret_1255.:
       DM(13, I0) = R0;
@@ -14754,7 +14754,7 @@ wr_fs_loop_1269.:
       R1 = 0x42800000;                  // 64.0
       F0 = F0 + F1;
       I12 = 0xbe3db5;                        // return address - 1: wr_fs_ret_1270. - 1
-      JUMP 0xbf126d;                         // -> wr_fs_sub_tab.
+      JUMP 0xbf10c9;                         // -> wr_fs_sub_tab.
 .GLOBAL wr_fs_ret_1270.;
 wr_fs_ret_1270.:
       R1 = DM(-54, I5);
@@ -14765,7 +14765,7 @@ wr_fs_ret_1270.:
       F2 = PASS F0;
       F0 = PASS F1;
       I12 = 0xbe3dc8;                        // return address - 1: wr_fs_ret_1271. - 1
-      JUMP 0xbf126d;                         // -> wr_fs_sub_tab.
+      JUMP 0xbf10c9;                         // -> wr_fs_sub_tab.
 .GLOBAL wr_fs_ret_1271.;
 wr_fs_ret_1271.:
       F1 = PASS F0;
@@ -14778,7 +14778,7 @@ wr_fs_ret_1271.:
       R1 = DM(-49, I5);
       F0 = F0 + F1;
       I12 = 0xbe3dde;                        // return address - 1: wr_fs_ret_1272. - 1
-      JUMP 0xbf1257;                         // -> wr_fs_sub_frac.
+      JUMP 0xbf10b3;                         // -> wr_fs_sub_frac.
 .GLOBAL wr_fs_ret_1272.;
 wr_fs_ret_1272.:
       DM(2, I3) = R0;
@@ -14789,97 +14789,97 @@ wr_fs_ret_1272.:
       IF NE JUMP 0xbe3c97;                   // -> wr_fs_loop_1269.
       R0 = DM(4, I3);
       I12 = 0xbe3df1;                        // return address - 1: wr_fs_ret_1273. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1273.;
 wr_fs_ret_1273.:
       DM(4, I3) = R0;
       R0 = DM(5, I3);
       I12 = 0xbe3dfb;                        // return address - 1: wr_fs_ret_1274. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1274.;
 wr_fs_ret_1274.:
       DM(5, I3) = R0;
       R0 = DM(6, I3);
       I12 = 0xbe3e05;                        // return address - 1: wr_fs_ret_1275. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1275.;
 wr_fs_ret_1275.:
       DM(6, I3) = R0;
       R0 = DM(7, I3);
       I12 = 0xbe3e0f;                        // return address - 1: wr_fs_ret_1276. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1276.;
 wr_fs_ret_1276.:
       DM(7, I3) = R0;
       R0 = DM(8, I3);
       I12 = 0xbe3e19;                        // return address - 1: wr_fs_ret_1277. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1277.;
 wr_fs_ret_1277.:
       DM(8, I3) = R0;
       R0 = DM(9, I3);
       I12 = 0xbe3e23;                        // return address - 1: wr_fs_ret_1278. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1278.;
 wr_fs_ret_1278.:
       DM(9, I3) = R0;
       R0 = DM(10, I3);
       I12 = 0xbe3e2d;                        // return address - 1: wr_fs_ret_1279. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1279.;
 wr_fs_ret_1279.:
       DM(10, I3) = R0;
       R0 = DM(11, I3);
       I12 = 0xbe3e37;                        // return address - 1: wr_fs_ret_1280. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1280.;
 wr_fs_ret_1280.:
       DM(11, I3) = R0;
       R0 = DM(12, I3);
       I12 = 0xbe3e41;                        // return address - 1: wr_fs_ret_1281. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1281.;
 wr_fs_ret_1281.:
       DM(12, I3) = R0;
       R0 = DM(13, I3);
       I12 = 0xbe3e4b;                        // return address - 1: wr_fs_ret_1282. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1282.;
 wr_fs_ret_1282.:
       DM(13, I3) = R0;
       R0 = DM(14, I3);
       I12 = 0xbe3e55;                        // return address - 1: wr_fs_ret_1283. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1283.;
 wr_fs_ret_1283.:
       DM(14, I3) = R0;
       R0 = DM(15, I3);
       I12 = 0xbe3e5f;                        // return address - 1: wr_fs_ret_1284. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1284.;
 wr_fs_ret_1284.:
       DM(15, I3) = R0;
       R0 = DM(16, I3);
       I12 = 0xbe3e69;                        // return address - 1: wr_fs_ret_1285. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1285.;
 wr_fs_ret_1285.:
       DM(16, I3) = R0;
       R0 = DM(17, I3);
       I12 = 0xbe3e73;                        // return address - 1: wr_fs_ret_1286. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1286.;
 wr_fs_ret_1286.:
       DM(17, I3) = R0;
       R0 = DM(18, I3);
       I12 = 0xbe3e7d;                        // return address - 1: wr_fs_ret_1287. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1287.;
 wr_fs_ret_1287.:
       DM(18, I3) = R0;
       R0 = DM(19, I3);
       I12 = 0xbe3e87;                        // return address - 1: wr_fs_ret_1288. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1288.;
 wr_fs_ret_1288.:
       DM(19, I3) = R0;
@@ -15129,25 +15129,25 @@ wr_fs_fi_1300.:
       IF NE JUMP 0xbe3fbc;                   // -> wr_fs_loop_1296.
       R0 = DM(5, I3);
       I12 = 0xbe4042;                        // return address - 1: wr_fs_ret_1301. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1301.;
 wr_fs_ret_1301.:
       DM(5, I3) = R0;
       R0 = DM(6, I3);
       I12 = 0xbe404c;                        // return address - 1: wr_fs_ret_1302. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1302.;
 wr_fs_ret_1302.:
       DM(6, I3) = R0;
       R0 = DM(10, I3);
       I12 = 0xbe4056;                        // return address - 1: wr_fs_ret_1303. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1303.;
 wr_fs_ret_1303.:
       DM(10, I3) = R0;
       R0 = DM(11, I3);
       I12 = 0xbe4060;                        // return address - 1: wr_fs_ret_1304. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1304.;
 wr_fs_ret_1304.:
       DM(11, I3) = R0;
@@ -15283,7 +15283,7 @@ wr_fs_loop_1312.:
       R1 = DM(-55, I5);
       F0 = F0 * F1;
       I12 = 0xbe415c;                        // return address - 1: wr_fs_ret_1313. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1313.;
 wr_fs_ret_1313.:
       R1 = DM(-42, I5);
@@ -15414,7 +15414,7 @@ wr_fs_loop_1320.:
       R1 = DM(-55, I5);
       F0 = F0 * F1;
       I12 = 0xbe424e;                        // return address - 1: wr_fs_ret_1321. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1321.;
 wr_fs_ret_1321.:
       R1 = DM(-42, I5);
@@ -15545,7 +15545,7 @@ wr_fs_loop_1328.:
       R1 = DM(-55, I5);
       F0 = F0 * F1;
       I12 = 0xbe4340;                        // return address - 1: wr_fs_ret_1329. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1329.;
 wr_fs_ret_1329.:
       R1 = DM(-42, I5);
@@ -15613,7 +15613,7 @@ wr_fs_fi_1325.:
 .GLOBAL wr_fs_loop_1333.;
 wr_fs_loop_1333.:
       I12 = 0xbe43b8;                        // return address - 1: wr_fs_ret_1334. - 1
-      JUMP 0xbf1138;                         // -> wr_fs_sub_fdl.
+      JUMP 0xbf0f94;                         // -> wr_fs_sub_fdl.
 .GLOBAL wr_fs_ret_1334.;
 wr_fs_ret_1334.:
       R0 = DM(-32, I4);
@@ -15748,7 +15748,7 @@ wr_fs_fi_1344.:
       R1 = 0x358637bd;                  // 9.999999974752427e-07
       F0 = F0 + F1;
       I12 = 0xbe44aa;                        // return address - 1: wr_fs_ret_1345. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1345.;
 wr_fs_ret_1345.:
       R1 = DM(10, I3);
@@ -15831,7 +15831,7 @@ wr_fs_else_1348.:
       IF LE JUMP 0xbe455e;                   // -> wr_fs_else_1350.
       R0 = DM(1, I0);
       I12 = 0xbe453a;                        // return address - 1: wr_fs_ret_1351. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1351.;
 wr_fs_ret_1351.:
       R1 = DM(0, I0);
@@ -15844,7 +15844,7 @@ wr_fs_ret_1351.:
       F2 = PASS F0;
       F0 = PASS F1;
       I12 = 0xbe4552;                        // return address - 1: wr_fs_ret_1353. - 1
-      JUMP 0xbf1208;                         // -> wr_fs_sub_rsqrt.
+      JUMP 0xbf1064;                         // -> wr_fs_sub_rsqrt.
 .GLOBAL wr_fs_ret_1353.;
 wr_fs_ret_1353.:
       F1 = PASS F0;
@@ -15954,25 +15954,25 @@ wr_fs_fi_1362.:
       IF NE JUMP 0xbe45a8;                   // -> wr_fs_loop_1360.
       R0 = DM(9, I0);
       I12 = 0xbe45ff;                        // return address - 1: wr_fs_ret_1363. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1363.;
 wr_fs_ret_1363.:
       DM(9, I0) = R0;
       R0 = DM(10, I0);
       I12 = 0xbe4609;                        // return address - 1: wr_fs_ret_1364. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1364.;
 wr_fs_ret_1364.:
       DM(10, I0) = R0;
       R0 = DM(14, I0);
       I12 = 0xbe4613;                        // return address - 1: wr_fs_ret_1365. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1365.;
 wr_fs_ret_1365.:
       DM(14, I0) = R0;
       R0 = DM(15, I0);
       I12 = 0xbe461d;                        // return address - 1: wr_fs_ret_1366. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1366.;
 wr_fs_ret_1366.:
       DM(15, I0) = R0;
@@ -15988,37 +15988,37 @@ wr_fs_loop_1367.:
       I3 = R12;
       R0 = DM(0, I3);
       I12 = 0xbe4637;                        // return address - 1: wr_fs_ret_1368. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1368.;
 wr_fs_ret_1368.:
       DM(0, I3) = R0;
       R0 = DM(1, I3);
       I12 = 0xbe4641;                        // return address - 1: wr_fs_ret_1369. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1369.;
 wr_fs_ret_1369.:
       DM(1, I3) = R0;
       R0 = DM(5, I3);
       I12 = 0xbe464b;                        // return address - 1: wr_fs_ret_1370. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1370.;
 wr_fs_ret_1370.:
       DM(5, I3) = R0;
       R0 = DM(6, I3);
       I12 = 0xbe4655;                        // return address - 1: wr_fs_ret_1371. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1371.;
 wr_fs_ret_1371.:
       DM(6, I3) = R0;
       R0 = DM(10, I3);
       I12 = 0xbe465f;                        // return address - 1: wr_fs_ret_1372. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1372.;
 wr_fs_ret_1372.:
       DM(10, I3) = R0;
       R0 = DM(11, I3);
       I12 = 0xbe4669;                        // return address - 1: wr_fs_ret_1373. - 1
-      JUMP 0xbf108c;                         // -> wr_fs_sub_fl.
+      JUMP 0xbf0ee8;                         // -> wr_fs_sub_fl.
 .GLOBAL wr_fs_ret_1373.;
 wr_fs_ret_1373.:
       DM(11, I3) = R0;
@@ -16064,13 +16064,13 @@ wr_fs_loop_1374.:
       R1 = DM(-57, I5);
       F0 = F0 * F1;
       I12 = 0xbe46bb;                        // return address - 1: wr_fs_ret_1375. - 1
-      JUMP 0xbf1257;                         // -> wr_fs_sub_frac.
+      JUMP 0xbf10b3;                         // -> wr_fs_sub_frac.
 .GLOBAL wr_fs_ret_1375.;
 wr_fs_ret_1375.:
       R1 = DM(58, I5);                  // 256.0
       F0 = F0 * F1;
       I12 = 0xbe46c4;                        // return address - 1: wr_fs_ret_1376. - 1
-      JUMP 0xbf126d;                         // -> wr_fs_sub_tab.
+      JUMP 0xbf10c9;                         // -> wr_fs_sub_tab.
 .GLOBAL wr_fs_ret_1376.;
 wr_fs_ret_1376.:
       R1 = DM(-54, I5);
@@ -16100,17 +16100,17 @@ wr_fs_rt_char.:
       DM(-57, I5) = R0;
       R0 = DM(-63, I5);
       I12 = 0xbe46fa;                        // return address - 1: wr_fs_ret_1377. - 1
-      JUMP 0xbf10df;                         // -> wr_fs_sub_tanh.
+      JUMP 0xbf0f3b;                         // -> wr_fs_sub_tanh.
 .GLOBAL wr_fs_ret_1377.;
 wr_fs_ret_1377.:
       I12 = 0xbe4700;                        // return address - 1: wr_fs_ret_1378. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1378.;
 wr_fs_ret_1378.:
       DM(-54, I5) = R0;
       R0 = DM(-57, I5);
       I12 = 0xbe470a;                        // return address - 1: wr_fs_ret_1379. - 1
-      JUMP 0xbf10df;                         // -> wr_fs_sub_tanh.
+      JUMP 0xbf0f3b;                         // -> wr_fs_sub_tanh.
 .GLOBAL wr_fs_ret_1379.;
 wr_fs_ret_1379.:
       DM(-58, I5) = R0;
@@ -16126,7 +16126,7 @@ wr_fs_loop_1380.:
       R1 = DM(-57, I5);
       F0 = F0 + F1;
       I12 = 0xbe4722;                        // return address - 1: wr_fs_ret_1381. - 1
-      JUMP 0xbf10df;                         // -> wr_fs_sub_tanh.
+      JUMP 0xbf0f3b;                         // -> wr_fs_sub_tanh.
 .GLOBAL wr_fs_ret_1381.;
 wr_fs_ret_1381.:
       R1 = DM(-54, I5);
@@ -16151,14 +16151,14 @@ wr_fs_rt_svf_set.:
       F0 = F0 * F1;
       DM(-63, I5) = R0;
       I12 = 0xbe474e;                        // return address - 1: wr_fs_ret_1382. - 1
-      JUMP 0xbf11e8;                         // -> wr_fs_sub_sinp.
+      JUMP 0xbf1044;                         // -> wr_fs_sub_sinp.
 .GLOBAL wr_fs_ret_1382.;
 wr_fs_ret_1382.:
       R1 = DM(-63, I5);
       F2 = PASS F0;
       F0 = PASS F1;
       I12 = 0xbe475a;                        // return address - 1: wr_fs_ret_1383. - 1
-      JUMP 0xbf11c5;                         // -> wr_fs_sub_cosp.
+      JUMP 0xbf1021;                         // -> wr_fs_sub_cosp.
 .GLOBAL wr_fs_ret_1383.;
 wr_fs_ret_1383.:
       F1 = PASS F0;
@@ -16166,7 +16166,7 @@ wr_fs_ret_1383.:
       F2 = PASS F0;
       F0 = PASS F1;
       I12 = 0xbe4768;                        // return address - 1: wr_fs_ret_1384. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1384.;
 wr_fs_ret_1384.:
       F1 = PASS F0;
@@ -16180,7 +16180,7 @@ wr_fs_ret_1384.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F1 + F0;
       I12 = 0xbe4780;                        // return address - 1: wr_fs_ret_1385. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1385.;
 wr_fs_ret_1385.:
       DM(-54, I5) = R0;
@@ -16260,7 +16260,7 @@ wr_fs_loop_1387.:
       R1 = 0x3cfb90bb;                  // 0.030708661302924156
       F0 = F0 * F1;
       I12 = 0xbe4814;                        // return address - 1: wr_fs_ret_1388. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
 .GLOBAL wr_fs_ret_1388.;
 wr_fs_ret_1388.:
       R1 = 0x3c23d70a;                  // 0.009999999776482582
@@ -16285,7 +16285,7 @@ wr_fs_ret_1388.:
       R1 = 0x3c4e69a0;                  // 0.012598425149917603
       F0 = F0 * F1;
       I12 = 0xbe484c;                        // return address - 1: wr_fs_ret_1389. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
 .GLOBAL wr_fs_ret_1389.;
 wr_fs_ret_1389.:
       R1 = 0x40400000;                  // 3.0
@@ -16300,7 +16300,7 @@ wr_fs_ret_1389.:
       DM(190, I5) = R0;
       DM(112, I5) = R0;
       I12 = 0xbe486e;                        // return address - 1: wr_fs_ret_1390. - 1
-      JUMP 0xbf1069;                         // -> wr_fs_sub_obi.
+      JUMP 0xbf0ec5;                         // -> wr_fs_sub_obi.
 .GLOBAL wr_fs_ret_1390.;
 wr_fs_ret_1390.:
       R1 = DM(11, I2);
@@ -16343,7 +16343,7 @@ wr_fs_else_1391.:
       F0 = F0 - F14;
       DM(12, I2) = R0;
       I12 = 0xbe48ba;                        // return address - 1: wr_fs_ret_1392. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
 .GLOBAL wr_fs_ret_1392.;
 wr_fs_ret_1392.:
       R1 = DM(186, I5);
@@ -16411,7 +16411,7 @@ wr_fs_fi_1396.:
       R1 = 0x3ce4fd2d;                  // 0.027952754870057106
       F0 = F0 * F1;
       I12 = 0xbe492d;                        // return address - 1: wr_fs_ret_1400. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
 .GLOBAL wr_fs_ret_1400.;
 wr_fs_ret_1400.:
       R1 = 0x3f19999a;                  // 0.6000000238418579
@@ -16460,7 +16460,7 @@ wr_fs_else_1403.:
       F0 = F0 - F14;
       DM(45, I2) = R0;
       I12 = 0xbe4981;                        // return address - 1: wr_fs_ret_1404. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
 .GLOBAL wr_fs_ret_1404.;
 wr_fs_ret_1404.:
       DM(49, I2) = R0;
@@ -16468,7 +16468,7 @@ wr_fs_ret_1404.:
       R1 = DM(62, I5);                  // 0.25
       F0 = F0 + F1;
       I12 = 0xbe498e;                        // return address - 1: wr_fs_ret_1405. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
 .GLOBAL wr_fs_ret_1405.;
 wr_fs_ret_1405.:
       R1 = DM(220, I5);
@@ -16553,7 +16553,7 @@ wr_fs_else_1411.:
       R1 = 0x3d2aef79;                  // 0.04173228517174721
       F0 = F0 * F1;
       I12 = 0xbe4a26;                        // return address - 1: wr_fs_ret_1413. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
 .GLOBAL wr_fs_ret_1413.;
 wr_fs_ret_1413.:
       R1 = 0x3fc00000;                  // 1.5
@@ -16573,7 +16573,7 @@ wr_fs_ret_1413.:
 wr_fs_else_1414.:
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe4a4b;                        // return address - 1: wr_fs_ret_1415. - 1
-      JUMP 0xbf13c2;                         // -> wr_fs_sub_ojb.
+      JUMP 0xbf121e;                         // -> wr_fs_sub_ojb.
 .GLOBAL wr_fs_ret_1415.;
 wr_fs_ret_1415.:
       R1 = DM(54, I2);
@@ -16592,11 +16592,11 @@ wr_fs_ret_1415.:
       DM(55, I2) = R0;
       R0 = DM(227, I5);
       I12 = 0xbe4a6e;                        // return address - 1: wr_fs_ret_1416. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1416.;
 wr_fs_ret_1416.:
       I12 = 0xbe4a74;                        // return address - 1: wr_fs_ret_1417. - 1
-      JUMP 0xbf13e5;                         // -> wr_fs_sub_o_sqrt.
+      JUMP 0xbf1241;                         // -> wr_fs_sub_o_sqrt.
 .GLOBAL wr_fs_ret_1417.;
 wr_fs_ret_1417.:
       R1 = DM(55, I2);
@@ -16868,11 +16868,11 @@ wr_fs_rret_1438.:
       IF LE JUMP 0xbe4c95;                   // -> wr_fs_else_1439.
       R0 = DM(189, I5);
       I12 = 0xbe4c83;                        // return address - 1: wr_fs_ret_1440. - 1
-      JUMP 0xbf13e5;                         // -> wr_fs_sub_o_sqrt.
+      JUMP 0xbf1241;                         // -> wr_fs_sub_o_sqrt.
 .GLOBAL wr_fs_ret_1440.;
 wr_fs_ret_1440.:
       I12 = 0xbe4c89;                        // return address - 1: wr_fs_ret_1441. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1441.;
 wr_fs_ret_1441.:
       R1 = 0x3f0ccccd;                  // 0.550000011920929
@@ -16959,7 +16959,7 @@ wr_fs_fi_1448.:
       R1 = 0x3fc90fdb;                  // 1.5707963705062866
       F0 = F0 + F1;
       I12 = 0xbe4d2d;                        // return address - 1: wr_fs_ret_1451. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1451.;
 wr_fs_ret_1451.:
       DM(211, I5) = R0;
@@ -16986,14 +16986,14 @@ wr_fs_fi_1454.:
 wr_fs_else_1452.:
       R0 = DM(205, I5);
       I12 = 0xbe4d5d;                        // return address - 1: wr_fs_ret_1455. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1455.;
 wr_fs_ret_1455.:
       R1 = DM(211, I5);
       F2 = PASS F0;
       F0 = PASS F1;
       I12 = 0xbe4d6a;                        // return address - 1: wr_fs_ret_1456. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1456.;
 wr_fs_ret_1456.:
       F1 = PASS F0;
@@ -17007,7 +17007,7 @@ wr_fs_ret_1456.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F1 + F0;
       I12 = 0xbe4d85;                        // return address - 1: wr_fs_ret_1457. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1457.;
 wr_fs_ret_1457.:
       DM(207, I5) = R0;
@@ -17027,7 +17027,7 @@ wr_fs_ret_1457.:
       R12 = R12 - R12;                  // 0
       F0 = FLOAT R0 BY R12;
       I12 = 0xbe4db2;                        // return address - 1: wr_fs_ret_1459. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1459.;
 wr_fs_ret_1459.:
       R1 = DM(190, I5);
@@ -17079,14 +17079,14 @@ wr_fs_else_1462.:
       R1 = 0x3d27b5d2;                  // 0.04094488173723221
       F0 = F0 * F1;
       I12 = 0xbe4e19;                        // return address - 1: wr_fs_ret_1463. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
 .GLOBAL wr_fs_ret_1463.;
 wr_fs_ret_1463.:
       R1 = 0x3d23d70a;                  // 0.03999999910593033
       F0 = F1 * F0;
       DM(231, I5) = R0;
       I12 = 0xbe4e27;                        // return address - 1: wr_fs_ret_1464. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1464.;
 wr_fs_ret_1464.:
       R1 = -0x48513cc2;                 // -2.0833333110203966e-05
@@ -17094,7 +17094,7 @@ wr_fs_ret_1464.:
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
       I12 = 0xbe4e36;                        // return address - 1: wr_fs_ret_1465. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
 .GLOBAL wr_fs_ret_1465.;
 wr_fs_ret_1465.:
       DM(232, I5) = R0;
@@ -17163,7 +17163,7 @@ wr_fs_else_1471.:
       R1 = 0x3daaaaab;                  // 0.0833333358168602
       F0 = F0 * F1;
       I12 = 0xbe4eab;                        // return address - 1: wr_fs_ret_1472. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
 .GLOBAL wr_fs_ret_1472.;
 wr_fs_ret_1472.:
       DM(256, I5) = R0;
@@ -17309,14 +17309,14 @@ wr_fs_else_1476.:
       R1 = 0x3d581693;                  // 0.05275590345263481
       F0 = F0 * F1;
       I12 = 0xbe4fd2;                        // return address - 1: wr_fs_ret_1478. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
 .GLOBAL wr_fs_ret_1478.;
 wr_fs_ret_1478.:
       R1 = 0x3cf5c28f;                  // 0.029999999329447746
       F0 = F1 * F0;
       DM(243, I5) = R0;
       I12 = 0xbe4fe0;                        // return address - 1: wr_fs_ret_1479. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1479.;
 wr_fs_ret_1479.:
       R1 = DM(254, I5);
@@ -17326,7 +17326,7 @@ wr_fs_ret_1479.:
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
       I12 = 0xbe4ff3;                        // return address - 1: wr_fs_ret_1480. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
 .GLOBAL wr_fs_ret_1480.;
 wr_fs_ret_1480.:
       R1 = DM(52, I5);                  // 1.0
@@ -17515,7 +17515,7 @@ wr_fs_fi_1496.:
       R1 = 0x3fc90fdb;                  // 1.5707963705062866
       F0 = F0 + F1;
       I12 = 0xbe5156;                        // return address - 1: wr_fs_ret_1499. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1499.;
 wr_fs_ret_1499.:
       DM(211, I5) = R0;
@@ -17542,14 +17542,14 @@ wr_fs_fi_1502.:
 wr_fs_else_1500.:
       R0 = DM(205, I5);
       I12 = 0xbe5186;                        // return address - 1: wr_fs_ret_1503. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1503.;
 wr_fs_ret_1503.:
       R1 = DM(211, I5);
       F2 = PASS F0;
       F0 = PASS F1;
       I12 = 0xbe5193;                        // return address - 1: wr_fs_ret_1504. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1504.;
 wr_fs_ret_1504.:
       F1 = PASS F0;
@@ -17563,7 +17563,7 @@ wr_fs_ret_1504.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F1 + F0;
       I12 = 0xbe51ae;                        // return address - 1: wr_fs_ret_1505. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1505.;
 wr_fs_ret_1505.:
       DM(246, I5) = R0;
@@ -17597,7 +17597,7 @@ wr_fs_else_1490.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F1 + F0;
       I12 = 0xbe51ef;                        // return address - 1: wr_fs_ret_1507. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1507.;
 wr_fs_ret_1507.:
       DM(250, I5) = R0;
@@ -17623,7 +17623,7 @@ wr_fs_loop_1508.:
       R12 = DM(116, I5);
       I4 = R12;
       I12 = 0xbe5223;                        // return address - 1: wr_fs_ret_1509. - 1
-      JUMP 0xbf1069;                         // -> wr_fs_sub_obi.
+      JUMP 0xbf0ec5;                         // -> wr_fs_sub_obi.
 .GLOBAL wr_fs_ret_1509.;
 wr_fs_ret_1509.:
       R1 = DM(14, I2);
@@ -17682,7 +17682,7 @@ wr_fs_ret_1509.:
       IF EQ JUMP 0xbe52d6;                   // -> wr_fs_else_1511.
       R0 = DM(42, I2);
       I12 = 0xbe5295;                        // return address - 1: wr_fs_ret_1512. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
 .GLOBAL wr_fs_ret_1512.;
 wr_fs_ret_1512.:
       R1 = DM(41, I2);
@@ -17729,7 +17729,7 @@ wr_fs_else_1511.:
       IF EQ JUMP 0xbe5306;                   // -> wr_fs_else_1515.
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe52e3;                        // return address - 1: wr_fs_ret_1516. - 1
-      JUMP 0xbf14c8;                         // -> wr_fs_sub_okb.
+      JUMP 0xbf1324;                         // -> wr_fs_sub_okb.
 .GLOBAL wr_fs_ret_1516.;
 wr_fs_ret_1516.:
       DM(253, I5) = R0;
@@ -17930,7 +17930,7 @@ wr_fs_else_1524.:
       IF EQ JUMP 0xbe5490;                   // -> wr_fs_else_1525.
       R0 = DM(57, I2);
       I12 = 0xbe545c;                        // return address - 1: wr_fs_ret_1526. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
 .GLOBAL wr_fs_ret_1526.;
 wr_fs_ret_1526.:
       R1 = DM(61, I2);
@@ -17988,7 +17988,7 @@ wr_fs_else_1528.:
       IF EQ JUMP 0xbe551a;                   // -> wr_fs_else_1529.
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe54c5;                        // return address - 1: wr_fs_ret_1530. - 1
-      JUMP 0xbf13c2;                         // -> wr_fs_sub_ojb.
+      JUMP 0xbf121e;                         // -> wr_fs_sub_ojb.
 .GLOBAL wr_fs_ret_1530.;
 wr_fs_ret_1530.:
       DM(253, I5) = R0;
@@ -18083,7 +18083,7 @@ wr_fs_else_1532.:
       R1 = DM(276, I5);
       F0 = F0 + F1;
       I12 = 0xbe5582;                        // return address - 1: wr_fs_ret_1534. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1534.;
 wr_fs_ret_1534.:
       R1 = DM(276, I5);
@@ -18229,7 +18229,7 @@ wr_fs_rt_o_rank.:
 wr_fs_else_1544.:
       R0 = DM(206, I5);
       I12 = 0xbe5696;                        // return address - 1: wr_fs_ret_1546. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1546.;
 wr_fs_ret_1546.:
       R1 = DM(194, I5);
@@ -18239,7 +18239,7 @@ wr_fs_ret_1546.:
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
       I12 = 0xbe56a9;                        // return address - 1: wr_fs_ret_1547. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
 .GLOBAL wr_fs_ret_1547.;
 wr_fs_ret_1547.:
       R1 = DM(52, I5);                  // 1.0
@@ -18270,7 +18270,7 @@ wr_fs_fi_1545.:
       R1 = 0x3a5a740e;                  // 0.0008333333535119891
       F0 = F0 * F1;
       I12 = 0xbe56e3;                        // return address - 1: wr_fs_ret_1548. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
 .GLOBAL wr_fs_ret_1548.;
 wr_fs_ret_1548.:
       R1 = DM(4, I2);
@@ -18303,7 +18303,7 @@ wr_fs_ret_1548.:
       DM(201, I5) = R0;
       R0 = DM(197, I5);
       I12 = 0xbe5729;                        // return address - 1: wr_fs_ret_1550. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1550.;
 wr_fs_ret_1550.:
       R1 = 0x46a8c000;                  // 21600.0
@@ -18509,7 +18509,7 @@ wr_fs_rt_s_strike.:
       R1 = 0x3daaaaab;                  // 0.0833333358168602
       F0 = F0 * F1;
       I12 = 0xbe588c;                        // return address - 1: wr_fs_ret_1565. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1565.;
 wr_fs_ret_1565.:
       R1 = 0x43dc0000;                  // 440.0
@@ -18573,7 +18573,7 @@ wr_fs_vloop_1566.:
       I4 = R12;
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe591a;                        // return address - 1: wr_fs_ret_1567. - 1
-      JUMP 0xbf14eb;                         // -> wr_fs_sub_sb1.
+      JUMP 0xbf1347;                         // -> wr_fs_sub_sb1.
 .GLOBAL wr_fs_ret_1567.;
 wr_fs_ret_1567.:
       DM(395, I5) = R0;
@@ -18634,13 +18634,13 @@ wr_fs_else_1572.:
 wr_fs_else_1574.:
       R0 = DM(334, I5);
       I12 = 0xbe5995;                        // return address - 1: wr_fs_ret_1576. - 1
-      JUMP 0xbf150e;                         // -> wr_fs_sub_s_log2.
+      JUMP 0xbf136a;                         // -> wr_fs_sub_s_log2.
 .GLOBAL wr_fs_ret_1576.;
 wr_fs_ret_1576.:
       R1 = 0x3f333333;                  // 0.699999988079071
       F0 = F1 * F0;
       I12 = 0xbe59a0;                        // return address - 1: wr_fs_ret_1577. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1577.;
 wr_fs_ret_1577.:
       DM(159, I5) = R0;
@@ -18754,7 +18754,7 @@ wr_fs_fi_1581.:
       R0 = R0 - R0;                     // 0.0
       DM(140, I3) = R0;
       I12 = 0xbe5a67;                        // return address - 1: wr_fs_ret_1586. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_1586.;
 wr_fs_ret_1586.:
       R1 = DM(54, I5);                  // 0.5
@@ -18866,7 +18866,7 @@ wr_fs_fi_1588.:
       R0 = R0 - R0;                     // 0.0
       DM(36, I2) = R0;
       I12 = 0xbe5b2a;                        // return address - 1: wr_fs_ret_1597. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_1597.;
 wr_fs_ret_1597.:
       R1 = DM(427, I5);
@@ -18937,7 +18937,7 @@ wr_fs_fi_1605.:
 wr_fs_fi_1603.:
       R0 = 0x42f00000;                  // 120.0
       I12 = 0xbe5bb2;                        // return address - 1: wr_fs_ret_1606. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1606.;
 wr_fs_ret_1606.:
       R1 = 0x42700000;                  // 60.0
@@ -18996,7 +18996,7 @@ wr_fs_vloop_1608.:
       IF NE JUMP 0xbe5c4f;                   // -> wr_fs_else_1609.
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe5c27;                        // return address - 1: wr_fs_ret_1610. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_1610.;
 wr_fs_ret_1610.:
       R1 = DM(427, I5);
@@ -19531,7 +19531,7 @@ wr_fs_fi_1658.:
       R1 = 0x3ecccccd;                  // 0.4000000059604645
       F0 = F1 + F0;
       I12 = 0xbe6039;                        // return address - 1: wr_fs_ret_1659. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1659.;
 wr_fs_ret_1659.:
       R1 = DM(388, I5);
@@ -19564,7 +19564,7 @@ wr_fs_else_1656.:
       R1 = 0x3e99999a;                  // 0.30000001192092896
       F0 = F1 + F0;
       I12 = 0xbe607a;                        // return address - 1: wr_fs_ret_1663. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1663.;
 wr_fs_ret_1663.:
       R1 = DM(388, I5);
@@ -19619,7 +19619,7 @@ wr_fs_else_1662.:
       R1 = DM(54, I5);                  // 0.5
       F0 = F1 + F0;
       I12 = 0xbe60e9;                        // return address - 1: wr_fs_ret_1669. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1669.;
 wr_fs_ret_1669.:
       R1 = DM(388, I5);
@@ -19674,7 +19674,7 @@ wr_fs_rret_1672.:
       R1 = DM(37, I2);
       F0 = F0 * F1;
       I12 = 0xbe6154;                        // return address - 1: wr_fs_ret_1674. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1674.;
 wr_fs_ret_1674.:
       R1 = DM(54, I5);                  // 0.5
@@ -19722,7 +19722,7 @@ wr_fs_else_1668.:
       IF GE JUMP 0xbe61f1;                   // -> wr_fs_else_1677.
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe61b0;                        // return address - 1: wr_fs_ret_1678. - 1
-      JUMP 0xbf14eb;                         // -> wr_fs_sub_sb1.
+      JUMP 0xbf1347;                         // -> wr_fs_sub_sb1.
 .GLOBAL wr_fs_ret_1678.;
 wr_fs_ret_1678.:
       R1 = DM(54, I5);                  // 0.5
@@ -19741,7 +19741,7 @@ wr_fs_ret_1678.:
       IF GE JUMP 0xbe61f1;                   // -> wr_fs_else_1679.
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe61d2;                        // return address - 1: wr_fs_ret_1680. - 1
-      JUMP 0xbf14eb;                         // -> wr_fs_sub_sb1.
+      JUMP 0xbf1347;                         // -> wr_fs_sub_sb1.
 .GLOBAL wr_fs_ret_1680.;
 wr_fs_ret_1680.:
       R1 = DM(54, I5);                  // 0.5
@@ -19828,7 +19828,7 @@ wr_fs_fi_1682.:
       R1 = 0x3cf5c28f;                  // 0.029999999329447746
       F0 = F1 + F0;
       I12 = 0xbe6251;                        // return address - 1: wr_fs_ret_1685. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1685.;
 wr_fs_ret_1685.:
       R1 = DM(388, I5);
@@ -19900,7 +19900,7 @@ wr_fs_else_1687.:
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
       I12 = 0xbe62d8;                        // return address - 1: wr_fs_ret_1692. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1692.;
 wr_fs_ret_1692.:
       R1 = 0x3e99999a;                  // 0.30000001192092896
@@ -19951,7 +19951,7 @@ wr_fs_else_1690.:
       R1 = DM(63, I5);                  // 4.0
       F0 = F0 * F1;
       I12 = 0xbe6337;                        // return address - 1: wr_fs_ret_1694. - 1
-      JUMP 0xbf10df;                         // -> wr_fs_sub_tanh.
+      JUMP 0xbf0f3b;                         // -> wr_fs_sub_tanh.
 .GLOBAL wr_fs_ret_1694.;
 wr_fs_ret_1694.:
       R1 = DM(62, I5);                  // 0.25
@@ -19983,7 +19983,7 @@ wr_fs_else_1693.:
       IF GE JUMP 0xbe63ad;                   // -> wr_fs_else_1698.
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe6378;                        // return address - 1: wr_fs_ret_1699. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_1699.;
 wr_fs_ret_1699.:
       R1 = DM(54, I5);                  // 0.5
@@ -20000,7 +20000,7 @@ wr_fs_ret_1699.:
       IF GE JUMP 0xbe63ad;                   // -> wr_fs_else_1700.
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe6398;                        // return address - 1: wr_fs_ret_1701. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_1701.;
 wr_fs_ret_1701.:
       R1 = DM(54, I5);                  // 0.5
@@ -20040,7 +20040,7 @@ wr_fs_else_1696.:
       IF GE JUMP 0xbe640f;                   // -> wr_fs_else_1705.
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe63da;                        // return address - 1: wr_fs_ret_1706. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_1706.;
 wr_fs_ret_1706.:
       R1 = DM(54, I5);                  // 0.5
@@ -20057,7 +20057,7 @@ wr_fs_ret_1706.:
       IF GE JUMP 0xbe640f;                   // -> wr_fs_else_1707.
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe63fa;                        // return address - 1: wr_fs_ret_1708. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_1708.;
 wr_fs_ret_1708.:
       R1 = DM(54, I5);                  // 0.5
@@ -20097,7 +20097,7 @@ wr_fs_else_1703.:
       IF GE JUMP 0xbe6471;                   // -> wr_fs_else_1712.
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe643c;                        // return address - 1: wr_fs_ret_1713. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_1713.;
 wr_fs_ret_1713.:
       R1 = DM(54, I5);                  // 0.5
@@ -20114,7 +20114,7 @@ wr_fs_ret_1713.:
       IF GE JUMP 0xbe6471;                   // -> wr_fs_else_1714.
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe645c;                        // return address - 1: wr_fs_ret_1715. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_1715.;
 wr_fs_ret_1715.:
       R1 = DM(54, I5);                  // 0.5
@@ -20154,7 +20154,7 @@ wr_fs_else_1710.:
       IF GE JUMP 0xbe64d3;                   // -> wr_fs_else_1719.
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe649e;                        // return address - 1: wr_fs_ret_1720. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_1720.;
 wr_fs_ret_1720.:
       R1 = DM(54, I5);                  // 0.5
@@ -20171,7 +20171,7 @@ wr_fs_ret_1720.:
       IF GE JUMP 0xbe64d3;                   // -> wr_fs_else_1721.
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe64be;                        // return address - 1: wr_fs_ret_1722. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_1722.;
 wr_fs_ret_1722.:
       R1 = DM(54, I5);                  // 0.5
@@ -20218,7 +20218,7 @@ wr_fs_else_1695.:
       IF GE JUMP 0xbe6534;                   // -> wr_fs_else_1725.
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe64ff;                        // return address - 1: wr_fs_ret_1726. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_1726.;
 wr_fs_ret_1726.:
       R1 = DM(54, I5);                  // 0.5
@@ -20233,7 +20233,7 @@ wr_fs_ret_1726.:
       IF GE JUMP 0xbe6534;                   // -> wr_fs_else_1727.
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe6519;                        // return address - 1: wr_fs_ret_1728. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_1728.;
 wr_fs_ret_1728.:
       R1 = DM(54, I5);                  // 0.5
@@ -20436,7 +20436,7 @@ wr_fs_else_1738.:
       IF GT JUMP 0xbe66d5;                   // -> wr_fs_else_1742.
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe668a;                        // return address - 1: wr_fs_ret_1743. - 1
-      JUMP 0xbf14eb;                         // -> wr_fs_sub_sb1.
+      JUMP 0xbf1347;                         // -> wr_fs_sub_sb1.
 .GLOBAL wr_fs_ret_1743.;
 wr_fs_ret_1743.:
       R1 = DM(54, I5);                  // 0.5
@@ -20448,7 +20448,7 @@ wr_fs_ret_1743.:
       DM(53, I2) = R0;
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe669e;                        // return address - 1: wr_fs_ret_1744. - 1
-      JUMP 0xbf14eb;                         // -> wr_fs_sub_sb1.
+      JUMP 0xbf1347;                         // -> wr_fs_sub_sb1.
 .GLOBAL wr_fs_ret_1744.;
 wr_fs_ret_1744.:
       R1 = DM(54, I5);                  // 0.5
@@ -20472,7 +20472,7 @@ wr_fs_else_1745.:
 wr_fs_fi_1746.:
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe66c5;                        // return address - 1: wr_fs_ret_1747. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_1747.;
 wr_fs_ret_1747.:
       R1 = DM(287, I5);
@@ -20581,7 +20581,7 @@ wr_fs_rret_1753.:
       R1 = DM(57, I2);
       F0 = F0 * F1;
       I12 = 0xbe6789;                        // return address - 1: wr_fs_ret_1754. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1754.;
 wr_fs_ret_1754.:
       DM(403, I5) = R0;
@@ -20666,7 +20666,7 @@ wr_fs_fi_1759.:
       F0 = F1 + F0;
       DM(382, I5) = R0;
       I12 = 0xbe6830;                        // return address - 1: wr_fs_ret_1760. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1760.;
 wr_fs_ret_1760.:
       R1 = DM(388, I5);
@@ -20676,7 +20676,7 @@ wr_fs_ret_1760.:
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
       I12 = 0xbe6843;                        // return address - 1: wr_fs_ret_1761. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1761.;
 wr_fs_ret_1761.:
       R1 = DM(118, I5);
@@ -20684,7 +20684,7 @@ wr_fs_ret_1761.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F1 + F0;
       I12 = 0xbe6852;                        // return address - 1: wr_fs_ret_1762. - 1
-      JUMP 0xbf150e;                         // -> wr_fs_sub_s_log2.
+      JUMP 0xbf136a;                         // -> wr_fs_sub_s_log2.
 .GLOBAL wr_fs_ret_1762.;
 wr_fs_ret_1762.:
       R1 = 0x44960000;                  // 1200.0
@@ -20714,7 +20714,7 @@ wr_fs_ret_1762.:
       IF EQ JUMP 0xbe68bd;                   // -> wr_fs_else_1765.
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe6893;                        // return address - 1: wr_fs_ret_1766. - 1
-      JUMP 0xbf14eb;                         // -> wr_fs_sub_sb1.
+      JUMP 0xbf1347;                         // -> wr_fs_sub_sb1.
 .GLOBAL wr_fs_ret_1766.;
 wr_fs_ret_1766.:
       R1 = DM(54, I5);                  // 0.5
@@ -20749,7 +20749,7 @@ wr_fs_else_1763.:
       R1 = 0x3a5a740e;                  // 0.0008333333535119891
       F0 = F0 * F1;
       I12 = 0xbe68c9;                        // return address - 1: wr_fs_ret_1768. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1768.;
 wr_fs_ret_1768.:
       R1 = DM(61, I2);
@@ -20758,7 +20758,7 @@ wr_fs_ret_1768.:
       R1 = 0x41c80000;                  // 25.0
       F0 = MAX(F0, F1);
       I12 = 0xbe68db;                        // return address - 1: wr_fs_ret_1769. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1769.;
 wr_fs_ret_1769.:
       R1 = 0x473b8000;                  // 48000.0
@@ -20799,7 +20799,7 @@ wr_fs_ret_1769.:
       F2 = PASS F0;
       F0 = PASS F1;
       I12 = 0xbe6934;                        // return address - 1: wr_fs_ret_1772. - 1
-      JUMP 0xbf1208;                         // -> wr_fs_sub_rsqrt.
+      JUMP 0xbf1064;                         // -> wr_fs_sub_rsqrt.
 .GLOBAL wr_fs_ret_1772.;
 wr_fs_ret_1772.:
       F1 = PASS F0;
@@ -20812,7 +20812,7 @@ wr_fs_else_1771.:
 .GLOBAL wr_fs_fi_1773.;
 wr_fs_fi_1773.:
       I12 = 0xbe6943;                        // return address - 1: wr_fs_ret_1774. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1774.;
 wr_fs_ret_1774.:
       R1 = DM(277, I5);
@@ -20827,7 +20827,7 @@ wr_fs_else_1770.:
       F0 = MIN(F0, F1);
       DM(277, I5) = R0;
       I12 = 0xbe6961;                        // return address - 1: wr_fs_ret_1775. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1775.;
 wr_fs_ret_1775.:
       R1 = DM(52, I5);                  // 1.0
@@ -20883,7 +20883,7 @@ wr_fs_ret_1775.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F1 + F0;
       I12 = 0xbe69e1;                        // return address - 1: wr_fs_ret_1776. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1776.;
 wr_fs_ret_1776.:
       DM(112, I5) = R0;
@@ -20935,7 +20935,7 @@ wr_fs_fi_1780.:
       R1 = DM(214, I5);
       F0 = F0 + F1;
       I12 = 0xbe6a45;                        // return address - 1: wr_fs_ret_1782. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1782.;
 wr_fs_ret_1782.:
       R1 = DM(52, I5);                  // 1.0
@@ -20956,7 +20956,7 @@ wr_fs_ret_1782.:
       R1 = DM(212, I5);
       F0 = F0 + F1;
       I12 = 0xbe6a6f;                        // return address - 1: wr_fs_ret_1784. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1784.;
 wr_fs_ret_1784.:
       R1 = DM(52, I5);                  // 1.0
@@ -21063,7 +21063,7 @@ wr_fs_fi_1790.:
       R1 = 0x473b8000;                  // 48000.0
       F0 = F0 * F1;
       I12 = 0xbe6b40;                        // return address - 1: wr_fs_ret_1791. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1791.;
 wr_fs_ret_1791.:
       R1 = -0x40800000;                 // -1.0
@@ -21071,7 +21071,7 @@ wr_fs_ret_1791.:
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
       I12 = 0xbe6b4e;                        // return address - 1: wr_fs_ret_1792. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1792.;
 wr_fs_ret_1792.:
       R1 = DM(52, I5);                  // 1.0
@@ -21110,7 +21110,7 @@ wr_fs_else_1793.:
       R1 = 0x3ff33333;                  // 1.899999976158142
       F0 = F0 * F1;
       I12 = 0xbe6b9e;                        // return address - 1: wr_fs_ret_1794. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1794.;
 wr_fs_ret_1794.:
       DM(226, I5) = R0;
@@ -21124,7 +21124,7 @@ wr_fs_ret_1794.:
       R1 = 0x473b8000;                  // 48000.0
       F0 = F0 * F1;
       I12 = 0xbe6bbb;                        // return address - 1: wr_fs_ret_1795. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1795.;
 wr_fs_ret_1795.:
       R1 = -0x40800000;                 // -1.0
@@ -21132,7 +21132,7 @@ wr_fs_ret_1795.:
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
       I12 = 0xbe6bc9;                        // return address - 1: wr_fs_ret_1796. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1796.;
 wr_fs_ret_1796.:
       DM(352, I5) = R0;
@@ -21147,7 +21147,7 @@ wr_fs_ret_1796.:
       R1 = 0x3fc90fdb;                  // 1.5707963705062866
       F0 = F0 + F1;
       I12 = 0xbe6be7;                        // return address - 1: wr_fs_ret_1797. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1797.;
 wr_fs_ret_1797.:
       R1 = DM(352, I5);
@@ -21155,7 +21155,7 @@ wr_fs_ret_1797.:
       DM(635, I5) = R0;
       R0 = DM(410, I5);
       I12 = 0xbe6bf8;                        // return address - 1: wr_fs_ret_1798. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1798.;
 wr_fs_ret_1798.:
       R1 = DM(352, I5);
@@ -21172,7 +21172,7 @@ wr_fs_ret_1798.:
       R1 = 0x3fc90fdb;                  // 1.5707963705062866
       F0 = F0 + F1;
       I12 = 0xbe6c1b;                        // return address - 1: wr_fs_ret_1799. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1799.;
 wr_fs_ret_1799.:
       R1 = DM(352, I5);
@@ -21180,7 +21180,7 @@ wr_fs_ret_1799.:
       DM(636, I5) = R0;
       R0 = DM(410, I5);
       I12 = 0xbe6c2c;                        // return address - 1: wr_fs_ret_1800. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1800.;
 wr_fs_ret_1800.:
       R1 = DM(352, I5);
@@ -21197,7 +21197,7 @@ wr_fs_ret_1800.:
       R1 = 0x3fc90fdb;                  // 1.5707963705062866
       F0 = F0 + F1;
       I12 = 0xbe6c4f;                        // return address - 1: wr_fs_ret_1801. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1801.;
 wr_fs_ret_1801.:
       R1 = DM(352, I5);
@@ -21205,7 +21205,7 @@ wr_fs_ret_1801.:
       DM(637, I5) = R0;
       R0 = DM(410, I5);
       I12 = 0xbe6c60;                        // return address - 1: wr_fs_ret_1802. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1802.;
 wr_fs_ret_1802.:
       R1 = DM(352, I5);
@@ -21222,7 +21222,7 @@ wr_fs_ret_1802.:
       R1 = 0x3fc90fdb;                  // 1.5707963705062866
       F0 = F0 + F1;
       I12 = 0xbe6c83;                        // return address - 1: wr_fs_ret_1803. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1803.;
 wr_fs_ret_1803.:
       R1 = DM(352, I5);
@@ -21230,7 +21230,7 @@ wr_fs_ret_1803.:
       DM(638, I5) = R0;
       R0 = DM(410, I5);
       I12 = 0xbe6c94;                        // return address - 1: wr_fs_ret_1804. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1804.;
 wr_fs_ret_1804.:
       R1 = DM(352, I5);
@@ -21246,7 +21246,7 @@ wr_fs_ret_1804.:
       F1 = F1 * F2;
       F0 = F0 + F1;
       I12 = 0xbe6cb3;                        // return address - 1: wr_fs_ret_1805. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1805.;
 wr_fs_ret_1805.:
       R1 = 0x43960000;                  // 300.0
@@ -21262,7 +21262,7 @@ wr_fs_ret_1805.:
       R1 = 0x3fc90fdb;                  // 1.5707963705062866
       F0 = F0 + F1;
       I12 = 0xbe6cd5;                        // return address - 1: wr_fs_ret_1806. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1806.;
 wr_fs_ret_1806.:
       DM(156, I5) = R0;
@@ -21289,14 +21289,14 @@ wr_fs_fi_1809.:
 wr_fs_else_1807.:
       R0 = DM(384, I5);
       I12 = 0xbe6d05;                        // return address - 1: wr_fs_ret_1810. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1810.;
 wr_fs_ret_1810.:
       R1 = DM(156, I5);
       F2 = PASS F0;
       F0 = PASS F1;
       I12 = 0xbe6d12;                        // return address - 1: wr_fs_ret_1811. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1811.;
 wr_fs_ret_1811.:
       F1 = PASS F0;
@@ -21310,7 +21310,7 @@ wr_fs_ret_1811.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F1 + F0;
       I12 = 0xbe6d2d;                        // return address - 1: wr_fs_ret_1812. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1812.;
 wr_fs_ret_1812.:
       DM(207, I5) = R0;
@@ -21382,13 +21382,13 @@ wr_fs_vloop_1814.:
 wr_fs_else_1815.:
       R0 = DM(334, I5);
       I12 = 0xbe6dc6;                        // return address - 1: wr_fs_ret_1817. - 1
-      JUMP 0xbf150e;                         // -> wr_fs_sub_s_log2.
+      JUMP 0xbf136a;                         // -> wr_fs_sub_s_log2.
 .GLOBAL wr_fs_ret_1817.;
 wr_fs_ret_1817.:
       R1 = DM(322, I5);
       F0 = F1 * F0;
       I12 = 0xbe6dd1;                        // return address - 1: wr_fs_ret_1818. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1818.;
 wr_fs_ret_1818.:
       DM(288, I5) = R0;
@@ -21414,7 +21414,7 @@ wr_fs_fi_1816.:
       R1 = 0x3b23d70a;                  // 0.0024999999441206455
       F0 = F0 * F1;
       I12 = 0xbe6e02;                        // return address - 1: wr_fs_ret_1819. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1819.;
 wr_fs_ret_1819.:
       R1 = DM(217, I5);
@@ -21431,7 +21431,7 @@ wr_fs_ret_1819.:
       R1 = DM(171, I5);
       F0 = F0 * F1;
       I12 = 0xbe6e27;                        // return address - 1: wr_fs_ret_1820. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1820.;
 wr_fs_ret_1820.:
       R1 = DM(52, I5);                  // 1.0
@@ -21458,7 +21458,7 @@ wr_fs_ret_1820.:
       R1 = 0x473b8000;                  // 48000.0
       F0 = F0 * F1;
       I12 = 0xbe6e5f;                        // return address - 1: wr_fs_ret_1821. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1821.;
 wr_fs_ret_1821.:
       R1 = -0x40800000;                 // -1.0
@@ -21466,7 +21466,7 @@ wr_fs_ret_1821.:
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
       I12 = 0xbe6e6d;                        // return address - 1: wr_fs_ret_1822. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1822.;
 wr_fs_ret_1822.:
       DM(336, I5) = R0;
@@ -21478,7 +21478,7 @@ wr_fs_ret_1822.:
       R1 = 0x3fc90fdb;                  // 1.5707963705062866
       F0 = F0 + F1;
       I12 = 0xbe6e84;                        // return address - 1: wr_fs_ret_1823. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1823.;
 wr_fs_ret_1823.:
       R1 = DM(336, I5);
@@ -21490,7 +21490,7 @@ wr_fs_ret_1823.:
       R1 = DM(60, I5);                  // 2.0833333110203966e-05
       F0 = F0 * F1;
       I12 = 0xbe6e9c;                        // return address - 1: wr_fs_ret_1824. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1824.;
 wr_fs_ret_1824.:
       R1 = DM(336, I5);
@@ -21596,7 +21596,7 @@ wr_fs_else_1813.:
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
       I12 = 0xbe6f7c;                        // return address - 1: wr_fs_ret_1826. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1826.;
 wr_fs_ret_1826.:
       R1 = DM(52, I5);                  // 1.0
@@ -21617,7 +21617,7 @@ wr_fs_ret_1826.:
       F0 = F1 * F0;
       DM(227, I5) = R0;
       I12 = 0xbe6fa5;                        // return address - 1: wr_fs_ret_1827. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1827.;
 wr_fs_ret_1827.:
       R1 = 0x473b8000;                  // 48000.0
@@ -21638,13 +21638,13 @@ wr_fs_ret_1827.:
 wr_fs_else_1828.:
       R0 = DM(334, I5);
       I12 = 0xbe6fcf;                        // return address - 1: wr_fs_ret_1830. - 1
-      JUMP 0xbf150e;                         // -> wr_fs_sub_s_log2.
+      JUMP 0xbf136a;                         // -> wr_fs_sub_s_log2.
 .GLOBAL wr_fs_ret_1830.;
 wr_fs_ret_1830.:
       R1 = 0x3f333333;                  // 0.699999988079071
       F0 = F1 * F0;
       I12 = 0xbe6fda;                        // return address - 1: wr_fs_ret_1831. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1831.;
 wr_fs_ret_1831.:
       DM(321, I5) = R0;
@@ -21658,7 +21658,7 @@ wr_fs_fi_1829.:
       R1 = DM(122, I5);
       F0 = F0 + F1;
       I12 = 0xbe6ff3;                        // return address - 1: wr_fs_ret_1832. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1832.;
 wr_fs_ret_1832.:
       R1 = DM(52, I5);                  // 1.0
@@ -21672,7 +21672,7 @@ wr_fs_ret_1832.:
       R1 = DM(181, I5);
       F0 = F0 + F1;
       I12 = 0xbe700e;                        // return address - 1: wr_fs_ret_1834. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1834.;
 wr_fs_ret_1834.:
       R1 = DM(52, I5);                  // 1.0
@@ -21686,7 +21686,7 @@ wr_fs_else_1833.:
       R1 = DM(122, I5);
       F0 = F0 + F1;
       I12 = 0xbe7025;                        // return address - 1: wr_fs_ret_1835. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1835.;
 wr_fs_ret_1835.:
       R1 = DM(52, I5);                  // 1.0
@@ -21699,7 +21699,7 @@ wr_fs_ret_1835.:
       F2 = PASS F0;
       F0 = PASS F1;
       I12 = 0xbe703e;                        // return address - 1: wr_fs_ret_1836. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1836.;
 wr_fs_ret_1836.:
       F1 = PASS F0;
@@ -21728,7 +21728,7 @@ wr_fs_ret_1836.:
       F2 = PASS F0;
       F0 = PASS F1;
       I12 = 0xbe707a;                        // return address - 1: wr_fs_ret_1838. - 1
-      JUMP 0xbf1208;                         // -> wr_fs_sub_rsqrt.
+      JUMP 0xbf1064;                         // -> wr_fs_sub_rsqrt.
 .GLOBAL wr_fs_ret_1838.;
 wr_fs_ret_1838.:
       F1 = PASS F0;
@@ -21754,7 +21754,7 @@ wr_fs_fi_1839.:
       F2 = PASS F0;
       F0 = PASS F1;
       I12 = 0xbe70a5;                        // return address - 1: wr_fs_ret_1840. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1840.;
 wr_fs_ret_1840.:
       F1 = PASS F0;
@@ -21770,7 +21770,7 @@ wr_fs_ret_1840.:
       R1 = DM(227, I5);
       F0 = F0 * F1;
       I12 = 0xbe70c3;                        // return address - 1: wr_fs_ret_1841. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1841.;
 wr_fs_ret_1841.:
       R1 = -0x3fc00000;                 // -3.0
@@ -21778,7 +21778,7 @@ wr_fs_ret_1841.:
       F1 = F1 * F2;
       F0 = F1 * F0;
       I12 = 0xbe70d2;                        // return address - 1: wr_fs_ret_1842. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1842.;
 wr_fs_ret_1842.:
       DM(241, I5) = R0;
@@ -21793,7 +21793,7 @@ wr_fs_ret_1842.:
       F0 = F0 + F1;
       DM(291, I5) = R0;
       I12 = 0xbe70f0;                        // return address - 1: wr_fs_ret_1843. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1843.;
 wr_fs_ret_1843.:
       DM(252, I5) = R0;
@@ -21808,7 +21808,7 @@ wr_fs_ret_1843.:
       R1 = 0x3fc90fdb;                  // 1.5707963705062866
       F0 = F0 + F1;
       I12 = 0xbe7110;                        // return address - 1: wr_fs_ret_1844. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1844.;
 wr_fs_ret_1844.:
       DM(156, I5) = R0;
@@ -21835,14 +21835,14 @@ wr_fs_fi_1847.:
 wr_fs_else_1845.:
       R0 = DM(384, I5);
       I12 = 0xbe7140;                        // return address - 1: wr_fs_ret_1848. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1848.;
 wr_fs_ret_1848.:
       R1 = DM(156, I5);
       F2 = PASS F0;
       F0 = PASS F1;
       I12 = 0xbe714d;                        // return address - 1: wr_fs_ret_1849. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1849.;
 wr_fs_ret_1849.:
       F1 = PASS F0;
@@ -21855,7 +21855,7 @@ wr_fs_ret_1849.:
       R1 = 0x3f19999a;                  // 0.6000000238418579
       F0 = F1 + F0;
       I12 = 0xbe7167;                        // return address - 1: wr_fs_ret_1850. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1850.;
 wr_fs_ret_1850.:
       DM(259, I5) = R0;
@@ -21867,7 +21867,7 @@ wr_fs_ret_1850.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F1 + F0;
       I12 = 0xbe7180;                        // return address - 1: wr_fs_ret_1851. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1851.;
 wr_fs_ret_1851.:
       DM(130, I5) = R0;
@@ -21924,7 +21924,7 @@ wr_fs_rret_1852.:
       F1 = F2 + F1;
       F0 = F0 * F1;
       I12 = 0xbe71f7;                        // return address - 1: wr_fs_ret_1854. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1854.;
 wr_fs_ret_1854.:
       R1 = DM(388, I5);
@@ -21946,7 +21946,7 @@ wr_fs_rret_1855.:
       R1 = DM(284, I5);
       F0 = F0 * F1;
       I12 = 0xbe7223;                        // return address - 1: wr_fs_ret_1856. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1856.;
 wr_fs_ret_1856.:
       R1 = DM(206, I5);
@@ -21984,7 +21984,7 @@ wr_fs_ret_1856.:
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
       I12 = 0xbe7272;                        // return address - 1: wr_fs_ret_1857. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1857.;
 wr_fs_ret_1857.:
       R1 = DM(52, I5);                  // 1.0
@@ -22006,7 +22006,7 @@ wr_fs_ret_1857.:
       DM(221, I5) = R0;
       R0 = DM(223, I5);
       I12 = 0xbe72a0;                        // return address - 1: wr_fs_ret_1858. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1858.;
 wr_fs_ret_1858.:
       R1 = 0x473b8000;                  // 48000.0
@@ -22019,7 +22019,7 @@ wr_fs_ret_1858.:
       R1 = DM(221, I5);
       F0 = F0 + F1;
       I12 = 0xbe72bb;                        // return address - 1: wr_fs_ret_1859. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1859.;
 wr_fs_ret_1859.:
       R1 = DM(52, I5);                  // 1.0
@@ -22033,7 +22033,7 @@ wr_fs_ret_1859.:
       R1 = DM(182, I5);
       F0 = F0 + F1;
       I12 = 0xbe72d6;                        // return address - 1: wr_fs_ret_1861. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1861.;
 wr_fs_ret_1861.:
       R1 = DM(52, I5);                  // 1.0
@@ -22047,7 +22047,7 @@ wr_fs_else_1860.:
       R1 = DM(221, I5);
       F0 = F0 + F1;
       I12 = 0xbe72ed;                        // return address - 1: wr_fs_ret_1862. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1862.;
 wr_fs_ret_1862.:
       R1 = DM(52, I5);                  // 1.0
@@ -22060,7 +22060,7 @@ wr_fs_ret_1862.:
       F2 = PASS F0;
       F0 = PASS F1;
       I12 = 0xbe7306;                        // return address - 1: wr_fs_ret_1863. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1863.;
 wr_fs_ret_1863.:
       F1 = PASS F0;
@@ -22079,7 +22079,7 @@ wr_fs_ret_1863.:
       DM(219, I5) = R0;
       R0 = DM(171, I5);
       I12 = 0xbe732e;                        // return address - 1: wr_fs_ret_1864. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1864.;
 wr_fs_ret_1864.:
       R1 = DM(52, I5);                  // 1.0
@@ -22110,7 +22110,7 @@ wr_fs_ret_1864.:
       R1 = DM(223, I5);
       F0 = F0 * F1;
       I12 = 0xbe736a;                        // return address - 1: wr_fs_ret_1865. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1865.;
 wr_fs_ret_1865.:
       R1 = -0x3fc00000;                 // -3.0
@@ -22118,7 +22118,7 @@ wr_fs_ret_1865.:
       F1 = F1 * F2;
       F0 = F1 * F0;
       I12 = 0xbe7379;                        // return address - 1: wr_fs_ret_1866. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1866.;
 wr_fs_ret_1866.:
       DM(231, I5) = R0;
@@ -22156,7 +22156,7 @@ wr_fs_ret_1866.:
       R1 = 0x473b8000;                  // 48000.0
       F0 = F0 * F1;
       I12 = 0xbe73c8;                        // return address - 1: wr_fs_ret_1867. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1867.;
 wr_fs_ret_1867.:
       R1 = -0x40800000;                 // -1.0
@@ -22164,7 +22164,7 @@ wr_fs_ret_1867.:
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
       I12 = 0xbe73d6;                        // return address - 1: wr_fs_ret_1868. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1868.;
 wr_fs_ret_1868.:
       DM(189, I5) = R0;
@@ -22191,7 +22191,7 @@ wr_fs_else_1853.:
       R1 = 0x473b8000;                  // 48000.0
       F0 = F0 * F1;
       I12 = 0xbe740c;                        // return address - 1: wr_fs_ret_1869. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1869.;
 wr_fs_ret_1869.:
       R1 = -0x40800000;                 // -1.0
@@ -22199,7 +22199,7 @@ wr_fs_ret_1869.:
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
       I12 = 0xbe741a;                        // return address - 1: wr_fs_ret_1870. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1870.;
 wr_fs_ret_1870.:
       DM(127, I5) = R0;
@@ -22217,7 +22217,7 @@ wr_fs_ret_1870.:
       F1 = F2 + F1;
       F0 = F0 * F1;
       I12 = 0xbe743f;                        // return address - 1: wr_fs_ret_1872. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1872.;
 wr_fs_ret_1872.:
       R1 = DM(55, I5);                  // the pool
@@ -22237,7 +22237,7 @@ wr_fs_ret_1872.:
       F1 = F2 + F1;
       F0 = F0 * F1;
       I12 = 0xbe7467;                        // return address - 1: wr_fs_ret_1873. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1873.;
 wr_fs_ret_1873.:
       R1 = DM(55, I5);                  // the pool
@@ -22257,7 +22257,7 @@ wr_fs_ret_1873.:
       F1 = F2 + F1;
       F0 = F0 * F1;
       I12 = 0xbe7490;                        // return address - 1: wr_fs_ret_1874. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1874.;
 wr_fs_ret_1874.:
       R1 = DM(55, I5);                  // the pool
@@ -22277,7 +22277,7 @@ wr_fs_ret_1874.:
       F1 = F2 + F1;
       F0 = F0 * F1;
       I12 = 0xbe74b8;                        // return address - 1: wr_fs_ret_1875. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1875.;
 wr_fs_ret_1875.:
       R1 = DM(55, I5);                  // the pool
@@ -22297,7 +22297,7 @@ wr_fs_ret_1875.:
       F1 = F2 + F1;
       F0 = F0 * F1;
       I12 = 0xbe74e1;                        // return address - 1: wr_fs_ret_1876. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1876.;
 wr_fs_ret_1876.:
       R1 = DM(55, I5);                  // the pool
@@ -22317,7 +22317,7 @@ wr_fs_ret_1876.:
       F1 = F2 + F1;
       F0 = F0 * F1;
       I12 = 0xbe750a;                        // return address - 1: wr_fs_ret_1877. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1877.;
 wr_fs_ret_1877.:
       R1 = DM(55, I5);                  // the pool
@@ -22577,7 +22577,7 @@ wr_fs_else_1901.:
 wr_fs_else_1900.:
       R0 = DM(290, I5);
       I12 = 0xbe76e4;                        // return address - 1: wr_fs_ret_1902. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1902.;
 wr_fs_ret_1902.:
       R1 = DM(262, I5);
@@ -22603,7 +22603,7 @@ wr_fs_ret_1902.:
       R1 = 0x3ecccccd;                  // 0.4000000059604645
       F0 = F1 + F0;
       I12 = 0xbe7719;                        // return address - 1: wr_fs_ret_1904. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1904.;
 wr_fs_ret_1904.:
       R1 = DM(388, I5);
@@ -22629,7 +22629,7 @@ wr_fs_else_1905.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F1 + F0;
       I12 = 0xbe774e;                        // return address - 1: wr_fs_ret_1908. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1908.;
 wr_fs_ret_1908.:
       R1 = DM(239, I5);
@@ -22742,7 +22742,7 @@ wr_fs_else_1903.:
       R1 = DM(188, I3);
       F0 = F0 * F1;
       I12 = 0xbe7828;                        // return address - 1: wr_fs_ret_1916. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1916.;
 wr_fs_ret_1916.:
       R1 = DM(404, I5);
@@ -22781,7 +22781,7 @@ wr_fs_ret_1916.:
       R1 = 0x3a5a740e;                  // 0.0008333333535119891
       F0 = F0 * F1;
       I12 = 0xbe7876;                        // return address - 1: wr_fs_ret_1917. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_1917.;
 wr_fs_ret_1917.:
       R1 = DM(61, I2);
@@ -22790,7 +22790,7 @@ wr_fs_ret_1917.:
       R1 = 0x41c80000;                  // 25.0
       F0 = MAX(F0, F1);
       I12 = 0xbe7888;                        // return address - 1: wr_fs_ret_1918. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1918.;
 wr_fs_ret_1918.:
       R1 = 0x473b8000;                  // 48000.0
@@ -23033,7 +23033,7 @@ wr_fs_fi_1937.:
       F0 = FLOAT R0 BY R12;
       DM(333, I5) = R0;
       I12 = 0xbe7a56;                        // return address - 1: wr_fs_ret_1938. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1938.;
 wr_fs_ret_1938.:
       DM(350, I5) = R0;
@@ -23048,7 +23048,7 @@ wr_fs_ret_1938.:
       F2 = PASS F0;
       F0 = PASS F1;
       I12 = 0xbe7a74;                        // return address - 1: wr_fs_ret_1940. - 1
-      JUMP 0xbf1208;                         // -> wr_fs_sub_rsqrt.
+      JUMP 0xbf1064;                         // -> wr_fs_sub_rsqrt.
 .GLOBAL wr_fs_ret_1940.;
 wr_fs_ret_1940.:
       F1 = PASS F0;
@@ -23091,7 +23091,7 @@ wr_fs_fi_1943.:
       F2 = PASS F0;
       F0 = PASS F1;
       I12 = 0xbe7abe;                        // return address - 1: wr_fs_ret_1946. - 1
-      JUMP 0xbf1208;                         // -> wr_fs_sub_rsqrt.
+      JUMP 0xbf1064;                         // -> wr_fs_sub_rsqrt.
 .GLOBAL wr_fs_ret_1946.;
 wr_fs_ret_1946.:
       F1 = PASS F0;
@@ -23106,7 +23106,7 @@ wr_fs_fi_1947.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 + F1;
       I12 = 0xbe7ad0;                        // return address - 1: wr_fs_ret_1948. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1948.;
 wr_fs_ret_1948.:
       DM(286, I5) = R0;
@@ -23221,7 +23221,7 @@ wr_fs_loop_1952.:
       F2 = PASS F0;
       F0 = PASS F1;
       I12 = 0xbe7bad;                        // return address - 1: wr_fs_ret_1954. - 1
-      JUMP 0xbf1208;                         // -> wr_fs_sub_rsqrt.
+      JUMP 0xbf1064;                         // -> wr_fs_sub_rsqrt.
 .GLOBAL wr_fs_ret_1954.;
 wr_fs_ret_1954.:
       F1 = PASS F0;
@@ -23234,7 +23234,7 @@ wr_fs_else_1953.:
 .GLOBAL wr_fs_fi_1955.;
 wr_fs_fi_1955.:
       I12 = 0xbe7bbc;                        // return address - 1: wr_fs_ret_1956. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1956.;
 wr_fs_ret_1956.:
       DM(363, I5) = R0;
@@ -23346,7 +23346,7 @@ wr_fs_else_1966.:
       F0 = FLOAT R0 BY R12;
       DM(316, I5) = R0;
       I12 = 0xbe7c89;                        // return address - 1: wr_fs_ret_1968. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_1968.;
 wr_fs_ret_1968.:
       DM(351, I5) = R0;
@@ -23361,7 +23361,7 @@ wr_fs_ret_1968.:
       F2 = PASS F0;
       F0 = PASS F1;
       I12 = 0xbe7ca7;                        // return address - 1: wr_fs_ret_1970. - 1
-      JUMP 0xbf1208;                         // -> wr_fs_sub_rsqrt.
+      JUMP 0xbf1064;                         // -> wr_fs_sub_rsqrt.
 .GLOBAL wr_fs_ret_1970.;
 wr_fs_ret_1970.:
       F1 = PASS F0;
@@ -23549,7 +23549,7 @@ wr_fs_else_1976.:
       IF NE JUMP 0xbe8f48;                   // -> wr_fs_else_1979.
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe7e24;                        // return address - 1: wr_fs_ret_1980. - 1
-      JUMP 0xbf14eb;                         // -> wr_fs_sub_sb1.
+      JUMP 0xbf1347;                         // -> wr_fs_sub_sb1.
 .GLOBAL wr_fs_ret_1980.;
 wr_fs_ret_1980.:
       DM(298, I5) = R0;
@@ -23571,7 +23571,7 @@ wr_fs_ret_1980.:
       R1 = DM(351, I5);
       F0 = F0 * F1;
       I12 = 0xbe7e50;                        // return address - 1: wr_fs_ret_1982. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_1982.;
 wr_fs_ret_1982.:
       R1 = DM(328, I5);
@@ -23831,7 +23831,7 @@ wr_fs_else_1999.:
       IF EQ JUMP 0xbe8044;                   // -> wr_fs_else_2001.
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe8019;                        // return address - 1: wr_fs_ret_2002. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_2002.;
 wr_fs_ret_2002.:
       R1 = DM(54, I5);                  // 0.5
@@ -23846,7 +23846,7 @@ wr_fs_ret_2002.:
       IF GE JUMP 0xbe8044;                   // -> wr_fs_else_2003.
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe8033;                        // return address - 1: wr_fs_ret_2004. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_2004.;
 wr_fs_ret_2004.:
       R1 = 0x3eb33333;                  // 0.3499999940395355
@@ -24128,7 +24128,7 @@ wr_fs_rret_2014.:
       R1 = DM(291, I5);
       F0 = F0 * F1;
       I12 = 0xbe8272;                        // return address - 1: wr_fs_ret_2015. - 1
-      JUMP 0xbf10df;                         // -> wr_fs_sub_tanh.
+      JUMP 0xbf0f3b;                         // -> wr_fs_sub_tanh.
 .GLOBAL wr_fs_ret_2015.;
 wr_fs_ret_2015.:
       R1 = DM(252, I5);
@@ -24186,7 +24186,7 @@ wr_fs_rret_2017.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F1 + F0;
       I12 = 0xbe82f0;                        // return address - 1: wr_fs_ret_2018. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_2018.;
 wr_fs_ret_2018.:
       DM(345, I5) = R0;
@@ -24218,7 +24218,7 @@ wr_fs_else_2016.:
       IF LE JUMP 0xbe835a;                   // -> wr_fs_else_2019.
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe832f;                        // return address - 1: wr_fs_ret_2020. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_2020.;
 wr_fs_ret_2020.:
       R1 = DM(54, I5);                  // 0.5
@@ -24408,7 +24408,7 @@ wr_fs_else_2011.:
       COMP(R0, R1);
       IF NE JUMP 0xbe8606;                   // -> wr_fs_else_2029.
       I12 = 0xbe849a;                        // return address - 1: wr_fs_ret_2030. - 1
-      JUMP 0xbf14eb;                         // -> wr_fs_sub_sb1.
+      JUMP 0xbf1347;                         // -> wr_fs_sub_sb1.
 .GLOBAL wr_fs_ret_2030.;
 wr_fs_ret_2030.:
       R12 = DM(54, I5);                 // 0.5
@@ -24436,7 +24436,7 @@ wr_fs_ret_2030.:
       COMP(F1, F2);
       IF GE JUMP 0xbe8504;                   // -> wr_fs_else_2031.
       I12 = 0xbe84ce;                        // return address - 1: wr_fs_ret_2032. - 1
-      JUMP 0xbf14eb;                         // -> wr_fs_sub_sb1.
+      JUMP 0xbf1347;                         // -> wr_fs_sub_sb1.
 .GLOBAL wr_fs_ret_2032.;
 wr_fs_ret_2032.:
       R12 = DM(54, I5);                 // 0.5
@@ -24513,7 +24513,7 @@ wr_fs_loop_2033.:
       COMP(F1, F2);
       IF EQ JUMP 0xbe8583;                   // -> wr_fs_else_2035.
       I12 = 0xbe8561;                        // return address - 1: wr_fs_ret_2036. - 1
-      JUMP 0xbf14eb;                         // -> wr_fs_sub_sb1.
+      JUMP 0xbf1347;                         // -> wr_fs_sub_sb1.
 .GLOBAL wr_fs_ret_2036.;
 wr_fs_ret_2036.:
       R12 = DM(54, I5);                 // 0.5
@@ -24767,7 +24767,7 @@ wr_fs_rret_2044.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F1 + F0;
       I12 = 0xbe877b;                        // return address - 1: wr_fs_ret_2045. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_2045.;
 wr_fs_ret_2045.:
       DM(345, I5) = R0;
@@ -24788,7 +24788,7 @@ wr_fs_else_2043.:
       IF EQ JUMP 0xbe88ac;                   // -> wr_fs_else_2046.
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe87a2;                        // return address - 1: wr_fs_ret_2047. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_2047.;
 wr_fs_ret_2047.:
       R1 = DM(54, I5);                  // 0.5
@@ -24807,7 +24807,7 @@ wr_fs_ret_2047.:
       IF GE JUMP 0xbe88a9;                   // -> wr_fs_else_2048.
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe87c2;                        // return address - 1: wr_fs_ret_2049. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_2049.;
 wr_fs_ret_2049.:
       R1 = DM(54, I5);                  // 0.5
@@ -24819,7 +24819,7 @@ wr_fs_ret_2049.:
       DM(255, I5) = R0;
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe87d6;                        // return address - 1: wr_fs_ret_2050. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_2050.;
 wr_fs_ret_2050.:
       R1 = DM(54, I5);                  // 0.5
@@ -24837,7 +24837,7 @@ wr_fs_ret_2050.:
 wr_fs_else_2051.:
       R0 = DM(334, I5);
       I12 = 0xbe87f5;                        // return address - 1: wr_fs_ret_2053. - 1
-      JUMP 0xbf150e;                         // -> wr_fs_sub_s_log2.
+      JUMP 0xbf136a;                         // -> wr_fs_sub_s_log2.
 .GLOBAL wr_fs_ret_2053.;
 wr_fs_ret_2053.:
       R1 = DM(318, I5);
@@ -24847,7 +24847,7 @@ wr_fs_ret_2053.:
       F1 = F2 + F1;
       F0 = F1 * F0;
       I12 = 0xbe8808;                        // return address - 1: wr_fs_ret_2054. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_2054.;
 wr_fs_ret_2054.:
       DM(331, I5) = R0;
@@ -24867,7 +24867,7 @@ wr_fs_fi_2052.:
       DM(263, I5) = R0;
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe882b;                        // return address - 1: wr_fs_ret_2055. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_2055.;
 wr_fs_ret_2055.:
       R1 = 0x3b83126f;                  // 0.004000000189989805
@@ -24881,7 +24881,7 @@ wr_fs_ret_2055.:
       DM(142, I5) = R0;
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe8847;                        // return address - 1: wr_fs_ret_2056. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_2056.;
 wr_fs_ret_2056.:
       R1 = DM(54, I5);                  // 0.5
@@ -24938,7 +24938,7 @@ wr_fs_else_2046.:
       IF GE JUMP 0xbe89c2;                   // -> wr_fs_else_2058.
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe88bb;                        // return address - 1: wr_fs_ret_2059. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_2059.;
 wr_fs_ret_2059.:
       R1 = DM(54, I5);                  // 0.5
@@ -24957,7 +24957,7 @@ wr_fs_ret_2059.:
       IF GE JUMP 0xbe89c2;                   // -> wr_fs_else_2060.
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe88db;                        // return address - 1: wr_fs_ret_2061. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_2061.;
 wr_fs_ret_2061.:
       R1 = DM(54, I5);                  // 0.5
@@ -24969,7 +24969,7 @@ wr_fs_ret_2061.:
       DM(255, I5) = R0;
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe88ef;                        // return address - 1: wr_fs_ret_2062. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_2062.;
 wr_fs_ret_2062.:
       R1 = DM(54, I5);                  // 0.5
@@ -24987,7 +24987,7 @@ wr_fs_ret_2062.:
 wr_fs_else_2063.:
       R0 = DM(334, I5);
       I12 = 0xbe890e;                        // return address - 1: wr_fs_ret_2065. - 1
-      JUMP 0xbf150e;                         // -> wr_fs_sub_s_log2.
+      JUMP 0xbf136a;                         // -> wr_fs_sub_s_log2.
 .GLOBAL wr_fs_ret_2065.;
 wr_fs_ret_2065.:
       R1 = DM(318, I5);
@@ -24997,7 +24997,7 @@ wr_fs_ret_2065.:
       F1 = F2 + F1;
       F0 = F1 * F0;
       I12 = 0xbe8921;                        // return address - 1: wr_fs_ret_2066. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_2066.;
 wr_fs_ret_2066.:
       DM(331, I5) = R0;
@@ -25017,7 +25017,7 @@ wr_fs_fi_2064.:
       DM(263, I5) = R0;
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe8944;                        // return address - 1: wr_fs_ret_2067. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_2067.;
 wr_fs_ret_2067.:
       R1 = 0x3b83126f;                  // 0.004000000189989805
@@ -25031,7 +25031,7 @@ wr_fs_ret_2067.:
       DM(142, I5) = R0;
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe8960;                        // return address - 1: wr_fs_ret_2068. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_2068.;
 wr_fs_ret_2068.:
       R1 = DM(54, I5);                  // 0.5
@@ -25146,7 +25146,7 @@ wr_fs_else_2071.:
       R1 = DM(100, I3);
       F0 = F0 * F1;
       I12 = 0xbe8a44;                        // return address - 1: wr_fs_ret_2072. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_2072.;
 wr_fs_ret_2072.:
       R1 = DM(96, I3);
@@ -25486,7 +25486,7 @@ wr_fs_fi_2093.:
       F5 = F5 * F6;
       F0 = PASS F5;
       I12 = 0xbe8cb4;                        // return address - 1: wr_fs_ret_2097. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
 .GLOBAL wr_fs_ret_2097.;
 wr_fs_ret_2097.:
       R6 = DM(353, I5);
@@ -25560,7 +25560,7 @@ wr_fs_else_2077.:
       COMP(R0, R1);
       IF NE JUMP 0xbe8d85;                   // -> wr_fs_else_2101.
       I12 = 0xbe8d36;                        // return address - 1: wr_fs_ret_2102. - 1
-      JUMP 0xbf14eb;                         // -> wr_fs_sub_sb1.
+      JUMP 0xbf1347;                         // -> wr_fs_sub_sb1.
 .GLOBAL wr_fs_ret_2102.;
 wr_fs_ret_2102.:
       R12 = DM(54, I5);                 // 0.5
@@ -25614,7 +25614,7 @@ wr_fs_else_2101.:
       COMP(F0, F1);
       IF LE JUMP 0xbe8df1;                   // -> wr_fs_else_2105.
       I12 = 0xbe8d9a;                        // return address - 1: wr_fs_ret_2106. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_2106.;
 wr_fs_ret_2106.:
       R12 = DM(54, I5);                 // 0.5
@@ -25779,7 +25779,7 @@ wr_fs_else_2108.:
       R1 = 0x3f19999a;                  // 0.6000000238418579
       F0 = F0 * F1;
       I12 = 0xbe8ef5;                        // return address - 1: wr_fs_ret_2109. - 1
-      JUMP 0xbf10df;                         // -> wr_fs_sub_tanh.
+      JUMP 0xbf0f3b;                         // -> wr_fs_sub_tanh.
 .GLOBAL wr_fs_ret_2109.;
 wr_fs_ret_2109.:
       R1 = DM(121, I5);
@@ -26050,7 +26050,7 @@ wr_fs_rt_s_wand1_1.:
       DM(408, I5) = R0;
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe90ec;                        // return address - 1: wr_fs_ret_2127. - 1
-      JUMP 0xbf14eb;                         // -> wr_fs_sub_sb1.
+      JUMP 0xbf1347;                         // -> wr_fs_sub_sb1.
 .GLOBAL wr_fs_ret_2127.;
 wr_fs_ret_2127.:
       R1 = 0x3fd9999a;                  // 1.7000000476837158
@@ -26128,13 +26128,13 @@ wr_fs_else_2132.:
 wr_fs_else_2135.:
       R0 = DM(334, I5);
       I12 = 0xbe917e;                        // return address - 1: wr_fs_ret_2137. - 1
-      JUMP 0xbf150e;                         // -> wr_fs_sub_s_log2.
+      JUMP 0xbf136a;                         // -> wr_fs_sub_s_log2.
 .GLOBAL wr_fs_ret_2137.;
 wr_fs_ret_2137.:
       R1 = 0x40200000;                  // 2.5
       F0 = F1 * F0;
       I12 = 0xbe9189;                        // return address - 1: wr_fs_ret_2138. - 1
-      JUMP 0xbf109e;                         // -> wr_fs_sub_exp2.
+      JUMP 0xbf0efa;                         // -> wr_fs_sub_exp2.
 .GLOBAL wr_fs_ret_2138.;
 wr_fs_ret_2138.:
       DM(168, I5) = R0;
@@ -26168,7 +26168,7 @@ wr_fs_rt_s_wand2_1.:
       DM(408, I5) = R0;
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe91b5;                        // return address - 1: wr_fs_ret_2140. - 1
-      JUMP 0xbf157a;                         // -> wr_fs_sub_sb2.
+      JUMP 0xbf13d6;                         // -> wr_fs_sub_sb2.
 .GLOBAL wr_fs_ret_2140.;
 wr_fs_ret_2140.:
       R1 = 0x3fd9999a;                  // 1.7000000476837158
@@ -26206,7 +26206,7 @@ wr_fs_rt_s_wand1_8.:
       DM(408, I5) = R0;
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe91fb;                        // return address - 1: wr_fs_ret_2141. - 1
-      JUMP 0xbf14eb;                         // -> wr_fs_sub_sb1.
+      JUMP 0xbf1347;                         // -> wr_fs_sub_sb1.
 .GLOBAL wr_fs_ret_2141.;
 wr_fs_ret_2141.:
       R1 = 0x3fd9999a;                  // 1.7000000476837158
@@ -26302,7 +26302,7 @@ wr_fs_rt_s_bowk.:
 wr_fs_else_2144.:
       R0 = DM(134, I5);
       I12 = 0xbe92b1;                        // return address - 1: wr_fs_ret_2146. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_2146.;
 wr_fs_ret_2146.:
       DM(146, I5) = R0;
@@ -26541,7 +26541,7 @@ wr_fs_else_2155.:
       R1 = 0x3daaaaab;                  // 0.0833333358168602
       F0 = F0 * F1;
       I12 = 0xbe9478;                        // return address - 1: wr_fs_ret_2158. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
 .GLOBAL wr_fs_ret_2158.;
 wr_fs_ret_2158.:
       R1 = 0x43dc0000;                  // 440.0
@@ -26564,13 +26564,13 @@ wr_fs_else_2159.:
       DM(229, I5) = R0;
       R0 = DM(11, I2);
       I12 = 0xbe94a6;                        // return address - 1: wr_fs_ret_2160. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
 .GLOBAL wr_fs_ret_2160.;
 wr_fs_ret_2160.:
       DM(225, I5) = R0;
       R0 = DM(12, I2);
       I12 = 0xbe94b1;                        // return address - 1: wr_fs_ret_2161. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
 .GLOBAL wr_fs_ret_2161.;
 wr_fs_ret_2161.:
       DM(226, I5) = R0;
@@ -26584,7 +26584,7 @@ wr_fs_loop_2162.:
       I4 = R12;
       R0 = R0 - R0;                     // 0.0
       I12 = 0xbe94cb;                        // return address - 1: wr_fs_ret_2163. - 1
-      JUMP 0xbf159d;                         // -> wr_fs_sub_lnz.
+      JUMP 0xbf13f9;                         // -> wr_fs_sub_lnz.
 .GLOBAL wr_fs_ret_2163.;
 wr_fs_ret_2163.:
       R1 = DM(59, I5);                  // 2.0
@@ -26604,7 +26604,7 @@ wr_fs_ret_2163.:
       R12 = 0x25c564;
       R0 = R12 + R10;
       I12 = 0xbe94f3;                        // return address - 1: wr_fs_ret_2164. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
 .GLOBAL wr_fs_ret_2164.;
 wr_fs_ret_2164.:
       R4 = PASS R0;
@@ -26630,7 +26630,7 @@ wr_fs_else_2165.:
       DM(195, I5) = R0;
       R0 = DM(120, I5);
       I12 = 0xbe9527;                        // return address - 1: wr_fs_ret_2166. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
 .GLOBAL wr_fs_ret_2166.;
 wr_fs_ret_2166.:
       R1 = 0x473b8000;                  // 48000.0
@@ -27522,91 +27522,91 @@ wr_fs_else_2260.:
       IF EQ JUMP 0xbe9dd6;                   // -> wr_fs_rt_l_phase.
       R1 = 0x2;
       COMP(R0, R1);
-      IF EQ JUMP 0xbe9f0d;                   // -> wr_fs_rt_l_wave.
+      IF EQ JUMP 0xbe9efe;                   // -> wr_fs_rt_l_wave.
       R1 = 0x3;
       COMP(R0, R1);
-      IF EQ JUMP 0xbea1f1;                   // -> wr_fs_rt_l_slope.
+      IF EQ JUMP 0xbea1d3;                   // -> wr_fs_rt_l_slope.
       R1 = 0x5;
       COMP(R0, R1);
-      IF EQ JUMP 0xbea1f1;                   // -> wr_fs_rt_l_slope.
+      IF EQ JUMP 0xbea1d3;                   // -> wr_fs_rt_l_slope.
       R1 = 0x4;
       COMP(R0, R1);
-      IF EQ JUMP 0xbea42d;                   // -> wr_fs_rt_l_cycle.
+      IF EQ JUMP 0xbea400;                   // -> wr_fs_rt_l_cycle.
       R1 = 0x6;
       COMP(R0, R1);
-      IF EQ JUMP 0xbea5aa;                   // -> wr_fs_rt_l_filt.
+      IF EQ JUMP 0xbea56e;                   // -> wr_fs_rt_l_filt.
       R1 = 0x7;
       COMP(R0, R1);
-      IF EQ JUMP 0xbea5aa;                   // -> wr_fs_rt_l_filt.
+      IF EQ JUMP 0xbea56e;                   // -> wr_fs_rt_l_filt.
       R1 = 0x8;
       COMP(R0, R1);
-      IF EQ JUMP 0xbea5aa;                   // -> wr_fs_rt_l_filt.
+      IF EQ JUMP 0xbea56e;                   // -> wr_fs_rt_l_filt.
       R1 = 0x9;
       COMP(R0, R1);
-      IF EQ JUMP 0xbea834;                   // -> wr_fs_rt_l_arith.
+      IF EQ JUMP 0xbea7e9;                   // -> wr_fs_rt_l_arith.
       R1 = 0xa;
       COMP(R0, R1);
-      IF EQ JUMP 0xbea834;                   // -> wr_fs_rt_l_arith.
+      IF EQ JUMP 0xbea7e9;                   // -> wr_fs_rt_l_arith.
       R1 = 0xb;
       COMP(R0, R1);
-      IF EQ JUMP 0xbea834;                   // -> wr_fs_rt_l_arith.
+      IF EQ JUMP 0xbea7e9;                   // -> wr_fs_rt_l_arith.
       R1 = 0xe;
       COMP(R0, R1);
-      IF EQ JUMP 0xbea903;                   // -> wr_fs_rt_l_fold.
+      IF EQ JUMP 0xbea8a9;                   // -> wr_fs_rt_l_fold.
       R1 = 0xf;
       COMP(R0, R1);
-      IF EQ JUMP 0xbea985;                   // -> wr_fs_rt_l_logic.
+      IF EQ JUMP 0xbea91c;                   // -> wr_fs_rt_l_logic.
       R1 = 0x12;
       COMP(R0, R1);
-      IF EQ JUMP 0xbea985;                   // -> wr_fs_rt_l_logic.
+      IF EQ JUMP 0xbea91c;                   // -> wr_fs_rt_l_logic.
       R1 = 0x13;
       COMP(R0, R1);
-      IF EQ JUMP 0xbea985;                   // -> wr_fs_rt_l_logic.
+      IF EQ JUMP 0xbea91c;                   // -> wr_fs_rt_l_logic.
       R1 = 0x16;
       COMP(R0, R1);
-      IF EQ JUMP 0xbeaad1;                   // -> wr_fs_rt_l_hold.
+      IF EQ JUMP 0xbeaa59;                   // -> wr_fs_rt_l_hold.
       R1 = 0x1a;
       COMP(R0, R1);
-      IF EQ JUMP 0xbeac1c;                   // -> wr_fs_rt_l_modes.
+      IF EQ JUMP 0xbeab95;                   // -> wr_fs_rt_l_modes.
       R1 = 0x1b;
       COMP(R0, R1);
-      IF EQ JUMP 0xbeac1c;                   // -> wr_fs_rt_l_modes.
+      IF EQ JUMP 0xbeab95;                   // -> wr_fs_rt_l_modes.
       R1 = 0x20;
       COMP(R0, R1);
-      IF EQ JUMP 0xbeb181;                   // -> wr_fs_rt_l_satk.
+      IF EQ JUMP 0xbeb091;                   // -> wr_fs_rt_l_satk.
       R1 = 0x32;
       COMP(R0, R1);
-      IF EQ JUMP 0xbeb225;                   // -> wr_fs_rt_l_rung.
+      IF EQ JUMP 0xbeb126;                   // -> wr_fs_rt_l_rung.
       R1 = 0x45;
       COMP(R0, R1);
-      IF EQ JUMP 0xbeb371;                   // -> wr_fs_rt_l_impl.
+      IF EQ JUMP 0xbeb263;                   // -> wr_fs_rt_l_impl.
       R1 = 0x46;
       COMP(R0, R1);
-      IF EQ JUMP 0xbeb595;                   // -> wr_fs_rt_l_creas.
+      IF EQ JUMP 0xbeb478;                   // -> wr_fs_rt_l_creas.
       R1 = 0x18;
       COMP(R0, R1);
-      IF EQ JUMP 0xbeb61b;                   // -> wr_fs_rt_l_tick.
+      IF EQ JUMP 0xbeb4ef;                   // -> wr_fs_rt_l_tick.
       R1 = 0x38;
       COMP(R0, R1);
-      IF EQ JUMP 0xbeb841;                   // -> wr_fs_rt_l_cdiv.
+      IF EQ JUMP 0xbeb706;                   // -> wr_fs_rt_l_cdiv.
       R1 = 0x17;
       COMP(R0, R1);
-      IF EQ JUMP 0xbeba1d;                   // -> wr_fs_rt_l_dust.
+      IF EQ JUMP 0xbeb8d3;                   // -> wr_fs_rt_l_dust.
       R1 = 0x28;
       COMP(R0, R1);
-      IF EQ JUMP 0xbebba5;                   // -> wr_fs_rt_l_chaos.
+      IF EQ JUMP 0xbeba4c;                   // -> wr_fs_rt_l_chaos.
       R1 = 0x29;
       COMP(R0, R1);
-      IF EQ JUMP 0xbebd45;                   // -> wr_fs_rt_l_crush.
+      IF EQ JUMP 0xbebbdd;                   // -> wr_fs_rt_l_crush.
       R1 = 0x48;
       COMP(R0, R1);
-      IF EQ JUMP 0xbebe1f;                   // -> wr_fs_rt_l_vca.
+      IF EQ JUMP 0xbebca8;                   // -> wr_fs_rt_l_vca.
       R1 = 0x49;
       COMP(R0, R1);
-      IF EQ JUMP 0xbebed3;                   // -> wr_fs_rt_l_env.
+      IF EQ JUMP 0xbebd4d;                   // -> wr_fs_rt_l_env.
       R1 = 0x33;
       COMP(R0, R1);
-      IF EQ JUMP 0xbec05f;                   // -> wr_fs_rt_l_lissa.
+      IF EQ JUMP 0xbebeca;                   // -> wr_fs_rt_l_lissa.
 .GLOBAL wr_fs_ldisp_2261.;
 wr_fs_ldisp_2261.:
 .GLOBAL wr_fs_else_2168.;
@@ -27702,7 +27702,7 @@ wr_fs_loop_2263.:
       F0 = F0 * F1;
       DM(231, I5) = R0;
       I12 = 0xbe9d05;                        // return address - 1: wr_fs_rret_2266. - 1
-      JUMP 0xbec172;                         // -> wr_fs_rt_l_sat.
+      JUMP 0xbebfce;                         // -> wr_fs_rt_l_sat.
 .GLOBAL wr_fs_rret_2266.;
 wr_fs_rret_2266.:
       R0 = DM(233, I5);
@@ -27859,7 +27859,7 @@ wr_fs_rt_l_phase.:
       R1 = 0x3daaaaab;                  // 0.0833333358168602
       F0 = F0 * F1;
       I12 = 0xbe9e15;                        // return address - 1: wr_fs_ret_2279. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
 .GLOBAL wr_fs_ret_2279.;
 wr_fs_ret_2279.:
       R1 = DM(155, I5);
@@ -27869,20 +27869,12 @@ wr_fs_ret_2279.:
       R1 = DM(60, I5);                  // 2.0833333110203966e-05
       F0 = F0 * F1;
       DM(124, I5) = R0;
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2280.;
-wr_fs_loop_2280.:
-      R12 = DM(227, I5);
-      I4 = R12;
-      R12 = DM(263, I5);
-      I0 = R12;
+      I12 = 0xbe9e2a;                        // return address - 1: wr_fs_ret_2280. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2280.;
+wr_fs_ret_2280.:
+.GLOBAL wr_fs_loop_2281.;
+wr_fs_loop_2281.:
       R0 = 0x41000000;                  // 8.0
       R1 = DM(0, I4);
       F0 = F0 * F1;
@@ -27895,64 +27887,64 @@ wr_fs_loop_2280.:
       DM(0, I3) = R0;
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF LT JUMP 0xbe9e80;                   // -> wr_fs_else_2281.
+      IF LT JUMP 0xbe9e67;                   // -> wr_fs_else_2282.
       R0 = DM(0, I3);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 - F1;
       DM(0, I3) = R0;
       COMP(F0, F1);
-      IF LT JUMP 0xbe9e7d;                   // -> wr_fs_else_2282.
+      IF LT JUMP 0xbe9e64;                   // -> wr_fs_else_2283.
       R0 = DM(0, I3);
       F15 = PASS F0;
       R12 = TRUNC F15;
       R14 = R14 - R14;                  // 0
       F14 = FLOAT R12 BY R14;
       COMP(F15, F14);
-      IF GE JUMP 0xbe9e7a;                   // -> wr_fs_else_2283.
+      IF GE JUMP 0xbe9e61;                   // -> wr_fs_else_2284.
       R12 = DM(52, I5);                 // 1.0
       F14 = F14 - F12;
-.GLOBAL wr_fs_else_2283.;
-wr_fs_else_2283.:
+.GLOBAL wr_fs_else_2284.;
+wr_fs_else_2284.:
       F0 = F0 - F14;
       DM(0, I3) = R0;
+.GLOBAL wr_fs_else_2283.;
+wr_fs_else_2283.:
+      JUMP 0xbe9e8d;                         // -> wr_fs_fi_2285.
 .GLOBAL wr_fs_else_2282.;
 wr_fs_else_2282.:
-      JUMP 0xbe9ea6;                         // -> wr_fs_fi_2284.
-.GLOBAL wr_fs_else_2281.;
-wr_fs_else_2281.:
       R0 = DM(0, I3);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GE JUMP 0xbe9ea6;                   // -> wr_fs_else_2285.
+      IF GE JUMP 0xbe9e8d;                   // -> wr_fs_else_2286.
       R0 = DM(0, I3);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 + F1;
       DM(0, I3) = R0;
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GE JUMP 0xbe9ea6;                   // -> wr_fs_else_2286.
+      IF GE JUMP 0xbe9e8d;                   // -> wr_fs_else_2287.
       R0 = DM(0, I3);
       F15 = PASS F0;
       R12 = TRUNC F15;
       R14 = R14 - R14;                  // 0
       F14 = FLOAT R12 BY R14;
       COMP(F15, F14);
-      IF GE JUMP 0xbe9ea3;                   // -> wr_fs_else_2287.
+      IF GE JUMP 0xbe9e8a;                   // -> wr_fs_else_2288.
       R12 = DM(52, I5);                 // 1.0
       F14 = F14 - F12;
-.GLOBAL wr_fs_else_2287.;
-wr_fs_else_2287.:
+.GLOBAL wr_fs_else_2288.;
+wr_fs_else_2288.:
       F0 = F0 - F14;
       DM(0, I3) = R0;
+.GLOBAL wr_fs_else_2287.;
+wr_fs_else_2287.:
 .GLOBAL wr_fs_else_2286.;
 wr_fs_else_2286.:
-.GLOBAL wr_fs_else_2285.;
-wr_fs_else_2285.:
-.GLOBAL wr_fs_fi_2284.;
-wr_fs_fi_2284.:
+.GLOBAL wr_fs_fi_2285.;
+wr_fs_fi_2285.:
       R0 = DM(117, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbe9ed9;                   // -> wr_fs_else_2288.
+      IF EQ JUMP 0xbe9ec0;                   // -> wr_fs_else_2289.
       R0 = DM(32, I4);
       DM(217, I5) = R0;
       R0 = R0 - R0;                     // 0
@@ -27960,28 +27952,28 @@ wr_fs_fi_2284.:
       R0 = DM(217, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbe9eca;                   // -> wr_fs_else_2289.
+      IF LE JUMP 0xbe9eb1;                   // -> wr_fs_else_2290.
       R0 = DM(4, I3);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GT JUMP 0xbe9eca;                   // -> wr_fs_else_2290.
+      IF GT JUMP 0xbe9eb1;                   // -> wr_fs_else_2291.
       R0 = 0x1;
       DM(143, I5) = R0;
+.GLOBAL wr_fs_else_2291.;
+wr_fs_else_2291.:
 .GLOBAL wr_fs_else_2290.;
 wr_fs_else_2290.:
-.GLOBAL wr_fs_else_2289.;
-wr_fs_else_2289.:
       R0 = DM(217, I5);
       DM(4, I3) = R0;
       R0 = DM(143, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbe9ed9;                   // -> wr_fs_else_2291.
+      IF EQ JUMP 0xbe9ec0;                   // -> wr_fs_else_2292.
       R0 = R0 - R0;                     // 0.0
       DM(0, I3) = R0;
-.GLOBAL wr_fs_else_2291.;
-wr_fs_else_2291.:
-.GLOBAL wr_fs_else_2288.;
-wr_fs_else_2288.:
+.GLOBAL wr_fs_else_2292.;
+wr_fs_else_2292.:
+.GLOBAL wr_fs_else_2289.;
+wr_fs_else_2289.:
       R0 = DM(0, I3);
       R1 = DM(59, I5);                  // 2.0
       F0 = F0 * F1;
@@ -27999,10 +27991,14 @@ wr_fs_else_2288.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
+      R12 = DM(227, I5);
+      I4 = R12;
+      R12 = DM(263, I5);
+      I0 = R12;
       R0 = DM(129, I5);
       R0 = R0 - 1;
       DM(129, I5) = R0;
-      IF NE JUMP 0xbe9e3a;                   // -> wr_fs_loop_2280.
+      IF NE JUMP 0xbe9e2b;                   // -> wr_fs_loop_2281.
       I12 = DM(0x2e6f94);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_l_wave.;
@@ -28019,37 +28015,37 @@ wr_fs_rt_l_wave.:
       DM(172, I5) = R0;
       R1 = 0x3cf5c28f;                  // 0.029999999329447746
       COMP(F0, F1);
-      IF GE JUMP 0xbe9f32;                   // -> wr_fs_else_2292.
+      IF GE JUMP 0xbe9f23;                   // -> wr_fs_else_2293.
       R0 = 0x3cf5c28f;                  // 0.029999999329447746
       DM(172, I5) = R0;
-      JUMP 0xbe9f42;                         // -> wr_fs_fi_2293.
-.GLOBAL wr_fs_else_2292.;
-wr_fs_else_2292.:
+      JUMP 0xbe9f33;                         // -> wr_fs_fi_2294.
+.GLOBAL wr_fs_else_2293.;
+wr_fs_else_2293.:
       R0 = DM(172, I5);
       R1 = 0x3f7851ec;                  // 0.9700000286102295
       COMP(F0, F1);
-      IF LE JUMP 0xbe9f42;                   // -> wr_fs_else_2294.
+      IF LE JUMP 0xbe9f33;                   // -> wr_fs_else_2295.
       R0 = 0x3f7851ec;                  // 0.9700000286102295
       DM(172, I5) = R0;
-.GLOBAL wr_fs_else_2294.;
-wr_fs_else_2294.:
-.GLOBAL wr_fs_fi_2293.;
-wr_fs_fi_2293.:
+.GLOBAL wr_fs_else_2295.;
+wr_fs_else_2295.:
+.GLOBAL wr_fs_fi_2294.;
+wr_fs_fi_2294.:
       R0 = DM(172, I5);
-      I12 = 0xbe9f4a;                        // return address - 1: wr_fs_ret_2295. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2295.;
-wr_fs_ret_2295.:
+      I12 = 0xbe9f3b;                        // return address - 1: wr_fs_ret_2296. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2296.;
+wr_fs_ret_2296.:
       R1 = DM(54, I5);                  // 0.5
       F0 = F1 * F0;
       DM(208, I5) = R0;
       R0 = DM(52, I5);                  // 1.0
       R1 = DM(172, I5);
       F0 = F0 - F1;
-      I12 = 0xbe9f5d;                        // return address - 1: wr_fs_ret_2296. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2296.;
-wr_fs_ret_2296.:
+      I12 = 0xbe9f4e;                        // return address - 1: wr_fs_ret_2297. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2297.;
+wr_fs_ret_2297.:
       R1 = DM(54, I5);                  // 0.5
       F0 = F1 * F0;
       DM(209, I5) = R0;
@@ -28070,96 +28066,88 @@ wr_fs_ret_2296.:
       R1 = DM(60, I5);                  // 2.0833333110203966e-05
       F0 = F0 * F1;
       DM(157, I5) = R0;
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2297.;
-wr_fs_loop_2297.:
-      R12 = DM(227, I5);
-      I4 = R12;
-      R12 = DM(263, I5);
-      I0 = R12;
+      I12 = 0xbe9f82;                        // return address - 1: wr_fs_ret_2298. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2298.;
+wr_fs_ret_2298.:
+.GLOBAL wr_fs_loop_2299.;
+wr_fs_loop_2299.:
       R0 = DM(111, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbe9fbe;                   // -> wr_fs_else_2298.
+      IF EQ JUMP 0xbe9f96;                   // -> wr_fs_else_2300.
       R0 = DM(0, I4);
       R1 = DM(54, I5);                  // 0.5
       F0 = F0 * F1;
       F0 = F0 + F1;
       DM(198, I5) = R0;
-      JUMP 0xbea018;                         // -> wr_fs_fi_2299.
-.GLOBAL wr_fs_else_2298.;
-wr_fs_else_2298.:
+      JUMP 0xbe9ff0;                         // -> wr_fs_fi_2301.
+.GLOBAL wr_fs_else_2300.;
+wr_fs_else_2300.:
       R0 = DM(0, I3);
       R1 = DM(157, I5);
       F0 = F0 + F1;
       DM(0, I3) = R0;
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF LT JUMP 0xbe9fed;                   // -> wr_fs_else_2300.
+      IF LT JUMP 0xbe9fc5;                   // -> wr_fs_else_2302.
       R0 = DM(0, I3);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 - F1;
       DM(0, I3) = R0;
       COMP(F0, F1);
-      IF LT JUMP 0xbe9fea;                   // -> wr_fs_else_2301.
+      IF LT JUMP 0xbe9fc2;                   // -> wr_fs_else_2303.
       R0 = DM(0, I3);
       F15 = PASS F0;
       R12 = TRUNC F15;
       R14 = R14 - R14;                  // 0
       F14 = FLOAT R12 BY R14;
       COMP(F15, F14);
-      IF GE JUMP 0xbe9fe7;                   // -> wr_fs_else_2302.
+      IF GE JUMP 0xbe9fbf;                   // -> wr_fs_else_2304.
       R12 = DM(52, I5);                 // 1.0
       F14 = F14 - F12;
-.GLOBAL wr_fs_else_2302.;
-wr_fs_else_2302.:
+.GLOBAL wr_fs_else_2304.;
+wr_fs_else_2304.:
       F0 = F0 - F14;
       DM(0, I3) = R0;
-.GLOBAL wr_fs_else_2301.;
-wr_fs_else_2301.:
-      JUMP 0xbea013;                         // -> wr_fs_fi_2303.
-.GLOBAL wr_fs_else_2300.;
-wr_fs_else_2300.:
+.GLOBAL wr_fs_else_2303.;
+wr_fs_else_2303.:
+      JUMP 0xbe9feb;                         // -> wr_fs_fi_2305.
+.GLOBAL wr_fs_else_2302.;
+wr_fs_else_2302.:
       R0 = DM(0, I3);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GE JUMP 0xbea013;                   // -> wr_fs_else_2304.
+      IF GE JUMP 0xbe9feb;                   // -> wr_fs_else_2306.
       R0 = DM(0, I3);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 + F1;
       DM(0, I3) = R0;
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GE JUMP 0xbea013;                   // -> wr_fs_else_2305.
+      IF GE JUMP 0xbe9feb;                   // -> wr_fs_else_2307.
       R0 = DM(0, I3);
       F15 = PASS F0;
       R12 = TRUNC F15;
       R14 = R14 - R14;                  // 0
       F14 = FLOAT R12 BY R14;
       COMP(F15, F14);
-      IF GE JUMP 0xbea010;                   // -> wr_fs_else_2306.
+      IF GE JUMP 0xbe9fe8;                   // -> wr_fs_else_2308.
       R12 = DM(52, I5);                 // 1.0
       F14 = F14 - F12;
-.GLOBAL wr_fs_else_2306.;
-wr_fs_else_2306.:
+.GLOBAL wr_fs_else_2308.;
+wr_fs_else_2308.:
       F0 = F0 - F14;
       DM(0, I3) = R0;
-.GLOBAL wr_fs_else_2305.;
-wr_fs_else_2305.:
-.GLOBAL wr_fs_else_2304.;
-wr_fs_else_2304.:
-.GLOBAL wr_fs_fi_2303.;
-wr_fs_fi_2303.:
+.GLOBAL wr_fs_else_2307.;
+wr_fs_else_2307.:
+.GLOBAL wr_fs_else_2306.;
+wr_fs_else_2306.:
+.GLOBAL wr_fs_fi_2305.;
+wr_fs_fi_2305.:
       R0 = DM(0, I3);
       DM(198, I5) = R0;
-.GLOBAL wr_fs_fi_2299.;
-wr_fs_fi_2299.:
+.GLOBAL wr_fs_fi_2301.;
+wr_fs_fi_2301.:
       R0 = DM(32, I4);
       R1 = DM(54, I5);                  // 0.5
       F0 = F0 * F1;
@@ -28168,72 +28156,72 @@ wr_fs_fi_2299.:
       DM(198, I5) = R0;
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF LT JUMP 0xbea050;                   // -> wr_fs_else_2307.
+      IF LT JUMP 0xbea028;                   // -> wr_fs_else_2309.
       R0 = DM(198, I5);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 - F1;
       DM(198, I5) = R0;
       COMP(F0, F1);
-      IF LT JUMP 0xbea04d;                   // -> wr_fs_else_2308.
+      IF LT JUMP 0xbea025;                   // -> wr_fs_else_2310.
       R0 = DM(198, I5);
       F15 = PASS F0;
       R12 = TRUNC F15;
       R14 = R14 - R14;                  // 0
       F14 = FLOAT R12 BY R14;
       COMP(F15, F14);
-      IF GE JUMP 0xbea049;                   // -> wr_fs_else_2309.
+      IF GE JUMP 0xbea021;                   // -> wr_fs_else_2311.
       R12 = DM(52, I5);                 // 1.0
       F14 = F14 - F12;
-.GLOBAL wr_fs_else_2309.;
-wr_fs_else_2309.:
+.GLOBAL wr_fs_else_2311.;
+wr_fs_else_2311.:
       F0 = F0 - F14;
       DM(198, I5) = R0;
-.GLOBAL wr_fs_else_2308.;
-wr_fs_else_2308.:
-      JUMP 0xbea07b;                         // -> wr_fs_fi_2310.
-.GLOBAL wr_fs_else_2307.;
-wr_fs_else_2307.:
+.GLOBAL wr_fs_else_2310.;
+wr_fs_else_2310.:
+      JUMP 0xbea053;                         // -> wr_fs_fi_2312.
+.GLOBAL wr_fs_else_2309.;
+wr_fs_else_2309.:
       R0 = DM(198, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GE JUMP 0xbea07b;                   // -> wr_fs_else_2311.
+      IF GE JUMP 0xbea053;                   // -> wr_fs_else_2313.
       R0 = DM(198, I5);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 + F1;
       DM(198, I5) = R0;
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GE JUMP 0xbea07b;                   // -> wr_fs_else_2312.
+      IF GE JUMP 0xbea053;                   // -> wr_fs_else_2314.
       R0 = DM(198, I5);
       F15 = PASS F0;
       R12 = TRUNC F15;
       R14 = R14 - R14;                  // 0
       F14 = FLOAT R12 BY R14;
       COMP(F15, F14);
-      IF GE JUMP 0xbea077;                   // -> wr_fs_else_2313.
+      IF GE JUMP 0xbea04f;                   // -> wr_fs_else_2315.
       R12 = DM(52, I5);                 // 1.0
       F14 = F14 - F12;
-.GLOBAL wr_fs_else_2313.;
-wr_fs_else_2313.:
+.GLOBAL wr_fs_else_2315.;
+wr_fs_else_2315.:
       F0 = F0 - F14;
       DM(198, I5) = R0;
-.GLOBAL wr_fs_else_2312.;
-wr_fs_else_2312.:
-.GLOBAL wr_fs_else_2311.;
-wr_fs_else_2311.:
-.GLOBAL wr_fs_fi_2310.;
-wr_fs_fi_2310.:
+.GLOBAL wr_fs_else_2314.;
+wr_fs_else_2314.:
+.GLOBAL wr_fs_else_2313.;
+wr_fs_else_2313.:
+.GLOBAL wr_fs_fi_2312.;
+wr_fs_fi_2312.:
       R0 = DM(198, I5);
       R1 = DM(172, I5);
       COMP(F0, F1);
-      IF GE JUMP 0xbea092;                   // -> wr_fs_else_2314.
+      IF GE JUMP 0xbea06a;                   // -> wr_fs_else_2316.
       R0 = DM(198, I5);
       R1 = DM(208, I5);
       F0 = F0 * F1;
       DM(198, I5) = R0;
-      JUMP 0xbea0a4;                         // -> wr_fs_fi_2315.
-.GLOBAL wr_fs_else_2314.;
-wr_fs_else_2314.:
+      JUMP 0xbea07c;                         // -> wr_fs_fi_2317.
+.GLOBAL wr_fs_else_2316.;
+wr_fs_else_2316.:
       R0 = DM(198, I5);
       R1 = DM(172, I5);
       F0 = F0 - F1;
@@ -28242,164 +28230,164 @@ wr_fs_else_2314.:
       R1 = DM(54, I5);                  // 0.5
       F0 = F1 + F0;
       DM(198, I5) = R0;
-.GLOBAL wr_fs_fi_2315.;
-wr_fs_fi_2315.:
+.GLOBAL wr_fs_fi_2317.;
+wr_fs_fi_2317.:
       R0 = DM(223, I5);
       R0 = PASS R0;
-      IF NE JUMP 0xbea0b7;                   // -> wr_fs_else_2316.
+      IF NE JUMP 0xbea08f;                   // -> wr_fs_else_2318.
       R0 = DM(198, I5);
-      I12 = 0xbea0b3;                        // return address - 1: wr_fs_ret_2317. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_2317.;
-wr_fs_ret_2317.:
+      I12 = 0xbea08b;                        // return address - 1: wr_fs_ret_2319. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_2319.;
+wr_fs_ret_2319.:
       DM(251, I5) = R0;
-.GLOBAL wr_fs_else_2316.;
-wr_fs_else_2316.:
-      R0 = DM(223, I5);
-      R1 = 0x1;
-      COMP(R0, R1);
-      IF NE JUMP 0xbea0fb;                   // -> wr_fs_else_2318.
-      R0 = DM(198, I5);
-      R1 = DM(62, I5);                  // 0.25
-      COMP(F0, F1);
-      IF GE JUMP 0xbea0d5;                   // -> wr_fs_else_2319.
-      R0 = DM(63, I5);                  // 4.0
-      R1 = DM(198, I5);
-      F0 = F0 * F1;
-      DM(251, I5) = R0;
-      JUMP 0xbea0fb;                         // -> wr_fs_fi_2320.
-.GLOBAL wr_fs_else_2319.;
-wr_fs_else_2319.:
-      R0 = DM(198, I5);
-      R1 = 0x3f400000;                  // 0.75
-      COMP(F0, F1);
-      IF GE JUMP 0xbea0ef;                   // -> wr_fs_else_2321.
-      R0 = DM(63, I5);                  // 4.0
-      R1 = DM(198, I5);
-      F0 = F0 * F1;
-      R1 = DM(59, I5);                  // 2.0
-      F0 = F1 - F0;
-      DM(251, I5) = R0;
-      JUMP 0xbea0fb;                         // -> wr_fs_fi_2322.
-.GLOBAL wr_fs_else_2321.;
-wr_fs_else_2321.:
-      R0 = DM(63, I5);                  // 4.0
-      R1 = DM(198, I5);
-      F0 = F0 * F1;
-      R1 = DM(63, I5);                  // 4.0
-      F0 = F0 - F1;
-      DM(251, I5) = R0;
-.GLOBAL wr_fs_fi_2322.;
-wr_fs_fi_2322.:
-.GLOBAL wr_fs_fi_2320.;
-wr_fs_fi_2320.:
 .GLOBAL wr_fs_else_2318.;
 wr_fs_else_2318.:
       R0 = DM(223, I5);
+      R1 = 0x1;
+      COMP(R0, R1);
+      IF NE JUMP 0xbea0d3;                   // -> wr_fs_else_2320.
+      R0 = DM(198, I5);
+      R1 = DM(62, I5);                  // 0.25
+      COMP(F0, F1);
+      IF GE JUMP 0xbea0ad;                   // -> wr_fs_else_2321.
+      R0 = DM(63, I5);                  // 4.0
+      R1 = DM(198, I5);
+      F0 = F0 * F1;
+      DM(251, I5) = R0;
+      JUMP 0xbea0d3;                         // -> wr_fs_fi_2322.
+.GLOBAL wr_fs_else_2321.;
+wr_fs_else_2321.:
+      R0 = DM(198, I5);
+      R1 = 0x3f400000;                  // 0.75
+      COMP(F0, F1);
+      IF GE JUMP 0xbea0c7;                   // -> wr_fs_else_2323.
+      R0 = DM(63, I5);                  // 4.0
+      R1 = DM(198, I5);
+      F0 = F0 * F1;
+      R1 = DM(59, I5);                  // 2.0
+      F0 = F1 - F0;
+      DM(251, I5) = R0;
+      JUMP 0xbea0d3;                         // -> wr_fs_fi_2324.
+.GLOBAL wr_fs_else_2323.;
+wr_fs_else_2323.:
+      R0 = DM(63, I5);                  // 4.0
+      R1 = DM(198, I5);
+      F0 = F0 * F1;
+      R1 = DM(63, I5);                  // 4.0
+      F0 = F0 - F1;
+      DM(251, I5) = R0;
+.GLOBAL wr_fs_fi_2324.;
+wr_fs_fi_2324.:
+.GLOBAL wr_fs_fi_2322.;
+wr_fs_fi_2322.:
+.GLOBAL wr_fs_else_2320.;
+wr_fs_else_2320.:
+      R0 = DM(223, I5);
       R1 = 0x2;
       COMP(R0, R1);
-      IF NE JUMP 0xbea110;                   // -> wr_fs_else_2323.
+      IF NE JUMP 0xbea0e8;                   // -> wr_fs_else_2325.
       R0 = DM(59, I5);                  // 2.0
       R1 = DM(198, I5);
       F0 = F0 * F1;
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 - F1;
       DM(251, I5) = R0;
-.GLOBAL wr_fs_else_2323.;
-wr_fs_else_2323.:
+.GLOBAL wr_fs_else_2325.;
+wr_fs_else_2325.:
       R0 = DM(223, I5);
       R1 = 0x3;
       COMP(R0, R1);
-      IF NE JUMP 0xbea130;                   // -> wr_fs_else_2324.
+      IF NE JUMP 0xbea108;                   // -> wr_fs_else_2326.
       R0 = DM(198, I5);
       R1 = DM(54, I5);                  // 0.5
       COMP(F0, F1);
-      IF GE JUMP 0xbea12a;                   // -> wr_fs_else_2325.
+      IF GE JUMP 0xbea102;                   // -> wr_fs_else_2327.
       R0 = DM(52, I5);                  // 1.0
       DM(251, I5) = R0;
-      JUMP 0xbea130;                         // -> wr_fs_fi_2326.
-.GLOBAL wr_fs_else_2325.;
-wr_fs_else_2325.:
+      JUMP 0xbea108;                         // -> wr_fs_fi_2328.
+.GLOBAL wr_fs_else_2327.;
+wr_fs_else_2327.:
       R0 = -0x40800000;                 // -1.0
       DM(251, I5) = R0;
-.GLOBAL wr_fs_fi_2326.;
-wr_fs_fi_2326.:
-.GLOBAL wr_fs_else_2324.;
-wr_fs_else_2324.:
+.GLOBAL wr_fs_fi_2328.;
+wr_fs_fi_2328.:
+.GLOBAL wr_fs_else_2326.;
+wr_fs_else_2326.:
       R0 = DM(148, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbea1c2;                   // -> wr_fs_else_2327.
+      IF LE JUMP 0xbea19a;                   // -> wr_fs_else_2329.
       R0 = DM(223, I5);
       R0 = PASS R0;
-      IF NE JUMP 0xbea17a;                   // -> wr_fs_else_2328.
+      IF NE JUMP 0xbea152;                   // -> wr_fs_else_2330.
       R0 = DM(198, I5);
       R1 = DM(62, I5);                  // 0.25
       COMP(F0, F1);
-      IF GE JUMP 0xbea154;                   // -> wr_fs_else_2329.
+      IF GE JUMP 0xbea12c;                   // -> wr_fs_else_2331.
       R0 = DM(63, I5);                  // 4.0
       R1 = DM(198, I5);
       F0 = F0 * F1;
       DM(252, I5) = R0;
-      JUMP 0xbea17a;                         // -> wr_fs_fi_2330.
-.GLOBAL wr_fs_else_2329.;
-wr_fs_else_2329.:
+      JUMP 0xbea152;                         // -> wr_fs_fi_2332.
+.GLOBAL wr_fs_else_2331.;
+wr_fs_else_2331.:
       R0 = DM(198, I5);
       R1 = 0x3f400000;                  // 0.75
       COMP(F0, F1);
-      IF GE JUMP 0xbea16e;                   // -> wr_fs_else_2331.
+      IF GE JUMP 0xbea146;                   // -> wr_fs_else_2333.
       R0 = DM(63, I5);                  // 4.0
       R1 = DM(198, I5);
       F0 = F0 * F1;
       R1 = DM(59, I5);                  // 2.0
       F0 = F1 - F0;
       DM(252, I5) = R0;
-      JUMP 0xbea17a;                         // -> wr_fs_fi_2332.
-.GLOBAL wr_fs_else_2331.;
-wr_fs_else_2331.:
+      JUMP 0xbea152;                         // -> wr_fs_fi_2334.
+.GLOBAL wr_fs_else_2333.;
+wr_fs_else_2333.:
       R0 = DM(63, I5);                  // 4.0
       R1 = DM(198, I5);
       F0 = F0 * F1;
       R1 = DM(63, I5);                  // 4.0
       F0 = F0 - F1;
       DM(252, I5) = R0;
+.GLOBAL wr_fs_fi_2334.;
+wr_fs_fi_2334.:
 .GLOBAL wr_fs_fi_2332.;
 wr_fs_fi_2332.:
-.GLOBAL wr_fs_fi_2330.;
-wr_fs_fi_2330.:
-.GLOBAL wr_fs_else_2328.;
-wr_fs_else_2328.:
+.GLOBAL wr_fs_else_2330.;
+wr_fs_else_2330.:
       R0 = DM(223, I5);
       R1 = 0x1;
       COMP(R0, R1);
-      IF NE JUMP 0xbea18f;                   // -> wr_fs_else_2333.
+      IF NE JUMP 0xbea167;                   // -> wr_fs_else_2335.
       R0 = DM(59, I5);                  // 2.0
       R1 = DM(198, I5);
       F0 = F0 * F1;
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 - F1;
       DM(252, I5) = R0;
-.GLOBAL wr_fs_else_2333.;
-wr_fs_else_2333.:
+.GLOBAL wr_fs_else_2335.;
+wr_fs_else_2335.:
       R0 = DM(223, I5);
       R1 = 0x2;
       COMP(R0, R1);
-      IF NE JUMP 0xbea1af;                   // -> wr_fs_else_2334.
+      IF NE JUMP 0xbea187;                   // -> wr_fs_else_2336.
       R0 = DM(198, I5);
       R1 = DM(54, I5);                  // 0.5
       COMP(F0, F1);
-      IF GE JUMP 0xbea1a9;                   // -> wr_fs_else_2335.
+      IF GE JUMP 0xbea181;                   // -> wr_fs_else_2337.
       R0 = DM(52, I5);                  // 1.0
       DM(252, I5) = R0;
-      JUMP 0xbea1af;                         // -> wr_fs_fi_2336.
-.GLOBAL wr_fs_else_2335.;
-wr_fs_else_2335.:
+      JUMP 0xbea187;                         // -> wr_fs_fi_2338.
+.GLOBAL wr_fs_else_2337.;
+wr_fs_else_2337.:
       R0 = -0x40800000;                 // -1.0
       DM(252, I5) = R0;
-.GLOBAL wr_fs_fi_2336.;
-wr_fs_fi_2336.:
-.GLOBAL wr_fs_else_2334.;
-wr_fs_else_2334.:
+.GLOBAL wr_fs_fi_2338.;
+wr_fs_fi_2338.:
+.GLOBAL wr_fs_else_2336.;
+wr_fs_else_2336.:
       R0 = DM(252, I5);
       R1 = DM(251, I5);
       F0 = F0 - F1;
@@ -28408,8 +28396,8 @@ wr_fs_else_2334.:
       R1 = DM(251, I5);
       F0 = F1 + F0;
       DM(251, I5) = R0;
-.GLOBAL wr_fs_else_2327.;
-wr_fs_else_2327.:
+.GLOBAL wr_fs_else_2329.;
+wr_fs_else_2329.:
       R0 = DM(251, I5);
       DM(0, I0) = R0;
       R13 = DM(227, I5);
@@ -28423,10 +28411,14 @@ wr_fs_else_2327.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
+      R12 = DM(227, I5);
+      I4 = R12;
+      R12 = DM(263, I5);
+      I0 = R12;
       R0 = DM(129, I5);
       R0 = R0 - 1;
       DM(129, I5) = R0;
-      IF NE JUMP 0xbe9fa1;                   // -> wr_fs_loop_2297.
+      IF NE JUMP 0xbe9f83;                   // -> wr_fs_loop_2299.
       I12 = DM(0x2e6f98);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_l_slope.;
@@ -28435,116 +28427,108 @@ wr_fs_rt_l_slope.:
       R0 = DM(258, I5);
       R1 = 0x41600000;                  // 14.0
       F0 = F0 * F1;
-      I12 = 0xbea200;                        // return address - 1: wr_fs_ret_2337. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2337.;
-wr_fs_ret_2337.:
+      I12 = 0xbea1e2;                        // return address - 1: wr_fs_ret_2339. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2339.;
+wr_fs_ret_2339.:
       R1 = 0x3a03126f;                  // 0.0005000000237487257
       F0 = F1 * F0;
       DM(257, I5) = R0;
       R1 = 0x3727c5ac;                  // 9.999999747378752e-06
       COMP(F0, F1);
-      IF GT JUMP 0xbea216;                   // -> wr_fs_else_2338.
+      IF GT JUMP 0xbea1f8;                   // -> wr_fs_else_2340.
       R0 = 0x3727c5ac;                  // 9.999999747378752e-06
       DM(257, I5) = R0;
-.GLOBAL wr_fs_else_2338.;
-wr_fs_else_2338.:
+.GLOBAL wr_fs_else_2340.;
+wr_fs_else_2340.:
       R0 = DM(257, I5);
-      I12 = 0xbea21e;                        // return address - 1: wr_fs_ret_2339. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2339.;
-wr_fs_ret_2339.:
+      I12 = 0xbea200;                        // return address - 1: wr_fs_ret_2341. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2341.;
+wr_fs_ret_2341.:
       R1 = -0x48513cc2;                 // -2.0833333110203966e-05
       F0 = F1 * F0;
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
-      I12 = 0xbea22d;                        // return address - 1: wr_fs_ret_2340. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2340.;
-wr_fs_ret_2340.:
+      I12 = 0xbea20f;                        // return address - 1: wr_fs_ret_2342. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2342.;
+wr_fs_ret_2342.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F1 - F0;
       DM(169, I5) = R0;
       R0 = DM(259, I5);
       R1 = 0x41600000;                  // 14.0
       F0 = F0 * F1;
-      I12 = 0xbea241;                        // return address - 1: wr_fs_ret_2341. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2341.;
-wr_fs_ret_2341.:
+      I12 = 0xbea223;                        // return address - 1: wr_fs_ret_2343. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2343.;
+wr_fs_ret_2343.:
       R1 = 0x3a03126f;                  // 0.0005000000237487257
       F0 = F1 * F0;
       DM(257, I5) = R0;
       R1 = 0x3727c5ac;                  // 9.999999747378752e-06
       COMP(F0, F1);
-      IF GT JUMP 0xbea257;                   // -> wr_fs_else_2342.
+      IF GT JUMP 0xbea239;                   // -> wr_fs_else_2344.
       R0 = 0x3727c5ac;                  // 9.999999747378752e-06
       DM(257, I5) = R0;
-.GLOBAL wr_fs_else_2342.;
-wr_fs_else_2342.:
+.GLOBAL wr_fs_else_2344.;
+wr_fs_else_2344.:
       R0 = DM(257, I5);
-      I12 = 0xbea25f;                        // return address - 1: wr_fs_ret_2343. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2343.;
-wr_fs_ret_2343.:
+      I12 = 0xbea241;                        // return address - 1: wr_fs_ret_2345. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2345.;
+wr_fs_ret_2345.:
       R1 = -0x48513cc2;                 // -2.0833333110203966e-05
       F0 = F1 * F0;
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
-      I12 = 0xbea26e;                        // return address - 1: wr_fs_ret_2344. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2344.;
-wr_fs_ret_2344.:
+      I12 = 0xbea250;                        // return address - 1: wr_fs_ret_2346. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2346.;
+wr_fs_ret_2346.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F1 - F0;
       DM(163, I5) = R0;
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2345.;
-wr_fs_loop_2345.:
-      R12 = DM(227, I5);
-      I4 = R12;
-      R12 = DM(263, I5);
-      I0 = R12;
+      I12 = 0xbea25d;                        // return address - 1: wr_fs_ret_2347. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2347.;
+wr_fs_ret_2347.:
+.GLOBAL wr_fs_loop_2348.;
+wr_fs_loop_2348.:
       R0 = DM(52, I5);                  // 1.0
       DM(222, I5) = R0;
       R0 = DM(117, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbea2b3;                   // -> wr_fs_else_2346.
+      IF EQ JUMP 0xbea27c;                   // -> wr_fs_else_2349.
       R0 = DM(32, I4);
       R1 = -0x40800000;                 // -1.0
       F0 = F0 * F1;
       R1 = DM(63, I5);                  // 4.0
       F0 = F0 * F1;
-      I12 = 0xbea2af;                        // return address - 1: wr_fs_ret_2347. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2347.;
-wr_fs_ret_2347.:
+      I12 = 0xbea278;                        // return address - 1: wr_fs_ret_2350. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2350.;
+wr_fs_ret_2350.:
       DM(222, I5) = R0;
-.GLOBAL wr_fs_else_2346.;
-wr_fs_else_2346.:
+.GLOBAL wr_fs_else_2349.;
+wr_fs_else_2349.:
       R0 = DM(248, I5);
       R1 = 0x3;
       COMP(R0, R1);
-      IF NE JUMP 0xbea3b0;                   // -> wr_fs_else_2348.
+      IF NE JUMP 0xbea379;                   // -> wr_fs_else_2351.
       R0 = DM(111, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbea2cb;                   // -> wr_fs_else_2349.
+      IF EQ JUMP 0xbea294;                   // -> wr_fs_else_2352.
       R0 = DM(0, I4);
       DM(150, I5) = R0;
-      JUMP 0xbea2d0;                         // -> wr_fs_fi_2350.
-.GLOBAL wr_fs_else_2349.;
-wr_fs_else_2349.:
+      JUMP 0xbea299;                         // -> wr_fs_fi_2353.
+.GLOBAL wr_fs_else_2352.;
+wr_fs_else_2352.:
       R0 = DM(6, I2);
       DM(150, I5) = R0;
-.GLOBAL wr_fs_fi_2350.;
-wr_fs_fi_2350.:
+.GLOBAL wr_fs_fi_2353.;
+wr_fs_fi_2353.:
       R0 = DM(150, I5);
       DM(217, I5) = R0;
       R0 = R0 - R0;                     // 0
@@ -28552,68 +28536,68 @@ wr_fs_fi_2350.:
       R0 = DM(217, I5);
       R1 = DM(54, I5);                  // 0.5
       COMP(F0, F1);
-      IF LE JUMP 0xbea2f0;                   // -> wr_fs_else_2351.
+      IF LE JUMP 0xbea2b9;                   // -> wr_fs_else_2354.
       R0 = DM(3, I3);
       R1 = DM(54, I5);                  // 0.5
       COMP(F0, F1);
-      IF GT JUMP 0xbea2f0;                   // -> wr_fs_else_2352.
+      IF GT JUMP 0xbea2b9;                   // -> wr_fs_else_2355.
       R0 = 0x1;
       DM(143, I5) = R0;
-.GLOBAL wr_fs_else_2352.;
-wr_fs_else_2352.:
-.GLOBAL wr_fs_else_2351.;
-wr_fs_else_2351.:
+.GLOBAL wr_fs_else_2355.;
+wr_fs_else_2355.:
+.GLOBAL wr_fs_else_2354.;
+wr_fs_else_2354.:
       R0 = DM(217, I5);
       DM(3, I3) = R0;
       R0 = DM(143, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbea303;                   // -> wr_fs_else_2353.
+      IF EQ JUMP 0xbea2cc;                   // -> wr_fs_else_2356.
       R0 = 0x1;
       DM(2, I3) = R0;
-      JUMP 0xbea316;                         // -> wr_fs_fi_2354.
-.GLOBAL wr_fs_else_2353.;
-wr_fs_else_2353.:
+      JUMP 0xbea2df;                         // -> wr_fs_fi_2357.
+.GLOBAL wr_fs_else_2356.;
+wr_fs_else_2356.:
       R0 = DM(111, I5);
       R0 = PASS R0;
-      IF NE JUMP 0xbea316;                   // -> wr_fs_else_2355.
+      IF NE JUMP 0xbea2df;                   // -> wr_fs_else_2358.
       R0 = DM(64, I4);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbea316;                   // -> wr_fs_else_2356.
+      IF LE JUMP 0xbea2df;                   // -> wr_fs_else_2359.
       R0 = 0x1;
       DM(2, I3) = R0;
-.GLOBAL wr_fs_else_2356.;
-wr_fs_else_2356.:
-.GLOBAL wr_fs_else_2355.;
-wr_fs_else_2355.:
-.GLOBAL wr_fs_fi_2354.;
-wr_fs_fi_2354.:
+.GLOBAL wr_fs_else_2359.;
+wr_fs_else_2359.:
+.GLOBAL wr_fs_else_2358.;
+wr_fs_else_2358.:
+.GLOBAL wr_fs_fi_2357.;
+wr_fs_fi_2357.:
       R0 = DM(2, I3);
       R1 = 0x1;
       COMP(R0, R1);
-      IF NE JUMP 0xbea363;                   // -> wr_fs_else_2357.
+      IF NE JUMP 0xbea32c;                   // -> wr_fs_else_2360.
       R0 = DM(169, I5);
       R1 = DM(222, I5);
       F0 = F0 * F1;
       DM(165, I5) = R0;
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GE JUMP 0xbea334;                   // -> wr_fs_else_2358.
+      IF GE JUMP 0xbea2fd;                   // -> wr_fs_else_2361.
       R0 = R0 - R0;                     // 0.0
       DM(165, I5) = R0;
-      JUMP 0xbea342;                         // -> wr_fs_fi_2359.
-.GLOBAL wr_fs_else_2358.;
-wr_fs_else_2358.:
+      JUMP 0xbea30b;                         // -> wr_fs_fi_2362.
+.GLOBAL wr_fs_else_2361.;
+wr_fs_else_2361.:
       R0 = DM(165, I5);
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF LE JUMP 0xbea342;                   // -> wr_fs_else_2360.
+      IF LE JUMP 0xbea30b;                   // -> wr_fs_else_2363.
       R0 = DM(52, I5);                  // 1.0
       DM(165, I5) = R0;
-.GLOBAL wr_fs_else_2360.;
-wr_fs_else_2360.:
-.GLOBAL wr_fs_fi_2359.;
-wr_fs_fi_2359.:
+.GLOBAL wr_fs_else_2363.;
+wr_fs_else_2363.:
+.GLOBAL wr_fs_fi_2362.;
+wr_fs_fi_2362.:
       R0 = 0x3fa00000;                  // 1.25
       R1 = DM(1, I3);
       F0 = F0 - F1;
@@ -28624,105 +28608,105 @@ wr_fs_fi_2359.:
       DM(1, I3) = R0;
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF LT JUMP 0xbea360;                   // -> wr_fs_else_2361.
+      IF LT JUMP 0xbea329;                   // -> wr_fs_else_2364.
       R0 = DM(52, I5);                  // 1.0
       DM(1, I3) = R0;
       R0 = 0x2;
       DM(2, I3) = R0;
-.GLOBAL wr_fs_else_2361.;
-wr_fs_else_2361.:
-      JUMP 0xbea377;                         // -> wr_fs_fi_2362.
-.GLOBAL wr_fs_else_2357.;
-wr_fs_else_2357.:
+.GLOBAL wr_fs_else_2364.;
+wr_fs_else_2364.:
+      JUMP 0xbea340;                         // -> wr_fs_fi_2365.
+.GLOBAL wr_fs_else_2360.;
+wr_fs_else_2360.:
       R0 = DM(2, I3);
       R1 = 0x2;
       COMP(R0, R1);
-      IF NE JUMP 0xbea377;                   // -> wr_fs_else_2363.
+      IF NE JUMP 0xbea340;                   // -> wr_fs_else_2366.
       R0 = DM(150, I5);
       R1 = DM(54, I5);                  // 0.5
       COMP(F0, F1);
-      IF GT JUMP 0xbea377;                   // -> wr_fs_else_2364.
+      IF GT JUMP 0xbea340;                   // -> wr_fs_else_2367.
       R0 = R0 - R0;                     // 0
       DM(2, I3) = R0;
-.GLOBAL wr_fs_else_2364.;
-wr_fs_else_2364.:
-.GLOBAL wr_fs_else_2363.;
-wr_fs_else_2363.:
-.GLOBAL wr_fs_fi_2362.;
-wr_fs_fi_2362.:
+.GLOBAL wr_fs_else_2367.;
+wr_fs_else_2367.:
+.GLOBAL wr_fs_else_2366.;
+wr_fs_else_2366.:
+.GLOBAL wr_fs_fi_2365.;
+wr_fs_fi_2365.:
       R0 = DM(2, I3);
       R0 = PASS R0;
-      IF NE JUMP 0xbea3ad;                   // -> wr_fs_else_2365.
+      IF NE JUMP 0xbea376;                   // -> wr_fs_else_2368.
       R0 = DM(163, I5);
       R1 = DM(222, I5);
       F0 = F0 * F1;
       DM(165, I5) = R0;
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GE JUMP 0xbea393;                   // -> wr_fs_else_2366.
+      IF GE JUMP 0xbea35c;                   // -> wr_fs_else_2369.
       R0 = R0 - R0;                     // 0.0
       DM(165, I5) = R0;
-      JUMP 0xbea3a1;                         // -> wr_fs_fi_2367.
-.GLOBAL wr_fs_else_2366.;
-wr_fs_else_2366.:
+      JUMP 0xbea36a;                         // -> wr_fs_fi_2370.
+.GLOBAL wr_fs_else_2369.;
+wr_fs_else_2369.:
       R0 = DM(165, I5);
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF LE JUMP 0xbea3a1;                   // -> wr_fs_else_2368.
+      IF LE JUMP 0xbea36a;                   // -> wr_fs_else_2371.
       R0 = DM(52, I5);                  // 1.0
       DM(165, I5) = R0;
-.GLOBAL wr_fs_else_2368.;
-wr_fs_else_2368.:
-.GLOBAL wr_fs_fi_2367.;
-wr_fs_fi_2367.:
+.GLOBAL wr_fs_else_2371.;
+wr_fs_else_2371.:
+.GLOBAL wr_fs_fi_2370.;
+wr_fs_fi_2370.:
       R0 = DM(1, I3);
       R1 = DM(165, I5);
       F0 = F0 * F1;
       R1 = DM(1, I3);
       F0 = F1 - F0;
       DM(1, I3) = R0;
-.GLOBAL wr_fs_else_2365.;
-wr_fs_else_2365.:
-      JUMP 0xbea3ff;                         // -> wr_fs_fi_2369.
-.GLOBAL wr_fs_else_2348.;
-wr_fs_else_2348.:
+.GLOBAL wr_fs_else_2368.;
+wr_fs_else_2368.:
+      JUMP 0xbea3c8;                         // -> wr_fs_fi_2372.
+.GLOBAL wr_fs_else_2351.;
+wr_fs_else_2351.:
       R0 = DM(0, I4);
       DM(215, I5) = R0;
       R1 = DM(1, I3);
       COMP(F0, F1);
-      IF LE JUMP 0xbea3c8;                   // -> wr_fs_else_2370.
+      IF LE JUMP 0xbea391;                   // -> wr_fs_else_2373.
       R0 = DM(169, I5);
       R1 = DM(222, I5);
       F0 = F0 * F1;
       DM(165, I5) = R0;
-      JUMP 0xbea3d2;                         // -> wr_fs_fi_2371.
-.GLOBAL wr_fs_else_2370.;
-wr_fs_else_2370.:
+      JUMP 0xbea39b;                         // -> wr_fs_fi_2374.
+.GLOBAL wr_fs_else_2373.;
+wr_fs_else_2373.:
       R0 = DM(163, I5);
       R1 = DM(222, I5);
       F0 = F0 * F1;
       DM(165, I5) = R0;
-.GLOBAL wr_fs_fi_2371.;
-wr_fs_fi_2371.:
+.GLOBAL wr_fs_fi_2374.;
+wr_fs_fi_2374.:
       R0 = DM(165, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GE JUMP 0xbea3e1;                   // -> wr_fs_else_2372.
+      IF GE JUMP 0xbea3aa;                   // -> wr_fs_else_2375.
       R0 = R0 - R0;                     // 0.0
       DM(165, I5) = R0;
-      JUMP 0xbea3ef;                         // -> wr_fs_fi_2373.
-.GLOBAL wr_fs_else_2372.;
-wr_fs_else_2372.:
+      JUMP 0xbea3b8;                         // -> wr_fs_fi_2376.
+.GLOBAL wr_fs_else_2375.;
+wr_fs_else_2375.:
       R0 = DM(165, I5);
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF LE JUMP 0xbea3ef;                   // -> wr_fs_else_2374.
+      IF LE JUMP 0xbea3b8;                   // -> wr_fs_else_2377.
       R0 = DM(52, I5);                  // 1.0
       DM(165, I5) = R0;
-.GLOBAL wr_fs_else_2374.;
-wr_fs_else_2374.:
-.GLOBAL wr_fs_fi_2373.;
-wr_fs_fi_2373.:
+.GLOBAL wr_fs_else_2377.;
+wr_fs_else_2377.:
+.GLOBAL wr_fs_fi_2376.;
+wr_fs_fi_2376.:
       R0 = DM(215, I5);
       R1 = DM(1, I3);
       F0 = F0 - F1;
@@ -28731,8 +28715,8 @@ wr_fs_fi_2373.:
       R1 = DM(1, I3);
       F0 = F1 + F0;
       DM(1, I3) = R0;
-.GLOBAL wr_fs_fi_2369.;
-wr_fs_fi_2369.:
+.GLOBAL wr_fs_fi_2372.;
+wr_fs_fi_2372.:
       R0 = DM(1, I3);
       DM(0, I0) = R0;
       R13 = DM(227, I5);
@@ -28746,10 +28730,14 @@ wr_fs_fi_2369.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
+      R12 = DM(227, I5);
+      I4 = R12;
+      R12 = DM(263, I5);
+      I0 = R12;
       R0 = DM(129, I5);
       R0 = R0 - 1;
       DM(129, I5) = R0;
-      IF NE JUMP 0xbea28b;                   // -> wr_fs_loop_2345.
+      IF NE JUMP 0xbea25e;                   // -> wr_fs_loop_2348.
       I12 = DM(0x2e6f9c);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_l_cycle.;
@@ -28758,10 +28746,10 @@ wr_fs_rt_l_cycle.:
       R0 = DM(258, I5);
       R1 = 0x41880000;                  // 17.0
       F0 = F0 * F1;
-      I12 = 0xbea43c;                        // return address - 1: wr_fs_ret_2375. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2375.;
-wr_fs_ret_2375.:
+      I12 = 0xbea40f;                        // return address - 1: wr_fs_ret_2378. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2378.;
+wr_fs_ret_2378.:
       R1 = 0x3ca3d70a;                  // 0.019999999552965164
       F0 = F1 * F0;
       R1 = DM(60, I5);                  // 2.0833333110203966e-05
@@ -28771,119 +28759,82 @@ wr_fs_ret_2375.:
       DM(172, I5) = R0;
       R1 = 0x3c23d70a;                  // 0.009999999776482582
       COMP(F0, F1);
-      IF GE JUMP 0xbea45e;                   // -> wr_fs_else_2376.
+      IF GE JUMP 0xbea431;                   // -> wr_fs_else_2379.
       R0 = 0x3c23d70a;                  // 0.009999999776482582
       DM(172, I5) = R0;
-      JUMP 0xbea46e;                         // -> wr_fs_fi_2377.
-.GLOBAL wr_fs_else_2376.;
-wr_fs_else_2376.:
+      JUMP 0xbea441;                         // -> wr_fs_fi_2380.
+.GLOBAL wr_fs_else_2379.;
+wr_fs_else_2379.:
       R0 = DM(172, I5);
       R1 = 0x3f7d70a4;                  // 0.9900000095367432
       COMP(F0, F1);
-      IF LE JUMP 0xbea46e;                   // -> wr_fs_else_2378.
+      IF LE JUMP 0xbea441;                   // -> wr_fs_else_2381.
       R0 = 0x3f7d70a4;                  // 0.9900000095367432
       DM(172, I5) = R0;
-.GLOBAL wr_fs_else_2378.;
-wr_fs_else_2378.:
-.GLOBAL wr_fs_fi_2377.;
-wr_fs_fi_2377.:
+.GLOBAL wr_fs_else_2381.;
+wr_fs_else_2381.:
+.GLOBAL wr_fs_fi_2380.;
+wr_fs_fi_2380.:
       R0 = DM(172, I5);
-      I12 = 0xbea476;                        // return address - 1: wr_fs_ret_2379. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2379.;
-wr_fs_ret_2379.:
+      I12 = 0xbea449;                        // return address - 1: wr_fs_ret_2382. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2382.;
+wr_fs_ret_2382.:
       DM(208, I5) = R0;
       R0 = DM(52, I5);                  // 1.0
       R1 = DM(172, I5);
       F0 = F0 - F1;
-      I12 = 0xbea485;                        // return address - 1: wr_fs_ret_2380. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2380.;
-wr_fs_ret_2380.:
+      I12 = 0xbea458;                        // return address - 1: wr_fs_ret_2383. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2383.;
+wr_fs_ret_2383.:
       DM(209, I5) = R0;
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2381.;
-wr_fs_loop_2381.:
-      R12 = DM(227, I5);
-      I4 = R12;
-      R12 = DM(263, I5);
-      I0 = R12;
+      I12 = 0xbea461;                        // return address - 1: wr_fs_ret_2384. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2384.;
+wr_fs_ret_2384.:
+.GLOBAL wr_fs_loop_2385.;
+wr_fs_loop_2385.:
       R0 = DM(111, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbea4c6;                   // -> wr_fs_else_2382.
+      IF EQ JUMP 0xbea480;                   // -> wr_fs_else_2386.
       R0 = DM(0, I4);
       R1 = 0x40a00000;                  // 5.0
       F0 = F0 * F1;
-      I12 = 0xbea4ba;                        // return address - 1: wr_fs_ret_2383. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2383.;
-wr_fs_ret_2383.:
+      I12 = 0xbea474;                        // return address - 1: wr_fs_ret_2387. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2387.;
+wr_fs_ret_2387.:
       R1 = DM(124, I5);
       F0 = F1 * F0;
       DM(157, I5) = R0;
-      JUMP 0xbea4cc;                         // -> wr_fs_fi_2384.
-.GLOBAL wr_fs_else_2382.;
-wr_fs_else_2382.:
+      JUMP 0xbea486;                         // -> wr_fs_fi_2388.
+.GLOBAL wr_fs_else_2386.;
+wr_fs_else_2386.:
       R0 = DM(124, I5);
       DM(157, I5) = R0;
-.GLOBAL wr_fs_fi_2384.;
-wr_fs_fi_2384.:
+.GLOBAL wr_fs_fi_2388.;
+wr_fs_fi_2388.:
       R0 = DM(0, I3);
       R1 = DM(157, I5);
       F0 = F0 + F1;
       DM(0, I3) = R0;
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF LT JUMP 0xbea4fb;                   // -> wr_fs_else_2385.
+      IF LT JUMP 0xbea4b5;                   // -> wr_fs_else_2389.
       R0 = DM(0, I3);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 - F1;
       DM(0, I3) = R0;
       COMP(F0, F1);
-      IF LT JUMP 0xbea4f8;                   // -> wr_fs_else_2386.
+      IF LT JUMP 0xbea4b2;                   // -> wr_fs_else_2390.
       R0 = DM(0, I3);
       F15 = PASS F0;
       R12 = TRUNC F15;
       R14 = R14 - R14;                  // 0
       F14 = FLOAT R12 BY R14;
       COMP(F15, F14);
-      IF GE JUMP 0xbea4f5;                   // -> wr_fs_else_2387.
-      R12 = DM(52, I5);                 // 1.0
-      F14 = F14 - F12;
-.GLOBAL wr_fs_else_2387.;
-wr_fs_else_2387.:
-      F0 = F0 - F14;
-      DM(0, I3) = R0;
-.GLOBAL wr_fs_else_2386.;
-wr_fs_else_2386.:
-      JUMP 0xbea521;                         // -> wr_fs_fi_2388.
-.GLOBAL wr_fs_else_2385.;
-wr_fs_else_2385.:
-      R0 = DM(0, I3);
-      R1 = R1 - R1;                     // 0.0
-      COMP(F0, F1);
-      IF GE JUMP 0xbea521;                   // -> wr_fs_else_2389.
-      R0 = DM(0, I3);
-      R1 = DM(52, I5);                  // 1.0
-      F0 = F0 + F1;
-      DM(0, I3) = R0;
-      R1 = R1 - R1;                     // 0.0
-      COMP(F0, F1);
-      IF GE JUMP 0xbea521;                   // -> wr_fs_else_2390.
-      R0 = DM(0, I3);
-      F15 = PASS F0;
-      R12 = TRUNC F15;
-      R14 = R14 - R14;                  // 0
-      F14 = FLOAT R12 BY R14;
-      COMP(F15, F14);
-      IF GE JUMP 0xbea51e;                   // -> wr_fs_else_2391.
+      IF GE JUMP 0xbea4af;                   // -> wr_fs_else_2391.
       R12 = DM(52, I5);                 // 1.0
       F14 = F14 - F12;
 .GLOBAL wr_fs_else_2391.;
@@ -28892,13 +28843,42 @@ wr_fs_else_2391.:
       DM(0, I3) = R0;
 .GLOBAL wr_fs_else_2390.;
 wr_fs_else_2390.:
+      JUMP 0xbea4db;                         // -> wr_fs_fi_2392.
 .GLOBAL wr_fs_else_2389.;
 wr_fs_else_2389.:
-.GLOBAL wr_fs_fi_2388.;
-wr_fs_fi_2388.:
+      R0 = DM(0, I3);
+      R1 = R1 - R1;                     // 0.0
+      COMP(F0, F1);
+      IF GE JUMP 0xbea4db;                   // -> wr_fs_else_2393.
+      R0 = DM(0, I3);
+      R1 = DM(52, I5);                  // 1.0
+      F0 = F0 + F1;
+      DM(0, I3) = R0;
+      R1 = R1 - R1;                     // 0.0
+      COMP(F0, F1);
+      IF GE JUMP 0xbea4db;                   // -> wr_fs_else_2394.
+      R0 = DM(0, I3);
+      F15 = PASS F0;
+      R12 = TRUNC F15;
+      R14 = R14 - R14;                  // 0
+      F14 = FLOAT R12 BY R14;
+      COMP(F15, F14);
+      IF GE JUMP 0xbea4d8;                   // -> wr_fs_else_2395.
+      R12 = DM(52, I5);                 // 1.0
+      F14 = F14 - F12;
+.GLOBAL wr_fs_else_2395.;
+wr_fs_else_2395.:
+      F0 = F0 - F14;
+      DM(0, I3) = R0;
+.GLOBAL wr_fs_else_2394.;
+wr_fs_else_2394.:
+.GLOBAL wr_fs_else_2393.;
+wr_fs_else_2393.:
+.GLOBAL wr_fs_fi_2392.;
+wr_fs_fi_2392.:
       R0 = DM(117, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbea554;                   // -> wr_fs_else_2392.
+      IF EQ JUMP 0xbea50e;                   // -> wr_fs_else_2396.
       R0 = DM(32, I4);
       DM(217, I5) = R0;
       R0 = R0 - R0;                     // 0
@@ -28906,47 +28886,47 @@ wr_fs_fi_2388.:
       R0 = DM(217, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbea545;                   // -> wr_fs_else_2393.
+      IF LE JUMP 0xbea4ff;                   // -> wr_fs_else_2397.
       R0 = DM(4, I3);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GT JUMP 0xbea545;                   // -> wr_fs_else_2394.
+      IF GT JUMP 0xbea4ff;                   // -> wr_fs_else_2398.
       R0 = 0x1;
       DM(143, I5) = R0;
-.GLOBAL wr_fs_else_2394.;
-wr_fs_else_2394.:
-.GLOBAL wr_fs_else_2393.;
-wr_fs_else_2393.:
+.GLOBAL wr_fs_else_2398.;
+wr_fs_else_2398.:
+.GLOBAL wr_fs_else_2397.;
+wr_fs_else_2397.:
       R0 = DM(217, I5);
       DM(4, I3) = R0;
       R0 = DM(143, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbea554;                   // -> wr_fs_else_2395.
+      IF EQ JUMP 0xbea50e;                   // -> wr_fs_else_2399.
       R0 = R0 - R0;                     // 0.0
       DM(0, I3) = R0;
-.GLOBAL wr_fs_else_2395.;
-wr_fs_else_2395.:
-.GLOBAL wr_fs_else_2392.;
-wr_fs_else_2392.:
+.GLOBAL wr_fs_else_2399.;
+wr_fs_else_2399.:
+.GLOBAL wr_fs_else_2396.;
+wr_fs_else_2396.:
       R0 = DM(0, I3);
       R1 = DM(172, I5);
       COMP(F0, F1);
-      IF GE JUMP 0xbea569;                   // -> wr_fs_else_2396.
+      IF GE JUMP 0xbea523;                   // -> wr_fs_else_2400.
       R0 = DM(0, I3);
       R1 = DM(208, I5);
       F0 = F0 * F1;
       DM(251, I5) = R0;
-      JUMP 0xbea575;                         // -> wr_fs_fi_2397.
-.GLOBAL wr_fs_else_2396.;
-wr_fs_else_2396.:
+      JUMP 0xbea52f;                         // -> wr_fs_fi_2401.
+.GLOBAL wr_fs_else_2400.;
+wr_fs_else_2400.:
       R0 = DM(52, I5);                  // 1.0
       R1 = DM(0, I3);
       F0 = F0 - F1;
       R1 = DM(209, I5);
       F0 = F0 * F1;
       DM(251, I5) = R0;
-.GLOBAL wr_fs_fi_2397.;
-wr_fs_fi_2397.:
+.GLOBAL wr_fs_fi_2401.;
+wr_fs_fi_2401.:
       R0 = DM(251, I5);
       R1 = DM(59, I5);                  // 2.0
       F0 = F0 * F1;
@@ -28964,10 +28944,14 @@ wr_fs_fi_2397.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
+      R12 = DM(227, I5);
+      I4 = R12;
+      R12 = DM(263, I5);
+      I0 = R12;
       R0 = DM(129, I5);
       R0 = R0 - 1;
       DM(129, I5) = R0;
-      IF NE JUMP 0xbea49e;                   // -> wr_fs_loop_2381.
+      IF NE JUMP 0xbea462;                   // -> wr_fs_loop_2385.
       I12 = DM(0x2e6fa0);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_l_filt.;
@@ -28976,10 +28960,10 @@ wr_fs_rt_l_filt.:
       R0 = DM(258, I5);
       R1 = 0x41200000;                  // 10.0
       F0 = F0 * F1;
-      I12 = 0xbea5b9;                        // return address - 1: wr_fs_ret_2398. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2398.;
-wr_fs_ret_2398.:
+      I12 = 0xbea57d;                        // return address - 1: wr_fs_ret_2402. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2402.;
+wr_fs_ret_2402.:
       R1 = 0x41a00000;                  // 20.0
       F0 = F1 * F0;
       DM(124, I5) = R0;
@@ -28997,22 +28981,22 @@ wr_fs_ret_2398.:
       DM(144, I5) = R0;
       R1 = 0x41a00000;                  // 20.0
       COMP(F0, F1);
-      IF GE JUMP 0xbea5ed;                   // -> wr_fs_else_2399.
+      IF GE JUMP 0xbea5b1;                   // -> wr_fs_else_2403.
       R0 = 0x41a00000;                  // 20.0
       DM(144, I5) = R0;
-      JUMP 0xbea5fd;                         // -> wr_fs_fi_2400.
-.GLOBAL wr_fs_else_2399.;
-wr_fs_else_2399.:
+      JUMP 0xbea5c1;                         // -> wr_fs_fi_2404.
+.GLOBAL wr_fs_else_2403.;
+wr_fs_else_2403.:
       R0 = DM(144, I5);
       R1 = 0x468ca000;                  // 18000.0
       COMP(F0, F1);
-      IF LE JUMP 0xbea5fd;                   // -> wr_fs_else_2401.
+      IF LE JUMP 0xbea5c1;                   // -> wr_fs_else_2405.
       R0 = 0x468ca000;                  // 18000.0
       DM(144, I5) = R0;
-.GLOBAL wr_fs_else_2401.;
-wr_fs_else_2401.:
-.GLOBAL wr_fs_fi_2400.;
-wr_fs_fi_2400.:
+.GLOBAL wr_fs_else_2405.;
+wr_fs_else_2405.:
+.GLOBAL wr_fs_fi_2404.;
+wr_fs_fi_2404.:
       R0 = 0x40490fdb;                  // 3.1415927410125732
       R1 = DM(144, I5);
       F0 = F0 * F1;
@@ -29021,44 +29005,44 @@ wr_fs_fi_2400.:
       DM(247, I5) = R0;
       R1 = 0x3fc90fdb;                  // 1.5707963705062866
       F0 = F0 + F1;
-      I12 = 0xbea613;                        // return address - 1: wr_fs_ret_2402. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
-.GLOBAL wr_fs_ret_2402.;
-wr_fs_ret_2402.:
+      I12 = 0xbea5d7;                        // return address - 1: wr_fs_ret_2406. - 1
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
+.GLOBAL wr_fs_ret_2406.;
+wr_fs_ret_2406.:
       DM(126, I5) = R0;
       R1 = DM(55, I5);                  // the pool
       R0 = R0 AND R1;
       DM(242, I5) = R0;
       R1 = 0x33d6bf95;                  // 1.0000000116860974e-07
       COMP(F0, F1);
-      IF GE JUMP 0xbea63b;                   // -> wr_fs_else_2403.
+      IF GE JUMP 0xbea5ff;                   // -> wr_fs_else_2407.
       R0 = DM(126, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GE JUMP 0xbea635;                   // -> wr_fs_else_2404.
+      IF GE JUMP 0xbea5f9;                   // -> wr_fs_else_2408.
       R0 = -0x4c29406b;                 // -1.0000000116860974e-07
       DM(126, I5) = R0;
-      JUMP 0xbea63b;                         // -> wr_fs_fi_2405.
-.GLOBAL wr_fs_else_2404.;
-wr_fs_else_2404.:
+      JUMP 0xbea5ff;                         // -> wr_fs_fi_2409.
+.GLOBAL wr_fs_else_2408.;
+wr_fs_else_2408.:
       R0 = 0x33d6bf95;                  // 1.0000000116860974e-07
       DM(126, I5) = R0;
-.GLOBAL wr_fs_fi_2405.;
-wr_fs_fi_2405.:
-.GLOBAL wr_fs_else_2403.;
-wr_fs_else_2403.:
+.GLOBAL wr_fs_fi_2409.;
+wr_fs_fi_2409.:
+.GLOBAL wr_fs_else_2407.;
+wr_fs_else_2407.:
       R0 = DM(247, I5);
-      I12 = 0xbea643;                        // return address - 1: wr_fs_ret_2406. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
-.GLOBAL wr_fs_ret_2406.;
-wr_fs_ret_2406.:
+      I12 = 0xbea607;                        // return address - 1: wr_fs_ret_2410. - 1
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
+.GLOBAL wr_fs_ret_2410.;
+wr_fs_ret_2410.:
       R1 = DM(126, I5);
       F2 = PASS F0;
       F0 = PASS F1;
-      I12 = 0xbea650;                        // return address - 1: wr_fs_ret_2407. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2407.;
-wr_fs_ret_2407.:
+      I12 = 0xbea614;                        // return address - 1: wr_fs_ret_2411. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2411.;
+wr_fs_ret_2411.:
       F1 = PASS F0;
       F0 = PASS F2;
       F0 = F0 * F1;
@@ -29072,64 +29056,56 @@ wr_fs_ret_2407.:
       R2 = DM(149, I5);
       F1 = F1 * F2;
       F0 = F0 + F1;
-      I12 = 0xbea671;                        // return address - 1: wr_fs_ret_2408. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2408.;
-wr_fs_ret_2408.:
+      I12 = 0xbea635;                        // return address - 1: wr_fs_ret_2412. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2412.;
+wr_fs_ret_2412.:
       DM(136, I5) = R0;
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2409.;
-wr_fs_loop_2409.:
-      R12 = DM(227, I5);
-      I4 = R12;
-      R12 = DM(263, I5);
-      I0 = R12;
+      I12 = 0xbea63e;                        // return address - 1: wr_fs_ret_2413. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2413.;
+wr_fs_ret_2413.:
+.GLOBAL wr_fs_loop_2414.;
+wr_fs_loop_2414.:
       R0 = DM(149, I5);
       DM(150, I5) = R0;
       R0 = DM(136, I5);
       DM(138, I5) = R0;
       R0 = DM(117, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbea764;                   // -> wr_fs_else_2410.
+      IF EQ JUMP 0xbea70f;                   // -> wr_fs_else_2415.
       R0 = DM(158, I5);
       R1 = 0x3;
       R0 = R0 AND R1;
-      IF NE JUMP 0xbea75a;                   // -> wr_fs_else_2411.
+      IF NE JUMP 0xbea705;                   // -> wr_fs_else_2416.
       R0 = DM(32, I4);
       R1 = 0x40a00000;                  // 5.0
       F0 = F0 * F1;
-      I12 = 0xbea6bb;                        // return address - 1: wr_fs_ret_2412. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2412.;
-wr_fs_ret_2412.:
+      I12 = 0xbea666;                        // return address - 1: wr_fs_ret_2417. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2417.;
+wr_fs_ret_2417.:
       R1 = DM(124, I5);
       F0 = F1 * F0;
       DM(144, I5) = R0;
       R1 = 0x41a00000;                  // 20.0
       COMP(F0, F1);
-      IF GE JUMP 0xbea6d4;                   // -> wr_fs_else_2413.
+      IF GE JUMP 0xbea67f;                   // -> wr_fs_else_2418.
       R0 = 0x41a00000;                  // 20.0
       DM(144, I5) = R0;
-      JUMP 0xbea6e4;                         // -> wr_fs_fi_2414.
-.GLOBAL wr_fs_else_2413.;
-wr_fs_else_2413.:
+      JUMP 0xbea68f;                         // -> wr_fs_fi_2419.
+.GLOBAL wr_fs_else_2418.;
+wr_fs_else_2418.:
       R0 = DM(144, I5);
       R1 = 0x468ca000;                  // 18000.0
       COMP(F0, F1);
-      IF LE JUMP 0xbea6e4;                   // -> wr_fs_else_2415.
+      IF LE JUMP 0xbea68f;                   // -> wr_fs_else_2420.
       R0 = 0x468ca000;                  // 18000.0
       DM(144, I5) = R0;
-.GLOBAL wr_fs_else_2415.;
-wr_fs_else_2415.:
-.GLOBAL wr_fs_fi_2414.;
-wr_fs_fi_2414.:
+.GLOBAL wr_fs_else_2420.;
+wr_fs_else_2420.:
+.GLOBAL wr_fs_fi_2419.;
+wr_fs_fi_2419.:
       R0 = 0x40490fdb;                  // 3.1415927410125732
       R1 = DM(144, I5);
       F0 = F0 * F1;
@@ -29138,44 +29114,44 @@ wr_fs_fi_2414.:
       DM(247, I5) = R0;
       R1 = 0x3fc90fdb;                  // 1.5707963705062866
       F0 = F0 + F1;
-      I12 = 0xbea6fa;                        // return address - 1: wr_fs_ret_2416. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
-.GLOBAL wr_fs_ret_2416.;
-wr_fs_ret_2416.:
+      I12 = 0xbea6a5;                        // return address - 1: wr_fs_ret_2421. - 1
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
+.GLOBAL wr_fs_ret_2421.;
+wr_fs_ret_2421.:
       DM(126, I5) = R0;
       R1 = DM(55, I5);                  // the pool
       R0 = R0 AND R1;
       DM(242, I5) = R0;
       R1 = 0x33d6bf95;                  // 1.0000000116860974e-07
       COMP(F0, F1);
-      IF GE JUMP 0xbea722;                   // -> wr_fs_else_2417.
+      IF GE JUMP 0xbea6cd;                   // -> wr_fs_else_2422.
       R0 = DM(126, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GE JUMP 0xbea71c;                   // -> wr_fs_else_2418.
+      IF GE JUMP 0xbea6c7;                   // -> wr_fs_else_2423.
       R0 = -0x4c29406b;                 // -1.0000000116860974e-07
       DM(126, I5) = R0;
-      JUMP 0xbea722;                         // -> wr_fs_fi_2419.
-.GLOBAL wr_fs_else_2418.;
-wr_fs_else_2418.:
+      JUMP 0xbea6cd;                         // -> wr_fs_fi_2424.
+.GLOBAL wr_fs_else_2423.;
+wr_fs_else_2423.:
       R0 = 0x33d6bf95;                  // 1.0000000116860974e-07
       DM(126, I5) = R0;
-.GLOBAL wr_fs_fi_2419.;
-wr_fs_fi_2419.:
-.GLOBAL wr_fs_else_2417.;
-wr_fs_else_2417.:
+.GLOBAL wr_fs_fi_2424.;
+wr_fs_fi_2424.:
+.GLOBAL wr_fs_else_2422.;
+wr_fs_else_2422.:
       R0 = DM(247, I5);
-      I12 = 0xbea72a;                        // return address - 1: wr_fs_ret_2420. - 1
-      JUMP 0xbf1464;                         // -> wr_fs_sub_o_sinf.
-.GLOBAL wr_fs_ret_2420.;
-wr_fs_ret_2420.:
+      I12 = 0xbea6d5;                        // return address - 1: wr_fs_ret_2425. - 1
+      JUMP 0xbf12c0;                         // -> wr_fs_sub_o_sinf.
+.GLOBAL wr_fs_ret_2425.;
+wr_fs_ret_2425.:
       R1 = DM(126, I5);
       F2 = PASS F0;
       F0 = PASS F1;
-      I12 = 0xbea737;                        // return address - 1: wr_fs_ret_2421. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2421.;
-wr_fs_ret_2421.:
+      I12 = 0xbea6e2;                        // return address - 1: wr_fs_ret_2426. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2426.;
+wr_fs_ret_2426.:
       F1 = PASS F0;
       F0 = PASS F2;
       F0 = F0 * F1;
@@ -29190,19 +29166,19 @@ wr_fs_ret_2421.:
       R2 = DM(8, I3);
       F1 = F1 * F2;
       F0 = F0 + F1;
-      I12 = 0xbea757;                        // return address - 1: wr_fs_ret_2422. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2422.;
-wr_fs_ret_2422.:
+      I12 = 0xbea702;                        // return address - 1: wr_fs_ret_2427. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2427.;
+wr_fs_ret_2427.:
       DM(9, I3) = R0;
-.GLOBAL wr_fs_else_2411.;
-wr_fs_else_2411.:
+.GLOBAL wr_fs_else_2416.;
+wr_fs_else_2416.:
       R0 = DM(8, I3);
       DM(150, I5) = R0;
       R0 = DM(9, I3);
       DM(138, I5) = R0;
-.GLOBAL wr_fs_else_2410.;
-wr_fs_else_2410.:
+.GLOBAL wr_fs_else_2415.;
+wr_fs_else_2415.:
       R0 = DM(108, I5);
       R1 = DM(150, I5);
       F0 = F0 + F1;
@@ -29242,52 +29218,52 @@ wr_fs_else_2410.:
       R0 = DM(248, I5);
       R1 = 0x6;
       COMP(R0, R1);
-      IF NE JUMP 0xbea7c2;                   // -> wr_fs_else_2423.
+      IF NE JUMP 0xbea76d;                   // -> wr_fs_else_2428.
       R0 = DM(176, I5);
       DM(251, I5) = R0;
-      JUMP 0xbea7de;                         // -> wr_fs_fi_2424.
-.GLOBAL wr_fs_else_2423.;
-wr_fs_else_2423.:
+      JUMP 0xbea789;                         // -> wr_fs_fi_2429.
+.GLOBAL wr_fs_else_2428.;
+wr_fs_else_2428.:
       R0 = DM(248, I5);
       R1 = 0x7;
       COMP(R0, R1);
-      IF NE JUMP 0xbea7d8;                   // -> wr_fs_else_2425.
+      IF NE JUMP 0xbea783;                   // -> wr_fs_else_2430.
       R0 = DM(120, I5);
       R1 = DM(108, I5);
       F0 = F0 * F1;
       DM(251, I5) = R0;
-      JUMP 0xbea7de;                         // -> wr_fs_fi_2426.
-.GLOBAL wr_fs_else_2425.;
-wr_fs_else_2425.:
+      JUMP 0xbea789;                         // -> wr_fs_fi_2431.
+.GLOBAL wr_fs_else_2430.;
+wr_fs_else_2430.:
       R0 = DM(154, I5);
       DM(251, I5) = R0;
-.GLOBAL wr_fs_fi_2426.;
-wr_fs_fi_2426.:
-.GLOBAL wr_fs_fi_2424.;
-wr_fs_fi_2424.:
+.GLOBAL wr_fs_fi_2431.;
+wr_fs_fi_2431.:
+.GLOBAL wr_fs_fi_2429.;
+wr_fs_fi_2429.:
       R0 = DM(251, I5);
       R1 = -0x3f000000;                 // -8.0
       COMP(F0, F1);
-      IF LE JUMP 0xbea7fd;                   // -> wr_fs_else_2427.
+      IF LE JUMP 0xbea7a8;                   // -> wr_fs_else_2432.
       R0 = DM(251, I5);
       R1 = 0x41000000;                  // 8.0
       COMP(F0, F1);
-      IF LT JUMP 0xbea7fa;                   // -> wr_fs_else_2428.
+      IF LT JUMP 0xbea7a5;                   // -> wr_fs_else_2433.
       R0 = R0 - R0;                     // 0.0
       DM(5, I3) = R0;
       DM(6, I3) = R0;
       DM(251, I5) = R0;
-.GLOBAL wr_fs_else_2428.;
-wr_fs_else_2428.:
-      JUMP 0xbea805;                         // -> wr_fs_fi_2429.
-.GLOBAL wr_fs_else_2427.;
-wr_fs_else_2427.:
+.GLOBAL wr_fs_else_2433.;
+wr_fs_else_2433.:
+      JUMP 0xbea7b0;                         // -> wr_fs_fi_2434.
+.GLOBAL wr_fs_else_2432.;
+wr_fs_else_2432.:
       R0 = R0 - R0;                     // 0.0
       DM(5, I3) = R0;
       DM(6, I3) = R0;
       DM(251, I5) = R0;
-.GLOBAL wr_fs_fi_2429.;
-wr_fs_fi_2429.:
+.GLOBAL wr_fs_fi_2434.;
+wr_fs_fi_2434.:
       R0 = DM(251, I5);
       DM(0, I0) = R0;
       R13 = DM(227, I5);
@@ -29301,10 +29277,14 @@ wr_fs_fi_2429.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
+      R12 = DM(227, I5);
+      I4 = R12;
+      R12 = DM(263, I5);
+      I0 = R12;
       R0 = DM(129, I5);
       R0 = R0 - 1;
       DM(129, I5) = R0;
-      IF NE JUMP 0xbea68a;                   // -> wr_fs_loop_2409.
+      IF NE JUMP 0xbea63f;                   // -> wr_fs_loop_2414.
       I12 = DM(0x2e6fa4);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_l_arith.;
@@ -29322,24 +29302,16 @@ wr_fs_rt_l_arith.:
       R1 = 0x3ffe0000;                  // 1.984375
       F0 = F0 * F1;
       DM(152, I5) = R0;
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2430.;
-wr_fs_loop_2430.:
-      R12 = DM(227, I5);
-      I4 = R12;
-      R12 = DM(263, I5);
-      I0 = R12;
+      I12 = 0xbea80b;                        // return address - 1: wr_fs_ret_2435. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2435.;
+wr_fs_ret_2435.:
+.GLOBAL wr_fs_loop_2436.;
+wr_fs_loop_2436.:
       R0 = DM(248, I5);
       R1 = 0x9;
       COMP(R0, R1);
-      IF NE JUMP 0xbea88b;                   // -> wr_fs_else_2431.
+      IF NE JUMP 0xbea827;                   // -> wr_fs_else_2437.
       R0 = DM(0, I4);
       R1 = DM(32, I4);
       F0 = F0 + F1;
@@ -29348,38 +29320,38 @@ wr_fs_loop_2430.:
       R1 = DM(152, I5);
       F0 = F0 * F1;
       DM(0, I0) = R0;
-      JUMP 0xbea8d9;                         // -> wr_fs_fi_2432.
-.GLOBAL wr_fs_else_2431.;
-wr_fs_else_2431.:
+      JUMP 0xbea875;                         // -> wr_fs_fi_2438.
+.GLOBAL wr_fs_else_2437.;
+wr_fs_else_2437.:
       R0 = DM(248, I5);
       R1 = 0xa;
       COMP(R0, R1);
-      IF NE JUMP 0xbea8bf;                   // -> wr_fs_else_2433.
+      IF NE JUMP 0xbea85b;                   // -> wr_fs_else_2439.
       R0 = DM(117, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbea8a7;                   // -> wr_fs_else_2434.
+      IF EQ JUMP 0xbea843;                   // -> wr_fs_else_2440.
       R0 = DM(32, I4);
       R1 = DM(190, I5);
       F0 = F0 + F1;
       DM(251, I5) = R0;
-      JUMP 0xbea8b0;                         // -> wr_fs_fi_2435.
-.GLOBAL wr_fs_else_2434.;
-wr_fs_else_2434.:
+      JUMP 0xbea84c;                         // -> wr_fs_fi_2441.
+.GLOBAL wr_fs_else_2440.;
+wr_fs_else_2440.:
       R0 = DM(52, I5);                  // 1.0
       R1 = DM(190, I5);
       F0 = F0 + F1;
       DM(251, I5) = R0;
-.GLOBAL wr_fs_fi_2435.;
-wr_fs_fi_2435.:
+.GLOBAL wr_fs_fi_2441.;
+wr_fs_fi_2441.:
       R0 = DM(0, I4);
       R1 = DM(251, I5);
       F0 = F0 * F1;
       R1 = DM(152, I5);
       F0 = F0 * F1;
       DM(0, I0) = R0;
-      JUMP 0xbea8d9;                         // -> wr_fs_fi_2436.
-.GLOBAL wr_fs_else_2433.;
-wr_fs_else_2433.:
+      JUMP 0xbea875;                         // -> wr_fs_fi_2442.
+.GLOBAL wr_fs_else_2439.;
+wr_fs_else_2439.:
       R0 = DM(0, I4);
       DM(251, I5) = R0;
       R0 = DM(32, I4);
@@ -29392,10 +29364,10 @@ wr_fs_else_2433.:
       R1 = DM(152, I5);
       F0 = F0 * F1;
       DM(0, I0) = R0;
-.GLOBAL wr_fs_fi_2436.;
-wr_fs_fi_2436.:
-.GLOBAL wr_fs_fi_2432.;
-wr_fs_fi_2432.:
+.GLOBAL wr_fs_fi_2442.;
+wr_fs_fi_2442.:
+.GLOBAL wr_fs_fi_2438.;
+wr_fs_fi_2438.:
       R13 = DM(227, I5);
       R12 = 0x4;
       R13 = R12 + R13;
@@ -29407,10 +29379,14 @@ wr_fs_fi_2432.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
+      R12 = DM(227, I5);
+      I4 = R12;
+      R12 = DM(263, I5);
+      I0 = R12;
       R0 = DM(129, I5);
       R0 = R0 - 1;
       DM(129, I5) = R0;
-      IF NE JUMP 0xbea866;                   // -> wr_fs_loop_2430.
+      IF NE JUMP 0xbea80c;                   // -> wr_fs_loop_2436.
       I12 = DM(0x2e6fa8);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_l_fold.;
@@ -29428,20 +29404,12 @@ wr_fs_rt_l_fold.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 - F1;
       DM(190, I5) = R0;
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2437.;
-wr_fs_loop_2437.:
-      R12 = DM(227, I5);
-      I4 = R12;
-      R12 = DM(263, I5);
-      I0 = R12;
+      I12 = 0xbea8cc;                        // return address - 1: wr_fs_ret_2443. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2443.;
+wr_fs_ret_2443.:
+.GLOBAL wr_fs_loop_2444.;
+wr_fs_loop_2444.:
       R0 = DM(0, I4);
       R1 = DM(142, I5);
       F0 = F0 * F1;
@@ -29453,10 +29421,10 @@ wr_fs_loop_2437.:
       F0 = F0 + F1;
       R1 = DM(62, I5);                  // 0.25
       F0 = F0 * F1;
-      I12 = 0xbea958;                        // return address - 1: wr_fs_ret_2438. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_2438.;
-wr_fs_ret_2438.:
+      I12 = 0xbea8e5;                        // return address - 1: wr_fs_ret_2445. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_2445.;
+wr_fs_ret_2445.:
       DM(0, I0) = R0;
       R13 = DM(227, I5);
       R12 = 0x4;
@@ -29469,10 +29437,14 @@ wr_fs_ret_2438.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
+      R12 = DM(227, I5);
+      I4 = R12;
+      R12 = DM(263, I5);
+      I0 = R12;
       R0 = DM(129, I5);
       R0 = R0 - 1;
       DM(129, I5) = R0;
-      IF NE JUMP 0xbea936;                   // -> wr_fs_loop_2437.
+      IF NE JUMP 0xbea8cd;                   // -> wr_fs_loop_2444.
       I12 = DM(0x2e6fac);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_l_logic.;
@@ -29484,74 +29456,66 @@ wr_fs_rt_l_logic.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 - F1;
       DM(238, I5) = R0;
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2439.;
-wr_fs_loop_2439.:
-      R12 = DM(227, I5);
-      I4 = R12;
-      R12 = DM(263, I5);
-      I0 = R12;
+      I12 = 0xbea931;                        // return address - 1: wr_fs_ret_2446. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2446.;
+wr_fs_ret_2446.:
+.GLOBAL wr_fs_loop_2447.;
+wr_fs_loop_2447.:
       R0 = R0 - R0;                     // 0
       DM(201, I5) = R0;
       R0 = DM(248, I5);
       R1 = 0xf;
       COMP(R0, R1);
-      IF NE JUMP 0xbea9d5;                   // -> wr_fs_else_2440.
+      IF NE JUMP 0xbea953;                   // -> wr_fs_else_2448.
       R0 = DM(0, I4);
       R1 = DM(32, I4);
       R2 = DM(238, I5);
       F1 = F1 + F2;
       COMP(F0, F1);
-      IF LE JUMP 0xbea9d2;                   // -> wr_fs_else_2441.
+      IF LE JUMP 0xbea950;                   // -> wr_fs_else_2449.
       R0 = 0x1;
       DM(201, I5) = R0;
-.GLOBAL wr_fs_else_2441.;
-wr_fs_else_2441.:
-      JUMP 0xbeaa8f;                         // -> wr_fs_fi_2442.
-.GLOBAL wr_fs_else_2440.;
-wr_fs_else_2440.:
+.GLOBAL wr_fs_else_2449.;
+wr_fs_else_2449.:
+      JUMP 0xbeaa0d;                         // -> wr_fs_fi_2450.
+.GLOBAL wr_fs_else_2448.;
+wr_fs_else_2448.:
       R0 = DM(248, I5);
       R1 = 0x12;
       COMP(R0, R1);
-      IF NE JUMP 0xbeaa14;                   // -> wr_fs_else_2443.
+      IF NE JUMP 0xbea992;                   // -> wr_fs_else_2451.
       R0 = R0 - R0;                     // 0
       DM(235, I5) = R0;
       R0 = DM(0, I4);
       R1 = DM(238, I5);
       COMP(F0, F1);
-      IF LE JUMP 0xbea9f0;                   // -> wr_fs_else_2444.
+      IF LE JUMP 0xbea96e;                   // -> wr_fs_else_2452.
       R0 = 0x1;
       DM(235, I5) = R0;
-.GLOBAL wr_fs_else_2444.;
-wr_fs_else_2444.:
+.GLOBAL wr_fs_else_2452.;
+wr_fs_else_2452.:
       R0 = R0 - R0;                     // 0
       DM(236, I5) = R0;
       R0 = DM(32, I4);
       R1 = DM(238, I5);
       COMP(F0, F1);
-      IF LE JUMP 0xbeaa02;                   // -> wr_fs_else_2445.
+      IF LE JUMP 0xbea980;                   // -> wr_fs_else_2453.
       R0 = 0x1;
       DM(236, I5) = R0;
-.GLOBAL wr_fs_else_2445.;
-wr_fs_else_2445.:
+.GLOBAL wr_fs_else_2453.;
+wr_fs_else_2453.:
       R0 = DM(235, I5);
       R1 = DM(236, I5);
       COMP(R0, R1);
-      IF EQ JUMP 0xbeaa11;                   // -> wr_fs_else_2446.
+      IF EQ JUMP 0xbea98f;                   // -> wr_fs_else_2454.
       R0 = 0x1;
       DM(201, I5) = R0;
-.GLOBAL wr_fs_else_2446.;
-wr_fs_else_2446.:
-      JUMP 0xbeaa8f;                         // -> wr_fs_fi_2447.
-.GLOBAL wr_fs_else_2443.;
-wr_fs_else_2443.:
+.GLOBAL wr_fs_else_2454.;
+wr_fs_else_2454.:
+      JUMP 0xbeaa0d;                         // -> wr_fs_fi_2455.
+.GLOBAL wr_fs_else_2451.;
+wr_fs_else_2451.:
       R0 = DM(0, I4);
       DM(217, I5) = R0;
       R0 = R0 - R0;                     // 0
@@ -29559,33 +29523,33 @@ wr_fs_else_2443.:
       R0 = DM(217, I5);
       R1 = DM(238, I5);
       COMP(F0, F1);
-      IF LE JUMP 0xbeaa35;                   // -> wr_fs_else_2448.
+      IF LE JUMP 0xbea9b3;                   // -> wr_fs_else_2456.
       R0 = DM(3, I3);
       R1 = DM(238, I5);
       COMP(F0, F1);
-      IF GT JUMP 0xbeaa35;                   // -> wr_fs_else_2449.
+      IF GT JUMP 0xbea9b3;                   // -> wr_fs_else_2457.
       R0 = 0x1;
       DM(143, I5) = R0;
-.GLOBAL wr_fs_else_2449.;
-wr_fs_else_2449.:
-.GLOBAL wr_fs_else_2448.;
-wr_fs_else_2448.:
+.GLOBAL wr_fs_else_2457.;
+wr_fs_else_2457.:
+.GLOBAL wr_fs_else_2456.;
+wr_fs_else_2456.:
       R0 = DM(217, I5);
       DM(3, I3) = R0;
       R0 = DM(143, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeaa4b;                   // -> wr_fs_else_2450.
+      IF EQ JUMP 0xbea9c9;                   // -> wr_fs_else_2458.
       R0 = DM(2, I3);
       R1 = 0x1;
       R2 = R0 AND R1;
       R0 = R0 OR R1;
       R0 = R0 - R2;
       DM(2, I3) = R0;
-.GLOBAL wr_fs_else_2450.;
-wr_fs_else_2450.:
+.GLOBAL wr_fs_else_2458.;
+wr_fs_else_2458.:
       R0 = DM(117, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeaa82;                   // -> wr_fs_else_2451.
+      IF EQ JUMP 0xbeaa00;                   // -> wr_fs_else_2459.
       R0 = DM(32, I4);
       DM(217, I5) = R0;
       R0 = R0 - R0;                     // 0
@@ -29593,54 +29557,54 @@ wr_fs_else_2450.:
       R0 = DM(217, I5);
       R1 = DM(238, I5);
       COMP(F0, F1);
-      IF LE JUMP 0xbeaa73;                   // -> wr_fs_else_2452.
+      IF LE JUMP 0xbea9f1;                   // -> wr_fs_else_2460.
       R0 = DM(4, I3);
       R1 = DM(238, I5);
       COMP(F0, F1);
-      IF GT JUMP 0xbeaa73;                   // -> wr_fs_else_2453.
+      IF GT JUMP 0xbea9f1;                   // -> wr_fs_else_2461.
       R0 = 0x1;
       DM(143, I5) = R0;
-.GLOBAL wr_fs_else_2453.;
-wr_fs_else_2453.:
-.GLOBAL wr_fs_else_2452.;
-wr_fs_else_2452.:
+.GLOBAL wr_fs_else_2461.;
+wr_fs_else_2461.:
+.GLOBAL wr_fs_else_2460.;
+wr_fs_else_2460.:
       R0 = DM(217, I5);
       DM(4, I3) = R0;
       R0 = DM(143, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeaa82;                   // -> wr_fs_else_2454.
+      IF EQ JUMP 0xbeaa00;                   // -> wr_fs_else_2462.
       R0 = R0 - R0;                     // 0
       DM(2, I3) = R0;
-.GLOBAL wr_fs_else_2454.;
-wr_fs_else_2454.:
-.GLOBAL wr_fs_else_2451.;
-wr_fs_else_2451.:
+.GLOBAL wr_fs_else_2462.;
+wr_fs_else_2462.:
+.GLOBAL wr_fs_else_2459.;
+wr_fs_else_2459.:
       R0 = DM(2, I3);
       R1 = 0x1;
       COMP(R0, R1);
-      IF NE JUMP 0xbeaa8f;                   // -> wr_fs_else_2455.
+      IF NE JUMP 0xbeaa0d;                   // -> wr_fs_else_2463.
       R0 = 0x1;
       DM(201, I5) = R0;
-.GLOBAL wr_fs_else_2455.;
-wr_fs_else_2455.:
-.GLOBAL wr_fs_fi_2447.;
-wr_fs_fi_2447.:
-.GLOBAL wr_fs_fi_2442.;
-wr_fs_fi_2442.:
+.GLOBAL wr_fs_else_2463.;
+wr_fs_else_2463.:
+.GLOBAL wr_fs_fi_2455.;
+wr_fs_fi_2455.:
+.GLOBAL wr_fs_fi_2450.;
+wr_fs_fi_2450.:
       R0 = DM(201, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeaa9e;                   // -> wr_fs_else_2456.
+      IF EQ JUMP 0xbeaa1c;                   // -> wr_fs_else_2464.
       R0 = DM(258, I5);
       DM(0, I0) = R0;
-      JUMP 0xbeaaa7;                         // -> wr_fs_fi_2457.
-.GLOBAL wr_fs_else_2456.;
-wr_fs_else_2456.:
+      JUMP 0xbeaa25;                         // -> wr_fs_fi_2465.
+.GLOBAL wr_fs_else_2464.;
+wr_fs_else_2464.:
       R0 = DM(258, I5);
       R1 = -0x40800000;                 // -1.0
       F0 = F0 * F1;
       DM(0, I0) = R0;
-.GLOBAL wr_fs_fi_2457.;
-wr_fs_fi_2457.:
+.GLOBAL wr_fs_fi_2465.;
+wr_fs_fi_2465.:
       R13 = DM(227, I5);
       R12 = 0x4;
       R13 = R12 + R13;
@@ -29652,10 +29616,14 @@ wr_fs_fi_2457.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
+      R12 = DM(227, I5);
+      I4 = R12;
+      R12 = DM(263, I5);
+      I0 = R12;
       R0 = DM(129, I5);
       R0 = R0 - 1;
       DM(129, I5) = R0;
-      IF NE JUMP 0xbea9aa;                   // -> wr_fs_loop_2439.
+      IF NE JUMP 0xbea932;                   // -> wr_fs_loop_2447.
       I12 = DM(0x2e6fb0);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_l_hold.;
@@ -29666,72 +29634,64 @@ wr_fs_rt_l_hold.:
       R0 = DM(259, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbeab26;                   // -> wr_fs_else_2458.
+      IF LE JUMP 0xbeaaae;                   // -> wr_fs_else_2466.
       R0 = DM(259, I5);
       R1 = 0x3f4ccccd;                  // 0.800000011920929
       F0 = F0 * F1;
       R1 = 0x41600000;                  // 14.0
       F0 = F0 * F1;
-      I12 = 0xbeaaf1;                        // return address - 1: wr_fs_ret_2459. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2459.;
-wr_fs_ret_2459.:
+      I12 = 0xbeaa79;                        // return address - 1: wr_fs_ret_2467. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2467.;
+wr_fs_ret_2467.:
       R1 = 0x3a03126f;                  // 0.0005000000237487257
       F0 = F1 * F0;
       DM(257, I5) = R0;
       R1 = 0x3727c5ac;                  // 9.999999747378752e-06
       COMP(F0, F1);
-      IF GT JUMP 0xbeab07;                   // -> wr_fs_else_2460.
+      IF GT JUMP 0xbeaa8f;                   // -> wr_fs_else_2468.
       R0 = 0x3727c5ac;                  // 9.999999747378752e-06
       DM(257, I5) = R0;
-.GLOBAL wr_fs_else_2460.;
-wr_fs_else_2460.:
+.GLOBAL wr_fs_else_2468.;
+wr_fs_else_2468.:
       R0 = DM(257, I5);
-      I12 = 0xbeab0f;                        // return address - 1: wr_fs_ret_2461. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2461.;
-wr_fs_ret_2461.:
+      I12 = 0xbeaa97;                        // return address - 1: wr_fs_ret_2469. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2469.;
+wr_fs_ret_2469.:
       R1 = -0x48513cc2;                 // -2.0833333110203966e-05
       F0 = F1 * F0;
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
-      I12 = 0xbeab1e;                        // return address - 1: wr_fs_ret_2462. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2462.;
-wr_fs_ret_2462.:
+      I12 = 0xbeaaa6;                        // return address - 1: wr_fs_ret_2470. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2470.;
+wr_fs_ret_2470.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F1 - F0;
       DM(164, I5) = R0;
-.GLOBAL wr_fs_else_2458.;
-wr_fs_else_2458.:
+.GLOBAL wr_fs_else_2466.;
+wr_fs_else_2466.:
       R0 = DM(258, I5);
       R1 = 0x41f00000;                  // 30.0
       F0 = F0 * F1;
       R1 = DM(59, I5);                  // 2.0
       F0 = F1 + F0;
       DM(179, I5) = R0;
-      I12 = 0xbeab39;                        // return address - 1: wr_fs_ret_2463. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2463.;
-wr_fs_ret_2463.:
+      I12 = 0xbeaac1;                        // return address - 1: wr_fs_ret_2471. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2471.;
+wr_fs_ret_2471.:
       DM(210, I5) = R0;
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2464.;
-wr_fs_loop_2464.:
-      R12 = DM(227, I5);
-      I4 = R12;
-      R12 = DM(263, I5);
-      I0 = R12;
+      I12 = 0xbeaaca;                        // return address - 1: wr_fs_ret_2472. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2472.;
+wr_fs_ret_2472.:
+.GLOBAL wr_fs_loop_2473.;
+wr_fs_loop_2473.:
       R0 = DM(117, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeab88;                   // -> wr_fs_else_2465.
+      IF EQ JUMP 0xbeaaf7;                   // -> wr_fs_else_2474.
       R0 = DM(32, I4);
       DM(217, I5) = R0;
       R0 = R0 - R0;                     // 0
@@ -29739,43 +29699,43 @@ wr_fs_loop_2464.:
       R0 = DM(217, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbeab80;                   // -> wr_fs_else_2466.
+      IF LE JUMP 0xbeaaef;                   // -> wr_fs_else_2475.
       R0 = DM(4, I3);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GT JUMP 0xbeab80;                   // -> wr_fs_else_2467.
+      IF GT JUMP 0xbeaaef;                   // -> wr_fs_else_2476.
       R0 = 0x1;
       DM(143, I5) = R0;
-.GLOBAL wr_fs_else_2467.;
-wr_fs_else_2467.:
-.GLOBAL wr_fs_else_2466.;
-wr_fs_else_2466.:
+.GLOBAL wr_fs_else_2476.;
+wr_fs_else_2476.:
+.GLOBAL wr_fs_else_2475.;
+wr_fs_else_2475.:
       R0 = DM(217, I5);
       DM(4, I3) = R0;
-      JUMP 0xbeab99;                         // -> wr_fs_fi_2468.
-.GLOBAL wr_fs_else_2465.;
-wr_fs_else_2465.:
+      JUMP 0xbeab08;                         // -> wr_fs_fi_2477.
+.GLOBAL wr_fs_else_2474.;
+wr_fs_else_2474.:
       R0 = R0 - R0;                     // 0
       DM(143, I5) = R0;
       R0 = DM(64, I4);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbeab99;                   // -> wr_fs_else_2469.
+      IF LE JUMP 0xbeab08;                   // -> wr_fs_else_2478.
       R0 = 0x1;
       DM(143, I5) = R0;
-.GLOBAL wr_fs_else_2469.;
-wr_fs_else_2469.:
-.GLOBAL wr_fs_fi_2468.;
-wr_fs_fi_2468.:
+.GLOBAL wr_fs_else_2478.;
+wr_fs_else_2478.:
+.GLOBAL wr_fs_fi_2477.;
+wr_fs_fi_2477.:
       R0 = DM(143, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeabe1;                   // -> wr_fs_else_2470.
+      IF EQ JUMP 0xbeab50;                   // -> wr_fs_else_2479.
       R0 = DM(0, I4);
       DM(200, I5) = R0;
       R0 = DM(258, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbeabdc;                   // -> wr_fs_else_2471.
+      IF LE JUMP 0xbeab4b;                   // -> wr_fs_else_2480.
       R0 = DM(200, I5);
       R1 = DM(54, I5);                  // 0.5
       F0 = F0 * F1;
@@ -29789,11 +29749,11 @@ wr_fs_fi_2468.:
       R14 = R14 - R14;                  // 0
       F14 = FLOAT R12 BY R14;
       COMP(F15, F14);
-      IF GE JUMP 0xbeabc9;                   // -> wr_fs_else_2472.
+      IF GE JUMP 0xbeab38;                   // -> wr_fs_else_2481.
       R12 = DM(52, I5);                 // 1.0
       F14 = F14 - F12;
-.GLOBAL wr_fs_else_2472.;
-wr_fs_else_2472.:
+.GLOBAL wr_fs_else_2481.;
+wr_fs_else_2481.:
       DM(241, I5) = R14;
       R0 = DM(241, I5);
       R1 = DM(210, I5);
@@ -29803,12 +29763,12 @@ wr_fs_else_2472.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 - F1;
       DM(200, I5) = R0;
-.GLOBAL wr_fs_else_2471.;
-wr_fs_else_2471.:
+.GLOBAL wr_fs_else_2480.;
+wr_fs_else_2480.:
       R0 = DM(200, I5);
       DM(7, I3) = R0;
-.GLOBAL wr_fs_else_2470.;
-wr_fs_else_2470.:
+.GLOBAL wr_fs_else_2479.;
+wr_fs_else_2479.:
       R0 = DM(7, I3);
       R1 = DM(1, I3);
       F0 = F0 - F1;
@@ -29829,10 +29789,14 @@ wr_fs_else_2470.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
+      R12 = DM(227, I5);
+      I4 = R12;
+      R12 = DM(263, I5);
+      I0 = R12;
       R0 = DM(129, I5);
       R0 = R0 - 1;
       DM(129, I5) = R0;
-      IF NE JUMP 0xbeab52;                   // -> wr_fs_loop_2464.
+      IF NE JUMP 0xbeaacb;                   // -> wr_fs_loop_2473.
       I12 = DM(0x2e6fb4);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_l_modes.;
@@ -29842,16 +29806,16 @@ wr_fs_rt_l_modes.:
       DM(197, I5) = R0;
       R0 = DM(117, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeac30;                   // -> wr_fs_else_2473.
+      IF EQ JUMP 0xbeaba9;                   // -> wr_fs_else_2482.
       R0 = DM(328, I5);
       DM(197, I5) = R0;
-.GLOBAL wr_fs_else_2473.;
-wr_fs_else_2473.:
+.GLOBAL wr_fs_else_2482.;
+wr_fs_else_2482.:
       R0 = DM(197, I5);
-      I12 = 0xbeac38;                        // return address - 1: wr_fs_ret_2474. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2474.;
-wr_fs_ret_2474.:
+      I12 = 0xbeabb1;                        // return address - 1: wr_fs_ret_2483. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2483.;
+wr_fs_ret_2483.:
       R1 = DM(155, I5);
       F0 = F1 * F0;
       DM(115, I5) = R0;
@@ -29862,26 +29826,26 @@ wr_fs_ret_2474.:
       R0 = DM(258, I5);
       R1 = 0x41400000;                  // 12.0
       F0 = F0 * F1;
-      I12 = 0xbeac56;                        // return address - 1: wr_fs_ret_2475. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2475.;
-wr_fs_ret_2475.:
+      I12 = 0xbeabcf;                        // return address - 1: wr_fs_ret_2484. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2484.;
+wr_fs_ret_2484.:
       R1 = 0x3b03126f;                  // 0.0020000000949949026
       F0 = F1 * F0;
       DM(109, I5) = R0;
       R0 = DM(248, I5);
       R1 = 0x1a;
       COMP(R0, R1);
-      IF NE JUMP 0xbead5f;                   // -> wr_fs_else_2476.
+      IF NE JUMP 0xbeacd8;                   // -> wr_fs_else_2485.
       R0 = DM(52, I5);                  // 1.0
       DM(166, I5) = R0;
       R0 = R0 - R0;                     // 0.0
       DM(168, I5) = R0;
       DM(167, I5) = R0;
-      I12 = 0xbeac79;                        // return address - 1: wr_fs_rret_2477. - 1
-      JUMP 0xbec1cc;                         // -> wr_fs_rt_l_mode.
-.GLOBAL wr_fs_rret_2477.;
-wr_fs_rret_2477.:
+      I12 = 0xbeabf2;                        // return address - 1: wr_fs_rret_2486. - 1
+      JUMP 0xbec028;                         // -> wr_fs_rt_l_mode.
+.GLOBAL wr_fs_rret_2486.;
+wr_fs_rret_2486.:
       R0 = DM(182, I5);
       DM(424, I5) = R0;
       R0 = DM(183, I5);
@@ -29894,10 +29858,10 @@ wr_fs_rret_2477.:
       DM(168, I5) = R0;
       R0 = DM(52, I5);                  // 1.0
       DM(167, I5) = R0;
-      I12 = 0xbeaca2;                        // return address - 1: wr_fs_rret_2478. - 1
-      JUMP 0xbec1cc;                         // -> wr_fs_rt_l_mode.
-.GLOBAL wr_fs_rret_2478.;
-wr_fs_rret_2478.:
+      I12 = 0xbeac1b;                        // return address - 1: wr_fs_rret_2487. - 1
+      JUMP 0xbec028;                         // -> wr_fs_rt_l_mode.
+.GLOBAL wr_fs_rret_2487.;
+wr_fs_rret_2487.:
       R0 = DM(182, I5);
       DM(427, I5) = R0;
       R0 = DM(183, I5);
@@ -29910,10 +29874,10 @@ wr_fs_rret_2478.:
       DM(168, I5) = R0;
       R0 = 0x3fcae00d;                  // 1.5849624872207642
       DM(167, I5) = R0;
-      I12 = 0xbeaccc;                        // return address - 1: wr_fs_rret_2479. - 1
-      JUMP 0xbec1cc;                         // -> wr_fs_rt_l_mode.
-.GLOBAL wr_fs_rret_2479.;
-wr_fs_rret_2479.:
+      I12 = 0xbeac45;                        // return address - 1: wr_fs_rret_2488. - 1
+      JUMP 0xbec028;                         // -> wr_fs_rt_l_mode.
+.GLOBAL wr_fs_rret_2488.;
+wr_fs_rret_2488.:
       R0 = DM(182, I5);
       DM(430, I5) = R0;
       R0 = DM(183, I5);
@@ -29926,10 +29890,10 @@ wr_fs_rret_2479.:
       DM(168, I5) = R0;
       R0 = DM(59, I5);                  // 2.0
       DM(167, I5) = R0;
-      I12 = 0xbeacf5;                        // return address - 1: wr_fs_rret_2480. - 1
-      JUMP 0xbec1cc;                         // -> wr_fs_rt_l_mode.
-.GLOBAL wr_fs_rret_2480.;
-wr_fs_rret_2480.:
+      I12 = 0xbeac6e;                        // return address - 1: wr_fs_rret_2489. - 1
+      JUMP 0xbec028;                         // -> wr_fs_rt_l_mode.
+.GLOBAL wr_fs_rret_2489.;
+wr_fs_rret_2489.:
       R0 = DM(182, I5);
       DM(433, I5) = R0;
       R0 = DM(183, I5);
@@ -29942,10 +29906,10 @@ wr_fs_rret_2480.:
       DM(168, I5) = R0;
       R0 = 0x40149a78;                  // 2.321928024291992
       DM(167, I5) = R0;
-      I12 = 0xbead1f;                        // return address - 1: wr_fs_rret_2481. - 1
-      JUMP 0xbec1cc;                         // -> wr_fs_rt_l_mode.
-.GLOBAL wr_fs_rret_2481.;
-wr_fs_rret_2481.:
+      I12 = 0xbeac98;                        // return address - 1: wr_fs_rret_2490. - 1
+      JUMP 0xbec028;                         // -> wr_fs_rt_l_mode.
+.GLOBAL wr_fs_rret_2490.;
+wr_fs_rret_2490.:
       R0 = DM(182, I5);
       DM(436, I5) = R0;
       R0 = DM(183, I5);
@@ -29958,28 +29922,28 @@ wr_fs_rret_2481.:
       DM(168, I5) = R0;
       R0 = 0x40257007;                  // 2.5849626064300537
       DM(167, I5) = R0;
-      I12 = 0xbead49;                        // return address - 1: wr_fs_rret_2482. - 1
-      JUMP 0xbec1cc;                         // -> wr_fs_rt_l_mode.
-.GLOBAL wr_fs_rret_2482.;
-wr_fs_rret_2482.:
+      I12 = 0xbeacc2;                        // return address - 1: wr_fs_rret_2491. - 1
+      JUMP 0xbec028;                         // -> wr_fs_rt_l_mode.
+.GLOBAL wr_fs_rret_2491.;
+wr_fs_rret_2491.:
       R0 = DM(182, I5);
       DM(439, I5) = R0;
       R0 = DM(183, I5);
       DM(440, I5) = R0;
       R0 = DM(184, I5);
       DM(441, I5) = R0;
-      JUMP 0xbeae53;                         // -> wr_fs_fi_2483.
-.GLOBAL wr_fs_else_2476.;
-wr_fs_else_2476.:
+      JUMP 0xbeadcc;                         // -> wr_fs_fi_2492.
+.GLOBAL wr_fs_else_2485.;
+wr_fs_else_2485.:
       R0 = DM(52, I5);                  // 1.0
       DM(166, I5) = R0;
       R0 = R0 - R0;                     // 0.0
       DM(168, I5) = R0;
       DM(167, I5) = R0;
-      I12 = 0xbead70;                        // return address - 1: wr_fs_rret_2484. - 1
-      JUMP 0xbec1cc;                         // -> wr_fs_rt_l_mode.
-.GLOBAL wr_fs_rret_2484.;
-wr_fs_rret_2484.:
+      I12 = 0xbeace9;                        // return address - 1: wr_fs_rret_2493. - 1
+      JUMP 0xbec028;                         // -> wr_fs_rt_l_mode.
+.GLOBAL wr_fs_rret_2493.;
+wr_fs_rret_2493.:
       R0 = DM(182, I5);
       DM(424, I5) = R0;
       R0 = DM(183, I5);
@@ -29992,10 +29956,10 @@ wr_fs_rret_2484.:
       DM(168, I5) = R0;
       R0 = DM(52, I5);                  // 1.0
       DM(167, I5) = R0;
-      I12 = 0xbead99;                        // return address - 1: wr_fs_rret_2485. - 1
-      JUMP 0xbec1cc;                         // -> wr_fs_rt_l_mode.
-.GLOBAL wr_fs_rret_2485.;
-wr_fs_rret_2485.:
+      I12 = 0xbead12;                        // return address - 1: wr_fs_rret_2494. - 1
+      JUMP 0xbec028;                         // -> wr_fs_rt_l_mode.
+.GLOBAL wr_fs_rret_2494.;
+wr_fs_rret_2494.:
       R0 = DM(182, I5);
       DM(427, I5) = R0;
       R0 = DM(183, I5);
@@ -30008,10 +29972,10 @@ wr_fs_rret_2485.:
       DM(168, I5) = R0;
       R0 = 0x3fcae00d;                  // 1.5849624872207642
       DM(167, I5) = R0;
-      I12 = 0xbeadc3;                        // return address - 1: wr_fs_rret_2486. - 1
-      JUMP 0xbec1cc;                         // -> wr_fs_rt_l_mode.
-.GLOBAL wr_fs_rret_2486.;
-wr_fs_rret_2486.:
+      I12 = 0xbead3c;                        // return address - 1: wr_fs_rret_2495. - 1
+      JUMP 0xbec028;                         // -> wr_fs_rt_l_mode.
+.GLOBAL wr_fs_rret_2495.;
+wr_fs_rret_2495.:
       R0 = DM(182, I5);
       DM(430, I5) = R0;
       R0 = DM(183, I5);
@@ -30024,10 +29988,10 @@ wr_fs_rret_2486.:
       DM(168, I5) = R0;
       R0 = DM(59, I5);                  // 2.0
       DM(167, I5) = R0;
-      I12 = 0xbeadec;                        // return address - 1: wr_fs_rret_2487. - 1
-      JUMP 0xbec1cc;                         // -> wr_fs_rt_l_mode.
-.GLOBAL wr_fs_rret_2487.;
-wr_fs_rret_2487.:
+      I12 = 0xbead65;                        // return address - 1: wr_fs_rret_2496. - 1
+      JUMP 0xbec028;                         // -> wr_fs_rt_l_mode.
+.GLOBAL wr_fs_rret_2496.;
+wr_fs_rret_2496.:
       R0 = DM(182, I5);
       DM(433, I5) = R0;
       R0 = DM(183, I5);
@@ -30040,10 +30004,10 @@ wr_fs_rret_2487.:
       DM(168, I5) = R0;
       R0 = 0x40149a78;                  // 2.321928024291992
       DM(167, I5) = R0;
-      I12 = 0xbeae16;                        // return address - 1: wr_fs_rret_2488. - 1
-      JUMP 0xbec1cc;                         // -> wr_fs_rt_l_mode.
-.GLOBAL wr_fs_rret_2488.;
-wr_fs_rret_2488.:
+      I12 = 0xbead8f;                        // return address - 1: wr_fs_rret_2497. - 1
+      JUMP 0xbec028;                         // -> wr_fs_rt_l_mode.
+.GLOBAL wr_fs_rret_2497.;
+wr_fs_rret_2497.:
       R0 = DM(182, I5);
       DM(436, I5) = R0;
       R0 = DM(183, I5);
@@ -30056,41 +30020,33 @@ wr_fs_rret_2488.:
       DM(168, I5) = R0;
       R0 = 0x40257007;                  // 2.5849626064300537
       DM(167, I5) = R0;
-      I12 = 0xbeae40;                        // return address - 1: wr_fs_rret_2489. - 1
-      JUMP 0xbec1cc;                         // -> wr_fs_rt_l_mode.
-.GLOBAL wr_fs_rret_2489.;
-wr_fs_rret_2489.:
+      I12 = 0xbeadb9;                        // return address - 1: wr_fs_rret_2498. - 1
+      JUMP 0xbec028;                         // -> wr_fs_rt_l_mode.
+.GLOBAL wr_fs_rret_2498.;
+wr_fs_rret_2498.:
       R0 = DM(182, I5);
       DM(439, I5) = R0;
       R0 = DM(183, I5);
       DM(440, I5) = R0;
       R0 = DM(184, I5);
       DM(441, I5) = R0;
-.GLOBAL wr_fs_fi_2483.;
-wr_fs_fi_2483.:
+.GLOBAL wr_fs_fi_2492.;
+wr_fs_fi_2492.:
       R12 = DM(261, I5);
       I4 = R12;
       R5 = R5 - R5;                     // 0.0
       R10 = 0x20;
-.GLOBAL wr_fs_loop_2490.;
-wr_fs_loop_2490.:
+.GLOBAL wr_fs_loop_2499.;
+wr_fs_loop_2499.:
       DM(I4, M6) = F5;
       R10 = R10 - 1;
-      IF NE JUMP 0xbeae5b;                   // -> wr_fs_loop_2490.
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2491.;
-wr_fs_loop_2491.:
-      R12 = DM(227, I5);
-      I4 = R12;
-      R12 = DM(263, I5);
-      I0 = R12;
+      IF NE JUMP 0xbeadd4;                   // -> wr_fs_loop_2499.
+      I12 = 0xbeadde;                        // return address - 1: wr_fs_ret_2500. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2500.;
+wr_fs_ret_2500.:
+.GLOBAL wr_fs_loop_2501.;
+wr_fs_loop_2501.:
       R0 = DM(424, I5);
       R1 = DM(10, I3);
       F0 = F0 * F1;
@@ -30122,24 +30078,20 @@ wr_fs_loop_2491.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
-      R0 = DM(129, I5);
-      R0 = R0 - 1;
-      DM(129, I5) = R0;
-      IF NE JUMP 0xbeae75;                   // -> wr_fs_loop_2491.
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2492.;
-wr_fs_loop_2492.:
       R12 = DM(227, I5);
       I4 = R12;
       R12 = DM(263, I5);
       I0 = R12;
+      R0 = DM(129, I5);
+      R0 = R0 - 1;
+      DM(129, I5) = R0;
+      IF NE JUMP 0xbeaddf;                   // -> wr_fs_loop_2501.
+      I12 = 0xbeae3b;                        // return address - 1: wr_fs_ret_2502. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2502.;
+wr_fs_ret_2502.:
+.GLOBAL wr_fs_loop_2503.;
+wr_fs_loop_2503.:
       R0 = DM(427, I5);
       R1 = DM(12, I3);
       F0 = F0 * F1;
@@ -30171,24 +30123,20 @@ wr_fs_loop_2492.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
-      R0 = DM(129, I5);
-      R0 = R0 - 1;
-      DM(129, I5) = R0;
-      IF NE JUMP 0xbeaee1;                   // -> wr_fs_loop_2492.
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2493.;
-wr_fs_loop_2493.:
       R12 = DM(227, I5);
       I4 = R12;
       R12 = DM(263, I5);
       I0 = R12;
+      R0 = DM(129, I5);
+      R0 = R0 - 1;
+      DM(129, I5) = R0;
+      IF NE JUMP 0xbeae3c;                   // -> wr_fs_loop_2503.
+      I12 = 0xbeae98;                        // return address - 1: wr_fs_ret_2504. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2504.;
+wr_fs_ret_2504.:
+.GLOBAL wr_fs_loop_2505.;
+wr_fs_loop_2505.:
       R0 = DM(430, I5);
       R1 = DM(14, I3);
       F0 = F0 * F1;
@@ -30220,24 +30168,20 @@ wr_fs_loop_2493.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
-      R0 = DM(129, I5);
-      R0 = R0 - 1;
-      DM(129, I5) = R0;
-      IF NE JUMP 0xbeaf4d;                   // -> wr_fs_loop_2493.
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2494.;
-wr_fs_loop_2494.:
       R12 = DM(227, I5);
       I4 = R12;
       R12 = DM(263, I5);
       I0 = R12;
+      R0 = DM(129, I5);
+      R0 = R0 - 1;
+      DM(129, I5) = R0;
+      IF NE JUMP 0xbeae99;                   // -> wr_fs_loop_2505.
+      I12 = 0xbeaef5;                        // return address - 1: wr_fs_ret_2506. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2506.;
+wr_fs_ret_2506.:
+.GLOBAL wr_fs_loop_2507.;
+wr_fs_loop_2507.:
       R0 = DM(433, I5);
       R1 = DM(16, I3);
       F0 = F0 * F1;
@@ -30269,24 +30213,20 @@ wr_fs_loop_2494.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
-      R0 = DM(129, I5);
-      R0 = R0 - 1;
-      DM(129, I5) = R0;
-      IF NE JUMP 0xbeafb9;                   // -> wr_fs_loop_2494.
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2495.;
-wr_fs_loop_2495.:
       R12 = DM(227, I5);
       I4 = R12;
       R12 = DM(263, I5);
       I0 = R12;
+      R0 = DM(129, I5);
+      R0 = R0 - 1;
+      DM(129, I5) = R0;
+      IF NE JUMP 0xbeaef6;                   // -> wr_fs_loop_2507.
+      I12 = 0xbeaf52;                        // return address - 1: wr_fs_ret_2508. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2508.;
+wr_fs_ret_2508.:
+.GLOBAL wr_fs_loop_2509.;
+wr_fs_loop_2509.:
       R0 = DM(436, I5);
       R1 = DM(18, I3);
       F0 = F0 * F1;
@@ -30318,24 +30258,20 @@ wr_fs_loop_2495.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
-      R0 = DM(129, I5);
-      R0 = R0 - 1;
-      DM(129, I5) = R0;
-      IF NE JUMP 0xbeb025;                   // -> wr_fs_loop_2495.
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2496.;
-wr_fs_loop_2496.:
       R12 = DM(227, I5);
       I4 = R12;
       R12 = DM(263, I5);
       I0 = R12;
+      R0 = DM(129, I5);
+      R0 = R0 - 1;
+      DM(129, I5) = R0;
+      IF NE JUMP 0xbeaf53;                   // -> wr_fs_loop_2509.
+      I12 = 0xbeafaf;                        // return address - 1: wr_fs_ret_2510. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2510.;
+wr_fs_ret_2510.:
+.GLOBAL wr_fs_loop_2511.;
+wr_fs_loop_2511.:
       R0 = DM(439, I5);
       R1 = DM(20, I3);
       F0 = F0 * F1;
@@ -30367,45 +30303,41 @@ wr_fs_loop_2496.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
-      R0 = DM(129, I5);
-      R0 = R0 - 1;
-      DM(129, I5) = R0;
-      IF NE JUMP 0xbeb091;                   // -> wr_fs_loop_2496.
-      R0 = R0 - R0;                     // 0
-      DM(114, I5) = R0;
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2497.;
-wr_fs_loop_2497.:
       R12 = DM(227, I5);
       I4 = R12;
       R12 = DM(263, I5);
       I0 = R12;
+      R0 = DM(129, I5);
+      R0 = R0 - 1;
+      DM(129, I5) = R0;
+      IF NE JUMP 0xbeafb0;                   // -> wr_fs_loop_2511.
+      R0 = R0 - R0;                     // 0
+      DM(114, I5) = R0;
+      I12 = 0xbeb010;                        // return address - 1: wr_fs_ret_2512. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2512.;
+wr_fs_ret_2512.:
+.GLOBAL wr_fs_loop_2513.;
+wr_fs_loop_2513.:
       R0 = DM(0, I0);
       R1 = -0x3e800000;                 // -16.0
       COMP(F0, F1);
-      IF LE JUMP 0xbeb125;                   // -> wr_fs_else_2498.
+      IF LE JUMP 0xbeb02b;                   // -> wr_fs_else_2514.
       R0 = DM(0, I0);
       R1 = 0x41800000;                  // 16.0
       COMP(F0, F1);
-      IF LT JUMP 0xbeb122;                   // -> wr_fs_else_2499.
+      IF LT JUMP 0xbeb028;                   // -> wr_fs_else_2515.
       R0 = 0x1;
       DM(114, I5) = R0;
-.GLOBAL wr_fs_else_2499.;
-wr_fs_else_2499.:
-      JUMP 0xbeb12a;                         // -> wr_fs_fi_2500.
-.GLOBAL wr_fs_else_2498.;
-wr_fs_else_2498.:
+.GLOBAL wr_fs_else_2515.;
+wr_fs_else_2515.:
+      JUMP 0xbeb030;                         // -> wr_fs_fi_2516.
+.GLOBAL wr_fs_else_2514.;
+wr_fs_else_2514.:
       R0 = 0x1;
       DM(114, I5) = R0;
-.GLOBAL wr_fs_fi_2500.;
-wr_fs_fi_2500.:
+.GLOBAL wr_fs_fi_2516.;
+wr_fs_fi_2516.:
       R13 = DM(227, I5);
       R12 = 0x4;
       R13 = R12 + R13;
@@ -30417,13 +30349,17 @@ wr_fs_fi_2500.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
+      R12 = DM(227, I5);
+      I4 = R12;
+      R12 = DM(263, I5);
+      I0 = R12;
       R0 = DM(129, I5);
       R0 = R0 - 1;
       DM(129, I5) = R0;
-      IF NE JUMP 0xbeb101;                   // -> wr_fs_loop_2497.
+      IF NE JUMP 0xbeb011;                   // -> wr_fs_loop_2513.
       R0 = DM(114, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeb17c;                   // -> wr_fs_else_2501.
+      IF EQ JUMP 0xbeb08c;                   // -> wr_fs_else_2517.
       R0 = R0 - R0;                     // 0.0
       DM(10, I3) = R0;
       DM(11, I3) = R0;
@@ -30441,13 +30377,13 @@ wr_fs_fi_2500.:
       I4 = R12;
       R5 = R5 - R5;                     // 0.0
       R10 = 0x20;
-.GLOBAL wr_fs_loop_2502.;
-wr_fs_loop_2502.:
+.GLOBAL wr_fs_loop_2518.;
+wr_fs_loop_2518.:
       DM(I4, M6) = F5;
       R10 = R10 - 1;
-      IF NE JUMP 0xbeb177;                   // -> wr_fs_loop_2502.
-.GLOBAL wr_fs_else_2501.;
-wr_fs_else_2501.:
+      IF NE JUMP 0xbeb087;                   // -> wr_fs_loop_2518.
+.GLOBAL wr_fs_else_2517.;
+wr_fs_else_2517.:
       I12 = DM(0x2e6fb8);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_l_satk.;
@@ -30465,35 +30401,27 @@ wr_fs_rt_l_satk.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 - F1;
       DM(190, I5) = R0;
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2503.;
-wr_fs_loop_2503.:
-      R12 = DM(227, I5);
-      I4 = R12;
-      R12 = DM(263, I5);
-      I0 = R12;
+      I12 = 0xbeb0b4;                        // return address - 1: wr_fs_ret_2519. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2519.;
+wr_fs_ret_2519.:
+.GLOBAL wr_fs_loop_2520.;
+wr_fs_loop_2520.:
       R0 = DM(52, I5);                  // 1.0
       DM(181, I5) = R0;
       R0 = DM(117, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeb1d8;                   // -> wr_fs_else_2504.
+      IF EQ JUMP 0xbeb0cf;                   // -> wr_fs_else_2521.
       R0 = DM(32, I4);
       R1 = DM(59, I5);                  // 2.0
       F0 = F0 * F1;
-      I12 = 0xbeb1d4;                        // return address - 1: wr_fs_ret_2505. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2505.;
-wr_fs_ret_2505.:
+      I12 = 0xbeb0cb;                        // return address - 1: wr_fs_ret_2522. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2522.;
+wr_fs_ret_2522.:
       DM(181, I5) = R0;
-.GLOBAL wr_fs_else_2504.;
-wr_fs_else_2504.:
+.GLOBAL wr_fs_else_2521.;
+wr_fs_else_2521.:
       R0 = DM(0, I4);
       R1 = DM(142, I5);
       F0 = F0 * F1;
@@ -30504,10 +30432,10 @@ wr_fs_else_2504.:
       R1 = 0x3f4ccccd;                  // 0.800000011920929
       F0 = F0 * F1;
       DM(231, I5) = R0;
-      I12 = 0xbeb1f2;                        // return address - 1: wr_fs_rret_2506. - 1
-      JUMP 0xbec172;                         // -> wr_fs_rt_l_sat.
-.GLOBAL wr_fs_rret_2506.;
-wr_fs_rret_2506.:
+      I12 = 0xbeb0e9;                        // return address - 1: wr_fs_rret_2523. - 1
+      JUMP 0xbebfce;                         // -> wr_fs_rt_l_sat.
+.GLOBAL wr_fs_rret_2523.;
+wr_fs_rret_2523.:
       R0 = DM(233, I5);
       DM(251, I5) = R0;
       DM(0, I0) = R0;
@@ -30522,10 +30450,14 @@ wr_fs_rret_2506.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
+      R12 = DM(227, I5);
+      I4 = R12;
+      R12 = DM(263, I5);
+      I0 = R12;
       R0 = DM(129, I5);
       R0 = R0 - 1;
       DM(129, I5) = R0;
-      IF NE JUMP 0xbeb1b4;                   // -> wr_fs_loop_2503.
+      IF NE JUMP 0xbeb0b5;                   // -> wr_fs_loop_2520.
       I12 = DM(0x2e6fbc);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_l_rung.;
@@ -30552,23 +30484,15 @@ wr_fs_rt_l_rung.:
       R12 = 0x1;
       R1 = R1 - R12;
       DM(213, I5) = R1;
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2507.;
-wr_fs_loop_2507.:
-      R12 = DM(227, I5);
-      I4 = R12;
-      R12 = DM(263, I5);
-      I0 = R12;
+      I12 = 0xbeb159;                        // return address - 1: wr_fs_ret_2524. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2524.;
+wr_fs_ret_2524.:
+.GLOBAL wr_fs_loop_2525.;
+wr_fs_loop_2525.:
       R0 = DM(111, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeb29e;                   // -> wr_fs_else_2508.
+      IF EQ JUMP 0xbeb186;                   // -> wr_fs_else_2526.
       R0 = DM(0, I4);
       DM(217, I5) = R0;
       R0 = R0 - R0;                     // 0
@@ -30576,37 +30500,37 @@ wr_fs_loop_2507.:
       R0 = DM(217, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbeb296;                   // -> wr_fs_else_2509.
+      IF LE JUMP 0xbeb17e;                   // -> wr_fs_else_2527.
       R0 = DM(3, I3);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GT JUMP 0xbeb296;                   // -> wr_fs_else_2510.
+      IF GT JUMP 0xbeb17e;                   // -> wr_fs_else_2528.
       R0 = 0x1;
       DM(143, I5) = R0;
-.GLOBAL wr_fs_else_2510.;
-wr_fs_else_2510.:
-.GLOBAL wr_fs_else_2509.;
-wr_fs_else_2509.:
+.GLOBAL wr_fs_else_2528.;
+wr_fs_else_2528.:
+.GLOBAL wr_fs_else_2527.;
+wr_fs_else_2527.:
       R0 = DM(217, I5);
       DM(3, I3) = R0;
-      JUMP 0xbeb2af;                         // -> wr_fs_fi_2511.
-.GLOBAL wr_fs_else_2508.;
-wr_fs_else_2508.:
+      JUMP 0xbeb197;                         // -> wr_fs_fi_2529.
+.GLOBAL wr_fs_else_2526.;
+wr_fs_else_2526.:
       R0 = R0 - R0;                     // 0
       DM(143, I5) = R0;
       R0 = DM(64, I4);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbeb2af;                   // -> wr_fs_else_2512.
+      IF LE JUMP 0xbeb197;                   // -> wr_fs_else_2530.
       R0 = 0x1;
       DM(143, I5) = R0;
-.GLOBAL wr_fs_else_2512.;
-wr_fs_else_2512.:
-.GLOBAL wr_fs_fi_2511.;
-wr_fs_fi_2511.:
+.GLOBAL wr_fs_else_2530.;
+wr_fs_else_2530.:
+.GLOBAL wr_fs_fi_2529.;
+wr_fs_fi_2529.:
       R0 = DM(143, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeb32b;                   // -> wr_fs_else_2513.
+      IF EQ JUMP 0xbeb213;                   // -> wr_fs_else_2531.
       R0 = DM(2, I3);
       R9 = DM(202, I5);
       R12 = 0x1;
@@ -30619,55 +30543,55 @@ wr_fs_fi_2511.:
       DM(175, I5) = R0;
       R0 = DM(117, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeb2e3;                   // -> wr_fs_else_2514.
+      IF EQ JUMP 0xbeb1cb;                   // -> wr_fs_else_2532.
       R0 = R0 - R0;                     // 0
       DM(186, I5) = R0;
       R0 = DM(32, I4);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbeb2e0;                   // -> wr_fs_else_2515.
+      IF LE JUMP 0xbeb1c8;                   // -> wr_fs_else_2533.
       R0 = 0x1;
       DM(186, I5) = R0;
-.GLOBAL wr_fs_else_2515.;
-wr_fs_else_2515.:
-      JUMP 0xbeb2f8;                         // -> wr_fs_fi_2516.
-.GLOBAL wr_fs_else_2514.;
-wr_fs_else_2514.:
+.GLOBAL wr_fs_else_2533.;
+wr_fs_else_2533.:
+      JUMP 0xbeb1e0;                         // -> wr_fs_fi_2534.
+.GLOBAL wr_fs_else_2532.;
+wr_fs_else_2532.:
       R0 = R0 - R0;                     // 0
       DM(186, I5) = R0;
-      I12 = 0xbeb2ec;                        // return address - 1: wr_fs_ret_2517. - 1
-      JUMP 0xbf15c3;                         // -> wr_fs_sub_lrg.
-.GLOBAL wr_fs_ret_2517.;
-wr_fs_ret_2517.:
+      I12 = 0xbeb1d4;                        // return address - 1: wr_fs_ret_2535. - 1
+      JUMP 0xbf1440;                         // -> wr_fs_sub_lrg.
+.GLOBAL wr_fs_ret_2535.;
+wr_fs_ret_2535.:
       R1 = DM(54, I5);                  // 0.5
       COMP(F0, F1);
-      IF GE JUMP 0xbeb2f8;                   // -> wr_fs_else_2518.
+      IF GE JUMP 0xbeb1e0;                   // -> wr_fs_else_2536.
       R0 = 0x1;
       DM(186, I5) = R0;
-.GLOBAL wr_fs_else_2518.;
-wr_fs_else_2518.:
-.GLOBAL wr_fs_fi_2516.;
-wr_fs_fi_2516.:
+.GLOBAL wr_fs_else_2536.;
+wr_fs_else_2536.:
+.GLOBAL wr_fs_fi_2534.;
+wr_fs_fi_2534.:
       R0 = R0 - R0;                     // 0.0
-      I12 = 0xbeb2fe;                        // return address - 1: wr_fs_ret_2519. - 1
-      JUMP 0xbf15c3;                         // -> wr_fs_sub_lrg.
-.GLOBAL wr_fs_ret_2519.;
-wr_fs_ret_2519.:
+      I12 = 0xbeb1e6;                        // return address - 1: wr_fs_ret_2537. - 1
+      JUMP 0xbf1440;                         // -> wr_fs_sub_lrg.
+.GLOBAL wr_fs_ret_2537.;
+wr_fs_ret_2537.:
       R1 = 0x3f7fbe77;                  // 0.9990000128746033
       F0 = F0 * F1;
       DM(242, I5) = R0;
       R1 = DM(258, I5);
       COMP(F0, F1);
-      IF GE JUMP 0xbeb316;                   // -> wr_fs_else_2520.
+      IF GE JUMP 0xbeb1fe;                   // -> wr_fs_else_2538.
       R0 = DM(175, I5);
       DM(119, I5) = R0;
-      JUMP 0xbeb31c;                         // -> wr_fs_fi_2521.
-.GLOBAL wr_fs_else_2520.;
-wr_fs_else_2520.:
+      JUMP 0xbeb204;                         // -> wr_fs_fi_2539.
+.GLOBAL wr_fs_else_2538.;
+wr_fs_else_2538.:
       R0 = DM(186, I5);
       DM(119, I5) = R0;
-.GLOBAL wr_fs_fi_2521.;
-wr_fs_fi_2521.:
+.GLOBAL wr_fs_fi_2539.;
+wr_fs_fi_2539.:
       R0 = DM(2, I3);
       R0 = LSHIFT R0 BY 1;
       R1 = DM(119, I5);
@@ -30675,8 +30599,8 @@ wr_fs_fi_2521.:
       R1 = DM(213, I5);
       R0 = R0 AND R1;
       DM(2, I3) = R0;
-.GLOBAL wr_fs_else_2513.;
-wr_fs_else_2513.:
+.GLOBAL wr_fs_else_2531.;
+wr_fs_else_2531.:
       R0 = DM(2, I3);
       R9 = DM(211, I5);
       R12 = R12 - R12;                  // 0
@@ -30703,10 +30627,14 @@ wr_fs_else_2513.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
+      R12 = DM(227, I5);
+      I4 = R12;
+      R12 = DM(263, I5);
+      I0 = R12;
       R0 = DM(129, I5);
       R0 = R0 - 1;
       DM(129, I5) = R0;
-      IF NE JUMP 0xbeb268;                   // -> wr_fs_loop_2507.
+      IF NE JUMP 0xbeb15a;                   // -> wr_fs_loop_2525.
       I12 = DM(0x2e6fc0);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_l_impl.;
@@ -30717,10 +30645,10 @@ wr_fs_rt_l_impl.:
       F0 = F0 * F1;
       R1 = 0x41100000;                  // 9.0
       F0 = F0 * F1;
-      I12 = 0xbeb384;                        // return address - 1: wr_fs_ret_2522. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2522.;
-wr_fs_ret_2522.:
+      I12 = 0xbeb276;                        // return address - 1: wr_fs_ret_2540. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2540.;
+wr_fs_ret_2540.:
       R1 = 0x3ca3d70a;                  // 0.019999999552965164
       F0 = F1 * F0;
       R1 = 0x473b8000;                  // 48000.0
@@ -30732,95 +30660,95 @@ wr_fs_ret_2522.:
       DM(201, I5) = R0;
       R1 = 0x3c23d70a;                  // 0.009999999776482582
       COMP(F0, F1);
-      IF GE JUMP 0xbeb3aa;                   // -> wr_fs_else_2523.
+      IF GE JUMP 0xbeb29c;                   // -> wr_fs_else_2541.
       R0 = 0x3c23d70a;                  // 0.009999999776482582
       DM(201, I5) = R0;
-      JUMP 0xbeb3b8;                         // -> wr_fs_fi_2524.
-.GLOBAL wr_fs_else_2523.;
-wr_fs_else_2523.:
+      JUMP 0xbeb2aa;                         // -> wr_fs_fi_2542.
+.GLOBAL wr_fs_else_2541.;
+wr_fs_else_2541.:
       R0 = DM(201, I5);
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF LE JUMP 0xbeb3b8;                   // -> wr_fs_else_2525.
+      IF LE JUMP 0xbeb2aa;                   // -> wr_fs_else_2543.
       R0 = DM(52, I5);                  // 1.0
       DM(201, I5) = R0;
-.GLOBAL wr_fs_else_2525.;
-wr_fs_else_2525.:
-.GLOBAL wr_fs_fi_2524.;
-wr_fs_fi_2524.:
+.GLOBAL wr_fs_else_2543.;
+wr_fs_else_2543.:
+.GLOBAL wr_fs_fi_2542.;
+wr_fs_fi_2542.:
       R0 = DM(117, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeb3fc;                   // -> wr_fs_else_2526.
+      IF EQ JUMP 0xbeb2ee;                   // -> wr_fs_else_2544.
       R0 = DM(328, I5);
       DM(116, I5) = R0;
       R1 = -0x40800000;                 // -1.0
       COMP(F0, F1);
-      IF GE JUMP 0xbeb3d5;                   // -> wr_fs_else_2527.
+      IF GE JUMP 0xbeb2c7;                   // -> wr_fs_else_2545.
       R0 = -0x40800000;                 // -1.0
       DM(116, I5) = R0;
-      JUMP 0xbeb3e3;                         // -> wr_fs_fi_2528.
-.GLOBAL wr_fs_else_2527.;
-wr_fs_else_2527.:
+      JUMP 0xbeb2d5;                         // -> wr_fs_fi_2546.
+.GLOBAL wr_fs_else_2545.;
+wr_fs_else_2545.:
       R0 = DM(116, I5);
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF LE JUMP 0xbeb3e3;                   // -> wr_fs_else_2529.
+      IF LE JUMP 0xbeb2d5;                   // -> wr_fs_else_2547.
       R0 = DM(52, I5);                  // 1.0
       DM(116, I5) = R0;
-.GLOBAL wr_fs_else_2529.;
-wr_fs_else_2529.:
-.GLOBAL wr_fs_fi_2528.;
-wr_fs_fi_2528.:
+.GLOBAL wr_fs_else_2547.;
+wr_fs_else_2547.:
+.GLOBAL wr_fs_fi_2546.;
+wr_fs_fi_2546.:
       R0 = DM(116, I5);
       R1 = -0x40800000;                 // -1.0
       F0 = F0 * F1;
       R1 = 0x40400000;                  // 3.0
       F0 = F0 * F1;
-      I12 = 0xbeb3f3;                        // return address - 1: wr_fs_ret_2530. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2530.;
-wr_fs_ret_2530.:
+      I12 = 0xbeb2e5;                        // return address - 1: wr_fs_ret_2548. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2548.;
+wr_fs_ret_2548.:
       R1 = DM(136, I5);
       F0 = F1 * F0;
       DM(136, I5) = R0;
-.GLOBAL wr_fs_else_2526.;
-wr_fs_else_2526.:
+.GLOBAL wr_fs_else_2544.;
+wr_fs_else_2544.:
       R0 = DM(136, I5);
       R1 = DM(59, I5);                  // 2.0
       COMP(F0, F1);
-      IF GT JUMP 0xbeb40a;                   // -> wr_fs_else_2531.
+      IF GT JUMP 0xbeb2fc;                   // -> wr_fs_else_2549.
       R0 = DM(59, I5);                  // 2.0
       DM(136, I5) = R0;
-.GLOBAL wr_fs_else_2531.;
-wr_fs_else_2531.:
+.GLOBAL wr_fs_else_2549.;
+wr_fs_else_2549.:
       R0 = DM(201, I5);
       R1 = DM(136, I5);
       F0 = F0 * F1;
       DM(206, I5) = R0;
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF GT JUMP 0xbeb41f;                   // -> wr_fs_else_2532.
+      IF GT JUMP 0xbeb311;                   // -> wr_fs_else_2550.
       R0 = DM(52, I5);                  // 1.0
       DM(206, I5) = R0;
-.GLOBAL wr_fs_else_2532.;
-wr_fs_else_2532.:
+.GLOBAL wr_fs_else_2550.;
+wr_fs_else_2550.:
       R0 = DM(206, I5);
-      I12 = 0xbeb427;                        // return address - 1: wr_fs_ret_2533. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2533.;
-wr_fs_ret_2533.:
+      I12 = 0xbeb319;                        // return address - 1: wr_fs_ret_2551. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2551.;
+wr_fs_ret_2551.:
       R1 = DM(59, I5);                  // 2.0
       F0 = F1 * F0;
       DM(250, I5) = R0;
       R0 = DM(201, I5);
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF LT JUMP 0xbeb440;                   // -> wr_fs_else_2534.
+      IF LT JUMP 0xbeb332;                   // -> wr_fs_else_2552.
       R0 = DM(59, I5);                  // 2.0
       DM(140, I5) = R0;
-      JUMP 0xbeb468;                         // -> wr_fs_fi_2535.
-.GLOBAL wr_fs_else_2534.;
-wr_fs_else_2534.:
+      JUMP 0xbeb35a;                         // -> wr_fs_fi_2553.
+.GLOBAL wr_fs_else_2552.;
+wr_fs_else_2552.:
       R0 = DM(52, I5);                  // 1.0
       R1 = DM(201, I5);
       F0 = F0 - F1;
@@ -30829,21 +30757,21 @@ wr_fs_else_2534.:
       DM(206, I5) = R0;
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF GT JUMP 0xbeb458;                   // -> wr_fs_else_2536.
+      IF GT JUMP 0xbeb34a;                   // -> wr_fs_else_2554.
       R0 = DM(52, I5);                  // 1.0
       DM(206, I5) = R0;
-.GLOBAL wr_fs_else_2536.;
-wr_fs_else_2536.:
+.GLOBAL wr_fs_else_2554.;
+wr_fs_else_2554.:
       R0 = DM(206, I5);
-      I12 = 0xbeb460;                        // return address - 1: wr_fs_ret_2537. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2537.;
-wr_fs_ret_2537.:
+      I12 = 0xbeb352;                        // return address - 1: wr_fs_ret_2555. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2555.;
+wr_fs_ret_2555.:
       R1 = DM(59, I5);                  // 2.0
       F0 = F1 * F0;
       DM(140, I5) = R0;
-.GLOBAL wr_fs_fi_2535.;
-wr_fs_fi_2535.:
+.GLOBAL wr_fs_fi_2553.;
+wr_fs_fi_2553.:
       R0 = DM(1, I3);
       R1 = DM(55, I5);                  // the pool
       R0 = R0 AND R1;
@@ -30851,47 +30779,39 @@ wr_fs_fi_2535.:
       R0 = DM(2, I3);
       R1 = 0x2;
       COMP(R0, R1);
-      IF LE JUMP 0xbeb483;                   // -> wr_fs_else_2538.
+      IF LE JUMP 0xbeb375;                   // -> wr_fs_else_2556.
       R0 = R0 - R0;                     // 0
       DM(2, I3) = R0;
       R0 = -0x40800000;                 // -1.0
       DM(1, I3) = R0;
-      JUMP 0xbeb494;                         // -> wr_fs_fi_2539.
-.GLOBAL wr_fs_else_2538.;
-wr_fs_else_2538.:
+      JUMP 0xbeb386;                         // -> wr_fs_fi_2557.
+.GLOBAL wr_fs_else_2556.;
+wr_fs_else_2556.:
       R0 = DM(242, I5);
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF LE JUMP 0xbeb494;                   // -> wr_fs_else_2540.
+      IF LE JUMP 0xbeb386;                   // -> wr_fs_else_2558.
       R0 = R0 - R0;                     // 0
       DM(2, I3) = R0;
       R0 = -0x40800000;                 // -1.0
       DM(1, I3) = R0;
-.GLOBAL wr_fs_else_2540.;
-wr_fs_else_2540.:
-.GLOBAL wr_fs_fi_2539.;
-wr_fs_fi_2539.:
+.GLOBAL wr_fs_else_2558.;
+wr_fs_else_2558.:
+.GLOBAL wr_fs_fi_2557.;
+wr_fs_fi_2557.:
       R0 = DM(155, I5);
       R1 = DM(60, I5);                  // 2.0833333110203966e-05
       F0 = F0 * F1;
       DM(157, I5) = R0;
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2541.;
-wr_fs_loop_2541.:
-      R12 = DM(227, I5);
-      I4 = R12;
-      R12 = DM(263, I5);
-      I0 = R12;
+      I12 = 0xbeb394;                        // return address - 1: wr_fs_ret_2559. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2559.;
+wr_fs_ret_2559.:
+.GLOBAL wr_fs_loop_2560.;
+wr_fs_loop_2560.:
       R0 = DM(111, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeb4e8;                   // -> wr_fs_else_2542.
+      IF EQ JUMP 0xbeb3c1;                   // -> wr_fs_else_2561.
       R0 = DM(0, I4);
       DM(217, I5) = R0;
       R0 = R0 - R0;                     // 0
@@ -30899,22 +30819,22 @@ wr_fs_loop_2541.:
       R0 = DM(217, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbeb4e0;                   // -> wr_fs_else_2543.
+      IF LE JUMP 0xbeb3b9;                   // -> wr_fs_else_2562.
       R0 = DM(3, I3);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GT JUMP 0xbeb4e0;                   // -> wr_fs_else_2544.
+      IF GT JUMP 0xbeb3b9;                   // -> wr_fs_else_2563.
       R0 = 0x1;
       DM(143, I5) = R0;
-.GLOBAL wr_fs_else_2544.;
-wr_fs_else_2544.:
-.GLOBAL wr_fs_else_2543.;
-wr_fs_else_2543.:
+.GLOBAL wr_fs_else_2563.;
+wr_fs_else_2563.:
+.GLOBAL wr_fs_else_2562.;
+wr_fs_else_2562.:
       R0 = DM(217, I5);
       DM(3, I3) = R0;
-      JUMP 0xbeb514;                         // -> wr_fs_fi_2545.
-.GLOBAL wr_fs_else_2542.;
-wr_fs_else_2542.:
+      JUMP 0xbeb3ed;                         // -> wr_fs_fi_2564.
+.GLOBAL wr_fs_else_2561.;
+wr_fs_else_2561.:
       R0 = DM(0, I3);
       R1 = DM(157, I5);
       F0 = F0 + F1;
@@ -30924,7 +30844,7 @@ wr_fs_else_2542.:
       R0 = DM(0, I3);
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF LT JUMP 0xbeb514;                   // -> wr_fs_else_2546.
+      IF LT JUMP 0xbeb3ed;                   // -> wr_fs_else_2565.
       R0 = 0x1;
       DM(143, I5) = R0;
       R0 = DM(0, I3);
@@ -30933,71 +30853,71 @@ wr_fs_else_2542.:
       R14 = R14 - R14;                  // 0
       F14 = FLOAT R12 BY R14;
       COMP(F15, F14);
-      IF GE JUMP 0xbeb511;                   // -> wr_fs_else_2547.
+      IF GE JUMP 0xbeb3ea;                   // -> wr_fs_else_2566.
       R12 = DM(52, I5);                 // 1.0
       F14 = F14 - F12;
-.GLOBAL wr_fs_else_2547.;
-wr_fs_else_2547.:
+.GLOBAL wr_fs_else_2566.;
+wr_fs_else_2566.:
       F0 = F0 - F14;
       DM(0, I3) = R0;
-.GLOBAL wr_fs_else_2546.;
-wr_fs_else_2546.:
-.GLOBAL wr_fs_fi_2545.;
-wr_fs_fi_2545.:
+.GLOBAL wr_fs_else_2565.;
+wr_fs_else_2565.:
+.GLOBAL wr_fs_fi_2564.;
+wr_fs_fi_2564.:
       R0 = DM(143, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeb527;                   // -> wr_fs_else_2548.
+      IF EQ JUMP 0xbeb400;                   // -> wr_fs_else_2567.
       R0 = DM(2, I3);
       R1 = 0x1;
       COMP(R0, R1);
-      IF EQ JUMP 0xbeb527;                   // -> wr_fs_else_2549.
+      IF EQ JUMP 0xbeb400;                   // -> wr_fs_else_2568.
       R0 = 0x1;
       DM(2, I3) = R0;
-.GLOBAL wr_fs_else_2549.;
-wr_fs_else_2549.:
-.GLOBAL wr_fs_else_2548.;
-wr_fs_else_2548.:
+.GLOBAL wr_fs_else_2568.;
+wr_fs_else_2568.:
+.GLOBAL wr_fs_else_2567.;
+wr_fs_else_2567.:
       R0 = DM(2, I3);
       R1 = 0x1;
       COMP(R0, R1);
-      IF NE JUMP 0xbeb548;                   // -> wr_fs_else_2550.
+      IF NE JUMP 0xbeb421;                   // -> wr_fs_else_2569.
       R0 = DM(1, I3);
       R1 = DM(250, I5);
       F0 = F0 + F1;
       DM(1, I3) = R0;
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF LT JUMP 0xbeb545;                   // -> wr_fs_else_2551.
+      IF LT JUMP 0xbeb41e;                   // -> wr_fs_else_2570.
       R0 = DM(52, I5);                  // 1.0
       DM(1, I3) = R0;
       R0 = 0x2;
       DM(2, I3) = R0;
-.GLOBAL wr_fs_else_2551.;
-wr_fs_else_2551.:
-      JUMP 0xbeb567;                         // -> wr_fs_fi_2552.
-.GLOBAL wr_fs_else_2550.;
-wr_fs_else_2550.:
+.GLOBAL wr_fs_else_2570.;
+wr_fs_else_2570.:
+      JUMP 0xbeb440;                         // -> wr_fs_fi_2571.
+.GLOBAL wr_fs_else_2569.;
+wr_fs_else_2569.:
       R0 = DM(2, I3);
       R1 = 0x2;
       COMP(R0, R1);
-      IF NE JUMP 0xbeb567;                   // -> wr_fs_else_2553.
+      IF NE JUMP 0xbeb440;                   // -> wr_fs_else_2572.
       R0 = DM(1, I3);
       R1 = DM(140, I5);
       F0 = F0 - F1;
       DM(1, I3) = R0;
       R1 = -0x40800000;                 // -1.0
       COMP(F0, F1);
-      IF GT JUMP 0xbeb567;                   // -> wr_fs_else_2554.
+      IF GT JUMP 0xbeb440;                   // -> wr_fs_else_2573.
       R0 = -0x40800000;                 // -1.0
       DM(1, I3) = R0;
       R0 = R0 - R0;                     // 0
       DM(2, I3) = R0;
-.GLOBAL wr_fs_else_2554.;
-wr_fs_else_2554.:
-.GLOBAL wr_fs_else_2553.;
-wr_fs_else_2553.:
-.GLOBAL wr_fs_fi_2552.;
-wr_fs_fi_2552.:
+.GLOBAL wr_fs_else_2573.;
+wr_fs_else_2573.:
+.GLOBAL wr_fs_else_2572.;
+wr_fs_else_2572.:
+.GLOBAL wr_fs_fi_2571.;
+wr_fs_fi_2571.:
       R0 = DM(1, I3);
       DM(0, I0) = R0;
       R13 = DM(227, I5);
@@ -31011,10 +30931,14 @@ wr_fs_fi_2552.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
+      R12 = DM(227, I5);
+      I4 = R12;
+      R12 = DM(263, I5);
+      I0 = R12;
       R0 = DM(129, I5);
       R0 = R0 - 1;
       DM(129, I5) = R0;
-      IF NE JUMP 0xbeb4b2;                   // -> wr_fs_loop_2541.
+      IF NE JUMP 0xbeb395;                   // -> wr_fs_loop_2560.
       I12 = DM(0x2e6fc4);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_l_creas.;
@@ -31029,20 +30953,12 @@ wr_fs_rt_l_creas.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 - F1;
       DM(190, I5) = R0;
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2555.;
-wr_fs_loop_2555.:
-      R12 = DM(227, I5);
-      I4 = R12;
-      R12 = DM(263, I5);
-      I0 = R12;
+      I12 = 0xbeb494;                        // return address - 1: wr_fs_ret_2574. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2574.;
+wr_fs_ret_2574.:
+.GLOBAL wr_fs_loop_2575.;
+wr_fs_loop_2575.:
       R0 = DM(0, I4);
       R1 = DM(32, I4);
       F0 = F0 + F1;
@@ -31051,20 +30967,20 @@ wr_fs_loop_2555.:
       DM(251, I5) = R0;
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GE JUMP 0xbeb5e8;                   // -> wr_fs_else_2556.
+      IF GE JUMP 0xbeb4b2;                   // -> wr_fs_else_2576.
       R0 = DM(251, I5);
       R1 = DM(224, I5);
       F0 = F0 + F1;
       DM(0, I0) = R0;
-      JUMP 0xbeb5f1;                         // -> wr_fs_fi_2557.
-.GLOBAL wr_fs_else_2556.;
-wr_fs_else_2556.:
+      JUMP 0xbeb4bb;                         // -> wr_fs_fi_2577.
+.GLOBAL wr_fs_else_2576.;
+wr_fs_else_2576.:
       R0 = DM(251, I5);
       R1 = DM(224, I5);
       F0 = F0 - F1;
       DM(0, I0) = R0;
-.GLOBAL wr_fs_fi_2557.;
-wr_fs_fi_2557.:
+.GLOBAL wr_fs_fi_2577.;
+wr_fs_fi_2577.:
       R13 = DM(227, I5);
       R12 = 0x4;
       R13 = R12 + R13;
@@ -31076,10 +30992,14 @@ wr_fs_fi_2557.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
+      R12 = DM(227, I5);
+      I4 = R12;
+      R12 = DM(263, I5);
+      I0 = R12;
       R0 = DM(129, I5);
       R0 = R0 - 1;
       DM(129, I5) = R0;
-      IF NE JUMP 0xbeb5c1;                   // -> wr_fs_loop_2555.
+      IF NE JUMP 0xbeb495;                   // -> wr_fs_loop_2575.
       I12 = DM(0x2e6fc8);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_l_tick.;
@@ -31104,25 +31024,17 @@ wr_fs_rt_l_tick.:
       I1 = R0;
       R0 = DM(0, I1);
       DM(240, I5) = R0;
-      I12 = 0xbeb64c;                        // return address - 1: wr_fs_ret_2558. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2558.;
-wr_fs_ret_2558.:
+      I12 = 0xbeb520;                        // return address - 1: wr_fs_ret_2578. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2578.;
+wr_fs_ret_2578.:
       DM(244, I5) = R0;
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2559.;
-wr_fs_loop_2559.:
-      R12 = DM(227, I5);
-      I4 = R12;
-      R12 = DM(263, I5);
-      I0 = R12;
+      I12 = 0xbeb529;                        // return address - 1: wr_fs_ret_2579. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2579.;
+wr_fs_ret_2579.:
+.GLOBAL wr_fs_loop_2580.;
+wr_fs_loop_2580.:
       R0 = DM(158, I5);
       R12 = R12 - R12;                  // 0
       F0 = FLOAT R0 BY R12;
@@ -31137,11 +31049,11 @@ wr_fs_loop_2559.:
       R14 = R14 - R14;                  // 0
       F14 = FLOAT R12 BY R14;
       COMP(F15, F14);
-      IF GE JUMP 0xbeb690;                   // -> wr_fs_else_2560.
+      IF GE JUMP 0xbeb54b;                   // -> wr_fs_else_2581.
       R12 = DM(52, I5);                 // 1.0
       F14 = F14 - F12;
-.GLOBAL wr_fs_else_2560.;
-wr_fs_else_2560.:
+.GLOBAL wr_fs_else_2581.;
+wr_fs_else_2581.:
       DM(112, I5) = R14;
       R0 = R0 - R0;                     // 0.0
       DM(249, I5) = R0;
@@ -31150,35 +31062,35 @@ wr_fs_else_2560.:
       R0 = DM(112, I5);
       R1 = DM(7, I3);
       COMP(F0, F1);
-      IF EQ JUMP 0xbeb74d;                   // -> wr_fs_else_2561.
+      IF EQ JUMP 0xbeb608;                   // -> wr_fs_else_2582.
       R0 = DM(112, I5);
       DM(7, I3) = R0;
       R0 = DM(111, I5);
       R0 = PASS R0;
-      IF NE JUMP 0xbeb6fb;                   // -> wr_fs_else_2562.
+      IF NE JUMP 0xbeb5b6;                   // -> wr_fs_else_2583.
       R0 = R0 - R0;                     // 0.0
-      I12 = 0xbeb6b7;                        // return address - 1: wr_fs_ret_2563. - 1
-      JUMP 0xbf15c3;                         // -> wr_fs_sub_lrg.
-.GLOBAL wr_fs_ret_2563.;
-wr_fs_ret_2563.:
+      I12 = 0xbeb572;                        // return address - 1: wr_fs_ret_2584. - 1
+      JUMP 0xbf1440;                         // -> wr_fs_sub_lrg.
+.GLOBAL wr_fs_ret_2584.;
+wr_fs_ret_2584.:
       R1 = 0x3f7fbe77;                  // 0.9990000128746033
       F0 = F0 * F1;
       DM(242, I5) = R0;
       R1 = DM(259, I5);
       COMP(F0, F1);
-      IF GE JUMP 0xbeb6f8;                   // -> wr_fs_else_2564.
+      IF GE JUMP 0xbeb5b3;                   // -> wr_fs_else_2585.
       R0 = DM(117, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeb6f4;                   // -> wr_fs_else_2565.
+      IF EQ JUMP 0xbeb5af;                   // -> wr_fs_else_2586.
       R0 = DM(32, I4);
       R1 = DM(55, I5);                  // the pool
       R0 = R0 AND R1;
       DM(236, I5) = R0;
       R0 = R0 - R0;                     // 0.0
-      I12 = 0xbeb6db;                        // return address - 1: wr_fs_ret_2566. - 1
-      JUMP 0xbf15c3;                         // -> wr_fs_sub_lrg.
-.GLOBAL wr_fs_ret_2566.;
-wr_fs_ret_2566.:
+      I12 = 0xbeb596;                        // return address - 1: wr_fs_ret_2587. - 1
+      JUMP 0xbf1440;                         // -> wr_fs_sub_lrg.
+.GLOBAL wr_fs_ret_2587.;
+wr_fs_ret_2587.:
       R1 = DM(236, I5);
       F0 = F1 * F0;
       R1 = DM(240, I5);
@@ -31190,45 +31102,45 @@ wr_fs_ret_2566.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 + F1;
       DM(5, I3) = R0;
-      JUMP 0xbeb6f8;                         // -> wr_fs_fi_2567.
-.GLOBAL wr_fs_else_2565.;
-wr_fs_else_2565.:
+      JUMP 0xbeb5b3;                         // -> wr_fs_fi_2588.
+.GLOBAL wr_fs_else_2586.;
+wr_fs_else_2586.:
       R0 = DM(52, I5);                  // 1.0
       DM(5, I3) = R0;
-.GLOBAL wr_fs_fi_2567.;
-wr_fs_fi_2567.:
-.GLOBAL wr_fs_else_2564.;
-wr_fs_else_2564.:
-      JUMP 0xbeb74a;                         // -> wr_fs_fi_2568.
-.GLOBAL wr_fs_else_2562.;
-wr_fs_else_2562.:
+.GLOBAL wr_fs_fi_2588.;
+wr_fs_fi_2588.:
+.GLOBAL wr_fs_else_2585.;
+wr_fs_else_2585.:
+      JUMP 0xbeb605;                         // -> wr_fs_fi_2589.
+.GLOBAL wr_fs_else_2583.;
+wr_fs_else_2583.:
       R0 = DM(235, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbeb74a;                   // -> wr_fs_else_2569.
+      IF LE JUMP 0xbeb605;                   // -> wr_fs_else_2590.
       R0 = R0 - R0;                     // 0.0
-      I12 = 0xbeb709;                        // return address - 1: wr_fs_ret_2570. - 1
-      JUMP 0xbf15c3;                         // -> wr_fs_sub_lrg.
-.GLOBAL wr_fs_ret_2570.;
-wr_fs_ret_2570.:
+      I12 = 0xbeb5c4;                        // return address - 1: wr_fs_ret_2591. - 1
+      JUMP 0xbf1440;                         // -> wr_fs_sub_lrg.
+.GLOBAL wr_fs_ret_2591.;
+wr_fs_ret_2591.:
       R1 = 0x3f7fbe77;                  // 0.9990000128746033
       F0 = F0 * F1;
       DM(242, I5) = R0;
       R1 = DM(259, I5);
       COMP(F0, F1);
-      IF GE JUMP 0xbeb74a;                   // -> wr_fs_else_2571.
+      IF GE JUMP 0xbeb605;                   // -> wr_fs_else_2592.
       R0 = DM(117, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeb746;                   // -> wr_fs_else_2572.
+      IF EQ JUMP 0xbeb601;                   // -> wr_fs_else_2593.
       R0 = DM(32, I4);
       R1 = DM(55, I5);                  // the pool
       R0 = R0 AND R1;
       DM(236, I5) = R0;
       R0 = R0 - R0;                     // 0.0
-      I12 = 0xbeb72d;                        // return address - 1: wr_fs_ret_2573. - 1
-      JUMP 0xbf15c3;                         // -> wr_fs_sub_lrg.
-.GLOBAL wr_fs_ret_2573.;
-wr_fs_ret_2573.:
+      I12 = 0xbeb5e8;                        // return address - 1: wr_fs_ret_2594. - 1
+      JUMP 0xbf1440;                         // -> wr_fs_sub_lrg.
+.GLOBAL wr_fs_ret_2594.;
+wr_fs_ret_2594.:
       R1 = DM(236, I5);
       F0 = F1 * F0;
       R1 = DM(240, I5);
@@ -31240,54 +31152,54 @@ wr_fs_ret_2573.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 + F1;
       DM(5, I3) = R0;
-      JUMP 0xbeb74a;                         // -> wr_fs_fi_2574.
-.GLOBAL wr_fs_else_2572.;
-wr_fs_else_2572.:
+      JUMP 0xbeb605;                         // -> wr_fs_fi_2595.
+.GLOBAL wr_fs_else_2593.;
+wr_fs_else_2593.:
       R0 = DM(52, I5);                  // 1.0
       DM(5, I3) = R0;
-.GLOBAL wr_fs_fi_2574.;
-wr_fs_fi_2574.:
-.GLOBAL wr_fs_else_2571.;
-wr_fs_else_2571.:
-.GLOBAL wr_fs_else_2569.;
-wr_fs_else_2569.:
-.GLOBAL wr_fs_fi_2568.;
-wr_fs_fi_2568.:
-      JUMP 0xbeb7fa;                         // -> wr_fs_fi_2575.
-.GLOBAL wr_fs_else_2561.;
-wr_fs_else_2561.:
+.GLOBAL wr_fs_fi_2595.;
+wr_fs_fi_2595.:
+.GLOBAL wr_fs_else_2592.;
+wr_fs_else_2592.:
+.GLOBAL wr_fs_else_2590.;
+wr_fs_else_2590.:
+.GLOBAL wr_fs_fi_2589.;
+wr_fs_fi_2589.:
+      JUMP 0xbeb6b5;                         // -> wr_fs_fi_2596.
+.GLOBAL wr_fs_else_2582.;
+wr_fs_else_2582.:
       R0 = DM(64, I4);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbeb7fa;                   // -> wr_fs_else_2576.
+      IF LE JUMP 0xbeb6b5;                   // -> wr_fs_else_2597.
       R0 = DM(112, I5);
       DM(7, I3) = R0;
       R0 = DM(111, I5);
       R0 = PASS R0;
-      IF NE JUMP 0xbeb7ab;                   // -> wr_fs_else_2577.
+      IF NE JUMP 0xbeb666;                   // -> wr_fs_else_2598.
       R0 = R0 - R0;                     // 0.0
-      I12 = 0xbeb767;                        // return address - 1: wr_fs_ret_2578. - 1
-      JUMP 0xbf15c3;                         // -> wr_fs_sub_lrg.
-.GLOBAL wr_fs_ret_2578.;
-wr_fs_ret_2578.:
+      I12 = 0xbeb622;                        // return address - 1: wr_fs_ret_2599. - 1
+      JUMP 0xbf1440;                         // -> wr_fs_sub_lrg.
+.GLOBAL wr_fs_ret_2599.;
+wr_fs_ret_2599.:
       R1 = 0x3f7fbe77;                  // 0.9990000128746033
       F0 = F0 * F1;
       DM(242, I5) = R0;
       R1 = DM(259, I5);
       COMP(F0, F1);
-      IF GE JUMP 0xbeb7a8;                   // -> wr_fs_else_2579.
+      IF GE JUMP 0xbeb663;                   // -> wr_fs_else_2600.
       R0 = DM(117, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeb7a4;                   // -> wr_fs_else_2580.
+      IF EQ JUMP 0xbeb65f;                   // -> wr_fs_else_2601.
       R0 = DM(32, I4);
       R1 = DM(55, I5);                  // the pool
       R0 = R0 AND R1;
       DM(236, I5) = R0;
       R0 = R0 - R0;                     // 0.0
-      I12 = 0xbeb78b;                        // return address - 1: wr_fs_ret_2581. - 1
-      JUMP 0xbf15c3;                         // -> wr_fs_sub_lrg.
-.GLOBAL wr_fs_ret_2581.;
-wr_fs_ret_2581.:
+      I12 = 0xbeb646;                        // return address - 1: wr_fs_ret_2602. - 1
+      JUMP 0xbf1440;                         // -> wr_fs_sub_lrg.
+.GLOBAL wr_fs_ret_2602.;
+wr_fs_ret_2602.:
       R1 = DM(236, I5);
       F0 = F1 * F0;
       R1 = DM(240, I5);
@@ -31299,45 +31211,45 @@ wr_fs_ret_2581.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 + F1;
       DM(5, I3) = R0;
-      JUMP 0xbeb7a8;                         // -> wr_fs_fi_2582.
-.GLOBAL wr_fs_else_2580.;
-wr_fs_else_2580.:
+      JUMP 0xbeb663;                         // -> wr_fs_fi_2603.
+.GLOBAL wr_fs_else_2601.;
+wr_fs_else_2601.:
       R0 = DM(52, I5);                  // 1.0
       DM(5, I3) = R0;
-.GLOBAL wr_fs_fi_2582.;
-wr_fs_fi_2582.:
-.GLOBAL wr_fs_else_2579.;
-wr_fs_else_2579.:
-      JUMP 0xbeb7fa;                         // -> wr_fs_fi_2583.
-.GLOBAL wr_fs_else_2577.;
-wr_fs_else_2577.:
+.GLOBAL wr_fs_fi_2603.;
+wr_fs_fi_2603.:
+.GLOBAL wr_fs_else_2600.;
+wr_fs_else_2600.:
+      JUMP 0xbeb6b5;                         // -> wr_fs_fi_2604.
+.GLOBAL wr_fs_else_2598.;
+wr_fs_else_2598.:
       R0 = DM(235, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbeb7fa;                   // -> wr_fs_else_2584.
+      IF LE JUMP 0xbeb6b5;                   // -> wr_fs_else_2605.
       R0 = R0 - R0;                     // 0.0
-      I12 = 0xbeb7b9;                        // return address - 1: wr_fs_ret_2585. - 1
-      JUMP 0xbf15c3;                         // -> wr_fs_sub_lrg.
-.GLOBAL wr_fs_ret_2585.;
-wr_fs_ret_2585.:
+      I12 = 0xbeb674;                        // return address - 1: wr_fs_ret_2606. - 1
+      JUMP 0xbf1440;                         // -> wr_fs_sub_lrg.
+.GLOBAL wr_fs_ret_2606.;
+wr_fs_ret_2606.:
       R1 = 0x3f7fbe77;                  // 0.9990000128746033
       F0 = F0 * F1;
       DM(242, I5) = R0;
       R1 = DM(259, I5);
       COMP(F0, F1);
-      IF GE JUMP 0xbeb7fa;                   // -> wr_fs_else_2586.
+      IF GE JUMP 0xbeb6b5;                   // -> wr_fs_else_2607.
       R0 = DM(117, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeb7f6;                   // -> wr_fs_else_2587.
+      IF EQ JUMP 0xbeb6b1;                   // -> wr_fs_else_2608.
       R0 = DM(32, I4);
       R1 = DM(55, I5);                  // the pool
       R0 = R0 AND R1;
       DM(236, I5) = R0;
       R0 = R0 - R0;                     // 0.0
-      I12 = 0xbeb7dd;                        // return address - 1: wr_fs_ret_2588. - 1
-      JUMP 0xbf15c3;                         // -> wr_fs_sub_lrg.
-.GLOBAL wr_fs_ret_2588.;
-wr_fs_ret_2588.:
+      I12 = 0xbeb698;                        // return address - 1: wr_fs_ret_2609. - 1
+      JUMP 0xbf1440;                         // -> wr_fs_sub_lrg.
+.GLOBAL wr_fs_ret_2609.;
+wr_fs_ret_2609.:
       R1 = DM(236, I5);
       F0 = F1 * F0;
       R1 = DM(240, I5);
@@ -31349,40 +31261,40 @@ wr_fs_ret_2588.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 + F1;
       DM(5, I3) = R0;
-      JUMP 0xbeb7fa;                         // -> wr_fs_fi_2589.
-.GLOBAL wr_fs_else_2587.;
-wr_fs_else_2587.:
+      JUMP 0xbeb6b5;                         // -> wr_fs_fi_2610.
+.GLOBAL wr_fs_else_2608.;
+wr_fs_else_2608.:
       R0 = DM(52, I5);                  // 1.0
       DM(5, I3) = R0;
-.GLOBAL wr_fs_fi_2589.;
-wr_fs_fi_2589.:
-.GLOBAL wr_fs_else_2586.;
-wr_fs_else_2586.:
-.GLOBAL wr_fs_else_2584.;
-wr_fs_else_2584.:
-.GLOBAL wr_fs_fi_2583.;
-wr_fs_fi_2583.:
-.GLOBAL wr_fs_else_2576.;
-wr_fs_else_2576.:
-.GLOBAL wr_fs_fi_2575.;
-wr_fs_fi_2575.:
+.GLOBAL wr_fs_fi_2610.;
+wr_fs_fi_2610.:
+.GLOBAL wr_fs_else_2607.;
+wr_fs_else_2607.:
+.GLOBAL wr_fs_else_2605.;
+wr_fs_else_2605.:
+.GLOBAL wr_fs_fi_2604.;
+wr_fs_fi_2604.:
+.GLOBAL wr_fs_else_2597.;
+wr_fs_else_2597.:
+.GLOBAL wr_fs_fi_2596.;
+wr_fs_fi_2596.:
       R0 = DM(5, I3);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbeb812;                   // -> wr_fs_else_2590.
+      IF LE JUMP 0xbeb6cd;                   // -> wr_fs_else_2611.
       R0 = DM(5, I3);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 - F1;
       DM(5, I3) = R0;
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GT JUMP 0xbeb812;                   // -> wr_fs_else_2591.
+      IF GT JUMP 0xbeb6cd;                   // -> wr_fs_else_2612.
       R0 = DM(52, I5);                  // 1.0
       DM(249, I5) = R0;
-.GLOBAL wr_fs_else_2591.;
-wr_fs_else_2591.:
-.GLOBAL wr_fs_else_2590.;
-wr_fs_else_2590.:
+.GLOBAL wr_fs_else_2612.;
+wr_fs_else_2612.:
+.GLOBAL wr_fs_else_2611.;
+wr_fs_else_2611.:
       R0 = DM(249, I5);
       DM(0, I0) = R0;
       R13 = DM(227, I5);
@@ -31396,10 +31308,14 @@ wr_fs_else_2590.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
+      R12 = DM(227, I5);
+      I4 = R12;
+      R12 = DM(263, I5);
+      I0 = R12;
       R0 = DM(129, I5);
       R0 = R0 - 1;
       DM(129, I5) = R0;
-      IF NE JUMP 0xbeb665;                   // -> wr_fs_loop_2559.
+      IF NE JUMP 0xbeb52a;                   // -> wr_fs_loop_2580.
       I12 = DM(0x2e6fcc);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_l_cdiv.;
@@ -31426,32 +31342,24 @@ wr_fs_rt_l_cdiv.:
       DM(128, I5) = R0;
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GT JUMP 0xbeb885;                   // -> wr_fs_else_2592.
+      IF GT JUMP 0xbeb74a;                   // -> wr_fs_else_2613.
       R0 = DM(128, I5);
       R1 = -0x40800000;                 // -1.0
       F0 = F0 * F1;
       DM(189, I5) = R0;
-      I12 = 0xbeb881;                        // return address - 1: wr_fs_ret_2593. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2593.;
-wr_fs_ret_2593.:
+      I12 = 0xbeb746;                        // return address - 1: wr_fs_ret_2614. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2614.;
+wr_fs_ret_2614.:
       DM(214, I5) = R0;
-.GLOBAL wr_fs_else_2592.;
-wr_fs_else_2592.:
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2594.;
-wr_fs_loop_2594.:
-      R12 = DM(227, I5);
-      I4 = R12;
-      R12 = DM(263, I5);
-      I0 = R12;
+.GLOBAL wr_fs_else_2613.;
+wr_fs_else_2613.:
+      I12 = 0xbeb74f;                        // return address - 1: wr_fs_ret_2615. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2615.;
+wr_fs_ret_2615.:
+.GLOBAL wr_fs_loop_2616.;
+wr_fs_loop_2616.:
       R0 = R0 - R0;                     // 0
       DM(146, I5) = R0;
       R0 = DM(0, I3);
@@ -31460,7 +31368,7 @@ wr_fs_loop_2594.:
       DM(0, I3) = R0;
       R0 = DM(117, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeb8e9;                   // -> wr_fs_else_2595.
+      IF EQ JUMP 0xbeb795;                   // -> wr_fs_else_2617.
       R0 = DM(32, I4);
       DM(217, I5) = R0;
       R0 = R0 - R0;                     // 0
@@ -31468,35 +31376,35 @@ wr_fs_loop_2594.:
       R0 = DM(217, I5);
       R1 = DM(62, I5);                  // 0.25
       COMP(F0, F1);
-      IF LE JUMP 0xbeb8d5;                   // -> wr_fs_else_2596.
+      IF LE JUMP 0xbeb781;                   // -> wr_fs_else_2618.
       R0 = DM(4, I3);
       R1 = DM(62, I5);                  // 0.25
       COMP(F0, F1);
-      IF GT JUMP 0xbeb8d5;                   // -> wr_fs_else_2597.
+      IF GT JUMP 0xbeb781;                   // -> wr_fs_else_2619.
       R0 = 0x1;
       DM(143, I5) = R0;
-.GLOBAL wr_fs_else_2597.;
-wr_fs_else_2597.:
-.GLOBAL wr_fs_else_2596.;
-wr_fs_else_2596.:
+.GLOBAL wr_fs_else_2619.;
+wr_fs_else_2619.:
+.GLOBAL wr_fs_else_2618.;
+wr_fs_else_2618.:
       R0 = DM(217, I5);
       DM(4, I3) = R0;
       R0 = DM(143, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeb8e9;                   // -> wr_fs_else_2598.
+      IF EQ JUMP 0xbeb795;                   // -> wr_fs_else_2620.
       R0 = R0 - R0;                     // 0.0
       DM(5, I3) = R0;
       R0 = 0x42800000;                  // 64.0
       DM(10, I3) = R0;
-.GLOBAL wr_fs_else_2598.;
-wr_fs_else_2598.:
-.GLOBAL wr_fs_else_2595.;
-wr_fs_else_2595.:
+.GLOBAL wr_fs_else_2620.;
+wr_fs_else_2620.:
+.GLOBAL wr_fs_else_2617.;
+wr_fs_else_2617.:
       R0 = R0 - R0;                     // 0
       DM(143, I5) = R0;
       R0 = DM(111, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeb918;                   // -> wr_fs_else_2599.
+      IF EQ JUMP 0xbeb7c4;                   // -> wr_fs_else_2621.
       R0 = DM(0, I4);
       DM(217, I5) = R0;
       R0 = R0 - R0;                     // 0
@@ -31504,81 +31412,81 @@ wr_fs_else_2595.:
       R0 = DM(217, I5);
       R1 = DM(62, I5);                  // 0.25
       COMP(F0, F1);
-      IF LE JUMP 0xbeb913;                   // -> wr_fs_else_2600.
+      IF LE JUMP 0xbeb7bf;                   // -> wr_fs_else_2622.
       R0 = DM(3, I3);
       R1 = DM(62, I5);                  // 0.25
       COMP(F0, F1);
-      IF GT JUMP 0xbeb913;                   // -> wr_fs_else_2601.
+      IF GT JUMP 0xbeb7bf;                   // -> wr_fs_else_2623.
       R0 = 0x1;
       DM(143, I5) = R0;
-.GLOBAL wr_fs_else_2601.;
-wr_fs_else_2601.:
-.GLOBAL wr_fs_else_2600.;
-wr_fs_else_2600.:
+.GLOBAL wr_fs_else_2623.;
+wr_fs_else_2623.:
+.GLOBAL wr_fs_else_2622.;
+wr_fs_else_2622.:
       R0 = DM(217, I5);
       DM(3, I3) = R0;
-.GLOBAL wr_fs_else_2599.;
-wr_fs_else_2599.:
+.GLOBAL wr_fs_else_2621.;
+wr_fs_else_2621.:
       R0 = DM(143, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeb964;                   // -> wr_fs_else_2602.
+      IF EQ JUMP 0xbeb810;                   // -> wr_fs_else_2624.
       R0 = DM(0, I3);
       R1 = 0x48bb8000;                  // 384000.0
       COMP(F0, F1);
-      IF GE JUMP 0xbeb92c;                   // -> wr_fs_else_2603.
+      IF GE JUMP 0xbeb7d8;                   // -> wr_fs_else_2625.
       R0 = DM(0, I3);
       DM(7, I3) = R0;
-.GLOBAL wr_fs_else_2603.;
-wr_fs_else_2603.:
+.GLOBAL wr_fs_else_2625.;
+wr_fs_else_2625.:
       R0 = R0 - R0;                     // 0.0
       DM(0, I3) = R0;
       R0 = DM(128, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbeb958;                   // -> wr_fs_else_2604.
+      IF LE JUMP 0xbeb804;                   // -> wr_fs_else_2626.
       R0 = DM(5, I3);
       R1 = DM(54, I5);                  // 0.5
       COMP(F0, F1);
-      IF GE JUMP 0xbeb944;                   // -> wr_fs_else_2605.
+      IF GE JUMP 0xbeb7f0;                   // -> wr_fs_else_2627.
       R0 = 0x1;
       DM(146, I5) = R0;
-.GLOBAL wr_fs_else_2605.;
-wr_fs_else_2605.:
+.GLOBAL wr_fs_else_2627.;
+wr_fs_else_2627.:
       R0 = DM(5, I3);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 + F1;
       DM(5, I3) = R0;
       R1 = DM(128, I5);
       COMP(F0, F1);
-      IF LT JUMP 0xbeb955;                   // -> wr_fs_else_2606.
+      IF LT JUMP 0xbeb801;                   // -> wr_fs_else_2628.
       R0 = R0 - R0;                     // 0.0
       DM(5, I3) = R0;
-.GLOBAL wr_fs_else_2606.;
-wr_fs_else_2606.:
-      JUMP 0xbeb961;                         // -> wr_fs_fi_2607.
-.GLOBAL wr_fs_else_2604.;
-wr_fs_else_2604.:
+.GLOBAL wr_fs_else_2628.;
+wr_fs_else_2628.:
+      JUMP 0xbeb80d;                         // -> wr_fs_fi_2629.
+.GLOBAL wr_fs_else_2626.;
+wr_fs_else_2626.:
       R0 = 0x1;
       DM(146, I5) = R0;
       R0 = DM(52, I5);                  // 1.0
       DM(10, I3) = R0;
-.GLOBAL wr_fs_fi_2607.;
-wr_fs_fi_2607.:
-      JUMP 0xbeb997;                         // -> wr_fs_fi_2608.
-.GLOBAL wr_fs_else_2602.;
-wr_fs_else_2602.:
+.GLOBAL wr_fs_fi_2629.;
+wr_fs_fi_2629.:
+      JUMP 0xbeb843;                         // -> wr_fs_fi_2630.
+.GLOBAL wr_fs_else_2624.;
+wr_fs_else_2624.:
       R0 = DM(128, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GE JUMP 0xbeb997;                   // -> wr_fs_else_2609.
+      IF GE JUMP 0xbeb843;                   // -> wr_fs_else_2631.
       R0 = DM(7, I3);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbeb997;                   // -> wr_fs_else_2610.
+      IF LE JUMP 0xbeb843;                   // -> wr_fs_else_2632.
       R0 = DM(10, I3);
       R1 = DM(189, I5);
       COMP(F0, F1);
-      IF GE JUMP 0xbeb997;                   // -> wr_fs_else_2611.
+      IF GE JUMP 0xbeb843;                   // -> wr_fs_else_2633.
       R0 = DM(0, I3);
       R1 = DM(7, I3);
       R2 = DM(10, I3);
@@ -31586,75 +31494,75 @@ wr_fs_else_2602.:
       R2 = DM(214, I5);
       F1 = F1 * F2;
       COMP(F0, F1);
-      IF LT JUMP 0xbeb997;                   // -> wr_fs_else_2612.
+      IF LT JUMP 0xbeb843;                   // -> wr_fs_else_2634.
       R0 = 0x1;
       DM(146, I5) = R0;
       R0 = DM(10, I3);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 + F1;
       DM(10, I3) = R0;
-.GLOBAL wr_fs_else_2612.;
-wr_fs_else_2612.:
-.GLOBAL wr_fs_else_2611.;
-wr_fs_else_2611.:
-.GLOBAL wr_fs_else_2610.;
-wr_fs_else_2610.:
-.GLOBAL wr_fs_else_2609.;
-wr_fs_else_2609.:
-.GLOBAL wr_fs_fi_2608.;
-wr_fs_fi_2608.:
+.GLOBAL wr_fs_else_2634.;
+wr_fs_else_2634.:
+.GLOBAL wr_fs_else_2633.;
+wr_fs_else_2633.:
+.GLOBAL wr_fs_else_2632.;
+wr_fs_else_2632.:
+.GLOBAL wr_fs_else_2631.;
+wr_fs_else_2631.:
+.GLOBAL wr_fs_fi_2630.;
+wr_fs_fi_2630.:
       R0 = DM(146, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeb9d7;                   // -> wr_fs_else_2613.
+      IF EQ JUMP 0xbeb883;                   // -> wr_fs_else_2635.
       R0 = DM(128, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbeb9b2;                   // -> wr_fs_else_2614.
+      IF LE JUMP 0xbeb85e;                   // -> wr_fs_else_2636.
       R0 = DM(7, I3);
       R1 = DM(128, I5);
       F0 = F0 * F1;
       DM(133, I5) = R0;
-      JUMP 0xbeb9bb;                         // -> wr_fs_fi_2615.
-.GLOBAL wr_fs_else_2614.;
-wr_fs_else_2614.:
+      JUMP 0xbeb867;                         // -> wr_fs_fi_2637.
+.GLOBAL wr_fs_else_2636.;
+wr_fs_else_2636.:
       R0 = DM(7, I3);
       R1 = DM(214, I5);
       F0 = F0 * F1;
       DM(133, I5) = R0;
-.GLOBAL wr_fs_fi_2615.;
-wr_fs_fi_2615.:
+.GLOBAL wr_fs_fi_2637.;
+wr_fs_fi_2637.:
       R0 = DM(259, I5);
       R1 = DM(133, I5);
       F0 = F0 * F1;
       DM(135, I5) = R0;
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF LE JUMP 0xbeb9d3;                   // -> wr_fs_else_2616.
+      IF LE JUMP 0xbeb87f;                   // -> wr_fs_else_2638.
       R0 = DM(135, I5);
       DM(6, I3) = R0;
-      JUMP 0xbeb9d7;                         // -> wr_fs_fi_2617.
-.GLOBAL wr_fs_else_2616.;
-wr_fs_else_2616.:
+      JUMP 0xbeb883;                         // -> wr_fs_fi_2639.
+.GLOBAL wr_fs_else_2638.;
+wr_fs_else_2638.:
       R0 = DM(52, I5);                  // 1.0
       DM(6, I3) = R0;
-.GLOBAL wr_fs_fi_2617.;
-wr_fs_fi_2617.:
-.GLOBAL wr_fs_else_2613.;
-wr_fs_else_2613.:
+.GLOBAL wr_fs_fi_2639.;
+wr_fs_fi_2639.:
+.GLOBAL wr_fs_else_2635.;
+wr_fs_else_2635.:
       R0 = R0 - R0;                     // 0.0
       DM(249, I5) = R0;
       R0 = DM(6, I3);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbeb9ee;                   // -> wr_fs_else_2618.
+      IF LE JUMP 0xbeb89a;                   // -> wr_fs_else_2640.
       R0 = DM(52, I5);                  // 1.0
       DM(249, I5) = R0;
       R0 = DM(6, I3);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 - F1;
       DM(6, I3) = R0;
-.GLOBAL wr_fs_else_2618.;
-wr_fs_else_2618.:
+.GLOBAL wr_fs_else_2640.;
+wr_fs_else_2640.:
       R0 = DM(249, I5);
       DM(0, I0) = R0;
       R13 = DM(227, I5);
@@ -31668,10 +31576,14 @@ wr_fs_else_2618.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
+      R12 = DM(227, I5);
+      I4 = R12;
+      R12 = DM(263, I5);
+      I0 = R12;
       R0 = DM(129, I5);
       R0 = R0 - 1;
       DM(129, I5) = R0;
-      IF NE JUMP 0xbeb89a;                   // -> wr_fs_loop_2594.
+      IF NE JUMP 0xbeb750;                   // -> wr_fs_loop_2616.
       I12 = DM(0x2e6fd0);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_l_dust.;
@@ -31680,18 +31592,18 @@ wr_fs_rt_l_dust.:
       R0 = DM(258, I5);
       R1 = 0x41400000;                  // 12.0
       F0 = F0 * F1;
-      I12 = 0xbeba2c;                        // return address - 1: wr_fs_ret_2619. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2619.;
-wr_fs_ret_2619.:
+      I12 = 0xbeb8e2;                        // return address - 1: wr_fs_ret_2641. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2641.;
+wr_fs_ret_2641.:
       R1 = DM(54, I5);                  // 0.5
       F0 = F1 * F0;
       DM(124, I5) = R0;
       R0 = 0x3d23d70a;                  // 0.03999999910593033
-      I12 = 0xbeba3c;                        // return address - 1: wr_fs_ret_2620. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2620.;
-wr_fs_ret_2620.:
+      I12 = 0xbeb8f2;                        // return address - 1: wr_fs_ret_2642. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2642.;
+wr_fs_ret_2642.:
       R1 = DM(60, I5);                  // 2.0833333110203966e-05
       F0 = F1 * F0;
       R1 = DM(52, I5);                  // 1.0
@@ -31699,17 +31611,17 @@ wr_fs_ret_2620.:
       DM(139, I5) = R0;
       R0 = DM(111, I5);
       R0 = PASS R0;
-      IF NE JUMP 0xbeba74;                   // -> wr_fs_else_2621.
+      IF NE JUMP 0xbeb92a;                   // -> wr_fs_else_2643.
       R0 = DM(124, I5);
       DM(204, I5) = R0;
       R1 = 0x3d23d70a;                  // 0.03999999910593033
       F0 = F0 * F1;
       R1 = 0x3a83126f;                  // 0.0010000000474974513
       F0 = F0 + F1;
-      I12 = 0xbeba62;                        // return address - 1: wr_fs_ret_2622. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2622.;
-wr_fs_ret_2622.:
+      I12 = 0xbeb918;                        // return address - 1: wr_fs_ret_2644. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2644.;
+wr_fs_ret_2644.:
       DM(216, I5) = R0;
       R0 = DM(259, I5);
       R1 = 0x3f733333;                  // 0.949999988079071
@@ -31717,32 +31629,24 @@ wr_fs_ret_2622.:
       R1 = DM(216, I5);
       F0 = F0 * F1;
       DM(122, I5) = R0;
-.GLOBAL wr_fs_else_2621.;
-wr_fs_else_2621.:
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2623.;
-wr_fs_loop_2623.:
-      R12 = DM(227, I5);
-      I4 = R12;
-      R12 = DM(263, I5);
-      I0 = R12;
+.GLOBAL wr_fs_else_2643.;
+wr_fs_else_2643.:
+      I12 = 0xbeb92f;                        // return address - 1: wr_fs_ret_2645. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2645.;
+wr_fs_ret_2645.:
+.GLOBAL wr_fs_loop_2646.;
+wr_fs_loop_2646.:
       R0 = DM(111, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbebacd;                   // -> wr_fs_else_2624.
+      IF EQ JUMP 0xbeb96a;                   // -> wr_fs_else_2647.
       R0 = DM(0, I4);
       R1 = 0x40c00000;                  // 6.0
       F0 = F0 * F1;
-      I12 = 0xbebaa5;                        // return address - 1: wr_fs_ret_2625. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2625.;
-wr_fs_ret_2625.:
+      I12 = 0xbeb942;                        // return address - 1: wr_fs_ret_2648. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2648.;
+wr_fs_ret_2648.:
       R1 = DM(124, I5);
       F0 = F1 * F0;
       DM(204, I5) = R0;
@@ -31750,10 +31654,10 @@ wr_fs_ret_2625.:
       F0 = F0 * F1;
       R1 = 0x3a83126f;                  // 0.0010000000474974513
       F0 = F0 + F1;
-      I12 = 0xbebabb;                        // return address - 1: wr_fs_ret_2626. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2626.;
-wr_fs_ret_2626.:
+      I12 = 0xbeb958;                        // return address - 1: wr_fs_ret_2649. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2649.;
+wr_fs_ret_2649.:
       DM(216, I5) = R0;
       R0 = DM(259, I5);
       R1 = 0x3f733333;                  // 0.949999988079071
@@ -31761,8 +31665,8 @@ wr_fs_ret_2626.:
       R1 = DM(216, I5);
       F0 = F0 * F1;
       DM(122, I5) = R0;
-.GLOBAL wr_fs_else_2624.;
-wr_fs_else_2624.:
+.GLOBAL wr_fs_else_2647.;
+wr_fs_else_2647.:
       R0 = R0 - R0;                     // 0.0
       DM(249, I5) = R0;
       R0 = DM(5, I3);
@@ -31771,7 +31675,7 @@ wr_fs_else_2624.:
       DM(5, I3) = R0;
       R0 = DM(117, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbebb05;                   // -> wr_fs_else_2627.
+      IF EQ JUMP 0xbeb9a2;                   // -> wr_fs_else_2650.
       R0 = DM(32, I4);
       DM(217, I5) = R0;
       R0 = R0 - R0;                     // 0
@@ -31779,37 +31683,37 @@ wr_fs_else_2624.:
       R0 = DM(217, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbebafd;                   // -> wr_fs_else_2628.
+      IF LE JUMP 0xbeb99a;                   // -> wr_fs_else_2651.
       R0 = DM(4, I3);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GT JUMP 0xbebafd;                   // -> wr_fs_else_2629.
+      IF GT JUMP 0xbeb99a;                   // -> wr_fs_else_2652.
       R0 = 0x1;
       DM(143, I5) = R0;
-.GLOBAL wr_fs_else_2629.;
-wr_fs_else_2629.:
-.GLOBAL wr_fs_else_2628.;
-wr_fs_else_2628.:
+.GLOBAL wr_fs_else_2652.;
+wr_fs_else_2652.:
+.GLOBAL wr_fs_else_2651.;
+wr_fs_else_2651.:
       R0 = DM(217, I5);
       DM(4, I3) = R0;
-      JUMP 0xbebb16;                         // -> wr_fs_fi_2630.
-.GLOBAL wr_fs_else_2627.;
-wr_fs_else_2627.:
+      JUMP 0xbeb9b3;                         // -> wr_fs_fi_2653.
+.GLOBAL wr_fs_else_2650.;
+wr_fs_else_2650.:
       R0 = R0 - R0;                     // 0
       DM(143, I5) = R0;
       R0 = DM(64, I4);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbebb16;                   // -> wr_fs_else_2631.
+      IF LE JUMP 0xbeb9b3;                   // -> wr_fs_else_2654.
       R0 = 0x1;
       DM(143, I5) = R0;
-.GLOBAL wr_fs_else_2631.;
-wr_fs_else_2631.:
-.GLOBAL wr_fs_fi_2630.;
-wr_fs_fi_2630.:
+.GLOBAL wr_fs_else_2654.;
+wr_fs_else_2654.:
+.GLOBAL wr_fs_fi_2653.;
+wr_fs_fi_2653.:
       R0 = DM(143, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbebb32;                   // -> wr_fs_else_2632.
+      IF EQ JUMP 0xbeb9cf;                   // -> wr_fs_else_2655.
       R0 = 0x40c00000;                  // 6.0
       R1 = DM(216, I5);
       F0 = F0 * F1;
@@ -31820,21 +31724,21 @@ wr_fs_fi_2630.:
       R1 = DM(5, I3);
       F0 = F1 + F0;
       DM(5, I3) = R0;
-.GLOBAL wr_fs_else_2632.;
-wr_fs_else_2632.:
+.GLOBAL wr_fs_else_2655.;
+wr_fs_else_2655.:
       R0 = DM(5, I3);
       R1 = 0x43c80000;                  // 400.0
       COMP(F0, F1);
-      IF LE JUMP 0xbebb40;                   // -> wr_fs_else_2633.
+      IF LE JUMP 0xbeb9dd;                   // -> wr_fs_else_2656.
       R0 = 0x43c80000;                  // 400.0
       DM(5, I3) = R0;
-.GLOBAL wr_fs_else_2633.;
-wr_fs_else_2633.:
+.GLOBAL wr_fs_else_2656.;
+wr_fs_else_2656.:
       R0 = R0 - R0;                     // 0.0
-      I12 = 0xbebb46;                        // return address - 1: wr_fs_ret_2634. - 1
-      JUMP 0xbf15c3;                         // -> wr_fs_sub_lrg.
-.GLOBAL wr_fs_ret_2634.;
-wr_fs_ret_2634.:
+      I12 = 0xbeb9e3;                        // return address - 1: wr_fs_ret_2657. - 1
+      JUMP 0xbf1440;                         // -> wr_fs_sub_lrg.
+.GLOBAL wr_fs_ret_2657.;
+wr_fs_ret_2657.:
       DM(242, I5) = R0;
       R1 = DM(52, I5);                  // 1.0
       R2 = DM(5, I3);
@@ -31844,12 +31748,12 @@ wr_fs_ret_2634.:
       R2 = DM(60, I5);                  // 2.0833333110203966e-05
       F1 = F1 * F2;
       COMP(F0, F1);
-      IF GE JUMP 0xbebb76;                   // -> wr_fs_else_2635.
+      IF GE JUMP 0xbeba13;                   // -> wr_fs_else_2658.
       R0 = R0 - R0;                     // 0.0
-      I12 = 0xbebb61;                        // return address - 1: wr_fs_ret_2636. - 1
-      JUMP 0xbf15c3;                         // -> wr_fs_sub_lrg.
-.GLOBAL wr_fs_ret_2636.;
-wr_fs_ret_2636.:
+      I12 = 0xbeb9fe;                        // return address - 1: wr_fs_ret_2659. - 1
+      JUMP 0xbf1440;                         // -> wr_fs_sub_lrg.
+.GLOBAL wr_fs_ret_2659.;
+wr_fs_ret_2659.:
       R1 = 0x3f400000;                  // 0.75
       F0 = F1 * F0;
       R1 = DM(62, I5);                  // 0.25
@@ -31859,8 +31763,8 @@ wr_fs_ret_2636.:
       R1 = DM(122, I5);
       F0 = F0 + F1;
       DM(5, I3) = R0;
-.GLOBAL wr_fs_else_2635.;
-wr_fs_else_2635.:
+.GLOBAL wr_fs_else_2658.;
+wr_fs_else_2658.:
       R0 = DM(249, I5);
       DM(0, I0) = R0;
       R13 = DM(227, I5);
@@ -31874,10 +31778,14 @@ wr_fs_else_2635.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
+      R12 = DM(227, I5);
+      I4 = R12;
+      R12 = DM(263, I5);
+      I0 = R12;
       R0 = DM(129, I5);
       R0 = R0 - 1;
       DM(129, I5) = R0;
-      IF NE JUMP 0xbeba89;                   // -> wr_fs_loop_2623.
+      IF NE JUMP 0xbeb930;                   // -> wr_fs_loop_2646.
       I12 = DM(0x2e6fd4);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_l_chaos.;
@@ -31886,10 +31794,10 @@ wr_fs_rt_l_chaos.:
       R0 = DM(259, I5);
       R1 = 0x4169999a;                  // 14.600000381469727
       F0 = F0 * F1;
-      I12 = 0xbebbb4;                        // return address - 1: wr_fs_ret_2637. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2637.;
-wr_fs_ret_2637.:
+      I12 = 0xbeba5b;                        // return address - 1: wr_fs_ret_2660. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2660.;
+wr_fs_ret_2660.:
       R1 = 0x3dcccccd;                  // 0.10000000149011612
       F0 = F1 * F0;
       R1 = DM(60, I5);                  // 2.0833333110203966e-05
@@ -31901,23 +31809,15 @@ wr_fs_ret_2637.:
       R1 = 0x4059999a;                  // 3.4000000953674316
       F0 = F1 + F0;
       DM(125, I5) = R0;
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2638.;
-wr_fs_loop_2638.:
-      R12 = DM(227, I5);
-      I4 = R12;
-      R12 = DM(263, I5);
-      I0 = R12;
+      I12 = 0xbeba7b;                        // return address - 1: wr_fs_ret_2661. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2661.;
+wr_fs_ret_2661.:
+.GLOBAL wr_fs_loop_2662.;
+wr_fs_loop_2662.:
       R0 = DM(111, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbebc1a;                   // -> wr_fs_else_2639.
+      IF EQ JUMP 0xbebaa8;                   // -> wr_fs_else_2663.
       R0 = DM(0, I4);
       DM(217, I5) = R0;
       R0 = R0 - R0;                     // 0
@@ -31925,22 +31825,22 @@ wr_fs_loop_2638.:
       R0 = DM(217, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbebc12;                   // -> wr_fs_else_2640.
+      IF LE JUMP 0xbebaa0;                   // -> wr_fs_else_2664.
       R0 = DM(3, I3);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GT JUMP 0xbebc12;                   // -> wr_fs_else_2641.
+      IF GT JUMP 0xbebaa0;                   // -> wr_fs_else_2665.
       R0 = 0x1;
       DM(143, I5) = R0;
-.GLOBAL wr_fs_else_2641.;
-wr_fs_else_2641.:
-.GLOBAL wr_fs_else_2640.;
-wr_fs_else_2640.:
+.GLOBAL wr_fs_else_2665.;
+wr_fs_else_2665.:
+.GLOBAL wr_fs_else_2664.;
+wr_fs_else_2664.:
       R0 = DM(217, I5);
       DM(3, I3) = R0;
-      JUMP 0xbebc82;                         // -> wr_fs_fi_2642.
-.GLOBAL wr_fs_else_2639.;
-wr_fs_else_2639.:
+      JUMP 0xbebb10;                         // -> wr_fs_fi_2666.
+.GLOBAL wr_fs_else_2663.;
+wr_fs_else_2663.:
       R0 = DM(0, I3);
       R1 = DM(124, I5);
       F0 = F0 + F1;
@@ -31950,144 +31850,144 @@ wr_fs_else_2639.:
       R0 = DM(0, I3);
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF LT JUMP 0xbebc82;                   // -> wr_fs_else_2643.
+      IF LT JUMP 0xbebb10;                   // -> wr_fs_else_2667.
       R0 = 0x1;
       DM(143, I5) = R0;
       R0 = DM(0, I3);
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF LT JUMP 0xbebc5c;                   // -> wr_fs_else_2644.
+      IF LT JUMP 0xbebaea;                   // -> wr_fs_else_2668.
       R0 = DM(0, I3);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 - F1;
       DM(0, I3) = R0;
       COMP(F0, F1);
-      IF LT JUMP 0xbebc59;                   // -> wr_fs_else_2645.
+      IF LT JUMP 0xbebae7;                   // -> wr_fs_else_2669.
       R0 = DM(0, I3);
       F15 = PASS F0;
       R12 = TRUNC F15;
       R14 = R14 - R14;                  // 0
       F14 = FLOAT R12 BY R14;
       COMP(F15, F14);
-      IF GE JUMP 0xbebc56;                   // -> wr_fs_else_2646.
+      IF GE JUMP 0xbebae4;                   // -> wr_fs_else_2670.
       R12 = DM(52, I5);                 // 1.0
       F14 = F14 - F12;
-.GLOBAL wr_fs_else_2646.;
-wr_fs_else_2646.:
+.GLOBAL wr_fs_else_2670.;
+wr_fs_else_2670.:
       F0 = F0 - F14;
       DM(0, I3) = R0;
-.GLOBAL wr_fs_else_2645.;
-wr_fs_else_2645.:
-      JUMP 0xbebc82;                         // -> wr_fs_fi_2647.
-.GLOBAL wr_fs_else_2644.;
-wr_fs_else_2644.:
+.GLOBAL wr_fs_else_2669.;
+wr_fs_else_2669.:
+      JUMP 0xbebb10;                         // -> wr_fs_fi_2671.
+.GLOBAL wr_fs_else_2668.;
+wr_fs_else_2668.:
       R0 = DM(0, I3);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GE JUMP 0xbebc82;                   // -> wr_fs_else_2648.
+      IF GE JUMP 0xbebb10;                   // -> wr_fs_else_2672.
       R0 = DM(0, I3);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 + F1;
       DM(0, I3) = R0;
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GE JUMP 0xbebc82;                   // -> wr_fs_else_2649.
+      IF GE JUMP 0xbebb10;                   // -> wr_fs_else_2673.
       R0 = DM(0, I3);
       F15 = PASS F0;
       R12 = TRUNC F15;
       R14 = R14 - R14;                  // 0
       F14 = FLOAT R12 BY R14;
       COMP(F15, F14);
-      IF GE JUMP 0xbebc7f;                   // -> wr_fs_else_2650.
+      IF GE JUMP 0xbebb0d;                   // -> wr_fs_else_2674.
       R12 = DM(52, I5);                 // 1.0
       F14 = F14 - F12;
-.GLOBAL wr_fs_else_2650.;
-wr_fs_else_2650.:
+.GLOBAL wr_fs_else_2674.;
+wr_fs_else_2674.:
       F0 = F0 - F14;
       DM(0, I3) = R0;
-.GLOBAL wr_fs_else_2649.;
-wr_fs_else_2649.:
-.GLOBAL wr_fs_else_2648.;
-wr_fs_else_2648.:
-.GLOBAL wr_fs_fi_2647.;
-wr_fs_fi_2647.:
-.GLOBAL wr_fs_else_2643.;
-wr_fs_else_2643.:
-.GLOBAL wr_fs_fi_2642.;
-wr_fs_fi_2642.:
+.GLOBAL wr_fs_else_2673.;
+wr_fs_else_2673.:
+.GLOBAL wr_fs_else_2672.;
+wr_fs_else_2672.:
+.GLOBAL wr_fs_fi_2671.;
+wr_fs_fi_2671.:
+.GLOBAL wr_fs_else_2667.;
+wr_fs_else_2667.:
+.GLOBAL wr_fs_fi_2666.;
+wr_fs_fi_2666.:
       R0 = DM(1, I3);
       R1 = 0x38d1b717;                  // 9.999999747378752e-05
       COMP(F0, F1);
-      IF LE JUMP 0xbebcaa;                   // -> wr_fs_else_2651.
+      IF LE JUMP 0xbebb38;                   // -> wr_fs_else_2675.
       R0 = DM(1, I3);
       R1 = 0x3f7ff972;                  // 0.9998999834060669
       COMP(F0, F1);
-      IF LT JUMP 0xbebca7;                   // -> wr_fs_else_2652.
+      IF LT JUMP 0xbebb35;                   // -> wr_fs_else_2676.
       R0 = R0 - R0;                     // 0.0
-      I12 = 0xbebc9a;                        // return address - 1: wr_fs_ret_2653. - 1
-      JUMP 0xbf15c3;                         // -> wr_fs_sub_lrg.
-.GLOBAL wr_fs_ret_2653.;
-wr_fs_ret_2653.:
+      I12 = 0xbebb28;                        // return address - 1: wr_fs_ret_2677. - 1
+      JUMP 0xbf1440;                         // -> wr_fs_sub_lrg.
+.GLOBAL wr_fs_ret_2677.;
+wr_fs_ret_2677.:
       R1 = 0x3f4ccccd;                  // 0.800000011920929
       F0 = F1 * F0;
       R1 = 0x3dcccccd;                  // 0.10000000149011612
       F0 = F1 + F0;
       DM(1, I3) = R0;
-.GLOBAL wr_fs_else_2652.;
-wr_fs_else_2652.:
-      JUMP 0xbebcbd;                         // -> wr_fs_fi_2654.
-.GLOBAL wr_fs_else_2651.;
-wr_fs_else_2651.:
+.GLOBAL wr_fs_else_2676.;
+wr_fs_else_2676.:
+      JUMP 0xbebb4b;                         // -> wr_fs_fi_2678.
+.GLOBAL wr_fs_else_2675.;
+wr_fs_else_2675.:
       R0 = R0 - R0;                     // 0.0
-      I12 = 0xbebcb0;                        // return address - 1: wr_fs_ret_2655. - 1
-      JUMP 0xbf15c3;                         // -> wr_fs_sub_lrg.
-.GLOBAL wr_fs_ret_2655.;
-wr_fs_ret_2655.:
+      I12 = 0xbebb3e;                        // return address - 1: wr_fs_ret_2679. - 1
+      JUMP 0xbf1440;                         // -> wr_fs_sub_lrg.
+.GLOBAL wr_fs_ret_2679.;
+wr_fs_ret_2679.:
       R1 = 0x3f4ccccd;                  // 0.800000011920929
       F0 = F1 * F0;
       R1 = 0x3dcccccd;                  // 0.10000000149011612
       F0 = F1 + F0;
       DM(1, I3) = R0;
-.GLOBAL wr_fs_fi_2654.;
-wr_fs_fi_2654.:
+.GLOBAL wr_fs_fi_2678.;
+wr_fs_fi_2678.:
       R0 = DM(143, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbebd11;                   // -> wr_fs_else_2656.
+      IF EQ JUMP 0xbebb9f;                   // -> wr_fs_else_2680.
       R0 = DM(117, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbebcdc;                   // -> wr_fs_else_2657.
+      IF EQ JUMP 0xbebb6a;                   // -> wr_fs_else_2681.
       R0 = DM(32, I4);
       R1 = 0x3e99999a;                  // 0.30000001192092896
       F0 = F0 * F1;
       R1 = DM(125, I5);
       F0 = F1 + F0;
       DM(134, I5) = R0;
-      JUMP 0xbebce2;                         // -> wr_fs_fi_2658.
-.GLOBAL wr_fs_else_2657.;
-wr_fs_else_2657.:
+      JUMP 0xbebb70;                         // -> wr_fs_fi_2682.
+.GLOBAL wr_fs_else_2681.;
+wr_fs_else_2681.:
       R0 = DM(125, I5);
       DM(134, I5) = R0;
-.GLOBAL wr_fs_fi_2658.;
-wr_fs_fi_2658.:
+.GLOBAL wr_fs_fi_2682.;
+wr_fs_fi_2682.:
       R0 = DM(134, I5);
       R1 = 0x40333333;                  // 2.799999952316284
       COMP(F0, F1);
-      IF GE JUMP 0xbebcf5;                   // -> wr_fs_else_2659.
+      IF GE JUMP 0xbebb83;                   // -> wr_fs_else_2683.
       R0 = 0x40333333;                  // 2.799999952316284
       DM(134, I5) = R0;
-      JUMP 0xbebd03;                         // -> wr_fs_fi_2660.
-.GLOBAL wr_fs_else_2659.;
-wr_fs_else_2659.:
+      JUMP 0xbebb91;                         // -> wr_fs_fi_2684.
+.GLOBAL wr_fs_else_2683.;
+wr_fs_else_2683.:
       R0 = DM(134, I5);
       R1 = DM(63, I5);                  // 4.0
       COMP(F0, F1);
-      IF LE JUMP 0xbebd03;                   // -> wr_fs_else_2661.
+      IF LE JUMP 0xbebb91;                   // -> wr_fs_else_2685.
       R0 = DM(63, I5);                  // 4.0
       DM(134, I5) = R0;
-.GLOBAL wr_fs_else_2661.;
-wr_fs_else_2661.:
-.GLOBAL wr_fs_fi_2660.;
-wr_fs_fi_2660.:
+.GLOBAL wr_fs_else_2685.;
+wr_fs_else_2685.:
+.GLOBAL wr_fs_fi_2684.;
+wr_fs_fi_2684.:
       R0 = DM(134, I5);
       R1 = DM(1, I3);
       F0 = F0 * F1;
@@ -32096,8 +31996,8 @@ wr_fs_fi_2660.:
       F1 = F1 - F2;
       F0 = F0 * F1;
       DM(1, I3) = R0;
-.GLOBAL wr_fs_else_2656.;
-wr_fs_else_2656.:
+.GLOBAL wr_fs_else_2680.;
+wr_fs_else_2680.:
       R0 = DM(1, I3);
       R1 = DM(59, I5);                  // 2.0
       F0 = F0 * F1;
@@ -32115,10 +32015,14 @@ wr_fs_else_2656.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
+      R12 = DM(227, I5);
+      I4 = R12;
+      R12 = DM(263, I5);
+      I0 = R12;
       R0 = DM(129, I5);
       R0 = R0 - 1;
       DM(129, I5) = R0;
-      IF NE JUMP 0xbebbe4;                   // -> wr_fs_loop_2638.
+      IF NE JUMP 0xbeba7c;                   // -> wr_fs_loop_2662.
       I12 = DM(0x2e6fd8);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_l_crush.;
@@ -32129,67 +32033,59 @@ wr_fs_rt_l_crush.:
       F0 = F0 * F1;
       R1 = 0x41800000;                  // 16.0
       F0 = F1 - F0;
-      I12 = 0xbebd59;                        // return address - 1: wr_fs_ret_2662. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2662.;
-wr_fs_ret_2662.:
+      I12 = 0xbebbf1;                        // return address - 1: wr_fs_ret_2686. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2686.;
+wr_fs_ret_2686.:
       R1 = DM(54, I5);                  // 0.5
       F0 = F1 * F0;
       DM(124, I5) = R0;
-      I12 = 0xbebd66;                        // return address - 1: wr_fs_ret_2663. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2663.;
-wr_fs_ret_2663.:
+      I12 = 0xbebbfe;                        // return address - 1: wr_fs_ret_2687. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2687.;
+wr_fs_ret_2687.:
       DM(205, I5) = R0;
       R0 = DM(259, I5);
       R1 = 0x40c00000;                  // 6.0
       F0 = F0 * F1;
-      I12 = 0xbebd76;                        // return address - 1: wr_fs_ret_2664. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2664.;
-wr_fs_ret_2664.:
+      I12 = 0xbebc0e;                        // return address - 1: wr_fs_ret_2688. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2688.;
+wr_fs_ret_2688.:
       DM(125, I5) = R0;
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2665.;
-wr_fs_loop_2665.:
-      R12 = DM(227, I5);
-      I4 = R12;
-      R12 = DM(263, I5);
-      I0 = R12;
+      I12 = 0xbebc17;                        // return address - 1: wr_fs_ret_2689. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2689.;
+wr_fs_ret_2689.:
+.GLOBAL wr_fs_loop_2690.;
+wr_fs_loop_2690.:
       R0 = DM(117, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbebdb7;                   // -> wr_fs_else_2666.
+      IF EQ JUMP 0xbebc36;                   // -> wr_fs_else_2691.
       R0 = DM(32, I4);
       R1 = 0x40400000;                  // 3.0
       F0 = F0 * F1;
-      I12 = 0xbebdab;                        // return address - 1: wr_fs_ret_2667. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2667.;
-wr_fs_ret_2667.:
+      I12 = 0xbebc2a;                        // return address - 1: wr_fs_ret_2692. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2692.;
+wr_fs_ret_2692.:
       R1 = DM(125, I5);
       F0 = F1 * F0;
       DM(153, I5) = R0;
-      JUMP 0xbebdbd;                         // -> wr_fs_fi_2668.
-.GLOBAL wr_fs_else_2666.;
-wr_fs_else_2666.:
+      JUMP 0xbebc3c;                         // -> wr_fs_fi_2693.
+.GLOBAL wr_fs_else_2691.;
+wr_fs_else_2691.:
       R0 = DM(125, I5);
       DM(153, I5) = R0;
-.GLOBAL wr_fs_fi_2668.;
-wr_fs_fi_2668.:
+.GLOBAL wr_fs_fi_2693.;
+wr_fs_fi_2693.:
       R0 = DM(0, I3);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 + F1;
       DM(0, I3) = R0;
       R1 = DM(153, I5);
       COMP(F0, F1);
-      IF LT JUMP 0xbebdf1;                   // -> wr_fs_else_2669.
+      IF LT JUMP 0xbebc70;                   // -> wr_fs_else_2694.
       R0 = R0 - R0;                     // 0.0
       DM(0, I3) = R0;
       R0 = DM(0, I4);
@@ -32202,18 +32098,18 @@ wr_fs_fi_2668.:
       R14 = R14 - R14;                  // 0
       F14 = FLOAT R12 BY R14;
       COMP(F15, F14);
-      IF GE JUMP 0xbebde5;                   // -> wr_fs_else_2670.
+      IF GE JUMP 0xbebc64;                   // -> wr_fs_else_2695.
       R12 = DM(52, I5);                 // 1.0
       F14 = F14 - F12;
-.GLOBAL wr_fs_else_2670.;
-wr_fs_else_2670.:
+.GLOBAL wr_fs_else_2695.;
+wr_fs_else_2695.:
       DM(241, I5) = R14;
       R0 = DM(241, I5);
       R1 = DM(205, I5);
       F0 = F0 * F1;
       DM(7, I3) = R0;
-.GLOBAL wr_fs_else_2669.;
-wr_fs_else_2669.:
+.GLOBAL wr_fs_else_2694.;
+wr_fs_else_2694.:
       R0 = DM(7, I3);
       DM(0, I0) = R0;
       R13 = DM(227, I5);
@@ -32227,62 +32123,58 @@ wr_fs_else_2669.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
+      R12 = DM(227, I5);
+      I4 = R12;
+      R12 = DM(263, I5);
+      I0 = R12;
       R0 = DM(129, I5);
       R0 = R0 - 1;
       DM(129, I5) = R0;
-      IF NE JUMP 0xbebd8f;                   // -> wr_fs_loop_2665.
+      IF NE JUMP 0xbebc18;                   // -> wr_fs_loop_2690.
       I12 = DM(0x2e6fdc);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_l_vca.;
 wr_fs_rt_l_vca.:
       DM(0x2e6fe0) = I12;
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2671.;
-wr_fs_loop_2671.:
-      R12 = DM(227, I5);
-      I4 = R12;
-      R12 = DM(263, I5);
-      I0 = R12;
+      I12 = 0xbebcb0;                        // return address - 1: wr_fs_ret_2696. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2696.;
+wr_fs_ret_2696.:
+.GLOBAL wr_fs_loop_2697.;
+wr_fs_loop_2697.:
       R0 = DM(117, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbebe54;                   // -> wr_fs_else_2672.
+      IF EQ JUMP 0xbebcc4;                   // -> wr_fs_else_2698.
       R0 = DM(258, I5);
       R1 = DM(32, I4);
       F0 = F0 + F1;
       DM(149, I5) = R0;
-      JUMP 0xbebe5a;                         // -> wr_fs_fi_2673.
-.GLOBAL wr_fs_else_2672.;
-wr_fs_else_2672.:
+      JUMP 0xbebcca;                         // -> wr_fs_fi_2699.
+.GLOBAL wr_fs_else_2698.;
+wr_fs_else_2698.:
       R0 = DM(258, I5);
       DM(149, I5) = R0;
-.GLOBAL wr_fs_fi_2673.;
-wr_fs_fi_2673.:
+.GLOBAL wr_fs_fi_2699.;
+wr_fs_fi_2699.:
       R0 = DM(149, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GE JUMP 0xbebe69;                   // -> wr_fs_else_2674.
+      IF GE JUMP 0xbebcd9;                   // -> wr_fs_else_2700.
       R0 = R0 - R0;                     // 0.0
       DM(149, I5) = R0;
-      JUMP 0xbebe77;                         // -> wr_fs_fi_2675.
-.GLOBAL wr_fs_else_2674.;
-wr_fs_else_2674.:
+      JUMP 0xbebce7;                         // -> wr_fs_fi_2701.
+.GLOBAL wr_fs_else_2700.;
+wr_fs_else_2700.:
       R0 = DM(149, I5);
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF LE JUMP 0xbebe77;                   // -> wr_fs_else_2676.
+      IF LE JUMP 0xbebce7;                   // -> wr_fs_else_2702.
       R0 = DM(52, I5);                  // 1.0
       DM(149, I5) = R0;
-.GLOBAL wr_fs_else_2676.;
-wr_fs_else_2676.:
-.GLOBAL wr_fs_fi_2675.;
-wr_fs_fi_2675.:
+.GLOBAL wr_fs_else_2702.;
+wr_fs_else_2702.:
+.GLOBAL wr_fs_fi_2701.;
+wr_fs_fi_2701.:
       R0 = DM(149, I5);
       R1 = DM(149, I5);
       F0 = F0 * F1;
@@ -32297,18 +32189,18 @@ wr_fs_fi_2675.:
       DM(149, I5) = R0;
       R0 = DM(111, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbebea4;                   // -> wr_fs_else_2677.
+      IF EQ JUMP 0xbebd14;                   // -> wr_fs_else_2703.
       R0 = DM(0, I4);
       R1 = DM(149, I5);
       F0 = F0 * F1;
       DM(0, I0) = R0;
-      JUMP 0xbebea9;                         // -> wr_fs_fi_2678.
-.GLOBAL wr_fs_else_2677.;
-wr_fs_else_2677.:
+      JUMP 0xbebd19;                         // -> wr_fs_fi_2704.
+.GLOBAL wr_fs_else_2703.;
+wr_fs_else_2703.:
       R0 = DM(149, I5);
       DM(0, I0) = R0;
-.GLOBAL wr_fs_fi_2678.;
-wr_fs_fi_2678.:
+.GLOBAL wr_fs_fi_2704.;
+wr_fs_fi_2704.:
       R13 = DM(227, I5);
       R12 = 0x4;
       R13 = R12 + R13;
@@ -32320,10 +32212,14 @@ wr_fs_fi_2678.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
+      R12 = DM(227, I5);
+      I4 = R12;
+      R12 = DM(263, I5);
+      I0 = R12;
       R0 = DM(129, I5);
       R0 = R0 - 1;
       DM(129, I5) = R0;
-      IF NE JUMP 0xbebe37;                   // -> wr_fs_loop_2671.
+      IF NE JUMP 0xbebcb1;                   // -> wr_fs_loop_2697.
       I12 = DM(0x2e6fe0);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_l_env.;
@@ -32332,149 +32228,141 @@ wr_fs_rt_l_env.:
       R0 = DM(258, I5);
       R1 = 0x41600000;                  // 14.0
       F0 = F0 * F1;
-      I12 = 0xbebee2;                        // return address - 1: wr_fs_ret_2679. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2679.;
-wr_fs_ret_2679.:
+      I12 = 0xbebd5c;                        // return address - 1: wr_fs_ret_2705. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2705.;
+wr_fs_ret_2705.:
       R1 = 0x3a03126f;                  // 0.0005000000237487257
       F0 = F1 * F0;
       DM(257, I5) = R0;
       R1 = 0x3727c5ac;                  // 9.999999747378752e-06
       COMP(F0, F1);
-      IF GT JUMP 0xbebef8;                   // -> wr_fs_else_2680.
+      IF GT JUMP 0xbebd72;                   // -> wr_fs_else_2706.
       R0 = 0x3727c5ac;                  // 9.999999747378752e-06
       DM(257, I5) = R0;
-.GLOBAL wr_fs_else_2680.;
-wr_fs_else_2680.:
+.GLOBAL wr_fs_else_2706.;
+wr_fs_else_2706.:
       R0 = DM(257, I5);
-      I12 = 0xbebf00;                        // return address - 1: wr_fs_ret_2681. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2681.;
-wr_fs_ret_2681.:
+      I12 = 0xbebd7a;                        // return address - 1: wr_fs_ret_2707. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2707.;
+wr_fs_ret_2707.:
       R1 = -0x48513cc2;                 // -2.0833333110203966e-05
       F0 = F1 * F0;
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
-      I12 = 0xbebf0f;                        // return address - 1: wr_fs_ret_2682. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2682.;
-wr_fs_ret_2682.:
+      I12 = 0xbebd89;                        // return address - 1: wr_fs_ret_2708. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2708.;
+wr_fs_ret_2708.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F1 - F0;
       DM(169, I5) = R0;
       R0 = DM(259, I5);
       R1 = 0x41600000;                  // 14.0
       F0 = F0 * F1;
-      I12 = 0xbebf23;                        // return address - 1: wr_fs_ret_2683. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2683.;
-wr_fs_ret_2683.:
+      I12 = 0xbebd9d;                        // return address - 1: wr_fs_ret_2709. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2709.;
+wr_fs_ret_2709.:
       R1 = 0x3a03126f;                  // 0.0005000000237487257
       F0 = F1 * F0;
       DM(257, I5) = R0;
       R1 = 0x3727c5ac;                  // 9.999999747378752e-06
       COMP(F0, F1);
-      IF GT JUMP 0xbebf39;                   // -> wr_fs_else_2684.
+      IF GT JUMP 0xbebdb3;                   // -> wr_fs_else_2710.
       R0 = 0x3727c5ac;                  // 9.999999747378752e-06
       DM(257, I5) = R0;
-.GLOBAL wr_fs_else_2684.;
-wr_fs_else_2684.:
+.GLOBAL wr_fs_else_2710.;
+wr_fs_else_2710.:
       R0 = DM(257, I5);
-      I12 = 0xbebf41;                        // return address - 1: wr_fs_ret_2685. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2685.;
-wr_fs_ret_2685.:
+      I12 = 0xbebdbb;                        // return address - 1: wr_fs_ret_2711. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2711.;
+wr_fs_ret_2711.:
       R1 = -0x48513cc2;                 // -2.0833333110203966e-05
       F0 = F1 * F0;
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
-      I12 = 0xbebf50;                        // return address - 1: wr_fs_ret_2686. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2686.;
-wr_fs_ret_2686.:
+      I12 = 0xbebdca;                        // return address - 1: wr_fs_ret_2712. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2712.;
+wr_fs_ret_2712.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F1 - F0;
       DM(163, I5) = R0;
       R0 = DM(1, I3);
       R1 = DM(1, I3);
       COMP(F0, F1);
-      IF EQ JUMP 0xbebf63;                   // -> wr_fs_else_2687.
+      IF EQ JUMP 0xbebddd;                   // -> wr_fs_else_2713.
       R0 = R0 - R0;                     // 0.0
       DM(1, I3) = R0;
-.GLOBAL wr_fs_else_2687.;
-wr_fs_else_2687.:
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2688.;
-wr_fs_loop_2688.:
-      R12 = DM(227, I5);
-      I4 = R12;
-      R12 = DM(263, I5);
-      I0 = R12;
+.GLOBAL wr_fs_else_2713.;
+wr_fs_else_2713.:
+      I12 = 0xbebde2;                        // return address - 1: wr_fs_ret_2714. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2714.;
+wr_fs_ret_2714.:
+.GLOBAL wr_fs_loop_2715.;
+wr_fs_loop_2715.:
       R0 = DM(117, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbebf9e;                   // -> wr_fs_else_2689.
+      IF EQ JUMP 0xbebdff;                   // -> wr_fs_else_2716.
       R0 = DM(32, I4);
       R1 = -0x40800000;                 // -1.0
       F0 = F0 * F1;
       R1 = DM(63, I5);                  // 4.0
       F0 = F0 * F1;
-      I12 = 0xbebf97;                        // return address - 1: wr_fs_ret_2690. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2690.;
-wr_fs_ret_2690.:
+      I12 = 0xbebdf8;                        // return address - 1: wr_fs_ret_2717. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2717.;
+wr_fs_ret_2717.:
       DM(222, I5) = R0;
-      JUMP 0xbebfa3;                         // -> wr_fs_fi_2691.
-.GLOBAL wr_fs_else_2689.;
-wr_fs_else_2689.:
+      JUMP 0xbebe04;                         // -> wr_fs_fi_2718.
+.GLOBAL wr_fs_else_2716.;
+wr_fs_else_2716.:
       R0 = DM(52, I5);                  // 1.0
       DM(222, I5) = R0;
-.GLOBAL wr_fs_fi_2691.;
-wr_fs_fi_2691.:
+.GLOBAL wr_fs_fi_2718.;
+wr_fs_fi_2718.:
       R0 = DM(111, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbebfb2;                   // -> wr_fs_else_2692.
+      IF EQ JUMP 0xbebe13;                   // -> wr_fs_else_2719.
       R0 = DM(0, I4);
       DM(150, I5) = R0;
-      JUMP 0xbebfb7;                         // -> wr_fs_fi_2693.
-.GLOBAL wr_fs_else_2692.;
-wr_fs_else_2692.:
+      JUMP 0xbebe18;                         // -> wr_fs_fi_2720.
+.GLOBAL wr_fs_else_2719.;
+wr_fs_else_2719.:
       R0 = DM(6, I2);
       DM(150, I5) = R0;
-.GLOBAL wr_fs_fi_2693.;
-wr_fs_fi_2693.:
+.GLOBAL wr_fs_fi_2720.;
+wr_fs_fi_2720.:
       R0 = DM(150, I5);
       R1 = DM(54, I5);                  // 0.5
       COMP(F0, F1);
-      IF LE JUMP 0xbec001;                   // -> wr_fs_else_2694.
+      IF LE JUMP 0xbebe62;                   // -> wr_fs_else_2721.
       R0 = DM(169, I5);
       R1 = DM(222, I5);
       F0 = F0 * F1;
       DM(165, I5) = R0;
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GE JUMP 0xbebfd6;                   // -> wr_fs_else_2695.
+      IF GE JUMP 0xbebe37;                   // -> wr_fs_else_2722.
       R0 = R0 - R0;                     // 0.0
       DM(165, I5) = R0;
-      JUMP 0xbebfe4;                         // -> wr_fs_fi_2696.
-.GLOBAL wr_fs_else_2695.;
-wr_fs_else_2695.:
+      JUMP 0xbebe45;                         // -> wr_fs_fi_2723.
+.GLOBAL wr_fs_else_2722.;
+wr_fs_else_2722.:
       R0 = DM(165, I5);
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF LE JUMP 0xbebfe4;                   // -> wr_fs_else_2697.
+      IF LE JUMP 0xbebe45;                   // -> wr_fs_else_2724.
       R0 = DM(52, I5);                  // 1.0
       DM(165, I5) = R0;
-.GLOBAL wr_fs_else_2697.;
-wr_fs_else_2697.:
-.GLOBAL wr_fs_fi_2696.;
-wr_fs_fi_2696.:
+.GLOBAL wr_fs_else_2724.;
+wr_fs_else_2724.:
+.GLOBAL wr_fs_fi_2723.;
+wr_fs_fi_2723.:
       R0 = 0x3fa00000;                  // 1.25
       R1 = DM(1, I3);
       F0 = F0 - F1;
@@ -32485,44 +32373,44 @@ wr_fs_fi_2696.:
       DM(1, I3) = R0;
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF LE JUMP 0xbebffe;                   // -> wr_fs_else_2698.
+      IF LE JUMP 0xbebe5f;                   // -> wr_fs_else_2725.
       R0 = DM(52, I5);                  // 1.0
       DM(1, I3) = R0;
-.GLOBAL wr_fs_else_2698.;
-wr_fs_else_2698.:
-      JUMP 0xbec031;                         // -> wr_fs_fi_2699.
-.GLOBAL wr_fs_else_2694.;
-wr_fs_else_2694.:
+.GLOBAL wr_fs_else_2725.;
+wr_fs_else_2725.:
+      JUMP 0xbebe92;                         // -> wr_fs_fi_2726.
+.GLOBAL wr_fs_else_2721.;
+wr_fs_else_2721.:
       R0 = DM(163, I5);
       R1 = DM(222, I5);
       F0 = F0 * F1;
       DM(165, I5) = R0;
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GE JUMP 0xbec017;                   // -> wr_fs_else_2700.
+      IF GE JUMP 0xbebe78;                   // -> wr_fs_else_2727.
       R0 = R0 - R0;                     // 0.0
       DM(165, I5) = R0;
-      JUMP 0xbec025;                         // -> wr_fs_fi_2701.
-.GLOBAL wr_fs_else_2700.;
-wr_fs_else_2700.:
+      JUMP 0xbebe86;                         // -> wr_fs_fi_2728.
+.GLOBAL wr_fs_else_2727.;
+wr_fs_else_2727.:
       R0 = DM(165, I5);
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF LE JUMP 0xbec025;                   // -> wr_fs_else_2702.
+      IF LE JUMP 0xbebe86;                   // -> wr_fs_else_2729.
       R0 = DM(52, I5);                  // 1.0
       DM(165, I5) = R0;
-.GLOBAL wr_fs_else_2702.;
-wr_fs_else_2702.:
-.GLOBAL wr_fs_fi_2701.;
-wr_fs_fi_2701.:
+.GLOBAL wr_fs_else_2729.;
+wr_fs_else_2729.:
+.GLOBAL wr_fs_fi_2728.;
+wr_fs_fi_2728.:
       R0 = DM(1, I3);
       R1 = DM(165, I5);
       F0 = F0 * F1;
       R1 = DM(1, I3);
       F0 = F1 - F0;
       DM(1, I3) = R0;
-.GLOBAL wr_fs_fi_2699.;
-wr_fs_fi_2699.:
+.GLOBAL wr_fs_fi_2726.;
+wr_fs_fi_2726.:
       R0 = DM(1, I3);
       DM(0, I0) = R0;
       R13 = DM(227, I5);
@@ -32536,10 +32424,14 @@ wr_fs_fi_2699.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
+      R12 = DM(227, I5);
+      I4 = R12;
+      R12 = DM(263, I5);
+      I0 = R12;
       R0 = DM(129, I5);
       R0 = R0 - 1;
       DM(129, I5) = R0;
-      IF NE JUMP 0xbebf78;                   // -> wr_fs_loop_2688.
+      IF NE JUMP 0xbebde3;                   // -> wr_fs_loop_2715.
       I12 = DM(0x2e6fe4);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_l_lissa.;
@@ -32548,10 +32440,10 @@ wr_fs_rt_l_lissa.:
       R0 = DM(258, I5);
       R1 = 0x41880000;                  // 17.0
       F0 = F0 * F1;
-      I12 = 0xbec06e;                        // return address - 1: wr_fs_ret_2703. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2703.;
-wr_fs_ret_2703.:
+      I12 = 0xbebed9;                        // return address - 1: wr_fs_ret_2730. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2730.;
+wr_fs_ret_2730.:
       R1 = 0x3ca3d70a;                  // 0.019999999552965164
       F0 = F1 * F0;
       R1 = DM(60, I5);                  // 2.0833333110203966e-05
@@ -32576,109 +32468,101 @@ wr_fs_ret_2703.:
       I1 = R0;
       R0 = DM(0, I1);
       DM(177, I5) = R0;
-      R0 = 0x2e69a0;
-      DM(227, I5) = R0;
-      R0 = DM(261, I5);
-      DM(263, I5) = R0;
-      R0 = R0 - R0;                     // 0
-      DM(158, I5) = R0;
-      R0 = 0x20;
-      DM(129, I5) = R0;
-.GLOBAL wr_fs_loop_2704.;
-wr_fs_loop_2704.:
-      R12 = DM(227, I5);
-      I4 = R12;
-      R12 = DM(263, I5);
-      I0 = R12;
+      I12 = 0xbebf13;                        // return address - 1: wr_fs_ret_2731. - 1
+      JUMP 0xbf141f;                         // -> wr_fs_sub_l_sinit.
+.GLOBAL wr_fs_ret_2731.;
+wr_fs_ret_2731.:
+.GLOBAL wr_fs_loop_2732.;
+wr_fs_loop_2732.:
       R0 = DM(111, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbec0e3;                   // -> wr_fs_else_2705.
+      IF EQ JUMP 0xbebf35;                   // -> wr_fs_else_2733.
       R0 = DM(0, I4);
       R1 = 0x40a00000;                  // 5.0
       F0 = F0 * F1;
-      I12 = 0xbec0d4;                        // return address - 1: wr_fs_ret_2706. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2706.;
-wr_fs_ret_2706.:
+      I12 = 0xbebf26;                        // return address - 1: wr_fs_ret_2734. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2734.;
+wr_fs_ret_2734.:
       R1 = DM(124, I5);
       F0 = F1 * F0;
       R1 = DM(0, I3);
       F0 = F1 + F0;
       DM(0, I3) = R0;
-      JUMP 0xbec0eb;                         // -> wr_fs_fi_2707.
-.GLOBAL wr_fs_else_2705.;
-wr_fs_else_2705.:
+      JUMP 0xbebf3d;                         // -> wr_fs_fi_2735.
+.GLOBAL wr_fs_else_2733.;
+wr_fs_else_2733.:
       R0 = DM(0, I3);
       R1 = DM(124, I5);
       F0 = F0 + F1;
       DM(0, I3) = R0;
-.GLOBAL wr_fs_fi_2707.;
-wr_fs_fi_2707.:
+.GLOBAL wr_fs_fi_2735.;
+wr_fs_fi_2735.:
       R0 = DM(0, I3);
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF LT JUMP 0xbec114;                   // -> wr_fs_else_2708.
+      IF LT JUMP 0xbebf66;                   // -> wr_fs_else_2736.
       R0 = DM(0, I3);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 - F1;
       DM(0, I3) = R0;
       COMP(F0, F1);
-      IF LT JUMP 0xbec111;                   // -> wr_fs_else_2709.
+      IF LT JUMP 0xbebf63;                   // -> wr_fs_else_2737.
       R0 = DM(0, I3);
       F15 = PASS F0;
       R12 = TRUNC F15;
       R14 = R14 - R14;                  // 0
       F14 = FLOAT R12 BY R14;
       COMP(F15, F14);
-      IF GE JUMP 0xbec10e;                   // -> wr_fs_else_2710.
+      IF GE JUMP 0xbebf60;                   // -> wr_fs_else_2738.
       R12 = DM(52, I5);                 // 1.0
       F14 = F14 - F12;
-.GLOBAL wr_fs_else_2710.;
-wr_fs_else_2710.:
+.GLOBAL wr_fs_else_2738.;
+wr_fs_else_2738.:
       F0 = F0 - F14;
       DM(0, I3) = R0;
-.GLOBAL wr_fs_else_2709.;
-wr_fs_else_2709.:
-      JUMP 0xbec13a;                         // -> wr_fs_fi_2711.
-.GLOBAL wr_fs_else_2708.;
-wr_fs_else_2708.:
+.GLOBAL wr_fs_else_2737.;
+wr_fs_else_2737.:
+      JUMP 0xbebf8c;                         // -> wr_fs_fi_2739.
+.GLOBAL wr_fs_else_2736.;
+wr_fs_else_2736.:
       R0 = DM(0, I3);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GE JUMP 0xbec13a;                   // -> wr_fs_else_2712.
+      IF GE JUMP 0xbebf8c;                   // -> wr_fs_else_2740.
       R0 = DM(0, I3);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 + F1;
       DM(0, I3) = R0;
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GE JUMP 0xbec13a;                   // -> wr_fs_else_2713.
+      IF GE JUMP 0xbebf8c;                   // -> wr_fs_else_2741.
       R0 = DM(0, I3);
       F15 = PASS F0;
       R12 = TRUNC F15;
       R14 = R14 - R14;                  // 0
       F14 = FLOAT R12 BY R14;
       COMP(F15, F14);
-      IF GE JUMP 0xbec137;                   // -> wr_fs_else_2714.
+      IF GE JUMP 0xbebf89;                   // -> wr_fs_else_2742.
       R12 = DM(52, I5);                 // 1.0
       F14 = F14 - F12;
-.GLOBAL wr_fs_else_2714.;
-wr_fs_else_2714.:
+.GLOBAL wr_fs_else_2742.;
+wr_fs_else_2742.:
       F0 = F0 - F14;
       DM(0, I3) = R0;
-.GLOBAL wr_fs_else_2713.;
-wr_fs_else_2713.:
-.GLOBAL wr_fs_else_2712.;
-wr_fs_else_2712.:
-.GLOBAL wr_fs_fi_2711.;
-wr_fs_fi_2711.:
+.GLOBAL wr_fs_else_2741.;
+wr_fs_else_2741.:
+.GLOBAL wr_fs_else_2740.;
+wr_fs_else_2740.:
+.GLOBAL wr_fs_fi_2739.;
+wr_fs_fi_2739.:
       R0 = DM(0, I3);
       R1 = DM(177, I5);
       F0 = F0 * F1;
-      I12 = 0xbec145;                        // return address - 1: wr_fs_ret_2715. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_2715.;
-wr_fs_ret_2715.:
+      I12 = 0xbebf97;                        // return address - 1: wr_fs_ret_2743. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_2743.;
+wr_fs_ret_2743.:
       DM(0, I0) = R0;
       R13 = DM(227, I5);
       R12 = 0x4;
@@ -32691,10 +32575,14 @@ wr_fs_ret_2715.:
       R12 = 0x1;
       R9 = R9 + R12;
       DM(158, I5) = R9;
+      R12 = DM(227, I5);
+      I4 = R12;
+      R12 = DM(263, I5);
+      I0 = R12;
       R0 = DM(129, I5);
       R0 = R0 - 1;
       DM(129, I5) = R0;
-      IF NE JUMP 0xbec0b8;                   // -> wr_fs_loop_2704.
+      IF NE JUMP 0xbebf14;                   // -> wr_fs_loop_2732.
       I12 = DM(0x2e6fe8);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_l_sat.;
@@ -32703,21 +32591,21 @@ wr_fs_rt_l_sat.:
       R0 = DM(231, I5);
       R1 = 0x40400000;                  // 3.0
       COMP(F0, F1);
-      IF LE JUMP 0xbec187;                   // -> wr_fs_else_2716.
+      IF LE JUMP 0xbebfe3;                   // -> wr_fs_else_2744.
       R0 = DM(52, I5);                  // 1.0
       DM(233, I5) = R0;
-      JUMP 0xbec1c7;                         // -> wr_fs_fi_2717.
-.GLOBAL wr_fs_else_2716.;
-wr_fs_else_2716.:
+      JUMP 0xbec023;                         // -> wr_fs_fi_2745.
+.GLOBAL wr_fs_else_2744.;
+wr_fs_else_2744.:
       R0 = DM(231, I5);
       R1 = -0x3fc00000;                 // -3.0
       COMP(F0, F1);
-      IF GE JUMP 0xbec19a;                   // -> wr_fs_else_2718.
+      IF GE JUMP 0xbebff6;                   // -> wr_fs_else_2746.
       R0 = -0x40800000;                 // -1.0
       DM(233, I5) = R0;
-      JUMP 0xbec1c7;                         // -> wr_fs_fi_2719.
-.GLOBAL wr_fs_else_2718.;
-wr_fs_else_2718.:
+      JUMP 0xbec023;                         // -> wr_fs_fi_2747.
+.GLOBAL wr_fs_else_2746.;
+wr_fs_else_2746.:
       R0 = DM(231, I5);
       R1 = DM(231, I5);
       F0 = F0 * F1;
@@ -32727,10 +32615,10 @@ wr_fs_else_2718.:
       F0 = F0 * F1;
       R1 = 0x41d80000;                  // 27.0
       F0 = F1 + F0;
-      I12 = 0xbec1b5;                        // return address - 1: wr_fs_ret_2720. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2720.;
-wr_fs_ret_2720.:
+      I12 = 0xbec011;                        // return address - 1: wr_fs_ret_2748. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2748.;
+wr_fs_ret_2748.:
       R1 = 0x41d80000;                  // 27.0
       R2 = DM(232, I5);
       F1 = F1 + F2;
@@ -32738,10 +32626,10 @@ wr_fs_ret_2720.:
       F1 = F2 * F1;
       F0 = F1 * F0;
       DM(233, I5) = R0;
-.GLOBAL wr_fs_fi_2719.;
-wr_fs_fi_2719.:
-.GLOBAL wr_fs_fi_2717.;
-wr_fs_fi_2717.:
+.GLOBAL wr_fs_fi_2747.;
+wr_fs_fi_2747.:
+.GLOBAL wr_fs_fi_2745.;
+wr_fs_fi_2745.:
       I12 = DM(0x2e6fec);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_l_mode.;
@@ -32758,27 +32646,27 @@ wr_fs_rt_l_mode.:
       F0 = F0 * F1;
       R1 = DM(168, I5);
       F0 = F0 * F1;
-      I12 = 0xbec1ed;                        // return address - 1: wr_fs_ret_2721. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2721.;
-wr_fs_ret_2721.:
+      I12 = 0xbec049;                        // return address - 1: wr_fs_ret_2749. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2749.;
+wr_fs_ret_2749.:
       R1 = DM(109, I5);
       F0 = F1 * F0;
       DM(110, I5) = R0;
-      I12 = 0xbec1fb;                        // return address - 1: wr_fs_ret_2722. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2722.;
-wr_fs_ret_2722.:
+      I12 = 0xbec057;                        // return address - 1: wr_fs_ret_2750. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2750.;
+wr_fs_ret_2750.:
       R1 = -0x3f22f34d;                 // -6.907800197601318
       R2 = DM(60, I5);                  // 2.0833333110203966e-05
       F1 = F1 * F2;
       F0 = F1 * F0;
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
-      I12 = 0xbec20d;                        // return address - 1: wr_fs_ret_2723. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2723.;
-wr_fs_ret_2723.:
+      I12 = 0xbec069;                        // return address - 1: wr_fs_ret_2751. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2751.;
+wr_fs_ret_2751.:
       DM(212, I5) = R0;
       R0 = DM(137, I5);
       R1 = -0x40800000;                 // -1.0
@@ -32787,10 +32675,10 @@ wr_fs_ret_2723.:
       F0 = F0 * F1;
       R1 = DM(167, I5);
       F0 = F0 * F1;
-      I12 = 0xbec225;                        // return address - 1: wr_fs_ret_2724. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2724.;
-wr_fs_ret_2724.:
+      I12 = 0xbec081;                        // return address - 1: wr_fs_ret_2752. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2752.;
+wr_fs_ret_2752.:
       R1 = DM(54, I5);                  // 0.5
       F0 = F0 * F1;
       DM(151, I5) = R0;
@@ -32800,32 +32688,32 @@ wr_fs_ret_2724.:
       DM(260, I5) = R0;
       R1 = 0x3ee66666;                  // 0.44999998807907104
       COMP(F0, F1);
-      IF LE JUMP 0xbec249;                   // -> wr_fs_else_2725.
+      IF LE JUMP 0xbec0a5;                   // -> wr_fs_else_2753.
       R0 = R0 - R0;                     // 0.0
       DM(182, I5) = R0;
       DM(183, I5) = R0;
       DM(184, I5) = R0;
-      JUMP 0xbec293;                         // -> wr_fs_fi_2726.
-.GLOBAL wr_fs_else_2725.;
-wr_fs_else_2725.:
+      JUMP 0xbec0ef;                         // -> wr_fs_fi_2754.
+.GLOBAL wr_fs_else_2753.;
+wr_fs_else_2753.:
       R0 = DM(260, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GT JUMP 0xbec25e;                   // -> wr_fs_else_2727.
+      IF GT JUMP 0xbec0ba;                   // -> wr_fs_else_2755.
       R0 = R0 - R0;                     // 0.0
       DM(182, I5) = R0;
       DM(183, I5) = R0;
       DM(184, I5) = R0;
-      JUMP 0xbec293;                         // -> wr_fs_fi_2728.
-.GLOBAL wr_fs_else_2727.;
-wr_fs_else_2727.:
+      JUMP 0xbec0ef;                         // -> wr_fs_fi_2756.
+.GLOBAL wr_fs_else_2755.;
+wr_fs_else_2755.:
       R0 = DM(260, I5);
       R1 = DM(62, I5);                  // 0.25
       F0 = F0 + F1;
-      I12 = 0xbec269;                        // return address - 1: wr_fs_ret_2729. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_2729.;
-wr_fs_ret_2729.:
+      I12 = 0xbec0c5;                        // return address - 1: wr_fs_ret_2757. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_2757.;
+wr_fs_ret_2757.:
       R1 = DM(59, I5);                  // 2.0
       R2 = DM(212, I5);
       F1 = F1 * F2;
@@ -32838,17 +32726,17 @@ wr_fs_ret_2729.:
       F0 = F0 * F1;
       DM(183, I5) = R0;
       R0 = DM(260, I5);
-      I12 = 0xbec28b;                        // return address - 1: wr_fs_ret_2730. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_2730.;
-wr_fs_ret_2730.:
+      I12 = 0xbec0e7;                        // return address - 1: wr_fs_ret_2758. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_2758.;
+wr_fs_ret_2758.:
       R1 = DM(151, I5);
       F0 = F0 * F1;
       DM(184, I5) = R0;
-.GLOBAL wr_fs_fi_2728.;
-wr_fs_fi_2728.:
-.GLOBAL wr_fs_fi_2726.;
-wr_fs_fi_2726.:
+.GLOBAL wr_fs_fi_2756.;
+wr_fs_fi_2756.:
+.GLOBAL wr_fs_fi_2754.;
+wr_fs_fi_2754.:
       I12 = DM(0x2e6ff0);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_j_trig.;
@@ -32866,41 +32754,41 @@ wr_fs_rt_j_trig.:
       I4 = R12;
       R3 = R3 - R3;                     // 0
       R10 = 0x20;
-.GLOBAL wr_fs_loop_2731.;
-wr_fs_loop_2731.:
+.GLOBAL wr_fs_loop_2759.;
+wr_fs_loop_2759.:
       R1 = DM(I4, M6);
       R2 = DM(I1, M6);
       R1 = R1 - R2;
       R3 = R3 OR R1;
       R10 = R10 - 1;
-      IF NE JUMP 0xbec2b6;                   // -> wr_fs_loop_2731.
+      IF NE JUMP 0xbec112;                   // -> wr_fs_loop_2759.
       R3 = PASS R3;
-      IF EQ JUMP 0xbec2c6;                   // -> wr_fs_else_2732.
+      IF EQ JUMP 0xbec122;                   // -> wr_fs_else_2760.
       R0 = R0 - R0;                     // 0
       DM(166, I5) = R0;
-.GLOBAL wr_fs_else_2732.;
-wr_fs_else_2732.:
+.GLOBAL wr_fs_else_2760.;
+wr_fs_else_2760.:
       R12 = DM(163, I5);
       I4 = R12;
       R1 = DM(135, I5);
       R2 = DM(341, I4);
       COMP(R1, R2);
-      IF EQ JUMP 0xbec2d9;                   // -> wr_fs_else_2733.
+      IF EQ JUMP 0xbec135;                   // -> wr_fs_else_2761.
       R0 = R0 - R0;                     // 0
       DM(166, I5) = R0;
-.GLOBAL wr_fs_else_2733.;
-wr_fs_else_2733.:
+.GLOBAL wr_fs_else_2761.;
+wr_fs_else_2761.:
       R1 = DM(164, I5);
       R2 = DM(342, I4);
       COMP(R1, R2);
-      IF EQ JUMP 0xbec2e7;                   // -> wr_fs_else_2734.
+      IF EQ JUMP 0xbec143;                   // -> wr_fs_else_2762.
       R0 = R0 - R0;                     // 0
       DM(166, I5) = R0;
-.GLOBAL wr_fs_else_2734.;
-wr_fs_else_2734.:
+.GLOBAL wr_fs_else_2762.;
+wr_fs_else_2762.:
       R0 = DM(166, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbec30e;                   // -> wr_fs_else_2735.
+      IF EQ JUMP 0xbec16a;                   // -> wr_fs_else_2763.
       R12 = DM(163, I5);
       I4 = R12;
       R0 = DM(343, I4);
@@ -32911,9 +32799,9 @@ wr_fs_else_2734.:
       DM(160, I5) = R0;
       R0 = DM(346, I4);
       DM(149, I5) = R0;
-      JUMP 0xbec78f;                         // -> wr_fs_fi_2736.
-.GLOBAL wr_fs_else_2735.;
-wr_fs_else_2735.:
+      JUMP 0xbec5eb;                         // -> wr_fs_fi_2764.
+.GLOBAL wr_fs_else_2763.;
+wr_fs_else_2763.:
       R0 = DM(169, I5);
       R0 = TRUNC F0;
       R12 = 0x914;
@@ -32939,14 +32827,14 @@ wr_fs_else_2735.:
       R12 = DM(150, I5);
       I3 = R12;
       R1 = PASS R1;
-      IF EQ JUMP 0xbec351;                   // -> wr_fs_else_2737.
+      IF EQ JUMP 0xbec1ad;                   // -> wr_fs_else_2765.
       R0 = DM(1, I3);
-      JUMP 0xbec353;                         // -> wr_fs_fi_2738.
-.GLOBAL wr_fs_else_2737.;
-wr_fs_else_2737.:
+      JUMP 0xbec1af;                         // -> wr_fs_fi_2766.
+.GLOBAL wr_fs_else_2765.;
+wr_fs_else_2765.:
       R0 = DM(0, I3);
-.GLOBAL wr_fs_fi_2738.;
-wr_fs_fi_2738.:
+.GLOBAL wr_fs_fi_2766.;
+wr_fs_fi_2766.:
       DM(7, I2) = R0;
       R12 = DM(150, I5);
       R13 = 0x8;
@@ -32960,8 +32848,8 @@ wr_fs_fi_2738.:
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2739.;
-wr_fs_vloop_2739.:
+.GLOBAL wr_fs_vloop_2767.;
+wr_fs_vloop_2767.:
       R12 = DM(138, I5);
       I3 = R12;
       R0 = DM(0, I3);
@@ -32986,7 +32874,7 @@ wr_fs_vloop_2739.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbec370;                   // -> wr_fs_vloop_2739.
+      IF NE JUMP 0xbec1cc;                   // -> wr_fs_vloop_2767.
       R12 = DM(150, I5);
       R13 = 0x38;
       R12 = R12 + R13;
@@ -32999,8 +32887,8 @@ wr_fs_vloop_2739.:
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2740.;
-wr_fs_vloop_2740.:
+.GLOBAL wr_fs_vloop_2768.;
+wr_fs_vloop_2768.:
       R12 = DM(138, I5);
       I3 = R12;
       R0 = DM(0, I3);
@@ -33025,7 +32913,7 @@ wr_fs_vloop_2740.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbec3c8;                   // -> wr_fs_vloop_2740.
+      IF NE JUMP 0xbec224;                   // -> wr_fs_vloop_2768.
       R12 = DM(153, I5);
       R13 = R13 - R13;                  // 0
       R12 = R12 + R13;
@@ -33043,8 +32931,8 @@ wr_fs_vloop_2740.:
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2741.;
-wr_fs_vloop_2741.:
+.GLOBAL wr_fs_vloop_2769.;
+wr_fs_vloop_2769.:
       R12 = DM(138, I5);
       I3 = R12;
       R0 = DM(0, I3);
@@ -33064,7 +32952,7 @@ wr_fs_vloop_2741.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbec429;                   // -> wr_fs_vloop_2741.
+      IF NE JUMP 0xbec285;                   // -> wr_fs_vloop_2769.
       R12 = DM(153, I5);
       R13 = 0x440;
       R12 = R12 + R13;
@@ -33080,8 +32968,8 @@ wr_fs_vloop_2741.:
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2742.;
-wr_fs_vloop_2742.:
+.GLOBAL wr_fs_vloop_2770.;
+wr_fs_vloop_2770.:
       R12 = DM(138, I5);
       I3 = R12;
       R0 = DM(0, I3);
@@ -33101,7 +32989,7 @@ wr_fs_vloop_2742.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbec47b;                   // -> wr_fs_vloop_2742.
+      IF NE JUMP 0xbec2d7;                   // -> wr_fs_vloop_2770.
       R0 = DM(54, I5);                  // 0.5
       DM(285, I5) = R0;
       DM(286, I5) = R0;
@@ -33125,8 +33013,8 @@ wr_fs_vloop_2742.:
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2743.;
-wr_fs_vloop_2743.:
+.GLOBAL wr_fs_vloop_2771.;
+wr_fs_vloop_2771.:
       R12 = DM(138, I5);
       I3 = R12;
       R0 = DM(0, I3);
@@ -33146,7 +33034,7 @@ wr_fs_vloop_2743.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbec4ea;                   // -> wr_fs_vloop_2743.
+      IF NE JUMP 0xbec346;                   // -> wr_fs_vloop_2771.
       R12 = DM(153, I5);
       R13 = 0x8;
       R12 = R12 + R13;
@@ -33174,25 +33062,25 @@ wr_fs_vloop_2743.:
       R0 = DM(141, I5);
       R1 = 0x1;
       COMP(R0, R1);
-      IF EQ JUMP 0xbec56d;                   // -> wr_fs_else_2744.
+      IF EQ JUMP 0xbec3c9;                   // -> wr_fs_else_2772.
       R0 = DM(135, I5);
       R1 = 0x42700000;                  // 60.0
       F0 = F0 - F1;
       R1 = DM(149, I5);
       F0 = F1 + F0;
       DM(149, I5) = R0;
-.GLOBAL wr_fs_else_2744.;
-wr_fs_else_2744.:
+.GLOBAL wr_fs_else_2772.;
+wr_fs_else_2772.:
       R0 = DM(141, I5);
       R1 = 0x2;
       COMP(R0, R1);
-      IF NE JUMP 0xbec5e0;                   // -> wr_fs_else_2745.
+      IF NE JUMP 0xbec43c;                   // -> wr_fs_else_2773.
       R0 = DM(201, I5);
       DM(146, I5) = R0;
-      I12 = 0xbec581;                        // return address - 1: wr_fs_ret_2746. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2746.;
-wr_fs_ret_2746.:
+      I12 = 0xbec3dd;                        // return address - 1: wr_fs_ret_2774. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2774.;
+wr_fs_ret_2774.:
       DM(125, I5) = R0;
       R0 = 0x2e6824;
       DM(143, I5) = R0;
@@ -33200,8 +33088,8 @@ wr_fs_ret_2746.:
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2747.;
-wr_fs_vloop_2747.:
+.GLOBAL wr_fs_vloop_2775.;
+wr_fs_vloop_2775.:
       R12 = DM(143, I5);
       I4 = R12;
       R0 = DM(0, I4);
@@ -33233,14 +33121,14 @@ wr_fs_vloop_2747.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbec594;                   // -> wr_fs_vloop_2747.
-      JUMP 0xbec638;                         // -> wr_fs_fi_2748.
-.GLOBAL wr_fs_else_2745.;
-wr_fs_else_2745.:
+      IF NE JUMP 0xbec3f0;                   // -> wr_fs_vloop_2775.
+      JUMP 0xbec494;                         // -> wr_fs_fi_2776.
+.GLOBAL wr_fs_else_2773.;
+wr_fs_else_2773.:
       R0 = DM(141, I5);
       R1 = 0x3;
       COMP(R0, R1);
-      IF NE JUMP 0xbec638;                   // -> wr_fs_else_2749.
+      IF NE JUMP 0xbec494;                   // -> wr_fs_else_2777.
       R0 = 0x2e6824;
       DM(143, I5) = R0;
       R0 = R0 - R0;                     // 0.0
@@ -33249,17 +33137,17 @@ wr_fs_else_2745.:
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2750.;
-wr_fs_vloop_2750.:
+.GLOBAL wr_fs_vloop_2778.;
+wr_fs_vloop_2778.:
       R12 = DM(143, I5);
       I4 = R12;
       R0 = 0x3df5c28f;                  // 0.11999999731779099
       R1 = DM(121, I5);
       F0 = F0 * F1;
-      I12 = 0xbec60d;                        // return address - 1: wr_fs_ret_2751. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2751.;
-wr_fs_ret_2751.:
+      I12 = 0xbec469;                        // return address - 1: wr_fs_ret_2779. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2779.;
+wr_fs_ret_2779.:
       R1 = DM(0, I4);
       F0 = F1 * F0;
       DM(0, I4) = R0;
@@ -33277,18 +33165,18 @@ wr_fs_ret_2751.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbec5fc;                   // -> wr_fs_vloop_2750.
-.GLOBAL wr_fs_else_2749.;
-wr_fs_else_2749.:
-.GLOBAL wr_fs_fi_2748.;
-wr_fs_fi_2748.:
+      IF NE JUMP 0xbec458;                   // -> wr_fs_vloop_2778.
+.GLOBAL wr_fs_else_2777.;
+wr_fs_else_2777.:
+.GLOBAL wr_fs_fi_2776.;
+wr_fs_fi_2776.:
       R0 = DM(149, I5);
       R1 = 0x3daaaaab;                  // 0.0833333358168602
       F0 = F0 * F1;
-      I12 = 0xbec644;                        // return address - 1: wr_fs_ret_2752. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2752.;
-wr_fs_ret_2752.:
+      I12 = 0xbec4a0;                        // return address - 1: wr_fs_ret_2780. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2780.;
+wr_fs_ret_2780.:
       DM(160, I5) = R0;
       R0 = 0x2e6824;
       DM(143, I5) = R0;
@@ -33296,8 +33184,8 @@ wr_fs_ret_2752.:
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2753.;
-wr_fs_vloop_2753.:
+.GLOBAL wr_fs_vloop_2781.;
+wr_fs_vloop_2781.:
       R12 = DM(143, I5);
       I4 = R12;
       R0 = DM(0, I4);
@@ -33314,7 +33202,7 @@ wr_fs_vloop_2753.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbec657;                   // -> wr_fs_vloop_2753.
+      IF NE JUMP 0xbec4b3;                   // -> wr_fs_vloop_2781.
       R0 = DM(171, I5);
       R1 = DM(56, I5);                  // 0.007874015718698502
       F0 = F0 * F1;
@@ -33324,18 +33212,18 @@ wr_fs_vloop_2753.:
       R0 = DM(59, I5);                  // 2.0
       R1 = DM(142, I5);
       F0 = F0 * F1;
-      I12 = 0xbec697;                        // return address - 1: wr_fs_ret_2754. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2754.;
-wr_fs_ret_2754.:
+      I12 = 0xbec4f3;                        // return address - 1: wr_fs_ret_2782. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2782.;
+wr_fs_ret_2782.:
       DM(123, I5) = R0;
       R0 = -0x40000000;                 // -2.0
       R1 = DM(142, I5);
       F0 = F0 * F1;
-      I12 = 0xbec6a7;                        // return address - 1: wr_fs_ret_2755. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2755.;
-wr_fs_ret_2755.:
+      I12 = 0xbec503;                        // return address - 1: wr_fs_ret_2783. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2783.;
+wr_fs_ret_2783.:
       R1 = DM(323, I5);
       F0 = F1 * F0;
       DM(323, I5) = R0;
@@ -33346,10 +33234,10 @@ wr_fs_ret_2755.:
       F0 = F0 * F1;
       R1 = 0x40400000;                  // 3.0
       F0 = F1 * F0;
-      I12 = 0xbec6c5;                        // return address - 1: wr_fs_ret_2756. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2756.;
-wr_fs_ret_2756.:
+      I12 = 0xbec521;                        // return address - 1: wr_fs_ret_2784. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2784.;
+wr_fs_ret_2784.:
       DM(115, I5) = R0;
       R0 = 0x2e6854;
       DM(143, I5) = R0;
@@ -33357,8 +33245,8 @@ wr_fs_ret_2756.:
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2757.;
-wr_fs_vloop_2757.:
+.GLOBAL wr_fs_vloop_2785.;
+wr_fs_vloop_2785.:
       R12 = DM(143, I5);
       I4 = R12;
       R0 = DM(0, I4);
@@ -33375,15 +33263,15 @@ wr_fs_vloop_2757.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbec6d8;                   // -> wr_fs_vloop_2757.
+      IF NE JUMP 0xbec534;                   // -> wr_fs_vloop_2785.
       R0 = 0x2e69a4;
       DM(143, I5) = R0;
       R0 = 0x8;
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2758.;
-wr_fs_vloop_2758.:
+.GLOBAL wr_fs_vloop_2786.;
+wr_fs_vloop_2786.:
       R12 = DM(143, I5);
       I4 = R12;
       R0 = DM(0, I4);
@@ -33400,19 +33288,19 @@ wr_fs_vloop_2758.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbec70f;                   // -> wr_fs_vloop_2758.
-      I12 = 0xbec73c;                        // return address - 1: wr_fs_rret_2759. - 1
-      JUMP 0xbed21f;                         // -> wr_fs_rt_j_rows.
-.GLOBAL wr_fs_rret_2759.;
-wr_fs_rret_2759.:
-      I12 = 0xbec742;                        // return address - 1: wr_fs_rret_2760. - 1
-      JUMP 0xbed3e8;                         // -> wr_fs_rt_j_page4.
-.GLOBAL wr_fs_rret_2760.;
-wr_fs_rret_2760.:
-      I12 = 0xbec748;                        // return address - 1: wr_fs_rret_2761. - 1
-      JUMP 0xbed964;                         // -> wr_fs_rt_j_hit.
-.GLOBAL wr_fs_rret_2761.;
-wr_fs_rret_2761.:
+      IF NE JUMP 0xbec56b;                   // -> wr_fs_vloop_2786.
+      I12 = 0xbec598;                        // return address - 1: wr_fs_rret_2787. - 1
+      JUMP 0xbed07b;                         // -> wr_fs_rt_j_rows.
+.GLOBAL wr_fs_rret_2787.;
+wr_fs_rret_2787.:
+      I12 = 0xbec59e;                        // return address - 1: wr_fs_rret_2788. - 1
+      JUMP 0xbed244;                         // -> wr_fs_rt_j_page4.
+.GLOBAL wr_fs_rret_2788.;
+wr_fs_rret_2788.:
+      I12 = 0xbec5a4;                        // return address - 1: wr_fs_rret_2789. - 1
+      JUMP 0xbed7c0;                         // -> wr_fs_rt_j_hit.
+.GLOBAL wr_fs_rret_2789.;
+wr_fs_rret_2789.:
       R12 = DM(163, I5);
       R13 = 0x4d4;
       R12 = R12 + R13;
@@ -33421,11 +33309,11 @@ wr_fs_rret_2761.:
       I4 = R12;
       R10 = 0x20;
       R11 = 0x1;
-.GLOBAL wr_fs_loop_2762.;
-wr_fs_loop_2762.:
+.GLOBAL wr_fs_loop_2790.;
+wr_fs_loop_2790.:
       R0 = DM(I4, M6);
       R10 = R10 - R11, DM(I1, M6) = R0;
-      IF NE JUMP 0xbec75a;                   // -> wr_fs_loop_2762.
+      IF NE JUMP 0xbec5b6;                   // -> wr_fs_loop_2790.
       R12 = DM(163, I5);
       I4 = R12;
       R0 = DM(135, I5);
@@ -33442,8 +33330,8 @@ wr_fs_loop_2762.:
       DM(346, I4) = R0;
       R0 = 0x1;
       DM(308, I4) = R0;
-.GLOBAL wr_fs_fi_2736.;
-wr_fs_fi_2736.:
+.GLOBAL wr_fs_fi_2764.;
+wr_fs_fi_2764.:
       R0 = DM(325, I5);
       DM(128, I5) = R0;
       R12 = DM(162, I5);
@@ -33454,25 +33342,25 @@ wr_fs_fi_2736.:
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2763.;
-wr_fs_vloop_2763.:
+.GLOBAL wr_fs_vloop_2791.;
+wr_fs_vloop_2791.:
       R12 = DM(139, I5);
       I4 = R12;
       R1 = DM(8, I2);
       R0 = DM(126, I5);
       COMP(R0, R1);
-      IF GE JUMP 0xbec7c0;                   // -> wr_fs_else_2764.
+      IF GE JUMP 0xbec61c;                   // -> wr_fs_else_2792.
       R0 = DM(0, I4);
       R1 = DM(128, I5);
       F0 = F0 * F1;
       DM(0, I4) = R0;
-      JUMP 0xbec7c3;                         // -> wr_fs_fi_2765.
-.GLOBAL wr_fs_else_2764.;
-wr_fs_else_2764.:
+      JUMP 0xbec61f;                         // -> wr_fs_fi_2793.
+.GLOBAL wr_fs_else_2792.;
+wr_fs_else_2792.:
       R0 = R0 - R0;                     // 0.0
       DM(0, I4) = R0;
-.GLOBAL wr_fs_fi_2765.;
-wr_fs_fi_2765.:
+.GLOBAL wr_fs_fi_2793.;
+wr_fs_fi_2793.:
       R13 = DM(139, I5);
       R12 = 0x4;
       R13 = R12 + R13;
@@ -33483,7 +33371,7 @@ wr_fs_fi_2765.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbec7a7;                   // -> wr_fs_vloop_2763.
+      IF NE JUMP 0xbec603;                   // -> wr_fs_vloop_2791.
       R12 = DM(162, I5);
       R13 = 0xc8;
       R12 = R12 + R13;
@@ -33492,25 +33380,25 @@ wr_fs_fi_2765.:
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2766.;
-wr_fs_vloop_2766.:
+.GLOBAL wr_fs_vloop_2794.;
+wr_fs_vloop_2794.:
       R12 = DM(139, I5);
       I4 = R12;
       R1 = DM(7, I2);
       R0 = DM(126, I5);
       COMP(R0, R1);
-      IF GE JUMP 0xbec809;                   // -> wr_fs_else_2767.
+      IF GE JUMP 0xbec665;                   // -> wr_fs_else_2795.
       R0 = DM(0, I4);
       R1 = DM(128, I5);
       F0 = F0 * F1;
       DM(0, I4) = R0;
-      JUMP 0xbec80c;                         // -> wr_fs_fi_2768.
-.GLOBAL wr_fs_else_2767.;
-wr_fs_else_2767.:
+      JUMP 0xbec668;                         // -> wr_fs_fi_2796.
+.GLOBAL wr_fs_else_2795.;
+wr_fs_else_2795.:
       R0 = R0 - R0;                     // 0.0
       DM(0, I4) = R0;
-.GLOBAL wr_fs_fi_2768.;
-wr_fs_fi_2768.:
+.GLOBAL wr_fs_fi_2796.;
+wr_fs_fi_2796.:
       R13 = DM(139, I5);
       R12 = 0x4;
       R13 = R12 + R13;
@@ -33521,17 +33409,17 @@ wr_fs_fi_2768.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbec7f0;                   // -> wr_fs_vloop_2766.
+      IF NE JUMP 0xbec64c;                   // -> wr_fs_vloop_2794.
       R0 = DM(324, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF EQ JUMP 0xbec837;                   // -> wr_fs_else_2769.
+      IF EQ JUMP 0xbec693;                   // -> wr_fs_else_2797.
       R0 = DM(18, I2);
       R1 = DM(324, I5);
       F0 = F0 + F1;
       DM(18, I2) = R0;
-.GLOBAL wr_fs_else_2769.;
-wr_fs_else_2769.:
+.GLOBAL wr_fs_else_2797.;
+wr_fs_else_2797.:
       R12 = DM(162, I5);
       R13 = 0xf8;
       R12 = R12 + R13;
@@ -33540,8 +33428,8 @@ wr_fs_else_2769.:
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2770.;
-wr_fs_vloop_2770.:
+.GLOBAL wr_fs_vloop_2798.;
+wr_fs_vloop_2798.:
       R12 = DM(139, I5);
       I4 = R12;
       R0 = R0 - R0;                     // 0
@@ -33556,7 +33444,7 @@ wr_fs_vloop_2770.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbec849;                   // -> wr_fs_vloop_2770.
+      IF NE JUMP 0xbec6a5;                   // -> wr_fs_vloop_2798.
       R0 = 0x1;
       DM(0, I2) = R0;
       R0 = R0 - R0;                     // 0
@@ -33571,8 +33459,8 @@ wr_fs_vloop_2770.:
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2771.;
-wr_fs_vloop_2771.:
+.GLOBAL wr_fs_vloop_2799.;
+wr_fs_vloop_2799.:
       R12 = DM(139, I5);
       I4 = R12;
       R0 = DM(52, I5);                  // 1.0
@@ -33589,7 +33477,7 @@ wr_fs_vloop_2771.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbec88a;                   // -> wr_fs_vloop_2771.
+      IF NE JUMP 0xbec6e6;                   // -> wr_fs_vloop_2799.
       R0 = R0 - R0;                     // 0
       DM(0x2e5018) = R0;
       DM(0x2e5000) = R0;
@@ -33608,61 +33496,61 @@ wr_fs_vloop_2771.:
       R0 = DM(0x2e5124);
       R1 = 0x2;
       COMP(R0, R1);
-      IF NE JUMP 0xbec8e8;                   // -> wr_fs_else_2772.
-      I12 = 0xbec8e7;                        // return address - 1: wr_fs_rret_2773. - 1
-      JUMP 0xbedb1e;                         // -> wr_fs_rt_j_metal.
-.GLOBAL wr_fs_rret_2773.;
-wr_fs_rret_2773.:
-.GLOBAL wr_fs_else_2772.;
-wr_fs_else_2772.:
+      IF NE JUMP 0xbec744;                   // -> wr_fs_else_2800.
+      I12 = 0xbec743;                        // return address - 1: wr_fs_rret_2801. - 1
+      JUMP 0xbed97a;                         // -> wr_fs_rt_j_metal.
+.GLOBAL wr_fs_rret_2801.;
+wr_fs_rret_2801.:
+.GLOBAL wr_fs_else_2800.;
+wr_fs_else_2800.:
       R0 = DM(0x2e5124);
       R1 = 0x1;
       COMP(R0, R1);
-      IF NE JUMP 0xbec901;                   // -> wr_fs_else_2774.
+      IF NE JUMP 0xbec75d;                   // -> wr_fs_else_2802.
       R0 = DM(176, I5);
       R1 = 0x42c00000;                  // 96.0
       COMP(F0, F1);
-      IF LE JUMP 0xbec901;                   // -> wr_fs_else_2775.
-      I12 = 0xbec900;                        // return address - 1: wr_fs_rret_2776. - 1
-      JUMP 0xbedf2b;                         // -> wr_fs_rt_j_snoise.
-.GLOBAL wr_fs_rret_2776.;
-wr_fs_rret_2776.:
-.GLOBAL wr_fs_else_2775.;
-wr_fs_else_2775.:
-.GLOBAL wr_fs_else_2774.;
-wr_fs_else_2774.:
+      IF LE JUMP 0xbec75d;                   // -> wr_fs_else_2803.
+      I12 = 0xbec75c;                        // return address - 1: wr_fs_rret_2804. - 1
+      JUMP 0xbedd87;                         // -> wr_fs_rt_j_snoise.
+.GLOBAL wr_fs_rret_2804.;
+wr_fs_rret_2804.:
+.GLOBAL wr_fs_else_2803.;
+wr_fs_else_2803.:
+.GLOBAL wr_fs_else_2802.;
+wr_fs_else_2802.:
       R0 = DM(0x2e5124);
       R1 = 0x3;
       COMP(R0, R1);
-      IF NE JUMP 0xbec91a;                   // -> wr_fs_else_2777.
+      IF NE JUMP 0xbec776;                   // -> wr_fs_else_2805.
       R0 = DM(174, I5);
       R1 = 0x42800000;                  // 64.0
       COMP(F0, F1);
-      IF LE JUMP 0xbec91a;                   // -> wr_fs_else_2778.
-      I12 = 0xbec919;                        // return address - 1: wr_fs_rret_2779. - 1
-      JUMP 0xbedfe0;                         // -> wr_fs_rt_j_hands.
-.GLOBAL wr_fs_rret_2779.;
-wr_fs_rret_2779.:
-.GLOBAL wr_fs_else_2778.;
-wr_fs_else_2778.:
-.GLOBAL wr_fs_else_2777.;
-wr_fs_else_2777.:
+      IF LE JUMP 0xbec776;                   // -> wr_fs_else_2806.
+      I12 = 0xbec775;                        // return address - 1: wr_fs_rret_2807. - 1
+      JUMP 0xbede3c;                         // -> wr_fs_rt_j_hands.
+.GLOBAL wr_fs_rret_2807.;
+wr_fs_rret_2807.:
+.GLOBAL wr_fs_else_2806.;
+wr_fs_else_2806.:
+.GLOBAL wr_fs_else_2805.;
+wr_fs_else_2805.:
       R0 = DM(0x2e5124);
       R1 = 0x4;
       COMP(R0, R1);
-      IF NE JUMP 0xbec933;                   // -> wr_fs_else_2780.
+      IF NE JUMP 0xbec78f;                   // -> wr_fs_else_2808.
       R0 = DM(176, I5);
       R1 = 0x42c00000;                  // 96.0
       COMP(F0, F1);
-      IF LE JUMP 0xbec933;                   // -> wr_fs_else_2781.
-      I12 = 0xbec932;                        // return address - 1: wr_fs_rret_2782. - 1
-      JUMP 0xbee153;                         // -> wr_fs_rt_j_plunk.
-.GLOBAL wr_fs_rret_2782.;
-wr_fs_rret_2782.:
-.GLOBAL wr_fs_else_2781.;
-wr_fs_else_2781.:
-.GLOBAL wr_fs_else_2780.;
-wr_fs_else_2780.:
+      IF LE JUMP 0xbec78f;                   // -> wr_fs_else_2809.
+      I12 = 0xbec78e;                        // return address - 1: wr_fs_rret_2810. - 1
+      JUMP 0xbedfaf;                         // -> wr_fs_rt_j_plunk.
+.GLOBAL wr_fs_rret_2810.;
+wr_fs_rret_2810.:
+.GLOBAL wr_fs_else_2809.;
+wr_fs_else_2809.:
+.GLOBAL wr_fs_else_2808.;
+wr_fs_else_2808.:
       I12 = DM(0x2e6f90);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_j_render.;
@@ -33670,10 +33558,10 @@ wr_fs_rt_j_render.:
       DM(0x2e6f94) = I12;
       R0 = DM(0x2e5018);
       R0 = PASS R0;
-      IF NE JUMP 0xbeca7c;                   // -> wr_fs_else_2783.
+      IF NE JUMP 0xbec8d8;                   // -> wr_fs_else_2811.
       R0 = DM(0x2e50d4);
       R0 = PASS R0;
-      IF NE JUMP 0xbeca7c;                   // -> wr_fs_else_2784.
+      IF NE JUMP 0xbec8d8;                   // -> wr_fs_else_2812.
       R0 = R0 - R0;                     // 0.0
       DM(118, I5) = R0;
       R12 = DM(162, I5);
@@ -33684,8 +33572,8 @@ wr_fs_rt_j_render.:
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2785.;
-wr_fs_vloop_2785.:
+.GLOBAL wr_fs_vloop_2813.;
+wr_fs_vloop_2813.:
       R12 = DM(139, I5);
       I4 = R12;
       R0 = DM(0, I4);
@@ -33704,7 +33592,7 @@ wr_fs_vloop_2785.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbec95f;                   // -> wr_fs_vloop_2785.
+      IF NE JUMP 0xbec7bb;                   // -> wr_fs_vloop_2813.
       R12 = DM(162, I5);
       R13 = 0xc8;
       R12 = R12 + R13;
@@ -33713,8 +33601,8 @@ wr_fs_vloop_2785.:
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2786.;
-wr_fs_vloop_2786.:
+.GLOBAL wr_fs_vloop_2814.;
+wr_fs_vloop_2814.:
       R12 = DM(139, I5);
       I4 = R12;
       R0 = DM(0, I4);
@@ -33733,35 +33621,35 @@ wr_fs_vloop_2786.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbec99e;                   // -> wr_fs_vloop_2786.
+      IF NE JUMP 0xbec7fa;                   // -> wr_fs_vloop_2814.
       R0 = DM(5, I2);
       R1 = DM(9, I2);
       COMP(R0, R1);
-      IF GT JUMP 0xbec9dc;                   // -> wr_fs_else_2787.
+      IF GT JUMP 0xbec838;                   // -> wr_fs_else_2815.
       R0 = DM(118, I5);
       R1 = 0x2b8cbccc;                  // 9.999999960041972e-13
       F0 = F0 + F1;
       DM(6, I2) = R0;
-.GLOBAL wr_fs_else_2787.;
-wr_fs_else_2787.:
+.GLOBAL wr_fs_else_2815.;
+wr_fs_else_2815.:
       R0 = DM(52, I5);                  // 1.0
       DM(147, I5) = R0;
       R0 = DM(5, I2);
       R1 = DM(9, I2);
       COMP(R0, R1);
-      IF LE JUMP 0xbec9fd;                   // -> wr_fs_else_2788.
+      IF LE JUMP 0xbec859;                   // -> wr_fs_else_2816.
       R0 = DM(6, I2);
-      I12 = 0xbec9f0;                        // return address - 1: wr_fs_ret_2789. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2789.;
-wr_fs_ret_2789.:
+      I12 = 0xbec84c;                        // return address - 1: wr_fs_ret_2817. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2817.;
+wr_fs_ret_2817.:
       R1 = DM(118, I5);
       F0 = F1 * F0;
       R1 = DM(63, I5);                  // 4.0
       F0 = MIN(F0, F1);
       DM(147, I5) = R0;
-.GLOBAL wr_fs_else_2788.;
-wr_fs_else_2788.:
+.GLOBAL wr_fs_else_2816.;
+wr_fs_else_2816.:
       R12 = DM(162, I5);
       R13 = 0x128;
       R12 = R12 + R13;
@@ -33772,18 +33660,18 @@ wr_fs_else_2788.:
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2790.;
-wr_fs_vloop_2790.:
+.GLOBAL wr_fs_vloop_2818.;
+wr_fs_vloop_2818.:
       R12 = DM(139, I5);
       I4 = R12;
       R0 = DM(60, I4);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF EQ JUMP 0xbeca24;                   // -> wr_fs_else_2791.
+      IF EQ JUMP 0xbec880;                   // -> wr_fs_else_2819.
       R0 = R0 - R0;                     // 0
       DM(0x2e50d4) = R0;
-.GLOBAL wr_fs_else_2791.;
-wr_fs_else_2791.:
+.GLOBAL wr_fs_else_2819.;
+wr_fs_else_2819.:
       R0 = DM(60, I4);
       R1 = DM(147, I5);
       F0 = F0 * F1;
@@ -33796,26 +33684,26 @@ wr_fs_else_2791.:
       DM(159, I5) = R0;
       R0 = DM(0x2e5120);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeca48;                   // -> wr_fs_else_2792.
+      IF EQ JUMP 0xbec8a4;                   // -> wr_fs_else_2820.
       R0 = DM(159, I5);
       R1 = DM(59, I5);                  // 2.0
       F0 = F0 * F1;
       DM(159, I5) = R0;
-.GLOBAL wr_fs_else_2792.;
-wr_fs_else_2792.:
+.GLOBAL wr_fs_else_2820.;
+wr_fs_else_2820.:
       R0 = DM(159, I5);
-      I12 = 0xbeca50;                        // return address - 1: wr_fs_ret_2793. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_2793.;
-wr_fs_ret_2793.:
+      I12 = 0xbec8ac;                        // return address - 1: wr_fs_ret_2821. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_2821.;
+wr_fs_ret_2821.:
       DM(12, I4) = R0;
       R0 = DM(159, I5);
       R1 = DM(62, I5);                  // 0.25
       F0 = F0 + F1;
-      I12 = 0xbeca5e;                        // return address - 1: wr_fs_ret_2794. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_2794.;
-wr_fs_ret_2794.:
+      I12 = 0xbec8ba;                        // return address - 1: wr_fs_ret_2822. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_2822.;
+wr_fs_ret_2822.:
       DM(0, I4) = R0;
       R13 = DM(139, I5);
       R12 = 0x4;
@@ -33827,11 +33715,11 @@ wr_fs_ret_2794.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbeca14;                   // -> wr_fs_vloop_2790.
-.GLOBAL wr_fs_else_2784.;
-wr_fs_else_2784.:
-.GLOBAL wr_fs_else_2783.;
-wr_fs_else_2783.:
+      IF NE JUMP 0xbec870;                   // -> wr_fs_vloop_2818.
+.GLOBAL wr_fs_else_2812.;
+wr_fs_else_2812.:
+.GLOBAL wr_fs_else_2811.;
+wr_fs_else_2811.:
       R9 = DM(-22, I5);
       R12 = LSHIFT R9 BY 2;
       R11 = 0x254a60;
@@ -33853,11 +33741,11 @@ wr_fs_else_2783.:
       DM(143, I5) = R12;
       R0 = DM(0x2e5000);
       R0 = PASS R0;
-      IF EQ JUMP 0xbecb12;                   // -> wr_fs_else_2795.
+      IF EQ JUMP 0xbec96e;                   // -> wr_fs_else_2823.
       R0 = DM(0x2e50e0);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF EQ JUMP 0xbecb12;                   // -> wr_fs_else_2796.
+      IF EQ JUMP 0xbec96e;                   // -> wr_fs_else_2824.
       R0 = DM(0x2e5034);
       R1 = DM(0x2e50e0);
       F0 = F0 * F1;
@@ -33894,23 +33782,23 @@ wr_fs_else_2783.:
       R1 = 0x3eff7cee;                  // 0.49900001287460327
       F0 = MIN(F0, F1);
       DM(0x2e5048) = R0;
-.GLOBAL wr_fs_else_2796.;
-wr_fs_else_2796.:
-.GLOBAL wr_fs_else_2795.;
-wr_fs_else_2795.:
+.GLOBAL wr_fs_else_2824.;
+wr_fs_else_2824.:
+.GLOBAL wr_fs_else_2823.;
+wr_fs_else_2823.:
       R0 = R0 - R0;                     // 0
       DM(0x2e5114) = R0;
       R0 = 0x20;
       DM(111, I5) = R0;
-.GLOBAL wr_fs_loop_2797.;
-wr_fs_loop_2797.:
+.GLOBAL wr_fs_loop_2825.;
+wr_fs_loop_2825.:
       R0 = DM(111, I5);
       R1 = 0x3;
       R0 = R0 AND R1;
-      IF NE JUMP 0xbecb49;                   // -> wr_fs_else_2798.
+      IF NE JUMP 0xbec9a5;                   // -> wr_fs_else_2826.
       R0 = DM(0x2e5114);
       R0 = PASS R0;
-      IF NE JUMP 0xbecb49;                   // -> wr_fs_else_2799.
+      IF NE JUMP 0xbec9a5;                   // -> wr_fs_else_2827.
       R8 = EMUCLK;                      // the deadline
       R9 = DM(0x2de13c);
       R8 = R8 - R9;
@@ -33918,28 +33806,28 @@ wr_fs_loop_2797.:
       R11 = DM(0x2de000);
       R10 = MAX(R10, R11);
       COMP(R8, R10);
-      IF LE JUMP 0xbecb49;                   // -> wr_fs_else_2800.
+      IF LE JUMP 0xbec9a5;                   // -> wr_fs_else_2828.
       R13 = DM(0x2de160);
       R13 = R13 + 1;
       DM(0x2de160) = R13;
       R0 = 0x1;
       DM(0x2e5114) = R0;
-.GLOBAL wr_fs_else_2800.;
-wr_fs_else_2800.:
-.GLOBAL wr_fs_else_2799.;
-wr_fs_else_2799.:
-.GLOBAL wr_fs_else_2798.;
-wr_fs_else_2798.:
+.GLOBAL wr_fs_else_2828.;
+wr_fs_else_2828.:
+.GLOBAL wr_fs_else_2827.;
+wr_fs_else_2827.:
+.GLOBAL wr_fs_else_2826.;
+wr_fs_else_2826.:
       R0 = DM(0x2e5114);
       R0 = PASS R0;
-      IF NE JUMP 0xbed174;                   // -> wr_fs_else_2801.
+      IF NE JUMP 0xbecfd0;                   // -> wr_fs_else_2829.
       R0 = DM(0x2e5018);
       R0 = PASS R0;
-      IF NE JUMP 0xbecde2;                   // -> wr_fs_else_2802.
+      IF NE JUMP 0xbecc3e;                   // -> wr_fs_else_2830.
       R0 = DM(5, I2);
       R1 = DM(0x2e5120);
       R0 = R0 AND R1;
-      IF EQ JUMP 0xbecb7f;                   // -> wr_fs_else_2803.
+      IF EQ JUMP 0xbec9db;                   // -> wr_fs_else_2831.
       R0 = DM(0x2e512c);
       R1 = DM(0x2e5130);
       F0 = F0 + F1;
@@ -33952,13 +33840,13 @@ wr_fs_else_2798.:
       F1 = F2 * F1;
       F0 = F0 - F1;
       DM(168, I5) = R0;
-      JUMP 0xbecddf;                         // -> wr_fs_fi_2804.
-.GLOBAL wr_fs_else_2803.;
-wr_fs_else_2803.:
+      JUMP 0xbecc3b;                         // -> wr_fs_fi_2832.
+.GLOBAL wr_fs_else_2831.;
+wr_fs_else_2831.:
       R0 = DM(5, I2);
       R1 = DM(9, I2);
       COMP(R0, R1);
-      IF GE JUMP 0xbecbe4;                   // -> wr_fs_else_2805.
+      IF GE JUMP 0xbeca40;                   // -> wr_fs_else_2833.
       R0 = DM(5, I2);
       R12 = R12 - R12;                  // 0
       F0 = FLOAT R0 BY R12;
@@ -33966,20 +33854,20 @@ wr_fs_else_2803.:
       R0 = DM(9, I2);
       F0 = FLOAT R0 BY R12;
       DM(168, I5) = R0;
-      I12 = 0xbecb9b;                        // return address - 1: wr_fs_ret_2806. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2806.;
-wr_fs_ret_2806.:
+      I12 = 0xbec9f7;                        // return address - 1: wr_fs_ret_2834. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2834.;
+wr_fs_ret_2834.:
       R1 = DM(166, I5);
       R2 = DM(54, I5);                  // 0.5
       F1 = F1 + F2;
       F0 = F1 * F0;
       R1 = DM(54, I5);                  // 0.5
       F0 = F0 * F1;
-      I12 = 0xbecbac;                        // return address - 1: wr_fs_ret_2807. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_2807.;
-wr_fs_ret_2807.:
+      I12 = 0xbeca08;                        // return address - 1: wr_fs_ret_2835. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_2835.;
+wr_fs_ret_2835.:
       DM(165, I5) = R0;
       R1 = DM(165, I5);
       F0 = F0 * F1;
@@ -33994,8 +33882,8 @@ wr_fs_ret_2807.:
       I4 = R12;
       R0 = DM(8, I2);
       DM(113, I5) = R0;
-.GLOBAL wr_fs_vloop_2808.;
-wr_fs_vloop_2808.:
+.GLOBAL wr_fs_vloop_2836.;
+wr_fs_vloop_2836.:
       R0 = DM(16, I4);
       R1 = DM(165, I5);
       F0 = F0 * F1;
@@ -34006,16 +33894,16 @@ wr_fs_vloop_2808.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbecbcd;                   // -> wr_fs_vloop_2808.
-.GLOBAL wr_fs_else_2805.;
-wr_fs_else_2805.:
+      IF NE JUMP 0xbeca29;                   // -> wr_fs_vloop_2836.
+.GLOBAL wr_fs_else_2833.;
+wr_fs_else_2833.:
       R0 = R0 - R0;                     // 0.0
       DM(122, I5) = R0;
       R12 = DM(138, I5);
       I4 = R12;
       R11 = DM(7, I2);
-.GLOBAL wr_fs_loop_2809.;
-wr_fs_loop_2809.:
+.GLOBAL wr_fs_loop_2837.;
+wr_fs_loop_2837.:
       R0 = DM(48, I4);
       I3 = R0;
       R0 = DM(60, I4);
@@ -34045,7 +33933,7 @@ wr_fs_loop_2809.:
       R7 = DM(132, I4);
       R1 = R1 - R1;                     // 0.0
       COMP(F7, F1);
-      IF LE JUMP 0xbeccf3;                   // -> wr_fs_else_2810.
+      IF LE JUMP 0xbecb4f;                   // -> wr_fs_else_2838.
       R15 = DM(4, I2);
       R14 = LSHIFT R15 BY 13;
       R13 = R15 AND R14;
@@ -34065,15 +33953,15 @@ wr_fs_loop_2809.:
       F6 = F9 - F10;
       R0 = DM(156, I4);
       R0 = PASS R0;
-      IF EQ JUMP 0xbecc5b;                   // -> wr_fs_else_2811.
+      IF EQ JUMP 0xbecab7;                   // -> wr_fs_else_2839.
       F13 = PASS F6;
-      JUMP 0xbecc5f;                         // -> wr_fs_fi_2812.
-.GLOBAL wr_fs_else_2811.;
-wr_fs_else_2811.:
+      JUMP 0xbecabb;                         // -> wr_fs_fi_2840.
+.GLOBAL wr_fs_else_2839.;
+wr_fs_else_2839.:
       R13 = DM(55, I5);                 // the pool
       R13 = R6 AND R13;
-.GLOBAL wr_fs_fi_2812.;
-wr_fs_fi_2812.:
+.GLOBAL wr_fs_fi_2840.;
+wr_fs_fi_2840.:
       R0 = DM(144, I4);
       F0 = F0 * F15;
       R1 = DM(52, I5);                  // 1.0
@@ -34082,7 +33970,7 @@ wr_fs_fi_2812.:
       F5 = F1 * F0;
       R0 = DM(10, I2);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeccb1;                   // -> wr_fs_else_2813.
+      IF EQ JUMP 0xbecb0d;                   // -> wr_fs_else_2841.
       DM(117, I5) = R6;
       DM(108, I5) = R13;
       DM(155, I5) = R5;
@@ -34094,10 +33982,10 @@ wr_fs_fi_2812.:
       F0 = F1 * F0;
       R1 = DM(52, I5);                  // 1.0
       F0 = F1 + F0;
-      I12 = 0xbecc90;                        // return address - 1: wr_fs_ret_2814. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2814.;
-wr_fs_ret_2814.:
+      I12 = 0xbecaec;                        // return address - 1: wr_fs_ret_2842. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2842.;
+wr_fs_ret_2842.:
       R1 = DM(155, I5);
       F0 = F1 * F0;
       DM(155, I5) = R0;
@@ -34111,34 +33999,34 @@ wr_fs_ret_2814.:
       I1 = R0;
       R9 = DM(0, I3);
       R10 = DM(0, I1);
-.GLOBAL wr_fs_else_2813.;
-wr_fs_else_2813.:
+.GLOBAL wr_fs_else_2841.;
+wr_fs_else_2841.:
       R2 = DM(120, I4);
       R0 = DM(12, I4);
       R0 = PASS R0;
-      IF NE JUMP 0xbeccc5;                   // -> wr_fs_else_2815.
+      IF NE JUMP 0xbecb21;                   // -> wr_fs_else_2843.
       COMP(F13, F5);
-      IF LE JUMP 0xbeccc2;                   // -> wr_fs_else_2816.
+      IF LE JUMP 0xbecb1e;                   // -> wr_fs_else_2844.
       R0 = 0x1;
       DM(12, I4) = R0;
-.GLOBAL wr_fs_else_2816.;
-wr_fs_else_2816.:
-      JUMP 0xbecccc;                         // -> wr_fs_fi_2817.
-.GLOBAL wr_fs_else_2815.;
-wr_fs_else_2815.:
+.GLOBAL wr_fs_else_2844.;
+wr_fs_else_2844.:
+      JUMP 0xbecb28;                         // -> wr_fs_fi_2845.
+.GLOBAL wr_fs_else_2843.;
+wr_fs_else_2843.:
       COMP(F13, F2);
-      IF GE JUMP 0xbecccc;                   // -> wr_fs_else_2818.
+      IF GE JUMP 0xbecb28;                   // -> wr_fs_else_2846.
       R0 = R0 - R0;                     // 0
       DM(12, I4) = R0;
-.GLOBAL wr_fs_else_2818.;
-wr_fs_else_2818.:
-.GLOBAL wr_fs_fi_2817.;
-wr_fs_fi_2817.:
+.GLOBAL wr_fs_else_2846.;
+wr_fs_else_2846.:
+.GLOBAL wr_fs_fi_2845.;
+wr_fs_fi_2845.:
       R0 = DM(12, I4);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeccf3;                   // -> wr_fs_else_2819.
+      IF EQ JUMP 0xbecb4f;                   // -> wr_fs_else_2847.
       COMP(F13, F2);
-      IF LE JUMP 0xbeccf3;                   // -> wr_fs_else_2820.
+      IF LE JUMP 0xbecb4f;                   // -> wr_fs_else_2848.
       R0 = DM(54, I5);                  // 0.5
       F0 = F0 * F13;
       F1 = F13 - F2;
@@ -34146,10 +34034,10 @@ wr_fs_fi_2817.:
       F0 = MIN(F0, F1);
       R1 = R1 - R1;                     // 0.0
       COMP(F6, F1);
-      IF GE JUMP 0xbecce6;                   // -> wr_fs_else_2821.
+      IF GE JUMP 0xbecb42;                   // -> wr_fs_else_2849.
       F0 = F1 - F0;
-.GLOBAL wr_fs_else_2821.;
-wr_fs_else_2821.:
+.GLOBAL wr_fs_else_2849.;
+wr_fs_else_2849.:
       F9 = F9 - F0;
       DM(0, I3) = R9;
       F10 = F10 + F0;
@@ -34157,15 +34045,15 @@ wr_fs_else_2821.:
       R1 = DM(122, I5);
       F1 = F1 + F0;
       DM(122, I5) = R1;
-.GLOBAL wr_fs_else_2820.;
-wr_fs_else_2820.:
-.GLOBAL wr_fs_else_2819.;
-wr_fs_else_2819.:
-.GLOBAL wr_fs_else_2810.;
-wr_fs_else_2810.:
+.GLOBAL wr_fs_else_2848.;
+wr_fs_else_2848.:
+.GLOBAL wr_fs_else_2847.;
+wr_fs_else_2847.:
+.GLOBAL wr_fs_else_2838.;
+wr_fs_else_2838.:
       R0 = DM(I4, M6);
       R11 = R11 - 1;
-      IF NE JUMP 0xbecbef;                   // -> wr_fs_loop_2809.
+      IF NE JUMP 0xbeca4b;                   // -> wr_fs_loop_2837.
       R0 = DM(122, I5);
       R4 = DM(11, I2);
       F8 = F0 * F4;
@@ -34173,8 +34061,8 @@ wr_fs_else_2810.:
       I1 = R12;
       R11 = DM(8, I2);
       R12 = 0x1;
-.GLOBAL wr_fs_loop_2822.;
-wr_fs_loop_2822.:
+.GLOBAL wr_fs_loop_2850.;
+wr_fs_loop_2850.:
       R0 = DM(0, I1);
       R4 = DM(8, I1);
       F0 = F0 * F4;
@@ -34182,19 +34070,19 @@ wr_fs_loop_2822.:
       F1 = F0 * F4;
       F8 = F8 + F1;
       R11 = R11 - R12, DM(I1, M6) = R0;
-      IF NE JUMP 0xbecd08;                   // -> wr_fs_loop_2822.
+      IF NE JUMP 0xbecb64;                   // -> wr_fs_loop_2850.
       R12 = DM(138, I5);
       I1 = R12;
       R11 = DM(7, I2);
       R12 = 0x1;
-.GLOBAL wr_fs_loop_2823.;
-wr_fs_loop_2823.:
+.GLOBAL wr_fs_loop_2851.;
+wr_fs_loop_2851.:
       R0 = DM(0, I1);
       R4 = DM(168, I1);
       F0 = F0 * F4;
       F8 = F8 + F0;
       R11 = R11 - R12, R0 = DM(I1, M6);
-      IF NE JUMP 0xbecd21;                   // -> wr_fs_loop_2823.
+      IF NE JUMP 0xbecb7d;                   // -> wr_fs_loop_2851.
       DM(136, I5) = R8;
       R0 = DM(136, I5);
       R1 = DM(16, I2);
@@ -34214,21 +34102,21 @@ wr_fs_loop_2823.:
       DM(152, I5) = R0;
       R1 = 0x40400000;                  // 3.0
       COMP(F0, F1);
-      IF LT JUMP 0xbecd63;                   // -> wr_fs_else_2824.
+      IF LT JUMP 0xbecbbf;                   // -> wr_fs_else_2852.
       R0 = DM(52, I5);                  // 1.0
       DM(152, I5) = R0;
-      JUMP 0xbecda3;                         // -> wr_fs_fi_2825.
-.GLOBAL wr_fs_else_2824.;
-wr_fs_else_2824.:
+      JUMP 0xbecbff;                         // -> wr_fs_fi_2853.
+.GLOBAL wr_fs_else_2852.;
+wr_fs_else_2852.:
       R0 = DM(152, I5);
       R1 = -0x3fc00000;                 // -3.0
       COMP(F0, F1);
-      IF GT JUMP 0xbecd76;                   // -> wr_fs_else_2826.
+      IF GT JUMP 0xbecbd2;                   // -> wr_fs_else_2854.
       R0 = -0x40800000;                 // -1.0
       DM(152, I5) = R0;
-      JUMP 0xbecda3;                         // -> wr_fs_fi_2827.
-.GLOBAL wr_fs_else_2826.;
-wr_fs_else_2826.:
+      JUMP 0xbecbff;                         // -> wr_fs_fi_2855.
+.GLOBAL wr_fs_else_2854.;
+wr_fs_else_2854.:
       R0 = DM(152, I5);
       R1 = DM(152, I5);
       F0 = F0 * F1;
@@ -34238,10 +34126,10 @@ wr_fs_else_2826.:
       F0 = F0 * F1;
       R1 = 0x41d80000;                  // 27.0
       F0 = F1 + F0;
-      I12 = 0xbecd91;                        // return address - 1: wr_fs_ret_2828. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2828.;
-wr_fs_ret_2828.:
+      I12 = 0xbecbed;                        // return address - 1: wr_fs_ret_2856. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2856.;
+wr_fs_ret_2856.:
       R1 = 0x41d80000;                  // 27.0
       R2 = DM(167, I5);
       F1 = F1 + F2;
@@ -34249,10 +34137,10 @@ wr_fs_ret_2828.:
       F1 = F2 * F1;
       F0 = F1 * F0;
       DM(152, I5) = R0;
-.GLOBAL wr_fs_fi_2827.;
-wr_fs_fi_2827.:
-.GLOBAL wr_fs_fi_2825.;
-wr_fs_fi_2825.:
+.GLOBAL wr_fs_fi_2855.;
+wr_fs_fi_2855.:
+.GLOBAL wr_fs_fi_2853.;
+wr_fs_fi_2853.:
       R0 = DM(152, I5);
       R1 = DM(13, I2);
       F0 = F0 * F1;
@@ -34266,7 +34154,7 @@ wr_fs_fi_2825.:
       DM(147, I5) = R0;
       R0 = DM(0x2e5120);
       R0 = PASS R0;
-      IF EQ JUMP 0xbecddf;                   // -> wr_fs_else_2829.
+      IF EQ JUMP 0xbecc3b;                   // -> wr_fs_else_2857.
       R0 = DM(0x2e512c);
       DM(0x2e5128) = R0;
       R0 = DM(0x2e5130);
@@ -34277,27 +34165,27 @@ wr_fs_fi_2825.:
       DM(0x2e5134) = R0;
       R0 = DM(0x2e512c);
       DM(168, I5) = R0;
-.GLOBAL wr_fs_else_2829.;
-wr_fs_else_2829.:
-.GLOBAL wr_fs_fi_2804.;
-wr_fs_fi_2804.:
-      JUMP 0xbecde6;                         // -> wr_fs_fi_2830.
-.GLOBAL wr_fs_else_2802.;
-wr_fs_else_2802.:
+.GLOBAL wr_fs_else_2857.;
+wr_fs_else_2857.:
+.GLOBAL wr_fs_fi_2832.;
+wr_fs_fi_2832.:
+      JUMP 0xbecc42;                         // -> wr_fs_fi_2858.
+.GLOBAL wr_fs_else_2830.;
+wr_fs_else_2830.:
       R0 = R0 - R0;                     // 0.0
       DM(168, I5) = R0;
-.GLOBAL wr_fs_fi_2830.;
-wr_fs_fi_2830.:
+.GLOBAL wr_fs_fi_2858.;
+wr_fs_fi_2858.:
       R0 = DM(0x2e5000);
       R0 = PASS R0;
-      IF EQ JUMP 0xbed0ca;                   // -> wr_fs_else_2831.
+      IF EQ JUMP 0xbecf26;                   // -> wr_fs_else_2859.
       R0 = R0 - R0;                     // 0.0
       DM(114, I5) = R0;
       R0 = DM(52, I5);                  // 1.0
       DM(136, I5) = R0;
       R0 = DM(0x2e506c);
       R0 = PASS R0;
-      IF EQ JUMP 0xbecedd;                   // -> wr_fs_else_2832.
+      IF EQ JUMP 0xbecd39;                   // -> wr_fs_else_2860.
       R8 = R8 - R8;                     // 0.0
       R9 = DM(52, I5);                  // 1.0
       R12 = DM(52, I5);                 // 1.0
@@ -34307,134 +34195,134 @@ wr_fs_fi_2830.:
       R1 = DM(0x2e5034);
       F0 = F0 + F1;
       COMP(F0, F12);
-      IF LT JUMP 0xbece11;                   // -> wr_fs_else_2833.
+      IF LT JUMP 0xbecc6d;                   // -> wr_fs_else_2861.
       F0 = F0 - F12;
-.GLOBAL wr_fs_else_2833.;
-wr_fs_else_2833.:
+.GLOBAL wr_fs_else_2861.;
+wr_fs_else_2861.:
       DM(0x2e501c) = R0;
       COMP(F0, F13);
-      IF GE JUMP 0xbece1c;                   // -> wr_fs_else_2834.
+      IF GE JUMP 0xbecc78;                   // -> wr_fs_else_2862.
       F8 = F8 + F12;
-      JUMP 0xbece1f;                         // -> wr_fs_fi_2835.
-.GLOBAL wr_fs_else_2834.;
-wr_fs_else_2834.:
+      JUMP 0xbecc7b;                         // -> wr_fs_fi_2863.
+.GLOBAL wr_fs_else_2862.;
+wr_fs_else_2862.:
       F8 = F8 - F12;
       F9 = F14 - F9;
-.GLOBAL wr_fs_fi_2835.;
-wr_fs_fi_2835.:
+.GLOBAL wr_fs_fi_2863.;
+wr_fs_fi_2863.:
       R0 = DM(0x2e5020);
       R1 = DM(0x2e5038);
       F0 = F0 + F1;
       COMP(F0, F12);
-      IF LT JUMP 0xbece2b;                   // -> wr_fs_else_2836.
+      IF LT JUMP 0xbecc87;                   // -> wr_fs_else_2864.
       F0 = F0 - F12;
-.GLOBAL wr_fs_else_2836.;
-wr_fs_else_2836.:
+.GLOBAL wr_fs_else_2864.;
+wr_fs_else_2864.:
       DM(0x2e5020) = R0;
       COMP(F0, F13);
-      IF GE JUMP 0xbece36;                   // -> wr_fs_else_2837.
+      IF GE JUMP 0xbecc92;                   // -> wr_fs_else_2865.
       F8 = F8 + F12;
-      JUMP 0xbece39;                         // -> wr_fs_fi_2838.
-.GLOBAL wr_fs_else_2837.;
-wr_fs_else_2837.:
+      JUMP 0xbecc95;                         // -> wr_fs_fi_2866.
+.GLOBAL wr_fs_else_2865.;
+wr_fs_else_2865.:
       F8 = F8 - F12;
       F9 = F14 - F9;
-.GLOBAL wr_fs_fi_2838.;
-wr_fs_fi_2838.:
+.GLOBAL wr_fs_fi_2866.;
+wr_fs_fi_2866.:
       R0 = DM(0x2e5024);
       R1 = DM(0x2e503c);
       F0 = F0 + F1;
       COMP(F0, F12);
-      IF LT JUMP 0xbece45;                   // -> wr_fs_else_2839.
+      IF LT JUMP 0xbecca1;                   // -> wr_fs_else_2867.
       F0 = F0 - F12;
-.GLOBAL wr_fs_else_2839.;
-wr_fs_else_2839.:
+.GLOBAL wr_fs_else_2867.;
+wr_fs_else_2867.:
       DM(0x2e5024) = R0;
       COMP(F0, F13);
-      IF GE JUMP 0xbece50;                   // -> wr_fs_else_2840.
+      IF GE JUMP 0xbeccac;                   // -> wr_fs_else_2868.
       F8 = F8 + F12;
-      JUMP 0xbece53;                         // -> wr_fs_fi_2841.
-.GLOBAL wr_fs_else_2840.;
-wr_fs_else_2840.:
+      JUMP 0xbeccaf;                         // -> wr_fs_fi_2869.
+.GLOBAL wr_fs_else_2868.;
+wr_fs_else_2868.:
       F8 = F8 - F12;
       F9 = F14 - F9;
-.GLOBAL wr_fs_fi_2841.;
-wr_fs_fi_2841.:
+.GLOBAL wr_fs_fi_2869.;
+wr_fs_fi_2869.:
       R0 = DM(0x2e5028);
       R1 = DM(0x2e5040);
       F0 = F0 + F1;
       COMP(F0, F12);
-      IF LT JUMP 0xbece5f;                   // -> wr_fs_else_2842.
+      IF LT JUMP 0xbeccbb;                   // -> wr_fs_else_2870.
       F0 = F0 - F12;
-.GLOBAL wr_fs_else_2842.;
-wr_fs_else_2842.:
+.GLOBAL wr_fs_else_2870.;
+wr_fs_else_2870.:
       DM(0x2e5028) = R0;
       COMP(F0, F13);
-      IF GE JUMP 0xbece6a;                   // -> wr_fs_else_2843.
+      IF GE JUMP 0xbeccc6;                   // -> wr_fs_else_2871.
       F8 = F8 + F12;
-      JUMP 0xbece6d;                         // -> wr_fs_fi_2844.
-.GLOBAL wr_fs_else_2843.;
-wr_fs_else_2843.:
+      JUMP 0xbeccc9;                         // -> wr_fs_fi_2872.
+.GLOBAL wr_fs_else_2871.;
+wr_fs_else_2871.:
       F8 = F8 - F12;
       F9 = F14 - F9;
-.GLOBAL wr_fs_fi_2844.;
-wr_fs_fi_2844.:
+.GLOBAL wr_fs_fi_2872.;
+wr_fs_fi_2872.:
       R0 = DM(0x2e502c);
       R1 = DM(0x2e5044);
       F0 = F0 + F1;
       COMP(F0, F12);
-      IF LT JUMP 0xbece79;                   // -> wr_fs_else_2845.
+      IF LT JUMP 0xbeccd5;                   // -> wr_fs_else_2873.
       F0 = F0 - F12;
-.GLOBAL wr_fs_else_2845.;
-wr_fs_else_2845.:
+.GLOBAL wr_fs_else_2873.;
+wr_fs_else_2873.:
       DM(0x2e502c) = R0;
       COMP(F0, F13);
-      IF GE JUMP 0xbece84;                   // -> wr_fs_else_2846.
+      IF GE JUMP 0xbecce0;                   // -> wr_fs_else_2874.
       F8 = F8 + F12;
-      JUMP 0xbece87;                         // -> wr_fs_fi_2847.
-.GLOBAL wr_fs_else_2846.;
-wr_fs_else_2846.:
+      JUMP 0xbecce3;                         // -> wr_fs_fi_2875.
+.GLOBAL wr_fs_else_2874.;
+wr_fs_else_2874.:
       F8 = F8 - F12;
       F9 = F14 - F9;
-.GLOBAL wr_fs_fi_2847.;
-wr_fs_fi_2847.:
+.GLOBAL wr_fs_fi_2875.;
+wr_fs_fi_2875.:
       R0 = DM(0x2e5030);
       R1 = DM(0x2e5048);
       F0 = F0 + F1;
       COMP(F0, F12);
-      IF LT JUMP 0xbece93;                   // -> wr_fs_else_2848.
+      IF LT JUMP 0xbeccef;                   // -> wr_fs_else_2876.
       F0 = F0 - F12;
-.GLOBAL wr_fs_else_2848.;
-wr_fs_else_2848.:
+.GLOBAL wr_fs_else_2876.;
+wr_fs_else_2876.:
       DM(0x2e5030) = R0;
       COMP(F0, F13);
-      IF GE JUMP 0xbece9e;                   // -> wr_fs_else_2849.
+      IF GE JUMP 0xbeccfa;                   // -> wr_fs_else_2877.
       F8 = F8 + F12;
-      JUMP 0xbecea1;                         // -> wr_fs_fi_2850.
-.GLOBAL wr_fs_else_2849.;
-wr_fs_else_2849.:
+      JUMP 0xbeccfd;                         // -> wr_fs_fi_2878.
+.GLOBAL wr_fs_else_2877.;
+wr_fs_else_2877.:
       F8 = F8 - F12;
       F9 = F14 - F9;
-.GLOBAL wr_fs_fi_2850.;
-wr_fs_fi_2850.:
+.GLOBAL wr_fs_fi_2878.;
+wr_fs_fi_2878.:
       DM(114, I5) = R8;
       DM(136, I5) = R9;
       R0 = DM(0x2e50fc);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF EQ JUMP 0xbecebd;                   // -> wr_fs_else_2851.
+      IF EQ JUMP 0xbecd19;                   // -> wr_fs_else_2879.
       R0 = DM(114, I5);
       R1 = DM(0x2e50f8);
       F0 = F0 + F1;
       R1 = DM(0x2e50fc);
       F0 = F0 * F1;
       DM(114, I5) = R0;
-.GLOBAL wr_fs_else_2851.;
-wr_fs_else_2851.:
+.GLOBAL wr_fs_else_2879.;
+wr_fs_else_2879.:
       R0 = DM(0x2e50e8);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF EQ JUMP 0xbecedd;                   // -> wr_fs_else_2852.
+      IF EQ JUMP 0xbecd39;                   // -> wr_fs_else_2880.
       R0 = 0x40c00000;                  // 6.0
       R1 = DM(136, I5);
       F0 = F0 * F1;
@@ -34445,18 +34333,18 @@ wr_fs_else_2851.:
       R1 = DM(114, I5);
       F0 = F1 + F0;
       DM(114, I5) = R0;
-.GLOBAL wr_fs_else_2852.;
-wr_fs_else_2852.:
-.GLOBAL wr_fs_else_2832.;
-wr_fs_else_2832.:
+.GLOBAL wr_fs_else_2880.;
+wr_fs_else_2880.:
+.GLOBAL wr_fs_else_2860.;
+wr_fs_else_2860.:
       R13 = DM(5, I2);
       R14 = DM(0x2e507c);
       COMP(R13, R14);
-      IF NE JUMP 0xbecf65;                   // -> wr_fs_else_2853.
+      IF NE JUMP 0xbecdc1;                   // -> wr_fs_else_2881.
       R0 = DM(0x2e5078);
       R1 = 0x3;
       COMP(R0, R1);
-      IF NE JUMP 0xbecf0d;                   // -> wr_fs_else_2854.
+      IF NE JUMP 0xbecd69;                   // -> wr_fs_else_2882.
       R0 = DM(0x2e5084);
       R1 = DM(0x2e50d0);
       F0 = F0 + F1;
@@ -34469,12 +34357,12 @@ wr_fs_else_2832.:
       DM(0x2e507c) = R0;
       R0 = 0x4;
       DM(0x2e5078) = R0;
-.GLOBAL wr_fs_else_2854.;
-wr_fs_else_2854.:
+.GLOBAL wr_fs_else_2882.;
+wr_fs_else_2882.:
       R0 = DM(0x2e5078);
       R1 = 0x2;
       COMP(R0, R1);
-      IF NE JUMP 0xbecf2b;                   // -> wr_fs_else_2855.
+      IF NE JUMP 0xbecd87;                   // -> wr_fs_else_2883.
       R0 = DM(0x2e5084);
       R1 = DM(0x2e50cc);
       F0 = F0 + F1;
@@ -34483,12 +34371,12 @@ wr_fs_else_2854.:
       DM(0x2e507c) = R0;
       R0 = 0x3;
       DM(0x2e5078) = R0;
-.GLOBAL wr_fs_else_2855.;
-wr_fs_else_2855.:
+.GLOBAL wr_fs_else_2883.;
+wr_fs_else_2883.:
       R0 = DM(0x2e5078);
       R1 = 0x1;
       COMP(R0, R1);
-      IF NE JUMP 0xbecf49;                   // -> wr_fs_else_2856.
+      IF NE JUMP 0xbecda5;                   // -> wr_fs_else_2884.
       R0 = DM(0x2e5084);
       R1 = DM(0x2e50c8);
       F0 = F0 + F1;
@@ -34497,11 +34385,11 @@ wr_fs_else_2855.:
       DM(0x2e507c) = R0;
       R0 = 0x2;
       DM(0x2e5078) = R0;
-.GLOBAL wr_fs_else_2856.;
-wr_fs_else_2856.:
+.GLOBAL wr_fs_else_2884.;
+wr_fs_else_2884.:
       R0 = DM(0x2e5078);
       R0 = PASS R0;
-      IF NE JUMP 0xbecf65;                   // -> wr_fs_else_2857.
+      IF NE JUMP 0xbecdc1;                   // -> wr_fs_else_2885.
       R0 = DM(0x2e5084);
       R1 = DM(0x2e50c4);
       F0 = F0 + F1;
@@ -34510,47 +34398,47 @@ wr_fs_else_2856.:
       DM(0x2e507c) = R0;
       R0 = 0x1;
       DM(0x2e5078) = R0;
-.GLOBAL wr_fs_else_2857.;
-wr_fs_else_2857.:
-.GLOBAL wr_fs_else_2853.;
-wr_fs_else_2853.:
+.GLOBAL wr_fs_else_2885.;
+wr_fs_else_2885.:
+.GLOBAL wr_fs_else_2881.;
+wr_fs_else_2881.:
       R0 = DM(0x2e5070);
       R1 = 0x1;
       COMP(R0, R1);
-      IF NE JUMP 0xbecf7b;                   // -> wr_fs_else_2858.
+      IF NE JUMP 0xbecdd7;                   // -> wr_fs_else_2886.
       R0 = R0 - R0;                     // 0.0
-      I12 = 0xbecf74;                        // return address - 1: wr_fs_ret_2859. - 1
-      JUMP 0xbf15e9;                         // -> wr_fs_sub_jbm.
-.GLOBAL wr_fs_ret_2859.;
-wr_fs_ret_2859.:
+      I12 = 0xbecdd0;                        // return address - 1: wr_fs_ret_2887. - 1
+      JUMP 0xbf1466;                         // -> wr_fs_sub_jbm.
+.GLOBAL wr_fs_ret_2887.;
+wr_fs_ret_2887.:
       DM(145, I5) = R0;
-      JUMP 0xbecfa1;                         // -> wr_fs_fi_2860.
-.GLOBAL wr_fs_else_2858.;
-wr_fs_else_2858.:
+      JUMP 0xbecdfd;                         // -> wr_fs_fi_2888.
+.GLOBAL wr_fs_else_2886.;
+wr_fs_else_2886.:
       R0 = DM(0x2e5074);
       R0 = PASS R0;
-      IF NE JUMP 0xbecf8c;                   // -> wr_fs_else_2861.
+      IF NE JUMP 0xbecde8;                   // -> wr_fs_else_2889.
       R0 = R0 - R0;                     // 0.0
-      I12 = 0xbecf88;                        // return address - 1: wr_fs_ret_2862. - 1
-      JUMP 0xbf15e9;                         // -> wr_fs_sub_jbm.
-.GLOBAL wr_fs_ret_2862.;
-wr_fs_ret_2862.:
+      I12 = 0xbecde4;                        // return address - 1: wr_fs_ret_2890. - 1
+      JUMP 0xbf1466;                         // -> wr_fs_sub_jbm.
+.GLOBAL wr_fs_ret_2890.;
+wr_fs_ret_2890.:
       DM(0x2e5080) = R0;
-.GLOBAL wr_fs_else_2861.;
-wr_fs_else_2861.:
+.GLOBAL wr_fs_else_2889.;
+wr_fs_else_2889.:
       R0 = DM(0x2e5080);
       DM(145, I5) = R0;
       R13 = DM(0x2e5074);
       R13 = R13 + 1;
       R14 = DM(0x2e5070);
       COMP(R13, R14);
-      IF LT JUMP 0xbecf9e;                   // -> wr_fs_else_2863.
+      IF LT JUMP 0xbecdfa;                   // -> wr_fs_else_2891.
       R13 = R13 - R13;                  // 0
-.GLOBAL wr_fs_else_2863.;
-wr_fs_else_2863.:
+.GLOBAL wr_fs_else_2891.;
+wr_fs_else_2891.:
       DM(0x2e5074) = R13;
-.GLOBAL wr_fs_fi_2860.;
-wr_fs_fi_2860.:
+.GLOBAL wr_fs_fi_2888.;
+wr_fs_fi_2888.:
       R0 = DM(0x2e500c);
       R1 = DM(114, I5);
       F0 = F0 * F1;
@@ -34628,19 +34516,19 @@ wr_fs_fi_2860.:
       R0 = DM(0x2e50e4);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF EQ JUMP 0xbed06e;                   // -> wr_fs_else_2864.
+      IF EQ JUMP 0xbececa;                   // -> wr_fs_else_2892.
       R0 = DM(133, I5);
       R1 = DM(0x2e50e4);
       F0 = F0 * F1;
       R1 = DM(166, I5);
       F0 = F1 + F0;
       DM(166, I5) = R0;
-.GLOBAL wr_fs_else_2864.;
-wr_fs_else_2864.:
+.GLOBAL wr_fs_else_2892.;
+wr_fs_else_2892.:
       R0 = DM(0x2e50d8);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF EQ JUMP 0xbed08d;                   // -> wr_fs_else_2865.
+      IF EQ JUMP 0xbecee9;                   // -> wr_fs_else_2893.
       R0 = DM(166, I5);
       R1 = DM(0x2e50dc);
       F0 = F0 - F1;
@@ -34650,32 +34538,32 @@ wr_fs_else_2864.:
       F0 = F1 + F0;
       DM(0x2e50dc) = R0;
       DM(166, I5) = R0;
-.GLOBAL wr_fs_else_2865.;
-wr_fs_else_2865.:
+.GLOBAL wr_fs_else_2893.;
+wr_fs_else_2893.:
       R0 = DM(0x2e50ec);
       R1 = 0x1;
       COMP(R0, R1);
-      IF EQ JUMP 0xbed0b8;                   // -> wr_fs_else_2866.
+      IF EQ JUMP 0xbecf14;                   // -> wr_fs_else_2894.
       R0 = DM(0x2e50f0);
       R0 = PASS R0;
-      IF NE JUMP 0xbed0a3;                   // -> wr_fs_else_2867.
+      IF NE JUMP 0xbeceff;                   // -> wr_fs_else_2895.
       R0 = DM(166, I5);
       DM(0x2e50f4) = R0;
-.GLOBAL wr_fs_else_2867.;
-wr_fs_else_2867.:
+.GLOBAL wr_fs_else_2895.;
+wr_fs_else_2895.:
       R0 = DM(0x2e50f4);
       DM(166, I5) = R0;
       R13 = DM(0x2e50f0);
       R13 = R13 + 1;
       R14 = DM(0x2e50ec);
       COMP(R13, R14);
-      IF LT JUMP 0xbed0b5;                   // -> wr_fs_else_2868.
+      IF LT JUMP 0xbecf11;                   // -> wr_fs_else_2896.
       R13 = R13 - R13;                  // 0
-.GLOBAL wr_fs_else_2868.;
-wr_fs_else_2868.:
+.GLOBAL wr_fs_else_2896.;
+wr_fs_else_2896.:
       DM(0x2e50f0) = R13;
-.GLOBAL wr_fs_else_2866.;
-wr_fs_else_2866.:
+.GLOBAL wr_fs_else_2894.;
+wr_fs_else_2894.:
       R0 = DM(168, I5);
       R1 = DM(0x2e50a4);
       F0 = F0 * F1;
@@ -34684,29 +34572,29 @@ wr_fs_else_2866.:
       F1 = F1 * F2;
       F0 = F0 + F1;
       DM(168, I5) = R0;
-.GLOBAL wr_fs_else_2831.;
-wr_fs_else_2831.:
+.GLOBAL wr_fs_else_2859.;
+wr_fs_else_2859.:
       R0 = DM(168, I5);
       R1 = 0x3f8e38e4;                  // 1.1111111640930176
       F0 = F0 * F1;
       DM(152, I5) = R0;
       R1 = 0x40400000;                  // 3.0
       COMP(F0, F1);
-      IF LT JUMP 0xbed0e3;                   // -> wr_fs_else_2869.
+      IF LT JUMP 0xbecf3f;                   // -> wr_fs_else_2897.
       R0 = DM(52, I5);                  // 1.0
       DM(152, I5) = R0;
-      JUMP 0xbed123;                         // -> wr_fs_fi_2870.
-.GLOBAL wr_fs_else_2869.;
-wr_fs_else_2869.:
+      JUMP 0xbecf7f;                         // -> wr_fs_fi_2898.
+.GLOBAL wr_fs_else_2897.;
+wr_fs_else_2897.:
       R0 = DM(152, I5);
       R1 = -0x3fc00000;                 // -3.0
       COMP(F0, F1);
-      IF GT JUMP 0xbed0f6;                   // -> wr_fs_else_2871.
+      IF GT JUMP 0xbecf52;                   // -> wr_fs_else_2899.
       R0 = -0x40800000;                 // -1.0
       DM(152, I5) = R0;
-      JUMP 0xbed123;                         // -> wr_fs_fi_2872.
-.GLOBAL wr_fs_else_2871.;
-wr_fs_else_2871.:
+      JUMP 0xbecf7f;                         // -> wr_fs_fi_2900.
+.GLOBAL wr_fs_else_2899.;
+wr_fs_else_2899.:
       R0 = DM(152, I5);
       R1 = DM(152, I5);
       F0 = F0 * F1;
@@ -34716,10 +34604,10 @@ wr_fs_else_2871.:
       F0 = F0 * F1;
       R1 = 0x41d80000;                  // 27.0
       F0 = F1 + F0;
-      I12 = 0xbed111;                        // return address - 1: wr_fs_ret_2873. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2873.;
-wr_fs_ret_2873.:
+      I12 = 0xbecf6d;                        // return address - 1: wr_fs_ret_2901. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2901.;
+wr_fs_ret_2901.:
       R1 = 0x41d80000;                  // 27.0
       R2 = DM(167, I5);
       F1 = F1 + F2;
@@ -34727,17 +34615,17 @@ wr_fs_ret_2873.:
       F1 = F2 * F1;
       F0 = F1 * F0;
       DM(152, I5) = R0;
-.GLOBAL wr_fs_fi_2872.;
-wr_fs_fi_2872.:
-.GLOBAL wr_fs_fi_2870.;
-wr_fs_fi_2870.:
+.GLOBAL wr_fs_fi_2900.;
+wr_fs_fi_2900.:
+.GLOBAL wr_fs_fi_2898.;
+wr_fs_fi_2898.:
       R0 = DM(152, I5);
       R1 = 0x3f666666;                  // 0.8999999761581421
       F0 = F0 * F1;
       DM(168, I5) = R0;
       R0 = DM(0x2e510c);
       R0 = PASS R0;
-      IF EQ JUMP 0xbed149;                   // -> wr_fs_else_2874.
+      IF EQ JUMP 0xbecfa5;                   // -> wr_fs_else_2902.
       R0 = DM(0x2e5104);
       R1 = DM(168, I5);
       F0 = F0 - F1;
@@ -34747,12 +34635,12 @@ wr_fs_fi_2870.:
       DM(0x2e5108) = R0;
       R0 = R0 - R0;                     // 0
       DM(0x2e510c) = R0;
-.GLOBAL wr_fs_else_2874.;
-wr_fs_else_2874.:
+.GLOBAL wr_fs_else_2902.;
+wr_fs_else_2902.:
       R0 = DM(0x2e5108);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF EQ JUMP 0xbed171;                   // -> wr_fs_else_2875.
+      IF EQ JUMP 0xbecfcd;                   // -> wr_fs_else_2903.
       R0 = DM(0x2e5104);
       R1 = DM(0x2e5108);
       F0 = F0 - F1;
@@ -34767,18 +34655,18 @@ wr_fs_else_2874.:
       R1 = 0x3f666666;                  // 0.8999999761581421
       F0 = MIN(F0, F1);
       DM(168, I5) = R0;
-.GLOBAL wr_fs_else_2875.;
-wr_fs_else_2875.:
-      JUMP 0xbed181;                         // -> wr_fs_fi_2876.
-.GLOBAL wr_fs_else_2801.;
-wr_fs_else_2801.:
+.GLOBAL wr_fs_else_2903.;
+wr_fs_else_2903.:
+      JUMP 0xbecfdd;                         // -> wr_fs_fi_2904.
+.GLOBAL wr_fs_else_2829.;
+wr_fs_else_2829.:
       R0 = DM(0x2e5118);
       R1 = 0x3f7851ec;                  // 0.9700000286102295
       F0 = F0 * F1;
       DM(0x2e5118) = R0;
       DM(168, I5) = R0;
-.GLOBAL wr_fs_fi_2876.;
-wr_fs_fi_2876.:
+.GLOBAL wr_fs_fi_2904.;
+wr_fs_fi_2904.:
       R12 = DM(137, I5);
       I4 = R12;
       R0 = DM(168, I5);
@@ -34801,70 +34689,70 @@ wr_fs_fi_2876.:
       R0 = DM(111, I5);
       R0 = R0 - 1;
       DM(111, I5) = R0;
-      IF NE JUMP 0xbecb1b;                   // -> wr_fs_loop_2797.
+      IF NE JUMP 0xbec977;                   // -> wr_fs_loop_2825.
       R0 = DM(0x2e5114);
       R0 = PASS R0;
-      IF EQ JUMP 0xbed1c4;                   // -> wr_fs_else_2877.
+      IF EQ JUMP 0xbed020;                   // -> wr_fs_else_2905.
       R0 = 0x1;
       DM(0x2e511c) = R0;
-.GLOBAL wr_fs_else_2877.;
-wr_fs_else_2877.:
+.GLOBAL wr_fs_else_2905.;
+wr_fs_else_2905.:
       R0 = DM(168, I5);
       DM(0x2e5100) = R0;
       R0 = DM(0x2e5000);
       R0 = PASS R0;
-      IF EQ JUMP 0xbed1ef;                   // -> wr_fs_else_2878.
+      IF EQ JUMP 0xbed04b;                   // -> wr_fs_else_2906.
       R0 = DM(0x2e5018);
       R0 = PASS R0;
-      IF NE JUMP 0xbed1ef;                   // -> wr_fs_else_2879.
+      IF NE JUMP 0xbed04b;                   // -> wr_fs_else_2907.
       R0 = DM(5, I2);
       R1 = 0x12c0;
       COMP(R0, R1);
-      IF LE JUMP 0xbed1ef;                   // -> wr_fs_else_2880.
+      IF LE JUMP 0xbed04b;                   // -> wr_fs_else_2908.
       R0 = DM(147, I5);
       R1 = 0x3983126f;                  // 0.0002500000118743628
       COMP(F0, F1);
-      IF GE JUMP 0xbed1ef;                   // -> wr_fs_else_2881.
+      IF GE JUMP 0xbed04b;                   // -> wr_fs_else_2909.
       R0 = 0x1;
       DM(0x2e5018) = R0;
-.GLOBAL wr_fs_else_2881.;
-wr_fs_else_2881.:
-.GLOBAL wr_fs_else_2880.;
-wr_fs_else_2880.:
-.GLOBAL wr_fs_else_2879.;
-wr_fs_else_2879.:
-.GLOBAL wr_fs_else_2878.;
-wr_fs_else_2878.:
+.GLOBAL wr_fs_else_2909.;
+wr_fs_else_2909.:
+.GLOBAL wr_fs_else_2908.;
+wr_fs_else_2908.:
+.GLOBAL wr_fs_else_2907.;
+wr_fs_else_2907.:
+.GLOBAL wr_fs_else_2906.;
+wr_fs_else_2906.:
       R0 = DM(5, I2);
       R1 = 0x12c0;
       COMP(R0, R1);
-      IF LE JUMP 0xbed21a;                   // -> wr_fs_else_2882.
+      IF LE JUMP 0xbed076;                   // -> wr_fs_else_2910.
       R0 = DM(140, I5);
       R1 = 0x3983126f;                  // 0.0002500000118743628
       COMP(F0, F1);
-      IF GE JUMP 0xbed21a;                   // -> wr_fs_else_2883.
+      IF GE JUMP 0xbed076;                   // -> wr_fs_else_2911.
       R0 = DM(0x2e5000);
       R0 = PASS R0;
-      IF NE JUMP 0xbed20e;                   // -> wr_fs_else_2884.
+      IF NE JUMP 0xbed06a;                   // -> wr_fs_else_2912.
       R0 = R0 - R0;                     // 0
       DM(0, I2) = R0;
-      JUMP 0xbed21a;                         // -> wr_fs_fi_2885.
-.GLOBAL wr_fs_else_2884.;
-wr_fs_else_2884.:
+      JUMP 0xbed076;                         // -> wr_fs_fi_2913.
+.GLOBAL wr_fs_else_2912.;
+wr_fs_else_2912.:
       R0 = DM(0x2e507c);
       R1 = -0x1;
       COMP(R0, R1);
-      IF NE JUMP 0xbed21a;                   // -> wr_fs_else_2886.
+      IF NE JUMP 0xbed076;                   // -> wr_fs_else_2914.
       R0 = R0 - R0;                     // 0
       DM(0, I2) = R0;
-.GLOBAL wr_fs_else_2886.;
-wr_fs_else_2886.:
-.GLOBAL wr_fs_fi_2885.;
-wr_fs_fi_2885.:
-.GLOBAL wr_fs_else_2883.;
-wr_fs_else_2883.:
-.GLOBAL wr_fs_else_2882.;
-wr_fs_else_2882.:
+.GLOBAL wr_fs_else_2914.;
+wr_fs_else_2914.:
+.GLOBAL wr_fs_fi_2913.;
+wr_fs_fi_2913.:
+.GLOBAL wr_fs_else_2911.;
+wr_fs_else_2911.:
+.GLOBAL wr_fs_else_2910.;
+wr_fs_else_2910.:
       I12 = DM(0x2e6f94);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_j_rows.;
@@ -34880,8 +34768,8 @@ wr_fs_rt_j_rows.:
       R13 = 0x554;
       R12 = R12 + R13;
       DM(148, I5) = R12;
-.GLOBAL wr_fs_vloop_2887.;
-wr_fs_vloop_2887.:
+.GLOBAL wr_fs_vloop_2915.;
+wr_fs_vloop_2915.:
       R12 = DM(148, I5);
       I3 = R12;
       R0 = DM(0, I3);
@@ -34903,7 +34791,7 @@ wr_fs_vloop_2887.:
       DM(109, I5) = R0;
       R0 = DM(130, I5);
       R0 = PASS R0;
-      IF NE JUMP 0xbed28a;                   // -> wr_fs_else_2888.
+      IF NE JUMP 0xbed0e6;                   // -> wr_fs_else_2916.
       R0 = DM(131, I5);
       R1 = 0x42800000;                  // 64.0
       F0 = F0 - F1;
@@ -34911,18 +34799,18 @@ wr_fs_vloop_2887.:
       F0 = F0 * F1;
       R1 = DM(109, I5);
       F0 = F1 * F0;
-      I12 = 0xbed283;                        // return address - 1: wr_fs_ret_2889. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2889.;
-wr_fs_ret_2889.:
+      I12 = 0xbed0df;                        // return address - 1: wr_fs_ret_2917. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2917.;
+wr_fs_ret_2917.:
       DM(120, I5) = R0;
-      JUMP 0xbed31b;                         // -> wr_fs_fi_2890.
-.GLOBAL wr_fs_else_2888.;
-wr_fs_else_2888.:
+      JUMP 0xbed177;                         // -> wr_fs_fi_2918.
+.GLOBAL wr_fs_else_2916.;
+wr_fs_else_2916.:
       R0 = DM(130, I5);
       R1 = 0x1;
       COMP(R0, R1);
-      IF NE JUMP 0xbed2ad;                   // -> wr_fs_else_2891.
+      IF NE JUMP 0xbed109;                   // -> wr_fs_else_2919.
       R0 = DM(131, I5);
       R1 = DM(56, I5);                  // 0.007874015718698502
       F0 = F0 * F1;
@@ -34930,18 +34818,18 @@ wr_fs_else_2888.:
       F0 = F0 - F1;
       R1 = DM(109, I5);
       F0 = F1 * F0;
-      I12 = 0xbed2a6;                        // return address - 1: wr_fs_ret_2892. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2892.;
-wr_fs_ret_2892.:
+      I12 = 0xbed102;                        // return address - 1: wr_fs_ret_2920. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2920.;
+wr_fs_ret_2920.:
       DM(120, I5) = R0;
-      JUMP 0xbed31b;                         // -> wr_fs_fi_2893.
-.GLOBAL wr_fs_else_2891.;
-wr_fs_else_2891.:
+      JUMP 0xbed177;                         // -> wr_fs_fi_2921.
+.GLOBAL wr_fs_else_2919.;
+wr_fs_else_2919.:
       R0 = DM(130, I5);
       R1 = 0x2;
       COMP(R0, R1);
-      IF NE JUMP 0xbed2d1;                   // -> wr_fs_else_2894.
+      IF NE JUMP 0xbed12d;                   // -> wr_fs_else_2922.
       R0 = DM(131, I5);
       R1 = DM(56, I5);                  // 0.007874015718698502
       F0 = F0 * F1;
@@ -34949,18 +34837,18 @@ wr_fs_else_2891.:
       F0 = F0 - F1;
       R1 = DM(109, I5);
       F0 = F1 * F0;
-      I12 = 0xbed2ca;                        // return address - 1: wr_fs_ret_2895. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2895.;
-wr_fs_ret_2895.:
+      I12 = 0xbed126;                        // return address - 1: wr_fs_ret_2923. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2923.;
+wr_fs_ret_2923.:
       DM(120, I5) = R0;
-      JUMP 0xbed31b;                         // -> wr_fs_fi_2896.
-.GLOBAL wr_fs_else_2894.;
-wr_fs_else_2894.:
+      JUMP 0xbed177;                         // -> wr_fs_fi_2924.
+.GLOBAL wr_fs_else_2922.;
+wr_fs_else_2922.:
       R0 = DM(130, I5);
       R1 = 0x3;
       COMP(R0, R1);
-      IF NE JUMP 0xbed2ef;                   // -> wr_fs_else_2897.
+      IF NE JUMP 0xbed14b;                   // -> wr_fs_else_2925.
       R0 = DM(131, I5);
       R1 = DM(56, I5);                  // 0.007874015718698502
       F0 = F0 * F1;
@@ -34969,22 +34857,22 @@ wr_fs_else_2894.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F1 + F0;
       DM(120, I5) = R0;
-      JUMP 0xbed31b;                         // -> wr_fs_fi_2898.
-.GLOBAL wr_fs_else_2897.;
-wr_fs_else_2897.:
+      JUMP 0xbed177;                         // -> wr_fs_fi_2926.
+.GLOBAL wr_fs_else_2925.;
+wr_fs_else_2925.:
       R0 = DM(130, I5);
       R1 = 0x4;
       COMP(R0, R1);
-      IF NE JUMP 0xbed309;                   // -> wr_fs_else_2899.
+      IF NE JUMP 0xbed165;                   // -> wr_fs_else_2927.
       R0 = DM(131, I5);
       R1 = DM(56, I5);                  // 0.007874015718698502
       F0 = F0 * F1;
       R1 = DM(109, I5);
       F0 = F1 * F0;
       DM(120, I5) = R0;
-      JUMP 0xbed31b;                         // -> wr_fs_fi_2900.
-.GLOBAL wr_fs_else_2899.;
-wr_fs_else_2899.:
+      JUMP 0xbed177;                         // -> wr_fs_fi_2928.
+.GLOBAL wr_fs_else_2927.;
+wr_fs_else_2927.:
       R0 = DM(131, I5);
       R1 = DM(56, I5);                  // 0.007874015718698502
       F0 = F0 * F1;
@@ -34993,20 +34881,20 @@ wr_fs_else_2899.:
       R1 = DM(54, I5);                  // 0.5
       F0 = F1 - F0;
       DM(120, I5) = R0;
-.GLOBAL wr_fs_fi_2900.;
-wr_fs_fi_2900.:
-.GLOBAL wr_fs_fi_2898.;
-wr_fs_fi_2898.:
-.GLOBAL wr_fs_fi_2896.;
-wr_fs_fi_2896.:
-.GLOBAL wr_fs_fi_2893.;
-wr_fs_fi_2893.:
-.GLOBAL wr_fs_fi_2890.;
-wr_fs_fi_2890.:
+.GLOBAL wr_fs_fi_2928.;
+wr_fs_fi_2928.:
+.GLOBAL wr_fs_fi_2926.;
+wr_fs_fi_2926.:
+.GLOBAL wr_fs_fi_2924.;
+wr_fs_fi_2924.:
+.GLOBAL wr_fs_fi_2921.;
+wr_fs_fi_2921.:
+.GLOBAL wr_fs_fi_2918.;
+wr_fs_fi_2918.:
       R0 = DM(154, I5);
       R1 = 0xb;
       COMP(R0, R1);
-      IF LT JUMP 0xbed359;                   // -> wr_fs_else_2901.
+      IF LT JUMP 0xbed1b5;                   // -> wr_fs_else_2929.
       R0 = DM(154, I5);
       R12 = 0xb;
       R0 = R0 - R12;
@@ -35019,27 +34907,27 @@ wr_fs_fi_2890.:
       R0 = DM(130, I5);
       R1 = 0x4;
       COMP(R0, R1);
-      IF NE JUMP 0xbed34e;                   // -> wr_fs_else_2902.
+      IF NE JUMP 0xbed1aa;                   // -> wr_fs_else_2930.
       R0 = DM(0, I4);
       R1 = DM(120, I5);
       F0 = F0 + F1;
       DM(0, I4) = R0;
-      JUMP 0xbed356;                         // -> wr_fs_fi_2903.
-.GLOBAL wr_fs_else_2902.;
-wr_fs_else_2902.:
+      JUMP 0xbed1b2;                         // -> wr_fs_fi_2931.
+.GLOBAL wr_fs_else_2930.;
+wr_fs_else_2930.:
       R0 = DM(0, I4);
       R1 = DM(120, I5);
       F0 = F0 * F1;
       DM(0, I4) = R0;
-.GLOBAL wr_fs_fi_2903.;
-wr_fs_fi_2903.:
-      JUMP 0xbed3cf;                         // -> wr_fs_fi_2904.
-.GLOBAL wr_fs_else_2901.;
-wr_fs_else_2901.:
+.GLOBAL wr_fs_fi_2931.;
+wr_fs_fi_2931.:
+      JUMP 0xbed22b;                         // -> wr_fs_fi_2932.
+.GLOBAL wr_fs_else_2929.;
+wr_fs_else_2929.:
       R0 = DM(154, I5);
       R1 = 0x8;
       COMP(R0, R1);
-      IF GE JUMP 0xbed379;                   // -> wr_fs_else_2905.
+      IF GE JUMP 0xbed1d5;                   // -> wr_fs_else_2933.
       R0 = DM(154, I5);
       R12 = 0x30;
       R0 = R0 * R12 (SSI);
@@ -35048,9 +34936,9 @@ wr_fs_else_2901.:
       DM(143, I5) = R0;
       R0 = DM(7, I2);
       DM(111, I5) = R0;
-      JUMP 0xbed390;                         // -> wr_fs_fi_2906.
-.GLOBAL wr_fs_else_2905.;
-wr_fs_else_2905.:
+      JUMP 0xbed1ec;                         // -> wr_fs_fi_2934.
+.GLOBAL wr_fs_else_2933.;
+wr_fs_else_2933.:
       R0 = DM(154, I5);
       R12 = 0x8;
       R0 = R0 - R12;
@@ -35061,8 +34949,8 @@ wr_fs_else_2905.:
       DM(143, I5) = R0;
       R0 = 0x8;
       DM(111, I5) = R0;
-.GLOBAL wr_fs_fi_2906.;
-wr_fs_fi_2906.:
+.GLOBAL wr_fs_fi_2934.;
+wr_fs_fi_2934.:
       R8 = DM(120, I5);
       R9 = DM(130, I5);
       R10 = DM(134, I5);
@@ -35070,45 +34958,45 @@ wr_fs_fi_2906.:
       R12 = DM(143, I5);
       I4 = R12;
       R14 = DM(111, I5);
-.GLOBAL wr_fs_loop_2907.;
-wr_fs_loop_2907.:
+.GLOBAL wr_fs_loop_2935.;
+wr_fs_loop_2935.:
       R0 = R10 AND R11;
       R10 = PASS R10;
-      IF NE JUMP 0xbed3ab;                   // -> wr_fs_else_2908.
+      IF NE JUMP 0xbed207;                   // -> wr_fs_else_2936.
       R0 = 0x1;
-.GLOBAL wr_fs_else_2908.;
-wr_fs_else_2908.:
+.GLOBAL wr_fs_else_2936.;
+wr_fs_else_2936.:
       R0 = PASS R0;
-      IF EQ JUMP 0xbed3c9;                   // -> wr_fs_else_2909.
+      IF EQ JUMP 0xbed225;                   // -> wr_fs_else_2937.
       R1 = DM(0, I4);
       R12 = 0x5;
       COMP(R9, R12);
-      IF NE JUMP 0xbed3bc;                   // -> wr_fs_else_2910.
+      IF NE JUMP 0xbed218;                   // -> wr_fs_else_2938.
       F1 = PASS F8;
-      JUMP 0xbed3c7;                         // -> wr_fs_fi_2911.
-.GLOBAL wr_fs_else_2910.;
-wr_fs_else_2910.:
+      JUMP 0xbed223;                         // -> wr_fs_fi_2939.
+.GLOBAL wr_fs_else_2938.;
+wr_fs_else_2938.:
       R12 = 0x4;
       COMP(R9, R12);
-      IF NE JUMP 0xbed3c6;                   // -> wr_fs_else_2912.
+      IF NE JUMP 0xbed222;                   // -> wr_fs_else_2940.
       F1 = F1 + F8;
-      JUMP 0xbed3c7;                         // -> wr_fs_fi_2913.
-.GLOBAL wr_fs_else_2912.;
-wr_fs_else_2912.:
+      JUMP 0xbed223;                         // -> wr_fs_fi_2941.
+.GLOBAL wr_fs_else_2940.;
+wr_fs_else_2940.:
       F1 = F1 * F8;
-.GLOBAL wr_fs_fi_2913.;
-wr_fs_fi_2913.:
-.GLOBAL wr_fs_fi_2911.;
-wr_fs_fi_2911.:
+.GLOBAL wr_fs_fi_2941.;
+wr_fs_fi_2941.:
+.GLOBAL wr_fs_fi_2939.;
+wr_fs_fi_2939.:
       DM(0, I4) = R1;
-.GLOBAL wr_fs_else_2909.;
-wr_fs_else_2909.:
+.GLOBAL wr_fs_else_2937.;
+wr_fs_else_2937.:
       R1 = DM(I4, M6);
       R11 = R11 + R11;
       R14 = R14 - 1;
-      IF NE JUMP 0xbed3a3;                   // -> wr_fs_loop_2907.
-.GLOBAL wr_fs_fi_2904.;
-wr_fs_fi_2904.:
+      IF NE JUMP 0xbed1ff;                   // -> wr_fs_loop_2935.
+.GLOBAL wr_fs_fi_2932.;
+wr_fs_fi_2932.:
       R13 = DM(148, I5);
       R12 = 0x14;
       R13 = R12 + R13;
@@ -35116,7 +35004,7 @@ wr_fs_fi_2904.:
       R0 = DM(112, I5);
       R0 = R0 - 1;
       DM(112, I5) = R0;
-      IF NE JUMP 0xbed238;                   // -> wr_fs_vloop_2887.
+      IF NE JUMP 0xbed094;                   // -> wr_fs_vloop_2915.
       I12 = DM(0x2e6f98);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_j_page4.;
@@ -35127,7 +35015,7 @@ wr_fs_rt_j_page4.:
       DM(136, I5) = R0;
       R0 = DM(136, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbed494;                   // -> wr_fs_else_2914.
+      IF EQ JUMP 0xbed2f0;                   // -> wr_fs_else_2942.
       R0 = R0 - R0;                     // 0.0
       DM(156, I5) = R0;
       R0 = 0x2e69c4;
@@ -35136,8 +35024,8 @@ wr_fs_rt_j_page4.:
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2915.;
-wr_fs_vloop_2915.:
+.GLOBAL wr_fs_vloop_2943.;
+wr_fs_vloop_2943.:
       R12 = DM(143, I5);
       I4 = R12;
       R0 = DM(0, I4);
@@ -35156,7 +35044,7 @@ wr_fs_vloop_2915.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbed40d;                   // -> wr_fs_vloop_2915.
+      IF NE JUMP 0xbed269;                   // -> wr_fs_vloop_2943.
       R0 = DM(136, I5);
       R12 = 0x1;
       R0 = R0 - R12;
@@ -35173,8 +35061,8 @@ wr_fs_vloop_2915.:
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2916.;
-wr_fs_vloop_2916.:
+.GLOBAL wr_fs_vloop_2944.;
+wr_fs_vloop_2944.:
       R12 = DM(138, I5);
       I3 = R12;
       R12 = DM(143, I5);
@@ -35196,9 +35084,9 @@ wr_fs_vloop_2916.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbed45f;                   // -> wr_fs_vloop_2916.
-.GLOBAL wr_fs_else_2914.;
-wr_fs_else_2914.:
+      IF NE JUMP 0xbed2bb;                   // -> wr_fs_vloop_2944.
+.GLOBAL wr_fs_else_2942.;
+wr_fs_else_2942.:
       R0 = R0 - R0;                     // 0
       DM(157, I5) = R0;
       R0 = DM(195, I5);
@@ -35206,7 +35094,7 @@ wr_fs_else_2914.:
       DM(136, I5) = R0;
       R1 = 0x1;
       COMP(R0, R1);
-      IF NE JUMP 0xbed513;                   // -> wr_fs_else_2917.
+      IF NE JUMP 0xbed36f;                   // -> wr_fs_else_2945.
       R12 = DM(162, I5);
       R13 = 0x338;
       R12 = R12 + R13;
@@ -35215,8 +35103,8 @@ wr_fs_else_2914.:
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2918.;
-wr_fs_vloop_2918.:
+.GLOBAL wr_fs_vloop_2946.;
+wr_fs_vloop_2946.:
       R12 = DM(143, I5);
       I4 = R12;
       R0 = 0x1;
@@ -35231,15 +35119,15 @@ wr_fs_vloop_2918.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbed4b8;                   // -> wr_fs_vloop_2918.
+      IF NE JUMP 0xbed314;                   // -> wr_fs_vloop_2946.
       R0 = 0x2e6974;
       DM(143, I5) = R0;
       R0 = DM(7, I2);
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2919.;
-wr_fs_vloop_2919.:
+.GLOBAL wr_fs_vloop_2947.;
+wr_fs_vloop_2947.:
       R12 = DM(143, I5);
       I4 = R12;
       R0 = 0x3f666666;                  // 0.8999999761581421
@@ -35254,31 +35142,31 @@ wr_fs_vloop_2919.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbed4eb;                   // -> wr_fs_vloop_2919.
-      JUMP 0xbed5a7;                         // -> wr_fs_fi_2920.
-.GLOBAL wr_fs_else_2917.;
-wr_fs_else_2917.:
+      IF NE JUMP 0xbed347;                   // -> wr_fs_vloop_2947.
+      JUMP 0xbed403;                         // -> wr_fs_fi_2948.
+.GLOBAL wr_fs_else_2945.;
+wr_fs_else_2945.:
       R0 = DM(136, I5);
       R1 = 0x2;
       COMP(R0, R1);
-      IF NE JUMP 0xbed524;                   // -> wr_fs_else_2921.
+      IF NE JUMP 0xbed380;                   // -> wr_fs_else_2949.
       R0 = 0x1;
       DM(157, I5) = R0;
-      JUMP 0xbed5a7;                         // -> wr_fs_fi_2922.
-.GLOBAL wr_fs_else_2921.;
-wr_fs_else_2921.:
+      JUMP 0xbed403;                         // -> wr_fs_fi_2950.
+.GLOBAL wr_fs_else_2949.;
+wr_fs_else_2949.:
       R0 = DM(136, I5);
       R1 = 0x3;
       COMP(R0, R1);
-      IF NE JUMP 0xbed564;                   // -> wr_fs_else_2923.
+      IF NE JUMP 0xbed3c0;                   // -> wr_fs_else_2951.
       R0 = 0x2e6974;
       DM(143, I5) = R0;
       R0 = DM(7, I2);
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2924.;
-wr_fs_vloop_2924.:
+.GLOBAL wr_fs_vloop_2952.;
+wr_fs_vloop_2952.:
       R12 = DM(143, I5);
       I4 = R12;
       R0 = 0x3e4ccccd;                  // 0.20000000298023224
@@ -35293,14 +35181,14 @@ wr_fs_vloop_2924.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbed53c;                   // -> wr_fs_vloop_2924.
-      JUMP 0xbed5a7;                         // -> wr_fs_fi_2925.
-.GLOBAL wr_fs_else_2923.;
-wr_fs_else_2923.:
+      IF NE JUMP 0xbed398;                   // -> wr_fs_vloop_2952.
+      JUMP 0xbed403;                         // -> wr_fs_fi_2953.
+.GLOBAL wr_fs_else_2951.;
+wr_fs_else_2951.:
       R0 = DM(136, I5);
       R1 = 0x4;
       COMP(R0, R1);
-      IF NE JUMP 0xbed5a7;                   // -> wr_fs_else_2926.
+      IF NE JUMP 0xbed403;                   // -> wr_fs_else_2954.
       R12 = DM(162, I5);
       R13 = 0x338;
       R12 = R12 + R13;
@@ -35309,8 +35197,8 @@ wr_fs_else_2923.:
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2927.;
-wr_fs_vloop_2927.:
+.GLOBAL wr_fs_vloop_2955.;
+wr_fs_vloop_2955.:
       R12 = DM(143, I5);
       I4 = R12;
       R0 = DM(126, I5);
@@ -35327,15 +35215,15 @@ wr_fs_vloop_2927.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbed57f;                   // -> wr_fs_vloop_2927.
-.GLOBAL wr_fs_else_2926.;
-wr_fs_else_2926.:
-.GLOBAL wr_fs_fi_2925.;
-wr_fs_fi_2925.:
-.GLOBAL wr_fs_fi_2922.;
-wr_fs_fi_2922.:
-.GLOBAL wr_fs_fi_2920.;
-wr_fs_fi_2920.:
+      IF NE JUMP 0xbed3db;                   // -> wr_fs_vloop_2955.
+.GLOBAL wr_fs_else_2954.;
+wr_fs_else_2954.:
+.GLOBAL wr_fs_fi_2953.;
+wr_fs_fi_2953.:
+.GLOBAL wr_fs_fi_2950.;
+wr_fs_fi_2950.:
+.GLOBAL wr_fs_fi_2948.;
+wr_fs_fi_2948.:
       R0 = DM(157, I5);
       DM(10, I2) = R0;
       R0 = DM(196, I5);
@@ -35343,7 +35231,7 @@ wr_fs_fi_2920.:
       DM(136, I5) = R0;
       R0 = DM(136, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbed788;                   // -> wr_fs_else_2928.
+      IF EQ JUMP 0xbed5e4;                   // -> wr_fs_else_2956.
       R0 = R0 - R0;                     // 0.0
       DM(151, I5) = R0;
       R0 = 0x2e69e4;
@@ -35352,8 +35240,8 @@ wr_fs_fi_2920.:
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2929.;
-wr_fs_vloop_2929.:
+.GLOBAL wr_fs_vloop_2957.;
+wr_fs_vloop_2957.:
       R12 = DM(143, I5);
       I4 = R12;
       R0 = DM(0, I4);
@@ -35372,15 +35260,15 @@ wr_fs_vloop_2929.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbed5ce;                   // -> wr_fs_vloop_2929.
+      IF NE JUMP 0xbed42a;                   // -> wr_fs_vloop_2957.
       R0 = 0x2e6944;
       DM(143, I5) = R0;
       R0 = DM(7, I2);
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2930.;
-wr_fs_vloop_2930.:
+.GLOBAL wr_fs_vloop_2958.;
+wr_fs_vloop_2958.:
       R12 = DM(143, I5);
       I4 = R12;
       R0 = DM(0, I4);
@@ -35399,7 +35287,7 @@ wr_fs_vloop_2930.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbed60a;                   // -> wr_fs_vloop_2930.
+      IF NE JUMP 0xbed466;                   // -> wr_fs_vloop_2958.
       R0 = DM(151, I5);
       R1 = 0x3d4ccccd;                  // 0.05000000074505806
       F0 = F0 + F1;
@@ -35410,8 +35298,8 @@ wr_fs_vloop_2930.:
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2931.;
-wr_fs_vloop_2931.:
+.GLOBAL wr_fs_vloop_2959.;
+wr_fs_vloop_2959.:
       R12 = DM(143, I5);
       I4 = R12;
       R0 = R0 - R0;                     // 0.0
@@ -35426,15 +35314,15 @@ wr_fs_vloop_2931.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbed650;                   // -> wr_fs_vloop_2931.
+      IF NE JUMP 0xbed4ac;                   // -> wr_fs_vloop_2959.
       R0 = 0x2e6944;
       DM(143, I5) = R0;
       R0 = DM(7, I2);
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2932.;
-wr_fs_vloop_2932.:
+.GLOBAL wr_fs_vloop_2960.;
+wr_fs_vloop_2960.:
       R12 = DM(143, I5);
       I4 = R12;
       R0 = R0 - R0;                     // 0.0
@@ -35449,29 +35337,29 @@ wr_fs_vloop_2932.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbed682;                   // -> wr_fs_vloop_2932.
+      IF NE JUMP 0xbed4de;                   // -> wr_fs_vloop_2960.
       R0 = DM(136, I5);
       R1 = 0x1;
       COMP(R0, R1);
-      IF NE JUMP 0xbed6b7;                   // -> wr_fs_else_2933.
+      IF NE JUMP 0xbed513;                   // -> wr_fs_else_2961.
       R0 = DM(109, I5);
       DM(313, I5) = R0;
-      JUMP 0xbed788;                         // -> wr_fs_fi_2934.
-.GLOBAL wr_fs_else_2933.;
-wr_fs_else_2933.:
+      JUMP 0xbed5e4;                         // -> wr_fs_fi_2962.
+.GLOBAL wr_fs_else_2961.;
+wr_fs_else_2961.:
       R0 = DM(136, I5);
       R1 = 0x2;
       COMP(R0, R1);
-      IF NE JUMP 0xbed6c9;                   // -> wr_fs_else_2935.
+      IF NE JUMP 0xbed525;                   // -> wr_fs_else_2963.
       R0 = DM(109, I5);
       DM(273, I5) = R0;
-      JUMP 0xbed788;                         // -> wr_fs_fi_2936.
-.GLOBAL wr_fs_else_2935.;
-wr_fs_else_2935.:
+      JUMP 0xbed5e4;                         // -> wr_fs_fi_2964.
+.GLOBAL wr_fs_else_2963.;
+wr_fs_else_2963.:
       R0 = DM(136, I5);
       R1 = 0x3;
       COMP(R0, R1);
-      IF NE JUMP 0xbed6f6;                   // -> wr_fs_else_2937.
+      IF NE JUMP 0xbed552;                   // -> wr_fs_else_2965.
       R0 = DM(109, I5);
       R1 = DM(54, I5);                  // 0.5
       F0 = F0 * F1;
@@ -35487,13 +35375,13 @@ wr_fs_else_2935.:
       R1 = R1 - R1;                     // 0.0
       F0 = F1 - F0;
       DM(0, I4) = R0;
-      JUMP 0xbed788;                         // -> wr_fs_fi_2938.
-.GLOBAL wr_fs_else_2937.;
-wr_fs_else_2937.:
+      JUMP 0xbed5e4;                         // -> wr_fs_fi_2966.
+.GLOBAL wr_fs_else_2965.;
+wr_fs_else_2965.:
       R0 = DM(136, I5);
       R1 = 0x4;
       COMP(R0, R1);
-      IF NE JUMP 0xbed719;                   // -> wr_fs_else_2939.
+      IF NE JUMP 0xbed575;                   // -> wr_fs_else_2967.
       R0 = DM(63, I5);                  // 4.0
       R1 = DM(109, I5);
       F0 = F0 * F1;
@@ -35504,13 +35392,13 @@ wr_fs_else_2937.:
       R1 = DM(62, I5);                  // 0.25
       F0 = F0 * F1;
       DM(313, I5) = R0;
-      JUMP 0xbed788;                         // -> wr_fs_fi_2940.
-.GLOBAL wr_fs_else_2939.;
-wr_fs_else_2939.:
+      JUMP 0xbed5e4;                         // -> wr_fs_fi_2968.
+.GLOBAL wr_fs_else_2967.;
+wr_fs_else_2967.:
       R0 = DM(136, I5);
       R1 = 0x5;
       COMP(R0, R1);
-      IF NE JUMP 0xbed73e;                   // -> wr_fs_else_2941.
+      IF NE JUMP 0xbed59a;                   // -> wr_fs_else_2969.
       R0 = 0x2e6944;
       DM(143, I5) = R0;
       R0 = DM(7, I2);
@@ -35522,17 +35410,17 @@ wr_fs_else_2939.:
       I4 = R12;
       R0 = DM(109, I5);
       DM(0, I4) = R0;
-      JUMP 0xbed788;                         // -> wr_fs_fi_2942.
-.GLOBAL wr_fs_else_2941.;
-wr_fs_else_2941.:
+      JUMP 0xbed5e4;                         // -> wr_fs_fi_2970.
+.GLOBAL wr_fs_else_2969.;
+wr_fs_else_2969.:
       R0 = DM(8, I2);
       R12 = R12 - R12;                  // 0
       F0 = FLOAT R0 BY R12;
       DM(166, I5) = R0;
-      I12 = 0xbed74b;                        // return address - 1: wr_fs_ret_2943. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2943.;
-wr_fs_ret_2943.:
+      I12 = 0xbed5a7;                        // return address - 1: wr_fs_ret_2971. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2971.;
+wr_fs_ret_2971.:
       R1 = DM(109, I5);
       F0 = F1 * F0;
       DM(168, I5) = R0;
@@ -35542,8 +35430,8 @@ wr_fs_ret_2943.:
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2944.;
-wr_fs_vloop_2944.:
+.GLOBAL wr_fs_vloop_2972.;
+wr_fs_vloop_2972.:
       R12 = DM(143, I5);
       I4 = R12;
       R0 = DM(168, I5);
@@ -35558,44 +35446,44 @@ wr_fs_vloop_2944.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbed763;                   // -> wr_fs_vloop_2944.
-.GLOBAL wr_fs_fi_2942.;
-wr_fs_fi_2942.:
-.GLOBAL wr_fs_fi_2940.;
-wr_fs_fi_2940.:
-.GLOBAL wr_fs_fi_2938.;
-wr_fs_fi_2938.:
-.GLOBAL wr_fs_fi_2936.;
-wr_fs_fi_2936.:
-.GLOBAL wr_fs_fi_2934.;
-wr_fs_fi_2934.:
-.GLOBAL wr_fs_else_2928.;
-wr_fs_else_2928.:
+      IF NE JUMP 0xbed5bf;                   // -> wr_fs_vloop_2972.
+.GLOBAL wr_fs_fi_2970.;
+wr_fs_fi_2970.:
+.GLOBAL wr_fs_fi_2968.;
+wr_fs_fi_2968.:
+.GLOBAL wr_fs_fi_2966.;
+wr_fs_fi_2966.:
+.GLOBAL wr_fs_fi_2964.;
+wr_fs_fi_2964.:
+.GLOBAL wr_fs_fi_2962.;
+wr_fs_fi_2962.:
+.GLOBAL wr_fs_else_2956.;
+wr_fs_else_2956.:
       R0 = DM(198, I5);
       R0 = TRUNC F0;
       DM(136, I5) = R0;
       R1 = 0x1;
       COMP(R0, R1);
-      IF NE JUMP 0xbed7a3;                   // -> wr_fs_else_2945.
+      IF NE JUMP 0xbed5ff;                   // -> wr_fs_else_2973.
       R0 = DM(322, I5);
       R1 = 0x40400000;                  // 3.0
       F0 = F0 * F1;
       DM(322, I5) = R0;
-      JUMP 0xbed7e2;                         // -> wr_fs_fi_2946.
-.GLOBAL wr_fs_else_2945.;
-wr_fs_else_2945.:
+      JUMP 0xbed63e;                         // -> wr_fs_fi_2974.
+.GLOBAL wr_fs_else_2973.;
+wr_fs_else_2973.:
       R0 = DM(136, I5);
       R1 = 0x2;
       COMP(R0, R1);
-      IF NE JUMP 0xbed7e2;                   // -> wr_fs_else_2947.
+      IF NE JUMP 0xbed63e;                   // -> wr_fs_else_2975.
       R0 = 0x2e6914;
       DM(143, I5) = R0;
       R0 = DM(7, I2);
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2948.;
-wr_fs_vloop_2948.:
+.GLOBAL wr_fs_vloop_2976.;
+wr_fs_vloop_2976.:
       R12 = DM(143, I5);
       I4 = R12;
       R0 = DM(0, I4);
@@ -35612,25 +35500,25 @@ wr_fs_vloop_2948.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbed7bb;                   // -> wr_fs_vloop_2948.
-.GLOBAL wr_fs_else_2947.;
-wr_fs_else_2947.:
-.GLOBAL wr_fs_fi_2946.;
-wr_fs_fi_2946.:
+      IF NE JUMP 0xbed617;                   // -> wr_fs_vloop_2976.
+.GLOBAL wr_fs_else_2975.;
+wr_fs_else_2975.:
+.GLOBAL wr_fs_fi_2974.;
+wr_fs_fi_2974.:
       R0 = DM(200, I5);
       R0 = TRUNC F0;
       DM(136, I5) = R0;
       R1 = 0x1;
       COMP(R0, R1);
-      IF NE JUMP 0xbed860;                   // -> wr_fs_else_2949.
+      IF NE JUMP 0xbed6bc;                   // -> wr_fs_else_2977.
       R0 = 0x2e68b4;
       DM(143, I5) = R0;
       R0 = DM(7, I2);
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2950.;
-wr_fs_vloop_2950.:
+.GLOBAL wr_fs_vloop_2978.;
+wr_fs_vloop_2978.:
       R12 = DM(143, I5);
       I4 = R12;
       R0 = DM(0, I4);
@@ -35647,15 +35535,15 @@ wr_fs_vloop_2950.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbed7ff;                   // -> wr_fs_vloop_2950.
+      IF NE JUMP 0xbed65b;                   // -> wr_fs_vloop_2978.
       R0 = 0x2e6854;
       DM(143, I5) = R0;
       R0 = DM(7, I2);
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2951.;
-wr_fs_vloop_2951.:
+.GLOBAL wr_fs_vloop_2979.;
+wr_fs_vloop_2979.:
       R12 = DM(143, I5);
       I4 = R12;
       R0 = DM(0, I4);
@@ -35672,22 +35560,22 @@ wr_fs_vloop_2951.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbed835;                   // -> wr_fs_vloop_2951.
-      JUMP 0xbed95f;                         // -> wr_fs_fi_2952.
-.GLOBAL wr_fs_else_2949.;
-wr_fs_else_2949.:
+      IF NE JUMP 0xbed691;                   // -> wr_fs_vloop_2979.
+      JUMP 0xbed7bb;                         // -> wr_fs_fi_2980.
+.GLOBAL wr_fs_else_2977.;
+wr_fs_else_2977.:
       R0 = DM(136, I5);
       R1 = 0x2;
       COMP(R0, R1);
-      IF NE JUMP 0xbed8d8;                   // -> wr_fs_else_2953.
+      IF NE JUMP 0xbed734;                   // -> wr_fs_else_2981.
       R0 = 0x2e68b4;
       DM(143, I5) = R0;
       R0 = DM(7, I2);
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2954.;
-wr_fs_vloop_2954.:
+.GLOBAL wr_fs_vloop_2982.;
+wr_fs_vloop_2982.:
       R12 = DM(143, I5);
       I4 = R12;
       R0 = DM(0, I4);
@@ -35704,15 +35592,15 @@ wr_fs_vloop_2954.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbed878;                   // -> wr_fs_vloop_2954.
+      IF NE JUMP 0xbed6d4;                   // -> wr_fs_vloop_2982.
       R0 = 0x2e68e4;
       DM(143, I5) = R0;
       R0 = DM(7, I2);
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2955.;
-wr_fs_vloop_2955.:
+.GLOBAL wr_fs_vloop_2983.;
+wr_fs_vloop_2983.:
       R12 = DM(143, I5);
       I4 = R12;
       R0 = DM(0, I4);
@@ -35729,34 +35617,34 @@ wr_fs_vloop_2955.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbed8ae;                   // -> wr_fs_vloop_2955.
-      JUMP 0xbed95f;                         // -> wr_fs_fi_2956.
-.GLOBAL wr_fs_else_2953.;
-wr_fs_else_2953.:
+      IF NE JUMP 0xbed70a;                   // -> wr_fs_vloop_2983.
+      JUMP 0xbed7bb;                         // -> wr_fs_fi_2984.
+.GLOBAL wr_fs_else_2981.;
+wr_fs_else_2981.:
       R0 = DM(136, I5);
       R1 = 0x3;
       COMP(R0, R1);
-      IF NE JUMP 0xbed922;                   // -> wr_fs_else_2957.
+      IF NE JUMP 0xbed77e;                   // -> wr_fs_else_2985.
       R0 = 0x2e69c4;
       DM(143, I5) = R0;
       R0 = 0x8;
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2958.;
-wr_fs_vloop_2958.:
+.GLOBAL wr_fs_vloop_2986.;
+wr_fs_vloop_2986.:
       R0 = DM(126, I5);
       R12 = 0x1;
       R0 = R0 AND R12;
-      IF EQ JUMP 0xbed904;                   // -> wr_fs_else_2959.
+      IF EQ JUMP 0xbed760;                   // -> wr_fs_else_2987.
       R12 = DM(143, I5);
       I4 = R12;
       R0 = R0 - R0;                     // 0.0
       R1 = DM(0, I4);
       F0 = F0 - F1;
       DM(0, I4) = R0;
-.GLOBAL wr_fs_else_2959.;
-wr_fs_else_2959.:
+.GLOBAL wr_fs_else_2987.;
+wr_fs_else_2987.:
       R13 = DM(143, I5);
       R12 = 0x4;
       R13 = R12 + R13;
@@ -35767,22 +35655,22 @@ wr_fs_else_2959.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbed8f0;                   // -> wr_fs_vloop_2958.
-      JUMP 0xbed95f;                         // -> wr_fs_fi_2960.
-.GLOBAL wr_fs_else_2957.;
-wr_fs_else_2957.:
+      IF NE JUMP 0xbed74c;                   // -> wr_fs_vloop_2986.
+      JUMP 0xbed7bb;                         // -> wr_fs_fi_2988.
+.GLOBAL wr_fs_else_2985.;
+wr_fs_else_2985.:
       R0 = DM(136, I5);
       R1 = 0x4;
       COMP(R0, R1);
-      IF NE JUMP 0xbed95f;                   // -> wr_fs_else_2961.
+      IF NE JUMP 0xbed7bb;                   // -> wr_fs_else_2989.
       R0 = 0x2e6974;
       DM(143, I5) = R0;
       R0 = DM(7, I2);
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2962.;
-wr_fs_vloop_2962.:
+.GLOBAL wr_fs_vloop_2990.;
+wr_fs_vloop_2990.:
       R12 = DM(143, I5);
       I4 = R12;
       R0 = 0x3d4ccccd;                  // 0.05000000074505806
@@ -35797,15 +35685,15 @@ wr_fs_vloop_2962.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbed93a;                   // -> wr_fs_vloop_2962.
-.GLOBAL wr_fs_else_2961.;
-wr_fs_else_2961.:
-.GLOBAL wr_fs_fi_2960.;
-wr_fs_fi_2960.:
-.GLOBAL wr_fs_fi_2956.;
-wr_fs_fi_2956.:
-.GLOBAL wr_fs_fi_2952.;
-wr_fs_fi_2952.:
+      IF NE JUMP 0xbed796;                   // -> wr_fs_vloop_2990.
+.GLOBAL wr_fs_else_2989.;
+wr_fs_else_2989.:
+.GLOBAL wr_fs_fi_2988.;
+wr_fs_fi_2988.:
+.GLOBAL wr_fs_fi_2984.;
+wr_fs_fi_2984.:
+.GLOBAL wr_fs_fi_2980.;
+wr_fs_fi_2980.:
       I12 = DM(0x2e6f9c);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_j_hit.;
@@ -35818,11 +35706,11 @@ wr_fs_rt_j_hit.:
       DM(0x2e5124) = R0;
       R1 = 0x2;
       COMP(R0, R1);
-      IF NE JUMP 0xbed97e;                   // -> wr_fs_else_2963.
+      IF NE JUMP 0xbed7da;                   // -> wr_fs_else_2991.
       R0 = 0x1;
       DM(0x2e5120) = R0;
-.GLOBAL wr_fs_else_2963.;
-wr_fs_else_2963.:
+.GLOBAL wr_fs_else_2991.;
+wr_fs_else_2991.:
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
       R0 = 0x2e6824;
@@ -35835,8 +35723,8 @@ wr_fs_else_2963.:
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2964.;
-wr_fs_vloop_2964.:
+.GLOBAL wr_fs_vloop_2992.;
+wr_fs_vloop_2992.:
       R12 = DM(138, I5);
       I3 = R12;
       R12 = DM(139, I5);
@@ -35850,18 +35738,18 @@ wr_fs_vloop_2964.:
       F0 = MAX(F0, F1);
       R1 = 0x473b8000;                  // 48000.0
       F0 = F0 * F1;
-      I12 = 0xbed9bc;                        // return address - 1: wr_fs_ret_2965. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2965.;
-wr_fs_ret_2965.:
+      I12 = 0xbed818;                        // return address - 1: wr_fs_ret_2993. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2993.;
+wr_fs_ret_2993.:
       R1 = R1 - R1;                     // 0.0
       F0 = F1 - F0;
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
-      I12 = 0xbed9c9;                        // return address - 1: wr_fs_ret_2966. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2966.;
-wr_fs_ret_2966.:
+      I12 = 0xbed825;                        // return address - 1: wr_fs_ret_2994. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2994.;
+wr_fs_ret_2994.:
       DM(24, I4) = R0;
       R0 = DM(24, I3);
       R1 = R1 - R1;                     // 0.0
@@ -35880,7 +35768,7 @@ wr_fs_ret_2966.:
       DM(60, I4) = R0;
       R0 = DM(0x2e5120);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeda02;                   // -> wr_fs_else_2967.
+      IF EQ JUMP 0xbed85e;                   // -> wr_fs_else_2995.
       R0 = DM(24, I4);
       R1 = DM(24, I4);
       F0 = F0 * F1;
@@ -35891,8 +35779,8 @@ wr_fs_ret_2966.:
       R1 = DM(60, I4);
       F0 = F0 * F1;
       DM(60, I4) = R0;
-.GLOBAL wr_fs_else_2967.;
-wr_fs_else_2967.:
+.GLOBAL wr_fs_else_2995.;
+wr_fs_else_2995.:
       R0 = DM(48, I3);
       DM(72, I4) = R0;
       R0 = DM(72, I3);
@@ -35910,7 +35798,7 @@ wr_fs_else_2967.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbed99a;                   // -> wr_fs_vloop_2964.
+      IF NE JUMP 0xbed7f6;                   // -> wr_fs_vloop_2992.
       R0 = 0x2e69a4;
       DM(138, I5) = R0;
       R12 = DM(162, I5);
@@ -35921,8 +35809,8 @@ wr_fs_else_2967.:
       DM(113, I5) = R0;
       R0 = R0 - R0;                     // 0
       DM(126, I5) = R0;
-.GLOBAL wr_fs_vloop_2968.;
-wr_fs_vloop_2968.:
+.GLOBAL wr_fs_vloop_2996.;
+wr_fs_vloop_2996.:
       R12 = DM(138, I5);
       I3 = R12;
       R12 = DM(139, I5);
@@ -35932,28 +35820,28 @@ wr_fs_vloop_2968.:
       F0 = MAX(F0, F1);
       R1 = 0x473b8000;                  // 48000.0
       F0 = F0 * F1;
-      I12 = 0xbeda62;                        // return address - 1: wr_fs_ret_2969. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2969.;
-wr_fs_ret_2969.:
+      I12 = 0xbed8be;                        // return address - 1: wr_fs_ret_2997. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_2997.;
+wr_fs_ret_2997.:
       R1 = R1 - R1;                     // 0.0
       F0 = F1 - F0;
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
-      I12 = 0xbeda6f;                        // return address - 1: wr_fs_ret_2970. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2970.;
-wr_fs_ret_2970.:
+      I12 = 0xbed8cb;                        // return address - 1: wr_fs_ret_2998. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_2998.;
+wr_fs_ret_2998.:
       DM(0, I4) = R0;
       R0 = DM(0x2e5120);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeda80;                   // -> wr_fs_else_2971.
+      IF EQ JUMP 0xbed8dc;                   // -> wr_fs_else_2999.
       R0 = DM(0, I4);
       R1 = DM(0, I4);
       F0 = F0 * F1;
       DM(0, I4) = R0;
-.GLOBAL wr_fs_else_2971.;
-wr_fs_else_2971.:
+.GLOBAL wr_fs_else_2999.;
+wr_fs_else_2999.:
       R0 = DM(8, I3);
       R1 = DM(123, I5);
       F0 = F0 * F1;
@@ -35975,63 +35863,63 @@ wr_fs_else_2971.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbeda48;                   // -> wr_fs_vloop_2968.
+      IF NE JUMP 0xbed8a4;                   // -> wr_fs_vloop_2996.
       R0 = DM(323, I5);
       R1 = DM(59, I5);                  // 2.0
       COMP(F0, F1);
-      IF GE JUMP 0xbedac4;                   // -> wr_fs_else_2972.
+      IF GE JUMP 0xbed920;                   // -> wr_fs_else_3000.
       R0 = 0x2;
       DM(166, I5) = R0;
-      JUMP 0xbedade;                         // -> wr_fs_fi_2973.
-.GLOBAL wr_fs_else_2972.;
-wr_fs_else_2972.:
+      JUMP 0xbed93a;                         // -> wr_fs_fi_3001.
+.GLOBAL wr_fs_else_3000.;
+wr_fs_else_3000.:
       R0 = DM(323, I5);
       R1 = 0x43f00000;                  // 480.0
       COMP(F0, F1);
-      IF LE JUMP 0xbedad6;                   // -> wr_fs_else_2974.
+      IF LE JUMP 0xbed932;                   // -> wr_fs_else_3002.
       R0 = 0x1e0;
       DM(166, I5) = R0;
-      JUMP 0xbedade;                         // -> wr_fs_fi_2975.
-.GLOBAL wr_fs_else_2974.;
-wr_fs_else_2974.:
+      JUMP 0xbed93a;                         // -> wr_fs_fi_3003.
+.GLOBAL wr_fs_else_3002.;
+wr_fs_else_3002.:
       R0 = DM(323, I5);
       R0 = TRUNC F0;
       DM(166, I5) = R0;
-.GLOBAL wr_fs_fi_2975.;
-wr_fs_fi_2975.:
-.GLOBAL wr_fs_fi_2973.;
-wr_fs_fi_2973.:
+.GLOBAL wr_fs_fi_3003.;
+wr_fs_fi_3003.:
+.GLOBAL wr_fs_fi_3001.;
+wr_fs_fi_3001.:
       R0 = DM(166, I5);
       DM(9, I2) = R0;
       R12 = R12 - R12;                  // 0
       F0 = FLOAT R0 BY R12;
       DM(168, I5) = R0;
-      I12 = 0xbedaee;                        // return address - 1: wr_fs_ret_2976. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2976.;
-wr_fs_ret_2976.:
+      I12 = 0xbed94a;                        // return address - 1: wr_fs_ret_3004. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_3004.;
+wr_fs_ret_3004.:
       R1 = DM(59, I5);                  // 2.0
       F0 = F1 * F0;
       DM(15, I2) = R0;
       R0 = DM(0x2e5120);
       R0 = PASS R0;
-      IF EQ JUMP 0xbedb03;                   // -> wr_fs_else_2977.
+      IF EQ JUMP 0xbed95f;                   // -> wr_fs_else_3005.
       R0 = DM(15, I2);
       R1 = DM(59, I5);                  // 2.0
       F0 = F0 * F1;
       DM(15, I2) = R0;
-.GLOBAL wr_fs_else_2977.;
-wr_fs_else_2977.:
+.GLOBAL wr_fs_else_3005.;
+wr_fs_else_3005.:
       R0 = DM(321, I5);
       DM(11, I2) = R0;
       R0 = DM(322, I5);
       R1 = DM(62, I5);                  // 0.25
       F0 = MAX(F0, F1);
       DM(12, I2) = R0;
-      I12 = 0xbedb16;                        // return address - 1: wr_fs_ret_2978. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_2978.;
-wr_fs_ret_2978.:
+      I12 = 0xbed972;                        // return address - 1: wr_fs_ret_3006. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_3006.;
+wr_fs_ret_3006.:
       DM(13, I2) = R0;
       I12 = DM(0x2e6fa0);
       JUMP (M14, I12);
@@ -36059,15 +35947,15 @@ wr_fs_rt_j_metal.:
       F0 = F0 * F1;
       R1 = -0x40000000;                 // -2.0
       F0 = F0 * F1;
-      I12 = 0xbedb54;                        // return address - 1: wr_fs_ret_2979. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2979.;
-wr_fs_ret_2979.:
+      I12 = 0xbed9b0;                        // return address - 1: wr_fs_ret_3007. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3007.;
+wr_fs_ret_3007.:
       DM(118, I5) = R0;
       R0 = DM(166, I5);
       R1 = DM(54, I5);                  // 0.5
       COMP(F0, F1);
-      IF GE JUMP 0xbedb7f;                   // -> wr_fs_else_2980.
+      IF GE JUMP 0xbed9db;                   // -> wr_fs_else_3008.
       R0 = DM(166, I5);
       R1 = DM(59, I5);                  // 2.0
       F0 = F0 * F1;
@@ -36081,9 +35969,9 @@ wr_fs_ret_2979.:
       F1 = F1 * F2;
       F0 = F0 + F1;
       DM(121, I5) = R0;
-      JUMP 0xbedb9d;                         // -> wr_fs_fi_2981.
-.GLOBAL wr_fs_else_2980.;
-wr_fs_else_2980.:
+      JUMP 0xbed9f9;                         // -> wr_fs_fi_3009.
+.GLOBAL wr_fs_else_3008.;
+wr_fs_else_3008.:
       R0 = DM(166, I5);
       R1 = DM(54, I5);                  // 0.5
       F0 = F0 - F1;
@@ -36099,8 +35987,8 @@ wr_fs_else_2980.:
       F1 = F1 * F2;
       F0 = F0 + F1;
       DM(121, I5) = R0;
-.GLOBAL wr_fs_fi_2981.;
-wr_fs_fi_2981.:
+.GLOBAL wr_fs_fi_3009.;
+wr_fs_fi_3009.:
       R0 = DM(121, I5);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 - F1;
@@ -36127,7 +36015,7 @@ wr_fs_fi_2981.:
       R0 = DM(166, I5);
       R1 = DM(54, I5);                  // 0.5
       COMP(F0, F1);
-      IF GE JUMP 0xbedbfa;                   // -> wr_fs_else_2982.
+      IF GE JUMP 0xbeda56;                   // -> wr_fs_else_3010.
       R0 = DM(166, I5);
       R1 = DM(59, I5);                  // 2.0
       F0 = F0 * F1;
@@ -36142,9 +36030,9 @@ wr_fs_fi_2981.:
       F1 = F1 * F2;
       F0 = F0 + F1;
       DM(121, I5) = R0;
-      JUMP 0xbedc1c;                         // -> wr_fs_fi_2983.
-.GLOBAL wr_fs_else_2982.;
-wr_fs_else_2982.:
+      JUMP 0xbeda78;                         // -> wr_fs_fi_3011.
+.GLOBAL wr_fs_else_3010.;
+wr_fs_else_3010.:
       R0 = DM(166, I5);
       R1 = DM(54, I5);                  // 0.5
       F0 = F0 - F1;
@@ -36161,8 +36049,8 @@ wr_fs_else_2982.:
       F1 = F1 * F2;
       F0 = F0 + F1;
       DM(121, I5) = R0;
-.GLOBAL wr_fs_fi_2983.;
-wr_fs_fi_2983.:
+.GLOBAL wr_fs_fi_3011.;
+wr_fs_fi_3011.:
       R0 = DM(121, I5);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 - F1;
@@ -36189,7 +36077,7 @@ wr_fs_fi_2983.:
       R0 = DM(166, I5);
       R1 = DM(54, I5);                  // 0.5
       COMP(F0, F1);
-      IF GE JUMP 0xbedc7c;                   // -> wr_fs_else_2984.
+      IF GE JUMP 0xbedad8;                   // -> wr_fs_else_3012.
       R0 = DM(166, I5);
       R1 = DM(59, I5);                  // 2.0
       F0 = F0 * F1;
@@ -36204,9 +36092,9 @@ wr_fs_fi_2983.:
       F1 = F1 * F2;
       F0 = F0 + F1;
       DM(121, I5) = R0;
-      JUMP 0xbedc9e;                         // -> wr_fs_fi_2985.
-.GLOBAL wr_fs_else_2984.;
-wr_fs_else_2984.:
+      JUMP 0xbedafa;                         // -> wr_fs_fi_3013.
+.GLOBAL wr_fs_else_3012.;
+wr_fs_else_3012.:
       R0 = DM(166, I5);
       R1 = DM(54, I5);                  // 0.5
       F0 = F0 - F1;
@@ -36223,8 +36111,8 @@ wr_fs_else_2984.:
       F1 = F1 * F2;
       F0 = F0 + F1;
       DM(121, I5) = R0;
-.GLOBAL wr_fs_fi_2985.;
-wr_fs_fi_2985.:
+.GLOBAL wr_fs_fi_3013.;
+wr_fs_fi_3013.:
       R0 = DM(121, I5);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 - F1;
@@ -36251,7 +36139,7 @@ wr_fs_fi_2985.:
       R0 = DM(166, I5);
       R1 = DM(54, I5);                  // 0.5
       COMP(F0, F1);
-      IF GE JUMP 0xbedcfd;                   // -> wr_fs_else_2986.
+      IF GE JUMP 0xbedb59;                   // -> wr_fs_else_3014.
       R0 = DM(166, I5);
       R1 = DM(59, I5);                  // 2.0
       F0 = F0 * F1;
@@ -36266,9 +36154,9 @@ wr_fs_fi_2985.:
       F1 = F1 * F2;
       F0 = F0 + F1;
       DM(121, I5) = R0;
-      JUMP 0xbedd1f;                         // -> wr_fs_fi_2987.
-.GLOBAL wr_fs_else_2986.;
-wr_fs_else_2986.:
+      JUMP 0xbedb7b;                         // -> wr_fs_fi_3015.
+.GLOBAL wr_fs_else_3014.;
+wr_fs_else_3014.:
       R0 = DM(166, I5);
       R1 = DM(54, I5);                  // 0.5
       F0 = F0 - F1;
@@ -36285,8 +36173,8 @@ wr_fs_else_2986.:
       F1 = F1 * F2;
       F0 = F0 + F1;
       DM(121, I5) = R0;
-.GLOBAL wr_fs_fi_2987.;
-wr_fs_fi_2987.:
+.GLOBAL wr_fs_fi_3015.;
+wr_fs_fi_3015.:
       R0 = DM(121, I5);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 - F1;
@@ -36310,7 +36198,7 @@ wr_fs_fi_2987.:
       R0 = DM(166, I5);
       R1 = DM(54, I5);                  // 0.5
       COMP(F0, F1);
-      IF GE JUMP 0xbedd78;                   // -> wr_fs_else_2988.
+      IF GE JUMP 0xbedbd4;                   // -> wr_fs_else_3016.
       R0 = DM(166, I5);
       R1 = DM(59, I5);                  // 2.0
       F0 = F0 * F1;
@@ -36325,9 +36213,9 @@ wr_fs_fi_2987.:
       F1 = F1 * F2;
       F0 = F0 + F1;
       DM(121, I5) = R0;
-      JUMP 0xbedd9a;                         // -> wr_fs_fi_2989.
-.GLOBAL wr_fs_else_2988.;
-wr_fs_else_2988.:
+      JUMP 0xbedbf6;                         // -> wr_fs_fi_3017.
+.GLOBAL wr_fs_else_3016.;
+wr_fs_else_3016.:
       R0 = DM(166, I5);
       R1 = DM(54, I5);                  // 0.5
       F0 = F0 - F1;
@@ -36344,8 +36232,8 @@ wr_fs_else_2988.:
       F1 = F1 * F2;
       F0 = F0 + F1;
       DM(121, I5) = R0;
-.GLOBAL wr_fs_fi_2989.;
-wr_fs_fi_2989.:
+.GLOBAL wr_fs_fi_3017.;
+wr_fs_fi_3017.:
       R0 = DM(121, I5);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 - F1;
@@ -36369,7 +36257,7 @@ wr_fs_fi_2989.:
       R0 = DM(166, I5);
       R1 = DM(54, I5);                  // 0.5
       COMP(F0, F1);
-      IF GE JUMP 0xbeddf3;                   // -> wr_fs_else_2990.
+      IF GE JUMP 0xbedc4f;                   // -> wr_fs_else_3018.
       R0 = DM(166, I5);
       R1 = DM(59, I5);                  // 2.0
       F0 = F0 * F1;
@@ -36384,9 +36272,9 @@ wr_fs_fi_2989.:
       F1 = F1 * F2;
       F0 = F0 + F1;
       DM(121, I5) = R0;
-      JUMP 0xbede15;                         // -> wr_fs_fi_2991.
-.GLOBAL wr_fs_else_2990.;
-wr_fs_else_2990.:
+      JUMP 0xbedc71;                         // -> wr_fs_fi_3019.
+.GLOBAL wr_fs_else_3018.;
+wr_fs_else_3018.:
       R0 = DM(166, I5);
       R1 = DM(54, I5);                  // 0.5
       F0 = F0 - F1;
@@ -36403,8 +36291,8 @@ wr_fs_else_2990.:
       F1 = F1 * F2;
       F0 = F0 + F1;
       DM(121, I5) = R0;
-.GLOBAL wr_fs_fi_2991.;
-wr_fs_fi_2991.:
+.GLOBAL wr_fs_fi_3019.;
+wr_fs_fi_3019.:
       R0 = DM(121, I5);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 - F1;
@@ -36434,10 +36322,10 @@ wr_fs_fi_2991.:
       F0 = F0 - F1;
       R1 = 0x3c800000;                  // 0.015625
       F0 = F0 * F1;
-      I12 = 0xbede5c;                        // return address - 1: wr_fs_ret_2992. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2992.;
-wr_fs_ret_2992.:
+      I12 = 0xbedcb8;                        // return address - 1: wr_fs_ret_3020. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3020.;
+wr_fs_ret_3020.:
       R1 = DM(142, I5);
       R2 = DM(142, I5);
       F1 = F1 * F2;
@@ -36450,7 +36338,7 @@ wr_fs_ret_2992.:
       R0 = DM(183, I5);
       R1 = 0x42fe0000;                  // 127.0
       COMP(F0, F1);
-      IF EQ JUMP 0xbede9c;                   // -> wr_fs_else_2993.
+      IF EQ JUMP 0xbedcf8;                   // -> wr_fs_else_3021.
       R0 = DM(183, I5);
       R1 = DM(56, I5);                  // 0.007874015718698502
       F0 = F0 * F1;
@@ -36464,12 +36352,12 @@ wr_fs_ret_2992.:
       R1 = DM(118, I5);
       F0 = F1 * F0;
       DM(118, I5) = R0;
-.GLOBAL wr_fs_else_2993.;
-wr_fs_else_2993.:
-      I12 = 0xbedea1;                        // return address - 1: wr_fs_rret_2994. - 1
-      JUMP 0xbee305;                         // -> wr_fs_rt_j_mk.
-.GLOBAL wr_fs_rret_2994.;
-wr_fs_rret_2994.:
+.GLOBAL wr_fs_else_3021.;
+wr_fs_else_3021.:
+      I12 = 0xbedcfd;                        // return address - 1: wr_fs_rret_3022. - 1
+      JUMP 0xbee161;                         // -> wr_fs_rt_j_mk.
+.GLOBAL wr_fs_rret_3022.;
+wr_fs_rret_3022.:
       R0 = DM(175, I5);
       R1 = DM(56, I5);                  // 0.007874015718698502
       F0 = F0 * F1;
@@ -36518,10 +36406,10 @@ wr_fs_rret_2994.:
       DM(0x2e50ac) = R0;
       R0 = 0x401851ec;                  // 2.380000114440918
       DM(0x2e50b0) = R0;
-      I12 = 0xbedf20;                        // return address - 1: wr_fs_rret_2995. - 1
-      JUMP 0xbee32f;                         // -> wr_fs_rt_j_hat.
-.GLOBAL wr_fs_rret_2995.;
-wr_fs_rret_2995.:
+      I12 = 0xbedd7c;                        // return address - 1: wr_fs_rret_3023. - 1
+      JUMP 0xbee18b;                         // -> wr_fs_rt_j_hat.
+.GLOBAL wr_fs_rret_3023.;
+wr_fs_rret_3023.:
       R0 = 0x1;
       DM(0x2e5000) = R0;
       I12 = DM(0x2e6fa4);
@@ -36546,17 +36434,17 @@ wr_fs_rt_j_snoise.:
       F0 = F0 * F1;
       R1 = 0x408fbda5;                  // 4.4918999671936035
       F0 = F1 * F0;
-      I12 = 0xbedf5a;                        // return address - 1: wr_fs_ret_2996. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2996.;
-wr_fs_ret_2996.:
+      I12 = 0xbeddb6;                        // return address - 1: wr_fs_ret_3024. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3024.;
+wr_fs_ret_3024.:
       R1 = 0x3cb43958;                  // 0.02199999988079071
       F0 = F1 * F0;
       DM(118, I5) = R0;
-      I12 = 0xbedf68;                        // return address - 1: wr_fs_rret_2997. - 1
-      JUMP 0xbee305;                         // -> wr_fs_rt_j_mk.
-.GLOBAL wr_fs_rret_2997.;
-wr_fs_rret_2997.:
+      I12 = 0xbeddc4;                        // return address - 1: wr_fs_rret_3025. - 1
+      JUMP 0xbee161;                         // -> wr_fs_rt_j_mk.
+.GLOBAL wr_fs_rret_3025.;
+wr_fs_rret_3025.:
       R0 = R0 - R0;                     // 0
       DM(0x2e506c) = R0;
       R0 = 0x1;
@@ -36707,10 +36595,10 @@ wr_fs_rt_j_hands.:
       F1 = F2 * F1;
       F0 = F0 + F1;
       DM(118, I5) = R0;
-      I12 = 0xbee0da;                        // return address - 1: wr_fs_rret_2998. - 1
-      JUMP 0xbee305;                         // -> wr_fs_rt_j_mk.
-.GLOBAL wr_fs_rret_2998.;
-wr_fs_rret_2998.:
+      I12 = 0xbedf36;                        // return address - 1: wr_fs_rret_3026. - 1
+      JUMP 0xbee161;                         // -> wr_fs_rt_j_mk.
+.GLOBAL wr_fs_rret_3026.;
+wr_fs_rret_3026.:
       R0 = R0 - R0;                     // 0.0
       DM(0x2e5004) = R0;
       R0 = DM(170, I5);
@@ -36718,30 +36606,30 @@ wr_fs_rret_2998.:
       F0 = F0 - F1;
       R1 = 0x3ccccccd;                  // 0.02500000037252903
       F0 = F0 * F1;
-      I12 = 0xbee0ef;                        // return address - 1: wr_fs_ret_2999. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_2999.;
-wr_fs_ret_2999.:
+      I12 = 0xbedf4b;                        // return address - 1: wr_fs_ret_3027. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3027.;
+wr_fs_ret_3027.:
       R1 = 0x448fc000;                  // 1150.0
       F0 = F1 * F0;
       DM(166, I5) = R0;
       R1 = DM(60, I5);                  // 2.0833333110203966e-05
       F0 = F0 * F1;
       DM(125, I5) = R0;
-      I12 = 0xbee103;                        // return address - 1: wr_fs_ret_3000. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3000.;
-wr_fs_ret_3000.:
+      I12 = 0xbedf5f;                        // return address - 1: wr_fs_ret_3028. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3028.;
+wr_fs_ret_3028.:
       R1 = 0x3eb6db6e;                  // 0.3571428656578064
       F0 = F0 * F1;
       DM(121, I5) = R0;
       R0 = DM(52, I5);                  // 1.0
       R1 = DM(121, I5);
       F0 = F0 + F1;
-      I12 = 0xbee116;                        // return address - 1: wr_fs_ret_3001. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_3001.;
-wr_fs_ret_3001.:
+      I12 = 0xbedf72;                        // return address - 1: wr_fs_ret_3029. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_3029.;
+wr_fs_ret_3029.:
       DM(118, I5) = R0;
       R0 = DM(121, I5);
       R1 = DM(118, I5);
@@ -36750,10 +36638,10 @@ wr_fs_ret_3001.:
       R0 = DM(125, I5);
       R1 = DM(62, I5);                  // 0.25
       F0 = F0 + F1;
-      I12 = 0xbee12f;                        // return address - 1: wr_fs_ret_3002. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3002.;
-wr_fs_ret_3002.:
+      I12 = 0xbedf8b;                        // return address - 1: wr_fs_ret_3030. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3030.;
+wr_fs_ret_3030.:
       R1 = -0x40000000;                 // -2.0
       F0 = F1 * F0;
       R1 = DM(118, I5);
@@ -36797,10 +36685,10 @@ wr_fs_rt_j_plunk.:
       R2 = 0x3d2aaaab;                  // 0.0416666679084301
       F1 = F1 * F2;
       F0 = F0 - F1;
-      I12 = 0xbee193;                        // return address - 1: wr_fs_ret_3003. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3003.;
-wr_fs_ret_3003.:
+      I12 = 0xbedfef;                        // return address - 1: wr_fs_ret_3031. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3031.;
+wr_fs_ret_3031.:
       R1 = 0x43a50000;                  // 330.0
       F0 = F1 * F0;
       DM(146, I5) = R0;
@@ -36865,10 +36753,10 @@ wr_fs_ret_3003.:
       R1 = 0x3d4ccccd;                  // 0.05000000074505806
       F0 = F1 + F0;
       DM(118, I5) = R0;
-      I12 = 0xbee236;                        // return address - 1: wr_fs_rret_3004. - 1
-      JUMP 0xbee305;                         // -> wr_fs_rt_j_mk.
-.GLOBAL wr_fs_rret_3004.;
-wr_fs_rret_3004.:
+      I12 = 0xbee092;                        // return address - 1: wr_fs_rret_3032. - 1
+      JUMP 0xbee161;                         // -> wr_fs_rt_j_mk.
+.GLOBAL wr_fs_rret_3032.;
+wr_fs_rret_3032.:
       R0 = 0x1;
       DM(0x2e506c) = R0;
       DM(0x2e5070) = R0;
@@ -36915,20 +36803,20 @@ wr_fs_rret_3004.:
       R1 = DM(60, I5);                  // 2.0833333110203966e-05
       F0 = F0 * F1;
       DM(125, I5) = R0;
-      I12 = 0xbee2b0;                        // return address - 1: wr_fs_ret_3005. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3005.;
-wr_fs_ret_3005.:
+      I12 = 0xbee10c;                        // return address - 1: wr_fs_ret_3033. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3033.;
+wr_fs_ret_3033.:
       R1 = 0x3daaaaab;                  // 0.0833333358168602
       F0 = F0 * F1;
       DM(121, I5) = R0;
       R0 = DM(52, I5);                  // 1.0
       R1 = DM(121, I5);
       F0 = F0 + F1;
-      I12 = 0xbee2c3;                        // return address - 1: wr_fs_ret_3006. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_3006.;
-wr_fs_ret_3006.:
+      I12 = 0xbee11f;                        // return address - 1: wr_fs_ret_3034. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_3034.;
+wr_fs_ret_3034.:
       DM(118, I5) = R0;
       R0 = DM(121, I5);
       R1 = DM(118, I5);
@@ -36937,10 +36825,10 @@ wr_fs_ret_3006.:
       R0 = DM(125, I5);
       R1 = DM(62, I5);                  // 0.25
       F0 = F0 + F1;
-      I12 = 0xbee2dc;                        // return address - 1: wr_fs_ret_3007. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3007.;
-wr_fs_ret_3007.:
+      I12 = 0xbee138;                        // return address - 1: wr_fs_ret_3035. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3035.;
+wr_fs_ret_3035.:
       R1 = -0x40000000;                 // -2.0
       F0 = F1 * F0;
       R1 = DM(118, I5);
@@ -36966,18 +36854,18 @@ wr_fs_rt_j_mk.:
       F0 = MAX(F0, F1);
       R1 = 0x473b8000;                  // 48000.0
       F0 = F0 * F1;
-      I12 = 0xbee319;                        // return address - 1: wr_fs_ret_3008. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_3008.;
-wr_fs_ret_3008.:
+      I12 = 0xbee175;                        // return address - 1: wr_fs_ret_3036. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_3036.;
+wr_fs_ret_3036.:
       R1 = R1 - R1;                     // 0.0
       F0 = F1 - F0;
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
-      I12 = 0xbee326;                        // return address - 1: wr_fs_ret_3009. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3009.;
-wr_fs_ret_3009.:
+      I12 = 0xbee182;                        // return address - 1: wr_fs_ret_3037. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3037.;
+wr_fs_ret_3037.:
       DM(0x2e5008) = R0;
       I12 = DM(0x2e6fb4);
       JUMP (M14, I12);
@@ -36987,19 +36875,19 @@ wr_fs_rt_j_hat.:
       R0 = DM(190, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF EQ JUMP 0xbee347;                   // -> wr_fs_else_3010.
+      IF EQ JUMP 0xbee1a3;                   // -> wr_fs_else_3038.
       R0 = DM(190, I5);
       R1 = DM(56, I5);                  // 0.007874015718698502
       F0 = F0 * F1;
       R1 = 0x3fc00000;                  // 1.5
       F0 = F0 * F1;
       DM(0x2e50e4) = R0;
-.GLOBAL wr_fs_else_3010.;
-wr_fs_else_3010.:
+.GLOBAL wr_fs_else_3038.;
+wr_fs_else_3038.:
       R0 = DM(185, I5);
       R1 = 0x42800000;                  // 64.0
       COMP(F0, F1);
-      IF GE JUMP 0xbee414;                   // -> wr_fs_else_3011.
+      IF GE JUMP 0xbee270;                   // -> wr_fs_else_3039.
       R0 = DM(185, I5);
       R1 = 0x3da00000;                  // 0.078125
       F0 = F0 * F1;
@@ -37008,93 +36896,93 @@ wr_fs_else_3010.:
       DM(112, I5) = R0;
       R1 = R1 - R1;                     // 0
       COMP(R0, R1);
-      IF LE JUMP 0xbee36a;                   // -> wr_fs_else_3012.
+      IF LE JUMP 0xbee1c6;                   // -> wr_fs_else_3040.
       R0 = R0 - R0;                     // 0.0
       DM(0x2e501c) = R0;
-      JUMP 0xbee373;                         // -> wr_fs_fi_3013.
-.GLOBAL wr_fs_else_3012.;
-wr_fs_else_3012.:
+      JUMP 0xbee1cf;                         // -> wr_fs_fi_3041.
+.GLOBAL wr_fs_else_3040.;
+wr_fs_else_3040.:
       R0 = R0 - R0;                     // 0.0
       DM(0x2e5034) = R0;
       R0 = DM(54, I5);                  // 0.5
       DM(0x2e501c) = R0;
-.GLOBAL wr_fs_fi_3013.;
-wr_fs_fi_3013.:
+.GLOBAL wr_fs_fi_3041.;
+wr_fs_fi_3041.:
       R0 = DM(112, I5);
       R1 = 0x1;
       COMP(R0, R1);
-      IF LE JUMP 0xbee383;                   // -> wr_fs_else_3014.
+      IF LE JUMP 0xbee1df;                   // -> wr_fs_else_3042.
       R0 = R0 - R0;                     // 0.0
       DM(0x2e5020) = R0;
-      JUMP 0xbee38c;                         // -> wr_fs_fi_3015.
-.GLOBAL wr_fs_else_3014.;
-wr_fs_else_3014.:
+      JUMP 0xbee1e8;                         // -> wr_fs_fi_3043.
+.GLOBAL wr_fs_else_3042.;
+wr_fs_else_3042.:
       R0 = R0 - R0;                     // 0.0
       DM(0x2e5038) = R0;
       R0 = DM(54, I5);                  // 0.5
       DM(0x2e5020) = R0;
-.GLOBAL wr_fs_fi_3015.;
-wr_fs_fi_3015.:
+.GLOBAL wr_fs_fi_3043.;
+wr_fs_fi_3043.:
       R0 = DM(112, I5);
       R1 = 0x2;
       COMP(R0, R1);
-      IF LE JUMP 0xbee39c;                   // -> wr_fs_else_3016.
+      IF LE JUMP 0xbee1f8;                   // -> wr_fs_else_3044.
       R0 = R0 - R0;                     // 0.0
       DM(0x2e5024) = R0;
-      JUMP 0xbee3a5;                         // -> wr_fs_fi_3017.
-.GLOBAL wr_fs_else_3016.;
-wr_fs_else_3016.:
+      JUMP 0xbee201;                         // -> wr_fs_fi_3045.
+.GLOBAL wr_fs_else_3044.;
+wr_fs_else_3044.:
       R0 = R0 - R0;                     // 0.0
       DM(0x2e503c) = R0;
       R0 = DM(54, I5);                  // 0.5
       DM(0x2e5024) = R0;
-.GLOBAL wr_fs_fi_3017.;
-wr_fs_fi_3017.:
+.GLOBAL wr_fs_fi_3045.;
+wr_fs_fi_3045.:
       R0 = DM(112, I5);
       R1 = 0x3;
       COMP(R0, R1);
-      IF LE JUMP 0xbee3b5;                   // -> wr_fs_else_3018.
+      IF LE JUMP 0xbee211;                   // -> wr_fs_else_3046.
       R0 = R0 - R0;                     // 0.0
       DM(0x2e5028) = R0;
-      JUMP 0xbee3be;                         // -> wr_fs_fi_3019.
-.GLOBAL wr_fs_else_3018.;
-wr_fs_else_3018.:
+      JUMP 0xbee21a;                         // -> wr_fs_fi_3047.
+.GLOBAL wr_fs_else_3046.;
+wr_fs_else_3046.:
       R0 = R0 - R0;                     // 0.0
       DM(0x2e5040) = R0;
       R0 = DM(54, I5);                  // 0.5
       DM(0x2e5028) = R0;
-.GLOBAL wr_fs_fi_3019.;
-wr_fs_fi_3019.:
+.GLOBAL wr_fs_fi_3047.;
+wr_fs_fi_3047.:
       R0 = DM(112, I5);
       R1 = 0x4;
       COMP(R0, R1);
-      IF LE JUMP 0xbee3ce;                   // -> wr_fs_else_3020.
+      IF LE JUMP 0xbee22a;                   // -> wr_fs_else_3048.
       R0 = R0 - R0;                     // 0.0
       DM(0x2e502c) = R0;
-      JUMP 0xbee3d7;                         // -> wr_fs_fi_3021.
-.GLOBAL wr_fs_else_3020.;
-wr_fs_else_3020.:
+      JUMP 0xbee233;                         // -> wr_fs_fi_3049.
+.GLOBAL wr_fs_else_3048.;
+wr_fs_else_3048.:
       R0 = R0 - R0;                     // 0.0
       DM(0x2e5044) = R0;
       R0 = DM(54, I5);                  // 0.5
       DM(0x2e502c) = R0;
-.GLOBAL wr_fs_fi_3021.;
-wr_fs_fi_3021.:
+.GLOBAL wr_fs_fi_3049.;
+wr_fs_fi_3049.:
       R0 = DM(112, I5);
       R1 = 0x5;
       COMP(R0, R1);
-      IF LE JUMP 0xbee3e7;                   // -> wr_fs_else_3022.
+      IF LE JUMP 0xbee243;                   // -> wr_fs_else_3050.
       R0 = R0 - R0;                     // 0.0
       DM(0x2e5030) = R0;
-      JUMP 0xbee3f0;                         // -> wr_fs_fi_3023.
-.GLOBAL wr_fs_else_3022.;
-wr_fs_else_3022.:
+      JUMP 0xbee24c;                         // -> wr_fs_fi_3051.
+.GLOBAL wr_fs_else_3050.;
+wr_fs_else_3050.:
       R0 = R0 - R0;                     // 0.0
       DM(0x2e5048) = R0;
       R0 = DM(54, I5);                  // 0.5
       DM(0x2e5030) = R0;
-.GLOBAL wr_fs_fi_3023.;
-wr_fs_fi_3023.:
+.GLOBAL wr_fs_fi_3051.;
+wr_fs_fi_3051.:
       R0 = DM(112, I5);
       R12 = R12 - R12;                  // 0
       F0 = FLOAT R0 BY R12;
@@ -37104,29 +36992,29 @@ wr_fs_fi_3023.:
       F0 = F0 - F1;
       DM(0x2e50f8) = R0;
       R0 = DM(166, I5);
-      I12 = 0xbee40b;                        // return address - 1: wr_fs_ret_3024. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_3024.;
-wr_fs_ret_3024.:
+      I12 = 0xbee267;                        // return address - 1: wr_fs_ret_3052. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_3052.;
+wr_fs_ret_3052.:
       R1 = 0x40c00000;                  // 6.0
       F0 = F1 * F0;
       DM(0x2e50fc) = R0;
-.GLOBAL wr_fs_else_3011.;
-wr_fs_else_3011.:
+.GLOBAL wr_fs_else_3039.;
+wr_fs_else_3039.:
       R0 = DM(182, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF EQ JUMP 0xbee425;                   // -> wr_fs_else_3025.
+      IF EQ JUMP 0xbee281;                   // -> wr_fs_else_3053.
       R0 = DM(182, I5);
       R1 = DM(56, I5);                  // 0.007874015718698502
       F0 = F0 * F1;
       DM(0x2e50e8) = R0;
-.GLOBAL wr_fs_else_3025.;
-wr_fs_else_3025.:
+.GLOBAL wr_fs_else_3053.;
+wr_fs_else_3053.:
       R0 = DM(177, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF EQ JUMP 0xbee44b;                   // -> wr_fs_else_3026.
+      IF EQ JUMP 0xbee2a7;                   // -> wr_fs_else_3054.
       R0 = DM(177, I5);
       R1 = DM(56, I5);                  // 0.007874015718698502
       F0 = F0 * F1;
@@ -37141,44 +37029,44 @@ wr_fs_else_3025.:
       R12 = 0x2;
       R0 = R12 + R0;
       DM(0x2e50ec) = R0;
-.GLOBAL wr_fs_else_3026.;
-wr_fs_else_3026.:
+.GLOBAL wr_fs_else_3054.;
+wr_fs_else_3054.:
       R0 = DM(178, I5);
       R1 = 0x42800000;                  // 64.0
       COMP(F0, F1);
-      IF EQ JUMP 0xbee45e;                   // -> wr_fs_else_3027.
-      I12 = 0xbee45a;                        // return address - 1: wr_fs_rret_3028. - 1
-      JUMP 0xbee65a;                         // -> wr_fs_rt_j_hband.
-.GLOBAL wr_fs_rret_3028.;
-wr_fs_rret_3028.:
-      JUMP 0xbee46e;                         // -> wr_fs_fi_3029.
-.GLOBAL wr_fs_else_3027.;
-wr_fs_else_3027.:
+      IF EQ JUMP 0xbee2ba;                   // -> wr_fs_else_3055.
+      I12 = 0xbee2b6;                        // return address - 1: wr_fs_rret_3056. - 1
+      JUMP 0xbee4b6;                         // -> wr_fs_rt_j_hband.
+.GLOBAL wr_fs_rret_3056.;
+wr_fs_rret_3056.:
+      JUMP 0xbee2ca;                         // -> wr_fs_fi_3057.
+.GLOBAL wr_fs_else_3055.;
+wr_fs_else_3055.:
       R0 = DM(179, I5);
       R1 = 0x42800000;                  // 64.0
       COMP(F0, F1);
-      IF EQ JUMP 0xbee46e;                   // -> wr_fs_else_3030.
-      I12 = 0xbee46d;                        // return address - 1: wr_fs_rret_3031. - 1
-      JUMP 0xbee65a;                         // -> wr_fs_rt_j_hband.
-.GLOBAL wr_fs_rret_3031.;
-wr_fs_rret_3031.:
-.GLOBAL wr_fs_else_3030.;
-wr_fs_else_3030.:
-.GLOBAL wr_fs_fi_3029.;
-wr_fs_fi_3029.:
+      IF EQ JUMP 0xbee2ca;                   // -> wr_fs_else_3058.
+      I12 = 0xbee2c9;                        // return address - 1: wr_fs_rret_3059. - 1
+      JUMP 0xbee4b6;                         // -> wr_fs_rt_j_hband.
+.GLOBAL wr_fs_rret_3059.;
+wr_fs_rret_3059.:
+.GLOBAL wr_fs_else_3058.;
+wr_fs_else_3058.:
+.GLOBAL wr_fs_fi_3057.;
+wr_fs_fi_3057.:
       R0 = DM(180, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF EQ JUMP 0xbee4b7;                   // -> wr_fs_else_3032.
+      IF EQ JUMP 0xbee313;                   // -> wr_fs_else_3060.
       R0 = DM(180, I5);
       R1 = DM(56, I5);                  // 0.007874015718698502
       F0 = F0 * F1;
       R1 = -0x3f400000;                 // -6.0
       F0 = F0 * F1;
-      I12 = 0xbee485;                        // return address - 1: wr_fs_ret_3033. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3033.;
-wr_fs_ret_3033.:
+      I12 = 0xbee2e1;                        // return address - 1: wr_fs_ret_3061. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3061.;
+wr_fs_ret_3061.:
       DM(166, I5) = R0;
       R0 = 0x3f7b53d1;                  // 0.9817476868629456
       R1 = DM(166, I5);
@@ -37187,10 +37075,10 @@ wr_fs_ret_3033.:
       F0 = F1 - F0;
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
-      I12 = 0xbee49c;                        // return address - 1: wr_fs_ret_3034. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3034.;
-wr_fs_ret_3034.:
+      I12 = 0xbee2f8;                        // return address - 1: wr_fs_ret_3062. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3062.;
+wr_fs_ret_3062.:
       DM(0x2e5090) = R0;
       R0 = 0x3f6a927f;                  // 0.9162978529930115
       R1 = DM(166, I5);
@@ -37199,122 +37087,122 @@ wr_fs_ret_3034.:
       F0 = F1 - F0;
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
-      I12 = 0xbee4b3;                        // return address - 1: wr_fs_ret_3035. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3035.;
-wr_fs_ret_3035.:
+      I12 = 0xbee30f;                        // return address - 1: wr_fs_ret_3063. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3063.;
+wr_fs_ret_3063.:
       DM(0x2e5094) = R0;
-.GLOBAL wr_fs_else_3032.;
-wr_fs_else_3032.:
+.GLOBAL wr_fs_else_3060.;
+wr_fs_else_3060.:
       R0 = DM(181, I5);
       R1 = 0x42800000;                  // 64.0
       COMP(F0, F1);
-      IF EQ JUMP 0xbee4d9;                   // -> wr_fs_else_3036.
+      IF EQ JUMP 0xbee335;                   // -> wr_fs_else_3064.
       R0 = DM(181, I5);
       R1 = 0x42800000;                  // 64.0
       F0 = F0 - F1;
       R1 = 0x3daaaaab;                  // 0.0833333358168602
       F0 = F0 * F1;
-      I12 = 0xbee4d1;                        // return address - 1: wr_fs_ret_3037. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3037.;
-wr_fs_ret_3037.:
+      I12 = 0xbee32d;                        // return address - 1: wr_fs_ret_3065. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3065.;
+wr_fs_ret_3065.:
       R1 = DM(54, I5);                  // 0.5
       F0 = F1 * F0;
       DM(0x2e50ac) = R0;
-.GLOBAL wr_fs_else_3036.;
-wr_fs_else_3036.:
+.GLOBAL wr_fs_else_3064.;
+wr_fs_else_3064.:
       R0 = DM(184, I5);
       R1 = 0x42c80000;                  // 100.0
       COMP(F0, F1);
-      IF EQ JUMP 0xbee4fc;                   // -> wr_fs_else_3038.
+      IF EQ JUMP 0xbee358;                   // -> wr_fs_else_3066.
       R0 = DM(184, I5);
       R1 = 0x42c80000;                  // 100.0
       F0 = F0 - F1;
       R1 = 0x3e4ccccd;                  // 0.20000000298023224
       F0 = F0 * F1;
-      I12 = 0xbee4f3;                        // return address - 1: wr_fs_ret_3039. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3039.;
-wr_fs_ret_3039.:
+      I12 = 0xbee34f;                        // return address - 1: wr_fs_ret_3067. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3067.;
+wr_fs_ret_3067.:
       R1 = 0x3f0ccccd;                  // 0.550000011920929
       F0 = F1 * F0;
       DM(0x2e50a4) = R0;
-.GLOBAL wr_fs_else_3038.;
-wr_fs_else_3038.:
+.GLOBAL wr_fs_else_3066.;
+wr_fs_else_3066.:
       R0 = DM(192, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF EQ JUMP 0xbee51c;                   // -> wr_fs_else_3040.
+      IF EQ JUMP 0xbee378;                   // -> wr_fs_else_3068.
       R0 = DM(192, I5);
       R1 = DM(56, I5);                  // 0.007874015718698502
       F0 = F0 * F1;
       R1 = 0x40a00000;                  // 5.0
       F0 = F0 * F1;
-      I12 = 0xbee513;                        // return address - 1: wr_fs_ret_3041. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3041.;
-wr_fs_ret_3041.:
+      I12 = 0xbee36f;                        // return address - 1: wr_fs_ret_3069. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3069.;
+wr_fs_ret_3069.:
       R1 = DM(0x2e50b0);
       F0 = F1 * F0;
       DM(0x2e50b0) = R0;
-.GLOBAL wr_fs_else_3040.;
-wr_fs_else_3040.:
+.GLOBAL wr_fs_else_3068.;
+wr_fs_else_3068.:
       R0 = DM(186, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF EQ JUMP 0xbee52d;                   // -> wr_fs_else_3042.
-      I12 = 0xbee529;                        // return address - 1: wr_fs_rret_3043. - 1
-      JUMP 0xbee6f6;                         // -> wr_fs_rt_j_hbursts.
-.GLOBAL wr_fs_rret_3043.;
-wr_fs_rret_3043.:
-      JUMP 0xbee53d;                         // -> wr_fs_fi_3044.
-.GLOBAL wr_fs_else_3042.;
-wr_fs_else_3042.:
+      IF EQ JUMP 0xbee389;                   // -> wr_fs_else_3070.
+      I12 = 0xbee385;                        // return address - 1: wr_fs_rret_3071. - 1
+      JUMP 0xbee552;                         // -> wr_fs_rt_j_hbursts.
+.GLOBAL wr_fs_rret_3071.;
+wr_fs_rret_3071.:
+      JUMP 0xbee399;                         // -> wr_fs_fi_3072.
+.GLOBAL wr_fs_else_3070.;
+wr_fs_else_3070.:
       R0 = DM(187, I5);
       R1 = 0x42800000;                  // 64.0
       COMP(F0, F1);
-      IF EQ JUMP 0xbee53d;                   // -> wr_fs_else_3045.
-      I12 = 0xbee53c;                        // return address - 1: wr_fs_rret_3046. - 1
-      JUMP 0xbee6f6;                         // -> wr_fs_rt_j_hbursts.
-.GLOBAL wr_fs_rret_3046.;
-wr_fs_rret_3046.:
-.GLOBAL wr_fs_else_3045.;
-wr_fs_else_3045.:
-.GLOBAL wr_fs_fi_3044.;
-wr_fs_fi_3044.:
+      IF EQ JUMP 0xbee399;                   // -> wr_fs_else_3073.
+      I12 = 0xbee398;                        // return address - 1: wr_fs_rret_3074. - 1
+      JUMP 0xbee552;                         // -> wr_fs_rt_j_hbursts.
+.GLOBAL wr_fs_rret_3074.;
+wr_fs_rret_3074.:
+.GLOBAL wr_fs_else_3073.;
+wr_fs_else_3073.:
+.GLOBAL wr_fs_fi_3072.;
+wr_fs_fi_3072.:
       R0 = DM(188, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF EQ JUMP 0xbee56e;                   // -> wr_fs_else_3047.
+      IF EQ JUMP 0xbee3ca;                   // -> wr_fs_else_3075.
       R0 = DM(188, I5);
       R1 = DM(56, I5);                  // 0.007874015718698502
       F0 = F0 * F1;
       R1 = -0x3f300000;                 // -6.5
       F0 = F0 * F1;
-      I12 = 0xbee554;                        // return address - 1: wr_fs_ret_3048. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3048.;
-wr_fs_ret_3048.:
+      I12 = 0xbee3b0;                        // return address - 1: wr_fs_ret_3076. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3076.;
+wr_fs_ret_3076.:
       R1 = 0x4016cbe4;                  // 2.356194496154785
       F0 = F1 * F0;
       R1 = R1 - R1;                     // 0.0
       F0 = F1 - F0;
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
-      I12 = 0xbee566;                        // return address - 1: wr_fs_ret_3049. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3049.;
-wr_fs_ret_3049.:
+      I12 = 0xbee3c2;                        // return address - 1: wr_fs_ret_3077. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3077.;
+wr_fs_ret_3077.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F1 - F0;
       DM(0x2e50d8) = R0;
-.GLOBAL wr_fs_else_3047.;
-wr_fs_else_3047.:
+.GLOBAL wr_fs_else_3075.;
+wr_fs_else_3075.:
       R0 = DM(189, I5);
       R1 = 0x42800000;                  // 64.0
       COMP(F0, F1);
-      IF EQ JUMP 0xbee590;                   // -> wr_fs_else_3050.
+      IF EQ JUMP 0xbee3ec;                   // -> wr_fs_else_3078.
       R0 = DM(189, I5);
       R1 = 0x42800000;                  // 64.0
       F0 = F0 - F1;
@@ -37322,32 +37210,32 @@ wr_fs_else_3047.:
       F0 = F0 * F1;
       R1 = 0x3d23d70a;                  // 0.03999999910593033
       F0 = F0 * F1;
-      I12 = 0xbee58c;                        // return address - 1: wr_fs_ret_3051. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3051.;
-wr_fs_ret_3051.:
+      I12 = 0xbee3e8;                        // return address - 1: wr_fs_ret_3079. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3079.;
+wr_fs_ret_3079.:
       DM(0x2e50e0) = R0;
-.GLOBAL wr_fs_else_3050.;
-wr_fs_else_3050.:
+.GLOBAL wr_fs_else_3078.;
+wr_fs_else_3078.:
       R0 = DM(191, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF EQ JUMP 0xbee655;                   // -> wr_fs_else_3052.
+      IF EQ JUMP 0xbee4b1;                   // -> wr_fs_else_3080.
       R0 = DM(191, I5);
       R1 = DM(56, I5);                  // 0.007874015718698502
       F0 = F0 * F1;
       DM(166, I5) = R0;
       R0 = R0 - R0;                     // 0.0
-      I12 = 0xbee5a7;                        // return address - 1: wr_fs_ret_3053. - 1
-      JUMP 0xbf15e9;                         // -> wr_fs_sub_jbm.
-.GLOBAL wr_fs_ret_3053.;
-wr_fs_ret_3053.:
+      I12 = 0xbee403;                        // return address - 1: wr_fs_ret_3081. - 1
+      JUMP 0xbf1466;                         // -> wr_fs_sub_jbm.
+.GLOBAL wr_fs_ret_3081.;
+wr_fs_ret_3081.:
       R1 = DM(166, I5);
       F0 = F1 * F0;
-      I12 = 0xbee5b2;                        // return address - 1: wr_fs_ret_3054. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3054.;
-wr_fs_ret_3054.:
+      I12 = 0xbee40e;                        // return address - 1: wr_fs_ret_3082. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3082.;
+wr_fs_ret_3082.:
       DM(125, I5) = R0;
       R0 = DM(0x2e5034);
       R1 = DM(125, I5);
@@ -37386,10 +37274,10 @@ wr_fs_ret_3054.:
       F0 = MIN(F0, F1);
       DM(0x2e5048) = R0;
       R0 = R0 - R0;                     // 0.0
-      I12 = 0xbee616;                        // return address - 1: wr_fs_ret_3055. - 1
-      JUMP 0xbf15e9;                         // -> wr_fs_sub_jbm.
-.GLOBAL wr_fs_ret_3055.;
-wr_fs_ret_3055.:
+      I12 = 0xbee472;                        // return address - 1: wr_fs_ret_3083. - 1
+      JUMP 0xbf1466;                         // -> wr_fs_sub_jbm.
+.GLOBAL wr_fs_ret_3083.;
+wr_fs_ret_3083.:
       R1 = DM(166, I5);
       R2 = 0x3f4ccccd;                  // 0.800000011920929
       F1 = F1 * F2;
@@ -37408,10 +37296,10 @@ wr_fs_ret_3055.:
       F0 = F1 * F0;
       DM(0x2e5010) = R0;
       R0 = R0 - R0;                     // 0.0
-      I12 = 0xbee645;                        // return address - 1: wr_fs_ret_3056. - 1
-      JUMP 0xbf15e9;                         // -> wr_fs_sub_jbm.
-.GLOBAL wr_fs_ret_3056.;
-wr_fs_ret_3056.:
+      I12 = 0xbee4a1;                        // return address - 1: wr_fs_ret_3084. - 1
+      JUMP 0xbf1466;                         // -> wr_fs_sub_jbm.
+.GLOBAL wr_fs_ret_3084.;
+wr_fs_ret_3084.:
       R1 = DM(166, I5);
       R2 = DM(54, I5);                  // 0.5
       F1 = F1 * F2;
@@ -37419,8 +37307,8 @@ wr_fs_ret_3056.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F1 + F0;
       DM(0x2e5004) = R0;
-.GLOBAL wr_fs_else_3052.;
-wr_fs_else_3052.:
+.GLOBAL wr_fs_else_3080.;
+wr_fs_else_3080.:
       I12 = DM(0x2e6fb8);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_j_hband.;
@@ -37431,10 +37319,10 @@ wr_fs_rt_j_hband.:
       F0 = F0 - F1;
       R1 = 0x3d800000;                  // 0.0625
       F0 = F0 * F1;
-      I12 = 0xbee66d;                        // return address - 1: wr_fs_ret_3057. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3057.;
-wr_fs_ret_3057.:
+      I12 = 0xbee4c9;                        // return address - 1: wr_fs_ret_3085. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3085.;
+wr_fs_ret_3085.:
       R1 = 0x46241000;                  // 10500.0
       F0 = F1 * F0;
       R1 = 0x468ca000;                  // 18000.0
@@ -37445,10 +37333,10 @@ wr_fs_ret_3057.:
       F0 = F0 - F1;
       R1 = 0x3d800000;                  // 0.0625
       F0 = F0 * F1;
-      I12 = 0xbee68b;                        // return address - 1: wr_fs_ret_3058. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3058.;
-wr_fs_ret_3058.:
+      I12 = 0xbee4e7;                        // return address - 1: wr_fs_ret_3086. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3086.;
+wr_fs_ret_3086.:
       R1 = 0x3ed55555;                  // 0.4166666567325592
       F0 = F1 * F0;
       R1 = 0x3d000000;                  // 0.03125
@@ -37460,20 +37348,20 @@ wr_fs_ret_3058.:
       R1 = DM(60, I5);                  // 2.0833333110203966e-05
       F0 = F0 * F1;
       DM(125, I5) = R0;
-      I12 = 0xbee6ab;                        // return address - 1: wr_fs_ret_3059. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3059.;
-wr_fs_ret_3059.:
+      I12 = 0xbee507;                        // return address - 1: wr_fs_ret_3087. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3087.;
+wr_fs_ret_3087.:
       R1 = DM(121, I5);
       F0 = F0 * F1;
       DM(121, I5) = R0;
       R0 = DM(52, I5);                  // 1.0
       R1 = DM(121, I5);
       F0 = F0 + F1;
-      I12 = 0xbee6be;                        // return address - 1: wr_fs_ret_3060. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_3060.;
-wr_fs_ret_3060.:
+      I12 = 0xbee51a;                        // return address - 1: wr_fs_ret_3088. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_3088.;
+wr_fs_ret_3088.:
       DM(118, I5) = R0;
       R0 = DM(121, I5);
       R1 = DM(118, I5);
@@ -37482,10 +37370,10 @@ wr_fs_ret_3060.:
       R0 = DM(125, I5);
       R1 = DM(62, I5);                  // 0.25
       F0 = F0 + F1;
-      I12 = 0xbee6d7;                        // return address - 1: wr_fs_ret_3061. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3061.;
-wr_fs_ret_3061.:
+      I12 = 0xbee533;                        // return address - 1: wr_fs_ret_3089. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3089.;
+wr_fs_ret_3089.:
       R1 = -0x40000000;                 // -2.0
       F0 = F1 * F0;
       R1 = DM(118, I5);
@@ -37517,34 +37405,34 @@ wr_fs_rt_j_hbursts.:
       R0 = DM(186, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF EQ JUMP 0xbee72d;                   // -> wr_fs_else_3062.
+      IF EQ JUMP 0xbee589;                   // -> wr_fs_else_3090.
       R0 = DM(186, I5);
       R1 = DM(56, I5);                  // 0.007874015718698502
       F0 = F0 * F1;
       R1 = 0x41800000;                  // 16.0
       F0 = F0 * F1;
       DM(0x2e50c4) = R0;
-.GLOBAL wr_fs_else_3062.;
-wr_fs_else_3062.:
+.GLOBAL wr_fs_else_3090.;
+wr_fs_else_3090.:
       R0 = 0x3f7eab8e;                  // 0.9948052167892456
       DM(0x2e5088) = R0;
       R0 = DM(187, I5);
       R1 = 0x42800000;                  // 64.0
       COMP(F0, F1);
-      IF EQ JUMP 0xbee7cc;                   // -> wr_fs_else_3063.
+      IF EQ JUMP 0xbee628;                   // -> wr_fs_else_3091.
       R0 = DM(187, I5);
       R1 = 0x42800000;                  // 64.0
       COMP(F0, F1);
-      IF LE JUMP 0xbee775;                   // -> wr_fs_else_3064.
+      IF LE JUMP 0xbee5d1;                   // -> wr_fs_else_3092.
       R0 = 0x42800000;                  // 64.0
       R1 = DM(187, I5);
       F0 = F0 - F1;
       R1 = 0x3d579436;                  // 0.05263157933950424
       F0 = F0 * F1;
-      I12 = 0xbee757;                        // return address - 1: wr_fs_ret_3065. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3065.;
-wr_fs_ret_3065.:
+      I12 = 0xbee5b3;                        // return address - 1: wr_fs_ret_3093. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3093.;
+wr_fs_ret_3093.:
       R1 = 0x3d75c28f;                  // 0.05999999865889549
       F0 = F1 * F0;
       DM(166, I5) = R0;
@@ -37554,9 +37442,9 @@ wr_fs_ret_3065.:
       DM(0x2e50cc) = R0;
       R0 = 0x3f19999a;                  // 0.6000000238418579
       DM(0x2e50d0) = R0;
-      JUMP 0xbee79d;                         // -> wr_fs_fi_3066.
-.GLOBAL wr_fs_else_3064.;
-wr_fs_else_3064.:
+      JUMP 0xbee5f9;                         // -> wr_fs_fi_3094.
+.GLOBAL wr_fs_else_3092.;
+wr_fs_else_3092.:
       R0 = DM(187, I5);
       R1 = 0x3c800000;                  // 0.015625
       F0 = F0 * F1;
@@ -37573,8 +37461,8 @@ wr_fs_else_3064.:
       DM(0x2e50cc) = R0;
       R0 = 0x3e000000;                  // 0.125
       DM(0x2e50d0) = R0;
-.GLOBAL wr_fs_fi_3066.;
-wr_fs_fi_3066.:
+.GLOBAL wr_fs_fi_3094.;
+wr_fs_fi_3094.:
       R0 = DM(166, I5);
       R1 = 0x473b8000;                  // 48000.0
       F0 = F0 * F1;
@@ -37595,8 +37483,8 @@ wr_fs_fi_3066.:
       DM(0x2e50c0) = R0;
       R0 = DM(0x2e5008);
       DM(0x2e5088) = R0;
-.GLOBAL wr_fs_else_3063.;
-wr_fs_else_3063.:
+.GLOBAL wr_fs_else_3091.;
+wr_fs_else_3091.:
       I12 = DM(0x2e6fc0);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_c_render.;
@@ -37613,10 +37501,10 @@ wr_fs_rt_c_render.:
       F0 = F0 - F1;
       R1 = 0x3daaaaab;                  // 0.0833333358168602
       F0 = F0 * F1;
-      I12 = 0xbee7f1;                        // return address - 1: wr_fs_ret_3067. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3067.;
-wr_fs_ret_3067.:
+      I12 = 0xbee64d;                        // return address - 1: wr_fs_ret_3095. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3095.;
+wr_fs_ret_3095.:
       R1 = 0x43dc0000;                  // 440.0
       F0 = F1 * F0;
       DM(130, I5) = R0;
@@ -37671,18 +37559,18 @@ wr_fs_ret_3067.:
       F0 = F0 * F1;
       R1 = DM(62, I5);                  // 0.25
       F0 = F0 + F1;
-      I12 = 0xbee875;                        // return address - 1: wr_fs_ret_3068. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3068.;
-wr_fs_ret_3068.:
+      I12 = 0xbee6d1;                        // return address - 1: wr_fs_ret_3096. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3096.;
+wr_fs_ret_3096.:
       DM(109, I5) = R0;
       R0 = DM(147, I5);
       R1 = DM(54, I5);                  // 0.5
       F0 = F0 * F1;
-      I12 = 0xbee884;                        // return address - 1: wr_fs_ret_3069. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3069.;
-wr_fs_ret_3069.:
+      I12 = 0xbee6e0;                        // return address - 1: wr_fs_ret_3097. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3097.;
+wr_fs_ret_3097.:
       DM(150, I5) = R0;
       R0 = DM(185, I5);
       R1 = DM(56, I5);                  // 0.007874015718698502
@@ -37732,7 +37620,7 @@ wr_fs_ret_3069.:
       DM(122, I5) = R0;
       R1 = 0x40d00000;                  // 6.5
       COMP(F0, F1);
-      IF LE JUMP 0xbee909;                   // -> wr_fs_else_3070.
+      IF LE JUMP 0xbee765;                   // -> wr_fs_else_3098.
       R0 = DM(122, I5);
       R1 = 0x40e00000;                  // 7.0
       F0 = F0 - F1;
@@ -37741,8 +37629,8 @@ wr_fs_ret_3069.:
       R1 = 0x40e00000;                  // 7.0
       F0 = F1 + F0;
       DM(122, I5) = R0;
-.GLOBAL wr_fs_else_3070.;
-wr_fs_else_3070.:
+.GLOBAL wr_fs_else_3098.;
+wr_fs_else_3098.:
       R0 = DM(122, I5);
       R1 = DM(56, I5);                  // 0.007874015718698502
       F0 = F0 * F1;
@@ -37781,69 +37669,69 @@ wr_fs_else_3070.:
       R0 = DM(132, I5);
       R1 = 0x3ba8f5c2;                  // 0.005156249739229679
       COMP(F0, F1);
-      IF LE JUMP 0xbee968;                   // -> wr_fs_else_3071.
+      IF LE JUMP 0xbee7c4;                   // -> wr_fs_else_3099.
       R0 = 0x1;
       DM(128, I5) = R0;
-.GLOBAL wr_fs_else_3071.;
-wr_fs_else_3071.:
+.GLOBAL wr_fs_else_3099.;
+wr_fs_else_3099.:
       R0 = DM(14, I2);
       R1 = DM(54, I5);                  // 0.5
       COMP(F0, F1);
-      IF LE JUMP 0xbee97b;                   // -> wr_fs_else_3072.
+      IF LE JUMP 0xbee7d7;                   // -> wr_fs_else_3100.
       R0 = 0x1;
       DM(128, I5) = R0;
       R0 = 0x3a28f5c2;                  // 0.0006445312174037099
       DM(108, I5) = R0;
-.GLOBAL wr_fs_else_3072.;
-wr_fs_else_3072.:
+.GLOBAL wr_fs_else_3100.;
+wr_fs_else_3100.:
       R0 = R0 - R0;                     // 0
       DM(164, I5) = R0;
       R0 = DM(128, I5);
       R0 = PASS R0;
-      IF NE JUMP 0xbee993;                   // -> wr_fs_else_3073.
+      IF NE JUMP 0xbee7ef;                   // -> wr_fs_else_3101.
       R0 = DM(119, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbee993;                   // -> wr_fs_else_3074.
+      IF LE JUMP 0xbee7ef;                   // -> wr_fs_else_3102.
       R0 = 0x1;
       DM(164, I5) = R0;
-.GLOBAL wr_fs_else_3074.;
-wr_fs_else_3074.:
-.GLOBAL wr_fs_else_3073.;
-wr_fs_else_3073.:
+.GLOBAL wr_fs_else_3102.;
+wr_fs_else_3102.:
+.GLOBAL wr_fs_else_3101.;
+wr_fs_else_3101.:
       R0 = DM(119, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbee9b4;                   // -> wr_fs_else_3075.
+      IF LE JUMP 0xbee810;                   // -> wr_fs_else_3103.
       R0 = DM(132, I5);
       R1 = 0x3ba8f5c2;                  // 0.005156249739229679
       COMP(F0, F1);
-      IF LE JUMP 0xbee9b4;                   // -> wr_fs_else_3076.
+      IF LE JUMP 0xbee810;                   // -> wr_fs_else_3104.
       R0 = DM(132, I5);
       R1 = 0x4341f07d;                  // 193.9394073486328
       F0 = F0 * F1;
       R1 = DM(119, I5);
       F0 = F1 * F0;
       DM(119, I5) = R0;
-.GLOBAL wr_fs_else_3076.;
-wr_fs_else_3076.:
-.GLOBAL wr_fs_else_3075.;
-wr_fs_else_3075.:
+.GLOBAL wr_fs_else_3104.;
+wr_fs_else_3104.:
+.GLOBAL wr_fs_else_3103.;
+wr_fs_else_3103.:
       R0 = 0x20;
       DM(110, I5) = R0;
-.GLOBAL wr_fs_loop_3077.;
-wr_fs_loop_3077.:
+.GLOBAL wr_fs_loop_3105.;
+wr_fs_loop_3105.:
       R0 = DM(7, I2);
       DM(126, I5) = R0;
       R0 = DM(128, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbee9cd;                   // -> wr_fs_else_3078.
+      IF EQ JUMP 0xbee829;                   // -> wr_fs_else_3106.
       R0 = DM(7, I2);
       R1 = DM(12, I2);
       F0 = F0 - F1;
       DM(126, I5) = R0;
-.GLOBAL wr_fs_else_3078.;
-wr_fs_else_3078.:
+.GLOBAL wr_fs_else_3106.;
+wr_fs_else_3106.:
       R0 = DM(119, I5);
       R1 = DM(126, I5);
       F0 = F0 * F1;
@@ -37853,54 +37741,54 @@ wr_fs_else_3078.:
       F0 = F0 + F1;
       R1 = DM(4, I2);
       F0 = F1 + F0;
-      I12 = 0xbee9e7;                        // return address - 1: wr_fs_ret_3079. - 1
-      JUMP 0xbf1257;                         // -> wr_fs_sub_frac.
-.GLOBAL wr_fs_ret_3079.;
-wr_fs_ret_3079.:
+      I12 = 0xbee843;                        // return address - 1: wr_fs_ret_3107. - 1
+      JUMP 0xbf10b3;                         // -> wr_fs_sub_frac.
+.GLOBAL wr_fs_ret_3107.;
+wr_fs_ret_3107.:
       DM(4, I2) = R0;
       R0 = DM(134, I5);
       R1 = DM(121, I5);
       F0 = F0 + F1;
       R1 = DM(5, I2);
       F0 = F1 + F0;
-      I12 = 0xbee9fa;                        // return address - 1: wr_fs_ret_3080. - 1
-      JUMP 0xbf1257;                         // -> wr_fs_sub_frac.
-.GLOBAL wr_fs_ret_3080.;
-wr_fs_ret_3080.:
+      I12 = 0xbee856;                        // return address - 1: wr_fs_ret_3108. - 1
+      JUMP 0xbf10b3;                         // -> wr_fs_sub_frac.
+.GLOBAL wr_fs_ret_3108.;
+wr_fs_ret_3108.:
       DM(5, I2) = R0;
       R0 = DM(6, I2);
       R1 = 0x3635c0cf;                  // 2.7083331133326283e-06
       F0 = F0 + F1;
-      I12 = 0xbeea08;                        // return address - 1: wr_fs_ret_3081. - 1
-      JUMP 0xbf1257;                         // -> wr_fs_sub_frac.
-.GLOBAL wr_fs_ret_3081.;
-wr_fs_ret_3081.:
+      I12 = 0xbee864;                        // return address - 1: wr_fs_ret_3109. - 1
+      JUMP 0xbf10b3;                         // -> wr_fs_sub_frac.
+.GLOBAL wr_fs_ret_3109.;
+wr_fs_ret_3109.:
       DM(6, I2) = R0;
       R0 = R0 - R0;                     // 0.0
       DM(115, I5) = R0;
       R0 = DM(116, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbeea27;                   // -> wr_fs_else_3082.
+      IF LE JUMP 0xbee883;                   // -> wr_fs_else_3110.
       R0 = DM(6, I2);
-      I12 = 0xbeea1e;                        // return address - 1: wr_fs_ret_3083. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3083.;
-wr_fs_ret_3083.:
+      I12 = 0xbee87a;                        // return address - 1: wr_fs_ret_3111. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3111.;
+wr_fs_ret_3111.:
       R1 = DM(116, I5);
       F0 = F1 * F0;
       DM(115, I5) = R0;
-.GLOBAL wr_fs_else_3082.;
-wr_fs_else_3082.:
+.GLOBAL wr_fs_else_3110.;
+wr_fs_else_3110.:
       R0 = DM(5, I2);
       R1 = DM(62, I5);                  // 0.25
       F0 = F0 + F1;
       R1 = DM(115, I5);
       F0 = F0 + F1;
-      I12 = 0xbeea35;                        // return address - 1: wr_fs_ret_3084. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3084.;
-wr_fs_ret_3084.:
+      I12 = 0xbee891;                        // return address - 1: wr_fs_ret_3112. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3112.;
+wr_fs_ret_3112.:
       DM(161, I5) = R0;
       R0 = DM(123, I5);
       R1 = DM(161, I5);
@@ -37909,10 +37797,10 @@ wr_fs_ret_3084.:
       F0 = F1 + F0;
       R1 = DM(115, I5);
       F0 = F0 + F1;
-      I12 = 0xbeea4d;                        // return address - 1: wr_fs_ret_3085. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3085.;
-wr_fs_ret_3085.:
+      I12 = 0xbee8a9;                        // return address - 1: wr_fs_ret_3113. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3113.;
+wr_fs_ret_3113.:
       DM(160, I5) = R0;
       R0 = DM(152, I5);
       R1 = DM(160, I5);
@@ -37952,199 +37840,199 @@ wr_fs_ret_3085.:
       R0 = DM(148, I5);
       R1 = 0x4;
       COMP(R0, R1);
-      IF GE JUMP 0xbeeaea;                   // -> wr_fs_else_3086.
+      IF GE JUMP 0xbee946;                   // -> wr_fs_else_3114.
       R0 = DM(148, I5);
       R1 = 0x2;
       COMP(R0, R1);
-      IF GE JUMP 0xbeeacf;                   // -> wr_fs_else_3087.
+      IF GE JUMP 0xbee92b;                   // -> wr_fs_else_3115.
       R0 = DM(148, I5);
       R1 = 0x1;
       COMP(R0, R1);
-      IF GE JUMP 0xbeeac6;                   // -> wr_fs_else_3088.
-      I12 = 0xbeeac2;                        // return address - 1: wr_fs_rret_3089. - 1
-      JUMP 0xbeecbb;                         // -> wr_fs_rt_c_s0.
-.GLOBAL wr_fs_rret_3089.;
-wr_fs_rret_3089.:
-      JUMP 0xbeeacc;                         // -> wr_fs_fi_3090.
-.GLOBAL wr_fs_else_3088.;
-wr_fs_else_3088.:
-      I12 = 0xbeeacb;                        // return address - 1: wr_fs_rret_3091. - 1
-      JUMP 0xbeecea;                         // -> wr_fs_rt_c_s1.
-.GLOBAL wr_fs_rret_3091.;
-wr_fs_rret_3091.:
-.GLOBAL wr_fs_fi_3090.;
-wr_fs_fi_3090.:
-      JUMP 0xbeeae7;                         // -> wr_fs_fi_3092.
-.GLOBAL wr_fs_else_3087.;
-wr_fs_else_3087.:
+      IF GE JUMP 0xbee922;                   // -> wr_fs_else_3116.
+      I12 = 0xbee91e;                        // return address - 1: wr_fs_rret_3117. - 1
+      JUMP 0xbeeb17;                         // -> wr_fs_rt_c_s0.
+.GLOBAL wr_fs_rret_3117.;
+wr_fs_rret_3117.:
+      JUMP 0xbee928;                         // -> wr_fs_fi_3118.
+.GLOBAL wr_fs_else_3116.;
+wr_fs_else_3116.:
+      I12 = 0xbee927;                        // return address - 1: wr_fs_rret_3119. - 1
+      JUMP 0xbeeb46;                         // -> wr_fs_rt_c_s1.
+.GLOBAL wr_fs_rret_3119.;
+wr_fs_rret_3119.:
+.GLOBAL wr_fs_fi_3118.;
+wr_fs_fi_3118.:
+      JUMP 0xbee943;                         // -> wr_fs_fi_3120.
+.GLOBAL wr_fs_else_3115.;
+wr_fs_else_3115.:
       R0 = DM(148, I5);
       R1 = 0x3;
       COMP(R0, R1);
-      IF GE JUMP 0xbeeae1;                   // -> wr_fs_else_3093.
-      I12 = 0xbeeadd;                        // return address - 1: wr_fs_rret_3094. - 1
-      JUMP 0xbeed19;                         // -> wr_fs_rt_c_s2.
-.GLOBAL wr_fs_rret_3094.;
-wr_fs_rret_3094.:
-      JUMP 0xbeeae7;                         // -> wr_fs_fi_3095.
-.GLOBAL wr_fs_else_3093.;
-wr_fs_else_3093.:
-      I12 = 0xbeeae6;                        // return address - 1: wr_fs_rret_3096. - 1
-      JUMP 0xbeed5c;                         // -> wr_fs_rt_c_s3.
-.GLOBAL wr_fs_rret_3096.;
-wr_fs_rret_3096.:
-.GLOBAL wr_fs_fi_3095.;
-wr_fs_fi_3095.:
-.GLOBAL wr_fs_fi_3092.;
-wr_fs_fi_3092.:
-      JUMP 0xbeeb26;                         // -> wr_fs_fi_3097.
-.GLOBAL wr_fs_else_3086.;
-wr_fs_else_3086.:
+      IF GE JUMP 0xbee93d;                   // -> wr_fs_else_3121.
+      I12 = 0xbee939;                        // return address - 1: wr_fs_rret_3122. - 1
+      JUMP 0xbeeb75;                         // -> wr_fs_rt_c_s2.
+.GLOBAL wr_fs_rret_3122.;
+wr_fs_rret_3122.:
+      JUMP 0xbee943;                         // -> wr_fs_fi_3123.
+.GLOBAL wr_fs_else_3121.;
+wr_fs_else_3121.:
+      I12 = 0xbee942;                        // return address - 1: wr_fs_rret_3124. - 1
+      JUMP 0xbeebb8;                         // -> wr_fs_rt_c_s3.
+.GLOBAL wr_fs_rret_3124.;
+wr_fs_rret_3124.:
+.GLOBAL wr_fs_fi_3123.;
+wr_fs_fi_3123.:
+.GLOBAL wr_fs_fi_3120.;
+wr_fs_fi_3120.:
+      JUMP 0xbee982;                         // -> wr_fs_fi_3125.
+.GLOBAL wr_fs_else_3114.;
+wr_fs_else_3114.:
       R0 = DM(148, I5);
       R1 = 0x6;
       COMP(R0, R1);
-      IF GE JUMP 0xbeeb0e;                   // -> wr_fs_else_3098.
+      IF GE JUMP 0xbee96a;                   // -> wr_fs_else_3126.
       R0 = DM(148, I5);
       R1 = 0x5;
       COMP(R0, R1);
-      IF GE JUMP 0xbeeb05;                   // -> wr_fs_else_3099.
-      I12 = 0xbeeb01;                        // return address - 1: wr_fs_rret_3100. - 1
-      JUMP 0xbeed87;                         // -> wr_fs_rt_c_s4.
-.GLOBAL wr_fs_rret_3100.;
-wr_fs_rret_3100.:
-      JUMP 0xbeeb0b;                         // -> wr_fs_fi_3101.
-.GLOBAL wr_fs_else_3099.;
-wr_fs_else_3099.:
-      I12 = 0xbeeb0a;                        // return address - 1: wr_fs_rret_3102. - 1
-      JUMP 0xbeedb6;                         // -> wr_fs_rt_c_s5.
-.GLOBAL wr_fs_rret_3102.;
-wr_fs_rret_3102.:
-.GLOBAL wr_fs_fi_3101.;
-wr_fs_fi_3101.:
-      JUMP 0xbeeb26;                         // -> wr_fs_fi_3103.
-.GLOBAL wr_fs_else_3098.;
-wr_fs_else_3098.:
+      IF GE JUMP 0xbee961;                   // -> wr_fs_else_3127.
+      I12 = 0xbee95d;                        // return address - 1: wr_fs_rret_3128. - 1
+      JUMP 0xbeebe3;                         // -> wr_fs_rt_c_s4.
+.GLOBAL wr_fs_rret_3128.;
+wr_fs_rret_3128.:
+      JUMP 0xbee967;                         // -> wr_fs_fi_3129.
+.GLOBAL wr_fs_else_3127.;
+wr_fs_else_3127.:
+      I12 = 0xbee966;                        // return address - 1: wr_fs_rret_3130. - 1
+      JUMP 0xbeec12;                         // -> wr_fs_rt_c_s5.
+.GLOBAL wr_fs_rret_3130.;
+wr_fs_rret_3130.:
+.GLOBAL wr_fs_fi_3129.;
+wr_fs_fi_3129.:
+      JUMP 0xbee982;                         // -> wr_fs_fi_3131.
+.GLOBAL wr_fs_else_3126.;
+wr_fs_else_3126.:
       R0 = DM(148, I5);
       R1 = 0x7;
       COMP(R0, R1);
-      IF GE JUMP 0xbeeb20;                   // -> wr_fs_else_3104.
-      I12 = 0xbeeb1c;                        // return address - 1: wr_fs_rret_3105. - 1
-      JUMP 0xbeedfb;                         // -> wr_fs_rt_c_s6.
-.GLOBAL wr_fs_rret_3105.;
-wr_fs_rret_3105.:
-      JUMP 0xbeeb26;                         // -> wr_fs_fi_3106.
-.GLOBAL wr_fs_else_3104.;
-wr_fs_else_3104.:
-      I12 = 0xbeeb25;                        // return address - 1: wr_fs_rret_3107. - 1
-      JUMP 0xbeee1e;                         // -> wr_fs_rt_c_s7.
-.GLOBAL wr_fs_rret_3107.;
-wr_fs_rret_3107.:
-.GLOBAL wr_fs_fi_3106.;
-wr_fs_fi_3106.:
-.GLOBAL wr_fs_fi_3103.;
-wr_fs_fi_3103.:
-.GLOBAL wr_fs_fi_3097.;
-wr_fs_fi_3097.:
+      IF GE JUMP 0xbee97c;                   // -> wr_fs_else_3132.
+      I12 = 0xbee978;                        // return address - 1: wr_fs_rret_3133. - 1
+      JUMP 0xbeec57;                         // -> wr_fs_rt_c_s6.
+.GLOBAL wr_fs_rret_3133.;
+wr_fs_rret_3133.:
+      JUMP 0xbee982;                         // -> wr_fs_fi_3134.
+.GLOBAL wr_fs_else_3132.;
+wr_fs_else_3132.:
+      I12 = 0xbee981;                        // return address - 1: wr_fs_rret_3135. - 1
+      JUMP 0xbeec7a;                         // -> wr_fs_rt_c_s7.
+.GLOBAL wr_fs_rret_3135.;
+wr_fs_rret_3135.:
+.GLOBAL wr_fs_fi_3134.;
+wr_fs_fi_3134.:
+.GLOBAL wr_fs_fi_3131.;
+wr_fs_fi_3131.:
+.GLOBAL wr_fs_fi_3125.;
+wr_fs_fi_3125.:
       R0 = DM(176, I5);
       DM(177, I5) = R0;
       R0 = DM(141, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbeebcc;                   // -> wr_fs_else_3108.
+      IF LE JUMP 0xbeea28;                   // -> wr_fs_else_3136.
       R0 = DM(149, I5);
       R1 = 0x4;
       COMP(R0, R1);
-      IF GE JUMP 0xbeeb7c;                   // -> wr_fs_else_3109.
+      IF GE JUMP 0xbee9d8;                   // -> wr_fs_else_3137.
       R0 = DM(149, I5);
       R1 = 0x2;
       COMP(R0, R1);
-      IF GE JUMP 0xbeeb61;                   // -> wr_fs_else_3110.
+      IF GE JUMP 0xbee9bd;                   // -> wr_fs_else_3138.
       R0 = DM(149, I5);
       R1 = 0x1;
       COMP(R0, R1);
-      IF GE JUMP 0xbeeb58;                   // -> wr_fs_else_3111.
-      I12 = 0xbeeb54;                        // return address - 1: wr_fs_rret_3112. - 1
-      JUMP 0xbeecbb;                         // -> wr_fs_rt_c_s0.
-.GLOBAL wr_fs_rret_3112.;
-wr_fs_rret_3112.:
-      JUMP 0xbeeb5e;                         // -> wr_fs_fi_3113.
-.GLOBAL wr_fs_else_3111.;
-wr_fs_else_3111.:
-      I12 = 0xbeeb5d;                        // return address - 1: wr_fs_rret_3114. - 1
-      JUMP 0xbeecea;                         // -> wr_fs_rt_c_s1.
-.GLOBAL wr_fs_rret_3114.;
-wr_fs_rret_3114.:
-.GLOBAL wr_fs_fi_3113.;
-wr_fs_fi_3113.:
-      JUMP 0xbeeb79;                         // -> wr_fs_fi_3115.
-.GLOBAL wr_fs_else_3110.;
-wr_fs_else_3110.:
+      IF GE JUMP 0xbee9b4;                   // -> wr_fs_else_3139.
+      I12 = 0xbee9b0;                        // return address - 1: wr_fs_rret_3140. - 1
+      JUMP 0xbeeb17;                         // -> wr_fs_rt_c_s0.
+.GLOBAL wr_fs_rret_3140.;
+wr_fs_rret_3140.:
+      JUMP 0xbee9ba;                         // -> wr_fs_fi_3141.
+.GLOBAL wr_fs_else_3139.;
+wr_fs_else_3139.:
+      I12 = 0xbee9b9;                        // return address - 1: wr_fs_rret_3142. - 1
+      JUMP 0xbeeb46;                         // -> wr_fs_rt_c_s1.
+.GLOBAL wr_fs_rret_3142.;
+wr_fs_rret_3142.:
+.GLOBAL wr_fs_fi_3141.;
+wr_fs_fi_3141.:
+      JUMP 0xbee9d5;                         // -> wr_fs_fi_3143.
+.GLOBAL wr_fs_else_3138.;
+wr_fs_else_3138.:
       R0 = DM(149, I5);
       R1 = 0x3;
       COMP(R0, R1);
-      IF GE JUMP 0xbeeb73;                   // -> wr_fs_else_3116.
-      I12 = 0xbeeb6f;                        // return address - 1: wr_fs_rret_3117. - 1
-      JUMP 0xbeed19;                         // -> wr_fs_rt_c_s2.
-.GLOBAL wr_fs_rret_3117.;
-wr_fs_rret_3117.:
-      JUMP 0xbeeb79;                         // -> wr_fs_fi_3118.
-.GLOBAL wr_fs_else_3116.;
-wr_fs_else_3116.:
-      I12 = 0xbeeb78;                        // return address - 1: wr_fs_rret_3119. - 1
-      JUMP 0xbeed5c;                         // -> wr_fs_rt_c_s3.
-.GLOBAL wr_fs_rret_3119.;
-wr_fs_rret_3119.:
-.GLOBAL wr_fs_fi_3118.;
-wr_fs_fi_3118.:
-.GLOBAL wr_fs_fi_3115.;
-wr_fs_fi_3115.:
-      JUMP 0xbeebb8;                         // -> wr_fs_fi_3120.
-.GLOBAL wr_fs_else_3109.;
-wr_fs_else_3109.:
+      IF GE JUMP 0xbee9cf;                   // -> wr_fs_else_3144.
+      I12 = 0xbee9cb;                        // return address - 1: wr_fs_rret_3145. - 1
+      JUMP 0xbeeb75;                         // -> wr_fs_rt_c_s2.
+.GLOBAL wr_fs_rret_3145.;
+wr_fs_rret_3145.:
+      JUMP 0xbee9d5;                         // -> wr_fs_fi_3146.
+.GLOBAL wr_fs_else_3144.;
+wr_fs_else_3144.:
+      I12 = 0xbee9d4;                        // return address - 1: wr_fs_rret_3147. - 1
+      JUMP 0xbeebb8;                         // -> wr_fs_rt_c_s3.
+.GLOBAL wr_fs_rret_3147.;
+wr_fs_rret_3147.:
+.GLOBAL wr_fs_fi_3146.;
+wr_fs_fi_3146.:
+.GLOBAL wr_fs_fi_3143.;
+wr_fs_fi_3143.:
+      JUMP 0xbeea14;                         // -> wr_fs_fi_3148.
+.GLOBAL wr_fs_else_3137.;
+wr_fs_else_3137.:
       R0 = DM(149, I5);
       R1 = 0x6;
       COMP(R0, R1);
-      IF GE JUMP 0xbeeba0;                   // -> wr_fs_else_3121.
+      IF GE JUMP 0xbee9fc;                   // -> wr_fs_else_3149.
       R0 = DM(149, I5);
       R1 = 0x5;
       COMP(R0, R1);
-      IF GE JUMP 0xbeeb97;                   // -> wr_fs_else_3122.
-      I12 = 0xbeeb93;                        // return address - 1: wr_fs_rret_3123. - 1
-      JUMP 0xbeed87;                         // -> wr_fs_rt_c_s4.
-.GLOBAL wr_fs_rret_3123.;
-wr_fs_rret_3123.:
-      JUMP 0xbeeb9d;                         // -> wr_fs_fi_3124.
-.GLOBAL wr_fs_else_3122.;
-wr_fs_else_3122.:
-      I12 = 0xbeeb9c;                        // return address - 1: wr_fs_rret_3125. - 1
-      JUMP 0xbeedb6;                         // -> wr_fs_rt_c_s5.
-.GLOBAL wr_fs_rret_3125.;
-wr_fs_rret_3125.:
-.GLOBAL wr_fs_fi_3124.;
-wr_fs_fi_3124.:
-      JUMP 0xbeebb8;                         // -> wr_fs_fi_3126.
-.GLOBAL wr_fs_else_3121.;
-wr_fs_else_3121.:
+      IF GE JUMP 0xbee9f3;                   // -> wr_fs_else_3150.
+      I12 = 0xbee9ef;                        // return address - 1: wr_fs_rret_3151. - 1
+      JUMP 0xbeebe3;                         // -> wr_fs_rt_c_s4.
+.GLOBAL wr_fs_rret_3151.;
+wr_fs_rret_3151.:
+      JUMP 0xbee9f9;                         // -> wr_fs_fi_3152.
+.GLOBAL wr_fs_else_3150.;
+wr_fs_else_3150.:
+      I12 = 0xbee9f8;                        // return address - 1: wr_fs_rret_3153. - 1
+      JUMP 0xbeec12;                         // -> wr_fs_rt_c_s5.
+.GLOBAL wr_fs_rret_3153.;
+wr_fs_rret_3153.:
+.GLOBAL wr_fs_fi_3152.;
+wr_fs_fi_3152.:
+      JUMP 0xbeea14;                         // -> wr_fs_fi_3154.
+.GLOBAL wr_fs_else_3149.;
+wr_fs_else_3149.:
       R0 = DM(149, I5);
       R1 = 0x7;
       COMP(R0, R1);
-      IF GE JUMP 0xbeebb2;                   // -> wr_fs_else_3127.
-      I12 = 0xbeebae;                        // return address - 1: wr_fs_rret_3128. - 1
-      JUMP 0xbeedfb;                         // -> wr_fs_rt_c_s6.
-.GLOBAL wr_fs_rret_3128.;
-wr_fs_rret_3128.:
-      JUMP 0xbeebb8;                         // -> wr_fs_fi_3129.
-.GLOBAL wr_fs_else_3127.;
-wr_fs_else_3127.:
-      I12 = 0xbeebb7;                        // return address - 1: wr_fs_rret_3130. - 1
-      JUMP 0xbeee1e;                         // -> wr_fs_rt_c_s7.
-.GLOBAL wr_fs_rret_3130.;
-wr_fs_rret_3130.:
-.GLOBAL wr_fs_fi_3129.;
-wr_fs_fi_3129.:
-.GLOBAL wr_fs_fi_3126.;
-wr_fs_fi_3126.:
-.GLOBAL wr_fs_fi_3120.;
-wr_fs_fi_3120.:
+      IF GE JUMP 0xbeea0e;                   // -> wr_fs_else_3155.
+      I12 = 0xbeea0a;                        // return address - 1: wr_fs_rret_3156. - 1
+      JUMP 0xbeec57;                         // -> wr_fs_rt_c_s6.
+.GLOBAL wr_fs_rret_3156.;
+wr_fs_rret_3156.:
+      JUMP 0xbeea14;                         // -> wr_fs_fi_3157.
+.GLOBAL wr_fs_else_3155.;
+wr_fs_else_3155.:
+      I12 = 0xbeea13;                        // return address - 1: wr_fs_rret_3158. - 1
+      JUMP 0xbeec7a;                         // -> wr_fs_rt_c_s7.
+.GLOBAL wr_fs_rret_3158.;
+wr_fs_rret_3158.:
+.GLOBAL wr_fs_fi_3157.;
+wr_fs_fi_3157.:
+.GLOBAL wr_fs_fi_3154.;
+wr_fs_fi_3154.:
+.GLOBAL wr_fs_fi_3148.;
+wr_fs_fi_3148.:
       R0 = DM(176, I5);
       R1 = DM(177, I5);
       F0 = F0 - F1;
@@ -38153,27 +38041,27 @@ wr_fs_fi_3120.:
       R1 = DM(177, I5);
       F0 = F1 + F0;
       DM(177, I5) = R0;
-.GLOBAL wr_fs_else_3108.;
-wr_fs_else_3108.:
+.GLOBAL wr_fs_else_3136.;
+wr_fs_else_3136.:
       R0 = DM(124, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbeebe7;                   // -> wr_fs_else_3131.
+      IF LE JUMP 0xbeea43;                   // -> wr_fs_else_3159.
       R0 = DM(177, I5);
       R1 = DM(125, I5);
       F0 = F0 * F1;
       R1 = DM(62, I5);                  // 0.25
       F0 = F0 * F1;
-      I12 = 0xbeebe3;                        // return address - 1: wr_fs_ret_3132. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3132.;
-wr_fs_ret_3132.:
+      I12 = 0xbeea3f;                        // return address - 1: wr_fs_ret_3160. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3160.;
+wr_fs_ret_3160.:
       DM(177, I5) = R0;
-.GLOBAL wr_fs_else_3131.;
-wr_fs_else_3131.:
+.GLOBAL wr_fs_else_3159.;
+wr_fs_else_3159.:
       R0 = DM(164, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeec3e;                   // -> wr_fs_else_3133.
+      IF EQ JUMP 0xbeea9a;                   // -> wr_fs_else_3161.
       R0 = DM(15, I2);
       R1 = DM(177, I5);
       F0 = MIN(F0, F1);
@@ -38186,47 +38074,47 @@ wr_fs_else_3131.:
       F0 = F0 - F1;
       R1 = 0x3a800000;                  // 0.0009765625
       COMP(F0, F1);
-      IF GE JUMP 0xbeec14;                   // -> wr_fs_else_3134.
+      IF GE JUMP 0xbeea70;                   // -> wr_fs_else_3162.
       R0 = DM(13, I2);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 + F1;
       DM(13, I2) = R0;
-      JUMP 0xbeec21;                         // -> wr_fs_fi_3135.
-.GLOBAL wr_fs_else_3134.;
-wr_fs_else_3134.:
+      JUMP 0xbeea7d;                         // -> wr_fs_fi_3163.
+.GLOBAL wr_fs_else_3162.;
+wr_fs_else_3162.:
       R0 = R0 - R0;                     // 0.0
       DM(13, I2) = R0;
       R0 = DM(177, I5);
       DM(15, I2) = R0;
       R0 = DM(177, I5);
       DM(16, I2) = R0;
-.GLOBAL wr_fs_fi_3135.;
-wr_fs_fi_3135.:
+.GLOBAL wr_fs_fi_3163.;
+wr_fs_fi_3163.:
       R0 = DM(13, I2);
       R1 = DM(140, I5);
       F0 = F0 * F1;
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF LT JUMP 0xbeec3e;                   // -> wr_fs_else_3136.
+      IF LT JUMP 0xbeea9a;                   // -> wr_fs_else_3164.
       R0 = DM(14, I2);
       R1 = DM(54, I5);                  // 0.5
       COMP(F0, F1);
-      IF GE JUMP 0xbeec3e;                   // -> wr_fs_else_3137.
+      IF GE JUMP 0xbeea9a;                   // -> wr_fs_else_3165.
       R0 = DM(52, I5);                  // 1.0
       DM(14, I2) = R0;
       R0 = DM(177, I5);
       DM(12, I2) = R0;
-.GLOBAL wr_fs_else_3137.;
-wr_fs_else_3137.:
-.GLOBAL wr_fs_else_3136.;
-wr_fs_else_3136.:
-.GLOBAL wr_fs_else_3133.;
-wr_fs_else_3133.:
+.GLOBAL wr_fs_else_3165.;
+wr_fs_else_3165.:
+.GLOBAL wr_fs_else_3164.;
+wr_fs_else_3164.:
+.GLOBAL wr_fs_else_3161.;
+wr_fs_else_3161.:
       R0 = DM(177, I5);
       DM(7, I2) = R0;
       R0 = DM(128, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbeec5b;                   // -> wr_fs_else_3138.
+      IF EQ JUMP 0xbeeab7;                   // -> wr_fs_else_3166.
       R0 = DM(177, I5);
       R1 = DM(12, I2);
       F0 = F0 - F1;
@@ -38235,25 +38123,25 @@ wr_fs_else_3133.:
       R1 = DM(12, I2);
       F0 = F1 + F0;
       DM(12, I2) = R0;
-.GLOBAL wr_fs_else_3138.;
-wr_fs_else_3138.:
+.GLOBAL wr_fs_else_3166.;
+wr_fs_else_3166.:
       R0 = DM(9, I2);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbeec6c;                   // -> wr_fs_else_3139.
+      IF LE JUMP 0xbeeac8;                   // -> wr_fs_else_3167.
       R0 = DM(9, I2);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 - F1;
       DM(9, I2) = R0;
-      JUMP 0xbeec76;                         // -> wr_fs_fi_3140.
-.GLOBAL wr_fs_else_3139.;
-wr_fs_else_3139.:
+      JUMP 0xbeead2;                         // -> wr_fs_fi_3168.
+.GLOBAL wr_fs_else_3167.;
+wr_fs_else_3167.:
       R0 = DM(177, I5);
       DM(8, I2) = R0;
       R0 = DM(127, I5);
       DM(9, I2) = R0;
-.GLOBAL wr_fs_fi_3140.;
-wr_fs_fi_3140.:
+.GLOBAL wr_fs_fi_3168.;
+wr_fs_fi_3168.:
       R0 = DM(8, I2);
       R1 = DM(10, I2);
       F0 = F0 - F1;
@@ -38281,7 +38169,7 @@ wr_fs_fi_3140.:
       R0 = DM(110, I5);
       R0 = R0 - 1;
       DM(110, I5) = R0;
-      IF NE JUMP 0xbee9b9;                   // -> wr_fs_loop_3077.
+      IF NE JUMP 0xbee815;                   // -> wr_fs_loop_3105.
       I12 = DM(0x2e6f90);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_c_s0.;
@@ -38290,10 +38178,10 @@ wr_fs_rt_c_s0.:
       R0 = DM(166, I5);
       R1 = DM(54, I5);                  // 0.5
       F0 = F0 * F1;
-      I12 = 0xbeecc9;                        // return address - 1: wr_fs_ret_3141. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3141.;
-wr_fs_ret_3141.:
+      I12 = 0xbeeb25;                        // return address - 1: wr_fs_ret_3169. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3169.;
+wr_fs_ret_3169.:
       R1 = DM(171, I5);
       R2 = DM(54, I5);                  // 0.5
       F1 = F1 * F2;
@@ -38301,10 +38189,10 @@ wr_fs_ret_3141.:
       F1 = F1 + F2;
       F2 = PASS F0;
       F0 = PASS F1;
-      I12 = 0xbeecdc;                        // return address - 1: wr_fs_ret_3142. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3142.;
-wr_fs_ret_3142.:
+      I12 = 0xbeeb38;                        // return address - 1: wr_fs_ret_3170. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3170.;
+wr_fs_ret_3170.:
       F1 = PASS F0;
       F0 = PASS F2;
       F0 = F0 * F1;
@@ -38321,10 +38209,10 @@ wr_fs_rt_c_s1.:
       F0 = F0 * F1;
       R1 = DM(62, I5);                  // 0.25
       F0 = F0 + F1;
-      I12 = 0xbeed00;                        // return address - 1: wr_fs_ret_3143. - 1
-      JUMP 0xbf1257;                         // -> wr_fs_sub_frac.
-.GLOBAL wr_fs_ret_3143.;
-wr_fs_ret_3143.:
+      I12 = 0xbeeb5c;                        // return address - 1: wr_fs_ret_3171. - 1
+      JUMP 0xbf10b3;                         // -> wr_fs_sub_frac.
+.GLOBAL wr_fs_ret_3171.;
+wr_fs_ret_3171.:
       DM(154, I5) = R0;
       R1 = DM(54, I5);                  // 0.5
       F0 = F0 - F1;
@@ -38374,20 +38262,20 @@ wr_fs_rt_c_s3.:
       R0 = DM(171, I5);
       R1 = 0x3fc00000;                  // 1.5
       F0 = F0 * F1;
-      I12 = 0xbeed6b;                        // return address - 1: wr_fs_ret_3144. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3144.;
-wr_fs_ret_3144.:
+      I12 = 0xbeebc7;                        // return address - 1: wr_fs_ret_3172. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3172.;
+wr_fs_ret_3172.:
       R1 = 0x3eb33333;                  // 0.3499999940395355
       F0 = F1 * F0;
       R1 = DM(166, I5);
       R2 = DM(54, I5);                  // 0.5
       F1 = F1 * F2;
       F0 = F1 + F0;
-      I12 = 0xbeed7e;                        // return address - 1: wr_fs_ret_3145. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3145.;
-wr_fs_ret_3145.:
+      I12 = 0xbeebda;                        // return address - 1: wr_fs_ret_3173. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3173.;
+wr_fs_ret_3173.:
       DM(176, I5) = R0;
       I12 = DM(0x2e6fa0);
       JUMP (M14, I12);
@@ -38408,10 +38296,10 @@ wr_fs_rt_c_s4.:
       F0 = F0 + F1;
       R1 = 0x3fc00000;                  // 1.5
       F0 = F0 * F1;
-      I12 = 0xbeedad;                        // return address - 1: wr_fs_ret_3146. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3146.;
-wr_fs_ret_3146.:
+      I12 = 0xbeec09;                        // return address - 1: wr_fs_ret_3174. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3174.;
+wr_fs_ret_3174.:
       DM(176, I5) = R0;
       I12 = DM(0x2e6fa4);
       JUMP (M14, I12);
@@ -38421,10 +38309,10 @@ wr_fs_rt_c_s5.:
       R0 = DM(166, I5);
       R1 = DM(54, I5);                  // 0.5
       F0 = F0 * F1;
-      I12 = 0xbeedc4;                        // return address - 1: wr_fs_ret_3147. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3147.;
-wr_fs_ret_3147.:
+      I12 = 0xbeec20;                        // return address - 1: wr_fs_ret_3175. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3175.;
+wr_fs_ret_3175.:
       R1 = DM(63, I5);                  // 4.0
       F0 = F0 * F1;
       R1 = DM(171, I5);
@@ -38433,10 +38321,10 @@ wr_fs_ret_3147.:
       F1 = F1 + F2;
       F2 = PASS F0;
       F0 = PASS F1;
-      I12 = 0xbeedd8;                        // return address - 1: wr_fs_ret_3148. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3148.;
-wr_fs_ret_3148.:
+      I12 = 0xbeec34;                        // return address - 1: wr_fs_ret_3176. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3176.;
+wr_fs_ret_3176.:
       F1 = PASS F0;
       F0 = PASS F2;
       F0 = F0 * F1;
@@ -38445,10 +38333,10 @@ wr_fs_ret_3148.:
       R0 = R0 AND R1;
       R1 = DM(52, I5);                  // 1.0
       F0 = F1 + F0;
-      I12 = 0xbeeded;                        // return address - 1: wr_fs_ret_3149. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_3149.;
-wr_fs_ret_3149.:
+      I12 = 0xbeec49;                        // return address - 1: wr_fs_ret_3177. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_3177.;
+wr_fs_ret_3177.:
       R1 = DM(117, I5);
       F0 = F1 * F0;
       DM(176, I5) = R0;
@@ -38466,10 +38354,10 @@ wr_fs_rt_c_s6.:
       R2 = 0x3f400000;                  // 0.75
       F1 = F1 * F2;
       F0 = F0 + F1;
-      I12 = 0xbeee15;                        // return address - 1: wr_fs_ret_3150. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3150.;
-wr_fs_ret_3150.:
+      I12 = 0xbeec71;                        // return address - 1: wr_fs_ret_3178. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3178.;
+wr_fs_ret_3178.:
       DM(176, I5) = R0;
       I12 = DM(0x2e6fac);
       JUMP (M14, I12);
@@ -38482,10 +38370,10 @@ wr_fs_rt_c_s7.:
       R1 = DM(54, I5);                  // 0.5
       F0 = F0 + F1;
       DM(158, I5) = R0;
-      I12 = 0xbeee32;                        // return address - 1: wr_fs_ret_3151. - 1
-      JUMP 0xbf1257;                         // -> wr_fs_sub_frac.
-.GLOBAL wr_fs_ret_3151.;
-wr_fs_ret_3151.:
+      I12 = 0xbeec8e;                        // return address - 1: wr_fs_ret_3179. - 1
+      JUMP 0xbf10b3;                         // -> wr_fs_sub_frac.
+.GLOBAL wr_fs_ret_3179.;
+wr_fs_ret_3179.:
       R1 = DM(158, I5);
       F0 = F1 - F0;
       R1 = DM(62, I5);                  // 0.25
@@ -38497,10 +38385,10 @@ wr_fs_ret_3151.:
       R1 = DM(54, I5);                  // 0.5
       F0 = F0 + F1;
       DM(159, I5) = R0;
-      I12 = 0xbeee50;                        // return address - 1: wr_fs_ret_3152. - 1
-      JUMP 0xbf1257;                         // -> wr_fs_sub_frac.
-.GLOBAL wr_fs_ret_3152.;
-wr_fs_ret_3152.:
+      I12 = 0xbeecac;                        // return address - 1: wr_fs_ret_3180. - 1
+      JUMP 0xbf10b3;                         // -> wr_fs_sub_frac.
+.GLOBAL wr_fs_ret_3180.;
+wr_fs_ret_3180.:
       R1 = DM(159, I5);
       F0 = F1 - F0;
       R1 = 0x3eaaaaab;                  // 0.3333333432674408
@@ -38509,10 +38397,10 @@ wr_fs_ret_3152.:
       R0 = DM(170, I5);
       R1 = DM(54, I5);                  // 0.5
       F0 = F0 * F1;
-      I12 = 0xbeee68;                        // return address - 1: wr_fs_ret_3153. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3153.;
-wr_fs_ret_3153.:
+      I12 = 0xbeecc4;                        // return address - 1: wr_fs_ret_3181. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3181.;
+wr_fs_ret_3181.:
       R1 = DM(174, I5);
       R2 = DM(54, I5);                  // 0.5
       F1 = F1 * F2;
@@ -38520,10 +38408,10 @@ wr_fs_ret_3153.:
       F1 = F1 + F2;
       F2 = PASS F0;
       F0 = PASS F1;
-      I12 = 0xbeee7b;                        // return address - 1: wr_fs_ret_3154. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3154.;
-wr_fs_ret_3154.:
+      I12 = 0xbeecd7;                        // return address - 1: wr_fs_ret_3182. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3182.;
+wr_fs_ret_3182.:
       F1 = PASS F0;
       F0 = PASS F2;
       F0 = F0 * F1;
@@ -38559,15 +38447,15 @@ wr_fs_rt_st_on.:
       DM(184, I5) = R12;
       R0 = 0xc;
       DM(124, I5) = R0;
-.GLOBAL wr_fs_vloop_3155.;
-wr_fs_vloop_3155.:
+.GLOBAL wr_fs_vloop_3183.;
+wr_fs_vloop_3183.:
       R12 = DM(184, I5);
       I3 = R12;
       R0 = R0 - R0;                     // 0.0
-      I12 = 0xbeeed4;                        // return address - 1: wr_fs_ret_3156. - 1
-      JUMP 0xbf160e;                         // -> wr_fs_sub_tnb.
-.GLOBAL wr_fs_ret_3156.;
-wr_fs_ret_3156.:
+      I12 = 0xbeed30;                        // return address - 1: wr_fs_ret_3184. - 1
+      JUMP 0xbf148b;                         // -> wr_fs_sub_tnb.
+.GLOBAL wr_fs_ret_3184.;
+wr_fs_ret_3184.:
       DM(7, I3) = R0;
       R13 = DM(184, I5);
       R12 = 0x5c;
@@ -38576,22 +38464,22 @@ wr_fs_ret_3156.:
       R0 = DM(124, I5);
       R0 = R0 - 1;
       DM(124, I5) = R0;
-      IF NE JUMP 0xbeeec9;                   // -> wr_fs_vloop_3155.
+      IF NE JUMP 0xbeed25;                   // -> wr_fs_vloop_3183.
       R12 = DM(207, I5);
       R13 = 0x4c;
       R12 = R12 + R13;
       DM(184, I5) = R12;
       R0 = 0xc;
       DM(124, I5) = R0;
-.GLOBAL wr_fs_vloop_3157.;
-wr_fs_vloop_3157.:
+.GLOBAL wr_fs_vloop_3185.;
+wr_fs_vloop_3185.:
       R12 = DM(184, I5);
       I3 = R12;
       R0 = R0 - R0;                     // 0.0
-      I12 = 0xbeef04;                        // return address - 1: wr_fs_ret_3158. - 1
-      JUMP 0xbf160e;                         // -> wr_fs_sub_tnb.
-.GLOBAL wr_fs_ret_3158.;
-wr_fs_ret_3158.:
+      I12 = 0xbeed60;                        // return address - 1: wr_fs_ret_3186. - 1
+      JUMP 0xbf148b;                         // -> wr_fs_sub_tnb.
+.GLOBAL wr_fs_ret_3186.;
+wr_fs_ret_3186.:
       DM(19, I3) = R0;
       R13 = DM(184, I5);
       R12 = 0x5c;
@@ -38600,22 +38488,22 @@ wr_fs_ret_3158.:
       R0 = DM(124, I5);
       R0 = R0 - 1;
       DM(124, I5) = R0;
-      IF NE JUMP 0xbeeef9;                   // -> wr_fs_vloop_3157.
+      IF NE JUMP 0xbeed55;                   // -> wr_fs_vloop_3185.
       R12 = DM(207, I5);
       R13 = 0x4c;
       R12 = R12 + R13;
       DM(184, I5) = R12;
       R0 = 0xc;
       DM(124, I5) = R0;
-.GLOBAL wr_fs_vloop_3159.;
-wr_fs_vloop_3159.:
+.GLOBAL wr_fs_vloop_3187.;
+wr_fs_vloop_3187.:
       R12 = DM(184, I5);
       I3 = R12;
       R0 = R0 - R0;                     // 0.0
-      I12 = 0xbeef34;                        // return address - 1: wr_fs_ret_3160. - 1
-      JUMP 0xbf160e;                         // -> wr_fs_sub_tnb.
-.GLOBAL wr_fs_ret_3160.;
-wr_fs_ret_3160.:
+      I12 = 0xbeed90;                        // return address - 1: wr_fs_ret_3188. - 1
+      JUMP 0xbf148b;                         // -> wr_fs_sub_tnb.
+.GLOBAL wr_fs_ret_3188.;
+wr_fs_ret_3188.:
       DM(20, I3) = R0;
       R13 = DM(184, I5);
       R12 = 0x5c;
@@ -38624,22 +38512,22 @@ wr_fs_ret_3160.:
       R0 = DM(124, I5);
       R0 = R0 - 1;
       DM(124, I5) = R0;
-      IF NE JUMP 0xbeef29;                   // -> wr_fs_vloop_3159.
+      IF NE JUMP 0xbeed85;                   // -> wr_fs_vloop_3187.
       R12 = DM(207, I5);
       R13 = 0x4c;
       R12 = R12 + R13;
       DM(184, I5) = R12;
       R0 = 0xc;
       DM(124, I5) = R0;
-.GLOBAL wr_fs_vloop_3161.;
-wr_fs_vloop_3161.:
+.GLOBAL wr_fs_vloop_3189.;
+wr_fs_vloop_3189.:
       R12 = DM(184, I5);
       I3 = R12;
       R0 = R0 - R0;                     // 0.0
-      I12 = 0xbeef64;                        // return address - 1: wr_fs_ret_3162. - 1
-      JUMP 0xbf160e;                         // -> wr_fs_sub_tnb.
-.GLOBAL wr_fs_ret_3162.;
-wr_fs_ret_3162.:
+      I12 = 0xbeedc0;                        // return address - 1: wr_fs_ret_3190. - 1
+      JUMP 0xbf148b;                         // -> wr_fs_sub_tnb.
+.GLOBAL wr_fs_ret_3190.;
+wr_fs_ret_3190.:
       DM(21, I3) = R0;
       R13 = DM(184, I5);
       R12 = 0x5c;
@@ -38648,22 +38536,22 @@ wr_fs_ret_3162.:
       R0 = DM(124, I5);
       R0 = R0 - 1;
       DM(124, I5) = R0;
-      IF NE JUMP 0xbeef59;                   // -> wr_fs_vloop_3161.
+      IF NE JUMP 0xbeedb5;                   // -> wr_fs_vloop_3189.
       R12 = DM(207, I5);
       R13 = 0x4c;
       R12 = R12 + R13;
       DM(184, I5) = R12;
       R0 = 0xc;
       DM(124, I5) = R0;
-.GLOBAL wr_fs_vloop_3163.;
-wr_fs_vloop_3163.:
+.GLOBAL wr_fs_vloop_3191.;
+wr_fs_vloop_3191.:
       R12 = DM(184, I5);
       I3 = R12;
       R0 = R0 - R0;                     // 0.0
-      I12 = 0xbeef94;                        // return address - 1: wr_fs_ret_3164. - 1
-      JUMP 0xbf160e;                         // -> wr_fs_sub_tnb.
-.GLOBAL wr_fs_ret_3164.;
-wr_fs_ret_3164.:
+      I12 = 0xbeedf0;                        // return address - 1: wr_fs_ret_3192. - 1
+      JUMP 0xbf148b;                         // -> wr_fs_sub_tnb.
+.GLOBAL wr_fs_ret_3192.;
+wr_fs_ret_3192.:
       DM(22, I3) = R0;
       R13 = DM(184, I5);
       R12 = 0x5c;
@@ -38672,7 +38560,7 @@ wr_fs_ret_3164.:
       R0 = DM(124, I5);
       R0 = R0 - 1;
       DM(124, I5) = R0;
-      IF NE JUMP 0xbeef89;                   // -> wr_fs_vloop_3163.
+      IF NE JUMP 0xbeede5;                   // -> wr_fs_vloop_3191.
       R0 = R0 - R0;                     // 0
       DM(156, I5) = R0;
       R12 = DM(207, I5);
@@ -38681,15 +38569,15 @@ wr_fs_ret_3164.:
       DM(184, I5) = R12;
       R0 = 0xc;
       DM(124, I5) = R0;
-.GLOBAL wr_fs_vloop_3165.;
-wr_fs_vloop_3165.:
+.GLOBAL wr_fs_vloop_3193.;
+wr_fs_vloop_3193.:
       R12 = DM(184, I5);
       I3 = R12;
       R0 = R0 - R0;                     // 0.0
-      I12 = 0xbeefc8;                        // return address - 1: wr_fs_ret_3166. - 1
-      JUMP 0xbf1631;                         // -> wr_fs_sub_tnu.
-.GLOBAL wr_fs_ret_3166.;
-wr_fs_ret_3166.:
+      I12 = 0xbeee24;                        // return address - 1: wr_fs_ret_3194. - 1
+      JUMP 0xbf14ae;                         // -> wr_fs_sub_tnu.
+.GLOBAL wr_fs_ret_3194.;
+wr_fs_ret_3194.:
       R1 = 0x41300000;                  // 11.0
       F0 = F0 * F1;
       DM(202, I5) = R0;
@@ -38702,10 +38590,10 @@ wr_fs_ret_3166.:
       R0 = R0 + 1;
       R12 = 0xc;
       COMP(R0, R12);
-      IF LT JUMP 0xbeefe8;                   // -> wr_fs_else_3167.
+      IF LT JUMP 0xbeee44;                   // -> wr_fs_else_3195.
       R0 = R0 - R12;
-.GLOBAL wr_fs_else_3167.;
-wr_fs_else_3167.:
+.GLOBAL wr_fs_else_3195.;
+wr_fs_else_3195.:
       R1 = LSHIFT R0 BY 2;
       DM(10, I3) = R1;
       R12 = 0x5c;
@@ -38720,14 +38608,14 @@ wr_fs_else_3167.:
       F1 = FLOAT R0 BY R12;
       DM(15, I3) = R1;
       R0 = PASS R0;
-      IF EQ JUMP 0xbef00d;                   // -> wr_fs_else_3168.
+      IF EQ JUMP 0xbeee69;                   // -> wr_fs_else_3196.
       R1 = 0x1;
-      JUMP 0xbef00e;                         // -> wr_fs_fi_3169.
-.GLOBAL wr_fs_else_3168.;
-wr_fs_else_3168.:
+      JUMP 0xbeee6a;                         // -> wr_fs_fi_3197.
+.GLOBAL wr_fs_else_3196.;
+wr_fs_else_3196.:
       R1 = R1 - R1;                     // 0
-.GLOBAL wr_fs_fi_3169.;
-wr_fs_fi_3169.:
+.GLOBAL wr_fs_fi_3197.;
+wr_fs_fi_3197.:
       DM(18, I3) = R1;
       R1 = LSHIFT R0 BY 2;
       R12 = -0x740970e0;
@@ -38750,22 +38638,22 @@ wr_fs_fi_3169.:
       R0 = DM(124, I5);
       R0 = R0 - 1;
       DM(124, I5) = R0;
-      IF NE JUMP 0xbeefbd;                   // -> wr_fs_vloop_3165.
+      IF NE JUMP 0xbeee19;                   // -> wr_fs_vloop_3193.
       R12 = DM(207, I5);
       R13 = 0x4c;
       R12 = R12 + R13;
       DM(184, I5) = R12;
       R0 = 0xc;
       DM(124, I5) = R0;
-.GLOBAL wr_fs_vloop_3170.;
-wr_fs_vloop_3170.:
+.GLOBAL wr_fs_vloop_3198.;
+wr_fs_vloop_3198.:
       R12 = DM(184, I5);
       I3 = R12;
       R0 = R0 - R0;                     // 0.0
-      I12 = 0xbef05b;                        // return address - 1: wr_fs_ret_3171. - 1
-      JUMP 0xbf160e;                         // -> wr_fs_sub_tnb.
-.GLOBAL wr_fs_ret_3171.;
-wr_fs_ret_3171.:
+      I12 = 0xbeeeb7;                        // return address - 1: wr_fs_ret_3199. - 1
+      JUMP 0xbf148b;                         // -> wr_fs_sub_tnb.
+.GLOBAL wr_fs_ret_3199.;
+wr_fs_ret_3199.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 + F1;
       R1 = DM(54, I5);                  // 0.5
@@ -38778,7 +38666,7 @@ wr_fs_ret_3171.:
       R0 = DM(124, I5);
       R0 = R0 - 1;
       DM(124, I5) = R0;
-      IF NE JUMP 0xbef050;                   // -> wr_fs_vloop_3170.
+      IF NE JUMP 0xbeeeac;                   // -> wr_fs_vloop_3198.
       R0 = R0 - R0;                     // 0.0
       DM(27, I2) = R0;
       R0 = DM(5, I2);
@@ -38789,8 +38677,8 @@ wr_fs_ret_3171.:
       DM(184, I5) = R12;
       R0 = 0xc;
       DM(124, I5) = R0;
-.GLOBAL wr_fs_vloop_3172.;
-wr_fs_vloop_3172.:
+.GLOBAL wr_fs_vloop_3200.;
+wr_fs_vloop_3200.:
       R12 = DM(184, I5);
       I3 = R12;
       R0 = R0 - R0;                     // 0.0
@@ -38807,7 +38695,7 @@ wr_fs_vloop_3172.:
       R0 = DM(124, I5);
       R0 = R0 - 1;
       DM(124, I5) = R0;
-      IF NE JUMP 0xbef08d;                   // -> wr_fs_vloop_3172.
+      IF NE JUMP 0xbeeee9;                   // -> wr_fs_vloop_3200.
       R0 = R0 - R0;                     // 0.0
       DM(11, I2) = R0;
       DM(12, I2) = R0;
@@ -38825,10 +38713,10 @@ wr_fs_vloop_3172.:
       R10 = R9 + R9;
       R12 = 0x25c4c0;
       R0 = R12 + R10;
-      I12 = 0xbef0da;                        // return address - 1: wr_fs_ret_3173. - 1
-      JUMP 0xbf0afd;                         // -> wr_fs_sub_half.
-.GLOBAL wr_fs_ret_3173.;
-wr_fs_ret_3173.:
+      I12 = 0xbeef36;                        // return address - 1: wr_fs_ret_3201. - 1
+      JUMP 0xbf0959;                         // -> wr_fs_sub_half.
+.GLOBAL wr_fs_ret_3201.;
+wr_fs_ret_3201.:
       R4 = PASS R0;
       R4 = LSHIFT R4 BY -8;
       R12 = 0x7f;
@@ -38895,15 +38783,15 @@ wr_fs_rt_st_render.:
       R0 = DM(222, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbef16f;                   // -> wr_fs_else_3174.
+      IF LE JUMP 0xbeefcb;                   // -> wr_fs_else_3202.
       R0 = 0x1;
       DM(167, I5) = R0;
-.GLOBAL wr_fs_else_3174.;
-wr_fs_else_3174.:
+.GLOBAL wr_fs_else_3202.;
+wr_fs_else_3202.:
       R0 = DM(233, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbef1ad;                   // -> wr_fs_else_3175.
+      IF LE JUMP 0xbef009;                   // -> wr_fs_else_3203.
       R0 = 0x1;
       DM(167, I5) = R0;
       R0 = DM(233, I5);
@@ -38911,10 +38799,10 @@ wr_fs_else_3174.:
       F0 = F0 * F1;
       R1 = 0x40c00000;                  // 6.0
       F0 = F0 * F1;
-      I12 = 0xbef18b;                        // return address - 1: wr_fs_ret_3176. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3176.;
-wr_fs_ret_3176.:
+      I12 = 0xbeefe7;                        // return address - 1: wr_fs_ret_3204. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3204.;
+wr_fs_ret_3204.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 - F1;
       R1 = 0x3d4ccccd;                  // 0.05000000074505806
@@ -38927,15 +38815,15 @@ wr_fs_ret_3176.:
       DM(8, I2) = R0;
       R1 = DM(63, I5);                  // 4.0
       COMP(F0, F1);
-      IF LT JUMP 0xbef1ad;                   // -> wr_fs_else_3177.
+      IF LT JUMP 0xbef009;                   // -> wr_fs_else_3205.
       R0 = DM(8, I2);
       R1 = DM(63, I5);                  // 4.0
       F0 = F0 - F1;
       DM(8, I2) = R0;
-.GLOBAL wr_fs_else_3177.;
-wr_fs_else_3177.:
-.GLOBAL wr_fs_else_3175.;
-wr_fs_else_3175.:
+.GLOBAL wr_fs_else_3205.;
+wr_fs_else_3205.:
+.GLOBAL wr_fs_else_3203.;
+wr_fs_else_3203.:
       R0 = DM(222, I5);
       R1 = DM(56, I5);                  // 0.007874015718698502
       F0 = F0 * F1;
@@ -38946,13 +38834,13 @@ wr_fs_else_3175.:
       DM(168, I5) = R0;
       R1 = DM(63, I5);                  // 4.0
       COMP(F0, F1);
-      IF LT JUMP 0xbef1cc;                   // -> wr_fs_else_3178.
+      IF LT JUMP 0xbef028;                   // -> wr_fs_else_3206.
       R0 = DM(168, I5);
       R1 = DM(63, I5);                  // 4.0
       F0 = F0 - F1;
       DM(168, I5) = R0;
-.GLOBAL wr_fs_else_3178.;
-wr_fs_else_3178.:
+.GLOBAL wr_fs_else_3206.;
+wr_fs_else_3206.:
       R0 = DM(168, I5);
       DM(199, I5) = R0;
       R0 = TRUNC F0;
@@ -39013,7 +38901,7 @@ wr_fs_else_3178.:
       R0 = DM(188, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GE JUMP 0xbef270;                   // -> wr_fs_else_3179.
+      IF GE JUMP 0xbef0cc;                   // -> wr_fs_else_3207.
       R0 = R0 - R0;                     // 0.0
       R1 = DM(188, I5);
       F0 = F0 - F1;
@@ -39024,13 +38912,13 @@ wr_fs_else_3178.:
       R1 = DM(204, I5);
       F0 = F1 + F0;
       DM(187, I5) = R0;
-      JUMP 0xbef28f;                         // -> wr_fs_fi_3180.
-.GLOBAL wr_fs_else_3179.;
-wr_fs_else_3179.:
+      JUMP 0xbef0eb;                         // -> wr_fs_fi_3208.
+.GLOBAL wr_fs_else_3207.;
+wr_fs_else_3207.:
       R0 = DM(188, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbef28f;                   // -> wr_fs_else_3181.
+      IF LE JUMP 0xbef0eb;                   // -> wr_fs_else_3209.
       R0 = DM(52, I5);                  // 1.0
       R1 = DM(9, I2);
       F0 = F0 - F1;
@@ -39041,10 +38929,10 @@ wr_fs_else_3179.:
       R1 = DM(204, I5);
       F0 = F1 + F0;
       DM(187, I5) = R0;
-.GLOBAL wr_fs_else_3181.;
-wr_fs_else_3181.:
-.GLOBAL wr_fs_fi_3180.;
-wr_fs_fi_3180.:
+.GLOBAL wr_fs_else_3209.;
+wr_fs_else_3209.:
+.GLOBAL wr_fs_fi_3208.;
+wr_fs_fi_3208.:
       R0 = 0x3d75c28f;                  // 0.05999999865889549
       R1 = DM(187, I5);
       F0 = F0 * F1;
@@ -39064,10 +38952,10 @@ wr_fs_fi_3180.:
       F0 = F0 - F1;
       R1 = 0x3daaaaab;                  // 0.0833333358168602
       F0 = F0 * F1;
-      I12 = 0xbef2bf;                        // return address - 1: wr_fs_ret_3182. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3182.;
-wr_fs_ret_3182.:
+      I12 = 0xbef11b;                        // return address - 1: wr_fs_ret_3210. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3210.;
+wr_fs_ret_3210.:
       R1 = 0x43dc0000;                  // 440.0
       F0 = F1 * F0;
       DM(134, I5) = R0;
@@ -39087,14 +38975,14 @@ wr_fs_ret_3182.:
       DM(184, I5) = R12;
       R0 = 0xc;
       DM(124, I5) = R0;
-.GLOBAL wr_fs_vloop_3183.;
-wr_fs_vloop_3183.:
+.GLOBAL wr_fs_vloop_3211.;
+wr_fs_vloop_3211.:
       R12 = DM(184, I5);
       I3 = R12;
-      I12 = 0xbef2f7;                        // return address - 1: wr_fs_ret_3184. - 1
-      JUMP 0xbf1657;                         // -> wr_fs_sub_tbi.
-.GLOBAL wr_fs_ret_3184.;
-wr_fs_ret_3184.:
+      I12 = 0xbef153;                        // return address - 1: wr_fs_ret_3212. - 1
+      JUMP 0xbf14d4;                         // -> wr_fs_sub_tbi.
+.GLOBAL wr_fs_ret_3212.;
+wr_fs_ret_3212.:
       R1 = 0x3ca3d70a;                  // 0.019999999552965164
       F0 = F0 * F1;
       R1 = DM(5, I3);
@@ -39120,10 +39008,10 @@ wr_fs_ret_3184.:
       DM(169, I5) = R13;
       R0 = DM(18, I3);
       R0 = PASS R0;
-      IF EQ JUMP 0xbef3a5;                   // -> wr_fs_else_3185.
+      IF EQ JUMP 0xbef201;                   // -> wr_fs_else_3213.
       R0 = DM(167, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbef368;                   // -> wr_fs_else_3186.
+      IF EQ JUMP 0xbef1c4;                   // -> wr_fs_else_3214.
       R12 = DM(184, I5);
       R13 = DM(163, I5);
       R12 = R12 + R13;
@@ -39147,12 +39035,12 @@ wr_fs_ret_3184.:
       R1 = DM(14, I3);
       F0 = F1 + F0;
       DM(14, I3) = R0;
-.GLOBAL wr_fs_else_3186.;
-wr_fs_else_3186.:
+.GLOBAL wr_fs_else_3214.;
+wr_fs_else_3214.:
       R0 = DM(208, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GE JUMP 0xbef382;                   // -> wr_fs_else_3187.
+      IF GE JUMP 0xbef1de;                   // -> wr_fs_else_3215.
       R0 = DM(16, I3);
       R1 = DM(14, I3);
       F0 = F0 - F1;
@@ -39161,17 +39049,17 @@ wr_fs_else_3186.:
       R1 = DM(14, I3);
       F0 = F1 + F0;
       DM(14, I3) = R0;
-      JUMP 0xbef38e;                         // -> wr_fs_fi_3188.
-.GLOBAL wr_fs_else_3187.;
-wr_fs_else_3187.:
+      JUMP 0xbef1ea;                         // -> wr_fs_fi_3216.
+.GLOBAL wr_fs_else_3215.;
+wr_fs_else_3215.:
       R0 = DM(7, I3);
       R1 = DM(178, I5);
       F0 = F0 * F1;
       R1 = DM(14, I3);
       F0 = F1 + F0;
       DM(14, I3) = R0;
-.GLOBAL wr_fs_fi_3188.;
-wr_fs_fi_3188.:
+.GLOBAL wr_fs_fi_3216.;
+wr_fs_fi_3216.:
       R0 = DM(5, I3);
       R1 = DM(209, I5);
       F0 = F0 * F1;
@@ -39184,36 +39072,36 @@ wr_fs_fi_3188.:
       R1 = DM(14, I3);
       F0 = F1 + F0;
       DM(14, I3) = R0;
-.GLOBAL wr_fs_else_3185.;
-wr_fs_else_3185.:
+.GLOBAL wr_fs_else_3213.;
+wr_fs_else_3213.:
       R0 = DM(14, I3);
-      I12 = 0xbef3ac;                        // return address - 1: wr_fs_ret_3189. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3189.;
-wr_fs_ret_3189.:
+      I12 = 0xbef208;                        // return address - 1: wr_fs_ret_3217. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3217.;
+wr_fs_ret_3217.:
       R1 = DM(134, I5);
       F0 = F1 * F0;
       DM(150, I5) = R0;
       R0 = DM(18, I3);
       R0 = PASS R0;
-      IF EQ JUMP 0xbef3c5;                   // -> wr_fs_else_3190.
+      IF EQ JUMP 0xbef221;                   // -> wr_fs_else_3218.
       R0 = DM(150, I5);
       R1 = DM(190, I5);
       F0 = F0 + F1;
       DM(150, I5) = R0;
-.GLOBAL wr_fs_else_3190.;
-wr_fs_else_3190.:
+.GLOBAL wr_fs_else_3218.;
+wr_fs_else_3218.:
       R0 = DM(150, I5);
       R1 = DM(60, I5);                  // 2.0833333110203966e-05
       F0 = F0 * F1;
       DM(11, I3) = R0;
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GE JUMP 0xbef3d5;                   // -> wr_fs_else_3191.
+      IF GE JUMP 0xbef231;                   // -> wr_fs_else_3219.
       R0 = R0 - R0;                     // 0.0
       DM(11, I3) = R0;
-.GLOBAL wr_fs_else_3191.;
-wr_fs_else_3191.:
+.GLOBAL wr_fs_else_3219.;
+wr_fs_else_3219.:
       R13 = DM(184, I5);
       R12 = 0x5c;
       R13 = R12 + R13;
@@ -39221,7 +39109,7 @@ wr_fs_else_3191.:
       R0 = DM(124, I5);
       R0 = R0 - 1;
       DM(124, I5) = R0;
-      IF NE JUMP 0xbef2ed;                   // -> wr_fs_vloop_3183.
+      IF NE JUMP 0xbef149;                   // -> wr_fs_vloop_3211.
       R0 = DM(10, I2);
       R1 = DM(54, I5);                  // 0.5
       F0 = F0 - F1;
@@ -39248,11 +39136,11 @@ wr_fs_else_3191.:
       DM(164, I5) = R0;
       R1 = -0x41000000;                 // -0.5
       COMP(F0, F1);
-      IF GE JUMP 0xbef429;                   // -> wr_fs_else_3192.
+      IF GE JUMP 0xbef285;                   // -> wr_fs_else_3220.
       R0 = -0x41000000;                 // -0.5
       DM(164, I5) = R0;
-.GLOBAL wr_fs_else_3192.;
-wr_fs_else_3192.:
+.GLOBAL wr_fs_else_3220.;
+wr_fs_else_3220.:
       R0 = R0 - R0;                     // 0.0
       R1 = DM(164, I5);
       F0 = F0 - F1;
@@ -39308,20 +39196,20 @@ wr_fs_else_3192.:
       R1 = 0x3b03126f;                  // 0.0020000000949949026
       F0 = F1 + F0;
       DM(111, I5) = R0;
-      I12 = 0xbef4a7;                        // return address - 1: wr_fs_ret_3193. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_3193.;
-wr_fs_ret_3193.:
+      I12 = 0xbef303;                        // return address - 1: wr_fs_ret_3221. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_3221.;
+wr_fs_ret_3221.:
       DM(153, I5) = R0;
       R0 = DM(231, I5);
       R1 = DM(56, I5);                  // 0.007874015718698502
       F0 = F0 * F1;
       R1 = 0x4103a92a;                  // 8.228799819946289
       F0 = F0 * F1;
-      I12 = 0xbef4ba;                        // return address - 1: wr_fs_ret_3194. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3194.;
-wr_fs_ret_3194.:
+      I12 = 0xbef316;                        // return address - 1: wr_fs_ret_3222. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3222.;
+wr_fs_ret_3222.:
       R1 = 0x3da3d70a;                  // 0.07999999821186066
       F0 = F1 * F0;
       DM(195, I5) = R0;
@@ -39345,7 +39233,7 @@ wr_fs_ret_3194.:
       R0 = DM(220, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbef523;                   // -> wr_fs_else_3195.
+      IF LE JUMP 0xbef37f;                   // -> wr_fs_else_3223.
       R0 = 0x42700000;                  // 60.0
       R1 = DM(132, I5);
       F0 = F0 * F1;
@@ -39369,25 +39257,25 @@ wr_fs_ret_3194.:
       R14 = R0 OR R1;
       R1 = R14 - R13;
       DM(122, I5) = R1;
-.GLOBAL wr_fs_else_3195.;
-wr_fs_else_3195.:
+.GLOBAL wr_fs_else_3223.;
+wr_fs_else_3223.:
       R12 = DM(207, I5);
       R13 = 0x4c;
       R12 = R12 + R13;
       DM(184, I5) = R12;
       R0 = 0xc;
       DM(124, I5) = R0;
-.GLOBAL wr_fs_vloop_3196.;
-wr_fs_vloop_3196.:
+.GLOBAL wr_fs_vloop_3224.;
+wr_fs_vloop_3224.:
       R12 = DM(184, I5);
       I3 = R12;
       R0 = DM(172, I5);
       R1 = DM(16, I3);
       F0 = F0 * F1;
-      I12 = 0xbef541;                        // return address - 1: wr_fs_ret_3197. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3197.;
-wr_fs_ret_3197.:
+      I12 = 0xbef39d;                        // return address - 1: wr_fs_ret_3225. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3225.;
+wr_fs_ret_3225.:
       DM(108, I5) = R0;
       R0 = DM(129, I5);
       R1 = DM(15, I3);
@@ -39395,28 +39283,28 @@ wr_fs_ret_3197.:
       DM(127, I5) = R0;
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF GE JUMP 0xbef56d;                   // -> wr_fs_else_3198.
+      IF GE JUMP 0xbef3c9;                   // -> wr_fs_else_3226.
       R0 = DM(127, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbef569;                   // -> wr_fs_else_3199.
+      IF LE JUMP 0xbef3c5;                   // -> wr_fs_else_3227.
       R0 = DM(108, I5);
       R1 = DM(127, I5);
       F0 = F0 * F1;
       DM(108, I5) = R0;
-      JUMP 0xbef56d;                         // -> wr_fs_fi_3200.
-.GLOBAL wr_fs_else_3199.;
-wr_fs_else_3199.:
+      JUMP 0xbef3c9;                         // -> wr_fs_fi_3228.
+.GLOBAL wr_fs_else_3227.;
+wr_fs_else_3227.:
       R0 = R0 - R0;                     // 0.0
       DM(108, I5) = R0;
-.GLOBAL wr_fs_fi_3200.;
-wr_fs_fi_3200.:
-.GLOBAL wr_fs_else_3198.;
-wr_fs_else_3198.:
+.GLOBAL wr_fs_fi_3228.;
+wr_fs_fi_3228.:
+.GLOBAL wr_fs_else_3226.;
+wr_fs_else_3226.:
       R0 = DM(146, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbef59f;                   // -> wr_fs_else_3201.
+      IF LE JUMP 0xbef3fb;                   // -> wr_fs_else_3229.
       R0 = DM(14, I3);
       R1 = DM(142, I5);
       F0 = F0 - F1;
@@ -39425,10 +39313,10 @@ wr_fs_else_3198.:
       F0 = F0 * F1;
       R1 = -0x3fc75c29;                 // -2.884999990463257
       F0 = F1 * F0;
-      I12 = 0xbef58c;                        // return address - 1: wr_fs_ret_3202. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3202.;
-wr_fs_ret_3202.:
+      I12 = 0xbef3e8;                        // return address - 1: wr_fs_ret_3230. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3230.;
+wr_fs_ret_3230.:
       R1 = DM(148, I5);
       F0 = F1 * F0;
       R1 = DM(147, I5);
@@ -39436,18 +39324,18 @@ wr_fs_ret_3202.:
       R1 = DM(108, I5);
       F0 = F1 * F0;
       DM(108, I5) = R0;
-.GLOBAL wr_fs_else_3201.;
-wr_fs_else_3201.:
+.GLOBAL wr_fs_else_3229.;
+wr_fs_else_3229.:
       R0 = DM(11, I3);
       R1 = 0x3ee66666;                  // 0.44999998807907104
       COMP(F0, F1);
-      IF LT JUMP 0xbef5b1;                   // -> wr_fs_else_3203.
+      IF LT JUMP 0xbef40d;                   // -> wr_fs_else_3231.
       R0 = R0 - R0;                     // 0.0
       DM(108, I5) = R0;
       R0 = 0x3ee66666;                  // 0.44999998807907104
       DM(11, I3) = R0;
-.GLOBAL wr_fs_else_3203.;
-wr_fs_else_3203.:
+.GLOBAL wr_fs_else_3231.;
+wr_fs_else_3231.:
       R0 = DM(8, I3);
       R1 = DM(192, I5);
       F0 = F0 * F1;
@@ -39456,31 +39344,31 @@ wr_fs_else_3203.:
       DM(197, I5) = R0;
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF GE JUMP 0xbef5ca;                   // -> wr_fs_else_3204.
+      IF GE JUMP 0xbef426;                   // -> wr_fs_else_3232.
       R0 = R0 - R0;                     // 0.0
       DM(133, I5) = R0;
-      JUMP 0xbef63e;                         // -> wr_fs_fi_3205.
-.GLOBAL wr_fs_else_3204.;
-wr_fs_else_3204.:
+      JUMP 0xbef49a;                         // -> wr_fs_fi_3233.
+.GLOBAL wr_fs_else_3232.;
+wr_fs_else_3232.:
       R0 = DM(197, I5);
       R1 = DM(153, I5);
       F0 = F0 * F1;
       DM(133, I5) = R0;
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF LE JUMP 0xbef5df;                   // -> wr_fs_else_3206.
+      IF LE JUMP 0xbef43b;                   // -> wr_fs_else_3234.
       R0 = DM(52, I5);                  // 1.0
       DM(133, I5) = R0;
-.GLOBAL wr_fs_else_3206.;
-wr_fs_else_3206.:
+.GLOBAL wr_fs_else_3234.;
+wr_fs_else_3234.:
       R0 = DM(231, I5);
       R1 = 0x42fe0000;                  // 127.0
       COMP(F0, F1);
-      IF GE JUMP 0xbef635;                   // -> wr_fs_else_3207.
+      IF GE JUMP 0xbef491;                   // -> wr_fs_else_3235.
       R0 = DM(197, I5);
       R1 = DM(111, I5);
       COMP(F0, F1);
-      IF LE JUMP 0xbef635;                   // -> wr_fs_else_3208.
+      IF LE JUMP 0xbef491;                   // -> wr_fs_else_3236.
       R0 = DM(15, I3);
       R1 = DM(201, I5);
       F0 = F0 * F1;
@@ -39488,10 +39376,10 @@ wr_fs_else_3206.:
       F0 = F0 * F1;
       R1 = DM(52, I5);                  // 1.0
       F0 = F1 + F0;
-      I12 = 0xbef606;                        // return address - 1: wr_fs_ret_3209. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_3209.;
-wr_fs_ret_3209.:
+      I12 = 0xbef462;                        // return address - 1: wr_fs_ret_3237. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_3237.;
+wr_fs_ret_3237.:
       R1 = DM(195, I5);
       F0 = F1 * F0;
       DM(159, I5) = R0;
@@ -39499,33 +39387,33 @@ wr_fs_ret_3209.:
       F0 = F0 * F1;
       R1 = 0x473b8000;                  // 48000.0
       F0 = F0 * F1;
-      I12 = 0xbef61c;                        // return address - 1: wr_fs_ret_3210. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_3210.;
-wr_fs_ret_3210.:
+      I12 = 0xbef478;                        // return address - 1: wr_fs_ret_3238. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_3238.;
+wr_fs_ret_3238.:
       R1 = 0x40dd0cb3;                  // 6.907800197601318
       F0 = F1 * F0;
       R1 = R1 - R1;                     // 0.0
       F0 = F1 - F0;
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
-      I12 = 0xbef62e;                        // return address - 1: wr_fs_ret_3211. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3211.;
-wr_fs_ret_3211.:
+      I12 = 0xbef48a;                        // return address - 1: wr_fs_ret_3239. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3239.;
+wr_fs_ret_3239.:
       R1 = DM(6, I3);
       F0 = F1 * F0;
       DM(6, I3) = R0;
-.GLOBAL wr_fs_else_3208.;
-wr_fs_else_3208.:
-.GLOBAL wr_fs_else_3207.;
-wr_fs_else_3207.:
+.GLOBAL wr_fs_else_3236.;
+wr_fs_else_3236.:
+.GLOBAL wr_fs_else_3235.;
+wr_fs_else_3235.:
       R0 = DM(133, I5);
       R1 = DM(6, I3);
       F0 = F0 * F1;
       DM(133, I5) = R0;
-.GLOBAL wr_fs_fi_3205.;
-wr_fs_fi_3205.:
+.GLOBAL wr_fs_fi_3233.;
+wr_fs_fi_3233.:
       R0 = DM(108, I5);
       R1 = DM(133, I5);
       F0 = F0 * F1;
@@ -39533,10 +39421,10 @@ wr_fs_fi_3205.:
       R0 = DM(220, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbef693;                   // -> wr_fs_else_3212.
+      IF LE JUMP 0xbef4ef;                   // -> wr_fs_else_3240.
       R0 = DM(18, I3);
       R0 = PASS R0;
-      IF EQ JUMP 0xbef693;                   // -> wr_fs_else_3213.
+      IF EQ JUMP 0xbef4ef;                   // -> wr_fs_else_3241.
       R0 = DM(122, I5);
       R1 = DM(17, I3);
       R13 = R0 AND R1;
@@ -39544,10 +39432,10 @@ wr_fs_fi_3205.:
       R0 = R14 - R13;
       R12 = 0x2545f491;
       R0 = PASS R0;
-      IF NE JUMP 0xbef669;                   // -> wr_fs_else_3214.
+      IF NE JUMP 0xbef4c5;                   // -> wr_fs_else_3242.
       R0 = PASS R12;
-.GLOBAL wr_fs_else_3214.;
-wr_fs_else_3214.:
+.GLOBAL wr_fs_else_3242.;
+wr_fs_else_3242.:
       R14 = LSHIFT R0 BY 13;
       R13 = R0 AND R14;
       R0 = R0 OR R14;
@@ -39566,15 +39454,15 @@ wr_fs_else_3214.:
       DM(205, I5) = R0;
       R1 = DM(200, I5);
       COMP(F0, F1);
-      IF GT JUMP 0xbef693;                   // -> wr_fs_else_3215.
+      IF GT JUMP 0xbef4ef;                   // -> wr_fs_else_3243.
       R0 = R0 - R0;                     // 0.0
       DM(108, I5) = R0;
-.GLOBAL wr_fs_else_3215.;
-wr_fs_else_3215.:
-.GLOBAL wr_fs_else_3213.;
-wr_fs_else_3213.:
-.GLOBAL wr_fs_else_3212.;
-wr_fs_else_3212.:
+.GLOBAL wr_fs_else_3243.;
+wr_fs_else_3243.:
+.GLOBAL wr_fs_else_3241.;
+wr_fs_else_3241.:
+.GLOBAL wr_fs_else_3240.;
+wr_fs_else_3240.:
       R0 = DM(108, I5);
       DM(13, I3) = R0;
       R13 = DM(184, I5);
@@ -39584,7 +39472,7 @@ wr_fs_else_3212.:
       R0 = DM(124, I5);
       R0 = R0 - 1;
       DM(124, I5) = R0;
-      IF NE JUMP 0xbef531;                   // -> wr_fs_vloop_3196.
+      IF NE JUMP 0xbef38d;                   // -> wr_fs_vloop_3224.
       R0 = R0 - R0;                     // 0.0
       DM(109, I5) = R0;
       DM(110, I5) = R0;
@@ -39594,18 +39482,18 @@ wr_fs_else_3212.:
       DM(184, I5) = R12;
       R0 = 0xc;
       DM(124, I5) = R0;
-.GLOBAL wr_fs_vloop_3216.;
-wr_fs_vloop_3216.:
+.GLOBAL wr_fs_vloop_3244.;
+wr_fs_vloop_3244.:
       R12 = DM(184, I5);
       I3 = R12;
       R0 = DM(13, I3);
       R1 = DM(109, I5);
       COMP(F0, F1);
-      IF LE JUMP 0xbef6d4;                   // -> wr_fs_else_3217.
+      IF LE JUMP 0xbef530;                   // -> wr_fs_else_3245.
       R0 = DM(13, I3);
       DM(109, I5) = R0;
-.GLOBAL wr_fs_else_3217.;
-wr_fs_else_3217.:
+.GLOBAL wr_fs_else_3245.;
+wr_fs_else_3245.:
       R0 = DM(110, I5);
       R1 = DM(13, I3);
       F0 = F0 + F1;
@@ -39617,7 +39505,7 @@ wr_fs_else_3217.:
       R0 = DM(124, I5);
       R0 = R0 - 1;
       DM(124, I5) = R0;
-      IF NE JUMP 0xbef6c1;                   // -> wr_fs_vloop_3216.
+      IF NE JUMP 0xbef51d;                   // -> wr_fs_vloop_3244.
       R0 = R0 - R0;                     // 0
       DM(140, I5) = R0;
       R0 = DM(192, I5);
@@ -39627,26 +39515,26 @@ wr_fs_else_3217.:
       R0 = DM(231, I5);
       R1 = 0x42fe0000;                  // 127.0
       COMP(F0, F1);
-      IF GE JUMP 0xbef721;                   // -> wr_fs_else_3218.
+      IF GE JUMP 0xbef57d;                   // -> wr_fs_else_3246.
       R0 = DM(7, I2);
       R1 = DM(198, I5);
       COMP(F0, F1);
-      IF LE JUMP 0xbef721;                   // -> wr_fs_else_3219.
+      IF LE JUMP 0xbef57d;                   // -> wr_fs_else_3247.
       R0 = DM(109, I5);
       R1 = 0x33800000;                  // 5.960464477539063e-08
       COMP(F0, F1);
-      IF GE JUMP 0xbef721;                   // -> wr_fs_else_3220.
+      IF GE JUMP 0xbef57d;                   // -> wr_fs_else_3248.
       R0 = 0x1;
       DM(140, I5) = R0;
-.GLOBAL wr_fs_else_3220.;
-wr_fs_else_3220.:
-.GLOBAL wr_fs_else_3219.;
-wr_fs_else_3219.:
-.GLOBAL wr_fs_else_3218.;
-wr_fs_else_3218.:
+.GLOBAL wr_fs_else_3248.;
+wr_fs_else_3248.:
+.GLOBAL wr_fs_else_3247.;
+wr_fs_else_3247.:
+.GLOBAL wr_fs_else_3246.;
+wr_fs_else_3246.:
       R0 = DM(140, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbef746;                   // -> wr_fs_else_3221.
+      IF EQ JUMP 0xbef5a2;                   // -> wr_fs_else_3249.
       R0 = R0 - R0;                     // 0
       DM(0, I2) = R0;
       R9 = DM(-22, I5);
@@ -39658,36 +39546,36 @@ wr_fs_else_3218.:
       I4 = R0;                          // the slot's buffer
       R5 = R5 - R5;                     // 0.0
       R10 = 0x20;
-.GLOBAL wr_fs_loop_3222.;
-wr_fs_loop_3222.:
+.GLOBAL wr_fs_loop_3250.;
+wr_fs_loop_3250.:
       DM(I4, M6) = F5;
       R10 = R10 - 1;
-      IF NE JUMP 0xbef73e;                   // -> wr_fs_loop_3222.
-      JUMP 0xbef9b1;                         // -> wr_fs_fi_3223.
-.GLOBAL wr_fs_else_3221.;
-wr_fs_else_3221.:
+      IF NE JUMP 0xbef59a;                   // -> wr_fs_loop_3250.
+      JUMP 0xbef80d;                         // -> wr_fs_fi_3251.
+.GLOBAL wr_fs_else_3249.;
+wr_fs_else_3249.:
       R0 = R0 - R0;                     // 0.0
       DM(152, I5) = R0;
       R0 = DM(109, I5);
       R1 = 0x33800000;                  // 5.960464477539063e-08
       COMP(F0, F1);
-      IF LT JUMP 0xbef760;                   // -> wr_fs_else_3224.
+      IF LT JUMP 0xbef5bc;                   // -> wr_fs_else_3252.
       R0 = DM(109, I5);
-      I12 = 0xbef75c;                        // return address - 1: wr_fs_ret_3225. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_3225.;
-wr_fs_ret_3225.:
+      I12 = 0xbef5b8;                        // return address - 1: wr_fs_ret_3253. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_3253.;
+wr_fs_ret_3253.:
       DM(152, I5) = R0;
-.GLOBAL wr_fs_else_3224.;
-wr_fs_else_3224.:
+.GLOBAL wr_fs_else_3252.;
+wr_fs_else_3252.:
       R12 = DM(207, I5);
       R13 = 0x4c;
       R12 = R12 + R13;
       DM(184, I5) = R12;
       R0 = 0xc;
       DM(124, I5) = R0;
-.GLOBAL wr_fs_vloop_3226.;
-wr_fs_vloop_3226.:
+.GLOBAL wr_fs_vloop_3254.;
+wr_fs_vloop_3254.:
       R12 = DM(184, I5);
       I3 = R12;
       R12 = DM(9, I3);
@@ -39709,7 +39597,7 @@ wr_fs_vloop_3226.:
       R0 = DM(124, I5);
       R0 = R0 - 1;
       DM(124, I5) = R0;
-      IF NE JUMP 0xbef76e;                   // -> wr_fs_vloop_3226.
+      IF NE JUMP 0xbef5ca;                   // -> wr_fs_vloop_3254.
       R0 = DM(218, I5);
       R1 = DM(56, I5);                  // 0.007874015718698502
       F0 = F0 * F1;
@@ -39727,11 +39615,11 @@ wr_fs_vloop_3226.:
       R0 = DM(126, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbef7c7;                   // -> wr_fs_else_3227.
+      IF LE JUMP 0xbef623;                   // -> wr_fs_else_3255.
       R0 = 0x1;
       DM(138, I5) = R0;
-.GLOBAL wr_fs_else_3227.;
-wr_fs_else_3227.:
+.GLOBAL wr_fs_else_3255.;
+wr_fs_else_3255.:
       R0 = DM(229, I5);
       R1 = DM(56, I5);                  // 0.007874015718698502
       F0 = F0 * F1;
@@ -39741,11 +39629,11 @@ wr_fs_else_3227.:
       R0 = DM(183, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbef7e1;                   // -> wr_fs_else_3228.
+      IF LE JUMP 0xbef63d;                   // -> wr_fs_else_3256.
       R0 = 0x1;
       DM(144, I5) = R0;
-.GLOBAL wr_fs_else_3228.;
-wr_fs_else_3228.:
+.GLOBAL wr_fs_else_3256.;
+wr_fs_else_3256.:
       R0 = DM(52, I5);                  // 1.0
       R1 = DM(183, I5);
       F0 = F0 - F1;
@@ -39767,11 +39655,11 @@ wr_fs_else_3228.:
       R0 = DM(117, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbef815;                   // -> wr_fs_else_3229.
+      IF LE JUMP 0xbef671;                   // -> wr_fs_else_3257.
       R0 = 0x1;
       DM(136, I5) = R0;
-.GLOBAL wr_fs_else_3229.;
-wr_fs_else_3229.:
+.GLOBAL wr_fs_else_3257.;
+wr_fs_else_3257.:
       R0 = DM(223, I5);
       R1 = DM(56, I5);                  // 0.007874015718698502
       F0 = F0 * F1;
@@ -39783,11 +39671,11 @@ wr_fs_else_3229.:
       R0 = DM(118, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbef833;                   // -> wr_fs_else_3230.
+      IF LE JUMP 0xbef68f;                   // -> wr_fs_else_3258.
       R0 = 0x1;
       DM(137, I5) = R0;
-.GLOBAL wr_fs_else_3230.;
-wr_fs_else_3230.:
+.GLOBAL wr_fs_else_3258.;
+wr_fs_else_3258.:
       R0 = DM(118, I5);
       R1 = 0x3f4ccccd;                  // 0.800000011920929
       F0 = F0 * F1;
@@ -39829,11 +39717,11 @@ wr_fs_else_3230.:
       R0 = DM(131, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbef89a;                   // -> wr_fs_else_3231.
+      IF LE JUMP 0xbef6f6;                   // -> wr_fs_else_3259.
       R0 = 0x1;
       DM(139, I5) = R0;
-.GLOBAL wr_fs_else_3231.;
-wr_fs_else_3231.:
+.GLOBAL wr_fs_else_3259.;
+wr_fs_else_3259.:
       R0 = 0x41000000;                  // 8.0
       R1 = DM(131, I5);
       F0 = F0 * F1;
@@ -39842,21 +39730,21 @@ wr_fs_else_3231.:
       DM(149, I5) = R0;
       R1 = 0x40400000;                  // 3.0
       COMP(F0, F1);
-      IF LT JUMP 0xbef8b7;                   // -> wr_fs_else_3232.
+      IF LT JUMP 0xbef713;                   // -> wr_fs_else_3260.
       R0 = DM(52, I5);                  // 1.0
       DM(189, I5) = R0;
-      JUMP 0xbef8f7;                         // -> wr_fs_fi_3233.
-.GLOBAL wr_fs_else_3232.;
-wr_fs_else_3232.:
+      JUMP 0xbef753;                         // -> wr_fs_fi_3261.
+.GLOBAL wr_fs_else_3260.;
+wr_fs_else_3260.:
       R0 = DM(149, I5);
       R1 = -0x3fc00000;                 // -3.0
       COMP(F0, F1);
-      IF GT JUMP 0xbef8ca;                   // -> wr_fs_else_3234.
+      IF GT JUMP 0xbef726;                   // -> wr_fs_else_3262.
       R0 = -0x40800000;                 // -1.0
       DM(189, I5) = R0;
-      JUMP 0xbef8f7;                         // -> wr_fs_fi_3235.
-.GLOBAL wr_fs_else_3234.;
-wr_fs_else_3234.:
+      JUMP 0xbef753;                         // -> wr_fs_fi_3263.
+.GLOBAL wr_fs_else_3262.;
+wr_fs_else_3262.:
       R0 = DM(149, I5);
       R1 = DM(149, I5);
       F0 = F0 * F1;
@@ -39866,10 +39754,10 @@ wr_fs_else_3234.:
       F0 = F0 * F1;
       R1 = 0x41d80000;                  // 27.0
       F0 = F1 + F0;
-      I12 = 0xbef8e5;                        // return address - 1: wr_fs_ret_3236. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_3236.;
-wr_fs_ret_3236.:
+      I12 = 0xbef741;                        // return address - 1: wr_fs_ret_3264. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_3264.;
+wr_fs_ret_3264.:
       R1 = 0x41d80000;                  // 27.0
       R2 = DM(211, I5);
       F1 = F1 + F2;
@@ -39877,15 +39765,15 @@ wr_fs_ret_3236.:
       F1 = F2 * F1;
       F0 = F1 * F0;
       DM(189, I5) = R0;
-.GLOBAL wr_fs_fi_3235.;
-wr_fs_fi_3235.:
-.GLOBAL wr_fs_fi_3233.;
-wr_fs_fi_3233.:
+.GLOBAL wr_fs_fi_3263.;
+wr_fs_fi_3263.:
+.GLOBAL wr_fs_fi_3261.;
+wr_fs_fi_3261.:
       R0 = DM(189, I5);
-      I12 = 0xbef8ff;                        // return address - 1: wr_fs_ret_3237. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_3237.;
-wr_fs_ret_3237.:
+      I12 = 0xbef75b;                        // return address - 1: wr_fs_ret_3265. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_3265.;
+wr_fs_ret_3265.:
       R1 = 0x3f4ccccd;                  // 0.800000011920929
       F0 = F1 * F0;
       DM(130, I5) = R0;
@@ -39896,25 +39784,25 @@ wr_fs_ret_3237.:
       R0 = R0 OR R1;
       R1 = DM(136, I5);
       R0 = R0 OR R1;
-      IF NE JUMP 0xbef94e;                   // -> wr_fs_else_3238.
+      IF NE JUMP 0xbef7aa;                   // -> wr_fs_else_3266.
       R12 = DM(207, I5);
       R13 = 0x4c;
       R12 = R12 + R13;
       DM(184, I5) = R12;
       R0 = 0xc;
       DM(124, I5) = R0;
-.GLOBAL wr_fs_vloop_3239.;
-wr_fs_vloop_3239.:
+.GLOBAL wr_fs_vloop_3267.;
+wr_fs_vloop_3267.:
       R12 = DM(184, I5);
       I3 = R12;
       R0 = DM(3, I3);
       R1 = DM(4, I3);
       R0 = R0 OR R1;
-      IF NE JUMP 0xbef93a;                   // -> wr_fs_else_3240.
+      IF NE JUMP 0xbef796;                   // -> wr_fs_else_3268.
       R1 = 0x1;
       DM(145, I5) = R1;
-.GLOBAL wr_fs_else_3240.;
-wr_fs_else_3240.:
+.GLOBAL wr_fs_else_3268.;
+wr_fs_else_3268.:
       R13 = DM(184, I5);
       R12 = 0x5c;
       R13 = R12 + R13;
@@ -39922,9 +39810,9 @@ wr_fs_else_3240.:
       R0 = DM(124, I5);
       R0 = R0 - 1;
       DM(124, I5) = R0;
-      IF NE JUMP 0xbef928;                   // -> wr_fs_vloop_3239.
-.GLOBAL wr_fs_else_3238.;
-wr_fs_else_3238.:
+      IF NE JUMP 0xbef784;                   // -> wr_fs_vloop_3267.
+.GLOBAL wr_fs_else_3266.;
+wr_fs_else_3266.:
       R9 = DM(-22, I5);
       R12 = LSHIFT R9 BY 2;
       R11 = 0x254a60;
@@ -39932,10 +39820,10 @@ wr_fs_else_3238.:
       I1 = R12;
       R0 = DM(0, I1);
       DM(177, I5) = R0;
-      I12 = 0xbef964;                        // return address - 1: wr_fs_rret_3241. - 1
-      JUMP 0xbef9b6;                         // -> wr_fs_rt_st_tick.
-.GLOBAL wr_fs_rret_3241.;
-wr_fs_rret_3241.:
+      I12 = 0xbef7c0;                        // return address - 1: wr_fs_rret_3269. - 1
+      JUMP 0xbef812;                         // -> wr_fs_rt_st_tick.
+.GLOBAL wr_fs_rret_3269.;
+wr_fs_rret_3269.:
       R0 = DM(7, I2);
       R1 = 0x3a2ec33e;                  // 0.0006666666595265269
       F0 = F0 + F1;
@@ -39943,7 +39831,7 @@ wr_fs_rret_3241.:
       R0 = DM(188, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF EQ JUMP 0xbef9b1;                   // -> wr_fs_else_3242.
+      IF EQ JUMP 0xbef80d;                   // -> wr_fs_else_3270.
       R0 = DM(188, I5);
       R1 = DM(55, I5);                  // the pool
       R0 = R0 AND R1;
@@ -39958,27 +39846,27 @@ wr_fs_rret_3241.:
       F0 = F0 * F1;
       R1 = 0x473b8000;                  // 48000.0
       F0 = F0 * F1;
-      I12 = 0xbef998;                        // return address - 1: wr_fs_ret_3243. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_3243.;
-wr_fs_ret_3243.:
+      I12 = 0xbef7f4;                        // return address - 1: wr_fs_ret_3271. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_3271.;
+wr_fs_ret_3271.:
       R1 = 0x40dd0cb3;                  // 6.907800197601318
       F0 = F1 * F0;
       R1 = R1 - R1;                     // 0.0
       F0 = F1 - F0;
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
-      I12 = 0xbef9aa;                        // return address - 1: wr_fs_ret_3244. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3244.;
-wr_fs_ret_3244.:
+      I12 = 0xbef806;                        // return address - 1: wr_fs_ret_3272. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3272.;
+wr_fs_ret_3272.:
       R1 = DM(9, I2);
       F0 = F1 * F0;
       DM(9, I2) = R0;
-.GLOBAL wr_fs_else_3242.;
-wr_fs_else_3242.:
-.GLOBAL wr_fs_fi_3223.;
-wr_fs_fi_3223.:
+.GLOBAL wr_fs_else_3270.;
+wr_fs_else_3270.:
+.GLOBAL wr_fs_fi_3251.;
+wr_fs_fi_3251.:
       I12 = DM(0x2e6f94);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_st_tick.;
@@ -39994,8 +39882,8 @@ wr_fs_rt_st_tick.:
       DM(184, I5) = R12;
       R0 = 0xc;
       DM(124, I5) = R0;
-.GLOBAL wr_fs_vloop_3245.;
-wr_fs_vloop_3245.:
+.GLOBAL wr_fs_vloop_3273.;
+wr_fs_vloop_3273.:
       R12 = DM(184, I5);
       I3 = R12;
       R0 = DM(11, I3);
@@ -40019,7 +39907,7 @@ wr_fs_vloop_3245.:
       R0 = DM(124, I5);
       R0 = R0 - 1;
       DM(124, I5) = R0;
-      IF NE JUMP 0xbef9d1;                   // -> wr_fs_vloop_3245.
+      IF NE JUMP 0xbef82d;                   // -> wr_fs_vloop_3273.
       R0 = DM(310, I5);
       DM(322, I5) = R0;
       R0 = 0x2e69d8;
@@ -40033,16 +39921,16 @@ wr_fs_vloop_3245.:
       R12 = 0x2e6a40;
       I1 = R12;
       R10 = 0x8;
-.GLOBAL wr_fs_loop_3246.;
-wr_fs_loop_3246.:
+.GLOBAL wr_fs_loop_3274.;
+wr_fs_loop_3274.:
       R0 = DM(I4, M6);
       DM(I1, M6) = F0;
       R10 = R10 - 1;
-      IF NE JUMP 0xbefa20;                   // -> wr_fs_loop_3246.
+      IF NE JUMP 0xbef87c;                   // -> wr_fs_loop_3274.
       R0 = 0x20;
       DM(123, I5) = R0;
-.GLOBAL wr_fs_loop_3247.;
-wr_fs_loop_3247.:
+.GLOBAL wr_fs_loop_3275.;
+wr_fs_loop_3275.:
       R3 = DM(180, I5);
       R12 = DM(175, I5);
       I4 = R12;
@@ -40062,71 +39950,71 @@ wr_fs_loop_3247.:
       R12 = DM(123, I5);
       R13 = 0x1;
       COMP(R12, R13);
-      IF NE JUMP 0xbefa5c;                   // -> wr_fs_else_3248.
+      IF NE JUMP 0xbef8b8;                   // -> wr_fs_else_3276.
       R0 = R0 - R0;                     // 0
-.GLOBAL wr_fs_else_3248.;
-wr_fs_else_3248.:
+.GLOBAL wr_fs_else_3276.;
+wr_fs_else_3276.:
       R0 = PASS R0;
-      IF EQ JUMP 0xbefaea;                   // -> wr_fs_else_3249.
+      IF EQ JUMP 0xbef946;                   // -> wr_fs_else_3277.
       R10 = 0xc;
-.GLOBAL wr_fs_loop_3250.;
-wr_fs_loop_3250.:
+.GLOBAL wr_fs_loop_3278.;
+wr_fs_loop_3278.:
       R1 = DM(I1, M6);
       R15 = DM(0, I1);
       F15 = F15 + F1;
       COMP(F15, F5);
-      IF LT JUMP 0xbefa6b;                   // -> wr_fs_else_3251.
+      IF LT JUMP 0xbef8c7;                   // -> wr_fs_else_3279.
       F15 = F15 - F5;
-.GLOBAL wr_fs_else_3251.;
-wr_fs_else_3251.:
+.GLOBAL wr_fs_else_3279.;
+wr_fs_else_3279.:
       DM(I1, M6) = F15;
       R1 = DM(I1, M6);
       R2 = DM(0, I1);
       F2 = F2 + F1;
       DM(I1, M6) = F2;
       R12 = R2 OR R1;
-      IF EQ JUMP 0xbefae0;                   // -> wr_fs_else_3252.
+      IF EQ JUMP 0xbef93c;                   // -> wr_fs_else_3280.
       R1 = DM(I1, M6);
       R12 = DM(I1, M6);
       R4 = PASS R4;
-      IF EQ JUMP 0xbefa85;                   // -> wr_fs_else_3253.
+      IF EQ JUMP 0xbef8e1;                   // -> wr_fs_else_3281.
       R12 = R12 + R3;
       I0 = R12;
       R13 = DM(0, I0);
       F13 = F6 * F13;
       F13 = F13 * F1;
       F15 = F15 + F13;
-.GLOBAL wr_fs_else_3253.;
-wr_fs_else_3253.:
+.GLOBAL wr_fs_else_3281.;
+wr_fs_else_3281.:
       R12 = DM(54, I5);                 // 0.5
       F14 = F15 + F12;
       R12 = TRUNC F14;
       R13 = R13 - R13;                  // 0
       F13 = FLOAT R12 BY R13;
       COMP(F14, F13);
-      IF GE JUMP 0xbefa95;                   // -> wr_fs_else_3254.
+      IF GE JUMP 0xbef8f1;                   // -> wr_fs_else_3282.
       R12 = DM(52, I5);                 // 1.0
       F13 = F13 - F12;
-.GLOBAL wr_fs_else_3254.;
-wr_fs_else_3254.:
+.GLOBAL wr_fs_else_3282.;
+wr_fs_else_3282.:
       F15 = F15 - F13;
       R12 = DM(62, I5);                 // 0.25
       COMP(F15, F12);
-      IF LE JUMP 0xbefaa3;                   // -> wr_fs_else_3255.
+      IF LE JUMP 0xbef8ff;                   // -> wr_fs_else_3283.
       R12 = DM(54, I5);                 // 0.5
       F15 = F12 - F15;
-      JUMP 0xbefaaf;                         // -> wr_fs_fi_3256.
-.GLOBAL wr_fs_else_3255.;
-wr_fs_else_3255.:
+      JUMP 0xbef90b;                         // -> wr_fs_fi_3284.
+.GLOBAL wr_fs_else_3283.;
+wr_fs_else_3283.:
       R12 = -0x41800000;                // -0.25
       COMP(F15, F12);
-      IF GE JUMP 0xbefaaf;                   // -> wr_fs_else_3257.
+      IF GE JUMP 0xbef90b;                   // -> wr_fs_else_3285.
       R12 = -0x41000000;                // -0.5
       F15 = F12 - F15;
-.GLOBAL wr_fs_else_3257.;
-wr_fs_else_3257.:
-.GLOBAL wr_fs_fi_3256.;
-wr_fs_fi_3256.:
+.GLOBAL wr_fs_else_3285.;
+wr_fs_else_3285.:
+.GLOBAL wr_fs_fi_3284.;
+wr_fs_fi_3284.:
       R12 = 0x40c90fdb;                 // 6.2831854820251465
       F15 = F15 * F12;
       F14 = F15 * F15;
@@ -40148,40 +40036,40 @@ wr_fs_fi_3256.:
       F15 = F15 + F14;
       DM(I4, M6) = F15;
       R11 = PASS R11;
-      IF EQ JUMP 0xbefadb;                   // -> wr_fs_else_3258.
+      IF EQ JUMP 0xbef937;                   // -> wr_fs_else_3286.
       R13 = DM(I2, M6);
       F14 = F15 * F8;
       F15 = F15 * F7;
       F14 = F14 * F13;
       F15 = F15 + F14;
-.GLOBAL wr_fs_else_3258.;
-wr_fs_else_3258.:
+.GLOBAL wr_fs_else_3286.;
+wr_fs_else_3286.:
       F15 = F15 * F2;
       F9 = F9 + F15;
-      JUMP 0xbefae3;                         // -> wr_fs_fi_3259.
-.GLOBAL wr_fs_else_3252.;
-wr_fs_else_3252.:
+      JUMP 0xbef93f;                         // -> wr_fs_fi_3287.
+.GLOBAL wr_fs_else_3280.;
+wr_fs_else_3280.:
       R12 = DM(I1, M6);
       R12 = DM(I1, M6);
       DM(I4, M6) = F2;
-.GLOBAL wr_fs_fi_3259.;
-wr_fs_fi_3259.:
+.GLOBAL wr_fs_fi_3287.;
+wr_fs_fi_3287.:
       R10 = R10 - 1;
-      IF NE JUMP 0xbefa62;                   // -> wr_fs_loop_3250.
-      JUMP 0xbefb66;                         // -> wr_fs_fi_3260.
-.GLOBAL wr_fs_else_3249.;
-wr_fs_else_3249.:
+      IF NE JUMP 0xbef8be;                   // -> wr_fs_loop_3278.
+      JUMP 0xbef9c2;                         // -> wr_fs_fi_3288.
+.GLOBAL wr_fs_else_3277.;
+wr_fs_else_3277.:
       R10 = 0xc;
-.GLOBAL wr_fs_loop_3261.;
-wr_fs_loop_3261.:
+.GLOBAL wr_fs_loop_3289.;
+wr_fs_loop_3289.:
       R1 = DM(I1, M6);
       R15 = DM(0, I1);
       F15 = F15 + F1;
       COMP(F15, F5);
-      IF LT JUMP 0xbefaf5;                   // -> wr_fs_else_3262.
+      IF LT JUMP 0xbef951;                   // -> wr_fs_else_3290.
       F15 = F15 - F5;
-.GLOBAL wr_fs_else_3262.;
-wr_fs_else_3262.:
+.GLOBAL wr_fs_else_3290.;
+wr_fs_else_3290.:
       DM(I1, M6) = F15;
       R1 = DM(I1, M6);
       R2 = DM(0, I1);
@@ -40190,44 +40078,44 @@ wr_fs_else_3262.:
       R1 = DM(I1, M6);
       R12 = DM(I1, M6);
       R4 = PASS R4;
-      IF EQ JUMP 0xbefb0a;                   // -> wr_fs_else_3263.
+      IF EQ JUMP 0xbef966;                   // -> wr_fs_else_3291.
       R12 = R12 + R3;
       I0 = R12;
       R13 = DM(0, I0);
       F13 = F6 * F13;
       F13 = F13 * F1;
       F15 = F15 + F13;
-.GLOBAL wr_fs_else_3263.;
-wr_fs_else_3263.:
+.GLOBAL wr_fs_else_3291.;
+wr_fs_else_3291.:
       R12 = DM(54, I5);                 // 0.5
       F14 = F15 + F12;
       R12 = TRUNC F14;
       R13 = R13 - R13;                  // 0
       F13 = FLOAT R12 BY R13;
       COMP(F14, F13);
-      IF GE JUMP 0xbefb1a;                   // -> wr_fs_else_3264.
+      IF GE JUMP 0xbef976;                   // -> wr_fs_else_3292.
       R12 = DM(52, I5);                 // 1.0
       F13 = F13 - F12;
-.GLOBAL wr_fs_else_3264.;
-wr_fs_else_3264.:
+.GLOBAL wr_fs_else_3292.;
+wr_fs_else_3292.:
       F15 = F15 - F13;
       R12 = DM(62, I5);                 // 0.25
       COMP(F15, F12);
-      IF LE JUMP 0xbefb28;                   // -> wr_fs_else_3265.
+      IF LE JUMP 0xbef984;                   // -> wr_fs_else_3293.
       R12 = DM(54, I5);                 // 0.5
       F15 = F12 - F15;
-      JUMP 0xbefb34;                         // -> wr_fs_fi_3266.
-.GLOBAL wr_fs_else_3265.;
-wr_fs_else_3265.:
+      JUMP 0xbef990;                         // -> wr_fs_fi_3294.
+.GLOBAL wr_fs_else_3293.;
+wr_fs_else_3293.:
       R12 = -0x41800000;                // -0.25
       COMP(F15, F12);
-      IF GE JUMP 0xbefb34;                   // -> wr_fs_else_3267.
+      IF GE JUMP 0xbef990;                   // -> wr_fs_else_3295.
       R12 = -0x41000000;                // -0.5
       F15 = F12 - F15;
-.GLOBAL wr_fs_else_3267.;
-wr_fs_else_3267.:
-.GLOBAL wr_fs_fi_3266.;
-wr_fs_fi_3266.:
+.GLOBAL wr_fs_else_3295.;
+wr_fs_else_3295.:
+.GLOBAL wr_fs_fi_3294.;
+wr_fs_fi_3294.:
       R12 = 0x40c90fdb;                 // 6.2831854820251465
       F15 = F15 * F12;
       F14 = F15 * F15;
@@ -40249,20 +40137,20 @@ wr_fs_fi_3266.:
       F15 = F15 + F14;
       DM(I4, M6) = F15;
       R11 = PASS R11;
-      IF EQ JUMP 0xbefb60;                   // -> wr_fs_else_3268.
+      IF EQ JUMP 0xbef9bc;                   // -> wr_fs_else_3296.
       R13 = DM(I2, M6);
       F14 = F15 * F8;
       F15 = F15 * F7;
       F14 = F14 * F13;
       F15 = F15 + F14;
-.GLOBAL wr_fs_else_3268.;
-wr_fs_else_3268.:
+.GLOBAL wr_fs_else_3296.;
+wr_fs_else_3296.:
       F15 = F15 * F2;
       F9 = F9 + F15;
       R10 = R10 - 1;
-      IF NE JUMP 0xbefaec;                   // -> wr_fs_loop_3261.
-.GLOBAL wr_fs_fi_3260.;
-wr_fs_fi_3260.:
+      IF NE JUMP 0xbef948;                   // -> wr_fs_loop_3289.
+.GLOBAL wr_fs_fi_3288.;
+wr_fs_fi_3288.:
       DM(212, I5) = R9;
       R12 = DM(175, I5);
       I0 = R12;
@@ -40277,11 +40165,11 @@ wr_fs_fi_3260.:
       I2 = R12;
       R0 = DM(136, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbefbbd;                   // -> wr_fs_else_3269.
-      I12 = 0xbefb91;                        // return address - 1: wr_fs_ret_3270. - 1
-      JUMP 0xbf1657;                         // -> wr_fs_sub_tbi.
-.GLOBAL wr_fs_ret_3270.;
-wr_fs_ret_3270.:
+      IF EQ JUMP 0xbefa19;                   // -> wr_fs_else_3297.
+      I12 = 0xbef9ed;                        // return address - 1: wr_fs_ret_3298. - 1
+      JUMP 0xbf14d4;                         // -> wr_fs_sub_tbi.
+.GLOBAL wr_fs_ret_3298.;
+wr_fs_ret_3298.:
       DM(176, I5) = R0;
       R0 = 0x3fc00000;                  // 1.5
       R1 = DM(170, I5);
@@ -40301,19 +40189,19 @@ wr_fs_ret_3270.:
       R1 = DM(212, I5);
       F0 = F1 + F0;
       DM(212, I5) = R0;
-.GLOBAL wr_fs_else_3269.;
-wr_fs_else_3269.:
+.GLOBAL wr_fs_else_3297.;
+wr_fs_else_3297.:
       R0 = DM(137, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbefbfe;                   // -> wr_fs_else_3271.
+      IF EQ JUMP 0xbefa5a;                   // -> wr_fs_else_3299.
       R0 = DM(212, I5);
       R12 = 0x2e66c0;
       I1 = R12;
       R12 = 0x2e6a40;
       I4 = R12;
       R10 = 0x4;
-.GLOBAL wr_fs_loop_3272.;
-wr_fs_loop_3272.:
+.GLOBAL wr_fs_loop_3300.;
+wr_fs_loop_3300.:
       R1 = DM(I1, M6);
       F2 = F1 * F0;
       R3 = R3 - R3;                     // 0.0
@@ -40327,7 +40215,7 @@ wr_fs_loop_3272.:
       DM(I4, M6) = F2;
       F0 = PASS F2;
       R10 = R10 - 1;
-      IF NE JUMP 0xbefbd3;                   // -> wr_fs_loop_3272.
+      IF NE JUMP 0xbefa2f;                   // -> wr_fs_loop_3300.
       DM(210, I5) = R0;
       R0 = DM(212, I5);
       R1 = DM(116, I5);
@@ -40337,37 +40225,37 @@ wr_fs_loop_3272.:
       F1 = F1 * F2;
       F0 = F0 + F1;
       DM(212, I5) = R0;
-.GLOBAL wr_fs_else_3271.;
-wr_fs_else_3271.:
+.GLOBAL wr_fs_else_3299.;
+wr_fs_else_3299.:
       R0 = DM(212, I5);
       R1 = DM(158, I5);
       F0 = F0 * F1;
       DM(212, I5) = R0;
       R0 = DM(139, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbefc29;                   // -> wr_fs_else_3273.
+      IF EQ JUMP 0xbefa85;                   // -> wr_fs_else_3301.
       R0 = DM(212, I5);
       R1 = DM(149, I5);
       F0 = F0 * F1;
       DM(212, I5) = R0;
-      I12 = 0xbefc1e;                        // return address - 1: wr_fs_rret_3274. - 1
-      JUMP 0xbefcbb;                         // -> wr_fs_rt_st_sat.
-.GLOBAL wr_fs_rret_3274.;
-wr_fs_rret_3274.:
+      I12 = 0xbefa7a;                        // return address - 1: wr_fs_rret_3302. - 1
+      JUMP 0xbefb17;                         // -> wr_fs_rt_st_sat.
+.GLOBAL wr_fs_rret_3302.;
+wr_fs_rret_3302.:
       R0 = DM(212, I5);
       R1 = DM(130, I5);
       F0 = F0 * F1;
       DM(212, I5) = R0;
-.GLOBAL wr_fs_else_3273.;
-wr_fs_else_3273.:
+.GLOBAL wr_fs_else_3301.;
+wr_fs_else_3301.:
       R0 = DM(212, I5);
       R1 = 0x3f8ccccd;                  // 1.100000023841858
       F0 = F0 * F1;
       DM(212, I5) = R0;
-      I12 = 0xbefc38;                        // return address - 1: wr_fs_rret_3275. - 1
-      JUMP 0xbefcbb;                         // -> wr_fs_rt_st_sat.
-.GLOBAL wr_fs_rret_3275.;
-wr_fs_rret_3275.:
+      I12 = 0xbefa94;                        // return address - 1: wr_fs_rret_3303. - 1
+      JUMP 0xbefb17;                         // -> wr_fs_rt_st_sat.
+.GLOBAL wr_fs_rret_3303.;
+wr_fs_rret_3303.:
       R0 = DM(212, I5);
       R1 = 0x3f68ba2e;                  // 0.9090908765792847
       F0 = F0 * F1;
@@ -40383,7 +40271,7 @@ wr_fs_rret_3275.:
       R0 = DM(123, I5);
       R0 = R0 - 1;
       DM(123, I5) = R0;
-      IF NE JUMP 0xbefa2b;                   // -> wr_fs_loop_3247.
+      IF NE JUMP 0xbef887;                   // -> wr_fs_loop_3275.
       R12 = 0x2e68b8;
       I4 = R12;
       R12 = 0x2e69d8;
@@ -40394,8 +40282,8 @@ wr_fs_rret_3275.:
       DM(184, I5) = R12;
       R0 = 0xc;
       DM(124, I5) = R0;
-.GLOBAL wr_fs_vloop_3276.;
-wr_fs_vloop_3276.:
+.GLOBAL wr_fs_vloop_3304.;
+wr_fs_vloop_3304.:
       R12 = DM(184, I5);
       I3 = R12;
       R0 = DM(I4, M6);
@@ -40416,7 +40304,7 @@ wr_fs_vloop_3276.:
       R0 = DM(124, I5);
       R0 = R0 - 1;
       DM(124, I5) = R0;
-      IF NE JUMP 0xbefc79;                   // -> wr_fs_vloop_3276.
+      IF NE JUMP 0xbefad5;                   // -> wr_fs_vloop_3304.
       R12 = DM(207, I5);
       R13 = 0x2c;
       R12 = R12 + R13;
@@ -40424,12 +40312,12 @@ wr_fs_vloop_3276.:
       R12 = 0x2e6a40;
       I4 = R12;
       R10 = 0x8;
-.GLOBAL wr_fs_loop_3277.;
-wr_fs_loop_3277.:
+.GLOBAL wr_fs_loop_3305.;
+wr_fs_loop_3305.:
       R0 = DM(I4, M6);
       DM(I1, M6) = F0;
       R10 = R10 - 1;
-      IF NE JUMP 0xbefcb0;                   // -> wr_fs_loop_3277.
+      IF NE JUMP 0xbefb0c;                   // -> wr_fs_loop_3305.
       I12 = DM(0x2e6f98);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_st_sat.;
@@ -40438,21 +40326,21 @@ wr_fs_rt_st_sat.:
       R0 = DM(212, I5);
       R1 = 0x40400000;                  // 3.0
       COMP(F0, F1);
-      IF LT JUMP 0xbefcd0;                   // -> wr_fs_else_3278.
+      IF LT JUMP 0xbefb2c;                   // -> wr_fs_else_3306.
       R0 = DM(52, I5);                  // 1.0
       DM(212, I5) = R0;
-      JUMP 0xbefd10;                         // -> wr_fs_fi_3279.
-.GLOBAL wr_fs_else_3278.;
-wr_fs_else_3278.:
+      JUMP 0xbefb6c;                         // -> wr_fs_fi_3307.
+.GLOBAL wr_fs_else_3306.;
+wr_fs_else_3306.:
       R0 = DM(212, I5);
       R1 = -0x3fc00000;                 // -3.0
       COMP(F0, F1);
-      IF GT JUMP 0xbefce3;                   // -> wr_fs_else_3280.
+      IF GT JUMP 0xbefb3f;                   // -> wr_fs_else_3308.
       R0 = -0x40800000;                 // -1.0
       DM(212, I5) = R0;
-      JUMP 0xbefd10;                         // -> wr_fs_fi_3281.
-.GLOBAL wr_fs_else_3280.;
-wr_fs_else_3280.:
+      JUMP 0xbefb6c;                         // -> wr_fs_fi_3309.
+.GLOBAL wr_fs_else_3308.;
+wr_fs_else_3308.:
       R0 = DM(212, I5);
       R1 = DM(212, I5);
       F0 = F0 * F1;
@@ -40462,10 +40350,10 @@ wr_fs_else_3280.:
       F0 = F0 * F1;
       R1 = 0x41d80000;                  // 27.0
       F0 = F1 + F0;
-      I12 = 0xbefcfe;                        // return address - 1: wr_fs_ret_3282. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_3282.;
-wr_fs_ret_3282.:
+      I12 = 0xbefb5a;                        // return address - 1: wr_fs_ret_3310. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_3310.;
+wr_fs_ret_3310.:
       R1 = 0x41d80000;                  // 27.0
       R2 = DM(211, I5);
       F1 = F1 + F2;
@@ -40473,10 +40361,10 @@ wr_fs_ret_3282.:
       F1 = F2 * F1;
       F0 = F1 * F0;
       DM(212, I5) = R0;
-.GLOBAL wr_fs_fi_3281.;
-wr_fs_fi_3281.:
-.GLOBAL wr_fs_fi_3279.;
-wr_fs_fi_3279.:
+.GLOBAL wr_fs_fi_3309.;
+wr_fs_fi_3309.:
+.GLOBAL wr_fs_fi_3307.;
+wr_fs_fi_3307.:
       I12 = DM(0x2e6f9c);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_sp_render.;
@@ -40495,36 +40383,36 @@ wr_fs_rt_sp_render.:
       F0 = F0 * F1;
       R1 = 0x41400000;                  // 12.0
       F0 = F0 * F1;
-      I12 = 0xbefd3d;                        // return address - 1: wr_fs_ret_3283. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3283.;
-wr_fs_ret_3283.:
+      I12 = 0xbefb99;                        // return address - 1: wr_fs_ret_3311. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3311.;
+wr_fs_ret_3311.:
       R1 = 0x3851b717;                  // 4.999999873689376e-05
       F0 = F1 * F0;
       R1 = 0x473b8000;                  // 48000.0
       F0 = F0 * F1;
-      I12 = 0xbefd4c;                        // return address - 1: wr_fs_ret_3284. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_3284.;
-wr_fs_ret_3284.:
+      I12 = 0xbefba8;                        // return address - 1: wr_fs_ret_3312. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_3312.;
+wr_fs_ret_3312.:
       R1 = R1 - R1;                     // 0.0
       F0 = F1 - F0;
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
-      I12 = 0xbefd59;                        // return address - 1: wr_fs_ret_3285. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3285.;
-wr_fs_ret_3285.:
+      I12 = 0xbefbb5;                        // return address - 1: wr_fs_ret_3313. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3313.;
+wr_fs_ret_3313.:
       DM(143, I5) = R0;
       R0 = DM(161, I5);
       R1 = DM(56, I5);                  // 0.007874015718698502
       F0 = F0 * F1;
       R1 = 0x41300000;                  // 11.0
       F0 = F0 * F1;
-      I12 = 0xbefd6c;                        // return address - 1: wr_fs_ret_3286. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3286.;
-wr_fs_ret_3286.:
+      I12 = 0xbefbc8;                        // return address - 1: wr_fs_ret_3314. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3314.;
+wr_fs_ret_3314.:
       R1 = DM(62, I5);                  // 0.25
       F0 = F1 * F0;
       R1 = DM(60, I5);                  // 2.0833333110203966e-05
@@ -40565,10 +40453,10 @@ wr_fs_ret_3286.:
       F0 = F0 - F1;
       R1 = 0x41000000;                  // 8.0
       F0 = F0 * F1;
-      I12 = 0xbefdcc;                        // return address - 1: wr_fs_ret_3287. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3287.;
-wr_fs_ret_3287.:
+      I12 = 0xbefc28;                        // return address - 1: wr_fs_ret_3315. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3315.;
+wr_fs_ret_3315.:
       DM(117, I5) = R0;
       R0 = DM(167, I5);
       R1 = 0x42800000;                  // 64.0
@@ -40581,10 +40469,10 @@ wr_fs_ret_3287.:
       F0 = F0 - F1;
       R1 = 0x3daaaaab;                  // 0.0833333358168602
       F0 = F0 * F1;
-      I12 = 0xbefded;                        // return address - 1: wr_fs_ret_3288. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3288.;
-wr_fs_ret_3288.:
+      I12 = 0xbefc49;                        // return address - 1: wr_fs_ret_3316. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3316.;
+wr_fs_ret_3316.:
       R1 = 0x43dc0000;                  // 440.0
       F0 = F1 * F0;
       R1 = DM(60, I5);                  // 2.0833333110203966e-05
@@ -40601,10 +40489,10 @@ wr_fs_ret_3288.:
       R0 = R0 - R0;                     // 0.0
       R1 = DM(118, I5);
       F0 = F0 * F1;
-      I12 = 0xbefe14;                        // return address - 1: wr_fs_ret_3289. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3289.;
-wr_fs_ret_3289.:
+      I12 = 0xbefc70;                        // return address - 1: wr_fs_ret_3317. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3317.;
+wr_fs_ret_3317.:
       R1 = DM(109, I5);
       F0 = F1 * F0;
       R1 = 0x3ee66666;                  // 0.44999998807907104
@@ -40613,10 +40501,10 @@ wr_fs_ret_3289.:
       R0 = DM(52, I5);                  // 1.0
       R1 = DM(118, I5);
       F0 = F0 * F1;
-      I12 = 0xbefe2d;                        // return address - 1: wr_fs_ret_3290. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3290.;
-wr_fs_ret_3290.:
+      I12 = 0xbefc89;                        // return address - 1: wr_fs_ret_3318. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3318.;
+wr_fs_ret_3318.:
       R1 = DM(109, I5);
       F0 = F1 * F0;
       R1 = 0x3ee66666;                  // 0.44999998807907104
@@ -40625,10 +40513,10 @@ wr_fs_ret_3290.:
       R0 = 0x3fcae00d;                  // 1.5849624872207642
       R1 = DM(118, I5);
       F0 = F0 * F1;
-      I12 = 0xbefe47;                        // return address - 1: wr_fs_ret_3291. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3291.;
-wr_fs_ret_3291.:
+      I12 = 0xbefca3;                        // return address - 1: wr_fs_ret_3319. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3319.;
+wr_fs_ret_3319.:
       R1 = DM(109, I5);
       F0 = F1 * F0;
       R1 = 0x3ee66666;                  // 0.44999998807907104
@@ -40637,10 +40525,10 @@ wr_fs_ret_3291.:
       R0 = DM(59, I5);                  // 2.0
       R1 = DM(118, I5);
       F0 = F0 * F1;
-      I12 = 0xbefe60;                        // return address - 1: wr_fs_ret_3292. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3292.;
-wr_fs_ret_3292.:
+      I12 = 0xbefcbc;                        // return address - 1: wr_fs_ret_3320. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3320.;
+wr_fs_ret_3320.:
       R1 = DM(109, I5);
       F0 = F1 * F0;
       R1 = 0x3ee66666;                  // 0.44999998807907104
@@ -40649,10 +40537,10 @@ wr_fs_ret_3292.:
       R0 = 0x40149a78;                  // 2.321928024291992
       R1 = DM(118, I5);
       F0 = F0 * F1;
-      I12 = 0xbefe7a;                        // return address - 1: wr_fs_ret_3293. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3293.;
-wr_fs_ret_3293.:
+      I12 = 0xbefcd6;                        // return address - 1: wr_fs_ret_3321. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3321.;
+wr_fs_ret_3321.:
       R1 = DM(109, I5);
       F0 = F1 * F0;
       R1 = 0x3ee66666;                  // 0.44999998807907104
@@ -40661,10 +40549,10 @@ wr_fs_ret_3293.:
       R0 = 0x40257007;                  // 2.5849626064300537
       R1 = DM(118, I5);
       F0 = F0 * F1;
-      I12 = 0xbefe94;                        // return address - 1: wr_fs_ret_3294. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3294.;
-wr_fs_ret_3294.:
+      I12 = 0xbefcf0;                        // return address - 1: wr_fs_ret_3322. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3322.;
+wr_fs_ret_3322.:
       R1 = DM(109, I5);
       F0 = F1 * F0;
       R1 = 0x3ee66666;                  // 0.44999998807907104
@@ -40675,38 +40563,38 @@ wr_fs_ret_3294.:
       F0 = F0 * F1;
       R1 = 0x41200000;                  // 10.0
       F0 = F0 * F1;
-      I12 = 0xbefeb1;                        // return address - 1: wr_fs_ret_3295. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3295.;
-wr_fs_ret_3295.:
+      I12 = 0xbefd0d;                        // return address - 1: wr_fs_ret_3323. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3323.;
+wr_fs_ret_3323.:
       R1 = 0x3ba3d70a;                  // 0.004999999888241291
       F0 = F1 * F0;
       R1 = 0x473b8000;                  // 48000.0
       F0 = F0 * F1;
-      I12 = 0xbefec0;                        // return address - 1: wr_fs_ret_3296. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_3296.;
-wr_fs_ret_3296.:
+      I12 = 0xbefd1c;                        // return address - 1: wr_fs_ret_3324. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_3324.;
+wr_fs_ret_3324.:
       R1 = 0x40dd0cb3;                  // 6.907800197601318
       F0 = F1 * F0;
       R1 = R1 - R1;                     // 0.0
       F0 = F1 - F0;
       R1 = 0x3fb8aa3b;                  // 1.4426950216293335
       F0 = F0 * F1;
-      I12 = 0xbefed2;                        // return address - 1: wr_fs_ret_3297. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3297.;
-wr_fs_ret_3297.:
+      I12 = 0xbefd2e;                        // return address - 1: wr_fs_ret_3325. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3325.;
+wr_fs_ret_3325.:
       DM(139, I5) = R0;
       R0 = DM(170, I5);
       R1 = DM(56, I5);                  // 0.007874015718698502
       F0 = F0 * F1;
       R1 = 0x41100000;                  // 9.0
       F0 = F0 * F1;
-      I12 = 0xbefee5;                        // return address - 1: wr_fs_ret_3298. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3298.;
-wr_fs_ret_3298.:
+      I12 = 0xbefd41;                        // return address - 1: wr_fs_ret_3326. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3326.;
+wr_fs_ret_3326.:
       R1 = 0x41f00000;                  // 30.0
       F0 = F1 * F0;
       R1 = DM(60, I5);                  // 2.0833333110203966e-05
@@ -40726,20 +40614,20 @@ wr_fs_ret_3298.:
       R0 = DM(153, I5);
       R1 = DM(62, I5);                  // 0.25
       F0 = F0 + F1;
-      I12 = 0xbeff16;                        // return address - 1: wr_fs_ret_3299. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3299.;
-wr_fs_ret_3299.:
+      I12 = 0xbefd72;                        // return address - 1: wr_fs_ret_3327. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3327.;
+wr_fs_ret_3327.:
       R1 = DM(59, I5);                  // 2.0
       R2 = DM(138, I5);
       F1 = F1 * F2;
       F0 = F1 * F0;
       DM(111, I5) = R0;
       R0 = DM(153, I5);
-      I12 = 0xbeff2a;                        // return address - 1: wr_fs_ret_3300. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3300.;
-wr_fs_ret_3300.:
+      I12 = 0xbefd86;                        // return address - 1: wr_fs_ret_3328. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3328.;
+wr_fs_ret_3328.:
       R1 = DM(62, I5);                  // 0.25
       F0 = F0 * F1;
       DM(119, I5) = R0;
@@ -40748,10 +40636,10 @@ wr_fs_ret_3300.:
       F0 = F0 * F1;
       R1 = 0x41100000;                  // 9.0
       F0 = F0 * F1;
-      I12 = 0xbeff40;                        // return address - 1: wr_fs_ret_3301. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3301.;
-wr_fs_ret_3301.:
+      I12 = 0xbefd9c;                        // return address - 1: wr_fs_ret_3329. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3329.;
+wr_fs_ret_3329.:
       R1 = 0x41f00000;                  // 30.0
       F0 = F1 * F0;
       R1 = DM(60, I5);                  // 2.0833333110203966e-05
@@ -40771,20 +40659,20 @@ wr_fs_ret_3301.:
       R0 = DM(153, I5);
       R1 = DM(62, I5);                  // 0.25
       F0 = F0 + F1;
-      I12 = 0xbeff71;                        // return address - 1: wr_fs_ret_3302. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3302.;
-wr_fs_ret_3302.:
+      I12 = 0xbefdcd;                        // return address - 1: wr_fs_ret_3330. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3330.;
+wr_fs_ret_3330.:
       R1 = DM(59, I5);                  // 2.0
       R2 = DM(138, I5);
       F1 = F1 * F2;
       F0 = F1 * F0;
       DM(112, I5) = R0;
       R0 = DM(153, I5);
-      I12 = 0xbeff85;                        // return address - 1: wr_fs_ret_3303. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3303.;
-wr_fs_ret_3303.:
+      I12 = 0xbefde1;                        // return address - 1: wr_fs_ret_3331. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3331.;
+wr_fs_ret_3331.:
       R1 = DM(62, I5);                  // 0.25
       F0 = F0 * F1;
       DM(121, I5) = R0;
@@ -40812,11 +40700,11 @@ wr_fs_ret_3303.:
       DM(126, I5) = R0;
       R0 = DM(147, I5);
       R0 = PASS R0;
-      IF EQ JUMP 0xbefff9;                   // -> wr_fs_else_3304.
-      I12 = 0xbeffc8;                        // return address - 1: wr_fs_ret_3305. - 1
-      JUMP 0xbf167a;                         // -> wr_fs_sub_sbi.
-.GLOBAL wr_fs_ret_3305.;
-wr_fs_ret_3305.:
+      IF EQ JUMP 0xbefe55;                   // -> wr_fs_else_3332.
+      I12 = 0xbefe24;                        // return address - 1: wr_fs_ret_3333. - 1
+      JUMP 0xbf14f7;                         // -> wr_fs_sub_sbi.
+.GLOBAL wr_fs_ret_3333.;
+wr_fs_ret_3333.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 + F1;
       R1 = DM(54, I5);                  // 0.5
@@ -40836,18 +40724,18 @@ wr_fs_ret_3305.:
       DM(144, I5) = R0;
       R1 = 0x40c00000;                  // 6.0
       COMP(F0, F1);
-      IF LT JUMP 0xbefff4;                   // -> wr_fs_else_3306.
+      IF LT JUMP 0xbefe50;                   // -> wr_fs_else_3334.
       R0 = R0 - R0;                     // 0.0
       DM(18, I2) = R0;
-      JUMP 0xbefff9;                         // -> wr_fs_fi_3307.
-.GLOBAL wr_fs_else_3306.;
-wr_fs_else_3306.:
+      JUMP 0xbefe55;                         // -> wr_fs_fi_3335.
+.GLOBAL wr_fs_else_3334.;
+wr_fs_else_3334.:
       R0 = DM(144, I5);
       DM(18, I2) = R0;
-.GLOBAL wr_fs_fi_3307.;
-wr_fs_fi_3307.:
-.GLOBAL wr_fs_else_3304.;
-wr_fs_else_3304.:
+.GLOBAL wr_fs_fi_3335.;
+wr_fs_fi_3335.:
+.GLOBAL wr_fs_else_3332.;
+wr_fs_else_3332.:
       R9 = DM(-22, I5);
       R12 = LSHIFT R9 BY 2;
       R11 = 0x254a60;
@@ -40857,16 +40745,16 @@ wr_fs_else_3304.:
       DM(133, I5) = R0;
       R0 = 0x20;
       DM(113, I5) = R0;
-.GLOBAL wr_fs_loop_3308.;
-wr_fs_loop_3308.:
-      I12 = 0xbf0014;                        // return address - 1: wr_fs_rret_3309. - 1
-      JUMP 0xbf0024;                         // -> wr_fs_rt_sp_tick.
-.GLOBAL wr_fs_rret_3309.;
-wr_fs_rret_3309.:
+.GLOBAL wr_fs_loop_3336.;
+wr_fs_loop_3336.:
+      I12 = 0xbefe70;                        // return address - 1: wr_fs_rret_3337. - 1
+      JUMP 0xbefe80;                         // -> wr_fs_rt_sp_tick.
+.GLOBAL wr_fs_rret_3337.;
+wr_fs_rret_3337.:
       R0 = DM(113, I5);
       R0 = R0 - 1;
       DM(113, I5) = R0;
-      IF NE JUMP 0xbf000f;                   // -> wr_fs_loop_3308.
+      IF NE JUMP 0xbefe6b;                   // -> wr_fs_loop_3336.
       I12 = DM(0x2e6f90);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_sp_tick.;
@@ -40875,14 +40763,14 @@ wr_fs_rt_sp_tick.:
       R0 = DM(16, I2);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbf0051;                   // -> wr_fs_else_3310.
+      IF LE JUMP 0xbefead;                   // -> wr_fs_else_3338.
       R0 = DM(12, I2);
       R1 = DM(110, I5);
       F0 = F0 + F1;
       DM(12, I2) = R0;
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF LT JUMP 0xbf004e;                   // -> wr_fs_else_3311.
+      IF LT JUMP 0xbefeaa;                   // -> wr_fs_else_3339.
       R0 = DM(12, I2);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 - F1;
@@ -40890,26 +40778,26 @@ wr_fs_rt_sp_tick.:
       R0 = DM(16, I2);
       F0 = F0 - F1;
       DM(16, I2) = R0;
-      I12 = 0xbf004d;                        // return address - 1: wr_fs_rret_3312. - 1
-      JUMP 0xbf0204;                         // -> wr_fs_rt_sp_event.
-.GLOBAL wr_fs_rret_3312.;
-wr_fs_rret_3312.:
-.GLOBAL wr_fs_else_3311.;
-wr_fs_else_3311.:
-      JUMP 0xbf00ac;                         // -> wr_fs_fi_3313.
-.GLOBAL wr_fs_else_3310.;
-wr_fs_else_3310.:
+      I12 = 0xbefea9;                        // return address - 1: wr_fs_rret_3340. - 1
+      JUMP 0xbf0060;                         // -> wr_fs_rt_sp_event.
+.GLOBAL wr_fs_rret_3340.;
+wr_fs_rret_3340.:
+.GLOBAL wr_fs_else_3339.;
+wr_fs_else_3339.:
+      JUMP 0xbeff08;                         // -> wr_fs_fi_3341.
+.GLOBAL wr_fs_else_3338.;
+wr_fs_else_3338.:
       R0 = DM(161, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbf00ac;                   // -> wr_fs_else_3314.
+      IF LE JUMP 0xbeff08;                   // -> wr_fs_else_3342.
       R0 = DM(12, I2);
       R1 = DM(122, I5);
       F0 = F0 + F1;
       DM(12, I2) = R0;
       R1 = DM(52, I5);                  // 1.0
       COMP(F0, F1);
-      IF LT JUMP 0xbf00ac;                   // -> wr_fs_else_3315.
+      IF LT JUMP 0xbeff08;                   // -> wr_fs_else_3343.
       R0 = DM(12, I2);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 - F1;
@@ -40917,26 +40805,26 @@ wr_fs_else_3310.:
       R0 = DM(127, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LE JUMP 0xbf008b;                   // -> wr_fs_else_3316.
+      IF LE JUMP 0xbefee7;                   // -> wr_fs_else_3344.
       R0 = DM(17, I2);
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 + F1;
       DM(17, I2) = R0;
       R1 = DM(127, I5);
       COMP(F0, F1);
-      IF LT JUMP 0xbf008b;                   // -> wr_fs_else_3317.
+      IF LT JUMP 0xbefee7;                   // -> wr_fs_else_3345.
       R0 = R0 - R0;                     // 0.0
       DM(17, I2) = R0;
       R0 = DM(5, I2);
       DM(4, I2) = R0;
-.GLOBAL wr_fs_else_3317.;
-wr_fs_else_3317.:
-.GLOBAL wr_fs_else_3316.;
-wr_fs_else_3316.:
-      I12 = 0xbf0090;                        // return address - 1: wr_fs_ret_3318. - 1
-      JUMP 0xbf167a;                         // -> wr_fs_sub_sbi.
-.GLOBAL wr_fs_ret_3318.;
-wr_fs_ret_3318.:
+.GLOBAL wr_fs_else_3345.;
+wr_fs_else_3345.:
+.GLOBAL wr_fs_else_3344.;
+wr_fs_else_3344.:
+      I12 = 0xbefeec;                        // return address - 1: wr_fs_ret_3346. - 1
+      JUMP 0xbf14f7;                         // -> wr_fs_sub_sbi.
+.GLOBAL wr_fs_ret_3346.;
+wr_fs_ret_3346.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 + F1;
       R1 = DM(54, I5);                  // 0.5
@@ -40944,78 +40832,78 @@ wr_fs_ret_3318.:
       DM(149, I5) = R0;
       R1 = DM(120, I5);
       COMP(F0, F1);
-      IF LT JUMP 0xbf00ac;                   // -> wr_fs_else_3319.
-      I12 = 0xbf00a6;                        // return address - 1: wr_fs_rret_3320. - 1
-      JUMP 0xbf0204;                         // -> wr_fs_rt_sp_event.
-.GLOBAL wr_fs_rret_3320.;
-wr_fs_rret_3320.:
+      IF LT JUMP 0xbeff08;                   // -> wr_fs_else_3347.
+      I12 = 0xbeff02;                        // return address - 1: wr_fs_rret_3348. - 1
+      JUMP 0xbf0060;                         // -> wr_fs_rt_sp_event.
+.GLOBAL wr_fs_rret_3348.;
+wr_fs_rret_3348.:
       R0 = DM(129, I5);
       DM(16, I2) = R0;
-.GLOBAL wr_fs_else_3319.;
-wr_fs_else_3319.:
-.GLOBAL wr_fs_else_3315.;
-wr_fs_else_3315.:
-.GLOBAL wr_fs_else_3314.;
-wr_fs_else_3314.:
-.GLOBAL wr_fs_fi_3313.;
-wr_fs_fi_3313.:
+.GLOBAL wr_fs_else_3347.;
+wr_fs_else_3347.:
+.GLOBAL wr_fs_else_3343.;
+wr_fs_else_3343.:
+.GLOBAL wr_fs_else_3342.;
+wr_fs_else_3342.:
+.GLOBAL wr_fs_fi_3341.;
+wr_fs_fi_3341.:
       R12 = 0x2e67ec;
       I1 = R12;
       R12 = 0x2e67bc;
       I4 = R12;
       R5 = DM(52, I5);                  // 1.0
       R10 = 0x6;
-.GLOBAL wr_fs_loop_3321.;
-wr_fs_loop_3321.:
+.GLOBAL wr_fs_loop_3349.;
+wr_fs_loop_3349.:
       R1 = DM(I4, M6);
       R0 = DM(0, I1);
       F0 = F0 + F1;
       COMP(F0, F5);
-      IF LT JUMP 0xbf00c3;                   // -> wr_fs_else_3322.
+      IF LT JUMP 0xbeff1f;                   // -> wr_fs_else_3350.
       F0 = F0 - F5;
-.GLOBAL wr_fs_else_3322.;
-wr_fs_else_3322.:
+.GLOBAL wr_fs_else_3350.;
+wr_fs_else_3350.:
       DM(I1, M6) = F0;
       R10 = R10 - 1;
-      IF NE JUMP 0xbf00ba;                   // -> wr_fs_loop_3321.
+      IF NE JUMP 0xbeff16;                   // -> wr_fs_loop_3349.
       R0 = DM(148, I5);
       R0 = PASS R0;
-      IF NE JUMP 0xbf00e2;                   // -> wr_fs_else_3323.
+      IF NE JUMP 0xbeff3e;                   // -> wr_fs_else_3351.
       R0 = R0 - R0;                     // 0.0
       DM(154, I5) = R0;
       R0 = DM(19, I2);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF NE JUMP 0xbf00df;                   // -> wr_fs_else_3324.
+      IF NE JUMP 0xbeff3b;                   // -> wr_fs_else_3352.
       R0 = DM(13, I2);
       DM(154, I5) = R0;
-.GLOBAL wr_fs_else_3324.;
-wr_fs_else_3324.:
-      JUMP 0xbf0100;                         // -> wr_fs_fi_3325.
-.GLOBAL wr_fs_else_3323.;
-wr_fs_else_3323.:
+.GLOBAL wr_fs_else_3352.;
+wr_fs_else_3352.:
+      JUMP 0xbeff5c;                         // -> wr_fs_fi_3353.
+.GLOBAL wr_fs_else_3351.;
+wr_fs_else_3351.:
       R0 = DM(148, I5);
       R1 = 0x1;
       COMP(R0, R1);
-      IF NE JUMP 0xbf00fa;                   // -> wr_fs_else_3326.
-      I12 = 0xbf00f0;                        // return address - 1: wr_fs_ret_3327. - 1
-      JUMP 0xbf167a;                         // -> wr_fs_sub_sbi.
-.GLOBAL wr_fs_ret_3327.;
-wr_fs_ret_3327.:
+      IF NE JUMP 0xbeff56;                   // -> wr_fs_else_3354.
+      I12 = 0xbeff4c;                        // return address - 1: wr_fs_ret_3355. - 1
+      JUMP 0xbf14f7;                         // -> wr_fs_sub_sbi.
+.GLOBAL wr_fs_ret_3355.;
+wr_fs_ret_3355.:
       R1 = DM(13, I2);
       F0 = F0 * F1;
       DM(154, I5) = R0;
-      JUMP 0xbf0100;                         // -> wr_fs_fi_3328.
-.GLOBAL wr_fs_else_3326.;
-wr_fs_else_3326.:
-      I12 = 0xbf00ff;                        // return address - 1: wr_fs_rret_3329. - 1
-      JUMP 0xbf0242;                         // -> wr_fs_rt_sp_tonal.
-.GLOBAL wr_fs_rret_3329.;
-wr_fs_rret_3329.:
-.GLOBAL wr_fs_fi_3328.;
-wr_fs_fi_3328.:
-.GLOBAL wr_fs_fi_3325.;
-wr_fs_fi_3325.:
+      JUMP 0xbeff5c;                         // -> wr_fs_fi_3356.
+.GLOBAL wr_fs_else_3354.;
+wr_fs_else_3354.:
+      I12 = 0xbeff5b;                        // return address - 1: wr_fs_rret_3357. - 1
+      JUMP 0xbf009e;                         // -> wr_fs_rt_sp_tonal.
+.GLOBAL wr_fs_rret_3357.;
+wr_fs_rret_3357.:
+.GLOBAL wr_fs_fi_3356.;
+wr_fs_fi_3356.:
+.GLOBAL wr_fs_fi_3353.;
+wr_fs_fi_3353.:
       R0 = DM(13, I2);
       R1 = DM(14, I2);
       F0 = F0 * F1;
@@ -41087,21 +40975,21 @@ wr_fs_fi_3325.:
       DM(156, I5) = R0;
       R1 = 0x40400000;                  // 3.0
       COMP(F0, F1);
-      IF LT JUMP 0xbf01a1;                   // -> wr_fs_else_3330.
+      IF LT JUMP 0xbefffd;                   // -> wr_fs_else_3358.
       R0 = DM(52, I5);                  // 1.0
       DM(156, I5) = R0;
-      JUMP 0xbf01e1;                         // -> wr_fs_fi_3331.
-.GLOBAL wr_fs_else_3330.;
-wr_fs_else_3330.:
+      JUMP 0xbf003d;                         // -> wr_fs_fi_3359.
+.GLOBAL wr_fs_else_3358.;
+wr_fs_else_3358.:
       R0 = DM(156, I5);
       R1 = -0x3fc00000;                 // -3.0
       COMP(F0, F1);
-      IF GT JUMP 0xbf01b4;                   // -> wr_fs_else_3332.
+      IF GT JUMP 0xbf0010;                   // -> wr_fs_else_3360.
       R0 = -0x40800000;                 // -1.0
       DM(156, I5) = R0;
-      JUMP 0xbf01e1;                         // -> wr_fs_fi_3333.
-.GLOBAL wr_fs_else_3332.;
-wr_fs_else_3332.:
+      JUMP 0xbf003d;                         // -> wr_fs_fi_3361.
+.GLOBAL wr_fs_else_3360.;
+wr_fs_else_3360.:
       R0 = DM(156, I5);
       R1 = DM(156, I5);
       F0 = F0 * F1;
@@ -41111,10 +40999,10 @@ wr_fs_else_3332.:
       F0 = F0 * F1;
       R1 = 0x41d80000;                  // 27.0
       F0 = F1 + F0;
-      I12 = 0xbf01cf;                        // return address - 1: wr_fs_ret_3334. - 1
-      JUMP 0xbf11a7;                         // -> wr_fs_sub_recip.
-.GLOBAL wr_fs_ret_3334.;
-wr_fs_ret_3334.:
+      I12 = 0xbf002b;                        // return address - 1: wr_fs_ret_3362. - 1
+      JUMP 0xbf1003;                         // -> wr_fs_sub_recip.
+.GLOBAL wr_fs_ret_3362.;
+wr_fs_ret_3362.:
       R1 = 0x41d80000;                  // 27.0
       R2 = DM(155, I5);
       F1 = F1 + F2;
@@ -41122,10 +41010,10 @@ wr_fs_ret_3334.:
       F1 = F2 * F1;
       F0 = F1 * F0;
       DM(156, I5) = R0;
-.GLOBAL wr_fs_fi_3333.;
-wr_fs_fi_3333.:
-.GLOBAL wr_fs_fi_3331.;
-wr_fs_fi_3331.:
+.GLOBAL wr_fs_fi_3361.;
+wr_fs_fi_3361.:
+.GLOBAL wr_fs_fi_3359.;
+wr_fs_fi_3359.:
       R0 = DM(156, I5);
       R1 = 0x3f666666;                  // 0.8999999761581421
       F0 = F0 * F1;
@@ -41143,10 +41031,10 @@ wr_fs_fi_3331.:
 .GLOBAL wr_fs_rt_sp_event.;
 wr_fs_rt_sp_event.:
       DM(0x2e6f98) = I12;
-      I12 = 0xbf020c;                        // return address - 1: wr_fs_ret_3335. - 1
-      JUMP 0xbf167a;                         // -> wr_fs_sub_sbi.
-.GLOBAL wr_fs_ret_3335.;
-wr_fs_ret_3335.:
+      I12 = 0xbf0068;                        // return address - 1: wr_fs_ret_3363. - 1
+      JUMP 0xbf14f7;                         // -> wr_fs_sub_sbi.
+.GLOBAL wr_fs_ret_3363.;
+wr_fs_ret_3363.:
       R1 = DM(52, I5);                  // 1.0
       F0 = F0 + F1;
       R1 = DM(54, I5);                  // 0.5
@@ -41166,16 +41054,16 @@ wr_fs_ret_3335.:
       DM(144, I5) = R0;
       R1 = 0x40c00000;                  // 6.0
       COMP(F0, F1);
-      IF LT JUMP 0xbf0238;                   // -> wr_fs_else_3336.
+      IF LT JUMP 0xbf0094;                   // -> wr_fs_else_3364.
       R0 = R0 - R0;                     // 0.0
       DM(18, I2) = R0;
-      JUMP 0xbf023d;                         // -> wr_fs_fi_3337.
-.GLOBAL wr_fs_else_3336.;
-wr_fs_else_3336.:
+      JUMP 0xbf0099;                         // -> wr_fs_fi_3365.
+.GLOBAL wr_fs_else_3364.;
+wr_fs_else_3364.:
       R0 = DM(144, I5);
       DM(18, I2) = R0;
-.GLOBAL wr_fs_fi_3337.;
-wr_fs_fi_3337.:
+.GLOBAL wr_fs_fi_3365.;
+wr_fs_fi_3365.:
       I12 = DM(0x2e6f98);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_sp_tonal.;
@@ -41188,163 +41076,163 @@ wr_fs_rt_sp_tonal.:
       R1 = R0 + 1;
       R12 = 0x6;
       COMP(R1, R12);
-      IF LT JUMP 0xbf0257;                   // -> wr_fs_else_3338.
+      IF LT JUMP 0xbf00b3;                   // -> wr_fs_else_3366.
       R1 = R1 - R1;                     // 0
-.GLOBAL wr_fs_else_3338.;
-wr_fs_else_3338.:
+.GLOBAL wr_fs_else_3366.;
+wr_fs_else_3366.:
       DM(131, I5) = R1;
       R0 = DM(148, I5);
       R1 = 0x3;
       COMP(R0, R1);
-      IF NE JUMP 0xbf0358;                   // -> wr_fs_else_3339.
+      IF NE JUMP 0xbf01b4;                   // -> wr_fs_else_3367.
       R0 = DM(132, I5);
       R0 = PASS R0;
-      IF NE JUMP 0xbf026f;                   // -> wr_fs_else_3340.
+      IF NE JUMP 0xbf00cb;                   // -> wr_fs_else_3368.
       R0 = DM(6, I2);
       DM(134, I5) = R0;
-.GLOBAL wr_fs_else_3340.;
-wr_fs_else_3340.:
+.GLOBAL wr_fs_else_3368.;
+wr_fs_else_3368.:
       R0 = DM(132, I5);
       R1 = 0x1;
       COMP(R0, R1);
-      IF NE JUMP 0xbf027d;                   // -> wr_fs_else_3341.
+      IF NE JUMP 0xbf00d9;                   // -> wr_fs_else_3369.
       R0 = DM(7, I2);
       DM(134, I5) = R0;
-.GLOBAL wr_fs_else_3341.;
-wr_fs_else_3341.:
+.GLOBAL wr_fs_else_3369.;
+wr_fs_else_3369.:
       R0 = DM(132, I5);
       R1 = 0x2;
       COMP(R0, R1);
-      IF NE JUMP 0xbf028b;                   // -> wr_fs_else_3342.
+      IF NE JUMP 0xbf00e7;                   // -> wr_fs_else_3370.
       R0 = DM(8, I2);
       DM(134, I5) = R0;
-.GLOBAL wr_fs_else_3342.;
-wr_fs_else_3342.:
+.GLOBAL wr_fs_else_3370.;
+wr_fs_else_3370.:
       R0 = DM(132, I5);
       R1 = 0x3;
       COMP(R0, R1);
-      IF NE JUMP 0xbf0299;                   // -> wr_fs_else_3343.
+      IF NE JUMP 0xbf00f5;                   // -> wr_fs_else_3371.
       R0 = DM(9, I2);
       DM(134, I5) = R0;
-.GLOBAL wr_fs_else_3343.;
-wr_fs_else_3343.:
+.GLOBAL wr_fs_else_3371.;
+wr_fs_else_3371.:
       R0 = DM(132, I5);
       R1 = 0x4;
       COMP(R0, R1);
-      IF NE JUMP 0xbf02a7;                   // -> wr_fs_else_3344.
+      IF NE JUMP 0xbf0103;                   // -> wr_fs_else_3372.
       R0 = DM(10, I2);
       DM(134, I5) = R0;
-.GLOBAL wr_fs_else_3344.;
-wr_fs_else_3344.:
+.GLOBAL wr_fs_else_3372.;
+wr_fs_else_3372.:
       R0 = DM(132, I5);
       R1 = 0x5;
       COMP(R0, R1);
-      IF NE JUMP 0xbf02b5;                   // -> wr_fs_else_3345.
+      IF NE JUMP 0xbf0111;                   // -> wr_fs_else_3373.
       R0 = DM(11, I2);
       DM(134, I5) = R0;
-.GLOBAL wr_fs_else_3345.;
-wr_fs_else_3345.:
+.GLOBAL wr_fs_else_3373.;
+wr_fs_else_3373.:
       R0 = DM(131, I5);
       R0 = PASS R0;
-      IF NE JUMP 0xbf02c1;                   // -> wr_fs_else_3346.
+      IF NE JUMP 0xbf011d;                   // -> wr_fs_else_3374.
       R0 = DM(6, I2);
       DM(135, I5) = R0;
-.GLOBAL wr_fs_else_3346.;
-wr_fs_else_3346.:
+.GLOBAL wr_fs_else_3374.;
+wr_fs_else_3374.:
       R0 = DM(131, I5);
       R1 = 0x1;
       COMP(R0, R1);
-      IF NE JUMP 0xbf02cf;                   // -> wr_fs_else_3347.
+      IF NE JUMP 0xbf012b;                   // -> wr_fs_else_3375.
       R0 = DM(7, I2);
       DM(135, I5) = R0;
-.GLOBAL wr_fs_else_3347.;
-wr_fs_else_3347.:
+.GLOBAL wr_fs_else_3375.;
+wr_fs_else_3375.:
       R0 = DM(131, I5);
       R1 = 0x2;
       COMP(R0, R1);
-      IF NE JUMP 0xbf02dd;                   // -> wr_fs_else_3348.
+      IF NE JUMP 0xbf0139;                   // -> wr_fs_else_3376.
       R0 = DM(8, I2);
       DM(135, I5) = R0;
-.GLOBAL wr_fs_else_3348.;
-wr_fs_else_3348.:
+.GLOBAL wr_fs_else_3376.;
+wr_fs_else_3376.:
       R0 = DM(131, I5);
       R1 = 0x3;
       COMP(R0, R1);
-      IF NE JUMP 0xbf02eb;                   // -> wr_fs_else_3349.
+      IF NE JUMP 0xbf0147;                   // -> wr_fs_else_3377.
       R0 = DM(9, I2);
       DM(135, I5) = R0;
-.GLOBAL wr_fs_else_3349.;
-wr_fs_else_3349.:
+.GLOBAL wr_fs_else_3377.;
+wr_fs_else_3377.:
       R0 = DM(131, I5);
       R1 = 0x4;
       COMP(R0, R1);
-      IF NE JUMP 0xbf02f9;                   // -> wr_fs_else_3350.
+      IF NE JUMP 0xbf0155;                   // -> wr_fs_else_3378.
       R0 = DM(10, I2);
       DM(135, I5) = R0;
-.GLOBAL wr_fs_else_3350.;
-wr_fs_else_3350.:
+.GLOBAL wr_fs_else_3378.;
+wr_fs_else_3378.:
       R0 = DM(131, I5);
       R1 = 0x5;
       COMP(R0, R1);
-      IF NE JUMP 0xbf0307;                   // -> wr_fs_else_3351.
+      IF NE JUMP 0xbf0163;                   // -> wr_fs_else_3379.
       R0 = DM(11, I2);
       DM(135, I5) = R0;
-.GLOBAL wr_fs_else_3351.;
-wr_fs_else_3351.:
+.GLOBAL wr_fs_else_3379.;
+wr_fs_else_3379.:
       R0 = DM(134, I5);
-      I12 = 0xbf030f;                        // return address - 1: wr_fs_ret_3352. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3352.;
-wr_fs_ret_3352.:
+      I12 = 0xbf016b;                        // return address - 1: wr_fs_ret_3380. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3380.;
+wr_fs_ret_3380.:
       DM(141, I5) = R0;
       R0 = DM(135, I5);
-      I12 = 0xbf031b;                        // return address - 1: wr_fs_ret_3353. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3353.;
-wr_fs_ret_3353.:
+      I12 = 0xbf0177;                        // return address - 1: wr_fs_ret_3381. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3381.;
+wr_fs_ret_3381.:
       DM(142, I5) = R0;
       R0 = DM(141, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LT JUMP 0xbf032f;                   // -> wr_fs_else_3354.
+      IF LT JUMP 0xbf018b;                   // -> wr_fs_else_3382.
       R0 = DM(52, I5);                  // 1.0
       DM(141, I5) = R0;
-      JUMP 0xbf0335;                         // -> wr_fs_fi_3355.
-.GLOBAL wr_fs_else_3354.;
-wr_fs_else_3354.:
+      JUMP 0xbf0191;                         // -> wr_fs_fi_3383.
+.GLOBAL wr_fs_else_3382.;
+wr_fs_else_3382.:
       R0 = -0x40800000;                 // -1.0
       DM(141, I5) = R0;
-.GLOBAL wr_fs_fi_3355.;
-wr_fs_fi_3355.:
+.GLOBAL wr_fs_fi_3383.;
+wr_fs_fi_3383.:
       R0 = DM(142, I5);
       R1 = R1 - R1;                     // 0.0
       COMP(F0, F1);
-      IF LT JUMP 0xbf0345;                   // -> wr_fs_else_3356.
+      IF LT JUMP 0xbf01a1;                   // -> wr_fs_else_3384.
       R0 = DM(52, I5);                  // 1.0
       DM(142, I5) = R0;
-      JUMP 0xbf034b;                         // -> wr_fs_fi_3357.
-.GLOBAL wr_fs_else_3356.;
-wr_fs_else_3356.:
+      JUMP 0xbf01a7;                         // -> wr_fs_fi_3385.
+.GLOBAL wr_fs_else_3384.;
+wr_fs_else_3384.:
       R0 = -0x40800000;                 // -1.0
       DM(142, I5) = R0;
-.GLOBAL wr_fs_fi_3357.;
-wr_fs_fi_3357.:
+.GLOBAL wr_fs_fi_3385.;
+wr_fs_fi_3385.:
       R0 = DM(141, I5);
       R1 = DM(142, I5);
       F0 = F0 * F1;
       DM(140, I5) = R0;
-      JUMP 0xbf04ee;                         // -> wr_fs_fi_3358.
-.GLOBAL wr_fs_else_3339.;
-wr_fs_else_3339.:
+      JUMP 0xbf034a;                         // -> wr_fs_fi_3386.
+.GLOBAL wr_fs_else_3367.;
+wr_fs_else_3367.:
       R0 = DM(108, I5);
       R0 = PASS R0;
-      IF NE JUMP 0xbf03c2;                   // -> wr_fs_else_3359.
+      IF NE JUMP 0xbf021e;                   // -> wr_fs_else_3387.
       R12 = 0x2e67ec;
       I1 = R12;
       R9 = R9 - R9;                     // 0.0
       R10 = 0x6;
-.GLOBAL wr_fs_loop_3360.;
-wr_fs_loop_3360.:
+.GLOBAL wr_fs_loop_3388.;
+wr_fs_loop_3388.:
       R15 = DM(I1, M6);
       R12 = DM(54, I5);                 // 0.5
       F14 = F15 + F12;
@@ -41352,29 +41240,29 @@ wr_fs_loop_3360.:
       R13 = R13 - R13;                  // 0
       F13 = FLOAT R12 BY R13;
       COMP(F14, F13);
-      IF GE JUMP 0xbf0378;                   // -> wr_fs_else_3361.
+      IF GE JUMP 0xbf01d4;                   // -> wr_fs_else_3389.
       R12 = DM(52, I5);                 // 1.0
       F13 = F13 - F12;
-.GLOBAL wr_fs_else_3361.;
-wr_fs_else_3361.:
+.GLOBAL wr_fs_else_3389.;
+wr_fs_else_3389.:
       F15 = F15 - F13;
       R12 = DM(62, I5);                 // 0.25
       COMP(F15, F12);
-      IF LE JUMP 0xbf0386;                   // -> wr_fs_else_3362.
+      IF LE JUMP 0xbf01e2;                   // -> wr_fs_else_3390.
       R12 = DM(54, I5);                 // 0.5
       F15 = F12 - F15;
-      JUMP 0xbf0392;                         // -> wr_fs_fi_3363.
-.GLOBAL wr_fs_else_3362.;
-wr_fs_else_3362.:
+      JUMP 0xbf01ee;                         // -> wr_fs_fi_3391.
+.GLOBAL wr_fs_else_3390.;
+wr_fs_else_3390.:
       R12 = -0x41800000;                // -0.25
       COMP(F15, F12);
-      IF GE JUMP 0xbf0392;                   // -> wr_fs_else_3364.
+      IF GE JUMP 0xbf01ee;                   // -> wr_fs_else_3392.
       R12 = -0x41000000;                // -0.5
       F15 = F12 - F15;
-.GLOBAL wr_fs_else_3364.;
-wr_fs_else_3364.:
-.GLOBAL wr_fs_fi_3363.;
-wr_fs_fi_3363.:
+.GLOBAL wr_fs_else_3392.;
+wr_fs_else_3392.:
+.GLOBAL wr_fs_fi_3391.;
+wr_fs_fi_3391.:
       R12 = 0x40c90fdb;                 // 6.2831854820251465
       F15 = F15 * F12;
       F14 = F15 * F15;
@@ -41396,189 +41284,189 @@ wr_fs_fi_3363.:
       F15 = F15 + F14;
       F9 = F9 + F15;
       R10 = R10 - 1;
-      IF NE JUMP 0xbf0367;                   // -> wr_fs_loop_3360.
+      IF NE JUMP 0xbf01c3;                   // -> wr_fs_loop_3388.
       R12 = 0x3eaaaaab;                 // 0.3333333432674408
       F9 = F9 * F12;
       DM(140, I5) = R9;
-      JUMP 0xbf04ee;                         // -> wr_fs_fi_3365.
-.GLOBAL wr_fs_else_3359.;
-wr_fs_else_3359.:
+      JUMP 0xbf034a;                         // -> wr_fs_fi_3393.
+.GLOBAL wr_fs_else_3387.;
+wr_fs_else_3387.:
       R0 = DM(108, I5);
       R1 = 0x1;
       COMP(R0, R1);
-      IF NE JUMP 0xbf0490;                   // -> wr_fs_else_3366.
+      IF NE JUMP 0xbf02ec;                   // -> wr_fs_else_3394.
       R0 = DM(132, I5);
       R0 = PASS R0;
-      IF NE JUMP 0xbf03d7;                   // -> wr_fs_else_3367.
+      IF NE JUMP 0xbf0233;                   // -> wr_fs_else_3395.
       R0 = DM(6, I2);
       DM(134, I5) = R0;
-.GLOBAL wr_fs_else_3367.;
-wr_fs_else_3367.:
+.GLOBAL wr_fs_else_3395.;
+wr_fs_else_3395.:
       R0 = DM(132, I5);
       R1 = 0x1;
       COMP(R0, R1);
-      IF NE JUMP 0xbf03e5;                   // -> wr_fs_else_3368.
+      IF NE JUMP 0xbf0241;                   // -> wr_fs_else_3396.
       R0 = DM(7, I2);
       DM(134, I5) = R0;
-.GLOBAL wr_fs_else_3368.;
-wr_fs_else_3368.:
+.GLOBAL wr_fs_else_3396.;
+wr_fs_else_3396.:
       R0 = DM(132, I5);
       R1 = 0x2;
       COMP(R0, R1);
-      IF NE JUMP 0xbf03f3;                   // -> wr_fs_else_3369.
+      IF NE JUMP 0xbf024f;                   // -> wr_fs_else_3397.
       R0 = DM(8, I2);
       DM(134, I5) = R0;
-.GLOBAL wr_fs_else_3369.;
-wr_fs_else_3369.:
+.GLOBAL wr_fs_else_3397.;
+wr_fs_else_3397.:
       R0 = DM(132, I5);
       R1 = 0x3;
       COMP(R0, R1);
-      IF NE JUMP 0xbf0401;                   // -> wr_fs_else_3370.
+      IF NE JUMP 0xbf025d;                   // -> wr_fs_else_3398.
       R0 = DM(9, I2);
       DM(134, I5) = R0;
-.GLOBAL wr_fs_else_3370.;
-wr_fs_else_3370.:
+.GLOBAL wr_fs_else_3398.;
+wr_fs_else_3398.:
       R0 = DM(132, I5);
       R1 = 0x4;
       COMP(R0, R1);
-      IF NE JUMP 0xbf040f;                   // -> wr_fs_else_3371.
+      IF NE JUMP 0xbf026b;                   // -> wr_fs_else_3399.
       R0 = DM(10, I2);
       DM(134, I5) = R0;
-.GLOBAL wr_fs_else_3371.;
-wr_fs_else_3371.:
+.GLOBAL wr_fs_else_3399.;
+wr_fs_else_3399.:
       R0 = DM(132, I5);
       R1 = 0x5;
       COMP(R0, R1);
-      IF NE JUMP 0xbf041d;                   // -> wr_fs_else_3372.
+      IF NE JUMP 0xbf0279;                   // -> wr_fs_else_3400.
       R0 = DM(11, I2);
       DM(134, I5) = R0;
-.GLOBAL wr_fs_else_3372.;
-wr_fs_else_3372.:
+.GLOBAL wr_fs_else_3400.;
+wr_fs_else_3400.:
       R0 = DM(131, I5);
       R0 = PASS R0;
-      IF NE JUMP 0xbf0429;                   // -> wr_fs_else_3373.
+      IF NE JUMP 0xbf0285;                   // -> wr_fs_else_3401.
       R0 = DM(6, I2);
       DM(135, I5) = R0;
-.GLOBAL wr_fs_else_3373.;
-wr_fs_else_3373.:
+.GLOBAL wr_fs_else_3401.;
+wr_fs_else_3401.:
       R0 = DM(131, I5);
       R1 = 0x1;
       COMP(R0, R1);
-      IF NE JUMP 0xbf0437;                   // -> wr_fs_else_3374.
+      IF NE JUMP 0xbf0293;                   // -> wr_fs_else_3402.
       R0 = DM(7, I2);
       DM(135, I5) = R0;
-.GLOBAL wr_fs_else_3374.;
-wr_fs_else_3374.:
+.GLOBAL wr_fs_else_3402.;
+wr_fs_else_3402.:
       R0 = DM(131, I5);
       R1 = 0x2;
       COMP(R0, R1);
-      IF NE JUMP 0xbf0445;                   // -> wr_fs_else_3375.
+      IF NE JUMP 0xbf02a1;                   // -> wr_fs_else_3403.
       R0 = DM(8, I2);
       DM(135, I5) = R0;
-.GLOBAL wr_fs_else_3375.;
-wr_fs_else_3375.:
+.GLOBAL wr_fs_else_3403.;
+wr_fs_else_3403.:
       R0 = DM(131, I5);
       R1 = 0x3;
       COMP(R0, R1);
-      IF NE JUMP 0xbf0453;                   // -> wr_fs_else_3376.
+      IF NE JUMP 0xbf02af;                   // -> wr_fs_else_3404.
       R0 = DM(9, I2);
       DM(135, I5) = R0;
-.GLOBAL wr_fs_else_3376.;
-wr_fs_else_3376.:
+.GLOBAL wr_fs_else_3404.;
+wr_fs_else_3404.:
       R0 = DM(131, I5);
       R1 = 0x4;
       COMP(R0, R1);
-      IF NE JUMP 0xbf0461;                   // -> wr_fs_else_3377.
+      IF NE JUMP 0xbf02bd;                   // -> wr_fs_else_3405.
       R0 = DM(10, I2);
       DM(135, I5) = R0;
-.GLOBAL wr_fs_else_3377.;
-wr_fs_else_3377.:
+.GLOBAL wr_fs_else_3405.;
+wr_fs_else_3405.:
       R0 = DM(131, I5);
       R1 = 0x5;
       COMP(R0, R1);
-      IF NE JUMP 0xbf046f;                   // -> wr_fs_else_3378.
+      IF NE JUMP 0xbf02cb;                   // -> wr_fs_else_3406.
       R0 = DM(11, I2);
       DM(135, I5) = R0;
-.GLOBAL wr_fs_else_3378.;
-wr_fs_else_3378.:
+.GLOBAL wr_fs_else_3406.;
+wr_fs_else_3406.:
       R0 = DM(134, I5);
-      I12 = 0xbf0477;                        // return address - 1: wr_fs_ret_3379. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3379.;
-wr_fs_ret_3379.:
+      I12 = 0xbf02d3;                        // return address - 1: wr_fs_ret_3407. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3407.;
+wr_fs_ret_3407.:
       R1 = DM(135, I5);
       F2 = PASS F0;
       F0 = PASS F1;
-      I12 = 0xbf0484;                        // return address - 1: wr_fs_ret_3380. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3380.;
-wr_fs_ret_3380.:
+      I12 = 0xbf02e0;                        // return address - 1: wr_fs_ret_3408. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3408.;
+wr_fs_ret_3408.:
       F1 = PASS F0;
       F0 = PASS F2;
       F0 = F0 * F1;
       DM(140, I5) = R0;
-      JUMP 0xbf04ee;                         // -> wr_fs_fi_3381.
-.GLOBAL wr_fs_else_3366.;
-wr_fs_else_3366.:
+      JUMP 0xbf034a;                         // -> wr_fs_fi_3409.
+.GLOBAL wr_fs_else_3394.;
+wr_fs_else_3394.:
       R0 = DM(132, I5);
       R0 = PASS R0;
-      IF NE JUMP 0xbf049c;                   // -> wr_fs_else_3382.
+      IF NE JUMP 0xbf02f8;                   // -> wr_fs_else_3410.
       R0 = DM(6, I2);
       DM(134, I5) = R0;
-.GLOBAL wr_fs_else_3382.;
-wr_fs_else_3382.:
+.GLOBAL wr_fs_else_3410.;
+wr_fs_else_3410.:
       R0 = DM(132, I5);
       R1 = 0x1;
       COMP(R0, R1);
-      IF NE JUMP 0xbf04aa;                   // -> wr_fs_else_3383.
+      IF NE JUMP 0xbf0306;                   // -> wr_fs_else_3411.
       R0 = DM(7, I2);
       DM(134, I5) = R0;
-.GLOBAL wr_fs_else_3383.;
-wr_fs_else_3383.:
+.GLOBAL wr_fs_else_3411.;
+wr_fs_else_3411.:
       R0 = DM(132, I5);
       R1 = 0x2;
       COMP(R0, R1);
-      IF NE JUMP 0xbf04b8;                   // -> wr_fs_else_3384.
+      IF NE JUMP 0xbf0314;                   // -> wr_fs_else_3412.
       R0 = DM(8, I2);
       DM(134, I5) = R0;
-.GLOBAL wr_fs_else_3384.;
-wr_fs_else_3384.:
+.GLOBAL wr_fs_else_3412.;
+wr_fs_else_3412.:
       R0 = DM(132, I5);
       R1 = 0x3;
       COMP(R0, R1);
-      IF NE JUMP 0xbf04c6;                   // -> wr_fs_else_3385.
+      IF NE JUMP 0xbf0322;                   // -> wr_fs_else_3413.
       R0 = DM(9, I2);
       DM(134, I5) = R0;
-.GLOBAL wr_fs_else_3385.;
-wr_fs_else_3385.:
+.GLOBAL wr_fs_else_3413.;
+wr_fs_else_3413.:
       R0 = DM(132, I5);
       R1 = 0x4;
       COMP(R0, R1);
-      IF NE JUMP 0xbf04d4;                   // -> wr_fs_else_3386.
+      IF NE JUMP 0xbf0330;                   // -> wr_fs_else_3414.
       R0 = DM(10, I2);
       DM(134, I5) = R0;
-.GLOBAL wr_fs_else_3386.;
-wr_fs_else_3386.:
+.GLOBAL wr_fs_else_3414.;
+wr_fs_else_3414.:
       R0 = DM(132, I5);
       R1 = 0x5;
       COMP(R0, R1);
-      IF NE JUMP 0xbf04e2;                   // -> wr_fs_else_3387.
+      IF NE JUMP 0xbf033e;                   // -> wr_fs_else_3415.
       R0 = DM(11, I2);
       DM(134, I5) = R0;
-.GLOBAL wr_fs_else_3387.;
-wr_fs_else_3387.:
+.GLOBAL wr_fs_else_3415.;
+wr_fs_else_3415.:
       R0 = DM(134, I5);
-      I12 = 0xbf04ea;                        // return address - 1: wr_fs_ret_3388. - 1
-      JUMP 0xbf1371;                         // -> wr_fs_sub_o_sint.
-.GLOBAL wr_fs_ret_3388.;
-wr_fs_ret_3388.:
+      I12 = 0xbf0346;                        // return address - 1: wr_fs_ret_3416. - 1
+      JUMP 0xbf11cd;                         // -> wr_fs_sub_o_sint.
+.GLOBAL wr_fs_ret_3416.;
+wr_fs_ret_3416.:
       DM(140, I5) = R0;
-.GLOBAL wr_fs_fi_3381.;
-wr_fs_fi_3381.:
-.GLOBAL wr_fs_fi_3365.;
-wr_fs_fi_3365.:
-.GLOBAL wr_fs_fi_3358.;
-wr_fs_fi_3358.:
+.GLOBAL wr_fs_fi_3409.;
+wr_fs_fi_3409.:
+.GLOBAL wr_fs_fi_3393.;
+wr_fs_fi_3393.:
+.GLOBAL wr_fs_fi_3386.;
+wr_fs_fi_3386.:
       R0 = DM(140, I5);
       R1 = 0x3eb33333;                  // 0.3499999940395355
       F0 = F0 * F1;
@@ -41605,21 +41493,21 @@ wr_fs_rt_cn_render.:
       R0 = DM(126, I5);
       R1 = DM(54, I5);                  // 0.5
       COMP(F0, F1);
-      IF LE JUMP 0xbf0540;                   // -> wr_fs_else_3389.
+      IF LE JUMP 0xbf039c;                   // -> wr_fs_else_3417.
       R0 = DM(126, I5);
       R1 = 0x42c00000;                  // 96.0
       F0 = F0 - F1;
       R1 = 0x3d83ad4c;                  // 0.06429538130760193
       F0 = F0 * F1;
-      I12 = 0xbf0538;                        // return address - 1: wr_fs_ret_3390. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3390.;
-wr_fs_ret_3390.:
+      I12 = 0xbf0394;                        // return address - 1: wr_fs_ret_3418. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3418.;
+wr_fs_ret_3418.:
       R1 = DM(115, I5);
       F0 = F0 * F1;
       DM(111, I5) = R0;
-.GLOBAL wr_fs_else_3389.;
-wr_fs_else_3389.:
+.GLOBAL wr_fs_else_3417.;
+wr_fs_else_3417.:
       R0 = DM(54, I5);                  // 0.5
       DM(108, I5) = R0;
       DM(110, I5) = R0;
@@ -41628,27 +41516,27 @@ wr_fs_else_3389.:
       R0 = DM(120, I5);
       R12 = 0x1;
       COMP(R0, R12);
-      IF NE JUMP 0xbf0560;                   // -> wr_fs_else_3391.
+      IF NE JUMP 0xbf03bc;                   // -> wr_fs_else_3419.
       R0 = DM(52, I5);                  // 1.0
       DM(108, I5) = R0;
       R0 = R0 - R0;                     // 0.0
       DM(110, I5) = R0;
-.GLOBAL wr_fs_else_3391.;
-wr_fs_else_3391.:
+.GLOBAL wr_fs_else_3419.;
+wr_fs_else_3419.:
       R0 = DM(120, I5);
       R12 = 0x2;
       COMP(R0, R12);
-      IF NE JUMP 0xbf0572;                   // -> wr_fs_else_3392.
+      IF NE JUMP 0xbf03ce;                   // -> wr_fs_else_3420.
       R0 = R0 - R0;                     // 0.0
       DM(108, I5) = R0;
       R0 = DM(52, I5);                  // 1.0
       DM(110, I5) = R0;
-.GLOBAL wr_fs_else_3392.;
-wr_fs_else_3392.:
+.GLOBAL wr_fs_else_3420.;
+wr_fs_else_3420.:
       R0 = DM(120, I5);
       R12 = 0x3;
       COMP(R0, R12);
-      IF LT JUMP 0xbf05c5;                   // -> wr_fs_else_3393.
+      IF LT JUMP 0xbf0421;                   // -> wr_fs_else_3421.
       R0 = DM(120, I5);
       R12 = 0x3;
       R9 = R0 - R12;
@@ -41658,11 +41546,11 @@ wr_fs_else_3392.:
       DM(119, I5) = R10;
       R10 = DM(116, I5);
       COMP(R9, R10);
-      IF NE JUMP 0xbf0598;                   // -> wr_fs_else_3394.
+      IF NE JUMP 0xbf03f4;                   // -> wr_fs_else_3422.
       R0 = R0 - R0;                     // 0.0
       DM(111, I5) = R0;
-.GLOBAL wr_fs_else_3394.;
-wr_fs_else_3394.:
+.GLOBAL wr_fs_else_3422.;
+wr_fs_else_3422.:
       R10 = DM(116, I5);
       R13 = LSHIFT R10 BY 2;
       R12 = 0x200b477c;
@@ -41681,13 +41569,13 @@ wr_fs_else_3394.:
       R13 = LSHIFT R0 BY R12;
       R12 = 0x1;
       R13 = R13 AND R12;
-      IF EQ JUMP 0xbf05c5;                   // -> wr_fs_else_3395.
+      IF EQ JUMP 0xbf0421;                   // -> wr_fs_else_3423.
       R0 = R0 - R0;                     // 0.0
       DM(111, I5) = R0;
-.GLOBAL wr_fs_else_3395.;
-wr_fs_else_3395.:
-.GLOBAL wr_fs_else_3393.;
-wr_fs_else_3393.:
+.GLOBAL wr_fs_else_3423.;
+wr_fs_else_3423.:
+.GLOBAL wr_fs_else_3421.;
+wr_fs_else_3421.:
       R9 = DM(-22, I5);
       R12 = LSHIFT R9 BY 2;
       R11 = 0x254a60;
@@ -41703,19 +41591,19 @@ wr_fs_else_3393.:
       R7 = DM(111, I5);
       R3 = R3 - R3;                     // 0.0
       COMP(F7, F3);
-      IF NE JUMP 0xbf05f5;                   // -> wr_fs_else_3396.
+      IF NE JUMP 0xbf0451;                   // -> wr_fs_else_3424.
       R10 = 0x20;
-.GLOBAL wr_fs_loop_3397.;
-wr_fs_loop_3397.:
+.GLOBAL wr_fs_loop_3425.;
+wr_fs_loop_3425.:
       DM(I4, M6) = F3;
       R10 = R10 - 1;
-      IF NE JUMP 0xbf05ed;                   // -> wr_fs_loop_3397.
-      JUMP 0xbf0605;                         // -> wr_fs_fi_3398.
-.GLOBAL wr_fs_else_3396.;
-wr_fs_else_3396.:
+      IF NE JUMP 0xbf0449;                   // -> wr_fs_loop_3425.
+      JUMP 0xbf0461;                         // -> wr_fs_fi_3426.
+.GLOBAL wr_fs_else_3424.;
+wr_fs_else_3424.:
       R10 = 0x20;
-.GLOBAL wr_fs_loop_3399.;
-wr_fs_loop_3399.:
+.GLOBAL wr_fs_loop_3427.;
+wr_fs_loop_3427.:
       R0 = DM(0, I1);
       R1 = DM(32, I1);
       F0 = F0 * F5;
@@ -41725,9 +41613,9 @@ wr_fs_loop_3399.:
       DM(I4, M6) = F0;
       R2 = DM(I1, M6);
       R10 = R10 - 1;
-      IF NE JUMP 0xbf05f7;                   // -> wr_fs_loop_3399.
-.GLOBAL wr_fs_fi_3398.;
-wr_fs_fi_3398.:
+      IF NE JUMP 0xbf0453;                   // -> wr_fs_loop_3427.
+.GLOBAL wr_fs_fi_3426.;
+wr_fs_fi_3426.:
       R9 = DM(116, I5);
       R12 = 0x1;
       R12 = LSHIFT R12 BY R9;
@@ -41743,16 +41631,16 @@ wr_fs_fi_3398.:
       DM(0x200b46e4) = R0;
       R0 = DM(0x200b46e4);
       R0 = PASS R0;
-      IF EQ JUMP 0xbf0689;                   // -> wr_fs_else_3400.
+      IF EQ JUMP 0xbf04e5;                   // -> wr_fs_else_3428.
       R1 = DM(111, I5);
       F1 = PASS F1;
-      IF EQ JUMP 0xbf0689;                   // -> wr_fs_else_3401.
+      IF EQ JUMP 0xbf04e5;                   // -> wr_fs_else_3429.
       R0 = R0 - R0;                     // 0
       DM(0x200b46dc) = R0;
       R0 = 0x10;
       DM(0x200b46d4) = R0;
-.GLOBAL wr_fs_loop_3402.;
-wr_fs_loop_3402.:
+.GLOBAL wr_fs_loop_3430.;
+wr_fs_loop_3430.:
       R2 = DM(0x200b46e4);
       R9 = DM(0x200b46dc);
       R12 = R12 - R12;                  // 0
@@ -41760,7 +41648,7 @@ wr_fs_loop_3402.:
       R2 = LSHIFT R2 BY R13;
       R12 = 0x1;
       R2 = R2 AND R12;
-      IF EQ JUMP 0xbf0678;                   // -> wr_fs_else_3403.
+      IF EQ JUMP 0xbf04d4;                   // -> wr_fs_else_3431.
       R9 = DM(0x200b46dc);
       R13 = LSHIFT R9 BY 8;
       R12 = 0x259f68;
@@ -41771,8 +41659,8 @@ wr_fs_loop_3402.:
       R7 = DM(111, I5);
       R5 = DM(54, I5);                  // 0.5
       R10 = 0x20;
-.GLOBAL wr_fs_loop_3404.;
-wr_fs_loop_3404.:
+.GLOBAL wr_fs_loop_3432.;
+wr_fs_loop_3432.:
       R0 = DM(0, I1);
       R1 = DM(32, I1);
       F0 = F0 * F5;
@@ -41784,20 +41672,20 @@ wr_fs_loop_3404.:
       DM(I4, M6) = F2;
       R3 = DM(I1, M6);
       R10 = R10 - 1;
-      IF NE JUMP 0xbf0667;                   // -> wr_fs_loop_3404.
-.GLOBAL wr_fs_else_3403.;
-wr_fs_else_3403.:
+      IF NE JUMP 0xbf04c3;                   // -> wr_fs_loop_3432.
+.GLOBAL wr_fs_else_3431.;
+wr_fs_else_3431.:
       R9 = DM(0x200b46dc);
       R9 = R9 + 1;
       DM(0x200b46dc) = R9;
       R0 = DM(0x200b46d4);
       R0 = R0 - 1;
       DM(0x200b46d4) = R0;
-      IF NE JUMP 0xbf063d;                   // -> wr_fs_loop_3402.
-.GLOBAL wr_fs_else_3401.;
-wr_fs_else_3401.:
-.GLOBAL wr_fs_else_3400.;
-wr_fs_else_3400.:
+      IF NE JUMP 0xbf0499;                   // -> wr_fs_loop_3430.
+.GLOBAL wr_fs_else_3429.;
+wr_fs_else_3429.:
+.GLOBAL wr_fs_else_3428.;
+wr_fs_else_3428.:
       I12 = DM(0x2e6f90);
       JUMP (M14, I12);
 .GLOBAL wr_fs_rt_ch_render.;
@@ -41812,19 +41700,19 @@ wr_fs_rt_ch_render.:
       R0 = DM(126, I5);
       R1 = DM(54, I5);                  // 0.5
       COMP(F0, F1);
-      IF LE JUMP 0xbf06bd;                   // -> wr_fs_else_3405.
+      IF LE JUMP 0xbf0519;                   // -> wr_fs_else_3433.
       R0 = DM(126, I5);
       R1 = 0x42c00000;                  // 96.0
       F0 = F0 - F1;
       R1 = 0x3d83ad4c;                  // 0.06429538130760193
       F0 = F0 * F1;
-      I12 = 0xbf06b9;                        // return address - 1: wr_fs_ret_3406. - 1
-      JUMP 0xbf101b;                         // -> wr_fs_sub_o_exp2.
-.GLOBAL wr_fs_ret_3406.;
-wr_fs_ret_3406.:
+      I12 = 0xbf0515;                        // return address - 1: wr_fs_ret_3434. - 1
+      JUMP 0xbf0e77;                         // -> wr_fs_sub_o_exp2.
+.GLOBAL wr_fs_ret_3434.;
+wr_fs_ret_3434.:
       DM(111, I5) = R0;
-.GLOBAL wr_fs_else_3405.;
-wr_fs_else_3405.:
+.GLOBAL wr_fs_else_3433.;
+wr_fs_else_3433.:
       R0 = DM(54, I5);                  // 0.5
       DM(108, I5) = R0;
       DM(110, I5) = R0;
@@ -41833,27 +41721,27 @@ wr_fs_else_3405.:
       R0 = DM(120, I5);
       R12 = 0x1;
       COMP(R0, R12);
-      IF NE JUMP 0xbf06dd;                   // -> wr_fs_else_3407.
+      IF NE JUMP 0xbf0539;                   // -> wr_fs_else_3435.
       R0 = DM(52, I5);                  // 1.0
       DM(108, I5) = R0;
       R0 = R0 - R0;                     // 0.0
       DM(110, I5) = R0;
-.GLOBAL wr_fs_else_3407.;
-wr_fs_else_3407.:
+.GLOBAL wr_fs_else_3435.;
+wr_fs_else_3435.:
       R0 = DM(120, I5);
       R12 = 0x2;
       COMP(R0, R12);
-      IF NE JUMP 0xbf06ef;                   // -> wr_fs_else_3408.
+      IF NE JUMP 0xbf054b;                   // -> wr_fs_else_3436.
       R0 = R0 - R0;                     // 0.0
       DM(108, I5) = R0;
       R0 = DM(52, I5);                  // 1.0
       DM(110, I5) = R0;
-.GLOBAL wr_fs_else_3408.;
-wr_fs_else_3408.:
+.GLOBAL wr_fs_else_3436.;
+wr_fs_else_3436.:
       R0 = DM(120, I5);
       R12 = 0x3;
       COMP(R0, R12);
-      IF LT JUMP 0xbf0742;                   // -> wr_fs_else_3409.
+      IF LT JUMP 0xbf059e;                   // -> wr_fs_else_3437.
       R0 = DM(120, I5);
       R12 = 0x3;
       R9 = R0 - R12;
@@ -41863,11 +41751,11 @@ wr_fs_else_3408.:
       DM(119, I5) = R10;
       R10 = DM(116, I5);
       COMP(R9, R10);
-      IF NE JUMP 0xbf0715;                   // -> wr_fs_else_3410.
+      IF NE JUMP 0xbf0571;                   // -> wr_fs_else_3438.
       R0 = R0 - R0;                     // 0.0
       DM(111, I5) = R0;
-.GLOBAL wr_fs_else_3410.;
-wr_fs_else_3410.:
+.GLOBAL wr_fs_else_3438.;
+wr_fs_else_3438.:
       R10 = DM(116, I5);
       R13 = LSHIFT R10 BY 2;
       R12 = 0x200b477c;
@@ -41886,13 +41774,13 @@ wr_fs_else_3410.:
       R13 = LSHIFT R0 BY R12;
       R12 = 0x1;
       R13 = R13 AND R12;
-      IF EQ JUMP 0xbf0742;                   // -> wr_fs_else_3411.
+      IF EQ JUMP 0xbf059e;                   // -> wr_fs_else_3439.
       R0 = R0 - R0;                     // 0.0
       DM(111, I5) = R0;
-.GLOBAL wr_fs_else_3411.;
-wr_fs_else_3411.:
-.GLOBAL wr_fs_else_3409.;
-wr_fs_else_3409.:
+.GLOBAL wr_fs_else_3439.;
+wr_fs_else_3439.:
+.GLOBAL wr_fs_else_3437.;
+wr_fs_else_3437.:
       R9 = DM(-22, I5);
       R12 = LSHIFT R9 BY 2;
       R11 = 0x254a60;
@@ -41908,19 +41796,19 @@ wr_fs_else_3409.:
       R7 = DM(111, I5);
       R3 = R3 - R3;                     // 0.0
       COMP(F7, F3);
-      IF NE JUMP 0xbf0772;                   // -> wr_fs_else_3412.
+      IF NE JUMP 0xbf05ce;                   // -> wr_fs_else_3440.
       R10 = 0x20;
-.GLOBAL wr_fs_loop_3413.;
-wr_fs_loop_3413.:
+.GLOBAL wr_fs_loop_3441.;
+wr_fs_loop_3441.:
       DM(I4, M6) = F3;
       R10 = R10 - 1;
-      IF NE JUMP 0xbf076a;                   // -> wr_fs_loop_3413.
-      JUMP 0xbf0782;                         // -> wr_fs_fi_3414.
-.GLOBAL wr_fs_else_3412.;
-wr_fs_else_3412.:
+      IF NE JUMP 0xbf05c6;                   // -> wr_fs_loop_3441.
+      JUMP 0xbf05de;                         // -> wr_fs_fi_3442.
+.GLOBAL wr_fs_else_3440.;
+wr_fs_else_3440.:
       R10 = 0x20;
-.GLOBAL wr_fs_loop_3415.;
-wr_fs_loop_3415.:
+.GLOBAL wr_fs_loop_3443.;
+wr_fs_loop_3443.:
       R0 = DM(0, I1);
       R1 = DM(32, I1);
       F0 = F0 * F5;
@@ -41930,9 +41818,9 @@ wr_fs_loop_3415.:
       DM(I4, M6) = F0;
       R2 = DM(I1, M6);
       R10 = R10 - 1;
-      IF NE JUMP 0xbf0774;                   // -> wr_fs_loop_3415.
-.GLOBAL wr_fs_fi_3414.;
-wr_fs_fi_3414.:
+      IF NE JUMP 0xbf05d0;                   // -> wr_fs_loop_3443.
+.GLOBAL wr_fs_fi_3442.;
+wr_fs_fi_3442.:
       R9 = DM(116, I5);
       R12 = 0x1;
       R12 = LSHIFT R12 BY R9;
@@ -41948,16 +41836,16 @@ wr_fs_fi_3414.:
       DM(0x200b46e4) = R0;
       R0 = DM(0x200b46e4);
       R0 = PASS R0;
-      IF EQ JUMP 0xbf0806;                   // -> wr_fs_else_3416.
+      IF EQ JUMP 0xbf0662;                   // -> wr_fs_else_3444.
       R1 = DM(111, I5);
       F1 = PASS F1;
-      IF EQ JUMP 0xbf0806;                   // -> wr_fs_else_3417.
+      IF EQ JUMP 0xbf0662;                   // -> wr_fs_else_3445.
       R0 = R0 - R0;                     // 0
       DM(0x200b46dc) = R0;
       R0 = 0x10;
       DM(0x200b46d4) = R0;
-.GLOBAL wr_fs_loop_3418.;
-wr_fs_loop_3418.:
+.GLOBAL wr_fs_loop_3446.;
+wr_fs_loop_3446.:
       R2 = DM(0x200b46e4);
       R9 = DM(0x200b46dc);
       R12 = R12 - R12;                  // 0
@@ -41965,7 +41853,7 @@ wr_fs_loop_3418.:
       R2 = LSHIFT R2 BY R13;
       R12 = 0x1;
       R2 = R2 AND R12;
-      IF EQ JUMP 0xbf07f5;                   // -> wr_fs_else_3419.
+      IF EQ JUMP 0xbf0651;                   // -> wr_fs_else_3447.
       R9 = DM(0x200b46dc);
       R13 = LSHIFT R9 BY 8;
       R12 = 0x259f68;
@@ -41976,8 +41864,8 @@ wr_fs_loop_3418.:
       R7 = DM(111, I5);
       R5 = DM(54, I5);                  // 0.5
       R10 = 0x20;
-.GLOBAL wr_fs_loop_3420.;
-wr_fs_loop_3420.:
+.GLOBAL wr_fs_loop_3448.;
+wr_fs_loop_3448.:
       R0 = DM(0, I1);
       R1 = DM(32, I1);
       F0 = F0 * F5;
@@ -41989,20 +41877,20 @@ wr_fs_loop_3420.:
       DM(I4, M6) = F2;
       R3 = DM(I1, M6);
       R10 = R10 - 1;
-      IF NE JUMP 0xbf07e4;                   // -> wr_fs_loop_3420.
-.GLOBAL wr_fs_else_3419.;
-wr_fs_else_3419.:
+      IF NE JUMP 0xbf0640;                   // -> wr_fs_loop_3448.
+.GLOBAL wr_fs_else_3447.;
+wr_fs_else_3447.:
       R9 = DM(0x200b46dc);
       R9 = R9 + 1;
       DM(0x200b46dc) = R9;
       R0 = DM(0x200b46d4);
       R0 = R0 - 1;
       DM(0x200b46d4) = R0;
-      IF NE JUMP 0xbf07ba;                   // -> wr_fs_loop_3418.
-.GLOBAL wr_fs_else_3417.;
-wr_fs_else_3417.:
-.GLOBAL wr_fs_else_3416.;
-wr_fs_else_3416.:
+      IF NE JUMP 0xbf0616;                   // -> wr_fs_loop_3446.
+.GLOBAL wr_fs_else_3445.;
+wr_fs_else_3445.:
+.GLOBAL wr_fs_else_3444.;
+wr_fs_else_3444.:
       R0 = DM(127, I5);
       DM(141, I5) = R0;
       R0 = DM(128, I5);
@@ -42035,24 +41923,24 @@ wr_fs_else_3416.:
       R0 = R0 AND R12;
       R12 = 0x80;
       COMP(R0, R12);
-      IF LT JUMP 0xbf085f;                   // -> wr_fs_else_3421.
+      IF LT JUMP 0xbf06bb;                   // -> wr_fs_else_3449.
       R0 = R0 - R0;                     // 0
       DM(0, I2) = R0;
-.GLOBAL wr_fs_else_3421.;
-wr_fs_else_3421.:
+.GLOBAL wr_fs_else_3449.;
+wr_fs_else_3449.:
       R0 = DM(0, I2);
       R1 = 0x43485254;
       COMP(R0, R1);
-      IF EQ JUMP 0xbf0889;                   // -> wr_fs_else_3422.
+      IF EQ JUMP 0xbf06e5;                   // -> wr_fs_else_3450.
       R8 = I2;
       I1 = R8;
       R0 = R0 - R0;                     // 0.0
       R10 = 0x1014;
-.GLOBAL wr_fs_loop_3423.;
-wr_fs_loop_3423.:
+.GLOBAL wr_fs_loop_3451.;
+wr_fs_loop_3451.:
       DM(I1, M6) = F0;
       R10 = R10 - 1;
-      IF NE JUMP 0xbf086f;                   // -> wr_fs_loop_3423.
+      IF NE JUMP 0xbf06cb;                   // -> wr_fs_loop_3451.
       R0 = -0x40800000;                 // -1.0
       DM(2, I2) = R0;
       DM(4, I2) = R0;
@@ -42062,8 +41950,8 @@ wr_fs_loop_3423.:
       DM(5, I2) = R0;
       R0 = 0x43485254;
       DM(0, I2) = R0;
-.GLOBAL wr_fs_else_3422.;
-wr_fs_else_3422.:
+.GLOBAL wr_fs_else_3450.;
+wr_fs_else_3450.:
       R0 = DM(134, I5);
       R0 = TRUNC F0;
       R1 = DM(122, I5);
@@ -42072,32 +41960,32 @@ wr_fs_else_3422.:
       R3 = R3 - R3;                     // 0
       DM(15, I2) = R3;
       R0 = PASS R0;
-      IF EQ JUMP 0xbf08a9;                   // -> wr_fs_else_3424.
+      IF EQ JUMP 0xbf0705;                   // -> wr_fs_else_3452.
       R1 = PASS R1;
-      IF EQ JUMP 0xbf08a9;                   // -> wr_fs_else_3425.
+      IF EQ JUMP 0xbf0705;                   // -> wr_fs_else_3453.
       R0 = -0x40800000;                 // -1.0
       DM(2, I2) = R0;
       DM(4, I2) = R0;
       R0 = R0 - R0;                     // 0.0
       DM(3, I2) = R0;
-.GLOBAL wr_fs_else_3425.;
-wr_fs_else_3425.:
-.GLOBAL wr_fs_else_3424.;
-wr_fs_else_3424.:
+.GLOBAL wr_fs_else_3453.;
+wr_fs_else_3453.:
+.GLOBAL wr_fs_else_3452.;
+wr_fs_else_3452.:
       R8 = DM(118, I5);
       I0 = R8;                          // the 16 samples
-      I12 = 0xbf08b3;                        // return address - 1: wr_fs_rret_3426. - 1
-      JUMP 0xbf0906;                         // -> wr_fs_rt_ch_block.
-.GLOBAL wr_fs_rret_3426.;
-wr_fs_rret_3426.:
+      I12 = 0xbf070f;                        // return address - 1: wr_fs_rret_3454. - 1
+      JUMP 0xbf0762;                         // -> wr_fs_rt_ch_block.
+.GLOBAL wr_fs_rret_3454.;
+wr_fs_rret_3454.:
       R8 = DM(118, I5);
       R12 = 0x40;
       R8 = R8 + R12;
       I0 = R8;                          // the 16 samples
-      I12 = 0xbf08c1;                        // return address - 1: wr_fs_rret_3427. - 1
-      JUMP 0xbf0906;                         // -> wr_fs_rt_ch_block.
-.GLOBAL wr_fs_rret_3427.;
-wr_fs_rret_3427.:
+      I12 = 0xbf071d;                        // return address - 1: wr_fs_rret_3455. - 1
+      JUMP 0xbf0762;                         // -> wr_fs_rt_ch_block.
+.GLOBAL wr_fs_rret_3455.;
+wr_fs_rret_3455.:
       R0 = DM(132, I5);
       R1 = DM(56, I5);                  // 0.007874015718698502
       F0 = F0 * F1;
@@ -42108,13 +41996,13 @@ wr_fs_rret_3427.:
       I4 = R12;
       R7 = DM(115, I5);
       R10 = 0x20;
-.GLOBAL wr_fs_loop_3428.;
-wr_fs_loop_3428.:
+.GLOBAL wr_fs_loop_3456.;
+wr_fs_loop_3456.:
       R0 = DM(0, I4);
       F0 = F0 * F7;
       DM(I4, M6) = F0;
       R10 = R10 - 1;
-      IF NE JUMP 0xbf08d9;                   // -> wr_fs_loop_3428.
+      IF NE JUMP 0xbf0735;                   // -> wr_fs_loop_3456.
       R9 = DM(-22, I5);
       R12 = 0x7;
       R13 = R9 AND R12;
@@ -42124,10 +42012,10 @@ wr_fs_loop_3428.:
       R11 = 0x20098400;
       R13 = 0x8;
       COMP(R9, R13);
-      IF LT JUMP 0xbf08fa;                   // -> wr_fs_else_3429.
+      IF LT JUMP 0xbf0756;                   // -> wr_fs_else_3457.
       R11 = 0x200a9400;
-.GLOBAL wr_fs_else_3429.;
-wr_fs_else_3429.:
+.GLOBAL wr_fs_else_3457.;
+wr_fs_else_3457.:
       R12 = R11 + R12;
       I2 = R12;                         // this slot's ORGAN voice
       DM(123, I5) = R12;
@@ -42139,20 +42027,20 @@ wr_fs_rt_ch_block.:
       R0 = DM(13, I2);
       R12 = 0x80;
       COMP(R0, R12);
-      IF GE JUMP 0xbf091f;                   // -> wr_fs_else_3430.
+      IF GE JUMP 0xbf077b;                   // -> wr_fs_else_3458.
       R12 = 0x1;
       R8 = DM(13, I2);
       R8 = R8 + R12;
       DM(13, I2) = R8;
       R0 = R0 - R0;                     // 0.0
       DM(163, I5) = R0;
-      JUMP 0xbf0925;                         // -> wr_fs_fi_3431.
-.GLOBAL wr_fs_else_3430.;
-wr_fs_else_3430.:
+      JUMP 0xbf0781;                         // -> wr_fs_fi_3459.
+.GLOBAL wr_fs_else_3458.;
+wr_fs_else_3458.:
       R0 = 0x3eaaaaab;                  // 0.3333333432674408
       DM(163, I5) = R0;
-.GLOBAL wr_fs_fi_3431.;
-wr_fs_fi_3431.:
+.GLOBAL wr_fs_fi_3459.;
+wr_fs_fi_3459.:
       R0 = DM(143, I5);
       F0 = F0 * F0;
       R1 = 0x3e156000;                  // 0.1458740234375
@@ -42161,11 +42049,11 @@ wr_fs_fi_3431.:
       R2 = R2 - R2;                     // 0
       F2 = FLOAT R1 BY R2;
       COMP(F2, F0);
-      IF LE JUMP 0xbf0939;                   // -> wr_fs_else_3432.
+      IF LE JUMP 0xbf0795;                   // -> wr_fs_else_3460.
       R1 = DM(52, I5);                  // 1.0
       F2 = F2 - F1;
-.GLOBAL wr_fs_else_3432.;
-wr_fs_else_3432.:
+.GLOBAL wr_fs_else_3460.;
+wr_fs_else_3460.:
       F0 = PASS F2;
       R1 = 0x33eb3333;                  // 1.095235333536948e-07
       F0 = F0 * F1;
@@ -42180,11 +42068,11 @@ wr_fs_else_3432.:
       R1 = R1 - R1;                     // 0
       F1 = FLOAT R0 BY R1;
       COMP(F1, F7);
-      IF LE JUMP 0xbf095c;                   // -> wr_fs_else_3433.
+      IF LE JUMP 0xbf07b8;                   // -> wr_fs_else_3461.
       R0 = DM(52, I5);                  // 1.0
       F1 = F1 - F0;
-.GLOBAL wr_fs_else_3433.;
-wr_fs_else_3433.:
+.GLOBAL wr_fs_else_3461.;
+wr_fs_else_3461.:
       F0 = PASS F1;
       F6 = F6 - F0;
       R0 = 0x3c96a6ab;                  // 0.018390020355582237
@@ -42254,8 +42142,8 @@ wr_fs_else_3433.:
       R8 = I0;
       DM(178, I5) = R8;
       R11 = 0x10;
-.GLOBAL wr_fs_loop_3434.;
-wr_fs_loop_3434.:
+.GLOBAL wr_fs_loop_3462.;
+wr_fs_loop_3462.:
       F6 = PASS F14;                    // s
       F7 = PASS F13;                    // c
       R2 = DM(149, I5);
@@ -42287,8 +42175,8 @@ wr_fs_loop_3434.:
       R9 = DM(173, I5);
       R7 = R7 - R7;                     // 0.0
       R10 = 0x3;
-.GLOBAL wr_fs_loop_3435.;
-wr_fs_loop_3435.:
+.GLOBAL wr_fs_loop_3463.;
+wr_fs_loop_3463.:
       R6 = DM(I4, M6);
       F2 = F6 * F0;
       F2 = F2 + F1;
@@ -42311,7 +42199,7 @@ wr_fs_loop_3435.:
       F4 = F4 + F5;
       F7 = F7 + F4;
       R10 = R10 - 1;
-      IF NE JUMP 0xbf0a37;                   // -> wr_fs_loop_3435.
+      IF NE JUMP 0xbf0893;                   // -> wr_fs_loop_3463.
       DM(164, I5) = R7;
       R8 = DM(175, I5);
       R9 = 0xfff;
@@ -42346,10 +42234,10 @@ wr_fs_loop_3435.:
       I1 = R9;
       DM(0, I1) = R4;
       R10 = PASS R10;
-      IF NE JUMP 0xbf0aac;                   // -> wr_fs_else_3436.
+      IF NE JUMP 0xbf0908;                   // -> wr_fs_else_3464.
       DM(4096, I1) = R4;                // the guard word
-.GLOBAL wr_fs_else_3436.;
-wr_fs_else_3436.:
+.GLOBAL wr_fs_else_3464.;
+wr_fs_else_3464.:
       R4 = DM(162, I5);
       F4 = F4 * F3;
       R5 = DM(161, I5);
@@ -42377,7 +42265,7 @@ wr_fs_else_3436.:
       DM(178, I5) = R8;
       I0 = R8;
       R11 = R11 - 1;
-      IF NE JUMP 0xbf09f0;                   // -> wr_fs_loop_3434.
+      IF NE JUMP 0xbf084c;                   // -> wr_fs_loop_3462.
       DM(2, I2) = R13;
       DM(3, I2) = R14;
       DM(4, I2) = R15;
@@ -42396,10 +42284,10 @@ wr_fs_sub_half.:
       I1 = R0;
       R0 = DM(0, I1);
       R1 = PASS R1;
-      IF EQ JUMP 0xbf0b0f;                   // -> wr_fs_else_3437.
+      IF EQ JUMP 0xbf096b;                   // -> wr_fs_else_3465.
       R0 = LSHIFT R0 BY -16;
-.GLOBAL wr_fs_else_3437.;
-wr_fs_else_3437.:
+.GLOBAL wr_fs_else_3465.;
+wr_fs_else_3465.:
       R12 = 0xffff;
       R0 = R0 AND R12;
       JUMP (M14, I12);
@@ -42412,10 +42300,10 @@ wr_fs_sub_fpw.:
       I1 = R1;
       R4 = DM(0, I1);
       R2 = PASS R2;
-      IF EQ JUMP 0xbf0b27;                   // -> wr_fs_else_3438.
+      IF EQ JUMP 0xbf0983;                   // -> wr_fs_else_3466.
       R4 = LSHIFT R4 BY -16;
-.GLOBAL wr_fs_else_3438.;
-wr_fs_else_3438.:
+.GLOBAL wr_fs_else_3466.;
+wr_fs_else_3466.:
       R12 = 0xffff;
       R4 = R4 AND R12;
       R4 = LSHIFT R4 BY -8;
@@ -42452,10 +42340,10 @@ wr_fs_sub_gbefore2.:
       R12 = 0xffffff;
       R9 = R9 AND R12;
       COMP(R10, R11);
-      IF EQ JUMP 0xbf0b6d;                   // -> wr_fs_else_3439.
+      IF EQ JUMP 0xbf09c9;                   // -> wr_fs_else_3467.
       R9 = R9 - R9;                     // 0
-.GLOBAL wr_fs_else_3439.;
-wr_fs_else_3439.:
+.GLOBAL wr_fs_else_3467.;
+wr_fs_else_3467.:
       R10 = R10 - R10;                  // 0
       R9 = MAX(R9, R10);
       R10 = 0x30d40;
@@ -42472,18 +42360,18 @@ wr_fs_else_3439.:
       R12 = DM(0x2de000);
       R11 = MAX(R11, R12);
       COMP(R8, R11);
-      IF LE JUMP 0xbf0b9a;                   // -> wr_fs_else_3440.
+      IF LE JUMP 0xbf09f6;                   // -> wr_fs_else_3468.
       R8 = 0x20000000;
       R9 = R9 - R9;                     // 0
-      JUMP 0xbf0da4;                         // -> wr_fs_fi_3441.
-.GLOBAL wr_fs_else_3440.;
-wr_fs_else_3440.:
+      JUMP 0xbf0c00;                         // -> wr_fs_fi_3469.
+.GLOBAL wr_fs_else_3468.;
+wr_fs_else_3468.:
       R11 = 0x2ee0;
       R10 = PASS R10;
-      IF EQ JUMP 0xbf0ba1;                   // -> wr_fs_else_3442.
+      IF EQ JUMP 0xbf09fd;                   // -> wr_fs_else_3470.
       R11 = PASS R13;
-.GLOBAL wr_fs_else_3442.;
-wr_fs_else_3442.:
+.GLOBAL wr_fs_else_3470.;
+wr_fs_else_3470.:
       R12 = DM(0x2de0ec);
       R13 = LSHIFT R9 BY R12;
       R9 = R9 - R13;
@@ -42494,9 +42382,9 @@ wr_fs_else_3442.:
       R12 = DM(0x2de0e8);
       R13 = 0x1;
       COMP(R12, R13);
-      IF NE JUMP 0xbf0bf5;                   // -> wr_fs_else_3443.
+      IF NE JUMP 0xbf0a51;                   // -> wr_fs_else_3471.
       R10 = PASS R10;
-      IF EQ JUMP 0xbf0bf5;                   // -> wr_fs_else_3444.
+      IF EQ JUMP 0xbf0a51;                   // -> wr_fs_else_3472.
       R12 = DM(0x2e64a8);
       R12 = LSHIFT R12 BY 2;
       R13 = 0x200a7400;
@@ -42505,11 +42393,11 @@ wr_fs_else_3442.:
       R12 = DM(0, I4);                  // the panel this slot was last cut on
       R13 = DM(0x200a7440);
       COMP(R12, R13);
-      IF EQ JUMP 0xbf0bd5;                   // -> wr_fs_else_3445.
+      IF EQ JUMP 0xbf0a31;                   // -> wr_fs_else_3473.
       R9 = PASS R11;
-      JUMP 0xbf0bf5;                         // -> wr_fs_fi_3446.
-.GLOBAL wr_fs_else_3445.;
-wr_fs_else_3445.:
+      JUMP 0xbf0a51;                         // -> wr_fs_fi_3474.
+.GLOBAL wr_fs_else_3473.;
+wr_fs_else_3473.:
       R12 = DM(0x2e64a8);
       R12 = LSHIFT R12 BY 2;
       R13 = 0x200a73c0;
@@ -42524,14 +42412,14 @@ wr_fs_else_3445.:
       R13 = LSHIFT R13 BY -1;
       R12 = R12 - R13;
       R9 = MAX(R9, R12);
-.GLOBAL wr_fs_fi_3446.;
-wr_fs_fi_3446.:
-.GLOBAL wr_fs_else_3444.;
-wr_fs_else_3444.:
-.GLOBAL wr_fs_else_3443.;
-wr_fs_else_3443.:
+.GLOBAL wr_fs_fi_3474.;
+wr_fs_fi_3474.:
+.GLOBAL wr_fs_else_3472.;
+wr_fs_else_3472.:
+.GLOBAL wr_fs_else_3471.;
+wr_fs_else_3471.:
       R10 = PASS R10;
-      IF NE JUMP 0xbf0c5c;                   // -> wr_fs_else_3447.
+      IF NE JUMP 0xbf0ab8;                   // -> wr_fs_else_3475.
       R11 = DM(0x2e64a8);
       R11 = LSHIFT R11 BY 2;
       R12 = 0x200a73c0;
@@ -42541,23 +42429,23 @@ wr_fs_else_3443.:
       R11 = LSHIFT R12 BY -24;
       R13 = DM(0x2de0e8);
       COMP(R11, R13);
-      IF NE JUMP 0xbf0c59;                   // -> wr_fs_else_3448.
+      IF NE JUMP 0xbf0ab5;                   // -> wr_fs_else_3476.
       R13 = 0xffffff;
       R12 = R12 AND R13;
       R13 = 0x1;
       COMP(R11, R13);
-      IF EQ JUMP 0xbf0c2c;                   // -> wr_fs_else_3449.
+      IF EQ JUMP 0xbf0a88;                   // -> wr_fs_else_3477.
       R13 = DM(0x2de0e4);
       R11 = 0x1;
       COMP(R13, R11);
-      IF EQ JUMP 0xbf0c29;                   // -> wr_fs_else_3450.
+      IF EQ JUMP 0xbf0a85;                   // -> wr_fs_else_3478.
       R13 = LSHIFT R12 BY -2;
       R12 = R12 + R13;
-.GLOBAL wr_fs_else_3450.;
-wr_fs_else_3450.:
-      JUMP 0xbf0c50;                         // -> wr_fs_fi_3451.
-.GLOBAL wr_fs_else_3449.;
-wr_fs_else_3449.:
+.GLOBAL wr_fs_else_3478.;
+wr_fs_else_3478.:
+      JUMP 0xbf0aac;                         // -> wr_fs_fi_3479.
+.GLOBAL wr_fs_else_3477.;
+wr_fs_else_3477.:
       R13 = LSHIFT R12 BY -8;
       R13 = R12 - R13;
       R11 = 0x1000000;
@@ -42571,22 +42459,22 @@ wr_fs_else_3449.:
       R11 = DM(0, I4);                  // its strikes: left out last block
       R13 = 0x2;
       COMP(R11, R13);
-      IF LT JUMP 0xbf0c50;                   // -> wr_fs_else_3452.
+      IF LT JUMP 0xbf0aac;                   // -> wr_fs_else_3480.
       R13 = LSHIFT R12 BY -1;
       R12 = R12 + R13;
-.GLOBAL wr_fs_else_3452.;
-wr_fs_else_3452.:
-.GLOBAL wr_fs_fi_3451.;
-wr_fs_fi_3451.:
+.GLOBAL wr_fs_else_3480.;
+wr_fs_else_3480.:
+.GLOBAL wr_fs_fi_3479.;
+wr_fs_fi_3479.:
       R13 = DM(0x2de000);
       R9 = R12 + R13;
       R13 = DM(0x2de15c);
       R9 = R9 - R13;
-.GLOBAL wr_fs_else_3448.;
-wr_fs_else_3448.:
-      JUMP 0xbf0c6a;                         // -> wr_fs_fi_3453.
-.GLOBAL wr_fs_else_3447.;
-wr_fs_else_3447.:
+.GLOBAL wr_fs_else_3476.;
+wr_fs_else_3476.:
+      JUMP 0xbf0ac6;                         // -> wr_fs_fi_3481.
+.GLOBAL wr_fs_else_3475.;
+wr_fs_else_3475.:
       R13 = DM(0x2de000);
       R11 = DM(0x2de15c);
       R11 = MAX(R11, R13);
@@ -42594,26 +42482,26 @@ wr_fs_else_3447.:
       R12 = -0x1;
       R13 = ASHIFT R13 BY R12;
       R9 = R9 + R13;
-.GLOBAL wr_fs_fi_3453.;
-wr_fs_fi_3453.:
+.GLOBAL wr_fs_fi_3481.;
+wr_fs_fi_3481.:
       R10 = PASS R10;
-      IF NE JUMP 0xbf0d7f;                   // -> wr_fs_else_3454.
+      IF NE JUMP 0xbf0bdb;                   // -> wr_fs_else_3482.
       R11 = DM(0x2de0e8);
       R13 = 0x1;
       R12 = 0x3;
       COMP(R11, R12);
-      IF NE JUMP 0xbf0c7a;                   // -> wr_fs_else_3455.
+      IF NE JUMP 0xbf0ad6;                   // -> wr_fs_else_3483.
       R13 = R13 - R13;                  // 0
-.GLOBAL wr_fs_else_3455.;
-wr_fs_else_3455.:
+.GLOBAL wr_fs_else_3483.;
+wr_fs_else_3483.:
       R12 = 0x5;
       COMP(R11, R12);
-      IF NE JUMP 0xbf0c81;                   // -> wr_fs_else_3456.
+      IF NE JUMP 0xbf0add;                   // -> wr_fs_else_3484.
       R13 = R13 - R13;                  // 0
-.GLOBAL wr_fs_else_3456.;
-wr_fs_else_3456.:
+.GLOBAL wr_fs_else_3484.;
+wr_fs_else_3484.:
       R13 = PASS R13;
-      IF EQ JUMP 0xbf0d7f;                   // -> wr_fs_else_3457.
+      IF EQ JUMP 0xbf0bdb;                   // -> wr_fs_else_3485.
       R11 = DM(0x2e64a8);
       R11 = LSHIFT R11 BY 2;
       R12 = 0x200a7280;
@@ -42622,17 +42510,17 @@ wr_fs_else_3456.:
       R13 = DM(0, I4);                  // its strikes: left out since it last ran (0 at power-on; cleared each block it runs)
       R12 = DM(0x2de174);
       R12 = PASS R12;
-      IF GT JUMP 0xbf0ca2;                   // -> wr_fs_else_3458.
+      IF GT JUMP 0xbf0afe;                   // -> wr_fs_else_3486.
       R12 = 0x2;
       COMP(R13, R12);
-      IF GE JUMP 0xbf0ca2;                   // -> wr_fs_else_3459.
+      IF GE JUMP 0xbf0afe;                   // -> wr_fs_else_3487.
       R13 = R13 - R13;                  // 0
-.GLOBAL wr_fs_else_3459.;
-wr_fs_else_3459.:
-.GLOBAL wr_fs_else_3458.;
-wr_fs_else_3458.:
+.GLOBAL wr_fs_else_3487.;
+wr_fs_else_3487.:
+.GLOBAL wr_fs_else_3486.;
+wr_fs_else_3486.:
       R13 = PASS R13;
-      IF EQ JUMP 0xbf0d1d;                   // -> wr_fs_else_3460.
+      IF EQ JUMP 0xbf0b79;                   // -> wr_fs_else_3488.
       R11 = DM(0x2e64a8);
       R11 = LSHIFT R11 BY 2;
       R12 = 0x200a7340;
@@ -42641,20 +42529,20 @@ wr_fs_else_3458.:
       R11 = DM(0, I4);                  // the block it last came back from a gap (0: never)
       R12 = 0x2;
       COMP(R13, R12);
-      IF LT JUMP 0xbf0cbe;                   // -> wr_fs_else_3461.
+      IF LT JUMP 0xbf0b1a;                   // -> wr_fs_else_3489.
       R11 = DM(0x2de118);
-.GLOBAL wr_fs_else_3461.;
-wr_fs_else_3461.:
+.GLOBAL wr_fs_else_3489.;
+wr_fs_else_3489.:
       R11 = PASS R11;
-      IF EQ JUMP 0xbf0d1d;                   // -> wr_fs_else_3462.
+      IF EQ JUMP 0xbf0b79;                   // -> wr_fs_else_3490.
       R12 = DM(0x2de118);
       R12 = R12 - R11;
       R11 = 0x8;
       COMP(R12, R11);
-      IF GT JUMP 0xbf0d1d;                   // -> wr_fs_else_3463.
+      IF GT JUMP 0xbf0b79;                   // -> wr_fs_else_3491.
       R11 = -0x40;
       COMP(R12, R11);
-      IF LT JUMP 0xbf0d1d;                   // -> wr_fs_else_3464.
+      IF LT JUMP 0xbf0b79;                   // -> wr_fs_else_3492.
       R11 = DM(0x2e64a8);
       R11 = LSHIFT R11 BY 2;
       R12 = 0x2e4f40;
@@ -42665,12 +42553,12 @@ wr_fs_else_3461.:
       R12 = R12 - R11;
       R11 = 0x21;
       COMP(R12, R11);
-      IF GT JUMP 0xbf0cf3;                   // -> wr_fs_else_3465.
+      IF GT JUMP 0xbf0b4f;                   // -> wr_fs_else_3493.
       R13 = 0x20000000;
       R8 = MAX(R8, R13);
-      JUMP 0xbf0d1d;                         // -> wr_fs_fi_3466.
-.GLOBAL wr_fs_else_3465.;
-wr_fs_else_3465.:
+      JUMP 0xbf0b79;                         // -> wr_fs_fi_3494.
+.GLOBAL wr_fs_else_3493.;
+wr_fs_else_3493.:
       R11 = DM(0x2e64a8);
       R11 = LSHIFT R11 BY 2;
       R12 = 0x200a7300;
@@ -42689,16 +42577,16 @@ wr_fs_else_3465.:
       R11 = 0x40;
       R12 = R12 + R11;
       DM(0, I4) = R12;
-.GLOBAL wr_fs_fi_3466.;
-wr_fs_fi_3466.:
-.GLOBAL wr_fs_else_3464.;
-wr_fs_else_3464.:
-.GLOBAL wr_fs_else_3463.;
-wr_fs_else_3463.:
-.GLOBAL wr_fs_else_3462.;
-wr_fs_else_3462.:
-.GLOBAL wr_fs_else_3460.;
-wr_fs_else_3460.:
+.GLOBAL wr_fs_fi_3494.;
+wr_fs_fi_3494.:
+.GLOBAL wr_fs_else_3492.;
+wr_fs_else_3492.:
+.GLOBAL wr_fs_else_3491.;
+wr_fs_else_3491.:
+.GLOBAL wr_fs_else_3490.;
+wr_fs_else_3490.:
+.GLOBAL wr_fs_else_3488.;
+wr_fs_else_3488.:
       R11 = DM(0x2e64a8);
       R11 = LSHIFT R11 BY 2;
       R12 = 0x200a7300;
@@ -42708,10 +42596,10 @@ wr_fs_else_3460.:
       R12 = DM(0x2de118);
       R11 = R11 - R12;
       R11 = PASS R11;
-      IF LE JUMP 0xbf0d7f;                   // -> wr_fs_else_3467.
+      IF LE JUMP 0xbf0bdb;                   // -> wr_fs_else_3495.
       R12 = 0x40;
       COMP(R11, R12);
-      IF GT JUMP 0xbf0d7f;                   // -> wr_fs_else_3468.
+      IF GT JUMP 0xbf0bdb;                   // -> wr_fs_else_3496.
       R11 = DM(0x2e64a8);
       R11 = LSHIFT R11 BY 2;
       R12 = 0x200a73c0;
@@ -42721,12 +42609,12 @@ wr_fs_else_3460.:
       R11 = LSHIFT R12 BY -24;
       R13 = DM(0x2de0e8);
       COMP(R11, R13);
-      IF NE JUMP 0xbf0d7f;                   // -> wr_fs_else_3469.
+      IF NE JUMP 0xbf0bdb;                   // -> wr_fs_else_3497.
       R13 = 0xffffff;
       R12 = R12 AND R13;
       R13 = 0x1;
       COMP(R11, R13);
-      IF NE JUMP 0xbf0d76;                   // -> wr_fs_else_3470.
+      IF NE JUMP 0xbf0bd2;                   // -> wr_fs_else_3498.
       R11 = DM(0x2e64a8);
       R11 = LSHIFT R11 BY 2;
       R13 = 0x200a7280;
@@ -42735,53 +42623,53 @@ wr_fs_else_3460.:
       R11 = DM(0, I4);                  // its strikes: left out last block
       R13 = 0x2;
       COMP(R11, R13);
-      IF LT JUMP 0xbf0d76;                   // -> wr_fs_else_3471.
+      IF LT JUMP 0xbf0bd2;                   // -> wr_fs_else_3499.
       R13 = LSHIFT R12 BY -1;
       R12 = R12 + R13;
-.GLOBAL wr_fs_else_3471.;
-wr_fs_else_3471.:
-.GLOBAL wr_fs_else_3470.;
-wr_fs_else_3470.:
+.GLOBAL wr_fs_else_3499.;
+wr_fs_else_3499.:
+.GLOBAL wr_fs_else_3498.;
+wr_fs_else_3498.:
       R13 = DM(0x2de000);
       R9 = R12 + R13;
       R13 = DM(0x2de15c);
       R9 = R9 - R13;
-.GLOBAL wr_fs_else_3469.;
-wr_fs_else_3469.:
-.GLOBAL wr_fs_else_3468.;
-wr_fs_else_3468.:
-.GLOBAL wr_fs_else_3467.;
-wr_fs_else_3467.:
-.GLOBAL wr_fs_else_3457.;
-wr_fs_else_3457.:
-.GLOBAL wr_fs_else_3454.;
-wr_fs_else_3454.:
+.GLOBAL wr_fs_else_3497.;
+wr_fs_else_3497.:
+.GLOBAL wr_fs_else_3496.;
+wr_fs_else_3496.:
+.GLOBAL wr_fs_else_3495.;
+wr_fs_else_3495.:
+.GLOBAL wr_fs_else_3485.;
+wr_fs_else_3485.:
+.GLOBAL wr_fs_else_3482.;
+wr_fs_else_3482.:
       R11 = DM(0x2de15c);
       R12 = DM(0x2de000);
       R11 = MAX(R11, R12);
       R10 = PASS R10;
-      IF EQ JUMP 0xbf0d9d;                   // -> wr_fs_else_3472.
+      IF EQ JUMP 0xbf0bf9;                   // -> wr_fs_else_3500.
       R13 = DM(0x2de0e8);
       R12 = 0x3;
       COMP(R13, R12);
-      IF NE JUMP 0xbf0d99;                   // -> wr_fs_else_3473.
+      IF NE JUMP 0xbf0bf5;                   // -> wr_fs_else_3501.
       R12 = 0x7530;
-      JUMP 0xbf0d9c;                         // -> wr_fs_fi_3474.
-.GLOBAL wr_fs_else_3473.;
-wr_fs_else_3473.:
+      JUMP 0xbf0bf8;                         // -> wr_fs_fi_3502.
+.GLOBAL wr_fs_else_3501.;
+wr_fs_else_3501.:
       R12 = 0x9c40;
-.GLOBAL wr_fs_fi_3474.;
-wr_fs_fi_3474.:
+.GLOBAL wr_fs_fi_3502.;
+wr_fs_fi_3502.:
       R11 = R11 - R12;
-.GLOBAL wr_fs_else_3472.;
-wr_fs_else_3472.:
+.GLOBAL wr_fs_else_3500.;
+wr_fs_else_3500.:
       COMP(R8, R11);
-      IF LE JUMP 0xbf0da4;                   // -> wr_fs_else_3475.
+      IF LE JUMP 0xbf0c00;                   // -> wr_fs_else_3503.
       R8 = 0x20000000;
-.GLOBAL wr_fs_else_3475.;
-wr_fs_else_3475.:
-.GLOBAL wr_fs_fi_3441.;
-wr_fs_fi_3441.:
+.GLOBAL wr_fs_else_3503.;
+wr_fs_else_3503.:
+.GLOBAL wr_fs_fi_3469.;
+wr_fs_fi_3469.:
       JUMP (M14, I12);
 .GLOBAL wr_fs_sub_gafters.;
 wr_fs_sub_gafters.:
@@ -42801,18 +42689,18 @@ wr_fs_sub_gafters.:
       R9 = R9 - R9;                     // 0
       R11 = 0x5;
       COMP(R10, R11);
-      IF NE JUMP 0xbf0dcd;                   // -> wr_fs_else_3476.
+      IF NE JUMP 0xbf0c29;                   // -> wr_fs_else_3504.
       R9 = 0x1;
-.GLOBAL wr_fs_else_3476.;
-wr_fs_else_3476.:
+.GLOBAL wr_fs_else_3504.;
+wr_fs_else_3504.:
       R11 = 0x1;
       COMP(R10, R11);
-      IF NE JUMP 0xbf0dd5;                   // -> wr_fs_else_3477.
+      IF NE JUMP 0xbf0c31;                   // -> wr_fs_else_3505.
       R9 = 0x1;
-.GLOBAL wr_fs_else_3477.;
-wr_fs_else_3477.:
+.GLOBAL wr_fs_else_3505.;
+wr_fs_else_3505.:
       R9 = PASS R9;
-      IF EQ JUMP 0xbf0e35;                   // -> wr_fs_else_3478.
+      IF EQ JUMP 0xbf0c91;                   // -> wr_fs_else_3506.
       R11 = DM(0x25c4ac);
       R11 = LSHIFT R11 BY -16;
       R12 = DM(0x2e64a8);
@@ -42821,18 +42709,18 @@ wr_fs_else_3477.:
       R11 = R11 AND R13;
       R12 = 0x1;
       COMP(R10, R12);
-      IF NE JUMP 0xbf0df4;                   // -> wr_fs_else_3479.
+      IF NE JUMP 0xbf0c50;                   // -> wr_fs_else_3507.
       R11 = DM(0x200a7444);
       R12 = R12 - R12;                  // 0
       DM(0x200a7444) = R12;
-.GLOBAL wr_fs_else_3479.;
-wr_fs_else_3479.:
+.GLOBAL wr_fs_else_3507.;
+wr_fs_else_3507.:
       R11 = PASS R11;
-      IF EQ JUMP 0xbf0e35;                   // -> wr_fs_else_3480.
+      IF EQ JUMP 0xbf0c91;                   // -> wr_fs_else_3508.
       R12 = DM(0x2de160);
       R13 = DM(0x2de168);
       COMP(R12, R13);
-      IF NE JUMP 0xbf0e1d;                   // -> wr_fs_else_3481.
+      IF NE JUMP 0xbf0c79;                   // -> wr_fs_else_3509.
       R13 = 0x3ffff;
       R13 = MIN(R8, R13);
       R12 = DM(0x2de16c);
@@ -42844,31 +42732,31 @@ wr_fs_else_3479.:
       R13 = R9 + R13;
       I4 = R13;
       DM(0, I4) = R12;
-.GLOBAL wr_fs_else_3481.;
-wr_fs_else_3481.:
+.GLOBAL wr_fs_else_3509.;
+wr_fs_else_3509.:
       R12 = LSHIFT R8 BY -2;
       R13 = 0x1;
       COMP(R10, R13);
-      IF NE JUMP 0xbf0e34;                   // -> wr_fs_else_3482.
+      IF NE JUMP 0xbf0c90;                   // -> wr_fs_else_3510.
       R9 = DM(0x2de160);
       R13 = DM(0x2de168);
       COMP(R9, R13);
-      IF EQ JUMP 0xbf0e34;                   // -> wr_fs_else_3483.
+      IF EQ JUMP 0xbf0c90;                   // -> wr_fs_else_3511.
       R13 = LSHIFT R8 BY -4;
       R12 = R12 + R13;
-.GLOBAL wr_fs_else_3483.;
-wr_fs_else_3483.:
-.GLOBAL wr_fs_else_3482.;
-wr_fs_else_3482.:
+.GLOBAL wr_fs_else_3511.;
+wr_fs_else_3511.:
+.GLOBAL wr_fs_else_3510.;
+wr_fs_else_3510.:
       R8 = R8 - R12;
-.GLOBAL wr_fs_else_3480.;
-wr_fs_else_3480.:
-.GLOBAL wr_fs_else_3478.;
-wr_fs_else_3478.:
+.GLOBAL wr_fs_else_3508.;
+wr_fs_else_3508.:
+.GLOBAL wr_fs_else_3506.;
+wr_fs_else_3506.:
       R10 = DM(0x2de0e8);
       R11 = 0x1;
       COMP(R10, R11);
-      IF NE JUMP 0xbf0e60;                   // -> wr_fs_else_3484.
+      IF NE JUMP 0xbf0cbc;                   // -> wr_fs_else_3512.
       R12 = DM(96, I5);                 // the slot's last WHOLE
       R13 = LSHIFT R12 BY -24;
       R11 = 0xffffff;
@@ -42876,27 +42764,27 @@ wr_fs_else_3478.:
       R11 = 0x1;
       R10 = 0x4000;
       COMP(R13, R11);
-      IF NE JUMP 0xbf0e60;                   // -> wr_fs_else_3485.
+      IF NE JUMP 0xbf0cbc;                   // -> wr_fs_else_3513.
       COMP(R12, R10);
-      IF LT JUMP 0xbf0e60;                   // -> wr_fs_else_3486.
+      IF LT JUMP 0xbf0cbc;                   // -> wr_fs_else_3514.
       R11 = DM(16, I5);                 // its strikes: left out before in this note
       R11 = PASS R11;
-      IF NE JUMP 0xbf0e60;                   // -> wr_fs_else_3487.
+      IF NE JUMP 0xbf0cbc;                   // -> wr_fs_else_3515.
       R11 = LSHIFT R12 BY -2;
       R12 = R12 + R11;
       R8 = MIN(R8, R12);
-.GLOBAL wr_fs_else_3487.;
-wr_fs_else_3487.:
-.GLOBAL wr_fs_else_3486.;
-wr_fs_else_3486.:
-.GLOBAL wr_fs_else_3485.;
-wr_fs_else_3485.:
-.GLOBAL wr_fs_else_3484.;
-wr_fs_else_3484.:
+.GLOBAL wr_fs_else_3515.;
+wr_fs_else_3515.:
+.GLOBAL wr_fs_else_3514.;
+wr_fs_else_3514.:
+.GLOBAL wr_fs_else_3513.;
+wr_fs_else_3513.:
+.GLOBAL wr_fs_else_3512.;
+wr_fs_else_3512.:
       R11 = DM(0x2de160);
       R12 = DM(0x2de168);
       COMP(R11, R12);
-      IF EQ JUMP 0xbf0ee7;                   // -> wr_fs_else_3488.
+      IF EQ JUMP 0xbf0d43;                   // -> wr_fs_else_3516.
       R9 = DM(96, I5);
       R10 = 0xffffff;
       R9 = R9 AND R10;
@@ -42905,30 +42793,30 @@ wr_fs_else_3484.:
       R10 = DM(0x2de0e8);
       R13 = 0x1;
       COMP(R10, R13);
-      IF NE JUMP 0xbf0e88;                   // -> wr_fs_else_3489.
+      IF NE JUMP 0xbf0ce4;                   // -> wr_fs_else_3517.
       R12 = LSHIFT R8 BY -1;
       R12 = R12 + R8;
       R9 = MAX(R9, R12);
-      JUMP 0xbf0e90;                         // -> wr_fs_fi_3490.
-.GLOBAL wr_fs_else_3489.;
-wr_fs_else_3489.:
+      JUMP 0xbf0cec;                         // -> wr_fs_fi_3518.
+.GLOBAL wr_fs_else_3517.;
+wr_fs_else_3517.:
       R13 = 0x3;
       COMP(R10, R13);
-      IF NE JUMP 0xbf0e90;                   // -> wr_fs_else_3491.
+      IF NE JUMP 0xbf0cec;                   // -> wr_fs_else_3519.
       R9 = MAX(R9, R8);
-.GLOBAL wr_fs_else_3491.;
-wr_fs_else_3491.:
-.GLOBAL wr_fs_fi_3490.;
-wr_fs_fi_3490.:
+.GLOBAL wr_fs_else_3519.;
+wr_fs_else_3519.:
+.GLOBAL wr_fs_fi_3518.;
+wr_fs_fi_3518.:
       R9 = PASS R9;
-      IF EQ JUMP 0xbf0e96;                   // -> wr_fs_else_3492.
+      IF EQ JUMP 0xbf0cf2;                   // -> wr_fs_else_3520.
       R8 = MAX(R9, R9);
-.GLOBAL wr_fs_else_3492.;
-wr_fs_else_3492.:
+.GLOBAL wr_fs_else_3520.;
+wr_fs_else_3520.:
       R10 = DM(0x2de0e8);
       R13 = 0x1;
       COMP(R10, R13);
-      IF NE JUMP 0xbf0ecd;                   // -> wr_fs_else_3493.
+      IF NE JUMP 0xbf0d29;                   // -> wr_fs_else_3521.
       R9 = DM(0x2e64a8);
       R9 = LSHIFT R9 BY 2;
       R10 = 0x200a7280;
@@ -42936,7 +42824,7 @@ wr_fs_else_3492.:
       I4 = R10;
       R10 = DM(0, I4);                  // its strikes: left out before this block
       R10 = PASS R10;
-      IF EQ JUMP 0xbf0ecd;                   // -> wr_fs_else_3494.
+      IF EQ JUMP 0xbf0d29;                   // -> wr_fs_else_3522.
       R10 = 0x254a60;
       R10 = R10 + R9;
       I4 = R10;
@@ -42945,22 +42833,22 @@ wr_fs_else_3492.:
       R10 = R10 - R10;                  // 0
       R0 = 0x10;
       DM(0x2de014) = R0;
-.GLOBAL wr_fs_loop_3495.;
-wr_fs_loop_3495.:
+.GLOBAL wr_fs_loop_3523.;
+wr_fs_loop_3523.:
       DM(I4, M6) = F10;
       DM(I4, M6) = F10;
       R0 = DM(0x2de014);
       R0 = R0 - 1;
       DM(0x2de014) = R0;
-      IF NE JUMP 0xbf0ec1;                   // -> wr_fs_loop_3495.
-.GLOBAL wr_fs_else_3494.;
-wr_fs_else_3494.:
-.GLOBAL wr_fs_else_3493.;
-wr_fs_else_3493.:
+      IF NE JUMP 0xbf0d1d;                   // -> wr_fs_loop_3523.
+.GLOBAL wr_fs_else_3522.;
+wr_fs_else_3522.:
+.GLOBAL wr_fs_else_3521.;
+wr_fs_else_3521.:
       R10 = DM(0x2de0e8);
       R13 = 0x1;
       COMP(R10, R13);
-      IF NE JUMP 0xbf0ee7;                   // -> wr_fs_else_3496.
+      IF NE JUMP 0xbf0d43;                   // -> wr_fs_else_3524.
       R9 = DM(0x2e64a8);
       R9 = LSHIFT R9 BY 2;
       R13 = 0x200a7480;
@@ -42968,10 +42856,10 @@ wr_fs_else_3493.:
       I4 = R9;
       R10 = DM(0, I4);
       DM(-32, I4) = R10;
-.GLOBAL wr_fs_else_3496.;
-wr_fs_else_3496.:
-.GLOBAL wr_fs_else_3488.;
-wr_fs_else_3488.:
+.GLOBAL wr_fs_else_3524.;
+wr_fs_else_3524.:
+.GLOBAL wr_fs_else_3516.;
+wr_fs_else_3516.:
       DM(0x2de168) = R11;
       R10 = DM(0x2de0e8);
       R10 = LSHIFT R10 BY 24;
@@ -42988,22 +42876,22 @@ wr_fs_else_3488.:
       R11 = DM(0x2de118);
       R10 = R10 - R10;                  // 0
       COMP(R8, R11);
-      IF EQ JUMP 0xbf0f0f;                   // -> wr_fs_else_3497.
+      IF EQ JUMP 0xbf0d6b;                   // -> wr_fs_else_3525.
       R10 = 0x1;
-.GLOBAL wr_fs_else_3497.;
-wr_fs_else_3497.:
+.GLOBAL wr_fs_else_3525.;
+wr_fs_else_3525.:
       R11 = DM(0x25c4ac);
       R11 = LSHIFT R11 BY -16;
       R12 = DM(0x2e64a8);
       R13 = 0x1;
       R13 = LSHIFT R13 BY R12;
       R11 = R11 AND R13;
-      IF EQ JUMP 0xbf0f21;                   // -> wr_fs_else_3498.
+      IF EQ JUMP 0xbf0d7d;                   // -> wr_fs_else_3526.
       R10 = R10 - R10;                  // 0
-.GLOBAL wr_fs_else_3498.;
-wr_fs_else_3498.:
+.GLOBAL wr_fs_else_3526.;
+wr_fs_else_3526.:
       R10 = PASS R10;
-      IF EQ JUMP 0xbf0f78;                   // -> wr_fs_else_3499.
+      IF EQ JUMP 0xbf0dd4;                   // -> wr_fs_else_3527.
       // v0.53: back after a left-out block: a fade in over this block
       R9 = DM(0x2e64a8);
       R9 = LSHIFT R9 BY 2;
@@ -43012,7 +42900,7 @@ wr_fs_else_3498.:
       I4 = R10;
       R12 = DM(0, I4);
       R12 = PASS R12;
-      IF EQ JUMP 0xbf0f4a;                   // -> wr_fs_else_3500.
+      IF EQ JUMP 0xbf0da6;                   // -> wr_fs_else_3528.
       R10 = 0x200a7340;
       R10 = R10 + R9;
       I4 = R10;
@@ -43020,12 +42908,12 @@ wr_fs_else_3498.:
       R11 = DM(0x2de118);
       R10 = R11 - R10;
       R10 = PASS R10;
-      IF LE JUMP 0xbf0f4a;                   // -> wr_fs_else_3501.
+      IF LE JUMP 0xbf0da6;                   // -> wr_fs_else_3529.
       DM(0, I4) = R11;
-.GLOBAL wr_fs_else_3501.;
-wr_fs_else_3501.:
-.GLOBAL wr_fs_else_3500.;
-wr_fs_else_3500.:
+.GLOBAL wr_fs_else_3529.;
+wr_fs_else_3529.:
+.GLOBAL wr_fs_else_3528.;
+wr_fs_else_3528.:
       R9 = DM(0x2e64a8);
       R9 = LSHIFT R9 BY 2;
       R10 = 0x254a60;
@@ -43037,8 +42925,8 @@ wr_fs_else_3500.:
       F9 = PASS F12;                    // (j + 1) / 32
       R0 = 0x10;
       DM(0x2de014) = R0;
-.GLOBAL wr_fs_loop_3502.;
-wr_fs_loop_3502.:
+.GLOBAL wr_fs_loop_3530.;
+wr_fs_loop_3530.:
       R8 = DM(0, I4);
       F8 = F8 * F9;
       F9 = F9 + F12;
@@ -43050,25 +42938,25 @@ wr_fs_loop_3502.:
       R0 = DM(0x2de014);
       R0 = R0 - 1;
       DM(0x2de014) = R0;
-      IF NE JUMP 0xbf0f64;                   // -> wr_fs_loop_3502.
-.GLOBAL wr_fs_else_3499.;
-wr_fs_else_3499.:
+      IF NE JUMP 0xbf0dc0;                   // -> wr_fs_loop_3530.
+.GLOBAL wr_fs_else_3527.;
+wr_fs_else_3527.:
       R8 = DM(0x2de0e8);
       R9 = R9 - R9;                     // 0
       R10 = 0x3;
       COMP(R8, R10);
-      IF NE JUMP 0xbf0f84;                   // -> wr_fs_else_3503.
+      IF NE JUMP 0xbf0de0;                   // -> wr_fs_else_3531.
       R9 = 0x1;
-.GLOBAL wr_fs_else_3503.;
-wr_fs_else_3503.:
+.GLOBAL wr_fs_else_3531.;
+wr_fs_else_3531.:
       R10 = 0x5;
       COMP(R8, R10);
-      IF NE JUMP 0xbf0f8c;                   // -> wr_fs_else_3504.
+      IF NE JUMP 0xbf0de8;                   // -> wr_fs_else_3532.
       R9 = 0x1;
-.GLOBAL wr_fs_else_3504.;
-wr_fs_else_3504.:
+.GLOBAL wr_fs_else_3532.;
+wr_fs_else_3532.:
       R9 = PASS R9;
-      IF NE JUMP 0xbf0fc8;                   // -> wr_fs_else_3505.
+      IF NE JUMP 0xbf0e24;                   // -> wr_fs_else_3533.
       R9 = DM(0x2e64a8);
       R9 = LSHIFT R9 BY 2;
       R10 = 0x254a60;
@@ -43093,9 +42981,9 @@ wr_fs_else_3504.:
       I5 = R9;
       R8 = R8 - R8;                     // 0
       DM(0, I5) = R8;
-      JUMP 0xbf1019;                         // -> wr_fs_fi_3506.
-.GLOBAL wr_fs_else_3505.;
-wr_fs_else_3505.:
+      JUMP 0xbf0e75;                         // -> wr_fs_fi_3534.
+.GLOBAL wr_fs_else_3533.;
+wr_fs_else_3533.:
       R9 = DM(0x2e64a8);
       R9 = LSHIFT R9 BY 2;
       R10 = 0x254a60;
@@ -43122,14 +43010,14 @@ wr_fs_else_3505.:
       R13 = DM(0, I5);
       R13 = R13 + R12;
       COMP(R8, R11);
-      IF EQ JUMP 0xbf1001;                   // -> wr_fs_else_3507.
+      IF EQ JUMP 0xbf0e5d;                   // -> wr_fs_else_3535.
       R13 = 0x1;
-.GLOBAL wr_fs_else_3507.;
-wr_fs_else_3507.:
+.GLOBAL wr_fs_else_3535.;
+wr_fs_else_3535.:
       DM(0, I5) = R13;
       R12 = 0x40;
       COMP(R13, R12);
-      IF LT JUMP 0xbf1019;                   // -> wr_fs_else_3508.
+      IF LT JUMP 0xbf0e75;                   // -> wr_fs_else_3536.
       R9 = DM(0x2e64a8);
       R9 = LSHIFT R9 BY 2;
       R10 = 0x200a7280;
@@ -43137,34 +43025,34 @@ wr_fs_else_3507.:
       I5 = R9;
       R8 = R8 - R8;                     // 0
       DM(0, I5) = R8;
-.GLOBAL wr_fs_else_3508.;
-wr_fs_else_3508.:
-.GLOBAL wr_fs_fi_3506.;
-wr_fs_fi_3506.:
+.GLOBAL wr_fs_else_3536.;
+wr_fs_else_3536.:
+.GLOBAL wr_fs_fi_3534.;
+wr_fs_fi_3534.:
       JUMP (M14, I12);
 .GLOBAL wr_fs_sub_o_exp2.;
 wr_fs_sub_o_exp2.:
       F15 = PASS F0;
       R12 = -0x3d040000;                // -126.0
       COMP(F15, F12);
-      IF GE JUMP 0xbf1028;                   // -> wr_fs_else_3509.
+      IF GE JUMP 0xbf0e84;                   // -> wr_fs_else_3537.
       R15 = R15 - R15;                  // 0.0
-      JUMP 0xbf1065;                         // -> wr_fs_fi_3510.
-.GLOBAL wr_fs_else_3509.;
-wr_fs_else_3509.:
+      JUMP 0xbf0ec1;                         // -> wr_fs_fi_3538.
+.GLOBAL wr_fs_else_3537.;
+wr_fs_else_3537.:
       R12 = 0x42fe0000;                 // 127.0
       F15 = MIN(F15, F12);
       R13 = TRUNC F15;
       R12 = R12 - R12;                  // 0
       F14 = FLOAT R13 BY R12;
       COMP(F15, F14);
-      IF GE JUMP 0xbf103c;                   // -> wr_fs_else_3511.
+      IF GE JUMP 0xbf0e98;                   // -> wr_fs_else_3539.
       R12 = DM(52, I5);                 // 1.0
       F14 = F14 - F12;
       R12 = 0x1;
       R13 = R13 - R12;
-.GLOBAL wr_fs_else_3511.;
-wr_fs_else_3511.:
+.GLOBAL wr_fs_else_3539.;
+wr_fs_else_3539.:
       F15 = F15 - F14;
       R14 = 0x396566fb;                 // 0.00021877505059819669
       F14 = F14 * F15;
@@ -43189,8 +43077,8 @@ wr_fs_else_3511.:
       R13 = R13 + R12;
       R13 = LSHIFT R13 BY 23;
       F15 = F14 * F13;
-.GLOBAL wr_fs_fi_3510.;
-wr_fs_fi_3510.:
+.GLOBAL wr_fs_fi_3538.;
+wr_fs_fi_3538.:
       F0 = PASS F15;
       JUMP (M14, I12);
 .GLOBAL wr_fs_sub_obi.;
@@ -43221,10 +43109,10 @@ wr_fs_sub_fl.:
       R13 = R15 AND R14;
       R14 = 0x2edbe6ff;                 // 1.000000013351432e-10
       COMP(F13, F14);
-      IF GE JUMP 0xbf109a;                   // -> wr_fs_else_3512.
+      IF GE JUMP 0xbf0ef6;                   // -> wr_fs_else_3540.
       R15 = R15 - R15;                  // 0.0
-.GLOBAL wr_fs_else_3512.;
-wr_fs_else_3512.:
+.GLOBAL wr_fs_else_3540.;
+wr_fs_else_3540.:
       F0 = PASS F15;
       JUMP (M14, I12);
 .GLOBAL wr_fs_sub_exp2.;
@@ -43238,13 +43126,13 @@ wr_fs_sub_exp2.:
       R12 = R12 - R12;                  // 0
       F14 = FLOAT R13 BY R12;
       COMP(F15, F14);
-      IF GE JUMP 0xbf10b9;                   // -> wr_fs_else_3513.
+      IF GE JUMP 0xbf0f15;                   // -> wr_fs_else_3541.
       R12 = DM(52, I5);                 // 1.0
       F14 = F14 - F12;
       R12 = 0x1;
       R13 = R13 - R12;
-.GLOBAL wr_fs_else_3513.;
-wr_fs_else_3513.:
+.GLOBAL wr_fs_else_3541.;
+wr_fs_else_3541.:
       F15 = F15 - F14;
       R14 = 0x3af4bcb9;                 // 0.0018671966390684247
       F14 = F14 * F15;
@@ -43324,19 +43212,19 @@ wr_fs_sub_fdl.:
       R11 = DM(0x2de000);
       R10 = MAX(R10, R11);
       COMP(R8, R10);
-      IF LE JUMP 0xbf115d;                   // -> wr_fs_else_3514.
+      IF LE JUMP 0xbf0fb9;                   // -> wr_fs_else_3542.
       R0 = DM(976, I2);
       R0 = PASS R0;
-      IF NE JUMP 0xbf1158;                   // -> wr_fs_else_3515.
+      IF NE JUMP 0xbf0fb4;                   // -> wr_fs_else_3543.
       R13 = DM(0x2de160);
       R13 = R13 + 1;
       DM(0x2de160) = R13;
-.GLOBAL wr_fs_else_3515.;
-wr_fs_else_3515.:
+.GLOBAL wr_fs_else_3543.;
+wr_fs_else_3543.:
       R0 = 0x1;
       DM(976, I2) = R0;
-.GLOBAL wr_fs_else_3514.;
-wr_fs_else_3514.:
+.GLOBAL wr_fs_else_3542.;
+wr_fs_else_3542.:
       JUMP (M14, I12);
 .GLOBAL wr_fs_sub_vgauss.;
 wr_fs_sub_vgauss.:
@@ -43492,13 +43380,13 @@ wr_fs_sub_frac.:
       R12 = R12 - R12;                  // 0
       F14 = FLOAT R13 BY R12;
       COMP(F15, F14);
-      IF GE JUMP 0xbf1268;                   // -> wr_fs_else_3516.
+      IF GE JUMP 0xbf10c4;                   // -> wr_fs_else_3544.
       R12 = DM(52, I5);                 // 1.0
       F14 = F14 - F12;
       R12 = 0x1;
       R13 = R13 - R12;
-.GLOBAL wr_fs_else_3516.;
-wr_fs_else_3516.:
+.GLOBAL wr_fs_else_3544.;
+wr_fs_else_3544.:
       F15 = F15 - F14;
       F0 = PASS F15;
       JUMP (M14, I12);
@@ -43664,29 +43552,29 @@ wr_fs_sub_o_sint.:
       R13 = R13 - R13;                  // 0
       F13 = FLOAT R12 BY R13;
       COMP(F14, F13);
-      IF GE JUMP 0xbf1383;                   // -> wr_fs_else_3517.
+      IF GE JUMP 0xbf11df;                   // -> wr_fs_else_3545.
       R12 = DM(52, I5);                 // 1.0
       F13 = F13 - F12;
-.GLOBAL wr_fs_else_3517.;
-wr_fs_else_3517.:
+.GLOBAL wr_fs_else_3545.;
+wr_fs_else_3545.:
       F15 = F15 - F13;
       R12 = DM(62, I5);                 // 0.25
       COMP(F15, F12);
-      IF LE JUMP 0xbf1391;                   // -> wr_fs_else_3518.
+      IF LE JUMP 0xbf11ed;                   // -> wr_fs_else_3546.
       R12 = DM(54, I5);                 // 0.5
       F15 = F12 - F15;
-      JUMP 0xbf139d;                         // -> wr_fs_fi_3519.
-.GLOBAL wr_fs_else_3518.;
-wr_fs_else_3518.:
+      JUMP 0xbf11f9;                         // -> wr_fs_fi_3547.
+.GLOBAL wr_fs_else_3546.;
+wr_fs_else_3546.:
       R12 = -0x41800000;                // -0.25
       COMP(F15, F12);
-      IF GE JUMP 0xbf139d;                   // -> wr_fs_else_3520.
+      IF GE JUMP 0xbf11f9;                   // -> wr_fs_else_3548.
       R12 = -0x41000000;                // -0.5
       F15 = F12 - F15;
-.GLOBAL wr_fs_else_3520.;
-wr_fs_else_3520.:
-.GLOBAL wr_fs_fi_3519.;
-wr_fs_fi_3519.:
+.GLOBAL wr_fs_else_3548.;
+wr_fs_else_3548.:
+.GLOBAL wr_fs_fi_3547.;
+wr_fs_fi_3547.:
       R12 = 0x40c90fdb;                 // 6.2831854820251465
       F15 = F15 * F12;
       F14 = F15 * F15;
@@ -43734,11 +43622,11 @@ wr_fs_sub_o_sqrt.:
       F15 = PASS F0;
       R12 = R12 - R12;                  // 0.0
       COMP(F15, F12);
-      IF GT JUMP 0xbf13f0;                   // -> wr_fs_else_3521.
+      IF GT JUMP 0xbf124c;                   // -> wr_fs_else_3549.
       R15 = R15 - R15;                  // 0.0
-      JUMP 0xbf1460;                         // -> wr_fs_fi_3522.
-.GLOBAL wr_fs_else_3521.;
-wr_fs_else_3521.:
+      JUMP 0xbf12bc;                         // -> wr_fs_fi_3550.
+.GLOBAL wr_fs_else_3549.;
+wr_fs_else_3549.:
       DM(212, I5) = R15;
       R14 = LSHIFT R15 BY -1;
       R12 = 0x1fbd1df5;
@@ -43795,8 +43683,8 @@ wr_fs_else_3521.:
       R12 = DM(54, I5);                 // 0.5
       F14 = F12 * F13;
       F15 = PASS F14;
-.GLOBAL wr_fs_fi_3522.;
-wr_fs_fi_3522.:
+.GLOBAL wr_fs_fi_3550.;
+wr_fs_fi_3550.:
       F0 = PASS F15;
       JUMP (M14, I12);
 .GLOBAL wr_fs_sub_o_sinf.;
@@ -43810,11 +43698,11 @@ wr_fs_sub_o_sinf.:
       R13 = R13 - R13;                  // 0
       F13 = FLOAT R12 BY R13;
       COMP(F14, F13);
-      IF GE JUMP 0xbf147a;                   // -> wr_fs_else_3523.
+      IF GE JUMP 0xbf12d6;                   // -> wr_fs_else_3551.
       R12 = DM(52, I5);                 // 1.0
       F13 = F13 - F12;
-.GLOBAL wr_fs_else_3523.;
-wr_fs_else_3523.:
+.GLOBAL wr_fs_else_3551.;
+wr_fs_else_3551.:
       R12 = 0x40c90000;                 // 6.28125
       F14 = F13 * F12;
       F15 = F15 - F14;
@@ -43825,21 +43713,21 @@ wr_fs_else_3523.:
       F15 = F15 * F12;
       R12 = DM(62, I5);                 // 0.25
       COMP(F15, F12);
-      IF LE JUMP 0xbf1497;                   // -> wr_fs_else_3524.
+      IF LE JUMP 0xbf12f3;                   // -> wr_fs_else_3552.
       R12 = DM(54, I5);                 // 0.5
       F15 = F12 - F15;
-      JUMP 0xbf14a3;                         // -> wr_fs_fi_3525.
-.GLOBAL wr_fs_else_3524.;
-wr_fs_else_3524.:
+      JUMP 0xbf12ff;                         // -> wr_fs_fi_3553.
+.GLOBAL wr_fs_else_3552.;
+wr_fs_else_3552.:
       R12 = -0x41800000;                // -0.25
       COMP(F15, F12);
-      IF GE JUMP 0xbf14a3;                   // -> wr_fs_else_3526.
+      IF GE JUMP 0xbf12ff;                   // -> wr_fs_else_3554.
       R12 = -0x41000000;                // -0.5
       F15 = F12 - F15;
-.GLOBAL wr_fs_else_3526.;
-wr_fs_else_3526.:
-.GLOBAL wr_fs_fi_3525.;
-wr_fs_fi_3525.:
+.GLOBAL wr_fs_else_3554.;
+wr_fs_else_3554.:
+.GLOBAL wr_fs_fi_3553.;
+wr_fs_fi_3553.:
       R12 = 0x40c90fdb;                 // 6.2831854820251465
       F15 = F15 * F12;
       F14 = F15 * F15;
@@ -43908,11 +43796,11 @@ wr_fs_sub_s_log2.:
       F15 = PASS F0;
       R12 = R12 - R12;                  // 0.0
       COMP(F15, F12);
-      IF GT JUMP 0xbf151b;                   // -> wr_fs_else_3527.
+      IF GT JUMP 0xbf1377;                   // -> wr_fs_else_3555.
       R15 = -0x3d040000;                // -126.0
-      JUMP 0xbf1576;                         // -> wr_fs_fi_3528.
-.GLOBAL wr_fs_else_3527.;
-wr_fs_else_3527.:
+      JUMP 0xbf13d2;                         // -> wr_fs_fi_3556.
+.GLOBAL wr_fs_else_3555.;
+wr_fs_else_3555.:
       R14 = LSHIFT R15 BY -23;
       R13 = 0xff;
       R14 = R14 AND R13;
@@ -43962,8 +43850,8 @@ wr_fs_else_3527.:
       F15 = F12 * F15;
       R14 = DM(269, I5);
       F15 = F14 + F15;
-.GLOBAL wr_fs_fi_3528.;
-wr_fs_fi_3528.:
+.GLOBAL wr_fs_fi_3556.;
+wr_fs_fi_3556.:
       F0 = PASS F15;
       JUMP (M14, I12);
 .GLOBAL wr_fs_sub_sb2.;
@@ -44008,6 +43896,21 @@ wr_fs_sub_lnz.:
       R12 = -0x18;
       F15 = FLOAT R15 BY R12;
       F0 = PASS F15;
+      JUMP (M14, I12);
+.GLOBAL wr_fs_sub_l_sinit.;
+wr_fs_sub_l_sinit.:
+      R0 = 0x2e69a0;
+      DM(227, I5) = R0;
+      R0 = DM(261, I5);
+      DM(263, I5) = R0;
+      R0 = R0 - R0;                     // 0
+      DM(158, I5) = R0;
+      R0 = 0x20;
+      DM(129, I5) = R0;
+      R12 = DM(227, I5);
+      I4 = R12;
+      R12 = DM(263, I5);
+      I0 = R12;
       JUMP (M14, I12);
 .GLOBAL wr_fs_sub_lrg.;
 wr_fs_sub_lrg.:
