@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-20T05:11:30+00:00",
+ "updated": "2026-12-20T05:13:46+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t4, source 306447c).",
  "gates": [
   {
    "label": "v0.62-t4 \u00b7 full gate (laptop)",
-   "done": 63,
+   "done": 64,
    "total": 75,
-   "frac": 0.84,
-   "status": "running: sharc_memmap",
+   "frac": 0.853,
+   "status": "running: waverider_menu",
    "state": "run",
    "last": [
-    "THRES on both processors (coupled): 2/2 checks: on the ColdFire and the DSP together, a -34 dB tone on ",
     "R.STRT PLAY: a take starts at the PLAY press, on both processors (coupled): on the ColdFire and the DSP",
     "FLEX: a recorder trig's take played by a note, on both processors (coupled): on the ColdFire and the DS",
-    "FLEX buffers played by a ONESHOT track, on both processors (coupled): on the ColdFire and the DSP toget"
+    "FLEX buffers played by a ONESHOT track, on both processors (coupled): on the ColdFire and the DSP toget",
+    "FLEX: a take plays back on the step, the sequencer's own notes, on both processors (coupled): on the Co"
    ],
-   "log_written": "23:48"
+   "log_written": "00:12"
   }
  ]
 }
