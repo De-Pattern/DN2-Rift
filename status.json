@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20T04:02:53+00:00",
+ "updated": "2026-12-20T04:05:04+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t4, source 306447c).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "R.STRT PLAY: a take starts at the PLAY press, on both processors (coupled): on the ColdFire and the DSP",
     "FLEX: a recorder trig's take played by a note, on both processors (coupled): on the ColdFire and the DS"
    ],
-   "log_written": "22:57"
+   "log_written": "23:05"
   }
  ]
 }
