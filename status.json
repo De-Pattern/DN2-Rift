@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-20T10:58:32+00:00",
+ "updated": "2026-12-20T11:00:43+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t4, source 52d5733).",
  "gates": [
   {
    "label": "v0.62-t4 \u00b7 full gate (laptop)",
-   "done": 75,
+   "done": 80,
    "total": 75,
    "frac": 1.0,
    "status": "running: boot_engine",
    "state": "run",
    "last": [
-    "sample link (ColdFire): save, fast (a lost packet resent); every byte loaded and saved; the frame's rou",
-    "per-project pools (ColdFire): per-project pools: LOAD / NEW / SAVE AS through the OS's own code, each p",
-    "ERASE MOD DATA (ColdFire): ERASE MOD DATA: NO at each question and LEFT erase nothing; three YES: 20458",
-    "RIFT SETTINGS: the GUARD (ColdFire): RIFT SETTINGS: +DRIVE, RIGHT, DOWN, YES, and [-]+[+]; the GUARD SA"
+    "boot from reset: booted and drew its UI, no fault [reused: no input changed]",
+    "boot from reset, the mod's RAM full of garbage: booted and drew its UI, no fault, with the mod's RAM (0",
+    "UI fuzz, two seeds, the audio interrupt at its real rate (ColdFire): 3/3 runs pass (the arp scenario an",
+    "sample link, dead link (ColdFire): dead (nothing gets through): the RAM check gives up after four secon"
    ],
-   "log_written": "05:53"
+   "log_written": "05:59"
   }
  ]
 }
