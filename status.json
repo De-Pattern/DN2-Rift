@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-20T11:16:37+00:00",
+ "updated": "2026-12-20T11:18:51+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t4, source 52d5733).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 80,
    "total": 75,
    "frac": 1.0,
-   "status": "running: boot_engine",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "boot from reset: booted and drew its UI, no fault [reused: no input changed]",
@@ -15,7 +15,7 @@
     "UI fuzz, two seeds, the audio interrupt at its real rate (ColdFire): 3/3 runs pass (the arp scenario an",
     "sample link, dead link (ColdFire): dead (nothing gets through): the RAM check gives up after four secon"
    ],
-   "log_written": "05:59"
+   "log_written": "06:16"
   }
  ]
 }
