@@ -1912,19 +1912,21 @@ before 0.62-t7's notes are written.**
   builds): on RIFT a type at or above FASCIA's reads `SMP_ENGINE_SLOT` whether or not its program is in the build
   (the table's words for 21, 23, 24: 0 to 5). Type 21 then costs 549 instructions a block over MIDI; FM Tone and
   FASCIA tracks unchanged to the instruction; the saved-project frame silent with FASCIA's peak as on the tip; a
-  FASCIA track changed to 21 mid-note reads exactly as a change to MIDI. Not run on it: `ligoff`, `stock`, `map`,
-  the unit tests, the memmap, the ColdFire.
+  FASCIA track changed to 21 mid-note reads exactly as a change to MIDI; the gate's own `ligoff` step PASSes on it
+  (129 s). Not run on it: `stock`, `map`, the unit tests, the memmap, the ColdFire.
 - **A scene that can fail** for `ligoff`: the DSP record's machine word (+0x1b4) of a type-21 track reads
   `SMP_ENGINE_SLOT`; or the run's instructions with the type-21 tracks within 1,000 a block and a track of the
   same run with them on MIDI.
 - **F100 at LOOSE and OFF** (`535afcba`, report 48's scene): the step into the trig's block is 0.511 (STRATA) and
   0.304 (FASCIA) on both, as on SAFE: OFF is no workaround. **Trial U** on `535afcba`: 0.000 on SAFE, LOOSE and OFF
-  (STRATA), LOOSE and OFF (FASCIA); it applies unchanged and is 136,086 of 162,560 bytes there.
+  (STRATA), LOOSE and OFF (FASCIA); it applies unchanged and is 136,086 of 162,560 bytes there. The runner's `fretrig` and `strata` steps
+  PASS on it. One pattern-only scene tried (a kick and a retriggered vibraphone on one step, ENTRY 140,000 to
+  160,000): the vibraphone is never left out, no step; F100 still rests on a forced burst.
 - The hostile-player bench runs at K 1 with the frame free: no voice is ever left out, so F99's bands, F100 and
   F101 are outside its seeds. The same sessions at K 1.28, TAIL 348,000 and ENTRY 150,000 to 222,000, judged by
   `musical_check.py`, would reach them.
 - **Q1.** F102: V (silent, as written), or FM Tone kept and the notes saying so?
-- **Q2.** If V: do you want its steps run here (`ligoff`, `stock`, `map`), or is that the laptop's?
+- **Q2.** If V: do you want `stock` and `map` run on it here, or is that the laptop's?
 - Still open from report 48: its Q1 (U or the engines' form), Q2 (F101's two changes), Q3 (moot while LIGATURE is
   out).
 - Tools: new `scripts/audit_ligoff.py` (`--frame lig|stock|both|step|steplig|change`); rows in

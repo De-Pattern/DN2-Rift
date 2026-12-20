@@ -1,0 +1,12 @@
+    steal KICK + 03_vibraphone fstrikes [[1, 34]] bump [] poke [] K 1.28 TAIL 348000 GUARD SAFE ENTRY 140000:
+      track 0 KICK    ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh  late [0, 0, 0]  stolen at []
+      track 1 FASCIA  ...hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh  heard 41 first 3 last 43 holes 0  stolen at [2]
+      worst end 264385 (P - TAIL 318667: -54282)  KILLS 0 SKIPS 2
+    steal KICK + 03_vibraphone fstrikes [[1, 34]] bump [] poke [] K 1.28 TAIL 348000 GUARD SAFE ENTRY 150000:
+      track 0 KICK    ...hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh  late [1, 1, 0]  stolen at []
+      track 1 FASCIA  ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh  heard 42 first 2 last 43 holes 0  stolen at []
+      worst end 274006 (P - TAIL 318667: -44661)  KILLS 0 SKIPS 3
+    steal KICK + 03_vibraphone fstrikes [[1, 34]] bump [] poke [] K 1.28 TAIL 348000 GUARD SAFE ENTRY 160000:
+      track 0 KICK    ....hhhhhhhhhhhhhhh.hhhhhhhhhhhhhhhhhhhhhhhh  late [2, 2, 0]  stolen at []
+      track 1 FASCIA  ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh  heard 42 first 2 last 43 holes 0  stolen at []
+      worst end 275384 (P - TAIL 318667: -43283)  KILLS 0 SKIPS 7

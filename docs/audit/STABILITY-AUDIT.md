@@ -10143,10 +10143,12 @@ Measured on it (frame free; the GUARD setting changes nothing there):
   to 12, 0.00001 on block 13; no stale block replayed). On the tip the type-21 rows differ from MIDI's from block 9
   on (0.00212 to 0.00174, then exactly 0 from block 13): a second sign that another engine has the slot there.
 
-Not run on it: the gate's `ligoff` step itself, `stock`, `map`, the unit tests (`test_waverider_dsp` and
+- The gate's own `ligoff` step on V: **PASS**, every check (the type-21 tracks peak 0, FASCIA equal to its model
+  on 40 voice-blocks and bit for bit as alone; 129 s).
+
+Not run on it: `stock`, `map`, the unit tests (`test_waverider_dsp` and
 `test_fascia_coldfire` pin the entries for 0 to 5, the Monomachine's and FASCIA's, none of the three that change),
-the memmap, and anything on the ColdFire. `ligoff`'s own harness "still models a type-21 track as LIGATURE": its
-model side may need the type left out.
+the memmap, and anything on the ColdFire.
 
 The other way to close F102 is to keep FM Tone and say so: the notes then read "a saved LIGATURE track plays as an
 FM Tone track until you pick another machine". That is a choice of wording and of what a tester hears, not of
@@ -10172,8 +10174,15 @@ block after the trig is the tip's on all five rows (STRATA silent as its strike 
 
 U's size on this tree: `fascia.asm` 135,938 to **136,086 of 162,560** bytes (26,474 free).
 
-The runner's `fretrig` and `strata` steps on U were started at the end of the pass: see the LOG row for whether
-they finished.
+The runner's `fretrig` and `strata` steps on U (`535afcba` + the diff, assembled): **both PASS** (`fretrig` SAFE
+and OFF, every note starts; `strata` every case bit-exact to the model, 764 s). Not run on U: `contour`, `fascia`,
+`fkeep`, `fcut`, `jorgan`, `lsoak`.
+
+**A pattern-only scene tried, and it is not a reproduction** (GUARD SAFE, `535afcba`, `audit_steal_held.py`: a
+JUNCTION KICK every 16 blocks, a vibraphone on a second track struck on block 1 and again on block 34 with the
+third kick; ENTRY 140,000, 150,000, 160,000; `docs/audit/data/r49_same_step_rows.txt`): the vibraphone is never
+left out (0 holes on all three; the kick is the one that waits, 1 or 2 blocks late from 150,000), so no step.
+Every F100 row still rests on a forced burst.
 
 ## 4. The other new commits
 
@@ -10199,7 +10208,7 @@ they finished.
 - **My own slips this pass:** my first two scenes took a silent FM Tone control for proof that the scene was
   wrong and cost two runs before I went to the runner's own stock scene and counted instructions instead. The
   first run was stopped by me (my own process) after five of twelve cells.
-- **Not done:** the gate's steps on V; a pattern-only reproduction of F100; F101's fix built; report 47's open
+- **Not done:** `stock` and `map` on V; a pattern-only reproduction of F100 (one scene tried, section 3); F101's fix built; report 47's open
   list (trial T's steps, step 2 assembled, STRATA over a held voice at the edge); direction 4.
 - Findings F1 to F99 decided; F100, F101 and F102 open (backlog 3).
 - **Next pass:** whatever answers this (V's steps if wanted; U's remaining steps; F101's fix built). Then a
