@@ -42,7 +42,39 @@ def fixture_f98() -> list[tuple[str, bool, list]]:
     return out
 
 
-FIXTURES = [fixture_f98]
+def strata_retrigger(fade: bool, blocks: int = 60, at: int = 10, alone: str = "") -> np.ndarray:
+    """F96: a STRATA note (block 1) retriggered while it rings (block AT), the runner's defaults with COHE 40, DENS 110.
+    ALONE "first": the first note only; "second": the second note only, from a fresh voice at AT + 1 (the owner's
+    policy: the old note fades for one block, the new one starts on the next)"""
+    from dnfw.strata import live as LV, bench as SB
+    keep = LV.RETRIG_FADE
+    LV.RETRIG_FADE = fade
+    try:
+        v = LV.Voice(0)
+        from dnfw.fascia import bench as FB
+        kn = SB.live_knobs(list(SB.knobs_seen(SB.knobs_words(SB.panel_knobs(COHE=40, DENS=110)))))
+        note = FB.note_seen(55.0)
+        trigs = {"": (1, at), "first": (1,), "second": (at + 1,)}[alone]
+        return np.concatenate([v.block(kn, note, b in trigs, 127) for b in range(blocks)]).astype(np.float64)
+    finally:
+        LV.RETRIG_FADE = keep
+
+
+def fixture_f96() -> list[tuple[str, bool, list]]:
+    at = 10
+    s1, s2 = strata_retrigger(True, alone="first"), strata_retrigger(True, alone="second")
+    ref = s1 + s2
+    ev = [{"at": 1 * BLOCK, "end": len(ref), "name": "STRATA first note", "solo": s1, "mark": ("stolen", at * BLOCK)},
+          {"at": (at + 1) * BLOCK, "end": len(ref), "name": "STRATA retrigger", "solo": s2}]
+    out = []
+    for name, x, want_fail in (("cut dead (RETRIG_FADE off)", strata_retrigger(False), True),
+                               ("faded (RETRIG_FADE on)", strata_retrigger(True), False)):
+        f = MC.check(x, ref, ev)
+        out.append((f"F96 {name}", bool(f) == want_fail, f))
+    return out
+
+
+FIXTURES = [fixture_f98, fixture_f96]
 
 if __name__ == "__main__":
     good = True
