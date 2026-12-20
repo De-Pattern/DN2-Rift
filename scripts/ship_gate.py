@@ -423,6 +423,11 @@ def main() -> int:
                    help="run just these steps (--list), each recorded in the reuse cache as a full run "
                         "would; never a gate pass, never the build's .gate.json")
     p.add_argument("--list", action="store_true", help="print the steps' names, in the full run's order")
+    # 2026-12-20 (the owner: the laptop is RIFT's alone, use the whole machine): the SHARC runner's parts several at a
+    # time (each in its own process, its own reuse record and log; a part that fails stops new ones from starting).
+    # 1: v0.28..0.62-t5's one part after another. The verdict is the same: every part, in gate_sharc.parts()' order
+    p.add_argument("--sharc-jobs", type=int, default=int(os.environ.get("DNFW_SHARC_JOBS", max(1, min((os.cpu_count() or 2) // 2, 8)))),
+                   help="SHARC runner parts at once (default: half the cores, at most 8; DNFW_SHARC_JOBS)")
     a = p.parse_args()
     a.sharc_py = a.pypy if a.pypy and os.path.isfile(a.pypy) else sys.executable
     a.coupled_py = a.pypy if a.pypy and os.path.isfile(a.pypy) else a.venv
@@ -617,19 +622,54 @@ def main() -> int:
             def sharc_thread():
                 # v0.28: in parts (gate_sharc.parts: together the runner's default steps), each
                 # cached on its own; the verdict is every part's
-                try:
-                    for steps in sharc_want:
-                        cmd = gate_sharc.command(a.stock, a.digikit_sharc, steps, "part_" + "_".join(steps),
-                                                 python=a.sharc_py)
+                def one_part(steps):
+                    cmd = gate_sharc.command(a.stock, a.digikit_sharc, steps, "part_" + "_".join(steps),
+                                             python=a.sharc_py)
 
-                        def body(tdir, cmd=cmd, steps=steps):
-                            rc, out = run(f"sharc_m5_{'_'.join(steps)}", cmd, logs, trace=tdir)
-                            return gate_sharc.verdict(rc, out)
-                        ok, detail = cached(f"SHARC runner: {','.join(steps)}", [cmd], body, own=gate_sharc.OWN)
-                        sharc_box.append((ok, f"{','.join(steps)}: {detail}"))
-                        print(f"  (SHARC runner, {','.join(steps)}: {'PASS' if ok else 'FAIL'})", flush=True)
-                        if not ok:
-                            break
+                    def body(tdir, cmd=cmd, steps=steps):
+                        rc, out = run(f"sharc_m5_{'_'.join(steps)}", cmd, logs, trace=tdir)
+                        return gate_sharc.verdict(rc, out)
+                    ok, detail = cached(f"SHARC runner: {','.join(steps)}", [cmd], body, own=gate_sharc.OWN)
+                    print(f"  (SHARC runner, {','.join(steps)}: {'PASS' if ok else 'FAIL'})", flush=True)
+                    return ok, f"{','.join(steps)}: {detail}"
+                try:
+                    if a.sharc_jobs <= 1:
+                        for steps in sharc_want:
+                            ok, d = one_part(steps)
+                            sharc_box.append((ok, d))
+                            if not ok:
+                                break
+                    else:
+                        # (2026-12-20) several parts at once; a failure stops parts not yet started. sharc_box gets each
+                        # result as it ends (sharc_failed's early stop reads it), then is put back in the parts' order
+                        # up to the first part that did not run, as the one-at-a-time loop leaves it
+                        import concurrent.futures as _cf  # noqa: PLC0415
+                        stop = threading.Event()
+                        got: dict = {}
+
+                        def job(k, steps):
+                            if stop.is_set():
+                                return
+                            try:
+                                ok, d = one_part(steps)
+                            except Exception as e:      # noqa: BLE001
+                                ok, d = False, f"{','.join(steps)}: the runner did not run: {e}"
+                            got[k] = (ok, d)
+                            sharc_box.append((ok, d))
+                            if not ok:
+                                stop.set()
+                        with _cf.ThreadPoolExecutor(max_workers=a.sharc_jobs) as ex:
+                            for f in [ex.submit(job, k, st) for k, st in enumerate(sharc_want)]:
+                                f.result()
+                        ordered = []
+                        for k in range(len(sharc_want)):
+                            if k not in got:
+                                break
+                            ordered.append(got[k])
+                        bad = [r for r in got.values() if not r[0]]
+                        if bad and all(r[0] for r in ordered):
+                            ordered.append(bad[0])          # a failure past the first gap still fails the step
+                        sharc_box[:] = ordered
                 except Exception as e:          # noqa: BLE001
                     sharc_box.append((False, f"the runner did not run: {e}"))
         else:
