@@ -4638,6 +4638,32 @@ def step_silt(init, sound, machines) -> dict:
         print(f"    silt TUNE negative control: {'ok' if lb_t > 0 else 'FAIL'} ({lb_t} blocks told apart)", flush=True)
         if not lb_t > 0:
             bad.append("tune control")
+    # 2026-12-20 (the auditor's F98, report 44): a short note (16 blocks, 10.7 ms) on SILT's material, BOW, released
+    # before its output passed -80 dBFS: with live.SEED_LVL the follower starts at 1.0, so it rings and is heard (the
+    # model: from block 113); the control, the model with the seed off, rests it at the note-off unheard
+    if SLV2.LONG_TAIL and SLV2.SEED_LVL:
+        n_sh = 130
+        bw = SB.panel_knobs(MAT="SILT", GEST="BOW")
+        rr = run_blocks(init, lambda b: sl_frame(sound, machines, {0: (bw, 55.0, 110)}, trig=(0,) if b == 1 else (),
+                                                 offs=(0,) if b == 40 else ()), n_sh)
+        judge("a 10.7 ms note on SILT, BOW: heard after its note-off (F98)", rr,
+              sl_live(lambda b: bw, {1: 55.0}, n_sh, 0, offs=(40,), vel=110))
+        got_sh = fsc_bits(rr, 0)
+        pk_sh = max((float(np.max(np.abs(np.array(g, np.uint32).view(np.float32)))) for g in got_sh[40:] if g is not None),
+                    default=0.0)
+        SLV2.SEED_LVL = False
+        try:
+            want0 = sl_live(lambda b: bw, {1: 55.0}, n_sh, 0, offs=(40,), vel=110)
+        finally:
+            SLV2.SEED_LVL = True
+        pk0 = float(max(np.max(np.abs(w)) for w in want0[40:]))
+        ok_sh = pk_sh > 1e-3 and pk0 < 1e-4
+        res["F98: the short note heard; seed off, silent"] = {"ok": ok_sh, "dsp_peak_after_off": pk_sh,
+                                                             "model_seed_off_peak": pk0}
+        print(f"    silt F98 short note: {'ok' if ok_sh else 'FAIL'} (DSP peak after the note-off {pk_sh:.4g}; "
+              f"seed off {pk0:.3g})", flush=True)
+        if not ok_sh:
+            bad.append("F98 short note")
     skin = SB.panel_knobs(MAT="SKIN", GEST="STACC", SNAP=104, VISC=28)
     grains = SB.panel_knobs(MAT="SILT", MODE="SWARM", GEST="FRACT", DENS=64, COHE=100)
     rr = run_blocks(init, lambda b: sl_frame(sound, machines, {0: (skin, 60.0, 100), 1: (grains, 43.0, 100)},

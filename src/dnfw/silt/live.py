@@ -62,6 +62,8 @@ LONG_TAIL = True
 REL_LONG = F(1.0 - np.exp(-1.0 / (1.5 * 48000.0)))     # the 1.5 s fade after the note-off
 LVL_FALL = F(0.999)                                    # the follower's fall a sample (25 Hz's half period: -4 dB)
 REST_LVL = F(1e-8)                                     # (-80 dBFS)^2
+SEED_LVL = True                 # the auditor's F98 (report 44, trial M): the follower starts at 1.0 at each note, so no
+                                # note rests before 0.38 s (one under -80 dBFS at its note-off rested at once, unheard)
 # 2026-12-19 (same handoff): TUNE as a modulation destination. WaveTone's TUNE (record 238, frame slot 25: what the
 # sample machines read), unused by SILT's pages, named TUNE in its LFO list: 0x4000 is 0, its low byte 1/256 of a
 # semitone, -60..+60 as stock's; added to the block's pitch (the filaments' too). False: as before
@@ -265,6 +267,8 @@ class Voice:
             return
         s.f0 = F(440.0) * exp2((F(note) - F(69.0)) * F(1.0 / 12.0))
         s.vel = F(vel); s.gate = 1; s.rest = False
+        if LONG_TAIL and SEED_LVL:
+            s.lvl = F(1.0)
         s.t_note = F(0.0); s.strike = F(1.0); s.burst = F(0.0); s.vib_env = F(0.0)
         s.gl_amt = F(0.0)
         s.L4 = [int(P[24 + c]) for c in range(8)]

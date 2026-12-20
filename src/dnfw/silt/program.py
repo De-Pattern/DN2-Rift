@@ -730,6 +730,8 @@ class SG(OP.OG):
         self.set(V("vel"), c("s_vel"))
         self.iset(V("gate"), 1)
         self.iset(V("rest"), 0)
+        if LV.LONG_TAIL and LV.SEED_LVL:
+            self.set(V("lvl"), k(1.0))     # F98: the follower seeded at the note (live.SEED_LVL)
         self.fz(V("t_note"))
         self.set(V("strike"), k(1.0))
         self.fz(V("burst"))
