@@ -25,8 +25,9 @@ LIMIT = 162_560                  # the shared span's room (bytes; gen_fascia_asm
 CALL_COST = 3                    # instructions a call site costs (the return address, the jump) beside the helper's return
 
 HEAD = re.compile(r"^(wr_fs_(?:rt|sub)_[A-Za-z0-9_]+|wr_fsc|wr_fs_(?:organ|silt|lig|res|ctr|spl|stra|cnt|chr|jn|jun|smp|fsc)_\d+)\.:")
-ENGINE = (("rt_o_", "ORGAN"), ("rt_s_", "SILT"), ("rt_l_", "LIGATURE"), ("rt_j", "JUNCTION"), ("rt_c_", "CONTOUR"),
-          ("rt_p_", "SPALL"), ("rt_t_", "STRATA"), ("rt_r_", "CONTACT"), ("rt_h_", "CHORUS"),
+ENGINE = (("rt_o_", "ORGAN"), ("rt_st_", "STRATA"), ("rt_sp_", "SPALL"), ("rt_svf_", "FASCIA / the walk"),
+          ("rt_s_", "SILT"), ("rt_l_", "LIGATURE"), ("rt_j_", "JUNCTION"), ("rt_ch_", "CHORUS"), ("rt_cn_", "CONTACT"),
+          ("rt_c_", "CONTOUR"),
           ("organ_", "ORGAN"), ("silt_", "SILT"), ("lig_", "LIGATURE"), ("ctr_", "CONTOUR"), ("spl_", "SPALL"),
           ("stra_", "STRATA"), ("cnt_", "CONTACT"), ("chr_", "CHORUS"), ("res_", "JUNCTION"), ("sub_", "shared helpers"))
 

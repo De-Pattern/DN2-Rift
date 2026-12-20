@@ -466,57 +466,57 @@
   "wr_fs_rt_st_on": {
    "bytes": 1230,
    "instructions": 270,
-   "engine": "FASCIA / the walk"
+   "engine": "STRATA"
   },
   "wr_fs_rt_st_render": {
    "bytes": 4492,
    "instructions": 997,
-   "engine": "FASCIA / the walk"
+   "engine": "STRATA"
   },
   "wr_fs_rt_st_tick": {
    "bytes": 1546,
    "instructions": 383,
-   "engine": "FASCIA / the walk"
+   "engine": "STRATA"
   },
   "wr_fs_rt_st_sat": {
    "bytes": 180,
    "instructions": 35,
-   "engine": "FASCIA / the walk"
+   "engine": "STRATA"
   },
   "wr_fs_rt_sp_render": {
    "bytes": 1566,
    "instructions": 334,
-   "engine": "FASCIA / the walk"
+   "engine": "SPALL"
   },
   "wr_fs_rt_sp_tick": {
    "bytes": 960,
    "instructions": 219,
-   "engine": "FASCIA / the walk"
+   "engine": "SPALL"
   },
   "wr_fs_rt_sp_event": {
    "bytes": 124,
    "instructions": 30,
-   "engine": "FASCIA / the walk"
+   "engine": "SPALL"
   },
   "wr_fs_rt_sp_tonal": {
    "bytes": 1404,
    "instructions": 305,
-   "engine": "FASCIA / the walk"
+   "engine": "SPALL"
   },
   "wr_fs_rt_cn_render": {
    "bytes": 796,
    "instructions": 179,
-   "engine": "FASCIA / the walk"
+   "engine": "CONTACT"
   },
   "wr_fs_rt_ch_render": {
    "bytes": 1264,
    "instructions": 281,
-   "engine": "FASCIA / the walk"
+   "engine": "CHORUS"
   },
   "wr_fs_rt_ch_block": {
    "bytes": 1006,
    "instructions": 238,
-   "engine": "FASCIA / the walk"
+   "engine": "CHORUS"
   },
   "wr_fs_sub_half": {
    "bytes": 48,
@@ -715,16 +715,16 @@
   }
  },
  "engines": {
-  "FASCIA / the walk": 51812,
+  "FASCIA / the walk": 37244,
   "SILT": 31606,
   "LIGATURE": 26004,
   "JUNCTION": 21304,
   "ORGAN": 13358,
+  "STRATA": 8266,
   "shared helpers": 5952,
+  "CHORUS": 5850,
+  "SPALL": 5084,
   "CONTOUR": 4406,
-  "CHORUS": 3580,
-  "CONTACT": 1754,
-  "SPALL": 1030,
-  "STRATA": 818
+  "CONTACT": 2550
  }
 }
