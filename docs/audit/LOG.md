@@ -20,6 +20,12 @@ in its LOG row.
    independently. As each lands in RIFT, note in the report how RIFT's approach compares with DN2 mk2's (what was
    built, how long the soak, what it caught, the cost in cycles and DSP room) so QA's comparison has RIFT's side.
 
+## 2026-12-20
+
+| time (ET) | commit | what | why | what it changes |
+|---|---|---|---|---|
+| 05:40 on | this one | **A firing at about 05:35 ET, no message. Pass started.** The last row was "stopped" (2026-12-19, the 19:47 pass): no overlap. New since `60b8a3b4`: `52d57336` on `perf/engines` (memmap documents only; 0.62-t4's gate requested again on it). Backlog 6 (F94 to F99). This row is replaced by the pass's own at its end | the one-session rule | nothing yet |
+
 ## 2026-12-19
 
 | time (ET) | commit | what | why | what it changes |
