@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T10:45:23+00:00",
+ "updated": "2026-12-21T10:47:32+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t8, source 7b04ec1).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "FLEX buffers in every sample machine's SAMP (ColdFire): SAMP past 127 to the FLEX buffers B1..B8 by the",
     "recorder screen (ColdFire): FUNC+VOICE opens it, knob A moves SRC four detents a choice (3: none, 12: t"
    ],
-   "log_written": "05:44"
+   "log_written": "05:45"
   }
  ]
 }
