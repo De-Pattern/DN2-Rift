@@ -36,18 +36,21 @@ def record(stock, rid):
 def test_the_panel_is_the_models():
     from dnfw.fascia import model as M
     assert F.PAGES == M.PAGES and F.CHOICES == M.CHOICES and F.DEFAULTS == M.DEFAULTS
-    assert len(F.CONTROLS) == 32 and set(F.CONTROLS) == set(M.DEFAULTS) == set(F.SLOTS)
+    assert len(F.CONTROLS) == 32 and set(F.CONTROLS) == set(M.DEFAULTS) == set(F.OWN_SLOTS)
     assert set(F.LONG_NAMES) == set(F.CONTROLS)
 
 
 def test_each_control_on_its_own_stock_record(stock):
-    rids = [F.SLOTS[c][0] for c in F.CONTROLS]
-    slots = [F.SLOTS[c][1] for c in F.CONTROLS]
+    rids = [F.OWN_SLOTS[c][0] for c in F.CONTROLS]
+    slots = [F.OWN_SLOTS[c][1] for c in F.CONTROLS]
     assert len(set(rids)) == 32 and len(set(slots)) == 32
     for c in F.CONTROLS:
-        rid, slot, lo, top = F.SLOTS[c]
+        rid, slot, lo, top = F.OWN_SLOTS[c]
         page, rslot, rmin, rmax, _df, cc, mask = record(stock, rid)
         assert rslot == slot, c                            # the record's own slot
+        if F.STOCK_TUNE and c == "TUNE":                    # stock's TUNE, whole: its range, its 0, its LFO, its CC
+            assert (rmin, rmax, _df) == (F.TUNE_LO, F.TUNE_HI, F.TUNE_ZERO) and mask and cc == F.CC[c] and page == 1
+            continue
         assert (rmin >> 8, (rmax >> 8) - (rmin >> 8)) == (lo, top), c
         assert (mask == 0) == (c in F.NO_LFO), f"{c}: LFO destination {mask != 0}"   # RIFT: three are not
         assert cc == F.CC.get(c), c                         # a CC exactly where the record has one
@@ -124,7 +127,7 @@ def test_header_kinds_names_and_tables():
     assert "#define WR_NAMED_LO 208" in hdr and "#define WR_NAMED_HI 262" in hdr
     named = P.fsc_named()
     for c in F.CONTROLS:
-        assert named[F.SLOTS[c][0]] == (F.LONG_NAMES[c], c)
+        assert named[F.OWN_SLOTS[c][0]] == (F.LONG_NAMES[c], c)
     for r in F.UNUSED_RECORDS:
         assert named[r] == ("Unused", "-")
     assert "static const unsigned short fsc_rid[FSC_N] = {239, 243, 241," in hdr
@@ -147,7 +150,7 @@ def test_dsp_silent_hook_and_lookup():
 
 def test_slides_rows():
     from dnfw import slides as SL
-    assert set(SL.FASCIA_SLIDE) == {F.SLOTS[c][1] for c in F.CONTROLS if not F.is_choice(c)}
+    assert set(SL.FASCIA_SLIDE) == {F.OWN_SLOTS[c][1] for c in F.CONTROLS if not F.is_choice(c)}
     assert not set(SL.FASCIA_SLIDE) & set(SL.FASCIA_STEP) and len(SL.FASCIA_STEP) == 6
 
 
@@ -161,4 +164,4 @@ def test_docs_table_is_the_slot_table():
     doc = (ROOT / "docs/fascia.md").read_text()
     rows = re.findall(r"^\| (\w+) \| (\d+) \| (\d+) \| (\d+)\.\.(\d+) \|", doc, re.M)
     got = {c: (int(r), int(s), int(lo), int(hi) - int(lo)) for c, s, r, lo, hi in rows}
-    assert got == {c: (F.SLOTS[c][0], F.SLOTS[c][1], F.SLOTS[c][2], F.SLOTS[c][3]) for c in F.CONTROLS}
+    assert got == {c: F.OWN_SLOTS[c] for c in F.CONTROLS}

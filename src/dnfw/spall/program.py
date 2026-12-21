@@ -52,7 +52,7 @@ def _krec() -> list[int]:
     from ..fascia import machines as FM
     out = []
     for cn in SM.CONTROLS:
-        _rid, slot, lo, top = FM.SLOTS[SM.RIDES[cn]]
+        _rid, slot, lo, top = SM.SLOTS[cn]               # (TUNE: stock's record with STOCK_TUNE; set again after the loop)
         assert lo == 0
         scale = 0 if top == 127 else bits(f32(254.0 / (200 if top == 100 else 240)))
         out += [168 + 2 * slot, top, OPTIONS.get(cn, 0), scale]
@@ -351,6 +351,22 @@ class SG(OP.OG):
             self.bump("krp", 16)
             self.bump("kep", 4)
         self.ivloop("cnt1", one)
+        from . import machines as SM
+        if SM.STOCK_TUNE:                       # 2026-12-21: TUNE in semitones from stock's word (live.tune_semis)
+            from ..fascia import machines as FM
+            p.ld(10, C["k146"])
+            PP.half(p, 4, 168 + 2 * SM.SLOTS["TUNE"][1], 10)
+            p.iconst(12, FM.TUNE_LO)
+            p.iop(4, 4, "MAX", 12)
+            p.iconst(12, FM.TUNE_HI)
+            p.iop(4, 4, "MIN", 12)
+            p.iconst(12, -FM.TUNE_ZERO)
+            p.iop(4, 12, "+", 4)
+            p.iconst(12, 0)
+            p.float_(4, 4, 12)
+            p.fconst(5, 1.0 / 256.0)
+            p.fop(4, 4, "*", 5)
+            p.st(L.A["eff"] + 4 * CTRL.index("TUNE"), 4)
 
     def zeros(self) -> None:
         OP.OG.zeros(self)
@@ -401,7 +417,10 @@ class SG(OP.OG):
         p.float_(0, 0, 12)
         p.st(C["mem"], 0)
         self.set(c("edge"), exp2f((q("EDGE") - k(1.0)) * k(8.0)))
-        self.set(c("base"), note_hz(c("nn") + (e("TUNE") - k(64.0)) * k(0.375)) * k(LV.DT))
+        if LV.STOCK_TUNE:
+            self.set(c("base"), note_hz(c("nn") + e("TUNE")) * k(LV.DT))
+        else:
+            self.set(c("base"), note_hz(c("nn") + (e("TUNE") - k(64.0)) * k(0.375)) * k(LV.DT))
         self.set(c("ex"), k(1.0) + q("SPRD") * k(1.5))
         for j in range(6):
             inc = Mv("a", L.A["inc"] + 4 * j)

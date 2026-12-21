@@ -430,7 +430,9 @@ class Voice:
     def __init__(self, p: dict, note: float, vel: float = 1.0, seed: int = 1, modes: int = MODES):
         self.p = expand(p) if not p.get("_internal") else {**INTERNAL, **p}
         p = self.p
-        self.f0 = mtof(note + (p["TUNE"] - 64) * 24 / 64)
+        # 2026-12-21 (machines.STOCK_TUNE): a stock TUNE word, when given, in 1/256 semitones (live.py's tune_semis);
+        # 0x4000 + 96 (k - 64) is the old knob's pitch exactly
+        self.f0 = mtof(note + ((p["TUNE_W"] - 0x4000) / 256 if "TUNE_W" in p else (p["TUNE"] - 64) * 24 / 64))
         self.vel = vel
         vary = u(p["VARY"]) * 3.2                                          # 40: 1.0
         ka = BODIES[choice("BODA", p["BODA"])]

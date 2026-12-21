@@ -100,6 +100,7 @@ import math
 
 import numpy as np
 
+from . import machines as MC          # (no numpy there)
 from . import model as M
 
 F = np.float32
@@ -384,11 +385,16 @@ def expand(panel: dict) -> dict:
 
 
 def engine(controls) -> dict:
-    """a block's engine controls: the panel's through expand(), or (`_internal`) the 32 directly"""
+    """a block's engine controls: the panel's through expand(), or (`_internal`) the 32 directly. 2026-12-21: and
+    "TUNE_W", TUNE's record word as the frame carries it (STOCK_TUNE; given by a caller that moves its fine byte, else
+    the knob's word, TUNE << 8)"""
     controls = controls or {}
     if controls.get("_internal"):
-        return {k: clamp_ctl(controls.get(k, d)) for k, d in M.INTERNAL.items()}
-    return expand(controls)
+        q = {k: clamp_ctl(controls.get(k, d)) for k, d in M.INTERNAL.items()}
+    else:
+        q = expand(controls)
+    q["TUNE_W"] = int(controls["TUNE_W"]) if "TUNE_W" in controls else q["TUNE"] << 8
+    return q
 
 
 def note_ok(note) -> float:
@@ -419,9 +425,19 @@ F_HI, F_LO = F(0.45 * RATE), F(15.0)
 H_SCALE = F(math.pi / RATE)                       # f -> the half-angle w/2
 
 
-def f0_of(note: float, tune: int) -> tuple[np.float32, np.float32]:
-    """(f0, log2 f0) for a note and TUNE: 440 x 2^((note + (TUNE-64) 0.375 - 69) / 12)"""
-    nn = F(note) + (F(tune) - F(64.0)) * F(0.375)
+def tune_semis(tune_w: int) -> np.float32:
+    """2026-12-21 (machines.STOCK_TUNE): stock's TUNE word -> semitones: -60..+60 with 1/256 fine (0x4000 is 0), as the
+    sample machines and SILT read record 238"""
+    return F(F(min(max(int(tune_w), MC.TUNE_LO), MC.TUNE_HI) - MC.TUNE_ZERO) * F(1.0 / 256.0))
+
+
+def f0_of(note: float, tune: int, tune_w: int | None = None) -> tuple[np.float32, np.float32]:
+    """(f0, log2 f0) for a note and TUNE: 440 x 2^((note + TUNE - 69) / 12), TUNE stock's semitones (STOCK_TUNE: from
+    the record's whole word, TUNE << 8 when none is given); before, (TUNE-64) 0.375"""
+    if MC.STOCK_TUNE:
+        nn = F(note) + tune_semis(int(tune) << 8 if tune_w is None else tune_w)
+    else:
+        nn = F(note) + (F(tune) - F(64.0)) * F(0.375)
     l2 = (nn - F(69.0)) * F(1.0 / 12.0)
     return F(440.0) * exp2(l2), l2 + F(LOG2_440)
 
@@ -1405,7 +1421,7 @@ class Voice:
         self.rng = XS(self.seed)
         vary = u(q["VARY"]) * F(3.2)
         self.vary = vary
-        f0, _ = f0_of(note, q["TUNE"])
+        f0, _ = f0_of(note, q["TUNE"], q["TUNE_W"])
         ka = M.BODIES[choice("BODA", q["BODA"])]
         kb = M.BODIES[choice("BODB", q["BODB"])]
         da = db = None
@@ -1470,7 +1486,7 @@ class Voice:
         q = engine(controls)
         c = block_controls(q, self.vel)
         cost = COST["block"]
-        f0, l2f0 = f0_of(self.note, q["TUNE"])
+        f0, l2f0 = f0_of(self.note, q["TUNE"], q["TUNE_W"])
         a, b = self.a, self.b
         # the exciters
         x = np.zeros(BLOCK, F)

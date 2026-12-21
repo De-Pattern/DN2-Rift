@@ -20,7 +20,10 @@ PAGES = {"SYN1 ORBIT": ("TUNE", "RATIO", "SIZX", "SIZY", "CNTX", "CNTY", "ROT", 
          "SYN2 LAND": ("SURF", "MORPH", "WARP", "FOLD", "FM", "FDBK", "GRIT", "LEV")}
 CONTROLS = tuple(c for page in PAGES.values() for c in page)
 RIDES = dict(zip(CONTROLS, list(OM.RIDES.values())[:len(CONTROLS)]))
-SLOTS = {c: FM.SLOTS[RIDES[c]] for c in CONTROLS}
+# 2026-12-21 (the owner: TUNE as stock's, FUNC+turn by whole semitones): TUNE on stock's own record (238, frame slot 25,
+# 1/256 semitone a unit, 0x4000 none), as FASCIA's (fascia.machines.STOCK_TUNE); False: FASCIA's TYPA record, 0.375 a step
+STOCK_TUNE = FM.STOCK_TUNE
+SLOTS = {c: (FM.SLOTS["STUNE"] if STOCK_TUNE and c == "TUNE" else FM.SLOTS[RIDES[c]]) for c in CONTROLS}
 SURFACES = ("SINE", "FOLD", "CHEB", "FM", "RING", "EDGE", "CHAOS", "BITS")
 CHOICES = {"SURF": SURFACES}
 LABELS = {c: c for c in CONTROLS}
@@ -31,7 +34,7 @@ BOX = {"SURF": "SURF"}
 OPT_DEFAULTS = {"SURF": 0}
 KNOB_DEFAULTS = {"TUNE": 64, "RATIO": 40, "SIZX": 90, "SIZY": 90, "CNTX": 64, "CNTY": 64, "ROT": 0, "DRFT": 0,
                  "MORPH": 0, "WARP": 0, "FOLD": 0, "FM": 0, "FDBK": 0, "GRIT": 0, "LEV": 100}
-NO_LFO = tuple(c for c in CONTROLS if RIDES[c] in FM.NO_LFO)
+NO_LFO = tuple(c for c in CONTROLS if RIDES[c] in FM.NO_LFO and not (STOCK_TUNE and c == "TUNE"))
 BIPOLAR = ("TUNE", "CNTX", "CNTY")
 PAGE_TITLES = tuple(PAGES)
 PAGE_SUBTITLES = tuple(f"{LONG} {t.split(' ', 1)[1].capitalize()}" for t in PAGES)
@@ -47,6 +50,8 @@ def is_choice(c: str) -> bool:
 
 
 def word_of(c: str, k: int) -> int:
+    if STOCK_TUNE and c == "TUNE":              # the old knob's pitch exactly: 0.375 = 96 / 256
+        return FM.TUNE_ZERO + 96 * (min(max(int(k), 0), 127) - 64)
     return FM.word_of(RIDES[c], k)
 
 

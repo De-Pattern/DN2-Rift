@@ -127,6 +127,20 @@ def surface(s, x, y):
 
 # 2026-12-20 (the owner: "Do the fade"; F96): a trig on a sounding voice plays the old sound one more block under a
 # falling ramp (1 - (i + 1) / 32), then the new note starts on the next block (0.67 ms later). False: cut dead (a click)
+from ..fascia import machines as _FM          # (no numpy there)
+STOCK_TUNE = _FM.STOCK_TUNE
+
+
+def tune_semis(w) -> np.float32:
+    """stock's TUNE word -> semitones, as the DSP reads it: clamped to stock's range, less 0x4000, x 1/256. A value
+    under 128 is an old 0..127 knob (the model's direct callers; a frame's record 238 never holds one: stock keeps it in
+    0x400..0x7c00): its word, 0x4000 + 96 (k - 64), first, the old pitch exactly"""
+    w = int(w)
+    if w < 128:
+        w = _FM.TUNE_ZERO + 96 * (w - 64)
+    return F(F(min(max(int(w), _FM.TUNE_LO), _FM.TUNE_HI) - _FM.TUNE_ZERO) * F(1.0 / 256.0))
+
+
 RETRIG_FADE = True
 FADE_RAMP = np.array([F(F(1.0) - F(F(i + 1) * F(1.0 / BLOCK))) for i in range(BLOCK)], np.float32)
 
@@ -167,7 +181,10 @@ class Voice:
         if not self.on:
             return out
         q = {c: F(F(k[c]) * INV127) for c in CONTROLS}
-        hz = note_hz(F(F(note) + F(F(F(k["TUNE"]) - F(64.0)) * F(0.375))))   # +-24 semitones
+        if STOCK_TUNE:                          # 2026-12-21: TUNE stock's word (1/256 semitone, 0x4000 none)
+            hz = note_hz(F(F(note) + tune_semis(k["TUNE"])))
+        else:
+            hz = note_hz(F(F(note) + F(F(F(k["TUNE"]) - F(64.0)) * F(0.375))))   # +-24 semitones
         ix = F(hz * DT)
         iy = F(ix * RATIOS[min(int(k["RATIO"]) >> 3, 15)])
         sx, sy = q["SIZX"], q["SIZY"]

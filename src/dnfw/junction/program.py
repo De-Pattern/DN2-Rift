@@ -107,7 +107,7 @@ def _krec() -> list[int]:
     from ..fascia import machines as FM
     out = []
     for cn in JM.CONTROLS:
-        _rid, slot, lo, top = FM.SLOTS[JM.RIDES[cn]]
+        _rid, slot, lo, top = JM.SLOTS[cn]               # (TUNE: stock's record with STOCK_TUNE; set again after the loop)
         assert lo == 0
         n = len(JM.CHOICES[cn]) if JM.is_choice(cn) else 0
         scale = 0 if top == 127 else bits(f32(254.0 / (200 if top == 100 else 240)))
@@ -537,6 +537,19 @@ class JG(OP.OG):
             p.iconst(12, 4)
             p.iop(8, 8, "+", 12)
         p.loop_r(11, NK, one, one=13)
+        from . import machines as JM
+        if JM.STOCK_TUNE:                       # 2026-12-21: TUNE stock's word / 256, exact (the knob with its fraction)
+            from ..fascia import machines as FM
+            PP.half(p, 4, 168 + 2 * JM.SLOTS["TUNE"][1], 9)
+            p.iconst(12, FM.TUNE_LO)
+            p.iop(4, 4, "MAX", 12)
+            p.iconst(12, FM.TUNE_HI)
+            p.iop(4, 4, "MIN", 12)
+            p.iconst(12, 0)
+            p.float_(4, 4, 12)
+            p.fconst(5, 1.0 / 256.0)
+            p.fop(4, 4, "*", 5)
+            p.st(L.A["eff"] + 4 * JM.CONTROLS.index("TUNE"), 4)
 
     def zeros(self) -> None:
         OP.OG.zeros(self)

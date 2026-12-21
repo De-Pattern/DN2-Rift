@@ -203,7 +203,7 @@ SIDE ride FM Tone's 208..210 (0..0x7ffe, so word >> 8 is 0..127; MIDI CC 70..72;
 | DEC | 40 | 253 | 0..127 | WaveTone ATK | 56 | knob | 248 |
 | BODA | 29 | 240 | 0..100 | WaveTone PD1 | 42 | choice, 9 | 226 |
 | BODB | 35 | 244 | 0..100 | WaveTone PD2 | 46 | choice, 10 | 238 |
-| TUNE | 36 | 245 | 0..127 | WaveTone LEV2 | 47 | bipolar | 240 |
+| TUNE | 25 | 238 | 0..127 | WaveTone TUN1 (stock's own TUNE: -60..+60 semitones, 1/256 fine, from t10; 245 before) | 40 | stock | 218 |
 | GEOM | 48 | 261 | 0..127 | WaveTone MAST | - | bipolar | 264 |
 | MATL | 54 | 231 | 0..127 | FM Tone ATAB | - | knob | 276 |
 | POS | 55 | 232 | 0..127 | FM Tone DCAB | - | knob | 278 |

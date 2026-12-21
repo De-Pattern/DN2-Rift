@@ -30,11 +30,12 @@ def panel_knobs(**kw) -> list[int]:
 
 
 def knobs_words(knobs: list[int]) -> list[int]:
-    return [FM.word_of(ride, min(max(int(k), 0), 127)) for k, ride in zip(knobs, RIDES)]
+    return [DM.word_of(c, min(max(int(k), 0), 127)) for k, c in zip(knobs, DM.CONTROLS)]
 
 
 def knobs_seen(words: list[int]) -> list[int]:
-    return [OL.knob_of(w, FM.SLOTS[ride][3]) for w, ride in zip(words, RIDES)]
+    return [w & 0xFFFF if DM.STOCK_TUNE and c == "TUNE" else OL.knob_of(w, DM.SLOTS[c][3])   # (TUNE: the word, live.tune_semis)
+            for w, c in zip(words, DM.CONTROLS)]
 
 
 def live_knobs(seen: list[int]) -> dict:
@@ -44,7 +45,7 @@ def live_knobs(seen: list[int]) -> dict:
 class Frame(FB.Frame):
     def dd(self, t: int, words: list[int], note: float, trig: bool, vel: int = 127):
         for w, ride in zip(words, RIDES):
-            self.half(168 + 2 * FM.SLOTS[ride][1] + 146 * t, w)
+            self.half(168 + 2 * DM.SLOTS[DM.CONTROLS[RIDES.index(ride)]][1] + 146 * t, w)
         self.half(148 + 2 * t, P.TYPE)
         self.half(FB.P.NOTE_OFFSET + 2 * t, FB.note_word(note))
         self.half(FB.P.VEL_OFFSET + 2 * t, (int(vel) & 0xFF) << 8)

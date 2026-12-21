@@ -166,7 +166,7 @@ MNM_EXC_TREES = {"src/dnfw/mnm": "c27c4179af8142a94794fcafac097b5b99edd267",
 # without the golden runs test_mnm collects only its 8 tests that need none (they skip as a
 # module); its 366 golden cases are not collected at all (measured on v0.39's tree, 2026-11-05)
 MNM_EXC_REST = 8
-TESTS = ["test/test_safety.py", "test/test_mods_list.py", "test/test_mods_platform.py",
+TESTS = ["test/test_stock_tune.py", "test/test_safety.py", "test/test_mods_list.py", "test/test_mods_platform.py",
          "test/test_waverider_mod.py", "test/test_waverider_dsp.py",
          "test/test_waverider_pages.py",                    # v0.45: test_ping_coldfire/_live dropped with PING
          "test/test_shft_live.py", "test/test_mnm.py",
@@ -278,6 +278,7 @@ EMU = (("meter", "DSP load meter (ColdFire)"),
        ("heaptrap", "HEAPTRAP: its negative control (ColdFire)"),
        ("fineswap", "STRT/LEN/LOOP fine records swapped in and out (ColdFire)"),
        ("fineknob", "STRT's knob against stock's fine FREQ (ColdFire)"),
+       ("tuneknob", "RIFT machines' TUNE against a stock track's TUNE (ColdFire)"),
        ("link16", "sample link (ColdFire)"),
        ("pools", "per-project pools (ColdFire)"),
        ("erase", "ERASE MOD DATA (ColdFire)"),
@@ -899,6 +900,7 @@ def main() -> int:
             syms = work / "link16_syms.json"
             syms.write_text(json.dumps({k: v for k, v in lay.items() if k.startswith("smp_")}))
             scen = ("save", "fast", "dead", "high", "lowram") if "smp_ram" in lay else ("save", "fast", "dead")
+            scen += ("savemax", "saverace")     # 2026-12-21: a take ending on the area's last byte, saved, normalised (the owner's reboot)
             if "smp_slices_set" in lay:
                 scen += ("slices",)             # v0.23: the slice editor's reading and saving
             if "smp_lib_state" in lay:
@@ -937,7 +939,7 @@ def main() -> int:
 
             def l16_body(tdir):
                 rc, out = run("link16", l16_cmd, logs, env=EMU_ENV, trace=tdir)
-                oks = re.findall(r"link16 (save|fast|dead|high|lowram|slices|lib|live|nest|recstore|norm): .*\"ok\": (true|false)", out)
+                oks = re.findall(r"link16 (save|savemax|saverace|fast|dead|high|lowram|slices|lib|live|nest|recstore|norm): .*\"ok\": (true|false)", out)
                 good = rc == 0 and len(oks) == len(scen) and all(v == "true" for _, v in oks)
                 return good, ("save, fast (a lost packet resent); every byte loaded and saved; the frame's routing words stock's in "
                               "every period; v0.22: the RAM check first, past 128 MB loaded only when it "
@@ -953,6 +955,9 @@ def main() -> int:
                                  "its name, the slot marked as that sample, a power cut after any pass leaves no entry or "
                                  "all of it, a slot changed mid-copy stops it, no room writes nothing (recstore)"
                                  if "recstore" in scen else "")
+                              + ("; 2026-12-21: a take ending on the recordings area's last byte saved and normalised whole, "
+                                 "nothing written past the area (savemax); the same save begun while the load still walks "
+                                 "the slots: the loader leaves the slot being saved (saverace)" if "savemax" in scen else "")
                               + ("; v0.41: takes at 4,000, 32,000 and 10 (-70 dBFS) normalised to full scale, every frame "
                                  "exact, none clipped; an all-zero take stays zero (norm)" if "norm" in scen else "")
                               if good else out[-800:])
@@ -2174,7 +2179,7 @@ def main() -> int:
             rid[play] = SMf.PLAY_REC
             lfo_rec, lfo_slot = 94, 60                # v0.33: an LFO record (stock's, LFO3's first)
             from dnfw.fascia import machines as FSf   # noqa: PLC0415  (v0.45: FASCIA, type 18)
-            frid = {sl: r for r, sl, _lo, _t in FSf.SLOTS.values()}
+            frid = {sl: r for r, sl, _lo, _t in FSf.OWN_SLOTS.values()}
 
             def fcase(ty, slot, old, held, knob, fresh, value):
                 s = [f"poke:{snd0 + 0xDE:#x}:{ty:02x}", f"poke:{snd0 + 20 + 2 * slot:#x}:{old:04x}",
@@ -2204,7 +2209,7 @@ def main() -> int:
             # each of its five choices four detents a choice, up from its first option and down
             # from its last (three detents keep it, the fourth moves it), and a jump lands in
             # the choice it reaches
-            fsl = {c: FSf.SLOTS[c][1] for c in FSf.CONTROLS}
+            fsl = {c: FSf.OWN_SLOTS[c][1] for c in FSf.CONTROLS}
             frep = FSf.rep_word
             ft = FSf.TYPE
             cases += [("FASCIA's TYPA, FUNC right: the next choice in one click",
@@ -2214,16 +2219,12 @@ def main() -> int:
                       ("FASCIA's HARD (a knob), FUNC: it stays put", (ft, fsl["HARD"], 0x5000, 1, 1, True, 0x7F00), 0x5000),
                       ("FASCIA's DUST (FM Tone's record), FUNC: it stays put",
                        (ft, fsl["DUST"], 0x2000, 1, 1, True, 0x4000), 0x2000),
-                      # RIFT v0.3 (owner): TUNE by octaves (+-24 semitones over the knob: 32 an
-                      # octave), FUNC + turn to the next of 0, 32, 64, 96, 127 the knob's way
-                      ("FASCIA's TUNE, FUNC right from 64: +1 octave (96)", (ft, fsl["TUNE"], 0x4000, 1, 1, True, 0x4100), 0x6000),
-                      ("FASCIA's TUNE, FUNC right from 70: the next octave up (96)", (ft, fsl["TUNE"], 0x4600, 1, 1, True, 0x4700), 0x6000),
-                      ("FASCIA's TUNE, FUNC left from 64: -1 octave (32)", (ft, fsl["TUNE"], 0x4000, 1, -1, True, 0x3F00), 0x2000),
-                      ("FASCIA's TUNE, FUNC left from 40: the next octave down (32)", (ft, fsl["TUNE"], 0x2800, 1, -1, True, 0x2700), 0x2000),
-                      ("FASCIA's TUNE, FUNC right from 96: the top (127)", (ft, fsl["TUNE"], 0x6000, 1, 1, True, 0x6100), 0x7F00),
-                      ("FASCIA's TUNE, FUNC right at the top: stays", (ft, fsl["TUNE"], 0x7F00, 1, 1, True, 0x7F00), 0x7F00),
-                      ("FASCIA's TUNE, FUNC left at 0: stays", (ft, fsl["TUNE"], 0x0000, 1, -1, True, 0x0000), 0x0000),
-                      ("FASCIA's TUNE without FUNC: as it is", (ft, fsl["TUNE"], 0x4000, 0, 1, True, 0x4100), 0x4100),
+                      # 2026-12-21 (the owner: TUNE as stock's): on stock's TUNE record smp_quant passes the setter's
+                      # value as it is, with FUNC or not, fine byte and all; the turn itself against a stock track's
+                      # TUNE is the tuneknob step (emu_tune_knob.py)
+                      ("FASCIA's TUNE, FUNC right: stock's value kept", (ft, fsl["TUNE"], 0x4000, 1, 1, True, 0x4100), 0x4100),
+                      ("FASCIA's TUNE, FUNC left: stock's value kept", (ft, fsl["TUNE"], 0x4080, 1, -1, True, 0x3F80), 0x3F80),
+                      ("FASCIA's TUNE without FUNC: a fine value kept", (ft, fsl["TUNE"], 0x4000, 0, 1, True, 0x4013), 0x4013),
                       # RIFT v0.4 (owner): a centre-zero knob (GEOM, SHIFT): toward the middle lands on
                       # 0 (64), from it or past it on the end that way
                       ("FASCIA's GEOM, FUNC right from 30: the middle (64)", (ft, fsl["GEOM"], 0x1E00, 1, 1, True, 0x1F00), 0x4000),
@@ -2265,7 +2266,7 @@ def main() -> int:
                               "stay put; choices step one a click either way (WPRS, PLAY); no change without FUNC, "
                               "with a stale knob, or on a stock machine; v0.45: FASCIA's choices one a click with "
                               "FUNC, its knobs stay put, and each of its five choices four detents a choice both "
-                              "ways, a jump landing in its choice; RIFT v0.3: FASCIA's TUNE by octaves (0, 32, 64, 96, 127); RIFT v0.4: GEOM and SHIFT to their middle, then an end" if good else why)
+                              "ways, a jump landing in its choice; FASCIA's TUNE takes stock's values as they are; RIFT v0.4: GEOM and SHIFT to their middle, then an end" if good else why)
             later("functurn", "FUNC + turn (ColdFire)", "FUNC + turn (ColdFire)", [f_cmd, sorted(EMU_ENV.items())], f_body)
 
         # 6m2. v0.55 (owner: "add the recorded buffers (1-8) to the end of the project RAM list"):
@@ -2443,14 +2444,14 @@ def main() -> int:
             tyg = snd0 + 0xDE
             tb0 = 0x4121898C + 97872                     # pattern 0's lock table (6i2's)
             recs = 0x401F7F94
-            hard, dust = FSg.SLOTS["HARD"][1], FSg.SLOTS["DUST"][1]
+            hard, dust = FSg.OWN_SLOTS["HARD"][1], FSg.OWN_SLOTS["DUST"][1]
             lk_hard, lk_dust = 0x7F00, 0x7F00
             cm = lay["smp_machine_commit"]
             gs = [f"wait:3,poke:{tyg:#x}:01", "wait:4", "tap:2", "wait:10", "png:wt",
                   f"poke:{tyg:#x}:08", f"poke:{snd0 + 20 + 2 * 43:#x}:0500", "wait:4", "tap:2", "wait:6",
                   "func-src", "wait:20", "down", "wait:4", "yes", "wait:20",
                   f"call:{cm:#x}:arg1@{cm:#x}:0:{FSg.TYPE}:arg4@{cm:#x}:arg5@{cm:#x}", "wait:10", "types"]
-            gs += [f"mem:{snd0 + 20 + 2 * FSg.SLOTS[c][1]:#x}:2" for c in FSg.CONTROLS]
+            gs += [f"mem:{snd0 + 20 + 2 * FSg.OWN_SLOTS[c][1]:#x}:2" for c in FSg.CONTROLS]
             npg = len(FSg.PAGES)                         # RIFT: pass 3's four
             gs += ["no", "wait:10", "png:p0"]
             for k in range(1, npg):
@@ -2468,7 +2469,7 @@ def main() -> int:
                    # its value in its cell, as stock does (smp_page.c smp_value_shows)
                    "spin:2:1", "wait:10", "png:k0", f"mem:{lay['smp_knob_code']:#x}:4", "release:25", "wait:10",
                    "tap:19", "wait:10", "png:r2", "press:2", "wait:30", "png:v0", "release:2", "wait:10"]
-            named = [FSg.SLOTS[c][0] for c in FSg.CONTROLS]
+            named = [FSg.OWN_SLOTS[c][0] for c in FSg.CONTROLS]
             gs += [f"mem:{recs + 60 * r + 0x30:#x}:4" for r in named + list(FSg.UNUSED_RECORDS)]
             gs += [f"mem:{recs + 60 * r + 0x28:#x}:4" for r in named]
             gs += [f"call:{lay['wr_lfo_mask']:#x}:{r}" for r in named + list(FSg.UNUSED_RECORDS)]
@@ -2476,10 +2477,10 @@ def main() -> int:
             # default, then [TRK] held with [FUNC] + [PLAY] (CLEAR): the machine's defaults come back
             # (stock's would leave WaveTone's and FM Tone's; no clear would leave the moved words)
             dwm = FSg.default_words()
-            gs += [f"poke:{snd0 + 20 + 2 * FSg.SLOTS[c][1]:#x}:{(dwm[c] ^ 0x1000) & 0xFFFF:04x}" for c in FSg.CONTROLS]
+            gs += [f"poke:{snd0 + 20 + 2 * FSg.OWN_SLOTS[c][1]:#x}:{(dwm[c] ^ 0x1000) & 0xFFFF:04x}" for c in FSg.CONTROLS]
             gs += ["wait:4", "press:16", "wait:4", "press:17", "wait:4", "tap:20", "wait:10", "release:17",
                    "wait:4", "release:16", "wait:30", "png:cleared"]
-            gs += [f"mem:{snd0 + 20 + 2 * FSg.SLOTS[c][1]:#x}:2" for c in FSg.CONTROLS]
+            gs += [f"mem:{snd0 + 20 + 2 * FSg.OWN_SLOTS[c][1]:#x}:2" for c in FSg.CONTROLS]
             gjs, gsf = work / "fascia.json", work / "fascia.steps"
             gsf.write_text(",".join(gs))
             g_cmd = [a.venv, "-u", "scripts/emu_waverider_menu.py", "--root", ROOT, "--build", bdir,
@@ -5195,6 +5196,20 @@ def main() -> int:
             return True, last[6:]
         later("fineknob", "STRT's knob against stock's fine FREQ (ColdFire)",
               "STRT's knob against stock's fine FREQ (ColdFire)", [fk_cmd, sorted(EMU_ENV.items())], fk_body)
+
+        # 2026-12-21 (the owner: TUNE as the stock machines', FUNC + turn stepped as stock's): every RIFT machine with a
+        # TUNE, turned plain, fast, down, pushed and with [FUNC] held, against a stock WaveTone track's TUNE
+        tk_js = work / "tuneknob.json"
+        tk_cmd = [a.venv, "-u", "scripts/emu_tune_knob.py", "--build", a.build, "--snapshot", snap, "--json", tk_js]
+
+        def tk_body(tdir):
+            rc, out = run("tune knob", tk_cmd, logs, env=EMU_ENV, trace=tdir)
+            last = out.strip().splitlines()[-1] if out.strip() else ""
+            if rc != 0 or not last.startswith("PASS"):
+                return False, "\n".join(l for l in out.splitlines() if "FAIL" in l)[-900:] or out[-900:]
+            return True, last[6:]
+        later("tuneknob", "RIFT machines' TUNE against a stock track's TUNE (ColdFire)",
+              "RIFT machines' TUNE against a stock track's TUNE (ColdFire)", [tk_cmd, sorted(EMU_ENV.items())], tk_body)
 
         # the setup is done: from here on, nothing may import a module of ours (cached())
         setup_mods |= repo_modules()

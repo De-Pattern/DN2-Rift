@@ -203,6 +203,21 @@ def fixups(hooks=None) -> fx.Fixups:
 
 # -- frames --------------------------------------------------------------------------------------
 
+def own_slot(typ: int, ride: str) -> int:
+    """the frame slot of machine TYP's control that rides FASCIA's RIDE (2026-12-21: CONTOUR's, SPALL's, STRATA's and
+    JUNCTION's TUNE is on stock's record, not its ride's)"""
+    from dnfw.contour import machines as a_     # noqa: PLC0415
+    from dnfw.junction import machines as b_    # noqa: PLC0415
+    from dnfw.spall import machines as c_       # noqa: PLC0415
+    from dnfw.strata import machines as d_      # noqa: PLC0415
+    for M in (a_, b_, c_, d_):
+        if M.TYPE == typ:
+            for c, r in M.RIDES.items():
+                if r == ride:
+                    return M.SLOTS[c][1]
+    return FSM.SLOTS[ride][1]
+
+
 def base_frame(sound, machines, *, t0=5, others=None, overrides=None, note=0x3C00,
                trigger=False, trigger_others=False) -> FR.Frame:
     """Track 0 on machine T0 with WaveTone's machine page (group 1) plus OVERRIDES;
@@ -2610,7 +2625,7 @@ def step_smp(init, sound, machines, blocks) -> dict:
     # controls at its defaults (and the zero ones at mid): smp.asm leaves it alone (a type-18 slot
     # is not a sample machine), and FASCIA's own program renders it (dnfw.fascia.program)
     from dnfw.fascia import machines as FSx    # noqa: PLC0415
-    fsw = {FSx.SLOTS[c][1]: FSx.default_words()[c] or 0x4000 for c in FSx.CONTROLS}
+    fsw = {FSx.OWN_SLOTS[c][1]: FSx.default_words()[c] or 0x4000 for c in FSx.CONTROLS}
     runs["fascia"] = rb(init, frames(ONE, smp_words(), others={1: FSx.TYPE}, other_words={1: fsw}), blocks)
     # RIFT v0.45 (the v0.44 review's T-C1): the sample voices wait for the link's tables (READY's magic): READY cleared
     # at PERC's entry for the first 8 blocks, ONESHOT triggered at block 1 and again at 9. Not in `runs` (its model is
@@ -4193,7 +4208,7 @@ def fsc_frame(sound, machines, tracks: dict, trig=(), others=None, offs=()) -> b
     for t, (panel, note, vel) in tracks.items():
         f.header(FR.MACHINE, t, FSM.TYPE)
         for c, word in FB.panel_words(panel).items():
-            f.param(t, FSM.SLOTS[c][1], word)
+            f.param(t, FSM.OWN_SLOTS[c][1], word)
         f.header(FR.NOTE, t, FB.note_word(note))
         f.header(FSP.VEL_OFFSET, t, FB.vel_word(vel))
     for t in trig:
@@ -4377,7 +4392,7 @@ def og_frame(sound, machines, organs: dict, trig=(), fascias=None, offs=()) -> b
     for t, (panel, note, vel) in (fascias or {}).items():
         f.header(FR.MACHINE, t, FSM.TYPE)
         for c, word in FB.panel_words(panel).items():
-            f.param(t, FSM.SLOTS[c][1], word)
+            f.param(t, FSM.OWN_SLOTS[c][1], word)
         f.header(FR.NOTE, t, FB.note_word(note))
         f.header(FSP.VEL_OFFSET, t, FB.vel_word(vel))
     for t in trig:
@@ -4571,7 +4586,7 @@ def sl_frame(sound, machines, silts: dict, trig=(), offs=(), fascias=None, tunes
     for t, (panel, note, vel) in (fascias or {}).items():
         f.header(FR.MACHINE, t, FSM.TYPE)
         for c, word in FB.panel_words(panel).items():
-            f.param(t, FSM.SLOTS[c][1], word)
+            f.param(t, FSM.OWN_SLOTS[c][1], word)
         f.header(FR.NOTE, t, FB.note_word(note))
         f.header(FSP.VEL_OFFSET, t, FB.vel_word(vel))
     for t in trig:
@@ -4772,7 +4787,7 @@ def lg_frame(sound, machines, ligs: dict, trig=(), offs=(), fascias=None) -> byt
     for t, (panel, note, vel) in (fascias or {}).items():
         f.header(FR.MACHINE, t, FSM.TYPE)
         for c, word in FB.panel_words(panel).items():
-            f.param(t, FSM.SLOTS[c][1], word)
+            f.param(t, FSM.OWN_SLOTS[c][1], word)
         f.header(FR.NOTE, t, FB.note_word(note))
         f.header(FSP.VEL_OFFSET, t, FB.vel_word(vel))
     for t in trig:
@@ -5033,14 +5048,14 @@ def ct_frame(sound, machines, ctr: dict, trig=(), fascias=None, offs=()) -> byte
     f = base_frame(sound, machines, t0=t0, trigger=False)
     for t, (kn, note) in ctr.items():
         f.header(FR.MACHINE, t, CTP.TYPE)
-        for w, ride in zip(CB.knobs_words(kn), CB.RIDES):
-            f.param(t, FSM.SLOTS[ride][1], w)
+        for w, c_ in zip(CB.knobs_words(kn), CB.DM.CONTROLS):
+            f.param(t, CB.DM.SLOTS[c_][1], w)
         f.header(FR.NOTE, t, FB.note_word(note))
         f.header(FSP.VEL_OFFSET, t, 127 << 8)
     for t, (panel, note, vel) in (fascias or {}).items():
         f.header(FR.MACHINE, t, FSM.TYPE)
         for c, word in FB.panel_words(panel).items():
-            f.param(t, FSM.SLOTS[c][1], word)
+            f.param(t, FSM.OWN_SLOTS[c][1], word)
         f.header(FR.NOTE, t, FB.note_word(note))
         f.header(FSP.VEL_OFFSET, t, FB.vel_word(vel))
     for t in trig:
@@ -5074,14 +5089,14 @@ def sp_frame(sound, machines, spl: dict, trig=(), fascias=None, offs=()) -> byte
     f = base_frame(sound, machines, t0=t0, trigger=False)
     for t, (kn, note) in spl.items():
         f.header(FR.MACHINE, t, SPLP.TYPE)
-        for w, ride in zip(SB.knobs_words(kn), SB.RIDES):
-            f.param(t, FSM.SLOTS[ride][1], w)
+        for w, c_ in zip(SB.knobs_words(kn), SB.DM.CONTROLS):
+            f.param(t, SB.DM.SLOTS[c_][1], w)
         f.header(FR.NOTE, t, FB.note_word(note))
         f.header(FSP.VEL_OFFSET, t, 127 << 8)
     for t, (panel, note, vel) in (fascias or {}).items():
         f.header(FR.MACHINE, t, FSM.TYPE)
         for c, word in FB.panel_words(panel).items():
-            f.param(t, FSM.SLOTS[c][1], word)
+            f.param(t, FSM.OWN_SLOTS[c][1], word)
         f.header(FR.NOTE, t, FB.note_word(note))
         f.header(FSP.VEL_OFFSET, t, FB.vel_word(vel))
     for t in trig:
@@ -5100,7 +5115,7 @@ def sp_live(knobs_of, notes: dict, blocks: int, skew=0, slot=0):
     out, note = [], 60.0
     for b in range(blocks):
         seen = list(SB.knobs_seen(SB.knobs_words(knobs_of(b))))
-        seen[8] = min(127, seen[8] + skew)               # TUNE
+        seen[8] = seen[8] + 96 * skew if SB.DM.STOCK_TUNE else min(127, seen[8] + skew)   # TUNE (2026-12-21: stock's word, the old knob step)
         if b in notes:
             note = notes[b]
         out.append(np.asarray(v.block(SB.live_knobs(seen), FB.note_seen(note), b in notes), np.float32))
@@ -5221,14 +5236,14 @@ def st_frame(sound, machines, spl: dict, trig=(), fascias=None, offs=(), silts=N
     f = base_frame(sound, machines, t0=t0, trigger=False)
     for t, (kn, note) in spl.items():
         f.header(FR.MACHINE, t, STRP.TYPE)
-        for w, ride in zip(SB.knobs_words(kn), SB.RIDES):
-            f.param(t, FSM.SLOTS[ride][1], w)
+        for w, c_ in zip(SB.knobs_words(kn), SB.DM.CONTROLS):
+            f.param(t, SB.DM.SLOTS[c_][1], w)
         f.header(FR.NOTE, t, FB.note_word(note))
         f.header(FSP.VEL_OFFSET, t, 127 << 8)
     for t, (panel, note, vel) in (fascias or {}).items():
         f.header(FR.MACHINE, t, FSM.TYPE)
         for c, word in FB.panel_words(panel).items():
-            f.param(t, FSM.SLOTS[c][1], word)
+            f.param(t, FSM.OWN_SLOTS[c][1], word)
         f.header(FR.NOTE, t, FB.note_word(note))
         f.header(FSP.VEL_OFFSET, t, FB.vel_word(vel))
     if silts:                                     # (v0.52: this block had landed in ct_frame, where CONTOUR's step met it)
@@ -5257,7 +5272,7 @@ def st_live(knobs_of, notes: dict, blocks: int, skew=0, slot=0):
     out, note = [], 60.0
     for b in range(blocks):
         seen = list(SB.knobs_seen(SB.knobs_words(knobs_of(b))))
-        seen[10] = min(127, seen[10] + skew)             # TUNE
+        seen[10] = seen[10] + 96 * skew if SB.DM.STOCK_TUNE else min(127, seen[10] + skew)   # TUNE (2026-12-21: stock's word, the old knob step)
         if b in notes:
             note = notes[b]
         out.append(np.asarray(v.block(SB.live_knobs(seen), FB.note_seen(note), b in notes, 127), np.float32))
@@ -5388,7 +5403,7 @@ def cn_frame(sound, machines, cns: dict, trig=(), fascias=None) -> bytes:
     for t, (panel, note, vel) in (fascias or {}).items():
         f.header(FR.MACHINE, t, FSM.TYPE)
         for c, word in FB.panel_words(panel).items():
-            f.param(t, FSM.SLOTS[c][1], word)
+            f.param(t, FSM.OWN_SLOTS[c][1], word)
         f.header(FR.NOTE, t, FB.note_word(note))
         f.header(FSP.VEL_OFFSET, t, FB.vel_word(vel))
     for t in trig:
@@ -5579,7 +5594,7 @@ def ch_frame(sound, machines, chs: dict, trig=(), fascias=None) -> bytes:
     for t, (panel, note, vel) in (fascias or {}).items():
         f.header(FR.MACHINE, t, FSM.TYPE)
         for c, word in FB.panel_words(panel).items():
-            f.param(t, FSM.SLOTS[c][1], word)
+            f.param(t, FSM.OWN_SLOTS[c][1], word)
         f.header(FR.NOTE, t, FB.note_word(note))
         f.header(FSP.VEL_OFFSET, t, FB.vel_word(vel))
     for t in trig:
@@ -6034,14 +6049,14 @@ def dd_frame(sound, machines, res: dict, trig=(), fascias=None, offs=()) -> byte
     f = base_frame(sound, machines, t0=t0, trigger=False)
     for t, (kn, note) in res.items():
         f.header(FR.MACHINE, t, DDP.TYPE)
-        for w, ride in zip(DB.knobs_words(kn), DB.RIDES):
-            f.param(t, FSM.SLOTS[ride][1], w)
+        for w, c_ in zip(DB.knobs_words(kn), DB.DM.CONTROLS):
+            f.param(t, DB.DM.SLOTS[c_][1], w)
         f.header(FR.NOTE, t, FB.note_word(note))
         f.header(FSP.VEL_OFFSET, t, 127 << 8)
     for t, (panel, note, vel) in (fascias or {}).items():
         f.header(FR.MACHINE, t, FSM.TYPE)
         for c, word in FB.panel_words(panel).items():
-            f.param(t, FSM.SLOTS[c][1], word)
+            f.param(t, FSM.OWN_SLOTS[c][1], word)
         f.header(FR.NOTE, t, FB.note_word(note))
         f.header(FSP.VEL_OFFSET, t, FB.vel_word(vel))
     for t in trig:
@@ -6453,8 +6468,8 @@ def step_csingle(init, sound, machines) -> dict:
             f.header(FR.MACHINE, 0, CTP.TYPE)
             for i, ty in enumerate(idle):
                 f.header(FR.MACHINE, 1 + i, ty)
-            for w, ride in zip(CB.knobs_words(ck), CB.RIDES):
-                f.param(0, FSM.SLOTS[ride][1], w)
+            for w, c_ in zip(CB.knobs_words(ck), CB.DM.CONTROLS):
+                f.param(0, CB.DM.SLOTS[c_][1], w)
             f.header(FR.NOTE, 0, FB.note_word(note))
             f.header(FSP.VEL_OFFSET, 0, 127 << 8)
             if b == 2:
@@ -7881,8 +7896,8 @@ def step_jorgan(init, sound, machines) -> dict:
         f = base_frame(sound, machines, t0=DDP.TYPE, trigger=False)
         for t, (kn, note) in drums.items():
             f.header(FR.MACHINE, t, DDP.TYPE)
-            for w, ride in zip(DB.knobs_words(kn), DB.RIDES):
-                f.param(t, FSM.SLOTS[ride][1], w)
+            for w, c_ in zip(DB.knobs_words(kn), DB.DM.CONTROLS):
+                f.param(t, DB.DM.SLOTS[c_][1], w)
             f.header(FR.NOTE, t, FB.note_word(note))
             f.header(FSP.VEL_OFFSET, t, 127 << 8)
         for t, note in chord.items():
@@ -8495,7 +8510,7 @@ def lsoak_frame(sound, machines, tracks: dict, trig=(), offs=()) -> bytes:
         if kind == "fascia":
             f.header(FR.MACHINE, t, FSM.TYPE)
             for c, word in FB.panel_words(kn).items():
-                f.param(t, FSM.SLOTS[c][1], word)
+                f.param(t, FSM.OWN_SLOTS[c][1], word)
             f.header(FR.NOTE, t, FB.note_word(note))
             f.header(FSP.VEL_OFFSET, t, FB.vel_word(0.9))
         elif kind in walk:
@@ -8504,7 +8519,7 @@ def lsoak_frame(sound, machines, tracks: dict, trig=(), offs=()) -> bytes:
             if typ == SLP.TYPE:                  # 2026-12-19: SILT's TUNE at 0, as a unit's (sl_frame)
                 f.param(t, 25, 0x4000)
             for w, ride in zip(words(kn), rides):
-                f.param(t, FSM.SLOTS[ride][1], w)
+                f.param(t, own_slot(typ, ride), w)
             f.header(FR.NOTE, t, FB.note_word(note))
             f.header(FSP.VEL_OFFSET, t, 110 << 8)
     for t in trig:
@@ -9276,21 +9291,21 @@ def step_grest(init, sound, machines) -> dict:
             fo = base_frame(sound, machines, t0=FSM.TYPE, trigger=False)
             trig = []
             fo.header(FR.MACHINE, 1, STRP.TYPE)
-            for w, ride in zip(SB.knobs_words(skn), SB.RIDES):
-                fo.param(1, FSM.SLOTS[ride][1], w)
+            for w, k_ in zip(SB.knobs_words(skn), SB.DM.CONTROLS):
+                fo.param(1, SB.DM.SLOTS[k_][1], w)
             fo.header(FR.NOTE, 1, FB.note_word(48.0))
             fo.header(FSP.VEL_OFFSET, 1, 127 << 8)
             fo.header(FR.MACHINE, 4, FSM.TYPE)
             for c_, word in FB.panel_words(pad).items():
-                fo.param(4, FSM.SLOTS[c_][1], word)
+                fo.param(4, FSM.OWN_SLOTS[c_][1], word)
             fo.header(FR.NOTE, 4, FB.note_word(55.0))
             fo.header(FSP.VEL_OFFSET, 4, FB.vel_word(0.9))
             if b == 2:
                 trig += [1, 4]
             for t, kn in ((2, hat), (3, cym)):
                 fo.header(FR.MACHINE, t, DDP.TYPE)
-                for w, ride in zip(DB.knobs_words(kn), DB.RIDES):
-                    fo.param(t, FSM.SLOTS[ride][1], w)
+                for w, k_ in zip(DB.knobs_words(kn), DB.DM.CONTROLS):
+                    fo.param(t, DB.DM.SLOTS[k_][1], w)
                 fo.header(FR.NOTE, t, FB.note_word(60.0))
                 fo.header(FSP.VEL_OFFSET, t, 127 << 8)
                 if b == hit:
@@ -9465,12 +9480,12 @@ def step_mixcut(init, sound, machines) -> dict:
         f.header(FSP.VEL_OFFSET, 0, 100 << 8)
         f.header(FR.MACHINE, 1, FSM.TYPE)
         for c, word in FB.panel_words(panel).items():
-            f.param(1, FSM.SLOTS[c][1], word)
+            f.param(1, FSM.OWN_SLOTS[c][1], word)
         f.header(FR.NOTE, 1, FB.note_word(55.0))
         f.header(FSP.VEL_OFFSET, 1, FB.vel_word(0.9))
         f.header(FR.MACHINE, 2, CTP.TYPE)
-        for w, ride in zip(CB.knobs_words(ck), CB.RIDES):
-            f.param(2, FSM.SLOTS[ride][1], w)
+        for w, k_ in zip(CB.knobs_words(ck), CB.DM.CONTROLS):
+            f.param(2, CB.DM.SLOTS[k_][1], w)
         f.header(FR.NOTE, 2, FB.note_word(74.0))
         f.header(FSP.VEL_OFFSET, 2, 127 << 8)
         trig = [t for t, on in ((0, b % 8 == 1), (1, b == 6), (2, b == 3)) if on]
@@ -9939,7 +9954,7 @@ def plt_frame(sound, machines, plts: dict, fascias: dict, trig=()) -> bytes:
     for t, (panel, note, vel) in fascias.items():
         f.header(FR.MACHINE, t, FSM.TYPE)
         for c, word in FB.panel_words(panel).items():
-            f.param(t, FSM.SLOTS[c][1], word)
+            f.param(t, FSM.OWN_SLOTS[c][1], word)
         f.header(FR.NOTE, t, FB.note_word(note))
         f.header(FSP.VEL_OFFSET, t, FB.vel_word(vel))
     for t in trig:
@@ -10150,7 +10165,7 @@ def glass_frame(sound, machines, fm: dict, fascias: dict, trig=(), filt=6) -> by
     for t, (panel, note, vel, sets) in fascias.items():
         f.header(FR.MACHINE, t, FSM.TYPE)
         for c, word in FB.panel_words(panel).items():
-            f.param(t, FSM.SLOTS[c][1], word)
+            f.param(t, FSM.OWN_SLOTS[c][1], word)
         f.header(FR.NOTE, t, FB.note_word(note))
         f.header(FSP.VEL_OFFSET, t, FB.vel_word(vel))
         f.header(FR.FILTER, t, filt)
@@ -10218,7 +10233,7 @@ def a2_frame(sound, machines, wt: dict, fascias: dict, trig=()) -> bytes:
     for t, (panel, note, vel, ft, sets) in fascias.items():
         f.header(FR.MACHINE, t, FSM.TYPE)
         for c, word in FB.panel_words(panel).items():
-            f.param(t, FSM.SLOTS[c][1], word)
+            f.param(t, FSM.OWN_SLOTS[c][1], word)
         f.header(FR.NOTE, t, FB.note_word(note))
         f.header(FSP.VEL_OFFSET, t, FB.vel_word(vel))
         f.header(FR.FILTER, t, ft)

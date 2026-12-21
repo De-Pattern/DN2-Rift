@@ -299,7 +299,7 @@ def fsc_named() -> dict[int, tuple[str, str]]:
     """v0.45: record -> (long, short) on a FASCIA track: its 24 controls (dnfw.fascia.machines),
     and every other record its sound has on our pages' slots named "-" (WaveTone's it leaves
     unused, FM Tone's on slots 50..64 it does not use), so wr_lfo_mask leaves them out"""
-    out = {_fsc.SLOTS[c][0]: (_fsc.LONG_NAMES[c], c) for c in _fsc.CONTROLS}
+    out = {_fsc.OWN_SLOTS[c][0]: (_fsc.LONG_NAMES[c], c) for c in _fsc.CONTROLS}
     out.update({r: (UNUSED_LONG, UNUSED_SHORT) for r in _fsc.UNUSED_RECORDS})
     return out
 
@@ -847,7 +847,7 @@ def source(page_draw: int, cell: int) -> str:
     smp_page_data += ("\nsmp_rec_descriptor:\n    .long smp_rec_title, smp_rec_subtitle\n"
                       f"    .long {', '.join(str(e) for e in SMP_REC_IDS)}\n    .long {TAG}")
     fsc_page_data = "\n".join(f"    .long fsc_title_{k}, fsc_subtitle_{k}\n"
-                              f"    .long {', '.join(str(_fsc.SLOTS[c][0]) for c in page)}\n"
+                              f"    .long {', '.join(str(_fsc.OWN_SLOTS[c][0]) for c in page)}\n"
                               f"    .long {TAG}" for k, page in enumerate(_fsc.PAGES.values()))
     org_page_data = "\n".join(f"    .long org_title_{k}, org_subtitle_{k}\n"
                               f"    .long {', '.join(str(_org.SLOTS[c][0]) for c in page)}\n"

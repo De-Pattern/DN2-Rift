@@ -86,6 +86,11 @@ def main() -> int:
                    help="put track 0 on this machine type first (MACHINE SEL's commit, 0x40031880, called "
                         "as smp_assign calls it; e.g. 8 ONESHOT, 10 STRETCH, 12 GRID)")
     p.add_argument("--page", default="0,2", help="the page key to tap, channel,bit (0,2 FLTR; 0,1 SYN)")
+    p.add_argument("--taps", type=int, default=1, help="taps of the page key (2: the second page)")
+    p.add_argument("--warm", action="store_true",
+                   help="one detent first, then --set's word again: a sound's first change makes the page start its knob "
+                        "state over (rest counter full), which only a track not yet edited does (2026-12-21)")
+    p.add_argument("--set", dest="set_", default=None, help="write this word into the slot before the turn")
     p.add_argument("--records", default="", help="comma list of record ids to dump (range, default, flag, "
                                                  "formatter, value type) before and after the turn")
     p.add_argument("--watch", action="append", default=[], help="ADDR:LEN: log every write into it (pc, address, value)")
@@ -201,8 +206,11 @@ def main() -> int:
             out_[i] = {"range": r[3], "default": r[4], "flag": r[5], "fmt": hex(r[13] & 0xFFFFFFFF),
                        "type": [hex(x) for x in t]}
         return out_
-    panel.tap(tuple(int(x) for x in a.page.split(",")))
-    panel.settle(10_000_000)
+    if a.set_ is not None:
+        m.write(va, struct.pack(">H", int(a.set_, 0)))
+    for _ in range(a.taps):
+        panel.tap(tuple(int(x) for x in a.page.split(",")))
+        panel.settle(10_000_000)
     if a.lead:
         panel.settle(a.lead)
     plan = []
@@ -224,6 +232,13 @@ def main() -> int:
             primed["done"] = True
         log.append(("step", seqn["n"], now(), args(3)[2], before))
     hooks.append(uc.hook_add(UC_HOOK_CODE, on_step, begin=0x4011336E, end=0x4011336E))
+    if a.warm:
+        m.pc = panel.panelin.encoder(m.m, panel.profile, a.enc, 1)
+        panel.settle(10_000_000)
+        if a.set_ is not None:
+            m.write(va, struct.pack(">H", int(a.set_, 0)))
+        panel.settle(10_000_000)
+        primed["done"] = a.rest is None     # (after the hook: a block run before it is hooked stays unhooked)
     if a.no_wheel:
         for src in getattr(panel.timers, "sources", (panel.timers,)):
             if hasattr(src, "channels") and 2 in src.channels and type(src).__name__ == "Pits":

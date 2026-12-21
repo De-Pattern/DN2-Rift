@@ -248,6 +248,10 @@ extern int smp_knob_d;
 extern u32 smp_knob_at;
 #define KNOB_FRESH 150u                         /* 100 ms: the turn this write comes from */
 enum { F_OFF, F_KEEP, F_CHOICE, F_NONE, F_TUNE, F_OCT, F_BIP };
+/* 2026-12-21 (the owner: "make tune on these engines behave like the stock synth machine's tune knob"): a RIFT
+ * machine's TUNE on WaveTone's TUNE record (dnfw.fascia.machines.STOCK_TUNE) keeps stock's value type, formatter
+ * and FUNC + turn; smp_formats leaves the record's formatter stock's */
+#define STOCK_TUNE_REC 238u
 #define OWN_REC_FIRST 238u                      /* our records (dnfw.perc / dnfw.sampler machines) */
 #define OWN_REC_LAST 260u
 
@@ -262,6 +266,8 @@ static int func_kind(u8 *s, int slot, u32 id)
     const wr_mach_t *M = wr_mach_type(ty);
     if (M) {                                    /* v0.45: FASCIA's (some on FM Tone's records); RIFT: ORGAN's */
         int j = fsc_j(M, slot);                 /* a choice steps, a knob stays put */
+        if (j >= 0 && M->rid[j] == STOCK_TUNE_REC && id == STOCK_TUNE_REC)
+            return F_OFF;                       /* 2026-12-21 (the owner): TUNE on stock's TUNE record: stock's own */
         if (j >= 0 && j == M->tune_j && M->rid[j] == id)
             return F_OCT;                       /* RIFT v0.3 (owner): TUNE by octaves, as fw1's tunes */
         if (j >= 0 && M->rid[j] == id && M->bipolar[j] && M->top[j] == 127 && M->lo[j] == 0)
@@ -937,6 +943,8 @@ void smp_formats(int kind)
     if (kind == CHR_KIND)                       /* RIFT v0.33: CHORUS's (FASCIA's records too) */
         for (int j = 0; j < CHR_N; j++)
             RECORD_FMT(chr_rid[j]) = (void *)chr_fns[j];
+    if (fsc_rid[FSC_TUNE_J] == STOCK_TUNE_REC)  /* 2026-12-21: TUNE on stock's record: its text stock's on every */
+        RECORD_FMT(STOCK_TUNE_REC) = fsc_stock_fmt[FSC_TUNE_J];   /* machine (saved before any swap, above) */
 }
 
 /* v0.48 (a tester, the owner: "exact dt2"): STRT, LEN and LOOP as the DT2's own controls.

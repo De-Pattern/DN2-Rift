@@ -28,7 +28,11 @@ PAGES = {"SYN1 DRUM": ("TYPE", "TUNE", "PNCH", "DEC", "O1", "O2", "O3", "O4"),
 CONTROLS = tuple(c for page in PAGES.values() for c in page)
 assert CONTROLS == LV.KNOBS
 RIDES = dict(zip(CONTROLS, OM.RIDES.values()))
-SLOTS = {c: FM.SLOTS[RIDES[c]] for c in CONTROLS}
+# 2026-12-21 (the owner: TUNE as stock's, FUNC+turn by whole semitones): TUNE on stock's own record (238, slot 25,
+# 1/256 semitone a unit), as FASCIA's; a semitone was a knob step already, so the knob is word / 256, a fraction now.
+# False: FASCIA's record, whole semitones only
+STOCK_TUNE = FM.STOCK_TUNE
+SLOTS = {c: (FM.SLOTS["STUNE"] if STOCK_TUNE and c == "TUNE" else FM.SLOTS[RIDES[c]]) for c in CONTROLS}
 CHOICES = {"TYPE": TYPES, **LV.CHOICES}
 LABELS = {c: c for c in CONTROLS}          # O1..O4 and E1..E8 are drawn with the type's own names (OWN)
 LONG_NAMES = {"TYPE": "Drum Type", "TUNE": "Tune", "PNCH": "Punch", "DEC": "Decay",
@@ -55,7 +59,7 @@ BOX = {"KICK": "KICK", "SNARE": "SNAR", "HAT": "HAT", "CLAP": "CLAP", "CYMBAL": 
 OPT_DEFAULTS = {"TYPE": 0, **{c: 0 for c in LV.STRUCT}, "QUAL": 1}   # RIFT v0.53 (the owner, 2026-12-08): ECO when the machine loads; NORM by hand
 _d = LV.defaults()
 KNOB_DEFAULTS = {c: _d[i] for i, c in enumerate(CONTROLS) if c not in OPT_DEFAULTS}
-NO_LFO = tuple(c for c in CONTROLS if RIDES[c] in FM.NO_LFO)   # (page 4 latched at the trig, as SILT's)
+NO_LFO = tuple(c for c in CONTROLS if RIDES[c] in FM.NO_LFO and not (STOCK_TUNE and c == "TUNE"))   # (page 4 latched at the trig, as SILT's)
 BIPOLAR = ("TUNE",)
 PAGE_TITLES = tuple(PAGES)
 PAGE_SUBTITLES = tuple(f"{LONG} {t.split(' ', 1)[1].capitalize()}" for t in PAGES)
@@ -71,6 +75,8 @@ def is_choice(c: str) -> bool:
 
 
 def word_of(c: str, k: int) -> int:
+    if STOCK_TUNE and c == "TUNE":              # a semitone a step, as the old knob, within stock's -60..+60
+        return min(max(int(k) << 8, FM.TUNE_LO), FM.TUNE_HI)
     return FM.word_of(RIDES[c], k)
 
 

@@ -106,6 +106,19 @@ def mat_at(scan_q):
 # more block under a falling ramp (1 - (i + 1) / 32, as ORGAN's steal), then the new note starts on the next block with
 # the trig's velocity (its first block is silent as before, so the note is heard one block, 0.67 ms, later). False: the
 # old voice cut dead at the trig (a click on every retrigger of a ringing note)
+from ..fascia import machines as _FM          # (no numpy there)
+STOCK_TUNE = _FM.STOCK_TUNE
+
+
+def tune_semis(w) -> np.float32:
+    """stock's TUNE word -> semitones, as the DSP reads it (clamped, less 0x4000, x 1/256). A value under 128 is an old
+    0..127 knob (the model's direct callers; record 238 never holds one): its old pitch, bip(k) x 24, exactly"""
+    w = int(w)
+    if w < 128:
+        return F(bip(w) * F(24.0))
+    return F(F(min(max(w, _FM.TUNE_LO), _FM.TUNE_HI) - _FM.TUNE_ZERO) * F(1.0 / 256.0))
+
+
 RETRIG_FADE = True
 FADE_RAMP = np.array([F(F(1.0) - F(F(i + 1) * F(1.0 / BLOCK))) for i in range(BLOCK)], np.float32)
 
@@ -207,7 +220,7 @@ class Voice:
             scat = F(turb + F(F(F(0.0) - setl) * F(F(0.6) * self.se)))
         elif setl > F(0.0):
             scat = F(turb + F(setl * F(F(0.6) * F(F(1.0) - self.se))))
-        f0 = note_hz(F(F(note) + F(bip(k["TUNE"]) * F(24.0))))
+        f0 = note_hz(F(F(note) + (tune_semis(k["TUNE"]) if STOCK_TUNE else F(bip(k["TUNE"]) * F(24.0)))))
         shift = F(bip(k["SHFT"]) * F(300.0))
         inc = [F(0.0)] * N
         lr2 = [F(0.0)] * N

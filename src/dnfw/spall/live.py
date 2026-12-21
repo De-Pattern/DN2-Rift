@@ -29,6 +29,18 @@ from __future__ import annotations
 import numpy as np
 
 from ..organ.live import F, DT, recip, exp2f, sin_turns, note_hz, xs_bi, xs32
+from ..fascia import machines as _FM          # (no numpy there)
+
+STOCK_TUNE = _FM.STOCK_TUNE
+
+
+def tune_semis(w) -> np.float32:
+    """stock's TUNE word -> semitones, as the DSP reads it (clamped, less 0x4000, x 1/256). A value under 128 is an old
+    0..127 knob (the model's direct callers; record 238 never holds one): its word 0x4000 + 96 (k - 64) first, exactly"""
+    w = int(w)
+    if w < 128:
+        w = _FM.TUNE_ZERO + 96 * (w - 64)
+    return F(F(min(max(w, _FM.TUNE_LO), _FM.TUNE_HI) - _FM.TUNE_ZERO) * F(1.0 / 256.0))
 from ..digidrum.live import decay, t60, sat
 
 FS = 48000
@@ -148,7 +160,10 @@ class Voice:
         nclump = F(int(k["CLMP"]) >> 4)                                # 0 .. 7 more
         mem = F(int(k["MEM"]) >> 3)                                    # 0: free, 1 .. 15 ticks
         edge = exp2f(F(F(q["EDGE"] - F(1.0)) * F(8.0)))                # 2^-8 .. 1
-        hz = note_hz(F(F(note) + F(F(F(k["TUNE"]) - F(64.0)) * F(0.375))))
+        if STOCK_TUNE:                          # 2026-12-21: TUNE stock's word
+            hz = note_hz(F(F(note) + tune_semis(k["TUNE"])))
+        else:
+            hz = note_hz(F(F(note) + F(F(F(k["TUNE"]) - F(64.0)) * F(0.375))))
         base = F(hz * DT)
         ex = F(F(1.0) + F(q["SPRD"] * F(1.5)))
         inc = [min(F(base * exp2f(F(LOG2K[j] * ex))), OSC_MAX) for j in range(6)]

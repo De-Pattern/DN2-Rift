@@ -54,7 +54,7 @@ def _krec() -> list[int]:
     from ..fascia import machines as FM
     out = []
     for cn in CM.CONTROLS:
-        _rid, slot, lo, top = FM.SLOTS[CM.RIDES[cn]]
+        _rid, slot, lo, top = CM.SLOTS[cn]               # (TUNE: stock's record with STOCK_TUNE; set again below)
         assert lo == 0
         scale = 0 if top == 127 else bits(f32(254.0 / (200 if top == 100 else 240)))
         out += [168 + 2 * slot, top, 0, scale]          # (SURF is read as a knob: s0 = SURF / 16)
@@ -317,6 +317,22 @@ class CG(OP.OG):
             self.bump("krp", 16)
             self.bump("kep", 4)
         self.ivloop("cnt1", one)
+        from . import machines as CM
+        if CM.STOCK_TUNE:                       # 2026-12-21: TUNE in semitones from stock's word (live.tune_semis)
+            from ..fascia import machines as FM
+            p.ld(10, C["k146"])
+            PP.half(p, 4, 168 + 2 * CM.SLOTS["TUNE"][1], 10)
+            p.iconst(12, FM.TUNE_LO)
+            p.iop(4, 4, "MAX", 12)
+            p.iconst(12, FM.TUNE_HI)
+            p.iop(4, 4, "MIN", 12)
+            p.iconst(12, -FM.TUNE_ZERO)
+            p.iop(4, 12, "+", 4)
+            p.iconst(12, 0)
+            p.float_(4, 4, 12)
+            p.fconst(5, 1.0 / 256.0)
+            p.fop(4, 4, "*", 5)
+            p.st(L.A["eff"] + 4 * CTRL.index("TUNE"), 4)
 
     def zeros(self) -> None:
         OP.OG.zeros(self)
@@ -371,7 +387,10 @@ class CG(OP.OG):
         p, C, L = self.p, self.L.C, self.L
         V, c, q, e = self.V, self.c, self.q, self.e
         H, Q = k(0.5), k(0.25)
-        self.set(c("hz"), note_hz(c("nn") + (e("TUNE") - k(64.0)) * k(0.375)))
+        if LV.STOCK_TUNE:
+            self.set(c("hz"), note_hz(c("nn") + e("TUNE")))
+        else:
+            self.set(c("hz"), note_hz(c("nn") + (e("TUNE") - k(64.0)) * k(0.375)))
         self.set(c("ix"), c("hz") * k(LV.DT))
         # RATIO's ratio: the table's entry RATIO >> 3 (at most 15)
         self.ld(0, e("RATIO"))
@@ -610,9 +629,33 @@ def guard_expect(t_word: int):
     pitch. Keeps R8; clobbers R0, R1, R4, R10..R13, I1."""
     from ..fascia import program as FP_
     from .machines import SLOTS
-    assert SLOTS["TUNE"][2] == 0 and SLOTS["TUNE"][3] == 120      # the record 0..120 is the knob 0..127
+    from .machines import STOCK_TUNE
+    from ..fascia import machines as FM_
+    assert STOCK_TUNE or (SLOTS["TUNE"][2] == 0 and SLOTS["TUNE"][3] == 120)  # the record 0..120 is the knob 0..127
 
-    def pitch(p):
+    def pitch_stock(p):                         # 2026-12-21: stock's word, 1/256 semitones, plus the note << 8 | fine
+        PP.half(p, 13, 168 + 2 * SLOTS["TUNE"][1], 11)
+        p.iconst(12, FM_.TUNE_LO)
+        p.iop(13, 13, "MAX", 12)
+        p.iconst(12, FM_.TUNE_HI)
+        p.iop(13, 13, "MIN", 12)
+        p.iconst(12, -FM_.TUNE_ZERO)
+        p.iop(13, 13, "+", 12)
+        p.ld(10, t_word)
+        p.iop(10, 10, "+", 10)
+        PP.half(p, 4, FP_.NOTE_OFFSET, 10)     # the note << 8 | fine
+        p.iop(13, 13, "+", 4)
+        thresholds(p)
+
+    def thresholds(p):
+        p.iconst(12, int(58.5 * 256))
+        p.iconst(10, CTR_MID)
+        p.if_(13, "GE", 12, lambda: p.iop(9, 9, "MAX", 10), kind="i")
+        p.iconst(12, int(70.5 * 256))
+        p.iconst(10, CTR_PEAK)
+        p.if_(13, "GE", 12, lambda: p.iop(9, 9, "MAX", 10), kind="i")
+
+    def pitch_old(p):
         PP.half(p, 13, 168 + 2 * SLOTS["TUNE"][1], 11)
         p.lsh(13, 13, -8)                      # the record, 0..120: the knob is 127/120 of it, a knob step
         p.lsh(10, 13, 6)                       # 0.375 semitones: 101.6 / 256 of a semitone a record step
@@ -628,12 +671,9 @@ def guard_expect(t_word: int):
         p.iop(13, 13, "+", 4)
         p.iconst(12, 64 * 96)                  # the knob's middle
         p.e("R13 = R13 - R12;", "the pitch, 1/256 semitones")
-        p.iconst(12, int(58.5 * 256))
-        p.iconst(10, CTR_MID)
-        p.if_(13, "GE", 12, lambda: p.iop(9, 9, "MAX", 10), kind="i")
-        p.iconst(12, int(70.5 * 256))
-        p.iconst(10, CTR_PEAK)
-        p.if_(13, "GE", 12, lambda: p.iop(9, 9, "MAX", 10), kind="i")
+        thresholds(p)
+
+    pitch = pitch_stock if STOCK_TUNE else pitch_old
 
     def triggered(p):
         p.ld(10, t_word)

@@ -28,12 +28,18 @@ VOICE_SLOT = 0
 def panel_words(panel: dict) -> dict[str, int]:
     """the panel (0..127 knobs, defaults filled) as the frame words the DSP reads"""
     full = {**FM.DEFAULTS, **{k: int(v) for k, v in panel.items() if k in FM.DEFAULTS}}
-    return {c: FM.word_of(c, min(max(full[c], 0), 127)) for c in FM.CONTROLS}
+    out = {c: FM.word_of(c, min(max(full[c], 0), 127)) for c in FM.CONTROLS}
+    if "TUNE_W" in panel:                       # 2026-12-21 (STOCK_TUNE): TUNE's word as given, its fine byte too
+        out["TUNE"] = int(panel["TUNE_W"]) & 0xFFFF
+    return out
 
 
 def panel_seen(panel: dict) -> dict[str, int]:
     """what the DSP's knobs are for that panel (machines.knob of the words)"""
-    return {c: FM.knob(c, w) for c, w in panel_words(panel).items()}
+    w = panel_words(panel)
+    seen = {c: FM.knob(c, v) for c, v in w.items()}
+    seen["TUNE_W"] = w["TUNE"]                  # 2026-12-21: the model's TUNE word (live.engine)
+    return seen
 
 
 def vel_word(vel: float) -> int:
@@ -73,7 +79,8 @@ class Frame:
     def slot(self, t: int, panel_w: dict[str, int], vel: float, note: float, trig: bool, mtype: int = FM.TYPE,
              off: bool = False):
         for c, word in panel_w.items():
-            self.half(168 + 2 * FM.SLOTS[c][1] + 146 * t, word)
+            if c in FM.OWN_SLOTS:
+                self.half(168 + 2 * FM.OWN_SLOTS[c][1] + 146 * t, word)
         self.half(P.VEL_OFFSET + 2 * t, vel_word(vel))
         self.half(148 + 2 * t, mtype)
         self.half(P.NOTE_OFFSET + 2 * t, note_word(note))

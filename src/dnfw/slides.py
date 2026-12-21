@@ -130,8 +130,8 @@ def md_midnote_measure(names=None, blocks: int = 40, at: int = 4) -> dict[str, s
 # them once a block, coefficients included); its five choices step, never slide
 from .fascia import machines as _fsc        # noqa: E402
 FASCIA_TYPE = _fsc.TYPE
-FASCIA_SLIDE = tuple(_fsc.SLOTS[c][1] for c in _fsc.CONTROLS if not _fsc.is_choice(c))
-FASCIA_STEP = tuple(_fsc.SLOTS[c][1] for c in _fsc.CONTROLS if _fsc.is_choice(c))
+FASCIA_SLIDE = tuple(_fsc.OWN_SLOTS[c][1] for c in _fsc.CONTROLS if not _fsc.is_choice(c))
+FASCIA_STEP = tuple(_fsc.OWN_SLOTS[c][1] for c in _fsc.CONTROLS if _fsc.is_choice(c))
 # RIFT: ORGAN (type 19) the same way: its fifteen knobs slide, STOP steps
 from .organ import machines as _org        # noqa: E402
 ORGAN_TYPE = _org.TYPE

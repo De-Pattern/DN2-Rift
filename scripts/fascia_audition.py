@@ -98,6 +98,18 @@ PATCHES = {
     "30_water_glass": (dict(BODA=C("BODA", "GLASS"), MATL=100, DAMP=25, HARD=100, WATR=127), CHIMES, 4.0, 0),
 }
 
+# 2026-12-21 (fascia.machines.STOCK_TUNE: TUNE is stock's semitones now): a patch's TUNE was the old knob, 0.375 semitone
+# a step; each is given as the stock word of the same pitch, exactly (0.375 = 96/256): the sounds as they were, bit for bit
+def _stock_tune(params: dict) -> dict:
+    from dnfw.fascia import machines as _FM
+    if not _FM.STOCK_TUNE or "TUNE" not in params:
+        return params
+    w = _FM.TUNE_ZERO + 96 * (int(params["TUNE"]) - 64)
+    return {**params, "TUNE": w >> 8, "TUNE_W": w}
+
+
+PATCHES = {k: (_stock_tune(v[0]), *v[1:]) for k, v in PATCHES.items()}
+
 
 # pass 3's controls go to the engine as they are (no v2 panel, no expand())
 PATCHES = {k: ({**p, "_internal": True}, e, secs, trem) for k, (p, e, secs, trem) in PATCHES.items()}

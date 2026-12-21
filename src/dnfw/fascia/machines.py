@@ -105,7 +105,17 @@ SLOTS = {
     "WATR": (208, 58, 0, 127),           # FM Tone's (0..0x7ffe), no CC
     "VARY": (237, 64, 0, 127),           # FM Tone's, no CC
 }
-CC = {"TYPA": 41, "TYPB": 45, "HARD": 43, "DEC": 56, "BODA": 42, "BODB": 46, "TUNE": 47,
+# 2026-12-21 (the owner, YES: "make tune on these engines behave like the stock synth machine's tune knob", and FUNC +
+# turn in whole semitones as stock's): TUNE on WaveTone's TUNE record (238, frame slot 25), whose stock value type,
+# range (-60..+60 semitones, 1/256 fine) and formatter the page keeps; the DSP reads its whole word (live.f0_of).
+# SLOTS stays the table the other machines' RIDES name records by (its "TUNE" is LEV2, 245, FASCIA's TUNE until now);
+# "STUNE" is the handle for 238. FASCIA's own controls are OWN_SLOTS. A project saved before plays its TUNE at 0
+# (record 245's value is no longer read for it). False: TUNE on LEV2, 0.375 semitone a knob step, as before
+STOCK_TUNE = True
+TUNE_REC, TUNE_SLOT = 238, 25
+SLOTS["STUNE"] = (TUNE_REC, TUNE_SLOT, 0, 127)
+TUNE_ZERO, TUNE_LO, TUNE_HI = 0x4000, 4 << 8, 124 << 8       # stock's 0 and its -60..+60 semitones, as words
+CC = {"TYPA": 41, "TYPB": 45, "HARD": 43, "DEC": 56, "BODA": 42, "BODB": 46, "TUNE": 40 if STOCK_TUNE else 47,
       "DAMP": 57, "MORPH": 55, "FORM": 58, "SHIFT": 61, "LPG": 59, "CHAR": 63, "CLIK": 60,
       "CTYP": 52, "XMOD": 48,
       "WATR": 70, "FOLD": 71, "SIDE": 72, "ATK": 75, "FDBK": 76, "VARY": 77}  # the stock records' MIDI CC; the rest have none
@@ -114,6 +124,7 @@ CC = {"TYPA": 41, "TYPB": 45, "HARD": 43, "DEC": 56, "BODA": 42, "BODB": 46, "TU
 NO_LFO = ("ATK", "FDBK", "VARY")
 
 CONTROLS = tuple(c for page in PAGES.values() for c in page)          # page order, 24
+OWN_SLOTS = {c: (SLOTS["STUNE"] if STOCK_TUNE and c == "TUNE" else SLOTS[c]) for c in CONTROLS}   # FASCIA's own records
 PAGE_TITLES = tuple(PAGES)                                             # "SYN1 EXCITE", ...
 # the header's line (the descriptor's subtitle, shown with the page's number): the machine
 # and the page's name, as stock shows "WaveTone (1/3)"
@@ -142,7 +153,7 @@ FM_SLOT_FIRST, FM_SLOT_LAST = 50, 64
 FM_OWNED = ((208, 211), (227, 237))       # id runs: FM Tone's records on slots 58..61, 50..57 and 62..64
 FM_USED = tuple(SLOTS[c][0] for c in CONTROLS if SLOTS[c][0] < 238)
 UNUSED_RECORDS = tuple(sorted({*range(238, 263), *range(208, 212), *range(227, 238)}
-                              - {r for r, _s, _lo, _t in SLOTS.values()}))
+                              - {r for r, _s, _lo, _t in OWN_SLOTS.values()}))
 
 
 def is_choice(c: str) -> bool:
@@ -186,7 +197,7 @@ def c_header() -> str:
     """the tables csrc/ reads (wr_gen.h): the pages, the records, their ranges, choices,
     names and defaults, in page order"""
     q = chr(34)
-    rows = [SLOTS[c] for c in CONTROLS]
+    rows = [OWN_SLOTS[c] for c in CONTROLS]
     names: list[str] = []
     boxes: list[str] = []
     at = []

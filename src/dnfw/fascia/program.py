@@ -364,7 +364,7 @@ def table_values() -> dict[str, list[float]]:
     out["TG"] = [float(LV.TG[t]) for t in TYPES]
     out["WK"] = [float(F(k / 7.0)) for k in LV.WATER_USE]
     # the panel's frame words (offset 168 + 2 slot) and their tops, ints
-    out["SLOT"] = [(FRAME + 168 + 2 * FM.SLOTS[c][1]) | FM.SLOTS[c][3] << 24 for c in CONTROLS]   # address | top << 24
+    out["SLOT"] = [(FRAME + 168 + 2 * FM.OWN_SLOTS[c][1]) | FM.OWN_SLOTS[c][3] << 24 for c in CONTROLS]   # address | top << 24
     # RIFT: each control's Q_ word, in bytes from the scratch's start (the hot ones sit early)
     order = _sc_order()
     out["QOFF"] = [4 * order.index(f"Q_{c}") for c in CONTROLS]
@@ -1427,7 +1427,7 @@ class FP(Gen):
         p.ld(9, C["t"])
         PP.t146(p, 10, 9)
         p.st(C["k146"], 10)
-        assert all(FM.SLOTS[c][2] == 0 for c in CONTROLS)
+        assert all(FM.OWN_SLOTS[c][2] == 0 for c in CONTROLS)
         assert all(f"Q_{c}" in SC_WORDS for c in CONTROLS)
         if FAST_GLUE:                               # 2026-12-16: the same reads, in registers: SLOT through I4, QOFF through
             return self._read_frame_fast()          # I2 (put back), k146 in R8; no scratch word an iteration
@@ -1485,7 +1485,7 @@ class FP(Gen):
             p.iop(0, 12, "+", 0)
             p.st(C["idx"], 0)
         self.sloop("cnt0", len(CONTROLS), one)
-        assert {FM.SLOTS[c][3] for c in CONTROLS} == {100, 120, 127}
+        assert {FM.OWN_SLOTS[c][3] for c in CONTROLS} == {100, 120, 127}
 
     def _read_frame_fast(self) -> None:
         """read_frame's loop (FAST_GLUE), bit for bit: R8 k146, I4 the SLOT table, I2 the QOFF table, R10/R11 the count"""
@@ -1636,9 +1636,22 @@ class FP(Gen):
         self.set(c("c_uchar"), u_of(ci("Q_CHAR")))
 
     def f0_of(self) -> None:
-        """f0, l2f0 from the voice's note and TUNE"""
+        """f0, l2f0 from the voice's note and TUNE (STOCK_TUNE: the record's whole word, live.tune_semis)"""
         c = self.c
-        self.set(c("tmp0"), self.V("note") + (fi(self.ci("Q_TUNE")) - Kc(64.0)) * Kc(0.375))
+        if FM.STOCK_TUNE:
+            p, C = self.p, self.L.C
+            p.ld(10, C["k146"])
+            PP.half(p, 4, 168 + 2 * FM.OWN_SLOTS["TUNE"][1], 10)
+            p.iconst(12, FM.TUNE_LO)
+            p.iop(4, 4, "MAX", 12)
+            p.iconst(12, FM.TUNE_HI)
+            p.iop(4, 4, "MIN", 12)
+            p.iconst(12, -FM.TUNE_ZERO)
+            p.iop(4, 12, "+", 4)
+            p.st(C["tmp1"], 4)                  # (an int here; tmp1 is f0_of's own and set again below)
+            self.set(c("tmp0"), self.V("note") + fi(self.ci("tmp1")) * Kc(1.0 / 256.0))
+        else:
+            self.set(c("tmp0"), self.V("note") + (fi(self.ci("Q_TUNE")) - Kc(64.0)) * Kc(0.375))
         self.set(c("tmp1"), (c("tmp0") - Kc(69.0)) * Kc(1.0 / 12.0))
         self.set(c("f0"), Kc(440.0) * exp2(c("tmp1")))
         self.set(c("l2f0"), c("tmp1") + Kc(kf("LOG2_440")))
@@ -5361,7 +5374,7 @@ def panel_fp(p, t_word: int) -> None:
     PP.t146(p, 0, 9)                            # R0 = 146 t: the track's frame
     p.iconst(8, 0)                              # R8: the fingerprint
     for c in FP_CHOICES + FP_ONS:
-        _rid, slot, _lo, top = FM.SLOTS[c]
+        _rid, slot, _lo, top = FM.OWN_SLOTS[c]
         p.iconst(12, FRAME + 168 + 2 * slot)
         p.iop(1, 12, "+", 0)
         p.call("fpw", fpw)
