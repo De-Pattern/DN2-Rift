@@ -2,6 +2,39 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-21 afternoon (a firing at 14:56 ET, the minute `8c37cd00` landed; no message): the fifty-seventh report: FASCIA 2's design against the tree's measurements; F111, F112
+
+`STABILITY-AUDIT.md`, "fifty-seventh report". Tip `8c37cd00` (`wip/t10`). No unit risk. Two `fprof` runs (one voice,
+frame free, GUARD SAFE with nothing to refuse, before K); the rest a host replay of stage 2 (K 1.28) and reading.
+
+- **A correction to report 56:** the owner's 40,000 / 12,000 are cost-report cycles; on the unit 51,200 / 15,360.
+  Rerun: 26 % at once (unchanged), 57 % waiting (was 62 %). F110 stands.
+- **F111 (sound / function; design stage).** Section 4's held table uses rates the tree has not reached:
+  (i) targets are before K: 38,400 / 14,080 / 7,680 on the unit; (ii) an exciter that reads the body each sample
+  needs the per-sample mode loop: **33.1 cycles a mode-sample measured** (`run_driven`, 24 modes) against 11.2
+  (`run_body`); bowed MODAL 12,700 a block against the doc's 4,200, bowed COUPLED 16,900 against 5,800;
+  (iii) FASCIA 1's fixed parts before a mode runs are 11,774 (idle slot 3,218, `run` 4,710, `post` 2,181, `wr_fsc`
+  1,665) against the doc's 1,700. Proposals (0 bytes; choices in the doc): state the unit; say per-sample or a
+  block late for the contact, FDBK, BUZZ, COUPLED; time a pair-form sample-outer loop in the DSL before
+  `program.py`; say whether the walk's per-slot part is rebuilt. Scene: the design's cost gate with its cases named
+  (each kind under BOW, held and strike, FULL and LIGHT) and "every table word >= its measured case".
+- **F112 (sound; design stage).** STRING's and TUBE's lines (2,400 words, 4,800 with the second string) do not fit
+  the 992-word voice record; nothing says where they live or what a strike reads from a line the last note filled
+  (after a rest, on a retrigger at another pitch, after the slot was SILT). Clearing on the strike is 9,100 (L2) to
+  22,800 (DDR) cycles; clearing at SILT's rate is 5 blocks late. Proposal, not built, about 3 instructions a
+  sample: a written-since-strike count; the read is zero while it is under the line's length; never a clear.
+  Scene: note 24, rest, note 60: the second note's first 2,400 samples equal a fresh slot's, also after SILT.
+- **The strike's price.** The busy pattern at ENTRY 150,000, at once: 26 % with FASCIA priced at the targets,
+  50 % at the design's worst estimate, 62 % at its BAR estimate. The table's strike word should be each kind's
+  measured strike.
+- **Report 56's eleven lines:** 3 met, 2 partly, 6 not said (cut strike, retrigger fade, the cut's bound, the rest,
+  SAFE/LOOSE/OFF alike; the falling words wait for code).
+- **Old projects:** locks and destinations are saved by record; a dropped control's record reused carries old
+  values; where the map runs and how a mapped track is marked; TUNE's conversion; no gate scene listed.
+- **Q1.** Targets in cost-report cycles (before K)? **Q2.** The table's strike word: measured or the target?
+  **Q3.** Per-sample or a block late: the contact, FDBK, BUZZ, COUPLED? **Q4.** Where do the lines live?
+  **Q5.** Where does the old-project map run, and how is a mapped track marked?
+
 ## 2026-12-21 mid-afternoon (the scheduled 13:47 ET firing; no message): the fifty-sixth report: `2f3d9147` read; FASCIA 2's bounds against the room before its design doc; F110
 
 `STABILITY-AUDIT.md`, "fifty-sixth report". Tips `2f3d9147` (`wip/t9`) and `95606468` (`wip/headroom-1f`, the

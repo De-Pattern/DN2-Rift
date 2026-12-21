@@ -1,0 +1,89 @@
+
+step 3fprof: 2026-12-15 (a probe, not a gate step): where a FASCIA voice's cycles go, by routine (instructions, L2, DDR)
+    fprof 03_vibraphone block 0: voice cost 0 (instructions 0, L2 0, DDR 0)
+    fprof 03_vibraphone block 1: voice cost 0 (instructions 0, L2 0, DDR 0)
+    fprof 03_vibraphone block 2: voice cost 56093 (instructions 45474, L2 1977, DDR 327)
+      rt:run_body                    11504 (20.5 %)  instr  10858  L2   170  DDR    0
+      rt:coeffs                       9882 (17.6 %)  instr   7306  L2   678  DDR    0
+      rt:body_init                    6041 (10.8 %)  instr   3636  L2   458  DDR   70
+      rt:exc_block                    5271 ( 9.4 %)  instr   4952  L2    84  DDR    0
+      rt:run                          4674 ( 8.3 %)  instr   3800  L2   230  DDR    0
+      sub:exp2                        4312 ( 7.7 %)  instr   4312  L2     0  DDR    0
+      sub:tab                         4128 ( 7.4 %)  instr   2304  L2     0  DDR  192
+      wr_fsc                          2665 ( 4.8 %)  instr   1622  L2   112  DDR   65
+      rt:post                         2172 ( 3.9 %)  instr   2020  L2    40  DDR    0
+      sub:vbi                          851 ( 1.5 %)  instr    608  L2    64  DDR    0
+      sub:cosp                         680 ( 1.2 %)  instr    680  L2     0  DDR    0
+      sub:expm1                        640 ( 1.1 %)  instr    640  L2     0  DDR    0
+      sub:sinp                         612 ( 1.1 %)  instr    612  L2     0  DDR    0
+      rt:gen_init                      575 ( 1.0 %)  instr    248  L2    86  DDR    0
+    fprof 03_vibraphone block 3: voice cost 33195 (instructions 28867, L2 849, DDR 116)
+      rt:run_body                    11504 (34.7 %)  instr  10858  L2   170  DDR    0
+      rt:exc_block                    4831 (14.6 %)  instr   4504  L2    86  DDR    0
+      rt:run                          4715 (14.2 %)  instr   3818  L2   236  DDR    0
+      rt:coeffs                       4266 (12.9 %)  instr   3187  L2   284  DDR    0
+      rt:post                         2181 ( 6.6 %)  instr   2029  L2    40  DDR    0
+      wr_fsc                          1665 ( 5.0 %)  instr   1061  L2    -1  DDR   64
+      sub:tab                         1118 ( 3.4 %)  instr    624  L2     0  DDR   52
+      sub:cosp                         660 ( 2.0 %)  instr    660  L2     0  DDR    0
+      sub:sinp                         594 ( 1.8 %)  instr    594  L2     0  DDR    0
+      sub:exp2                         348 ( 1.0 %)  instr    348  L2     0  DDR    0
+      rt:bctl                          222 ( 0.7 %)  instr    211  L2     3  DDR    0
+      sub:vbi                          213 ( 0.6 %)  instr    152  L2    16  DDR    0
+    fprof 03_vibraphone block 4: voice cost 31768 (instructions 27934, L2 849, DDR 64)
+      rt:run_body                    11504 (36.2 %)  instr  10858  L2   170  DDR    0
+      rt:run                          4715 (14.8 %)  instr   3818  L2   236  DDR    0
+      rt:exc_block                    4519 (14.2 %)  instr   4192  L2    86  DDR    0
+      rt:coeffs                       4265 (13.4 %)  instr   3186  L2   284  DDR    0
+      rt:post                         2181 ( 6.9 %)  instr   2029  L2    40  DDR    0
+      wr_fsc                          1665 ( 5.2 %)  instr   1061  L2    -1  DDR   64
+      sub:cosp                         660 ( 2.1 %)  instr    660  L2     0  DDR    0
+      sub:sinp                         594 ( 1.9 %)  instr    594  L2     0  DDR    0
+      sub:exp2                         348 ( 1.1 %)  instr    348  L2     0  DDR    0
+      rt:bctl                          222 ( 0.7 %)  instr    211  L2     3  DDR    0
+      sub:vbi                          213 ( 0.7 %)  instr    152  L2    16  DDR    0
+    fprof 03_vibraphone block 5: voice cost 31770 (instructions 27936, L2 849, DDR 64)
+      rt:run_body                    11504 (36.2 %)  instr  10858  L2   170  DDR    0
+      rt:run                          4715 (14.8 %)  instr   3818  L2   236  DDR    0
+      rt:exc_block                    4519 (14.2 %)  instr   4192  L2    86  DDR    0
+      rt:coeffs                       4267 (13.4 %)  instr   3188  L2   284  DDR    0
+      rt:post                         2181 ( 6.9 %)  instr   2029  L2    40  DDR    0
+      wr_fsc                          1665 ( 5.2 %)  instr   1061  L2    -1  DDR   64
+      sub:cosp                         660 ( 2.1 %)  instr    660  L2     0  DDR    0
+      sub:sinp                         594 ( 1.9 %)  instr    594  L2     0  DDR    0
+      sub:exp2                         348 ( 1.1 %)  instr    348  L2     0  DDR    0
+      rt:bctl                          222 ( 0.7 %)  instr    211  L2     3  DDR    0
+      sub:vbi                          213 ( 0.7 %)  instr    152  L2    16  DDR    0
+    fprof 03_vibraphone block 6: voice cost 31765 (instructions 27935, L2 848, DDR 64)
+      rt:run_body                    11504 (36.2 %)  instr  10858  L2   170  DDR    0
+      rt:run                          4710 (14.8 %)  instr   3817  L2   235  DDR    0
+      rt:exc_block                    4519 (14.2 %)  instr   4192  L2    86  DDR    0
+      rt:coeffs                       4267 (13.4 %)  instr   3188  L2   284  DDR    0
+      rt:post                         2181 ( 6.9 %)  instr   2029  L2    40  DDR    0
+      wr_fsc                          1665 ( 5.2 %)  instr   1061  L2    -1  DDR   64
+      sub:cosp                         660 ( 2.1 %)  instr    660  L2     0  DDR    0
+      sub:sinp                         594 ( 1.9 %)  instr    594  L2     0  DDR    0
+      sub:exp2                         348 ( 1.1 %)  instr    348  L2     0  DDR    0
+      rt:bctl                          222 ( 0.7 %)  instr    211  L2     3  DDR    0
+      sub:vbi                          213 ( 0.7 %)  instr    152  L2    16  DDR    0
+    fprof 03_vibraphone block 7: voice cost 31769 (instructions 27935, L2 849, DDR 64)
+      rt:run_body                    11504 (36.2 %)  instr  10858  L2   170  DDR    0
+      rt:run                          4715 (14.8 %)  instr   3818  L2   236  DDR    0
+      rt:exc_block                    4519 (14.2 %)  instr   4192  L2    86  DDR    0
+      rt:coeffs                       4266 (13.4 %)  instr   3187  L2   284  DDR    0
+      rt:post                         2181 ( 6.9 %)  instr   2029  L2    40  DDR    0
+      wr_fsc                          1665 ( 5.2 %)  instr   1061  L2    -1  DDR   64
+      sub:cosp                         660 ( 2.1 %)  instr    660  L2     0  DDR    0
+      sub:sinp                         594 ( 1.9 %)  instr    594  L2     0  DDR    0
+      sub:exp2                         348 ( 1.1 %)  instr    348  L2     0  DDR    0
+      rt:bctl                          222 ( 0.7 %)  instr    211  L2     3  DDR    0
+      sub:vbi                          213 ( 0.7 %)  instr    152  L2    16  DDR    0
+  PASS  ran
+
+WAVs:
+
+  PASS  (51 s; report: out/waverider/m5_report.json)
+
+real	0m54.576s
+user	0m53.391s
+sys	0m0.936s

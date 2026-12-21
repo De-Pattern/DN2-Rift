@@ -11355,3 +11355,222 @@ these are what I would ask of it, cheapest first.
 - **Next pass:** FASCIA 2's design doc when it is posted (section 5's table against it, then its stage costs on the
   DSP as they land); the answers to Q1 and Q2 and report 55's Q1 to Q3; stage 2's build when it lands.
 - Findings F1 to F110. Undecided: F100, F101, F109, F110.
+
+## 2026-12-21 afternoon (a firing at 14:56 ET, the minute `8c37cd00` landed on `wip/t10`; no message): the fifty-seventh report: FASCIA 2's design read against the tree's own measurements; F111, F112
+
+Tip `8c37cd00` (`wip/t10`; `docs/fascia2/DESIGN.md` rev 1 only, the code is `2f3d9147`'s). Two runner runs at that
+tip, `fprof`, one FASCIA voice, the frame free (**GUARD SAFE**, the default, with nothing to refuse; no OFF run: one
+voice alone meets no guard), figures **before K**. Every other figure is a host replay of stage 2's admission over
+report 55's trace (`95606468`, K 1.28, frame free), and says so. Nothing built for a unit.
+
+**A correction to report 56 first.** Its rows "FASCIA 40,000 / 12,000" set the owner's bounds beside a trace in the
+unit's cycles (K 1.28). The bounds, like the 77,648 quoted with them, are the cost report's cycles (`rprof`: before
+K). On the unit they are 51,200 / 15,360. Rerun at those: ENTRY 150,000, at once **26 %** (6 of 24, unchanged),
+waiting up to 4 blocks **57 %** (14 of 24; report 56 said 62 %, 15). F110 stands as written; its (A) figure "15,000"
+was unit cycles and is about 11,700 in the report's.
+
+## 1. Summary
+
+1. **(a) The design answers report 56's Q1 in the right direction**: its own estimate of a strike block is the held
+   block plus 2,800 (about 12,000 worst). Whether that or the 30,000 target becomes the admission's word for a
+   strike is not said, and it decides what a step plays (section 4): the busy pattern at ENTRY 150,000 is heard
+   **26 %** with FASCIA priced at the targets and **50 %** at the estimates, at once; 62 % either way if a trig
+   may wait (F110 (B)).
+2. **F111 (new; sound and function, design stage): section 4's held table is priced at rates the tree has not
+   reached, in three places, each measured.** (i) The targets are in the cost report's cycles; the frame is 1.28
+   times those: 30,000 / 11,000 / 6,000 are **38,400 / 14,080 / 7,680** on the unit. (ii) A body whose exciter
+   reads it every sample (the Hertz contact, HAMMER, BOW, BLOW, and FDBK, BUZZ, COUPLED if they are per-sample)
+   cannot use the mode-at-a-time loop the body figures come from; FASCIA 1's per-sample loop costs **33.1 cycles
+   a mode-sample** against 11.2 (measured below; the design's text says 8). A bowed MODAL body is then 12,700 a
+   block, not 4,200, and a bowed COUPLED 16,900, not 5,800. (iii) The fixed parts FASCIA 1 pays before a mode runs
+   (an idle slot 3,218, the voice's glue 4,710, post 2,181, the frame's write 1,665: **11,774**) are given 1,700.
+   None of this says the targets cannot be met. It says the table is not yet evidence that they will be.
+3. **F112 (new; sound; design stage): the STRING and TUBE lines.** 2,400 words a line (4,800 with the sympathetic
+   string) do not fit a voice's 992-word record; the design does not say where they live, nor what a strike reads
+   from a line the last note left full. SILT, the only machine with lines today, starts a note up to 22 blocks late
+   to clear them. A fix that costs no clear and no latency is in section 3.
+4. **Section 5 of report 56 against the design: 3 lines met, 2 partly, 6 not said** (section 5 here).
+5. Smaller notes for the doc: the table is twelve words, not eight; BEND is unpriced; a mode's `k` must come from
+   sin(w/2), never cos(w) (a 256-entry cosine puts a 55 Hz mode 98 cents off; the sine form 0.008); old projects'
+   locks (section 6).
+6. Backlog at the end: 6 (F100, F101, F109, F110, F111, F112). **No unit risk.** No message to the owner.
+
+## 2. F111. The held table against what the DSL costs today
+
+- **Severity:** sound and function (a build that misses its target fails the gate the design sets; a table word
+  below the real cost is F82's class). Design stage; no unit risk.
+- **Measured** (`docs/audit/data/r57_fprof_bow_8c37cd00.log`, `r57_fprof_vib_8c37cd00.log`; `FPROF_PATCH=... FPROF_N=8
+  ... --steps fprof`; `8c37cd00`; one voice, less an idle FASCIA slot; before K):
+
+| | 03_vibraphone (16 + 16 modes, struck) | 23_bowed_string_resin (STRING, 24 modes, BOW) |
+|---|---|---|
+| strike block | 56,093 | 108,104 |
+| ringing block | 31,765 | 82,180 |
+| the mode loop | `run_body` 11,504 = **11.2 a mode-sample** | `run_driven` 25,442 = **33.1 a mode-sample**, the velocity sum and the force in it |
+| exciters (`exc_block`, both exciter slots) | 4,519 (141 a sample) | 13,345 (417 a sample; 1,488 L2 reads) |
+| glue (`run`) / `post` / `wr_fsc` | 4,710 / 2,181 / 1,665 | 4,847 / 2,181 / 1,665 |
+| coefficients (`coeffs` + leaves) | 4,267 + about 1,600 (LEAN, ringing) | 11,825 + about 7,000 (every mode every block while driven) |
+
+  An idle FASCIA slot is 3,218 more (`costs_93225f2b.json`), and the cost report counts it (its figures are less
+  an idle frame, not less an idle slot).
+- **Against section 4:**
+
+| the design's line | cycles there | what the same job costs in FASCIA 1 | note |
+|---|---|---|---|
+| frame reads, controls, block setup | 1,200 | 3,218 (idle slot) + 4,710 (`run`) | the walk's share is outside the design's code count; it is inside the cost report |
+| exciter, worst (BOW) | 576 (18 a sample) | 13,345 | FASCIA 1's own model table says 70 a sample (`live.COST`: `force` 30 + `exc_bow` 40). A friction curve read with interpolation from DDR is two reads, 19 cycles, before any arithmetic: the tables must be in L1 or L2, and the doc should say which and how many words |
+| body, COUPLED (16 modes) | 5,800 | 5,734 not driven; **16,900 driven** | 11.2 x 512 and 33.1 x 512 |
+| body, MODAL (12) / BAR (8) | 4,200 / 3,000 | 4,300 / 2,870 not driven; **12,700 / 8,470 driven** | |
+| output, level guard, mix | 500 | 2,181 + 1,665 | |
+
+- **Why the driven rate applies.** `run_body` runs one mode over the block's 32 samples with its five words in
+  registers and adds into the output array: the body is finished for the block before anything can read it. That
+  is where "coefficients in registers for the block" works. MALLET as designed (force from x_m - x_b each sample),
+  HAMMER, BOW and BLOW need the body's motion at every sample, which is `run_driven`'s shape: every mode's state
+  and coefficients from memory each sample. Twelve modes are 60 words; they do not fit registers. FASCIA 1 pays this
+  only for BOW and BLOW; its FDBK and XMOD are **a block late** (`model.py`: "B into A ... a block late, as on the
+  DSP"), which is what lets them use the fast loop, and is part of how its feedback sounds (a 32-sample loop delay).
+- **What it does to the targets (report cycles; x 1.28 on the unit):** a bowed or blown MODAL voice held: about
+  9,200 - 5,800 + 12,700 = **16,100** (target 11,000); bowed COUPLED with both bodies driven **20,300**. A struck
+  BAR's contact blocks (1 to 6 blocks at HARD's 0.15 to 4 ms): 6,400 + 2,800 + 5,470 = **14,700**, inside the strike
+  target, over the estimate.
+- **Fix, for the build session to weigh (0 DSP bytes today; these are choices in the doc):**
+  1. State each target's unit once: "cost report cycles (before K); the budget's table holds 1.28 times these".
+  2. Say for each of MALLET's contact, FDBK, BUZZ and COUPLED whether it is per-sample or a block late. A block
+     late keeps the fast loop and FASCIA 1's feedback character. For the contact, a force computed against the body's
+     motion at the strike point as of the block's start (a line through its last two samples) keeps the hardness
+     and velocity dependence, which is what sets the spectrum, without the per-sample loop.
+  3. Give the driven loop its own measured line before `program.py` is written: a sample-outer loop over pairs
+     of modes, timed in the DSL on 8 and 12 modes (an afternoon with `fprof`). If it lands near 16 a mode-sample,
+     BOW on BAR and TINE fits the held target and BOW on MODAL and COUPLED does not: then BOW and BLOW belong to
+     STRING and TUBE (where the loop is per-sample by nature) and to the small bodies, said in the page table.
+  4. Say whether FASCIA 2 rebuilds the walk's per-slot part (the 3,218) and the frame's write, or carries them:
+     with them carried, the held target leaves 6,100 for everything in section 4.
+- **The scene that would hold it:** the design's own (section 8, 4: the cost report fails a case over its target),
+  with the cases named now: each body kind under BOW at the worst knobs, held and strike, FULL and LIGHT; and one
+  more check in the gate: every table word >= the measured case it prices (the F82, F83 class in one assertion).
+
+## 3. F112. The waveguide lines: where they live, and what a strike reads
+
+- **Severity:** sound (a click or a ghost of the last note at a strike; or a late note). Design stage; no unit risk.
+- **What the design says:** STRING, "one delay (max 2,400 samples at the lowest note)", a sympathetic second
+  string; TUBE, one line. "State in L1."
+- **What the tree has:** a FASCIA slot's record is `STRIDE` 0xF80 bytes, 992 words (`fascia/program.py:222`). Lines
+  for 16 slots are 38,400 words, 76,800 with the second string. SILT's lines are the precedent: 12,000 words a slot
+  (`silt/program.py:87`), cleared 512 words a block before a slot's first note sounds ("the voice starts sounding on
+  block 24 after a strike on block 2", `engines-lean.md`), with a cleared-since-power-on bit to skip it.
+- **The three cases the doc should settle:**
+  1. *A strike after a rest:* the line holds the last note's tail at whatever level the rest left it.
+  2. *A retrigger at another pitch:* the new length reads words the old note wrote; at a longer length, words older
+     than that.
+  3. *A slot that changes machine:* if the lines are SILT's region (a slot is one machine at a time, so the room is
+     there for nothing), SILT's clean bit must fall when FASCIA 2 writes them, or SILT's next first note plays
+     FASCIA's string (F11's class: the click when switching machines).
+- **Cost of the plain answers:** clearing 2,400 words on the strike block is 22,800 cycles in DDR (9.5 a write),
+  9,100 in L2: either breaks the strike estimate of 12,000. Clearing at SILT's 512 a block makes the lowest note
+  5 blocks (3.3 ms) late.
+- **Fix proposed (not built; about 3 instructions a sample, no clear, no latency):** a count of samples written
+  since the strike, a word in the voice. While it is below the line's length the loop's read is taken as zero (a
+  compare and a select); the write goes ahead. The line is never cleared and never read stale, in all three cases.
+  A retrigger then needs only report 56's fourth line (the old sound ends under a one-block fade from its last
+  played sample), which the modal bodies need anyway.
+- **The scene that would hold it:** a STRING note at note 24 struck, released to rest, then note 60 struck: the
+  first 2,400 samples of the second note equal the same note on a fresh slot, bit for bit; the same after a SILT
+  note on that slot, both orders.
+
+## 4. The strike's price (F110, Q1), in the unit's cycles
+
+`audit_what_if_room.py ... --set fascia=S,H --protect 94 --wait 0,4` (stage 2's admission as budget.md has it; a
+same-step voice never a victim; ENTRY constant; `docs/audit/data/r57_whatif_*.json`). ENTRY 150,000, room 85,914;
+heard, and trigs admitted of 24:
+
+| FASCIA priced at (unit cycles: strike / held) | ask / room | at once | a trig may wait 4 blocks |
+|---|---|---|---|
+| as traced (59,900 / 42,600 to 50,200) | 2.61 | 28 % (7) | 36 % (9) |
+| the design's targets (38,400 / 14,080) | 1.94 | **26 % (6)** | 62 % (15), 9 late, worst 3 blocks |
+| targets with LIGHT (38,400 / 7,680) | | 26 % (6) | 62 % (15), 9 late, worst 1 block |
+| a struck BAR with the contact driven and the idle slot carried (22,900 / 12,300) | 1.90 | 42 % (10) | 62 % (15), 5 late |
+| the design's worst estimate (15,360 / 11,776) | 1.89 | **50 % (12)** | 62 % (15), 3 late |
+| the design's BAR estimate (11,776 / 8,192) | 1.80 | 62 % (15) | 62 % (15), none late |
+
+At ENTRY 120,000 the five re-priced rows read 42 / 73, 42 / 76, 55 / 74, 63 / 75 and 70 / 77 % (three of the
+waiting cells there ran 70 to 130 of 499 blocks past HARD: report 56's † limit of the replay). Two things follow. **The
+table's strike word should be each kind's measured strike, not the target**: priced at the target, FASCIA 2 plays
+a full step no better than FASCIA 1. And 62 % is where FASCIA stops mattering: the rest is STRATA, SILT and
+JUNCTION (report 56, section 1.5), which the owner's standing permission for top-cost engines now covers.
+Limits as report 56's: one pattern, default sounds, three steps, a re-priced voice keeps today's level and length.
+
+## 5. Report 56's eleven lines against rev 1
+
+| the design should say | rev 1 |
+|---|---|
+| every stage's cycles a constant of the build | **met** in intent ("a fixed cost, set by the body kind at note-on, never by a knob turned mid-note"). Open: BEND (a pitch drop "per block" moves every mode: 12 x about 90 = 1,080 a block, in no line of section 4, or two modes a block, which smears a bend over six blocks); PLUCK's 1 to 20 ms and DUST's density are data-length, bounded |
+| the admission's prices are table words | **met** ("a table of eight numbers"). It is twelve (six kinds x FULL, LIGHT), and a strike word a kind is not stated (section 4). STRING's second string and the exciter (192 to 576 a block) move the cost inside a kind: price the kind at its worst, or split the row |
+| a cut strike is started again or refused whole | not said |
+| a retrigger ends the old sound under a fade from its last played sample | not said; no polyphony, retrigger or steal behaviour is in the doc. F112 leans on it |
+| a cut ends within a stated number of cycles | not said (where the deadline is checked inside a voice) |
+| a voice rests by level, the rest's cost stated | not said. The waveguides and the Hertz contact have no natural "all modes under the floor" test: say what rests a STRING |
+| words that can only keep a voice out fall when it is left out | nothing yet to poke; due at `program.py` |
+| SAFE, LOOSE and OFF price a strike the same way | not said |
+| LIGHT latched at admission, the sum counting the latched bound | **met** (section 5). Add the order: FULL if it fits, else LIGHT, else the steal (HEADROOM section 5 has it), so a note is not refused at FULL's price while LIGHT's fits |
+| what a saved FASCIA 1 track plays, tested by its sound | **partly**: the mapping is given and step 8.3 renders every preset both ways. Missing: section 6 below |
+| the strike block is the held block plus the exciter | **partly**: the estimate is (+2,800); the target (30,000) is 2.7 times the held one, and which is the table's word is open |
+
+## 6. Old projects (section 7 of the design): four things a map of control names does not cover
+
+Read against `fascia/machines.py`'s `SLOTS` (each control is a stock parameter record and a frame slot).
+
+1. **Locks, LFO and modulation destinations are saved by record, not by name.** If EXCT sits on TYPA's record
+   (239), a saved lock of 53 (FASCIA 1's BOW) must pass through the same map as the track's own value, on every
+   step. A dropped control's record reused for a new one (TZFM, MIX, TYPB, BODB, RING, SHIFT, SIDE, FORM, CTYP,
+   XMOD give ten) carries the old project's value and locks into the new meaning: an old TZFM 90 becomes whatever
+   lives there.
+2. **Where the map runs.** At load on the ColdFire (the project is then FASCIA 2's when saved again, one way, and
+   a tester who goes back to v0.61 opens it mapped), or on every block from the old records (two-way, and the DSP
+   pays for it). The doc should pick, and a track needs a mark that it has been mapped, or the map runs twice.
+3. **TUNE.** FASCIA 2 takes stock's semitones from its first build; FASCIA 1's TUNE record is LEV2's 0..127. "TUNE
+   -> TUNE" needs the conversion stated, and its test is the pitch of each preset's render, to the cent.
+4. **The gate scene.** Step 8.4 lists none for this. The F102 pattern: a saved FASCIA 1 project (the bench has the
+   owner's and the presets) loaded on the coupled bench, each track's first note compared with its mapped model,
+   and the same project loaded with `FASCIA_V1` on, bit for bit with today.
+
+## 7. Smaller notes
+
+- **Tuning of a mode.** FASCIA 1's resonator (d -= m d; d -= k y; y += d) takes its pitch from k = 4 sin^2(w/2).
+  From a 256-entry quarter-wave sine with linear interpolation that is within 0.01 cent from 27.5 Hz up. The same
+  table read as a cosine (k = 2 - 2 cos w) is 512 cents off at 27.5 Hz, 98 at 55, 35 at 110, 11 at 220 (host,
+  float32; 1,024 entries: 40, 12, 3, 0.7). The doc says "sin and cos from the quarter-wave table": keep the sine
+  form for k, and count the second read the interpolation needs.
+- **The squeals.** FASCIA 1's FDBK loop is a block late. A per-sample loop through a saturator is a different
+  instrument (and section 2's cost). Whichever is chosen, `finite.md`'s rule applies to each state in the loop: the
+  contact's spring at 0.15 ms is seven samples of a stiff explicit integrator, so its force wants a clamp stated.
+- **LIGHT drops "the upper half, which also decays fastest"**: a good choice, the difference dies with the note.
+  For TINE (5 modes) say which.
+- **Section 9 (CYMBAL):** the same three checks apply when its note is written (the unit of the target, the strike
+  word, the fixed parts: JUNCTION's idle slot is 5,455).
+
+## 8. For the build session
+
+- **Q1.** Are section 2's targets the cost report's cycles (before K)? If so the budget's words are 1.28 times them.
+- **Q2.** Is the table's strike word a kind's measured strike or the 30,000 target (section 4)?
+- **Q3.** Per-sample or a block late, for each of: the contact, FDBK, BUZZ, COUPLED (F111, fix 2)?
+- **Q4.** Where do the lines live (F112), and may I take SILT's region as the candidate when the model lands?
+- **Q5.** Where does the old-project map run, and how is a mapped track marked (section 6.2)?
+- Report 55's Q1 to Q3 and report 56's Q2 stand. Report 56's Q1 is answered by the design as far as the estimate
+  goes.
+
+## 9. Standing asks, limits, next
+
+- **Standing asks:** 1, nothing to carry. 2, the ledger not re-read. 3, nothing new.
+- **Limits:** the "FASCIA 1" column prices jobs, not FASCIA 2's code: new code can beat every figure in it, and
+  the design's free hand is exactly that. The driven rate is one patch (STRING, 24 modes) in FASCIA 1's loop, which
+  nobody has optimized; the fast rate is one patch. The replay's limits are report 56's. No ColdFire bench here:
+  section 6 is by reading. I read no model code for FASCIA 2 because none exists yet.
+- **Not done:** directions 2, 3 (on the DSP) and 4; F100's and F101's fixes; GUARD OFF and LOOSE rows (the replay
+  is of stage 2, which OFF does not use; one voice alone meets no guard); section 9's CYMBAL beyond one line.
+- **My own slips:** report 56's unit (corrected at the top). This pass's first table took the design's "8 cycles a
+  mode-sample" for its body figures; they are computed at about 11.4, so the sentence is wrong and the figures are
+  not (kept out of F111 for that reason).
+- **Next pass:** `fascia2/model.py` and `live.py` when they land (F112's three cases, the rest test, the retrigger,
+  against the model); the driven loop's figure if it is measured; the answers to Q1 to Q5; stage 2's build.
+- Findings F1 to F112. Undecided: F100, F101, F109, F110, F111, F112.
