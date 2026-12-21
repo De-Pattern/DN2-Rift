@@ -94,8 +94,13 @@ def default_words() -> dict[str, int]:
 # control on every type at 0, 64, 127, TAKEN-2026-12-19) show "--" for their value there; the DSP already ignores them.
 # The display only (the sound's words, the frame and the DSP are unchanged). SHOW_INERT False: their numbers as before
 SHOW_INERT = True
-INERT_ALL = ("MEM",)
-INERT = {"HAT": ("PNCH", "TOPO", "INJ", "JUNC", "PICK", "PITCH", "RAIL", "BEHV"), "CYMBAL": ("POL", "SLEW")}
+# 2026-12-21 (the Stability Auditor's F108, report 53): MEM acts (HAT: every hit; the other types: a hit while the last
+# still rings, Voice.trig's kept charge); HAT's PNCH, TOPO, PITCH, JUNC act with PROBE up, INJ and RAIL at the onset,
+# PICK and CYMBAL's SLEW on some panels, and BEHV with PROBE at 127 (0.17 of full scale; test_junction_inert): unmarked.
+# Marked only what no measurement moved: CYMBAL's POL (the same bit for bit). Q-R-34's marks: INERT_Q34
+INERT_Q34 = (("MEM",), {"HAT": ("PNCH", "TOPO", "INJ", "JUNC", "PICK", "PITCH", "RAIL", "BEHV"), "CYMBAL": ("POL", "SLEW")})
+INERT_ALL = ()
+INERT = {"CYMBAL": ("POL",)}
 
 
 def inert_masks() -> list[int]:

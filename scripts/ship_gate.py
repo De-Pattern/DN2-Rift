@@ -181,6 +181,7 @@ TESTS = ["test/test_safety.py", "test/test_mods_list.py", "test/test_mods_platfo
          "test/test_junction_program.py",   # RIFT v0.43: JUNCTION (run mode = live.py), DIGIDRUM's slot
          "test/test_organ_program.py",      # 0.62-t3: ORGAN (run mode = live.py); stale since v0.57 unseen (QUIET_N, the tables' order)
          "test/test_silt_inert.py",         # 2026-12-20 (F106): every SILT "--" changes nothing on the model, random panels
+         "test/test_junction_inert.py",     # 2026-12-21 (F108): JUNCTION's "--" moves nothing; what was unmarked acts
          "test/test_route_program.py", "test/test_route_layout.py",   # RIFT v0.44: routing (DSP, the screen's layout)
          # RIFT v0.16: SMEAR: its transform, grains, voice and stage (run mode = live.py)
          "test/test_smear_fft.py", "test/test_smear_grn.py", "test/test_smear_live.py", "test/test_smear_program.py",
@@ -3371,21 +3372,28 @@ def main() -> int:
                             return best[1] if best and best[0] < 0.002 else None
                         pg = {c: (FSg.CONTROLS.index(c) // 8, FSg.CONTROLS.index(c) % 8) for c in FSg.CONTROLS}
                         h3, h2, y2 = find("h", 3), find("h", 2), find("y", 2)
-                        dead3 = [pg[c][1] for c in FSg.INERT["HAT"] if pg[c][0] == 3]
-                        live3 = [i for i in range(8) if i not in dead3]
-                        ok_h3 = h3 is not None and all((box(shots[f"h{h3}"], i) == box(shots[f"h{h3}"], dead3[0])).all() for i in dead3) \
-                            and any((box(shots[f"h{h3}"], i) != box(shots["p3"], i)).any() for i in dead3) \
-                            and all((box(shots[f"h{h3}"], i) == box(shots["p3"], i)).all() for i in live3)
-                        ym = [pg[c][1] for c in ("POL", "SLEW", "MEM")]
-                        ok_y2 = y2 is not None and all((labs(shots[f"yv{y2}"], i) == labs(shots[f"yv{y2}"], ym[0])).all() for i in ym) \
-                            and all((labs(shots[f"yv{y2}"], i) != labs(shots[f"yv{y2}"], ym[0])).any()
-                                    for i in range(8) if i not in ym)
-                        hm = pg["MEM"][1]
-                        ok_h2 = h2 is not None and y2 is not None and (labs(shots[f"hv{h2}"], hm) == labs(shots[f"yv{y2}"], ym[0])).all() \
-                            and all((labs(shots[f"hv{h2}"], i) != labs(shots[f"yv{y2}"], ym[0])).any() for i in range(8) if i != hm)
-                        facts["Q-R-34: HAT's NETWORK page: its seven unused choices boxed '--', QUAL's box as on KICK"] = ok_h3
-                        facts["... CYMBAL, SYN held: POL, SLEW and MEM show '--', every other value a number"] = ok_y2
-                        facts["... HAT, SYN held: MEM '--', the rest of its page numbers"] = ok_h2
+
+                        def is_dash(img):                  # "--": lit pixels, all within one dash-high band (a digit spans rows)
+                            rows = np.flatnonzero(img.reshape(img.shape[0], -1).any(axis=1))
+                            return rows.size > 0 and rows[-1] - rows[0] < 2 * sc
+                        # 2026-12-21 (F108, report 53; test_junction_inert): the marks follow junction.machines.INERT
+                        # (Q-R-34's: INERT_Q34). Every page of HAT and CYMBAL, SYN held: a marked control's value "--", every
+                        # other a value; HAT's NETWORK page's choice boxes as KICK's, but for its marks
+                        def page_ok(tag, ty, pk):
+                            k = find(tag, pk)
+                            if k is None:
+                                return False
+                            marks = [pg[c][1] for c in (*FSg.INERT.get(ty, ()), *FSg.INERT_ALL) if pg[c][0] == pk]
+                            return all(is_dash(labs(shots[f"{tag}v{k}"], i)) == (i in marks) for i in range(8))
+                        dead3 = [pg[c][1] for c in FSg.INERT.get("HAT", ()) if pg[c][0] == 3]
+                        ok_h3 = h3 is not None and all((box(shots[f"h{h3}"], i) == box(shots["p3"], i)).all()
+                                                       for i in range(8) if i not in dead3)
+                        ok_y = all(page_ok("y", "CYMBAL", k) for k in range(npg))
+                        ok_h = all(page_ok("h", "HAT", k) for k in range(npg))
+                        marks_s = ", ".join(f"{ty} {c}" for ty, cs in FSg.INERT.items() for c in cs) or "none"
+                        facts["Q-R-34 / F108: HAT's NETWORK page: its choice boxes as KICK's" + (" but its marks" if dead3 else "")] = ok_h3
+                        facts[f"... SYN held, every page of CYMBAL: '--' on its marks ({marks_s}), a value everywhere else"] = ok_y
+                        facts["... SYN held, every page of HAT: '--' on its marks, a value everywhere else (MEM, PNCH, TOPO, BEHV ... values: F108)"] = ok_h
                         print(f"  (junction Q-R-34: pages found h3={h3} h2={h2} y2={y2})", flush=True)
                     good = all(facts.values())
                     why = (json.dumps({k: v for k, v in facts.items() if not v}) + f" types={types[:2]} words="
