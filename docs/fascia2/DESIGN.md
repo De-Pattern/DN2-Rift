@@ -169,6 +169,14 @@ The first design's bow pushed the body's displacement: its demos were mostly DC.
 - **TUBE:** its loop inverts, so the end's wave is the velocity.
 - **BOW** is FASCIA 1's clamped friction curve; **BLOW** its closing reed. The tube grows where the flow rises with
   pressure, the other bodies where it chokes (`BLOW_P`).
-- **FDBK** hears the body without its DC (30 Hz): it latched on a steady level.
+- **FDBK**, and COUPLED's two bodies of each other, hear the body without its DC (30 Hz): both latched on a steady level.
+- **A mallet on a STRING or TUBE** goes through the pick's comb (POS): its one-sided push stayed in the string's loop.
+
+## The DSP's block shape (2026-12-21)
+
+A BAR, TINE or MODAL that is struck or plucked with FDBK at 0 feeds nothing back, so its modes run one at a time over
+the 32 samples (`program.mode_ring`, `mode_drive`), bit for bit what sample by sample gives. 12 modes: 2,336 instructions
+a block ringing, 3,506 with the exciter sounding (counted in the DSL; the runner's cycles to follow). BOW, BLOW, FDBK
+and COUPLED need every mode at every sample and are still to be costed.
 
 `test/test_fascia2_driven.py` holds each body to its note on both models.

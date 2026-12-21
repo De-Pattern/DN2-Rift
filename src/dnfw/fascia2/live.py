@@ -42,6 +42,7 @@ IDLE = F(1.0e-5)
 GUIDE_MAX = 2048                           # 23.4 Hz at 48 kHz; the DSP's per-voice line
 GUIDE_MIN_HZ = RATE / (GUIDE_MAX - 8)
 PICK_MAX = 512
+QUIET_BLOCKS = GUIDE_MAX // BLOCK
 RETUNE_ALL = True
 INV127 = F(1.0 / 127.0)
 LOG2E = F(1.0 / math.log(2.0))
@@ -108,22 +109,37 @@ class Modes:
             self.c[i] = (a1, self.c[i][1], self.c[i][2])
 
     def tick(self, x):
+        """one sample, the exciter in: y = (a1 y1 - a2 y2) + b x (program.mode_drive)"""
         acc = F(0.0)
         for i in range(self.n):
             a1, a2, b = self.c[i]
             y = F(F(a1 * self.y1[i]) - F(a2 * self.y2[i])) + F(b * x)
-            y = fl(sat(y))
             self.y2[i] = self.y1[i]
             self.y1[i] = y
             acc = acc + y
         return acc
+
+    def ring(self):
+        """one sample, the exciter silent (program.mode_ring)"""
+        acc = F(0.0)
+        for i in range(self.n):
+            a1, a2, _ = self.c[i]
+            y = F(a1 * self.y1[i]) - F(a2 * self.y2[i])
+            self.y2[i] = self.y1[i]
+            self.y1[i] = y
+            acc = acc + y
+        return acc
+
+    def bound(self):
+        """once a block: each state held at SAT, 0 under FLOOR"""
+        for i in range(self.n):
+            self.y1[i], self.y2[i] = fl(sat(self.y1[i])), fl(sat(self.y2[i]))
 
     def tick_bow(self, x):
         acc, vel, d = F(0.0), F(0.0), x - self.x2
         for i in range(self.n):
             a1, a2, _ = self.c[i]
             y = F(F(a1 * self.y1[i]) - F(a2 * self.y2[i])) + F(self.bow_g[i] * d)
-            y = fl(sat(y))
             self.y2[i], self.y1[i] = self.y1[i], y
             acc = acc + y
             vel = vel + F(self.phi[i] * y)
@@ -190,6 +206,7 @@ class Voice:
         self.t = 0
         self.released = False
         self.done = False
+        self.quiet = 0
         self._build()
         hard = k["HARD"] * (F(0.5) + F(F(0.5) * k["VEL"]) * self.vel + F(0.5) * (F(1.0) - k["VEL"]))
         self.contact = max(int(F(RATE * 0.004) * exp2(hard * F(math.log2(0.15 / 4.0)))), 4)
@@ -200,7 +217,8 @@ class Voice:
         self.n_gain = F(4.0) * rsqrt(F(max(self.noise_n, 1)))
         self.pick_k = F(0.1) + F(0.9) * k["HARD"]
         self.pick_lp = self.fb = self.lpg = self.peak = self.wander = F(0.0)
-        self.y2b = self.dc_x = self.dc_y = self.body_vel = self.fb2 = self.fbh = F(0.0)
+        self.c1 = self.c1h = self.c2 = self.c2h = F(0.0)
+        self.dc_x = self.dc_y = self.body_vel = self.fb2 = self.fbh = F(0.0)
         atk = k["ATK"]
         self.atk = recip(max(F(1.0), F(RATE * 0.25) * (atk * atk)))
         rt = F(0.02) + F(4.0) * (k["REL"] * k["REL"])
@@ -286,6 +304,11 @@ class Voice:
             self.pick_i = 0
             self.bow_d = max(2, int(F(self.guide.n) * (F(0.05) + F(0.45) * k["POS"])))
 
+    @property
+    def by_block(self) -> bool:
+        """the body feeds nothing back into its exciter: its modes can run one at a time over the block"""
+        return self.body in ("BAR", "TINE", "MODAL") and self.exct not in ("BOW", "BLOW") and not self.k["FDBK"] > F(0.0)
+
     def _retune_block(self):
         k = self.k
         if self.modes is None or (k["BEND"] == F(0.0) and k["WATR"] == F(0.0)):
@@ -316,12 +339,12 @@ class Voice:
                 w = self.rng.bi() * v * (F(1.0) - F(t) * self.n_inv)
                 self.pick_lp = self.pick_lp + self.pick_k * (w - self.pick_lp)
                 x = self.pick_lp * self.n_gain
-                if self.pick is not None:
-                    old = self.pick[self.pick_i]
-                    self.pick[self.pick_i] = x
-                    self.pick_i = self.pick_i + 1 if self.pick_i + 1 < len(self.pick) else 0
-                    x = x - old
-        elif e == "BOW":
+        if self.pick is not None and e in ("PLUCK", "MALLET", "HAMMER"):      # where it is picked or struck: a comb
+            old = self.pick[self.pick_i]
+            self.pick[self.pick_i] = x
+            self.pick_i = self.pick_i + 1 if self.pick_i + 1 < len(self.pick) else 0
+            x = x - old
+        if e == "BOW":
             if not self.released:
                 vb = F(0.2) * k["SPED"] * min(F(1.0), F(t) * F(1.0 / (RATE * 0.05)))
                 dv = vb - self.body_vel
@@ -346,19 +369,29 @@ class Voice:
     def _mt(self, m, x):
         return m.tick_bow(x) if self.exct in ("BOW", "BLOW") else m.tick(x)
 
+    def _shape(self, y):
+        """a TINE's pickup (model.py: clamped, the cubic runs away past it)"""
+        if self.body != "TINE":
+            return y
+        y = min(max(y, F(-1.5)), F(1.5))
+        y2 = y * y
+        return y + self.bark * y2 - F(0.3) * (y2 * y)
+
     def _body(self, x):
         k, b = self.k, self.body
         if b in ("BAR", "MODAL"):
             return self._mt(self.modes, x)
         if b == "COUPLED":
             c = k["COUP"] * F(0.05)
-            y1 = self._mt(self.modes, x + c * tanh_r(self.y2b))
-            self.y2b = self.modes2.tick(c * tanh_r(y1))
-            return y1 + self.y2b
+            y1 = self._mt(self.modes, x + c * tanh_r(self.c2h))
+            self.c1h = fl(F(M.FB_R) * (self.c1h + y1 - self.c1))
+            self.c1 = y1
+            y2 = self.modes2.tick(c * tanh_r(self.c1h))
+            self.c2h = fl(F(M.FB_R) * (self.c2h + y2 - self.c2))
+            self.c2 = y2
+            return y1 + y2
         if b == "TINE":
-            y = min(max(self._mt(self.modes, x), F(-1.5)), F(1.5))      # (model.py: the cubic runs away past it)
-            y2 = y * y
-            return y + self.bark * y2 - F(0.3) * (y2 * y)
+            return self._shape(self._mt(self.modes, x))
         if self.exct in ("BOW", "BLOW") and b == "STRING":
             y = self.guide.tick_bow(x, self.bow_d)
         else:
@@ -378,6 +411,11 @@ class Voice:
         self.fb2 = self.fb
         x = self._excite() * self.in_gain
         y = sat(self._body(x))
+        self._heard(y)
+        return self._post(y)
+
+    def _heard(self, y):
+        """what the driven exciters and the feedback hear of the body"""
         self.fb = y
         if self.exct in ("BOW", "BLOW"):
             if self.modes is not None:
@@ -387,8 +425,11 @@ class Voice:
             else:
                 w = self.guide.vel * F(M.WAVE_K)
             self.body_vel = w if self.exct == "BLOW" else tanh_r(w) * F(0.5)     # (the reed bounds itself)
+
+    def _post(self, y):
+        k = self.k
         y = y * self.out_mul
-        if self.exct in ("BOW", "BLOW"):
+        if self.exct in ("BOW", "BLOW") or self.body == "TINE":
             self.dc_y = fl(y - self.dc_x + DC_R * self.dc_y)
             self.dc_x = y
             y = self.dc_y
@@ -416,10 +457,32 @@ class Voice:
         self.t += 1
         return y * self.amp * self.out_g
 
+    def _block_modes(self) -> np.ndarray:
+        """a struck body with no feedback (program.py): the exciter's 32 samples, the modes, then the colour"""
+        self._retune_block()
+        t0, xs = self.t, []
+        for j in range(BLOCK):
+            self.t = t0 + j
+            xs.append(self._excite() * self.in_gain)
+        silent = not any(xs)
+        out = []
+        for j in range(BLOCK):
+            self.t = t0 + j                            # (_post counts it on)
+            out.append(self._post(sat(self._shape(self.modes.ring() if silent else self.modes.tick(xs[j])))))
+        return np.array(out, F)
+
     def block(self) -> np.ndarray:
-        out = np.array([self.tick() for _ in range(BLOCK)], F)
+        if self.by_block:
+            out = self._block_modes()
+        else:
+            out = np.array([self.tick() for _ in range(BLOCK)], F)
+        for m in (self.modes, self.modes2):
+            if m is not None:
+                m.bound()
+        # over when quiet for longer than the longest line: a struck tube is silent between its pulses
+        self.quiet = self.quiet + 1 if float(np.max(np.abs(out))) < IDLE else 0
         if (self.released or self.exct in ("MALLET", "HAMMER", "PLUCK", "DUST")) and self.t > 4096 \
-                and float(np.max(np.abs(out))) < IDLE:
+                and self.quiet > QUIET_BLOCKS:
             self.done = True
         return out
 

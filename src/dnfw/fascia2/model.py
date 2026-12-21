@@ -207,6 +207,7 @@ class Voice:
         self.peak_follow = 0.0
         self.dc_x = self.dc_y = 0.0
         self.body_vel = self.fb2 = self.fbh = 0.0
+        self.c1 = self.c1h = self.c2 = self.c2h = 0.0
 
     # -- the bodies -------------------------------------------------------------------------------------------------
     def _ratios(self):
@@ -308,12 +309,14 @@ class Voice:
                 w = self.rng.uniform(-1, 1) * v * (1 - t / self.noise_n)
                 self.pick_lp += (0.1 + 0.9 * k["HARD"]) * (w - self.pick_lp)
                 x = self.pick_lp * 4.0 / math.sqrt(self.noise_n)
-                if self.pick is not None:                            # the pick position: a comb
-                    old = self.pick[self.pick_i]
-                    self.pick[self.pick_i] = x
-                    self.pick_i = (self.pick_i + 1) % len(self.pick)
-                    x = x - old
-        elif e == "BOW":
+        # where a string or tube is picked or struck: a comb. Without it a mallet's one-sided push stayed in a STRING's
+        # loop as a steady level (2026-12-21)
+        if self.pick is not None and e in ("PLUCK", "MALLET", "HAMMER"):
+            old = self.pick[self.pick_i]
+            self.pick[self.pick_i] = x
+            self.pick_i = (self.pick_i + 1) % len(self.pick)
+            x = x - old
+        if e == "BOW":
             if not self.released:                                # (2026-12-21: against the body's velocity, FASCIA 1's
                 vb = 0.2 * k["SPED"] * min(1.0, t / (RATE * 0.05))  # curve; on its displacement it only pushed)
                 dv = vb - self.body_vel
@@ -350,9 +353,13 @@ class Voice:
         elif b == "COUPLED":
             c = k["COUP"]
             # each body sees the other through a bound: a stable body with a bounded input stays bounded, whatever COUP
-            y1 = self._mt(self.modes, x + c * 0.05 * math.tanh(getattr(self, "_y2", 0.0)))
-            y2 = self.modes2.tick(c * 0.05 * math.tanh(y1))
-            self._y2 = y2
+            y1 = self._mt(self.modes, x + c * 0.05 * math.tanh(self.c2h))
+            # each hears the other without its steady level (30 Hz): the modes answer that too, and the pair latched
+            self.c1h = FB_R * (self.c1h + y1 - self.c1)
+            self.c1 = y1
+            y2 = self.modes2.tick(c * 0.05 * math.tanh(self.c1h))
+            self.c2h = FB_R * (self.c2h + y2 - self.c2)
+            self.c2 = y2
             y = y1 + y2
         elif b == "TINE":
             y = self._mt(self.modes, x)
@@ -388,7 +395,9 @@ class Voice:
         elif self.exct == "PLUCK":
             x *= IN_GAIN[self.body][1]
         y = self._body(x)
-        if BOW_MODAL and self.modes is not None:                     # the modes' own velocity at the bow point
+        if self.exct not in ("BOW", "BLOW"):
+            v = 0.0
+        elif BOW_MODAL and self.modes is not None:                   # the modes' own velocity at the bow point
             v = self.modes.contact_vel()
         elif BOW_WAVE:                                               # a guide carries velocity waves
             v = (self.guide.lp if self.exct == "BLOW" else y) * TUBE_K if self.body == "TUBE" else self.guide.vel * WAVE_K
@@ -401,7 +410,7 @@ class Voice:
             y *= DRIVEN_OUT[self.body]
         elif self.exct == "BLOW":
             y *= DRIVEN_OUT_BLOW[self.body]
-        if self.exct in ("BOW", "BLOW"):                             # a driven body carries the drive's DC: a 10 Hz high-pass
+        if self.exct in ("BOW", "BLOW") or self.body == "TINE":      # (a pickup passes no steady level either) a driven body carries the drive's DC: a 10 Hz high-pass
             self.dc_y = y - self.dc_x + DC_R * self.dc_y
             self.dc_x = y
             y = self.dc_y
