@@ -43,17 +43,22 @@ def pct(xs, q):
 def replay(tr: dict, fade: int, margin: int, held_ok: bool) -> dict:
     P = tr["P"]
     blocks = tr["blocks"]
-    fixed_s = [b["end"] - b["entry"] - sum(b["cost"]) for b in blocks if b["end"] < 0x80000000]
+    for b in blocks:                                # a slot's cost word is its LAST cost: only the RIFT tracks that ran
+        ran = [int(t) for t in b["kinds"] if not b["skipmask"] >> int(t) & 1]
+        b["run"] = [b["cost"][t] if t in ran else 0 for t in range(16)]
+    fixed_s = [b["end"] - b["entry"] - sum(b["run"]) for b in blocks if b["end"] < 0x80000000]
     FIXED = pct(fixed_s, 0.95)
-    quiet = pct([c for b in blocks for c in b["cost"] if c], 0.05)          # the trace's quiet floor (a quiet slot's walk)
+    quiet = pct([c for b in blocks for c in b["run"] if c], 0.05)          # the trace's quiet floor (a quiet slot's walk)
     held = {}                                       # track -> the block its note began (sounding, held or released)
     released = set()
     gone = {}                                       # track -> blocks of fade left (stolen or refused: costs QUIET after)
-    out = {"strikes": 0, "sounded": 0, "refused": 0, "stolen": 0, "stolen_held": 0, "over_hard": 0, "blocks": len(blocks),
+    out = {"strikes": 0, "sounded": 0, "refused": 0, "stolen": 0, "stolen_held": 0, "over_line": 0, "blocks": len(blocks),
            "FIXED": FIXED, "QUIET": quiet}
     worst_end = 0
     worst_strike = {}                               # machine -> its dearest strike seen so far (budget.md, item 1)
     extra = {}
+    sounded_left = set()                            # voices the budget sounds that today's guard left out (their cost: the last word)
+    LINE = tr["line"]
     for i, b in enumerate(blocks):
         nxt = blocks[i + 1] if i + 1 < len(blocks) else b
         HARD = P - b["tail"] - P // 16 - margin
@@ -61,9 +66,10 @@ def replay(tr: dict, fade: int, margin: int, held_ok: bool) -> dict:
         kinds = b["kinds"]
 
         def cost_of(t):
+            c = b["run"][t] if t not in sounded_left else max(b["cost"][t], quiet)   # a voice the budget kept, today's left out
             if t in gone:
-                return b["cost"][t] if gone[t] > 0 else min(quiet, b["cost"][t])
-            return b["cost"][t]
+                return c if gone[t] > 0 else min(quiet, c)
+            return c
         for t in b["offs"]:
             if t in held:
                 released.add(t)
@@ -72,9 +78,9 @@ def replay(tr: dict, fade: int, margin: int, held_ok: bool) -> dict:
                 continue
             out["strikes"] += 1
             left = bool((b["skipmask"] | nxt["skipmask"]) >> t & 1)  # today's guard left it out: its cost here is not a strike's
-            own = max(b["cost"][t], worst_strike.get(kind, 0)) if left else b["cost"][t]
+            own = max(b["run"][t], worst_strike.get(kind, 0)) if left else b["run"][t]
             if not left:
-                worst_strike[kind] = max(worst_strike.get(kind, 0), b["cost"][t])
+                worst_strike[kind] = max(worst_strike.get(kind, 0), b["run"][t])
             out["unmeasured"] = out.get("unmeasured", 0) + left
             others = sum(cost_of(u) for u in range(16) if u != t)
             need = others + own - room
@@ -104,13 +110,15 @@ def replay(tr: dict, fade: int, margin: int, held_ok: bool) -> dict:
                 held.pop(u, None)
                 released.discard(u)
             out["sounded"] += 1
-            extra["now"] = extra.get("now", 0) + own - b["cost"][t]
+            extra["now"] = extra.get("now", 0) + own - b["run"][t]
+            if left:
+                sounded_left.add(t)
             gone.pop(t, None)
             held[t] = b.get("i", 0)
             released.discard(t)
-        end = b["end"] + sum(cost_of(t) - b["cost"][t] for t in range(16)) + extra.pop("now", 0)
+        end = b["end"] + sum(cost_of(t) - b["run"][t] for t in range(16)) + extra.pop("now", 0)
         worst_end = max(worst_end, end)
-        out["over_hard"] += end > HARD + margin
+        out["over_line"] += end >= LINE
         for u in list(gone):
             if gone[u] > 0:
                 gone[u] -= 1
@@ -132,7 +140,6 @@ def guard_today(tr: dict) -> dict:
     line = tr["line"]
     return {"strikes": strikes, "left_out": left_out, "kills": blocks[-1]["kills"] - blocks[0]["kills"],
             "over_line": sum(1 for b in blocks if line <= b["end"] < 0x80000000),
-            "over_hard": sum(1 for b in blocks if P - b["tail"] - P // 16 <= b["end"] < 0x80000000),
             "worst_end": max(b["end"] for b in blocks if b["end"] < 0x80000000)}
 
 
