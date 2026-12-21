@@ -164,4 +164,9 @@ Admission (next), changed from the first text:
   and no block over the line (replay: 4 steals in 10 still get a real fade at twelve times a pattern's density).
   Attack before building: a released victim in the middle of the walk meets the clock before the voices behind it.
 - **A refused trig** leaves the track's earlier note sounding (its cost stays in the sum).
+- **The sum on every block (2026-12-21, HEADROOM 1-F's pattern traces):** at a pattern's density (64-96 strikes a
+  second, eight to twelve default sounds) the voices still ringing overflow the frame, not the strikes; today's guard
+  thins them block by block (Q-R-13). So past HARD on any block, not only a strike's, the oldest voices end (released
+  first, then held) until it fits. Replayed: 0-1 blocks over the line on every trace, the same notes sounded, 72
+  voices ended early in a busy bar.
 - **OFF:** no admission (A7.3).
