@@ -10628,8 +10628,8 @@ of `panel_fp`: FORM's frame value through the existing leaf `fpw`, `>> 5`, at mo
   (report 51's sweep was not finished, and not resumed this pass).
 - **Not run on X:** an LFO or a sound lock carrying FORM across a quarter line on a patch that does not fit.
   Each crossing makes "a different patch", tried at its own strike record, so I expect one cut try a crossing
-  (a tick). The gate's `fsingle` was started on X and had not finished when this was written (17 of its rows
-  printed, each `started n/n, cut pieces 0`); no other gate step, no unit test, no memmap.
+  (a tick). The gate's `fsingle` PASSes on X (1,211 s, every check; added after the first push). No other gate step, no
+  unit test, no memmap.
 
 **Trial Y: `guard.FSTRIKE_SAME_FALL` on** (the switch that exists; +5 instructions, +22 bytes). After FORM is
 back no trig is refused, but while FORM is at 78 every note is tried and cut again (cuts on blocks 51, 60, 68;

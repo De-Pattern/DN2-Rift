@@ -2030,7 +2030,7 @@ before 0.62-t7's notes are written.**
   two more fingerprint bits. +9 instructions, **+44 bytes** of `fascia.asm` (135,938 to 135,982 on this tree),
   +31 cycles on a trig block. SAFE: 0 trigs refused after FORM is back, in this scene and in report 51's (12
   there on the tip); OFF row unchanged. Not run on it: FORM under an LFO across a quarter line on a patch that
-  does not fit (I expect a cut try a crossing); `fsingle` unfinished when written; no other gate step.
+  does not fit (I expect a cut try a crossing); `fsingle` PASSes on it (1,211 s); no other gate step.
 - **Trial Y** (`FSTRIKE_SAME_FALL` on, +22 bytes): a tick a note while the patch does not fit. Not offered.
 - **Q1.** F105: X, report 51's A (general, unbuilt), or leave it to HEADROOM (the heavy patch's strike does not
   fit a free frame at all)?
