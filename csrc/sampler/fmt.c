@@ -713,7 +713,8 @@ static int slt_dead(int j)
     const u8 *s = (const u8 *)(FMT_KIT + 52u + 1163u * t);
     if ((signed char)s[SOUND_TYPE] != SLT_TYPE)
         return 0;
-    return (slt_inert[slt_opt(s, SLT_J_MAT, SLT_MATS) * SLT_GESTS + slt_opt(s, SLT_J_GEST, SLT_GESTS)] >> j) & 1;
+    return (slt_inert[(slt_opt(s, SLT_J_MODE, SLT_MODES) * SLT_MATS + slt_opt(s, SLT_J_MAT, SLT_MATS)) * SLT_GESTS
+                      + slt_opt(s, SLT_J_GEST, SLT_GESTS)] >> j) & 1;   /* (F106: MODE too) */
 }
 
 static void fsc_text(const wr_mach_t *M, int j, int v, char *buf)

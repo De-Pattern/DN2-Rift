@@ -3100,9 +3100,10 @@ def main() -> int:
                   "LIGATURE out of the build: a project's LIGATURE track draws, pages and plays without a fault; MACHINE SEL lists it no more (ColdFire)",
                   [ll_cmd, sorted(EMU_ENV.items())], ll_body)
 
-        # 6f4e. 2026-12-20 (the owner's decision 2, Q-R-35): SILT's DIST and QUAL do nothing on the SILT material: page 4
-        # (CONFIG) with MAT FIBER and with MAT SILT (GEST BOW, everything else the defaults): only MAT's box and DIST's and
-        # QUAL's ("--") differ; MODE, LOOP, SHAPE, TUNE the same. silt.machines.SHOW_INERT off: DIST and QUAL as FIBER's
+        # 6f4e. 2026-12-20 (the owner's decision 2, Q-R-35; the auditor's F106): SILT's QUAL does nothing on the SILT
+        # material in MODE SOLO: page 4 (CONFIG) with MAT FIBER and with MAT SILT (GEST BOW, MODE SOLO, everything else the
+        # defaults): only MAT's box and QUAL's ("--") differ; DIST, MODE, LOOP, SHAPE, TUNE the same (test_silt_inert holds
+        # the mask against the model on random panels). silt.machines.SHOW_INERT off: QUAL as FIBER's
         from dnfw.silt import machines as _SLi       # noqa: PLC0415
         if "smp_machine_commit" in lay and _SLi.SHOW_INERT:
             kit_i = 0x4210C08C
@@ -3146,15 +3147,15 @@ def main() -> int:
                     cfg = [k for k in range(np_) if (box(sh[f"f{k}"], jm % 8) != box(sh[f"s{k}"], jm % 8)).any()]
                     k = cfg[0] if len(cfg) == 1 else None
                     ch = [i for i in range(8) if k is not None and (box(sh[f"f{k}"], i) != box(sh[f"s{k}"], i)).any()]
-                    want = sorted({jm % 8, _SLi.CONTROLS.index("DIST") % 8, _SLi.CONTROLS.index("QUAL") % 8})
+                    want = sorted({jm % 8, _SLi.CONTROLS.index("QUAL") % 8})
                     facts = {
                         "only the CONFIG page changes with MAT": diff == cfg and len(cfg) == 1,
-                        "on it, MAT's, DIST's and QUAL's boxes change; MODE, LOOP, SHAPE, TUNE do not": ch == want,
+                        "on it, MAT's and QUAL's boxes change; DIST, MODE, LOOP, SHAPE, TUNE do not": ch == want,
                         "no fault reported, no stack freed": not r.get("fault_reports") and not r.get("stack_frees"),
                     }
                     good = all(facts.values())
                     why = json.dumps({kk: v for kk, v in facts.items() if not v}) + f" pages differing {diff}, boxes {ch}"
-                return good, ("SILT on MAT SILT: DIST and QUAL read \"--\"; the other CONFIG boxes as on FIBER" if good else why)
+                return good, ("SILT on MAT SILT, MODE SOLO: QUAL reads \"--\"; the other CONFIG boxes as on FIBER" if good else why)
             later("siltinert", "SILT's controls that do nothing on its MAT and GEST read \"--\" (ColdFire)",
                   "SILT's controls that do nothing on its MAT and GEST read \"--\" (ColdFire)",
                   [si_cmd, sorted(EMU_ENV.items())], si_body)

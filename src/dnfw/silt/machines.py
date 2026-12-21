@@ -108,17 +108,21 @@ def default_words() -> dict[str, int]:
 # checked on the models: renders bit-identical across the control's values). The display only: the sound's words, the
 # frame and the DSP are unchanged. SHOW_INERT False: their values as before
 SHOW_INERT = True
-INERT_MAT = {"SILT": ("DIST", "QUAL")}                 # the SILT material: DIST and QUAL change nothing
-INERT_MAT_GEST = {("SKIN", "BOW"): ("POS",), ("FLUID", "BOW"): ("POS",)}   # POS is the strike point: none under BOW there
+# (the Stability Auditor's F106, report 51, and test_silt_inert on random panels: DIST changes the SILT material's sound
+# in every MODE once other knobs move (up to 0.45 of full scale), QUAL in MASS, MASS-8 and SWARM, POS on SKIN under BOW,
+# and POS on FLUID under BOW in SWARM. Marked "--" only where every panel tried renders bit-identical:)
+INERT = {(md, "SILT", g): ("QUAL",) for md in ("SOLO",) for g in CHOICES["GEST"]}   # SILT material, MODE SOLO: QUAL
+INERT.update({(md, "FLUID", "BOW"): ("POS",) for md in ("SOLO", "MASS", "MASS-8")})  # FLUID bowed: no strike point
 
 
 def inert_masks() -> list[int]:
-    """a bit mask over CONTROLS for each (MAT, GEST), MAT-major (bit j: control j changes nothing there)"""
+    """a bit mask over CONTROLS for each (MODE, MAT, GEST), MODE-major then MAT (bit j: control j changes nothing there)"""
     out = []
-    for m in CHOICES["MAT"]:
-        for g in CHOICES["GEST"]:
-            dead = (INERT_MAT.get(m, ()) + INERT_MAT_GEST.get((m, g), ())) if SHOW_INERT else ()
-            out.append(sum(1 << j for j, c in enumerate(CONTROLS) if c in dead))
+    for md in CHOICES["MODE"]:
+        for m in CHOICES["MAT"]:
+            for g in CHOICES["GEST"]:
+                dead = INERT.get((md, m, g), ()) if SHOW_INERT else ()
+                out.append(sum(1 << j for j, c in enumerate(CONTROLS) if c in dead))
     return out
 
 
@@ -160,6 +164,7 @@ def c_header() -> str:
         f"static const unsigned short slt_nolfo[SLT_NOLFO_N] = {{{arr(nolfo)}}};",
         f"#define SLT_MATS {len(CHOICES['MAT'])}", f"#define SLT_GESTS {len(CHOICES['GEST'])}",
         f"#define SLT_J_MAT {CONTROLS.index('MAT')}", f"#define SLT_J_GEST {CONTROLS.index('GEST')}",
-        f"static const unsigned int slt_inert[SLT_MATS * SLT_GESTS] = {{{arr(hex(m_) + 'u' for m_ in inert_masks())}}};",
+        f"#define SLT_MODES {len(CHOICES['MODE'])}", f"#define SLT_J_MODE {CONTROLS.index('MODE')}",
+        f"static const unsigned int slt_inert[SLT_MODES * SLT_MATS * SLT_GESTS] = {{{arr(hex(m_) + 'u' for m_ in inert_masks())}}};",
         "",
     ])
