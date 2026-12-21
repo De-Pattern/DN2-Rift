@@ -1,0 +1,58 @@
+# report 52: the build session's probe fformkill (wip/fform f4c698b7) with its heavy unknowns over the photo's panel:
+# FFORM_EXTRA={"TYPA":50,"TYPB":120,"MIX":64,"FDBK":127,"BUZZ":127,"WATR":127,"VARY":127,"RING":64}, FFORM_TAIL 349000, FFORM_ENTRY 20000, arm sweep
+# (FORM 0 on the first note, 0..127..78 over blocks 4..44 under it, 78 after; trigs in the frames of blocks 50, 58, .. 122). HARD = P - TAIL - P/16 = 276,000.
+# rows 'back76': my addition FFORM_BACK=76 (FORM 0 again from block 76; report52_trial_x.diff). X: AUD_FP_FORM=1 (FORM's quarter in the fingerprint). Y: AUD_SAME_FALL=1 (guard.FSTRIKE_SAME_FALL).
+
+== tip GUARD OFF K 1.28 : later notes 10/10, kills 0, worst end 275815
+   heard by block: ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+   kills on blocks: 
+   ends, blocks 1..8:   [57752, 269941, 228075, 227372, 233107, 233114, 233185, 232944]
+   ends, blocks 48..60: [232683, 232668, 232897, 275813, 232275, 232277, 232343, 232147, 232235, 232230, 232981, 275815, 232275]
+
+== tip GUARD OFF K 1.3 : later notes 10/10, kills 0, worst end 279812
+   heard by block: ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+   kills on blocks: 
+   ends, blocks 1..8:   [58342, 273847, 231326, 230613, 236437, 236444, 236516, 236271]
+   ends, blocks 48..60: [236006, 235991, 236223, 279810, 235592, 235594, 235660, 235462, 235551, 235546, 236309, 279812, 235592]
+
+== tip GUARD SAFE K 1.3 : later notes 10/10, kills 0, worst end 279811
+   heard by block: ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+   kills on blocks: 
+   ends, blocks 1..8:   [58340, 273845, 231325, 230611, 236435, 236443, 236515, 236270]
+   ends, blocks 48..60: [236005, 235989, 236222, 279808, 235590, 235593, 235659, 235460, 235550, 235545, 236308, 279811, 235590]
+
+== tip GUARD OFF K 1.33 : later notes 0/10, kills 69, worst end 282075
+   heard by block: ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.......h.......h.......h.......h.......h.......h.......h.......h.......h.......
+   kills on blocks: 51,52,53,54,55,56,57,59,60,61,62,63,64,65,67,68,69,70,71,72,73,75,76,77,78,79,80,81,83,84,85,86,87,88,89,91,92,93,94,95,96,97,99,100,101,102,103,104,105,107,108,109,110,111,112,113,115,116,117,118,119,120,121,123,124,125,126,127,128
+   ends, blocks 1..8:   [59227, 279705, 236203, 235473, 241431, 241439, 241512, 241262]
+   ends, blocks 48..60: [240991, 240975, 241213, 282072, 281396, 281396, 281396, 281396, 281396, 281396, 240866, 282075, 281396]
+
+== tip GUARD SAFE K 1.33 : later notes 0/10, kills 2, worst end 282112
+   heard by block: ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.......................................................h.......................
+   kills on blocks: 51,107
+   ends, blocks 1..8:   [59225, 279703, 236202, 235471, 241430, 241438, 241511, 241261]
+   ends, blocks 48..60: [240990, 240974, 241212, 282071, 59044, 59052, 59090, 59090, 59090, 59090, 59197, 59834, 59204]
+
+== tip GUARD SAFE K 1.33 back76: later notes 3/10, kills 1, worst end 282071
+   heard by block: ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.......................................................hhhhhhhhhhhhhhhhhhhhhhhh
+   kills on blocks: 51
+   ends, blocks 1..8:   [59225, 279703, 236202, 235471, 241430, 241438, 241511, 241261]
+   ends, blocks 48..60: [240990, 240974, 241212, 282071, 59044, 59052, 59090, 59090, 59090, 59090, 59197, 59834, 59204]
+
+== tip GUARD OFF K 1.33 back76: later notes 7/10, kills 22, worst end 282075
+   heard by block: ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.......h.......h.......h.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+   kills on blocks: 51,52,53,54,55,56,57,59,60,61,62,63,64,65,67,68,69,70,71,72,73,75
+   ends, blocks 1..8:   [59227, 279705, 236203, 235473, 241431, 241439, 241512, 241262]
+   ends, blocks 48..60: [240991, 240975, 241213, 282072, 281396, 281396, 281396, 281396, 281396, 281396, 240866, 282075, 281396]
+
+== X GUARD SAFE K 1.33 back76: later notes 7/10, kills 1, worst end 282071
+   heard by block: ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.........................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+   kills on blocks: 51
+   ends, blocks 1..8:   [59225, 279734, 236202, 235471, 241430, 241438, 241511, 241261]
+   ends, blocks 48..60: [240990, 240974, 241242, 282071, 59044, 59052, 59090, 59090, 59090, 59090, 59228, 59865, 59235]
+
+== Y GUARD SAFE K 1.33 back76: later notes 7/10, kills 3, worst end 282071
+   heard by block: ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh........h.......h.......hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+   kills on blocks: 51,60,68
+   ends, blocks 1..8:   [59225, 279703, 236202, 235471, 241430, 241438, 241511, 241261]
+   ends, blocks 48..60: [240990, 240974, 241212, 282071, 59044, 59052, 59090, 59090, 59090, 59090, 59204, 241507, 281443]

@@ -2009,3 +2009,32 @@ before 0.62-t7's notes are written.**
   out).
 - Tools: new `scripts/audit_ligoff.py` (`--frame lig|stock|both|step|steplig|change`); rows in
   `docs/audit/data/r49_ligoff_rows.txt`, `r49_gap_rows.txt`.
+
+## 2026-12-20 night (the scheduled 19:47 ET firing; no message): the fifty-second report: `fformkill` checked; the silent FASCIA track reproduced at K 1.33 with your heavy panel; trial X
+
+`STABILITY-AUDIT.md`, "fifty-second report". Tip `f4c698b7` (`wip/fform`). No unit risk found.
+
+- **(a) `1e145507` run as written, with your heavy unknowns** (I get your 275.8K: 275,815). Your finding stands:
+  no stuck state. **At K 1.33 (4 % over the calibrated clock) the probe fails on OFF and on SAFE: 0 of 10 later
+  notes.** FORM 0's strike still fits (ends 279,705), FORM 78's is cut (282,075). Your own figures (fprof 225K,
+  the unit's TRK 233K) put the unit about there, if they are the same quantity. The held note is not dropped
+  during the sweep in any run: that part of the unit report is not reproduced.
+- Three notes on the probe: its cost column reads `guard.COST_SMP` (always 0 for FASCIA; the walk layout's
+  `cost + 4 t` is the word); its printed limit is P - TAIL, the cutting line is HARD (276,000), and a strike
+  ends up to 3,812 past HARD uncut, a cut block up to 6,112 past (35,555 inside P - TAIL); it has no arm where
+  FORM comes back.
+- **F105 at K 1.33, FORM back at block 76** (`FFORM_BACK`, in the diff). **GUARD SAFE, tip: 3 trigs refused
+  after the knob is back** (12 in report 51's scene). GUARD OFF, tip: 69 cuts in 80 blocks while FORM is up,
+  each block ending at 281,396 with the track silent; sound returns on the block FORM is back.
+- **Trial X** (`docs/audit/data/report52_trial_x.diff`, `AUD_FP_FORM=1`; not for builds): FORM's quarter as
+  two more fingerprint bits. +9 instructions, **+44 bytes** of `fascia.asm` (135,938 to 135,982 on this tree),
+  +31 cycles on a trig block. SAFE: 0 trigs refused after FORM is back, in this scene and in report 51's (12
+  there on the tip); OFF row unchanged. Not run on it: FORM under an LFO across a quarter line on a patch that
+  does not fit (I expect a cut try a crossing); `fsingle` unfinished when written; no other gate step.
+- **Trial Y** (`FSTRIKE_SAME_FALL` on, +22 bytes): a tick a note while the patch does not fit. Not offered.
+- **Q1.** F105: X, report 51's A (general, unbuilt), or leave it to HEADROOM (the heavy patch's strike does not
+  fit a free frame at all)?
+- **Q2.** `fformkill` as a gate step passes at K 1.28 by 185 cycles; a scene that holds F105 needs the clock
+  set from the measured strike, FORM back, and "SAFE: the first trig after it sounds".
+- Still open: report 51's Q1 to Q3 (F106's mask among them); report 48's Q1, Q2.
+- Rows: `docs/audit/data/r52_fformkill_rows.txt`, `r52_trial_x_k212_rows.txt`.

@@ -10525,3 +10525,141 @@ for before its gate, if you take it.
   SILT sweep at 26 of 40.
 - Not done: U's steps; F101's fix built; reports 47 to 50's open lists; direction 4.
 - Next pass: whatever answers this (A or B built and the scene; t8's mask); then the unread knobs of F105; U.
+
+---
+
+# 2026-12-20, night: fifty-second report (the probe `fformkill` `1e145507` checked: it reproduces the unit's silent FASCIA track once the clock is 4 % over the calibrated one, K 1.33, with the build session's own heavy panel, on OFF and on SAFE; F105 measured there; trial X built, FORM's quarter in the fingerprint, 44 bytes: no trig refused after the knob is back; trial Y, the existing `FSTRIKE_SAME_FALL`, ticks on every note and is not offered)
+
+The scheduled 19:47 ET firing, no message. New since `ae3f8123`: `1e145507` (the runner probe `fformkill`) and
+`f4c698b7` (`fprof`'s FPROF_PANEL), both on `wip/fform`; `TAKEN-stability.md` unchanged; no project reply; no
+question put to me. Backlog at the start: 4 without a decision (F100, F101, F105, F106).
+
+**Every figure here: tip `f4c698b7` (`wip/fform`, 0.62-t8's tree plus the two probe commits). The GUARD setting
+is named on every table.** Nothing here is a unit risk: the latest end of any block in any run was 282,112
+cycles, 35,555 inside P - TAIL (317,667 at TAIL 349,000).
+
+**One thing of report 51 settled, not by me.** Its section 2.1 could not say whether the photos' unread pages
+or the runner's clock explained why the patch came nowhere near the line. The build session's heavy values for
+the unread controls answer it: with them the strike ends 185 cycles under the line at the calibrated clock
+(below). The unread pages are enough; no 1.6-times clock error is needed. Section 2.2's mechanism stands, and
+this report measures it at K 1.33 instead of 2.12.
+
+## 1. (a) `1e145507` and `f4c698b7`
+
+`f4c698b7` (FPROF_PANEL) was read, not run: it only lets `fprof` take a panel over `FFORM_PANEL`.
+
+`1e145507`, `fformkill`, run as written with the heavy unknowns its message names. I took them as
+`FFORM_EXTRA={"TYPA":50,"TYPB":120,"MIX":64,"FDBK":127,"BUZZ":127,"WATR":127,"VARY":127,"RING":64}` (BOW and
+TZFM by their knob ranges); the run gives the commit's own figure, so the guess is the panel it used.
+
+| GUARD | K | later notes | cuts (KILLS) | strike block ends (FORM 0 / FORM 78) | a ringing block ends |
+|---|---|---|---|---|---|
+| OFF | 1.28 | 10 of 10 | 0 | 269,941 / 275,815 | 232,300 |
+| OFF | 1.30 | 10 of 10 | 0 | 273,847 / 279,812 | 235,600 |
+| **SAFE** | 1.30 | 10 of 10 | 0 | 273,845 / 279,811 | 235,600 |
+| OFF | **1.33** | **0 of 10** | 69 | 279,705 / cut (282,075) | 241,400 |
+| **SAFE** | **1.33** | **0 of 10** | 2 | 279,703 / cut (282,071) | 241,400 |
+
+TAIL 349,000, ENTRY 20,000, arm `sweep`; HARD (P - TAIL - P/16) is 276,000. `r52_fformkill_rows.txt`.
+
+- **The commit's finding stands**: no state stays stuck. It is the same reading as report 51's: the cost, not
+  a state.
+- **The probe fails 4 % above the calibrated clock.** At K 1.33 the note at FORM 0 plays and no note at FORM
+  78 ever does, on either setting. The build session's own figures put the unit about there: its `fprof` gives
+  this panel 225K on the strike block where the unit's TRK read 233K. If those two are the same quantity the
+  unit runs this patch 3.6 % dearer than K 1.28, which is K 1.326. I cannot check that they are the same
+  quantity (the photo's TRK may be a cut block's run, as report 51 said), so this is a fit, not a proof.
+- **Not reproduced:** the held note dropping while FORM is being turned. In every run the first note rings
+  through the whole sweep; only the next strike fails.
+- **Three notes on the probe itself.**
+  1. Its "slot cost" column reads `guard.COST_SMP`, the sample slots' words: 0 on every block for a FASCIA
+     track (it prints `slot cost max 0`). FASCIA's word is the walk layout's (`cost + 4 t`, as
+     `audit_post.py` reads it).
+  2. It prints `limit 317667`, which is P - TAIL. The line that ends the voice is HARD, 276,000. **A strike
+     can end past HARD without being cut**: 279,812 at K 1.30 (3,812 past), on OFF and SAFE alike, and a cut
+     block ends up to 6,112 past it. That is the reach of the deadline's last look for this patch; it stays
+     35,555 inside P - TAIL.
+  3. It has no arm in which FORM comes back, which is where SAFE and OFF differ (section 2).
+
+## 2. F105 again, at K 1.33 with the heavy panel (sound, player-facing; no unit risk)
+
+The same probe with one addition of mine, `FFORM_BACK=76`: FORM is 0 again from block 76 (in
+`report52_trial_x.diff`). Trigs in the frames of blocks 50, 58, ... 122; four of them fall while FORM is 78, six
+after it is back.
+
+| tree | GUARD | heard by block from 44 (h heard, . silent) | cuts | of the six trigs after FORM is back |
+|---|---|---|---|---|
+| tip | **SAFE** | `hhhhhhh.......................................................hhhhhhhhhhhhhhhhhhhhhhhh` | 1 | **3 refused**, then 3 sound |
+| tip | OFF | `hhhhhhh.......h.......h.......h.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh` | 22 | 6 sound; the waiting strike completes on block 76 without a trig |
+| **X** | **SAFE** | `hhhhhhh.........................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh` | 1 | **6 sound**; the waiting note starts on block 76, as on OFF |
+| Y | SAFE | `hhhhhhh........h.......h.......hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh` | 3 | 6 sound, but see below |
+
+What each setting does on the tip while FORM stays at 78 (the table of section 1, K 1.33):
+
+- **OFF:** the strike is entered and cut on every block except a trig's own (69 cuts in 80 blocks). The track
+  is silent and each of those blocks ends at 281,396: a silent voice takes 261,000 cycles of every block for as
+  long as the knob stays there. This is the photo's D 999.
+- **SAFE:** cut once, then refused; the frame is free again (blocks end at 59,000). It is tried once more at
+  the eighth trig and cut (one tick, peak 0.011).
+
+After FORM is back the tip on SAFE refuses three trigs here and twelve in report 51's scene. The count is the
+gap between the cut WHOLE and what fits, at 0.39 % a trig, so it varies with the patch.
+
+## 3. Trials (scratch worktree only; nothing committed to a firmware branch, nothing built for a unit)
+
+**Trial X: FORM's quarter into the panel fingerprint** (report 51's option B, built).
+`docs/audit/data/report52_trial_x.diff`, switch `AUD_FP_FORM=1`, off by default. Nine instructions at the end
+of `panel_fp`: FORM's frame value through the existing leaf `fpw`, `>> 5`, at most 3, shifted in as bits 0 and
+1 (the fingerprint goes from 30 bits to 32).
+
+| | tip | X |
+|---|---|---|
+| `fascia.asm`, resolved | 31,074 instructions, 135,938 bytes | 31,083, **135,982 (+44)** |
+| a trig block's cost | | +31 cycles |
+| this report's scene, SAFE, K 1.33: trigs refused after FORM is back | 3 | **0** |
+| report 51's scene, SAFE, K 2.12 (`--nb 80`): trigs refused after FORM is back | 12 | **0** (9 of 10 started, 1 block cut) |
+| report 51's scene, OFF, K 2.12 | `..hhhhhhhhhhhhhhhhh.......h..hhhhhhhhhhhhhhhhh`, 9 cut | the same row, 9 cut |
+
+`r52_trial_x_k212_rows.txt`. What X does not do, and what I did not run:
+
+- A patch whose FORM stays where it does not fit is refused exactly as today. X only stops the refusal
+  outliving the knob.
+- It sees FORM only. HARD moves this strike by 2.3 % and is still outside; the knobs from DEC on are unread
+  (report 51's sweep was not finished, and not resumed this pass).
+- **Not run on X:** an LFO or a sound lock carrying FORM across a quarter line on a patch that does not fit.
+  Each crossing makes "a different patch", tried at its own strike record, so I expect one cut try a crossing
+  (a tick). The gate's `fsingle` was started on X and had not finished when this was written (17 of its rows
+  printed, each `started n/n, cut pieces 0`); no other gate step, no unit test, no memmap.
+
+**Trial Y: `guard.FSTRIKE_SAME_FALL` on** (the switch that exists; +5 instructions, +22 bytes). After FORM is
+back no trig is refused, but while FORM is at 78 every note is tried and cut again (cuts on blocks 51, 60, 68;
+a heard block before each): the tick a note that F61's fix removed. Not offered; the comment beside the switch
+is right.
+
+**Report 51's option A** (the same-patch WHOLE eased on silent blocks too) is still not built. It is the
+general answer (any knob, not FORM alone) and the one I know least about.
+
+## 4. For the build session
+
+- **Q1 (F105).** X (44 bytes, FORM only), A (general, unbuilt), or leave it: with the heavy patch the larger
+  fact is that one voice's strike does not fit a free frame, which is HEADROOM's work, not the guard's.
+- **Q2.** If `fformkill` becomes a gate step: it passes at K 1.28 by 185 cycles and fails at 1.33, so any
+  engine change will move it across. A scene that holds F105 needs the clock chosen from the measured strike
+  (FORM 0 fits, FORM 78 does not), then FORM back, then: on SAFE the first trig after it sounds; on OFF sound
+  returns on that block. On the tip the SAFE half fails and the OFF half passes.
+- The probe's cost column and its printed limit (section 1, notes 1 and 2).
+
+## 5. Standing asks, limits, next
+
+- Standing asks: 1, nothing to carry. 2, the ledger not re-read; a project doc dated 2026-12-19 from DN2 mk2 to
+  RIFT on the kittito ports appeared at 18:54 ET, addressed to the build session; I did not read it. 3, no
+  soak.
+- Limits: the runner's one K for every instruction. K 1.33 is my choice of where the strike crosses, 4 % from
+  the calibration; the unit's own figure for this patch is not known, and pages 1 and 4 of the patch are the
+  build session's guesses, not the owner's values.
+- My own slips: the first `fsingle` run on X was cut by my own ten-minute call limit and started again (my
+  process). Background jobs in this container only advance while a command runs, which cost about ten minutes
+  before I saw it.
+- Not done: A built; X under an LFO; X on the other gate steps; the unread knobs; a held note on SAFE; trial
+  U's steps; F101's fix; direction 4; F106 was not touched.
+- Next pass: whatever answers Q1; X under a FORM LFO if X is of interest; then the unread knobs.

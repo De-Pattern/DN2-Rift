@@ -1,0 +1,7 @@
+# report 52: report 51's scene (audit_post.py --scene f --panel PAN,FORM=0 --panel2 PAN,FORM=78 --swap 13 --back 29 --k 2.12 --tail 348000 --entries 20000) on trial X (wip/fform f4c698b7 + AUD_FP_FORM=1)
+== GUARD SAFE, --nb 80
+    track 0 by block: ..hhhhhhhhhhhhhhhhh..........hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+    post f K 2.12 today GUARD SAFE ENTRY 20000: started 9/10, heard 68/80, killed blocks 1, worst end 289704 = P - TAIL -28963
+== GUARD OFF, --nb 46
+    track 0 by block: ..hhhhhhhhhhhhhhhhh.......h..hhhhhhhhhhhhhhhhh
+    post f K 2.12 today GUARD OFF ENTRY 20000: started 6/6, heard 35/46, killed blocks 9, worst end 289706 = P - TAIL -28961

@@ -1,0 +1,57 @@
+diff --git a/scripts/sharc_waverider_m5.py b/scripts/sharc_waverider_m5.py
+index b25af6f2..ce1313b4 100644
+--- a/scripts/sharc_waverider_m5.py
++++ b/scripts/sharc_waverider_m5.py
+@@ -7465,6 +7465,8 @@ def step_fformkill(init, sound, machines) -> dict:
+         hooks.update({s_: clock for s_ in sites})
+ 
+         def form_at(b, arm=arm):
++            if int(os.environ.get("FFORM_BACK", 0)) and b >= int(os.environ["FFORM_BACK"]):   # (the auditor's addition: FORM back at 0)
++                return 0
+             if arm == "fresh":
+                 return 78
+             if b < 4:
+diff --git a/src/dnfw/fascia/program.py b/src/dnfw/fascia/program.py
+index 4936a4bd..b4242eaf 100644
+--- a/src/dnfw/fascia/program.py
++++ b/src/dnfw/fascia/program.py
+@@ -5317,6 +5317,8 @@ class FP(Gen):
+ 
+ 
+ FP_CHOICES = ("TYPA", "TYPB", "BODA", "BODB", "CTYP", "XMOD")      # v0.60: what decides a strike's weight, decoded
++import os as _os
++FP_FORM = bool(int(_os.environ.get("AUD_FP_FORM", "0")))
+ FP_ONS = ("DUST", "TZFM", "CLIK", "FDBK", "BUZZ", "WATR")          # and the stages that switch on from 0
+ 
+ 
+@@ -5370,6 +5372,16 @@ def panel_fp(p, t_word: int) -> None:
+             p.call("fpo", fpo)
+         p.lsh(8, 8, 4 if c in FP_CHOICES else 1)
+         p.iop(8, 8, "OR", 4)
++    if FP_FORM:                                 # TRIAL X (the auditor, report 52; not for builds): FORM's quarter, 2 bits
++        _rid, slot, _lo, top = FM.SLOTS["FORM"]
++        p.iconst(12, FRAME + 168 + 2 * slot)
++        p.iop(1, 12, "+", 0)
++        p.call("fpw", fpw)
++        p.lsh(4, 4, -5)
++        p.iconst(12, 3)
++        p.iop(4, 4, "MIN", 12)
++        p.lsh(8, 8, 2)
++        p.iop(8, 8, "OR", 4)
+     p.st(G.FPW, 8)
+ 
+ 
+diff --git a/src/dnfw/perc/guard.py b/src/dnfw/perc/guard.py
+index 1562a893..a430395c 100644
+--- a/src/dnfw/perc/guard.py
++++ b/src/dnfw/perc/guard.py
+@@ -198,7 +198,8 @@ FPW = 0x200A7440                 # fascia.program.Layout.cutfp); FPW this slot's
+ FSTRIKE_SAME_WHOLE = True        # v0.61: the same patch asked at least its WHOLE (see own())
+ WHOLE_SLEW = True                # v0.61 (report 29): see _around_shared's after
+ SLEW_MIN = 16384
+-FSTRIKE_SAME_FALL = False        # v0.61: WHOLE lowered 1/64 a same-patch strike: OFF with WHOLE_SLEW (WHOLE no longer takes the overlap spike; fascia.asm's span)
++import os as _os
++FSTRIKE_SAME_FALL = bool(int(_os.environ.get("AUD_SAME_FALL", "0")))  #       # v0.61: WHOLE lowered 1/64 a same-patch strike: OFF with WHOLE_SLEW (WHOLE no longer takes the overlap spike; fascia.asm's span)
+ FSTRIKE_SKIPCUT = False          # v0.61: a FASCIA voice left out marks its patch as cut too (see skipped())
+ CUT_STRIKE_NEAR = True           # audit trial K (report 42): a cut FASCIA strike block keeps 11/16 of what it ran (x 1.5: 1.03)
+ F79_STRUCK = True                # 2026-12-17 (the auditor's F79, report 34's trial 1): FASCIA's strike recorded on the block its voice
