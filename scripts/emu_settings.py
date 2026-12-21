@@ -87,7 +87,9 @@ def func_line(machine, panel, lay, screens):
         w("smp_tail_raw", 344_000 // 16, 2)
     w("smp_kills", 4321, 2)
     w("smp_blown_count", 0, 4)
-    panel.settle(6_000_000)
+    if "smp_dsp_id" in lay:                             # (2026-12-21: 0.62-t8's gate) the emulator's DSP never answers the
+        w("smp_dsp_id", 2, 4)                           # identity ask; a unit with this build's DSP has 2, where the
+    panel.settle(6_000_000)                             # bottom line is D/W/T. 3 and 4 draw "DSP ID n" there (below)
     shots = {"off": shot("func_off")}
     w("smp_func_held", 1, 4)
     panel.settle(6_000_000)
@@ -105,6 +107,13 @@ def func_line(machine, panel, lay, screens):
             w(sym, v, size)
         panel.settle(6_000_000)
         shots[name] = shot(f"func_{name}")
+    if "smp_dsp_id" in lay:                             # F104.2: another firmware's DSP (3) shown in D/W/T's place
+        w("smp_dsp_id", 3, 4)
+        panel.settle(6_000_000)
+        shots["dspid"] = shot("func_dspid3")
+        w("smp_dsp_id", 2, 4)
+        panel.settle(6_000_000)
+        shots["dspid_back"] = shot("func_dspid2")
     w("smp_func_held", 0, 4)
     panel.settle(6_000_000)
     shots["let_go"] = shot("func_letgo")
@@ -118,6 +127,12 @@ def func_line(machine, panel, lay, screens):
         prev = order[order.index(name) - 1]
         check(f"FUNC held: {label} drawn (its word changed alone changes the screen)", shots[name] != shots[prev],
               "the screen did not change")
+    if "dspid" in shots:
+        last = [n for n in ("held", "lo", "wipe", "tail", "raw", "drop") if n in shots][-1]
+        check("FUNC held: another firmware's DSP (DSP ID 3) drawn in the bottom line's place", shots["dspid"] != shots[last],
+              "the screen did not change")
+        check("FUNC held: this build's DSP (2) gives the D/W/T line back", shots["dspid_back"] == shots[last],
+              "the screen differs")
     check("FUNC let go: the page's own lines back", bool(shots["off"]) and shots["let_go"] == shots["off"], "the screen differs")
 
 
