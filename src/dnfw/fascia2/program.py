@@ -586,28 +586,104 @@ class V2(FP_.Gen):
             self.set(c("amp"), c("amp") * c("rel"))
             self.flush("amp")
 
-        def one():
-            self.at_sample(L.sums, load="y")
-            self.icmp(i("body"), "EQ", TINE, tine)
+        # each stage that is on is its own pass over the block, its switch asked once (nothing in a stage reads another's
+        # state, and only CLIK draws noise, so the order over the samples changes nothing)
+        def each(body):
+            self.point(4, L.sums)                                    # (the leaves use I1 and I12 alone)
+
+            def one():
+                p.ldi(0, 0, 4)
+                p.st(C["y"], 0)
+                body()
+                p.ld(0, C["y"])
+                p.stpost(4, 0)
+            p.loop(C["cnt"], BLOCK, one)
+
+        def timed(body):
+            def one():
+                body()
+                p.ld(13, C["tt"])
+                p.iconst(12, 1)
+                p.iop(13, 12, "+", 13)
+                p.st(C["tt"], 13)
+            return one
+        z = k(0.0)
+
+        def clamp():
             self.set(y, mn(mx(y, k(-float(SAT))), k(float(SAT))))
-            self.icmp(i("body"), "EQ", TINE, tine_dc)
-            z = k(0.0)
-            self.cmp(q("BUZZ"), "GT", z, lambda: self.set(y, y + (q("BUZZ") * k(0.5)) * mx(z, y - k(0.05) * (k(1.0) - q("BUZZ")))))
-            self.cmp(q("CLIK"), "GT", z, click)
-            self.cmp(q("TREM"), "GT", z, lambda: self.icmp(i("body"), "EQ", BAR, trem))
-            self.cmp(q("FOLD"), "GT", z, lambda: self.set(y, sin_t(frac(y * c("fold_s")))))
+        self.icmp(i("body"), "EQ", TINE, lambda: each(lambda: (tine(), clamp(), tine_dc())), lambda: self.clamp_sums())
+        self.cmp(q("BUZZ"), "GT", z, lambda: each(
+            lambda: self.set(y, y + (q("BUZZ") * k(0.5)) * mx(z, y - k(0.05) * (k(1.0) - q("BUZZ"))))))
+        self.cmp(q("CLIK"), "GT", z, lambda: self.icmp(i("t"), "LT", 96, lambda: each(timed(click))))
+        self.cmp(q("TREM"), "GT", z, lambda: self.icmp(i("body"), "EQ", BAR, lambda: each(trem)))
+        self.cmp(q("FOLD"), "GT", z, lambda: each(lambda: self.set(y, sin_t(frac(y * c("fold_s"))))))
+
+        # the peak follower feeds the LPG alone, but runs on so that LPG turned up mid-note finds it
+        def follow():
             self.set(c("peak"), mx(ab(y), c("peak") * k(0.9995)))
-            self.cmp(q("LPG"), "GT", z, lpg)
-            self.cmp(q("CHAR"), "GT", z, lambda: self.set(y, tanh(y * c("char_g")) * c("char_n")))
-            self.icmp(i("released"), "NE", 0, gate_shut, gate_open)
-            self.set(y, (y * c("amp")) * c("out_g"))
-            self.at_sample(L.sums, store="y")
-            self.set(c("loud"), mx(c("loud"), ab(y)))
-            p.ld(13, C["tt"])
-            p.iconst(12, 1)
-            p.iop(13, 12, "+", 13)
-            p.st(C["tt"], 13)
-        self.samples(one)
+        self.cmp(q("LPG"), "GT", z, lambda: each(lambda: (follow(), lpg())), self.follow_sums)
+        self.cmp(q("CHAR"), "GT", z, lambda: each(lambda: self.set(y, tanh(y * c("char_g")) * c("char_n"))))
+
+        def ramp(gate):
+            def one():
+                gate()
+                self.set(y, (y * c("amp")) * c("out_g"))
+                self.set(c("loud"), mx(c("loud"), ab(y)))
+            each(one)
+        self.icmp(i("released"), "NE", 0, lambda: ramp(gate_shut), lambda: self.cmp(
+            c("amp"), "LT", k(1.0), lambda: ramp(gate_open), self.level_sums))
+
+    # the three passes every voice makes, in registers
+    def _pass(self, body) -> None:
+        p = self.p
+        p.iconst(0, self.L.sums)
+        p.seti(1, 0)
+        p.seti(2, 0)
+        p.loop_par(10, BLOCK, body, one=11)
+
+    def clamp_sums(self) -> None:
+        p = self.p
+        p.fconst(1, -float(SAT))
+        p.fconst(2, float(SAT))
+
+        def one():
+            p.ldpost(0, 1)
+            p.fop(0, 0, "MAX", 1)
+            p.fop(0, 0, "MIN", 2)
+            p.stpost(2, 0)
+        self._pass(one)
+
+    def follow_sums(self) -> None:
+        p, at = self.p, self.L.C["peak"]
+        p.ld(3, at)
+        p.fconst(4, float(F(0.9995)))
+        p.iconst(5, 0x7FFFFFFF)
+
+        def one():
+            p.ldpost(0, 1)
+            p.iop(0, 0, "AND", 5)
+            p.fop(3, 3, "*", 4)
+            p.fop(3, 0, "MAX", 3)
+        self._pass(one)
+        p.st(at, 3)
+
+    def level_sums(self) -> None:
+        """y x amp (1) x out_g, and the largest |y|"""
+        p, C = self.p, self.L.C
+        p.ld(1, C["amp"])
+        p.ld(2, C["out_g"])
+        p.fconst(3, 0.0)
+        p.iconst(5, 0x7FFFFFFF)
+
+        def one():
+            p.ldpost(0, 1)
+            p.fop(0, 0, "*", 1)
+            p.fop(0, 0, "*", 2)
+            p.stpost(2, 0)
+            p.iop(0, 0, "AND", 5)
+            p.fop(3, 3, "MAX", 0)
+        self._pass(one)
+        p.st(C["loud"], 3)
 
     def block(self) -> None:
         p, C, c, q, i = self.p, self.L.C, self.c, self.q, self.i
