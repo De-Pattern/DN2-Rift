@@ -177,7 +177,8 @@ The first design's bow pushed the body's displacement: its demos were mostly DC.
 A BAR, TINE or MODAL that is struck or plucked with FDBK at 0 feeds nothing back, so its modes run one at a time over
 the 32 samples (`program.mode_ring`, `mode_drive`), bit for bit what sample by sample gives. 12 modes: 2,336 instructions
 a block ringing, 3,506 with the exciter sounding (counted in the DSL; the runner's cycles to follow). BOW, BLOW, FDBK
-and COUPLED need every mode at every sample and are still to be costed.
+and COUPLED need every mode at every sample (`program.sample_modes`): 12 modes bowed or blown 5,472, with FDBK 4,704;
+COUPLED's 16 about 6,300. These are the mode loops alone: the exciter, the colour and the voice's setup come on top.
 
 `test/test_fascia2_driven.py` holds each body to its note on both models.
 

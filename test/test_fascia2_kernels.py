@@ -68,3 +68,38 @@ def test_kernel_is_the_model_bit_for_bit(kernel, limit):
     each = p.n / len(modes) / L.BLOCK
     print(f"{kernel}: {each:.2f} instructions a mode-sample, {p.n} for 12 modes a block")
     assert each < limit
+
+
+@pytest.mark.parametrize("bow", [True, False])
+def test_every_sample_kernel_is_the_model(bow):
+    n = 12
+    rng = np.random.default_rng(5)
+    m = L.Modes([220.0 * (1 + 1.7 * i) for i in range(n)], [0.4 + i for i in range(n)], [0.5 / (i + 1) for i in range(n)])
+    mem, C, S = Mem(), 0x1000, 0x2000
+    at = C
+    for i in range(n):
+        a1, a2, b = m.c[i]
+        for v in (a1, m.bow_g[i], a2, m.phi[i]) if bow else (a1, b, a2):
+            mem.put(at, bits(float(v)))
+            at += 4
+    for i in range(2 * n):
+        mem.put(S + 4 * i, 0)
+    total = 0
+    for _ in range(300):
+        x = F(rng.uniform(-1, 1))
+        d = F(x - m.x2) if bow else x
+        p = Count("run", mem=mem)
+        for ireg, a in ((1, C), (2, S), (3, S)):
+            p.iconst(0, a)
+            p.seti(ireg, 0)
+        p.fconst(7, float(d))
+        FP.sample_modes(p, n, bow)
+        total += p.n
+        want = m.tick_bow(x) if bow else m.tick(x)
+        assert p.r[9] == bits(float(want))
+        if bow:
+            assert p.r[10] == bits(float(m.vel))
+        assert [mem.get(S + 8 * i) for i in range(n)] == [bits(float(v)) for v in m.y1]
+    each = total / 300 / n
+    print(f"sample_modes bow={bow}: {each:.1f} instructions a mode-sample, {total / 300 * L.BLOCK:.0f} for 12 modes a block")
+    assert each < 18

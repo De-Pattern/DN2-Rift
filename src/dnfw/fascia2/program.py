@@ -89,3 +89,35 @@ def mode_drive(p: Prog) -> None:
             p.stpost(2, 9)
     p.loop_par(2, BLOCK // UNROLL, four, one=3)
     _save(p, 14)
+
+
+
+# -- the fed-back bodies: every mode at every sample --------------------------------------------------------------
+def sample_modes(p: Prog, n: int, bow: bool) -> None:
+    """One sample of N modes: live.Modes.tick_bow, or with BOW False tick (G is then b).
+    In: F7 = the input (bowed: x[n] - x[n-2]); I1 = the coefficients, a1, g, a2 (bowed: and phi) a mode; I3 = I2 = the
+    states, y1, y2 a mode (read through I3, written through I2). Each pointer ends past its array.
+    Out: F9 = the sum; bowed, F10 = the velocity at the contact."""
+    p.fconst(9, 0.0)
+    if bow:
+        p.fconst(10, 0.0)
+
+    def one():
+        p.ldpost(4, 3, "y1")
+        p.ldpost(0, 1, "a1")
+        p.par(("*", 8, 0, 4), ("ld", 1, 1))             # a1 y1; g
+        p.par(("*", 11, 1, 7), ("ld", 2, 1))            # g x; a2
+        p.ldpost(5, 3, "y2")
+        p.fop(12, 2, "*", 5)
+        p.fop(12, 8, "-", 12)
+        p.fop(5, 12, "+", 11, "y[n]")
+        if bow:
+            p.par(("+", 9, 9, 5), ("ld", 6, 1))         # the sum; phi
+        else:
+            p.fop(9, 9, "+", 5)
+        p.stpost(2, 5)
+        p.stpost(2, 4)
+        if bow:
+            p.fop(6, 6, "*", 5)
+            p.fop(10, 10, "+", 6)
+    p.loop_r(13, n, one, one=14)
