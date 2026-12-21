@@ -450,3 +450,14 @@ and its estimate against its cost (lsoak now prints each block past the line), t
 | trial Y (FSTRIKE_SAME_FALL) | declined | the auditor's own reading: a tick on every note while FORM stays |
 | the heavy patch's strike not fitting a free frame (225K at K 1; body_init 27.7K of it, two bodies) | deferred to HEADROOM | a cheaper strike (the second body's setup in the next block) changes the sound by a block; waits for the owner's exact patch |
 | F106 (SILT's "--" wrong for QUAL and DIST outside MODE SOLO; POS on SKIN BOW) | **taken, widened** | the mask keyed on MODE too; `test_silt_inert` on five random panels found DIST live in every MODE too: marked only QUAL (SILT, SOLO) and POS (FLUID BOW, not SWARM) (70150431) |
+
+## Report 53 (2026-12-21) and the 0.62-t7 gate's harness faults
+
+| item | decision | why / where |
+|---|---|---|
+| F107 (POS on FLUID BOW live with DENS and ROUGH up) | **taken** (0.62-t9, badaae76) | the mark out; `test_silt_inert` draws knobs from (0, top, anywhere) and names the DENS/ROUGH 127 panel (the old mark: 3 failed); `test_fluid_bow_pos_is_live`. t8 (in its gate) carries it as a known issue |
+| F108 (JUNCTION's MEM, HAT's network marks wrong) | **taken, widened** (0.62-t9, 6355ff77) | MEM, PNCH, TOPO, INJ, JUNC, PICK, PITCH, RAIL, SLEW unmarked; `test_junction_inert` (two hits, PROBE 127 and extreme panels) also found **BEHV** live with PROBE 127 (0.17 of full scale): unmarked. Only CYMBAL's POL keeps "--" (bit for bit). The gate's JUNCTION step checks every HAT and CYMBAL page by the dash's shape |
+| report 53 Q1 (the 26 dB-down tick a note under a FORM LFO across two quarters that do not fit) | accepted for now; the scene and option A deferred | a patch that does not fit; a quiet tick beats v0.61's silence after the first note; revisit with the budget's stage 2 |
+| report 53 Q2 (`jaudit.py`) | answered | Q-R-34's audit script was session scratch and is not kept; it rendered one hit per panel on `live.Voice` at the default PROBE, which explains MEM outside HAT and the PROBE-gated controls; HAT's MEM on the first hit it should have seen: a slip of that audit, now held by `test_junction_inert` |
+| 0.62-t7's gate (R.STRT PLAY coupled: never armed) | fixed in the harness (wip/t8 92d5abf5, 488a14cb, 7b04ec1d) | the link's boot now waits for the DSP identity: a scene that preset smp_dir_ok before it had it undone (`Coupled.wait_booted`, R.STRT and THRES only: FLEX-lag's timeline breaks with it); the runner's test pool kept over the identity words; R.STRT presses PLAY once the ColdFire reads armed (+7 periods on t7, the scene's fixed 6 had been t6's). No firmware fault; `DSP_ID = False` compiles again |
+| HEADROOM 1-F (the budget's admission replayed) | recorded (wip/headroom-1f, RESULTS.md) | stealing held voices (D1) sounds 96-99.5 % of hostile strikes; the fade must free its room at once (asked of the auditor, 06:40 firing) |
