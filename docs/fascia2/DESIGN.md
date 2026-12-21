@@ -186,3 +186,17 @@ COUPLED's 16 about 6,300. These are the mode loops alone: the exciter, the colou
 after SILT's), about 10 cycles an access, so a string adds about 640 cycles a block and its sympathetic one as much
 (from CONTOUR's measured cost model; the runner to confirm). They are never cleared, which a strike could not afford:
 a line reads as 0 until it has been written once round.
+
+## The struck voice, whole (2026-12-21)
+
+`program.V2` is `live.Voice` for a struck or plucked BAR, TINE or MODAL with FDBK at 0, bit for bit
+(`test_fascia2_program`). Instructions executed, in the DSL's run mode, which are not the SHARC's cycles (memory waits
+and taken jumps come on top; the runner to measure):
+
+| body | note-on set-up | first block | ringing | every colour stage on |
+|---|---|---|---|---|
+| BAR | 2,468 | 8,354 | 4,929 | 13,676 |
+| TINE | 789 | 8,501 | 5,362 | 12,536 |
+| MODAL | 3,527 | 9,564 | 5,750 | 13,857 |
+
+The colour stages ask for their switch at every sample and keep `y` in a word: the first place to save.

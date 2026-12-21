@@ -244,6 +244,7 @@ class Voice:
 
     # -- the bodies --------------------------------------------------------------------------------------------------
     def _ratios(self):
+        """the modes' ratios to f0, as log2"""
         k, b = self.k, self.body
         if b == "BAR":
             g = k["GEOM"]
@@ -251,23 +252,24 @@ class Voice:
                 a, c, m = BAR_TUNED_L, VIBE_L, g * TWO
             else:
                 a, c, m = VIBE_L, BAR_FREE_L, (g - F(0.5)) * TWO
-            r = [exp2(x + m * (y - x)) for x, y in zip(a, c)]
+            r = [x + m * (y - x) for x, y in zip(a, c)]
             return r[:4] if self.light else r
         if b in ("MODAL", "COUPLED"):
             i = int(self.p["MATL"]) % len(MATERIALS)
             a, c = MATL_L[MATERIALS[i]], MATL_L[MATERIALS[(i + 1) % len(MATERIALS)]]
             m = k["MORPH"]
-            r = [exp2(x + m * (y - x)) for x, y in zip(a, c)]
+            r = [x + m * (y - x) for x, y in zip(a, c)]
             n = (6 if self.light else 12) if b == "MODAL" else (4 if self.light else 8)
             return r[:n]
         return []
 
-    def _mode_set(self, ratios, f0, dec_inv):
+    def _mode_set(self, logs, f0, dec_inv):
         k = self.k
+        ratios = [exp2(x) for x in logs]
         vary = k["VARY"]
         f = [f0 * r * (F(1.0) + self.rng.bi() * F(0.02) * vary) for r in ratios]
         damp = (F(0.3) + F(2.5) * (F(1.0) - k["DAMP"])) * F(0.5)
-        t60_inv = [dec_inv * exp2(damp * F(math.log2(float(r)))) for r in ratios]   # 1 / (T / r^d)
+        t60_inv = [dec_inv * exp2(damp * x) for x in logs]   # 1 / (T / r^d)
         pos = F(0.03) + F(0.47) * k["POS"]
         amp = []
         for i in range(len(ratios)):
@@ -337,7 +339,7 @@ class Voice:
                 s = sin_t(F(t) * self.c_inc)
                 s = max(s, F(0.0))
                 x = (s * (s * rsqrt(max(s, F(1e-20))))) * self.c_gain
-            if e == "HAMMER" and n <= t < int(2.2 * n):
+            if e == "HAMMER" and n <= t < int(F(2.2) * F(n)):
                 s = sin_t(F(t - n) * self.c_inc * F(1 / 1.2))
                 x = F(0.25) * (s * s) * self.c_gain * F(0.72 / 0.6)
         elif e == "PLUCK":

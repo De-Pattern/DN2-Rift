@@ -89,7 +89,7 @@ def test_every_sample_kernel_is_the_model(bow):
         x = F(rng.uniform(-1, 1))
         d = F(x - m.x2) if bow else x
         p = Count("run", mem=mem)
-        for ireg, a in ((1, C), (2, S), (3, S)):
+        for ireg, a in ((1, C), (2, S), (4, S)):
             p.iconst(0, a)
             p.seti(ireg, 0)
         p.fconst(7, float(d))

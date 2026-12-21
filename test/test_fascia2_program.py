@@ -1,0 +1,65 @@
+"""FASCIA 2's DSP program (run mode) is live.Voice bit for bit: the struck and plucked BAR, TINE and MODAL."""
+import random
+
+import numpy as np
+import pytest
+
+from dnfw.fascia2 import bench as B
+from dnfw.fascia2 import live as L
+
+E, Y = L.EXCITERS.index, L.BODIES.index
+BODIES = ("BAR", "TINE", "MODAL")
+COLOUR = dict(BUZZ=60, CLIK=70, TREM=50, FOLD=40, LPG=60, CHAR=50, ATK=20, VARY=60, BEND=50, WATR=70)
+
+
+def same(params, note, blocks, **kw):
+    a, b, first, d = B.compare(params, note, blocks, **kw)
+    assert np.isfinite(b).all() and np.abs(b).max() > 1e-3
+    assert first is None, (first, a[first - 1:first + 3], b[first - 1:first + 3])
+    return d
+
+
+@pytest.mark.parametrize("body", BODIES)
+@pytest.mark.parametrize("exct", ["MALLET", "HAMMER", "PLUCK"])
+def test_each_body_and_exciter(body, exct):
+    d = same(dict(EXCT=E(exct), BODY=Y(body)), 57.0, 24)
+    print(f"{body} {exct}: strike set-up {d.strike_cost}, first block {d.costs[0]}, ringing {d.costs[-1]} instructions")
+
+
+@pytest.mark.parametrize("body", BODIES)
+def test_every_colour_and_a_release(body):
+    d = same(dict(EXCT=E("MALLET"), BODY=Y(body), REL=20, **COLOUR), 64.0, 24, off=12)
+    print(f"{body} every colour on: strike set-up {d.strike_cost}, worst block {max(d.costs)} instructions")
+
+
+@pytest.mark.parametrize("name", list(COLOUR) + ["DUST"])
+def test_each_control_alone(name):
+    same(dict(EXCT=E("MALLET"), BODY=Y("BAR"), **{name: 90}), 60.0, 8)
+
+
+@pytest.mark.parametrize("seed", range(6))
+def test_random_panels(seed):
+    r = random.Random(seed)
+    q = {c: r.choice([0, 127, r.randrange(128)]) for c in L.CONTROLS if c not in L.CHOICES}
+    q.update(FDBK=0, LEV=100, TUNE=64, EXCT=r.randrange(3), BODY=r.choice([Y(b) for b in BODIES]), MATL=r.randrange(len(L.MATERIALS)))
+    same(q, r.uniform(30, 90), 12, seed=seed + 1, off=8)
+
+
+def test_the_comparison_sees_a_wrong_program(monkeypatch):
+    monkeypatch.setattr(B.P, "FLOOR", np.float32(1e-3))
+    assert B.compare(dict(EXCT=E("MALLET"), BODY=Y("BAR"), DEC=10), 60.0, 30)[2] is not None
+
+
+def test_emits():
+    from dnfw.fascia import program as FP_
+    from dnfw.fascia2 import program as P
+    p = FP_.FProg("emit", prefix="f2t")
+    p.pool, p.spill = {}, None
+    g = P.V2(p, P.Layout(B.AT, B.TABLES, B.SIN))
+    g.strike()
+    g.block()
+    g.emit_rts()
+    p.emit_subs()
+    n = sum(1 for x in p.text().splitlines() if x.strip().endswith(";") or ";" in x.split("//")[0])
+    print(f"{n} instructions of code, {len(g.rt_ret)} routines, {(g.L.end - g.L.base)} bytes of words")
+    assert 0 < n < 4000
