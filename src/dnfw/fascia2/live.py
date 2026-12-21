@@ -93,6 +93,14 @@ class Modes:
         self.t60_inv = [F(x) for x in t60_inv]
         self.c = [mode_coefs(a, b, c) for a, b, c in zip(f, t60_inv, amp)]
         self.amp = [F(x) for x in amp]
+        # bowed (model.py): a zero at DC, y the mode's velocity; the bow's share the same in force and velocity
+        lo = min(self.f)
+        top = recip(max(max(abs(a) for a in self.amp), F(1e-9)))
+        tilt = [lo * recip(f) for f in self.f]
+        self.bow_g = [a * F(0.5 * M.BOW_DRIVE) * t for a, t in zip(self.amp, tilt)]
+        self.phi = [a * top * t for a, t in zip(self.amp, tilt)]
+        self.x1 = self.x2 = F(0.0)
+        self.vel = F(0.0)
 
     def retune(self, mul):
         for i in range(self.n):
@@ -110,6 +118,18 @@ class Modes:
             acc = acc + y
         return acc
 
+    def tick_bow(self, x):
+        acc, vel, d = F(0.0), F(0.0), x - self.x2
+        for i in range(self.n):
+            a1, a2, _ = self.c[i]
+            y = F(F(a1 * self.y1[i]) - F(a2 * self.y2[i])) + F(self.bow_g[i] * d)
+            y = fl(sat(y))
+            self.y2[i], self.y1[i] = self.y1[i], y
+            acc = acc + y
+            vel = vel + F(self.phi[i] * y)
+        self.x2, self.x1, self.vel = self.x1, x, vel
+        return acc
+
 
 class Guide:
     def __init__(self, hz, loss, bright, stiff, sign):
@@ -125,9 +145,19 @@ class Guide:
         self.st = F(-stiff) * F(0.6)
         self.buf = [F(0.0)] * self.n
         self.i = 0
+        self.vel = F(0.0)
         self.loss = F(loss) * F(sign)
         self.bright = F(bright)
         self.lp = self.apx = self.apy = self.sx = self.sy = F(0.0)
+
+    def tick_bow(self, x, d):
+        """bowed D samples from the end (model.py): the wave and its inverted reflection; self.vel the velocity there"""
+        j = self.i - d
+        if j < 0:
+            j = j + self.n
+        self.vel = self.buf[self.i] - self.buf[j]
+        self.buf[j] = sat(self.buf[j] - x)
+        return self.tick(x)
 
     def tick(self, x):
         out = self.buf[self.i]
@@ -170,7 +200,7 @@ class Voice:
         self.n_gain = F(4.0) * rsqrt(F(max(self.noise_n, 1)))
         self.pick_k = F(0.1) + F(0.9) * k["HARD"]
         self.pick_lp = self.fb = self.lpg = self.peak = self.wander = F(0.0)
-        self.y2b = self.dc_x = self.dc_y = F(0.0)
+        self.y2b = self.dc_x = self.dc_y = self.body_vel = self.fb2 = self.fbh = F(0.0)
         atk = k["ATK"]
         self.atk = recip(max(F(1.0), F(RATE * 0.25) * (atk * atk)))
         rt = F(0.02) + F(4.0) * (k["REL"] * k["REL"])
@@ -254,6 +284,7 @@ class Voice:
             pickd = int(F(RATE) * recip(self.f0) * (F(0.05) + F(0.45) * k["POS"]))
             self.pick = [F(0.0)] * min(max(pickd, 1) + 1, PICK_MAX)
             self.pick_i = 0
+            self.bow_d = max(2, int(F(self.guide.n) * (F(0.05) + F(0.45) * k["POS"])))
 
     def _retune_block(self):
         k = self.k
@@ -268,7 +299,7 @@ class Voice:
                 m.retune(mul)
 
     # -- the exciters ------------------------------------------------------------------------------------------------
-    def _excite(self, body_v):
+    def _excite(self):
         k, e, t, v = self.k, self.exct, self.t, self.vel
         x = F(0.0)
         if e in ("MALLET", "HAMMER"):
@@ -293,38 +324,45 @@ class Voice:
         elif e == "BOW":
             if not self.released:
                 vb = F(0.2) * k["SPED"] * min(F(1.0), F(t) * F(1.0 / (RATE * 0.05)))
-                dv = vb - body_v
-                q = abs(dv * (F(5.0) - F(4.0) * k["PRES"])) + F(0.75)
-                r = recip(q)
-                r2 = r * r
-                f = min(F(1.0), r2 * r2)
-                x = dv * f * (F(0.3) + F(0.7) * k["PRES"]) * v
+                dv = vb - self.body_vel
+                q = abs(dv * (F(1.5) + F(6.0) * (F(1.0) - k["PRES"]))) + F(0.75)
+                q2 = q * q
+                q4 = min(max(q2 * q2, F(M.BOW_LO)), F(M.BOW_HI))     # FASCIA 1's friction, clamped before the reciprocal
+                x = dv * (F(0.25) * recip(q4)) * (F(2.0) + F(6.0) * k["PRES"]) * v
+                if self.guide is not None:
+                    x = x * F(M.WAVE_X)
         elif e == "BLOW":
             if not self.released:
-                pres = (F(0.3) + F(0.7) * k["PRES"]) * min(F(1.0), F(t) * F(1.0 / (RATE * 0.03))) * v
-                dp = pres - body_v
-                refl = min(F(1.0), max(F(-1.0), F(0.7) - F(1.2) * dp))
-                x = dp * refl + k["AIR"] * F(0.1) * self.rng.bi() * pres
+                p0, p1 = M.BLOW_P["TUBE" if self.body == "TUBE" else "REST"]
+                pres = (F(p0) + F(p1) * k["PRES"]) * min(F(1.0), F(t) * F(1.0 / (RATE * 0.03))) * (F(0.5) + F(0.5) * v)
+                dp = pres - self.body_vel
+                x = dp * max(F(0.0), F(1.0) - F(0.9) * abs(dp)) * F(M.BLOW_X[self.body]) + k["AIR"] * F(0.1) * self.rng.bi() * pres
         if k["DUST"] > F(0.0) and not self.released and self.rng.u01() < k["DUST"] * k["DUST"] * F(0.004):
             x = x + v * (F(0.6) + F(0.4) * self.rng.bi())
         if k["FDBK"] > F(0.0):
-            x = x + tanh_r(self.fb * (F(1.0) + F(30.0) * k["FDBK"])) * F(0.08) * k["FDBK"]
+            x = x + tanh_r(self.fbh * (F(1.0) + F(30.0) * k["FDBK"])) * F(0.08) * k["FDBK"]
         return x
+
+    def _mt(self, m, x):
+        return m.tick_bow(x) if self.exct in ("BOW", "BLOW") else m.tick(x)
 
     def _body(self, x):
         k, b = self.k, self.body
         if b in ("BAR", "MODAL"):
-            return self.modes.tick(x)
+            return self._mt(self.modes, x)
         if b == "COUPLED":
             c = k["COUP"] * F(0.05)
-            y1 = self.modes.tick(x + c * tanh_r(self.y2b))
+            y1 = self._mt(self.modes, x + c * tanh_r(self.y2b))
             self.y2b = self.modes2.tick(c * tanh_r(y1))
             return y1 + self.y2b
         if b == "TINE":
-            y = min(max(self.modes.tick(x), F(-1.5)), F(1.5))      # (model.py: the cubic runs away past it)
+            y = min(max(self._mt(self.modes, x), F(-1.5)), F(1.5))      # (model.py: the cubic runs away past it)
             y2 = y * y
             return y + self.bark * y2 - F(0.3) * (y2 * y)
-        y = self.guide.tick(x)
+        if self.exct in ("BOW", "BLOW") and b == "STRING":
+            y = self.guide.tick_bow(x, self.bow_d)
+        else:
+            y = self.guide.tick(x)
         if self.guide2 is not None:
             y = y + F(0.3) * k["COUP"] * self.guide2.tick(F(0.05) * y)
         return y
@@ -336,9 +374,19 @@ class Voice:
         k = self.k
         if self.t % BLOCK == 0:
             self._retune_block()
-        x = self._excite(tanh_r(TWO * self.fb) * F(0.5)) * self.in_gain
+        self.fbh = fl(F(M.FB_R) * (self.fbh + self.fb - self.fb2))   # the feedback without its DC
+        self.fb2 = self.fb
+        x = self._excite() * self.in_gain
         y = sat(self._body(x))
         self.fb = y
+        if self.exct in ("BOW", "BLOW"):
+            if self.modes is not None:
+                w = self.modes.vel
+            elif self.body == "TUBE":
+                w = (self.guide.lp if self.exct == "BLOW" else y) * F(M.TUBE_K)
+            else:
+                w = self.guide.vel * F(M.WAVE_K)
+            self.body_vel = w if self.exct == "BLOW" else tanh_r(w) * F(0.5)     # (the reed bounds itself)
         y = y * self.out_mul
         if self.exct in ("BOW", "BLOW"):
             self.dc_y = fl(y - self.dc_x + DC_R * self.dc_y)

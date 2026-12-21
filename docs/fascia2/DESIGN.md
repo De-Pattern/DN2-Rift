@@ -157,23 +157,18 @@ CYMBAL is the heaviest single sound (94,490 strike, 64,972 held). Target <= 30,0
 square oscillators at the 808's inharmonic ratios summed (one table step each), through two band-passes (the
 metal), a noise layer, and the decay. The old CYMBAL behind `junction.machines.CYMBAL_V1`.
 
-## Open: the bow (measured 2026-12-21, the float32 model's likeness check)
+## The bow, the reed and the feedback (2026-12-21)
 
-The first design bowed the body's *displacement* through a smooth curve: it pushed the body to a static offset (the
-published demos `bowed_string`, `bowed_bar`: RMS near peak, centroid 20-100 Hz; with a 10 Hz DC blocker they die in
-0.14 s). Now the bow sees the body's velocity (a central difference of the output, x 20, tanh-bounded) through FASCIA
-1's clamped hyperbolic friction curve, and the driven bodies carry a 10 Hz DC blocker. Measured at PRES 70, SPED 70,
-CHAR 0, notes 36..84 (strongest partial / f0):
+The first design's bow pushed the body's displacement: its demos were mostly DC. What replaced it, and why:
 
-| body | 36 | 48 | 60 | 72 | 84 |
-|---|---|---|---|---|---|
-| BAR | 1.06 | 1.03 | 74 | 29 | 19 |
-| TINE | 1.01 | 1.00 | - | - | 18 |
-| STRING | 7.0 | 4.0 | 0.99 | 0.99 | 0.98 |
-| TUBE | 1.01 | 7.0 | 1.00 | 0.99 | 1.01 |
-| MODAL | 0.16 | 0.28 | 0.29 | 0.47 | 0.98 |
+- **Modes, driven:** a zero at DC and at Nyquist (input x[n] - x[n-2]), so a mode's output is its velocity. The plain
+  resonator also answers a steady force (58 x at 131 Hz): the friction's slow changes came out under the note, 45-75 %
+  of the energy on TINE, MODAL and COUPLED. With the zero: none. The bow's share of a mode is the same in the force and
+  in the velocity it feels, falling as 1/f (`BOW_TILT`); a share on one side only is not passive (peaks of 4.7).
+- **STRING:** bowed part-way along (POS): a second tap in the same line, the wave and its inverted reflection.
+- **TUBE:** its loop inverts, so the end's wave is the velocity.
+- **BOW** is FASCIA 1's clamped friction curve; **BLOW** its closing reed. The tube grows where the flow rises with
+  pressure, the other bodies where it chokes (`BLOW_P`).
+- **FDBK** hears the body without its DC (30 Hz): it latched on a steady level.
 
-TINE ran to 1e6 before its pickup's input was clamped (+-1.5). So one summed velocity bows the string and the tube in
-the middle of the range only. To do: the contact velocity as FASCIA 1's, each mode's velocity weighted by its share at
-the bow point (sum phi_i (y1_i - y2_i)), a guide's at the bow position; then DRIVEN_OUT measured again per body. Until
-then the bow demos are not FASCIA 2's sound.
+`test/test_fascia2_driven.py` holds each body to its note on both models.

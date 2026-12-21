@@ -18,6 +18,15 @@ import numpy as np
 
 RATE = 48000.0
 BLOCK = 32
+BOW_DRIVE = 0.05                                      # the friction's force into the modes
+BOW_TILT = 1.0                                        # the low modes' lead at the bow, f^-tilt
+BOW_WAVE, WAVE_K, TUBE_K = True, 1.0, 2.0                          # a STRING's or TUBE's velocity is its wave
+WAVE_X = 1.0                                          # the friction's force into a guide
+BLOW_X = {"BAR": 0.25, "TINE": 0.15, "STRING": 0.5, "TUBE": 1.0, "MODAL": 0.2, "COUPLED": 0.2}   # the reed's push: more pulls a low note flat
+BLOW_P = {"TUBE": (0.12, 0.25), "REST": (0.62, 0.25)}  # the breath's pressure: base, and PRES's share
+BLOW_LP = True                                        # False: the reed hears the raw end
+FB_R = math.exp(-2.0 * math.pi * 30.0 / 48000.0)
+BOW_MODAL = True                                      # False: every body by its output's difference
 VEL_K = 40.0                                          # (FASCIA 1's scale of the modes' velocity)
 BOW_LO, BOW_HI = 0.25 / 0.245, 0.25 / 0.0025          # FASCIA 1's clamps of the friction's y^4
 DC_R = math.exp(-2.0 * math.pi * 10.0 / RATE)
@@ -29,8 +38,8 @@ MATERIALS = ("MEMB", "PLATE", "BELL", "CHIME", "GLASS")
 # exciter (BOW, BLOW: the loop's own gain left alone), so every pairing lands near a 0.5 peak (measured, CHAR 0)
 IN_GAIN = {"BAR": (1.35, 0.4), "TINE": (0.6, 0.5), "STRING": (22.0, 5.0), "TUBE": (22.0, 5.0),
            "MODAL": (0.34, 0.3), "COUPLED": (0.43, 0.31)}
-DRIVEN_OUT = {"BAR": 10.0, "TINE": 10.0, "STRING": 10.0, "TUBE": 0.47, "MODAL": 10.0, "COUPLED": 10.0}
-DRIVEN_OUT_BLOW = {"BAR": 0.31, "TINE": 0.124, "STRING": 0.12, "TUBE": 1.23, "MODAL": 0.132, "COUPLED": 0.149}
+DRIVEN_OUT = {"BAR": 4.0, "TINE": 4.0, "STRING": 1.8, "TUBE": 0.7, "MODAL": 4.2, "COUPLED": 4.2}
+DRIVEN_OUT_BLOW = {"BAR": 0.7, "TINE": 1.0, "STRING": 0.55, "TUBE": 1.1, "MODAL": 0.75, "COUPLED": 0.75}
 
 PAGES = {
     "SYN1 EXCITE": ("EXCT", "HARD", "VEL", "PRES", "SPED", "AIR", "DUST", "CLIK"),
@@ -79,6 +88,7 @@ class Modes:
         self.n = len(f)
         self.y1 = np.zeros(self.n)
         self.y2 = np.zeros(self.n)
+        self.x1 = self.x2 = 0.0
         self.set(f, t60, amp)
 
     def set(self, f, t60, amp):
@@ -90,6 +100,24 @@ class Modes:
         self.a2 = r * r
         self.b = np.asarray(amp, float) * np.sin(w)
         self.live = f < 0.45 * RATE - 1.0
+        # bowed (2026-12-21): a zero at DC and at Nyquist, so y is the mode's velocity. The plain resonator answers a
+        # steady force too (1 / (2 tan(w/2)), 58 x at 131 Hz) and the friction's slow changes came out as rumble under
+        # the note. The bow's share of a mode is the same in the force and in the velocity it feels (else not passive).
+        a = np.abs(np.asarray(amp, float))
+        fl = np.maximum(f, 1.0)
+        share = (a / max(float(a.max()), 1e-9)) * (fl.min() / fl) ** BOW_TILT
+        self.bow_g = np.asarray(amp, float) * 0.5 * BOW_DRIVE * (fl.min() / fl) ** BOW_TILT * self.live
+        self.phi = np.sign(np.asarray(amp, float)) * share * self.live
+
+    def contact_vel(self) -> float:
+        """the bowed body's velocity at the bow"""
+        return float(np.dot(self.phi, self.y1))
+
+    def tick_bow(self, x: float) -> float:
+        y = self.a1 * self.y1 - self.a2 * self.y2 + self.bow_g * (x - self.x2)
+        self.x2, self.x1 = self.x1, x
+        self.y2, self.y1 = self.y1, y
+        return float(np.dot(y, self.live))
 
     def tick(self, x: float) -> float:
         y = self.a1 * self.y1 - self.a2 * self.y2 + self.b * x
@@ -117,6 +145,14 @@ class Guide:
         self.apx = self.apy = 0.0
         self.sx = self.sy = 0.0
         self.sign = sign
+
+    def tick_bow(self, x: float, d: int) -> float:
+        """bowed D samples from the end: the bow feels the wave and its inverted reflection there and pushes both, so a
+        steady push cannot build up in the loop; self.vel is the string's velocity at the bow"""
+        j = (self.i - d) % self.n
+        self.vel = float(self.buf[self.i] - self.buf[j])
+        self.buf[j] -= x
+        return self.tick(x)
 
     def tick(self, x: float) -> float:
         out = self.buf[self.i]
@@ -170,7 +206,7 @@ class Voice:
         self.wander = 0.0
         self.peak_follow = 0.0
         self.dc_x = self.dc_y = 0.0
-        self.body_vel = self.fb2 = 0.0
+        self.body_vel = self.fb2 = self.fbh = 0.0
 
     # -- the bodies -------------------------------------------------------------------------------------------------
     def _ratios(self):
@@ -284,39 +320,50 @@ class Voice:
                 slope = 1.5 + 6.0 * (1.0 - k["PRES"])              # a light bow slips more
                 kq = min(max(0.25 / min(max((abs(dv * slope) + 0.75) ** 4, BOW_LO), BOW_HI), 0.0025), 0.245)
                 x = dv * kq * (0.5 + 1.5 * k["PRES"]) * 4.0 * v
+                if BOW_WAVE and self.guide is not None:
+                    x *= WAVE_X
         elif e == "BLOW":
             if not self.released:
-                pres = (0.3 + 0.7 * k["PRES"]) * min(1.0, t / (RATE * 0.03)) * v
-                dp = pres - body_v
-                refl = min(1.0, max(-1.0, 0.7 - 0.3 * dp * 4))
-                x = dp * refl + k["AIR"] * 0.1 * self.rng.uniform(-1, 1) * pres
+                # (2026-12-21) the reed feels the contact velocity, as the bow. The TUBE's loop inverts: it grows where
+                # the flow rises with dp (dp < 0.55); the other bodies grow where it chokes (dp past it)
+                p0, p1 = BLOW_P["TUBE" if self.body == "TUBE" else "REST"]
+                pres = (p0 + p1 * k["PRES"]) * min(1.0, t / (RATE * 0.03)) * (0.5 + 0.5 * v)
+                dp = pres - self.body_vel
+                # FASCIA 1's reed: it closes at |dp| 1 / 0.9, so the flow, and the note's level, are bounded
+                x = dp * max(0.0, 1.0 - 0.9 * abs(dp)) * BLOW_X[self.body] + k["AIR"] * 0.1 * self.rng.uniform(-1, 1) * pres
         elif e == "DUST":
             pass
         if k["DUST"] > 0 and not self.released and self.rng.random() < k["DUST"] ** 2 * 0.004:
             x += v * self.rng.uniform(0.2, 1.0)
         if k["FDBK"] > 0:                                            # the feedback path: the squeals
-            x += math.tanh(self.fb * (1 + 30 * k["FDBK"])) * 0.08 * k["FDBK"]
+            x += math.tanh(self.fbh * (1 + 30 * k["FDBK"])) * 0.08 * k["FDBK"]
         return x
 
     # -- the voice --------------------------------------------------------------------------------------------------
+    def _mt(self, m, x: float) -> float:
+        return m.tick_bow(x) if BOW_MODAL and self.exct in ("BOW", "BLOW") else m.tick(x)
+
     def _body(self, x: float) -> float:
         k, b = self.k, self.body
         if b in ("BAR", "MODAL"):
-            y = self.modes.tick(x)
+            y = self._mt(self.modes, x)
         elif b == "COUPLED":
             c = k["COUP"]
             # each body sees the other through a bound: a stable body with a bounded input stays bounded, whatever COUP
-            y1 = self.modes.tick(x + c * 0.05 * math.tanh(getattr(self, "_y2", 0.0)))
+            y1 = self._mt(self.modes, x + c * 0.05 * math.tanh(getattr(self, "_y2", 0.0)))
             y2 = self.modes2.tick(c * 0.05 * math.tanh(y1))
             self._y2 = y2
             y = y1 + y2
         elif b == "TINE":
-            y = self.modes.tick(x)
+            y = self._mt(self.modes, x)
             a = 0.2 + 2.0 * k["POS"]                                 # the pickup's offset: the bark
             y = min(max(y, -1.5), 1.5)                               # (the cubic runs away past this: a driven tine reached 1e6)
             y = y + a * y * y - 0.3 * y * y * y
         else:
-            y = self.guide.tick(x)
+            if BOW_WAVE and self.exct in ("BOW", "BLOW") and b == "STRING":
+                y = self.guide.tick_bow(x, max(2, int(self.guide.n * (0.05 + 0.45 * k["POS"]))))
+            else:
+                y = self.guide.tick(x)
             if self.guide2 is not None:
                 y += 0.3 * k["COUP"] * self.guide2.tick(0.05 * y)
         return y
@@ -330,14 +377,25 @@ class Voice:
             self._retune_block()
         if self.t >= self.gate and not self.released:
             self.note_off()
-        x = self._excite(math.tanh(2.0 * self.fb) * 0.5)    # (the driven exciters see the body bounded: no runaway)
+        # the feedback without its DC (it latched on a steady level: feedback_scream was all under 80 Hz), 30 Hz
+        self.fbh = FB_R * (self.fbh + self.fb - self.fb2)
+        body = self.fb
+        if BLOW_LP and self.guide is not None:                       # the reed hears the bore after its loss (else it
+            body = self.guide.lp                                     # sings at the top of the band)
+        x = self._excite(math.tanh(2.0 * body) * 0.5)    # (the driven exciters see the body bounded: no runaway)
         if self.exct in ("MALLET", "HAMMER", "DUST"):
             x *= IN_GAIN[self.body][0]
         elif self.exct == "PLUCK":
             x *= IN_GAIN[self.body][1]
         y = self._body(x)
-        self.body_vel = math.tanh((y - self.fb2) * (0.5 * VEL_K)) * 0.5   # the body's velocity (a central difference:
-        self.fb2 = self.fb                                               # none at Nyquist), bounded
+        if BOW_MODAL and self.modes is not None:                     # the modes' own velocity at the bow point
+            v = self.modes.contact_vel()
+        elif BOW_WAVE:                                               # a guide carries velocity waves
+            v = (self.guide.lp if self.exct == "BLOW" else y) * TUBE_K if self.body == "TUBE" else self.guide.vel * WAVE_K
+        else:                                                        # (its central difference: the old form)
+            v = (y - self.fb2) * (0.5 * VEL_K)
+        self.body_vel = v if self.exct == "BLOW" else math.tanh(v) * 0.5    # (the reed bounds itself)
+        self.fb2 = self.fb
         self.fb = y
         if self.exct == "BOW":
             y *= DRIVEN_OUT[self.body]
