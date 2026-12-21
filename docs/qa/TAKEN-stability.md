@@ -449,4 +449,4 @@ and its estimate against its cost (lsoak now prints each block past the line), t
 | report 52 notes 1, 2 (the probe's cost column and printed limit) | **taken** | the walk's cost word (masked: a tag above bit 20); HARD printed beside P - TAIL |
 | trial Y (FSTRIKE_SAME_FALL) | declined | the auditor's own reading: a tick on every note while FORM stays |
 | the heavy patch's strike not fitting a free frame (225K at K 1; body_init 27.7K of it, two bodies) | deferred to HEADROOM | a cheaper strike (the second body's setup in the next block) changes the sound by a block; waits for the owner's exact patch |
-| F106 | open | not yet read in full |
+| F106 (SILT's "--" wrong for QUAL and DIST outside MODE SOLO; POS on SKIN BOW) | **taken, widened** | the mask keyed on MODE too; `test_silt_inert` on five random panels found DIST live in every MODE too: marked only QUAL (SILT, SOLO) and POS (FLUID BOW, not SWARM) (70150431) |
