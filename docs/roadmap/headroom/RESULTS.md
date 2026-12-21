@@ -105,3 +105,23 @@ so far):
 The hostile scenes' coda failures here are their LIGATURE tracks (the scenes predate 0.62-t7; silent by design);
 lsoak's coda now hears only the machines the build runs. Next (1-F step 2): FASCIA FULL against a LIGHT mode in the same
 replay, and the cheap-fade question above.
+
+## 2026-12-21 · 1-F step 2 (first measurement): FASCIA FULL against a LIGHT voice
+
+LEAN (staggered slow coefficients) is already on, so a LIGHT mode would have to take more away. The one light variant
+that exists without new firmware, a single body (BODB OFF), measured with fprof on the owner's heavy t4 patch
+(FFORM_PANEL + FFORM_HEAVY; FPROF_PANEL), cycles a block:
+
+| | strike block | sustained |
+|---|---|---|
+| FULL (two bodies) | 225,009 | 182,388 |
+| LIGHT (body B off) | 181,261 (-19 %) | 157,059 (-14 %) |
+| the tubular bell, for scale | 75,459 | 44,757 |
+
+The heavy patch's cost is in its effects, not its second body: WATR 28.9K, the SVF 27.4K, the driven exciter 25.4K,
+SHIFT 14.5K a block (body B's setup is 13.7K of the strike). A LIGHT mode that saves as much as one steal frees (a
+whole voice: 45-180K) would have to thin those, which changes the sound; body B off saves 25-44K. Against step 1's
+replay (stealing held voices sounds 96-99.5 % of intended strikes), an adaptive LIGHT mode does not pay for its switching
+cost and its audible change on these scenes. Recommendation: no adaptive LIGHT for now; the budget's steal with a cheap
+fade (step 1, point 3) first. The heavy patch's own weight is a separate item: its effects' cost (WATR, SVF, driven)
+is where an optimization of that sound would start (1-C's per-engine report).
