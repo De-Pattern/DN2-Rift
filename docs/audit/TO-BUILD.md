@@ -2,6 +2,62 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-21 morning (a firing at 06:23 ET, the minute `02acb873` landed; no message): the fifty-fourth report: HEADROOM 1-F step 1 checked; the cheap-fade question answered; `wip/t8`'s harness fixes read
+
+Tip `02acb873` (`wip/headroom-1f`). No unit risk. No new finding number. Every runner figure is **GUARD SAFE**,
+K 1.28, TAIL 348,000.
+
+**(a) Your 1-F table reproduces to the figure** (lsoak seed 1 run here with `LSOAK_TRACE`: 526 / 313 / 19 / 4;
+137 / 389 / 35 / 11; 452 / 382 (344) / 9; 278 / 29). The hostile rows were not rerun.
+
+**(b) The fade question.** Today's steal already frees its room at once: on the DSP the stolen vibraphone's
+slot is one block of a straight line from its last sample (+0.2815 to 0), then silence; the voice is not run
+again (`fade_lasts`, about 90 instructions). So your "fade 0" row is today's steal and "fade 8" is unbuilt.
+
+| ending (host model, 30 FASCIA renders, 40 cuts each) | added above 4 kHz, median / 90th, dB re the voice |
+|---|---|
+| a step to 0 | -31.4 / -23.0 |
+| today's line from LASTS | -55.7 / -44.5 |
+| the line over 2 / 8 blocks | -59.8 / -46.3 ; -70.1 / -47.5 (and 1.5 / 6 dB more below 250 Hz) |
+| the last block back and forth under a fade, 2 / 8 blocks | -49.9 / -38.3 ; -41.1 / -24.4 |
+| the voice run 1 / 2 blocks more under a fade | -60.8 / -49.1 ; under -120 / -55.1 |
+
+| replay (lsoak seed 1, held voices allowed) | sounded | over the line | worst end |
+|---|---|---|---|
+| fade 0 (today's ending) | 452 | 9 | 345,221 |
+| fade 0 with `--carry` (see below) | 452 | 14 | 356,028 |
+| fade 1 / fade 2 beside the strike | 431 / 392 | 33 / 33 | 388,348 |
+| the strike deferred 1 / 2 blocks | 452 / 452 | 15 / 25 | 380,949 / 507,802 |
+| **the proposal, 2 blocks** | 452 | 9 | 345,221 |
+
+**The proposal (not built, about 250 to 300 bytes; 26,578 free at `02acb873`):** the sum counts the victim as
+gone at once; the victim keeps a fade count of 2 and, at its turn in the walk, runs once more under the next
+step of a real fade only if `now + its cost` is under HARD; the first block without room ends it with today's
+line. No note and no block over the line changes in the replay; 153 of 382 steals get a real fade, 124 both
+blocks. To attack first: a victim that is not last in the walk leaves the voices behind it to the clock.
+
+**Notes on `headroom_admit_sim.py`** (`scripts/audit_admit_sim_variants.py` has each as a switch):
+1. A sounding voice on a block today's guard left it out is priced at 0 (27 track-blocks): priced at its last
+   cost, blocks over the line 9 to 14. One line in `cost_of`; offered.
+2. The strike priced at the trace's own cost on that block (an oracle): priced at the machine's dearest so far,
+   2 more steals, the same notes.
+3. A refused strike ends its track's earlier note for free: right only if the DSP does so (Q2).
+4. The scene is about 790 strikes a second, twelve times a busy pattern: "a steal for every two strikes" is the
+   scene. A pattern-density replay would say what a player hears.
+
+**(a) `wip/t8`, `f0d7acc8` to `7b04ec1d`:** read, nothing against them. The pool's identity words come from
+`dsp.dsp_id_words()`, not from the image as loaded, so F104.1's gap is narrower, not closed. F107 is undecided
+and t8's draft still says POS on FLUID BOW reads "--" (the display only).
+
+**Q1.** The proposal into stage 2's admission, or today's line on every steal?
+**Q2.** Under BUDGET, does a refused trig leave the slot's earlier note sounding?
+**Q3.** `7b04ec1d`: why is FLEX-lag's track 1 silent when the scene waits for the link's boot (on t6 too)? On a
+unit every scene starts after the boot, and "a sample silent after CLEAR and reload" is still open. Not
+reproduced here (no ColdFire emulator on this bench this pass).
+
+Scripts: `audit_steal_fade_model.py`, `audit_admit_sim_variants.py`, `audit_steal_held.py --outs`. Data:
+`docs/audit/data/r54_*`.
+
 ## 2026-12-21 after midnight (a firing at 23:45 ET, the minute `a8bf1c74` landed; no message): the fifty-third report: `0717ff42` and `70150431` checked; F107 (POS "--" on FLUID under BOW is wrong); F108 (JUNCTION's MEM "--" is wrong; HAT's PNCH and TOPO with PROBE up)
 
 Tip `a8bf1c74` (`wip/t8`). No unit risk. Two early pushes of this entry went out at 00:05 and 00:50 ET; this

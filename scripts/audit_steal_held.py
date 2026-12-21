@@ -29,6 +29,7 @@ A = dict(kinds=[k for k in opt("--kinds", "HAT,KICK").split(",") if k and k != "
          entries=[int(x) for x in opt("--entries", "150000,170000,185000").split(",")], gmode=int(opt("--gmode", "0")),
          K=float(opt("--k", "1.28")), tail=int(opt("--tail", "348000")), nb=int(opt("--nb", "72")),
          detail=int(opt("--detail", "0")), poke=[(w, int(b), int(t), int(v)) for w, b, t, v in (x.split(":") for x in opt("--poke", "").split(",") if x)], every=int(opt("--every", "16")), stagger=int(opt("--stagger", "8")))
+A["outs"] = opt("--outs", "")
 OUT, REPO = opt("--json", ""), pathlib.Path(opt("--repo", "."))
 sys.path.insert(0, str(REPO / "scripts")); sys.path.insert(0, str(REPO / "src"))
 import sharc_waverider_m5 as M  # noqa: E402
@@ -147,6 +148,9 @@ def step_aud_steal(init, sound, machines):
             fx.PCHIST = None
         rr.pop("state", None)
         pk = {t: [(V.peak(rr["fsc"][b][t]["out"]) if (b < len(rr.get("fsc", [])) and t in rr["fsc"][b]) else 0.0) for b in range(nb)] for t in range(nt)}
+        if AUD.get("outs"):                         # (report 54) --outs FILE: every track's samples by block (a stolen voice's ending)
+            import pathlib as _pl
+            _pl.Path(AUD["outs"]).write_text(json.dumps({str(t): [([float(x) for x in rr["fsc"][b][t]["out"]] if (b < len(rr.get("fsc", [])) and t in rr["fsc"][b]) else None) for b in range(nb)] for t in range(nt)}))
         late = {t: {} for t in range(nj)}
         unsure = False
         waiting = {t: [] for t in range(nj)}

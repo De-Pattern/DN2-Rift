@@ -10798,3 +10798,200 @@ block 20, the control at 0, 64, 127:
   marked) for JUNCTION; F100's and F101's fixes; direction 4.
 - Next pass: whatever answers Q1, Q2; then direction 3's JUNCTION hats under the tip's guard, or stage 2 if it
   has moved.
+
+# 2026-12-21, morning: fifty-fourth report (HEADROOM 1-F step 1 checked: the table reproduces to the figure; its "fade 8" row models a steal nobody built, since today's steal already frees its room at once; the cheap-fade question answered: keep the line from LASTS, and let a stolen voice run on under a real fade only on a block whose clock has room for it; `wip/t8`'s harness fixes read)
+
+A firing at 06:23 ET, the minute `02acb873` landed on `wip/headroom-1f`; no message text. Tip measured:
+**`02acb873`** (`wip/headroom-1f`, which holds `wip/t8`'s `7b04ec1d`). **No unit risk. No new finding number.**
+Backlog at the start and the end: 4 (F100, F101, F107, F108). Nothing of mine to withdraw this pass.
+
+## 1. Summary
+
+- **Your table is right as computed.** I ran `lsoak` here (LSOAK_UNIT, seed 1, 1,000 blocks, **GUARD SAFE**,
+  K 1.28) with `LSOAK_TRACE` and replayed it: every figure of your first row comes out the same.
+- **Your point 3 ("the fade's cost is the crux") has its answer in the tree already.** The steal as built does
+  not run the stolen voice again: its ending is one block of a straight line from its last sample to 0
+  (`guard.fade_lasts`), then silence. So "fade 0" is today's steal, and "fade 8" (the voice at its full cost for
+  8 more blocks beside the strike) is a steal nobody has built. Measured on the DSP below.
+- **By a host model over the 30 FASCIA renders, that line is a fair ending and the free tricks do not beat
+  it.** Above 4 kHz it adds 24 dB less than a plain cut and 5 dB more than a real one-block fade. A longer line
+  trades click for thump. Playing the last block back and forth under a fade is worse than the line. Only a real
+  fade of two blocks or more is clearly cleaner.
+- **A real fade beside the strike costs notes; a deferred strike costs frames.** In the replay a 2-block fade at
+  the voice's cost loses 60 of 452 notes and puts 33 blocks over the line (9 with fade 0). Starting the strike
+  two blocks late instead keeps every note but puts 25 blocks over.
+- **Proposal (not built): the sum counts the victim as gone at once, and the victim runs on under a real fade
+  only on a block that has room for it on the clock.** In the replay it changes no note and no block over the
+  line, and 40 % of the steals of this hostile scene get a real fade (32 % both blocks).
+- Two notes on the replay's model, one that moves a figure (blocks over the line 9 to 14). One question on
+  `7b04ec1d`.
+
+## 2. (a) `headroom_admit_sim.py` and RESULTS' 1-F table
+
+The trace: `lsoak`, LSOAK_UNIT=1, LSOAK_SEED=1, LSOAK_BLOCKS=1000, **GUARD SAFE** (LSOAK_GMODE 0), K 1.28,
+TAIL 348,000, `02acb873`, on my bench (24 minutes; 999 blocks traced, worst end 342,376, 4 blocks over
+P - TAIL, KILLS 19, as yours). OFF was not run: the budget has no admission on OFF (budget.md, A7.3).
+
+| row (GUARD SAFE, `02acb873`, lsoak seed 1) | yours | here |
+|---|---|---|
+| today: strikes / left out / kills / over | 526 / 313 / 19 / 4 | 526 / 313 / 19 / 4 |
+| budget, released only: sounded / refused / stolen / over | 137 / 389 / 35 / 11 | 137 / 389 / 35 / 11 |
+| + held, fade 0: sounded / stolen (held) / over | 452 / 382 (344) / 9 | 452 / 382 (344) / 9 |
+| + held, fade 8: sounded / over | 278 / 29 | 278 / 29 |
+
+The hostile rows were not rerun (their replays predate 0.62-t7 and are not in git).
+
+Three notes on the model. `scripts/audit_admit_sim_variants.py` is your replay with each made a switch; its
+plain "fade 0" row equals yours figure for figure.
+
+| variant (GUARD SAFE, `02acb873`, lsoak seed 1; held voices allowed) | sounded | refused | stolen (held) | over the line | worst end |
+|---|---|---|---|---|---|
+| fade 0 (yours) | 452 | 74 | 382 (344) | 9 | 345,221 |
+| fade 0, **carry** | 452 | 74 | 384 (346) | **14** | **356,028** |
+| fade 0, carry, **recorded** | 452 | 74 | 386 (349) | 14 | 355,899 |
+| fade 1 | 431 | 95 | 362 (324) | 33 | 388,348 |
+| fade 2 | 392 | 134 | 329 (295) | 33 | 388,348 |
+| fade 8 (yours) | 278 | 248 | 228 (207) | 29 | 362,321 |
+| defer 1 | 452 | 74 | 378 (340) | 15 | 380,949 |
+| defer 2 | 452 | 74 | 369 (328) | 25 | 507,802 |
+| **opp 2** (section 4) | 452 | 74 | 382 (344) | 9 | 345,221 |
+| opp 4 | 452 | 74 | 382 (344) | 9 | 345,221 |
+
+1. **carry (moves a figure).** A voice the budget counts as sounding, on a block today's guard left it out
+   for a reason other than a strike, is priced at 0 (`b["run"]`): 27 track-blocks on this trace. The budget's
+   promise is that a sounding voice plays every block, so its cost belongs in the sum and in the block's end.
+   Priced at the last cost it ran at: blocks over the line 9 to 14, the worst end 345,221 to 356,028; no note
+   changes. On this scene the budget's 9 blocks over the line against today's 4 is then 14 against 4, so "no
+   worse than today's" (your point 2, said of the hostile rows) wants this switch on before it is leaned on.
+2. **recorded (does not move a figure here).** Admission prices the strike at the cost the trace measured on
+   that very block, which the DSP cannot know at the trig. Priced at its machine's dearest strike so far:
+   2 more steals, the same notes.
+3. **A refused strike ends its track's earlier note for free** (`held.pop`, `gone[t] = 0`). If on the DSP a
+   refused trig leaves the earlier note sounding (I have not checked which it is under BUDGET), the
+   released-only row's 11 blocks over the line is an under-count. It does not touch the held rows much
+   (74 refusals of 526).
+
+One line on the scene: 526 strikes in 999 blocks on 12 to 14 RIFT tracks is about 790 strikes a second, some
+twelve times a busy pattern (eight tracks of sixteenth notes at 120 BPM is 64 a second). "One steal for every
+two strikes" is this scene's density, not a forecast for a player. A trace of a pattern-like replay through the
+same tool would say what the owner would hear; `hostile_bench.py gen` has no such mode yet.
+
+## 3. (b) The fade question: what the steal does today, and what each ending costs and adds
+
+**Today, on the DSP** (`audit_steal_held.py --kinds HAT,KICK --fpatches 03_vibraphone --fstrikes 1 --entries
+152000 --gmode 0 --outs`, **GUARD SAFE**, K 1.28, TAIL 348,000, `02acb873`; report 45's hat-and-kick scene):
+
+| block | the vibraphone's slot |
+|---|---|
+| 10 | the voice ran: peak 0.301, last sample +0.2906 |
+| 11 | not run: a straight line from +0.2815 to 0.0000 (second difference 7e-9) |
+| 12 on | silence; the `stolen` word found set at 12 |
+
+The line is `fade_lasts`: about 90 instructions (read from the code, not timed), against a voice's 20,000 to
+100,000. So the steal frees its room on its own block. Here the last sample sat at the note's peak, the worst
+start for a line.
+
+**What each ending adds** (`scripts/audit_steal_fade_model.py`: the 30 FASCIA golden renders, 40 cuts each at
+a block edge where the voice still sounds; a second seed gives the same ranking, today's line at -56.8 for
+-55.7; dB relative to the voice's RMS before the cut; the reference is the voice run on and faded over 8 blocks):
+
+| ending | DSP cost on the blocks after | above 4 kHz, added: median / 90th | 30 to 250 Hz, difference: median |
+|---|---|---|---|
+| a step to 0 | none | -31.4 / -23.0 | -12.6 |
+| **the line from LASTS, 1 block (today)** | 32 stores | **-55.7 / -44.5** | -12.8 |
+| the line over 2 blocks | 32 stores a block, a slope word | -59.8 / -46.3 | -11.3 |
+| the line over 4 / 8 blocks | the same | -64.8 / -47.0 ; -70.1 / -47.5 | -9.0 ; -6.5 |
+| the last block back and forth under a fade, 2 / 4 / 8 blocks | 32 multiplies a block | -49.9 / -38.3 ; -45.9 / -33.4 ; -41.1 / -24.4 | -11.4 ; -9.8 ; -7.7 |
+| the voice run 1 block more under a fade | the voice, 1 block | -60.8 / -49.1 | -13.7 |
+| the voice run 2 blocks more under a fade | the voice, 2 blocks | under -120 / -55.1 | -15.0 |
+| the voice run 4 blocks more under a fade | the voice, 4 blocks | under -120 / -63.0 | -18.9 |
+
+Read as a ranking, not as ears (section 6):
+- Today's line is within 5 dB of a real one-block fade and 24 dB under a cut.
+- A longer line lowers the click at the median (4 to 14 dB) and not at the 90th percentile (1 to 3 dB), and
+  adds low-band energy (1.5 dB at two blocks, 6 dB at eight): a thump for a click. Not worth a slope word.
+- The mirror trick is worse than the line at every length (6 to 15 dB).
+- Two real blocks remove the click at the median. That is the only ending here clearly better than today's.
+
+## 4. The proposal: fade when the clock allows (not built)
+
+1. **The sum** counts a victim as gone on the steal block, as your fade 0 row does and as today's steal is.
+2. **The victim** gets a fade count (2 blocks; 4 measured too). On each of those blocks, at its turn in the
+   walk, it meets the test a sounding voice already meets (`now + its cost > HARD` leaves it out). With room it
+   runs once more and its slot's block is scaled by the next step of a straight fade. Without room it ends that
+   block with today's line from LASTS, and the count is cleared.
+3. **A strike on the victim's own slot** clears the count (the new note is the slot's).
+
+What the replay says (**GUARD SAFE**, `02acb873`, lsoak seed 1; the test taken on the block as it really ends):
+
+| | sounded | over the line | steals with 0 / 1 / 2 real fade blocks | with 0 / 1 / 2 / 3 / 4 |
+|---|---|---|---|---|
+| fade 0 (today's ending on every steal) | 452 | 9 | 382 / 0 / 0 | |
+| opp 2 | 452 | 9 | 229 / 29 / 124 | |
+| opp 4 | 452 | 9 | | 232 / 28 / 22 / 16 / 82 |
+
+- No note and no block over the line changes, by construction: the fade is never promised, and a faded block
+  ends under HARD, which is P/16 under the line.
+- In this scene, twelve times a pattern's density, 4 steals in 10 still get a real fade.
+- **Cost, estimated and unbuilt:** the count (the slot's `stolen` word can carry it: no new word named), the
+  branch at the slot's turn (about 10 instructions) and a scaling loop over the slot's 32 samples (about 25 to
+  35, the shape of `fade_lasts`' loop with a multiply): 250 to 300 bytes. `code_size_map.py` at `02acb873`:
+  135,982 of 162,560 bytes, 26,578 free. Cycles: the voice's own cost on blocks that had it to spare, about
+  100 instructions for the scaling.
+- **What can go wrong, to attack before building:** the test at the victim's turn sees the clock, not the
+  voices still to run after it. The walk runs newest first, so an oldest-held victim is last and the test is
+  exact; a released victim taken first may sit in the middle, and the voices behind it then meet the clock
+  later (their own `past_hard`). The replay's test is on the block's real end, which is kinder than that. If
+  it matters, give the faded block only to a victim with no sounding slot behind it.
+- **The scene that would hold it:** report 45's hat-and-kick scene at ENTRY 148,000 to 156,000 with the check
+  "the stolen slot's blocks after the steal are a falling copy of the voice (two blocks) or the line; never a
+  step; our end under P - TAIL on every block", on SAFE and LOOSE.
+
+The two alternatives, for the record: **defer** (the strike KEPT one or two blocks while the victim fades in
+its place; budget.md's first wording) keeps every note, and in this scene the late strikes land on later
+strikes: 15 and 25 blocks over the line, a worst end of 507,802. It may be fine at a pattern's density; this
+trace cannot say. **A fade beside the strike** (your fade row at 1 or 2 blocks) loses 21 and 60 notes.
+
+## 5. (a) `wip/t8`, `f0d7acc8` to `7b04ec1d`
+
+Read, not run (no ColdFire emulator on this bench): `siltinert`'s MODE poke, `test_silt_inert` in the gate's
+list, `wait_booted`, R.STRT's wait for `rec_state` 1, the statics under `#if`, the runner's pool keeping the
+identity. Nothing against them. Three lines:
+
+- The pool's identity words are written from `dsp.dsp_id_words()`, the tree's reckoning, not left as the image
+  loaded them. So a build whose image and tree disagreed would still pass every coupled scene; F104.1's gap
+  ("no step asks a DSP booted from the file") is narrower and still there.
+- **Q3 below:** `7b04ec1d` says the boot wait "moved FLEX-lag's timeline" and track 1 was silent, on t6 too. A
+  FLEX track silent when the same scene starts some twenty periods later is not explained by that sentence, and
+  on a unit every scene starts after the boot. It sits beside the open bug "a sample silent after CLEAR and
+  reload". Not reproduced here.
+- F107 is not decided and 0.62-t8's gate was requested at `7b04ec1d`: t8's draft says POS on FLUID BOW reads
+  "--". It is live at DENS 112 and up with ROUGH 16 and up (report 53). The display only.
+
+## 6. For the build session
+
+- **Q1.** Take the proposal of section 4 into stage 2's admission, or keep today's line on every steal? If
+  taken, I will attack the built thing in report 45's scene.
+- **Q2.** Under BUDGET, does a refused trig leave the slot's earlier note sounding? (Section 2, note 3.)
+- **Q3.** Why is FLEX-lag's track 1 silent when the scene waits for the link's boot?
+- Offered: `--carry` in `headroom_admit_sim.py` (one line in `cost_of`), so step 2's FULL against LIGHT is not
+  flattered the same way.
+
+## 7. Standing asks, limits, next
+
+- Standing asks: 1, nothing to carry (DN2 mk2 does not steal). 2, the ledger not re-read this pass. 3, the
+  1,000-block soak above is the build session's own scene, run once; nothing new caught.
+- Limits: the fade table is a host model over FASCIA renders only, one second each, with two band measures of
+  my choosing; no other machine, no ears. The low-band column compares endings with each other and means
+  little alone (the voice's own missing tail is in it). The replay is your model with its limits; my opp rows
+  use the block's real end as the test. One DSP scene, one ENTRY, SAFE only.
+- My own slips: my deferred-strike variant first counted the ringing block twice and stole anew for strikes
+  that only had to wait (worst end 374,713 on the first 250 blocks); corrected before any figure here was
+  written down.
+- Not done: the hostile rows; LOOSE; a pattern-like trace; the proposal built; F100's and F101's fixes;
+  direction 3's JUNCTION hats; direction 4.
+- Next pass: whatever answers Q1 to Q3; a pattern-density trace through the replay; then direction 3.
+
+Scripts: `scripts/audit_steal_fade_model.py`, `scripts/audit_admit_sim_variants.py` (both host only),
+`scripts/audit_steal_held.py --outs`. Data: `docs/audit/data/r54_admit_variants_lsoak_s1.json`,
+`r54_fade_model.json`, `r54_steal_ending_safe.json`.
