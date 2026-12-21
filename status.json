@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T20:42:46+00:00",
+ "updated": "2026-12-21T20:45:05+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t9, source 2f3d914).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "the DSP not this firmware's after an update: RIFT's pages say POWER OFF AND ON, and only then (ColdFire",
     "LIGATURE out of the build: a project's LIGATURE track draws, pages and plays without a fault; MACHINE S"
    ],
-   "log_written": "15:34"
+   "log_written": "15:44"
   }
  ]
 }
