@@ -105,9 +105,20 @@ def main() -> int:
     c.taps[c.M.m3.DISPATCH] = at_dispatch
 
     c.machine.pc = c.panel.panelin.encoder(c.machine.m, c.panel.profile, 7, 1)     # H right: ARM
-    c.periods(6)
+    # 2026-12-21 (0.62-t7's gate): PLAY only once the ColdFire knows the take is armed (rec.c rec_state 1, from the DSP's
+    # status), as a hand on the unit is: rec_poll sends CMD_GO on the PLAY edge only with rec_state 1. A fixed 6 periods
+    # was measured on t6; on t7 the DSP showed armed at period 6 and the ColdFire at 7, so PLAY's edge came a period early
+    # and the take started at the note (rec.c's fallback). Measured: rec_state 1 at ARM + 7 periods (t7, t8)
+    armed_after = None
+    for k in range(60):
+        c.periods(1)
+        if c.long(lay["rec_state"]) == 1:
+            armed_after = k + 1
+            break
+    rep["numbers"]["armed_after"] = armed_after
     st = c.last_status[0]
-    if not link("2. armed (status 1)", st & 0xFF00 == 0x5A00 and st & 3 == 1, f"status {c.last_status[:4]}"):
+    if not link("2. armed (status 1)", st & 0xFF00 == 0x5A00 and st & 3 == 1 and armed_after is not None,
+                f"status {c.last_status[:4]}, the ColdFire's rec_state 1 after {armed_after} periods"):
         return done()
     if not a.no_play:
         c.panel.tap(key(20), after=1_000_000)                     # PLAY
