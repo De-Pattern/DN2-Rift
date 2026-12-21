@@ -11152,3 +11152,206 @@ Two notes on the every-block sum (budget.md at `cd4c89db`), not findings:
 - **Next pass:** whatever answers Q1 to Q3; the stage 2 build when it lands (the scene of section 4 first);
   then direction 3's JUNCTION hats.
 - Findings F1 to F109. Undecided: F100, F101, F109.
+
+# 2026-12-21, mid-afternoon: fifty-sixth report (`2f3d9147` read: right; the owner's FASCIA 2 targets set against the frame's room before the design is written: with the admission as drafted, a FASCIA 2 at 40,000 a strike and 12,000 held plays the busy pattern no fuller than today's FASCIA, because a step's strikes are priced together, F110; a trig that waits up to four blocks, or a strike bound near the held bound, doubles what is heard; after FASCIA the room is STRATA, SILT and JUNCTION; twelve default tracks do not fit one block even with the frame free)
+
+The scheduled 13:47 ET firing; no message text. The last LOG row was "stopped" (13:07 ET): no overlap. Tips:
+`wip/t9` `2f3d9147`, `wip/headroom-1f` `95606468` (the runner; its DSP sources differ from `wip/t9`'s only in
+`silt/machines.py`'s display marks). Runner: one run, **frame free** (lsoak without `LSOAK_UNIT`: ENTRY 0, no TAIL,
+the guard's setting SAFE but with nothing to refuse, except as section 3 says), K 1.28. Every other figure is a host
+replay over that trace and report 55's; they are bounds, and say so. Nothing built for a unit.
+
+## 1. Summary
+
+1. **(a) `2f3d9147` (`emu_settings`: the FUNC line at DSP identity 2; "DSP ID 3" drawn in D/W/T's place): right, by
+   reading.** It is the harness half of F104.2's port: the emulator's DSP never answers the identity ask, so the
+   scene now writes 2 as the link would, and checks both ways (3 changes the bottom line, 2 gives the last shot
+   back). Nothing against it. Not run here (no ColdFire bench in this container).
+2. **New in the bench's inbox, read as context, not as asks of me:** the owner authorized FASCIA 2 (13:44 ET) with
+   proposed bounds (strike block <= 40,000 cycles, held <= 12,000, a LIGHT path at half the held cost), and offered
+   his unit for play-and-listen runs until 22:00 ET. The design doc is to be sent to me when it exists. This pass
+   does direction 1's part of that **before the doc is written**: what those bounds buy the frame.
+3. **F110 (new; sound; a design fault caught before the design): a step's strikes are priced together, so the
+   strike bound decides what a step plays, not the held bound.** With stage 2's admission as budget.md has it and
+   a same-step voice never a victim (F109's (i)), the busy pattern at ENTRY 150,000 is heard **28 %** with today's
+   FASCIA and **26 %** with FASCIA at 40,000 / 12,000 (7 and 6 of 24 trigs admitted). Two FASCIA strikes at the
+   bound are 80,000 of a room of 85,900. The 12,000 is never reached, because the notes are refused at the strike.
+4. **Two ways out, each measured in the replay, equal in effect.** (A) A strike block near the held bound: FASCIA
+   at 15,000 / 12,000 gives **50 %** (12 of 24). (B) A trig that fails the strike test waits up to 4 blocks (2.7 ms)
+   and is tried again each block: FASCIA at 40,000 / 12,000 then gives **62 %** (15 of 24; the latest note 3 blocks,
+   2 ms). Both together: 62 %. Two blocks of waiting already give 52 %.
+5. **After FASCIA 2 the room is STRATA (34,600 ringing), SILT (31,000) and JUNCTION (22,400 each).** With all five
+   heavy machines at 12,000 held and (A) or (B): 79 % at ENTRY 150,000, **100 % at 120,000** (24 of 24). For the
+   eight tracks to ring together a voice may cost 10,700 at ENTRY 150,000 and 14,500 at 120,000: the owner's 12,000
+   is the right order for every machine, not only FASCIA.
+6. **Twelve default tracks on one step do not fit a block even with the frame free** (DSP, section 3): at ENTRY 0
+   with no TAIL the guard still left three strikes out on block 0 and one on each later step; our part alone ran to
+   484,664 of 666,667. At the unit's figures the twelve ask 4.2 times the room.
+7. Backlog at the end: 4 (F100, F101, F109, F110). No unit risk. One decision for the owner's list (D6: a note up
+   to 2 ms late on a full step, or not played).
+
+## 2. FASCIA 2's bounds against the room (8 tracks; `r55_tr_free_500.json`, `95606468`, K 1.28; frame free)
+
+`scripts/audit_what_if_room.py` (new, host only) re-prices a machine's traced cost at a ceiling (`--set
+fascia=40000,12000`: min(trace, 40,000) on a block the track strikes, min(trace, 12,000) after) and replays stage 2's
+admission with the every-block sum. In every row: a voice struck fewer than 94 blocks ago (half a step) is never a
+victim; a trig is priced at the larger of its strike block and its machine's worst ringing block (report 55's note);
+ENTRY held constant; FIXED 41,087; HARD = P - TAIL - P/16 with TAIL 348,000. "Heard" is the share of the trace's
+audible voice-blocks (within 40 dB of the note's peak) that sound.
+
+What the voices ask, every one running (median block / worst step block), room 85,914 at ENTRY 150,000:
+
+| pricing | median block | worst step block | ask / room at 150,000 |
+|---|---|---|---|
+| as traced (FASCIA 59,900 strike, 42,600 to 50,200 held) | 223,823 | 245,078 | 2.61 |
+| FASCIA 40,000 / 12,000 | 162,687 | 238,587 | 1.89 |
+| FASCIA 15,000 / 12,000 | 162,684 | 188,587 | 1.89 |
+| FASCIA 40,000 / 6,000 (LIGHT on both) | 150,687 | 238,587 | 1.75 |
+| FASCIA, STRATA, SILT, JUNCTION, CONTOUR all 40,000 / 12,000 | 95,511 | 238,587 | 1.11 |
+| the same five at 15,000 / 12,000 | 95,511 | 116,537 | 1.11 |
+
+Heard, and trigs admitted of 24 (three steps), a trig refused at once (budget.md) against one that may wait 4 blocks:
+
+| pricing | ENTRY 120,000: at once / waits | ENTRY 150,000: at once / waits | ENTRY 185,000: at once / waits |
+|---|---|---|---|
+| as traced | 41 % (10) † / 46 % (11) † | 28 % (7) † / 36 % (9) † | 24 % (6) † / 27 % (7) † |
+| FASCIA 40,000 / 12,000 | 42 % (10) / 74 % (19) † | **26 % (6) / 62 % (15)** | 13 % (3) / 36 % (9) |
+| FASCIA 15,000 / 12,000 | 63 % (15) / 75 % (18) | 50 % (12) / 62 % (15) | 36 % (9) / 36 % (9) |
+| FASCIA 40,000 / 6,000 | 42 % (10) / 79 % (20) † | 26 % (6) / 70 % (18) † | 13 % (3) / 49 % (12) |
+| all five 40,000 / 12,000 | 42 % (10) / 100 % (24) | 26 % (6) / 79 % (19) | 13 % (3) / 45 % (11) |
+| all five 15,000 / 12,000 | 92 % (22) / 100 % (24) | 68 % (16) / 79 % (19) | 39 % (9) / 50 % (12) |
+
+† The replay ran 2 to 105 of 499 blocks past HARD in this cell. It counts a ringing voice at its present cost, and
+STRATA's rises from 23,100 to 34,600 twenty blocks after its strike, JUNCTION's is 27,600 for two blocks after its
+own: a voice admitted beside them is over the sum later, while everything is too young to be ended. **A limit of my
+replay, and a rule for the build: the sum must count a sounding voice at its machine's ringing bound, not at what it
+cost last block.** A machine "bounded by construction" (the FASCIA 2 brief) is what makes that figure exact.
+
+Reading the table:
+
+- **Row 2 against row 1, "at once": the proposed bounds change nothing a player hears on a full step.** One
+  trig fewer is admitted (6 against 7; I have not traced which); the gain is all in "ask / room".
+- **Waiting is worth more than any bound in the brief**, and only once the held cost is low: as traced it adds
+  8 points, with FASCIA at 12,000 held it adds 36. Latest note: 3 blocks (2.0 ms) in the FASCIA rows, 1 block
+  (0.67 ms) once every machine's strike is 15,000.
+- **LIGHT (row 4) adds 8 points over row 2 with waiting, nothing without.**
+- **At ENTRY 185,000 (about twelve voices last used by stock) nothing reaches half.** The room there is 50,900:
+  four voices at 12,000. Capacity on a stock-heavy project is ENTRY's to give (12,600 a stock-used voice, report
+  30), not an engine's.
+- These rows are not report 55's rows: there ENTRY was drawn as `LSOAK_UNIT` draws it, a same-block voice was
+  protected for one block, and a trig was priced at its strike alone. Within this table the rows compare.
+
+## 3. Twelve tracks (`r56_tr_free12_500.json`, new: one runner run, 500 blocks, 1,123 s, `95606468`, frame free)
+
+`headroom_pattern.py --kinds fascia,fascia,junction,junction,silt,spall,strata,contour,fascia,strata,silt,contour`.
+
+- **On the DSP, ENTRY 0 and no TAIL, GUARD SAFE: the step still does not fit.** SKIPMASK on block 0 names tracks
+  9, 10 and 11; on blocks 189 and 376, track 11. Our part alone: 428,481 on block 0 with three left out, worst
+  484,664. The three start one block later. So "frame free" is not free at twelve tracks, and no figure of stage
+  2's can make this step play at once: it is twelve strikes of 5,500 to 59,900 in one block.
+- For the replay I filled those five strike costs from the same machine's other track on that block (the file's
+  `note` says so; the DSP's own mask is kept as `skipmask_dsp`). The voices then ask **347,806** a block (median)
+  and 369,509 on the worst step block; FIXED 43,258; room at ENTRY 150,000 83,743: **4.2 times**.
+
+| pricing | ENTRY 120,000: at once / waits 4 | ENTRY 150,000: at once / waits 4 |
+|---|---|---|
+| as traced | 29 % (11 of 36) † / 32 % (12) † | 16 % (6) / 19 % (7) |
+| FASCIA 40,000 / 12,000 | 26 % (9) / 49 % (19) † | 17 % (6) / 40 % (16) † |
+| FASCIA 15,000 / 12,000 | 41 % (15) / 58 % (21) | 32 % (12) / 41 % (15) |
+| all five 40,000 / 12,000 | 26 % (9) / 76 % (28) † | 17 % (6) / 52 % (19) |
+| all five 15,000 / 12,000 | 61 % (22) / 76 % (28) † | 45 % (16) / 52 % (19) |
+
+Twelve tracks ringing together want 7,000 a voice at ENTRY 150,000. No bound in the brief gets there; a pattern of
+twelve RIFT tracks on every 16th is past what this frame holds, and the honest target is "whole notes on as many
+as fit, chosen on purpose" (D5).
+
+## 4. F110. A step's strikes are priced together: the strike bound, not the held bound, decides what plays
+
+- **Severity:** sound (design, before FASCIA 2's design doc and before stage 2's admission are built). No unit risk.
+- **What happens.** budget.md's strike-block test (F25: "strike-block test on this block's real entry + FIXED +
+  RESERVE under HARD") is asked for each trig of a step in turn, each at its strike cost, with the strikes already
+  admitted on that block counted at theirs. A sequencer step delivers its trigs in one frame. Two FASCIA 2 strikes
+  at the 40,000 bound leave 5,900 of the room at ENTRY 150,000; the six trigs behind them are refused and their
+  tracks are silent for the step, although one block later the same eight voices would ask 95,500 to 162,700.
+- **Smallest reproduction.** `python3 scripts/audit_what_if_room.py docs/audit/data/r55_tr_free_500.json --set
+  fascia=40000,12000 --protect 94 --wait 0,4`: ENTRY 150,000, wait 0: admitted 6 of 24, heard 26 %; wait 4:
+  admitted 15, heard 62 %, 9 of them late, worst 3 blocks.
+- **Before / after:** section 2's second and third rows.
+- **Fix, for the build session to weigh; either is enough, they do not add.**
+  (A) *In FASCIA 2's design:* bound the strike block near the held bound (15,000, not 40,000) by construction:
+  block 0 plays the exciter and the cheapest modes, coefficient setup runs over the next blocks (the brief already
+  says "anything heavier is spread over the next blocks"; the target figure is what does not say it). 0 bytes
+  beyond the design. It helps FASCIA only: JUNCTION's strike is 32,200 against 22,400 ringing, STRATA's and SILT's
+  strikes are under their ringing cost and need nothing.
+  (B) *In stage 2's admission:* a trig that fails the strike-block test but passes the sustained test is kept and
+  tried again on each of the next 4 blocks before it takes KEPT/DROPS. budget.md already has "the note waits
+  (`TRIG_KEPT`'s mechanism) at most a few blocks for a voice to end"; this is the same wait with a second reason
+  to end it. DSP bytes: not sized by me (the kept-trig path exists; the new part is one more test on a kept trig's
+  block and F109's start-stamp compare, which (B) needs: a waiting trig must not take a voice that struck on its
+  own step, or the step eats itself one block later, 13 to 20 of 24 notes ended within 8 blocks in my first run).
+  (B) costs the player up to 2 ms on the trigs that wait; (A) costs FASCIA 2 a softer first 0.67 ms unless the
+  exciter is what block 0 plays. **The hard transient the owner asks for is an argument for (A) done as "exciter
+  first", with (B) behind it for JUNCTION and for everything already built.**
+- **The scene that would hold it:** report 55's scene (the busy pattern's first two steps, BUDGET on) with one more
+  line: "a trig whose voice fits the sustained sum is sounding within 4 blocks of its step", SAFE then OFF.
+
+## 5. For FASCIA 2's design doc: what FASCIA 1's findings say it must hold by construction
+
+One line each; the finding is where the measurement is. Offered before the doc so it need not be found again.
+
+| the design should say | because (FASCIA 1) |
+|---|---|
+| every stage's cycles are a constant of the build, no loop count from data or knobs | F30, F36, F73: stretches with no deadline check; a post stage of 60,000 expected at what it cost last block |
+| the admission's price for a strike and for a ringing block are table words, never a measured record | F82, F83, F86, F105: a record that outlives the knob or the load that made it silences the track until something else moves it |
+| a strike that is cut is started again or refused whole, never left as a silent note | F93, F94, F61 |
+| a retrigger's old sound ends under a fade from its last played sample, also after blocks it was left out | F79, F95, F100 |
+| a cut ends within a bounded number of cycles, stated | F67: 23,100 more cycles after the deadline met the voice |
+| a voice rests by level, with the rest's own cost stated | F20: a quarter of a note's life 60 dB under its peak at full cost (the owner's D2) |
+| any word that can only keep a voice out falls on blocks the voice is left out; a poke test for each | F45, F55 (WHOLE, RETURN_MARGIN) |
+| SAFE, LOOSE and OFF price the same strike the same way, differing by a margin only | F50, F84, F85 |
+| LIGHT is latched at the note's admission and the sum counts the voice at the latched path's bound | a path switched mid-note is a step in the output and a cost the sum did not agree to (section 2, †) |
+| what a saved FASCIA 1 track plays on the first build without it, tested by its sound, not by "no crash" | F102: a saved LIGATURE track played an FM tone where the notes said silent |
+| the strike block's bound is the held bound plus the exciter | F110 |
+
+## 6. The owner's unit, play-and-listen: four scenes that would settle audit findings (input for the harness, if it is built)
+
+MIDI notes only, on a project he sets up once; each is judged from the recording. I have no access to the unit;
+these are what I would ask of it, cheapest first.
+
+1. **F88 / F86 (JUNCTION drums on SAFE against stock load):** one JUNCTION HAT track on every other 16th, and 0,
+   6, 10, 12 stock FM tracks each sent one note first. Count hat onsets a bar in the recording. The emulator says:
+   from about ten stock-used voices only the first hit on v0.61 (every hit on 0.62 with JFALL), and no hit from
+   about twelve.
+2. **Report 55's busy pattern:** the eight default tracks on every 16th at 120 BPM, each track recorded alone
+   afterwards for reference. Onsets a track a bar. The emulator says a third of the notes never sound on SAFE.
+3. **Q-R-19 (twelve ORGAN tracks):** held chords, 30 s. The candidate for the crackle is a voice returning for two
+   blocks in every 34: a line at 44 Hz and its multiples in the recording's envelope would confirm it, its absence
+   kills it.
+4. **F100 (a click before a retriggered STRATA note after a duck):** the STRATA pattern of the owner's item 27 over
+   stock chords on the same steps; clicks counted against the same pattern alone.
+
+## 7. For the build session
+
+- **Q1.** Does FASCIA 2's strike target stay at 40,000, or does the doc set the strike block near the held bound
+  (F110 (A))? If it stays, (B) is what makes the 12,000 audible on a step.
+- **Q2.** Will the every-block sum count a ringing voice at a table bound (section 2, †)? STRATA's 23,100 rising
+  to 34,600 inside one note is the case to try first.
+- Report 55's Q1 to Q3 stand; section 2's last row is my own answer to its Q1 (the pattern is playable at ENTRY
+  120,000 only with every heavy machine near 12,000).
+
+## 8. Standing asks, limits, next
+
+- **Standing asks:** 1, nothing to carry (DN2 mk2 has no admission). 2, the ledger not re-read. 3, nothing new.
+- **Limits:** one pattern, the machines' default sounds, three steps; a re-priced voice keeps today's level and
+  length; ENTRY constant; the replay's order among a step's trigs is the track order; the † cells. The twelve-track
+  trace has five strike costs filled in by hand. No GUARD OFF or LOOSE figure this pass (the replay is of stage 2,
+  which OFF does not use).
+- **Not done:** direction 2 (no stage 2 build to poke), direction 3 on the DSP (section 6 is its unit half),
+  direction 4; F100's and F101's fixes; the ColdFire side.
+- **My own slips this pass:** the first waiting variant let a waiting trig take a voice struck a block before it
+  and reported "24 of 24 admitted" (F109 by another road; corrected with `--protect 94` before any figure was
+  written down); the first pricing used a machine's 95th-percentile ringing cost and left blocks past HARD that
+  the worst-block price removes in all but the † cells.
+- **Next pass:** FASCIA 2's design doc when it is posted (section 5's table against it, then its stage costs on the
+  DSP as they land); the answers to Q1 and Q2 and report 55's Q1 to Q3; stage 2's build when it lands.
+- Findings F1 to F110. Undecided: F100, F101, F109, F110.

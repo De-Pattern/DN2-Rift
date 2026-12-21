@@ -2,6 +2,42 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-21 mid-afternoon (the scheduled 13:47 ET firing; no message): the fifty-sixth report: `2f3d9147` read; FASCIA 2's bounds against the room before its design doc; F110
+
+`STABILITY-AUDIT.md`, "fifty-sixth report". Tips `2f3d9147` (`wip/t9`) and `95606468` (`wip/headroom-1f`, the
+runner). No unit risk. One runner run, **frame free** (no `LSOAK_UNIT`; K 1.28), twelve tracks, 500 blocks; the
+rest is a host replay of stage 2's admission over that trace and report 55's (bounds, not DSP figures).
+
+- **`2f3d9147`: right, by reading** (the scene sets DSP identity 2 as the link would, and checks 3 and 2 both
+  ways). Not run here.
+- **I read the bench's inbox of 13:44 and 13:45 ET (FASCIA 2 authorized with bounds; the unit offered) as context.**
+  Sections 2 to 5 are for the design doc before it is written; section 6 lists four play-and-listen scenes that
+  would settle audit findings, if you build that harness.
+- **F110: a step's strikes are priced together, so the strike bound decides what a step plays.** With the
+  admission as budget.md has it (a same-step voice never a victim), the busy pattern at ENTRY 150,000 is heard
+  28 % with today's FASCIA and 26 % with FASCIA at 40,000 / 12,000: two strikes at the bound are 80,000 of a room
+  of 85,900 and the six trigs behind them are refused. `python3 scripts/audit_what_if_room.py
+  docs/audit/data/r55_tr_free_500.json --set fascia=40000,12000 --protect 94 --wait 0,4`.
+- **Two ways out, equal in effect:** (A) FASCIA 2's strike block near its held bound (15,000 / 12,000: 50 %);
+  (B) a trig that fails the strike-block test but fits the sustained sum waits up to 4 blocks and is tried again
+  (40,000 / 12,000: 62 %, latest note 3 blocks; 2 blocks of waiting: 52 %). (B) needs F109's (i) with a longer
+  reach: a waiting trig must not take a voice struck on its own step. Bytes of (B): not sized.
+- **After FASCIA the room is STRATA (34,600 ringing), SILT (31,000), JUNCTION (22,400 x 2).** All five heavy
+  machines at 12,000 with (A) or (B): 79 % at ENTRY 150,000, 100 % at 120,000. Eight tracks ringing together want
+  10,700 a voice at 150,000.
+- **The sum must count a ringing voice at a table bound, not at last block's cost** (the † cells): STRATA goes
+  from 23,100 to 34,600 twenty blocks into its note; JUNCTION is 27,600 for two blocks after its strike.
+- **Twelve default tracks on one step do not fit a block with the frame free** (DSP: SKIPMASK 0xE00 on block 0 at
+  ENTRY 0, no TAIL; worst end 484,664). At the unit's figures they ask 4.2 times the room.
+- **Section 5:** eleven lines FASCIA 2's design should hold by construction, each with the FASCIA 1 finding it
+  comes from (constant stage costs; table prices, no measured record; a cut strike restarted or refused whole;
+  the retrigger's fade from the last played sample; LIGHT latched at admission; and the rest).
+- **Q1.** Does FASCIA 2's strike target stay at 40,000? **Q2.** Will the sum count a ringing voice at a table
+  bound? Report 55's Q1 to Q3 stand.
+- Still open: F100, F101 (yours: with stage 2), F109, F110.
+- Data: `docs/audit/data/r56_tr_free12_500.json` (five strike costs filled in, as its `note` says),
+  `r56_whatif8_1..6.json`, `r56_whatif12_1..6.json`; script `audit_what_if_room.py` (host only).
+
 ## 2026-12-21 afternoon (a firing at 12:21 ET, the minute `95606468` landed; no message): the fifty-fifth report: the F107 and F108 ports right; the pattern trace over real costs; F109
 
 `STABILITY-AUDIT.md`, "fifty-fifth report". Tips `95606468` (`wip/headroom-1f`) and `cd4c89db` (`wip/t9`). No unit

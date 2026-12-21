@@ -1,0 +1,980 @@
+[
+ {
+  "label": "as traced",
+  "fixed": 43258,
+  "ask_median": 347806,
+  "ask_strike_block_worst": 369509,
+  "per_machine": {
+   "contour": {
+    "held_median": 16331,
+    "held_p95": 16825,
+    "strike_worst": 16602
+   },
+   "fascia": {
+    "held_median": 42601,
+    "held_p95": 50168,
+    "strike_worst": 59925
+   },
+   "junction": {
+    "held_median": 22448,
+    "held_p95": 23103,
+    "strike_worst": 32220
+   },
+   "silt": {
+    "held_median": 30803,
+    "held_p95": 31040,
+    "strike_worst": 32425
+   },
+   "spall": {
+    "held_median": 11511,
+    "held_p95": 11522,
+    "strike_worst": 11644
+   },
+   "strata": {
+    "held_median": 34562,
+    "held_p95": 34690,
+    "strike_worst": 34880
+   }
+  },
+  "entries": {
+   "120000": {
+    "room": 113743,
+    "ask_over_room": 3.06,
+    "blocks_fit": 0,
+    "step_blocks_fit": 0,
+    "step_blocks": 3,
+    "alone": {
+     "contour": 6,
+     "fascia": 2,
+     "junction": 4,
+     "silt": 3,
+     "spall": 9,
+     "strata": 3
+    },
+    "replay": {
+     "trigs": 36,
+     "admitted": 12,
+     "refused": 24,
+     "ended_by_strike": 2,
+     "ended_by_sum": 3,
+     "past_hard": 0,
+     "past_line": 0,
+     "notes_ended_the_block_they_struck": 0,
+     "notes_ended_within_8_blocks": 2,
+     "heard_to_their_next_trig": 7,
+     "median_share_of_length_heard": 1.0,
+     "level_when_ended_db": {
+      "above -6": 3,
+      "-6 to -20": 2,
+      "-20 to -40": 0,
+      "under -40": 0
+     },
+     "audible_voice_blocks_heard": "1388 of 5815 (24 %)",
+     "by_machine_notes_and_blocks_heard": {
+      "contour": [
+       2,
+       311
+      ],
+      "fascia": [
+       5,
+       337
+      ],
+      "junction": [
+       1,
+       188
+      ],
+      "silt": [
+       1,
+       188
+      ],
+      "spall": [
+       3,
+       499
+      ]
+     }
+    },
+    "wait_0": {
+     "trigs": 36,
+     "admitted": 11,
+     "refused": 25,
+     "ended": 3,
+     "ended_within_8_blocks": 0,
+     "past_hard": 82,
+     "late": "0 of 11 admitted late, worst 0 blocks",
+     "heard": "1699 of 5815 (29 %)"
+    },
+    "wait_2": {
+     "trigs": 36,
+     "admitted": 12,
+     "refused": 24,
+     "ended": 4,
+     "ended_within_8_blocks": 0,
+     "past_hard": 82,
+     "late": "1 of 12 admitted late, worst 1 blocks",
+     "heard": "1886 of 5815 (32 %)"
+    },
+    "wait_4": {
+     "trigs": 36,
+     "admitted": 12,
+     "refused": 24,
+     "ended": 4,
+     "ended_within_8_blocks": 0,
+     "past_hard": 82,
+     "late": "1 of 12 admitted late, worst 1 blocks",
+     "heard": "1886 of 5815 (32 %)"
+    },
+    "wait_16": {
+     "trigs": 36,
+     "admitted": 12,
+     "refused": 24,
+     "ended": 4,
+     "ended_within_8_blocks": 0,
+     "past_hard": 82,
+     "late": "1 of 12 admitted late, worst 1 blocks",
+     "heard": "1886 of 5815 (32 %)"
+    }
+   },
+   "150000": {
+    "room": 83743,
+    "ask_over_room": 4.15,
+    "blocks_fit": 0,
+    "step_blocks_fit": 0,
+    "step_blocks": 3,
+    "alone": {
+     "contour": 4,
+     "fascia": 1,
+     "junction": 3,
+     "silt": 2,
+     "spall": 7,
+     "strata": 2
+    },
+    "replay": {
+     "trigs": 36,
+     "admitted": 8,
+     "refused": 28,
+     "ended_by_strike": 3,
+     "ended_by_sum": 1,
+     "past_hard": 0,
+     "past_line": 0,
+     "notes_ended_the_block_they_struck": 0,
+     "notes_ended_within_8_blocks": 0,
+     "heard_to_their_next_trig": 4,
+     "median_share_of_length_heard": 1.0,
+     "level_when_ended_db": {
+      "above -6": 2,
+      "-6 to -20": 1,
+      "-20 to -40": 0,
+      "under -40": 1
+     },
+     "audible_voice_blocks_heard": "1101 of 5815 (19 %)",
+     "by_machine_notes_and_blocks_heard": {
+      "fascia": [
+       3,
+       335
+      ],
+      "junction": [
+       2,
+       311
+      ],
+      "silt": [
+       2,
+       376
+      ],
+      "spall": [
+       1,
+       188
+      ]
+     }
+    },
+    "wait_0": {
+     "trigs": 36,
+     "admitted": 6,
+     "refused": 30,
+     "ended": 2,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "0 of 6 admitted late, worst 0 blocks",
+     "heard": "943 of 5815 (16 %)"
+    },
+    "wait_2": {
+     "trigs": 36,
+     "admitted": 7,
+     "refused": 29,
+     "ended": 3,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "1 of 7 admitted late, worst 1 blocks",
+     "heard": "1130 of 5815 (19 %)"
+    },
+    "wait_4": {
+     "trigs": 36,
+     "admitted": 7,
+     "refused": 29,
+     "ended": 3,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "1 of 7 admitted late, worst 1 blocks",
+     "heard": "1130 of 5815 (19 %)"
+    },
+    "wait_16": {
+     "trigs": 36,
+     "admitted": 7,
+     "refused": 29,
+     "ended": 3,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "1 of 7 admitted late, worst 1 blocks",
+     "heard": "1130 of 5815 (19 %)"
+    }
+   },
+   "170000": {
+    "room": 63743,
+    "ask_over_room": 5.46,
+    "blocks_fit": 0,
+    "step_blocks_fit": 0,
+    "step_blocks": 3,
+    "alone": {
+     "contour": 3,
+     "fascia": 1,
+     "junction": 2,
+     "silt": 2,
+     "spall": 5,
+     "strata": 1
+    },
+    "replay": {
+     "trigs": 36,
+     "admitted": 5,
+     "refused": 31,
+     "ended_by_strike": 0,
+     "ended_by_sum": 2,
+     "past_hard": 0,
+     "past_line": 0,
+     "notes_ended_the_block_they_struck": 0,
+     "notes_ended_within_8_blocks": 2,
+     "heard_to_their_next_trig": 3,
+     "median_share_of_length_heard": 1.0,
+     "level_when_ended_db": {
+      "above -6": 2,
+      "-6 to -20": 0,
+      "-20 to -40": 0,
+      "under -40": 0
+     },
+     "audible_voice_blocks_heard": "447 of 5815 (8 %)",
+     "by_machine_notes_and_blocks_heard": {
+      "fascia": [
+       3,
+       190
+      ],
+      "spall": [
+       2,
+       311
+      ]
+     }
+    },
+    "wait_0": {
+     "trigs": 36,
+     "admitted": 5,
+     "refused": 31,
+     "ended": 1,
+     "ended_within_8_blocks": 0,
+     "past_hard": 2,
+     "late": "0 of 5 admitted late, worst 0 blocks",
+     "heard": "756 of 5815 (13 %)"
+    },
+    "wait_2": {
+     "trigs": 36,
+     "admitted": 6,
+     "refused": 30,
+     "ended": 2,
+     "ended_within_8_blocks": 0,
+     "past_hard": 2,
+     "late": "1 of 6 admitted late, worst 1 blocks",
+     "heard": "887 of 5815 (15 %)"
+    },
+    "wait_4": {
+     "trigs": 36,
+     "admitted": 6,
+     "refused": 30,
+     "ended": 2,
+     "ended_within_8_blocks": 0,
+     "past_hard": 2,
+     "late": "1 of 6 admitted late, worst 1 blocks",
+     "heard": "887 of 5815 (15 %)"
+    },
+    "wait_16": {
+     "trigs": 36,
+     "admitted": 6,
+     "refused": 30,
+     "ended": 2,
+     "ended_within_8_blocks": 0,
+     "past_hard": 2,
+     "late": "1 of 6 admitted late, worst 1 blocks",
+     "heard": "887 of 5815 (15 %)"
+    }
+   },
+   "185000": {
+    "room": 48743,
+    "ask_over_room": 7.14,
+    "blocks_fit": 0,
+    "step_blocks_fit": 0,
+    "step_blocks": 3,
+    "alone": {
+     "contour": 2,
+     "fascia": 0,
+     "junction": 2,
+     "silt": 1,
+     "spall": 4,
+     "strata": 1
+    },
+    "replay": {
+     "trigs": 36,
+     "admitted": 5,
+     "refused": 31,
+     "ended_by_strike": 1,
+     "ended_by_sum": 4,
+     "past_hard": 0,
+     "past_line": 0,
+     "notes_ended_the_block_they_struck": 0,
+     "notes_ended_within_8_blocks": 2,
+     "heard_to_their_next_trig": 0,
+     "median_share_of_length_heard": 0.13,
+     "level_when_ended_db": {
+      "above -6": 4,
+      "-6 to -20": 0,
+      "-20 to -40": 0,
+      "under -40": 1
+     },
+     "audible_voice_blocks_heard": "186 of 5815 (3 %)",
+     "by_machine_notes_and_blocks_heard": {
+      "fascia": [
+       2,
+       2
+      ],
+      "junction": [
+       1,
+       24
+      ],
+      "silt": [
+       2,
+       213
+      ]
+     }
+    },
+    "wait_0": {
+     "trigs": 36,
+     "admitted": 6,
+     "refused": 30,
+     "ended": 0,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "0 of 6 admitted late, worst 0 blocks",
+     "heard": "889 of 5815 (15 %)"
+    },
+    "wait_2": {
+     "trigs": 36,
+     "admitted": 6,
+     "refused": 30,
+     "ended": 0,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "0 of 6 admitted late, worst 0 blocks",
+     "heard": "889 of 5815 (15 %)"
+    },
+    "wait_4": {
+     "trigs": 36,
+     "admitted": 6,
+     "refused": 30,
+     "ended": 0,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "0 of 6 admitted late, worst 0 blocks",
+     "heard": "889 of 5815 (15 %)"
+    },
+    "wait_16": {
+     "trigs": 36,
+     "admitted": 6,
+     "refused": 30,
+     "ended": 0,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "0 of 6 admitted late, worst 0 blocks",
+     "heard": "889 of 5815 (15 %)"
+    }
+   },
+   "222000": {
+    "room": 11743,
+    "ask_over_room": 29.62,
+    "blocks_fit": 0,
+    "step_blocks_fit": 0,
+    "step_blocks": 3,
+    "alone": {
+     "contour": 0,
+     "fascia": 0,
+     "junction": 0,
+     "silt": 0,
+     "spall": 1,
+     "strata": 0
+    },
+    "replay": {
+     "trigs": 36,
+     "admitted": 4,
+     "refused": 32,
+     "ended_by_strike": 0,
+     "ended_by_sum": 2,
+     "past_hard": 0,
+     "past_line": 0,
+     "notes_ended_the_block_they_struck": 0,
+     "notes_ended_within_8_blocks": 0,
+     "heard_to_their_next_trig": 2,
+     "median_share_of_length_heard": 0.57,
+     "level_when_ended_db": {
+      "above -6": 0,
+      "-6 to -20": 0,
+      "-20 to -40": 0,
+      "under -40": 2
+     },
+     "audible_voice_blocks_heard": "257 of 5815 (4 %)",
+     "by_machine_notes_and_blocks_heard": {
+      "silt": [
+       2,
+       49
+      ],
+      "spall": [
+       2,
+       311
+      ]
+     }
+    },
+    "wait_0": {
+     "trigs": 36,
+     "admitted": 3,
+     "refused": 33,
+     "ended": 0,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "0 of 3 admitted late, worst 0 blocks",
+     "heard": "390 of 5815 (7 %)"
+    },
+    "wait_2": {
+     "trigs": 36,
+     "admitted": 3,
+     "refused": 33,
+     "ended": 0,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "0 of 3 admitted late, worst 0 blocks",
+     "heard": "390 of 5815 (7 %)"
+    },
+    "wait_4": {
+     "trigs": 36,
+     "admitted": 3,
+     "refused": 33,
+     "ended": 0,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "0 of 3 admitted late, worst 0 blocks",
+     "heard": "390 of 5815 (7 %)"
+    },
+    "wait_16": {
+     "trigs": 36,
+     "admitted": 3,
+     "refused": 33,
+     "ended": 0,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "0 of 3 admitted late, worst 0 blocks",
+     "heard": "390 of 5815 (7 %)"
+    }
+   }
+  }
+ },
+ {
+  "label": "re-priced: fascia=15000,12000 strata=15000,12000 silt=15000,12000 junction=15000,12000 contour=15000,12000",
+  "fixed": 43258,
+  "ask_median": 143511,
+  "ask_strike_block_worst": 176539,
+  "per_machine": {
+   "contour": {
+    "held_median": 12000,
+    "held_p95": 12000,
+    "strike_worst": 15000
+   },
+   "fascia": {
+    "held_median": 12000,
+    "held_p95": 12000,
+    "strike_worst": 15000
+   },
+   "junction": {
+    "held_median": 12000,
+    "held_p95": 12000,
+    "strike_worst": 15000
+   },
+   "silt": {
+    "held_median": 12000,
+    "held_p95": 12000,
+    "strike_worst": 15000
+   },
+   "spall": {
+    "held_median": 11511,
+    "held_p95": 11522,
+    "strike_worst": 11644
+   },
+   "strata": {
+    "held_median": 12000,
+    "held_p95": 12000,
+    "strike_worst": 15000
+   }
+  },
+  "entries": {
+   "120000": {
+    "room": 113743,
+    "ask_over_room": 1.26,
+    "blocks_fit": 0,
+    "step_blocks_fit": 0,
+    "step_blocks": 3,
+    "alone": {
+     "contour": 9,
+     "fascia": 9,
+     "junction": 9,
+     "silt": 9,
+     "spall": 9,
+     "strata": 9
+    },
+    "replay": {
+     "trigs": 36,
+     "admitted": 23,
+     "refused": 13,
+     "ended_by_strike": 8,
+     "ended_by_sum": 0,
+     "past_hard": 0,
+     "past_line": 0,
+     "notes_ended_the_block_they_struck": 0,
+     "notes_ended_within_8_blocks": 0,
+     "heard_to_their_next_trig": 15,
+     "median_share_of_length_heard": 1.0,
+     "level_when_ended_db": {
+      "above -6": 4,
+      "-6 to -20": 3,
+      "-20 to -40": 0,
+      "under -40": 1
+     },
+     "audible_voice_blocks_heard": "3703 of 5815 (64 %)",
+     "by_machine_notes_and_blocks_heard": {
+      "contour": [
+       1,
+       188
+      ],
+      "fascia": [
+       6,
+       998
+      ],
+      "junction": [
+       6,
+       998
+      ],
+      "silt": [
+       4,
+       687
+      ],
+      "spall": [
+       3,
+       499
+      ],
+      "strata": [
+       3,
+       499
+      ]
+     }
+    },
+    "wait_0": {
+     "trigs": 36,
+     "admitted": 22,
+     "refused": 14,
+     "ended": 7,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "0 of 22 admitted late, worst 0 blocks",
+     "heard": "3543 of 5815 (61 %)"
+    },
+    "wait_2": {
+     "trigs": 36,
+     "admitted": 28,
+     "refused": 8,
+     "ended": 18,
+     "ended_within_8_blocks": 0,
+     "past_hard": 69,
+     "late": "6 of 28 admitted late, worst 1 blocks",
+     "heard": "4413 of 5815 (76 %)"
+    },
+    "wait_4": {
+     "trigs": 36,
+     "admitted": 28,
+     "refused": 8,
+     "ended": 18,
+     "ended_within_8_blocks": 0,
+     "past_hard": 69,
+     "late": "6 of 28 admitted late, worst 1 blocks",
+     "heard": "4413 of 5815 (76 %)"
+    },
+    "wait_16": {
+     "trigs": 36,
+     "admitted": 28,
+     "refused": 8,
+     "ended": 18,
+     "ended_within_8_blocks": 0,
+     "past_hard": 69,
+     "late": "6 of 28 admitted late, worst 1 blocks",
+     "heard": "4413 of 5815 (76 %)"
+    }
+   },
+   "150000": {
+    "room": 83743,
+    "ask_over_room": 1.71,
+    "blocks_fit": 0,
+    "step_blocks_fit": 0,
+    "step_blocks": 3,
+    "alone": {
+     "contour": 6,
+     "fascia": 6,
+     "junction": 6,
+     "silt": 6,
+     "spall": 7,
+     "strata": 6
+    },
+    "replay": {
+     "trigs": 36,
+     "admitted": 17,
+     "refused": 19,
+     "ended_by_strike": 6,
+     "ended_by_sum": 0,
+     "past_hard": 0,
+     "past_line": 0,
+     "notes_ended_the_block_they_struck": 0,
+     "notes_ended_within_8_blocks": 0,
+     "heard_to_their_next_trig": 11,
+     "median_share_of_length_heard": 1.0,
+     "level_when_ended_db": {
+      "above -6": 2,
+      "-6 to -20": 3,
+      "-20 to -40": 0,
+      "under -40": 1
+     },
+     "audible_voice_blocks_heard": "2762 of 5815 (47 %)",
+     "by_machine_notes_and_blocks_heard": {
+      "fascia": [
+       6,
+       998
+      ],
+      "junction": [
+       6,
+       998
+      ],
+      "silt": [
+       4,
+       687
+      ],
+      "spall": [
+       1,
+       188
+      ]
+     }
+    },
+    "wait_0": {
+     "trigs": 36,
+     "admitted": 16,
+     "refused": 20,
+     "ended": 5,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "0 of 16 admitted late, worst 0 blocks",
+     "heard": "2602 of 5815 (45 %)"
+    },
+    "wait_2": {
+     "trigs": 36,
+     "admitted": 19,
+     "refused": 17,
+     "ended": 11,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "3 of 19 admitted late, worst 1 blocks",
+     "heard": "3042 of 5815 (52 %)"
+    },
+    "wait_4": {
+     "trigs": 36,
+     "admitted": 19,
+     "refused": 17,
+     "ended": 11,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "3 of 19 admitted late, worst 1 blocks",
+     "heard": "3042 of 5815 (52 %)"
+    },
+    "wait_16": {
+     "trigs": 36,
+     "admitted": 19,
+     "refused": 17,
+     "ended": 11,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "3 of 19 admitted late, worst 1 blocks",
+     "heard": "3042 of 5815 (52 %)"
+    }
+   },
+   "170000": {
+    "room": 63743,
+    "ask_over_room": 2.25,
+    "blocks_fit": 0,
+    "step_blocks_fit": 0,
+    "step_blocks": 3,
+    "alone": {
+     "contour": 5,
+     "fascia": 5,
+     "junction": 5,
+     "silt": 5,
+     "spall": 5,
+     "strata": 5
+    },
+    "replay": {
+     "trigs": 36,
+     "admitted": 12,
+     "refused": 24,
+     "ended_by_strike": 0,
+     "ended_by_sum": 0,
+     "past_hard": 0,
+     "past_line": 0,
+     "notes_ended_the_block_they_struck": 0,
+     "notes_ended_within_8_blocks": 0,
+     "heard_to_their_next_trig": 12,
+     "median_share_of_length_heard": 1.0,
+     "level_when_ended_db": {
+      "above -6": 0,
+      "-6 to -20": 0,
+      "-20 to -40": 0,
+      "under -40": 0
+     },
+     "audible_voice_blocks_heard": "1996 of 5815 (34 %)",
+     "by_machine_notes_and_blocks_heard": {
+      "fascia": [
+       6,
+       998
+      ],
+      "junction": [
+       6,
+       998
+      ]
+     }
+    },
+    "wait_0": {
+     "trigs": 36,
+     "admitted": 12,
+     "refused": 24,
+     "ended": 0,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "0 of 12 admitted late, worst 0 blocks",
+     "heard": "1996 of 5815 (34 %)"
+    },
+    "wait_2": {
+     "trigs": 36,
+     "admitted": 15,
+     "refused": 21,
+     "ended": 8,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "3 of 15 admitted late, worst 1 blocks",
+     "heard": "2466 of 5815 (42 %)"
+    },
+    "wait_4": {
+     "trigs": 36,
+     "admitted": 15,
+     "refused": 21,
+     "ended": 8,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "3 of 15 admitted late, worst 1 blocks",
+     "heard": "2466 of 5815 (42 %)"
+    },
+    "wait_16": {
+     "trigs": 36,
+     "admitted": 15,
+     "refused": 21,
+     "ended": 8,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "3 of 15 admitted late, worst 1 blocks",
+     "heard": "2466 of 5815 (42 %)"
+    }
+   },
+   "185000": {
+    "room": 48743,
+    "ask_over_room": 2.94,
+    "blocks_fit": 0,
+    "step_blocks_fit": 0,
+    "step_blocks": 3,
+    "alone": {
+     "contour": 4,
+     "fascia": 4,
+     "junction": 4,
+     "silt": 4,
+     "spall": 4,
+     "strata": 4
+    },
+    "replay": {
+     "trigs": 36,
+     "admitted": 9,
+     "refused": 27,
+     "ended_by_strike": 0,
+     "ended_by_sum": 0,
+     "past_hard": 0,
+     "past_line": 0,
+     "notes_ended_the_block_they_struck": 0,
+     "notes_ended_within_8_blocks": 0,
+     "heard_to_their_next_trig": 9,
+     "median_share_of_length_heard": 1.0,
+     "level_when_ended_db": {
+      "above -6": 0,
+      "-6 to -20": 0,
+      "-20 to -40": 0,
+      "under -40": 0
+     },
+     "audible_voice_blocks_heard": "1497 of 5815 (26 %)",
+     "by_machine_notes_and_blocks_heard": {
+      "fascia": [
+       6,
+       998
+      ],
+      "junction": [
+       3,
+       499
+      ]
+     }
+    },
+    "wait_0": {
+     "trigs": 36,
+     "admitted": 9,
+     "refused": 27,
+     "ended": 0,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "0 of 9 admitted late, worst 0 blocks",
+     "heard": "1497 of 5815 (26 %)"
+    },
+    "wait_2": {
+     "trigs": 36,
+     "admitted": 12,
+     "refused": 24,
+     "ended": 6,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "3 of 12 admitted late, worst 1 blocks",
+     "heard": "1912 of 5815 (33 %)"
+    },
+    "wait_4": {
+     "trigs": 36,
+     "admitted": 12,
+     "refused": 24,
+     "ended": 6,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "3 of 12 admitted late, worst 1 blocks",
+     "heard": "1912 of 5815 (33 %)"
+    },
+    "wait_16": {
+     "trigs": 36,
+     "admitted": 12,
+     "refused": 24,
+     "ended": 6,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "3 of 12 admitted late, worst 1 blocks",
+     "heard": "1912 of 5815 (33 %)"
+    }
+   },
+   "222000": {
+    "room": 11743,
+    "ask_over_room": 12.22,
+    "blocks_fit": 0,
+    "step_blocks_fit": 0,
+    "step_blocks": 3,
+    "alone": {
+     "contour": 0,
+     "fascia": 0,
+     "junction": 0,
+     "silt": 0,
+     "spall": 1,
+     "strata": 0
+    },
+    "replay": {
+     "trigs": 36,
+     "admitted": 4,
+     "refused": 32,
+     "ended_by_strike": 0,
+     "ended_by_sum": 2,
+     "past_hard": 0,
+     "past_line": 0,
+     "notes_ended_the_block_they_struck": 0,
+     "notes_ended_within_8_blocks": 0,
+     "heard_to_their_next_trig": 2,
+     "median_share_of_length_heard": 0.57,
+     "level_when_ended_db": {
+      "above -6": 0,
+      "-6 to -20": 0,
+      "-20 to -40": 0,
+      "under -40": 2
+     },
+     "audible_voice_blocks_heard": "257 of 5815 (4 %)",
+     "by_machine_notes_and_blocks_heard": {
+      "silt": [
+       2,
+       49
+      ],
+      "spall": [
+       2,
+       311
+      ]
+     }
+    },
+    "wait_0": {
+     "trigs": 36,
+     "admitted": 3,
+     "refused": 33,
+     "ended": 0,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "0 of 3 admitted late, worst 0 blocks",
+     "heard": "390 of 5815 (7 %)"
+    },
+    "wait_2": {
+     "trigs": 36,
+     "admitted": 3,
+     "refused": 33,
+     "ended": 0,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "0 of 3 admitted late, worst 0 blocks",
+     "heard": "390 of 5815 (7 %)"
+    },
+    "wait_4": {
+     "trigs": 36,
+     "admitted": 3,
+     "refused": 33,
+     "ended": 0,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "0 of 3 admitted late, worst 0 blocks",
+     "heard": "390 of 5815 (7 %)"
+    },
+    "wait_16": {
+     "trigs": 36,
+     "admitted": 3,
+     "refused": 33,
+     "ended": 0,
+     "ended_within_8_blocks": 0,
+     "past_hard": 0,
+     "late": "0 of 3 admitted late, worst 0 blocks",
+     "heard": "390 of 5815 (7 %)"
+    }
+   }
+  }
+ }
+]
