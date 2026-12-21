@@ -1,0 +1,158 @@
+# FASCIA 2: design (2026-12-21, rev 1)
+
+The owner's order (bench `handoffs/inbox/HANDOFF-owner-to-rift-fascia2-rewrite-and-adaptive-2026-12-21.md`, rev 2):
+rewrite FASCIA from scratch with a hard CPU target. Keep its essence (exciter -> resonant bodies -> coupling and
+feedback; deep, organic, gestural, physical; the squeals). Free hand on the heavy parts. Better hammer and mallet
+transients, tines (Rhodes, vibraphone, kalimba), Rings-like plucked strings, the bow. Adaptive DSP built in from
+the start. FASCIA 1 stays behind `fascia.machines.FASCIA_V1` and in `archive/fascia1-v0.62`.
+
+## 1. Why FASCIA 1 costs what it does (measured, `docs/roadmap/headroom/data/costs_93225f2b.json`)
+
+| case | strike | worst | held |
+|---|---|---|---|
+| FASCIA default (vibraphone) | 77,648 | 77,648 | 47,100 |
+| the owner's CHIM+GLAS patch (unit, GUARD OFF) | ~225,000 | | |
+
+Where it goes (FASCIA 1's structure, `fascia/model.py`):
+- **Two bodies of 16 modes each, every voice**: 32 two-pole resonators a sample, with BODB on by default.
+- **Two exciters, every voice**, each of six types, mixed by MIX.
+- **A six-stage spectral chain after the bodies** (TZFM sidebands, RING, SHIFT frequency shifter, a moving formant,
+  FOLD, LPG, CHAR), every sample, mostly whatever the knob says.
+- **Per-sample interactions** (XMOD, COUP, FDBK, BUZZ, WATR) that read both bodies' state.
+- **Coefficients on the strike block**: 32 modes' sin, cos and decay, the formant, the shifter's oscillator; plus
+  the L1 copies. That is why the strike costs half again the held block.
+- Costs vary with the knobs: the guard's estimate has to be the worst case, so a light patch is charged as a heavy one.
+
+## 2. Targets (mine, tighter than the handoff's proposal; measured with `scripts/engine_cost_report.py`)
+
+| | FASCIA 1 | handoff | **FASCIA 2 target** |
+|---|---|---|---|
+| strike block, worst over every knob setting | 77,648 (225K on the unit) | <= 40,000 | **<= 30,000** |
+| held block | 47,100 | <= 12,000 | **<= 11,000** |
+| LIGHT path (Adaptive, latched per note) | | ~half held | **<= 6,000** |
+| code (engine, the walk's share excluded) | ~37 KB with the walk | <= ~20 KB | **<= 18 KB** |
+
+Why these hold: every stage below has a fixed cost, set by the body kind at note-on, never by a knob turned
+mid-note. Costs come from the per-sample operations, counted in SHARC cycles at the DSL's real rate (loads and
+stores included: about 8 cycles a mode-sample, as FASCIA 1's own loops measured in `docs/stability/fascia-lean.md`).
+The guard's estimate is then exact by construction: a table of eight numbers (body kind x FULL/LIGHT), not a worst
+case.
+
+## 3. The voice
+
+One exciter, one body, one colour stage per voice. A second body only for STRING (the sympathetic pair) and for
+COUPLED (two modal bodies at a fixed 8 modes each).
+
+    EXCITER (contact / pluck / bow / blow / dust / feedback)
+        -> BODY (bar, tine, string, tube, modal)
+        -> COLOUR (fold, LPG, drive)   -> out
+           ^__________ FDBK (body -> saturator -> exciter): the squeals __|
+
+### 3.1 Exciters
+
+| type | model | per-sample cost | notes |
+|---|---|---|---|
+| **MALLET** | Hertzian contact: force = k * max(0, x_m - x_b)^1.5 over a half-sine contact whose width comes from HARD (felt 4 ms -> rubber 1 ms -> metal 0.15 ms) and shortens with velocity (a harder hit is brighter, as real mallets are). The ^1.5 from a 64-entry table | 12 | the transient FASCIA 1 lacked: contact time sets the spectrum |
+| **HAMMER** | MALLET with a stiff felt (a two-slope stiffness curve) and a rebound: a Rhodes or piano hammer | 14 | for TINE |
+| **PLUCK** | a noise burst 1-20 ms, shaped by a pick-position comb (one short delay) and a one-pole for the pick's softness | 8 | Rings' pluck; for STRING and TINE (kalimba) |
+| **BOW** | stick-slip friction: the body's velocity at the bow point against the bow's speed (PRES, SPED) through a 128-entry friction curve, fed back each sample | 18 | the squeals; FASCIA 1's BOW, cheaper: one table, no division |
+| **BLOW** | a reed: pressure minus the body's output through a clipped cubic; breath noise by AIR | 14 | |
+| **DUST** | sparse impulses (density, random level), each a tiny MALLET | 6 | |
+
+### 3.2 Bodies (one per voice; the kind fixes the cost)
+
+| body | model | modes or taps | held cost, cycles | note |
+|---|---|---|---|---|
+| **BAR** (vibraphone, marimba, xylophone) | modal, ratios from 1 : 3.93 : 10.7 (marimba's tuned bar) to 1 : 2.76 : 5.40 (free bar) by GEOM; optional motor tremolo (AM on the upper modes, TREM rate) | 8 | ~3,000 | the vibraphone default |
+| **TINE** (Rhodes, kalimba) | tine: 3 modes + tonebar: 2 modes at the tine's fundamental and 2x; the pickup: an asymmetric polynomial, x + a x^2 - b x^3, a by POS (the pickup's offset: the bark) | 5 + pickup | ~2,600 | Rhodes with HAMMER; kalimba with PLUCK, short and bright |
+| **STRING** | Karplus-Strong waveguide: one delay (max 2,400 samples at the lowest note), a one-pole loss (DAMP), a first-order allpass for the fraction of a sample (exact tune), a second allpass for stiffness (GEOM: dispersion, the piano-wire shimmer) | 1 line + 2 allpass | ~1,400 | Rings-like; a sympathetic second string at a fifth or an octave (COUP) adds ~1,400 |
+| **TUBE** | waveguide with one closed end (odd harmonics), a bore filter | 1 line + 1 filter | ~1,200 | blown with BLOW, struck as a tube |
+| **MODAL** (membrane, plate, bell, chime, glass: the strange ones) | 12 modes, ratio set picked by MATL from FASCIA 1's tables (MEMB, PLATE, BELL, CHIME, GLASS), MORPH between two neighbouring sets | 12 | ~4,200 | the old bodies, slimmer: 12 modes, not 2 x 16 |
+| **COUPLED** | two MODAL bodies of 8 modes, coupled (COUP) by a mix of each other's output into the other's input: FASCIA 1's XMOD EXCITE | 16 | ~5,800 | the heaviest body; still in budget |
+
+Modes run as two-pole resonators in pairs (the SHARC's two processing elements: two modes per instruction, as ORGAN's
+register loops do), coefficients in registers for the block, state in L1.
+
+### 3.3 What becomes of FASCIA 1's heavy parts
+
+| FASCIA 1 | FASCIA 2 |
+|---|---|
+| TZFM (through-zero FM sidebands, every sample) | dropped as a stage; the FDBK path's saturator gives the same metallic sidebands when pushed |
+| RING, SHIFT, FORM, SIDE (four spectral stages) | dropped; FORM's movement becomes MORPH (mode-ratio morph, recomputed two modes a block: no zipper, no per-sample cost) |
+| WATR (the water: per-sample mode-pitch wobble) | a slow random pitch wander on the modes, its coefficients recomputed two modes a block (~200 cycles a block) |
+| GLAS (the glass body's 16 high modes) | MODAL's GLASS set, 12 modes |
+| BUZZ (a buzzing contact) | a one-sided clipper on the body's output fed back into the exciter: COLOUR's BUZZ, 4 cycles a sample |
+| XMOD BEND / CHOKE / TRADE | BEND kept (a pitch drop after the strike, per block); CHOKE becomes DAMP's mod destination; TRADE dropped |
+| two exciters, MIX | one exciter; DUST and FDBK can be added on top of any type (cheap) |
+| CLIK, CTYP (an unresonated click) | kept: the contact model's own transient replaces most of it; CLIK remains a short noise or tick layer, 3 cycles a sample |
+
+### 3.4 Colour (after the body)
+
+FOLD (a sine folder, from the 256-entry table), LPG (a one-pole low-pass and VCA following the body's envelope,
+the Buchla-like pluck), CHAR (a soft drive, tanh from a table). ~25 cycles a sample, ~800 a block.
+
+## 4. Costs, held block (32 samples)
+
+| part | cycles |
+|---|---|
+| frame reads, controls, block setup | 1,200 |
+| exciter (worst, BOW) | 18 x 32 = 576 |
+| body (worst, COUPLED) | 5,800 |
+| FDBK + BUZZ + CLIK | 300 |
+| colour | 800 |
+| output, level guard, mix | 500 |
+| **held, worst body** | **~9,200** (target 11,000) |
+| **held, BAR (the default)** | **~6,400** |
+
+**Strike block**: everything above plus the note-on setup: the body's coefficients (12 modes: sin and cos from the
+quarter-wave table and the decay from the exp table, ~90 cycles a mode = 1,100), the waveguide's length and
+allpasses (~400), the exciter's contact table pointer and width (~200), the L1 copy of this voice's state (~600).
+**~12,000 worst.** The target 30,000 leaves room for a guard estimate that is never wrong by much.
+
+## 5. Adaptive DSP, built in (HEADROOM section 5)
+
+Each body kind has a LIGHT form: BAR and TINE half their modes (the upper half, which also decays fastest); MODAL
+6 of 12; COUPLED 2 x 4; STRING and TUBE drop the stiffness allpass and the sympathetic string. Same pitch, same
+attack, same exciter. The DSP latches FULL or LIGHT **at note-on** from the frame's headroom (the budget's figure),
+never mid-note, so no voice changes timbre while it sounds. The guard's table gives each a fixed cost. The FUNC
+line counts LIGHT strikes (`L`), so a light-loaded project shows it.
+
+## 6. Pages (4 x 8, the names chosen to read on the DN2's screen)
+
+| page | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|
+| SYN1 EXCITE | EXCT (type) | HARD | VEL (how much velocity hardens) | PRES (bow, blow) | SPED (bow) | AIR (blow) | DUST | CLIK |
+| SYN2 BODY | BODY (kind) | TUNE (stock's) | GEOM | MATL | MORPH | POS | DAMP | DEC |
+| SYN3 COUPLE | COUP | FDBK | BUZZ | BEND | TREM (motor) | WATR | SPRD (sympathetic interval) | VARY |
+| SYN4 COLOUR | FOLD | LPG | CHAR | ATK | REL | LEV | | |
+
+Changes from FASCIA 1: TYPA/TYPB/MIX become one EXCT; BODA/BODB become one BODY (COUPLED is the two-body case);
+SYN3 SPECTRAL becomes SYN3 COUPLE; TZFM, RING, SHIFT, SIDE, FORM, CTYP, XMOD are gone (section 3.3). TUNE is
+stock's semitones from FASCIA 2's first build (fmt.c's F_OFF on record 238, FUNC+turn by whole semitones).
+
+## 7. Old projects
+
+A saved FASCIA 1 track **loads as FASCIA 2** with its controls mapped where a FASCIA 2 control means the same
+(TUNE, HARD, DAMP, DEC, POS, GEOM, MATL, COUP, FDBK, BUZZ, BEND, WATR, VARY, FOLD, LPG, CHAR, ATK, CLIK); BODA picks
+BODY (MEMB/PLATE/BELL/CHIME/GLASS -> MODAL with that set; BAR/VIBE -> BAR; TUBE -> TUBE; STRING -> STRING; with BODB
+on -> COUPLED); TYPA picks EXCT (STRIKE -> MALLET, PULSE -> MALLET, TZFM -> MALLET with FDBK up, the rest by name).
+It will not sound the same; it will sound like the same kind of instrument. With `FASCIA_V1` on, the build is
+FASCIA 1 and old projects load as they always did.
+
+## 8. Process and acceptance
+
+1. This document; the Stability Auditor fired on it.
+2. `src/dnfw/fascia2/model.py`: the host model (float64, block-wise), then `live.py` (DSP-order float32, the
+   contract), then `program.py` (the DSL), bit-exact to `live.py`.
+3. Demo renders: every FASCIA 1 preset beside its FASCIA 2 mapping, plus hammer, tine (Rhodes, kalimba), bar
+   (vibraphone with motor, marimba), pluck (Rings-like string), bow and squeal examples: 48 kHz WAV, bench
+   `renders/fascia2/<date>/`, listed in TODO-owner "Optional checks". No sign-off needed.
+4. Gate scenes: FASCIA 2's bit-exact scene, fstress at FASCIA 2's costs, the hostile bench, the cost report against
+   section 2's targets (the gate fails a case over its target), memmap and footprint, the musical check.
+5. Gated TEST builds, published and announced as usual.
+
+## 9. JUNCTION CYMBAL (same terms, its own short note: `docs/fascia2/CYMBAL.md`)
+
+CYMBAL is the heaviest single sound (94,490 strike, 64,972 held). Target <= 30,000 strike, <= 12,000 held: six
+square oscillators at the 808's inharmonic ratios summed (one table step each), through two band-passes (the
+metal), a noise layer, and the decay. The old CYMBAL behind `junction.machines.CYMBAL_V1`.
