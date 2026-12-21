@@ -3373,8 +3373,10 @@ def main() -> int:
                         pg = {c: (FSg.CONTROLS.index(c) // 8, FSg.CONTROLS.index(c) % 8) for c in FSg.CONTROLS}
                         h3, h2, y2 = find("h", 3), find("h", 2), find("y", 2)
 
-                        def is_dash(img):                  # "--": lit pixels, all within one dash-high band (a digit spans rows)
-                            rows = np.flatnonzero(img.reshape(img.shape[0], -1).any(axis=1))
+                        def is_dash(img):                  # "--": its ink within one dash-high band (a digit spans rows). With SYN
+                            core = img[:, 3 * sc:-3 * sc]  # held a value is ink on a lit box: ink is what differs from the
+                            ink = core != (core.mean() > 0.5)   # crop's own ground; the cell's edge columns left out
+                            rows = np.flatnonzero(ink.any(axis=1))
                             return rows.size > 0 and rows[-1] - rows[0] < 2 * sc
                         # 2026-12-21 (F108, report 53; test_junction_inert): the marks follow junction.machines.INERT
                         # (Q-R-34's: INERT_Q34). Every page of HAT and CYMBAL, SYN held: a marked control's value "--", every
