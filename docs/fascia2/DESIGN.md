@@ -180,3 +180,8 @@ a block ringing, 3,506 with the exciter sounding (counted in the DSL; the runner
 and COUPLED need every mode at every sample and are still to be costed.
 
 `test/test_fascia2_driven.py` holds each body to its note on both models.
+
+**The delay lines** do not fit a slot's 992 words of state: they are in DDR (`dsp.FSC2_LINES_DDR`, 20 KB a slot, 320 KB,
+after SILT's), about 10 cycles an access, so a string adds about 640 cycles a block and its sympathetic one as much
+(from CONTOUR's measured cost model; the runner to confirm). They are never cleared, which a strike could not afford:
+a line reads as 0 until it has been written once round.

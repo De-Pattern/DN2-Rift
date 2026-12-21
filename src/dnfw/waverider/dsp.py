@@ -259,6 +259,12 @@ ORGAN_TABLES_DDR = 0x84000000 + _smp_types.TABLE_AREA + 0x0000   # RIFT v0.16: o
 # (RIFT v0.42: SILT's constants go over the link: SILT_TABLES_DDR after LINK_TABLES_DDR below; 0x81226000 v0.?..v0.41)
 SILT_DELAY_DDR = 0x82400000
 SILT_DELAY_SPAN = 16 * 0xC000
+# FASCIA 2 (dnfw.fascia2, in progress; nothing on the DSP uses it yet): each slot's string or tube, its sympathetic
+# string and its pick comb, 2 x 2,048 + 512 words of 20 KB a slot, in the free room after SILT's lines. Never cleared:
+# a line reads as 0 until it has been written once round (fascia2.live.Guide)
+FSC2_LINES_DDR = 0x82500000
+FSC2_LINES_STRIDE = 0x5000
+assert SILT_DELAY_DDR + SILT_DELAY_SPAN <= FSC2_LINES_DDR and FSC2_LINES_DDR + 16 * FSC2_LINES_STRIDE <= 0x82600000
 # LIGATURE (type 21, dnfw.ligature.program): its patch table, knobs' records and ratios (after SILT's)
 # (RIFT v0.41: over the link, LINK_TABLES_DDR + 0x7000; 0x81227000 until v0.40)
 # DIGIDRUM (type 22, dnfw.digidrum.program): its knobs' records and the modes' anchors (after LIGATURE's)

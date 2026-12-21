@@ -159,7 +159,8 @@ class Guide:
         frac = min(max(d - F(self.n), F(0.0)), F(0.999))
         self.ap = (F(1.0) - frac) * recip(F(1.0) + frac)
         self.st = F(-stiff) * F(0.6)
-        self.buf = [F(0.0)] * self.n
+        self.buf = [F(np.nan)] * self.n         # never cleared on the DSP: a word is read only once written
+        self.lap = False                         # the line has been written once round
         self.i = 0
         self.vel = F(0.0)
         self.loss = F(loss) * F(sign)
@@ -169,14 +170,17 @@ class Guide:
     def tick_bow(self, x, d):
         """bowed D samples from the end (model.py): the wave and its inverted reflection; self.vel the velocity there"""
         j = self.i - d
+        if j < 0 and not self.lap:               # the first lap: nothing there yet
+            self.vel = F(0.0)
+            return self.tick(x)
         if j < 0:
             j = j + self.n
-        self.vel = self.buf[self.i] - self.buf[j]
+        self.vel = (self.buf[self.i] if self.lap else F(0.0)) - self.buf[j]
         self.buf[j] = sat(self.buf[j] - x)
         return self.tick(x)
 
     def tick(self, x):
-        out = self.buf[self.i]
+        out = self.buf[self.i] if self.lap else F(0.0)
         self.lp = fl(self.lp + self.bright * (out - self.lp))
         v = self.lp * self.loss
         y = self.ap * (v - self.apy) + self.apx
@@ -184,7 +188,9 @@ class Guide:
         z = self.st * (self.apy - self.sy) + self.sx
         self.sx, self.sy = self.apy, fl(z)
         self.buf[self.i] = sat(self.sy + x)
-        self.i = self.i + 1 if self.i + 1 < self.n else 0
+        self.i += 1
+        if self.i == self.n:
+            self.i, self.lap = 0, True
         return out
 
 
