@@ -461,3 +461,15 @@ and its estimate against its cost (lsoak now prints each block past the line), t
 | report 53 Q2 (`jaudit.py`) | answered | Q-R-34's audit script was session scratch and is not kept; it rendered one hit per panel on `live.Voice` at the default PROBE, which explains MEM outside HAT and the PROBE-gated controls; HAT's MEM on the first hit it should have seen: a slip of that audit, now held by `test_junction_inert` |
 | 0.62-t7's gate (R.STRT PLAY coupled: never armed) | fixed in the harness (wip/t8 92d5abf5, 488a14cb, 7b04ec1d) | the link's boot now waits for the DSP identity: a scene that preset smp_dir_ok before it had it undone (`Coupled.wait_booted`, R.STRT and THRES only: FLEX-lag's timeline breaks with it); the runner's test pool kept over the identity words; R.STRT presses PLAY once the ColdFire reads armed (+7 periods on t7, the scene's fixed 6 had been t6's). No firmware fault; `DSP_ID = False` compiles again |
 | HEADROOM 1-F (the budget's admission replayed) | recorded (wip/headroom-1f, RESULTS.md) | stealing held voices (D1) sounds 96-99.5 % of hostile strikes; the fade must free its room at once (asked of the auditor, 06:40 firing) |
+
+## Report 54 (2026-12-21, HEADROOM 1-F checked; the steal's ending)
+
+| item | decision | why / where |
+|---|---|---|
+| note 1, carry (a voice the budget keeps sounding priced at 0 where today's guard left it out) | **taken** | `headroom_admit_sim.py` default; the soak's held row 9 -> 16 blocks over the line; RESULTS corrected ("no worse than today's" withdrawn: 9 against 3 on seed11) |
+| note 2, recorded (strike priced at its own block's cost) | **taken** as `--recorded` | the DSP cannot know it at the trig; stage 2 prices strikes per F25 |
+| note 3 / Q2 (does a refused trig end the earlier note?) | **answered: no** | stage 2's design: the earlier note keeps sounding (budget.md); the replay now models that (released-only then 151 blocks over on the soak) |
+| point 3 of step 1 ("the fade's cost is the crux") | **withdrawn** | today's steal frees at once (`fade_lasts`); fade 8 modelled nothing built |
+| Q1 / section 4 (a real fade only when the clock has room) | **taken into stage 2's design** (budget.md) | moves no note and no block over the line in the replay; build with stage 2's admission; the auditor attacks it in report 45's scene |
+| Q3 (FLEX-lag silent with the boot wait) | investigating | `smp_hi` 0 in the harness: the boot's `smp_load` leaves `smp_dir_ok` 0; a probe with it set after the boot is running |
+| section 5, the pool's identity words from the tree, not the image | noted | F104.1's gap stays open: no step asks a DSP booted from the file itself |

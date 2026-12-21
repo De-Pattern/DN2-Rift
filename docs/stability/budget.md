@@ -148,12 +148,20 @@ keeps the owner's chord whole at K 2 (v0.56: out 32 blocks at the drums' first h
 at K 3. Before it goes on by default: the auditor's per-machine scene (F23) and the full gate.
 
 Admission (next), changed from the first text:
-- **Victims:** released and silent (quiet count past 64) first, then released; a held voice only if the owner says
-  so (his D1). FX slots never.
+- **Victims:** released and silent (quiet count past 64) first, then released, then held (the owner's D1,
+  2026-12-19: yes). FX slots never. (HEADROOM 1-F's replay: released only refuses a quarter to a third of the hostile
+  scenes' strikes and runs more blocks over the line than today's guard; with held voices 96-99.5 % sound.)
 - **Two passes (F24):** sum what the allowed victims would free; steal only if the strike then fits, and only as
   many as needed; otherwise nothing is stolen and the strike takes KEPT/DROPS.
 - **Costs (F25):** a strike at its slot's own last strike (`STRIKE[t]`, stamped), WORSTM only when there is none;
   sustained test under the peak ENTRY, strike-block test on this block's real entry + FIXED + RESERVE under HARD.
 - **Room (F22):** HARD less the strike's own uncertainty (machine worst minus its typical strike), not a share of P.
-- **Fade (A7.4):** 8 blocks from LASTS, or the voice's own release.
+- **Fade (A7.4; replaced 2026-12-21 by the Stability Auditor's report 54, section 4):** the admission sum counts the
+  victim as gone on the steal block (today's ending: `fade_lasts`, one block of a line from LASTS, ~90 instructions).
+  The victim keeps a fade count (2 blocks): at its turn in the walk, if the clock has room for its cost
+  (`now + cost <= HARD`), it runs once more scaled by the next step of a straight fade; without room it ends with
+  today's line and the count clears. A strike on its own slot clears the count. Never promised, so it moves no note
+  and no block over the line (replay: 4 steals in 10 still get a real fade at twelve times a pattern's density).
+  Attack before building: a released victim in the middle of the walk meets the clock before the voices behind it.
+- **A refused trig** leaves the track's earlier note sounding (its cost stays in the sum).
 - **OFF:** no admission (A7.3).
