@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-21T19:10:48+00:00",
+ "updated": "2026-12-21T19:13:00+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t9, source 2f3d914).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "SAMP kept across sample machines (ColdFire): MACHINE SEL from ONESHOT to the next sample machine keeps ",
     "FUNC + turn (ColdFire): FUNC + turn: PERC's first control keeps stock's octave jumps; other controls of"
    ],
-   "log_written": "14:10"
+   "log_written": "14:12"
   }
  ]
 }
