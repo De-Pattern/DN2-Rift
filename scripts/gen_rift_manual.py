@@ -1153,7 +1153,7 @@ VERSIONS = [
     ("0.12", "PATCHING", ["LIGATURE: patch it yourself. Page 1 shows the wiring as tiles and cables; YES opens EDIT.",
                           "Each project keeps 128 wirings; PATCH (1..128) picks one, p-lockable. They start as the old patches, so earlier LIGATURE tracks sound the same.",
                           "Pages 2-4: each knob named for its block's setting (1RISE, 3CUT ...)."]),
-    ("0.11", "VOICEKEEP", ["Held notes keep the CPU: on a busy track a melody's or a re-struck note's tail is dropped before a held chord's notes (dreamsaremaps)."]),
+    ("0.11", "VOICEKEEP", ["Held notes keep the CPU: on a busy track a melody's or a re-struck note's tail is dropped before a held chord's notes."]),
     ("0.10", "DIGIDRUM", ["DIGIDRUM: six Syntakt-style digital drum voices, the TYPE p-lockable per trig.",
                           "A v0.8 RESONATOR track never re-saved in v0.9 opens as DIGIDRUM, with odd settings."]),
     ("0.9", "LINE", ["LINE, the new screen for every RIFT machine.", "Values show the Syntakt way.", "LIGATURE is in MACHINE SEL.",
