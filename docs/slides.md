@@ -273,7 +273,7 @@ reached." Until v0.65 a slide with no SLEN lock lasted one step.
   pattern's, per track: the track's). No other trig on the track: the whole length (the trig
   itself, next time round). Steps, at the track's scale and the tempo, as SLEN's lengths; micro
   timing and conditions are not counted (a trig that will not play still ends the slide).
-- **Chained trigless trigs** (InductiveOne's "neuro bass" automation): each slides to the next.
+- **Chained trigless trigs** (a tester's bass automation): each slides to the next.
 - **The explicit lengths stay** (1/8 .. 64; their stored values 0..14 unchanged), so a project's
   SLEN locks play as they did. A project whose slides had no SLEN lock now slides to the next
   trig instead of one step.

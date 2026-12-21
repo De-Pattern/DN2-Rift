@@ -65,7 +65,7 @@ Every flash, every version:
 | v0.14 | 2026-11-21 | MONTUNE: FLEX takes of MAIN and IN +12 dB on playback, MON on the RECORDER, MICROTUNING (11 factory tunings, USER 1..8, per track, saved with the project) | `builds/v0.14-MONTUNE/` | yes |
 | v0.13 | 2026-11-20 | PARITY with the DN2 mk2 mod: EDIT SLICE POINTS (live edits, played slice selected, zoom to 128 frames, zero-crossing snap), FUNC + E in CREATE SLICE GRID, ALLOCATE SLICE NO keeps RANDOM's locks, FLEX takes of a track +24 dB, a FLEX save never normalises | `builds/v0.13-PARITY/` | yes |
 | v0.12 | 2026-11-20 | LIGATURE's PATCH screen: the wiring on page 1 as a grid with cables, EDIT on YES (block, type, inputs, amounts, output), the BLOCK view, knobs named by block; 128 wirings kept per project | `builds/v0.12-PATCHING/` | yes |
-| v0.11 | 2026-11-19 | Held voices keep the DSP's time: a melody's or a re-struck note's tail is dropped before a held chord (dreamsaremaps) | `builds/v0.11-VOICEKEEP/` | yes |
+| v0.11 | 2026-11-19 | Held voices keep the DSP's time: a melody's or a re-struck note's tail is dropped before a held chord | `builds/v0.11-VOICEKEEP/` | yes |
 | v0.10 | 2026-11-19 | DIGIDRUM, digital drums after the Syntakt's (BD Modern, SD Basic, SD Vintage, CP Vintage, CY Alloy, PC Carbon), TYPE p-lockable per trig, page 2 OVER / EQ / tremolo / base-width filter / LEV | `builds/v0.10-DIGIDRUM/` | yes |
 | v0.9 | 2026-11-19 | LINE, the new screens on every RIFT machine (thin lines, a moving icon per control, values the Syntakt way, p-locks highlighted); LIGATURE in MACHINE SEL; RESONATOR removed; the manual (MANUAL on the patcher) | `builds/v0.9-LINE/` | yes |
 | v0.8 | 2026-11-18 | RESONATOR returns (the DN2 mk2 mod's Rings-style modal resonator, as a RIFT machine: TUNE LEV STRC BRIT / DAMP POS EXCT HIT) | `builds/v0.8-RESONATOR/` | yes |
@@ -819,8 +819,8 @@ Every flash, every version:
 **Changes**
 
 - **RUBBER pulled** (owner, 2026-11-26, from the Discord reports: voices going quiet, crackle on FM Tone, drop-outs in an empty project). `glass/coldfire.py` `ON = False`: no GLASS chunk, no guard, no walk slot; a saved RUBBER sound loads as Multi-Mode. Unit test `test_rubber_pulled`; the runner's glass step checks FASCIA's output with RUBBER gone. Its code is kept for a slimmed return.
-- **The sample machines' time guard as RIFT's machines'** (lumbre, franny: sample voices dropping out with time free). Expected cost = last block's x 1.25; `SMP_FLOOR` 64,000 only on the block that triggers the voice (a retrigger renders twice). Measured: ONESHOT/REPITCH/SLICE about 30,000, STRETCH 12,000.
-- **SMEAR** (franny: cut-outs after 30 to 50 s): its sampler glue (`SMEAR_GLUE` 6,000) is never stopped by the left-out-twice rule, the render guard's floor is `SMR_FLOOR` 74,000 on a trigger block (GRN measured at 70,438), and a skip sets SKIPMASK (QA `qa/v0.27-smear-guard`, ported by hand; `docs/qa/TAKEN-v0.28.md`).
+- **The sample machines' time guard as RIFT's machines'** (two testers' reports: sample voices dropping out with time free). Expected cost = last block's x 1.25; `SMP_FLOOR` 64,000 only on the block that triggers the voice (a retrigger renders twice). Measured: ONESHOT/REPITCH/SLICE about 30,000, STRETCH 12,000.
+- **SMEAR** (a tester: cut-outs after 30 to 50 s): its sampler glue (`SMEAR_GLUE` 6,000) is never stopped by the left-out-twice rule, the render guard's floor is `SMR_FLOOR` 74,000 on a trigger block (GRN measured at 70,438), and a skip sets SKIPMASK (QA `qa/v0.27-smear-guard`, ported by hand; `docs/qa/TAKEN-v0.28.md`).
 - **CONTOUR**: its expectation by pitch (`CTR_PEAK` 88,000, `CTR_MID` 48,000) on every block while FDBK is up, so FDBK raised mid-note is covered (QA).
 - **The master plate**: `mverb.program.FAST` (registers for the write index, `sample_fast`), bit-exact with the kept loop (`FAST = False`, `test_the_kept_loop_still_matches`): 43,263 -> 28,581 cycles a block. Tail shortened (owner: `GDEC_SPAN` 0.87, `GDEC_MAX` 0.97; DEC 127 about 42 s -> 32 s).
 - **DIGIDRUM**: O1..O4 and the LFO destination names follow TYPE (`dgd_own_long`); gate step `digidrum` checks them on CP VINTAGE.
@@ -1340,7 +1340,7 @@ code regenerated here)
 - **EDIT SLICE POINTS** (the mod's v0.62, impbox): edits play 0.2 s after the knobs rest (no YES);
   a played slice is selected; ZOOM to a 128-frame view drawn from the sample's own frames (read
   from the +Drive); FUNC + START / END snaps to the nearest zero crossing (`slice.c`, `link.c`).
-- **CREATE SLICE GRID:** FUNC + E jumps SLICES 2 / 4 / 8 / 16 / 32 / 64 (Wolljamin; `slc_grid_jumps`).
+- **CREATE SLICE GRID:** FUNC + E jumps SLICES 2 / 4 / 8 / 16 / 32 / 64 (`slc_grid_jumps`).
 - **GRID's ALLOCATE SLICE:** NO exits keeping RANDOM's locks, as the DT2 (the mod's v0.60, impbox).
 - **FLEX level** (the mod's v0.63): a take of a track 24 dB louder (`TRK_HW_DB`, the owner's number:
   GAIN +24 made a take match its source by ear); GAIN 0 is what was +24.
@@ -1421,7 +1421,7 @@ code regenerated here)
 
 **Adds**
 
-- **Held voices keep the DSP's time** (dreamsaremaps, Discord 2026-11-19). The frame guard
+- **Held voices keep the DSP's time** (a tester's report, 2026-11-19). The frame guard
   renders our voices in ORDER and leaves out, then steals, the ones that do not fit. ORDER was
   newest first (v0.29), so a melody over a held chord, or a REUSE re-strike, took the time and the
   held notes were stolen. Now each slot's note-off (the frame's mask 36) marks it released until its
@@ -1470,7 +1470,7 @@ code regenerated here)
   DIGIDRUM's.
 - The voices are matched to the Syntakt by ear, not yet by measurement against recordings.
 - The CPU-limit voice drop (newest first) can take held notes on a busy track: see the
-  dreamsaremaps report in the work queue; not changed in this version.
+  tester's report in the work queue; not changed in this version.
 
 **Tests**
 

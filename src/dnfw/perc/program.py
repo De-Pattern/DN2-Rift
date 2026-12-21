@@ -82,7 +82,7 @@ RESTS_OFF = 0x3100
 # first blocks cost the most: DDRW's chord lost three of its four voices to the attack alone)
 STRIKES_OFF = 0x3140
 STEAL_STRIKES = 2
-# RIFT v0.11 (dreamsaremaps, Discord 2026-11-19: on a CPU-limited track a held chord lost its
+# RIFT v0.11 (a tester's report, 2026-11-19: on a CPU-limited track a held chord lost its
 # notes to a melody played over it, and to one of its own notes re-struck on REUSE): each slot's
 # note-off (the frame's mask 36, low half, bit u: OFF_WORD) sets its RELEASED word, its next
 # note clears it; a released voice's key gets RELEASED_BIAS, so every voice still held is

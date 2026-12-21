@@ -765,7 +765,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jlumbre,jhatk,pageslip,lateguard,l2stale,fcut,l2unready,warmflash,dspid,fformkill")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jbusy,jhatk,pageslip,lateguard,l2stale,fcut,l2unready,warmflash,dspid,fformkill")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -1059,8 +1059,8 @@ def main(argv=None):
                                 lambda: step_rcost(warm(), sound, machines)),
                                ("rprof", "RIFT v0.27 (a probe, not a gate step): every RIFT machine's cost a block, idle, struck and ringing",
                                 lambda: step_rprof(warm(), sound, machines)),
-                               ("jlumbre", "v0.61 (a tester's report; REVIEW-v0.61 T-B1): KICK and SNARE at his unit's entry and tail, a busy moment between: the SNARE's table is lowered by refused hits and every hit starts; control: seeds cleared, the SNARE never starts",
-                                lambda: step_jlumbre(warm(), sound, machines)),
+                               ("jbusy", "v0.61 (a tester's report; REVIEW-v0.61 T-B1): KICK and SNARE at his unit's entry and tail, a busy moment between: the SNARE's table is lowered by refused hits and every hit starts; control: seeds cleared, the SNARE never starts",
+                                lambda: step_jbusy(warm(), sound, machines)),
                                ("jhatk", "v0.62 (the auditor's F86): a JUNCTION HAT at ENTRY 150,000 and a CYMBAL at 130,000, K 1.28, TAIL 348,000, SAFE: every hit starts, the third and fourth on time; control: v0.61's record, the first hit only",
                                 lambda: step_jhatk(warm(), sound, machines)),
                                ("fformkill", "the auditor's F105 (the owner's t4 unit report: FASCIA silent after FORM): a heavy two-body patch whose strike fits at FORM 0 and not at 78: every note after FORM is back starts, SAFE and OFF; our part ends by P - TAIL",
@@ -1086,7 +1086,7 @@ def main(argv=None):
             gc.collect()
 
         if "slicestatic" in steps:
-            print("\nstep 3ss: SAMP onto an empty slot at a note (dreamsaremaps, v0.42)")
+            print("\nstep 3ss: SAMP onto an empty slot at a note (a tester's report, v0.42)")
             sss = step_slicestatic(warm(), sound, machines, a.blocks)
             results["3ss_slicestatic"] = {k: v for k, v in sss.items() if k != "runs"}
             show(sss)
@@ -2527,7 +2527,7 @@ def smp_exact(run) -> tuple[int, int, int]:
 
 
 def step_slicestatic(init, sound, machines, blocks) -> dict:
-    """dreamsaremaps (v0.42): a SLICE track playing; SAMP scrolled onto an EMPTY slot at the
+    """A tester's report (v0.42): a SLICE track playing; SAMP scrolled onto an EMPTY slot at the
     moment a trig plays -> a blast of static. Track 0 SLICE on SAMP 4 (BEAT, loaded), a note on
     block 1; at block K another note, with SAMP an empty slot (90) from block K - 1, K or K + 1.
     Also the same on ONESHOT. Every block's output must stay finite and no louder than the
@@ -7537,7 +7537,7 @@ def step_fformkill(init, sound, machines) -> dict:
     return {"ok": all(checks.values()), "checks": checks, "numbers": {k: {kk: v[kk] for kk in ("started", "of", "kills_total", "cost_max")} for k, v in out.items()}}
 
 
-def step_jlumbre(init, sound, machines) -> dict:
+def step_jbusy(init, sound, machines) -> dict:
     """v0.61 (a tester's report 2026-12-15: KICK and SNARE, the SNARE silent unless GUARD OFF; REVIEW-v0.61 T-B1). KICK
     on t0 and SNARE on t1, a hit each every 8 blocks, K 1, TAIL 310,000, SAFE. At ENTRY 185,000 and 199,000 (his FUNC
     line: ENT 199K), from block 30 to 46 the stock's part 240,000 (a busy moment), then back. A hit starts when 4 of
@@ -7591,8 +7591,8 @@ def step_jlumbre(init, sound, machines) -> dict:
         st = {h: rows[1][h:h + 6].count("h") >= 4 for h in hits[1]}
         before = [h for h in hits[1] if h < s0]
         after = [h for h in hits[1] if h >= s1]
-        print(f"    jlumbre {E0}: t0 {rows[0]}", flush=True)
-        print(f"    jlumbre {E0}: t1 {rows[1]}", flush=True)
+        print(f"    jbusy {E0}: t0 {rows[0]}", flush=True)
+        print(f"    jbusy {E0}: t1 {rows[1]}", flush=True)
         return rr["ok"], st, before, after
     checks = {}
     ok, st, before, after = run(185_000)
@@ -11449,7 +11449,7 @@ def step_fcost(init, sound, machines) -> dict:
 
 
 def step_fkeep(init, sound, machines, K: float = 1.0) -> dict:
-    """RIFT v0.11 (dreamsaremaps, 2026-11-19): two FASCIA notes struck and held (no note-off);
+    """RIFT v0.11 (a tester's report, 2026-11-19): two FASCIA notes struck and held (no note-off);
     then a melody, a note a block on the next track, each block's note-off ending the one
     before (its tail rings on), the clock moved as fstress's so time runs short. The held
     voices must be rendered before the melody's released tails, so they keep sounding to the

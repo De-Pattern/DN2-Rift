@@ -1851,7 +1851,7 @@ def skipped(p, t_word: int, cost: int, buffers: int, rests: int | None = None, r
         p.if_(10, "EQ", 13, skip_cut, kind="i")
     if JSEED_DOWN and STRIKE_EXPECT and trig is not None and walk:   # (the shared walk's copy only: JUNCTION's)
         # v0.61 (a tester's report 2026-12-16: KICK and SNARE, the snare silent on his unit unless GUARD OFF; the runner's
-        # jlumbre: at ENTRY 175,000-199,000 the SNARE never once struck, DROPS +1 a note). An unmeasured JUNCTION strike is
+        # jbusy: at ENTRY 175,000-199,000 the SNARE never once struck, DROPS +1 a note). An unmeasured JUNCTION strike is
         # asked its type's table (SNARE 76,000; it costs about 40,000), and a refused strike is never run, so nothing
         # measured it again: the table was a figure refusal could not lower (DN2 mk2's v1.06 lesson). A refused JUNCTION
         # strike (any block a JUNCTION voice is left out) leaves its slot a record of this TYPE tag at 1 cycle, unless one is there: the next note of the same

@@ -50,7 +50,7 @@ typedef unsigned char u8;
 #define LIB_SECTOR_C 0x700000u
 #define LIB_MAGIC 0x444E324Cu                                       /* 'DN2L' */
 #define LIB_VERSION 1u
-/* v0.45 (spacem0nkey: "maxed out the amount despite having 18gb of memory left"): 16,384
+/* v0.45 (a tester: the pool read as full with space left): 16,384
  * entries. The first 2,048 stay where every build keeps them (LIB_INDEX); 2,048..16,383 are
  * the extension, LIB_X_AT: a header ('DN2X', version, capacity, its check) and then 1,792
  * sectors of entries, below the library between the per-project lists (pools.c, to
