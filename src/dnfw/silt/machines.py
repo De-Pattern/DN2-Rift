@@ -112,7 +112,9 @@ SHOW_INERT = True
 # in every MODE once other knobs move (up to 0.45 of full scale), QUAL in MASS, MASS-8 and SWARM, POS on SKIN under BOW,
 # and POS on FLUID under BOW in SWARM. Marked "--" only where every panel tried renders bit-identical:)
 INERT = {(md, "SILT", g): ("QUAL",) for md in ("SOLO",) for g in CHOICES["GEST"]}   # SILT material, MODE SOLO: QUAL
-INERT.update({(md, "FLUID", "BOW"): ("POS",) for md in ("SOLO", "MASS", "MASS-8")})  # FLUID bowed: no strike point
+# 2026-12-21 (the Stability Auditor's F107, report 53): FLUID's bubbles take their harmonic from POS whatever the GEST
+# (live.py: kh = 1 + int(powf(uu, 0.5 + pos * 1.5) * ...)); with DENS and ROUGH up POS changes the sound by 0.21 of full
+# scale under BOW. No longer marked (test_silt_inert: test_fluid_bow_pos_is_live)
 
 
 def inert_masks() -> list[int]:

@@ -24,11 +24,17 @@ def _render(panel: dict) -> np.ndarray:
 
 
 def _panels(seed: int) -> list[dict]:
+    """the default panel, the busy FLUID one by name (DENS and ROUGH at the top: the Stability Auditor's F107), and five
+    seeded panels whose every knob is drawn from (its bottom, its top, anywhere): a "--" that holds only on the middle of
+    a knob's range fails here (F107: POS on FLUID BOW, missed by evenly drawn panels)"""
     rnd = random.Random(seed)
-    out = [{}]
+    out = [{}, {"DENS": 127, "ROUGH": 127}]
+
+    def draw(c):
+        top = len(S.CHOICES[c]) - 1 if c in S.CHOICES else 127
+        return rnd.choice((0, top, rnd.randrange(top + 1)))
     for _ in range(5):
-        out.append({c: (rnd.randrange(len(S.CHOICES[c])) if c in S.CHOICES else rnd.randrange(128))
-                    for c in S.CONTROLS if c not in KEYS})
+        out.append({c: draw(c) for c in S.CONTROLS if c not in KEYS})
     return out
 
 
@@ -62,3 +68,11 @@ def test_a_dash_changes_nothing(mode, mat, gest, ctl):
         rs = [_render({**base, "MODE": mode, "MAT": mat, "GEST": gest, ctl: v}) for v in vals]
         d = max(float(np.max(np.abs(r - rs[0]))) for r in rs)
         assert d == 0.0, f"{ctl} on MODE {mode}, MAT {mat}, GEST {gest} (panel {k}: {base}) changes the sound by {d}"
+
+
+def test_fluid_bow_pos_is_live():
+    """(F107) POS acts on FLUID under BOW once DENS and ROUGH are up: it must never be marked "--" there again"""
+    base = {"MODE": "SOLO", "MAT": "FLUID", "GEST": "BOW", "DENS": 127, "ROUGH": 127}
+    d = float(np.max(np.abs(_render({**base, "POS": 0}) - _render({**base, "POS": 127}))))
+    assert d > 0.01, d
+    assert not [c for c in CELLS if c[1] == "FLUID" and c[3] == "POS"]
