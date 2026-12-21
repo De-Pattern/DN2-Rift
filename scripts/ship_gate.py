@@ -3381,17 +3381,32 @@ def main() -> int:
                         # 2026-12-21 (F108, report 53; test_junction_inert): the marks follow junction.machines.INERT
                         # (Q-R-34's: INERT_Q34). Every page of HAT and CYMBAL, SYN held: a marked control's value "--", every
                         # other a value; HAT's NETWORK page's choice boxes as KICK's, but for its marks
-                        def page_ok(tag, ty, pk):
-                            k = find(tag, pk)
-                            if k is None:
+                        def pages_of(tag):                 # shot -> page: by title against p1.. (p0 is taken in another state
+                            got = {}                       # and matches none); the one shot left is the page left
+                            for pk in range(1, npg):
+                                k = find(tag, pk)
+                                if k is not None:
+                                    got[k] = pk
+                            left_k = [k for k in range(npg) if k not in got]
+                            left_p = [pk for pk in range(npg) if pk not in got.values()]
+                            if len(left_k) == 1 and len(left_p) == 1:
+                                got[left_k[0]] = left_p[0]
+                            return got if len(got) == npg else None
+
+                        def page_ok(tag, ty):
+                            got = pages_of(tag)
+                            if got is None:
                                 return False
-                            marks = [pg[c][1] for c in (*FSg.INERT.get(ty, ()), *FSg.INERT_ALL) if pg[c][0] == pk]
-                            return all(is_dash(labs(shots[f"{tag}v{k}"], i)) == (i in marks) for i in range(8))
+                            for k, pk in got.items():
+                                marks = [pg[c][1] for c in (*FSg.INERT.get(ty, ()), *FSg.INERT_ALL) if pg[c][0] == pk]
+                                if not all(is_dash(labs(shots[f"{tag}v{k}"], i)) == (i in marks) for i in range(8)):
+                                    return False
+                            return True
                         dead3 = [pg[c][1] for c in FSg.INERT.get("HAT", ()) if pg[c][0] == 3]
                         ok_h3 = h3 is not None and all((box(shots[f"h{h3}"], i) == box(shots["p3"], i)).all()
                                                        for i in range(8) if i not in dead3)
-                        ok_y = all(page_ok("y", "CYMBAL", k) for k in range(npg))
-                        ok_h = all(page_ok("h", "HAT", k) for k in range(npg))
+                        ok_y = page_ok("y", "CYMBAL")
+                        ok_h = page_ok("h", "HAT")
                         marks_s = ", ".join(f"{ty} {c}" for ty, cs in FSg.INERT.items() for c in cs) or "none"
                         facts["Q-R-34 / F108: HAT's NETWORK page: its choice boxes as KICK's" + (" but its marks" if dead3 else "")] = ok_h3
                         facts[f"... SYN held, every page of CYMBAL: '--' on its marks ({marks_s}), a value everywhere else"] = ok_y
