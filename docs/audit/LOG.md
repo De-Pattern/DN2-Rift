@@ -20,6 +20,12 @@ in its LOG row.
    independently. As each lands in RIFT, note in the report how RIFT's approach compares with DN2 mk2's (what was
    built, how long the soak, what it caught, the cost in cycles and DSP room) so QA's comparison has RIFT's side.
 
+## 2026-12-21
+
+| time (ET) | commit | what | why | what it changes |
+|---|---|---|---|---|
+| 06:24 on | this one | **A pass started** (a firing at 06:23 ET, the minute `02acb873` landed on `wip/headroom-1f`; no message text). The last row was "stopped": no overlap. To check: `f0d7acc8`, `817247a0`, `92d5abf5`, `a41c0d1d`, `488a14cb`, `7b04ec1d` on `wip/t8`; `3aaaf85a`, `44a117c5`, `1c50d766`, `9abae5b4`, `02acb873` on `wip/headroom-1f` (HEADROOM 1-F step 1: the budget's admission replayed). This row is replaced by the pass's own row when it stops | the scheduled task | the LOG only |
+
 ## 2026-12-20
 
 | time (ET) | commit | what | why | what it changes |
