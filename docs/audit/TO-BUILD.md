@@ -2,6 +2,35 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-21 00:20 ET (a firing at 23:45 ET, the minute `a8bf1c74` landed): FIRST PUSH, before t8's gate: F107, the POS "--" on FLUID under BOW is wrong (my report 51 said it held: corrected)
+
+Tip `a8bf1c74` (`wip/t8`). Model only (SILT's live model); the guard plays no part. No unit risk. The rest of the
+pass (the `0717ff42` check on the runner) follows in the fifty-third report.
+
+**F107 (function, the display; 0 bytes of DSP code).** `70150431` keeps POS marked "--" on MAT FLUID, GEST BOW in
+MODE SOLO, MASS and MASS-8. POS is live there whenever FLUID's bubble events fire: `live.py` line 811,
+`kh = 1 + int(powf(uu, 0.5 + pos * 1.5) * (1 + part * 6))` picks each bubble's harmonic from POS, whatever the
+GEST. The rate is `drate` (line 607: `0.5 + dens^2 * 30`, times melt and stress terms).
+
+| what | result |
+|---|---|
+| smallest case, the test's own note (60, velocity 100, 100 blocks, release at 70), MODE SOLO, everything else the default panel except **DENS 127, ROUGH 127**: POS 0 against 64 or 127 | differs by **0.21** of full scale |
+| the same, DENS swept (ROUGH 127) | 0 to 96: the same bit for bit; 112: 0.207; 127: 0.210 |
+| the same, ROUGH swept (DENS 127) | 0, 8: the same; 16: 0.108; 32 and up: 0.207 |
+| MODE MASS-8: DENS 127, ROUGH 127, MORPH 8 and up | 0.12 to 0.13 |
+| 30 seeded random panels a cell (`scripts/audit_silt_inert_wide.py`: knobs at 0 or 127 a third of the time each, random note, velocity, hold, a second trig) | POS changes the sound on 6 of 30 (SOLO, largest 0.73), 4 of 30 (MASS, 0.10), 6 of 30 (MASS-8, 0.58) |
+| QUAL on MAT SILT, MODE SOLO, all ten GEST, the same 30 panels | the same bit for bit on all 300; and on the default panel held 1,500 blocks (2 s) |
+| POS on the default panel held 1,500 blocks | the same (no bubble fired in 2 s) |
+
+- **Why `test_silt_inert` passed:** its five panels a cell draw each knob evenly from 0 to 127; DENS 112 and up
+  with ROUGH 16 and up is about one panel in nine, and none of its fifteen landed there.
+- **My error:** report 51 said POS "held" on FLUID under BOW, on three panels. That was too few. Withdrawn.
+- **Fix:** drop the `INERT.update(... "FLUID", "BOW" ...)` line (QUAL on the SILT material at MODE SOLO stays:
+  it held on everything I tried). ColdFire table only; `siltinert` already checks QUAL alone.
+- **The scene that holds it:** in `test_silt_inert._panels`, draw each knob from (0, 127, random) so the corners
+  are reached, and add the panel `{"DENS": 127, "ROUGH": 127}` by name. With POS still marked that test fails.
+- Data: `docs/audit/data/r53_silt_wide_rows.txt`, `r53_silt_long_rows.txt`, `r53_silt_pos_reduction.txt`.
+
 ## 2026-12-20 evening (a firing at 18:10 ET, a minute after `ae3f8123`; no message): the fifty-first report: `c9a507fd` checked; F105 (the owner's FASCIA voice dead after FORM, reproduced with the clock scaled); F106 (t8's "--" on SILT's QUAL and DIST)
 
 Tip `ae3f8123`. The GUARD setting is on every row. No unit risk.

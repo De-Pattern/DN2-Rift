@@ -1,0 +1,21 @@
+13 marked cells, 30 random panels each (seed 53)
+MODE MASS   MAT FLUID GEST BOW    POS : CHANGES on 4 of 30 panels (largest 0.097640) (largest peak 0.515)
+      panel 2: difference 0.068350, note 72.0, vel 100, hold 3, second trig at 8: {'PART': 121, 'TENS': 78, 'MASS': 0, 'COHE': 9, 'VISC': 0, 'GRAIN': 81, 'DENS': 127, 'BODY': 0, 'PRESS': 44, 'SPEED': 0, 'POS': 0, 'ROSIN': 0, 'SCRAP': 0, 'SNAP': 0, 'AIR': 6, 'INST': 120, 'SPREAD': 127, 'VOICES': 19, 'DRIFT': 0, 'VIBR': 127, 'GLISS': 11, 'FORM': 0, 'ROUGH': 127, 'MORPH': 0, 'DIST': 2, 'LOOP': 2, 'SHAPE': 3, 'TUNE': 1, 'QUAL': 1}
+      panel 5: difference 0.014085, note 72.0, vel 127, hold 1, second trig at 6: {'PART': 110, 'TENS': 127, 'MASS': 127, 'COHE': 0, 'VISC': 0, 'GRAIN': 0, 'DENS': 127, 'BODY': 40, 'PRESS': 0, 'SPEED': 0, 'POS': 0, 'ROSIN': 127, 'SCRAP': 99, 'SNAP': 0, 'AIR': 0, 'INST': 127, 'SPREAD': 68, 'VOICES': 0, 'DRIFT': 79, 'VIBR': 127, 'GLISS': 0, 'FORM': 127, 'ROUGH': 113, 'MORPH': 0, 'DIST': 2, 'LOOP': 0, 'SHAPE': 2, 'TUNE': 3, 'QUAL': 2}
+MODE MASS-8 MAT FLUID GEST BOW    POS : CHANGES on 6 of 30 panels (largest 0.579899) (largest peak 0.384)
+      panel 0: difference 0.454783, note 36.0, vel 100, hold 70, second trig at 2: {'PART': 116, 'TENS': 127, 'MASS': 0, 'COHE': 117, 'VISC': 45, 'GRAIN': 127, 'DENS': 127, 'BODY': 45, 'PRESS': 127, 'SPEED': 12, 'POS': 0, 'ROSIN': 0, 'SCRAP': 125, 'SNAP': 0, 'AIR': 0, 'INST': 0, 'SPREAD': 0, 'VOICES': 19, 'DRIFT': 52, 'VIBR': 0, 'GLISS': 0, 'FORM': 0, 'ROUGH': 127, 'MORPH': 127, 'DIST': 1, 'LOOP': 1, 'SHAPE': 2, 'TUNE': 2, 'QUAL': 2}
+      panel 8: difference 0.094641, note 36.0, vel 127, hold 70, second trig at 36: {'PART': 127, 'TENS': 0, 'MASS': 108, 'COHE': 1, 'VISC': 127, 'GRAIN': 0, 'DENS': 127, 'BODY': 0, 'PRESS': 127, 'SPEED': 44, 'POS': 73, 'ROSIN': 1, 'SCRAP': 127, 'SNAP': 0, 'AIR': 127, 'INST': 127, 'SPREAD': 127, 'VOICES': 0, 'DRIFT': 0, 'VIBR': 86, 'GLISS': 0, 'FORM': 24, 'ROUGH': 127, 'MORPH': 127, 'DIST': 3, 'LOOP': 0, 'SHAPE': 2, 'TUNE': 2, 'QUAL': 2}
+MODE SOLO   MAT FLUID GEST BOW    POS : CHANGES on 6 of 30 panels (largest 0.728304) (largest peak 0.386)
+      panel 1: difference 0.728304, note 96.0, vel 127, hold 20, second trig at 25: {'PART': 127, 'TENS': 97, 'MASS': 0, 'COHE': 93, 'VISC': 127, 'GRAIN': 127, 'DENS': 127, 'BODY': 0, 'PRESS': 127, 'SPEED': 127, 'POS': 127, 'ROSIN': 37, 'SCRAP': 0, 'SNAP': 0, 'AIR': 119, 'INST': 0, 'SPREAD': 0, 'VOICES': 0, 'DRIFT': 0, 'VIBR': 0, 'GLISS': 127, 'FORM': 127, 'ROUGH': 127, 'MORPH': 0, 'DIST': 1, 'LOOP': 3, 'SHAPE': 2, 'TUNE': 1, 'QUAL': 1}
+      panel 4: difference 0.151627, note 96.0, vel 1, hold 1, second trig at 6: {'PART': 127, 'TENS': 127, 'MASS': 0, 'COHE': 15, 'VISC': 127, 'GRAIN': 0, 'DENS': 127, 'BODY': 127, 'PRESS': 118, 'SPEED': 127, 'POS': 127, 'ROSIN': 0, 'SCRAP': 0, 'SNAP': 127, 'AIR': 98, 'INST': 0, 'SPREAD': 127, 'VOICES': 0, 'DRIFT': 127, 'VIBR': 127, 'GLISS': 0, 'FORM': 0, 'ROUGH': 0, 'MORPH': 0, 'DIST': 2, 'LOOP': 1, 'SHAPE': 2, 'TUNE': 2, 'QUAL': 2}
+MODE SOLO   MAT SILT  GEST BOW    QUAL: the same on every panel (largest peak 0.176)
+MODE SOLO   MAT SILT  GEST FRACT  QUAL: the same on every panel (largest peak 0.430)
+MODE SOLO   MAT SILT  GEST GLISS  QUAL: the same on every panel (largest peak 0.046)
+MODE SOLO   MAT SILT  GEST LEGNO  QUAL: the same on every panel (largest peak 0.282)
+MODE SOLO   MAT SILT  GEST QUAKE  QUAL: the same on every panel (largest peak 0.157)
+MODE SOLO   MAT SILT  GEST SCRAPE QUAL: the same on every panel (largest peak 0.141)
+MODE SOLO   MAT SILT  GEST SPICC  QUAL: the same on every panel (largest peak 0.199)
+MODE SOLO   MAT SILT  GEST STACC  QUAL: the same on every panel (largest peak 0.068)
+MODE SOLO   MAT SILT  GEST SWELL  QUAL: the same on every panel (largest peak 0.086)
+MODE SOLO   MAT SILT  GEST TREMO  QUAL: the same on every panel (largest peak 0.112)
+wrong marks: 16
