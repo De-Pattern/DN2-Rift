@@ -151,3 +151,30 @@ Corrected reading:
    forecast. A pattern-density trace is the next input.
 4. The ending: keep today's line, and (report 54, section 4, taken into stage 2's design) let a stolen voice run
    on under a real fade only on a block whose clock has room for it.
+
+## 2026-12-21 · 1-F: a pattern's density (`headroom_pattern.py`), and the sum held on every block
+
+Report 54 asked for a trace at a player's density. `scripts/headroom_pattern.py` writes a looping 16-step pattern of
+16ths at 120 BPM for lsoak's `LSOAK_REPLAY`, each step's trigs on the same block (every strike at once), notes let go
+half a step later, each machine at its defaults; LSOAK_UNIT=1, GUARD SAFE, K 1.28, 3,000 blocks (one bar, 2 s).
+Both runs: every block returns, every sample finite, nothing wiped, the coda heard; one block past the line each
+(worst 337,048 and 370,660: F90's kind).
+
+| scene | strikes | today: skipped voice-blocks / kills / over | budget + held: sounded / over (carry) | + `--sustain`: sounded / stolen at a strike / stolen on a block past HARD / over |
+|---|---|---|---|---|
+| busy: 8 RIFT tracks (2 FASCIA, 2 JUNCTION, SILT, SPALL, STRATA, CONTOUR), 64 strikes/s | 128 | 5,607 / 18 / 1 | 124 / **655** | 124 / 21 / 72 / **0** |
+| 12 RIFT tracks (3 FASCIA, 4 JUNCTION, SILT, SPALL, STRATA, CONTOUR, ORGAN), 96 strikes/s | 192 | 10,516 / 24 / 1 | 187 / **1,754** | 187 / 16 / 147 / **0** |
+| lsoak seed 1 (790/s) | 526 | | 452 / 16 | 452 / 280 / 116 / 1 |
+| hostile seed11 | 100 | | 96 / 9 | 96 / 26 / 22 / 0 |
+
+Reading:
+1. At a pattern's density the problem is not the strike, it is the voices still ringing: with eight default sounds
+   decaying side by side at the unit's stock load the sum does not fit on most blocks, and today's guard thins voices
+   block by block (1.9 to 3.5 skipped voice-blocks a block). That thinning is the Q-R-13 fades.
+2. **Stage 2 therefore needs the sum held on every block, not only at the strike** (`--sustain`): past HARD, the
+   oldest voices end (released first, then held: D1) until the block fits. With it, no block passes the line on any
+   trace, every note the strike-time admission sounded still sounds, and the cost is voices ended early under the
+   steal's line instead of voices thinned: 72 in the busy bar.
+3. Caveats: the replay has no natural voice end (a voice ends here only when stolen), so its sustained steals may
+   overcount voices that would have gone quiet anyway; a ringing voice's cost is its last measured one. The DSP
+   build is the measure.

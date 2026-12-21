@@ -45,7 +45,8 @@ def pct(xs, q):
     return xs[min(len(xs) - 1, int(q * (len(xs) - 1) + 0.5))] if xs else 0
 
 
-def replay(tr: dict, fade: int, margin: int, held_ok: bool, carry: bool = True, recorded: bool = False) -> dict:
+def replay(tr: dict, fade: int, margin: int, held_ok: bool, carry: bool = True, recorded: bool = False,
+           sustain: bool = False) -> dict:
     P = tr["P"]
     blocks = tr["blocks"]
     for b in blocks:                                # a slot's cost word is its LAST cost: only the RIFT tracks that ran
@@ -137,6 +138,23 @@ def replay(tr: dict, fade: int, margin: int, held_ok: bool, carry: bool = True, 
             held[t] = b.get("i", 0)
             released.discard(t)
         end = b["end"] + sum(cost_of(t) - b["run"][t] for t in range(16)) + extra.pop("now", 0)
+        if sustain and end >= P - b["tail"] - P // 16 - margin:
+            # (2026-12-21, the pattern traces) the sum held on every block, not only the strike's: past HARD, the oldest
+            # voices go (released first, then held if allowed) until the block's end is under it again
+            order = sorted((u for u in held if u not in gone and cost_of(u) > quiet),
+                           key=lambda u: (u not in released, held[u]))
+            if not held_ok:
+                order = [u for u in order if u in released]
+            for u in order:
+                if end < P - b["tail"] - P // 16 - margin:
+                    break
+                end -= cost_of(u) - quiet
+                out["stolen_sustain"] = out.get("stolen_sustain", 0) + 1
+                gone[u] = 0
+                kept_old.pop(u, None)
+                held.pop(u, None)
+                released.discard(u)
+        out["carried"] = out.get("carried", 0) + (end >= LINE and b["end"] + extra.get("now", 0) < LINE)
         worst_end = max(worst_end, end)
         out["over_line"] += end >= LINE
         for u in list(gone):
@@ -170,6 +188,7 @@ def main() -> int:
     ap.add_argument("--margin", type=int, default=0)
     ap.add_argument("--no-held", action="store_true")
     ap.add_argument("--no-carry", action="store_true", help="v1's pricing: a voice today's guard left out costs 0 (report 54, note 1)")
+    ap.add_argument("--sustain", action="store_true", help="steal on any block past HARD, not only at a strike")
     ap.add_argument("--recorded", action="store_true", help="a strike priced at its machine's dearest so far (report 54, note 2)")
     ap.add_argument("--json")
     a = ap.parse_args()
@@ -181,7 +200,7 @@ def main() -> int:
     for fade in sorted({0, a.fade}):
         for held_ok in ((False, True) if not a.no_held else (False,)):
             rows[f"budget fade {fade}{' +held' if held_ok else ''}"] = replay(tr, fade, a.margin, held_ok,
-                                                                              not a.no_carry, a.recorded)
+                                                                              not a.no_carry, a.recorded, a.sustain)
     ends = [b["end"] for b in tr["blocks"] if b["end"] < 0x80000000]
     print(f"trace: {len(tr['blocks'])} blocks, K {tr['K']}, seed {tr['seed']}, unit {tr['unit']}; ends median "
           f"{statistics.median(ends):.0f}, worst {max(ends)}; line {tr['line']}")
