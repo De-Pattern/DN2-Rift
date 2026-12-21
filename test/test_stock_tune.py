@@ -27,6 +27,7 @@ def test_tune_is_stocks_word_in_semitones(name):
     row = getattr(M, "OWN_SLOTS", M.SLOTS)["TUNE"]
     assert M.STOCK_TUNE and row[:2] == (238, 25) and "TUNE" not in M.NO_LFO
     assert M.default_words()["TUNE"] == FM.TUNE_ZERO
+    assert 238 not in M.UNUSED_RECORDS        # named, offered to the LFOs
     assert semis(name, 0x4000) == 0.0
     for n in range(-60, 61):                     # every semitone, so every octave, exactly
         assert semis(name, 0x4000 + 256 * n) == n
