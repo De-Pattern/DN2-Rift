@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-21T04:17:36+00:00",
+ "updated": "2026-12-21T04:19:44+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t7, source 675f9fd).",
  "gates": [
   {
    "label": "v0.62-t7 \u00b7 full gate (laptop)",
-   "done": 30,
+   "done": 31,
    "total": 75,
-   "frac": 0.4,
+   "frac": 0.413,
    "status": "running: sharc_memmap",
    "state": "run",
    "last": [
-    "the DSP not this firmware's after an update: RIFT's pages say POWER OFF AND ON, and only then (ColdFire",
     "LIGATURE out of the build: a project's LIGATURE track draws, pages and plays without a fault; MACHINE S",
     "JUNCTION: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): JUNCTION (on FASCIA's records",
-    "CONTOUR: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): CONTOUR (on FASCIA's records):"
+    "CONTOUR: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): CONTOUR (on FASCIA's records):",
+    "SPALL: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): SPALL (on FASCIA's records): MAC"
    ],
-   "log_written": "23:17"
+   "log_written": "23:18"
   }
  ]
 }
