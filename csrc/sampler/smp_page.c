@@ -2397,7 +2397,11 @@ static int set_draw(void *c)
     if (smp_fb_menu != 7)
         return 0;
     int g = jmp_guard <= 2u ? jmp_guard : 0, row = smp_set_row == 1;
+#ifdef MOD_VERSION
+    LABEL(c, 64, 57, "%s", "RIFT SETTINGS " MOD_VERSION);   /* 2026-12-21 (a tester: "can't find the RIFT version") */
+#else
     LABEL(c, 64, 57, "%s", "RIFT SETTINGS");
+#endif
     hline(c, 0, 127, 55, 0);
     /* RIFT v0.51: two rows, the GUARD and MASTER CLIP; the selected one's value boxed, its arrows shown */
     TEXT(c, FONT, 6, 43, 0, "%s", "GUARD");
