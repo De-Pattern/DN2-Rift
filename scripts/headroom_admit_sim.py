@@ -16,7 +16,12 @@ The model, stated so it can be argued with:
   every other track's last cost must fit HARD - ENTRY - FIXED (HARD = P - TAIL - P/16), ENTRY this block's own. If not,
   victims free room: released voices first, oldest first, then held ones (the owner's D1, 2026-12-19: yes), never the
   strike's own track; steal only if the strike then fits (F24), as few as needed; otherwise the strike is refused.
-- a stolen voice's fade: --fade N blocks during which it still costs its last cost (0: frees at once).
+- a stolen voice's fade: --fade N blocks during which it still costs its last cost (0: frees at once; today's steal is
+  0: guard.fade_lasts ends it with a one-block line from its last sample, report 54).
+- a refused trig leaves the track's earlier note sounding at its last cost (report 54 note 3; v1 ended it for free).
+- carry (default, report 54 note 1): a voice the budget keeps sounding costs, on a block today's guard left it out,
+  the last cost it ran at (the budget promises it plays every block). --no-carry: v1's 0.
+- --recorded (report 54 note 2): every strike priced at its machine's dearest strike so far.
 
 Counts per policy: RIFT strikes intended, sounded, refused, voices stolen, blocks predicted past HARD. Today's guard on
 the same blocks: strikes left out (SKIPMASK's bit on the strike's block or the next), KILLS, blocks past the line.
@@ -40,7 +45,7 @@ def pct(xs, q):
     return xs[min(len(xs) - 1, int(q * (len(xs) - 1) + 0.5))] if xs else 0
 
 
-def replay(tr: dict, fade: int, margin: int, held_ok: bool) -> dict:
+def replay(tr: dict, fade: int, margin: int, held_ok: bool, carry: bool = True, recorded: bool = False) -> dict:
     P = tr["P"]
     blocks = tr["blocks"]
     for b in blocks:                                # a slot's cost word is its LAST cost: only the RIFT tracks that ran
@@ -57,6 +62,8 @@ def replay(tr: dict, fade: int, margin: int, held_ok: bool) -> dict:
     worst_end = 0
     worst_strike = {}                               # machine -> its dearest strike seen so far (budget.md, item 1)
     extra = {}
+    last_ran = {}
+    kept_old = {}                                   # track -> the cost its earlier note keeps after a refused trig
     sounded_left = set()                            # voices the budget sounds that today's guard left out (their cost: the last word)
     LINE = tr["line"]
     for i, b in enumerate(blocks):
@@ -65,8 +72,16 @@ def replay(tr: dict, fade: int, margin: int, held_ok: bool) -> dict:
         room = HARD - b["entry"] - FIXED
         kinds = b["kinds"]
 
+        for t in range(16):
+            if b["run"][t]:
+                last_ran[t] = b["run"][t]
+
         def cost_of(t):
+            if t in kept_old and t not in gone:
+                return kept_old[t]
             c = b["run"][t] if t not in sounded_left else max(b["cost"][t], quiet)   # a voice the budget kept, today's left out
+            if carry and not c and t in held and t not in gone:   # (report 54, note 1) sounding under the budget: it plays
+                c = last_ran.get(t, 0)                            # every block, at the last cost it ran at
             if t in gone:
                 return c if gone[t] > 0 else min(quiet, c)
             return c
@@ -78,7 +93,7 @@ def replay(tr: dict, fade: int, margin: int, held_ok: bool) -> dict:
                 continue
             out["strikes"] += 1
             left = bool((b["skipmask"] | nxt["skipmask"]) >> t & 1)  # today's guard left it out: its cost here is not a strike's
-            own = max(b["run"][t], worst_strike.get(kind, 0)) if left else b["run"][t]
+            own = max(b["run"][t], worst_strike.get(kind, 0)) if (left or recorded) else b["run"][t]
             if not left:
                 worst_strike[kind] = max(worst_strike.get(kind, 0), b["run"][t])
             out["unmeasured"] = out.get("unmeasured", 0) + left
@@ -99,14 +114,19 @@ def replay(tr: dict, fade: int, margin: int, held_ok: bool) -> dict:
                     victims = []
             if need > 0 and not victims:
                 out["refused"] += 1
-                gone[t] = 0
-                held.pop(t, None)
-                released.discard(t)
+                if t in held and t not in gone and last_ran.get(t):   # (report 54, note 3) a refused trig leaves the
+                    kept_old[t] = last_ran[t]                         # track's earlier note sounding, at its last cost
+                else:
+                    gone[t] = 0
+                    held.pop(t, None)
+                    released.discard(t)
                 continue
+            kept_old.pop(t, None)
             for u in victims:
                 out["stolen"] += 1
                 out["stolen_held"] += u not in released
                 gone[u] = fade
+                kept_old.pop(u, None)
                 held.pop(u, None)
                 released.discard(u)
             out["sounded"] += 1
@@ -149,6 +169,8 @@ def main() -> int:
     ap.add_argument("--fade", type=int, default=8)
     ap.add_argument("--margin", type=int, default=0)
     ap.add_argument("--no-held", action="store_true")
+    ap.add_argument("--no-carry", action="store_true", help="v1's pricing: a voice today's guard left out costs 0 (report 54, note 1)")
+    ap.add_argument("--recorded", action="store_true", help="a strike priced at its machine's dearest so far (report 54, note 2)")
     ap.add_argument("--json")
     a = ap.parse_args()
     tr = json.loads(pathlib.Path(a.trace).read_text())
@@ -158,7 +180,8 @@ def main() -> int:
     rows = {"today's guard": today}
     for fade in sorted({0, a.fade}):
         for held_ok in ((False, True) if not a.no_held else (False,)):
-            rows[f"budget fade {fade}{' +held' if held_ok else ''}"] = replay(tr, fade, a.margin, held_ok)
+            rows[f"budget fade {fade}{' +held' if held_ok else ''}"] = replay(tr, fade, a.margin, held_ok,
+                                                                              not a.no_carry, a.recorded)
     ends = [b["end"] for b in tr["blocks"] if b["end"] < 0x80000000]
     print(f"trace: {len(tr['blocks'])} blocks, K {tr['K']}, seed {tr['seed']}, unit {tr['unit']}; ends median "
           f"{statistics.median(ends):.0f}, worst {max(ends)}; line {tr['line']}")
