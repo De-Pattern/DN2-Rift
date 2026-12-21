@@ -1041,6 +1041,8 @@ def main(argv=None):
                                 lambda: step_jlumbre(warm(), sound, machines)),
                                ("jhatk", "v0.62 (the auditor's F86): a JUNCTION HAT at ENTRY 150,000 and a CYMBAL at 130,000, K 1.28, TAIL 348,000, SAFE: every hit starts, the third and fourth on time; control: v0.61's record, the first hit only",
                                 lambda: step_jhatk(warm(), sound, machines)),
+                               ("fformkill", "the auditor's F105 (the owner's t4 unit report: FASCIA silent after FORM): a heavy two-body patch whose strike fits at FORM 0 and not at 78: every note after FORM is back starts, SAFE and OFF; our part ends by P - TAIL",
+                                lambda: step_fformkill(warm(), sound, machines)),
                                ("fprof", "2026-12-15 (a probe, not a gate step): where a FASCIA voice's cycles go, by routine (instructions, L2, DDR)",
                                 lambda: step_fprof(warm(), sound, machines)),
                                ("sanitize", "no block leaves our code not finite or past 64: zeroed, the voice afresh (RIFT v0.18)",
@@ -7411,6 +7413,108 @@ def step_silt4(init, sound, machines) -> dict:
 
 
 
+# 2026-12-20 (the owner's unit, 0.62-t4: a FASCIA voice dropped while FORM turned and stayed silent until the machine was
+# cleared; FUNC line GUARD OFF, TRK 233K LIM 240K, ENT 20K, WST -58K, D 999, T 349/329K). His patch from the photos:
+# BODA CHIME, BODB GLASS; page 3 MORPH 0 FORM 78 SHIFT +18 RING 0 / SIDE 0 FOLD 5 LPG 127 CHAR 0; CTYP SNAP, XMOD TRADE;
+# the rest the defaults (not readable).
+FFORM_PANEL = {"BODA": 64, "BODB": 83, "MORPH": 0, "FORM": 78, "SHIFT": 82, "RING": 0, "SIDE": 0, "FOLD": 5,
+               "LPG": 127, "CHAR": 0, "CTYP": 10, "XMOD": 110}
+# the controls the photos do not show, heavy (fprof: the strike 225K at K 1, the unit's TRK 233K)
+FFORM_HEAVY = {"TYPA": 50, "TYPB": 120, "MIX": 64, "FDBK": 127, "BUZZ": 127, "WATR": 127, "VARY": 127, "RING": 64}
+
+
+def step_fformkill(init, sound, machines) -> dict:
+    """2026-12-20 (the owner's unit report on 0.62-t4: a FASCIA track silent after FORM was turned, until its machine
+    was cleared; the Stability Auditor's F105, reports 51-52). One FASCIA track on his patch (FFORM_PANEL, the photos)
+    with heavy values for the controls the photos do not show (FFORM_HEAVY), TAIL 349,000 (his FUNC line), ENTRY 20,000,
+    K 1.33 (where this patch's strike fits at FORM 0 and not at FORM 78: the unit's TRK fits K about 1.33).
+    Arm "sweep": FORM 0, a note at block 2 held while FORM goes 0..127..78 over blocks 4..44, notes every 8 blocks from
+    50 to 122, FORM back at 0 from block FFORM_BACK (76). Run on SAFE and on OFF (FFORM_MODES). Checks: every block
+    returns; our part ends by P - TAIL on every block; every note after FORM is back starts (4 of its first 6 blocks
+    heard). The control, fascia.program.FP_FORM off: on SAFE the first notes after FORM is back are refused (3 of 6)."""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    P = 666_667
+    K = float(os.environ.get("FFORM_K", 1.33))
+    TAILP = int(os.environ.get("FFORM_TAIL", 349_000))
+    BACK = int(os.environ.get("FFORM_BACK", 76))
+    E = int(os.environ.get("FFORM_ENTRY", 20_000))
+    from dnfw.fascia import program as FSPk
+    ESQ = int(os.environ.get("FFORM_SQUEEZE", 0))
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    nb = 130
+    later = list(range(50, 123, 8))
+    out, checks = {}, {}
+    runs = [(a, int(m)) for a in os.environ.get("FFORM_ARMS", "sweep").split(",") for m in os.environ.get("FFORM_MODES", "0,2").split(",")]
+    for arm, mode in runs:
+        b_now = {"b": 0}
+        kills, cost, ends = [], [], []
+
+        def clock(r):
+            base = (b_now["b"] + 1) * P
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+
+        def at_perc(r):
+            kills.append(m2.word(r.state, G.KILLS) or 0)
+            cost.append((m2.word(r.state, FSC_L.cost) or 0) & 0xFFFFF)   # FASCIA's slot 0 cost word (the walk's layout; a tag above bit 20)
+            if b_now["b"] > 0:
+                ends.append(((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF))
+            m2.poke(r.state, G.TAIL, TAILP)
+            base = (b_now["b"] + 1) * P
+            e_now = ESQ if ESQ and 4 <= b_now["b"] <= 44 else E      # FFORM_SQUEEZE: a busy stretch while FORM moves
+            m2.poke(r.state, G.MARK0, (base - e_now) & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + K * getattr(r, "steps_n", 0)) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, SMg.SETS_MAGIC)
+            m2.poke(r.state, sets + 4, mode)
+        hooks = {dsp.PERC_SW: at_perc}
+        hooks.update({s_: clock for s_ in sites})
+
+        def form_at(b, arm=arm):
+            if BACK and b >= BACK:
+                return 0
+            if arm == "fresh":
+                return 78
+            if b < 4:
+                return 0
+            if b <= 24:
+                return round(127 * (b - 4) / 20)
+            if b <= 44:
+                return round(127 - 49 * (b - 24) / 20)
+            return 78
+
+        def fb(b):
+            b_now["b"] = b
+            pan = {**FFORM_PANEL, **FFORM_HEAVY, **json.loads(os.environ.get("FFORM_EXTRA", "{}")), "FORM": form_at(b)}
+            tr = (0,) if (b == 2 and arm == "sweep") or b in later or (arm == "fresh" and b == 2) else ()
+            return fsc_frame(sound, machines, {0: (pan, 60, 1.0)}, trig=tr)
+        rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+        rr.pop("state", None)
+        hs = [b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b] and V.peak(rr["fsc"][b][0]["out"]) > 1e-5 for b in range(nb)]
+        pk = [V.peak(rr["fsc"][b][0]["out"]) if b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b] else 0.0 for b in range(nb)]
+        started = sum(1 for s_ in later if sum(hs[s_ + 1:s_ + 7]) >= 4)
+        after = [s_ for s_ in later if s_ >= BACK] if BACK else later
+        st_after = sum(1 for s_ in after if sum(hs[s_ + 1:s_ + 7]) >= 4)
+        worst = max(ends) if ends else None
+        hard = P - TAILP - P // 16
+        key = f"{arm} {('SAFE', 'LOOSE', 'OFF')[mode]}"
+        out[key] = {"started": started, "of": len(later), "after_back": st_after, "of_after": len(after), "kills_total": (kills[-1] if kills else None),
+                    "cost_max": max(cost) if cost else None, "row": "".join("h" if x else "." for x in hs),
+                    "cost": cost, "kills": kills, "ends": ends, "peaks": [round(x, 5) for x in pk]}
+        checks[f"{key}: every block returns"] = bool(rr["ok"])
+        checks[f"{key}: our part ends by P - TAIL on every block (worst {worst})"] = bool(rr["ok"] and worst is not None and worst <= P - TAILP)
+        checks[f"{key}: every note after FORM is back starts ({st_after} of {len(after)})"] = st_after == len(after)
+        print(f"    fformkill {key}: notes {started}/{len(later)}, after FORM back {st_after}/{len(after)}, kills {kills[-1] if kills else None}, "
+              f"slot cost max {max(cost) if cost else None}, worst end {worst} (HARD {hard}, P - TAIL {P - TAILP})", flush=True)
+        print(f"      row  {out[key]['row']}", flush=True)
+        if os.environ.get("FFORM_ROWS"):
+            for b0 in range(0, nb, 10):
+                print(f"      b{b0:3d} cost {cost[b0:b0 + 10]} kills {kills[b0:b0 + 10]}", flush=True)
+    if os.environ.get("FFORM_JSON"):
+        pathlib.Path(os.environ["FFORM_JSON"]).write_text(json.dumps(out))
+    return {"ok": all(checks.values()), "checks": checks, "numbers": {k: {kk: v[kk] for kk in ("started", "of", "kills_total", "cost_max")} for k, v in out.items()}}
+
+
 def step_jlumbre(init, sound, machines) -> dict:
     """v0.61 (a tester's report 2026-12-15: KICK and SNARE, the SNARE silent unless GUARD OFF; REVIEW-v0.61 T-B1). KICK
     on t0 and SNARE on t1, a hit each every 8 blocks, K 1, TAIL 310,000, SAFE. At ENTRY 185,000 and 199,000 (his FUNC
@@ -10560,7 +10664,10 @@ def step_fprof(init, sound, machines) -> dict:
     fpn = os.environ.get("FPROF_PATCH", "01_tubular_bell")
     mach = os.environ.get("FPROF_MACH", "FASCIA")   # 2026-12-18 (the engine work): any of the walk's machines, at its panel
     if mach == "FASCIA":
-        fp = fsc_audition()[fpn][0]
+        if os.environ.get("FPROF_PANEL"):         # 2026-12-20: a panel of its own (JSON over FFORM_PANEL, the owner's t4 patch)
+            fp, fpn = {**FFORM_PANEL, **json.loads(os.environ["FPROF_PANEL"])}, "panel"   # (FFORM_HEAVY: pass it in the JSON)
+        else:
+            fp = fsc_audition()[fpn][0]
 
         def mk(tr):
             return fsc_frame(sound, machines, {0: (fp, 60, 1.0)}, trig=tr)

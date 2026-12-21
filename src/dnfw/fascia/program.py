@@ -5318,6 +5318,10 @@ class FP(Gen):
 
 FP_CHOICES = ("TYPA", "TYPB", "BODA", "BODB", "CTYP", "XMOD")      # v0.60: what decides a strike's weight, decoded
 FP_ONS = ("DUST", "TZFM", "CLIK", "FDBK", "BUZZ", "WATR")          # and the stages that switch on from 0
+# 2026-12-20 (the Stability Auditor's F105, reports 51-52, its trial X; the owner's unit report: FASCIA silent after FORM on
+# a heavy two-body patch): FORM's quarter (2 bits) in the fingerprint, so a strike the deadline cut at FORM 78 is not
+# held against the patch once FORM is back (SAFE refused 3 to 12 later notes). False: v0.60's fingerprint (30 bits)
+FP_FORM = True
 
 
 def panel_fp(p, t_word: int) -> None:
@@ -5369,6 +5373,16 @@ def panel_fp(p, t_word: int) -> None:
             p.fconst(5, float(len(FM.CHOICES[c])))
             p.call("fpo", fpo)
         p.lsh(8, 8, 4 if c in FP_CHOICES else 1)
+        p.iop(8, 8, "OR", 4)
+    if FP_FORM:                                 # (F105, trial X) FORM's knob >> 5, at most 3: bits 0 and 1
+        _rid, slot, _lo, _top = FM.SLOTS["FORM"]
+        p.iconst(12, FRAME + 168 + 2 * slot)
+        p.iop(1, 12, "+", 0)
+        p.call("fpw", fpw)
+        p.lsh(4, 4, -5)
+        p.iconst(12, 3)
+        p.iop(4, 4, "MIN", 12)
+        p.lsh(8, 8, 2)
         p.iop(8, 8, "OR", 4)
     p.st(G.FPW, 8)
 

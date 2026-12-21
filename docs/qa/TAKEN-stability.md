@@ -437,3 +437,16 @@ and its estimate against its cost (lsoak now prints each block past the line), t
 | F104.3 (stock -> RIFT: a stock DSP never answers, no box) | deferred | every emulator step boots with no DSP (the RAM check times out): a box on 4 would need its own handling there; the FUNC line's DSP ID 4 covers diagnosis meanwhile |
 | report 50 section 4 (stale L registers) | noted | does not single out FASCIA (stock breaks too); the owner's answer (did the FM tracks play?) decides; the walk's L-register zeroing held until then |
 | F100, F101 | open | unchanged; with stage 2 |
+
+## Reports 51 and 52 (2026-12-20 evening and night), decided 23:10 ET, into 0.62-t8
+
+| item | decision | why |
+|---|---|---|
+| report 51 section 1 (the F102/F103/F104.2 port checked) | noted | nothing against it |
+| F105 (a cut FASCIA strike's record outlives the knob: SAFE refused 3 to 12 notes after FORM was back; the owner's t4 unit report) | **taken, trial X** (`fascia.program.FP_FORM`, on) | 44 bytes; FORM's quarter in the panel fingerprint. `fformkill` (now a gate part): on SAFE 6 of 6 notes after FORM is back start (control, FP_FORM off: 3 of 6); OFF 6 of 6 both |
+| report 51's option A (the same-patch WHOLE eased on silent blocks: any knob) | deferred | unbuilt; the general answer. With stage 2 / HEADROOM |
+| report 52 Q2 (fformkill as a gate step) | **taken** | K 1.33 (where this patch's strike fits at FORM 0 and not at 78), TAIL 349,000, ENTRY 20,000; FORM back at block 76; SAFE and OFF |
+| report 52 notes 1, 2 (the probe's cost column and printed limit) | **taken** | the walk's cost word (masked: a tag above bit 20); HARD printed beside P - TAIL |
+| trial Y (FSTRIKE_SAME_FALL) | declined | the auditor's own reading: a tick on every note while FORM stays |
+| the heavy patch's strike not fitting a free frame (225K at K 1; body_init 27.7K of it, two bodies) | deferred to HEADROOM | a cheaper strike (the second body's setup in the next block) changes the sound by a block; waits for the owner's exact patch |
+| F106 | open | not yet read in full |
