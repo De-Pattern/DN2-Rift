@@ -55,6 +55,9 @@ and t8's draft still says POS on FLUID BOW reads "--" (the display only).
 unit every scene starts after the boot, and "a sample silent after CLEAR and reload" is still open. Not
 reproduced here (no ColdFire emulator on this bench this pass).
 
+**07:05 ET:** `a59f054b` (report 53 decided: F107, F108 taken in 0.62-t9) and `3541791c` (1-F step 2) landed
+while this pass measured. The F107 line above was true of `7b04ec1d`. Neither port is checked yet: next pass.
+
 Scripts: `audit_steal_fade_model.py`, `audit_admit_sim_variants.py`, `audit_steal_held.py --outs`. Data:
 `docs/audit/data/r54_*`.
 

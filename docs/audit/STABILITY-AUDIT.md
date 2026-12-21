@@ -10995,3 +10995,11 @@ identity. Nothing against them. Three lines:
 Scripts: `scripts/audit_steal_fade_model.py`, `scripts/audit_admit_sim_variants.py` (both host only),
 `scripts/audit_steal_held.py --outs`. Data: `docs/audit/data/r54_admit_variants_lsoak_s1.json`,
 `r54_fade_model.json`, `r54_steal_ending_safe.json`.
+
+## 8. Addendum, 07:05 ET: what landed while this pass measured
+
+`a59f054b` on `wip/t9` (06:55 ET) decides report 53: **F107 taken** (`badaae76`), **F108 taken and widened**
+(`6355ff77`: BEHV found live too; only CYMBAL's POL keeps "--"), Q1 accepted for now, Q2 answered. So section 5's
+line "F107 is not decided" was true of `7b04ec1d` and is out of date: t8 carries it as a known issue and t9 has
+the fix. **Backlog now 2 (F100, F101).** `3541791c` on `wip/headroom-1f` (06:38 ET; 1-F step 2) also landed.
+Neither port nor step 2 was checked this pass: first thing next pass.
