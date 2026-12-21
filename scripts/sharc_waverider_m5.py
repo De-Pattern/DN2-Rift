@@ -160,6 +160,13 @@ def init_on(snap, m2mach, image: Image, warm: bool = False):
                                                       for k in range(16)]])
     for k in range(0, len(pool), 4):
         m2.poke(runner.state, dsp.SMP_POOL_DDR + k, struct.unpack_from("<I", pool, k)[0])
+    # 2026-12-21 (0.62-t7's gate: the coupled R.STRT PLAY scene failed; the auditor's F104.1): the test pool above wrote over
+    # the directory page the image loads, the build's identity in it (dsp.DSP_ID_DDR), so a ColdFire beside this DSP asked
+    # CMD_VERIFY, got another firmware's sums and put up POWER OFF AND ON. A unit's pool page is the image's until the
+    # link's first directory load, after the question: the test pool keeps the identity's eight words, as the image has them
+    if getattr(dsp, "DSP_ID", False):
+        for k, w in enumerate(dsp.dsp_id_words()):
+            m2.poke(runner.state, dsp.DSP_ID_DDR + 4 * k, w)
     # v0.26: the tables the ColdFire sends over the link at power-on (the host's pitch table
     # and zpack, at the pool's table area), then the word that says they are whole
     Lm = PL.layout().md

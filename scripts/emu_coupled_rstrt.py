@@ -53,6 +53,7 @@ def main() -> int:
     from dnfw.perc import program as PP                          # noqa: PLC0415
     from dnfw.sampler import machines as SM                     # noqa: PLC0415
     c = Coupled(a.build, a.snapshot, a.stock, verbose=True)
+    print(f"  coupled: the link booted after {c.wait_booted(lay)} periods", flush=True)
     rep = {"links": {}, "numbers": {}, "rlen": a.rlen}
     c.watchdog()
     fail = []

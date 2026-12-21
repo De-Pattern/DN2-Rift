@@ -83,6 +83,7 @@ def main() -> int:
     from dnfw.sampler import machines as SM                     # noqa: PLC0415
     from dnfw.waverider import dsp as D                         # noqa: PLC0415
     c = Coupled(a.build, a.snapshot, a.stock, verbose=True)
+    print(f"  coupled: the link booted after {c.wait_booted(lay)} periods", flush=True)
     setup = []
     rep = {"break": a.brk, "steps": {}, "numbers": {}, "setup": setup}
     c.watchdog()

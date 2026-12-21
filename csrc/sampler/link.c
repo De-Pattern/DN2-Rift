@@ -3197,9 +3197,9 @@ static void rs_poll(void)
 #define WR_DSP_ID 0
 #endif
 int smp_dsp_id __attribute__((section(".data"))) = 0;
-static u32 id_seq __attribute__((section(".data"))) = 0, id_since __attribute__((section(".data"))) = 0;
 static int ram_timed __attribute__((section(".data"))) = 0;
 #if WR_DSP_ID
+static u32 id_seq __attribute__((section(".data"))) = 0, id_since __attribute__((section(".data"))) = 0;
 static int dsp_id_check(void)                   /* -> 1 while the answer is awaited */
 {
     if (smp_dsp_id >= 2)

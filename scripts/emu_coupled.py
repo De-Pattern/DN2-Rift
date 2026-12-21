@@ -378,6 +378,19 @@ class Coupled:
             self.dsp_poke(self.SL_C["pres"], 1)
             self.probes_shortcut += 1
 
+    def wait_booted(self, lay, limit=6000):
+        """2026-12-21 (0.62-t7's gate): run periods until the ColdFire's sample link has booted (link.c smp_booted 2:
+        the RAM check's verdict, then, since 0.62-t7, the DSP identity's answer, then smp_load). A scene that sets the
+        link's state (smp_dir_ok, the mirror) before that has it undone when the boot completes (smp_load: dir_ok =
+        smp_hi != 0); before 0.62-t7 the boot happened to be done by the first period. -> the periods it took"""
+        n = 0
+        while self.long(lay["smp_booted"]) != 2:
+            if n >= limit:
+                raise RuntimeError(f"the sample link not booted after {limit} periods (smp_booted {self.long(lay['smp_booted'])})")
+            self.periods(10)
+            n += 10
+        return n
+
     def periods(self, n, ui=UI_SLICE, each=None, label=None, every=60.0):
         """N periods. With LABEL, a progress line at least every EVERY seconds of wall time:
         the phase, periods done of N, the audio time they make, the wall time, the measured

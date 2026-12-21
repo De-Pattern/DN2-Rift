@@ -49,6 +49,7 @@ def main() -> int:
 
     def setup():
         c = Coupled(a.build, a.snapshot, a.stock, verbose=True)
+        print(f"  coupled: the link booted after {c.wait_booted(lay)} periods", flush=True)
         from dnfw.sampler import machines as SM                 # noqa: PLC0415
         kit = c.long(KIT)
         c.poke(kit + 52 + SOUND_STRIDE * 0 + 0xDE, bytes([ONESHOT]))
