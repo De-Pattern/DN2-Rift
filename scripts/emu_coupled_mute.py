@@ -59,7 +59,6 @@ def main() -> int:
     a = p.parse_args()
     lay = json.loads(pathlib.Path(a.layout).read_text())["layout"]
     c = Coupled(a.build, a.snapshot, a.stock, verbose=True)
-    print(f"  coupled: the link booted after {c.wait_booted(lay)} periods", flush=True)
     c.watchdog()
     install_smoother_model(c)
     rep = {"links": {}, "numbers": {}, "break": a.brk}
