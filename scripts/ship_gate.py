@@ -3112,8 +3112,11 @@ def main() -> int:
             jm = _SLi.CONTROLS.index("MAT")
             mat_at = snd_i + 0x14 + 2 * _SLi.SLOTS["MAT"][1]
 
-            def mat_poke(o):
-                return f"poke:{mat_at:#x}:{_SLi.rep_word('MAT', o):04x}"
+            mode_at = snd_i + 0x14 + 2 * _SLi.SLOTS["MODE"][1]
+
+            def mat_poke(o):                    # (F106: the mask follows MODE: SOLO set too; the snapshot's sound is MASS)
+                return (f"poke:{mat_at:#x}:{_SLi.rep_word('MAT', o):04x},"
+                        f"poke:{mode_at:#x}:{_SLi.rep_word('MODE', 0):04x}")
             rnd_i = ",".join(["tap:2", "wait:10"] * len(_SLi.PAGES))
             ss = [f"wait:3,poke:{tyi:#x}:{_SLi.TYPE:02x}", "wait:6", "tap:2", "wait:10"]
             for o, tag in ((0, "f"), (1, "s")):
