@@ -1,0 +1,19 @@
+diff --git a/scripts/sharc_waverider_m5.py b/scripts/sharc_waverider_m5.py
+index 4e2d0023..3bae2753 100644
+--- a/scripts/sharc_waverider_m5.py
++++ b/scripts/sharc_waverider_m5.py
+@@ -7471,8 +7471,13 @@ def step_fformkill(init, sound, machines) -> dict:
+         hooks.update({s_: clock for s_ in sites})
+ 
+         def form_at(b, arm=arm):
+-            if BACK and b >= BACK:
++            if os.environ.get("FFORM_ALT"):          # (the auditor, scratch: FORM p-locked on alternate notes)
++                for i_, s_ in enumerate(later):
++                    if s_ <= b < s_ + 8:
++                        return int(os.environ["FFORM_ALT"]) if i_ % 2 else int(os.environ.get("FFORM_ALT0", 0))
+                 return 0
++            if BACK and b >= BACK:
++                return int(os.environ.get("FFORM_BACKV", 0))
+             if arm == "fresh":
+                 return 78
+             if b < 4:

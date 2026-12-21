@@ -2,7 +2,7 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
-## 2026-12-21 00:20 ET (a firing at 23:45 ET, the minute `a8bf1c74` landed): FIRST PUSH, before t8's gate: F107, the POS "--" on FLUID under BOW is wrong (my report 51 said it held: corrected)
+## 2026-12-21 00:05 and 00:50 ET (a firing at 23:45 ET, the minute `a8bf1c74` landed): EARLY PUSHES, before t8's gate: F107, the POS "--" on FLUID under BOW is wrong (my report 51 said it held: corrected); F108, JUNCTION's MEM "--" is wrong on five types
 
 Tip `a8bf1c74` (`wip/t8`). Model only (SILT's live model); the guard plays no part. No unit risk. The rest of the
 pass (the `0717ff42` check on the runner) follows in the fifty-third report.
@@ -30,6 +30,33 @@ GEST. The rate is `drate` (line 607: `0.5 + dens^2 * 30`, times melt and stress 
 - **The scene that holds it:** in `test_silt_inert._panels`, draw each knob from (0, 127, random) so the corners
   are reached, and add the panel `{"DENS": 127, "ROUGH": 127}` by name. With POS still marked that test fails.
 - Data: `docs/audit/data/r53_silt_wide_rows.txt`, `r53_silt_long_rows.txt`, `r53_silt_pos_reduction.txt`.
+
+**F108 (function, the display; second push, 00:50 ET; in 0.62-t6 as published and in t7's gate; 0 bytes of DSP
+code).** `009f09ce` marks JUNCTION's MEM "--" on every TYPE. MEM is live on five of the six. No model test holds
+JUNCTION's marks (SILT's has `test_silt_inert`). Measured on the generated DSP program beside `live.Voice`
+(`junction.bench.compare`, bit-equal at every value), the default panel, a hit at block 1 and a second at block 20:
+
+| TYPE | MEM 0 against 64 / 127, largest sample difference: first hit, second hit | in level terms (0.4 s, second hit 0.2 s after the first): largest third-octave band / whole RMS, second hit |
+|---|---|---|
+| HAT | **1.03**, 0.79 | **20.4 dB** on the first hit, 21.5 / 2.0 dB on the second: `live.py` line 498, "HAT's MEM: each hit different (pitch +-1 octave, tone, accent)", v0.49's feature |
+| SNARE | 0, 0.18 | 25.4 / 1.4 dB |
+| TOM | 0, 0.41 | 7.7 / 0.7 dB |
+| KICK | 0, 0.78 | 4.6 / 0.8 dB |
+| CYMBAL | 0, 0.18 | 1.3 / 0.0 dB |
+| CLAP | 0, 0.22 | 0.0 / 0.0 dB on the default panel (0.73 of full scale on one random panel) |
+
+- **Why the Q-R-34 audit missed it:** it struck one hit. MEM is "a share of the network's last charge kept"
+  (`Voice.trig`, line 481): outside HAT it acts only on a hit that lands while the last still rings.
+- **HAT's other eight and CYMBAL's two:** bit for bit only CYMBAL's POL is the same (the DSP's samples move by
+  0.003 to 0.60 with HAT's PNCH, TOPO, INJ, JUNC, PICK, PITCH, RAIL, BEHV, and by 0.012 with CYMBAL's SLEW), but in
+  level terms they are the same: 0.0 to 0.1 dB in every band on the default panel, where another slot's noise
+  seed alone moves a band 1.2 dB. I would leave those marks. "The DSP already ignores them" is not exact.
+- **Fix:** `INERT_ALL = ()` (MEM unmarked everywhere; or marked on CLAP only, which I would not, given the
+  random panel). ColdFire table only.
+- **The scene that holds it:** a JUNCTION test like SILT's with two hits (the second while the first rings); it
+  needs the level measure, not bit-equality, for HAT's eight (`scripts/audit_junction_inert_ear.py` is one).
+- Scripts: `audit_junction_inert.py` (model, random panels), `audit_junction_inert_dsp.py` (the DSP program),
+  `audit_junction_inert_ear.py` (levels). Data: `r53_junction_dsp_rows.txt`, `r53_junction_ear_rows.txt`.
 
 ## 2026-12-20 evening (a firing at 18:10 ET, a minute after `ae3f8123`; no message): the fifty-first report: `c9a507fd` checked; F105 (the owner's FASCIA voice dead after FORM, reproduced with the clock scaled); F106 (t8's "--" on SILT's QUAL and DIST)
 

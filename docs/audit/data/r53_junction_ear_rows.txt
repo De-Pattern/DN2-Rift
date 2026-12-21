@@ -1,0 +1,23 @@
+note 60.0, velocity 100; dB: the largest third-octave band difference / the whole RMS difference, against the control at 0
+TYPE KICK: the yardstick (another slot's noise seed, the same knobs): first hit 0.0 / 0.0 dB, second hit 0.0 / 0.0 dB
+    MEM  : first hit   0.0 /  0.0 dB, second hit   4.6 /  0.8 dB
+TYPE SNARE: the yardstick (another slot's noise seed, the same knobs): first hit 0.0 / 0.0 dB, second hit 0.0 / 0.0 dB
+    MEM  : first hit   0.0 /  0.0 dB, second hit  25.4 /  1.4 dB
+TYPE HAT: the yardstick (another slot's noise seed, the same knobs): first hit 1.2 / 0.1 dB, second hit 2.2 / 0.0 dB
+    PNCH : first hit   0.0 /  0.1 dB, second hit   0.0 /  0.1 dB
+    MEM  : first hit  20.4 /  0.7 dB, second hit  21.5 /  2.0 dB
+    TOPO : first hit   0.0 /  0.0 dB, second hit   0.0 /  0.0 dB
+    INJ  : first hit   0.0 /  0.0 dB, second hit   0.0 /  0.0 dB
+    JUNC : first hit   0.0 /  0.0 dB, second hit   0.0 /  0.0 dB
+    PICK : first hit   0.0 /  0.0 dB, second hit   0.0 /  0.0 dB
+    PITCH: first hit   0.0 /  0.0 dB, second hit   0.0 /  0.0 dB
+    RAIL : first hit   0.0 /  0.0 dB, second hit   0.0 /  0.0 dB
+    BEHV : first hit   0.0 /  0.0 dB, second hit   0.0 /  0.0 dB
+TYPE CLAP: the yardstick (another slot's noise seed, the same knobs): first hit 4.2 / 0.0 dB, second hit 6.7 / 0.0 dB
+    MEM  : first hit   0.0 /  0.0 dB, second hit   0.0 /  0.0 dB
+TYPE CYMBAL: the yardstick (another slot's noise seed, the same knobs): first hit 0.9 / 0.0 dB, second hit 0.2 / 0.0 dB
+    POL  : first hit   0.0 /  0.0 dB, second hit   0.0 /  0.0 dB
+    SLEW : first hit   0.1 /  0.1 dB, second hit   0.0 /  0.1 dB
+    MEM  : first hit   0.0 /  0.0 dB, second hit   1.3 /  0.0 dB
+TYPE TOM: the yardstick (another slot's noise seed, the same knobs): first hit 0.0 / 0.0 dB, second hit 0.0 / 0.0 dB
+    MEM  : first hit   0.0 /  0.0 dB, second hit   7.7 /  0.7 dB
