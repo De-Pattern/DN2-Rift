@@ -1059,12 +1059,26 @@ static void slot_done(void)
 }
 
 /* slot K's frames as the next range (then its entry) -> 0: nothing to load */
+/* 2026-12-21 (savemax, found reproducing the owner's reboot while saving a long take): smp_save_recording writes the
+ * take's entry when the save starts; a load still walking the slots then loaded that slot from the +Drive, where the take
+ * is not yet written, and its zeros went over the DSP's take while the save was still reading it back (the take's end
+ * saved as silence). The slot being saved is the DSP's own already: the loader leaves it. 0: as before */
+#ifndef LINK_SAVE_SKIP
+#define LINK_SAVE_SKIP 1
+#endif
+static int sstate_now(void);
+static u32 s_slot_now(void);
+
 static int slot_range(u32 k)
 {
     const u8 *e = DIR + 8 + 16 * k;
     u32 addr = le32(e), fr = le32(e + 4), fmt = e[12];
     if (addr < SMP_POOL_DDR + DATA_OFFSET || fr == 0)
         return 0;
+#if LINK_SAVE_SKIP
+    if (sstate_now() && k == s_slot_now())
+        return 0;
+#endif
     u32 lo = addr - SMP_POOL_DDR, bytes = fr * (fmt ? 2u : 4u);
     u32 ns, tbl = slice_table(e, &ns);                  /* v0.19: and its slices, if any */
     if (ns && !(e[14] & 1))
@@ -1594,6 +1608,8 @@ extern int rec_dest_taken;                      /* the slot the last recording w
 int smp_saved __attribute__((section(".data"))) = 0;      /* 1 saved, -1 failed, 0 neither */
 static int sstate __attribute__((section(".data"))) = 0;
 static u32 s_slot __attribute__((section(".data"))) = 0;
+static int sstate_now(void) { return sstate; }
+static u32 s_slot_now(void) { return s_slot; }
 static u32 s_off __attribute__((section(".data"))) = 0;  /* bytes, in the pool */
 static u32 s_end __attribute__((section(".data"))) = 0;
 static u32 s_n __attribute__((section(".data"))) = 0;    /* this window's words */

@@ -281,6 +281,9 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
                 command(words)
                 continue
             assert 4 * (off + n) <= SM.CMD_OFFSET or 4 * off >= SM.CMD_OFFSET + 4 * SM.CMD_WORDS
+            w_ = dsp.get("watch")
+            if w_ and off < w_[1] and off + n > w_[0]:
+                dsp.setdefault("watch_hits", []).append((hex(4 * off), n, sum(1 for x in words if x == 0), periods_now[0]))
             for j, x in enumerate(words):
                 pool[off + j] = x
 
@@ -313,7 +316,10 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
         if dsp["send"][0] >= b:
             dsp["send"] = None
 
+    periods_now = [0]
+
     def period():
+        periods_now[0] += 1
         tdm_out()
         guest_call(ISR)
         routing()
@@ -1722,6 +1728,75 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
                      and entry[1] == 3000 and entry[3] == 1 and hdr[:4] == b"DN2Q"
                      and name == b"REC041" and count >= slot + 1
                      and not route.get("changed"))
+    elif scenario in ("savemax", "saverace"):
+        # 2026-12-21 (the owner, UNIT RISK: the unit rebooted near the end of saving a RECORDER take that ran to A.LEN
+        # MAX and stopped on its own): a take whose last byte is the recordings area's last byte (the DSP records exactly
+        # the room it was given), peak 4,000 so it is normalised (states 3 and 4: the bar's second half), saved through
+        # to the end. SAVEMAX_FRAMES sets its length (default 64 Ki frames; 3,168,000 is 66 s, the DSP's longest)
+        import math as _m
+        status_out()
+        for _ in range(200):
+            period()
+            call("smp_boot")
+            if long("smp_booted") == 2:
+                break
+        # savemax, the owner's case: the boot's load long over. saverace: the save begun while the boot's load still walks
+        # the slots (link.c LINK_SAVE_SKIP: before it, the loader loaded the saved slot from the +Drive, not yet written,
+        # and its zeros went over the DSP's take: the take's end saved as silence)
+        if scenario == "savemax":
+            for k_ in range(20000):             # (link.c: L_IDLE 0, L_DONE 4)
+                if long("smp_lstate") in (0, 4):
+                    break
+                period()
+                call("smp_boot")
+            out["loader_idle_after"] = k_
+        nfr = int(os.environ.get("SAVEMAX_FRAMES", 65536))
+        nfr -= nfr % 256                         # (a place on 512 bytes, as smp_rec_place gives)
+        place = SM.REC_BYTES - 2 * nfr           # its end the area's end
+        noff = SM.REC_OFFSET + place
+        for k in range(nfr // 2):
+            a_ = int(round(4000 * _m.sin(2 * _m.pi * (2 * k) / 997.0)))
+            b_ = int(round(4000 * _m.sin(2 * _m.pi * (2 * k + 1) / 997.0)))
+            pool[noff // 4 + k] = (a_ & 0xFFFF) | (b_ & 0xFFFF) << 16
+        slot = 42
+        dsp["watch"] = (noff // 4, noff // 4 + nfr // 2)
+        out["zero_before_save"] = sum(1 for k in range(nfr // 2) if not pool.get(noff // 4 + k, 0))
+        writes_before = io["writes"]
+        io["log"] = []
+        call("smp_save_recording", slot, place, nfr)
+        periods, states, limit = 0, set(), int(os.environ.get("SAVEMAX_LIMIT", 40 + nfr // 4))
+        while periods < limit:
+            period()
+            call("smp_boot")
+            periods += 1
+            if "smp_save_mark" in syms:
+                call("smp_save_mark")
+                states.add((returned_d0() & 0xFFFFFFFF) >> 28)
+            if long("smp_saved"):
+                break
+        last_sector = STORE_SECTOR + 1 + (SM.REC_OFFSET + SM.REC_BYTES) // 512
+        past = sorted(s_ for s_ in disk if last_sector <= s_ < STORE_SECTOR + 1 + (SM.TABLE_AREA + (8 << 20)) // 512)
+        d = b"".join(disk.get(STORE_SECTOR + 1 + k, bytes(512)) for k in range(8))
+        entry = struct.unpack_from("<IIfI", d, 8 + 16 * slot)
+        tail = disk.get(STORE_SECTOR + 1 + (noff + 2 * nfr) // 512 - 1, bytes(512))
+        first_s = STORE_SECTOR + 1 + noff // 512
+        n_s = (2 * nfr + 511) // 512
+        missing = [k for k in range(n_s) if (first_s + k) not in disk]
+        zero = [k for k in range(n_s) if (first_s + k) in disk and not any(disk[first_s + k])]
+        out.update(watch_hits=dsp.get("watch_hits", [])[:8], watch_n=len(dsp.get("watch_hits", [])))
+        out.update(pool_zero_after=sum(1 for k in range(nfr // 2) if not pool.get(noff // 4 + k, 0)),
+                   pool_first_zero=next((k for k in range(nfr // 2) if not pool.get(noff // 4 + k, 0)), None))
+        wl = [(hex(sec_), len(dat) // 512, sum(1 for k in range(len(dat) // 512) if not any(dat[512 * k:512 * k + 512])))
+              for sec_, dat in io.pop("log")]
+        out.update(write_log=wl[:12])
+        out.update(sectors=n_s, missing=missing[:6] + ([len(missing)] if len(missing) > 6 else []),
+                   zero=zero[:6] + ([len(zero)] if len(zero) > 6 else []))
+        out.update(frames=nfr, place=hex(place), periods=periods, limit=limit,
+                   saved=struct.unpack(">i", machine.read(syms["smp_saved"], 4))[0],
+                   entry=[hex(entry[0]), entry[1]], sectors_past_area=[hex(x) for x in past[:8]],
+                   writes=io["writes"] - writes_before, last_sector_nonzero=any(tail), states=sorted(states))
+        out["ok"] = (out["saved"] == 1 and entry[0] == base + noff and entry[1] == nfr and not past
+                     and not missing and not zero)
     elif scenario == "norm":
         status_out()
         for _ in range(200):                    # past the boot's RAM check
