@@ -10649,7 +10649,10 @@ def step_fprof(init, sound, machines) -> dict:
     fpn = os.environ.get("FPROF_PATCH", "01_tubular_bell")
     mach = os.environ.get("FPROF_MACH", "FASCIA")   # 2026-12-18 (the engine work): any of the walk's machines, at its panel
     if mach == "FASCIA":
-        fp = fsc_audition()[fpn][0]
+        if os.environ.get("FPROF_PANEL"):         # 2026-12-20: a panel of its own (JSON over FFORM_PANEL, the owner's t4 patch)
+            fp, fpn = {**FFORM_PANEL, **json.loads(os.environ["FPROF_PANEL"])}, "panel"
+        else:
+            fp = fsc_audition()[fpn][0]
 
         def mk(tr):
             return fsc_frame(sound, machines, {0: (fp, 60, 1.0)}, trig=tr)
