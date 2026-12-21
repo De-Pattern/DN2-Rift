@@ -10663,3 +10663,138 @@ general answer (any knob, not FORM alone) and the one I know least about.
 - Not done: A built; X under an LFO; X on the other gate steps; the unread knobs; a held note on SAFE; trial
   U's steps; F101's fix; direction 4; F106 was not touched.
 - Next pass: whatever answers Q1; X under a FORM LFO if X is of interest; then the unread knobs.
+
+# 2026-12-21, after midnight: fifty-third report (`0717ff42` checked: the F105 port equals trial X, `fformkill` PASSes, FORM locked on alternate notes plays 5 of 5 where the control plays 2 of 5, and its price is a quiet tick a note when FORM moves between two quarters that do not fit; `70150431` checked: QUAL's "--" holds, F107: POS on FLUID under BOW is still wrong; F108: JUNCTION's MEM "--" is wrong on five types, HAT's PNCH and TOPO with PROBE up)
+
+A firing at 23:45 ET, the minute `a8bf1c74` landed on `wip/t8`; no message text. New since `f4c698b7` /
+`ae3f8123`: `0717ff42` (F105's trial X ported as `fascia.program.FP_FORM`; `fformkill` a gate part), `70150431`
+(F106: SILT's "--" keyed on MODE and narrowed), `a8bf1c74` (`TAKEN-stability.md`: reports 51 and 52 decided);
+no project reply; no question put to me. Backlog at the start: 2 (F100, F101, both "open, with stage 2").
+
+**Every figure here: tip `a8bf1c74` (`wip/t8`, 0.62-t8's tree). The GUARD setting is named on every runner
+table; the model-only tables do not involve the guard.** Nothing here is a unit risk: the latest end of our part
+in any run was 282,112 cycles, 35,555 inside P - TAIL (317,667 at TAIL 349,000).
+
+**Two corrections of my own.**
+1. Report 51, section 3: "on FLUID under BOW it [POS] held". It was three panels. It does not hold (F107
+   below). Withdrawn.
+2. This pass's 00:50 early push said of HAT's eight marks "in level terms they are the same ... I would leave
+   those marks". The band measure behind it is Hann-windowed and hides the first milliseconds, and it was the
+   default panel only. Corrected in section 3: PNCH and TOPO are live once PROBE is up.
+
+## 1. (a) `0717ff42`: the F105 port and `fformkill` as a gate part
+
+The port is trial X to the instruction (the same ten lines in `panel_fp`, behind `FP_FORM`); `fascia.asm`
+135,982 bytes of 162,560. `fformkill` as committed, run here:
+
+| GUARD | notes after FORM is back | KILLS | our part's latest end | verdict |
+|---|---|---|---|---|
+| SAFE | 6 of 6 | 1 | 282,071 (HARD 276,001, P - TAIL 317,667) | PASS |
+| OFF | 6 of 6 | 22 | 282,075 | PASS |
+
+Two arms the commit does not have (scratch only: `docs/audit/data/report53_fformkill_arms.diff`, two
+environment switches in the step; **GUARD SAFE** unless said; K 1.33, TAIL 349,000, ENTRY 20,000 as the step):
+
+| arm | tip (`FP_FORM` on) | control (`FP_FORM` off, the tip's tree reassembled in a scratch worktree) |
+|---|---|---|
+| FORM locked on alternate notes: 0, 78, 0, 78 ... (ten notes, eight blocks apart) | the five FORM 0 notes: **5 of 5 start**; each FORM 78 note is entered and cut once (KILLS 5), latest end 282,073. OFF: 5 of 5, KILLS 34 | **2 of 5** (the notes at blocks 66, 82, 98 refused: the cut at FORM 78 is held against FORM 0), KILLS 2 |
+| FORM alternating between two quarters that both do not fit: 100, 78, 100, 78 ... | **every note is entered and cut: one sounding block a note, peak 0.011 to 0.012** (the held note's peak 0.236: 26 dB under), KILLS 10, latest end 282,080 | cut once, then refused: one such block in the nine later notes, KILLS 2 |
+
+- The first row is a gain I had not measured: a FORM lock no longer silences the track's other notes.
+- The second row is X's price, and report 52 did not have it: a patch that does not fit, with FORM moving
+  across a quarter line from trig to trig (an LFO on FORM), ticks quietly on every note where v0.61's rule
+  (F61) made it silent after the first. Report 51's option A (the same-patch WHOLE eased on silent blocks) would
+  not have this; it stays deferred, and I am not asking for a change.
+- A scene for the second row, if wanted: the arm above, asserting "at most N sounding blocks after the first
+  cut". The tip gives 9.
+- `fformkill` as a gate part: K 1.33 is 4 % above the calibrated clock and the scene sits 185 cycles from the
+  line at K 1.28 (report 52, Q2). An engine change that makes FORM 78's strike fit at K 1.33 turns the SAFE half
+  into a pass that tests nothing. The control you printed (FP_FORM off: 3 of 6) is the guard against that only
+  if it is run when the scene's numbers move.
+
+## 2. (a) `70150431`: SILT's "--" narrowed (model only)
+
+- The table and both C readers agree (MODE-major, then MAT, then GEST; 160 masks, 13 marked cells).
+- **QUAL on MAT SILT, MODE SOLO (ten cells): holds.** 30 seeded random panels a cell (each other knob 0, 127 or
+  random; random note, velocity and hold; a second trig): the same bit for bit on all 300. The default panel
+  held 1,500 blocks (2 s): the same.
+
+**F107 (function, the display; 0 bytes of DSP code): POS on MAT FLUID, GEST BOW is live in MODE SOLO, MASS and
+MASS-8.** `live.py` line 811: each of FLUID's bubble events takes its harmonic from POS
+(`kh = 1 + int(powf(uu, 0.5 + pos * 1.5) * (1 + part * 6))`), whatever the GEST; the rate is line 607's `drate`
+(`0.5 + dens^2 * 30`, times melt and stress).
+
+| what (the test's own note: 60, velocity 100, 100 blocks, release at 70) | POS 0 against 64 or 127 |
+|---|---|
+| MODE SOLO, the default panel but **DENS 127, ROUGH 127** | differs by **0.21** of full scale |
+| the same, DENS swept (ROUGH 127) | 0 to 96 the same; 112: 0.207; 127: 0.210 |
+| the same, ROUGH swept (DENS 127) | 0, 8 the same; 16: 0.108; 32 and up: 0.207 |
+| MODE MASS-8: DENS 127, ROUGH 127, MORPH 8 and up | 0.12 to 0.13 |
+| 30 random panels a cell (`audit_silt_inert_wide.py`) | changes on 6 of 30 (SOLO, largest 0.73), 4 of 30 (MASS, 0.10), 6 of 30 (MASS-8, 0.58) |
+| the default panel held 2 s | the same (no bubble fired) |
+
+- Why `test_silt_inert` passed: five panels a cell, each knob drawn evenly; DENS 112 and up with ROUGH 16 and
+  up is about one panel in nine, and none of its fifteen landed there.
+- Fix: drop the `INERT.update(... "FLUID", "BOW" ...)` line. ColdFire table only.
+- The scene: `_panels` drawing each knob from (0, 127, random), and the panel `{"DENS": 127, "ROUGH": 127}` by
+  name. With POS still marked, that test fails.
+
+## 3. F108 (function, the display; in 0.62-t6 as published; 0 bytes of DSP code): JUNCTION's "--" on MEM is wrong on five types; HAT's PNCH and TOPO are live with PROBE up
+
+`009f09ce` (Q-R-34) marks MEM on every TYPE, eight controls on HAT and two on CYMBAL, "the DSP already ignores
+them". No model test holds these marks. Measured on the generated DSP program beside `live.Voice`
+(`junction.bench.compare`: bit-equal at every value tried), the default panel, a hit at block 1 and a second at
+block 20, the control at 0, 64, 127:
+
+| TYPE, control | largest sample difference: first hit, second hit | in level terms |
+|---|---|---|
+| HAT MEM | **1.03**, 0.79 | 20.4 dB in a third-octave band on the first hit; `live.py` line 498: "HAT's MEM: each hit different (pitch +-1 octave, tone, accent)", v0.49's feature |
+| SNARE MEM | 0, 0.18 | second hit (0.2 s after the first): 25.4 dB in a band, 1.4 dB whole |
+| TOM MEM | 0, 0.41 | 7.7 dB, 0.7 dB |
+| KICK MEM | 0, 0.78 | 4.6 dB, 0.8 dB |
+| CYMBAL MEM | 0, 0.18 | 1.3 dB, 0.0 dB |
+| CLAP MEM | 0, 0.22 | 0.0 dB on the default panel (0.73 of full scale on one random panel) |
+| CYMBAL POL | 0, 0 | the same bit for bit, also on 8 random panels |
+| CYMBAL SLEW | 0.012, 0.003 | 36 dB under the hit in its first 1.3 ms: nothing; 7.9 dB in one band on one of 8 random panels (not reduced) |
+| HAT BEHV, PICK | 0.003, 0.008 | 44 dB and more under the hit on the default panel; PICK 32 dB in a band on one random panel (not reduced; MEM was random there too) |
+| HAT PNCH | 0.60, 0.59 | the default panel: confined to the onset (the first 1.3 ms: 1.1 dB under the hit itself, the peak +1.9 dB; over 133 ms 15 dB under). **With PROBE (HAT's E8, default 100) at 127: PNCH 0 to 127 raises the whole hit 7.5 dB** |
+| HAT TOPO | 0.60, 0.70 | onset: 5.7 dB under the hit. **PROBE 127: the hit's level moves 4.6 dB** |
+| HAT INJ, JUNC, PITCH, RAIL | 0.17 to 0.58 | onset only: 5 to 14 dB under the hit in the first 1.3 ms at one of the two values; with PROBE 127: PITCH 7.6 dB under the hit, JUNC 13.9, INJ and RAIL nothing at 127 |
+
+- **MEM, why the Q-R-34 audit missed it:** one hit. Outside HAT, MEM is "a share of the network's last charge
+  kept" at the trig (`Voice.trig`, line 481): it acts on a hit that lands while the last still rings. On HAT it
+  acts on every hit; I cannot say why the audit did not see that.
+- **HAT's network marks:** PROBE mixes the network under METAL. PNCH's effect against the hit, by PROBE: 0 to
+  64 nothing (45 dB under and less), 96: 6.8 dB under, 127: louder than the hit's own change (+7.5 dB level).
+  The default 100 sits just above where it starts.
+- **Fix, in order of certainty:** MEM out of `INERT_ALL` (certain). HAT's PNCH and TOPO unmarked, or marked only
+  while PROBE is under about 96 (the table would need PROBE's value: a formatter change, not a table one).
+  PITCH and JUNC: small; yours. POL, BEHV: leave.
+- **The scene:** a JUNCTION test with two hits and random panels. Bit-equality fails for all of HAT's, so it
+  needs a level bound (`audit_junction_inert_onset.py` measures the difference signal against the hit).
+- Harness note: my third-octave measure (`audit_junction_inert_ear.py`) is windowed and understates anything
+  at the onset; MEM's rows are from it and are, if anything, low.
+
+## 4. For the build session
+
+- **F107** before t8's gate if you take it (one line out).
+- **F108**: MEM's mark is in t6 (published) and t7 (in its gate now). The display only; whether it goes into
+  t8 or waits is yours. The owner's TODO has a two-minute listen (item 31) that would confirm it on a unit.
+- **Q1.** The two-quarters arm (section 1): is a 26 dB-down tick a note acceptable for a patch that does not
+  fit under a FORM LFO, or do you want the scene and option A?
+- **Q2.** `jaudit.py` (Q-R-34's scratch audit) is not in the repository. If it rendered through something
+  other than `live.Voice`, HAT's MEM row would tell: at MEM 127 the first hit differs by 1.03.
+
+## 5. Standing asks, limits, next
+
+- Standing asks: 1, nothing to carry. 2, the ledger not re-read this pass (time went to the two ports). 3, no
+  soak.
+- Limits: everything in sections 2 and 3 is the model or the DSP program in the bench's interpreter, at one
+  note and a few velocities; "audible" is my reading of levels, not ears. The runner arms are at K 1.33 with the
+  build session's heavy panel, one ENTRY.
+- My own slips this pass: the first early push carried a clock time 15 minutes ahead (corrected in the entry's
+  heading); the HAT sentence above.
+- Not done: SLEW's and PICK's random-panel rows reduced; the unmarked side (controls that do nothing and are not
+  marked) for JUNCTION; F100's and F101's fixes; direction 4.
+- Next pass: whatever answers Q1, Q2; then direction 3's JUNCTION hats under the tip's guard, or stage 2 if it
+  has moved.

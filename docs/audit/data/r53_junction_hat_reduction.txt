@@ -1,0 +1,12 @@
+the random panel: PNCH 0 against 127: difference against the hit 2.2 dB, level change +5.6 dB
+the fewest non-default controls that keep it: {'E7': 0, 'E8': 127}
+   E7 [(0, '5.3/+7.5'), (16, '5.2/+7.4'), (32, '5.1/+7.3'), (64, '4.4/+6.6'), (96, '3.4/+5.8'), (127, '2.7/+5.2')]
+   E8 [(0, '-122.4/-0.0'), (16, '-103.0/-0.0'), (32, '-83.7/-0.0'), (64, '-45.2/-0.0'), (96, '-6.8/+0.3'), (127, '5.3/+7.5')]
+   on that panel, PNCH 0 against 127: difference against the hit 5.3 dB, level change +7.5 dB
+   on that panel, TOPO 0 against 127: difference against the hit 3.1 dB, level change -4.6 dB
+   on that panel, INJ 0 against 127: difference against the hit -107.4 dB, level change -0.0 dB
+   on that panel, JUNC 0 against 127: difference against the hit -13.9 dB, level change -0.1 dB
+   on that panel, PICK 0 against 127: difference against the hit -54.4 dB, level change +0.0 dB
+   on that panel, PITCH 0 against 127: difference against the hit -7.6 dB, level change -0.0 dB
+   on that panel, RAIL 0 against 127: difference against the hit -288.3 dB, level change +0.0 dB
+   on that panel, BEHV 0 against 127: difference against the hit -44.0 dB, level change -0.0 dB

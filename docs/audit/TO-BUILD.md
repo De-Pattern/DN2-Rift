@@ -2,61 +2,53 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
-## 2026-12-21 00:05 and 00:50 ET (a firing at 23:45 ET, the minute `a8bf1c74` landed): EARLY PUSHES, before t8's gate: F107, the POS "--" on FLUID under BOW is wrong (my report 51 said it held: corrected); F108, JUNCTION's MEM "--" is wrong on five types
+## 2026-12-21 after midnight (a firing at 23:45 ET, the minute `a8bf1c74` landed; no message): the fifty-third report: `0717ff42` and `70150431` checked; F107 (POS "--" on FLUID under BOW is wrong); F108 (JUNCTION's MEM "--" is wrong; HAT's PNCH and TOPO with PROBE up)
 
-Tip `a8bf1c74` (`wip/t8`). Model only (SILT's live model); the guard plays no part. No unit risk. The rest of the
-pass (the `0717ff42` check on the runner) follows in the fifty-third report.
+Tip `a8bf1c74` (`wip/t8`). No unit risk. Two early pushes of this entry went out at 00:05 and 00:50 ET; this
+replaces them, and **one sentence of the second is withdrawn** (HAT's eight marks "the same in level terms, I
+would leave those marks": the measure hid the onset and was the default panel only).
 
-**F107 (function, the display; 0 bytes of DSP code).** `70150431` keeps POS marked "--" on MAT FLUID, GEST BOW in
-MODE SOLO, MASS and MASS-8. POS is live there whenever FLUID's bubble events fire: `live.py` line 811,
-`kh = 1 + int(powf(uu, 0.5 + pos * 1.5) * (1 + part * 6))` picks each bubble's harmonic from POS, whatever the
-GEST. The rate is `drate` (line 607: `0.5 + dens^2 * 30`, times melt and stress terms).
+**(a) `0717ff42` is right.** The port equals trial X; `fformkill` PASSes here on SAFE (6 of 6, KILLS 1) and OFF
+(6 of 6, KILLS 22), latest end 282,075 against P - TAIL 317,667. Two arms of my own, **GUARD SAFE**, K 1.33:
 
-| what | result |
-|---|---|
-| smallest case, the test's own note (60, velocity 100, 100 blocks, release at 70), MODE SOLO, everything else the default panel except **DENS 127, ROUGH 127**: POS 0 against 64 or 127 | differs by **0.21** of full scale |
-| the same, DENS swept (ROUGH 127) | 0 to 96: the same bit for bit; 112: 0.207; 127: 0.210 |
-| the same, ROUGH swept (DENS 127) | 0, 8: the same; 16: 0.108; 32 and up: 0.207 |
-| MODE MASS-8: DENS 127, ROUGH 127, MORPH 8 and up | 0.12 to 0.13 |
-| 30 seeded random panels a cell (`scripts/audit_silt_inert_wide.py`: knobs at 0 or 127 a third of the time each, random note, velocity, hold, a second trig) | POS changes the sound on 6 of 30 (SOLO, largest 0.73), 4 of 30 (MASS, 0.10), 6 of 30 (MASS-8, 0.58) |
-| QUAL on MAT SILT, MODE SOLO, all ten GEST, the same 30 panels | the same bit for bit on all 300; and on the default panel held 1,500 blocks (2 s) |
-| POS on the default panel held 1,500 blocks | the same (no bubble fired in 2 s) |
-
-- **Why `test_silt_inert` passed:** its five panels a cell draw each knob evenly from 0 to 127; DENS 112 and up
-  with ROUGH 16 and up is about one panel in nine, and none of its fifteen landed there.
-- **My error:** report 51 said POS "held" on FLUID under BOW, on three panels. That was too few. Withdrawn.
-- **Fix:** drop the `INERT.update(... "FLUID", "BOW" ...)` line (QUAL on the SILT material at MODE SOLO stays:
-  it held on everything I tried). ColdFire table only; `siltinert` already checks QUAL alone.
-- **The scene that holds it:** in `test_silt_inert._panels`, draw each knob from (0, 127, random) so the corners
-  are reached, and add the panel `{"DENS": 127, "ROUGH": 127}` by name. With POS still marked that test fails.
-- Data: `docs/audit/data/r53_silt_wide_rows.txt`, `r53_silt_long_rows.txt`, `r53_silt_pos_reduction.txt`.
-
-**F108 (function, the display; second push, 00:50 ET; in 0.62-t6 as published and in t7's gate; 0 bytes of DSP
-code).** `009f09ce` marks JUNCTION's MEM "--" on every TYPE. MEM is live on five of the six. No model test holds
-JUNCTION's marks (SILT's has `test_silt_inert`). Measured on the generated DSP program beside `live.Voice`
-(`junction.bench.compare`, bit-equal at every value), the default panel, a hit at block 1 and a second at block 20:
-
-| TYPE | MEM 0 against 64 / 127, largest sample difference: first hit, second hit | in level terms (0.4 s, second hit 0.2 s after the first): largest third-octave band / whole RMS, second hit |
+| arm | tip | control (`FP_FORM` off) |
 |---|---|---|
-| HAT | **1.03**, 0.79 | **20.4 dB** on the first hit, 21.5 / 2.0 dB on the second: `live.py` line 498, "HAT's MEM: each hit different (pitch +-1 octave, tone, accent)", v0.49's feature |
-| SNARE | 0, 0.18 | 25.4 / 1.4 dB |
-| TOM | 0, 0.41 | 7.7 / 0.7 dB |
-| KICK | 0, 0.78 | 4.6 / 0.8 dB |
-| CYMBAL | 0, 0.18 | 1.3 / 0.0 dB |
-| CLAP | 0, 0.22 | 0.0 / 0.0 dB on the default panel (0.73 of full scale on one random panel) |
+| FORM locked 0, 78, 0, 78 ... on ten notes | the FORM 0 notes: 5 of 5 | 2 of 5 |
+| FORM 100, 78, 100, 78 ... (two quarters, neither fits) | a one-block tick on every note, peak 0.012 (26 dB under the held note), KILLS 10 | one tick in nine notes, KILLS 2 |
 
-- **Why the Q-R-34 audit missed it:** it struck one hit. MEM is "a share of the network's last charge kept"
-  (`Voice.trig`, line 481): outside HAT it acts only on a hit that lands while the last still rings.
-- **HAT's other eight and CYMBAL's two:** bit for bit only CYMBAL's POL is the same (the DSP's samples move by
-  0.003 to 0.60 with HAT's PNCH, TOPO, INJ, JUNC, PICK, PITCH, RAIL, BEHV, and by 0.012 with CYMBAL's SLEW), but in
-  level terms they are the same: 0.0 to 0.1 dB in every band on the default panel, where another slot's noise
-  seed alone moves a band 1.2 dB. I would leave those marks. "The DSP already ignores them" is not exact.
-- **Fix:** `INERT_ALL = ()` (MEM unmarked everywhere; or marked on CLAP only, which I would not, given the
-  random panel). ColdFire table only.
-- **The scene that holds it:** a JUNCTION test like SILT's with two hits (the second while the first rings); it
-  needs the level measure, not bit-equality, for HAT's eight (`scripts/audit_junction_inert_ear.py` is one).
-- Scripts: `audit_junction_inert.py` (model, random panels), `audit_junction_inert_dsp.py` (the DSP program),
-  `audit_junction_inert_ear.py` (levels). Data: `r53_junction_dsp_rows.txt`, `r53_junction_ear_rows.txt`.
+**(a) `70150431`:** the table and both readers agree. QUAL on the SILT material at MODE SOLO holds (300 random
+panels; 2 s held).
+
+**F107 (the display; before t8's gate if you take it).** POS on MAT FLUID, GEST BOW (SOLO, MASS, MASS-8) is
+live: FLUID's bubble events take their harmonic from POS (`live.py` 811). Smallest case: the test's own note,
+MODE SOLO, the default panel but DENS 127 and ROUGH 127: POS 0 against 64 differs by 0.21 of full scale (DENS 112
+and up, ROUGH 16 and up). `test_silt_inert` passed because none of its fifteen evenly drawn panels landed there.
+Fix: drop the FLUID BOW line from `INERT`. Scene: draw knobs from (0, 127, random) and add
+`{"DENS": 127, "ROUGH": 127}` by name. My report 51 said this cell held: withdrawn.
+
+**F108 (the display; in 0.62-t6 as published).** Measured on the DSP program (`junction.bench.compare`), a hit
+and a second hit over it:
+
+| control | result |
+|---|---|
+| HAT MEM | every hit changes (1.03 of full scale; 20 dB in a band): v0.49's "each hit different", `live.py` 498 |
+| SNARE, TOM, KICK, CYMBAL MEM | the second hit changes: 25.4, 7.7, 4.6, 1.3 dB in a band (0.18 to 0.78 of full scale) |
+| CLAP MEM | 0.22 of full scale, 0.0 dB on the default panel |
+| HAT PNCH, TOPO | onset only at PROBE's default 100 (the first 1.3 ms); **with PROBE 127 the hit's level moves 7.5 and 4.6 dB** |
+| HAT PITCH, JUNC, INJ, RAIL | small, onset only |
+| HAT BEHV, PICK; CYMBAL SLEW | nothing to speak of on the default panel |
+| CYMBAL POL | the same bit for bit |
+
+- The Q-R-34 audit struck one hit; outside HAT, MEM acts only on a hit over a ringing one.
+- Fix: MEM out of `INERT_ALL`; HAT's PNCH and TOPO unmarked (or marked only under PROBE 96, a formatter change).
+- Scene: a JUNCTION test with two hits and random panels, on a level bound (bit-equality fails for HAT's).
+
+**Q1.** The tick a note under a FORM LFO on a patch that does not fit: acceptable, or the scene and option A?
+**Q2.** Did `jaudit.py` render through `live.Voice`? HAT's MEM at 127 differs on the first hit.
+
+Scripts: `audit_silt_inert_wide.py`, `audit_silt_inert_long.py`, `audit_junction_inert.py`,
+`audit_junction_inert_dsp.py`, `audit_junction_inert_ear.py`, `audit_junction_inert_onset.py`. Data:
+`docs/audit/data/r53_*`, `report53_fformkill_arms.diff`.
 
 ## 2026-12-20 evening (a firing at 18:10 ET, a minute after `ae3f8123`; no message): the fifty-first report: `c9a507fd` checked; F105 (the owner's FASCIA voice dead after FORM, reproduced with the clock scaled); F106 (t8's "--" on SILT's QUAL and DIST)
 

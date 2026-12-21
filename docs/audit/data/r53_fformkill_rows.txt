@@ -1,0 +1,45 @@
+== fformkill_tip
+3:    fformkill sweep SAFE: notes 7/10, after FORM back 6/6, kills 1, slot cost max 229534, worst end 282071 (HARD 276001, P - TAIL 317667)
+4:      row  ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.........................hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+5:    fformkill sweep OFF: notes 7/10, after FORM back 6/6, kills 22, slot cost max 229536, worst end 282075 (HARD 276001, P - TAIL 317667)
+6:      row  ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.......h.......h.......h.hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh
+7:  PASS  sweep SAFE: every block returns
+8:  PASS  sweep SAFE: our part ends by P - TAIL on every block (worst 282071)
+9:  PASS  sweep SAFE: every note after FORM is back starts (6 of 6)
+10:  PASS  sweep OFF: every block returns
+11:  PASS  sweep OFF: our part ends by P - TAIL on every block (worst 282075)
+12:  PASS  sweep OFF: every note after FORM is back starts (6 of 6)
+16:  PASS  (395 s; report: out/waverider/m5_report.json)
+== fformkill_alt
+3:    fformkill sweep SAFE: notes 5/10, after FORM back 5/10, kills 5, slot cost max 229534, worst end 282073 (HARD 276001, P - TAIL 317667)
+4:      row  ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.......hhhhhhhhhh......hhhhhhhhhh......hhhhhhhhhh......hhhhhhhhhh......
+18:    fformkill sweep OFF: notes 5/10, after FORM back 5/10, kills 34, slot cost max 229536, worst end 282075 (HARD 276001, P - TAIL 317667)
+19:      row  ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.......hhhhhhhhh.......hhhhhhhhh.......hhhhhhhhh.......hhhhhhhhh.......
+33:  PASS  sweep SAFE: every block returns
+34:  PASS  sweep SAFE: our part ends by P - TAIL on every block (worst 282073)
+35:  FAIL  sweep SAFE: every note after FORM is back starts (5 of 10)
+36:  PASS  sweep OFF: every block returns
+37:  PASS  sweep OFF: our part ends by P - TAIL on every block (worst 282075)
+38:  FAIL  sweep OFF: every note after FORM is back starts (5 of 10)
+42:  FAIL  (390 s; report: out/waverider/m5_report.json)
+== ctl_78_0
+3:    fformkill sweep SAFE: notes 2/10, after FORM back 2/10, kills 2, slot cost max 229578, worst end 282073 (HARD 276001, P - TAIL 317667)
+4:      row  ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.......................................................hhhhhhhhhh......
+5:  PASS  sweep SAFE: every block returns
+6:  PASS  sweep SAFE: our part ends by P - TAIL on every block (worst 282073)
+7:  FAIL  sweep SAFE: every note after FORM is back starts (2 of 10)
+11:  FAIL  (197 s; report: out/waverider/m5_report.json)
+== tip_78_100
+3:    fformkill sweep SAFE: notes 0/10, after FORM back 0/10, kills 10, slot cost max 229545, worst end 282080 (HARD 276001, P - TAIL 317667)
+4:      row  ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.......h.......h.......h.......h.......h.......h.......h.......h.......h.......
+5:  PASS  sweep SAFE: every block returns
+6:  PASS  sweep SAFE: our part ends by P - TAIL on every block (worst 282080)
+7:  FAIL  sweep SAFE: every note after FORM is back starts (0 of 10)
+11:  FAIL  (192 s; report: out/waverider/m5_report.json)
+== ctl_78_100
+3:    fformkill sweep SAFE: notes 0/10, after FORM back 0/10, kills 2, slot cost max 229578, worst end 282112 (HARD 276001, P - TAIL 317667)
+4:      row  ..hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh.......................................................h.......................
+5:  PASS  sweep SAFE: every block returns
+6:  PASS  sweep SAFE: our part ends by P - TAIL on every block (worst 282112)
+7:  FAIL  sweep SAFE: every note after FORM is back starts (0 of 10)
+11:  FAIL  (184 s; report: out/waverider/m5_report.json)

@@ -1,0 +1,20 @@
+HAT    PNCH : at 64: largest sample difference 0.603; against the hit: first 1.3 ms   -2.7 dB, first 5 ms   -7.4 dB, 133 ms  -17.3 dB; peak +1.4 dB
+              at 127: largest sample difference 0.603; against the hit: first 1.3 ms   -1.1 dB, first 5 ms   -5.6 dB, 133 ms  -15.3 dB; peak +1.9 dB
+HAT    TOPO : at 64: largest sample difference 0.603; against the hit: first 1.3 ms   -5.2 dB, first 5 ms  -10.0 dB, 133 ms  -20.0 dB; peak +1.1 dB
+              at 127: largest sample difference 0.603; against the hit: first 1.3 ms   -5.7 dB, first 5 ms  -10.4 dB, 133 ms  -20.2 dB; peak +0.2 dB
+HAT    INJ  : at 64: largest sample difference 0.577; against the hit: first 1.3 ms   -5.1 dB, first 5 ms   -9.6 dB, 133 ms  -19.3 dB; peak +0.2 dB
+              at 127: largest sample difference 0.000; against the hit: first 1.3 ms -134.1 dB, first 5 ms -134.8 dB, 133 ms -141.6 dB; peak +0.0 dB
+HAT    JUNC : at 64: the same bit for bit
+              at 127: largest sample difference 0.165; against the hit: first 1.3 ms  -14.0 dB, first 5 ms  -18.8 dB, 133 ms  -28.7 dB; peak +1.1 dB
+HAT    PICK : at 64: largest sample difference 0.008; against the hit: first 1.3 ms  -44.1 dB, first 5 ms  -48.8 dB, 133 ms  -58.7 dB; peak +0.0 dB
+              at 127: largest sample difference 0.003; against the hit: first 1.3 ms  -50.3 dB, first 5 ms  -55.1 dB, 133 ms  -65.0 dB; peak +0.0 dB
+HAT    PITCH: at 64: largest sample difference 0.184; against the hit: first 1.3 ms  -14.3 dB, first 5 ms  -19.1 dB, 133 ms  -29.0 dB; peak +0.2 dB
+              at 127: largest sample difference 0.331; against the hit: first 1.3 ms  -10.2 dB, first 5 ms  -15.0 dB, 133 ms  -25.0 dB; peak -0.1 dB
+HAT    RAIL : at 64: largest sample difference 0.216; against the hit: first 1.3 ms  -12.0 dB, first 5 ms  -16.8 dB, 133 ms  -26.7 dB; peak -0.2 dB
+              at 127: the same bit for bit
+HAT    BEHV : at 64: the same bit for bit
+              at 127: largest sample difference 0.003; against the hit: first 1.3 ms  -45.3 dB, first 5 ms  -49.8 dB, 133 ms  -59.8 dB; peak -0.0 dB
+CYMBAL POL  : at 64: the same bit for bit
+              at 127: the same bit for bit
+CYMBAL SLEW : at 64: largest sample difference 0.008; against the hit: first 1.3 ms  -40.7 dB, first 5 ms  -42.4 dB, 133 ms  -44.3 dB; peak +0.1 dB
+              at 127: largest sample difference 0.012; against the hit: first 1.3 ms  -36.7 dB, first 5 ms  -38.4 dB, 133 ms  -40.4 dB; peak +0.2 dB
