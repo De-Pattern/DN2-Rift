@@ -11235,7 +11235,7 @@ Reading the table:
   8 points, with FASCIA at 12,000 held it adds 36. Latest note: 3 blocks (2.0 ms) in the FASCIA rows, 1 block
   (0.67 ms) once every machine's strike is 15,000.
 - **LIGHT (row 4) adds 8 points over row 2 with waiting, nothing without.**
-- **At ENTRY 185,000 (about twelve voices last used by stock) nothing reaches half.** The room there is 50,900:
+- **At ENTRY 185,000 (about thirteen voices last used by stock) nothing reaches half.** The room there is 50,900:
   four voices at 12,000. Capacity on a stock-heavy project is ENTRY's to give (12,600 a stock-used voice, report
   30), not an engine's.
 - These rows are not report 55's rows: there ENTRY was drawn as `LSOAK_UNIT` draws it, a same-block voice was
