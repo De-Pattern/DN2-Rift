@@ -11574,3 +11574,228 @@ Read against `fascia/machines.py`'s `SLOTS` (each control is a stock parameter r
 - **Next pass:** `fascia2/model.py` and `live.py` when they land (F112's three cases, the rest test, the retrigger,
   against the model); the driven loop's figure if it is measured; the answers to Q1 to Q5; stage 2's build.
 - Findings F1 to F112. Undecided: F100, F101, F109, F110, F111, F112.
+
+## 2026-12-21 evening (a firing at 17:14 ET, the minute `f2c41c92` landed on `wip/t10`; no message): the fifty-eighth report: stock's TUNE checked on both links outside the old knob's reach; FASCIA 2's model as landed has no level guard (F113); F114 (the scenes stop at the old range)
+
+Tip `f2c41c92` (`wip/t10`, VERSION 0.62-t10). One runner run at that tip (`audit_tune_range.py`, 55 cells, one voice,
+the frame free: **GUARD SAFE**, the default, with nothing to refuse; KILLS 0 and SKIPS 0 on every row; no OFF row,
+one voice alone meets no guard). Everything else is the host: the benches' own program-against-model compare, and the
+float64 design models of `a9ee1023` (on no build). Nothing built for a unit.
+
+No correction to report 57 this time.
+
+## 1. Summary
+
+1. **(a) `f2c41c92` (TUNE on stock's record 238 for FASCIA, CONTOUR, STRATA, SPALL, JUNCTION) is right on both links,
+   measured where its own scenes do not go.** The unit tests and the runner's scenes still play only the old knob's
+   pitches (word `0x4000 + 96 (k - 64)`: -24 to +23.6 semitones, fine byte a multiple of 96). At the new ends, odd fine
+   bytes and words outside stock's range: the DSP program equals the float32 model in **132 of 132** host cells, and
+   the assembled code equals the program in **55 of 55** runner cells (output and state, every sample finite).
+2. **F114 (new; test gap): no gate scene reaches past +-24 semitones or an odd fine byte.** Two scripts that do are on
+   this branch; section 3 says what a gate scene needs.
+3. **(a) `a9ee1023`, FASCIA 2's model: F113 (new; sound now, function once it is on the DSP; design stage).** The
+   design's section 4 budgets "output, level guard, mix"; the model has no level guard and no knee. Its output is
+   bounded only when FOLD or CHAR is above 0. With both at 0 (the clean setting; FOLD's default is 0) and FDBK up:
+   **274 of 324** corner cells pass full scale, **108 pass 64** (where the walk's sanitizer zeroes the block and
+   restarts the voice), the largest **361,000**. Without FDBK, at the model's own defaults with CHAR 0, BLOW into BAR
+   at C6 peaks at **4.6**. FASCIA 1 has both the guard and the knee (|y| < 0.667 always).
+4. **F112 is not answered by the model**: each note builds a new `Guide` with a zeroed line, so the model cannot say
+   what a strike reads from a line the last note left full. F111 waits for `program.py`.
+5. `e1da3f59` (the loader skips the slot being saved) and `b5f8138d` read: right by reading; one question (Q2).
+   CYMBAL 2's model read: bounded by construction (the output is a tanh, the filters' inputs are bounded, nothing feeds
+   back from the diode); no finding.
+6. Smaller notes on TUNE (section 4): what a player hears at the new ends; the models' "under 128 is an old knob" rule
+   is not the DSP's; +258 bytes of the shared span (26,320 free).
+7. Backlog at the end: 8 (F100, F101, F109, F110, F111, F112, F113, F114). **No unit risk.** No message to the owner.
+
+## 2. `f2c41c92` checked
+
+**What changed on the DSP, by reading.** Each machine reads the half-word at frame slot 25, clamps it to
+`0x0400 .. 0x7C00` with integer MAX and MIN, takes `0x4000` off, and multiplies by 1/256 (JUNCTION keeps the word / 256
+as its knob, 64 the middle). Nothing else reads a TUNE word: FASCIA's `Q_TUNE` has no reader left under `STOCK_TUNE`;
+CONTOUR's `guard_expect` reads the same slot with the same clamp and compares note + TUNE against the same two
+thresholds (58.5 and 70.5 semitones) as before. No machine has two controls on one record or one slot; each old TUNE
+record (FASCIA 245, CONTOUR 239, STRATA 257, SPALL 256, JUNCTION 241) is in its machine's `UNUSED_RECORDS`. Stock's
+MACHINE SEL commit puts record 238 at its own default, so a track saved before the change holds `0x4000` there unless
+it was a sample machine or SILT with TUNE moved before the switch: such a track plays that old TUNE now (the commit's
+"plays TUNE at 0" is true for every other case). Function, small; one line for the announcement's known issues.
+
+**The range is 2.5 times wider than any scene plays.** The old knob reached -24 to +23.6 semitones; stock's word
+reaches -60 to +60. What could differ at the new ends is `exp2`'s argument (now -10.75 to +9.83 against -7.75 to +6.8),
+the integer clamp, and the int-to-float of a negative difference. So both links were run there.
+
+**Link 1, program against model (host; `scripts/audit_tune_live.py`, `docs/audit/data/r58_tune_live.json`).** The
+benches' own `compare` (the DSP program run on the host against `live.Voice`, bit for bit), 12 blocks, two trigs.
+Eleven cells each: notes 0, 24, 60 at -60; note 60 at +0.332, -0.004, +36.5 and +60; notes 108 and 127 at +60; note
+36 at -37.012; note 96 at +49.996.
+
+| machine | panels | cells | first mismatching block | non-finite |
+|---|---|---|---|---|
+| CONTOUR | default; FDBK 127 | 22 | none | none |
+| SPALL | default | 11 | none | none |
+| STRATA | default | 11 | none | none |
+| JUNCTION | KICK, SNARE, HAT, CYMBAL | 44 | none | none |
+| FASCIA | 03_vibraphone, 23_bowed_string_resin, 01_tubular_bell, 30_water_glass | 44 | none | none |
+
+**Link 2, assembled code against program (runner; `scripts/audit_tune_range.py`, tip `f2c41c92`, GUARD SAFE, frame
+free; `docs/audit/data/r58_tune_range_f2c41c92.log`).** One track, the long soak's default knobs, struck on block 2,
+12 blocks. The nine in-range cells above plus words `0x0000` and `0x7FFF` (outside stock's range: the DSP's own clamp).
+
+| machine | cells | output mismatches | state mismatches | non-finite | KILLS / SKIPS |
+|---|---|---|---|---|---|
+| CONTOUR | 11 | 0 | 0 | none | 0 / 0 |
+| SPALL | 11 | 0 | 0 | none | 0 / 0 |
+| STRATA | 11 | 0 | 0 | none | 0 / 0 |
+| JUNCTION (KICK) | 11 | 0 | 0 | none | 0 / 0 |
+| FASCIA (03_vibraphone) | 11 | 0 | 0 | none | 0 / 0 |
+
+Words `0x0000` and `0x7FFF` give the same samples as `0x0400` and `0x7C00` on all five: the clamp works.
+
+**Models at the ends, wider (host, float32 `live` only, CONTOUR, STRATA and SPALL; `scripts/audit_tune_models.py`,
+`docs/audit/data/r58_tune_models.json`; 700 cells: ten notes 0 to 127, seven TUNE values, three or four panels a
+machine, 60 blocks).** No non-finite sample, no exception, peaks at or under 0.88. CONTOUR has no clamp on
+its step (8.4 turns a sample at note 127, +60) and stays bounded because every phase goes through `frac`; its
+feedback's scale `ix / IXREF` reaches about 1,600 and its mean's rate 1.05, both still stable.
+
+**Limits.** Link 2 is one panel a machine and one voice; the guard took no part, so nothing here is about cost. I did
+not measure a block's cost at the ends (FASCIA at -60 runs every mode, which is the known worst case of a low note;
+the measured records cover it). The ColdFire side (`fmt.c`, `tuneknob`, `functurn`) is by reading only: no ColdFire
+bench in this container.
+
+## 3. F114. No gate scene plays past the old knob's range
+
+- **Severity:** test gap.
+- **Smallest showing:** `grep -n "96 \* skew\|word_of" scripts/sharc_waverider_m5.py src/dnfw/*/bench.py`: every
+  scene's TUNE goes through `word_of(c, knob)`, which returns `0x4000 + 96 (k - 64)` (STRATA: `bip(k) x 24`), and the
+  unit tests' panels are knob values. `test_stock_tune` checks `tune_semis` alone, not a voice.
+- **Before / after:** today 0 cells outside -24 .. +23.6 semitones or with a fine byte that is not a multiple of 96,
+  on either link; with the two scripts above, 187 cells, all equal.
+- **Fix, 0 DSP bytes:** (i) in each of the five `test_*_program.py`, one parametrized case over four words (`0x0400`,
+  `0x7C00`, `0x4055`, `0x6480`) at notes 24 and 108; (ii) in the runner, one step
+  (or four cells added to each machine's existing scene) with the words `0x0400` and `0x7C00`.
+- **The scene that would hold it:** "each STOCK_TUNE machine at both ends of stock's range and one odd fine byte equals
+  its model, every sample finite", in the gate's unit list and the SHARC runner's.
+
+## 4. Smaller notes on TUNE
+
+- **What a player hears at the ends** (models; not findings, stock goes inaudible there too). STRATA is silent with
+  the voice still on once note + TUNE passes about 136 (every partial at or over `INC_MAX`): note 84 at +60, note 108
+  from +36. With DETH 127 (its default) that voice holds its slot until the note-off. CONTOUR at the top (its step past half a turn a sample)
+  is noise at a constant 0.28 rms. FASCIA at the low end (note 60, -60: f0 at its 15 Hz floor) peaks at
+  0.52 on all four patches against 0.21 to 0.38 at TUNE 0: a sub-audio thump at full level. One to listen
+  to on a unit before the announcement says "+-5 octaves".
+- **The models' alias.** CONTOUR's, SPALL's and STRATA's `tune_semis` read a word under 128 as an old knob; the DSP
+  clamps it to -60. The runner's model is the program, so no scene sees the difference, and stock keeps the record at
+  `0x0400` or more. If a frame ever carried 0 there (a fresh frame before the ColdFire's first write), model and DSP
+  would disagree by 36 semitones. Cheaper to drop the alias from `live` and convert in the callers.
+- **Code size:** the shared span is 136,240 of 162,560 bytes (135,982 at `a9ee1023`): +258 for five copies of the
+  clamp. One shared leaf would give back about 150. With 26,320 free it does not matter now.
+
+## 5. F113. FASCIA 2's model has no level guard and no knee
+
+- **Severity:** sound at the design stage. Function once ported as modelled: `fascia.program.sanitize` zeroes a block
+  past 64 and restarts the voice (a silent note, a click, WIPE counts up). Not a unit risk: the sanitizer stops it
+  before the stock chain.
+- **Where:** `src/dnfw/fascia2/model.py`, `Voice.tick` (`a9ee1023`). After the body: BUZZ, CLIK, TREM, `fold` (a sine,
+  only if FOLD > 0), LPG (only if LPG > 0), CHAR's tanh (only if CHAR > 0), the envelope, LEV. `DESIGN.md` section 4
+  has a line "output, level guard, mix, 500". FASCIA 1: `LIMIT = (0.7, 0.001, 0.12)` and `tanh(1.5 z) / 1.5` on every
+  voice, always.
+- **Why it grows.** FDBK adds `tanh(fb (1 + 30 FDBK)) x 0.08 FDBK` to the exciter: a drive of fixed size, in phase
+  with the body. A resonator's steady level under such a drive is the drive times its gain at resonance, which grows
+  with the decay time (and, for a line, with pitch). The comment "the driven exciters see the body bounded: no
+  runaway" is true of what the exciter reads, not of the body. It is not a runaway (nothing went non-finite in 1,074
+  notes), it is a level with no ceiling.
+- **Smallest reproduction (host, 4 s):**
+  `PYTHONPATH=src python3 -c "from dnfw.fascia2 import model as M; import numpy as np; print(np.abs(M.Voice({'BODY':2,'FDBK':127,'DEC':127,'DAMP':127,'CHAR':0},84,1.0).render(2.0)).max())"`
+  prints about 1,100 after 2 s, still rising (MALLET into STRING at C6; 1,240 at 3 s).
+- **Measured** (`scripts/audit_f2_levels.py`, `scripts/audit_f2_fdbk.py`; `docs/audit/data/r58_f2_levels.json`,
+  `r58_f2_fdbk.json`; 3 s notes held 2.5 s; 1.0 is the model's full scale, its defaults are levelled to about 0.5):
+
+  *The corner: FDBK 127, DEC 127, DAMP 127, CHAR 0, FOLD 0 (default), velocity 1; the largest output peak over notes
+  36, 60, 84.*
+
+| exciter \ body | BAR | TINE | STRING | TUBE | MODAL | COUPLED |
+|---|---|---|---|---|---|---|
+| MALLET | 12.5 | 6.2 | 1,240 | 1,480 | 6.4 | 7.1 |
+| HAMMER | 14.2 | 4.4 | 1,230 | 1,480 | 6.5 | 7.2 |
+| PLUCK | 3.2 | 4.9 | 545 | 285 | 5.5 | 4.8 |
+| BOW | 72 | 52 | 430 | 26 | 152 | 130 |
+| BLOW | 17.6 | 3,170 | 13.3 | 532 | 3.3 | 3.2 |
+| DUST (DUST knob 0: no input) | 0 | 0 | 0 | 0 | 0 | 0 |
+
+  With COUP and BUZZ at 127, or PRES, SPED, AIR and DUST at 127, added: 324 cells in all, 274 over 1.0, 108 over 64,
+  28 over 1,000; the largest 361,000 (BOW into TINE, note 36).
+
+  *FDBK alone, note 60, everything else default; the level (rms) from 2.0 to 2.5 s:*
+
+| body, DEC | CHAR | FDBK 0 | 1 | 2 | 8 | 16 | 32 | 64 | 127 |
+|---|---|---|---|---|---|---|---|---|---|
+| BAR, 80 | 0 | 0.006 | 0.006 | 0.007 | 0.010 | 0.14 | 0.33 | 0.65 | 1.3 |
+| MODAL, 80 | 0 | 0.002 | 0.002 | 0.002 | 0.002 | 0.07 | 0.24 | 0.48 | 0.95 |
+| STRING, 40 | 0 | 0.000 | 0.006 | 0.64 | 2.7 | 5.4 | 10.8 | 21.6 | 42.8 |
+| STRING, 80 | 0 | 0.002 | 0.92 | 2.3 | 9.7 | 18.9 | 38.9 | 77.9 | 155 |
+| STRING, 127 | 0 | 0.014 | 1.66 | 4.0 | 17.7 | 34 | 72 | 145 | 288 |
+| STRING, 80 | 20 (default) | 0.003 | 0.57 | 0.60 | 0.60 | 0.60 | 0.60 | 0.60 | 0.60 |
+
+  Two things in it. On the modal bodies FDBK does nothing under about 12 and then sets a level that does not depend
+  on DEC: usable. On STRING, FDBK 1 at the default DEC is already past full scale, and with the default CHAR every
+  FDBK from 1 up is the same square at the ceiling: the knob is a switch there.
+
+  *No FDBK: the model's defaults with CHAR 0, velocity 0.8, 108 cells (6 exciters, 6 bodies, notes 36, 60, 84):* 4
+  over 1.0, all BLOW at C6 (BAR 4.64, TUBE 1.31, COUPLED 1.05, MODAL 1.05). The median peak is 0.36 to 0.41 at every
+  note, so the levelling holds except there.
+
+  *Random panels (240, seeded; any note, TUNE anywhere in stock's range, a quarter LIGHT):* with CHAR random, 0 over
+  0.66 (CHAR's ceiling at a small CHAR); the body's own sample passed 64 in 37 and reached 855,000 in one. With CHAR
+  forced to 0, 1 over 1.0 (27.9: the one panel that also drew FOLD 0). So a random walk of the panel rarely finds it;
+  a player who turns CHAR and FOLD off to hear the body does at once.
+- **Fix, design stage (no DSP bytes yet; the design already budgets the cycles):** put FASCIA 1's guard and knee in
+  the model before the renders are judged, since they shape every loud sound: the knee alone takes a 0.5 peak to
+  0.42 (-1.4 dB), so the IN_GAIN and DRIVEN_OUT tables want measuring again after it. Separately, for STRING and TUBE,
+  scale FDBK's drive by the loop's loss (1 - loss x bright) so the level it sets does not grow with DEC and pitch,
+  as it already does not on the modal bodies; then FDBK has a range on a string.
+- **The scene that would hold it:** the corner table above as a unit test on the model ("no pairing's output passes
+  0.7 at any FDBK, DEC, CHAR or FOLD"), and on the DSP the runner's `sanitize` count staying 0 over the same corner.
+- **Harness limit:** the model is float64 on the host and I rendered single notes; nothing here ran on the DSP. The
+  peaks are the model's, not a unit's.
+
+## 6. The rest of `a9ee1023`, `e1da3f59`, `b5f8138d`
+
+- **F112 against the model.** `_build` makes a new `Guide` (a zeroed buffer of up to 5,998 words at the 8 Hz floor,
+  a second one up to 5,045 for the sympathetic string, and a pick comb up to 3,000) for every note. On the DSP a slot's
+  line is whatever the last note left. The model therefore still does not say which of F112's three cases it wants,
+  and the 8 Hz floor makes the lines 2.5 times the 2,400 words report 57 used (a 20 Hz floor would give 2,400).
+- **F111.** The model keeps the per-sample feedback (`self.fb = y`, read by the next sample's exciter) for every
+  exciter, FDBK and COUPLED. That is F111 (ii)'s case; its cost is still unmeasured in new code.
+- **CYMBAL 2** (`junction/cymbal2.py`): output `tanh(...) x 0.6`; the two band-passes are Chamberlin filters with the
+  cutoff held under 0.2 of the rate and damping at most 0.67, inside their stable range; the diode's square does not
+  feed back. Nothing to report.
+- **`e1da3f59`** (`LINK_SAVE_SKIP`): `slot_range` returns 0 for the slot whose take is being saved, so the boot walk
+  sends neither its frames nor its entry; the whole directory page still goes at the end of the walk. Right by reading.
+  See Q2.
+- **`b5f8138d`**: a label; "screen fit still to be checked" is the commit's own note.
+
+## 7. For the build session
+
+- **Q1 (F113).** Is the level guard of section 4 meant to be FASCIA 1's (threshold 0.7, 1 ms, 120 ms, then the tanh
+  knee), and should the demo renders wait for it?
+- **Q2 (`e1da3f59`).** A slot skipped by the walk gets no `ssum_set` and no overview copy. If `bad(k)` is true for it
+  when the walk reaches the retry loop, `slot_range` is asked again: still 0 while the save runs, a load from the
+  +Drive if the save ended meanwhile. Is that second path what `saverace` covers? And `one_due` is dropped (set to
+  -1) when it names the slot being saved: can a copy be asked for during a save?
+- **F114's two scripts** are `scripts/audit_tune_live.py` (host, under 2 minutes) and `scripts/audit_tune_range.py` (runner,
+  about 8 minutes for 55 cells) on `audit/stability`.
+
+## 8. Standing asks, limits, next
+
+- **Standing asks:** 1, nothing to carry.
+  2, the ledger not re-read this pass. 3, nothing new.
+- **Not done:** directions 1, 2, 3 and 4 (this pass went to (a): the commit the build session fired on, and the model
+  the last report said it would read); GUARD OFF and LOOSE rows (one voice, the guard idle); a cost row at TUNE's
+  ends; the ColdFire side of TUNE; F100's and F101's fixes.
+- **My own slips:** the first corner sweep's top rows mixed the plain corner with the two extra-knob variants; the
+  table above is the plain corner and the totals say which cells are which. I first read the random sweep's "0 over
+  1.0" as the model being bounded; it is CHAR's and FOLD's doing.
+- **Next pass:** the decisions on F109 to F114; `fascia2/live.py` and `program.py` when they land (F112's three cases,
+  the rest test, the retrigger); stage 2's build; then direction 2's poke tests on the tip.
+- Findings F1 to F114. Undecided: F100, F101, F109, F110, F111, F112, F113, F114.

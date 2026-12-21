@@ -2,6 +2,38 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-21 evening (a firing at 17:14 ET, the minute `f2c41c92` landed; no message): the fifty-eighth report: stock's TUNE checked outside the old knob's reach; F113 (FASCIA 2's model has no level guard); F114
+
+`STABILITY-AUDIT.md`, "fifty-eighth report". Tip `f2c41c92` (`wip/t10`). No unit risk. One runner run (55 cells, one
+voice, frame free, GUARD SAFE with nothing to refuse); the rest host.
+
+- **(a) `f2c41c92` right on both links at the new range.** Program against `live` on the host: 132 of 132 cells equal
+  (all five machines; both ends, odd fine bytes, notes 0 to 127). Assembled code against program in the runner: 55 of
+  55, output and state, every sample finite; words `0x0000` and `0x7FFF` play as `0x0400` and `0x7C00`. No stale
+  reader of a TUNE word; no record or slot used twice; CONTOUR's `guard_expect` reads the new slot.
+- **F114 (test gap).** Every scene's and unit test's TUNE is still `0x4000 + 96 (k - 64)`: nothing in the gate plays
+  past +-24 semitones or an odd fine byte. Proposal (0 bytes): four words (`0x0400`, `0x7C00`, `0x4055`, `0x6480`) at
+  notes 24 and 108 in each `test_*_program.py`, and the two end words in each machine's runner scene. The scripts:
+  `scripts/audit_tune_live.py`, `scripts/audit_tune_range.py`.
+- **TUNE, smaller:** a track that was a sample machine or SILT with TUNE moved before it became one of the five keeps
+  that word in record 238 and now plays it (a line for the known issues); the models' "a word under 128 is an old
+  knob" is not the DSP's (clamped to -60); FASCIA at -60 on a mid note peaks at 0.52 at its 15 Hz floor, STRATA is
+  silent but on above note + TUNE 136: worth a listen before "+-5 octaves" is announced; +258 bytes (26,320 free).
+- **F113 (sound; function once on the DSP; design stage).** `fascia2/model.py` has no level guard and no knee;
+  `DESIGN.md` section 4 budgets one; FASCIA 1 has both. Bounded only with FOLD or CHAR above 0. With both 0 and FDBK
+  127, DEC 127, DAMP 127: 274 of 324 cells over full scale, 108 over the sanitizer's 64, the largest 361,000. STRING
+  at note 60, default DEC, CHAR 0: FDBK 1 gives 0.92 rms, FDBK 127 gives 155; with the default CHAR every FDBK from
+  1 up is the same square at the ceiling. BAR and MODAL are fine (nothing under FDBK 12, then a level that does not
+  depend on DEC). No FDBK, CHAR 0: BLOW into BAR at C6 peaks at 4.64. Proposal: FASCIA 1's guard and knee in the
+  model, the gain tables measured again after it; for STRING and TUBE, FDBK's drive scaled by the loop's loss. Scene:
+  the corner table as a unit test on the model (no output past 0.7), and `sanitize` staying 0 over it on the DSP.
+- **F112 not answered by the model** (a fresh zeroed `Guide` every note; lines up to 5,998 + 5,045 + 3,000 words at the
+  8 Hz floor). F111 (ii)'s per-sample feedback is how the model is written.
+- `e1da3f59`, `b5f8138d`, CYMBAL 2's model: read, nothing to report.
+- **Q1.** Is section 4's level guard FASCIA 1's, and should the renders wait for it? **Q2.** `LINK_SAVE_SKIP`: the
+  skipped slot gets no sum; is the retry loop's second `slot_range` (after the save ends) what `saverace` covers, and
+  can `one_due` name the slot being saved?
+
 ## 2026-12-21 afternoon (a firing at 14:56 ET, the minute `8c37cd00` landed; no message): the fifty-seventh report: FASCIA 2's design against the tree's measurements; F111, F112
 
 `STABILITY-AUDIT.md`, "fifty-seventh report". Tip `8c37cd00` (`wip/t10`). No unit risk. Two `fprof` runs (one voice,

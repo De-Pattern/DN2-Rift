@@ -1,0 +1,662 @@
+{
+ "contour default note 0 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.09263826906681061
+ },
+ "contour default note 24 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.09332223236560822
+ },
+ "contour default note 60 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.09900395572185516
+ },
+ "contour default note 60 word 0x4055": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5065211057662964
+ },
+ "contour default note 60 word 0x3fff": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5064072012901306
+ },
+ "contour default note 60 word 0x6480": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.502669095993042
+ },
+ "contour default note 60 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5009008646011353
+ },
+ "contour default note 108 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5009008646011353
+ },
+ "contour default note 127 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5024054646492004
+ },
+ "contour default note 36 word 0x1afd": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.1690550297498703
+ },
+ "contour default note 96 word 0x71ff": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5020266771316528
+ },
+ "contour FDBK 127 note 0 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.0009148966637440026
+ },
+ "contour FDBK 127 note 24 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.0009148966637440026
+ },
+ "contour FDBK 127 note 60 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.0009148966637440026
+ },
+ "contour FDBK 127 note 60 word 0x4055": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.029755016788840294
+ },
+ "contour FDBK 127 note 60 word 0x3fff": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.029186513274908066
+ },
+ "contour FDBK 127 note 60 word 0x6480": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5155035257339478
+ },
+ "contour FDBK 127 note 60 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5076754689216614
+ },
+ "contour FDBK 127 note 108 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.513791561126709
+ },
+ "contour FDBK 127 note 127 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5235978364944458
+ },
+ "contour FDBK 127 note 36 word 0x1afd": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.003451726632192731
+ },
+ "contour FDBK 127 note 96 word 0x71ff": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5126325488090515
+ },
+ "spall default note 0 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.12230207771062851
+ },
+ "spall default note 24 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.12230207771062851
+ },
+ "spall default note 60 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.12230207771062851
+ },
+ "spall default note 60 word 0x4055": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.12230207771062851
+ },
+ "spall default note 60 word 0x3fff": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.12230207771062851
+ },
+ "spall default note 60 word 0x6480": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.12230207771062851
+ },
+ "spall default note 60 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.12230207771062851
+ },
+ "spall default note 108 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.12230207771062851
+ },
+ "spall default note 127 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.12230207771062851
+ },
+ "spall default note 36 word 0x1afd": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.12230207771062851
+ },
+ "spall default note 96 word 0x71ff": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.12230207771062851
+ },
+ "strata default note 0 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.0265241377055645
+ },
+ "strata default note 24 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.026943132281303406
+ },
+ "strata default note 60 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.030687592923641205
+ },
+ "strata default note 60 word 0x4055": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.08789230138063431
+ },
+ "strata default note 60 word 0x3fff": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.09010625630617142
+ },
+ "strata default note 60 word 0x6480": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.12408112734556198
+ },
+ "strata default note 60 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.1249191090464592
+ },
+ "strata default note 108 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.12619365751743317
+ },
+ "strata default note 127 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.12619365751743317
+ },
+ "strata default note 36 word 0x1afd": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.08192344754934311
+ },
+ "strata default note 96 word 0x71ff": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.1283210963010788
+ },
+ "junction KICK note 0 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5242862105369568
+ },
+ "junction KICK note 24 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5242862105369568
+ },
+ "junction KICK note 60 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5242862701416016
+ },
+ "junction KICK note 60 word 0x4055": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5242862105369568
+ },
+ "junction KICK note 60 word 0x3fff": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5242862105369568
+ },
+ "junction KICK note 60 word 0x6480": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.38184064626693726
+ },
+ "junction KICK note 60 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.0464334674179554
+ },
+ "junction KICK note 108 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.030697384849190712
+ },
+ "junction KICK note 127 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.4738544225692749
+ },
+ "junction KICK note 36 word 0x1afd": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5242862701416016
+ },
+ "junction KICK note 96 word 0x71ff": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.3620489835739136
+ },
+ "junction SNARE note 0 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.8590516448020935
+ },
+ "junction SNARE note 24 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.861477255821228
+ },
+ "junction SNARE note 60 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.8378642797470093
+ },
+ "junction SNARE note 60 word 0x4055": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.7056299448013306
+ },
+ "junction SNARE note 60 word 0x3fff": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.69544517993927
+ },
+ "junction SNARE note 60 word 0x6480": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5282649397850037
+ },
+ "junction SNARE note 60 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.294046550989151
+ },
+ "junction SNARE note 108 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.30474910140037537
+ },
+ "junction SNARE note 127 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.22773006558418274
+ },
+ "junction SNARE note 36 word 0x1afd": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.8395336270332336
+ },
+ "junction SNARE note 96 word 0x71ff": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.26712101697921753
+ },
+ "junction HAT note 0 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5587878227233887
+ },
+ "junction HAT note 24 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5591909289360046
+ },
+ "junction HAT note 60 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.577100396156311
+ },
+ "junction HAT note 60 word 0x4055": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.6318503022193909
+ },
+ "junction HAT note 60 word 0x3fff": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.6813831329345703
+ },
+ "junction HAT note 60 word 0x6480": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.7678928375244141
+ },
+ "junction HAT note 60 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.7989513278007507
+ },
+ "junction HAT note 108 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.7382118105888367
+ },
+ "junction HAT note 127 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.7197231650352478
+ },
+ "junction HAT note 36 word 0x1afd": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5738072395324707
+ },
+ "junction HAT note 96 word 0x71ff": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.6974793076515198
+ },
+ "junction CYMBAL note 0 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.22361382842063904
+ },
+ "junction CYMBAL note 24 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.22162632644176483
+ },
+ "junction CYMBAL note 60 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.4881441593170166
+ },
+ "junction CYMBAL note 60 word 0x4055": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5398215651512146
+ },
+ "junction CYMBAL note 60 word 0x3fff": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5448178052902222
+ },
+ "junction CYMBAL note 60 word 0x6480": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.21599061787128448
+ },
+ "junction CYMBAL note 60 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.3878853917121887
+ },
+ "junction CYMBAL note 108 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.3031025826931
+ },
+ "junction CYMBAL note 127 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.21794433891773224
+ },
+ "junction CYMBAL note 36 word 0x1afd": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.4835074841976166
+ },
+ "junction CYMBAL note 96 word 0x71ff": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.4741266071796417
+ },
+ "fascia 03_vibraphone note 0 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.0025864853523671627
+ },
+ "fascia 03_vibraphone note 24 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.20737777650356293
+ },
+ "fascia 03_vibraphone note 60 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5226492881774902
+ },
+ "fascia 03_vibraphone note 60 word 0x4055": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.23737961053848267
+ },
+ "fascia 03_vibraphone note 60 word 0x3fff": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.2100425809621811
+ },
+ "fascia 03_vibraphone note 60 word 0x6480": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.05020478367805481
+ },
+ "fascia 03_vibraphone note 60 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.012575852684676647
+ },
+ "fascia 03_vibraphone note 108 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.0
+ },
+ "fascia 03_vibraphone note 127 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.0
+ },
+ "fascia 03_vibraphone note 36 word 0x1afd": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5211746096611023
+ },
+ "fascia 03_vibraphone note 96 word 0x71ff": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.0
+ },
+ "fascia 23_bowed_string_resin note 0 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.0
+ },
+ "fascia 23_bowed_string_resin note 24 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.014973933808505535
+ },
+ "fascia 23_bowed_string_resin note 60 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.521156907081604
+ },
+ "fascia 23_bowed_string_resin note 60 word 0x4055": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.0660364031791687
+ },
+ "fascia 23_bowed_string_resin note 60 word 0x3fff": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.06759268790483475
+ },
+ "fascia 23_bowed_string_resin note 60 word 0x6480": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.004614207427948713
+ },
+ "fascia 23_bowed_string_resin note 60 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.0004360905149951577
+ },
+ "fascia 23_bowed_string_resin note 108 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.0
+ },
+ "fascia 23_bowed_string_resin note 127 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.0
+ },
+ "fascia 23_bowed_string_resin note 36 word 0x1afd": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.521156907081604
+ },
+ "fascia 23_bowed_string_resin note 96 word 0x71ff": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.0
+ },
+ "fascia 01_tubular_bell note 0 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.0
+ },
+ "fascia 01_tubular_bell note 24 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.38729381561279297
+ },
+ "fascia 01_tubular_bell note 60 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5211974382400513
+ },
+ "fascia 01_tubular_bell note 60 word 0x4055": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.37788984179496765
+ },
+ "fascia 01_tubular_bell note 60 word 0x3fff": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.38155853748321533
+ },
+ "fascia 01_tubular_bell note 60 word 0x6480": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.10922446101903915
+ },
+ "fascia 01_tubular_bell note 60 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.012036062777042389
+ },
+ "fascia 01_tubular_bell note 108 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.0
+ },
+ "fascia 01_tubular_bell note 127 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.0
+ },
+ "fascia 01_tubular_bell note 36 word 0x1afd": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5211941003799438
+ },
+ "fascia 01_tubular_bell note 96 word 0x71ff": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.00045239838073030114
+ },
+ "fascia 30_water_glass note 0 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.03301119804382324
+ },
+ "fascia 30_water_glass note 24 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5056527853012085
+ },
+ "fascia 30_water_glass note 60 word 0x0400": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5439997911453247
+ },
+ "fascia 30_water_glass note 60 word 0x4055": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.3179701566696167
+ },
+ "fascia 30_water_glass note 60 word 0x3fff": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.31906282901763916
+ },
+ "fascia 30_water_glass note 60 word 0x6480": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.11401765048503876
+ },
+ "fascia 30_water_glass note 60 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.014693927019834518
+ },
+ "fascia 30_water_glass note 108 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.0
+ },
+ "fascia 30_water_glass note 127 word 0x7c00": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.0
+ },
+ "fascia 30_water_glass note 36 word 0x1afd": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.5460226535797119
+ },
+ "fascia 30_water_glass note 96 word 0x71ff": {
+  "first_mismatch": null,
+  "finite": true,
+  "peak": 0.0
+ }
+}
