@@ -18,6 +18,9 @@ import numpy as np
 
 RATE = 48000.0
 BLOCK = 32
+VEL_K = 40.0                                          # (FASCIA 1's scale of the modes' velocity)
+BOW_LO, BOW_HI = 0.25 / 0.245, 0.25 / 0.0025          # FASCIA 1's clamps of the friction's y^4
+DC_R = math.exp(-2.0 * math.pi * 10.0 / RATE)
 
 EXCITERS = ("MALLET", "HAMMER", "PLUCK", "BOW", "BLOW", "DUST")
 BODIES = ("BAR", "TINE", "STRING", "TUBE", "MODAL", "COUPLED")
@@ -166,6 +169,8 @@ class Voice:
         self.released = False
         self.wander = 0.0
         self.peak_follow = 0.0
+        self.dc_x = self.dc_y = 0.0
+        self.body_vel = self.fb2 = 0.0
 
     # -- the bodies -------------------------------------------------------------------------------------------------
     def _ratios(self):
@@ -273,12 +278,12 @@ class Voice:
                     self.pick_i = (self.pick_i + 1) % len(self.pick)
                     x = x - old
         elif e == "BOW":
-            if not self.released:
-                vb = 0.2 * k["SPED"] * min(1.0, t / (RATE * 0.05))  # the bow's speed, ramped in
-                dv = vb - body_v
-                slope = 5.0 - 4.0 * k["PRES"]
-                f = min(1.0, (abs(dv * slope) + 0.75) ** -4)       # the friction curve (stick-slip)
-                x = dv * f * (0.3 + 0.7 * k["PRES"]) * v
+            if not self.released:                                # (2026-12-21: against the body's velocity, FASCIA 1's
+                vb = 0.2 * k["SPED"] * min(1.0, t / (RATE * 0.05))  # curve; on its displacement it only pushed)
+                dv = vb - self.body_vel
+                slope = 1.5 + 6.0 * (1.0 - k["PRES"])              # a light bow slips more
+                kq = min(max(0.25 / min(max((abs(dv * slope) + 0.75) ** 4, BOW_LO), BOW_HI), 0.0025), 0.245)
+                x = dv * kq * (0.5 + 1.5 * k["PRES"]) * 4.0 * v
         elif e == "BLOW":
             if not self.released:
                 pres = (0.3 + 0.7 * k["PRES"]) * min(1.0, t / (RATE * 0.03)) * v
@@ -308,6 +313,7 @@ class Voice:
         elif b == "TINE":
             y = self.modes.tick(x)
             a = 0.2 + 2.0 * k["POS"]                                 # the pickup's offset: the bark
+            y = min(max(y, -1.5), 1.5)                               # (the cubic runs away past this: a driven tine reached 1e6)
             y = y + a * y * y - 0.3 * y * y * y
         else:
             y = self.guide.tick(x)
@@ -330,11 +336,17 @@ class Voice:
         elif self.exct == "PLUCK":
             x *= IN_GAIN[self.body][1]
         y = self._body(x)
+        self.body_vel = math.tanh((y - self.fb2) * (0.5 * VEL_K)) * 0.5   # the body's velocity (a central difference:
+        self.fb2 = self.fb                                               # none at Nyquist), bounded
         self.fb = y
         if self.exct == "BOW":
             y *= DRIVEN_OUT[self.body]
         elif self.exct == "BLOW":
             y *= DRIVEN_OUT_BLOW[self.body]
+        if self.exct in ("BOW", "BLOW"):                             # a driven body carries the drive's DC: a 10 Hz high-pass
+            self.dc_y = y - self.dc_x + DC_R * self.dc_y
+            self.dc_x = y
+            y = self.dc_y
         if k["BUZZ"] > 0:                                            # a one-sided rattle
             y += k["BUZZ"] * 0.5 * max(0.0, y - 0.05 * (1 - k["BUZZ"]))
         if k["CLIK"] > 0 and self.t < 96:

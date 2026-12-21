@@ -156,3 +156,24 @@ FASCIA 1 and old projects load as they always did.
 CYMBAL is the heaviest single sound (94,490 strike, 64,972 held). Target <= 30,000 strike, <= 12,000 held: six
 square oscillators at the 808's inharmonic ratios summed (one table step each), through two band-passes (the
 metal), a noise layer, and the decay. The old CYMBAL behind `junction.machines.CYMBAL_V1`.
+
+## Open: the bow (measured 2026-12-21, the float32 model's likeness check)
+
+The first design bowed the body's *displacement* through a smooth curve: it pushed the body to a static offset (the
+published demos `bowed_string`, `bowed_bar`: RMS near peak, centroid 20-100 Hz; with a 10 Hz DC blocker they die in
+0.14 s). Now the bow sees the body's velocity (a central difference of the output, x 20, tanh-bounded) through FASCIA
+1's clamped hyperbolic friction curve, and the driven bodies carry a 10 Hz DC blocker. Measured at PRES 70, SPED 70,
+CHAR 0, notes 36..84 (strongest partial / f0):
+
+| body | 36 | 48 | 60 | 72 | 84 |
+|---|---|---|---|---|---|
+| BAR | 1.06 | 1.03 | 74 | 29 | 19 |
+| TINE | 1.01 | 1.00 | - | - | 18 |
+| STRING | 7.0 | 4.0 | 0.99 | 0.99 | 0.98 |
+| TUBE | 1.01 | 7.0 | 1.00 | 0.99 | 1.01 |
+| MODAL | 0.16 | 0.28 | 0.29 | 0.47 | 0.98 |
+
+TINE ran to 1e6 before its pickup's input was clamped (+-1.5). So one summed velocity bows the string and the tube in
+the middle of the range only. To do: the contact velocity as FASCIA 1's, each mode's velocity weighted by its share at
+the bow point (sum phi_i (y1_i - y2_i)), a guide's at the bow position; then DRIVEN_OUT measured again per body. Until
+then the bow demos are not FASCIA 2's sound.

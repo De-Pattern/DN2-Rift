@@ -1,0 +1,386 @@
+"""FASCIA 2 as the DSP runs it: float32, one rounding per operation, the SHARC's own arithmetic (FASCIA 1's
+primitives: exp2, sinp/cosp, recip, rsqrt, tanh_r, the xorshift noise, the sine table). The DSP code
+(fascia2.program, to come) equals this bit for bit; this equals the design model (fascia2.model) within a measured
+likeness (test_fascia2_live: pitch, partials, decay, level).
+
+Where it departs from the design model, on purpose (each costs the DSP less and is inaudible or chosen):
+  - the noise is the voice's xorshift (XS), not numpy's generator; VARY's scatter is drawn from it at note-on;
+  - the Hertzian pulse sin(pi t/n)^1.5 is s sqrt(s) on the sine table (rsqrt);
+  - a mode's radius and angle come from exp2 and the half-angle sinp/cosp (cos w = 1 - 2 sin^2(w/2));
+  - the waveguide is at most GUIDE_MAX samples (a STRING or TUBE under GUIDE_MIN_HZ sounds an octave up), the pick
+    comb at most PICK_MAX;
+  - FOLD's sine is the table's, on the turns x (1 + 6 FOLD) / 4;
+  - BEND and WATR retune every mode once a block (the design model's every block too; on the DSP two modes a block
+    is the cheap form, behind RETUNE_ALL);
+  - every state is flushed under FLOOR, a state past SAT is held there (the voice cannot run away), and a voice whose
+    block peaks under IDLE after its exciter is done ends.
+
+Voice(params, note, vel, light, seed): params as the model's (0..127 knobs, choices by index, TUNE_W stock's word).
+block() -> BLOCK float32 samples; note_off(); render(seconds, gate) for the likeness tests.
+"""
+
+from __future__ import annotations
+
+import math
+
+import numpy as np
+
+from ..fascia import live as L1
+from . import model as M
+
+F = np.float32
+RATE = M.RATE
+BLOCK = M.BLOCK
+EXCITERS, BODIES, MATERIALS = M.EXCITERS, M.BODIES, M.MATERIALS
+CONTROLS, CHOICES, DEFAULTS = M.CONTROLS, M.CHOICES, M.DEFAULTS
+exp2, sinp, cosp, recip, rsqrt, tanh_r, sin_t = L1.exp2, L1.sinp, L1.cosp, L1.recip, L1.rsqrt, L1.tanh_r, L1.sin_t
+XS = L1.XS
+
+FLOOR = F(1.0e-10)
+SAT = F(1.0e3)
+IDLE = F(1.0e-5)
+GUIDE_MAX = 2048                           # 23.4 Hz at 48 kHz; the DSP's per-voice line
+GUIDE_MIN_HZ = RATE / (GUIDE_MAX - 8)
+PICK_MAX = 512
+RETUNE_ALL = True
+INV127 = F(1.0 / 127.0)
+LOG2E = F(1.0 / math.log(2.0))
+K_T60 = F(-6.907755 / RATE / math.log(2.0))     # r = 2^(K_T60 / T60)
+H_SCALE = F(math.pi / RATE)                     # f -> w / 2
+TWO = F(2.0)
+DC_R = F(M.DC_R)
+
+
+def knob(v) -> np.float32:
+    return F(min(max(int(v), 0), 127)) * INV127
+
+
+def log2t(t) -> tuple:
+    return tuple(F(math.log2(x)) for x in t)
+
+
+BAR_TUNED_L, BAR_FREE_L, VIBE_L = log2t(M.BAR_TUNED), log2t(M.BAR_FREE), log2t(M.VIBE)
+MATL_L = {m: log2t(r) for m, r in M._fascia1_sets().items()}
+IN_GAIN = {b: (F(a), F(p)) for b, (a, p) in M.IN_GAIN.items()}
+DRIVEN_OUT = {b: F(v) for b, v in M.DRIVEN_OUT.items()}
+DRIVEN_OUT_BLOW = {b: F(v) for b, v in M.DRIVEN_OUT_BLOW.items()}
+
+
+def fl(x) -> np.float32:
+    return F(0.0) if -FLOOR < x < FLOOR else x
+
+
+def sat(x) -> np.float32:
+    return SAT if x > SAT else (-SAT if x < -SAT else x)
+
+
+def mode_coefs(f, t60_inv, amp):
+    """(a1, a2, b): r = 2^(K_T60 / T60), w/2 = f pi / R; cos w = 1 - 2 s^2, sin w = 2 s c"""
+    f = min(F(f), F(0.45 * RATE))
+    h = f * H_SCALE
+    s, c = sinp(h), cosp(h)
+    r = exp2(K_T60 * F(t60_inv))
+    cw = F(1.0) - TWO * (s * s)
+    return F(TWO * r) * cw, r * r, F(amp) * (TWO * s * c)
+
+
+class Modes:
+    def __init__(self, f, t60_inv, amp):
+        self.n = len(f)
+        self.y1 = [F(0.0)] * self.n
+        self.y2 = [F(0.0)] * self.n
+        self.f = [F(x) for x in f]
+        self.t60_inv = [F(x) for x in t60_inv]
+        self.c = [mode_coefs(a, b, c) for a, b, c in zip(f, t60_inv, amp)]
+        self.amp = [F(x) for x in amp]
+
+    def retune(self, mul):
+        for i in range(self.n):
+            a1, a2, b = mode_coefs(self.f[i] * mul, self.t60_inv[i], self.amp[i])
+            self.c[i] = (a1, self.c[i][1], self.c[i][2])
+
+    def tick(self, x):
+        acc = F(0.0)
+        for i in range(self.n):
+            a1, a2, b = self.c[i]
+            y = F(F(a1 * self.y1[i]) - F(a2 * self.y2[i])) + F(b * x)
+            y = fl(sat(y))
+            self.y2[i] = self.y1[i]
+            self.y1[i] = y
+            acc = acc + y
+        return acc
+
+
+class Guide:
+    def __init__(self, hz, loss, bright, stiff, sign):
+        hz = F(hz)
+        oct_up = hz < F(GUIDE_MIN_HZ)
+        if oct_up:
+            hz = hz * TWO
+        period = F(RATE) * recip(hz) * (F(0.5) if sign < 0 else F(1.0))
+        d = period - F(1.5) - F(stiff) * F(0.6)
+        self.n = min(max(int(d), 2), GUIDE_MAX - 2)
+        frac = min(max(d - F(self.n), F(0.0)), F(0.999))
+        self.ap = (F(1.0) - frac) * recip(F(1.0) + frac)
+        self.st = F(-stiff) * F(0.6)
+        self.buf = [F(0.0)] * self.n
+        self.i = 0
+        self.loss = F(loss) * F(sign)
+        self.bright = F(bright)
+        self.lp = self.apx = self.apy = self.sx = self.sy = F(0.0)
+
+    def tick(self, x):
+        out = self.buf[self.i]
+        self.lp = fl(self.lp + self.bright * (out - self.lp))
+        v = self.lp * self.loss
+        y = self.ap * (v - self.apy) + self.apx
+        self.apx, self.apy = v, fl(y)
+        z = self.st * (self.apy - self.sy) + self.sx
+        self.sx, self.sy = self.apy, fl(z)
+        self.buf[self.i] = sat(self.sy + x)
+        self.i = self.i + 1 if self.i + 1 < self.n else 0
+        return out
+
+
+class Voice:
+    def __init__(self, params: dict, note: float, vel: float = 0.8, light: bool = False, seed: int = 1):
+        p = dict(DEFAULTS)
+        p.update(params)
+        self.p = p
+        k = self.k = {c: knob(p[c]) for c in CONTROLS if c not in CHOICES}
+        self.exct = EXCITERS[int(p["EXCT"]) % len(EXCITERS)]
+        self.body = BODIES[int(p["BODY"]) % len(BODIES)]
+        self.vel = F(vel)
+        self.light = light
+        self.rng = XS(seed)
+        tw = int(p["TUNE_W"]) if "TUNE_W" in p else 0x4000 + 256 * (int(p["TUNE"]) - 64)
+        semis = F(min(max(tw, 4 << 8), 124 << 8) - 0x4000) * F(1.0 / 256.0)
+        f0 = F(440.0) * exp2((F(note) + semis - F(69.0)) * F(1.0 / 12.0))
+        self.f0 = min(max(f0, F(8.0)), F(12000.0))
+        self.t = 0
+        self.released = False
+        self.done = False
+        self._build()
+        hard = k["HARD"] * (F(0.5) + F(F(0.5) * k["VEL"]) * self.vel + F(0.5) * (F(1.0) - k["VEL"]))
+        self.contact = max(int(F(RATE * 0.004) * exp2(hard * F(math.log2(0.15 / 4.0)))), 4)
+        self.c_inc = recip(F(self.contact)) * F(0.5)                  # half a turn over the contact
+        self.c_gain = self.vel * recip(F(0.72) * F(self.contact))
+        self.noise_n = int(F(RATE) * (F(0.020) - F(0.019) * k["HARD"]))
+        self.n_inv = recip(F(max(self.noise_n, 1)))
+        self.n_gain = F(4.0) * rsqrt(F(max(self.noise_n, 1)))
+        self.pick_k = F(0.1) + F(0.9) * k["HARD"]
+        self.pick_lp = self.fb = self.lpg = self.peak = self.wander = F(0.0)
+        self.y2b = self.dc_x = self.dc_y = F(0.0)
+        atk = k["ATK"]
+        self.atk = recip(max(F(1.0), F(RATE * 0.25) * (atk * atk)))
+        rt = F(0.02) + F(4.0) * (k["REL"] * k["REL"])
+        self.rel = exp2(K_T60 * recip(rt))
+        self.amp = F(0.0) if atk > F(0.0) else F(1.0)
+        g = F(1.0) + F(8.0) * (k["CHAR"] * k["CHAR"])
+        self.char_g = g
+        self.char_n = recip(tanh_r(g)) if k["CHAR"] > F(0.0) else F(1.0)
+        self.out_g = k["LEV"] * F(0.5 / 0.787)
+        self.trem_ph = F(0.0)
+        self.trem_inc = F(5.5 / RATE)
+        self.fold_s = (F(1.0) + F(6.0) * k["FOLD"]) * F(0.25)
+        self.in_gain = IN_GAIN[self.body][0] if self.exct in ("MALLET", "HAMMER", "DUST") else \
+            IN_GAIN[self.body][1] if self.exct == "PLUCK" else F(1.0)
+        self.out_mul = DRIVEN_OUT[self.body] if self.exct == "BOW" else \
+            DRIVEN_OUT_BLOW[self.body] if self.exct == "BLOW" else F(1.0)
+
+    # -- the bodies --------------------------------------------------------------------------------------------------
+    def _ratios(self):
+        k, b = self.k, self.body
+        if b == "BAR":
+            g = k["GEOM"]
+            if g < F(0.5):
+                a, c, m = BAR_TUNED_L, VIBE_L, g * TWO
+            else:
+                a, c, m = VIBE_L, BAR_FREE_L, (g - F(0.5)) * TWO
+            r = [exp2(x + m * (y - x)) for x, y in zip(a, c)]
+            return r[:4] if self.light else r
+        if b in ("MODAL", "COUPLED"):
+            i = int(self.p["MATL"]) % len(MATERIALS)
+            a, c = MATL_L[MATERIALS[i]], MATL_L[MATERIALS[(i + 1) % len(MATERIALS)]]
+            m = k["MORPH"]
+            r = [exp2(x + m * (y - x)) for x, y in zip(a, c)]
+            n = (6 if self.light else 12) if b == "MODAL" else (4 if self.light else 8)
+            return r[:n]
+        return []
+
+    def _mode_set(self, ratios, f0, dec_inv):
+        k = self.k
+        vary = k["VARY"]
+        f = [f0 * r * (F(1.0) + self.rng.bi() * F(0.02) * vary) for r in ratios]
+        damp = (F(0.3) + F(2.5) * (F(1.0) - k["DAMP"])) * F(0.5)
+        t60_inv = [dec_inv * exp2(damp * F(math.log2(float(r)))) for r in ratios]   # 1 / (T / r^d)
+        pos = F(0.03) + F(0.47) * k["POS"]
+        amp = []
+        for i in range(len(ratios)):
+            ph = L1.frac(F(i + 1) * pos * F(0.5))                   # sin(pi n pos) = sin(2 pi (n pos / 2))
+            a = abs(sin_t(ph)) * F(0.85) + F(0.15)
+            a = a * recip(F(1.0) + F(0.15) * F(i)) * (F(1.0) + self.rng.bi() * F(0.3) * vary)
+            amp.append(a)
+        return f, t60_inv, amp
+
+    def _build(self):
+        k, b = self.k, self.body
+        dec = F(0.08) + F(12.0) * (k["DEC"] * k["DEC"])
+        dec_inv = recip(dec)
+        self.modes = self.modes2 = self.guide = self.guide2 = None
+        self.pick = None
+        if b in ("BAR", "MODAL", "COUPLED"):
+            self.modes = Modes(*self._mode_set(self._ratios(), self.f0, dec_inv))
+            if b == "COUPLED":
+                f2 = self.f0 * exp2((k["SPRD"] - F(0.5)) * TWO)
+                self.modes2 = Modes(*self._mode_set(self._ratios(), f2, dec_inv))
+        elif b == "TINE":
+            tr = M.TINE_RATIOS[:2] if self.light else M.TINE_RATIOS
+            f = [self.f0 * F(r) for r in tr] + [self.f0 * F(r) for r in M.TONEBAR_RATIOS]
+            ti = [dec_inv * F(1 / 1.2), dec_inv * F(1 / 0.12), dec_inv * F(1 / 0.05)][:len(tr)] + \
+                 [dec_inv * F(1 / 1.6), dec_inv * F(1 / 0.6)]
+            amp = [F(1.0), F(0.35) * (F(0.3) + k["GEOM"]), F(0.2) * k["GEOM"]][:len(tr)] + [F(0.5), F(0.15)]
+            self.modes = Modes(f, ti, amp)
+            self.bark = F(0.2) + TWO * k["POS"]
+        elif b in ("STRING", "TUBE"):
+            loss = exp2(F(-3.0 * math.log2(10.0)) * recip(dec * self.f0))
+            bright = F(0.15) + F(0.85) * k["DAMP"]
+            stiff = F(0.0) if self.light else k["GEOM"]
+            sign = -1.0 if b == "TUBE" else 1.0
+            self.guide = Guide(self.f0, loss, bright, stiff, sign)
+            if b == "STRING" and k["COUP"] > F(0.0) and not self.light:
+                interval = (7, 12, 19, 24, 5, 4, 3)[int(k["SPRD"] * F(6.99))]
+                self.guide2 = Guide(self.f0 * exp2(F(interval / 12.0)), loss, bright, stiff, 1.0)
+            pickd = int(F(RATE) * recip(self.f0) * (F(0.05) + F(0.45) * k["POS"]))
+            self.pick = [F(0.0)] * min(max(pickd, 1) + 1, PICK_MAX)
+            self.pick_i = 0
+
+    def _retune_block(self):
+        k = self.k
+        if self.modes is None or (k["BEND"] == F(0.0) and k["WATR"] == F(0.0)):
+            return
+        t = F(self.t) * F(1.0 / RATE)
+        bend = k["BEND"] * F(0.06) * exp2(t * F(-LOG2E / 0.04))
+        self.wander = (self.wander + self.rng.bi() * F(0.0006 * math.sqrt(3.0)) * k["WATR"]) * F(0.995)
+        mul = F(1.0) + bend + self.wander
+        for m in (self.modes, self.modes2):
+            if m is not None:
+                m.retune(mul)
+
+    # -- the exciters ------------------------------------------------------------------------------------------------
+    def _excite(self, body_v):
+        k, e, t, v = self.k, self.exct, self.t, self.vel
+        x = F(0.0)
+        if e in ("MALLET", "HAMMER"):
+            n = self.contact
+            if t < n:
+                s = sin_t(F(t) * self.c_inc)
+                s = max(s, F(0.0))
+                x = (s * (s * rsqrt(max(s, F(1e-20))))) * self.c_gain
+            if e == "HAMMER" and n <= t < int(2.2 * n):
+                s = sin_t(F(t - n) * self.c_inc * F(1 / 1.2))
+                x = F(0.25) * (s * s) * self.c_gain * F(0.72 / 0.6)
+        elif e == "PLUCK":
+            if t < self.noise_n:
+                w = self.rng.bi() * v * (F(1.0) - F(t) * self.n_inv)
+                self.pick_lp = self.pick_lp + self.pick_k * (w - self.pick_lp)
+                x = self.pick_lp * self.n_gain
+                if self.pick is not None:
+                    old = self.pick[self.pick_i]
+                    self.pick[self.pick_i] = x
+                    self.pick_i = self.pick_i + 1 if self.pick_i + 1 < len(self.pick) else 0
+                    x = x - old
+        elif e == "BOW":
+            if not self.released:
+                vb = F(0.2) * k["SPED"] * min(F(1.0), F(t) * F(1.0 / (RATE * 0.05)))
+                dv = vb - body_v
+                q = abs(dv * (F(5.0) - F(4.0) * k["PRES"])) + F(0.75)
+                r = recip(q)
+                r2 = r * r
+                f = min(F(1.0), r2 * r2)
+                x = dv * f * (F(0.3) + F(0.7) * k["PRES"]) * v
+        elif e == "BLOW":
+            if not self.released:
+                pres = (F(0.3) + F(0.7) * k["PRES"]) * min(F(1.0), F(t) * F(1.0 / (RATE * 0.03))) * v
+                dp = pres - body_v
+                refl = min(F(1.0), max(F(-1.0), F(0.7) - F(1.2) * dp))
+                x = dp * refl + k["AIR"] * F(0.1) * self.rng.bi() * pres
+        if k["DUST"] > F(0.0) and not self.released and self.rng.u01() < k["DUST"] * k["DUST"] * F(0.004):
+            x = x + v * (F(0.6) + F(0.4) * self.rng.bi())
+        if k["FDBK"] > F(0.0):
+            x = x + tanh_r(self.fb * (F(1.0) + F(30.0) * k["FDBK"])) * F(0.08) * k["FDBK"]
+        return x
+
+    def _body(self, x):
+        k, b = self.k, self.body
+        if b in ("BAR", "MODAL"):
+            return self.modes.tick(x)
+        if b == "COUPLED":
+            c = k["COUP"] * F(0.05)
+            y1 = self.modes.tick(x + c * tanh_r(self.y2b))
+            self.y2b = self.modes2.tick(c * tanh_r(y1))
+            return y1 + self.y2b
+        if b == "TINE":
+            y = min(max(self.modes.tick(x), F(-1.5)), F(1.5))      # (model.py: the cubic runs away past it)
+            y2 = y * y
+            return y + self.bark * y2 - F(0.3) * (y2 * y)
+        y = self.guide.tick(x)
+        if self.guide2 is not None:
+            y = y + F(0.3) * k["COUP"] * self.guide2.tick(F(0.05) * y)
+        return y
+
+    def note_off(self):
+        self.released = True
+
+    def tick(self):
+        k = self.k
+        if self.t % BLOCK == 0:
+            self._retune_block()
+        x = self._excite(tanh_r(TWO * self.fb) * F(0.5)) * self.in_gain
+        y = sat(self._body(x))
+        self.fb = y
+        y = y * self.out_mul
+        if self.exct in ("BOW", "BLOW"):
+            self.dc_y = fl(y - self.dc_x + DC_R * self.dc_y)
+            self.dc_x = y
+            y = self.dc_y
+        if k["BUZZ"] > F(0.0):
+            y = y + k["BUZZ"] * F(0.5) * max(F(0.0), y - F(0.05) * (F(1.0) - k["BUZZ"]))
+        if k["CLIK"] > F(0.0) and self.t < 96:
+            y = y + k["CLIK"] * self.vel * self.rng.bi() * (F(1.0) - F(self.t) * F(1.0 / 96.0)) * F(0.5)
+        if k["TREM"] > F(0.0) and self.body == "BAR":
+            y = y * (F(1.0) - F(0.5) * k["TREM"] * (F(0.5) + F(0.5) * sin_t(self.trem_ph)))
+            self.trem_ph = L1.frac(self.trem_ph + self.trem_inc)
+        if k["FOLD"] > F(0.0):
+            y = sin_t(L1.frac(y * self.fold_s))
+        self.peak = max(abs(y), self.peak * F(0.9995))
+        if k["LPG"] > F(0.0):
+            e3 = min(F(1.0), self.peak * F(3.0))
+            c = F(0.02) + F(0.98) * e3 * (F(1.0) - k["LPG"]) + F(0.3) * e3 * k["LPG"]
+            self.lpg = fl(self.lpg + min(c, F(1.0)) * (y - self.lpg))
+            y = self.lpg * (F(1.0) - k["LPG"] + k["LPG"] * min(F(1.0), self.peak * F(4.0)))
+        if k["CHAR"] > F(0.0):
+            y = tanh_r(y * self.char_g) * self.char_n
+        if self.released:
+            self.amp = fl(self.amp * self.rel)
+        elif self.amp < F(1.0):
+            self.amp = min(F(1.0), self.amp + self.atk)
+        self.t += 1
+        return y * self.amp * self.out_g
+
+    def block(self) -> np.ndarray:
+        out = np.array([self.tick() for _ in range(BLOCK)], F)
+        if (self.released or self.exct in ("MALLET", "HAMMER", "PLUCK", "DUST")) and self.t > 4096 \
+                and float(np.max(np.abs(out))) < IDLE:
+            self.done = True
+        return out
+
+    def render(self, seconds: float, gate: float | None = None) -> np.ndarray:
+        n = int(seconds * RATE) // BLOCK
+        g = int(gate * RATE) if gate is not None else 1 << 60
+        out = []
+        for _ in range(n):
+            if self.t >= g and not self.released:
+                self.note_off()
+            out.append(np.zeros(BLOCK, F) if self.done else self.block())
+        return np.concatenate(out)
