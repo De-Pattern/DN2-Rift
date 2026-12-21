@@ -28,6 +28,7 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
+| v0.62-t6 | 2026-12-20 | LEAN 6 (TEST build): STRATA and CONTOUR retrigger with a fade (no click); JUNCTION's unused controls show "--"; SILT's short notes heard; FASCIA's quick release and busy retrigger fixed; LIGATURE's code smaller (same sound) | `builds/test/v0.62-t6-LEAN6/` | yes |
 | v0.62-t4 | 2026-12-20 | LEAN 4 (TEST build): R.STRT PLAY starts at the PLAY press; a held note may be stolen for a new one; a FASCIA strike cut on its first block plays whole a block later; READY cleared before the tables; STRATA/SPALL/CONTOUR lighter; SILT rings on after the note-off, TUNE as an LFO destination, GLISS centred | `builds/test/v0.62-t4-LEAN4/` | yes |
 | v0.62-t1 | 2026-12-17 | LEAN (TEST build): FASCIA at about half the DSP cost a voice; a busy frame recovers sooner; a VOICES-1 line no longer goes silent at a retrigger | `builds/test/v0.62-t1-LEAN/` | yes |
 | **v0.61** | 2026-12-17 | SEED: a JUNCTION drum the guard never measured starts again; a heavy FASCIA patch struck on every step keeps playing; FASCIA's bowed and blown sounds lighter | `builds/v0.61-SEED/` | yes |
@@ -87,6 +88,25 @@ Every flash, every version:
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
 
+## v0.62-t6 · LEAN 6 (TEST build)
+
+- **File:** `RIFT_v0.62-t6_LEAN6_OS1.11.syx` (`builds/test/v0.62-t6-LEAN6/`)
+- **sha256:** `71760f287f9703a37a55adbc53d668f060cac81002c300dc6485fd83cf9b0bf9` (check against the gate record)
+- **Gate:** CLEARED TO FLASH, 2026-12-20 21:48 ET (the owner's laptop, bench run 50659223143)
+- **Source:** `946dac1e` (wip/hostile -> perf/engines), after 0.62-t4 (`52d57336`); holds 0.62-t5 (never gated). Back to v0.61 SEED if anything is off.
+
+What it adds since 0.62-t4 (`docs/qa/TAKEN-stability.md`, bench `feedback/TAKEN-2026-12-20.md`):
+1. The auditor's F98 (trial M): `silt.live.SEED_LVL`; runner `silt` scene "a 10.7 ms note on SILT, BOW".
+2. The auditor's F94 and F95 (trial L): `fascia.live.OFF_AT_NOTE_ON`, `fascia.program.ZL_AT_STRIKE`.
+3. F96 (the owner's "Do the fade"): `strata.live.RETRIG_FADE`, `contour.live.RETRIG_FADE`; runner `strata`, `contour` controls.
+4. Q-R-34 (the owner's "mark them unused"): `junction.machines.SHOW_INERT`; gate step `junction`'s three new facts.
+5. HEADROOM 1-D: `ligature.program.SAMPLES_LEAF` (774 bytes, bit-exact); 1-B's replay hooks in lsoak (inactive in the gate).
+6. `ship_gate.py --sharc-jobs` (the SHARC parts in parallel).
+
+Known issues: After flashing, power the Digitone off and on once before playing: FASCIA can be silent until then (the update's restart seems to leave the DSP running the firmware before, reproduced on a unit 2026-12-20; 0.62-t7 checks for it). A very heavy FASCIA sound (two bodies, many effects) can go silent while being edited when its first block no longer fits the DSP's time: re-select its machine (MACHINE SEL) or lighten it (being measured, a unit report on 0.62-t4).
+
+Tests: as the announcement (releases/v0.62-t6.md). Known issues: as there.
+
 ## v0.62-t4 · LEAN 4 (TEST build)
 
 - **File:** `RIFT_v0.62-t4_LEAN4_OS1.11.syx` (`builds/test/v0.62-t4-LEAN4/`)
@@ -105,7 +125,7 @@ What it adds since 0.62-t3 (`docs/qa/TAKEN-stability.md`, the bench's `feedback/
 Tests: as in releases/v0.62-t4.md (1 boot screen; 2 R.STRT PLAY; 3 held chord vs drums; 4 vibraphone + snare; 5 STRATA/SPALL/CONTOUR; 6 FASCIA after flashing and a power cycle; 7 SILT's ring; 8 SILT's TUNE LFO, GLISS).
 
 Known issues:
-- **After flashing, power the Digitone off and on once before playing.** FASCIA can be silent until then: the update's own restart keeps the last firmware's words in the DSP's memory (reproduced on the owner's unit, 2026-12-20; being fixed as the top item).
+- **After flashing, power the Digitone off and on once before playing.** FASCIA can be silent until then: the update's own restart seems to leave the DSP running the firmware before (reproduced on a unit, 2026-12-20; 0.62-t7 checks for it).
 - SILT: a very short note on the SILT material (under about a tenth of a second) can be silent with the new long ring (the auditor's F98; fixed in the next test build).
 - POS on a held FASCIA note acts from the next note.
 - On SAFE with about twelve or more busy stock tracks, JUNCTION drums can still be held back where OFF plays them (the auditor's F88, deferred).
