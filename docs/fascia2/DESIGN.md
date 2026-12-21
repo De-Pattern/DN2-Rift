@@ -189,14 +189,20 @@ a line reads as 0 until it has been written once round.
 
 ## The struck voice, whole (2026-12-21)
 
-`program.V2` is `live.Voice` for a struck or plucked BAR, TINE or MODAL with FDBK at 0, bit for bit
+`program.V2` is `live.Voice` for every struck or plucked body but COUPLED, with FDBK at 0, bit for bit
 (`test_fascia2_program`). Instructions executed, in the DSL's run mode, which are not the SHARC's cycles (memory waits
 and taken jumps come on top; the runner to measure):
 
-| body | note-on set-up | first block | ringing | every colour stage on |
+| body | note-on set-up | first block | ringing | first block, every colour stage on |
 |---|---|---|---|---|
-| BAR | 2,468 | 8,354 | 4,929 | 13,676 |
-| TINE | 789 | 8,501 | 5,362 | 12,536 |
-| MODAL | 3,527 | 9,564 | 5,750 | 13,857 |
+| BAR | 2,482 | 7,299 | 3,812 | 14,234 |
+| TINE | 799 | 7,638 | 4,437 | 13,060 |
+| MODAL | 3,541 | 8,509 | 4,633 | 14,189 |
+| STRING | 492 | 8,164 | 4,895 (two strings 7,374) | 13,381 |
+| TUBE | 496 | 8,166 | 4,850 | 13,383 |
 
-The colour stages ask for their switch at every sample and keep `y` in a word: the first place to save.
+Code: 3,053 instructions, about 18 KB at 6 bytes each: the whole budget, with BOW, BLOW, FDBK and COUPLED still to
+come. To save: the guide and the colour stages in registers, the two guides one routine.
+
+A mode count is held to 1..12 where the loop reads it: a STRING with BEND up once ran the mode loop on a word nobody had
+set (found by the tests; on the unit it would have locked the DSP).

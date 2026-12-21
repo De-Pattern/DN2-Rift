@@ -315,7 +315,7 @@ class Voice:
     @property
     def by_block(self) -> bool:
         """the body feeds nothing back into its exciter: its modes can run one at a time over the block"""
-        return self.body in ("BAR", "TINE", "MODAL") and self.exct not in ("BOW", "BLOW") and not self.k["FDBK"] > F(0.0)
+        return self.body != "COUPLED" and self.exct not in ("BOW", "BLOW") and not self.k["FDBK"] > F(0.0)
 
     def _retune_block(self):
         k = self.k
@@ -476,7 +476,11 @@ class Voice:
         out = []
         for j in range(BLOCK):
             self.t = t0 + j                            # (_post counts it on)
-            out.append(self._post(sat(self._shape(self.modes.ring() if silent else self.modes.tick(xs[j])))))
+            if self.modes is None:
+                y = self._body(xs[j])
+            else:
+                y = self._shape(self.modes.ring() if silent else self.modes.tick(xs[j]))
+            out.append(self._post(sat(y)))
         return np.array(out, F)
 
     def block(self) -> np.ndarray:

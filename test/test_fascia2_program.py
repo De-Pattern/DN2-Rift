@@ -1,4 +1,4 @@
-"""FASCIA 2's DSP program (run mode) is live.Voice bit for bit: the struck and plucked BAR, TINE and MODAL."""
+"""FASCIA 2's DSP program (run mode) is live.Voice bit for bit: the struck and plucked bodies but COUPLED."""
 import random
 
 import numpy as np
@@ -8,7 +8,7 @@ from dnfw.fascia2 import bench as B
 from dnfw.fascia2 import live as L
 
 E, Y = L.EXCITERS.index, L.BODIES.index
-BODIES = ("BAR", "TINE", "MODAL")
+BODIES = ("BAR", "TINE", "MODAL", "STRING", "TUBE")
 COLOUR = dict(BUZZ=60, CLIK=70, TREM=50, FOLD=40, LPG=60, CHAR=50, ATK=20, VARY=60, BEND=50, WATR=70)
 
 
@@ -43,6 +43,24 @@ def test_random_panels(seed):
     q = {c: r.choice([0, 127, r.randrange(128)]) for c in L.CONTROLS if c not in L.CHOICES}
     q.update(FDBK=0, LEV=100, TUNE=64, EXCT=r.randrange(3), BODY=r.choice([Y(b) for b in BODIES]), MATL=r.randrange(len(L.MATERIALS)))
     same(q, r.uniform(30, 90), 12, seed=seed + 1, off=8)
+
+
+@pytest.mark.parametrize("sprd", [0, 60, 127])
+def test_a_sympathetic_string(sprd):
+    d = same(dict(EXCT=E("PLUCK"), BODY=Y("STRING"), COUP=90, SPRD=sprd, GEOM=40), 45.0, 40)
+    print(f"two strings: ringing {d.costs[-1]} instructions")
+
+
+def test_a_string_past_its_lowest_note():
+    same(dict(EXCT=E("PLUCK"), BODY=Y("STRING")), 14.0, 80)
+
+
+def test_a_bad_mode_count_cannot_lock_the_dsp():
+    d = B.Dsp(dict(EXCT=E("MALLET"), BODY=Y("BAR"), BEND=60), 60.0)
+    for bad in (0x7FC00000, 0xFFFFFFFF):
+        d.mem.put(d.L.C["nm"], bad)
+        d.block()
+        assert d.costs[-1] < 30_000
 
 
 def test_the_comparison_sees_a_wrong_program(monkeypatch):

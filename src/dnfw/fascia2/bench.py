@@ -12,7 +12,7 @@ from . import live as LV
 from . import program as P
 
 F = np.float32
-AT, TABLES, SIN = 0x00010000, 0x81300000, 0x81310000
+AT, TABLES, SIN, LINES = 0x00010000, 0x81300000, 0x81310000, 0x82500000
 
 
 class Count(FP_.FProg):
@@ -46,6 +46,7 @@ class Dsp:
         put(C["semis"], bits(float(F(min(max(tw, 4 << 8), 124 << 8) - 0x4000) * F(1.0 / 256.0))))
         put(C["vel"], bits(float(F(vel))))
         put(C["rng"], L1.XS(seed).s)
+        put(C["line"], LINES)
         self.strike_cost = self._run(P.V2.strike)
         self.costs = []
 
