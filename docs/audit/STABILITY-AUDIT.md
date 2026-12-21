@@ -11003,3 +11003,152 @@ Scripts: `scripts/audit_steal_fade_model.py`, `scripts/audit_admit_sim_variants.
 line "F107 is not decided" was true of `7b04ec1d` and is out of date: t8 carries it as a known issue and t9 has
 the fix. **Backlog now 2 (F100, F101).** `3541791c` on `wip/headroom-1f` (06:38 ET; 1-F step 2) also landed.
 Neither port nor step 2 was checked this pass: first thing next pass.
+
+# 2026-12-21, afternoon: fifty-fifth report (the F107 and F108 ports checked: right; HEADROOM 1-F's pattern trace reproduced in part and replayed over real costs: the busy pattern asks 2.6 times the frame's room, the replay's "124 of 128 sounded" counts notes stolen in the block they struck, F109; today's guard heard on the same pattern, SAFE and OFF)
+
+The 12:21 ET firing, the minute `95606468` landed on `wip/headroom-1f`; no message text. Tips measured:
+`wip/headroom-1f` `95606468` (the runner and the replay) and `wip/t9` `cd4c89db` (the two ports; its DSP is the
+same as `95606468`'s). **GUARD named on every table.** Nothing built for a unit; one runner at a time.
+
+## 1. Summary
+
+1. **(a) `badaae76` (F107) and `6355ff77` (F108): right.** `test_silt_inert` and `test_junction_inert` pass here
+   (29 tests, `cd4c89db`). The one mark left on JUNCTION, CYMBAL's POL, moves nothing on four seeded panels
+   (0.0), while POL moves every other type (KICK 0.75, SNARE 0.62, CLAP 1.30, TOM 0.28, HAT 1.10 of full scale
+   on the default panel): the mark is on the right type only. F107 and F108 are closed.
+2. **(a) `9fd64aca` (report 54's three notes in the replay): read, as asked.** Its lsoak row (452 sounded, 385
+   stolen, 16 over) sits beside my variant's (452, 384, 14); the two extra blocks come with "a refused trig keeps
+   its note", which my variant did not have. Not rerun to the figure: the lsoak trace is not kept and the runner's
+   time went to item 3.
+3. **(a)/(1) `95606468`, the pattern trace and "the sum on every block".** The first 250 blocks of the busy
+   pattern reproduce (worst end 337,048, one block over the line, as RESULTS says). The reading "the voices still
+   ringing overflow the frame, not the strikes" is right and I can put a figure on it: run with the frame free,
+   the eight default sounds ask **224,000 cycles a block where the unit's frame has 86,000 for them** (ENTRY
+   150,000, TAIL 348,000, K 1.28): 2.6 times the room. Seven of the eight are still within 20 dB of their peak
+   when the next 16th comes, a half step after their note-off. No policy plays this pattern; the policy only
+   chooses which two to four voices are heard.
+4. **F109 (new; sound; the design before it is built): a strike may steal a voice admitted in the same block.**
+   With held voices as victims (D1) and a step whose trigs arrive together, each strike steals the one admitted
+   an instant before it. The replay counts both as "sounded". In `headroom_admit_sim.py` itself, on my SAFE trace
+   of the busy pattern: 20 of 24 "sounded", **6 of those stolen in the block they struck**. Over real costs it
+   is 16 of 24: every FASCIA and JUNCTION note of the pattern is admitted and never heard, while "sounded" reads
+   24 of 24. RESULTS' "124 of 128" and "187 of 192" carry this.
+5. **Today's guard on the same pattern, measured on the DSP: GUARD SAFE** hears 16 % of the pattern's audible
+   voice-blocks in the first step and a third (8 of 24 notes in 500 blocks) are never heard at all; **GUARD OFF**
+   18 %, 5 of 16 notes never heard (OFF still leaves voices out by its floors; it is no "everything runs"
+   setting). The budget with the every-block sum, replayed over real costs: 17 to 21 % as written, 6 to 11 %
+   once a same-block steal is forbidden and nothing else changes. **So stage 2 as drafted does not make this
+   pattern fuller than today; it makes it tidier** (no block past the line, whole notes or none). That is worth
+   having, but RESULTS' reading 2 ("every note the strike-time admission sounded still sounds") should not be
+   read as "the pattern plays".
+6. Backlog at the end: 3 (F100, F101, F109). No unit risk. One question for the owner's list (section 5).
+
+## 2. (a) The ports and the decisions
+
+| commit | what | check | result |
+|---|---|---|---|
+| `badaae76` | SILT: POS on FLUID BOW unmarked (F107) | `test_silt_inert` at `cd4c89db`, CPython, host | passes; the DENS/ROUGH 127 panel is in it. Closed |
+| `6355ff77` | JUNCTION: only CYMBAL's POL keeps "--" (F108, widened to BEHV) | `test_junction_inert`; POL spread on every type, four panels of seed 7 | passes; CYMBAL 0.0 on all four; the other five types 0.28 to 1.47 on the default and PROBE 127 panels. Closed. BEHV at PROBE 127 was the build session's own find |
+| `a59f054b`, `b3ecafa6`, `0a675fa5`, `84083821` | TAKEN: reports 53 and 54 decided, Q3 answered | read | nothing against them. Q3's answer (FLEX's voice words stale when the commit comes after the link's boot) is a better lead on "a sample silent after CLEAR + reload" than anything I have; the coupled UI-pick scene it names is the test |
+| `51102b50`, `be4121e6` | the gate's JUNCTION step reads the dash by shape, page by page | read only (no ColdFire bench this pass) | not run here |
+| `3541791c` | 1-F step 2: FASCIA with body B off, -19 % strike, -14 % sustained | read | not remeasured. Consistent with item 3: one FASCIA voice is half the room, so a lighter FASCIA is worth more to a busy pattern than any steal order (section 4) |
+| `9fd64aca` | the replay: carry, a refused trig keeps its note, `--recorded` | read; set beside report 54's variants | as item 2 above |
+| `95606468`, `cd4c89db` | pattern traces, `--sustain`, budget.md's "sum on every block" | sections 3 and 4 | F109; the figures of item 5 |
+
+## 3. The busy pattern, three ways (`headroom_pattern.py` defaults: 8 RIFT tracks, every 16th, 120 BPM)
+
+Runner: `sharc_waverider_m5.py --steps lsoak` at `95606468` with `LSOAK_REPLAY`, K 1.28; my scratch copy adds
+each track's output peak a block to the trace and nothing else (restored afterwards). Each run was stopped
+early for time: **a harness limit of this pass, not a result** (a chunk of 250 blocks takes 5 to 7 minutes).
+
+| run | GUARD | blocks | what it shows |
+|---|---|---|---|
+| `LSOAK_UNIT=1` | **SAFE** | 500 | 1,062 voice-blocks left out (2.1 a block; RESULTS has 1.9 over 3,000); 23 of 24 strikes left out on their own block or the next; **8 of 24 notes never heard**; worst end 337,048, 1 block over, kills 3 |
+| `LSOAK_UNIT=1`, `LSOAK_GMODE=2` | **OFF** | 250 | 421 voice-blocks left out; **5 of 16 notes never heard** (one JUNCTION and the SILT track silent for the whole run); worst end 394,092 on block 0 (75,000 past the line), 1 block over |
+| no `LSOAK_UNIT` (ENTRY 0, no TAIL: nothing left out, the model check on: 0 mismatches) | n/a | 500 | every voice's real cost and level: our part alone 264,900 a block (median), 346,304 on a strike block; the voices 223,800; FIXED 41,087 |
+
+What a player gets of the first step (249 blocks; "audible" is a voice-block within 40 dB of its note's peak in
+the frame-free run: 1,908 of them):
+
+| | audible voice-blocks heard | notes |
+|---|---|---|
+| today, **SAFE** (DSP) | 300 (16 %) | FASCIA: 4 blocks of a note, then left out 93; JUNCTION: 2 blocks; STRATA first heard on block 192 |
+| today, **OFF** (DSP) | 347 (18 %) | the same shape; STRATA rings, SILT and one JUNCTION never start |
+| budget + held, strike only (replay, real costs) | 851 (45 %) | **not holdable**: 165 of 249 blocks past HARD (a strike's cost is not its sustained cost: SILT 5,500 at the strike, 31,000 ringing; STRATA 27,000 then 34,600) |
+| budget + held + the sum on every block (replay) | 407 (21 %) | 0 blocks past HARD; 9 of 16 notes stolen in their own block (F109) |
+| the same, a same-block voice never a victim | 214 (11 %) | 5 of 16 admitted, 11 refused, 3 ended by the sum |
+
+Over all 500 blocks (the second chunk draws ENTRY 185,000: room 51,000) the replay rows read 34 %, 17 % and 6 %
+(`r55_true_replay_busy_free_500_protect{0,1}.json`).
+
+**Limits of my replay** (`scripts/audit_true_replay.py`, host only): a trig's own cost is the trace's on that
+block; after a refused trig the earlier note is priced as the newer one; a stolen voice costs 300; trigs of one
+block are admitted in track order (the DSP's order among same-block trigs is its own: PERC's ORDER); no fade
+modelled. It is a bound on the order of things, as the build session says of its own.
+
+## 4. F109. A strike steals a voice admitted in the same block; the replay counts both as sounded
+
+- **Severity:** sound (a design fault caught before the build), and a test gap in the replay's headline figure.
+  No unit risk.
+- **What happens.** budget.md's victims are "released and silent, then released, then held"; the only voice
+  excluded is the strike's own track. A sequencer step sends its trigs in one frame. The first fits; the second
+  does not, and the cheapest way to fit it is to steal the first, which is held and as old as anything else
+  struck now; the third steals the second; and so on. The last trigs of the step win and the earlier ones are
+  admitted and ended without a sample.
+- **Smallest reproduction.** `python3 scripts/audit_sustain_levels.py docs/audit/data/r55_tr_busy_safe_500.json
+  --sim <95606468>/scripts/headroom_admit_sim.py` (the build session's replay with one log line at each steal):
+  budget + held: 16 steals, 6 at age 0 (block 188: track 0; block 375: tracks 0 to 4). Over real costs:
+  `python3 scripts/audit_true_replay.py docs/audit/data/r55_tr_free_500.json`: admitted 24, ended by a strike 23,
+  **16 in the block they struck**; FASCIA 6 notes, 0 blocks heard; JUNCTION 6 notes, 0 blocks heard.
+- **Before / after** (replay, real costs, 500 blocks, with the every-block sum): as written, admitted 24, heard
+  past their own block 8; with a same-block voice never a victim (`--protect 1`), admitted 6, refused 18, none
+  ended in its own block. The count of notes heard is the same order; what changes is that the figure no longer
+  says 24.
+- **Fix, for the build session to weigh.** (i) In the victim scan, skip a slot whose note began this block: one
+  compare against the slot's start stamp, about 3 instructions, 12 to 16 bytes (`code_size_map.py` at
+  `02acb873`: 26,578 bytes free in the shared span; the DSP is unchanged since). A trig that then does not fit is
+  refused and takes KEPT/DROPS as budget.md already says. (ii) In the replay, count a note as sounded only if it
+  outlives its own block, and print the age of each victim. (iii) Decide the order among a step's trigs on
+  purpose, because with (i) it decides who plays: in track order the two FASCIA tracks take the room and six
+  tracks are refused; **cheapest first would fit four of the eight here** (CONTOUR 16,300 + SPALL 11,500 + two
+  JUNCTION at 22,400 = 72,600 of 85,900). A sort costs DSP bytes I have not sized; the track order is free.
+- **The scene that would hold it:** the busy pattern's first two steps as a runner scene with BUDGET on: "no
+  slot's note ends on the block it was struck; every admitted note is heard for at least 8 blocks; our end
+  under P - TAIL on every block", SAFE then OFF.
+
+Two notes on the every-block sum (budget.md at `cd4c89db`), not findings:
+
+- **A strike's cost is not the cost it rings at.** SILT is admitted at 5,500 and rings at 31,000; STRATA at
+  27,300 and rings at 34,600; FASCIA the other way (59,900 then 42,600). An admission priced at the strike
+  admits SILT for 19 blocks and the sum then ends it (the replay: SILT heard 19 and 26 blocks of 188). Price a
+  strike at the larger of its strike and its machine's sustained cost, or the sum will keep undoing admissions.
+- **The sum ends voices that are loud.** Of the 5 voices it ended in 500 blocks, 2 were within 6 dB of their
+  peak and 2 between 6 and 20 dB under it; these sounds do not decay inside a step. With today's one-block line
+  as the ending and no room for the real fade (a block past HARD has none by definition), that is a cut on a
+  full-level voice 72 times a bar by RESULTS' own count. The fade "when the clock allows" will almost never be
+  allowed here.
+
+## 5. For the build session, and one question for the owner's list
+
+- **Q1.** Is the busy pattern meant as a scene a player should be able to play? If yes, the gap is capacity
+  (2.6 times), and the work that closes it is per-voice cost (1-C, and 1-F step 2's lighter FASCIA: two FASCIA
+  voices are the whole room) and voices that rest sooner (seven of eight default sounds never rest between
+  16ths), not the steal order. If no, a pattern at a density that fits two thirds of the time would test the
+  admission better; `--density 0.4` and a shorter default release are where I would start.
+- **Q2.** F109's (iii): which trigs of a step win when not all fit. For the owner's list, because it is what he
+  will hear: lower tracks first (free, predictable), cheapest first (most notes), or newest first (today's
+  walk order). Written into his to-do doc as a decision, not messaged.
+- **Q3.** RESULTS' pattern table: would you rerun its two rows with (ii), so the sounded column is notes heard?
+
+## 6. Standing asks, limits, next
+
+- **Standing asks:** 1, nothing to carry. 2, the ledger not re-read this pass (the runner took the time). 3,
+  nothing new.
+- **Not done:** the 12-track pattern; the full 3,000 blocks of any run; LOOSE; the lsoak row to the figure; the
+  ColdFire side; F100's and F101's fixes; directions 2, 3 and 4.
+- **My own slips this pass:** I first took GUARD OFF for a setting that runs every voice and spent a 250-block
+  run on it before reading its trace (it is the OFF table now); my level script on a SAFE trace reads levels of
+  voices that stalled, so only its "today" rows are used above, not its budget rows.
+- **Next pass:** whatever answers Q1 to Q3; the stage 2 build when it lands (the scene of section 4 first);
+  then direction 3's JUNCTION hats.
+- Findings F1 to F109. Undecided: F100, F101, F109.

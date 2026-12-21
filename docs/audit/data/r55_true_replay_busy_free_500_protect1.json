@@ -1,0 +1,104 @@
+{
+ "released only": {
+  "trigs": 24,
+  "admitted": 6,
+  "refused": 18,
+  "ended_by_strike": 3,
+  "ended_by_sum": 0,
+  "past_hard": 193,
+  "past_line": 9,
+  "notes_ended_the_block_they_struck": 0,
+  "notes_ended_within_8_blocks": 0,
+  "heard_to_their_next_trig": 3,
+  "median_share_of_length_heard": 1.0,
+  "level_when_ended_db": {
+   "above -6": 2,
+   "-6 to -20": 0,
+   "-20 to -40": 0,
+   "under -40": 1
+  },
+  "audible_voice_blocks_heard": "980 of 3852 (25 %)",
+  "by_machine_notes_and_blocks_heard": {
+   "fascia": [
+    4,
+    686
+   ],
+   "silt": [
+    1,
+    188
+   ],
+   "spall": [
+    1,
+    188
+   ]
+  }
+ },
+ "+ held (D1)": {
+  "trigs": 24,
+  "admitted": 6,
+  "refused": 18,
+  "ended_by_strike": 3,
+  "ended_by_sum": 0,
+  "past_hard": 193,
+  "past_line": 9,
+  "notes_ended_the_block_they_struck": 0,
+  "notes_ended_within_8_blocks": 0,
+  "heard_to_their_next_trig": 3,
+  "median_share_of_length_heard": 1.0,
+  "level_when_ended_db": {
+   "above -6": 2,
+   "-6 to -20": 0,
+   "-20 to -40": 0,
+   "under -40": 1
+  },
+  "audible_voice_blocks_heard": "980 of 3852 (25 %)",
+  "by_machine_notes_and_blocks_heard": {
+   "fascia": [
+    4,
+    686
+   ],
+   "silt": [
+    1,
+    188
+   ],
+   "spall": [
+    1,
+    188
+   ]
+  }
+ },
+ "+ held, the sum on every block": {
+  "trigs": 24,
+  "admitted": 6,
+  "refused": 18,
+  "ended_by_strike": 1,
+  "ended_by_sum": 5,
+  "past_hard": 0,
+  "past_line": 0,
+  "notes_ended_the_block_they_struck": 0,
+  "notes_ended_within_8_blocks": 2,
+  "heard_to_their_next_trig": 0,
+  "median_share_of_length_heard": 0.12,
+  "level_when_ended_db": {
+   "above -6": 2,
+   "-6 to -20": 2,
+   "-20 to -40": 0,
+   "under -40": 2
+  },
+  "audible_voice_blocks_heard": "221 of 3852 (6 %)",
+  "by_machine_notes_and_blocks_heard": {
+   "fascia": [
+    4,
+    88
+   ],
+   "silt": [
+    1,
+    26
+   ],
+   "spall": [
+    1,
+    188
+   ]
+  }
+ }
+}

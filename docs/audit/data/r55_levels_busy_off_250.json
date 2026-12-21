@@ -1,0 +1,233 @@
+{
+ "trace": {
+  "blocks": 249,
+  "gmode": 2,
+  "K": 1.28,
+  "P": 666667,
+  "line": 318667,
+  "notes": 16
+ },
+ "budget + held": {
+  "counts": {
+   "strikes": 16,
+   "sounded": 14,
+   "refused": 2,
+   "stolen": 6,
+   "stolen_held": 1,
+   "over_line": 1,
+   "FIXED": 42487,
+   "QUIET": 217,
+   "unmeasured": 16,
+   "carried": 1,
+   "worst_end": 321359
+  },
+  "steals": [
+   {
+    "block": 188,
+    "track": 2,
+    "kind": "junction",
+    "why": "strike",
+    "released": true,
+    "age": 188,
+    "cost": 289,
+    "level_db": 0.0,
+    "peak": 0.0,
+    "note_max": 0.0,
+    "blocks_left": 61
+   },
+   {
+    "block": 188,
+    "track": 3,
+    "kind": "junction",
+    "why": "strike",
+    "released": true,
+    "age": 188,
+    "cost": 289,
+    "level_db": 0.0,
+    "peak": 0.0,
+    "note_max": 0.0,
+    "blocks_left": 61
+   },
+   {
+    "block": 188,
+    "track": 4,
+    "kind": "silt",
+    "why": "strike",
+    "released": true,
+    "age": 188,
+    "cost": 1992,
+    "level_db": 0.0,
+    "peak": 0.0,
+    "note_max": 0.0,
+    "blocks_left": 61
+   },
+   {
+    "block": 188,
+    "track": 5,
+    "kind": "spall",
+    "why": "strike",
+    "released": true,
+    "age": 188,
+    "cost": 322,
+    "level_db": -159.7,
+    "peak": 0.0,
+    "note_max": 0.09702353179454803,
+    "blocks_left": 61
+   },
+   {
+    "block": 188,
+    "track": 6,
+    "kind": "strata",
+    "why": "strike",
+    "released": true,
+    "age": 188,
+    "cost": 25917,
+    "level_db": -1.5,
+    "peak": 0.6557800769805908,
+    "note_max": 0.7816218137741089,
+    "blocks_left": 61
+   },
+   {
+    "block": 188,
+    "track": 0,
+    "kind": "fascia",
+    "why": "strike",
+    "released": false,
+    "age": 0,
+    "cost": 59876,
+    "level_db": 0.0,
+    "peak": 0.43749988079071045,
+    "note_max": 0.43749988079071045,
+    "blocks_left": 61
+   }
+  ]
+ },
+ "budget + held, the sum on every block": {
+  "counts": {
+   "strikes": 16,
+   "sounded": 14,
+   "refused": 2,
+   "stolen": 3,
+   "stolen_held": 3,
+   "over_line": 0,
+   "FIXED": 42487,
+   "QUIET": 217,
+   "unmeasured": 16,
+   "carried": 0,
+   "stolen_sustain": 5,
+   "worst_end": 275829
+  },
+  "steals": [
+   {
+    "block": 19,
+    "track": 2,
+    "kind": "junction",
+    "why": "sustain",
+    "released": false,
+    "age": 19,
+    "cost": 18118,
+    "level_db": -169.8,
+    "peak": 0.0,
+    "note_max": 0.30998483300209045,
+    "blocks_left": 169
+   },
+   {
+    "block": 19,
+    "track": 5,
+    "kind": "spall",
+    "why": "sustain",
+    "released": false,
+    "age": 19,
+    "cost": 8631,
+    "level_db": -5.0,
+    "peak": 0.06913816183805466,
+    "note_max": 0.12232831865549088,
+    "blocks_left": 169
+   },
+   {
+    "block": 19,
+    "track": 6,
+    "kind": "strata",
+    "why": "sustain",
+    "released": false,
+    "age": 19,
+    "cost": 24587,
+    "level_db": -7.8,
+    "peak": 0.3551988899707794,
+    "note_max": 0.8671703338623047,
+    "blocks_left": 169
+   },
+   {
+    "block": 188,
+    "track": 3,
+    "kind": "junction",
+    "why": "strike",
+    "released": false,
+    "age": 0,
+    "cost": 289,
+    "level_db": 0.0,
+    "peak": 0.0,
+    "note_max": 0.0,
+    "blocks_left": 61
+   },
+   {
+    "block": 188,
+    "track": 4,
+    "kind": "silt",
+    "why": "strike",
+    "released": false,
+    "age": 0,
+    "cost": 1992,
+    "level_db": 0.0,
+    "peak": 0.0,
+    "note_max": 0.0,
+    "blocks_left": 61
+   },
+   {
+    "block": 188,
+    "track": 0,
+    "kind": "fascia",
+    "why": "strike",
+    "released": false,
+    "age": 0,
+    "cost": 59876,
+    "level_db": 0.0,
+    "peak": 0.43749988079071045,
+    "note_max": 0.43749988079071045,
+    "blocks_left": 61
+   },
+   {
+    "block": 189,
+    "track": 7,
+    "kind": "contour",
+    "why": "sustain",
+    "released": false,
+    "age": 1,
+    "cost": 249,
+    "level_db": -174.1,
+    "peak": 0.0,
+    "note_max": 0.5072554349899292,
+    "blocks_left": 60
+   },
+   {
+    "block": 189,
+    "track": 1,
+    "kind": "fascia",
+    "why": "sustain",
+    "released": false,
+    "age": 1,
+    "cost": 59924,
+    "level_db": 0.0,
+    "peak": 0.46330732107162476,
+    "note_max": 0.46330732107162476,
+    "blocks_left": 60
+   }
+  ]
+ },
+ "today": {
+  "voice_blocks_left_out": 421,
+  "runs": 27,
+  "strikes_left_out": 16,
+  "silent_notes": 5
+ }
+}

@@ -2,6 +2,40 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-21 afternoon (a firing at 12:21 ET, the minute `95606468` landed; no message): the fifty-fifth report: the F107 and F108 ports right; the pattern trace over real costs; F109
+
+`STABILITY-AUDIT.md`, "fifty-fifth report". Tips `95606468` (`wip/headroom-1f`) and `cd4c89db` (`wip/t9`). No unit
+risk. Runner figures: **GUARD SAFE** 500 blocks, **GUARD OFF** 250 blocks, and a frame-free run of 500 (no
+`LSOAK_UNIT`: every voice runs); K 1.28. Each stopped early for time.
+
+- **`badaae76`, `6355ff77`: right.** Your two tests pass here; CYMBAL's POL is 0.0 on four panels and POL moves
+  every other type. F107 and F108 closed.
+- **The busy pattern asks 2.6 times the room.** Frame free, the eight default sounds cost 223,800 a block; the
+  unit's frame has 85,900 for them at ENTRY 150,000 (FIXED 41,087). Seven of eight are within 20 dB of their
+  peak at the next 16th. Your reading 1 is right; no policy plays this pattern.
+- **F109: a strike steals a voice admitted in the same block, and the replay counts both as sounded.** In your
+  `headroom_admit_sim.py` on my SAFE trace: 20 of 24 sounded, 6 of them stolen at age 0. Over real costs
+  (`scripts/audit_true_replay.py docs/audit/data/r55_tr_free_500.json`): admitted 24, 16 ended in the block they
+  struck, every FASCIA and JUNCTION note unheard. Proposed: (i) a slot whose note began this block is never a
+  victim (about 3 instructions, 12 to 16 bytes); (ii) the replay counts a note only if it outlives its block;
+  (iii) choose the order among a step's trigs on purpose (cheapest first fits four of the eight here; track
+  order fits the two FASCIA and refuses six).
+- **Today's guard on the same pattern (DSP):** SAFE hears 16 % of the first step's audible voice-blocks and 8 of
+  24 notes never; OFF 18 %, 5 of 16 never. The budget with the every-block sum, replayed over real costs: 21 %
+  as written, 11 % with (i). Tidier than today (nothing past the line), not fuller.
+- **Two notes on the every-block sum:** price a strike at the larger of its strike and its machine's ringing
+  cost (SILT is admitted at 5,500 and rings at 31,000, so the sum ends it 19 blocks later); and the voices the
+  sum ends here are loud (4 of 5 within 20 dB of their peak), on blocks that by definition have no room for the
+  real fade.
+- **Q1.** Is the busy pattern a scene a player should be able to play? If yes the gap is per-voice cost and
+  voices that rest sooner, not the steal order. **Q2.** Which trigs of a step win (in the owner's to-do doc as
+  his to say). **Q3.** Would you rerun RESULTS' pattern rows with (ii)?
+- Scene for stage 2's build: the pattern's first two steps, "no note ends on the block it was struck; every
+  admitted note heard 8 blocks; our end under P - TAIL", SAFE then OFF.
+- Still open: F100, F101 (yours: with stage 2).
+- Data: `docs/audit/data/r55_*` (the two traces slimmed, the replay's counts); scripts `audit_true_replay.py`,
+  `audit_sustain_levels.py` (host only).
+
 ## 2026-12-21 morning (a firing at 06:23 ET, the minute `02acb873` landed; no message): the fifty-fourth report: HEADROOM 1-F step 1 checked; the cheap-fade question answered; `wip/t8`'s harness fixes read
 
 Tip `02acb873` (`wip/headroom-1f`). No unit risk. No new finding number. Every runner figure is **GUARD SAFE**,
