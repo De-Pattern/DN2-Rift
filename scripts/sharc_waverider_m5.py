@@ -8697,7 +8697,10 @@ def step_lsoak(init, sound, machines) -> dict:
         gc.collect()
     coda = None
     if unit and tot["halt"] is None:              # (F90's coda) after any history, a calm frame plays every note
-        ours = [t for t in range(16) if events[-1][2].get(t, ("stock",))[0] != "stock"]
+        # (2026-12-21) a replay written before a machine left the build (LIGATURE, 0.62-t7: ON_DSP False) still names it:
+        # its track is silent by design (step_ligoff's check), so the coda hears only the machines this build runs
+        ours = [t for t in range(16) if events[-1][2].get(t, ("stock",))[0] in LSOAK_KINDS
+                and events[-1][2].get(t, ("stock",))[0] != "stock"]
         tr_last = events[-1][2]
         cur.update(K=1.0, E=100_000)
         strike_at = {t: 64 + 4 * i for i, t in enumerate(ours)}
