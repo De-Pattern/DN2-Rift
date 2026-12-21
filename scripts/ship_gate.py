@@ -180,6 +180,7 @@ TESTS = ["test/test_safety.py", "test/test_mods_list.py", "test/test_mods_platfo
          "test/test_fascia_program.py",                     # v0.45: FASCIA's DSP program (run mode = live.py)
          "test/test_junction_program.py",   # RIFT v0.43: JUNCTION (run mode = live.py), DIGIDRUM's slot
          "test/test_organ_program.py",      # 0.62-t3: ORGAN (run mode = live.py); stale since v0.57 unseen (QUIET_N, the tables' order)
+         "test/test_silt_inert.py",         # 2026-12-20 (F106): every SILT "--" changes nothing on the model, random panels
          "test/test_route_program.py", "test/test_route_layout.py",   # RIFT v0.44: routing (DSP, the screen's layout)
          # RIFT v0.16: SMEAR: its transform, grains, voice and stage (run mode = live.py)
          "test/test_smear_fft.py", "test/test_smear_grn.py", "test/test_smear_live.py", "test/test_smear_program.py",
