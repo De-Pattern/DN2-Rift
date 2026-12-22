@@ -204,3 +204,10 @@ What is free, measured on built images (2026-12-22):
 
 The code span is as tight as the image: the three together (about 38,400 to 43,400 bytes, an estimate) would fill it. So SMEAR's own object, or a
 second span, is part of WEAVE's or LIGATURE's design from the start.
+
+### After January: a triple resonator FX machine (owner, 2026-12-22 15:03; listed only)
+
+A second FX machine beside CHORUS, fed by the same routes, after the Korg PS-3100/3300's resonators: three resonant 12 dB/oct band-pass filters at once,
+each with its own peak, one intensity, one LFO over all three. FRQ1-3 as p-lock and LFO destinations are the reason to have it. PEAK bounded, the level kept
+as INTENSITY rises. **Nothing is built until** VESSEL, WEAVE and LIGATURE are in and measured room is left on top of their 43 KB. Cycle and byte targets are
+set before building (the owner's note guesses a few thousand cycles a block; not measured); host renders come first. Handoff: bench, 2026-12-22 15:05.

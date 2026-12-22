@@ -517,3 +517,12 @@ read it: the lines stay, the next strike resets `lap`.
 | F116 at `7fe4d8fe`: 0 of 864 cells step | noted: closed | a loud note's gain stays down for about 150 ms instead of 30: kept, no click is worth it; the demos were rendered again |
 | slim STRATA on `wip/t12` | noted: nothing against it | its floors stand (34,000 / 58,900) |
 | "Undecided: F117" | decided before the report was read: **taken** | `8c2b6dae`, on wip/t12 |
+
+## Report 62 (47dc9e30, 2026-12-22 14:22; read 16:20)
+
+| item | decision | where / why |
+|---|---|---|
+| CYMBAL 2 bit for bit, its costs, the poke tests | noted: nothing against it | strike 12,946 at most against EXPECT 19,000 |
+| F118 GUARD OFF refuses a CYMBAL 2 hit that fits (TRIG_ROOM 40,000) | **accepted**, with F88's trial (wip/jfloor) before 0.62-t13's gate | JUNCTION's room becomes the least of TRIG_ROOM and the type's floor; a `jhatk` row with GUARD OFF at ENTRY 235,000 and one on SAFE near 195,000 |
+| Q1, section 4: SILT 2's waiting note asked the strike's floor on each block | **open**, being measured | the busy pattern drops SILT 2's notes (5 of 6) where SILT 1's played late: `docs/stability/SECOND-LOOK-2026-12.md` on wip/b2 |
+| two ledger rows without an answer (DENS and L1 ports; L2 tables) | noted | L2 tables stay off (a warm restart hazard) |

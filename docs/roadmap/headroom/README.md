@@ -333,3 +333,5 @@ hostile-bench minimal failures (if any), one dropout replay with A/B/C/D audio a
 manifest with its lock classes, and a simulated FULL/LIGHT admission trace. Say **which ceiling failed first** in
 each case, and recommend continue / revise / stop per trial. Keep negative results in this file. Never merge an
 experiment because it makes one demo pattern sound better.
+
+**Listed after January (owner, 2026-12-22):** a PS-3100-style triple resonator FX machine beside CHORUS; it waits for measured room. See `docs/rift.md`.
