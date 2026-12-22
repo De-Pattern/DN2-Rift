@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-22T12:30:41+00:00",
+ "updated": "2026-12-22T12:32:51+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t9, source 96f2eaf).",
  "gates": [
   {
    "label": "v0.62-t9 \u00b7 full gate (laptop)",
-   "done": 32,
+   "done": 33,
    "total": 75,
-   "frac": 0.427,
+   "frac": 0.44,
    "status": "running: waverider_menu",
    "state": "run",
    "last": [
-    "LIGATURE out of the build: a project's LIGATURE track draws, pages and plays without a fault; MACHINE S",
     "JUNCTION: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): JUNCTION (on FASCIA's records",
     "CONTOUR: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): CONTOUR (on FASCIA's records):",
-    "SPALL: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): SPALL (on FASCIA's records): MAC"
+    "SPALL: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): SPALL (on FASCIA's records): MAC",
+    "STRATA: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): STRATA (on FASCIA's records): M"
    ],
-   "log_written": "07:27"
+   "log_written": "07:32"
   }
  ]
 }
