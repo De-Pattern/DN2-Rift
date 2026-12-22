@@ -1,0 +1,84 @@
+# SILT 2: a rewrite of SILT (design note, 2026-12-22)
+
+The owner's order (2026-12-22): rewrite SILT as FASCIA was rewritten. Free hand, not identical, the same essence. SILT 1 stays behind a
+switch and archived; old SILT tracks open on SILT 2. No sign-off needed; demo WAVs beside SILT 1's.
+
+## What must survive
+
+- **The bow:** PRESS, SPEED, ROSIN, POS, and STRESS, the hidden sum that carries a sound from stable to squeal, under a soft ceiling.
+- **Four materials:** FIBER (a bowed string), SILT (particles that set each other off), SKIN (elastic: its pitch and brightness stretch
+  with its own energy), FLUID (it melts over the note, and drips).
+- **Ten gestures**, LOOP and SHAPE: one gesture program drives every material.
+- **The ensemble:** SOLO's sympathetic strands, MASS, MASS-8 (an octave below), SWARM; DIST, SPREAD, DRIFT, COHE's lock and looseness.
+- A decay of a couple of seconds that never stops abruptly; TUNE as a modulation destination; GLISS centred. (Owner, 2026-12-19.)
+- The panel: the same 32 controls in the same slots, so a saved track opens with every knob where it was.
+
+## Where SILT 1's cost is
+
+Measured on the DSP: 31,606 bytes (s_render alone 27,382); struck 11,492 cycles, ringing 30,697.
+
+- The same loop is written out four times (FIBER's two segments, SKIN's, FLUID's, the secondaries') and three of them again per player.
+- About 90 coefficients are worked out every 32 samples, most from knobs that have not moved.
+- Side paths tested at every sample: squeal, crackle, held grain, four high-pass stages, three particle clouds.
+
+## The design
+
+**One line.** Every material but SILT, and every player, is the same line: a delay read with a fraction, a one-pole loss, a gain, a DC
+drain, a limited write. What differs is data: length, loss, gain, sign (MASS-8 is the inverted one), stretch, how it is driven.
+
+| material | the line | its own part |
+|---|---|---|
+| FIBER | bowed part-way along (POS) by FASCIA 2's second tap | one all-pass for PART's stiffness |
+| SKIN | struck or rubbed | two all-passes (PART); length and loss follow its energy, once a block |
+| FLUID | SKIN's, melting: length, loss and stretch slide with the note | two drips (chirped sines) that strike it |
+| SILT | no line: four modes hit by particles | the avalanche: COHE, DENS, ROSIN |
+
+**One friction.** FASCIA 2's bow of 2026-12-22: its grip is set against its speed, so it speaks at every PRESS and SPEED. ROSIN sets the
+offset, STRESS the grit. Players use the same friction with their own speed.
+
+**Rates.** At the note: which kernel, how many players, the cluster's offsets. Each block: the gesture, STRESS, pitch, the few
+coefficients those move. Each sample: the line, the friction, one noise draw shared by grit, air and particles.
+
+**Impulses** (LEGNO, FRACT, SPICC, MORPH, SKIN's flutter) are one pulse generator, as in SILT 1.
+
+**The output:** BODY as two modes, not four; FORM's band-pass; soft (FASCIA 2's polynomial).
+
+**The end of a note** is an exponential release over about two seconds, then silence is tested by level, never by time.
+
+## Cost
+
+Fixed at the note by material and mode, never thinned while it sounds: this is what "does not drop voices" asks of it.
+
+| | target |
+|---|---|
+| code | 15,000 bytes (SILT 1: 31,606) |
+| struck | 20,000 cycles |
+| held or ringing, any mode | 15,000 cycles (SILT 1: 30,697) |
+
+Estimate: a line with friction 30 cycles a sample, so MASS at eight players is 9 x 30 x 32 = 8,640; the output stage 45 a sample,
+1,440; the block's own work 2,500; all together about 12,600. An estimate until the runner measures it. If eight players do not fit, the
+player count comes down, not the note.
+
+## Kept, changed, gone
+
+- Changed: FIBER is one line with two taps, not two segments. SILT has four modes, not six. FLUID two drips, not four.
+- Changed: QUAL sets the players (2, 4, 8) and nothing else.
+- Gone: the squeal's flageolet jump as its own read (STRESS's grit and pitch quiver carry it, to be judged on the renders); the
+  separate cloud under MASS (SWARM's serves both).
+- RIFT-B-050 (a crackle on MORPH) is designed out: MORPH's bursts gate the bow's speed through its attack and never step it, and its
+  fragments' pitch moves only while a burst is silent.
+
+## Held to
+
+1. SILT 1's reference sounds (bench `renders/silt2/2026-12-22-silt1-reference`; ten of the eleven are reconstructed panels): level within
+   3 dB, pitch within 10 cents where SILT 1 has one, spectral centroid within a third of an octave or a stated reason.
+2. Every material x gesture x mode sounds, finite, under 1.0 at the voice's output, no DC.
+3. PRESS and SPEED at 0, 64 and 127 all sound on a held gesture; every control changes the sound somewhere, else it reads "--".
+4. The largest sample-to-sample step on a MORPH sweep is no larger than the same patch's at MORPH 0.
+5. The note ends under -80 dB with no step.
+6. DSP equals model (live) bit for bit.
+
+## Steps
+
+1. The model and its renders beside SILT 1's. 2. live.py, on the DSP's arithmetic. 3. program.py. 4. The switch (`SILT_V1`), pages, "--"
+rules, guard costs. 5. Runner scenes, memory map, the step-by-step runs, its TEST build.
