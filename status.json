@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-22T23:37:23+00:00",
+ "updated": "2026-12-22T23:39:34+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t10, source 1f4c006).",
  "gates": [
   {
    "label": "v0.62-t10 \u00b7 full gate (laptop)",
-   "done": 61,
+   "done": 62,
    "total": 75,
-   "frac": 0.813,
-   "status": "running: coupled_rstrt",
+   "frac": 0.827,
+   "status": "running: coupled_flex",
    "state": "run",
    "last": [
-    "microtuning: KB SETUP's TUNE, the TUNING page, the frame's retune (ColdFire): tn_retune tunes only tune",
     "microtuning: each project's tuning record (ColdFire): each project's tuning: written after two seconds ",
     "SLICE editor: live edits, zero-crossing snap, deep zoom, a played slice picked (ColdFire): the slice ed",
-    "THRES on both processors (coupled): 2/2 checks: on the ColdFire and the DSP together, a -34 dB tone on "
+    "THRES on both processors (coupled): 2/2 checks: on the ColdFire and the DSP together, a -34 dB tone on ",
+    "R.STRT PLAY: a take starts at the PLAY press, on both processors (coupled): on the ColdFire and the DSP"
    ],
-   "log_written": "18:24"
+   "log_written": "18:37"
   }
  ]
 }
