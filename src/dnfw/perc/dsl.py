@@ -208,6 +208,22 @@ class Prog:
                  "MIN": lambda: min(x, y), "MAX": lambda: max(x, y)}[op]()
             self.setF(d, f32(v))
 
+    def fclip(self, d: int, a: int, b: int, note: str = "") -> None:
+        """Fd = Fa held to +-|Fb| (PRM CLIP; stock's DSP code uses it 23 times). A NaN input: all ones, as MIN and MAX"""
+        self.e(f"F{d} = CLIP F{a} BY F{b};", note)
+        if self.run:
+            x, y = self.F(a), self.F(b)
+            if math.isnan(x) or math.isnan(y):
+                self.r[d] = 0xFFFFFFFF
+            else:
+                self.setF(d, x if abs(x) < abs(y) else math.copysign(abs(y), x))
+
+    def fabs(self, d: int, a: int, note: str = "") -> None:
+        """Fd = |Fa| (PRM ABS; stock's own shape)"""
+        self.e(f"F{d} = ABS F{a};", note)
+        if self.run:
+            self.r[d] = 0xFFFFFFFF if math.isnan(self.F(a)) else self.r[a] & 0x7FFFFFFF
+
     @staticmethod
     def _fval(op: str, x: float, y: float) -> int:
         """the bits of x OP y as fop computes them (a NaN input: all ones)"""
