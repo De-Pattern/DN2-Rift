@@ -91,3 +91,22 @@ player count comes down, not the note.
 
 1. The model and its renders beside SILT 1's. 2. live.py, on the DSP's arithmetic. 3. program.py. 4. The switch (`SILT_V1`), pages, "--"
 rules, guard costs. 5. Runner scenes, memory map, the step-by-step runs, its TEST build.
+
+## The DSP code, 2026-12-22 04:00
+
+Every sample loop is written (`src/dnfw/silt2/program.py`) and equals live.py bit for bit (`test/test_silt2_kernels.py`). The block's set-up
+(pitch, gestures, rates) is not written yet, so these are instructions a block without it, and instructions are not cycles:
+
+| held | SOLO | with four players |
+|---|---|---|
+| FIBER | 6,307 | 15,425 |
+| SILT | 5,561 | 14,679 |
+| SKIN | 6,964 | 13,090 |
+| FLUID | 6,194 | 12,320 |
+
+The loops are about 1,400 instructions of code. SOLO is inside the 15,000-cycle target with room for the set-up; MASS, MASS-8 and SWARM are
+not: a bowed player (2,223) must come down, by pairing its instructions, before the walk is measured.
+
+Changed in the model for the DSP, each checked against the reference sounds: the lines flush (FASCIA 2's), a player's bow moves in a line over the
+block, a strike is a parabola, a drip a decaying rotation, SKIN's strike two pulses (one a tap late), the envelopes move once a block.
+A released avalanche of grains now runs out by itself (rest 3.3 s after the key, was 7 to 8).
