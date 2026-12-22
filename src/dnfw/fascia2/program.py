@@ -165,12 +165,12 @@ STATE = ("t", "released", "done", "quiet", "exct", "body", "rng", "nm", "amp", "
          "c_inc", "c_gain", "n_inv", "n_gain", "pick_k", "pick_lp", "in_gain", "bark", "char_g", "char_n", "out_g", "fold_s",
          "trem_ph", "wander", "dc_x", "dc_y", "peak", "lpg", "vel", "line", "sym", "pn", "pi", "plap", "xend", "driven",
          "fb", "fb2", "fbh", "c1", "c1h", "c2", "c2h", "bvel", "mvel", "bx1", "bx2", "bow_d", "out_mul",
+         "light",                          # read by the strike alone (live.Voice's: fewer modes, one string), kept to be seen
          *[g + x for g in "gh" for x in GUIDE])
 WORK = ("note", "semis", "matl", "f0", "dec_inv", "hard", "damp", "pos", "m", "ta", "tc", "tn", "cnt", "ip1", "mp", "f", "ti",
         "am", "h", "s", "c", "r", "x", "y", "y2", "sn", "loud", "e3", "cl", "mul", "nz", "jp", "tt", "dec", "hz", "per", "ln", "left", "seg",
         "lnw", "lna", "lni", "lno", "gat", "hat", "mb", "fb0", "fed", "bowed", "pc", "ps", "mn", "top", "lo", "vb", "bw_a", "bw_g", "pb", "vv",
-        "fb_in", "fb_out", "cg", "cs", "gx", "gy", "reed", "air",
-        "light")                           # read by the strike alone (live.Voice's: fewer modes, one string)
+        "fb_in", "fb_out", "cg", "cs", "gx", "gy", "reed", "air")
 
 
 def k(x) -> Kc:

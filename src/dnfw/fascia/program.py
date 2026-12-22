@@ -5929,6 +5929,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     if not FM.FASCIA_V1:                       # 2026-12-21: FASCIA 2 (dnfw.fascia2.slot) in FASCIA 1's place
         from ..fascia2 import slot as V2S
         L2_ = V2S.Layout(L, L.tables, _dsp.FSC2_LINES_DDR, _dsp.FSC2_LINES_STRIDE)
+        L2_.light = "guard" if V2S.LIGHT else None
         G.around(p, L.C["t"], L.cost, BUFFERS, lambda: v2.append(V2S.voice(p, L2_)),
                  rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=1,
                  floor=V2S.FLOOR)

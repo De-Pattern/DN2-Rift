@@ -13,6 +13,7 @@ from ..fascia import machines as FM
 from ..fascia import program as FP_
 from ..fascia.program import BLOCK, BUFFERS, NOTE_OFFSET, OFF_WORD, STRIDE, TRIG_WORD, VEL_OFFSET, Mv, St
 from ..organ import program as OP
+from ..perc import guard as G
 from ..perc import program as PP
 from ..perc.dsl import bits, f32
 from . import machines as M2
@@ -20,6 +21,9 @@ from . import model as M
 from . import program as P
 
 FLOOR = 40_000                             # the guard's least time for a note-on: over the worst measured (COUPLED, every colour)
+LIGHT = True                               # False: every note in full
+LIGHT_SPARE = 60_000                       # LIGHT: our voices ended the last frame with less than this left before LIMIT (a heaviest
+#                                            strike's FLOOR and half of one more): the note struck now is the cheaper one
 MAGIC = 0x46534332                         # 'FSC2'
 SLOT = St().w("on", "pending", "fading", "magic", "off", "pnote", "pvel", "seed")
 assert [SLOT[x] for x in ("on", "pending", "fading")] == [FP_.VOICE[x] for x in ("on", "pending", "fading")]
@@ -69,7 +73,8 @@ class Layout(P.Layout):
         self.stolen, self.strikes, self.quiet = fascia.stolen, fascia.strikes, fascia.quiet
         self.scratch, self.scratch_end, self.base5 = fascia.scratch, fascia.scratch_end, fascia.base5
         self.lines, self.lines_stride = lines, lines_stride
-        self.light = None                        # a word: nonzero, a note struck now is LIGHT (None: never)
+        self.light = None                        # a word: nonzero, a note struck now is LIGHT; "guard": by the last frame's spare
+        #                                          time (crowded); None: never
         at = self.end
         for n in WORK:
             self.C[n] = at
@@ -198,6 +203,21 @@ class Slot(P.V2):
         p.fconst(5, 1.0 / 256.0)
         p.fop(4, 4, "*", 5)
         p.st(C["semis"], 4)
+
+    def crowded(self) -> None:
+        """light = LIMIT - (OURS_END - the last frame's MARK0) < LIGHT_SPARE, both the frame before's: OURS_END is written as our
+        voices finish, MARK0 less PERIOD is where that frame began"""
+        p = self.p
+        p.ld(8, G.OURS_END)
+        p.ld(9, G.MARK0)
+        p.iop(8, 8, "-", 9)
+        p.ld(9, G.PERIOD)
+        p.iop(8, 8, "+", 9)                       # our end, cycles into the frame before
+        p.ld(9, G.LIMIT)
+        p.iop(9, 9, "-", 8)
+        p.st(self.L.C["nz"], 9)
+        self.iset(self.i("light"), 0)
+        self.icmp(self.i("nz"), "LT", LIGHT_SPARE, lambda: self.iset(self.i("light"), 1))
 
     def carry(self, out: bool) -> None:
         """the voice's words between L2 and L1: STATE and the modes it has (two sets for COUPLED; the count bounded, so a
@@ -335,6 +355,8 @@ class Slot(P.V2):
                         p.st(C[b], 0)
                     if L.light is None:
                         self.iset(self.i("light"), 0)
+                    elif L.light == "guard":
+                        self.crowded()
                     else:
                         p.ld(0, L.light)
                         p.st(C["light"], 0)

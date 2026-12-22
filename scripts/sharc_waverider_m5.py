@@ -587,7 +587,10 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None, i7=None):
                                   and len(got[t].get("state", [])) > SLP.VOICE["gate"] else {}),
                                "out": [V.bits_f32(x) for x in got.get(t, {}).get("out", [])],
                                "bits": list(got.get(t, {}).get("out", [])),
-                               "on": (got.get(t, {}).get("state") or [0])[0], "model_steps": model[t]["steps"],
+                               "on": (got.get(t, {}).get("state") or [0])[0],
+                               **({"light": got[t]["state"][F2_LIGHT_AT]} if not FSM.FASCIA_V1 and model[t]["type"] == FSM.TYPE and t in got
+                                  and len(got[t].get("state", [])) > F2_LIGHT_AT else {}),
+                               "model_steps": model[t]["steps"],
                                **({"trk": tap["trk"]} if model[t]["type"] in (PLP.TYPE, CNP.TYPE, CHP.TYPE) and "trk" in tap else {}),
                                **({"inb": tap["inb"]} if model[t]["type"] in (CNP.TYPE, CHP.TYPE) and "inb" in tap else {})}
                            for t in model})
@@ -4403,22 +4406,34 @@ def step_fascia2(init, sound, machines) -> dict:
             f.trigger(t, masks=(36,))
         return f.to_bytes()
 
-    def run(name, tracks_of, trigs, offs=(), skew=0):
+    def run(name, tracks_of, trigs, offs=(), skew=0, spare=None, light=None):
         """TRACKS_OF(b) = {t: (panel, note, vel)}; TRIGS, OFFS: {block: tracks}"""
         offs = dict(offs)
-        rr = run_blocks(init, lambda b: frame(tracks_of(b), trigs.get(b, ()), offs.get(b, ())), n)
+        from dnfw.perc import guard as G         # noqa: PLC0415
+
+        def clock(r):                            # SPARE: what the frame before left our voices before LIMIT (slot.crowded)
+            lim, per, m0 = (m2.word(r.state, a) or 0 for a in (G.LIMIT, G.PERIOD, G.MARK0))
+            m2.poke(r.state, G.OURS_END, (m0 - per + lim - spare) & 0xFFFFFFFF)
+        rr = run_blocks(init, lambda b: frame(tracks_of(b), trigs.get(b, ()), offs.get(b, ())), n,
+                        **({} if spare is None else {"extra_hooks": {dsp.PERC_SW: clock}}))
         ts = sorted(tracks_of(0))
+
+        def struck_light(b, t):                  # (as the DSP latched it: a slot struck again strikes the block after)
+            x = [rr["fsc"][j][t].get("light", 0) for j in range(b, min(b + 1, len(rr["fsc"]))) if t in rr["fsc"][j]]
+            return bool(x and x[0])
         refs, out = {t: B2.SlotRef(t) for t in ts}, {t: [] for t in ts}
         for b in range(n):
             for t, (k, note, vel) in tracks_of(b).items():
                 w = B2.words(k)
                 w["TUNE"] += skew
-                out[t].append(refs[t].block(w, t in trigs.get(b, ()), t in offs.get(b, ()), note, vel))
+                out[t].append(refs[t].block(w, t in trigs.get(b, ()), t in offs.get(b, ()), note, vel, struck_light(b, t)))
         ex = fsc_exact(rr)
         diff = {t: fsc_vs_live(rr, t, out[t]) for t in ts}
         peak = max((float(np.abs(x).max()) for t in ts for x in out[t]), default=0.0)
         same = bool(rr["ok"] and ex[1:] == (0, 0) and all(d[0] == 0 for d in diff.values()) and peak > 1e-3)
         ok = same if not skew else any(d[0] for d in diff.values())
+        if light is not None:
+            ok = ok and all(struck_light(5, t) == light for t in ts)
         res[name] = {"ok": ok, "model_mismatch": ex[1:], "live_blocks_differing": diff, "peak": peak, "halt": rr.get("halt")}
         print(f"    fascia2 {name}: {'ok' if ok else 'FAIL'} (model {ex[1:]}, live {diff}, peak {peak:.3g}{', ' + str(rr.get('halt')) if rr.get('halt') else ''})", flush=True)
     only = [x for x in os.environ.get("F2_CASES", "").split(",") if x]          # (parts of the scene, run beside each other)
@@ -4432,6 +4447,8 @@ def step_fascia2(init, sound, machines) -> dict:
         ks = [B2.panel(BODY="MODAL", FDBK=f, LPG=g, FOLD=o, TREM=r) for f, g, o, r in
               ((0, 0, 0, 0), (60, 0, 0, 0), (60, 80, 0, 50), (0, 80, 60, 50), (0, 0, 60, 0))]
         run("knobs moving", lambda b: {0: (ks[min(b // 3, 4)], 52, 110)}, {1: (0,)})
+        for nm, sp, lt in (("LIGHT when the frame before left little", 20_000, True), ("in full when it left plenty", 300_000, False)):
+            run(f"COUPLED struck {nm}", lambda b: {0: (B2.panel(BODY="COUPLED", SPRD=90), 60, 100)}, {1: (0,)}, spare=sp, light=lt)
         two = {0: (B2.panel(), 60, 100), 9: (B2.panel(BODY="TUBE", EXCT="BLOW"), 67, 90)}
         run("two tracks at once", lambda b: two, {1: (0, 9)})
         run("control: the reference's TUNE one unit off", lambda b: {0: (B2.panel(), 60, 100)}, {1: (0,)}, skew=1)
@@ -11815,6 +11832,10 @@ def step_guardmark(init, sound, machines) -> dict:
             and not out["smear kept"]["heard"][1] and any(out["smear kept"]["heard"][2:])),
     }
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+from dnfw.fascia2 import program as _F2P, slot as _F2S       # noqa: E402  (2026-12-21)
+F2_LIGHT_AT = _F2S.HOME + _F2P.STATE.index("light")
 
 
 def f2_frame(sound, machines, tracks, trig) -> bytes:

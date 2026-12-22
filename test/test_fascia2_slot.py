@@ -102,3 +102,19 @@ def test_light_is_latched_at_the_strike(body):
     a = play(steps, light=[j < 3 for j in range(24)])
     b = play(steps)
     assert np.array_equal(a[:512], b[:512]) == (body in ("TINE", "TUBE")) and np.abs(a[:512]).max() > 1e-3
+
+
+@pytest.mark.parametrize("mark0", (5_000_000, 100_000))              # (100,000: the clock wrapped during the frame before)
+@pytest.mark.parametrize("spare,light", ((S.LIGHT_SPARE, 0), (S.LIGHT_SPARE - 1, 1), (-50_000, 1), (400_000, 0)))
+def test_light_by_the_last_frames_spare_time(mark0, spare, light):
+    from dnfw.perc import guard as G
+    r = Rig()
+    r.L.light = "guard"
+    for a, x in ((G.MARK0, mark0), (G.PERIOD, 666_667), (G.LIMIT, 500_000), (G.OURS_END, mark0 - 666_667 + 500_000 - spare)):
+        r.mem.put(a, x & 0xFFFFFFFF)
+    k = panel(BODY="MODAL")
+    r.frame(words(k), True, False, 57, 100)
+    a = r.dsp()
+    assert r.mem.get(r.L.C["light"]) == light and r.mem.get(r.L.C["nm"]) == (6 if light else 12)
+    assert np.array_equal(a, r.ref.block(words(k), True, False, 57, 100, bool(light)))
+
