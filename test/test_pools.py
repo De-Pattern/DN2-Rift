@@ -62,3 +62,19 @@ def test_the_gate_runs_the_pools_step():
     assert 'later("pools", "per-project pools (ColdFire)"' in gate
     emu = (ROOT / "scripts/emu_pools.py").read_text()
     assert emu.count('facts[') >= 16
+
+
+def test_a_case_listed_as_failing_fails_its_scene(capsys):
+    """2026-12-22: the runner's scenes listed failing cases that their verdicts did not read"""
+    import ast
+    src = (ROOT / "scripts/sharc_waverider_m5.py").read_text()
+    fn = next(n for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == "show")
+    ns: dict = {}
+    exec(compile(ast.Module([fn], []), "show", "exec"), ns)      # noqa: S102
+    good = {"ok": True, "checks": {"a": True}, "numbers": {"failing": []}}
+    bad = {"ok": True, "checks": {"a": True}, "numbers": {"failing": ["F98 short note"]}}
+    ns["show"](good)
+    ns["show"]({"ok": True, "checks": {}, "numbers": None})
+    ns["show"](bad)
+    assert good["ok"] and not bad["ok"]
+    assert "FAIL  every case the step ran: ['F98 short note']" in capsys.readouterr().out
