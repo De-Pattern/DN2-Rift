@@ -154,7 +154,7 @@ PAGES = [
                  ("MAT", "FIBER / SILT / SKIN / FLUID."), ("GEST", "BOW / SCRAPE / STACC / TREMO / SPICC / LEGNO / GLISS / FRACT / SWELL / QUAKE."),
                  ("MODE", "SOLO / MASS / MASS-8 / SWARM."), ("DIST", "Cluster layout and gliss motion."),
                  ("LOOP", "Repeat gesture while key is held."), ("SHAPE", "Soft / linear / exp / chaotic curve."),
-                 ("TUNE", "FREE / SCALE / MICRO / HARM."), ("QUAL", "ECO / NORMAL / DEEP (DSP cost).")))],
+                 ("TUNE", "FREE / SCALE / MICRO / HARM."), ("QUAL", "ECO / NORMAL / DEEP (players; DSP cost).")))],
          first=("BOWED ENSEMBLE", "SYN4 MAT FIBER + GEST BOW + MODE MASS -> SYN2 PRESS + ROSIN -> SYN3 SPRD"), foot="KNOB BY KNOB"),
     dict(id="ligature", title="LIGATURE", tag="SYNTH MACHINE", logo="ligature",
          sub="A modular patch: choose a wiring, edit its blocks, then automate per-block offsets.",
