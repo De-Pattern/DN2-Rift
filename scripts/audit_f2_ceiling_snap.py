@@ -3,7 +3,7 @@ When a block's held peak passes CEIL_SNAP the gain out drops at once (og = min(o
 block's first sample. This counts those steps, their size, and the step they leave in the output against the largest
 step between two samples anywhere else in the note (F116). Host only; nothing in the tree is changed.
 
-  PYTHONPATH=<a wip/f2 tree>/src python3 scripts/audit_f2_ceiling_snap.py table|scan|corner [SECS] [--trial] [--json OUT]
+  PYTHONPATH=<a wip/f2 tree>/src python3 scripts/audit_f2_ceiling_snap.py table|scan|corner [SECS] [--trial] [--snap V] [--json OUT]
 
   table    a short list of panels, one line each
   scan     every EXCT x BODY x FDBK (0, 64, 127) x note (36, 48, 60, 72) x CHAR (0, the default), the default panel else
@@ -20,6 +20,10 @@ TRIAL = "--trial" in args and not args.remove("--trial")
 OUT = None
 if "--json" in args:
     i = args.index("--json"); OUT = args[i + 1]; del args[i:i + 2]
+SNAP = None
+if "--snap" in args:                               # trial Z: model.CEIL_SNAP at another value, nothing else changed (0 bytes on the DSP)
+    i = args.index("--snap"); SNAP = float(args[i + 1]); del args[i:i + 2]
+    M.CEIL_SNAP = SNAP
 MODE = args[0] if args else "table"
 SECS = float(args[1]) if len(args) > 1 else 1.0
 HARD = 2.0
@@ -87,7 +91,7 @@ if __name__ == "__main__":
     J = jobs()
     with Pool(2) as pool:
         R = pool.map(one, J, chunksize=4)
-    print(f"{MODE}{' TRIAL Y' if TRIAL else ' tip'}: CEIL {M.CEIL} K {M.CEIL_K} FALL {M.CEIL_FALL} EASE {M.CEIL_EASE} SNAP {M.CEIL_SNAP}; {SECS} s held; {len(R)} cells")
+    print(f"{MODE}{' TRIAL Y' if TRIAL else ' tip'}{'' if SNAP is None else ' TRIAL Z (CEIL_SNAP set here)'}: CEIL {M.CEIL} K {M.CEIL_K} FALL {M.CEIL_FALL} EASE {M.CEIL_EASE} SNAP {M.CEIL_SNAP}; {SECS} s held; {len(R)} cells")
     if MODE == "table":
         print("panel, note | peak out | lowest gain dB | snaps | largest dB | step at a snap / largest step elsewhere | blocks under 0 dB")
         for r in R:

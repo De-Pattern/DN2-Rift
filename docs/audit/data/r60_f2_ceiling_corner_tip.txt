@@ -1,0 +1,27 @@
+corner tip: CEIL 1.0 K 1.6 FALL 0.985 EASE 0.15 SNAP 2.0; 1.0 s held; 324 cells
+cells with a snap: 142; with a snap's step over twice the largest step elsewhere: 33; not finite: 0; peak over 1: 44, over 2: 0, largest 1.381; largest step at a block's first sample over the largest elsewhere, worst cell: 15.9 x
+   corner BOW/COUPLED                 note  36: 122 snaps, largest -2.8 dB, step 0.224 against 0.014, peak 0.857
+   corner DUST/COUPLED                note  36: 131 snaps, largest -3.5 dB, step 0.294 against 0.021, peak 0.895
+   corner HAMMER/MODAL                note  36: 115 snaps, largest -4.8 dB, step 0.298 against 0.022, peak 0.854
+   corner MALLET/COUPLED              note  36: 153 snaps, largest -3.5 dB, step 0.206 against 0.015, peak 0.801
+   corner PLUCK/COUPLED               note  36: 134 snaps, largest -3.7 dB, step 0.273 against 0.020, peak 0.814
+   corner BOW/COUPLED                 note  36: 110 snaps, largest -3.8 dB, step 0.280 against 0.021, peak 0.867
+   corner BOW/MODAL                   note  36: 117 snaps, largest -2.8 dB, step 0.186 against 0.015, peak 0.868
+   corner HAMMER/MODAL                note  36: 155 snaps, largest -3.1 dB, step 0.250 against 0.020, peak 0.854
+   corner HAMMER/MODAL                note  36: 155 snaps, largest -3.1 dB, step 0.374 against 0.030, peak 1.281
+   corner MALLET/COUPLED              note  36: 136 snaps, largest -3.9 dB, step 0.277 against 0.023, peak 0.801
+   corner PLUCK/COUPLED               note  36: 148 snaps, largest -2.7 dB, step 0.187 against 0.016, peak 0.846
+   corner BOW/COUPLED                 note  36: 122 snaps, largest -2.9 dB, step 0.226 against 0.019, peak 0.859
+   corner BOW/MODAL                   note  36:  89 snaps, largest -5.3 dB, step 0.286 against 0.025, peak 0.869
+   corner PLUCK/MODAL                 note  36: 131 snaps, largest -3.7 dB, step 0.250 against 0.024, peak 0.882
+   corner HAMMER/COUPLED              note  36: 135 snaps, largest -3.6 dB, step 0.216 against 0.021, peak 0.929
+   corner PLUCK/COUPLED               note  36: 148 snaps, largest -4.2 dB, step 0.380 against 0.038, peak 1.115
+   corner MALLET/MODAL                note  36: 142 snaps, largest -3.0 dB, step 0.203 against 0.020, peak 0.851
+   corner HAMMER/COUPLED              note  36: 163 snaps, largest -2.9 dB, step 0.168 against 0.017, peak 0.929
+   corner DUST/MODAL                  note  36: 124 snaps, largest -3.7 dB, step 0.235 against 0.024, peak 0.776
+   corner BOW/MODAL                   note  36: 117 snaps, largest -2.8 dB, step 0.186 against 0.021, peak 0.868
+   corner MALLET/MODAL                note  36: 147 snaps, largest -2.7 dB, step 0.161 against 0.020, peak 0.857
+   corner MALLET/MODAL                note  36: 147 snaps, largest -2.7 dB, step 0.241 against 0.030, peak 1.286
+   corner HAMMER/COUPLED              note  36: 161 snaps, largest -4.2 dB, step 0.287 against 0.038, peak 1.159
+   corner BOW/TINE                    note  36:  61 snaps, largest -3.7 dB, step 0.287 against 0.045, peak 0.750
+   corner MALLET/COUPLED              note  36: 151 snaps, largest -3.6 dB, step 0.233 against 0.038, peak 1.136

@@ -1,0 +1,3 @@
+scan tip TRIAL Z (CEIL_SNAP set here): CEIL 1.0 K 1.6 FALL 0.985 EASE 0.15 SNAP 4.0; 0.6 s held; 864 cells
+cells with a snap: 2; with a snap's step over twice the largest step elsewhere: 1; not finite: 0; peak over 1: 9, over 2: 0, largest 1.100; largest step at a block's first sample over the largest elsewhere, worst cell: 17.6 x
+   MALLET/COUPLED FDBK 127 CHAR 0     note  36:   3 snaps, largest -3.7 dB, step 0.298 against 0.017, peak 1.070

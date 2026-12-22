@@ -11989,3 +11989,264 @@ test this pass.
 - **Next pass:** backlog is 9 with F115, so (a), (b) and tooling only until decisions land: the answers to Q1 to Q3,
   FASCIA 2's guard costs and gate scenes when they land, the poke test on its cost word.
 - Findings F1 to F115. Undecided: F100, F101, F109, F110, F111, F112, F113, F114, F115.
+
+## 2026-12-22 morning (a firing at 09:33 ET, the minute `bb80a8fa` landed on `wip/f2`; no message): the sixtieth report: F113's ceiling, F114's test and F115's floor checked on 0.62-t11's source; F100, F101 and F115 (2) checked on `wip/t12`; the gate's list lacks the new test; F116 (the ceiling's gain steps: clicks on held low notes); F117 (SILT 2 still steps after a two-block gap); the poke test on FASCIA 2's cost word
+
+Tips: `bb80a8fa` (`wip/f2`, 0.62-t11's source: FASCIA 2 on, CONTACT out) and `35121310` (`wip/t12`: SILT 2, slim
+STRATA, the strike rules). **No unit risk.** Neither tree is gated or in a build. GUARD named on every runner table;
+SAFE first. Runner rows: K 1.28, TAIL 348,000 (P - TAIL 318,667, LIMIT 235,418, HARD 277,085).
+
+**A correction to report 59 first.** It named `wip/f2`'s tip `262311b9` throughout; the commit is `262311bb`. Nothing
+measured changes.
+
+### 1. Summary
+
+- **The gate's list lacks `test_tune_range.py` (test gap; it fails a gate).** `ship_gate.py` names `test_ungated`,
+  and `test_ungated` fails on both trees because the new file is in no list. 0.62-t11's unit step fails as the tree
+  stands. Section 3.
+- **F113's port is right on the level.** Corner 324 cells: at most 1.38 (was 1,637); 300 random panels with CHAR 0
+  and FOLD 0: at most 3.33 (was 676); none near 64. In the walk the two corner panels that were wiped at block 20 now
+  equal `live` for 120 of 120 blocks with BLOWN_COUNT 0. FDBK 16 with CHAR 0 on a struck BAR peaks at 0.39 (was 6.8).
+  Section 2.
+- **F116 (sound; design stage). The ceiling's gain steps down at a block's first sample.** On held low notes of
+  MODAL, COUPLED and BAR that is a click many times a second: 37 of 864 plain panels, the step up to 16 times the
+  largest step anywhere else in the note. A host trial (Y) removes all but one of them with no louder note. Section 2.
+- **F115 (1) is met in what I measured**: nine panels, every strike block under its floor at K 1.28 (the heaviest
+  34,506 against 44,000). FASCIA 2's cost fell by about a third since report 59. Section 4.
+- **The poke test (direction 2) on FASCIA 2's WHOLE passes**: forced to 100,000 on a held note, it falls 1/256 a
+  block while the voice is left out, the voice returns after 125 blocks (83 ms) and sounds on. Section 5.
+- **F100, F101 and F115 (2) on `wip/t12` are right in their scenes**, F100 on SAFE, LOOSE and OFF. Section 6.
+- **F117 (sound; design stage). SILT 2 keeps F100's step**, one block later: its old note fades on the block after
+  the trig, and `GAP_OLD` zeroes only the trig's block. Step 0.044, the note's whole level. Section 6.
+
+### 2. F113's port (`04661836`, `28dde30c`, `10101759`), and F116
+
+**The level, host** (`fascia2.live` at `bb80a8fa`, `scripts/audit_f2_live_levels.py`, 2 s notes held 1.5 s; report
+59's figures in brackets):
+
+| sweep | cells | not finite | over 1.0 | over 2 | at or over 64 | largest |
+|---|---|---|---|---|---|---|
+| report 58's corner | 324 | 0 | 44 (264) | 0 | 0 (130) | 1.38 (1,637) |
+| the default panel, every EXCT x BODY, CHAR 0 | 108 | 0 | 0 (4) | 0 | 0 | 0.84 (1.55) |
+| 300 random panels, CHAR 0 and FOLD 0 | 300 | 0 | 52 (229) | 10 | 0 (45) | 3.33 (676) |
+
+The build session's own figures (1.38 and 3.03) agree; my random sweep is a different length. The fourth sweep of
+report 59 (CHAR and FOLD random) was not run again: it was bounded at 0.62 before the change.
+
+**The level, on the DSP in the walk** (`scripts/audit_f2_walk_loud.py --nb 120`, one track, frame free, GUARD SAFE
+with nothing to refuse: KILLS 0, SKIPS 0; `r60_f2_walk_loud.log`):
+
+| panel | the voice against `live` | peak | BLOWN_COUNT |
+|---|---|---|---|
+| MALLET TUBE, corner, note 96 (wiped at block 20 in report 59) | 0 of 120 blocks differ | 0.47 | 0 |
+| MALLET STRING, corner + COUP, BUZZ, note 96 (wiped at block 20) | 0 of 120 | 0.91 | 0 |
+| MALLET BAR, FDBK 16, CHAR 0, note 60 | 0 of 120 | 0.39 | 0 |
+| the default panel | 0 of 120 | 0.43 | 0 |
+
+F113 is closed as far as I can measure it. FDBK is a usable knob at CHAR 0 now (BAR at note 60: 0.39, 0.40, 0.57,
+0.65 at FDBK 0, 16, 64, 127).
+
+**F116 (sound; design stage). The gain's step.** `_ceiling()` follows the block's peak (`lvh`, falling 0.985 a
+block). Over CEIL (1.0) the gain eases 15 % of the way to its target each block. Over CEIL_SNAP (2.0) it is set to
+the target at once: `og = min(og, t)`, at the block's first sample. A body whose level hovers around 2.0 (a low
+COUPLED or MODAL beating, a bowed COUPLED) crosses that line again and again while the eased gain lags behind, so
+each crossing is a step of 1 to 4 dB in the gain.
+
+The smallest reproduction, host only (`scripts/audit_f2_ceiling_snap.py`; `live` is the DSP bit for bit in every
+cell above): the default panel, BODY COUPLED, EXCT BOW, CHAR 0, note 36, held 0.6 s. 73 steps, each 1.7 to 2.0 dB;
+the output's step at those samples is 0.165 against 0.012 for the largest step between two samples anywhere else in
+the note.
+
+The scan (the default panel; 6 EXCT x 6 BODY x FDBK 0, 64, 127 x notes 36, 48, 60, 72 x CHAR 0 or its default; 864
+cells, 0.6 s held; `r60_f2_ceiling_scan_*.txt`), and report 58's corner (324 cells, 1 s):
+
+| | cells that step | step over twice the largest elsewhere | worst ratio | largest peak |
+|---|---|---|---|---|
+| scan, the tip | 64 | 37 (30 at CHAR 0, 7 at CHAR's default) | 16.3 x | 0.936 |
+| scan, trial Y | 18 | 1 | 4.2 x | 0.936 |
+| scan, trial Z | 2 | 1 | 17.6 x | 1.100 (9 cells over 1.0; none at the tip) |
+| corner, the tip | 142 | 33 | 15.9 x | 1.381 |
+| corner, trial Y | 90 | 11 | 7.9 x | 1.403 |
+| corner, trial Z | 89 | 14 | 20.8 x | 2.012 |
+
+Every stepping cell of the scan is at note 36 or 48 (46 and 18 cells), on COUPLED, MODAL or BAR. With CHAR at its
+default the saturator after the ceiling softens the step to 2 to 3 times the largest elsewhere. Four cells:
+
+| panel (the default but) | steps in 0.6 s | largest | the output's step there / the largest elsewhere | trial Y |
+|---|---|---|---|---|
+| BOW COUPLED, CHAR 0, note 36 | 73 | -2.0 dB | 0.165 / 0.012 | 0 steps |
+| HAMMER COUPLED, FDBK 64, CHAR 0, note 36 | 55 | -3.8 dB | 0.262 / 0.016 | 2 steps, 0.068 |
+| MALLET COUPLED, FDBK 127, CHAR 0, note 36 | 77 | -3.0 dB | 0.259 / 0.017 | 4 steps, 0.015 |
+| HAMMER COUPLED, FDBK 127, CHAR default, note 48 | 53 | -3.9 dB | 0.102 / 0.049 | 2 steps, 0.019 |
+
+**Two trials, host only, neither built on the DSP:**
+
+- **Trial Y** (`--trial`): the gain steps only as far as holds this block's peak under 2.0 (`if fb_lv * og > 2:
+  og = 2 / fb_lv`), and above CEIL_SNAP it reaches its target by the block's end (the ease at 1 instead of 0.15).
+  A note that never passes CEIL is untouched: in the 624 scan cells whose gain never moves at the tip, trial Y's
+  peak is equal. Where the tip steps, trial Y's peak is 0.00 to 0.29 dB higher. DSP cost, an estimate: one multiply,
+  one reciprocal of the kind the line above it already uses and one select, once a block: 8 to 12 instructions (48
+  to 72 bytes; RESUME gives 46,293 bytes of image free on t11).
+- **Trial Z** (`--snap 4.0`): CEIL_SNAP at 4.0, nothing else. 0 bytes. It removes the steps from all but 2 of the 864 plain panels, but lets nine of them over full scale (1.10 at most; none at the tip) and makes the steps that remain larger (0.30 against 0.017). Trial Y is the better of the two: fewer loud steps than the tip everywhere and no louder note.
+
+Scene to hold either: the scan as a unit test on `live` (no step at a block's first sample over twice the largest
+step elsewhere, for the 864 cells), beside the level test.
+
+**Severity: sound.** What I did not do: listen. The measure is a sample step against the note's own largest step;
+at 16 times it is a click by any reading, at 2 to 3 times (CHAR's default) it may pass.
+
+### 3. F114's test, and the gate's list (test gap)
+
+`test/test_tune_range.py` at `bb80a8fa`: 9 of 9 pass here (CONTOUR twice, SPALL, STRATA twice, JUNCTION's four
+types; six cells each, 12 blocks, the program against its float32 model, finite). The cells are the ones report 58
+asked for: the two ends, an odd fine byte, a high note on top.
+
+`ship_gate.py` does not name it. `test/test_ungated.py` (in the gate's unit list since `3526157c`) then fails:
+`test_every_test_file_is_in_the_gate_or_named_here`, `({'tune_range'}, set())`. The same on `wip/t12` at
+`35121310`. So as the trees stand the unit step of 0.62-t11's gate fails, early; and until the name is added F114's
+cells run in no gate. `docs/audit/data/r60_test_tune_range.log`. Pushed first, at 10:11 ET, in `TO-BUILD.md`.
+
+Not in the test, as report 58 listed: FASCIA 2's own TUNE (its `fascia2` step covers its range or not: not checked
+this pass), ORGAN and SILT 2.
+
+### 4. FASCIA 2's cost at the tip, and F115 (1)
+
+`scripts/audit_post.py --scene f2x1`, one track, note 48, a note every 8 blocks, **GUARD SAFE**, ENTRY 60,000 (frame
+free), `bb80a8fa`. The guard's own before and after reads, the DSP's clock at K 1.28 (`r60_f2post_*.log`):
+
+| panel | strike block | its floor (`strike_floor`) | held block | held against 15,360 (the owner's 12,000 x 1.28) |
+|---|---|---|---|---|
+| the default (MALLET BAR) | 14,091 | 25,000 | 6,620 | 0.4 x |
+| MALLET MODAL | 16,040 | 25,000 | 7,060 | 0.5 x |
+| MALLET COUPLED | 20,124 | 31,000 | 11,100 | 0.7 x |
+| BOW MODAL | 20,608 | 31,500 | 16,553 | 1.1 x |
+| BOW COUPLED | 25,642 | 37,500 | 20,992 | 1.4 x |
+| HAMMER COUPLED, every colour | 27,746 | 37,500 | 18,500 to 18,700 | 1.2 x |
+| BOW STRING, every colour, FDBK 90, COUP 127 | 22,876 | 38,000 | 20,851 | 1.4 x |
+| BLOW COUPLED, the same | 33,379 | 44,000 | 26,590 | 1.7 x |
+| BOW COUPLED, the same | 34,506 | 44,000 | 27,731 | 1.8 x |
+
+Against report 59: the heaviest strike 50,882 to 34,506, the heaviest held 40,300 to 27,731, the default 17,625 /
+7,600 to 14,091 / 6,620. **Every strike is under its floor on the unit's clock, by 22 to 44 %.** F115 (1) is met in
+these nine panels.
+
+One note for the record, not a finding. The floors are rprof's figures x 1.15 (`test_fascia2_slot.MEASURED`, K 1),
+and `35121310` moved SILT 2's and STRATA's floors to x 1.28 but not FASCIA 2's. FASCIA 2's hold anyway because
+rprof's figure has the idle walk in it (its MODAL is 21,707; the slot's own strike at K 1.28 is 16,040). If the
+MEASURED table is ever re-made from the slot's own reads, x 1.15 would be under the unit's clock.
+
+Q2 is answered (the owner's 12,000 is for the ordinary sounds): the struck panels are inside it, the driven ones 1.1
+to 1.8 times over, as the table shows.
+
+### 5. The poke test on FASCIA 2's cost word (direction 2)
+
+One held note (HAMMER COUPLED, every colour), ENTRY 150,000, the slot's WHOLE forced on block 6
+(`audit_post.py --poke WHOLE:6:V --every 200`; `r60_f2post_poke*.log`):
+
+| GUARD | poked to | what happened |
+|---|---|---|
+| SAFE | 100,000 | left out from block 6; WHOLE falls 1/256 a block (61,351 at block 131); **the voice runs again on block 131 and sounds on** (WHOLE then its run's cost, 18,767). 125 blocks out, 83 ms |
+| SAFE | 160,000 | left out; WHOLE 101,653 at block 122, still falling when the run ended (170 blocks); by the same rule back at about block 251 |
+| SAFE | 400,000 | left out; 352,926 at block 38; by the same rule back after about 480 blocks (0.32 s) |
+| LOOSE, ENTRY 180,000 | 400,000 | as SAFE (left out, falling 1/256 a block) |
+| OFF, ENTRY 180,000 | 400,000 | never left out: OFF does not ask a sounding voice its WHOLE; the word is the run's cost again on the next block |
+
+The return line fits `RETURN_MARGIN`: the clock (185,060) + 1.5 x WHOLE under HARD (277,085) gives 61,350. The
+slot's COST word falls to 0.75 and 0.56 of itself on the first two left-out blocks and then holds; nothing reads it
+for the return. A strike asks its floor, not WHOLE (`guard_floor` writes FPW), so a new note would not wait for the
+word at all. **No deadlock: the word falls on blocks the voice is left out, and the note comes back.** Not poked:
+STRIKE and TAIL for a FASCIA 2 slot (STRIKE reads 0 throughout: FASCIA 2 keeps no strike record), SILT 2's and
+STRATA's words on `wip/t12`.
+
+### 6. `wip/t12` at `35121310`: F100, F101, F115 (2), and F117
+
+**F100 (`GAP_OLD`).** Report 48's scene: one track struck on block 2, a stock burst on blocks 28 and 29
+(`audit_strikecut.py --ebump 28:29:300000`), a trig on block 30; ENTRY 60,000 otherwise (`r60_t12_f100_*.rows`):
+
+| machine, GUARD | block 30 (the trig): step in | report 48 | the note |
+|---|---|---|---|
+| STRATA, SAFE | 0.000 (the block is silent) | 0.511 | heard from block 32, as in a free frame |
+| STRATA, LOOSE | 0.000 | 0.511 | the same |
+| STRATA, OFF | 0.000 | 0.511 | the same |
+| CONTOUR, SAFE | 0.000 | 0.433 | block 31 |
+| ORGAN, SAFE | 0.000 | 0.067 | block 31 |
+| FASCIA 2, SAFE | 0.000 | (FASCIA 1: 0.304) | block 31 |
+| **SILT 2, SAFE** | 0.000 | not run | **block 31 is the old note from 0.044: F117** |
+
+STRATA's free-frame rows (no burst) are report 48's sample for sample (0.14641 into block 30, 0.00044 into block
+32). The port is right for the four machines it was written for.
+
+**F117 (sound; design stage: SILT 2 is in no build).** SILT 2 handles a trig on a sounding voice over two blocks:
+the old note sounds on through the trig's block and fades on the next (`pending` set on both; `cf0dbe3b`). After a
+gap, `GAP_OLD` zeroes the trig's block only. The next block is not struck and not back from a gap, so it plays: the
+old note's fade from its full level, straight after three silent blocks.
+
+| SILT 2, default knobs, GUARD SAFE | block 29 | block 30 (the trig) | block 31 | block 32 |
+|---|---|---|---|---|
+| frame free | the note, 0.047 | the old note sounds on, 0.045 | its fade: step in 0.0016, inside 0.0018 | silent (the set-up block) |
+| a burst on blocks 28 and 29 | left out | zeroed by `GAP_OLD` | **step in 0.044**, inside 0.0019: 24 times | silent |
+| a burst on blocks 27 to 29 | left out | silent (no `pending`: a plain start) | silent | silent; the note rises from nothing, first heard on block 33, no step |
+
+The smallest reproduction: `audit_strikecut.py --kind silt --n 1 --strike 2 --retrig 30 --ebump 28:29:300000
+--k 1.28 --tail 348000 --entry 60000 --gmode 0 --dump 1`, then `audit_gap_show.py FILE 0 26 36`. As F100, it needs
+a forced burst; I have no pattern-only reproduction.
+
+A fix, not built: in `after()`'s gap test, zero every block on which the voice is back from a gap and `pending` is
+still set, not only the struck one, and keep the gap's mark until `pending` clears (the zeroed block must not count
+as "ran"). The test and the zeroing are already there; an estimate of 2 to 6 more instructions (12 to 36 bytes).
+Or SILT 2's own form: when the slot did not run the block before, skip the sound-on and the fade and set the note
+up at once (the note two blocks sooner). Scene: the row above, asserting the step into blocks 30 and 31 is no more
+than the free frame's.
+
+**F101 (`WAIT_STRUCK`).** Report 48's scene: the trig on block 30, a burst on the 15 blocks after it
+(`--ebump 31:45:300000`), GUARD SAFE:
+
+| machine | left out | first heard | report 48 |
+|---|---|---|---|
+| STRATA | blocks 31 to 45, the burst's 15 | block 47 (its strike block 46 is silent by design) | left out 33 blocks, heard 23 ms after the trig |
+| CONTOUR | the same 15 | block 46 | the same family |
+
+The rest's hold is gone: the note strikes on the first block after the burst. KEPT stays 0 through the wait and
+SKIPS counts 15: the waiting note is still uncounted as a kept note. Say if that matters to the FUNC line.
+
+**F115 (2).** `audit_post.py --scene f2x1 --ask 1`, GUARD SAFE, ENTRY 180,000 and 186,000, the default panel then
+HAMMER COUPLED with every colour from block 10 (a lock on the step):
+
+| block | what runs | cost | asked (`--ask`) |
+|---|---|---|---|
+| 10, the trig | the old note's fade with the new knobs | 13,685 | -4,167: the new panel's floor, 37,500, against HARD |
+| 11, no trig bit | **the strike** | 27,694 | **-4,167: the same floor** (report 59: the faded block's cost x 1.25, 24,035 for a strike of 45,864) |
+| 12 | held | 22,704 | -13,973 (WHOLE) |
+
+The strike is asked as a strike and costs less than its floor. With the heavy panel on both notes at ENTRY 180,000
+the sounding voice is no longer left out on the trig block (fade 17,531, strike 27,674): report 59's one-block hole
+does not occur there. The costs have fallen, so 180,000 is no longer the edge; I did not search for the new one.
+Both blocks of a retrigger now ask the full floor, the trig's block too, where only a fade runs.
+
+Not checked on `wip/t12`: SILT 2 and slim STRATA against their models (the build session's own steps), their floors
+against the slot's reads at K 1.28, the runner steps `koff` and `sstress` as changed.
+
+### 7. For the build session
+
+- The gate's list: `test_tune_range` (section 3).
+- F116: trial Y, or another form? Trial Z (one constant) trades the steps for notes over full scale.
+- F117: the guard's form (one rule for every machine that waits more than a block) or SILT 2's own?
+- Q1. Should a note that waits (F101) show in KEPT?
+
+### 8. Standing asks, limits, next
+
+- **Standing asks:** 1, nothing to carry (FASCIA 2 and SILT 2 are RIFT's own). 2, the ledger not re-read this pass.
+  3, nothing new.
+- **Harness limits:** F116 is measured on the host model only (equal to the DSP in every cell compared, none of them
+  a stepping cell); K 1.28 is the owner's unit's figure for FASCIA 1's code; the runner's ENTRY is constant in a
+  run but for `--ebump`; F100, F101 and F117 need a forced burst; the ColdFire side of FASCIA 2 and SILT 2 not run
+  (no ColdFire emulator here).
+- **Not done:** a stepping cell on the DSP; the SAFE edge of a FASCIA 2 retrigger at the new costs; two or more
+  FASCIA 2 tracks; SILT 2 and slim STRATA measured under the guard (cost, floors, poke); `wip/s2`'s 45 commits read
+  only in part; directions 3 and 4; LOOSE and OFF on the F101 and F115 rows.
+- **My own slips:** the poke runs were queued once with `--every` given twice and failed at once (rerun); the first
+  SAFE poke (400,000) and the second (160,000) were too high to show the return inside their runs, so the return is
+  shown by a third; one host job was started without detaching and was killed by its shell's limit (restarted).
+- **Next pass:** the decisions on F116 and F117; SILT 2 under the guard on `wip/t12` or its successor (cost at
+  K 1.28 against its floors, the poke test on its words, a stepping scan of its ceiling); then direction 3.
+- Findings F1 to F117. Undecided: F116, F117.

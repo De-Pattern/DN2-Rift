@@ -1,0 +1,3 @@
+scan TRIAL Y: CEIL 1.0 K 1.6 FALL 0.985 EASE 0.15 SNAP 2.0; 0.6 s held; 864 cells
+cells with a snap: 18; with a snap's step over twice the largest step elsewhere: 1; not finite: 0; peak over 1: 0, over 2: 0, largest 0.936; largest step at a block's first sample over the largest elsewhere, worst cell: 4.2 x
+   HAMMER/COUPLED FDBK 64 CHAR 0      note  36:   2 snaps, largest -1.0 dB, step 0.068 against 0.016, peak 0.844

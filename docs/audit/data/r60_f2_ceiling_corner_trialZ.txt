@@ -1,0 +1,16 @@
+corner tip TRIAL Z (CEIL_SNAP set here): CEIL 1.0 K 1.6 FALL 0.985 EASE 0.15 SNAP 4.0; 1.0 s held; 324 cells
+cells with a snap: 89; with a snap's step over twice the largest step elsewhere: 14; not finite: 0; peak over 1: 106, over 2: 1, largest 2.012; largest step at a block's first sample over the largest elsewhere, worst cell: 20.8 x
+   corner MALLET/COUPLED              note  36:  43 snaps, largest -4.6 dB, step 0.476 against 0.023, peak 1.223
+   corner BOW/COUPLED                 note  36:  91 snaps, largest -4.9 dB, step 0.485 against 0.024, peak 1.135
+   corner HAMMER/MODAL                note  36:  44 snaps, largest -5.6 dB, step 0.451 against 0.024, peak 1.073
+   corner MALLET/COUPLED              note  36:  18 snaps, largest -3.5 dB, step 0.310 against 0.016, peak 1.116
+   corner PLUCK/COUPLED               note  36:  28 snaps, largest -3.9 dB, step 0.379 against 0.021, peak 1.104
+   corner PLUCK/COUPLED               note  36:  20 snaps, largest -3.0 dB, step 0.278 against 0.016, peak 1.050
+   corner MALLET/MODAL                note  36:  50 snaps, largest -3.7 dB, step 0.352 against 0.021, peak 1.119
+   corner PLUCK/MODAL                 note  36:  53 snaps, largest -4.0 dB, step 0.390 against 0.024, peak 1.090
+   corner HAMMER/COUPLED              note  36:  45 snaps, largest -4.5 dB, step 0.361 against 0.022, peak 1.207
+   corner BOW/MODAL                   note  36:  71 snaps, largest -5.6 dB, step 0.368 against 0.025, peak 1.048
+   corner DUST/COUPLED                note  36:  41 snaps, largest -3.8 dB, step 0.310 against 0.021, peak 1.106
+   corner DUST/MODAL                  note  36:  35 snaps, largest -4.3 dB, step 0.352 against 0.028, peak 1.092
+   corner HAMMER/COUPLED              note  36:  52 snaps, largest -3.7 dB, step 0.372 against 0.038, peak 2.012
+   corner PLUCK/MODAL                 note  60:   3 snaps, largest -3.3 dB, step 0.262 against 0.109, peak 1.091
