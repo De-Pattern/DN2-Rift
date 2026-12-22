@@ -187,3 +187,20 @@ by it. Three things kept apart:
   entry per Tier 1 run, negative results kept.
 - **Shipping status** (what is in a build): `FIRMWARE.md` and `releases/`; nothing from HEADROOM ships before the stable
   release except bit-exact code-size work that passes the gate.
+
+## January: the room kept for three machines (owner, 2026-12-22)
+
+VESSEL (the resonator, `8f236c29`, `01ef7558`, `8699e5a0`), WEAVE (new, not specified yet) and LIGATURE (`archive/ligature-2026-12-20`) come in once
+the firmware is stable: one at a time, each in its own TEST build, each held to a cost target set before it is built. **About 43 KB of DSP room is
+kept for them.** If a stability fix needs some of it, stability wins, and the build notes say so.
+
+What is free, measured on built images (2026-12-22):
+
+| limit | 0.62-t12 (`43f79157`) | with CYMBAL 2 (`a50e75c9`) |
+|---|---|---|
+| DSP image, of 1,048,575 bytes | 43,355 free | 40,677 free: 2.3 KB under the reserve, to win back |
+| the shared code span, of 162,560 bytes | not measured on this commit | 39,950 free |
+| the USB upgrade image, of 2,097,152 bytes | not noted here | 15,441 free: new pages and icons must fit in it |
+
+The code span is as tight as the image: the three together (about 38,400 to 43,400 bytes, an estimate) would fill it. So SMEAR's own object, or a
+second span, is part of WEAVE's or LIGATURE's design from the start.
