@@ -615,6 +615,7 @@ class Voice:
             if lock:
                 e = self.vib - self.vph[j]
                 self.vph[j] += 0.2 * lock * (e - A.floor(e + 0.5))
+            self.vph[j] -= A.floor(self.vph[j])             # (the sine's table is one turn)
             sc, gk = 1.0, (0.0 if gest != GLISS else self.gl)
             if gest == GLISS and p["DIST"]:
                 g0 = t * A.recip(0.4 + 3.0 * slow)

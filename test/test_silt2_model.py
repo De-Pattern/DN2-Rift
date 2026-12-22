@@ -55,3 +55,16 @@ def test_a_released_note_ends_by_itself_without_a_step(mat):
     while not v.rest and n < 1500 * 8:
         last, n = v.block(), n + 1
     assert v.rest and max(map(abs, last)) < 2e-4 and n * M.SUB / M.FS > 0.3
+
+
+def test_every_player_keeps_its_vibrato():
+    """its phase stays inside the sine table's turn (2026-12-22: it ran past, and the DSP's players stopped after a third of a second)"""
+    v = L.Voice(M.panel(MAT="FIBER", MODE="MASS", VOICES=127, VIBR=127, DRIFT=0, COHE=40, INST=0, QUAL="DEEP"), 57, 1.0)
+    assert v.np == M.PLAYERS
+    d = []
+    for _ in range(3000):
+        v.block()
+        assert all(0.0 <= x <= 1.0 for x in v.vph)
+        d.append([float(q.d) for q in v.pl])
+    d = np.array(d)
+    assert (np.ptp(d[2400:], axis=0) > 0.5 * np.ptp(d[900:1500], axis=0)).all()
