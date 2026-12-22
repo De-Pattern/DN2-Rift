@@ -27,7 +27,7 @@ SLOTS = {c: (FM.SLOTS["STUNE"] if STOCK_TUNE and c == "TUNE" else FM.SLOTS[RIDES
 SURFACES = ("SINE", "FOLD", "CHEB", "FM", "RING", "EDGE", "CHAOS", "BITS")
 CHOICES = {"SURF": SURFACES}
 LABELS = {c: c for c in CONTROLS}
-LONG_NAMES = {"TUNE": "Tune", "RATIO": "Y Ratio", "SIZX": "Size X", "SIZY": "Size Y", "CNTX": "Centre X",
+LONG_NAMES = {"TUNE": "Tune", "RATIO": "Ratio", "SIZX": "Size X", "SIZY": "Size Y", "CNTX": "Centre X",
               "CNTY": "Centre Y", "ROT": "Rotation", "DRFT": "Drift", "SURF": "Surface", "MORPH": "Morph",
               "WARP": "Warp", "FOLD": "Fold", "FM": "FM", "FDBK": "Feedback", "GRIT": "Grit", "LEV": "Level"}
 BOX = {"SURF": "SURF"}

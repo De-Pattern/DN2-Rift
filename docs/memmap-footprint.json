@@ -1,5 +1,5 @@
 {
- "note": "each RIFT DSP object's reviewed footprint (word spans, GAP-coalesced), from sharc_memmap.py's merged traces; a word outside its object's spans is reported as new memory; fascia's 16 spans from 0x82500000 are FASCIA 2's lines (dsp.FSC2_LINES_DDR: a string, its sympathetic string and its pick comb, 0x4800 of each slot's 0x5000), entered from the layout 2026-12-22",
+ "note": "each RIFT DSP object's reviewed footprint (word spans, GAP-coalesced), from sharc_memmap.py's merged traces; a word outside its object's spans is reported as new memory; fascia's 16 spans from 0x82500000 are FASCIA 2's lines (dsp.FSC2_LINES_DDR: a string, its sympathetic string and its pick comb, 0x4800 of each slot's 0x5000), entered from the layout 2026-12-22; fascia's 0x82400000..0x824c0800 are SILT 2's lines (16 x 0xc080) and 0x8bf75740..0x8bf75b38 its tables (dsp.SILT2_TABLES_DDR), 2026-12-22",
  "spans": {
   "perc": [
    [
@@ -464,7 +464,7 @@
    ],
    [
     "0x82400000",
-    "0x824c0000"
+    "0x824c0800"
    ],
    [
     "0x82500000",
@@ -721,6 +721,10 @@
    [
     "0x8bf75100",
     "0x8bf75708"
+   ],
+   [
+    "0x8bf75740",
+    "0x8bf75b38"
    ],
    [
     "0x8bfa0000",
