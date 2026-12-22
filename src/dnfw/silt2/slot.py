@@ -17,6 +17,7 @@ from ..fascia import program as FP_
 from ..fascia.program import BLOCK, NOTE_OFFSET, OFF_WORD, STRIDE, TRIG_WORD, VEL_OFFSET, Mv, St
 from ..fascia2 import program as F2P
 from ..fascia2 import slot as F2S
+from ..perc import guard as G
 from ..perc import program as PP
 from ..perc.dsl import bits, f32
 from ..silt import machines as M1
@@ -29,7 +30,7 @@ from . import translate as TR
 # cycles at its first block, two players 36,222, four (an ensemble on DEEP) 47,161. Nothing else moves it by more than 2,000
 FLOOR_SOLO, FLOOR_PAIR, FLOOR = 40_700, 46_400, 59_400
 MAGIC = 0x53495432                         # 'SIT2'
-SLOT = St().w("on", "pending", "fading", "magic", "off", "pnote", "pvel", "seed", "set", "dirty")
+SLOT = St().w("on", "pending", "fading", "magic", "off", "pnote", "pvel", "seed", "set", "dirty", "ran")
 assert [SLOT[x] for x in ("on", "pending", "fading")] == [FP_.VOICE[x] for x in ("on", "pending", "fading")]
 HOME = SLOT.n
 PLAYERS = HOME + TR.STATE
@@ -44,6 +45,8 @@ LINES = (M.LINE,) + (M.PLINE,) * M.PLAYERS
 SET_WORDS = sum(n + 1 for n in LINES)
 LINES_STRIDE = 0xC080                      # a slot's two sets (SILT 1's 48 KB and 128 bytes)
 assert 8 * SET_WORDS <= LINES_STRIDE
+GAP = True                                 # 2026-12-22, the auditor's F117: a note that waits after blocks the guard left out drops the note before (it was
+#                                            already silent: it came back at its full level for a block, a step 24 times the largest elsewhere). False: it sounds on, then fades
 CLEAR, CLEAR_HELD, CLEAR_NOW = 256, 512, 1024   # a block; while the note before sounds on, a new one waiting (a roll under 19 ms a note); and while a note waits for it (all of a set: 7 blocks, 4.7 ms)
 TUNE_SLOT, TUNE_ZERO = 25, 64 << 8         # the frame's word for TUNE as a destination: 256 a semitone
 
@@ -377,6 +380,16 @@ class Slot(TR.Gen):
             self.iset(S("off"), 0)                       # (a trig and an off in one block: the note wins)
         self.bit(TRIG_WORD, -16)
         p.ifz(0, "NE", note_on)
+        if GAP:
+            def gap():                                       # (`ran`: the guard's block count when this slot last ran)
+                p.ld(0, G.BLOCKS)
+                self.ld(1, S("ran"))
+                p.iop(0, 0, "-", 1)
+                p.iconst(1, 1)
+                p.if_(0, "GT", 1, lambda: self.iset(S("fading"), 0), kind="i")
+            self.icmp(S("pending"), "NE", 0, gap)
+            p.ld(0, G.BLOCKS)
+            self.st(S("ran"), 0)
 
         def sounding():
             self.rt("s2_knobs", self.read_knobs)
