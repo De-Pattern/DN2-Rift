@@ -5,7 +5,8 @@ A slot in L2 (STATE + STRIDE t, as every machine of the walk): SLOT's words, the
 (read in place, never copied). Its lines in DDR, two sets: a voice begins on lines that read 0, so the set not playing is cleared, CLEAR words
 a block, and a note takes it. A note that comes before it is clear (the first 16 ms after a machine is picked, a roll that fast) waits, at most 4.7 ms:
 clearing a whole set in one block took 77,000 cycles, which the guard would refuse.
-A trig while a voice sounds: one block more of it, faded out, and the new note on the next (as FASCIA)."""
+A trig while a voice sounds: one block more of it, faded out, and the new note after it (as FASCIA). A note is set up in a silent block of its
+own (0.7 ms) and plays from the next: set up and first block together were the machine's dearest block by 12,000 cycles (2026-12-22)."""
 from __future__ import annotations
 
 import json
@@ -366,15 +367,20 @@ class Slot(TR.Gen):
                 self.iset(S("fading"), 0)
                 self.iset(S("on"), 0)
 
-            def waits():
+            def begins():                                    # its lines are clear, or it waits; set up now, heard from the next block
                 self.clear(CLEAR_NOW)
-                self.icmp(S("dirty"), "GT", 0, self.zeros, sounds)
 
-            def sounds():
-                self.rt("s2_plain", plain)
+                def set_up():
+                    self.note()
+                    self.ld(0, self.w("self.rng.s"))
+                    self.st(S("seed"), 0)
+                    self.carry(True)
+                    self.home()
+                self.icmp(S("dirty"), "GT", 0, lambda: None, set_up)
+                self.zeros()
 
             def plain():
-                self.icmp(S("pending"), "NE", 0, self.note, lambda: self.carry(False))
+                self.carry(False)
                 self.home()
                 self.rt("s2_run", self.run_block)
                 self.out(False)
@@ -383,13 +389,7 @@ class Slot(TR.Gen):
                 self.st(S("seed"), 0)
                 self.icmp(self.w("self.rest"), "NE", 0, lambda: self.iset(S("on"), 0), lambda: (self.carry(True), self.home()))
 
-            def not_fading():
-                self.ld(0, S("pending"))
-                self.ld(1, S("dirty"))
-                p.iconst(12, 0)
-                p.if_(0, "NE", 12, lambda: p.ipass(0, 1), kind="i")
-                p.ifz(0, "NE", waits, sounds)
-            self.icmp(S("fading"), "NE", 0, fade, not_fading)
+            self.icmp(S("fading"), "NE", 0, fade, lambda: self.icmp(S("pending"), "NE", 0, begins, plain))
         self.ld(0, S("on"))
         self.ld(1, S("pending"))
         p.iop(0, 0, "OR", 1)

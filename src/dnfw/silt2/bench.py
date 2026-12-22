@@ -73,6 +73,8 @@ class Ref:
             self.dirty = self.S.SET_WORDS
             n, vl = self.next
             self.v, self.next = V.Voice(dict(k, CENT=cent), n, vl, seed=self.seed), None
+            self.seed = self.v.rng.s                 # set up in a silent block, heard from the next
+            return [F(0.0)] * 32
         if self.v is None:
             return [F(0.0)] * 32
         self.knobs(self.v, k, cent)

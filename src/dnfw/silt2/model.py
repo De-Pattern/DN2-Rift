@@ -453,6 +453,7 @@ class Voice:
         self.blocks = [[0.0] * SUB for _ in range(7)]
         self.body = [self.Mode(x / FS, y) for x, y in ((290.0, 1.0), (470.0, 0.7), (1150.0, 0.45))]
         self.E = self.Es = self.env = self.amp = self.lvl = self.hp = self.aval = self.cloud = self.chp = 0.0
+        self.lvl = 1.0                                      # no note rests before its level has had time to fall (F98)
         self.f1 = self.f2 = self.s1 = self.s2 = self.h1 = self.h2 = self.hx1 = self.hx2 = 0.0
         self.dx = self.dy = self.hold = 0.0
         self.hcnt = 0
@@ -776,6 +777,8 @@ class Voice:
             go = rate * (6.0 * ab + 40.0 * pk * pk + 30.0 * self.aval * (dens + 0.2))
             ga = 0.009 * (0.4 + press) * (1.0 + 2.0 * cohe * self.aval) * A.recip(A.sqrt(1.0 + go * 120.0))
             grains = strew(rng, P, Z, X, go, ga)
+            if i0 == 0 and gest != SWELL:                   # the touch itself is a grain: the next may be 30 ms away, a short note over
+                X[0] = X[0] + ga
             more = cohe * (0.25 + 0.5 * stress) * (0.5 + 0.5 * rosin)
             if not self.gate:                               # let go, a grain sets off half another at most: the avalanche runs out
                 more = min(more, 0.5 * (1.0 - avd) * A.recip(rate * 30.0 * (dens + 0.2) * SUB))
