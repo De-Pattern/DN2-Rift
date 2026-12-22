@@ -15,6 +15,27 @@ F = np.float32
 AT, TABLES, SIN, LINES = 0x00010000, 0x81300000, 0x81310000, 0x82500000
 
 
+MEM_SCALE = 0.9                    # the runner's memory clock (scripts/sharc_waverider_m5.py): instructions + this x (4 L2 + 10 DDR)
+
+
+class Meter(Mem):
+    """counts the DDR accesses; the words of a voice's state it wrote"""
+    ddr = 0
+
+    def __init__(self, *a):
+        super().__init__(*a)
+        self.wrote = set()
+
+    def get(self, a):
+        self.ddr += a >= 0x80000000
+        return super().get(a)
+
+    def put(self, a, v):
+        self.ddr += a >= 0x80000000
+        self.wrote.add(a)
+        super().put(a, v)
+
+
 class Count(FP_.FProg):
     """the run mode, counting what it executes"""
     n = 0
@@ -32,7 +53,7 @@ class Dsp:
         data = P.tables_bytes()
         base = {TABLES + 4 * j: struct.unpack_from("<I", data, 4 * j)[0] for j in range(len(data) // 4)}
         base.update({SIN + 4 * j: bits(float(x)) for j, x in enumerate(L1.SIN_T)})
-        self.mem = Mem(lambda a: base.get(a, 0x7FC00000))              # anything never written reads as NaN
+        self.mem = Meter(lambda a: base.get(a, 0x7FC00000))              # anything never written reads as NaN
         p = dict(LV.DEFAULTS)
         p.update(params)
         C, put = self.L.C, self.mem.put
@@ -48,12 +69,21 @@ class Dsp:
         put(C["rng"], L1.XS(seed).s)
         put(C["line"], LINES)
         self.strike_cost = self._run(P.V2.strike)
-        self.costs = []
+        self.strike_cycles = self.last
+        self.costs, self.cycles = [], []
 
     def _run(self, what) -> int:
-        p = Count("run", mem=self.mem)
+        m = self.mem
+        m.ddr, m.wrote = 0, set()
+        p = Count("run", mem=m)
         p.pool, p.spill = {}, None
         what(P.V2(p, self.L))
+        # an estimate: the work and the voice's state in L1, the state copied in from L2 and what changed copied out (an L2
+        # access and its L1 store or load a word), the lines and tables in DDR as they are now, the code's fetches not counted
+        n = m.get(self.L.C["nm"])
+        state = len(P.STATE) + P.MODE_WORDS * (2 * n if m.get(self.L.C["body"]) == P.COUPLED else n)
+        out = sum(1 for a in m.wrote if self.L.base <= a < self.L.state_end)
+        self.last = int(p.n + MEM_SCALE * 10 * m.ddr + (state + out) * (2 + MEM_SCALE * 4))
         return p.n
 
     def note_off(self):
@@ -63,6 +93,7 @@ class Dsp:
         if self.mem.get(self.L.C["done"]):
             return np.zeros(LV.BLOCK, F)
         self.costs.append(self._run(P.V2.block))
+        self.cycles.append(self.last)
         return np.array([flt(self.mem.get(self.L.sums + 4 * j)) for j in range(LV.BLOCK)], F)
 
 

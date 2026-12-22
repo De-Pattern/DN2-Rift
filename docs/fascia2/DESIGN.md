@@ -211,19 +211,24 @@ BEND up once ran the mode loop on a word nobody had set (found by the tests; on 
 ## The fed-back voice (2026-12-21)
 
 BOW, BLOW, FDBK and COUPLED run sample by sample (`V2.fed`), the colour then over the block. With it `program.V2` is
-`live.Voice` bit for bit for every body and exciter. Worst block, instructions (run mode, not cycles):
+`live.Voice` bit for bit for every body and exciter.
 
-| body | BOW | BLOW | FDBK (plucked) |
-|---|---|---|---|
-| BAR | 13,234 | 12,150 | 11,398 |
-| TINE | 12,446 | 11,360 | 11,302 |
-| STRING | 15,600 | 14,512 | 12,888 |
-| TUBE | 11,349 | 10,261 | 9,847 |
-| MODAL | 15,258 | 14,183 | 13,584 |
-| COUPLED | 21,092 | 20,012 | 19,575 (every colour, struck: 23,864) |
+**Estimated cycles** (`bench.Dsp.cycles`: the runner's memory clock, instructions + 0.9 x 10 a DDR access, with the voice's
+state copied from L2 to L1 and back each block; not yet run on the SHARC emulator, instruction fetches not counted). MATL 1,
+note 57, 40 blocks: the strike with its first block / a held block.
 
-**Over budget:** held notes should cost 11,000 cycles at most, and the code is 3,546 instructions, about 21 KB of the 18 KB
-planned. Next: the per-sample dispatch out of the loop, the exciter and the taps in registers.
+| body | struck | every colour on | FDBK (plucked) | BOW | BLOW |
+|---|---|---|---|---|---|
+| BAR | 13,099 / 4,753 | 21,261 / 11,038 | 15,796 / 10,285 | 17,416 / 12,626 | 16,334 / 11,554 |
+| TINE | 10,222 / 4,500 | 16,272 / 8,678 | 13,029 / 9,849 | 13,940 / 11,658 | 12,857 / 10,578 |
+| STRING | 9,603 / 4,102 | 15,396 / 7,954 | 12,438 / 10,266 | 12,092 / 12,765 | 11,010 / 11,683 |
+| TUBE | 9,609 / 4,102 | 15,402 / 7,986 | 12,442 / 10,266 | 11,995 / 10,712 | 10,912 / 9,629 |
+| MODAL | 16,147 / 5,810 | 22,494 / 10,245 | 19,421 / 12,304 | 21,533 / 14,898 | 20,447 / 13,822 |
+| COUPLED | 26,060 / 16,304 | 32,587 / 20,916 | 26,788 / 18,010 | 28,421 / 20,350 | 27,337 / 19,275 |
+
+FASCIA 1's bell on the same model of memory: 102,884 (docs/dsp-cost.md). Against the targets: every strike is under 40,000
+and all but COUPLED with every colour on under 30,000; held, BOW on BAR, STRING and MODAL, BLOW and FDBK on MODAL, and
+COUPLED always are over 12,000. **The code is over too:** 3,526 instructions, about 21 KB of the 18 KB planned.
 
 Tried and declined: the return path of FDBK and COUPLED one block long (0.67 ms), so that both could use the block kernels.
 The feedback then settles on a partial two octaves up, or flat of the note (BAR at note 60: 4.0 f0; at note 40: 0.95 f0).
