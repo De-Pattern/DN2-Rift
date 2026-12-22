@@ -146,7 +146,9 @@ class T:
         return Mv("a", self.W.word(name), isint=isint)
 
     def tmp(self, node, isint=False, tag="") -> Mv:
-        return self.at(f"t{self.ctx}.{node.lineno}.{node.col_offset}{tag}", isint)
+        m = self.at(f"t{self.ctx}.{node.lineno}.{node.col_offset}{tag}", isint)
+        m.temp = True                                       # written at this one place
+        return m
 
     def store(self, m: Mv, v) -> None:
         g, p = self.g, self.p
@@ -279,6 +281,8 @@ class T:
                     m.own = True
                 self.store(m, v)
                 self.env[t.id] = m
+            elif getattr(v, "temp", False):                 # a name given once: the value's own word is its word
+                self.env[t.id] = v
             elif isinstance(v, (E, Cond)) and not isinstance(v, Kc):
                 m = self.at(f"v{self.ctx}.{t.id}", is_int(v) or isinstance(v, Cond))
                 self.store(m, v)
