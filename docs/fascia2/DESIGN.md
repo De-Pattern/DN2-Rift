@@ -275,6 +275,9 @@ Instructions a sample, held, note 57. BAR with FDBK: 238, of which the modes' ke
 A bow adds 60 (its exciter) and 16 in the kernel. MODAL's 12 modes: the kernel 168. Every colour on: the colour stages 173.
 
 - Done: a struck or plucked exciter is made ahead, in its own pass, and not at all once over (a string or tube with FDBK 178 -> 153).
-- Next, in this order: (1) the modes' kernel on both processing elements (a2filters' `simd`, on the unit since v0.45), two modes at a time: the modes'
-  sum is then two sums added at the end, so live.py's must be too; (2) the glue and the bow in registers; (3) TREM, FOLD and LPG in registers.
+- Next, each with the model unchanged and bit for bit: (1) the glue and the bow in registers; (2) the kernel at about 8 instructions a mode instead of
+  12: the two states' roles swapped each sample (one store a mode instead of two), loads beside the arithmetic; (3) TREM, FOLD and LPG in registers.
+- Not now: the kernel on both processing elements (MODE1.PEYEN). a2filters/dsl.py has a `simd` helper, but nothing calls it: no RIFT build has run
+  it on a unit. It needs first: what stock's interrupts do with PEYEN on (saved, and off for their own code?), and the MODE1 write's latency. It would
+  also change the order the modes are summed in, so the model's too.
 
