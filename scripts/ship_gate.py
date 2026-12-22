@@ -3139,7 +3139,8 @@ def main() -> int:
         # material in MODE SOLO: page 4 (CONFIG) with MAT FIBER and with MAT SILT (GEST BOW, MODE SOLO, everything else the
         # defaults): only MAT's box and QUAL's ("--") differ; DIST, MODE, LOOP, SHAPE, TUNE the same (test_silt_inert holds
         # the mask against the model on random panels). silt.machines.SHOW_INERT off: QUAL as FIBER's.
-        # 2026-12-22 (SILT 2): FLUID too, and the boxes that change on every page are MAT's and those silt.machines.INERT names there
+        # 2026-12-22 (SILT 2): FLUID too; every page drawn twice, the second with SYN held: a knob that does nothing (SPRD, VOICE on FLUID)
+        # keeps its picture and reads "--" as its value; a choice reads "--" in its box as well
         from dnfw.silt import machines as _SLi       # noqa: PLC0415
         if "smp_machine_commit" in lay and _SLi.SHOW_INERT:
             kit_i = 0x4210C08C
@@ -3149,17 +3150,19 @@ def main() -> int:
             mat_at = snd_i + 0x14 + 2 * _SLi.SLOTS["MAT"][1]
 
             mode_at = snd_i + 0x14 + 2 * _SLi.SLOTS["MODE"][1]
+            gest_at = snd_i + 0x14 + 2 * _SLi.SLOTS["GEST"][1]
 
             def mat_poke(o):                    # (F106: the mask follows MODE: SOLO set too; the snapshot's sound is MASS)
                 return (f"poke:{mat_at:#x}:{_SLi.rep_word('MAT', o):04x},"
-                        f"poke:{mode_at:#x}:{_SLi.rep_word('MODE', 0):04x}")
+                        f"poke:{mode_at:#x}:{_SLi.rep_word('MODE', 0):04x},"
+                        f"poke:{gest_at:#x}:{_SLi.rep_word('GEST', 0):04x}")
             rnd_i = ",".join(["tap:2", "wait:10"] * len(_SLi.PAGES))
             ss = [f"wait:3,poke:{tyi:#x}:{_SLi.TYPE:02x}", "wait:6", "tap:2", "wait:10"]
             mats = [(0, "f"), (1, "s")] + ([] if _SLi.SILT_V1 else [(3, "w")])
             for o, tag in mats:
                 ss += [mat_poke(o), "wait:6", rnd_i]
                 for k in range(len(_SLi.PAGES)):
-                    ss += ["tap:2", "wait:10", f"png:{tag}{k}"]
+                    ss += ["tap:2", "wait:10", f"png:{tag}{k}", "press:2", "wait:30", f"png:{tag}v{k}", "release:2", "wait:10"]
             sif, sij = work / "siltinert.steps", work / "siltinert.json"
             sif.write_text(",".join(ss))
             si_cmd = [a.venv, "-u", "scripts/emu_waverider_menu.py", "--root", ROOT, "--build", bdir,
@@ -3175,22 +3178,44 @@ def main() -> int:
                     r = json.loads(sij.read_text())
                     sh = {n: np.array(Image.open(f).convert("L")) > 128 for n, f in r["screens"].items()}
                     np_ = len(_SLi.PAGES)
-                    if not all(f"{t}{k}" in sh for _o, t in mats for k in range(np_)):
+                    if not all(f"{t}{v}{k}" in sh for _o, t in mats for v in ("", "v") for k in range(np_)):
                         return False, "screens missing: " + json.dumps(sorted(sh))
                     sc = sh["f0"].shape[1] // 128
+                    # (2026-12-22: the first shot is not page 1: each shot's page is where the marker stands on the right edge,
+                    # 3 px among the other pages' single dots)
+                    order = {}
+                    for _o, tag in mats:
+                        rows = [int(sh[f"{tag}{k}"][10 * sc:, -3 * sc:].sum(axis=1).argmax()) for k in range(np_)]
+                        if len(set(rows)) != np_:
+                            return False, f"{tag}: the page markers do not tell the pages apart: {rows}"
+                        order[tag] = sorted(range(np_), key=lambda k, r_=rows: r_[k])     # page -> shot
 
                     def box(img, i):
                         x0 = 26 * (i & 3) + 20
                         y0 = 12 if i < 4 else 39
                         return img[y0 * sc:(y0 + 15) * sc, x0 * sc:(x0 + 26) * sc]
+
+                    def dash(img, i):                      # cell i's label row, SYN held: a value; "--" is one dash high
+                        x0 = 26 * (i & 3) + 20
+                        y0 = 28 if i < 4 else 55
+                        c_ = img[y0 * sc:(y0 + 8) * sc, (x0 + 3) * sc:(x0 + 23) * sc]
+                        ink = np.flatnonzero((c_ != (c_.mean() > 0.5)).any(axis=1))
+                        return ink.size > 0 and ink[-1] - ink[0] < 2 * sc
                     facts = {"no fault reported, no stack freed": not r.get("fault_reports") and not r.get("stack_frees")}
                     seen = {}
-                    for o, tag in mats[1:]:
+                    for o, tag in mats:                    # the values: "--" on the knobs that do nothing (a choice keeps its name there: its box says it)
                         m = _SLi.CHOICES["MAT"][o]
-                        dead = {_SLi.CONTROLS.index(c) for c in _SLi.INERT[("SOLO", m, _SLi.CHOICES["GEST"][0])]}
-                        got = {8 * k + i for k in range(np_) for i in range(8) if (box(sh[f"f{k}"], i) != box(sh[f"{tag}{k}"], i)).any()}
+                        dead = {c for c in _SLi.INERT.get(("SOLO", m, _SLi.CHOICES["GEST"][0]), ()) if not _SLi.is_choice(c)}
+                        got = {_SLi.CONTROLS[8 * k + i] for k in range(np_) for i in range(8) if dash(sh[f"{tag}v{order[tag][k]}"], i)}
+                        seen[f"{m} values"] = sorted(got)
+                        facts[f"{m}: SYN held, '--' on its knobs that do nothing, on no other control"] = got == dead
+                    for o, tag in mats[1:]:                # the boxes: a choice that does nothing reads "--" in its box
+                        m = _SLi.CHOICES["MAT"][o]
+                        dead = {_SLi.CONTROLS.index(c) for c in _SLi.INERT[("SOLO", m, _SLi.CHOICES["GEST"][0])] if _SLi.is_choice(c)}
+                        got = {8 * k + i for k in range(np_) for i in range(8)
+                               if (box(sh[f"f{order['f'][k]}"], i) != box(sh[f"{tag}{order[tag][k]}"], i)).any()}
                         seen[m] = sorted(_SLi.CONTROLS[c] for c in got)
-                        facts[f"{m}: MAT's box and those of its controls that do nothing change, no other"] = got == dead | {jm}
+                        facts[f"{m}: MAT's box and those of its choices that do nothing change, no other"] = got == dead | {jm}
                     good = all(facts.values())
                     why = json.dumps({kk: v for kk, v in facts.items() if not v}) + f" boxes changed {json.dumps(seen)}"
                 return good, ("SILT, GEST BOW, MODE SOLO: against FIBER only MAT and the controls that do nothing (\"--\") change: " + json.dumps(seen) if good else why)
