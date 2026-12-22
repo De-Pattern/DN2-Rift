@@ -72,3 +72,109 @@ mono WAVs plus `manifest.json` (per trig: its sound's file; per sound: peak, len
 fixed at 127 for ORGAN, CONTOUR, SPALL, STRATA). The example spec (`--example`): 5 trigs -> 4 sounds (two FASCIA trigs
 the same sound), about 10 minutes under CPython + numpy (PyPy: over 50). STRATA at DETH 127 still rings at 12 s (cut,
 said so). Not yet: reading a real project's track from a +Drive/SysEx dump (the spec is written by hand).
+
+## 2026-12-21 · 1-F step 1: the fixed budget's admission replayed on the host (wip/headroom-1f)
+
+Tools: lsoak's `LSOAK_TRACE` (per block: ENTRY, our end, TAIL, each RIFT track's walk cost, SKIPMASK, KILLS, strikes,
+the struck tracks and machines) and `scripts/headroom_admit_sim.py` (budget.md's Stage 1 admission: a strike fits
+HARD - ENTRY - FIXED with every other track's cost, else victims, released first, then held when allowed (D1), only if
+the strike then fits, else refused). Traces at the unit's figures (LSOAK_UNIT: K 1.28, ENTRY 120-215K, TAIL 348K):
+
+| scene | strikes | today: left out (block or next) / kills / over line | budget, released only: sounded / refused / stolen / over | budget + held (D1), fade 0: sounded / stolen (held) / over | + held, fade 8: sounded / over |
+|---|---|---|---|---|---|
+| lsoak seed 1 (1,000 blocks, dense random) | 526 | 313 / 19 / 4 | 137 / 389 / 35 / 11 | 452 / 382 (344) / 9 | 278 / 29 |
+| hostile seed11 (120) | 100 | 35 / 2 / 3 | 79 / 21 / 19 / 9 | 96 / 45 (22) / 7 | 74 / 9 |
+| hostile seed21 (240) | 200 | 71 / 12 / 4 | 134 / 66 / 52 / 1 | 194 / 119 (77) / 3 | 133 / 7 |
+| hostile seed24 (240) | 220 | 70 / 9 / 1 | 167 / 53 / 48 / 2 | 219 / 103 (62) / 0 | 173 / 5 |
+
+What it says (a bound on the order of things, not a measurement; the model's limits are in the script's docstring:
+the trace's costs were measured under today's guard, and a strike it left out is priced at its machine's dearest strike
+so far):
+1. **Stealing only released voices does not beat today's guard**: it refuses a quarter to a third of the hostile
+   scenes' strikes outright, where today's guard leaves out about a third at the strike (many of those sound a few
+   blocks later: its rests and KEPT, which a refusal never does).
+2. **With held voices as victims (the owner's D1) almost every intended note sounds** (96-99.5% on the hostile
+   scenes), at about one steal for every two strikes, with blocks over the line no worse than today's (0-7 against
+   1-4; the same order, within what this model can tell).
+3. **The fade's cost is the crux.** A stolen voice that keeps costing its full cost through an 8-block fade leaves
+   no room for the strike: the held version then sounds only 67-79%. The steal must free its room at once: a fade
+   that costs (nearly) nothing (the last block's output ramped down, not the voice run), or a fade of one or two
+   blocks. That is the design question to put to the auditor before Stage 2's admission is built.
+4. Every scene still ends 1-4 blocks a soak past P - TAIL with today's guard (F90's finding, unchanged by t8).
+
+The hostile scenes' coda failures here are their LIGATURE tracks (the scenes predate 0.62-t7; silent by design);
+lsoak's coda now hears only the machines the build runs. Next (1-F step 2): FASCIA FULL against a LIGHT mode in the same
+replay, and the cheap-fade question above.
+
+## 2026-12-21 · 1-F step 2 (first measurement): FASCIA FULL against a LIGHT voice
+
+LEAN (staggered slow coefficients) is already on, so a LIGHT mode would have to take more away. The one light variant
+that exists without new firmware, a single body (BODB OFF), measured with fprof on the owner's heavy t4 patch
+(FFORM_PANEL + FFORM_HEAVY; FPROF_PANEL), cycles a block:
+
+| | strike block | sustained |
+|---|---|---|
+| FULL (two bodies) | 225,009 | 182,388 |
+| LIGHT (body B off) | 181,261 (-19 %) | 157,059 (-14 %) |
+| the tubular bell, for scale | 75,459 | 44,757 |
+
+The heavy patch's cost is in its effects, not its second body: WATR 28.9K, the SVF 27.4K, the driven exciter 25.4K,
+SHIFT 14.5K a block (body B's setup is 13.7K of the strike). A LIGHT mode that saves as much as one steal frees (a
+whole voice: 45-180K) would have to thin those, which changes the sound; body B off saves 25-44K. Against step 1's
+replay (stealing held voices sounds 96-99.5 % of intended strikes), an adaptive LIGHT mode does not pay for its switching
+cost and its audible change on these scenes. Recommendation: no adaptive LIGHT for now; the budget's steal with a cheap
+fade (step 1, point 3) first. The heavy patch's own weight is a separate item: its effects' cost (WATR, SVF, driven)
+is where an optimization of that sound would start (1-C's per-engine report).
+
+## 2026-12-21 · 1-F step 1, corrected after the Stability Auditor's report 54
+
+Report 54 reproduced the first table figure for figure, then corrected the model three ways, now in
+`headroom_admit_sim.py`: **carry** (a voice the budget keeps sounding costs its last running cost on blocks today's
+guard left it out; default), **a refused trig leaves the track's earlier note sounding** (v1 ended it for free), and
+`--recorded` (a strike priced at its machine's dearest so far). It also showed that **step 1's point 3 was wrong**:
+today's steal already frees its room at once (`guard.fade_lasts`: one block of a straight line from the last sample,
+about 90 instructions), so "fade 8" modelled a steal nobody built. Fade 0 is today's steal.
+
+| scene (GUARD SAFE, unit figures) | today: left out / kills / over line | budget, released only: sounded / refused / over | budget + held (D1): sounded / stolen (held) / over |
+|---|---|---|---|
+| lsoak seed 1 | 313 / 19 / 4 | 119 / 407 / **151** | 452 / 385 (347) / **16** |
+| hostile seed11 | 35 / 2 / 3 | 74 / 26 / 14 | 96 / 49 (22) / 9 |
+| hostile seed21 | 71 / 12 / 4 | 124 / 76 / 17 | 194 / 120 (78) / 4 |
+| hostile seed24 | 70 / 9 / 1 | 147 / 73 / 0 | 219 / 102 (62) / 0 |
+
+Corrected reading:
+1. Stealing only released voices is clearly worse than today's guard once a refused trig keeps its old note.
+2. With held voices as victims (D1) nearly every intended note sounds (96-99.5 % on the hostile scenes), but blocks
+   over the line are **not** always no worse than today's: 9 against 3 on seed11, 16 against 4 on the dense soak
+   (4 against 4 and 0 against 1 on the others). Stage 2 needs its admission sum tight enough to close that gap.
+3. The lsoak scene is about 790 strikes a second, twelve times a busy pattern (report 54): its steal rate is not a
+   forecast. A pattern-density trace is the next input.
+4. The ending: keep today's line, and (report 54, section 4, taken into stage 2's design) let a stolen voice run
+   on under a real fade only on a block whose clock has room for it.
+
+## 2026-12-21 · 1-F: a pattern's density (`headroom_pattern.py`), and the sum held on every block
+
+Report 54 asked for a trace at a player's density. `scripts/headroom_pattern.py` writes a looping 16-step pattern of
+16ths at 120 BPM for lsoak's `LSOAK_REPLAY`, each step's trigs on the same block (every strike at once), notes let go
+half a step later, each machine at its defaults; LSOAK_UNIT=1, GUARD SAFE, K 1.28, 3,000 blocks (one bar, 2 s).
+Both runs: every block returns, every sample finite, nothing wiped, the coda heard; one block past the line each
+(worst 337,048 and 370,660: F90's kind).
+
+| scene | strikes | today: skipped voice-blocks / kills / over | budget + held: sounded / over (carry) | + `--sustain`: sounded / stolen at a strike / stolen on a block past HARD / over |
+|---|---|---|---|---|
+| busy: 8 RIFT tracks (2 FASCIA, 2 JUNCTION, SILT, SPALL, STRATA, CONTOUR), 64 strikes/s | 128 | 5,607 / 18 / 1 | 124 / **655** | 124 / 21 / 72 / **0** |
+| 12 RIFT tracks (3 FASCIA, 4 JUNCTION, SILT, SPALL, STRATA, CONTOUR, ORGAN), 96 strikes/s | 192 | 10,516 / 24 / 1 | 187 / **1,754** | 187 / 16 / 147 / **0** |
+| lsoak seed 1 (790/s) | 526 | | 452 / 16 | 452 / 280 / 116 / 1 |
+| hostile seed11 | 100 | | 96 / 9 | 96 / 26 / 22 / 0 |
+
+Reading:
+1. At a pattern's density the problem is not the strike, it is the voices still ringing: with eight default sounds
+   decaying side by side at the unit's stock load the sum does not fit on most blocks, and today's guard thins voices
+   block by block (1.9 to 3.5 skipped voice-blocks a block). That thinning is the Q-R-13 fades.
+2. **Stage 2 therefore needs the sum held on every block, not only at the strike** (`--sustain`): past HARD, the
+   oldest voices end (released first, then held: D1) until the block fits. With it, no block passes the line on any
+   trace, every note the strike-time admission sounded still sounds, and the cost is voices ended early under the
+   steal's line instead of voices thinned: 72 in the busy bar.
+3. Caveats: the replay has no natural voice end (a voice ends here only when stolen), so its sustained steals may
+   overcount voices that would have gone quiet anyway; a ringing voice's cost is its last measured one. The DSP
+   build is the measure.
