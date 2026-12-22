@@ -99,7 +99,8 @@ TB["nrows"] = TB["pat"] + 4 * NM
 TB["rows"] = TB["nrows"] + 1                                # (ci, tgt, mask, kind, amt) each
 TYPE_WORDS = TB["rows"] + 5 * R_MAX
 KREC_WORDS = 4 * NK
-TABLE_WORDS = KREC_WORDS + len(TYPES) * TYPE_WORDS
+TABLED = tuple(t for t in TYPES if NM_.CYMBAL_V1 or t != "CYMBAL")       # (CYMBAL 2 is not the network's: no table)
+TABLE_WORDS = KREC_WORDS + len(TABLED) * TYPE_WORDS
 BASE_ORDER = ("rate", "loss", "th", "tr", "jit", "drop", "pj", "diode")
 assert T_.EDGE_T == ("rate", "loss", "th", "tr", "jit", "drop", "pj", "hy")
 
@@ -152,7 +153,7 @@ def _type_words(ty: str) -> list[int]:
 
 def tables_bytes() -> bytes:
     ws = _krec()
-    for ty in TYPES:
+    for ty in TABLED:
         ws += _type_words(ty)
     assert len(ws) == TABLE_WORDS
     return struct.pack(f"<{TABLE_WORDS}I", *ws)
@@ -743,6 +744,10 @@ class JG(OP.OG):
         # the type and its table
         self.ld(0, self.e(0))
         p.trunc(0, 0)
+        if len(TABLED) < len(TYPES):            # (the types after CYMBAL are a table nearer)
+            p.iconst(12, TYPES.index("CYMBAL"))
+            p.iconst(13, 1)
+            p.if_(0, "GT", 12, lambda: p.iop(0, 0, "-", 13), kind="i")
         p.iconst(12, 4 * TYPE_WORDS)
         p.mul_ssi(0, 0, 12)
         p.iconst(12, L.tables + 4 * KREC_WORDS)
