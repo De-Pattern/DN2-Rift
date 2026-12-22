@@ -587,7 +587,7 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None, i7=None):
                                   and len(got[t].get("state", [])) > SLP.VOICE["gate"] else {}),
                                "out": [V.bits_f32(x) for x in got.get(t, {}).get("out", [])],
                                "bits": list(got.get(t, {}).get("out", [])),
-                               "model_steps": model[t]["steps"],
+                               "on": (got.get(t, {}).get("state") or [0])[0], "model_steps": model[t]["steps"],
                                **({"trk": tap["trk"]} if model[t]["type"] in (PLP.TYPE, CNP.TYPE, CHP.TYPE) and "trk" in tap else {}),
                                **({"inb": tap["inb"]} if model[t]["type"] in (CNP.TYPE, CHP.TYPE) and "inb" in tap else {})}
                            for t in model})
@@ -11883,7 +11883,9 @@ def step_fstress(init, sound, machines) -> dict:
             t = b % 16
             tot += 1
             blk = rr["fsc"][b] if b < len(rr["fsc"]) else {}
-            if t in blk and V.peak(blk[t]["out"]) > 1e-4:
+            # (FASCIA 2: or struck, by its on word: a string or tube is silent for its first period. A slot struck again
+            # fades its old note on this block, heard, and strikes on the next, as FASCIA 1)
+            if t in blk and (V.peak(blk[t]["out"]) > 1e-4 or (not FSM.FASCIA_V1 and blk[t]["on"] == 1)):
                 heard += 1
         fin = rr["ok"] and all(math.isfinite(x) for blk in rr["buffers"] for t in range(16) for x in blk[t])
         out[label] = {"ok": rr["ok"], "skips": skips, "our_end_over_P": round(((end - mark0) & 0xFFFFFFFF) / P, 3)
@@ -11894,7 +11896,10 @@ def step_fstress(init, sound, machines) -> dict:
         "every block of A and B returns": all(o["ok"] for o in out.values()),
         "our voices done by 0.8 of the frame (the guard's limit holds)":
             all(o["our_end_over_P"] is not None and o["our_end_over_P"] <= 0.8 for o in out.values()),
-        "with time short, voices are left out and counted": all(o["skips"] for o in out.values()),
+        # (FASCIA 2's default must fit whole, all sixteen; its heaviest patch must still meet the guard, or this scene
+        # would no longer show the guard working)
+        "with time short, voices are left out and counted; FASCIA 2's default leaves out none":
+            all((o["skips"] == 0) if (k == "A" and not FSM.FASCIA_V1) else o["skips"] for k, o in out.items()),
         "the newest note heard in most blocks (newest first)": all(o["newest_heard"] >= 0.8 for o in out.values()),
         "every buffer finite": all(o["finite"] for o in out.values()),
     }
