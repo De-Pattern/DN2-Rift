@@ -111,12 +111,31 @@ Changed in the model for the DSP, each checked against the reference sounds: the
 block, a strike is a parabola, a drip a decaying rotation, SKIN's strike two pulses (one a tap late), the envelopes move once a block.
 A released avalanche of grains now runs out by itself (rest 3.3 s after the key, was 7 to 8).
 
-## The whole voice on the DSP, 2026-12-22 04:30
+## SILT 2 in the walk, 2026-12-22 07:30
 
-`translate.py` turns model.py's `Voice.block` into the DSP's code, and calls the kernels for its sample passes. 48 voices (every material and
-gesture, the four modes, the spreads, 90 blocks each with a release) equal live.py bit for bit, the sound and every word of state.
+`translate.py` turns model.py's `Voice` (the note's start and the block) into the DSP's code and calls program.py's kernels for its sample
+passes; `slot.py` is one track's block in the walk. The runner's `silt` scene and 214 unit tests hold the assembled code to live.py bit for bit.
+`silt.machines.SILT_V1 = True` puts SILT 1 back.
 
-- Worst block, instructions (not cycles): 20,474 with players (FIBER, FRACT, SWARM), 14,299 SOLO (SKIN, two strands).
-- **Code: 7,591 instructions, too many** (SILT 1 is 31,606 bytes; the target is 15,000). To cut: the kernels' variants, the notes' constants
-  worked out once at note-on instead of every block, words read relative to a register.
-- Not translated yet: note-on (`Voice.start`). Not done: the walk, the switch, the pages.
+**Cycles** (rprof NOHOOK, over an idle slot; SILT 1 on the same panels):
+
+| panel | the dearest block | ringing | SILT 1, ringing |
+|---|---|---|---|
+| the init sound (FIBER, SOLO) | 26,739 | 23,434 | 30,697 |
+| SOLO, everything up (FIBER / SKIN) | 31,201 / 31,778 | 27,842 / 27,114 | |
+| two players (FIBER / SILT) | 36,222 / 34,009 | 32,885 / 30,647 | |
+| four players, SWARM: FIBER | 46,393 | 43,009 | 49,208 |
+| SILT | 44,827 | 41,794 | 53,970 |
+| SKIN | 39,832 | 35,142 | 52,885 |
+| FLUID | 38,276 | 34,622 | 52,255 |
+
+- What costs is the number of players: about 2,200 instructions a block each when bowed. Nothing else moves a voice by more than 2,000.
+- The held target of 15,000 is not met and will not be by trimming: the bowed string alone is 2,712 instructions a block, the fixed work 10,500.
+- The guard's floor for a note follows the players: 36,500 / 41,700 / 54,300 (each measured, x 1.15).
+
+**A note's start.** A silent block sets the voice up (0.7 ms) and the next plays it: together they were 58,383 cycles. A note that comes before
+its lines are clear (16 ms after the machine is picked, or a roll that fast) waits 4.7 ms at most. On SILT the bow's touch is the first grain;
+before, the first came at random, up to 30 ms in, and a shorter note was never heard.
+
+**Code.** The walk is 117,734 bytes with SILT 2 and 116,994 with SILT 1: about 32,000 for SILT, as before. The target of 15,000 is not met, so SILT 2
+gives January's machines no room. To cut: the kernels' variants (three bowed lines share most of a sample), constants worked out at the note.
