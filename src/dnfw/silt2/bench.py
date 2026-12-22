@@ -46,16 +46,19 @@ class Ref:
         v.k.update({c: f(k[c]) * (1.0 / 127.0) for c in M.CONTROLS[:24]}, CENT=F(cent))
         v.p.update({c: k[c] for c in M.CHOICES}, GLISS=k["GLISS"])
 
-    def block(self, k, cent, trig, off, note, vel):
-        y = self.sound(k, cent, trig, off, note, vel)
+    def block(self, k, cent, trig, off, note, vel, gap=False):
+        """GAP: the guard left out the block before this one"""
+        y = self.sound(k, cent, trig, off, note, vel, gap)
         self.dirty = max(0, self.dirty - self.S.CLEAR)
         return y
 
-    def sound(self, k, cent, trig, off, note, vel):
+    def sound(self, k, cent, trig, off, note, vel, gap=False):
         if off:
             self.off = True
         if trig:
             self.next, self.off = (note, F(F(vel) * F(1.0 / 127.0))), False
+        if gap and self.S.GAP and self.next and self.v is not None:      # the note before was silent already: it does not come back
+            self.seed, self.v = self.v.rng.s, None
         fade = self.v if self.next else None
         if fade is not None and self.dirty:                 # the note before sounds on until the new one's lines are clear
             self.dirty = max(0, self.dirty - self.S.CLEAR_HELD)

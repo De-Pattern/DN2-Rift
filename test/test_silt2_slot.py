@@ -7,6 +7,7 @@ import pytest
 from dnfw.fascia import bench as FB
 from dnfw.fascia import live as L1
 from dnfw.fascia import program as FP
+from dnfw.perc import guard as G
 from dnfw.perc.dsl import Prog, Mem, bits, flt
 from dnfw.silt import machines as M1
 from dnfw.silt2 import model as M
@@ -29,6 +30,11 @@ class Rig:
         for a in (self.L.stolen, self.L.strikes):
             self.mem.put(a + 4 * t, 0)
         self.ref, self.steps = Ref(t), []
+        self.blocks, self.gap = 1000, False
+
+    def left_out(self, n):
+        """the guard leaves the slot out of N blocks"""
+        self.blocks, self.gap = self.blocks + n, n > 0 or self.gap
 
     def block(self, k, trig, off, note, vel, semis=0.0):
         f, t, w = FB.Frame(), self.t, words(k)
@@ -41,11 +47,14 @@ class Rig:
             self.mem.put(a, x)
         self.mem.put(FP.TRIG_WORD, (1 << (16 + t)) if trig else 0)
         self.mem.put(FP.OFF_WORD, (1 << t) if off else 0)
+        self.blocks += 1
+        self.mem.put(G.BLOCKS, self.blocks & 0xFFFFFFFF)
         self.steps.append(S.run_voice(self.L, t, self.mem).steps)
         for a in range(self.L.kept, self.L.at, 4):         # every machine's voice shares these words
             self.mem.put(a, 0x7FC00000 | a & 0xFFFFF)
         a = np.array([flt(self.mem.get(FB.BUF0 + 128 * t + 4 * j)) for j in range(32)], F)
-        b = np.array(self.ref.block(back(w), int(256 * semis) * (100.0 / 256.0), trig, off, note, vel), F)
+        b = np.array(self.ref.block(back(w), int(256 * semis) * (100.0 / 256.0), trig, off, note, vel, self.gap), F)
+        self.gap = False
         assert np.array_equal(a.view(np.uint32) & 0x7FFFFFFF, b.view(np.uint32) & 0x7FFFFFFF) or np.array_equal(a, b), (len(self.steps), a[:4], b[:4])
         return a
 
@@ -70,6 +79,31 @@ def test_a_fast_roll_goes_on_sounding(every):
     heard = [float(np.abs(r.block(k, j % every == 0, False, 45 + j // every % 5, 110)).max()) > 1e-5 for j in range(120)]
     gap = max(len(g) for g in "".join("x" if h else "." for h in heard[24:]).split("x"))
     assert gap <= 3 and sum(heard[24:]) > 0.7 * len(heard[24:]), (gap, sum(heard[24:]))
+
+
+@pytest.mark.parametrize("since,out", [(40, 2), (40, 1), (4, 2), (12, 30)])
+def test_a_note_after_a_gap_does_not_bring_the_old_one_back(since, out):
+    """the auditor's F117: the guard left the slot out, then a trig: silence until the new note, no block of the one before (it came back at full level)"""
+    r, k = Rig(), M.panel()
+    for j in range(since):
+        last = r.block(k, j == 0, False, 48, 110)
+    assert since < 12 or np.abs(last).max() > 1e-3
+    r.left_out(out)
+    ys = [r.block(k, j == 0, False, 60, 110) for j in range(30)]
+    first = next(j for j, y in enumerate(ys) if np.abs(y).max() > 0)
+    assert first <= 9 and np.abs(ys[first][:2]).max() < 2e-3 and max(np.abs(y).max() for y in ys) > 1e-3, (first, ys[first][:4])
+
+
+def test_a_note_that_waits_through_a_gap():
+    """struck, its lines not clear yet, then left out: the same"""
+    r, k = Rig(), M.panel()
+    for j in range(40):
+        r.block(k, j in (0, 36), False, 48 + j // 36, 110)
+    r.block(k, True, False, 60, 110)
+    r.left_out(3)
+    ys = [r.block(k, False, False, 60, 110) for _ in range(20)]
+    first = next(j for j, y in enumerate(ys) if np.abs(y).max() > 0)
+    assert first >= 1 and np.abs(ys[first][:2]).max() < 2e-3
 
 
 def test_the_knobs_move_while_it_sounds():
