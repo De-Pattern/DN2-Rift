@@ -509,3 +509,11 @@ read it: the lines stay, the next strike resets `lap`.
 - **FASCIA 2's floors are rprof x 1.15, not x 1.28: deferred, noted.** Every strike the auditor measured is 22 to 44% under its floor on the unit's clock.
 - **`sstress` for SILT 2:** our voices end at 0.735 of the frame at most over 84 blocks (level from block 45), under HARD's 0.75; the scene's bound is 0.745 for SILT 2 (0.70
   stays SILT 1's). Every note sounds; one struck again within 11 ms on its track waits 4 to 6 blocks for its lines.
+
+## Report 61 (240fdf85, 2026-12-22 11:06; read 14:05)
+
+| item | decision | where / why |
+|---|---|---|
+| F116 at `7fe4d8fe`: 0 of 864 cells step | noted: closed | a loud note's gain stays down for about 150 ms instead of 30: kept, no click is worth it; the demos were rendered again |
+| slim STRATA on `wip/t12` | noted: nothing against it | its floors stand (34,000 / 58,900) |
+| "Undecided: F117" | decided before the report was read: **taken** | `8c2b6dae`, on wip/t12 |
