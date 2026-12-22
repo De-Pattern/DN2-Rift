@@ -17,7 +17,7 @@ F = np.float32
 class Dsp:
     f, unit = F, float(F(1.0 / float(L2.SOFT_C[0])))         # soft's slope at 0 is 0.955: a loop through it would lose 4.5 % a round
     soft, sqrt, exp2, recip, flq = map(staticmethod, (L2.soft, L1.sqrt, L1.exp2, L1.recip, L2.flq))
-    tan = staticmethod(LO.tanf)
+    tan = staticmethod(lambda x: L1.sinp(x) * L1.recip(L1.cosp(x)))      # (0 to 1.1)
     floor = staticmethod(LO.floorf)
     sint = staticmethod(L1.sin_t)
 
@@ -36,8 +36,27 @@ class Dsp:
         return r * (1.0 - 2.0 * s * s), r * (2.0 * s * c)
 
 
-class Voice(M.Voice):
-    A = Dsp
+class Kept:
+    """every number an object keeps is a float32, as a word is"""
+
+    def __setattr__(self, n, v):
+        object.__setattr__(self, n, F(v) if type(v) is float else v)
+
+
+class Line(Kept, M.Line):
+    pass
+
+
+class Player(Kept, M.Player):
+    pass
+
+
+class Wander(Kept, M.Wander):
+    pass
+
+
+class Voice(Kept, M.Voice):
+    A, Line, Player, Wander = Dsp, Line, Player, Wander
 
 
 def render(p, notes, secs, **kw):

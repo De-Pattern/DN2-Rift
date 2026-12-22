@@ -355,23 +355,23 @@ def output(A, v, Y, X, bc, body, fg, fa, dry, wet, gain):
 class Player(Line):
     """a player: its line, and its place in the ensemble (U: -1 to 1 across it, SGN, JIT), its detune, its lateness, its own wander"""
 
-    def __init__(self, j, flq):
+    def __init__(self, j, flq, wander):
         super().__init__(PLINE, flq)
-        self.w, self.wan, self.vph, self.off, self.late, self.u, self.fac, self.cnt = 0, Wander(), 0.0, 0.0, 0.0, 0.0, 0.0, 0
+        self.w, self.wan, self.vph, self.off, self.late, self.u, self.fac, self.cnt = 0, wander, 0.0, 0.0, 0.0, 0.0, 0.0, 0
         self.num, self.sgn, self.jit = float(j), -1.0 if j & 1 else 1.0, 0.1 * ((3 * j) % 4) - 0.15
 
 
 class Voice:
-    A = Libm
+    A, Line, Player, Wander = Libm, Line, Player, Wander     # (live.py's keep float32)
 
     def __init__(self, p, note, vel, bpm=120.0, seed=0x2545F491):
         f = self.A.f
         self.p, self.bpm = dict(p), bpm
         self.rng = Rng(seed, f)
         self.k = {c: f(p[c]) * (1.0 / 127.0) for c in CONTROLS[:24]}
-        self.line = Line(LINE, self.A.flq)
-        self.pl = [Player(j, self.A.flq) for j in range(PLAYERS)]
-        self.wander = [Wander() for _ in range(6)]
+        self.line = self.Line(LINE, self.A.flq)
+        self.pl = [self.Player(j, self.A.flq, self.Wander()) for j in range(PLAYERS)]
+        self.wander = [self.Wander() for _ in range(6)]
         self.off = [0.0] * 4                                # the detune of SILT's modes: the players'
         self.md = [[0.0, 0.0] for _ in range(4)]
         self.drip = [[0.0, 0.0, [0.0, 0.0], 0.0] for _ in range(2)]      # frequency, level, its rotation, age
@@ -443,7 +443,7 @@ class Voice:
             ph = t * (6.0 + 14.0 * k["SPEED"])
             tgt = (spd if ph - int(ph) < 0.5 else -spd) if held else 0.0
         elif g == SPICC:                                    # the bounces: each 0.82 of the last one's time
-            tt, per, a, n = t, 0.09 + 0.12 * slow, 1.0, 0
+            tt, per, a, n = t, 0.09 + 0.12 * slow, A.f(1.0), 0
             while tt > per and n < 12:
                 tt, per, a, n = tt - per, 0.82 * per, 0.85 * a, n + 1
             tgt = 1.4 * spd * a if n < 12 and tt < 0.6 * st else 0.0
@@ -503,7 +503,7 @@ class Voice:
         lk = int(p["LOOP"])
         if self.gate and lk:
             if lk < 4:
-                self.loop_per = 60.0 / self.bpm * (0.25, 0.5, 1.0)[lk - 1]
+                self.loop_per = 60.0 * A.recip(A.f(self.bpm)) * (0.25, 0.5, 1.0)[lk - 1]
             self.loop_t += DT
             if self.loop_t >= self.loop_per:
                 self.loop_t -= self.loop_per
@@ -606,16 +606,16 @@ class Voice:
             else:
                 tap = max(1, int(d * (0.03 + 0.47 * pos)))
         else:
-            mc = []
+            mc = [None] * 4
             dk, lv = damp * A.recip((0.04 + 0.9 * thin) * (1.0 + mass) * (1.0 - 0.85 * morph)) * (-LOG2E / FS), 1.0
-            for j in range(self.nm):
+            for j in range(4):
                 r = (1.0, 1.59, 2.14, 2.30)[j]
                 r = r + (j + 1 - r) * tens
                 r = r * (1.0 + part * (r - 1.0))            # PART: stretched apart
                 fj = min(f * r * A.exp2(self.off[j] * k["SPREAD"] * (1.0 / 400.0)), 20000.0) * (1.0 / FS)
                 rr = A.exp2(dk * (1.0 + 0.6 * j))
                 w = 0.25 + 0.75 * abs(A.sint((0.03 + 0.47 * pos) * (0.5 * (j + 1))))
-                mc.append((*A.rot(rr, fj), w * lv))
+                mc[j] = (*A.rot(rr, fj), w * lv if j < self.nm else 0.0)
                 lv = lv * (1.0 - 0.5 * part)
         # the players
         lock = max(0.0, (cohe - 0.55) * (1.0 / 0.45))
@@ -629,7 +629,7 @@ class Voice:
             if gest == GLISS and p["DIST"]:
                 g0 = t * A.recip(0.4 + 3.0 * slow)
                 if p["DIST"] == 1:
-                    gk = 1200.0 * gn * curve(A, g0 * (1.0 / (1.0 + 0.35 * Q.u)), sh) * (1.0 + 0.15 * Q.u)
+                    gk = 1200.0 * gn * curve(A, g0 * A.recip(1.0 + 0.35 * Q.u), sh) * (1.0 + 0.15 * Q.u)
                 elif p["DIST"] == 2:
                     gk = self.gl * Q.sgn * (1.0 + 0.75 * Q.u)
                 else:
@@ -654,8 +654,8 @@ class Voice:
         rate = (5.0 + 2500.0 * dens * dens) * (1.0 / FS)
         over = max(0.0, (dens - 0.25) * (1.0 / 0.75))
         crack = 0.004 * over * over
-        hold = max(0.0, (grain - 0.43) * (1.0 / 0.57))
-        hold = 1 + int(60.0 * hold * hold)
+        coarse = max(0.0, (grain - 0.43) * (1.0 / 0.57))
+        hold = 1 + int(60.0 * coarse * coarse)
         avd = A.exp2(A.recip(0.01 + 0.08 * grain) * (-LOG2E * SUB / FS))
         b0 = A.exp2(A.recip(0.02 + 0.03 * thin) * (-LOG2E / FS))
         bf = A.exp2(-1.9 * mass)

@@ -1,0 +1,619 @@
+"""The model's own source as the DSP's set-up code: a walk over its syntax tree that calls FASCIA's expression compiler (fascia.program.Gen).
+
+model.py is written once. Its per-block arithmetic is Python on float32; here the same lines become words and instructions, in the same order and
+with the same roundings, so the DSP equals live.py because both are that source. What is known when the code is made (a constant, a loop over a
+range) is settled here; the rest becomes code. A name holds one type. Every value kept has its own word (Words), named by where it lives."""
+from __future__ import annotations
+
+import ast
+import inspect
+import textwrap
+
+from ..fascia import program as FP_
+from ..fascia2 import program as F2P
+from ..fascia2.live import FLQ
+from . import live as V
+from . import model as M
+
+E, Mv, Kc, Op, Fn = FP_.E, FP_.Mv, FP_.Kc, FP_.Op, FP_.Fn
+CMP = {ast.Lt: "LT", ast.LtE: "LE", ast.Gt: "GT", ast.GtE: "GE", ast.Eq: "EQ", ast.NotEq: "NE"}
+FLIP = {"LT": "GT", "LE": "GE", "GT": "LT", "GE": "LE", "EQ": "EQ", "NE": "NE"}
+
+
+class Words:
+    """name -> the word's address, given out as names come"""
+
+    def __init__(self, at: int, end: int, sin: int, rets: int):
+        self.C, self.at, self.end, self.sin, self.rets = {}, at, end, sin, rets
+
+    def word(self, name: str) -> int:
+        if name not in self.C:
+            assert self.at < self.end, "out of words"
+            self.C[name] = self.at
+            self.at += 4
+        return self.C[name]
+
+
+class Obj:
+    """an object of the model: PROTO shows its shape; its words are PREFIX.attribute, or a record's at I4 (REC: attribute -> word offset)"""
+
+    def __init__(self, proto, prefix, rec=None):
+        self.proto, self.prefix, self.rec = proto, prefix, rec
+
+
+class Cond:
+    def __init__(self, kind, *a):
+        self.kind, self.a = kind, a
+
+
+class Ret(Exception):
+    pass
+
+
+def is_int(v) -> bool:
+    return isinstance(v, Mv) and v.isint
+
+
+def number(v) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool)
+
+
+def record(proto, skip=("b", "ap", "flq")) -> dict:
+    """a player's words, in order: attribute (a wander's x and y too) -> offset"""
+    out = {}
+    for n, v in vars(proto).items():
+        if n in skip:
+            continue
+        for m in ([n + "." + q for q in vars(v)] if hasattr(v, "__dict__") else [n]):
+            out[m] = len(out)
+    return out
+
+
+class T:
+    """translates functions of model.py for the generator G; PROTO: a live voice, for the shapes"""
+
+    def __init__(self, g, words: Words, proto):
+        self.g, self.p, self.W, self.proto = g, g.p, words, proto
+        self.tree = {n.name: n for n in ast.parse(inspect.getsource(M)).body if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
+        self.ctx = ""
+        self.rec = record(proto.pl[0])
+
+    # -- words -------------------------------------------------------------------------------------------------------
+    def at(self, name, isint=False) -> Mv:
+        return Mv("a", self.W.word(name), isint=isint)
+
+    def tmp(self, node, isint=False, tag="") -> Mv:
+        return self.at(f"t{self.ctx}.{node.lineno}.{node.col_offset}{tag}", isint)
+
+    def store(self, m: Mv, v) -> None:
+        g, p = self.g, self.p
+        if m.isint:
+            if isinstance(v, (int, bool)):
+                return g.iset(m, int(v))
+            if isinstance(v, Cond):
+                g.iset(m, 0)
+                return self.branch(v, lambda: g.iset(m, 1))
+            assert is_int(v), f"a float into the integer word {m.a:#x}"
+            g.ld(0, v)
+            return g.st(m, 0)
+        g.set(m, self.fl(v))
+
+    def fl(self, v) -> E:
+        """a value as a float expression"""
+        if number(v):
+            return Kc(float(V.F(v)))
+        if is_int(v):
+            return FP_.fi(v)
+        assert isinstance(v, E), f"not a number: {v!r}"
+        return v
+
+    def keep(self, node, v, tag="k"):
+        """V in a word of its own, unless it is one or a constant"""
+        if isinstance(v, E) and not isinstance(v, (Mv, Kc)):
+            m = self.tmp(node, tag=tag)
+            self.store(m, v)
+            return m
+        return v
+
+    # -- names -------------------------------------------------------------------------------------------------------
+    def attr(self, o, n):
+        if isinstance(o, Obj):
+            v = getattr(o.proto, n)
+            if o.rec is not None:
+                full = o.prefix + n
+                if hasattr(v, "__dict__"):
+                    return Obj(v, full + ".", o.rec)
+                return Mv("i", 4, o.rec[full], isint=isinstance(v, (int, bool)))
+            return self.shape(v, o.prefix + n)
+        raise TypeError(o)
+
+    def shape(self, v, name):
+        if v is V.Dsp:
+            return v
+        if isinstance(v, bool) or isinstance(v, int):
+            return self.at(name, True)
+        if isinstance(v, (float, V.F)):
+            return self.at(name)
+        if isinstance(v, (list, tuple)):
+            return [self.shape(x, f"{name}.{j}") for j, x in enumerate(v)]
+        if isinstance(v, dict):
+            return {c: self.shape(x, f"{name}.{c}") for c, x in v.items()}
+        return Obj(v, name + ".")
+
+    # -- functions --------------------------------------------------------------------------------------------------
+    def method(self, cls, name):
+        for c in type(cls).__mro__ if not isinstance(cls, str) else ():
+            d = self.tree.get(c.__name__)
+            for f in (d.body if d else ()):
+                if isinstance(f, ast.FunctionDef) and f.name == name:
+                    return f
+        raise KeyError(name)
+
+    def inline(self, node, f: ast.FunctionDef, args, stop=None):
+        """F's body here; its value"""
+        was, env = (self.ctx, getattr(self, "env", None), getattr(self, "many", None)), {}
+        for a, v in zip(f.args.args, args):
+            env[a.arg] = self.keep(node, v, "a" + a.arg)
+        self.ctx = f"{was[0]}/{f.name}{node.lineno if node is not None else ''}"
+        count: dict = {}
+        for n in ast.walk(f):
+            ts = n.targets if isinstance(n, ast.Assign) else [n.target] if isinstance(n, ast.AugAssign) else []
+            for t in ts:
+                for x in (t.elts if isinstance(t, ast.Tuple) else [t]):
+                    if isinstance(x, ast.Name):
+                        count[x.id] = count.get(x.id, 0) + 1
+        self.env, self.many = env, {n for n, c in count.items() if c > 1 or n in env}
+        out = None
+        try:
+            self.body(f.body, stop)
+        except Ret as r:
+            out = r.args[0]
+        self.last = self.env
+        self.ctx, self.env, self.many = was
+        return out
+
+    def body(self, stmts, stop=None) -> None:
+        for s in stmts:
+            if stop is not None and s.lineno >= stop:
+                return
+            getattr(self, "s_" + type(s).__name__)(s)
+
+    # -- statements --------------------------------------------------------------------------------------------------
+    def s_Expr(self, s):
+        if not isinstance(s.value, ast.Constant):
+            self.ex(s.value)
+
+    def s_Return(self, s):
+        raise Ret(None if s.value is None else self.held(s.value))
+
+    def held(self, node):
+        v = self.ex(node)
+        return tuple(self.keep(node, x, f"r{j}") for j, x in enumerate(v)) if isinstance(v, tuple) else self.keep(node, v, "r")
+
+    def s_Assign(self, s):
+        v = self.ex(s.value)
+        if isinstance(v, tuple) and any(isinstance(t, ast.Tuple) for t in s.targets):
+            # (all the right side before any of the left: a, b = b, a)
+            v = tuple(self.keep(s, x, f"p{j}") for j, x in enumerate(v))
+        elif len(s.targets) > 1:
+            v = self.keep(s, v)
+        for t in s.targets:
+            self.assign(t, v, s)
+
+    def assign(self, t, v, s):
+        if isinstance(t, ast.Tuple):
+            for j, x in enumerate(t.elts):
+                self.assign(x, v[j], s)
+        elif isinstance(t, ast.Name):
+            if t.id in self.many and (number(v) or isinstance(v, (E, Cond, bool))):
+                old = self.env.get(t.id)
+                isint = is_int(v) or isinstance(v, (int, bool, Cond))
+                m = old if isinstance(old, Mv) and old.kind == "a" and getattr(old, "own", False) else None
+                if m is None:
+                    m = self.at(f"v{self.ctx}.{t.id}", isint)
+                    m.own = True
+                self.store(m, v)
+                self.env[t.id] = m
+            elif isinstance(v, (E, Cond)) and not isinstance(v, Kc):
+                m = self.at(f"v{self.ctx}.{t.id}", is_int(v) or isinstance(v, Cond))
+                self.store(m, v)
+                self.env[t.id] = m
+            else:
+                self.env[t.id] = v
+        elif isinstance(t, ast.Attribute):
+            self.store(self.attr(self.ex(t.value), t.attr), v)
+        elif isinstance(t, ast.Subscript):
+            box, k = self.ex(t.value), self.ex(t.slice)
+            assert isinstance(k, int) and isinstance(box, list), ast.unparse(t)
+            if isinstance(box[k], Mv) and number(v) | isinstance(v, E):
+                self.store(box[k], v)
+            else:
+                box[k] = tuple(self.keep(s, x, f"b{k}.{j}") for j, x in enumerate(v)) if isinstance(v, tuple) else self.keep(s, v, f"b{k}")
+        else:
+            raise TypeError(ast.dump(t))
+
+    def s_AugAssign(self, s):
+        self.assign(s.target, self.binop(s, type(s.op), self.ex(s.target), self.ex(s.value)), s)
+
+    def s_If(self, s):
+        c = self.ex(s.test)
+        self.branch(c, lambda: self.body(s.body), (lambda: self.body(s.orelse)) if s.orelse else None)
+
+    def s_While(self, s):
+        p = self.p
+        if p.run:
+            go = [True]
+            while go[0]:
+                go[0] = False
+
+                def once():
+                    self.body(s.body)
+                    go[0] = True
+                self.branch(self.ex(s.test), once)
+            return
+        top = p.label("while")
+        p.place(top)
+
+        def once():
+            self.body(s.body)
+            p.jump("", top)
+        self.branch(self.ex(s.test), once)
+
+    def s_For(self, s):
+        it = s.iter
+        if isinstance(it, ast.Subscript) and isinstance(it.slice, ast.Slice):
+            return self.each(s, self.ex(it.slice.upper))
+        was = self.ctx
+        for n, v in enumerate(self.ex(it)):
+            self.ctx = f"{was}[{n}]"
+            if isinstance(s.target, ast.Tuple):
+                self.unpack(s.target, v)
+            else:
+                self.env[s.target.id] = v
+            self.body(s.body)
+        self.ctx = was
+
+    def unpack(self, t, v):
+        for x, y in zip(t.elts, v):
+            self.unpack(x, y) if isinstance(x, ast.Tuple) else self.env.__setitem__(x.id, y)
+
+    def each(self, s, n):
+        """`for Q in self.pl[:n]`: one body, the player's record at I4"""
+        g, p = self.g, self.p
+        left, rec = self.tmp(s, True, "left"), self.tmp(s, True, "rec")
+        self.store(left, n)
+        g.iset(rec, self.W.word("players"))
+        self.env[s.target.id] = Obj(self.proto.pl[0], "", self.rec)
+
+        def one():
+            g.ld(0, rec)
+            p.seti(4, 0)
+            self.body(s.body)
+            g.ld(8, rec)
+            p.iconst(9, 4 * len(self.rec))
+            p.iop(8, 8, "+", 9)
+            g.st(rec, 8)
+            g.ld(8, left)
+            p.iconst(9, 1)
+            p.iop(8, 8, "-", 9)
+            g.st(left, 8)
+        go = lambda body: g.icmp(left, "GT", 0, body)
+        if p.run:
+            while True:
+                on = []
+                go(lambda: (one(), on.append(1)))
+                if not on:
+                    return
+        top = p.label("each")
+        p.place(top)
+        go(lambda: (one(), p.jump("", top)))
+
+    # -- conditions ------------------------------------------------------------------------------------------------
+    def branch(self, c, then, else_=None) -> None:
+        g = self.g
+        if isinstance(c, Cond):
+            if c.kind == "f":
+                a, op, b = c.a
+                return g.cmp(a, op, b, then, else_)
+            if c.kind == "i":
+                a, op, b = c.a
+                return g.icmp(a, op, b, then, else_)
+            if c.kind == "not":
+                if else_ is None:
+                    f = self.flag(c.a[0], c.a[1])
+                    return g.icmp(f, "EQ", 0, then)
+                return self.branch(c.a[0], else_, then)
+            if c.kind == "and" and else_ is None:
+                node, parts = c.a
+
+                def rest(j):
+                    if j == len(parts):
+                        return then()
+                    self.branch(self.ex(parts[j]), lambda: rest(j + 1))
+                return rest(0)
+            return g.icmp(self.flag(c, c.a[0]), "NE", 0, then, else_)
+        if isinstance(c, Mv) and c.isint:
+            return g.icmp(c, "NE", 0, then, else_)
+        if isinstance(c, E):
+            return g.cmp(c, "NE", 0.0, then, else_)
+        if c:
+            then()
+        elif else_ is not None:
+            else_()
+
+    def flag(self, c, node) -> Mv:
+        """C as a word, 1 or 0"""
+        g, f = self.g, self.tmp(node, True, "flag")
+        if c.kind == "or":
+            g.iset(f, 1)
+
+            def rest(j):
+                if j == len(c.a[1]):
+                    return g.iset(f, 0)
+                self.branch(self.ex(c.a[1][j]), lambda: None, lambda: rest(j + 1))
+            rest(0)
+        else:
+            g.iset(f, 0)
+            self.branch(c, lambda: g.iset(f, 1))
+        return f
+
+    # -- expressions -----------------------------------------------------------------------------------------------
+    def ex(self, n):
+        return getattr(self, "e_" + type(n).__name__)(n)
+
+    def e_Constant(self, n):
+        return n.value
+
+    def e_Name(self, n):
+        if n.id in self.env:
+            return self.env[n.id]
+        if n.id == "math":
+            return M.math
+        return getattr(M, n.id)
+
+    def e_Attribute(self, n):
+        o = self.ex(n.value)
+        return self.attr(o, n.attr) if isinstance(o, Obj) else getattr(o, n.attr)
+
+    def e_Tuple(self, n):
+        out = []
+        for x in n.elts:
+            out += list(self.ex(x.value)) if isinstance(x, ast.Starred) else [self.ex(x)]
+        return tuple(out)
+
+    def e_List(self, n):
+        return list(self.e_Tuple(n))
+
+    def e_ListComp(self, n):
+        c, = n.generators
+        out, was, env = [], self.ctx, dict(self.env)
+        for j, v in enumerate(self.ex(c.iter)):
+            self.ctx = f"{was}[{j}]"
+            self.unpack(c.target, v) if isinstance(c.target, ast.Tuple) else self.env.__setitem__(c.target.id, v)
+            out.append(self.held(n.elt))
+        self.ctx, self.env = was, env
+        return out
+
+    e_GeneratorExp = e_ListComp
+
+    def e_Subscript(self, n):
+        box, k = self.ex(n.value), self.ex(n.slice)
+        if not isinstance(k, Mv):
+            return box[k]
+        items = list(box.items()) if isinstance(box, dict) else list(enumerate(box))     # a table by a number not known yet
+        if isinstance(items[0][1], (tuple, list)):
+            return tuple(self.pick(n, k, [(i, v[j]) for i, v in items], f"s{j}") for j in range(len(items[0][1])))
+        return self.pick(n, k, items, "s")
+
+    def pick(self, n, k, items, tag):
+        isint = all(isinstance(v, int) or is_int(v) for _, v in items)
+        m = self.tmp(n, isint, tag)
+
+        def rest(j):
+            if j == len(items) - 1:
+                return self.store(m, items[j][1])
+            self.g.icmp(k, "EQ", items[j][0], lambda: self.store(m, items[j][1]), lambda: rest(j + 1))
+        rest(0)
+        return m
+
+    def e_IfExp(self, n):
+        c = self.ex(n.test)
+        if not isinstance(c, (Cond, E)):
+            return self.ex(n.body if c else n.orelse)
+        if isinstance(n.body, ast.Tuple):                    # a pair by a condition: a word for each
+            pairs = list(zip(n.body.elts, n.orelse.elts))
+            ms = [self.tmp(n, self.typ(x) and self.typ(y), f"if{j}") for j, (x, y) in enumerate(pairs)]
+            self.branch(c, lambda: [self.store(m, self.ex(x)) for m, (x, _) in zip(ms, pairs)],
+                        lambda: [self.store(m, self.ex(y)) for m, (_, y) in zip(ms, pairs)])
+            return tuple(ms)
+        kinds = [self.typ(x) for x in (n.body, n.orelse)]
+        m = self.tmp(n, all(kinds), "if")
+        self.branch(c, lambda: self.store(m, self.ex(n.body)), lambda: self.store(m, self.ex(n.orelse)))
+        return m
+
+    def typ(self, n) -> bool:
+        """is this arm an integer? (its text alone: no code)"""
+        if isinstance(n, ast.Constant):
+            return isinstance(n.value, int)
+        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == "int":
+            return True
+        if isinstance(n, ast.IfExp):
+            return self.typ(n.body) and self.typ(n.orelse)
+        if isinstance(n, ast.Name):
+            v = self.ex(n)
+            return is_int(v) or isinstance(v, int)
+        return False
+
+    def e_UnaryOp(self, n):
+        v = self.ex(n.operand)
+        if isinstance(n.op, ast.Not):
+            return Cond("not", v if isinstance(v, Cond) else self.true(v), n) if isinstance(v, (Cond, E)) else not v
+        assert isinstance(n.op, ast.USub)
+        if is_int(v):
+            return self.binop(n, ast.Sub, 0, v)
+        return -v
+
+    def true(self, v) -> Cond:
+        return Cond("i", v, "NE", 0) if is_int(v) else Cond("f", v, "NE", 0.0)
+
+    def e_BoolOp(self, n):
+        first = self.ex(n.values[0])
+        kind = "and" if isinstance(n.op, ast.And) else "or"
+        if not isinstance(first, (Cond, E)):
+            if bool(first) == (kind == "or"):
+                return first
+            return self.ex(n.values[1]) if len(n.values) == 2 else self.e_BoolOp(ast.copy_location(ast.BoolOp(n.op, n.values[1:]), n))
+        return Cond(kind, n, n.values)
+
+    def e_Compare(self, n):
+        assert len(n.ops) == 1, ast.unparse(n)
+        a, op, b = self.ex(n.left), type(n.ops[0]), self.ex(n.comparators[0])
+        if op is ast.In:
+            if not isinstance(a, E):
+                return a in b
+            f = self.tmp(n, True, "in")
+            self.g.iset(f, 1)
+
+            def rest(j):
+                if j == len(b):
+                    return self.g.iset(f, 0)
+                self.g.icmp(a, "EQ", b[j], lambda: None, lambda: rest(j + 1))
+            rest(0)
+            return f
+        c = CMP[op]
+        if not isinstance(a, E) and not isinstance(b, E):
+            return {"LT": a < b, "LE": a <= b, "GT": a > b, "GE": a >= b, "EQ": a == b, "NE": a != b}[c]
+        if is_int(a) and isinstance(b, int):
+            return Cond("i", a, c, b)
+        if is_int(b) and isinstance(a, int):
+            return Cond("i", b, FLIP[c], a)
+        return Cond("f", self.fl(a), c, self.fl(b))
+
+    def e_BinOp(self, n):
+        a = self.ex(n.left)
+        return self.binop(n, type(n.op), a, self.ex(n.right))
+
+    def binop(self, n, op, a, b):
+        if not isinstance(a, E) and not isinstance(b, E):
+            f = {ast.Add: lambda: a + b, ast.Sub: lambda: a - b, ast.Mult: lambda: a * b, ast.Div: lambda: a / b, ast.Pow: lambda: a ** b,
+                 ast.Mod: lambda: a % b, ast.BitAnd: lambda: a & b}
+            return f[op]()
+        if all(is_int(x) or (isinstance(x, int) and not isinstance(x, bool)) for x in (a, b)) and op in (ast.Add, ast.Sub):
+            p, m = self.p, self.tmp(n, True, "i")
+            for r, x in ((8, a), (9, b)):
+                self.g.ld(r, x) if isinstance(x, Mv) else p.iconst(r, x)
+            p.iop(8, 8, "+" if op is ast.Add else "-", 9)
+            self.g.st(m, 8)
+            return m
+        if op is ast.Pow:
+            assert b == 2
+            a = self.keep(n, a)
+            return a * a
+        if op is ast.Div:
+            assert number(b) and M.math.frexp(b)[0] == 0.5, f"a division: {ast.unparse(n)}"
+            return self.fl(a) * Kc(1.0 / b)
+        a, b = self.fl(a), self.fl(b)
+        return {ast.Add: "__add__", ast.Sub: "__sub__", ast.Mult: "__mul__"}[op] and Op({ast.Add: "+", ast.Sub: "-", ast.Mult: "*"}[op], a, b)
+
+    # -- calls ------------------------------------------------------------------------------------------------------
+    def e_Call(self, n):
+        f = n.func
+        if isinstance(f, ast.Attribute):
+            o = self.ex(f.value)
+            if o is V.Dsp:
+                return self.prim(n, f.attr, [self.ex(a) for a in n.args])
+            if isinstance(o, Obj):
+                if isinstance(o.proto, M.Rng):
+                    m = self.tmp(n, tag=f.attr)
+                    self.draw(m, f.attr)
+                    return m
+                return self.inline(n, self.method(o.proto, f.attr), [o] + [self.ex(a) for a in n.args])
+            assert not any(isinstance(self.ex(a), E) for a in n.args), ast.unparse(n)
+            return getattr(o, f.attr)(*[self.ex(a) for a in n.args])
+        args = [self.ex(a) for a in n.args]
+        name = f.id
+        if name in ("range", "zip", "enumerate", "len", "float", "list") or not any(isinstance(a, (E, Cond, Obj)) for a in args):
+            if name in self.tree:
+                return getattr(M, name)(*args) if name == "clip" else self.inline(n, self.tree[name], args)
+            return {"range": range, "zip": zip, "enumerate": enumerate, "len": len, "float": float, "list": list, "int": int, "min": min,
+                    "max": max, "abs": abs, "bool": bool}[name](*args)
+        if name == "clip":
+            return self.pair(n, "MIN", self.pair(n, "MAX", args[0], args[1]), args[2])
+        if name in ("min", "max"):
+            v = args[0]
+            for x in args[1:]:
+                v = self.pair(n, name.upper(), v, x)
+            return v
+        if name == "abs":
+            return FP_.ab(self.fl(args[0]))
+        if name == "int":
+            v, = args
+            if is_int(v):
+                return v
+            m = self.tmp(n, True, "t")
+            self.g.ev(self.fl(v), 0)
+            self.p.trunc(0, 0)
+            self.g.st(m, 0)
+            return m
+        return self.inline(n, self.tree[name], args)
+
+    def pair(self, n, op, a, b):
+        if all(is_int(x) or isinstance(x, int) for x in (a, b)):
+            p, m = self.p, self.tmp(n, True, op)
+            for r, x in ((8, a), (9, b)):
+                self.g.ld(r, x) if isinstance(x, Mv) else p.iconst(r, x)
+            p.iop(8, 8, op, 9)
+            self.g.st(m, 8)
+            return m
+        return Op(op, self.fl(a), self.fl(b))
+
+    def prim(self, n, name, args):
+        """live.Dsp's"""
+        if name == "f":
+            return self.fl(args[0]) if isinstance(args[0], E) else float(V.F(args[0]))
+        if name == "rot":
+            r, h = self.keep(n, args[0], "r"), self.keep(n, self.fl(args[1]) * Kc(M.math.pi), "h")
+            s, c = self.keep(n, Fn("sinp", h), "s"), self.keep(n, Fn("cosp", h), "c")
+            r = self.fl(r)
+            return r * (Kc(1.0) - (Kc(2.0) * s) * s), r * ((Kc(2.0) * s) * c)
+        if not any(isinstance(a, E) for a in args):
+            return float(getattr(V.Dsp, name)(V.F(args[0])))
+        x = self.fl(args[0])
+        if name in ("exp2", "recip", "sqrt"):
+            return Fn(name, x)
+        if name == "soft":
+            return F2P.soft(x)
+        if name == "sint":
+            return Fn("tab", x * Kc(256.0))
+        if name == "flq":
+            return (x + Kc(float(FLQ))) - Kc(float(FLQ))
+        x = self.keep(n, x, "x")
+        if name == "tan":
+            return Fn("sinp", x) * Fn("recip", Fn("cosp", x))
+        if name == "floor":
+            i, m = self.tmp(n, True, "t"), self.tmp(n, tag="f")
+            self.g.ev(x, 0)
+            self.p.trunc(0, 0)
+            self.g.st(i, 0)
+            self.g.set(m, FP_.fi(i))
+            self.g.cmp(m, "GT", x, lambda: self.g.set(m, m - Kc(1.0)))
+            return m
+        raise KeyError(name)
+
+    def draw(self, m: Mv, kind: str) -> None:
+        """model.Rng: bi, or u = bi / 2 + 1/2"""
+        p, s = self.p, self.at("self.rng.s", True)
+        self.g.ld(0, s)
+        for k in (13, -17, 5):
+            p.lsh(12, 0, k)
+            p.xor(0, 0, 12, 13)
+        self.g.st(s, 0)
+        p.iconst(12, 0)
+        p.float_(8, 0, 12)
+        p.fconst(9, 4.656612873077393e-10)
+        p.fop(8, 8, "*", 9)
+        if kind == "u":
+            p.fconst(9, 0.5)
+            p.fop(8, 9, "*", 8)
+            p.fop(8, 8, "+", 9)
+        self.g.st(m, 8)
