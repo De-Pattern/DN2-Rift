@@ -309,4 +309,11 @@ CHAR is 20 by default, a soft limit at 0.59. With CHAR at 0 two faults showed (n
   grain push (`DUST_IN`). **A hard mallet on a string: 1.9**, now 0.95: under 28 samples of contact it keeps the energy, not the area (`LINE_CONTACT`).
   Test: `test_a_strike_and_dust_stay_near_full_scale`. An old project's FASCIA tracks (section 7: their words as they stand) were at 4.3 to 5.3 on six
   of the 30 presets by the same faults.
-- Open: a bowed MODAL or COUPLED on PLATE, low notes, sits at 1.2 to 1.4 without FDBK; a pluck at HARD 127 on a high string peaks at 1.5.
+- **A bow's level (2026-12-22).** It follows SPED, the material and the note: at SPED 127, CHAR 0, up to 6 times full scale (MODAL, notes 24 to 57), 2.0 on a
+  high TUBE. Now a driven note has a ceiling (`model.CEIL`): its held peak over 1.0 (before LEV, which halves it) is folded under 1.625 by a gain that
+  eases over some 5 ms. Under it nothing changes, to the bit. Worst at SPED 127: 1.0 or less from note 45 up on every body but MODAL and COUPLED's loudest
+  material (1.07); notes 24 to 33 there 1.3 to 2.1. Test: `test_a_hard_bow_stays_near_full_scale`.
+- Open: a pluck at HARD 127 on a high string peaks at 1.5.
+
+Bowed cycles, the emulated walk with one slot sounding (2026-12-22, `rprof`, the idle walk's 3,128 in them), strike / held: BAR 21,525 / 17,437; STRING
+15,272 / 16,138 (worst 16,785); MODAL 25,349 / 19,433; COUPLED 30,811 / 23,639. A struck BAR: 18,419 / 9,604.

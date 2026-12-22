@@ -283,6 +283,7 @@ class Voice:
         self.fb_g = FB_PUSH[self.body] * io
         self.dust_g = (self.vel * DUST_IN[self.body]) * io
         self.fb_lv = self.fb_out = F(0.0)
+        self.og, self.og_d, self.lvh = self.out_mul, F(0.0), F(0.0)      # the ceiling (model.CEIL): the gain out, its step, the peak held
 
     # -- the bodies --------------------------------------------------------------------------------------------------
     def _ratios(self):
@@ -473,6 +474,12 @@ class Voice:
             self.fb_lv = max(self.fb_lv, abs(y))
             ys.append(y)
         self.t = t0                                    # (_post counts it on)
+        if self.exct in ("BOW", "BLOW"):
+            self.lvh = max(self.fb_lv * self.out_mul, self.lvh * F(M.CEIL_FALL))
+            t, d = self.out_mul, self.lvh - F(M.CEIL)
+            if d > F(0.0):
+                t = t * ((F(M.CEIL) + d * recip(F(1.0) + F(M.CEIL_K) * d)) * recip(self.lvh))
+            self.og_d = (t - self.og) * F(M.CEIL_EASE / BLOCK)
         return np.array([self._post(y) for y in ys], F)
 
     def _heard(self, y):
@@ -489,7 +496,8 @@ class Voice:
 
     def _post(self, y):
         k = self.k
-        y = y * self.out_mul
+        y = y * self.og
+        self.og = self.og + self.og_d
         if self.exct in ("BOW", "BLOW") or self.body == "TINE":
             self.dc_y = flq(y - self.dc_x + DC_R * self.dc_y)
             self.dc_x = y

@@ -170,13 +170,13 @@ G_N, G_I, G_LAP, G_BRIGHT, G_LOSS, G_AP, G_ST, G_LP, G_APY, G_SY = range(len(GUI
 STATE = ("t", "released", "done", "quiet", "exct", "body", "rng", "nm", "amp", "atk", "rel", "contact", "rebound", "noise_n",
          "c_inc", "c_gain", "n_inv", "n_gain", "pick_k", "pick_lp", "in_gain", "bark", "char_g", "char_n", "out_g", "fold_s",
          "trem_ph", "wander", "dc_x", "dc_y", "peak", "lpg", "vel", "line", "sym", "pn", "pi", "plap", "xend", "driven",
-         "fb", "fb2", "fbh", "fb_g", "fb_lv", "dust_g", "g1", "g2", "bvel", "mvel", "bx1", "bx2", "bow_d", "out_mul",
+         "fb", "fb2", "fbh", "fb_g", "fb_lv", "dust_g", "g1", "g2", "bvel", "mvel", "bx1", "bx2", "bow_d", "out_mul", "og", "lvh",
          "light",                          # read by the strike alone (live.Voice's: fewer modes, one string), kept to be seen
          *[g + x for g in "gh" for x in GUIDE])
 WORK = ("note", "semis", "matl", "f0", "dec_inv", "hard", "damp", "pos", "m", "ta", "tc", "tn", "cnt", "ip1", "mp", "f", "ti",
         "am", "h", "s", "c", "r", "x", "y", "y2", "sn", "loud", "e3", "cl", "mul", "nz", "jp", "tt", "dec", "hz", "per", "ln", "left", "seg",
         "lnw", "lna", "lni", "lno", "gat", "hat", "mb", "fb0", "fed", "bowed", "pc", "ps", "mn", "top", "lo", "vb", "bw_a", "bw_g", "pb", "vv",
-        "fb_in", "fb_out", "xg", "cg", "cg2", "cx", "x0", "gs", "cs", "gx", "gy", "reed", "air")
+        "fb_in", "fb_out", "xg", "cg", "cg2", "cx", "x0", "gs", "cs", "gx", "gy", "reed", "air", "og_d")
 
 
 def k(x) -> Kc:
@@ -423,6 +423,8 @@ class V2(FP_.Gen):
         self.set(c("fb_g"), c("y") * c("s"))
         self.set(c("dust_g"), (c("vel") * c("x")) * c("s"))
         self.fz(c("fb_lv"))
+        self.fz(c("lvh"))
+        self.set(c("og"), c("out_mul"))
 
     def sets(self) -> None:
         """the modes of a BAR or MODAL, or COUPLED's two sets"""
@@ -1427,9 +1429,19 @@ class V2(FP_.Gen):
         def fed():
             def stage():
                 self.rt("f2_dc", self.dc_sums)
-            self.icmp(i("driven"), "NE", 0, stage, lambda: self.icmp(i("body"), "EQ", TINE, stage))
+
+            def ceiled():                      # live._fed_block: a driven note's ceiling (M.CEIL)
+                self.set(c("lvh"), mx(c("fb_lv") * c("out_mul"), c("lvh") * k(M.CEIL_FALL)))
+                self.set(c("s"), c("out_mul"))
+                self.set(c("y"), c("lvh") - k(M.CEIL))
+                self.cmp(c("y"), "GT", z, lambda: self.set(
+                    c("s"), c("out_mul") * ((k(M.CEIL) + c("y") * recip(k(1.0) + k(M.CEIL_K) * c("y"))) * recip(c("lvh")))))
+                self.set(c("og_d"), (c("s") - c("og")) * k(M.CEIL_EASE / BLOCK))
+                stage()
+            self.fz(c("og_d"))
+            self.icmp(i("driven"), "NE", 0, ceiled, lambda: self.icmp(i("body"), "EQ", TINE, stage))
         self.icmp(i("fed"), "NE", 0, fed, lambda: self.icmp(
-            i("body"), "EQ", TINE, lambda: (self.pickup_sums(), self.rt("f2_dc", self.dc_sums)), self.clamp_sums))
+            i("body"), "EQ", TINE, lambda: (self.pickup_sums(), self.fz(c("og_d")), self.rt("f2_dc", self.dc_sums)), self.clamp_sums))
         self.cmp(q("BUZZ"), "GT", z, self.buzz_sums)
         self.cmp(q("CLIK"), "GT", z, lambda: self.icmp(i("t"), "LT", 96, lambda: each(timed(click))))
         self.cmp(q("TREM"), "GT", z, lambda: self.icmp(i("body"), "EQ", BAR, self.trem_sums))
@@ -1495,9 +1507,10 @@ class V2(FP_.Gen):
         self._pass(one)
 
     def dc_sums(self) -> None:
-        """live._post's first stage: y x out_mul, then without its DC"""
+        """live._post's first stage: y x the gain out (og, og_d a sample), then without its DC"""
         p, C = self.p, self.L.C
-        p.ld(1, C["out_mul"])
+        p.ld(1, C["og"])
+        p.ld(7, C["og_d"])
         p.ld(2, C["dc_x"])
         p.ld(3, C["dc_y"])
         p.fconst(4, float(LV.DC_R))
@@ -1506,6 +1519,7 @@ class V2(FP_.Gen):
         def one():
             p.ldpost(0, 1)
             p.fop(0, 0, "*", 1)
+            p.fop(1, 1, "+", 7)
             p.fop(6, 0, "-", 2)
             p.fpass(2, 0)
             p.fop(3, 4, "*", 3)
@@ -1514,6 +1528,7 @@ class V2(FP_.Gen):
             p.fop(3, 3, "-", 5)
             p.stpost(2, 3)
         self._pass(one)
+        p.st(C["og"], 1)
         p.st(C["dc_x"], 2)
         p.st(C["dc_y"], 3)
 

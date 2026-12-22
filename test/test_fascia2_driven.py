@@ -104,3 +104,12 @@ def test_a_tube_feeds_back_at_its_note(cls, fdbk):
 def test_that_check_sees_the_upright_feedback(fdbk):
     periodic, fundamental = fed_back_tube(Upright, fdbk)
     assert periodic < 0.95 or fundamental < 0.1, (periodic, fundamental)
+
+
+@pytest.mark.parametrize("body", M.BODIES)
+def test_a_hard_bow_stays_near_full_scale(body):
+    """2026-12-22: the bow at full speed, CHAR 0, every material: under 1.25 of full scale (6 before model.CEIL), and still loud"""
+    for matl in (0, 32, 64, 127):
+        for note in (45, 60, 72):
+            y = np.asarray(M.Voice(dict(EXCT=3, BODY=M.BODIES.index(body), CHAR=0, PRES=127, SPED=127, MATL=matl), note, 0.8).render(0.6, gate=1.0), float)
+            assert 0.2 < abs(y[14400:]).max() < 1.25, (matl, note)
