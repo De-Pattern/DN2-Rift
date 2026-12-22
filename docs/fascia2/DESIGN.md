@@ -219,20 +219,26 @@ runner's memory clock (instructions + 0.9 x (4 L2 + 10 DDR)), the note-on with i
 
 | body | struck | every colour on | FDBK (plucked) | BOW | BLOW |
 |---|---|---|---|---|---|
-| BAR | 14,043 / 4,823 | 25,435 / 15,621 | 17,565 / 13,588 | 19,809 / 15,178 | 18,175 / 13,556 |
-| TINE | 10,914 / 4,687 | 19,560 / 12,751 | 14,462 / 13,197 | 15,918 / 14,216 | 14,285 / 12,588 |
-| STRING | 12,827 / 6,393 | 21,142 / 15,446 | 18,756 / 18,094 | 19,007 / 20,261 | 17,374 / 18,629 |
-| TUBE | 10,719 / 4,447 | 19,054 / 13,552 | 14,306 / 13,803 | 14,301 / 13,493 | 12,700 / 11,893 |
-| MODAL | 17,052 / 5,771 | 26,082 / 14,055 | 21,292 / 15,588 | 24,055 / 17,442 | 22,414 / 15,822 |
-| COUPLED | 29,334 / 19,134 | 38,607 / 25,923 | 30,148 / 22,624 | 32,327 / 24,234 | 30,690 / 22,600 |
+| BAR | 12,585 / 3,392 | 23,977 / 14,190 | 15,244 / 11,294 | 17,488 / 12,884 | 16,718 / 12,126 |
+| TINE | 9,456 / 3,256 | 18,102 / 11,320 | 12,141 / 10,903 | 13,597 / 11,922 | 12,828 / 11,158 |
+| STRING | 11,369 / 4,962 | 19,684 / 14,015 | 12,897 / 12,264 | 13,116 / 13,790 | 12,347 / 13,022 |
+| TUBE | 9,261 / 3,016 | 17,596 / 12,121 | 10,220 / 9,745 | 10,215 / 9,435 | 9,478 / 8,699 |
+| MODAL | 15,594 / 4,340 | 24,624 / 12,624 | 18,971 / 13,294 | 21,734 / 15,148 | 20,957 / 14,392 |
+| COUPLED | 26,149 / 15,966 | 35,422 / 22,763 | 26,099 / 18,602 | 28,278 / 20,214 | 27,505 / 19,444 |
 
 Not in these: the copy of the voice's state between L2 and L1 each block (roughly 1,000 to 2,000), and instruction fetches
 from L2. FASCIA 1's bell on the same model of memory, whole: 102,884 (docs/dsp-cost.md). Against the targets: every note-on
-is under 40,000 and most under 30,000. Held, a struck note is under 7,000 (COUPLED 19,000), but BOW, BLOW and FDBK are over
-12,000 on every body but a blown TUBE. (`bench.Dsp.cycles`, the run mode's own estimate, is up to a third too low: it does
+is under 40,000 and only COUPLED with every colour on over 30,000. Held, a struck note is 3,000 to 5,000. Still over 12,000
+held: BOW and BLOW on BAR, STRING and MODAL, FDBK on STRING and MODAL, every colour on BAR, STRING, TUBE and MODAL, and
+COUPLED always.
+(`bench.Dsp.cycles`, the run mode's own estimate, is up to a third too low: it does
 not count every instruction the text runs. Compare changes with it; quote the emulator.)
 
-Code: 3,231 instructions, **15,086 bytes** assembled, inside the 18 KB planned.
+Code: 3,307 instructions, **15,348 bytes** assembled, inside the 18 KB planned.
+
+The saturator (CHAR, FDBK, COUP, what the bow hears) is `live.soft`, a polynomial with a clamp in tanh's place: at most 1.1 %
+from it, its audible harmonics within about 2 dB, 16 instructions for 46. A fed-back line runs one sample at a time with its
+words at their own addresses (`V2.fed.line`), held inside the line once a block.
 
 Tried and declined: the return path of FDBK and COUPLED one block long (0.67 ms), so that both could use the block kernels.
 The feedback then settles on a partial two octaves up, or flat of the note (BAR at note 60: 4.0 f0; at note 40: 0.95 f0).

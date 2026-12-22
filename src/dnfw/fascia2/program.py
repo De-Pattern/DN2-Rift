@@ -19,7 +19,7 @@ import numpy as np
 
 from ..fascia import live as L1
 from ..fascia import program as FP_
-from ..fascia.program import E, Kc, Mv, ab, cosp, exp2, fi, frac, mn, mx, recip, rsqrt, sin_t, sinp, tanh
+from ..fascia.program import E, Fn, Kc, Mv, ab, cosp, exp2, fi, frac, mn, mx, recip, rsqrt, sin_t, sinp
 from ..perc.dsl import Prog, bits
 from . import live as LV
 from . import model as M
@@ -167,13 +167,39 @@ STATE = ("t", "released", "done", "quiet", "exct", "body", "rng", "nm", "amp", "
          "fb", "fb2", "fbh", "c1", "c1h", "c2", "c2h", "bvel", "mvel", "bx1", "bx2", "bow_d", "out_mul",
          *[g + x for g in "gh" for x in GUIDE])
 WORK = ("note", "semis", "matl", "f0", "dec_inv", "hard", "damp", "pos", "m", "ta", "tc", "tn", "cnt", "ip1", "mp", "f", "ti",
-        "am", "h", "s", "c", "r", "x", "y", "tanh_x", "tanh_n", "y2", "sn", "loud", "e3", "cl", "mul", "nz", "jp", "tt", "dec", "hz", "per", "ln", "left", "seg",
-        "lnw", "lna", "lni", "lno", "mb", "fb0", "fed", "bowed", "pc", "ps", "mn", "top", "lo", "vb", "bw_a", "bw_g", "pb", "vv",
+        "am", "h", "s", "c", "r", "x", "y", "y2", "sn", "loud", "e3", "cl", "mul", "nz", "jp", "tt", "dec", "hz", "per", "ln", "left", "seg",
+        "lnw", "lna", "lni", "lno", "gat", "hat", "mb", "fb0", "fed", "bowed", "pc", "ps", "mn", "top", "lo", "vb", "bw_a", "bw_g", "pb", "vv",
         "fb_in", "fb_out", "cg", "cs", "gx", "gy", "reed", "air")
 
 
 def k(x) -> Kc:
     return Kc(float(F(x)))
+
+
+def _soft(g) -> None:
+    """live.soft: F15 to F15, with F12..F14"""
+    p = g.p
+
+    def body():
+        p.fconst(12, -float(LV.SOFT_TOP))
+        p.fop(15, 15, "MAX", 12)
+        p.fconst(12, float(LV.SOFT_TOP))
+        p.fop(15, 15, "MIN", 12)
+        p.fop(14, 15, "*", 15)
+        p.fconst(13, float(LV.SOFT_C[3]))
+        for x in LV.SOFT_C[2::-1]:
+            p.fop(13, 13, "*", 14)
+            p.fconst(12, float(x))
+            p.fop(13, 13, "+", 12)
+        p.fop(15, 15, "*", 13)
+    FP_._leaf(p, "f2soft", body)
+
+
+FP_.LEAF["f2soft"] = _soft
+
+
+def soft(x) -> E:
+    return Fn("f2soft", x)
 
 
 def tables_bytes() -> bytes:
@@ -315,7 +341,7 @@ class V2(FP_.Gen):
         self.cmp(q("ATK"), "GT", k(0.0), lambda: self.fz(c("amp")))
         self.set(c("char_g"), k(1.0) + k(8.0) * (q("CHAR") * q("CHAR")))
         self.set(c("char_n"), k(1.0))
-        self.cmp(q("CHAR"), "GT", k(0.0), lambda: self.set(c("char_n"), recip(tanh(c("char_g")))))
+        self.cmp(q("CHAR"), "GT", k(0.0), lambda: self.set(c("char_n"), recip(soft(c("char_g")))))
         self.set(c("out_g"), q("LEV") * k(0.5 / 0.787))
         self.set(c("fold_s"), (k(1.0) + k(6.0) * q("FOLD")) * k(0.25))
         self.set(c("bark"), k(2.0) * q("POS") + k(0.2))
@@ -580,15 +606,15 @@ class V2(FP_.Gen):
             p.iop(12, 11, "+", 12)
         p.seti(4, 12)
 
-    def step(self, idx: str, n: str, lap: str) -> None:
-        """IDX one on; at N back to 0, LAP set"""
+    def step(self, idx: str, n: str, lap: str, on: int = 1) -> None:
+        """IDX one on; at N back to 0, LAP set to ON"""
         p, C = self.p, self.L.C
         p.ld(13, C[idx])
         p.iconst(12, 1)
         p.iop(13, 12, "+", 13)
         p.st(C[idx], 13)
         p.ld(12, C[n])
-        p.if_(13, "EQ", 12, lambda: (self.iset(self.i(idx), 0), self.iset(self.i(lap), 1)), kind="i")
+        p.if_(13, "EQ", 12, lambda: (self.iset(self.i(idx), 0), self.iset(self.i(lap), on)), kind="i")
 
     def comb(self) -> None:
         """x less the exciter PN samples ago"""
@@ -601,6 +627,25 @@ class V2(FP_.Gen):
         self.set(c("x"), c("x") - c("ln"))
         self.step("pi", "pn", "plap")
 
+    def held_line(self) -> None:
+        """the line's words at I3: R13 its length, R12 its place"""
+        p = self.p
+        # the length held to 2..GUIDE_MAX and the place to 0..length - 1 whatever the words say: a bad one must neither
+        # lock the DSP nor write outside the line
+        p.ldi(13, G_N, 3)
+        p.iconst(8, 2)
+        p.iop(13, 13, "MAX", 8)
+        p.iconst(8, LV.GUIDE_MAX)
+        p.iop(13, 13, "MIN", 8)
+        p.sti(G_N, 3, 13)
+        p.ldi(12, G_I, 3)
+        p.iconst(8, 0)
+        p.iop(12, 12, "MAX", 8)
+        p.iconst(8, 1)
+        p.iop(8, 13, "-", 8)
+        p.iop(12, 12, "MIN", 8)
+        p.sti(G_I, 3, 12)
+
     def guide_run(self) -> None:
         """live.Guide.tick over the block, in registers: the words at `lnw`, its line at `line` + `lna` bytes, the input at
         `lni`, the line's end to `lno` (which may be the input), `left` samples. In runs that stop at the line's end, so the loop has no
@@ -610,21 +655,7 @@ class V2(FP_.Gen):
         def run():
             p.ld(12, C["lnw"])
             p.seti(3, 12)
-            # the length held to 2..GUIDE_MAX and the place to 0..length - 1 whatever the words say: a bad one must neither
-            # lock the DSP nor write outside the line
-            p.ldi(13, G_N, 3)
-            p.iconst(8, 2)
-            p.iop(13, 13, "MAX", 8)
-            p.iconst(8, LV.GUIDE_MAX)
-            p.iop(13, 13, "MIN", 8)
-            p.sti(G_N, 3, 13)
-            p.ldi(12, G_I, 3)
-            p.iconst(8, 0)
-            p.iop(12, 12, "MAX", 8)
-            p.iconst(8, 1)
-            p.iop(8, 13, "-", 8)
-            p.iop(12, 12, "MIN", 8)
-            p.sti(G_I, 3, 12)
+            self.held_line()
             p.iop(8, 13, "-", 12)
             p.ld(9, C["left"])
             p.iop(8, 8, "MIN", 9)
@@ -864,7 +895,7 @@ class V2(FP_.Gen):
             self.set(c("fbh"), k(M.FB_R) * ((c("fbh") + c("fb")) - c("fb2")))
             self.flush("fbh")
             self.set(c("fb2"), c("fb"))
-            self.set(c("x"), c("x") + tanh(c("fbh") * c("fb_in")) * c("fb_out"))
+            self.set(c("x"), c("x") + soft(c("fbh") * c("fb_in")) * c("fb_out"))
 
         def unless_released(then):
             return lambda: self.icmp(i("released"), "EQ", 0, then)
@@ -971,7 +1002,7 @@ class V2(FP_.Gen):
                 p.st(C["mvel"], 10)
 
         def modal():
-            self.icmp(i("body"), "EQ", COUPLED, lambda: self.set(c("x"), c("x") + c("cg") * tanh(c("c2h"))))
+            self.icmp(i("body"), "EQ", COUPLED, lambda: self.set(c("x"), c("x") + c("cg") * soft(c("c2h"))))
             self.set(c("gx"), c("x"))
 
             def rate():
@@ -988,7 +1019,7 @@ class V2(FP_.Gen):
                 self.set(c("c1h"), k(M.FB_R) * ((c("c1h") + c("ln")) - c("c1")))
                 self.flush("c1h")
                 self.set(c("c1"), c("ln"))
-                self.set(c("gx"), c("cg") * tanh(c("c1h")))
+                self.set(c("gx"), c("cg") * soft(c("c1h")))
                 self.word_is("pc", CF2)
                 self.word_is("ps", YS2)
                 tick()
@@ -1004,49 +1035,90 @@ class V2(FP_.Gen):
             self.fz(c("mvel"))
 
             def at_it():
-                p.ld(8, C["sn"])
-                p.ld(9, C["gn"])
-                p.ifz(8, "LT", lambda: p.iop(8, 8, "+", 9))
-                p.iconst(9, 0)                                      # (inside the line whatever the words say)
-                p.iop(8, 8, "MAX", 9)
-                p.iconst(9, LV.GUIDE_MAX - 1)
-                p.iop(8, 8, "MIN", 9)
-                p.st(C["sn"], 8)
-                p.ld(8, C["gi"])
-                p.iconst(9, 0)
-                p.iop(8, 8, "MAX", 9)
-                p.iconst(9, LV.GUIDE_MAX - 1)
-                p.iop(8, 8, "MIN", 9)
-                p.st(C["seg"], 8)
-                self.on_word(0, "seg")
+                p.ld(12, C["gat"])
+                p.ld(9, C["gi"])
+                p.lsh(9, 9, 2)
+                p.iop(9, 9, "+", 12)
+                p.seti(4, 9)
                 p.ldi(0, 0, 4)
-                p.ld(1, C["glap"])
-                p.iop(0, 0, "AND", 1)
+                p.ld(9, C["glap"])
+                p.iop(0, 0, "AND", 9)
+                p.ifz(8, "LT", lambda: (p.ld(9, C["gn"]), p.iop(8, 8, "+", 9)))
+                p.lsh(8, 8, 2)
+                p.iop(8, 8, "+", 12)
+                p.seti(4, 8)
+                p.ldi(1, 0, 4)
+                p.fop(0, 0, "-", 1)
                 p.st(C["mvel"], 0)
-                self.on_word(0, "sn")
-                p.ldi(0, 0, 4)
-                p.st(C["s"], 0)
-                self.set(c("mvel"), c("mvel") - c("s"))
-                self.ev(mn(mx(c("s") - c("x"), k(-float(SAT))), k(float(SAT))), 0)
-                p.sti(0, 4, 0)
+                p.ld(2, C["x"])
+                p.fop(1, 1, "-", 2)
+                p.fconst(2, -float(SAT))
+                p.fop(1, 1, "MAX", 2)
+                p.fconst(2, float(SAT))
+                p.fop(1, 1, "MIN", 2)
+                p.sti(0, 4, 1)
             p.ld(8, C["gi"])
             p.ld(9, C["bow_d"])
             p.iop(8, 8, "-", 9)
-            p.st(C["sn"], 8)
-            p.ifz(8, "GE", at_it, lambda: self.icmp(i("glap"), "NE", 0, at_it))
+            p.ld(9, C["glap"])
+            p.ifz(8, "GE", at_it, lambda: p.ifz(9, "NE", at_it))
 
-        def line(g, at, x, y):
-            for word, v in (("lnw", C[g + "n"]), ("lna", at), ("lni", C[x]), ("lno", C[y]), ("left", 1)):
-                self.word_is(word, v)
-            self.rt("f2_line", self.guide_run)
+        def line(g, x, y):
+            """live.Guide.tick, one sample, the words at their own addresses (held inside the line since the block's start)"""
+            W = lambda w_: C[g + w_]
+            p.ld(8, W("i"))
+            p.lsh(9, 8, 2)
+            p.ld(12, C[g + "at"])
+            p.iop(12, 12, "+", 9)
+            p.seti(4, 12)
+            p.ldi(15, 0, 4)
+            p.ld(9, W("lap"))
+            p.iop(15, 15, "AND", 9)
+            p.st(C[y], 15)
+            p.fconst(4, float(LV.FLQ))
+            p.ld(7, W("lp"))
+            p.ld(1, W("loss"))
+            p.fop(14, 7, "*", 1)                             # the last lp x loss
+            p.fop(13, 15, "-", 7)
+            p.ld(0, W("bright"))
+            p.fop(13, 0, "*", 13)
+            p.fop(13, 7, "+", 13)
+            p.fop(13, 13, "+", 4)
+            p.fop(7, 13, "-", 4)
+            p.st(W("lp"), 7)
+            p.fop(13, 7, "*", 1)
+            p.ld(8, W("apy"))
+            p.fop(13, 13, "-", 8)
+            p.ld(2, W("ap"))
+            p.fop(13, 2, "*", 13)
+            p.fop(13, 13, "+", 14)
+            p.fop(13, 13, "+", 4)
+            p.fop(13, 13, "-", 4)
+            p.st(W("apy"), 13)
+            p.ld(12, W("sy"))
+            p.fop(14, 13, "-", 12)
+            p.ld(3, W("st"))
+            p.fop(14, 3, "*", 14)
+            p.fop(14, 14, "+", 8)
+            p.fop(14, 14, "+", 4)
+            p.fop(12, 14, "-", 4)
+            p.st(W("sy"), 12)
+            p.ld(14, C[x])
+            p.fop(14, 12, "+", 14)
+            p.fconst(5, -float(SAT))
+            p.fop(14, 14, "MAX", 5)
+            p.fconst(6, float(SAT))
+            p.fop(14, 14, "MIN", 6)
+            p.sti(0, 4, 14)
+            self.step(g + "i", g + "n", g + "lap", -1)
 
         def guide():
             self.icmp(i("driven"), "NE", 0, lambda: self.icmp(i("body"), "EQ", STRING, lambda: self.rt("f2_tap", tap)))
-            line("g", 0, "x", "ln")
+            line("g", "x", "ln")
 
             def second():
                 self.set(c("gx"), k(0.05) * c("ln"))
-                line("h", LINE2, "gx", "gy")
+                line("h", "gx", "gy")
                 self.set(c("ln"), c("ln") + c("cs") * c("gy"))
             self.icmp(i("sym"), "NE", 0, second)
 
@@ -1054,7 +1126,7 @@ class V2(FP_.Gen):
             self.set(c("s"), c("mvel"))
             self.icmp(i("body"), "EQ", TUBE, lambda: self.icmp(
                 i("exct"), "EQ", BLOW, lambda: self.set(c("s"), c("glp") * k(M.TUBE_K)), lambda: self.set(c("s"), c("ln") * k(M.TUBE_K))))
-            self.icmp(i("exct"), "EQ", BLOW, lambda: self.set(c("bvel"), c("s")), lambda: self.set(c("bvel"), tanh(c("s")) * k(0.5)))
+            self.icmp(i("exct"), "EQ", BLOW, lambda: self.set(c("bvel"), c("s")), lambda: self.set(c("bvel"), soft(c("s")) * k(0.5)))
 
         def one():
             self.rt("f2_x1", self.exciter)
@@ -1068,6 +1140,26 @@ class V2(FP_.Gen):
             p.iop(13, 12, "+", 13)
             p.st(C["tt"], 13)
 
+        def lines():
+            for g, at in (("g", 0), ("h", LINE2)):
+                def one_line():
+                    self.point(3, C[g + "n"])
+                    self.held_line()
+                    p.ld(12, C["line"])
+                    p.iconst(8, at)
+                    p.iop(12, 12, "+", 8)
+                    p.st(C[g + "at"], 12)
+                if g == "g":
+                    one_line()
+                else:
+                    self.icmp(i("sym"), "NE", 0, one_line)
+            p.ld(8, C["bow_d"])
+            p.iconst(9, 0)
+            p.iop(8, 8, "MAX", 9)
+            p.ld(9, C["gn"])
+            p.iop(8, 8, "MIN", 9)
+            p.st(C["bow_d"], 8)
+
         def held():
             p.ld(0, C["nm"])
             p.iconst(1, 1)
@@ -1076,7 +1168,7 @@ class V2(FP_.Gen):
             p.iop(0, 0, "MIN", 1)
             p.st(C["mn"], 0)
             sets("f2_pack", pack)
-        self.icmp(i("nm"), "NE", 0, held)
+        self.icmp(i("nm"), "NE", 0, held, lines)
         self.samples(one)
         self.icmp(i("nm"), "NE", 0, lambda: sets("f2_unpack", unpack))
 
@@ -1180,7 +1272,7 @@ class V2(FP_.Gen):
         def follow():
             self.set(c("peak"), mx(ab(y), c("peak") * k(0.9995)))
         self.cmp(q("LPG"), "GT", z, lambda: each(lambda: (follow(), lpg())), self.follow_sums)
-        self.cmp(q("CHAR"), "GT", z, lambda: each(lambda: self.set(y, tanh(y * c("char_g")) * c("char_n"))))
+        self.cmp(q("CHAR"), "GT", z, self.soft_sums)
 
         def ramp(gate):
             def one():
@@ -1208,6 +1300,32 @@ class V2(FP_.Gen):
             p.ldpost(0, 1)
             p.fop(0, 0, "MAX", 1)
             p.fop(0, 0, "MIN", 2)
+            p.stpost(2, 0)
+        self._pass(one)
+
+    def soft_sums(self) -> None:
+        """CHAR: live.soft(y x char_g) x char_n"""
+        p, C = self.p, self.L.C
+        p.ld(1, C["char_g"])
+        p.ld(2, C["char_n"])
+        p.fconst(3, -float(LV.SOFT_TOP))
+        p.fconst(4, float(LV.SOFT_TOP))
+        for reg, x in zip((5, 6, 7, 8), LV.SOFT_C):
+            p.fconst(reg, float(x))
+
+        def one():
+            p.ldpost(0, 1)
+            p.fop(0, 0, "*", 1)
+            p.fop(0, 0, "MAX", 3)
+            p.fop(0, 0, "MIN", 4)
+            p.fop(12, 0, "*", 0)
+            p.fop(13, 8, "*", 12)
+            for reg in (7, 6, 5):
+                p.fop(13, 13, "+", reg)
+                if reg != 5:
+                    p.fop(13, 13, "*", 12)
+            p.fop(0, 0, "*", 13)
+            p.fop(0, 0, "*", 2)
             p.stpost(2, 0)
         self._pass(one)
 

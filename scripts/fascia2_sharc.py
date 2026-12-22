@@ -60,6 +60,7 @@ def main(argv=None) -> int:
     ap.add_argument("--blocks", type=int, default=8)
     ap.add_argument("--note", type=float, default=57.0)
     ap.add_argument("--object", type=pathlib.Path, help="write the assembled code here, or read it if it is there (parallel runs)")
+    ap.add_argument("--profile", action="store_true", help="the last held block's instructions, by routine")
     ap.add_argument("--break-it", action="store_true", help="the control: one coefficient off by a bit must be seen")
     a = ap.parse_args(argv)
     import json
@@ -72,7 +73,7 @@ def main(argv=None) -> int:
         with tempfile.TemporaryDirectory() as tmp:
             src, be, offs = R.resolve(src, dsp.FSC_SW, pathlib.Path(tmp))
         lab = {n: dsp.FSC_SW + offs[j] // 2 for n, j in R.labels(src).items() if j < len(offs)}
-        o = dict(code=be.hex(), n=len(offs), at={n: lab[n] for n in lab if n in ("wr_f2t_strike", "wr_f2t_strike_end", "wr_f2t_block", "wr_f2t_block_end")})
+        o = dict(code=be.hex(), n=len(offs), at=lab)
         assert g.L.end <= 0x2E7000, f"the words end at {g.L.end:#x}"
         if a.object:
             a.object.write_text(json.dumps(o))
@@ -124,7 +125,17 @@ def main(argv=None) -> int:
                 d.note_off()
                 m2.poke(r.state, L.C["released"], 1)
             d.block()
+            if a.profile:
+                fx.PCHIST = {}
             cost.append(go("block"))
+            if a.profile and b == a.blocks - 3:
+                import bisect
+                named = sorted((x, n) for n, x in at.items() if "_rt_" in n or "_block" in n or "_strike" in n or "_sub" in n)
+                xs, by = [x for x, _ in named], {}
+                for pc, k_ in fx.PCHIST.items():
+                    n = named[max(0, bisect.bisect_right(xs, pc) - 1)][1]
+                    by[n] = by.get(n, 0) + k_
+                print(f"  {name}: " + ", ".join(f"{n.replace('wr_f2t_', '')} {k_}" for n, k_ in sorted(by.items(), key=lambda z: -z[1])[:14]))
             words = [L.sums + 4 * j for j in range(LV.BLOCK)] + list(range(L.base, L.state_end, 4))
             for w in words:
                 x, y = m2.word(r.state, w), d.mem.get(w)

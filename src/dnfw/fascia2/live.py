@@ -79,6 +79,18 @@ def flq(x) -> np.float32:
     return (x + FLQ) - FLQ
 
 
+# the saturator: tanh to 1.1 % by a polynomial that ends flat at SOFT_TOP, no division (2026-12-21; tanh_r before it cost the
+# DSP 46 instructions a call, twice a sample in a bowed note)
+SOFT_TOP = F(2.6)
+SOFT_C = tuple(F(x) for x in (0.955463566, -0.214788297, 0.0302415669, -0.00162130379))
+
+
+def soft(x) -> np.float32:
+    x = min(max(x, -SOFT_TOP), SOFT_TOP)
+    x2 = x * x
+    return x * (((SOFT_C[3] * x2 + SOFT_C[2]) * x2 + SOFT_C[1]) * x2 + SOFT_C[0])
+
+
 def sat(x) -> np.float32:
     return SAT if x > SAT else (-SAT if x < -SAT else x)
 
@@ -240,7 +252,7 @@ class Voice:
         self.amp = F(0.0) if atk > F(0.0) else F(1.0)
         g = F(1.0) + F(8.0) * (k["CHAR"] * k["CHAR"])
         self.char_g = g
-        self.char_n = recip(tanh_r(g)) if k["CHAR"] > F(0.0) else F(1.0)
+        self.char_n = recip(soft(g)) if k["CHAR"] > F(0.0) else F(1.0)
         self.out_g = k["LEV"] * F(0.5 / 0.787)
         self.trem_ph = F(0.0)
         self.trem_inc = F(5.5 / RATE)
@@ -379,7 +391,7 @@ class Voice:
         if k["DUST"] > F(0.0) and not self.released and self.rng.u01() < k["DUST"] * k["DUST"] * F(0.004):
             x = x + v * (F(0.6) + F(0.4) * self.rng.bi())
         if k["FDBK"] > F(0.0):
-            x = x + tanh_r(self.fbh * (F(1.0) + F(30.0) * k["FDBK"])) * (F(-0.08 if self.body == "TUBE" else 0.08) * k["FDBK"])
+            x = x + soft(self.fbh * (F(1.0) + F(30.0) * k["FDBK"])) * (F(-0.08 if self.body == "TUBE" else 0.08) * k["FDBK"])
         return x
 
     def _mt(self, m, x):
@@ -399,10 +411,10 @@ class Voice:
             return self._mt(self.modes, x)
         if b == "COUPLED":
             c = k["COUP"] * F(0.05)
-            y1 = self._mt(self.modes, x + c * tanh_r(self.c2h))
+            y1 = self._mt(self.modes, x + c * soft(self.c2h))
             self.c1h = fl(F(M.FB_R) * (self.c1h + y1 - self.c1))
             self.c1 = y1
-            y2 = self.modes2.tick(c * tanh_r(self.c1h))
+            y2 = self.modes2.tick(c * soft(self.c1h))
             self.c2h = fl(F(M.FB_R) * (self.c2h + y2 - self.c2))
             self.c2 = y2
             return y1 + y2
@@ -443,7 +455,7 @@ class Voice:
                 w = (self.guide.lp if self.exct == "BLOW" else y) * F(M.TUBE_K)
             else:
                 w = self.guide.vel * F(M.WAVE_K)
-            self.body_vel = w if self.exct == "BLOW" else tanh_r(w) * F(0.5)     # (the reed bounds itself)
+            self.body_vel = w if self.exct == "BLOW" else soft(w) * F(0.5)     # (the reed bounds itself)
 
     def _post(self, y):
         k = self.k
@@ -468,7 +480,7 @@ class Voice:
             self.lpg = fl(self.lpg + min(c, F(1.0)) * (y - self.lpg))
             y = self.lpg * (F(1.0) - k["LPG"] + k["LPG"] * min(F(1.0), self.peak * F(4.0)))
         if k["CHAR"] > F(0.0):
-            y = tanh_r(y * self.char_g) * self.char_n
+            y = soft(y * self.char_g) * self.char_n
         if self.released:
             self.amp = fl(self.amp * self.rel)
         elif self.amp < F(1.0):
