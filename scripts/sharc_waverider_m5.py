@@ -7567,6 +7567,10 @@ def step_silt4(init, sound, machines) -> dict:
     from dnfw.perc import guard as G
     from dnfw.sampler import machines as SMg
     from dnfw.silt import bench as SIB
+    from dnfw.silt import machines as SIM
+    # (2026-12-22: SILT 2 sets a note up in a block of its own, silent, and the guard takes a chord of four in two a block: its
+    # later pair is heard on the strike's fourth block, 2.7 ms. A note refused for good, F48, is still never heard)
+    within = 3 if SIM.SILT_V1 else 4
     P, K, TAILP = 666_667, 1.3, 328_000
     sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
     sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
@@ -7610,7 +7614,7 @@ def step_silt4(init, sound, machines) -> dict:
         later = strikes[1:]
         # (REVIEW F54: a start is the track heard on a block of s+1..s+3 AND still heard 8 blocks on: the old note's
         # last block on the strike block itself is not a start)
-        started = {t: sum(1 for s_ in later if any(hs[t][s_ + 1:s_ + 4]) and hs[t][min(s_ + 8, nb - 1)]) for t in range(4)}
+        started = {t: sum(1 for s_ in later if any(hs[t][s_ + 1:s_ + 1 + within]) and hs[t][min(s_ + 8, nb - 1)]) for t in range(4)}
         cut25 = (kills[50] - kills[25]) if len(kills) > 50 else None
         out[key] = {"started_later_notes": started, "worst_end": worst, "kills_25_49": cut25,
                     "rows": {t: "".join("h" if x else "." for x in hs[t]) for t in range(4)}}
@@ -7619,7 +7623,7 @@ def step_silt4(init, sound, machines) -> dict:
             # (tracks 0 to 2 every note; track 3, walked last, at least 2 of 3: before SKEPT_HALF 0 of 3. Its note at block
             # 62 is still refused: a sounding SILT slot's strike is expected at its last cost x 1.25 (gbefore's grow), which
             # the kept half does not reach. Open, TAKEN-stability report 18)
-            checks[f"{key}: every track starts every later note within three blocks ({started})"] = all(v == len(later) for v in started.values())
+            checks[f"{key}: every track starts every later note within {within} blocks ({started})"] = all(v == len(later) for v in started.values())
         else:
             checks[f"{key}: the deadline cuts at most 2 of blocks 25 to 49 ({cut25})"] = cut25 is not None and cut25 <= 2
         print(f"    silt4 {key}: later notes started {started} of {len(later)}, kills 25..49 {cut25}, worst end {worst} (limit {P - TAILP})", flush=True)
