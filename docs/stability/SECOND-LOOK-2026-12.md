@@ -1,0 +1,43 @@
+# A second look, December 2026 (the owner's handoff of 2026-12-22 12:47; Claude Opus 5.6)
+
+One bounded pass over what was decided before. Every finding here is measured; what was not reached is said at the end.
+Status: **in progress** (items 1 and 6 first).
+
+## 1. The whole frame
+
+### What still drops notes with the four rewrites in
+
+`scripts/headroom_pattern.py`: eight RIFT tracks (2 FASCIA, 2 JUNCTION KICK, SILT, SPALL, STRATA, CONTOUR), the sixteenths at 120 BPM all struck on
+the same block, default sounds, the unit's clock and stock load (LSOAK_UNIT=1, K 1.28, ENTRY 150,000 to 185,000, TAIL 348,000), 1,000 blocks.
+"Old" is 0.62-t9's engines, "new" wip/c2 (FASCIA 2, SILT 2, slim STRATA, CYMBAL 2).
+
+| | old | new |
+|---|---|---|
+| voice-blocks left out | 2,741 | 1,843 |
+| voices ended by the deadline | 7 | 0 |
+| blocks past the line | 1 | 1 |
+| blocks with a voice left out | 789 | 240 |
+| FASCIA: skipped blocks, two tracks | 590 + 656 | 21 + 18 |
+| FASCIA: of a note's first 60 blocks, missing (median) | 59 | 2 |
+
+What is left is **notes that start late**, not notes that vanish. Blocks from the strike to the first one that sounds (0.67 ms each), new engines:
+FASCIA 0 to 1, SPALL 0 to 2, STRATA 0 to 3, CONTOUR 0 to 4, **SILT 7 and JUNCTION 7** (4.7 ms) on nearly every step.
+
+**What drops them is the margin, not the engines.** In the 240 blocks where a voice was left out, our part ended a median of **77,000 cycles before the
+line** (P - TAIL). The guard lets a strike in only under LIMIT, which stands P/8 (83,333 cycles) before that line. That margin was set for engines whose
+next block could cost three times their last. The rewritten ones cost the same on every block of a note.
+
+So the next gain is stage 2 of the budget (admission on a sum of known costs, against HARD), not a fifth rewrite. Replayed on this trace, its rule
+sounds 44 of the 48 strikes on their own block; today 11 of 48 are whole from their first block.
+
+### The table
+
+(to come: every engine and mode on one tree, struck and held at K 1.28, bytes, floor against measured cost)
+
+## 6. The gate
+
+**6.5 of a gate's hours were a queue.** The ColdFire emulator steps (23,334 s in 0.62-t9's log, the longest 1,759 s) ran one behind the other, on one core,
+while the DSP parts used eight of twenty. They share nothing: each is its own process with its own files. `ship_gate.py --emu-jobs` (six on the
+laptop, `5b8356c9`, first used by 0.62-t11's gate) runs them side by side. The steps, their checks and what counts as unchanged are the same; the gate checks
+first that no two steps write the same file, and a failure still stops everything (tried: 6 s). Five steps by hand: 489 s against 1,169 s.
+Expected: about an hour and a quarter of ColdFire steps. To be measured on t11's gate.
