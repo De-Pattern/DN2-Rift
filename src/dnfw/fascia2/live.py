@@ -63,6 +63,7 @@ def log2t(t) -> tuple:
 BAR_TUNED_L, BAR_FREE_L, VIBE_L = log2t(M.BAR_TUNED), log2t(M.BAR_FREE), log2t(M.VIBE)
 MATL_L = {m: log2t(r) for m, r in M._fascia1_sets().items()}
 IN_GAIN = {b: (F(a), F(p)) for b, (a, p) in M.IN_GAIN.items()}
+DUST_IN = {b: F(v) for b, v in M.DUST_IN.items()}
 DRIVEN_OUT = {b: F(v) for b, v in M.DRIVEN_OUT.items()}
 DRIVEN_OUT_BLOW = {b: F(v) for b, v in M.DRIVEN_OUT_BLOW.items()}
 
@@ -275,7 +276,12 @@ class Voice:
         self.out_mul = DRIVEN_OUT[self.body] if self.exct == "BOW" else \
             DRIVEN_OUT_BLOW[self.body] if self.exct == "BLOW" else F(1.0)
         # FDBK's push (model.py FB_TOP): into the body, whatever the exciter's gain in and the driven gain out
-        self.fb_g = FB_PUSH[self.body] * recip(self.in_gain * self.out_mul)
+        if self.guide is not None and self.exct in ("MALLET", "HAMMER"):
+            c = F(self.contact) * F(1.0 / M.LINE_CONTACT)
+            self.in_gain = self.in_gain * min(c * rsqrt(c), F(1.0))
+        io = recip(self.in_gain * self.out_mul)
+        self.fb_g = FB_PUSH[self.body] * io
+        self.dust_g = (self.vel * DUST_IN[self.body]) * io
         self.fb_lv = self.fb_out = F(0.0)
 
     # -- the bodies --------------------------------------------------------------------------------------------------
@@ -407,7 +413,7 @@ class Voice:
                 dp = pres - self.body_vel
                 x = dp * max(F(0.0), F(1.0) - F(0.9) * abs(dp)) * F(M.BLOW_X[self.body]) + k["AIR"] * F(0.1) * self.rng.bi() * pres
         if k["DUST"] > F(0.0) and not self.released and self.rng.u01() < k["DUST"] * k["DUST"] * F(0.004):
-            x = x + v * (F(0.6) + F(0.4) * self.rng.bi())
+            x = x + self.dust_g * (F(0.6) + F(0.4) * self.rng.bi())
         if k["FDBK"] > F(0.0):
             x = x + soft(self.fbh * (F(1.0) + F(30.0) * k["FDBK"])) * self.fb_out
         return x

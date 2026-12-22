@@ -292,6 +292,8 @@ CHAR is 20 by default, a soft limit at 0.59. With CHAR at 0 two faults showed (n
   At FDBK 127: 0.23 to 1.4.
 - Tests: `test_feedback_squeals_at_a_level` (every body and exciter, heard and bounded), `test_a_driven_coupled_holds_its_level`; both with CHAR at 0.
   **Judge levels with CHAR at 0.**
-- Open: a bowed MODAL or COUPLED on PLATE, low notes, sits at 1.2 to 1.4 without FDBK; the FASCIA 1 patches' conversion still runs struck STRING and
-  TUBE to 1.8 to 2.1 at the attack.
-
+- **DUST: 9 to 13 times full scale on STRING and TUBE, 4.3 on BAR.** A grain (one sample) went through the strike's gain. Now each body has its own
+  grain push (`DUST_IN`). **A hard mallet on a string: 1.9**, now 0.95: under 28 samples of contact it keeps the energy, not the area (`LINE_CONTACT`).
+  Test: `test_a_strike_and_dust_stay_near_full_scale`. An old project's FASCIA tracks (section 7: their words as they stand) were at 4.3 to 5.3 on six
+  of the 30 presets by the same faults.
+- Open: a bowed MODAL or COUPLED on PLATE, low notes, sits at 1.2 to 1.4 without FDBK; a pluck at HARD 127 on a high string peaks at 1.5.

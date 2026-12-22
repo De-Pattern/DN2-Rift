@@ -152,8 +152,9 @@ assert all(len(t) == NBAR for t in _BARS) and NBAR <= NMODES <= 2 * NCOUP and al
 TAB = {"BARS": 0, "MATL": 3 * NBAR}
 TAB["ROLL"] = TAB["MATL"] + NMAT * NMODES
 TAB["GAIN"] = TAB["ROLL"] + NMODES
-T_STRUCK, T_PLUCK, T_BOW, T_BLOW, T_P0, T_P1, T_REED, T_FB = range(8)      # GAIN's row for a body: into it struck and
-# plucked, out of it bowed and blown, the breath's pressure (base, PRES's share), the reed's push, the feedback's gain
+PRES_SHARE, = {v[1] for v in M.BLOW_P.values()}      # (every body's the same)
+T_STRUCK, T_PLUCK, T_BOW, T_BLOW, T_P0, T_DUST, T_REED, T_FB = range(8)      # GAIN's row for a body: into it struck and
+# plucked, out of it bowed and blown, the breath's pressure at rest, a DUST grain's push, the reed's push, the feedback's gain
 TAB["IVAL"] = TAB["GAIN"] + 8 * len(M.BODIES)
 TABLE_WORDS = TAB["IVAL"] + len(INTERVALS)
 
@@ -164,7 +165,7 @@ G_N, G_I, G_LAP, G_BRIGHT, G_LOSS, G_AP, G_ST, G_LP, G_APY, G_SY = range(len(GUI
 STATE = ("t", "released", "done", "quiet", "exct", "body", "rng", "nm", "amp", "atk", "rel", "contact", "rebound", "noise_n",
          "c_inc", "c_gain", "n_inv", "n_gain", "pick_k", "pick_lp", "in_gain", "bark", "char_g", "char_n", "out_g", "fold_s",
          "trem_ph", "wander", "dc_x", "dc_y", "peak", "lpg", "vel", "line", "sym", "pn", "pi", "plap", "xend", "driven",
-         "fb", "fb2", "fbh", "fb_g", "fb_lv", "g1", "g2", "bvel", "mvel", "bx1", "bx2", "bow_d", "out_mul",
+         "fb", "fb2", "fbh", "fb_g", "fb_lv", "dust_g", "g1", "g2", "bvel", "mvel", "bx1", "bx2", "bow_d", "out_mul",
          "light",                          # read by the strike alone (live.Voice's: fewer modes, one string), kept to be seen
          *[g + x for g in "gh" for x in GUIDE])
 WORK = ("note", "semis", "matl", "f0", "dec_inv", "hard", "damp", "pos", "m", "ta", "tc", "tn", "cnt", "ip1", "mp", "f", "ti",
@@ -207,7 +208,7 @@ def tables_bytes() -> bytes:
     v = [x for t in _BARS for x in t] + [x for m in M.MATERIALS for x in LV.MATL_L[m][:NMODES]]
     v += [recip_c(F(1.0) + F(0.15) * F(i)) for i in range(NMODES)]
     for b in M.BODIES:
-        v += [*LV.IN_GAIN[b], LV.DRIVEN_OUT[b], LV.DRIVEN_OUT_BLOW[b], *[F(x) for x in M.BLOW_P["TUBE" if b == "TUBE" else "REST"]],
+        v += [*LV.IN_GAIN[b], LV.DRIVEN_OUT[b], LV.DRIVEN_OUT_BLOW[b], F(M.BLOW_P["TUBE" if b == "TUBE" else "REST"][0]), LV.DUST_IN[b],
               F(M.BLOW_X[b]), LV.FB_PUSH[b]]
     v += [F(x / 12.0) for x in INTERVALS]
     assert len(v) == TABLE_WORDS
@@ -359,13 +360,22 @@ class V2(FP_.Gen):
         def into():
             self.icmp(i("exct"), "EQ", PLUCK, lambda: p.ldi(0, T_PLUCK, 3), lambda: p.ldi(0, T_STRUCK, 3))
             p.st(C["in_gain"], 0)
+
+            def short():                       # a hard strike on a line (M.LINE_CONTACT)
+                self.set(c("s"), fi(i("contact")) * k(1.0 / M.LINE_CONTACT))
+                self.set(c("in_gain"), c("in_gain") * mn(c("s") * rsqrt(c("s")), k(1.0)))
+            self.icmp(i("nm"), "EQ", 0, lambda: self.icmp(i("exct"), "LE", HAMMER, short))
         self.icmp(i("driven"), "NE", 0, out, into)
 
         # FDBK's push (live.Voice: fb_g)
         self.point(3, L.tables + 4 * TAB["GAIN"], "body", 32)
         p.ldi(0, T_FB, 3)
         p.st(C["y"], 0)
-        self.set(c("fb_g"), c("y") * recip(c("in_gain") * c("out_mul")))
+        p.ldi(0, T_DUST, 3)
+        p.st(C["x"], 0)
+        self.set(c("s"), recip(c("in_gain") * c("out_mul")))
+        self.set(c("fb_g"), c("y") * c("s"))
+        self.set(c("dust_g"), (c("vel") * c("x")) * c("s"))
         self.fz(c("fb_lv"))
 
     def sets(self) -> None:
@@ -893,7 +903,7 @@ class V2(FP_.Gen):
         def dust():
             def hit():
                 self.draw("nz")
-                self.set(c("x"), c("x") + c("vel") * (k(0.6) + k(0.4) * c("nz")))
+                self.set(c("x"), c("x") + c("dust_g") * (k(0.6) + k(0.4) * c("nz")))
             self.draw("nz", u01=True)
             self.cmp(c("nz"), "LT", (q("DUST") * q("DUST")) * k(0.004), hit)
 
@@ -943,10 +953,10 @@ class V2(FP_.Gen):
             self.set(c("x"), c("x") + soft(c("fbh") * c("fb_in")) * c("fb_out"))
         # the block's constants
         self.point(3, L.tables + 4 * TAB["GAIN"], "body", 32)
-        for word, w_ in (("s", T_P0), ("c", T_P1), ("reed", T_REED)):
+        for word, w_ in (("s", T_P0), ("reed", T_REED)):
             p.ldi(0, w_, 3)
             p.st(C[word], 0)
-        self.set(c("pb"), c("s") + c("c") * q("PRES"))
+        self.set(c("pb"), c("s") + k(PRES_SHARE) * q("PRES"))
         self.set(c("fb_out"), (c("fb_g") * q("FDBK")) * mx(k(0.0), k(1.0) - (c("fb_lv") * c("out_mul")) * k(1.0 / M.FB_TOP)))
         self.fz(c("fb_lv"))
         self.set(c("fb_in"), k(1.0) + k(30.0) * q("FDBK"))

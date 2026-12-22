@@ -46,6 +46,11 @@ MATERIALS = ("MEMB", "PLATE", "BELL", "CHIME", "GLASS")
 # exciter (BOW, BLOW: the loop's own gain left alone), so every pairing lands near a 0.5 peak (measured, CHAR 0)
 IN_GAIN = {"BAR": (1.35, 0.4), "TINE": (0.6, 0.5), "STRING": (22.0, 5.0), "TUBE": (22.0, 5.0),
            "MODAL": (0.34, 0.3), "COUPLED": (0.43, 0.31)}
+# a DUST grain's push into the body, whatever the exciter's gains (one sample, so a string has it as it is: through the strike's
+# gain it was 9 to 13 times full scale, 2026-12-21)
+DUST_IN = {"BAR": 0.4, "TINE": 0.6, "STRING": 2.0, "TUBE": 2.0, "MODAL": 0.2, "COUPLED": 0.26}
+# a contact shorter than this (samples) has the energy of a longer one in a string or tube, not its area: a hard strike was 1.9
+LINE_CONTACT = 28
 DRIVEN_OUT = {"BAR": 4.0, "TINE": 4.0, "STRING": 1.8, "TUBE": 0.7, "MODAL": 4.2, "COUPLED": 4.2}
 DRIVEN_OUT_BLOW = {"BAR": 0.7, "TINE": 1.0, "STRING": 0.55, "TUBE": 1.1, "MODAL": 0.75, "COUPLED": 0.75}
 
@@ -199,11 +204,11 @@ class Voice:
         # VARY: a per-note scatter of ratios and levels (deterministic by seed)
         self.vary = k["VARY"]
         self._build()
-        self.fb_g = self._fb_gain()
         # exciter state
         hard = k["HARD"] * (0.5 + 0.5 * k["VEL"] * self.vel + 0.5 * (1 - k["VEL"]))
         self.contact = int(RATE * (0.004 * (0.15 / 4.0) ** hard))   # felt 4 ms -> metal 0.15 ms
         self.contact = max(self.contact, 4)
+        self.fb_g = self._fb_gain()
         self.noise_n = int(RATE * (0.020 - 0.019 * k["HARD"]))
         self.pick_lp = 0.0
         self.fb = 0.0
@@ -310,6 +315,11 @@ class Voice:
         b, e = self.body, self.exct
         io = DRIVEN_OUT[b] if e == "BOW" else DRIVEN_OUT_BLOW[b] if e == "BLOW" else IN_GAIN[b][1 if e == "PLUCK" else 0]
         self.fb_out = self.fb_lv = 0.0
+        self.in_gain = IN_GAIN[b][1 if e == "PLUCK" else 0]
+        if self.guide is not None and e in ("MALLET", "HAMMER"):
+            self.in_gain *= min(1.0, math.sqrt(self.contact / LINE_CONTACT))
+            io = self.in_gain
+        self.dust_g = self.vel * DUST_IN[b] / io
         return (FB_MODES if self.guide is None else FB_LINE) / io * (-1.0 if b == "TUBE" else 1.0)
 
     def _excite(self, body_v: float) -> float:
@@ -355,7 +365,7 @@ class Voice:
         elif e == "DUST":
             pass
         if k["DUST"] > 0 and not self.released and self.rng.random() < k["DUST"] ** 2 * 0.004:
-            x += v * self.rng.uniform(0.2, 1.0)
+            x += self.dust_g * self.rng.uniform(0.2, 1.0)
         if k["FDBK"] > 0:                                            # the feedback path: the squeals
             # (a TUBE's line turns the sign: fed back upright it starves its own note, and whistled near 20 kHz)
             x += math.tanh(self.fbh * (1 + 30 * k["FDBK"])) * self.fb_out
@@ -410,10 +420,8 @@ class Voice:
         if BLOW_LP and self.guide is not None:                       # the reed hears the bore after its loss (else it
             body = self.guide.lp                                     # sings at the top of the band)
         x = self._excite(math.tanh(2.0 * body) * 0.5)    # (the driven exciters see the body bounded: no runaway)
-        if self.exct in ("MALLET", "HAMMER", "DUST"):
-            x *= IN_GAIN[self.body][0]
-        elif self.exct == "PLUCK":
-            x *= IN_GAIN[self.body][1]
+        if self.exct not in ("BOW", "BLOW"):
+            x *= self.in_gain
         y = self._body(x)
         if self.exct not in ("BOW", "BLOW"):
             v = 0.0

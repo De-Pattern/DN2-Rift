@@ -76,3 +76,15 @@ def test_feedback_squeals_at_a_level(body, exct, dec):
     lv = [float(np.abs(v.block()).max()) for _ in range(800)]
     assert max(lv) < 2.5 and max(lv[-60:]) > 0.1, (max(lv), max(lv[-60:]))
 
+
+@pytest.mark.parametrize("exct,hard,dust", (("MALLET", 127, 0), ("HAMMER", 127, 0), ("PLUCK", 127, 0), ("DUST", 70, 127), ("MALLET", 100, 80), ("BOW", 70, 127)))
+@pytest.mark.parametrize("body", M.BODIES)
+def test_a_strike_and_dust_stay_near_full_scale(body, exct, hard, dust):
+    """CHAR at 0: a hard strike was 1.9 on a string, DUST 9 to 13 (2026-12-21)"""
+    for note in (40, 80):
+        q = dict(EXCT=M.EXCITERS.index(exct), BODY=M.BODIES.index(body), HARD=hard, DUST=dust, CHAR=0, DEC=60)
+        for cls in (L.Voice, M.Voice):
+            v = cls(q, note, 0.9)
+            y = np.concatenate([v.block() for _ in range(400)]) if cls is L.Voice else np.asarray(v.render(0.25))
+            assert 0.03 < np.abs(y).max() < 2.2, (cls, note, float(np.abs(y).max()))
+
