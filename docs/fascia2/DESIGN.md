@@ -313,7 +313,9 @@ CHAR is 20 by default, a soft limit at 0.59. With CHAR at 0 two faults showed (n
   high TUBE. Now a driven note has a ceiling (`model.CEIL`): its held peak over 1.0 (before LEV, which halves it) is folded under 1.625 by a gain that
   eases over some 5 ms. Under it nothing changes, to the bit. Worst at SPED 127: 1.0 or less from note 45 up on every body but MODAL and COUPLED's loudest
   material (1.07); notes 24 to 33 there 1.3 to 2.1. Test: `test_a_hard_bow_stays_near_full_scale`.
-- Open: a pluck at HARD 127 on a high string peaks at 1.5.
+- **Every note has that ceiling (the auditor's F113, same day).** A high STRING with COUP and DUST reached 91 before LEV, FDBK's corner 4.9; past 64 the walk's
+  sanitizer ends the voice. The block's own peak sets the gain, at once past 2.0. A note that never passes 1.0 keeps a gain of exactly 1: the same bits. The
+  auditor's sweeps after it: 324 corners at most 1.38 (1,637 at the audit), 300 random panels at most 3.03 (BUZZ and CLIK come after it).
 
 Bowed cycles, the emulated walk with one slot sounding (2026-12-22, `rprof`, the idle walk's 3,128 in them), strike / held: BAR 21,525 / 17,437; STRING
 15,272 / 16,138 (worst 16,785); MODAL 25,349 / 19,433; COUPLED 30,811 / 23,639. A struck BAR: 18,419 / 9,604.

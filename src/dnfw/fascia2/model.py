@@ -33,9 +33,11 @@ COUP_K, COUP_X = 0.7, 0.7
 # and none at FB_TOP: a squeal comes up in some 20 ms and stays there. A steady push of 0.08 rang a long body to 114 times full
 # scale (2026-12-21; CHAR's limit, 20 by default, hid it)
 FB_MODES, FB_LINE, FB_TOP = 0.005, 0.05, 0.8
-# a bowed or blown note's ceiling (2026-12-22): its level follows the bow's speed, the material and the note, to 6 times full scale (MODAL, CHAR 0).
+# a note's ceiling (2026-12-22): a bow's level follows its speed, the material and the note, to 6 times full scale (MODAL, CHAR 0), and FDBK, or DUST into a
+# high STRING with COUP (91), went further; past 64 the walk's sanitizer ends the voice. Every body but a struck TINE (its pickup is bounded).
 # Its peak (CEIL_FALL a block) over CEIL is folded under CEIL + 1 / CEIL_K, the gain eased CEIL_EASE of the way a block. Under CEIL: untouched
 CEIL, CEIL_K, CEIL_FALL, CEIL_EASE = 1.0, 1.6, 0.985, 0.15      # (before LEV, which halves it)
+CEIL_SNAP = 2.0                                       # a held peak past this: the gain falls at once
 
 
 def ceiling(lv: float) -> float:
@@ -429,7 +431,10 @@ class Voice:
             om = DRIVEN_OUT[self.body] if self.exct == "BOW" else DRIVEN_OUT_BLOW[self.body] if self.exct == "BLOW" else 1.0
             self.fb_out = self.fb_g * k["FDBK"] * max(0.0, 1.0 - self.fb_lv * om / FB_TOP)
             self.lvh = max(self.fb_lv * om, self.lvh * CEIL_FALL)
-            self.og_d = (om * ceiling(self.lvh) - self.og) * CEIL_EASE / BLOCK if self.exct in ("BOW", "BLOW") else 0.0
+            tg = om * ceiling(self.lvh) if self.exct in ("BOW", "BLOW") or self.body != "TINE" else 1.0
+            if self.lvh > CEIL_SNAP:
+                self.og = min(self.og, tg)
+            self.og_d = (tg - self.og) * CEIL_EASE / BLOCK
             self.fb_lv = 0.0
             self._retune_block()
         if self.t >= self.gate and not self.released:

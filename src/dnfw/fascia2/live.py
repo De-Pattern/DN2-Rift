@@ -474,13 +474,20 @@ class Voice:
             self.fb_lv = max(self.fb_lv, abs(y))
             ys.append(y)
         self.t = t0                                    # (_post counts it on)
-        if self.exct in ("BOW", "BLOW"):
-            self.lvh = max(self.fb_lv * self.out_mul, self.lvh * F(M.CEIL_FALL))
-            t, d = self.out_mul, self.lvh - F(M.CEIL)
-            if d > F(0.0):
-                t = t * ((F(M.CEIL) + d * recip(F(1.0) + F(M.CEIL_K) * d)) * recip(self.lvh))
-            self.og_d = (t - self.og) * F(M.CEIL_EASE / BLOCK)
+        self._ceiling()
         return np.array([self._post(y) for y in ys], F)
+
+    def _ceiling(self):
+        """the gain out over this block (model.CEIL), from its peak (fb_lv): out_mul, exactly, for a note that never passed CEIL"""
+        if self.body == "TINE" and self.exct not in ("BOW", "BLOW"):
+            return
+        self.lvh = max(self.fb_lv * self.out_mul, self.lvh * F(M.CEIL_FALL))
+        t, d = self.out_mul, self.lvh - F(M.CEIL)
+        if d > F(0.0):
+            t = t * ((F(M.CEIL) + d * recip(F(1.0) + F(M.CEIL_K) * d)) * recip(self.lvh))
+        if self.lvh > F(M.CEIL_SNAP):
+            self.og = min(self.og, t)
+        self.og_d = (t - self.og) * F(M.CEIL_EASE / BLOCK)
 
     def _heard(self, y):
         """what the driven exciters and the feedback hear of the body"""
@@ -541,8 +548,10 @@ class Voice:
                 y = self._body(xs[j])
             else:
                 y = self._shape(self.modes.ring() if silent else self.modes.tick(xs[j]))
-            out.append(self._post(sat(y)))
-        return np.array(out, F)
+            out.append(sat(y))
+        self.t, self.fb_lv = t0, max([abs(y) for y in out] + [F(0.0)])
+        self._ceiling()
+        return np.array([self._post(y) for y in out], F)
 
     def block(self) -> np.ndarray:
         if self.by_block:

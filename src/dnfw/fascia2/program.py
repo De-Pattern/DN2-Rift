@@ -1430,18 +1430,15 @@ class V2(FP_.Gen):
             def stage():
                 self.rt("f2_dc", self.dc_sums)
 
-            def ceiled():                      # live._fed_block: a driven note's ceiling (M.CEIL)
-                self.set(c("lvh"), mx(c("fb_lv") * c("out_mul"), c("lvh") * k(M.CEIL_FALL)))
-                self.set(c("s"), c("out_mul"))
-                self.set(c("y"), c("lvh") - k(M.CEIL))
-                self.cmp(c("y"), "GT", z, lambda: self.set(
-                    c("s"), c("out_mul") * ((k(M.CEIL) + c("y") * recip(k(1.0) + k(M.CEIL_K) * c("y"))) * recip(c("lvh")))))
-                self.set(c("og_d"), (c("s") - c("og")) * k(M.CEIL_EASE / BLOCK))
-                stage()
-            self.fz(c("og_d"))
-            self.icmp(i("driven"), "NE", 0, ceiled, lambda: self.icmp(i("body"), "EQ", TINE, stage))
+            self.icmp(i("driven"), "NE", 0, lambda: (self.rt("f2_ceil", self.ceiling), stage()),
+                      lambda: self.icmp(i("body"), "EQ", TINE, lambda: (self.fz(c("og_d")), stage()), under))
+
+        def under():                           # an undriven note under its ceiling: the gain is 1 and stays (no pass) until it goes over CEIL
+            self.rt("f2_ceil", self.ceiling)
+            self.icmp(i("og"), "NE", bits(1.0), self.gain_sums, lambda: self.icmp(i("og_d"), "NE", 0, self.gain_sums))
         self.icmp(i("fed"), "NE", 0, fed, lambda: self.icmp(
-            i("body"), "EQ", TINE, lambda: (self.pickup_sums(), self.fz(c("og_d")), self.rt("f2_dc", self.dc_sums)), self.clamp_sums))
+            i("body"), "EQ", TINE, lambda: (self.pickup_sums(), self.fz(c("og_d")), self.rt("f2_dc", self.dc_sums)),
+            lambda: (self.clamp_sums(), under())))
         self.cmp(q("BUZZ"), "GT", z, self.buzz_sums)
         self.cmp(q("CLIK"), "GT", z, lambda: self.icmp(i("t"), "LT", 96, lambda: each(timed(click))))
         self.cmp(q("TREM"), "GT", z, lambda: self.icmp(i("body"), "EQ", BAR, self.trem_sums))
@@ -1468,8 +1465,34 @@ class V2(FP_.Gen):
         p.seti(2, 0)
         p.loop_par(10, BLOCK, body, one=11)
 
+    def ceiling(self) -> None:
+        """live._ceiling: the gain out and its step, from the block's peak (fb_lv)"""
+        c = self.c
+        self.set(c("lvh"), mx(c("fb_lv") * c("out_mul"), c("lvh") * k(M.CEIL_FALL)))
+        self.set(c("s"), c("out_mul"))
+        self.set(c("y"), c("lvh") - k(M.CEIL))
+        self.cmp(c("y"), "GT", k(0.0), lambda: self.set(
+            c("s"), c("out_mul") * ((k(M.CEIL) + c("y") * recip(k(1.0) + k(M.CEIL_K) * c("y"))) * recip(c("lvh")))))
+        self.cmp(c("lvh"), "GT", k(M.CEIL_SNAP), lambda: self.cmp(c("s"), "LT", c("og"), lambda: self.set(c("og"), c("s"))))
+        self.set(c("og_d"), (c("s") - c("og")) * k(M.CEIL_EASE / BLOCK))
+
+    def gain_sums(self) -> None:
+        p, C = self.p, self.L.C
+        p.ld(1, C["og"])
+        p.ld(7, C["og_d"])
+
+        def one():
+            p.ldpost(0, 1)
+            p.fop(0, 0, "*", 1)
+            p.fop(1, 1, "+", 7)
+            p.stpost(2, 0)
+        self._pass(one)
+        p.st(C["og"], 1)
+
     def clamp_sums(self) -> None:
-        p = self.p
+        """live.sat, and the block's peak into fb_lv"""
+        p, C = self.p, self.L.C
+        p.fconst(3, 0.0)
         p.fconst(1, -float(SAT))
         p.fconst(2, float(SAT))
 
@@ -1477,8 +1500,11 @@ class V2(FP_.Gen):
             p.ldpost(0, 1)
             p.fop(0, 0, "MAX", 1)
             p.fop(0, 0, "MIN", 2)
+            p.fabs(4, 0)
+            p.fop(3, 3, "MAX", 4)
             p.stpost(2, 0)
         self._pass(one)
+        p.st(C["fb_lv"], 3)
 
     def soft_sums(self) -> None:
         """CHAR: live.soft(y x char_g) x char_n"""
