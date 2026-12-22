@@ -60,3 +60,21 @@ depends on a knob turned mid-hit, and no part is skipped by a knob, so the guard
 
 A saved CYMBAL loads as CYMBAL 2 (same type, same records); its controls mean the same named parts, so it will be
 the same kind of cymbal, not the same sound. `CYMBAL_V1` on puts the network back.
+
+## As built (2026-12-22, `a50e75c9` and after; not in a released build)
+
+`junction/cym2_live.py` is the reference, `junction/cym2_program.py` the DSP code, equal bit for bit (`test_cymbal2`). The switch is
+`junction.names.CYMBAL_V1` (False: this one).
+
+| cycles, over an idle slot (rprof) | CYMBAL 1 | CYMBAL 2 | target |
+|---|---|---|---|
+| the hit's block | 94,490 | 14,719 | 12,000: **not met** |
+| ringing | 64,972 | 10,900 falling to 9,051 | 8,000: **not met** |
+
+- **No LIGHT form.** At a sixth of the old cost it has not been needed.
+- The estimate above left out what every JUNCTION voice pays: its words copied to fast memory and back (a ringing cymbal copies only its own), the knobs, the mix.
+- **WARP** is a ring of squares (an XOR of two sign bits), not a phase modulation. **CHAOS**'s trigger picks one of two sets of increments. **LEAK 127** is
+  "the highs last as long as the lows" and **PROBE 100** "both bands", so JUNCTION's saved defaults mean the type's own sound.
+- **MORPH** chokes what still rings at a new hit. Page 3 and 4's others read "--".
+- **DEC works now.** CYMBAL 1 fell 20 dB in about 30 ms whatever DEC said, so an old track with DEC up rings much longer than it did.
+- Code: 1,612 bytes for the hit, about 1,700 for the block. The network's table for CYMBAL (2,324 bytes) no longer goes over the link.
