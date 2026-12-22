@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T18:24:37+00:00",
+ "updated": "2026-12-22T18:26:56+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t10, source 1f4c006).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 22,
    "total": 75,
    "frac": 0.293,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "FUNC + turn (ColdFire): FUNC + turn: PERC's first control keeps stock's octave jumps; other controls of",
@@ -15,7 +15,7 @@
     "recorder screen (ColdFire): FUNC+VOICE opens it, knob A moves SRC four detents a choice (3: none, 12: t",
     "stock questions and held keys (ColdFire): a stock question's YES is the question's; TRIG + YES is stock"
    ],
-   "log_written": "13:23"
+   "log_written": "13:26"
   }
  ]
 }
