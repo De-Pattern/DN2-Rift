@@ -168,7 +168,7 @@ STATE = ("t", "released", "done", "quiet", "exct", "body", "rng", "nm", "amp", "
          *[g + x for g in "gh" for x in GUIDE])
 WORK = ("note", "semis", "matl", "f0", "dec_inv", "hard", "damp", "pos", "m", "ta", "tc", "tn", "cnt", "ip1", "mp", "f", "ti",
         "am", "h", "s", "c", "r", "x", "y", "tanh_x", "tanh_n", "y2", "sn", "loud", "e3", "cl", "mul", "nz", "jp", "tt", "dec", "hz", "per", "ln", "left", "seg",
-        "lnw", "lna", "lni", "lno", "mb", "fb0", "fed", "pc", "ps", "mn", "top", "lo", "vb", "bw_a", "bw_g", "pb", "vv",
+        "lnw", "lna", "lni", "lno", "mb", "fb0", "fed", "bowed", "pc", "ps", "mn", "top", "lo", "vb", "bw_a", "bw_g", "pb", "vv",
         "fb_in", "fb_out", "cg", "cs", "gx", "gy", "reed", "air")
 
 
@@ -860,6 +860,12 @@ class V2(FP_.Gen):
             self.set(c("y"), c("s") - c("bvel"))
             self.set(c("x"), (c("y") * mx(k(0.0), k(1.0) - k(0.9) * ab(c("y")))) * c("reed") + (c("air") * c("nz")) * c("s"))
 
+        def feedback():
+            self.set(c("fbh"), k(M.FB_R) * ((c("fbh") + c("fb")) - c("fb2")))
+            self.flush("fbh")
+            self.set(c("fb2"), c("fb"))
+            self.set(c("x"), c("x") + tanh(c("fbh") * c("fb_in")) * c("fb_out"))
+
         def unless_released(then):
             return lambda: self.icmp(i("released"), "EQ", 0, then)
 
@@ -872,7 +878,7 @@ class V2(FP_.Gen):
                 i("exct"), "EQ", BOW, unless_released(bow), lambda: self.icmp(i("exct"), "EQ", BLOW, unless_released(blow)))))
         self.icmp(i("pn"), "NE", 0, self.comb)
         self.cmp(q("DUST"), "GT", k(0.0), lambda: self.icmp(i("released"), "EQ", 0, dust))
-        self.cmp(q("FDBK"), "GT", k(0.0), lambda: self.set(c("x"), c("x") + tanh(c("fbh") * c("fb_in")) * c("fb_out")))
+        self.cmp(q("FDBK"), "GT", k(0.0), feedback)
         self.set(c("x"), c("x") * c("in_gain"))
 
     # -- a body its exciter hears: live.Voice._fed_block -------------------------------------------------------------
@@ -903,13 +909,25 @@ class V2(FP_.Gen):
             p.seti(1, 12)
             p.ld(12, C["ps"])
             p.seti(2, 12)
-            for w_ in (A1, B, A2, LR):
+            for w_ in (A1, B, A2):
                 p.ldi(0, w_, 4)
                 p.stpost(1, 0)
+
+            def phi():
+                p.ldi(0, LR, 4)
+                p.stpost(1, 0)
+            self.icmp(i("bowed"), "NE", 0, phi)
             for w_ in (Y1, Y2):
                 p.ldi(0, w_, 4)
                 p.stpost(2, 0)
-            for word, n in (("pc", 16), ("ps", 8)):
+            p.ld(13, C["bowed"])
+            p.lsh(13, 13, 2)
+            p.iconst(12, 12)
+            p.iop(13, 13, "+", 12)
+            p.ld(12, C["pc"])
+            p.iop(13, 13, "+", 12)
+            p.st(C["pc"], 13)
+            for word, n in (("ps", 8),):
                 p.ld(13, C[word])
                 p.iconst(12, n)
                 p.iop(13, 12, "+", 13)
@@ -933,20 +951,24 @@ class V2(FP_.Gen):
             self.word_is("mb", L.modes)
             self.word_is("pc", L.cf)
             self.word_is("ps", L.ys)
+            p.ld(0, C["driven"])
+            p.st(C["bowed"], 0)
             run()
+            self.iset(i("bowed"), 0)
             self.icmp(i("body"), "EQ", COUPLED, lambda: (
                 self.word_is("mb", L.modes + 4 * MODE_WORDS * NCOUP), self.word_is("pc", CF2), self.word_is("ps", YS2), run()))
 
-        def kernel():
+        def kernel(bow):
             """x (bowed: its difference over two samples) through the set at pc, ps: ln, and bowed mvel"""
             for ireg, word in ((1, "pc"), (2, "ps"), (4, "ps")):
                 p.ld(12, C[word])
                 p.seti(ireg, 12)
             p.ld(7, C["gx"])
             p.ld(13, C["mn"])
-            sample_modes(p, None, True)
+            sample_modes(p, None, bow)
             p.st(C["ln"], 9)
-            p.st(C["mvel"], 10)
+            if bow:
+                p.st(C["mvel"], 10)
 
         def modal():
             self.icmp(i("body"), "EQ", COUPLED, lambda: self.set(c("x"), c("x") + c("cg") * tanh(c("c2h"))))
@@ -959,18 +981,17 @@ class V2(FP_.Gen):
             self.icmp(i("driven"), "NE", 0, rate)
             self.word_is("pc", L.cf)
             self.word_is("ps", L.ys)
-            self.rt("f2_ker", kernel)
+            tick = lambda: self.rt("f2_ker", lambda: kernel(False))
+            self.icmp(i("driven"), "NE", 0, lambda: self.rt("f2_kerb", lambda: kernel(True)), tick)
 
             def second():
                 self.set(c("c1h"), k(M.FB_R) * ((c("c1h") + c("ln")) - c("c1")))
                 self.flush("c1h")
                 self.set(c("c1"), c("ln"))
                 self.set(c("gx"), c("cg") * tanh(c("c1h")))
-                self.set(c("gy"), c("mvel"))
                 self.word_is("pc", CF2)
                 self.word_is("ps", YS2)
-                self.rt("f2_ker", kernel)
-                self.set(c("mvel"), c("gy"))
+                tick()
                 self.set(c("c2h"), k(M.FB_R) * ((c("c2h") + c("ln")) - c("c2")))
                 self.flush("c2h")
                 self.set(c("c2"), c("ln"))
@@ -1036,9 +1057,6 @@ class V2(FP_.Gen):
             self.icmp(i("exct"), "EQ", BLOW, lambda: self.set(c("bvel"), c("s")), lambda: self.set(c("bvel"), tanh(c("s")) * k(0.5)))
 
         def one():
-            self.set(c("fbh"), k(M.FB_R) * ((c("fbh") + c("fb")) - c("fb2")))
-            self.flush("fbh")
-            self.set(c("fb2"), c("fb"))
             self.rt("f2_x1", self.exciter)
             self.icmp(i("nm"), "NE", 0, modal, guide)
             self.set(c("ln"), mn(mx(c("ln"), k(-float(SAT))), k(float(SAT))))
@@ -1098,12 +1116,6 @@ class V2(FP_.Gen):
         p.ld(0, C["t"])
         p.st(C["tt"], 0)
 
-        def tine_dc():
-            self.set(c("dc_y"), (y - c("dc_x")) + Kc(float(LV.DC_R)) * c("dc_y"))
-            self.flush("dc_y")
-            self.set(c("dc_x"), y)
-            self.set(y, c("dc_y"))
-
         def click():
             def on():
                 self.draw("nz")
@@ -1152,15 +1164,12 @@ class V2(FP_.Gen):
             return one
         z = k(0.0)
 
-        def clamp():
-            self.set(y, mn(mx(y, k(-float(SAT))), k(float(SAT))))
-        
         def fed():
             def stage():
-                each(lambda: (self.set(y, y * c("out_mul")), tine_dc()))
+                self.rt("f2_dc", self.dc_sums)
             self.icmp(i("driven"), "NE", 0, stage, lambda: self.icmp(i("body"), "EQ", TINE, stage))
         self.icmp(i("fed"), "NE", 0, fed, lambda: self.icmp(
-            i("body"), "EQ", TINE, lambda: each(lambda: (self.pickup(), clamp(), tine_dc())), self.clamp_sums))
+            i("body"), "EQ", TINE, lambda: (self.pickup_sums(), self.rt("f2_dc", self.dc_sums)), self.clamp_sums))
         self.cmp(q("BUZZ"), "GT", z, lambda: each(
             lambda: self.set(y, y + (q("BUZZ") * k(0.5)) * mx(z, y - k(0.05) * (k(1.0) - q("BUZZ"))))))
         self.cmp(q("CLIK"), "GT", z, lambda: self.icmp(i("t"), "LT", 96, lambda: each(timed(click))))
@@ -1199,6 +1208,51 @@ class V2(FP_.Gen):
             p.ldpost(0, 1)
             p.fop(0, 0, "MAX", 1)
             p.fop(0, 0, "MIN", 2)
+            p.stpost(2, 0)
+        self._pass(one)
+
+    def dc_sums(self) -> None:
+        """live._post's first stage: y x out_mul, then without its DC"""
+        p, C = self.p, self.L.C
+        p.ld(1, C["out_mul"])
+        p.ld(2, C["dc_x"])
+        p.ld(3, C["dc_y"])
+        p.fconst(4, float(LV.DC_R))
+        p.fconst(5, float(LV.FLQ))
+
+        def one():
+            p.ldpost(0, 1)
+            p.fop(0, 0, "*", 1)
+            p.fop(6, 0, "-", 2)
+            p.fpass(2, 0)
+            p.fop(3, 4, "*", 3)
+            p.fop(3, 6, "+", 3)
+            p.fop(3, 3, "+", 5)
+            p.fop(3, 3, "-", 5)
+            p.stpost(2, 3)
+        self._pass(one)
+        p.st(C["dc_x"], 2)
+        p.st(C["dc_y"], 3)
+
+    def pickup_sums(self) -> None:
+        """live._shape over the block (its result is under 8: live's sat after it does nothing)"""
+        p, C = self.p, self.L.C
+        assert 1.5 + 2.2 * 2.25 + 0.3 * 3.375 < float(SAT)
+        p.fconst(1, -1.5)
+        p.fconst(2, 1.5)
+        p.ld(3, C["bark"])
+        p.fconst(4, float(F(0.3)))
+
+        def one():
+            p.ldpost(0, 1)
+            p.fop(0, 0, "MAX", 1)
+            p.fop(0, 0, "MIN", 2)
+            p.fop(5, 0, "*", 0)
+            p.fop(6, 3, "*", 5)
+            p.fop(5, 5, "*", 0)
+            p.fop(5, 4, "*", 5)
+            p.fop(6, 0, "+", 6)
+            p.fop(0, 6, "-", 5)
             p.stpost(2, 0)
         self._pass(one)
 

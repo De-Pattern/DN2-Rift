@@ -449,7 +449,7 @@ class Voice:
         k = self.k
         y = y * self.out_mul
         if self.exct in ("BOW", "BLOW") or self.body == "TINE":
-            self.dc_y = fl(y - self.dc_x + DC_R * self.dc_y)
+            self.dc_y = flq(y - self.dc_x + DC_R * self.dc_y)
             self.dc_x = y
             y = self.dc_y
         if k["BUZZ"] > F(0.0):
