@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T15:54:30+00:00",
+ "updated": "2026-12-22T15:56:54+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t9, source 96f2eaf).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "KEYBOARD kept through grid recording (ColdFire): KEYBOARD on; RECORD (grid recording): off as stock; RE",
     "KEYBOARD HOLD: PTN + KEYBOARD, held notes, chords, release (ColdFire): PTN + KEYBOARD turns stock's sus"
    ],
-   "log_written": "10:53"
+   "log_written": "10:56"
   }
  ]
 }
