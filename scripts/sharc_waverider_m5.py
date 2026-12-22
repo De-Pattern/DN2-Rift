@@ -1229,6 +1229,10 @@ def main(argv=None):
 
     ok = bool(results) and all(r.get("ok") for r in results.values())
     report["steps"] = results
+    report["exact_notes"] = EXACT_NOTES
+    for k_, (calls, n_, loud) in EXACT_NOTES.items():
+        if not loud:
+            print(f"    exact-note: {k_}: {calls} comparison(s) of {n_} voice blocks, none audible")
     report["wavs"] = wavs
     report["wall_s"] = round(time.perf_counter() - t_start)
     report["result"] = "PASS" if ok else "FAIL"
@@ -2549,6 +2553,7 @@ def smp_exact(run) -> tuple[int, int, int]:
             n += 1
             o += v["out_mismatches"]
             st += v["state_mismatches"]
+    exact_note("smp", run["smp"], n)
     return n, o, st
 
 
@@ -4301,6 +4306,21 @@ def fsc_live(panel, notes: dict, blocks: int, slot: int, controls=None, offs=())
     return [np.asarray(x, np.float32) for x in out]
 
 
+EXACT_NOTES: dict = {}
+
+
+def exact_note(kind: str, blocks, n: int) -> None:
+    """2026-12-22 (DN2 mk2's warning: a voice that never ran counted as bit-exact): each comparison with a model, by the line that asked for it: how many
+    voices' blocks it compared and how many had a sample over 1e-5. main() lists those that compared nothing, or only silence"""
+    loud = sum(1 for blk in blocks for v in blk.values() if V.peak(v["out"]) > 1e-5)
+    f = sys._getframe(2)
+    k = f"{f.f_code.co_name}:{f.f_lineno} {kind}"
+    a = EXACT_NOTES.setdefault(k, [0, 0, 0])
+    a[0] += 1
+    a[1] += n
+    a[2] += loud
+
+
 def fsc_exact(rr) -> tuple[int, int, int]:
     """(blocks with FASCIA voices, output words differing from the model, state words differing)"""
     n = om = sm = 0
@@ -4309,6 +4329,7 @@ def fsc_exact(rr) -> tuple[int, int, int]:
             n += 1
             om += v["out_mismatches"]
             sm += v["state_mismatches"]
+    exact_note("fsc", rr.get("fsc", []), n)
     return n, om, sm
 
 
