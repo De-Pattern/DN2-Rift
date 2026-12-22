@@ -25,7 +25,9 @@ from . import model as M
 from . import program as SP
 from . import translate as TR
 
-FLOOR = 50_000                             # the guard's least time for a note-on (to be measured in the walk)
+# the guard's least time for a note, by the players it can have (2026-12-22, rprof NOHOOK, each at its heaviest, x 1.15): one line 31,778
+# cycles at its first block, two players 36,222, four (an ensemble on DEEP) 47,161. Nothing else moves it by more than 2,000
+FLOOR_SOLO, FLOOR_PAIR, FLOOR = 36_500, 41_700, 54_300
 MAGIC = 0x53495432                         # 'SIT2'
 SLOT = St().w("on", "pending", "fading", "magic", "off", "pnote", "pvel", "seed", "set", "dirty")
 assert [SLOT[x] for x in ("on", "pending", "fading")] == [FP_.VOICE[x] for x in ("on", "pending", "fading")]
@@ -65,6 +67,28 @@ def pool() -> dict:
     if _POOL is None:
         _POOL = TR.share(V.Voice(M.panel(), 60, 0.8))
     return _POOL
+
+
+def least(c: str, names) -> int:
+    """the first frame value (the word's high byte) whose option of choice C is one of NAMES: those are its last ones"""
+    n, top = len(M.CHOICES[c]), M1.SLOTS[c][3]
+    opt = [M.CHOICES[c][min((v if top == 127 else int(v * (127.0 / top) + 0.502)) * n >> 7, n - 1)] for v in range(top + 1)]
+    at = [v for v, o in enumerate(opt) if o in names]
+    assert at == list(range(at[0], top + 1)), (c, names)
+    return at[0]
+
+
+def guard_floor(p, t_word: int) -> None:
+    """guard.around's floor_code: R13 = the patch's floor, from slot t's frame words. Clobbers R0, R3, R5, R12, I1, I12"""
+    def from_(c, names, then, else_=None):
+        PP.half(p, 3, 168 + 2 * M1.SLOTS[c][1], 5)
+        p.lsh(3, 3, -8)
+        p.iconst(12, least(c, names))
+        p.if_(3, "GE", 12, then, else_, kind="i")
+    p.ld(5, t_word)
+    PP.t146(p, 5, 5)
+    p.iconst(13, FLOOR_SOLO)
+    from_("MODE", M.MODES[1:], lambda: from_("QUAL", ("DEEP",), lambda: p.iconst(13, FLOOR), lambda: p.iconst(13, FLOOR_PAIR)))
 
 
 class Layout(TR.Words):

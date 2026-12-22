@@ -5979,7 +5979,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
         S2_ = S2S.Layout(L, _dsp.SILT2_TABLES_DDR, _dsp.SILT_DELAY_DDR, S2S.LINES_STRIDE)
         G.around(p, L.C["t"], L.cost, BUFFERS, lambda: sg.append(S2S.voice(p, S2_)),
                  rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=3,
-                 floor=S2S.FLOOR)
+                 floor=S2S.FLOOR, floor_code=lambda _fl: S2S.guard_floor(p, L.C["t"]))
     else:
         SL_ = SP.Layout(L, _dsp.SILT_TABLES_DDR, _dsp.SILT_DELAY_DDR)
         G.around(p, L.C["t"], L.cost, BUFFERS, lambda: sg.append(SP.voice(p, SL_)),

@@ -7,7 +7,7 @@ import pytest
 from dnfw.fascia import bench as FB
 from dnfw.fascia import live as L1
 from dnfw.fascia import program as FP
-from dnfw.perc.dsl import Mem, bits, flt
+from dnfw.perc.dsl import Prog, Mem, bits, flt
 from dnfw.silt import machines as M1
 from dnfw.silt2 import model as M
 from dnfw.silt2 import slot as S
@@ -84,3 +84,19 @@ def test_the_words_fit():
     n = len(S.tables_bytes(L))
     print("free words:", (L.end - L.at) // 4, "tables:", n, "bytes")
     assert L.at <= L.end
+
+
+def test_the_guards_floor_follows_the_players():
+    T_WORD, t = 0x5000, 5
+    for mode in M.MODES:
+        for qual in M.QUALS:
+            w, f, mem = words(M.panel(MODE=mode, QUAL=qual)), FB.Frame(), Mem(lambda a: 0)
+            for c, x in w.items():
+                f.half(168 + 2 * M1.SLOTS[c][1] + 146 * t, x)
+            for a, x in f.w.items():
+                mem.put(a, x)
+            mem.put(T_WORD, t)
+            p = Prog("run", mem=mem)
+            S.guard_floor(p, T_WORD)
+            assert p.r[13] == (S.FLOOR_SOLO if mode == "SOLO" else S.FLOOR if qual == "DEEP" else S.FLOOR_PAIR), (mode, qual)
+            assert M.panel(MODE=mode, QUAL=qual)["MODE"] == back(w)["MODE"]

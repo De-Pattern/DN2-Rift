@@ -10996,8 +10996,10 @@ def step_rprof(init, sound, machines) -> dict:
             # 2026-12-22: SILT 2's: each material bowed SOLO and at its heaviest (SWARM, GLISS, DEEP, every colour up)
             **{f"SILT {mt}{nm}": (lambda tr, kn=dict(MAT=mt, **kw): sl_frame(sound, machines, {0: (SB.panel_knobs(**kn), 55.0, 110)}, trig=tr))
                for mt in ("FIBER", "SILT", "SKIN", "FLUID")
-               for nm, kw in (("", {}), (" HEAVY", dict(GEST="GLISS", MODE="SWARM", QUAL="DEEP", VOICES=127, SPREAD=90, GLISS=100, DENS=100, MORPH=60,
-                                                       AIR=80, PRESS=100)))},
+               for nm, kw in (("", {}), *((nm_, dict(GEST=ge, MODE=mo, QUAL=qu, VOICES=127, SPREAD=90, GLISS=100, DENS=100, MORPH=60, AIR=80,
+                                                     PRESS=100, BODY=127, FORM=127, GRAIN=gr))
+                                         for nm_, ge, mo, qu, gr in ((" HEAVY", "GLISS", "SWARM", "DEEP", 55), (" MASS", "SCRAPE", "MASS", "DEEP", 110),
+                                                                     (" PAIR", "SCRAPE", "MASS", "NORMAL", 110), (" SOLO", "SCRAPE", "SOLO", "DEEP", 110))))},
             "LIGATURE": lambda tr: lg_frame(sound, machines, {0: (LB.panel_knobs(PATCH="INIT"), 55.0, 110)}, trig=tr),
             "JUNCTION": lambda tr: dd_frame(sound, machines, {0: (DB.panel_knobs(), 55.0)}, trig=tr),
             # RIFT v0.43: every JUNCTION type on the heavy panel (JN_PANEL)
