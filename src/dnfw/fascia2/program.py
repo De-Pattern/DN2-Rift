@@ -1352,14 +1352,6 @@ class V2(FP_.Gen):
             self.set(y, y * (k(1.0) - (k(0.5) * q("TREM")) * (k(0.5) + k(0.5) * sin_t(c("trem_ph")))))
             self.set(c("trem_ph"), frac(c("trem_ph") + k(5.5 / M.RATE)))
 
-        def lpg():
-            g = q("LPG")
-            self.set(c("e3"), mn(k(1.0), c("peak") * k(3.0)))
-            self.set(c("cl"), (k(0.02) + (k(0.98) * c("e3")) * (k(1.0) - g)) + (k(0.3) * c("e3")) * g)
-            self.set(c("lpg"), c("lpg") + mn(c("cl"), k(1.0)) * (y - c("lpg")))
-            self.flush("lpg")
-            self.set(y, c("lpg") * ((k(1.0) - g) + g * mn(k(1.0), c("peak") * k(4.0))))
-
         def gate_open():
             self.cmp(c("amp"), "LT", k(1.0), lambda: self.set(c("amp"), mn(k(1.0), c("amp") + c("atk"))))
 
@@ -1396,16 +1388,13 @@ class V2(FP_.Gen):
             self.icmp(i("driven"), "NE", 0, stage, lambda: self.icmp(i("body"), "EQ", TINE, stage))
         self.icmp(i("fed"), "NE", 0, fed, lambda: self.icmp(
             i("body"), "EQ", TINE, lambda: (self.pickup_sums(), self.rt("f2_dc", self.dc_sums)), self.clamp_sums))
-        self.cmp(q("BUZZ"), "GT", z, lambda: each(
-            lambda: self.set(y, y + (q("BUZZ") * k(0.5)) * mx(z, y - k(0.05) * (k(1.0) - q("BUZZ"))))))
+        self.cmp(q("BUZZ"), "GT", z, self.buzz_sums)
         self.cmp(q("CLIK"), "GT", z, lambda: self.icmp(i("t"), "LT", 96, lambda: each(timed(click))))
         self.cmp(q("TREM"), "GT", z, lambda: self.icmp(i("body"), "EQ", BAR, lambda: each(trem)))
         self.cmp(q("FOLD"), "GT", z, lambda: each(lambda: self.set(y, sin_t(frac(y * c("fold_s"))))))
 
         # the peak follower feeds the LPG alone, but runs on so that LPG turned up mid-note finds it
-        def follow():
-            self.set(c("peak"), mx(ab(y), c("peak") * k(0.9995)))
-        self.cmp(q("LPG"), "GT", z, lambda: each(lambda: (follow(), lpg())), self.follow_sums)
+        self.cmp(q("LPG"), "GT", z, self.lpg_sums, self.follow_sums)
         self.cmp(q("CHAR"), "GT", z, self.soft_sums)
 
         def ramp(gate):
@@ -1521,6 +1510,68 @@ class V2(FP_.Gen):
             p.fop(3, 0, "MAX", 3)
         self._pass(one)
         p.st(at, 3)
+
+    def buzz_sums(self) -> None:
+        p, k_, q = self.p, k, self.q
+        self.set(self.c("s"), q("BUZZ") * k_(0.5))
+        self.set(self.c("cl"), k_(0.05) * (k_(1.0) - q("BUZZ")))
+        p.ld(1, self.L.C["s"])
+        p.ld(2, self.L.C["cl"])
+        p.fconst(3, 0.0)
+
+        def one():
+            p.ldpost(0, 1)
+            p.fop(4, 0, "-", 2)
+            p.fop(4, 3, "MAX", 4)
+            p.fop(4, 1, "*", 4)
+            p.fop(0, 0, "+", 4)
+            p.stpost(2, 0)
+        self._pass(one)
+
+    def lpg_sums(self) -> None:
+        """live._post's peak and LPG (2026-12-22: in registers; the same arithmetic in the same order)"""
+        p, C = self.p, self.L.C
+        self.set(self.c("s"), k(1.0) - self.q("LPG"))
+        p.ld(1, C["lpg"])
+        p.ld(2, C["q_LPG"])
+        p.ld(3, C["peak"])
+        p.ld(4, C["s"])
+        p.iconst(5, 0x7FFFFFFF)
+        for reg, x in ((6, 0.9995), (7, 1.0), (8, FLOOR), (9, 0.98)):
+            p.fconst(reg, float(F(x)))
+
+        def one():
+            p.ldpost(0, 1)
+            p.iop(12, 0, "AND", 5)
+            p.fop(3, 3, "*", 6)
+            p.fop(3, 12, "MAX", 3)                       # the peak
+            p.fconst(13, 3.0)
+            p.fop(12, 3, "*", 13)
+            p.fop(12, 7, "MIN", 12)                      # e3
+            p.fop(13, 9, "*", 12)
+            p.fop(13, 13, "*", 4)
+            p.fconst(14, float(F(0.02)))
+            p.fop(13, 14, "+", 13)
+            p.fconst(14, float(F(0.3)))
+            p.fop(14, 14, "*", 12)
+            p.fop(14, 14, "*", 2)
+            p.fop(13, 13, "+", 14)
+            p.fop(13, 13, "MIN", 7)                      # how far it opens
+            p.fop(14, 0, "-", 1)
+            p.fop(14, 13, "*", 14)
+            p.fop(1, 1, "+", 14)
+            p.iop(14, 1, "AND", 5)
+            p.if_(14, "LT", 8, lambda: p.fconst(1, 0.0))
+            p.fconst(13, 4.0)
+            p.fop(12, 3, "*", 13)
+            p.fop(12, 7, "MIN", 12)
+            p.fop(12, 2, "*", 12)
+            p.fop(12, 4, "+", 12)
+            p.fop(0, 1, "*", 12)
+            p.stpost(2, 0)
+        self._pass(one)
+        p.st(C["lpg"], 1)
+        p.st(C["peak"], 3)
 
     def level_sums(self) -> None:
         """y x amp (1) x out_g, and the largest |y|"""
