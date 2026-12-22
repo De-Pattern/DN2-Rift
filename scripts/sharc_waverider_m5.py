@@ -4900,7 +4900,7 @@ def step_silt(init, sound, machines) -> dict:
                                                                               want[b].view(np.uint32)) for b in want)
     at_once = bool(len(got) == n_ag and got[b_s] is not None and np.any(np.array(got[b_s], np.uint32) & 0x7FFFFFFF))
     if not SLM.SILT_V1:                          # (a bow's first sound is a block in; a strike's is in its own: test_silt2_model)
-        at_once = any(got[b] is not None and np.any(np.array(got[b], np.uint32) & 0x7FFFFFFF) for b in range(b_s, b_s + 3))
+        at_once = any(got[b] is not None and np.any(np.array(got[b], np.uint32) & 0x7FFFFFFF) for b in range(b_s, b_s + 9))     # (its lines clear first, 4.7 ms at most)
     ok_ag = bool(rr["ok"] and ex[1:] == (0, 0) and exact_ag and at_once and clean[0] == 1)
     res["SILT -> FASCIA -> SILT on one slot"] = {"ok": ok_ag, "model_mismatch": ex[1:], "silt_exact": exact_ag,
                                                   "sounds_in_its_block": at_once}

@@ -368,7 +368,10 @@ class Slot(TR.Gen):
 
             def waits():
                 self.clear(CLEAR_NOW)
-                self.icmp(S("dirty"), "GT", 0, self.zeros, plain)
+                self.icmp(S("dirty"), "GT", 0, self.zeros, sounds)
+
+            def sounds():
+                self.rt("s2_plain", plain)
 
             def plain():
                 self.icmp(S("pending"), "NE", 0, self.note, lambda: self.carry(False))
@@ -385,7 +388,7 @@ class Slot(TR.Gen):
                 self.ld(1, S("dirty"))
                 p.iconst(12, 0)
                 p.if_(0, "NE", 12, lambda: p.ipass(0, 1), kind="i")
-                p.ifz(0, "NE", waits, plain)
+                p.ifz(0, "NE", waits, sounds)
             self.icmp(S("fading"), "NE", 0, fade, not_fading)
         self.ld(0, S("on"))
         self.ld(1, S("pending"))
