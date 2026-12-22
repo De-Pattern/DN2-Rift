@@ -499,3 +499,13 @@ read it: the lines stay, the next strike resets `lap`.
   swings, which made the step return at each). Measured on the 144 low cells (notes 36 and 48; BAR, MODAL, COUPLED; four exciters; 0.3 s): clicking cells 34 before,
   1 with trial Y alone, 26 with the slower fall alone, none with both, and no gain step at all; largest peak 0.878 (0.892 before). Test:
   `test_the_ceiling_leaves_no_click`. The DSP equals the reference bit for bit.
+
+## Report 60, the rest (2026-12-22, 11:20 ET)
+
+- **F117 (SILT 2 brings the old note back after a gap): taken** (0.62-t12), SILT 2's own form, not the guard's: the slot keeps the guard's block count of its last run,
+  and a note that waits after a gap drops the one before it. The new note starts at once, as from silence. Four of the five new cases in `test_silt2_slot` fail without it.
+- **F100, F101, F115 (2) on 0.62-t12:** checked by the auditor, right in their scenes; nothing to do.
+- **Q1 (should a note that waits show in KEPT?): declined.** KEPT counts strikes delivered on a later block than theirs; a waiting note's left-out blocks are in SKIPS.
+- **FASCIA 2's floors are rprof x 1.15, not x 1.28: deferred, noted.** Every strike the auditor measured is 22 to 44% under its floor on the unit's clock.
+- **`sstress` for SILT 2:** our voices end at 0.735 of the frame at most over 84 blocks (level from block 45), under HARD's 0.75; the scene's bound is 0.745 for SILT 2 (0.70
+  stays SILT 1's). Every note sounds; one struck again within 11 ms on its track waits 4 to 6 blocks for its lines.
