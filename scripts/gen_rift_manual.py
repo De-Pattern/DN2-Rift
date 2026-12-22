@@ -66,6 +66,7 @@ def _contact_listed() -> bool:
 
 
 HAS_CONTACT = _contact_listed()                  # RIFT v0.31: the FX machine (v0.46: out of MACHINE SEL)
+FASCIA_1 = importlib.import_module("dnfw.fascia.machines").FASCIA_V1
 HAS_CHORUS = have("dnfw.chorus.machines")        # RIFT v0.33: kittito's Monomachine chorus, an FX machine
 
 
@@ -88,6 +89,46 @@ HAS_SMEAR = has_smear()
 class R(str):
     """raw markup"""
 
+
+# FASCIA 2 (0.62-t11; fascia.machines.FASCIA_V1 False)
+FASCIA2 = {
+    "EXCT": "Exciter: what sets the body moving. MALLET a single push, soft or hard. HAMMER a mallet with the felt's rebound. PLUCK a short burst of noise, as a pick. BOW friction, sounding for as long as the note is held. BLOW breath through a reed, held the same way. DUST no strike at all: only the grains DUST scatters. Controls an exciter does not hear show --.",
+    "HARD": "Hardness: how long the mallet or hammer touches the body, from 4 ms of felt (0) to 0.15 ms of metal (127): short contact is brighter. On PLUCK, a short bright pick against a long dull one.",
+    "VEL": "Velocity to hardness: how much a harder hit also hardens the MALLET or HAMMER. At 0 velocity changes only the level.",
+    "PRES": "Pressure: the bow's weight on the body, from slipping and airy to gripping; on BLOW, the breath's pressure.",
+    "SPED": "Bow speed: how fast the bow moves. Faster is louder.",
+    "AIR": "Air: breath noise in BLOW.",
+    "DUST": "Dust: random small impacts for as long as the note is held, on top of any exciter; sparse low down, a rain at the top. With EXCT on DUST it is the whole sound.",
+    "CLIK": "Click: 2 ms of noise at the strike, straight to the output, following velocity.",
+    "BODY": "Body: what rings. MODAL a skin, plate, bell, chime or glass (MATL picks). TINE an electric piano's tine and tonebar through its pickup. BAR a tuned bar, marimba to vibraphone to free bar (GEOM). COUPLED two MODAL bodies joined by COUP. TUBE a closed pipe, odd harmonics. STRING a string. COUPLED costs the DSP the most, STRING and TUBE the least. Controls a body does not have show --.",
+    "TUNE": "Tune: in semitones, as the stock machines' (64 is the note); FUNC + turn jumps by octaves.",
+    "GEOM": "Geometry. BAR: a marimba's tuned bar at 0, a vibraphone's in the middle, a free bar (glassier, less in tune with itself) at 127. TINE: how loud the bell-like overtones are. STRING and TUBE: stiffness, from pure to piano-wire.",
+    "MATL": "Material, for MODAL and COUPLED: MEMB a drum skin, PLATE metal, BELL, CHIME a tubular bell, GLASS.",
+    "MORPH": "Morph: from the material MATL picks toward the next one in the list (GLASS goes toward MEMB).",
+    "POS": "Position: where the body is struck, plucked or bowed, from the edge to the middle; it changes which overtones speak. On TINE it is the pickup's offset: up is the bark.",
+    "DAMP": "Damping of the highs. Low: the upper partials die quickly, dull and woody. High: they ring nearly as long as the note, bright. The length itself is DEC.",
+    "DEC": "Decay: how long the body rings, from a tenth of a second to about 12.",
+    "COUP": "Coupling. COUPLED: how strongly the two bodies drive each other. STRING: how much a second, sympathetic string joins in (0 is off, and lighter on the DSP).",
+    "FDBK": "Feedback: the output back into the body. A little sustains; a lot squeals and screams. It backs off by itself as the sound gets loud.",
+    "BUZZ": "Buzz: a loose part rattling against the body on one side of its swing.",
+    "BEND": "Bend: the pitch starts a little high and drops into the note in the first 40 ms or so. BAR, TINE, MODAL and COUPLED.",
+    "TREM": "Tremolo: the vibraphone's motor, about 5.5 turns a second. BAR only.",
+    "WATR": "Water: the pitch wanders slowly while the body rings, as a gong lowered into water. BAR, TINE, MODAL and COUPLED.",
+    "SPRD": "Spread. COUPLED: the second body's pitch against the first, 12 semitones down to 12 up (64 is the same). STRING: the sympathetic string's interval: fifth, octave, octave and a fifth, two octaves, fourth, major third, minor third.",
+    "VARY": "Variation: each hit's partials land a little differently. BAR, MODAL and COUPLED.",
+    "FOLD": "Fold: a sine wavefolder on the output. Gentle at first, then rich and buzzy.",
+    "LPG": "Low-pass gate: the sound darkens and quietens as it dies away, as a plucked or bongo-like envelope.",
+    "CHAR": "Character: soft saturation, warm and then thick. 0 is clean.",
+    "ATK": "Attack: a fade-in up to a quarter of a second; 0 is instant.",
+    "REL": "Release: how long the note takes to die once it is let go, up to about 4 seconds.",
+    "LEV": "Level.",
+}
+FASCIA2_INTRO = (
+    "Physical percussion and tuned bodies, <b>rewritten from scratch in 0.62-t11</b>: one exciter (page 1) strikes, plucks, bows, blows or scatters dust on one body (page 2). Page 3 couples it, feeds it back and moves its pitch; page 4 colours the output. It costs the DSP far less than the first FASCIA, so more voices fit and fewer are left out.",
+    "<b>How to approach it:</b> pick BODY first, then EXCT. Set the length with DEC and the brightness with DAMP and HARD. Then POS for the overtones. A control that does nothing on the exciter or body you have chosen shows --.",
+    "<b>Old FASCIA tracks</b> open on the new engine with their knobs where they were. They play the same kind of instrument, <b>not the same sound</b>: plan to touch them up, DEC first. The second body and exciter, the formant, ring mod, frequency shift and thru-zero FM are gone.",
+    "<b>Recipes:</b> Marimba: MALLET on BAR, GEOM 0, HARD 45, DEC 42. Vibraphone: MALLET on BAR, GEOM 64, HARD 55, DEC 86, TREM 45. Electric piano: HAMMER on TINE, HARD 50, POS 35, DEC 80; POS 95 for the bark. Plucked string: PLUCK on STRING, HARD 80, POS 20, DEC 69; COUP 90 for sympathetic strings. Bell: MALLET on MODAL, MATL BELL, HARD 105, DEC 111. Bowed bar: BOW on BAR, GEOM 64, PRES 80, SPED 75, DEC 105. Squeals: BOW on MODAL, MATL GLASS, PRES 110, SPED 100, FDBK 95. Dust chimes: DUST on MODAL, MATL CHIME, DUST 110, DEC 86.",
+)
 
 FASCIA = {
     "TYPA": "Exciter A: what sets the bodies moving. STRIKE is a mallet (a short pulse; HARD makes it narrower and brighter). BLOW is a reed driven by breath against the body (HARD brightens the turbulence). BOW is a friction bow computed every sample (HARD is bow pressure, airy to scraping; DEC keeps the bow on). DUST is sparse random impulses (their density is DUST). PULSE is a sine burst with a pitch drop set by BEND. TZFM is through-zero FM (SIDE sets the modulator ratio).",
@@ -645,16 +686,22 @@ def build() -> str:
                 "<b>Pages:</b> [SYN] steps through a machine's pages (SYN1, SYN2 ...). Each page shows eight controls in two rows of four, laid out like the knobs A-D (top) and E-H (bottom). Each control has a small icon that moves as you turn it; a choice shows its word in a box.",
                 "<b>Values</b> show while you turn a knob, while you hold [SYN], or while you hold a trig: the trig's p-locked controls are highlighted, with their locked values.",
                 "<b>Choices</b> (word controls) step four detents a choice, never glide, and stay choices under LFOs and slides.",
-                "<b>Shortcuts:</b> [FUNC] + turn moves FASCIA's TUNE by octaves and snaps GEOM and SHIFT to 0. [TRK] + CLEAR ([FUNC] + [PLAY]) puts a machine back to its own start values.",
+                "<b>Shortcuts:</b> [FUNC] + turn moves FASCIA's TUNE by octaves" + (" and snaps GEOM and SHIFT to 0" if FASCIA_1 else "") + ". [TRK] + CLEAR ([FUNC] + [PLAY]) puts a machine back to its own start values.",
                 "<b>Start values:</b> each machine starts at a playable sound when chosen in MACHINE SEL (the tables below say where each control starts; bipolar controls are shown around 0).",
                 "<b>Voices and CPU:</b> RIFT's machines share the DSP with the stock ones. When it gets busy, the oldest notes' tails give way first, never the newest note or a held chord. Nothing on the screen says when the DSP has had to leave a voice out (the CPU sign of v0.23 was removed in v0.41). If a held note stops or a hit is missing on a busy step, try fewer voices or RIFT SETTINGS' GUARD. Since v0.50 a JUNCTION, SILT or FASCIA voice that would run the DSP past its time fades out and stops for that note, whatever GUARD is set to: you hear a voice end early, not a burst. When too many JUNCTION or SILT hits land on one step, the lower-numbered tracks play first: put the hits that matter most (the kick) on low tracks."))
 
     s.append("<h2 id=\"fascia\">FASCIA</h2>")
-    s.append(p("Physical and spectral percussion and tuned bodies. Two exciters (page 1) strike, blow, bow or scatter dust into one or two resonant bodies (page 2): membranes, plates, bars, bells, glass, tubes, strings. Then a spectral stage (page 3) shapes what rings, and page 4 shapes the onset and how the two bodies interact.",
-               "<b>How to approach it:</b> pick the body first (BODA), set its pitch (TUNE) and ring (DAMP); then the exciter (TYPA, HARD); then colour (MATL, POS, GEOM). Body B adds a second, related body: start with XMOD EXCITE and raise COUP. Pages 3 and 4 are for character: a little CHAR, CLIK for definition, VARY so repeated hits differ.",
-               "<b>Recipes:</b> marimba: BAR, STRIKE, HARD 50, MATL low, DAMP 40. Tubular bell: CHIME, HARD 90, DAMP 20. Bowed glass: GLASS, BOW, DEC high, HARD 40. Snare: MEMB + BUZZ high, CLIK SNAP. Steel drum: PLATE + WATR. Gong: BELL + BODB PLATE, XMOD TRADE, FDBK a little."))
-    s.append(p(f"<span class=\"credit\">Concept: De-Pattern.{nolfo(FM)}</span>"))
-    s.append(table(FM, FASCIA))
+    if not FM.FASCIA_V1:
+        F2M = importlib.import_module("dnfw.fascia2.machines")
+        s.append(p(*FASCIA2_INTRO))
+        s.append(p(f"<span class=\"credit\">Concept: De-Pattern.{nolfo(F2M)}</span>"))
+        s.append(table(F2M, FASCIA2))
+    else:
+        s.append(p("Physical and spectral percussion and tuned bodies. Two exciters (page 1) strike, blow, bow or scatter dust into one or two resonant bodies (page 2): membranes, plates, bars, bells, glass, tubes, strings. Then a spectral stage (page 3) shapes what rings, and page 4 shapes the onset and how the two bodies interact.",
+                   "<b>How to approach it:</b> pick the body first (BODA), set its pitch (TUNE) and ring (DAMP); then the exciter (TYPA, HARD); then colour (MATL, POS, GEOM). Body B adds a second, related body: start with XMOD EXCITE and raise COUP. Pages 3 and 4 are for character: a little CHAR, CLIK for definition, VARY so repeated hits differ.",
+                   "<b>Recipes:</b> marimba: BAR, STRIKE, HARD 50, MATL low, DAMP 40. Tubular bell: CHIME, HARD 90, DAMP 20. Bowed glass: GLASS, BOW, DEC high, HARD 40. Snare: MEMB + BUZZ high, CLIK SNAP. Steel drum: PLATE + WATR. Gong: BELL + BODB PLATE, XMOD TRADE, FDBK a little."))
+        s.append(p(f"<span class=\"credit\">Concept: De-Pattern.{nolfo(FM)}</span>"))
+        s.append(table(FM, FASCIA))
 
     s.append("<h2 id=\"organ\">ORGAN</h2>")
     s.append(p("A pipe organ from Ravel (the FM-1 firmware): five stops and seven drawbar ranks, with the pipes' chiff and speech, wind, tremulant and celeste (page 2), a percussive attack, mixture and rotor (page 3), and breath you can play like a flute (page 4). Every page 3 and 4 control at 0 is the plain organ.",
