@@ -22,7 +22,7 @@ FLIP = {"LT": "GT", "LE": "GE", "GT": "LT", "GE": "LE", "EQ": "EQ", "NE": "NE"}
 
 
 MODE_WORDS = tuple(vars(M.Mode(0.0, 0.0)))
-STATE = 400                                            # words a voice keeps, at most
+STATE = 180                                            # words a voice keeps, at most
 
 
 def proto_player():
@@ -49,8 +49,7 @@ class Words:
         self.shared = shared or {}                         # temporaries never alive together, in one word (share())
         self.pool = self.reserve(1 + max(self.shared.values(), default=-1))
         self.state = self.sat = at                         # what a voice keeps between blocks: together, STATE words at most
-        self.players = self.reserve(stride(record(proto_player())) * M.PLAYERS, True)
-        self.C["players"] = self.players
+        self.players = self.reserve(1)                     # where the players' records lie (the slot's own memory: not copied here)
         self.blocks = self.reserve(7 * M.SUB)              # the voice's blocks, in Voice.blocks' order: U Z G Y X P B
         self.line = self.reserve(len(SP.Q_WORDS), True)          # the primary's line, as its kernels read it
         self.out = self.reserve(len(SP.O_WORDS), True)           # the voice's end
@@ -206,9 +205,9 @@ class T:
                 return tuple(Block(j, self.W.blocks + 4 * M.SUB * j) for j in range(7))
             v = getattr(o.proto, n)
             if n == "pl":                                   # the players by their own addresses
-                return [Obj(q, "", (self.W.players + 4 * stride(self.rec) * j, self.rec)) for j, q in enumerate(v)]
-            if isinstance(o.rec, tuple):
-                return Mv("a", o.rec[0] + 4 * o.rec[1][n], isint=isinstance(v, (int, bool)))
+                self.g.ld(0, Mv("a", self.W.players, isint=True))
+                self.p.seti(4, 0)
+                return [Obj(q, "", {a: stride(self.rec) * j + w for a, w in self.rec.items()}) for j, q in enumerate(v)]
             if o.rec is not None:
                 full = o.prefix + n
                 if hasattr(v, "__dict__"):
@@ -382,7 +381,7 @@ class T:
         left, rec = self.tmp(s, True, "left"), self.tmp(s, True, "rec")
         self.store(left, n)
         if objs is None:
-            first, offs, size = self.W.word("players"), self.rec, stride(self.rec)
+            first, offs, size = Mv("a", self.W.players, isint=True), self.rec, stride(self.rec)
             self.env[s.target.id] = Obj(self.proto.pl[0], "", offs)
         else:                                               # their words lie together, in the order they are named
             offs = {a: j for j, a in enumerate(vars(objs[0].proto))}
@@ -391,7 +390,7 @@ class T:
             first = at[0][0]
             assert [x for r in at for x in r] == [first + 4 * k for k in range(size * len(objs))], "not together"
             self.env[s.target.id] = Obj(objs[0].proto, "", offs)
-        g.iset(rec, first)
+        self.store(rec, first)
         self.rec_at = rec
 
         def one():
@@ -930,37 +929,42 @@ PASSES = dict(
 def fresh(t: T, v) -> None:
     """a new voice in the state's words, V.Voice's own first numbers: zeros, and what is not zero from a table of (offset, bits)"""
     g, p, W = t.g, t.p, t.W
-    out = {}
+    out = {}                                               # (a player's word: its number, under any address)
+    np_ = stride(t.rec) * M.PLAYERS
 
     def put(a, x):
         b = int(x) & 0xFFFFFFFF if isinstance(x, (int, bool)) else FP_.bits(float(x))
         if b:
-            out[a - W.state] = b
+            out[a] = b
     for a, k in (("md", 4), ("body", 3)):
         for j in range(k):
             for n in ("ratio", "amp", "num"):
                 put(W.word(f"self.{a}.{j}.{n}"), getattr(getattr(v, a)[j], n))
     for j in range(M.PLAYERS):
         for n in ("num", "sgn", "jit"):
-            put(W.players + 4 * (stride(t.rec) * j + t.rec[n]), getattr(v.pl[j], n))
+            put(stride(t.rec) * j + t.rec[n], getattr(v.pl[j], n))
     put(W.word("self.gate"), 1)
     put(W.word("self.line.drain"), 1)
-    row = [x for a, b in sorted(out.items()) for x in (a, b)]
     p.iconst(0, 0)
-    p.iconst(12, W.state)
-    p.seti(1, 12)
-    p.loop_r(10, STATE, lambda: p.stpost(1, 0), one=11)
-    p.iconst(12, W.table(tuple(row), True))
-    p.seti(2, 12)
+    for first, n, mine in ((W.state, STATE, {(a - W.state): b for a, b in out.items() if a >= W.state}), (None, np_, {4 * a: b for a, b in out.items() if a < np_})):
+        def base():
+            p.iconst(12, first) if first is not None else p.ld(12, W.players)
+        base()
+        p.seti(1, 12)
+        p.iconst(0, 0)
+        p.loop_r(10, n, lambda: p.stpost(1, 0), one=11)
+        row = [x for a, b in sorted(mine.items()) for x in (a, b)]
+        p.iconst(12, W.table(tuple(row), True))
+        p.seti(2, 12)
 
-    def one():
-        p.ldpost(8, 2)
-        p.ldpost(0, 2)
-        p.iconst(12, W.state)
-        p.iop(8, 8, "+", 12)
-        p.seti(1, 8)
-        p.sti(0, 1, 0)
-    p.loop_r(10, len(row) // 2, one, one=11)
+        def one():
+            p.ldpost(8, 2)
+            p.ldpost(0, 2)
+            base()
+            p.iop(8, 8, "+", 12)
+            p.seti(1, 8)
+            p.sti(0, 1, 0)
+        p.loop_r(10, len(row) // 2, one, one=11)
 
 
 def start(t: T, v, note, vel) -> None:

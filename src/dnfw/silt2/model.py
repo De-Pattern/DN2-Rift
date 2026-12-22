@@ -439,9 +439,10 @@ class Voice:
 
     def __init__(self, p, note, vel, bpm=120.0, seed=0x2545F491):
         f = self.A.f
-        self.p, self.bpm = dict(p), bpm
+        self.p, self.bpm = {c: v for c, v in p.items() if c in CHOICES or c == "GLISS"}, bpm
         self.rng = Rng(seed, f)
         self.k = {c: f(p[c]) * (1.0 / 127.0) for c in CONTROLS[:24]}
+        self.k["CENT"] = f(p.get("CENT", 0.0))               # TUNE as a modulation destination, cents: the block's
         self.line = self.Line(LINE, self.A.flq)
         self.pl = [self.Player(j, self.A.flq, self.Wander()) for j in range(PLAYERS)]
         self.wander = [self.Wander() for _ in range(6)]
@@ -622,6 +623,7 @@ class Voice:
         cents += self.mo + (0.0 if p["DIST"] == 3 and gest == GLISS else self.gl)
         if mat != SKIN:
             cents += 410.0 * snap * (0.15 + 0.6 * press) * A.exp2(t * A.recip(0.01 + 0.12 * mass) * -LOG2E)
+        cents += k["CENT"]
         f = clip(self.f0 * A.exp2(cents * (1.0 / 1200.0)), 25.0, 12000.0)
         # the primary's data
         L = self.line
@@ -695,6 +697,7 @@ class Voice:
             w = Q.wan.step(0.3 + 0.8 * k["DRIFT"], rng)
             ct = Q.off * sc + 60.0 * k["DRIFT"] * (w + (drift - w) * lock) * (1.0 + loose) + gk
             ct += 40.0 * k["VIBR"] * self.vib_env * A.sint(Q.vph) - 30.0 * stress * quiver * Q.sgn
+            ct += k["CENT"]
             fj = clip(self.f0 * A.exp2(ct * (1.0 / 1200.0)), 25.0, 12000.0)
             Q.c = clip((0.32 + 0.55 * (1.0 - 0.8 * visc) * (0.55 + 0.45 * tens)) * (1.0 - 0.3 * mass) * A.recip(A.sqrt(damp)), 0.08, 0.95)
             Q.g = -0.996 if mode == 2 else 0.996

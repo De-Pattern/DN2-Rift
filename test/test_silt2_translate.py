@@ -14,7 +14,7 @@ from dnfw.silt2 import translate as TR
 
 F = np.float32
 SIN, AT, END, RETS = 0x100000, 0x1000, 0x9000, 0x200000
-LINES = 0x300000
+LINES, PLAYERS = 0x300000, 0x400000
 
 
 class Count(Prog):
@@ -32,7 +32,7 @@ def pool():
 
 def words(v):
     W = TR.Words(AT, END, SIN, RETS, pool())
-    return W, TR.record(v.pl[0]), W.players
+    return W, TR.record(v.pl[0]), PLAYERS
 
 
 def whole(p, W, v, note=False):
@@ -88,7 +88,7 @@ def field(q, n):
 
 
 CASES = [(dict(MAT=m, GEST=g, MODE=o, DIST=d, SHAPE=s, TUNE=t, QUAL="DEEP", LOOP=lo, VOICES=110, SPREAD=90, GLISS=gl, DENS=60, MORPH=mo, COHE=co,
-               DRIFT=60, INST=70))
+               DRIFT=60, INST=70, CENT=[0.0, 350.0, -1200.0][gl % 3]))
          for (m, g), o, d, s, t, lo, gl, mo, co in zip(itertools.product(M.MATS, M.GESTS), itertools.cycle(M.MODES), itertools.cycle(M.DISTS),
                                                        itertools.cycle(("SOFT", "LINEAR", "EXP", "CHAOTIC", "LINEAR")), itertools.cycle(M.TUNES),
                                                        itertools.cycle(("OFF", "1/16", "FREE")), itertools.cycle((64, 90, 20)),
@@ -110,9 +110,12 @@ def test_the_voice_is_the_models(kw):
 
     def spoil(first):                                       # what a voice does not keep, and at its start all but its knobs, is anything
         for a in range(first, top, 4):
-            if a not in tables and a not in knobs:
+            if a not in tables and a not in knobs and a != W.players:
                 mem.put(a, 0x7FC00000 | a)
     spoil(W.state)
+    for a in range(TR.stride(rec) * M.PLAYERS):
+        mem.put(base + 4 * a, 0x7FC00000 | a)
+    mem.put(W.players, base)
     for a, w in tables.items():
         mem.put(a, w)
     for j, x in enumerate(L1.SIN_T):
