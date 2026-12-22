@@ -2178,7 +2178,7 @@ def main() -> int:
             rid = {sl: r for r, sl, _lo, _t in PMf.PARAMS}
             rid[play] = SMf.PLAY_REC
             lfo_rec, lfo_slot = 94, 60                # v0.33: an LFO record (stock's, LFO3's first)
-            from dnfw.fascia import machines as FSf   # noqa: PLC0415  (v0.45: FASCIA, type 18)
+            from dnfw.fascia.current import machines as FSf   # noqa: PLC0415  (v0.45: FASCIA, type 18)
             frid = {sl: r for r, sl, _lo, _t in FSf.OWN_SLOTS.values()}
 
             def fcase(ty, slot, old, held, knob, fresh, value):
@@ -2438,7 +2438,7 @@ def main() -> int:
         # record table and the image), and unmasked (wr_lfo_mask); every record its sound has
         # that it leaves unused named "-" and masked out
         if "smp_machine_commit" in lay and "wr_lfo_mask" in lay:
-            from dnfw.fascia import machines as FSg      # noqa: PLC0415
+            from dnfw.fascia.current import machines as FSg      # noqa: PLC0415
             kit = 0x4210C08C
             snd0 = kit + 52
             tyg = snd0 + 0xDE
@@ -3172,7 +3172,7 @@ def main() -> int:
         # answer). The box only with 3; the page as before with 0, 2 and 4; after a boot here (no DSP) smp_dsp_id is never 3
         if "smp_machine_commit" in lay and "smp_dsp_id" in lay:
             tyd = 0x4210C08C + 52 + 0xDE
-            from dnfw.fascia import machines as _FSd   # noqa: PLC0415
+            from dnfw.fascia.current import machines as _FSd   # noqa: PLC0415
             idw = lay["smp_dsp_id"]
             rnd = ",".join(["tap:2", "wait:10"] * len(_FSd.PAGES))   # round FASCIA's pages, back to the same one (a redraw)
             ds = [f"wait:3,poke:{tyd:#x}:{_FSd.TYPE:02x}", "wait:6", "tap:2", "wait:10", f"mem:{idw:#x}:4", rnd, "png:n0",
