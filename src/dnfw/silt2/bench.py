@@ -54,11 +54,12 @@ class Ref:
     def sound(self, k, cent, trig, off, note, vel):
         if off:
             self.off = True
-        fade = None
         if trig:
             self.next, self.off = (note, F(F(vel) * F(1.0 / 127.0))), False
-            fade = self.v
-        if fade is not None:
+        fade = self.v if self.next else None
+        if fade is not None and self.dirty:                 # the note before sounds on until the new one's lines are clear
+            self.dirty = max(0, self.dirty - self.S.CLEAR_HELD)
+        elif fade is not None:
             self.knobs(fade, k, cent)
             y, g = [], F(1.0)
             for x in fade.block():
@@ -66,7 +67,7 @@ class Ref:
                 y.append(F(F(x) * g))
             self.seed, self.v = fade.rng.s, None
             return y
-        if self.next:
+        elif self.next:
             self.dirty = max(0, self.dirty - self.S.CLEAR_NOW)
             if self.dirty:                       # its lines are not clear yet: it waits
                 return [F(0.0)] * 32

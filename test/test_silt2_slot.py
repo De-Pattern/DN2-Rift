@@ -62,6 +62,16 @@ def test_a_note_struck_again_soon_and_released(mat, gest, mode):
     print(mat, gest, mode, "note", max(r.steps[0], r.steps[10], r.steps[61]), "then", max(r.steps[11:60]))
 
 
+@pytest.mark.parametrize("every", (4, 8, 15, 30))
+def test_a_fast_roll_goes_on_sounding(every):
+    """2026-12-22 (the scene mixcut): a note every 2.7 ms to 20 ms. The note before sounds until the new one's lines are clear; before that the slot
+    faded, waited and was struck again: nearly silent every 8 blocks"""
+    r, k = Rig(), M.panel()
+    heard = [float(np.abs(r.block(k, j % every == 0, False, 45 + j // every % 5, 110)).max()) > 1e-5 for j in range(120)]
+    gap = max(len(g) for g in "".join("x" if h else "." for h in heard[24:]).split("x"))
+    assert gap <= 3 and sum(heard[24:]) > 0.7 * len(heard[24:]), (gap, sum(heard[24:]))
+
+
 def test_the_knobs_move_while_it_sounds():
     r = Rig(12)
     for j in range(60):

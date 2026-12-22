@@ -44,7 +44,7 @@ LINES = (M.LINE,) + (M.PLINE,) * M.PLAYERS
 SET_WORDS = sum(n + 1 for n in LINES)
 LINES_STRIDE = 0xC080                      # a slot's two sets (SILT 1's 48 KB and 128 bytes)
 assert 8 * SET_WORDS <= LINES_STRIDE
-CLEAR, CLEAR_NOW = 256, 1024               # a block; and while a note waits for it (all of a set: 7 blocks, 4.7 ms)
+CLEAR, CLEAR_HELD, CLEAR_NOW = 256, 512, 1024   # a block; while the note before sounds on, a new one waiting (a roll under 19 ms a note); and while a note waits for it (all of a set: 7 blocks, 4.7 ms)
 TUNE_SLOT, TUNE_ZERO = 25, 64 << 8         # the frame's word for TUNE as a destination: 256 a semitone
 
 
@@ -411,9 +411,12 @@ class Slot(TR.Gen):
                 self.home()
                 self.ld(0, self.w("self.rng.s"))
                 self.st(S("seed"), 0)
-                self.icmp(self.w("self.rest"), "NE", 0, lambda: self.iset(S("on"), 0), lambda: (self.carry(True), self.home()))
+                self.icmp(self.w("self.rest"), "NE", 0, lambda: (self.iset(S("on"), 0), self.iset(S("fading"), 0)),
+                          lambda: (self.carry(True), self.home()))
 
-            self.icmp(S("fading"), "NE", 0, fade, lambda: self.icmp(S("pending"), "NE", 0, begins, plain))
+            def struck():                                    # the note before sounds on until the new one's lines are clear, then fades
+                self.icmp(S("dirty"), "GT", 0, lambda: (self.clear(CLEAR_HELD), self.home(), self.rt("s2_plain", plain)), fade)
+            self.icmp(S("fading"), "NE", 0, struck, lambda: self.icmp(S("pending"), "NE", 0, begins, lambda: self.rt("s2_plain", plain)))
         self.ld(0, S("on"))
         self.ld(1, S("pending"))
         p.iop(0, 0, "OR", 1)

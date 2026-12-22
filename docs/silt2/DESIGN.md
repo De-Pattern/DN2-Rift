@@ -139,3 +139,10 @@ before, the first came at random, up to 30 ms in, and a shorter note was never h
 
 **Code.** The walk is 117,734 bytes with SILT 2 and 116,994 with SILT 1: about 32,000 for SILT, as before. The target of 15,000 is not met, so SILT 2
 gives January's machines no room. To cut: the kernels' variants (three bowed lines share most of a sample), constants worked out at the note.
+
+## A fast roll, and the scenes (2026-12-22)
+
+- A strike whose lines are not clear yet (under 19 ms after the last) lets the note before sound on while it clears 512 words a block, then fades it and
+  begins. It used to fade at once and wait in silence, so a note every 8 blocks (the scene `mixcut`) was nearly never heard. `test_a_fast_roll_goes_on_sounding`.
+- Four notes struck together: the guard takes two a block, and each has its silent set-up block: the later two are heard 2.7 ms after the strike (`silt4`).
+- MASS-8's octave and the fluid's drips, held to the approved tour: see the commit 5782cda1.
