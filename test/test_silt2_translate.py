@@ -93,7 +93,11 @@ def test_the_set_up_is_the_models(kw):
         for n, o in rec.items():
             x = field(q, n)
             mem.put(base + 4 * (j * len(rec) + o), int(x) if isinstance(x, int) else bits(float(x)))
-    n = 0
+    p = Prog("emit")                                        # (made once first: it places every table)
+    t = TR.T(F2P.V2(p, W), W, v)
+    t.inline(None, t.method(v, "block"), [TR.Obj(v, "self.")], stop=STOP)
+    t.g.emit_rts()
+    tables = list(W.table_words())
     for b in range(60):
         if b == 40:
             v.gate = False
@@ -106,8 +110,9 @@ def test_the_set_up_is_the_models(kw):
         p = Prog("run", mem=mem)
         g = F2P.V2(p, W)
         t = TR.T(g, W, v)
+        for a, w in tables:
+            mem.put(a, w)
         t.inline(None, t.method(v, "block"), [TR.Obj(v, "self.")], stop=STOP)
-        n += p.steps if hasattr(p, "steps") else 0
         local = block(v)
         bad = []
         same(mem, W, {k: x for k, x in vars(v).items()} and v, "self", bad)
@@ -130,6 +135,7 @@ def test_all_of_the_set_up_becomes_code():
     p = Prog("emit")
     t = TR.T(F2P.V2(p, W), W, v)
     t.inline(None, t.method(v, "block"), [TR.Obj(v, "self.")], stop=STOP)
+    t.g.emit_rts()
     n = sum(1 for line in p.lines if ";" in line)
-    print("the set-up:", n, "instructions,", (W.at - AT) // 4, "words")
+    print("the set-up:", n, "instructions,", (W.at - AT) // 4, "words,", sum(len(r) for _, r in W.tables), "of tables")
     assert n < 6000

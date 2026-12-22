@@ -52,7 +52,8 @@ class Player(Kept, M.Player):
 
 
 class Wander(Kept, M.Wander):
-    pass
+    def step(self, k, rng):                                 # (one routine: its rate arrives in a word)
+        return super().step(F(k), rng)
 
 
 class Voice(Kept, M.Voice):

@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import ast
 import inspect
-import textwrap
 
 from ..fascia import program as FP_
 from ..fascia2 import program as F2P
@@ -25,6 +24,20 @@ class Words:
 
     def __init__(self, at: int, end: int, sin: int, rets: int):
         self.C, self.at, self.end, self.sin, self.rets = {}, at, end, sin, rets
+        self.tables, self.tab_at = {}, at + 0x100000       # (the walk places them: tab_at)
+
+    def table(self, row: tuple, isint: bool) -> int:
+        """a row of constants' address"""
+        key = (isint, row)
+        if key not in self.tables:
+            self.tables[key] = self.tab_at + 4 * sum(len(r) for _, r in self.tables)
+        return self.tables[key]
+
+    def table_words(self):
+        """(address, bits) of every table's words"""
+        for (isint, row), a in self.tables.items():
+            for j, v in enumerate(row):
+                yield a + 4 * j, v & 0xFFFFFFFF if isint else FP_.bits(v)
 
     def word(self, name: str) -> int:
         if name not in self.C:
@@ -77,6 +90,7 @@ class T:
         self.tree = {n.name: n for n in ast.parse(inspect.getsource(M)).body if isinstance(n, (ast.FunctionDef, ast.ClassDef))}
         self.ctx = ""
         self.rec = record(proto.pl[0])
+        self.shared: dict = {}
 
     # -- words -------------------------------------------------------------------------------------------------------
     def at(self, name, isint=False) -> Mv:
@@ -406,8 +420,25 @@ class T:
         return self.pick(n, k, items, "s")
 
     def pick(self, n, k, items, tag):
+        """the item at K: constants from a table of this program's own (Words.tables), read by its address"""
         isint = all(isinstance(v, int) or is_int(v) for _, v in items)
-        m = self.tmp(n, isint, tag)
+        m, p = self.tmp(n, isint, tag), self.p
+        if all(number(v) for _, v in items):
+            row = tuple(int(v) if isint else float(V.F(v)) for _, v in items)
+            self.g.ld(8, k)
+            p.iconst(9, items[0][0])
+            p.iop(8, 8, "-", 9)
+            p.iconst(9, 0)
+            p.iop(8, 8, "MAX", 9)
+            p.iconst(9, len(row) - 1)
+            p.iop(8, 8, "MIN", 9)                           # (whatever the word holds, the read is in the table)
+            p.lsh(8, 8, 2)
+            p.iconst(9, self.W.table(row, isint))
+            p.iop(8, 8, "+", 9)
+            p.seti(1, 8)
+            p.ldi(0, 0, 1)
+            self.g.st(m, 0)
+            return m
 
         def rest(j):
             if j == len(items) - 1:
@@ -471,14 +502,8 @@ class T:
         if op is ast.In:
             if not isinstance(a, E):
                 return a in b
-            f = self.tmp(n, True, "in")
-            self.g.iset(f, 1)
-
-            def rest(j):
-                if j == len(b):
-                    return self.g.iset(f, 0)
-                self.g.icmp(a, "EQ", b[j], lambda: None, lambda: rest(j + 1))
-            rest(0)
+            top = max(max(b), 9)
+            f = self.pick(n, a, [(v, 1 if v in b else 0) for v in range(top + 1)], "in")
             return f
         c = CMP[op]
         if not isinstance(a, E) and not isinstance(b, E):
@@ -527,6 +552,8 @@ class T:
                     m = self.tmp(n, tag=f.attr)
                     self.draw(m, f.attr)
                     return m
+                if isinstance(o.proto, M.Wander):
+                    return self.wander(n, o, [self.ex(a) for a in n.args])
                 return self.inline(n, self.method(o.proto, f.attr), [o] + [self.ex(a) for a in n.args])
             assert not any(isinstance(self.ex(a), E) for a in n.args), ast.unparse(n)
             return getattr(o, f.attr)(*[self.ex(a) for a in n.args])
@@ -555,7 +582,37 @@ class T:
             self.p.trunc(0, 0)
             self.g.st(m, 0)
             return m
+        if name == "curve":
+            return self.once(n, name, self.tree[name], args[1:], lambda ws: [args[0]] + ws)
         return self.inline(n, self.tree[name], args)
+
+    def once(self, n, name, f, args, whole):
+        """F as a routine: its arguments in words of its own, its value in another, copied to this call's"""
+        ws = [self.at(f"{name}.{j}", is_int(a) or isinstance(a, int)) for j, a in enumerate(args)]
+        out = self.at(name + ".out")
+        for w, a in zip(ws, args):
+            self.store(w, a)
+
+        def run():
+            was = self.ctx, getattr(self, "env", {}), getattr(self, "many", set())
+            self.ctx, self.env, self.many = "", {}, set()
+            self.store(out, self.inline(None, f, whole(ws)))
+            self.ctx, self.env, self.many = was
+        self.g.rt("s2_" + name, run)
+        m = self.tmp(n, tag="call")
+        self.store(m, out)
+        return m
+
+    def wander(self, n, o, args):
+        """Wander.step: its two words go through the routine's own"""
+        x, y = self.attr(o, "x"), self.attr(o, "y")
+        mine = Obj(o.proto, "wander.")
+        for a in "xy":
+            self.store(self.attr(mine, a), {"x": x, "y": y}[a])
+        m = self.once(n, "step", self.method(o.proto, "step"), args[:1], lambda ws: [mine] + ws + [args[1]])
+        self.store(x, self.attr(mine, "x"))
+        self.store(y, self.attr(mine, "y"))
+        return m
 
     def pair(self, n, op, a, b):
         if all(is_int(x) or isinstance(x, int) for x in (a, b)):
