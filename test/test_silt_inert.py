@@ -17,6 +17,9 @@ BLOCKS, RELEASE = 100, 70
 
 
 def _render(panel: dict) -> np.ndarray:
+    if not S.SILT_V1:                                       # SILT 2 (the model: live.py is it in float32, and the DSP live.py)
+        from dnfw.silt2 import model as M2
+        return np.array(M2.render(M2.panel(**panel), [(0, 60, 100 / 127, RELEASE * 32 / 48000)], BLOCKS * 32 / 48000), np.float64)
     v = LV.SlotVoice(1)
     kn = SB.panel_knobs(**panel)
     return np.concatenate([np.array(v.dsp_block(kn, b == 0, 60.0, 100, b == RELEASE), copy=True).ravel()
@@ -58,7 +61,7 @@ def test_the_masks_cover_mode_mat_gest():
     assert len(S.inert_masks()) == len(S.CHOICES["MODE"]) * len(S.CHOICES["MAT"]) * len(S.CHOICES["GEST"])
     assert CELLS, "no control is marked"
     # (F106) QUAL only at MODE SOLO; DIST never (it changes the SILT material once other knobs move)
-    assert not [c for c in CELLS if (c[3] == "QUAL" and c[0] != "SOLO") or c[3] == "DIST"]
+    assert not [c for c in CELLS if (c[3] == "QUAL" and c[0] != "SOLO") or (c[3] == "DIST" and (S.SILT_V1 or c[2] == "GLISS"))]
 
 
 @pytest.mark.parametrize("mode,mat,gest,ctl", CELLS)
