@@ -190,6 +190,7 @@ TESTS = ["test/test_tune_range.py", "test/test_fascia2_driven.py", "test/test_fa
          "test/test_junction_program.py",   # RIFT v0.43: JUNCTION (run mode = live.py), DIGIDRUM's slot
          "test/test_organ_program.py",      # 0.62-t3: ORGAN (run mode = live.py); stale since v0.57 unseen (QUIET_N, the tables' order)
          "test/test_silt_inert.py",         # 2026-12-20 (F106): every SILT "--" changes nothing on the model, random panels
+         "test/test_gate_side_by_side.py",  # 2026-12-22: the ColdFire steps side by side: no shared output file, nothing started after a stop
          "test/test_junction_inert.py",     # 2026-12-21 (F108): JUNCTION's "--" moves nothing; what was unmarked acts
          "test/test_route_program.py", "test/test_route_layout.py",   # RIFT v0.44: routing (DSP, the screen's layout)
          # RIFT v0.16: SMEAR: its transform, grains, voice and stage (run mode = live.py)
@@ -364,6 +365,7 @@ class Stop(Exception):
 
 LOWTRAP: dict[int, list[str]] = {}         # v0.46: wild reads seen, per thread (emulib/lowtrap.py)
 LIVE: list[subprocess.Popen] = []            # steps running (the SHARC runner beside the rest)
+HALT = threading.Event()                     # the gate has failed: run() starts nothing more
 
 
 def run(name, cmd, log_dir, env=None, cwd=ROOT, trace=None):
@@ -377,9 +379,13 @@ def run(name, cmd, log_dir, env=None, cwd=ROOT, trace=None):
         env["DNFW_GATE_TRACE"] = str(trace)
         env["PYTHONPATH"] = os.pathsep.join([str(HERE / "gate_trace")]
                                             + ([env["PYTHONPATH"]] if env.get("PYTHONPATH") else []))
+    if HALT.is_set():                           # the gate has failed: nothing more is started
+        return -9, "not started: the gate has stopped"
     proc = subprocess.Popen([str(c) for c in cmd], cwd=cwd, env=env,
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     LIVE.append(proc)
+    if HALT.is_set():
+        proc.kill()
     out, _ = proc.communicate()
     LIVE.remove(proc)
     (log_dir / f"{name}.log").write_text(out)
@@ -389,6 +395,22 @@ def run(name, cmd, log_dir, env=None, cwd=ROOT, trace=None):
     print(f"    rc {proc.returncode}, {round(time.time() - t)} s, log {log_dir / (name + '.log')}",
           flush=True)
     return proc.returncode, out
+
+
+def outputs_apart(cmds: dict[str, list], work) -> list[str]:
+    """the paths two steps' commands would both write (--json, --png-dir, --out): none, or the steps may not run side by side"""
+    seen: dict[str, str] = {}
+    bad = []
+    for sid, cs in cmds.items():
+        mine = set()
+        for c in cs:
+            c = [str(x) for x in c] if isinstance(c, (list, tuple)) else []
+            mine |= {v for k, v in zip(c, c[1:]) if k in ("--json", "--png-dir", "--out")}
+        for v in mine:
+            if v in seen:
+                bad.append(f"{seen[v]} and {sid}: {v}")
+            seen[v] = sid
+    return bad
 
 
 def own_inputs(own=None) -> dict[str, str]:
@@ -442,6 +464,8 @@ def main() -> int:
     # 2026-12-20 (the owner: the laptop is RIFT's alone, use the whole machine): the SHARC runner's parts several at a
     # time (each in its own process, its own reuse record and log; a part that fails stops new ones from starting).
     # 1: v0.28..0.62-t5's one part after another. The verdict is the same: every part, in gate_sharc.parts()' order
+    p.add_argument("--emu-jobs", type=int, default=int(os.environ.get("DNFW_EMU_JOBS", max(1, min((os.cpu_count() or 2) // 3, 6)))),
+                   help="ColdFire emulator steps run side by side (default: a third of the cores, at most 6; 1: one at a time)")
     p.add_argument("--sharc-jobs", type=int, default=int(os.environ.get("DNFW_SHARC_JOBS", max(1, min((os.cpu_count() or 2) // 2, 8)))),
                    help="SHARC runner parts at once (default: half the cores, at most 8; DNFW_SHARC_JOBS)")
     a = p.parse_args()
@@ -5349,12 +5373,39 @@ def main() -> int:
         # SHARC part that has failed stops the gate
         ran = set()
         for sid, _gname in EMU:
-            if sid in plan and wanted(sid):
+            if a.emu_jobs <= 1 and sid in plan and wanted(sid):
                 gname, cname, cmds, body = plan[sid]
                 sharc_failed()
                 gate(gname, *cached(cname, cmds, body))
                 ran.add(sid)
                 sharc_failed()
+        # 2026-12-22 (the owner's second look, item 6: 6.5 hours of these steps ran one behind the other while half the cores
+        # idled): the same steps, commands, checks and reuse records, --emu-jobs of them at a time, started in EMU's order.
+        # Each is its own process with its own files (outputs_apart), its own trace and its own trap log (by thread). A
+        # verdict is given as a step ends; the first failure stops the gate, as before
+        todo = [sid for sid, _gname in EMU if sid in plan and wanted(sid) and sid not in ran]
+        if todo:
+            import concurrent.futures as _cfe   # noqa: PLC0415
+            bad = outputs_apart({sid: plan[sid][2] for sid in todo}, work)
+            if bad:
+                gate("ColdFire steps side by side", False, f"two steps write the same file: {bad}")
+            with _cfe.ThreadPoolExecutor(max_workers=a.emu_jobs) as ex:
+                futs = {ex.submit(cached, plan[sid][1], plan[sid][2], plan[sid][3]): sid for sid in todo}
+                left = set(futs)
+                try:
+                    while left:
+                        done, left = _cfe.wait(left, timeout=10, return_when=_cfe.FIRST_COMPLETED)
+                        for f in sorted(done, key=lambda x: todo.index(futs[x])):
+                            gate(plan[futs[f]][0], *f.result())
+                            ran.add(futs[f])
+                        sharc_failed()
+                except BaseException:           # no step starts after this; the ones running are ended
+                    HALT.set()
+                    for f in left:
+                        f.cancel()
+                    for proc in list(LIVE):
+                        proc.kill()
+                    raise
 
         if sharc is not None:
             print("  (waiting for the SHARC runner)", flush=True)
