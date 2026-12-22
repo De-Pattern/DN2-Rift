@@ -50,12 +50,14 @@ def machines() -> dict:
     """name -> (type, taps of [SYN] to TUNE's page, its encoder), from each machine's own pages"""
     from dnfw.contour import machines as CTR
     from dnfw.fascia import machines as FSC
+    from dnfw.fascia2 import machines as FS2
     from dnfw.junction import machines as JUN
     from dnfw.spall import machines as SPL
     from dnfw.strata import machines as STR
     out = {}
     for M in (FSC, CTR, JUN, SPL, STR):
-        for k, (_t, page) in enumerate(M.PAGES.items()):
+        pages = (FS2 if M is FSC and not FSC.FASCIA_V1 else M).PAGES        # FASCIA 2's pages, on FASCIA's type
+        for k, (_t, page) in enumerate(pages.items()):
             if "TUNE" in page:
                 rows = getattr(M, "OWN_SLOTS", M.SLOTS)
                 assert rows["TUNE"][:2] == (TUNE_REC, TUNE_SLOT), (M.LONG, rows["TUNE"])
