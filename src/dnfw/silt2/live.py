@@ -56,8 +56,12 @@ class Wander(Kept, M.Wander):
         return super().step(F(k), rng)
 
 
+class Mode(Kept, M.Mode):
+    pass
+
+
 class Voice(Kept, M.Voice):
-    A, Line, Player, Wander = Dsp, Line, Player, Wander
+    A, Line, Player, Wander, Mode = Dsp, Line, Player, Wander, Mode
 
 
 def render(p, notes, secs, **kw):

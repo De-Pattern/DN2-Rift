@@ -105,6 +105,14 @@ class Wander:
         return self.x
 
 
+class Mode:
+    """a mode of the matter or of the body: its state, its rotation, its share of the drive; RATIO and AMP its own constants"""
+
+    def __init__(self, ratio, amp, num=0.0):
+        self.re = self.im = self.cr = self.ci = self.w = self.off = 0.0
+        self.ratio, self.amp, self.num = ratio, amp, num
+
+
 class Line:
     """the one loop: a delay read with a fraction, a one-pole loss, a gain (its sign the octave), NAP all-passes, a DC drain, a limited
     write. TAP > 0: bowed part-way along, the friction pushing the wave and its reflection there (one line for a string's two segments)"""
@@ -381,25 +389,32 @@ def drop(D, inc, lv):
     D[0], D[1], D[2], D[3] = inc, lv, [lv, 0.0], 0.0
 
 
-def mode_pass(A, m, cr, ci, g, B, Y):
-    """a mode over the block: driven by B at G, added to Y"""
-    m0, m1 = A.flq(m[0]), A.flq(m[1])
+def turn(A, m0, m1, cr, ci, g, B, Y):
+    """a mode over the block: driven by B at G, added to Y: its state after"""
+    m0, m1 = A.flq(m0), A.flq(m1)
     for i in range(SUB):
         re = cr * m0 - ci * m1 + g * B[i]
         m1 = ci * m0 + cr * m1
         m0 = re
         Y[i] = Y[i] + m1
-    m[0], m[1] = m0, m1
+    return m0, m1
 
 
-def output(A, v, Y, X, B, bc, body, fg, fa, dry, wet, gain):
+def mode_pass(A, m, cr, ci, g, B, Y):
+    if isinstance(m, Mode):
+        m.re, m.im = turn(A, m.re, m.im, cr, ci, g, B, Y)
+    else:                                                   # a drip's pair
+        m[0], m[1] = turn(A, m[0], m[1], cr, ci, g, B, Y)
+
+
+def output(A, v, Y, X, B, body, fg, fa, dry, wet, gain):
     """the voice's end over the block: Y through the drain, the body's modes (BODY 0: none), FORM's band (0: none), the ceiling and the fade.
     What only the next block reads (the envelope of X, the level) moves once a block"""
     v.dx, v.dy = drain(A, v.dx, v.dy, Y)
     if body:
         scaled(B, Y, body)
-        for m, (cr, ci, w) in zip(v.body, bc):
-            mode_pass(A, m, cr, ci, w, B, Y)
+        for m in v.body[:3]:
+            mode_pass(A, m, m.cr, m.ci, m.w, B, Y)
     if wet:
         v.f1, v.f2 = form(A, v.f1, v.f2, fg, fa, dry, wet, Y)
     amp = A.flq(v.amp)
@@ -420,7 +435,7 @@ class Player(Line):
 
 
 class Voice:
-    A, Line, Player, Wander = Libm, Line, Player, Wander     # (live.py's keep float32)
+    A, Line, Player, Wander, Mode = Libm, Line, Player, Wander, Mode     # (live.py's keep float32)
 
     def __init__(self, p, note, vel, bpm=120.0, seed=0x2545F491):
         f = self.A.f
@@ -430,12 +445,11 @@ class Voice:
         self.line = self.Line(LINE, self.A.flq)
         self.pl = [self.Player(j, self.A.flq, self.Wander()) for j in range(PLAYERS)]
         self.wander = [self.Wander() for _ in range(6)]
-        self.off = [0.0] * 4                                # the detune of SILT's modes: the players'
-        self.md = [[0.0, 0.0] for _ in range(4)]
+        self.md = [self.Mode(r, 1.0, j + 1.0) for j, r in enumerate((1.0, 1.59, 2.14, 2.30))]
         self.drip = [[0.0, 0.0, [0.0, 0.0], 0.0] for _ in range(2)]      # frequency, level, its rotation, age
         self.pinv = self.pa = 0.0
         self.blocks = [[0.0] * SUB for _ in range(7)]
-        self.body = [[0.0, 0.0] for _ in range(3)]
+        self.body = [self.Mode(x / FS, y) for x, y in ((290.0, 1.0), (470.0, 0.7), (1150.0, 0.45))]
         self.E = self.Es = self.env = self.amp = self.lvl = self.hp = self.aval = self.cloud = self.chp = 0.0
         self.f1 = self.f2 = self.s1 = self.s2 = self.h1 = self.h2 = self.hx1 = self.hx2 = 0.0
         self.dx = self.dy = self.hold = 0.0
@@ -469,7 +483,7 @@ class Voice:
                 c = 50.0 * A.floor(c * 0.02 + 0.5)
             elif tn == 3:
                 c = 0.2 * c + HARM[j] * min(1.0, 2.0 * k["SPREAD"])
-            self.off[j] = c
+            self.md[j].off = c                              # (SILT's modes: the players' detune)
             Q.off = c
             Q.late = ((0.002 + 0.035 * k["ROUGH"] + 0.02 * (1.0 - k["COHE"])) * rng.u())
             Q.u = (2.0 * j * A.recip(A.f(self.np) - 1.0) - 1.0) if self.np > 1 else 0.0
@@ -616,7 +630,7 @@ class Voice:
             c = clip((0.32 + 0.55 * (1.0 - 0.8 * visc) * (0.55 + 0.45 * tens)) * (1.0 - 0.3 * mass) * A.recip(A.sqrt(damp)), 0.08, 0.95)
             g, fl = 0.995 - 0.4 * morph * morph, f
             stiff = max(0.0, (part - 0.33) * (1.0 / 0.67))
-            nap, kk = (1, -0.9 * stiff) if stiff else (0, 0.0)
+            nap, kk = 1, -0.9 * stiff
         elif mat != SILT:
             fl = f
             if mat == SKIN:
@@ -647,16 +661,16 @@ class Voice:
             else:
                 tap = max(1, int(d * (0.03 + 0.47 * pos)))
         else:
-            mc = [None] * 4
-            dk, lv = damp * A.recip((0.04 + 0.9 * thin) * (1.0 + mass) * (1.0 - 0.85 * morph)) * (-LOG2E / FS), 1.0
-            for j in range(4):
-                r = A.f((1.0, 1.59, 2.14, 2.30)[j])
-                r = r + (j + 1 - r) * tens
+            dk, lv = damp * A.recip((0.04 + 0.9 * thin) * (1.0 + mass) * (1.0 - 0.85 * morph)) * (-LOG2E / FS), A.f(1.0)
+            for m in self.md[:self.nm]:
+                r = m.ratio
+                r = r + (m.num - r) * tens
                 r = r * (1.0 + part * (r - 1.0))            # PART: stretched apart
-                fj = min(f * r * A.exp2(self.off[j] * k["SPREAD"] * (1.0 / 400.0)), 20000.0) * (1.0 / FS)
-                rr = A.exp2(dk * (1.0 + 0.6 * j))
-                w = 0.25 + 0.75 * abs(A.sint((0.03 + 0.47 * pos) * (0.5 * (j + 1))))
-                mc[j] = (*A.rot(rr, fj), w * lv if j < self.nm else 0.0)
+                fj = min(f * r * A.exp2(m.off * k["SPREAD"] * (1.0 / 400.0)), 20000.0) * (1.0 / FS)
+                rr = A.exp2(dk * (0.4 + 0.6 * m.num))
+                w = 0.25 + 0.75 * abs(A.sint((0.03 + 0.47 * pos) * (0.5 * m.num)))
+                m.cr, m.ci = A.rot(rr, fj)
+                m.w = w * lv
                 lv = lv * (1.0 - 0.5 * part)
         # the players
         lock = max(0.0, (cohe - 0.55) * (1.0 / 0.45))
@@ -700,7 +714,9 @@ class Voice:
         avd = A.exp2(A.recip(0.01 + 0.08 * grain) * (-LOG2E * SUB / FS))
         b0 = A.exp2(A.recip(0.02 + 0.03 * thin) * (-LOG2E / FS))
         bf = A.exp2(-1.9 * mass)
-        bc = [(*A.rot(b0, bf * (x / FS)), y) for x, y in ((290.0, 1.0), (470.0, 0.7), (1150.0, 0.45))]
+        for m in self.body[:3]:
+            m.cr, m.ci = A.rot(b0, bf * m.ratio)
+            m.w = m.amp
         fg = A.tan(min(300.0 * A.exp2(k["FORM"] * (4.5 + 2.0 * self.env)), 16000.0) * (math.pi / FS))
         fa = A.recip(1.0 + fg * (fg + 1.0 / 3.0))
         sg = A.tan(min((f * (1.0 + 3.0 * tens + 30.0 * E * (0.3 + press)) + 2500.0 * snap * E) * (1.0 - 0.4 * visc), 16000.0) * (math.pi / FS))
@@ -760,8 +776,8 @@ class Voice:
                 more = min(more, 0.5 * (1.0 - avd) * A.recip(rate * 30.0 * (dens + 0.2) * SUB))
             self.aval = min(1.5, self.aval + A.f(grains) * more) * avd
             lev = 0.5 * (1.0 - 0.5 * morph)
-            for m, (cr, ci, w) in zip(self.md, mc):
-                mode_pass(A, m, cr, ci, w * lev, X, Y)
+            for m in self.md[:self.nm]:
+                mode_pass(A, m, m.cr, m.ci, m.w * lev, X, Y)
             nx = 2.0 * grain + 3.0 * morph
             product(Y, Z, X, nx)
             self.hp = hiss(A, self.hp, 0.3, ab * (0.12 * k["SCRAP"] + 0.06 * air) + 0.01 * air * self.aval, 0, Z, Y)
@@ -822,7 +838,7 @@ class Voice:
             near = rate * (8.0 * abs(L.bow) + 0.15)
             self.cloud, self.chp = cloud(A, rng, self.cloud, self.chp, Z, Y, near, 0.5 * (0.3 + cohe), 0.9995 - 0.002 * (1.0 - cohe),
                                          0.05 + 0.4 * part, cl)
-        output(A, self, Y, X, B, bc, 0.018 * k["BODY"], fg, fa, 1.0 - 0.6 * k["FORM"], 1.8 * k["FORM"], 0.6 * own)
+        output(A, self, Y, X, B, 0.018 * k["BODY"], fg, fa, 1.0 - 0.6 * k["FORM"], 1.8 * k["FORM"], 0.6 * own)
         if not self.gate and self.lvl < REST:
             self.rest = True
         return list(Y)

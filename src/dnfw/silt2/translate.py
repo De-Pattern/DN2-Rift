@@ -20,6 +20,7 @@ CMP = {ast.Lt: "LT", ast.LtE: "LE", ast.Gt: "GT", ast.GtE: "GE", ast.Eq: "EQ", a
 FLIP = {"LT": "GT", "LE": "GE", "GT": "LT", "GE": "LE", "EQ": "EQ", "NE": "NE"}
 
 
+MODE_WORDS = tuple(vars(M.Mode(0.0, 0.0)))
 # a line's attributes -> its kernels' words
 LINE_OF = {n: n for n in ("d", "dd", "w", "n", "c", "g", "k", "dx", "dy", "lp", "bow")}
 LINE_OF.update({f"ap.{j}": w for j, w in enumerate(("x0", "y0", "x1", "y1"))})
@@ -41,6 +42,10 @@ class Words:
         self.line = self.reserve(len(SP.Q_WORDS))          # the primary's line, as its kernels read it
         self.out = self.reserve(len(SP.O_WORDS))           # the voice's end
         self.cloud = self.reserve(5)
+        for a, k in (("md", 4), ("body", 3)):               # the modes' records (model.Mode), together
+            for j in range(k):
+                for w in MODE_WORDS:
+                    self.word(f"self.{a}.{j}.{w}")
         for n, w in LINE_OF.items():
             self.C["self.line." + n] = self.line + 4 * SP.Q_[w]
         for n in ("dx", "dy", "f1", "f2", "amp"):
@@ -329,7 +334,7 @@ class T:
     def s_For(self, s):
         it = s.iter
         if isinstance(it, ast.Subscript) and isinstance(it.slice, ast.Slice):
-            return self.each(s, self.ex(it.slice.upper))
+            return self.each(s, self.ex(it.slice.upper), self.ex(it.value) if ast.unparse(it.value) != "self.pl" else None)
         was = self.ctx
         for n, v in enumerate(self.ex(it)):
             self.ctx = f"{was}[{n}]"
@@ -344,21 +349,30 @@ class T:
         for x, y in zip(t.elts, v):
             self.unpack(x, y) if isinstance(x, ast.Tuple) else self.env.__setitem__(x.id, y)
 
-    def each(self, s, n):
-        """`for Q in self.pl[:n]`: one body, the player's record at I4"""
+    def each(self, s, n, objs=None):
+        """`for Q in self.pl[:n]`: one body, the record at I4 (OBJS: another list of like objects)"""
         g, p = self.g, self.p
         left, rec = self.tmp(s, True, "left"), self.tmp(s, True, "rec")
         self.store(left, n)
-        g.iset(rec, self.W.word("players"))
+        if objs is None:
+            first, offs, size = self.W.word("players"), self.rec, stride(self.rec)
+            self.env[s.target.id] = Obj(self.proto.pl[0], "", offs)
+        else:                                               # their words lie together, in the order they are named
+            offs = {a: j for j, a in enumerate(vars(objs[0].proto))}
+            size = len(offs)
+            at = [[self.W.word(o.prefix + a) for a in offs] for o in objs]
+            first = at[0][0]
+            assert [x for r in at for x in r] == [first + 4 * k for k in range(size * len(objs))], "not together"
+            self.env[s.target.id] = Obj(objs[0].proto, "", offs)
+        g.iset(rec, first)
         self.rec_at = rec
-        self.env[s.target.id] = Obj(self.proto.pl[0], "", self.rec)
 
         def one():
             g.ld(0, rec)
             p.seti(4, 0)
             self.body(s.body)
             g.ld(8, rec)
-            p.iconst(9, 4 * stride(self.rec))
+            p.iconst(9, 4 * size)
             p.iop(8, 8, "+", 9)
             g.st(rec, 8)
             g.ld(8, left)
@@ -737,21 +751,26 @@ class T:
         raise KeyError(name)
 
     def draw(self, m: Mv, kind: str) -> None:
-        """model.Rng: bi, or u = bi / 2 + 1/2"""
+        """model.Rng: bi, or u = bi / 2 + 1/2: routines, the value in F8"""
         p, s = self.p, self.at("self.rng.s", True)
-        self.g.ld(0, s)
-        for k in (13, -17, 5):
-            p.lsh(12, 0, k)
-            p.xor(0, 0, 12, 13)
-        self.g.st(s, 0)
-        p.iconst(12, 0)
-        p.float_(8, 0, 12)
-        p.fconst(9, 4.656612873077393e-10)
-        p.fop(8, 8, "*", 9)
-        if kind == "u":
+
+        def bi():
+            self.g.ld(0, s)
+            for k in (13, -17, 5):
+                p.lsh(12, 0, k)
+                p.xor(0, 0, 12, 13)
+            self.g.st(s, 0)
+            p.iconst(12, 0)
+            p.float_(8, 0, 12)
+            p.fconst(9, 4.656612873077393e-10)
+            p.fop(8, 8, "*", 9)
+
+        def u():
+            bi()
             p.fconst(9, 0.5)
             p.fop(8, 9, "*", 8)
             p.fop(8, 8, "+", 9)
+        self.g.rt("s2_" + kind, u if kind == "u" else bi)
         self.g.st(m, 8)
 
     # -- the passes: numbers to registers, blocks to I1 and I2, the kernel as a routine, what it keeps back to words ---------
@@ -816,8 +835,7 @@ def _p_cloud(t, n, A, rng, c, h, Z, Y, near, up, down, k, g):
 
 def _p_string(t, n, A, L, U, Z, G, Y, X, tap, tq, att, slope, offset, scn, touch, rough):
     t.words_in(_line_words(t), tap=tap, tq=tq, att=att, slope=slope, offset=offset, scn=scn, touch=touch, rough=rough)
-    go = lambda nap: t.kernel(n, f"string{nap}", lambda p: SP.string(p, nap), i1=U, i3=t.W.line)
-    t.branch(Cond("i", t.attr(L, "nap"), "NE", 0), lambda: go(1), lambda: go(0))
+    t.kernel(n, "string", lambda p: SP.string(p, 1), i1=U, i3=t.W.line)
 
 
 def _p_elastic(t, n, A, L, U, Z, Y, X, rub, skin, tq, att, slope, offset, scn, force, nl, nli):
@@ -835,9 +853,11 @@ def _p_player(t, n, A, Q, U, Z, S, rub, tq, att, slope, offset, scn, touch):
 
 
 def _p_mode(t, n, A, m, cr, ci, g, B, Y):
-    a, b = t.kernel(n, "mode", SP.mode, i1=Y, i2=B, regs={0: m[0], 1: m[1], 4: cr, 5: ci, 6: g}, keeps=((0, False), (1, False)))
-    t.store(m[0], a)
-    t.store(m[1], b)
+    """M: a pair (a drip), or a mode's record"""
+    lo, hi = m if isinstance(m, list) else (t.attr(m, "re"), t.attr(m, "im"))
+    a, b = t.kernel(n, "mode", SP.mode, i1=Y, i2=B, regs={0: lo, 1: hi, 4: cr, 5: ci, 6: g}, keeps=((0, False), (1, False)))
+    t.store(lo, a)
+    t.store(hi, b)
 
 
 def _out(t):

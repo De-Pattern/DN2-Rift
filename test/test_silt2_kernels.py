@@ -72,8 +72,10 @@ def test_the_voices_end_is_the_models(bod, wet):
 
     class S:
         dx = dy = f1 = f2 = amp = env = lvl = F(0.0)
-        gate, body = True, [[F(0.0), F(0.0)] for _ in range(3)]
+        gate, body = True, [M.Mode(F(0.0), F(0.0)) for _ in range(3)]
     bc = [(*A.rot(F(0.9991), F(x / M.FS)), F(w)) for x, w in ((290.0, 1.0), (470.0, 0.7), (1150.0, 0.45))]
+    for m, (m.cr, m.ci, m.w) in zip(S.body, bc):
+        m.re = m.im = F(0.0)
     bod, wet, dry, gain, fa = F(bod), F(wet), F(0.81), F(0.74), None
     n = 0
     for b in range(300):
@@ -107,7 +109,7 @@ def test_the_voices_end_is_the_models(bod, wet):
             SP.scaled(p)
             for (cr, ci, g), m in zip(bc, S.body):
                 def one_mode(p):
-                    for r, x in ((0, m[0]), (1, m[1]), (4, cr), (5, ci), (6, g)):
+                    for r, x in ((0, m.re), (1, m.im), (4, cr), (5, ci), (6, g)):
                         p.fconst(r, float(x))
                     SP.mode(p)
                 go(one_mode, i2=B)
@@ -115,9 +117,9 @@ def test_the_voices_end_is_the_models(bod, wet):
         if wet:
             go(SP.form)
         go(SP.ceiling, i2=X)
-        M.output(A, S, ys, xs, [F(0.0)] * M.SUB, bc, bod, fg, fa, dry, wet, gain)
+        M.output(A, S, ys, xs, [F(0.0)] * M.SUB, bod, fg, fa, dry, wet, gain)
         assert [mem.get(Y + 4 * j) for j in range(M.SUB)] == [bits(float(v)) for v in ys], b
-        assert not bod or kept == [tuple(map(float, m)) for m in S.body], b
+        assert not bod or kept == [(float(m.re), float(m.im)) for m in S.body], b
         state = dict(dx=S.dx, dy=S.dy, f1=S.f1, f2=S.f2, amp=S.amp)
         for k, v in state.items():
             assert mem.get(WORDS + 4 * SP.O_[k]) == bits(float(v)), (b, k)

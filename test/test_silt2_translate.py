@@ -144,4 +144,4 @@ def test_all_of_the_voice_becomes_code():
     whole(p, W, v)
     n = sum(1 for line in p.lines if ";" in line)
     print("the voice:", n, "instructions,", (W.at - AT) // 4, "words,", sum(len(r) for _, r in W.tables), "of tables")
-    assert n < 7700                                         # (it must not grow; the target, 15,000 bytes, is about 3,000: DESIGN.md)
+    assert n < 6800                                         # (it must not grow; the target, 15,000 bytes, is about 3,000: DESIGN.md)
