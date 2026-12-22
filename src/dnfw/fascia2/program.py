@@ -153,13 +153,16 @@ TAB["GAIN"] = TAB["ROLL"] + NMODES
 TAB["IVAL"] = TAB["GAIN"] + 2 * len(M.BODIES)
 TABLE_WORDS = TAB["IVAL"] + len(INTERVALS)
 
-GUIDE = ("n", "i", "lap", "ap", "st", "loss", "bright", "lp", "apx", "apy", "sx", "sy")      # a line's words (live.Guide)
+# a line's words (live.Guide): LAP the mask its reads are ANDed with, 0 until it has been written once round. live's apx is
+# always the last lp x loss, and its sx the last apy: not kept
+GUIDE = ("n", "i", "lap", "bright", "loss", "ap", "st", "lp", "apy", "sy")
+G_N, G_I, G_LAP, G_BRIGHT, G_LOSS, G_AP, G_ST, G_LP, G_APY, G_SY = range(len(GUIDE))
 STATE = ("t", "released", "done", "quiet", "exct", "body", "rng", "nm", "amp", "atk", "rel", "contact", "rebound", "noise_n",
          "c_inc", "c_gain", "n_inv", "n_gain", "pick_k", "pick_lp", "in_gain", "bark", "char_g", "char_n", "out_g", "fold_s",
-         "trem_ph", "wander", "dc_x", "dc_y", "peak", "lpg", "vel", "line", "sym", "pn", "pi", "plap",
+         "trem_ph", "wander", "dc_x", "dc_y", "peak", "lpg", "vel", "line", "sym", "pn", "pi", "plap", "xend",
          *[g + x for g in "gh" for x in GUIDE])
 WORK = ("note", "semis", "matl", "f0", "dec_inv", "hard", "damp", "pos", "m", "ta", "tc", "tn", "cnt", "ip1", "mp", "f", "ti",
-        "am", "h", "s", "c", "r", "x", "y", "tanh_x", "tanh_n", "y2", "sn", "loud", "e3", "cl", "mul", "nz", "jp", "tt", "dec", "hz", "per", "ln")
+        "am", "h", "s", "c", "r", "x", "y", "tanh_x", "tanh_n", "y2", "sn", "loud", "e3", "cl", "mul", "nz", "jp", "tt", "dec", "hz", "per", "ln", "gp", "gl", "gi", "go", "left", "seg")
 
 
 def k(x) -> Kc:
@@ -274,6 +277,12 @@ class V2(FP_.Gen):
         self.set(c("c_gain"), v * recip(k(0.72) * n))
         self.trunc_to("rebound", k(2.2) * n)
         self.trunc_to("noise_n", k(M.RATE) * (k(0.020) - k(0.019) * q("HARD")))
+        # the exciter's last sample; a string's or tube's comb holds it for its own length more
+        self.icmp(i("exct"), "EQ", HAMMER, lambda: p.ld(13, C["rebound"]),
+                  lambda: self.icmp(i("exct"), "EQ", PLUCK, lambda: p.ld(13, C["noise_n"]), lambda: p.ld(13, C["contact"])))
+        p.ld(12, C["pn"])
+        p.iop(13, 12, "+", 13)
+        p.st(C["xend"], 13)
         nn = mx(fi(i("noise_n")), k(1.0))
         self.set(c("n_inv"), recip(nn))
         self.set(c("n_gain"), k(4.0) * rsqrt(nn))
@@ -433,25 +442,31 @@ class V2(FP_.Gen):
         i = self.i
         self.icmp(i("body"), "EQ", STRING, then, lambda: self.icmp(i("body"), "EQ", TUBE, then, else_))
 
-    def guide_on(self, g: str) -> None:
-        """live.Guide.__init__ at the frequency `hz`; `per` 1 or 0.5 (a TUBE's half period)"""
-        p, C, c, q = self.p, self.L.C, self.c, self.q
+    def guide_on(self) -> None:
+        """live.Guide.__init__ at the frequency `hz`, its words at `gp`; `per` 1 or 0.5 (a TUBE's half period)"""
+        p, C, c, q, md = self.p, self.L.C, self.c, self.q, self.md
+        p.ld(12, C["gp"])
+        p.seti(4, 12)
         self.cmp(c("hz"), "LT", k(LV.GUIDE_MIN_HZ), lambda: self.set(c("hz"), c("hz") * k(2.0)))
         self.set(c("x"), ((k(M.RATE) * recip(c("hz"))) * c("per") - k(1.5)) - q("GEOM") * k(0.6))
-        self.trunc_to(g + "n", c("x"), 2)
-        p.ld(0, C[g + "n"])
+        self.trunc_to("sn", c("x"), 2)
+        p.ld(0, C["sn"])
         p.iconst(1, LV.GUIDE_MAX - 2)
         p.iop(0, 0, "MIN", 1)
-        p.st(C[g + "n"], 0)
-        self.set(c("y"), mn(mx(c("x") - fi(self.i(g + "n")), k(0.0)), k(0.999)))
-        self.set(c(g + "ap"), (k(1.0) - c("y")) * recip(k(1.0) + c("y")))
-        self.set(c(g + "st"), (q("GEOM") * k(-1.0)) * k(0.6))
-        self.set(c(g + "loss"), c("r"))
-        self.set(c(g + "bright"), k(0.15) + k(0.85) * q("DAMP"))
-        for w_ in ("i", "lap"):
-            self.iset(self.i(g + w_), 0)
-        for w_ in ("lp", "apx", "apy", "sx", "sy"):
-            self.fz(c(g + w_))
+        p.st(C["sn"], 0)
+        p.sti(G_N, 4, 0)
+        self.set(c("y"), mn(mx(c("x") - fi(self.i("sn")), k(0.0)), k(0.999)))
+        self.set(md(G_AP), (k(1.0) - c("y")) * recip(k(1.0) + c("y")))
+        self.set(md(G_ST), (q("GEOM") * k(-1.0)) * k(0.6))
+        self.set(md(G_LOSS), c("r"))
+        self.set(md(G_BRIGHT), k(0.15) + k(0.85) * q("DAMP"))
+        p.iconst(0, 0)
+        for w_ in (G_I, G_LAP, G_LP, G_APY, G_SY):
+            p.sti(w_, 4, 0)
+
+    def word_is(self, word: str, v: int) -> None:
+        self.p.iconst(0, v)
+        self.p.st(self.L.C[word], 0)
 
     def lines(self) -> None:
         """live._build: STRING, TUBE"""
@@ -461,7 +476,8 @@ class V2(FP_.Gen):
         self.set(c("per"), k(1.0))
         self.icmp(i("body"), "EQ", TUBE, lambda: (self.set(c("per"), k(0.5)), self.set(c("r"), c("r") * k(-1.0))))
         self.set(c("hz"), c("f0"))
-        self.rt("f2_guide", lambda: self.guide_on("g"))
+        self.word_is("gp", C["gn"])
+        self.rt("f2_guide", self.guide_on)
         self.iset(i("sym"), 0)
 
         def second():
@@ -471,7 +487,8 @@ class V2(FP_.Gen):
             p.ldi(0, 0, 3)
             p.st(C["x"], 0)
             self.set(c("hz"), c("f0") * exp2(c("x")))
-            self.rt("f2_guide2", lambda: self.guide_on("h"))
+            self.word_is("gp", C["hn"])
+            self.rt("f2_guide", self.guide_on)
         self.icmp(i("body"), "EQ", STRING, lambda: self.cmp(q("COUP"), "GT", k(0.0), second))
         self.trunc_to("pn", (k(M.RATE) * recip(c("f0"))) * (k(0.05) + k(0.45) * q("POS")), 1)
         p.ld(13, C["pn"])
@@ -516,44 +533,134 @@ class V2(FP_.Gen):
         self.set(c("x"), c("x") - c("ln"))
         self.step("pi", "pn", "plap")
 
-    def guide_tick(self, g: str, at: int) -> None:
-        """live.Guide.tick(x): the line's end in `ln`"""
-        p, C, c = self.p, self.L.C, self.c
-        G = lambda w_: c(g + w_)
-        self.on_word(at, g + "i")
-        self.fz(c("ln"))
-        self.icmp(self.i(g + "lap"), "NE", 0, lambda: (p.ldi(0, 0, 4), p.st(C["ln"], 0)))
-        self.set(G("lp"), G("lp") + G("bright") * (c("ln") - G("lp")))
-        self.flush(g + "lp")
-        self.set(c("s"), G("lp") * G("loss"))
-        self.set(c("c"), G("ap") * (c("s") - G("apy")) + G("apx"))
-        self.set(G("apx"), c("s"))
-        self.set(G("apy"), c("c"))
-        self.flush(g + "apy")
-        self.set(c("c"), G("st") * (G("apy") - G("sy")) + G("sx"))
-        self.set(G("sx"), G("apy"))
-        self.set(G("sy"), c("c"))
-        self.flush(g + "sy")
-        self.ev(mn(mx(G("sy") + c("x"), k(-float(SAT))), k(float(SAT))), 0)
-        p.sti(0, 4, 0)
-        self.step(g + "i", g + "n", g + "lap")
+    def guide_run(self) -> None:
+        """live.Guide.tick over the block, in registers: the words at `gp`, its line at `line` + `gl` bytes, the input at
+        `gi`, the line's end to `go` (which may be the input). In runs that stop at the line's end, so the loop has no
+        wrap to ask for."""
+        p, C = self.p, self.L.C
+        self.word_is("left", BLOCK)
+
+        def run():
+            p.ld(12, C["gp"])
+            p.seti(3, 12)
+            # the length held to 2..GUIDE_MAX and the place to 0..length - 1 whatever the words say: a bad one must neither
+            # lock the DSP nor write outside the line
+            p.ldi(13, G_N, 3)
+            p.iconst(8, 2)
+            p.iop(13, 13, "MAX", 8)
+            p.iconst(8, LV.GUIDE_MAX)
+            p.iop(13, 13, "MIN", 8)
+            p.sti(G_N, 3, 13)
+            p.ldi(12, G_I, 3)
+            p.iconst(8, 0)
+            p.iop(12, 12, "MAX", 8)
+            p.iconst(8, 1)
+            p.iop(8, 13, "-", 8)
+            p.iop(12, 12, "MIN", 8)
+            p.sti(G_I, 3, 12)
+            p.iop(8, 13, "-", 12)
+            p.ld(9, C["left"])
+            p.iop(8, 8, "MIN", 9)
+            p.st(C["seg"], 8)
+            p.iop(9, 9, "-", 8)
+            p.st(C["left"], 9)
+            p.lsh(12, 12, 2)
+            p.ld(13, C["line"])
+            p.iop(13, 13, "+", 12)
+            p.ld(12, C["gl"])
+            p.iop(13, 13, "+", 12)
+            p.seti(4, 13)
+            for ireg, word in ((1, "gi"), (2, "go")):
+                p.ld(12, C[word])
+                p.seti(ireg, 12)
+            for reg, w_ in ((0, G_BRIGHT), (1, G_LOSS), (2, G_AP), (3, G_ST), (7, G_LP), (8, G_APY), (12, G_SY), (9, G_LAP)):
+                p.ldi(reg, w_, 3)
+            p.fconst(4, float(LV.FLQ))
+            p.fconst(5, -float(SAT))
+            p.fconst(6, float(SAT))
+            p.ld(10, C["seg"])
+
+            def one():
+                p.ldi(15, 0, 4)
+                p.iop(15, 15, "AND", 9)                      # the line's end (0 on the first lap)
+                p.fop(13, 15, "-", 7)
+                p.fop(13, 0, "*", 13)
+                p.fop(13, 7, "+", 13)
+                p.fop(13, 13, "+", 4)
+                p.fop(14, 7, "*", 1)                         # the last lp x loss
+                p.fop(7, 13, "-", 4)                         # lp
+                p.fop(13, 7, "*", 1)
+                p.fop(13, 13, "-", 8)
+                p.fop(13, 2, "*", 13)
+                p.fop(13, 13, "+", 14)
+                p.fop(13, 13, "+", 4)
+                p.fop(13, 13, "-", 4)                        # the first all-pass (apy)
+                p.fop(14, 13, "-", 12)
+                p.fop(14, 3, "*", 14)
+                p.fop(14, 14, "+", 8)
+                p.fop(14, 14, "+", 4)
+                p.fop(12, 14, "-", 4)                        # the second (sy)
+                p.fpass(8, 13)
+                p.ldpost(14, 1)
+                p.fop(14, 12, "+", 14)
+                p.fop(14, 14, "MAX", 5)
+                p.fop(14, 14, "MIN", 6)
+                p.stpost(4, 14)
+                p.stpost(2, 15)
+            p.loop_r(10, None, one, one=11)
+            for reg, w_ in ((7, G_LP), (8, G_APY), (12, G_SY)):
+                p.sti(w_, 3, reg)
+            p.ld(8, C["seg"])
+            p.lsh(9, 8, 2)
+            for word in ("gi", "go"):
+                p.ld(12, C[word])
+                p.iop(12, 12, "+", 9)
+                p.st(C[word], 12)
+            p.ldi(12, G_I, 3)
+            p.iop(12, 12, "+", 8)
+            p.ldi(13, G_N, 3)
+
+            def round_():
+                p.iconst(12, 0)
+                p.iconst(13, -1)
+                p.sti(G_LAP, 3, 13)
+            p.if_(12, "GE", 13, round_, kind="i")
+            p.sti(G_I, 3, 12)
+        top = p.label("line")
+        p.place(top)
+        while True:
+            run()
+            p.ld(0, C["left"])
+            p.ipass(0, 0)
+            if not p.run:
+                p.jump("GT", top)
+                return
+            if p.r[0] == 0:
+                return
 
     def string(self) -> None:
-        """the sums: the string's or tube's line, and the sympathetic string's"""
-        p, C, L, c, q = self.p, self.L.C, self.L, self.c, self.q
+        """the sums: the string's or tube's line, and the sympathetic string's, driven by it and never the other way"""
+        p, C, L, q = self.p, self.L.C, self.L, self.q
+
+        def over(a, b, body):
+            self.point(1, a)
+            self.point(2, b)
+            p.loop_par(10, BLOCK, body, one=11)
+
+        def guide(g, at, x, y):
+            for word, v in (("gp", C[g + "n"]), ("gl", at), ("gi", x), ("go", y)):
+                self.word_is(word, v)
+            self.rt("f2_line", self.guide_run)
+        guide("g", 0, L.xs, L.sums)
 
         def second():
-            self.set(c("y"), c("ln"))
-            self.set(c("x"), k(0.05) * c("y"))
-            self.guide_tick("h", LINE2)
-            self.set(c("ln"), c("y") + (k(0.3) * q("COUP")) * c("ln"))
-
-        def one():
-            self.at_sample(L.xs, load="x")
-            self.guide_tick("g", 0)
-            self.icmp(self.i("sym"), "NE", 0, second)
-            self.at_sample(L.sums, store="ln")
-        self.samples(one)
+            p.fconst(4, float(F(0.05)))
+            over(L.sums, L.xs, lambda: (p.ldpost(0, 1), p.fop(0, 4, "*", 0), p.stpost(2, 0)))
+            guide("h", LINE2, L.xs, L.xs)
+            self.ev(k(0.3) * q("COUP"), 4)
+            self.point(4, L.xs)
+            over(L.sums, L.sums, lambda: (p.ldpost(1, 4), p.fop(1, 4, "*", 1), p.ldpost(0, 1), p.fop(0, 0, "+", 1), p.stpost(2, 0)))
+        self.icmp(self.i("sym"), "NE", 0, second)
 
     # -- a block: live.Voice.block -----------------------------------------------------------------------------------
     def retune(self) -> None:
@@ -656,30 +763,19 @@ class V2(FP_.Gen):
             p.st(C["tt"], 13)
 
         # past the exciter's end with no DUST nothing can sound: the samples are not made at all
+        def make():
+            self.rt("f2_xs", lambda: self.samples(one))
+
         def over():
             p.ld(0, C["t"])
-            p.ld(1, C["contact"])
-            self.icmp(i("exct"), "EQ", HAMMER, lambda: p.ld(1, C["rebound"]),
-                      lambda: self.icmp(i("exct"), "EQ", PLUCK, lambda: p.ld(1, C["noise_n"]), lambda: p.ld(1, C["contact"])))
-            p.ld(0, C["t"])
-            p.if_(0, "LT", 1, lambda: self.samples(one), lambda: self.icmp(i("pn"), "NE", 0, tail), kind="i")
-
-        # a string's or tube's comb still holds the exciter for its own length after it
-        def tail():
-            p.ld(1, C["pn"])
-            p.ld(13, C["contact"])
-            self.icmp(i("exct"), "EQ", HAMMER, lambda: p.ld(13, C["rebound"]),
-                      lambda: self.icmp(i("exct"), "EQ", PLUCK, lambda: p.ld(13, C["noise_n"]), lambda: p.ld(13, C["contact"])))
-            p.ld(12, C["pn"])
-            p.iop(13, 12, "+", 13)
-            p.ld(12, C["t"])
-            p.if_(12, "LT", 13, lambda: self.samples(one), silence, kind="i")
+            p.ld(1, C["xend"])
+            p.if_(0, "LT", 1, make, silence, kind="i")
 
         def silence():
             self.point(4, L.xs)
             p.fconst(5, 0.0)
             p.loop_r(10, BLOCK, lambda: p.stpost(4, 5), one=11)
-        self.cmp(q("DUST"), "GT", k(0.0), lambda: self.rt("f2_xs", lambda: self.samples(one)), over)
+        self.cmp(q("DUST"), "GT", k(0.0), make, over)
 
     def modes(self) -> None:
         """the sums from 0, then each mode over the block"""

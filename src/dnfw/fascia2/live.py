@@ -71,6 +71,14 @@ def fl(x) -> np.float32:
     return F(0.0) if -FLOOR < x < FLOOR else x
 
 
+FLQ = F(1.0e-5)
+
+
+def flq(x) -> np.float32:
+    """a line's flush, with no branch: X to a multiple of about 1e-12 (0 under half of it), so nothing decays to a denormal"""
+    return (x + FLQ) - FLQ
+
+
 def sat(x) -> np.float32:
     return SAT if x > SAT else (-SAT if x < -SAT else x)
 
@@ -181,12 +189,12 @@ class Guide:
 
     def tick(self, x):
         out = self.buf[self.i] if self.lap else F(0.0)
-        self.lp = fl(self.lp + self.bright * (out - self.lp))
+        self.lp = flq(self.lp + self.bright * (out - self.lp))
         v = self.lp * self.loss
         y = self.ap * (v - self.apy) + self.apx
-        self.apx, self.apy = v, fl(y)
+        self.apx, self.apy = v, flq(y)
         z = self.st * (self.apy - self.sy) + self.sx
-        self.sx, self.sy = self.apy, fl(z)
+        self.sx, self.sy = self.apy, flq(z)
         self.buf[self.i] = sat(self.sy + x)
         self.i += 1
         if self.i == self.n:

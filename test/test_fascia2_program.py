@@ -63,6 +63,22 @@ def test_a_bad_mode_count_cannot_lock_the_dsp():
         assert d.costs[-1] < 30_000
 
 
+def test_a_bad_line_word_cannot_lock_the_dsp_or_write_outside_the_line():
+    from dnfw.fascia2 import live as LV
+    for word in ("gn", "gi", "hn", "hi"):
+        for bad in (0x7FC00000, 0xFFFFFFFF, 0, 0x80000000, 5000):
+            d = B.Dsp(dict(EXCT=E("PLUCK"), BODY=Y("STRING"), COUP=90), 50.0)
+            wrote, put = [], d.mem.put
+            d.block()
+            d.mem.put(d.L.C[word], bad)
+            d.mem.put = lambda a, v: (wrote.append(a), put(a, v))[1]
+            d.block()
+            assert d.costs[-1] < 30_000, (word, hex(bad))
+            out = [hex(a) for a in wrote if a >= 0x82000000 and not B.LINES <= a < B.LINES + 8 * LV.GUIDE_MAX + 4 * LV.PICK_MAX]
+            assert not out, (word, hex(bad), out[:4])
+            assert any(a >= B.LINES for a in wrote)
+
+
 def test_the_comparison_sees_a_wrong_program(monkeypatch):
     monkeypatch.setattr(B.P, "FLOOR", np.float32(1e-3))
     assert B.compare(dict(EXCT=E("MALLET"), BODY=Y("BAR"), DEC=10), 60.0, 30)[2] is not None
