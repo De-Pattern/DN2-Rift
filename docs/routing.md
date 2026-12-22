@@ -10,6 +10,7 @@ DSP's part is RIFT's.
   - a track feeds at most five others (MAX 5);
   - a route that would bring a track's audio back to itself is refused (LOOP);
   - so is one the screen has no lane to draw (FULL).
+- **2026-12-22: CONTACT is out of the build** (`contact.machines.ON_DSP` False): CHORUS is the FX machine a route reaches; a leftover CONTACT track plays nothing and a route to it says NO FX.
 - **What it does:** a track routed to an **FX machine's** track (CONTACT, CHORUS) is heard through that effect, not on its own. It still feeds the delay, reverb and chorus sends at its own levels.
   - The FX machine adds each routed track's sound to its own source (SRC), before its GAIN.
   - A route to a track that is not playing an FX machine changes nothing: the track is heard as before.

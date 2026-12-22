@@ -235,6 +235,7 @@ EMU = (("meter", "DSP load meter (ColdFire)"),
        ("siltinert", "SILT's controls that do nothing on its MAT and GEST read \"--\" (ColdFire)"),
        ("dspold", "the DSP not this firmware's after an update: RIFT's pages say POWER OFF AND ON, and only then (ColdFire)"),
        ("ligload", "LIGATURE out of the build: a project's LIGATURE track draws, pages and plays without a fault; MACHINE SEL lists it no more (ColdFire)"),
+       ("cntload", "CONTACT out of the build: a project's CONTACT track draws, pages and plays without a fault; MACHINE SEL lists it no more (ColdFire)"),
        ("junction", "JUNCTION: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
        ("contour", "CONTOUR: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
        ("spall", "SPALL: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire)"),
@@ -3070,38 +3071,41 @@ def main() -> int:
         # LIGATURE track holds type 21 on that track. Track 1's sound set to type 21 (as such a project's LOAD leaves it),
         # its pages drawn and paged through, [TRIG 1] pressed: no fault, no stack freed; MACHINE SEL's list has no 21;
         # the stored-sound LOAD turns 21 into FM Tone (load_keep's set: the engine step's --machine-gone covers it)
-        if "smp_machine_commit" in lay and not _LGM0.ON_DSP:
+        # 2026-12-22 (the owner: CONTACT out; contact.machines.ON_DSP False): the same for type 27 (cntload)
+        from dnfw.contact import machines as _CNT0   # noqa: PLC0415
+        for _gone, _gname, _gstep in ((_LGM0, "LIGATURE", "ligload"), (_CNT0, "CONTACT", "cntload")):
+            if "smp_machine_commit" not in lay or _gone.ON_DSP:
+                continue
             from dnfw.waverider import coldfire as _cfl   # noqa: PLC0415
             tyl = 0x4210C08C + 52 + 0xDE
-            ls = [f"wait:3,poke:{tyl:#x}:{_LGM0.TYPE:02x}", "wait:6", "tap:2", "wait:10", "png:a0", "tap:2", "wait:10", "png:a1",
+            ls = [f"wait:3,poke:{tyl:#x}:{_gone.TYPE:02x}", "wait:6", "tap:2", "wait:10", "png:a0", "tap:2", "wait:10", "png:a1",
                   "tap:2", "wait:10", "png:a2", "tap:2", "wait:10", "png:a3", "tap:25", "wait:20", "png:t0", f"mem:{tyl:#x}:1"]
-            lsf, ljs = work / "ligload.steps", work / "ligload.json"
+            lsf, ljs = work / f"{_gstep}.steps", work / f"{_gstep}.json"
             lsf.write_text(",".join(ls))
             ll_cmd = [a.venv, "-u", "scripts/emu_waverider_menu.py", "--root", ROOT, "--build", bdir,
                       "--snapshot", snap, "--args-at", hex(lay["smp_machine_commit"]), "--steps", f"@{lsf}",
-                      "--png-dir", work / "ligload", "--json", ljs]
+                      "--png-dir", work / _gstep, "--json", ljs]
 
-            def ll_body(tdir):
-                rc, out = run("ligload", ll_cmd, logs, env=EMU_ENV, trace=tdir)
+            def ll_body(tdir, gone=_gone, gname=_gname, gstep=_gstep, ljs=ljs, ll_cmd=ll_cmd):
+                rc, out = run(gstep, ll_cmd, logs, env=EMU_ENV, trace=tdir)
                 why, good = out[-800:], False
                 if rc == 0 and ljs.exists():
                     r = json.loads(ljs.read_text())
                     m = r["memory"]
                     ty = int(next(iter(m.values())) or "0", 16) if m else None
                     facts = {
-                        "MACHINE SEL's list has no LIGATURE (21)": _LGM0.TYPE not in _cfl.LIST_NEW,
-                        "the stored-sound LOAD turns 21 into FM Tone (21 in GONE_TYPES)": _LGM0.TYPE in _cfl.GONE_TYPES,
-                        "the type-21 track's pages drawn, four page keys and a trig: every screen taken":
+                        f"MACHINE SEL's list has no {gname} ({gone.TYPE})": gone.TYPE not in _cfl.LIST_NEW,
+                        f"the stored-sound LOAD turns {gone.TYPE} into FM Tone (in GONE_TYPES)": gone.TYPE in _cfl.GONE_TYPES,
+                        f"the type-{gone.TYPE} track's pages drawn, four page keys and a trig: every screen taken":
                             all(k in r.get("screens", {}) for k in ("a0", "a1", "a2", "a3", "t0")),
                         "no fault reported, no stack freed": not r.get("fault_reports") and not r.get("stack_frees"),
                     }
                     good = all(facts.values())
                     why = json.dumps({k: v for k, v in facts.items() if not v}) + f" type byte {ty}"
-                return good, ("LIGATURE out of the build: a type-21 track (a project saved with LIGATURE) draws its pages and "
-                              "takes a trig with no fault; MACHINE SEL lists no 21; its stored sound loads as FM Tone" if good else why)
-            later("ligload", "LIGATURE out of the build: a project's LIGATURE track draws, pages and plays without a fault; MACHINE SEL lists it no more (ColdFire)",
-                  "LIGATURE out of the build: a project's LIGATURE track draws, pages and plays without a fault; MACHINE SEL lists it no more (ColdFire)",
-                  [ll_cmd, sorted(EMU_ENV.items())], ll_body)
+                return good, (f"{gname} out of the build: a type-{gone.TYPE} track (a project saved with {gname}) draws its pages and "
+                              f"takes a trig with no fault; MACHINE SEL lists no {gone.TYPE}; its stored sound loads as FM Tone" if good else why)
+            _gt = f"{_gname} out of the build: a project's {_gname} track draws, pages and plays without a fault; MACHINE SEL lists it no more (ColdFire)"
+            later(_gstep, _gt, _gt, [ll_cmd, sorted(EMU_ENV.items())], ll_body)
 
         # 6f4e. 2026-12-20 (the owner's decision 2, Q-R-35; the auditor's F106): SILT's QUAL does nothing on the SILT
         # material in MODE SOLO: page 4 (CONFIG) with MAT FIBER and with MAT SILT (GEST BOW, MODE SOLO, everything else the
@@ -3811,7 +3815,7 @@ def main() -> int:
 
 
         # 6f5d. RIFT: CONTACT (type 27, dnfw.contact.machines, the FX machine): SPALL's step on CONTACT's table
-        if "smp_machine_commit" in lay and "wr_lfo_mask" in lay:
+        if "smp_machine_commit" in lay and "wr_lfo_mask" in lay and _CNT0.ON_DSP:
             from dnfw.contact import machines as CTg       # noqa: PLC0415  (RIFT: CONTACT, as SPALL's step)
             kit = 0x4210C08C
             snd0 = kit + 52

@@ -18,6 +18,9 @@ from ..fascia import machines as FM
 from ..organ import machines as OM
 
 TYPE = 27                                  # after SPALL's 26
+# 2026-12-22 (the owner: "CONTACT out"): False takes CONTACT's DSP program out of the build (as LIGATURE's ON_DSP); a saved
+# CONTACT track then plays nothing, its stored sound loads as FM Tone. True puts it back (archive/contact-2026-12-22)
+ON_DSP = False
 KIND = TYPE - 4
 LONG, SHORT = "Contact", "CNT"
 LISTED = False                             # RIFT v0.46 (owner, 2026-12-04: "contact doesnt do anything yet, so pull it"): out of MACHINE SEL; a saved CONTACT track still loads and plays THRU

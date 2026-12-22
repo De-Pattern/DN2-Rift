@@ -50,6 +50,7 @@ GROUPS = (("wipe",), ("stock",), ("garbage",), ("stress",), ("chords",), ("smp",
           ("sstress",),           # RIFT: sixteen SILT voices under the guard
           ("ligature",),          # RIFT: LIGATURE (type 21) bit-exact, two at once, a machine switch, a negative control
           ("lstress",),           # RIFT: sixteen LIGATURE voices under the guard
+          ("cntoff",),            # 2026-12-22: a project's CONTACT tracks while CONTACT is out of the build (ON_DSP False)
           ("ligoff",),            # 2026-12-20: a project's LIGATURE tracks while LIGATURE is out of the build (ON_DSP False)
           ("warmflash",), ("dspid",),   # 2026-12-20: an update's warm restart (stale DSP memory, late tables); the DSP's build identity
           ("fformkill",),         # 2026-12-20 (the auditor's F105; the owner's t4 report): a heavy FASCIA patch after FORM is back: every note starts
@@ -108,6 +109,8 @@ def _rift() -> bool:
 if _rift():
     from dnfw.ligature import machines as _LGM   # noqa: E402  (2026-12-20: LIGATURE's parts while it is in the build, ligoff while out)
     RIFT_GONE = RIFT_GONE + (("ligoff",) if _LGM.ON_DSP else ("ligature", "lstress"))
+    from dnfw.contact import machines as _CNTM   # noqa: E402  (2026-12-22: CONTACT's part while it is in the build, cntoff while out)
+    RIFT_GONE = RIFT_GONE + (("cntoff",) if _CNTM.ON_DSP else ("contact",))
     GROUPS = tuple(g for g in (tuple(x for x in grp if x not in RIFT_GONE) for grp in GROUPS) if g)
 
 

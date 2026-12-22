@@ -595,7 +595,7 @@ def c_header() -> str:
     if sorted(by_kind) != list(range(1, len(by_kind) + 1)):
         raise ValueError(f"the kinds are not 1..n: {sorted(by_kind)}")
     if _rift():   # RIFT: the gone machines' kinds (PERC, the Monomachine's, THOLET's, PLATEAU's while off) name nothing
-        gone = {1, *MNM_KINDS, _plt.KIND - 1, *(() if _plt.ON_DSP else (_plt.KIND,)), *(() if _lig.ON_DSP else (_lig.KIND,))}
+        gone = {1, *MNM_KINDS, _plt.KIND - 1, *(() if _plt.ON_DSP else (_plt.KIND,)), *(() if _lig.ON_DSP else (_lig.KIND,)), *(() if _cnt.ON_DSP else (_cnt.KIND,))}
         by_kind = {k: ({} if k in gone else m) for k, m in by_kind.items()}
     kinds = [by_kind[k] for k in sorted(by_kind)]
 
