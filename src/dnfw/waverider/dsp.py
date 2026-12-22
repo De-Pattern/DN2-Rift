@@ -735,6 +735,12 @@ def _organ_tables() -> bytes:
 
 
 def _fsc_tables() -> bytes:
+    from ..fascia import machines as fsc_machines
+    if not fsc_machines.FASCIA_V1:              # 2026-12-21: FASCIA 2's, in the same room
+        import json
+        import pathlib
+        ws = json.loads((pathlib.Path(__file__).parent.parent / "fascia2" / "tables.json").read_text())["words"]
+        return b"".join(int(w, 16).to_bytes(4, "little") for w in ws)
     from ..fascia import program as fsc_program
     return fsc_program.tables_bytes()
 

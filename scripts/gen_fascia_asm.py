@@ -37,6 +37,8 @@ def main(argv=None) -> int:
     ap.add_argument("--no-resolve", action="store_true")
     a = ap.parse_args(argv)
     P.write_tables_json()
+    from dnfw.fascia2 import slot as V2S    # noqa: PLC0415
+    V2S.write_tables_json()                 # 2026-12-21: FASCIA 2's (fascia.machines.FASCIA_V1 False)
     from dnfw.organ import program as OP   # noqa: PLC0415
     OP.write_ddr_json()                     # RIFT: ORGAN (type 19) runs in the same program
     from dnfw.silt import program as SP    # noqa: PLC0415

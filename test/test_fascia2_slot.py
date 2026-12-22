@@ -130,6 +130,13 @@ def play(steps, t=3):
     return a
 
 
+def test_the_builds_tables_are_the_programs(monkeypatch):
+    from dnfw.waverider import dsp
+    one = dsp._fsc_tables()
+    monkeypatch.setattr(FM, "FASCIA_V1", False)
+    assert dsp._fsc_tables() == S.tables_bytes() != one            # (stale: scripts/gen_fascia_asm.py writes tables.json)
+
+
 def test_the_tables_fit_fascia_1s_room():
     assert S.TABLE_WORDS <= FP.TABLE_WORDS, (S.TABLE_WORDS, FP.TABLE_WORDS)
     assert S.layout().end <= FP.layout().rets

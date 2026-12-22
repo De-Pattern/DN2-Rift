@@ -42,6 +42,10 @@ TYPES = ("STRIKE", "BLOW", "BOW", "DUST", "PULSE", "TZFM")
 BODIES = ("MEMB", "PLATE", "BAR", "VIBE", "CHIME", "BELL", "GLASS", "TUBE", "STRING", "OFF")
 CLICKS = ("SNAP", "TICK", "NOISE", "THUMP")
 XMODS = ("EXCITE", "BEND", "CHOKE", "TRADE")
+# 2026-12-21 (the owner's rewrite, docs/fascia2/DESIGN.md): True, FASCIA is FASCIA 1, this file's; False, machine type 18 is
+# FASCIA 2 (dnfw.fascia2) on the DSP. True until its pages, its guard costs and its gate scenes are in
+FASCIA_V1 = True
+
 PAGES = {
     "SYN1 EXCITERS": ("TYPA", "TYPB", "HARD", "DUST", "TZFM", "BEND", "MIX", "DEC"),
     "SYN2 RESONATORS": ("BODA", "BODB", "TUNE", "GEOM", "MATL", "POS", "COUP", "DAMP"),

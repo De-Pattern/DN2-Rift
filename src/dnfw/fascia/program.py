@@ -5925,7 +5925,15 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.place(fsc_first)
     gskip = p.label("gskipped")
     tables_in(p, notready)                     # RIFT v0.49: FASCIA's tables come over the link (their L2 copy: wr_fsc's entry)
-    if G.FSTRIKE_SAME and G.FSTRIKE_OWN:
+    v2 = []
+    if not FM.FASCIA_V1:                       # 2026-12-21: FASCIA 2 (dnfw.fascia2.slot) in FASCIA 1's place
+        from ..fascia2 import slot as V2S
+        L2_ = V2S.Layout(L, L.tables, _dsp.FSC2_LINES_DDR, _dsp.FSC2_LINES_STRIDE)
+        G.around(p, L.C["t"], L.cost, BUFFERS, lambda: v2.append(V2S.voice(p, L2_)),
+                 rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=1,
+                 floor=V2S.FLOOR)
+        p.jump("", nxt)
+    if FM.FASCIA_V1 and G.FSTRIKE_SAME and G.FSTRIKE_OWN:
         # v0.60: on a block that strikes the slot only (the v0.60 gate's stress part: every slot every block ran our
         # part past 0.8 of the frame), its patch's fingerprint into FPW for the guard, and SFP[t] (the patch it was
         # struck with, for a cut later)
@@ -5946,11 +5954,12 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
         p.iconst(12, 1)
         p.iop(8, 8, "AND", 12)
         p.ifz(8, "NE", fp_strike)
-    G.around(p, L.C["t"], L.cost, BUFFERS, lambda: _voice(g, None),
-             rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=1,
-             floor=FASCIA_FLOOR, raise_off=not G.F83_NO_RAISE,
-             floor_code=(lambda fl: fascia_floor(p, L.C["t"], fl)) if (G.FSTRIKE and G.STRIKE_EXPECT) else None)
-    p.jump("", nxt)
+    if FM.FASCIA_V1:
+        G.around(p, L.C["t"], L.cost, BUFFERS, lambda: _voice(g, None),
+                 rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=1,
+                 floor=FASCIA_FLOOR, raise_off=not G.F83_NO_RAISE,
+                 floor_code=(lambda fl: fascia_floor(p, L.C["t"], fl)) if (G.FSTRIKE and G.STRIKE_EXPECT) else None)
+        p.jump("", nxt)
     p.place(organ)
     tables_in(p, notready)                     # RIFT v0.16: ORGAN's tables come over the link
     OL = OP.Layout(L, organ_tables)
@@ -6078,6 +6087,8 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.e(f"JUMP {next_sw:#x};", "the shared tail (ping.asm's wr_ping: restores the registers)")
     p.scr_on = True                            # the routines and leaves run inside a voice only
     g.emit_rts()
+    if v2:
+        v2[0].emit_rts()                       # FASCIA 2's (f2_...)
     og[0].emit_rts()                           # ORGAN's routine (o_rank)
     sg[0].emit_rts()                           # SILT's (s_render)
     if lg:
