@@ -418,7 +418,7 @@ class Voice:
             ct += 40.0 * k["VIBR"] * self.vib_env * A.sint(self.vph[j]) + 30.0 * stress * quiver * (1.0 if j & 1 else -1.0)
             fj = clip(self.f0 * A.exp2(ct * (1.0 / 1200.0)), 25.0, 12000.0)
             Q.c = clip((0.32 + 0.55 * (1.0 - 0.8 * visc) * (0.55 + 0.45 * tens)) * (1.0 - 0.3 * mass) * A.recip(A.sqrt(damp)), 0.08, 0.95)
-            Q.nap, Q.drain, Q.g = 0, mode != 2, (-0.996 if mode == 2 else 0.996)
+            Q.nap, Q.drain, Q.g = 0, True, (-0.996 if mode == 2 else 0.996)
             Q.length(clip(A.recip(fj) * FS - (1.0 - Q.c) * A.recip(Q.c), 3.0, PLINE - 4.0))
             a = 1.0 + (0.1 * ((3 * j) % 4) - 0.15) * (1.0 - lock) * (1.0 + 2.0 * loose)
             fac.append(a * (clip(entry * np_ - j, 0.0, 1.0) if gest == SWELL else 1.0))
@@ -451,7 +451,8 @@ class Voice:
         dd = A.exp2(A.recip(0.01 + 0.05 * thin + 0.03 * grain) * (-LOG2E / FS))
         pnorm = PNORM[np_]
         own, air, tgo = OUT[mat], k["AIR"], tgt * gmo
-        sticky = tgt != 0.0 or gest in (BOW, SCRAPE, GLISS, SWELL, QUAKE)
+        touch = 1e6 if tgt != 0.0 or gest in (BOW, SCRAPE, GLISS, SWELL, QUAKE) else 60.0     # (a bow at rest lies on the string or is off it)
+        scn = 0.05 * scr
         nl = 1.0 + 2.0 * inst + 1.5 * stress
         nli = A.recip(nl) * A.unit
         spa = simp * A.sqrt(8.0 * pwi) if simp else 0.0
@@ -466,7 +467,6 @@ class Voice:
             L.bow += (tgo - L.bow) * att
             bow = L.bow
             ab = abs(bow)
-            touch = 1.0 if sticky else min(1.0, 60.0 * ab)
             if mat == FIBER:
                 v = L.read()
                 r = L.tap(tap)
@@ -479,7 +479,7 @@ class Voice:
                     if self.hcnt <= 0:
                         self.hold, self.hcnt = 1.4 * nz, hold
                     gz = self.hold
-                nv = (dv * min(q, 1.0) + gz * scr * (1.0 - q) * 0.06 * (0.4 + pr)) * touch + 0.9 * pv
+                nv = (dv * min(q, 1.0) + gz * scr * (1.0 - q) * 0.06 * (0.4 + pr)) * min(1.0, ab * touch) + 0.9 * pv
                 if crack and bow and rng.u() < crack:
                     nv += 0.35 * over * rng.bi()
                 L.b[r] = clip(L.b[r] - nv, -2.0, 2.0)
@@ -555,25 +555,26 @@ class Voice:
             Y[i], X[i], Z[i] = y, ex, nz
         if np_:
             S = [0.0] * SUB
+            rubbed = mode != 0 and mat in (FIBER, SILT)
+            src, sg_ = (Y, 0.03 * (0.4 + 1.2 * cohe)) if mode == 0 else (X, 0.3)     # a strand the primary rings; or what excites it
             for j in range(np_):
-                Q = self.pl[j]
-                for i in range(SUB):
-                    v = Q.read()
-                    if mode == 0:
-                        x = 0.03 * Y[i] * (0.4 + 1.2 * cohe)   # a strand the primary rings
-                    elif mat in (FIBER, SILT):
-                        Q.bow += (tgo * fac[j] - Q.bow) * att
-                        dv = Q.bow - v
-                        q = friction(A, dv, slope, offset)
-                        x = (dv * q + 0.05 * Z[i] * scr * (1.0 - q)) * (1.0 if sticky else min(1.0, 60.0 * abs(Q.bow)))
-                    else:
-                        x = 0.3 * X[i]
-                    if simp:
+                Q, tq = self.pl[j], tgo * fac[j]
+                U = [0.0] * SUB if rubbed else [x * sg_ for x in src]
+                if simp:                                    # its own, uneven strike
+                    for i in range(SUB):
                         Q.cnt += 1
                         if 0 < Q.cnt < pw:
-                            x += spa * A.sint(Q.cnt * pwi * 0.5)
+                            U[i] = U[i] + spa * A.sint(Q.cnt * pwi * 0.5)
+                for i in range(SUB):
+                    v = Q.read()
+                    x = U[i]
+                    if rubbed:
+                        Q.bow += (tq - Q.bow) * att
+                        dv = Q.bow - v
+                        q = friction(A, dv, slope, offset)
+                        x = x + (dv * q + Z[i] * scn * (1.0 - q)) * min(1.0, abs(Q.bow) * touch)
                     Q.write(v + x)
-                    S[i] += Q.a
+                    S[i] = S[i] + Q.a
             dry, wet = (1.0, 0.6 * k["VOICES"]) if mode == 0 else (0.55 if mode < 3 else 0.8, pnorm)
             for i in range(SUB):
                 Y[i] = dry * Y[i] + wet * S[i]
