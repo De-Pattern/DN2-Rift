@@ -60,3 +60,57 @@ def test_a_players_line_is_the_models(rub, freq):
         assert [mem.get(LINE + 4 * j) for j in range(M.PLINE)] == [bits(float(v)) for v in q.b], b
         n, blocks = n + p.n, blocks + 1
     print(f"player rub={rub}: {n / blocks:.0f} instructions a block, {n / blocks / M.SUB:.1f} a sample")
+
+
+@pytest.mark.parametrize("bod,wet", [(0.0104, 0.57), (0.0, 0.57), (0.0104, 0.0)])
+def test_the_voices_end_is_the_models(bod, wet):
+    rng = np.random.default_rng(11)
+    A, mem = V.Dsp, Mem()
+    Y, B, X = 0x3000, 0x3100, 0x3200
+
+    class S:
+        dx = dy = f1 = f2 = amp = env = lvl = F(0.0)
+        gate, body = True, [[F(0.0), F(0.0)] for _ in range(3)]
+    bc = [(*A.rot(F(0.9991), F(x / M.FS)), F(w)) for x, w in ((290.0, 1.0), (470.0, 0.7), (1150.0, 0.45))]
+    bod, wet, dry, gain, fa = F(bod), F(wet), F(0.81), F(0.74), None
+    n = 0
+    for b in range(300):
+        S.gate = b < 120
+        fg = F(0.02 + 0.9 * (b % 7) / 7)
+        fa = A.recip(1.0 + fg * (fg + 1.0 / 3.0))
+        loud = 0.0 if 150 <= b < 290 else 1.5
+        ys, xs = ([F(v) for v in rng.uniform(-loud, loud, M.SUB)] for _ in range(2))
+        amp = A.flq(S.amp)
+        da = ((1.0 - amp) * M.AMP_ON if S.gate else -amp * M.AMP_OFF) * (1.0 / M.SUB)
+        w = dict(dx=S.dx, dy=S.dy, f1=S.f1, f2=S.f2, amp=amp, da=da, fg=fg, fa=fa, dry=dry, wet=wet, gain=gain, pk=0, ex=0)
+        for j, (cr, ci, g) in enumerate(bc):
+            w.update({f"m{j}0": S.body[j][0], f"m{j}1": S.body[j][1], f"cr{j}": cr, f"ci{j}": ci, f"g{j}": bod * g})
+        for k, i in SP.O_.items():
+            mem.put(WORDS + 4 * i, bits(float(w[k])))
+        for j in range(M.SUB):
+            mem.put(Y + 4 * j, bits(float(ys[j])))
+            mem.put(X + 4 * j, bits(float(xs[j])))
+        p = Count("run", mem=mem)
+
+        def go(kernel, *a, i2=None):
+            for ireg, at in ((1, Y), (3, WORDS)) + (((2, i2),) if i2 else ()):
+                p.iconst(0, at)
+                p.seti(ireg, 0)
+            kernel(p, *a)
+        go(SP.drain)
+        if bod:
+            for j in range(M.SUB):
+                mem.put(B + 4 * j, mem.get(Y + 4 * j))
+            for j in range(3):
+                go(SP.body, j, i2=B)
+        if wet:
+            go(SP.form)
+        go(SP.ceiling, i2=X)
+        out = M.output(A, S, ys, xs, bc, bod, fg, fa, dry, wet, gain)
+        assert [mem.get(Y + 4 * j) for j in range(M.SUB)] == [bits(float(v)) for v in out], b
+        state = dict(dx=S.dx, dy=S.dy, f1=S.f1, f2=S.f2, amp=S.amp)
+        state.update({f"m{j}{i}": S.body[j][i] for j in range(3) for i in range(2)})
+        for k, v in state.items():
+            assert mem.get(WORDS + 4 * SP.O_[k]) == bits(float(v)), (b, k)
+        n += p.n
+    print(f"the voice's end, body {float(bod) > 0}, FORM {float(wet) > 0}: {n / 300:.0f} instructions a block")

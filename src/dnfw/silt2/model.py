@@ -32,6 +32,8 @@ BOW, SCRAPE, STACC, TREMO, SPICC, LEGNO, GLISS, FRACT, SWELL, QUAKE = range(10)
 PLAYERS = 4
 LINE, PLINE = 2048, 1024                   # words of the primary's line (24 Hz) and of a player's
 REL = 1.0 / (1.5 * FS)                     # the release: a fade over 1.5 s under the body's own ring
+AMP_ON, AMP_OFF = 1.0 - 0.99 ** SUB, 1.0 - (1.0 - REL) ** SUB    # a block's part of the way
+ENV_UP, ENV_DOWN, LVL = 1.0 - 0.98 ** SUB, 1.0 - 0.9985 ** SUB, 0.999 ** SUB
 REST = 1e-8                                # the output's power, followed, under which a released voice rests (-80 dB)
 OUT = {FIBER: 1.25, SILT: 0.5, SKIN: 0.6, FLUID: 0.35}
 RUB = {SKIN: 3.5, FLUID: 3.5}               # the friction's force into an elastic or a molten body (under 1.6 it does not sing)
@@ -182,6 +184,51 @@ def player(A, Q, U, Z, S, rub):
             x = x + (dv * q + Z[i] * scn * (1.0 - q)) * on
         Q.write(v + x)
         S[i] = S[i] + Q.a
+
+
+def output(A, v, Y, X, bc, body, fg, fa, dry, wet, gain):
+    """the voice's end over the block: Y through the drain, the body's modes (BODY 0: none), FORM's band (0: none), the ceiling and the fade.
+    What only the next block reads (the envelope of X, the level) moves once a block"""
+    dx, dy = v.dx, A.flq(v.dy)
+    for i in range(SUB):                                    # a steady rub is an offset, not a sound (SILT 1 let it through)
+        y = Y[i]
+        dy = y - dx + DC_R * dy
+        dx = y
+        Y[i] = dy
+    v.dx, v.dy = dx, dy
+    if body:
+        B = list(Y)
+        for m, (cr, ci, w) in zip(v.body, bc):
+            g, m0, m1 = body * w, A.flq(m[0]), A.flq(m[1])
+            for i in range(SUB):
+                re = cr * m0 - ci * m1 + g * B[i]
+                m1 = ci * m0 + cr * m1
+                m0 = re
+                Y[i] = Y[i] + m1
+            m[0], m[1] = m0, m1
+    if wet:
+        f1, f2 = A.flq(v.f1), A.flq(v.f2)
+        for i in range(SUB):
+            y = Y[i]
+            v1 = fa * (f1 + fg * (y - f2))
+            v2 = f2 + fg * v1
+            f1, f2 = 2.0 * v1 - f1, 2.0 * v2 - f2
+            Y[i] = y * dry + wet * v1
+        v.f1, v.f2 = f1, f2
+    amp = A.flq(v.amp)
+    da = ((1.0 - amp) * AMP_ON if v.gate else -amp * AMP_OFF) * (1.0 / SUB)
+    pk = ex = 0.0
+    for i in range(SUB):
+        amp = amp + da
+        y = A.soft(gain * Y[i]) * amp
+        pk = max(pk, abs(y))
+        ex = max(ex, abs(X[i]))
+        Y[i] = y
+    v.amp = amp
+    e = min(1.0, 4.0 * ex)
+    v.env = v.env + (e - v.env) * (ENV_UP if e > v.env else ENV_DOWN)
+    v.lvl = max(pk * pk, LVL * v.lvl)
+    return Y
 
 
 class Voice:
@@ -604,31 +651,7 @@ class Voice:
                 self.cloud *= 0.9995 - 0.002 * (1.0 - cohe)
                 self.chp += (Z[i] - self.chp) * (0.05 + 0.4 * part)
                 Y[i] += cl * self.chp * self.cloud
-        ek = [min(1.0, 4.0 * abs(x)) for x in X]
-        out = []
-        for i in range(SUB):
-            y = Y[i]
-            self.dy = y - self.dx + DC_R * self.dy           # a steady rub is an offset, not a sound (SILT 1 let it through)
-            self.dx = y
-            y = self.dy
-            bo = 0.0
-            for m, (cr, ci, w) in zip(self.body, bc):
-                re = cr * m[0] - ci * m[1] + 0.012 * w * y
-                m[1] = ci * m[0] + cr * m[1]
-                m[0] = re
-                bo += m[1]
-            y += 1.5 * k["BODY"] * bo
-            v3 = y - self.f2
-            v1 = fa * (self.f1 + fg * v3)
-            v2 = self.f2 + fg * v1
-            self.f1, self.f2 = 2.0 * v1 - self.f1, 2.0 * v2 - self.f2
-            y = y * (1.0 - 0.6 * k["FORM"]) + 1.8 * k["FORM"] * v1
-            e = ek[i]
-            self.env += (e - self.env) * (0.02 if e > self.env else 0.0015)
-            self.amp += (1.0 - self.amp) * 0.01 if self.gate else -self.amp * REL
-            y = A.soft(0.6 * own * y) * self.amp
-            self.lvl = max(y * y, 0.999 * self.lvl)
-            out.append(y)
+        out = output(A, self, Y, X, bc, 0.018 * k["BODY"], fg, fa, 1.0 - 0.6 * k["FORM"], 1.8 * k["FORM"], 0.6 * own)
         if not self.gate and self.lvl < REST:
             self.rest = True
         return out
