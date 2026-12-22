@@ -18,6 +18,10 @@ build's edits put back to stock first), the UI running, the panel driven as a pe
      STRETCH/REPITCH/BOUNCE STRT and LEN, the rest none) and, for every record not fine,
      its baseline bytes but for the names and formatter (wr_names' and smp_formats' own).
 
+  8. Track 1 to each machine of FASCIA's kind and back to track 0's stock machine: every record they share
+     (fascia.machines.SHARED_RECORDS) back to its baseline, name and formatter included (2026-12-21: 245,
+     WaveTone's LEV2, kept the machine's text once FASCIA's TUNE had moved off it).
+
 Every check prints PASS or FAIL with what it saw; the exit code is the number failed.
 Usage: emu_fine_swap.py --build out/v048.syx [--json OUT]"""
 
@@ -145,6 +149,8 @@ def main() -> int:
     check("track 0 is not one of ours at the start (WaveTone's records are the baseline)", t0 < 4, f"type {t0}")
     base = {i: rec_bytes(i) for i in IDS}
     report["baseline"] = {i: words(i) for i in IDS}
+    from dnfw.fascia.machines import SHARED_RECORDS
+    base_all = {i: rec_bytes(i) for i in SHARED_RECORDS}
     report["freq"] = fine
 
     def unswapped(i, allow_fmt=False):
@@ -195,6 +201,21 @@ def main() -> int:
         if mk & 2:
             check(f"7. type {ty} fresh: LEN 120.00", val(1, 258) == 0x7800, f"{val(1, 258):#06x}")
     check("7. WaveTone on track 1: every byte back", all(unswapped(i) for i in IDS))
+    from dnfw.waverider import coldfire as CFm
+    ours = [ty for ty in CFm.LIST_NEW if ty >= 18]
+    swapped = 0
+    for ty in ours:
+        commit(1, ty)
+        if mtype(1) != ty:
+            continue
+        there = sum(rec_bytes(i) != base_all[i] for i in SHARED_RECORDS)
+        swapped += there > 0
+        commit(1, t0)
+        left = {i: [k for k, (x, y) in enumerate(zip(rec_bytes(i), base_all[i])) if x != y] for i in SHARED_RECORDS}
+        left = {i: k for i, k in left.items() if k}
+        check(f"8. type {ty}, then the stock machine: every shared record back", mtype(1) == t0 and not left,
+              f"{there} differed on it; left (record: bytes) {left}")
+    check("8. the machines do put their own text on the shared records (the check sees something)", swapped >= 5, f"{swapped} of {len(ours)}")
     faults = getattr(m.m, "faults", [])
     check("no faults", not faults, str(faults[:3]))
     failed = [n for n, ok in results if not ok]
