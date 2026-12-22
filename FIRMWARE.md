@@ -28,6 +28,7 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
+| v0.62-t9 | 2026-12-22 | TRUE DASH (TEST build): the DSP identity check (UPDATE NOT FINISHED), LIGATURE removed for now, "--" only where a control does nothing, FASCIA's FORM recovery (F105) | `builds/test/v0.62-t9-TRUEDASH/` | yes |
 | v0.62-t6 | 2026-12-20 | LEAN 6 (TEST build): STRATA and CONTOUR retrigger with a fade (no click); JUNCTION's unused controls show "--"; SILT's short notes heard; FASCIA's quick release and busy retrigger fixed; LIGATURE's code smaller (same sound) | `builds/test/v0.62-t6-LEAN6/` | yes |
 | v0.62-t4 | 2026-12-20 | LEAN 4 (TEST build): R.STRT PLAY starts at the PLAY press; a held note may be stolen for a new one; a FASCIA strike cut on its first block plays whole a block later; READY cleared before the tables; STRATA/SPALL/CONTOUR lighter; SILT rings on after the note-off, TUNE as an LFO destination, GLISS centred | `builds/test/v0.62-t4-LEAN4/` | yes |
 | v0.62-t1 | 2026-12-17 | LEAN (TEST build): FASCIA at about half the DSP cost a voice; a busy frame recovers sooner; a VOICES-1 line no longer goes silent at a retrigger | `builds/test/v0.62-t1-LEAN/` | yes |
@@ -87,6 +88,29 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.62-t9 · TRUE DASH (TEST build)
+
+- **File:** `RIFT_v0.62-t9_TRUEDASH_OS1.11.syx` (`builds/test/v0.62-t9-TRUEDASH/`)
+- **sha256:** `2ff3e2cbd38057e408be62bbb71a826fc4ee8f8a14c04ecf67235de6a304c020` (check against the gate record)
+- **Gate:** CLEARED TO FLASH, 2026-12-22 12:39 ET (the owner's laptop, bench run 51041721049)
+- **Source:** `96f2eaf7` (wip/t9 -> perf/engines), after 0.62-t6. 0.62-t7 and 0.62-t8 were gated but never published (their gates stopped in the R.STRT PLAY and RIFT SETTINGS scenes, harness faults); their contents are here.
+
+What it adds since 0.62-t6:
+- LIGATURE out of the build (`ligature.machines.ON_DSP = False`; `archive/ligature-2026-12-20` has it in): the DSP image 1,046,536 -> 1,021,162 of 1,048,575 bytes. A saved LIGATURE track loads and is silent; a stored LIGATURE sound loads as FM Tone.
+- The DSP's build identity (`dsp.DSP_ID`): UPDATE NOT FINISHED / POWER OFF AND ON when the DSP still runs the firmware from before the update; DSP ID on RIFT SETTINGS' FUNC lines.
+- SILT's QUAL reads "--" on MAT SILT in MODE SOLO (`silt.machines.INERT`, `test_silt_inert`).
+- FASCIA: a strike refused while FORM was high is admitted again once FORM comes back (F105, `fascia.program.FP_FORM`).
+- In 0.62-t6 already, not announced then: the recorder's default name counts up, the sample pool shows more of a name.
+
+And:
+1. SILT: POS on FLUID BOW unmarked (the Stability Auditor's F107, report 53). `test_silt_inert` draws knobs from (0, top, anywhere) and names the DENS/ROUGH 127 panel; `test_fluid_bow_pos_is_live`.
+2. JUNCTION: "--" only on CYMBAL's POL (F108, widened: `test_junction_inert` found BEHV live with PROBE 127). Q-R-34's marks kept as `junction.machines.INERT_Q34`. `test_junction_inert` in the gate's unit list; the JUNCTION ColdFire step checks every HAT and CYMBAL page with SYN held: "--" exactly on the marks.
+3. RIFT SETTINGS' gate scene sets the DSP identity to this build's (2), as a unit's link leaves it, and checks 3 draws DSP ID in the D/W/T line's place (0.62-t8's gate stopped there).
+
+Known issues: after flashing, power off and on once (FASCIA can be silent until then); a very heavy FASCIA sound can go silent while edited (its first block no longer fits); POS on a held FASCIA note takes effect on the next note; JUNCTION drums held back on SAFE under twelve or more busy stock tracks.
+
+Tests: as the announcement (releases/v0.62-t9.md).
 
 ## v0.62-t6 · LEAN 6 (TEST build)
 
