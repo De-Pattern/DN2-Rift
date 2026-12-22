@@ -231,6 +231,14 @@ def elastic(A, L, U, Z, Y, X, rub, skin):
         Y[i], X[i] = L.a, x
 
 
+def arch(A, Y, n0, inv, g):
+    """added to Y: a parabola over 1 / INV samples, N0 of them gone (or to come), 0 outside it"""
+    x, g4 = A.f(n0) * inv, 4.0 * g
+    for i in range(SUB):
+        Y[i] = Y[i] + g4 * max(x * (1.0 - x), 0.0)
+        x = x + inv
+
+
 def mode_pass(A, m, cr, ci, g, B, Y):
     """a mode over the block: driven by B at G, added to Y"""
     m0, m1 = A.flq(m[0]), A.flq(m[1])
@@ -294,7 +302,8 @@ class Voice:
         self.wander = [Wander() for _ in range(6 + PLAYERS)]
         self.vph = [0.0] * PLAYERS
         self.md = [[0.0, 0.0] for _ in range(4)]
-        self.drip = [[0.0, 0.0, 0.0, 0.0] for _ in range(2)]      # frequency, level, phase, age
+        self.drip = [[0.0, 0.0, [0.0, 0.0], 0.0] for _ in range(2)]      # frequency, level, its rotation, age
+        self.pinv = self.pa = 0.0
         self.body = [[0.0, 0.0] for _ in range(3)]
         self.E = self.Es = self.env = self.amp = self.lvl = self.hp = self.aval = self.cloud = self.chp = 0.0
         self.f1 = self.f2 = self.s1 = self.s2 = self.h1 = self.h2 = self.hx1 = self.hx2 = 0.0
@@ -396,17 +405,14 @@ class Voice:
         return tgt, push, imp, add, noisy, damp, entry, loose, gn
 
     def pulse(self, i0, Z, noisy):
-        """the strike: half a sine over self.pn samples, from its sample I0 on; the first 24 with noise"""
-        out = []
-        for i in range(SUB):
-            n = i0 + i
-            v = 0.0
-            if 0 <= n < self.pn:
-                v = self.pa * self.A.sint((n + 0.5) * self.pinv * 0.5)
-                if n < 24:
-                    v = v + self.pa * noisy * Z[i]
-            out.append(v)
-        return out
+        """the strike from its sample I0 on: an arch over self.pn samples; its first 24 with noise"""
+        P = [0.0] * SUB
+        arch(self.A, P, i0 + 0.5, self.pinv, self.pa)
+        if noisy and i0 == 0:
+            g = self.pa * noisy
+            for i in range(min(24, self.pn)):
+                P[i] = P[i] + g * Z[i]
+        return P
 
     def hiss(self, Z, Y, k, g, dry):
         """air: the noise less its slow part (DRY 1), or its slow part, added to Y at G"""
@@ -594,6 +600,7 @@ class Voice:
         cl = 0.12 * (0.3 + grain) * (1.0 if mode == 3 else over)
         drate = (0.5 + 30.0 * dens * dens) * (0.3 + 0.7 * melt) * (1.0 + 2.0 * stress) * (1.0 / FS)
         dd = A.exp2(A.recip(0.01 + 0.05 * thin + 0.03 * grain) * (-LOG2E * SUB / FS))
+        dd1 = A.exp2(A.recip(0.01 + 0.05 * thin + 0.03 * grain) * (-LOG2E / FS))
         pnorm = PNORM[np_]
         own, air, tgo = OUT[mat], k["AIR"], tgt * gmo
         touch = 1e6 if tgt != 0.0 or gest in (BOW, SCRAPE, GLISS, SWELL, QUAKE) else 60.0     # (a bow at rest lies on the string or is off it)
@@ -661,7 +668,7 @@ class Voice:
             L.bow = L.bow + (tgo - L.bow) * atb * SUB
         else:
             U = [(1.6 if mat == FLUID else -0.8) * v for v in P]
-            if mat == SKIN and i0 < self.pn + lag:          # struck at POS: the pulse, and it again from the other side
+            if mat == SKIN and self.pn and i0 < self.pn + lag:          # struck at POS: the pulse, and it again from the other side
                 for i, v in enumerate(self.pulse(i0 - lag, Z, 0.0)):
                     U[i] = U[i] + 1.3 * v
             dr = None
@@ -670,7 +677,8 @@ class Voice:
                     D = self.drip[0] if self.drip[0][1] <= self.drip[1][1] else self.drip[1]
                     u = rng.u()
                     D[0] = fl * (1.0 / FS) * (1 + int((u + (u * u - u) * pos) * (1.0 + 6.0 * part)))
-                    D[1], D[2], D[3] = 0.5 * (0.3 + 0.7 * rng.u()) * (0.3 + press), 0.0, 0.0
+                    D[1], D[3] = 0.5 * (0.3 + 0.7 * rng.u()) * (0.3 + press), 0.0
+                    D[2] = [D[1], 0.0]
                     U[0] = U[0] + 0.15 * D[1]
                     self.aval = min(1.5, self.aval + 0.5 * cohe)
                 self.aval *= avd
@@ -694,17 +702,13 @@ class Voice:
                 for D in self.drip:
                     if D[1] > 1e-5:                         # a drip: a sine that rises a little and dies
                         D[3] = min(D[3] + DT, 0.03)
-                        inc, am = D[0] * (1.0 + 3.0 * thin * D[3]), D[1]
-                        da = am * (dd - 1.0) * (1.0 / SUB)
-                        ph = D[2]
+                        T = [0.0] * SUB
+                        cr, ci = A.rot(dd1, D[0] * (1.0 + 3.0 * thin * D[3]))
+                        mode_pass(A, D[2], cr, ci, 0.0, T, T)
                         for i in range(SUB):
-                            ph = ph + inc
-                            ph = ph - int(ph)
-                            am = am + da
-                            v = am * A.sint(ph)
-                            Y[i] = Y[i] + 0.35 * v
-                            X[i] = X[i] + 0.1 * v
-                        D[1], D[2] = am, ph
+                            Y[i] = Y[i] + 0.35 * T[i]
+                            X[i] = X[i] + 0.1 * T[i]
+                        D[1] = D[1] * dd
                 if air:
                     self.hiss(Z, Y, 0.08, 0.1 * air * (ab + max(self.drip[0][1], self.drip[1][1])), 0.0)
             e = min(1.0, 2.5 * top)
@@ -718,10 +722,8 @@ class Voice:
                 Q, tq = self.pl[j], tgo * fac[j]
                 U = [0.0] * SUB if rubbed else [x * sg_ for x in src]
                 if simp:                                    # its own, uneven strike
-                    for i in range(SUB):
-                        Q.cnt += 1
-                        if 0 < Q.cnt < pw:
-                            U[i] = U[i] + spa * A.sint(Q.cnt * pwi * 0.5)
+                    arch(A, U, float(Q.cnt + 1), pwi, spa)
+                    Q.cnt = min(Q.cnt + SUB, 1 << 20)
                 player(A, Q, U, Z, S, (tq, atb, slope, offset, scn, touch) if rubbed else None)
             dry, wet = (1.0, 0.6 * k["VOICES"]) if mode == 0 else (0.55 if mode < 3 else 0.8, pnorm)
             for i in range(SUB):
