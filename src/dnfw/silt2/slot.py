@@ -3,7 +3,8 @@ what a slot keeps there and back, reads the track's records, the trig and the no
 
 A slot in L2 (STATE + STRIDE t, as every machine of the walk): SLOT's words, the voice's kept words (translate.STATE), the players' records
 (read in place, never copied). Its lines in DDR, two sets: a voice begins on lines that read 0, so the set not playing is cleared, CLEAR words
-a block, and a note takes it (what is left to clear, a roll faster than 13 ms, is cleared at the note).
+a block, and a note takes it. A note that comes before it is clear (the first 16 ms after a machine is picked, a roll that fast) waits, at most 4.7 ms:
+clearing a whole set in one block took 77,000 cycles, which the guard would refuse.
 A trig while a voice sounds: one block more of it, faded out, and the new note on the next (as FASCIA)."""
 from __future__ import annotations
 
@@ -40,7 +41,7 @@ LINES = (M.LINE,) + (M.PLINE,) * M.PLAYERS
 SET_WORDS = sum(n + 1 for n in LINES)
 LINES_STRIDE = 0xC080                      # a slot's two sets (SILT 1's 48 KB and 128 bytes)
 assert 8 * SET_WORDS <= LINES_STRIDE
-CLEAR = 256
+CLEAR, CLEAR_NOW = 256, 1024               # a block; and while a note waits for it (all of a set: 7 blocks, 4.7 ms)
 TUNE_SLOT, TUNE_ZERO = 25, 64 << 8         # the frame's word for TUNE as a destination: 256 a semitone
 
 
@@ -297,7 +298,6 @@ class Slot(TR.Gen):
         """a voice begun: on the clean set of lines, the slot's noise going on"""
         p, S = self.p, self.S
         self.iset(S("pending"), 0)
-        self.clear(SET_WORDS)
         self.ld(9, S("set"))
         p.iconst(12, 1)
         p.xor(9, 9, 12, 13)
@@ -366,6 +366,10 @@ class Slot(TR.Gen):
                 self.iset(S("fading"), 0)
                 self.iset(S("on"), 0)
 
+            def waits():
+                self.clear(CLEAR_NOW)
+                self.icmp(S("dirty"), "GT", 0, self.zeros, plain)
+
             def plain():
                 self.icmp(S("pending"), "NE", 0, self.note, lambda: self.carry(False))
                 self.home()
@@ -375,7 +379,14 @@ class Slot(TR.Gen):
                 self.ld(0, self.w("self.rng.s"))
                 self.st(S("seed"), 0)
                 self.icmp(self.w("self.rest"), "NE", 0, lambda: self.iset(S("on"), 0), lambda: (self.carry(True), self.home()))
-            self.icmp(S("fading"), "NE", 0, fade, plain)
+
+            def not_fading():
+                self.ld(0, S("pending"))
+                self.ld(1, S("dirty"))
+                p.iconst(12, 0)
+                p.if_(0, "NE", 12, lambda: p.ipass(0, 1), kind="i")
+                p.ifz(0, "NE", waits, plain)
+            self.icmp(S("fading"), "NE", 0, fade, not_fading)
         self.ld(0, S("on"))
         self.ld(1, S("pending"))
         p.iop(0, 0, "OR", 1)

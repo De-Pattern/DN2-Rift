@@ -37,7 +37,9 @@ class Ref:
     """the slot's schedule on live.Voice"""
 
     def __init__(self, t):
+        from . import slot as S
         self.v, self.next, self.seed, self.off = None, None, 0x2545F491 + t, False
+        self.S, self.dirty = S, S.SET_WORDS
 
     def knobs(self, v, k, cent):
         f = v.A.f
@@ -45,6 +47,11 @@ class Ref:
         v.p.update({c: k[c] for c in M.CHOICES}, GLISS=k["GLISS"])
 
     def block(self, k, cent, trig, off, note, vel):
+        y = self.sound(k, cent, trig, off, note, vel)
+        self.dirty = max(0, self.dirty - self.S.CLEAR)
+        return y
+
+    def sound(self, k, cent, trig, off, note, vel):
         if off:
             self.off = True
         fade = None
@@ -60,6 +67,10 @@ class Ref:
             self.seed, self.v = fade.rng.s, None
             return y
         if self.next:
+            self.dirty = max(0, self.dirty - self.S.CLEAR_NOW)
+            if self.dirty:                       # its lines are not clear yet: it waits
+                return [F(0.0)] * 32
+            self.dirty = self.S.SET_WORDS
             n, vl = self.next
             self.v, self.next = V.Voice(dict(k, CENT=cent), n, vl, seed=self.seed), None
         if self.v is None:
