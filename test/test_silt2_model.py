@@ -64,7 +64,7 @@ def test_every_player_keeps_its_vibrato():
     d = []
     for _ in range(3000):
         v.block()
-        assert all(0.0 <= x <= 1.0 for x in v.vph)
+        assert all(0.0 <= x <= 1.0 for x in (q.vph for q in v.pl))
         d.append([float(q.d) for q in v.pl])
     d = np.array(d)
     assert (np.ptp(d[2400:], axis=0) > 0.5 * np.ptp(d[900:1500], axis=0)).all()

@@ -114,7 +114,8 @@ class Line:
         self.b, self.n, self.w = [0.0] * n, n, 0
         self.lp = self.dx = self.dy = self.bow = self.a = self.v = 0.0
         self.ap = [0.0] * 4
-        self.d = self.dd = 0.0
+        self.d = self.dd = self.c = self.g = self.k = 0.0
+        self.nap, self.drain = 0, True
 
     def length(self, d):
         """the loop's length glides there over the block: a step in it is a click (MORPH's fragments, 2026-12-22)"""
@@ -351,6 +352,15 @@ def output(A, v, Y, X, bc, body, fg, fa, dry, wet, gain):
     return Y
 
 
+class Player(Line):
+    """a player: its line, and its place in the ensemble (U: -1 to 1 across it, SGN, JIT), its detune, its lateness, its own wander"""
+
+    def __init__(self, j, flq):
+        super().__init__(PLINE, flq)
+        self.w, self.wan, self.vph, self.off, self.late, self.u, self.fac, self.cnt = 0, Wander(), 0.0, 0.0, 0.0, 0.0, 0.0, 0
+        self.num, self.sgn, self.jit = float(j), -1.0 if j & 1 else 1.0, 0.1 * ((3 * j) % 4) - 0.15
+
+
 class Voice:
     A = Libm
 
@@ -360,9 +370,9 @@ class Voice:
         self.rng = Rng(seed, f)
         self.k = {c: f(p[c]) * (1.0 / 127.0) for c in CONTROLS[:24]}
         self.line = Line(LINE, self.A.flq)
-        self.pl = [Line(PLINE, self.A.flq) for _ in range(PLAYERS)]
-        self.wander = [Wander() for _ in range(6 + PLAYERS)]
-        self.vph = [0.0] * PLAYERS
+        self.pl = [Player(j, self.A.flq) for j in range(PLAYERS)]
+        self.wander = [Wander() for _ in range(6)]
+        self.off = [0.0] * 4                                # the detune of SILT's modes: the players'
         self.md = [[0.0, 0.0] for _ in range(4)]
         self.drip = [[0.0, 0.0, [0.0, 0.0], 0.0] for _ in range(2)]      # frequency, level, its rotation, age
         self.pinv = self.pa = 0.0
@@ -389,8 +399,8 @@ class Voice:
         else:
             self.np = int((1, 1, 2)[q] * k["VOICES"] + 0.5) if self.mat in (FIBER, SKIN) else 0
         self.nm = 2 + int(2.0 * k["VOICES"] + 0.5)
-        self.off, self.late = [], []
         for j in range(PLAYERS):
+            Q = self.pl[j]
             u, d, tn = rng.bi(), int(p["DIST"]), int(p["TUNE"])
             c = (0.5 * u if d == 0 else u if d == 1 else (0.6 + 0.4 * abs(u)) * (-1.0 if j & 1 else 1.0) if d == 2 else abs(u))
             c *= 5.0 + k["SPREAD"] * 195.0
@@ -400,8 +410,10 @@ class Voice:
                 c = 50.0 * A.floor(c * 0.02 + 0.5)
             elif tn == 3:
                 c = 0.2 * c + HARM[j] * min(1.0, 2.0 * k["SPREAD"])
-            self.off.append(c)
-            self.late.append((0.002 + 0.035 * k["ROUGH"] + 0.02 * (1.0 - k["COHE"])) * rng.u())
+            self.off[j] = c
+            Q.off = c
+            Q.late = ((0.002 + 0.035 * k["ROUGH"] + 0.02 * (1.0 - k["COHE"])) * rng.u())
+            Q.u = (2.0 * j * A.recip(A.f(self.np) - 1.0) - 1.0) if self.np > 1 else 0.0
         self.loop_per = self.free_loop()
 
     def free_loop(self):
@@ -607,37 +619,34 @@ class Voice:
                 lv = lv * (1.0 - 0.5 * part)
         # the players
         lock = max(0.0, (cohe - 0.55) * (1.0 / 0.45))
-        fac = []
-        for j in range(np_):
-            Q = self.pl[j]
-            u = (2.0 * j / (np_ - 1) - 1.0) if np_ > 1 else 0.0
-            self.vph[j] += (4.0 + 0.37 * j + 2.0 * inst) * DT
+        for Q in self.pl[:np_]:
+            Q.vph += (4.0 + 0.37 * Q.num + 2.0 * inst) * DT
             if lock:
-                e = self.vib - self.vph[j]
-                self.vph[j] += 0.2 * lock * (e - A.floor(e + 0.5))
-            self.vph[j] -= A.floor(self.vph[j])             # (the sine's table is one turn)
+                e = self.vib - Q.vph
+                Q.vph += 0.2 * lock * (e - A.floor(e + 0.5))
+            Q.vph -= A.floor(Q.vph)             # (the sine's table is one turn)
             sc, gk = 1.0, (0.0 if gest != GLISS else self.gl)
             if gest == GLISS and p["DIST"]:
                 g0 = t * A.recip(0.4 + 3.0 * slow)
                 if p["DIST"] == 1:
-                    gk = 1200.0 * gn * curve(A, g0 * (1.0 / (1.0 + 0.35 * u)), sh) * (1.0 + 0.15 * u)
+                    gk = 1200.0 * gn * curve(A, g0 * (1.0 / (1.0 + 0.35 * Q.u)), sh) * (1.0 + 0.15 * Q.u)
                 elif p["DIST"] == 2:
-                    gk = self.gl * (-1.0 if j & 1 else 1.0) * (1.0 + 0.75 * u)
+                    gk = self.gl * Q.sgn * (1.0 + 0.75 * Q.u)
                 else:
                     sc, gk = 1.0 + gn * curve(A, g0, sh) * (3.0 if gn > 0 else 1.0), 0.0
             elif gest != GLISS:
                 gk = self.gl
-            w = W[6 + j].step(0.3 + 0.8 * k["DRIFT"], rng)
-            ct = self.off[j] * sc + 60.0 * k["DRIFT"] * (w + (drift - w) * lock) * (1.0 + loose) + gk
-            ct += 40.0 * k["VIBR"] * self.vib_env * A.sint(self.vph[j]) + 30.0 * stress * quiver * (1.0 if j & 1 else -1.0)
+            w = Q.wan.step(0.3 + 0.8 * k["DRIFT"], rng)
+            ct = Q.off * sc + 60.0 * k["DRIFT"] * (w + (drift - w) * lock) * (1.0 + loose) + gk
+            ct += 40.0 * k["VIBR"] * self.vib_env * A.sint(Q.vph) - 30.0 * stress * quiver * Q.sgn
             fj = clip(self.f0 * A.exp2(ct * (1.0 / 1200.0)), 25.0, 12000.0)
             Q.c = clip((0.32 + 0.55 * (1.0 - 0.8 * visc) * (0.55 + 0.45 * tens)) * (1.0 - 0.3 * mass) * A.recip(A.sqrt(damp)), 0.08, 0.95)
             Q.nap, Q.drain, Q.g = 0, True, (-0.996 if mode == 2 else 0.996)
             Q.length(clip(A.recip(fj) * FS - (1.0 - Q.c) * A.recip(Q.c), 3.0, PLINE - 4.0))
-            a = 1.0 + (0.1 * ((3 * j) % 4) - 0.15) * (1.0 - lock) * (1.0 + 2.0 * loose)
-            fac.append(a * (clip(entry * np_ - j, 0.0, 1.0) if gest == SWELL else 1.0))
+            a = 1.0 + Q.jit * (1.0 - lock) * (1.0 + 2.0 * loose)
+            Q.fac = a * (clip(entry * np_ - Q.num, 0.0, 1.0) if gest == SWELL else 1.0)
             if struck:
-                Q.cnt = -int(self.late[j] * FS)
+                Q.cnt = -int(Q.late * FS)
         simp = (0.6 + 0.4 * self.vel) * 0.5 if mode and (gest in (LEGNO, FRACT) or (mat == SKIN and gest in (STACC, SPICC))) else 0.0
         pw = max(4, int((0.00015 + 0.004 * (1.0 - snap) ** 2) * FS))
         # rates and the output's data
@@ -756,8 +765,8 @@ class Voice:
             S = [0.0] * SUB
             rubbed = mode != 0 and mat in (FIBER, SILT)
             src, sg_ = (Y, 0.03 * (0.4 + 1.2 * cohe)) if mode == 0 else (X, 0.3)     # a strand the primary rings; or what excites it
-            for j in range(np_):
-                Q, tq = self.pl[j], tgo * fac[j]
+            for Q in self.pl[:np_]:
+                tq = tgo * Q.fac
                 U = [0.0] * SUB if rubbed else [x * sg_ for x in src]
                 if simp:                                    # its own, uneven strike
                     arch(A, U, float(Q.cnt + 1), pwi, spa)
