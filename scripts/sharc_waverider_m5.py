@@ -7945,7 +7945,7 @@ def step_jhatk(init, sound, machines) -> dict:
             m2.poke(r.state, sets + 4, 0)          # SAFE
             w = m2.word(r.state, G.STRIKE) or 0
             words.append(w)                        # words[b]: the record after block b - 1
-            trigs.append(fx.PCHIST.get(trig_pc, 0))   # trigs[b]: j_trig's entries before block b
+            trigs.append(sum(fx.PCHIST.get(x, 0) for x in trig_pcs))   # trigs[b]: the strike routines' entries before block b
             p_ = prev["w"]
             if control and p_ is not None and (w & ~G.STRIKE_COST) == (p_ & ~G.STRIKE_COST):
                 c, pc = w & G.STRIKE_COST, p_ & G.STRIKE_COST
@@ -7979,7 +7979,8 @@ def step_jhatk(init, sound, machines) -> dict:
               f"  late {late}  worst end {worst} (limit {P - TAILP})", flush=True)
         return rr["ok"], late, worst
     regs = _asm_regions("fascia")
-    trig_pc = min(pc for pc, r_ in regs.items() if r_ == "rt:j_trig")
+    # (2026-12-22: CYMBAL 2's hit is its own routine, j_cym; the network's types' j_trig)
+    trig_pcs = [min(pc for pc, r_ in regs.items() if r_ == nm) for nm in ("rt:j_trig", "rt:j_cym") if nm in set(regs.values())]
     checks = {}
     for kind, E in (("HAT", 150_000), ("CYMBAL", 130_000), ("KICK", 150_000)):
         ok, late, worst = run(kind, E)
@@ -8281,7 +8282,12 @@ def step_dcrush(init, sound, machines) -> dict:
     for key, o in out.items():
         if o.get("end_max") is not None:
             checks[f"{key}: our voices end by the deadline + {DEADLINE_SLACK:,}"] = o["end_max"] <= o["hard"] + DEADLINE_SLACK
-    checks["K3 OFF: the deadline acted (a voice ended by it, KILLS)"] = bool(out.get("K3 OFF", {}).get("kills"))
+    # (2026-12-22: with CYMBAL 2, a sixth of the old cost, no voice straddles the line of the case without a tail (nor with an eighth
+    # track, tried); the two with a tail, the branch a unit runs, are asked instead, each of them)
+    from dnfw.junction import names as JNm
+    for key in (("K3 OFF",) if JNm.CYMBAL_V1 else [x for x in out if x.startswith("K3 OFF tail")]):
+        checks[f"{key}: the deadline acted (a voice ended by it, KILLS)"] = bool(out.get(key, {}).get("kills"))
+    checks["the deadline was asked to act in a case"] = any("the deadline acted" in x for x in checks)
     # v0.52 (the v0.51 review's X-B1: "dcrush: 0 at K2 SAFE"): where the guard keeps the frame, the deadline never fires
     checks["K2 SAFE: the deadline never fired (KILLS 0)"] = out.get("K2 SAFE", {}).get("kills") == 0
     # HARD = max(LIMIT, P - TAIL - P/16) with a tail, max(LIMIT, P - P/4) with none (perc/guard.py tail_limit),
