@@ -1436,8 +1436,8 @@ class TG(OP.OG):
         ap_copy(True)
 
 
-# 2026-12-22, BY_PARTIAL, rprof x 1.15: no COHE, RING or BED, its dearest panel (STRATA FREE) 26,514; with them (STRATA) 45,983
-FLOOR_FREE, FLOOR_COUPLED = 31_000, 53_000
+# 2026-12-22, BY_PARTIAL, rprof x 1.28 (the unit's clock against the emulated cycles): no COHE, RING or BED, its dearest panel (STRATA FREE) 26,514; with them (STRATA) 45,983
+FLOOR_FREE, FLOOR_COUPLED = 34_000, 58_900
 
 
 def guard_floor(p, t_word: int, floor: int) -> None:

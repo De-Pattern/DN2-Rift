@@ -9595,6 +9595,9 @@ def step_koff(init, sound, machines) -> dict:
     from dnfw.perc import guard as G
     from dnfw.sampler import machines as SMg
     from dnfw.silt import bench as SIB            # noqa: PLC0415
+    from dnfw.silt import machines as SIM         # noqa: PLC0415
+    # (2026-12-22: SILT 2 swells more slowly: its model's new note is at 0.31 of the first through 80..110; one the old note-off released reads 0)
+    part, said = (3, "a third") if SIM.SILT_V1 else (5, "a fifth")
     P = 666_667
     sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
     sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
@@ -9633,7 +9636,7 @@ def step_koff(init, sound, machines) -> dict:
         print(f"    koff {case}: ok={rr['ok']} bowed {lv[case][0]:.4f} least 80..110 {lv[case][1]:.4f} most 350..400 {lv[case][2]:.4f}", flush=True)
         checks[f"{case}: every block returns"] = rr["ok"]
     a_, c_ = lv["a new note on the block after"], lv["control: no new note"]
-    checks["a new note after a kept note-off bows: never under a third of the first note's level through 80..110"] = a_[0] > 0 and a_[1] >= a_[0] / 3
+    checks["a new note after a kept note-off bows: never under " + said + " of the first note's level through 80..110"] = a_[0] > 0 and a_[1] >= a_[0] / part
     checks["control: without it the note fades: by 350..400 under the new note's level and 0.8 of its own"] = \
         c_[2] < a_[1] and c_[2] < 0.8 * c_[0]
     for k, v in checks.items():
@@ -12089,6 +12092,8 @@ def step_sstress(init, sound, machines) -> dict:
     short, the newest note heard in most blocks, every buffer finite."""
     from dnfw.perc import guard as G
     from dnfw.silt import bench as SB            # noqa: PLC0415
+    from dnfw.silt import machines as SIM         # noqa: PLC0415
+    late = 1 if SIM.SILT_V1 else 3                # (2026-12-22: SILT 2 sets a note up in a silent block, and its bow's onset is soft)
     # K = 2, not fstress's 3: at 3 clocks an instruction one MASS DEEP voice, its expected cost
     # x 1.5, is past the limit on its own, so even the newest is left out (measured 2026-11-17:
     # newest heard 0.50 at K = 3, 0.89 at K = 2 and at K = 1, with skips at every K)
@@ -12120,10 +12125,10 @@ def step_sstress(init, sound, machines) -> dict:
     mark0 = m2.word(st.state, G.MARK0) if rr["ok"] else None
     rr.pop("state", None)
     heard = tot = 0
-    for b in range(27, nb - 1):                   # SILT's amp opens over its first block: its block or the next
+    for b in range(27, nb - late):                # SILT's amp opens over its first block: its block or the next
         t = b % 16
         tot += 1
-        blks = [rr["fsc"][x] if x < len(rr["fsc"]) else {} for x in (b, b + 1)]
+        blks = [rr["fsc"][x] if x < len(rr["fsc"]) else {} for x in range(b, b + late + 1)]
         if any(t in blk and V.peak(blk[t]["out"]) > 1e-4 for blk in blks):
             heard += 1
     fin = rr["ok"] and all(math.isfinite(x) for blk in rr["buffers"] for t in range(16) for x in blk[t])

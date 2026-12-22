@@ -329,6 +329,10 @@ EASE_AT = 2
 # the shared walk (not only SHORT_STAMPS) fades out from its last sample when left out, and a voice that runs after a
 # block it did not run (its note not struck this block) fades in over its first block, (j + 1) / 32: a dip of about
 # 1.3 ms in place of two steps. False: v0.48..v0.52 (SHORT_STAMPS fade out only; the rest zeroed)
+# 2026-12-22 (0.62-t12), the Stability Auditor's F100 and F101 (report 48) and F115 (report 59):
+GAP_OLD = True                    # F100, its trial U: see after()'s gap test. False: a trig after a gap steps up to the old sound for a block
+WAIT_STRUCK = True                # F101, F115 (2): a slot whose note waits (its `pending` word: the block after a retrigger's fade, a note whose
+#                                   lines clear) is asked as a struck one, its floor, no rest's hold: the strike block carries no trigger bit. False: it is not
 CLICKLESS = True
 assert CLICKLESS or not REST_HOLD, "the rest reads AT, which only CLICKLESS's mark() keeps (REVIEW-v0.55)"
 COST_CAP = 200_000               # RIFT: a slot's cost word read as this at most (one voice's
@@ -876,6 +880,22 @@ def around(p, t_word: int, cost: int, buffers: int, voice, rests: int | None = N
     p.place(done)
 
 
+def _pending(p, d: int, t: int, tmp: int, i: int) -> None:
+    """Rd = slot Rt's `pending` word: word 1 of every machine of the shared walk (fascia.program.VOICE). Clobbers Rtmp, I"""
+    from ..waverider import dsp as _dsp
+    from ..fascia.program import STRIDE
+    assert STRIDE == 4096 - 128 and len({d, t, tmp}) == 3
+    p.iconst(d, 8)
+    p.iconst(tmp, _dsp.FSC_STATE_L2 + 4)
+    p.if_(t, "GE", d, lambda: p.iconst(tmp, _dsp.FSC_STATE2_L2 + 4 - 8 * STRIDE), kind="i")
+    p.lsh(d, t, 12)
+    p.iop(tmp, tmp, "+", d)
+    p.lsh(d, t, 7)
+    p.iop(tmp, tmp, "-", d)
+    p.seti(i, tmp)
+    p.ldi(d, 0, i, "the slot's `pending`")
+
+
 def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: int, trig: int,
                    floor: int, shared: str, stamp: int, strikes: int | None = None, floor_code=None,
                    raise_off: bool = True) -> None:
@@ -929,6 +949,9 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
         p.iconst(12, 1)
         p.e("R12 = LSHIFT R12 BY R11;")
         p.iop(10, 10, "AND", 12)               # this slot's note, this block
+        if WAIT_STRUCK and strikes is not None:
+            p.ifz(10, "EQ", lambda: _pending(p, 10, 11, 12, 4))     # ... or one that waits (R8, R9, R13 kept)
+
         def rest():
             p.iconst(11, IDLE_FLOOR)
             p.ifz(10, "NE", lambda: p.e("R11 = PASS R13;"))
@@ -1543,7 +1566,31 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                 p.iconst(13, 1)
                 p.e("R13 = LSHIFT R13 BY R12;")
                 p.iop(11, 11, "AND", 13)
-                p.ifz(11, "NE", lambda: p.iconst(10, 0))                   # struck now: its attack as it is
+                if GAP_OLD and strikes is not None:
+                    # (audit trial U, report 48) struck now, back after a gap: a voice still waiting on its note after
+                    # this run (its `pending` word, every walk machine's word 1: FASCIA's, ORGAN's, STRATA's and
+                    # CONTOUR's fade-first block) has just played its OLD sound from full level under the engine's
+                    # fall: a step out of the gap's silence. That block is zeroed; the note strikes on the next block
+                    def struck_now():
+                        from . import program as _PPg
+                        p.ld(9, t_word)
+                        _pending(p, 12, 9, 13, 4)          # (after its run)
+
+                        def old():
+                            p.ld(9, t_word)
+                            p.lsh(9, 9, 2)
+                            p.iconst(13, _PPg.BUFFERS)
+                            p.iop(13, 13, "+", 9)
+                            p.seti(5, 13)
+                            p.ldi(13, 0, 5)
+                            p.seti(4, 13, "the slot's buffer")
+                            p.iconst(8, 0)
+                            p.loop(COUNT, 16, lambda: [p.stpost(4, 8) for _ in range(2)])
+                        p.ifz(12, "NE", old)
+                        p.iconst(10, 0)
+                    p.ifz(11, "NE", lambda: p.ifz(10, "NE", struck_now))   # (only after a gap: R10)
+                else:
+                    p.ifz(11, "NE", lambda: p.iconst(10, 0))               # struck now: its attack as it is
                 p.ifz(10, "NE", fade_in)
             # (the review's O1: one stamp test, not two)
             p.ld(8, GSTAMP)

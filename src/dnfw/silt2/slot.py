@@ -25,9 +25,9 @@ from . import model as M
 from . import program as SP
 from . import translate as TR
 
-# the guard's least time for a note, by the players it can have (2026-12-22, rprof NOHOOK, each at its heaviest, x 1.15): one line 31,778
+# the guard's least time for a note, by the players it can have (2026-12-22, rprof NOHOOK, each at its heaviest, x 1.28: the unit's clock): one line 31,778
 # cycles at its first block, two players 36,222, four (an ensemble on DEEP) 47,161. Nothing else moves it by more than 2,000
-FLOOR_SOLO, FLOOR_PAIR, FLOOR = 36_500, 41_700, 54_300
+FLOOR_SOLO, FLOOR_PAIR, FLOOR = 40_700, 46_400, 59_400
 MAGIC = 0x53495432                         # 'SIT2'
 SLOT = St().w("on", "pending", "fading", "magic", "off", "pnote", "pvel", "seed", "set", "dirty")
 assert [SLOT[x] for x in ("on", "pending", "fading")] == [FP_.VOICE[x] for x in ("on", "pending", "fading")]

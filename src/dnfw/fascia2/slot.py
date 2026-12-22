@@ -145,6 +145,8 @@ def guard_floor(p, t_word: int) -> None:
     p.e("R4 = LSHIFT R4 BY R5;")
     p.iconst(12, 1)
     p.iop(4, 4, "AND", 12)
+    if G.WAIT_STRUCK:                          # (or its note waits: the block after a retrigger's fade)
+        p.ifz(4, "EQ", lambda: (p.ld(11, t_word), G._pending(p, 4, 11, 12, 1)))
 
     def struck():
         strike_floor(p, t_word)
