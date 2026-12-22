@@ -63,7 +63,7 @@ PAGES = {
 CONTROLS = tuple(c for p in PAGES.values() for c in p)
 CHOICES = {"EXCT": EXCITERS, "BODY": BODIES, "MATL": MATERIALS}
 DEFAULTS = {"EXCT": 0, "HARD": 70, "VEL": 64, "PRES": 64, "SPED": 64, "AIR": 20, "DUST": 0, "CLIK": 0,
-            "BODY": 0, "TUNE": 64, "GEOM": 40, "MATL": 0, "MORPH": 0, "POS": 30, "DAMP": 60, "DEC": 80,
+            "BODY": 0, "TUNE": 64, "GEOM": 40, "MATL": 0, "MORPH": 0, "POS": 30, "DAMP": 60, "DEC": 69,
             "COUP": 0, "FDBK": 0, "BUZZ": 0, "BEND": 0, "TREM": 0, "WATR": 0, "SPRD": 64, "VARY": 0,
             "FOLD": 0, "LPG": 0, "CHAR": 20, "ATK": 0, "REL": 40, "LEV": 100}
 
@@ -260,7 +260,7 @@ class Voice:
 
     def _build(self):
         k, b = self.k, self.body
-        dec = 0.08 + 12.0 * k["DEC"] ** 2
+        dec = 0.08 + 12.0 * k["DEC"] ** 1.5       # (an old track's DEC, 20, rings as long as it did: DESIGN.md section 7)
         self.base_t60 = dec
         self.modes = self.modes2 = self.guide = self.guide2 = None
         self.pick = None

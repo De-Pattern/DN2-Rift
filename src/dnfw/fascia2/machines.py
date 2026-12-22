@@ -49,7 +49,7 @@ is_choice = CHOICES.__contains__
 # as the DSP and the page read them: 0..127, a choice's the middle of its span (fascia2.model.DEFAULTS, held equal by the test)
 DEFAULTS = {"EXCT": knob_of("EXCT", "MALLET"), "HARD": 70, "VEL": 64, "PRES": 64, "SPED": 64, "AIR": 20, "DUST": 0, "CLIK": 0,
             "BODY": knob_of("BODY", "BAR"), "TUNE": 64, "GEOM": 40, "MATL": knob_of("MATL", "MEMB"), "MORPH": 0, "POS": 30,
-            "DAMP": 60, "DEC": 80, "COUP": 0, "FDBK": 0, "BUZZ": 0, "BEND": 0, "TREM": 0, "WATR": 0, "SPRD": 64, "VARY": 0,
+            "DAMP": 60, "DEC": 69, "COUP": 0, "FDBK": 0, "BUZZ": 0, "BEND": 0, "TREM": 0, "WATR": 0, "SPRD": 64, "VARY": 0,
             "FOLD": 0, "LPG": 0, "CHAR": 20, "ATK": 0, "REL": 40, "LEV": 100}
 PAGE_TITLES = tuple(PAGES)
 PAGE_SUBTITLES = tuple(f"{LONG} {t.split(' ', 1)[1].capitalize()}" for t in PAGES)

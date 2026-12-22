@@ -145,6 +145,10 @@ option orders (`fascia2/machines.py`, `test_fascia2_machines.py`) are chosen for
   TYPB's, SPED BODB's, AIR TZFM's, TREM RING's, SPRD FORM's, REL SIDE's, LEV SHIFT's (64 at FASCIA 1's default; an old
   track with SHIFT turned down is quiet).
 
+- DEC keeps its record but not its meaning: in FASCIA 1 it is how long the exciter lasts (20 by default), here how long the body rings. As u^2 an old
+  track's 20 died in a quarter of a second. As u^1.5 (2026-12-22; measured on nine old presets, words as they stand) it falls 40 dB in 0.7 to 1.4 s;
+  FASCIA 1's took 0.2 to 3.3, 1.3 in the middle. DAMP set the old ring, so a vibraphone or a gong rings shorter than it did, a marimba longer: turn DEC.
+
 It will not sound the same. `model.from_fascia1` is a closer mapping, for the demo renders only. With `FASCIA_V1` on, the
 build is FASCIA 1 and old projects load as they always did.
 

@@ -323,7 +323,8 @@ class Voice:
 
     def _build(self):
         k, b = self.k, self.body
-        dec = F(0.08) + F(12.0) * (k["DEC"] * k["DEC"])
+        u = max(k["DEC"], F(1e-6))
+        dec = F(0.08) + F(12.0) * (u * (u * rsqrt(u)))               # u^1.5
         dec_inv = recip(dec)
         self.modes = self.modes2 = self.guide = self.guide2 = None
         self.pick = None

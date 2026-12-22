@@ -347,7 +347,8 @@ class V2(FP_.Gen):
         self.set(c("f0"), mn(mx(k(440.0) * exp2(((c("note") + c("semis")) - k(69.0)) * k(1.0 / 12.0)), k(8.0)), k(12000.0)))
         for n in ("t", "released", "done", "quiet"):
             self.iset(i(n), 0)
-        self.set(c("dec"), k(0.08) + k(12.0) * (q("DEC") * q("DEC")))
+        self.set(c("s"), mx(q("DEC"), k(1e-6)))
+        self.set(c("dec"), k(0.08) + k(12.0) * (c("s") * (c("s") * rsqrt(c("s")))))
         self.set(c("dec_inv"), recip(c("dec")))
         self.iset(i("pn"), 0)
         self.on_line(lambda: self.rt("f2_lines", self.lines), lambda: self.icmp(
