@@ -106,7 +106,7 @@ SHOW_INERT = True
 # Marked only what no measurement moved: CYMBAL's POL (the same bit for bit). Q-R-34's marks: INERT_Q34
 INERT_Q34 = (("MEM",), {"HAT": ("PNCH", "TOPO", "INJ", "JUNC", "PICK", "PITCH", "RAIL", "BEHV"), "CYMBAL": ("POL", "SLEW")})
 INERT_ALL = ()
-INERT = {"CYMBAL": ("POL",)}
+INERT = {"CYMBAL": ("POL",) if LV.CYMBAL_V1 else ("POL", "PULS", "SLEW", "LAYER", "MEM", "DIFF", *LV.STRUCT)}   # (CYMBAL 2: QNTY and MORPH act)
 
 
 def inert_masks() -> list[int]:

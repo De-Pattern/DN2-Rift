@@ -39,6 +39,7 @@ H_IN, H_OUT = F(9.0 / 16.0), F(1.0 / 16.0)
 OUT_CEIL = F(0.9)
 OUT_IN = F(F(1.0) / F(0.9))                              # the DC blocker's pole (25 Hz)
 
+from . import names as NM_
 from .names import TYPES, OWN, CIRC, SHARED, STRUCT, CHOICES, DEF_P1, DEF_P2, DEF_P3, KNOBS, defaults   # noqa: E402,F401
 PCT = {"PNCH": F(30.0 / 127.0), "PROBE": F(100.0 / 127.0)}
 
@@ -474,6 +475,7 @@ class Voice:
         self.fenv, self.si, self.hc, self.mz = F(0.0), 0, 0, F(0.0)   # RIFT v0.46: the bursts, the hold
         self.sly = F(0.0)                         # RIFT v0.49: SLEW's low-pass
         self.xl = F(0.0)                          # RIFT v0.50: the last sample out (RETRIG_FADE)
+        self.c2 = None                           # CYMBAL 2's voice, while the last hit was one (names.CYMBAL_V1)
         self.np = [F(0.0)] * 4                   # RIFT v0.53 (HALF): the network's last four steps
 
     def trig(self, kn: list, note: float, vel: float):
@@ -536,6 +538,18 @@ class Voice:
         fd, fpend = F(0.0), False
         if trig and RETRIG_FADE and self.on:
             fd, fpend = self.xl, True
+        if trig and not NM_.CYMBAL_V1:
+            if TYPES[option("TYPE", kn[0])] == "CYMBAL":
+                if self.c2 is None:              # (the network rang, or nothing: from silence)
+                    from . import cym2_live as CL
+                    self.c2 = CL.Voice(self.slot)
+                    self.c2.rng = self.mrng
+            elif self.c2 is not None:            # (the network's charge starts from nothing after it)
+                self.c2, self.v, self.j = None, [F(0.0)] * N_MAX, [F(0.0)] * E_MAX
+        if self.c2 is not None:
+            out = self.c2.block(kn, trig, note, vel)
+            self.on, self.xl = self.c2.on, out[SUB - 1]
+            return out
         if trig:
             self.trig(kn, note, vel)
             if self.h.ty not in FADE_TYPES:

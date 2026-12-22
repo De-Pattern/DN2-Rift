@@ -187,7 +187,7 @@ def test_v047_ring_96_and_under_is_v046s_cymbal():
     ("KICK", {}, P.EXPECT["KICK"]), ("SNARE", {}, P.EXPECT["SNARE"]), ("SNARE", dict(WIRE=96), P.EXPECT["SNARE"]),
     ("SNARE", dict(WIRE=97), P.LAYER_EXPECT["SNARE"][2]), ("CLAP", dict(REBD=64), P.EXPECT["CLAP"]),
     ("CLAP", dict(REBD=65), P.LAYER_EXPECT["CLAP"][2]), ("HAT", dict(RING=127), P.EXPECT["HAT"]),
-    ("CYMBAL", dict(RING=96), P.EXPECT["CYMBAL"]), ("CYMBAL", dict(RING=127), P.LAYER_EXPECT["CYMBAL"][2]),
+    ("CYMBAL", dict(RING=96), P.EXPECT["CYMBAL"]), ("CYMBAL", dict(RING=127), P.LAYER_EXPECT.get("CYMBAL", (0, 0, P.EXPECT["CYMBAL"]))[2]),
     ("TOM", dict(RING=127), P.EXPECT["TOM"])])
 @pytest.mark.parametrize("slot", (0, 7, 15))
 def test_v047_the_guard_expects_the_layer_only_where_it_sounds(ty, kw, want, slot):

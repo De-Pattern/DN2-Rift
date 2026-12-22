@@ -167,7 +167,7 @@ MNM_EXC_TREES = {"src/dnfw/mnm": "c27c4179af8142a94794fcafac097b5b99edd267",
 # module); its 366 golden cases are not collected at all (measured on v0.39's tree, 2026-11-05)
 MNM_EXC_REST = 8
 # 2026-12-21: files the unit step had never named (five of their tests had gone stale unseen); test_ungated.py keeps the list whole
-TESTS = ["test/test_tune_range.py", "test/test_fascia2_driven.py", "test/test_fascia2_kernels.py", "test/test_fascia2_live.py",
+TESTS = ["test/test_cymbal2.py", "test/test_tune_range.py", "test/test_fascia2_driven.py", "test/test_fascia2_kernels.py", "test/test_fascia2_live.py",
          "test/test_fascia2_machines.py", "test/test_fascia2_program.py", "test/test_fascia2_slot.py",
          "test/test_ungated.py", "test/test_guard_asserts.py", "test/test_guard_jseed.py", "test/test_guard_words.py",
          "test/test_shared_records.py", "test/test_silt_program.py", "test/test_silt2_model.py", "test/test_silt2_kernels.py", "test/test_silt2_translate.py", "test/test_silt2_slot.py", "test/test_silt_machines.py",

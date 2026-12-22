@@ -30,6 +30,7 @@ from ..organ.program import exp2f, expf, sin_turns
 from ..perc import program as PP
 from ..perc.dsl import Mem, f32, bits
 from . import live as LV
+from . import names as NM_
 from . import tables as T_
 
 F = np.float32
@@ -73,6 +74,7 @@ MET.w("slw", "sly", "msw", "dw", "rmx", "crush", "chc", "chx", "qa", "qg")
 MET.w("xl", "fd", "fst", "fpend", "fwas")                       # RIFT v0.50: the last sample out; a retrig's fade (live.RETRIG_FADE)
 MET.w("dead", "dl", "dst")                     # RIFT v0.50: the deadline (DEADLINE): met this block; the last sample; the fade's step
 MET.w("hlf", "ti", "np0", "np1", "np2", "np3")     # RIFT v0.53 (live.HALF): the half-rate network, the hit's type index, its last four steps
+MET.w("cy")                                     # 2026-12-22: the last hit was CYMBAL 2's (names.CYMBAL_V1; cym2_program)
 MET.w("kok").w("key", n=34).w("cmem", "cbias", "ctune", "csemis")   # RIFT v0.51: the last hit's key and hand-ons (HIT_CACHE)
 MET_WORDS = MET.n
 MET_COPY = MET["kok"]                           # RIFT v0.52 (O2): the words vcopy moves to L1; the cache's (kok on) stay in L2
@@ -194,6 +196,11 @@ class Layout:
         self.vl1 = at
         assert self.vl1 + 4 * VOICE_WORDS <= fascia.T and fascia.T <= fascia.scratch_end, \
             (hex(self.vl1 + 4 * VOICE_WORDS), hex(fascia.T))
+
+
+def _cy_words() -> int:
+    from . import cym2_program as CP
+    return CP.AT + CP.CY_KEPT
 
 
 def _ml1() -> int:
@@ -372,18 +379,52 @@ class JG(OP.OG):
             self.ld(1, self.Vi("on"))           # (only its zeros follow; the knobs are read on the block a note comes)
             p.ld(0, C["trig"])
             p.iop(0, 0, "OR", 1)
-            p.ifz(0, "NE", self.read_knobs)
+            if NM_.CYMBAL_V1:
+                p.ifz(0, "NE", self.read_knobs)
+            else:                               # (a ringing CYMBAL 2 reads none either: its knobs are the hit's)
+                def sounds():
+                    p.ld(0, C["trig"])
+                    p.ifz(0, "NE", self.read_knobs, lambda: self.icmp(
+                        Mv("i", 2, VOICE_WORDS + MET["cy"], isint=True), "EQ", 0, self.read_knobs))
+                p.ifz(0, "NE", sounds)
         else:
             self.read_knobs()
 
         def note_on():
             self.new_note()
-            self.rt("j_trig", self.trig)
+            if NM_.CYMBAL_V1:
+                self.rt("j_trig", self.trig)
+                return
+            from . import cym2_program as CP
+
+            def network():
+                def clean():                    # (its charge starts from nothing after a cymbal, whose words lay here)
+                    self.ptr_to("pb", ("v", "v"))
+                    self.ptr(4, "pb")
+                    p.iconst(0, 0)
+                    p.loop_r(10, VOICE["cond"] - VOICE["v"], lambda: p.stpost(4, 0), one=11)
+                    self.iset(self.M("cy", isint=True), 0)
+                self.icmp(self.M("cy", isint=True), "NE", 0, clean)
+                self.rt("j_trig", self.trig)
+
+            def cymbal():
+                p.ld(12, C["vl2"])              # (the network's last hit's words are gone: its key too)
+                p.seti(4, 12)
+                self.iset(Mv("i", 4, VOICE_WORDS + MET["kok"], isint=True), 0)
+                self.rt("j_cym", CP.Cym(self).hit)
+            self.ld(0, self.e(0))
+            p.trunc(0, 0)
+            p.iconst(1, TYPES.index("CYMBAL"))
+            p.if_(0, "EQ", 1, cymbal, network, kind="i")
 
         def active():
             # v0.43: a struck or sounding voice is worked on in L1 for the block: copied in from its L2 home
             # here and back at the end (a resting one is not copied)
-            self.vcopy(C["vl2"], None)
+            if NM_.CYMBAL_V1:
+                self.vcopy(C["vl2"], None)
+            else:                               # (a ringing CYMBAL 2: its own words alone)
+                self.vcopy(C["vl2"], None, lambda: (p.ld(0, C["trig"]), p.ifz(0, "EQ", lambda: self.icmp(
+                    Mv("i", 2, VOICE_WORDS + MET["cy"], isint=True), "NE", 0, lambda: p.iconst(10, _cy_words())))))
             p.iconst(12, L.vl1)
             p.seti(2, 12, "this slot's JUNCTION voice, in L1 for the block")
             p.st(C["vba"], 12)
@@ -413,22 +454,34 @@ class JG(OP.OG):
                     p.ifz(1, "NE", lambda: self.iset(self.M("fpend", isint=True), 1))
                 self.iset(self.M("fpend", isint=True), 0)
                 self.icmp(self.M("fwas", isint=True), "NE", 0, ty_ok)
+            def render():
+                if NM_.CYMBAL_V1:
+                    self.rt("j_render", self.render)
+                    return
+                from . import cym2_program as CP
+                self.icmp(self.M("cy", isint=True), "NE", 0, CP.Cym(self).block, lambda: self.rt("j_render", self.render))
             if DEADLINE and DEAD_TAIL:
                 self.icmp(V("on"), "EQ", 0, self.zeros, lambda: self.icmp(
-                    self.M("dst", isint=True), "NE", 0, self.tail, lambda: self.rt("j_render", self.render)))
+                    self.M("dst", isint=True), "NE", 0, self.tail, render))
             else:
-                self.icmp(V("on"), "EQ", 0, self.zeros, lambda: self.rt("j_render", self.render))
-            self.vcopy(None, C["vl2"])
+                self.icmp(V("on"), "EQ", 0, self.zeros, render)
+            if NM_.CYMBAL_V1:
+                self.vcopy(None, C["vl2"])
+            else:
+                self.vcopy(None, C["vl2"], lambda: self.icmp(self.M("cy", isint=True), "NE", 0, lambda: p.iconst(10, _cy_words())))
         self.ld(1, self.Vi("on"))
         p.ld(0, C["trig"])
         p.iop(0, 0, "OR", 1)
         p.ifz(0, "NE", active, self.zeros)
 
-    def vcopy(self, src_word, dst_word) -> None:
+    def vcopy(self, src_word, dst_word, fewer=None) -> None:
         """the voice's VOICE_WORDS from L2 (the address in SRC_WORD) to L1, or from L1 to L2 (DST_WORD).
         RIFT v0.49: read through I4, written through I1 in the count's own instruction (loop_par): 3 instructions
         a word, not 5 (I1 and I4: FASCIA's walk keeps I0, I3, I5)"""
         p, L = self.p, self.L
+        if fewer is not None:                   # (FEWER may lower the count, R10, before the pointers are set)
+            p.iconst(10, VOICE_WORDS)
+            fewer()
         if src_word is not None:
             p.ld(12, src_word)
             p.seti(4, 12)
@@ -439,9 +492,14 @@ class JG(OP.OG):
             p.seti(4, 12)
             p.ld(12, dst_word)
             p.seti(1, 12)
-        p.loop_par(10, VOICE_WORDS, lambda: p.ldpost(0, 4), one=11, tail=("st", 1, 0))
+        p.loop_par(10, VOICE_WORDS if fewer is None else None, lambda: p.ldpost(0, 4), one=11, tail=("st", 1, 0))
         # RIFT v0.44: METAL's words, after the voice's in L2, at their fixed L1 place (the L2 side's register
         # runs on from the voice's end)
+        if fewer is not None:                   # (the L2 side again: a short copy ended before METAL's words)
+            p.ld(12, src_word if src_word is not None else dst_word)
+            p.iconst(13, 4 * VOICE_WORDS)
+            p.iop(12, 12, "+", 13)
+            p.seti(4 if src_word is not None else 1, 12)
         p.iconst(12, _ml1())
         p.seti(1 if src_word is not None else 4, 12)
         p.loop_par(10, MET_COPY, lambda: p.ldpost(0, 4), one=11, tail=("st", 1, 0))   # (v0.52: not the cache's words)
@@ -672,9 +730,10 @@ class JG(OP.OG):
         p.iconst(1, TYPES.index("CLAP"))
         p.if_(0, "EQ", 1, lambda: self.cmp(self.e(5), "GT", k(64.0), lambda: self.rt("j_hands", self.clap_hit)), kind="i")
         # RIFT v0.47: CYMBAL's plunk (RING over 96)
-        tidx()
-        p.iconst(1, TYPES.index("CYMBAL"))
-        p.if_(0, "EQ", 1, lambda: self.cmp(self.e(7), "GT", k(96.0), lambda: self.rt("j_plunk", self.plunk_hit)), kind="i")
+        if NM_.CYMBAL_V1:
+            tidx()
+            p.iconst(1, TYPES.index("CYMBAL"))
+            p.if_(0, "EQ", 1, lambda: self.cmp(self.e(7), "GT", k(96.0), lambda: self.rt("j_plunk", self.plunk_hit)), kind="i")
 
     def trig_derive(self) -> None:
         """live.Hit: every word a hit takes from its knobs, its note and velocity (RIFT v0.50: skipped when they are the
@@ -2136,6 +2195,9 @@ TYPE_FROM = (0, 21, 41, 60, 81, 101)
 # RIFT v0.53 (REVIEW-v0.53-2 2E-B1): HAT at half rate, its strike 0.70 of v0.52's: 99,000 x 46,475 / 66,304
 EXPECT = {"KICK": 53_000, "SNARE": 76_000, "HAT": 70_000, "CLAP": 91_000, "CYMBAL": 113_000, "TOM": 61_000}
 LAYER_EXPECT = {"SNARE": ("O4", 96, 81_000), "CLAP": ("O2", 64, 98_000), "CYMBAL": ("O4", 96, 122_000)}
+if not NM_.CYMBAL_V1:                           # CYMBAL 2: rprof 14,719 at the strike (its plunk is the same code), x 1.28, the unit's clock
+    EXPECT["CYMBAL"] = 19_000
+    LAYER_EXPECT = {ty: x for ty, x in LAYER_EXPECT.items() if ty != "CYMBAL"}
 EXPECT_V048 = {"KICK": 60_000, "SNARE": 91_000, "HAT": 120_000, "CLAP": 102_000, "CYMBAL": 138_000, "TOM": 73_000}
 
 
@@ -2146,6 +2208,24 @@ KEPT_HALF = False                # v0.59: the auditor's F46 (seventeenth report)
                                  # first hits (a kept hit let in on half its table, one block late, in the burst). Next
                                  # release, with the halfway credit after expect (TAKEN-stability report 17)
 STRIKE_KNOBS = (("QUAL", 7), ("TOPO", 8), ("O4", 9), ("PULS", 10), ("O2", 11))
+
+
+def guard_floor(p, t_word: int, floor: int) -> None:
+    """guard.around's floor_code: R13 = FLOOR (KICK's: the other types raise it, guard_expect), or CYMBAL 2's own, under it, by slot t's TYPE word.
+    Clobbers R3, R5, R12, I1, I12"""
+    from .machines import SLOTS
+    i = TYPES.index("CYMBAL")
+    p.ld(5, t_word)
+    PP.t146(p, 5, 5)
+    PP.half(p, 3, 168 + 2 * SLOTS["TYPE"][1], 5)
+    p.lsh(3, 3, -8)
+    p.iconst(13, floor)
+
+    def from_():
+        p.iconst(12, TYPE_FROM[i + 1])
+        p.if_(3, "LT", 12, lambda: p.iconst(13, EXPECT["CYMBAL"]), kind="i")
+    p.iconst(12, TYPE_FROM[i])
+    p.if_(3, "GE", 12, from_, kind="i")
 
 
 def guard_expect(t_word: int):

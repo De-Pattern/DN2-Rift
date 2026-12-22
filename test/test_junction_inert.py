@@ -61,4 +61,4 @@ def test_an_unmarked_control_acts(ty, ctl):
 
 
 def test_the_marks_are_f108s():
-    assert M.INERT_ALL == () and M.INERT == {"CYMBAL": ("POL",)}
+    assert M.INERT_ALL == () and M.INERT == {"CYMBAL": ("POL",) if M.LV.CYMBAL_V1 else ("POL", "PULS", "SLEW", "LAYER", "MEM", "DIFF", *M.LV.STRUCT)}

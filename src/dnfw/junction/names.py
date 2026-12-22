@@ -3,6 +3,8 @@
 # TYPE's six choices, in DIGIDRUM's order so an old project's type lands on its kin (owner's option b):
 # BD MODERN -> KICK, SD BASIC -> SNARE, SD VINTAGE -> HAT (DIGIDRUM had none), CP VINTAGE -> CLAP,
 # CY ALLOY -> CYMBAL, PC CARBON -> TOM
+# 2026-12-22 (the owner: CYMBAL rewritten on FASCIA 2's terms, docs/fascia2/CYMBAL.md): False: CYMBAL is cym2_live / cym2_program; True: the network's
+CYMBAL_V1 = False
 TYPES = ("KICK", "SNARE", "HAT", "CLAP", "CYMBAL", "TOM")
 OWN = {"KICK": ("THMP", "DROP", "COMP", "BODY"), "SNARE": ("SNAP", "WOOD", "METL", "WIRE"),
        "HAT": ("OPEN", "WOSH", "METL", "DISS"), "CLAP": ("CLMP", "REBD", "COMP", "TAIL"),
