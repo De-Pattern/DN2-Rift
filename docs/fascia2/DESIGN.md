@@ -268,3 +268,13 @@ Tried and declined: the return path of FDBK one block long (0.67 ms), so that it
 The feedback then settles on a partial two octaves up, or flat of the note (BAR at note 60: 4.0 f0; at note 40: 0.95 f0).
 
 A TUBE's line turns the sign, so its feedback is turned too: upright it starved the note and whistled at 23.7 kHz.
+
+## Where a fed-back or bowed block's instructions go (2026-12-21, tools/bypart.py on the bench)
+
+Instructions a sample, held, note 57. BAR with FDBK: 238, of which the modes' kernel 96 (8 modes), the loop's own glue 86, the rest of the block 56.
+A bow adds 60 (its exciter) and 16 in the kernel. MODAL's 12 modes: the kernel 168. Every colour on: the colour stages 173.
+
+- Done: a struck or plucked exciter is made ahead, in its own pass, and not at all once over (a string or tube with FDBK 178 -> 153).
+- Next, in this order: (1) the modes' kernel on both processing elements (a2filters' `simd`, on the unit since v0.45), two modes at a time: the modes'
+  sum is then two sums added at the end, so live.py's must be too; (2) the glue and the bow in registers; (3) TREM, FOLD and LPG in registers.
+

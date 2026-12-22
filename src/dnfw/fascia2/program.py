@@ -170,7 +170,7 @@ STATE = ("t", "released", "done", "quiet", "exct", "body", "rng", "nm", "amp", "
 WORK = ("note", "semis", "matl", "f0", "dec_inv", "hard", "damp", "pos", "m", "ta", "tc", "tn", "cnt", "ip1", "mp", "f", "ti",
         "am", "h", "s", "c", "r", "x", "y", "y2", "sn", "loud", "e3", "cl", "mul", "nz", "jp", "tt", "dec", "hz", "per", "ln", "left", "seg",
         "lnw", "lna", "lni", "lno", "gat", "hat", "mb", "fb0", "fed", "bowed", "pc", "ps", "mn", "top", "lo", "vb", "bw_a", "bw_g", "pb", "vv",
-        "fb_in", "fb_out", "cg", "cg2", "cx", "x0", "gs", "cs", "gx", "gy", "reed", "air")
+        "fb_in", "fb_out", "xg", "cg", "cg2", "cx", "x0", "gs", "cs", "gx", "gy", "reed", "air")
 
 
 def k(x) -> Kc:
@@ -817,7 +817,7 @@ class V2(FP_.Gen):
             p.sti(0, 4, 0)
 
     def excite(self) -> None:
-        """live._excite x in_gain into xs; loud: any of them not 0. tt = the sample's time as an int"""
+        """live._excite x xg into xs; loud: any of them not 0. tt = the sample's time as an int"""
         p, C, L, c, q, i = self.p, self.L.C, self.L, self.c, self.q, self.i
         self.iset(i("loud"), 0)
         p.ld(0, C["t"])
@@ -825,6 +825,7 @@ class V2(FP_.Gen):
 
         def one():
             self.rt("f2_x1", self.exciter)
+            self.set(c("x"), c("x") * c("xg"))
             self.at_sample(L.xs, store="x")
             p.lsh(0, 0, 1)                                           # (its sign off: -0 is silent)
             p.ld(1, C["loud"])
@@ -851,7 +852,7 @@ class V2(FP_.Gen):
         self.cmp(q("DUST"), "GT", k(0.0), make, over)
 
     def exciter(self) -> None:
-        """live._excite x in_gain at the time tt: x"""
+        """live._excite at the time tt, without its FDBK: x"""
         p, C, c, q, i = self.p, self.L.C, self.c, self.q, self.i
 
         def before(word, then):
@@ -905,12 +906,6 @@ class V2(FP_.Gen):
             self.set(c("y"), c("s") - c("bvel"))
             self.set(c("x"), (c("y") * mx(k(0.0), k(1.0) - k(0.9) * ab(c("y")))) * c("reed") + (c("air") * c("nz")) * c("s"))
 
-        def feedback():
-            self.set(c("fbh"), k(M.FB_R) * ((c("fbh") + c("fb")) - c("fb2")))
-            self.flush("fbh")
-            self.set(c("fb2"), c("fb"))
-            self.set(c("x"), c("x") + soft(c("fbh") * c("fb_in")) * c("fb_out"))
-
         def unless_released(then):
             return lambda: self.icmp(i("released"), "EQ", 0, then)
 
@@ -923,12 +918,22 @@ class V2(FP_.Gen):
                 i("exct"), "EQ", BOW, unless_released(bow), lambda: self.icmp(i("exct"), "EQ", BLOW, unless_released(blow)))))
         self.icmp(i("pn"), "NE", 0, self.comb)
         self.cmp(q("DUST"), "GT", k(0.0), lambda: self.icmp(i("released"), "EQ", 0, dust))
-        self.cmp(q("FDBK"), "GT", k(0.0), feedback)
-        self.set(c("x"), c("x") * c("in_gain"))
 
     # -- a body its exciter hears: live.Voice._fed_block -------------------------------------------------------------
     def fed(self) -> None:
         p, C, L, c, q, i = self.p, self.L.C, self.L, self.c, self.q, self.i
+
+        # a struck or plucked exciter does not hear its body: made first, a pass of its own, and not at all once it is over
+        def ahead():
+            self.set(c("xg"), k(1.0))
+            self.rt("f2_ex", self.excite)
+        self.icmp(i("driven"), "EQ", 0, ahead)
+
+        def feedback():
+            self.set(c("fbh"), k(M.FB_R) * ((c("fbh") + c("fb")) - c("fb2")))
+            self.flush("fbh")
+            self.set(c("fb2"), c("fb"))
+            self.set(c("x"), c("x") + soft(c("fbh") * c("fb_in")) * c("fb_out"))
         # the block's constants
         self.point(3, L.tables + 4 * TAB["GAIN"], "body", 32)
         for word, w_ in (("s", T_P0), ("c", T_P1), ("reed", T_REED), ("fb_out", T_FB)):
@@ -1143,7 +1148,9 @@ class V2(FP_.Gen):
             self.icmp(i("exct"), "EQ", BLOW, lambda: self.set(c("bvel"), c("s")), lambda: self.set(c("bvel"), soft(c("s")) * k(0.5)))
 
         def one():
-            self.rt("f2_x1", self.exciter)
+            self.icmp(i("driven"), "NE", 0, lambda: self.rt("f2_x1", self.exciter), lambda: self.at_sample(L.xs, load="x"))
+            self.cmp(q("FDBK"), "GT", k(0.0), feedback)
+            self.set(c("x"), c("x") * c("in_gain"))
             self.icmp(i("nm"), "NE", 0, modal, guide)
             self.set(c("ln"), mn(mx(c("ln"), k(-float(SAT))), k(float(SAT))))
             self.set(c("fb"), c("ln"))
@@ -1466,7 +1473,8 @@ class V2(FP_.Gen):
         self.cmp(q("FDBK"), "GT", z, lambda: self.iset(i("fed"), 1))
 
         def whole():
-            self.excite()
+            self.set(c("xg"), c("in_gain"))
+            self.rt("f2_ex", self.excite)
             self.on_line(lambda: self.rt("f2_string", self.string), lambda: self.icmp(
                 i("body"), "EQ", COUPLED, self.pair, lambda: (self.word_is("mb", L.modes), self.rt("f2_modes", self.modes))))
         self.icmp(i("fed"), "NE", 0, lambda: self.rt("f2_fed", self.fed), whole)
