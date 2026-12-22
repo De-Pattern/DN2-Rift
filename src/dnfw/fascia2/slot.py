@@ -20,10 +20,11 @@ from . import machines as M2
 from . import model as M
 from . import program as P
 
-FLOOR = 40_000                             # the guard's least time for a note-on: over the worst measured (COUPLED, every colour)
+FLOOR = 48_000                             # the guard's least time for a note-on: the worst measured in the walk, COUPLED with every
+#                                            colour and FDBK 60 (rprof NOHOOK 40,924, 2026-12-21), x 1.15
 LIGHT = True                               # False: every note in full
 LIGHT_SPARE = 60_000                       # LIGHT: our voices ended the last frame with less than this left before LIMIT (a heaviest
-#                                            strike's FLOOR and half of one more): the note struck now is the cheaper one
+#                                            strike's FLOOR and a quarter more): the note struck now is the cheaper one
 MAGIC = 0x46534332                         # 'FSC2'
 SLOT = St().w("on", "pending", "fading", "magic", "off", "pnote", "pvel", "seed")
 assert [SLOT[x] for x in ("on", "pending", "fading")] == [FP_.VOICE[x] for x in ("on", "pending", "fading")]
