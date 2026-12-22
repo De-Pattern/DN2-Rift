@@ -5931,7 +5931,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
         L2_ = V2S.Layout(L, L.tables, _dsp.FSC2_LINES_DDR, _dsp.FSC2_LINES_STRIDE)
         G.around(p, L.C["t"], L.cost, BUFFERS, lambda: v2.append(V2S.voice(p, L2_)),
                  rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=1,
-                 floor=V2S.FLOOR)
+                 floor=V2S.FLOOR, raise_off=False, floor_code=lambda _fl: V2S.guard_floor(p, L.C["t"]))
         p.jump("", nxt)
     if FM.FASCIA_V1 and G.FSTRIKE_SAME and G.FSTRIKE_OWN:
         # v0.60: on a block that strikes the slot only (the v0.60 gate's stress part: every slot every block ran our

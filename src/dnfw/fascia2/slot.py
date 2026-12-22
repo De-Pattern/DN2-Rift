@@ -20,8 +20,12 @@ from . import machines as M2
 from . import model as M
 from . import program as P
 
-FLOOR = 48_000                             # the guard's least time for a note-on: the worst measured in the walk, COUPLED with every
-#                                            colour and FDBK 60 (rprof NOHOOK 40,924, 2026-12-21), x 1.15
+# the guard's least time for a note-on, by its patch (strike_floor): each sum is over the strike measured in the walk (rprof
+# NOHOOK, 2026-12-21) x 1.15: MODAL 21,239, COUPLED 26,417, MODAL bowed 27,121, COUPLED with every colour and FDBK 40,924. One floor
+# for all (48,000) refused a vibraphone that costs 16,000 on every note of a crowded frame (the runner's fretrig)
+FLOOR_BODY, FLOOR_COUPLED, FLOOR_FED, FLOOR_COLOUR = 24_500, 6_000, 9_000, 11_500
+FLOOR = FLOOR_BODY + FLOOR_COUPLED + FLOOR_FED + FLOOR_COLOUR      # the most of it
+FLOOR_COLOURS = ("BUZZ", "CLIK", "TREM", "FOLD", "LPG", "DUST", "WATR", "BEND")      # (CHAR, AIR and VARY cost nothing of note)
 LIGHT = True                               # False: every note in full
 LIGHT_SPARE = 60_000                       # LIGHT: our voices ended the last frame with less than this left before LIMIT (a heaviest
 #                                            strike's FLOOR and a quarter more): the note struck now is the cheaper one
@@ -82,6 +86,74 @@ class Layout(P.Layout):
             at += 4
         self.end = at
         assert self.end <= fascia.rets, (hex(self.end), hex(fascia.rets))
+
+
+def _bytes_of(c: str, *names: str) -> tuple[int, int]:
+    """the first and last frame value (the word's high byte) whose option of choice C is one of NAMES"""
+    n, top = len(M2.CHOICES[c]), M2.SLOTS[c][3]
+    opt = [M2.CHOICES[c][min((v if top == 127 else int(v * (127.0 / top) + 0.502)) * n >> 7, n - 1)] for v in range(top + 1)]
+    at = [v for v, o in enumerate(opt) if o in names]
+    assert at == list(range(at[0], at[-1] + 1)), (c, names)
+    return at[0], (0xFF if at[-1] == top else at[-1])
+
+
+def strike_floor(p, t_word: int) -> None:
+    """R13 = FLOOR_* summed for the patch in slot t's frame words. Clobbers R0..R5, R12, I1, I12"""
+    p.ld(5, t_word)
+    PP.t146(p, 5, 5)
+    off = lambda c: 168 + 2 * M2.SLOTS[c][1]
+
+    def top_byte(c):                           # R3 = control C's value
+        PP.half(p, 3, off(c), 5)
+        p.lsh(3, 3, -8)
+
+    def add(v):
+        p.iconst(12, v)
+        p.iop(13, 13, "+", 12)
+
+    def between(c, names, then):
+        lo, hi = _bytes_of(c, *names)
+        top_byte(c)
+        p.iconst(12, lo)
+
+        def under():
+            p.iconst(12, hi)
+            p.if_(3, "LE", 12, then, kind="i")
+        p.if_(3, "GE", 12, under, kind="i")
+    p.iconst(4, 0)
+    for c in FLOOR_COLOURS:
+        top_byte(c)
+        p.iop(4, 4, "OR", 3)
+    p.iconst(13, FLOOR_BODY)                   # (t146 and the leaf leave R13 alone from here)
+    p.ifz(4, "NE", lambda: add(FLOOR_COLOUR))
+    between("BODY", ("COUPLED",), lambda: add(FLOOR_COUPLED))
+    top_byte("FDBK")
+    p.ipass(4, 3)
+    between("EXCT", ("BOW", "BLOW"), lambda: p.iconst(4, 1))
+    p.ifz(4, "NE", lambda: add(FLOOR_FED))
+
+
+def guard_floor(p, t_word: int) -> None:
+    """guard.around's floor_code: on a block that strikes the slot, strike_floor asked against HARD (as fascia_floor since
+    the auditor's F82: less budget_strike's half of HARD - LIMIT, which the guard adds back). R13; clobbers R0..R5, R11, R12"""
+    p.iconst(13, FLOOR)
+    p.ld(4, TRIG_WORD)
+    p.lsh(4, 4, -16)
+    p.ld(5, t_word)
+    p.e("R5 = -R5;")
+    p.e("R4 = LSHIFT R4 BY R5;")
+    p.iconst(12, 1)
+    p.iop(4, 4, "AND", 12)
+
+    def struck():
+        strike_floor(p, t_word)
+        p.st(G.FPW, 13)                        # (never 0, so never the patch last cut (CUTFP): a strike is asked its own
+        p.ld(11, G.HARD)                       # floor, not the slot's last voice's WHOLE)
+        p.ld(12, G.LIMIT)
+        p.iop(11, 11, "-", 12)
+        p.ash(11, 11, -1)
+        p.iop(13, 13, "-", 11)
+    p.ifz(4, "NE", struck)
 
 
 class Slot(P.V2):

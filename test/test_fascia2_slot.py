@@ -118,3 +118,40 @@ def test_light_by_the_last_frames_spare_time(mark0, spare, light):
     assert r.mem.get(r.L.C["light"]) == light and r.mem.get(r.L.C["nm"]) == (6 if light else 12)
     assert np.array_equal(a, r.ref.block(words(k), True, False, 57, 100, bool(light)))
 
+
+# (the walk's strikes, rprof NOHOOK, 2026-12-21; the colours: every one up, with FDBK 60)
+MEASURED = {("BAR", ""): 17_996, ("MODAL", ""): 21_239, ("COUPLED", ""): 26_417, ("BAR", "BOW"): 22_622, ("MODAL", "BOW"): 27_121,
+            ("COUPLED", "BOW"): 34_041, ("STRING", "BOW"): 15_283, ("BAR", "COLOURS"): 32_696, ("MODAL", "COLOURS"): 34_228,
+            ("COUPLED", "COLOURS"): 40_924, ("TINE", "COLOURS"): 26_631, ("STRING", "COLOURS"): 26_882, ("TUBE", "COLOURS"): 24_170}
+ALL_UP = dict(FDBK=60, BUZZ=60, CLIK=70, TREM=50, FOLD=40, LPG=60, WATR=70, BEND=50, DUST=40)
+
+
+def floor_of(k, t=5):
+    from dnfw.perc.dsl import Prog, s32
+    r = Rig(t)
+    r.frame(words(k), True, False, 57, 100)
+    r.mem.put(r.L.t_word, t)
+    p = Prog("run", mem=r.mem)
+    p.r[8:12] = [0x1234 + i for i in range(4)]
+    S.strike_floor(p, r.L.t_word)
+    assert p.r[8:12] == [0x1234 + i for i in range(4)]
+    return s32(p.r[13])
+
+
+@pytest.mark.parametrize("body,how", MEASURED)
+def test_the_floor_is_over_every_measured_strike(body, how):
+    k = panel(BODY=body, EXCT="BOW" if how == "BOW" else "HAMMER", **(ALL_UP if how == "COLOURS" else {}))
+    assert 1.149 * MEASURED[body, how] <= floor_of(k) <= S.FLOOR
+
+
+def test_the_floor_follows_the_patch():
+    plain = floor_of(panel(BODY="BAR"))
+    assert plain == S.FLOOR_BODY
+    for e in M.EXCITERS:
+        assert (floor_of(panel(BODY="TINE", EXCT=e)) - plain) == (S.FLOOR_FED if e in ("BOW", "BLOW") else 0), e
+    for b in M.BODIES:
+        assert (floor_of(panel(BODY=b)) - plain) == (S.FLOOR_COUPLED if b == "COUPLED" else 0), b
+    for c in S.FLOOR_COLOURS:
+        assert floor_of(panel(BODY="BAR", **{c: 1})) - plain == S.FLOOR_COLOUR, c
+    assert floor_of(panel(BODY="BAR", FDBK=1)) - plain == S.FLOOR_FED
+    assert floor_of(panel(BODY="COUPLED", EXCT="BOW", **ALL_UP)) == S.FLOOR
