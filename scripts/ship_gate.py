@@ -547,6 +547,20 @@ def main() -> int:
         bad = [d for ok, d in list(sharc_box) if not ok]
         if bad:
             gate("SHARC runner", False, bad[0])
+        if memmap_box and not memmap_box[0][0]:
+            gate("DSP memory map", *memmap_box[0])
+
+    # 2026-12-22 (0.62-t9's gate failed here, its last step, two hours after the DSP parts that decide it had ended): merged as soon
+    # as every part has passed, a failure stopping the gate at its next step; the step itself, at the end, is as before
+    memmap_box: list = []
+
+    def memmap_verdict(name, work):
+        have, missing = gate_sharc.memmap_files()
+        if missing:
+            return False, f"no record for the parts {missing}: run them again (out/memmap/)"
+        rc_m, out_m = run(name, [a.sharc_py or sys.executable, "scripts/sharc_memmap.py", "--merge", *map(str, have),
+                                 "--out", work / f"{name}.json"], logs)
+        return rc_m == 0, "every shared word reviewed, every object inside its footprint" if rc_m == 0 else out_m.strip()[-800:]
 
     try:
         # setup: everything below runs in a full run and in an --only run alike (the build
@@ -686,6 +700,8 @@ def main() -> int:
                         if bad and all(r[0] for r in ordered):
                             ordered.append(bad[0])          # a failure past the first gap still fails the step
                         sharc_box[:] = ordered
+                    if only is None and len(sharc_box) == len(gate_sharc.parts()) and all(ok for ok, _ in sharc_box):
+                        memmap_box.append(memmap_verdict("memmap_early", work))
                 except Exception as e:          # noqa: BLE001
                     sharc_box.append((False, f"the runner did not run: {e}"))
         else:
@@ -5331,14 +5347,7 @@ def main() -> int:
             # docs/memmap.md): no word of ours shared outside docs/memmap.json's reviewed shares, and no object
             # touching memory outside its reviewed footprint (docs/memmap-footprint.json). After the parts: they made the records
             if wanted("memmap") and all(ok for ok, _ in sharc_box) and sharc_box:
-                have, missing = gate_sharc.memmap_files()
-                if missing:
-                    gate("DSP memory map", False, f"no record for the parts {missing}: run them again (out/memmap/)")
-                else:
-                    rc_m, out_m = run("memmap", [a.sharc_py or sys.executable, "scripts/sharc_memmap.py", "--merge",
-                                                 *map(str, have), "--out", work / "memmap.json"], logs)
-                    gate("DSP memory map", rc_m == 0, "every shared word reviewed, every object inside its footprint"
-                         if rc_m == 0 else out_m.strip()[-800:])
+                gate("DSP memory map", *memmap_verdict("memmap", work))
                 ran.add("memmap")
 
     except Stop as s:
