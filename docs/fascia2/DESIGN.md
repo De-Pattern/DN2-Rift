@@ -201,8 +201,7 @@ and taken jumps come on top; the runner to measure):
 | STRING | 499 | 6,359 | 3,062 (two strings 4,310) | 11,578 |
 | TUBE | 503 | 6,361 | 3,117 | 11,580 |
 
-Code: 2,385 instructions, about 14 KB at 6 bytes each, with BOW, BLOW, FDBK and COUPLED still to come. (3,053 before the
-line became one kernel for both strings, in registers over the block, and the exciter one routine.) The line's flush is
+(The line is one kernel for both strings, in registers over the block, and the exciter one routine.) The line's flush is
 `flq`, (x + 1e-5) - 1e-5, which needs no branch: it rounds to about 1e-12, some 240 dB down.
 
 A line's length and place are held inside the line where the kernel reads them, and a mode count to 1..12: a STRING with
@@ -213,22 +212,27 @@ BEND up once ran the mode loop on a word nobody had set (found by the tests; on 
 BOW, BLOW, FDBK and COUPLED run sample by sample (`V2.fed`), the colour then over the block. With it `program.V2` is
 `live.Voice` bit for bit for every body and exciter.
 
-**Estimated cycles** (`bench.Dsp.cycles`: the runner's memory clock, instructions + 0.9 x 10 a DDR access, with the voice's
-state copied from L2 to L1 and back each block; not yet run on the SHARC emulator, instruction fetches not counted). MATL 1,
-note 57, 40 blocks: the strike with its first block / a held block.
+**In the SHARC emulator** (`scripts/fascia2_sharc.py`, 2026-12-21): the assembled voice, alone at FASCIA's L1 scratch,
+equals the model bit for bit in every output sample, state word and mode word, 30 cases of 16 blocks (each body with MALLET,
+BOW, BLOW, PLUCK with FDBK, HAMMER with every colour and DUST, a release); one coefficient a bit off is caught. Cycles on the
+runner's memory clock (instructions + 0.9 x (4 L2 + 10 DDR)), the note-on with its first block / a later held block:
 
 | body | struck | every colour on | FDBK (plucked) | BOW | BLOW |
 |---|---|---|---|---|---|
-| BAR | 13,099 / 4,753 | 21,261 / 11,038 | 15,796 / 10,285 | 17,416 / 12,626 | 16,334 / 11,554 |
-| TINE | 10,222 / 4,500 | 16,272 / 8,678 | 13,029 / 9,849 | 13,940 / 11,658 | 12,857 / 10,578 |
-| STRING | 9,603 / 4,102 | 15,396 / 7,954 | 12,438 / 10,266 | 12,092 / 12,765 | 11,010 / 11,683 |
-| TUBE | 9,609 / 4,102 | 15,402 / 7,986 | 12,442 / 10,266 | 11,995 / 10,712 | 10,912 / 9,629 |
-| MODAL | 16,147 / 5,810 | 22,494 / 10,245 | 19,421 / 12,304 | 21,533 / 14,898 | 20,447 / 13,822 |
-| COUPLED | 26,060 / 16,304 | 32,587 / 20,916 | 26,788 / 18,010 | 28,421 / 20,350 | 27,337 / 19,275 |
+| BAR | 14,043 / 4,823 | 25,435 / 15,621 | 17,565 / 13,588 | 19,809 / 15,178 | 18,175 / 13,556 |
+| TINE | 10,914 / 4,687 | 19,560 / 12,751 | 14,462 / 13,197 | 15,918 / 14,216 | 14,285 / 12,588 |
+| STRING | 12,827 / 6,393 | 21,142 / 15,446 | 18,756 / 18,094 | 19,007 / 20,261 | 17,374 / 18,629 |
+| TUBE | 10,719 / 4,447 | 19,054 / 13,552 | 14,306 / 13,803 | 14,301 / 13,493 | 12,700 / 11,893 |
+| MODAL | 17,052 / 5,771 | 26,082 / 14,055 | 21,292 / 15,588 | 24,055 / 17,442 | 22,414 / 15,822 |
+| COUPLED | 29,334 / 19,134 | 38,607 / 25,923 | 30,148 / 22,624 | 32,327 / 24,234 | 30,690 / 22,600 |
 
-FASCIA 1's bell on the same model of memory: 102,884 (docs/dsp-cost.md). Against the targets: every strike is under 40,000
-and all but COUPLED with every colour on under 30,000; held, BOW on BAR, STRING and MODAL, BLOW and FDBK on MODAL, and
-COUPLED always are over 12,000. **The code is over too:** 3,526 instructions, about 21 KB of the 18 KB planned.
+Not in these: the copy of the voice's state between L2 and L1 each block (roughly 1,000 to 2,000), and instruction fetches
+from L2. FASCIA 1's bell on the same model of memory, whole: 102,884 (docs/dsp-cost.md). Against the targets: every note-on
+is under 40,000 and most under 30,000. Held, a struck note is under 7,000 (COUPLED 19,000), but BOW, BLOW and FDBK are over
+12,000 on every body but a blown TUBE. (`bench.Dsp.cycles`, the run mode's own estimate, is up to a third too low: it does
+not count every instruction the text runs. Compare changes with it; quote the emulator.)
+
+Code: 3,231 instructions, **15,086 bytes** assembled, inside the 18 KB planned.
 
 Tried and declined: the return path of FDBK and COUPLED one block long (0.67 ms), so that both could use the block kernels.
 The feedback then settles on a partial two octaves up, or flat of the note (BAR at note 60: 4.0 f0; at note 40: 0.95 f0).

@@ -48,11 +48,12 @@ class Count(FP_.FProg):
 class Dsp:
     """one voice; params as live.Voice's"""
 
-    def __init__(self, params: dict, note: float, vel: float = 0.8, seed: int = 1):
+    def __init__(self, params: dict, note: float, vel: float = 0.8, seed: int = 1, strike: bool = True):
         self.L = P.Layout(AT, TABLES, SIN)
         data = P.tables_bytes()
         base = {TABLES + 4 * j: struct.unpack_from("<I", data, 4 * j)[0] for j in range(len(data) // 4)}
         base.update({SIN + 4 * j: bits(float(x)) for j, x in enumerate(L1.SIN_T)})
+        self.base = base
         self.mem = Meter(lambda a: base.get(a, 0x7FC00000))              # anything never written reads as NaN
         p = dict(LV.DEFAULTS)
         p.update(params)
@@ -68,6 +69,8 @@ class Dsp:
         put(C["vel"], bits(float(F(vel))))
         put(C["rng"], L1.XS(seed).s)
         put(C["line"], LINES)
+        if not strike:
+            return
         self.strike_cost = self._run(P.V2.strike)
         self.strike_cycles = self.last
         self.costs, self.cycles = [], []
