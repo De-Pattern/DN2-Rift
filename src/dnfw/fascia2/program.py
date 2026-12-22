@@ -1348,10 +1348,6 @@ class V2(FP_.Gen):
                 self.set(y, y + (((q("CLIK") * c("vel")) * c("nz")) * (k(1.0) - fi(i("tt")) * k(1.0 / 96.0))) * k(0.5))
             self.icmp(i("tt"), "LT", 96, on)
 
-        def trem():
-            self.set(y, y * (k(1.0) - (k(0.5) * q("TREM")) * (k(0.5) + k(0.5) * sin_t(c("trem_ph")))))
-            self.set(c("trem_ph"), frac(c("trem_ph") + k(5.5 / M.RATE)))
-
         def gate_open():
             self.cmp(c("amp"), "LT", k(1.0), lambda: self.set(c("amp"), mn(k(1.0), c("amp") + c("atk"))))
 
@@ -1390,8 +1386,8 @@ class V2(FP_.Gen):
             i("body"), "EQ", TINE, lambda: (self.pickup_sums(), self.rt("f2_dc", self.dc_sums)), self.clamp_sums))
         self.cmp(q("BUZZ"), "GT", z, self.buzz_sums)
         self.cmp(q("CLIK"), "GT", z, lambda: self.icmp(i("t"), "LT", 96, lambda: each(timed(click))))
-        self.cmp(q("TREM"), "GT", z, lambda: self.icmp(i("body"), "EQ", BAR, lambda: each(trem)))
-        self.cmp(q("FOLD"), "GT", z, lambda: each(lambda: self.set(y, sin_t(frac(y * c("fold_s"))))))
+        self.cmp(q("TREM"), "GT", z, lambda: self.icmp(i("body"), "EQ", BAR, self.trem_sums))
+        self.cmp(q("FOLD"), "GT", z, self.fold_sums)
 
         # the peak follower feeds the LPG alone, but runs on so that LPG turned up mid-note finds it
         self.cmp(q("LPG"), "GT", z, self.lpg_sums, self.follow_sums)
@@ -1572,6 +1568,76 @@ class V2(FP_.Gen):
         self._pass(one)
         p.st(C["lpg"], 1)
         p.st(C["peak"], 3)
+
+    def _sine(self, d: int) -> None:
+        """F[d] = sin_t(F15), F15 a phase in turns (the leaf tab, inline). In: F2 = 256, F3 = SIN_TOP, R4 = it as an int, R5 = 0,
+        R8 = the table. The index is clamped as an int too: whatever F15 is, the read is in the table. Uses R12..R15, I4."""
+        p = self.p
+        p.fop(15, 15, "*", 2)
+        p.fop(15, 15, "MAX", 5)
+        p.fop(15, 15, "MIN", 3)
+        p.trunc(14, 15)
+        p.iop(14, 14, "MAX", 5)
+        p.iop(14, 14, "MIN", 4)
+        p.float_(13, 14, 5)
+        p.fop(15, 15, "-", 13)
+        p.lsh(14, 14, 2)
+        p.iop(14, 8, "+", 14)
+        p.seti(4, 14)
+        p.ldi(13, 0, 4)
+        p.ldi(12, 1, 4)
+        p.fop(12, 12, "-", 13)
+        p.fop(12, 15, "*", 12)
+        p.fop(d, 13, "+", 12)
+
+    def _sine_consts(self) -> None:
+        p = self.p
+        p.fconst(2, 256.0)
+        p.fconst(3, FP_.kf("SIN_TOP"))
+        p.iconst(4, int(FP_.kf("SIN_TOP")))
+        p.iconst(5, 0)
+        p.iconst(8, self.L.sin)
+
+    def fold_sums(self) -> None:
+        """y = sin_t(frac(y x fold_s))"""
+        p = self.p
+        p.ld(1, self.L.C["fold_s"])
+        self._sine_consts()
+
+        def one():
+            p.ldpost(0, 1)
+            p.fop(15, 0, "*", 1)
+            FP_._floor(p, 13, 14)
+            p.fop(15, 15, "-", 14)
+            self._sine(0)
+            p.stpost(2, 0)
+        self._pass(one)
+
+    def trem_sums(self) -> None:
+        """y x (1 - TREM/2 (1 + sin_t(trem_ph)) / 2); the phase goes on, in 0..1"""
+        p, C = self.p, self.L.C
+        self.set(self.c("s"), k(0.5) * self.q("TREM"))
+        p.ld(1, C["trem_ph"])
+        p.ld(9, C["s"])
+        p.fconst(6, 0.5)
+        p.fconst(7, 1.0)
+        self._sine_consts()
+
+        def one():
+            p.fpass(15, 1)
+            self._sine(12)
+            p.fop(12, 6, "*", 12)
+            p.fop(12, 6, "+", 12)
+            p.fop(12, 9, "*", 12)
+            p.fop(12, 7, "-", 12)
+            p.ldpost(0, 1)
+            p.fop(0, 0, "*", 12)
+            p.stpost(2, 0)
+            p.fconst(13, float(F(5.5 / M.RATE)))
+            p.fop(1, 1, "+", 13)
+            p.if_(1, "GE", 7, lambda: p.fop(1, 1, "-", 7))
+        self._pass(one)
+        p.st(C["trem_ph"], 1)
 
     def level_sums(self) -> None:
         """y x amp (1) x out_g, and the largest |y|"""

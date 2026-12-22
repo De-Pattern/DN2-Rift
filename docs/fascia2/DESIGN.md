@@ -280,7 +280,8 @@ A bow adds 60 (its exciter) and 16 in the kernel. MODAL's 12 modes: the kernel 1
 - Done: what cannot change within a block (driven or not, modes or a line) is asked once, and each case has its own loop (`V2.given`: the facts a
   stretch of code is reached with; run mode checks them). 500 instructions more code.
 - A block, before and after both: BAR with FDBK 7,616 -> 6,188; BAR bowed 10,048 -> 8,363; MODAL bowed 12,352 -> 9,643; STRING bowed 7,683 -> 7,235.
-- Next: the loop's own glue in registers (78 a sample struck, 73 driven), the bow (54), then the colour stages (175 with all on), now the largest part.
+- Done: the colour stages in registers, each its own pass. Instructions a sample, before and after: BUZZ 19 -> 7, TREM 44 -> 27, FOLD 37 -> 26, LPG 47 -> 20.
+- Next: the loop's own glue in registers (78 a sample struck, 73 driven), then the bow (54).
 - Not now: the kernel on both processing elements (MODE1.PEYEN). a2filters/dsl.py has a `simd` helper, but nothing calls it: no RIFT build has run
   it on a unit. It needs first: what stock's interrupts do with PEYEN on (saved, and off for their own code?), and the MODE1 write's latency. It would
   also change the order the modes are summed in, so the model's too.
