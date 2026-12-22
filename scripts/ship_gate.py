@@ -2212,10 +2212,12 @@ def main() -> int:
             fsl = {c: FSf.OWN_SLOTS[c][1] for c in FSf.CONTROLS}
             frep = FSf.rep_word
             ft = FSf.TYPE
-            cases += [("FASCIA's TYPA, FUNC right: the next choice in one click",
-                       (ft, fsl["TYPA"], frep("TYPA", 0), 1, 1, True, 0x0000), frep("TYPA", 1)),
-                      ("FASCIA's BODB, FUNC left: back one choice in one click",
-                       (ft, fsl["BODB"], frep("BODB", 9), 1, -1, True, 0x7F00), frep("BODB", 8)),
+            fc0, fc1 = ("TYPA", "BODB") if "TYPA" in fsl else ("EXCT", "BODY")      # (FASCIA 1's, FASCIA 2's)
+            fn1 = len(FSf.CHOICES[fc1])
+            cases += [(f"FASCIA's {fc0}, FUNC right: the next choice in one click",
+                       (ft, fsl[fc0], frep(fc0, 0), 1, 1, True, 0x0000), frep(fc0, 1)),
+                      (f"FASCIA's {fc1}, FUNC left: back one choice in one click",
+                       (ft, fsl[fc1], frep(fc1, fn1 - 1), 1, -1, True, 0x7F00), frep(fc1, fn1 - 2)),
                       ("FASCIA's HARD (a knob), FUNC: it stays put", (ft, fsl["HARD"], 0x5000, 1, 1, True, 0x7F00), 0x5000),
                       ("FASCIA's DUST (FM Tone's record), FUNC: it stays put",
                        (ft, fsl["DUST"], 0x2000, 1, 1, True, 0x4000), 0x2000),
@@ -2224,7 +2226,8 @@ def main() -> int:
                       # TUNE is the tuneknob step (emu_tune_knob.py)
                       ("FASCIA's TUNE, FUNC right: stock's value kept", (ft, fsl["TUNE"], 0x4000, 1, 1, True, 0x4100), 0x4100),
                       ("FASCIA's TUNE, FUNC left: stock's value kept", (ft, fsl["TUNE"], 0x4080, 1, -1, True, 0x3F80), 0x3F80),
-                      ("FASCIA's TUNE without FUNC: a fine value kept", (ft, fsl["TUNE"], 0x4000, 0, 1, True, 0x4013), 0x4013),
+                      ("FASCIA's TUNE without FUNC: a fine value kept", (ft, fsl["TUNE"], 0x4000, 0, 1, True, 0x4013), 0x4013)]
+            cases += [] if "SHIFT" not in fsl else [          # (FASCIA 2's one centre-zero knob is TUNE)
                       # RIFT v0.4 (owner): a centre-zero knob (GEOM, SHIFT): toward the middle lands on
                       # 0 (64), from it or past it on the end that way
                       ("FASCIA's GEOM, FUNC right from 30: the middle (64)", (ft, fsl["GEOM"], 0x1E00, 1, 1, True, 0x1F00), 0x4000),
