@@ -686,3 +686,19 @@ def test_dsp_id_in_the_image():
         x = (x + w) & 0xFFFFFFFF
         y = (y + x) & 0xFFFFFFFF
     assert (x, y) == dsp.dsp_id_sums()
+
+
+def test_every_gate_step_is_one_the_runner_runs():
+    """2026-12-22 (DN2 mk2's warning: its `frame` step was asked for beside another, never ran, and the part passed): every step the gate asks the
+    SHARC runner for has its place in the runner's own source, so a part of several cannot drop one without a word"""
+    import pathlib
+    import re
+    import sys
+    root = pathlib.Path(__file__).resolve().parent.parent
+    sys.path.insert(0, str(root / "scripts"))
+    import gate_sharc as GS
+    src = (root / "scripts/sharc_waverider_m5.py").read_text(encoding="utf-8")
+    runs = set(re.findall(r'"(\w+)" in steps', src)) | set(re.findall(r'\(\(?"(\w+)", "', src))
+    asked = {s for p in GS.parts() for s in p}
+    assert len(asked) > 60 and not asked - runs, sorted(asked - runs)
+    assert "no_such_step" not in runs
