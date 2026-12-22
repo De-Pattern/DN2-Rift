@@ -128,7 +128,7 @@ def md_midnote_measure(names=None, blocks: int = 40, at: int = 4) -> dict[str, s
 
 # v0.45: FASCIA (type 18, dnfw.fascia.machines): every continuous control slides (its DSP reads
 # them once a block, coefficients included); its five choices step, never slide
-from .fascia import machines as _fsc        # noqa: E402
+from .fascia.current import machines as _fsc        # noqa: E402
 FASCIA_TYPE = _fsc.TYPE
 FASCIA_SLIDE = tuple(_fsc.OWN_SLOTS[c][1] for c in _fsc.CONTROLS if not _fsc.is_choice(c))
 FASCIA_STEP = tuple(_fsc.OWN_SLOTS[c][1] for c in _fsc.CONTROLS if _fsc.is_choice(c))

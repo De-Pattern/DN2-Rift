@@ -43,3 +43,19 @@ def test_an_old_default_track_is_heard():
              MATL=M2.option("MATL", q["MATL"]))
     y = L.Voice(p, 60.0, 0.8).render(0.2)
     assert np.isfinite(y).all() and np.abs(y).max() > 0.05, np.abs(y).max()
+
+
+def test_the_defaults_and_names():
+    assert set(M2.DEFAULTS) == set(M2.LONG_NAMES) == set(M2.CONTROLS)
+    for c, v in M.DEFAULTS.items():
+        got = M2.DEFAULTS[c]
+        want = {"EXCT": M.EXCITERS, "BODY": M.BODIES, "MATL": M.MATERIALS}.get(c)
+        assert (M2.CHOICES[c][M2.option(c, got)] == want[v]) if want else got == v, c
+    assert all(len(M2.BOX.get(n, n)) <= 4 and len(n) <= 7 for o in M2.CHOICES.values() for n in o)
+    assert len({M2.BOX.get(n, n) for n in M2.CHOICES["EXCT"]}) == 6 == len({M2.BOX.get(n, n) for n in M2.CHOICES["BODY"]})
+
+
+def test_the_c_header_has_its_thirty_and_the_shared_records():
+    h = M2.c_header()
+    assert "#define FSC_N 30\n" in h and f"#define FSC_SHARED_N {len(FM.SHARED_RECORDS)}\n" in h
+    assert not set(M2.UNUSED_RECORDS) & {v[0] for v in M2.SLOTS.values()} and {246, 250} <= set(M2.UNUSED_RECORDS)

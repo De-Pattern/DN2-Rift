@@ -27,6 +27,8 @@ FM Tone's 235..237 are not used: their modulation mask is 0 (no LFO destination)
 
 from __future__ import annotations
 
+import sys
+
 TYPE = 18                                 # the next free machine type (PERC 5, MnM 6 7 14..16, samples 8..13, BOUNCE 17)
 KIND = TYPE - 4                           # is_wr's answer (dnfw.waverider.pages)
 LONG, SHORT = "Fascia", "FSC"             # MACHINE SEL's names (as "Perc"/"PRC", "Oneshot"/"ONE")
@@ -209,9 +211,14 @@ def shared_header() -> list[str]:
             f"static const unsigned short fsc_shared[FSC_SHARED_N] = {{{', '.join(map(str, SHARED_RECORDS))}}};"]
 
 
-def c_header() -> str:
+def c_header(m=None) -> str:
     """the tables csrc/ reads (wr_gen.h): the pages, the records, their ranges, choices,
-    names and defaults, in page order"""
+    names and defaults, in page order. M: another module with this one's names (dnfw.fascia2.machines)"""
+    if m is None:
+        m = sys.modules[__name__]
+    CONTROLS, OWN_SLOTS, CHOICES, BOX, PAGES, BIPOLAR, NO_LFO = (
+        m.CONTROLS, m.OWN_SLOTS, m.CHOICES, m.BOX, m.PAGES, m.BIPOLAR, m.NO_LFO)
+    is_choice = m.is_choice
     q = chr(34)
     rows = [OWN_SLOTS[c] for c in CONTROLS]
     names: list[str] = []
@@ -224,7 +231,7 @@ def c_header() -> str:
             boxes += [BOX.get(n, n) for n in CHOICES[c]]
     if any(len(b) > 4 for b in boxes) or any(len(n) > 7 for n in names):
         raise ValueError("a FASCIA option's name is too long for its box or the header")
-    dw = default_words()
+    dw = m.default_words()
 
     def arr(xs):
         return ", ".join(str(x) for x in xs)
@@ -246,6 +253,6 @@ def c_header() -> str:
         f"static const unsigned short fsc_default[FSC_N] = {{{arr(dw[c] for c in CONTROLS)}}};",
         f"#define FSC_NOLFO_N {len(NO_LFO)}",
         *shared_header(),
-        f"static const unsigned short fsc_nolfo[FSC_NOLFO_N] = {{{arr(SLOTS[c][0] for c in NO_LFO)}}};",
+        f"static const unsigned short fsc_nolfo[FSC_NOLFO_N] = {{{arr(OWN_SLOTS[c][0] for c in NO_LFO)}}};",
         "",
     ])

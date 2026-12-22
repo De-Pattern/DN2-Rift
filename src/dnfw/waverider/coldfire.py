@@ -49,7 +49,7 @@ from ..mnm import machines as _mnm           # noqa: E402
 # PERC; the Monomachine's machines (docs/mnm.md: 6, 7, then 14.. after the sample machines);
 # the Digitakt II's sample machines (docs/sampler.md, 8..13): all WaveTone clones
 from ..sampler import machines as _smpm         # noqa: E402
-from ..fascia import machines as _fsc           # noqa: E402  (v0.45: FASCIA, type 18)
+from ..fascia.current import machines as _fsc           # noqa: E402  (v0.45: FASCIA, type 18)
 from ..organ import machines as _org            # noqa: E402  (RIFT: ORGAN, type 19)
 from ..silt import machines as _slt             # noqa: E402  (RIFT: SILT, type 20)
 from ..ligature import machines as _lig         # noqa: E402  (RIFT: LIGATURE, type 21)

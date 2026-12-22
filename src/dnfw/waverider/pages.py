@@ -61,7 +61,7 @@ SOUND_BASE, SOUND_STRIDE, SOUND_TYPE = 52, 1163, 0xDE
 NEW_TYPE, CLONE = 5, 1
 from ..mnm import machines as _mnm_types
 from ..sampler import machines as _smp
-from ..fascia import machines as _fsc     # v0.45: FASCIA, type 18 (kind 14)
+from ..fascia.current import machines as _fsc     # v0.45: FASCIA, type 18 (kind 14)
 from ..organ import machines as _org      # RIFT: ORGAN, type 19 (kind 15)
 from ..silt import machines as _slt       # RIFT: SILT, type 20 (kind 16)
 from ..ligature import machines as _lig   # RIFT: LIGATURE, type 21 (kind 17)

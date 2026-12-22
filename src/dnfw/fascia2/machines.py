@@ -1,5 +1,5 @@
 """FASCIA 2 on the ColdFire: its pages, its option orders and the stock records its thirty controls ride (DESIGN.md 6, 7).
-No numpy: the build will import this. Not wired into the build yet (2026-12-21).
+No numpy: the build imports this (fascia.current), with fascia.machines.FASCIA_V1 False. The names are fascia.machines'.
 
 A project saved with FASCIA 1 is read as it stands: nothing converts it. So the records and the option orders are chosen for
 what an old track's words then mean. A control both have keeps its record. EXCT rides TYPA with the options in the order
@@ -8,9 +8,11 @@ value: LEV on SHIFT (64 unless it was turned), SPED on BODB (96), REL on SIDE (4
 """
 from __future__ import annotations
 
+import sys
+
 from ..fascia import machines as FM
 
-TYPE = 18                                  # FASCIA's own
+TYPE, KIND, LISTED = FM.TYPE, FM.KIND, FM.LISTED        # FASCIA's own
 LONG, SHORT = FM.LONG, FM.SHORT
 PAGES = {
     "SYN1 EXCITE": ("EXCT", "HARD", "VEL", "PRES", "SPED", "AIR", "DUST", "CLIK"),
@@ -27,6 +29,8 @@ NEW = {"EXCT": "TYPA", "BODY": "BODA", "VEL": "MIX", "PRES": "TYPB", "SPED": "BO
        "SPRD": "FORM", "REL": "SIDE", "LEV": "SHIFT"}            # a new control -> the FASCIA 1 control whose record it takes
 RIDES = {c: NEW.get(c, c) for c in CONTROLS}
 SLOTS = {c: FM.SLOTS["STUNE" if c == "TUNE" else RIDES[c]] for c in CONTROLS}
+OWN_SLOTS = SLOTS
+FM_SLOT_FIRST, FM_SLOT_LAST, FM_OWNED = FM.FM_SLOT_FIRST, FM.FM_SLOT_LAST, FM.FM_OWNED
 FREE = tuple(c for c in FM.CONTROLS if c not in RIDES.values())      # FASCIA 1's records nothing rides: CTYP, XMOD
 
 
@@ -39,3 +43,48 @@ def knob_of(c: str, name: str) -> int:
     """the middle of an option's span"""
     ks = [k for k in range(128) if CHOICES[c][option(c, k)] == name]
     return (ks[0] + ks[-1]) // 2
+
+
+is_choice = CHOICES.__contains__
+# as the DSP and the page read them: 0..127, a choice's the middle of its span (fascia2.model.DEFAULTS, held equal by the test)
+DEFAULTS = {"EXCT": knob_of("EXCT", "MALLET"), "HARD": 70, "VEL": 64, "PRES": 64, "SPED": 64, "AIR": 20, "DUST": 0, "CLIK": 0,
+            "BODY": knob_of("BODY", "BAR"), "TUNE": 64, "GEOM": 40, "MATL": knob_of("MATL", "MEMB"), "MORPH": 0, "POS": 30,
+            "DAMP": 60, "DEC": 80, "COUP": 0, "FDBK": 0, "BUZZ": 0, "BEND": 0, "TREM": 0, "WATR": 0, "SPRD": 64, "VARY": 0,
+            "FOLD": 0, "LPG": 0, "CHAR": 20, "ATK": 0, "REL": 40, "LEV": 100}
+PAGE_TITLES = tuple(PAGES)
+PAGE_SUBTITLES = tuple(f"{LONG} {t.split(' ', 1)[1].capitalize()}" for t in PAGES)
+BIPOLAR = ("TUNE",)
+BOX = {"MALLET": "MALT", "HAMMER": "HAMR", "PLUCK": "PLCK", "MODAL": "MODL", "COUPLED": "COUP", "STRING": "STRG",
+       "PLATE": "PLAT", "CHIME": "CHIM", "GLASS": "GLAS"}
+LONG_NAMES = {"EXCT": "Exciter", "HARD": "Hardness", "VEL": "Velocity to Hard", "PRES": "Pressure", "SPED": "Bow Speed",
+              "AIR": "Air", "DUST": "Dust", "CLIK": "Click", "BODY": "Body", "TUNE": "Tune", "GEOM": "Geometry",
+              "MATL": "Material", "MORPH": "Morph", "POS": "Position", "DAMP": "Damping", "DEC": "Decay",
+              "COUP": "Coupling", "FDBK": "Feedback", "BUZZ": "Buzz", "BEND": "Bend", "TREM": "Tremolo", "WATR": "Water",
+              "SPRD": "Spread", "VARY": "Variation", "FOLD": "Fold", "LPG": "Low Pass Gate", "CHAR": "Character",
+              "ATK": "Attack", "REL": "Release", "LEV": "Level"}
+NO_LFO = tuple(c for c in CONTROLS if RIDES[c] in FM.NO_LFO)
+CC = {c: FM.CC[RIDES[c]] for c in CONTROLS if RIDES[c] in FM.CC}
+UNUSED_RECORDS = tuple(sorted(({v[0] for v in FM.OWN_SLOTS.values()} | set(FM.UNUSED_RECORDS)) - {v[0] for v in SLOTS.values()}))
+
+
+def knob(c: str, word: int) -> int:
+    return FM.knob("STUNE" if c == "TUNE" else RIDES[c], word)
+
+
+def word_of(c: str, k: int) -> int:
+    if c == "TUNE":
+        return FM.TUNE_ZERO + 96 * (min(max(int(k), 0), 127) - 64)
+    return FM.word_of(RIDES[c], k)
+
+
+def rep_word(c: str, o: int) -> int:
+    ks = [k for k in range(128) if option(c, k) == o]
+    return word_of(c, (ks[0] + ks[-1]) // 2)
+
+
+def default_words() -> dict[str, int]:
+    return {c: word_of(c, DEFAULTS[c]) for c in CONTROLS}
+
+
+def c_header() -> str:
+    return FM.c_header(sys.modules[__name__])
