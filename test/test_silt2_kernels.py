@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from dnfw.perc.dsl import Mem, Prog, bits
+from dnfw.perc.dsl import Mem, Prog, bits, flt
 from dnfw.silt2 import live as V
 from dnfw.silt2 import model as M
 from dnfw.silt2 import program as SP
@@ -41,6 +41,8 @@ def test_a_players_line_is_the_models(rub, freq):
         s = [F(v) for v in rng.uniform(-1, 1, M.SUB)]
         words = dict(d=q.d, dd=q.dd, c=q.c, g=q.g, dx=q.dx, dy=q.dy, lp=q.lp, bow=q.bow, **bow)
         for k, i in SP.Q_.items():
+            if k not in words and k not in ('w', 'n', 'base', 'db', 'on', 'left'):
+                continue
             v = {"w": q.w, "n": M.PLINE, "base": LINE, "db": 0, "on": 0, "left": 0}.get(k)
             mem.put(WORDS + 4 * i, v if v is not None else bits(float(words[k])))
         for j in range(M.SUB):
@@ -114,3 +116,53 @@ def test_the_voices_end_is_the_models(bod, wet):
             assert mem.get(WORDS + 4 * SP.O_[k]) == bits(float(v)), (b, k)
         n += p.n
     print(f"the voice's end, body {float(bod) > 0}, FORM {float(wet) > 0}: {n / 300:.0f} instructions a block")
+
+
+@pytest.mark.parametrize("mat,rub,nap,freq", [("FIBER", True, 0, 49.0), ("FIBER", True, 1, 700.0), ("SKIN", True, 2, 60.0), ("SKIN", False, 2, 900.0),
+                                              ("FLUID", True, 2, 220.0), ("FLUID", False, 2, 220.0)])
+def test_the_primarys_line_is_the_models(mat, rub, nap, freq):
+    rng = np.random.default_rng(19)
+    A, L, mem = V.Dsp, M.Line(M.LINE, V.Dsp.flq), Mem()
+    U = 0x8000
+    L.c, L.g, L.k, L.nap, L.drain = F(0.7), F(0.99), F(-0.4), nap, mat != "FIBER"
+    for i in range(-1, M.LINE):
+        mem.put(LINE + 4 * i, 0)
+    w = dict(tq=F(0.17), att=F(0.0036), slope=F(3.1), offset=F(0.75), scn=F(0.02), touch=F(60.0), rough=F(0.3), nl=F(1.7), nli=F(0.61),
+             force=F(3.1))
+    n = 0
+    for b in range(400):
+        d = F(min(M.FS / freq, M.LINE - 4.0) * (1.0 + 0.01 * np.sin(b / 9)))
+        L.length(d)
+        quiet = 150 <= b < 380
+        if b == 150:
+            w["tq"], L.g = F(0.0), F(0.3)
+        u, z, g = ([F(0.0) if quiet else F(v) for v in rng.uniform(-a, a, M.SUB)] for a in (0.3, 1.0, 1.4))
+        tap = max(1, int(d * (0.2 if b % 2 else 0.95)))        # (0.95: the bow writes what the next samples read)
+        words = dict(d=L.d, dd=L.dd, c=L.c, g=L.g, dx=L.dx, dy=L.dy, lp=L.lp, bow=L.bow, k=L.k, x0=L.ap[0], y0=L.ap[1], x1=L.ap[2],
+                     y1=L.ap[3], **w)
+        for k, v in words.items():
+            mem.put(WORDS + 4 * SP.Q_[k], bits(float(v)))
+        for k, v in dict(w=L.w, n=M.LINE, base=LINE, tap=tap).items():
+            mem.put(WORDS + 4 * SP.Q_[k], v)
+        for at, xs in ((SP.U_, u), (SP.Z_, z), (SP.G_, g)):
+            for j in range(M.SUB):
+                mem.put(U + 4 * (at + j), bits(float(xs[j])))
+        p = Count("run", mem=mem)
+        for ireg, a in ((1, U), (3, WORDS)):
+            p.iconst(0, a)
+            p.seti(ireg, 0)
+        y, x = [F(0.0)] * M.SUB, [F(0.0)] * M.SUB
+        if mat == "FIBER":
+            SP.string(p, nap)
+            M.string(A, L, u, z, g, y, x, tap, *(w[k] for k in ("tq", "att", "slope", "offset", "scn", "touch", "rough")))
+        else:
+            SP.elastic(p, mat == "SKIN", rub)
+            M.elastic(A, L, u, z, y, x, tuple(w[k] for k in ("tq", "att", "slope", "offset", "scn", "force")) if rub else None,
+                      (w["nl"], w["nli"]) if mat == "SKIN" else None)
+        for at, xs in ((SP.Y_, y), (SP.X_, x)):
+            assert [flt(mem.get(U + 4 * (at + j))) for j in range(M.SUB)] == [float(v) for v in xs], (b, at)
+        for k, v in dict(d=L.d, lp=L.lp, dx=L.dx, dy=L.dy, x0=L.ap[0], y0=L.ap[1], x1=L.ap[2], y1=L.ap[3], bow=L.bow).items():
+            assert flt(mem.get(WORDS + 4 * SP.Q_[k])) == float(v), (b, k)
+        assert [flt(mem.get(LINE + 4 * j)) for j in range(M.LINE)] == [float(v) for v in L.b], b
+        n += p.n
+    print(f"{mat} rub={rub} nap={nap}: {n / 400:.0f} instructions a block")

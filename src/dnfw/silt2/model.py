@@ -201,7 +201,7 @@ def string(A, L, U, Z, G, Y, X, tap, tq, att, slope, offset, scn, touch, rough):
         y *= y
         q = A.recip2(max(y, 1.0)) * (1.0 + rough * Z[i])
         nv = (dv * min(q, 1.0) + G[i] * scn * (1.0 - q)) * on + U[i]
-        b[r] = clip(b[r] - nv, -2.0, 2.0)
+        b[r] = A.flq(clip(b[r] - nv, -2.0, 2.0))
         L.write(v + nv)
         Y[i], X[i] = -L.a, nv
 

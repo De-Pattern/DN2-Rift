@@ -8,7 +8,8 @@ BLOCK = M.SUB
 FLQ = float(L2.FLQ)
 
 # a player's line, the words at I3. BASE: its first sample; the word before it holds its last (a read there needs no wrap)
-Q_WORDS = ("d", "dd", "w", "n", "base", "c", "g", "dx", "dy", "lp", "bow", "tq", "att", "slope", "offset", "scn", "touch", "db", "on", "left")
+Q_WORDS = ("d", "dd", "w", "n", "base", "c", "g", "dx", "dy", "lp", "bow", "tq", "att", "slope", "offset", "scn", "touch", "db", "on", "left",
+           "k", "x0", "y0", "x1", "y1", "tap", "rough", "nl", "nli", "force")
 Q_ = {n: i for i, n in enumerate(Q_WORDS)}
 ABS = 0x7FFFFFFF
 
@@ -294,3 +295,290 @@ def ceiling(p) -> None:
     p.sti(O_["amp"], 3, 0)
     p.sti(O_["pk"], 3, 8)
     p.sti(O_["ex"], 3, 9)
+
+
+def _ld(p, r, w):
+    p.ldi(r, Q_[w], 3)
+
+
+def _st(p, w, r):
+    p.sti(Q_[w], 3, r)
+
+
+def _bow(p, touch: bool) -> None:
+    """the bow's step over the block, and (TOUCH) how far it lies on: DB, ON. Uses R12 to R14"""
+    _ld(p, 12, "bow")
+    _ld(p, 13, "tq")
+    p.fop(13, 13, "-", 12)
+    _ld(p, 14, "att")
+    p.fop(13, 13, "*", 14)
+    _st(p, "db", 13)
+    if touch:
+        p.iconst(13, ABS)
+        p.iop(12, 12, "AND", 13)
+        _ld(p, 13, "touch")
+        p.fop(12, 12, "*", 13)
+        p.fconst(13, 1.0)
+        p.fop(12, 12, "MIN", 13)
+        _st(p, "on", 12)
+
+
+def _round(p, nap: int, tapped: bool = False) -> None:
+    """model.Line.read, no drain: F14 = the line (a), F13 = through the loss, the gain and NAP all-passes (v). Uses R12, R15, I2. TAPPED:
+    the line is written part-way along too, so the copy of its last word before the first may be old: both reads wrap"""
+    p.fop(7, 7, "+", 2)
+    p.trunc(12, 7)
+    p.iop(13, 8, "-", 12)
+    if tapped:
+        p.iop(14, 13, "-", 11)
+        p.iop(14, 14, "AND", 9)
+        p.lsh(14, 14, 2)
+    p.iop(13, 13, "AND", 9)
+    p.lsh(13, 13, 2)
+    _ld(p, 15, "base")
+    p.iop(13, 13, "+", 15)
+    if tapped:
+        p.iop(14, 14, "+", 15)
+        p.seti(2, 14)
+        p.ldi(14, 0, 2)
+    p.seti(2, 13)
+    p.iconst(15, 0)
+    p.float_(12, 12, 15)
+    p.fop(12, 7, "-", 12)
+    if not tapped:
+        p.ldi(14, -1, 2)
+    p.ldi(13, 0, 2)
+    p.fop(14, 14, "-", 13)
+    p.fop(14, 14, "*", 12)
+    p.fop(14, 13, "+", 14)
+    p.fop(13, 14, "-", 4)
+    p.fop(13, 13, "*", 0)
+    p.fop(4, 4, "+", 13)
+    _flq(p, 4, 3)
+    p.fop(13, 4, "*", 1)
+    for j in range(nap):
+        _ld(p, 12, f"y{j}")
+        p.fop(12, 13, "-", 12)
+        _ld(p, 15, "k")
+        p.fop(12, 15, "*", 12)
+        _ld(p, 15, f"x{j}")
+        p.fop(12, 12, "+", 15)
+        _st(p, f"x{j}", 13)
+        _st(p, f"y{j}", 12)
+        p.fpass(13, 12)
+
+
+def _grip(p, y: int, r: int, t: int) -> None:
+    """Fr = the friction at the slip |Fy|: 1 / max(1, (|y| slope + offset)^4). Uses R12; moves Fy"""
+    p.iconst(12, ABS)
+    p.iop(y, y, "AND", 12)
+    _ld(p, 12, "slope")
+    p.fop(y, y, "*", 12)
+    _ld(p, 12, "offset")
+    p.fop(y, y, "+", 12)
+    p.fop(y, y, "*", y)
+    p.fop(y, y, "*", y)
+    p.fconst(12, 1.0)
+    p.fop(y, y, "MAX", 12)
+    p.iconst(12, 0x7EF311C7)
+    p.iop(r, 12, "-", y)
+    p.fconst(12, 2.0)
+    for _ in range(2):
+        p.fop(t, y, "*", r)
+        p.fop(t, 12, "-", t)
+        p.fop(r, r, "*", t)
+
+
+def _limit(p, r: int) -> None:
+    """to +-2, flushed: a line's write. Uses R12"""
+    p.fconst(12, 2.0)
+    p.fop(r, r, "MIN", 12)
+    p.fconst(12, -2.0)
+    p.fop(r, r, "MAX", 12)
+    _flq(p, r, 3)
+
+
+def _runs(p, one) -> None:
+    """ONE a sample over the block, in runs that stop at the line's end: R8 the write place, I4 its word, R9 the line's mask, R10, R11"""
+    p.iconst(12, BLOCK)
+    _st(p, "left", 12)
+    top = p.label("line")
+    p.place(top)
+    while True:
+        _ld(p, 9, "n")
+        p.iop(12, 9, "-", 8)
+        _ld(p, 13, "left")
+        p.iop(10, 12, "MIN", 13)
+        p.iop(13, 13, "-", 10)
+        _st(p, "left", 13)
+        p.iconst(12, 1)
+        p.iop(9, 9, "-", 12)
+        p.lsh(13, 8, 2)
+        _ld(p, 12, "base")
+        p.iop(13, 13, "+", 12)
+        p.seti(4, 13)
+        p.loop_par(10, None, one, one=11)
+        _ld(p, 14, "base")
+        p.seti(2, 14)
+        p.lsh(13, 9, 2)
+        p.iop(14, 14, "+", 13)
+        p.seti(4, 14)
+        p.ldi(15, 0, 4)
+        p.sti(-1, 2, 15)                                    # the last word before the first too
+        p.iop(12, 9, "+", 11)
+
+        def round_():
+            p.iconst(8, 0)
+        p.if_(8, "GE", 12, round_, kind="i")
+        _ld(p, 12, "left")
+        p.ipass(12, 12)
+        if not p.run:
+            p.jump("GT", top)
+            return
+        if p.r[12] == 0:
+            return
+
+
+def _line_in(p) -> None:
+    p.fconst(3, FLQ)
+    for reg, w in ((0, "c"), (1, "g"), (2, "dd"), (4, "lp"), (7, "d"), (8, "w")):
+        _ld(p, reg, w)
+
+
+def _line_out(p) -> None:
+    for reg, w in ((4, "lp"), (7, "d"), (8, "w")):
+        _st(p, w, reg)
+
+
+# the blocks at I1: the drive U, the noise Z, the scratch G (FIBER), the sound Y, the excitation X
+U_, Z_, G_, Y_, X_ = (j * BLOCK for j in range(5))
+
+
+def string(p, nap: int) -> None:
+    """model.string: FIBER's line, bowed part-way along"""
+    _line_in(p)
+    _bow(p, True)
+
+    def one():
+        _round(p, nap, True)
+        p.fconst(12, 0.0)
+        p.fop(14, 12, "-", 14)
+        p.sti(Y_, 1, 14)                                    # -a
+        p.fpass(6, 13)                                      # v
+        _ld(p, 12, "tap")
+        p.iop(13, 8, "-", 12)
+        p.iop(13, 13, "AND", 9)
+        p.lsh(13, 13, 2)
+        _ld(p, 15, "base")
+        p.iop(13, 13, "+", 15)
+        p.seti(2, 13)
+        _ld(p, 12, "bow")
+        _ld(p, 13, "db")
+        p.fop(12, 12, "+", 13)
+        _st(p, "bow", 12)
+        p.fop(5, 12, "-", 6)
+        p.ldi(15, 0, 2)
+        p.fop(5, 5, "+", 15)                                # the slip
+        p.fpass(14, 5)
+        _grip(p, 14, 13, 15)
+        _ld(p, 12, "rough")
+        p.ldi(14, Z_, 1)
+        p.fop(14, 12, "*", 14)
+        p.fconst(12, 1.0)
+        p.fop(14, 12, "+", 14)
+        p.fop(13, 13, "*", 14)                              # q
+        p.fop(14, 13, "MIN", 12)
+        p.fop(15, 5, "*", 14)
+        p.fop(13, 12, "-", 13)
+        p.ldi(14, G_, 1)
+        _ld(p, 12, "scn")
+        p.fop(14, 14, "*", 12)
+        p.fop(14, 14, "*", 13)
+        p.fop(15, 15, "+", 14)
+        _ld(p, 12, "on")
+        p.fop(15, 15, "*", 12)
+        p.ldi(14, U_, 1)
+        p.fop(15, 15, "+", 14)                              # what the friction and the strike push in
+        p.sti(X_, 1, 15)
+        p.ldi(14, 0, 2)
+        p.fop(14, 14, "-", 15)
+        _limit(p, 14)
+        p.sti(0, 2, 14)
+        p.fop(15, 6, "+", 15)
+        _limit(p, 15)
+        p.stpost(4, 15)
+        p.ldpost(12, 1)                                     # (on to the next sample)
+        p.iop(8, 8, "+", 11)
+    _runs(p, one)
+    _line_out(p)
+
+
+def elastic(p, skin: bool, rub: bool) -> None:
+    """model.elastic: SKIN's line (SKIN: through its ceiling) or FLUID's"""
+    _line_in(p)
+    for w in ("dy", "x0", "y0", "x1", "y1"):
+        _ld(p, 12, w)
+        _flq(p, 12, 3)
+        _st(p, w, 12)
+    if rub:
+        _bow(p, False)
+
+    def one():
+        _round(p, 2)
+        p.sti(Y_, 1, 14)
+        _ld(p, 12, "dx")
+        _st(p, "dx", 13)
+        p.fop(13, 13, "-", 12)
+        _ld(p, 12, "dy")
+        p.fconst(14, 0.995)
+        p.fop(12, 14, "*", 12)
+        p.fop(6, 13, "+", 12)
+        _st(p, "dy", 6)
+        if skin:
+            _ld(p, 12, "nl")
+            p.fop(12, 6, "*", 12)
+            p.fconst(13, -float(L2.SOFT_TOP))
+            p.fop(12, 12, "MAX", 13)
+            p.fconst(13, float(L2.SOFT_TOP))
+            p.fop(12, 12, "MIN", 13)
+            p.fop(13, 12, "*", 12)
+            p.fconst(14, float(L2.SOFT_C[3]))
+            for x in L2.SOFT_C[2::-1]:
+                p.fop(14, 14, "*", 13)
+                p.fconst(15, float(x))
+                p.fop(14, 14, "+", 15)
+            p.fop(14, 12, "*", 14)
+            _ld(p, 12, "nli")
+            p.fop(6, 14, "*", 12)
+        if rub:
+            _ld(p, 12, "bow")
+            _ld(p, 13, "db")
+            p.fop(12, 12, "+", 13)
+            _st(p, "bow", 12)
+            p.fconst(13, 0.5)
+            p.fop(13, 13, "*", 6)
+            p.fop(5, 12, "-", 13)
+            p.fpass(14, 5)
+            _grip(p, 14, 13, 15)
+            _ld(p, 12, "force")
+            p.fop(15, 12, "*", 5)
+            p.fop(15, 15, "*", 13)
+            p.fconst(12, 1.0)
+            p.fop(13, 12, "-", 13)
+            _ld(p, 12, "scn")
+            p.ldi(14, Z_, 1)
+            p.fop(14, 12, "*", 14)
+            p.fop(14, 14, "*", 13)
+            p.fop(15, 15, "+", 14)
+            p.ldi(14, U_, 1)
+            p.fop(15, 14, "+", 15)
+        else:
+            p.ldi(15, U_, 1)
+        p.sti(X_, 1, 15)
+        p.fop(15, 6, "+", 15)
+        _limit(p, 15)
+        p.stpost(4, 15)
+        p.ldpost(12, 1)
+        p.iop(8, 8, "+", 11)
+    _runs(p, one)
+    _line_out(p)
