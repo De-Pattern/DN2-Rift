@@ -803,6 +803,8 @@ class Voice:
                     self.aval = min(1.5, self.aval + 0.5 * cohe)
                 self.aval *= avd
             elastic(A, L, U, Z, Y, X, rubs, mat == SKIN, tgo, atb, slope, offset, 0.03 * scr * reg, RUB[mat] * reg, nl, nli)
+            if i0 < self.pn + tap:                          # the strike itself, heard at once (the line gives it back a period later)
+                mix(Y, U, 0.5)
             if mat == SKIN:
                 self.s1, self.s2, top = opened(A, self.s1, self.s2, sa, sg, 0.02 * air * ab, Z, Y)
             else:

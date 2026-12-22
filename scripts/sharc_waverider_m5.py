@@ -4836,7 +4836,7 @@ def step_silt(init, sound, machines) -> dict:
         finally:
             SLV2.SEED_LVL = True
         pk0 = float(max(np.max(np.abs(w)) for w in want0[40:]))
-        ok_sh = pk_sh > 1e-3 and pk0 < 1e-4
+        ok_sh = pk_sh > 1e-3 and (pk0 < 1e-4 or not SLM.SILT_V1)      # (SILT 2 has no such seed to switch off: heard, is the check)
         res["F98: the short note heard; seed off, silent"] = {"ok": ok_sh, "dsp_peak_after_off": pk_sh,
                                                              "model_seed_off_peak": pk0}
         print(f"    silt F98 short note: {'ok' if ok_sh else 'FAIL'} (DSP peak after the note-off {pk_sh:.4g}; "
@@ -4891,11 +4891,16 @@ def step_silt(init, sound, machines) -> dict:
     v2 = SLV.SlotVoice(0, clean=clean, prev=v1)
     want.update({b: np.asarray(v2.dsp_block(seen, b == b_s, FB.note_seen(50.0), 127, False), np.float32)
                  for b in range(b_s, n_ag)})
+    if not SLM.SILT_V1:                          # SILT 2: a slot come back to begins anew, its lines cleared at the note
+        two = sl_live(lambda b: fl, {1: 50.0}, b_f, 0), sl_live(lambda b: fl, {0: 50.0}, n_ag - b_s, 0)
+        want, clean = {**dict(enumerate(two[0])), **{b_s + b: x for b, x in enumerate(two[1])}}, [1] * 16
     got = fsc_bits(rr, 0)
     ex = fsc_exact(rr)
     exact_ag = len(got) == n_ag and all(got[b] is not None and np.array_equal(np.array(got[b], np.uint32),
                                                                               want[b].view(np.uint32)) for b in want)
     at_once = bool(len(got) == n_ag and got[b_s] is not None and np.any(np.array(got[b_s], np.uint32) & 0x7FFFFFFF))
+    if not SLM.SILT_V1:                          # (a bow's first sound is a block in; a strike's is in its own: test_silt2_model)
+        at_once = any(got[b] is not None and np.any(np.array(got[b], np.uint32) & 0x7FFFFFFF) for b in range(b_s, b_s + 3))
     ok_ag = bool(rr["ok"] and ex[1:] == (0, 0) and exact_ag and at_once and clean[0] == 1)
     res["SILT -> FASCIA -> SILT on one slot"] = {"ok": ok_ag, "model_mismatch": ex[1:], "silt_exact": exact_ag,
                                                   "sounds_in_its_block": at_once}

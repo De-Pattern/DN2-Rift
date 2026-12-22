@@ -68,3 +68,11 @@ def test_every_player_keeps_its_vibrato():
         d.append([float(q.d) for q in v.pl])
     d = np.array(d)
     assert (np.ptp(d[2400:], axis=0) > 0.5 * np.ptp(d[900:1500], axis=0)).all()
+
+
+@pytest.mark.parametrize("mat", M.MATS)
+@pytest.mark.parametrize("note", (36, 60))
+def test_a_strike_is_heard_at_once(mat, note):
+    """(SKIN and FLUID were silent for the line's first period, 14 ms at note 36, until 2026-12-22)"""
+    x = M.render(M.panel(MAT=mat, GEST="LEGNO"), [(0, note, 0.9, 0.2)], 0.25)
+    assert max(map(abs, x[:144])) > 0.02 * max(map(abs, x))          # 3 ms: a string's way from the bow to the bridge
