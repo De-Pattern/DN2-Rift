@@ -110,3 +110,13 @@ not: a bowed player (2,223) must come down, by pairing its instructions, before 
 Changed in the model for the DSP, each checked against the reference sounds: the lines flush (FASCIA 2's), a player's bow moves in a line over the
 block, a strike is a parabola, a drip a decaying rotation, SKIN's strike two pulses (one a tap late), the envelopes move once a block.
 A released avalanche of grains now runs out by itself (rest 3.3 s after the key, was 7 to 8).
+
+## The whole voice on the DSP, 2026-12-22 04:30
+
+`translate.py` turns model.py's `Voice.block` into the DSP's code, and calls the kernels for its sample passes. 48 voices (every material and
+gesture, the four modes, the spreads, 90 blocks each with a release) equal live.py bit for bit, the sound and every word of state.
+
+- Worst block, instructions (not cycles): 20,474 with players (FIBER, FRACT, SWARM), 14,299 SOLO (SKIN, two strands).
+- **Code: 7,591 instructions, too many** (SILT 1 is 31,606 bytes; the target is 15,000). To cut: the kernels' variants, the notes' constants
+  worked out once at note-on instead of every block, words read relative to a register.
+- Not translated yet: note-on (`Voice.start`). Not done: the walk, the switch, the pages.

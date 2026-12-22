@@ -13,10 +13,23 @@ from ..fascia2 import program as F2P
 from ..fascia2.live import FLQ
 from . import live as V
 from . import model as M
+from . import program as SP
 
 E, Mv, Kc, Op, Fn = FP_.E, FP_.Mv, FP_.Kc, FP_.Op, FP_.Fn
 CMP = {ast.Lt: "LT", ast.LtE: "LE", ast.Gt: "GT", ast.GtE: "GE", ast.Eq: "EQ", ast.NotEq: "NE"}
 FLIP = {"LT": "GT", "LE": "GE", "GT": "LT", "GE": "LE", "EQ": "EQ", "NE": "NE"}
+
+
+# a line's attributes -> its kernels' words
+LINE_OF = {n: n for n in ("d", "dd", "w", "n", "c", "g", "k", "dx", "dy", "lp", "bow")}
+LINE_OF.update({f"ap.{j}": w for j, w in enumerate(("x0", "y0", "x1", "y1"))})
+
+
+class Block:
+    """one of the voice's blocks of SUB samples"""
+
+    def __init__(self, j: int, a: int):
+        self.j, self.a = j, a
 
 
 class Words:
@@ -24,6 +37,14 @@ class Words:
 
     def __init__(self, at: int, end: int, sin: int, rets: int):
         self.C, self.at, self.end, self.sin, self.rets = {}, at, end, sin, rets
+        self.blocks = self.reserve(7 * M.SUB)              # the voice's blocks, in Voice.blocks' order: U Z G Y X P B
+        self.line = self.reserve(len(SP.Q_WORDS))          # the primary's line, as its kernels read it
+        self.out = self.reserve(len(SP.O_WORDS))           # the voice's end
+        self.cloud = self.reserve(5)
+        for n, w in LINE_OF.items():
+            self.C["self.line." + n] = self.line + 4 * SP.Q_[w]
+        for n in ("dx", "dy", "f1", "f2", "amp"):
+            self.C["self." + n] = self.out + 4 * SP.O_[n]
         self.tables, self.tab_at = {}, at + 0x100000       # (the walk places them: tab_at)
 
     def table(self, row: tuple, isint: bool) -> int:
@@ -38,6 +59,10 @@ class Words:
         for (isint, row), a in self.tables.items():
             for j, v in enumerate(row):
                 yield a + 4 * j, v & 0xFFFFFFFF if isint else FP_.bits(v)
+
+    def reserve(self, n: int) -> int:
+        self.at += 4 * n
+        return self.at - 4 * n
 
     def word(self, name: str) -> int:
         if name not in self.C:
@@ -63,6 +88,19 @@ class Ret(Exception):
     pass
 
 
+RETS = 40                                              # the routines' return words
+
+
+class Gen(F2P.V2):
+    """FASCIA's compiler on SILT 2's words"""
+
+    def rt_named(self, name: str, body) -> None:
+        if name not in self.rts:
+            assert len(self.rt_ret) < RETS, f"{len(self.rt_ret) + 1} routines"
+            self.rts[name] = body
+            self.rt_ret[name] = self.L.rets + 4 * len(self.rt_ret)
+
+
 def is_int(v) -> bool:
     return isinstance(v, Mv) and v.isint
 
@@ -71,15 +109,21 @@ def number(v) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool)
 
 
-def record(proto, skip=("b", "ap", "flq")) -> dict:
-    """a player's words, in order: attribute (a wander's x and y too) -> offset"""
-    out = {}
+def record(proto) -> dict:
+    """a player's words: attribute (a wander's x and y, the all-passes, too) -> offset; its line's kernel words come first (STRIDE in all)"""
+    out = {n: SP.Q_[w] for n, w in LINE_OF.items() if not n.startswith("ap")}
+    at = len(SP.Q_WORDS)
     for n, v in vars(proto).items():
-        if n in skip:
+        if n in ("b", "ap", "flq", "a", "v") or n in out:       # (a, v: Line.read's results, kept by Python alone)
             continue
         for m in ([n + "." + q for q in vars(v)] if hasattr(v, "__dict__") else [n]):
-            out[m] = len(out)
+            out[m] = at
+            at += 1
     return out
+
+
+def stride(rec: dict) -> int:
+    return max(rec.values()) + 1
 
 
 class T:
@@ -132,6 +176,8 @@ class T:
     # -- names -------------------------------------------------------------------------------------------------------
     def attr(self, o, n):
         if isinstance(o, Obj):
+            if n == "blocks":
+                return tuple(Block(j, self.W.blocks + 4 * M.SUB * j) for j in range(7))
             v = getattr(o.proto, n)
             if o.rec is not None:
                 full = o.prefix + n
@@ -238,6 +284,13 @@ class T:
             self.store(self.attr(self.ex(t.value), t.attr), v)
         elif isinstance(t, ast.Subscript):
             box, k = self.ex(t.value), self.ex(t.slice)
+            if isinstance(box, Block):
+                v = self.keep(s, v, "bs")
+                self.point(box, k)
+                self.g.ld(0, v) if isinstance(v, Mv) else self.p.fconst(0, v)
+                return self.p.sti(0, 1, 0)
+            if isinstance(box[k], list):
+                return [self.store(m, x) for m, x in zip(box[k], v)]
             assert isinstance(k, int) and isinstance(box, list), ast.unparse(t)
             if isinstance(box[k], Mv) and number(v) | isinstance(v, E):
                 self.store(box[k], v)
@@ -297,6 +350,7 @@ class T:
         left, rec = self.tmp(s, True, "left"), self.tmp(s, True, "rec")
         self.store(left, n)
         g.iset(rec, self.W.word("players"))
+        self.rec_at = rec
         self.env[s.target.id] = Obj(self.proto.pl[0], "", self.rec)
 
         def one():
@@ -304,7 +358,7 @@ class T:
             p.seti(4, 0)
             self.body(s.body)
             g.ld(8, rec)
-            p.iconst(9, 4 * len(self.rec))
+            p.iconst(9, 4 * stride(self.rec))
             p.iop(8, 8, "+", 9)
             g.st(rec, 8)
             g.ld(8, left)
@@ -412,12 +466,33 @@ class T:
 
     def e_Subscript(self, n):
         box, k = self.ex(n.value), self.ex(n.slice)
+        if isinstance(box, Block):
+            m = self.tmp(n, tag="bl")
+            self.point(box, k)
+            self.p.ldi(0, 0, 1)
+            self.g.st(m, 0)
+            return m
         if not isinstance(k, Mv):
             return box[k]
         items = list(box.items()) if isinstance(box, dict) else list(enumerate(box))     # a table by a number not known yet
         if isinstance(items[0][1], (tuple, list)):
             return tuple(self.pick(n, k, [(i, v[j]) for i, v in items], f"s{j}") for j in range(len(items[0][1])))
         return self.pick(n, k, items, "s")
+
+    def point(self, box: Block, k) -> None:
+        """I1 to the block's word K, held inside it"""
+        p = self.p
+        if isinstance(k, int):
+            p.iconst(8, box.a + 4 * k)
+        else:
+            self.g.ld(8, k)
+            for op, v in (("MAX", 0), ("MIN", M.SUB - 1)):
+                p.iconst(9, v)
+                p.iop(8, 8, op, 9)
+            p.lsh(8, 8, 2)
+            p.iconst(9, box.a)
+            p.iop(8, 8, "+", 9)
+        p.seti(1, 8)
 
     def pick(self, n, k, items, tag):
         """the item at K: constants from a table of this program's own (Words.tables), read by its address"""
@@ -559,6 +634,10 @@ class T:
             return getattr(o, f.attr)(*[self.ex(a) for a in n.args])
         args = [self.ex(a) for a in n.args]
         name = f.id
+        if name in PASSES:
+            return PASSES[name](self, n, *args)
+        if name == "list" and isinstance(args[0], Block):
+            return args[0]
         if name in ("range", "zip", "enumerate", "len", "float", "list") or not any(isinstance(a, (E, Cond, Obj)) for a in args):
             if name in self.tree:
                 return getattr(M, name)(*args) if name == "clip" else self.inline(n, self.tree[name], args)
@@ -674,3 +753,128 @@ class T:
             p.fop(8, 9, "*", 8)
             p.fop(8, 8, "+", 9)
         self.g.st(m, 8)
+
+    # -- the passes: numbers to registers, blocks to I1 and I2, the kernel as a routine, what it keeps back to words ---------
+    def kernel(self, n, name, body, i1=None, i2=None, i3=None, regs=None, keeps=()):
+        """KEEPS: (register, is it an integer) -> a word for each"""
+        g, p = self.g, self.p
+        regs = {r: self.keep(n, v, f"g{r}") for r, v in (regs or {}).items()}
+        for i, a in ((1, i1), (2, i2), (3, i3)):
+            if a is not None:
+                g.ld(12, a) if isinstance(a, Mv) else p.iconst(12, a.a if isinstance(a, Block) else a)
+                p.seti(i, 12)
+        for r, v in regs.items():
+            if isinstance(v, Mv):
+                g.ld(r, v)
+            elif isinstance(v, Kc):
+                p.fconst(r, v.v)
+            else:
+                p.iconst(r, v) if isinstance(v, int) else p.fconst(r, v)
+        g.rt("s2_" + name, lambda: body(p))
+        out = []
+        for r, isint in keeps:
+            m = self.tmp(n, isint, f"o{r}")
+            g.st(m, r)
+            out.append(m)
+        return tuple(out) if len(out) != 1 else out[0]
+
+    def words_in(self, at, **kw) -> None:
+        """numbers into a kernel's words: AT(name) -> its place"""
+        for w, v in kw.items():
+            self.store(at(w), v)
+
+
+def _line_words(t):
+    return lambda w: Mv("a", t.W.line + 4 * SP.Q_[w], isint=w in ("tap", "w", "n"))
+
+
+def _rng(t):
+    return t.at("self.rng.s", True)
+
+
+def _p_noise(t, n, rng, Z):
+    t.store(_rng(t), t.kernel(n, "noise", SP.noise, i1=Z, regs={0: _rng(t)}, keeps=((0, True),)))
+
+
+def _p_arch(t, n, A, Y, n0, inv, g):
+    t.kernel(n, "arch", SP.arch, i1=Y, regs={0: t.fl(n0) * t.fl(inv), 1: inv, 2: Kc(4.0) * t.fl(g)})
+
+
+def _p_strew(t, n, rng, P, Z, X, go, ga):
+    s, k = t.kernel(n, "strew", lambda p: SP.strew(p, (Z.a - P.a) // 4), i1=X, i2=P, regs={0: _rng(t), 1: go, 2: ga}, keeps=((0, True), (6, True)))
+    t.store(_rng(t), s)
+    return k
+
+
+def _p_cloud(t, n, A, rng, c, h, Z, Y, near, up, down, k, g):
+    for j, v in enumerate((near, up, down, k, g)):
+        t.store(Mv("a", t.W.cloud + 4 * j), v)
+    s, c, h = t.kernel(n, "cloud", SP.cloud, i1=Y, i2=Z, i3=t.W.cloud, regs={0: _rng(t), 1: c, 2: h}, keeps=((0, True), (1, False), (2, False)))
+    t.store(_rng(t), s)
+    return c, h
+
+
+def _p_string(t, n, A, L, U, Z, G, Y, X, tap, tq, att, slope, offset, scn, touch, rough):
+    t.words_in(_line_words(t), tap=tap, tq=tq, att=att, slope=slope, offset=offset, scn=scn, touch=touch, rough=rough)
+    go = lambda nap: t.kernel(n, f"string{nap}", lambda p: SP.string(p, nap), i1=U, i3=t.W.line)
+    t.branch(Cond("i", t.attr(L, "nap"), "NE", 0), lambda: go(1), lambda: go(0))
+
+
+def _p_elastic(t, n, A, L, U, Z, Y, X, rub, skin, tq, att, slope, offset, scn, force, nl, nli):
+    t.words_in(_line_words(t), tq=tq, att=att, slope=slope, offset=offset, scn=scn, force=force, nl=nl, nli=nli)
+    go = lambda s, r: t.kernel(n, f"elastic{s}{r}", lambda p: SP.elastic(p, bool(s), bool(r)), i1=U, i3=t.W.line)
+    t.branch(skin, lambda: t.branch(rub, lambda: go(1, 1), lambda: go(1, 0)), lambda: t.branch(rub, lambda: go(0, 1), lambda: go(0, 0)))
+
+
+def _p_player(t, n, A, Q, U, Z, S, rub, tq, att, slope, offset, scn, touch):
+    at = lambda w: Mv("i", 4, SP.Q_[w])
+    rec = t.rec_at
+    t.branch(rub, lambda: (t.words_in(at, tq=tq, att=att, slope=slope, offset=offset, scn=scn, touch=touch),
+                           t.kernel(n, "player1", lambda p: SP.player(p, True), i1=U, i3=rec)),
+             lambda: t.kernel(n, "player0", lambda p: SP.player(p, False), i1=U, i3=rec))
+
+
+def _p_mode(t, n, A, m, cr, ci, g, B, Y):
+    a, b = t.kernel(n, "mode", SP.mode, i1=Y, i2=B, regs={0: m[0], 1: m[1], 4: cr, 5: ci, 6: g}, keeps=((0, False), (1, False)))
+    t.store(m[0], a)
+    t.store(m[1], b)
+
+
+def _out(t):
+    return lambda w: Mv("a", t.W.out + 4 * SP.O_[w])
+
+
+def _p_drain(t, n, A, dx, dy, Y):
+    t.kernel(n, "drain", SP.drain, i1=Y, i3=t.W.out)
+    return dx, dy
+
+
+def _p_form(t, n, A, f1, f2, fg, fa, dry, wet, Y):
+    t.words_in(_out(t), fg=fg, fa=fa, dry=dry, wet=wet)
+    t.kernel(n, "form", SP.form, i1=Y, i3=t.W.out)
+    return f1, f2
+
+
+def _p_ceiling(t, n, A, amp, da, gain, Y, X):
+    t.words_in(_out(t), amp=amp, da=da, gain=gain)
+    t.kernel(n, "ceiling", SP.ceiling, i1=Y, i2=X, i3=t.W.out)
+    return tuple(_out(t)(w) for w in ("amp", "pk", "ex"))
+
+
+F_, I_ = False, True
+PASSES = dict(
+    noise=_p_noise, arch=_p_arch, strew=_p_strew, cloud=_p_cloud, string=_p_string, elastic=_p_elastic, player=_p_player, mode_pass=_p_mode,
+    drain=_p_drain, form=_p_form, ceiling=_p_ceiling,
+    clear=lambda t, n, X: t.kernel(n, "clear", SP.clear, i1=X),
+    scaled=lambda t, n, U, P, g: t.kernel(n, "scaled", SP.scaled, i1=U, i2=P, regs={0: g}),
+    grit=lambda t, n, P, Z, g, k: t.kernel(n, "grit", SP.grit, i1=P, i2=Z, regs={0: g, 10: k}),
+    peak=lambda t, n, X: t.kernel(n, "peak", SP.peak, i2=X, keeps=((0, F_),)),
+    product=lambda t, n, Y, Z, X, g: t.kernel(n, "product", SP.product, i1=Y, i2=Z, regs={0: g}),
+    mix=lambda t, n, Y, X, g, dry=1.0: t.kernel(n, "mix", SP.mix, i1=Y, i2=X, regs={0: dry, 1: g}),
+    hiss=lambda t, n, A, hp, k, g, dry, Z, Y: t.kernel(n, f"hiss{dry}", lambda p: SP.hiss(p, bool(dry)), i1=Y, i2=Z, regs={0: hp, 1: k, 2: g},
+                                                       keeps=((0, F_),)),
+    bridge=lambda t, n, A, h, hx, k, Y: t.kernel(n, "bridge", SP.bridge, i1=Y, regs={0: h, 1: hx, 2: k}, keeps=((0, F_), (1, F_))),
+    opened=lambda t, n, A, s1, s2, sa, sg, hs, Z, Y: t.kernel(n, "opened", SP.opened, i1=Y, i2=Z, regs={0: s1, 1: s2, 2: sa, 4: sg, 5: hs},
+                                                              keeps=((0, F_), (1, F_), (6, F_))),
+    steps=lambda t, n, h, cnt, k, Z, G: t.kernel(n, "steps", SP.steps, i1=G, i2=Z, regs={0: h, 1: cnt, 2: k}, keeps=((0, F_), (1, I_))),
+)

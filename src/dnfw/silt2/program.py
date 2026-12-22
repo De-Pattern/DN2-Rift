@@ -166,8 +166,7 @@ def player(p, rub: bool) -> None:
 
 
 # the voice's end, the words at I3
-O_WORDS = ("dx", "dy", "f1", "f2", "amp", "da", "fg", "fa", "dry", "wet", "gain", "pk", "ex",
-           "m00", "m01", "cr0", "ci0", "g0", "m10", "m11", "cr1", "ci1", "g1", "m20", "m21", "cr2", "ci2", "g2")
+O_WORDS = ("dx", "dy", "f1", "f2", "amp", "da", "fg", "fa", "dry", "wet", "gain", "pk", "ex")
 O_ = {n: i for i, n in enumerate(O_WORDS)}
 
 
@@ -206,14 +205,11 @@ def drain(p) -> None:
     p.sti(O_["dy"], 3, 12)
 
 
-def body(p, j: int) -> None:
-    """a body mode, driven by the copy B and added to Y. I1: Y; I2: B"""
+def mode(p) -> None:
+    """model.mode_pass: a mode driven by I2 at F6, added to I1. F0, F1: its state (kept), F4, F5: its rotation"""
     p.fconst(3, FLQ)
-    _load(p, O_, (8, f"m{j}0"), (9, f"m{j}1"), (4, f"cr{j}"), (5, f"ci{j}"), (6, f"g{j}"))
-    _flq(p, 8, 3)
-    _flq(p, 9, 3)
-    p.fpass(0, 8)
-    p.fpass(1, 9)
+    _flq(p, 0, 3)
+    _flq(p, 1, 3)
 
     def one():
         p.fop(8, 0, "*", 4)
@@ -226,8 +222,6 @@ def body(p, j: int) -> None:
         p.fop(14, 14, "+", 1)
         p.stpost(1, 14)
     _over(p, one)
-    p.sti(O_[f"m{j}0"], 3, 0)
-    p.sti(O_[f"m{j}1"], 3, 1)
 
 
 def form(p) -> None:
@@ -731,8 +725,8 @@ def _draws(p) -> None:
     p.fconst(7, 0.5)
 
 
-def strew(p) -> None:
-    """model.strew: the strike at I2, the noise a block on; X to I1. R0: the random state (kept), F1: GO, F2: GA. R6: the grains"""
+def strew(p, z: int = BLOCK) -> None:
+    """model.strew: the strike at I2, the noise Z words on; X to I1. R0: the random state (kept), F1: GO, F2: GA. R6: the grains"""
     _draws(p)
     p.iconst(6, 0)
     p.fconst(3, 0.08)
@@ -743,7 +737,7 @@ def strew(p) -> None:
         p.fop(15, 3, "*", 15)
 
         def grain():
-            p.ldi(12, BLOCK, 2)
+            p.ldi(12, z, 2)
             p.iconst(13, ABS)
             p.iop(12, 12, "AND", 13)
             p.fconst(13, 0.7)
@@ -791,4 +785,54 @@ def cloud(p) -> None:
         p.ldi(13, 0, 1)
         p.fop(13, 13, "+", 12)
         p.stpost(1, 13)
+    _over(p, one)
+
+
+def clear(p) -> None:
+    p.fconst(0, 0.0)
+    _over(p, lambda: p.stpost(1, 0))
+
+
+def scaled(p) -> None:
+    """model.scaled: I1 = I2 x F0"""
+    def one():
+        p.ldpost(4, 2)
+        p.fop(8, 0, "*", 4)
+        p.stpost(1, 8)
+    _over(p, one)
+
+
+def grit(p) -> None:
+    """model.grit: I1 += I2 x F0 over R10 samples"""
+    def one():
+        p.ldpost(4, 2)
+        p.fop(12, 0, "*", 4)
+        p.ldi(8, 0, 1)
+        p.fop(8, 8, "+", 12)
+        p.stpost(1, 8)
+    p.loop_par(10, None, one, one=11)
+
+
+def peak(p) -> None:
+    """model.peak of I2, to F0"""
+    p.iconst(0, 0)
+    p.iconst(9, ABS)
+
+    def one():
+        p.ldpost(8, 2)
+        p.iop(8, 8, "AND", 9)
+        p.fop(0, 0, "MAX", 8)
+    _over(p, one)
+
+
+def product(p) -> None:
+    """model.product: I1 += I2 x (the block after I1) x F0"""
+    def one():
+        p.ldpost(4, 2)
+        p.ldi(1, BLOCK, 1)
+        p.fop(12, 1, "*", 4)
+        p.fop(12, 12, "*", 0)
+        p.ldi(8, 0, 1)
+        p.fop(8, 8, "+", 12)
+        p.stpost(1, 8)
     _over(p, one)

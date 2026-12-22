@@ -54,7 +54,7 @@ def test_a_players_line_is_the_models(rub, freq):
             p.iconst(0, a)
             p.seti(ireg, 0)
         SP.player(p, rub)
-        M.player(A, q, u, z, s, tuple(bow[k] for k in ("tq", "att", "slope", "offset", "scn", "touch")) if rub else None)
+        M.player(A, q, u, z, s, rub, *(bow[k] for k in ("tq", "att", "slope", "offset", "scn", "touch")))
         assert [mem.get(SS + 4 * j) for j in range(M.SUB)] == [bits(float(v)) for v in s], b
         for k in ("d", "dx", "dy", "lp") + (("bow",) if rub else ()):
             assert mem.get(WORDS + 4 * SP.Q_[k]) == bits(float(getattr(q, k))), (b, k)
@@ -85,8 +85,6 @@ def test_the_voices_end_is_the_models(bod, wet):
         amp = A.flq(S.amp)
         da = ((1.0 - amp) * M.AMP_ON if S.gate else -amp * M.AMP_OFF) * (1.0 / M.SUB)
         w = dict(dx=S.dx, dy=S.dy, f1=S.f1, f2=S.f2, amp=amp, da=da, fg=fg, fa=fa, dry=dry, wet=wet, gain=gain, pk=0, ex=0)
-        for j, (cr, ci, g) in enumerate(bc):
-            w.update({f"m{j}0": S.body[j][0], f"m{j}1": S.body[j][1], f"cr{j}": cr, f"ci{j}": ci, f"g{j}": bod * g})
         for k, i in SP.O_.items():
             mem.put(WORDS + 4 * i, bits(float(w[k])))
         for j in range(M.SUB):
@@ -99,19 +97,28 @@ def test_the_voices_end_is_the_models(bod, wet):
                 p.iconst(0, at)
                 p.seti(ireg, 0)
             kernel(p, *a)
+        kept = []
         go(SP.drain)
         if bod:
-            for j in range(M.SUB):
-                mem.put(B + 4 * j, mem.get(Y + 4 * j))
-            for j in range(3):
-                go(SP.body, j, i2=B)
+            for ireg, at in ((1, B), (2, Y)):
+                p.iconst(0, at)
+                p.seti(ireg, 0)
+            p.fconst(0, float(bod))
+            SP.scaled(p)
+            for (cr, ci, g), m in zip(bc, S.body):
+                def one_mode(p):
+                    for r, x in ((0, m[0]), (1, m[1]), (4, cr), (5, ci), (6, g)):
+                        p.fconst(r, float(x))
+                    SP.mode(p)
+                go(one_mode, i2=B)
+                kept.append((p.F(0), p.F(1)))
         if wet:
             go(SP.form)
         go(SP.ceiling, i2=X)
-        out = M.output(A, S, ys, xs, bc, bod, fg, fa, dry, wet, gain)
-        assert [mem.get(Y + 4 * j) for j in range(M.SUB)] == [bits(float(v)) for v in out], b
+        M.output(A, S, ys, xs, [F(0.0)] * M.SUB, bc, bod, fg, fa, dry, wet, gain)
+        assert [mem.get(Y + 4 * j) for j in range(M.SUB)] == [bits(float(v)) for v in ys], b
+        assert not bod or kept == [tuple(map(float, m)) for m in S.body], b
         state = dict(dx=S.dx, dy=S.dy, f1=S.f1, f2=S.f2, amp=S.amp)
-        state.update({f"m{j}{i}": S.body[j][i] for j in range(3) for i in range(2)})
         for k, v in state.items():
             assert mem.get(WORDS + 4 * SP.O_[k]) == bits(float(v)), (b, k)
         n += p.n
@@ -157,8 +164,7 @@ def test_the_primarys_line_is_the_models(mat, rub, nap, freq):
             M.string(A, L, u, z, g, y, x, tap, *(w[k] for k in ("tq", "att", "slope", "offset", "scn", "touch", "rough")))
         else:
             SP.elastic(p, mat == "SKIN", rub)
-            M.elastic(A, L, u, z, y, x, tuple(w[k] for k in ("tq", "att", "slope", "offset", "scn", "force")) if rub else None,
-                      (w["nl"], w["nli"]) if mat == "SKIN" else None)
+            M.elastic(A, L, u, z, y, x, rub, mat == "SKIN", *(w[k] for k in ("tq", "att", "slope", "offset", "scn", "force", "nl", "nli")))
         for at, xs in ((SP.Y_, y), (SP.X_, x)):
             assert [flt(mem.get(U + 4 * (at + j))) for j in range(M.SUB)] == [float(v) for v in xs], (b, at)
         for k, v in dict(d=L.d, lp=L.lp, dx=L.dx, dy=L.dy, x0=L.ap[0], y0=L.ap[1], x1=L.ap[2], y1=L.ap[3], bow=L.bow).items():
@@ -208,11 +214,10 @@ def test_the_small_passes_are_the_models():
         M.mix(q, z, w, d)
         assert got == fb(q), b
         for dry in (True, False):
-            v = M.Voice.__new__(V.Voice)
-            v.hp, q = F(rng.uniform(-1, 1)) if b < 50 else F(1e-12), list(y)
-            p, got = go(f"hiss {dry}", lambda p: SP.hiss(p, dry), {0: v.hp, 1: F(0.25), 2: g}, y, z)
-            v.hiss(z, q, F(0.25), g, 1.0 if dry else 0.0)
-            assert got == fb(q) and p.F(0) == float(v.hp), b
+            hp, q = F(rng.uniform(-1, 1)) if b < 50 else F(1e-12), list(y)
+            p, got = go(f"hiss {dry}", lambda p: SP.hiss(p, dry), {0: hp, 1: F(0.25), 2: g}, y, z)
+            hp = M.hiss(A, hp, F(0.25), g, dry, z, q)
+            assert got == fb(q) and p.F(0) == float(hp), b
         a, c, q = F(rng.uniform(-1, 1)), F(rng.uniform(-1, 1)), list(y)
         p, got = go("bridge", SP.bridge, {0: a, 1: c, 2: F(0.93)}, y)
         h = M.bridge(A, a, c, F(0.93), q)
