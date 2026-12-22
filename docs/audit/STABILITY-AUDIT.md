@@ -11867,8 +11867,8 @@ is a very loud burst and then a dead note until the next trig, and the FUNC line
 
 | | default sounds at CHAR 0 | the table above | DSP cost (estimate) |
 |---|---|---|---|
-| the sample held to +-1 before AMP and LEV | unchanged bit for bit below 1.0 (the bowed BAR, MODAL, COUPLED and STRING defaults reach 1.1 before LEV and are clipped a little: 0.55 to 0.50) | every cell 0.50 | 2 instructions a sample, 64 a block, about 4 instructions of code (24 bytes) |
-| CHAR's stage always on (drive 1 at CHAR 0) | every default changes: -0.1 to -1.5 dB, a residue 23 to 38 dB down | every cell 0.52 | the stage's 16 instructions a sample on voices that skip it today (about 510 a block) |
+| the sample held to +-1 before AMP and LEV | unchanged bit for bit below 1.0 (the bowed BAR, MODAL, COUPLED and STRING defaults reach 1.1 before LEV and are clipped a little: peaks of 0.55 to 0.62 become 0.50) | every cell 0.50 | 2 instructions a sample, 64 a block, about 4 instructions of code (24 bytes) |
+| CHAR's stage always on (drive 1 at CHAR 0) | every default changes: -0.1 to -1.5 dB, a residue 22 to 38 dB down | every cell 0.52 | the stage's 16 instructions a sample on voices that skip it today (about 510 a block) |
 
 The clamp stops the burst and the wipe; it does not make FDBK a usable knob at CHAR 0 (the loop still sits at SAT and
 the output is a full-scale square from FDBK 16 up). Report 58's proposal for that stands: FDBK's drive scaled by the
@@ -11944,10 +11944,10 @@ it costs is the room of the voices after it in the walk, and in the first row a 
 its fade (the family of F100). The note itself is not lost: it strikes two blocks after its trig.
 
 GUARD OFF, the same COUPLED panel (`r59_f2post_off2.log`): started at ENTRY 195,000 (worst end 278,759, 39,908 under
-P - TAIL), refused from 210,000 up, so OFF refuses a FASCIA 2 strike too, about 15,000 to 25,000 later than SAFE.
-FASCIA 2 has no deadline check inside the voice (FASCIA 1 has): once admitted it runs to its end. An estimate, not
-measured: on OFF two retriggered heavy strikes on one step, each under-asked by 22,000, come within a few thousand of
-P - TAIL. LOOSE not run.
+P - TAIL), refused from 210,000 up: OFF refuses a FASCIA 2 strike too, its edge between ENTRY 195,000 and 210,000 against SAFE's 180,000 to 186,000.
+FASCIA 2 has no deadline check inside the voice (FASCIA 1 has): once admitted it runs to its end. By arithmetic, not
+measured: the next slot of the walk sees the clock, so the overrun past the guard's line is one voice's under-ask
+(22,000 in the second row); at OFF's upper bound that ends about 10,000 under P - TAIL. LOOSE not run.
 
 Direction 2, as far as this goes: the slot's cost word fell on the block it was left out (33,391 to 25,044). No poke
 test this pass.

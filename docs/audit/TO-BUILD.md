@@ -2,6 +2,40 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-21 night (the scheduled 19:47 ET firing; no message): the fifty-ninth report: FASCIA 2 on `wip/f2` in the walk and under the guard; F113 on the DSP; F112's stale line answered; F115
+
+`STABILITY-AUDIT.md`, "fifty-ninth report". Tips `262311b9` (`wip/f2`, a scratch tree with `FASCIA_V1` False,
+assembled) and `f4d7a8e9` (`wip/t10`). No unit risk. GUARD SAFE on every runner table unless a row says OFF; K 1.28
+and TAIL 348,000 on the guard rows; the level rows frame free.
+
+- **(a) reproduced:** `fascia2_sharc.py` 30 of 30; the runner's `fascia2` step PASS (15 cases, 408 s). The step's
+  cases are 16 blocks: a bowed BAR is at 0.004 there (the bow takes 75 to 190 ms to half level). My 112-block cells:
+  0 blocks differing on all six bowed bodies. `wip/t10`'s four commits read only.
+- **F112, the stale line: met in the case measured.** A STRING plucked at note 36, then 84, then 36 again, a blown
+  TUBE and a bowed STRING the same: 0 of 112 blocks differ from a model whose line starts as NaN.
+- **F113 stands on `live` and is now measured on the DSP.** States are held at 1,000 and nothing bounds the output:
+  corner 130 of 324 cells at or over 64 (largest 1,637); 300 random panels with CHAR 0 and FOLD 0: 229 over full
+  scale, 45 at or over 64; with CHAR or FOLD up: 0 over 0.63. One knob from the default (CHAR 0): FDBK 16 on a struck
+  BAR peaks at 6.8, on a STRING 14.7. In the walk the corner TUBE and STRING equal `live` to block 19 (63.3), then
+  **the sanitizer zeroes the block, BLOWN_COUNT 1, and the held note is silent**. Host trials: a clamp at +-1 before
+  AMP and LEV (2 instructions a sample, about 24 bytes; defaults bit for bit under 1.0) or CHAR's stage always on
+  (every default -0.1 to -1.5 dB). Scripts: `audit_f2_live_levels.py`, `audit_f2_walk_loud.py`.
+- **FASCIA 2's cost in the walk at the unit's clock** (the guard's own reads; the owner's bounds are 51,200 / 15,360
+  on this clock): default 17,625 strike / 7,600 held; HAMMER COUPLED every colour 45,898 / 33,100 to 37,400; BOW
+  COUPLED every colour with FDBK 50,882 / 40,300. Strikes inside the bound; held 1.8 to 2.6 times over for every
+  driven or fully coloured panel.
+- **F115 (function; design stage).** (1) `slot.FLOOR` 40,000 is under the heaviest strike block, 50,882 (45,898 for
+  DESIGN's worst panel). (2) A retrigger strikes on the block after the trig, which has no trig bit: it is asked the
+  faded block's cost x 1.25. Measured on SAFE at ENTRY 180,000: a strike of 45,864 on a cost word of 19,228, ending
+  at 261,564, past the line that refuses a first strike (between 254,716 and 260,716); and with the heavy panel on
+  both notes the sounding voice is left out on the trig block (a one-block hole before its fade). No frame overrun
+  measured (55,000 under P - TAIL with one voice). Proposals: FLOOR from the measure or by body kind (`floor_code`);
+  `around()` reads the slot's `pending` beside the trig bit (about 36 bytes, an estimate). Scene: `audit_post.py
+  --scene f2x1 --f2panel2 ... --swap 10`.
+- **Q1.** Clamp, knee, or FDBK scaled by the body's loss with a clamp behind it? **Q2.** Is 12,000 held meant for
+  every panel or for the defaults? **Q3.** The sanitizer's afresh on a FASCIA 2 slot leaves the lines and resets
+  `lap` at the next strike: is any case meant to differ?
+
 ## 2026-12-21 evening (a firing at 17:14 ET, the minute `f2c41c92` landed; no message): the fifty-eighth report: stock's TUNE checked outside the old knob's reach; F113 (FASCIA 2's model has no level guard); F114
 
 `STABILITY-AUDIT.md`, "fifty-eighth report". Tip `f2c41c92` (`wip/t10`). No unit risk. One runner run (55 cells, one
