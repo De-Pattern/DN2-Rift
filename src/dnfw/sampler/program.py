@@ -829,6 +829,13 @@ def oneshot_bounds(p: Prog, L: Layout) -> None:
 SLICE_WORDS = 3                                # a slice: start, end, loop (frames), after the frames
 
 
+def slice_number(p: Prog, r: int) -> None:
+    """R(r), SLCE's record 0..127 -> 0 NOTE, 1..64 the slice: 127, the knob's end, is 64 (pages.py: smp_slice_number). Clobbers R12"""
+    p.iconst(12, 127)
+    p.if_(r, "GE", 12, lambda: p.iconst(r, 128), kind="i")
+    p.lsh(r, r, -1)
+
+
 def slice_bounds(p: Prog, L: Layout) -> None:
     """v0.19, SLICE (the DT2's, its type 5 handler): lo, hi, loop from the sample's own slice
     table (V['nsl'] slices of start, end, loop in frames, after its frames, on a word:
@@ -846,8 +853,8 @@ def slice_bounds(p: Prog, L: Layout) -> None:
     v(p, 6, "nsl")
 
     def some():
-        ctl(p, 4, SM.SLICE_REC, 10)           # 0..127 -> 0..63
-        p.lsh(4, 4, -1)
+        ctl(p, 4, SM.SLICE_REC, 10)           # 0..127 -> 0..64
+        slice_number(p, 4)
         v(p, 6, "nsl")
 
         def by_note():                         # (note - 24) mod nsl: from C1, as the DT2 (v0.33; C0 before)
@@ -1014,12 +1021,11 @@ def region(p: Prog, L: Layout) -> None:
         PP._shift_by(p, 6, 5)                # n = 4 << g
         p.iconst(12, -2)
         p.iop(7, 12, "-", 5)                 # -(2 + g)
-        p.iconst(8, 1)
-        p.float_(8, 8, 7)                    # F8 = 1/n, exactly
+        p.ipass(8, 7)                        # (kept: a shift right by log2 n)
         p.ld(9, C["t"])
         PP.t146(p, 10, 9)
-        ctl(p, 4, SM.SLICE_REC, 10)          # 0..127 -> 0 NOTE, 1..63 the slice (v0.18, the DT2's SLCE)
-        p.lsh(4, 4, -1)
+        ctl(p, 4, SM.SLICE_REC, 10)          # 0..127 -> 0 NOTE, 1..64 the slice (v0.18, the DT2's SLCE)
+        slice_number(p, 4)
         p.iconst(0, 0)
         vs(p, "fixed", 0)
 
@@ -1042,21 +1048,20 @@ def region(p: Prog, L: Layout) -> None:
         p.st(C["a"], 4)
         ctl(p, 5, SM.SLEN_REC, 10)           # 0..127 -> slices 1..64
         p.lsh(5, 5, -1)
+        # the bounds are floor(cell x frames / n) in integers: a cell ends on the frame the next begins at (float32 products could miss
+        # it by one on a long sample; DN2 mk2 v1.13). (cell <= 64, frames < 2^25: the product fits 32 bits unsigned)
         p.iconst(12, 1)
         p.iop(5, 12, "+", 5)
-        p.st(C["b"], 5)
-        v(p, 6, "frames")
-        tofloat(p, 13, 6)
-        p.fop(13, 13, "*", 8)                # size = frames / n
         p.ld(4, C["a"])
-        tofloat(p, 14, 4)
-        p.fop(14, 14, "*", 13)               # lo = s size
-        p.ld(5, C["b"])
-        tofloat(p, 15, 5)
-        p.fop(15, 15, "*", 13)
-        p.fop(15, 15, "+", 14)               # hi = lo + len size
-        p.trunc(4, 14)
-        p.trunc(5, 15)
+        p.ipass(12, 4)
+        p.iop(5, 12, "+", 5)
+        p.iop(5, 5, "MIN", 6)                # the cell after the last, at most n
+        v(p, 6, "frames")
+        for r_ in (4, 5):
+            p.mul_ssi(r_, r_, 6)
+            p.e(f"R{r_} = LSHIFT R{r_} BY R8;")
+            if p.run:
+                p.setR(r_, (p.r[r_] & 0xFFFFFFFF) >> (256 - (p.r[8] & 0xFF)))
         vs(p, "lo", 4)
         vs(p, "loop", 4)
         v(p, 6, "frames")

@@ -1157,3 +1157,40 @@ def test_062t3_preview_checks_its_entry():
     h.link(SM.CMD_PREVIEW, 5, 0, 4800)
     h.recorder()
     assert h.mem.get(h.L.C["pvl0"]) == h.L.pool + good and h.mem.get(h.L.C["pvln"]) & 0xFFFF == 2400
+
+
+def test_slce_reaches_the_last_of_64():
+    """2026-12-22 (DN2 mk2 v1.13's): SLCE's end, 127, is slice or cell 64; 126 stays 63. By halves alone both were 63"""
+    from dnfw.perc.dsl import Prog
+    for raw, want in ((0, 0), (1, 0), (2, 1), (125, 62), (126, 63), (127, 64)):
+        p = Prog("run", mem=Mem(lambda a: 0))
+        p.r[4] = raw
+        P.slice_number(p, 4)
+        assert p.r[4] == want, raw
+    n = 6400
+    ramp = [k / n for k in range(n)]
+    cuts = [(100 * k, 100 * k + 100, 100 * k) for k in range(64)]
+    for ty, extra, sl in (("SLICE", {}, cuts), ("GRID", {SM.GRID_REC: 96}, ())):
+        for raw, k in ((126, 63), (127, 64)):
+            h = SL.Harness(0, samples=[ramp], rates=[1.0], fmts=[0], slices=[sl])
+            assert _region(h, ty, {SM.SLICE_REC: raw, **extra}) == (100 * (k - 1), 100 * k), (ty, raw)
+
+
+def _region(h, ty, recs):
+    """the voice's lo and hi after a note"""
+    h.defaults()
+    for r, x in recs.items():
+        h.set(r, x)
+    h.block(SM.TYPE_OF[ty], 60.0, False)
+    h.block(SM.TYPE_OF[ty], 60.0, True)
+    return tuple(h.mem.get(h.L.state + 4 * P.V[w]) for w in ("lo", "hi"))
+
+
+def test_the_grids_cells_meet_on_a_long_sample():
+    """a cell's end is the frame the next begins at, floor(k frames / n), also where float32 products round (over 2^18 frames)"""
+    for frames in (11_534_337, 16_777_213, 999_999):
+        for k in (1, 37, 62, 63, 64):
+            h = SL.Harness(0, samples=[[0.1] * 64], rates=[1.0], fmts=[0])
+            h.words[h.L.pool + 12] = frames            # the directory's first entry: its frames
+            got = _region(h, "GRID", {SM.GRID_REC: 96, SM.SLICE_REC: 127 if k == 64 else 2 * k})
+            assert got == ((k - 1) * frames // 64, k * frames // 64), (frames, k, got)

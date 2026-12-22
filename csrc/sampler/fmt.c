@@ -485,6 +485,12 @@ int smp_quant(u8 *s, int slot, int value, u32 id)
             continue;
         if (nc == oc)
             return value;
+        if (q->slot == SMP_SLCE_SLOT) {         /* SLCE: a detent a slice, and its end the 64th */
+            int s = smp_slice_number(d >= -8 && d <= 8 ? oc : nc);
+            if (d >= -8 && d <= 8)
+                s += d > 0 ? 1 : -1;
+            return smp_slice_raw(s < 0 ? 0 : s) << 8;
+        }
         int c = nc;
         if (d >= -8 && d <= 8)
             c = oc + (d > 0 ? q->step : -q->step);
@@ -617,9 +623,9 @@ static void f_samp(int v, char *buf)
     put_num(buf, s);                            /* nothing there (v0.20: no test sounds) */
 }
 
-static void f_slce(int v, char *buf)            /* GRID's SLCE: NOTE, then 1..63 (v0.18, the DT2's) */
+static void f_slce(int v, char *buf)            /* GRID's SLCE: NOTE, then 1..64 (v0.18, the DT2's) */
 {
-    int s = coarse(v, SMP_SLICE_ID) >> 1;
+    int s = smp_slice_number(coarse(v, SMP_SLICE_ID));
     if (s <= 0)
         put(buf, "NOTE", 4);
     else

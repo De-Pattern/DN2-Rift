@@ -3791,6 +3791,9 @@ static int mod_scale(int k, int n)              /* a stock offset (+-127) -> +-n
 
 #define SLCE_SLOT 44                            /* SLCE's frame slot (sound + 20 + 2 x 44) */
 #define SLICE_TYPE 13
+/* (wr_gen.h's, which this file does not take: SLCE's record and its slice, 127 the 64th) */
+static inline int smp_slice_number(int raw) { return raw >= 127 ? 64 : raw >> 1; }
+static inline int smp_slice_raw(int s) { return s >= 64 ? 127 : 2 * s; }
 
 /* v0.45 (the owner, v0.44: scrolling SAMP past the loaded samples, trigs played the last
  * loaded one): the frame's smoother (0x400db12a, before this) glides every parameter toward
@@ -3928,11 +3931,11 @@ void smp_mod_apply(void *mirror)
         int sk = (int)(*scell >> 8) - (int)sset;
         int slot = (int)(*cell >> 8) - 1;       /* the sample it plays, after the above */
         int ns = 0;
-        if (sk == 0 || (sset >> 1) == 0 || slot < 0 || !smp_slices(slot, &ns) || ns < 1)
+        if (sk == 0 || smp_slice_number((int)sset) == 0 || slot < 0 || !smp_slices(slot, &ns) || ns < 1)
             continue;
-        int sl = (int)(sset >> 1) + mod_scale(sk, ns);
+        int sl = smp_slice_number((int)sset) + mod_scale(sk, ns);
         if (sl < 1) sl = 1;
         if (sl > ns) sl = ns;
-        *scell = (u16)((u32)(2 * sl) << 8);
+        *scell = (u16)((u32)smp_slice_raw(sl) << 8);
     }
 }

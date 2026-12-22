@@ -656,6 +656,11 @@ def smp_c_header() -> str:
             f"#define SMP_STRT_ID {_smp.STRT_REC}\n#define SMP_LEN_ID {_smp.LEN_REC}\n"
             f"#define SMP_LOOP_ID {_smp.LOOP_REC}\n#define SMP_GRID_ID {_smp.GRID_REC}\n"
             f"#define SMP_SLICE_ID {_smp.SLICE_REC}\n#define SMP_SLEN_ID {_smp.SLEN_REC}\n"
+            # SLCE's record and the slice it names, 0 NOTE, 1..64: 127, the knob's end, is 64 (by halves alone 126 and 127 were both
+            # 63 and the last of 64 could not be picked: DN2 mk2 v1.13); the DSP's: sampler.program.slice_number
+            f"#define SMP_SLCE_SLOT {_smp.RECORDS[_smp.SLICE_REC][0]}\n"
+            "static inline int smp_slice_number(int raw) { return raw >= 127 ? 64 : raw >> 1; }\n"
+            "static inline int smp_slice_raw(int s) { return s >= 64 ? 127 : 2 * s; }\n"
             f"#define SMP_GRID_KIND {SMP_FIRST_KIND + _smp.NAMES.index('GRID')}\n"
             f"#define SMP_WERP_KIND {SMP_FIRST_KIND + _smp.NAMES.index('WERP')}\n"
             f"#define SMP_SLICE_KIND {SMP_FIRST_KIND + _smp.NAMES.index('SLICE')}\n"
