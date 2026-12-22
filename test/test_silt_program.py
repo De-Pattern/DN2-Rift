@@ -56,9 +56,22 @@ def test_moving_knobs_then_another_material():
 
 def test_a_released_voice_rests_and_wakes():
     kn = B.panel_knobs(MAT="FIBER")
-    a, b, first = B.compare(lambda k: kn, {26: 48.0, 900: 52.0}, 930, offs=(40,))
-    assert first is None, first
-    assert (b[850 * 32:900 * 32] == 0).all() and np.abs(b[900 * 32:]).max() > 0.005
+    dsp, v, d, l_ = B.Dsp(), L.SlotVoice(0), [], []
+    assert _run(dsp, v, kn, {26: 48.0}, 0, 40, d, l_) is None
+    d, l_ = [], []
+    assert _run(dsp, v, kn, {}, 40, 400, d, l_, offs=(40,)) is None
+    y = np.concatenate(l_)
+    assert 0.2 < np.abs(y[300 * 32:]).max() / np.abs(y[:100 * 32]).max() < 0.9   # 2026-12-19: a long natural release (1.5 s)
+    # its last seconds, by hand: the level and the follower as they are 13 s on; it rests, silent, and a note wakes it
+    for name, x in (("amp", 1e-5), ("lvl", 2e-8)):
+        dsp.mem.put(dsp.L.state + 4 * P.VOICE[name], int(np.float32(x).view(np.uint32)))
+        setattr(v, name, np.float32(x))
+    d, l_ = [], []
+    assert _run(dsp, v, kn, {}, 440, 200, d, l_) is None
+    assert v.rest and not np.concatenate(l_)[150 * 32:].any()
+    d, l_ = [], []
+    assert _run(dsp, v, kn, {640: 52.0}, 640, 30, d, l_) is None
+    assert np.abs(np.concatenate(l_)).max() > 0.005
 
 
 def test_the_comparison_sees_a_wrong_program():
@@ -96,14 +109,14 @@ def _first(outs):
     return next(i for i, x in enumerate(outs) if x.any())
 
 
-def _run(dsp, v, kn, notes, k0, n, out_d, out_l):
+def _run(dsp, v, kn, notes, k0, n, out_d, out_l, offs=()):
     first = None
     for k in range(k0, k0 + n):
         words = B.knobs_words(kn)
         f = B.Frame()
-        f.silt(0, words, notes.get(k, 60.0), k in notes, 127, False)
+        f.silt(0, words, notes.get(k, 60.0), k in notes, 127, k in offs)
         got = dsp.block(f, [0])[0]
-        want = v.dsp_block(B.knobs_seen(words), k in notes, B.FB.note_seen(notes.get(k, 60.0)), 127, False)
+        want = v.dsp_block(B.knobs_seen(words), k in notes, B.FB.note_seen(notes.get(k, 60.0)), 127, k in offs)
         out_d.append(got)
         out_l.append(want)
         if first is None and not np.array_equal(got.view(np.uint32), want.view(np.uint32)):

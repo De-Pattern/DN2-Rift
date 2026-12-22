@@ -126,11 +126,12 @@ def test_header_kinds_names_and_tables():
     assert "#define WR_KINDS 25" in hdr and f"#define FSC_KIND {F.KIND}" in hdr   # RIFT v0.17: THOLET's kind 19 kept empty, PLATEAU's 20, CONTOUR's 21; v0.25: SPALL's 22
     assert "#define WR_NAMED_LO 208" in hdr and "#define WR_NAMED_HI 262" in hdr
     named = P.fsc_named()
-    for c in F.CONTROLS:
-        assert named[F.OWN_SLOTS[c][0]] == (F.LONG_NAMES[c], c)
-    for r in F.UNUSED_RECORDS:
+    M = P._fsc                                 # the FASCIA the build has (fascia.current)
+    for c in M.CONTROLS:
+        assert named[M.OWN_SLOTS[c][0]] == (M.LONG_NAMES[c], c)
+    for r in M.UNUSED_RECORDS:
         assert named[r] == ("Unused", "-")
-    assert "static const unsigned short fsc_rid[FSC_N] = {239, 243, 241," in hdr
+    assert f"static const unsigned short fsc_rid[FSC_N] = {{{', '.join(str(M.OWN_SLOTS[c][0]) for c in M.CONTROLS[:3])}," in hdr
     # mnm_index and SMP_IDX give FASCIA's kind no row of theirs
     assert f"if (kind == {F.KIND})" not in hdr.split("mnm_index", 1)[1].split("}", 1)[0]
     src = P.source(0x46AC0000, 0x46AC0100)
@@ -150,8 +151,9 @@ def test_dsp_silent_hook_and_lookup():
 
 def test_slides_rows():
     from dnfw import slides as SL
-    assert set(SL.FASCIA_SLIDE) == {F.OWN_SLOTS[c][1] for c in F.CONTROLS if not F.is_choice(c)}
-    assert not set(SL.FASCIA_SLIDE) & set(SL.FASCIA_STEP) and len(SL.FASCIA_STEP) == 6
+    M = SL._fsc
+    assert set(SL.FASCIA_SLIDE) == {M.OWN_SLOTS[c][1] for c in M.CONTROLS if not M.is_choice(c)}
+    assert not set(SL.FASCIA_SLIDE) & set(SL.FASCIA_STEP) and len(SL.FASCIA_STEP) == (6 if F.FASCIA_V1 else 3)
 
 
 def test_csrc_uses_four_detents_for_every_choice():

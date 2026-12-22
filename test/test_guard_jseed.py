@@ -39,7 +39,7 @@ def test_a_seed_steps_once_and_a_measure_is_left():
     seed = (OWN << G.STRIKE_SHIFT) | 1
     assert left_out(G.EASE_STAMP, OWN, seed, trig=True) == (OWN << G.STRIKE_SHIFT) | 2
     assert left_out(G.EASE_STAMP, OWN, (OWN << G.STRIKE_SHIFT) | 2, trig=True) == (OWN << G.STRIKE_SHIFT) | 2
-    assert left_out(G.EASE_STAMP, OWN, MEASURED, trig=True) == MEASURED
+    assert left_out(G.EASE_STAMP, OWN, MEASURED, trig=True) == ((OWN << G.STRIKE_SHIFT) | 35_000 if G.JFALL else MEASURED)   # (F86: an eighth a block)
 
 
 def test_another_slots_trigger_does_not_seed_this_one():

@@ -44,7 +44,7 @@ def test_the_names_are_the_models():
     assert P.POST == LV.POST_STAGES
 
 
-def test_the_tables_are_current():
+def test_the_tables_are_current(monkeypatch):
     """tables.json (what the build ships, read without numpy) is what live.py computes now"""
     spec = json.loads(P.TABLES_JSON.read_text(encoding="utf-8"))
     vals = P.table_values()
@@ -52,7 +52,9 @@ def test_the_tables_are_current():
         want = [f"{v & 0xFFFFFFFF:08x}" if isinstance(v, int) else f"{P.bits(P.f32(v)):08x}" for v in vals[name]]
         assert spec[name] == want, name
     assert len(P.tables_bytes()) == 4 * P.TABLE_WORDS
-    # (RIFT v0.49: over the link, not in the image)
+    # (RIFT v0.49: over the link, not in the image; FASCIA 1's own, whichever the build has)
+    from dnfw.fascia import machines as FM
+    monkeypatch.setattr(FM, "FASCIA_V1", True)
     data = dsp.link_tables()
     o_ = dsp.FSC_TABLES_DDR - dsp.LINK_TABLES_DDR
     assert data[o_:o_ + len(P.tables_bytes())] == P.tables_bytes()

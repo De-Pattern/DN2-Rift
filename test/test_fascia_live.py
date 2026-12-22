@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import fascia_audition as A  # noqa: E402
 import fascia_live_compare as CMP  # noqa: E402
 from dnfw.fascia import live as L  # noqa: E402
+from dnfw.fascia import machines as MC  # noqa: E402
 from dnfw.fascia import model as R  # noqa: E402
 
 F = np.float32
@@ -554,6 +555,12 @@ def test_lfo_on_each_control_is_bounded_and_click_free(base, ctl, request):
     v = L.Voice(seed=3)
     x = L.render_voice(lambda b: {**p, ctl: _lfo(b)}, 55, 1.0, LFO_S, voice=v)
     assert np.all(np.isfinite(x)) and np.max(np.abs(x)) <= KNEE + 1e-6 and v.faults == 0
+    if ctl == "TUNE" and MC.STOCK_TUNE:        # stock's +-60 semitones (0.62-t10) move over a semitone a block at full depth: its clicks at +-24, the range before
+        w = lambda v_: {**p, "TUNE_W": MC.TUNE_ZERO + (v_ - 64) * 96}      # noqa: E731
+        got = click_score(L.render_voice(lambda b: w(_lfo(b)), 55, 1.0, LFO_S, seed=3))
+        static = max(click_score(L.render_voice(w(s), 55, 1.0, LFO_S, seed=3)) for s in (0, 64, 127))
+        assert got <= max(CLICK_K * static, CLICK_FLOOR), (ctl, got, static)
+        return
     static = max(click_score(L.render_voice({**p, ctl: s}, 55, 1.0, LFO_S, seed=3)) for s in (0, 64, 127))
     got = click_score(x)
     if (ctl, base) in LFO_KNOWN and got > max(CLICK_K * static, CLICK_FLOOR):

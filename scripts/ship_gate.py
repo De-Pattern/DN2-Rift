@@ -166,7 +166,16 @@ MNM_EXC_TREES = {"src/dnfw/mnm": "c27c4179af8142a94794fcafac097b5b99edd267",
 # without the golden runs test_mnm collects only its 8 tests that need none (they skip as a
 # module); its 366 golden cases are not collected at all (measured on v0.39's tree, 2026-11-05)
 MNM_EXC_REST = 8
-TESTS = ["test/test_stock_tune.py", "test/test_safety.py", "test/test_mods_list.py", "test/test_mods_platform.py",
+# 2026-12-21: files the unit step had never named (five of their tests had gone stale unseen); test_ungated.py keeps the list whole
+TESTS = ["test/test_fascia2_driven.py", "test/test_fascia2_kernels.py", "test/test_fascia2_live.py",
+         "test/test_fascia2_machines.py", "test/test_fascia2_program.py", "test/test_fascia2_slot.py",
+         "test/test_ungated.py", "test/test_guard_asserts.py", "test/test_guard_jseed.py", "test/test_guard_words.py",
+         "test/test_shared_records.py", "test/test_silt_program.py", "test/test_silt_machines.py",
+         "test/test_organ_machines.py", "test/test_mods_matrix.py", "test/test_waverider_frame.py",
+         "test/test_waverider_render.py", "test/test_waverider_voice.py", "test/test_rec_cap.py",
+         "test/test_cave.py", "test/test_coldfire.py", "test/test_patch_area.py",
+         "test/test_bootstream.py", "test/test_aplib.py",
+         "test/test_stock_tune.py", "test/test_safety.py", "test/test_mods_list.py", "test/test_mods_platform.py",
          "test/test_waverider_mod.py", "test/test_waverider_dsp.py",
          "test/test_waverider_pages.py",                    # v0.45: test_ping_coldfire/_live dropped with PING
          "test/test_shft_live.py", "test/test_mnm.py",

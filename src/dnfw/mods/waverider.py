@@ -166,7 +166,9 @@ def _md_ui() -> tuple[int, bytes, str] | None:
 def ram() -> list[Extent]:
     from ..sampler import machines as SM
     from . import bootscreen as B
+    from . import inkey
     return ([Extent(RAM, load, len(code), what) for load, code, what in _chunks()]
+            + [Extent(RAM, load, len(code), "ARP SCALE's and DEGREE TRANSPOSE's code (mods/inkey.py)") for load, code in inkey.chunks()]
             + B.ram()
             + [Extent(RAM, SM.MIRROR, SM.MIRROR_BYTES,
                       "the sample link's mirror of the pool (csrc/sampler/link.c, v0.14)")])

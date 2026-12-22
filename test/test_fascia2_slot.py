@@ -65,6 +65,7 @@ def play(steps, t=3, light=None):
 
 def test_the_builds_tables_are_the_programs(monkeypatch):
     from dnfw.waverider import dsp
+    monkeypatch.setattr(FM, "FASCIA_V1", True)
     one = dsp._fsc_tables()
     monkeypatch.setattr(FM, "FASCIA_V1", False)
     assert dsp._fsc_tables() == S.tables_bytes() != one            # (stale: scripts/gen_fascia_asm.py writes tables.json)
