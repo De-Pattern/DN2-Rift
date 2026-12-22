@@ -20,15 +20,30 @@ the same block, default sounds, the unit's clock and stock load (LSOAK_UNIT=1, K
 | FASCIA: skipped blocks, two tracks | 590 + 656 | 21 + 18 |
 | FASCIA: of a note's first 60 blocks, missing (median) | 59 | 2 |
 
-What is left is **notes that start late**, not notes that vanish. Blocks from the strike to the first one that sounds (0.67 ms each), new engines:
-FASCIA 0 to 1, SPALL 0 to 2, STRATA 0 to 3, CONTOUR 0 to 4, **SILT 7 and JUNCTION 7** (4.7 ms) on nearly every step.
+**Correction (16:20).** The first version of this page said the notes left over only start late. That was wrong: it read the skip mask, which cannot tell a
+strike that plays after seven blocks from one the guard **dropped** after keeping it six (KEEP_MAX). Counted by whether a voice ever ran
+(`scripts/pattern_heard.py`):
+
+| | 8 tracks, old | 8 tracks, new | 12 tracks, old | 12 tracks, new |
+|---|---|---|---|---|
+| strikes | 48 | 48 | 72 | 72 |
+| **never sound** | **13** | **15** | **23** | **29** |
+| on their own block | 10 | 14 | 7 | 14 |
+| JUNCTION KICK dropped | 10 of 12 | 10 of 12 | 20 of 24 | 20 of 24 |
+| SILT dropped | 0 of 6 | **5 of 6** | 0 of 6 | **6 of 6** |
+| STRATA dropped | 3 of 6 | 0 of 6 | 3 of 6 | 3 of 6 |
+| FASCIA dropped (and of its first 60 blocks missing, median) | 0 (59) | 0 (2) | 0 | 0 |
+
+Two faults, both the guard's:
+1. **JUNCTION's kicks**: nearly all dropped, before and after the rewrites. Testers' "a drum that doesn't always trigger" is this kind.
+2. **SILT 2 is refused where SILT 1 was let in late**: a regression of 0.62-t12's, found here before its gate.
 
 **What drops them is the margin, not the engines.** In the 240 blocks where a voice was left out, our part ended a median of **77,000 cycles before the
 line** (P - TAIL). The guard lets a strike in only under LIMIT, which stands P/8 (83,333 cycles) before that line. That margin was set for engines whose
 next block could cost three times their last. The rewritten ones cost the same on every block of a note.
 
-So the next gain is stage 2 of the budget (admission on a sum of known costs, against HARD), not a fifth rewrite. Replayed on this trace, its rule
-sounds 44 of the 48 strikes on their own block; today 11 of 48 are whole from their first block.
+So the next gain is in the guard: the two faults above, then stage 2 of the budget (admission on a sum of known costs, against HARD), not a fifth rewrite. Replayed on this trace, its rule
+sounds 44 of the 48 strikes on their own block (67 of 72 on twelve tracks); today 14 do.
 
 ### The table
 
@@ -41,7 +56,7 @@ Read from `docs/qa/TAKEN-stability.md`, HEADROOM's results and the fresh-eyes li
 **The reason is gone: open again**
 | item | the reason then | now |
 |---|---|---|
-| **JUNCTION's floor at the slot's own record** (report 37's third change) | no code room: 6 bytes free | 39,950 bytes free. It is also why JUNCTION starts 7 blocks late in the pattern above: the strike asks its own measure (about 40,000 for a KICK that costs 32,270), and the fixed floor, 53,000, overrides it. **Tried next**, behind a switch; `dcrush` at K 2 is its acceptance scene |
+| **JUNCTION's floor at the slot's own record** (report 37's third change) | no code room: 6 bytes free | 39,950 bytes free. It is also part of why JUNCTION's kicks are dropped in the pattern above: the strike asks its own measure (about 40,000 for a KICK that costs 32,270), and the fixed floor, 53,000, overrides it. **Tried next**, behind a switch; `dcrush` at K 2 is its acceptance scene |
 | Trial D (the halfway credit after the table) | no code room | room; judge it after the floor, which may make it needless |
 
 **Made moot by the rewrites** (they concern FASCIA 1 or CYMBAL 1, which stay in the source behind their switches)
