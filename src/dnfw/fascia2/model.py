@@ -260,7 +260,7 @@ class Voice:
             f2 = self.f0 * 2 ** ((k["SPRD"] - 0.5) * 24 / 12)          # the second body, SPRD semitones away
             self.modes2 = Modes(*self._mode_set(self.ratios2, f2, dec))
         elif b == "TINE":
-            tr = TINE_RATIOS[:2] if self.light else TINE_RATIOS
+            tr = TINE_RATIOS                                # (LIGHT is the same: a mode less saves 4 %)
             f = [self.f0 * r for r in tr] + [self.f0 * r for r in TONEBAR_RATIOS]
             t60 = [dec * 1.2, dec * 0.12, dec * 0.05][:len(tr)] + [dec * 1.6, dec * 0.6]
             amp = [1.0, 0.35 * (0.3 + k["GEOM"]), 0.2 * k["GEOM"]][:len(tr)] + [0.5, 0.15]
@@ -269,7 +269,7 @@ class Voice:
         elif b in ("STRING", "TUBE"):
             loss = 10 ** (-3.0 / (dec * self.f0))                    # a round trip's loss for the T60
             bright = 0.15 + 0.85 * k["DAMP"]
-            stiff = 0.0 if self.light else k["GEOM"]
+            stiff = k["GEOM"]                                  # (LIGHT too: the DSP works the allpass either way)
             self.guide = Guide(self.f0, loss, bright, stiff, sign=-1.0 if b == "TUBE" else 1.0)
             if b == "STRING" and k["COUP"] > 0 and not self.light:  # the sympathetic string, SPRD's interval
                 interval = (7, 12, 19, 24, 5, 4, 3)[int(k["SPRD"] * 6.99)]

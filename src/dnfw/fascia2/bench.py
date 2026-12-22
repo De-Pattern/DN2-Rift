@@ -50,7 +50,7 @@ class Count(FP_.FProg):
 class Dsp:
     """one voice; params as live.Voice's"""
 
-    def __init__(self, params: dict, note: float, vel: float = 0.8, seed: int = 1, strike: bool = True):
+    def __init__(self, params: dict, note: float, vel: float = 0.8, seed: int = 1, strike: bool = True, light: bool = False):
         self.L = P.Layout(AT, TABLES, SIN)
         data = P.tables_bytes()
         base = {TABLES + 4 * j: struct.unpack_from("<I", data, 4 * j)[0] for j in range(len(data) // 4)}
@@ -71,6 +71,7 @@ class Dsp:
         put(C["vel"], bits(float(F(vel))))
         put(C["rng"], L1.XS(seed).s)
         put(C["line"], LINES)
+        put(C["light"], int(light))
         if not strike:
             return
         self.strike_cost = self._run(P.V2.strike)
@@ -102,9 +103,9 @@ class Dsp:
         return np.array([flt(self.mem.get(self.L.sums + 4 * j)) for j in range(LV.BLOCK)], F)
 
 
-def compare(params: dict, note: float, blocks: int, vel: float = 0.8, off: int | None = None, seed: int = 1):
+def compare(params: dict, note: float, blocks: int, vel: float = 0.8, off: int | None = None, seed: int = 1, light: bool = False):
     """(the DSP's samples, live's, the first differing sample or None, the Dsp)"""
-    d, v = Dsp(params, note, vel, seed), LV.Voice(params, note, vel, seed=seed)
+    d, v = Dsp(params, note, vel, seed, light=light), LV.Voice(params, note, vel, seed=seed, light=light)
     a, b = [], []
     for j in range(blocks):
         if j == off:
@@ -165,7 +166,7 @@ class SlotRef:
     def __init__(self, t: int):
         self.seed, self.voice, self.pend, self.fading = 0x2545F491 + t, None, None, False
 
-    def block(self, w: dict, trig: bool, off: bool, note: float, vel: int) -> np.ndarray:
+    def block(self, w: dict, trig: bool, off: bool, note: float, vel: int, light: bool = False) -> np.ndarray:
         p = seen(w)
         if off and self.voice and not trig:
             self.voice.note_off()
@@ -182,7 +183,7 @@ class SlotRef:
             real = LV.XS                         # (the slot's own noise goes on from note to note)
             LV.XS = lambda _s, s=self.seed: _state(real, s)
             try:
-                v = LV.Voice(p, self.pend[0], F(self.pend[1]) * LV.INV127)
+                v = LV.Voice(p, self.pend[0], F(self.pend[1]) * LV.INV127, light=light)
             finally:
                 LV.XS = real
             self.voice, self.pend = v, None

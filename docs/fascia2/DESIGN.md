@@ -111,8 +111,10 @@ allpasses (~400), the exciter's contact table pointer and width (~200), the L1 c
 
 ## 5. Adaptive DSP, built in (HEADROOM section 5)
 
-Each body kind has a LIGHT form: BAR and TINE half their modes (the upper half, which also decays fastest); MODAL
-6 of 12; COUPLED 2 x 4; STRING and TUBE drop the stiffness allpass and the sympathetic string. Same pitch, same
+LIGHT per body (measured 2026-12-21, every colour on, held cycles full -> LIGHT, struck): BAR 4 of 6 modes (10,581 ->
+9,354), MODAL 6 of 12 (9,873 -> 8,038), COUPLED 2 x 4 of 2 x 8 (19,268 -> 14,899), STRING without the sympathetic string
+(9,416 -> 7,562). TINE and TUBE have none: a tine's mode less saved 4 %, and the stiffness allpass is worked whatever its
+coefficient, so dropping either changed the sound for nothing. The 6,000 target is not met with every colour on. Same pitch, same
 attack, same exciter. The DSP latches FULL or LIGHT **at note-on** from the frame's headroom (the budget's figure),
 never mid-note, so no voice changes timbre while it sounds. The guard's table gives each a fixed cost. The FUNC
 line counts LIGHT strikes (`L`), so a light-loaded project shows it.

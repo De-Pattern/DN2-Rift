@@ -124,3 +124,18 @@ def test_emits():
     n = sum(1 for x in p.text().splitlines() if x.strip().endswith(";") or ";" in x.split("//")[0])
     print(f"{n} instructions of code, {len(g.rt_ret)} routines, {(g.L.end - g.L.base)} bytes of words")
     assert 0 < n < 4000
+
+
+@pytest.mark.parametrize("body", BODIES)
+@pytest.mark.parametrize("exct", ["HAMMER", "PLUCK", "BOW", "BLOW"])
+def test_light(body, exct):
+    """LIGHT (latched at the strike): bit for bit with every colour on, not the full voice, and its held block cheaper"""
+    q = dict(EXCT=E(exct), BODY=Y(body), GEOM=70, COUP=70, SPRD=80, **COLOUR)
+    d = same(q, 57.0, 16, light=True, off=12)
+    f, _, _, full = B.compare(q, 57.0, 16, off=12)
+    a, _, _, _ = B.compare(q, 57.0, 16, light=True, off=12)
+    if body in ("TINE", "TUBE"):                 # (nothing worth dropping: a changed sound must buy something)
+        assert np.array_equal(a, f) and d.costs == full.costs
+    else:
+        assert not np.array_equal(a, f) and d.cycles[8] < 0.93 * full.cycles[8]
+    print(f"{body} {exct}: LIGHT {d.costs[0]}/{d.costs[8]}, full {full.costs[0]}/{full.costs[8]} instructions, cycles held {d.cycles[8]}/{full.cycles[8]}")

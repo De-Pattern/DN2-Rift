@@ -10889,6 +10889,9 @@ def step_rprof(init, sound, machines) -> dict:
             "CONTOUR2": lambda tr: ct_frame(sound, machines, {0: (_ctr_heavy(), 66.0)}, trig=tr),    # FDBK up, 2 steps
             "CONTOUR4": lambda tr: ct_frame(sound, machines, {0: (_ctr_heavy(), 84.0)}, trig=tr),    # 4 steps
         }
+        if not FSM.FASCIA_V1:                           # 2026-12-21: FASCIA 2's bodies in FASCIA 1's place
+            del cases["FASCIA"]
+            cases = {**{nm: (lambda tr, k=k: f2_frame(sound, machines, {0: (k, 60, 1.0)}, tr)) for nm, k in f2_rprof_cases().items()}, **cases}
         ibase = parts[-1]
         if os.environ.get("RPROF_PCS"):                 # v0.40: the idle frame's own memory accesses by PC, blocks 30..39
             ms0 = []
@@ -11814,6 +11817,36 @@ def step_guardmark(init, sound, machines) -> dict:
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 
+def f2_frame(sound, machines, tracks, trig) -> bytes:
+    """2026-12-21: a frame of FASCIA 2 (dnfw.fascia2) on TRACKS {t: (panel, note, velocity)}, struck on TRIG"""
+    from dnfw.fascia import bench as FB
+    from dnfw.fascia2 import bench as B2, machines as F2M
+    f = base_frame(sound, machines, t0=FSM.TYPE, trigger=False)
+    for t, (k, note, vel) in tracks.items():
+        f.header(FR.MACHINE, t, FSM.TYPE)
+        for c, w in B2.words(k).items():
+            f.param(t, F2M.SLOTS[c][1], w)
+        f.header(FR.NOTE, t, FB.note_word(note))
+        f.header(FSP.VEL_OFFSET, t, FB.vel_word(vel))
+    for t in trig:
+        f.trigger(t)
+    return f.to_bytes()
+
+
+F2_COLOURS = dict(COUP=60, FDBK=60, BUZZ=60, CLIK=70, TREM=50, FOLD=40, LPG=60, CHAR=50, VARY=60, BEND=50, WATR=70, DUST=40, AIR=40)
+
+
+def f2_rprof_cases() -> dict:
+    """each body struck plain, bowed, and struck with every colour up: rprof's names -> panels"""
+    from dnfw.fascia2 import bench as B2
+    out = {}
+    for b in ("BAR", "TINE", "STRING", "TUBE", "MODAL", "COUPLED"):
+        out[f"F2 {b}"] = B2.panel(BODY=b, EXCT="HAMMER")
+        out[f"F2 {b} BOW"] = B2.panel(BODY=b, EXCT="BOW")
+        out[f"F2 {b} COLOURS"] = B2.panel(BODY=b, EXCT="HAMMER", **F2_COLOURS)
+    return out
+
+
 def step_fstress(init, sound, machines) -> dict:
     """v0.45: sixteen FASCIA voices under the guard, the clock made to move (as step 3s: every
     read of EMUCLK in our code gets the block's start plus K = 3 x the instructions run so far).
@@ -11836,19 +11869,7 @@ def step_fstress(init, sound, machines) -> dict:
         todo = tuple(zip("ABC", pats))
 
     def stress_frame(tracks, trig):
-        if FSM.FASCIA_V1:
-            return fsc_frame(sound, machines, tracks, trig=trig)
-        from dnfw.fascia import bench as FB
-        f = base_frame(sound, machines, t0=FSM.TYPE, trigger=False)
-        for t, (k, note, vel) in tracks.items():
-            f.header(FR.MACHINE, t, FSM.TYPE)
-            for c, w in B2.words(k).items():
-                f.param(t, F2M.SLOTS[c][1], w)
-            f.header(FR.NOTE, t, FB.note_word(note))
-            f.header(FSP.VEL_OFFSET, t, FB.vel_word(vel))
-        for t in trig:
-            f.trigger(t)
-        return f.to_bytes()
+        return fsc_frame(sound, machines, tracks, trig=trig) if FSM.FASCIA_V1 else f2_frame(sound, machines, tracks, trig)
     only = [x for x in os.environ.get("F2_CASES", "").split(",") if x]          # (parts of the scene, run beside each other)
     for label, name in todo:
         if only and label not in only:

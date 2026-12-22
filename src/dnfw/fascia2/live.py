@@ -311,7 +311,7 @@ class Voice:
                 f2 = self.f0 * exp2((k["SPRD"] - F(0.5)) * TWO)
                 self.modes2 = Modes(*self._mode_set(self._ratios(), f2, dec_inv))
         elif b == "TINE":
-            tr = M.TINE_RATIOS[:2] if self.light else M.TINE_RATIOS
+            tr = M.TINE_RATIOS                                # (LIGHT is the same: a mode less saves 4 %)
             f = [self.f0 * F(r) for r in tr] + [self.f0 * F(r) for r in M.TONEBAR_RATIOS]
             ti = [dec_inv * F(1 / 1.2), dec_inv * F(1 / 0.12), dec_inv * F(1 / 0.05)][:len(tr)] + \
                  [dec_inv * F(1 / 1.6), dec_inv * F(1 / 0.6)]
@@ -321,7 +321,7 @@ class Voice:
         elif b in ("STRING", "TUBE"):
             loss = exp2(F(-3.0 * math.log2(10.0)) * recip(dec * self.f0))
             bright = F(0.15) + F(0.85) * k["DAMP"]
-            stiff = F(0.0) if self.light else k["GEOM"]
+            stiff = k["GEOM"]                                  # (LIGHT too: the DSP works the allpass either way)
             sign = -1.0 if b == "TUBE" else 1.0
             self.guide = Guide(self.f0, loss, bright, stiff, sign)
             if b == "STRING" and k["COUP"] > F(0.0) and not self.light:

@@ -69,6 +69,7 @@ class Layout(P.Layout):
         self.stolen, self.strikes, self.quiet = fascia.stolen, fascia.strikes, fascia.quiet
         self.scratch, self.scratch_end, self.base5 = fascia.scratch, fascia.scratch_end, fascia.base5
         self.lines, self.lines_stride = lines, lines_stride
+        self.light = None                        # a word: nonzero, a note struck now is LIGHT (None: never)
         at = self.end
         for n in WORK:
             self.C[n] = at
@@ -211,7 +212,7 @@ class Slot(P.V2):
             p.ldi(8, n_at, 2)
             p.ldi(9, b_at, 2)
         p.iconst(12, P.COUPLED)
-        p.if_(9, "EQ", 12, lambda: p.lsh(8, 8, 1), kind="i")
+        p.if_(9, "EQ", 12, lambda: p.iconst(8, 2 * P.NCOUP), kind="i")    # (both sets' room: LIGHT's second starts there too)
         p.iconst(12, 0)
         p.iop(8, 8, "MAX", 12)
         p.iconst(12, 2 * P.NCOUP)
@@ -332,6 +333,11 @@ class Slot(P.V2):
                     for a, b in (("pnote", "note"), ("pvel", "vel"), ("seed", "rng")):
                         self.ld(0, S(a))
                         p.st(C[b], 0)
+                    if L.light is None:
+                        self.iset(self.i("light"), 0)
+                    else:
+                        p.ld(0, L.light)
+                        p.st(C["light"], 0)
                     self.rt("f2_strike", self.strike)
                     self.home()
                     self.iset(S("on"), 1)

@@ -16,6 +16,7 @@ from dnfw.fascia2 import slot as S
 from dnfw.perc.dsl import Mem, bits, flt
 
 TABLES = 0x83000000                                   # (this test's own place for them)
+LIGHT_AT = 0x83F00000                                 # (and for the word that says LIGHT)
 
 class Rig:
     def __init__(self, t=3):
@@ -45,14 +46,17 @@ class Rig:
         return np.array([flt(self.mem.get(at + 4 * j)) for j in range(32)], np.float32)
 
 
-def play(steps, t=3):
+def play(steps, t=3, light=None):
     """STEPS: (panel, trig, off, note, vel) a block"""
     r, a, b = Rig(t), [], []
-    for k, trig, off, note, vel in steps:
+    if light is not None:
+        r.L.light = LIGHT_AT
+    for j, (k, trig, off, note, vel) in enumerate(steps):
         w = words(k)
+        r.mem.put(LIGHT_AT, int(light is not None and light[j]))
         r.frame(w, trig, off, note, vel)
         a.append(r.dsp())
-        b.append(r.ref.block(w, trig, off, note, vel))
+        b.append(r.ref.block(w, trig, off, note, vel, light is not None and light[j]))
     a, b = np.concatenate(a), np.concatenate(b)
     d = np.nonzero(a.view(np.uint32) != b.view(np.uint32))[0]
     assert not len(d), (int(d[0]), a[d[0]], b[d[0]])
@@ -88,3 +92,13 @@ def test_the_knobs_move_while_it_sounds():
 def test_an_idle_slot_is_silent_and_reads_nothing():
     a = play([(panel(), False, j == 1, 60, 100) for j in range(3)], t=12)
     assert not a.any()
+
+
+@pytest.mark.parametrize("body", M.BODIES)
+def test_light_is_latched_at_the_strike(body):
+    """struck LIGHT, the word cleared while it sounds, then struck again in full (COUPLED: both sets kept block to block)"""
+    k = panel(BODY=body, EXCT="HAMMER", VARY=60, GEOM=70, COUP=70, SPRD=90)
+    steps = [(k, j in (0, 16), False, 57, 100) for j in range(24)]        # (a string: silent for its first period)
+    a = play(steps, light=[j < 3 for j in range(24)])
+    b = play(steps)
+    assert np.array_equal(a[:512], b[:512]) == (body in ("TINE", "TUBE")) and np.abs(a[:512]).max() > 1e-3

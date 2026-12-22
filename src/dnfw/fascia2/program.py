@@ -169,7 +169,8 @@ STATE = ("t", "released", "done", "quiet", "exct", "body", "rng", "nm", "amp", "
 WORK = ("note", "semis", "matl", "f0", "dec_inv", "hard", "damp", "pos", "m", "ta", "tc", "tn", "cnt", "ip1", "mp", "f", "ti",
         "am", "h", "s", "c", "r", "x", "y", "y2", "sn", "loud", "e3", "cl", "mul", "nz", "jp", "tt", "dec", "hz", "per", "ln", "left", "seg",
         "lnw", "lna", "lni", "lno", "gat", "hat", "mb", "fb0", "fed", "bowed", "pc", "ps", "mn", "top", "lo", "vb", "bw_a", "bw_g", "pb", "vv",
-        "fb_in", "fb_out", "cg", "cs", "gx", "gy", "reed", "air")
+        "fb_in", "fb_out", "cg", "cs", "gx", "gy", "reed", "air",
+        "light")                           # read by the strike alone (live.Voice's: fewer modes, one string)
 
 
 def k(x) -> Kc:
@@ -443,13 +444,16 @@ class V2(FP_.Gen):
         self.fz(md(Y1))
         self.fz(md(Y2))
 
+    def count(self, full: int, light: int) -> None:
+        self.icmp(self.i("light"), "NE", 0, lambda: self.iset(self.i("nm"), light), lambda: self.iset(self.i("nm"), full))
+
     def modal(self) -> None:
         """live._ratios and _mode_set: BAR and MODAL"""
         p, C, L, c, q, md = self.p, self.L.C, self.L, self.c, self.q, self.md
         T = L.tables
 
         def bar():
-            self.iset(self.i("nm"), NBAR)
+            self.count(NBAR, 4)
             p.iconst(0, T + 4 * TAB["BARS"])
             p.st(C["ta"], 0)
             self.set(c("m"), q("GEOM") * k(2.0))
@@ -465,8 +469,7 @@ class V2(FP_.Gen):
             p.st(C["tc"], 13)
 
         def material():
-            self.iset(self.i("nm"), NMODES)
-            self.icmp(self.i("body"), "EQ", COUPLED, lambda: self.iset(self.i("nm"), NCOUP))
+            self.icmp(self.i("body"), "EQ", COUPLED, lambda: self.count(NCOUP, 4), lambda: self.count(NMODES, 6))
             self.set(c("m"), q("MORPH"))
             for word, step in (("ta", 0), ("tc", 1)):
                 p.ld(13, C["matl"])
@@ -582,7 +585,7 @@ class V2(FP_.Gen):
             self.set(c("hz"), c("f0") * exp2(c("x")))
             self.word_is("lnw", C["hn"])
             self.rt("f2_guide", self.guide_on)
-        self.icmp(i("body"), "EQ", STRING, lambda: self.cmp(q("COUP"), "GT", k(0.0), second))
+        self.icmp(i("body"), "EQ", STRING, lambda: self.icmp(i("light"), "EQ", 0, lambda: self.cmp(q("COUP"), "GT", k(0.0), second)))
         self.trunc_to("pn", (k(M.RATE) * recip(c("f0"))) * (k(0.05) + k(0.45) * q("POS")), 1)
         p.ld(13, C["pn"])
         p.iconst(12, 1)
