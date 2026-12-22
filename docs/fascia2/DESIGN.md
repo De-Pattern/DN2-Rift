@@ -195,15 +195,15 @@ and taken jumps come on top; the runner to measure):
 
 | body | note-on set-up | first block | ringing | first block, every colour stage on |
 |---|---|---|---|---|
-| BAR | 2,482 | 7,299 | 3,812 | 14,234 |
-| TINE | 799 | 7,638 | 4,437 | 13,060 |
-| MODAL | 3,541 | 8,509 | 4,633 | 14,189 |
-| STRING | 499 | 6,366 | 3,069 (two strings 4,310) | 11,585 |
-| TUBE | 503 | 6,368 | 3,117 | 11,587 |
+| BAR | 2,487 | 7,297 | 3,873 | 14,228 |
+| TINE | 804 | 7,636 | 4,498 | 13,054 |
+| MODAL | 3,546 | 8,507 | 4,697 | 14,183 |
+| STRING | 499 | 6,359 | 3,062 (two strings 4,310) | 11,578 |
+| TUBE | 503 | 6,361 | 3,117 | 11,580 |
 
 Code: 2,385 instructions, about 14 KB at 6 bytes each, with BOW, BLOW, FDBK and COUPLED still to come. (3,053 before the
 line became one kernel for both strings, in registers over the block, and the exciter one routine.) The line's flush is
 `flq`, (x + 1e-5) - 1e-5, which needs no branch: it rounds to about 1e-12, some 240 dB down.
 
-A line's length and place are held inside the line where the kernel reads them. A mode count is held to 1..12 where the loop reads it: a STRING with BEND up once ran the mode loop on a word nobody had
-set (found by the tests; on the unit it would have locked the DSP).
+A line's length and place are held inside the line where the kernel reads them, and a mode count to 1..12: a STRING with
+BEND up once ran the mode loop on a word nobody had set (found by the tests; on the unit it would have locked the DSP).
