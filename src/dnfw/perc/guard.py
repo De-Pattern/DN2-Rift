@@ -256,6 +256,13 @@ STEAL_AT = 1 << 30
 # STEAL_SHORT of them stop the voice until its next note: a hit is heard whole, or from its start to where it was
 # stopped, never in pieces. (SILT is a bowed string as often as a hit: the review's G-B1, hence FORGIVE)
 SHORT_STAMPS = (3, 5)
+KEPT_FIRST = False                 # 2026-12-22 (SECOND-LOOK item 1: JUNCTION's kicks 10 of 12 and SILT's notes 5 of 6 never sounded in a busy
+#                                    pattern): v0.48 ranks a kept JUNCTION or SILT strike behind the voices already sounding, so it met the same full
+#                                    frame on every retry and was dropped after KEEP_MAX. True: from its second kept block it ranks as struck, first
+#                                    in the walk, and the voice it leaves no room for is stolen as the oldest (STEAL_HELD, D1). False: v0.48's rank. OFF: measured the same
+#                                    day, it turns lost notes into ticks (8 tracks: 15 never + 2 under 5 ms -> 1 + 16; docs/stability/SCOREBOARD.md)
+TYPE_ROOM = True                   # 2026-12-22 (the Stability Auditor's F118): JUNCTION's room is its type's floor where that is under TRIG_ROOM
+#                                    (CYMBAL 2: 19,000), left in JTYPE by its floor_code; its expect writes the type there after. False: 40,000
 TRIG_ROOM = 40_000                # RIFT v0.51: a strike begins only this far before max(HARD, LIMIT) (gbefore, T-B1)
 LATE_FAST = True                  # 2026-12-16 (fascia-lean): gbefore's quick exit when already past the deadline
 TRIG_KEPT = True                  # RIFT v0.51: ... else it is left out, its note kept (False: v0.50's drop in JUNCTION alone)
@@ -1224,6 +1231,14 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
                         p.if_(13, "EQ", 12, lambda: p.iconst(12, SILT_TRIG_ROOM), lambda: p.iconst(12, TRIG_ROOM), kind="i")
                     else:
                         p.iconst(12, TRIG_ROOM)
+                    if TYPE_ROOM and strikes is not None:
+                        p.ld(13, GSTAMP)
+
+                        def typed():
+                            p.ld(4, JTYPE)
+                            p.iop(12, 12, "MIN", 4)
+                        p.iconst(4, EASE_STAMP)
+                        p.if_(13, "EQ", 4, typed, kind="i")
                     p.iop(11, 11, "-", 12)
                 p.ifz(10, "NE", sooner)
             p.if_(8, "GT", 11, lambda: p.iconst(8, 1 << 29), kind="i")

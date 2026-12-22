@@ -2239,6 +2239,11 @@ def guard_floor(p, t_word: int, floor: int) -> None:
         p.if_(3, "LT", 12, lambda: p.iconst(13, EXPECT["CYMBAL"]), kind="i")
     p.iconst(12, TYPE_FROM[i])
     p.if_(3, "GE", 12, from_, kind="i")
+    from ..perc import guard as G
+    if G.TYPE_ROOM:
+        p.st(G.JTYPE, 13)                      # (F118: gbefore's room for this strike; guard_expect writes the TYPE record over it)
+    if OWN_FLOOR:
+        p.iconst(13, min(EXPECT.values()))
 
 
 def guard_expect(t_word: int):
