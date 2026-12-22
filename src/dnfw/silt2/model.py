@@ -453,7 +453,6 @@ class Voice:
         self.blocks = [[0.0] * SUB for _ in range(7)]
         self.body = [self.Mode(x / FS, y) for x, y in ((290.0, 1.0), (470.0, 0.7), (1150.0, 0.45))]
         self.E = self.Es = self.env = self.amp = self.lvl = self.hp = self.aval = self.cloud = self.chp = 0.0
-        self.lvl = 1.0                                      # no note rests before its level has had time to fall (F98)
         self.f1 = self.f2 = self.s1 = self.s2 = self.h1 = self.h2 = self.hx1 = self.hx2 = 0.0
         self.dx = self.dy = self.hold = 0.0
         self.hcnt = 0
@@ -462,6 +461,7 @@ class Voice:
         self.start(note, vel)
 
     def start(self, note, vel):
+        self.lvl = 1.0                                      # no note rests before its level has had time to fall (F98)
         p, k, rng, A = self.p, self.k, self.rng, self.A
         self.f0, self.vel = A.exp2((A.f(note) - 69.0) * (1.0 / 12.0)) * 440.0, A.f(vel)
         self.gn = clip(A.f(p["GLISS"] - 64) * (1.0 / 63.0), -1.0, 1.0)
