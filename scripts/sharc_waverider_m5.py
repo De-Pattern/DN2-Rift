@@ -6276,7 +6276,10 @@ def dd_live(knobs_of, notes: dict, blocks: int, slot: int, skew=0):
     return out
 
 
-JN_HEAVY = "CYMBAL"                # RIFT v0.43: JUNCTION's heaviest type (the most nodes and junctions)
+from dnfw.junction import names as _JNM   # noqa: E402
+# JUNCTION's heaviest type (the most nodes and junctions): RIFT v0.43's CYMBAL; with CYMBAL 2 (2026-12-22, a sixth of the cost: sixteen
+# fit, so nothing was left out and dstress asked the guard nothing) it is CLAP, by junction.program.EXPECT
+JN_HEAVY = "CYMBAL" if _JNM.CYMBAL_V1 else "CLAP"
 # v0.43 review J-B3: the heavy panel off AUTO on page 4 (JUNC TRANS, INJ, PICK, RAIL), PULS and MORPH full: the
 # guard's EXPECT, dstress and rprof on the same one
 JN_PANEL = dict(DEC=127, LAYER=127, DIFF=127, QUAL=0, PULS=127, MORPH=127, JUNC=64, INJ=127, PICK=127, RAIL=127)
@@ -6399,7 +6402,7 @@ def step_junction(init, sound, machines) -> dict:
 
 def step_dstress(init, sound, machines) -> dict:
     """RIFT: sixteen JUNCTION voices under the guard, as lstress (the clock made to move, K = 2): a new
-    note on the next track every block, CYMBAL (the most nodes and junctions) with LAYER and DIFF full, NORM. Every
+    note on the next track every block, JN_HEAVY (the heaviest type) with LAYER and DIFF full, NORM. Every
     block must end, our voices done by 0.8 of the frame, voices left out (and counted) when time is
     short, the newest note heard in most blocks, every buffer finite."""
     from dnfw.perc import guard as G
