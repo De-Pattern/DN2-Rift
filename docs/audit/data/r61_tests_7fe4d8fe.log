@@ -1,0 +1,8 @@
+.......................................................................  [100%]
+=============================== warnings summary ===============================
+test/test_fascia2_driven.py::test_that_check_sees_the_upright_feedback[30]
+  /home/claude/dn2/rift/test/test_fascia2_driven.py:91: RuntimeWarning: invalid value encountered in scalar divide
+    return m["periodic"], s[f0 - 5:f0 + 6].max() / s.max()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+71 passed, 1 warning in 97.19s (0:01:37)

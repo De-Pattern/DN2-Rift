@@ -1,0 +1,2216 @@
+{
+ "tube96": {
+  "ok": true,
+  "panel": {
+   "EXCT": "MALLET",
+   "BODY": "TUBE",
+   "FDBK": 127,
+   "DEC": 127,
+   "DAMP": 127,
+   "CHAR": 0,
+   "LEV": 100
+  },
+  "trigs": {
+   "1": [
+    96,
+    127
+   ]
+  },
+  "off": null,
+  "blocks": [
+   {
+    "b": 0,
+    "voice_peak": 0.0,
+    "voice_finite": true,
+    "live_peak": 0.0,
+    "equal_live": true,
+    "buffer_peak": 0.0,
+    "buffer_finite": true
+   },
+   {
+    "b": 1,
+    "voice_peak": 0.30118849873542786,
+    "voice_finite": true,
+    "live_peak": 0.30118849873542786,
+    "equal_live": true,
+    "buffer_peak": 0.0,
+    "buffer_finite": true
+   },
+   {
+    "b": 2,
+    "voice_peak": 0.2912394404411316,
+    "voice_finite": true,
+    "live_peak": 0.2912394404411316,
+    "equal_live": true,
+    "buffer_peak": 0.005255604162812233,
+    "buffer_finite": true
+   },
+   {
+    "b": 3,
+    "voice_peak": 0.3043839931488037,
+    "voice_finite": true,
+    "live_peak": 0.3043839931488037,
+    "equal_live": true,
+    "buffer_peak": 0.014106902293860912,
+    "buffer_finite": true
+   },
+   {
+    "b": 4,
+    "voice_peak": 0.3237461745738983,
+    "voice_finite": true,
+    "live_peak": 0.3237461745738983,
+    "equal_live": true,
+    "buffer_peak": 0.023585112765431404,
+    "buffer_finite": true
+   },
+   {
+    "b": 5,
+    "voice_peak": 0.32940539717674255,
+    "voice_finite": true,
+    "live_peak": 0.32940539717674255,
+    "equal_live": true,
+    "buffer_peak": 0.024235224351286888,
+    "buffer_finite": true
+   },
+   {
+    "b": 6,
+    "voice_peak": 0.3499939739704132,
+    "voice_finite": true,
+    "live_peak": 0.3499939739704132,
+    "equal_live": true,
+    "buffer_peak": 0.025403574109077454,
+    "buffer_finite": true
+   },
+   {
+    "b": 7,
+    "voice_peak": 0.3846661150455475,
+    "voice_finite": true,
+    "live_peak": 0.3846661150455475,
+    "equal_live": true,
+    "buffer_peak": 0.027600936591625214,
+    "buffer_finite": true
+   },
+   {
+    "b": 8,
+    "voice_peak": 0.394008994102478,
+    "voice_finite": true,
+    "live_peak": 0.394008994102478,
+    "equal_live": true,
+    "buffer_peak": 0.02786467969417572,
+    "buffer_finite": true
+   },
+   {
+    "b": 9,
+    "voice_peak": 0.3950102627277374,
+    "voice_finite": true,
+    "live_peak": 0.3950102627277374,
+    "equal_live": true,
+    "buffer_peak": 0.029015930369496346,
+    "buffer_finite": true
+   },
+   {
+    "b": 10,
+    "voice_peak": 0.4034532904624939,
+    "voice_finite": true,
+    "live_peak": 0.4034532904624939,
+    "equal_live": true,
+    "buffer_peak": 0.02931457757949829,
+    "buffer_finite": true
+   },
+   {
+    "b": 11,
+    "voice_peak": 0.40215858817100525,
+    "voice_finite": true,
+    "live_peak": 0.40215858817100525,
+    "equal_live": true,
+    "buffer_peak": 0.029145224019885063,
+    "buffer_finite": true
+   },
+   {
+    "b": 12,
+    "voice_peak": 0.4041995406150818,
+    "voice_finite": true,
+    "live_peak": 0.4041995406150818,
+    "equal_live": true,
+    "buffer_peak": 0.029225848615169525,
+    "buffer_finite": true
+   },
+   {
+    "b": 13,
+    "voice_peak": 0.40283504128456116,
+    "voice_finite": true,
+    "live_peak": 0.40283504128456116,
+    "equal_live": true,
+    "buffer_peak": 0.029217375442385674,
+    "buffer_finite": true
+   },
+   {
+    "b": 14,
+    "voice_peak": 0.404528945684433,
+    "voice_finite": true,
+    "live_peak": 0.404528945684433,
+    "equal_live": true,
+    "buffer_peak": 0.02911537140607834,
+    "buffer_finite": true
+   },
+   {
+    "b": 15,
+    "voice_peak": 0.40660834312438965,
+    "voice_finite": true,
+    "live_peak": 0.40660834312438965,
+    "equal_live": true,
+    "buffer_peak": 0.029403027147054672,
+    "buffer_finite": true
+   },
+   {
+    "b": 16,
+    "voice_peak": 0.4090508818626404,
+    "voice_finite": true,
+    "live_peak": 0.4090508818626404,
+    "equal_live": true,
+    "buffer_peak": 0.029351895675063133,
+    "buffer_finite": true
+   },
+   {
+    "b": 17,
+    "voice_peak": 0.4006330966949463,
+    "voice_finite": true,
+    "live_peak": 0.4006330966949463,
+    "equal_live": true,
+    "buffer_peak": 0.028709623962640762,
+    "buffer_finite": true
+   },
+   {
+    "b": 18,
+    "voice_peak": 0.39144328236579895,
+    "voice_finite": true,
+    "live_peak": 0.39144328236579895,
+    "equal_live": true,
+    "buffer_peak": 0.02852681837975979,
+    "buffer_finite": true
+   },
+   {
+    "b": 19,
+    "voice_peak": 0.37811943888664246,
+    "voice_finite": true,
+    "live_peak": 0.37811943888664246,
+    "equal_live": true,
+    "buffer_peak": 0.02703639678657055,
+    "buffer_finite": true
+   },
+   {
+    "b": 20,
+    "voice_peak": 0.37496528029441833,
+    "voice_finite": true,
+    "live_peak": 0.37496528029441833,
+    "equal_live": true,
+    "buffer_peak": 0.02704848349094391,
+    "buffer_finite": true
+   },
+   {
+    "b": 21,
+    "voice_peak": 0.39481741189956665,
+    "voice_finite": true,
+    "live_peak": 0.39481741189956665,
+    "equal_live": true,
+    "buffer_peak": 0.02799069695174694,
+    "buffer_finite": true
+   },
+   {
+    "b": 22,
+    "voice_peak": 0.3960763216018677,
+    "voice_finite": true,
+    "live_peak": 0.3960763216018677,
+    "equal_live": true,
+    "buffer_peak": 0.02790987677872181,
+    "buffer_finite": true
+   },
+   {
+    "b": 23,
+    "voice_peak": 0.39220288395881653,
+    "voice_finite": true,
+    "live_peak": 0.39220288395881653,
+    "equal_live": true,
+    "buffer_peak": 0.028275469318032265,
+    "buffer_finite": true
+   },
+   {
+    "b": 24,
+    "voice_peak": 0.3905395567417145,
+    "voice_finite": true,
+    "live_peak": 0.3905395567417145,
+    "equal_live": true,
+    "buffer_peak": 0.028187330812215805,
+    "buffer_finite": true
+   },
+   {
+    "b": 25,
+    "voice_peak": 0.3878583014011383,
+    "voice_finite": true,
+    "live_peak": 0.3878583014011383,
+    "equal_live": true,
+    "buffer_peak": 0.027718795463442802,
+    "buffer_finite": true
+   },
+   {
+    "b": 26,
+    "voice_peak": 0.3868118226528168,
+    "voice_finite": true,
+    "live_peak": 0.3868118226528168,
+    "equal_live": true,
+    "buffer_peak": 0.02767077647149563,
+    "buffer_finite": true
+   },
+   {
+    "b": 27,
+    "voice_peak": 0.3889099061489105,
+    "voice_finite": true,
+    "live_peak": 0.3889099061489105,
+    "equal_live": true,
+    "buffer_peak": 0.027729211375117302,
+    "buffer_finite": true
+   },
+   {
+    "b": 28,
+    "voice_peak": 0.39072099328041077,
+    "voice_finite": true,
+    "live_peak": 0.39072099328041077,
+    "equal_live": true,
+    "buffer_peak": 0.027904139831662178,
+    "buffer_finite": true
+   },
+   {
+    "b": 29,
+    "voice_peak": 0.39224886894226074,
+    "voice_finite": true,
+    "live_peak": 0.39224886894226074,
+    "equal_live": true,
+    "buffer_peak": 0.027824172750115395,
+    "buffer_finite": true
+   },
+   {
+    "b": 30,
+    "voice_peak": 0.3891433775424957,
+    "voice_finite": true,
+    "live_peak": 0.3891433775424957,
+    "equal_live": true,
+    "buffer_peak": 0.02719392627477646,
+    "buffer_finite": true
+   },
+   {
+    "b": 31,
+    "voice_peak": 0.3675488233566284,
+    "voice_finite": true,
+    "live_peak": 0.3675488233566284,
+    "equal_live": true,
+    "buffer_peak": 0.026684077456593513,
+    "buffer_finite": true
+   },
+   {
+    "b": 32,
+    "voice_peak": 0.35879749059677124,
+    "voice_finite": true,
+    "live_peak": 0.35879749059677124,
+    "equal_live": true,
+    "buffer_peak": 0.02577618509531021,
+    "buffer_finite": true
+   },
+   {
+    "b": 33,
+    "voice_peak": 0.3696659505367279,
+    "voice_finite": true,
+    "live_peak": 0.3696659505367279,
+    "equal_live": true,
+    "buffer_peak": 0.026018021628260612,
+    "buffer_finite": true
+   },
+   {
+    "b": 34,
+    "voice_peak": 0.3728862404823303,
+    "voice_finite": true,
+    "live_peak": 0.3728862404823303,
+    "equal_live": true,
+    "buffer_peak": 0.02622614987194538,
+    "buffer_finite": true
+   },
+   {
+    "b": 35,
+    "voice_peak": 0.3711465001106262,
+    "voice_finite": true,
+    "live_peak": 0.3711465001106262,
+    "equal_live": true,
+    "buffer_peak": 0.026421135291457176,
+    "buffer_finite": true
+   },
+   {
+    "b": 36,
+    "voice_peak": 0.3774894177913666,
+    "voice_finite": true,
+    "live_peak": 0.3774894177913666,
+    "equal_live": true,
+    "buffer_peak": 0.026736177504062653,
+    "buffer_finite": true
+   },
+   {
+    "b": 37,
+    "voice_peak": 0.38970279693603516,
+    "voice_finite": true,
+    "live_peak": 0.38970279693603516,
+    "equal_live": true,
+    "buffer_peak": 0.027354104444384575,
+    "buffer_finite": true
+   },
+   {
+    "b": 38,
+    "voice_peak": 0.3911137878894806,
+    "voice_finite": true,
+    "live_peak": 0.3911137878894806,
+    "equal_live": true,
+    "buffer_peak": 0.027734970673918724,
+    "buffer_finite": true
+   },
+   {
+    "b": 39,
+    "voice_peak": 0.39383113384246826,
+    "voice_finite": true,
+    "live_peak": 0.39383113384246826,
+    "equal_live": true,
+    "buffer_peak": 0.0278064776211977,
+    "buffer_finite": true
+   },
+   {
+    "b": 40,
+    "voice_peak": 0.4070557951927185,
+    "voice_finite": true,
+    "live_peak": 0.4070557951927185,
+    "equal_live": true,
+    "buffer_peak": 0.02798313833773136,
+    "buffer_finite": true
+   },
+   {
+    "b": 41,
+    "voice_peak": 0.4103837013244629,
+    "voice_finite": true,
+    "live_peak": 0.4103837013244629,
+    "equal_live": true,
+    "buffer_peak": 0.029163330793380737,
+    "buffer_finite": true
+   },
+   {
+    "b": 42,
+    "voice_peak": 0.43148088455200195,
+    "voice_finite": true,
+    "live_peak": 0.43148088455200195,
+    "equal_live": true,
+    "buffer_peak": 0.030035709962248802,
+    "buffer_finite": true
+   },
+   {
+    "b": 43,
+    "voice_peak": 0.433625727891922,
+    "voice_finite": true,
+    "live_peak": 0.433625727891922,
+    "equal_live": true,
+    "buffer_peak": 0.030356094241142273,
+    "buffer_finite": true
+   },
+   {
+    "b": 44,
+    "voice_peak": 0.4415771961212158,
+    "voice_finite": true,
+    "live_peak": 0.4415771961212158,
+    "equal_live": true,
+    "buffer_peak": 0.030869830399751663,
+    "buffer_finite": true
+   },
+   {
+    "b": 45,
+    "voice_peak": 0.4419199526309967,
+    "voice_finite": true,
+    "live_peak": 0.4419199526309967,
+    "equal_live": true,
+    "buffer_peak": 0.030709462240338326,
+    "buffer_finite": true
+   },
+   {
+    "b": 46,
+    "voice_peak": 0.4365594983100891,
+    "voice_finite": true,
+    "live_peak": 0.4365594983100891,
+    "equal_live": true,
+    "buffer_peak": 0.03067191317677498,
+    "buffer_finite": true
+   },
+   {
+    "b": 47,
+    "voice_peak": 0.4476760923862457,
+    "voice_finite": true,
+    "live_peak": 0.4476760923862457,
+    "equal_live": true,
+    "buffer_peak": 0.030973121523857117,
+    "buffer_finite": true
+   },
+   {
+    "b": 48,
+    "voice_peak": 0.44895800948143005,
+    "voice_finite": true,
+    "live_peak": 0.44895800948143005,
+    "equal_live": true,
+    "buffer_peak": 0.030896637588739395,
+    "buffer_finite": true
+   },
+   {
+    "b": 49,
+    "voice_peak": 0.45254942774772644,
+    "voice_finite": true,
+    "live_peak": 0.45254942774772644,
+    "equal_live": true,
+    "buffer_peak": 0.03162505477666855,
+    "buffer_finite": true
+   },
+   {
+    "b": 50,
+    "voice_peak": 0.4537934958934784,
+    "voice_finite": true,
+    "live_peak": 0.4537934958934784,
+    "equal_live": true,
+    "buffer_peak": 0.03151462599635124,
+    "buffer_finite": true
+   },
+   {
+    "b": 51,
+    "voice_peak": 0.44434860348701477,
+    "voice_finite": true,
+    "live_peak": 0.44434860348701477,
+    "equal_live": true,
+    "buffer_peak": 0.031213194131851196,
+    "buffer_finite": true
+   },
+   {
+    "b": 52,
+    "voice_peak": 0.44249555468559265,
+    "voice_finite": true,
+    "live_peak": 0.44249555468559265,
+    "equal_live": true,
+    "buffer_peak": 0.030796321108937263,
+    "buffer_finite": true
+   },
+   {
+    "b": 53,
+    "voice_peak": 0.4522486627101898,
+    "voice_finite": true,
+    "live_peak": 0.4522486627101898,
+    "equal_live": true,
+    "buffer_peak": 0.030995115637779236,
+    "buffer_finite": true
+   },
+   {
+    "b": 54,
+    "voice_peak": 0.4564836919307709,
+    "voice_finite": true,
+    "live_peak": 0.4564836919307709,
+    "equal_live": true,
+    "buffer_peak": 0.031063837930560112,
+    "buffer_finite": true
+   },
+   {
+    "b": 55,
+    "voice_peak": 0.4624103307723999,
+    "voice_finite": true,
+    "live_peak": 0.4624103307723999,
+    "equal_live": true,
+    "buffer_peak": 0.03227042406797409,
+    "buffer_finite": true
+   },
+   {
+    "b": 56,
+    "voice_peak": 0.4671744406223297,
+    "voice_finite": true,
+    "live_peak": 0.4671744406223297,
+    "equal_live": true,
+    "buffer_peak": 0.032306067645549774,
+    "buffer_finite": true
+   },
+   {
+    "b": 57,
+    "voice_peak": 0.46309489011764526,
+    "voice_finite": true,
+    "live_peak": 0.46309489011764526,
+    "equal_live": true,
+    "buffer_peak": 0.03225097805261612,
+    "buffer_finite": true
+   },
+   {
+    "b": 58,
+    "voice_peak": 0.4644237160682678,
+    "voice_finite": true,
+    "live_peak": 0.4644237160682678,
+    "equal_live": true,
+    "buffer_peak": 0.032124802470207214,
+    "buffer_finite": true
+   },
+   {
+    "b": 59,
+    "voice_peak": 0.4553144574165344,
+    "voice_finite": true,
+    "live_peak": 0.4553144574165344,
+    "equal_live": true,
+    "buffer_peak": 0.03164627403020859,
+    "buffer_finite": true
+   },
+   {
+    "b": 60,
+    "voice_peak": 0.4593278169631958,
+    "voice_finite": true,
+    "live_peak": 0.4593278169631958,
+    "equal_live": true,
+    "buffer_peak": 0.031667955219745636,
+    "buffer_finite": true
+   },
+   {
+    "b": 61,
+    "voice_peak": 0.4628464877605438,
+    "voice_finite": true,
+    "live_peak": 0.4628464877605438,
+    "equal_live": true,
+    "buffer_peak": 0.031675200909376144,
+    "buffer_finite": true
+   },
+   {
+    "b": 62,
+    "voice_peak": 0.4552276134490967,
+    "voice_finite": true,
+    "live_peak": 0.4552276134490967,
+    "equal_live": true,
+    "buffer_peak": 0.031580131500959396,
+    "buffer_finite": true
+   },
+   {
+    "b": 63,
+    "voice_peak": 0.454315185546875,
+    "voice_finite": true,
+    "live_peak": 0.454315185546875,
+    "equal_live": true,
+    "buffer_peak": 0.031607989221811295,
+    "buffer_finite": true
+   },
+   {
+    "b": 64,
+    "voice_peak": 0.44815415143966675,
+    "voice_finite": true,
+    "live_peak": 0.44815415143966675,
+    "equal_live": true,
+    "buffer_peak": 0.03056734800338745,
+    "buffer_finite": true
+   },
+   {
+    "b": 65,
+    "voice_peak": 0.4310149848461151,
+    "voice_finite": true,
+    "live_peak": 0.4310149848461151,
+    "equal_live": true,
+    "buffer_peak": 0.03003816306591034,
+    "buffer_finite": true
+   },
+   {
+    "b": 66,
+    "voice_peak": 0.4240378439426422,
+    "voice_finite": true,
+    "live_peak": 0.4240378439426422,
+    "equal_live": true,
+    "buffer_peak": 0.02895955741405487,
+    "buffer_finite": true
+   },
+   {
+    "b": 67,
+    "voice_peak": 0.429352730512619,
+    "voice_finite": true,
+    "live_peak": 0.429352730512619,
+    "equal_live": true,
+    "buffer_peak": 0.029085367918014526,
+    "buffer_finite": true
+   },
+   {
+    "b": 68,
+    "voice_peak": 0.42643529176712036,
+    "voice_finite": true,
+    "live_peak": 0.42643529176712036,
+    "equal_live": true,
+    "buffer_peak": 0.029359837993979454,
+    "buffer_finite": true
+   },
+   {
+    "b": 69,
+    "voice_peak": 0.42582306265830994,
+    "voice_finite": true,
+    "live_peak": 0.42582306265830994,
+    "equal_live": true,
+    "buffer_peak": 0.029438689351081848,
+    "buffer_finite": true
+   },
+   {
+    "b": 70,
+    "voice_peak": 0.4222498834133148,
+    "voice_finite": true,
+    "live_peak": 0.4222498834133148,
+    "equal_live": true,
+    "buffer_peak": 0.02879258058965206,
+    "buffer_finite": true
+   },
+   {
+    "b": 71,
+    "voice_peak": 0.4147060811519623,
+    "voice_finite": true,
+    "live_peak": 0.4147060811519623,
+    "equal_live": true,
+    "buffer_peak": 0.028538579121232033,
+    "buffer_finite": true
+   },
+   {
+    "b": 72,
+    "voice_peak": 0.4049420654773712,
+    "voice_finite": true,
+    "live_peak": 0.4049420654773712,
+    "equal_live": true,
+    "buffer_peak": 0.027854882180690765,
+    "buffer_finite": true
+   },
+   {
+    "b": 73,
+    "voice_peak": 0.40746256709098816,
+    "voice_finite": true,
+    "live_peak": 0.40746256709098816,
+    "equal_live": true,
+    "buffer_peak": 0.027765005826950073,
+    "buffer_finite": true
+   },
+   {
+    "b": 74,
+    "voice_peak": 0.40835416316986084,
+    "voice_finite": true,
+    "live_peak": 0.40835416316986084,
+    "equal_live": true,
+    "buffer_peak": 0.027688125148415565,
+    "buffer_finite": true
+   },
+   {
+    "b": 75,
+    "voice_peak": 0.399982213973999,
+    "voice_finite": true,
+    "live_peak": 0.399982213973999,
+    "equal_live": true,
+    "buffer_peak": 0.027016766369342804,
+    "buffer_finite": true
+   },
+   {
+    "b": 76,
+    "voice_peak": 0.38720861077308655,
+    "voice_finite": true,
+    "live_peak": 0.38720861077308655,
+    "equal_live": true,
+    "buffer_peak": 0.026946550235152245,
+    "buffer_finite": true
+   },
+   {
+    "b": 77,
+    "voice_peak": 0.3801194131374359,
+    "voice_finite": true,
+    "live_peak": 0.3801194131374359,
+    "equal_live": true,
+    "buffer_peak": 0.026003364473581314,
+    "buffer_finite": true
+   },
+   {
+    "b": 78,
+    "voice_peak": 0.38474494218826294,
+    "voice_finite": true,
+    "live_peak": 0.38474494218826294,
+    "equal_live": true,
+    "buffer_peak": 0.025870224460959435,
+    "buffer_finite": true
+   },
+   {
+    "b": 79,
+    "voice_peak": 0.38450202345848083,
+    "voice_finite": true,
+    "live_peak": 0.38450202345848083,
+    "equal_live": true,
+    "buffer_peak": 0.026266781613230705,
+    "buffer_finite": true
+   },
+   {
+    "b": 80,
+    "voice_peak": 0.3875327408313751,
+    "voice_finite": true,
+    "live_peak": 0.3875327408313751,
+    "equal_live": true,
+    "buffer_peak": 0.026247695088386536,
+    "buffer_finite": true
+   },
+   {
+    "b": 81,
+    "voice_peak": 0.3965394198894501,
+    "voice_finite": true,
+    "live_peak": 0.3965394198894501,
+    "equal_live": true,
+    "buffer_peak": 0.026777077466249466,
+    "buffer_finite": true
+   },
+   {
+    "b": 82,
+    "voice_peak": 0.4013088345527649,
+    "voice_finite": true,
+    "live_peak": 0.4013088345527649,
+    "equal_live": true,
+    "buffer_peak": 0.02728307619690895,
+    "buffer_finite": true
+   },
+   {
+    "b": 83,
+    "voice_peak": 0.4114570915699005,
+    "voice_finite": true,
+    "live_peak": 0.4114570915699005,
+    "equal_live": true,
+    "buffer_peak": 0.027709966525435448,
+    "buffer_finite": true
+   },
+   {
+    "b": 84,
+    "voice_peak": 0.4118056297302246,
+    "voice_finite": true,
+    "live_peak": 0.4118056297302246,
+    "equal_live": true,
+    "buffer_peak": 0.027635307982563972,
+    "buffer_finite": true
+   },
+   {
+    "b": 85,
+    "voice_peak": 0.41014429926872253,
+    "voice_finite": true,
+    "live_peak": 0.41014429926872253,
+    "equal_live": true,
+    "buffer_peak": 0.027441442012786865,
+    "buffer_finite": true
+   },
+   {
+    "b": 86,
+    "voice_peak": 0.42473524808883667,
+    "voice_finite": true,
+    "live_peak": 0.42473524808883667,
+    "equal_live": true,
+    "buffer_peak": 0.028627334162592888,
+    "buffer_finite": true
+   },
+   {
+    "b": 87,
+    "voice_peak": 0.4364841878414154,
+    "voice_finite": true,
+    "live_peak": 0.4364841878414154,
+    "equal_live": true,
+    "buffer_peak": 0.029063889756798744,
+    "buffer_finite": true
+   },
+   {
+    "b": 88,
+    "voice_peak": 0.43861398100852966,
+    "voice_finite": true,
+    "live_peak": 0.43861398100852966,
+    "equal_live": true,
+    "buffer_peak": 0.0298006609082222,
+    "buffer_finite": true
+   },
+   {
+    "b": 89,
+    "voice_peak": 0.452434778213501,
+    "voice_finite": true,
+    "live_peak": 0.452434778213501,
+    "equal_live": true,
+    "buffer_peak": 0.030279161408543587,
+    "buffer_finite": true
+   },
+   {
+    "b": 90,
+    "voice_peak": 0.45255374908447266,
+    "voice_finite": true,
+    "live_peak": 0.45255374908447266,
+    "equal_live": true,
+    "buffer_peak": 0.03008500300347805,
+    "buffer_finite": true
+   },
+   {
+    "b": 91,
+    "voice_peak": 0.4461631178855896,
+    "voice_finite": true,
+    "live_peak": 0.4461631178855896,
+    "equal_live": true,
+    "buffer_peak": 0.03019399754703045,
+    "buffer_finite": true
+   },
+   {
+    "b": 92,
+    "voice_peak": 0.4536493420600891,
+    "voice_finite": true,
+    "live_peak": 0.4536493420600891,
+    "equal_live": true,
+    "buffer_peak": 0.03024017997086048,
+    "buffer_finite": true
+   },
+   {
+    "b": 93,
+    "voice_peak": 0.454944908618927,
+    "voice_finite": true,
+    "live_peak": 0.454944908618927,
+    "equal_live": true,
+    "buffer_peak": 0.03065420128405094,
+    "buffer_finite": true
+   },
+   {
+    "b": 94,
+    "voice_peak": 0.46265384554862976,
+    "voice_finite": true,
+    "live_peak": 0.46265384554862976,
+    "equal_live": true,
+    "buffer_peak": 0.0309419147670269,
+    "buffer_finite": true
+   },
+   {
+    "b": 95,
+    "voice_peak": 0.46370694041252136,
+    "voice_finite": true,
+    "live_peak": 0.46370694041252136,
+    "equal_live": true,
+    "buffer_peak": 0.03081572987139225,
+    "buffer_finite": true
+   },
+   {
+    "b": 96,
+    "voice_peak": 0.4619431793689728,
+    "voice_finite": true,
+    "live_peak": 0.4619431793689728,
+    "equal_live": true,
+    "buffer_peak": 0.03103376366198063,
+    "buffer_finite": true
+   },
+   {
+    "b": 97,
+    "voice_peak": 0.4603707194328308,
+    "voice_finite": true,
+    "live_peak": 0.4603707194328308,
+    "equal_live": true,
+    "buffer_peak": 0.030615990981459618,
+    "buffer_finite": true
+   },
+   {
+    "b": 98,
+    "voice_peak": 0.448102742433548,
+    "voice_finite": true,
+    "live_peak": 0.448102742433548,
+    "equal_live": true,
+    "buffer_peak": 0.030121583491563797,
+    "buffer_finite": true
+   },
+   {
+    "b": 99,
+    "voice_peak": 0.4552675485610962,
+    "voice_finite": true,
+    "live_peak": 0.4552675485610962,
+    "equal_live": true,
+    "buffer_peak": 0.030209533870220184,
+    "buffer_finite": true
+   },
+   {
+    "b": 100,
+    "voice_peak": 0.4668407440185547,
+    "voice_finite": true,
+    "live_peak": 0.4668407440185547,
+    "equal_live": true,
+    "buffer_peak": 0.031056785956025124,
+    "buffer_finite": true
+   },
+   {
+    "b": 101,
+    "voice_peak": 0.46863773465156555,
+    "voice_finite": true,
+    "live_peak": 0.46863773465156555,
+    "equal_live": true,
+    "buffer_peak": 0.030975449830293655,
+    "buffer_finite": true
+   },
+   {
+    "b": 102,
+    "voice_peak": 0.46616730093955994,
+    "voice_finite": true,
+    "live_peak": 0.46616730093955994,
+    "equal_live": true,
+    "buffer_peak": 0.0313003808259964,
+    "buffer_finite": true
+   },
+   {
+    "b": 103,
+    "voice_peak": 0.46832939982414246,
+    "voice_finite": true,
+    "live_peak": 0.46832939982414246,
+    "equal_live": true,
+    "buffer_peak": 0.031230933964252472,
+    "buffer_finite": true
+   },
+   {
+    "b": 104,
+    "voice_peak": 0.4578654170036316,
+    "voice_finite": true,
+    "live_peak": 0.4578654170036316,
+    "equal_live": true,
+    "buffer_peak": 0.030581820756196976,
+    "buffer_finite": true
+   },
+   {
+    "b": 105,
+    "voice_peak": 0.45534375309944153,
+    "voice_finite": true,
+    "live_peak": 0.45534375309944153,
+    "equal_live": true,
+    "buffer_peak": 0.03028811514377594,
+    "buffer_finite": true
+   },
+   {
+    "b": 106,
+    "voice_peak": 0.45940619707107544,
+    "voice_finite": true,
+    "live_peak": 0.45940619707107544,
+    "equal_live": true,
+    "buffer_peak": 0.030330771580338478,
+    "buffer_finite": true
+   },
+   {
+    "b": 107,
+    "voice_peak": 0.45636221766471863,
+    "voice_finite": true,
+    "live_peak": 0.45636221766471863,
+    "equal_live": true,
+    "buffer_peak": 0.030464809387922287,
+    "buffer_finite": true
+   },
+   {
+    "b": 108,
+    "voice_peak": 0.45728495717048645,
+    "voice_finite": true,
+    "live_peak": 0.45728495717048645,
+    "equal_live": true,
+    "buffer_peak": 0.030316872522234917,
+    "buffer_finite": true
+   },
+   {
+    "b": 109,
+    "voice_peak": 0.4510394334793091,
+    "voice_finite": true,
+    "live_peak": 0.4510394334793091,
+    "equal_live": true,
+    "buffer_peak": 0.029619622975587845,
+    "buffer_finite": true
+   },
+   {
+    "b": 110,
+    "voice_peak": 0.440572589635849,
+    "voice_finite": true,
+    "live_peak": 0.440572589635849,
+    "equal_live": true,
+    "buffer_peak": 0.029495680704712868,
+    "buffer_finite": true
+   },
+   {
+    "b": 111,
+    "voice_peak": 0.4281393587589264,
+    "voice_finite": true,
+    "live_peak": 0.4281393587589264,
+    "equal_live": true,
+    "buffer_peak": 0.02808425761759281,
+    "buffer_finite": true
+   },
+   {
+    "b": 112,
+    "voice_peak": 0.4207925498485565,
+    "voice_finite": true,
+    "live_peak": 0.4207925498485565,
+    "equal_live": true,
+    "buffer_peak": 0.02757803536951542,
+    "buffer_finite": true
+   },
+   {
+    "b": 113,
+    "voice_peak": 0.41935017704963684,
+    "voice_finite": true,
+    "live_peak": 0.41935017704963684,
+    "equal_live": true,
+    "buffer_peak": 0.02793651446700096,
+    "buffer_finite": true
+   },
+   {
+    "b": 114,
+    "voice_peak": 0.4210013151168823,
+    "voice_finite": true,
+    "live_peak": 0.4210013151168823,
+    "equal_live": true,
+    "buffer_peak": 0.02791340835392475,
+    "buffer_finite": true
+   },
+   {
+    "b": 115,
+    "voice_peak": 0.41422417759895325,
+    "voice_finite": true,
+    "live_peak": 0.41422417759895325,
+    "equal_live": true,
+    "buffer_peak": 0.027332045137882233,
+    "buffer_finite": true
+   },
+   {
+    "b": 116,
+    "voice_peak": 0.40954384207725525,
+    "voice_finite": true,
+    "live_peak": 0.40954384207725525,
+    "equal_live": true,
+    "buffer_peak": 0.02728065848350525,
+    "buffer_finite": true
+   },
+   {
+    "b": 117,
+    "voice_peak": 0.40130841732025146,
+    "voice_finite": true,
+    "live_peak": 0.40130841732025146,
+    "equal_live": true,
+    "buffer_peak": 0.026322469115257263,
+    "buffer_finite": true
+   },
+   {
+    "b": 118,
+    "voice_peak": 0.39810022711753845,
+    "voice_finite": true,
+    "live_peak": 0.39810022711753845,
+    "equal_live": true,
+    "buffer_peak": 0.0260764267295599,
+    "buffer_finite": true
+   },
+   {
+    "b": 119,
+    "voice_peak": 0.398013710975647,
+    "voice_finite": true,
+    "live_peak": 0.398013710975647,
+    "equal_live": true,
+    "buffer_peak": 0.025970086455345154,
+    "buffer_finite": true
+   }
+  ],
+  "differing": [],
+  "peak": 0.46863773465156555,
+  "blown_end": 0,
+  "kills": 0,
+  "skips": 0
+ },
+ "string96": {
+  "ok": true,
+  "panel": {
+   "EXCT": "MALLET",
+   "BODY": "STRING",
+   "FDBK": 127,
+   "DEC": 127,
+   "DAMP": 127,
+   "CHAR": 0,
+   "LEV": 100,
+   "COUP": 127,
+   "BUZZ": 127
+  },
+  "trigs": {
+   "1": [
+    96,
+    127
+   ]
+  },
+  "off": null,
+  "blocks": [
+   {
+    "b": 0,
+    "voice_peak": 0.0,
+    "voice_finite": true,
+    "live_peak": 0.0,
+    "equal_live": true,
+    "buffer_peak": 0.0,
+    "buffer_finite": true
+   },
+   {
+    "b": 1,
+    "voice_peak": 0.2759815454483032,
+    "voice_finite": true,
+    "live_peak": 0.2759815454483032,
+    "equal_live": true,
+    "buffer_peak": 0.0,
+    "buffer_finite": true
+   },
+   {
+    "b": 2,
+    "voice_peak": 0.24499252438545227,
+    "voice_finite": true,
+    "live_peak": 0.24499252438545227,
+    "equal_live": true,
+    "buffer_peak": 0.004653851501643658,
+    "buffer_finite": true
+   },
+   {
+    "b": 3,
+    "voice_peak": 0.258947491645813,
+    "voice_finite": true,
+    "live_peak": 0.258947491645813,
+    "equal_live": true,
+    "buffer_peak": 0.009641761891543865,
+    "buffer_finite": true
+   },
+   {
+    "b": 4,
+    "voice_peak": 0.3043077290058136,
+    "voice_finite": true,
+    "live_peak": 0.3043077290058136,
+    "equal_live": true,
+    "buffer_peak": 0.021415596827864647,
+    "buffer_finite": true
+   },
+   {
+    "b": 5,
+    "voice_peak": 0.3288949429988861,
+    "voice_finite": true,
+    "live_peak": 0.3288949429988861,
+    "equal_live": true,
+    "buffer_peak": 0.023015836253762245,
+    "buffer_finite": true
+   },
+   {
+    "b": 6,
+    "voice_peak": 0.3628895878791809,
+    "voice_finite": true,
+    "live_peak": 0.3628895878791809,
+    "equal_live": true,
+    "buffer_peak": 0.025006212294101715,
+    "buffer_finite": true
+   },
+   {
+    "b": 7,
+    "voice_peak": 0.3811156749725342,
+    "voice_finite": true,
+    "live_peak": 0.3811156749725342,
+    "equal_live": true,
+    "buffer_peak": 0.025995435193181038,
+    "buffer_finite": true
+   },
+   {
+    "b": 8,
+    "voice_peak": 0.39873847365379333,
+    "voice_finite": true,
+    "live_peak": 0.39873847365379333,
+    "equal_live": true,
+    "buffer_peak": 0.026943108066916466,
+    "buffer_finite": true
+   },
+   {
+    "b": 9,
+    "voice_peak": 0.4487237334251404,
+    "voice_finite": true,
+    "live_peak": 0.4487237334251404,
+    "equal_live": true,
+    "buffer_peak": 0.0292323287576437,
+    "buffer_finite": true
+   },
+   {
+    "b": 10,
+    "voice_peak": 0.4913761615753174,
+    "voice_finite": true,
+    "live_peak": 0.4913761615753174,
+    "equal_live": true,
+    "buffer_peak": 0.032230205833911896,
+    "buffer_finite": true
+   },
+   {
+    "b": 11,
+    "voice_peak": 0.49001291394233704,
+    "voice_finite": true,
+    "live_peak": 0.49001291394233704,
+    "equal_live": true,
+    "buffer_peak": 0.03367270156741142,
+    "buffer_finite": true
+   },
+   {
+    "b": 12,
+    "voice_peak": 0.5532755851745605,
+    "voice_finite": true,
+    "live_peak": 0.5532755851745605,
+    "equal_live": true,
+    "buffer_peak": 0.03678623214364052,
+    "buffer_finite": true
+   },
+   {
+    "b": 13,
+    "voice_peak": 0.5749465823173523,
+    "voice_finite": true,
+    "live_peak": 0.5749465823173523,
+    "equal_live": true,
+    "buffer_peak": 0.0358334556221962,
+    "buffer_finite": true
+   },
+   {
+    "b": 14,
+    "voice_peak": 0.6064157485961914,
+    "voice_finite": true,
+    "live_peak": 0.6064157485961914,
+    "equal_live": true,
+    "buffer_peak": 0.038900092244148254,
+    "buffer_finite": true
+   },
+   {
+    "b": 15,
+    "voice_peak": 0.6337735056877136,
+    "voice_finite": true,
+    "live_peak": 0.6337735056877136,
+    "equal_live": true,
+    "buffer_peak": 0.03965418413281441,
+    "buffer_finite": true
+   },
+   {
+    "b": 16,
+    "voice_peak": 0.6438055038452148,
+    "voice_finite": true,
+    "live_peak": 0.6438055038452148,
+    "equal_live": true,
+    "buffer_peak": 0.04083257168531418,
+    "buffer_finite": true
+   },
+   {
+    "b": 17,
+    "voice_peak": 0.6545372009277344,
+    "voice_finite": true,
+    "live_peak": 0.6545372009277344,
+    "equal_live": true,
+    "buffer_peak": 0.04177788272500038,
+    "buffer_finite": true
+   },
+   {
+    "b": 18,
+    "voice_peak": 0.6381773948669434,
+    "voice_finite": true,
+    "live_peak": 0.6381773948669434,
+    "equal_live": true,
+    "buffer_peak": 0.040306299924850464,
+    "buffer_finite": true
+   },
+   {
+    "b": 19,
+    "voice_peak": 0.6686539649963379,
+    "voice_finite": true,
+    "live_peak": 0.6686539649963379,
+    "equal_live": true,
+    "buffer_peak": 0.04195182025432587,
+    "buffer_finite": true
+   },
+   {
+    "b": 20,
+    "voice_peak": 0.6717319488525391,
+    "voice_finite": true,
+    "live_peak": 0.6717319488525391,
+    "equal_live": true,
+    "buffer_peak": 0.04161961004137993,
+    "buffer_finite": true
+   },
+   {
+    "b": 21,
+    "voice_peak": 0.6687419414520264,
+    "voice_finite": true,
+    "live_peak": 0.6687419414520264,
+    "equal_live": true,
+    "buffer_peak": 0.042466048151254654,
+    "buffer_finite": true
+   },
+   {
+    "b": 22,
+    "voice_peak": 0.6730365753173828,
+    "voice_finite": true,
+    "live_peak": 0.6730365753173828,
+    "equal_live": true,
+    "buffer_peak": 0.04245101660490036,
+    "buffer_finite": true
+   },
+   {
+    "b": 23,
+    "voice_peak": 0.657288670539856,
+    "voice_finite": true,
+    "live_peak": 0.657288670539856,
+    "equal_live": true,
+    "buffer_peak": 0.04102185368537903,
+    "buffer_finite": true
+   },
+   {
+    "b": 24,
+    "voice_peak": 0.6757652163505554,
+    "voice_finite": true,
+    "live_peak": 0.6757652163505554,
+    "equal_live": true,
+    "buffer_peak": 0.0418025366961956,
+    "buffer_finite": true
+   },
+   {
+    "b": 25,
+    "voice_peak": 0.67280113697052,
+    "voice_finite": true,
+    "live_peak": 0.67280113697052,
+    "equal_live": true,
+    "buffer_peak": 0.04041115939617157,
+    "buffer_finite": true
+   },
+   {
+    "b": 26,
+    "voice_peak": 0.6600360870361328,
+    "voice_finite": true,
+    "live_peak": 0.6600360870361328,
+    "equal_live": true,
+    "buffer_peak": 0.04110659658908844,
+    "buffer_finite": true
+   },
+   {
+    "b": 27,
+    "voice_peak": 0.6629548072814941,
+    "voice_finite": true,
+    "live_peak": 0.6629548072814941,
+    "equal_live": true,
+    "buffer_peak": 0.03993935137987137,
+    "buffer_finite": true
+   },
+   {
+    "b": 28,
+    "voice_peak": 0.6481138467788696,
+    "voice_finite": true,
+    "live_peak": 0.6481138467788696,
+    "equal_live": true,
+    "buffer_peak": 0.03925357386469841,
+    "buffer_finite": true
+   },
+   {
+    "b": 29,
+    "voice_peak": 0.6393828392028809,
+    "voice_finite": true,
+    "live_peak": 0.6393828392028809,
+    "equal_live": true,
+    "buffer_peak": 0.038221485912799835,
+    "buffer_finite": true
+   },
+   {
+    "b": 30,
+    "voice_peak": 0.6225788593292236,
+    "voice_finite": true,
+    "live_peak": 0.6225788593292236,
+    "equal_live": true,
+    "buffer_peak": 0.03718696907162666,
+    "buffer_finite": true
+   },
+   {
+    "b": 31,
+    "voice_peak": 0.629711389541626,
+    "voice_finite": true,
+    "live_peak": 0.629711389541626,
+    "equal_live": true,
+    "buffer_peak": 0.03652234002947807,
+    "buffer_finite": true
+   },
+   {
+    "b": 32,
+    "voice_peak": 0.6140480637550354,
+    "voice_finite": true,
+    "live_peak": 0.6140480637550354,
+    "equal_live": true,
+    "buffer_peak": 0.03578323498368263,
+    "buffer_finite": true
+   },
+   {
+    "b": 33,
+    "voice_peak": 0.6194798946380615,
+    "voice_finite": true,
+    "live_peak": 0.6194798946380615,
+    "equal_live": true,
+    "buffer_peak": 0.035678260028362274,
+    "buffer_finite": true
+   },
+   {
+    "b": 34,
+    "voice_peak": 0.6249546408653259,
+    "voice_finite": true,
+    "live_peak": 0.6249546408653259,
+    "equal_live": true,
+    "buffer_peak": 0.03546760231256485,
+    "buffer_finite": true
+   },
+   {
+    "b": 35,
+    "voice_peak": 0.6277345418930054,
+    "voice_finite": true,
+    "live_peak": 0.6277345418930054,
+    "equal_live": true,
+    "buffer_peak": 0.03603675216436386,
+    "buffer_finite": true
+   },
+   {
+    "b": 36,
+    "voice_peak": 0.6366689801216125,
+    "voice_finite": true,
+    "live_peak": 0.6366689801216125,
+    "equal_live": true,
+    "buffer_peak": 0.03639102727174759,
+    "buffer_finite": true
+   },
+   {
+    "b": 37,
+    "voice_peak": 0.6428969502449036,
+    "voice_finite": true,
+    "live_peak": 0.6428969502449036,
+    "equal_live": true,
+    "buffer_peak": 0.03660761937499046,
+    "buffer_finite": true
+   },
+   {
+    "b": 38,
+    "voice_peak": 0.6522454023361206,
+    "voice_finite": true,
+    "live_peak": 0.6522454023361206,
+    "equal_live": true,
+    "buffer_peak": 0.03695909306406975,
+    "buffer_finite": true
+   },
+   {
+    "b": 39,
+    "voice_peak": 0.6584710478782654,
+    "voice_finite": true,
+    "live_peak": 0.6584710478782654,
+    "equal_live": true,
+    "buffer_peak": 0.03699521720409393,
+    "buffer_finite": true
+   },
+   {
+    "b": 40,
+    "voice_peak": 0.6704573631286621,
+    "voice_finite": true,
+    "live_peak": 0.6704573631286621,
+    "equal_live": true,
+    "buffer_peak": 0.0375741571187973,
+    "buffer_finite": true
+   },
+   {
+    "b": 41,
+    "voice_peak": 0.6818190217018127,
+    "voice_finite": true,
+    "live_peak": 0.6818190217018127,
+    "equal_live": true,
+    "buffer_peak": 0.037891607731580734,
+    "buffer_finite": true
+   },
+   {
+    "b": 42,
+    "voice_peak": 0.7016401886940002,
+    "voice_finite": true,
+    "live_peak": 0.7016401886940002,
+    "equal_live": true,
+    "buffer_peak": 0.03843660652637482,
+    "buffer_finite": true
+   },
+   {
+    "b": 43,
+    "voice_peak": 0.7114527225494385,
+    "voice_finite": true,
+    "live_peak": 0.7114527225494385,
+    "equal_live": true,
+    "buffer_peak": 0.03904256597161293,
+    "buffer_finite": true
+   },
+   {
+    "b": 44,
+    "voice_peak": 0.7288728952407837,
+    "voice_finite": true,
+    "live_peak": 0.7288728952407837,
+    "equal_live": true,
+    "buffer_peak": 0.03961929678916931,
+    "buffer_finite": true
+   },
+   {
+    "b": 45,
+    "voice_peak": 0.7419643998146057,
+    "voice_finite": true,
+    "live_peak": 0.7419643998146057,
+    "equal_live": true,
+    "buffer_peak": 0.039732977747917175,
+    "buffer_finite": true
+   },
+   {
+    "b": 46,
+    "voice_peak": 0.7398478984832764,
+    "voice_finite": true,
+    "live_peak": 0.7398478984832764,
+    "equal_live": true,
+    "buffer_peak": 0.040610332041978836,
+    "buffer_finite": true
+   },
+   {
+    "b": 47,
+    "voice_peak": 0.7392022609710693,
+    "voice_finite": true,
+    "live_peak": 0.7392022609710693,
+    "equal_live": true,
+    "buffer_peak": 0.03927125036716461,
+    "buffer_finite": true
+   },
+   {
+    "b": 48,
+    "voice_peak": 0.7612967491149902,
+    "voice_finite": true,
+    "live_peak": 0.7612967491149902,
+    "equal_live": true,
+    "buffer_peak": 0.04049303010106087,
+    "buffer_finite": true
+   },
+   {
+    "b": 49,
+    "voice_peak": 0.7614129781723022,
+    "voice_finite": true,
+    "live_peak": 0.7614129781723022,
+    "equal_live": true,
+    "buffer_peak": 0.039561498910188675,
+    "buffer_finite": true
+   },
+   {
+    "b": 50,
+    "voice_peak": 0.7526180148124695,
+    "voice_finite": true,
+    "live_peak": 0.7526180148124695,
+    "equal_live": true,
+    "buffer_peak": 0.0407693050801754,
+    "buffer_finite": true
+   },
+   {
+    "b": 51,
+    "voice_peak": 0.7601585388183594,
+    "voice_finite": true,
+    "live_peak": 0.7601585388183594,
+    "equal_live": true,
+    "buffer_peak": 0.04020961374044418,
+    "buffer_finite": true
+   },
+   {
+    "b": 52,
+    "voice_peak": 0.7230809330940247,
+    "voice_finite": true,
+    "live_peak": 0.7230809330940247,
+    "equal_live": true,
+    "buffer_peak": 0.039615970104932785,
+    "buffer_finite": true
+   },
+   {
+    "b": 53,
+    "voice_peak": 0.7563336491584778,
+    "voice_finite": true,
+    "live_peak": 0.7563336491584778,
+    "equal_live": true,
+    "buffer_peak": 0.0395873598754406,
+    "buffer_finite": true
+   },
+   {
+    "b": 54,
+    "voice_peak": 0.7391616106033325,
+    "voice_finite": true,
+    "live_peak": 0.7391616106033325,
+    "equal_live": true,
+    "buffer_peak": 0.037046123296022415,
+    "buffer_finite": true
+   },
+   {
+    "b": 55,
+    "voice_peak": 0.7363676428794861,
+    "voice_finite": true,
+    "live_peak": 0.7363676428794861,
+    "equal_live": true,
+    "buffer_peak": 0.03878166526556015,
+    "buffer_finite": true
+   },
+   {
+    "b": 56,
+    "voice_peak": 0.7320965528488159,
+    "voice_finite": true,
+    "live_peak": 0.7320965528488159,
+    "equal_live": true,
+    "buffer_peak": 0.03720077499747276,
+    "buffer_finite": true
+   },
+   {
+    "b": 57,
+    "voice_peak": 0.7171874642372131,
+    "voice_finite": true,
+    "live_peak": 0.7171874642372131,
+    "equal_live": true,
+    "buffer_peak": 0.03728199750185013,
+    "buffer_finite": true
+   },
+   {
+    "b": 58,
+    "voice_peak": 0.7034183740615845,
+    "voice_finite": true,
+    "live_peak": 0.7034183740615845,
+    "equal_live": true,
+    "buffer_peak": 0.03606100380420685,
+    "buffer_finite": true
+   },
+   {
+    "b": 59,
+    "voice_peak": 0.6841160655021667,
+    "voice_finite": true,
+    "live_peak": 0.6841160655021667,
+    "equal_live": true,
+    "buffer_peak": 0.034824397414922714,
+    "buffer_finite": true
+   },
+   {
+    "b": 60,
+    "voice_peak": 0.6952854990959167,
+    "voice_finite": true,
+    "live_peak": 0.6952854990959167,
+    "equal_live": true,
+    "buffer_peak": 0.03403257951140404,
+    "buffer_finite": true
+   },
+   {
+    "b": 61,
+    "voice_peak": 0.671355128288269,
+    "voice_finite": true,
+    "live_peak": 0.671355128288269,
+    "equal_live": true,
+    "buffer_peak": 0.032293833792209625,
+    "buffer_finite": true
+   },
+   {
+    "b": 62,
+    "voice_peak": 0.6639182567596436,
+    "voice_finite": true,
+    "live_peak": 0.6639182567596436,
+    "equal_live": true,
+    "buffer_peak": 0.03224321827292442,
+    "buffer_finite": true
+   },
+   {
+    "b": 63,
+    "voice_peak": 0.646908700466156,
+    "voice_finite": true,
+    "live_peak": 0.646908700466156,
+    "equal_live": true,
+    "buffer_peak": 0.030488869175314903,
+    "buffer_finite": true
+   },
+   {
+    "b": 64,
+    "voice_peak": 0.6375802159309387,
+    "voice_finite": true,
+    "live_peak": 0.6375802159309387,
+    "equal_live": true,
+    "buffer_peak": 0.030301425606012344,
+    "buffer_finite": true
+   },
+   {
+    "b": 65,
+    "voice_peak": 0.6552349925041199,
+    "voice_finite": true,
+    "live_peak": 0.6552349925041199,
+    "equal_live": true,
+    "buffer_peak": 0.029957687482237816,
+    "buffer_finite": true
+   },
+   {
+    "b": 66,
+    "voice_peak": 0.6682115793228149,
+    "voice_finite": true,
+    "live_peak": 0.6682115793228149,
+    "equal_live": true,
+    "buffer_peak": 0.029559554532170296,
+    "buffer_finite": true
+   },
+   {
+    "b": 67,
+    "voice_peak": 0.6435210704803467,
+    "voice_finite": true,
+    "live_peak": 0.6435210704803467,
+    "equal_live": true,
+    "buffer_peak": 0.03047051467001438,
+    "buffer_finite": true
+   },
+   {
+    "b": 68,
+    "voice_peak": 0.6773598790168762,
+    "voice_finite": true,
+    "live_peak": 0.6773598790168762,
+    "equal_live": true,
+    "buffer_peak": 0.03137221559882164,
+    "buffer_finite": true
+   },
+   {
+    "b": 69,
+    "voice_peak": 0.6842782497406006,
+    "voice_finite": true,
+    "live_peak": 0.6842782497406006,
+    "equal_live": true,
+    "buffer_peak": 0.03033546358346939,
+    "buffer_finite": true
+   },
+   {
+    "b": 70,
+    "voice_peak": 0.6909607648849487,
+    "voice_finite": true,
+    "live_peak": 0.6909607648849487,
+    "equal_live": true,
+    "buffer_peak": 0.03212519362568855,
+    "buffer_finite": true
+   },
+   {
+    "b": 71,
+    "voice_peak": 0.7015247344970703,
+    "voice_finite": true,
+    "live_peak": 0.7015247344970703,
+    "equal_live": true,
+    "buffer_peak": 0.03264402598142624,
+    "buffer_finite": true
+   },
+   {
+    "b": 72,
+    "voice_peak": 0.7167026996612549,
+    "voice_finite": true,
+    "live_peak": 0.7167026996612549,
+    "equal_live": true,
+    "buffer_peak": 0.03276023268699646,
+    "buffer_finite": true
+   },
+   {
+    "b": 73,
+    "voice_peak": 0.6907534599304199,
+    "voice_finite": true,
+    "live_peak": 0.6907534599304199,
+    "equal_live": true,
+    "buffer_peak": 0.03237209469079971,
+    "buffer_finite": true
+   },
+   {
+    "b": 74,
+    "voice_peak": 0.7230977416038513,
+    "voice_finite": true,
+    "live_peak": 0.7230977416038513,
+    "equal_live": true,
+    "buffer_peak": 0.032581258565187454,
+    "buffer_finite": true
+   },
+   {
+    "b": 75,
+    "voice_peak": 0.7200242280960083,
+    "voice_finite": true,
+    "live_peak": 0.7200242280960083,
+    "equal_live": true,
+    "buffer_peak": 0.03275178745388985,
+    "buffer_finite": true
+   },
+   {
+    "b": 76,
+    "voice_peak": 0.704677402973175,
+    "voice_finite": true,
+    "live_peak": 0.704677402973175,
+    "equal_live": true,
+    "buffer_peak": 0.032777685672044754,
+    "buffer_finite": true
+   },
+   {
+    "b": 77,
+    "voice_peak": 0.7141814231872559,
+    "voice_finite": true,
+    "live_peak": 0.7141814231872559,
+    "equal_live": true,
+    "buffer_peak": 0.03267087787389755,
+    "buffer_finite": true
+   },
+   {
+    "b": 78,
+    "voice_peak": 0.7060814499855042,
+    "voice_finite": true,
+    "live_peak": 0.7060814499855042,
+    "equal_live": true,
+    "buffer_peak": 0.0311297457665205,
+    "buffer_finite": true
+   },
+   {
+    "b": 79,
+    "voice_peak": 0.7038692235946655,
+    "voice_finite": true,
+    "live_peak": 0.7038692235946655,
+    "equal_live": true,
+    "buffer_peak": 0.032453808933496475,
+    "buffer_finite": true
+   },
+   {
+    "b": 80,
+    "voice_peak": 0.7026218175888062,
+    "voice_finite": true,
+    "live_peak": 0.7026218175888062,
+    "equal_live": true,
+    "buffer_peak": 0.032114241272211075,
+    "buffer_finite": true
+   },
+   {
+    "b": 81,
+    "voice_peak": 0.6964229345321655,
+    "voice_finite": true,
+    "live_peak": 0.6964229345321655,
+    "equal_live": true,
+    "buffer_peak": 0.030625274404883385,
+    "buffer_finite": true
+   },
+   {
+    "b": 82,
+    "voice_peak": 0.7035189867019653,
+    "voice_finite": true,
+    "live_peak": 0.7035189867019653,
+    "equal_live": true,
+    "buffer_peak": 0.03138010576367378,
+    "buffer_finite": true
+   },
+   {
+    "b": 83,
+    "voice_peak": 0.6976546049118042,
+    "voice_finite": true,
+    "live_peak": 0.6976546049118042,
+    "equal_live": true,
+    "buffer_peak": 0.030343767255544662,
+    "buffer_finite": true
+   },
+   {
+    "b": 84,
+    "voice_peak": 0.6897695660591125,
+    "voice_finite": true,
+    "live_peak": 0.6897695660591125,
+    "equal_live": true,
+    "buffer_peak": 0.03005787916481495,
+    "buffer_finite": true
+   },
+   {
+    "b": 85,
+    "voice_peak": 0.6965094208717346,
+    "voice_finite": true,
+    "live_peak": 0.6965094208717346,
+    "equal_live": true,
+    "buffer_peak": 0.030132364481687546,
+    "buffer_finite": true
+   },
+   {
+    "b": 86,
+    "voice_peak": 0.694219708442688,
+    "voice_finite": true,
+    "live_peak": 0.694219708442688,
+    "equal_live": true,
+    "buffer_peak": 0.029702674597501755,
+    "buffer_finite": true
+   },
+   {
+    "b": 87,
+    "voice_peak": 0.6918269395828247,
+    "voice_finite": true,
+    "live_peak": 0.6918269395828247,
+    "equal_live": true,
+    "buffer_peak": 0.02991262823343277,
+    "buffer_finite": true
+   },
+   {
+    "b": 88,
+    "voice_peak": 0.6934951543807983,
+    "voice_finite": true,
+    "live_peak": 0.6934951543807983,
+    "equal_live": true,
+    "buffer_peak": 0.02953322045505047,
+    "buffer_finite": true
+   },
+   {
+    "b": 89,
+    "voice_peak": 0.6964824795722961,
+    "voice_finite": true,
+    "live_peak": 0.6964824795722961,
+    "equal_live": true,
+    "buffer_peak": 0.029711218550801277,
+    "buffer_finite": true
+   },
+   {
+    "b": 90,
+    "voice_peak": 0.7030977606773376,
+    "voice_finite": true,
+    "live_peak": 0.7030977606773376,
+    "equal_live": true,
+    "buffer_peak": 0.02983483485877514,
+    "buffer_finite": true
+   },
+   {
+    "b": 91,
+    "voice_peak": 0.7112828493118286,
+    "voice_finite": true,
+    "live_peak": 0.7112828493118286,
+    "equal_live": true,
+    "buffer_peak": 0.03004470095038414,
+    "buffer_finite": true
+   },
+   {
+    "b": 92,
+    "voice_peak": 0.7185846567153931,
+    "voice_finite": true,
+    "live_peak": 0.7185846567153931,
+    "equal_live": true,
+    "buffer_peak": 0.030456935986876488,
+    "buffer_finite": true
+   },
+   {
+    "b": 93,
+    "voice_peak": 0.7206211686134338,
+    "voice_finite": true,
+    "live_peak": 0.7206211686134338,
+    "equal_live": true,
+    "buffer_peak": 0.030734043568372726,
+    "buffer_finite": true
+   },
+   {
+    "b": 94,
+    "voice_peak": 0.7290486693382263,
+    "voice_finite": true,
+    "live_peak": 0.7290486693382263,
+    "equal_live": true,
+    "buffer_peak": 0.03057783842086792,
+    "buffer_finite": true
+   },
+   {
+    "b": 95,
+    "voice_peak": 0.7151652574539185,
+    "voice_finite": true,
+    "live_peak": 0.7151652574539185,
+    "equal_live": true,
+    "buffer_peak": 0.030948126688599586,
+    "buffer_finite": true
+   },
+   {
+    "b": 96,
+    "voice_peak": 0.7355993986129761,
+    "voice_finite": true,
+    "live_peak": 0.7355993986129761,
+    "equal_live": true,
+    "buffer_peak": 0.0298005323857069,
+    "buffer_finite": true
+   },
+   {
+    "b": 97,
+    "voice_peak": 0.7281562089920044,
+    "voice_finite": true,
+    "live_peak": 0.7281562089920044,
+    "equal_live": true,
+    "buffer_peak": 0.03074541501700878,
+    "buffer_finite": true
+   },
+   {
+    "b": 98,
+    "voice_peak": 0.7460286021232605,
+    "voice_finite": true,
+    "live_peak": 0.7460286021232605,
+    "equal_live": true,
+    "buffer_peak": 0.03002031333744526,
+    "buffer_finite": true
+   },
+   {
+    "b": 99,
+    "voice_peak": 0.7688642740249634,
+    "voice_finite": true,
+    "live_peak": 0.7688642740249634,
+    "equal_live": true,
+    "buffer_peak": 0.03264973685145378,
+    "buffer_finite": true
+   },
+   {
+    "b": 100,
+    "voice_peak": 0.7970806956291199,
+    "voice_finite": true,
+    "live_peak": 0.7970806956291199,
+    "equal_live": true,
+    "buffer_peak": 0.03245224431157112,
+    "buffer_finite": true
+   },
+   {
+    "b": 101,
+    "voice_peak": 0.7989989519119263,
+    "voice_finite": true,
+    "live_peak": 0.7989989519119263,
+    "equal_live": true,
+    "buffer_peak": 0.03450910747051239,
+    "buffer_finite": true
+   },
+   {
+    "b": 102,
+    "voice_peak": 0.8304007053375244,
+    "voice_finite": true,
+    "live_peak": 0.8304007053375244,
+    "equal_live": true,
+    "buffer_peak": 0.03539283201098442,
+    "buffer_finite": true
+   },
+   {
+    "b": 103,
+    "voice_peak": 0.8062241673469543,
+    "voice_finite": true,
+    "live_peak": 0.8062241673469543,
+    "equal_live": true,
+    "buffer_peak": 0.03575393557548523,
+    "buffer_finite": true
+   },
+   {
+    "b": 104,
+    "voice_peak": 0.8444164991378784,
+    "voice_finite": true,
+    "live_peak": 0.8444164991378784,
+    "equal_live": true,
+    "buffer_peak": 0.03702857345342636,
+    "buffer_finite": true
+   },
+   {
+    "b": 105,
+    "voice_peak": 0.8485457897186279,
+    "voice_finite": true,
+    "live_peak": 0.8485457897186279,
+    "equal_live": true,
+    "buffer_peak": 0.03521384671330452,
+    "buffer_finite": true
+   },
+   {
+    "b": 106,
+    "voice_peak": 0.850473165512085,
+    "voice_finite": true,
+    "live_peak": 0.850473165512085,
+    "equal_live": true,
+    "buffer_peak": 0.03752472996711731,
+    "buffer_finite": true
+   },
+   {
+    "b": 107,
+    "voice_peak": 0.8624712228775024,
+    "voice_finite": true,
+    "live_peak": 0.8624712228775024,
+    "equal_live": true,
+    "buffer_peak": 0.037236131727695465,
+    "buffer_finite": true
+   },
+   {
+    "b": 108,
+    "voice_peak": 0.8351813554763794,
+    "voice_finite": true,
+    "live_peak": 0.8351813554763794,
+    "equal_live": true,
+    "buffer_peak": 0.037687383592128754,
+    "buffer_finite": true
+   },
+   {
+    "b": 109,
+    "voice_peak": 0.8634688258171082,
+    "voice_finite": true,
+    "live_peak": 0.8634688258171082,
+    "equal_live": true,
+    "buffer_peak": 0.03776375949382782,
+    "buffer_finite": true
+   },
+   {
+    "b": 110,
+    "voice_peak": 0.8554089665412903,
+    "voice_finite": true,
+    "live_peak": 0.8554089665412903,
+    "equal_live": true,
+    "buffer_peak": 0.03653451427817345,
+    "buffer_finite": true
+   },
+   {
+    "b": 111,
+    "voice_peak": 0.8563413023948669,
+    "voice_finite": true,
+    "live_peak": 0.8563413023948669,
+    "equal_live": true,
+    "buffer_peak": 0.03697025030851364,
+    "buffer_finite": true
+   },
+   {
+    "b": 112,
+    "voice_peak": 0.85234534740448,
+    "voice_finite": true,
+    "live_peak": 0.85234534740448,
+    "equal_live": true,
+    "buffer_peak": 0.03540413826704025,
+    "buffer_finite": true
+   },
+   {
+    "b": 113,
+    "voice_peak": 0.8394214510917664,
+    "voice_finite": true,
+    "live_peak": 0.8394214510917664,
+    "equal_live": true,
+    "buffer_peak": 0.03636613115668297,
+    "buffer_finite": true
+   },
+   {
+    "b": 114,
+    "voice_peak": 0.8517290353775024,
+    "voice_finite": true,
+    "live_peak": 0.8517290353775024,
+    "equal_live": true,
+    "buffer_peak": 0.03582913428544998,
+    "buffer_finite": true
+   },
+   {
+    "b": 115,
+    "voice_peak": 0.8722895383834839,
+    "voice_finite": true,
+    "live_peak": 0.8722895383834839,
+    "equal_live": true,
+    "buffer_peak": 0.03608252853155136,
+    "buffer_finite": true
+   },
+   {
+    "b": 116,
+    "voice_peak": 0.8911951184272766,
+    "voice_finite": true,
+    "live_peak": 0.8911951184272766,
+    "equal_live": true,
+    "buffer_peak": 0.03684881329536438,
+    "buffer_finite": true
+   },
+   {
+    "b": 117,
+    "voice_peak": 0.8872981667518616,
+    "voice_finite": true,
+    "live_peak": 0.8872981667518616,
+    "equal_live": true,
+    "buffer_peak": 0.03769845515489578,
+    "buffer_finite": true
+   },
+   {
+    "b": 118,
+    "voice_peak": 0.9004671573638916,
+    "voice_finite": true,
+    "live_peak": 0.9004671573638916,
+    "equal_live": true,
+    "buffer_peak": 0.03675244003534317,
+    "buffer_finite": true
+   },
+   {
+    "b": 119,
+    "voice_peak": 0.9142767190933228,
+    "voice_finite": true,
+    "live_peak": 0.9142767190933228,
+    "equal_live": true,
+    "buffer_peak": 0.03853035345673561,
+    "buffer_finite": true
+   }
+  ],
+  "differing": [],
+  "peak": 0.9142767190933228,
+  "blown_end": 0,
+  "kills": 0,
+  "skips": 0
+ }
+}

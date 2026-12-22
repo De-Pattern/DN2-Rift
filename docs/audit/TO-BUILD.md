@@ -2,6 +2,19 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-22 late morning (the same firing, its message read after report 60): the sixty-first report: `7fe4d8fe` and slim STRATA checked
+
+`STABILITY-AUDIT.md`, "sixty-first report". No unit risk. GUARD SAFE, K 1.28, TAIL 348,000.
+
+- **`7fe4d8fe`: right.** `test_tune_range`, `test_ungated` and `test_fascia2_driven`: 71 passed. F116: report 60's
+  scan now has 0 of 864 cells stepping (64), no block's first sample over 1.5 times the largest step elsewhere,
+  largest peak 0.923; the corner 45 cells step, 4 over twice, worst 3.3 times (142, 33, 15.9), largest 1.380. On the
+  DSP the two corner panels equal `live` for 120 of 120 blocks, BLOWN_COUNT 0.
+- **Slim STRATA (`26b93690`) on `wip/t12`: nothing against it.** Its 39 tests pass; report 48's free-frame rows are
+  the same samples. One voice at K 1.28: default strike 18,654 / held 14,879 (floor 34,000); heavy (DETH, COHE,
+  RING, BED 127) 43,531 / 38,909 (floor 58,900). Not measured: a crowded frame, the poke test, LOOSE and OFF.
+- Undecided: F117 (SILT 2's step after a two-block gap), and report 60's Q1 and Q3.
+
 ## 2026-12-22 morning (a firing at 09:33 ET, the minute `bb80a8fa` landed on `wip/f2`; no message): the sixtieth report: F113, F114, F115 (1) checked on t11's source; F100, F101, F115 (2) on `wip/t12`; the gate's list; F116; F117; the poke test
 
 `STABILITY-AUDIT.md`, "sixtieth report". Tips `bb80a8fa` (`wip/f2`) and `35121310` (`wip/t12`). No unit risk:

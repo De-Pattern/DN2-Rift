@@ -12250,3 +12250,52 @@ against the slot's reads at K 1.28, the runner steps `koff` and `sstress` as cha
 - **Next pass:** the decisions on F116 and F117; SILT 2 under the guard on `wip/t12` or its successor (cost at
   K 1.28 against its floors, the poke test on its words, a stepping scan of its ceiling); then direction 3.
 - Findings F1 to F117. Undecided: F116, F117.
+
+## 2026-12-22 late morning (the same firing; its message arrived after report 60 was pushed): the sixty-first report: F116's fix and the gate's list checked at `7fe4d8fe`; slim STRATA (`26b93690`) checked on `wip/t12`
+
+Tips `7fe4d8fe` (`wip/f2`, landed 17 seconds after report 60) and `35121310` (`wip/t12`, which carries `26b93690`).
+**No unit risk.** GUARD SAFE on every runner row; K 1.28, TAIL 348,000.
+
+**A correction to report 60's LOG row first.** It said the firing had no message. It had one, delivered after the
+pass: "Landed: FASCIA 2 for 0.62-t11 ... `wip/f2`, `bb80a8fa`. Also new: STRATA slimmed bit for bit, `wip/strata`,
+`26b93690`." Report 60 covered the first half; this covers the second, and the commit that answered report 60's
+first push.
+
+### 1. `7fe4d8fe` checked (F116's fix, the gate's list)
+
+| what | check | result |
+|---|---|---|
+| `test_tune_range` in `ship_gate.py` | `pytest test/test_tune_range.py test/test_ungated.py test/test_fascia2_driven.py` | 71 passed (`r61_tests_7fe4d8fe.log`); `test_ungated` passes |
+| F116: trial Y's rule and CEIL_FALL 0.997 (was 0.985) | report 60's scan, 864 plain panels, host | **0 cells step** (64 before); no block's first sample steps over 1.5 times the largest step elsewhere; largest peak 0.923 (0.936) |
+| the same | report 58's corner, 324 cells | 45 step, 4 over twice, worst 3.3 times (142, 33, 15.9 before); largest 1.380 (1.381); none over 2, all finite |
+| the level on the DSP | `audit_f2_walk_loud.py`, the two corner panels, 120 blocks | 0 of 120 blocks differ from `live`; peaks 0.47 and 0.91; BLOWN_COUNT 0 |
+
+**F116 is fixed in what I measured.** One thing the slower fall changes, read and not measured: a note that passes
+CEIL at its strike keeps its gain down for longer (the held peak takes about 230 blocks, 150 ms, to fall from 2.0 to
+1.0; it was about 46). That is the level of loud notes over their first tenth of a second, not a fault. Not done: a
+stepping cell on the DSP (there is none left in the scan to run); listening.
+
+### 2. Slim STRATA (`40b5a81a`, `c0561896`, `26b93690`), on `wip/t12`
+
+| check | result |
+|---|---|
+| `test/test_strata_program.py` | 39 passed (`r61_t12_test_strata.log`) |
+| the free-frame retrigger scene of report 48, default knobs | report 48's samples to the fifth decimal (0.14641 into block 30, 0.00044 and 0.02350 on block 32): the slim loop is the old sound in that scene |
+
+Cost and floors, one voice, `audit_strikecut.py --kind strata` and `strata-heavy` (DETH, COHE, RING, BED at 127),
+GUARD SAFE, ENTRY 60,000, the walk's own run times at K 1.28:
+
+| panel | strike block | its floor | held block |
+|---|---|---|---|
+| default (no COHE, RING, BED) | 18,654 | 34,000 | 14,879 |
+| heavy | 43,531 | 58,900 | 38,909 |
+
+Both strikes are under their floors on the unit's clock, and the asks read from the DSP are the floors less half of
+HARD - LIMIT (13,166 and 38,066). The build session's 52,085 and 47,000 for the old loop are K 1 figures (66,700 and
+60,200 on this clock): the heavy voice's held block is down by about a third, the default's by more. Not measured:
+STRATA under a crowded frame, the poke test on its words, LOOSE and OFF.
+
+### 3. Standing asks, limits, next
+
+- Standing asks, harness limits and the next pass as report 60. F116 now has a decision and a checked fix.
+- Findings F1 to F117. Undecided: F117.

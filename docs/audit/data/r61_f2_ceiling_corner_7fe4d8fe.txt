@@ -1,0 +1,6 @@
+corner tip: CEIL 1.0 K 1.6 FALL 0.997 EASE 0.15 SNAP 2.0; 1.0 s held; 324 cells
+cells with a snap: 45; with a snap's step over twice the largest step elsewhere: 4; not finite: 0; peak over 1: 42, over 2: 0, largest 1.380; largest step at a block's first sample over the largest elsewhere, worst cell: 3.3 x
+   corner PLUCK/MODAL                 note  36:   1 snaps, largest -1.3 dB, step 0.077 against 0.023, peak 0.882
+   corner HAMMER/MODAL                note  36:   3 snaps, largest -1.2 dB, step 0.068 against 0.021, peak 0.878
+   corner PLUCK/COUPLED               note  36:   1 snaps, largest -1.2 dB, step 0.108 against 0.038, peak 1.130
+   corner PLUCK/COUPLED               note  36:   1 snaps, largest -0.6 dB, step 0.041 against 0.017, peak 0.818
