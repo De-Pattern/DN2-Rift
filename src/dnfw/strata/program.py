@@ -1277,6 +1277,24 @@ class TG(OP.OG):
         ap_copy(True)
 
 
+FLOOR_FREE = 31_000                    # 2026-12-22: no COHE, RING or BED (BY_PARTIAL): its dearest panel 26,446 (rprof STRATA FREE) x 1.15
+
+
+def guard_floor(p, t_word: int, floor: int) -> None:
+    """guard.around's floor_code: R13 = FLOOR, or FLOOR_FREE when COHE, RING and BED all read 0 in slot t's frame words, as the knobs are read.
+    Clobbers R0, R1, R3, R4, R5, R12, I1, I12"""
+    from . import machines as SM
+    p.ld(5, t_word)
+    PP.t146(p, 5, 5)
+    p.iconst(4, 0)
+    for c in ("COHE", "RING", "BED"):
+        PP.half(p, 3, 168 + 2 * SM.SLOTS[c][1], 5)
+        p.iop(4, 4, "OR", 3)
+    p.lsh(4, 4, -8)
+    p.iconst(13, floor)
+    p.ifz(4, "EQ", lambda: p.iconst(13, FLOOR_FREE))
+
+
 def voice(p, L: Layout, t: int | None = None) -> TG:
     g = TG(p, L)
     saved = p.scr_on

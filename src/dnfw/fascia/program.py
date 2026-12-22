@@ -6025,7 +6025,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     stg = []
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: stg.append(STP.voice(p, STL_)),
              rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=10,
-             floor=_strata_floor())
+             floor=_strata_floor(), floor_code=(lambda fl: STP.guard_floor(p, L.C["t"], fl)) if STP.BY_PARTIAL else None)
     p.jump("", nxt)
     cng = []
     if _CNM.ON_DSP:
