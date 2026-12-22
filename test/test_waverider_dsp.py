@@ -556,7 +556,8 @@ def test_rift_link_tables():
     from dnfw.ligature import machines as LGM_    # (2026-12-20: LIGATURE's tables sent only while it is in the build)
     lig_t = ((dsp.LIG_TABLES_DDR, LGP_.tables_bytes()),) if LGM_.ON_DSP else ()
     for at_, tb in (*lig_t, (dsp.STRATA_TABLES_DDR, STP_.tables_bytes()),
-                    (dsp.SILT_TABLES_DDR, SLD_.tables_bytes()), (dsp.CHORUS_TABLES_DDR, CHD_.tables_bytes())):
+                    *(((dsp.SILT_TABLES_DDR, SLD_.tables_bytes()),) if dsp._slt_types.SILT_V1 else ()),
+                    (dsp.CHORUS_TABLES_DDR, CHD_.tables_bytes())):
         o_ = at_ - dsp.LINK_TABLES_DDR
         assert data[o_:o_ + len(tb)] == tb and not any(a == at_ for _, a, _ in dsp.ddr_spans())
     assert dsp.STRATA_TABLES_DDR + len(STP_.tables_bytes()) <= dsp.SILT_TABLES_DDR
@@ -579,7 +580,8 @@ def test_rift_link_tables():
     # RIFT v0.49: FASCIA's, CONTOUR's, SPALL's and CONTACT's after the sample machines', in that order
     tail = ((dsp.FSC_TABLES_DDR, dsp._fsc_tables()), (dsp.CONTOUR_TABLES_DDR, dsp._ctr_tables()),
             (dsp.SPALL_TABLES_DDR, dsp._spl_tables()), *(((dsp.CONTACT_TABLES_DDR, dsp._cnt_tables()),) if dsp._cnt_types.ON_DSP else ()),
-            (dsp.SHFT_TABLES_DDR, dsp._perc_sine()))      # stabilization (v0.57): the walk's sine, out of the image
+            (dsp.SHFT_TABLES_DDR, dsp._perc_sine()),      # stabilization (v0.57): the walk's sine, out of the image
+            *(() if dsp._slt_types.SILT_V1 else ((dsp.SILT2_TABLES_DDR, dsp._silt2_tables()),)))   # SILT 2's, after it; SILT 1's not sent
     end = dsp.SMP_TABLES_DDR + len(dsp._smp_tables())
     for at_, tb in tail:
         assert at_ >= end
@@ -684,3 +686,19 @@ def test_dsp_id_in_the_image():
         x = (x + w) & 0xFFFFFFFF
         y = (y + x) & 0xFFFFFFFF
     assert (x, y) == dsp.dsp_id_sums()
+
+
+def test_every_gate_step_is_one_the_runner_runs():
+    """2026-12-22 (DN2 mk2's warning: its `frame` step was asked for beside another, never ran, and the part passed): every step the gate asks the
+    SHARC runner for has its place in the runner's own source, so a part of several cannot drop one without a word"""
+    import pathlib
+    import re
+    import sys
+    root = pathlib.Path(__file__).resolve().parent.parent
+    sys.path.insert(0, str(root / "scripts"))
+    import gate_sharc as GS
+    src = (root / "scripts/sharc_waverider_m5.py").read_text(encoding="utf-8")
+    runs = set(re.findall(r'"(\w+)" in steps', src)) | set(re.findall(r'\(\(?"(\w+)", "', src))
+    asked = {s for p in GS.parts() for s in p}
+    assert len(asked) > 60 and not asked - runs, sorted(asked - runs)
+    assert "no_such_step" not in runs

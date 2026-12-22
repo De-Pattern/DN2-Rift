@@ -3138,7 +3138,8 @@ def main() -> int:
         # 6f4e. 2026-12-20 (the owner's decision 2, Q-R-35; the auditor's F106): SILT's QUAL does nothing on the SILT
         # material in MODE SOLO: page 4 (CONFIG) with MAT FIBER and with MAT SILT (GEST BOW, MODE SOLO, everything else the
         # defaults): only MAT's box and QUAL's ("--") differ; DIST, MODE, LOOP, SHAPE, TUNE the same (test_silt_inert holds
-        # the mask against the model on random panels). silt.machines.SHOW_INERT off: QUAL as FIBER's
+        # the mask against the model on random panels). silt.machines.SHOW_INERT off: QUAL as FIBER's.
+        # 2026-12-22 (SILT 2): FLUID too, and the boxes that change on every page are MAT's and those silt.machines.INERT names there
         from dnfw.silt import machines as _SLi       # noqa: PLC0415
         if "smp_machine_commit" in lay and _SLi.SHOW_INERT:
             kit_i = 0x4210C08C
@@ -3154,7 +3155,8 @@ def main() -> int:
                         f"poke:{mode_at:#x}:{_SLi.rep_word('MODE', 0):04x}")
             rnd_i = ",".join(["tap:2", "wait:10"] * len(_SLi.PAGES))
             ss = [f"wait:3,poke:{tyi:#x}:{_SLi.TYPE:02x}", "wait:6", "tap:2", "wait:10"]
-            for o, tag in ((0, "f"), (1, "s")):
+            mats = [(0, "f"), (1, "s")] + ([] if _SLi.SILT_V1 else [(3, "w")])
+            for o, tag in mats:
                 ss += [mat_poke(o), "wait:6", rnd_i]
                 for k in range(len(_SLi.PAGES)):
                     ss += ["tap:2", "wait:10", f"png:{tag}{k}"]
@@ -3173,7 +3175,7 @@ def main() -> int:
                     r = json.loads(sij.read_text())
                     sh = {n: np.array(Image.open(f).convert("L")) > 128 for n, f in r["screens"].items()}
                     np_ = len(_SLi.PAGES)
-                    if not all(f"{t}{k}" in sh for t in "fs" for k in range(np_)):
+                    if not all(f"{t}{k}" in sh for _o, t in mats for k in range(np_)):
                         return False, "screens missing: " + json.dumps(sorted(sh))
                     sc = sh["f0"].shape[1] // 128
 
@@ -3181,19 +3183,17 @@ def main() -> int:
                         x0 = 26 * (i & 3) + 20
                         y0 = 12 if i < 4 else 39
                         return img[y0 * sc:(y0 + 15) * sc, x0 * sc:(x0 + 26) * sc]
-                    diff = [k for k in range(np_) if (sh[f"f{k}"] != sh[f"s{k}"]).any()]
-                    cfg = [k for k in range(np_) if (box(sh[f"f{k}"], jm % 8) != box(sh[f"s{k}"], jm % 8)).any()]
-                    k = cfg[0] if len(cfg) == 1 else None
-                    ch = [i for i in range(8) if k is not None and (box(sh[f"f{k}"], i) != box(sh[f"s{k}"], i)).any()]
-                    want = sorted({jm % 8, _SLi.CONTROLS.index("QUAL") % 8})
-                    facts = {
-                        "only the CONFIG page changes with MAT": diff == cfg and len(cfg) == 1,
-                        "on it, MAT's and QUAL's boxes change; DIST, MODE, LOOP, SHAPE, TUNE do not": ch == want,
-                        "no fault reported, no stack freed": not r.get("fault_reports") and not r.get("stack_frees"),
-                    }
+                    facts = {"no fault reported, no stack freed": not r.get("fault_reports") and not r.get("stack_frees")}
+                    seen = {}
+                    for o, tag in mats[1:]:
+                        m = _SLi.CHOICES["MAT"][o]
+                        dead = {_SLi.CONTROLS.index(c) for c in _SLi.INERT[("SOLO", m, _SLi.CHOICES["GEST"][0])]}
+                        got = {8 * k + i for k in range(np_) for i in range(8) if (box(sh[f"f{k}"], i) != box(sh[f"{tag}{k}"], i)).any()}
+                        seen[m] = sorted(_SLi.CONTROLS[c] for c in got)
+                        facts[f"{m}: MAT's box and those of its controls that do nothing change, no other"] = got == dead | {jm}
                     good = all(facts.values())
-                    why = json.dumps({kk: v for kk, v in facts.items() if not v}) + f" pages differing {diff}, boxes {ch}"
-                return good, ("SILT on MAT SILT, MODE SOLO: QUAL reads \"--\"; the other CONFIG boxes as on FIBER" if good else why)
+                    why = json.dumps({kk: v for kk, v in facts.items() if not v}) + f" boxes changed {json.dumps(seen)}"
+                return good, ("SILT, GEST BOW, MODE SOLO: against FIBER only MAT and the controls that do nothing (\"--\") change: " + json.dumps(seen) if good else why)
             later("siltinert", "SILT's controls that do nothing on its MAT and GEST read \"--\" (ColdFire)",
                   "SILT's controls that do nothing on its MAT and GEST read \"--\" (ColdFire)",
                   [si_cmd, sorted(EMU_ENV.items())], si_body)
