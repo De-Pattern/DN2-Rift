@@ -208,6 +208,8 @@ STRATA_FLOOR_L1 = True    # 2026-12-19: re-derived here: rprof RPROF_NOHOOK STRA
 
 def _strata_floor() -> int:
     from ..strata import program as _stp
+    if _stp.TICK_L1 and _stp.BY_PARTIAL:
+        return _stp.FLOOR_COUPLED                # (without COHE, RING and BED: strata.program.guard_floor)
     return 61_000 if (_stp.TICK_L1 and STRATA_FLOOR_L1) else 108_000
 
 
@@ -6033,7 +6035,7 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     stg = []
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: stg.append(STP.voice(p, STL_)),
              rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=10,
-             floor=_strata_floor())
+             floor=_strata_floor(), floor_code=(lambda fl: STP.guard_floor(p, L.C["t"], fl)) if STP.BY_PARTIAL else None)
     p.jump("", nxt)
     cng = []
     if _CNM.ON_DSP:

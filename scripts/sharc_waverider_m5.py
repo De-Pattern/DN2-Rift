@@ -11013,6 +11013,10 @@ def step_rprof(init, sound, machines) -> dict:
             "SPALL": lambda tr: sp_frame(sound, machines, {0: (_spl_heavy(), 48.0)}, trig=tr),
             # RIFT v0.41: STRATA with every mechanism on (all twelve partials, COHE, RING, BED, BLUR, DRV, EROD, FLOW)
             "STRATA": lambda tr: st_frame(sound, machines, {0: (_str_heavy(), 48.0)}, trig=tr),
+            # 2026-12-22: its default panel, and every colour that couples no partials
+            "STRATA INIT": lambda tr: st_frame(sound, machines, {0: (__import__("dnfw.strata.bench", fromlist=["x"]).panel_knobs(), 48.0)}, trig=tr),
+            "STRATA FREE": lambda tr: st_frame(sound, machines, {0: (__import__("dnfw.strata.bench", fromlist=["x"]).panel_knobs(
+                DENS=127, BLUR=127, DRV=127, EROD=60, FLOW=90, MRPH=40, FORM=100, SETL=20, TURB=90, DETH=127), 48.0)}, trig=tr),
             "ONESHOT": lambda tr: base_frame(sound, machines, t0=SM.TYPE_OF["ONESHOT"], overrides=smp_words(),
                                              trigger=bool(tr)).to_bytes(),
             "GRID": lambda tr: base_frame(sound, machines, t0=SM.TYPE_OF["GRID"], overrides=smp_words({SM.SAMP_REC: 4}),

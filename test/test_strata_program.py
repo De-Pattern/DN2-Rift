@@ -172,3 +172,21 @@ def test_v041_garbage_state_starts_clean():
     d.mem = B.Mem(read)
     a, b, first = B.compare(lambda k: B.panel_knobs(), {3: 64.0}, 12, dsp=d)
     assert first is None, first
+
+
+def test_the_guards_floor_follows_the_coupling():
+    """2026-12-22: a panel without COHE, RING and BED (partials one at a time) is asked the smaller floor; any of the three on, the full one"""
+    from dnfw.fascia import bench as FB
+    from dnfw.perc.dsl import Mem, Prog
+    from dnfw.strata import machines as SM, program as P
+    T_WORD, t = 0x5000, 5
+    for on in ({}, {"COHE": 1}, {"RING": 1}, {"BED": 1}, {"COHE": 127, "RING": 127, "BED": 127}, {"DENS": 127, "DRV": 127}):
+        f, mem = FB.Frame(), Mem(lambda a: 0)
+        for c, v in on.items():
+            f.half(168 + 2 * SM.SLOTS[c][1] + 146 * t, v << 8)
+        for a, x in f.w.items():
+            mem.put(a, x)
+        mem.put(T_WORD, t)
+        p = Prog("run", mem=mem)
+        P.guard_floor(p, T_WORD, P.FLOOR_COUPLED)
+        assert p.r[13] == (P.FLOOR_COUPLED if {"COHE", "RING", "BED"} & set(on) else P.FLOOR_FREE), on
