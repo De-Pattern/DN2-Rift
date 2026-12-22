@@ -500,7 +500,7 @@ read it: the lines stay, the next strike resets `lap`.
   1 with trial Y alone, 26 with the slower fall alone, none with both, and no gain step at all; largest peak 0.878 (0.892 before). Test:
   `test_the_ceiling_leaves_no_click`. The DSP equals the reference bit for bit.
 
-## Report 60, the rest (2026-12-22, 11:20 ET)
+## Report 60, the rest (2026-12-22, 11:08 ET)
 
 - **F117 (SILT 2 brings the old note back after a gap): taken** (0.62-t12), SILT 2's own form, not the guard's: the slot keeps the guard's block count of its last run,
   and a note that waits after a gap drops the one before it. The new note starts at once, as from silence. Four of the five new cases in `test_silt2_slot` fail without it.
