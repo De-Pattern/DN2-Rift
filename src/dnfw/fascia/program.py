@@ -208,6 +208,8 @@ STRATA_FLOOR_L1 = True    # 2026-12-19: re-derived here: rprof RPROF_NOHOOK STRA
 
 def _strata_floor() -> int:
     from ..strata import program as _stp
+    if _stp.TICK_L1 and _stp.BY_PARTIAL:
+        return _stp.FLOOR_COUPLED                # (without COHE, RING and BED: strata.program.guard_floor)
     return 61_000 if (_stp.TICK_L1 and STRATA_FLOOR_L1) else 108_000
 
 

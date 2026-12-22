@@ -151,7 +151,7 @@ SKIP_SILENT = True
 # and the fold at a quarter turn as 2 clip(r, 1/4) - r (r, 1/2 - r and -1/2 - r exactly). False: the loop as before
 BY_PARTIAL = True
 TREC = 6                               # a partial's words in the scratch: inc, ph, da, amp, rel, the partner's offset
-ARRAYS = {"eff": NK, "trec": TREC * N, "tsa": N + 1, "tsb": N + 1, "tap": 8, "xa": 2 * BLOCK + 1}
+ARRAYS = {"eff": NK, "trec": TREC * N, "tsa": N + 1, "tsb": N + 1, "tap": 8, "xa": 2 * BLOCK + 1, "sum": BLOCK}
 
 
 IDLE_SKIP = True   # RIFT v0.53: an idle slot (no note, nothing sounding) skips its knobs' read
@@ -758,7 +758,7 @@ class TG(OP.OG):
                 p.iop(0, 0, "OR", 1)
                 p.ld(1, C["fbe"])
                 p.iop(0, 0, "OR", 1)
-                p.ifz(0, "NE", lambda: self.rt("st_tick", self.ticks_l1), lambda: self.rt("st_part", self.ticks_by_partial))
+                p.ifz(0, "NE", lambda: self.rt("st_tick", self.ticks_coupled), lambda: self.rt("st_part", self.ticks_by_partial))
             elif TICK_L1:
                 self.rt("st_tick", self.ticks_l1)
             else:
@@ -905,6 +905,11 @@ class TG(OP.OG):
         self.tick_tail(self.R0("spn", 0), self.R0("amp", 0), self.R0("spn", 1), lambda j: V("ap", j),
                        lambda: self.recs(lambda: self.set(R("sp"), R("spn"))))
 
+    def bed(self, s0: Mv, a0: Mv, s1: Mv) -> None:
+        c = self.c
+        self.set(c("nz"), v_bi())
+        self.set(c("y"), c("y") + (c("bed") * c("nz")) * ((k(1.5) * s0) * a0 + (k(0.15) * c("asum")) * s1))
+
     def tick_tail(self, s0: Mv, a0: Mv, s1: Mv, ap, after_bed, blur_l1: bool = False) -> None:
         """a sample after its partials (y in the scratch): BED, BLUR, LEV, DRV, the clip, the output word. S0, S1: the
         first two partials' new samples, A0 the first's level, AP(j) BLUR's words; AFTER_BED runs once BED has read.
@@ -913,11 +918,7 @@ class TG(OP.OG):
         p, C, L = self.p, self.L.C, self.L
         c = self.c
 
-        def bed():
-            self.set(c("nz"), v_bi())
-            self.set(c("y"), c("y") + (c("bed") * c("nz")) * ((k(1.5) * s0) * a0
-                                                              + (k(0.15) * c("asum")) * s1))
-        self.icmp(self.ci("fbe"), "NE", 0, bed)
+        self.icmp(self.ci("fbe"), "NE", 0, lambda: self.bed(s0, a0, s1))
         after_bed()
 
         def blur():
@@ -985,8 +986,8 @@ class TG(OP.OG):
         """BY_PARTIAL (see the switch): the block's samples a partial at a time, in two passes: its phase folded for the sine (x) and its level into
         "xa"; then the sine two samples at once, one's product beside the other's sum. The sum in the scratch (L1): the slot's buffer is slow"""
         p, C, L = self.p, self.L.C, self.L
-        SUM, XA = L.A["trec"], L.A["xa"]
-        assert TREC * N >= BLOCK and BLOCK % 2 == 0
+        SUM, XA = L.A["sum"], L.A["xa"]
+        assert BLOCK % 2 == 0
 
         def at(i: int, a: int) -> None:
             p.iconst(12, a)
@@ -1077,6 +1078,17 @@ class TG(OP.OG):
         self.recs(partial)
         p.ld(12, C["vba"])                           # I2 back on the voice
         p.seti(2, 12)
+        self.rt("st_fin", self.finish)
+
+    def finish(self) -> None:
+        """BY_PARTIAL: the block's sums ("sum") through BLUR, then the level, DRV and the output's clip, into the slot's buffer"""
+        p, C, A = self.p, self.L.C, self.L.A
+        SUM, XA = A["sum"], A["xa"]
+
+        def at(i: int, a: int) -> None:
+            p.iconst(12, a)
+            p.seti(i, 12)
+
         def blur():                                  # an all-pass over the block, then the next: each reads only the one before
             at(4, SUM)
             at(1, XA)
@@ -1122,6 +1134,153 @@ class TG(OP.OG):
             p.st(C["y"], 0)
             self.level_out(True)
         p.loop(C["cnt0"], BLOCK, end)
+
+    def ticks_coupled(self) -> None:
+        """BY_PARTIAL, with COHE, RING or BED: a sample at a time, its twelve partials in three passes (none reads another's NEW sample). (a) the
+        phase and level on, the partner's last sample into the phase, the sine's argument; (b) the sines, two at once; (c) RING and the sum, the
+        samples kept as the last ones. The scratch: each partial's constants (inc, da, rel, its partner's address) and state (ph, amp)"""
+        p, C, A = self.p, self.L.C, self.L.A
+        KON, STA, SP_, NEW, XS = A["trec"], A["trec"] + 16 * N, A["tsa"], A["tsb"], A["xa"]
+        assert TREC == 6
+
+        def at(i: int, a: int) -> None:
+            p.iconst(12, a)
+            p.seti(i, 12)
+        at(4, KON)
+
+        def konst():
+            for wd in ("inc", "da", "rel"):
+                p.ldi(0, PR[wd], 3)
+                p.stpost(4, 0)
+            p.ldi(0, PR["nxa"], 3)                   # (4 x the partner's number)
+            p.iconst(12, SP_)
+            p.iop(0, 12, "+", 0)
+            p.stpost(4, 0)
+        self.recs(konst)
+        at(1, SP_)
+
+        def state():
+            for wd in ("ph", "amp"):
+                p.ldi(0, PR[wd], 3)
+                p.stpost(4, 0)
+            p.ldi(0, PR["sp"], 3)
+            p.stpost(1, 0)
+        self.recs(state)
+
+        def args():
+            p.ldpost(0, 1)                           # inc
+            p.ldi(3, 0, 2)                           # ph
+            p.par(("+", 3, 3, 0), ("ld", 1, 1))      # da
+            p.trunc(12, 3)
+            p.float_(12, 12, 6)
+            p.fop(3, 3, "-", 12)
+            p.ldi(2, 1, 2)                           # amp
+            p.par(("+", 2, 2, 1), ("st", 2, 3))
+            p.stpost(2, 2)
+            p.ldpost(14, 1)                          # rel
+            p.ldpost(12, 1)                          # the partner's last sample
+            p.seti(0, 12)
+            p.ldi(13, 0, 0)
+            p.fop(13, 8, "*", 13)
+            p.fop(13, 13, "*", 14)
+            p.fop(3, 3, "+", 13)                     # (over -0.35: COHE's most, 0.3498, by a sine by a level's share: + 1/2 truncates as it floors)
+            p.fop(14, 3, "+", 4)
+            p.trunc(12, 14)
+            p.float_(12, 12, 6)
+            p.fop(15, 3, "-", 12)
+            p.fclip(13, 15, 5)
+            p.fop(13, 13, "+", 13)
+            p.fop(15, 13, "-", 15)
+            p.fop(15, 15, "*", 7)
+            p.stpost(4, 15)
+
+        def two():                                   # as ticks_by_partial's: a (x F2, x2 F4) and b (F3, F5)
+            p.par(("*", 4, 2, 2), ("ld", 3, 1))
+            p.fop(8, 1, "*", 4)
+            p.fop(5, 3, "*", 3)
+            p.par(("*", 8, 1, 5), ("+", 0, 8, 12))
+            for c0, c1 in ((12, 13), (13, 14), (14, 15)):
+                p.par(("*", 8, 0, 4), ("+", 0, 8, c0))
+                p.par(("*", 8, 0, 5), ("+", 0, 8, c1))
+            p.par(("*", 4, 2, 4), ("+", 9, 8, 15))
+            p.fop(4, 0, "*", 4)
+            p.fop(5, 3, "*", 5)
+            p.fop(5, 9, "*", 5)
+            p.fop(4, 2, "+", 4)
+            p.fop(5, 3, "+", 5)
+            p.stpost(4, 4)
+            p.stpost(4, 5)
+
+        def mix(ring: bool):
+            def one():
+                p.ldpost(0, 1)
+                p.ldpost(1, 2)                       # the level
+                if ring:
+                    p.ldi(2, 1, 4)                   # the next partial's last sample
+                    p.fop(12, 0, "*", 5)
+                    p.fop(12, 12, "*", 2)
+                    p.fop(8, 0, "*", 4)
+                    p.fop(8, 8, "+", 12)
+                    p.par(("*", 8, 8, 1), ("ld", 3, 2))
+                else:
+                    p.par(("*", 8, 0, 1), ("ld", 3, 2))
+                p.fop(9, 9, "+", 8)
+                p.stpost(4, 0)
+            p.loop_par(10, N, one, one=11)
+
+        def sample():
+            p.ld(0, SP_)
+            p.st(SP_ + 4 * N, 0)                     # RING: 11's neighbour is 0
+            at(1, KON)
+            at(2, STA)
+            at(4, XS)
+            p.fconst(4, 0.5)
+            p.fconst(5, 0.25)
+            p.iconst(6, 0)
+            p.fconst(7, float(OP.LV.TWO_PI))
+            p.ld(8, C["cohe"])
+            p.loop_par(10, N, args, one=11)
+            at(1, XS)
+            at(4, NEW)
+            p.fconst(1, float(OP.SIN_C[4]))
+            for r, x in zip((12, 13, 14, 15), (OP.SIN_C[3], OP.SIN_C[2], OP.SIN_C[1], OP.SIN_C[0])):
+                p.fconst(r, float(x))
+            p.ldpost(2, 1)
+            p.loop_par(10, N // 2, two, one=11, tail=("ld", 2, 1))
+            at(1, NEW)
+            at(2, STA + 4)
+            at(4, SP_)
+            p.fconst(9, 0.0)
+            p.ld(4, C["rdry"])
+            p.ld(5, C["rwet"])
+            p.ld(0, C["fri"])
+            p.ifz(0, "NE", lambda: mix(True), lambda: mix(False))
+            p.st(C["y"], 9)
+            p.ld(12, C["vba"])                       # I2 back on the voice
+            p.seti(2, 12)
+            self.icmp(self.ci("fbe"), "NE", 0, lambda: self.bed(Mv("a", NEW), Mv("a", STA + 4), Mv("a", NEW + 4)))
+            p.ld(12, C["pva"])
+            p.seti(4, 12)
+            p.ld(0, C["y"])
+            p.stpost(4, 0)
+            p.iconst(1, 4)
+            p.iop(12, 12, "+", 1)
+            p.st(C["pva"], 12)
+        p.iconst(0, A["sum"])
+        p.st(C["pva"], 0)
+        p.loop(C["cnt0"], BLOCK, sample)
+        at(4, STA)
+        at(1, SP_)
+
+        def back():
+            for wd in ("ph", "amp"):
+                p.ldpost(0, 4)
+                p.sti(PR[wd], 3, 0)
+            p.ldpost(0, 1)
+            p.sti(PR["sp"], 3, 0)
+            p.sti(PR["spn"], 3, 0)
+        self.recs(back)
+        self.rt("st_fin", self.finish)
 
     def ticks_l1(self) -> None:
         """TICK_L1: the block's 32 samples (see the switch). I1 walks the scratch records, I4 writes the new samples,
@@ -1277,7 +1436,8 @@ class TG(OP.OG):
         ap_copy(True)
 
 
-FLOOR_FREE = 31_000                    # 2026-12-22: no COHE, RING or BED (BY_PARTIAL): its dearest panel 26,446 (rprof STRATA FREE) x 1.15
+# 2026-12-22, BY_PARTIAL, rprof x 1.15: no COHE, RING or BED, its dearest panel (STRATA FREE) 26,514; with them (STRATA) 45,983
+FLOOR_FREE, FLOOR_COUPLED = 31_000, 53_000
 
 
 def guard_floor(p, t_word: int, floor: int) -> None:

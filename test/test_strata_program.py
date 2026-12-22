@@ -188,5 +188,5 @@ def test_the_guards_floor_follows_the_coupling():
             mem.put(a, x)
         mem.put(T_WORD, t)
         p = Prog("run", mem=mem)
-        P.guard_floor(p, T_WORD, 61_000)
-        assert p.r[13] == (61_000 if {"COHE", "RING", "BED"} & set(on) else P.FLOOR_FREE), on
+        P.guard_floor(p, T_WORD, P.FLOOR_COUPLED)
+        assert p.r[13] == (P.FLOOR_COUPLED if {"COHE", "RING", "BED"} & set(on) else P.FLOOR_FREE), on
