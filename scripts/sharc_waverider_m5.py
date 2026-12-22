@@ -12094,6 +12094,7 @@ def step_sstress(init, sound, machines) -> dict:
     from dnfw.silt import bench as SB            # noqa: PLC0415
     from dnfw.silt import machines as SIM         # noqa: PLC0415
     late = 1 if SIM.SILT_V1 else 3                # (2026-12-22: SILT 2 sets a note up in a silent block, and its bow's onset is soft)
+    most = 0.70 if SIM.SILT_V1 else 0.745
     # K = 2, not fstress's 3: at 3 clocks an instruction one MASS DEEP voice, its expected cost
     # x 1.5, is past the limit on its own, so even the newest is left out (measured 2026-11-17:
     # newest heard 0.50 at K = 3, 0.89 at K = 2 and at K = 1, with skips at every K)
@@ -12140,8 +12141,10 @@ def step_sstress(init, sound, machines) -> dict:
         "every block returns": out["ok"],
         # v0.52 (the v0.50 review's X-C2): held to what it measures (0.642..0.645 at v0.50..v0.52) plus a margin,
         # under the deadline's 0.75 P, so SILT running into its deadline fails here (0.8 let it pass)
-        "our voices done by 0.70 of the frame (the guard's limit holds, under the deadline's 0.75)":
-            out["our_end_over_P"] is not None and out["our_end_over_P"] <= 0.70,
+        # 2026-12-22: SILT 2 rings on where SILT 1 was cut, so its voices fill the room up to HARD (0.75 P): 0.735 at most over 84
+        # blocks, level from block 45; a note struck again within 11 ms waits 4 to 6 blocks for its lines, and every one sounds
+        f"our voices done by {most:.3f} of the frame (the guard's limit holds, under the deadline's 0.75)":
+            out["our_end_over_P"] is not None and out["our_end_over_P"] <= most,
         "with time short, voices are left out and counted": bool(out["skips"]),
         "the newest note heard in most blocks (newest first)": out["newest_heard"] >= 0.8,
         "every buffer finite": out["finite"],
