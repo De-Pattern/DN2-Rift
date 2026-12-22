@@ -170,7 +170,7 @@ MNM_EXC_REST = 8
 TESTS = ["test/test_fascia2_driven.py", "test/test_fascia2_kernels.py", "test/test_fascia2_live.py",
          "test/test_fascia2_machines.py", "test/test_fascia2_program.py", "test/test_fascia2_slot.py",
          "test/test_ungated.py", "test/test_guard_asserts.py", "test/test_guard_jseed.py", "test/test_guard_words.py",
-         "test/test_shared_records.py", "test/test_silt_program.py", "test/test_silt_machines.py",
+         "test/test_shared_records.py", "test/test_silt_program.py", "test/test_silt2_model.py", "test/test_silt2_kernels.py", "test/test_silt2_translate.py", "test/test_silt2_slot.py", "test/test_silt_machines.py",
          "test/test_organ_machines.py", "test/test_mods_matrix.py", "test/test_waverider_frame.py",
          "test/test_waverider_render.py", "test/test_waverider_voice.py", "test/test_rec_cap.py",
          "test/test_cave.py", "test/test_coldfire.py", "test/test_patch_area.py",

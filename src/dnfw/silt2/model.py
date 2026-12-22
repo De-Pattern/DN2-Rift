@@ -37,6 +37,7 @@ ENV_UP, ENV_DOWN, LVL = 1.0 - 0.98 ** SUB, 1.0 - 0.9985 ** SUB, 0.999 ** SUB
 E_UP, E_DOWN = 1.0 - 0.99 ** SUB, 1.0 - 0.9994 ** SUB
 REST = 1e-8                                # the output's power, followed, under which a released voice rests (-80 dB)
 OUT = {FIBER: 1.25, SILT: 0.5, SKIN: 0.6, FLUID: 0.35}
+SUNG = {FIBER: 0.0, SILT: 1.0, SKIN: 2.0, FLUID: 2.5}       # and more while it is bowed: they were 12 to 20 dB under their strikes
 RUB = {SKIN: 3.5, FLUID: 3.5}               # the friction's force into an elastic or a molten body (under 1.6 it does not sing)
 SLIP = {FIBER: (0.92, 0.7), SILT: (0.92, 0.7), SKIN: (1.3, 0.4), FLUID: (1.3, 0.4)}   # how far past sticking, PRESS 0; its fall by 127
 DC_R = 1.0 - TAU * 8.0 / FS
@@ -816,7 +817,7 @@ class Voice:
                         clear(B)
                         cr, ci = A.rot(dd1, D[0] * (1.0 + 3.0 * thin * D[3]))
                         mode_pass(A, D[2], cr, ci, 0.0, X, B)
-                        mix(Y, B, 0.35)
+                        mix(Y, B, 0.7)
                         mix(X, B, 0.1)
                         D[1] = D[1] * dd
                 if air:
@@ -844,7 +845,7 @@ class Voice:
             near = rate * (8.0 * abs(L.bow) + 0.15)
             self.cloud, self.chp = cloud(A, rng, self.cloud, self.chp, Z, Y, near, 0.5 * (0.3 + cohe), 0.9995 - 0.002 * (1.0 - cohe),
                                          0.05 + 0.4 * part, cl)
-        output(A, self, Y, X, B, 0.018 * k["BODY"], fg, fa, 1.0 - 0.6 * k["FORM"], 1.8 * k["FORM"], 0.6 * own)
+        output(A, self, Y, X, B, 0.018 * k["BODY"], fg, fa, 1.0 - 0.6 * k["FORM"], 1.8 * k["FORM"], 0.6 * own * (1.0 + A.f(SUNG[mat]) * min(1.0, 12.0 * ab)))
         if not self.gate and self.lvl < REST:
             self.rest = True
         return list(Y)
