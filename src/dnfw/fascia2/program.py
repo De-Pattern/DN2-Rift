@@ -106,32 +106,34 @@ def mode_drive(p: Prog) -> None:
 # -- the fed-back bodies: every mode at every sample --------------------------------------------------------------
 def sample_modes(p: Prog, n: int | None, bow: bool) -> None:
     """One sample of N modes: live.Modes.tick_bow, or with BOW False tick (G is then b).
-    In: F7 = the input (bowed: x[n] - x[n-2]); I1 = the coefficients, a1, g, a2 (bowed: and phi) a mode; I4 = I2 = the
-    states, y1, y2 a mode (read through I4, written through I2). N None: the count, not 0, is in R13. Each pointer ends past its array.
-    Out: F9 = the sum; bowed, F10 = the velocity at the contact."""
-    p.fconst(9, 0.0)
+    In: F7 = the input (bowed: x[n] - x[n-2]); I1 = the coefficients, a1, g, a2 (bowed: and phi) a mode; I4 = the states, y2, y1
+    a mode; I2 = the word BEFORE them (written: junk). N None: the count, not 0, is in R3.
+    Out: F9 = the sum; bowed, F10 = the velocity at the contact. All of R0..R15 but R7 are used.
+    A mode's sums run beside the next one's loads (2026-12-22; 15 instructions a mode before, 18 bowed): y = (a1 y1 - a2 y2) + g x and
+    the sums in the same order as before. No transfer through I4 beside a compute (dsl.par)."""
+    for r in (8, 9, 10, 12, 13, 14, 15) if bow else (8, 9, 12, 13, 14):
+        p.fconst(r, 0.0)                                             # (no mode before the first: its sums add 0)
     if bow:
-        p.fconst(10, 0.0)
+        p.fconst(6, 0.0)
 
     def one():
-        p.ldpost(4, 4, "y1")
-        p.ldpost(0, 1, "a1")
-        p.par(("*", 8, 0, 4), ("ld", 1, 1))             # a1 y1; g
-        p.par(("*", 11, 1, 7), ("ld", 2, 1))            # g x; a2
         p.ldpost(5, 4, "y2")
-        p.fop(12, 2, "*", 5)
-        p.fop(12, 8, "-", 12)
-        p.fop(5, 12, "+", 11, "y[n]")
+        p.ldpost(4, 4, "y1")
+        p.par(("-", 8, 8, 13), ("ld", 0, 1))                         # the mode before: a1 y1 - a2 y2; a1
+        p.par(("*", 8, 0, 4), ("+", 14, 8, 12), ("ld", 1, 1))        # a1 y1; the mode before: y; g
+        p.par(("*", 12, 1, 7), ("+", 9, 9, 14), ("ld", 2, 1))        # g x; the sum; a2
         if bow:
-            p.par(("+", 9, 9, 5), ("ld", 6, 1))         # the sum; phi
+            p.par(("*", 15, 6, 14), ("ld", 6, 1))                    # the mode before: phi y; phi
+            p.par(("*", 13, 2, 5), ("+", 10, 10, 15), ("st", 2, 14)) # a2 y2; the velocity; the mode before: its y1
         else:
-            p.fop(9, 9, "+", 5)
-        p.stpost(2, 5)
-        p.stpost(2, 4)
-        if bow:
-            p.fop(6, 6, "*", 5)
-            p.fop(10, 10, "+", 6)
-    p.loop_r(13, n, one, one=14)
+            p.par(("*", 13, 2, 5), ("st", 2, 14))
+    p.loop_par(3, n, one, one=11, tail=("st", 2, 4))                 # y2 = the y1 it had
+    p.fop(8, 8, "-", 13)
+    p.fop(14, 8, "+", 12)
+    p.par(("+", 9, 9, 14), ("st", 2, 14))
+    if bow:
+        p.fop(15, 6, "*", 14)
+        p.fop(10, 10, "+", 15)
 
 
 # -- the voice: a struck or plucked BAR, TINE or MODAL with FDBK at 0 (live.Voice.by_block) ------------------------
@@ -239,7 +241,7 @@ class Layout:
             at += 4
         self.xs, self.sums = at, at + 4 * BLOCK
         self.cf = at + 8 * BLOCK                 # the fed-back bodies' packed coefficients and states, both sets (sample_modes)
-        self.ys = self.cf + 16 * (NMODES + NCOUP)
+        self.ys = self.cf + 16 * (NMODES + NCOUP) + 8       # (the word before them is written: sample_modes)
         self.rets = self.ys + 8 * (NMODES + NCOUP)               # the routines' return words (Gen.rt)
         self.end = self.rets + 4 * FP_.RETS
 
@@ -985,7 +987,7 @@ class V2(FP_.Gen):
                 p.ldi(0, LR, 4)
                 p.stpost(1, 0)
             self.icmp(i("bowed"), "NE", 0, phi)
-            for w_ in (Y1, Y2):
+            for w_ in (Y2, Y1):
                 p.ldi(0, w_, 4)
                 p.stpost(2, 0)
             p.ld(13, C["bowed"])
@@ -1004,7 +1006,7 @@ class V2(FP_.Gen):
         def unpack():
             p.ld(12, C["ps"])
             p.seti(2, 12)
-            for w_ in (Y1, Y2):
+            for w_ in (Y2, Y1):
                 p.ldpost(4, 2)
                 _bound(p, 4)
                 p.sti(w_, 4, 4)
@@ -1028,11 +1030,15 @@ class V2(FP_.Gen):
 
         def kernel(bow):
             """x (bowed: its difference over two samples) through the set at pc, ps: ln, and bowed mvel"""
-            for ireg, word in ((1, "pc"), (2, "ps"), (4, "ps")):
-                p.ld(12, C[word])
-                p.seti(ireg, 12)
+            p.ld(8, C["pc"])
+            p.seti(1, 8)
+            p.ld(8, C["ps"])
+            p.seti(4, 8)
+            p.iconst(9, 4)
+            p.iop(8, 8, "-", 9)
+            p.seti(2, 8)
             p.ld(7, C["gx"])
-            p.ld(13, C["mn"])
+            p.ld(3, C["mn"])
             sample_modes(p, None, bow)
             p.st(C["ln"], 9)
             if bow:

@@ -89,7 +89,7 @@ def test_every_sample_kernel_is_the_model(bow):
         x = F(rng.uniform(-1, 1))
         d = F(x - m.x2) if bow else x
         p = Count("run", mem=mem)
-        for ireg, a in ((1, C), (2, S), (4, S)):
+        for ireg, a in ((1, C), (2, S - 4), (4, S)):
             p.iconst(0, a)
             p.seti(ireg, 0)
         p.fconst(7, float(d))
@@ -99,7 +99,8 @@ def test_every_sample_kernel_is_the_model(bow):
         assert p.r[9] == bits(float(want))
         if bow:
             assert p.r[10] == bits(float(m.vel))
-        assert [mem.get(S + 8 * i) for i in range(n)] == [bits(float(v)) for v in m.y1]
+        assert [mem.get(S + 8 * i + 4) for i in range(n)] == [bits(float(v)) for v in m.y1]
+        assert [mem.get(S + 8 * i) for i in range(n)] == [bits(float(v)) for v in m.y2]
     each = total / 300 / n
     print(f"sample_modes bow={bow}: {each:.1f} instructions a mode-sample, {total / 300 * L.BLOCK:.0f} for 12 modes a block")
-    assert each < 18
+    assert each < (12 if bow else 10)

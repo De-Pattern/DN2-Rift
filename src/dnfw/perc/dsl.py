@@ -530,11 +530,14 @@ class Prog:
         self._step_down(counter, one)
         self.jump("NE", top)
 
-    def loop_par(self, counter: int, n_from: int, body, one: int, tail=None) -> None:
+    def loop_par(self, counter: int, n_from: int | None, body, one: int, tail=None) -> None:
         """v0.40: loop_r with ONE set to 1 once, before the loop (BODY must leave it and
         COUNTER alone), and TAIL, a par() transfer ("ld"/"st", ...), done in the decrement's
         own instruction (`R10 = R10 - R11, DM(I1, M6) = R13;`): as if at the body's end."""
-        self.iconst(counter, n_from)
+        if n_from is not None:
+            self.iconst(counter, n_from)
+        elif self.run:
+            assert s32(self.r[counter]) > 0, "loop_par: a count of 0 or less would run 2^32 times"
         self.iconst(one, 1)
         top = self.label("loop")
         self.place(top)
