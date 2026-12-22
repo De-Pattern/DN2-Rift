@@ -8,7 +8,8 @@ from dnfw.silt2 import model as M
 from dnfw.silt2 import program as SP
 
 F = np.float32
-WORDS, LINE, US, SS = 0x1000, 0x2000, 0x8000, 0x9000
+WORDS, LINE, US = 0x1000, 0x2000, 0x8000
+SS = US + 8 * M.SUB
 
 
 class Count(Prog):
@@ -25,9 +26,9 @@ def test_a_players_line_is_the_models(rub, freq):
     rng = np.random.default_rng(7)
     A, q, mem = V.Dsp, M.Line(M.PLINE, V.Dsp.flq), Mem()
     q.c, q.g, q.nap, q.drain = F(0.62), F(-0.996), 0, True
-    for i in range(M.PLINE):
+    for i in range(-1, M.PLINE):
         mem.put(LINE + 4 * i, 0)
-    bow = dict(tq=F(0.17), att=F(0.004), slope=F(3.1), offset=F(0.75), scn=F(0.02), touch=F(60.0))
+    bow = dict(tq=F(0.17), att=F(0.0036), slope=F(3.1), offset=F(0.75), scn=F(0.02), touch=F(60.0))
     n = blocks = 0
     for b in range(400):
         d = F(min(M.FS / freq, M.PLINE - 4.0) * (1.0 + 0.01 * np.sin(b / 9)))
@@ -40,14 +41,14 @@ def test_a_players_line_is_the_models(rub, freq):
         s = [F(v) for v in rng.uniform(-1, 1, M.SUB)]
         words = dict(d=q.d, dd=q.dd, c=q.c, g=q.g, dx=q.dx, dy=q.dy, lp=q.lp, bow=q.bow, **bow)
         for k, i in SP.Q_.items():
-            v = {"w": q.w, "mask": M.PLINE - 1, "base": LINE}.get(k)
+            v = {"w": q.w, "n": M.PLINE, "base": LINE, "db": 0, "on": 0, "left": 0}.get(k)
             mem.put(WORDS + 4 * i, v if v is not None else bits(float(words[k])))
         for j in range(M.SUB):
             mem.put(US + 4 * j, bits(float(u[j])))
             mem.put(US + 4 * (M.SUB + j), bits(float(z[j])))
             mem.put(SS + 4 * j, bits(float(s[j])))
         p = Count("run", mem=mem)
-        for ireg, a in ((1, US), (2, SS), (3, WORDS)):
+        for ireg, a in ((1, US), (3, WORDS)):
             p.iconst(0, a)
             p.seti(ireg, 0)
         SP.player(p, rub)

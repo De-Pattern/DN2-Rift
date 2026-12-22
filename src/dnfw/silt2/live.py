@@ -22,6 +22,13 @@ class Dsp:
     sint = staticmethod(L1.sin_t)
 
     @staticmethod
+    def recip2(x):
+        r = np.uint32(0x7EF311C7 - int(np.float32(x).view(np.uint32))).view(F)
+        for _ in range(2):
+            r = r * (F(2.0) - F(x) * r)
+        return r
+
+    @staticmethod
     def rot(r, x):
         """by the half-angle's polynomials: the sine table's error shortens a mode's ring"""
         h = x * math.pi

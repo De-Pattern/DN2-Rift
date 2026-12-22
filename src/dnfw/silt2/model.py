@@ -60,6 +60,7 @@ class Libm:
     exp2 = staticmethod(lambda x: 2.0 ** x)
     recip = staticmethod(lambda x: 1.0 / x)
     flq = staticmethod(lambda x: x)
+    recip2 = recip                                          # (the DSP's, a step shorter: a grip to 0.02 %)
     sint = staticmethod(lambda x: math.sin(TAU * x))         # of turns
 
     @staticmethod
@@ -161,22 +162,24 @@ def friction(A, dv, slope, offset):
 
 
 def player(A, Q, U, Z, S, rub):
-    """a player's line over the block, the drive U, added to S; RUB: its bow (speed, attack, slope, offset, scratch, touch), on the noise Z"""
+    """a player's line over the block, the drive U, added to S; RUB: its bow (speed, attack, slope, offset, scratch, touch), on the noise Z.
+    The bow's speed is a line over the block, its touch the block's"""
     if rub:
         tq, att, slope, offset, scn, touch = rub
         Q.bow = A.flq(Q.bow)
+        db, on = (tq - Q.bow) * att, min(1.0, abs(Q.bow) * touch)
     Q.dy = A.flq(Q.dy)
     for i in range(SUB):
         v = Q.read()
         x = U[i]
         if rub:
-            Q.bow = Q.bow + (tq - Q.bow) * att
+            Q.bow = Q.bow + db
             dv = Q.bow - v
             y = abs(dv) * slope + offset
             y *= y
             y *= y
-            q = A.recip(max(y, 1.0))
-            x = x + (dv * q + Z[i] * scn * (1.0 - q)) * min(1.0, abs(Q.bow) * touch)
+            q = A.recip2(max(y, 1.0))
+            x = x + (dv * q + Z[i] * scn * (1.0 - q)) * on
         Q.write(v + x)
         S[i] = S[i] + Q.a
 
@@ -351,6 +354,7 @@ class Voice:
         if gest == TREMO:                                   # (SILT 1's arm took 0.3 s to a stroke of 0.04: it never got going)
             atk = min(atk, 0.12 * A.recip(6.0 + 14.0 * k["SPEED"]))
         att = 1.0 - A.exp2(A.recip(atk if tgt else A.f(0.03)) * (-LOG2E / FS))
+        atb = (1.0 - A.exp2(A.recip(atk if tgt else A.f(0.03)) * (-LOG2E * SUB / FS))) * (1.0 / SUB)     # a block's, for a line over it
         scr = min(1.0, 0.5 * k["SCRAP"] + noisy + 0.15 * stress)
         scr = scr if scr < 0.3 else 0.15 + 0.5 * scr
         rough = max(0.0, 1.6 * (pr - 0.7)) * 0.6
@@ -588,7 +592,7 @@ class Voice:
                         Q.cnt += 1
                         if 0 < Q.cnt < pw:
                             U[i] = U[i] + spa * A.sint(Q.cnt * pwi * 0.5)
-                player(A, Q, U, Z, S, (tq, att, slope, offset, scn, touch) if rubbed else None)
+                player(A, Q, U, Z, S, (tq, atb, slope, offset, scn, touch) if rubbed else None)
             dry, wet = (1.0, 0.6 * k["VOICES"]) if mode == 0 else (0.55 if mode < 3 else 0.8, pnorm)
             for i in range(SUB):
                 Y[i] = dry * Y[i] + wet * S[i]
