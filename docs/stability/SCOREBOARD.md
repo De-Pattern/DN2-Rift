@@ -9,13 +9,14 @@ same day showed that number can be met by making ticks (last row), so the target
 | engines and guard | 8 tracks: never | ticks | **LOST of 48** | on their block | 12 tracks: never | ticks | **LOST of 72** | on their block |
 |---|---|---|---|---|---|---|---|---|
 | target | 0 | 0 | **0** | 44 | 0 | 0 | **0** | 67 |
+| 0.62-t9's engines (`wip/headroom-1f`'s traces) | 13 | 16 | **29** | 10 | 23 | 23 | **46** | 7 |
 | new engines today (FASCIA 2, SILT 2, STRATA slim, CYMBAL 2) | 15 | 2 | **17** | 14 | 29 | 5 | **34** | 14 |
 | + JUNCTION's own floor, half credit (`wip/jfloor` e714ef4f; not merged) | 13 | 5 | **18** | 17 | not run | | | |
 | + a waiting strike first (`KEPT_FIRST`; off, not merged) | 1 | 16 | **17** | 15 | 12 | 26 | **38** | 12 |
 
 (12 tracks, last row: the owner's count, any block within 12 of the strike, says 13 never; by blocks played before the slot's next strike it is 12.)
 
-To add: the owner's kind of project (14 stock FM tracks + FASCIA, ENTRY 222K), a long soak, t9's engines by the LOST count on both patterns.
+To add: the owner's kind of project (14 stock FM tracks + FASCIA, ENTRY 222K), a long soak.
 
 ## Why no guard rule reaches 0 on the 8-track pattern
 
