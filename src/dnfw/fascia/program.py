@@ -5909,9 +5909,11 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.e("COMP(R0, R12);")
     p.jump("EQ", stra)
     cnt = p.label("cnt")
-    p.iconst(12, CNP.TYPE)
-    p.e("COMP(R0, R12);")
-    p.jump("EQ", cnt)
+    from ..contact import machines as _CNM
+    if _CNM.ON_DSP:                            # 2026-12-22: CONTACT out of the build (contact.machines.ON_DSP)
+        p.iconst(12, CNP.TYPE)
+        p.e("COMP(R0, R12);")
+        p.jump("EQ", cnt)
     chr_ = p.label("chr")
     p.iconst(12, CHP.TYPE)
     p.e("COMP(R0, R12);")
@@ -6025,15 +6027,16 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
              rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=10,
              floor=_strata_floor())
     p.jump("", nxt)
-    p.place(cnt)                               # RIFT: CONTACT (type 27, dnfw.contact.program), the FX machine
-    tables_in(p, notready)                     # RIFT v0.49: its tables come over the link
-    CNL_ = CNP.Layout(L, _dsp.CONTACT_TABLES_DDR, _dsp.CONTACT_DDR)
     cng = []
-    # never stolen (as PLATEAU was): left out of a block, the effect is tried again the next, so a held
-    # note's effect is never lost; its own skipped (no RESTS), the cost word stamped as the walk's are
-    G.around(p, L.C["t"], L.cost, BUFFERS, lambda: cng.append(CNP.voice(p, CNL_)),
-             grow=2, trig=TRIG_WORD, floor=G.IDLE_FLOOR, stamp=8)
-    p.jump("", nxt)
+    if _CNM.ON_DSP:
+        p.place(cnt)                           # RIFT: CONTACT (type 27, dnfw.contact.program), the FX machine
+        tables_in(p, notready)                 # RIFT v0.49: its tables come over the link
+        CNL_ = CNP.Layout(L, _dsp.CONTACT_TABLES_DDR, _dsp.CONTACT_DDR)
+        # never stolen (as PLATEAU was): left out of a block, the effect is tried again the next, so a held
+        # note's effect is never lost; its own skipped (no RESTS), the cost word stamped as the walk's are
+        G.around(p, L.C["t"], L.cost, BUFFERS, lambda: cng.append(CNP.voice(p, CNL_)),
+                 grow=2, trig=TRIG_WORD, floor=G.IDLE_FLOOR, stamp=8)
+        p.jump("", nxt)
     p.place(chr_)                              # RIFT v0.33: CHORUS (type 28, dnfw.chorus.program), an FX machine
     tables_in(p, notready)                     # RIFT v0.42: its tables come over the link
     CHL_ = CHP.Layout(L, _dsp.CHORUS_TABLES_DDR, _dsp.CHORUS_OWN_DDR, _dsp.CHORUS_DDR)
@@ -6099,7 +6102,8 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     cg[0].emit_rts()                           # CONTOUR's (c_render, the surfaces)
     stg[0].emit_rts()                          # STRATA's (st_on, st_render, st_tick: v0.41)
     sg2[0].emit_rts()                          # SPALL's (sp_render, sp_tick, sp_event, sp_tonal: v0.25, apart from SILT's s_render)
-    cng[0].emit_rts()                          # CONTACT's (cn_render)
+    if cng:
+        cng[0].emit_rts()                      # CONTACT's (cn_render)
     chg[0].emit_rts()                          # CHORUS's (ch_render, ch_block)
     if gg is not None:
         gg.emit_rts()                          # GLASS's (g_slot, g_bend)

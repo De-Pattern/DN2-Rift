@@ -89,7 +89,9 @@ def compile_page(header: str, *, base: int) -> tuple[bytes, dict[str, int], int]
         defines.update({"RO_WORDS": _rp.WORDS, "RO_MAGIC": hex(_rp.MAGIC) + "u",
                         "RO_OFFSET": hex(_rp.RECORD_OFFSET) + "u", "RO_STOP": _rp.STOP,
                         # RIFT v0.44 (R-B1): the FX machines a route reaches (the sound's machine byte is the DSP's type)
-                        "RO_FX_A": __import__("dnfw.contact.machines", fromlist=["x"]).TYPE,
+                        # (2026-12-22: CONTACT only while it is in the build: a route to a leftover CONTACT track says NO FX)
+                        "RO_FX_A": __import__("dnfw.contact.machines" if __import__("dnfw.contact.machines", fromlist=["x"]).ON_DSP
+                                              else "dnfw.chorus.machines", fromlist=["x"]).TYPE,
                         "RO_FX_B": __import__("dnfw.chorus.machines", fromlist=["x"]).TYPE})
         if dsp.DSP_ID:                           # 2026-12-20: the DSP's build identity (link.c dsp_id_check)
             _ia, _ib = dsp.dsp_id_sums()

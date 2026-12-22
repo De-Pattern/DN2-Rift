@@ -16,7 +16,7 @@ From the Discord thread of 2026-11-12, and from the owner directly:
   - focus 100 % on the engine, plus FX if wanted, and a workflow that gets the most out of it;
   - add features later only where there is a reason and room;
   - don't assume 8 or 16 voices of a heavy engine.
-- **Later, not now:** dreamsaremaps' auto-sampler idea (Vermona DRUMDING-style):
+- **Later, not now:** a tester's auto-sampler idea (Vermona DRUMDING-style):
   - design a sound on the heavy engine, then auto-sample one hit, or an 8/16-hit chain with variation,
     onto a sample track (SLICE/GRID with an LFO across slices);
   - this frees the DSP.

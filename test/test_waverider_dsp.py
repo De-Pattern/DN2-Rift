@@ -578,7 +578,7 @@ def test_rift_link_tables():
     assert SLV_.layout().T["exp2"] == dsp.PERC_TABLES_DDR and SLV_.layout().T["poly"] == dsp.SMP_TABLES_L2   # RIFT v0.49: read from L2 (copied from SMP_TABLES_DDR)
     # RIFT v0.49: FASCIA's, CONTOUR's, SPALL's and CONTACT's after the sample machines', in that order
     tail = ((dsp.FSC_TABLES_DDR, dsp._fsc_tables()), (dsp.CONTOUR_TABLES_DDR, dsp._ctr_tables()),
-            (dsp.SPALL_TABLES_DDR, dsp._spl_tables()), (dsp.CONTACT_TABLES_DDR, dsp._cnt_tables()),
+            (dsp.SPALL_TABLES_DDR, dsp._spl_tables()), *(((dsp.CONTACT_TABLES_DDR, dsp._cnt_tables()),) if dsp._cnt_types.ON_DSP else ()),
             (dsp.SHFT_TABLES_DDR, dsp._perc_sine()))      # stabilization (v0.57): the walk's sine, out of the image
     end = dsp.SMP_TABLES_DDR + len(dsp._smp_tables())
     for at_, tb in tail:

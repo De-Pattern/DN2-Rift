@@ -41,7 +41,7 @@ GROUPS = (("wipe",), ("stock",), ("garbage",), ("stress",), ("chords",), ("smp",
           # v0.45: FASCIA (type 18): bit-exact to live.py (the audition, idle, a steal, p-locks);
           # chords and beside the other machines, untriggered silence; garbage; the stress test
           ("fascia",), ("fchords", "fsilence"), ("fgarbage",), ("fstress",),
-          ("f23",), ("jorgan",), ("fsingle",), ("fwhole",), ("fsteal",), ("deadinit",), ("silt4",), ("drel",), ("jlumbre",), ("jhatk",), ("pageslip",), ("lateguard",), ("l2stale",), ("fcut",), ("l2unready",),   # 0.62-t3: l2stale, FASCIA's L2 copy healing (the 0.62-t1 unit report); DN2 mk2's F28, a skipped block flips the output page too
+          ("f23",), ("jorgan",), ("fsingle",), ("fwhole",), ("fsteal",), ("deadinit",), ("silt4",), ("drel",), ("jbusy",), ("jhatk",), ("pageslip",), ("lateguard",), ("l2stale",), ("fcut",), ("l2unready",),   # 0.62-t3: l2stale, FASCIA's L2 copy healing (the 0.62-t1 unit report); DN2 mk2's F28, a skipped block flips the output page too
             # v0.58 (REVIEW-v0.58 T-B1): FASCIA's notes start at the unit's K and tail   # v0.58: the budget's gate scenes (REVIEW-v0.57 T-B1: they ran by hand for v0.57)
           ("fkeep",),             # RIFT v0.11: a held chord kept under a melody and REUSE re-strikes
           ("gstress",),           # RIFT v0.29: sixteen sample voices retriggered together, the guard's floors
@@ -50,6 +50,7 @@ GROUPS = (("wipe",), ("stock",), ("garbage",), ("stress",), ("chords",), ("smp",
           ("sstress",),           # RIFT: sixteen SILT voices under the guard
           ("ligature",),          # RIFT: LIGATURE (type 21) bit-exact, two at once, a machine switch, a negative control
           ("lstress",),           # RIFT: sixteen LIGATURE voices under the guard
+          ("cntoff",),            # 2026-12-22: a project's CONTACT tracks while CONTACT is out of the build (ON_DSP False)
           ("ligoff",),            # 2026-12-20: a project's LIGATURE tracks while LIGATURE is out of the build (ON_DSP False)
           ("warmflash",), ("dspid",),   # 2026-12-20: an update's warm restart (stale DSP memory, late tables); the DSP's build identity
           ("fformkill",),         # 2026-12-20 (the auditor's F105; the owner's t4 report): a heavy FASCIA patch after FORM is back: every note starts
@@ -108,6 +109,8 @@ def _rift() -> bool:
 if _rift():
     from dnfw.ligature import machines as _LGM   # noqa: E402  (2026-12-20: LIGATURE's parts while it is in the build, ligoff while out)
     RIFT_GONE = RIFT_GONE + (("ligoff",) if _LGM.ON_DSP else ("ligature", "lstress"))
+    from dnfw.contact import machines as _CNTM   # noqa: E402  (2026-12-22: CONTACT's part while it is in the build, cntoff while out)
+    RIFT_GONE = RIFT_GONE + (("cntoff",) if _CNTM.ON_DSP else ("contact",))
     GROUPS = tuple(g for g in (tuple(x for x in grp if x not in RIFT_GONE) for grp in GROUPS) if g)
 
 

@@ -523,9 +523,11 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             period()
             call("smp_boot")
             periods += 1
-            if long("smp_lstate") == 4:
+            # (booted too: the scenarios share one machine, and one before may leave its own load's DONE in smp_lstate;
+            # after savemax or saverace the wait ended at once, with nothing of this scenario's loaded)
+            if long("smp_booted") == 2 and long("smp_lstate") == 4:
                 break
-        loaded = long("smp_lstate") == 4
+        loaded = long("smp_booted") == 2 and long("smp_lstate") == 4
         call("smp_analyse", 0)
         for _ in range(400):
             call("smp_boot")

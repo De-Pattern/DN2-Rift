@@ -772,7 +772,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jlumbre,jhatk,pageslip,lateguard,l2stale,fcut,l2unready,warmflash,dspid,fformkill")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,cntoff,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jbusy,jhatk,pageslip,lateguard,l2stale,fcut,l2unready,warmflash,dspid,fformkill")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -786,6 +786,8 @@ def main(argv=None):
     RIFT_GONE = {"voice", "guard", "wipe", "mnm", "garbage", "frame", "cost"}
     from dnfw.ligature import machines as _LGM   # 2026-12-20: LIGATURE's own parts while it is out of the build; ligoff while in
     RIFT_GONE |= {"ligoff"} if _LGM.ON_DSP else {"ligature", "lstress"}
+    from dnfw.contact import machines as _CNTM   # 2026-12-22: CONTACT's own part while it is out of the build; cntoff while in
+    RIFT_GONE |= {"cntoff"} if _CNTM.ON_DSP else {"contact"}
     if _PP.RIFT:
         asked = steps & RIFT_GONE
         if asked and a.steps != p.get_default("steps"):
@@ -964,6 +966,8 @@ def main(argv=None):
                                 lambda: step_lstress(warm(), sound, machines)),
                                ("ligoff", "a project's LIGATURE tracks while LIGATURE is out of the build: silent, harmless (2026-12-20)",
                                 lambda: step_ligoff(warm(), sound, machines)),
+                               ("cntoff", "a project's CONTACT tracks while CONTACT is out of the build: silent, harmless (2026-12-22)",
+                                lambda: step_cntoff(warm(), sound, machines)),
                                ("junction", "JUNCTION bit-exact to live.Voice, in FASCIA's walk (RIFT v0.43)",
                                 lambda: step_junction(warm(), sound, machines)),
                                ("dstress", "sixteen JUNCTION voices under the guard (RIFT)",
@@ -1068,8 +1072,8 @@ def main(argv=None):
                                 lambda: step_rcost(warm(), sound, machines)),
                                ("rprof", "RIFT v0.27 (a probe, not a gate step): every RIFT machine's cost a block, idle, struck and ringing",
                                 lambda: step_rprof(warm(), sound, machines)),
-                               ("jlumbre", "v0.61 (a tester's report; REVIEW-v0.61 T-B1): KICK and SNARE at his unit's entry and tail, a busy moment between: the SNARE's table is lowered by refused hits and every hit starts; control: seeds cleared, the SNARE never starts",
-                                lambda: step_jlumbre(warm(), sound, machines)),
+                               ("jbusy", "v0.61 (a tester's report; REVIEW-v0.61 T-B1): KICK and SNARE at his unit's entry and tail, a busy moment between: the SNARE's table is lowered by refused hits and every hit starts; control: seeds cleared, the SNARE never starts",
+                                lambda: step_jbusy(warm(), sound, machines)),
                                ("jhatk", "v0.62 (the auditor's F86): a JUNCTION HAT at ENTRY 150,000 and a CYMBAL at 130,000, K 1.28, TAIL 348,000, SAFE: every hit starts, the third and fourth on time; control: v0.61's record, the first hit only",
                                 lambda: step_jhatk(warm(), sound, machines)),
                                ("fformkill", "the auditor's F105 (the owner's t4 unit report: FASCIA silent after FORM): a heavy two-body patch whose strike fits at FORM 0 and not at 78: every note after FORM is back starts, SAFE and OFF; our part ends by P - TAIL",
@@ -1095,7 +1099,7 @@ def main(argv=None):
             gc.collect()
 
         if "slicestatic" in steps:
-            print("\nstep 3ss: SAMP onto an empty slot at a note (dreamsaremaps, v0.42)")
+            print("\nstep 3ss: SAMP onto an empty slot at a note (a tester's report, v0.42)")
             sss = step_slicestatic(warm(), sound, machines, a.blocks)
             results["3ss_slicestatic"] = {k: v for k, v in sss.items() if k != "runs"}
             show(sss)
@@ -2536,7 +2540,7 @@ def smp_exact(run) -> tuple[int, int, int]:
 
 
 def step_slicestatic(init, sound, machines, blocks) -> dict:
-    """dreamsaremaps (v0.42): a SLICE track playing; SAMP scrolled onto an EMPTY slot at the
+    """A tester's report (v0.42): a SLICE track playing; SAMP scrolled onto an EMPTY slot at the
     moment a trig plays -> a blast of static. Track 0 SLICE on SAMP 4 (BEAT, loaded), a note on
     block 1; at block K another note, with SAMP an empty slot (90) from block K - 1, K or K + 1.
     Also the same on ONESHOT. Every block's output must stay finite and no louder than the
@@ -5063,12 +5067,61 @@ def step_ligature(init, sound, machines) -> dict:
     return {"ok": all(checks.values()), "checks": checks, "numbers": {"cases": res, "failing": bad}}
 
 
+def step_cntoff(init, sound, machines) -> dict:
+    """2026-12-22 (the owner: CONTACT out; contact.machines.ON_DSP False): step_ligoff's, for a project saved with CONTACT
+    tracks (type 27: SRC IN with noise on the input, and SRC T3, the FASCIA track beside them)"""
+    from dnfw.contact import bench as CB, machines as CM   # noqa: PLC0415
+    import numpy as np                           # noqa: PLC0415
+    if CM.ON_DSP:
+        print("    cntoff: CONTACT is in the build (ON_DSP): nothing to check", flush=True)
+        return {"ok": True, "checks": {"CONTACT in the build: not asked": True}}
+    pad = fsc_audition()["08_glass_harmonica"][0]
+    kin, ktr = CB.panel_knobs(SRC=CB.src_knob(0), GAIN=127, LEV=127), CB.panel_knobs(SRC=CB.src_knob(5), GAIN=127, LEV=127)
+    noise = [int(x) for x in np.random.default_rng(27).uniform(-0.8, 0.8, 64).astype(np.float32).view(np.uint32)]
+
+    def poke(r):
+        for i, w in enumerate(noise):
+            m2.poke(r.state, SM.IN_BUF + 4 * i, w)
+
+    def fr(b, on=True):
+        trig = ([0, 1] if on and b in (1, 9, 20) else []) + ([2] if b in (2, 22) else [])
+        return cn_frame(sound, machines, {0: kin, 1: ktr} if on else {}, trig=trig, fascias={2: (pad, 55.0, 0.9)})
+    rr = run_blocks(init, lambda b: fr(b), 40, extra_hooks={dsp.PERC_SW: poke})
+    r0 = run_blocks(init, lambda b: fr(b, on=False), 40, extra_hooks={dsp.PERC_SW: poke})
+    return _off_checks("cntoff", CM.TYPE, rr, r0)
+
+
+def _off_checks(name: str, ty: int, rr, r0) -> dict:
+    """step_ligoff's and step_cntoff's verdict: RR with two type-TY tracks (0 and 1, their engine out of the build) beside a
+    FASCIA track (2), R0 the FASCIA track alone"""
+    import math
+    checks = {"every block returns (both runs)": bool(rr["ok"] and r0["ok"])}
+    if rr["ok"]:
+        peak21 = max((abs(x) for blk in rr["buffers"] for t in (0, 1) for x in blk[t]), default=0.0)
+        fin = all(math.isfinite(x) for blk in rr["buffers"] for t in range(16) for x in blk[t])
+        # (the harness still models the track as its engine; the DSP rightly renders it nothing: the FASCIA track's own)
+        f2 = [blk[2] for blk in rr.get("fsc", []) if 2 in blk]
+        ex = (len(f2), sum(v["out_mismatches"] for v in f2), sum(v["state_mismatches"] for v in f2))
+        heard = max((abs(x) for blk in rr["buffers"] for x in blk[2]), default=0.0)
+        same = r0["ok"] and [blk[2] for blk in rr["buffer_bits"]] == [blk[2] for blk in r0["buffer_bits"]]
+        checks[f"the type-{ty} tracks silent (peak 0)"] = peak21 == 0.0
+        checks["every track buffer finite"] = fin
+        checks[f"the FASCIA track equals its model on every block ({ex[0]} voice-blocks)"] = ex[0] > 0 and ex[1:] == (0, 0)
+        checks["the FASCIA track heard"] = heard > 1e-3
+        checks["the FASCIA track alone: the same output, bit for bit"] = bool(same)
+        lk = struct.unpack_from("<I", dsp.lookup16(), 4 * (1 + ty))[0]   # (the auditor's F102) the engine the type reads
+        print(f"    {name}: type-{ty} peak {peak21:.3g}, FASCIA peak {heard:.3g}, model {ex}, same alone {same}, engine slot {lk}", flush=True)
+        checks[f"type {ty} reads the silent engine slot, not FM Tone's engine (the auditor's F102)"] = lk == dsp.SMP_ENGINE_SLOT
+    for k, v in checks.items():
+        print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks}
+
+
 def step_ligoff(init, sound, machines) -> dict:
     """2026-12-20 (the owner: LIGATURE cut for its room, ligature.machines.ON_DSP False): a project saved with LIGATURE
     tracks (type 21, its knobs, notes struck and released) beside a FASCIA track. Asked: every block returns; the type-21
     tracks' buffers stay silent and finite (no garbage, no old voice); the FASCIA track equals its model on every block
     and is heard; the same FASCIA track alone gives the same output, bit for bit (the type-21 tracks change nothing)"""
-    import math
     from dnfw.ligature import bench as LB, machines as LM   # noqa: PLC0415
     if LM.ON_DSP:
         print("    ligoff: LIGATURE is in the build (ON_DSP): nothing to check", flush=True)
@@ -5085,27 +5138,7 @@ def step_ligoff(init, sound, machines) -> dict:
                         trig=trig, offs=offs, fascias={2: (pad, 55.0, 0.9)})
     rr = run_blocks(init, lambda b: fr(b), nb)
     r0 = run_blocks(init, lambda b: fr(b, ligs=False), nb)
-    checks = {"every block returns (both runs)": bool(rr["ok"] and r0["ok"])}
-    if rr["ok"]:
-        peak21 = max((abs(x) for blk in rr["buffers"] for t in (0, 1) for x in blk[t]), default=0.0)
-        fin = all(math.isfinite(x) for blk in rr["buffers"] for t in range(16) for x in blk[t])
-        # (the harness still models a type-21 track as LIGATURE; the DSP rightly renders it nothing: the FASCIA track's own)
-        f2 = [blk[2] for blk in rr.get("fsc", []) if 2 in blk]
-        ex = (len(f2), sum(v["out_mismatches"] for v in f2), sum(v["state_mismatches"] for v in f2))
-        heard = max((abs(x) for blk in rr["buffers"] for x in blk[2]), default=0.0)
-        same = r0["ok"] and [blk[2] for blk in rr["buffer_bits"]] == [blk[2] for blk in r0["buffer_bits"]]
-        checks["the type-21 tracks silent (peak 0)"] = peak21 == 0.0
-        checks["every track buffer finite"] = fin
-        checks[f"the FASCIA track equals its model on every block ({ex[0]} voice-blocks)"] = ex[0] > 0 and ex[1:] == (0, 0)
-        checks["the FASCIA track heard"] = heard > 1e-3
-        checks["the FASCIA track alone: the same output, bit for bit"] = bool(same)
-        lk = struct.unpack_from("<I", dsp.lookup16(), 4 * (1 + LM.TYPE))[0]   # (the auditor's F102) the engine type 21 reads
-        print(f"    ligoff: type-21 peak {peak21:.3g}, FASCIA peak {heard:.3g}, model {ex}, same alone {same}, engine slot {lk}", flush=True)
-        checks["type 21 reads the silent engine slot, not FM Tone's engine (the auditor's F102)"] = lk == dsp.SMP_ENGINE_SLOT
-    for k, v in checks.items():
-        print(f"  {'PASS' if v else 'FAIL'}  {k}", flush=True)
-    return {"ok": all(checks.values()), "checks": checks}
-
+    return _off_checks("ligoff", LM.TYPE, rr, r0)
 
 def step_lstress(init, sound, machines) -> dict:
     """RIFT: sixteen LIGATURE voices under the guard, as sstress (the clock made to move, K = 2): a new
@@ -5771,8 +5804,13 @@ def step_route(init, sound, machines) -> dict:
     before it, none after) once CONTACT has run; SRC made for the next block. Controls: the same with no record
     (the lanes keep their sound, CONTACT as before), and with a record whose sum is wrong (the same as none)."""
     import numpy as np                           # noqa: PLC0415
-    from dnfw.contact import bench as CB, live as CNV   # noqa: PLC0415
+    from dnfw.contact import bench as CB, live as CNV, machines as _CM   # noqa: PLC0415
+    from dnfw.chorus import bench as HB, live as HV   # noqa: PLC0415
     from dnfw.route import program as RP         # noqa: PLC0415
+    chorus = not _CM.ON_DSP                      # 2026-12-22: CONTACT out of the build: CHORUS is the FX machine routed to
+    rx = "CHORUS" if chorus else "CONTACT"
+    if chorus:
+        CB = HB
     L = RP.layout()
     res, checks = {}, {}
     rng = np.random.default_rng(44)
@@ -5810,12 +5848,16 @@ def step_route(init, sound, machines) -> dict:
                           flush=True)
             return at
         hooks = {dsp.PERC_SW: at_perc, RP.ZERO_SITE: snap("before"), RP.ZERO_RETURN: snap("after")}
-        rr = run_blocks(init, lambda b: cn_frame(sound, machines, {0: kc, 1: kc}, trig=(0, 1) if b == 1 else ()),
+        if chorus:
+            hooks = ch_skip_fade(hooks, tracks=(0, 1))
+        frame = ch_frame if chorus else cn_frame
+        rr = run_blocks(init, lambda b: frame(sound, machines, {0: kc, 1: kc}, trig=(0, 1) if b == 1 else ()),
                         10, extra_hooks=hooks)
         return rr, lanes
 
     def live_of(rr, routed: bool):
         out = []
+        v = HV.Voice() if chorus else None
         for b, blk in enumerate(rr.get("fsc", [])):
             e = blk.get(0, {})
             if b < 1 or "trk" not in e:
@@ -5826,6 +5868,10 @@ def step_route(init, sound, machines) -> dict:
             src = np.array(e["trk"][1], np.uint32).view(np.float32)
             # SRC for block b is the zero routine's of block b - 1 (the record is there from block 0)
             rt = [(src[:32], src[32:])] if routed and b >= 1 else []
+            if chorus:
+                out.append(np.asarray(v.block(k, lr[:32], lr[32:], 0, b == 1, routed=rt), np.float32))
+                v.mem.put(HV._STATE + 4 * HV.CH.S["count"], 128)      # (ch_skip_fade's poke)
+                continue
             out.append(np.asarray(CNV.block(k, lr[:32], lr[32:], 0, routed=rt), np.float32))
         return out
 
@@ -5853,9 +5899,9 @@ def step_route(init, sound, machines) -> dict:
             ok = ok and src == 1 << 1
         print(f"    route {name}: {'ok' if ok else 'FAIL'} (max |dsp - live| {dmax:.3g}; lanes before {before}, after {after})",
               flush=True)
-        checks[{"routed": "track 2 routed to CONTACT on track 1: CONTACT bit-exact with track 2 added (model, live); "
-                          "track 2's lanes zeroed at stock's routing once CONTACT runs; SRC set",
-                "no record": "control, no record: CONTACT as before (bit-exact), track 2's lanes keep their sound",
+        checks[{"routed": f"track 2 routed to {rx} on track 1: {rx} bit-exact with track 2 added (model, live); "
+                          f"track 2's lanes zeroed at stock's routing once {rx} runs; SRC set",
+                "no record": f"control, no record: {rx} as before (bit-exact), track 2's lanes keep their sound",
                 "a bad sum": "control, a record whose sum is wrong: the same as none"}[name]] = ok
     return {"ok": all(checks.values()), "checks": checks, "numbers": res}
 
@@ -7656,7 +7702,7 @@ def step_fformkill(init, sound, machines) -> dict:
     return {"ok": all(checks.values()), "checks": checks, "numbers": {k: {kk: v[kk] for kk in ("started", "of", "kills_total", "cost_max")} for k, v in out.items()}}
 
 
-def step_jlumbre(init, sound, machines) -> dict:
+def step_jbusy(init, sound, machines) -> dict:
     """v0.61 (a tester's report 2026-12-15: KICK and SNARE, the SNARE silent unless GUARD OFF; REVIEW-v0.61 T-B1). KICK
     on t0 and SNARE on t1, a hit each every 8 blocks, K 1, TAIL 310,000, SAFE. At ENTRY 185,000 and 199,000 (his FUNC
     line: ENT 199K), from block 30 to 46 the stock's part 240,000 (a busy moment), then back. A hit starts when 4 of
@@ -7710,8 +7756,8 @@ def step_jlumbre(init, sound, machines) -> dict:
         st = {h: rows[1][h:h + 6].count("h") >= 4 for h in hits[1]}
         before = [h for h in hits[1] if h < s0]
         after = [h for h in hits[1] if h >= s1]
-        print(f"    jlumbre {E0}: t0 {rows[0]}", flush=True)
-        print(f"    jlumbre {E0}: t1 {rows[1]}", flush=True)
+        print(f"    jbusy {E0}: t0 {rows[0]}", flush=True)
+        print(f"    jbusy {E0}: t1 {rows[1]}", flush=True)
         return rr["ok"], st, before, after
     checks = {}
     ok, st, before, after = run(185_000)
@@ -11570,7 +11616,7 @@ def step_fcost(init, sound, machines) -> dict:
 
 
 def step_fkeep(init, sound, machines, K: float = 1.0) -> dict:
-    """RIFT v0.11 (dreamsaremaps, 2026-11-19): two FASCIA notes struck and held (no note-off);
+    """RIFT v0.11 (a tester's report, 2026-11-19): two FASCIA notes struck and held (no note-off);
     then a melody, a note a block on the next track, each block's note-off ending the one
     before (its tail rings on), the clock moved as fstress's so time runs short. The held
     voices must be rendered before the melody's released tails, so they keep sounding to the

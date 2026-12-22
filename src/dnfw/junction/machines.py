@@ -64,7 +64,7 @@ BIPOLAR = ("TUNE",)
 PAGE_TITLES = tuple(PAGES)
 PAGE_SUBTITLES = tuple(f"{LONG} {t.split(' ', 1)[1].capitalize()}" for t in PAGES)
 UNUSED_RECORDS = tuple(r for r in (FM.SLOTS[x][0] for x in FM.CONTROLS) if r not in {SLOTS[c][0] for c in CONTROLS}) \
-    + tuple(OM.UNUSED_RECORDS)
+    + tuple(r for r in OM.UNUSED_RECORDS if r not in {SLOTS[c][0] for c in CONTROLS})   # (2026-12-21: TUNE's 238 is ours)
 FM_SLOT_FIRST, FM_SLOT_LAST, FM_OWNED = FM.FM_SLOT_FIRST, FM.FM_SLOT_LAST, FM.FM_OWNED
 
 assert set(KNOB_DEFAULTS) | set(OPT_DEFAULTS) == set(CONTROLS)

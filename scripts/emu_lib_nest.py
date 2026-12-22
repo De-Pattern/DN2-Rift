@@ -393,7 +393,7 @@ def run(cx):
         inner is not None and deeper is not None and pars[inner] == 100 and pars[deeper] == inner)
     notes["v043"] = {"made": len(made), "hi_writes": len(hi_writes), "inner": inner, "deeper": deeper,
                      "pars": [pars[x] for x in (inner, deeper) if x is not None]}
-    # -- 7. v0.45 (spacem0nkey: "maxed out the amount despite having 18gb of memory left"):
+    # -- 7. v0.45 (a tester: the pool read as full with space left):
     # 16,384 entries. A library whose first 2,048 entries are all used (one sector each, from
     # LIB_DATA + 4,096): INFO says 16,384; the next send is entry 2,048, its frames clear of
     # every extent, written to the extension below the library (LIB_X_AT: 1,792 sectors of

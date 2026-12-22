@@ -229,7 +229,7 @@ from ..spall import machines as _spl_types  # noqa: E402  (RIFT v0.25: SPALL, ty
 from ..contact import machines as _cnt_types  # noqa: E402  (RIFT: CONTACT, type 27, the FX machine)
 from ..chorus import machines as _chr_types   # noqa: E402  (RIFT v0.33: CHORUS, type 28, an FX machine)
 from ..strata import machines as _str_types   # noqa: E402  (RIFT v0.41: STRATA, type 29)
-FASCIA_TYPES = (_fsc_types.TYPE, _org_types.TYPE, _slt_types.TYPE, *((_lig_types.TYPE,) if _lig_types.ON_DSP else ()), _dgd_types.TYPE, *((_plt_types.TYPE,) if _plt_types.ON_DSP else ()), _ctr_types.TYPE, _spl_types.TYPE, _cnt_types.TYPE, _chr_types.TYPE, _str_types.TYPE)   # RIFT v0.21: PLATEAU only while on the DSP   # RIFT: ORGAN (19) and SILT (20, dnfw.silt.program.TYPE) borrow the engine slot too
+FASCIA_TYPES = (_fsc_types.TYPE, _org_types.TYPE, _slt_types.TYPE, *((_lig_types.TYPE,) if _lig_types.ON_DSP else ()), _dgd_types.TYPE, *((_plt_types.TYPE,) if _plt_types.ON_DSP else ()), _ctr_types.TYPE, _spl_types.TYPE, *((_cnt_types.TYPE,) if _cnt_types.ON_DSP else ()), _chr_types.TYPE, _str_types.TYPE)   # RIFT v0.21: PLATEAU only while on the DSP   # RIFT: ORGAN (19) and SILT (20, dnfw.silt.program.TYPE) borrow the engine slot too
 # v0.45: FASCIA's own program (dnfw.fascia.program, fascia.asm): smp.asm's tail jumps to it, and it
 # jumps on to the shared tail at PING_SW. Its code and its 16 voices' state (STRIDE 3,968 bytes each)
 # in L2, in the room _check_l2 allows (64 KB clear of the stock image and of the non-cacheable
@@ -650,7 +650,7 @@ def link_tables() -> bytes:
              (PERC_TABLES_DDR, _perc_tables()), (SMP_TABLES_DDR, _smp_tables()),   # RIFT v0.44: the sample machines'
              # RIFT v0.49 (HAT's pages 2 and 3): FASCIA's, CONTOUR's, SPALL's and CONTACT's too
              (FSC_TABLES_DDR, _fsc_tables()), (CONTOUR_TABLES_DDR, _ctr_tables()),
-             (SPALL_TABLES_DDR, _spl_tables()), (CONTACT_TABLES_DDR, _cnt_tables()),
+             (SPALL_TABLES_DDR, _spl_tables()), *(((CONTACT_TABLES_DDR, _cnt_tables()),) if _cnt_types.ON_DSP else ()),   # (2026-12-22: contact.machines.ON_DSP)
              (SHFT_TABLES_DDR, _perc_sine())]   # stabilization (v0.57): the walk's sine, out of the image
     tabs.sort()
     size = (max(at + len(d) for at, d in tabs) - LINK_TABLES_DDR + 63) & ~63
