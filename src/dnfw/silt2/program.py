@@ -582,3 +582,116 @@ def elastic(p, skin: bool, rub: bool) -> None:
         p.iop(8, 8, "+", 11)
     _runs(p, one)
     _line_out(p)
+
+
+# ---- the small passes: their numbers in registers (the block's set-up puts them there), their blocks at I1, I2 ----
+def noise(p) -> None:
+    """model.Rng.bi over a block, to I1. R0: the state (kept). Uses R8 to R15"""
+    p.iconst(8, 0)
+    p.fconst(9, 4.656612873077393e-10)
+
+    def one():
+        for n in (13, -17, 5):
+            p.lsh(12, 0, n)
+            p.xor(0, 0, 12, 13)
+        p.float_(14, 0, 8)
+        p.fop(14, 14, "*", 9)
+        p.stpost(1, 14)
+    _over(p, one)
+
+
+def arch(p) -> None:
+    """model.arch, added to I1. F0: x, F1: its step, F2: four times the height"""
+    p.fconst(3, 1.0)
+    p.iconst(9, 0)
+
+    def one():
+        p.fop(12, 3, "-", 0)
+        p.fop(12, 0, "*", 12)
+        p.fop(12, 12, "MAX", 9)
+        p.fop(12, 2, "*", 12)
+        p.ldi(13, 0, 1)
+        p.fop(13, 13, "+", 12)
+        p.stpost(1, 13)
+        p.fop(0, 0, "+", 1)
+    _over(p, one)
+
+
+def mix(p) -> None:
+    """model.mix: I1 = I1 x F0 + I2 x F1"""
+    def one():
+        p.ldi(4, 0, 1)
+        p.ldpost(5, 2)
+        p.fop(8, 0, "*", 4)
+        p.fop(12, 1, "*", 5)
+        p.fop(13, 8, "+", 12)
+        p.stpost(1, 13)
+    _over(p, one)
+
+
+def hiss(p, dry: bool) -> None:
+    """model.Voice.hiss: I1 the sound, I2 the noise. F0: the slow part (kept), F1: its rate, F2: the gain"""
+    p.fconst(3, FLQ)
+    _flq(p, 0, 3)
+
+    def one():
+        p.ldpost(12, 2)
+        p.fop(13, 12, "-", 0)
+        p.fop(13, 13, "*", 1)
+        p.fop(0, 0, "+", 13)
+        if dry:
+            p.fop(13, 12, "-", 0)
+            p.fop(13, 2, "*", 13)
+        else:
+            p.fop(13, 2, "*", 0)
+        p.ldi(14, 0, 1)
+        p.fop(14, 14, "+", 13)
+        p.stpost(1, 14)
+    _over(p, one)
+
+
+def bridge(p) -> None:
+    """model.bridge at I1. F0: h, F1: hx (both kept), F2: k"""
+    p.fconst(3, FLQ)
+    _flq(p, 0, 3)
+
+    def one():
+        p.ldi(12, 0, 1)
+        p.fop(13, 0, "+", 12)
+        p.fop(13, 13, "-", 1)
+        p.fop(0, 2, "*", 13)
+        p.fpass(1, 12)
+        p.stpost(1, 0)
+    _over(p, one)
+
+
+def opened(p) -> None:
+    """model.opened at I1, the noise at I2. F0, F1: s1, s2 (kept), F2: sa, F4: sg, F5: hs. F6: the peak"""
+    p.fconst(3, FLQ)
+    _flq(p, 0, 3)
+    _flq(p, 1, 3)
+    p.iconst(6, 0)
+    p.fconst(7, 2.0)
+    p.fconst(8, 2.2)
+    p.iconst(9, ABS)
+
+    def one():
+        p.ldi(12, 0, 1)
+        p.fop(12, 12, "-", 1)
+        p.fop(12, 4, "*", 12)
+        p.fop(12, 0, "+", 12)
+        p.fop(12, 2, "*", 12)                               # v1
+        p.fop(13, 4, "*", 12)
+        p.fop(13, 1, "+", 13)                               # v2
+        p.fop(12, 7, "*", 12)
+        p.fop(0, 12, "-", 0)
+        p.fop(14, 7, "*", 13)
+        p.fop(1, 14, "-", 1)
+        p.fop(13, 8, "*", 13)
+        p.ldpost(14, 2)
+        p.fop(14, 5, "*", 14)
+        p.fop(13, 13, "+", 14)
+        p.stpost(1, 13)
+        p.iop(13, 13, "AND", 9)
+        p.fop(6, 6, "MAX", 13)
+    _over(p, one)

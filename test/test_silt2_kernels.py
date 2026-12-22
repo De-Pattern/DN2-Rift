@@ -166,3 +166,59 @@ def test_the_primarys_line_is_the_models(mat, rub, nap, freq):
         assert [flt(mem.get(LINE + 4 * j)) for j in range(M.LINE)] == [float(v) for v in L.b], b
         n += p.n
     print(f"{mat} rub={rub} nap={nap}: {n / 400:.0f} instructions a block")
+
+
+def test_the_small_passes_are_the_models():
+    rng = np.random.default_rng(23)
+    A, I1, I2, cost = V.Dsp, 0x3000, 0x3100, {}
+
+    def go(name, kernel, regs, y=None, x=None, ints=()):
+        """-> the registers after and the block at I1"""
+        mem = Mem()
+        for at, b in ((I1, y), (I2, x)):
+            for j in range(M.SUB):
+                mem.put(at + 4 * j, bits(float(b[j])) if b is not None else 0)
+        p = Count("run", mem=mem)
+        for i, at in ((1, I1), (2, I2)):
+            p.iconst(0, at)
+            p.seti(i, 0)
+        for r, v in regs.items():
+            p.iconst(r, v) if r in ints else p.fconst(r, float(v))
+        kernel(p)
+        cost[name] = p.n
+        return p, [mem.get(I1 + 4 * j) for j in range(M.SUB)]
+    fb = lambda xs: [bits(float(v)) for v in xs]
+    r = M.Rng(0x2545F491, F)
+    s = r.s
+    for _ in range(4):
+        p, got = go("noise", SP.noise, {0: s}, ints=(0,))
+        assert got == fb([r.bi() for _ in range(M.SUB)]) and p.r[0] == r.s
+        s = r.s
+    for b in range(60):
+        y, z = ([F(v) for v in rng.uniform(-1, 1, M.SUB)] for _ in range(2))
+        if b > 40:
+            y, z = [F(0.0)] * M.SUB, [F(0.0)] * M.SUB
+        q = list(y)
+        n0, inv, g = F(rng.integers(-60, 60) + 0.5), F(1.0 / rng.integers(4, 200)), F(rng.uniform(0, 1))
+        _, got = go("arch", SP.arch, {0: n0 * inv, 1: inv, 2: 4.0 * g}, y)
+        M.arch(A, q, n0, inv, g)
+        assert got == fb(q), b
+        q, w, d = list(y), F(0.61), F(0.55)
+        _, got = go("mix", SP.mix, {0: d, 1: w}, y, z)
+        M.mix(q, z, w, d)
+        assert got == fb(q), b
+        for dry in (True, False):
+            v = M.Voice.__new__(V.Voice)
+            v.hp, q = F(rng.uniform(-1, 1)) if b < 50 else F(1e-12), list(y)
+            p, got = go(f"hiss {dry}", lambda p: SP.hiss(p, dry), {0: v.hp, 1: F(0.25), 2: g}, y, z)
+            v.hiss(z, q, F(0.25), g, 1.0 if dry else 0.0)
+            assert got == fb(q) and p.F(0) == float(v.hp), b
+        a, c, q = F(rng.uniform(-1, 1)), F(rng.uniform(-1, 1)), list(y)
+        p, got = go("bridge", SP.bridge, {0: a, 1: c, 2: F(0.93)}, y)
+        h = M.bridge(A, a, c, F(0.93), q)
+        assert got == fb(q) and (p.F(0), p.F(1)) == tuple(map(float, h)), b
+        q = list(y)
+        p, got = go("opened", SP.opened, {0: a, 1: c, 2: F(0.6), 4: F(0.4), 5: F(0.01)}, y, z)
+        h = M.opened(A, a, c, F(0.6), F(0.4), F(0.01), z, q)
+        assert got == fb(q) and (p.F(0), p.F(1), p.F(6)) == tuple(map(float, h)), b
+    print("small passes, instructions a block:", cost)

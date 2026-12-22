@@ -231,6 +231,34 @@ def elastic(A, L, U, Z, Y, X, rub, skin):
         Y[i], X[i] = L.a, x
 
 
+def mix(Y, X, g, dry=1.0):
+    for i in range(SUB):
+        Y[i] = Y[i] * dry + X[i] * g
+
+
+def bridge(A, h, hx, k, Y):
+    """a one-pole high-pass (the bridge): its state after"""
+    h = A.flq(h)
+    for i in range(SUB):
+        y = Y[i]
+        h = k * (h + y - hx)
+        hx = y
+        Y[i] = h
+    return h, hx
+
+
+def opened(A, s1, s2, sa, sg, hs, Z, Y):
+    """SKIN's low-pass and its air, in place: its state and the block's peak"""
+    s1, s2, top = A.flq(s1), A.flq(s2), 0.0
+    for i in range(SUB):
+        v1 = sa * (s1 + sg * (Y[i] - s2))
+        v2 = s2 + sg * v1
+        s1, s2 = 2.0 * v1 - s1, 2.0 * v2 - s2
+        Y[i] = 2.2 * v2 + hs * Z[i]
+        top = max(top, abs(Y[i]))
+    return s1, s2, top
+
+
 def arch(A, Y, n0, inv, g):
     """added to Y: a parabola over 1 / INV samples, N0 of them gone (or to come), 0 outside it"""
     x, g4 = A.f(n0) * inv, 4.0 * g
@@ -633,14 +661,8 @@ class Voice:
                     G.append(self.hold)
             string(A, L, U, Z, G, Y, X, tap, tgo, atb, slope, offset, scr * 0.06 * (0.4 + pr), touch, rough)
             if turns:                                       # the bridge passes the string, not the bow's own motion
-                for n in ("1", "2"):
-                    h, hx = A.flq(getattr(self, "h" + n)), getattr(self, "hx" + n)
-                    for i in range(SUB):
-                        y = Y[i]
-                        h = hpk * (h + y - hx)
-                        hx = y
-                        Y[i] = h
-                    setattr(self, "h" + n, h), setattr(self, "hx" + n, hx)
+                self.h1, self.hx1 = bridge(A, self.h1, self.hx1, hpk, Y)
+                self.h2, self.hx2 = bridge(A, self.h2, self.hx2, hpk, Y)
             if air:
                 self.hiss(Z, Y, 0.25, 0.3 * air * ab, 1.0)
         elif mat == SILT:
@@ -685,15 +707,7 @@ class Voice:
             rub = (tgo, atb, slope, offset, 0.03 * scr * reg, RUB[mat] * reg) if rubs else None
             elastic(A, L, U, Z, Y, X, rub, (nl, nli) if mat == SKIN else None)
             if mat == SKIN:
-                s1, s2 = A.flq(self.s1), A.flq(self.s2)
-                hs, top = 0.02 * air * ab, 0.0
-                for i in range(SUB):                        # its cut-off opens with its energy
-                    v1 = sa * (s1 + sg * (Y[i] - s2))
-                    v2 = s2 + sg * v1
-                    s1, s2 = 2.0 * v1 - s1, 2.0 * v2 - s2
-                    Y[i] = 2.2 * v2 + hs * Z[i]
-                    top = max(top, abs(Y[i]))
-                self.s1, self.s2 = s1, s2
+                self.s1, self.s2, top = opened(A, self.s1, self.s2, sa, sg, 0.02 * air * ab, Z, Y)
             else:
                 top = 0.0
                 for i in range(SUB):
@@ -705,9 +719,8 @@ class Voice:
                         T = [0.0] * SUB
                         cr, ci = A.rot(dd1, D[0] * (1.0 + 3.0 * thin * D[3]))
                         mode_pass(A, D[2], cr, ci, 0.0, T, T)
-                        for i in range(SUB):
-                            Y[i] = Y[i] + 0.35 * T[i]
-                            X[i] = X[i] + 0.1 * T[i]
+                        mix(Y, T, 0.35)
+                        mix(X, T, 0.1)
                         D[1] = D[1] * dd
                 if air:
                     self.hiss(Z, Y, 0.08, 0.1 * air * (ab + max(self.drip[0][1], self.drip[1][1])), 0.0)
@@ -726,8 +739,7 @@ class Voice:
                     Q.cnt = min(Q.cnt + SUB, 1 << 20)
                 player(A, Q, U, Z, S, (tq, atb, slope, offset, scn, touch) if rubbed else None)
             dry, wet = (1.0, 0.6 * k["VOICES"]) if mode == 0 else (0.55 if mode < 3 else 0.8, pnorm)
-            for i in range(SUB):
-                Y[i] = dry * Y[i] + wet * S[i]
+            mix(Y, S, wet, dry)
         if swarm:                                           # (its density follows the bow a block at a time)
             near = rate * (8.0 * abs(L.bow) + 0.15)
             for i in range(SUB):
