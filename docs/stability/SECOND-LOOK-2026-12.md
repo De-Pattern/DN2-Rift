@@ -58,6 +58,23 @@ LFO cases: FASCIA 2 has no formant); F46's CYMBAL band; the MELT, FORM and two-b
 | F79, F97, F99, F67, Q1, F50 (OFF's tests) | each needs the sum of stage 2, which is next |
 | F89 (a knob lock on alternate steps) | JUNCTION's other types still have it; with stage 2 |
 
+## 5. The two unit faults without a proven cause
+
+Re-derived from the owner's report, photos and today's source before reading the earlier reply.
+
+**The reboot near the end of saving a long take (2026-12-21, 0.62-t4): still not proven.**
+- New from the evidence: after the reboot the RECORDER read "66 S FREE", the whole area. The take gets into the project's list only when the save is idle
+  (`smp_pl_list_ok`), so the reboot came **before the save had finished**, not in the hand-over to TRIM (one of the two leads the first reply left).
+- Read and not the cause, on paper: the packet receiver (every write bounded by its window), the last window's arithmetic for a take that fills the area,
+  the level drawing, the normaliser's gain, the DSP's check of each chunk (256 words a block, spread over blocks).
+- The emulators had already run the full 66 s take, saved and normalised, with no fault. What no scene does: that save **while a voice of ours still sounds**,
+  as his held SMEAR note did. The two processors' emulators do not run together for a minute of audio, so this is a limit, not a plan.
+- **What would settle it:** a word kept in memory that says which stage the save was in, and the processor's own record of why it last restarted, both shown on
+  RIFT SETTINGS' FUNC line after a reboot. Small, changes nothing heard, and also tells a crash from a power dip. Proposed for 0.62-t13 or after.
+  Whether that memory survives a restart on the unit has to be tried.
+
+**FASCIA silent after an update:** nothing to add until the owner's test on 0.62-t9. Not looked at again.
+
 ## 6. The gate
 
 **6.5 of a gate's hours were a queue.** The ColdFire emulator steps (23,334 s in 0.62-t9's log, the longest 1,759 s) ran one behind the other, on one core,
