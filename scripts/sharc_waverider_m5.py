@@ -4207,6 +4207,7 @@ def fsc2_panel(panel: dict) -> dict:
         return panel
     from dnfw.fascia2 import bench as B2, model as M2D      # noqa: PLC0415
     kw = M2D.from_fascia1(panel)
+    word = kw.pop("TUNE_W", None)                # stock's own word for TUNE goes before the knob, as in the models
     names = {"EXCT": M2D.EXCITERS, "BODY": M2D.BODIES, "MATL": M2D.MATERIALS}
     for c in kw:
         if c in names:
@@ -4215,6 +4216,8 @@ def fsc2_panel(panel: dict) -> dict:
             kw[c] = 0x4000 + 256 * (int(kw[c]) - 64)
         else:
             kw[c] = min(max(int(round(kw[c])), 0), 127)
+    if word is not None:
+        kw["TUNE"] = int(word)
     return B2.panel(**kw)
 
 
@@ -12068,8 +12071,11 @@ def step_stock(snap, m2mach, m5: Image, stock: Image, sound, machines, blocks) -
 
     def fsc_frames(b):
         fr = base_frame(sound, machines, t0=FSM.TYPE, others=others, trigger=(b == 1), trigger_others=True)
-        for c_, w_ in _FB.panel_words({}).items():
-            fr.param(0, FSM.SLOTS[c_][1], w_)
+        if FSM.FASCIA_V1:
+            for c_, w_ in _FB.panel_words({}).items():
+                fr.param(0, FSM.SLOTS[c_][1], w_)
+        else:
+            fsc_params(fr, 0, {})
         fr.header(FSP.VEL_OFFSET, 0, _FB.vel_word(0.8))
         return fr.to_bytes()
     fs = run_blocks(init_on(snap, m2mach, m5), fsc_frames, blocks)
