@@ -723,10 +723,33 @@ static int slt_dead(int j)
                       + slt_opt(s, SLT_J_GEST, SLT_GESTS)] >> j) & 1;   /* (F106: MODE too) */
 }
 
+#ifdef FSC_J_EXCT
+/* 2026-12-21: FASCIA 2's control J does nothing on the active track's EXCT and BODY (fsc_inert) */
+static int fsc_opt(const u8 *s, int j, int n)
+{
+    int o = (fsc_kn(&wr_mach_fsc, j, (*(volatile u16 *)(s + SOUND_VALUES + 2 * fsc_slot[j]) >> 8) & 0xFF) * n) >> 7;
+    return o > n - 1 ? n - 1 : o;
+}
+
+static int fsc_dead(int j)
+{
+    u32 t = FMT_ACTIVE_TRACK;
+    if (j < 0 || j >= FSC_N || !FMT_KIT || t > 15)
+        return 0;
+    const u8 *s = (const u8 *)(FMT_KIT + 52u + 1163u * t);
+    if ((signed char)s[SOUND_TYPE] != FSC_TYPE)
+        return 0;
+    return (fsc_inert[fsc_opt(s, FSC_J_EXCT, FSC_EXCTS) * FSC_BODIES + fsc_opt(s, FSC_J_BODY, FSC_BODIES)] >> j) & 1;
+}
+#else
+#define fsc_dead(j) 0
+#endif
+
 static void fsc_text(const wr_mach_t *M, int j, int v, char *buf)
 {
     int k = fsc_kn(M, j, (v >> 8) & 0xFF), n = M->choices[j];
-    if ((M == &wr_mach_dgd && dgd_dead(j)) || (M == &wr_mach_slt && slt_dead(j))) {
+    if ((M == &wr_mach_dgd && dgd_dead(j)) || (M == &wr_mach_slt && slt_dead(j))
+        || (M == &wr_mach_fsc && fsc_dead(j))) {
         put(buf, "--", 3);
         return;
     }

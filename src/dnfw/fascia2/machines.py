@@ -86,5 +86,29 @@ def default_words() -> dict[str, int]:
     return {c: word_of(c, DEFAULTS[c]) for c in CONTROLS}
 
 
+# the controls an exciter, or a body, never hears (measured on live.Voice with every other control on: test_fascia2_machines
+# plays them): shown "--" (the owner's decision 2, as SILT's and JUNCTION's)
+DEAD_EXCT = {"MALLET": ("PRES", "SPED", "AIR"), "HAMMER": ("PRES", "SPED", "AIR"), "PLUCK": ("VEL", "PRES", "SPED", "AIR"),
+             "BOW": ("HARD", "VEL", "AIR"), "BLOW": ("HARD", "VEL", "SPED"), "DUST": ("HARD", "VEL", "PRES", "SPED", "AIR")}
+DEAD_BODY = {"BAR": ("MATL", "MORPH", "COUP", "SPRD"),
+             "TINE": ("MATL", "MORPH", "DAMP", "COUP", "TREM", "SPRD", "VARY"),
+             "STRING": ("MATL", "MORPH", "BEND", "TREM", "WATR", "VARY"),
+             "TUBE": ("MATL", "MORPH", "COUP", "BEND", "TREM", "WATR", "SPRD", "VARY"),
+             "MODAL": ("GEOM", "COUP", "TREM", "SPRD"), "COUPLED": ("GEOM", "TREM")}
+DEAD_PAIR = {("BOW", "TUBE"): ("POS",), ("BLOW", "TUBE"): ("POS",), ("DUST", "TUBE"): ("POS",), ("DUST", "STRING"): ("POS",)}
+
+
+def dead(exct: str, body: str) -> set:
+    return {*DEAD_EXCT[exct], *DEAD_BODY[body], *DEAD_PAIR.get((exct, body), ())}
+
+
+def inert_masks() -> list[int]:
+    """bit j: control j does nothing; [EXCT's option x 6 + BODY's]"""
+    return [sum(1 << CONTROLS.index(c) for c in dead(e, b)) for e in CHOICES["EXCT"] for b in CHOICES["BODY"]]
+
+
 def c_header() -> str:
-    return FM.c_header(sys.modules[__name__])
+    return FM.c_header(sys.modules[__name__]) + "\n".join([
+        f"#define FSC_J_EXCT {CONTROLS.index('EXCT')}", f"#define FSC_J_BODY {CONTROLS.index('BODY')}",
+        f"#define FSC_EXCTS {len(CHOICES['EXCT'])}", f"#define FSC_BODIES {len(CHOICES['BODY'])}",
+        f"static const unsigned int fsc_inert[FSC_EXCTS * FSC_BODIES] = {{{', '.join(hex(m) + 'u' for m in inert_masks())}}};", ""])

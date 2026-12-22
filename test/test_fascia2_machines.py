@@ -1,5 +1,9 @@
 """FASCIA 2's records: each its own, and what a track saved with FASCIA 1 becomes when its words are read as FASCIA 2's."""
+import numpy as np
+import pytest
+
 from dnfw.fascia import machines as FM
+from dnfw.fascia2 import live as LV
 from dnfw.fascia2 import machines as M2
 from dnfw.fascia2 import model as M
 
@@ -59,3 +63,34 @@ def test_the_c_header_has_its_thirty_and_the_shared_records():
     h = M2.c_header()
     assert "#define FSC_N 30\n" in h and f"#define FSC_SHARED_N {len(FM.SHARED_RECORDS)}\n" in h
     assert not set(M2.UNUSED_RECORDS) & {v[0] for v in M2.SLOTS.values()} and {246, 250} <= set(M2.UNUSED_RECORDS)
+
+
+ON = dict(HARD=60, VEL=64, PRES=60, SPED=60, AIR=40, DUST=60, CLIK=50, GEOM=40, MATL=1, MORPH=40, POS=30, DAMP=60, DEC=60, COUP=60,
+          FDBK=50, BUZZ=50, BEND=40, TREM=50, WATR=50, SPRD=70, VARY=50, FOLD=30, LPG=50, CHAR=40, ATK=10, REL=30, LEV=90)
+
+
+@pytest.mark.parametrize("body", M.BODIES)
+@pytest.mark.parametrize("exct", M.EXCITERS)
+def test_a_control_shown_dead_is_dead_and_no_other(exct, body):
+    """every other control on, one moved to both ends: the 60 blocks (a note-off at 40) equal bit for bit, or not"""
+    base = dict(ON, EXCT=M.EXCITERS.index(exct), BODY=M.BODIES.index(body))
+
+    def blocks(p, ref=None):
+        v, out = LV.Voice(p, 72.0, 0.7, seed=3), []
+        for b in range(60):
+            if b == 40:
+                v.note_off()
+            y = np.asarray(v.block())
+            if ref is not None and not np.array_equal(y, ref[b]):
+                return False
+            out.append(y)
+        return out
+    ref = blocks(base)
+    dead = {c for c in ON if all(blocks(dict(base, **{c: x}), ref) for x in ((0, 3) if c == "MATL" else (5, 120)))}
+    assert dead == M2.dead(exct, body)
+
+
+def test_the_masks_follow_the_knobs_order():
+    ms = M2.inert_masks()
+    i = M2.CHOICES["EXCT"].index("BOW") * 6 + M2.CHOICES["BODY"].index("STRING")
+    assert {c for j, c in enumerate(M2.CONTROLS) if ms[i] >> j & 1} == M2.dead("BOW", "STRING") and len(ms) == 36
