@@ -30,9 +30,9 @@ PLAYERS = 4
 LINE, PLINE = 2048, 1024                   # words of the primary's line (24 Hz) and of a player's
 REL = 1.0 / (1.5 * FS)                     # the release: a fade over 1.5 s under the body's own ring
 REST = 1e-8                                # the output's power, followed, under which a released voice rests (-80 dB)
-OUT = {FIBER: 1.25, SILT: 0.5, SKIN: 0.9, FLUID: 0.7}
-RUB = {SKIN: 2.5, FLUID: 2.0}               # the friction's force into an elastic or a molten body (under 1.6 it does not sing)
-SLIP = {FIBER: (0.92, 0.7), SILT: (0.92, 0.7), SKIN: (0.92, 0.7), FLUID: (0.92, 0.7)}   # how far past sticking, PRESS 0; its fall by 127
+OUT = {FIBER: 1.25, SILT: 0.5, SKIN: 0.7, FLUID: 0.6}
+RUB = {SKIN: 3.5, FLUID: 3.5}               # the friction's force into an elastic or a molten body (under 1.6 it does not sing)
+SLIP = {FIBER: (0.92, 0.7), SILT: (0.92, 0.7), SKIN: (1.3, 0.4), FLUID: (1.3, 0.4)}   # how far past sticking, PRESS 0; its fall by 127
 DC_R = 1.0 - TAU * 8.0 / FS
 HARM = (1200.0, 702.0, 1902.0, 2400.0)
 
@@ -93,10 +93,18 @@ class Line:
         self.b, self.n, self.w = [0.0] * n, n, 0
         self.lp = self.dx = self.dy = self.bow = self.a = self.v = 0.0
         self.ap = [0.0] * 4
+        self.d = self.dd = 0.0
 
-    def read(self, d):
-        """what comes round, D samples old, through the loss, the stretch and the drain: into self.v"""
+    def length(self, d):
+        """the loop's length glides there over the block: a step in it is a click (MORPH's fragments, 2026-12-22)"""
+        if not self.d:
+            self.d = d
+        self.dd = (d - self.d) / SUB
+
+    def read(self):
+        """what comes round, self.d samples old, through the loss, the stretch and the drain: into self.v"""
         b, n, w = self.b, self.n, self.w
+        d = self.d = self.d + self.dd
         i = int(d)
         r = w - i
         if r < 0:
@@ -160,7 +168,7 @@ class Voice:
         self.f0, self.vel = 440.0 * 2.0 ** ((note - 69) / 12.0), vel
         self.t, self.vib_env, self.gl, self.strike, self.loop_t = 0.0, 0.0, 0.0, 1.0, 0.0
         self.pi, self.pn, self.pa = 0, 0, 0.0
-        self.part_t, self.burst, self.gmo, self.mo_c, self.was = 0.0, 1.0, 1.0, 0.0, 0.0
+        self.part_t, self.burst, self.mo_c, self.mo, self.was = 0.0, 1.0, 0.0, 0.0, 0.0
         self.mat, self.gest, self.mode = int(p["MAT"]), int(p["GEST"]), int(p["MODE"])
         q = int(p["QUAL"])
         if self.mode:                                       # the ensemble; SOLO's strands ring with the primary
@@ -309,7 +317,8 @@ class Voice:
         self.vib -= int(self.vib)
         drift, quiver = W[4].step(0.6, rng), W[5].step(11.0, rng)
         cents = 45.0 * k["VIBR"] * self.vib_env * math.sin(TAU * self.vib) + 25.0 * k["DRIFT"] * drift + 25.0 * stress * stress * quiver
-        cents += (self.mo_c if morph > 0.01 else 0.0) + (0.0 if p["DIST"] == 3 and gest == GLISS else self.gl)
+        self.mo += (self.mo_c - self.mo) * 0.08
+        cents += self.mo + (0.0 if p["DIST"] == 3 and gest == GLISS else self.gl)
         if mat != SKIN:
             cents += 1200.0 * math.log2(1.0 + 0.25 * snap * (0.15 + 0.6 * press) * math.exp(-t / (0.01 + 0.12 * mass)))
         f = clip(self.f0 * 2.0 ** (cents / 1200.0), 25.0, 12000.0)
@@ -344,12 +353,12 @@ class Voice:
             L.c, L.g, L.k, L.nap, L.drain = c, g, kk, nap, mat != FIBER
             d = per - (1.0 - c) / c - nap * (1.0 - kk) / (1.0 + kk)
             d = clip(d, 3.0, LINE - 4.0)
+            L.length(d)
             if mat == FIBER:
                 tap = int(clip(d * (0.96 - 0.4 * pos), 1.0, d - 1.0))
             else:
                 tap = max(1, int(d * (0.03 + 0.47 * pos)))
         else:
-            c, d = 0.5, 0.0
             mc = []
             for j in range(self.nm):
                 r = (1.0, 1.59, 2.14, 2.30)[j]
@@ -359,7 +368,7 @@ class Voice:
                 mc.append((rr * math.cos(TAU * fj / FS), rr * math.sin(TAU * fj / FS), w * (1.0 - 0.5 * part) ** j))
         # the players
         lock = max(0.0, (cohe - 0.55) / 0.45)
-        sd, fac = [], []
+        fac = []
         for j in range(np_):
             Q = self.pl[j]
             u = (2.0 * j / (np_ - 1) - 1.0) if np_ > 1 else 0.0
@@ -384,7 +393,7 @@ class Voice:
             fj = clip(self.f0 * 2.0 ** (ct / 1200.0), 25.0, 12000.0)
             Q.c = clip((0.32 + 0.55 * (1.0 - 0.8 * visc) * (0.55 + 0.45 * tens)) * (1.0 - 0.3 * mass) / math.sqrt(damp), 0.08, 0.95)
             Q.nap, Q.drain, Q.g = 0, mode != 2, (-0.996 if mode == 2 else 0.996)
-            sd.append(clip(FS / fj - (1.0 - Q.c) / Q.c, 3.0, PLINE - 4.0))
+            Q.length(clip(FS / fj - (1.0 - Q.c) / Q.c, 3.0, PLINE - 4.0))
             a = 1.0 + (0.3 * ((3 * j) % 4) / 3.0 - 0.15) * (1.0 - lock) * (1.0 + 2.0 * loose)
             fac.append(a * (clip(entry * np_ - j, 0.0, 1.0) if gest == SWELL else 1.0))
             if struck:
@@ -425,7 +434,7 @@ class Voice:
             ab = abs(bow)
             touch = 1.0 if sticky else min(1.0, 60.0 * ab)
             if mat == FIBER:
-                v = L.read(d)
+                v = L.read()
                 r = L.tap(tap)
                 nr = -L.b[r]
                 dv = bow - v - nr
@@ -469,7 +478,7 @@ class Voice:
                 y += self.hp * (ab * (0.12 * k["SCRAP"] + 0.06 * air) + 0.01 * air * self.aval)
                 ex = x
             else:
-                v = L.read(d)
+                v = L.read()
                 if mat == SKIN:
                     nl = 1.0 + 2.0 * inst + 1.5 * stress
                     v = soft(v * nl) / nl
@@ -513,7 +522,7 @@ class Voice:
                 acc = 0.0
                 for j in range(np_):
                     Q = self.pl[j]
-                    v = Q.read(sd[j])
+                    v = Q.read()
                     if mode == 0:
                         x = 0.03 * y * (0.4 + 1.2 * cohe)   # a strand the primary rings
                     elif mat in (FIBER, SILT):
