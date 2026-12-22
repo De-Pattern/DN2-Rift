@@ -132,12 +132,19 @@ stock's semitones from FASCIA 2's first build (fmt.c's F_OFF on record 238, FUNC
 
 ## 7. Old projects
 
-A saved FASCIA 1 track **loads as FASCIA 2** with its controls mapped where a FASCIA 2 control means the same
-(TUNE, HARD, DAMP, DEC, POS, GEOM, MATL, COUP, FDBK, BUZZ, BEND, WATR, VARY, FOLD, LPG, CHAR, ATK, CLIK); BODA picks
-BODY (MEMB/PLATE/BELL/CHIME/GLASS -> MODAL with that set; BAR/VIBE -> BAR; TUBE -> TUBE; STRING -> STRING; with BODB
-on -> COUPLED); TYPA picks EXCT (STRIKE -> MALLET, PULSE -> MALLET, TZFM -> MALLET with FDBK up, the rest by name).
-It will not sound the same; it will sound like the same kind of instrument. With `FASCIA_V1` on, the build is
-FASCIA 1 and old projects load as they always did.
+Nothing converts a saved FASCIA 1 track: its record words are read as FASCIA 2's as they stand. So the records and the
+option orders (`fascia2/machines.py`, `test_fascia2_machines.py`) are chosen for what those words then mean:
+
+- A control both have keeps its record, so its value carries over (TUNE is stock's record, as in 0.62-t10).
+- TYPA's record is EXCT: STRIKE -> MALLET, BLOW, BOW and DUST by name, PULSE -> HAMMER, TZFM -> PLUCK.
+- BODA's record is BODY: MEMB, PLATE -> MODAL; BAR -> TINE; VIBE -> BAR; CHIME, BELL -> COUPLED; GLASS, TUBE -> TUBE;
+  STRING -> STRING. Nine names fall on six, so BAR and GLASS land on a neighbour, and BODB no longer chooses COUPLED.
+- A new control takes a FASCIA 1 control's record, and an old track plays that control's saved value: VEL has MIX's, PRES
+  TYPB's, SPED BODB's, AIR TZFM's, TREM RING's, SPRD FORM's, REL SIDE's, LEV SHIFT's (64 at FASCIA 1's default; an old
+  track with SHIFT turned down is quiet).
+
+It will not sound the same. `model.from_fascia1` is a closer mapping, for the demo renders only. With `FASCIA_V1` on, the
+build is FASCIA 1 and old projects load as they always did.
 
 ## 8. Process and acceptance
 
