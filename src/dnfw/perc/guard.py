@@ -205,6 +205,7 @@ F79_STRUCK = True                # 2026-12-17 (the auditor's F79, report 34's tr
                                  # ran strike() (fascia.program.FP.strike sets FSTRUCKW; gafter reads and clears it), not the trigger's
 FSTRUCKW = 0x200A7444            # (FPW + 4: in the span the memmap's 0x200a7400..c0 entry holds; nothing else there)
 F84_OFF_MIN = True               # 2026-12-17 (the auditor's F84): OFF never stricter than SAFE on a FASCIA strike (_mask_only)
+FLOOR_TO_HARD = True             # 2026-12-22: SILT 2's and STRATA's measured floors asked against HARD (floor_to_hard); False: the halfway line
 F82_FLOOR_HARD = True            # 2026-12-17 (the auditor's F82, report 35's trial B): a slot's first FASCIA strike (the floor) asked against HARD, as a record is
 F83_OFF_RAISE = True             # (gfloor (b): FASCIA's raise kept on OFF, R9 = 0 after the mask)
 F83_NO_RAISE = True              # 2026-12-17 (the auditor's F83): FASCIA's trigger block gets no floor - P/8 raise (_mask_only): its own
@@ -1623,6 +1624,19 @@ def count_kill(p) -> None:
     p.st(KILLS, 13)
 
 KEPT_CLEARS = True               # v0.59 (the auditor's F53): a kept SILT strike's cost word cleared (kept_floor)
+
+
+def floor_to_hard(p) -> None:
+    """2026-12-22 (F82's rule for a machine whose floor is its dearest strike measured, x 1.28): R13, the floor, less half of HARD - LIMIT, which
+    budget_strike's halfway line adds back: the floor is asked against HARD. HARD under LIMIT (not yet set): no change. Clobbers R11, R12"""
+    if not FLOOR_TO_HARD:
+        return
+    p.ld(11, HARD)
+    p.ld(12, LIMIT)
+    p.iop(11, 11, "MAX", 12)
+    p.iop(11, 11, "-", 12)
+    p.lsh(11, 11, -1)                      # (never negative, by the MAX)
+    p.iop(13, 13, "-", 11)
 
 
 def kept_floor(p, t_word: int, floor: int, cost: int | None = None) -> None:

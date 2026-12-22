@@ -6004,7 +6004,8 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     G.around(p, L.C["t"], L.cost, BUFFERS, lambda: rg.append(DP.voice(p, DL_)),
              rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=5,
              floor=JUNCTION_FLOOR, expect=DP.guard_expect(L.C["t"]),
-             floor_code=None if DP.NM_.CYMBAL_V1 else (lambda fl: DP.guard_floor(p, L.C["t"], fl)))
+             floor_code=(lambda _fl: p.iconst(13, min(DP.EXPECT.values()))) if DP.OWN_FLOOR else
+             None if DP.NM_.CYMBAL_V1 else (lambda fl: DP.guard_floor(p, L.C["t"], fl)))
     p.jump("", nxt)
     xg = []
     if _XM.ON_DSP:
