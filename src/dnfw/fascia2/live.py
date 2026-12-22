@@ -399,12 +399,15 @@ class Voice:
             x = x - old
         if e == "BOW":
             if not self.released:
-                vb = F(0.2) * k["SPED"] * min(F(1.0), F(t) * F(1.0 / (RATE * 0.05)))
+                vt = max(F(M.BOW_V[self.body]) * k["SPED"], F(M.BOW_SLOW))
+                vb = vt * min(F(1.0), F(t) * F(1.0 / (RATE * 0.05)))
                 dv = vb - self.body_vel
-                q = abs(dv * (F(1.5) + F(6.0) * (F(1.0) - k["PRES"]))) + F(0.75)
+                up = F(1.0) - k["PRES"]
+                u0, u1 = M.BOW_U[self.body]
+                q = abs(dv * ((F(u1) + (F(F(u0) - F(u1)) * up) * up) * recip(vt))) + F(0.75)
                 q2 = q * q
                 q4 = min(max(q2 * q2, F(M.BOW_LO)), F(M.BOW_HI))     # FASCIA 1's friction, clamped before the reciprocal
-                x = dv * (F(0.25) * recip(q4)) * (F(2.0) + F(6.0) * k["PRES"]) * v
+                x = dv * (F(0.25) * recip(q4)) * (F(M.BOW_G[0]) + F(M.BOW_G[1]) * k["PRES"]) * v
                 if self.guide is not None:
                     x = x * F(M.WAVE_X)
         elif e == "BLOW":

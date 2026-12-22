@@ -16,7 +16,7 @@ def measure(y, note):
     p = M.RATE / f0
     r = np.fft.irfft(np.abs(np.fft.rfft(y, 2 * n)) ** 2)[:n]
     lag = np.arange(int(p * 0.97), int(p * 1.03) + 2)
-    return dict(peak=abs(y).max(), low=s[f < 0.6 * f0].sum() / s.sum(), steady=s[f < 20].sum() / s.sum(), centroid=(s * f).sum() / s.sum(),
+    return dict(peak=abs(y).max(), rms=np.sqrt(np.mean(y ** 2)), low=s[f < 0.6 * f0].sum() / s.sum(), steady=s[f < 20].sum() / s.sum(), centroid=(s * f).sum() / s.sum(),
                 periodic=r[lag].max() / r[0] * n / (n - p))
 
 
@@ -29,7 +29,33 @@ def test_a_driven_body_speaks_at_its_note(exct, body):
     for m in (a, b):
         assert 0.15 < m["peak"] < 0.75, m
         assert m["low"] < 0.03 and m["periodic"] > 0.9 and m["centroid"] < 6000, m
-    assert abs(a["peak"] - b["peak"]) < 0.03
+    assert abs(np.log(b["rms"] / a["rms"])) < 0.18, (a, b)     # 1.6 dB: the DSP's tanh (live.soft) bows a STRING up to 12 % louder
+
+
+@pytest.mark.parametrize("pres,sped", [(40, 70), (70, 70), (70, 100)])
+@pytest.mark.parametrize("body", ["BAR", "STRING", "TUBE"])
+def test_the_bow_is_the_models_but_for_the_dsps_two_short_cuts(body, pres, sped, monkeypatch):
+    """live's bow with the true tanh and the bowed line's first lap kept is the model's (2026-12-22)"""
+    q = dict(EXCT=M.EXCITERS.index("BOW"), BODY=M.BODIES.index(body), PRES=pres, SPED=sped, AIR=0, CHAR=0)
+    tick = L.Guide.tick_bow
+
+    def whole(self, x, d):
+        if not self.lap:
+            self.buf, self.lap = [L.F(0.0)] * self.n, True
+        return tick(self, x, d)
+    monkeypatch.setattr(L, "soft", lambda x: L.F(np.tanh(float(x))))
+    monkeypatch.setattr(L.Guide, "tick_bow", whole)
+    a, b = (measure(v(q, 57, 0.8).render(0.45, gate=0.45), 57) for v in (M.Voice, L.Voice))
+    assert abs(np.log(b["rms"] / a["rms"])) < 0.03 and abs(b["peak"] - a["peak"]) < 0.03, (a, b)
+
+
+@pytest.mark.parametrize("body", M.BODIES)
+@pytest.mark.parametrize("pres,sped", [(1, 95), (127, 40), (127, 95), (1, 40)])
+def test_a_bow_speaks_at_any_pressure_and_speed(body, pres, sped):
+    """an old bowed track loads at PRES 1, and a slow heavy bow stuck: both were silent (2026-12-22)"""
+    q = dict(EXCT=M.EXCITERS.index("BOW"), BODY=M.BODIES.index(body), PRES=pres, SPED=sped, AIR=0, CHAR=0)
+    for note in (45, 69):
+        assert measure(L.Voice(q, note, 0.9).render(0.6, gate=0.6), note)["rms"] > 0.02, note
 
 
 def test_the_feedback_does_not_latch():

@@ -36,7 +36,12 @@ FB_MODES, FB_LINE, FB_TOP = 0.005, 0.05, 0.8
 FB_R = math.exp(-2.0 * math.pi * 30.0 / 48000.0)
 BOW_MODAL = True                                      # False: every body by its output's difference
 VEL_K = 40.0                                          # (FASCIA 1's scale of the modes' velocity)
-BOW_LO, BOW_HI = 0.25 / 0.245, 0.25 / 0.0025          # FASCIA 1's clamps of the friction's y^4
+# the bow's speed (V x SPED, at least SLOW) and how far past sticking it slips at PRES 0 and at 127, whatever its speed: |dv x slope|
+# at rest (2026-12-22). FASCIA 1's slope followed PRES alone: a slow or heavy bow stuck and was silent, a TUBE's fast one ran away
+BOW_V = {"BAR": 0.2, "TINE": 0.2, "STRING": 0.2, "TUBE": 0.055, "MODAL": 0.2, "COUPLED": 0.2}
+BOW_U = {"BAR": (0.85, 0.33), "TINE": (0.85, 0.33), "STRING": (0.7, 0.25), "TUBE": (0.36, 0.25), "MODAL": (0.85, 0.33), "COUPLED": (0.85, 0.33)}
+BOW_SLOW, BOW_G = 0.01, (3.5, 4.5)                    # the push: at PRES 0, and PRES's share
+BOW_LO, BOW_HI = 0.25 / 0.245, 1e4                    # y^4's clamps (FASCIA 1's top, 100, left a push that grew with the slip)
 DC_R = math.exp(-2.0 * math.pi * 10.0 / RATE)
 
 EXCITERS = ("MALLET", "HAMMER", "PLUCK", "BOW", "BLOW", "DUST")
@@ -51,7 +56,7 @@ IN_GAIN = {"BAR": (1.35, 0.4), "TINE": (0.6, 0.5), "STRING": (22.0, 5.0), "TUBE"
 DUST_IN = {"BAR": 0.4, "TINE": 0.6, "STRING": 2.0, "TUBE": 2.0, "MODAL": 0.2, "COUPLED": 0.26}
 # a contact shorter than this (samples) has the energy of a longer one in a string or tube, not its area: a hard strike was 1.9
 LINE_CONTACT = 28
-DRIVEN_OUT = {"BAR": 4.0, "TINE": 4.0, "STRING": 1.8, "TUBE": 0.7, "MODAL": 4.2, "COUPLED": 4.2}
+DRIVEN_OUT = {"BAR": 3.4, "TINE": 3.4, "STRING": 1.8, "TUBE": 2.0, "MODAL": 3.6, "COUPLED": 3.6}
 DRIVEN_OUT_BLOW = {"BAR": 0.7, "TINE": 1.0, "STRING": 0.55, "TUBE": 1.1, "MODAL": 0.75, "COUPLED": 0.75}
 
 PAGES = {
@@ -346,11 +351,13 @@ class Voice:
             x = x - old
         if e == "BOW":
             if not self.released:                                # (2026-12-21: against the body's velocity, FASCIA 1's
-                vb = 0.2 * k["SPED"] * min(1.0, t / (RATE * 0.05))  # curve; on its displacement it only pushed)
+                vt = max(BOW_V[self.body] * k["SPED"], BOW_SLOW)                 # curve; on its displacement it only pushed)
+                vb = vt * min(1.0, t / (RATE * 0.05))
                 dv = vb - self.body_vel
-                slope = 1.5 + 6.0 * (1.0 - k["PRES"])              # a light bow slips more
-                kq = min(max(0.25 / min(max((abs(dv * slope) + 0.75) ** 4, BOW_LO), BOW_HI), 0.0025), 0.245)
-                x = dv * kq * (0.5 + 1.5 * k["PRES"]) * 4.0 * v
+                u0, u1 = BOW_U[self.body]                          # how far past sticking it slips, whatever its speed (a
+                slope = (u1 + (u0 - u1) * (1.0 - k["PRES"]) ** 2) / vt    # fixed slope left a slow heavy bow stuck: silent)
+                kq = min(max(0.25 / min(max((abs(dv * slope) + 0.75) ** 4, BOW_LO), BOW_HI), 0.25 / BOW_HI), 0.245)
+                x = dv * kq * (BOW_G[0] + BOW_G[1] * k["PRES"]) * v
                 if BOW_WAVE and self.guide is not None:
                     x *= WAVE_X
         elif e == "BLOW":

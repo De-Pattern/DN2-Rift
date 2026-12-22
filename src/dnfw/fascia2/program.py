@@ -156,9 +156,11 @@ TAB = {"BARS": 0, "MATL": 3 * NBAR}
 TAB["ROLL"] = TAB["MATL"] + NMAT * NMODES
 TAB["GAIN"] = TAB["ROLL"] + NMODES
 PRES_SHARE, = {v[1] for v in M.BLOW_P.values()}      # (every body's the same)
-T_STRUCK, T_PLUCK, T_BOW, T_BLOW, T_P0, T_DUST, T_REED, T_FB = range(8)      # GAIN's row for a body: into it struck and
-# plucked, out of it bowed and blown, the breath's pressure at rest, a DUST grain's push, the reed's push, the feedback's gain
-TAB["IVAL"] = TAB["GAIN"] + 8 * len(M.BODIES)
+NGAIN = 16                                           # a power of two (Gen.point)
+T_STRUCK, T_PLUCK, T_BOW, T_BLOW, T_P0, T_DUST, T_REED, T_FB, T_BV, T_BU, T_BD = range(11)      # GAIN's row for a body: into it struck and
+# plucked, out of it bowed and blown, the breath's pressure at rest, a DUST grain's push, the reed's push, the feedback's gain,
+# the bow's speed, its slip at PRES 127 and what PRES 0 adds (M.BOW_V, BOW_U)
+TAB["IVAL"] = TAB["GAIN"] + NGAIN * len(M.BODIES)
 TABLE_WORDS = TAB["IVAL"] + len(INTERVALS)
 
 # a line's words (live.Guide): LAP the mask its reads are ANDed with, 0 until it has been written once round. live's apx is
@@ -212,7 +214,7 @@ def tables_bytes() -> bytes:
     v += [recip_c(F(1.0) + F(0.15) * F(i)) for i in range(NMODES)]
     for b in M.BODIES:
         v += [*LV.IN_GAIN[b], LV.DRIVEN_OUT[b], LV.DRIVEN_OUT_BLOW[b], F(M.BLOW_P["TUBE" if b == "TUBE" else "REST"][0]), LV.DUST_IN[b],
-              F(M.BLOW_X[b]), LV.FB_PUSH[b]]
+              F(M.BLOW_X[b]), LV.FB_PUSH[b], F(M.BOW_V[b]), F(M.BOW_U[b][1]), F(F(M.BOW_U[b][0]) - F(M.BOW_U[b][1])), *[F(0.0)] * (NGAIN - 11)]
     v += [F(x / 12.0) for x in INTERVALS]
     assert len(v) == TABLE_WORDS
     return struct.pack(f"<{TABLE_WORDS}I", *[bits(float(x)) for x in v])
@@ -329,6 +331,7 @@ class V2(FP_.Gen):
     def point(self, ireg: int, base: int, word: str | None = None, stride: int = 0) -> None:
         """Ireg = BASE + STRIDE bytes (a power of two) x the int WORD"""
         p = self.p
+        assert stride & (stride - 1) == 0, stride
         p.iconst(12, base)
         if word is not None:
             p.ld(11, self.L.C[word])
@@ -392,7 +395,7 @@ class V2(FP_.Gen):
         self.set(c("out_g"), q("LEV") * k(0.5 / 0.787))
         self.set(c("fold_s"), (k(1.0) + k(6.0) * q("FOLD")) * k(0.25))
         self.set(c("bark"), k(2.0) * q("POS") + k(0.2))
-        self.point(3, L.tables + 4 * TAB["GAIN"], "body", 32)
+        self.point(3, L.tables + 4 * TAB["GAIN"], "body", 4 * NGAIN)
         self.set(c("in_gain"), k(1.0))
         self.set(c("out_mul"), k(1.0))
 
@@ -411,7 +414,7 @@ class V2(FP_.Gen):
         self.icmp(i("driven"), "NE", 0, out, into)
 
         # FDBK's push (live.Voice: fb_g)
-        self.point(3, L.tables + 4 * TAB["GAIN"], "body", 32)
+        self.point(3, L.tables + 4 * TAB["GAIN"], "body", 4 * NGAIN)
         p.ldi(0, T_FB, 3)
         p.st(C["y"], 0)
         p.ldi(0, T_DUST, 3)
@@ -1029,8 +1032,8 @@ class V2(FP_.Gen):
             p.fop(0, 1, "+", 0)
             p.st(C["x"], 0)
         # the block's constants
-        self.point(3, L.tables + 4 * TAB["GAIN"], "body", 32)
-        for word, w_ in (("s", T_P0), ("reed", T_REED)):
+        self.point(3, L.tables + 4 * TAB["GAIN"], "body", 4 * NGAIN)
+        for word, w_ in (("s", T_P0), ("reed", T_REED), ("vb", T_BV), ("bw_a", T_BU), ("bw_g", T_BD)):
             p.ldi(0, w_, 3)
             p.st(C[word], 0)
         self.set(c("pb"), c("s") + k(PRES_SHARE) * q("PRES"))
@@ -1038,9 +1041,10 @@ class V2(FP_.Gen):
         self.fz(c("fb_lv"))
         self.set(c("fb_in"), k(1.0) + k(30.0) * q("FDBK"))
         self.set(c("vv"), k(0.5) + k(0.5) * c("vel"))
-        self.set(c("vb"), k(0.2) * q("SPED"))
-        self.set(c("bw_a"), k(1.5) + k(6.0) * (k(1.0) - q("PRES")))
-        self.set(c("bw_g"), k(2.0) + k(6.0) * q("PRES"))
+        self.set(c("vb"), mx(c("vb") * q("SPED"), k(M.BOW_SLOW)))
+        self.set(c("s"), k(1.0) - q("PRES"))
+        self.set(c("bw_a"), (c("bw_a") + ((c("bw_g") * c("s")) * c("s"))) * recip(c("vb")))
+        self.set(c("bw_g"), k(M.BOW_G[0]) + k(M.BOW_G[1]) * q("PRES"))
         self.set(c("air"), q("AIR") * k(0.1))
         self.shares()
         self.set(c("cs"), k(0.3) * q("COUP"))

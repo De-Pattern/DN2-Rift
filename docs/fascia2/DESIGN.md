@@ -180,6 +180,10 @@ The first design's bow pushed the body's displacement: its demos were mostly DC.
   in the velocity it feels, falling as 1/f (`BOW_TILT`); a share on one side only is not passive (peaks of 4.7).
 - **STRING:** bowed part-way along (POS): a second tap in the same line, the wave and its inverted reflection.
 - **TUBE:** its loop inverts, so the end's wave is the velocity.
+- **The bow's grip follows its speed (2026-12-22, `BOW_V`, `BOW_U`):** FASCIA 1's slope followed PRES alone, so a heavy
+  or slow bow stuck and was silent (PRES 127 on five bodies; SPED 40 on the modes at PRES 80 and up), a light one was silent on
+  a TUBE (every old bowed track loads at PRES 1), and a fast heavy one drove the TUBE to 20. Now PRES sets how far past sticking it slips, at
+  any speed, and the friction's floor is gone. The DSP's short tanh bows a STRING up to 12 % louder than the model.
 - **BOW** is FASCIA 1's clamped friction curve; **BLOW** its closing reed. The tube grows where the flow rises with
   pressure, the other bodies where it chokes (`BLOW_P`).
 - **FDBK** hears the body without its DC (30 Hz): it latched on a steady level.
