@@ -121,3 +121,17 @@ def test_no_panel_reaches_the_sanitizer():
              BEND=46, TREM=32, WATR=6, SPRD=95, VARY=57, FOLD=0, LPG=0, CHAR=0, ATK=60, REL=22, LEV=100, EXCT=1, BODY=2, MATL=0, TUNE_W=31744)
     v = L.Voice(p, 60, 0.8, seed=7)
     assert max(float(np.abs(v.block()).max()) for _ in range(900)) < 4.0
+
+
+def test_the_ceiling_leaves_no_click():
+    """the auditor's F116: on held low notes past the ceiling, no step at a block's first sample over the largest inside blocks x 2"""
+    import numpy as np
+    from dnfw.fascia2 import live as L, model as M
+    for exct, body, fdbk in (("HAMMER", "COUPLED", 64), ("MALLET", "COUPLED", 127), ("HAMMER", "MODAL", 64), ("BOW", "COUPLED", 0)):
+        v = L.Voice({"EXCT": M.EXCITERS.index(exct), "BODY": M.BODIES.index(body), "FDBK": fdbk, "CHAR": 0}, 36, 0.8, seed=7)
+        y = np.concatenate([np.asarray(v.block(), np.float64) for _ in range(300)])
+        d = np.abs(np.diff(y))
+        edge = d[L.BLOCK - 1::L.BLOCK]
+        inside = np.delete(d, np.s_[L.BLOCK - 1::L.BLOCK])
+        assert edge.max() <= 2.0 * inside.max(), (exct, body, edge.max(), inside.max())
+        assert np.abs(y).max() < 1.0

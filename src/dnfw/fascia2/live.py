@@ -485,9 +485,9 @@ class Voice:
         t, d = self.out_mul, self.lvh - F(M.CEIL)
         if d > F(0.0):
             t = t * ((F(M.CEIL) + d * recip(F(1.0) + F(M.CEIL_K) * d)) * recip(self.lvh))
-        if self.lvh > F(M.CEIL_SNAP):
-            self.og = min(self.og, t)
-        self.og_d = (t - self.og) * F(M.CEIL_EASE / BLOCK)
+        if self.fb_lv * self.og > F(M.CEIL_SNAP):
+            self.og = F(M.CEIL_SNAP) * recip(self.fb_lv)
+        self.og_d = (t - self.og) * F((1.0 if self.lvh > F(M.CEIL_SNAP) else M.CEIL_EASE) / BLOCK)
 
     def _heard(self, y):
         """what the driven exciters and the feedback hear of the body"""

@@ -490,3 +490,12 @@ and its estimate against its cost (lsoak now prints each block past the line), t
 
 Q2: the owner's 12,000 held is for the machine's ordinary sounds; a driven or fully coloured panel is reported beside it, not held to it. Q3: read as you
 read it: the lines stay, the next strike resets `lap`.
+
+## Report 60, first push (2026-12-22, 10:50 ET)
+
+- **`test_tune_range` missing from the gate's list: taken** (0.62-t11): named in `ship_gate.py`; `test_ungated` passes.
+- **F116 (the ceiling's gain steps down at a block's first sample, a click on held low notes): taken** (0.62-t11), trial Y plus a slower fall. The gain is there by
+  the block's end; only a block that would pass 2.0 is held under it at once. The held peak now falls 0.3% a block, not 1.5% (at note 36 it fell 30% between two
+  swings, which made the step return at each). Measured on the 144 low cells (notes 36 and 48; BAR, MODAL, COUPLED; four exciters; 0.3 s): clicking cells 34 before,
+  1 with trial Y alone, 26 with the slower fall alone, none with both, and no gain step at all; largest peak 0.878 (0.892 before). Test:
+  `test_the_ceiling_leaves_no_click`. The DSP equals the reference bit for bit.
