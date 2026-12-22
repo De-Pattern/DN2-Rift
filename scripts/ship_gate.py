@@ -3432,7 +3432,13 @@ def main() -> int:
                                 return False
                             for k, pk in got.items():
                                 marks = [pg[c][1] for c in (*FSg.INERT.get(ty, ()), *FSg.INERT_ALL) if pg[c][0] == pk]
-                                if not all(is_dash(labs(shots[f"{tag}v{k}"], i)) == (i in marks) for i in range(8)):
+                                # (2026-12-22, CYMBAL 2's NETWORK page, all marks: a choice says "--" in its box and keeps its name)
+                                def said(i):
+                                    im_ = shots[f"{tag}v{k}"]
+                                    if FSg.CONTROLS[8 * pk + i] in FSg.CHOICES:
+                                        return is_dash(box(im_, i)[3 * sc:-3 * sc, 2 * sc:-2 * sc])
+                                    return is_dash(labs(im_, i))
+                                if not all(said(i) == (i in marks) for i in range(8)):
                                     return False
                             return True
                         dead3 = [pg[c][1] for c in FSg.INERT.get("HAT", ()) if pg[c][0] == 3]
