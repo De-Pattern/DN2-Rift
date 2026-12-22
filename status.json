@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-22T09:34:59+00:00",
+ "updated": "2026-12-22T09:37:07+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t9, source 2f3d914).",
  "gates": [
   {
    "label": "v0.62-t9 \u00b7 full gate (laptop)",
-   "done": 51,
+   "done": 70,
    "total": 75,
-   "frac": 0.68,
-   "status": "running: flexcore",
+   "frac": 0.933,
+   "status": "running: fine_swap",
    "state": "run",
    "last": [
-    "+DRIVE browser (ColdFire): the two stores, +DRIVE's folders and samples, a tick, LOAD TO PROJECT queued",
-    "+DRIVE keys and long names (ColdFire): held arrows repeat in the list and the action menu, FUNC + DOWN ",
-    "DIRECT JUMP (ColdFire): off and a program-change cue: stock's state every tick; on: switched 2 tick(s) ",
-    "parameter slides (ColdFire): SLIDE on: FREQ and FDBK ramp over 278 frames (1 step at 81 BPM), exact, la"
+    "keys first: a steady stream of key presses starves no poll (ColdFire): 300 key items sent, 300 received",
+    "FLEX MUTE SRC: the SRC track out of the mix, still recorded, on both processors (coupled): on the ColdF",
+    "MSTR DRIVE: the overdrive knob by stock's path, into TAPE (coupled ColdFire): the master overdrive set ",
+    "HEAPTRAP: its negative control (ColdFire): stock's free called on the allocator's own state: the guard "
    ],
-   "log_written": "04:32"
+   "log_written": "04:36"
   }
  ]
 }
