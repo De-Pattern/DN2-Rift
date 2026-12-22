@@ -1,0 +1,27 @@
+scan tip: CEIL 1.0 K 1.6 FALL 0.985 EASE 0.15 SNAP 2.0; 0.6 s held; 864 cells
+cells with a snap: 64; with a snap's step over twice the largest step elsewhere: 37; not finite: 0; peak over 1: 0, over 2: 0, largest 0.936; largest step at a block's first sample over the largest elsewhere, worst cell: 16.3 x
+   HAMMER/COUPLED FDBK 64 CHAR 0      note  36:  55 snaps, largest -3.8 dB, step 0.262 against 0.016, peak 0.844
+   MALLET/COUPLED FDBK 127 CHAR 0     note  36:  77 snaps, largest -3.0 dB, step 0.259 against 0.017, peak 0.892
+   HAMMER/MODAL FDBK 64 CHAR 0        note  36:  36 snaps, largest -3.2 dB, step 0.249 against 0.016, peak 0.878
+   BOW/COUPLED FDBK 0 CHAR 0          note  36:  73 snaps, largest -2.0 dB, step 0.165 against 0.012, peak 0.826
+   BOW/COUPLED FDBK 127 CHAR 0        note  36:  68 snaps, largest -2.0 dB, step 0.154 against 0.012, peak 0.841
+   BOW/COUPLED FDBK 64 CHAR 0         note  36:  63 snaps, largest -2.1 dB, step 0.148 against 0.012, peak 0.820
+   PLUCK/MODAL FDBK 64 CHAR 0         note  36:  40 snaps, largest -2.1 dB, step 0.175 against 0.015, peak 0.820
+   PLUCK/COUPLED FDBK 127 CHAR 0      note  36:  70 snaps, largest -2.6 dB, step 0.167 against 0.014, peak 0.802
+   PLUCK/COUPLED FDBK 64 CHAR 0       note  36:  13 snaps, largest -1.9 dB, step 0.147 against 0.013, peak 0.817
+   BOW/MODAL FDBK 0 CHAR 0            note  36:  68 snaps, largest -1.7 dB, step 0.147 against 0.013, peak 0.835
+   BOW/MODAL FDBK 64 CHAR 0           note  36:  74 snaps, largest -1.9 dB, step 0.146 against 0.013, peak 0.853
+   BOW/MODAL FDBK 127 CHAR 0          note  36:  68 snaps, largest -1.8 dB, step 0.145 against 0.013, peak 0.861
+   MALLET/MODAL FDBK 64 CHAR 0        note  36:  30 snaps, largest -2.6 dB, step 0.198 against 0.018, peak 0.863
+   PLUCK/MODAL FDBK 127 CHAR 0        note  36:  59 snaps, largest -2.8 dB, step 0.179 against 0.016, peak 0.843
+   HAMMER/COUPLED FDBK 127 CHAR 0     note  36:  43 snaps, largest -2.6 dB, step 0.180 against 0.017, peak 0.832
+   MALLET/COUPLED FDBK 64 CHAR 0      note  36:   4 snaps, largest -2.0 dB, step 0.151 against 0.015, peak 0.854
+   MALLET/MODAL FDBK 127 CHAR 0       note  36:  11 snaps, largest -1.6 dB, step 0.133 against 0.017, peak 0.825
+   PLUCK/COUPLED FDBK 64 CHAR 0       note  48:  11 snaps, largest -3.1 dB, step 0.181 against 0.024, peak 0.834
+   HAMMER/COUPLED FDBK 64 CHAR 0      note  48:  13 snaps, largest -2.6 dB, step 0.199 against 0.027, peak 0.849
+   MALLET/COUPLED FDBK 127 CHAR 0     note  48:  68 snaps, largest -3.2 dB, step 0.183 against 0.028, peak 0.822
+   MALLET/COUPLED FDBK 64 CHAR 0      note  48:  22 snaps, largest -2.1 dB, step 0.156 against 0.025, peak 0.798
+   PLUCK/COUPLED FDBK 127 CHAR 0      note  48:  55 snaps, largest -3.1 dB, step 0.184 against 0.030, peak 0.811
+   HAMMER/MODAL FDBK 127 CHAR 0       note  36:  29 snaps, largest -1.8 dB, step 0.105 against 0.017, peak 0.878
+   PLUCK/MODAL FDBK 127 CHAR 0        note  48:  45 snaps, largest -3.8 dB, step 0.224 against 0.039, peak 0.811
+   MALLET/MODAL FDBK 127 CHAR 0       note  48:  37 snaps, largest -3.4 dB, step 0.200 against 0.036, peak 0.856

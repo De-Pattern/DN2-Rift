@@ -1,0 +1,21 @@
+.........F
+=================================== FAILURES ===================================
+______________ test_every_test_file_is_in_the_gate_or_named_here _______________
+
+    def test_every_test_file_is_in_the_gate_or_named_here():
+        gate = set(re.findall(r'"test/test_(\w+)\.py"', (ROOT / "scripts/ship_gate.py").read_text(encoding="utf-8")))
+        here = {n for v in NOT_IN_THE_GATE.values() for n in v.split()}
+        files = {p.stem[5:] for p in (ROOT / "test").glob("test_*.py")}
+>       assert files == gate & files | here, (files - gate - here, here - files)
+E       AssertionError: ({'tune_range'}, set())
+E       assert {'a2f_long', ...des_mod', ...} == {'a2f_long', ...des_mod', ...}
+E         
+E         Extra items in the left set:
+E         'tune_range'
+E         Use -v to get more diff
+
+test/test_ungated.py:25: AssertionError
+=========================== short test summary info ============================
+FAILED test/test_ungated.py::test_every_test_file_is_in_the_gate_or_named_here
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+1 failed, 9 passed in 40.78s

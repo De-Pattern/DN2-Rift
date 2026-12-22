@@ -2,6 +2,27 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-22 morning (a firing at 09:33 ET, the minute `bb80a8fa` landed on `wip/f2`; no message): the sixtieth report, first push
+
+Tip `bb80a8fa` (`wip/f2`, 0.62-t11's source). More follows in this pass's report; these two first, because one would
+fail a gate.
+
+- **`test_tune_range.py` is not in the gate's list, so `test_ungated.py` fails (test gap; a gate failure, not a
+  firmware fault).** At `bb80a8fa`, and at `35121310` on `wip/t12`, `scripts/ship_gate.py` does not name
+  `test/test_tune_range.py`. Run here: `pytest test/test_tune_range.py test/test_ungated.py` gives 9 passed, 1 failed:
+  `test_every_test_file_is_in_the_gate_or_named_here`, `({'tune_range'}, set())`. `ship_gate.py` names
+  `test_ungated`, so the unit step of 0.62-t11's gate fails as the tree stands, and F114's cells do not run in the
+  gate. Fix: the file's name in the unit step's list. `docs/audit/data/r60_test_tune_range.log`.
+- **F116 (sound; design stage: t11 is not gated). The new ceiling's gain steps down at a block's first sample and
+  leaves a click, many times a second, on held low notes.** `model.CEIL_SNAP`: when the block's held peak passes 2.0
+  the gain out is set to its target at once. Host, `fascia2.live` at `bb80a8fa`, 0.6 s held, the default panel with
+  EXCT, BODY, FDBK, CHAR and the note varied (`scripts/audit_f2_ceiling_snap.py scan`): 64 of 864 cells snap; in 37
+  the step it leaves in the output is over twice the largest step between two samples anywhere else in the note (up
+  to 16 times: 0.26 against 0.016). All at notes 36 and 48, on MODAL, COUPLED and BAR. A bowed COUPLED at note 36
+  with CHAR 0 and FDBK 0 snaps 73 times in 0.6 s (1.7 to 2.0 dB each). With CHAR at its default the steps are 2 to 3
+  times the largest elsewhere (7 cells). Host trial Y in the same script (`--trial`): the gain steps only as far as
+  holds the block under 2.0 and otherwise reaches its target by the block's end; its figures are in the report.
+
 ## 2026-12-21 night (the scheduled 19:47 ET firing; no message): the fifty-ninth report: FASCIA 2 on `wip/f2` in the walk and under the guard; F113 on the DSP; F112's stale line answered; F115
 
 `STABILITY-AUDIT.md`, "fifty-ninth report". Tips `262311b9` (`wip/f2`, a scratch tree with `FASCIA_V1` False,
