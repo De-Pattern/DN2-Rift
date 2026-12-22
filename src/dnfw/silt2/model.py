@@ -59,6 +59,7 @@ class Libm:
     soft, sqrt, floor, tan = math.tanh, math.sqrt, math.floor, math.tan
     exp2 = staticmethod(lambda x: 2.0 ** x)
     recip = staticmethod(lambda x: 1.0 / x)
+    flq = staticmethod(lambda x: x)
     sint = staticmethod(lambda x: math.sin(TAU * x))         # of turns
 
     @staticmethod
@@ -104,7 +105,8 @@ class Line:
     """the one loop: a delay read with a fraction, a one-pole loss, a gain (its sign the octave), NAP all-passes, a DC drain, a limited
     write. TAP > 0: bowed part-way along, the friction pushing the wave and its reflection there (one line for a string's two segments)"""
 
-    def __init__(self, n):
+    def __init__(self, n, flq=lambda x: x):
+        self.flq = flq                                      # the DSP's flush: nothing decays to a denormal
         self.b, self.n, self.w = [0.0] * n, n, 0
         self.lp = self.dx = self.dy = self.bow = self.a = self.v = 0.0
         self.ap = [0.0] * 4
@@ -126,7 +128,7 @@ class Line:
             r += n
         q = r - 1 if r else n - 1
         a = self.a = b[r] + (b[q] - b[r]) * (d - i)
-        self.lp += (a - self.lp) * self.c
+        self.lp = self.flq(self.lp + (a - self.lp) * self.c)
         x = self.lp * self.g
         if self.nap:
             ap, k = self.ap, self.k
@@ -146,7 +148,7 @@ class Line:
         return r + self.n if r < 0 else r
 
     def write(self, x):
-        self.b[self.w] = clip(x, -2.0, 2.0)
+        self.b[self.w] = self.flq(clip(x, -2.0, 2.0))
         self.w = self.w + 1 if self.w + 1 < self.n else 0
 
 
@@ -158,6 +160,27 @@ def friction(A, dv, slope, offset):
     return 1.0 if y < 1.0 else A.recip(y)
 
 
+def player(A, Q, U, Z, S, rub):
+    """a player's line over the block, the drive U, added to S; RUB: its bow (speed, attack, slope, offset, scratch, touch), on the noise Z"""
+    if rub:
+        tq, att, slope, offset, scn, touch = rub
+        Q.bow = A.flq(Q.bow)
+    Q.dy = A.flq(Q.dy)
+    for i in range(SUB):
+        v = Q.read()
+        x = U[i]
+        if rub:
+            Q.bow = Q.bow + (tq - Q.bow) * att
+            dv = Q.bow - v
+            y = abs(dv) * slope + offset
+            y *= y
+            y *= y
+            q = A.recip(max(y, 1.0))
+            x = x + (dv * q + Z[i] * scn * (1.0 - q)) * min(1.0, abs(Q.bow) * touch)
+        Q.write(v + x)
+        S[i] = S[i] + Q.a
+
+
 class Voice:
     A = Libm
 
@@ -166,8 +189,8 @@ class Voice:
         self.p, self.bpm = dict(p), bpm
         self.rng = Rng(seed, f)
         self.k = {c: f(p[c]) * (1.0 / 127.0) for c in CONTROLS[:24]}
-        self.line = Line(LINE)
-        self.pl = [Line(PLINE) for _ in range(PLAYERS)]
+        self.line = Line(LINE, self.A.flq)
+        self.pl = [Line(PLINE, self.A.flq) for _ in range(PLAYERS)]
         self.wander = [Wander() for _ in range(6 + PLAYERS)]
         self.vph = [0.0] * PLAYERS
         self.md = [[0.0, 0.0] for _ in range(4)]
@@ -565,16 +588,7 @@ class Voice:
                         Q.cnt += 1
                         if 0 < Q.cnt < pw:
                             U[i] = U[i] + spa * A.sint(Q.cnt * pwi * 0.5)
-                for i in range(SUB):
-                    v = Q.read()
-                    x = U[i]
-                    if rubbed:
-                        Q.bow += (tq - Q.bow) * att
-                        dv = Q.bow - v
-                        q = friction(A, dv, slope, offset)
-                        x = x + (dv * q + Z[i] * scn * (1.0 - q)) * min(1.0, abs(Q.bow) * touch)
-                    Q.write(v + x)
-                    S[i] = S[i] + Q.a
+                player(A, Q, U, Z, S, (tq, att, slope, offset, scn, touch) if rubbed else None)
             dry, wet = (1.0, 0.6 * k["VOICES"]) if mode == 0 else (0.55 if mode < 3 else 0.8, pnorm)
             for i in range(SUB):
                 Y[i] = dry * Y[i] + wet * S[i]

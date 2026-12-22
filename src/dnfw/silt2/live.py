@@ -16,7 +16,7 @@ F = np.float32
 
 class Dsp:
     f, unit = F, float(F(1.0 / float(L2.SOFT_C[0])))         # soft's slope at 0 is 0.955: a loop through it would lose 4.5 % a round
-    soft, sqrt, exp2, recip = map(staticmethod, (L2.soft, L1.sqrt, L1.exp2, L1.recip))
+    soft, sqrt, exp2, recip, flq = map(staticmethod, (L2.soft, L1.sqrt, L1.exp2, L1.recip, L2.flq))
     tan = staticmethod(LO.tanf)
     floor = staticmethod(LO.floorf)
     sint = staticmethod(L1.sin_t)
