@@ -1,0 +1,31 @@
+3307 instructions, 15348 bytes of code; 2028 bytes of words at 0x2e6400
+[PASS]  0 BAR MALLET             strike  3575 instructions, first block  8065, held  3392; cycles strike + first  12585, held   3392
+[PASS]  1 BAR BOW                strike  4228 instructions, first block 12855, held 12848; cycles strike + first  17488, held  12884
+[PASS]  2 BAR BLOW               strike  4227 instructions, first block 12086, held 12092; cycles strike + first  16718, held  12128
+[PASS]  3 TINE MALLET            strike  1231 instructions, first block  7640, held  3260; cycles strike + first   9456, held   3260
+[PASS]  4 TINE BOW               strike  1662 instructions, first block 11890, held 11886; cycles strike + first  13597, held  11922
+[PASS]  5 TINE BLOW              strike  1661 instructions, first block 11122, held 11122; cycles strike + first  12828, held  11158
+[PASS]  6 STRING MALLET          strike   911 instructions, first block  8424, held  3746; cycles strike + first  11369, held   4898
+[PASS]  7 STRING BOW             strike   926 instructions, first block 10984, held 11688; cycles strike + first  13116, held  13740
+[PASS]  8 STRING BLOW            strike   925 instructions, first block 10216, held 10920; cycles strike + first  12347, held  12972
+[PASS]  9 TUBE MALLET            strike   758 instructions, first block  7054, held  2374; cycles strike + first   9261, held   2950
+[PASS] 10 TUBE BOW               strike   773 instructions, first block  8821, held  8819; cycles strike + first  10215, held   9431
+[PASS] 11 TUBE BLOW              strike   772 instructions, first block  8085, held  8083; cycles strike + first   9478, held   8695
+[PASS] 12 MODAL MALLET           strike  5080 instructions, first block  9389, held  4332; cycles strike + first  15594, held   4332
+[PASS] 13 MODAL BOW              strike  6029 instructions, first block 15120, held 15112; cycles strike + first  21734, held  15148
+[PASS] 14 MODAL BLOW             strike  6028 instructions, first block 14344, held 14348; cycles strike + first  20957, held  14384
+[PASS] 15 COUPLED MALLET         strike  6696 instructions, first block 18112, held 15960; cycles strike + first  26149, held  15996
+[PASS] 16 COUPLED BOW            strike  7349 instructions, first block 20164, held 20156; cycles strike + first  28278, held  20192
+[PASS] 17 COUPLED BLOW           strike  7348 instructions, first block 19392, held 19416; cycles strike + first  27505, held  19452
+[PASS] 18 BAR PLUCK FDBK         strike  3577 instructions, first block 11262, held 11268; cycles strike + first  15244, held  11304
+[PASS] 19 TINE PLUCK FDBK        strike  1233 instructions, first block 10863, held 10859; cycles strike + first  12141, held  10895
+[PASS] 20 STRING PLUCK FDBK      strike   913 instructions, first block 10490, held 10558; cycles strike + first  12897, held  12322
+[PASS] 21 TUBE PLUCK FDBK        strike   760 instructions, first block  8551, held  8553; cycles strike + first  10220, held   9741
+[PASS] 22 MODAL PLUCK FDBK       strike  5086 instructions, first block 13300, held 13284; cycles strike + first  18971, held  13320
+[PASS] 23 COUPLED PLUCK FDBK     strike  6710 instructions, first block 18624, held 18622; cycles strike + first  26099, held  18658
+[PASS] 24 BAR HAMMER colours     strike  3574 instructions, first block 18306, held 13713; cycles strike + first  23977, held  14865
+[PASS] 25 TINE HAMMER colours    strike  1230 instructions, first block 15711, held 11407; cycles strike + first  18102, held  11983
+[PASS] 26 STRING HAMMER colours  strike   910 instructions, first block 16164, held 12368; cycles strike + first  19684, held  14672
+[PASS] 27 TUBE HAMMER colours    strike   757 instructions, first block 14814, held 10974; cycles strike + first  17596, held  12702
+[PASS] 28 MODAL HAMMER colours   strike  5095 instructions, first block 17828, held 12711; cycles strike + first  24624, held  13287
+[PASS] 29 COUPLED HAMMER colours strike  6727 instructions, first block 26778, held 22834; cycles strike + first  35422, held  23446

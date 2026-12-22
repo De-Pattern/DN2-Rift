@@ -1,0 +1,16 @@
+
+step 3guardmark: the guard's CPU mark on a struck note, its steal in a row and a left-out note kept, each with a control (RIFT v0.34, v0.36)
+    f2loud bow_BAR {'EXCT': 'BOW', 'BODY': 'BAR', 'VARY': 60, 'CHAR': 40} trigs {1: (57, 110), 96: (64, 90)} off 106: blocks differing from live 0 of 112 (first []), peak 0.02098, BLOWN_COUNT at the end 0, KILLS 0 SKIPS 0
+    f2loud bow_TINE {'EXCT': 'BOW', 'BODY': 'TINE', 'VARY': 60, 'CHAR': 40} trigs {1: (57, 110), 96: (64, 90)} off 106: blocks differing from live 0 of 112 (first []), peak 0.4868, BLOWN_COUNT at the end 0, KILLS 0 SKIPS 0
+    f2loud bow_STRING {'EXCT': 'BOW', 'BODY': 'STRING', 'VARY': 60, 'CHAR': 40} trigs {1: (57, 110), 96: (64, 90)} off 106: blocks differing from live 0 of 112 (first []), peak 0.02749, BLOWN_COUNT at the end 0, KILLS 0 SKIPS 0
+    f2loud bow_TUBE {'EXCT': 'BOW', 'BODY': 'TUBE', 'VARY': 60, 'CHAR': 40} trigs {1: (57, 110), 96: (64, 90)} off 106: blocks differing from live 0 of 112 (first []), peak 0.2929, BLOWN_COUNT at the end 0, KILLS 0 SKIPS 0
+    f2loud bow_MODAL {'EXCT': 'BOW', 'BODY': 'MODAL', 'VARY': 60, 'CHAR': 40} trigs {1: (57, 110), 96: (64, 90)} off 106: blocks differing from live 0 of 112 (first []), peak 0.04619, BLOWN_COUNT at the end 0, KILLS 0 SKIPS 0
+    f2loud bow_COUPLED {'EXCT': 'BOW', 'BODY': 'COUPLED', 'VARY': 60, 'CHAR': 40} trigs {1: (57, 110), 96: (64, 90)} off 106: blocks differing from live 0 of 112 (first []), peak 0.04381, BLOWN_COUNT at the end 0, KILLS 0 SKIPS 0
+    f2loud string_long_short_long {'EXCT': 'PLUCK', 'BODY': 'STRING', 'COUP': 80, 'FDBK': 20} trigs {1: (36, 120), 40: (84, 120), 60: (36, 90)} off None: blocks differing from live 0 of 112 (first []), peak 0.5467, BLOWN_COUNT at the end 0, KILLS 0 SKIPS 0
+    f2loud tube_blow_long_short_long {'EXCT': 'BLOW', 'BODY': 'TUBE'} trigs {1: (36, 120), 40: (84, 120), 60: (36, 90)} off None: blocks differing from live 0 of 112 (first []), peak 0.5178, BLOWN_COUNT at the end 0, KILLS 0 SKIPS 0
+    f2loud string_bow_long_short_long {'EXCT': 'BOW', 'BODY': 'STRING', 'COUP': 80} trigs {1: (36, 120), 40: (84, 120), 60: (36, 90)} off None: blocks differing from live 0 of 112 (first []), peak 0.2327, BLOWN_COUNT at the end 0, KILLS 0 SKIPS 0
+  PASS  probe
+
+WAVs:
+
+  PASS  (1410 s; report: out/waverider/m5_report.json)

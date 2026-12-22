@@ -47,6 +47,8 @@ A["notes"] = [float(x) for x in opt("--notes", "").split(",") if x]
 A["vel"] = float(opt("--vel", "1.0"))
 A["jalt"] = opt("--jalt", "")
 A["ask"] = int(opt("--ask", "0"))   # (2026-12-17, report 36) --ask 1: FASCIA's guard test by block: the clock (rel), R9 asked after the mask, LIMIT
+A["f2panel"] = json.loads(opt("--f2panel", "{}"))   # (2026-12-21, report 59) the f2xN scene's panel
+A["f2panel2"] = json.loads(opt("--f2panel2", "{}"))
 A["dump"] = opt("--dump", "")   # (2026-12-16, report 33) --dump FILE.json: track 0's output samples by block, per ENTRY
 A["mark"] = opt("--mark", "periodic")   # (2026-12-14, report 21) periodic: the frame's start mark (MARK0) stays one period apart
 # whatever --e0/--rise/--spike do to ENTRY, as on a unit (the handler's call is the audio clock's; a later entry is more
@@ -227,6 +229,23 @@ def step_aud_post(init, sound, machines):
             if a.get("notes"):                 # --notes "60,67,74" (2026-12-16, report 30): each strike takes the next
                 n_ = len([s_ for s_ in strikes if s_ <= b])        # note of the list (the calibration page's retrig_F
                 bell = (bell[0], a["notes"][max(0, n_ - 1) % len(a["notes"])], a.get("vel", 1.0))   # goes up in fifths); --vel V   # --back B: --panel2's knobs go back at block B
+            if a["scene"].startswith("f2x"):   # f2xN (2026-12-21, report 59): N FASCIA 2 tracks (a tree with FASCIA_V1 False),
+                from dnfw.fascia import bench as FB2_               # --f2panel JSON over fascia2.bench.panel(), notes 48 + 5 t, all
+                from dnfw.fascia2 import bench as B2_, machines as F2M_   # struck on the strike blocks (--stagger S), --off0 B: track 0's note-off
+                n_ = int(a["scene"][3:])
+                w_ = B2_.words(B2_.panel(**(a["f2panel2"] if (a.get("f2panel2") and a["swap"] and b >= a["swap"]) else a.get("f2panel", {}))))   # --f2panel2 JSON --swap B: the panel from block B on (a lock on a later step)
+                f = base_frame(sound, machines, t0=FSM.TYPE, trigger=False)
+                for t in range(n_):
+                    f.header(FR.MACHINE, t, FSM.TYPE)
+                    for c_, x_ in w_.items():
+                        f.param(t, F2M_.SLOTS[c_][1], x_)
+                    f.header(FR.NOTE, t, FB2_.note_word(48 + 5 * t))
+                    f.header(FSP.VEL_OFFSET, t, 110 << 8)
+                    if (b - t * a["stagger"]) in strikes:
+                        f.trigger(t)
+                if a["off0"] and b == a["off0"]:
+                    f.trigger(0, masks=(36,))
+                return f.to_bytes()
             if a["scene"] == "f":
                 return fsc_frame(sound, machines, {0: bell}, trig=tr)
             if a["scene"] == "pv":             # pv (2026-12-16, report 33): fsingle's pair: --patch struck on track 0 on the
@@ -291,8 +310,8 @@ def step_aud_post(init, sound, machines):
             a.setdefault("_outs1", {})[str(E)] = [[(V.bits_f32(x) if isinstance(x, int) else float(x)) for x in rr["fsc"][b_][1]["out"]] if (b_ < len(rr.get("fsc", [])) and 1 in rr["fsc"][b_]) else [] for b_ in range(nb)]
         print(f"    track 1 by block: {heard1}", flush=True)
         byt, byz = {}, {}
-        if a["scene"][0] in "sod" and a["scene"][1:].isdigit():
-            for t_ in range(int(a["scene"][1:])):
+        if (a["scene"][0] in "sod" and a["scene"][1:].isdigit()) or a["scene"].startswith("f2x"):
+            for t_ in range(int(a["scene"][3:] if a["scene"].startswith("f2x") else a["scene"][1:])):
                 pk_ = [(V.peak(rr["fsc"][b][t_]["out"]) if (b < len(rr.get("fsc", [])) and t_ in rr["fsc"][b]) else 0.0) for b in range(nb)]
                 byt[t_] = pk_
                 # each block's trailing exact zeros (a block its deadline cut ends in them) and its largest sample-to-sample

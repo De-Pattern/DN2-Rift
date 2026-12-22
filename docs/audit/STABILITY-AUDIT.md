@@ -11799,3 +11799,193 @@ bench in this container.
 - **Next pass:** the decisions on F109 to F114; `fascia2/live.py` and `program.py` when they land (F112's three cases,
   the rest test, the retrigger); stage 2's build; then direction 2's poke tests on the tip.
 - Findings F1 to F114. Undecided: F100, F101, F109, F110, F111, F112, F113, F114.
+
+## 2026-12-21 night (the scheduled 19:47 ET firing; no message): the fifty-ninth report: FASCIA 2 as landed on `wip/f2`, in the walk and under the guard; F113 measured on the DSP (the sanitizer wipes the note); F112's stale line answered; F115 (a retrigger's strike is priced at the faded block's cost; FLOOR is under the heaviest strike)
+
+Tip `262311b9` (`wip/f2`, FASCIA 2 behind `fascia.machines.FASCIA_V1`; the scratch tree with the switch False,
+regenerated and assembled, nothing of it committed) and `f4d7a8e9` (`wip/t10`). **No unit risk.** FASCIA 2 is in no
+build, so every finding here is at the design stage. GUARD named on every runner table; SAFE first.
+
+No correction to report 58.
+
+### 1. (a) What landed, checked
+
+| commit(s) | check | result |
+|---|---|---|
+| `284b307`, `631b5d3` (the assembled voice alone) | `scripts/fascia2_sharc.py` run here | 30 of 30 cases PASS, the cycles as DESIGN's table (`r59_fascia2_sharc_262311b9.log`) |
+| `4736780`, `ff95806`, `950fe47` (the slot in the walk) | the runner's `fascia2` step, `FASCIA_V1` False, GUARD SAFE with nothing to refuse, frame free | PASS, 15 of 15 cases, 408 s (`r59_fascia2_step_262311b9.log`) |
+| `fd0cc3e`, `ce06438` (the lines never cleared; F112) | new scene, section 3 | a line struck long, short, long again equals a fresh model line bit for bit, 3 cells of 112 blocks |
+| `979b6aa`, `345ccab` (the float32 model; F113) | the corner table again on `fascia2.live`, then on the DSP | bounded at SAT now, but still far past full scale; the sanitizer wipes the note (section 2) |
+| `891c1a2`, `94f40cb`, `f242cd2`, `f4d7a8e` / `1677ea3` (`wip/t10`) | read only (ColdFire and harness; no emulator for them here) | nothing against them; not measured |
+
+A note on the gate's `fascia2` step: its cases are 16 blocks. At block 16 a bowed BAR peaks at 0.004 and a bowed
+TINE at 0.012: the driven bodies are compared before they speak (section 3 has how long they take). My 112-block
+cells below are still inside the bow's rise for BAR, STRING, MODAL and COUPLED (peaks 0.02 to 0.05); TINE and TUBE
+reach 0.49 and 0.29. A harness limit in time, not a mismatch: every block compared was equal.
+
+### 2. F113 on the float32 model and on the DSP (sound, function; design stage)
+
+`live.py` holds every state at SAT = 1,000 and has no bound on the sample that leaves the voice; AMP and LEV follow.
+Host, `fascia2.live` at `262311b9`, `scripts/audit_f2_live_levels.py` (2 s notes held 1.5 s):
+
+| sweep | cells | not finite | over 1.0 | over 4 | at or over 64 | largest |
+|---|---|---|---|---|---|---|
+| report 58's corner (FDBK 127, DEC 127, DAMP 127, CHAR 0, LEV 100) | 324 | 0 | 264 | 240 | 130 | 1,637 |
+| the default panel, every EXCT x BODY, CHAR 0 | 108 | 0 | 4 | 0 | 0 | 1.55 |
+| 300 random panels, CHAR 0 and FOLD 0 | 300 | 0 | 229 | 163 | 45 | 676 |
+| 300 random panels, CHAR and FOLD random too | 300 | 0 | 0 | 0 | 0 | 0.62 |
+
+So: nothing runs away to infinity any more (report 58's 361,000 is 1,637), and with CHAR or FOLD above 0 the output
+is bounded at about 0.6. With both at 0 the level is whatever the feedback loop settles at. One knob from the default
+panel (CHAR to 0), note 60, vel 0.8, 1 s (`r59_f2live_char0_fdbk.txt`; each cell: peak / first block over 1.0):
+
+| EXCT, BODY | FDBK 0 | FDBK 16 | FDBK 64 | FDBK 127 |
+|---|---|---|---|---|
+| MALLET, BAR | 0.39 | 6.8 / 38 | 26.8 / 1 | 53.7 / 0 |
+| MALLET, STRING | 0.36 | 14.7 / 46 | 61.6 / 17 | 122 / 11 (at 64 on block 548) |
+| MALLET, TUBE | 0.36 | 17.1 / 23 | 48.6 / 8 | 90.6 / 5 (at 64 on block 337) |
+| BOW, MODAL | 0.55 | 0.76 | 11.7 / 70 | 63.3 / 28 |
+| MALLET, TINE | 0.36 | 0.82 | 0.98 | 0.99 |
+
+FDBK 16 with CHAR 0 on a struck BAR is 17 dB over full scale within 25 ms. TINE alone is bounded (its pickup clamps).
+
+**On the DSP, in the walk** (`scripts/audit_f2_walk_loud.py`, one track, frame free, GUARD SAFE with nothing to
+refuse: KILLS 0, SKIPS 0; `r59_f2_walk_loud.log`):
+
+| panel | the voice against `live` | what the walk does |
+|---|---|---|
+| MALLET TUBE, corner, note 96 | equal bit for bit to block 19 (peak 63.3) | block 20 would be 68.7: the sanitizer zeroes it, BLOWN_COUNT 0 to 1, the voice afresh: **silent from block 20 on** with the note still held (`live` goes on to 143) |
+| MALLET STRING, corner + COUP, BUZZ, note 96 | equal to block 19 (63.4) | the same: wiped at block 20, silent after |
+| MALLET BAR, FDBK 16, CHAR 0, note 60 | equal, 44 of 44 blocks (0.97 at block 42, rising) | nothing; no wipe in 44 blocks |
+| the default panel | equal, 44 of 44 (0.43) | nothing |
+
+The slot's buffer at the end of the dispatch (after the stock stages on it) peaks at 4.64 on the block before the
+wipe, against 0.03 for the default note: about 43 dB over a default note, then a step to nothing. So on a unit this
+is a very loud burst and then a dead note until the next trig, and the FUNC line's WIPE counts one.
+
+**Two cheap bounds tried on the host** (`r59_f2live_knee_trial.txt`; neither built on the DSP):
+
+| | default sounds at CHAR 0 | the table above | DSP cost (estimate) |
+|---|---|---|---|
+| the sample held to +-1 before AMP and LEV | unchanged bit for bit below 1.0 (the bowed BAR, MODAL, COUPLED and STRING defaults reach 1.1 before LEV and are clipped a little: 0.55 to 0.50) | every cell 0.50 | 2 instructions a sample, 64 a block, about 4 instructions of code (24 bytes) |
+| CHAR's stage always on (drive 1 at CHAR 0) | every default changes: -0.1 to -1.5 dB, a residue 23 to 38 dB down | every cell 0.52 | the stage's 16 instructions a sample on voices that skip it today (about 510 a block) |
+
+The clamp stops the burst and the wipe; it does not make FDBK a usable knob at CHAR 0 (the loop still sits at SAT and
+the output is a full-scale square from FDBK 16 up). Report 58's proposal for that stands: FDBK's drive scaled by the
+body's loss, decided at the strike. Scene to hold either: the corner table as a unit test on `live` (no sample over
+`out_g`), and a runner case where BLOWN_COUNT stays 0 over the two corner panels above.
+
+### 3. F112: the line that is never cleared (answered for the case measured)
+
+`live.Guide` reads 0 until the line has been written once round (`lap`), and the DSP ANDs its reads with a mask reset
+at the strike; a length or place word out of range is held inside the line. Measured in the walk, GUARD SAFE, frame
+free, 112 blocks each, the DSP against a model whose line starts as NaN (`r59_f2_walk_long.log`):
+
+| cell | trigs (block: note) | blocks differing from `live` |
+|---|---|---|
+| PLUCK STRING, COUP 80, FDBK 20 | 1: 36, 40: 84, 60: 36 | 0 of 112 |
+| BLOW TUBE | the same | 0 of 112 |
+| BOW STRING, COUP 80 | the same | 0 of 112 |
+| BOW on each of the six bodies | 1: 57, 96: 64, off at 106 | 0 of 112 each |
+
+The third note's line is the first note's length again, with the first note's words still in DDR: nothing of them is
+heard. F112's first case is met. Not measured: a slot whose line was last written by another track's machine change,
+and a wiped voice (the sanitizer's afresh) striking again.
+
+How long the driven bodies take to speak (host, default panel, vel 0.8; ms to half of the note's level,
+`r59_f2live_driven_onset.txt`): BOW on BAR 75 / 133 / 193 at notes 36 / 60 / 84; BOW on STRING 425 / 123 / 50; BLOW
+on MODAL 227 / 315 / 294; BLOW on TUBE 36 / 11 / 3. A sixteenth at 120 bpm is 125 ms. Not a finding: a line for the
+manual or the owner's ears.
+
+### 4. FASCIA 2 under the guard: its cost in the walk at the unit's clock, and F115
+
+`scripts/audit_post.py`, new scene `f2xN` (N FASCIA 2 tracks, `--f2panel`, `--f2panel2 --swap B`). One track, a note
+every 8 blocks (trigs at blocks 2 and 10), K 1.28, TAIL 348,000 (P - TAIL 318,667), `262311b9` with `FASCIA_V1`
+False. Cycles here are the DSP's own clock at K 1.28 (the unit's); the owner's bounds, 40,000 a strike and 12,000
+held, are cost-report cycles: 51,200 and 15,360 on this clock.
+
+**Cost of the slot, GUARD SAFE, ENTRY 60,000 (frame free), the guard's own before and after reads:**
+
+| panel | strike block | held block | held against 15,360 |
+|---|---|---|---|
+| the default (MALLET BAR) | 17,625 | 7,600 | 0.5 x |
+| HAMMER COUPLED, every colour (`fascia2_sharc.py`'s COLOUR) | 45,898 | 33,100 to 37,400 | 2.2 to 2.4 x |
+| BOW STRING, every colour, FDBK 90, COUP 127 | 29,139 | 27,000 | 1.8 x |
+| BOW BAR, the same | 39,225 | 32,300 | 2.1 x |
+| BOW MODAL, the same | 42,278 | 33,300 | 2.2 x |
+| PLUCK COUPLED, the same | 46,140 | 36,400 | 2.4 x |
+| BLOW COUPLED, the same | 49,908 | 39,400 | 2.6 x |
+| BOW COUPLED, the same | 50,882 | 40,300 | 2.6 x |
+
+Every strike is inside the owner's 51,200. The held bound is met by the struck default and missed by every driven or
+fully coloured panel, by up to 2.6 times. DESIGN's own table says as much for the voice alone; these are the first
+figures with the slot around it (records, the copy between L2 and L1, the output) and at the unit's clock.
+
+**F115 (function; sound at the frame's edge; design stage).** Two things, one cause: the guard's price for a FASCIA 2
+strike is not the strike's.
+
+1. `slot.FLOOR` is 40,000 and the guard compares it on the DSP's clock. The heaviest strike block measured is 50,882
+   (BOW COUPLED), 45,898 for the panel DESIGN calls the worst. By the tree's own rule for STRATA (the measure at K 1
+   x 1.15) it would be 45,700; at the unit's K with the same margin, 58,500.
+2. A trig on a sounding voice fades the old voice on the trig block and strikes on the next. `around()` asks FLOOR
+   only on a block with the trig bit; the strike block has none, so it is asked the last block's cost x 1.25.
+
+Measured, GUARD SAFE (`r59_f2post3.log`, `r59_f2post_swap.log`):
+
+| scene, ENTRY | block 10 (the trig) | block 11 | block 12 |
+|---|---|---|---|
+| HAMMER COUPLED colours both notes, 180,000 | **the sounding voice is left out** (no after-read; our part ends at 217,201): one silent block in the old note | the faded block, 32,455; cost word 25,044 before it (it fell while left out) | the strike, 45,864, ending at 260,960 |
+| the default, then HAMMER COUPLED colours from block 10 (a lock on the step), 180,000 | the faded block with the new knobs, 19,228 | **the strike, 45,864, on a cost word of 19,228** (asked 24,035 by `around()`'s rule; the ask not read from the DSP this pass), ending at 261,564 | 37,355 on a cost word of 23,941 (the word rises at most 1.245 x a block) |
+
+At the same ENTRY a first strike is admitted with its before-read at 214,716 and FLOOR 40,000, and at ENTRY 186,000
+it is refused: SAFE's line for this slot is between 254,716 and 260,716. Both retriggered strikes above ran past it
+(260,960 and 261,564). With one voice that is still 55,000 under P - TAIL, so **no frame overrun was measured**; what
+it costs is the room of the voices after it in the walk, and in the first row a one-block hole in the old note before
+its fade (the family of F100). The note itself is not lost: it strikes two blocks after its trig.
+
+GUARD OFF, the same COUPLED panel (`r59_f2post_off2.log`): started at ENTRY 195,000 (worst end 278,759, 39,908 under
+P - TAIL), refused from 210,000 up, so OFF refuses a FASCIA 2 strike too, about 15,000 to 25,000 later than SAFE.
+FASCIA 2 has no deadline check inside the voice (FASCIA 1 has): once admitted it runs to its end. An estimate, not
+measured: on OFF two retriggered heavy strikes on one step, each under-asked by 22,000, come within a few thousand of
+P - TAIL. LOOSE not run.
+
+Direction 2, as far as this goes: the slot's cost word fell on the block it was left out (33,391 to 25,044). No poke
+test this pass.
+
+**Proposals (none built):**
+
+- FLOOR from the measure: at least 51,000 x the margin, or a floor by BODY and exciter kind as FASCIA 1's
+  `fascia_floor` (a `floor_code`; a 4-entry table would cover struck, driven, COUPLED, COUPLED driven).
+- The strike block asked as a strike: `around()` takes the slot's `pending` word beside the trig bit (the slot's
+  word is in L2 at a fixed place; an estimate of 5 to 6 instructions, about 36 bytes), or the walk keeps last block's
+  trig bits for one block. 0 bytes instead: strike on the trig block when the slot is not sounding (as now) and, on a
+  retrigger, price the trig block at FLOOR + the old voice's cost (then the fade and the strike can share the block,
+  and the note is a block earlier).
+- Scene: `f2x1` with `--f2panel2 --swap`, asserting that the strike block's ask (the `--ask` site) is at least its
+  cost, and that our part ends under SAFE's line on it; and the 180,000 row asserting no left-out block between a
+  trig and its strike.
+
+### 5. For the build session
+
+- Q1. The clamp or the knee for F113, or FDBK's drive scaled first and a clamp behind it? The renders the owner
+  approved were made with CHAR at its default, so none of them shows this.
+- Q2. Is the held bound (12,000) meant per panel or for the default sounds? If per panel, section 4's table is 1.8 to
+  2.6 times over for every driven or fully coloured panel, and LIGHT (half) would not close it.
+- Q3. The sanitizer's afresh on a FASCIA 2 slot: the magic is cleared and `fresh()` runs; the lines stay as they
+  are and the next strike resets `lap`. I read that as safe; say if a case is meant to differ.
+
+### 6. Standing asks, limits, next
+
+- **Standing asks:** 1, nothing to carry. 2, the ledger not re-read this pass. 3, nothing new.
+- **Harness limits:** the runner's ENTRY is constant in a run; K 1.28 is the owner's unit's figure for FASCIA 1's
+  code, not measured for FASCIA 2's (more DDR reads: the lines); the ColdFire side of FASCIA 2 (pages, records,
+  old projects) not run; a background job here only advances while a command waits, so the runs are short.
+- **Not done:** LOOSE; OFF at the retrigger rows; the ask read from the DSP; two or more FASCIA 2 tracks; a poke test
+  (direction 2); directions 3 and 4; `machines.py`'s record choices for old projects (`80d811f`); the ColdFire
+  commits measured; F100's and F101's fixes.
+- **My own slips:** the first GUARD OFF sweep and the first SAFE sweep sat wholly above the admission line (nothing
+  started; six runs that only bound the line from above); the first level sweep ran in the foreground past its
+  limit and was restarted shorter (2 s notes, not 3).
+- **Next pass:** backlog is 9 with F115, so (a), (b) and tooling only until decisions land: the answers to Q1 to Q3,
+  FASCIA 2's guard costs and gate scenes when they land, the poke test on its cost word.
+- Findings F1 to F115. Undecided: F100, F101, F109, F110, F111, F112, F113, F114, F115.

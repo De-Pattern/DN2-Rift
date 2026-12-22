@@ -1,0 +1,36 @@
+
+step 3fascia2: FASCIA 2 bit-exact to its model, in the walk (2026-12-21; only with fascia.machines.FASCIA_V1 False)
+    fascia2 BAR MALLET: ok (model (0, 0), live {0: (0, 0.0)}, peak 0.377)
+    fascia2 BAR BOW: ok (model (0, 0), live {0: (0, 0.0)}, peak 0.00392)
+    fascia2 TINE MALLET: ok (model (0, 0), live {0: (0, 0.0)}, peak 0.439)
+    fascia2 TINE BOW: ok (model (0, 0), live {0: (0, 0.0)}, peak 0.0115)
+    fascia2 STRING MALLET: ok (model (0, 0), live {0: (0, 0.0)}, peak 0.461)
+    fascia2 STRING BOW: ok (model (0, 0), live {0: (0, 0.0)}, peak 0.00751)
+    fascia2 TUBE MALLET: ok (model (0, 0), live {0: (0, 0.0)}, peak 0.461)
+    fascia2 TUBE BOW: ok (model (0, 0), live {0: (0, 0.0)}, peak 0.00363)
+    fascia2 MODAL MALLET: ok (model (0, 0), live {0: (0, 0.0)}, peak 0.401)
+    fascia2 MODAL BOW: ok (model (0, 0), live {0: (0, 0.0)}, peak 0.00827)
+    fascia2 COUPLED MALLET: ok (model (0, 0), live {0: (0, 0.0)}, peak 0.422)
+    fascia2 COUPLED BOW: ok (model (0, 0), live {0: (0, 0.0)}, peak 0.00788)
+    fascia2 knobs moving: ok (model (0, 0), live {0: (0, 0.0)}, peak 0.58)
+    fascia2 two tracks at once: ok (model (0, 0), live {0: (0, 0.0), 9: (0, 0.0)}, peak 0.43)
+    fascia2 control: the reference's TUNE one unit off: ok (model (0, 0), live {0: (15, 0.003911066800355911)}, peak 0.43)
+  PASS  BAR MALLET
+  PASS  BAR BOW
+  PASS  TINE MALLET
+  PASS  TINE BOW
+  PASS  STRING MALLET
+  PASS  STRING BOW
+  PASS  TUBE MALLET
+  PASS  TUBE BOW
+  PASS  MODAL MALLET
+  PASS  MODAL BOW
+  PASS  COUPLED MALLET
+  PASS  COUPLED BOW
+  PASS  knobs moving
+  PASS  two tracks at once
+  PASS  control: the reference's TUNE one unit off
+
+WAVs:
+
+  PASS  (408 s; report: out/waverider/m5_report.json)

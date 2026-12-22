@@ -1,0 +1,26 @@
+fascia2.live at 262311b9. The default panel with CHAR 0 (FOLD is 0 by default), note 60, vel 0.8, 1,500 blocks (1 s), no note-off.
+Each cell: peak / first block over 1.0 / first block at 64 (the sanitizer's line). Columns: FDBK 0, 16, 32, 64, 100, 127; then FDBK 64 with DEC 127
+BAR     MALLET    0.387/None/None    6.84/38/None    13.4/5/None    26.8/1/None    41.9/0/None    53.7/0/None |    38.6/1/None
+BAR     PLUCK      0.43/None/None    2.02/411/None    4.04/139/None    8.07/41/None    12.5/13/None    15.9/6/None |    11.5/37/None
+BAR     BOW        0.55/None/None   0.685/None/None    1.29/300/None    25.6/76/None    45.1/47/None    59.6/28/None |    36.1/76/None
+BAR     BLOW      0.472/None/None   0.587/None/None   0.836/None/None    5.57/214/None    9.03/122/None    11.5/94/None |    7.95/197/None
+TINE    MALLET    0.356/None/None   0.823/None/None   0.864/None/None    0.98/None/None   0.983/None/None   0.985/None/None |    0.98/None/None
+TINE    PLUCK     0.575/None/None   0.946/None/None   0.835/None/None    1.01/11/None   0.988/None/None   0.994/None/None |    1.01/11/None
+TINE    BOW       0.467/None/None   0.637/None/None   0.872/None/None    3.62/64/None    3.65/18/None    3.66/7/None |    3.62/64/None
+TINE    BLOW      0.479/None/None   0.619/None/None   0.714/None/None   0.905/None/None   0.914/None/None   0.915/None/None |   0.907/None/None
+STRING  MALLET     0.36/None/None    14.7/46/None    30.7/23/None    61.6/17/None    96.3/11/750     122/11/548 |    87.5/17/1015
+STRING  PLUCK     0.421/None/None    3.12/276/None    6.19/126/None    12.3/67/None    19.9/40/None    25.1/34/None |    16.9/63/None
+STRING  BOW       0.624/None/None   0.696/None/None   0.821/None/None    5.58/223/None    8.96/110/None      13/86/None |    7.31/217/None
+STRING  BLOW      0.499/None/None    0.62/None/None   0.644/None/None   0.721/None/None   0.789/None/None    4.29/238/None |   0.752/None/None
+TUBE    MALLET     0.36/None/None    17.1/23/None    27.6/11/None    48.6/8/None    71.6/6/693    90.6/5/337 |    70.6/8/1142
+TUBE    PLUCK     0.561/None/None    4.21/141/None    8.44/63/None    16.9/29/None    26.4/14/None    33.6/14/None |    29.3/26/None
+TUBE    BOW       0.475/None/None    1.06/1112/None    1.65/422/None    2.83/211/None    4.15/139/None    5.15/110/None |    4.97/188/None
+TUBE    BLOW      0.481/None/None   0.907/None/None    1.84/275/None    3.72/116/None    5.82/72/None    7.38/61/None |    6.61/105/None
+MODAL   MALLET    0.387/None/None    1.43/263/None    3.54/80/None    5.89/10/None    9.58/0/None    10.8/0/None |      12/10/None
+MODAL   PLUCK     0.457/None/None    1.21/173/None    3.35/70/None    6.21/14/None    7.99/3/None    12.4/0/None |     9.7/14/None
+MODAL   BOW       0.549/None/None    0.76/None/None    1.34/158/None    11.7/70/None    23.6/38/None    63.3/28/None |    20.4/64/None
+MODAL   BLOW      0.441/None/None   0.533/None/None   0.675/None/None    4.88/184/None    6.89/102/None    12.5/77/None |    7.56/129/None
+COUPLED MALLET    0.394/None/None    1.59/202/None    5.18/52/None    10.5/1/None    16.2/0/None    20.7/0/None |    14.8/1/None
+COUPLED PLUCK     0.423/None/None    1.94/250/None    3.64/65/None    6.77/14/None    11.9/7/None    13.9/3/None |      11/14/None
+COUPLED BOW       0.549/None/None   0.759/None/None    1.06/158/None    11.7/70/None    23.2/40/None    63.1/20/None |    20.3/70/None
+COUPLED BLOW      0.446/None/None   0.539/None/None   0.681/None/None    4.64/195/None    6.93/102/None    12.4/77/None |    7.24/184/None

@@ -1,0 +1,13 @@
+fascia2.live at 262311b9, the default panel, vel 0.8, held 2 s: ms until the block peak first reaches 10 % and 50 % of the note's largest block peak; that peak
+BOW  BAR      note 36:    35 /    75 ms, peak 0.506 | note 60:    97 /   133 ms, peak 0.519 | note 84:   157 /   193 ms, peak 0.505
+BOW  TINE     note 36:     7 /    42 ms, peak 0.537 | note 60:    45 /    55 ms, peak 0.485 | note 84:    63 /    73 ms, peak 0.592
+BOW  STRING   note 36:   166 /   425 ms, peak 0.505 | note 60:    73 /   123 ms, peak 0.539 | note 84:    13 /    50 ms, peak 0.469
+BOW  TUBE     note 36:    53 /   160 ms, peak 0.273 | note 60:    17 /    68 ms, peak 0.493 | note 84:     5 /    10 ms, peak 0.356
+BOW  MODAL    note 36:    34 /    82 ms, peak 0.592 | note 60:    93 /   131 ms, peak 0.519 | note 84:   155 /   191 ms, peak 0.509
+BOW  COUPLED  note 36:    34 /    82 ms, peak 0.592 | note 60:    93 /   131 ms, peak 0.519 | note 84:   155 /   191 ms, peak 0.509
+BLOW BAR      note 36:   106 /   190 ms, peak 0.480 | note 60:   183 /   263 ms, peak 0.488 | note 84:   184 /   259 ms, peak 0.458
+BLOW TINE     note 36:    67 /    97 ms, peak 0.514 | note 60:    67 /   101 ms, peak 0.490 | note 84:    67 /   101 ms, peak 0.494
+BLOW STRING   note 36:    91 /   196 ms, peak 0.497 | note 60:    45 /    71 ms, peak 0.521 | note 84:    30 /    50 ms, peak 0.462
+BLOW TUBE     note 36:    25 /    36 ms, peak 0.486 | note 60:     7 /    11 ms, peak 0.492 | note 84:     2 /     3 ms, peak 0.521
+BLOW MODAL    note 36:   121 /   227 ms, peak 0.503 | note 60:   205 /   315 ms, peak 0.470 | note 84:   188 /   294 ms, peak 0.473
+BLOW COUPLED  note 36:   121 /   227 ms, peak 0.506 | note 60:   209 /   315 ms, peak 0.473 | note 84:   187 /   293 ms, peak 0.473
