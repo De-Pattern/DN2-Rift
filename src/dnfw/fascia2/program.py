@@ -13,6 +13,7 @@ mode_drive also I4 = the exciter's 32 samples. Both leave y1, y2 flushed under F
 """
 from __future__ import annotations
 
+import contextlib
 import struct
 
 import numpy as np
@@ -20,7 +21,7 @@ import numpy as np
 from ..fascia import live as L1
 from ..fascia import program as FP_
 from ..fascia.program import E, Fn, Kc, Mv, ab, cosp, exp2, fi, frac, mn, mx, recip, rsqrt, sin_t, sinp
-from ..perc.dsl import Prog, bits
+from ..perc.dsl import Prog, bits, s32
 from . import live as LV
 from . import model as M
 from .live import BLOCK, FLOOR, SAT
@@ -262,6 +263,45 @@ class V2(FP_.Gen):
         return Mv("i", 4, w)
 
     # the voice's own generator (live.XS), its word absolute
+    # facts: int words that a stretch of code is only reached with, so that its tests on them are settled when it is generated.
+    # {word's address: its value, or None for "not 0"}; run mode checks each against memory
+    facts: dict = {}
+
+    @contextlib.contextmanager
+    def given(self, tag: str, **words):
+        """the code made inside is reached only with these int words so; TAG names its own copies of routines (rtg)"""
+        if self.p.run:
+            for n, v in words.items():
+                now = s32(self.p.mem.get(self.L.C[n]))
+                assert (now != 0) if v is None else (now == v), (tag, n, now, v)
+        was, wast = self.facts, self.tag
+        self.facts, self.tag = {**was, **{self.L.C[n]: v for n, v in words.items()}}, wast + tag
+        try:
+            yield
+        finally:
+            self.facts, self.tag = was, wast
+    tag = ""
+
+    def rtg(self, name: str, body) -> None:
+        """rt, a copy for the facts in hand (but nm's: TAG does not say it, so both kinds of body share the copy)"""
+        facts, tag = {a: v for a, v in self.facts.items() if a != self.L.C["nm"]}, self.tag
+
+        def with_facts():
+            was = self.facts, self.tag
+            self.facts, self.tag = facts, tag
+            body()
+            self.facts, self.tag = was
+        self.rt(name + tag, with_facts)
+
+    def icmp(self, m: Mv, cond: str, v: int, then, else_=None) -> None:
+        known = self.facts.get(m.a, False) if m.kind == "a" else False
+        if known is False or (known is None and (v != 0 or cond not in ("EQ", "NE"))):
+            return super().icmp(m, cond, v, then, else_)
+        x = 1 if known is None else known
+        take = then if {"EQ": x == v, "NE": x != v, "LT": x < v, "LE": x <= v, "GT": x > v, "GE": x >= v}[cond] else else_
+        if take is not None:
+            take()
+
     def draw(self, dst: str, u01: bool = False) -> None:
         p, at = self.p, self.L.C["rng"]
         p.ld(15, at)
@@ -843,7 +883,8 @@ class V2(FP_.Gen):
         p.st(C["tt"], 0)
 
         def one():
-            self.rt("f2_x1", self.exciter)
+            with self.given("s", driven=0):
+                self.rtg("f2_x1", self.exciter)
             self.set(c("x"), c("x") * c("xg"))
             self.at_sample(L.xs, store="x")
             p.lsh(0, 0, 1)                                           # (its sign off: -0 is silent)
@@ -932,9 +973,10 @@ class V2(FP_.Gen):
             before("contact", contact)
             self.icmp(i("exct"), "EQ", HAMMER, lambda: before("rebound", rebound))
         self.fz(c("x"))
-        self.icmp(i("exct"), "LE", HAMMER, struck, lambda: self.icmp(
-            i("exct"), "EQ", PLUCK, lambda: before("noise_n", pluck), lambda: self.icmp(
-                i("exct"), "EQ", BOW, unless_released(bow), lambda: self.icmp(i("exct"), "EQ", BLOW, unless_released(blow)))))
+        if self.facts[C["driven"]] == 0:                             # (its two copies: made ahead, and at each sample)
+            self.icmp(i("exct"), "LE", HAMMER, struck, lambda: self.icmp(i("exct"), "EQ", PLUCK, lambda: before("noise_n", pluck)))
+        else:
+            self.icmp(i("exct"), "EQ", BOW, unless_released(bow), unless_released(blow))
         self.icmp(i("pn"), "NE", 0, self.comb)
         self.cmp(q("DUST"), "GT", k(0.0), lambda: self.icmp(i("released"), "EQ", 0, dust))
 
@@ -1172,7 +1214,7 @@ class V2(FP_.Gen):
             self.icmp(i("exct"), "EQ", BLOW, lambda: self.set(c("bvel"), c("s")), lambda: self.set(c("bvel"), soft(c("s")) * k(0.5)))
 
         def one():
-            self.icmp(i("driven"), "NE", 0, lambda: self.rt("f2_x1", self.exciter), lambda: self.at_sample(L.xs, load="x"))
+            self.icmp(i("driven"), "NE", 0, lambda: self.rtg("f2_x1", self.exciter), lambda: self.at_sample(L.xs, load="x"))
             self.cmp(q("FDBK"), "GT", k(0.0), feedback)
             self.set(c("x"), c("x") * c("in_gain"))
             self.icmp(i("nm"), "NE", 0, modal, guide)
@@ -1181,10 +1223,22 @@ class V2(FP_.Gen):
             self.set(c("fb_lv"), mx(c("fb_lv"), ab(c("ln"))))
             self.icmp(i("driven"), "NE", 0, heard)
             self.at_sample(L.sums, store="ln")
-            p.ld(13, C["tt"])
-            p.iconst(12, 1)
-            p.iop(13, 12, "+", 13)
-            p.st(C["tt"], 13)
+
+            def later():                                             # (the time: a driven exciter's alone)
+                p.ld(13, C["tt"])
+                p.iconst(12, 1)
+                p.iop(13, 12, "+", 13)
+                p.st(C["tt"], 13)
+            self.icmp(i("driven"), "NE", 0, later)
+
+        def loops(nm):
+            """the samples, a loop for each kind of exciter (2026-12-22: these tests were made at every sample)"""
+            def loop(tag, **words):
+                def run():
+                    with self.given(tag, nm=nm, **words):
+                        self.samples(one)
+                return run
+            self.icmp(i("driven"), "EQ", 0, loop("s", driven=0), loop("d", driven=None, pn=0))
 
         def lines():
             for g, at in (("g", 0), ("h", LINE2)):
@@ -1214,9 +1268,7 @@ class V2(FP_.Gen):
             p.iop(0, 0, "MIN", 1)
             p.st(C["mn"], 0)
             sets("f2_pack", pack)
-        self.icmp(i("nm"), "NE", 0, held, lines)
-        self.samples(one)
-        self.icmp(i("nm"), "NE", 0, lambda: sets("f2_unpack", unpack))
+        self.icmp(i("nm"), "NE", 0, lambda: (held(), loops(None), sets("f2_unpack", unpack)), lambda: (lines(), loops(0)))
 
     def pickup(self) -> None:
         """live._shape: a TINE's, on y"""
