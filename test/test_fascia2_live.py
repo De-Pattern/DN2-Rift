@@ -36,3 +36,21 @@ def test_by_block_is_by_sample(name, monkeypatch):
     monkeypatch.setattr(L.Voice, "by_block", False)
     b = L.Voice(CASES[name], 57, 0.8).render(0.15)
     assert np.array_equal(a, b)
+
+
+@pytest.mark.parametrize("sprd", (0, 64, 75, 127))
+@pytest.mark.parametrize("coup", (15, 127))
+def test_a_struck_coupled_note_dies_away(coup, sprd):
+    """2026-12-21: the exchange drove itself (from COUP 15 a struck note held at -5 dB until its note-off): the DSP equalled the
+    model and no test asked. It must fall as the bodies alone do: 25 dB in half a second at DEC 40"""
+    v = L.Voice(dict(EXCT=M.EXCITERS.index("HAMMER"), BODY=M.BODIES.index("COUPLED"), COUP=coup, SPRD=sprd, DEC=40, BEND=0), 57, 0.9)
+    y = np.concatenate([v.block() for _ in range(900)]).astype(float)
+    level = lambda a: 20 * np.log10(np.sqrt(np.mean(y[a:a + 2400] ** 2)) + 1e-9)
+    assert level(2400) > -45 and level(26400) < level(2400) - 25, (level(2400), level(26400))
+
+
+def test_body_two_is_heard():
+    q = dict(EXCT=M.EXCITERS.index("HAMMER"), BODY=M.BODIES.index("COUPLED"), SPRD=90)
+    a, b = (np.concatenate([v.block() for _ in range(100)]).astype(float) for v in (L.Voice(dict(q, COUP=c), 57, 0.9) for c in (0, 90)))
+    assert np.sqrt(np.mean((b - a) ** 2)) > 0.25 * np.sqrt(np.mean(a ** 2))
+

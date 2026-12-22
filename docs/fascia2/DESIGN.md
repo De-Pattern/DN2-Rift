@@ -68,7 +68,7 @@ COUPLED (two modal bodies at a fixed 8 modes each).
 | **STRING** | Karplus-Strong waveguide: one delay (max 2,400 samples at the lowest note), a one-pole loss (DAMP), a first-order allpass for the fraction of a sample (exact tune), a second allpass for stiffness (GEOM: dispersion, the piano-wire shimmer) | 1 line + 2 allpass | ~1,400 | Rings-like; a sympathetic second string at a fifth or an octave (COUP) adds ~1,400 |
 | **TUBE** | waveguide with one closed end (odd harmonics), a bore filter | 1 line + 1 filter | ~1,200 | blown with BLOW, struck as a tube |
 | **MODAL** (membrane, plate, bell, chime, glass: the strange ones) | 12 modes, ratio set picked by MATL from FASCIA 1's tables (MEMB, PLATE, BELL, CHIME, GLASS), MORPH between two neighbouring sets | 12 | ~4,200 | the old bodies, slimmer: 12 modes, not 2 x 16 |
-| **COUPLED** | two MODAL bodies of 8 modes, coupled (COUP) by a mix of each other's output into the other's input: FASCIA 1's XMOD EXCITE | 16 | ~5,800 | the heaviest body; still in budget |
+| **COUPLED** | two MODAL bodies of 8 modes, each hearing the other (COUP), body 2 a share of the strike too; see "COUPLED's exchange" | 16 | ~5,800 | the heaviest body |
 
 Modes run as two-pole resonators in pairs (the SHARC's two processing elements: two modes per instruction, as ORGAN's
 register loops do), coefficients in registers for the block, state in L1.
@@ -178,7 +178,7 @@ The first design's bow pushed the body's displacement: its demos were mostly DC.
 - **TUBE:** its loop inverts, so the end's wave is the velocity.
 - **BOW** is FASCIA 1's clamped friction curve; **BLOW** its closing reed. The tube grows where the flow rises with
   pressure, the other bodies where it chokes (`BLOW_P`).
-- **FDBK**, and COUPLED's two bodies of each other, hear the body without its DC (30 Hz): both latched on a steady level.
+- **FDBK** hears the body without its DC (30 Hz): it latched on a steady level.
 - **A mallet on a STRING or TUBE** goes through the pick's comb (POS): its one-sided push stayed in the string's loop.
 
 ## The DSP's block shape (2026-12-21)
@@ -218,7 +218,7 @@ BEND up once ran the mode loop on a word nobody had set (found by the tests; on 
 
 ## The fed-back voice (2026-12-21)
 
-BOW, BLOW, FDBK and COUPLED run sample by sample (`V2.fed`), the colour then over the block. With it `program.V2` is
+BOW, BLOW and FDBK run sample by sample (`V2.fed`), the colour then over the block. With it `program.V2` is
 `live.Voice` bit for bit for every body and exciter.
 
 **In the SHARC emulator** (`scripts/fascia2_sharc.py`, 2026-12-21): the assembled voice, alone at FASCIA's L1 scratch,
@@ -235,7 +235,13 @@ runner's memory clock (instructions + 0.9 x (4 L2 + 10 DDR)), the note-on with i
 | MODAL | 15,594 / 4,340 | 24,624 / 12,624 | 18,971 / 13,294 | 21,734 / 15,148 | 20,957 / 14,392 |
 | COUPLED | 26,149 / 15,966 | 35,422 / 22,763 | 26,099 / 18,602 | 28,278 / 20,214 | 27,505 / 19,444 |
 
-Not in these: the copy of the voice's state between L2 and L1 each block (roughly 1,000 to 2,000), and instruction fetches
+(COUPLED's row is the old exchange's: struck, it now runs by the block, 6,940 instructions a held block in the run mode for about 15,000.)
+
+**In the full walk** (rprof NOHOOK, less an idle frame; strike / held): BAR 17,996 / 9,530, MODAL 21,239 / 10,960, BAR BOW 22,622 /
+19,020; every colour on with FDBK 60: BAR 32,696 / 25,300, MODAL 34,228 / 25,400, COUPLED (old exchange) 41,827 / 31,400. These, not the
+table's, are what the guard sees.
+
+Not in the table: the copy of the voice's state between L2 and L1 each block (roughly 1,000 to 2,000), and instruction fetches
 from L2. FASCIA 1's bell on the same model of memory, whole: 102,884 (docs/dsp-cost.md). Against the targets: every note-on
 is under 40,000 and only COUPLED with every colour on over 30,000. Held, a struck note is 3,000 to 5,000. Still over 12,000
 held: BOW and BLOW on BAR, STRING and MODAL, FDBK on STRING and MODAL, every colour on BAR, STRING, TUBE and MODAL, and
@@ -249,7 +255,16 @@ The saturator (CHAR, FDBK, COUP, what the bow hears) is `live.soft`, a polynomia
 from it, its audible harmonics within about 2 dB, 16 instructions for 46. A fed-back line runs one sample at a time with its
 words at their own addresses (`V2.fed.line`), held inside the line once a block.
 
-Tried and declined: the return path of FDBK and COUPLED one block long (0.67 ms), so that both could use the block kernels.
+## COUPLED's exchange (2026-12-21)
+
+The first design fed each body 0.05 COUP of the other through a bound. That takes no account of the modes' resonant gain (hundreds to
+thousands), so round the loop the gain was far over 1: from COUP 15 a struck note swelled over its strike and held until its note-off.
+The bit-exact tests passed, since the model did it too. Now each way's gain is 0.7 COUP over the hearing body's own peak gain (its modes'
+amp / (2 (1 - r)), summed), so round the loop it is at most 0.49 whatever the phase, and the note must die away. That lets body 1 hear
+body 2 one block late (32 words kept a slot), and a struck COUPLED run on the block kernels. Tuned apart, the exchange alone leaves body 2
+20 to 40 dB down, so COUP also gives it 0.7 COUP of the strike. `test_a_struck_coupled_note_dies_away` fails on the old exchange.
+
+Tried and declined: the return path of FDBK one block long (0.67 ms), so that it could use the block kernels.
 The feedback then settles on a partial two octaves up, or flat of the note (BAR at note 60: 4.0 f0; at note 40: 0.95 f0).
 
 A TUBE's line turns the sign, so its feedback is turned too: upright it starved the note and whistled at 23.7 kHz.

@@ -25,6 +25,9 @@ WAVE_X = 1.0                                          # the friction's force int
 BLOW_X = {"BAR": 0.25, "TINE": 0.15, "STRING": 0.5, "TUBE": 1.0, "MODAL": 0.2, "COUPLED": 0.2}   # the reed's push: more pulls a low note flat
 BLOW_P = {"TUBE": (0.12, 0.25), "REST": (0.62, 0.25)}  # the breath's pressure: base, and PRES's share
 BLOW_LP = True                                        # False: the reed hears the raw end
+# COUPLED's exchange: each way's gain is COUP_K COUP over the hearing body's own peak gain, so round the loop it is under 1
+# (COUP_K^2) whatever its phase and the note must die away; body 1 hears body 2 a block late. COUP_X COUP: body 2's share of the strike
+COUP_K, COUP_X = 0.7, 0.7
 FB_R = math.exp(-2.0 * math.pi * 30.0 / 48000.0)
 BOW_MODAL = True                                      # False: every body by its output's difference
 VEL_K = 40.0                                          # (FASCIA 1's scale of the modes' velocity)
@@ -99,6 +102,7 @@ class Modes:
         self.a1 = 2.0 * r * np.cos(w)
         self.a2 = r * r
         self.b = np.asarray(amp, float) * np.sin(w)
+        self.amp0 = np.asarray(amp, float)
         self.live = f < 0.45 * RATE - 1.0
         # bowed (2026-12-21): a zero at DC and at Nyquist, so y is the mode's velocity. The plain resonator answers a
         # steady force too (1 / (2 tan(w/2)), 58 x at 131 Hz) and the friction's slow changes came out as rumble under
@@ -207,7 +211,6 @@ class Voice:
         self.peak_follow = 0.0
         self.dc_x = self.dc_y = 0.0
         self.body_vel = self.fb2 = self.fbh = 0.0
-        self.c1 = self.c1h = self.c2 = self.c2h = 0.0
 
     # -- the bodies -------------------------------------------------------------------------------------------------
     def _ratios(self):
@@ -259,6 +262,9 @@ class Voice:
             self.ratios2 = [r * 1.0 for r in self.ratios]
             f2 = self.f0 * 2 ** ((k["SPRD"] - 0.5) * 24 / 12)          # the second body, SPRD semitones away
             self.modes2 = Modes(*self._mode_set(self.ratios2, f2, dec))
+            # a mode's peak gain is amp / (2 (1 - r)); COUP_K over the body's, its modes' summed
+            self.g1, self.g2 = (COUP_K / float(np.sum(np.abs(m.amp0) / (2.0 * (1.0 - np.sqrt(m.a2))))) for m in (self.modes, self.modes2))
+            self.back, self.cj = [0.0] * BLOCK, 0
         elif b == "TINE":
             tr = TINE_RATIOS                                # (LIGHT is the same: a mode less saves 4 %)
             f = [self.f0 * r for r in tr] + [self.f0 * r for r in TONEBAR_RATIOS]
@@ -353,14 +359,11 @@ class Voice:
             y = self._mt(self.modes, x)
         elif b == "COUPLED":
             c = k["COUP"]
-            # each body sees the other through a bound: a stable body with a bounded input stays bounded, whatever COUP
-            y1 = self._mt(self.modes, x + c * 0.05 * math.tanh(self.c2h))
-            # each hears the other without its steady level (30 Hz): the modes answer that too, and the pair latched
-            self.c1h = FB_R * (self.c1h + y1 - self.c1)
-            self.c1 = y1
-            y2 = self.modes2.tick(c * 0.05 * math.tanh(self.c1h))
-            self.c2h = FB_R * (self.c2h + y2 - self.c2)
-            self.c2 = y2
+            j = self.cj
+            self.cj = (j + 1) % len(self.back)
+            y1 = self._mt(self.modes, x + c * self.g1 * self.back[j])
+            y2 = self.modes2.tick(c * COUP_X * x + c * self.g2 * y1)
+            self.back[j] = y2
             y = y1 + y2
         elif b == "TINE":
             y = self._mt(self.modes, x)

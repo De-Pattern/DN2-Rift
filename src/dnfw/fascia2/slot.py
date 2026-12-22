@@ -28,7 +28,7 @@ MAGIC = 0x46534332                         # 'FSC2'
 SLOT = St().w("on", "pending", "fading", "magic", "off", "pnote", "pvel", "seed")
 assert [SLOT[x] for x in ("on", "pending", "fading")] == [FP_.VOICE[x] for x in ("on", "pending", "fading")]
 HOME = SLOT.n                              # the voice's own words, after them
-assert 4 * (HOME + len(P.STATE) + P.MODE_WORDS * 2 * P.NCOUP) <= STRIDE
+assert 4 * (HOME + len(P.STATE) + P.MODE_WORDS * 2 * P.NCOUP + BLOCK) <= STRIDE
 CH = ("EXCT", "BODY", "MATL")
 RECS = P.KNOBS + CH
 WORK = ("trig", "vv", "k146", "vba", "pick0", "pick1", "pick2")
@@ -238,6 +238,8 @@ class Slot(P.V2):
         p.iconst(12, 2 * P.NCOUP)
         p.iop(8, 8, "MIN", 12)
         p.lsh(8, 8, P.MODE_WORDS.bit_length() - 1)
+        p.iconst(12, P.COUPLED)                      # (its back block, after both sets)
+        p.if_(9, "EQ", 12, lambda: (p.iconst(12, BLOCK), p.iop(8, 8, "+", 12)), kind="i")
         p.iconst(12, len(P.STATE))
         p.iop(10, 8, "+", 12)
         p.ld(12, C["vba"])

@@ -167,6 +167,17 @@ class Modes:
         return acc
 
 
+COUP_G = F(M.COUP_K * 2.0 * math.log(1000.0) / RATE)      # a mode's peak gain: amp / (2 (1 - r)), 1 - r = ln(1000) / (RATE T60)
+
+
+def coup_gain(m) -> np.float32:
+    """COUP_K over the body's peak gain at most (its modes' summed)"""
+    g = F(0.0)
+    for a, ti in zip(m.amp, m.t60_inv):
+        g = g + a * recip(ti)
+    return COUP_G * recip(g)
+
+
 class Guide:
     def __init__(self, hz, loss, bright, stiff, sign):
         hz = F(hz)
@@ -243,7 +254,6 @@ class Voice:
         self.n_gain = F(4.0) * rsqrt(F(max(self.noise_n, 1)))
         self.pick_k = F(0.1) + F(0.9) * k["HARD"]
         self.pick_lp = self.fb = self.lpg = self.peak = self.wander = F(0.0)
-        self.c1 = self.c1h = self.c2 = self.c2h = F(0.0)
         self.dc_x = self.dc_y = self.body_vel = self.fb2 = self.fbh = F(0.0)
         atk = k["ATK"]
         self.atk = recip(max(F(1.0), F(RATE * 0.25) * (atk * atk)))
@@ -310,6 +320,8 @@ class Voice:
             if b == "COUPLED":
                 f2 = self.f0 * exp2((k["SPRD"] - F(0.5)) * TWO)
                 self.modes2 = Modes(*self._mode_set(self._ratios(), f2, dec_inv))
+                self.g1, self.g2 = coup_gain(self.modes), coup_gain(self.modes2)
+                self.back, self.cj = [F(0.0)] * BLOCK, 0          # body 2's last block
         elif b == "TINE":
             tr = M.TINE_RATIOS                                # (LIGHT is the same: a mode less saves 4 %)
             f = [self.f0 * F(r) for r in tr] + [self.f0 * F(r) for r in M.TONEBAR_RATIOS]
@@ -335,7 +347,7 @@ class Voice:
     @property
     def by_block(self) -> bool:
         """the body feeds nothing back into its exciter: its modes can run one at a time over the block"""
-        return self.body != "COUPLED" and self.exct not in ("BOW", "BLOW") and not self.k["FDBK"] > F(0.0)
+        return self.exct not in ("BOW", "BLOW") and not self.k["FDBK"] > F(0.0)
 
     def _retune_block(self):
         k = self.k
@@ -410,13 +422,11 @@ class Voice:
         if b in ("BAR", "MODAL"):
             return self._mt(self.modes, x)
         if b == "COUPLED":
-            c = k["COUP"] * F(0.05)
-            y1 = self._mt(self.modes, x + c * soft(self.c2h))
-            self.c1h = fl(F(M.FB_R) * (self.c1h + y1 - self.c1))
-            self.c1 = y1
-            y2 = self.modes2.tick(c * soft(self.c1h))
-            self.c2h = fl(F(M.FB_R) * (self.c2h + y2 - self.c2))
-            self.c2 = y2
+            c, j = k["COUP"], self.cj
+            self.cj = (j + 1) % BLOCK
+            y1 = self._mt(self.modes, x + (c * self.g1) * self.back[j])
+            y2 = self.modes2.tick((c * F(M.COUP_X)) * x + (c * self.g2) * y1)
+            self.back[j] = y2
             return y1 + y2
         if b == "TINE":
             return self._shape(self._mt(self.modes, x))
@@ -499,7 +509,7 @@ class Voice:
         out = []
         for j in range(BLOCK):
             self.t = t0 + j                            # (_post counts it on)
-            if self.modes is None:
+            if self.modes is None or self.modes2 is not None:
                 y = self._body(xs[j])
             else:
                 y = self._shape(self.modes.ring() if silent else self.modes.tick(xs[j]))
