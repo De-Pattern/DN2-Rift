@@ -1473,8 +1473,10 @@ class V2(FP_.Gen):
         self.set(c("y"), c("lvh") - k(M.CEIL))
         self.cmp(c("y"), "GT", k(0.0), lambda: self.set(
             c("s"), c("out_mul") * ((k(M.CEIL) + c("y") * recip(k(1.0) + k(M.CEIL_K) * c("y"))) * recip(c("lvh")))))
-        self.cmp(c("lvh"), "GT", k(M.CEIL_SNAP), lambda: self.cmp(c("s"), "LT", c("og"), lambda: self.set(c("og"), c("s"))))
-        self.set(c("og_d"), (c("s") - c("og")) * k(M.CEIL_EASE / BLOCK))
+        self.cmp(c("fb_lv") * c("og"), "GT", k(M.CEIL_SNAP), lambda: self.set(c("og"), k(M.CEIL_SNAP) * recip(c("fb_lv"))))
+        self.set(c("y"), c("s") - c("og"))
+        self.cmp(c("lvh"), "GT", k(M.CEIL_SNAP), lambda: self.set(c("og_d"), c("y") * k(1.0 / BLOCK)),
+                 lambda: self.set(c("og_d"), c("y") * k(M.CEIL_EASE / BLOCK)))
 
     def gain_sums(self) -> None:
         p, C = self.p, self.L.C

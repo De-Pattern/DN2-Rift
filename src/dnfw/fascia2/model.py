@@ -36,8 +36,11 @@ FB_MODES, FB_LINE, FB_TOP = 0.005, 0.05, 0.8
 # a note's ceiling (2026-12-22): a bow's level follows its speed, the material and the note, to 6 times full scale (MODAL, CHAR 0), and FDBK, or DUST into a
 # high STRING with COUP (91), went further; past 64 the walk's sanitizer ends the voice. Every body but a struck TINE (its pickup is bounded).
 # Its peak (CEIL_FALL a block) over CEIL is folded under CEIL + 1 / CEIL_K, the gain eased CEIL_EASE of the way a block. Under CEIL: untouched
-CEIL, CEIL_K, CEIL_FALL, CEIL_EASE = 1.0, 1.6, 0.985, 0.15      # (before LEV, which halves it)
-CEIL_SNAP = 2.0                                       # a held peak past this: the gain falls at once
+CEIL, CEIL_K, CEIL_FALL, CEIL_EASE = 1.0, 1.6, 0.997, 0.15      # (before LEV, which halves it)
+# a held peak past this: the gain is there by the block's end, and a block that would pass it is held under it from its first sample.
+# (The Stability Auditor's F116, its trial Y, 2026-12-22: the gain fell at once whenever the peak was past it, and with CEIL_FALL 0.985
+# the peak fell 30% between a low note's swings: a click a swing. 34 of 144 low cells clicked; now none)
+CEIL_SNAP = 2.0
 
 
 def ceiling(lv: float) -> float:
@@ -431,10 +434,11 @@ class Voice:
             om = DRIVEN_OUT[self.body] if self.exct == "BOW" else DRIVEN_OUT_BLOW[self.body] if self.exct == "BLOW" else 1.0
             self.fb_out = self.fb_g * k["FDBK"] * max(0.0, 1.0 - self.fb_lv * om / FB_TOP)
             self.lvh = max(self.fb_lv * om, self.lvh * CEIL_FALL)
-            tg = om * ceiling(self.lvh) if self.exct in ("BOW", "BLOW") or self.body != "TINE" else 1.0
-            if self.lvh > CEIL_SNAP:
-                self.og = min(self.og, tg)
-            self.og_d = (tg - self.og) * CEIL_EASE / BLOCK
+            held = self.exct in ("BOW", "BLOW") or self.body != "TINE"
+            tg = om * ceiling(self.lvh) if held else 1.0
+            if held and self.fb_lv * self.og > CEIL_SNAP:
+                self.og = CEIL_SNAP / self.fb_lv
+            self.og_d = (tg - self.og) * (1.0 if self.lvh > CEIL_SNAP else CEIL_EASE) / BLOCK
             self.fb_lv = 0.0
             self._retune_block()
         if self.t >= self.gate and not self.released:
