@@ -258,7 +258,7 @@ ORGAN_TABLES_DDR = 0x84000000 + _smp_types.TABLE_AREA + 0x0000   # RIFT v0.16: o
 # by the DSP itself, 512 words a block, when a slot becomes SILT)
 # (RIFT v0.42: SILT's constants go over the link: SILT_TABLES_DDR after LINK_TABLES_DDR below; 0x81226000 v0.?..v0.41)
 SILT_DELAY_DDR = 0x82400000
-SILT_DELAY_SPAN = 16 * 0xC000
+SILT_DELAY_SPAN = 16 * 0xC080                 # (SILT 2's two sets of lines a slot: silt2.slot.LINES_STRIDE; SILT 1's 0xC000)
 # FASCIA 2 (dnfw.fascia2, in progress; nothing on the DSP uses it yet): each slot's string or tube, its sympathetic
 # string and its pick comb, 2 x 2,048 + 512 words of 20 KB a slot, in the free room after SILT's lines. Never cleared:
 # a line reads as 0 until it has been written once round (fascia2.live.Guide)
@@ -352,6 +352,7 @@ STRATA_TABLES_DDR = LINK_TABLES_DDR + 0x8C00
 # until READY's magic, as ORGAN, LIGATURE and STRATA do (once the +Drive is up and the RAM check has answered, then the tables sent: not measured yet, v0.42 review B3)
 SILT_TABLES_DDR = LINK_TABLES_DDR + 0x9280
 CHORUS_TABLES_DDR = LINK_TABLES_DDR + 0x9540
+SILT2_TABLES_DDR = LINK_TABLES_DDR + 0x15740     # 2026-12-22: SILT 2's records and tables (dnfw.silt2.slot: 1,000 B), after the walk's sine
 JUNCTION_TABLES_DDR = LINK_TABLES_DDR + 0x9840   # RIFT v0.43: JUNCTION's knobs and its six networks (DIGIDRUM's slot)
 # RIFT v0.44 (JUNCTION's HAT METAL took the DSP image past the 1 MiB upload buffer): the sample machines' tables over the
 # link too: PERC's exp2 (their pitch; PERC's tan after it is never shipped nor read, its room kept) and the DT2
@@ -645,7 +646,7 @@ def link_tables() -> bytes:
     if _lig_types.ON_DSP:                       # 2026-12-20: LIGATURE out of the build (ligature.machines.ON_DSP)
         tabs += [(LIG_TABLES_DDR, _lig_tables())]
     tabs += [(STRATA_TABLES_DDR, _str_tables()),
-             (SILT_TABLES_DDR, _silt_tables()), (CHORUS_TABLES_DDR, _chr_tables()),   # RIFT v0.42
+             (SILT_TABLES_DDR, _silt_tables()) if _slt_types.SILT_V1 else (SILT2_TABLES_DDR, _silt2_tables()), (CHORUS_TABLES_DDR, _chr_tables()),   # RIFT v0.42
              (JUNCTION_TABLES_DDR, _jnc_tables()),   # RIFT v0.43: JUNCTION
              (PERC_TABLES_DDR, _perc_tables()), (SMP_TABLES_DDR, _smp_tables()),   # RIFT v0.44: the sample machines'
              # RIFT v0.49 (HAT's pages 2 and 3): FASCIA's, CONTOUR's, SPALL's and CONTACT's too
@@ -722,6 +723,13 @@ def _dgd_tables() -> bytes:
 def _lig_tables() -> bytes:
     from ..ligature import ddr
     return ddr.tables_bytes()
+
+
+def _silt2_tables() -> bytes:
+    import json
+    import pathlib
+    ws = json.loads((pathlib.Path(__file__).parent.parent / "silt2" / "tables.json").read_text())["words"]
+    return b"".join(int(w, 16).to_bytes(4, "little") for w in ws)
 
 
 def _silt_tables() -> bytes:

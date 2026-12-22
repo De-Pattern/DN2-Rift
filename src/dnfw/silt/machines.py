@@ -18,6 +18,9 @@ from ..organ import machines as OM
 TYPE = 20                                  # after ORGAN's 19
 KIND = TYPE - 4
 LONG, SHORT = "Silt", "SLT"
+# 2026-12-22 (the owner: SILT rewritten as FASCIA was): False: SILT 2 (dnfw.silt2.slot) plays the type, on the same records and names;
+# True: SILT 1 (dnfw.silt.program)
+SILT_V1 = False
 LISTED = True
 
 PAGES = {

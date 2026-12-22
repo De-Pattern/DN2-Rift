@@ -124,6 +124,11 @@ class Gen(F2P.V2):
             self.rt_ret[name] = self.L.rets + 4 * len(self.rt_ret)
 
 
+def is_obj(v) -> bool:
+    """one of the model's own objects? (PyPy's numpy numbers have a __dict__ too)"""
+    return type(v).__module__ in (M.__name__, V.__name__)
+
+
 def is_int(v) -> bool:
     return isinstance(v, Mv) and v.isint
 
@@ -139,7 +144,7 @@ def record(proto) -> dict:
     for n, v in vars(proto).items():
         if n in ("b", "ap", "flq", "a", "v", "nap", "drain") or n in out:       # (a, v: Line.read's results, kept by Python alone)
             continue
-        for m in ([n + "." + q for q in vars(v)] if hasattr(v, "__dict__") else [n]):
+        for m in ([n + "." + q for q in vars(v)] if is_obj(v) else [n]):
             out[m] = at
             at += 1
     return out
@@ -210,7 +215,7 @@ class T:
                 return [Obj(q, "", {a: stride(self.rec) * j + w for a, w in self.rec.items()}) for j, q in enumerate(v)]
             if o.rec is not None:
                 full = o.prefix + n
-                if hasattr(v, "__dict__"):
+                if is_obj(v):
                     return Obj(v, full + ".", o.rec)
                 return Mv("i", 4, o.rec[full], isint=isinstance(v, (int, bool)))
             return self.shape(v, o.prefix + n)

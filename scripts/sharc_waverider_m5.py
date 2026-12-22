@@ -77,6 +77,7 @@ from dnfw.waverider import frame as FR                         # noqa: E402
 from dnfw.waverider import voice as V                          # noqa: E402
 from dnfw.fascia import program as FSP                          # noqa: E402  (v0.45: FASCIA's DSP program)
 from dnfw.organ import program as OGP                           # noqa: E402  (RIFT: ORGAN's, in FASCIA's walk)
+from dnfw.silt import machines as SLM                          # noqa: E402
 from dnfw.silt import program as SLP                            # noqa: E402  (RIFT: SILT's, in FASCIA's walk)
 from dnfw.ligature import program as LGP                        # noqa: E402  (RIFT: LIGATURE's, in FASCIA's walk)
 from dnfw.junction import program as DDP                           # noqa: E402  (RIFT v0.43: JUNCTION's, type 22, in FASCIA's walk)
@@ -416,6 +417,10 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None, i7=None):
                 elif ty == OGP.TYPE:                 # RIFT: ORGAN (dnfw.organ.program), in the same walk
                     p_, mem = OGP.run_voice(OG_L, None, t, mem)
                     nw = OGP.VOICE_WORDS
+                elif ty == SLP.TYPE and not SLM.SILT_V1:     # 2026-12-22: SILT 2 (dnfw.silt2.slot)
+                    from dnfw.silt2 import slot as S2S        # noqa: PLC0415
+                    p_ = S2S.run_voice(S2S.layout(), t, mem)
+                    nw = S2S.SLOT_WORDS
                 elif ty == SLP.TYPE:                 # RIFT: SILT (dnfw.silt.program), in the same walk
                     p_, mem = SLP.run_voice(SL_L, None, t, mem)
                     nw = SLP.VOICE_WORDS
@@ -583,7 +588,8 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None, i7=None):
                                               if x != y][:6],
                                "type": model[t]["type"],
                                # 2026-12-19: SILT's gate word as the DSP left it (a note-off delivered: 0; qr12)
-                               **({"gate": got[t]["state"][SLP.VOICE["gate"]]} if model[t]["type"] == SLP.TYPE and t in got
+                               **({"gate": got[t]["state"][SLP.VOICE["gate"]] if SLM.SILT_V1 else 1 - got[t]["state"][4]}     # (4: silt2.slot.SLOT["off"])
+                                  if model[t]["type"] == SLP.TYPE and t in got
                                   and len(got[t].get("state", [])) > SLP.VOICE["gate"] else {}),
                                "out": [V.bits_f32(x) for x in got.get(t, {}).get("out", [])],
                                "bits": list(got.get(t, {}).get("out", [])),
@@ -4732,6 +4738,17 @@ def sl_live(knobs_of, notes: dict, blocks: int, slot: int, offs=(), vel: int = 1
     import numpy as np                           # noqa: PLC0415
     from dnfw.fascia import bench as FB          # noqa: PLC0415
     from dnfw.silt import bench as SB, live as SLV   # noqa: PLC0415
+    if not SLM.SILT_V1:                          # 2026-12-22: SILT 2's reference, the slot as silt2.slot plays it
+        from dnfw.silt2 import bench as B2S, model as M2S    # noqa: PLC0415
+        from dnfw.organ import live as OL        # noqa: PLC0415
+        ref, out, nv = B2S.Ref(slot), [], 60.0
+        for b in range(blocks):
+            nv = notes.get(b, nv)
+            k = B2S.back(dict(zip(M2S.CONTROLS, SB.knobs_words(knobs_of(b)))))
+            k["PRESS"] = min(127, k["PRESS"] + skew)
+            tw = min(max(tune_of(b) if tune_of else SLV.TUNE_ZERO, 4 << 8), 124 << 8)
+            out.append(np.asarray(ref.block(k, (tw - (64 << 8)) * (100.0 / 256.0), b in notes, b in offs, FB.note_seen(nv), vel), np.float32))
+        return out
     v = SLV.SlotVoice(slot)
     out = []
     for b in range(blocks):

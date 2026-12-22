@@ -43,6 +43,8 @@ def main(argv=None) -> int:
     OP.write_ddr_json()                     # RIFT: ORGAN (type 19) runs in the same program
     from dnfw.silt import program as SP    # noqa: PLC0415
     SP.write_ddr_json()                     # RIFT: and SILT (type 20)
+    from dnfw.silt2 import slot as S2S      # noqa: PLC0415
+    S2S.write_tables_json()                 # 2026-12-22: SILT 2's (silt.machines.SILT_V1 False)
     from dnfw.ligature import program as LP    # noqa: PLC0415
     LP.write_ddr_json()                     # RIFT: and LIGATURE (type 21)
     from dnfw.junction import program as DP    # noqa: PLC0415

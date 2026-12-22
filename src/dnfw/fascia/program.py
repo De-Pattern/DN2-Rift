@@ -5972,11 +5972,19 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     p.jump("", nxt)
     p.place(silt)                              # RIFT: SILT (type 20, dnfw.silt.program)
     tables_in(p, notready)                     # RIFT v0.42: its constants come over the link
-    SL_ = SP.Layout(L, _dsp.SILT_TABLES_DDR, _dsp.SILT_DELAY_DDR)
+    from ..silt import machines as _SLM
     sg = []
-    G.around(p, L.C["t"], L.cost, BUFFERS, lambda: sg.append(SP.voice(p, SL_)),
-             rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=3, floor=LIGHT_FLOOR,
-             floor_code=(lambda fl: G.kept_floor(p, L.C["t"], fl, L.cost)) if G.SKEPT_HALF else None)   # (v0.59: F48)
+    if not _SLM.SILT_V1:                       # 2026-12-22: SILT 2 (dnfw.silt2.slot) in SILT 1's place
+        from ..silt2 import slot as S2S
+        S2_ = S2S.Layout(L, _dsp.SILT2_TABLES_DDR, _dsp.SILT_DELAY_DDR, S2S.LINES_STRIDE)
+        G.around(p, L.C["t"], L.cost, BUFFERS, lambda: sg.append(S2S.voice(p, S2_)),
+                 rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=3,
+                 floor=S2S.FLOOR)
+    else:
+        SL_ = SP.Layout(L, _dsp.SILT_TABLES_DDR, _dsp.SILT_DELAY_DDR)
+        G.around(p, L.C["t"], L.cost, BUFFERS, lambda: sg.append(SP.voice(p, SL_)),
+                 rests=L.stolen, rest_blocks=1, strikes=L.strikes, steal_at=G.STEAL_AT, grow=2, trig=TRIG_WORD, shared=gskip, stamp=3, floor=LIGHT_FLOOR,
+                 floor_code=(lambda fl: G.kept_floor(p, L.C["t"], fl, L.cost)) if G.SKEPT_HALF else None)   # (v0.59: F48)
     p.jump("", nxt)
     lg = []
     if _LM.ON_DSP:
@@ -6093,7 +6101,9 @@ def program(L: Layout, next_sw: int, prefix: str = "fs", organ_tables: int | Non
     if v2:
         v2[0].emit_rts()                       # FASCIA 2's (f2_...)
     og[0].emit_rts()                           # ORGAN's routine (o_rank)
-    sg[0].emit_rts()                           # SILT's (s_render)
+    sg[0].emit_rts()                           # SILT's (s_render; SILT 2's s2_...)
+    if not _SLM.SILT_V1:
+        assert S2S.words_of(S2_) == S2S.kept_tables(), "silt2/tables.json is old: scripts/gen_fascia_asm.py"
     if lg:
         lg[0].emit_rts()                       # LIGATURE's (l_render, the kernels)
     rg[0].emit_rts()                           # JUNCTION's (j_trig, j_rows, j_page4, j_hit, j_render)
