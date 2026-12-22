@@ -30,7 +30,7 @@ DEFAULTS = dict(PART=42, TENS=66, MASS=53, COHE=70, VISC=43, GRAIN=55, DENS=28, 
 FIBER, SILT, SKIN, FLUID = range(4)
 BOW, SCRAPE, STACC, TREMO, SPICC, LEGNO, GLISS, FRACT, SWELL, QUAKE = range(10)
 PLAYERS = 4
-LINE, PLINE = 2048, 1024                   # words of the primary's line (24 Hz) and of a player's
+LINE, PLINE = 2048, 1024                   # words of the primary's line (24 Hz) and of a player's: powers of two, whole blocks
 REL = 1.0 / (1.5 * FS)                     # the release: a fade over 1.5 s under the body's own ring
 AMP_ON, AMP_OFF = 1.0 - 0.99 ** SUB, 1.0 - (1.0 - REL) ** SUB    # a block's part of the way
 ENV_UP, ENV_DOWN, LVL = 1.0 - 0.98 ** SUB, 1.0 - 0.9985 ** SUB, 0.999 ** SUB

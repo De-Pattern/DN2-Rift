@@ -106,13 +106,13 @@ def test_the_voice_is_the_models(kw):
         whole(Prog("emit"), W, v, note)                     # (made once first: it places every word and table)
     top = W.at
     tables = {a: w for a, w in W.table_words()}
-    knobs = {a for n, a in W.C.items() if n.startswith(("self.k.", "self.p."))}
+    knobs = {a for n, a in W.C.items() if n.startswith(("self.k.", "self.p.", "self.bpm"))}
 
     def spoil(first):                                       # what a voice does not keep, and at its start all but its knobs, is anything
         for a in range(first, top, 4):
             if a not in tables and a not in knobs and a != W.players:
                 mem.put(a, 0x7FC00000 | a)
-    spoil(W.state)
+    spoil(W.kept)
     for a in range(TR.stride(rec) * M.PLAYERS):
         mem.put(base + 4 * a, 0x7FC00000 | a)
     mem.put(W.players, base)
@@ -129,7 +129,6 @@ def test_the_voice_is_the_models(kw):
     p = Count("run", mem=mem)
     whole(p, W, v, True)
     struck = p.n
-    mem.put(W.word("self.bpm"), bits(120.0))
     lines = [(v.line, W.line, LINES)] + [(q, base + 4 * TR.stride(rec) * j, LINES + 0x4000 * (j + 1)) for j, q in enumerate(v.pl)]
     for q, at, buf in lines:                                # where each line lies
         mem.put(at + 4 * SP.Q_["n"], q.n)
@@ -144,7 +143,7 @@ def test_the_voice_is_the_models(kw):
         if b == 60:
             v.gate = False
             mem.put(W.word("self.gate"), 0)
-        spoil(W.state + 4 * TR.STATE)
+        spoil(W.kept + 4 * TR.STATE)
         p = Count("run", mem=mem)
         whole(p, W, v)
         assert W.at == top
@@ -173,6 +172,6 @@ def test_all_of_the_voice_becomes_code():
     n = sum(1 for line in p.lines if ";" in line)
     q = Prog("emit")
     whole(q, W, v, True)
-    print("note-on:", sum(1 for line in q.lines if ";" in line), "instructions; kept:", (W.sat - W.state) // 4, "words; scratch:", (W.at - W.state) // 4 - TR.STATE)
+    print("note-on:", sum(1 for line in q.lines if ";" in line), "instructions; kept:", (W.sat - W.kept) // 4, "words; scratch:", (W.at - W.kept) // 4 - TR.STATE)
     print("the voice:", n, "instructions,", (W.at - AT) // 4, "words,", sum(len(r) for _, r in W.tables), "of tables")
     assert n < 6800                                         # (it must not grow; the target, 15,000 bytes, is about 3,000: DESIGN.md)

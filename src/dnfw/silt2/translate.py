@@ -48,7 +48,7 @@ class Words:
         self.C, self.at, self.end, self.sin, self.rets = {}, at + 4 * STATE, end, sin, rets
         self.shared = shared or {}                         # temporaries never alive together, in one word (share())
         self.pool = self.reserve(1 + max(self.shared.values(), default=-1))
-        self.state = self.sat = at                         # what a voice keeps between blocks: together, STATE words at most
+        self.kept = self.sat = at                         # what a voice keeps between blocks: together, STATE words at most
         self.players = self.reserve(1)                     # where the players' records lie (the slot's own memory: not copied here)
         self.blocks = self.reserve(7 * M.SUB)              # the voice's blocks, in Voice.blocks' order: U Z G Y X P B
         self.line = self.reserve(len(SP.Q_WORDS), True)          # the primary's line, as its kernels read it
@@ -80,7 +80,7 @@ class Words:
     def reserve(self, n: int, kept: bool = False) -> int:
         if kept:
             self.sat += 4 * n
-            assert self.sat <= self.state + 4 * STATE, "the voice keeps too much"
+            assert self.sat <= self.kept + 4 * STATE, "the voice keeps too much"
             return self.sat - 4 * n
         self.at += 4 * n
         assert self.at <= self.end, "out of words"
@@ -91,7 +91,7 @@ class Words:
         if name in self.shared:
             return self.pool + 4 * self.shared[name]
         if name not in self.C:
-            self.C[name] = self.reserve(1, name.startswith("self.") and not name.startswith(("self.k.", "self.p.")))
+            self.C[name] = self.reserve(1, name.startswith("self.") and not name.startswith(("self.k.", "self.p.", "self.bpm")))
         return self.C[name]
 
 
@@ -946,7 +946,7 @@ def fresh(t: T, v) -> None:
     put(W.word("self.gate"), 1)
     put(W.word("self.line.drain"), 1)
     p.iconst(0, 0)
-    for first, n, mine in ((W.state, STATE, {(a - W.state): b for a, b in out.items() if a >= W.state}), (None, np_, {4 * a: b for a, b in out.items() if a < np_})):
+    for first, n, mine in ((W.kept, STATE, {(a - W.kept): b for a, b in out.items() if a >= W.kept}), (None, np_, {4 * a: b for a, b in out.items() if a < np_})):
         def base():
             p.iconst(12, first) if first is not None else p.ld(12, W.players)
         base()
