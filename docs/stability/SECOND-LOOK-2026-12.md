@@ -34,6 +34,30 @@ sounds 44 of the 48 strikes on their own block; today 11 of 48 are whole from th
 
 (to come: every engine and mode on one tree, struck and held at K 1.28, bytes, floor against measured cost)
 
+## 4. What was deferred or declined: which reasons still hold
+
+Read from `docs/qa/TAKEN-stability.md`, HEADROOM's results and the fresh-eyes list. On paper unless a figure is given.
+
+**The reason is gone: open again**
+| item | the reason then | now |
+|---|---|---|
+| **JUNCTION's floor at the slot's own record** (report 37's third change) | no code room: 6 bytes free | 39,950 bytes free. It is also why JUNCTION starts 7 blocks late in the pattern above: the strike asks its own measure (about 40,000 for a KICK that costs 32,270), and the fixed floor, 53,000, overrides it. **Tried next**, behind a switch; `dcrush` at K 2 is its acceptance scene |
+| Trial D (the halfway credit after the table) | no code room | room; judge it after the floor, which may make it needless |
+
+**Made moot by the rewrites** (they concern FASCIA 1 or CYMBAL 1, which stay in the source behind their switches)
+TWIN_FAST; live.CULL; L2_TABLES; F80 (the lean form's TUNE step); report 51's option A, report 53's Q1 and the heavy patch's 225,000-cycle strike (the FORM
+LFO cases: FASCIA 2 has no formant); F46's CYMBAL band; the MELT, FORM and two-body floors.
+
+**Expected to be gone, to be run, not assumed:** F78 (a vibraphone alone silent from 12 stock tracks up: its strike asked 108,000, FASCIA 2's costs about 19,300).
+
+**The reason still holds**
+| item | why |
+|---|---|
+| SMEAR_HOT_L1, ONE_VOICE_HEAVY | both wait on the unit: the silent-FASCIA test on 0.62-t9 comes first |
+| F77 (a retrigger costs more on the unit than in the runner) | needs the unit |
+| F79, F97, F99, F67, Q1, F50 (OFF's tests) | each needs the sum of stage 2, which is next |
+| F89 (a knob lock on alternate steps) | JUNCTION's other types still have it; with stage 2 |
+
 ## 6. The gate
 
 **6.5 of a gate's hours were a queue.** The ColdFire emulator steps (23,334 s in 0.62-t9's log, the longest 1,759 s) ran one behind the other, on one core,
