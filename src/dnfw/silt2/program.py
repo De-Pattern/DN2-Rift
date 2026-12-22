@@ -9,7 +9,7 @@ FLQ = float(L2.FLQ)
 
 # a player's line, the words at I3. BASE: its first sample; the word before it holds its last (a read there needs no wrap)
 Q_WORDS = ("d", "dd", "w", "n", "base", "c", "g", "dx", "dy", "lp", "bow", "tq", "att", "slope", "offset", "scn", "touch", "db", "on", "left",
-           "k", "x0", "y0", "x1", "y1", "tap", "rough", "nl", "nli", "force")
+           "k", "x0", "y0", "x1", "y1", "tap", "rough", "nl", "nli", "force", "dp")
 Q_ = {n: i for i, n in enumerate(Q_WORDS)}
 ABS = 0x7FFFFFFF
 
@@ -79,7 +79,7 @@ def player(p, rub: bool) -> None:
         ld(15, "dx")
         st("dx", 13)
         p.fop(14, 13, "-", 15)
-        p.fconst(12, 0.995)
+        ld(12, "dp")
         p.fop(12, 12, "*", 6)
         p.fop(6, 14, "+", 12)                               # v
         if rub:

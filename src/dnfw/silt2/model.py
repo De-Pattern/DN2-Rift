@@ -118,6 +118,8 @@ class Line:
     """the one loop: a delay read with a fraction, a one-pole loss, a gain (its sign the octave), NAP all-passes, a DC drain, a limited
     write. TAP > 0: bowed part-way along, the friction pushing the wave and its reflection there (one line for a string's two segments)"""
 
+    dp = 0.995                                              # the drain's pole: a loop's own offset let out (a player's: its own)
+
     def __init__(self, n, flq=lambda x: x):
         self.flq = flq                                      # the DSP's flush: nothing decays to a denormal
         self.b, self.n, self.w = [0.0] * n, n, 0
@@ -151,7 +153,7 @@ class Line:
                 ap[j], ap[j + 1] = x, y
                 x = y
         if self.drain:
-            y = x - self.dx + 0.995 * self.dy
+            y = x - self.dx + self.dp * self.dy
             self.dx, self.dy = x, y
             x = y
         self.v = x
@@ -431,6 +433,7 @@ class Player(Line):
 
     def __init__(self, j, flq, wander):
         super().__init__(PLINE, flq)
+        self.dp = 0.0
         self.w, self.wan, self.vph, self.off, self.late, self.u, self.fac, self.cnt = 0, wander, 0.0, 0.0, 0.0, 0.0, 0.0, 0
         self.num, self.sgn, self.jit = float(j), -1.0 if j & 1 else 1.0, 0.1 * ((3 * j) % 4) - 0.15
 
@@ -703,6 +706,7 @@ class Voice:
             fj = clip(self.f0 * A.exp2(ct * (1.0 / 1200.0)), 25.0, 12000.0)
             Q.c = clip((0.32 + 0.55 * (1.0 - 0.8 * visc) * (0.55 + 0.45 * tens)) * (1.0 - 0.3 * mass) * A.recip(A.sqrt(damp)), 0.08, 0.95)
             Q.g = -0.996 if mode == 2 else 0.996
+            Q.dp = 0.99995 if mode == 2 else 0.995          # (the turned loop, an octave down, holds no offset; the drain took its fundamental)
             Q.length(clip(A.recip(fj) * FS - (1.0 - Q.c) * A.recip(Q.c), 3.0, PLINE - 4.0))
             a = 1.0 + Q.jit * (1.0 - lock) * (1.0 + 2.0 * loose)
             Q.fac = a * (clip(entry * np_ - Q.num, 0.0, 1.0) if gest == SWELL else 1.0)
@@ -813,14 +817,14 @@ class Voice:
                 self.s1, self.s2, top = opened(A, self.s1, self.s2, sa, sg, 0.02 * air * ab, Z, Y)
             else:
                 top = peak(Y)
-                scaled(Y, Y, 1.6)
+                scaled(Y, Y, 0.5)
                 for D in self.drip:
                     if D[1] > 1e-5:                         # a drip: a sine that rises a little and dies
                         D[3] = min(D[3] + A.f(DT), 0.03)
                         clear(B)
                         cr, ci = A.rot(dd1, D[0] * (1.0 + 3.0 * thin * D[3]))
                         mode_pass(A, D[2], cr, ci, 0.0, X, B)
-                        mix(Y, B, 0.7)
+                        mix(Y, B, 1.2)
                         mix(X, B, 0.1)
                         D[1] = D[1] * dd
                 if air:

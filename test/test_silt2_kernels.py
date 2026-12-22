@@ -34,12 +34,13 @@ def test_a_players_line_is_the_models(rub, freq):
         d = F(min(M.FS / freq, M.PLINE - 4.0) * (1.0 + 0.01 * np.sin(b / 9)))
         q.length(d)
         quiet = 150 <= b < 380                              # let it die, then strike again: the flushes
+        q.dp = F(0.99995) if b < 75 or b > 385 else F(0.995)    # (MASS-8's, and the others')
         if b == 150:
             bow["tq"], q.g = F(0.0), F(0.3)
         u = [F(0.0) if quiet else F(v) for v in rng.uniform(-0.3, 0.3, M.SUB)]
         z = [F(0.0) if quiet else F(v) for v in rng.uniform(-1, 1, M.SUB)]
         s = [F(v) for v in rng.uniform(-1, 1, M.SUB)]
-        words = dict(d=q.d, dd=q.dd, c=q.c, g=q.g, dx=q.dx, dy=q.dy, lp=q.lp, bow=q.bow, **bow)
+        words = dict(d=q.d, dd=q.dd, c=q.c, g=q.g, dx=q.dx, dy=q.dy, lp=q.lp, bow=q.bow, dp=q.dp, **bow)
         for k, i in SP.Q_.items():
             if k not in words and k not in ('w', 'n', 'base', 'db', 'on', 'left'):
                 continue

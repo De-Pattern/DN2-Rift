@@ -30,7 +30,7 @@ def proto_player():
 
 
 # a line's attributes -> its kernels' words
-LINE_OF = {n: n for n in ("d", "dd", "w", "n", "c", "g", "k", "dx", "dy", "lp", "bow")}
+LINE_OF = {n: n for n in ("d", "dd", "w", "n", "c", "g", "k", "dx", "dy", "lp", "bow", "dp")}
 LINE_OF.update({f"ap.{j}": w for j, w in enumerate(("x0", "y0", "x1", "y1"))})
 
 
