@@ -20,6 +20,12 @@ in its LOG row.
    independently. As each lands in RIFT, note in the report how RIFT's approach compares with DN2 mk2's (what was
    built, how long the soak, what it caught, the cost in cycles and DSP room) so QA's comparison has RIFT's side.
 
+## 2026-12-22
+
+| time (ET) | commit | what | why | what it changes |
+|---|---|---|---|---|
+| 09:33 on | this row's commit | **A firing at 09:33 ET, the minute `bb80a8fa` (TAKEN: reports 48 to 59 decided; F113's ceiling, F114's test) landed on `wip/f2`; no message text. Started.** The last row was "stopped" (the 19:50 pass of 12-21): no overlap. To check: `wip/f2` from `262311bb` to `bb80a8fa` (62 commits), `wip/s2`, `wip/strata`, `wip/t10`. This row is replaced by the pass's own when it ends | one pass at a time | nothing yet |
+
 ## 2026-12-21
 
 | time (ET) | commit | what | why | what it changes |
