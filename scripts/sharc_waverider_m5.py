@@ -1241,6 +1241,13 @@ def main(argv=None):
 
 
 def show(step):
+    """a step's checks printed. 2026-12-22: a case a step lists as failing fails the step: seven scenes (ORGAN, SILT, LIGATURE, CONTACT,
+    CONTOUR, JUNCTION, the plateau) printed such a case's FAIL and returned by their named checks alone"""
+    numbers = step.get("numbers")
+    failing = numbers.get("failing") if isinstance(numbers, dict) else None
+    if failing:
+        step["ok"] = False
+        step.setdefault("checks", {})[f"every case the step ran: {failing}"] = False
     for k, v in step.get("checks", {}).items():
         print(f"  {'PASS' if v else 'FAIL'}  {k}")
 
@@ -5753,7 +5760,7 @@ def step_contact(init, sound, machines) -> dict:
         "beside fifteen FASCIA voices under the guard: no more than one more voice left out than without it": st_ok,
         "its cost measured": cost is not None,
     }
-    return {"ok": all(checks.values()), "checks": checks, "numbers": res}
+    return {"ok": all(checks.values()), "checks": checks, "numbers": {**res, "failing": bad}}
 
 
 def ch_frame(sound, machines, chs: dict, trig=(), fascias=None) -> bytes:
