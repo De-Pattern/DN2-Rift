@@ -41,7 +41,7 @@ coefficients those move. Each sample: the line, the friction, one noise draw sha
 
 **Impulses** (LEGNO, FRACT, SPICC, MORPH, SKIN's flutter) are one pulse generator, as in SILT 1.
 
-**The output:** BODY as two modes, not four; FORM's band-pass; soft (FASCIA 2's polynomial).
+**The output:** BODY as three modes, not four (with two, `init` lost 6 dB and its fundamental); FORM's band-pass; soft (FASCIA 2's polynomial).
 
 **The end of a note** is an exponential release over about two seconds, then silence is tested by level, never by time.
 
@@ -77,6 +77,15 @@ player count comes down, not the note.
 4. The largest sample-to-sample step on a MORPH sweep is no larger than the same patch's at MORPH 0.
 5. The note ends under -80 dB with no step.
 6. DSP equals model (live) bit for bit.
+
+## Found while building the model (2026-12-22)
+
+- SILT 1's FLUID clicks on its own: a new drip overwrote one still sounding (its sharpest corner about 500 times its usual one; SILT 2's 4 to
+  23). SILT 2 takes the quieter drip.
+- MORPH stepped the loop's length at each fragment: a click. The length now glides over the block, in every line. SILT 1 steps it the same way,
+  so this may be RIFT-B-050; not proven.
+- SILT 1's TREMO on FIBER at the start values is at -50 dB: the bow's attack is 0.28 s, a stroke 0.04 s. SILT 2's attack follows the stroke.
+- SILT 1's bowed SKIN is mostly an offset (0.56 of its level). SILT 2 drains it.
 
 ## Steps
 

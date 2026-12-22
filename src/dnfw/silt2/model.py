@@ -154,7 +154,7 @@ class Voice:
         self.vph = [0.0] * PLAYERS
         self.md = [[0.0, 0.0] for _ in range(4)]
         self.drip = [[0.0, 0.0, 0.0, 0.0] for _ in range(2)]      # frequency, level, phase, age
-        self.body = [[0.0, 0.0] for _ in range(2)]
+        self.body = [[0.0, 0.0] for _ in range(3)]
         self.E = self.Es = self.env = self.amp = self.lvl = self.hp = self.aval = self.cloud = self.chp = 0.0
         self.f1 = self.f2 = self.s1 = self.s2 = self.h1 = self.h2 = self.hx1 = self.hx2 = 0.0
         self.dx = self.dy = self.hold = 0.0
@@ -407,7 +407,7 @@ class Voice:
         avd = math.exp(-1.0 / ((0.01 + 0.08 * grain) * FS))
         b0 = math.exp(-1.0 / ((0.02 + 0.03 * thin) * FS))
         bf = 2.0 ** (-1.9 * mass)
-        bc = [(b0 * math.cos(TAU * x * bf / FS), b0 * math.sin(TAU * x * bf / FS), y) for x, y in ((290.0, 1.0), (900.0, 0.8))]
+        bc = [(b0 * math.cos(TAU * x * bf / FS), b0 * math.sin(TAU * x * bf / FS), y) for x, y in ((290.0, 1.0), (470.0, 0.7), (1150.0, 0.45))]
         fg = math.tan(math.pi * min(300.0 * 2.0 ** (k["FORM"] * (4.5 + 2.0 * self.env)), 16000.0) / FS)
         fa = 1.0 / (1.0 + fg * (fg + 1.0 / 3.0))
         sg = math.tan(math.pi * min((f * (1.0 + 3.0 * tens + 30.0 * E * (0.3 + press)) + 2500.0 * snap * E) * (1.0 - 0.4 * visc), 16000.0) / FS)
