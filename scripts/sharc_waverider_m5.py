@@ -5075,7 +5075,7 @@ def step_cntoff(init, sound, machines) -> dict:
     if CM.ON_DSP:
         print("    cntoff: CONTACT is in the build (ON_DSP): nothing to check", flush=True)
         return {"ok": True, "checks": {"CONTACT in the build: not asked": True}}
-    pad = fsc_audition()["08_glass_harmonica"][0]
+    pad = fsc_audition()["03_vibraphone"][0]
     kin, ktr = CB.panel_knobs(SRC=CB.src_knob(0), GAIN=127, LEV=127), CB.panel_knobs(SRC=CB.src_knob(5), GAIN=127, LEV=127)
     noise = [int(x) for x in np.random.default_rng(27).uniform(-0.8, 0.8, 64).astype(np.float32).view(np.uint32)]
 
@@ -5127,7 +5127,7 @@ def step_ligoff(init, sound, machines) -> dict:
         print("    ligoff: LIGATURE is in the build (ON_DSP): nothing to check", flush=True)
         return {"ok": True, "checks": {"LIGATURE in the build: not asked": True}}
     pads = fsc_audition()
-    pad = pads["08_glass_harmonica"][0]
+    pad = pads["03_vibraphone"][0]
     lk = LB.panel_knobs()
     nb = 40
 
