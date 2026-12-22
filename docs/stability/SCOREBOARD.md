@@ -28,5 +28,5 @@ The eight do not fit at either. A rule only chooses which notes are lost.
 `headroom_admit_sim.py`'s forecast for stage 2 (44 of 48) counts a note as sounded on the block it is admitted; the same replay ends 33 voices
 early to hold the sum. It is not a forecast of LOST, and stage 2 needs one before it is built.
 
-What lowers the sum: JUNCTION (KICK 45,163, SNARE 64,542, HAT 59,953, CLAP 72,753, TOM 50,792 at the strike, rprof cycles; the rewritten CYMBAL
+What lowers the sum (JUNCTION alone will probably not be enough: docs/junction2-plan.md): JUNCTION (KICK 45,163, SNARE 64,542, HAT 59,953, CLAP 72,753, TOM 50,792 at the strike, rprof cycles; the rewritten CYMBAL
 14,722), then STRATA, SILT and CONTOUR, then LIGHT.

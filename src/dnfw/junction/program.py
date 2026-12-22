@@ -47,6 +47,8 @@ TAIL_K = 0.97                           # in its block: its last sample decays b
 TAIL_END = 1e-4                         # samples, 3 ms) over the next blocks, nothing else computed, and it ends under TAIL_END.
                                         # v0.50..v0.52: -48 dB in 8 samples, then off (a click on a loud drum)
 DEADLINE = True                         # RIFT v0.50: the voice fades out and ends at the guard's LIMIT, never past
+WRAP_FAST = True                        # 2026-12-22 (docs/junction2-plan.md, stage 1): the per-sample wrapper (DC blocker, the two
+#                                         saturations, output, fade, peak, counter) in registers; bit for bit. False: through scratch words
 FAST_EDGE = True                        # RIFT v0.49: edge_fast (registers) for edge (FASCIA's words); bit for bit
 assert BLOCK == LV.SUB
 TYPES = LV.TYPES
@@ -353,6 +355,57 @@ class JG(OP.OG):
             self.set(dst, (x * (k(27.0) + c("x2"))) * recip(k(27.0) + k(9.0) * c("x2")))
         self.cmp(x, "GE", k(3.0), lambda: self.set(dst, k(1.0)),
                  lambda: self.cmp(x, "LE", k(-3.0), lambda: self.set(dst, k(-1.0)), mid))
+
+    def sat_reg(self) -> None:
+        """F0 = live._sat(F0), the same operations in the same order, in registers. Clobbers F1, F4..F6 and the leaf's (R12..R15, I1, I12)"""
+        p = self.p
+
+        def mid():
+            p.fop(4, 0, "*", 0)                 # x2
+            p.fconst(5, 27.0)
+            p.fop(6, 5, "+", 4)
+            p.fop(6, 0, "*", 6)                 # x (27 + x2)
+            p.fconst(1, 9.0)
+            p.fop(1, 1, "*", 4)
+            p.fop(0, 5, "+", 1)                 # 27 + 9 x2
+            self.call_at("recip", 0)
+            p.fop(0, 6, "*", 0)
+        p.fconst(1, 3.0)
+
+        def under():
+            p.fconst(1, -3.0)
+            p.if_(0, "LE", 1, lambda: p.fconst(0, -1.0), mid)
+        p.if_(0, "GE", 1, lambda: p.fconst(0, 1.0), under)
+
+    def net_out(self) -> None:
+        """the network's output o (F8, as probe_fast leaves it) to y: the DC blocker, the saturation, the gain, the block's network peak"""
+        p, V, c = self.p, self.V, self.c
+        self.ld(0, V("dcx"))
+        p.fop(1, 8, "-", 0)
+        self.ld(2, V("dcy"))
+        p.fconst(4, LV.DC_R)
+        p.fop(2, 4, "*", 2)
+        p.fop(0, 1, "+", 2)                     # hp
+        self.st(V("dcx"), 8)
+        self.st(V("dcy"), 0)
+        self.ld(1, V("sat"))
+        p.fop(0, 0, "*", 1)
+        self.sat_reg()
+        self.ld(1, V("n_sat"))
+        p.fop(0, 0, "*", 1)
+        self.ld(1, V("gain"))
+        p.fop(0, 0, "*", 1)
+        self.st(c("y"), 0)
+        self._peak(c("ratio"))
+
+    def _peak(self, word: Mv) -> None:
+        """WORD = max(WORD, |F0|). Clobbers R1, R4"""
+        p = self.p
+        p.iconst(1, 0x7FFFFFFF)
+        p.iop(1, 0, "AND", 1)
+        self.ld(4, word)
+        p.fop(1, 4, "MAX", 1)
+        self.st(word, 1)
 
     def opt(self, i: int) -> None:
         """ci('o') = the option of page 4's knob I (eff 24 + I, a float option index)"""
@@ -1710,6 +1763,9 @@ class JG(OP.OG):
                     self.each4(Vi("N"), leak_probe, "v")
                     self.each4(Vi("E"), lambda: self.set(
                         c("o"), c("o") + Mv("i", 4, 0) * Mv("i", 4, VOICE["pj"] - VOICE["j"])), "j")
+                if WRAP_FAST and FAST_EDGE:
+                    self.net_out()
+                    return
                 self.set(c("hp"), (c("o") - V("dcx")) + k(LV.DC_R) * V("dcy"))
                 self.set(V("dcx"), c("o"))
                 self.set(V("dcy"), c("hp"))
@@ -1743,9 +1799,18 @@ class JG(OP.OG):
             else:
                 self.icmp(self.M("mnq", isint=True), "EQ", 0, net, lambda: self.fz(c("y")))
             self.icmp(self.M("mon", isint=True), "NE", 0, self.metal_sample)      # RIFT v0.44: HAT's METAL
-            self.set(c("sx"), c("y") * k(LV.OUT_IN))
-            self.sat(c("sx"), c("sx"))
-            self.set(c("y"), c("sx") * k(LV.OUT_CEIL))
+            if WRAP_FAST:
+                self.ld(0, c("y"))
+                p.fconst(1, LV.OUT_IN)
+                p.fop(0, 0, "*", 1)
+                self.sat_reg()
+                p.fconst(1, LV.OUT_CEIL)
+                p.fop(0, 0, "*", 1)
+                self.st(c("y"), 0)
+            else:
+                self.set(c("sx"), c("y") * k(LV.OUT_IN))
+                self.sat(c("sx"), c("sx"))
+                self.set(c("y"), c("sx") * k(LV.OUT_CEIL))
             if LV.RETRIG_FADE:                  # RIFT v0.50: the step at the retrigger, then the cut voice's sample fading
                 def start():
                     self.set(self.M("fd"), self.M("fd") - c("y"))
@@ -1766,12 +1831,21 @@ class JG(OP.OG):
                     self.set(self.M("dl"), self.M("dl") * k(TAIL_K if DEAD_TAIL else 0.5)), self.set(c("y"), self.M("dl"))))   # (v0.50 review T-B2: -48 dB in 8 samples; 0.75 left -20 dB; v0.53: the tail's rate)
             else:
                 compute()
-            self.ptr(4, "outp")
-            self.set(Mv("i", 4, 0), c("y"))
-            if DEADLINE:
-                self.set(self.M("dl"), c("y"))
-            self.bump("outp", 4)
-            self.set(c("peak"), mx(c("peak"), FP_.ab(c("y"))))
+            if WRAP_FAST:
+                self.ptr(4, "outp")
+                self.ld(0, c("y"))
+                p.sti(0, 4, 0)
+                if DEADLINE:
+                    self.st(self.M("dl"), 0)
+                self._peak(c("peak"))
+                self.bump("outp", 4)
+            else:
+                self.ptr(4, "outp")
+                self.set(Mv("i", 4, 0), c("y"))
+                if DEADLINE:
+                    self.set(self.M("dl"), c("y"))
+                self.bump("outp", 4)
+                self.set(c("peak"), mx(c("peak"), FP_.ab(c("y"))))
             self.ld(13, Vi("n"))
             p.iconst(12, 1)
             p.iop(13, 12, "+", 13)
