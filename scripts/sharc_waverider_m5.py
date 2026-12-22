@@ -406,7 +406,11 @@ def run_blocks(init, frames, blocks: int, extra_hooks=None, i7=None):
                     mem.put(lt, ty)
                     for k_ in (0, 1, 2, OGP.VOICE["magic"], SLP.VOICE["magic"], LGP.VOICE["magic"], DDP.VOICE["magic"], PLP.VOICE["magic"], CTP.VOICE["magic"], SPLP.VOICE["magic"], STRP.VOICE["magic"], CNP.VOICE["magic"]):
                         mem.put(fsc_base(t) + 4 * k_, 0)
-                if ty == FSM.TYPE:
+                if ty == FSM.TYPE and not FSM.FASCIA_V1:     # 2026-12-21: FASCIA 2 (dnfw.fascia2.slot)
+                    from dnfw.fascia2 import slot as V2S      # noqa: PLC0415
+                    p_ = V2S.run_voice(V2S.layout(), t, mem)
+                    nw = V2S.HOME + len(V2S.P.STATE) + 2 * V2S.P.NCOUP * V2S.P.MODE_WORDS
+                elif ty == FSM.TYPE:
                     p_, mem = FSP.run_voice(FSC_L, None, t, mem)
                     nw = FSP.VOICE_WORDS
                 elif ty == OGP.TYPE:                 # RIFT: ORGAN (dnfw.organ.program), in the same walk
@@ -930,6 +934,8 @@ def main(argv=None):
             show(results["probe_mainsrc"])
         for key, title, fn in (("fascia", "FASCIA bit-exact to live.py: the audition, idle, a steal, p-locks (v0.45)",
                                 lambda: step_fascia(warm(), sound, machines)),
+                               ("fascia2", "FASCIA 2 bit-exact to its model, in the walk (2026-12-21; only with fascia.machines.FASCIA_V1 False)",
+                                lambda: step_fascia2(warm(), sound, machines)),
                                ("fchords", "FASCIA chords, and beside PERC, ONESHOT, a Monomachine voice (v0.45)",
                                 lambda: step_fchords(warm(), sound, machines)),
                                ("fgarbage", "FASCIA on garbage state (v0.45)", lambda: step_fgarbage(warm(), sound, machines)),
@@ -4370,6 +4376,66 @@ def step_fascia(init, sound, machines, blocks=8) -> dict:
     }
     return {"ok": all(checks.values()), "checks": checks,
             "numbers": {"patches": res, "idle": idle, "steal": steal, "runaway": runaway, "failing": bad}}
+
+
+def step_fascia2(init, sound, machines) -> dict:
+    """FASCIA 2's assembled code in the walk against live.Voice (fascia2.bench.SlotRef) and the run-mode model, bit for bit:
+    every body struck and driven, a note struck again over it, a note-off; knobs moving; two tracks at once; and a control
+    (the reference one TUNE unit off must be told apart)"""
+    import numpy as np                           # noqa: PLC0415
+    from dnfw.fascia import bench as FB          # noqa: PLC0415
+    from dnfw.fascia2 import bench as B2, machines as F2M, model as M2D      # noqa: PLC0415
+    if FSM.FASCIA_V1:
+        return {"ok": False, "checks": {"this build has FASCIA 2": False}, "numbers": {}}
+    res, n = {}, 16
+
+    def frame(tracks, trig, offs):
+        f = base_frame(sound, machines, t0=FSM.TYPE, trigger=False)
+        for t, (k, note, vel) in tracks.items():
+            f.header(FR.MACHINE, t, FSM.TYPE)
+            for c, w in B2.words(k).items():
+                f.param(t, F2M.SLOTS[c][1], w)
+            f.header(FR.NOTE, t, FB.note_word(note))
+            f.header(FSP.VEL_OFFSET, t, vel << 8)
+        for t in trig:
+            f.trigger(t)
+        for t in offs:
+            f.trigger(t, masks=(36,))
+        return f.to_bytes()
+
+    def run(name, tracks_of, trigs, offs=(), skew=0):
+        """TRACKS_OF(b) = {t: (panel, note, vel)}; TRIGS, OFFS: {block: tracks}"""
+        offs = dict(offs)
+        rr = run_blocks(init, lambda b: frame(tracks_of(b), trigs.get(b, ()), offs.get(b, ())), n)
+        ts = sorted(tracks_of(0))
+        refs, out = {t: B2.SlotRef(t) for t in ts}, {t: [] for t in ts}
+        for b in range(n):
+            for t, (k, note, vel) in tracks_of(b).items():
+                w = B2.words(k)
+                w["TUNE"] += skew
+                out[t].append(refs[t].block(w, t in trigs.get(b, ()), t in offs.get(b, ()), note, vel))
+        ex = fsc_exact(rr)
+        diff = {t: fsc_vs_live(rr, t, out[t]) for t in ts}
+        peak = max((float(np.abs(x).max()) for t in ts for x in out[t]), default=0.0)
+        same = bool(rr["ok"] and ex[1:] == (0, 0) and all(d[0] == 0 for d in diff.values()) and peak > 1e-3)
+        ok = same if not skew else any(d[0] for d in diff.values())
+        res[name] = {"ok": ok, "model_mismatch": ex[1:], "live_blocks_differing": diff, "peak": peak, "halt": rr.get("halt")}
+        print(f"    fascia2 {name}: {'ok' if ok else 'FAIL'} (model {ex[1:]}, live {diff}, peak {peak:.3g}{', ' + str(rr.get('halt')) if rr.get('halt') else ''})", flush=True)
+    only = [x for x in os.environ.get("F2_CASES", "").split(",") if x]          # (parts of the scene, run beside each other)
+    for body in M2D.BODIES:
+        for exct in ("MALLET", "BOW"):
+            if only and body not in only:
+                continue
+            k = B2.panel(BODY=body, EXCT=exct, VARY=60, CHAR=40)
+            run(f"{body} {exct}", lambda b, k=k: {0: (k, 69 if b < 8 else 76, 100 if b < 8 else 70)}, {1: (0,), 8: (0,)}, {13: (0,)})
+    if not only or "rest" in only:
+        ks = [B2.panel(BODY="MODAL", FDBK=f, LPG=g, FOLD=o, TREM=r) for f, g, o, r in
+              ((0, 0, 0, 0), (60, 0, 0, 0), (60, 80, 0, 50), (0, 80, 60, 50), (0, 0, 60, 0))]
+        run("knobs moving", lambda b: {0: (ks[min(b // 3, 4)], 52, 110)}, {1: (0,)})
+        two = {0: (B2.panel(), 60, 100), 9: (B2.panel(BODY="TUBE", EXCT="BLOW"), 67, 90)}
+        run("two tracks at once", lambda b: two, {1: (0, 9)})
+        run("control: the reference's TUNE one unit off", lambda b: {0: (B2.panel(), 60, 100)}, {1: (0,)}, skew=1)
+    return {"ok": bool(res) and all(r["ok"] for r in res.values()), "checks": {k: r["ok"] for k, r in res.items()}, "numbers": res}
 
 
 # -- RIFT: ORGAN (type 19, docs/organ.md), in FASCIA's walk --------------------------------------

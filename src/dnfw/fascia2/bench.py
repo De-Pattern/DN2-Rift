@@ -9,6 +9,8 @@ from ..fascia import live as L1
 from ..fascia import program as FP_
 from ..perc.dsl import Mem, bits, flt
 from . import live as LV
+from . import machines as M2
+from . import model as M
 from . import program as P
 
 F = np.float32
@@ -113,3 +115,81 @@ def compare(params: dict, note: float, blocks: int, vel: float = 0.8, off: int |
     a, b = np.concatenate(a), np.concatenate(b)
     diff = np.nonzero(a.view(np.uint32) != b.view(np.uint32))[0]
     return a, b, (int(diff[0]) if len(diff) else None), d
+
+
+# -- a slot in the walk (fascia2.slot): what the frame carries, and the model playing it ----------------------------
+IDX = {"EXCT": M.EXCITERS, "BODY": M.BODIES, "MATL": M.MATERIALS}
+
+
+def panel(**kw) -> dict:
+    """0..127 a control (TUNE: stock's word), a choice by its name"""
+    k = {c: v for c, v in LV.DEFAULTS.items()}
+    k.update(EXCT="MALLET", BODY="BAR", MATL="MEMB", TUNE=0x4000)
+    k.update(kw)
+    return {c: M2.knob_of(c, v) if c in M2.CHOICES else v for c, v in k.items()}
+
+
+def words(k: dict) -> dict:
+    out = {}
+    for c, v in k.items():
+        top = M2.SLOTS[c][3]
+        out[c] = v if c == "TUNE" else min(range(top + 1), key=lambda w: abs(w * 127 / top - v)) << 8
+    return out
+
+
+def seen(w: dict) -> dict:
+    """what live.Voice is given for the frame's words"""
+    p = {}
+    for c, x in w.items():
+        top = M2.SLOTS[c][3]
+        v = min(x >> 8, top)
+        v = v if top == 127 else (v * 254 + top) // (2 * top)
+        if c in M2.CHOICES:
+            p[c] = IDX[c].index(M2.CHOICES[c][M2.option(c, v)])
+        elif c == "TUNE":
+            p["TUNE_W"] = x
+        else:
+            p[c] = v
+    return p
+
+
+def _state(real, s):
+    x = real(1)
+    x.s = s
+    return x
+
+
+class SlotRef:
+    """a slot as live.Voice plays it: the frame's words, trig, note-off, note and velocity (0..127) in, 32 samples out"""
+
+    def __init__(self, t: int):
+        self.seed, self.voice, self.pend, self.fading = 0x2545F491 + t, None, None, False
+
+    def block(self, w: dict, trig: bool, off: bool, note: float, vel: int) -> np.ndarray:
+        p = seen(w)
+        if off and self.voice and not trig:
+            self.voice.note_off()
+        if trig:
+            self.pend, self.fading = (note, vel), self.voice is not None
+        v = self.voice
+        if v is not None:
+            v.k = {c: LV.knob(p[c]) for c in v.k if c in p} | {"TUNE": v.k["TUNE"]}
+        if self.fading:
+            y = v.block() * np.array([1.0 - (j + 1) / LV.BLOCK for j in range(LV.BLOCK)], F)
+            self.seed, self.voice, self.fading = v.rng.s, None, False
+            return y
+        if self.pend:
+            real = LV.XS                         # (the slot's own noise goes on from note to note)
+            LV.XS = lambda _s, s=self.seed: _state(real, s)
+            try:
+                v = LV.Voice(p, self.pend[0], F(self.pend[1]) * LV.INV127)
+            finally:
+                LV.XS = real
+            self.voice, self.pend = v, None
+        if v is None:
+            return np.zeros(LV.BLOCK, F)
+        y = v.block()
+        self.seed = v.rng.s
+        if v.done:
+            self.voice = None
+        return y
