@@ -104,10 +104,10 @@ def mode_drive(p: Prog) -> None:
 
 
 # -- the fed-back bodies: every mode at every sample --------------------------------------------------------------
-def sample_modes(p: Prog, n: int, bow: bool) -> None:
+def sample_modes(p: Prog, n: int | None, bow: bool) -> None:
     """One sample of N modes: live.Modes.tick_bow, or with BOW False tick (G is then b).
     In: F7 = the input (bowed: x[n] - x[n-2]); I1 = the coefficients, a1, g, a2 (bowed: and phi) a mode; I4 = I2 = the
-    states, y1, y2 a mode (read through I4, written through I2). Each pointer ends past its array.
+    states, y1, y2 a mode (read through I4, written through I2). N None: the count, not 0, is in R13. Each pointer ends past its array.
     Out: F9 = the sum; bowed, F10 = the velocity at the contact."""
     p.fconst(9, 0.0)
     if bow:
@@ -135,22 +135,26 @@ def sample_modes(p: Prog, n: int, bow: bool) -> None:
 
 
 # -- the voice: a struck or plucked BAR, TINE or MODAL with FDBK at 0 (live.Voice.by_block) ------------------------
-NMODES = 12
+NMODES, NCOUP = 12, 8                      # a body's modes at most; each of COUPLED's two sets
 KNOBS = tuple(c for c in LV.CONTROLS if c not in LV.CHOICES)
-MALLET, HAMMER, PLUCK = (M.EXCITERS.index(x) for x in ("MALLET", "HAMMER", "PLUCK"))
-BAR, TINE, STRING, TUBE, MODAL = (M.BODIES.index(x) for x in ("BAR", "TINE", "STRING", "TUBE", "MODAL"))
+MALLET, HAMMER, PLUCK, BOW, BLOW, DUST = range(6)
+assert M.EXCITERS == ("MALLET", "HAMMER", "PLUCK", "BOW", "BLOW", "DUST")
+BAR, TINE, STRING, TUBE, MODAL, COUPLED = range(6)
+assert M.BODIES == ("BAR", "TINE", "STRING", "TUBE", "MODAL", "COUPLED")
 INTERVALS = (7, 12, 19, 24, 5, 4, 3)       # the sympathetic string's (live._build), by SPRD
 LINE2, PICK = 4 * LV.GUIDE_MAX, 8 * LV.GUIDE_MAX      # its line, and the pick's comb, past the string's
 assert PICK + 4 * LV.PICK_MAX <= 0x5000     # (dsp.FSC2_LINES_STRIDE)
 _BARS = (LV.BAR_TUNED_L, LV.VIBE_L, LV.BAR_FREE_L)
 NBAR = len(LV.VIBE_L)
 NMAT = len(M.MATERIALS)
-assert all(len(t) == NBAR for t in _BARS) and NBAR <= NMODES and all(len(LV.MATL_L[m]) >= NMODES for m in M.MATERIALS)
+assert all(len(t) == NBAR for t in _BARS) and NBAR <= NMODES <= 2 * NCOUP and all(len(LV.MATL_L[m]) >= NMODES for m in M.MATERIALS)
 # the tables (words): the bars' and the materials' log2 ratios, 1 / (1 + 0.15 i), the exciters' gains into each body
 TAB = {"BARS": 0, "MATL": 3 * NBAR}
 TAB["ROLL"] = TAB["MATL"] + NMAT * NMODES
 TAB["GAIN"] = TAB["ROLL"] + NMODES
-TAB["IVAL"] = TAB["GAIN"] + 2 * len(M.BODIES)
+T_STRUCK, T_PLUCK, T_BOW, T_BLOW, T_P0, T_P1, T_REED, T_FB = range(8)      # GAIN's row for a body: into it struck and
+# plucked, out of it bowed and blown, the breath's pressure (base, PRES's share), the reed's push, the feedback's gain
+TAB["IVAL"] = TAB["GAIN"] + 8 * len(M.BODIES)
 TABLE_WORDS = TAB["IVAL"] + len(INTERVALS)
 
 # a line's words (live.Guide): LAP the mask its reads are ANDed with, 0 until it has been written once round. live's apx is
@@ -159,10 +163,13 @@ GUIDE = ("n", "i", "lap", "bright", "loss", "ap", "st", "lp", "apy", "sy")
 G_N, G_I, G_LAP, G_BRIGHT, G_LOSS, G_AP, G_ST, G_LP, G_APY, G_SY = range(len(GUIDE))
 STATE = ("t", "released", "done", "quiet", "exct", "body", "rng", "nm", "amp", "atk", "rel", "contact", "rebound", "noise_n",
          "c_inc", "c_gain", "n_inv", "n_gain", "pick_k", "pick_lp", "in_gain", "bark", "char_g", "char_n", "out_g", "fold_s",
-         "trem_ph", "wander", "dc_x", "dc_y", "peak", "lpg", "vel", "line", "sym", "pn", "pi", "plap", "xend",
+         "trem_ph", "wander", "dc_x", "dc_y", "peak", "lpg", "vel", "line", "sym", "pn", "pi", "plap", "xend", "driven",
+         "fb", "fb2", "fbh", "c1", "c1h", "c2", "c2h", "bvel", "mvel", "bx1", "bx2", "bow_d", "out_mul",
          *[g + x for g in "gh" for x in GUIDE])
 WORK = ("note", "semis", "matl", "f0", "dec_inv", "hard", "damp", "pos", "m", "ta", "tc", "tn", "cnt", "ip1", "mp", "f", "ti",
-        "am", "h", "s", "c", "r", "x", "y", "tanh_x", "tanh_n", "y2", "sn", "loud", "e3", "cl", "mul", "nz", "jp", "tt", "dec", "hz", "per", "ln", "gp", "gl", "gi", "go", "left", "seg")
+        "am", "h", "s", "c", "r", "x", "y", "tanh_x", "tanh_n", "y2", "sn", "loud", "e3", "cl", "mul", "nz", "jp", "tt", "dec", "hz", "per", "ln", "left", "seg",
+        "lnw", "lna", "lni", "lno", "mb", "fb0", "fed", "pc", "ps", "mn", "top", "lo", "vb", "bw_a", "bw_g", "pb", "vv",
+        "fb_in", "fb_out", "cg", "cs", "gx", "gy", "reed", "air")
 
 
 def k(x) -> Kc:
@@ -172,7 +179,9 @@ def k(x) -> Kc:
 def tables_bytes() -> bytes:
     v = [x for t in _BARS for x in t] + [x for m in M.MATERIALS for x in LV.MATL_L[m][:NMODES]]
     v += [recip_c(F(1.0) + F(0.15) * F(i)) for i in range(NMODES)]
-    v += [g for b in M.BODIES for g in LV.IN_GAIN[b]]
+    for b in M.BODIES:
+        v += [*LV.IN_GAIN[b], LV.DRIVEN_OUT[b], LV.DRIVEN_OUT_BLOW[b], *[F(x) for x in M.BLOW_P["TUBE" if b == "TUBE" else "REST"]],
+              F(M.BLOW_X[b]), F(-0.08 if b == "TUBE" else 0.08)]
     v += [F(x / 12.0) for x in INTERVALS]
     assert len(v) == TABLE_WORDS
     return struct.pack(f"<{TABLE_WORDS}I", *[bits(float(x)) for x in v])
@@ -193,13 +202,15 @@ class Layout:
             self.C[name] = at
             at += 4
         self.modes = at
-        at += 4 * MODE_WORDS * NMODES
+        at += 4 * MODE_WORDS * 2 * NCOUP              # (COUPLED: its second set after the first)
         self.state_end = at
         for name in WORK + tuple("q_" + c for c in KNOBS):
             self.C[name] = at
             at += 4
         self.xs, self.sums = at, at + 4 * BLOCK
-        self.rets = at + 8 * BLOCK               # the routines' return words (Gen.rt)
+        self.cf = at + 8 * BLOCK                 # the fed-back bodies' packed coefficients and states, both sets (sample_modes)
+        self.ys = self.cf + 16 * (NMODES + NCOUP)
+        self.rets = self.ys + 8 * (NMODES + NCOUP)               # the routines' return words (Gen.rt)
         self.end = self.rets + 4 * FP_.RETS
 
 
@@ -268,7 +279,14 @@ class V2(FP_.Gen):
         self.set(c("dec_inv"), recip(c("dec")))
         self.iset(i("pn"), 0)
         self.on_line(lambda: self.rt("f2_lines", self.lines), lambda: self.icmp(
-            i("body"), "EQ", TINE, lambda: self.rt("f2_tine", self.tine), lambda: self.rt("f2_modal", self.modal)))
+            i("body"), "EQ", TINE, lambda: self.rt("f2_tine", self.tine), self.sets))
+        self.iset(i("driven"), 0)
+
+        def drive():
+            self.iset(i("driven"), 1)
+            self.icmp(i("nm"), "NE", 0, self.bowed)
+        self.icmp(i("exct"), "GT", PLUCK, lambda: (
+            self.iset(i("pn"), 0), self.icmp(i("exct"), "NE", DUST, drive)))        # (no comb: it is struck nowhere)
         v = c("vel")
         self.set(c("hard"), q("HARD") * ((k(0.5) + (k(0.5) * q("VEL")) * v) + k(0.5) * (k(1.0) - q("VEL"))))
         self.trunc_to("contact", k(M.RATE * 0.004) * exp2(c("hard") * k(np.log2(0.15 / 4.0))), 4)
@@ -283,11 +301,13 @@ class V2(FP_.Gen):
         p.ld(12, C["pn"])
         p.iop(13, 12, "+", 13)
         p.st(C["xend"], 13)
+        self.icmp(i("exct"), "GT", PLUCK, lambda: self.iset(i("xend"), 0))
         nn = mx(fi(i("noise_n")), k(1.0))
         self.set(c("n_inv"), recip(nn))
         self.set(c("n_gain"), k(4.0) * rsqrt(nn))
         self.set(c("pick_k"), k(0.1) + k(0.9) * q("HARD"))
-        for n_ in ("pick_lp", "lpg", "peak", "wander", "dc_x", "dc_y", "trem_ph"):
+        for n_ in ("pick_lp", "lpg", "peak", "wander", "dc_x", "dc_y", "trem_ph",
+                   "fb", "fb2", "fbh", "c1", "c1h", "c2", "c2h", "bvel", "mvel", "bx1", "bx2"):
             self.fz(c(n_))
         self.set(c("atk"), recip(mx(k(1.0), k(M.RATE * 0.25) * (q("ATK") * q("ATK")))))
         self.set(c("rel"), exp2(Kc(float(LV.K_T60)) * recip(k(0.02) + k(4.0) * (q("REL") * q("REL")))))
@@ -299,14 +319,59 @@ class V2(FP_.Gen):
         self.set(c("out_g"), q("LEV") * k(0.5 / 0.787))
         self.set(c("fold_s"), (k(1.0) + k(6.0) * q("FOLD")) * k(0.25))
         self.set(c("bark"), k(2.0) * q("POS") + k(0.2))
-        self.point(3, L.tables + 4 * TAB["GAIN"], "body", 8)
-        self.icmp(i("exct"), "EQ", PLUCK, lambda: p.ldi(0, 1, 3), lambda: p.ldi(0, 0, 3))
-        p.st(C["in_gain"], 0)
+        self.point(3, L.tables + 4 * TAB["GAIN"], "body", 32)
+        self.set(c("in_gain"), k(1.0))
+        self.set(c("out_mul"), k(1.0))
+
+        def out():
+            self.icmp(i("exct"), "EQ", BOW, lambda: p.ldi(0, T_BOW, 3), lambda: p.ldi(0, T_BLOW, 3))
+            p.st(C["out_mul"], 0)
+
+        def into():
+            self.icmp(i("exct"), "EQ", PLUCK, lambda: p.ldi(0, T_PLUCK, 3), lambda: p.ldi(0, T_STRUCK, 3))
+            p.st(C["in_gain"], 0)
+        self.icmp(i("driven"), "NE", 0, out, into)
+
+    def sets(self) -> None:
+        """the modes of a BAR or MODAL, or COUPLED's two sets"""
+        c, q = self.c, self.q
+        self.set(c("fb0"), c("f0"))
+        self.word_is("mb", self.L.modes)
+        self.rt("f2_modal", self.modal)
+
+        def second():
+            self.set(c("fb0"), c("f0") * exp2((q("SPRD") - k(0.5)) * k(2.0)))
+            self.word_is("mb", self.L.modes + 4 * MODE_WORDS * NCOUP)
+            self.rt("f2_modal", self.modal)
+        self.icmp(self.i("body"), "EQ", COUPLED, second)
+
+    def both(self, name: str, body) -> None:
+        """BODY for each mode of every set, as routine NAME"""
+        def run():
+            self.rt(name, lambda: self.each_mode(body))
+        self.word_is("mb", self.L.modes)
+        run()
+        self.icmp(self.i("body"), "EQ", COUPLED, lambda: (self.word_is("mb", self.L.modes + 4 * MODE_WORDS * NCOUP), run()))
+
+    def bowed(self) -> None:
+        """live.Modes: B becomes bow_g, LR (the mode's amplitude since coef) phi; the first set alone is bowed"""
+        c, md = self.c, self.md
+        self.word_is("mb", self.L.modes)
+        self.set(c("lo"), k(1e9))
+        self.set(c("top"), k(1e-9))
+        self.each_mode(lambda: (self.set(c("lo"), mn(c("lo"), md(FQ))), self.set(c("top"), mx(c("top"), ab(md(LR))))))
+        self.set(c("top"), recip(c("top")))
+
+        def one():
+            self.set(c("x"), c("lo") * recip(md(FQ)))
+            self.set(md(B), (md(LR) * k(0.5 * M.BOW_DRIVE)) * c("x"))
+            self.set(md(LR), (md(LR) * c("top")) * c("x"))
+        self.each_mode(one)
 
     def each_mode(self, body) -> None:
         """BODY for each of the voice's modes, I4 on its words, ip1 = its number from 1 as a float"""
         p, C, L = self.p, self.L.C, self.L
-        p.iconst(0, L.modes)
+        p.ld(0, C["mb"])
         p.st(C["mp"], 0)
         self.fz(self.c("ip1"))
         # the count held to 1..NMODES whatever the word says: a bad one must not lock the DSP
@@ -348,6 +413,7 @@ class V2(FP_.Gen):
         self.set(md(A1), md(TR) * (k(1.0) - k(2.0) * (c("s") * c("s"))))
         self.set(md(A2), c("r") * c("r"))
         self.set(md(B), c("am") * ((k(2.0) * c("s")) * c("c")))
+        self.set(md(LR), c("am"))                                    # (its ratio has served)
         self.fz(md(Y1))
         self.fz(md(Y2))
 
@@ -374,6 +440,7 @@ class V2(FP_.Gen):
 
         def material():
             self.iset(self.i("nm"), NMODES)
+            self.icmp(self.i("body"), "EQ", COUPLED, lambda: self.iset(self.i("nm"), NCOUP))
             self.set(c("m"), q("MORPH"))
             for word, step in (("ta", 0), ("tc", 1)):
                 p.ld(13, C["matl"])
@@ -406,7 +473,7 @@ class V2(FP_.Gen):
             entry("tc", "y")
             self.set(md(LR), c("x") + c("m") * (c("y") - c("x")))
             self.draw("nz")
-            self.set(md(FQ), (c("f0") * exp2(md(LR))) * (k(1.0) + (c("nz") * k(0.02)) * q("VARY")))
+            self.set(md(FQ), (c("fb0") * exp2(md(LR))) * (k(1.0) + (c("nz") * k(0.02)) * q("VARY")))
         self.each_mode(freq)
         self.set(c("damp"), (k(0.3) + k(2.5) * (k(1.0) - q("DAMP"))) * k(0.5))
         self.set(c("pos"), k(0.03) + k(0.47) * q("POS"))
@@ -443,9 +510,9 @@ class V2(FP_.Gen):
         self.icmp(i("body"), "EQ", STRING, then, lambda: self.icmp(i("body"), "EQ", TUBE, then, else_))
 
     def guide_on(self) -> None:
-        """live.Guide.__init__ at the frequency `hz`, its words at `gp`; `per` 1 or 0.5 (a TUBE's half period)"""
+        """live.Guide.__init__ at the frequency `hz`, its words at `lnw`; `per` 1 or 0.5 (a TUBE's half period)"""
         p, C, c, q, md = self.p, self.L.C, self.c, self.q, self.md
-        p.ld(12, C["gp"])
+        p.ld(12, C["lnw"])
         p.seti(4, 12)
         self.cmp(c("hz"), "LT", k(LV.GUIDE_MIN_HZ), lambda: self.set(c("hz"), c("hz") * k(2.0)))
         self.set(c("x"), ((k(M.RATE) * recip(c("hz"))) * c("per") - k(1.5)) - q("GEOM") * k(0.6))
@@ -476,7 +543,7 @@ class V2(FP_.Gen):
         self.set(c("per"), k(1.0))
         self.icmp(i("body"), "EQ", TUBE, lambda: (self.set(c("per"), k(0.5)), self.set(c("r"), c("r") * k(-1.0))))
         self.set(c("hz"), c("f0"))
-        self.word_is("gp", C["gn"])
+        self.word_is("lnw", C["gn"])
         self.rt("f2_guide", self.guide_on)
         self.iset(i("sym"), 0)
 
@@ -487,7 +554,7 @@ class V2(FP_.Gen):
             p.ldi(0, 0, 3)
             p.st(C["x"], 0)
             self.set(c("hz"), c("f0") * exp2(c("x")))
-            self.word_is("gp", C["hn"])
+            self.word_is("lnw", C["hn"])
             self.rt("f2_guide", self.guide_on)
         self.icmp(i("body"), "EQ", STRING, lambda: self.cmp(q("COUP"), "GT", k(0.0), second))
         self.trunc_to("pn", (k(M.RATE) * recip(c("f0"))) * (k(0.05) + k(0.45) * q("POS")), 1)
@@ -499,6 +566,7 @@ class V2(FP_.Gen):
         p.st(C["pn"], 13)
         self.iset(i("pi"), 0)
         self.iset(i("plap"), 0)
+        self.trunc_to("bow_d", fi(i("gn")) * (k(0.05) + k(0.45) * q("POS")), 2)
 
     def on_word(self, at: int, idx: str) -> None:
         """I4 = the line's base + AT + 4 x the int IDX"""
@@ -534,14 +602,13 @@ class V2(FP_.Gen):
         self.step("pi", "pn", "plap")
 
     def guide_run(self) -> None:
-        """live.Guide.tick over the block, in registers: the words at `gp`, its line at `line` + `gl` bytes, the input at
-        `gi`, the line's end to `go` (which may be the input). In runs that stop at the line's end, so the loop has no
+        """live.Guide.tick over the block, in registers: the words at `lnw`, its line at `line` + `lna` bytes, the input at
+        `lni`, the line's end to `lno` (which may be the input), `left` samples. In runs that stop at the line's end, so the loop has no
         wrap to ask for."""
         p, C = self.p, self.L.C
-        self.word_is("left", BLOCK)
 
         def run():
-            p.ld(12, C["gp"])
+            p.ld(12, C["lnw"])
             p.seti(3, 12)
             # the length held to 2..GUIDE_MAX and the place to 0..length - 1 whatever the words say: a bad one must neither
             # lock the DSP nor write outside the line
@@ -567,10 +634,10 @@ class V2(FP_.Gen):
             p.lsh(12, 12, 2)
             p.ld(13, C["line"])
             p.iop(13, 13, "+", 12)
-            p.ld(12, C["gl"])
+            p.ld(12, C["lna"])
             p.iop(13, 13, "+", 12)
             p.seti(4, 13)
-            for ireg, word in ((1, "gi"), (2, "go")):
+            for ireg, word in ((1, "lni"), (2, "lno")):
                 p.ld(12, C[word])
                 p.seti(ireg, 12)
             for reg, w_ in ((0, G_BRIGHT), (1, G_LOSS), (2, G_AP), (3, G_ST), (7, G_LP), (8, G_APY), (12, G_SY), (9, G_LAP)):
@@ -612,7 +679,7 @@ class V2(FP_.Gen):
                 p.sti(w_, 3, reg)
             p.ld(8, C["seg"])
             p.lsh(9, 8, 2)
-            for word in ("gi", "go"):
+            for word in ("lni", "lno"):
                 p.ld(12, C[word])
                 p.iop(12, 12, "+", 9)
                 p.st(C[word], 12)
@@ -648,8 +715,9 @@ class V2(FP_.Gen):
             p.loop_par(10, BLOCK, body, one=11)
 
         def guide(g, at, x, y):
-            for word, v in (("gp", C[g + "n"]), ("gl", at), ("gi", x), ("go", y)):
+            for word, v in (("lnw", C[g + "n"]), ("lna", at), ("lni", x), ("lno", y)):
                 self.word_is(word, v)
+            self.word_is("left", BLOCK)
             self.rt("f2_line", self.guide_run)
         guide("g", 0, L.xs, L.sums)
 
@@ -675,7 +743,7 @@ class V2(FP_.Gen):
         def one():
             self.set(c("s"), sinp(mn(md(FQ) * c("mul"), k(0.45 * M.RATE)) * Kc(float(LV.H_SCALE))))
             self.set(md(A1), md(TR) * (k(1.0) - k(2.0) * (c("s") * c("s"))))
-        self.each_mode(one)
+        self.both("f2_retune1", one)
 
     def samples(self, body) -> None:
         """BODY for each of the block's samples, jp = its byte offset"""
@@ -709,6 +777,37 @@ class V2(FP_.Gen):
         self.iset(i("loud"), 0)
         p.ld(0, C["t"])
         p.st(C["tt"], 0)
+
+        def one():
+            self.rt("f2_x1", self.exciter)
+            self.at_sample(L.xs, store="x")
+            p.lsh(0, 0, 1)                                           # (its sign off: -0 is silent)
+            p.ld(1, C["loud"])
+            p.iop(0, 0, "OR", 1)
+            p.st(C["loud"], 0)
+            p.ld(13, C["tt"])
+            p.iconst(12, 1)
+            p.iop(13, 12, "+", 13)
+            p.st(C["tt"], 13)
+
+        # past the exciter's end with no DUST nothing can sound: the samples are not made at all
+        def make():
+            self.rt("f2_xs", lambda: self.samples(one))
+
+        def over():
+            p.ld(0, C["t"])
+            p.ld(1, C["xend"])
+            p.if_(0, "LT", 1, make, silence, kind="i")
+
+        def silence():
+            self.point(4, L.xs)
+            p.fconst(5, 0.0)
+            p.loop_r(10, BLOCK, lambda: p.stpost(4, 5), one=11)
+        self.cmp(q("DUST"), "GT", k(0.0), make, over)
+
+    def exciter(self) -> None:
+        """live._excite x in_gain at the time tt: x"""
+        p, C, c, q, i = self.p, self.L.C, self.c, self.q, self.i
 
         def before(word, then):
             p.ld(0, C["tt"])
@@ -745,37 +844,230 @@ class V2(FP_.Gen):
             self.draw("nz", u01=True)
             self.cmp(c("nz"), "LT", (q("DUST") * q("DUST")) * k(0.004), hit)
 
+        def ramp(e, seconds):
+            return e * mn(k(1.0), fi(i("tt")) * k(1.0 / (M.RATE * seconds)))
+
+        def bow():
+            self.set(c("y"), ramp(c("vb"), 0.05) - c("bvel"))
+            self.set(c("s"), ab(c("y") * c("bw_a")) + k(0.75))
+            self.set(c("s"), c("s") * c("s"))
+            self.set(c("s"), mn(mx(c("s") * c("s"), k(M.BOW_LO)), k(M.BOW_HI)))
+            self.set(c("x"), ((c("y") * (k(0.25) * recip(c("s")))) * c("bw_g")) * c("vel"))
+
+        def blow():
+            self.draw("nz")
+            self.set(c("s"), ramp(c("pb"), 0.03) * c("vv"))
+            self.set(c("y"), c("s") - c("bvel"))
+            self.set(c("x"), (c("y") * mx(k(0.0), k(1.0) - k(0.9) * ab(c("y")))) * c("reed") + (c("air") * c("nz")) * c("s"))
+
+        def unless_released(then):
+            return lambda: self.icmp(i("released"), "EQ", 0, then)
+
+        def struck():
+            before("contact", contact)
+            self.icmp(i("exct"), "EQ", HAMMER, lambda: before("rebound", rebound))
+        self.fz(c("x"))
+        self.icmp(i("exct"), "LE", HAMMER, struck, lambda: self.icmp(
+            i("exct"), "EQ", PLUCK, lambda: before("noise_n", pluck), lambda: self.icmp(
+                i("exct"), "EQ", BOW, unless_released(bow), lambda: self.icmp(i("exct"), "EQ", BLOW, unless_released(blow)))))
+        self.icmp(i("pn"), "NE", 0, self.comb)
+        self.cmp(q("DUST"), "GT", k(0.0), lambda: self.icmp(i("released"), "EQ", 0, dust))
+        self.cmp(q("FDBK"), "GT", k(0.0), lambda: self.set(c("x"), c("x") + tanh(c("fbh") * c("fb_in")) * c("fb_out")))
+        self.set(c("x"), c("x") * c("in_gain"))
+
+    # -- a body its exciter hears: live.Voice._fed_block -------------------------------------------------------------
+    def fed(self) -> None:
+        p, C, L, c, q, i = self.p, self.L.C, self.L, self.c, self.q, self.i
+        # the block's constants
+        self.point(3, L.tables + 4 * TAB["GAIN"], "body", 32)
+        for word, w_ in (("s", T_P0), ("c", T_P1), ("reed", T_REED), ("fb_out", T_FB)):
+            p.ldi(0, w_, 3)
+            p.st(C[word], 0)
+        self.set(c("pb"), c("s") + c("c") * q("PRES"))
+        self.set(c("fb_out"), c("fb_out") * q("FDBK"))
+        self.set(c("fb_in"), k(1.0) + k(30.0) * q("FDBK"))
+        self.set(c("vv"), k(0.5) + k(0.5) * c("vel"))
+        self.set(c("vb"), k(0.2) * q("SPED"))
+        self.set(c("bw_a"), k(1.5) + k(6.0) * (k(1.0) - q("PRES")))
+        self.set(c("bw_g"), k(2.0) + k(6.0) * q("PRES"))
+        self.set(c("air"), q("AIR") * k(0.1))
+        self.set(c("cg"), q("COUP") * k(0.05))
+        self.set(c("cs"), k(0.3) * q("COUP"))
+        p.ld(0, C["t"])
+        p.st(C["tt"], 0)
+        CF2, YS2 = L.cf + 16 * NMODES, L.ys + 8 * NMODES
+
+        # the modes' words into the kernel's order, and back
+        def pack():
+            p.ld(12, C["pc"])
+            p.seti(1, 12)
+            p.ld(12, C["ps"])
+            p.seti(2, 12)
+            for w_ in (A1, B, A2, LR):
+                p.ldi(0, w_, 4)
+                p.stpost(1, 0)
+            for w_ in (Y1, Y2):
+                p.ldi(0, w_, 4)
+                p.stpost(2, 0)
+            for word, n in (("pc", 16), ("ps", 8)):
+                p.ld(13, C[word])
+                p.iconst(12, n)
+                p.iop(13, 12, "+", 13)
+                p.st(C[word], 13)
+
+        def unpack():
+            p.ld(12, C["ps"])
+            p.seti(2, 12)
+            for w_ in (Y1, Y2):
+                p.ldpost(4, 2)
+                _bound(p, 4)
+                p.sti(w_, 4, 4)
+            p.ld(13, C["ps"])
+            p.iconst(12, 8)
+            p.iop(13, 12, "+", 13)
+            p.st(C["ps"], 13)
+
+        def sets(name, body):
+            def run():
+                self.rt(name, lambda: self.each_mode(body))
+            self.word_is("mb", L.modes)
+            self.word_is("pc", L.cf)
+            self.word_is("ps", L.ys)
+            run()
+            self.icmp(i("body"), "EQ", COUPLED, lambda: (
+                self.word_is("mb", L.modes + 4 * MODE_WORDS * NCOUP), self.word_is("pc", CF2), self.word_is("ps", YS2), run()))
+
+        def kernel():
+            """x (bowed: its difference over two samples) through the set at pc, ps: ln, and bowed mvel"""
+            for ireg, word in ((1, "pc"), (2, "ps"), (4, "ps")):
+                p.ld(12, C[word])
+                p.seti(ireg, 12)
+            p.ld(7, C["gx"])
+            p.ld(13, C["mn"])
+            sample_modes(p, None, True)
+            p.st(C["ln"], 9)
+            p.st(C["mvel"], 10)
+
+        def modal():
+            self.icmp(i("body"), "EQ", COUPLED, lambda: self.set(c("x"), c("x") + c("cg") * tanh(c("c2h"))))
+            self.set(c("gx"), c("x"))
+
+            def rate():
+                self.set(c("gx"), c("x") - c("bx2"))
+                self.set(c("bx2"), c("bx1"))
+                self.set(c("bx1"), c("x"))
+            self.icmp(i("driven"), "NE", 0, rate)
+            self.word_is("pc", L.cf)
+            self.word_is("ps", L.ys)
+            self.rt("f2_ker", kernel)
+
+            def second():
+                self.set(c("c1h"), k(M.FB_R) * ((c("c1h") + c("ln")) - c("c1")))
+                self.flush("c1h")
+                self.set(c("c1"), c("ln"))
+                self.set(c("gx"), c("cg") * tanh(c("c1h")))
+                self.set(c("gy"), c("mvel"))
+                self.word_is("pc", CF2)
+                self.word_is("ps", YS2)
+                self.rt("f2_ker", kernel)
+                self.set(c("mvel"), c("gy"))
+                self.set(c("c2h"), k(M.FB_R) * ((c("c2h") + c("ln")) - c("c2")))
+                self.flush("c2h")
+                self.set(c("c2"), c("ln"))
+                self.set(c("ln"), c("c1") + c("ln"))
+            self.icmp(i("body"), "EQ", COUPLED, second, lambda: self.icmp(
+                i("body"), "EQ", TINE, lambda: (self.set(c("y"), c("ln")), self.pickup(), self.set(c("ln"), c("y")))))
+
+        def tap():
+            """live.Guide.tick_bow before its tick: the velocity bow_d from the line's end, and the bow's push there"""
+            self.fz(c("mvel"))
+
+            def at_it():
+                p.ld(8, C["sn"])
+                p.ld(9, C["gn"])
+                p.ifz(8, "LT", lambda: p.iop(8, 8, "+", 9))
+                p.iconst(9, 0)                                      # (inside the line whatever the words say)
+                p.iop(8, 8, "MAX", 9)
+                p.iconst(9, LV.GUIDE_MAX - 1)
+                p.iop(8, 8, "MIN", 9)
+                p.st(C["sn"], 8)
+                p.ld(8, C["gi"])
+                p.iconst(9, 0)
+                p.iop(8, 8, "MAX", 9)
+                p.iconst(9, LV.GUIDE_MAX - 1)
+                p.iop(8, 8, "MIN", 9)
+                p.st(C["seg"], 8)
+                self.on_word(0, "seg")
+                p.ldi(0, 0, 4)
+                p.ld(1, C["glap"])
+                p.iop(0, 0, "AND", 1)
+                p.st(C["mvel"], 0)
+                self.on_word(0, "sn")
+                p.ldi(0, 0, 4)
+                p.st(C["s"], 0)
+                self.set(c("mvel"), c("mvel") - c("s"))
+                self.ev(mn(mx(c("s") - c("x"), k(-float(SAT))), k(float(SAT))), 0)
+                p.sti(0, 4, 0)
+            p.ld(8, C["gi"])
+            p.ld(9, C["bow_d"])
+            p.iop(8, 8, "-", 9)
+            p.st(C["sn"], 8)
+            p.ifz(8, "GE", at_it, lambda: self.icmp(i("glap"), "NE", 0, at_it))
+
+        def line(g, at, x, y):
+            for word, v in (("lnw", C[g + "n"]), ("lna", at), ("lni", C[x]), ("lno", C[y]), ("left", 1)):
+                self.word_is(word, v)
+            self.rt("f2_line", self.guide_run)
+
+        def guide():
+            self.icmp(i("driven"), "NE", 0, lambda: self.icmp(i("body"), "EQ", STRING, lambda: self.rt("f2_tap", tap)))
+            line("g", 0, "x", "ln")
+
+            def second():
+                self.set(c("gx"), k(0.05) * c("ln"))
+                line("h", LINE2, "gx", "gy")
+                self.set(c("ln"), c("ln") + c("cs") * c("gy"))
+            self.icmp(i("sym"), "NE", 0, second)
+
+        def heard():
+            self.set(c("s"), c("mvel"))
+            self.icmp(i("body"), "EQ", TUBE, lambda: self.icmp(
+                i("exct"), "EQ", BLOW, lambda: self.set(c("s"), c("glp") * k(M.TUBE_K)), lambda: self.set(c("s"), c("ln") * k(M.TUBE_K))))
+            self.icmp(i("exct"), "EQ", BLOW, lambda: self.set(c("bvel"), c("s")), lambda: self.set(c("bvel"), tanh(c("s")) * k(0.5)))
+
         def one():
-            self.fz(c("x"))
-            self.icmp(i("exct"), "EQ", PLUCK, lambda: before("noise_n", pluck), lambda: (
-                before("contact", contact), self.icmp(i("exct"), "EQ", HAMMER, lambda: before("rebound", rebound))))
-            self.icmp(i("pn"), "NE", 0, self.comb)
-            self.cmp(q("DUST"), "GT", k(0.0), lambda: self.icmp(i("released"), "EQ", 0, dust))
-            self.set(c("x"), c("x") * c("in_gain"))
-            self.at_sample(L.xs, store="x")
-            p.lsh(0, 0, 1)                                           # (its sign off: -0 is silent)
-            p.ld(1, C["loud"])
-            p.iop(0, 0, "OR", 1)
-            p.st(C["loud"], 0)
+            self.set(c("fbh"), k(M.FB_R) * ((c("fbh") + c("fb")) - c("fb2")))
+            self.flush("fbh")
+            self.set(c("fb2"), c("fb"))
+            self.rt("f2_x1", self.exciter)
+            self.icmp(i("nm"), "NE", 0, modal, guide)
+            self.set(c("ln"), mn(mx(c("ln"), k(-float(SAT))), k(float(SAT))))
+            self.set(c("fb"), c("ln"))
+            self.icmp(i("driven"), "NE", 0, heard)
+            self.at_sample(L.sums, store="ln")
             p.ld(13, C["tt"])
             p.iconst(12, 1)
             p.iop(13, 12, "+", 13)
             p.st(C["tt"], 13)
 
-        # past the exciter's end with no DUST nothing can sound: the samples are not made at all
-        def make():
-            self.rt("f2_xs", lambda: self.samples(one))
+        def held():
+            p.ld(0, C["nm"])
+            p.iconst(1, 1)
+            p.iop(0, 0, "MAX", 1)
+            p.iconst(1, NMODES)
+            p.iop(0, 0, "MIN", 1)
+            p.st(C["mn"], 0)
+            sets("f2_pack", pack)
+        self.icmp(i("nm"), "NE", 0, held)
+        self.samples(one)
+        self.icmp(i("nm"), "NE", 0, lambda: sets("f2_unpack", unpack))
 
-        def over():
-            p.ld(0, C["t"])
-            p.ld(1, C["xend"])
-            p.if_(0, "LT", 1, make, silence, kind="i")
-
-        def silence():
-            self.point(4, L.xs)
-            p.fconst(5, 0.0)
-            p.loop_r(10, BLOCK, lambda: p.stpost(4, 5), one=11)
-        self.cmp(q("DUST"), "GT", k(0.0), make, over)
+    def pickup(self) -> None:
+        """live._shape: a TINE's, on y"""
+        c, y = self.c, self.c("y")
+        self.set(y, mn(mx(y, k(-1.5)), k(1.5)))
+        self.set(c("y2"), y * y)
+        self.set(y, (y + c("bark") * c("y2")) - k(0.3) * (c("y2") * y))
 
     def modes(self) -> None:
         """the sums from 0, then each mode over the block"""
@@ -795,6 +1087,7 @@ class V2(FP_.Gen):
                 p.seti(4, 0)
                 kernel(p)
             self.each_mode(one)
+        self.word_is("mb", L.modes)
         self.icmp(self.i("loud"), "EQ", 0, lambda: run(mode_ring), lambda: run(mode_drive))
 
     def post(self) -> None:
@@ -804,11 +1097,6 @@ class V2(FP_.Gen):
         self.fz(c("loud"))
         p.ld(0, C["t"])
         p.st(C["tt"], 0)
-
-        def tine():
-            self.set(y, mn(mx(y, k(-1.5)), k(1.5)))
-            self.set(c("y2"), y * y)
-            self.set(y, (y + c("bark") * c("y2")) - k(0.3) * (c("y2") * y))
 
         def tine_dc():
             self.set(c("dc_y"), (y - c("dc_x")) + Kc(float(LV.DC_R)) * c("dc_y"))
@@ -866,7 +1154,13 @@ class V2(FP_.Gen):
 
         def clamp():
             self.set(y, mn(mx(y, k(-float(SAT))), k(float(SAT))))
-        self.icmp(i("body"), "EQ", TINE, lambda: each(lambda: (tine(), clamp(), tine_dc())), lambda: self.clamp_sums())
+        
+        def fed():
+            def stage():
+                each(lambda: (self.set(y, y * c("out_mul")), tine_dc()))
+            self.icmp(i("driven"), "NE", 0, stage, lambda: self.icmp(i("body"), "EQ", TINE, stage))
+        self.icmp(i("fed"), "NE", 0, fed, lambda: self.icmp(
+            i("body"), "EQ", TINE, lambda: each(lambda: (self.pickup(), clamp(), tine_dc())), self.clamp_sums))
         self.cmp(q("BUZZ"), "GT", z, lambda: each(
             lambda: self.set(y, y + (q("BUZZ") * k(0.5)) * mx(z, y - k(0.05) * (k(1.0) - q("BUZZ"))))))
         self.cmp(q("CLIK"), "GT", z, lambda: self.icmp(i("t"), "LT", 96, lambda: each(timed(click))))
@@ -946,8 +1240,15 @@ class V2(FP_.Gen):
         self.icmp(i("nm"), "NE", 0, lambda: self.cmp(                  # (a STRING or TUBE has no modes to retune)
             q("BEND"), "GT", z, lambda: self.rt("f2_retune", self.retune),
             lambda: self.cmp(q("WATR"), "GT", z, lambda: self.rt("f2_retune", self.retune))))
-        self.excite()
-        self.on_line(lambda: self.rt("f2_string", self.string), lambda: self.rt("f2_modes", self.modes))
+        self.iset(i("fed"), 0)
+        self.icmp(i("driven"), "NE", 0, lambda: self.iset(i("fed"), 1))
+        self.icmp(i("body"), "EQ", COUPLED, lambda: self.iset(i("fed"), 1))
+        self.cmp(q("FDBK"), "GT", z, lambda: self.iset(i("fed"), 1))
+
+        def whole():
+            self.excite()
+            self.on_line(lambda: self.rt("f2_string", self.string), lambda: self.rt("f2_modes", self.modes))
+        self.icmp(i("fed"), "NE", 0, lambda: self.rt("f2_fed", self.fed), whole)
         self.rt("f2_post", self.post)
         p.ld(13, C["t"])
         p.iconst(12, BLOCK)
@@ -960,4 +1261,6 @@ class V2(FP_.Gen):
             p.iop(13, 12, "+", 13)
             p.st(C["quiet"], 13)
         self.cmp(c("loud"), "LT", k(float(LV.IDLE)), still, lambda: self.iset(i("quiet"), 0))
-        self.icmp(i("t"), "GT", 4096, lambda: self.icmp(i("quiet"), "GT", LV.QUIET_BLOCKS, lambda: self.iset(i("done"), 1)))
+        self.icmp(i("t"), "GT", 4096, lambda: self.icmp(i("quiet"), "GT", LV.QUIET_BLOCKS, lambda: self.icmp(
+            i("driven"), "EQ", 0, lambda: self.iset(i("done"), 1), lambda: self.icmp(
+                i("released"), "NE", 0, lambda: self.iset(i("done"), 1)))))

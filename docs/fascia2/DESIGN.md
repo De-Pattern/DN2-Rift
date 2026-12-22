@@ -207,3 +207,25 @@ line became one kernel for both strings, in registers over the block, and the ex
 
 A line's length and place are held inside the line where the kernel reads them, and a mode count to 1..12: a STRING with
 BEND up once ran the mode loop on a word nobody had set (found by the tests; on the unit it would have locked the DSP).
+
+## The fed-back voice (2026-12-21)
+
+BOW, BLOW, FDBK and COUPLED run sample by sample (`V2.fed`), the colour then over the block. With it `program.V2` is
+`live.Voice` bit for bit for every body and exciter. Worst block, instructions (run mode, not cycles):
+
+| body | BOW | BLOW | FDBK (plucked) |
+|---|---|---|---|
+| BAR | 13,234 | 12,150 | 11,398 |
+| TINE | 12,446 | 11,360 | 11,302 |
+| STRING | 15,600 | 14,512 | 12,888 |
+| TUBE | 11,349 | 10,261 | 9,847 |
+| MODAL | 15,258 | 14,183 | 13,584 |
+| COUPLED | 21,092 | 20,012 | 19,575 (every colour, struck: 23,864) |
+
+**Over budget:** held notes should cost 11,000 cycles at most, and the code is 3,546 instructions, about 21 KB of the 18 KB
+planned. Next: the per-sample dispatch out of the loop, the exciter and the taps in registers.
+
+Tried and declined: the return path of FDBK and COUPLED one block long (0.67 ms), so that both could use the block kernels.
+The feedback then settles on a partial two octaves up, or flat of the note (BAR at note 60: 4.0 f0; at note 40: 0.95 f0).
+
+A TUBE's line turns the sign, so its feedback is turned too: upright it starved the note and whistled at 23.7 kHz.

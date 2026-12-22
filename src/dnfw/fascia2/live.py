@@ -379,7 +379,7 @@ class Voice:
         if k["DUST"] > F(0.0) and not self.released and self.rng.u01() < k["DUST"] * k["DUST"] * F(0.004):
             x = x + v * (F(0.6) + F(0.4) * self.rng.bi())
         if k["FDBK"] > F(0.0):
-            x = x + tanh_r(self.fbh * (F(1.0) + F(30.0) * k["FDBK"])) * F(0.08) * k["FDBK"]
+            x = x + tanh_r(self.fbh * (F(1.0) + F(30.0) * k["FDBK"])) * (F(-0.08 if self.body == "TUBE" else 0.08) * k["FDBK"])
         return x
 
     def _mt(self, m, x):
@@ -419,16 +419,19 @@ class Voice:
     def note_off(self):
         self.released = True
 
-    def tick(self):
-        k = self.k
-        if self.t % BLOCK == 0:
-            self._retune_block()
-        self.fbh = fl(F(M.FB_R) * (self.fbh + self.fb - self.fb2))   # the feedback without its DC
-        self.fb2 = self.fb
-        x = self._excite() * self.in_gain
-        y = sat(self._body(x))
-        self._heard(y)
-        return self._post(y)
+    def _fed_block(self) -> np.ndarray:
+        """a body its exciter hears (BOW, BLOW, FDBK, COUPLED): sample by sample, then the colour over the block"""
+        self._retune_block()
+        t0, ys = self.t, []
+        for j in range(BLOCK):
+            self.t = t0 + j
+            self.fbh = fl(F(M.FB_R) * (self.fbh + self.fb - self.fb2))   # the feedback without its DC
+            self.fb2 = self.fb
+            y = sat(self._body(self._excite() * self.in_gain))
+            self._heard(y)
+            ys.append(y)
+        self.t = t0                                    # (_post counts it on)
+        return np.array([self._post(y) for y in ys], F)
 
     def _heard(self, y):
         """what the driven exciters and the feedback hear of the body"""
@@ -495,7 +498,7 @@ class Voice:
         if self.by_block:
             out = self._block_modes()
         else:
-            out = np.array([self.tick() for _ in range(BLOCK)], F)
+            out = self._fed_block()
         for m in (self.modes, self.modes2):
             if m is not None:
                 m.bound()

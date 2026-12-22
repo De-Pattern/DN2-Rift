@@ -339,7 +339,8 @@ class Voice:
         if k["DUST"] > 0 and not self.released and self.rng.random() < k["DUST"] ** 2 * 0.004:
             x += v * self.rng.uniform(0.2, 1.0)
         if k["FDBK"] > 0:                                            # the feedback path: the squeals
-            x += math.tanh(self.fbh * (1 + 30 * k["FDBK"])) * 0.08 * k["FDBK"]
+            # (a TUBE's line turns the sign: fed back upright it starves its own note, and whistled near 20 kHz)
+            x += math.tanh(self.fbh * (1 + 30 * k["FDBK"])) * 0.08 * k["FDBK"] * (-1.0 if self.body == "TUBE" else 1.0)
         return x
 
     # -- the voice --------------------------------------------------------------------------------------------------

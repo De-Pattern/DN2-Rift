@@ -1,4 +1,4 @@
-"""FASCIA 2's DSP program (run mode) is live.Voice bit for bit: the struck and plucked bodies but COUPLED."""
+"""FASCIA 2's DSP program (run mode) is live.Voice bit for bit: every body and exciter."""
 import random
 
 import numpy as np
@@ -8,13 +8,13 @@ from dnfw.fascia2 import bench as B
 from dnfw.fascia2 import live as L
 
 E, Y = L.EXCITERS.index, L.BODIES.index
-BODIES = ("BAR", "TINE", "MODAL", "STRING", "TUBE")
+BODIES = L.BODIES
 COLOUR = dict(BUZZ=60, CLIK=70, TREM=50, FOLD=40, LPG=60, CHAR=50, ATK=20, VARY=60, BEND=50, WATR=70)
 
 
-def same(params, note, blocks, **kw):
+def same(params, note, blocks, least=1e-3, **kw):
     a, b, first, d = B.compare(params, note, blocks, **kw)
-    assert np.isfinite(b).all() and np.abs(b).max() > 1e-3
+    assert np.isfinite(b).all() and np.abs(b).max() > least
     assert first is None, (first, a[first - 1:first + 3], b[first - 1:first + 3])
     return d
 
@@ -41,8 +41,33 @@ def test_each_control_alone(name):
 def test_random_panels(seed):
     r = random.Random(seed)
     q = {c: r.choice([0, 127, r.randrange(128)]) for c in L.CONTROLS if c not in L.CHOICES}
-    q.update(FDBK=0, LEV=100, TUNE=64, EXCT=r.randrange(3), BODY=r.choice([Y(b) for b in BODIES]), MATL=r.randrange(len(L.MATERIALS)))
+    q.update(FDBK=0, LEV=100, TUNE=64, EXCT=r.randrange(3), BODY=r.randrange(5), MATL=r.randrange(len(L.MATERIALS)))
     same(q, r.uniform(30, 90), 12, seed=seed + 1, off=8)
+
+
+@pytest.mark.parametrize("body", BODIES)
+@pytest.mark.parametrize("exct", ["BOW", "BLOW"])
+def test_driven(body, exct):
+    d = same(dict(EXCT=E(exct), BODY=Y(body), AIR=50, COUP=50, DUST=30, REL=30), 50.0, 30, off=24)
+    print(f"{body} {exct}: strike set-up {d.strike_cost}, worst block {max(d.costs)} instructions")
+
+
+@pytest.mark.parametrize("body", BODIES)
+def test_feedback(body):
+    d = same(dict(EXCT=E("PLUCK"), BODY=Y(body), FDBK=100, COUP=60, WATR=40), 48.0, 24)
+    print(f"{body} FDBK: worst block {max(d.costs)} instructions")
+
+
+@pytest.mark.parametrize("seed", range(20, 32))
+def test_random_fed_panels(seed):
+    r = random.Random(seed)
+    q = {c: r.choice([0, 127, r.randrange(128)]) for c in L.CONTROLS if c not in L.CHOICES}
+    q.update(LEV=100, TUNE=64, EXCT=r.randrange(6), BODY=seed % 6, MATL=r.randrange(len(L.MATERIALS)))
+    same(q, r.uniform(26, 96), 14, least=-1.0, seed=seed + 1, off=11)
+
+
+def test_dust_alone():
+    same(dict(EXCT=E("DUST"), BODY=Y("MODAL"), DUST=127), 60.0, 40)
 
 
 @pytest.mark.parametrize("sprd", [0, 60, 127])
@@ -63,11 +88,13 @@ def test_a_bad_mode_count_cannot_lock_the_dsp():
         assert d.costs[-1] < 30_000
 
 
-def test_a_bad_line_word_cannot_lock_the_dsp_or_write_outside_the_line():
+@pytest.mark.parametrize("exct", ["PLUCK", "BOW"])
+def test_a_bad_line_word_cannot_lock_the_dsp_or_write_outside_the_line(exct):
     from dnfw.fascia2 import live as LV
+    assert {"gi", "gn", "hi", "hn"} <= set(__import__("dnfw.fascia2.program", fromlist=["x"]).STATE)
     for word in ("gn", "gi", "hn", "hi"):
         for bad in (0x7FC00000, 0xFFFFFFFF, 0, 0x80000000, 5000):
-            d = B.Dsp(dict(EXCT=E("PLUCK"), BODY=Y("STRING"), COUP=90), 50.0)
+            d = B.Dsp(dict(EXCT=E(exct), BODY=Y("STRING"), COUP=90), 50.0)
             wrote, put = [], d.mem.put
             d.block()
             d.mem.put(d.L.C[word], bad)

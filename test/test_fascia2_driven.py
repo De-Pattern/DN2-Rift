@@ -42,3 +42,37 @@ def test_that_check_sees_a_latch(monkeypatch):
     monkeypatch.setattr(M, "FB_R", 1.0)   # the feedback with its DC, as the first design
     q = dict(EXCT=0, BODY=M.BODIES.index("COUPLED"), FDBK=110, COUP=90, DEC=110)
     assert measure(M.Voice(q, 52, 1.0).render(0.45), 52)["steady"] > 0.5
+
+
+class Upright(L.Voice):
+    """the tube's feedback as it was, its sign not turned"""
+
+    def _excite(self):
+        now, self.fbh = self.fbh, -self.fbh
+        x = super()._excite()
+        self.fbh = now
+        return x
+
+
+def fed_back_tube(cls, fdbk):
+    """(how well it repeats at the note's period, the fundamental beside the strongest partial)"""
+    y = np.asarray(cls(dict(EXCT=0, BODY=M.BODIES.index("TUBE"), FDBK=fdbk, DEC=70, HARD=90), 60.0, 0.8).render(1.0), float)
+    m = measure(y, 60.0)
+    s = np.abs(np.fft.rfft(y[-24000:] * np.hanning(24000)))
+    f0 = int(round(M.note_hz(60.0) / 2.0))
+    return m["periodic"], s[f0 - 5:f0 + 6].max() / s.max()
+
+
+@pytest.mark.parametrize("cls", [M.Voice, L.Voice])
+@pytest.mark.parametrize("fdbk", [30, 110])
+def test_a_tube_feeds_back_at_its_note(cls, fdbk):
+    """upright, it whistled at 23.7 kHz (note 60) or sat an octave up: a tube's line turns the sign. (The third harmonic
+    may lead for a while: the note is the period, with a real fundamental)"""
+    periodic, fundamental = fed_back_tube(cls, fdbk)
+    assert periodic > 0.95 and fundamental > 0.3, (periodic, fundamental)
+
+
+@pytest.mark.parametrize("fdbk", [30, 110])
+def test_that_check_sees_the_upright_feedback(fdbk):
+    periodic, fundamental = fed_back_tube(Upright, fdbk)
+    assert periodic < 0.95 or fundamental < 0.1, (periodic, fundamental)
