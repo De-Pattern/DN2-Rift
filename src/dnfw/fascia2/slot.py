@@ -21,7 +21,7 @@ from . import model as M
 from . import program as P
 
 # the guard's least time for a note-on, by its patch (strike_floor): each sum is over the strike measured in the walk (rprof
-# NOHOOK, 2026-12-21) x 1.15: MODAL 21,239, COUPLED 26,417, MODAL bowed 27,121, COUPLED with every colour and FDBK 40,924. One floor
+# NOHOOK, 2026-12-21) x 1.15: MODAL 21,239, COUPLED 26,417, MODAL bowed 27,121, COUPLED with every colour and FDBK 42,535. One floor
 # for all (48,000) refused a vibraphone that costs 16,000 on every note of a crowded frame (the runner's fretrig)
 FLOOR_BODY, FLOOR_COUPLED, FLOOR_FED, FLOOR_COLOUR = 24_500, 6_000, 9_000, 11_500
 FLOOR = FLOOR_BODY + FLOOR_COUPLED + FLOOR_FED + FLOOR_COLOUR      # the most of it

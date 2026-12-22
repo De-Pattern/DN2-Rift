@@ -9862,26 +9862,29 @@ def step_gfloor(init, sound, machines) -> dict:
     # (v0.58: under BUDGET_STRIKE a strike is tested halfway between LIMIT and HARD: the room is set on both, as (b)'s
     # control does for a sounding voice; with HARD left at P - P/4 the strike fitted under the halfway line)
     hs = bool(G.BUDGET and G.BUDGET_STRIKE)
-    a_loose = run(1, 80_000, 4, 4, 5, hard=hs)
-    a_safe = run(0, 80_000, 4, 4, 5, hard=hs)
-    a_room = run(1, 140_000, 4, 4, 5, hard=hs)
-    a_on = run(1, 80_000, 4, 4, 14, hard=hs)
+    SHORT, ROOM, HELD = 80_000, 140_000, 18_000
+    if not FSM.FASCIA_V1:                        # FASCIA 2's plain note: its floor 24,500, 18,400 if LOOSE eased it; about 8,000 held
+        SHORT, ROOM, HELD = 22_500, 45_000, 7_000
+    a_loose = run(1, SHORT, 4, 4, 5, hard=hs)
+    a_safe = run(0, SHORT, 4, 4, 5, hard=hs)
+    a_room = run(1, ROOM, 4, 4, 5, hard=hs)
+    a_on = run(1, SHORT, 4, 4, 14, hard=hs)
     # (b) OFF: a strike at block 4 with 18,000 of room; a voice struck at block 2 and sounding, 18,000 at block 8
     # (2026-12-17, the auditor's F84: with OFF asking min(SAFE's, floor - P/8), the strike's room is the halfway line's
     # unless HARD is poked beside LIMIT, as (a) and (b)'s control already do)
-    b_strike = run(2, 18_000, 4, 4, 5, hard=hs if G.F84_OFF_MIN else False)
-    b_sound = run(2, 18_000, 8, 2, 9)
-    b_safe = run(0, 18_000, 8, 2, 9, hard=G.BUDGET)   # (BUDGET: with HARD as low as LIMIT, as v0.56's test)
+    b_strike = run(2, HELD, 4, 4, 5, hard=hs if G.F84_OFF_MIN else False)
+    b_sound = run(2, HELD, 8, 2, 9)
+    b_safe = run(0, HELD, 8, 2, 9, hard=G.BUDGET)   # (BUDGET: with HARD as low as LIMIT, as v0.56's test)
     allr = (a_loose, a_safe, a_room, a_on, b_strike, b_sound, b_safe)
     ok_runs = all(x["ok"] for x in allr)
     checks = {
         "every run returns every block": ok_runs,
-        "(a) LOOSE, 80,000 of room: the struck FASCIA note left out and kept": ok_runs
+        f"(a) LOOSE, {SHORT:,} of room: the struck FASCIA note left out and kept": ok_runs
             and a_loose["skips"] == 1 and a_loose["kept"] == 1,
         "(a) SAFE decides the same (LOOSE eases no floor)": ok_runs and a_safe["skips"] == 1 and a_safe["kept"] == 1,
-        "(a) the control: 140,000 of room plays it": ok_runs and a_room["skips"] == 0,
+        f"(a) the control: {ROOM:,} of room plays it": ok_runs and a_room["skips"] == 0,
         "(a) the kept note sounds on the blocks after": ok_runs and any(v > 1e-6 for v in a_on["sound"][6:]),
-        "(b) OFF, 18,000 of room: a FASCIA strike left out and kept": ok_runs
+        f"(b) OFF, {HELD:,} of room: a FASCIA strike left out and kept": ok_runs
             and b_strike["skips"] == 1 and b_strike["kept"] == 1,
         "(b) OFF, the same room: a sounding FASCIA voice plays": ok_runs and b_sound["skips"] == 0,
         "(b) the control: SAFE leaves that sounding voice out": ok_runs and b_safe["skips"] == 1,

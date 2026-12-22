@@ -121,8 +121,8 @@ def test_light_by_the_last_frames_spare_time(mark0, spare, light):
 
 # (the walk's strikes, rprof NOHOOK, 2026-12-21; the colours: every one up, with FDBK 60)
 MEASURED = {("BAR", ""): 17_996, ("MODAL", ""): 21_239, ("COUPLED", ""): 26_417, ("BAR", "BOW"): 22_622, ("MODAL", "BOW"): 27_121,
-            ("COUPLED", "BOW"): 34_041, ("STRING", "BOW"): 15_283, ("BAR", "COLOURS"): 32_696, ("MODAL", "COLOURS"): 34_228,
-            ("COUPLED", "COLOURS"): 40_924, ("TINE", "COLOURS"): 26_631, ("STRING", "COLOURS"): 26_882, ("TUBE", "COLOURS"): 24_170}
+            ("COUPLED", "BOW"): 34_041, ("STRING", "BOW"): 15_283, ("BAR", "COLOURS"): 34_492, ("MODAL", "COLOURS"): 36_108,
+            ("COUPLED", "COLOURS"): 42_535, ("TINE", "COLOURS"): 26_631, ("STRING", "COLOURS"): 26_882, ("TUBE", "COLOURS"): 24_170}
 ALL_UP = dict(FDBK=60, BUZZ=60, CLIK=70, TREM=50, FOLD=40, LPG=60, WATR=70, BEND=50, DUST=40)
 
 
