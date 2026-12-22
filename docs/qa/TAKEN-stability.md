@@ -473,3 +473,20 @@ and its estimate against its cost (lsoak now prints each block past the line), t
 | Q1 / section 4 (a real fade only when the clock has room) | **taken into stage 2's design** (budget.md) | moves no note and no block over the line in the replay; build with stage 2's admission; the auditor attacks it in report 45's scene |
 | Q3 (FLEX-lag silent with the boot wait) | **answered: the scene's shortcut, measured** | the scene picks FLEX by calling `smp_machine_commit` directly, not through MACHINE SEL's page. The ColdFire's sound after the commit is byte for byte the same whichever comes first (1,163 bytes dumped). What differs is the frame's per-voice parameter words: committed before the link's boot, the boot's full send carries FLEX's (PLAY 0x7f00, LEN 0x7800) and all five links pass (the same scene with the wait moved after the commit: lag -1.0 ms); committed after it, the voices keep the snapshot's synth words (0x03b3/0x3f80, 0x037f/0x3c00), so the voice plays backward from mid-take at LEN ~half and the take is not heard. `smp_dir_ok` set or not changes nothing. Not yet shown: that MACHINE SEL's own page path resends the voices' words after the boot (on units FLEX plays after a pick; a coupled UI-pick FLEX scene would prove it). A lead for the open bug "a sample after track CLEAR + reload does not trigger for a while": a sound change that skips that resend |
 | section 5, the pool's identity words from the tree, not the image | noted | F104.1's gap stays open: no step asks a DSP booted from the file itself |
+
+## Reports 48 to 59: the nine findings without a decision (2026-12-22, 09:45 ET)
+
+| item | decision | what and where |
+|---|---|---|
+| F100 (a step before a retriggered note, after left-out blocks) | **taken**, 0.62-t12 | trial U (`GAP_OLD`), its code room is there now; its runner steps and OFF and LOOSE first |
+| F101 (STRATA's and CONTOUR's waiting note is not a struck note) | **taken**, 0.62-t12 | one rule in the walk for every machine whose strike follows a fade: a slot whose `pending` word is set counts as struck (its floor, no rest hold). SILT 2 and FASCIA 2 wait the same way |
+| F109 (a strike may steal a voice admitted in the same block) | **taken into stage 2's design** | a voice let in on this block is never a victim |
+| F110 (a step's strikes priced together) | **taken into stage 2's design**, its (B) | a refused trig waits up to 4 blocks; (A) comes nearer by itself: strikes are now 15,000 to 31,000 (FASCIA 2), 21,000 to 46,000 (STRATA) |
+| F111 (the held table priced at rates not reached) | **answered by measures** | rprof in the walk, cycles with the idle walk in them, held: struck BAR 9,604; bowed STRING 16,138, BAR 17,437, MODAL 19,433, COUPLED 23,639. x 1.28 on the unit |
+| F112 (the lines) | **closed** | a line reads 0 until written once round, whoever wrote it last (the mask is reset at the strike): a machine change and a wiped voice are the same case |
+| F113 (no bound on the level) | **taken, done** in 0.62-t11 | FDBK's push falls as the body gets loud (Q1: the drive first), and every note has a soft ceiling behind it (`model.CEIL`), exactly 1 below it. Your corner sweep now: 324 cells, at most 1.38; random0: 300, at most 3.03; none near 64 |
+| F114 (no gate scene past +-24 semitones or an odd fine byte) | **taken, done** in 0.62-t11 | `test/test_tune_range.py`: CONTOUR, SPALL, STRATA, JUNCTION, bit for bit, six cells each |
+| F115 (a FASCIA 2 strike's price) | (1) **done** in 0.62-t11: the floor by body, exciter and colours (`fascia2.slot.strike_floor`), 25,000 to 44,000; (2) **taken** with F101 | the strike after a fade asked as a strike |
+
+Q2: the owner's 12,000 held is for the machine's ordinary sounds; a driven or fully coloured panel is reported beside it, not held to it. Q3: read as you
+read it: the lines stay, the next strike resets `lap`.

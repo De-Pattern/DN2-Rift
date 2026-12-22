@@ -33,6 +33,18 @@ COUP_K, COUP_X = 0.7, 0.7
 # and none at FB_TOP: a squeal comes up in some 20 ms and stays there. A steady push of 0.08 rang a long body to 114 times full
 # scale (2026-12-21; CHAR's limit, 20 by default, hid it)
 FB_MODES, FB_LINE, FB_TOP = 0.005, 0.05, 0.8
+# a note's ceiling (2026-12-22): a bow's level follows its speed, the material and the note, to 6 times full scale (MODAL, CHAR 0), and FDBK, or DUST into a
+# high STRING with COUP (91), went further; past 64 the walk's sanitizer ends the voice. Every body but a struck TINE (its pickup is bounded).
+# Its peak (CEIL_FALL a block) over CEIL is folded under CEIL + 1 / CEIL_K, the gain eased CEIL_EASE of the way a block. Under CEIL: untouched
+CEIL, CEIL_K, CEIL_FALL, CEIL_EASE = 1.0, 1.6, 0.985, 0.15      # (before LEV, which halves it)
+CEIL_SNAP = 2.0                                       # a held peak past this: the gain falls at once
+
+
+def ceiling(lv: float) -> float:
+    d = lv - CEIL
+    return (CEIL + d / (1.0 + CEIL_K * d)) / lv if d > 0 else 1.0
+
+
 FB_R = math.exp(-2.0 * math.pi * 30.0 / 48000.0)
 BOW_MODAL = True                                      # False: every body by its output's difference
 VEL_K = 40.0                                          # (FASCIA 1's scale of the modes' velocity)
@@ -319,7 +331,8 @@ class Voice:
     def _fb_gain(self) -> float:
         b, e = self.body, self.exct
         io = DRIVEN_OUT[b] if e == "BOW" else DRIVEN_OUT_BLOW[b] if e == "BLOW" else IN_GAIN[b][1 if e == "PLUCK" else 0]
-        self.fb_out = self.fb_lv = 0.0
+        self.fb_out = self.fb_lv = self.lvh = 0.0
+        self.og = DRIVEN_OUT[b] if e == "BOW" else DRIVEN_OUT_BLOW[b] if e == "BLOW" else 1.0
         self.in_gain = IN_GAIN[b][1 if e == "PLUCK" else 0]
         if self.guide is not None and e in ("MALLET", "HAMMER"):
             self.in_gain *= min(1.0, math.sqrt(self.contact / LINE_CONTACT))
@@ -417,6 +430,11 @@ class Voice:
         if self.t % BLOCK == 0:
             om = DRIVEN_OUT[self.body] if self.exct == "BOW" else DRIVEN_OUT_BLOW[self.body] if self.exct == "BLOW" else 1.0
             self.fb_out = self.fb_g * k["FDBK"] * max(0.0, 1.0 - self.fb_lv * om / FB_TOP)
+            self.lvh = max(self.fb_lv * om, self.lvh * CEIL_FALL)
+            tg = om * ceiling(self.lvh) if self.exct in ("BOW", "BLOW") or self.body != "TINE" else 1.0
+            if self.lvh > CEIL_SNAP:
+                self.og = min(self.og, tg)
+            self.og_d = (tg - self.og) * CEIL_EASE / BLOCK
             self.fb_lv = 0.0
             self._retune_block()
         if self.t >= self.gate and not self.released:
@@ -442,10 +460,8 @@ class Voice:
         self.fb2 = self.fb
         self.fb = y
         self.fb_lv = max(self.fb_lv, abs(y))
-        if self.exct == "BOW":
-            y *= DRIVEN_OUT[self.body]
-        elif self.exct == "BLOW":
-            y *= DRIVEN_OUT_BLOW[self.body]
+        y *= self.og
+        self.og += self.og_d
         if self.exct in ("BOW", "BLOW") or self.body == "TINE":      # (a pickup passes no steady level either) a driven body carries the drive's DC: a 10 Hz high-pass
             self.dc_y = y - self.dc_x + DC_R * self.dc_y
             self.dc_x = y

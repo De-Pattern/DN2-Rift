@@ -104,3 +104,20 @@ def test_a_tube_feeds_back_at_its_note(cls, fdbk):
 def test_that_check_sees_the_upright_feedback(fdbk):
     periodic, fundamental = fed_back_tube(Upright, fdbk)
     assert periodic < 0.95 or fundamental < 0.1, (periodic, fundamental)
+
+
+@pytest.mark.parametrize("body", M.BODIES)
+def test_a_hard_bow_stays_near_full_scale(body):
+    """2026-12-22: the bow at full speed, CHAR 0, every material: under 1.25 of full scale (6 before model.CEIL), and still loud"""
+    for matl in (0, 32, 64, 127):
+        for note in (45, 60, 72):
+            y = np.asarray(M.Voice(dict(EXCT=3, BODY=M.BODIES.index(body), CHAR=0, PRES=127, SPED=127, MATL=matl), note, 0.8).render(0.6, gate=1.0), float)
+            assert 0.2 < abs(y[14400:]).max() < 1.25, (matl, note)
+
+
+def test_no_panel_reaches_the_sanitizer():
+    """the auditor's F113 (report 59): a struck high STRING with COUP and DUST went to 91, past the walk's 64, where the voice is wiped"""
+    p = dict(HARD=87, VEL=15, PRES=12, SPED=107, AIR=92, DUST=60, CLIK=127, TUNE=125, GEOM=76, MORPH=24, POS=114, DAMP=106, DEC=112, COUP=116, FDBK=51, BUZZ=50,
+             BEND=46, TREM=32, WATR=6, SPRD=95, VARY=57, FOLD=0, LPG=0, CHAR=0, ATK=60, REL=22, LEV=100, EXCT=1, BODY=2, MATL=0, TUNE_W=31744)
+    v = L.Voice(p, 60, 0.8, seed=7)
+    assert max(float(np.abs(v.block()).max()) for _ in range(900)) < 4.0
