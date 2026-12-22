@@ -455,7 +455,8 @@ class Voice:
         nl = 1.0 + 2.0 * inst + 1.5 * stress
         nli = A.recip(nl) * A.unit
         spa = simp * A.sqrt(8.0 * pwi) if simp else 0.0
-        out = []
+        # ---- the samples, a stage at a time over the block (the DSP keeps a stage's state in registers; the draws are in this order) ----
+        Y, X, Z = [0.0] * SUB, [0.0] * SUB, [0.0] * SUB         # the sound, the excitation the players share, the noise
         for i in range(SUB):
             nz = rng.bi()
             pv = 0.0
@@ -551,33 +552,43 @@ class Voice:
                 e = min(1.0, 2.5 * abs(y if mat == SKIN else L.a))
                 self.E += (e - self.E) * (0.01 if e > self.E else 0.0006)
                 self.Es += (self.E - self.Es) * (0.00015 + 0.0006 * (1.0 - mass))
-            if np_:
-                acc = 0.0
-                for j in range(np_):
-                    Q = self.pl[j]
+            Y[i], X[i], Z[i] = y, ex, nz
+        if np_:
+            S = [0.0] * SUB
+            for j in range(np_):
+                Q = self.pl[j]
+                for i in range(SUB):
                     v = Q.read()
                     if mode == 0:
-                        x = 0.03 * y * (0.4 + 1.2 * cohe)   # a strand the primary rings
+                        x = 0.03 * Y[i] * (0.4 + 1.2 * cohe)   # a strand the primary rings
                     elif mat in (FIBER, SILT):
                         Q.bow += (tgo * fac[j] - Q.bow) * att
                         dv = Q.bow - v
                         q = friction(A, dv, slope, offset)
-                        x = (dv * q + 0.05 * nz * scr * (1.0 - q)) * (1.0 if sticky else min(1.0, 60.0 * abs(Q.bow)))
+                        x = (dv * q + 0.05 * Z[i] * scr * (1.0 - q)) * (1.0 if sticky else min(1.0, 60.0 * abs(Q.bow)))
                     else:
-                        x = 0.3 * ex
+                        x = 0.3 * X[i]
                     if simp:
                         Q.cnt += 1
                         if 0 < Q.cnt < pw:
                             x += spa * A.sint(Q.cnt * pwi * 0.5)
                     Q.write(v + x)
-                    acc += Q.a
-                y = y + 0.6 * k["VOICES"] * acc if mode == 0 else y * (0.55 if mode < 3 else 0.8) + pnorm * acc
-            if swarm:
-                if rng.u() < rate * (8.0 * ab + 0.15):
+                    S[i] += Q.a
+            dry, wet = (1.0, 0.6 * k["VOICES"]) if mode == 0 else (0.55 if mode < 3 else 0.8, pnorm)
+            for i in range(SUB):
+                Y[i] = dry * Y[i] + wet * S[i]
+        if swarm:                                           # (its density follows the bow a block at a time)
+            near = rate * (8.0 * abs(L.bow) + 0.15)
+            for i in range(SUB):
+                if rng.u() < near:
                     self.cloud = min(1.5, self.cloud + 0.5 * (0.3 + cohe))
                 self.cloud *= 0.9995 - 0.002 * (1.0 - cohe)
-                self.chp += (nz - self.chp) * (0.05 + 0.4 * part)
-                y += cl * self.chp * self.cloud
+                self.chp += (Z[i] - self.chp) * (0.05 + 0.4 * part)
+                Y[i] += cl * self.chp * self.cloud
+        ek = [min(1.0, 4.0 * abs(x)) for x in X]
+        out = []
+        for i in range(SUB):
+            y = Y[i]
             self.dy = y - self.dx + DC_R * self.dy           # a steady rub is an offset, not a sound (SILT 1 let it through)
             self.dx = y
             y = self.dy
@@ -593,7 +604,7 @@ class Voice:
             v2 = self.f2 + fg * v1
             self.f1, self.f2 = 2.0 * v1 - self.f1, 2.0 * v2 - self.f2
             y = y * (1.0 - 0.6 * k["FORM"]) + 1.8 * k["FORM"] * v1
-            e = min(1.0, 4.0 * abs(ex))
+            e = ek[i]
             self.env += (e - self.env) * (0.02 if e > self.env else 0.0015)
             self.amp += (1.0 - self.amp) * 0.01 if self.gate else -self.amp * REL
             y = A.soft(0.6 * own * y) * self.amp
