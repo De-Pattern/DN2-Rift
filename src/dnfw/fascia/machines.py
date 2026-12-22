@@ -197,6 +197,18 @@ def default_words() -> dict[str, int]:
     return {c: word_of(c, DEFAULTS[c]) for c in CONTROLS}
 
 
+# every record a machine of FASCIA's kind rides (their SLOTS are taken from this table): fmt.c saves stock's formatter of
+# each and puts it back at a machine change. 2026-12-21: until then it walked FASCIA's own records, so with TUNE moved to
+# 238 nothing put 245's back (WaveTone's LEV2 kept the text of the machine before it)
+SHARED_RECORDS = tuple(sorted({r for r, _s, _l, _t in SLOTS.values()}))
+
+
+def shared_header() -> list[str]:
+    return [f"#define FSC_SHARED_N {len(SHARED_RECORDS)}",
+            f"#define FSC_SHARED_TUNE {SHARED_RECORDS.index(TUNE_REC)}",
+            f"static const unsigned short fsc_shared[FSC_SHARED_N] = {{{', '.join(map(str, SHARED_RECORDS))}}};"]
+
+
 def c_header() -> str:
     """the tables csrc/ reads (wr_gen.h): the pages, the records, their ranges, choices,
     names and defaults, in page order"""
@@ -233,6 +245,7 @@ def c_header() -> str:
         f"static const char fsc_label[FSC_N][6] = {{{', '.join(q + c + q for c in CONTROLS)}}};",
         f"static const unsigned short fsc_default[FSC_N] = {{{arr(dw[c] for c in CONTROLS)}}};",
         f"#define FSC_NOLFO_N {len(NO_LFO)}",
+        *shared_header(),
         f"static const unsigned short fsc_nolfo[FSC_NOLFO_N] = {{{arr(SLOTS[c][0] for c in NO_LFO)}}};",
         "",
     ])

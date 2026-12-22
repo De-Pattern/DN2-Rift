@@ -859,7 +859,8 @@ static void (*const fsc_fns[])(int, char *) = {
     fsc_f12, fsc_f13, fsc_f14, fsc_f15, fsc_f16, fsc_f17, fsc_f18, fsc_f19, fsc_f20, fsc_f21, fsc_f22, fsc_f23,
     fsc_f24, fsc_f25, fsc_f26, fsc_f27, fsc_f28, fsc_f29, fsc_f30, fsc_f31};
 _Static_assert(sizeof fsc_fns / sizeof fsc_fns[0] == FSC_N, "one formatter a FASCIA control");
-static void *fsc_stock_fmt[FSC_N] __attribute__((section(".data")));
+/* stock's formatters of every record our machines share (fascia.machines.SHARED_RECORDS), not only FASCIA's own */
+static void *fsc_stock_fmt[FSC_SHARED_N] __attribute__((section(".data")));
 
 /* the records whose text is ours on a sample machine's track; 239, SLCE's and LEN's
  * records only on GRID's (ONESHOT's STRT, LOOP and CFAD are the same records) */
@@ -880,12 +881,12 @@ void smp_formats(int kind)
     if (!fmt_saved) {
         for (int k = 0; k < NFMT; k++)
             stock_fmt[k] = RECORD_FMT(fmt_ids[k]);
-        for (int j = 0; j < FSC_N; j++)         /* v0.45: FASCIA's, before anything is swapped */
-            fsc_stock_fmt[j] = RECORD_FMT(fsc_rid[j]);
+        for (int j = 0; j < FSC_SHARED_N; j++)  /* v0.45: FASCIA's, before anything is swapped */
+            fsc_stock_fmt[j] = RECORD_FMT(fsc_shared[j]);
         fmt_saved = 1;
     }
-    for (int j = 0; j < FSC_N; j++)             /* v0.45: stock's back first (the sample */
-        RECORD_FMT(fsc_rid[j]) = fsc_stock_fmt[j];   /* machines' share five of the records) */
+    for (int j = 0; j < FSC_SHARED_N; j++)      /* v0.45: stock's back first (the sample */
+        RECORD_FMT(fsc_shared[j]) = fsc_stock_fmt[j];   /* machines' share five of the records) */
     int smp = SMP_IDX(kind) >= 0;   /* (v0.26: 10.. the Monomachine's; v0.44: 13 BOUNCE) */
     for (int k = 0; k < NFMT; k++) {
         void *f = stock_fmt[k];
@@ -944,7 +945,7 @@ void smp_formats(int kind)
         for (int j = 0; j < CHR_N; j++)
             RECORD_FMT(chr_rid[j]) = (void *)chr_fns[j];
     if (fsc_rid[FSC_TUNE_J] == STOCK_TUNE_REC)  /* 2026-12-21: TUNE on stock's record: its text stock's on every */
-        RECORD_FMT(STOCK_TUNE_REC) = fsc_stock_fmt[FSC_TUNE_J];   /* machine (saved before any swap, above) */
+        RECORD_FMT(STOCK_TUNE_REC) = fsc_stock_fmt[FSC_SHARED_TUNE];   /* machine (saved before any swap, above) */
 }
 
 /* v0.48 (a tester, the owner: "exact dt2"): STRT, LEN and LOOP as the DT2's own controls.
