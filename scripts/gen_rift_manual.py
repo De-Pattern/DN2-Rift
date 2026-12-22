@@ -235,6 +235,26 @@ SILT = {
     "QUAL": "Quality: ECO, NORMAL, DEEP (2, 4 or 8 filaments). DEEP costs the most DSP time; use it on one or two tracks.",
 }
 
+# SILT 2 (0.62-t12; silt.machines.SILT_V1 False): what each control does on it, read off silt2/model.py
+if not importlib.import_module("dnfw.silt.machines").SILT_V1:
+    SILT.update({
+        "PART": "Partials: stiffness. FIBER: gut to wire (above 42 stiffer). SILT: how far apart the resonances stand. SKIN: rubber to wood to wire. FLUID: stiffness, and how high the drips' harmonics reach.",
+        "TENS": "Tension. FIBER: brightness of the string. SILT: the resonances' ratios. SKIN: up is brighter and steadier, down bends more with each push. FLUID: surface tension; the lower, the further the pitch sinks as it melts (about a semitone and a half at 0).",
+        "MASS": "Mass: a bigger, lower body. FIBER also gets darker; SILT, SKIN and FLUID ring longer.",
+        "COHE": "Cohesion: about 70 is natural; lower, the players come apart; higher, they lock together. In SOLO, how strongly the strands ring along. On SILT, avalanches; on FLUID, drips falling in runs.",
+        "VISC": "Viscosity: damping. Low rings long and bright, high is short and dull. On FLUID, water to honey: up melts slower and darker.",
+        "GRAIN": "Grain: the length of STACC's and SPICC's strokes and of FRACT's breaking. FIBER: above 55 also coarser grit. SILT: noisier grains, longer avalanches. SKIN: how long it flutters. FLUID: longer drips.",
+        "DENS": "Density: the grain rate on SILT, the drip rate on FLUID; above 32, crackle on FIBER and flutter on SKIN. In MASS and MASS-8, above 32 adds a cloud of particles; in SWARM it sets how thick the cloud is.",
+        "SNAP": "Snap: how hard the attack is. Up: the bow bites sooner and strikes are shorter and brighter; on every material but SKIN the pitch also starts a little high and drops into the note.",
+        "INST": "Instability: feeds STRESS, how near the matter is to failing, and quickens the vibrato.",
+        "SPREAD": "Spread: how far the players, SOLO's strands or SILT's resonances lie from the note. TUNE says which steps they fall on.",
+        "VOICES": "Voices: how many of QUAL's players join in MASS, MASS-8 and SWARM; SOLO's sympathetic strands on FIBER and SKIN; two to four resonances on SILT.",
+        "MORPH": "Morph: tonal to particulate. Struck gestures splinter, bowed ones break into bursts and lose their pitch.",
+        "MODE": "Mode: SOLO (one player; FIBER and SKIN with sympathetic strands), MASS (an ensemble in pitch, up to four players), MASS-8 (the ensemble an octave below), SWARM (the material inside a particle cloud). Outside SOLO, velocity also decides how many players join (about 40 % softest, all at the hardest).",
+        "TUNE": "Tuning of the players and strands: FREE; SCALE, semitones (with SPREAD above about 70); MICRO, quarter tones; HARM, harmonics (SPREAD at 0 keeps them near the note).",
+        "QUAL": "Quality: the most players outside SOLO: ECO 1, NORMAL 2, DEEP 4. In SOLO, DEEP allows a second strand. DEEP costs the most DSP time; use it on one or two tracks.",
+    })
+
 JUNCTION = {
     "TYPE": "Drum type: KICK, SNARE, HAT, CLAP, CYMBAL, TOM. Each is its own small electrical network (nodes joined by junctions that conduct, break down and recover) struck by a pulse of charge. Each type names its own four controls in O1..O4 and its own eight on page 2. TYPE is p-lockable: one track can play a whole kit.",
     "TUNE": "Tune, in semitones (bipolar, 64 the type's own pitch). PITCH on page 4 decides whether the note follows the keyboard too.",
@@ -715,9 +735,10 @@ def build() -> str:
                "<b>1. Choose</b> on page 4 (per trig, p-lockable): what the matter is (MAT), what you do to it (GEST), how many players (MODE), how they are laid out and move (DIST).",
                "<b>2. Shape</b> on pages 1-3: MATTER, CONTACT, STRUCTURE. Each knob is one physical idea that every material reads in its own way (PRESS is always 'how hard').",
                "<b>3. Play:</b> velocity strikes harder and bows faster (and in MASS sets how many players join); the trig's length is how long the gesture is held; LOOP restarts it while held.",
-               "<b>STRESS</b> is a hidden macro, how near the matter is to failing, made from PRESS, ROSIN, INST, ROUGH and SCRAP. FIBER squeals and breaks up, SKIN stiffens and jumps, SILT avalanches, FLUID drips faster. It has a soft ceiling so it stays musical.",
+               "<b>STRESS</b> is a hidden macro, how near the matter is to failing, made from PRESS, ROSIN, INST, ROUGH and SCRAP. FIBER scratches and quivers, SKIN stiffens, SILT avalanches, FLUID drips faster. It has a soft ceiling so it stays musical.",
                "<b>Pairs to explore:</b> PRESS x ROSIN (stable to squeal); PRESS x SPEED (flautando to crushed); SPREAD x DRIFT x COHE (the cluster); SNAP x VISC on SKIN (pluck to thud); VISC x TENS x SPEED on FLUID (water to honey); GLISS x DIST x SHAPE (the glissando family); MODE MASS against MASS-8.",
-               "The start sound is a gently bowed FIBER string, in tune. Page 4 is p-lockable per trig."))
+               "The start sound is a gently bowed FIBER string, in tune. Page 4 is p-lockable per trig.",
+               "<b>Rewritten from scratch in 0.62-t12.</b> A released note now fades over a couple of seconds. A control that does nothing on the material you have chosen shows --. <b>Old SILT tracks</b> open with their knobs where they were and play the same kind of sound, <b>not the same sound</b>. Rubber, melts and drips are louder than they were: turn those tracks down first."))
     s.append(p(f"<span class=\"credit\">Concept: De-Pattern.{nolfo(SM)}</span>"))
     s.append(table(SM, SILT))
 
