@@ -164,7 +164,7 @@ G_N, G_I, G_LAP, G_BRIGHT, G_LOSS, G_AP, G_ST, G_LP, G_APY, G_SY = range(len(GUI
 STATE = ("t", "released", "done", "quiet", "exct", "body", "rng", "nm", "amp", "atk", "rel", "contact", "rebound", "noise_n",
          "c_inc", "c_gain", "n_inv", "n_gain", "pick_k", "pick_lp", "in_gain", "bark", "char_g", "char_n", "out_g", "fold_s",
          "trem_ph", "wander", "dc_x", "dc_y", "peak", "lpg", "vel", "line", "sym", "pn", "pi", "plap", "xend", "driven",
-         "fb", "fb2", "fbh", "g1", "g2", "bvel", "mvel", "bx1", "bx2", "bow_d", "out_mul",
+         "fb", "fb2", "fbh", "fb_g", "fb_lv", "g1", "g2", "bvel", "mvel", "bx1", "bx2", "bow_d", "out_mul",
          "light",                          # read by the strike alone (live.Voice's: fewer modes, one string), kept to be seen
          *[g + x for g in "gh" for x in GUIDE])
 WORK = ("note", "semis", "matl", "f0", "dec_inv", "hard", "damp", "pos", "m", "ta", "tc", "tn", "cnt", "ip1", "mp", "f", "ti",
@@ -208,7 +208,7 @@ def tables_bytes() -> bytes:
     v += [recip_c(F(1.0) + F(0.15) * F(i)) for i in range(NMODES)]
     for b in M.BODIES:
         v += [*LV.IN_GAIN[b], LV.DRIVEN_OUT[b], LV.DRIVEN_OUT_BLOW[b], *[F(x) for x in M.BLOW_P["TUBE" if b == "TUBE" else "REST"]],
-              F(M.BLOW_X[b]), F(-0.08 if b == "TUBE" else 0.08)]
+              F(M.BLOW_X[b]), LV.FB_PUSH[b]]
     v += [F(x / 12.0) for x in INTERVALS]
     assert len(v) == TABLE_WORDS
     return struct.pack(f"<{TABLE_WORDS}I", *[bits(float(x)) for x in v])
@@ -360,6 +360,13 @@ class V2(FP_.Gen):
             self.icmp(i("exct"), "EQ", PLUCK, lambda: p.ldi(0, T_PLUCK, 3), lambda: p.ldi(0, T_STRUCK, 3))
             p.st(C["in_gain"], 0)
         self.icmp(i("driven"), "NE", 0, out, into)
+
+        # FDBK's push (live.Voice: fb_g)
+        self.point(3, L.tables + 4 * TAB["GAIN"], "body", 32)
+        p.ldi(0, T_FB, 3)
+        p.st(C["y"], 0)
+        self.set(c("fb_g"), c("y") * recip(c("in_gain") * c("out_mul")))
+        self.fz(c("fb_lv"))
 
     def sets(self) -> None:
         """the modes of a BAR or MODAL, or COUPLED's two sets"""
@@ -936,11 +943,12 @@ class V2(FP_.Gen):
             self.set(c("x"), c("x") + soft(c("fbh") * c("fb_in")) * c("fb_out"))
         # the block's constants
         self.point(3, L.tables + 4 * TAB["GAIN"], "body", 32)
-        for word, w_ in (("s", T_P0), ("c", T_P1), ("reed", T_REED), ("fb_out", T_FB)):
+        for word, w_ in (("s", T_P0), ("c", T_P1), ("reed", T_REED)):
             p.ldi(0, w_, 3)
             p.st(C[word], 0)
         self.set(c("pb"), c("s") + c("c") * q("PRES"))
-        self.set(c("fb_out"), c("fb_out") * q("FDBK"))
+        self.set(c("fb_out"), (c("fb_g") * q("FDBK")) * mx(k(0.0), k(1.0) - (c("fb_lv") * c("out_mul")) * k(1.0 / M.FB_TOP)))
+        self.fz(c("fb_lv"))
         self.set(c("fb_in"), k(1.0) + k(30.0) * q("FDBK"))
         self.set(c("vv"), k(0.5) + k(0.5) * c("vel"))
         self.set(c("vb"), k(0.2) * q("SPED"))
@@ -1154,6 +1162,7 @@ class V2(FP_.Gen):
             self.icmp(i("nm"), "NE", 0, modal, guide)
             self.set(c("ln"), mn(mx(c("ln"), k(-float(SAT))), k(float(SAT))))
             self.set(c("fb"), c("ln"))
+            self.set(c("fb_lv"), mx(c("fb_lv"), ab(c("ln"))))
             self.icmp(i("driven"), "NE", 0, heard)
             self.at_sample(L.sums, store="ln")
             p.ld(13, C["tt"])
@@ -1205,7 +1214,8 @@ class V2(FP_.Gen):
         c, q = self.c, self.q
         self.set(c("cg"), q("COUP") * c("g1"))
         self.set(c("cg2"), q("COUP") * c("g2"))
-        self.set(c("cx"), q("COUP") * k(M.COUP_X))
+        self.fz(c("cx"))
+        self.icmp(self.i("driven"), "EQ", 0, lambda: self.set(c("cx"), q("COUP") * k(M.COUP_X)))
 
     def pair(self) -> None:
         """a COUPLED with nothing fed back, by the block (live._body): body 1 over xs + cg back, body 2 over cx xs + cg2 y1; then

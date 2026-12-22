@@ -39,7 +39,9 @@ def test_the_feedback_does_not_latch():
 
 
 def test_that_check_sees_a_latch(monkeypatch):
-    monkeypatch.setattr(M, "FB_R", 1.0)   # the feedback with its DC, as the first design
+    monkeypatch.setattr(M, "FB_R", 1.0)   # the feedback with its DC and its steady push of 0.08, as the first design
+    monkeypatch.setattr(M, "FB_MODES", 0.08 * M.IN_GAIN["COUPLED"][0])
+    monkeypatch.setattr(M, "FB_TOP", 1e9)
     q = dict(EXCT=0, BODY=M.BODIES.index("COUPLED"), FDBK=110, COUP=90, DEC=110)
     assert measure(M.Voice(q, 52, 1.0).render(0.45), 52)["steady"] > 0.5
 

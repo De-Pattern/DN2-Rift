@@ -225,6 +225,9 @@ class Guide:
         return out
 
 
+FB_PUSH = {b: F((M.FB_LINE if b in ("STRING", "TUBE") else M.FB_MODES) * (-1.0 if b == "TUBE" else 1.0)) for b in BODIES}
+
+
 class Voice:
     def __init__(self, params: dict, note: float, vel: float = 0.8, light: bool = False, seed: int = 1):
         p = dict(DEFAULTS)
@@ -271,6 +274,9 @@ class Voice:
             IN_GAIN[self.body][1] if self.exct == "PLUCK" else F(1.0)
         self.out_mul = DRIVEN_OUT[self.body] if self.exct == "BOW" else \
             DRIVEN_OUT_BLOW[self.body] if self.exct == "BLOW" else F(1.0)
+        # FDBK's push (model.py FB_TOP): into the body, whatever the exciter's gain in and the driven gain out
+        self.fb_g = FB_PUSH[self.body] * recip(self.in_gain * self.out_mul)
+        self.fb_lv = self.fb_out = F(0.0)
 
     # -- the bodies --------------------------------------------------------------------------------------------------
     def _ratios(self):
@@ -403,7 +409,7 @@ class Voice:
         if k["DUST"] > F(0.0) and not self.released and self.rng.u01() < k["DUST"] * k["DUST"] * F(0.004):
             x = x + v * (F(0.6) + F(0.4) * self.rng.bi())
         if k["FDBK"] > F(0.0):
-            x = x + soft(self.fbh * (F(1.0) + F(30.0) * k["FDBK"])) * (F(-0.08 if self.body == "TUBE" else 0.08) * k["FDBK"])
+            x = x + soft(self.fbh * (F(1.0) + F(30.0) * k["FDBK"])) * self.fb_out
         return x
 
     def _mt(self, m, x):
@@ -425,7 +431,8 @@ class Voice:
             c, j = k["COUP"], self.cj
             self.cj = (j + 1) % BLOCK
             y1 = self._mt(self.modes, x + (c * self.g1) * self.back[j])
-            y2 = self.modes2.tick((c * F(M.COUP_X)) * x + (c * self.g2) * y1)
+            cx = F(0.0) if self.exct in ("BOW", "BLOW") else c * F(M.COUP_X)
+            y2 = self.modes2.tick(cx * x + (c * self.g2) * y1)
             self.back[j] = y2
             return y1 + y2
         if b == "TINE":
@@ -445,12 +452,15 @@ class Voice:
         """a body its exciter hears (BOW, BLOW, FDBK, COUPLED): sample by sample, then the colour over the block"""
         self._retune_block()
         t0, ys = self.t, []
+        self.fb_out = (self.fb_g * self.k["FDBK"]) * max(F(0.0), F(1.0) - (self.fb_lv * self.out_mul) * F(1.0 / M.FB_TOP))
+        self.fb_lv = F(0.0)
         for j in range(BLOCK):
             self.t = t0 + j
             self.fbh = fl(F(M.FB_R) * (self.fbh + self.fb - self.fb2))   # the feedback without its DC
             self.fb2 = self.fb
             y = sat(self._body(self._excite() * self.in_gain))
             self._heard(y)
+            self.fb_lv = max(self.fb_lv, abs(y))
             ys.append(y)
         self.t = t0                                    # (_post counts it on)
         return np.array([self._post(y) for y in ys], F)

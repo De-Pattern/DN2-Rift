@@ -26,8 +26,13 @@ BLOW_X = {"BAR": 0.25, "TINE": 0.15, "STRING": 0.5, "TUBE": 1.0, "MODAL": 0.2, "
 BLOW_P = {"TUBE": (0.12, 0.25), "REST": (0.62, 0.25)}  # the breath's pressure: base, and PRES's share
 BLOW_LP = True                                        # False: the reed hears the raw end
 # COUPLED's exchange: each way's gain is COUP_K COUP over the hearing body's own peak gain, so round the loop it is under 1
-# (COUP_K^2) whatever its phase and the note must die away; body 1 hears body 2 a block late. COUP_X COUP: body 2's share of the strike
+# (COUP_K^2) whatever its phase and the note must die away; body 1 hears body 2 a block late. COUP_X COUP: body 2's share of the strike,
+# none of a bow's or a breath's push: they hear body 1 alone, so nothing held body 2 at its own pitch (140 times full scale, 2026-12-21)
 COUP_K, COUP_X = 0.7, 0.7
+# FDBK's push into a body (its modes, a line), through the exciter's gain; each block it is less the louder the body was in the last,
+# and none at FB_TOP: a squeal comes up in some 20 ms and stays there. A steady push of 0.08 rang a long body to 114 times full
+# scale (2026-12-21; CHAR's limit, 20 by default, hid it)
+FB_MODES, FB_LINE, FB_TOP = 0.005, 0.05, 0.8
 FB_R = math.exp(-2.0 * math.pi * 30.0 / 48000.0)
 BOW_MODAL = True                                      # False: every body by its output's difference
 VEL_K = 40.0                                          # (FASCIA 1's scale of the modes' velocity)
@@ -194,6 +199,7 @@ class Voice:
         # VARY: a per-note scatter of ratios and levels (deterministic by seed)
         self.vary = k["VARY"]
         self._build()
+        self.fb_g = self._fb_gain()
         # exciter state
         hard = k["HARD"] * (0.5 + 0.5 * k["VEL"] * self.vel + 0.5 * (1 - k["VEL"]))
         self.contact = int(RATE * (0.004 * (0.15 / 4.0) ** hard))   # felt 4 ms -> metal 0.15 ms
@@ -300,6 +306,12 @@ class Voice:
                 m.a1 = 2.0 * np.sqrt(m.a2) * np.cos(2 * math.pi * f / RATE)
 
     # -- the exciters -----------------------------------------------------------------------------------------------
+    def _fb_gain(self) -> float:
+        b, e = self.body, self.exct
+        io = DRIVEN_OUT[b] if e == "BOW" else DRIVEN_OUT_BLOW[b] if e == "BLOW" else IN_GAIN[b][1 if e == "PLUCK" else 0]
+        self.fb_out = self.fb_lv = 0.0
+        return (FB_MODES if self.guide is None else FB_LINE) / io * (-1.0 if b == "TUBE" else 1.0)
+
     def _excite(self, body_v: float) -> float:
         k, e, t = self.k, self.exct, self.t
         v = self.vel
@@ -346,7 +358,7 @@ class Voice:
             x += v * self.rng.uniform(0.2, 1.0)
         if k["FDBK"] > 0:                                            # the feedback path: the squeals
             # (a TUBE's line turns the sign: fed back upright it starves its own note, and whistled near 20 kHz)
-            x += math.tanh(self.fbh * (1 + 30 * k["FDBK"])) * 0.08 * k["FDBK"] * (-1.0 if self.body == "TUBE" else 1.0)
+            x += math.tanh(self.fbh * (1 + 30 * k["FDBK"])) * self.fb_out
         return x
 
     # -- the voice --------------------------------------------------------------------------------------------------
@@ -362,7 +374,8 @@ class Voice:
             j = self.cj
             self.cj = (j + 1) % len(self.back)
             y1 = self._mt(self.modes, x + c * self.g1 * self.back[j])
-            y2 = self.modes2.tick(c * COUP_X * x + c * self.g2 * y1)
+            cx = 0.0 if self.exct in ("BOW", "BLOW") else c * COUP_X
+            y2 = self.modes2.tick(cx * x + c * self.g2 * y1)
             self.back[j] = y2
             y = y1 + y2
         elif b == "TINE":
@@ -385,6 +398,9 @@ class Voice:
     def tick(self) -> float:
         k = self.k
         if self.t % BLOCK == 0:
+            om = DRIVEN_OUT[self.body] if self.exct == "BOW" else DRIVEN_OUT_BLOW[self.body] if self.exct == "BLOW" else 1.0
+            self.fb_out = self.fb_g * k["FDBK"] * max(0.0, 1.0 - self.fb_lv * om / FB_TOP)
+            self.fb_lv = 0.0
             self._retune_block()
         if self.t >= self.gate and not self.released:
             self.note_off()
@@ -410,6 +426,7 @@ class Voice:
         self.body_vel = v if self.exct == "BLOW" else math.tanh(v) * 0.5    # (the reed bounds itself)
         self.fb2 = self.fb
         self.fb = y
+        self.fb_lv = max(self.fb_lv, abs(y))
         if self.exct == "BOW":
             y *= DRIVEN_OUT[self.body]
         elif self.exct == "BLOW":

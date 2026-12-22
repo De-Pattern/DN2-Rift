@@ -281,3 +281,17 @@ A bow adds 60 (its exciter) and 16 in the kernel. MODAL's 12 modes: the kernel 1
   it on a unit. It needs first: what stock's interrupts do with PEYEN on (saved, and off for their own code?), and the MODE1 write's latency. It would
   also change the order the modes are summed in, so the model's too.
 
+## Levels: what a soft limit hid (2026-12-21)
+
+CHAR is 20 by default, a soft limit at 0.59. With CHAR at 0 two faults showed (no build had them); the DSP matched the model bit for bit in both:
+
+- **A bowed or blown COUPLED with COUP up: to 140 times full scale.** The push went into body 2 too, which the bow does not feel. Now body 2 hears body 1
+  alone when driven (`cx` 0).
+- **FDBK: 4 to 114 times full scale on every body but TINE.** Its push was a steady 0.08, and a body rings to its own gain times that. Now the push is
+  0.005 into modes and 0.05 into a line, and each block it is less by how loud the body was in the last, none at 0.8 (`fb_g`, `fb_lv`, `fb_out`).
+  At FDBK 127: 0.23 to 1.4.
+- Tests: `test_feedback_squeals_at_a_level` (every body and exciter, heard and bounded), `test_a_driven_coupled_holds_its_level`; both with CHAR at 0.
+  **Judge levels with CHAR at 0.**
+- Open: a bowed MODAL or COUPLED on PLATE, low notes, sits at 1.2 to 1.4 without FDBK; the FASCIA 1 patches' conversion still runs struck STRING and
+  TUBE to 1.8 to 2.1 at the attack.
+

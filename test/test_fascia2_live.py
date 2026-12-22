@@ -54,3 +54,25 @@ def test_body_two_is_heard():
     a, b = (np.concatenate([v.block() for _ in range(100)]).astype(float) for v in (L.Voice(dict(q, COUP=c), 57, 0.9) for c in (0, 90)))
     assert np.sqrt(np.mean((b - a) ** 2)) > 0.25 * np.sqrt(np.mean(a ** 2))
 
+
+@pytest.mark.parametrize("exct,fdbk", (("BOW", 0), ("BLOW", 0), ("BOW", 90), ("HAMMER", 110)))
+@pytest.mark.parametrize("coup,sprd,matl", ((127, 70, 1), (80, 70, 1), (127, 0, 4)))
+def test_a_driven_coupled_holds_its_level(exct, fdbk, coup, sprd, matl):
+    """2026-12-21: a bow's push into body 2 itself, which the bow does not hear, ran it to 140 times full scale. CHAR at 0: its
+    soft limit (20 by default) hid it"""
+    q = dict(EXCT=M.EXCITERS.index(exct), BODY=M.BODIES.index("COUPLED"), COUP=coup, SPRD=sprd, MATL=matl, FDBK=fdbk, DEC=110, CHAR=0)
+    v = L.Voice(q, 45, 0.9)
+    top = max(float(np.abs(v.block()).max()) for _ in range(700))
+    assert 0.05 < top < 2.0, top
+
+
+@pytest.mark.parametrize("dec", (40, 120))
+@pytest.mark.parametrize("exct", ("HAMMER", "PLUCK", "BOW", "BLOW"))
+@pytest.mark.parametrize("body", M.BODIES)
+def test_feedback_squeals_at_a_level(body, exct, dec):
+    """FDBK at full, CHAR at 0: heard to go on, and never far over full scale (it was 4 to 114 times it: 2026-12-21)"""
+    q = dict(EXCT=M.EXCITERS.index(exct), BODY=M.BODIES.index(body), FDBK=127, MATL=1, COUP=60, DEC=dec, CHAR=0)
+    v = L.Voice(q, 45, 0.9)
+    lv = [float(np.abs(v.block()).max()) for _ in range(800)]
+    assert max(lv) < 2.5 and max(lv[-60:]) > 0.1, (max(lv), max(lv[-60:]))
+
