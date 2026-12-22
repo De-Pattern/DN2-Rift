@@ -11824,9 +11824,35 @@ def step_fstress(init, sound, machines) -> dict:
     from dnfw.perc import guard as G
     K, P = 3, 666_667
     sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
-    pats = fsc_audition()
     out = {}
-    for label, name in (("A", "20_snare_wires"), ("B", "29_water_droplet_vibe")):
+    if FSM.FASCIA_V1:
+        pats = fsc_audition()
+        todo = (("A", "20_snare_wires"), ("B", "29_water_droplet_vibe"))
+    else:                                        # 2026-12-21: FASCIA 2's: the default, a bowed string, the heaviest patch
+        from dnfw.fascia2 import bench as B2, machines as F2M
+        pats = {"default": (B2.panel(),), "bowed string": (B2.panel(BODY="STRING", EXCT="BOW", BUZZ=60, LPG=40),),
+                "coupled, every colour": (B2.panel(BODY="COUPLED", EXCT="HAMMER", COUP=60, FDBK=60, BUZZ=60, CLIK=70, TREM=50, FOLD=40,
+                                                   LPG=60, CHAR=50, VARY=60, BEND=50, WATR=70, DUST=40, AIR=40),)}
+        todo = tuple(zip("ABC", pats))
+
+    def stress_frame(tracks, trig):
+        if FSM.FASCIA_V1:
+            return fsc_frame(sound, machines, tracks, trig=trig)
+        from dnfw.fascia import bench as FB
+        f = base_frame(sound, machines, t0=FSM.TYPE, trigger=False)
+        for t, (k, note, vel) in tracks.items():
+            f.header(FR.MACHINE, t, FSM.TYPE)
+            for c, w in B2.words(k).items():
+                f.param(t, F2M.SLOTS[c][1], w)
+            f.header(FR.NOTE, t, FB.note_word(note))
+            f.header(FSP.VEL_OFFSET, t, FB.vel_word(vel))
+        for t in trig:
+            f.trigger(t)
+        return f.to_bytes()
+    only = [x for x in os.environ.get("F2_CASES", "").split(",") if x]          # (parts of the scene, run beside each other)
+    for label, name in todo:
+        if only and label not in only:
+            continue
         b_now = {"b": 0}
 
         def clock(r):
@@ -11845,7 +11871,7 @@ def step_fstress(init, sound, machines) -> dict:
 
         def fb(b, tracks=tracks):
             b_now["b"] = b
-            return fsc_frame(sound, machines, tracks, trig=(b % 16,))
+            return stress_frame(tracks, (b % 16,))
         rr = run_blocks(init, fb, nb, extra_hooks=hooks)
         st = rr.get("state")
         skips = m2.word(st.state, G.SKIPS) if rr["ok"] else None
@@ -11861,7 +11887,7 @@ def step_fstress(init, sound, machines) -> dict:
                 heard += 1
         fin = rr["ok"] and all(math.isfinite(x) for blk in rr["buffers"] for t in range(16) for x in blk[t])
         out[label] = {"ok": rr["ok"], "skips": skips, "our_end_over_P": round(((end - mark0) & 0xFFFFFFFF) / P, 3)
-                      if end is not None else None, "newest_heard": heard / max(tot, 1), "finite": fin,
+                      if end is not None else None, "newest_heard": heard / max(tot, 1), "finite": fin, "halt": rr.get("halt"),
                       "instructions_per_block": rr.get("instructions", 0) // nb}
         print(f"    fstress {label} ({name}): {out[label]}", flush=True)
     checks = {

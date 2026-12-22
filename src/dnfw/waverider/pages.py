@@ -420,6 +420,10 @@ STR_LINE = {"SCAN": "STRC", "SIZE": "SPREAD", "DENS": "DOTS", "MASS": "RAYS", "C
             "SPRD": "SPREAD", "FLOW": "RATE", "SETL": "POS", "SEED": "DOTS", "DRV": "FOLD", "VELS": "LEV"}
 
 
+# 2026-12-21: FASCIA 2's own (fascia2.machines): names ORGAN, SILT and CONTACT use for other things
+FSC2_LINE = {"EXCT": "PULSE", "VEL": "LEV", "PRES": "BOW", "SPED": "RATE", "BODY": "SIZE", "MATL": "RAYS", "SPRD": "SPREAD"}
+
+
 def line_glyph(name: str, own: dict | None = None) -> int:
     if own and name in own:
         return LINE_GLYPHS.index(own[name])
@@ -445,7 +449,7 @@ def line_c() -> str:
     out = "".join(f"#define LG_{g} {i}\n" for i, g in enumerate(LINE_GLYPHS))
     out += f"#define LG_JB0 {len(LINE_GLYPHS)}\n#define LG_JB_N {len(_jg.NAMES)}\n"
     for pre, m in (("fsc", _fsc), ("org", _org), ("slt", _slt), ("lig", _lig), ("dgd", _dgd), ("plt", _plt), ("ctr", _ctr), ("spl", _spl), ("cnt", _cnt), ("chr", _chr), ("str", _str)):
-        own = SPL_LINE if m is _spl else STR_LINE if m is _str else None
+        own = SPL_LINE if m is _spl else STR_LINE if m is _str else FSC2_LINE if m is _fsc and "EXCT" in m.CONTROLS else None
         gl = [jnc_line(c) for c in m.CONTROLS] if m is _dgd else [line_glyph(c, own) for c in m.CONTROLS]
         out += f"static const unsigned char {pre}_lglyph[{len(m.CONTROLS)}] = {{{', '.join(map(str, gl))}}};\n"
     # JUNCTION's: each TYPE's own twelve, the bitmaps and how each moves
