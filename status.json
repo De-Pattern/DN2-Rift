@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-22T18:11:21+00:00",
+ "updated": "2026-12-22T18:13:32+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t10, source 1f4c006).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 19,
    "total": 75,
    "frac": 0.253,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "unit tests: 1352 passed, 13 skipped, 15 warnings in 1159.83s (0:19:19)",
@@ -15,7 +15,7 @@
     "SAMP kept across sample machines (ColdFire): MACHINE SEL from ONESHOT to the next sample machine keeps ",
     "FUNC + turn (ColdFire): FUNC + turn: PERC's first control keeps stock's octave jumps; other controls of"
    ],
-   "log_written": "13:10"
+   "log_written": "13:11"
   }
  ]
 }
