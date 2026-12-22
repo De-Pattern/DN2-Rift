@@ -231,6 +231,40 @@ def elastic(A, L, U, Z, Y, X, rub, skin):
         Y[i], X[i] = L.a, x
 
 
+def steps(h, cnt, n, Z, G):
+    """the noise held N samples at a time: the value held and its count after"""
+    for i in range(SUB):
+        cnt -= 1
+        if cnt <= 0:
+            h, cnt = 1.4 * Z[i], n
+        G[i] = h
+    return h, cnt
+
+
+def strew(rng, P, Z, X, go, ga):
+    """SILT's excitation: the strike, and grains at the chance GO a sample: how many"""
+    n = 0
+    for i in range(SUB):
+        x = 0.08 * P[i]
+        if rng.u() < go:                                    # a grain; COHE lets it set off others
+            x = x + ga * (0.3 + 0.7 * abs(Z[i]))
+            n += 1
+        X[i] = x
+    return n
+
+
+def cloud(A, rng, c, h, Z, Y, near, up, down, k, g):
+    """SWARM's cloud: noise under a level that events push up, added to Y"""
+    c, h = A.flq(c), A.flq(h)
+    for i in range(SUB):
+        if rng.u() < near:
+            c = min(1.5, c + up)
+        c = c * down
+        h = h + (Z[i] - h) * k
+        Y[i] = Y[i] + g * h * c
+    return c, h
+
+
 def mix(Y, X, g, dry=1.0):
     for i in range(SUB):
         Y[i] = Y[i] * dry + X[i] * g
@@ -653,12 +687,8 @@ class Voice:
                 U[at] = U[at] + 0.35 * over * rng.bi()
             G = Z
             if hold > 1:                                    # GRAIN: the scratch in steps
-                G = []
-                for z in Z:
-                    self.hcnt -= 1
-                    if self.hcnt <= 0:
-                        self.hold, self.hcnt = 1.4 * z, hold
-                    G.append(self.hold)
+                G = [0.0] * SUB
+                self.hold, self.hcnt = steps(self.hold, self.hcnt, hold, Z, G)
             string(A, L, U, Z, G, Y, X, tap, tgo, atb, slope, offset, scr * 0.06 * (0.4 + pr), touch, rough)
             if turns:                                       # the bridge passes the string, not the bow's own motion
                 self.h1, self.hx1 = bridge(A, self.h1, self.hx1, hpk, Y)
@@ -669,13 +699,7 @@ class Voice:
             pk = max(max(P), -min(P))
             go = rate * (6.0 * ab + 40.0 * pk * pk + 30.0 * self.aval * (dens + 0.2))
             ga = 0.009 * (0.4 + press) * (1.0 + 2.0 * cohe * self.aval) * A.recip(A.sqrt(1.0 + go * 120.0))
-            grains = 0
-            for i in range(SUB):
-                x = 0.08 * P[i]
-                if rng.u() < go:                            # a grain; COHE lets it set off others
-                    x = x + ga * (0.3 + 0.7 * abs(Z[i]))
-                    grains += 1
-                X[i] = x
+            grains = strew(rng, P, Z, X, go, ga)
             more = cohe * (0.25 + 0.5 * stress) * (0.5 + 0.5 * rosin)
             if not self.gate:                               # let go, a grain sets off half another at most: the avalanche runs out
                 more = min(more, 0.5 * (1.0 - avd) * A.recip(rate * 30.0 * (dens + 0.2) * SUB))
@@ -742,12 +766,8 @@ class Voice:
             mix(Y, S, wet, dry)
         if swarm:                                           # (its density follows the bow a block at a time)
             near = rate * (8.0 * abs(L.bow) + 0.15)
-            for i in range(SUB):
-                if rng.u() < near:
-                    self.cloud = min(1.5, self.cloud + 0.5 * (0.3 + cohe))
-                self.cloud *= 0.9995 - 0.002 * (1.0 - cohe)
-                self.chp += (Z[i] - self.chp) * (0.05 + 0.4 * part)
-                Y[i] += cl * self.chp * self.cloud
+            self.cloud, self.chp = cloud(A, rng, self.cloud, self.chp, Z, Y, near, 0.5 * (0.3 + cohe), 0.9995 - 0.002 * (1.0 - cohe),
+                                         0.05 + 0.4 * part, cl)
         out = output(A, self, Y, X, bc, 0.018 * k["BODY"], fg, fa, 1.0 - 0.6 * k["FORM"], 1.8 * k["FORM"], 0.6 * own)
         if not self.gate and self.lvl < REST:
             self.rest = True

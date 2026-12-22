@@ -222,3 +222,45 @@ def test_the_small_passes_are_the_models():
         h = M.opened(A, a, c, F(0.6), F(0.4), F(0.01), z, q)
         assert got == fb(q) and (p.F(0), p.F(1), p.F(6)) == tuple(map(float, h)), b
     print("small passes, instructions a block:", cost)
+
+
+def test_the_chance_passes_are_the_models():
+    rng = np.random.default_rng(29)
+    A, I1, I2, I3 = V.Dsp, 0x3000, 0x3100, 0x3300
+    fb = lambda xs: [bits(float(v)) for v in xs]
+    cost = {}
+
+    def go(name, kernel, regs, y, x, x2, words=()):
+        mem = Mem()
+        for at, b in ((I1, y), (I2, x), (I2 + 4 * M.SUB, x2), (I3, words)):
+            for j, v in enumerate(b):
+                mem.put(at + 4 * j, bits(float(v)))
+        p = Count("run", mem=mem)
+        for i, at in ((1, I1), (2, I2), (3, I3)):
+            p.iconst(0, at)
+            p.seti(i, 0)
+        for r, v in regs.items():
+            p.iconst(r, v) if isinstance(v, int) else p.fconst(r, float(v))
+        kernel(p)
+        cost[name] = max(p.n, cost.get(name, 0))
+        return p, [mem.get(I1 + 4 * j) for j in range(M.SUB)]
+    grains = events = 0
+    for b in range(80):
+        r = M.Rng(int(rng.integers(1, 1 << 32)), F)
+        y, z = ([F(v) for v in rng.uniform(-1, 1, M.SUB)] for _ in range(2))
+        g, n, cnt = [0.0] * M.SUB, int(rng.integers(2, 60)), int(rng.integers(0, 40))
+        p, got = go("steps", SP.steps, {0: F(0.3), 1: cnt, 2: n}, y, z, ())
+        h, c = M.steps(F(0.3), cnt, n, z, g)
+        assert got == fb(g) and (p.F(0), p.r[1]) == (float(h), c), b
+        chance, x, s = F(rng.uniform(0, 1) ** 3 * 1.3), [0.0] * M.SUB, r.s
+        p, got = go("strew", SP.strew, {0: s, 1: chance, 2: F(0.02)}, y, y, z)
+        k = M.strew(r, y, z, x, chance, F(0.02))
+        assert got == fb(x) and (p.r[0], p.r[6]) == (r.s, k), b
+        s, q, w = r.s, list(y), [chance, F(0.4), F(0.9991), F(0.18), F(0.05)]
+        lv, sl = (F(rng.uniform(0, 1.5)), F(rng.uniform(-1, 1))) if b % 4 else (F(1e-12), F(1e-12))
+        p, got = go("cloud", SP.cloud, {0: s, 1: lv, 2: sl}, y, z, (), w)
+        h = M.cloud(A, r, lv, sl, z, q, *w)
+        assert got == fb(q) and p.r[0] == r.s and (p.F(1), p.F(2)) == tuple(map(float, h)), b
+        grains, events = grains + k, events + (chance > 0.1)
+    assert grains > 100 and events > 10
+    print("chance passes, instructions a block at most:", cost)
