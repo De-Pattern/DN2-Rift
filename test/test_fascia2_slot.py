@@ -121,9 +121,12 @@ def test_light_by_the_last_frames_spare_time(mark0, spare, light):
 
 
 # (the walk's strikes, rprof NOHOOK, 2026-12-21; the colours: every one up, with FDBK 60)
-MEASURED = {("BAR", ""): 17_996, ("MODAL", ""): 21_239, ("COUPLED", ""): 26_417, ("BAR", "BOW"): 22_622, ("MODAL", "BOW"): 27_121,
-            ("COUPLED", "BOW"): 34_041, ("STRING", "BOW"): 15_283, ("BAR", "COLOURS"): 34_492, ("MODAL", "COLOURS"): 36_108,
-            ("COUPLED", "COLOURS"): 42_535, ("TINE", "COLOURS"): 26_631, ("STRING", "COLOURS"): 26_882, ("TUBE", "COLOURS"): 24_170}
+MEASURED = {("STRING", ""): 14_434, ("STRING", "BOW"): 15_102, ("STRING", "COLOURS"): 25_501,
+            ("TUBE", ""): 14_441, ("TUBE", "BOW"): 14_679, ("TUBE", "COLOURS"): 22_789,
+            ("TINE", ""): 14_825, ("TINE", "BOW"): 17_638, ("TINE", "COLOURS"): 24_596,
+            ("BAR", ""): 18_368, ("BAR", "BOW"): 21_352, ("BAR", "COLOURS"): 29_345,
+            ("MODAL", ""): 21_707, ("MODAL", "BOW"): 25_179, ("MODAL", "COLOURS"): 31_363,
+            ("COUPLED", ""): 26_621, ("COUPLED", "BOW"): 30_641, ("COUPLED", "COLOURS"): 37_438}      # (rprof, 2026-12-22, at d34cbb24)
 ALL_UP = dict(FDBK=60, BUZZ=60, CLIK=70, TREM=50, FOLD=40, LPG=60, WATR=70, BEND=50, DUST=40)
 
 

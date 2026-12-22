@@ -9863,7 +9863,7 @@ def step_gfloor(init, sound, machines) -> dict:
     # control does for a sounding voice; with HARD left at P - P/4 the strike fitted under the halfway line)
     hs = bool(G.BUDGET and G.BUDGET_STRIKE)
     SHORT, ROOM, HELD = 80_000, 140_000, 18_000
-    if not FSM.FASCIA_V1:                        # FASCIA 2's plain note: its floor 24,500, 18,400 if LOOSE eased it; about 8,000 held
+    if not FSM.FASCIA_V1:                        # FASCIA 2's plain note: its floor 25,000, 18,750 if LOOSE eased it; about 8,000 held
         SHORT, ROOM, HELD = 22_500, 45_000, 7_000
     a_loose = run(1, SHORT, 4, 4, 5, hard=hs)
     a_safe = run(0, SHORT, 4, 4, 5, hard=hs)
