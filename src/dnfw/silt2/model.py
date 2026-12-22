@@ -472,21 +472,22 @@ class Voice:
         else:
             self.np = int((1, 1, 2)[q] * k["VOICES"] + 0.5) if self.mat in (FIBER, SKIN) else 0
         self.nm = 2 + int(2.0 * k["VOICES"] + 0.5)
-        for j in range(PLAYERS):
-            Q = self.pl[j]
-            u, d, tn = rng.bi(), int(p["DIST"]), int(p["TUNE"])
-            c = (0.5 * u if d == 0 else u if d == 1 else (0.6 + 0.4 * abs(u)) * (-1.0 if j & 1 else 1.0) if d == 2 else abs(u))
+        d, tn = int(p["DIST"]), int(p["TUNE"])
+        for Q in self.pl[:PLAYERS]:
+            u = rng.bi()
+            c = (0.5 * u if d == 0 else u if d == 1 else (0.6 + 0.4 * abs(u)) * Q.sgn if d == 2 else abs(u))
             c *= 5.0 + k["SPREAD"] * 195.0
             if tn == 1 and k["SPREAD"] > 0.55:
                 c = 100.0 * A.floor(c * 0.01 + 0.5)
             elif tn == 2:
                 c = 50.0 * A.floor(c * 0.02 + 0.5)
             elif tn == 3:
-                c = 0.2 * c + HARM[j] * min(1.0, 2.0 * k["SPREAD"])
-            self.md[j].off = c                              # (SILT's modes: the players' detune)
+                c = 0.2 * c + HARM[int(Q.num)] * min(1.0, 2.0 * k["SPREAD"])
             Q.off = c
             Q.late = ((0.002 + 0.035 * k["ROUGH"] + 0.02 * (1.0 - k["COHE"])) * rng.u())
-            Q.u = (2.0 * j * A.recip(A.f(self.np) - 1.0) - 1.0) if self.np > 1 else 0.0
+            Q.u = (2.0 * Q.num * A.recip(A.f(self.np) - 1.0) - 1.0) if self.np > 1 else 0.0
+        for j in range(PLAYERS):
+            self.md[j].off = self.pl[j].off                 # (SILT's modes: the players' detune)
         self.loop_per = self.free_loop()
 
     def free_loop(self):
@@ -696,7 +697,7 @@ class Voice:
             ct += 40.0 * k["VIBR"] * self.vib_env * A.sint(Q.vph) - 30.0 * stress * quiver * Q.sgn
             fj = clip(self.f0 * A.exp2(ct * (1.0 / 1200.0)), 25.0, 12000.0)
             Q.c = clip((0.32 + 0.55 * (1.0 - 0.8 * visc) * (0.55 + 0.45 * tens)) * (1.0 - 0.3 * mass) * A.recip(A.sqrt(damp)), 0.08, 0.95)
-            Q.nap, Q.drain, Q.g = 0, True, (-0.996 if mode == 2 else 0.996)
+            Q.g = -0.996 if mode == 2 else 0.996
             Q.length(clip(A.recip(fj) * FS - (1.0 - Q.c) * A.recip(Q.c), 3.0, PLINE - 4.0))
             a = 1.0 + Q.jit * (1.0 - lock) * (1.0 + 2.0 * loose)
             Q.fac = a * (clip(entry * np_ - Q.num, 0.0, 1.0) if gest == SWELL else 1.0)

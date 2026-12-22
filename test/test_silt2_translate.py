@@ -1,4 +1,5 @@
 """SILT 2's set-up code is model.py's own source (silt2/translate.py): run, it gives live.py's words bit for bit."""
+import functools
 import itertools
 
 import numpy as np
@@ -24,16 +25,22 @@ class Count(Prog):
         super().e(text, note)
 
 
+@functools.lru_cache(None)
+def pool():
+    return TR.share(V.Voice(M.panel(), 52, 0.9))
+
+
 def words(v):
-    W, rec = TR.Words(AT, END, SIN, RETS), TR.record(v.pl[0])
-    base = W.word("players")
-    W.reserve(TR.stride(rec) * M.PLAYERS)
-    return W, rec, base
+    W = TR.Words(AT, END, SIN, RETS, pool())
+    return W, TR.record(v.pl[0]), W.players
 
 
-def whole(p, W, v):
+def whole(p, W, v, note=False):
     t = TR.T(TR.Gen(p, W), W, v)
-    t.inline(None, t.method(v, "block"), [TR.Obj(v, "self.")])
+    if note:
+        TR.start(t, v, t.at("note"), t.at("vel"))
+    else:
+        t.inline(None, t.method(v, "block"), [TR.Obj(v, "self.")])
     if not p.run:
         t.g.emit_rts()
 
@@ -95,31 +102,49 @@ def test_the_voice_is_the_models(kw):
     mem = Mem()
     v = V.Voice(M.panel(**kw), 52, 0.9)
     W, rec, base = words(v)
+    for note in (True, False):
+        whole(Prog("emit"), W, v, note)                     # (made once first: it places every word and table)
+    top = W.at
+    tables = {a: w for a, w in W.table_words()}
+    knobs = {a for n, a in W.C.items() if n.startswith(("self.k.", "self.p."))}
+
+    def spoil(first):                                       # what a voice does not keep, and at its start all but its knobs, is anything
+        for a in range(first, top, 4):
+            if a not in tables and a not in knobs:
+                mem.put(a, 0x7FC00000 | a)
+    spoil(W.state)
+    for a, w in tables.items():
+        mem.put(a, w)
     for j, x in enumerate(L1.SIN_T):
         mem.put(SIN + 4 * j, bits(float(x)))
-    put(mem, W, v, "self")
+    put(mem, W, v.k, "self.k")
+    put(mem, W, v.p, "self.p")
+    put(mem, W, F(v.bpm), "self.bpm")
+    mem.put(W.word("self.rng.s"), 0x2545F491)
+    mem.put(W.word("note"), bits(52.0))
+    mem.put(W.word("vel"), bits(0.9))
+    p = Count("run", mem=mem)
+    whole(p, W, v, True)
+    struck = p.n
+    mem.put(W.word("self.bpm"), bits(120.0))
     lines = [(v.line, W.line, LINES)] + [(q, base + 4 * TR.stride(rec) * j, LINES + 0x4000 * (j + 1)) for j, q in enumerate(v.pl)]
     for q, at, buf in lines:                                # where each line lies
         mem.put(at + 4 * SP.Q_["n"], q.n)
         mem.put(at + 4 * SP.Q_["base"], buf)
         for i in range(-1, q.n):
             mem.put(buf + 4 * i, 0)
-    for j, q in enumerate(v.pl):
-        for n, o in rec.items():
-            x = field(q, n)
-            mem.put(base + 4 * (j * TR.stride(rec) + o), int(x) if isinstance(x, int) else bits(float(x)))
-    for a in range(7 * M.SUB):
-        mem.put(W.blocks + 4 * a, 0)
-    whole(Prog("emit"), W, v)                               # (made once first: it places every table)
-    for a, w in W.table_words():
-        mem.put(a, w)
+    bad = []
+    same(mem, W, v, "self", bad)
+    assert not bad, ("the note", bad[:8])
     most = 0
     for b in range(90):
         if b == 60:
             v.gate = False
             mem.put(W.word("self.gate"), 0)
+        spoil(W.state + 4 * TR.STATE)
         p = Count("run", mem=mem)
         whole(p, W, v)
+        assert W.at == top
         most = max(most, p.n)
         out, bad = v.block(), []
         same(mem, W, v, "self", bad)
@@ -133,7 +158,7 @@ def test_the_voice_is_the_models(kw):
                 if (s32(mem.get(a)) != int(x)) if isinstance(x, int) else (flt(mem.get(a)) != float(F(x))):
                     bad.append((f"player {j} {f}", flt(mem.get(a)), x))
         assert not bad, (b, bad[:8])
-    print(kw["MAT"], kw["GEST"], kw["MODE"], "players", v.np, "worst block", most, "instructions")
+    print(kw["MAT"], kw["GEST"], kw["MODE"], "players", v.np, "note-on", struck, "worst block", most, "instructions")
 
 
 def test_all_of_the_voice_becomes_code():
@@ -143,5 +168,8 @@ def test_all_of_the_voice_becomes_code():
     p = Prog("emit")
     whole(p, W, v)
     n = sum(1 for line in p.lines if ";" in line)
+    q = Prog("emit")
+    whole(q, W, v, True)
+    print("note-on:", sum(1 for line in q.lines if ";" in line), "instructions; kept:", (W.sat - W.state) // 4, "words; scratch:", (W.at - W.state) // 4 - TR.STATE)
     print("the voice:", n, "instructions,", (W.at - AT) // 4, "words,", sum(len(r) for _, r in W.tables), "of tables")
     assert n < 6800                                         # (it must not grow; the target, 15,000 bytes, is about 3,000: DESIGN.md)

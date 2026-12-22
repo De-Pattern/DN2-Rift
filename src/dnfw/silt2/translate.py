@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import ast
 import inspect
+import re
 
 from ..fascia import program as FP_
 from ..fascia2 import program as F2P
@@ -21,6 +22,13 @@ FLIP = {"LT": "GT", "LE": "GE", "GT": "LT", "GE": "LE", "EQ": "EQ", "NE": "NE"}
 
 
 MODE_WORDS = tuple(vars(M.Mode(0.0, 0.0)))
+STATE = 400                                            # words a voice keeps, at most
+
+
+def proto_player():
+    return V.Player(0, lambda x: x, V.Wander())
+
+
 # a line's attributes -> its kernels' words
 LINE_OF = {n: n for n in ("d", "dd", "w", "n", "c", "g", "k", "dx", "dy", "lp", "bow")}
 LINE_OF.update({f"ap.{j}": w for j, w in enumerate(("x0", "y0", "x1", "y1"))})
@@ -36,11 +44,16 @@ class Block:
 class Words:
     """name -> the word's address, given out as names come"""
 
-    def __init__(self, at: int, end: int, sin: int, rets: int):
-        self.C, self.at, self.end, self.sin, self.rets = {}, at, end, sin, rets
+    def __init__(self, at: int, end: int, sin: int, rets: int, shared: dict | None = None):
+        self.C, self.at, self.end, self.sin, self.rets = {}, at + 4 * STATE, end, sin, rets
+        self.shared = shared or {}                         # temporaries never alive together, in one word (share())
+        self.pool = self.reserve(1 + max(self.shared.values(), default=-1))
+        self.state = self.sat = at                         # what a voice keeps between blocks: together, STATE words at most
+        self.players = self.reserve(stride(record(proto_player())) * M.PLAYERS, True)
+        self.C["players"] = self.players
         self.blocks = self.reserve(7 * M.SUB)              # the voice's blocks, in Voice.blocks' order: U Z G Y X P B
-        self.line = self.reserve(len(SP.Q_WORDS))          # the primary's line, as its kernels read it
-        self.out = self.reserve(len(SP.O_WORDS))           # the voice's end
+        self.line = self.reserve(len(SP.Q_WORDS), True)          # the primary's line, as its kernels read it
+        self.out = self.reserve(len(SP.O_WORDS), True)           # the voice's end
         self.cloud = self.reserve(5)
         for a, k in (("md", 4), ("body", 3)):               # the modes' records (model.Mode), together
             for j in range(k):
@@ -65,15 +78,21 @@ class Words:
             for j, v in enumerate(row):
                 yield a + 4 * j, v & 0xFFFFFFFF if isint else FP_.bits(v)
 
-    def reserve(self, n: int) -> int:
+    def reserve(self, n: int, kept: bool = False) -> int:
+        if kept:
+            self.sat += 4 * n
+            assert self.sat <= self.state + 4 * STATE, "the voice keeps too much"
+            return self.sat - 4 * n
         self.at += 4 * n
+        assert self.at <= self.end, "out of words"
         return self.at - 4 * n
 
     def word(self, name: str) -> int:
+        """KEPT: the voice's own; its knobs (self.k, self.p) are read anew each block"""
+        if name in self.shared:
+            return self.pool + 4 * self.shared[name]
         if name not in self.C:
-            assert self.at < self.end, "out of words"
-            self.C[name] = self.at
-            self.at += 4
+            self.C[name] = self.reserve(1, name.startswith("self.") and not name.startswith(("self.k.", "self.p.")))
         return self.C[name]
 
 
@@ -119,7 +138,7 @@ def record(proto) -> dict:
     out = {n: SP.Q_[w] for n, w in LINE_OF.items() if not n.startswith("ap")}
     at = len(SP.Q_WORDS)
     for n, v in vars(proto).items():
-        if n in ("b", "ap", "flq", "a", "v") or n in out:       # (a, v: Line.read's results, kept by Python alone)
+        if n in ("b", "ap", "flq", "a", "v", "nap", "drain") or n in out:       # (a, v: Line.read's results, kept by Python alone)
             continue
         for m in ([n + "." + q for q in vars(v)] if hasattr(v, "__dict__") else [n]):
             out[m] = at
@@ -186,6 +205,10 @@ class T:
             if n == "blocks":
                 return tuple(Block(j, self.W.blocks + 4 * M.SUB * j) for j in range(7))
             v = getattr(o.proto, n)
+            if n == "pl":                                   # the players by their own addresses
+                return [Obj(q, "", (self.W.players + 4 * stride(self.rec) * j, self.rec)) for j, q in enumerate(v)]
+            if isinstance(o.rec, tuple):
+                return Mv("a", o.rec[0] + 4 * o.rec[1][n], isint=isinstance(v, (int, bool)))
             if o.rec is not None:
                 full = o.prefix + n
                 if hasattr(v, "__dict__"):
@@ -902,3 +925,109 @@ PASSES = dict(
                                                               keeps=((0, F_), (1, F_), (6, F_))),
     steps=lambda t, n, h, cnt, k, Z, G: t.kernel(n, "steps", SP.steps, i1=G, i2=Z, regs={0: h, 1: cnt, 2: k}, keeps=((0, F_), (1, I_))),
 )
+
+
+def fresh(t: T, v) -> None:
+    """a new voice in the state's words, V.Voice's own first numbers: zeros, and what is not zero from a table of (offset, bits)"""
+    g, p, W = t.g, t.p, t.W
+    out = {}
+
+    def put(a, x):
+        b = int(x) & 0xFFFFFFFF if isinstance(x, (int, bool)) else FP_.bits(float(x))
+        if b:
+            out[a - W.state] = b
+    for a, k in (("md", 4), ("body", 3)):
+        for j in range(k):
+            for n in ("ratio", "amp", "num"):
+                put(W.word(f"self.{a}.{j}.{n}"), getattr(getattr(v, a)[j], n))
+    for j in range(M.PLAYERS):
+        for n in ("num", "sgn", "jit"):
+            put(W.players + 4 * (stride(t.rec) * j + t.rec[n]), getattr(v.pl[j], n))
+    put(W.word("self.gate"), 1)
+    put(W.word("self.line.drain"), 1)
+    row = [x for a, b in sorted(out.items()) for x in (a, b)]
+    p.iconst(0, 0)
+    p.iconst(12, W.state)
+    p.seti(1, 12)
+    p.loop_r(10, STATE, lambda: p.stpost(1, 0), one=11)
+    p.iconst(12, W.table(tuple(row), True))
+    p.seti(2, 12)
+
+    def one():
+        p.ldpost(8, 2)
+        p.ldpost(0, 2)
+        p.iconst(12, W.state)
+        p.iop(8, 8, "+", 12)
+        p.seti(1, 8)
+        p.sti(0, 1, 0)
+    p.loop_r(10, len(row) // 2, one, one=11)
+
+
+def start(t: T, v, note, vel) -> None:
+    """a note: V.Voice(p, NOTE, VEL) less its lines' words; the noise goes on from self.rng.s's word (kept over the clearing)"""
+    s, was = Mv("a", t.W.word("self.rng.s"), isint=True), Mv("a", t.W.word("seed"), isint=True)
+    t.g.ld(0, s)
+    t.g.st(was, 0)
+    fresh(t, v)
+    t.g.ld(0, was)
+    t.g.st(s, 0)
+    t.inline(None, t.method(v, "start"), [Obj(v, "self."), note, vel])
+
+
+def share(v, at=0x1000) -> dict:
+    """temporary -> its place in the pool, from the emitted code: each is alive from its first line to its last, through the whole of any loop
+    it is also used outside of (a name the model gives, v..., through any loop it is in: it may carry over a round). What a routine touches
+    keeps a word of its own. Two programs, the note and the block: a temporary of one is never read by the other"""
+    from ..perc.dsl import Prog
+    W = Words(at, at + 0x8000, 0x100000, 0x200000)
+    spans = []                                             # (first, last, name)
+    fixed = set()
+    for note in (True, False):
+        p = Prog("emit")
+        t = T(Gen(p, W), W, v)
+        if note:
+            start(t, v, t.at("note"), t.at("vel"))
+        else:
+            t.inline(None, t.method(v, "block"), [Obj(v, "self.")])
+        main = len(p.lines)
+        t.g.emit_rts()
+        temps = {a: n for n, a in W.C.items() if n[0] in "tv" and "/" in n}
+        assert len(temps) == sum(1 for n in W.C if n[0] in "tv" and "/" in n)
+        used, places, loops = {}, {}, []
+        for j, line in enumerate(p.lines):
+            text, _, note_ = line.partition("//")
+            m = re.fullmatch(r"\s*(\w+\.):\s*", text)
+            if m:
+                places[m[1]] = j
+            m = re.search(r"-> (\S+)", note_)
+            if "JUMP" in text and m and j < main and m[1] in places:
+                loops.append((places[m[1]], j))
+            for x in re.findall(r"0x[0-9a-f]+", text):
+                n = temps.get(int(x, 16))
+                if n:
+                    used.setdefault(n, []).append(j)
+                    if j >= main:
+                        fixed.add(n)
+        for n, js in used.items():
+            a, b = js[0], js[-1]
+            for i, j in sorted(loops, key=lambda x: x[1] - x[0]):      # the inner first
+                inside = [k for k in js if i <= k <= j]
+                if inside and (len(inside) < len(js) or a < i or b > j or n[0] == "v"):
+                    a, b = min(a, i), max(b, j)
+            spans.append((a + (0 if note else 1 << 30), b + (0 if note else 1 << 30), n))
+    assert len({n for _, _, n in spans}) == len(spans), "a temporary of both programs"
+    free, busy, out, top = [], [], {}, 0
+    for a, b, n in sorted(spans):
+        if n in fixed:
+            continue
+        for e in [x for x in busy if x[0] < a]:
+            busy.remove(e)
+            free.append(e[1])
+        if free:
+            k = min(free)
+            free.remove(k)
+        else:
+            k, top = top, top + 1
+        busy.append((b, k))
+        out[n] = k
+    return out
