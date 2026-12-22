@@ -73,8 +73,8 @@ class Layout(P.Layout):
         self.stolen, self.strikes, self.quiet = fascia.stolen, fascia.strikes, fascia.quiet
         self.scratch, self.scratch_end, self.base5 = fascia.scratch, fascia.scratch_end, fascia.base5
         self.lines, self.lines_stride = lines, lines_stride
-        self.light = None                        # a word: nonzero, a note struck now is LIGHT; "guard": by the last frame's spare
-        #                                          time (crowded); None: never
+        self.light = "guard" if LIGHT else None  # "guard": a note struck now is LIGHT by the last frame's spare time (crowded);
+        #                                          an address (tests): when that word is not 0; None: never
         at = self.end
         for n in WORK:
             self.C[n] = at

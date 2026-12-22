@@ -21,7 +21,7 @@ LIGHT_AT = 0x83F00000                                 # (and for the word that s
 class Rig:
     def __init__(self, t=3):
         self.t, self.L = t, S.Layout(FP.layout(), TABLES, 0x82500000, 0x5000)
-        self.L.quiet = None
+        self.L.quiet = self.L.light = None
         data = S.tables_bytes()
         self.w = {TABLES + 4 * j: struct.unpack_from("<I", data, 4 * j)[0] for j in range(len(data) // 4)}
         self.w.update({self.L.sin + 4 * j: bits(float(x)) for j, x in enumerate(L1.SIN_T)})

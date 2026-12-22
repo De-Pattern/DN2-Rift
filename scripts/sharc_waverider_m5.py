@@ -4411,11 +4411,13 @@ def step_fascia2(init, sound, machines) -> dict:
         offs = dict(offs)
         from dnfw.perc import guard as G         # noqa: PLC0415
 
-        def clock(r):                            # SPARE: what the frame before left our voices before LIMIT (slot.crowded)
+        def clock(r):                            # SPARE: what the frame before left our voices before LIMIT (slot.crowded); at
+                                                 # SMEAR's entry: after PERC's, where the guard works LIMIT out from OURS_END, and
+                                                 # before the walk's, where the runner's model takes its memory
             lim, per, m0 = (m2.word(r.state, a) or 0 for a in (G.LIMIT, G.PERIOD, G.MARK0))
             m2.poke(r.state, G.OURS_END, (m0 - per + lim - spare) & 0xFFFFFFFF)
         rr = run_blocks(init, lambda b: frame(tracks_of(b), trigs.get(b, ()), offs.get(b, ())), n,
-                        **({} if spare is None else {"extra_hooks": {dsp.PERC_SW: clock}}))
+                        **({} if spare is None else {"extra_hooks": {dsp.SMEAR_SW: clock}}))
         ts = sorted(tracks_of(0))
 
         def struck_light(b, t):                  # (as the DSP latched it: a slot struck again strikes the block after)
@@ -4443,12 +4445,13 @@ def step_fascia2(init, sound, machines) -> dict:
                 continue
             k = B2.panel(BODY=body, EXCT=exct, VARY=60, CHAR=40)
             run(f"{body} {exct}", lambda b, k=k: {0: (k, 69 if b < 8 else 76, 100 if b < 8 else 70)}, {1: (0,), 8: (0,)}, {13: (0,)})
+    if not only or "rest" in only or "LIGHT" in only:
+        for nm, sp, lt in (("LIGHT when the frame before left little", 20_000, True), ("in full when it left plenty", 300_000, False)):
+            run(f"COUPLED struck {nm}", lambda b: {0: (B2.panel(BODY="COUPLED", SPRD=90), 60, 100)}, {1: (0,)}, spare=sp, light=lt)
     if not only or "rest" in only:
         ks = [B2.panel(BODY="MODAL", FDBK=f, LPG=g, FOLD=o, TREM=r) for f, g, o, r in
               ((0, 0, 0, 0), (60, 0, 0, 0), (60, 80, 0, 50), (0, 80, 60, 50), (0, 0, 60, 0))]
         run("knobs moving", lambda b: {0: (ks[min(b // 3, 4)], 52, 110)}, {1: (0,)})
-        for nm, sp, lt in (("LIGHT when the frame before left little", 20_000, True), ("in full when it left plenty", 300_000, False)):
-            run(f"COUPLED struck {nm}", lambda b: {0: (B2.panel(BODY="COUPLED", SPRD=90), 60, 100)}, {1: (0,)}, spare=sp, light=lt)
         two = {0: (B2.panel(), 60, 100), 9: (B2.panel(BODY="TUBE", EXCT="BLOW"), 67, 90)}
         run("two tracks at once", lambda b: two, {1: (0, 9)})
         run("control: the reference's TUNE one unit off", lambda b: {0: (B2.panel(), 60, 100)}, {1: (0,)}, skew=1)
