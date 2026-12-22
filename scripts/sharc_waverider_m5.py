@@ -9911,6 +9911,8 @@ def step_gchord(init, sound, machines) -> dict:
     sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
     M_ = SMg.SETS_MAGIC
     panel = dict(DEC=90, MIX=40)
+    if not FSM.FASCIA_V1:                        # FASCIA 2 plays eight of these at K 2: its heaviest, on a slower clock
+        K, panel = 4, f2_heavy()
     STRIKE, BLOCKS = 4, 14                       # (v0.43: a kept note may come up to KEEP_MAX blocks late)
 
     def run(mode, n):
@@ -11576,6 +11578,8 @@ def step_fkeep(init, sound, machines, K: float = 1.0) -> dict:
     sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
     pats = fsc_audition()
     panel = pats["20_snare_wires"][0]
+    if not FSM.FASCIA_V1:                        # FASCIA 2 leaves none of these out, and they ring out: its heaviest, held by
+        K, panel = 3.0 * K, f2_heavy()           # its FDBK, on a slower clock
     out = {}
     # 2026-12-16 (fascia-lean: a FASCIA voice at about half its former cost): REUSE's three held voices and a re-strike no
     # longer run short of time at K 1; the scene is run again at K 2, then 3, until they do, so the keep rule is still
@@ -11885,6 +11889,12 @@ def f2_frame(sound, machines, tracks, trig) -> bytes:
 
 
 F2_COLOURS = dict(COUP=60, FDBK=60, BUZZ=60, CLIK=70, TREM=50, FOLD=40, LPG=60, CHAR=50, VARY=60, BEND=50, WATR=70, DUST=40, AIR=40)
+
+
+def f2_heavy() -> dict:
+    """FASCIA 2's costliest panel that goes on sounding: COUPLED, every colour, FDBK"""
+    from dnfw.fascia2 import bench as B2
+    return B2.panel(BODY="COUPLED", EXCT="HAMMER", DEC=100, **F2_COLOURS)
 
 
 def f2_rprof_cases() -> dict:
