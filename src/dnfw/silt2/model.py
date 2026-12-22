@@ -1,7 +1,10 @@
 """SILT 2's model (docs/silt2/DESIGN.md): one line, one friction, four materials. Plain Python (floats), so PyPy renders it quickly.
 
 A voice is a gesture program that drives a primary (FIBER, SKIN and FLUID are the same line with other data; SILT is four modes hit by
-particles) and up to four players on the same line. Coefficients are worked out once a 32-sample block. The panel is SILT 1's."""
+particles) and up to four players on the same line. Coefficients are worked out once a 32-sample block. The panel is SILT 1's.
+
+The DSP-exact voice (live.py) is this same code on another arithmetic, Voice.A: float32 and the SHARC's own exp2, sine, reciprocal. So nothing
+here divides by a variable or calls libm but through A, and an expression is written in the order the DSP is to work it."""
 from __future__ import annotations
 
 import math
@@ -30,10 +33,12 @@ PLAYERS = 4
 LINE, PLINE = 2048, 1024                   # words of the primary's line (24 Hz) and of a player's
 REL = 1.0 / (1.5 * FS)                     # the release: a fade over 1.5 s under the body's own ring
 REST = 1e-8                                # the output's power, followed, under which a released voice rests (-80 dB)
-OUT = {FIBER: 1.25, SILT: 0.5, SKIN: 0.7, FLUID: 0.6}
+OUT = {FIBER: 1.25, SILT: 0.5, SKIN: 0.6, FLUID: 0.35}
 RUB = {SKIN: 3.5, FLUID: 3.5}               # the friction's force into an elastic or a molten body (under 1.6 it does not sing)
 SLIP = {FIBER: (0.92, 0.7), SILT: (0.92, 0.7), SKIN: (1.3, 0.4), FLUID: (1.3, 0.4)}   # how far past sticking, PRESS 0; its fall by 127
 DC_R = 1.0 - TAU * 8.0 / FS
+LOG2E = 1.0 / math.log(2.0)
+PNORM = [1.6 / (math.sqrt(n) + 1.0) for n in range(PLAYERS + 1)]
 HARM = (1200.0, 702.0, 1902.0, 2400.0)
 
 
@@ -48,29 +53,39 @@ def clip(x, a, b):
     return a if x < a else b if x > b else x
 
 
-def soft(x):
-    return math.tanh(x)
+class Libm:
+    """the model's arithmetic: doubles and libm"""
+    f, unit = float, 1.0                                    # UNIT: 1 / soft's slope at 0, for a loop
+    soft, sqrt, floor, tan = math.tanh, math.sqrt, math.floor, math.tan
+    exp2 = staticmethod(lambda x: 2.0 ** x)
+    recip = staticmethod(lambda x: 1.0 / x)
+    sint = staticmethod(lambda x: math.sin(TAU * x))         # of turns
+
+    @staticmethod
+    def rot(r, x):
+        """a mode's coefficients: radius R, X turns a sample"""
+        return r * math.cos(TAU * x), r * math.sin(TAU * x)
 
 
-def curve(x, shape):
+def curve(A, x, shape):
     x = clip(x, 0.0, 1.0)
-    return x * x * (3.0 - 2.0 * x) if shape == 0 else x * x * math.sqrt(x) if shape == 2 else x
+    return x * x * (3.0 - 2.0 * x) if shape == 0 else x * x * A.sqrt(x) if shape == 2 else x
 
 
 class Rng:
-    def __init__(self, seed):
-        self.s = (seed & 0xFFFFFFFF) or 1
+    def __init__(self, seed, f=float):
+        self.s, self.f = (seed & 0xFFFFFFFF) or 1, f
 
-    def u(self):
+    def bi(self):
         s = self.s
         s ^= (s << 13) & 0xFFFFFFFF
         s ^= s >> 17
         s ^= (s << 5) & 0xFFFFFFFF
         self.s = s
-        return s / 4294967296.0
+        return self.f(s - 4294967296 if s & 0x80000000 else s) * 4.656612873077393e-10
 
-    def bi(self):
-        return 2.0 * self.u() - 1.0
+    def u(self):
+        return 0.5 * self.bi() + 0.5
 
 
 class Wander:
@@ -135,19 +150,22 @@ class Line:
         self.w = self.w + 1 if self.w + 1 < self.n else 0
 
 
-def friction(dv, slope, offset):
+def friction(A, dv, slope, offset):
     """RESIN's bow: 1 while it sticks, falling as the fourth power of the slip"""
     y = abs(dv) * slope + offset
     y *= y
     y *= y
-    return 1.0 if y < 1.0 else 1.0 / y
+    return 1.0 if y < 1.0 else A.recip(y)
 
 
 class Voice:
+    A = Libm
+
     def __init__(self, p, note, vel, bpm=120.0, seed=0x2545F491):
+        f = self.A.f
         self.p, self.bpm = dict(p), bpm
-        self.rng = Rng(seed)
-        self.k = {c: p[c] / 127.0 for c in CONTROLS[:24]}
+        self.rng = Rng(seed, f)
+        self.k = {c: f(p[c]) * (1.0 / 127.0) for c in CONTROLS[:24]}
         self.line = Line(LINE)
         self.pl = [Line(PLINE) for _ in range(PLAYERS)]
         self.wander = [Wander() for _ in range(6 + PLAYERS)]
@@ -164,8 +182,9 @@ class Voice:
         self.start(note, vel)
 
     def start(self, note, vel):
-        p, k, rng = self.p, self.k, self.rng
-        self.f0, self.vel = 440.0 * 2.0 ** ((note - 69) / 12.0), vel
+        p, k, rng, A = self.p, self.k, self.rng, self.A
+        self.f0, self.vel = A.exp2((A.f(note) - 69.0) * (1.0 / 12.0)) * 440.0, A.f(vel)
+        self.gn = clip(A.f(p["GLISS"] - 64) * (1.0 / 63.0), -1.0, 1.0)
         self.t, self.vib_env, self.gl, self.strike, self.loop_t = 0.0, 0.0, 0.0, 1.0, 0.0
         self.pi, self.pn, self.pa = 0, 0, 0.0
         self.part_t, self.burst, self.mo_c, self.mo, self.was = 0.0, 1.0, 0.0, 0.0, 0.0
@@ -182,9 +201,9 @@ class Voice:
             c = (0.5 * u if d == 0 else u if d == 1 else (0.6 + 0.4 * abs(u)) * (-1.0 if j & 1 else 1.0) if d == 2 else abs(u))
             c *= 5.0 + k["SPREAD"] * 195.0
             if tn == 1 and k["SPREAD"] > 0.55:
-                c = 100.0 * math.floor(c / 100.0 + 0.5)
+                c = 100.0 * A.floor(c * 0.01 + 0.5)
             elif tn == 2:
-                c = 50.0 * math.floor(c / 50.0 + 0.5)
+                c = 50.0 * A.floor(c * 0.02 + 0.5)
             elif tn == 3:
                 c = 0.2 * c + HARM[j] * min(1.0, 2.0 * k["SPREAD"])
             self.off.append(c)
@@ -193,18 +212,18 @@ class Voice:
 
     def free_loop(self):
         k = self.k
-        return (0.04 + 0.5 * (1.0 - k["SPEED"])) * (1.0 + 0.8 * 0.5 * (k["SCRAP"] + k["ROUGH"]) * self.rng.bi())
+        return (0.04 + 0.5 * (1.0 - k["SPEED"])) * (1.0 + 0.4 * (k["SCRAP"] + k["ROUGH"]) * self.rng.bi())
 
     # ---- the gesture: the bow's speed, the push, the strikes ----
     def gesture(self):
-        k, rng, g, sh, t = self.k, self.rng, self.gest, int(self.p["SHAPE"]), self.t
+        A, k, rng, g, sh, t = self.A, self.k, self.rng, self.gest, int(self.p["SHAPE"]), self.t
         W = self.wander
         held = self.gate or t < 0.05
         spd = (0.04 + 0.28 * k["SPEED"]) * (0.6 + 0.4 * self.vel)
         slow, st = 1.0 - k["SPEED"], 0.03 + 0.25 * k["GRAIN"]
         tgt = push = imp = add = noisy = 0.0
         damp = entry = 1.0
-        gn = clip((self.p["GLISS"] - 64) / 63.0, -1.0, 1.0)
+        gn = self.gn
         if g in (BOW, GLISS):
             tgt = spd if held else 0.0
         elif g == SCRAPE:
@@ -213,7 +232,7 @@ class Voice:
         elif g == STACC:
             tgt, push = (1.3 * spd if t < st else 0.0), 0.15
             if t >= st:
-                damp = 7.0 - 6.0 * min(1.0, (t - st) / 0.08)
+                damp = 7.0 - 6.0 * min(1.0, (t - st) * 12.5)
         elif g == TREMO:
             ph = t * (6.0 + 14.0 * k["SPEED"])
             tgt = (spd if ph - int(ph) < 0.5 else -spd) if held else 0.0
@@ -229,32 +248,32 @@ class Voice:
             if t < 0.05 + 0.8 * k["GRAIN"] and rng.u() < (0.15 + 0.8 * k["DENS"]) * (1.0 - t):
                 imp += 0.5 * rng.u() * (1.0 - min(1.0, 1.5 * t))
         else:                                               # SWELL gathers, QUAKE comes apart
-            r = curve(t / ((0.3 if g == SWELL else 0.5) + 4.0 * slow), sh)
+            r = curve(A, t * A.recip((0.3 if g == SWELL else 0.5) + 4.0 * slow), sh)
             if g == SWELL:
                 tgt, push, add, entry = spd * (0.15 + 0.85 * r), 0.3 * r, 0.35 * r, r
             else:
                 self.qph += (3.0 + 17.0 * r) * DT
                 self.qph -= int(self.qph)
                 w = W[0].step(6.0 + 20.0 * r, rng)
-                tgt, push, add = spd * (1.0 + 0.5 * r * math.sin(TAU * self.qph)), 0.3 * r * (0.5 + 0.5 * w), 0.7 * r
+                tgt, push, add = spd * (1.0 + 0.5 * r * A.sint(self.qph)), 0.3 * r * (0.5 + 0.5 * w), 0.7 * r
             if not held:
                 tgt = 0.0
         if g == GLISS:
-            self.gl = 1200.0 * gn * curve(t / (0.4 + 3.0 * slow), sh)
+            self.gl = 1200.0 * gn * curve(A, t * A.recip(0.4 + 3.0 * slow), sh)
         else:
-            self.gl = 1200.0 * gn * (1.0 - curve(t / (0.03 + 0.6 * slow), sh)) if gn else 0.0
+            self.gl = 1200.0 * gn * (1.0 - curve(A, t * A.recip(0.03 + 0.6 * slow), sh)) if gn else 0.0
         if sh == 2 and t < 0.15:
-            push += 0.3 * math.exp(-t / 0.05)
+            push += 0.3 * A.exp2(t * (-LOG2E / 0.05))
         if tgt and sh == 3:
             tgt *= 1.0 + 0.5 * W[1].step(5.0, rng)
-        loose = max(0.0, (0.55 - k["COHE"]) / 0.55)
+        loose = max(0.0, (0.55 - k["COHE"]) * (1.0 / 0.55))
         if tgt and loose:
             tgt *= 1.0 + 0.45 * loose * W[2].step(2.5, rng)
         self.strike = 0.0
         return tgt, push, imp, add, noisy, damp, entry, loose, gn
 
     def block(self):
-        p, k, rng, W = self.p, self.k, self.rng, self.wander
+        A, p, k, rng, W = self.A, self.p, self.k, self.rng, self.wander
         mat, gest, mode, sh, np_ = self.mat, self.gest, self.mode, int(p["SHAPE"]), self.np
         self.t += DT
         lk = int(p["LOOP"])
@@ -276,7 +295,7 @@ class Voice:
         # STRESS: how near the matter is to losing its stable vibration, under a soft ceiling
         stress = 0.45 * press * press + 0.25 * rosin * inst + 0.5 * inst * inst + 0.3 * k["ROUGH"] + 0.25 * k["SCRAP"] + add
         if stress > 0.6:
-            stress = 0.6 + 0.25 * soft((stress - 0.6) / 0.25)
+            stress = 0.6 + 0.25 * A.soft((stress - 0.6) * 4.0)
         # MORPH: a held contact comes in bursts (its gate slews: no step), a strike splinters
         gmo = 1.0
         if morph > 0.01:
@@ -299,15 +318,16 @@ class Voice:
         self.was = tgt
         if imp > 0.0:
             self.pn, self.pi = max(4, int((0.00015 + 0.004 * (1.0 - snap) ** 2) * FS)), 0
-            self.pa = imp * math.sqrt(8.0 / self.pn)
+            self.pinv = A.recip(A.f(self.pn))
+            self.pa = imp * A.sqrt(8.0 * self.pinv)
         # the friction (FASCIA 2's: its grip is set against its own speed) and the arm's attack
         pr = min(1.0, 0.85 * press + push + 0.3 * stress * W[3].step(7.0, rng))
         v0 = abs(tgt) if abs(tgt) > 0.02 else 0.02
-        slope, offset = (SLIP[mat][0] - SLIP[mat][1] * pr) / v0, 0.92 - 0.3 * rosin
+        slope, offset = (SLIP[mat][0] - SLIP[mat][1] * pr) * A.recip(v0), 0.92 - 0.3 * rosin
         atk = (0.004 + 0.6 * (1.0 - snap) ** 2) * (3.0 if sh == 0 else 0.3 if sh == 2 else 1.0)
         if gest == TREMO:                                   # (SILT 1's arm took 0.3 s to a stroke of 0.04: it never got going)
-            atk = min(atk, 0.12 / (6.0 + 14.0 * k["SPEED"]))
-        att = 1.0 - math.exp(-1.0 / ((atk if tgt else 0.03) * FS))
+            atk = min(atk, 0.12 * A.recip(6.0 + 14.0 * k["SPEED"]))
+        att = 1.0 - A.exp2(A.recip(atk if tgt else A.f(0.03)) * (-LOG2E / FS))
         scr = min(1.0, 0.5 * k["SCRAP"] + noisy + 0.15 * stress)
         scr = scr if scr < 0.3 else 0.15 + 0.5 * scr
         rough = max(0.0, 1.6 * (pr - 0.7)) * 0.6
@@ -316,42 +336,44 @@ class Voice:
         self.vib += (4.5 + 2.0 * inst) * DT
         self.vib -= int(self.vib)
         drift, quiver = W[4].step(0.6, rng), W[5].step(11.0, rng)
-        cents = 45.0 * k["VIBR"] * self.vib_env * math.sin(TAU * self.vib) + 25.0 * k["DRIFT"] * drift + 25.0 * stress * stress * quiver
+        cents = 45.0 * k["VIBR"] * self.vib_env * A.sint(self.vib) + 25.0 * k["DRIFT"] * drift + 25.0 * stress * stress * quiver
         self.mo += (self.mo_c - self.mo) * 0.08
         cents += self.mo + (0.0 if p["DIST"] == 3 and gest == GLISS else self.gl)
         if mat != SKIN:
-            cents += 1200.0 * math.log2(1.0 + 0.25 * snap * (0.15 + 0.6 * press) * math.exp(-t / (0.01 + 0.12 * mass)))
-        f = clip(self.f0 * 2.0 ** (cents / 1200.0), 25.0, 12000.0)
+            cents += 410.0 * snap * (0.15 + 0.6 * press) * A.exp2(t * A.recip(0.01 + 0.12 * mass) * -LOG2E)
+        f = clip(self.f0 * A.exp2(cents * (1.0 / 1200.0)), 25.0, 12000.0)
         # the primary's data
         L = self.line
         E = self.E
         tap, refl, melt = 0, 1.0, 0.0
         if mat == FIBER:
-            c = clip((0.32 + 0.55 * (1.0 - 0.8 * visc) * (0.55 + 0.45 * tens)) * (1.0 - 0.3 * mass) / math.sqrt(damp), 0.08, 0.95)
+            c = clip((0.32 + 0.55 * (1.0 - 0.8 * visc) * (0.55 + 0.45 * tens)) * (1.0 - 0.3 * mass) * A.recip(A.sqrt(damp)), 0.08, 0.95)
             g, fl = 0.995 - 0.4 * morph * morph, f
-            stiff = max(0.0, (part - 0.33) / 0.67)
+            stiff = max(0.0, (part - 0.33) * (1.0 / 0.67))
             nap, kk = (1, -0.9 * stiff) if stiff else (0, 0.0)
         elif mat != SILT:
             fl = f
             if mat == SKIN:
                 fl = f * (1.0 + 2.5 * (0.03 + 0.15 * (1.0 - tens) + 0.08 * press) * max(0.0, E - self.Es))
                 cut = f * (3.0 + 25.0 * tens) * (1.0 + 0.5 * E)
-                ring, kk = (0.05 + 2.5 * thin * math.sqrt(thin)) * (0.5 + mass), -0.95 * part
+                ring, kk = (0.05 + 2.5 * thin * A.sqrt(thin)) * (0.5 + mass), -0.95 * part
             else:
-                melt = curve(t / ((0.4 + 4.0 * visc) * (0.5 + slow)), sh)
-                fl = f * 2.0 ** (-(1.0 - tens) * 160.0 * melt / 1200.0)
+                melt = curve(A, t * A.recip((0.4 + 4.0 * visc) * (0.5 + slow)), sh)
+                fl = f * A.exp2((tens - 1.0) * melt * (160.0 / 1200.0))
                 cut = fl * (2.0 + 22.0 * tens * (1.0 - 0.7 * melt))
                 ring, kk = (0.3 + 2.0 * thin) * (0.5 + mass) * (1.0 - 0.5 * melt), -0.5 * part - 0.3 * melt * (0.5 + 0.5 * drift)
-            c = 1.0 - math.exp(-TAU * min(cut * (1.0 - 0.5 * visc), 18000.0) / FS)
-            g, nap = 10.0 ** (-3.0 * damp / (ring * (1.0 - 0.8 * morph) * fl)), 2
+            c = 1.0 - A.exp2(min(cut * (1.0 - 0.5 * visc), 18000.0) * (-TAU * LOG2E / FS))
+            g, nap = A.exp2(damp * A.recip(ring * (1.0 - 0.8 * morph) * fl) * (-3.0 * math.log2(10.0))), 2
         if mat != SILT:
-            per = FS / fl
+            per = A.recip(fl) * FS
             if nap:                                         # at most an eighth of the loop in each all-pass
-                m = per / 8.0
+                m = per * 0.125
                 if (1.0 - kk) > m * (1.0 + kk):
-                    kk = (1.0 - m) / (1.0 + m)
+                    kk = (1.0 - m) * A.recip(1.0 + m)
             L.c, L.g, L.k, L.nap, L.drain = c, g, kk, nap, mat != FIBER
-            d = per - (1.0 - c) / c - nap * (1.0 - kk) / (1.0 + kk)
+            d = per - (1.0 - c) * A.recip(c)
+            if nap:
+                d -= nap * (1.0 - kk) * A.recip(1.0 + kk)
             d = clip(d, 3.0, LINE - 4.0)
             L.length(d)
             if mat == FIBER:
@@ -360,14 +382,18 @@ class Voice:
                 tap = max(1, int(d * (0.03 + 0.47 * pos)))
         else:
             mc = []
+            dk, lv = damp * A.recip((0.04 + 0.9 * thin) * (1.0 + mass) * (1.0 - 0.85 * morph)) * (-LOG2E / FS), 1.0
             for j in range(self.nm):
                 r = (1.0, 1.59, 2.14, 2.30)[j]
-                fj = min(f * (r + (j + 1 - r) * tens) ** (1.0 + part) * 2.0 ** (self.off[j] * k["SPREAD"] / 400.0), 20000.0)
-                rr = math.exp(-(1.0 + 0.6 * j) * damp / ((0.04 + 0.9 * thin) * (1.0 + mass) * (1.0 - 0.85 * morph) * FS))
-                w = 0.25 + 0.75 * abs(math.sin(math.pi * (j + 1) * (0.03 + 0.47 * pos)))
-                mc.append((rr * math.cos(TAU * fj / FS), rr * math.sin(TAU * fj / FS), w * (1.0 - 0.5 * part) ** j))
+                r = r + (j + 1 - r) * tens
+                r = r * (1.0 + part * (r - 1.0))            # PART: stretched apart
+                fj = min(f * r * A.exp2(self.off[j] * k["SPREAD"] * (1.0 / 400.0)), 20000.0) * (1.0 / FS)
+                rr = A.exp2(dk * (1.0 + 0.6 * j))
+                w = 0.25 + 0.75 * abs(A.sint((0.03 + 0.47 * pos) * (0.5 * (j + 1))))
+                mc.append((*A.rot(rr, fj), w * lv))
+                lv = lv * (1.0 - 0.5 * part)
         # the players
-        lock = max(0.0, (cohe - 0.55) / 0.45)
+        lock = max(0.0, (cohe - 0.55) * (1.0 / 0.45))
         fac = []
         for j in range(np_):
             Q = self.pl[j]
@@ -375,59 +401,66 @@ class Voice:
             self.vph[j] += (4.0 + 0.37 * j + 2.0 * inst) * DT
             if lock:
                 e = self.vib - self.vph[j]
-                self.vph[j] += 0.2 * lock * (e - math.floor(e + 0.5))
+                self.vph[j] += 0.2 * lock * (e - A.floor(e + 0.5))
             sc, gk = 1.0, (0.0 if gest != GLISS else self.gl)
             if gest == GLISS and p["DIST"]:
-                g0 = t / (0.4 + 3.0 * slow)
+                g0 = t * A.recip(0.4 + 3.0 * slow)
                 if p["DIST"] == 1:
-                    gk = 1200.0 * gn * curve(g0 / (1.0 + 0.35 * u), sh) * (1.0 + 0.15 * u)
+                    gk = 1200.0 * gn * curve(A, g0 * (1.0 / (1.0 + 0.35 * u)), sh) * (1.0 + 0.15 * u)
                 elif p["DIST"] == 2:
                     gk = self.gl * (-1.0 if j & 1 else 1.0) * (1.0 + 0.75 * u)
                 else:
-                    sc, gk = 1.0 + gn * curve(g0, sh) * (3.0 if gn > 0 else 1.0), 0.0
+                    sc, gk = 1.0 + gn * curve(A, g0, sh) * (3.0 if gn > 0 else 1.0), 0.0
             elif gest != GLISS:
                 gk = self.gl
             w = W[6 + j].step(0.3 + 0.8 * k["DRIFT"], rng)
             ct = self.off[j] * sc + 60.0 * k["DRIFT"] * (w + (drift - w) * lock) * (1.0 + loose) + gk
-            ct += 40.0 * k["VIBR"] * self.vib_env * math.sin(TAU * self.vph[j]) + 30.0 * stress * quiver * (1.0 if j & 1 else -1.0)
-            fj = clip(self.f0 * 2.0 ** (ct / 1200.0), 25.0, 12000.0)
-            Q.c = clip((0.32 + 0.55 * (1.0 - 0.8 * visc) * (0.55 + 0.45 * tens)) * (1.0 - 0.3 * mass) / math.sqrt(damp), 0.08, 0.95)
+            ct += 40.0 * k["VIBR"] * self.vib_env * A.sint(self.vph[j]) + 30.0 * stress * quiver * (1.0 if j & 1 else -1.0)
+            fj = clip(self.f0 * A.exp2(ct * (1.0 / 1200.0)), 25.0, 12000.0)
+            Q.c = clip((0.32 + 0.55 * (1.0 - 0.8 * visc) * (0.55 + 0.45 * tens)) * (1.0 - 0.3 * mass) * A.recip(A.sqrt(damp)), 0.08, 0.95)
             Q.nap, Q.drain, Q.g = 0, mode != 2, (-0.996 if mode == 2 else 0.996)
-            Q.length(clip(FS / fj - (1.0 - Q.c) / Q.c, 3.0, PLINE - 4.0))
-            a = 1.0 + (0.3 * ((3 * j) % 4) / 3.0 - 0.15) * (1.0 - lock) * (1.0 + 2.0 * loose)
+            Q.length(clip(A.recip(fj) * FS - (1.0 - Q.c) * A.recip(Q.c), 3.0, PLINE - 4.0))
+            a = 1.0 + (0.1 * ((3 * j) % 4) - 0.15) * (1.0 - lock) * (1.0 + 2.0 * loose)
             fac.append(a * (clip(entry * np_ - j, 0.0, 1.0) if gest == SWELL else 1.0))
             if struck:
                 Q.cnt = -int(self.late[j] * FS)
         simp = (0.6 + 0.4 * self.vel) * 0.5 if mode and (gest in (LEGNO, FRACT) or (mat == SKIN and gest in (STACC, SPICC))) else 0.0
         pw = max(4, int((0.00015 + 0.004 * (1.0 - snap) ** 2) * FS))
         # rates and the output's data
-        rate = (5.0 + 2500.0 * dens * dens) / FS
-        crack = 0.004 * max(0.0, (dens - 0.25) / 0.75) ** 2
-        hold = 1 + int(60.0 * max(0.0, (grain - 0.43) / 0.57) ** 2)
-        avd = math.exp(-1.0 / ((0.01 + 0.08 * grain) * FS))
-        b0 = math.exp(-1.0 / ((0.02 + 0.03 * thin) * FS))
-        bf = 2.0 ** (-1.9 * mass)
-        bc = [(b0 * math.cos(TAU * x * bf / FS), b0 * math.sin(TAU * x * bf / FS), y) for x, y in ((290.0, 1.0), (470.0, 0.7), (1150.0, 0.45))]
-        fg = math.tan(math.pi * min(300.0 * 2.0 ** (k["FORM"] * (4.5 + 2.0 * self.env)), 16000.0) / FS)
-        fa = 1.0 / (1.0 + fg * (fg + 1.0 / 3.0))
-        sg = math.tan(math.pi * min((f * (1.0 + 3.0 * tens + 30.0 * E * (0.3 + press)) + 2500.0 * snap * E) * (1.0 - 0.4 * visc), 16000.0) / FS)
-        sk = 1.0 / (0.6 + 2.5 * inst)
-        sa = 1.0 / (1.0 + sg * (sg + sk))
-        hpk = 1.0 / (1.0 + TAU * 0.45 * f / FS)
+        pwi = A.recip(A.f(pw))
+        rate = (5.0 + 2500.0 * dens * dens) * (1.0 / FS)
+        over = max(0.0, (dens - 0.25) * (1.0 / 0.75))
+        crack = 0.004 * over * over
+        hold = max(0.0, (grain - 0.43) * (1.0 / 0.57))
+        hold = 1 + int(60.0 * hold * hold)
+        avd = A.exp2(A.recip(0.01 + 0.08 * grain) * (-LOG2E / FS))
+        b0 = A.exp2(A.recip(0.02 + 0.03 * thin) * (-LOG2E / FS))
+        bf = A.exp2(-1.9 * mass)
+        bc = [(*A.rot(b0, bf * (x / FS)), y) for x, y in ((290.0, 1.0), (470.0, 0.7), (1150.0, 0.45))]
+        fg = A.tan(min(300.0 * A.exp2(k["FORM"] * (4.5 + 2.0 * self.env)), 16000.0) * (math.pi / FS))
+        fa = A.recip(1.0 + fg * (fg + 1.0 / 3.0))
+        sg = A.tan(min((f * (1.0 + 3.0 * tens + 30.0 * E * (0.3 + press)) + 2500.0 * snap * E) * (1.0 - 0.4 * visc), 16000.0) * (math.pi / FS))
+        sk = A.recip(0.6 + 2.5 * inst)
+        sa = A.recip(1.0 + sg * (sg + sk))
+        reg = A.recip(1.0 + 6.0 * max(0.0, E - 0.2 - 0.5 * press))
+        hpk = A.recip(1.0 + f * (TAU * 0.45 / FS))
         turns = mat == FIBER and gest in (SCRAPE, STACC, TREMO, SPICC, LEGNO, FRACT, QUAKE)
         swarm = mode == 3 or (mode and dens > 0.25)
-        cl = 0.12 * (0.3 + grain) * (1.0 if mode == 3 else (dens - 0.25) / 0.75)
-        drate = (0.5 + 30.0 * dens * dens) * (0.3 + 0.7 * melt) * (1.0 + 2.0 * stress) / FS
-        dd = math.exp(-1.0 / ((0.01 + 0.05 * thin + 0.03 * grain) * FS))
-        pnorm = 1.6 / (math.sqrt(np_) + 1.0)
+        cl = 0.12 * (0.3 + grain) * (1.0 if mode == 3 else over)
+        drate = (0.5 + 30.0 * dens * dens) * (0.3 + 0.7 * melt) * (1.0 + 2.0 * stress) * (1.0 / FS)
+        dd = A.exp2(A.recip(0.01 + 0.05 * thin + 0.03 * grain) * (-LOG2E / FS))
+        pnorm = PNORM[np_]
         own, air, tgo = OUT[mat], k["AIR"], tgt * gmo
         sticky = tgt != 0.0 or gest in (BOW, SCRAPE, GLISS, SWELL, QUAKE)
+        nl = 1.0 + 2.0 * inst + 1.5 * stress
+        nli = A.recip(nl) * A.unit
+        spa = simp * A.sqrt(8.0 * pwi) if simp else 0.0
         out = []
         for i in range(SUB):
             nz = rng.bi()
             pv = 0.0
             if self.pi < self.pn:
-                pv = self.pa * math.sin(math.pi * (self.pi + 0.5) / self.pn) + (0.4 * snap * self.pa * nz if self.pi < 24 else 0.0)
+                pv = self.pa * A.sint((self.pi + 0.5) * self.pinv * 0.5) + (0.4 * snap * self.pa * nz if self.pi < 24 else 0.0)
                 self.pi += 1
             L.bow += (tgo - L.bow) * att
             bow = L.bow
@@ -438,7 +471,7 @@ class Voice:
                 r = L.tap(tap)
                 nr = -L.b[r]
                 dv = bow - v - nr
-                q = friction(dv, slope, offset) * (1.0 + rough * nz)
+                q = friction(A, dv, slope, offset) * (1.0 + rough * nz)
                 gz = nz
                 if hold > 1:
                     self.hcnt -= 1
@@ -447,7 +480,7 @@ class Voice:
                     gz = self.hold
                 nv = (dv * min(q, 1.0) + gz * scr * (1.0 - q) * 0.06 * (0.4 + pr)) * touch + 0.9 * pv
                 if crack and bow and rng.u() < crack:
-                    nv += 0.35 * (dens - 0.25) / 0.75 * rng.bi()
+                    nv += 0.35 * over * rng.bi()
                 L.b[r] = clip(L.b[r] - nv, -2.0, 2.0)
                 L.write(v + nv)
                 y, ex = -L.a, nv
@@ -463,7 +496,7 @@ class Voice:
                 x = 0.08 * pv
                 go = 6.0 * ab + 40.0 * pv * pv + 30.0 * self.aval * (dens + 0.2)
                 if rng.u() < rate * go:                     # a grain; COHE lets it set off others
-                    x += 0.009 * (0.3 + 0.7 * rng.u()) * (0.4 + press) * (1.0 + 2.0 * cohe * self.aval) / math.sqrt(1.0 + rate * go * 120.0)
+                    x += 0.009 * (0.3 + 0.7 * rng.u()) * (0.4 + press) * (1.0 + 2.0 * cohe * self.aval) * A.recip(A.sqrt(1.0 + rate * go * 120.0))
                     self.aval = min(1.5, self.aval + cohe * (0.25 + 0.5 * stress) * (0.5 + 0.5 * rosin))
                 self.aval *= avd
                 acc = 0.0
@@ -480,17 +513,17 @@ class Voice:
             else:
                 v = L.read()
                 if mat == SKIN:
-                    nl = 1.0 + 2.0 * inst + 1.5 * stress
-                    v = soft(v * nl) / nl
-                drv = (0.8 if mat == SKIN else 0.6) * pv
+                    v = A.soft(v * nl) * nli
+                drv = (1.3 if mat == SKIN else 1.6) * pv
                 if bow:
                     dv = bow - 0.5 * v
-                    q = friction(dv, slope, offset)
-                    drv += (RUB[mat] * dv * q + 0.03 * nz * scr * (1.0 - q)) / (1.0 + 6.0 * max(0.0, E - 0.2 - 0.5 * press))
+                    q = friction(A, dv, slope, offset)
+                    drv += (RUB[mat] * dv * q + 0.03 * nz * scr * (1.0 - q)) * reg
                 if mat == FLUID:
                     if (self.gate or t < 2.0) and rng.u() < drate * (1.0 + 4.0 * self.aval):
                         D = self.drip[0] if self.drip[0][1] <= self.drip[1][1] else self.drip[1]
-                        D[0] = fl * (1 + int(rng.u() ** (0.5 + 1.5 * pos) * (1.0 + 6.0 * part))) / FS
+                        u = rng.u()
+                        D[0] = fl * (1.0 / FS) * (1 + int((u + (u * u - u) * pos) * (1.0 + 6.0 * part)))
                         D[1], D[2], D[3] = 0.5 * (0.3 + 0.7 * rng.u()) * (0.3 + press), 0.0, 0.0
                         drv += 0.15 * D[1]
                         self.aval = min(1.5, self.aval + 0.5 * cohe)
@@ -500,7 +533,7 @@ class Voice:
                         D[3] = min(D[3] + 1.0 / FS, 0.03)
                         D[2] += D[0] * (1.0 + 3.0 * thin * D[3])
                         D[2] -= int(D[2])
-                        dr += D[1] * math.sin(TAU * D[2])
+                        dr += D[1] * A.sint(D[2])
                         D[1] *= dd
                     L.write(v + drv)
                     self.hp += 0.08 * (nz - self.hp)
@@ -528,14 +561,14 @@ class Voice:
                     elif mat in (FIBER, SILT):
                         Q.bow += (tgo * fac[j] - Q.bow) * att
                         dv = Q.bow - v
-                        q = friction(dv, slope, offset)
+                        q = friction(A, dv, slope, offset)
                         x = (dv * q + 0.05 * nz * scr * (1.0 - q)) * (1.0 if sticky else min(1.0, 60.0 * abs(Q.bow)))
                     else:
                         x = 0.3 * ex
                     if simp:
                         Q.cnt += 1
                         if 0 < Q.cnt < pw:
-                            x += simp * math.sqrt(8.0 / pw) * math.sin(math.pi * Q.cnt / pw)
+                            x += spa * A.sint(Q.cnt * pwi * 0.5)
                     Q.write(v + x)
                     acc += Q.a
                 y = y + 0.6 * k["VOICES"] * acc if mode == 0 else y * (0.55 if mode < 3 else 0.8) + pnorm * acc
@@ -563,7 +596,7 @@ class Voice:
             e = min(1.0, 4.0 * abs(ex))
             self.env += (e - self.env) * (0.02 if e > self.env else 0.0015)
             self.amp += (1.0 - self.amp) * 0.01 if self.gate else -self.amp * REL
-            y = soft(0.6 * own * y) * self.amp
+            y = A.soft(0.6 * own * y) * self.amp
             self.lvl = max(y * y, 0.999 * self.lvl)
             out.append(y)
         if not self.gate and self.lvl < REST:
@@ -571,7 +604,7 @@ class Voice:
         return out
 
 
-def render(p, notes, secs, bpm=120.0, seed=0x2545F491):
+def render(p, notes, secs, bpm=120.0, seed=0x2545F491, voice=Voice):
     """notes: (time s, note, velocity, gate s); a new note replaces the last (a voice each, the old one cut)"""
     out, v, off = [], None, 0
     ev = sorted(notes)
@@ -579,7 +612,7 @@ def render(p, notes, secs, bpm=120.0, seed=0x2545F491):
         n = b * SUB
         while ev and ev[0][0] * FS < n + SUB:
             t, note, vel, gate = ev.pop(0)
-            v, off = Voice(p, note, vel, bpm, seed + int(t * 1000)), n + gate * FS
+            v, off = voice(p, note, vel, bpm, seed + int(t * 1000)), n + gate * FS
         if v and n >= off:
             v.gate = False
         out += v.block() if v and not v.rest else [0.0] * SUB
