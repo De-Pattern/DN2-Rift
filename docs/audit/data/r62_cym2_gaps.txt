@@ -1,0 +1,72 @@
+KICK  {}           -> CYMBAL gap  47 blocks ( 31.3 ms): last -0.2321, the 64 before: peak 0.4883, largest step 0.00916; step at the hit 0.5476
+KICK  {}           -> CYMBAL gap  94 blocks ( 62.7 ms): last +0.2541, the 64 before: peak 0.3650, largest step 0.00304; step at the hit 0.0614
+KICK  {}           -> CYMBAL gap 187 blocks (124.7 ms): last -0.2532, the 64 before: peak 0.3175, largest step 0.00161; step at the hit 0.5687
+KICK  {}           -> CYMBAL gap 375 blocks (250.0 ms): last -0.1362, the 64 before: peak 0.1362, largest step 0.00100; step at the hit 0.4517
+KICK  {}           -> HAT    gap  47 blocks ( 31.3 ms): last -0.2321, the 64 before: peak 0.4883, largest step 0.00916; step at the hit 0.4333
+KICK  {}           -> HAT    gap  94 blocks ( 62.7 ms): last +0.2541, the 64 before: peak 0.3650, largest step 0.00304; step at the hit 0.0529
+KICK  {}           -> HAT    gap 187 blocks (124.7 ms): last -0.2532, the 64 before: peak 0.3175, largest step 0.00161; step at the hit 0.4544
+KICK  {}           -> HAT    gap 375 blocks (250.0 ms): last -0.1362, the 64 before: peak 0.1362, largest step 0.00100; step at the hit 0.3374
+KICK  {}           -> KICK   gap  47 blocks ( 31.3 ms): last -0.2321, the 64 before: peak 0.4883, largest step 0.00916; step at the hit 0.0174
+KICK  {}           -> KICK   gap  94 blocks ( 62.7 ms): last +0.2541, the 64 before: peak 0.3650, largest step 0.00304; step at the hit 0.0127
+KICK  {}           -> KICK   gap 187 blocks (124.7 ms): last -0.2532, the 64 before: peak 0.3175, largest step 0.00161; step at the hit 0.0107
+KICK  {}           -> KICK   gap 375 blocks (250.0 ms): last -0.1362, the 64 before: peak 0.1362, largest step 0.00100; step at the hit 0.0037
+KICK  {'DEC': 127} -> CYMBAL gap  47 blocks ( 31.3 ms): last +0.2454, the 64 before: peak 0.4381, largest step 0.01480; step at the hit 0.0701
+KICK  {'DEC': 127} -> CYMBAL gap  94 blocks ( 62.7 ms): last -0.4275, the 64 before: peak 0.4275, largest step 0.00791; step at the hit 0.7430
+KICK  {'DEC': 127} -> CYMBAL gap 187 blocks (124.7 ms): last +0.4061, the 64 before: peak 0.4073, largest step 0.00150; step at the hit 0.0906
+KICK  {'DEC': 127} -> CYMBAL gap 375 blocks (250.0 ms): last +0.1398, the 64 before: peak 0.2657, largest step 0.00256; step at the hit 0.1757
+KICK  {'DEC': 127} -> HAT    gap  47 blocks ( 31.3 ms): last +0.2454, the 64 before: peak 0.4381, largest step 0.01480; step at the hit 0.0442
+KICK  {'DEC': 127} -> HAT    gap  94 blocks ( 62.7 ms): last -0.4275, the 64 before: peak 0.4275, largest step 0.00791; step at the hit 0.6286
+KICK  {'DEC': 127} -> HAT    gap 187 blocks (124.7 ms): last +0.4061, the 64 before: peak 0.4073, largest step 0.00150; step at the hit 0.2050
+KICK  {'DEC': 127} -> HAT    gap 375 blocks (250.0 ms): last +0.1398, the 64 before: peak 0.2657, largest step 0.00256; step at the hit 0.0614
+KICK  {'DEC': 127} -> KICK   gap  47 blocks ( 31.3 ms): last +0.2454, the 64 before: peak 0.4381, largest step 0.01480; step at the hit 0.0035
+KICK  {'DEC': 127} -> KICK   gap  94 blocks ( 62.7 ms): last -0.4275, the 64 before: peak 0.4275, largest step 0.00791; step at the hit 0.0085
+KICK  {'DEC': 127} -> KICK   gap 187 blocks (124.7 ms): last +0.4061, the 64 before: peak 0.4073, largest step 0.00150; step at the hit 0.0118
+KICK  {'DEC': 127} -> KICK   gap 375 blocks (250.0 ms): last +0.1398, the 64 before: peak 0.2657, largest step 0.00256; step at the hit 0.0074
+TOM   {}           -> CYMBAL gap  47 blocks ( 31.3 ms): last -0.2755, the 64 before: peak 0.2755, largest step 0.00613; step at the hit 0.5910
+TOM   {}           -> CYMBAL gap  94 blocks ( 62.7 ms): last +0.1382, the 64 before: peak 0.1600, largest step 0.00493; step at the hit 0.1773
+TOM   {}           -> CYMBAL gap 187 blocks (124.7 ms): last -0.1757, the 64 before: peak 0.2131, largest step 0.00173; step at the hit 0.4912
+TOM   {}           -> CYMBAL gap 375 blocks (250.0 ms): last -0.0084, the 64 before: peak 0.0636, largest step 0.00126; step at the hit 0.3239
+TOM   {}           -> HAT    gap  47 blocks ( 31.3 ms): last -0.2755, the 64 before: peak 0.2755, largest step 0.00613; step at the hit 0.4767
+TOM   {}           -> HAT    gap  94 blocks ( 62.7 ms): last +0.1382, the 64 before: peak 0.1600, largest step 0.00493; step at the hit 0.0630
+TOM   {}           -> HAT    gap 187 blocks (124.7 ms): last -0.1757, the 64 before: peak 0.2131, largest step 0.00173; step at the hit 0.3769
+TOM   {}           -> HAT    gap 375 blocks (250.0 ms): last -0.0084, the 64 before: peak 0.0636, largest step 0.00126; step at the hit 0.2096
+TOM   {}           -> KICK   gap  47 blocks ( 31.3 ms): last -0.2755, the 64 before: peak 0.2755, largest step 0.00613; step at the hit 0.0000
+TOM   {}           -> KICK   gap  94 blocks ( 62.7 ms): last +0.1382, the 64 before: peak 0.1600, largest step 0.00493; step at the hit 0.0051
+TOM   {}           -> KICK   gap 187 blocks (124.7 ms): last -0.1757, the 64 before: peak 0.2131, largest step 0.00173; step at the hit 0.0029
+TOM   {}           -> KICK   gap 375 blocks (250.0 ms): last -0.0084, the 64 before: peak 0.0636, largest step 0.00126; step at the hit 0.0042
+TOM   {'DEC': 127} -> CYMBAL gap  47 blocks ( 31.3 ms): last -0.3156, the 64 before: peak 0.3156, largest step 0.00680; step at the hit 0.6311
+TOM   {'DEC': 127} -> CYMBAL gap  94 blocks ( 62.7 ms): last +0.2361, the 64 before: peak 0.2361, largest step 0.00669; step at the hit 0.0794
+TOM   {'DEC': 127} -> CYMBAL gap 187 blocks (124.7 ms): last -0.2012, the 64 before: peak 0.3805, largest step 0.00523; step at the hit 0.5167
+TOM   {'DEC': 127} -> CYMBAL gap 375 blocks (250.0 ms): last -0.3304, the 64 before: peak 0.3304, largest step 0.00466; step at the hit 0.6459
+TOM   {'DEC': 127} -> HAT    gap  47 blocks ( 31.3 ms): last -0.3156, the 64 before: peak 0.3156, largest step 0.00680; step at the hit 0.5167
+TOM   {'DEC': 127} -> HAT    gap  94 blocks ( 62.7 ms): last +0.2361, the 64 before: peak 0.2361, largest step 0.00669; step at the hit 0.0350
+TOM   {'DEC': 127} -> HAT    gap 187 blocks (124.7 ms): last -0.2012, the 64 before: peak 0.3805, largest step 0.00523; step at the hit 0.4024
+TOM   {'DEC': 127} -> HAT    gap 375 blocks (250.0 ms): last -0.3304, the 64 before: peak 0.3304, largest step 0.00466; step at the hit 0.5315
+TOM   {'DEC': 127} -> KICK   gap  47 blocks ( 31.3 ms): last -0.3156, the 64 before: peak 0.3156, largest step 0.00680; step at the hit 0.0010
+TOM   {'DEC': 127} -> KICK   gap  94 blocks ( 62.7 ms): last +0.2361, the 64 before: peak 0.2361, largest step 0.00669; step at the hit 0.0078
+TOM   {'DEC': 127} -> KICK   gap 187 blocks (124.7 ms): last -0.2012, the 64 before: peak 0.3805, largest step 0.00523; step at the hit 0.0061
+TOM   {'DEC': 127} -> KICK   gap 375 blocks (250.0 ms): last -0.3304, the 64 before: peak 0.3304, largest step 0.00466; step at the hit 0.0041
+SNARE {}           -> CYMBAL gap  47 blocks ( 31.3 ms): last +0.0111, the 64 before: peak 0.1381, largest step 0.00773; step at the hit 0.3044
+SNARE {}           -> CYMBAL gap  94 blocks ( 62.7 ms): last -0.0823, the 64 before: peak 0.1422, largest step 0.00509; step at the hit 0.3978
+SNARE {}           -> CYMBAL gap 187 blocks (124.7 ms): last -0.0183, the 64 before: peak 0.0693, largest step 0.00328; step at the hit 0.3338
+SNARE {}           -> CYMBAL gap 375 blocks (250.0 ms): last -0.0013, the 64 before: peak 0.0145, largest step 0.00051; step at the hit 0.3168
+SNARE {}           -> HAT    gap  47 blocks ( 31.3 ms): last +0.0111, the 64 before: peak 0.1381, largest step 0.00773; step at the hit 0.1901
+SNARE {}           -> HAT    gap  94 blocks ( 62.7 ms): last -0.0823, the 64 before: peak 0.1422, largest step 0.00509; step at the hit 0.2835
+SNARE {}           -> HAT    gap 187 blocks (124.7 ms): last -0.0183, the 64 before: peak 0.0693, largest step 0.00328; step at the hit 0.2194
+SNARE {}           -> HAT    gap 375 blocks (250.0 ms): last -0.0013, the 64 before: peak 0.0145, largest step 0.00051; step at the hit 0.2024
+SNARE {}           -> KICK   gap  47 blocks ( 31.3 ms): last +0.0111, the 64 before: peak 0.1381, largest step 0.00773; step at the hit 0.0028
+SNARE {}           -> KICK   gap  94 blocks ( 62.7 ms): last -0.0823, the 64 before: peak 0.1422, largest step 0.00509; step at the hit 0.0002
+SNARE {}           -> KICK   gap 187 blocks (124.7 ms): last -0.0183, the 64 before: peak 0.0693, largest step 0.00328; step at the hit 0.0021
+SNARE {}           -> KICK   gap 375 blocks (250.0 ms): last -0.0013, the 64 before: peak 0.0145, largest step 0.00051; step at the hit 0.0015
+CLAP  {}           -> CYMBAL gap  47 blocks ( 31.3 ms): last +0.0009, the 64 before: peak 0.0800, largest step 0.00788; step at the hit 0.3146
+CLAP  {}           -> CYMBAL gap  94 blocks ( 62.7 ms): last -0.0014, the 64 before: peak 0.0056, largest step 0.00088; step at the hit 0.3169
+CLAP  {}           -> CYMBAL gap 187 blocks (124.7 ms): last +0.0000, the 64 before: peak 0.0000, largest step 0.00000; step at the hit 0.3155
+CLAP  {}           -> CYMBAL gap 375 blocks (250.0 ms): last +0.0000, the 64 before: peak 0.0000, largest step 0.00000; step at the hit 0.3155
+CLAP  {}           -> HAT    gap  47 blocks ( 31.3 ms): last +0.0009, the 64 before: peak 0.0800, largest step 0.00788; step at the hit 0.2002
+CLAP  {}           -> HAT    gap  94 blocks ( 62.7 ms): last -0.0014, the 64 before: peak 0.0056, largest step 0.00088; step at the hit 0.2025
+CLAP  {}           -> HAT    gap 187 blocks (124.7 ms): last +0.0000, the 64 before: peak 0.0000, largest step 0.00000; step at the hit 0.2012
+CLAP  {}           -> HAT    gap 375 blocks (250.0 ms): last +0.0000, the 64 before: peak 0.0000, largest step 0.00000; step at the hit 0.2012
+CLAP  {}           -> KICK   gap  47 blocks ( 31.3 ms): last +0.0009, the 64 before: peak 0.0800, largest step 0.00788; step at the hit 0.0001
+CLAP  {}           -> KICK   gap  94 blocks ( 62.7 ms): last -0.0014, the 64 before: peak 0.0056, largest step 0.00088; step at the hit 0.0001
+CLAP  {}           -> KICK   gap 187 blocks (124.7 ms): last +0.0000, the 64 before: peak 0.0000, largest step 0.00000; step at the hit 0.0001
+CLAP  {}           -> KICK   gap 375 blocks (250.0 ms): last +0.0000, the 64 before: peak 0.0000, largest step 0.00000; step at the hit 0.0001

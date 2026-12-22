@@ -1,0 +1,2029 @@
+{
+ "CYMBAL_V1": false,
+ "turns": [
+  {
+   "seed": 0,
+   "hits": [
+    [
+     1,
+     "CYMBAL"
+    ],
+    [
+     2,
+     "SNARE"
+    ],
+    [
+     3,
+     "CYMBAL"
+    ],
+    [
+     7,
+     "SNARE"
+    ],
+    [
+     12,
+     "TOM"
+    ],
+    [
+     23,
+     "CYMBAL"
+    ],
+    [
+     33,
+     "SNARE"
+    ],
+    [
+     41,
+     "KICK"
+    ],
+    [
+     53,
+     "KICK"
+    ],
+    [
+     54,
+     "TOM"
+    ],
+    [
+     66,
+     "CYMBAL"
+    ],
+    [
+     67,
+     "CYMBAL"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 1,
+   "hits": [
+    [
+     1,
+     "CYMBAL"
+    ],
+    [
+     11,
+     "TOM"
+    ],
+    [
+     17,
+     "CYMBAL"
+    ],
+    [
+     28,
+     "CYMBAL"
+    ],
+    [
+     40,
+     "CYMBAL"
+    ],
+    [
+     41,
+     "CLAP"
+    ],
+    [
+     50,
+     "CYMBAL"
+    ],
+    [
+     58,
+     "SNARE"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8774570226669312
+  },
+  {
+   "seed": 2,
+   "hits": [
+    [
+     1,
+     "KICK"
+    ],
+    [
+     2,
+     "SNARE"
+    ],
+    [
+     13,
+     "HAT"
+    ],
+    [
+     23,
+     "HAT"
+    ],
+    [
+     26,
+     "CYMBAL"
+    ],
+    [
+     27,
+     "CYMBAL"
+    ],
+    [
+     33,
+     "CLAP"
+    ],
+    [
+     41,
+     "CYMBAL"
+    ],
+    [
+     53,
+     "SNARE"
+    ],
+    [
+     62,
+     "HAT"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 3,
+   "hits": [
+    [
+     1,
+     "SNARE"
+    ],
+    [
+     12,
+     "SNARE"
+    ],
+    [
+     21,
+     "HAT"
+    ],
+    [
+     23,
+     "CLAP"
+    ],
+    [
+     32,
+     "CYMBAL"
+    ],
+    [
+     34,
+     "HAT"
+    ],
+    [
+     46,
+     "HAT"
+    ],
+    [
+     55,
+     "CYMBAL"
+    ],
+    [
+     58,
+     "CLAP"
+    ],
+    [
+     66,
+     "CYMBAL"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 4,
+   "hits": [
+    [
+     1,
+     "CYMBAL"
+    ],
+    [
+     4,
+     "CYMBAL"
+    ],
+    [
+     13,
+     "HAT"
+    ],
+    [
+     17,
+     "CYMBAL"
+    ],
+    [
+     19,
+     "CYMBAL"
+    ],
+    [
+     29,
+     "HAT"
+    ],
+    [
+     39,
+     "CYMBAL"
+    ],
+    [
+     43,
+     "KICK"
+    ],
+    [
+     46,
+     "CYMBAL"
+    ],
+    [
+     58,
+     "CYMBAL"
+    ],
+    [
+     66,
+     "KICK"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8290761113166809
+  },
+  {
+   "seed": 5,
+   "hits": [
+    [
+     1,
+     "CYMBAL"
+    ],
+    [
+     10,
+     "TOM"
+    ],
+    [
+     15,
+     "TOM"
+    ],
+    [
+     25,
+     "KICK"
+    ],
+    [
+     33,
+     "HAT"
+    ],
+    [
+     42,
+     "CYMBAL"
+    ],
+    [
+     43,
+     "CYMBAL"
+    ],
+    [
+     49,
+     "CYMBAL"
+    ],
+    [
+     60,
+     "HAT"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 6,
+   "hits": [
+    [
+     1,
+     "CLAP"
+    ],
+    [
+     10,
+     "CYMBAL"
+    ],
+    [
+     20,
+     "SNARE"
+    ],
+    [
+     31,
+     "CLAP"
+    ],
+    [
+     33,
+     "CYMBAL"
+    ],
+    [
+     34,
+     "CYMBAL"
+    ],
+    [
+     35,
+     "CYMBAL"
+    ],
+    [
+     46,
+     "CYMBAL"
+    ],
+    [
+     55,
+     "CYMBAL"
+    ],
+    [
+     67,
+     "SNARE"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 7,
+   "hits": [
+    [
+     1,
+     "CYMBAL"
+    ],
+    [
+     9,
+     "CYMBAL"
+    ],
+    [
+     11,
+     "CYMBAL"
+    ],
+    [
+     12,
+     "TOM"
+    ],
+    [
+     21,
+     "CYMBAL"
+    ],
+    [
+     24,
+     "CLAP"
+    ],
+    [
+     29,
+     "HAT"
+    ],
+    [
+     30,
+     "CYMBAL"
+    ],
+    [
+     33,
+     "TOM"
+    ],
+    [
+     44,
+     "CYMBAL"
+    ],
+    [
+     46,
+     "SNARE"
+    ],
+    [
+     52,
+     "CLAP"
+    ],
+    [
+     62,
+     "CYMBAL"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 8,
+   "hits": [
+    [
+     1,
+     "SNARE"
+    ],
+    [
+     6,
+     "CYMBAL"
+    ],
+    [
+     16,
+     "HAT"
+    ],
+    [
+     19,
+     "TOM"
+    ],
+    [
+     25,
+     "CYMBAL"
+    ],
+    [
+     31,
+     "HAT"
+    ],
+    [
+     41,
+     "CYMBAL"
+    ],
+    [
+     53,
+     "CYMBAL"
+    ],
+    [
+     56,
+     "HAT"
+    ],
+    [
+     57,
+     "CLAP"
+    ],
+    [
+     66,
+     "CYMBAL"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 9,
+   "hits": [
+    [
+     1,
+     "CYMBAL"
+    ],
+    [
+     9,
+     "CYMBAL"
+    ],
+    [
+     19,
+     "CYMBAL"
+    ],
+    [
+     24,
+     "CYMBAL"
+    ],
+    [
+     27,
+     "CYMBAL"
+    ],
+    [
+     34,
+     "HAT"
+    ],
+    [
+     46,
+     "SNARE"
+    ],
+    [
+     58,
+     "CYMBAL"
+    ],
+    [
+     65,
+     "CLAP"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 10,
+   "hits": [
+    [
+     1,
+     "CYMBAL"
+    ],
+    [
+     11,
+     "CYMBAL"
+    ],
+    [
+     16,
+     "CYMBAL"
+    ],
+    [
+     25,
+     "SNARE"
+    ],
+    [
+     31,
+     "HAT"
+    ],
+    [
+     39,
+     "TOM"
+    ],
+    [
+     40,
+     "CYMBAL"
+    ],
+    [
+     43,
+     "HAT"
+    ],
+    [
+     54,
+     "CYMBAL"
+    ],
+    [
+     65,
+     "CLAP"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 11,
+   "hits": [
+    [
+     1,
+     "CYMBAL"
+    ],
+    [
+     12,
+     "CYMBAL"
+    ],
+    [
+     16,
+     "CLAP"
+    ],
+    [
+     19,
+     "CYMBAL"
+    ],
+    [
+     20,
+     "TOM"
+    ],
+    [
+     29,
+     "TOM"
+    ],
+    [
+     41,
+     "HAT"
+    ],
+    [
+     52,
+     "CYMBAL"
+    ],
+    [
+     57,
+     "CLAP"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.9000000953674316
+  },
+  {
+   "seed": 12,
+   "hits": [
+    [
+     1,
+     "TOM"
+    ],
+    [
+     4,
+     "SNARE"
+    ],
+    [
+     13,
+     "KICK"
+    ],
+    [
+     17,
+     "CYMBAL"
+    ],
+    [
+     19,
+     "CYMBAL"
+    ],
+    [
+     31,
+     "CLAP"
+    ],
+    [
+     43,
+     "CYMBAL"
+    ],
+    [
+     48,
+     "CYMBAL"
+    ],
+    [
+     54,
+     "SNARE"
+    ],
+    [
+     61,
+     "CLAP"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999906182289124
+  },
+  {
+   "seed": 13,
+   "hits": [
+    [
+     1,
+     "CYMBAL"
+    ],
+    [
+     11,
+     "SNARE"
+    ],
+    [
+     13,
+     "CYMBAL"
+    ],
+    [
+     22,
+     "CLAP"
+    ],
+    [
+     28,
+     "KICK"
+    ],
+    [
+     37,
+     "CYMBAL"
+    ],
+    [
+     41,
+     "CYMBAL"
+    ],
+    [
+     47,
+     "HAT"
+    ],
+    [
+     50,
+     "TOM"
+    ],
+    [
+     54,
+     "HAT"
+    ],
+    [
+     61,
+     "CLAP"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.9000000953674316
+  },
+  {
+   "seed": 14,
+   "hits": [
+    [
+     1,
+     "CYMBAL"
+    ],
+    [
+     13,
+     "CLAP"
+    ],
+    [
+     15,
+     "CYMBAL"
+    ],
+    [
+     25,
+     "SNARE"
+    ],
+    [
+     31,
+     "TOM"
+    ],
+    [
+     37,
+     "KICK"
+    ],
+    [
+     40,
+     "HAT"
+    ],
+    [
+     45,
+     "CYMBAL"
+    ],
+    [
+     53,
+     "CYMBAL"
+    ],
+    [
+     63,
+     "KICK"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.7265487909317017
+  },
+  {
+   "seed": 15,
+   "hits": [
+    [
+     1,
+     "CYMBAL"
+    ],
+    [
+     8,
+     "CYMBAL"
+    ],
+    [
+     11,
+     "CLAP"
+    ],
+    [
+     19,
+     "TOM"
+    ],
+    [
+     23,
+     "SNARE"
+    ],
+    [
+     25,
+     "CYMBAL"
+    ],
+    [
+     31,
+     "CYMBAL"
+    ],
+    [
+     33,
+     "SNARE"
+    ],
+    [
+     40,
+     "SNARE"
+    ],
+    [
+     48,
+     "SNARE"
+    ],
+    [
+     60,
+     "CYMBAL"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8623647093772888
+  },
+  {
+   "seed": 16,
+   "hits": [
+    [
+     1,
+     "CYMBAL"
+    ],
+    [
+     8,
+     "CYMBAL"
+    ],
+    [
+     12,
+     "CYMBAL"
+    ],
+    [
+     14,
+     "CYMBAL"
+    ],
+    [
+     23,
+     "CYMBAL"
+    ],
+    [
+     24,
+     "CYMBAL"
+    ],
+    [
+     27,
+     "CYMBAL"
+    ],
+    [
+     38,
+     "CYMBAL"
+    ],
+    [
+     39,
+     "CLAP"
+    ],
+    [
+     47,
+     "SNARE"
+    ],
+    [
+     56,
+     "TOM"
+    ],
+    [
+     57,
+     "HAT"
+    ],
+    [
+     61,
+     "CYMBAL"
+    ],
+    [
+     63,
+     "TOM"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 17,
+   "hits": [
+    [
+     1,
+     "CYMBAL"
+    ],
+    [
+     8,
+     "KICK"
+    ],
+    [
+     13,
+     "CLAP"
+    ],
+    [
+     20,
+     "CLAP"
+    ],
+    [
+     32,
+     "SNARE"
+    ],
+    [
+     43,
+     "HAT"
+    ],
+    [
+     51,
+     "CLAP"
+    ],
+    [
+     62,
+     "SNARE"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 18,
+   "hits": [
+    [
+     1,
+     "SNARE"
+    ],
+    [
+     6,
+     "CYMBAL"
+    ],
+    [
+     17,
+     "CYMBAL"
+    ],
+    [
+     18,
+     "CYMBAL"
+    ],
+    [
+     20,
+     "CLAP"
+    ],
+    [
+     27,
+     "TOM"
+    ],
+    [
+     33,
+     "CLAP"
+    ],
+    [
+     45,
+     "SNARE"
+    ],
+    [
+     56,
+     "KICK"
+    ],
+    [
+     67,
+     "CYMBAL"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 19,
+   "hits": [
+    [
+     1,
+     "HAT"
+    ],
+    [
+     12,
+     "KICK"
+    ],
+    [
+     22,
+     "CLAP"
+    ],
+    [
+     32,
+     "HAT"
+    ],
+    [
+     40,
+     "CYMBAL"
+    ],
+    [
+     49,
+     "SNARE"
+    ],
+    [
+     55,
+     "SNARE"
+    ],
+    [
+     65,
+     "CYMBAL"
+    ],
+    [
+     67,
+     "CYMBAL"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 20,
+   "hits": [
+    [
+     1,
+     "SNARE"
+    ],
+    [
+     4,
+     "CLAP"
+    ],
+    [
+     6,
+     "CYMBAL"
+    ],
+    [
+     14,
+     "CLAP"
+    ],
+    [
+     20,
+     "CYMBAL"
+    ],
+    [
+     25,
+     "TOM"
+    ],
+    [
+     31,
+     "CLAP"
+    ],
+    [
+     37,
+     "KICK"
+    ],
+    [
+     41,
+     "CYMBAL"
+    ],
+    [
+     46,
+     "SNARE"
+    ],
+    [
+     56,
+     "CYMBAL"
+    ],
+    [
+     61,
+     "HAT"
+    ],
+    [
+     63,
+     "KICK"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 21,
+   "hits": [
+    [
+     1,
+     "CYMBAL"
+    ],
+    [
+     13,
+     "TOM"
+    ],
+    [
+     19,
+     "CLAP"
+    ],
+    [
+     22,
+     "CYMBAL"
+    ],
+    [
+     27,
+     "CYMBAL"
+    ],
+    [
+     28,
+     "TOM"
+    ],
+    [
+     37,
+     "CYMBAL"
+    ],
+    [
+     45,
+     "CYMBAL"
+    ],
+    [
+     57,
+     "CYMBAL"
+    ],
+    [
+     67,
+     "CYMBAL"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8492893576622009
+  },
+  {
+   "seed": 22,
+   "hits": [
+    [
+     1,
+     "CLAP"
+    ],
+    [
+     5,
+     "CLAP"
+    ],
+    [
+     6,
+     "HAT"
+    ],
+    [
+     12,
+     "CYMBAL"
+    ],
+    [
+     21,
+     "SNARE"
+    ],
+    [
+     25,
+     "CYMBAL"
+    ],
+    [
+     32,
+     "KICK"
+    ],
+    [
+     42,
+     "CYMBAL"
+    ],
+    [
+     51,
+     "CYMBAL"
+    ],
+    [
+     59,
+     "CYMBAL"
+    ],
+    [
+     61,
+     "CYMBAL"
+    ],
+    [
+     67,
+     "CYMBAL"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 23,
+   "hits": [
+    [
+     1,
+     "CYMBAL"
+    ],
+    [
+     9,
+     "CYMBAL"
+    ],
+    [
+     17,
+     "TOM"
+    ],
+    [
+     21,
+     "CYMBAL"
+    ],
+    [
+     26,
+     "TOM"
+    ],
+    [
+     32,
+     "CYMBAL"
+    ],
+    [
+     43,
+     "CYMBAL"
+    ],
+    [
+     46,
+     "CYMBAL"
+    ],
+    [
+     49,
+     "HAT"
+    ],
+    [
+     59,
+     "CYMBAL"
+    ],
+    [
+     62,
+     "KICK"
+    ],
+    [
+     64,
+     "CYMBAL"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999893665313721
+  },
+  {
+   "seed": 24,
+   "hits": [
+    [
+     1,
+     "CYMBAL"
+    ],
+    [
+     8,
+     "CYMBAL"
+    ],
+    [
+     9,
+     "CYMBAL"
+    ],
+    [
+     18,
+     "SNARE"
+    ],
+    [
+     21,
+     "CYMBAL"
+    ],
+    [
+     30,
+     "CYMBAL"
+    ],
+    [
+     34,
+     "CYMBAL"
+    ],
+    [
+     39,
+     "CYMBAL"
+    ],
+    [
+     51,
+     "CYMBAL"
+    ],
+    [
+     62,
+     "HAT"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 25,
+   "hits": [
+    [
+     1,
+     "TOM"
+    ],
+    [
+     8,
+     "HAT"
+    ],
+    [
+     20,
+     "CYMBAL"
+    ],
+    [
+     23,
+     "CYMBAL"
+    ],
+    [
+     27,
+     "TOM"
+    ],
+    [
+     36,
+     "CLAP"
+    ],
+    [
+     48,
+     "CLAP"
+    ],
+    [
+     52,
+     "CYMBAL"
+    ],
+    [
+     60,
+     "SNARE"
+    ],
+    [
+     65,
+     "CYMBAL"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8833544850349426
+  },
+  {
+   "seed": 26,
+   "hits": [
+    [
+     1,
+     "CLAP"
+    ],
+    [
+     6,
+     "CYMBAL"
+    ],
+    [
+     7,
+     "CYMBAL"
+    ],
+    [
+     9,
+     "KICK"
+    ],
+    [
+     20,
+     "KICK"
+    ],
+    [
+     28,
+     "CYMBAL"
+    ],
+    [
+     29,
+     "HAT"
+    ],
+    [
+     40,
+     "CLAP"
+    ],
+    [
+     50,
+     "CYMBAL"
+    ],
+    [
+     58,
+     "KICK"
+    ],
+    [
+     60,
+     "CYMBAL"
+    ],
+    [
+     66,
+     "CYMBAL"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 27,
+   "hits": [
+    [
+     1,
+     "CYMBAL"
+    ],
+    [
+     11,
+     "CYMBAL"
+    ],
+    [
+     12,
+     "SNARE"
+    ],
+    [
+     24,
+     "TOM"
+    ],
+    [
+     26,
+     "CYMBAL"
+    ],
+    [
+     29,
+     "HAT"
+    ],
+    [
+     36,
+     "CYMBAL"
+    ],
+    [
+     48,
+     "CYMBAL"
+    ],
+    [
+     56,
+     "TOM"
+    ],
+    [
+     65,
+     "CYMBAL"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 28,
+   "hits": [
+    [
+     1,
+     "CYMBAL"
+    ],
+    [
+     9,
+     "TOM"
+    ],
+    [
+     13,
+     "CYMBAL"
+    ],
+    [
+     20,
+     "CYMBAL"
+    ],
+    [
+     26,
+     "CYMBAL"
+    ],
+    [
+     34,
+     "CYMBAL"
+    ],
+    [
+     44,
+     "CLAP"
+    ],
+    [
+     48,
+     "TOM"
+    ],
+    [
+     59,
+     "CYMBAL"
+    ],
+    [
+     61,
+     "CYMBAL"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 29,
+   "hits": [
+    [
+     1,
+     "CLAP"
+    ],
+    [
+     7,
+     "CYMBAL"
+    ],
+    [
+     8,
+     "CYMBAL"
+    ],
+    [
+     9,
+     "CLAP"
+    ],
+    [
+     15,
+     "KICK"
+    ],
+    [
+     22,
+     "CYMBAL"
+    ],
+    [
+     34,
+     "CYMBAL"
+    ],
+    [
+     44,
+     "SNARE"
+    ],
+    [
+     56,
+     "SNARE"
+    ],
+    [
+     65,
+     "KICK"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 30,
+   "hits": [
+    [
+     1,
+     "CYMBAL"
+    ],
+    [
+     9,
+     "CYMBAL"
+    ],
+    [
+     16,
+     "CYMBAL"
+    ],
+    [
+     19,
+     "CYMBAL"
+    ],
+    [
+     22,
+     "CLAP"
+    ],
+    [
+     26,
+     "CYMBAL"
+    ],
+    [
+     38,
+     "KICK"
+    ],
+    [
+     47,
+     "TOM"
+    ],
+    [
+     51,
+     "CYMBAL"
+    ],
+    [
+     61,
+     "CYMBAL"
+    ],
+    [
+     63,
+     "TOM"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 31,
+   "hits": [
+    [
+     1,
+     "CYMBAL"
+    ],
+    [
+     10,
+     "HAT"
+    ],
+    [
+     13,
+     "KICK"
+    ],
+    [
+     25,
+     "HAT"
+    ],
+    [
+     28,
+     "CYMBAL"
+    ],
+    [
+     35,
+     "CYMBAL"
+    ],
+    [
+     37,
+     "CLAP"
+    ],
+    [
+     38,
+     "HAT"
+    ],
+    [
+     46,
+     "KICK"
+    ],
+    [
+     57,
+     "HAT"
+    ],
+    [
+     66,
+     "CLAP"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 32,
+   "hits": [
+    [
+     1,
+     "TOM"
+    ],
+    [
+     13,
+     "CYMBAL"
+    ],
+    [
+     17,
+     "CYMBAL"
+    ],
+    [
+     18,
+     "CYMBAL"
+    ],
+    [
+     27,
+     "CYMBAL"
+    ],
+    [
+     32,
+     "SNARE"
+    ],
+    [
+     42,
+     "TOM"
+    ],
+    [
+     54,
+     "KICK"
+    ],
+    [
+     62,
+     "CYMBAL"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 33,
+   "hits": [
+    [
+     1,
+     "HAT"
+    ],
+    [
+     10,
+     "HAT"
+    ],
+    [
+     22,
+     "SNARE"
+    ],
+    [
+     23,
+     "CYMBAL"
+    ],
+    [
+     31,
+     "HAT"
+    ],
+    [
+     37,
+     "CLAP"
+    ],
+    [
+     47,
+     "SNARE"
+    ],
+    [
+     55,
+     "CYMBAL"
+    ],
+    [
+     63,
+     "CYMBAL"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 34,
+   "hits": [
+    [
+     1,
+     "KICK"
+    ],
+    [
+     2,
+     "CLAP"
+    ],
+    [
+     11,
+     "CYMBAL"
+    ],
+    [
+     20,
+     "CLAP"
+    ],
+    [
+     26,
+     "CLAP"
+    ],
+    [
+     36,
+     "CYMBAL"
+    ],
+    [
+     38,
+     "CYMBAL"
+    ],
+    [
+     39,
+     "CYMBAL"
+    ],
+    [
+     41,
+     "SNARE"
+    ],
+    [
+     44,
+     "KICK"
+    ],
+    [
+     49,
+     "CYMBAL"
+    ],
+    [
+     56,
+     "CYMBAL"
+    ],
+    [
+     66,
+     "CYMBAL"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 35,
+   "hits": [
+    [
+     1,
+     "CYMBAL"
+    ],
+    [
+     6,
+     "CYMBAL"
+    ],
+    [
+     11,
+     "HAT"
+    ],
+    [
+     22,
+     "KICK"
+    ],
+    [
+     24,
+     "TOM"
+    ],
+    [
+     33,
+     "KICK"
+    ],
+    [
+     36,
+     "CYMBAL"
+    ],
+    [
+     47,
+     "SNARE"
+    ],
+    [
+     50,
+     "KICK"
+    ],
+    [
+     57,
+     "CYMBAL"
+    ],
+    [
+     65,
+     "CYMBAL"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 36,
+   "hits": [
+    [
+     1,
+     "HAT"
+    ],
+    [
+     5,
+     "CYMBAL"
+    ],
+    [
+     13,
+     "HAT"
+    ],
+    [
+     15,
+     "TOM"
+    ],
+    [
+     22,
+     "CYMBAL"
+    ],
+    [
+     34,
+     "CYMBAL"
+    ],
+    [
+     37,
+     "HAT"
+    ],
+    [
+     38,
+     "SNARE"
+    ],
+    [
+     41,
+     "HAT"
+    ],
+    [
+     47,
+     "SNARE"
+    ],
+    [
+     52,
+     "CYMBAL"
+    ],
+    [
+     54,
+     "HAT"
+    ],
+    [
+     63,
+     "CYMBAL"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 37,
+   "hits": [
+    [
+     1,
+     "CYMBAL"
+    ],
+    [
+     2,
+     "SNARE"
+    ],
+    [
+     13,
+     "CLAP"
+    ],
+    [
+     16,
+     "CYMBAL"
+    ],
+    [
+     26,
+     "HAT"
+    ],
+    [
+     32,
+     "CYMBAL"
+    ],
+    [
+     44,
+     "KICK"
+    ],
+    [
+     53,
+     "CYMBAL"
+    ],
+    [
+     64,
+     "SNARE"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 38,
+   "hits": [
+    [
+     1,
+     "SNARE"
+    ],
+    [
+     5,
+     "CYMBAL"
+    ],
+    [
+     11,
+     "CYMBAL"
+    ],
+    [
+     12,
+     "CYMBAL"
+    ],
+    [
+     13,
+     "CYMBAL"
+    ],
+    [
+     17,
+     "CYMBAL"
+    ],
+    [
+     26,
+     "CYMBAL"
+    ],
+    [
+     30,
+     "HAT"
+    ],
+    [
+     42,
+     "TOM"
+    ],
+    [
+     53,
+     "CLAP"
+    ],
+    [
+     64,
+     "KICK"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  },
+  {
+   "seed": 39,
+   "hits": [
+    [
+     1,
+     "SNARE"
+    ],
+    [
+     5,
+     "SNARE"
+    ],
+    [
+     9,
+     "CYMBAL"
+    ],
+    [
+     19,
+     "CLAP"
+    ],
+    [
+     31,
+     "CLAP"
+    ],
+    [
+     38,
+     "HAT"
+    ],
+    [
+     41,
+     "CLAP"
+    ],
+    [
+     44,
+     "KICK"
+    ],
+    [
+     46,
+     "SNARE"
+    ],
+    [
+     52,
+     "TOM"
+    ],
+    [
+     53,
+     "KICK"
+    ],
+    [
+     60,
+     "CYMBAL"
+    ],
+    [
+     63,
+     "KICK"
+    ],
+    [
+     65,
+     "KICK"
+    ],
+    [
+     66,
+     "HAT"
+    ]
+   ],
+   "first": null,
+   "finite": true,
+   "peak": 0.8999999761581421
+  }
+ ]
+}

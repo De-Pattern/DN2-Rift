@@ -1,0 +1,360 @@
+KICK    {}                                 -> CYMBAL gap  2 note 48  last +0.5242  step 0.2088  near 0.0205  x10.2
+KICK    {}                                 -> CYMBAL gap  2 note 60  last +0.5242  step 0.2088  near 0.0206  x10.1
+KICK    {}                                 -> CYMBAL gap  3 note 48  last +0.5243  step 0.2088  near 0.0184  x11.3
+KICK    {}                                 -> CYMBAL gap  3 note 60  last +0.5243  step 0.2088  near 0.0184  x11.3
+KICK    {}                                 -> CYMBAL gap  5 note 48  last +0.5226  step 0.2071  near 0.0001  x1549.4
+KICK    {}                                 -> CYMBAL gap  5 note 60  last +0.4115  step 0.0960  near 0.0084  x11.4
+KICK    {}                                 -> CYMBAL gap  9 note 48  last +0.0146  step 0.3009  near 0.0103  x29.2
+KICK    {}                                 -> CYMBAL gap  9 note 60  last -0.5243  step 0.8398  near 0.0033  x255.9
+KICK    {}                                 -> CYMBAL gap 17 note 48  last -0.5239  step 0.8394  near 0.0000  x21080.8
+KICK    {}                                 -> CYMBAL gap 17 note 60  last +0.4995  step 0.1840  near 0.0118  x15.6
+KICK    {}                                 -> KICK   gap  2 note 48  last +0.5242  step 0.0201  near 0.0205  x1.0
+KICK    {}                                 -> KICK   gap  2 note 60  last +0.5242  step 0.0202  near 0.0206  x1.0
+KICK    {}                                 -> KICK   gap  3 note 48  last +0.5243  step 0.0253  near 0.0184  x1.4
+KICK    {}                                 -> KICK   gap  3 note 60  last +0.5243  step 0.0252  near 0.0184  x1.4
+KICK    {}                                 -> KICK   gap  5 note 48  last +0.5226  step 0.0304  near 0.0001  x227.5
+KICK    {}                                 -> KICK   gap  5 note 60  last +0.4115  step 0.0259  near 0.0084  x3.1
+KICK    {}                                 -> KICK   gap  9 note 48  last +0.0146  step 0.0162  near 0.0103  x1.6
+KICK    {}                                 -> KICK   gap  9 note 60  last -0.5243  step 0.0089  near 0.0033  x2.7
+KICK    {}                                 -> KICK   gap 17 note 48  last -0.5239  step 0.0120  near 0.0000  x302.0
+KICK    {}                                 -> KICK   gap 17 note 60  last +0.4995  step 0.0068  near 0.0118  x0.6
+KICK    {}                                 -> HAT    gap  2 note 48  last +0.5242  step 0.3231  near 0.0205  x15.8
+KICK    {}                                 -> HAT    gap  2 note 60  last +0.5242  step 0.3231  near 0.0206  x15.7
+KICK    {}                                 -> HAT    gap  3 note 48  last +0.5243  step 0.3231  near 0.0184  x17.5
+KICK    {}                                 -> HAT    gap  3 note 60  last +0.5243  step 0.3231  near 0.0184  x17.5
+KICK    {}                                 -> HAT    gap  5 note 48  last +0.5226  step 0.3215  near 0.0001  x2404.7
+KICK    {}                                 -> HAT    gap  5 note 60  last +0.4115  step 0.2104  near 0.0084  x24.9
+KICK    {}                                 -> HAT    gap  9 note 48  last +0.0146  step 0.1865  near 0.0103  x18.1
+KICK    {}                                 -> HAT    gap  9 note 60  last -0.5243  step 0.7254  near 0.0033  x221.1
+KICK    {}                                 -> HAT    gap 17 note 48  last -0.5239  step 0.7250  near 0.0000  x18209.1
+KICK    {}                                 -> HAT    gap 17 note 60  last +0.4995  step 0.2983  near 0.0118  x25.4
+SNARE   {}                                 -> CYMBAL gap  2 note 48  last +0.2785  step 0.0370  near 0.1424  x0.3
+SNARE   {}                                 -> CYMBAL gap  2 note 60  last +0.0998  step 0.2157  near 0.1404  x1.5
+SNARE   {}                                 -> CYMBAL gap  3 note 48  last +0.1212  step 0.1943  near 0.0407  x4.8
+SNARE   {}                                 -> CYMBAL gap  3 note 60  last -0.2291  step 0.5446  near 0.0257  x21.2
+SNARE   {}                                 -> CYMBAL gap  5 note 48  last -0.2198  step 0.5353  near 0.0069  x77.6
+SNARE   {}                                 -> CYMBAL gap  5 note 60  last +0.0675  step 0.2480  near 0.0088  x28.2
+SNARE   {}                                 -> CYMBAL gap  9 note 48  last +0.0372  step 0.2783  near 0.0037  x74.4
+SNARE   {}                                 -> CYMBAL gap  9 note 60  last -0.2501  step 0.5656  near 0.0124  x45.4
+SNARE   {}                                 -> CYMBAL gap 17 note 48  last -0.2185  step 0.5340  near 0.0058  x92.5
+SNARE   {}                                 -> CYMBAL gap 17 note 60  last +0.0987  step 0.2168  near 0.0100  x21.6
+SNARE   {}                                 -> KICK   gap  2 note 48  last +0.2785  step 0.0118  near 0.1424  x0.1
+SNARE   {}                                 -> KICK   gap  2 note 60  last +0.0998  step 0.0057  near 0.1404  x0.0
+SNARE   {}                                 -> KICK   gap  3 note 48  last +0.1212  step 0.0078  near 0.0407  x0.2
+SNARE   {}                                 -> KICK   gap  3 note 60  last -0.2291  step 0.0052  near 0.0257  x0.2
+SNARE   {}                                 -> KICK   gap  5 note 48  last -0.2198  step 0.0035  near 0.0069  x0.5
+SNARE   {}                                 -> KICK   gap  5 note 60  last +0.0675  step 0.0030  near 0.0088  x0.3
+SNARE   {}                                 -> KICK   gap  9 note 48  last +0.0372  step 0.0017  near 0.0037  x0.4
+SNARE   {}                                 -> KICK   gap  9 note 60  last -0.2501  step 0.0049  near 0.0124  x0.4
+SNARE   {}                                 -> KICK   gap 17 note 48  last -0.2185  step 0.0024  near 0.0058  x0.4
+SNARE   {}                                 -> KICK   gap 17 note 60  last +0.0987  step 0.0051  near 0.0100  x0.5
+SNARE   {}                                 -> HAT    gap  2 note 48  last +0.2785  step 0.0774  near 0.1424  x0.5
+SNARE   {}                                 -> HAT    gap  2 note 60  last +0.0998  step 0.1014  near 0.1404  x0.7
+SNARE   {}                                 -> HAT    gap  3 note 48  last +0.1212  step 0.0800  near 0.0407  x2.0
+SNARE   {}                                 -> HAT    gap  3 note 60  last -0.2291  step 0.4303  near 0.0257  x16.8
+SNARE   {}                                 -> HAT    gap  5 note 48  last -0.2198  step 0.4209  near 0.0069  x61.1
+SNARE   {}                                 -> HAT    gap  5 note 60  last +0.0675  step 0.1336  near 0.0088  x15.2
+SNARE   {}                                 -> HAT    gap  9 note 48  last +0.0372  step 0.1639  near 0.0037  x43.9
+SNARE   {}                                 -> HAT    gap  9 note 60  last -0.2501  step 0.4512  near 0.0124  x36.3
+SNARE   {}                                 -> HAT    gap 17 note 48  last -0.2185  step 0.4196  near 0.0058  x72.7
+SNARE   {}                                 -> HAT    gap 17 note 60  last +0.0987  step 0.1025  near 0.0100  x10.2
+HAT     {}                                 -> CYMBAL gap  2 note 48  last +0.1710  step 0.0414  near 0.6961  x0.1
+HAT     {}                                 -> CYMBAL gap  2 note 60  last +0.2199  step 0.0903  near 0.6881  x0.1
+HAT     {}                                 -> CYMBAL gap  3 note 48  last -0.2868  step 0.4830  near 0.6422  x0.8
+HAT     {}                                 -> CYMBAL gap  3 note 60  last -0.2856  step 0.4818  near 0.6424  x0.7
+HAT     {}                                 -> CYMBAL gap  5 note 48  last -0.1899  step 0.3763  near 0.6937  x0.5
+HAT     {}                                 -> CYMBAL gap  5 note 60  last -0.1901  step 0.3765  near 0.6979  x0.5
+HAT     {}                                 -> CYMBAL gap  9 note 48  last -0.0459  step 0.1899  near 0.6690  x0.3
+HAT     {}                                 -> CYMBAL gap  9 note 60  last -0.0165  step 0.1606  near 0.8479  x0.2
+HAT     {}                                 -> CYMBAL gap 17 note 48  last -0.3524  step 0.6237  near 0.5799  x1.1
+HAT     {}                                 -> CYMBAL gap 17 note 60  last -0.1279  step 0.3992  near 0.5928  x0.7
+HAT     {}                                 -> KICK   gap  2 note 48  last +0.1710  step 0.0031  near 0.6961  x0.0
+HAT     {}                                 -> KICK   gap  2 note 60  last +0.2199  step 0.0046  near 0.6881  x0.0
+HAT     {}                                 -> KICK   gap  3 note 48  last -0.2868  step 0.0111  near 0.6422  x0.0
+HAT     {}                                 -> KICK   gap  3 note 60  last -0.2856  step 0.0111  near 0.6424  x0.0
+HAT     {}                                 -> KICK   gap  5 note 48  last -0.1899  step 0.0079  near 0.6937  x0.0
+HAT     {}                                 -> KICK   gap  5 note 60  last -0.1901  step 0.0079  near 0.6979  x0.0
+HAT     {}                                 -> KICK   gap  9 note 48  last -0.0459  step 0.0030  near 0.6690  x0.0
+HAT     {}                                 -> KICK   gap  9 note 60  last -0.0165  step 0.0021  near 0.8479  x0.0
+HAT     {}                                 -> KICK   gap 17 note 48  last -0.3524  step 0.0120  near 0.5799  x0.0
+HAT     {}                                 -> KICK   gap 17 note 60  last -0.1279  step 0.0050  near 0.5928  x0.0
+HAT     {}                                 -> HAT    gap  2 note 48  last +0.1710  step 0.4323  near 0.6961  x0.6
+HAT     {}                                 -> HAT    gap  2 note 60  last +0.2199  step 0.4396  near 0.6881  x0.6
+HAT     {}                                 -> HAT    gap  3 note 48  last -0.2868  step 0.1957  near 0.6422  x0.3
+HAT     {}                                 -> HAT    gap  3 note 60  last -0.2856  step 0.3776  near 0.6424  x0.6
+HAT     {}                                 -> HAT    gap  5 note 48  last -0.1899  step 0.4568  near 0.6937  x0.7
+HAT     {}                                 -> HAT    gap  5 note 60  last -0.1901  step 0.0802  near 0.6979  x0.1
+HAT     {}                                 -> HAT    gap  9 note 48  last -0.0459  step 0.3453  near 0.6690  x0.5
+HAT     {}                                 -> HAT    gap  9 note 60  last -0.0165  step 0.1335  near 0.8479  x0.2
+HAT     {}                                 -> HAT    gap 17 note 48  last -0.3524  step 0.2847  near 0.5799  x0.5
+HAT     {}                                 -> HAT    gap 17 note 60  last -0.1279  step 0.4902  near 0.5928  x0.8
+CLAP    {}                                 -> CYMBAL gap  2 note 48  last +0.7919  step 0.4764  near 0.0901  x5.3
+CLAP    {}                                 -> CYMBAL gap  2 note 60  last -0.3445  step 0.6600  near 0.1444  x4.6
+CLAP    {}                                 -> CYMBAL gap  3 note 48  last -0.3021  step 0.6176  near 0.2271  x2.7
+CLAP    {}                                 -> CYMBAL gap  3 note 60  last -0.3625  step 0.6780  near 0.1444  x4.7
+CLAP    {}                                 -> CYMBAL gap  5 note 48  last -0.5638  step 0.8793  near 0.0969  x9.1
+CLAP    {}                                 -> CYMBAL gap  5 note 60  last -0.4909  step 0.8064  near 0.0579  x13.9
+CLAP    {}                                 -> CYMBAL gap  9 note 48  last -0.5933  step 0.9088  near 0.1058  x8.6
+CLAP    {}                                 -> CYMBAL gap  9 note 60  last -0.3699  step 0.6854  near 0.0528  x13.0
+CLAP    {}                                 -> CYMBAL gap 17 note 48  last -0.2495  step 0.5650  near 0.0120  x47.2
+CLAP    {}                                 -> CYMBAL gap 17 note 60  last +0.0617  step 0.2538  near 0.0270  x9.4
+CLAP    {}                                 -> KICK   gap  2 note 48  last +0.7919  step 0.0252  near 0.0901  x0.3
+CLAP    {}                                 -> KICK   gap  2 note 60  last -0.3445  step 0.0104  near 0.1444  x0.1
+CLAP    {}                                 -> KICK   gap  3 note 48  last -0.3021  step 0.0088  near 0.2271  x0.0
+CLAP    {}                                 -> KICK   gap  3 note 60  last -0.3625  step 0.0113  near 0.1444  x0.1
+CLAP    {}                                 -> KICK   gap  5 note 48  last -0.5638  step 0.0177  near 0.0969  x0.2
+CLAP    {}                                 -> KICK   gap  5 note 60  last -0.4909  step 0.0152  near 0.0579  x0.3
+CLAP    {}                                 -> KICK   gap  9 note 48  last -0.5933  step 0.0182  near 0.1058  x0.2
+CLAP    {}                                 -> KICK   gap  9 note 60  last -0.3699  step 0.0117  near 0.0528  x0.2
+CLAP    {}                                 -> KICK   gap 17 note 48  last -0.2495  step 0.0080  near 0.0120  x0.7
+CLAP    {}                                 -> KICK   gap 17 note 60  last +0.0617  step 0.0018  near 0.0270  x0.1
+CLAP    {}                                 -> HAT    gap  2 note 48  last +0.7919  step 0.5907  near 0.0901  x6.6
+CLAP    {}                                 -> HAT    gap  2 note 60  last -0.3445  step 0.5456  near 0.1444  x3.8
+CLAP    {}                                 -> HAT    gap  3 note 48  last -0.3021  step 0.5033  near 0.2271  x2.2
+CLAP    {}                                 -> HAT    gap  3 note 60  last -0.3625  step 0.5637  near 0.1444  x3.9
+CLAP    {}                                 -> HAT    gap  5 note 48  last -0.5638  step 0.7649  near 0.0969  x7.9
+CLAP    {}                                 -> HAT    gap  5 note 60  last -0.4909  step 0.6920  near 0.0579  x12.0
+CLAP    {}                                 -> HAT    gap  9 note 48  last -0.5933  step 0.7944  near 0.1058  x7.5
+CLAP    {}                                 -> HAT    gap  9 note 60  last -0.3699  step 0.5710  near 0.0528  x10.8
+CLAP    {}                                 -> HAT    gap 17 note 48  last -0.2495  step 0.4507  near 0.0120  x37.6
+CLAP    {}                                 -> HAT    gap 17 note 60  last +0.0617  step 0.1394  near 0.0270  x5.2
+TOM     {}                                 -> CYMBAL gap  2 note 48  last +0.3710  step 0.0555  near 0.0100  x5.6
+TOM     {}                                 -> CYMBAL gap  2 note 60  last +0.3620  step 0.0465  near 0.0097  x4.8
+TOM     {}                                 -> CYMBAL gap  3 note 48  last +0.5094  step 0.1939  near 0.0100  x19.5
+TOM     {}                                 -> CYMBAL gap  3 note 60  last +0.4766  step 0.1611  near 0.0097  x16.7
+TOM     {}                                 -> CYMBAL gap  5 note 48  last +0.4080  step 0.0926  near 0.0029  x31.8
+TOM     {}                                 -> CYMBAL gap  5 note 60  last +0.0928  step 0.2227  near 0.0101  x22.1
+TOM     {}                                 -> CYMBAL gap  9 note 48  last -0.1671  step 0.4826  near 0.0051  x93.7
+TOM     {}                                 -> CYMBAL gap  9 note 60  last -0.4833  step 0.7988  near 0.0038  x208.8
+TOM     {}                                 -> CYMBAL gap 17 note 48  last -0.3866  step 0.7020  near 0.0033  x213.2
+TOM     {}                                 -> CYMBAL gap 17 note 60  last +0.3252  step 0.0097  near 0.0057  x1.7
+TOM     {}                                 -> KICK   gap  2 note 48  last +0.3710  step 0.0133  near 0.0100  x1.3
+TOM     {}                                 -> KICK   gap  2 note 60  last +0.3620  step 0.0130  near 0.0097  x1.3
+TOM     {}                                 -> KICK   gap  3 note 48  last +0.5094  step 0.0212  near 0.0100  x2.1
+TOM     {}                                 -> KICK   gap  3 note 60  last +0.4766  step 0.0199  near 0.0097  x2.1
+TOM     {}                                 -> KICK   gap  5 note 48  last +0.4080  step 0.0238  near 0.0029  x8.2
+TOM     {}                                 -> KICK   gap  5 note 60  last +0.0928  step 0.0120  near 0.0101  x1.2
+TOM     {}                                 -> KICK   gap  9 note 48  last -0.1671  step 0.0077  near 0.0051  x1.5
+TOM     {}                                 -> KICK   gap  9 note 60  last -0.4833  step 0.0154  near 0.0038  x4.0
+TOM     {}                                 -> KICK   gap 17 note 48  last -0.3866  step 0.0196  near 0.0033  x6.0
+TOM     {}                                 -> KICK   gap 17 note 60  last +0.3252  step 0.0199  near 0.0057  x3.5
+TOM     {}                                 -> HAT    gap  2 note 48  last +0.3710  step 0.1698  near 0.0100  x17.0
+TOM     {}                                 -> HAT    gap  2 note 60  last +0.3620  step 0.1608  near 0.0097  x16.6
+TOM     {}                                 -> HAT    gap  3 note 48  last +0.5094  step 0.3083  near 0.0100  x30.9
+TOM     {}                                 -> HAT    gap  3 note 60  last +0.4766  step 0.2755  near 0.0097  x28.5
+TOM     {}                                 -> HAT    gap  5 note 48  last +0.4080  step 0.2069  near 0.0029  x71.1
+TOM     {}                                 -> HAT    gap  5 note 60  last +0.0928  step 0.1084  near 0.0101  x10.7
+TOM     {}                                 -> HAT    gap  9 note 48  last -0.1671  step 0.3682  near 0.0051  x71.5
+TOM     {}                                 -> HAT    gap  9 note 60  last -0.4833  step 0.6845  near 0.0038  x178.9
+TOM     {}                                 -> HAT    gap 17 note 48  last -0.3866  step 0.5877  near 0.0033  x178.5
+TOM     {}                                 -> HAT    gap 17 note 60  last +0.3252  step 0.1240  near 0.0057  x21.7
+KICK    {'DEC': 127}                       -> CYMBAL gap  2 note 48  last +0.5242  step 0.2088  near 0.0205  x10.2
+KICK    {'DEC': 127}                       -> CYMBAL gap  2 note 60  last +0.5242  step 0.2088  near 0.0206  x10.1
+KICK    {'DEC': 127}                       -> CYMBAL gap  3 note 48  last +0.5243  step 0.2088  near 0.0184  x11.3
+KICK    {'DEC': 127}                       -> CYMBAL gap  3 note 60  last +0.5243  step 0.2088  near 0.0184  x11.3
+KICK    {'DEC': 127}                       -> CYMBAL gap  5 note 48  last +0.5227  step 0.2072  near 0.0001  x1583.0
+KICK    {'DEC': 127}                       -> CYMBAL gap  5 note 60  last +0.4088  step 0.0933  near 0.0087  x10.7
+KICK    {'DEC': 127}                       -> CYMBAL gap  9 note 48  last -0.0056  step 0.3211  near 0.0107  x30.1
+KICK    {'DEC': 127}                       -> CYMBAL gap  9 note 60  last -0.5243  step 0.8398  near 0.0030  x281.4
+KICK    {'DEC': 127}                       -> CYMBAL gap 17 note 48  last -0.5242  step 0.8397  near 0.0000  x38595.7
+KICK    {'DEC': 127}                       -> CYMBAL gap 17 note 60  last +0.5083  step 0.1928  near 0.0110  x17.6
+KICK    {'DEC': 127}                       -> KICK   gap  2 note 48  last +0.5242  step 0.0201  near 0.0205  x1.0
+KICK    {'DEC': 127}                       -> KICK   gap  2 note 60  last +0.5242  step 0.0202  near 0.0206  x1.0
+KICK    {'DEC': 127}                       -> KICK   gap  3 note 48  last +0.5243  step 0.0253  near 0.0184  x1.4
+KICK    {'DEC': 127}                       -> KICK   gap  3 note 60  last +0.5243  step 0.0252  near 0.0184  x1.4
+KICK    {'DEC': 127}                       -> KICK   gap  5 note 48  last +0.5227  step 0.0304  near 0.0001  x232.5
+KICK    {'DEC': 127}                       -> KICK   gap  5 note 60  last +0.4088  step 0.0258  near 0.0087  x3.0
+KICK    {'DEC': 127}                       -> KICK   gap  9 note 48  last -0.0056  step 0.0155  near 0.0107  x1.5
+KICK    {'DEC': 127}                       -> KICK   gap  9 note 60  last -0.5243  step 0.0093  near 0.0030  x3.1
+KICK    {'DEC': 127}                       -> KICK   gap 17 note 48  last -0.5242  step 0.0137  near 0.0000  x631.4
+KICK    {'DEC': 127}                       -> KICK   gap 17 note 60  last +0.5083  step 0.0069  near 0.0110  x0.6
+KICK    {'DEC': 127}                       -> HAT    gap  2 note 48  last +0.5242  step 0.3231  near 0.0205  x15.8
+KICK    {'DEC': 127}                       -> HAT    gap  2 note 60  last +0.5242  step 0.3231  near 0.0206  x15.7
+KICK    {'DEC': 127}                       -> HAT    gap  3 note 48  last +0.5243  step 0.3231  near 0.0184  x17.5
+KICK    {'DEC': 127}                       -> HAT    gap  3 note 60  last +0.5243  step 0.3231  near 0.0184  x17.5
+KICK    {'DEC': 127}                       -> HAT    gap  5 note 48  last +0.5227  step 0.3215  near 0.0001  x2456.5
+KICK    {'DEC': 127}                       -> HAT    gap  5 note 60  last +0.4088  step 0.2077  near 0.0087  x23.8
+KICK    {'DEC': 127}                       -> HAT    gap  9 note 48  last -0.0056  step 0.2068  near 0.0107  x19.4
+KICK    {'DEC': 127}                       -> HAT    gap  9 note 60  last -0.5243  step 0.7254  near 0.0030  x243.1
+KICK    {'DEC': 127}                       -> HAT    gap 17 note 48  last -0.5242  step 0.7253  near 0.0000  x33340.1
+KICK    {'DEC': 127}                       -> HAT    gap 17 note 60  last +0.5083  step 0.3071  near 0.0110  x28.0
+TOM     {'DEC': 127}                       -> CYMBAL gap  2 note 48  last +0.3712  step 0.0557  near 0.0100  x5.6
+TOM     {'DEC': 127}                       -> CYMBAL gap  2 note 60  last +0.3622  step 0.0467  near 0.0097  x4.8
+TOM     {'DEC': 127}                       -> CYMBAL gap  3 note 48  last +0.5098  step 0.1943  near 0.0100  x19.5
+TOM     {'DEC': 127}                       -> CYMBAL gap  3 note 60  last +0.4769  step 0.1614  near 0.0097  x16.7
+TOM     {'DEC': 127}                       -> CYMBAL gap  5 note 48  last +0.4089  step 0.0934  near 0.0029  x32.1
+TOM     {'DEC': 127}                       -> CYMBAL gap  5 note 60  last +0.0901  step 0.2254  near 0.0102  x22.1
+TOM     {'DEC': 127}                       -> CYMBAL gap  9 note 48  last -0.1749  step 0.4904  near 0.0052  x93.4
+TOM     {'DEC': 127}                       -> CYMBAL gap  9 note 60  last -0.4899  step 0.8054  near 0.0038  x210.8
+TOM     {'DEC': 127}                       -> CYMBAL gap 17 note 48  last -0.3708  step 0.6863  near 0.0029  x235.4
+TOM     {'DEC': 127}                       -> CYMBAL gap 17 note 60  last +0.3244  step 0.0089  near 0.0060  x1.5
+TOM     {'DEC': 127}                       -> KICK   gap  2 note 48  last +0.3712  step 0.0133  near 0.0100  x1.3
+TOM     {'DEC': 127}                       -> KICK   gap  2 note 60  last +0.3622  step 0.0130  near 0.0097  x1.3
+TOM     {'DEC': 127}                       -> KICK   gap  3 note 48  last +0.5098  step 0.0212  near 0.0100  x2.1
+TOM     {'DEC': 127}                       -> KICK   gap  3 note 60  last +0.4769  step 0.0199  near 0.0097  x2.1
+TOM     {'DEC': 127}                       -> KICK   gap  5 note 48  last +0.4089  step 0.0239  near 0.0029  x8.2
+TOM     {'DEC': 127}                       -> KICK   gap  5 note 60  last +0.0901  step 0.0119  near 0.0102  x1.2
+TOM     {'DEC': 127}                       -> KICK   gap  9 note 48  last -0.1749  step 0.0074  near 0.0052  x1.4
+TOM     {'DEC': 127}                       -> KICK   gap  9 note 60  last -0.4899  step 0.0159  near 0.0038  x4.2
+TOM     {'DEC': 127}                       -> KICK   gap 17 note 48  last -0.3708  step 0.0197  near 0.0029  x6.8
+TOM     {'DEC': 127}                       -> KICK   gap 17 note 60  last +0.3244  step 0.0201  near 0.0060  x3.4
+TOM     {'DEC': 127}                       -> HAT    gap  2 note 48  last +0.3712  step 0.1700  near 0.0100  x17.1
+TOM     {'DEC': 127}                       -> HAT    gap  2 note 60  last +0.3622  step 0.1610  near 0.0097  x16.6
+TOM     {'DEC': 127}                       -> HAT    gap  3 note 48  last +0.5098  step 0.3087  near 0.0100  x31.0
+TOM     {'DEC': 127}                       -> HAT    gap  3 note 60  last +0.4769  step 0.2758  near 0.0097  x28.5
+TOM     {'DEC': 127}                       -> HAT    gap  5 note 48  last +0.4089  step 0.2077  near 0.0029  x71.3
+TOM     {'DEC': 127}                       -> HAT    gap  5 note 60  last +0.0901  step 0.1111  near 0.0102  x10.9
+TOM     {'DEC': 127}                       -> HAT    gap  9 note 48  last -0.1749  step 0.3760  near 0.0052  x71.6
+TOM     {'DEC': 127}                       -> HAT    gap  9 note 60  last -0.4899  step 0.6911  near 0.0038  x180.9
+TOM     {'DEC': 127}                       -> HAT    gap 17 note 48  last -0.3708  step 0.5719  near 0.0029  x196.2
+TOM     {'DEC': 127}                       -> HAT    gap 17 note 60  last +0.3244  step 0.1233  near 0.0060  x20.6
+CYMBAL  {'MORPH': 0}                       -> CYMBAL gap  2 note 48  last -0.0591  step 0.2003  near 0.4982  x0.4
+CYMBAL  {'MORPH': 0}                       -> CYMBAL gap  2 note 60  last +0.3038  step 0.1244  near 0.4876  x0.3
+CYMBAL  {'MORPH': 0}                       -> CYMBAL gap  3 note 48  last -0.3057  step 0.0787  near 0.4982  x0.2
+CYMBAL  {'MORPH': 0}                       -> CYMBAL gap  3 note 60  last -0.5003  step 0.0500  near 0.4256  x0.1
+CYMBAL  {'MORPH': 0}                       -> CYMBAL gap  5 note 48  last +0.2828  step 0.0532  near 0.2473  x0.2
+CYMBAL  {'MORPH': 0}                       -> CYMBAL gap  5 note 60  last +0.0142  step 0.0052  near 0.2250  x0.0
+CYMBAL  {'MORPH': 0}                       -> CYMBAL gap  9 note 48  last +0.3596  step 0.0811  near 0.2794  x0.3
+CYMBAL  {'MORPH': 0}                       -> CYMBAL gap  9 note 60  last -0.1585  step 0.0893  near 0.2659  x0.3
+CYMBAL  {'MORPH': 0}                       -> CYMBAL gap 17 note 48  last +0.0914  step 0.0506  near 0.1992  x0.3
+CYMBAL  {'MORPH': 0}                       -> CYMBAL gap 17 note 60  last -0.0268  step 0.0984  near 0.2976  x0.3
+CYMBAL  {'MORPH': 0}                       -> KICK   gap  2 note 48  last -0.0591  step 0.0018  near 0.4982  x0.0
+CYMBAL  {'MORPH': 0}                       -> KICK   gap  2 note 60  last +0.3038  step 0.0095  near 0.4876  x0.0
+CYMBAL  {'MORPH': 0}                       -> KICK   gap  3 note 48  last -0.3057  step 0.0096  near 0.4982  x0.0
+CYMBAL  {'MORPH': 0}                       -> KICK   gap  3 note 60  last -0.5003  step 0.0156  near 0.4256  x0.0
+CYMBAL  {'MORPH': 0}                       -> KICK   gap  5 note 48  last +0.2828  step 0.0088  near 0.2473  x0.0
+CYMBAL  {'MORPH': 0}                       -> KICK   gap  5 note 60  last +0.0142  step 0.0004  near 0.2250  x0.0
+CYMBAL  {'MORPH': 0}                       -> KICK   gap  9 note 48  last +0.3596  step 0.0112  near 0.2794  x0.0
+CYMBAL  {'MORPH': 0}                       -> KICK   gap  9 note 60  last -0.1585  step 0.0050  near 0.2659  x0.0
+CYMBAL  {'MORPH': 0}                       -> KICK   gap 17 note 48  last +0.0914  step 0.0029  near 0.1992  x0.0
+CYMBAL  {'MORPH': 0}                       -> KICK   gap 17 note 60  last -0.0268  step 0.0008  near 0.2976  x0.0
+CYMBAL  {'MORPH': 0}                       -> HAT    gap  2 note 48  last -0.0591  step 0.1020  near 0.4982  x0.2
+CYMBAL  {'MORPH': 0}                       -> HAT    gap  2 note 60  last +0.3038  step 0.4650  near 0.4876  x1.0
+CYMBAL  {'MORPH': 0}                       -> HAT    gap  3 note 48  last -0.3057  step 0.2663  near 0.4982  x0.5
+CYMBAL  {'MORPH': 0}                       -> HAT    gap  3 note 60  last -0.5003  step 0.4609  near 0.4256  x1.1
+CYMBAL  {'MORPH': 0}                       -> HAT    gap  5 note 48  last +0.2828  step 0.3408  near 0.2473  x1.4
+CYMBAL  {'MORPH': 0}                       -> HAT    gap  5 note 60  last +0.0142  step 0.0722  near 0.2250  x0.3
+CYMBAL  {'MORPH': 0}                       -> HAT    gap  9 note 48  last +0.3596  step 0.4176  near 0.2794  x1.5
+CYMBAL  {'MORPH': 0}                       -> HAT    gap  9 note 60  last -0.1585  step 0.1006  near 0.2659  x0.4
+CYMBAL  {'MORPH': 0}                       -> HAT    gap 17 note 48  last +0.0914  step 0.1494  near 0.1992  x0.7
+CYMBAL  {'MORPH': 0}                       -> HAT    gap 17 note 60  last -0.0268  step 0.0312  near 0.2976  x0.1
+CYMBAL  {'MORPH': 64}                      -> CYMBAL gap  2 note 48  last -0.0591  step 0.1200  near 0.4982  x0.2
+CYMBAL  {'MORPH': 64}                      -> CYMBAL gap  2 note 60  last +0.3038  step 0.2593  near 0.4876  x0.5
+CYMBAL  {'MORPH': 64}                      -> CYMBAL gap  3 note 48  last -0.3057  step 0.0847  near 0.4982  x0.2
+CYMBAL  {'MORPH': 64}                      -> CYMBAL gap  3 note 60  last -0.5003  step 0.2309  near 0.4256  x0.5
+CYMBAL  {'MORPH': 64}                      -> CYMBAL gap  5 note 48  last +0.2828  step 0.0758  near 0.2473  x0.3
+CYMBAL  {'MORPH': 64}                      -> CYMBAL gap  5 note 60  last +0.0142  step 0.2878  near 0.2250  x1.3
+CYMBAL  {'MORPH': 64}                      -> CYMBAL gap  9 note 48  last +0.3596  step 0.1216  near 0.2794  x0.4
+CYMBAL  {'MORPH': 64}                      -> CYMBAL gap  9 note 60  last -0.1585  step 0.0137  near 0.2659  x0.1
+CYMBAL  {'MORPH': 64}                      -> CYMBAL gap 17 note 48  last +0.0914  step 0.1991  near 0.1992  x1.0
+CYMBAL  {'MORPH': 64}                      -> CYMBAL gap 17 note 60  last -0.0268  step 0.2586  near 0.2976  x0.9
+CYMBAL  {'MORPH': 64}                      -> KICK   gap  2 note 48  last -0.0591  step 0.0018  near 0.4982  x0.0
+CYMBAL  {'MORPH': 64}                      -> KICK   gap  2 note 60  last +0.3038  step 0.0095  near 0.4876  x0.0
+CYMBAL  {'MORPH': 64}                      -> KICK   gap  3 note 48  last -0.3057  step 0.0096  near 0.4982  x0.0
+CYMBAL  {'MORPH': 64}                      -> KICK   gap  3 note 60  last -0.5003  step 0.0156  near 0.4256  x0.0
+CYMBAL  {'MORPH': 64}                      -> KICK   gap  5 note 48  last +0.2828  step 0.0088  near 0.2473  x0.0
+CYMBAL  {'MORPH': 64}                      -> KICK   gap  5 note 60  last +0.0142  step 0.0004  near 0.2250  x0.0
+CYMBAL  {'MORPH': 64}                      -> KICK   gap  9 note 48  last +0.3596  step 0.0112  near 0.2794  x0.0
+CYMBAL  {'MORPH': 64}                      -> KICK   gap  9 note 60  last -0.1585  step 0.0050  near 0.2659  x0.0
+CYMBAL  {'MORPH': 64}                      -> KICK   gap 17 note 48  last +0.0914  step 0.0029  near 0.1992  x0.0
+CYMBAL  {'MORPH': 64}                      -> KICK   gap 17 note 60  last -0.0268  step 0.0008  near 0.2976  x0.0
+CYMBAL  {'MORPH': 64}                      -> HAT    gap  2 note 48  last -0.0591  step 0.1020  near 0.4982  x0.2
+CYMBAL  {'MORPH': 64}                      -> HAT    gap  2 note 60  last +0.3038  step 0.4650  near 0.4876  x1.0
+CYMBAL  {'MORPH': 64}                      -> HAT    gap  3 note 48  last -0.3057  step 0.2663  near 0.4982  x0.5
+CYMBAL  {'MORPH': 64}                      -> HAT    gap  3 note 60  last -0.5003  step 0.4609  near 0.4256  x1.1
+CYMBAL  {'MORPH': 64}                      -> HAT    gap  5 note 48  last +0.2828  step 0.3408  near 0.2473  x1.4
+CYMBAL  {'MORPH': 64}                      -> HAT    gap  5 note 60  last +0.0142  step 0.0722  near 0.2250  x0.3
+CYMBAL  {'MORPH': 64}                      -> HAT    gap  9 note 48  last +0.3596  step 0.4176  near 0.2794  x1.5
+CYMBAL  {'MORPH': 64}                      -> HAT    gap  9 note 60  last -0.1585  step 0.1006  near 0.2659  x0.4
+CYMBAL  {'MORPH': 64}                      -> HAT    gap 17 note 48  last +0.0914  step 0.1494  near 0.1992  x0.7
+CYMBAL  {'MORPH': 64}                      -> HAT    gap 17 note 60  last -0.0268  step 0.0312  near 0.2976  x0.1
+CYMBAL  {'MORPH': 127}                     -> CYMBAL gap  2 note 48  last -0.0591  step 0.0353  near 0.4982  x0.1
+CYMBAL  {'MORPH': 127}                     -> CYMBAL gap  2 note 60  last +0.3038  step 0.3956  near 0.4876  x0.8
+CYMBAL  {'MORPH': 127}                     -> CYMBAL gap  3 note 48  last -0.3057  step 0.2812  near 0.4982  x0.6
+CYMBAL  {'MORPH': 127}                     -> CYMBAL gap  3 note 60  last -0.5003  step 0.4770  near 0.4256  x1.1
+CYMBAL  {'MORPH': 127}                     -> CYMBAL gap  5 note 48  last +0.2828  step 0.0985  near 0.2473  x0.4
+CYMBAL  {'MORPH': 127}                     -> CYMBAL gap  5 note 60  last +0.0142  step 0.4738  near 0.2250  x2.1
+CYMBAL  {'MORPH': 127}                     -> CYMBAL gap  9 note 48  last +0.3596  step 0.3904  near 0.2794  x1.4
+CYMBAL  {'MORPH': 127}                     -> CYMBAL gap  9 note 60  last -0.1585  step 0.1222  near 0.2659  x0.5
+CYMBAL  {'MORPH': 127}                     -> CYMBAL gap 17 note 48  last +0.0914  step 0.3359  near 0.1992  x1.7
+CYMBAL  {'MORPH': 127}                     -> CYMBAL gap 17 note 60  last -0.0268  step 0.3837  near 0.2976  x1.3
+CYMBAL  {'MORPH': 127}                     -> KICK   gap  2 note 48  last -0.0591  step 0.0018  near 0.4982  x0.0
+CYMBAL  {'MORPH': 127}                     -> KICK   gap  2 note 60  last +0.3038  step 0.0095  near 0.4876  x0.0
+CYMBAL  {'MORPH': 127}                     -> KICK   gap  3 note 48  last -0.3057  step 0.0096  near 0.4982  x0.0
+CYMBAL  {'MORPH': 127}                     -> KICK   gap  3 note 60  last -0.5003  step 0.0156  near 0.4256  x0.0
+CYMBAL  {'MORPH': 127}                     -> KICK   gap  5 note 48  last +0.2828  step 0.0088  near 0.2473  x0.0
+CYMBAL  {'MORPH': 127}                     -> KICK   gap  5 note 60  last +0.0142  step 0.0004  near 0.2250  x0.0
+CYMBAL  {'MORPH': 127}                     -> KICK   gap  9 note 48  last +0.3596  step 0.0112  near 0.2794  x0.0
+CYMBAL  {'MORPH': 127}                     -> KICK   gap  9 note 60  last -0.1585  step 0.0050  near 0.2659  x0.0
+CYMBAL  {'MORPH': 127}                     -> KICK   gap 17 note 48  last +0.0914  step 0.0029  near 0.1992  x0.0
+CYMBAL  {'MORPH': 127}                     -> KICK   gap 17 note 60  last -0.0268  step 0.0008  near 0.2976  x0.0
+CYMBAL  {'MORPH': 127}                     -> HAT    gap  2 note 48  last -0.0591  step 0.1020  near 0.4982  x0.2
+CYMBAL  {'MORPH': 127}                     -> HAT    gap  2 note 60  last +0.3038  step 0.4650  near 0.4876  x1.0
+CYMBAL  {'MORPH': 127}                     -> HAT    gap  3 note 48  last -0.3057  step 0.2663  near 0.4982  x0.5
+CYMBAL  {'MORPH': 127}                     -> HAT    gap  3 note 60  last -0.5003  step 0.4609  near 0.4256  x1.1
+CYMBAL  {'MORPH': 127}                     -> HAT    gap  5 note 48  last +0.2828  step 0.3408  near 0.2473  x1.4
+CYMBAL  {'MORPH': 127}                     -> HAT    gap  5 note 60  last +0.0142  step 0.0722  near 0.2250  x0.3
+CYMBAL  {'MORPH': 127}                     -> HAT    gap  9 note 48  last +0.3596  step 0.4176  near 0.2794  x1.5
+CYMBAL  {'MORPH': 127}                     -> HAT    gap  9 note 60  last -0.1585  step 0.1006  near 0.2659  x0.4
+CYMBAL  {'MORPH': 127}                     -> HAT    gap 17 note 48  last +0.0914  step 0.1494  near 0.1992  x0.7
+CYMBAL  {'MORPH': 127}                     -> HAT    gap 17 note 60  last -0.0268  step 0.0312  near 0.2976  x0.1
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> CYMBAL gap  2 note 48  last +0.1148  step 0.2096  near 0.6507  x0.3
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> CYMBAL gap  2 note 60  last -0.1767  step 0.0829  near 0.7091  x0.1
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> CYMBAL gap  3 note 48  last -0.4402  step 0.4162  near 0.5524  x0.8
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> CYMBAL gap  3 note 60  last -0.3475  step 0.3244  near 0.5197  x0.6
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> CYMBAL gap  5 note 48  last -0.1147  step 0.1963  near 0.5784  x0.3
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> CYMBAL gap  5 note 60  last -0.0024  step 0.2950  near 0.3811  x0.8
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> CYMBAL gap  9 note 48  last -0.3461  step 0.3164  near 0.4147  x0.8
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> CYMBAL gap  9 note 60  last -0.0350  step 0.0056  near 0.2972  x0.0
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> CYMBAL gap 17 note 48  last -0.2582  step 0.1188  near 0.2451  x0.5
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> CYMBAL gap 17 note 60  last -0.0714  step 0.1785  near 0.2448  x0.7
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> KICK   gap  2 note 48  last +0.1148  step 0.0036  near 0.6507  x0.0
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> KICK   gap  2 note 60  last -0.1767  step 0.0055  near 0.7091  x0.0
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> KICK   gap  3 note 48  last -0.4402  step 0.0138  near 0.5524  x0.0
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> KICK   gap  3 note 60  last -0.3475  step 0.0109  near 0.5197  x0.0
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> KICK   gap  5 note 48  last -0.1147  step 0.0036  near 0.5784  x0.0
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> KICK   gap  5 note 60  last -0.0024  step 0.0001  near 0.3811  x0.0
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> KICK   gap  9 note 48  last -0.3461  step 0.0108  near 0.4147  x0.0
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> KICK   gap  9 note 60  last -0.0350  step 0.0011  near 0.2972  x0.0
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> KICK   gap 17 note 48  last -0.2582  step 0.0081  near 0.2451  x0.0
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> KICK   gap 17 note 60  last -0.0714  step 0.0022  near 0.2448  x0.0
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> HAT    gap  2 note 48  last +0.1148  step 0.2760  near 0.6507  x0.4
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> HAT    gap  2 note 60  last -0.1767  step 0.0155  near 0.7091  x0.0
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> HAT    gap  3 note 48  last -0.4402  step 0.4008  near 0.5524  x0.7
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> HAT    gap  3 note 60  last -0.3475  step 0.3081  near 0.5197  x0.6
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> HAT    gap  5 note 48  last -0.1147  step 0.0567  near 0.5784  x0.1
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> HAT    gap  5 note 60  last -0.0024  step 0.0556  near 0.3811  x0.1
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> HAT    gap  9 note 48  last -0.3461  step 0.2882  near 0.4147  x0.7
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> HAT    gap  9 note 60  last -0.0350  step 0.0230  near 0.2972  x0.1
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> HAT    gap 17 note 48  last -0.2582  step 0.2003  near 0.2451  x0.8
+CYMBAL  {'O4': 127, 'MORPH': 127}          -> HAT    gap 17 note 60  last -0.0714  step 0.0135  near 0.2448  x0.1
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> CYMBAL gap  2 note 48  last +0.1136  step 0.3667  near 0.6509  x0.6
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> CYMBAL gap  2 note 60  last -0.1812  step 0.1136  near 0.7092  x0.2
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> CYMBAL gap  3 note 48  last -0.4434  step 0.0787  near 0.5558  x0.1
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> CYMBAL gap  3 note 60  last -0.3500  step 0.1100  near 0.5240  x0.2
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> CYMBAL gap  5 note 48  last -0.1121  step 0.2904  near 0.5852  x0.5
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> CYMBAL gap  5 note 60  last +0.0051  step 0.1652  near 0.3823  x0.4
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> CYMBAL gap  9 note 48  last -0.3608  step 0.1869  near 0.4369  x0.4
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> CYMBAL gap  9 note 60  last -0.0397  step 0.0019  near 0.3106  x0.0
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> CYMBAL gap 17 note 48  last -0.2878  step 0.1644  near 0.2796  x0.6
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> CYMBAL gap 17 note 60  last -0.0689  step 0.0414  near 0.2712  x0.2
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> KICK   gap  2 note 48  last +0.1136  step 0.0035  near 0.6509  x0.0
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> KICK   gap  2 note 60  last -0.1812  step 0.0057  near 0.7092  x0.0
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> KICK   gap  3 note 48  last -0.4434  step 0.0139  near 0.5558  x0.0
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> KICK   gap  3 note 60  last -0.3500  step 0.0109  near 0.5240  x0.0
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> KICK   gap  5 note 48  last -0.1121  step 0.0035  near 0.5852  x0.0
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> KICK   gap  5 note 60  last +0.0051  step 0.0002  near 0.3823  x0.0
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> KICK   gap  9 note 48  last -0.3608  step 0.0113  near 0.4369  x0.0
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> KICK   gap  9 note 60  last -0.0397  step 0.0012  near 0.3106  x0.0
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> KICK   gap 17 note 48  last -0.2878  step 0.0090  near 0.2796  x0.0
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> KICK   gap 17 note 60  last -0.0689  step 0.0022  near 0.2712  x0.0
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> HAT    gap  2 note 48  last +0.1136  step 0.2748  near 0.6509  x0.4
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> HAT    gap  2 note 60  last -0.1812  step 0.0200  near 0.7092  x0.0
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> HAT    gap  3 note 48  last -0.4434  step 0.4039  near 0.5558  x0.7
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> HAT    gap  3 note 60  last -0.3500  step 0.3106  near 0.5240  x0.6
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> HAT    gap  5 note 48  last -0.1121  step 0.0542  near 0.5852  x0.1
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> HAT    gap  5 note 60  last +0.0051  step 0.0631  near 0.3823  x0.2
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> HAT    gap  9 note 48  last -0.3608  step 0.3028  near 0.4369  x0.7
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> HAT    gap  9 note 60  last -0.0397  step 0.0183  near 0.3106  x0.1
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> HAT    gap 17 note 48  last -0.2878  step 0.2298  near 0.2796  x0.8
+CYMBAL  {'O4': 127, 'MORPH': 64, 'DEC': 100} -> HAT    gap 17 note 60  last -0.0689  step 0.0109  near 0.2712  x0.0

@@ -293,9 +293,10 @@ def step_aud_post(init, sound, machines):
                 from dnfw.junction import bench as JB
                 # (2026-12-18, report 38) --jalt "O2=90": every other hit (the 2nd, 4th ...) and the blocks up to the next
                 # hit play the panel with these knobs moved, as a parameter lock on alternate steps does
-                _kw = {}
+                # (2026-12-22, report 62) --panel "O4=127,PNCH=127": the scene's own panel with these knobs moved, on every hit
+                _kw = {k_: int(v_) for k_, v_ in (x.split("=") for x in (a.get("panel") or "").split(",") if x)}
                 if a.get("jalt") and ((b - 2) // every) % 2 == 1 and b >= 2:
-                    _kw = {k_: int(v_) for k_, v_ in (x.split("=") for x in a["jalt"].split(",") if x)}
+                    _kw.update({k_: int(v_) for k_, v_ in (x.split("=") for x in a["jalt"].split(",") if x)})
                 return dd_frame(sound, machines, {0: (JB.panel_knobs(a["scene"][2:], **_kw), 55.0)}, trig=tr)
             kn = _ctr_heavy() if a["cheavy"] else CB.panel_knobs()
             return ct_frame(sound, machines, {1: (kn, 48.0)}, trig=tr + ((1,) if b == a["cstrike"] else ()),

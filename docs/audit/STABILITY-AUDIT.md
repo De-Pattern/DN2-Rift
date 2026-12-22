@@ -12299,3 +12299,153 @@ STRATA under a crowded frame, the poke test on its words, LOOSE and OFF.
 
 - Standing asks, harness limits and the next pass as report 60. F116 now has a decision and a checked fix.
 - Findings F1 to F117. Undecided: F117.
+
+## 2026-12-22 afternoon (a firing at 13:19 ET; no message text reached the pass): the sixty-second report: CYMBAL 2 (`8a07a135` to `6a12639e` on `wip/c2`) checked on the host and on the DSP; F116's and F117's fixes in the merged tree; SILT 2's cost and the poke test on its cost word; F118 (GUARD OFF refuses a CYMBAL 2 hit that fits, by the old strike's room)
+
+Tip `6a12639e` (`wip/c2`, 0.62-t13's source; it carries `wip/t12` to `685a7913`). **No unit risk.** Every runner row:
+K 1.28, TAIL 328,000 (P - TAIL 338,667, HARD 297,081, LIMIT 255,414), one voice on track 0, the tree's own
+committed objects, nothing regenerated. The GUARD setting is named on every table. Costs are the guard's own cost
+word (the walk's run time for the slot), which reads about a third under the build session's rprof figures x 1.28,
+as in reports 60 and 61.
+
+Nothing to withdraw from report 61. Two slips of this pass are in section 6.
+
+### 1. What landed, checked
+
+| commit | check | result |
+|---|---|---|
+| `a4491c91`, `7fe4d8fe` in the merged tree (F116) | `git diff 7fe4d8fe 6a12639e -- src/dnfw/fascia2` | the ceiling's source is `7fe4d8fe`'s, which report 61 measured; the one difference is `guard_floor`'s WAIT_STRUCK line (F115 (2), checked in report 60) |
+| `8c2b6dae` in the merged tree (F117) | read; `test/test_silt2_slot.py` and `test/test_junction_inert.py` at the tip | 53 passed (`r62_tests_silt2_slot.log`). The slot keeps the guard's block count of its last run (`ran`); a waiting note that finds a gap of more than one block drops the note before. Right for the case F117 reported. One thing it changes elsewhere: section 4 |
+| SILT 2's floors x 1.28 (40,700 / 46,400 / 59,400) | one voice, default panel, GUARD SAFE, ENTRY 60,000 | set-up blocks 7,291 to 7,357, the first sounding block 21,683, held 21,668, a retrigger's block 23,720 (`r62_silt2_default_safe.json`). The heaviest is 42 % under FLOOR_SOLO |
+| `bc0b3951` (every runner step the gate asks is one it runs) | the two tests it touches | pass |
+| `fb83623c` (TAKEN: report 60's rest) | read | F117 taken; Q1 declined; the floors' factor noted. Every finding to F117 has a decision |
+
+### 2. CYMBAL 2 (`8a07a135`, `a50e75c9`, `0aa3ea5a`)
+
+| check | GUARD | result |
+|---|---|---|
+| its own tests, `test/test_cymbal2.py` | (host) | 16 passed |
+| the DSP program against `junction.live`, 40 random sequences of 70 blocks: 426 hits (202 CYMBAL, the other five types 37 to 51 each), every type before and after a CYMBAL, random panels on 70 % of hits, notes 30 to 95, velocities 1 to 127, slots 0 to 15, 38 hits one block after the last (`scripts/audit_cym2_turns.py --turns 40`) | (host) | **0 sequences differ**, every sample finite, largest 0.900 (the network's ceiling). The tree's own take-turns test covers KICK, HAT and SNARE; CLAP and TOM hold too. I looked for this because CYMBAL 2's kept words run 14 words past the 44 the return to the network clears (`cond[0..11]`, `cc[0..1]`): the hit rewrites them before anything reads them |
+| the assembled code in the runner against `junction.live`, default panel, two hits | SAFE | 14 of 14 blocks the same bits (`r62_cym2_dump.json`) |
+| strike and held cost, ENTRY 60,000 | SAFE | below |
+| the poke test (direction 2), ENTRY 200,000 | SAFE | below |
+| where a hit stops being struck | SAFE, OFF | section 3 |
+
+Cost, cycles on the unit's clock, against EXPECT 19,000 (CYMBAL 1: 113,000):
+
+| panel | strike block | the next four blocks (the stick) | held after |
+|---|---|---|---|
+| default | 12,716 to 12,792 | 9,236 to 9,349 | 7,629 to 7,762 |
+| the plunk (RING 127) | 12,832 to 12,887 | 9,236 to 9,300 | 7,629 to 7,762 |
+| every CYMBAL knob, PNCH, DEC, QNTY and MORPH at 127 | 12,882 to 12,946 | 9,275 to 9,335 | 7,680 to 7,731 |
+| plunk with PNCH and PROBE up, alternating with the default every 4 blocks | 12,810 to 12,841 | 9,236 to 9,282 | |
+
+The design note's claim holds: no knob moves the cost by more than 2 %, and every strike is 32 to 33 % under its
+floor. The strike is a seventh of CYMBAL 1's floor.
+
+The poke test, a hit every 8 blocks, ENTRY 200,000, GUARD SAFE:
+
+| word forced | what happened | recovered |
+|---|---|---|
+| WHOLE to 250,000 at block 13 (`r62_cym2_poke_whole_safe.json`) | the ringing voice is left out from block 13 (one faded block, peak 0.029, then silence); the word stays at 250,000 (only FASCIA's WHOLE falls, by the guard's own rule) | at the next hit, block 18: it plays, and the word is the measured 9,549 again |
+| the strike record's cost to 250,000 at block 13 (`r62_cym2_poke_strike_safe.json`) | nothing is left out | the next hit plays and writes 12,777 over it |
+
+Neither word can hold the slot: a hit is asked its type's EXPECT, not the poked word.
+
+Not a finding, said so it is not raised later: a CYMBAL 2 hit on a slot whose KICK or TOM still rings cuts the old
+sound at the hit (a step of 0.06 to 0.74 at 31 to 250 ms after a KICK, by where the tail stands, `r62_cym2_gaps.txt`). HAT does the same
+today (0.04 to 0.63 in the same cells) and CYMBAL 1 did: the v0.50 review's R-B1 left HAT and CYMBAL out of the
+retrigger fade because their strike is itself an edge (CYMBAL 2's first sample is 0.32). The other way, a network
+hit over a ringing CYMBAL 2 is bridged by the fade (a KICK after a CYMBAL: 0.016 at most, `r62_cym2_steps.txt`).
+
+### 3. Where a CYMBAL 2 hit is struck, and F118
+
+One CYMBAL track, a hit every 8 blocks, the frame otherwise as the scene has it (our walk reaches the slot 34,770
+cycles after ENTRY):
+
+| ENTRY | GUARD SAFE | GUARD OFF | the strike would end at | HARD |
+|---|---|---|---|---|
+| 200,000 | 8 of 8 hits | (not run) | 247,500 | 297,081 |
+| 215,000 | 0 of 3 | **2 of 2** | 262,500 | 297,081 |
+| 230,000 | 0 of 3 (225,000 and 235,000 run) | **0 of 2** | 277,500 | 297,081 |
+| 240,000 | 0 of 3 | **0 of 2** | 287,500 | 297,081 |
+| 250,000 and above | 0 of 3 | 0 of 3 | 297,600: it does not fit | 297,081 |
+
+- **SAFE.** The edge is between 200,000 and 215,000. By the code it is F88's rule, unchanged: a JUNCTION hit is
+  asked its type's EXPECT against LIMIT (`guard_expect` raises R9 after `budget_strike` has taken its half of
+  HARD - LIMIT off), so the clock at the test must be at most 255,414 - 19,000 = 236,414: ENTRY about 201,700 here.
+  The same arithmetic puts CYMBAL 1 at about 107,700 and KICK at 167,700 (report 38 measured 168,200). **CYMBAL 2
+  moves the cymbal's SAFE edge up by about 94,000 cycles of ENTRY**; it is now the last JUNCTION type to go silent
+  as the frame fills, where it was the first. F88 (deferred, trial H) is what moves the edge further for every type.
+  On the frame of the owner's 14-FM-track line (ENTRY 222K) a CYMBAL 2 hit is still not struck on SAFE.
+- **F118 (function; GUARD OFF; and SAFE once F88's trial lands). OFF refuses a CYMBAL 2 hit from ENTRY about
+  222,300, where the hit would end 19,500 cycles before HARD.** The line is `guard.TRIG_ROOM`, 40,000: a strike
+  begins only that far before max(HARD, LIMIT). It was sized for the network's strikes (53,000 to 113,000); SILT
+  already has its own (`SILT_TRIG_ROOM`, the auditor's F48). CYMBAL 2's strike is 12,950 at most and its floor
+  19,000.
+  - Smallest reproduction: `audit_post.py --scene j:CYMBAL --k 1.28 --gmode 2 --entries 215000,230000,240000 --nb 12
+    --every 8` (`r62_cym2_edge2_off.json`): 2 of 2, 0 of 2, 0 of 2. At 230,000 the slot is reached at 264,776 and
+    the strike would end at 277,500; at 240,000, 287,500. A refused hit is kept for the next block and refused
+    again, so with a steady frame it never sounds.
+  - Why it matters: OFF is the testers' workaround for exactly this (drums silent on a full frame), and the owner's
+    line sits at the edge (222K).
+  - A fix, not built: in `gbefore`'s `sooner()`, JUNCTION's room is the least of TRIG_ROOM and the type's floor
+    (R13 as `guard_floor` leaves it: 19,000 for CYMBAL 2, 53,000 for the others, so only the cymbal changes).
+    About 4 to 6 instructions in the one shared leaf, as the SILT branch beside it; whether R13 is still the floor
+    at that point is the build session's to check (the SILT branch loads GSTAMP into it there). Expected: OFF's
+    edge at ENTRY about 243,300, bounded by HARD itself. Not measured after: I built nothing.
+  - A runner scene to hold it: `jhatk`'s CYMBAL case again with GUARD OFF at ENTRY 235,000: 4 of 4 hits, our part
+    ending under HARD. And one note on the existing case: `jhatk` asks CYMBAL at ENTRY 130,000, sized for
+    CYMBAL 1 and 72,000 under CYMBAL 2's edge in this scene's frame; a row near 195,000 on SAFE would hold what CYMBAL 2 bought.
+- HAT is unchanged (EXPECT 70,000: SAFE's edge about 150,700 by the same arithmetic). The "hats" half of the
+  hats-and-cymbals item stays with F88.
+
+### 4. SILT 2 under a tight frame: an observation, and a question
+
+The poke test on SILT 2's cost word (GUARD SAFE, ENTRY 200,000, WHOLE forced to 250,000 at block 13):
+
+| scene | what happened |
+|---|---|
+| one held note, no other trig, 90 blocks (`r62_silt2_poke_whole_safe.json`) | left out from block 13 to the end, the word at 250,000 throughout (it does not fall: only FASCIA's does) |
+| a note every 24 blocks (`r62_silt2_poke250k_notes_safe.json`) | left out blocks 13 to 25; the note at block 26 is admitted at its floor, the word is 7,364 again, the note sounds from block 33 |
+
+So the slot recovers at its next note, as JUNCTION's does, and a held note whose word is wrong stays silent until
+then. That is the guard's standing rule for every machine but FASCIA, not new with SILT 2, and not a deadlock.
+
+**The observation (not numbered: the cause is read, not traced).** At ENTRY 200,000 the block after every SILT 2
+strike is left out, and at ENTRY 60,000 it is not:
+
+| ENTRY | a retrigger at block B over a sounding note |
+|---|---|
+| 60,000 | the note before sounds on to B + 6, three silent blocks, the new note from B + 10 (`r62_silt2_default_safe.json`, B = 14) |
+| 200,000 | the note before is faded on B + 1 (left out), silent from B + 2 (F117's rule drops it: the slot sees a gap with a note waiting), the new note from about B + 7: **5 silent blocks where the old note used to sound on** (`r62_silt2_poke250k_notes_safe.json`, B = 50) |
+
+The frame has room on that block (the slot's real cost there is 7,300 and its part ends near 245,000 of 297,081).
+My reading, not checked on the DSP: the waiting note is asked the strike's floor (40,700) on a block that is not a
+trigger block, so against LIMIT (234,770 + 40,700 is past 255,414), where by the same arithmetic the strike block itself passes
+its own test (the halfway line) by about 800 cycles. No click (the guard fades the block it leaves out), no lost note; what a
+player would hear is each note of a line cut 0.7 ms after the next is struck, with 3 ms of silence, on a full frame
+only. Q1 below.
+
+### 5. Standing asks
+
+1. Nothing to carry to DN2 mk2 (CYMBAL 2 is RIFT's own engine).
+2. The ledger read (updated 09:18 ET today). RIFT rows still "no answer found": the 12-19 handoff of the outside
+   builder's ports (DENS, L1) and the 12-05 L2 tables. The bench holds `contrib/` for the first, so it was read;
+   a one-line reply in the project would close both rows.
+3. Nothing new.
+
+### 6. Limits, slips, not done
+
+- Harness: one voice in an otherwise empty walk; ENTRY and TAIL are set by the scene, not by stock tracks. The
+  SAFE edge is bracketed (200,000 plays, 215,000 does not) and its place inside the bracket is arithmetic from the
+  code, not a measurement.
+- My slips: the first two edge sweeps (250,000 and up; then 215,000 and up) sat wholly above the admission line,
+  as in report 59; the second was stopped after three rows. Three guesses at the SAFE edge's cause were wrong
+  (the floor code not reaching the test, a grown floor, TRIG_ROOM) before `guard_expect`'s order explained both
+  brackets; none was written down as a result.
+- Not done: F118's fix tried; LOOSE; CYMBAL 2 with other tracks in the walk; a CYMBAL 2 voice at its deadline
+  (`dcrush`'s new cases read, not run); the observation of section 4 traced; SILT 2's ceiling scanned for steps;
+  two or more SILT 2 or FASCIA 2 tracks; directions 1 and 4; the ColdFire side of CYMBAL 2 (its "--" pages) and of
+  SLCE's 64th slice (`2d520271`, read only).
+- Findings F1 to F118. Undecided: F118.

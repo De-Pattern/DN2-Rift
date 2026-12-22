@@ -2,6 +2,37 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-22 afternoon (a firing at 13:19 ET; no message text): the sixty-second report: CYMBAL 2 checked; F118; SILT 2 on a tight frame
+
+`STABILITY-AUDIT.md`, "sixty-second report". Tip `6a12639e` (`wip/c2`). No unit risk. K 1.28, TAIL 328,000; the
+GUARD setting on each line.
+
+- **CYMBAL 2: nothing against it.** Host: 40 random sequences (426 hits, every type before and after a CYMBAL,
+  random panels, slots 0 to 15, 38 hits a block apart) are `junction.live` bit for bit; CLAP and TOM, which
+  `test_cymbal2` does not take turns with, hold too. Runner, SAFE: 14 of 14 blocks the same bits as `live`; strike
+  12,716 to 12,946 over four panels (plunk, everything at 127, alternating locks), held 9,236 to 9,349 for four
+  blocks then 7,629 to 7,762; EXPECT 19,000 is 32 % over the heaviest. The poke test passes on WHOLE and on the
+  strike record (SAFE, ENTRY 200,000): the next hit plays and rewrites both.
+- **CYMBAL 2's SAFE edge is F88's rule with 19,000 in it**: 8 of 8 at ENTRY 200,000, 0 of 3 at 215,000; by the
+  code about 201,700 (CYMBAL 1 about 107,700, KICK 167,700). It is now the last JUNCTION type to go silent.
+- **F118 (function; GUARD OFF, and SAFE once F88's trial H lands). `TRIG_ROOM` 40,000 refuses a CYMBAL 2 hit that
+  fits.** OFF: 2 of 2 at ENTRY 215,000, 0 of 2 at 230,000 and 240,000, where the strike (12,950) would end 19,500
+  and 9,500 cycles before HARD. Proposal, not built: JUNCTION's room in `sooner()` the least of TRIG_ROOM and the
+  type's floor (19,000 for CYMBAL 2, the others unchanged), 4 to 6 instructions in the shared leaf; R13's life at
+  that point is yours to check. Scene: `jhatk`'s CYMBAL case on OFF at 235,000 (4 of 4, ending under HARD); and a
+  SAFE row near 195,000, since the 130,000 row was sized for CYMBAL 1.
+- **F116 and F117 in the merged tree: right** (the ceiling's source is `7fe4d8fe`'s; `test_silt2_slot` and
+  `test_junction_inert` 53 passed). SILT 2 at K 1.28: set-up 7,300, sounding 21,700, a retrigger's block 23,720,
+  42 % under FLOOR_SOLO. Its WHOLE poked to 250,000 (SAFE): a held note stays out (the word does not fall, as for
+  every machine but FASCIA), the next note is admitted at its floor and the word is right again.
+- **Q1 (SILT 2, SAFE, ENTRY 200,000).** The block after every strike is left out (at 60,000 it is not), and F117's
+  rule then drops the note before: a retrigger has 5 silent blocks where the old note sounds on for 6 at 60,000.
+  No click, no lost note. Is the waiting note meant to be asked the strike's floor against LIMIT on that block (my
+  reading, not traced)? Its real cost there is 7,300. If it is not meant, I trace it next pass.
+- **Ledger:** two RIFT rows still read "no answer found" (12-19 the outside builder's ports, 12-05 L2 tables); a
+  one-line reply each would close them.
+- Undecided: F118. Q1 open.
+
 ## 2026-12-22 late morning (the same firing, its message read after report 60): the sixty-first report: `7fe4d8fe` and slim STRATA checked
 
 `STABILITY-AUDIT.md`, "sixty-first report". No unit risk. GUARD SAFE, K 1.28, TAIL 348,000.
