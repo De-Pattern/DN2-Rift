@@ -1517,6 +1517,8 @@ def guard_floor(p, t_word: int, floor: int) -> None:
     p.lsh(4, 4, -8)
     p.iconst(13, floor)
     p.ifz(4, "EQ", lambda: p.iconst(13, FLOOR_FREE))
+    from ..perc import guard as G
+    G.floor_to_hard(p)
 
 
 def voice(p, L: Layout, t: int | None = None) -> TG:

@@ -220,6 +220,15 @@ def mnm_ages(p: Prog, L: M.Layout) -> None:
     costs = L.md.mnm.scratch + MNM_COSTS_OFF
     p.ld(3, TRIG_WORD)
     p.lsh(3, 3, -16)                           # the slots' note triggers
+    from ..perc import guard as Gk
+    if Gk.KEPT_FIRST:                          # the strikes kept one block only: KEPT_NOW less those counted 2 or more (C1, C2)
+        p.ld(0, Gk.KEPT_C1)                    # (JTYPE borrowed: written again by every JUNCTION strike's ask before it is read)
+        p.ld(1, Gk.KEPT_C2)
+        p.iop(0, 0, "OR", 1)
+        p.ld(1, Gk.KEPT_NOW)
+        p.iop(0, 0, "AND", 1)
+        p.iop(1, 1, "-", 0)
+        p.st(Gk.JTYPE, 1)
     rels = L.md.mnm.scratch + RELS_OFF
     sorts = L.md.mnm.scratch + SORTS_OFF
     for u in range(16):
@@ -312,9 +321,10 @@ def mnm_ages(p: Prog, L: M.Layout) -> None:
             from ..silt import machines as SLk
 
             def unkept(u=u):
-                p.ld(0, G_.KEPT_NOW)
+                p.ld(0, G_.JTYPE if G_.KEPT_FIRST else G_.KEPT_NOW)
                 p.iconst(1, 1 << u)
                 p.iop(0, 0, "AND", 1)
+
                 p.ifz(0, "NE", lambda: p.iconst(12, 0))
             # (the review's G-C2: the same two machines as guard.SHORT_STAMPS, by type here, by stamp there)
             assert G_.SHORT_STAMPS == (3, 5), "SILT's and JUNCTION's stamps: change this list with them"

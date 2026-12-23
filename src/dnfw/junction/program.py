@@ -2318,19 +2318,18 @@ KEPT_HALF = False                # v0.59: the auditor's F46 (seventeenth report)
 STRIKE_KNOBS = (("QUAL", 7), ("TOPO", 8), ("O4", 9), ("PULS", 10), ("O2", 11))
 
 
-# 2026-12-22 (wip/jfloor's trial, the Stability Auditor's report 37): the walk's floor (53,000, the old KICK's) overrode a strike's own measured
-# record (guard_expect: x 1.25, between half its table and the table). guard_expect speaks on every trigger block, so the floor under it is
-# the lightest type's. False: 53,000 for every type but CYMBAL
+# 2026-12-22 (the owner's second look; the Stability Auditor's report 37, its third change, deferred then for want of six bytes): the walk's
+# floor (KICK's 53,000) overrode a strike's own measured record (guard_expect: x 1.25, between half its table and the table), so a KICK that
+# costs 32,270 waited up to 7 blocks for 53,000. guard_expect always speaks on a trigger block, so the floor under it is the lightest type's
 OWN_FLOOR = True
+# 2026-12-22 (report 37's trial D, deferred then for want of 26 bytes): a JUNCTION strike asked against the halfway line, as every other machine's
+HALF_CREDIT = True
 
 
 def guard_floor(p, t_word: int, floor: int) -> None:
     """guard.around's floor_code: R13 = FLOOR (KICK's: the other types raise it, guard_expect), or CYMBAL 2's own, under it, by slot t's TYPE word.
     Clobbers R3, R5, R12, I1, I12"""
     from .machines import SLOTS
-    if OWN_FLOOR:
-        p.iconst(13, EXPECT["CYMBAL"])
-        return
     i = TYPES.index("CYMBAL")
     p.ld(5, t_word)
     PP.t146(p, 5, 5)
@@ -2343,6 +2342,11 @@ def guard_floor(p, t_word: int, floor: int) -> None:
         p.if_(3, "LT", 12, lambda: p.iconst(13, EXPECT["CYMBAL"]), kind="i")
     p.iconst(12, TYPE_FROM[i])
     p.if_(3, "GE", 12, from_, kind="i")
+    from ..perc import guard as G
+    if G.TYPE_ROOM:
+        p.st(G.JTYPE, 13)                      # (F118: gbefore's room for this strike; guard_expect writes the TYPE record over it)
+    if OWN_FLOOR:
+        p.iconst(13, min(EXPECT.values()))
 
 
 def guard_expect(t_word: int):
@@ -2445,6 +2449,15 @@ def guard_expect(t_word: int):
             p.e("R13 = LSHIFT R13 BY R11;")
             p.iop(12, 12, "AND", 13)
             p.ifz(12, "NE", lambda: p.lsh(10, 10, -1))
+        if HALF_CREDIT:
+            # the strike's line is halfway between LIMIT and HARD (guard's budget_strike gives R9 the credit before this ask is made,
+            # and the MAX below lost it): the same credit for this ask. HARD under LIMIT (not yet measured): none
+            p.ld(12, G.HARD)
+            p.ld(11, G.LIMIT)
+            p.iop(12, 12, "MAX", 11)
+            p.iop(12, 12, "-", 11)
+            p.lsh(12, 12, -1)
+            p.iop(10, 10, "-", 12)
         p.iop(9, 9, "MAX", 10)
 
     def expect(p):
