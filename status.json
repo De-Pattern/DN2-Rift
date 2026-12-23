@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T18:21:54+00:00",
+ "updated": "2026-12-23T18:24:07+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t13, source 52fb739).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 74,
    "total": 75,
    "frac": 0.987,
-   "status": "running: boot_engine",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "sample link (ColdFire): save, fast (a lost packet resent); every byte loaded and saved; the frame's rou",
@@ -15,7 +15,7 @@
     "FLEX: a take plays back on the step, the sequencer's own notes, on both processors (coupled): on the Co",
     "ERASE MOD DATA (ColdFire): ERASE MOD DATA: NO at each question and LEFT erase nothing; three YES: 20458"
    ],
-   "log_written": "13:18"
+   "log_written": "13:23"
   }
  ]
 }
