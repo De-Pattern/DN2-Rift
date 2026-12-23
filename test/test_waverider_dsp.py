@@ -438,23 +438,31 @@ def test_park_saves_what_it_writes_and_writes_only_its_state_and_the_frame_words
     written = {m.group(1) for ln in lines for m in [re.match(r"([RFI]\d+) =", ln)] if m}
     written = {("R" + w[1:]) if w[0] == "F" else w for w in written} - {"R4"}
     assert written - {"I0", "I4"} <= saved and {"I0", "I4"} <= written
-    assert "R8 =" not in " ".join(lines) and "R12 =" not in " ".join(lines)
-    lo, hi = dsp.PARK_STATE_L2, dsp.PARK_STATE_L2 + 0x100
+    assert not any(re.match(r"[RF]12 =", ln) for ln in lines)
+    # each is restored from the word it was saved to, after the last of the work
+    out = (SHARC / "park.asm").read_text().split("wr_pa_out.:")[1]
+    for reg in saved - {"R0"}:
+        at = next(m.group(1) for ln in lines for m in [re.match(rf"DM\((0x[0-9a-f]+)\) = {reg};", ln)] if m)
+        assert f"{reg} = DM({at});" in out, reg
+    lo, hi = dsp.PARK_STATE_L2, dsp.PARK_STATE_L2 + dsp.PARK_STATE_SPAN
     for ln in lines:
         m = re.match(r"DM\((0x[0-9a-f]+)\) =", ln)
         if m:
             assert lo <= int(m.group(1), 16) < hi, ln
-        m = re.match(r"DM\((\d+), I0\) =", ln)
-        if m:
-            assert 37 <= int(m.group(1)) <= 44, ln
+    # its stores through a pointer, all of them: the frame's machine word (I0, offset 0); through I4 its own state's words
+    # and stock's copy of the last frame; FM TONE's four phases, from the voice + 0xdc. Where the pointers go is checked
+    # on the DSP by the runner's park scene (every word it changes)
+    ptr = sorted({(m.group(2), int(m.group(1))) for ln in lines for m in [re.match(r"DM\((-?\d+), (I\d+)\) =", ln)] if m})
+    phases = [("I0", k) for k in (-50, -17, 16, 49)] if dsp.PARK_PHASE else []
+    assert ptr == sorted([("I0", 0), *phases, *(("I4", k) for k in range(4 if dsp.PARK_PHASE else 1))])
     fsc = len(dsp.objects()["fascia"])
-    assert dsp.FSC_L2_LOAD + fsc + 256 <= dsp.PARK_L2_LOAD and dsp.PARK_STATE_L2 + 0x100 <= dsp.SMP_L2_LOAD
+    assert dsp.FSC_L2_LOAD + fsc + 256 <= dsp.PARK_L2_LOAD and dsp.PARK_STATE_L2 + dsp.PARK_STATE_SPAN <= dsp.SMP_L2_LOAD
     spans = {what: (at, len(payload)) for what, at, payload in dsp.l2_spans()}
     mine = [v for k, v in spans.items() if k.startswith("park.asm")]
-    assert mine == [(dsp.PARK_L2_LOAD, dsp.PARK_ROOM + 0x100)]
+    assert mine == [(dsp.PARK_L2_LOAD, dsp.PARK_ROOM + dsp.PARK_STATE_SPAN)]
     for what, (at, n) in spans.items():                 # nothing else of ours in L2 overlaps it
         if not what.startswith("park.asm"):
-            assert at + n <= dsp.PARK_L2_LOAD or at >= dsp.PARK_L2_LOAD + dsp.PARK_ROOM + 0x100, what
+            assert at + n <= dsp.PARK_L2_LOAD or at >= dsp.PARK_L2_LOAD + dsp.PARK_ROOM + dsp.PARK_STATE_SPAN, what
 
 
 def test_park_off_word_parks_nothing_and_clears_every_count():
@@ -467,8 +475,8 @@ def test_park_off_word_parks_nothing_and_clears_every_count():
     a = text.index(f"R0 = DM({off:#x});")
     b = text.index("wr_pa_on.:")
     body = text[a:b]
-    assert "R13 = 0x0;" in body and body.count(") = R13;") == 16 and "// voice 0" not in body
-    assert text.index("// voice 0") > b and "wr_pa_store.:" in text
+    assert "R13 = 0x0;" in body and body.count(") = R13;") == 16 and "wr_pa_voice.:" not in body
+    assert text.index("wr_pa_voice.:") > b and "wr_pa_store.:" in text
 
 
 def _code_lines(name):
