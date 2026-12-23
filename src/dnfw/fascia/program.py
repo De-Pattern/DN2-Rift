@@ -5653,6 +5653,9 @@ def sanitize(p, L: "Layout") -> None:
     p.jump("LT", top)
 
 
+SCAN_BY_4 = True            # _sanitize_slot's read of the block (False: a sample a turn, its exponent field)
+
+
 def _sanitize_slot(p, L: "Layout") -> None:
     p.ld(9, L.order_i)
     p.lsh(12, 9, 2)
@@ -5670,8 +5673,21 @@ def _sanitize_slot(p, L: "Layout") -> None:
         p.iconst(14, 0xFF)
         p.iop(0, 0, "AND", 14)
         p.iop(8, 8, "MAX", 0)                 # the largest exponent field
-    p.loop_r(15, 32, scan, one=13)
-    p.iconst(14, 127 + 6)                      # 2^6 = 64
+    if SCAN_BY_4:
+        # the owner's two-day order, item 3 (2026-12-23): the largest magnitude as an integer, four samples a turn: its
+        # exponent field is 133 or more exactly when its bits are 133 << 23 or more (NaN and infinity above them too)
+        p.iconst(14, 0x7FFFFFFF)
+
+        def scan4():
+            for _ in range(4):
+                p.ldpost(0, 1)
+                p.iop(0, 0, "AND", 14)
+                p.iop(8, 8, "MAX", 0)
+        p.loop_r(15, 8, scan4, one=13)
+        p.iconst(14, (127 + 6) << 23)
+    else:
+        p.loop_r(15, 32, scan, one=13)
+        p.iconst(14, 127 + 6)                  # 2^6 = 64
 
     def bad():
         p.seti(1, 10)

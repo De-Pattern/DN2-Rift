@@ -1090,6 +1090,8 @@ def main(argv=None):
                                 lambda: step_sanitize(warm(), sound, machines)),
                                ("smear", "SMEAR (smear.asm) bit-exact to its program, lanes, notes, an empty slot (RIFT v0.16)",
                                 lambda: step_smear(warm(), sound, machines)),
+                               ("fixedcost", "a probe: our part's stages with no voice sounding (not gated)",
+                                lambda: step_fixedcost(warm(), sound, machines)),
                                ("ownprj", "a probe: a project's own tracks played together (OWN_JSON; not gated)",
                                 lambda: step_ownprj(warm(), sound, machines)),
                                ("smridle", "SMEAR struck once and left: our part inside the frame on every block, each GUARD mode (2026-12-23)",
@@ -11657,6 +11659,61 @@ def step_ownprj(init, sound, machines) -> dict:
             checks[key] = bool(rr["ok"])
     undo()
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+def step_fixedcost(init, sound, machines) -> dict:
+    """A probe (the owner's two-day order, item 3, 2026-12-23): where the walk's fixed cost goes: our part's stages with no
+    voice sounding, at rcost's memory clock x FIX_K, for sixteen FM Tone tracks and for eight and twelve RIFT tracks never
+    struck; and each stage's dearest routines (instructions, L2, DDR a block)."""
+    from dnfw.perc import guard as G
+    K = float(os.environ.get("FIX_K", 1.28))
+    counts, undo = _count_memory()
+    counts["on"] = True
+    types = [int(x) for x in os.environ.get("FIX_TYPES", "18,22,20,26,29,25,18,22,19,22,18,22").split(",")]
+    order = [("perc", dsp.PERC_SW), ("smp", dsp.SMP_SW), ("smear", dsp.SMEAR_SW), ("walk", dsp.FSC_SW), ("end", dsp.PING_SW)]
+    out = {}
+    for name, use in (("16 FM Tone", {}), ("8 RIFT idle", dict(enumerate(types[:8]))), ("12 RIFT idle", dict(enumerate(types)))):
+        rows, cur = [], []
+
+        def mark(n):
+            return lambda r: cur.append((n, getattr(r, "steps_n", 0), counts["L2"], counts["DDR"]))
+        hooks = {a: mark(n) for n, a in order}
+        hooks[m3.DISPATCH] = _route_identity
+
+        def fb(b):
+            cur.clear()
+            f = base_frame(sound, machines, t0=use.get(0, 0), overrides=None, trigger=False)
+            for t, ty in use.items():
+                if t:
+                    f.header(FR.MACHINE, t, ty)
+                f.header(FR.NOTE, t, 0x3C00)
+            return f.to_bytes()
+        hs = []
+        for nb in (int(os.environ.get("FIX_N", 40)), int(os.environ.get("FIX_N", 40)) + 4):
+            fx.PCHIST, counts["mhist"] = {}, {}
+            try:
+                rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+            finally:
+                hs.append((fx.PCHIST, counts["mhist"]))
+                fx.PCHIST, counts["mhist"] = None, None
+            assert rr["ok"], rr.get("halt")
+            rr.pop("state", None)
+        st = {}
+        for (a, i0, l0, d0), (_b, i1, l1, d1) in zip(cur, cur[1:]):
+            i, l, d = i1 - i0, l1 - l0, d1 - d0
+            st[a] = (i, l, d, round(K * (i + 0.95 * (4 * l + 10 * d))))
+        out[name] = st
+        print(f"    fixedcost {name}: {st}, in all {sum(v[3] for v in st.values()):,}", flush=True)
+        pcs = {k: (v - hs[0][0].get(k, 0)) / 4 for k, v in hs[1][0].items()}
+        mem = {k: (v - hs[0][1].get(k, 0)) / 4 for k, v in hs[1][1].items()}
+        cost = {}
+        for k, v in pcs.items():
+            cost[k] = cost.get(k, 0) + v
+        for (k, g), v in mem.items():
+            cost[k] = cost.get(k, 0) + 0.95 * (4 if g == "L2" else 10) * v
+        pathlib.Path(f"out/fixed_{name.replace(' ', '_')}.json").write_text(json.dumps({"cost": {str(k): v for k, v in cost.items()}, "stages": st}))
+    undo()
+    return {"ok": True, "checks": {"probe": True}, "numbers": out}
 
 
 def step_mstress(init, sound, machines) -> dict:

@@ -102,6 +102,31 @@ QUIET_REST_64 = False
 RIFT_QUIET_BLOCKS = MNM_QUIET_BLOCKS if QUIET_REST_64 else 1500
 
 
+# the owner's two-day order, item 3 (2026-12-23): the quiet meter (is a slot's block, as the chain left it, under
+# MNM_QUIET_LEVEL?) as one leaf that compares magnitudes as integers and stops at the first 8 samples that are not quiet:
+# the same answer on every finite block. False: a loop for each of the 16 slots, its count in L2 (18 cycles a sample).
+QUIET_LEAF = True
+
+
+def _quiet_leaf(p: Prog) -> None:
+    """R0 the slot's buffer -> R6 1 if its 32 |samples| are all under MNM_QUIET_LEVEL, else 0. Clobbers R0, R7, R12, R13, I4."""
+    def leaf():
+        p.seti(4, 0)
+        p.iconst(13, 0x7FFFFFFF)
+        p.iconst(12, 0x37800000)               # MNM_QUIET_LEVEL's bits (2^-16)
+        p.iconst(6, 0)
+
+        def group(k: int):
+            p.iconst(7, 0)
+            for _ in range(8):
+                p.ldpost(0, 4)
+                p.iop(0, 0, "AND", 13)
+                p.iop(7, 7, "MAX", 0)
+            p.if_(7, "LT", 12, (lambda: group(k + 1)) if k < 3 else (lambda: p.iconst(6, 1)), kind="i")
+        group(0)
+    p.call("quiet", leaf)
+
+
 def quiet_rest(p, quiet: int | None, slot_word, rest) -> None:
     """RIFT v0.41 (the owner, 2026-12-01: "cant we just cut the note off after it's silent?"): a
     voice that never ends by itself (ORGAN, CONTOUR, SPALL; STRATA at DETH 127) rests, REST(), once its track's buffer
@@ -247,6 +272,12 @@ def mnm_ages(p: Prog, L: M.Layout) -> None:
 
             def listen():                      # the block the chain left in its buffer
                 p.ld(0, BUFFERS + 4 * u)
+                if QUIET_LEAF:
+                    _quiet_leaf(p)
+                    p.ld(0, rests + 4 * u)
+                    p.ifz(6, "NE", lambda: (p.iconst(12, 1), p.iop(0, 12, "+", 0)), lambda: p.iconst(0, 0))
+                    p.st(rests + 4 * u, 0)
+                    return
                 p.seti(4, 0)
                 p.fconst(7, 0.0)
 
