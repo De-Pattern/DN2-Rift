@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T18:12:59+00:00",
+ "updated": "2026-12-23T18:15:13+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t13, source 52fb739).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "per-project pools (ColdFire): per-project pools: LOAD / NEW / SAVE AS through the OS's own code, each p",
     "FLEX: a take plays back on the step, the sequencer's own notes, on both processors (coupled): on the Co"
    ],
-   "log_written": "13:12"
+   "log_written": "13:14"
   }
  ]
 }
