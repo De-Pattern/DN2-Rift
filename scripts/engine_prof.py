@@ -25,9 +25,10 @@ if hasattr(B, "panel_knobs"): kn = list(B.panel_knobs())
 if hasattr(M, "INIT"): kn = [M.INIT.get(c, 64) for c in M.CONTROLS]
 kn = [sets.get(c, v) for c, v in zip(M.CONTROLS, kn)]
 print(dict(zip(M.CONTROLS, kn)))
-for k in range(12):
+BL = int(sys.argv[4]) if len(sys.argv) > 4 else 12
+for k in range(BL):
     f = B.Frame(); getattr(f, 'dd' if hasattr(f, 'dd') else name)(0, B.knobs_words(kn), 48.0, k == 0)
-    on[0] = k == 11
+    on[0] = k == BL - 1
     out = d.block(f, [0])[0]
 print(f"{name}: {sum(cnt.values())} instructions, peak {abs(out).max():.4f}")
 for w, n in cnt.most_common(28): print(f"  {n:6d} {w}")

@@ -139,6 +139,10 @@ FIBER_A1_REG = True   # 2026-12-18 (engines-lean.md): FIBER's a1 taken from F9 (
 # the count), not six copies: the same instructions in the same order a mode, bit-exact; DSP room for the budget's
 # stage 2. False: the six copies (v0.20..)
 MODES_LOOP = True
+# 2026-12-23 (stability, the two-day order): the output stage (body, FORM, AMP, tanh, follower) as four passes over the block's samples
+# after the sample loop, its constants and states in registers: the same operations on the same operands in the same order a sample, bit
+# for bit (nothing in it feeds the strings, the players or the clouds inside a block). False: a sample at a time
+TAIL_PASS = True
 LINE0_SKIP = True   # 2026-12-18 (engines-lean.md): wr/rdc/wrc/rd_word on line 0 add no 4 x 0 to the line base. False: as before
 
 
@@ -1539,6 +1543,10 @@ class SG(OP.OG):
         p.seti(1, 12)
         p.ldi(0, 0, 1)
         p.st(C["outp"], 0)
+        if TAIL_PASS:
+            p.st(C["outb"], 0)
+            p.iconst(0, BLOCK)
+            p.st(C["tn"], 0)
         p.iconst(0, 0)
         p.st(C["si"], 0)
         # RIFT v0.40 (the deep review's OPT-04): the pulse's length and level are the block's: 1 / n and its
@@ -1621,13 +1629,16 @@ class SG(OP.OG):
                 p.iconst(12, 1)
                 p.iop(9, 12, "+", 9)
                 p.st(C["si"], 9)
-            self.icmp(self.ci("dead"), "EQ", 0, compute_s, dead_s)
+            self.icmp(self.ci("dead"), "EQ", 0, compute_s, *(() if TAIL_PASS else (dead_s,)))     # (TAIL_PASS: tail_passes' dead())
         if DEADLINE:
             self.iset(self.ci("dead"), 0)
         if LV.LONG_TAIL:
             self.set(c("lvl"), V("lvl"))        # (the voice's word past the L1 copy: the block's word in the samples)
         self.mirror(True)
         p.loop(C["cnt0"], BLOCK, sample)
+        if TAIL_PASS:
+            self.players_copy(out=True)         # (their rows are the passes' from here)
+            self.tail_passes()
         self.mirror(False)
         if LV.LONG_TAIL:
             self.set(V("lvl"), c("lvl"))
@@ -1642,7 +1653,8 @@ class SG(OP.OG):
                 self.icmp(V("dz"), "GE", FP_.DEAD_RUN, lambda: (self.iset(V("rest"), 1), self.iset(V("clear_at"), 0)))
             self.icmp(self.ci("dead"), "NE", 0, met, lambda: self.iset(V("dz"), 0))
         # (RIFT v0.51, the v0.50 review's T-B3: with DEAD_RESUME it plays on next block, as the guard's left-out path)
-        self.players_copy(out=True)
+        if not TAIL_PASS:
+            self.players_copy(out=True)
 
         def blown():
             self.zeros()
@@ -1678,6 +1690,10 @@ class SG(OP.OG):
             def die():
                 G.count_kill(p)
                 self.iset(ci("dead"), 1)
+                if TAIL_PASS:                   # the samples done: 8, 16 or 24
+                    p.ld(1, C["si"])
+                    p.st(C["tn"], 1)
+                    return
                 p.ld(12, C["outp"])
                 p.seti(3, 12)
                 p.ldi(1, -1, 3)                 # the last sample written this block
@@ -2699,6 +2715,8 @@ class SG(OP.OG):
         self.icmp(mode, "EQ", 3, lambda: cloud_of("1", "burst", "hp", 0.2, False))
         self.icmp(c("ens"), "NE", 0, lambda: self.cmp(c("dens"), "GT", k(0.25),
                                                       lambda: cloud_of("2", "cl_b", "cl_hp", 0.1, True)))
+        if TAIL_PASS:
+            return self.tail_sample()
         # the body, FORM, the follower, the AMP, the soft clip: by hand on registers
         A, VO = self.L.A, VOICE
         p.ld(0, C["y"])                         # F0 = y
@@ -2838,6 +2856,247 @@ class SG(OP.OG):
         p.iconst(12, 4)
         p.iop(13, 12, "+", 13)
         p.st(C["outp"], 13)
+
+
+    def follower(self) -> None:
+        """env_e: ee = min(1, |exv| 4), faster up than down"""
+        p, C, VO = self.p, self.L.C, VOICE
+        p.ld(2, C["exv"])
+        p.iconst(3, 0x7FFFFFFF)
+        p.iop(2, 2, "AND", 3)
+        p.fconst(3, 4.0)
+        p.fop(2, 2, "*", 3)
+        p.fconst(3, 1.0)
+        p.fop(2, 2, "MIN", 3)
+        p.ldi(3, VO["env_e"], 2)
+        p.fconst(4, 0.0015)
+        p.if_(2, "GT", 3, lambda: p.fconst(4, 0.02))
+        p.fop(5, 2, "-", 3)
+        p.fop(5, 5, "*", 4)
+        p.fop(3, 3, "+", 5)
+        p.sti(VO["env_e"], 2, 3)
+
+    def tail_sample(self) -> None:
+        """TAIL_PASS: the sample's y into the slot's buffer for the passes, and the follower"""
+        p, C = self.p, self.L.C
+        self.follower()
+        p.ld(0, C["y"])
+        p.ld(12, C["outp"])
+        p.seti(1, 12)
+        p.stpost(1, 0)
+        p.iconst(13, 4)
+        p.iop(12, 12, "+", 13)
+        p.st(C["outp"], 12)
+
+    def tail_passes(self) -> None:
+        """TAIL_PASS: c("tn") samples (a multiple of 8, never 0) of y in the slot's buffer -> its output there. The players' L1 rows are
+        free by now (players_copy(out) is done): two rows of 32. I1, I2, I4 only (I0, I3, I5 may be circular); I2 is put back"""
+        p, C, A, VO = self.p, self.L.C, self.L.A, VOICE
+        BO = A["pl"]
+
+        def at(i: int, a: int | None) -> None:          # Ii = the buffer (None) or a row
+            if a is None:
+                p.ld(12, C["outb"])
+            else:
+                p.iconst(12, a)
+            p.seti(i, 12)
+
+        def half() -> None:                     # R7 = the turns: two samples a turn
+            p.ld(7, C["tn"])
+            p.lsh(7, 7, -1)
+        # 1. the body's four modes, one after the other; bo's running sum in a row. im = F2, re = F1
+        for kk in range(4):
+            p.ld(12, C["vcur"])
+            p.seti(2, 12)
+            p.ldi(1, VO["body"] + 2 * kk, 2)
+            p.ldi(2, VO["body"] + 2 * kk + 1, 2)
+            p.ld(4, A["bc"] + 4 * kk)
+            p.ld(5, A["bs"] + 4 * kk)
+            p.fconst(6, float(LV.BGN[kk]))
+            at(1, None)
+            at(4, BO)
+            at(2, BO)
+            half()
+
+            def bo(kk=kk):
+                if kk:
+                    p.ldpost(11, 4)
+                else:
+                    p.fconst(11, 0.0)
+
+            def two():
+                for j in (0, 1):
+                    p.par(("*", 8, 1, 4), ("ld", 0, 1))         # bc b0; y
+                    if j:
+                        p.par(("*", 12, 2, 5), ("st", 2, 11))   # bs b1; the last sample's bo
+                    else:
+                        p.fop(12, 2, "*", 5)
+                    bo()
+                    p.par(("*", 13, 0, 6), ("-", 9, 8, 12))     # y g; bc b0 - bs b1
+                    p.par(("*", 10, 1, 5), ("+", 1, 9, 13))     # bs b0; re
+                    p.fop(14, 2, "*", 4)                        # bc b1
+                    p.fop(2, 10, "+", 14)                       # im
+                    p.fop(11, 11, "+", 2)                       # bo += im
+            p.loop_par(7, None, two, one=3, tail=("st", 2, 11))
+            p.ld(12, C["vcur"])
+            p.seti(2, 12)
+            p.sti(VO["body"] + 2 * kk, 2, 1)
+            p.sti(VO["body"] + 2 * kk + 1, 2, 2)
+        # 2. y += (bodyk bo) 1.5, FORM: ic1 F1, ic2 F9
+        p.ldi(1, VO["fm1"], 2)
+        p.ldi(9, VO["fm2"], 2)
+        p.ld(4, C["fa1"])
+        p.ld(5, C["fa2"])
+        p.ld(6, C["fa3"])
+        p.ld(7, C["tn"])
+        p.lsh(10, 7, -1)
+        p.ld(7, C["fm06"])
+        p.ld(3, C["form"])
+        p.ld(14, C["bodyk"])
+        at(1, None)
+        at(4, BO)
+        at(2, None)
+        p.fconst(13, 1.5)
+        p.fconst(15, 1.8)
+
+        def form():
+            for j in (0, 1):
+                p.ldpost(8, 4)
+                if j:
+                    p.par(("*", 8, 14, 8), ("st", 2, 0))        # the last sample's y
+                else:
+                    p.fop(8, 14, "*", 8)
+                p.par(("*", 8, 8, 13), ("ld", 0, 1))
+                p.fop(0, 0, "+", 8)                     # y
+                p.fop(2, 0, "-", 9)                     # v3
+                p.fop(8, 1, "*", 4)                     # a1 ic1
+                p.fop(12, 2, "*", 5)                    # a2 v3
+                p.par(("*", 12, 1, 5), ("+", 8, 8, 12))     # a2 ic1; v1
+                p.par(("*", 12, 2, 6), ("+", 11, 9, 12))    # a3 v3; ic2 + a2 ic1
+                p.par(("*", 0, 0, 7), ("+", 11, 11, 12))    # y (1 - 0.6 form); v2
+                p.fop(12, 8, "+", 8)
+                p.fop(1, 12, "-", 1)                    # ic1 = 2 v1 - ic1
+                p.fop(12, 11, "+", 11)
+                p.fop(9, 12, "-", 9)                    # ic2 = 2 v2 - ic2
+                p.fop(8, 8, "*", 3)
+                p.fop(8, 8, "*", 15)
+                p.fop(0, 0, "+", 8)                     # y
+            p.stpost(2, 0)
+        p.loop_r(10, None, form, one=12)
+        p.ld(12, C["vcur"])
+        p.seti(2, 12)
+        p.sti(VO["fm1"], 2, 1)
+        p.sti(VO["fm2"], 2, 9)
+        # 3. tanh_r(y 0.6)'s two polynomials (fascia.program._tanh): x n in a row, d in the buffer
+        K = FP_.K_()
+        top, N, D = float(K["TANH_TOP"]), K["TANH_N"], K["TANH_D"]
+        assert len(N) == len(D) == 4 and N[0] == D[0] == 1.0
+        p.ld(15, C["tn"])
+        p.lsh(15, 15, -1)
+        at(1, None)
+        at(4, BO)
+        at(2, None)
+        for r, v in ((2, N[3]), (3, D[3]), (8, N[2]), (9, D[2]), (10, N[1]), (11, D[1]), (5, 1.0), (6, 0.6), (7, top)):
+            p.fconst(r, float(v))
+
+        def polys():
+            for _j in (0, 1):
+                p.ldpost(14, 1)
+                p.fop(14, 14, "*", 6)
+                p.fconst(12, -top)
+                p.fop(14, 14, "MAX", 12)
+                p.fop(14, 14, "MIN", 7)                 # x
+                p.fop(4, 14, "*", 14)                   # x2
+                p.fop(12, 2, "*", 4)
+                p.par(("*", 13, 3, 4), ("+", 0, 8, 12))
+                p.par(("*", 12, 0, 4), ("+", 1, 9, 13))
+                p.par(("*", 13, 1, 4), ("+", 0, 10, 12))
+                p.par(("*", 12, 0, 4), ("+", 1, 11, 13))
+                p.fop(13, 1, "*", 4)
+                p.fop(0, 12, "+", 5)                    # n
+                p.fop(1, 13, "+", 5)                    # d
+                p.par(("*", 0, 14, 0), ("st", 2, 1))    # x n; d kept
+                p.stpost(4, 0)
+        p.loop_r(15, None, polys, one=12)
+        # 4. 1 / d, the AMP (F13) toward its target, the output, its follower lvl (F15), and any inf or NaN (R10)
+        p.ld(12, C["vcur"])
+        p.seti(2, 12)
+        p.ldi(13, VO["amp"], 2)
+        p.ld(14, C["tn"])
+        p.ld(9, C["ta"])
+        p.ld(5, C["ra"])
+        if LV.LONG_TAIL:
+            p.ld(15, C["lvl"])
+            p.fconst(6, float(LV.LVL_FALL))
+        at(1, None)
+        at(4, BO)
+        at(2, None)
+        p.iconst(7, 0x7F800000)
+        p.fconst(8, 2.0)
+        p.iconst(10, 0)
+
+        def out():
+            p.ldpost(0, 1)                              # d
+            p.iconst(4, 0x7EF311C7)
+            p.iop(4, 4, "-", 0)                         # r (fascia.program._recip_body)
+            p.par(("*", 12, 0, 4), ("-", 2, 9, 13))         # d r; ta - amp
+            p.par(("*", 11, 2, 5), ("-", 1, 8, 12))         # its step; 2 - d r
+            p.par(("*", 4, 1, 4), ("+", 13, 11, 13))        # r; amp
+            for _ in range(2):
+                p.fop(12, 0, "*", 4)
+                p.fop(1, 8, "-", 12)
+                p.fop(4, 1, "*", 4)
+            p.ldpost(3, 4)                              # x n
+            p.fop(2, 3, "*", 4)                         # tanh
+            p.fop(2, 2, "*", 13)                        # its AMP
+            p.par(("*", 12, 2, 2), ("st", 2, 2))
+            if LV.LONG_TAIL:
+                p.fop(15, 15, "*", 6)
+                p.fop(15, 12, "MAX", 15)
+            p.iop(2, 2, "AND", 7)
+            p.iop(10, 10, "MAX", 2)
+        p.loop_r(14, None, out, one=12)
+        if LV.LONG_TAIL:
+            p.st(C["lvl"], 15)
+        p.ld(12, C["vcur"])
+        p.seti(2, 12)
+        p.sti(VO["amp"], 2, 13)
+        p.if_(10, "EQ", 7, lambda: (p.iconst(3, 1), p.st(C["bad"], 3)), kind="i")
+
+        def faded():                                    # a stolen or stopped voice's last block: x (1 - (i + 1) / 32)
+            at(1, None)
+            at(4, None)
+            p.ld(7, C["tn"])
+            p.iconst(8, 0)
+            p.fconst(3, 1.0 / LV.SUB)
+            p.fconst(4, 1.0)
+
+            def one():
+                p.ldpost(0, 1)
+                p.inc(8)
+                p.iconst(12, 0)
+                p.float_(1, 8, 12)
+                p.fop(1, 1, "*", 3)
+                p.fop(1, 4, "-", 1)
+                p.fop(0, 0, "*", 1)
+                p.stpost(4, 0)
+            p.loop_r(7, None, one, one=12)
+        p.ld(1, C["fadeo"])
+        p.ifz(1, "NE", faded)
+
+        def dead():                                     # past the deadline: the last sample out, fading to 0 over the rest
+            p.ld(12, C["outp"])
+            p.seti(1, 12)
+            p.seti(4, 12)
+            p.ldi(0, -1, 1)
+            p.iconst(7, BLOCK)
+            p.ld(8, C["tn"])
+            p.iop(7, 7, "-", 8)
+            p.fconst(4, 0.5)
+            p.loop_r(7, None, lambda: (p.fop(0, 0, "*", 4), p.stpost(4, 0)), one=12)
+        if DEADLINE:
+            p.ld(1, C["dead"])
+            p.ifz(1, "NE", dead)
 
 
 def voice(p, L: Layout, t: int | None = None) -> SG:

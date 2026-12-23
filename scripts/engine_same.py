@@ -11,8 +11,8 @@ for seed in range(first, first + n):
     kn2 = [k if rng.random() < .8 else rng.randrange(128) for k in kn]
     for on in (False, True):
         setattr(P, sw, on); d = B.Dsp(); rows = []
-        for k in range(48):
-            f = B.Frame(); f.dd(0, B.knobs_words(kn if k < 24 else kn2), ev.get(k, 60.0), k in ev)
+        for k in range(48 if name != 'silt' else 72):
+            f = B.Frame(); getattr(f, 'dd' if hasattr(f, 'dd') else name)(0, B.knobs_words(kn if k < 24 else kn2), ev.get(k, 60.0), k in ev)
             rows.append(d.block(f, [0])[0]); steps[on] += d.steps
         out[on] = np.concatenate(rows)
     heard += np.abs(out[True]).max() > 1e-3
