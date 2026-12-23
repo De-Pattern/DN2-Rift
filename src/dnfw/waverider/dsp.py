@@ -263,7 +263,9 @@ assert PARK_L2_LOAD % CODE_SPAN == 0
 PARK_SW = 0xB80000 + (PARK_L2_LOAD - 0x20000000) // 2      # 0xbf0e00
 PARK_STATE_L2 = PARK_L2_LOAD + PARK_ROOM                 # 0x200e2c00: 0x100 bytes, zeros
 PARK_BLOCKS = 8                                          # quiet blocks before a voice is parked (5.3 ms; gen_park_asm)
-PARK_TYPES = 2                                           # frame machines 0..PARK_TYPES are parked: FM TONE, WAVETONE, FM DRUM. Not SWARMER (3):
+PARK_TYPES = 0                                           # frame machines 0..PARK_TYPES are parked: FM TONE alone (2026-12-23: the only one
+#                                                          proved on real notes, park_proof.py; it was 2, WAVETONE and FM DRUM too). Before:
+#                                                          frame machines 0..PARK_TYPES are parked: FM TONE, WAVETONE, FM DRUM. Not SWARMER (3):
 #   audit_park_trial.py on this image, 2026-12-23: its next note after a park differs by 1.2e-2 of a 0.0087 peak (the
 #   others: 0 to 3.8e-42). DN2 mk2 parks it (3) and lists it as not checked
 PARK_PHASE = True                                        # 2026-12-23 (owner: "build the parking fix"): a parked FM TONE voice's four

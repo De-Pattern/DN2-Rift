@@ -199,7 +199,7 @@ wr_pa_even.:
 wr_pa_type.:
       R1 = R15 AND R0;
       IF NE JUMP 0xbf0fe6;                 // -> wr_pa_clear.
-      R3 = 0x2;                        // the last machine that is parked
+      R3 = 0x0;                        // the last machine that is parked
       COMP(R2, R3);
       IF GT JUMP 0xbf0fe6;                 // -> wr_pa_clear.
       R1 = R13 AND R0;

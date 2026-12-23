@@ -1,0 +1,22 @@
+FM TONE track 1, notes [1, 38], held 14 blocks, AUDIBLE 0, G12_NOT 0, 235 s
+  machine unparked: 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 8e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01
+  machine parked:   6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01 2e-12 9e-14 6e-16 8e-17 1e-17 2e-18 3e-19 5e-20 6e-01 8e-01 6e-01 6e-01 6e-01 6e-01 6e-01 6e-01
+  chain   unparked: 0e+00 0e+00 1e-02 3e-02 5e-02 5e-02 5e-02 5e-02 5e-02 5e-02 5e-02 5e-02 5e-02 5e-02 5e-02 5e-02 3e-02 7e-03 6e-04 2e-04 2e-05 3e-06 8e-07 7e-08 2e-08 3e-09 4e-10 8e-11 7e-12 2e-12 3e-13 4e-14 9e-15 7e-16 2e-16 3e-17 4e-18 1e-18 7e-20 1e-02 3e-02 4e-02 5e-02 5e-02 5e-02 5e-02
+  chain   parked:   0e+00 0e+00 1e-02 3e-02 5e-02 5e-02 5e-02 5e-02 5e-02 5e-02 5e-02 5e-02 5e-02 5e-02 5e-02 5e-02 3e-02 7e-03 6e-04 2e-04 2e-05 3e-06 8e-07 7e-08 2e-08 3e-09 4e-10 8e-11 7e-12 2e-12 9e-14 6e-16 8e-17 1e-17 2e-18 3e-19 5e-20 7e-21 1e-19 1e-02 3e-02 4e-02 5e-02 5e-02 5e-02 5e-02
+  PASS note 1: it plays the pitch it was sent (1046 Hz, note 84 is 1047 Hz)
+  parked blocks: 0000000000000000000000000000011111111100000000
+  PASS note 1, machine: it sounds (peak 0.6274, floor 0.001)
+  PASS note 1, machine: bit for bit the same on all 19 blocks that can be heard
+  PASS note 1, chain: it sounds (peak 0.0461, floor 0.001)
+  PASS note 1, chain: bit for bit the same on all 19 blocks that can be heard
+  PASS note 1: its blocks under -96 dB differ by at most 0.0e+00
+  PASS note 1: parked from block 29; the tail it cuts is at most 2.9e-13 (-96 dB is 1.5e-05)
+  PASS note 2, machine: it sounds (peak 0.7682, floor 0.001)
+  FAIL note 2, machine: 1 of 7 blocks differ, by at most 5.4e-07 (allowed 0e+00)
+  PASS note 2, chain: it sounds (peak 0.0460, floor 0.001)
+  FAIL note 2, chain: 7 of 7 blocks differ, by at most 1.1e-08 (allowed 0e+00)
+  PASS note 2: its blocks under -96 dB differ by at most 1.6e-19
+  PASS note 2: struck on a parked voice
+  unparked, note 2 against note 1: differs by up to 9.1e-02
+  PASS control: one flipped bit is caught
+FAIL
