@@ -789,7 +789,7 @@ def main(argv=None):
     p.add_argument("--frame-be", help="a frame as the ColdFire holds it at 0x80005e60 (16-bit BE)")
     p.add_argument("--frames", help="a glob of per-block frames (DSP order), sorted")
     p.add_argument("--no-selmap", action="store_true", help="skip selmap (no WSL)")
-    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,cntoff,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dlall,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jbusy,jhatk,pageslip,lateguard,l2stale,fcut,l2unready,warmflash,dspid,fformkill,park,metro")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
+    p.add_argument("--steps", default="decode,map,voice,guard,stress,chords,garbage,wipe,smp,link,rec,flexlevel,mainmark,mainrec,recwhole,pvmix,tdm,stock,mnm,frame,fascia,fchords,fgarbage,fsilence,fstress,fkeep,gstress,organ,silt,sstress,ligature,lstress,ligoff,cntoff,junction,dstress,dcrush,dhold,smpcost,a2f,gmode,gfloor,gchord,functime,contour,spall,strata,route,contact,mverb,glass,sanitize,rcost,smear,mstress,mixcut,qr12,fdead,mswitch,soak,koff,qwrap,dtail,dlall,dkept,dstrike,grest,chorus,guardmark,f23,jorgan,fsingle,fretrig,fwhole,fsteal,deadinit,silt4,drel,jbusy,jhatk,pageslip,lateguard,l2stale,fcut,l2unready,warmflash,dspid,fformkill,park,metro,gcut")   # v0.27: shft, gran removed; v0.45: ping removed   # voice: PERC
     p.add_argument("--tag", default="", help="names this run's frame WAVs and report: m5_frame_TAG_*.wav, m5_report_TAG.json")
     a = p.parse_args(argv)
     if a.seconds < 2:
@@ -1051,6 +1051,8 @@ def main(argv=None):
                                lambda: step_qwrap(warm(), sound, machines)),
                               ("dtail", "YT-1: a JUNCTION voice the deadline meets fades over the next blocks, no click; a control (RIFT v0.53)",
                                lambda: step_dtail(warm(), sound, machines)),
+                              ("gcut", "a voice the deadline cuts is not cut on every block after (F120); GUARD OFF plays what SAFE plays (F119)",
+                               lambda: step_gcut(warm(), sound, machines)),
                               ("dlall", "every engine cut at its own deadline checks, the walk ending within the reserve (guard.DL_ALL)",
                                lambda: step_dlall(warm(), sound, machines)),
                               ("dkept", "3G-C1: a JUNCTION strike the deadline meets keeps its cost word, not eased; a control (RIFT v0.54)",
@@ -9601,6 +9603,92 @@ def step_dtail(init, sound, machines) -> dict:
     return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 
+def step_gcut(init, sound, machines) -> dict:
+    """The Stability Auditor's report 64 at the smaller reserve (HARD at P/32), one voice, the frame filled so that its slot is reached at a set clock:
+    F120: a STRATA note on a light panel; at block 12 its panel turns heavy with the slot reached 19,500 before HARD: a check cuts it, and it is not let in
+      to be cut again on every block (KILLS rises by 2 at most in 12 blocks). The control: its kept cost put back to the light panel's before every block,
+      as the guard left it before DEAD_RAN_EVERY: cut again and again.
+    F119: a CYMBAL struck on a roomy block, the frame full from two blocks later: GUARD OFF plays as many blocks as SAFE does, 8 or more"""
+    from dnfw.perc import guard as G
+    from dnfw.junction import bench as DB           # noqa: PLC0415
+    from dnfw.strata import bench as SB2            # noqa: PLC0415
+    P, K, TAILP = 666_667, 1.28, 348_000
+    HARD_ = P - TAILP - (P >> G.HARD_MARGIN)
+    sites = set(_after_emuclk("fascia"))
+    sets = dsp.SMP_POOL_DDR + SM.SETS_AREA
+
+    def run(fb, nb, reach, gmode=0, hold=None):
+        """REACH(b): the clock at which the walk begins on block b (None: as it falls); HOLD(state, b): before the walk"""
+        now, busy = {"b": 0, "kills": {}}, {}
+
+        def steps(r):
+            return K * getattr(r, "steps_n", 0)
+
+        def clock(r):
+            b = now["b"]
+            r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(int((b + 1) * P + steps(r) + busy.get(b, 0)) & 0xFFFFFFFF)
+
+        def at_perc(r):
+            base = (now["b"] + 1) * P
+            m2.poke(r.state, G.TAIL, TAILP)
+            m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK, int(base + steps(r)) & 0xFFFFFFFF)
+            m2.poke(r.state, sets, SM.SETS_MAGIC)
+            m2.poke(r.state, sets + 4, gmode)
+
+        def at_walk(r):
+            b = now["b"]
+            now["kills"][b] = m2.word(r.state, G.KILLS) or 0         # (before this block's walk)
+            if reach(b) is not None:
+                busy[b] = max(0, reach(b) - steps(r))
+            if hold:
+                hold(r.state, b)
+
+        def frame(b):
+            now["b"] = b
+            return fb(b)
+        rr = run_blocks(init, frame, nb, extra_hooks={dsp.PERC_SW: at_perc, dsp.FSC_SW: at_walk, **{a_: clock for a_ in sites}})
+        pk = [V.peak(rr["fsc"][b][0]["out"]) if b < len(rr.get("fsc", [])) and 0 in rr["fsc"][b] else 0.0 for b in range(nb)]
+        return rr["ok"], now["kills"], pk
+    checks, out = {}, {}
+    light = SB2.panel_knobs()
+    whole = {}
+
+    def fb(b):
+        return st_frame(sound, machines, {0: (light if b < 12 else _str_heavy(), 48.0)}, trig=(0,) if b == 2 else ())
+
+    def reach(b):
+        return HARD_ - 19_500 if b >= 12 else None
+
+    def old_cost(state, b):
+        if b == 11:
+            whole["w"] = m2.word(state, FSC_L.whole)
+        elif b >= 12:
+            m2.poke(state, FSC_L.whole, whole["w"])
+    ok, kills, pk = run(fb, 26, reach)
+    rose = kills[25] - kills[12] if ok else -1
+    okc, kc, _pk = run(fb, 26, reach, hold=old_cost)
+    rosec = kc[25] - kc[12] if okc else -1
+    print(f"    gcut F120: KILLS +{rose} in 13 blocks after the panel turns heavy; the control (the cost not learned) +{rosec}; peaks {[round(x, 3) for x in pk[10:18]]}", flush=True)
+    checks["F120: the heavy panel meets the deadline, and is not cut on every block after"] = ok and 1 <= rose <= 2
+    checks["F120 control: with its old cost it is cut again and again"] = okc and rosec >= 6
+    out["F120"] = (rose, rosec)
+
+    def cy(b):
+        return dd_frame(sound, machines, {0: (DB.panel_knobs("CYMBAL"), 55.0)}, trig=(0,) if b == 2 else ())
+    for at in (258_775, 275_800):
+        got = {}
+        for nm, g in (("SAFE", 0), ("OFF", 2)):
+            ok, _k, pk = run(cy, 14, lambda b, at=at: at if b >= 4 else None, gmode=g)
+            got[nm] = sum(x > 1e-5 for x in pk[2:]) if ok else -1
+        print(f"    gcut F119: a CYMBAL, its slot reached at {at}: blocks heard of 12, SAFE {got['SAFE']}, OFF {got['OFF']}", flush=True)
+        checks[f"F119 at {at}: OFF plays at least what SAFE plays, 8 blocks or more"] = got["OFF"] >= got["SAFE"] >= 8
+        out[f"F119 {at}"] = (got["SAFE"], got["OFF"])
+    for k_, v in checks.items():
+        print(f"  {'PASS' if v else 'FAIL'}  {k_}", flush=True)
+    return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
 def step_dlall(init, sound, machines) -> dict:
     """2026-12-23 (guard.DL_ALL, the owner's two-day order: "No engine may be able to pass the line"): every sounding engine alone on its dearest
     panel, struck at block 2 and again at 24. A first run counts its reads of the clock on block 12 and on the strike's; then the clock jumps a frame on
@@ -9706,6 +9794,11 @@ def step_dlall(init, sound, machines) -> dict:
                 checks[f"{tag}: the walk ends within P/32"] = left is not None and left <= ROOM
                 if ok:
                     checks[f"{tag}: the cut block no louder than the voice"] = pk[at] <= 1.05 * max(pk0[max(0, at - 2):at + 1]) + 1e-4
+                    if G.CUT_FADES and what == "ringing" and not name.startswith(("SILT", "JUNCTION")):       # (F121: no click where it comes back)
+                        f0 = [v for b_ in w0[at - 4:at + 4] for v in b_]
+                        own_step = max(abs(y - x) for x, y in zip(f0, f0[1:]))
+                        back = next((b for b in range(at + 1, again) if pk[b] > 1e-5), None)
+                        checks[f"{tag}: no step past twice its own where it comes back"] = back is not None and abs(w[back][0] - w[back - 1][-1]) <= 2 * own_step
                     checks[f"{tag}: the next note heard"] = max(pk[again:]) > 0.25 * max(pk0[again:]) > 0
                     checks[f"{tag}: quiet or ringing on after it, never back from silence"] = not any(
                         pk[b] > 1e-3 and any(pk[x] <= 1e-4 for x in range(at + 1, b)) for b in range(at + 2, again))

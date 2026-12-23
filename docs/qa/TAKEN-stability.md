@@ -527,7 +527,7 @@ read it: the lines stay, the next strike resets `lap`.
 | F119: GUARD OFF can leave out a voice SAFE plays | **taken**, trial BB | `guard.OFF_NEVER_STRICTER` |
 | F120: a voice whose cost rose is let in and cut on every block, a buzz | **taken**, trial BC, every machine but JUNCTION (its kept cost stays) | `guard.DEAD_RAN_EVERY` |
 | F121: a click where the block after a cut one begins | **taken**: the next block fades in, and the cut is stamped at `gafter`; not SILT's and JUNCTION's | `guard.CUT_FADES` |
-| the auditor's scenes for the three (kills after the heavy panel; the CYMBAL 2 ramp row on OFF; no step after a cut) | **taken, not written yet** | runner steps, before the rc |
+| the auditor's scenes for the three | **taken** | step `gcut` (F120: 1 cut in 13 blocks, its control 13; F119: a CYMBAL on OFF 12 blocks of 12) and a no-step check in `dlall` (F121) |
 
 Measured so far (500 of 1,000 blocks, before the engines' savings): lost 2 of 24 on 8 tracks and 7 of 36 on 12 (`wip/gap`: 6 and 13), and no block past the line but the
 first after a boot, which every build has.
