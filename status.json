@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T16:39:08+00:00",
+ "updated": "2026-12-23T16:41:20+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t13, source 52fb739).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "HEAPTRAP: its negative control (ColdFire): stock's free called on the allocator's own state: the guard ",
     "STRT/LEN/LOOP fine records swapped in and out (ColdFire): 37/37 passed: STRT/LEN/LOOP carry FREQ's fine"
    ],
-   "log_written": "11:34"
+   "log_written": "11:40"
   }
  ]
 }
