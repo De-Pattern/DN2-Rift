@@ -28,7 +28,9 @@ is not a stock engine. The unpark leaves the frame alone: that block's unpack se
 FM TONE's phases (dsp.PARK_PHASE, 2026-12-23): stock steps its four oscillators' phases (24 bits, voice + 0x14, + 0x98, + 0x11c,
 + 0x1a0) on every block, sounding or not, and a note restarts them only as PHASE RESET (slot 33) says. So the phases are kept on
 the quiet block before a park, their step over that block is measured as it parks, and each parked block adds it: with PHASE
-RESET off the next note finds them where stock would have left them, for a voice whose pitch stood still.
+RESET off the next note finds them where stock would have left them, for a voice whose pitch stood still. And stock restarts a
+voice whose machine differs from the last frame's (its copy at 0x25c48c, + 148 + 2t), so on the note that ends a park that copy
+is given the voice's machine back, if it is still the one it was parked on.
 
 Registers: R4, R8 and R12 are the call's arguments; R4 is the displaced load, done at the end; R12 is only read.
 Everything else this uses is saved first and restored (R0-R3, R5-R11, R13-R15, I0, I4). M6 is 1 (the C runtime's).
@@ -51,6 +53,7 @@ OUT = ROOT / "csrc" / "waverider" / "sharc" / "park.asm"
 REC, REC_STRIDE, REC_TYPE = 0x2554B8, 0x234, 0x1B4     # the track records, their machine type (sharc-voice-path.md)
 BUFFERS = 0x254A60                                     # the 16 track buffer pointers (32 floats each)
 FM_VOICES, FM_STRIDE, FM_PHASE = 0x2412A0, 0x240, 0x14  # FM TONE's voices; its first oscillator's phase (the others + 0x84 each)
+FRAME_COPY = 0x25C48C                                  # stock's copy of the last frame (0x1c2877)
 QUIET = 0x37800000                                     # 2^-16
 MAGIC = 0x5041524B                                     # "PARK": the state has been zeroed
 SAVED = ("R0", "R1", "R2", "R3", "R5", "R6", "R7", "R8", "R9", "R10", "R11", "R13", "R14", "R15")
@@ -60,7 +63,7 @@ def emit() -> str:
     S = dsp.PARK_STATE_L2
     MAG, GATE, MASK, NPARK, BLOCKS, OFF = S, S + 4, S + 8, S + 12, S + 16, S + 20
     AGE, SAVE = S + 0x40, S + 0x80
-    PST, PPH = S + 0x100, S + 0x140                      # PARK_PHASE: 0 none, 1 phases kept, 2 steps known; 4 words a voice
+    PST, PPH, PTY = S + 0x100, S + 0x140, S + 0x240                      # PARK_PHASE: 0 none, 1 phases kept, 2 steps known; 4 words a voice
     o = []
     a = o.append
     lab = lambda n: (a(f".GLOBAL {n}.;"), a(f"{n}.:"))                    # noqa: E731
@@ -76,7 +79,7 @@ def emit() -> str:
     a(f"// State (L2, zeros at load; zeroed again by the code until MAGIC is set): {MAG:#x} MAGIC, {GATE:#x} GATE (bit t: held),")
     a(f"// {MASK:#x} PARKED (bit t), {NPARK:#x} voices parked this block, {BLOCKS:#x} blocks run, {AGE:#x} AGE[16] (quiet blocks),")
     if dsp.PARK_PHASE:
-        a(f"// {PST:#x} FM TONE's phases kept (1) or their steps known (2), a word a voice; {PPH:#x} the four, a voice.")
+        a(f"// {PST:#x} FM TONE's phases kept (1) or their steps known (2), a word a voice; {PPH:#x} the four, a voice; {PTY:#x} its machine.")
     a(f"// {SAVE:#x} the saved registers. PARK_BLOCKS = {dsp.PARK_BLOCKS}." + (f" {OFF:#x} OFF (nonzero: park nothing)." if dsp.PARK_SWITCH else ""))
     a("")
     a(".SECTION/PM seg_pmco;")
@@ -149,8 +152,6 @@ def emit() -> str:
     a(f"      R8 = {AGE:#x};                 // AGE + 4t")
     a(f"      R9 = {REC + REC_TYPE:#x};                   // record t's machine type")
     lab("wr_pa_voice")
-    a("      R1 = R15 AND R0;")
-    jmp("IF NE", "wr_pa_clear")                        # a trigger: unpark, start counting again
     a(f"      R5 = {AGE:#x};")
     a("      R7 = R8 - R5;                    // 4t")
     a("      R5 = LSHIFT R7 BY -3;")
@@ -169,6 +170,8 @@ def emit() -> str:
     a("      R3 = 0xffff;")
     a("      R2 = R2 AND R3;")
     lab("wr_pa_type")
+    a("      R1 = R15 AND R0;")
+    jmp("IF NE", "wr_pa_clear")                        # a trigger: unpark, start counting again
     a(f"      R3 = {dsp.PARK_TYPES:#x};                        // the last machine that is parked")
     a("      COMP(R2, R3);")
     jmp("IF GT", "wr_pa_clear")                        # not a stock engine
@@ -206,6 +209,19 @@ def emit() -> str:
     a("      COMP(R2, R5);")
     jmp("IF LT", "wr_pa_next")
     a("      R13 = R13 OR R0;                 // parked from this block")
+    if dsp.PARK_PHASE:
+        a("      R2 = DM(0, I0);                  // its machine, kept: the frame word's half")
+        a("      R5 = 0x0;")
+        a("      COMP(R7, R5);")
+        jmp("IF EQ", "wr_pa_keven")
+        a("      R2 = LSHIFT R2 BY -16;")
+        lab("wr_pa_keven")
+        a("      R5 = 0xffff;")
+        a("      R2 = R2 AND R5;")
+        a(f"      R5 = {PTY - AGE:#x};")
+        a("      R5 = R5 + R8;")
+        a("      I4 = R5;")
+        a("      DM(0, I4) = R2;")
     lab("wr_pa_write")
     a("      R11 = R11 + 1;")
     a("      R2 = DM(0, I0);")
@@ -225,7 +241,34 @@ def emit() -> str:
     jmp("", "wr_pa_next")
     lab("wr_pa_clear")
     a("      R5 = R13 AND R0;")
+    if dsp.PARK_PHASE:                                   # stock compares the frame's machine with its copy of the last frame's and
+        jmp("IF EQ", "wr_pa_zero")                       # restarts the voice (its phases too) when they differ: 4 stands there now
     a("      R13 = R13 XOR R5;")
+    if dsp.PARK_PHASE:
+        a(f"      R5 = {PTY - AGE:#x};")
+        a("      R5 = R5 + R8;")
+        a("      I4 = R5;")
+        a("      R5 = DM(0, I4);                  // the machine it was parked on")
+        a("      COMP(R2, R5);")
+        jmp("IF NE", "wr_pa_zero")                       # another machine since: stock's own start, as unparked
+        a("      R5 = I0;")
+        a("      R5 = R5 - R12;")
+        a(f"      R3 = {FRAME_COPY:#x};")
+        a("      R5 = R5 + R3;")
+        a("      I4 = R5;                         // the same word in stock's copy of the last frame")
+        a("      R3 = DM(0, I4);")
+        a("      R7 = PASS R7;")
+        jmp("IF EQ", "wr_pa_ceven")
+        a("      R5 = 0xffff;")
+        a("      R3 = R3 AND R5;")
+        a("      R2 = LSHIFT R2 BY 16;")
+        jmp("", "wr_pa_cwr")
+        lab("wr_pa_ceven")
+        a("      R5 = 0xffff0000;")
+        a("      R3 = R3 AND R5;")
+        lab("wr_pa_cwr")
+        a("      R3 = R3 OR R2;")
+        a("      DM(0, I4) = R3;")
     lab("wr_pa_zero")
     a("      R2 = 0x0;")
     a("      I4 = R8;")
