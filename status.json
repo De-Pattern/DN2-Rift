@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-23T12:00:27+00:00",
+ "updated": "2026-12-23T12:02:43+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t13, source 52fb739).",
  "gates": [
   {
    "label": "v0.62-t13 \u00b7 full gate (laptop)",
-   "done": 37,
+   "done": 39,
    "total": 75,
-   "frac": 0.493,
-   "status": "running: waverider_menu",
+   "frac": 0.52,
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
-    "CHORUS: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): CHORUS (on FASCIA's records): M",
-    "STRATA: MACHINE SEL, pages, p-locks, LFO names, TRK + CLEAR (ColdFire): STRATA (on FASCIA's records): M",
     "SELECT UNUSED (ColdFire): SELECT UNUSED marks the loaded slots no pattern's kit or SAMP lock uses (5 of",
-    "overlays let go (ColdFire): the sample list lets go when another track is active; YES on a SLICE page a"
+    "overlays let go (ColdFire): the sample list lets go when another track is active; YES on a SLICE page a",
+    "multi-select delete (ColdFire): FUNC + YES marks a folder's samples; SELECT ALL a folder's; DELETE take",
+    "recorder flow (ColdFire): SAVING on to TRIM; TRIM's ends move; FUNC + YES previews while held, its play"
    ],
-   "log_written": "07:00"
+   "log_written": "07:02"
   }
  ]
 }
