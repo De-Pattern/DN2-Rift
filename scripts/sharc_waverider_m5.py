@@ -7993,7 +7993,7 @@ def step_fformkill(init, sound, machines) -> dict:
         after = [s_ for s_ in later if s_ >= BACK] if BACK else later
         st_after = sum(1 for s_ in after if sum(hs[s_ + 1:s_ + 7]) >= 4)
         worst = max(ends) if ends else None
-        hard = P - TAILP - P // 16
+        hard = P - TAILP - (P >> G.HARD_MARGIN)
         key = f"{arm} {('SAFE', 'LOOSE', 'OFF')[mode]}"
         out[key] = {"started": started, "of": len(later), "after_back": st_after, "of_after": len(after), "kills_total": (kills[-1] if kills else None),
                     "cost_max": max(cost) if cost else None, "row": "".join("h" if x else "." for x in hs),
@@ -8547,7 +8547,7 @@ def step_dcrush(init, sound, machines) -> dict:
         kills = m2.word(st.state, G.KILLS) if rr["ok"] else None
         # v0.52 (the v0.50 review's X-B1: HARD's two formulas, never under LIMIT): the words the last block left
         hw = {w: m2.word(st.state, getattr(G, w)) for w in ("HARD", "LIMIT", "TAIL")} if rr["ok"] else None
-        hard = (P - tail - P // 16) if tail else (P - P // 4)
+        hard = (P - tail - (P >> G.HARD_MARGIN)) if tail else (P - P // 4)
         out[key] = {"ok": rr["ok"], "skips": skips, "flicker": flick, "rows": rows, "end_max": max(ends) if ends else None,
                     "hard": max(hard, G.LIMIT_DEFAULT if not tail else 0), "kills": kills, "words": hw,
                     "instructions_per_block": rr.get("instructions", 0) // nb}
@@ -8579,24 +8579,27 @@ def step_dcrush(init, sound, machines) -> dict:
     # instruction); the slack is the work after a voice's last check (FASCIA's post, the walk, the sample voices)
     for key, o in out.items():
         if o.get("end_max") is not None:
-            checks[f"{key}: our voices end by the deadline + {DEADLINE_SLACK:,}"] = o["end_max"] <= o["hard"] + DEADLINE_SLACK
+            # (0.62-t14: with a tail the reserve is the guard's own, P >> HARD_MARGIN: P/32 now, and an end past it is past the frame's line)
+            slack = min(DEADLINE_SLACK, P >> G.HARD_MARGIN) if (o.get("words") or {}).get("TAIL") else DEADLINE_SLACK
+            checks[f"{key}: our voices end by the deadline + {slack:,}"] = o["end_max"] <= o["hard"] + slack
     # (2026-12-22: with CYMBAL 2, a sixth of the old cost, no voice straddles the line of the case without a tail (nor with an eighth
     # track, tried); the two with a tail, the branch a unit runs, are asked instead, each of them)
     from dnfw.junction import names as JNm
-    for key in (("K3 OFF",) if JNm.CYMBAL_V1 else [x for x in out if x.startswith("K3 OFF tail")]):
-        checks[f"{key}: the deadline acted (a voice ended by it, KILLS)"] = bool(out.get(key, {}).get("kills"))
-    checks["the deadline was asked to act in a case"] = any("the deadline acted" in x for x in checks)
+    # (0.62-t14: at P/32 the deadline stands 20,833 cycles later and the drums are lighter, so at a tail of 0.50 P the guard's skips alone
+    # keep the frame, 71 of them; one of the two cases must reach it. Each engine cut at each of its own checks is the step dlall's)
+    acted = {x: out[x].get("kills") for x in (("K3 OFF",) if JNm.CYMBAL_V1 else [x for x in out if x.startswith("K3 OFF tail")]) if x in out}
+    checks[f"the deadline acted in a case (a voice ended by it, KILLS): {acted}"] = any(acted.values())
     # v0.52 (the v0.51 review's X-B1: "dcrush: 0 at K2 SAFE"): where the guard keeps the frame, the deadline never fires
     checks["K2 SAFE: the deadline never fired (KILLS 0)"] = out.get("K2 SAFE", {}).get("kills") == 0
     # HARD = max(LIMIT, P - TAIL - P/16) with a tail, max(LIMIT, P - P/4) with none (perc/guard.py tail_limit),
     # from the words the guard itself left: both formulas, and never under LIMIT
     def hard_of(w):
         t, lim = w["TAIL"], w["LIMIT"]
-        return max(lim, (P - t - (P >> 4)) if t else (P - (P >> 2)))
+        return max(lim, (P - t - (P >> G.HARD_MARGIN)) if t else (P - (P >> 2)))
     for key, o in out.items():
         w = o.get("words")
         if w:
-            checks[f"{key}: HARD is its formula ({'P - TAIL - P/16' if w['TAIL'] else 'P - P/4'}, never under LIMIT)"] = (
+            checks[f"{key}: HARD is its formula ({f'P - TAIL - P/{1 << G.HARD_MARGIN}' if w['TAIL'] else 'P - P/4'}, never under LIMIT)"] = (
                 w["HARD"] == hard_of(w) and w["HARD"] >= w["LIMIT"])
 
     # RIFT v0.49 (REVIEW-v0.48 G-B3; Discord Q-R-2): a hit that sounds at all is heard for at least 4 blocks (no tick of
