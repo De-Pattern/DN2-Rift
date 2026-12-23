@@ -1,0 +1,18 @@
+2:step 3dtail: YT-1: a JUNCTION voice the deadline meets fades over the next blocks, no click; a control (RIFT v0.53)
+3:    dtail the clock jumps at read 2 of block 12, KICK alone: KILLS 1, reads 4
+5:    dtail the clock jumps at read 5 of block 12, KICK alone: KILLS 1, reads 7
+7:    dtail the clock jumps at read 9 of block 12, KICK alone: KILLS 1, reads 11
+9:    dtail the clock jumps at read 2 of block 12, TOM alone: KILLS 1, reads 4
+11:    dtail the clock jumps at read 5 of block 12, TOM alone: KILLS 1, reads 7
+13:    dtail the clock jumps at read 9 of block 12, TOM alone: KILLS 1, reads 11
+15:    dtail one late block: KILLS 0, reads None
+19:    dtail K 3.5 throughout, seven drums: KILLS 0, reads None
+27:    dtail K 8 at block 12, seven drums, SAFE: KILLS 1, reads None
+35:    dtail K 8 at block 12, seven drums, LOOSE: KILLS 1, reads None
+85:  FAIL  K 3.5 throughout, seven drums: the deadline met the voices (KILLS)
+95:  PASS  K 8 at block 12, seven drums, SAFE: the deadline met the voices (KILLS)
+105:  PASS  K 8 at block 12, seven drums, LOOSE: the deadline met the voices (KILLS)
+150:  FAIL  K 3.5 throughout, seven drums: the deadline met the voices (KILLS)
+160:  PASS  K 8 at block 12, seven drums, SAFE: the deadline met the voices (KILLS)
+170:  PASS  K 8 at block 12, seven drums, LOOSE: the deadline met the voices (KILLS)
+176:  FAIL  (545 s; report: out/waverider/m5_report.json)

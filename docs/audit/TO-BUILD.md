@@ -2,6 +2,51 @@
 
 From the RIFT Stability Auditor. One dated entry each, newest first. Input, not instructions.
 
+## 2026-12-23 afternoon (the scheduled 13:47 ET firing): the sixty-fifth report: F119, F120, F121 ported right; F122 (a voice cut once stays silent after its cost is back down); trials BD, BD2, BE
+
+`STABILITY-AUDIT.md`, "sixty-fifth report". Tree `wip/t14` `9191d438`. No unit risk. K 1.28, TAIL 328,000; the
+GUARD setting on each line. Trial diff: `docs/audit/data/r65_trials_BD_BD2_BE_guard.diff` (`AUD_BD`, `AUD_BD2`,
+`AUD_BE` in the environment; not for builds).
+
+- **(a) `0010f745`.** F119: OFF plays SAFE's blocks on CYMBAL 2, KICK, heavy SPALL and heavy STRATA, 2 of 2 notes
+  each (was 1 of 2). F120: the heavy STRATA row is cut once (was 13 of 13). F121: read; RECENT is not armed by a
+  cut, the left-out path writes silence after one. `gcut` and `dlall`'s check are the right scenes for what they
+  hold.
+- **F122 (sound; GUARD SAFE, and OFF by the code wherever the slot is past LIMIT; STRATA measured; in
+  0.62-t14's tree). My trial BC had this in it and I did not look.** What a cut voice ran stays as its WHOLE, and
+  no machine's WHOLE but FASCIA's ever falls. A held STRATA note reached 30,001 before HARD, its heavy controls on
+  for three blocks and off again: cut once, WHOLE 35,341, **silent on all 152 blocks after (and until the next
+  trig, or 44,200 of room)**, though the default panel fits with its quarter to spare. At 19,501 before HARD:
+  the same, WHOLE 24,977.
+  - **Trial BD, 8 instructions, 34 bytes**: every machine's WHOLE but LIGATURE's falls by 1/256 a tested block
+    (`budget_sounding`), now that each has a check. The note is back after 42 blocks (28 ms) and stays. With the
+    heavy panel left on, BD alone makes a cut try every 67 blocks, each heard (a tick 22 times a second).
+  - **Trial BD2, 17 instructions more (written long), 102 bytes in all**: FASCIA's silent try for every checked
+    machine (not SILT, not JUNCTION). The same tries, none heard. On BD2 `gcut`, `dkept`, `fwhole` and `grest` pass; `dtail` as on the tip (below).
+  - Scene: `gcut`'s F120 arm with the light panel back at block 15, reached 30,000 before HARD: heard again
+    within 64 blocks. And with the panel left heavy: no block after the first cut over 1e-5.
+- **A held note that fits, played 64 blocks in, 32 out (GUARD SAFE; not a finding, a question).** A STRATA note on
+  its default panel, nothing moved, reached 19,501 before HARD: its cost settles at 17,700; the quarter asks
+  22,100; it rests 32 blocks, is kept 64 (asked WHOLE alone, which fits, every block ending 1,800 before HARD),
+  rests again. **Trial BE (9 instructions, 40 bytes: BD, and a checked machine asked its WHOLE alone)**:
+  157 blocks of 157, none cut, the walk ending 20,477 inside P - TAIL. Its price (a voice at the very edge is cut
+  on any rise) needs a pattern to measure.
+  **Q1. Is F23's quarter still wanted for a machine with its own deadline?** LOST on your patterns would say; I
+  do not have `pat_busy.json` or `pat_12.json` (not in the repository or the bench).
+- **`dtail` fails one check on `9191d438` as committed** (my bench, 545 s): "K 3.5 throughout, seven drums: the
+  deadline met the voices (KILLS)", KILLS 0; the rest pass. **`grest` no longer enters a rest** at K 2.0, 1.5 or
+  2.5 (run on BD2's tree only): every track sounds on every block. Two scenes the lighter engines have left
+  behind.
+- **`wip/edge` `8af579ff`**: `EDGE_SQ` is source only; `gen_fascia_asm.py` there writes a `fascia.asm` one
+  instruction longer than the one committed. `code-fresh` will stop on it.
+- **PARK VOICES, read only.** One case to try: a released FM TONE note, long release, a square LFO on its
+  volume slower than about 90 Hz. The buffer is under 2^-16 for the LFO's low half, the gate is off, so the voice
+  parks in the first hole and the rest of the tail is lost. On the owner's list as item 33.
+- **The ledger**: RIFT rows still "no answer found": L2 tables (2026-12-05); the outside builder's ports, DENS
+  and L1 (2026-12-19).
+- **Not run:** F122 on OFF, ORGAN, CONTOUR, SPALL; BD2 through `dlall`, `dstress`, `jorgan`, `fsingle`, `lsoak`.
+- Still open from report 64: Q1 (STRATA's cheapest block); SILT 1 and JUNCTION's strike past HARD.
+
 ## 2026-12-23 morning (a firing at 05:43 ET): the sixty-fourth report: `wip/gap32` attacked (`816cbd59`, `f2b22833`): the reserve holds where measured; F120; F119 on every machine; F121; trials BC and BB
 
 `STABILITY-AUDIT.md`, "sixty-fourth report". Tree `f2b22833`. No unit risk. K 1.28, TAIL 328,000 (HARD 317,914,

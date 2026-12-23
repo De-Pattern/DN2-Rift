@@ -12865,3 +12865,200 @@ voice runs starts wherever its waveform is. Largest step between two samples, as
   `fsingle`), where a side effect would show; BB with BC together; the busy patterns' LOST with either trial;
   F121's fix; directions 3 and 4.
 - Findings F1 to F121. Undecided: F119 (now on every machine on `wip/gap32`), F120, F121.
+
+## 2026-12-23 afternoon (the scheduled 13:47 ET firing; no message): the sixty-fifth report: the ports of F119, F120 and F121 checked on `wip/t14`; F122 (after F120's port a voice cut once stays silent although it fits again: its kept cost never falls); trials BD, BD2, BE
+
+**A gap in my own report 64, carried into the port.** Trial BC (F120) was measured only with the heavy controls left
+on. I wrote that the voice is then "left out on every later block" and did not run the case where the cost comes
+back down. That case is F122 below: the port (`0010f745`, `DEAD_RAN_EVERY`) is my trial as I gave it, and it does
+what F122 says. No other correction.
+
+New since report 64: `0010f745` (F119, F120, F121 ported), `c9cd65a6` (TAKEN: all three taken), `6af686bd` (step
+`gcut`, a check in `dlall`); `wip/gap` to `a5ab2d5e`; `wip/park`, `wip/park-fix`, `wip/metro`, `wip/next` (PARK
+VOICES, the metronome out of takes; read, not attacked); `wip/strata-lean`, `wip/xor`, `wip/knobs` (engine
+savings, each "bit for bit"; not re-measured); `wip/export-task`; `wip/t14` `9191d438` (VERSION 0.62-t14; the
+64-bit copies off); `wip/edge` `8af579ff`. No project reply to the auditor. Backlog at the start: 0.
+
+Frame for every table: **`wip/t14` at `9191d438`**, K 1.28, TAIL 328,000: P - TAIL 338,667, HARD 317,914, LIMIT
+255,334. `wip/edge` `8af579ff` is one commit on (JUNCTION's `EDGE_SQ`, source only: its `fascia.asm` is still
+`9191d438`'s, and `gen_fascia_asm.py` on that tree writes a file one instruction longer; `code-fresh` will say
+so). **The GUARD setting is on each table.** Trials were built in the scratch worktree only; nothing was built for
+a unit. `scripts/audit_post.py` (new: `AUD_LIGHT_AT=B`, the default panel again from block B).
+
+### 1. (a) The three ports
+
+**F119, `OFF_NEVER_STRICTER`: right.** Report 64's rows again, a note struck on a roomy block and again eight
+blocks later, the frame full from block 4 (`r65_f119_*_g0.json` GUARD SAFE, `_g2.json` GUARD OFF):
+
+| voice | slot reached at | GUARD SAFE | GUARD OFF (was 1 of 2 hits, 3 blocks) |
+|---|---|---|---|
+| CYMBAL 2 | 258,775 and 295,775 | every block from the strike, 2 of 2 | the same blocks, 2 of 2 |
+| KICK | 258,769 and 275,769 | 2 of 2 | the same, 2 of 2 |
+| SPALL, heavy | 258,740 and 280,740 | 2 of 2 | the same, 2 of 2 |
+| STRATA, heavy | 258,831 | 2 of 2 | the same, 2 of 2 |
+
+OFF's worst end is within 250 cycles of SAFE's on every row (STRATA: 36,493 inside P - TAIL on OFF, 36,742 on
+SAFE). The code is one instruction more than the old mask (`R11 = R9 AND GMASK; R9 = MIN(R9, R11)`), smaller than
+my trial's seven.
+
+**F120, `DEAD_RAN_EVERY`: does what the trial did.** A held STRATA note on its default panel (11,559 a block on
+this tree; 15,214 this morning, before `OUT_REGS`), reached 19,501 before HARD, the heavy panel on from block 7,
+GUARD SAFE: **1 block cut** (13 of 13 on `f2b22833`), WHOLE 24,977 after it (what it ran), the cut block ending
+13,141 inside P - TAIL. `gcut` holds exactly this with its control. Its other half is F122.
+
+**F121, `CUT_FADES`: read, not measured again.** `mark()` writes AT = BLOCKS - 1 on a block whose KILLS moved, so
+the next block the voice runs sees a gap and fades in; KILL0 is stored after `mark()`, as the order needed. Three
+things I checked by reading because they share those words:
+- the rest's arming (RECENT) is written by `fade_in` only when the slot's strikes word is not 0, and `mark()`
+  has just cleared it: a cut block does not arm a rest;
+- a voice left out on the block after its cut: `late`'s fade from LASTS sees AT + 1 != BLOCKS and writes
+  silence, which is right, the cut block having ended at zero;
+- the rest's "last ran" (BLOCKS - AT) reads one block more after a cut: of no account against REST_HOLD 32.
+FASCIA's slots take it too (`mark()` is shared); TAKEN's row says "not SILT's and JUNCTION's", which is what the
+code does. `dlall`'s new check is the scene. None of my rows this pass has a cut block followed by a run block,
+so I have no number of my own for it.
+
+**`gcut` as a scene.** Right for what it holds. It runs at TAIL 348,000 (my rows 328,000; no matter). Its F120
+arm leaves the heavy panel on to the end, as my trial did: so it passes on a tree with F122.
+
+### 2. F122 (sound; GUARD SAFE; STRATA measured; ORGAN, CONTOUR and SPALL by the same code; `wip/next` on, so 0.62-t14). A voice its deadline cut once stays silent after its cost is back down, for as long as the frame stays as full
+
+`DEAD_RAN_EVERY` leaves what a cut voice ran as its WHOLE. From then on SAFE asks 1.25 x that word before it lets
+the voice in. For FASCIA the word falls by 1/256 on every block it is tested (`WHOLE_FALLS`, F45); for every other
+machine it never falls, and a voice that is left out is not measured. The rest rule does bring such a voice back
+to the test every 32 blocks, but it tests the same word (only FASCIA is kept blind: K-B1). So the word that let
+the voice in to be cut 1,500 times a second before the port now keeps it out, whatever its cost has become.
+
+The smallest case: one STRATA voice, track 0, struck at block 2 on a roomy frame; the frame full from block 5 so
+that the slot is reached 30,001 before HARD; COHE, RING, BED and the rest on for **three blocks** (7, 8, 9: a knob
+moved and put back, a lock, an LFO's peak), then the default panel again. The default panel's ringing cost is
+11,559 rising to 17,700 as the note develops: 1.25 x 17,700 = 22,100 fits in 30,001 with room to spare.
+GUARD SAFE (`r65_back30_t1_safe*.json`):
+
+| tree | block 7 | blocks 8 to 159 | WHOLE |
+|---|---|---|---|
+| `f2b22833` (this morning; by report 64's row, not run again) | cut | cut on each heavy block; nothing holds it out after | 15,214, never moved |
+| **`9191d438`** | cut once, WHOLE 35,341 | **silent on all 152 (101 ms, and by the code for as long as the slot is reached less than 44,200 before HARD)** | 35,341 on every block |
+| trial BD on `9191d438` | cut once | silent 42 blocks (28 ms), **back at block 50 and plays to the end** | falls to 30,012 at block 50, then the measured 13,374 to 17,700 |
+
+The same at 19,501 before HARD (`r65_back_t1_safe.json`, 120 blocks): cut once at block 7, WHOLE 24,977, silent on
+all 112 blocks after it.
+
+- What a player does to get it: holds a pad on a busy pattern and anything raises its cost for a block. The note
+  goes and does not come back until the next trig on that track, or until the frame eases by a quarter more than
+  the voice had run when it was cut. On `f2b22833` it buzzed for those blocks (report 64's row; I did not run the
+  return there, the word never having moved); 0.62-t13 has STRATA's check alone, with that buzz; before the
+  checks (0.62-t12 and earlier) the note played through. So the lasting silence is new on the tree 0.62-t14 is
+  built from.
+- Severity: sound (a held note that vanishes). No unit risk: every block ends 12,400 or more inside P - TAIL.
+- GUARD OFF: not measured. OFF now asks min(what SAFE asks, 0), and SAFE's ask is under 0 for any voice whose
+  1.25 x WHOLE is under HARD - LIMIT (62,500), which this one's is: by the code OFF refuses it on the same
+  blocks. One row would settle it.
+- A harness limit: the frame is held at one figure. On a unit the entry moves from block to block, and the voice
+  comes back on the first block with 1.25 x the kept word free. How long that is on a busy project I cannot say
+  from here.
+
+**Trial BD (8 instructions, 34 bytes: `fascia.asm` 129,848 to 129,882)**: in `budget_sounding`, every machine's
+WHOLE but LIGATURE's (stamp 4: it has no check) falls by 1/256 on a block it is tested, as FASCIA's does. The
+reason F45 was taken for FASCIA alone ("not an ease without a check inside the block") went with `DL_ALL`: every
+machine BD touches is now cut at its own deadline, and `dlall` holds that the walk then ends within P/32.
+With the heavy panel left on instead (`r65_stay_t1_safe_BD.json`, 300 blocks, reached 19,501 before HARD):
+
+| trial | tries after the first cut | what is heard | worst end |
+|---|---|---|---|
+| BD | one every 67 blocks (45 ms), each cut | **each try: a block's piece of the note, up to 0.30 of full scale, 22 times a second** | 12,604 inside P - TAIL |
+| **BD2** = BD + the cut try silent (160 blocks) | the same tries (blocks 73, 140) | **nothing after the first cut** | 12,495 inside |
+
+So BD alone trades the silence for a tick wherever the load lasts, which is what FASCIA did before
+`PROBE_SILENT`. **BD2 (17 instructions more, 68 bytes: 129,950; 25 and 102 in all)** gives every checked machine
+FASCIA's silent try: a cut block of a voice that was left out before it is zeroed. SILT and JUNCTION are left out
+of it by stamp (a kept strike is "left out before" too, and `dtail` wants its fade); FASCIA keeps its
+`STRIKE_SILENT` half; the others' strike blocks are untouched. My BD2 is written long (a second copy of the
+strikes read): yours would be shorter.
+Reached 30,001 with the panel back (`r65_back30_t1_safe_BD2.json`): back at block 50, as BD.
+**The runner's own steps on BD2** (`--steps gcut,dtail,dkept,fwhole,grest`, 2,643 s): `gcut` (KILLS +1, its
+control +13; OFF 12 blocks of 12), `dkept`, `fwhole` (back at block 191) and `grest` pass; `dtail` passes all
+but one check, and that check fails on the untouched tip too (section 4).
+
+- Fix: BD2, or BD with a bump as FASCIA has (`WHOLE_BUMP`: fewer tries, each still heard). The diff:
+  `docs/audit/data/r65_trials_BD_BD2_BE_guard.diff` (`AUD_BD=1`, `AUD_BD2=1`; not for builds).
+- Scene: `gcut`'s F120 arm with the light panel back at block 15 and 60 blocks more, slot reached 30,000 before
+  HARD: the voice is heard again within 64 blocks and KILLS has risen by 2 at most. With the panel left heavy:
+  no block after the first cut has a peak over 1e-5.
+- The room in the image I did not measure (no build here): BD is 34 bytes, BD2 102.
+
+### 3. The same word on a note nothing was done to: a held STRATA note that fits is played 64 blocks in, 32 out (GUARD SAFE). A question, not a finding
+
+One STRATA voice on its default panel, nothing moved, the slot reached 19,501 before HARD, 160 blocks
+(`r65_plain_t1_safe.json`, `9191d438`, GUARD SAFE). Its own cost rises as the note develops: 11,559 at block 5,
+15,885 at block 16, 17,700 from about block 40.
+
+| blocks | what happens | why |
+|---|---|---|
+| 3 to 16 | plays | 1.25 x WHOLE under 19,501 |
+| 17 to 48 | **silent, 32 blocks** | 1.25 x 15,885 = 19,856: 355 too many. A rest |
+| 49 to 113 | plays, 65 blocks, every one ending about 1,800 before HARD | back from its rest it is asked WHOLE alone (17,700 fits) for REST_KEEP |
+| 114 to 145 | silent, 32 | the keep is over: 1.25 x 17,700 = 22,100 does not fit |
+| 146 on | plays | the next keep |
+
+Reached 30,001 before HARD the same note plays every block. So in a band of the clock a quarter of a voice wide
+(4,400 cycles for this one) a note that fits whole, on every block, is given 21 ms holes every 64 ms. The quarter
+is F23's, from when nine machines had no check inside a block. With `DL_ALL` each of them has one.
+
+**Trial BE (BD, and a checked machine asked its WHOLE as it is; the quarter kept for LIGATURE alone; 9
+instructions and 40 bytes in all, one instruction more than BD)**: the same note plays 157 blocks of 157, none
+cut, the walk ending 20,477 inside P - TAIL (`r65_plain_t1_safe_BE.json`); F122's row comes back at block 50 as
+with BD (`r65_back30_t1_safe_BE.json`). What it gives up: a voice let in with nothing to spare is cut on any
+block its cost rises at all, where the quarter took up to a quarter's rise unheard. That price I did not
+measure: it needs a pattern, not one voice.
+
+**Q1.** Is the quarter still wanted for a machine that has its own deadline? I cannot score it: the SCOREBOARD's
+patterns (`pat_busy.json`, `pat_12.json`) are not in the repository or the bench, so LOST with BE is yours to
+run. The SCOREBOARD says the eight voices miss the room by about 8,000 at ENTRY 150,000; the quarter of the last
+voice asked is 4,000 to 5,000 of that.
+
+### 4. Read, no finding
+
+- **`9191d438`, the 64-bit copies off.** The reasoning in `docs/stability/lw-copy.md` is the right way round: the
+  emulator treats all memory alike, so a pass there proves nothing about (LW) on L2, and off costs time only.
+- **PARK VOICES (`wip/park-fix`, in `wip/next`).** Read `gen_park_asm.py`'s rules only. One case I would try on
+  a unit (the owner's item 33): a released FM TONE note with a long release and
+  a square or ramp LFO on its volume. Its buffer is under 2^-16 for the LFO's low half; if that half is longer
+  than 8 blocks (5.3 ms: any LFO under about 90 Hz) the voice is parked in the first hole and the rest of the
+  tail never sounds. The gate is off, so nothing in the park's four conditions stops it. Not run: no scene of
+  mine plays FM TONE.
+- **The metronome (`wip/metro`)**: `metro.asm` and `program.metro` read against the two handoffs. The click is
+  added after the master stage, so it skips the stock overdrive and limiter; both handoffs already say so.
+  Nothing to add.
+- **`dtail` fails one check on `9191d438` as committed** (my bench, `--steps dtail`, 545 s, no trial in the
+  tree): "K 3.5 throughout, seven drums: the deadline met the voices (KILLS)": KILLS 0. Every other check
+  passes. The seven drums no longer reach the deadline at K 3.5; the scene was repaired once already for
+  0.62-t13. A test gap, not a fault: the gate would stop on it.
+- **`grest` no longer enters a rest** (run on BD2's tree only; BD changes no voice's cost, so I expect the same
+  on the tip): at K 2.0, 1.5 and 2.5 all four tracks sound on every block ("0 cut, all silent" at K 2.5). It
+  passes without a voice ever being left out. The rest rule has no scene that reaches it on today's engines;
+  section 3's row is one (a STRATA note reached 19,501 before HARD: 32 out, 64 in).
+
+### 5. Standing asks
+
+1. For DN2 mk2: F120 and F122 together are one rule ("a voice with a deadline check leaves what it ran as its
+   cost, and that word must fall while the voice is out"). DN2 mk2 learned the second half first (its F-series
+   deadlock). Not drafted as a handoff: BD2 is a trial, not a proven fix.
+2. The ledger (updated 09:17 ET today) re-read. RIFT rows still "no answer found": **L2 tables (2026-12-05)** and
+   **the outside builder's ports, DENS and L1 (2026-12-19)**. I found no reply doc by either name and nothing in
+   `docs/qa/TAKEN-*`; the bench has `contrib/` for the second. One line each in a reply would close them.
+3. Nothing new on S1 or S2.
+
+### 6. Limits, slips, not done
+
+- Harness: one voice, one machine, the frame held at a set figure, the heavy panel switched between two blocks.
+  STRATA alone was run; ORGAN, CONTOUR and SPALL share the code and were not.
+- The first row of this pass (`r65_back_t1_safe.json`) ran on `8af579ff`'s checkout, whose objects are
+  `9191d438`'s: the same code. The scratch tree was then moved to `9191d438`, where the committed objects
+  regenerate unchanged.
+- My slip: the 19,501 scenes were run first, and there the default panel itself does not fit with its quarter
+  (section 3), which muddied BD's first row (`r65_back_t1_safe_BD.json`: back at block 73, then the 64 in, 32
+  out of section 3). The clean rows are the ones at 30,001.
+- Not done: F122 on GUARD OFF; on ORGAN, CONTOUR, SPALL; BD2 through `dlall`, `dstress`, `jorgan`, `fsingle`,
+  `lsoak`; BE on any pattern; F121 measured; PARK and the metronome attacked; directions 3 and 4.
+- Findings F1 to F122. Undecided: F122.

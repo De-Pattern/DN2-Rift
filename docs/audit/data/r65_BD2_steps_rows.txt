@@ -1,0 +1,216 @@
+2:step 3fwhole: the auditor's F45 (v0.59): a held FASCIA note whose WHOLE is once too high for the frame (poked to 250,000) sounds again within 64 blocks; our part ends by P - TAIL
+4:  PASS  every run returns
+5:  PASS  heard before the poke (blocks 3 to 12: 10 of 10)
+6:  PASS  the poke is seen: silent on a block from 13 to 16 (after the one-block fade)
+7:  PASS  back within 560 blocks of the poke (block 191)
+8:  PASS  our part ends by P - TAIL on every block (worst 147678)
+10:step 3dtail: YT-1: a JUNCTION voice the deadline meets fades over the next blocks, no click; a control (RIFT v0.53)
+11:    dtail the clock jumps at read 2 of block 12, KICK alone: KILLS 1, reads 4
+13:    dtail the clock jumps at read 5 of block 12, KICK alone: KILLS 1, reads 7
+15:    dtail the clock jumps at read 9 of block 12, KICK alone: KILLS 1, reads 11
+17:    dtail the clock jumps at read 2 of block 12, TOM alone: KILLS 1, reads 4
+19:    dtail the clock jumps at read 5 of block 12, TOM alone: KILLS 1, reads 7
+21:    dtail the clock jumps at read 9 of block 12, TOM alone: KILLS 1, reads 11
+23:    dtail one late block: KILLS 0, reads None
+27:    dtail K 3.5 throughout, seven drums: KILLS 0, reads None
+35:    dtail K 8 at block 12, seven drums, SAFE: KILLS 1, reads None
+43:    dtail K 8 at block 12, seven drums, LOOSE: KILLS 1, reads None
+51:  PASS  the clock jumps at read 2 of block 12, KICK alone: every block returns
+52:  PASS  the clock jumps at read 2 of block 12, KICK alone: KICK silent from its fade to its next note
+53:  PASS  the clock jumps at read 2 of block 12, KICK alone: KICK never steps by more than 1/8 of its level
+54:  PASS  the clock jumps at read 2 of block 12, KICK alone: cut off once, at that check
+55:  PASS  the clock jumps at read 5 of block 12, KICK alone: every block returns
+56:  PASS  the clock jumps at read 5 of block 12, KICK alone: KICK silent from its fade to its next note
+57:  PASS  the clock jumps at read 5 of block 12, KICK alone: KICK never steps by more than 1/8 of its level
+58:  PASS  the clock jumps at read 5 of block 12, KICK alone: cut off once, at that check
+59:  PASS  the clock jumps at read 9 of block 12, KICK alone: every block returns
+60:  PASS  the clock jumps at read 9 of block 12, KICK alone: KICK silent from its fade to its next note
+61:  PASS  the clock jumps at read 9 of block 12, KICK alone: KICK never steps by more than 1/8 of its level
+62:  PASS  the clock jumps at read 9 of block 12, KICK alone: cut off once, at that check
+63:  PASS  the clock jumps at read 2 of block 12, TOM alone: every block returns
+64:  PASS  the clock jumps at read 2 of block 12, TOM alone: TOM silent from its fade to its next note
+65:  PASS  the clock jumps at read 2 of block 12, TOM alone: TOM never steps by more than 1/8 of its level
+66:  PASS  the clock jumps at read 2 of block 12, TOM alone: cut off once, at that check
+67:  PASS  the clock jumps at read 5 of block 12, TOM alone: every block returns
+68:  PASS  the clock jumps at read 5 of block 12, TOM alone: TOM silent from its fade to its next note
+69:  PASS  the clock jumps at read 5 of block 12, TOM alone: TOM never steps by more than 1/8 of its level
+70:  PASS  the clock jumps at read 5 of block 12, TOM alone: cut off once, at that check
+71:  PASS  the clock jumps at read 9 of block 12, TOM alone: every block returns
+72:  PASS  the clock jumps at read 9 of block 12, TOM alone: TOM silent from its fade to its next note
+73:  PASS  the clock jumps at read 9 of block 12, TOM alone: TOM never steps by more than 1/8 of its level
+74:  PASS  the clock jumps at read 9 of block 12, TOM alone: cut off once, at that check
+75:  PASS  one late block: every block returns
+76:  PASS  one late block: KICK silent from its fade to its next note
+77:  PASS  one late block: KICK never steps by more than 1/8 of its level
+78:  PASS  one late block: KICK heard again after the late block
+79:  PASS  one late block: TOM silent from its fade to its next note
+80:  PASS  one late block: TOM never steps by more than 1/8 of its level
+81:  PASS  one late block: TOM heard again after the late block
+82:  PASS  one late block: SNARE silent from its fade to its next note
+83:  PASS  one late block: SNARE heard again after the late block
+84:  PASS  K 3.5 throughout, seven drums: every block returns
+85:  PASS  K 3.5 throughout, seven drums: KICK silent from its fade to its next note
+86:  PASS  K 3.5 throughout, seven drums: KICK never steps by more than 1/8 of its level
+87:  PASS  K 3.5 throughout, seven drums: TOM silent from its fade to its next note
+88:  PASS  K 3.5 throughout, seven drums: TOM never steps by more than 1/8 of its level
+89:  PASS  K 3.5 throughout, seven drums: SNARE silent from its fade to its next note
+90:  PASS  K 3.5 throughout, seven drums: HAT silent from its fade to its next note
+91:  PASS  K 3.5 throughout, seven drums: CLAP silent from its fade to its next note
+92:  PASS  K 3.5 throughout, seven drums: CYMBAL silent from its fade to its next note
+93:  FAIL  K 3.5 throughout, seven drums: the deadline met the voices (KILLS)
+94:  PASS  K 8 at block 12, seven drums, SAFE: every block returns
+95:  PASS  K 8 at block 12, seven drums, SAFE: KICK silent from its fade to its next note
+96:  PASS  K 8 at block 12, seven drums, SAFE: KICK never steps by more than 1/8 of its level
+97:  PASS  K 8 at block 12, seven drums, SAFE: TOM silent from its fade to its next note
+98:  PASS  K 8 at block 12, seven drums, SAFE: TOM never steps by more than 1/8 of its level
+99:  PASS  K 8 at block 12, seven drums, SAFE: SNARE silent from its fade to its next note
+100:  PASS  K 8 at block 12, seven drums, SAFE: HAT silent from its fade to its next note
+101:  PASS  K 8 at block 12, seven drums, SAFE: CLAP silent from its fade to its next note
+102:  PASS  K 8 at block 12, seven drums, SAFE: CYMBAL silent from its fade to its next note
+103:  PASS  K 8 at block 12, seven drums, SAFE: the deadline met the voices (KILLS)
+104:  PASS  K 8 at block 12, seven drums, LOOSE: every block returns
+105:  PASS  K 8 at block 12, seven drums, LOOSE: KICK silent from its fade to its next note
+106:  PASS  K 8 at block 12, seven drums, LOOSE: KICK never steps by more than 1/8 of its level
+107:  PASS  K 8 at block 12, seven drums, LOOSE: TOM silent from its fade to its next note
+108:  PASS  K 8 at block 12, seven drums, LOOSE: TOM never steps by more than 1/8 of its level
+109:  PASS  K 8 at block 12, seven drums, LOOSE: SNARE silent from its fade to its next note
+110:  PASS  K 8 at block 12, seven drums, LOOSE: HAT silent from its fade to its next note
+111:  PASS  K 8 at block 12, seven drums, LOOSE: CLAP silent from its fade to its next note
+112:  PASS  K 8 at block 12, seven drums, LOOSE: CYMBAL silent from its fade to its next note
+113:  PASS  K 8 at block 12, seven drums, LOOSE: the deadline met the voices (KILLS)
+114:  PASS  control: a voice back after its fade fails the silence check
+115:  PASS  control: v0.52's ramp out and step back fails the measure
+116:  PASS  the clock jumps at read 2 of block 12, KICK alone: every block returns
+117:  PASS  the clock jumps at read 2 of block 12, KICK alone: KICK silent from its fade to its next note
+118:  PASS  the clock jumps at read 2 of block 12, KICK alone: KICK never steps by more than 1/8 of its level
+119:  PASS  the clock jumps at read 2 of block 12, KICK alone: cut off once, at that check
+120:  PASS  the clock jumps at read 5 of block 12, KICK alone: every block returns
+121:  PASS  the clock jumps at read 5 of block 12, KICK alone: KICK silent from its fade to its next note
+122:  PASS  the clock jumps at read 5 of block 12, KICK alone: KICK never steps by more than 1/8 of its level
+123:  PASS  the clock jumps at read 5 of block 12, KICK alone: cut off once, at that check
+124:  PASS  the clock jumps at read 9 of block 12, KICK alone: every block returns
+125:  PASS  the clock jumps at read 9 of block 12, KICK alone: KICK silent from its fade to its next note
+126:  PASS  the clock jumps at read 9 of block 12, KICK alone: KICK never steps by more than 1/8 of its level
+127:  PASS  the clock jumps at read 9 of block 12, KICK alone: cut off once, at that check
+128:  PASS  the clock jumps at read 2 of block 12, TOM alone: every block returns
+129:  PASS  the clock jumps at read 2 of block 12, TOM alone: TOM silent from its fade to its next note
+130:  PASS  the clock jumps at read 2 of block 12, TOM alone: TOM never steps by more than 1/8 of its level
+131:  PASS  the clock jumps at read 2 of block 12, TOM alone: cut off once, at that check
+132:  PASS  the clock jumps at read 5 of block 12, TOM alone: every block returns
+133:  PASS  the clock jumps at read 5 of block 12, TOM alone: TOM silent from its fade to its next note
+134:  PASS  the clock jumps at read 5 of block 12, TOM alone: TOM never steps by more than 1/8 of its level
+135:  PASS  the clock jumps at read 5 of block 12, TOM alone: cut off once, at that check
+136:  PASS  the clock jumps at read 9 of block 12, TOM alone: every block returns
+137:  PASS  the clock jumps at read 9 of block 12, TOM alone: TOM silent from its fade to its next note
+138:  PASS  the clock jumps at read 9 of block 12, TOM alone: TOM never steps by more than 1/8 of its level
+139:  PASS  the clock jumps at read 9 of block 12, TOM alone: cut off once, at that check
+140:  PASS  one late block: every block returns
+141:  PASS  one late block: KICK silent from its fade to its next note
+142:  PASS  one late block: KICK never steps by more than 1/8 of its level
+143:  PASS  one late block: KICK heard again after the late block
+144:  PASS  one late block: TOM silent from its fade to its next note
+145:  PASS  one late block: TOM never steps by more than 1/8 of its level
+146:  PASS  one late block: TOM heard again after the late block
+147:  PASS  one late block: SNARE silent from its fade to its next note
+148:  PASS  one late block: SNARE heard again after the late block
+149:  PASS  K 3.5 throughout, seven drums: every block returns
+150:  PASS  K 3.5 throughout, seven drums: KICK silent from its fade to its next note
+151:  PASS  K 3.5 throughout, seven drums: KICK never steps by more than 1/8 of its level
+152:  PASS  K 3.5 throughout, seven drums: TOM silent from its fade to its next note
+153:  PASS  K 3.5 throughout, seven drums: TOM never steps by more than 1/8 of its level
+154:  PASS  K 3.5 throughout, seven drums: SNARE silent from its fade to its next note
+155:  PASS  K 3.5 throughout, seven drums: HAT silent from its fade to its next note
+156:  PASS  K 3.5 throughout, seven drums: CLAP silent from its fade to its next note
+157:  PASS  K 3.5 throughout, seven drums: CYMBAL silent from its fade to its next note
+158:  FAIL  K 3.5 throughout, seven drums: the deadline met the voices (KILLS)
+159:  PASS  K 8 at block 12, seven drums, SAFE: every block returns
+160:  PASS  K 8 at block 12, seven drums, SAFE: KICK silent from its fade to its next note
+161:  PASS  K 8 at block 12, seven drums, SAFE: KICK never steps by more than 1/8 of its level
+162:  PASS  K 8 at block 12, seven drums, SAFE: TOM silent from its fade to its next note
+163:  PASS  K 8 at block 12, seven drums, SAFE: TOM never steps by more than 1/8 of its level
+164:  PASS  K 8 at block 12, seven drums, SAFE: SNARE silent from its fade to its next note
+165:  PASS  K 8 at block 12, seven drums, SAFE: HAT silent from its fade to its next note
+166:  PASS  K 8 at block 12, seven drums, SAFE: CLAP silent from its fade to its next note
+167:  PASS  K 8 at block 12, seven drums, SAFE: CYMBAL silent from its fade to its next note
+168:  PASS  K 8 at block 12, seven drums, SAFE: the deadline met the voices (KILLS)
+169:  PASS  K 8 at block 12, seven drums, LOOSE: every block returns
+170:  PASS  K 8 at block 12, seven drums, LOOSE: KICK silent from its fade to its next note
+171:  PASS  K 8 at block 12, seven drums, LOOSE: KICK never steps by more than 1/8 of its level
+172:  PASS  K 8 at block 12, seven drums, LOOSE: TOM silent from its fade to its next note
+173:  PASS  K 8 at block 12, seven drums, LOOSE: TOM never steps by more than 1/8 of its level
+174:  PASS  K 8 at block 12, seven drums, LOOSE: SNARE silent from its fade to its next note
+175:  PASS  K 8 at block 12, seven drums, LOOSE: HAT silent from its fade to its next note
+176:  PASS  K 8 at block 12, seven drums, LOOSE: CLAP silent from its fade to its next note
+177:  PASS  K 8 at block 12, seven drums, LOOSE: CYMBAL silent from its fade to its next note
+178:  PASS  K 8 at block 12, seven drums, LOOSE: the deadline met the voices (KILLS)
+179:  PASS  control: a voice back after its fade fails the silence check
+180:  PASS  control: v0.52's ramp out and step back fails the measure
+182:step 3gcut: a voice the deadline cuts is not cut on every block after (F120); GUARD OFF plays what SAFE plays (F119)
+183:    gcut F120: KILLS +1 in 13 blocks after the panel turns heavy; the control (the cost not learned) +13; peaks [0.214, 0.204, 0.654, 0.0, 0.0, 0.0, 0.0, 0.0]
+184:    gcut F119: a CYMBAL, its slot reached at 258775: blocks heard of 12, SAFE 12, OFF 12
+185:    gcut F119: a CYMBAL, its slot reached at 275800: blocks heard of 12, SAFE 12, OFF 12
+186:  PASS  F120: the heavy panel meets the deadline, and is not cut on every block after
+187:  PASS  F120 control: with its old cost it is cut again and again
+188:  PASS  F119 at 258775: OFF plays at least what SAFE plays, 8 blocks or more
+189:  PASS  F119 at 275800: OFF plays at least what SAFE plays, 8 blocks or more
+190:  PASS  F120: the heavy panel meets the deadline, and is not cut on every block after
+191:  PASS  F120 control: with its old cost it is cut again and again
+192:  PASS  F119 at 258775: OFF plays at least what SAFE plays, 8 blocks or more
+193:  PASS  F119 at 275800: OFF plays at least what SAFE plays, 8 blocks or more
+195:step 3dkept: 3G-C1: a JUNCTION strike the deadline meets keeps its cost word, not eased; a control (RIFT v0.54)
+196:    dkept K 19 from 276102 (PRE 23898, C 14793): cost word 0x5002b0b -> 0x5002b0b, the deadline met the strike: True
+197:    dkept K 17 from 306102 (PRE 23898, C 14793): cost word 0x5002b0b -> 0x5002b0b, the deadline met the strike: True
+198:  PASS  every run returns
+199:  PASS  K 19: the kept cost word unchanged
+200:  PASS  K 19: control: the old order's word differs
+201:  PASS  K 17: the kept cost word unchanged
+202:  PASS  K 17: control: the old order's word differs
+203:  PASS  the deadline met the strike in at least one case
+204:  PASS  every run returns
+205:  PASS  K 19: the kept cost word unchanged
+206:  PASS  K 19: control: the old order's word differs
+207:  PASS  K 17: the kept cost word unchanged
+208:  PASS  K 17: control: the old order's word differs
+209:  PASS  the deadline met the strike in at least one case
+211:step 3grest: the guard's rest: an overloaded walk voice out 32 blocks and back 64, not one in three; K 1.5 untouched (RIFT v0.55)
+224:  PASS  K 2.0: 300 blocks run
+225:  PASS  K 2.0: the deadline ends nothing
+226:  PASS  K 2.0: t1 changes state at most twice in any 64 blocks from 18 (the hit + its quiet)
+227:  PASS  K 2.0: t1 sounds every block from 18
+228:  PASS  K 2.0: t2 changes state at most twice in any 64 blocks from 18 (the hit + its quiet)
+229:  PASS  K 2.0: t2 sounds every block from 18
+230:  PASS  K 2.0: t3 changes state at most twice in any 64 blocks from 18 (the hit + its quiet)
+231:  PASS  K 2.0: t3 sounds every block from 18
+232:  PASS  K 2.0: t4 changes state at most twice in any 64 blocks from 18 (the hit + its quiet)
+233:  PASS  K 2.0 (BUDGET): the pad fits under HARD and sounds every block from 18
+234:  PASS  K 1.5: 300 blocks run
+235:  PASS  K 1.5: the deadline ends nothing
+236:  PASS  K 1.5: t1 sounds every block from its note
+237:  PASS  K 1.5: t2 sounds every block from its note
+238:  PASS  K 1.5: t3 sounds every block from its note
+239:  PASS  K 1.5: t4 sounds every block from its note
+240:  PASS  K 2.5: 300 blocks run
+241:  PASS  K 2.5: the deadline ends no block that is heard (0 cut, all silent)
+242:  PASS  K 2.5 (BUDGET): the pad changes state at most twice in any 64 blocks from 18
+243:  PASS  control: v0.54's one block in three fails the 64-block check
+244:  PASS  K 2.0: 300 blocks run
+245:  PASS  K 2.0: the deadline ends nothing
+246:  PASS  K 2.0: t1 changes state at most twice in any 64 blocks from 18 (the hit + its quiet)
+247:  PASS  K 2.0: t1 sounds every block from 18
+248:  PASS  K 2.0: t2 changes state at most twice in any 64 blocks from 18 (the hit + its quiet)
+249:  PASS  K 2.0: t2 sounds every block from 18
+250:  PASS  K 2.0: t3 changes state at most twice in any 64 blocks from 18 (the hit + its quiet)
+251:  PASS  K 2.0: t3 sounds every block from 18
+252:  PASS  K 2.0: t4 changes state at most twice in any 64 blocks from 18 (the hit + its quiet)
+253:  PASS  K 2.0 (BUDGET): the pad fits under HARD and sounds every block from 18
+254:  PASS  K 1.5: 300 blocks run
+255:  PASS  K 1.5: the deadline ends nothing
+256:  PASS  K 1.5: t1 sounds every block from its note
+257:  PASS  K 1.5: t2 sounds every block from its note
+258:  PASS  K 1.5: t3 sounds every block from its note
+259:  PASS  K 1.5: t4 sounds every block from its note
+260:  PASS  K 2.5: 300 blocks run
+261:  PASS  K 2.5: the deadline ends no block that is heard (0 cut, all silent)
+262:  PASS  K 2.5 (BUDGET): the pad changes state at most twice in any 64 blocks from 18
+263:  PASS  control: v0.54's one block in three fails the 64-block check
+267:  FAIL  (2643 s; report: out/waverider/m5_report.json)
