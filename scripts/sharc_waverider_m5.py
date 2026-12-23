@@ -1935,6 +1935,9 @@ def step_rstress(init, sound, machines) -> dict:
     sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
     counts, undo_counts = _count_memory()
     MEM_SCALE = float(os.environ.get("DNFW_MEM_SCALE", "0.9"))
+    # 2026-12-23: with FASCIA 2 sixteen voices fitted and the guard left nothing out (C and G: 0 skips). The unit's clock (x 1.28) and
+    # the owner's 14-FM-track project's ENTRY (222,000) make the time short again
+    K_UNIT, ENTRY_ = float(os.environ.get("RSTRESS_K", "1.28")), int(os.environ.get("RSTRESS_E", "222000"))
     pats = fsc_audition()
     heavy = pats["29_water_droplet_vibe"][0]
     rnd = _rr.Random(1813)
@@ -1944,7 +1947,7 @@ def step_rstress(init, sound, machines) -> dict:
         b_now = {"b": 0}
 
         def cycles(r):
-            return int(getattr(r, "steps_n", 0) + MEM_SCALE * (4 * counts["L2"] + 10 * counts["DDR"]))
+            return int(K_UNIT * (getattr(r, "steps_n", 0) + MEM_SCALE * (4 * counts["L2"] + 10 * counts["DDR"])))
 
         def clock(r):
             r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(((b_now["b"] + 1) * P + cycles(r)) & 0xFFFFFFFF)
@@ -1961,7 +1964,7 @@ def step_rstress(init, sound, machines) -> dict:
             if b_now["b"] > 0:                  # RIFT v0.61 (the Stability Auditor's F66): every block's end, not the last only
                 e_, m_ = m2.word(r.state, G.OURS_END), m2.word(r.state, G.MARK0)
                 worst["over"] = max(worst["over"], ((e_ - m_) & 0xFFFFFFFF) / P)
-            m2.poke(r.state, G.MARK0, base & 0xFFFFFFFF)
+            m2.poke(r.state, G.MARK0, (base - ENTRY_) & 0xFFFFFFFF)
             m2.poke(r.state, G.MARK, (base + cycles(r)) & 0xFFFFFFFF)
         hooks = {dsp.PERC_SW: at_perc, m3.DISPATCH: at_dispatch}
         hooks.update({x: clock for x in sites})
@@ -8071,6 +8074,27 @@ def step_drel(init, sound, machines) -> dict:
     worst = max(ends) if ends else None
     checks = {"every run returns": bool(rr["ok"]),
               f"our part ends by P - TAIL on every block (worst {worst})": worst is not None and worst <= P - TAILP}
+    # 2026-12-23: with CYMBAL 2 and the lighter KICK and TOM all seven drums start here (five did), and HAT, 27 blocks into its hit, gives
+    # way for one block as CLAP comes in: faded out, one block silent, faded in, the guard's turn for a voice it leaves
+    # out once. So a hit may miss its turn once: at most 2 silent blocks, after 5 heard, both edges under 1/8 of the level
+    # (a cut or a snap back is a click). Anything else that sounds again is a restart, as before
+    def whole(tail, edge):
+        if "." not in tail:
+            return True
+        a = tail.index(".")
+        rest = tail[a:].lstrip(".")
+        if not rest:
+            return True                        # silent to its next strike
+        z = len(tail) - len(rest)
+        return a >= 5 and z - a <= 2 and "h" not in rest[len(rest) - len(rest.lstrip("h")):] and edge(a, z)
+
+    def edges(t, at):
+        out = lambda b: rr["fsc"][b][t]["out"]                  # noqa: E731
+        return lambda a, z: (abs(out(at + a - 1)[-1]) <= V.peak(out(at + a - 2)) / 8
+                             and abs(out(at + z)[0]) <= V.peak(out(at + z)) / 8)
+    checks["controls: a tick then a restart, a second gap, a gap of 3 blocks and an unfaded edge each fail"] = not any((
+        whole("hh..hhhhhh", lambda a, z: True), whole("hhhhhh.hhhhh.hhh", lambda a, z: True),
+        whole("hhhhhh...hhh", lambda a, z: True), whole("hhhhhh.hhhh", lambda a, z: False))) and whole("hhhhhh.hhhh", lambda a, z: True)
     for t, r_ in rows.items():
         segs = []
         for h in hits[t]:
@@ -8081,10 +8105,10 @@ def step_drel(init, sound, machines) -> dict:
                 continue
             tail = seg[first:]
             # heard from its start without a gap, then silent: no hit that sounds, stops and starts again
-            segs.append("h" not in tail[tail.find(".") :] if "." in tail else True)
+            segs.append(whole(tail, edges(t, h + first)))
         checks[f"t{t}: every hit that starts is heard whole to its end (no restart)"] = all(segs)
         started_n = len(segs)
-        want_n = {0: 1, 1: 0, 2: 2, 3: 0, 4: 1, 5: 0, 6: 0}[t]   # (the auditor's F54: today's count as the floor. With F46
+        want_n = {0: 1, 1: 1, 2: 2, 3: 1, 4: 1, 5: 2, 6: 2}[t]   # (2026-12-23: every one; {1, 0, 2, 0, 1, 0, 0} before. The auditor's F54: today's count as the floor. With F46
         checks[f"t{t}: at least {want_n} hit(s) start ({started_n})"] = started_n >= want_n   # off (v0.59) SNARE, CLAP and both
         # CYMBALs are refused at this ENTRY; raise these when F46 returns)
         print(f"    drel t{t}: {r_}", flush=True)
