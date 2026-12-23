@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T13:06:50+00:00",
+ "updated": "2026-12-23T13:09:05+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t13, source 52fb739).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 61,
    "total": 75,
    "frac": 0.813,
-   "status": "running: keystream",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "+DRIVE browser (ColdFire): the two stores, +DRIVE's folders and samples, a tick, LOAD TO PROJECT queued",
@@ -15,7 +15,7 @@
     "THRES on both processors (coupled): 2/2 checks: on the ColdFire and the DSP together, a -34 dB tone on ",
     "TEMPO + YES on a slice track is stock's (ColdFire): TEMPO + YES is stock's (no slice menu); a plain YES"
    ],
-   "log_written": "08:03"
+   "log_written": "08:07"
   }
  ]
 }
