@@ -2299,6 +2299,13 @@ LAYER_EXPECT = {"SNARE": ("O4", 96, 81_000), "CLAP": ("O2", 64, 98_000), "CYMBAL
 if not NM_.CYMBAL_V1:                           # CYMBAL 2: rprof 14,719 at the strike (its plunk is the same code), x 1.28, the unit's clock
     EXPECT["CYMBAL"] = 19_000
     LAYER_EXPECT = {ty: x for ty, x in LAYER_EXPECT.items() if ty != "CYMBAL"}
+# 2026-12-22 (live.HALF_LOW): a KICK or TOM at the half rate strikes at 36,508 and about 40,300 (rprof), x 1.28, the unit's clock. One that keeps the
+# full rate costs up to the old figure: EXPECT_CAP lets its own measure rise that far, so it is under-asked on its first strike only
+# (its own deadline cuts what does not fit)
+EXPECT_CAP = {}
+if LV.HALF and LV.HALF_LOW:
+    EXPECT_CAP = {ty: EXPECT[ty] for ty in LV.LOW_TYPES}
+    EXPECT.update(KICK=47_000, TOM=52_000)
 EXPECT_V048 = {"KICK": 60_000, "SNARE": 91_000, "HAT": 120_000, "CLAP": 102_000, "CYMBAL": 138_000, "TOM": 73_000}
 
 
@@ -2311,10 +2318,19 @@ KEPT_HALF = False                # v0.59: the auditor's F46 (seventeenth report)
 STRIKE_KNOBS = (("QUAL", 7), ("TOPO", 8), ("O4", 9), ("PULS", 10), ("O2", 11))
 
 
+# 2026-12-22 (wip/jfloor's trial, the Stability Auditor's report 37): the walk's floor (53,000, the old KICK's) overrode a strike's own measured
+# record (guard_expect: x 1.25, between half its table and the table). guard_expect speaks on every trigger block, so the floor under it is
+# the lightest type's. False: 53,000 for every type but CYMBAL
+OWN_FLOOR = True
+
+
 def guard_floor(p, t_word: int, floor: int) -> None:
     """guard.around's floor_code: R13 = FLOOR (KICK's: the other types raise it, guard_expect), or CYMBAL 2's own, under it, by slot t's TYPE word.
     Clobbers R3, R5, R12, I1, I12"""
     from .machines import SLOTS
+    if OWN_FLOOR:
+        p.iconst(13, EXPECT["CYMBAL"])
+        return
     i = TYPES.index("CYMBAL")
     p.ld(5, t_word)
     PP.t146(p, 5, 5)
@@ -2398,7 +2414,11 @@ def guard_expect(t_word: int):
                 def measured():
                     p.lsh(12, 13, -2)
                     p.iop(13, 13, "+", 12)
-                    p.iop(13, 13, "MIN", 10)       # never over the table (the runner's dcrush at K 2: a slower unit's
+                    p.iop(11, 10, "OR", 10)
+                    for ty, cap in EXPECT_CAP.items():
+                        p.iconst(12, EXPECT[ty])
+                        p.if_(10, "EQ", 12, lambda cap=cap: p.iconst(11, cap), kind="i")
+                    p.iop(13, 13, "MIN", 11)       # never over the table (the runner's dcrush at K 2: a slower unit's
                     p.lsh(12, 10, -1)              # true strikes over it let the walk's first slots crowd out its last)
                     p.iop(10, 13, "MAX", 12)
                 if G.JSEED_DOWN:
