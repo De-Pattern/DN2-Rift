@@ -85,7 +85,7 @@ _Static_assert(SMP_MIRROR_BYTES >= 0x10000u + 3u * 0x10000u, "the stages fit in 
 #define TDM_TX(h) ((volatile u32 *)(0x4E6E0100u + ((u32)(h) << 11)))
 #define TDM_RX(h) ((volatile u32 *)(0x4E6DF100u + ((u32)(h) << 11)))
 
-#define PROTO 13                                /* v0.61: TIMING (40), the calibration page; v0.59: the library's READ (38) and ENTRY (39), the +Drive's export; DN2 mk2's link 9..10 taken up: the names' ends (34, 35), PEEK (36); 37 (DN2 mk2's GUARDW) not in RIFT; v0.79: MOVE (32), MOVE FOLDER (33); v0.40: FOLDER IN (30), TREE (31): folders in folders; v0.35: DROP (26); v0.31: the library (16..23); v0.22: 400 MB, the recordings' area a hole */
+#define PROTO 14                                /* v0.61: TIMING (40), the calibration page; v0.59: the library's READ (38) and ENTRY (39), the +Drive's export; DN2 mk2's link 9..10 taken up: the names' ends (34, 35), PEEK (36); 37 (DN2 mk2's GUARDW) not in RIFT; v0.79: MOVE (32), MOVE FOLDER (33); v0.40: FOLDER IN (30), TREE (31): folders in folders; v0.35: DROP (26); v0.31: the library (16..23); v0.22: 400 MB, the recordings' area a hole */
 #define BLK_READ  ((int (*)(u32, u32, void *))0x4012C59Au)          /* (sector, bytes, buf) -> 0 ok */
 #define BLK_WRITE ((int (*)(u32, u32, const void *))0x4012C780u)
 #define BLK_READY (*(volatile u32 *)0x4461B68Cu)                    /* the device is up */
@@ -3523,6 +3523,7 @@ static const u8 sx_hdr[6] = {0xF0, 0x00, 0x20, 0x3C, 0x7D, 0x01};
 #define USB_MIDI_ON (*(volatile u32 *)0x446478D0u)     /* stock sends MIDI at all */
 #define USB_UP (*(volatile u32 *)0x4058E220u)          /* the host takes our packets: 0 after 50 ms without */
 #define USB_PEND (*(volatile u32 *)0x4058E224u)        /* bytes queued to the host */
+#define USB_MIDSYX (*(volatile u32 *)0x4058E210u == 0xF0u)     /* a SysEx begun on the way out, not ended */
 #define USB_RXBUF (*(volatile u32 *)0x4058E22Cu)       /* the receiver's 32 buffers, a bit each in use */
 #define USB_ARMED (*(volatile int *)0x4058E234u)       /* receive transfers waiting for the host (2) */
 #define USB_DTD_FREE (*(volatile u32 *)0x4058E364u)    /* free transfer descriptors, linked at + 52 */
@@ -3595,6 +3596,9 @@ static int __attribute__((noinline)) timing_reply(u8 *rp, int r)
 
 /* one request, RQ (unpacked, N bytes), answered into RP -> the reply's length. Everything it does but the reply's
  * sending; called in the task the request belongs to (smp_rx and ex_run, below) */
+/* (no jump table: cbuild's check reads the code as a disassembly, and two of the table's words can look like an
+ * instruction the ColdFire does not have) */
+__attribute__((optimize("no-jump-tables")))
 static u32 smp_answer(const u8 *rq, u32 n, u8 *rp)
 {
     u8 cmd = rq[2];
@@ -3604,9 +3608,6 @@ static u32 smp_answer(const u8 *rq, u32 n, u8 *rp)
     rp[2] = cmd | 0x80;
     rp[3] = 0;
     if (cmd == 1) {                             /* HELLO */
-#if !SMP_EX_TASK                                /* (cbuild's check disassembles this function's jump table as code: */
-    __asm__ volatile(".rept 8\n\tnop\n\t.endr"); /* in this build two of its words read as a forbidden instruction) */
-#endif
         rp[r++] = 0; rp[r++] = PROTO;
         put32(rp + r, REC_OFFSET); r += 4;      /* the image's room for yours below the hole */
         put32(rp + r, SMP_POOL_DDR); r += 4;
@@ -3729,7 +3730,7 @@ static u32 smp_answer(const u8 *rq, u32 n, u8 *rp)
         for (u32 c = 0; c < 8; c++)
             rp[r++] = dir_ok && k < POOL_SLOTS ? NAME(k)[c] : 0;
         put32(rp + r, SMP_POOL_DDR); r += 4;
-    } else if ((cmd >= 16 && cmd <= 23) || cmd == 26 || (cmd >= 30 && cmd <= 35) || cmd == 38 || cmd == 39) {   /* v0.31 (link 5): the +Drive's library (lib.c); v0.40 30, 31; v0.79 32, 33; v0.59 (DN2 mk2's link 9) 34, 35 the names' ends; v0.59 38 READ, 39 ENTRY (the export) */
+    } else if ((cmd >= 16 && cmd <= 23) || cmd == 26 || (cmd >= 30 && cmd <= 35) || cmd == 38 || cmd == 39 || cmd == 41 || cmd == 42) {   /* v0.62 41, 42 RENAME; v0.31 (link 5): the +Drive's library (lib.c); v0.40 30, 31; v0.79 32, 33; v0.59 (DN2 mk2's link 9) 34, 35 the names' ends; v0.59 38 READ, 39 ENTRY (the export) */
         extern u32 smp_lib_rx(u32 cmd, const u8 *rq, u32 n, u8 *rp, u32 r, u8 *st);
         r = smp_lib_rx(cmd, rq, n, rp, r, &rp[3]);
     } else if (cmd == 28) {                     /* v0.39: ERASE MOD DATA, "ERASE" -> started at the */
@@ -3817,6 +3818,7 @@ static u32 frame_reply(const u8 *rp, u32 r)
 }
 
 #define EX_WAIT_MS 250u
+#define EX_SYX_MS 150u                          /* a SysEx begun and never ended (its sender dropped it) holds us no longer */
 #define EX_ROOM 2048u                           /* the ring is 4,096 bytes; stock's loops wait past 3,968 */
 #define TASK_CREATE ((void (*)(void *, void (*)(void), u32, void *, u32))0x400012C8u)
 #define TASK_START ((void (*)(void *))0x40001314u)
@@ -3831,7 +3833,7 @@ static u32 frame_reply(const u8 *rp, u32 r)
 
 #if SMP_EX_TASK
 /* 0 sent; 1 the host is not taking packets; 2 the sender is busy */
-static int ex_try(const u8 *buf, u32 len)
+static int ex_try(const u8 *buf, u32 len, int late)
 {
     u32 need = (len + 2u) / 3u * 4u;            /* USB MIDI: 4 bytes for 3 */
     if (!LOCK_TRY(USB_LOCK))
@@ -3839,8 +3841,9 @@ static int ex_try(const u8 *buf, u32 len)
     int e = 0;
     if (!USB_UP)
         e = 1;
-    else if (USB_PEND + need > EX_ROOM)
-        e = 2;
+    else if (USB_PEND + need > EX_ROOM || (USB_MIDSYX && !late))
+        e = 2;                                  /* (stock sends a long SysEx, Transfer's, in pieces, the lock free
+                                                 * between them: never into the middle of one) */
     else {
         u32 d = USB_DTD_FREE;                   /* four free: ours takes two at most, the receiver two */
         for (int k = 0; k < 3 && d; k++)
@@ -3861,7 +3864,7 @@ int __attribute__((noinline)) smp_ex_send(const u8 *buf, u32 len, void *abort, u
     int e = 1;
     u32 ms = 0;
     for (; USB_MIDI_ON && USB_EPCR1; ms++) {    /* (no host at all: dropped at once) */
-        e = ex_try(buf, len);
+        e = ex_try(buf, len, ms >= EX_SYX_MS);
         if (!e || ms >= EX_WAIT_MS)
             break;
         SLEEP_US(1000u);

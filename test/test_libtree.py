@@ -94,7 +94,7 @@ def test_lib_c_is_the_model():
     assert "g < 64" not in page and "f < 64" not in page
     assert "cmd == 30" in c and "cmd == 31" in c and "folder_path(rq + 3" in c
     link = (ROOT / "csrc/sampler/link.c").read_text()
-    assert re.search(r"#define PROTO (\d+)", link).group(1) == "13"    # v0.61: TIMING (40); v0.79: MOVE (32), MOVE FOLDER (33); v0.59: 34..36, 38, 39
+    assert re.search(r"#define PROTO (\d+)", link).group(1) == "14"    # v0.62: RENAME (41, 42), STATUS longer; v0.61: TIMING (40); v0.79: MOVE (32), MOVE FOLDER (33); v0.59: 34..36, 38, 39
     assert "(cmd >= 30 && cmd <= 35) || cmd == 38 || cmd == 39" in link
     assert "cmd == 34" in c and "cmd == 35" in c and "cmd == 38" in c and "cmd == 39" in c and "cmd == 36" in link
     assert "cmd == 32" in c and "cmd == 33" in c and "smp_lib_folder_move(" in c

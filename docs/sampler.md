@@ -785,8 +785,10 @@ contiguous types, 8..13 and 17, and every table that was indexed by `type - 8` g
 
 ## v0.62: the link answers in a task of its own
 
-A tester's export went quiet after hundreds to thousands of READs, HELLO included, until the cable was
-pulled. Everything the link did ran in stock's MIDI input task, the reply's sending included, and stock's
+An export on the owner's unit went quiet after hundreds to thousands of READs, HELLO included, until the cable
+was pulled. **This change is not a proven cure for that**: the cause was never found, and Elektron's own Transfer
+had trouble on the same computer in the same days, so it may not be RIFT's at all. It makes the link sturdier where
+reading stock's driver and the emulator show it was weak. Everything the link did ran in stock's MIDI input task, the reply's sending included, and stock's
 sender waits without a limit for its lock, for room in its ring and for a transfer descriptor; stock's own
 handlers only copy a message there. Now `smp_rx` copies the request and `ex_task` (priority 3, 16 KB of stack
 in the mirror's free part) answers the requests that only read, the +Drive's read and the sending included. The
@@ -801,16 +803,21 @@ USB set-up):
 
 | put in | old link | the cable out and in | v0.62 | what STATUS then says |
 |---|---|---|---|---|
-| stalls of 20 to 400 ms, replies lost, a reply or a request cut in half, a set-up in mid-export | goes on (asked again) | | goes on | `0x4058e220` fell |
+| stalls of 20 to 400 ms, replies taken 5 to 90 ms late, replies lost, a reply or a request cut in half, a set-up in mid-export | goes on (asked again) | | goes on | `0x4058e220` fell |
 | one receive transfer ended by an error | dead | resumes | goes on | mended 92 |
 | one receive transfer never started | dead | resumes | goes on | mended 92 |
 | 32 empty receive transfers | dead | resumes | goes on | mended 88 |
 | bytes counted as queued with none queued | dead, MIDI in too | resumes | goes on | mended 96 |
+| another SysEx of the unit's begun and not ended (Transfer's go out in pieces) | a reply goes into its middle | | waits for its end, 150 ms at most | the longest wait |
 | the sender's lock held 3 s | MIDI in stops for as long | | goes on | dropped, busy |
 
+A reply taken more than 50 ms late is thrown away by stock's own watchdog (`0x400042ba`), in the old link and the new
+alike (by its code, whoever sent it, so Transfer's too; not run here): with replies 5 to 90 ms late, 126 of 329 were lost, and every one came when it was asked
+for again. A program that does not ask again stops at the first.
+
 On the unit (2026-12-23) the link went quiet and the cable out and in brought it back, again and again: rows
-two to five fit that; the lock and a card that never answers do not. Which of them it was is **not known**, nor what
-would cause it: STATUS after the next stop names it (its counts are kept while the cable is out).
+two to five fit that; the lock and a card that never answers do not. Whether it was any of them is **not known**, nor
+what would cause one (the emulator puts each in by hand): if it was one, STATUS after the next stop can tell which (its counts are kept while the cable is out).
 
 ### The bytes, for a program on the computer
 
@@ -859,3 +866,25 @@ the name 36, a check 4. **READ (38)**, the entry (2, low first), an offset in by
 bytes of its frames from there, fewer at a sector's end (512) and at the sample's: ask next from offset + what
 came. Status 1: no such sample or offset, or a send is going in; 3: the card did not read. There is no larger READ:
 the reply is as long as the instrument's buffers allow.
+
+### RENAME (link 14, v0.62)
+
+HELLO's link number is **14** from here on; nothing before it changed. An older build answers both with status 2.
+
+| | payload, after the command byte | reply |
+|---|---|---|
+| **41 (0x29) RENAME a sample** | the entry's number, 2 bytes, low first; the name, 1 to 35 bytes, no terminator | the status, no payload |
+| **42 (0x2A) RENAME a folder** | the folder's number, 1 byte; the name, 1 to 31 bytes (30 for a folder inside a folder), no terminator | the status, no payload |
+
+Status: **0** done (the name it already has: 0, nothing written); **1** no such entry or folder, or no library;
+**3** the +Drive refused the write, the old name kept; **4** the name is taken in the same folder (letters compared
+exactly, capitals apart); **5** INCOMING (0) or RECORDED (1); **6** the name is empty, too long, begins with a space,
+has a byte outside 0x20..0x7E, or, for a folder, has a `/`.
+
+LIST (21) shows a name's first 24 letters, the names' ends (34) the rest: a program that shows 24 should send 24
+at most. Only the name and the entry's check change, in the one sector that holds them, written as MOVE (32) and MOVE FOLDER
+(33) write theirs: a power cut leaves the old name or the new. Slots already loaded in a project keep their own
+names; as LOAD TO PROJECT knows a sample again by its name too, a renamed one loads as a second copy.
+
+An example, before packing: `00 05 29 03 00 4B 49 43 4B` renames entry 3 to KICK, sequence number 5. Whole:
+`F0 00 20 3C 7D 01 00 00 05 29 03 00 4B 49 00 43 4B F7`; the reply's body unpacked: `00 05 A9 00`.

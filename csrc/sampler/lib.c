@@ -666,10 +666,73 @@ static int folder_path(const u8 *path, u32 n, int *capped)
     return at;
 }
 
+/* v0.62 (link 14; the owner, 2026-12-23): RENAME from the computer: entry K, or (FOLDER) folder K, to NAME, LEN bytes
+ * -> 0 done; 1 no such entry or folder; 3 the +Drive refused the write (the old name put back); 4 the name
+ * is taken in the same folder; 5 INCOMING or RECORDED; 6 the name is empty, too long, or has a letter
+ * other than 0x20..0x7E, a space first, or (a folder) a '/', which a path (17) could not name. Only the name
+ * and the entry's check change, and only the one sector they are in is written, as MOVE (32) and MOVE FOLDER (33)
+ * write theirs: a power cut leaves the old name or the new. A project's slots keep their own names. */
+static int link_rename(int folder, u32 k, const u8 *name, u32 len)
+{
+    if (smp_lib_state != 2 || (folder ? k >= LIB_FOLDERS || !FNAMED(k) : k >= LIB_CAP || !smp_lib_used((int)k)))
+        return 1;
+    if (folder && k < 2)
+        return 5;
+    u32 max = !folder ? LIB_NAME - 1u : smp_lib_fpar[k] >= 0 ? LIB_FOLDER_BYTES - 2u : LIB_FOLDER_BYTES - 1u;
+    if (!len || len > max || name[0] == ' ')
+        return 6;
+    u8 nm[LIB_NAME];
+    for (u32 c = 0; c < LIB_NAME; c++) {
+        nm[c] = c < len ? name[c] : 0;
+        if (c < len && (nm[c] < 0x20 || nm[c] > 0x7E || (folder && nm[c] == '/')))
+            return 6;
+    }
+    u8 *rec = folder ? FOLD + LIB_FOLDER_BYTES * k : E(k);
+    u32 size = folder ? LIB_FOLDER_BYTES : LIB_ENTRY;
+    if (folder) {
+        int f = folder_find_in(smp_lib_fpar[k], nm, 0);
+        if (f >= 0)
+            return f == (int)k ? 0 : 4;         /* (its own name: nothing to do) */
+    } else {
+        for (int j = 0; j < LIB_CAP; j++) {
+            if (!smp_lib_used(j) || E(j)[13] != rec[13])
+                continue;
+            u32 c = 0;
+            while (c < LIB_NAME && E(j)[24 + c] == nm[c] && nm[c])
+                c++;
+            if (c < LIB_NAME && !nm[c] && !E(j)[24 + c]) {
+                if (j != (int)k)
+                    return 4;
+                return 0;
+            }
+        }
+    }
+    u8 was[LIB_ENTRY];
+    for (u32 c = 0; c < size; c++)
+        was[c] = rec[c];
+    if (folder) {
+        folder_set_in((int)k, (const char *)nm, smp_lib_fpar[k]);
+    } else {
+        for (u32 c = 0; c < LIB_NAME; c++)
+            rec[24 + c] = nm[c];
+        lput(rec + 60, entry_check(rec));
+    }
+    int e = folder ? folder_write((int)k) : index_sector_write((int)k);
+    if (e != 0)
+        for (u32 c = 0; c < size; c++)
+            rec[c] = was[c];
+    used_all();
+    if (e != 0)
+        return 3;
+    smp_lib_rev++;
+    return 0;
+}
+
 /* the SysEx commands 16..23 (link.c's smp_rx: RQ, its N bytes; the reply's data from RP + R)
  * -> the reply's length; *ST its status (0 ok) */
 static void put32(u8 *p, u32 v) { p[0] = v; p[1] = v >> 8; p[2] = v >> 16; p[3] = v >> 24; }
 
+__attribute__((optimize("no-jump-tables")))   /* (cbuild's check disassembles a table: link.c, smp_answer) */
 u32 smp_lib_rx(u32 cmd, const u8 *rq, u32 n, u8 *rp, u32 r, u8 *st)
 {
     if (smp_lib_state == 0)
@@ -820,6 +883,11 @@ u32 smp_lib_rx(u32 cmd, const u8 *rq, u32 n, u8 *rp, u32 r, u8 *st)
         extern int smp_lib_folder_move(int f, int parent);
         if (f >= LIB_FOLDERS || smp_lib_folder_move((int)f, parent) != 0)
             *st = 1;
+        return r;
+    }
+    if (cmd == 41 || cmd == 42) {               /* v0.62 (link 14): RENAME K (u16) or FOLDER F (u8), its new name */
+        u32 at = cmd == 42 ? 4u : 5u;           /* where the name begins */
+        *st = n < at ? 1 : (u8)link_rename(cmd == 42, cmd == 42 ? rq[3] : (u32)(rq[3] | rq[4] << 8), rq + at, n - at);
         return r;
     }
     if (cmd == 39) {                            /* v0.59 (link 12): ENTRY K (u16) -> its 64 bytes as the index holds them */

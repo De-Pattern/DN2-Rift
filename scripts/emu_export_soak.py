@@ -634,6 +634,43 @@ def run(name, build, syms, asks):
             return good + rng.randrange(20, 60)
         out["alive"] = p.read(asks, 10, each)
         u.cut_in = u.cut_out = lambda: False
+    elif name == "late":
+        # a busy computer: every reply waits 5 to 90 ms before it is taken; past 50 ms stock's own watchdog
+        # (0x400042ba) throws it away and refuses to send until the computer reads again
+        rng, turn = u.rng, [0]
+        take = u.bus
+
+        def late():
+            d = u.cur[17]
+            if d and not u.stalled and turn[0] != u.stats["rx_message"]:
+                turn[0], u.stalled = u.stats["rx_message"], True
+                ms = rng.uniform(5, 90)
+                u.count("late_over_50ms" if ms > 50 else "late")
+                u.at(ms * 1000, lambda: (setattr(u, "stalled", False), u.kick()))
+            take()
+        u.bus = late
+        out["alive"] = p.read(asks, 10)
+        turn[0] = -1
+        u.bus = take
+    elif name == "midsysex":
+        # another SysEx of the unit's (Transfer's, say) begun and not ended: stock's word for it set for 60 ms
+        # twenty times, then left set for good
+        p.read(50, 5)
+        early = [0]
+
+        def begun(uc, a, n, u_):
+            if u.r(0x4058E210) == 0xF0 and u.now < u.syx_until and uc.mem_read(u.r(uc.reg_read(K.UC_M68K_REG_A7) + 8), 1)[0] == 0xF0:
+                early[0] += 1
+        u.uc.hook_add(UC_HOOK_CODE, begun, begin=0x40004734, end=0x40004734)
+        for _ in range(20):
+            u.w(0x4058E210, 0xF0)
+            u.syx_until = u.now + 60_000
+            u.at(60_000, lambda: u.w(0x4058E210, 0))
+            p.read(20, 5)
+        u.w(0x4058E210, 0xF0)
+        u.syx_until = 0
+        out["alive"] = p.read(200, 5)
+        out["sent_into_a_sysex"] = early[0]
     elif name == "replug":
         # the cable out and in again in the middle of an export, ten times, a request on its way each time
         out["alive"] = p.read(asks // 11, 5)
@@ -693,7 +730,7 @@ def main():
     a = argparse.ArgumentParser()
     a.add_argument("--build", required=True)
     a.add_argument("--syms", required=True)
-    a.add_argument("--runs", default="plain,faults,cut,replug,empties,rxerror,unprimed,lock,pending")
+    a.add_argument("--runs", default="plain,faults,late,cut,midsysex,replug,empties,rxerror,unprimed,lock,pending")
     a.add_argument("--asks", type=int, default=2000)
     a.add_argument("--json")
     o = a.parse_args()
