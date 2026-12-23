@@ -21,7 +21,8 @@ import sys
 import tempfile
 import time
 
-sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+# PROOF_RUNNER: another tree's scripts/ (DN2 mk2's runner, where FM TONE sounds); then --section7 and --park give this build
+sys.path.insert(0, os.environ.get("PROOF_RUNNER") or str(pathlib.Path(__file__).resolve().parent))
 import sharc_waverider_m5 as R                                   # noqa: E402
 from sharc_waverider_m5 import dsp, fx, m1, m2, m4               # noqa: E402
 
@@ -31,6 +32,27 @@ AFTER_MACHINES, BUFFERS = 0x1C944C, 0x254A60
 
 def flt(w):
     return struct.unpack("<f", struct.pack("<I", w & 0xFFFFFFFF))[0]
+
+
+def pitch_of(rows, tap="machine") -> float:
+    """Hz, from the autocorrelation of the blocks given (the first strong peak, interpolated); 0 when there is none"""
+    x = [flt(w) for r in rows for w in r[tap]]
+    if any(math.isnan(v) for v in x) or not x:
+        return 0.0
+    m = sum(x) / len(x)
+    x = [v - m for v in x]
+    n = len(x) // 2
+    r = [sum(x[i] * x[i + k] for i in range(n)) / (math.sqrt(sum(v * v for v in x[:n]) * sum(v * v for v in x[k:k + n])) or 1)
+         for k in range(n)]
+    k = 1
+    while k < n - 1 and r[k] > 0:                          # past the peak at 0
+        k += 1
+    top = max(r[k:n - 1], default=0)
+    for j in range(k, n - 1):
+        if r[j] > 0.9 * top and top > 0.5 and r[j] >= r[j - 1] and r[j] >= r[j + 1]:
+            d = r[j - 1] - 2 * r[j] + r[j + 1]
+            return 48000 / (j + (0.5 * (r[j - 1] - r[j + 1]) / d if d else 0))
+    return 0.0
 
 
 def peak(ws):
@@ -52,6 +74,8 @@ def main() -> int:
     ap.add_argument("--floor", type=float, default=1e-3)
     ap.add_argument("--within", type=float, default=0.0, help="the most a sounding block may differ (0: bit for bit)")
     ap.add_argument("--set", default="", help="slot=value,... over the machine's defaults")
+    ap.add_argument("--section7", type=pathlib.Path, help="the DSP image to run, for another tree's runner")
+    ap.add_argument("--park", default="", help="LOAD,SW,STATE of park.asm in that image")
     ap.add_argument("--off-only", action="store_true", help="only the unparked run: where does it sound?")
     ap.add_argument("--json", type=pathlib.Path)
     a = ap.parse_args()
@@ -66,7 +90,10 @@ def main() -> int:
     stock = m1.dn2_section7(a.image)
     sound, machines = m4.init_sound(a.image)
     page = {**machines.get(a.type, {}), **{int(k): int(v, 0) for k, v in (x.split("=") for x in a.set.split(",") if x)}}
-    img = R.Image(dk, dsp.section7(stock))
+    img = R.Image(dk, a.section7.read_bytes() if a.section7 else dsp.section7(stock))
+    if a.park:
+        dsp.PARK = True
+        dsp.PARK_L2_LOAD, dsp.PARK_SW, dsp.PARK_STATE_L2 = (int(x, 0) for x in a.park.split(","))
     t = a.track
 
     def frame(b):
@@ -129,6 +156,17 @@ def main() -> int:
         print(f"  {tap:7s} unparked: " + " ".join(f"{peak(r[tap]):.0e}" for r in off))
         if on:
             print(f"  {tap:7s} parked:   " + " ".join(f"{peak(r[tap]):.0e}" for r in on))
+    # a machine that does not play the pitch it was sent is not sounding, whatever its level (WAVETONE's runner output on
+    # 2026-12-23: +1, -1, +1, ..: the same at every pitch and phase)
+    for i, n in enumerate(notes):
+        if n + a.hold > a.blocks or a.hold < 6:
+            continue
+        got, want = pitch_of(off[n + 2:n + a.hold]), 440 * 2 ** ((pitch[n] - 69) / 12)
+        good = got > 0 and min(abs(got / (want * k) - 1) for k in (0.5, 1, 2)) < 0.03
+        say(good, f"note {i + 1}: it plays the pitch it was sent ({got:.0f} Hz, note {pitch[n]} is {want:.0f} Hz)")
+        ok &= good
+    if a.json and on is None:
+        a.json.write_text(json.dumps({"off": off}))
     if on is None:
         return 0
     print("  parked blocks: " + "".join(str(r["parked"]) for r in on))
@@ -139,12 +177,19 @@ def main() -> int:
             pk = [peak(off[b][tap]) for b in range(n, e)]
             heard = not any(math.isnan(x) for x in pk) and max(pk) >= a.floor
             say(heard, f"note {i + 1}, {tap}: it sounds (peak {max(pk):.4f}, floor {a.floor})")
-            differ = [b for b in range(n, rest) if off[b][tap] != on[b][tap]]
+            # what can be heard: a block the unparked chain gives at 2^-16 (-96 dB) or over, and the machine's block behind it. On
+            # the strike block the amp is still shut: the chain gives under 1e-19 and only there may the machine's block differ
+            loud = [b for b in range(n, rest) if peak(off[b]["chain"]) >= 2 ** -16 or peak(on[b]["chain"]) >= 2 ** -16]
+            differ = [b for b in loud if off[b][tap] != on[b][tap]]
             worst = max((abs(flt(x) - flt(y)) for b in differ for x, y in zip(off[b][tap], on[b][tap])), default=0.0)
-            same = not differ or worst <= a.within
-            say(same, f"note {i + 1}, {tap}: " + (f"bit for bit the same over {rest - n} blocks" if not differ else
-                f"{len(differ)} of {rest - n} blocks differ, by at most {worst:.1e} (allowed {a.within:.0e})"))
+            same = bool(loud) and (not differ or worst <= a.within)
+            say(same, f"note {i + 1}, {tap}: " + (f"bit for bit the same on all {len(loud)} blocks that can be heard" if not differ else
+                f"{len(differ)} of {len(loud)} blocks differ, by at most {worst:.1e} (allowed {a.within:.0e})"))
             ok &= heard and same
+        quiet = max((abs(flt(x) - flt(y)) for b in range(n, rest) if b not in loud
+                     for x, y in zip(off[b]["chain"], on[b]["chain"])), default=0.0)
+        say(quiet < 2 ** -16, f"note {i + 1}: its blocks under -96 dB differ by at most {quiet:.1e}")
+        ok &= quiet < 2 ** -16
         tail = max((abs(flt(x) - flt(y)) for b in range(rest, e) for x, y in zip(off[b]["chain"], on[b]["chain"])), default=0.0)
         if rest < e:                                                     # what parking takes off the tail: under 2^-16 by its own rule
             say(tail < 2 ** -16, f"note {i + 1}: parked from block {rest}; the tail it cuts is at most {tail:.1e} (-96 dB is 1.5e-05)")
@@ -153,6 +198,10 @@ def main() -> int:
             was = bool(on[n - 1]["parked"])
             say(was, f"note {i + 1}: struck on a parked voice")
             ok &= was
+    if len(notes) > 1:                                       # does the note depend on when it is struck? (phase reset off must say yes)
+        k = min(notes[1] - notes[0], a.blocks - notes[1])
+        d = max(abs(flt(x) - flt(y)) for q in range(1, k) for x, y in zip(off[notes[0] + q]["chain"], off[notes[1] + q]["chain"]))
+        print(f"  unparked, note 2 against note 1: {'the same' if d == 0 else f'differs by up to {d:.1e}'}")
     b = max(range(a.blocks), key=lambda b: peak(on[b]["chain"]) if not math.isnan(peak(on[b]["chain"])) else 0)
     flipped = [on[b]["chain"][0] ^ 1] + on[b]["chain"][1:]
     say(flipped != off[b]["chain"], "control: one flipped bit is caught")
