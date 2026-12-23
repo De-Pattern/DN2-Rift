@@ -102,6 +102,7 @@ def main() -> int:
         f = R.base_frame(sound, machines, t0=a.type if t == 0 else 4, trigger=False)
         if t:
             f.header(R.FR.MACHINE, t, a.type)
+            f.sound(t, sound)                    # (base_frame gives track 1 alone a whole sound: its amp, its level)
         f.sound(t, page)
         f.param(t, 85, a.release << 8)
         last = max((n for n in notes if n <= b), default=notes[0])
