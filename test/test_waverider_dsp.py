@@ -198,10 +198,15 @@ def test_the_five_patches_and_nothing_else_in_the_stock_blocks(stock7, built):
     assert bootstream.read_span(stock7, sl, 6) == dsp.SLIP_SITE_STOCK
     assert bootstream.read_span(built, sl, 6) == dsp.objects()["slip_jump"]
     sl_off = bootstream.spans(stock7, sl, 6)[0][0]
+    # 0.62-t14: the metronome player's call, CJUMP 0x1ca84e (DB), goes to metro.asm (its click into a buffer of its own)
+    me = dsp.sw_to_load(dsp.METRO_SITE_SW)
+    assert bootstream.read_span(stock7, me, 6) == dsp.METRO_SITE_STOCK
+    assert bootstream.read_span(built, me, 6) == (dsp.METRO_SITE_NEW if dsp.METRO else dsp.METRO_SITE_STOCK)
+    me_off = bootstream.spans(stock7, me, 6)[0][0]
     allowed = (set(range(sl_off, sl_off + 6)) | set(range(entry_off, entry_off + 8)) | set(range(look_off, look_off + 6))
                | set(range(idle_off, idle_off + 6)) | set(range(call_off, call_off + 6))
                | set(range(pv_off, pv_off + 6)) | set(range(mv_off, mv_off + 6))
-               | set(range(rz_off, rz_off + 6)))
+               | set(range(rz_off, rz_off + 6)) | set(range(me_off, me_off + 6)))
     assert diff and set(diff) <= allowed
 
 
