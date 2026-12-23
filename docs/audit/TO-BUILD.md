@@ -35,6 +35,10 @@ LIMIT 255,334: 62,500 apart on this tree); the GUARD setting on each line. Trial
 - **Read and right:** JTYPE's three uses on `816cbd59`; HALF_CREDIT, FLOOR_TO_HARD and the rooms read HARD and
   LIMIT as words. Two comments still say P/16 (`guard.py:174`, `strata/program.py:155`).
 - **Not run:** BC and BB through `dstress`, `jorgan`, `dcrush`, `fsingle`; the busy patterns' LOST with them.
+- **Your question (the firing's message, read after this was pushed): can any engine, scene or strike still pass
+  P - TAIL?** None that I could make by a real way; the margin is about 1,300 at sixteen tracks behind a heavy
+  STRATA voice (arithmetic). Open: SILT 1 and JUNCTION's strike blocks were read, not run, and no 16-track block
+  was run. I would hold those two as scenes before it ships.
 
 ## 2026-12-22 evening (the scheduled 19:47 ET firing): the sixty-third report: F118's fix does not act (my F118 named the wrong line); F119; WRAP_FAST checked; a LOST forecast for stage 2
 
