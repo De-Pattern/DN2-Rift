@@ -456,7 +456,7 @@ class Prog:
             self.i[i] += 4
 
     XOR1 = True         # False: xor() in three instructions, as before
-    LW_COPY = True      # False: the engines' state copied a word at a time, as before
+    LW_COPY = False     # True: two words a move (docs/stability/lw-copy.md: not proven on L2, so off)
 
     # -- 64-bit moves (2026-12-23, docs/stability/lw-copy.md) ---------------------------------
     def ldlw(self, d: int, i: int, note: str = "") -> None:
