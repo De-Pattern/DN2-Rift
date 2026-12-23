@@ -32,8 +32,16 @@ early to hold the sum. It is not a forecast of LOST, and stage 2 needs one befor
 
 **After KICK's half rate** (JUNCTION's median 15,700 a voice, 22,530 before): the eight need about 106,600. Short by about 9,000 at ENTRY 150,000 and 49,000 at
 185,000. No block ends past the line on 8 tracks any more (worst 312,700 of 318,667; it was 331,500); 12 tracks still has block 0 over (365,884).
-The counts did not move: 10 of 12 kicks are still refused. A kick's strike block takes 36,508 (rprof) where its held block adds about 15,700, and the six other voices leave
-about 10,000 up to LIMIT at ENTRY 150,000. Likely next lever, not yet tried: the strike's set-up spread over more than one block.
+The counts did not move: 10 of 12 kicks are still refused.
+
+**Corrected 2026-12-23 00:18: the kick's strike block is not the obstacle** (this page said so for half an hour). A kick struck again with the same knobs reuses its set-up
+(HIT_CACHE): in the trace of trial B below its first block costs 14,800 to 18,000, not 46,700. What stops notes is the guard's reserve. HARD stands P/16 (41,667)
+before the line: with both kicks playing at ENTRY 150,000 the voices end at about 264,000 of 318,667 while STRATA and SILT, 37,000 together, stay stolen.
+
+| trial on the cheaper KICK (none merged) | 8: never | ticks | **LOST** | 12: never | ticks | **LOST** |
+|---|---|---|---|---|---|---|
+| A: `wip/jfloor`'s HALF_CREDIT, FLOOR_TO_HARD, TYPE_ROOM (`wip/j3a`) | 13 | 5 | **18** | 23 | 10 | **33** |
+| B: A + KEPT_FIRST (`wip/j3b`) | 0 | 16 | **16** | 8 | 26 | **34** |
 
 What lowers the sum (JUNCTION alone will probably not be enough: docs/junction2-plan.md): JUNCTION (KICK 45,163, SNARE 64,542, HAT 59,953, CLAP 72,753, TOM 50,792 at the strike, rprof cycles; the rewritten CYMBAL
 14,722), then STRATA, SILT and CONTOUR, then LIGHT.
