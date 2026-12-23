@@ -577,18 +577,24 @@ class CG(OP.OG):
             p.fop(r, r, "+", 1)
             self._fr(r)
             st(V(ph), r)
-        ld(15, V("pd"))
-        p.fconst(1, float(LV.ID_DRIFT))
-        p.fop(15, 15, "+", 1)
-        self._fr(15)
-        st(V("pd"), 15)
-        p.fconst(5, 0.0)
-        p.ld(4, C["drft"])
+        if LV.DRIFT_LINE:
+            ld(5, c("dr"))
+            ld(1, c("dstep"))
+            p.fop(5, 5, "+", 1)
+            st(c("dr"), 5)
+        else:
+            ld(15, V("pd"))
+            p.fconst(1, float(LV.ID_DRIFT))
+            p.fop(15, 15, "+", 1)
+            self._fr(15)
+            st(V("pd"), 15)
+            p.fconst(5, 0.0)
+            p.ld(4, C["drft"])
 
-        def drift():
-            self._sn()
-            p.fop(5, 4, "*", 15)
-        p.if_(4, "GT", 5, drift)
+            def drift():
+                self._sn()
+                p.fop(5, 4, "*", 15)
+            p.if_(4, "GT", 5, drift)
         p.fop(15, 7, "+", 10)
         add_dr()
         self._sn()
@@ -883,6 +889,17 @@ class CG(OP.OG):
 
         if REGS and LV.CENTRED and LV.RESCUE and LV.RESCUE_RANGE and LV.RESCUE_PERIOD:
             step = self.step_regs                    # noqa: F811
+        if LV.DRIFT_LINE:
+            assert step == self.step_regs, "DRIFT_LINE is written for the step in registers"
+            self.set(c("pd1"), frac(V("pd") + k(float(F(LV.ID_DRIFT * F(BLOCK))))))
+            self.set(c("dr"), k(0.0))
+            self.set(c("dstep"), k(0.0))
+
+            def ends():
+                self.set(c("dr"), c("drft") * sin_turns(V("pd")))
+                self.set(c("dstep"), (c("drft") * sin_turns(c("pd1")) - c("dr")) * k(float(LV.INV_BLOCK)))
+            self.cmp(c("drft"), "GT", k(0.0), ends)
+            self.set(V("pd"), c("pd1"))
 
         def tail():
             self.cmp(V("gc"), "GT", k(0.0), lambda: self.set(V("gc"), V("gc") - k(1.0)),
