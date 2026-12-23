@@ -2565,7 +2565,57 @@ def recorder(p: Prog, L: Layout) -> None:
         p.iconst(12, 1)
         p.iop(6, 12, "+", 6)
         p.st(C["x"], 6)
-    p.loop(C["n"], 32, frame)
+    if REC_REGS:
+        # the choices made once, a factor not wanted being 1.0 (x * 1.0 is x): the same product in the same order
+        p.ld(9, C["a"])
+        p.ipass(10, 9)
+        p.iconst(12, 128)
+        p.iop(10, 10, "+", 12)                # R9 the left block, R10 the right
+        p.ld(8, C["rchan"])
+        p.iconst(12, 1)
+        p.if_(8, "EQ", 12, lambda: p.ipass(10, 9), kind="i")
+        p.iconst(12, 2)
+        p.if_(8, "EQ", 12, lambda: p.ipass(9, 10), kind="i")
+        p.seti(1, 9)
+        p.seti(0, 10)
+        p.iconst(12, SM.REC_STAGE)
+        p.seti(4, 12)
+        p.fconst(1, 1.0)                      # a track's slot carries it x TRK_GAIN
+        p.fconst(2, 1.0)                      # GAIN
+        p.fconst(7, 1.0)                      # and a track's unity with it
+        p.ld(8, C["rsrc"])
+        p.iconst(12, 2)
+        p.if_(8, "GE", 12, lambda: p.fconst(1, 1.0 / SM.TRK_GAIN), kind="i")
+
+        def gains():
+            p.ld(2, SM.REC_GAIN + 4)
+            p.if_(8, "GE", 12, lambda: p.fconst(7, SM.TRK_UNITY * 10.0 ** (SM.TRK_HW_DB / 20.0)), kind="i")
+        p.ld(9, SM.REC_GAIN)
+        p.ifz(9, "NE", gains)
+        p.fconst(0, 0.5)
+        p.fconst(8, 0.999969)
+        p.fconst(9, -1.0)
+        p.fconst(13, 0.0)
+        p.ld(5, C["rpk"])
+
+        def fast():
+            p.ldpost(3, 1)
+            p.ldpost(4, 0)
+            p.fop(3, 3, "+", 4)
+            p.fop(3, 3, "*", 0)               # mono
+            p.fop(3, 3, "*", 1)
+            p.fop(3, 3, "*", 2)
+            p.fop(3, 3, "*", 7)
+            p.fop(3, 3, "MIN", 8)
+            p.fop(3, 3, "MAX", 9)
+            p.fop(6, 13, "-", 3)
+            p.fop(6, 6, "MAX", 3)
+            p.fop(5, 5, "MAX", 6)
+            p.stpost(4, 3)
+        p.loop_r(10, 32, fast, one=11)
+        p.st(C["rpk"], 5)
+    else:
+        p.loop(C["n"], 32, frame)
 
     p.ld(1, C["rst"])
     p.iconst(12, 1)
@@ -3226,9 +3276,43 @@ def tdm_tx(p: Prog, L: Layout) -> None:
     p.ifz(0, "EQ", idle, busy)
 
 
+# the owner's two-day order, item 3 (2026-12-23): the block's status packet and the recorder's input meter with their counts,
+# addresses and factors in registers, the same words written. False: each read back from memory every turn
+TX_REGS = True
+REC_REGS = True
+
+
 def _tx_out(p: Prog, K) -> None:
     """LINK_BUF's 64 units: unit 63 the check of the first 63, then each out tagged, unit i
     at frame i >> 1, slot 14 + (i & 1), in this block's page (K['pg'])."""
+    if TX_REGS:
+        p.iconst(1, SM.LINK_BUF)
+        p.seti(1, 1)
+        p.iconst(8, SM.LINK_SEED)
+
+        def add():
+            p.ldpost(2, 1)
+            p.iop(8, 8, "+", 2)
+        p.loop_r(10, SM.TX_UNITS - 1, add, one=11)
+        p.iconst(12, 0xFFFF)
+        p.iop(5, 8, "AND", 12)
+        p.st(SM.LINK_BUF + 4 * 63, 5)
+        p.iconst(1, SM.LINK_BUF)
+        p.seti(1, 1)
+        p.ld(9, K["pg"])                      # frame 0's slot 14
+        p.iconst(12, SM.TDM_TAG << 24)
+        p.iconst(13, 64)                      # a frame on
+
+        def two():
+            p.seti(4, 9)
+            for _ in range(2):
+                p.ldpost(2, 1)
+                p.lsh(2, 2, 8)
+                p.iop(2, 12, "+", 2)
+                p.stpost(4, 2)
+            p.iop(9, 9, "+", 13)
+        p.loop_r(10, SM.TX_UNITS // 2, two, one=11)
+        return
     if True:
         p.iconst(5, SM.LINK_SEED)             # the check
         p.iconst(0, 0)
