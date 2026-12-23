@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T13:54:20+00:00",
+ "updated": "2026-12-23T13:56:34+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t13, source 52fb739).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "MSTR DRIVE: the overdrive knob by stock's path, into TAPE (coupled ColdFire): the master overdrive set ",
     "HEAPTRAP: its negative control (ColdFire): stock's free called on the allocator's own state: the guard "
    ],
-   "log_written": "08:54"
+   "log_written": "08:56"
   }
  ]
 }
