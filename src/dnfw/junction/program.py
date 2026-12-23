@@ -481,7 +481,7 @@ class JG(OP.OG):
                 self.vcopy(C["vl2"], None)
             else:                               # (a ringing CYMBAL 2: its own words alone)
                 self.vcopy(C["vl2"], None, lambda: (p.ld(0, C["trig"]), p.ifz(0, "EQ", lambda: self.icmp(
-                    Mv("i", 2, VOICE_WORDS + MET["cy"], isint=True), "NE", 0, lambda: p.iconst(10, _cy_words())))))
+                    Mv("i", 2, VOICE_WORDS + MET["cy"], isint=True), "NE", 0, lambda: p.iconst(10, (_cy_words() + 7) // 8 if p.LW_COPY else _cy_words())))))
             p.iconst(12, L.vl1)
             p.seti(2, 12, "this slot's JUNCTION voice, in L1 for the block")
             p.st(C["vba"], 12)
@@ -525,7 +525,7 @@ class JG(OP.OG):
             if NM_.CYMBAL_V1:
                 self.vcopy(None, C["vl2"])
             else:
-                self.vcopy(None, C["vl2"], lambda: self.icmp(self.M("cy", isint=True), "NE", 0, lambda: p.iconst(10, _cy_words())))
+                self.vcopy(None, C["vl2"], lambda: self.icmp(self.M("cy", isint=True), "NE", 0, lambda: p.iconst(10, (_cy_words() + 7) // 8 if p.LW_COPY else _cy_words())))
         self.ld(1, self.Vi("on"))
         p.ld(0, C["trig"])
         p.iop(0, 0, "OR", 1)
@@ -536,8 +536,9 @@ class JG(OP.OG):
         RIFT v0.49: read through I4, written through I1 in the count's own instruction (loop_par): 3 instructions
         a word, not 5 (I1 and I4: FASCIA's walk keeps I0, I3, I5)"""
         p, L = self.p, self.L
+        lw = p.LW_COPY
         if fewer is not None:                   # (FEWER may lower the count, R10, before the pointers are set)
-            p.iconst(10, VOICE_WORDS)
+            p.iconst(10, VOICE_WORDS // 8 if lw else VOICE_WORDS)     # (LW_COPY: turns of 8 words; the odd words after them always)
             fewer()
         if src_word is not None:
             p.ld(12, src_word)
@@ -549,7 +550,10 @@ class JG(OP.OG):
             p.seti(4, 12)
             p.ld(12, dst_word)
             p.seti(1, 12)
-        p.loop_par(10, VOICE_WORDS if fewer is None else None, lambda: p.ldpost(0, 4), one=11, tail=("st", 1, 0))
+        if lw:
+            p.copy_lw(VOICE_WORDS, turns=None if fewer is None else -1)
+        else:
+            p.loop_par(10, VOICE_WORDS if fewer is None else None, lambda: p.ldpost(0, 4), one=11, tail=("st", 1, 0))
         # RIFT v0.44: METAL's words, after the voice's in L2, at their fixed L1 place (the L2 side's register
         # runs on from the voice's end)
         if fewer is not None:                   # (the L2 side again: a short copy ended before METAL's words)
@@ -559,7 +563,10 @@ class JG(OP.OG):
             p.seti(4 if src_word is not None else 1, 12)
         p.iconst(12, _ml1())
         p.seti(1 if src_word is not None else 4, 12)
-        p.loop_par(10, MET_COPY, lambda: p.ldpost(0, 4), one=11, tail=("st", 1, 0))   # (v0.52: not the cache's words)
+        if lw:
+            p.copy_lw(MET_COPY)                 # (v0.52: not the cache's words)
+        else:
+            p.loop_par(10, MET_COPY, lambda: p.ldpost(0, 4), one=11, tail=("st", 1, 0))
 
     def vbase(self) -> None:
         OP.OG.vbase(self)

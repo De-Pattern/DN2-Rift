@@ -258,14 +258,14 @@ class SG(OP.OG):
         p.iconst(12, L.vl1)
         p.seti(1, 12)
         p.seti(2, 12, "this slot's voice, in L1 for the block")
-        p.loop_par(10, VOICE_WORDS, lambda: p.ldpost(0, 4), one=11, tail=("st", 1, 0))
+        p.copy_lw(VOICE_WORDS) if p.LW_COPY else p.loop_par(10, VOICE_WORDS, lambda: p.ldpost(0, 4), one=11, tail=("st", 1, 0))
         self.rt(name, body)
         p.iconst(12, L.vl1)
         p.seti(4, 12)
         p.ld(12, C["vba"])
         p.seti(1, 12)
         p.seti(2, 12, "back on its L2 home")
-        p.loop_par(10, VOICE_WORDS, lambda: p.ldpost(0, 4), one=11, tail=("st", 1, 0))
+        p.copy_lw(VOICE_WORDS) if p.LW_COPY else p.loop_par(10, VOICE_WORDS, lambda: p.ldpost(0, 4), one=11, tail=("st", 1, 0))
 
     def vbase(self) -> None:
         OP.OG.vbase(self)

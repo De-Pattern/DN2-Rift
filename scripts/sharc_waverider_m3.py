@@ -113,11 +113,14 @@ def load_json(path: pathlib.Path, src: pathlib.Path, do_assemble: bool, work: pa
 
 def _selas(src: pathlib.Path, work: pathlib.Path):
     """Reassemble SRC with a global label before every instruction; -> (be bytes, offsets)."""
-    lines, k = [], 0
+    lines, k, lws = [], 0, {}
     for line in src.read_text(encoding="utf-8").splitlines():
         text = line.split("//", 1)[0].strip()
         if text and not text.startswith(".") and not text.endswith(":"):
             lines += [f".GLOBAL x_i{k};", f"x_i{k}:"]
+            if "(LW)" in text:                  # selas drops the (LW) of a post-modified move without a word (a 3c): lw_code
+                lws[k] = lw_code(text)
+                line = "R0 = 0x1234;"           # (a 32-bit instruction in its place, overwritten below)
             k += 1
         lines.append(line)
     lab = work / (src.stem + "_lab.asm")
@@ -129,7 +132,34 @@ def _selas(src: pathlib.Path, work: pathlib.Path):
     data = obj.read_bytes()
     syms = sharc_object.symbols(data)
     offs = [2 * syms[f"x_i{j}"] for j in range(k)]
-    return fix_shift_imm(sharc_object.code(data, "seg_pmco"), offs), offs
+    be = bytearray(fix_shift_imm(sharc_object.code(data, "seg_pmco"), offs))
+    for j, w in lws.items():
+        end = offs[j + 1] if j + 1 < len(offs) else len(be)
+        assert end - offs[j] == 4 and be[offs[j] + 2:offs[j] + 4] == b"\x12\x34", f"no placeholder at {offs[j]}"
+        be[offs[j]:offs[j] + 4] = w
+    return bytes(be), offs
+
+
+def lw_code(text: str) -> bytes:
+    """PRM type 3b with (LW), post-modified: `Rd = DM(Ii, Mm) (LW);` or `DM(Ii, Mm) = Rs (LW);`, as big-endian parcels. Every bit from
+    stock DN2 1.11's own two: 3e59 3f40 `R0 = DM(I4, M4) (LW)` (sw 0x1c11cb), 3e58 3fc0 `DM(I4, M0) = R0 (LW)` (sw 0x1c150b), checked
+    below; anything else is refused"""
+    import re
+    m = re.fullmatch(r"R(\d+) = DM\(I(\d), M(\d)\) \(LW\);", text)
+    st = re.fullmatch(r"DM\(I(\d), M(\d)\) = R(\d+) \(LW\);", text)
+    if m:
+        r, i, mod, d = int(m[1]), int(m[2]), int(m[3]), 0
+    elif st:
+        r, i, mod, d = int(st[3]), int(st[1]), int(st[2]), 1
+    else:
+        raise SystemExit(f"no encoding for {text!r}: the 64-bit moves are post-modified through I0..I7, M0..M7 only")
+    assert r < 16 and r % 2 == 0, text
+
+    def word(d, r, i, mod):
+        return d << 31 | 1 << 30 | r << 23 | 0x3F << 16 | 1 << 14 | 1 << 12 | i << 9 | mod << 6 | 31 << 1
+    assert word(0, 0, 4, 4).to_bytes(4, "little").hex() == "3e593f40" and word(1, 0, 4, 0).to_bytes(4, "little").hex() == "3e583fc0"
+    w = word(d, r, i, mod)
+    return bytes((w >> 8 & 0xFF, w & 0xFF, w >> 24, w >> 16 & 0xFF))
 
 
 def fix_shift_imm(be: bytes, offs: list[int]) -> bytes:

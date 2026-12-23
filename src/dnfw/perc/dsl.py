@@ -444,6 +444,54 @@ class Prog:
             self.r[d] = self.mem.get(self.i[i])
             self.i[i] += 4
 
+    LW_COPY = True      # False: the engines' state copied a word at a time, as before
+
+    # -- 64-bit moves (2026-12-23, docs/stability/lw-copy.md) ---------------------------------
+    def ldlw(self, d: int, i: int, note: str = "") -> None:
+        """Rd, Rd+1 = the two words at Ii (8-byte aligned), then Ii two words on: PRM type 3b with (LW), M4 = 2 (copy_lw sets it;
+        PERC saves and restores stock's M4). Stock's own form: `R0 = DM(I4, M4) (LW)` at sw 0x1c11cb, and its store at 0x1c150b fills the
+        mixer's block table at boot in pairs, 8 bytes a pass. selas drops the (LW) without a word: sharc_waverider_m3.lw_code writes
+        these. (Type 4b's (1,1,1) is NOT this: a plain word on the unit.)"""
+        assert d % 2 == 0 and 0 <= d < 16 and i in (1, 4), f"ldlw R{d}, I{i}"
+        self.e(f"R{d} = DM(I{i}, M4) (LW);", note)
+        if self.run:
+            assert self.i[i] % 8 == 0, f"ldlw: {self.i[i]:#x} is not 8-byte aligned"
+            self.r[d], self.r[d + 1] = self.mem.get(self.i[i]), self.mem.get(self.i[i] + 4)
+            self.i[i] += 8
+
+    def stlw(self, i: int, s: int, note: str = "") -> None:
+        """the two words at Ii = Rs, Rs+1, then Ii two words on (ldlw)"""
+        assert s % 2 == 0 and 0 <= s < 16 and i in (1, 4), f"stlw I{i}, R{s}"
+        self.e(f"DM(I{i}, M4) = R{s} (LW);", note)
+        if self.run:
+            assert self.i[i] % 8 == 0, f"stlw: {self.i[i]:#x} is not 8-byte aligned"
+            self.mem.put(self.i[i], self.r[s])
+            self.mem.put(self.i[i] + 4, self.r[s + 1])
+            self.i[i] += 8
+
+    def copy_lw(self, n: int, turns: int | None = None, count: int = 10) -> None:
+        """N words from I4 to I1 (both 8-byte aligned), 8 a turn (TURNS None: N // 8; -1: the turns are in R<count> already, not 0),
+        then N's remainder. R0..R7 and R<count>"""
+        self.e("M4 = 0x2;", "a 64-bit move's step, in words")
+        if turns is None:
+            turns = n // 8
+        if turns:
+            def eight():
+                for d in (0, 2, 4, 6):
+                    self.ldlw(d, 4)
+                for d in (0, 2, 4, 6):
+                    self.stlw(1, d)
+            self.loop_r(count, turns if turns > 0 else None, eight, one=9)
+        rest = n % 8
+        for d in range(0, rest // 2 * 2, 2):
+            self.ldlw(d, 4)
+        if rest % 2:
+            self.ldpost(rest - 1, 4)
+        for d in range(0, rest // 2 * 2, 2):
+            self.stlw(1, d)
+        if rest % 2:
+            self.stpost(1, rest - 1)
+
     # -- structured control flow ------------------------------------------------------
     def _cmp(self, a: int, b: int, kind: str) -> int:
         if kind == "f":

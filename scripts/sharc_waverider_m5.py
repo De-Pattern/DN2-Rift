@@ -708,14 +708,25 @@ def decode_check(dk, image: Image, work: pathlib.Path, use_selmap: bool) -> dict
         lines = [ln for ln in (SHARC / f"{name}.asm").read_text(encoding="utf-8").splitlines()
                  if (t := ln.split("//", 1)[0].strip()) and not t.startswith(".") and not t.endswith(":")]
         offsets = spec["instruction_offsets"]
-        sel = selmap_text(code, work) if use_selmap else {}
+        # 2026-12-23: a 64-bit move (sharc_waverider_m3.lw_code): selmap reads its load as a 48-bit form (stock's own nine too, sw 0x1c11cb),
+        # so the bytes are held to the encoder's, digikit's fields say 3b (LW), and selmap reads a 32-bit stand-in at its place
+        from sharc_waverider_m3 import lw_code               # noqa: PLC0415
+        lws = {k: sharc_object.load_bytes(lw_code(ln.split("//", 1)[0].strip())) for k, ln in enumerate(lines) if "(LW)" in ln.split("//", 1)[0]}
+        sel_code = bytearray(code)
+        for k in lws:
+            sel_code[offsets[k]:offsets[k] + 4] = sharc_object.load_bytes(bytes.fromhex("0fa40002"))      # M4 = 0x2
+        sel = selmap_text(bytes(sel_code), work) if use_selmap else {}
         bad = []
         for k, off in enumerate(offsets):
             end = offsets[k + 1] if k + 1 < len(offsets) else len(code)
             insn = dk.st.decode_at(image.memory, None, load_sw + off // 2)
             if insn.kind in ("unknown", "uncertain") or (insn.length_bytes or 0) != end - off:
                 bad.append(f"+{off} digikit {insn.type_name}/{insn.length_bytes} vs {end - off}")
-            if use_selmap:
+            if k in lws:
+                f_ = insn.fields or {}
+                if code[off:end] != lws[k] or insn.type_name != "3b" or (f_.get("l"), f_.get("x"), f_.get("w")) != (1, 1, 1):
+                    bad.append(f"+{off} not the 64-bit move of '{lines[k].strip()}': {code[off:end].hex()} {insn.type_name}")
+            elif use_selmap:
                 n, text = sel.get(off, (0, "?"))
                 want = norm(lines[k])
                 got = norm(text)

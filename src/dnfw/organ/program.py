@@ -1267,7 +1267,10 @@ class OG(Gen):
             p.ldpost(0, 4)
             p.ldpost(13, 4)
             p.stpost(1, 0)
-        p.loop_par(10, VOICE_WORDS // 2, two, one=11, tail=("st", 1, 13))
+        if p.LW_COPY and L.A["mir"] % 8 == 0:
+            p.copy_lw(VOICE_WORDS)
+        else:
+            p.loop_par(10, VOICE_WORDS // 2, two, one=11, tail=("st", 1, 13))
         if into:
             p.iconst(12, L.A["mir"])
             p.seti(2, 12, "this slot's ORGAN voice: its copy in L1")

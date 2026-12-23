@@ -164,6 +164,8 @@ class Layout:
             self.C[name] = fascia.C[name]
         self.A = {}
         for name, n in ARRAYS.items():
+            if name == "mir":                  # (64-bit moves: 8-byte aligned)
+                at = (at + 7) & ~7
             self.A[name] = at
             at += 4 * n
         self.A["eff"] = self.A["mir"]          # the knobs (the block's start) share the voice's L1 copy (the samples)
@@ -2562,7 +2564,10 @@ class SG(OP.OG):
             p.ldpost(0, 4)
             p.ldpost(13, 4)
             p.stpost(1, 0)
-        p.loop_par(10, 132 // 2, two, one=11, tail=("st", 1, 13))
+        if p.LW_COPY:
+            p.copy_lw(132)
+        else:
+            p.loop_par(10, 132 // 2, two, one=11, tail=("st", 1, 13))
         p.iconst(12, self.L.A["mir"]) if into else p.ld(12, C["vba"])
         p.seti(2, 12)
         p.st(C["vcur"], 12)
