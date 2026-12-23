@@ -1165,6 +1165,12 @@ def main(argv=None):
             gc.collect()
             show(results["3m_mainrec"])
 
+        if "park" in steps:
+            print("\nstep 3o: a silent FM TONE voice parked: its next note as unparked (2026-12-23)")
+            results["3o_park"] = step_park(init, sound, machines)
+            gc.collect()
+            show(results["3o_park"])
+
         if "metro" in steps:
             print("\nstep 3n: the metronome's click heard, in no MAIN take (2026-12-23)")
             results["3n_metro"] = step_metro(init, sound, machines)
@@ -3933,6 +3939,106 @@ def step_mainrec(init, sound, machines, blocks) -> dict:
     return {"ok": all(checks.values()), "checks": checks,
             "numbers": {"halt": halt, "entry": [hex(w) for w in words], "back_peak": round(back, 4),
                         "blocks": len(taps)}}
+
+
+def step_park(init, sound, machines) -> dict:
+    """2026-12-23 (the owner's conditions for parking silent stock voices): FM TONE, PHASE RESET off (its hardest case: the
+    oscillators run free), played, let go, silent until park.asm parks it, then struck again: the next note must be the one an
+    unparked voice plays (within 1e-7 of a 0.046 peak at the voice's end, -110 dB or less; park_proof.py has the long runs).
+    In tune, so it is FM TONE that sounds (the master tuning, frame +0xa58, left at 0 made every note 0 Hz until then). The
+    words park.asm may change are the memory map step's to hold (docs/memmap-footprint.json). PARK VOICES OFF (link.c's fourth SETS word) parks nothing;
+    a machine not proved (WAVETONE and up, over PARK_TYPES) is never parked. Control: the parked phases left standing
+    (park.asm's own state words cleared before each block) must fail the note's test."""
+    if not dsp.PARK:
+        return {"ok": True, "checks": {"park.asm is not in this build": True}, "numbers": {}}
+    first, let_go, second, end = 1, 8, 26, 33
+    S = dsp.PARK_STATE_L2
+    flt = V.bits_f32
+    page = {**machines.get(0, {}), 33: 0}
+    i7 = m2.word_reg(init, "I7")
+
+    def frame(b, typ=0, play=True):
+        f = base_frame(sound, machines, t0=typ, trigger=False)
+        f.sound(0, page if typ == 0 else machines.get(typ, {}))
+        f.param(0, 85, 2 << 8)
+        f.put(0xA58, 4400)
+        f.header(FR.NOTE, 0, (91 if b >= second else 84) << 8)
+        if play and b in (first, second):
+            f.trigger(0, masks=(34, 38))
+        elif play and b == let_go:
+            f.trigger(0, masks=(36, 40))
+        return f.to_bytes()
+
+    def block(r):
+        buf = m2.word(r.state, V.TRACK_BUFFERS) or 0
+        return [flt(m2.word(r.state, buf + 4 * k) or 0) for k in range(32)]
+
+    def step(state, b, park, typ=0, play=True, hooks=None):
+        was = m4.PARK
+        m4.PARK = park
+        try:
+            r = m4.unpack_call(state, frame(b, typ, play), i7=i7)
+        finally:
+            m4.PARK = was
+        res = fx.run(r, 8_000_000, m4.fixups(hooks or {}))
+        if not (res[0] == "halt" and res[1].pc_sw == m4.UNPACK_RETURN):
+            raise RuntimeError(f"block {b}: the run stopped: {res[0]}")
+        return r
+    parked = lambda r: (m2.word(r.state, S + 8) or 0) & 1                               # noqa: E731
+    off = on = ctl = None
+    state, b, rows = init, 0, {"off": {}, "on": {}, "ctl": {}}
+    try:
+        while True:                              # the shared blocks, to the one that parks it
+            new = step(state, b, True)
+            rows["off"][b] = rows["on"][b] = rows["ctl"][b] = block(new)
+            if parked(new):
+                break
+            state, b = new, b + 1
+            if b >= second:
+                raise RuntimeError("never parked")
+        at = b
+        off, on, ctl = state, new, new
+        # the switch: the same block with PARK VOICES OFF in the pool's settings words
+        sw = state.fresh_call(m4.UNPACK, regs={}, return_address=m4.UNPACK_CALLER)
+        sets = dsp.SMP_POOL_DDR + SM.SETS_AREA
+        for k, w in enumerate((SM.SETS_MAGIC, m2.word(sw.state, sets + 4) or 0, m2.word(sw.state, sets + 8) or 0, 1)):
+            m2.poke(sw.state, sets + 4 * k, w)
+        switched = 0
+        for q in range(at, at + 3):
+            sw = step(sw, q, True)
+            switched |= parked(sw)
+        for q in range(at, end):
+            off = step(off, q, False)
+            rows["off"][q] = block(off)
+            if q > at:
+                on = step(on, q, True)
+                rows["on"][q] = block(on)
+                ctl = ctl.fresh_call(m4.UNPACK, regs={}, return_address=m4.UNPACK_CALLER)
+                m2.poke(ctl.state, S + 0x100, 0)
+                ctl = step(ctl, q, True)
+                rows["ctl"][q] = block(ctl)
+        wt, other = init, 0
+        for q in range(12):
+            wt = step(wt, q, True, typ=1, play=False)
+            other |= parked(wt)
+    except RuntimeError as e:
+        return {"ok": False, "checks": {"every block ran and the voice parked": False}, "numbers": {"halt": str(e)}}
+    peak = lambda x: max(map(abs, x))                                                    # noqa: E731
+    far = lambda k: max(abs(x - y) for q in range(second, end) for x, y in zip(rows["off"][q], rows[k][q]))   # noqa: E731
+    note = [x for q in range(second + 3, end) for x in rows["off"][q]]
+    ups = [k for k in range(1, len(note)) if note[k - 1] < 0 <= note[k]]
+    hz = 48000 * (len(ups) - 1) / (ups[-1] - ups[0]) if len(ups) > 2 else 0.0
+    want = 440 * 2 ** ((91 - 69) / 12)
+    checks = {
+        "it sounds, and in tune (the note sent, or an octave of it)": peak(note) > 0.01 and min(abs(hz / (want * k) - 1) for k in (0.5, 1, 2)) < 0.03,
+        "it is parked in the silence, three blocks or more, and unparked by the note": at <= second - 3 and not parked(on),
+        "the next note is the unparked voice's, within 1e-7": far("on") <= 1e-7,
+        "control: the phases left standing, the same note differs": far("ctl") > 1e-3,
+        "PARK VOICES OFF parks nothing": not switched,
+        "a machine over PARK_TYPES (WAVETONE) is never parked": dsp.PARK_TYPES >= 1 or not other,
+    }
+    return {"ok": all(checks.values()), "checks": checks,
+            "numbers": {"parked_at": at, "far": far("on"), "control": far("ctl"), "peak": round(peak(note), 4), "hz": round(hz, 1)}}
 
 
 def step_metro(init, sound, machines) -> dict:

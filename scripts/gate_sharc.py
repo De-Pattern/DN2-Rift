@@ -67,6 +67,8 @@ GROUPS = (("wipe",), ("stock",), ("garbage",), ("stress",), ("chords",), ("smp",
           ("koff",),              # RIFT v0.52 (the second pass's K-B1): a kept note-off never shuts the next note
           ("qwrap",),             # RIFT v0.53 (Q-R-12's 64 steps): held FASCIA and STRATA across pattern wraps past the deadline
           ("dtail",),             # RIFT v0.53 (YT-1): no click when the walk leaves a voice out or the deadline meets it
+          ("park",),              # 2026-12-23: a silent FM TONE voice parked, its next note as unparked; the switch; two controls
+          ("metro",),             # 2026-12-23: the metronome's click heard, in no MAIN take, no THRES start; stock's own call the control
           ("dlall",),             # 2026-12-23: every engine cut at its own deadline checks, the walk ending within the reserve (P/32)
           ("dstrike",),           # RIFT v0.54 (3E-B1): a strike expected at its last measured strike of the TYPE
           ("grest",),             # RIFT v0.55: the guard's rest (render D): out 32 blocks, back 64, not one block in three
