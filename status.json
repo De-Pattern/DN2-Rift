@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-23T12:24:55+00:00",
+ "updated": "2026-12-23T12:27:05+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t13, source 52fb739).",
  "gates": [
   {
    "label": "v0.62-t13 \u00b7 full gate (laptop)",
-   "done": 48,
+   "done": 49,
    "total": 75,
-   "frac": 0.64,
-   "status": "running: sharc_memmap",
+   "frac": 0.653,
+   "status": "running: waverider_menu",
    "state": "run",
    "last": [
-    "SLICE menus and SLICES keys (ColdFire): menu, grid dialog and editor drawn; RIGHT picks slice 2, E move",
     "sample list, browser, playhead (ColdFire): the playhead drawn where the DSP says; v0.40: the newest not",
     "+DRIVE keys and long names (ColdFire): held arrows repeat in the list and the action menu, FUNC + DOWN ",
-    "FLEX on the ColdFire: recorder trigs, ARM, the panel, an older BOUNCE track's trigs (ColdFire): 35/35 c"
+    "FLEX on the ColdFire: recorder trigs, ARM, the panel, an older BOUNCE track's trigs (ColdFire): 35/35 c",
+    "KEYBOARD kept through grid recording (ColdFire): KEYBOARD on; RECORD (grid recording): off as stock; RE"
    ],
-   "log_written": "07:22"
+   "log_written": "07:25"
   }
  ]
 }
