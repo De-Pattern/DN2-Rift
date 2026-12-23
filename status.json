@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T18:39:54+00:00",
+ "updated": "2026-12-23T18:42:09+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t13, source 52fb739).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "engine + LOAD/SAVE: evaluator clean, CODE intact, machine and filter types round-trip",
     "RIFT SETTINGS: the GUARD (ColdFire): RIFT SETTINGS: +DRIVE, RIGHT, DOWN, YES, and [-]+[+]; the GUARD SA"
    ],
-   "log_written": "13:38"
+   "log_written": "13:41"
   }
  ]
 }
