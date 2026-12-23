@@ -71,4 +71,4 @@ def test_the_guards_floor_is_the_cymbals_own(slot):
         mem.put(0x2F0000, slot)
         p = Prog("run", mem=mem)
         P.guard_floor(p, 0x2F0000, 53_000)
-        assert p.r[13] == (P.EXPECT["CYMBAL"] if ty == "CYMBAL" else 53_000), ty
+        assert p.r[13] == (P.EXPECT["CYMBAL"] if ty == "CYMBAL" or P.OWN_FLOOR else 53_000), ty   # (2026-12-22: OWN_FLOOR)
