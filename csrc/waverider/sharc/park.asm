@@ -28,7 +28,8 @@
 //
 // FM TONE's phases (dsp.PARK_PHASE, 2026-12-23): stock steps its four oscillators' phases (24 bits, voice + 0x14, + 0x98, + 0x11c,
 // + 0x1a0) on every block, sounding or not, and a note restarts them only as PHASE RESET (slot 33) says. So the phases are kept on
-// the quiet block before a park, their step over that block is measured as it parks, and each parked block adds it: with PHASE
+// the quiet block before a park, their step over that block is measured as it parks (stock still renders the voice in the block
+// that parks it), and each later parked block adds it: with PHASE
 // RESET off the next note finds them where stock would have left them, for a voice whose pitch stood still. And stock restarts a
 // voice whose machine differs from the last frame's (its copy at 0x25c48c, + 148 + 2t), so on the note that ends a park that copy
 // is given the voice's machine back, if it is still the one it was parked on.
@@ -115,10 +116,10 @@ wr_pa_ready.:
       DM(0x200e2c10) = R0;
       R0 = 0x2c0000;                   // R12 must be the frame source in L1 block 1, or nothing is done
       COMP(R12, R0);
-      IF LT JUMP 0xbf10eb;                 // -> wr_pa_out.
+      IF LT JUMP 0xbf10ee;                 // -> wr_pa_out.
       R0 = 0x2c2000;
       COMP(R12, R0);
-      IF GE JUMP 0xbf10eb;                 // -> wr_pa_out.
+      IF GE JUMP 0xbf10ee;                 // -> wr_pa_out.
       I0 = R12;
       R1 = DM(8, I0);                  // frame bytes 32..35: mask 34 in the high half
       R1 = LSHIFT R1 BY -16;           // note bits
@@ -343,11 +344,11 @@ wr_pp_voice.:
       R2 = DM(0, I0);
       R5 = 0x7;                        // the block before it may park
       COMP(R2, R5);
-      IF NE JUMP 0xbf10db;                 // -> wr_pp_next.
+      IF NE JUMP 0xbf10de;                 // -> wr_pp_next.
       I0 = R7;
       R2 = DM(0, I0);                  // what rendered last block: FM TONE is 0
       R2 = PASS R2;
-      IF NE JUMP 0xbf10db;                 // -> wr_pp_next.
+      IF NE JUMP 0xbf10de;                 // -> wr_pp_next.
       R0 = 0x1;
       DM(0, I4) = R0;
       I0 = R14;
@@ -360,19 +361,19 @@ wr_pp_voice.:
       DM(2, I4) = R2;
       R2 = DM(49, I0);
       DM(3, I4) = R2;
-      JUMP 0xbf10db;                 // -> wr_pp_next.
+      JUMP 0xbf10de;                 // -> wr_pp_next.
 .GLOBAL wr_pp_parked.;
 wr_pp_parked.:
       R2 = DM(0, I4);
       R2 = PASS R2;
-      IF EQ JUMP 0xbf10db;                 // -> wr_pp_next.
+      IF EQ JUMP 0xbf10de;                 // -> wr_pp_next.
       R0 = 0x2;
       DM(0, I4) = R0;
       I0 = R14;
       I4 = R15;
       R5 = 0xffffff;
       COMP(R2, R0);
-      IF EQ JUMP 0xbf10bb;                 // -> wr_pp_add.
+      IF EQ JUMP 0xbf10be;                 // -> wr_pp_add.
       R2 = DM(-50, I0);
       R3 = DM(0, I4);
       R2 = R2 - R3;
@@ -393,6 +394,7 @@ wr_pp_parked.:
       R2 = R2 - R3;
       R2 = R2 AND R5;
       DM(3, I4) = R2;                // its step over one block
+      JUMP 0xbf10de;                 // -> wr_pp_next.
 .GLOBAL wr_pp_add.;
 wr_pp_add.:
       R2 = DM(-50, I0);

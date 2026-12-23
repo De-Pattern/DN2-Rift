@@ -27,7 +27,8 @@ is not a stock engine. The unpark leaves the frame alone: that block's unpack se
 
 FM TONE's phases (dsp.PARK_PHASE, 2026-12-23): stock steps its four oscillators' phases (24 bits, voice + 0x14, + 0x98, + 0x11c,
 + 0x1a0) on every block, sounding or not, and a note restarts them only as PHASE RESET (slot 33) says. So the phases are kept on
-the quiet block before a park, their step over that block is measured as it parks, and each parked block adds it: with PHASE
+the quiet block before a park, their step over that block is measured as it parks (stock still renders the voice in the block
+that parks it), and each later parked block adds it: with PHASE
 RESET off the next note finds them where stock would have left them, for a voice whose pitch stood still. And stock restarts a
 voice whose machine differs from the last frame's (its copy at 0x25c48c, + 148 + 2t), so on the note that ends a park that copy
 is given the voice's machine back, if it is still the one it was parked on.
@@ -341,6 +342,7 @@ def emit() -> str:
             a("      R2 = R2 - R3;")
             a("      R2 = R2 AND R5;")
             a(f"      DM({k}, I4) = R2;                // its step over one block")
+        jmp("", "wr_pp_next")                            # stock still renders the voice in the block that parks it: no step
         lab("wr_pp_add")
         for k, o4 in enumerate(offs):
             a(f"      R2 = DM({o4 // 4}, I0);")
