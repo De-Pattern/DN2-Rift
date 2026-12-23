@@ -1,0 +1,85 @@
+diff --git a/src/dnfw/perc/guard.py b/src/dnfw/perc/guard.py
+index a53761b0..708b0a59 100644
+--- a/src/dnfw/perc/guard.py
++++ b/src/dnfw/perc/guard.py
+@@ -218,6 +218,9 @@ FSTRIKE_EASE = True
+ FASCIA_WHOLE = True
+ WHOLE_FALLS = True
+ WHOLE_BUMP = True
++PROBE_SILENT_ALL = bool(int(__import__('os').environ.get('AUD_BD2', '0')))
++NO_QUARTER = bool(int(__import__('os').environ.get('AUD_BE', '0')))
++WHOLE_FALLS_ALL = bool(int(__import__('os').environ.get('AUD_BD', '0')))
+ OFF_WORD = 0x25C4B0              # the frame's note-off word (perc.program.OFF_WORD, silt's, ligature's)
+ # (R-C1) after idle_load's state (dsp.IDLE_STATE_DM + IDLE_STATE_BYTES) and before PERC's (dsp.PERC_STATE_DM), inside
+ # the state block's zeroed load (dsp.STATE_DM .. + STATE_BYTES); test_waverider_dsp holds these against dsp
+@@ -1081,7 +1084,18 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
+                                         p.seti(4, 11)
+                                         p.ldi(11, 0, 4, "its strikes: left out last block")
+                                         (p.iconst(13, 2), p.if_(11, "GE", 13, lambda: (p.lsh(13, 12, -RETURN_MARGIN), p.iop(12, 12, "+", 13)), kind="i"))
+-                                p.if_(11, "NE", 13, lambda: _budget_quarter(p), falls, kind="i")
++                                def others():      # TRIAL BD (the auditor, report 65): every checked machine's WHOLE falls too (not LIGATURE's, stamp 4: no check)
++                                    if WHOLE_FALLS_ALL and NO_QUARTER:     # TRIAL BE: a checked machine asks its WHOLE as it is (LIGATURE the quarter still)
++                                        p.iconst(13, 4)
++                                        p.if_(11, "NE", 13, lambda: (p.lsh(13, 12, -WHOLE_FALL_SHIFT), p.iop(13, 12, "-", 13), p.lsh(11, 11, STAMP_SHIFT),
++                                                                     p.iop(13, 13, "OR", 11), p.sti(0, 4, 13)), lambda: _budget_quarter(p), kind="i")
++                                        return
++                                    if WHOLE_FALLS_ALL:
++                                        p.iconst(13, 4)
++                                        p.if_(11, "NE", 13, lambda: (p.lsh(13, 12, -WHOLE_FALL_SHIFT), p.iop(13, 12, "-", 13), p.lsh(11, 11, STAMP_SHIFT),
++                                                                     p.iop(13, 13, "OR", 11), p.sti(0, 4, 13)), kind="i")
++                                    _budget_quarter(p)
++                                p.if_(11, "NE", 13, others, falls, kind="i")
+                             else:
+                                 p.if_(11, "NE", 13, lambda: _budget_quarter(p), kind="i")
+                         else:
+@@ -1454,9 +1468,47 @@ def _around_shared(p, t_word: int, cost: int, voice, limit: int, expect, grow: i
+                             p.iconst(10, 0)
+                             p.loop(COUNT, 16, lambda: [p.stpost(4, 10) for _ in range(2)], one=13)
+                         p.ifz(10, "NE", zero_buf)
+-                    p.ld(10, GSTAMP)
+-                    p.iconst(13, FSTAMP)
+-                    p.if_(10, "EQ", 13, probe, kind="i")
++                    if PROBE_SILENT_ALL:           # TRIAL BD2 (the auditor, report 65): every machine's cut try silent, but SILT's and JUNCTION's (short notes)
++                        def probe2():
++                            p.ld(9, t_word)
++                            p.lsh(9, 9, 2)
++                            p.iconst(10, strikes)
++                            p.iop(10, 10, "+", 9)
++                            p.seti(4, 10)
++                            p.ldi(10, 0, 4, "its strikes: left out before this block")
++
++                            def fstrike():
++                                p.ld(12, trig)
++                                p.lsh(12, 12, -16)
++                                p.ld(13, t_word)
++                                p.e("R13 = -R13;")
++                                p.e("R12 = LSHIFT R12 BY R13;")
++                                p.iconst(13, 1)
++                                p.iop(12, 12, "AND", 13)
++                                p.iop(10, 10, "OR", 12)
++                            p.ld(12, GSTAMP)
++                            p.iconst(13, FSTAMP)
++                            p.if_(12, "EQ", 13, fstrike, kind="i")
++                            p.ld(12, GSTAMP)
++                            p.iconst(13, SSTAMP)
++                            p.if_(12, "EQ", 13, lambda: p.iconst(10, 0), kind="i")
++                            p.iconst(13, EASE_STAMP)
++                            p.if_(12, "EQ", 13, lambda: p.iconst(10, 0), kind="i")
++
++                            def zero_buf2():
++                                p.iconst(10, _PPz.BUFFERS)
++                                p.iop(10, 10, "+", 9)
++                                p.seti(4, 10)
++                                p.ldi(10, 0, 4)
++                                p.seti(4, 10, "the slot's buffer")
++                                p.iconst(10, 0)
++                                p.loop(COUNT, 16, lambda: [p.stpost(4, 10) for _ in range(2)], one=13)
++                            p.ifz(10, "NE", zero_buf2)
++                        probe2()
++                    else:
++                        p.ld(10, GSTAMP)
++                        p.iconst(13, FSTAMP)
++                        p.if_(10, "EQ", 13, probe, kind="i")
+                 if FSTRIKE_SAME and FSTRIKE_OWN:
+                     def cut_on():              # v0.60: the patch this FASCIA voice was struck with, cut (CUTFP[t] = SFP[t])
+                         p.ld(9, t_word)

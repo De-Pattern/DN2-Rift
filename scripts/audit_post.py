@@ -278,7 +278,7 @@ def step_aud_post(init, sound, machines):
                 trn = tuple(t for t in range(n_) if (b - t * a["stagger"]) in strikes)
                 _kw = {k_: int(v_) for k_, v_ in (x.split("=") for x in (a.get("panel") or "").split(",") if x)}
                 _init = bool(__import__("os").environ.get("AUD_INIT"))             # AUD_INIT=1 in the environment: the machine's default panel; AUD_HEAVY_AT=B in the environment: the heavy one from block B (a knob, a lock or an LFO turning COHE, RING and BED on in a held note)
-                if __import__("os").environ.get("AUD_HEAVY_AT") and b >= int(__import__("os").environ["AUD_HEAVY_AT"]):
+                if __import__("os").environ.get("AUD_HEAVY_AT") and b >= int(__import__("os").environ["AUD_HEAVY_AT"]) and b < int(__import__("os").environ.get("AUD_LIGHT_AT", "1000000")):   # AUD_LIGHT_AT=B (report 65): the default panel again from block B
                     _kw, _init = {}, False
                 if _init:
                     _kw = {"TUNE": 64} if a["scene"][0] == "c" else {"DENS": __import__("dnfw.strata.machines", fromlist=["x"]).KNOB_DEFAULTS["DENS"]} if a["scene"][0] == "t" else {"DENS": __import__("dnfw.spall.machines", fromlist=["x"]).KNOB_DEFAULTS["DENS"]}
