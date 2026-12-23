@@ -782,3 +782,109 @@ Its SYN page: TUNE, PLAY, (empty), **BUF** (1..8; record 244, PERC's slot 35, fr
 sample machines), STRT, LEN, (empty), LEV. One detent a choice on PLAY as on the others
 (`fmt.c` takes a machine's row from `SMP_IDX`, as page.c does: the seven names are no longer
 contiguous types, 8..13 and 17, and every table that was indexed by `type - 8` goes through it).
+
+## v0.62: the link answers in a task of its own
+
+An export on the owner's unit went quiet after hundreds to thousands of READs, HELLO included, until the cable
+was pulled. **This change is not a proven cure for that**: the cause was never found, and Elektron's own Transfer
+had trouble on the same computer in the same days, so it may not be RIFT's at all. It makes the link sturdier where
+reading stock's driver and the emulator show it was weak. Everything the link did ran in stock's MIDI input task, the reply's sending included, and stock's
+sender waits without a limit for its lock, for room in its ring and for a transfer descriptor; stock's own
+handlers only copy a message there. Now `smp_rx` copies the request and `ex_task` (priority 3, 16 KB of stack
+in the mirror's free part) answers the requests that only read, the +Drive's read and the sending included. The
+requests that write still act in the MIDI input task, in the order they came; their finished replies are
+sent by `ex_task` too. Its send never waits more than 250 ms: past that the reply is dropped and counted.
+`smp_ex_watch`, once a UI pass, counts what stock's USB MIDI does and mends three states stock leaves
+only when the cable is pulled (each must last half a second first). `SMP_EX_TASK 0` compiles the link as
+it was. The proof and what it cannot show: `scripts/emu_export_soak.py` (with `scripts/build_export_soak.py`).
+
+**What stops the link, in the emulator** (the old link beside the new; the cable out and in is stock's own
+USB set-up):
+
+| put in | old link | the cable out and in | v0.62 | what STATUS then says |
+|---|---|---|---|---|
+| stalls of 20 to 400 ms, replies taken 5 to 90 ms late, replies lost, a reply or a request cut in half, a set-up in mid-export | goes on (asked again) | | goes on | `0x4058e220` fell |
+| one receive transfer ended by an error | dead | resumes | goes on | mended 92 |
+| one receive transfer never started | dead | resumes | goes on | mended 92 |
+| 32 empty receive transfers | dead | resumes | goes on | mended 88 |
+| bytes counted as queued with none queued | dead, MIDI in too | resumes | goes on | mended 96 |
+| another SysEx of the unit's begun and not ended (Transfer's go out in pieces) | a reply goes into its middle | | waits for its end, 150 ms at most | the longest wait |
+| the sender's lock held 3 s | MIDI in stops for as long | | goes on | dropped, busy |
+
+A reply taken more than 50 ms late is thrown away by stock's own watchdog (`0x400042ba`), in the old link and the new
+alike (by its code, whoever sent it, so Transfer's too; not run here): with replies 5 to 90 ms late, 126 of 329 were lost, and every one came when it was asked
+for again. A program that does not ask again stops at the first.
+
+On the unit (2026-12-23) the link went quiet and the cable out and in brought it back, again and again: rows
+two to five fit that; the lock and a card that never answers do not. Whether it was any of them is **not known**, nor
+what would cause one (the emulator puts each in by hand): if it was one, STATUS after the next stop can tell which (its counts are kept while the cable is out).
+
+### The bytes, for a program on the computer
+
+A request is one SysEx: `F0 00 20 3C 7D 01`, the packed body, `F7`. The body, before packing: the sequence
+number (2 bytes, high first, the program's choice), the command (1 byte), its payload. The reply is framed
+alike: the same sequence number, the command + 0x80, a status (0: done), its payload. **Packing**: each group of
+up to seven bytes is sent as one byte holding their top bits (bit 6 the first byte's, bit 5 the second's, ..)
+and then the seven bytes with the top bit cleared.
+
+- Commands 1 to 10, 24, 27 to 29, 36 and 40 write their numbers **high byte first**; the library's (16 to 23, 26,
+  30 to 35, 38 and up, not 40) **low byte first**.
+- **No answer is normal** (a cable, a busy computer): ask again, with a new sequence number, after about
+  500 ms. Every request that only reads can be repeated freely. Match a reply by its sequence number and
+  command; drop one that matches nothing. A reading request's reply may overtake or follow a writing one's: wait for a
+  write's reply before asking what it changed.
+- Keep at most 16 requests outstanding (28 wait at the instrument; one more is dropped and counted). One to four is
+  plenty.
+- An instrument that does not know a command answers with status 2. HELLO (1) says which link it has: its payload
+  begins with the link's number, 2 bytes, high first.
+
+**STATUS (3)**, no payload -> 25 numbers of 4 bytes (the first seven are older builds' whole answer: read by
+the length that came):
+
+| at | what |
+|---|---|
+| 0..27 | the pool's bytes, the load's state, bytes loaded, chunks sent again, the fast link on, frames, the RAM check |
+| 28 | requests received since power-on |
+| 32 | replies handed to the USB sender |
+| 36 | replies dropped after 250 ms, of which: |
+| 40 | .. the computer was not taking packets |
+| 44 | .. the sender was busy |
+| 48 | requests or replies dropped because 28 (32) were waiting |
+| 52 | the longest wait to send, ms |
+| 56 | the most waiting at once |
+| 60 | stock's `0x4058e220`: 1 while the computer takes packets |
+| 64 | stock's `0x4058e224`: bytes queued to the computer |
+| 68 | stock's `0x4058e22c`: the receiver's 32 buffers, a bit each in use |
+| 72 | stock's `0x4058e234`: receive transfers armed (2) |
+| 76, 80 | the most seen of `0x4058e224`; the most buffers seen in use |
+| 84 | times `0x4058e220` was seen to fall |
+| 88, 92, 96 | mended: no receive buffer left; a receive transfer never started; bytes counted with none queued |
+
+**ENTRY (39)**, the entry's number (2 bytes, low first) -> its 64 bytes: first sector 4, frames 4, rate 4 (a float:
+1.0 is 48 kHz), format 1 (0: 32-bit words, else 16-bit), folder 1, flags 2, the adler-32 of its frames 4, sectors 4,
+the name 36, a check 4. **READ (38)**, the entry (2, low first), an offset in bytes (4, low first) -> up to 128
+bytes of its frames from there, fewer at a sector's end (512) and at the sample's: ask next from offset + what
+came. Status 1: no such sample or offset, or a send is going in; 3: the card did not read. There is no larger READ:
+the reply is as long as the instrument's buffers allow.
+
+### RENAME (link 14, v0.62)
+
+HELLO's link number is **14** from here on; nothing before it changed. An older build answers both with status 2.
+
+| | payload, after the command byte | reply |
+|---|---|---|
+| **41 (0x29) RENAME a sample** | the entry's number, 2 bytes, low first; the name, 1 to 35 bytes, no terminator | the status, no payload |
+| **42 (0x2A) RENAME a folder** | the folder's number, 1 byte; the name, 1 to 31 bytes (30 for a folder inside a folder), no terminator | the status, no payload |
+
+Status: **0** done (the name it already has: 0, nothing written); **1** no such entry or folder, or no library;
+**3** the +Drive refused the write, the old name kept; **4** the name is taken in the same folder (letters compared
+exactly, capitals apart); **5** INCOMING (0) or RECORDED (1); **6** the name is empty, too long, begins with a space,
+has a byte outside 0x20..0x7E, or, for a folder, has a `/`.
+
+LIST (21) shows a name's first 24 letters, the names' ends (34) the rest: a program that shows 24 should send 24
+at most. Only the name and the entry's check change, in the one sector that holds them, written as MOVE (32) and MOVE FOLDER
+(33) write theirs: a power cut leaves the old name or the new. Slots already loaded in a project keep their own
+names; as LOAD TO PROJECT knows a sample again by its name too, a renamed one loads as a second copy.
+
+An example, before packing: `00 05 29 03 00 4B 49 43 4B` renames entry 3 to KICK, sequence number 5. Whole:
+`F0 00 20 3C 7D 01 00 00 05 29 03 00 4B 49 00 43 4B F7`; the reply's body unpacked: `00 05 A9 00`.

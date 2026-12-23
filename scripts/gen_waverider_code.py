@@ -57,6 +57,8 @@ def main() -> int:
     import os
     if os.environ.get("DNFW_SMP_STORE_TEST"):
         raise SystemExit("DNFW_SMP_STORE_TEST is for emulator builds only; unset it to write the spec")
+    if os.environ.get("DNFW_SMP_EX_TASK"):
+        raise SystemExit("DNFW_SMP_EX_TASK is for emulator builds only; unset it to write the spec")
     stock = load(read_image(STOCK)).container.find(3).unpack()
     if not cpage.available():
         raise SystemExit("no m68k GCC found (m68k-linux-gnu-gcc; WSL is fine)")

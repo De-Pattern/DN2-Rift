@@ -494,6 +494,99 @@ def run(cx):
     notes["v079"] = {**mv, "st": [st2, st3, st4, st4b, st5, st6, st7, st8, st9, st10, st11]}
     io.pop("log", None)
 
+    # v0.62 (link 14): RENAME a sample (41) and a folder (42)
+    disk.clear()
+    disk.update(final)
+    boot()
+    INDEX_ALL = [LIB_INDEX + s_ for s_ in range(256)] + [LIB_FOLD + s_ for s_ in range(4)]
+
+    def on_disk():
+        return b"".join(disk.get(s_, bytes(512)) for s_ in INDEX_ALL)
+
+    def rn(cmd, payload, name):
+        """-> (status, the sectors written, the index's and folders' bytes that changed)"""
+        was, others = on_disk(), {k: v for k, v in disk.items() if k not in INDEX_ALL}
+        io["log"] = []
+        st_, _r = sx(cmd, payload + name)
+        now = on_disk()
+        same = {k: v for k, v in disk.items() if k not in INDEX_ALL} == others
+        return st_, [s_ for s_, _d in io["log"]], [k for k in range(len(was)) if was[k] != now[k]], same
+
+    def ent(k):
+        return on_disk()[64 * k:64 * k + 64]
+    rows = listing(64)
+    kk = {n: k for k, n, _f, _fr in rows}
+    ka, kb = kk["OLD KICK"], kk["OLD LEAD"]
+    e0 = ent(ka)
+    st1, w1, ch1, sm1 = rn(41, struct.pack("<H", ka), b"KICK, NEW NAME 24 LETTERS+ENDS")
+    e1 = ent(ka)
+    st34, r34 = sx(34, struct.pack("<H", ka))
+    facts["v0.62: RENAME a sample: done, its index sector the one written; its name and check changed and nothing else"] = (
+        st1 == 0 and w1 == [LIB_INDEX + ka // 8] and sm1 and bool(ch1)
+        and all(64 * ka + 24 <= x < 64 * ka + 64 for x in ch1) and e1[:24] == e0[:24]
+        and e1[24:60] == b"KICK, NEW NAME 24 LETTERS+ENDS".ljust(36, b"\0")
+        and struct.unpack("<I", e1[60:])[0] == adler(e1[:60]) ^ 0x4C494245)
+    facts["v0.62: LIST and the names' ends (34) give the new name; a reboot keeps it"] = (
+        any(r[0] == ka and r[1] == "KICK, NEW NAME 24 LETTERS+ENDS"[:24] for r in listing(64))
+        and st34 == 0 and r34[6:18].split(b"\0")[0] == b"S+ENDS" and boot()
+        and any(r[0] == ka and r[1] == "KICK, NEW NAME 24 LETTERS+ENDS"[:24] for r in listing(64)))
+    # the same folder, the same name: refused; another folder: taken
+    sx(32, struct.pack("<HB", kb, e1[13]))
+    st2, w2, ch2, _s = rn(41, struct.pack("<H", kb), b"KICK, NEW NAME 24 LETTERS+ENDS")
+    st2b, w2b, _c, _s = rn(41, struct.pack("<H", ka), b"KICK, NEW NAME 24 LETTERS+ENDS")
+    st2c, w2c, _c, _s = rn(41, struct.pack("<H", kb), b"KICK, NEW NAME 24 LETTERS+END")
+    k3 = kk["SNARE"]
+    st2d, w2d, _c, _s = rn(41, struct.pack("<H", k3), b"KICK, NEW NAME 24 LETTERS+ENDS")
+    facts["v0.62: RENAME to a name taken in the same folder: status 4, nothing written; its own name: 0, nothing written; "
+          "one letter shorter, or in another folder: done"] = (
+        st2 == 4 and not w2 and not ch2 and st2b == 0 and not w2b and st2c == 0 and len(w2c) == 1
+        and ent(k3)[13] != e1[13] and st2d == 0 and len(w2d) == 1)
+    badn = [rn(41, struct.pack("<H", ka), x) for x in (b"", b" X", b"A\x1fB", b"A\x80", b"N" * 36)]
+    badk = [rn(41, struct.pack("<H", x), b"NAME") for x in (100, 2048, 16383, 16384, 0xFFFF)]
+    facts["v0.62: RENAME a sample refused, nothing written: no such entry (1); an empty, too long or unprintable name (6)"] = (
+        [x[0] for x in badk] == [1] * 5 and [x[0] for x in badn] == [6] * 5 and not any(x[1] or x[2] for x in badk + badn))
+    st35, w35, _c, _s = rn(41, struct.pack("<H", ka), b"N" * 35)
+    facts["v0.62: 35 letters fit"] = st35 == 0 and ent(ka)[24:60] == b"N" * 35 + b"\0"
+    _d, par = tree()
+    nm = names()
+    before = on_disk()
+    st3, w3, ch3, sm3 = rn(42, bytes([kicks]), b"KICKS OF 24 LETTERS+ENDS")
+    fo = 256 * 512 + 32 * kicks
+    rec = on_disk()[fo:fo + 32]
+    _d, par3 = tree()
+    facts["v0.62: RENAME a folder inside a folder: done, one sector; its name changed, its parent, its own folders and all else kept"] = (
+        st3 == 0 and w3 == [LIB_FOLD + kicks // 16] and sm3 and bool(ch3) and all(fo <= x < fo + 31 for x in ch3)
+        and rec[:31].rstrip(b"\0") == b"KICKS OF 24 LETTERS+ENDS" and rec[31] == before[fo + 31] and rec[31] & 0x80
+        and par3 == par and names()[kicks] == "KICKS OF 24 LETTERS+ENDS")
+    sib, _ = folder_in(tsp, "SIBLING")
+    st4, w4, _c, _s = rn(42, bytes([sib]), b"KICKS OF 24 LETTERS+ENDS")
+    st4b, w4b, _c, _s = rn(42, bytes([kicks]), b"KICKS OF 24 LETTERS+ENDS")
+    st4c, w4c, _c, _s = rn(42, bytes([sib]), b"DRUMS")
+    facts["v0.62: RENAME a folder to a name taken beside it: 4, nothing written; its own: 0, nothing written; a name used at "
+          "another level: done"] = st4 == 4 and not w4 and st4b == 0 and not w4b and st4c == 0 and len(w4c) == 1
+    st4d, w4d, _c, _s = rn(42, bytes([sib]), b"Q")
+    facts["v0.62: a folder's name of one letter"] = st4d == 0 and len(w4d) == 1 and names()[sib] == "Q"
+    prot = [rn(42, bytes([x]), b"MINE") for x in (0, 1)]
+    badf = [rn(42, bytes([x]), b"MINE") for x in (120, 127, 128, 255)]
+    badn = [rn(42, bytes([sib]), x) for x in (b"", b"A/B", b" A", b"N" * 31)]
+    facts["v0.62: RENAME a folder refused, nothing written: INCOMING and RECORDED (5), no such folder (1), a bad name (6)"] = (
+        [x[0] for x in prot] == [5, 5] and [x[0] for x in badf] == [1] * 4 and [x[0] for x in badn] == [6] * 4
+        and not any(x[1] or x[2] for x in prot + badf + badn))
+    # the +Drive refuses the write: status 3 and the old names in RAM too
+    rows0, nm0 = listing(64), names()
+    io["refuse_w"] = {LIB_INDEX + ka // 8, LIB_FOLD + sib // 16}
+    st5, _w, ch5, _s = rn(41, struct.pack("<H", ka), b"NOT THIS")
+    st6, _w, ch6, _s = rn(42, bytes([sib]), b"NOR THIS")
+    io["refuse_w"] = set()
+    facts["v0.62: RENAME whose write the +Drive refuses: status 3, the old names kept in RAM and on the +Drive"] = (
+        st5 == 3 and st6 == 3 and not ch5 and not ch6 and listing(64) == rows0 and names() == nm0)
+    ok_rn = boot()
+    _d, par1 = tree()
+    facts["v0.62: after the renames, read back as at power-on: the same names, a sound tree"] = (
+        ok_rn and listing(64) == rows0 and names() == nm0 and sound(par1, nm0))
+    notes["v062"] = [st1, w1, st2, st2b, st2c, st2d, st35, st3, w3, st4, st4b, st4c, st5, st6]
+    io.pop("log", None)
+
     X_AT, X_N = 0x6F0000, 1792
     disk.clear()
     disk.update(final)
