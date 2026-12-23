@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T18:51:15+00:00",
+ "updated": "2026-12-23T18:53:30+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t13, source 52fb739).",
  "gates": [
   {
@@ -15,7 +15,7 @@
     "boot from reset: booted and drew its UI, no fault",
     "boot from reset, the mod's RAM full of garbage: booted and drew its UI, no fault, with the mod's RAM (0"
    ],
-   "log_written": "13:50"
+   "log_written": "13:52"
   }
  ]
 }
