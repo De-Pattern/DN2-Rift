@@ -517,3 +517,17 @@ read it: the lines stay, the next strike resets `lap`.
 | F116 at `7fe4d8fe`: 0 of 864 cells step | noted: closed | a loud note's gain stays down for about 150 ms instead of 30: kept, no click is worth it; the demos were rendered again |
 | slim STRATA on `wip/t12` | noted: nothing against it | its floors stand (34,000 / 58,900) |
 | "Undecided: F117" | decided before the report was read: **taken** | `8c2b6dae`, on wip/t12 |
+
+## Report 64 (the smaller reserve; read 2026-12-23)
+
+`HARD_MARGIN = 5` (HARD's reserve P/32, 20,833 cycles, not P/16) goes into the build after 0.62-t13 with the auditor's three findings fixed first:
+
+| item | decision | where |
+|---|---|---|
+| F119: GUARD OFF can leave out a voice SAFE plays | **taken**, trial BB | `guard.OFF_NEVER_STRICTER` |
+| F120: a voice whose cost rose is let in and cut on every block, a buzz | **taken**, trial BC, every machine but JUNCTION (its kept cost stays) | `guard.DEAD_RAN_EVERY` |
+| F121: a click where the block after a cut one begins | **taken**: the next block fades in, and the cut is stamped at `gafter`; not SILT's and JUNCTION's | `guard.CUT_FADES` |
+| the auditor's scenes for the three (kills after the heavy panel; the CYMBAL 2 ramp row on OFF; no step after a cut) | **taken, not written yet** | runner steps, before the rc |
+
+Measured so far (500 of 1,000 blocks, before the engines' savings): lost 2 of 24 on 8 tracks and 7 of 36 on 12 (`wip/gap`: 6 and 13), and no block past the line but the
+first after a boot, which every build has.
