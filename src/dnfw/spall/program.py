@@ -31,6 +31,7 @@ F = np.float32
 TYPE = 26
 NK = 16
 MAGIC = 0x53504C21                     # 'SPL!'
+from ..perc import guard as G_   # noqa: E402
 assert BLOCK == LV.BLOCK
 CTRL = LV.CONTROLS
 
@@ -103,7 +104,7 @@ def t60(t) -> E:
 
 _SRC = pathlib.Path(__file__).read_text(encoding="utf-8")
 WORDS = tuple(sorted(set(re.findall(r'\bc\("([A-Za-z_0-9]+)"\)', _SRC))
-                     | {"trig", "nn", "vv", "k146", "cnt0", "cnt1", "krp", "kep", "vba", "outp", "ty", "alg", "oi",
+                     | {"trig", "nn", "vv", "k146", "cnt0", "cnt1", "krp", "kep", "vba", "outp", "dead", "ty", "alg", "oi",
                         "o1"}))
 ARRAYS = {"eff": NK, "inc": 6}
 
@@ -445,7 +446,7 @@ class SG(OP.OG):
         p.seti(1, 12)
         p.ldi(0, 0, 1)
         p.st(C["outp"], 0)
-        p.loop(C["cnt0"], BLOCK, lambda: self.rt("sp_tick", self.tick))
+        G_.timed_loop(p, C["cnt0"], C["outp"], C["dead"], BLOCK, lambda: self.rt("sp_tick", self.tick))
 
     def tick(self) -> None:
         p, C, L = self.p, self.L.C, self.L

@@ -1622,6 +1622,69 @@ def count_kill(p) -> None:
     p.iop(13, 12, "+", 13)
     p.st(KILLS, 13)
 
+# the owner's two-day order, item 2 (2026-12-23): CONTOUR, SPALL and ORGAN check the frame's deadline too, as the other
+# machines do, so none of them can run past HARD by more than a few samples whatever its cost was expected to be. Emit
+# only (the model's clock never moves). False: they are held only by the walk's expectation, as before
+DL_ALL = True
+
+
+def deadline_word(p, dead: int) -> None:
+    """the clock against max(HARD, LIMIT); past it the word DEAD = 1 and the kill counted, once. One leaf for the whole
+    program. Emit only. Clobbers R0, R8..R13, I12"""
+    def check():
+        p.e("R8 = EMUCLK;", "the deadline")
+        p.ld(9, MARK0)
+        p.e("R8 = R8 - R9;")
+        p.ld(10, HARD)
+        p.ld(11, LIMIT)
+        p.iop(10, 10, "MAX", 11)
+        p.iconst(0, 0)
+        p.if_(8, "GT", 10, lambda: p.iconst(0, 1), kind="i")
+    p.call("dlw", check)
+    p.ifz(0, "NE", lambda: (p.st(dead, 0), count_kill(p)))
+
+
+def timed_loop(p, cnt: int, outp: int, dead: int, n: int, sample, every: int = 4, prev=None) -> None:
+    """p.loop(CNT, N, SAMPLE), its output through the pointer word OUTP. With DL_ALL (emit only) the deadline every EVERY
+    samples but the first (DEAD cleared here; with PREV the caller cleared it and may have set it already): past it the block's
+    remaining samples are the last one written, halved each time, and SAMPLE is not run. PREV(): R0 = the last sample of
+    the block before, for a voice met before its first sample here"""
+    if not DL_ALL or p.run:
+        p.loop(cnt, n, sample)
+        return
+    assert every & (every - 1) == 0
+    if prev is None:
+        p.iconst(0, 0)
+        p.st(dead, 0)
+
+    def fade():
+        p.ld(12, outp)
+        p.seti(4, 12)
+        p.ldi(0, -1, 4)
+        if prev is not None:
+            p.ld(1, cnt)
+            p.iconst(13, n)
+            p.if_(1, "EQ", 13, prev, kind="i")
+        p.fconst(1, 0.5)
+        p.fop(0, 0, "*", 1)
+        p.sti(0, 4, 0)
+        p.iconst(13, 4)
+        p.iop(12, 12, "+", 13)
+        p.st(outp, 12)
+
+    def one():
+        def due():
+            p.ld(0, cnt)
+            p.iconst(1, every - 1)
+            p.iop(1, 0, "AND", 1)
+            p.ifz(1, "EQ", lambda: (p.iconst(1, n), p.if_(0, "NE", 1, lambda: deadline_word(p, dead), kind="i")))
+        p.ld(0, dead)
+        p.ifz(0, "EQ", due)
+        p.ld(0, dead)
+        p.ifz(0, "EQ", sample, fade)
+    p.loop(cnt, n, one)
+
+
 KEPT_CLEARS = True               # v0.59 (the auditor's F53): a kept SILT strike's cost word cleared (kept_floor)
 
 

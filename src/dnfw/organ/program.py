@@ -37,6 +37,7 @@ from . import live as LV
 F = np.float32
 TYPE = 19
 NK = len(LV.CONTROLS)
+from ..perc import guard as G_   # noqa: E402
 assert NK == 32 and BLOCK == LV.SUB
 
 # -- the voice's words (in the slot's FASCIA state: the life words are FASCIA's first three) -----
@@ -55,7 +56,7 @@ CORE_REG = True
 MAGIC = LV.MAGIC
 
 # -- the block's words (FASCIA's transient arrays) -------------------------------------------
-WORDS = ("k146", "trig", "nn", "stop", "nr", "bad", "cnt0", "cnt1", "ybp", "outp",
+WORDS = ("k146", "trig", "nn", "stop", "nr", "bad", "cnt0", "cnt1", "ybp", "outp", "dead",
          *[f"q{j}" for j in range(NK)], *[f"e{j}" for j in range(NK)],
          "speech", "chiffk", "air", "windk", "trem", "trem_hz", "celeste", "tot", "onset", "tr", "wob",
          "lv", "age", "g", "cents", "fr", "room", "sh", "lvl", "inc", "lo", "ons", "ka", "tmp0", "tmp1",
@@ -631,7 +632,7 @@ class OG(Gen):
         # the ranks, in order: their coefficients, and each one sounding summed into yb at once
         # (live: every coefficient first, then the ranks in the same order: the same sums)
         for kk in range(8):
-            self.rank_call(kk)
+            self.rank_timed(kk)
         # the level
         def big():
             self.set(c("tot"), (k(0.55) * recip(sqrtf(c("tot")))))
@@ -707,7 +708,11 @@ class OG(Gen):
             p.ld(1, C["fade"])
             p.ifz(1, "NE", ramp)
             self.bound_out()
-        self.p.loop(C["cnt0"], BLOCK, sample)
+        G_.timed_loop(p, C["cnt0"], C["outp"], C["dead"], BLOCK, sample, prev=lambda: self.ld(0, V("lfpad")))
+        p.ld(12, C["outp"])                    # the block's last sample kept, for a block the deadline meets before its first
+        p.seti(4, 12)
+        p.ldi(0, -1, 4)
+        self.st(V("lfpad"), 0)
         self._render_end(dt)
 
     def core_words(self) -> None:
@@ -1209,6 +1214,22 @@ class OG(Gen):
                      lambda: self.set(c("cc"), k(1e-7)))
         self.cmp(c("tmp1"), "LT", k(1e-7), small)
         self.set(c(dst), sinf(c(src)) * recip(c("cc")))
+
+    def rank_timed(self, kk: int) -> None:
+        """rank_call(kk) unless the deadline has passed (guard.DL_ALL, emit only): the ranks not run are never heard, as the
+        samples' loop then fades from its first sample on"""
+        p, C = self.p, self.L.C
+        if not G_.DL_ALL or p.run:
+            self.rank_call(kk)
+            return
+        if kk == 0:
+            p.iconst(0, 0)
+            p.st(C["dead"], 0)
+        else:
+            p.ld(0, C["dead"])
+            p.ifz(0, "EQ", lambda: G_.deadline_word(p, C["dead"]))
+        p.ld(0, C["dead"])
+        p.ifz(0, "EQ", lambda: self.rank_call(kk))
 
     def rank_call(self, kk: int) -> None:
         """rank KK: its level, its constants and I0 = the voice + KK words, then the routine"""

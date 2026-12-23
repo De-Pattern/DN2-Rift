@@ -11025,13 +11025,24 @@ def step_rprof(init, sound, machines) -> dict:
     counts, undo = _count_memory()
     counts["nohook"] = counts["nohook"] or bool(os.environ.get("RPROF_NOHOOK"))    # v0.40 (QA): the runner's hooks' reads left out
 
+    # 2026-12-23 (the owner's two-day order, item 2): RPROF_GAPS: the unit cycles (x 1.28) from each read of the clock in the walk
+    # to the next, and from the last to the walk's end: what a voice can still run after a check it passed
+    gaps_on, greads = bool(os.environ.get("RPROF_GAPS")), []
+
+    def gmark(nm):
+        return lambda r: greads[-1].append((nm, 1.28 * (getattr(r, "steps_n", 0) + 0.95 * (4 * counts["L2"] + 10 * counts["DDR"]))))
+    ghooks = {} if not gaps_on else {dsp.FSC_SW: gmark("walk"), dsp.PING_SW: gmark("end"),
+                                     **{a_: gmark(hex(a_)) for a_ in _after_emuclk("fascia")}}
+
     def rows(fb, n):
         st, out = init, []
         for b in range(n):
             for k in ("L1", "L2", "DDR"):
                 counts[k] = 0
             counts["on"] = True
-            rr = run_blocks(st, lambda _b, b=b: fb(b), 1)
+            if gaps_on:
+                greads.append([])
+            rr = run_blocks(st, lambda _b, b=b: fb(b), 1, **({"extra_hooks": ghooks} if gaps_on else {}))
             counts["on"] = False
             if not rr["ok"]:
                 return None
@@ -11205,7 +11216,17 @@ def step_rprof(init, sound, machines) -> dict:
             print(f"    rprof {name} no note: first {[round(x - base) for x in r_idle[:3]]}, last {[round(x - idle[min(k, 59)]) for k, x in list(enumerate(r_idle))[-3:]]} (against the idle frame's same block)", flush=True)
             pi = parts[-1]
             print(f"    rprof {name} no note parts less idle (instructions, L2, DDR): {tuple(x - y for x, y in zip(pi, ibase))}", flush=True)
+            greads.clear()
             r = rows(lambda b: fb((0,) if b == 1 else ()), 40)
+            if gaps_on and r:
+                for what, bl in (("strike", greads[1:2]), ("after", greads[2:])):
+                    g_ = {}
+                    for rd in bl:
+                        w_ = next((k for k, x in enumerate(rd) if x[0] == "walk"), 0)
+                        for (a_, x_), (b_, y_) in zip(rd[w_:], rd[w_ + 1:]):
+                            g_[(a_, b_)] = max(g_.get((a_, b_), 0), round(y_ - x_))
+                    print(f"    gaps {name} {what}: reads {max(len(x) for x in bl)}; "
+                          f"{sorted(((v, k) for k, v in g_.items()), reverse=True)[:5]}", flush=True)
             if os.environ.get("RPROF_HIST"):          # RIFT v0.30: where the ringing block's instructions go
                 hs = []
                 ms = []

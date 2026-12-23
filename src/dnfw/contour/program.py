@@ -32,6 +32,7 @@ F = np.float32
 TYPE = 25
 NK = 16
 MAGIC = 0x43545221                     # 'CTR!'
+from ..perc import guard as G_   # noqa: E402
 assert BLOCK == LV.BLOCK
 CTRL = LV.CONTROLS
 
@@ -81,7 +82,7 @@ def k(x) -> Kc:
 
 _SRC = pathlib.Path(__file__).read_text(encoding="utf-8")
 WORDS = tuple(sorted(set(re.findall(r'\bc\("([A-Za-z_0-9]+)"\)', _SRC))
-                     | {"trig", "nn", "vv", "k146", "cnt0", "cnt1", "krp", "kep", "vba", "outp", "s0", "s1", "nsi", "hi", "wa"}))
+                     | {"trig", "nn", "vv", "k146", "cnt0", "cnt1", "krp", "kep", "vba", "outp", "dead", "s0", "s1", "nsi", "hi", "wa"}))
 ARRAYS = {"eff": NK}
 
 
@@ -580,12 +581,15 @@ class CG(OP.OG):
                 if p.r[0] == 0:
                     break
 
+        def timed(body):
+            G_.timed_loop(p, C["cnt0"], C["outp"], C["dead"], BLOCK, body)
+
         def many():
-            p.loop(C["cnt0"], BLOCK, lambda: (subs(), tail()))
+            timed(lambda: (subs(), tail()))
         if LV.CENTRED:
-            p.loop(C["cnt0"], BLOCK, one)
+            timed(one)
         else:
-            self.cmp(c("nsub"), "GT", k(1.5), many, lambda: p.loop(C["cnt0"], BLOCK, one))
+            self.cmp(c("nsub"), "GT", k(1.5), many, lambda: timed(one))
 
 
 def voice(p, L: Layout, t: int | None = None) -> CG:
