@@ -194,8 +194,16 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
     def long(name):
         return struct.unpack(">I", machine.read(syms[name], 4))[0]
 
+    # v0.62: the link answers in its own task (link.c, smp_rx): here its queue is emptied by hand after each
+    # request, the task never made, and a reply is read where that task sends it
+    link_sender = syms.get("smp_ex_send", SYSEX_SENDER)
+
     def call(name, *args):
-        return guest_call(syms[name], *args, limit=50_000_000)
+        if name != "smp_rx" or "smp_ex_run" not in syms:
+            return guest_call(syms[name], *args, limit=50_000_000)
+        machine.write(syms["smp_ex_up"], struct.pack(">I", 1))
+        guest_call(syms[name], *args, limit=50_000_000)
+        return guest_call(syms["smp_ex_run"], limit=50_000_000)
 
     def returned_d0():
         return guest_call.returned["d0"]
@@ -776,7 +784,7 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             sp = uc.reg_read(K.UC_M68K_REG_A7)
             b_, n_, _ab, _port = struct.unpack(">4I", bytes(uc.mem_read(sp + 4, 16)))
             replies.append(bytes(uc.mem_read(b_, n_)))
-        hs = uc.hook_add(UC_HOOK_CODE, at_sender, begin=SYSEX_SENDER, end=SYSEX_SENDER)
+        hs = uc.hook_add(UC_HOOK_CODE, at_sender, begin=link_sender, end=link_sender)
 
         def sx(cmd, payload=b""):
             msg = bytes([0xF0, 0, 0x20, 0x3C, 0x7D, 1]) + pack7(struct.pack(">HB", 7, cmd) + payload) + b"\xF7"
@@ -974,7 +982,7 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             sp = uc.reg_read(K.UC_M68K_REG_A7)
             b, n, _ab, _port = struct.unpack(">4I", bytes(uc.mem_read(sp + 4, 16)))
             replies.append(bytes(uc.mem_read(b, n)))
-        hs = uc.hook_add(UC_HOOK_CODE, at_sender, begin=SYSEX_SENDER, end=SYSEX_SENDER)
+        hs = uc.hook_add(UC_HOOK_CODE, at_sender, begin=link_sender, end=link_sender)
 
         def sx(cmd, payload=b""):
             msg = bytes([0xF0, 0, 0x20, 0x3C, 0x7D, 1]) + pack7(struct.pack(">HB", 7, cmd) + payload) + b"\xF7"
@@ -1234,7 +1242,7 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             sp = uc.reg_read(K.UC_M68K_REG_A7)
             b, n, _ab, _port = struct.unpack(">4I", bytes(uc.mem_read(sp + 4, 16)))
             replies.append(bytes(uc.mem_read(b, n)))
-        hs = uc.hook_add(UC_HOOK_CODE, at_sender, begin=SYSEX_SENDER, end=SYSEX_SENDER)
+        hs = uc.hook_add(UC_HOOK_CODE, at_sender, begin=link_sender, end=link_sender)
 
         def sx(cmd, payload=b""):
             msg = bytes([0xF0, 0, 0x20, 0x3C, 0x7D, 1]) + pack7(struct.pack(">HB", 7, cmd) + payload) + b"\xF7"
@@ -1473,7 +1481,7 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
         res = emu_lib_nest.run({"machine": machine, "call": call, "long": long, "period": period,
                                 "disk": disk, "io": io, "syms": syms, "uc": uc, "K": K,
                                 "pack7": pack7, "unpack7": unpack7, "UC_HOOK_CODE": UC_HOOK_CODE,
-                                "sender": SYSEX_SENDER, "scratch": SENTINEL + 0x1000})
+                                "sender": link_sender, "scratch": SENTINEL + 0x1000})
         disk.clear()
         out.update(res)
         out["ok"] = bool(res["ok"]) and not route.get("changed")
@@ -1595,7 +1603,7 @@ def link16(machine, uc, K, guest_call, syms, scenario, SL, SM, WD):
             sp = uc.reg_read(K.UC_M68K_REG_A7)
             b_, n_, _ab, _port = struct.unpack(">4I", bytes(uc.mem_read(sp + 4, 16)))
             replies.append(bytes(uc.mem_read(b_, n_)))
-        hs = uc.hook_add(UC_HOOK_CODE, at_sender, begin=SYSEX_SENDER, end=SYSEX_SENDER)
+        hs = uc.hook_add(UC_HOOK_CODE, at_sender, begin=link_sender, end=link_sender)
 
         def sx(cmd, payload=b""):
             msg = bytes([0xF0, 0, 0x20, 0x3C, 0x7D, 1]) + pack7(struct.pack(">HB", 7, cmd) + payload) + b"\xF7"
@@ -2435,11 +2443,19 @@ def main() -> int:
                 sp = uc.reg_read(K.UC_M68K_REG_A7)
                 b, n, _ab, port = struct.unpack(">4I", bytes(uc.mem_read(sp + 4, 16)))
                 sent.append((bytes(uc.mem_read(b, n)).hex() if 0 < n < 4096 else "", port))
-            hs = uc.hook_add(UC_HOOK_CODE, at_sender, begin=SYSEX_SENDER, end=SYSEX_SENDER)
+            lay = json.loads((HERE.parent / "src/dnfw/mods/waverider_code.json").read_text())["layout"]
+            ex = {k: int(lay[k], 16) if isinstance(lay[k], str) else lay[k]      # v0.62: as link16's call()
+                  for k in ("smp_ex_send", "smp_ex_run", "smp_ex_up") if k in lay}
+            at_ = ex.get("smp_ex_send", SYSEX_SENDER)
+            hs = uc.hook_add(UC_HOOK_CODE, at_sender, begin=at_, end=at_)
             total = 0
             for msg in msgs:
                 machine.write(buf, msg)
+                if ex:
+                    machine.write(ex["smp_ex_up"], struct.pack(">I", 1))
                 total += guest_call(SYSEX_ROUTER, buf, len(msg), 2, want_count=True)
+                if ex:
+                    total += guest_call(ex["smp_ex_run"], want_count=True)
             uc.hook_del(hs)
             (path.parent / (path.name + ".replies.json")).write_text(json.dumps(sent))
             print(f"  sysex: {len(msgs)} message(s), {len(sent)} repl(ies), {total:,} instructions")

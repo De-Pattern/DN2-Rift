@@ -59,6 +59,7 @@ LINK_ENTRIES = ["smp_rx_hook", "kb_rec_hook", "smp_hi", "smp_walk", "smp_booted"
 SLIDE_ENTRIES = ["sl_ui_table", "sl_cell", "sl_knob", "sl_screen", "sl_page_up", "sl_page_seen", "sl_pre_hook", "sl_pre", "sl_apply", "sl_smooth", "sl_build", "sl_clear", "sl_load", "sl_save",
                  "sl_lock_get", "sl_lock_set", "sl_v", "sl_cap", "sl_started", "sl_nxt_last", "sl_ticks"]
 LINK_ENTRIES = LINK_ENTRIES + SLIDE_ENTRIES
+LINK_ENTRIES = LINK_ENTRIES + ["smp_ex_send", "smp_ex_run", "smp_ex_up", "smp_ex_c", "smp_ex_watch", "smp_lib_boot"]   # v0.62: the link's own task (link.c smp_rx)
 # RIFT v0.44: ROUTE AUDIO TO (route.c, route_hooks.S; kittito's, renamed ro_*): the hooks and the state the checks read
 ROUTE_ENTRIES = ["ro_menu_first", "ro_ctor", "ro_draw", "ro_key", "ro_leds", "ro_leds_thunk", "ro_name_fn", "ro_open",
                  "ro_menu_add", "ro_mask", "ro_words", "ro_cur", "ro_gen", "ro_view", "ro_held", "ro_refused",
@@ -111,6 +112,8 @@ def compile_page(header: str, *, base: int) -> tuple[bytes, dict[str, int], int]
                      "BUF_N", "BUF_HALVES", "BUF_ENTRY", "BUF_DIR", "BUF_SLOT0", "BOUNCE_TYPE"):   # v0.44 BOUNCE
             defines[name] = int(getattr(SM, name))
         import os
+        if os.environ.get("DNFW_SMP_EX_TASK"):      # an emulator-only build: 0, the link as before v0.62 (emu_export_soak.py)
+            defines["SMP_EX_TASK"] = int(os.environ["DNFW_SMP_EX_TASK"])
         if os.environ.get("DNFW_SMP_STORE_TEST"):
             # an emulator-only build: the +Drive region inside the emulator's 15 MB device
             # (never shipped: scripts/gen_waverider_code.py refuses to write it)

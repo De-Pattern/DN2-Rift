@@ -33,7 +33,9 @@
  *   1 HELLO   -> u16 proto (3), u32 image bytes the +Drive can hold, u32 pool's DSP address
  *   2 WRITE   u32 offset, data -> into the image being sent (after BEGIN, in order)
  *   3 STATUS  -> u32 image bytes, u32 load state, u32 bytes loaded, u32 chunks retried,
- *                u32 fast link (1 on, 0 set aside), u32 frames
+ *                u32 fast link (1 on, 0 set aside), u32 frames, u32 the RAM check; v0.62: then the
+ *                link's own counters, 18 x u32 (ex_status, below), so a page can say where an
+ *                answer was lost
  *   4 CLEAR   -> nothing (kept for the old tool)
  *   5 SAVE    -> nothing to do: the image is the +Drive's (u32 its bytes)
  *   6 LOAD    -> load the +Drive's image into the DSP again
@@ -655,7 +657,7 @@ static int image_read(u32 off, u32 bytes, void *buf)              /* OFF, BYTES:
 
 static void span_drop(u32 lo, u32 hi);
 extern int smp_er_lock;                         /* v0.39: ERASE MOD DATA under way or done (erase.c) */
-static u32 pk_at __attribute__((section(".data"))) = 0xFFFFFFFFu;   /* PEEK's kept sector (cmd 36); forgotten on */
+static volatile u32 pk_at __attribute__((section(".data"))) = 0xFFFFFFFFu;   /* PEEK's kept sector (cmd 36); forgotten on */
 static int image_write(u32 off, u32 bytes, const void *buf)            /* every image or header write (REVIEW-v0.59 K-C1) */
 {
     pk_at = 0xFFFFFFFFu;
@@ -3288,6 +3290,8 @@ void smp_boot(void)
             smp_load();
     }
     extern void smp_pl_poll(void);
+    void smp_ex_watch(void);
+    smp_ex_watch();                                     /* v0.62: stock's USB MIDI, watched (smp_rx) */
     smp_pl_poll();                                      /* v0.38: a LOAD, a NEW, a slot changed */
     {                                                   /* v0.41: a buffer take writes the recordings' area */
         extern volatile u32 rt_gen;
@@ -3483,15 +3487,83 @@ static u32 get32(const u8 *p)
 
 static const u8 sx_hdr[6] = {0xF0, 0x00, 0x20, 0x3C, 0x7D, 0x01};
 
-/* from the SysEx router (hooks.S, smp_rx_hook): MSG F0..F7, LEN bytes, from SOURCE.
- * Anything not ours, or not from USB, is left to the router as it was. */
+/* -- v0.62: the link answers outside the MIDI input task --------------------------------------
+ *
+ * Until v0.62 everything below ran in stock's MIDI input task (priority 7), inside the SysEx
+ * router: the +Drive read, the packing and SYSEX_SEND, which waits without a limit for the USB
+ * sender's lock (0x4664ade4), for room in its ring (0x400047a2, 0x40004774) and for a transfer
+ * descriptor (0x400057b8). While it waits, no MIDI is received at all, HELLO included. Stock's
+ * own handlers (0x40123712, 0x40123894) only copy the message there and hand it to a worker.
+ *
+ * Now the router's hook only copies the request, and a task of our own (ex_task) answers:
+ *   - the requests that only read (HELLO, STATUS, DIR, INFO, LIST, FOLDERS, DIAG, ENTRY, TREE, the
+ *     names' ends, PEEK, READ, the library's ENTRY, TIMING, ERASE STATUS) wholly in it, the +Drive's read
+ *     included;
+ *   - the requests that write, or start something, still act in the MIDI input task, in the order
+ *     they came, as in every build before (above the UI task, which writes the same library and
+ *     pool; in a task below it the UI could come between a write's halves). Only their finished
+ *     reply is handed over, so no request of ours sends from the MIDI input task any more.
+ *
+ * The task: priority 3, as stock's worker for the same job (0x401220..: TCB 0x445ef420), below the
+ * UI (6) and the MIDI input (7), above only the boot's leftover tasks; a 16 KB stack (stock's
+ * other card-reading tasks have 16 or 32 KB and use under 1 KB, the audio interrupt's frame
+ * included); made at the first request with stock's own TASK_CREATE. Our own task and not stock's
+ * worker: a stopped send of ours must not stop Transfer, and nothing is allocated for a request.
+ *
+ * Its send (smp_ex_send) waits for nothing without a limit: the lock is only taken when it is free
+ * (0x40001680), and the message goes in, whole, only when the ring and the descriptors have room
+ * for it, so none of stock's loops can spin. After EX_WAIT_MS it is dropped and counted; the
+ * computer asks again, which every reading request allows. */
+#ifndef SMP_EX_TASK
+#define SMP_EX_TASK 1                           /* 0: as before v0.62, all of it in the MIDI input task */
+#endif
+#ifndef SMP_EX_REPAIR
+#define SMP_EX_REPAIR SMP_EX_TASK               /* 0: smp_ex_watch only counts */
+#endif
+#define USB_MIDI_ON (*(volatile u32 *)0x446478D0u)     /* stock sends MIDI at all */
+#define USB_UP (*(volatile u32 *)0x4058E220u)          /* the host takes our packets: 0 after 50 ms without */
+#define USB_PEND (*(volatile u32 *)0x4058E224u)        /* bytes queued to the host */
+#define USB_RXBUF (*(volatile u32 *)0x4058E22Cu)       /* the receiver's 32 buffers, a bit each in use */
+#define USB_ARMED (*(volatile int *)0x4058E234u)       /* receive transfers waiting for the host (2) */
+#define USB_DTD_FREE (*(volatile u32 *)0x4058E364u)    /* free transfer descriptors, linked at + 52 */
+#define USB_RXHEAD (*(volatile u32 *)0x800000B0u)      /* endpoint 1 OUT's first queued descriptor */
+#define USB_TXHEAD (*(volatile u32 *)0x800000F0u)      /* endpoint 1 IN's */
+#define USB_EPCR1 (*(volatile u32 *)0xFC0B01C4u)       /* endpoint 1's control: 0 with no host */
+#define USB_PRIME (*(volatile u32 *)0xFC0B01B0u)
+#define USB_STAT (*(volatile u32 *)0xFC0B01B8u)
+#define USB_DONE (*(volatile u32 *)0xFC0B01BCu)
+#define DSR_COUNT (*(volatile u32 *)0x4058D13Cu)       /* received packets not yet handed on */
+
+enum { EX_ASKS, EX_OUT, EX_REFUSED, EX_DOWN, EX_BUSY, EX_FULL, EX_WAITED, EX_DEEP,
+       EX_PENDMAX, EX_BUFMAX, EX_DROPS, EX_FREED, EX_PRIMED, EX_UNPEND, EX_WORDS };
+u32 smp_ex_c[EX_WORDS] __attribute__((section(".data"))) = {0};
+
+/* STATUS's tail, 18 x u32: requests in; replies handed to stock's sender; replies dropped, of those with the
+ * host not taking packets, and with the sender busy; requests or replies the queue had no room for; the longest
+ * wait to send, ms; the most queued; stock's words 0x4058e220, 0x4058e224, 0x4058e22c, 0x4058e234 now; the most
+ * seen of 0x4058e224; the most buffers in use seen; times 0x4058e220 was seen to fall; and smp_ex_watch's
+ * three repairs. They are kept over an unplugged cable (stock clears its own then) */
+static u32 ex_status(u8 *rp, u32 r)
+{
+    u32 v[EX_WORDS + 4];
+    for (int k = 0; k < 8; k++)
+        v[k] = smp_ex_c[k];
+    v[8] = USB_UP; v[9] = USB_PEND; v[10] = USB_RXBUF; v[11] = (u32)USB_ARMED;
+    for (int k = 8; k < EX_WORDS; k++)
+        v[k + 4] = smp_ex_c[k];
+    for (int k = 0; k < EX_WORDS + 4; k++, r += 4)
+        put32(rp + r, v[k]);
+    return r;
+}
+_Static_assert(4 + 7 * 4 + 4 * (EX_WORDS + 4) <= sizeof rp, "STATUS fits rp");
+
 /* v0.61 (link 13): TIMING (cmd 40) -> u32 the packet's period, u32 now, the last idle packet's units 16..45 (u16 each),
  * each slot's largest cost / 4 since the last TIMING (u16 each; then cleared): 8 + 60 + 32 bytes; then (F68) the skip masks ORed, the largest LIMIT, the largest
  * entry, the least headroom, the largest stock tail and the packets counted since the last TIMING (6 x u16, set
  * back), and (F70) each slot's first byte of its 153-byte sound block (16 bytes): 128 bytes. Read only. Its own
  * function, reached from the dispatch's last branch: a case in the chain's jump table put a table word that decodes
  * as a 68020 scaled index (cbuild's check reads the table as code) */
-static int __attribute__((noinline)) timing_reply(int r)
+static int __attribute__((noinline)) timing_reply(u8 *rp, int r)
 {
     put32(rp + r, smp_tv_at); r += 4;
     put32(rp + r, periods); r += 4;
@@ -3521,20 +3593,10 @@ static int __attribute__((noinline)) timing_reply(int r)
     return r;
 }
 
-void smp_rx(const u8 *msg, u32 len, u32 source)
+/* one request, RQ (unpacked, N bytes), answered into RP -> the reply's length. Everything it does but the reply's
+ * sending; called in the task the request belongs to (smp_rx and ex_run, below) */
+static u32 smp_answer(const u8 *rq, u32 n, u8 *rp)
 {
-    if (source != 2 && source != 4)
-        return;
-    if (len < 10 || len > 7 + (RQ_MAX * 8) / 7)
-        return;
-    for (int k = 0; k < 6; k++)
-        if (msg[k] != sx_hdr[k])
-            return;
-    if (msg[len - 1] != 0xF7)
-        return;
-    u32 n = unpack7(msg + 6, len - 7, rq, RQ_MAX);
-    if (n < 3)
-        return;
     u8 cmd = rq[2];
     u32 r = 4;
     rp[0] = rq[0];
@@ -3542,6 +3604,9 @@ void smp_rx(const u8 *msg, u32 len, u32 source)
     rp[2] = cmd | 0x80;
     rp[3] = 0;
     if (cmd == 1) {                             /* HELLO */
+#if !SMP_EX_TASK                                /* (cbuild's check disassembles this function's jump table as code: */
+    __asm__ volatile(".rept 8\n\tnop\n\t.endr"); /* in this build two of its words read as a forbidden instruction) */
+#endif
         rp[r++] = 0; rp[r++] = PROTO;
         put32(rp + r, REC_OFFSET); r += 4;      /* the image's room for yours below the hole */
         put32(rp + r, SMP_POOL_DDR); r += 4;
@@ -3579,6 +3644,7 @@ void smp_rx(const u8 *msg, u32 len, u32 source)
         put32(rp + r, (u32)fast_on); r += 4;
         put32(rp + r, FRAMES); r += 4;
         put32(rp + r, (u32)smp_ram); r += 4;    /* v0.22 */
+        r = ex_status(rp, r);                   /* v0.62: the link's counters */
     } else if (cmd == 4 || cmd == 5) {          /* CLEAR, SAVE: nothing to do */
         put32(rp + r, smp_hi); r += 4;
     } else if (cmd == 6) {                      /* LOAD */
@@ -3714,13 +3780,13 @@ void smp_rx(const u8 *msg, u32 len, u32 source)
             for (u32 c = 0; c < 112u; c++) {
                 u32 at = (off + c) & ~511u;
                 if (at != pk_at) {
-                    if (image_read(at, 512u, pk_sec) != 0) {
+                    pk_at = at;                 /* (v0.62: named before the read: a write meanwhile, in the */
+                    if (image_read(at, 512u, pk_sec) != 0 || pk_at != at) {  /* UI task, forgets it: asked again) */
                         pk_at = 0xFFFFFFFFu;
                         rp[3] = 1;
                         r = 4;
                         break;
                     }
-                    pk_at = at;
                 }
                 rp[r++] = pk_sec[(off + c) & 511u];
             }
@@ -3733,15 +3799,259 @@ void smp_rx(const u8 *msg, u32 len, u32 source)
             rp[r++] = scan_seq >> 8; rp[r++] = scan_seq;
         }
     } else if (cmd == 40) {                     /* v0.61 (link 13): TIMING (timing_reply; out of the dispatch's jump table) */
-        r = timing_reply(r);
+        r = timing_reply(rp, r);
     } else {
         rp[3] = 2;
     }
+    return r;
+}
+
+/* RP's R bytes framed in tx -> the message's length */
+static u32 frame_reply(const u8 *rp, u32 r)
+{
     for (int k = 0; k < 6; k++)
         tx[k] = sx_hdr[k];
     u32 m = 6 + pack7(rp, r, tx + 6);
     tx[m++] = 0xF7;
-    SYSEX_SEND(tx, m, 0, PORT_USB);
+    return m;
+}
+
+#define EX_WAIT_MS 250u
+#define EX_ROOM 2048u                           /* the ring is 4,096 bytes; stock's loops wait past 3,968 */
+#define TASK_CREATE ((void (*)(void *, void (*)(void), u32, void *, u32))0x400012C8u)
+#define TASK_START ((void (*)(void *))0x40001314u)
+#define SEM_INIT ((void (*)(void *, u32))0x40001398u)
+#define SEM_WAIT ((void (*)(void *))0x4000141Au)       /* a flag: waits until posted, and clears it */
+#define SEM_POST ((void (*)(void *))0x4000155Cu)
+#define LOCK_TRY ((int (*)(void *))0x40001680u)        /* 1: ours; 0: someone else's, no wait */
+#define LOCK_FREE ((void (*)(void *))0x400016D2u)
+#define SLEEP_US ((void (*)(u32))0x4013464Cu)          /* DMA timer 1 and a semaphore, under its own lock */
+#define USB_LOCK ((void *)0x4664ADE4u)
+#define USB_WRITE ((void (*)(u32, const u8 *))0x40004734u)
+
+#if SMP_EX_TASK
+/* 0 sent; 1 the host is not taking packets; 2 the sender is busy */
+static int ex_try(const u8 *buf, u32 len)
+{
+    u32 need = (len + 2u) / 3u * 4u;            /* USB MIDI: 4 bytes for 3 */
+    if (!LOCK_TRY(USB_LOCK))
+        return 2;
+    int e = 0;
+    if (!USB_UP)
+        e = 1;
+    else if (USB_PEND + need > EX_ROOM)
+        e = 2;
+    else {
+        u32 d = USB_DTD_FREE;                   /* four free: ours takes two at most, the receiver two */
+        for (int k = 0; k < 3 && d; k++)
+            d = *(volatile u32 *)(d + 52u);
+        if (!d)
+            e = 2;
+    }
+    if (!e)
+        USB_WRITE(len, buf);
+    LOCK_FREE(USB_LOCK);
+    return e;
+}
+
+/* the reply to the computer: (buf, len, 0, port), SYSEX_SEND's arguments (the emulator benches read them here) */
+int __attribute__((noinline)) smp_ex_send(const u8 *buf, u32 len, void *abort, u32 port)
+{
+    (void)abort; (void)port;
+    int e = 1;
+    u32 ms = 0;
+    for (; USB_MIDI_ON && USB_EPCR1; ms++) {    /* (no host at all: dropped at once) */
+        e = ex_try(buf, len);
+        if (!e || ms >= EX_WAIT_MS)
+            break;
+        SLEEP_US(1000u);
+    }
+    if (ms > smp_ex_c[EX_WAITED])
+        smp_ex_c[EX_WAITED] = ms;
+    if (e) {
+        smp_ex_c[EX_REFUSED]++;
+        smp_ex_c[e == 1 ? EX_DOWN : EX_BUSY]++;
+    } else {
+        smp_ex_c[EX_OUT]++;
+    }
+    return !e;
+}
+
+/* the queue: the MIDI input task puts (ex_put), our task takes (smp_ex_run); neither waits for the other */
+#define EX_N 32u
+#define EX_KEEP 4u                              /* places only a writing request's reply may take */
+#define EX_ASK_MAX 16u                          /* the longest reading request has 9 bytes */
+typedef struct { u16 n; u8 reply, pad; u8 b[sizeof rp]; } ex_item;
+#define EX_RAM (SMP_MIRROR + 0x410000u)         /* the mirror's free part, above lib.c's EXT */
+#define EX_STACK ((u8 *)EX_RAM)
+#define EX_STACK_BYTES 16384u
+#define EXQ ((ex_item *)(EX_RAM + EX_STACK_BYTES))
+_Static_assert(0x410000u + EX_STACK_BYTES + EX_N * sizeof(ex_item) <= SMP_MIRROR_BYTES, "the task's RAM inside the mirror");
+static volatile u32 ex_in __attribute__((section(".data"))) = 0, ex_done __attribute__((section(".data"))) = 0;
+int smp_ex_up __attribute__((section(".data"))) = 0;
+static u32 ex_sem[2] __attribute__((section(".data"))) = {0};
+static u32 ex_tcb[24] __attribute__((section(".data"))) = {0};     /* stock's are 84 bytes */
+static u8 ex_rp[sizeof rp] __attribute__((section(".data")));
+
+static void ex_put(const u8 *b, u32 n, int reply)
+{
+    u32 q = ex_in - ex_done;
+    if (q >= EX_N - (reply ? 0u : EX_KEEP)) {
+        smp_ex_c[EX_FULL]++;                    /* the computer asks again */
+        return;
+    }
+    ex_item *t = &EXQ[ex_in % EX_N];
+    t->n = (u16)n;
+    t->reply = (u8)reply;
+    u32 k = reply ? n : n < EX_ASK_MAX ? n : EX_ASK_MAX;
+    for (u32 j = 0; j < k; j++)
+        t->b[j] = b[j];
+    __asm__ volatile("" ::: "memory");
+    ex_in++;
+    if (q + 1u > smp_ex_c[EX_DEEP])
+        smp_ex_c[EX_DEEP] = q + 1u;
+    SEM_POST(ex_sem);
+}
+
+/* everything queued, answered and sent */
+void smp_ex_run(void)
+{
+    while (ex_done != ex_in) {
+        ex_item *t = &EXQ[ex_done % EX_N];
+        const u8 *b = t->b;
+        u32 r = t->n;
+        if (!t->reply) {
+            r = smp_answer(b, r < EX_ASK_MAX ? r : EX_ASK_MAX, ex_rp);
+            b = ex_rp;
+        }
+        u32 m = frame_reply(b, r);              /* (tx is this task's alone) */
+        ex_done++;
+        smp_ex_send(tx, m, 0, PORT_USB);
+    }
+}
+
+static void ex_task(void)
+{
+    for (;;) {
+        smp_ex_run();
+        SEM_WAIT(ex_sem);
+    }
+}
+
+/* a request that changes nothing: our task's. The library's only once its index is in RAM (the UI
+ * task reads it at power-on; before that the request is answered as it always was) */
+static int ex_reads(u8 cmd)
+{
+    extern int smp_lib_state;
+    if (cmd == 1 || cmd == 3 || cmd == 10 || cmd == 24 || cmd == 27 || cmd == 29 || cmd == 36 || cmd == 40)
+        return 1;
+    return smp_lib_state != 0 && (cmd == 16 || cmd == 21 || cmd == 23 || cmd == 31 || cmd == 34 || cmd == 35
+                                  || cmd == 38 || cmd == 39);
+}
+#else
+int smp_ex_up __attribute__((section(".data"))) = 0;
+void smp_ex_run(void) {}
+int __attribute__((noinline)) smp_ex_send(const u8 *buf, u32 len, void *abort, u32 port)
+{
+    (void)abort;
+    SYSEX_SEND(buf, len, 0, port);
+    smp_ex_c[EX_OUT]++;
+    return 1;
+}
+#endif
+
+/* from the SysEx router (hooks.S, smp_rx_hook), in the MIDI input task: MSG F0..F7, LEN bytes, from
+ * SOURCE. Anything not ours, or not from USB, is left to the router as it was. */
+void smp_rx(const u8 *msg, u32 len, u32 source)
+{
+    if (source != 2 && source != 4)
+        return;
+    if (len < 10 || len > 7 + (RQ_MAX * 8) / 7)
+        return;
+    for (int k = 0; k < 6; k++)
+        if (msg[k] != sx_hdr[k])
+            return;
+    if (msg[len - 1] != 0xF7)
+        return;
+    u32 n = unpack7(msg + 6, len - 7, rq, RQ_MAX);
+    if (n < 3)
+        return;
+    smp_ex_c[EX_ASKS]++;
+#if SMP_EX_TASK
+    if (!smp_ex_up) {
+        smp_ex_up = 1;
+        SEM_INIT(ex_sem, 0);
+        TASK_CREATE(ex_tcb, ex_task, 3, EX_STACK, EX_STACK_BYTES);
+        TASK_START(ex_tcb);
+    }
+    if (ex_reads(rq[2]))
+        ex_put(rq, n, 0);
+    else
+        ex_put(rp, smp_answer(rq, n, rp), 1);
+#else
+    smp_ex_send(tx, frame_reply(rp, smp_answer(rq, n, rp)), 0, PORT_USB);
+#endif
+}
+
+/* Stock's USB MIDI words, looked at once a UI pass (smp_poll): the most seen of each, for STATUS, and three
+ * states stock never leaves by itself until USB is set up again (read in its driver; none has been seen on a
+ * unit yet). Each must hold for half a second, unbroken, before anything is done:
+ *   0 the receiver has no buffer: a transfer that ends with 0 bytes never gives its buffer back (0x40004292),
+ *     and after 32 of them none can be armed. Nothing armed and nothing waiting to be handed on means none
+ *     is in use: the word is cleared, and stock's own 10 ms timer (0x400042ba) arms two again;
+ *   1 the receiver's first descriptor waits but the controller was never told of it (neither primed nor
+ *     being primed): primed, by stock's own three writes (0x40005bb6);
+ *   2 bytes counted as queued to the host with nothing queued: 0x400047a2 would spin on them; cleared. */
+void smp_ex_watch(void)
+{
+    static u32 was_up __attribute__((section(".data"))) = 0;
+    u32 b = USB_RXBUF, p = USB_PEND, up = USB_UP, n = 0;
+    for (u32 x = b; x; x &= x - 1u)
+        n++;
+    if (n > smp_ex_c[EX_BUFMAX])
+        smp_ex_c[EX_BUFMAX] = n;
+    if ((int)p > (int)smp_ex_c[EX_PENDMAX])
+        smp_ex_c[EX_PENDMAX] = p;
+    if (was_up && !up)
+        smp_ex_c[EX_DROPS]++;
+    was_up = up;
+#if SMP_EX_REPAIR
+    static u32 since[3] __attribute__((section(".data"))) = {0};
+    int host = (USB_EPCR1 & 0x00800080u) == 0x00800080u;   /* endpoint 1 open both ways */
+    u32 h = USB_RXHEAD, now = periods | 1u;
+    int bad[3];
+    bad[0] = host && USB_ARMED <= 0 && b == 0xFFFFFFFFu && !DSR_COUNT && !h;
+    bad[1] = host && h && (*(volatile u32 *)(h + 4u) & 0x80u) && !((USB_PRIME | USB_STAT | USB_DONE) & 2u);
+    bad[2] = host && p && !USB_TXHEAD;
+    for (int k = 0; k < 3; k++) {
+        if (!bad[k]) {
+            since[k] = 0;
+            continue;
+        }
+        if (!since[k])
+            since[k] = now;
+        if (now - since[k] < 750u)
+            continue;
+        since[k] = 0;
+        u16 sr;
+        __asm__ volatile("move.w %%sr,%0" : "=d"(sr));
+        __asm__ volatile("move.w #0x2700,%%sr" ::: "memory");
+        if (k == 0 && !USB_RXHEAD && !DSR_COUNT) {
+            USB_RXBUF = 0;
+            smp_ex_c[EX_FREED]++;
+        } else if (k == 1 && USB_RXHEAD == h && (*(volatile u32 *)(h + 4u) & 0x80u)
+                   && !((USB_PRIME | USB_STAT | USB_DONE) & 2u)) {
+            *(volatile u32 *)0x80000088u = h;
+            *(volatile u32 *)0x8000008Cu = 0;
+            USB_PRIME = 2u;
+            smp_ex_c[EX_PRIMED]++;
+        } else if (k == 2 && !USB_TXHEAD) {
+            USB_PEND = 0;
+            smp_ex_c[EX_UNPEND]++;
+        }
+        __asm__ volatile("move.w %0,%%sr" :: "d"(sr) : "memory");
+    }
+#endif
 }
 
 /* -- v0.25: an LFO (or any modulation) on SAMP steps through the loaded samples ----------

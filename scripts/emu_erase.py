@@ -495,6 +495,9 @@ def run_ui(a, lay, SMx):
     return kept
 
 
+LINK: dict = {}                                 # v0.62: the link's own task (link.c, smp_rx): its symbols, set by main
+
+
 def sysex(machine, uc, K, cmd, payload, seq=7):
     raw = [seq >> 8, seq & 0xFF, cmd] + list(payload)
     out, i = [], 0
@@ -515,9 +518,14 @@ def sysex(machine, uc, K, cmd, payload, seq=7):
         b, n, _ab, port = struct.unpack(">4I", bytes(uc.mem_read(sp + 4, 16)))
         sent.append(bytes(uc.mem_read(b, n)))
     from unicorn import UC_HOOK_CODE
-    h = uc.hook_add(UC_HOOK_CODE, at_sender, begin=SYSEX_SENDER, end=SYSEX_SENDER)
+    at = LINK.get("smp_ex_send", SYSEX_SENDER)
+    h = uc.hook_add(UC_HOOK_CODE, at_sender, begin=at, end=at)
     machine.write(buf, msg)
+    if LINK:                                    # its queue emptied by hand, the task never made
+        machine.write(LINK["smp_ex_up"], struct.pack(">I", 1))
     guest_call(machine, SYSEX_ROUTER, buf, len(msg), 2)
+    if LINK:
+        guest_call(machine, LINK["smp_ex_run"])
     uc.hook_del(h)
     if not sent:
         return None
@@ -723,6 +731,7 @@ def main() -> int:
     lay = json.loads(pathlib.Path(a.layout).read_text())["layout"]
     sys.path.insert(0, str(HERE.parent / "src"))
     from dnfw.sampler import machines as SMx                    # noqa: PLC0415
+    LINK.update({k: lay[k] for k in ("smp_ex_send", "smp_ex_run", "smp_ex_up") if k in lay})
     kept = {}
     if a.scenario in ("ui", "boot", "all"):
         kept = run_ui(a, lay, SMx)

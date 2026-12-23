@@ -142,7 +142,7 @@ static int lib_rd(u32 sector, u32 bytes, void *buf)
 extern int smp_er_lock;                         /* v0.39: ERASE MOD DATA (erase.c) */
 /* v0.59: READ's sector, kept between calls (each reply is a quarter of it); any write to the library forgets it */
 static u32 rd_buf[128] __attribute__((section(".data"), aligned(16)));
-static u32 rd_sec __attribute__((section(".data"))) = 0xFFFFFFFFu;
+static volatile u32 rd_sec __attribute__((section(".data"))) = 0xFFFFFFFFu;
 static int lib_wr(u32 sector, u32 bytes, const void *buf)
 {
     rd_sec = 0xFFFFFFFFu;                       /* (v0.59: READ's kept sector is stale after any write) */
@@ -846,12 +846,12 @@ u32 smp_lib_rx(u32 cmd, const u8 *rq, u32 n, u8 *rp, u32 r, u8 *st)
         }
         u32 sec = lget(E(k)) + at / 512u, off = at % 512u;
         if (sec != rd_sec) {
-            if (lib_rd(sec, 512u, rd_buf) != 0) {
+            rd_sec = sec;                       /* (v0.62: named before the read: a write to the library meanwhile, */
+            if (lib_rd(sec, 512u, rd_buf) != 0 || rd_sec != sec) {     /* in the UI task, forgets it: asked again) */
                 rd_sec = 0xFFFFFFFFu;
                 *st = 3;
                 return r;
             }
-            rd_sec = sec;
         }
         u32 m = bytes - at;
         if (m > 128u)
