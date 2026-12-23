@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T11:40:35+00:00",
+ "updated": "2026-12-23T11:42:46+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t13, source 52fb739).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 23,
    "total": 75,
    "frac": 0.307,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "recorder screen (ColdFire): FUNC+VOICE opens it, knob A moves SRC four detents a choice (3: none, 12: t",
@@ -15,7 +15,7 @@
     "FLEX buffers in every sample machine's SAMP (ColdFire): SAMP past 127 to the FLEX buffers B1..B8 by the",
     "stock questions and held keys (ColdFire): a stock question's YES is the question's; TRIG + YES is stock"
    ],
-   "log_written": "06:40"
+   "log_written": "06:42"
   }
  ]
 }
