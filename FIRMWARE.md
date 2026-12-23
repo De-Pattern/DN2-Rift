@@ -28,6 +28,7 @@ Every flash, every version:
 
 | version | date | adds | download | gated |
 |---|---|---|---|---|
+| v0.62-t10 | 2026-12-22 | TRUE TUNE (TEST build): TUNE on FASCIA, CONTOUR, STRATA, SPALL and JUNCTION turns as the stock machines' does, [FUNC] included; the +Drive loader leaves a take alone while it is saved; RIFT SETTINGS shows the version | `builds/test/v0.62-t10-TRUETUNE/` | yes |
 | v0.62-t9 | 2026-12-22 | TRUE DASH (TEST build): the DSP identity check (UPDATE NOT FINISHED), LIGATURE removed for now, "--" only where a control does nothing, FASCIA's FORM recovery (F105) | `builds/test/v0.62-t9-TRUEDASH/` | yes |
 | v0.62-t6 | 2026-12-20 | LEAN 6 (TEST build): STRATA and CONTOUR retrigger with a fade (no click); JUNCTION's unused controls show "--"; SILT's short notes heard; FASCIA's quick release and busy retrigger fixed; LIGATURE's code smaller (same sound) | `builds/test/v0.62-t6-LEAN6/` | yes |
 | v0.62-t4 | 2026-12-20 | LEAN 4 (TEST build): R.STRT PLAY starts at the PLAY press; a held note may be stolen for a new one; a FASCIA strike cut on its first block plays whole a block later; READY cleared before the tables; STRATA/SPALL/CONTOUR lighter; SILT rings on after the note-off, TUNE as an LFO destination, GLISS centred | `builds/test/v0.62-t4-LEAN4/` | yes |
@@ -88,6 +89,21 @@ Every flash, every version:
 | v0.4 | 2026-11-16 | ORGAN, RIFT's second machine (Ravel's pipe organ: five stops, seven drawbar ranks, chiff, wind, tremulant, celeste); FASCIA starts as the demo vibraphone with CHAR 0; TRK + CLEAR keeps a machine's own defaults; FUNC + turn on GEOM and SHIFT snaps to 0 | `builds/v0.4-ORGAN/` | yes |
 | v0.3 | 2026-11-14 | FLEX from the DN2 mk2 mod's v0.53 (MUTE SRC: the auto-mute; R.LEN at the pattern's scale; a voice plays its own locked BUF; R.LEN a bar a detent; PLAY two detents; INF trig length on a switch to FLEX); FASCIA starts at DAMP 28 and CHAR 127, and FUNC + turn moves its TUNE by octaves | `builds/v0.3-FLEX/` | yes |
 | v0.1 | 2026-11-13 | FASCIA (pass 3: 32 controls on four pages); the Machinedrum and Monomachine engines removed (their tracks open as FM Tone); the sample machines, +Drive library, recorder, Direct Jump and slides kept from the DN2 mk2 mod; stock start-up screen | `builds/v0.1-FASCIA/` | yes |
+
+## v0.62-t10 · TRUE TUNE (TEST build)
+
+- **File:** `RIFT_v0.62-t10_TRUETUNE_OS1.11.syx` (`builds/test/v0.62-t10-TRUETUNE/`)
+- **sha256:** `1cb71f2c9b98433b8bc86527ec79e7108fee8e2a4ad30f882a209dedda4cdd2c` (check against the gate record)
+- **Gate:** CLEARED TO FLASH, 2026-12-22 22:18 (the owner's laptop, bench run 51126267215)
+- **Source:** `1f4c0063` (wip/t10 -> perf/engines), after 0.62-t9.
+
+What it adds since 0.62-t9:
+1. TUNE on stock's TUNE record (238, frame slot 25: -60..+60 semitones, 1/256 fine) on FASCIA, CONTOUR, STRATA, SPALL and JUNCTION (`*.machines.STOCK_TUNE`; False: as before). The DSP reads the whole word (clamped, less 0x4000, x 1/256); the ColdFire leaves the record's value type, formatter and FUNC jump stock's (fmt.c). `test_stock_tune` (every semitone exact, every 1/256 step); gate step `tuneknob`: each machine's TUNE turned plain, fast, down, pushed and with [FUNC] against a stock WaveTone track's (every knob step whose inputs a stock step had makes the same change). A project saved before plays TUNE at 0.
+2. The +Drive loader skips the slot whose take is being saved (link.c LINK_SAVE_SKIP); link16 scenes `savemax` (a 64 Ki-frame take at the end of the area; the full 66 s take passed by hand) and `saverace` (a save during the boot's loading).
+3. RIFT SETTINGS' label carries the version.
+
+Known issues: the metronome's click is recorded into takes and can start a THRES recording (switch it off before recording); a project saved before plays TUNE at 0 on these five machines; after flashing, power off and on once; a restart while saving a long take loses the take (cause not found); a very heavy FASCIA sound can go silent while edited; JUNCTION drums held back on SAFE under twelve or more busy stock tracks.
+Tests: as the announcement (releases/v0.62-t10.md).
 
 ## v0.62-t9 · TRUE DASH (TEST build)
 
