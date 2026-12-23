@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-23T12:27:05+00:00",
+ "updated": "2026-12-23T12:29:16+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t13, source 52fb739).",
  "gates": [
   {
@@ -7,7 +7,7 @@
    "done": 49,
    "total": 75,
    "frac": 0.653,
-   "status": "running: waverider_menu",
+   "status": "running: sharc_memmap",
    "state": "run",
    "last": [
     "sample list, browser, playhead (ColdFire): the playhead drawn where the DSP says; v0.40: the newest not",
@@ -15,7 +15,7 @@
     "FLEX on the ColdFire: recorder trigs, ARM, the panel, an older BOUNCE track's trigs (ColdFire): 35/35 c",
     "KEYBOARD kept through grid recording (ColdFire): KEYBOARD on; RECORD (grid recording): off as stock; RE"
    ],
-   "log_written": "07:25"
+   "log_written": "07:28"
   }
  ]
 }
