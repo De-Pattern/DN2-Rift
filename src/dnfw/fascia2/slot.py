@@ -209,6 +209,18 @@ class Slot(P.V2):
         p.ld(9, L.t_word)
         PP.t146(p, 10, 9)
         p.st(C["k146"], 10)
+        if PP.KNOBS_FAST:                      # (2026-12-23: the records in the code, not the DDR)
+            q0, k0 = C["q_" + P.KNOBS[0]], C["pick0"]
+            assert all(C["q_" + c] == q0 + 4 * i for i, c in enumerate(P.KNOBS)) and all(C[f"pick{j}"] == k0 + 4 * j for j in range(len(CH)))
+            p.ipass(9, 10)
+            for cs, to, ints in ((P.KNOBS, q0, ()), (CH, k0, tuple(range(len(CH))))):
+                recs = []
+                for c in cs:
+                    _rid, slot, lo, top = M2.SLOTS[c]
+                    recs.append([168 + 2 * slot, top, 0, 0 if top == 127 else bits(f32(127.0 / top))])
+                PP.knobs_fast(p, recs, to, 9, L.t_word, unit=float(P.LV.INV127), ints=ints)
+            self.home()
+            return
         self.point(4, L.tables + 4 * TAB["KREC"])
 
         def value():

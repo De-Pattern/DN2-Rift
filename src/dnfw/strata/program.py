@@ -486,7 +486,10 @@ class TG(OP.OG):
             p.sti(0, 3, 4)
             self.bump("krp", 16)
             self.bump("kep", 4)
-        if OUT_REGS:
+        if PP.KNOBS_FAST:
+            p.ipass(9, 10)
+            PP.knobs_fast(p, [_krec()[4 * j:4 * j + 4] for j in range(NK)], L.A["eff"], 9, L.t_word)
+        elif OUT_REGS:
             in_regs()
         else:
             self.ivloop("cnt1", one)

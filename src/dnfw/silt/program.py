@@ -717,7 +717,10 @@ class SG(OP.OG):
                 p.iconst(12, 4)
                 p.iop(10, 10, "+", 12)
             p.loop_r(11, NK, one, one=2)
-        if KNOB_REGS:
+        if PP.KNOBS_FAST:
+            p.ipass(9, 10)
+            PP.knobs_fast(p, [_krec()[4 * j:4 * j + 4] for j in range(NK)], L.A["eff"], 9, L.t_word)
+        elif KNOB_REGS:
             in_regs()
         else:
             self.ivloop("cnt1", one)

@@ -366,6 +366,14 @@ class Prog:
             x = self.r[a]
             self.setR(d, (x << n) if n >= 0 else (x >> -n))
 
+    def lshr(self, d: int, a: int, s: int, note: str = "") -> None:
+        """Rd = LSHIFT Ra BY Rs: the count in a register, -32..32 (the sample reader's own form)"""
+        self.e(f"R{d} = LSHIFT R{a} BY R{s};", note)
+        if self.run:
+            x, n = self.r[a], s32(self.r[s])
+            assert -32 <= n <= 32
+            self.setR(d, (x << n) if n >= 0 else (x >> -n))
+
     def ash(self, d: int, a: int, n: int, note: str = "", keep12: bool = False) -> None:
         """Rd = Ra >> -n, arithmetic. selas mis-encodes the immediate form `ASHIFT Rx BY n`
         (its shifter-op field is not the one the firmware's immediate ASHIFTs carry:

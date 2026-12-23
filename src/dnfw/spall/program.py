@@ -351,7 +351,11 @@ class SG(OP.OG):
             p.sti(0, 3, 4)
             self.bump("krp", 16)
             self.bump("kep", 4)
-        self.ivloop("cnt1", one)
+        if PP.KNOBS_FAST:
+            p.ipass(9, 10)
+            PP.knobs_fast(p, [_krec()[4 * j:4 * j + 4] for j in range(NK)], L.A["eff"], 9, L.t_word)
+        else:
+            self.ivloop("cnt1", one)
         from . import machines as SM
         if SM.STOCK_TUNE:                       # 2026-12-21: TUNE in semitones from stock's word (live.tune_semis)
             from ..fascia import machines as FM

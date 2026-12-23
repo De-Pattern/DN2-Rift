@@ -188,6 +188,69 @@ def half(p: Prog, d: int, off: int, k146: int) -> None:
     _half_body(p, d)
 
 
+KNOBS_FAST = True       # 2026-12-23: the engines' knobs read by knobs_fast; False: each engine's own loop over its records in the DDR
+
+
+def knobs_fast(p: Prog, recs: list, eff: int, k146: int, t_word: int, unit: float = 0.0, ints: tuple = ()) -> None:
+    """The knobs of the slot whose number is at T_WORD (Rk146 = 146 t) to EFF, EFF + 4, ... as floats: RECS, one [frame offset, top, options, scale's
+    bits] a knob (the engines' _krec), are in the code, not read from the DDR on every block (10 cycles a word: 128 words for 32 knobs). The values are
+    the loops', bit for bit. UNIT: each knob times it (FASCIA 2's 1/127); INTS: the knobs (by index) kept as whole numbers.
+    A slot's words begin on a whole word for an even t and a half word on for an odd one. A knob at an even half word is then in the same word, its low
+    half or its high one: I4 and the shift R1 (16 or 0); one at an odd half word is the word's high half or the next word's low one: I1 and the shift R5
+    (0 or 16). (Two copies of the code, one for each, were 11 KB; this is a third of it.) Clobbers R0, R1, R4, R5, R6, R10, R12, R13, R14, I1, I4."""
+    base = min(r[0] for r in recs) & ~3
+    assert (M.FRAME + base) % 4 == 0 and 146 % 4 == 2
+    p.iconst(12, M.FRAME + base)
+    p.iop(0, 12, "+", k146)
+    p.iconst(12, -4)
+    p.iop(0, 0, "AND", 12)
+    p.seti(4, 0)
+    p.seti(1, 0)
+    p.ld(4, t_word)
+    p.iconst(12, 1)
+    p.iop(4, 4, "AND", 12)
+    p.iconst(1, 16)
+    p.iconst(5, 0)
+
+    def odd():
+        p.iconst(12, 4)
+        p.iop(0, 12, "+", 0)
+        p.seti(1, 0)
+        p.iconst(1, 0)
+        p.iconst(5, 16)
+    p.ifz(4, "NE", odd)
+    p.iconst(12, 0)
+    p.iconst(10, 127)
+    p.fconst(6, 0.502)
+    if unit:
+        p.fconst(14, unit)
+    for j, (off, top, n, scale) in enumerate(recs):
+        half_ = (off - base) >> 1
+        p.ldi(0, half_ >> 1, 1 if half_ & 1 else 4)
+        p.lshr(0, 0, 5 if half_ & 1 else 1)
+        p.lsh(4, 0, -24)
+        if top != 127:
+            p.iconst(13, top)
+        p.iop(4, 4, "MIN", 10 if top == 127 else 13)
+        if scale:
+            p.float_(4, 4, 12)
+            p.iconst(13, scale)
+            p.fop(4, 4, "*", 13)
+            p.fop(4, 4, "+", 6)
+            p.trunc(4, 4)
+        if n:
+            p.iconst(13, n)
+            p.mul_ssi(4, 4, 13)
+            p.lsh(4, 4, -7)
+            p.iconst(13, n - 1)
+            p.iop(4, 4, "MIN", 13)
+        if j not in ints:
+            p.float_(4, 4, 12)
+            if unit:
+                p.fop(4, 4, "*", 14)
+        p.st(eff + 4 * j, 4)
+
+
 def _half_body(p: Prog, d: int) -> None:
     """half's read: R0 the word's byte address -> Rd. Clobbers R0, R1, R12, I1"""
     p.iconst(12, 2)

@@ -657,7 +657,10 @@ class JG(OP.OG):
             p.sti(0, 1, 4)
             p.iconst(12, 4)
             p.iop(8, 8, "+", 12)
-        p.loop_r(11, NK, one, one=13)
+        if PP.KNOBS_FAST:
+            PP.knobs_fast(p, [_krec()[4 * j:4 * j + 4] for j in range(NK)], L.A["eff"], 9, L.t_word)
+        else:
+            p.loop_r(11, NK, one, one=13)
         from . import machines as JM
         if JM.STOCK_TUNE:                       # 2026-12-21: TUNE stock's word / 256, exact (the knob with its fraction)
             from ..fascia import machines as FM
