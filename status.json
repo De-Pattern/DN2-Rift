@@ -1,21 +1,21 @@
 {
- "updated": "2026-12-23T13:47:34+00:00",
+ "updated": "2026-12-23T13:49:48+00:00",
  "note": "Gating on the owner's laptop runner (v0.62-t13, source 52fb739).",
  "gates": [
   {
    "label": "v0.62-t13 \u00b7 full gate (laptop)",
-   "done": 63,
+   "done": 65,
    "total": 75,
-   "frac": 0.84,
-   "status": "running: sharc_memmap",
+   "frac": 0.867,
+   "status": "running: fine_swap",
    "state": "run",
    "last": [
-    "THRES on both processors (coupled): 2/2 checks: on the ColdFire and the DSP together, a -34 dB tone on ",
-    "TEMPO + YES on a slice track is stock's (ColdFire): TEMPO + YES is stock's (no slice menu); a plain YES",
     "every machine through MACHINE SEL's own list; a power-on with ours on the tracks; ROUTE AUDIO TO (ColdF",
-    "keys first: a steady stream of key presses starves no poll (ColdFire): 300 key items sent, 300 received"
+    "keys first: a steady stream of key presses starves no poll (ColdFire): 300 key items sent, 300 received",
+    "MSTR DRIVE: the overdrive knob by stock's path, into TAPE (coupled ColdFire): the master overdrive set ",
+    "HEAPTRAP: its negative control (ColdFire): stock's free called on the allocator's own state: the guard "
    ],
-   "log_written": "08:40"
+   "log_written": "08:49"
   }
  ]
 }
