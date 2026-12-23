@@ -339,6 +339,8 @@ def main(argv=None) -> int:
         rc = r if isinstance(r, int) else 0
     except SystemExit as e:
         rc = e.code if isinstance(e.code, int) else (0 if e.code is None else 1)
+        if e.code is not None and not isinstance(e.code, int):
+            print(f"\nthe runner stopped: {e.code}")    # (2026-12-23: its reason was swallowed, and an empty record looked quiet)
     verdict = report(a.out, rc)
     return rc if a.runner_rc else (rc or verdict)
 
