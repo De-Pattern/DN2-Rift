@@ -1090,6 +1090,10 @@ def main(argv=None):
                                 lambda: step_sanitize(warm(), sound, machines)),
                                ("smear", "SMEAR (smear.asm) bit-exact to its program, lanes, notes, an empty slot (RIFT v0.16)",
                                 lambda: step_smear(warm(), sound, machines)),
+                               ("ownprj", "a probe: a project's own tracks played together (OWN_JSON; not gated)",
+                                lambda: step_ownprj(warm(), sound, machines)),
+                               ("smridle", "SMEAR struck once and left: our part inside the frame on every block, each GUARD mode (2026-12-23)",
+                                lambda: step_smridle(warm(), sound, machines)),
                                ("mstress", "sixteen SMEAR tracks: every block returns, finite (RIFT v0.16)",
                                 lambda: step_mstress(warm(), sound, machines))):
             if key in steps:
@@ -10689,16 +10693,16 @@ def smr_words(kn: dict) -> dict:
     return smp_words(vals)
 
 
-def smr_frame(sound, machines, tracks: dict, trig=()) -> bytes:
-    """TRACKS = {t: knobs}: SMEAR on each; TRIG the tracks triggered"""
+def smr_frame(sound, machines, tracks: dict, trig=(), words: dict | None = None) -> bytes:
+    """TRACKS = {t: knobs}: SMEAR on each; TRIG the tracks triggered; WORDS {frame slot: word} over every track's"""
     t0 = 0 if 0 in tracks else None
-    f = base_frame(sound, machines, t0=SMR if t0 == 0 else 0, overrides=smr_words(tracks[0]) if t0 == 0 else None,
+    f = base_frame(sound, machines, t0=SMR if t0 == 0 else 0, overrides={**smr_words(tracks[0]), **(words or {})} if t0 == 0 else None,
                    trigger=False)
     for t, kn in tracks.items():
         if t:
             f.header(FR.MACHINE, t, SMR)
         f.header(FR.NOTE, t, 0x3C00)
-        for slot, w in smr_words(kn).items():
+        for slot, w in {**smr_words(kn), **(words or {})}.items():
             f.param(t, slot, w)
     for t in trig:
         f.trigger(t, masks=(34,))
@@ -11502,6 +11506,157 @@ def step_smear(init, sound, machines) -> dict:
         checks[f"{key}: bit-exact; " + ("the first note gone after the second, the second sounding" if same
                                          else "both notes still sounding")] = ok
     return {"ok": all(checks.values()), "checks": checks, "numbers": res}
+
+
+def step_smridle(init, sound, machines) -> dict:
+    """The owner's unit, 2026-12-23: an idle project with one SMEAR track ran every block past the frame (GUARD OFF, ENTRY
+    200,000, a tail of 325,000). SMEAR struck at block 1 and left alone: our part's end each block against P - TAIL, in
+    each GUARD mode (SMRI_MODES), at ENTRY SMRI_E, tail SMRI_TAIL, the clock at K SMRI_K, with no note as the control."""
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    P = 666_667
+    TAILP = int(os.environ.get("SMRI_TAIL", 325_000))
+    nb = int(os.environ.get("SMRI_NB", 60))
+    K = float(os.environ.get("SMRI_K", 1.28))
+    Es = tuple(int(x) for x in os.environ.get("SMRI_E", "100000,200000").split(","))
+    modes = tuple(int(x) for x in os.environ.get("SMRI_MODES", "0,2").split(","))
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia")) | set(_after_emuclk("smear"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    # his track 8, decoded from the project. DENS 0 and OVLP 106: grains seconds long, so all eight sound at once after some
+    # seconds; the scene fills them with DENS 127 for SMRI_FILL blocks, then takes his knobs (a grain's rate is the block's)
+    fill = int(os.environ.get("SMRI_FILL", 30))
+    his = dict(BLND=64, SPD=14, DENS=0, OVLP=106, SPRY=41, PRND=50, WIN=28, LEV=100)
+    cases = {"no note": (dict(BLND=64), ()), "default": ({}, (1,)),
+             "GRN dense": (dict(BLND=127, DENS=127, OVLP=127), (1,)),
+             "owner": (his, (1,))}
+    if os.environ.get("SMRI_CASES"):
+        cases = {k: v for k, v in cases.items() if k in os.environ["SMRI_CASES"].split(",")}
+    tune_slot = SM.RECORDS[SM.TUNE_REC][0]
+    # the clock waits on memory too (rcost's model): K x instructions + SMRI_L2 x L2 + SMRI_DDR x DDR accesses
+    cL2, cDDR = float(os.environ.get("SMRI_L2", 3.8)), float(os.environ.get("SMRI_DDR", 9.5))
+    counts, undo = _count_memory()
+    counts["on"] = True
+    out, checks = {}, {}
+    for name, (kn, trigs) in cases.items():
+        for mode in modes:
+            for E in Es:
+                b_now = {"b": 0}
+                ends, ran, zero, mem = [], [], {"L2": 0, "DDR": 0, "steps": 0}, []
+
+                def now(r):
+                    return int((b_now["b"] + 1) * P + K * (getattr(r, "steps_n", 0) - zero["steps"])
+                               + cL2 * (counts["L2"] - zero["L2"]) + cDDR * (counts["DDR"] - zero["DDR"])) & 0xFFFFFFFF
+
+                def clock(r):
+                    r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(now(r))
+
+                def at_fsc(r):                           # SMEAR's stage is done: its cost word, and what it read
+                    ran.append(m2.word(r.state, dsp.smear_layout().COST))
+                    mem.append((counts["DDR"] - zero["DDR"], getattr(r, "steps_n", 0) - zero["steps"]))
+
+                def at_perc(r, E=E, mode=mode):
+                    if b_now["b"] > 0:
+                        ends.append((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF)
+                    m2.poke(r.state, G.TAIL, TAILP)
+                    base = (b_now["b"] + 1) * P
+                    m2.poke(r.state, G.MARK0, (base - E) & 0xFFFFFFFF)
+                    zero.update(L2=counts["L2"], DDR=counts["DDR"], steps=getattr(r, "steps_n", 0))
+                    m2.poke(r.state, G.MARK, base & 0xFFFFFFFF)
+                    m2.poke(r.state, sets, SMg.SETS_MAGIC)
+                    m2.poke(r.state, sets + 4, mode)
+                hooks = {dsp.PERC_SW: at_perc, dsp.FSC_SW: at_fsc}
+                hooks.update({s_: clock for s_ in sites})
+
+                def fb(b, kn=kn, trigs=trigs):
+                    b_now["b"] = b
+                    kb = {**kn, "DENS": 127, "OVLP": 127} if name == "owner" and b < fill else kn
+                    return smr_frame(sound, machines, {0: kb}, trig=(0,) if b in trigs else (),
+                                     words={tune_slot: 0x63FF} if name == "owner" else None)
+                rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+                lim, hard = (m2.word(rr["state"].state, w) for w in (G.LIMIT, G.HARD)) if rr["ok"] else (0, 0)
+                rr.pop("state", None)
+                over = sum(e > P - TAILP for e in ends)
+                key = f"{name}, GUARD {mode}, ENTRY {E}"
+                out[key] = {"worst_end": max(ends, default=None), "last": ends[-4:], "over": over, "limit": lim, "hard": hard,
+                            "smear_cost": (max(ran, default=0), ran[-6:]), "ddr_and_steps_to_walk": mem[-1:]}
+                checks[f"{key}: our part ends by P - TAIL on every block"] = bool(rr["ok"] and ends and over == 0)
+                print(f"    smridle {key}: {out[key]} (line {P - TAILP})", flush=True)
+    undo()
+    return {"ok": all(checks.values()), "checks": checks, "numbers": out}
+
+
+def step_ownprj(init, sound, machines) -> dict:
+    """A probe, not gated: a project's tracks (OWN_JSON: {track: {type, words {slot: word}}}, decoded from its file) played
+    together: RIFT's tracks struck at block 1 and held, the clock with memory's waits, ENTRY OWN_E, tail OWN_TAIL, GUARD
+    OWN_MODES. OWN_DROP: tracks (0-based) put on FM Tone. Our part's end each block against P - TAIL."""
+    import json as _j
+    from dnfw.perc import guard as G
+    from dnfw.sampler import machines as SMg
+    trk = {int(k): v for k, v in _j.load(open(os.environ["OWN_JSON"])).items()}
+    P, TAILP = 666_667, int(os.environ.get("OWN_TAIL", 230_000))
+    E, nb, K = int(os.environ.get("OWN_E", 200_000)), int(os.environ.get("OWN_NB", 40)), float(os.environ.get("OWN_K", 1.0))
+    sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia")) | set(_after_emuclk("smear"))
+    sets = dsp.SMP_POOL_DDR + SMg.SETS_AREA
+    samp = SM.RECORDS[SM.SAMP_REC][0]
+    counts, undo = _count_memory()
+    counts["on"] = True
+    out, checks = {}, {}
+    for drop in [tuple(int(x) for x in d.split("+") if x) for d in os.environ.get("OWN_DROP", ",7,8,0").split(",")]:
+        for mode in [int(x) for x in os.environ.get("OWN_MODES", "2,0").split(",")]:
+            use = {t: v for t, v in trk.items() if v["type"] and t not in drop}
+            b_now, zero, ends, stages = {"b": 0}, {"L2": 0, "DDR": 0, "steps": 0}, [], []
+
+            def now(r):
+                return int((b_now["b"] + 1) * P + K * (getattr(r, "steps_n", 0) - zero["steps"])
+                           + 3.8 * (counts["L2"] - zero["L2"]) + 9.5 * (counts["DDR"] - zero["DDR"])) & 0xFFFFFFFF
+
+            def clock(r):
+                r.state.uregs[fx.UREG_CODES["R8"]] = fx.Const(now(r))
+
+            def mark(name):
+                def h(r):
+                    stages.append((b_now["b"], name, (now(r) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF))
+                return h
+
+            def at_perc(r, mode=mode):
+                if b_now["b"] > 0:
+                    ends.append((m2.word(r.state, G.OURS_END) - m2.word(r.state, G.MARK0)) & 0xFFFFFFFF)
+                m2.poke(r.state, G.TAIL, TAILP)
+                base = (b_now["b"] + 1) * P
+                m2.poke(r.state, G.MARK0, (base - E) & 0xFFFFFFFF)
+                zero.update(L2=counts["L2"], DDR=counts["DDR"], steps=getattr(r, "steps_n", 0))
+                m2.poke(r.state, G.MARK, base & 0xFFFFFFFF)
+                m2.poke(r.state, sets, SMg.SETS_MAGIC)
+                m2.poke(r.state, sets + 4, mode)
+            hooks = {dsp.PERC_SW: at_perc, dsp.SMEAR_SW: mark("smp"), dsp.FSC_SW: mark("smear"), m3.DISPATCH: _route_identity}
+            hooks.update({s_: clock for s_ in sites})
+
+            def fb(b):
+                b_now["b"] = b
+                f = base_frame(sound, machines, t0=use[0]["type"] if 0 in use else 0, overrides=None, trigger=False)
+                for t, v in use.items():
+                    if t:
+                        f.header(FR.MACHINE, t, v["type"])
+                    f.header(FR.NOTE, t, 0x3C00)
+                    for s_, w in v["words"].items():
+                        if 25 <= int(s_) <= 80:
+                            f.param(t, int(s_), w)
+                    if v["type"] in (SM.TYPE_OF["WERP"], SM.TYPE_OF["ONESHOT"]):
+                        f.param(t, samp, 4 << 8)              # (a sample the runner's pool holds)
+                    if b == 1:
+                        f.trigger(t, masks=(34,))
+                return f.to_bytes()
+            rr = run_blocks(init, fb, nb, extra_hooks=hooks)
+            lim, hard = (m2.word(rr["state"].state, w) for w in (G.LIMIT, G.HARD)) if rr["ok"] else (0, 0)
+            costs = [m2.word(rr["state"].state, dsp.fsc_layout().cost + 4 * t) & G.COST_MASK for t in range(16)] if rr["ok"] and hasattr(dsp, "fsc_layout") else []
+            rr.pop("state", None)
+            key = f"without {[t + 1 for t in drop]}, GUARD {mode}"
+            out[key] = {"worst": max(ends, default=None), "last": ends[-6:], "over": sum(e > P - TAILP for e in ends), "limit": lim, "hard": hard,
+                        "stages": stages[-2:], "costs": costs}
+            print(f"    ownprj {key}: {out[key]} (line {P - TAILP}, LIMIT - worst {lim - max(ends, default=0)})", flush=True)
+            checks[key] = bool(rr["ok"])
+    undo()
+    return {"ok": all(checks.values()), "checks": checks, "numbers": out}
 
 
 def step_mstress(init, sound, machines) -> dict:

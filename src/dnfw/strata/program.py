@@ -150,6 +150,12 @@ SKIP_SILENT = True
 # same order from the same +0, so it is bit for bit the old loop's. The sine without a branch: a phase past 1 or a half turn less its truncation,
 # and the fold at a quarter turn as 2 clip(r, 1/4) - r (r, 1/2 - r and -1/2 - r exactly). False: the loop as before
 BY_PARTIAL = True
+# 2026-12-23 (f23 on 0.62-t13; the owner's unit on 0.62-t4, GUARD OFF: our part 80,000 cycles past LIMIT on every block): DEADLINE. The guard
+# asks before a voice runs, and OFF asks nothing of a sounding one, so a voice let in just under HARD ran whole. With COHE, RING or BED a block
+# costs up to 45,983, over the reserve past HARD (P / 16, 41,667): ticks_coupled reads the clock every DL_EVERY samples, and past HARD the rest of
+# the block fades out. Without them the dearest block is 26,514, inside the reserve: no check. Emit only: the model's clock never moves
+DEADLINE = True
+DL_EVERY = 4
 TREC = 6                               # a partial's words in the scratch: inc, ph, da, amp, rel, the partner's offset
 ARRAYS = {"eff": NK, "trec": TREC * N, "tsa": N + 1, "tsb": N + 1, "tap": 8, "xa": 2 * BLOCK + 1, "sum": BLOCK}
 
@@ -1266,9 +1272,27 @@ class TG(OP.OG):
             p.iconst(1, 4)
             p.iop(12, 12, "+", 1)
             p.st(C["pva"], 12)
+        def fade():                                  # past the deadline: the last sum, halved each sample
+            p.ld(0, C["y"])
+            p.fconst(1, 0.5)
+            p.fop(0, 0, "*", 1)
+            p.st(C["y"], 0)
+            p.ld(12, C["pva"])
+            p.seti(4, 12)
+            p.sti(0, 4, 0)
+            p.iconst(1, 4)
+            p.iop(12, 12, "+", 1)
+            p.st(C["pva"], 12)
+
+        def in_time():
+            self.deadline()
+            self.icmp(self.ci("dead"), "EQ", 0, sample, fade)
         p.iconst(0, A["sum"])
         p.st(C["pva"], 0)
-        p.loop(C["cnt0"], BLOCK, sample)
+        timed = DEADLINE and not p.run
+        if timed:
+            self.iset(self.ci("dead"), 0)
+        p.loop(C["cnt0"], BLOCK, in_time if timed else sample)
         at(4, STA)
         at(1, SP_)
 
@@ -1281,6 +1305,27 @@ class TG(OP.OG):
             p.sti(PR["spn"], 3, 0)
         self.recs(back)
         self.rt("st_fin", self.finish)
+
+    def deadline(self) -> None:
+        """every DL_EVERY samples but the first, the clock against max(HARD, LIMIT); past it dead = 1. Emit only. Clobbers R0, R1, R8..R12"""
+        from ..perc import guard as G
+        p, C = self.p, self.L.C
+
+        def check():
+            p.e("R8 = EMUCLK;", "the deadline")
+            p.ld(9, G.MARK0)
+            p.e("R8 = R8 - R9;")
+            p.ld(10, G.HARD)
+            p.ld(11, G.LIMIT)
+            p.iop(10, 10, "MAX", 11)
+            p.if_(8, "GT", 10, lambda: (G.count_kill(p), self.iset(self.ci("dead"), 1)), kind="i")
+
+        def due():
+            p.ld(0, C["cnt0"])
+            p.iconst(1, DL_EVERY - 1)
+            p.iop(1, 0, "AND", 1)
+            p.ifz(1, "EQ", lambda: (p.iconst(1, BLOCK), p.if_(0, "NE", 1, check, kind="i")))
+        self.icmp(self.ci("dead"), "EQ", 0, due)
 
     def ticks_l1(self) -> None:
         """TICK_L1: the block's 32 samples (see the switch). I1 walks the scratch records, I4 writes the new samples,
