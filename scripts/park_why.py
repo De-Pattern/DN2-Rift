@@ -20,6 +20,8 @@ import time
 sys.path.insert(0, os.environ.get("PROOF_RUNNER") or str(pathlib.Path(__file__).resolve().parent))
 import sharc_waverider_m5 as R                                   # noqa: E402
 from sharc_waverider_m5 import dsp, fx, m1, m2, m4               # noqa: E402
+import importlib.util as _u
+_s = _u.spec_from_file_location("frame_tune", pathlib.Path(__file__).with_name("frame_tune.py")); _m = _u.module_from_spec(_s); _s.loader.exec_module(_m); _m.install(R)
 
 flt = lambda w: struct.unpack("<f", struct.pack("<I", w & 0xFFFFFFFF))[0]            # noqa: E731
 

@@ -5,6 +5,7 @@ sys.path.insert(0, os.environ.get("PROOF_RUNNER") or str(pathlib.Path(__file__).
 import sharc_waverider_m5 as R
 from sharc_waverider_m5 import dsp, fx, m1, m2, m4
 H = pathlib.Path.home() / "dn2"; IMG, DK = H / "Digitone_II_OS1.11.syx", H / "digikit-wt-sharcemu"
+import importlib.util as _u; _s = _u.spec_from_file_location("frame_tune", pathlib.Path(__file__).with_name("frame_tune.py")); _m = _u.module_from_spec(_s); _s.loader.exec_module(_m); _m.install(R)
 s7, typ, notes, at = sys.argv[1], int(sys.argv[2]), [int(x) for x in sys.argv[3].split(",")], [int(x, 0) for x in sys.argv[4].split(",")]
 n = int(sys.argv[5]) if len(sys.argv) > 5 else 10
 sets = {int(k): int(v, 0) for k, v in (x.split("=") for x in sys.argv[6].split(","))} if len(sys.argv) > 6 else {}
@@ -14,6 +15,7 @@ if os.environ.get("DNFW_AUDIBLE") == "1":
     import sharc_audible; sharc_audible.install(m4, leave_scaled=os.environ.get("DNFW_G12_NOT") == "1")
 with tempfile.TemporaryDirectory(dir=R.OUT) as tmp:
     snap, mach = R.snapshot_path(dk, stock, pathlib.Path(tmp)); init = R.init_on(snap, mach, img, warm=True)
+STRIKES = [int(x) for x in os.environ.get("STRIKES", "1").split(",")]
 kids = []
 for note in notes:
     pid = os.fork()
@@ -21,7 +23,7 @@ for note in notes:
     state, i7, out = init, m2.word_reg(init, "I7"), []
     for b in range(n):
         f = R.base_frame(sound, machines, t0=typ, trigger=False); f.sound(0, {**machines.get(typ, {}), **sets}); f.header(R.FR.NOTE, 0, note << 8)
-        if b == 1: f.trigger(0, masks=(34, 38))
+        if b in STRIKES: f.trigger(0, masks=(34, 38))
         r = m4.unpack_call(state, f.to_bytes(), i7=i7); fx.run(r, 8_000_000, m4.fixups()); state = r
         out.append([m2.word(r.state, a) or 0 for a in at])
     txt = f"note {note}\n"
