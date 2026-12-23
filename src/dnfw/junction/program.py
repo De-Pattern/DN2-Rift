@@ -50,6 +50,7 @@ DEADLINE = True                         # RIFT v0.50: the voice fades out and en
 WRAP_FAST = True                        # 2026-12-22 (docs/junction2-plan.md, stage 1): the per-sample wrapper (DC blocker, the two
 #                                         saturations, output, fade, peak, counter) in registers; bit for bit. False: through scratch words
 EDGE_FLAT = True                         # 2026-12-23: edge_fast's junction with fewer branches; bit for bit. False: as before
+EDGE_SQ = True          # False: the rotation's constant loaded again for every edge, as before (2026-12-23)
 FAST_EDGE = True                        # RIFT v0.49: edge_fast (registers) for edge (FASCIA's words); bit for bit
 assert BLOCK == LV.SUB
 TYPES = LV.TYPES
@@ -1802,6 +1803,8 @@ class JG(OP.OG):
                 if FAST_EDGE:
                     self.ptr(4, "pa")
                     self.ld(11, Vi("E"))
+                    if EDGE_SQ:
+                        p.fconst(4, LV.SQ)
                     p.loop_r(11, None, lambda: (self.edge_fast(), p.ldpost(0, 4)), one=12)
                     self.probe_fast()
                 else:
@@ -2130,7 +2133,8 @@ class JG(OP.OG):
         p.seti(1, 0)
         p.ldi(8, 0, 3)                          # v[a]
         p.ldi(12, 0, 1)                         # v[b]
-        p.fconst(4, LV.SQ)
+        if not EDGE_SQ:                         # (True: in F4 for the whole loop; only trans, below, writes it)
+            p.fconst(4, LV.SQ)
         p.ldi(3, 0, 4)                          # j[e]
         p.ldi(5, o("damp"), 4)
         p.ldi(6, o("cc"), 4)
@@ -2197,6 +2201,8 @@ class JG(OP.OG):
                 p.seti(1, 0)
                 p.ldi(9, 0, 3)
                 p.ldi(10, 0, 1)
+                if EDGE_SQ:
+                    p.fconst(4, LV.SQ)
             self.ld(0, self.Vi("trans"))
             p.ifz(0, "NE", trans)
             p.ldi(2, o("tl"), 4)                # tl in F2
