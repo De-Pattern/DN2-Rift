@@ -12449,3 +12449,209 @@ only. Q1 below.
   two or more SILT 2 or FASCIA 2 tracks; directions 1 and 4; the ColdFire side of CYMBAL 2 (its "--" pages) and of
   SLCE's 64th slice (`2d520271`, read only).
 - Findings F1 to F118. Undecided: F118.
+
+## 2026-12-22 evening (the scheduled 19:47 ET firing; no message): the sixty-third report: F118's fix (`65d0e6d4` on `wip/jfloor`) changes nothing on the DSP, and why: my F118 named the wrong line (corrected); F119 (GUARD OFF leaves out a ringing light voice that SAFE plays); trials BA and BB; WRAP_FAST (`1a42af0c`) checked bit for bit; a forecast of LOST for stage 2 on the busy pattern
+
+**A correction first (my error, report 62, F118).** I wrote that GUARD OFF refuses a CYMBAL 2 hit from ENTRY about
+222,300 "by `TRIG_ROOM` 40,000". The bracket was measured (2 of 2 at 215,000, 0 of 2 at 230,000); the line inside
+it was arithmetic, and the arithmetic picked the wrong line. On OFF the walk's test is `now > LIMIT` with nothing
+asked (`_mask_only` clears R9, and with it the strike's halfway credit), and LIMIT is always P/16 = 41,667 under
+HARD: 1,667 cycles before TRIG_ROOM's line. So TRIG_ROOM never binds on OFF, the fix I proposed could not work,
+and it does not (section 1). The symptom stands as measured. F118's text should read: "OFF refuses a CYMBAL 2 hit
+whose slot is reached after LIMIT (ENTRY about 220,600 in that scene)".
+
+New since report 62: `wip/jfloor` `e714ef4f`, `65d0e6d4` (guard trials: OWN_FLOOR, HALF_CREDIT, FLOOR_TO_HARD,
+F118's TYPE_ROOM on, KEPT_FIRST off); `wip/c2` to `1a42af0c` (WRAP_FAST, SCOREBOARD, junction2-plan); `wip/b2`
+to `11354c38` (SECOND-LOOK); `wip/t12` `0a8623ac` (TAKEN: reports 61 and 62; F118 accepted; Q1 open, being
+measured); `wip/f2` `5b8356c9` (the gate's ColdFire steps side by side: read only). No reply in the project to the
+auditor.
+
+Frame for every runner table: K 1.28, TAIL 328,000 (P - TAIL 338,667, HARD 297,081, LIMIT 255,414), one voice
+on track 0 reached about 35,080 cycles after ENTRY, `scripts/audit_post.py`. Tree and GUARD setting on each table.
+Trials were built in the scratch worktree only and removed (`git checkout`); nothing was built for a unit.
+
+### 1. (a) `65d0e6d4`: F118's TYPE_ROOM
+
+Read: right as code. `guard_floor` leaves the type's floor in JTYPE (19,000 for CYMBAL 2, 53,000 for the others)
+before `gbefore2` runs; `sooner()` takes min(TRIG_ROOM, JTYPE) for stamp 5 only; `guard_expect` writes its tag over
+JTYPE afterwards on every trigger block, so `jseed` and the strike record still read a tag. With CYMBAL_V1 on,
+`floor_code` is None and JTYPE would hold the last tag (a small number) as the room: an assert that TYPE_ROOM
+needs CYMBAL 2 would hold that. 7 instructions.
+
+Measured, `65d0e6d4`, one CYMBAL track, a hit every 8 blocks (`r63_cym2_edge_*.json`, `r63_cym2_fine_*.json`):
+
+| ENTRY | GUARD OFF, `65d0e6d4` | GUARD OFF, report 62 (`6a12639e`) | GUARD SAFE, `65d0e6d4` | GUARD SAFE, report 62 |
+|---|---|---|---|---|
+| 200,000 | | | 2 of 2 | 8 of 8 |
+| 215,000 | 2 of 2 | 2 of 2 | **2 of 2** | 0 of 3 |
+| 219,500 | 2 of 2 | | | |
+| 221,000 | **0 of 2** | | **2 of 2** | |
+| 221,800 | **0 of 2** | | **2 of 2** | |
+| 223,500 | | | 0 of 2 | |
+| 226,000 | | | 0 of 2 | |
+| 230,000 | **0 of 2** | 0 of 2 | | 0 of 3 |
+| 235,000 | | | 0 of 2 | 0 of 3 |
+| 240,000, 244,000 | **0 of 2** | 0 of 2 (240,000) | | 0 of 3 (240,000) |
+| 250,000 | 0 of 2 (it does not fit) | 0 of 3 | | 0 of 3 |
+
+- **OFF is where it was.** TYPE_ROOM moved nothing: 230,000 and 240,000 are still refused, though the hit
+  (12,750) would end 19,500 and 9,500 cycles before HARD. The edge is between 219,500 and 221,000: the slot
+  reached at LIMIT (255,414 - 35,080 = 220,330), as the correction above says. At 221,000 the slot is reached at
+  255,778, 364 past LIMIT.
+- **SAFE moved up by 20,800, to between 221,800 and 223,500** (HALF_CREDIT: 19,000 less half of HARD - LIMIT is
+  asked against LIMIT; by the arithmetic 222,470). That is `e714ef4f`'s doing and is what report 37's trial D
+  expected.
+- **So on `65d0e6d4` GUARD OFF refuses a CYMBAL 2 hit that SAFE plays**, at ENTRY 221,000 and 221,800. A narrow
+  band (about 2,100 cycles of ENTRY), but it is the first sign of F119 below, which is not narrow.
+- The scenes TAKEN names for F118 (`jhatk` on OFF at 235,000; SAFE near 195,000) are not in the tree yet. The
+  OFF one would have failed and shown this.
+
+### 2. F119 (function; GUARD OFF; every machine but FASCIA; on the merged tree too). OFF leaves out a ringing voice that SAFE plays
+
+On SAFE a sounding voice is tested `now + 1.25 x WHOLE <= HARD` (`budget_sounding` leaves R9 = WHOLE grown, less
+HARD - LIMIT, and that is negative for any voice under 33,300). On OFF `_mask_only` makes R9 = R9 AND 0 = 0, so
+the test is `now <= LIMIT`. For a voice whose WHOLE is over 33,300 OFF is the looser of the two, as it was meant.
+For a lighter one OFF is the stricter by up to 41,667 cycles of clock. Until this week most RIFT voices were over
+that line; the rewrites put every one under it (CYMBAL 2 9,500; FASCIA 2 6,900 to 12,000; SPALL 11,500; CONTOUR
+16,400; SILT 2 20,700; STRATA 21,000; JUNCTION's others 22,900). FASCIA alone is exempt: F84's form
+(`R9 = min(R9, R9 AND GMASK)`) keeps the negative ask.
+
+Smallest reproduction (`--scene j:CYMBAL --e0 E0 --rise 4 --entries 228000 --nb 12 --every 8`: a hit on a roomy
+block 2, the frame full from block 4, where the slot is reached at 263,100; the voice costs 9,240 there and would
+end at 272,340, 24,700 before HARD):
+
+| tree | GUARD SAFE | GUARD OFF |
+|---|---|---|
+| `1a42af0c` (`wip/c2`, no guard trial), E0 190,000 | `..hhhhhhhhh.` the hit rings on, 9 blocks | `..hhh.......` **left out from block 5, then stopped (STEAL_SHORT)** |
+| `65d0e6d4` (`wip/jfloor`), E0 205,000 | `..hhhhhhhhh.` | `..hhh.......` |
+| `65d0e6d4`, FASCIA 2 (`f2x1`, E0 150,000) | `..hhhhhhhhh.` | `..hhhhhhhhh.` (exempt, as read) |
+| `65d0e6d4`, KICK (E0 150,000) | `..hhh.......` | `..hhh.......` (the same on both. SAFE: its WHOLE, 27,706, grown by a quarter ends 645 past HARD from 263,093; OFF: reached past LIMIT) |
+
+(`r63_c2_ramp_cym2_g*.json`, `r63_ramp_jCYMBAL_g*.json`, `r63_ramp150_*.json`.)
+
+- Severity: function, and it lands on the wrong people. OFF is what testers switch to when notes go missing on a
+  full project; on the owner's 14-FM-track line (ENTRY 222K) every non-FASCIA slot is reached after LIMIT, so on
+  OFF a light voice there plays its strike block and little else, where SAFE would let it ring.
+- Measured on JUNCTION's CYMBAL 2 only. For SPALL, CONTOUR, SILT 2 and STRATA it is read from the code (the same
+  `_mask_only` path, `raise_off` true); `audit_post.py`'s SILT scene did not strike its first note in a 12-block
+  run at any ENTRY (a harness limit, as in report 62), so it gave no row.
+- **Trial BB (7 instructions, 42 bytes; `65d0e6d4`)**: in `_mask_only`'s general path, F84's form:
+  `R11 = R9 AND GMASK; R9 = MIN(R9, R11)` in place of `R9 = R9 AND GMASK`. OFF then asks min(what SAFE asks, 0):
+  never more than SAFE, and exactly today's OFF wherever SAFE's ask is positive. Measured on OFF
+  (`r63_BB_*.json`): the ramp row `..hhhhhhhhh.` (9 blocks, the same as SAFE); the hit at ENTRY 221,800 2 of 2
+  (was 0 of 2); KICK's row unchanged. It cannot run the frame further than SAFE already does.
+- A runner scene to hold it: the ramp row above on OFF (a CYMBAL 2 hit at ENTRY 205,000, the frame at 228,000 from
+  two blocks later: at least 8 of the next 8 blocks sound), beside the same row on SAFE.
+
+### 3. F118 again: what does make OFF play the hit (trial BA, with BB)
+
+- **Trial BA (14 instructions, 68 bytes)**: after `_mask_only`, for stamp 5 on a block that strikes the slot
+  (the trigger word read again: `guard_expect` has overwritten R10, review 2-G3's note), on OFF
+  (GMASK 0): R9 = LIMIT - max(HARD, LIMIT), so the strike is tested against HARD and the line that binds is the
+  room in `sooner()`, which TYPE_ROOM already sets by type. BA alone (`r63_BA_*.json`): the hit starts at
+  221,000, 235,000 and 242,000 and not at 245,000 (the room's edge, 243,000 by the arithmetic), **but plays one
+  block**: the ringing blocks fall to F119 and the voice is stopped. That is the SCOREBOARD's lesson again (a
+  never turned into a tick), so BA is no use without BB.
+- **BA with BB (21 instructions, 110 bytes; `r63_BABB_*.json`), GUARD OFF:**
+
+| scene | ENTRY | `65d0e6d4` | BA + BB | our part's worst end (HARD 297,081) |
+|---|---|---|---|---|
+| CYMBAL 2, a hit every 8 blocks, 20 blocks | 235,000 | 0 of 2 | **3 of 3, 18 of 18 blocks sound** | 284,735 |
+| | 242,000 | | **3 of 3, 18 of 18** | 291,735 |
+| | 245,000 | | 0 of 3 (reached 1,000 past HARD - 19,000) | |
+| KICK | 215,000 | | 3 of 3, 18 of 18 | 293,625 |
+| | 225,000 | | 0 of 3 (reached past HARD - 40,000) | |
+
+  KICK's edge on OFF moves from the slot reached at LIMIT to HARD - 40,000: 1,667 cycles later, nothing else.
+- SAFE is not touched by either trial. For SAFE to play the cymbal above 222,470 its strike would have to be asked
+  against HARD (the whole credit, as FLOOR_TO_HARD now gives SILT 2 and STRATA) rather than the halfway line; with
+  a floor 49 % over the dearest strike measured (19,000 against 12,750) that looks affordable, but I did not try it
+  and the halfway line has a history (`fsingle` at K 3). Yours to judge.
+
+### 4. (a) `1a42af0c`: JUNCTION WRAP_FAST
+
+Checked on the DSP, GUARD SAFE, ENTRY 60,000, 20 blocks, three hits, default panel: the tree's objects (WRAP_FAST on) against
+the same tree regenerated with the switch off (`r63_wf_*`).
+
+| type | output, 640 samples (576 not zero) | a ringing block's end, off -> on | saved |
+|---|---|---|---|
+| KICK | the same bits | 119,741 -> 118,553 | 1,188 |
+| SNARE | the same bits | 127,630 -> 126,442 | 1,188 |
+| HAT (half rate) | the same bits | 127,454 -> 126,594 | 860 |
+| CLAP | the same bits | 131,130 -> 129,943 | 1,187 |
+| TOM | the same bits | 122,216 -> 121,029 | 1,187 |
+
+1,188 at K 1.28 is the commit's 928 at K 1. Strike blocks save the same. 33 instructions more (27,215 -> 27,248).
+Nothing against it. Not checked: panels off the default (the saturation's three branches are all reached by a
+default KICK and CLAP only as far as their levels go; a hot panel, DRIVE-like knobs at 127, was not run), and
+CYMBAL 2, which does not use the wrapper.
+
+### 5. Direction 1: a forecast of LOST for stage 2, and what the scoreboard's count rewards
+
+SCOREBOARD.md says of the admission replay: "It is not a forecast of LOST, and stage 2 needs one before it is
+built". New `scripts/audit_stage2_lost.py` is one: self-contained on the host (its model is in its docstring: each
+machine's cost by age from the trace's own medians; room = HARD - ENTRY - FIXED; stage 2 as `budget.md` and
+`stage2.md` write it, with the sum held on every block; a note's blocks played to its steal or its slot's next
+strike). Input: the busy pattern traced again here on `65d0e6d4`, GUARD SAFE, K 1.28, 999 blocks
+(`r63_tr_pat_busy_jfloor.json`; `pattern_heard.py` on it gives the SCOREBOARD's own row: 13 never, 5 ticks,
+LOST 18, 17 on their block).
+
+| 8 tracks, 48 strikes | never | ticks | LOST | play to their next strike | cut short (median played) | chopped |
+|---|---|---|---|---|---|---|
+| today's guard (`65d0e6d4`, measured) | 13 | 5 | **18** | 9 play 90 % or more of their step | | **17 play between 8 blocks and half their step; 4 more between half and 90 %** |
+| stage 2, a voice struck this block may be stolen (as written), fade 0 | 27 | 3 | **30** | 2 | 16 (62 blocks, 41 ms) | 0 |
+| stage 2, voices struck this block protected, fade 0 | 24 | 0 | **24** | 4 | 20 (61 blocks) | 0 |
+| the same, the strike priced at its dearest seen | 24 | 0 | 24 | 4 | 20 | 0 |
+| the same, a stolen voice costs on for 8 blocks | 24 | 0 | 24 | 3 | 21 (33 blocks) | 0; **14 blocks over the room** |
+| any rule that plays an admitted note on every block | | | **24 at least** | | | |
+
+Reading, with the limits of a host model (medians, not panels; one trace; the guard's own cost only as FIXED):
+
+1. **By the SCOREBOARD's count stage 2 will read worse than today on this pattern: 24 to 30 against 18.** Not
+   because it is worse. Today's 18 is as low as it is because the guard shares the time out block by block: 17 of
+   today's 48 notes play somewhere between 8 blocks and half of their step, in pieces (the Q-R-13 sound), and the
+   count calls each of them played. A rule that plays what it admits on every block can fit 5 of the 8 at ENTRY
+   150,000 and 3 of 8 at 185,000 (the per-step row in `r63_stage2_lost_f0_median.txt`): 24 of 48, whatever it
+   chooses. If LOST stays the one number a build is judged by, it will argue against the owner's own decision
+   (steal the oldest, as stock does). **A second column would stop that: notes played whole (say 90 % of the
+   blocks to their release or next strike), and notes chopped.** Today: 9 whole, 21 chopped, 18 lost. Stage 2's
+   forecast: 4 whole, 20 cut once and cleanly at about 40 ms, 24 never, 0 chopped.
+2. **Protecting the voices struck on the same block is worth 6 notes here** (30 -> 24) and removes every tick:
+   with all eight struck on one block, "the oldest" after the first few admissions is a voice struck microseconds
+   ago (27 of the 32 steals at a strike). That is F109 again, now with a number; `stage2.md` should say it.
+3. **The fade has to be free** (report 54, taken): at 8 blocks of fade the sum is over the room on 14 blocks.
+4. **What the engines would have to shed for the count to reach 0 on this pattern**: at ENTRY 185,000 the eight
+   ask 126,000 eight blocks after a step and the room is 50,000: 60 % off every engine. With every engine 30 %
+   lighter any such rule still loses at least 12 (stage 2 as modelled: 21); at 50 %, at least 6 (stage 2: 12). JUNCTION's stage 1 (WRAP_FAST) is 4 % of a KICK. So the SCOREBOARD's own conclusion holds
+   ("a rule only chooses which"), and the honest target for this pattern at that stock load is not 0: it is
+   "which notes, and do the ones that play, play whole".
+5. Who is lost under stage 2 is decided by track order (the walk's): with protection, FASCIA (tracks 0, 1) and
+   SILT (cheap at its strike block) always get in, and JUNCTION (9 of its 12), STRATA (6 of 6), CONTOUR (6 of 6)
+   and SPALL (3 of 6) pay (`lost_by_kind`). A player will hear that as "the last tracks never play". By order is
+   at least predictable, and here it already fits as many as any order could (24); worth a line in the design
+   so it is a choice and not an accident of the walk.
+
+Not a finding; input to stage 2's design and to the scoreboard. The tool runs in a second on any LSOAK_TRACE.
+
+### 6. Standing asks
+
+1. Nothing to carry to DN2 mk2 this pass. F119's rule (OFF asks min(SAFE's ask, 0)) is worth a line to the sister
+   firmware only if its guard has the same mask after a negative ask; I did not look.
+2. The ledger was not re-read this pass (TAKEN answered both open rows at 16:20: noted).
+3. Nothing new.
+
+### 7. Limits, slips, not done
+
+- Harness: one voice in an otherwise empty walk; ENTRY and TAIL set by the scene; the ramp is a step in ENTRY
+  between two blocks, MARK0 periodic. Section 5 is a host model, not a measurement.
+- **My slips this pass.** (1) The first eleven runner rows were made with `--tail 348000`, not report 62's
+  328,000, so every edge sat 20,000 lower and for half an hour the trial tree looked as if OFF had lost the hit
+  at 215,000; a bisect of the three switches (all four rows the same) and a run on `wip/c2` showed the frame was
+  mine, not the tree's. Those rows are kept as `r63_tail348_*` and used nowhere above. (2) Report 62's F118 named
+  the wrong line: corrected at the top. (3) `wip/c2` has no `headroom_pattern.py`, so the trace was made on
+  `wip/jfloor` (with its guard trials on) and JUNCTION there is 928 cycles a block dearer than `1a42af0c`'s.
+- Not done: F119 measured on SPALL, CONTOUR, SILT 2, STRATA; BB on LOOSE (it does not touch LOOSE by the code);
+  BB and BA through the runner's own scenes (`dstress`, `jorgan`, `fsingle` on OFF) which is where a side effect
+  would show; the 12-track pattern; SECOND-LOOK's item 5 (the save's reboot) read only; Q1 (yours, being
+  measured); directions 3 and 4.
+- Findings F1 to F119. Undecided: F119. (F118: accepted; its fix as built does not act, section 1.)

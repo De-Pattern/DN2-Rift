@@ -1,0 +1,16 @@
+/home/claude/r63/r63_tr_pat_busy_jfloor.json: 999 blocks, K 1.28, GUARD mode 0; today: {'strikes': 48, 'never': 13, 'ticks': 5, 'LOST': 18}
+  junction  {'strike_median': 32282, 'strike_max': 32288, 'age8': 22858.5, 'age60': 23185, 'age150': 23185}
+  silt      {'strike_median': 7215.0, 'strike_max': 7386, 'age8': 12909.0, 'age60': 20645, 'age150': 20645}
+  spall     {'strike_median': 11681, 'strike_max': 11681, 'age8': 11557.0, 'age60': 11554, 'age150': 11555}
+  strata    {'strike_median': 19233.5, 'strike_max': 19807, 'age8': 15778, 'age60': 20987, 'age150': 21026}
+  contour   {'strike_median': 16398, 'strike_max': 16398, 'age8': 16361, 'age60': 16356, 'age150': 16356.5}
+  fascia    {'strike_median': 15566.5, 'strike_max': 19298, 'age8': 12150.0, 'age60': 12146, 'age150': 12995}
+  stage 2, fade 0, price median, a voice struck this block may be stolen: yes: strikes 48, refused 0, stolen_at_strike 32, stolen_same_block 27, stolen_on_block 14, over_room 0, FIXED 41632, QUIET 252, never 27, ticks 3, LOST 30, whole 2, lost_by_kind {'fascia': 12, 'junction': 12, 'silt': 3, 'spall': 3}, cut_short 16, played_median_of_cut 61.5
+  stage 2, fade 0, price median, a voice struck this block may be stolen: no: strikes 48, refused 24, stolen_at_strike 2, stolen_same_block 0, stolen_on_block 18, over_room 0, FIXED 41632, QUIET 252, never 24, ticks 0, LOST 24, whole 4, lost_by_kind {'junction': 9, 'strata': 6, 'contour': 6, 'spall': 3}, cut_short 20, played_median_of_cut 61.0
+  any rule: 48 strikes, at most 24 fit: least LOST 24; dearest shortfall 8 blocks after a step 76169 cycles; room median 50453, least 20453; FIXED 41632, QUIET 252
+  by step (block, ENTRY, struck, fit): (0,150000,8,5) (188,150000,8,5) (375,185000,8,3) (562,150000,8,5) (750,185000,8,3) (938,185000,8,3)
+  every engine 10 % lighter: least LOST 18; stage 2 (same-block no) LOST 24, cut short 16
+  every engine 20 % lighter: least LOST 18; stage 2 (same-block no) LOST 21, cut short 20
+  every engine 30 % lighter: least LOST 12; stage 2 (same-block no) LOST 21, cut short 22
+  every engine 40 % lighter: least LOST 12; stage 2 (same-block no) LOST 15, cut short 26
+  every engine 50 % lighter: least LOST 6; stage 2 (same-block no) LOST 12, cut short 28

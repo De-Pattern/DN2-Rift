@@ -1,0 +1,21 @@
+
+step 3fsingle: a tester's unit (2026-12-11): one FASCIA track, VOICES 1, a note every 8 blocks at a unit-like entry and tail: every note starts where the frame has room for it under HARD; our part ends by P - TAIL (v0.58)
+    track 0 by block: ..hhhhhhhhh.
+    track 1 by block: ............
+    MARK0 periodic
+    post j:CYMBAL K 1.28 today GUARD SAFE ENTRY 228000: started 2/2, heard 9/12, killed blocks 0, worst end 274566 = P - TAIL -64101
+      b  0  .  end  229210 (-109457) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 0, 'COST': 0, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0, 'FSTRUCK': 0} stolen 00000000 voices [(225080, 1736)] ev [('b', 26053, 225080), ('a', 26337, 226816), ('e', 5189, 229210)]
+      b  1  .  end  227616 (-111051) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 1736, 'COST': 1736, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0, 'FSTRUCK': 0} stolen 00000000 voices [(225096, 399)] ev [('b', 26053, 225096), ('a', 26337, 225495), ('e', 5189, 227616)]
+      b  2 Sh  end  239633 ( -99034) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 399, 'COST': 399, 'STRIKE': 0, 'CUTFP': 0, 'SFP': 0, 'FSTRUCK': 0} stolen 00000000 voices [(224768, 12716)] ev [('b', 26053, 224768), ('a', 26337, 237484), ('e', 5189, 239633)]
+      b  3  h  end  237069 (-101598) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 9537, 'COST': 9537, 'STRIKE': 12716, 'CUTFP': 0, 'SFP': 0, 'FSTRUCK': 0} stolen 00000000 voices [(225712, 9236)] ev [('b', 26053, 225712), ('a', 26337, 234948), ('e', 5189, 237069)]
+      b  4  h  end  274455 ( -64212) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 9236, 'COST': 9236, 'STRIKE': 12716, 'CUTFP': 0, 'SFP': 0, 'FSTRUCK': 0} stolen 00000000 voices [(263096, 9238)] ev [('b', 26053, 263096), ('a', 26337, 272334), ('e', 5189, 274455)]
+      b  5  h  end  274499 ( -64168) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 9238, 'COST': 9238, 'STRIKE': 12716, 'CUTFP': 0, 'SFP': 0, 'FSTRUCK': 0} stolen 00000000 voices [(263096, 9282)] ev [('b', 26053, 263096), ('a', 26337, 272378), ('e', 5189, 274499)]
+      b  6  h  end  274566 ( -64101) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 9282, 'COST': 9282, 'STRIKE': 12716, 'CUTFP': 0, 'SFP': 0, 'FSTRUCK': 0} stolen 00000000 voices [(263096, 9349)] ev [('b', 26053, 263096), ('a', 26337, 272445), ('e', 5189, 274566)]
+      b  7  h  end  272979 ( -65688) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 9349, 'COST': 9349, 'STRIKE': 12716, 'CUTFP': 0, 'SFP': 0, 'FSTRUCK': 0} stolen 00000000 voices [(263096, 7762)] ev [('b', 26053, 263096), ('a', 26337, 270858), ('e', 5189, 272979)]
+      b  8  h  end  272926 ( -65741) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 7762, 'COST': 7762, 'STRIKE': 12716, 'CUTFP': 0, 'SFP': 0, 'FSTRUCK': 0} stolen 00000000 voices [(263096, 7709)] ev [('b', 26053, 263096), ('a', 26337, 270805), ('e', 5189, 272926)]
+      b  9  h  end  272846 ( -65821) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 7709, 'COST': 7709, 'STRIKE': 12716, 'CUTFP': 0, 'SFP': 0, 'FSTRUCK': 0} stolen 00000000 voices [(263096, 7629)] ev [('b', 26053, 263096), ('a', 26337, 270725), ('e', 5189, 272846)]
+      b 10 Sh  end  265433 ( -73234) checks  0 first None last None line None fired None post None (from the firing check None) held 0 words {'WHOLE': 7629, 'COST': 7629, 'STRIKE': 12716, 'CUTFP': 0, 'SFP': 0, 'FSTRUCK': 0} stolen 00000000 voices [] ev [('b', 26053, 262771), ('e', 5189, 265433)]
+
+WAVs:
+
+  PASS  (30 s; report: out/waverider/m5_report.json)

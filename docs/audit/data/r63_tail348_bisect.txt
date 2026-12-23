@@ -1,0 +1,12 @@
+== asis
+    post j:CYMBAL K 1.28 today GUARD OFF ENTRY 215000: started 0/2, heard 0/12, killed blocks 0, worst end 254214 = P - TAIL -64453
+    post j:CYMBAL K 1.28 today GUARD OFF ENTRY 235000: started 0/2, heard 0/12, killed blocks 0, worst end 274214 = P - TAIL -44453
+== typeroom_off
+    post j:CYMBAL K 1.28 today GUARD OFF ENTRY 215000: started 0/2, heard 0/12, killed blocks 0, worst end 254212 = P - TAIL -64455
+    post j:CYMBAL K 1.28 today GUARD OFF ENTRY 235000: started 0/2, heard 0/12, killed blocks 0, worst end 274212 = P - TAIL -44455
+== half_off
+    post j:CYMBAL K 1.28 today GUARD OFF ENTRY 215000: started 0/2, heard 0/12, killed blocks 0, worst end 254214 = P - TAIL -64453
+    post j:CYMBAL K 1.28 today GUARD OFF ENTRY 235000: started 0/2, heard 0/12, killed blocks 0, worst end 274214 = P - TAIL -44453
+== own_off
+    post j:CYMBAL K 1.28 today GUARD OFF ENTRY 215000: started 0/2, heard 0/12, killed blocks 0, worst end 254212 = P - TAIL -64455
+    post j:CYMBAL K 1.28 today GUARD OFF ENTRY 235000: started 0/2, heard 0/12, killed blocks 0, worst end 274212 = P - TAIL -44455
