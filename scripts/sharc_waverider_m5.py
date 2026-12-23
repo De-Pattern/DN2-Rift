@@ -8872,6 +8872,7 @@ def step_lsoak(init, sound, machines) -> dict:
     # the block ends) or a block the deadline cut (KILLS rising) differs from it by construction. The model starts each
     # block from the DSP's own memory, so only that block is left out of the model check, counted in "excused".
     marks = {}                                       # block -> (SKIPMASK, KILLS) as it ended
+    trace = {} if os.environ.get("LSOAK_TRACE") else None       # (HEADROOM 1-F) a block's guard words, for the host replay
     mism = []                                        # (block, track, out mismatches, state mismatches), nonzero only
     t_start = time.time()
     line = P - TAILP if unit else P
@@ -8893,6 +8894,18 @@ def step_lsoak(init, sound, machines) -> dict:
                 ends.setdefault(cur["b"] - 1, ((m2.word(r.state, G.OURS_END) or 0)
                                                 - (m2.word(r.state, G.MARK0) or 0)) & 0xFFFFFFFF)
                 marks.setdefault(cur["b"] - 1, (m2.word(r.state, G.SKIPMASK) or 0, m2.word(r.state, G.KILLS) or 0))
+                if trace is not None and cur["b"] - 1 not in trace:     # (HEADROOM 1-F) the guard's view of that block
+                    w_ = lambda a_: (m2.word(r.state, a_) or 0) & 0xFFFFFFFF                      # noqa: E731
+                    b_ = cur["b"] - 1
+                    trace[b_] = {"entry": entry_of.get(b_, 0), "end": ends[b_], "tail": w_(G.TAIL), "limit": w_(G.LIMIT),
+                                 "reserve": w_(G.RESERVE), "skipmask": w_(G.SKIPMASK), "kills": w_(G.KILLS),
+                                 "skips": w_(G.SKIPS), "cost": [w_(FSC_L.cost + 4 * t_) & 0xFFFFF for t_ in range(16)],
+                                 "costw": [w_(FSC_L.cost + 4 * t_) for t_ in range(16)],
+                                 "strikes": [w_(FSC_L.strikes + 4 * t_) for t_ in range(16)],
+                                 "stolen": [w_(FSC_L.stolen + 4 * t_) for t_ in range(16)],
+                                 "struck": [[t_, events[b_][2].get(t_, ("stock",))[0]] for t_ in events[b_][0]],
+                                 "offs": list(events[b_][1]),
+                                 "kinds": {str(t_): v_[0] for t_, v_ in events[b_][2].items()}}
         rr = run_blocks(state, fb, n, extra_hooks={**hooks, m3.DISPATCH: at_dispatch}, i7=i7)
         st = rr.pop("state", None)
         if not rr["ok"]:
@@ -8914,6 +8927,10 @@ def step_lsoak(init, sound, machines) -> dict:
                       f"machines {sorted(set(v[0] for v in events[b_][2].values()))}, "
                       f"RIFT tracks {sum(1 for v in events[b_][2].values() if v[0] != 'stock')}", flush=True)
         tot["blocks"] = c0 + n
+        if trace is not None:
+            pathlib.Path(os.environ["LSOAK_TRACE"]).write_text(json.dumps(
+                {"seed": seed, "K": K, "gmode": gmode, "unit": unit, "P": P, "line": line,
+                 "blocks": [trace[b_] for b_ in sorted(trace)]}))
         s_ = getattr(state, "state", state)
         print(f"    lsoak K {K} seed {seed}: {c0 + n}/{nb} blocks, {time.time() - t_start:.0f} s; mismatches "
               f"{len(mism)} track-blocks differ (excused or not) nonfinite {tot['nonfinite']} worst end {tot['worst_end']} over {tot['over']} "
