@@ -10347,7 +10347,9 @@ def step_gmode(init, sound, machines) -> dict:
     from dnfw.perc import guard as G
     from dnfw.junction import bench as DB           # noqa: PLC0415
     from dnfw.sampler import machines as SMg        # noqa: PLC0415
-    K, P = 2, 666_667
+    P = 666_667
+    # (0.62-t14: the engines' savings let SAFE fit every voice of the first load at two cycles an instruction, 0.68 of the frame: three there;
+    # the sixteen struck on one block stay at two)
     sites = set(_after_emuclk("perc")) | set(_after_emuclk("smp")) | set(_after_emuclk("fascia"))
     # RIFT v0.43: JUNCTION's KICK (its lightest strike, near DIGIDRUM's drums): with CYMBAL one strike takes most of the
     # frame, and on the block that strikes all sixteen SAFE and LOOSE then fit the same one voice (no setting decides)
@@ -10357,6 +10359,7 @@ def step_gmode(init, sound, machines) -> dict:
     nb = 24
 
     def run(words, cost_word=None, trig_all=False):
+        K = 2 if trig_all else 3
         b_now = {"b": 0}
 
         def clock(r):
